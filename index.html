@@ -1462,6 +1462,18 @@ function update(dt){t+=dt;
 // ---------- drawing ----------
 const X=v=>VW/2+(v-camX)*TS,Y=v=>VH/2+(v-camY)*TS;
 function legs(s,w,n,len){ctx.beginPath();for(let k=0;k<n;k++){const p=(n===1?0:k/(n-1)-.5)*s;ctx.moveTo(p,0);ctx.lineTo(p+w,-s*len);ctx.moveTo(p,0);ctx.lineTo(p-w,s*len)}ctx.stroke()}
+function drawFireTile(x,y,k){const fade=Math.min(1,fire[k]*2.5),ox=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;for(let q=0;q<2;q++){const h0=((k*7+q*13)%5)/5,r=Math.max(1,Math.min(5,Math.round(1.4+fade*2.4+h0*1.2))),fr=Math.floor(t*12+k*1.7+q*3.1)%6,lean=Math.max(-2,Math.min(2,Math.round(Math.sin(t*2.3+k*.7+q)*1.4))),spr=flameSprite(r,fr,lean,false,fire[k]<.35?1:0),w=spr.width/dpr,h=spr.height/dpr,bx=x+TS*(.3+q*.4+(h0-.5)*.12),by=y+TS*(.86-q*.14);ctx.globalAlpha=Math.min(1,.35+fade*.75);ctx.drawImage(spr,Math.round((bx-w/2)*dpr)/dpr,Math.round((by-h*.88)*dpr)/dpr,w,h)}ctx.globalAlpha=1;ctx.imageSmoothingEnabled=ox}
+// fire burning at the foot of a north wall stands in front of it: lay the flame tips and their glow over the wall's bottom, which is drawn after the fire
+function drawFireOverWalls(i0,i1,j0,j1){const wl=v=>v===1||v===6||v===4||v===7||v===8;
+  for(let j=Math.max(1,j0);j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]<=0||solid[k]||!wl(solid[k-W]))continue;const x=X(i),y=Y(j),fade=Math.min(1,fire[k]*2.5);
+    ctx.save();ctx.beginPath();ctx.rect(x-TS*1.5,y-TS*2.5,TS*4,TS*2.5);ctx.clip();
+    ctx.globalCompositeOperation='lighter';const fl=.8+.2*Math.sin(t*13+k)+Math.random()*.1,cx=x+TS*.5,g=ctx.createRadialGradient(cx,y+TS*.3,0,cx,y+TS*.3,TS*1.9);g.addColorStop(0,`rgba(255,140,50,${(.32*fade*fl).toFixed(3)})`);g.addColorStop(.5,`rgba(255,120,40,${(.12*fade*fl).toFixed(3)})`);g.addColorStop(1,'rgba(255,110,40,0)');ctx.fillStyle=g;ctx.fillRect(x-TS*1.5,y-TS*2.5,TS*4,TS*2.5);
+    ctx.globalCompositeOperation='source-over';drawFireTile(x,y,k);ctx.restore()}
+  if(jets.length){const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;ctx.save();ctx.imageSmoothingEnabled=false;
+    for(const jt of jets){const tx=Math.floor(jt.x),ty=Math.floor(jt.y);if(ty<1||tx<i0||tx>i1||ty<j0||ty>j1)continue;const kk=tx+ty*W;if(solid[kk]||!wl(solid[kk-W]))continue;const k=Math.min(1,jt.d/R),sp=Math.hypot(jt.vx,jt.vy)||1,px=-jt.vy/sp,py=jt.vx/sp,wob=Math.sin(t*28+(jt.w||0))*k*.28,x=X(jt.x+px*wob),y=Y(jt.y+py*wob)-k*k*TS*.3;
+      const rr=Math.max(2,Math.round((1.6+k*4.2)*wm)),fr=Math.floor(t*18+(jt.w||0)*3)%6,lean=Math.max(-2,Math.min(2,Math.round(jt.vx/sp*2))),spr=flameSprite(rr,fr,lean,hot,k>.75?1:0),w=spr.width/dpr,h=spr.height/dpr,wy=Y(ty);
+      ctx.save();ctx.beginPath();ctx.rect(x-w,wy-TS*2.5,w*2,TS*2.5);ctx.clip();ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.72)*dpr)/dpr,w,h);ctx.restore()}
+    ctx.restore()}}
 function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fillRect(0,0,VW,VH);
   shx=shake>0?rnd(-1,1)*shake*14:0;shy=shake>0?rnd(-1,1)*shake*14:0;ctx.save();ctx.translate(shx,shy);
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
@@ -1685,7 +1697,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   // fliers over everything on the ground
   // fire + fumes
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]<=0&&gas[k]<=0)continue;const x=X(i),y=Y(j);
-    if(fire[k]>0){const fade=Math.min(1,fire[k]*2.5),ox=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;for(let q=0;q<2;q++){const h0=((k*7+q*13)%5)/5,r=Math.max(1,Math.min(5,Math.round(1.4+fade*2.4+h0*1.2))),fr=Math.floor(t*12+k*1.7+q*3.1)%6,lean=Math.max(-2,Math.min(2,Math.round(Math.sin(t*2.3+k*.7+q)*1.4))),spr=flameSprite(r,fr,lean,false,fire[k]<.35?1:0),w=spr.width/dpr,h=spr.height/dpr,bx=x+TS*(.3+q*.4+(h0-.5)*.12),by=y+TS*(.86-q*.14);ctx.globalAlpha=Math.min(1,.35+fade*.75);ctx.drawImage(spr,Math.round((bx-w/2)*dpr)/dpr,Math.round((by-h*.88)*dpr)/dpr,w,h)}ctx.globalAlpha=1;ctx.imageSmoothingEnabled=ox}
+    if(fire[k]>0)drawFireTile(x,y,k);
     if(gas[k]>0){const al=Math.min(.16,gas[k]*.035),ph=t*.6+k*1.37,cx=x+TS/2+Math.sin(ph)*TS*.35,cy=y+TS/2+Math.cos(ph*.8)*TS*.25;ctx.save();ctx.translate(cx,cy);ctx.rotate(ph*.5+k);ctx.scale(1.7,.6);const g=ctx.createRadialGradient(0,0,0,0,0,TS*.75);g.addColorStop(0,`rgba(175,140,200,${al})`);g.addColorStop(.6,`rgba(150,115,180,${al*.5})`);g.addColorStop(1,'rgba(140,110,170,0)');ctx.fillStyle=g;ctx.fillRect(-TS*.75,-TS*.75,TS*1.5,TS*1.5);ctx.restore()}}
   if(P.reachFx>0){const c=FL_COL[P.flame-1];ctx.strokeStyle=`rgba(${c},${Math.min(.8,P.reachFx*.5)})`;ctx.setLineDash([6,6]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(X(P.x),Y(P.y),flameR()*TS,t*2,t*2+6.283);ctx.stroke();ctx.setLineDash([])}
   // whip
@@ -1870,6 +1882,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
      // platform railings: whatever stands on (or just in front of) a rail tile is drawn over that rail, but stays behind its own south rail
      if(lvl&&(lvl[k]===2||lvl[kw]===2||lvl[k-1]===2||lvl[k+1]===2)){const i=k%W,j=(k/W)|0;addR(X(i)-TS*.5,Y(j)-TS,TS*2,TS*(lvl[k]===2&&lvl[k+W]<2&&!stair[k+W]?1.4:2))}}
    if(any&&draw.ec){ctx.clip();const sx0=Math.max(0,Math.floor((bx0+shx)*dpr)),sy0=Math.max(0,Math.floor((by0+shy)*dpr)),sx1=Math.min(draw.ec.width,Math.ceil((bx1+shx)*dpr)),sy1=Math.min(draw.ec.height,Math.ceil((by1+shy)*dpr));if(sx1>sx0&&sy1>sy0){const w=sx1-sx0,h=sy1-sy0;if(!draw.tmp)draw.tmp=document.createElement('canvas');const tc=draw.tmp;if(tc.width<w||tc.height<h){tc.width=Math.max(tc.width,w);tc.height=Math.max(tc.height,h)}const tx=tc.getContext('2d');tx.imageSmoothingEnabled=false;tx.globalCompositeOperation='source-over';tx.clearRect(0,0,w,h);tx.drawImage(draw.ec,sx0,sy0,w,h,0,0,w,h);tx.globalCompositeOperation='source-atop';const lk=lc.width/VW;tx.drawImage(lc,sx0/dpr*lk,sy0/dpr*lk,w/dpr*lk,h/dpr*lk,0,0,w,h);tx.globalCompositeOperation='source-over';ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(tc,0,0,w,h,sx0,sy0,w,h)}}ctx.restore()}
+  drawFireOverWalls(i0,i1,j0,j1);
   ctx.restore();
   {const ex0=X(0)+shx,ex1=X(W)+shx;ctx.fillStyle='#000';if(ex0>0)ctx.fillRect(0,0,ex0,VH);if(ex1<VW)ctx.fillRect(ex1,0,VW-ex1,VH)}
   if(flashA>0){ctx.fillStyle=`rgba(255,245,225,${flashA})`;ctx.fillRect(0,0,VW,VH)}
