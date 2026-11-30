@@ -110,7 +110,7 @@ body.kb #c{cursor:crosshair}
 {
 const cv=document.getElementById('c');let ctx=cv.getContext('2d',{willReadFrequently:true}),hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=12.5,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
 const ov=document.getElementById('ov'),card=document.getElementById('card'),bombLbl=document.getElementById('bombLbl'),baitLbl=document.getElementById('baitLbl'),sipBtn=document.getElementById('sipBtn'),sipLbl=document.getElementById('sipLbl');const TITLE_HTML=card.innerHTML;
-let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const C=22,G=5,W=C*G+1,H=C*G+1,N=W*H,MS=1,SIP_COST=28,BEAT=.55,MAXB=8,MAXPLACE=3,BAIT_CD=8,FLAME_PER=130,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;
+let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const C=22,G=5,MS=1,SIP_COST=28,BEAT=.55,MAXB=8,MAXPLACE=3,BAIT_CD=8,FLAME_PER=130,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;let W=C*G+1,H=C*G+1,N=W*H;// map size: the procedural keep is fixed; authored levels set their own
 const FL_COL=['255,100,30','255,130,30','255,160,40','255,195,60','255,225,110','245,245,220','190,225,255','140,190,255'];
 const BOSSES=['beetle','centipede','spider','bomber'];
 let splats=[],gobs=[],prints=[],job=1,globs=[],pools=[],antRings=[],mother=null,evT=70,hasTracker=false;try{hasTracker=localStorage.getItem('wx_tracker')==='1'}catch(e){}const QUEENS=['centipede','beetle'];const queenType=()=>QUEENS[Math.min(job,QUEENS.length)-1];
@@ -467,56 +467,53 @@ let L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
 const L1=(()=>{const H_=(x,y,w,st,msg)=>[x,y,w,1,st||'open',msg],V_=(x,y,w,st)=>[x,y,w,0,st||'open'];return{
- start:[59,92.5],supply:[48.5,91.5],
+ W:160,H:152,start:[82.5,137.5],supply:[72.5,136.5],
  // id, name, kind (hall|room), wall grade, role (for the fill later), wing, rot ring (0 none .. 3 heart), rects [x,y,w,h]
  rooms:[
-  ['hub','Entrance hall','room','arena','entry','hub',0,[[38,66,42,29]]],
-  ['stairW','West stairwell','room','bridge','connector','hub',0,[[38,54,7,11]]],
-  ['stairE','East stairwell','room','bridge','connector','hub',0,[[71,54,7,11]]],
-  ['great','Great hall','room','arena','arena','center',3,[[46,22,24,43]]],
-  ['corr','Back corridor','hall','bridge','approach','rim',2,[[30,4,63,7]]],
-  ['vest','Vestibule','hall','chamber','approach','center',3,[[52,12,4,4],[52,16,8,3],[56,19,4,2]]],
-  ['hallW','West hall','hall','chamber','connector','kitchen',1,[[30,84,7,3],[30,70,3,14],[18,70,12,3],[18,50,3,20]]],
-  ['yard','Kitchen yard','hall','chamber','connector','kitchen',1,[[14,40,11,9]]],
-  ['hallNW','Household hall','hall','chamber','connector','household',2,[[22,18,3,21],[25,18,10,3],[32,12,3,6]]],
-  ['serv','Service passage','hall','chamber','approach','kitchen',2,[[26,44,11,3],[34,30,3,14],[37,30,8,3]]],
-  ['kitchen','Kitchen','room','bridge','search','kitchen',1,[[4,52,13,17]]],
-  ['scullery','Scullery','room','chamber','search','kitchen',1,[[2,42,9,9]]],
-  ['larder','Larder','room','chamber','search','kitchen',1,[[4,70,13,15]]],
-  ['pantry','Pantry','room','chamber','search','kitchen',1,[[18,74,11,15]]],
-  ['cold','Cold room','room','chamber','payoff','kitchen',1,[[4,86,9,7]]],
-  ['servants',"Servants' hall",'room','bridge','search','household',2,[[8,26,13,13]]],
-  ['stores','Storerooms','room','chamber','search','household',2,[[12,10,9,15]]],
-  ['laundry','Laundry','room','chamber','search','household',2,[[2,10,9,8],[2,18,5,18]]],
-  ['hallE','East hall','hall','chamber','connector','guard',1,[[81,70,7,3],[88,52,3,21]]],
-  ['post','Guard post','hall','chamber','connector','guard',1,[[84,42,13,9]]],
-  ['hallNE','Chapel hall','hall','chamber','connector','chapel',2,[[86,30,3,11],[81,30,5,3],[78,12,3,21]]],
-  ['guard','Guardroom','room','bridge','search','guard',1,[[92,54,17,19]]],
-  ['armory','Armory','room','chamber','search','guard',1,[[92,74,9,13]]],
-  ['captain',"Captain's room",'room','chamber','payoff','guard',1,[[102,74,7,13]]],
-  ['barracks','Barracks','room','chamber','search','guard',1,[[82,74,9,21]]],
-  ['nave','Chapel','room','arena','search','chapel',2,[[90,12,15,27]]],
-  ['sideN','North side chapel','room','chamber','search','chapel',2,[[106,14,3,9]]],
-  ['sideS','South side chapel','room','chamber','search','chapel',2,[[106,26,3,9]]],
-  ['sacristy','Sacristy','room','chamber','search','chapel',2,[[98,40,11,11]]]],
+  ['hub','Entrance hall','room','arena','entry','hub',0,[[64,120,37,21]]],
+  ['stairW','West stairwell','room','bridge','connector','hub',0,[[64,108,5,11]]],
+  ['stairE','East stairwell','room','bridge','connector','hub',0,[[96,108,5,11]]],
+  ['great','Great hall','room','arena','arena','center',3,[[70,66,25,53]]],
+  ['corr','Back corridor','hall','bridge','approach','rim',2,[[30,50,84,7]]],
+  ['vest','Vestibule','hall','chamber','approach','center',3,[[78,58,6,4],[80,62,6,3]]],
+  ['hallW','West hall','hall','chamber','connector','kitchen',1,[[46,124,17,6]]],
+  ['yard','Kitchen yard','hall','chamber','connector','kitchen',1,[[30,120,15,15]]],
+  ['spineS','West spine','hall','chamber','connector','kitchen',1,[[30,100,6,19]]],
+  ['junction','West junction','hall','chamber','connector','household',2,[[30,78,6,21],[36,84,15,6]]],
+  ['spineN','Household hall','hall','chamber','connector','household',2,[[30,58,6,19]]],
+  ['serv','Service passage','hall','chamber','approach','kitchen',2,[[52,84,6,6],[52,72,6,12],[58,72,11,6]]],
+  ['kitchen','Kitchen','room','bridge','search','kitchen',1,[[2,98,27,21]]],
+  ['scullery','Scullery','room','chamber','search','kitchen',1,[[2,120,13,15]]],
+  ['larder','Larder','room','chamber','search','kitchen',1,[[16,120,13,15]]],
+  ['servants',"Servants' hall",'room','bridge','search','household',2,[[2,76,27,21]]],
+  ['laundry','Laundry','room','chamber','search','household',2,[[2,58,13,17]]],
+  ['stores','Storerooms','room','chamber','search','household',2,[[16,58,13,17]]],
+  ['hallE','East hall','hall','chamber','connector','guard',1,[[102,124,11,6]]],
+  ['post','Guard post','hall','chamber','connector','guard',1,[[113,118,15,15]]],
+  ['hallNE','Chapel hall','hall','chamber','connector','chapel',2,[[120,100,6,17],[108,94,18,6],[108,58,6,36]]],
+  ['guard','Guardroom','room','bridge','search','guard',1,[[129,110,27,21]]],
+  ['armory','Armory','room','chamber','search','guard',1,[[129,132,15,15]]],
+  ['captain',"Captain's room",'room','chamber','payoff','guard',1,[[145,132,13,13]]],
+  ['barracks','Barracks','room','chamber','search','guard',1,[[113,134,15,15]]],
+  ['nave','Chapel','room','arena','search','chapel',2,[[115,58,25,35],[140,64,5,7],[140,80,5,7]]],
+  ['sacristy','Sacristy','room','chamber','search','chapel',2,[[146,58,13,13]]]],
  // x, y, width, horizontal?, state, message override
  doors:[
-  H_(54,65,8,'barricade'),H_(39,65,5,'spores'),H_(72,65,5,'spores'),H_(55,95,8,'front'),
-  H_(52,11,4),H_(56,21,4),H_(32,11,3),H_(78,11,3),
-  V_(37,84,3),V_(80,70,3),
-  H_(18,49,3),H_(22,39,3),V_(25,44,3),V_(45,30,3),
-  V_(17,58,3),H_(5,51,3),H_(9,69,3),H_(21,73,3),V_(17,79,2),H_(6,85,2),H_(4,41,4,'barred'),
-  V_(21,30,3),V_(21,19,3),V_(11,12,2),V_(7,28,2),H_(4,9,4,'barricade',"Barricaded with furniture. Solid."),
-  H_(88,51,3),H_(86,41,3),V_(89,34,3),V_(105,17,2),V_(105,29,2),H_(101,39,3),H_(106,13,3,'sealed'),
-  V_(91,60,3),H_(95,73,3),V_(101,79,2),H_(83,73,3),
-  ...[32,40,48,56,64,72,80,88].map(x=>H_(x,3,4,'arch'))],
+  H_(79,119,7,'barricade'),H_(65,119,4,'spores'),H_(96,119,4,'spores'),H_(79,141,7,'front'),
+  H_(80,57,4),H_(81,65,4),H_(31,57,4),H_(109,57,4),
+  V_(63,126,4),V_(45,126,4),H_(31,119,4),H_(39,119,4,'barred'),H_(31,99,4),H_(31,77,4),
+  V_(29,84,4),V_(51,84,4),V_(69,73,4),
+  V_(29,106,4),H_(7,119,4),H_(20,119,4),V_(29,63,4),H_(6,75,4),V_(15,64,2),H_(6,57,4,'barricade',"Barricaded with furniture. Solid."),
+  V_(101,125,4),V_(128,120,4),H_(118,133,4),H_(134,131,4),V_(144,136,3),
+  H_(116,93,4),V_(145,64,4),H_(133,57,4,'sealed'),H_(121,117,4),
+  ...[33,42,51,60,69,78,87,96,105].map(x=>H_(x,49,4,'arch'))],
  // x, y, w, h, direction, state
- stairs:[[38,54,7,7,'up','spores'],[71,54,7,7,'up','spores'],[106,14,3,2,'down','sealed']],
- drop:[30,1,63,2],
+ stairs:[[64,108,5,7,'up','spores'],[96,108,5,7,'up','spores'],[133,58,4,2,'down','sealed']],
+ drop:[30,47,84,2],
  // furniture piled against a door: door x, door y, rows of [x,y,len]
- piles:[[54,65,[[52,66,12],[53,67,10],[55,68,6]]],[54,65,[[51,64,14],[52,63,12],[53,62,10],[54,61,8],[55,60,6]]],[4,9,[[3,10,7],[4,11,5]]]]}})();
+ piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[79,119,[[75,118,15],[76,117,13],[77,116,11],[78,115,9],[80,114,5]]],[6,57,[[4,58,8],[5,59,6]]]]}})();
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
-const L1FLOOR={stairW:'flag',stairE:'flag',great:'inlaid',corr:'run',vest:'run',hallW:'run',hallNW:'run',serv:'run',hallE:'run',hallNE:'run',yard:'cobble',post:'cobble',scullery:'slate',larder:'dirt',cold:'dirt',pantry:'plank',servants:'plank',stores:'boards',laundry:'drain',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'checker',sideN:'tile',sideS:'tile',sacristy:'boards'};
+const L1FLOOR={stairW:'flag',stairE:'flag',great:'inlaid',corr:'run',vest:'run',hallW:'run',yard:'cobble',spineS:'run',junction:'cobble',spineN:'run',serv:'run',scullery:'slate',larder:'dirt',servants:'plank',laundry:'drain',stores:'boards',hallE:'run',post:'cobble',hallNE:'run',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'checker',sacristy:'boards'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
 window.__L1=()=>({rooms:L1R,blockers,sporeWells,doors,on:L1M});
 function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{genL10();zigCols()}finally{Math.random=mr}}
@@ -567,23 +564,22 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const col=(x,y)=>{if(free(x,y)){const k=x+y*W;solid[k]=7;wallH[k]=L1R[room[k]].H}};
    const dine=(tx,ty,L)=>{if(!block(tx,ty,L,2,FT.TABLE,2))return;for(let q=0;q<L;q++){if(Math.random()<.8)put(tx+q,ty-1,FT.CHAIR,2,2);if(Math.random()<.8)put(tx+q,ty+2,FT.CHAIR,2,0)}};
    const store=(x0,y0,w0,h0,n)=>{for(let q=0,tr=0;q<n&&tr<80;tr++){const w=1+Math.floor(Math.random()*3),h=1+Math.floor(Math.random()*2),x=x0+1+Math.floor(Math.random()*Math.max(1,w0-2-w)),y=y0+2+Math.floor(Math.random()*Math.max(1,h0-3-h));let ok=true;for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++)if(!free(x+a,y+b))ok=false;if(!ok)continue;for(let b=0;b<h;b++)for(let a=0;a<w;a++)Math.random()<.5?put(x+a,y+b,FT.BARREL,3):put(x+a,y+b,FT.CRATE,2);q++}};
-   for(const cx of[44,73])for(let y=70;y<=88;y+=6)col(cx+((y-70)/6&1?(cx<58?2:-2):0),y);
-   for(const cx of[49,66])for(let y=26;y<=54;y+=7)col(cx+((y-26)/7&1?(cx<58?2:-2):0),y);block(52,27,2,26,FT.TABLE,2);block(62,27,2,26,FT.TABLE,2);for(let y=27;y<53;y++){if(Math.random()<.75)put(51,y,FT.CHAIR,2,0);if(Math.random()<.75)put(54,y,FT.CHAIR,2,0);if(Math.random()<.75)put(61,y,FT.CHAIR,2,0);if(Math.random()<.75)put(64,y,FT.CHAIR,2,0)}run(53,23,10,FT.TABLE,2);
-   block(7,57,7,2,FT.TABLE,2);block(7,63,7,2,FT.TABLE,2);for(let y=54;y<=56;y++)put(15,y,FT.BARREL,3);block(5,66,2,2,FT.CRATE,2);
-   for(let y=44;y<=48;y++)put(3,y,FT.BARREL,3);block(8,47,2,2,FT.CRATE,2);
-   store(4,70,13,15,6);store(4,86,9,7,2);
-   for(const y of[77,81,85])run(20,y,7,FT.SHELF,2);
-   dine(10,31,9);
-   for(const y of[13,17,21])run(13,y,6,FT.SHELF,2);
-   block(3,22,3,2,FT.TABLE,2);for(let y=27;y<=33;y+=2)put(3,y,FT.BARREL,3);
-   if(run(96,12,3,FT.ALTAR,2))altars.push({x:97.5,y:12.2});for(let py=17;py<=35;py+=3){run(91,py,5,FT.PEW,2);run(99,py,5,FT.PEW,2)}
-   if(run(106,26,3,FT.ALTAR,2))altars.push({x:107.5,y:26.2});
-   run(100,41,6,FT.SHELF,2);block(105,47,2,2,FT.CRATE,2);
-   dine(97,62,6);run(102,55,5,FT.RACK,2);block(93,69,2,2,FT.CRATE,2);
-   for(const y of[76,80,84])run(93,y,7,FT.RACK,2);
-   block(107,75,1,2,FT.BED,2);block(103,80,2,2,FT.TABLE,2);put(107,84,FT.CRATE,2);
-   for(let y=76;y<=92;y+=3){block(84,y,1,2,FT.BED,2);block(89,y,1,2,FT.BED,2)}
-   put(15,41,FT.BARREL,3);put(15,42,FT.BARREL,3);put(23,47,FT.CRATE,2);put(85,43,FT.CRATE,2);put(85,44,FT.BARREL,3);run(91,49,3,FT.RACK,2);
+   for(const cx of[70,94])for(let y=125;y<=137;y+=6)col(cx+((y-125)/6&1?(cx<82?2:-2):0),y);
+   for(const cx of[73,91])for(let y=72;y<=108;y+=9)col(cx+((y-72)/9&1?(cx<82?2:-2):0),y);block(78,72,2,38,FT.TABLE,2);block(86,72,2,38,FT.TABLE,2);for(let y=72;y<110;y++){for(const cx of[77,80,85,88])if(Math.random()<.75)put(cx,y,FT.CHAIR,2,0)}run(77,68,11,FT.TABLE,2);
+   block(8,104,9,2,FT.TABLE,2);block(8,111,9,2,FT.TABLE,2);for(let y=100;y<=103;y++)put(26,y,FT.BARREL,3);block(3,115,2,2,FT.CRATE,2);
+   for(let y=122;y<=128;y++)put(3,y,FT.BARREL,3);block(10,130,2,2,FT.CRATE,2);
+   store(16,120,13,15,7);
+   dine(6,82,17);dine(6,91,17);
+   block(4,64,5,2,FT.TABLE,2);for(let y=68;y<=72;y+=2)put(3,y,FT.BARREL,3);
+   for(const y of[61,65,69])run(18,y,8,FT.SHELF,2);
+   if(run(126,59,3,FT.ALTAR,2))altars.push({x:127.5,y:59.2});for(let py=64;py<=88;py+=3){run(117,py,8,FT.PEW,2);run(130,py,8,FT.PEW,2)}
+   if(run(141,65,3,FT.ALTAR,2))altars.push({x:142.5,y:65.2});if(run(141,81,3,FT.ALTAR,2))altars.push({x:142.5,y:81.2});
+   run(148,59,8,FT.SHELF,2);block(155,67,2,2,FT.CRATE,2);
+   dine(134,118,8);run(146,111,6,FT.RACK,2);block(131,127,2,2,FT.CRATE,2);
+   for(const y of[135,139,143])run(131,y,11,FT.RACK,2);
+   block(155,133,1,2,FT.BED,2);block(149,137,2,2,FT.TABLE,2);put(155,142,FT.CRATE,2);
+   for(let y=136;y<=145;y+=3){block(115,y,1,2,FT.BED,2);block(125,y,1,2,FT.BED,2)}
+   put(31,121,FT.BARREL,3);put(31,122,FT.BARREL,3);block(42,131,2,2,FT.CRATE,2);block(114,119,2,2,FT.CRATE,2);run(122,119,4,FT.RACK,2);
    // everything must stay reachable: strip the furniture out of any room that got boxed in
    {const seen=new Uint8Array(N),st=[Math.floor(SCX)+Math.floor(SCY)*W];seen[st[0]]=1;while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const j=k+d;if(j<0||j>=N||seen[j]||solid[j])continue;seen[j]=1;st.push(j)}}
     for(const r of L1R){let bad=false;for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh&&!bad;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!solid[k]&&!seen[k]){bad=true;break}}
@@ -661,7 +657,7 @@ function pushWater(o,r){if(!water)return;const tx=Math.floor(o.x),ty=Math.floor(
 function pushSolid(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(isSolid(tx+a,ty+b))pushRect(o,r,tx+a,ty+b)}
 
 // ---------- reset ----------
-function reset(){introT=0;resize();L1M=/(^|[#&])l1\b/.test(location.hash)||!!window.L1FORCE;if(L1M)genL1();else genMap();EX=SCX;EY=SCY;SX=L1M?L1SX:EX+5;SY=L1M?L1SY:EY;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=Math.floor(SX)+a+(Math.floor(SY)+b)*W;if(solid[k]>1&&solid[k]!==6)solid[k]=0}placeFolk();
+function reset(){introT=0;resize();L1M=/(^|[#&])l1\b/.test(location.hash)||!!window.L1FORCE;if(L1M){W=L1.W;H=L1.H}else{W=H=C*G+1}N=W*H;if(L1M)genL1();else genMap();EX=SCX;EY=SCY;SX=L1M?L1SX:EX+5;SY=L1M?L1SY:EY;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=Math.floor(SX)+a+(Math.floor(SY)+b)*W;if(solid[k]>1&&solid[k]!==6)solid[k]=0}placeFolk();
   P={shMax:12,shCh:100,shield:0,sword:1,swordT:0,swordCd:0,swA:0,swId:0,webbed:0,fuel:100,fuelWarn:0,slide:0,glue:0,glueT:0,st:0,wh:null,flame:1,prevFlame:0,nextFlame:FLAME_PER,reachFx:0,x:SCX,y:SCY,vx:0,vy:0,hp:12,max:12,armor:6,amax:6,inv:0,aim:0,whip:0,whipT:0,whipAnim:0,whipA:0,jetT:0,candle:100,guard:100,guardCd:0,guardBrk:0,combo:0,litT:0,webBurn:0,swSweep:0};if(CANDLE())P.fuel=0;chopHits.clear();camX=P.x;camY=P.y;
   webT=new Float32Array(N);webB=new Float32Array(N);webH=new Float32Array(N);
   mold=new Float32Array(N);spore=new Float32Array(N);fungi=[];
