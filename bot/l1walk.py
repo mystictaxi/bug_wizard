@@ -5,8 +5,8 @@ from playwright.sync_api import sync_playwright
 import os,json
 JS=r"""
 window.WK={
- path(gx,gy){const E=DBG.env(),W=E.W,H=E.H,S=E.solid,P=E.P,s=Math.floor(P.x)+Math.floor(P.y)*W,g=gx+gy*W,prev=new Int32Array(W*H).fill(-1);prev[s]=s;const q=[s];
-   while(q.length){const k=q.shift();if(k===g)break;for(const d of[1,-1,W,-W]){const j=k+d;if(prev[j]>=0||S[j])continue;
+ path(gx,gy){const E=DBG.env(),W=E.W,H=E.H,S=E.solid,P=E.P,s=Math.floor(P.x)+Math.floor(P.y)*W,g=gx+gy*W,prev=new Int32Array(W*H).fill(-1);prev[s]=s;const L=window.__L1(),lv=L.lvl,st=L.stair,rg=L.railGap,cs=(a,b)=>a===b||st[a]||st[b]||lv[a]===lv[b]||(lv[b]<lv[a]&&(lv[a]!==2||rg[a]));const q=[s];
+   while(q.length){const k=q.shift();if(k===g)break;for(const d of[1,-1,W,-W]){const j=k+d;if(prev[j]>=0||S[j]||!cs(k,j))continue;
      // stay a tile off walls so the round body fits
      prev[j]=k;q.push(j)}}
    if(prev[g]<0)return null;const out=[];for(let k=g;k!==s;k=prev[k])out.push(k);return out.reverse()},
@@ -43,6 +43,8 @@ with sync_playwright() as p:
     for id in ['hallE','post','hallNE','corr','spineN','junction','spineS','yard','hallW','hub']:go(id)
     print('-- great hall via the service passage, then via the corridor vestibule')
     for id in ['yard','spineS','junction','serv','great','serv','junction','spineN','corr','vest','great']:go(id)
+    print('-- climb both grand stairs: up the front flight, along the landing, up the side flight to the corner landing')
+    for lab,xy in [('west stair landing',[67,106]),('west stair corner landing',[58,105]),('back down to the hall',[60,130]),('east stair landing',[97,106]),('east stair corner landing',[105,105]),('back down to the hall',[100,130])]:go(None,lab,xy)
     print('-- blockers: walk up, push into it, check you are stopped and told why')
     def block(lab,stand,d,limit,axis,cmp,bi_st):
         global ok
@@ -51,14 +53,15 @@ with sync_playwright() as p:
         r=pg.evaluate(f"()=>WK.push({d[0]},{d[1]},2.5)")
         v=r[axis];stopped=(v>limit) if cmp=='>' else (v<limit)
         told=pg.evaluate(f"()=>window.__L1().blockers.some(b=>b.st==='{bi_st}'&&b.cd>0)")
-        good=stopped and told;ok&=good;print(('PASS' if good else 'FAIL'),'blocked:',lab,json.dumps(r),'told' if told else 'NOT TOLD')
+        good=stopped and (told or bi_st=='none');ok&=good;print(('PASS' if good else 'FAIL'),'blocked:',lab,json.dumps(r),'told' if told else 'NOT TOLD')
     block('great hall barricade, from the hub',[82,127],[0,-1],123.0,'y','>','barricade')
     block('great hall barricade, from inside',[82,110],[0,1],114.0,'y','<','barricade')
-    block('west stairwell spores',[66,117],[0,-1],113.0,'y','>','spores')
-    block('east stairwell spores',[98,117],[0,-1],113.0,'y','>','spores')
+    block('west grand stair spores',[58,106],[0,-1],102.0,'y','>','spores')
+    block('east grand stair spores',[105,106],[0,-1],102.0,'y','>','spores')
+    block('railing: no jumping off the west landing',[66,109],[-1,0],65.0,'x','>','none')
     block('front doors',[82,138],[0,1],141.0,'y','<','front')
-    block('kitchen courtyard door (kitchen yard)',[40,123],[0,-1],120.0,'y','>','barred')
-    block('household courtyard door (laundry)',[8,62],[0,-1],60.0,'y','>','barricade')
-    block('crypt stair (chapel)',[134,62],[0,-1],58.0,'y','>','sealed')
-    block('back corridor arches',[61,53],[0,-1],50.0,'y','>','arch')
+    block('kitchen courtyard door (kitchen yard)',[45,124],[0,-1],122.0,'y','>','barred')
+    block('household courtyard door (laundry)',[14,73],[0,-1],72.0,'y','>','barricade')
+    block('crypt stair (chapel)',[121,67],[0,-1],63.0,'y','>','sealed')
+    block('back corridor arches',[58,59],[0,-1],57.0,'y','>','arch')
     print('errors',errs[:3]);print('ALL PASS' if ok and not errs else 'SOME FAILED');b.close()
