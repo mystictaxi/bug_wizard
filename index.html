@@ -444,7 +444,6 @@ function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.
     const L=Math.max(0,(r+gg+b)/3),q=(x+y*S)*4;D[q]=L*.66;D[q+1]=L*.75;D[q+2]=Math.min(255,L*1.59);D[q+3]=255}
   g.putImageData(id,0,0);return c}
 function drawFloorMarks(i0,i1,j0,j1,vis){const u=Math.max(1,Math.round(TS/16)),R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
-  if(L1M&&L1.grand)for(const[fx,fy,fw,fh,dir]of L1.grand.fade){if(!vis(fx+fw/2,fy+fh/2,fw+2))continue;const x0=X(fx),x1=X(fx+fw),g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(dir<0?0:1,'rgba(0,0,3,1)');g.addColorStop(dir<0?1:0,'rgba(0,0,3,0)');ctx.fillStyle=g;ctx.fillRect(x0,Y(fy),x1-x0,fh*TS)}
   // thresholds under every doorway, and a worn mat either side of side doors so the way through reads from the floor
   for(const d of doors){if(d.st==='arch'||d.st==='front')continue;const n=d.w||4;if(!vis(d.horiz?d.x+n/2:d.x+.5,d.horiz?d.y+.5:d.y+n/2,n+2))continue;
     if(d.horiz){const x=X(d.x),y=Y(d.y);R(x,y,n*TS,TS,'#252c62');R(x,y,n*TS,u,'#3e4aa0');R(x,y+TS-u,n*TS,u,'#10143a');for(let q=1;q<n;q++)R(X(d.x+q),y,u,TS,'#161a44')}
@@ -502,7 +501,7 @@ const L1={
  grand:{plat:[[65,104,5,7],[95,104,5,7]],ledge:[[57,109,7,1],[101,109,7,1]],up:[[65,111,5,9],[95,111,5,9]],
    // the upper flight climbs west (left) or east (right) right under the hall's north wall, on into the dark; stone banisters a tile thick
    side:[[57,104,8,4,1],[100,104,8,4,2]],banister:[[57,108,8,1],[64,109,1,11],[100,108,8,1],[100,109,1,11]],
-   wells:[[57,104,8,4,61,-1],[100,104,8,4,104,1]],fade:[[57,104,5,4,-1],[103,104,5,4,1]],
+   wells:[[57,104,8,4,61,-1],[100,104,8,4,104,1]],
    lamps:[[64.6,119.4],[64.8,110.4],[100.4,119.4],[100.2,110.4]]},
  // other stairs: x, y, w, h, direction, state
  stairs:[[120,63,4,2,'down','sealed']],
@@ -599,7 +598,19 @@ function l1Tick(dt,nl){for(const d of doors)if(d.ajar>0)d.ajar=Math.max(0,d.ajar
   const say=b=>{if(b.door&&b.door.st==='barred'){if(b.door.ajar<=0)sfx('thud');b.door.ajar=1.2}if(b.cd>0)return;b.cd=3.5;txt(P.x,P.y-1,b.msg,b.c,16)};
   if(nl>1e-5){const tx=Math.floor(P.x),ty=Math.floor(P.y);let hit=-1;for(let b=-1;b<=1&&hit<0;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(blockOf[k]<0)continue;const qx=clamp(P.x,x,x+1),qy=clamp(P.y,y,y+1);if(Math.hypot(P.x-qx,P.y-qy)<.34){hit=blockOf[k];break}}if(hit>=0)say(blockers[hit])}
   for(const s of sporeWells)if(s.stopX!=null){if(P.y>s.y0&&P.y<s.y1&&P.x>s.x0-.5&&P.x<s.x1+.5&&(s.dir<0?P.x<s.stopX:P.x>s.stopX)){P.x=s.stopX;P.vx=-s.dir*Math.max(2.5,Math.abs(P.vx));say(blockers[s.bi]);if(Math.random()<.5)burst(P.x,P.y-.5,3,'#e090c8',1.2)}}else if(P.x>s.x0-.2&&P.x<s.x1+.2&&P.y<s.stopY&&P.y>s.y0-1.5){P.y=s.stopY;if(P.vy<0)P.vy=0;P.vy+=2.5;say(blockers[s.bi]);if(Math.random()<.5)burst(P.x,P.y-.5,3,'#e090c8',1.2)}}
-function drawL1Haze(vis){for(const s of sporeWells){if(!vis((s.x0+s.x1)/2,s.y0+3,8))continue;ctx.save();ctx.globalCompositeOperation='lighter';if(s.stopX!=null){for(let q=0;q<10;q++){const ph=t*.3+q*2.1,fx=(q*.37)%1,px=(s.dir<0?s.x0+fx*(s.stopX-s.x0+1):s.stopX-1+fx*(s.x1-s.stopX+1))+Math.sin(ph)*.5,py=s.y0+((q*.61)%1)*(s.y1-s.y0)+Math.cos(ph*.7)*.4,rr=TS*(1.4+.5*Math.sin(q*1.3+t*.4)),x=X(px),y=Y(py),g=ctx.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba(200,90,160,.14)');g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(x-rr,y-rr,rr*2,rr*2)}ctx.restore();continue}const span=s.stopY-s.y0+2;
+const FLIGHT_RISE=.75;// tiles of height gained per tile of run on the upper flights
+function l1Lift(px,py){if(!L1M||!L1.grand)return 0;for(const[x,y,w,h,dir]of L1.grand.side)if(px>=x&&px<x+w&&py>=y-.3&&py<y+h)return Math.max(0,dir===1?x+w-px:px-x)*FLIGHT_RISE;return 0}
+function drawL1Flights(vis){// the upper flights climb away from the landing: each step drawn higher, its stone side running down to the floor
+  const G2=L1.grand;if(!G2)return;const u=Math.max(1,Math.round(TS/16)),sw=TS/2;
+  for(const[x,y,w,h,dir]of G2.side){if(!vis(x+w/2,y+h/2,w+10))continue;const west=dir===1,base=west?x+w:x,n=w*2,yb=Y(y+h);
+    for(let q=n-1;q>=0;q--){const e=(q+1)*.5*FLIGHT_RISE,xa=west?base-(q+1)*.5:base+q*.5,sx=Math.round(X(xa)),top=Math.round(Y(y)-e*TS),bot=Math.round(Y(y+h)-e*TS),B=shadeAt(xa+.25,y+h-.5),f=q/(n-1);
+      ctx.fillStyle='#151938';ctx.fillRect(sx,bot,sw+1,yb-bot);ctx.fillStyle='#0b0e24';for(let r=bot+TS*.5;r<yb;r+=TS*.5)ctx.fillRect(sx,Math.round(r),sw+1,u);ctx.fillRect(west?sx:sx+sw-u,bot,u,yb-bot);
+      ctx.fillStyle=(q%2)?'#283066':'#2c346c';ctx.fillRect(sx,top,sw+1,bot-top);ctx.fillStyle='#46529e';ctx.fillRect(west?sx+sw-u:sx,top,u,bot-top);ctx.fillStyle='#3a4488';ctx.fillRect(sx,bot-u,sw+1,u);
+      ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(sx,top,sw+1,yb-top);
+      const fade=Math.max(0,(f-.3)/.7);if(fade>0){ctx.fillStyle=`rgba(0,0,3,${Math.min(1,fade*1.15).toFixed(3)})`;ctx.fillRect(sx,top-u,sw+1,yb-top+u)}}
+    // spores hang over the upper part of the flight
+    ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<8;q++){const ph=t*.3+q*2.1,fq=.35+((q*.37)%1)*.55,px=west?base-fq*w:base+fq*w,e=Math.abs(px-base)*FLIGHT_RISE,py=y+((q*.61)%1)*h+Math.cos(ph*.7)*.3,rr=TS*(1.3+.5*Math.sin(q*1.3+t*.4)),cx=X(px+Math.sin(ph)*.4),cy=Y(py)-e*TS,g=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(200,90,160,.13)');g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(cx-rr,cy-rr,rr*2,rr*2)}ctx.restore()}}
+function drawL1Haze(vis){for(const s of sporeWells){if(!vis((s.x0+s.x1)/2,s.y0+3,8))continue;ctx.save();ctx.globalCompositeOperation='lighter';if(s.stopX!=null){ctx.restore();continue}const span=s.stopY-s.y0+2;
   for(let q=0;q<14;q++){const ph=t*.3+q*2.1,px=s.x0+.5+((q*.61)%1)*(s.x1-s.x0-1)+Math.sin(ph)*.7,py=s.y0+((q*.37)%1)*span+Math.cos(ph*.7)*.4,rr=TS*(1.6+.6*Math.sin(q*1.3+t*.4)),a=.06+.12*Math.max(0,1-(py-s.y0)/span),x=X(px),y=Y(py),g=ctx.createRadialGradient(x,y,0,x,y,rr);
     g.addColorStop(0,`rgba(200,90,160,${a.toFixed(3)})`);g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(x-rr,y-rr,rr*2,rr*2)}ctx.restore()}}
 function drawFrontTile(x,y,i,j,k){// the front doors seen from inside, from above: heavy planks, iron studs, a thin line of cold light under them
@@ -1471,7 +1482,8 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     if(!FLOORT)buildFloor();ctx.drawImage(FLOORT[ftheme[cellOf[k]]|0],(i&3)*16,(j&3)*16,16,16,x,y,TS,TS);
     if(isSolid(i,j-1)&&solid[i+(j-1)*W]===1){ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x,y,TS,TS*.22)}
     const lv=lvl[k];if(lv){const e=Math.max(1,TS*.07);
-      if(stair[k]&&sdir&&sdir[k]){const sw=TS/2,east=sdir[k]===1;for(let q=0;q<2;q++){const sx=x+q*sw;ctx.fillStyle=(q+j)%2?'#252b5e':'#2a3166';ctx.fillRect(sx,y,sw,TS);ctx.fillStyle='#10132c';ctx.fillRect(east?sx+sw*.7:sx,y,sw*.3,TS);ctx.fillStyle='#3d4894';ctx.fillRect(east?sx:sx+sw-Math.max(1,e*.5),y,Math.max(1,e*.5),TS)}ctx.fillStyle='rgba(0,0,8,.25)';ctx.fillRect(x,y+TS-Math.max(1,e*.5),TS,Math.max(1,e*.5))}
+      if(stair[k]&&sdir&&sdir[k]&&L1M){ctx.fillStyle='#0b0e22';ctx.fillRect(x,y,TS,TS)}
+      else if(stair[k]&&sdir&&sdir[k]){const sw=TS/2,east=sdir[k]===1;for(let q=0;q<2;q++){const sx=x+q*sw;ctx.fillStyle=(q+j)%2?'#252b5e':'#2a3166';ctx.fillRect(sx,y,sw,TS);ctx.fillStyle='#10132c';ctx.fillRect(east?sx+sw*.7:sx,y,sw*.3,TS);ctx.fillStyle='#3d4894';ctx.fillRect(east?sx:sx+sw-Math.max(1,e*.5),y,Math.max(1,e*.5),TS)}ctx.fillStyle='rgba(0,0,8,.25)';ctx.fillRect(x,y+TS-Math.max(1,e*.5),TS,Math.max(1,e*.5))}
       else if(stair[k]){const sh=TS/2,up=lvl[k]===2;for(let q=0;q<2;q++){const sy=y+q*sh;ctx.fillStyle=(q+i)%2?'#252b5e':'#2a3166';ctx.fillRect(x,sy,TS,sh);ctx.fillStyle='#10132c';ctx.fillRect(x,sy+sh*.7,TS,sh*.3);ctx.fillStyle='#3d4894';ctx.fillRect(x,sy,TS,Math.max(1,e*.5));ctx.fillStyle='rgba(0,0,8,.3)';ctx.fillRect(x+((i+q)%2?TS*.5:0),sy,Math.max(1,e*.4),sh*.7)}if(!up){ctx.fillStyle='rgba(0,0,10,.3)';ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}
       else if(lv===2){ctx.fillStyle='rgba(130,150,255,.15)';ctx.fillRect(x,y,TS,TS);ctx.fillStyle='#4f7cff';if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS)}
       else{ctx.fillStyle='#0e1128';ctx.fillRect(x,y,TS,TS);ctx.strokeStyle='#2a3270';ctx.lineWidth=1;ctx.beginPath();for(let q=1;q<3;q++){ctx.moveTo(x,y+q*TS/3+.5);ctx.lineTo(x+TS,y+q*TS/3+.5)}const o=(i%2)*TS*.5;ctx.moveTo(x+o+.5,y+TS/3);ctx.lineTo(x+o+.5,y+TS*2/3);ctx.stroke();if(lvl[k-W]===2){ctx.fillStyle='#7ab8ff';ctx.fillRect(x,y,TS,e*1.6)}else{ctx.fillStyle='rgba(0,0,10,.35)';ctx.fillRect(x,y,TS,TS)}const g=ctx.createLinearGradient(0,y+TS*.5,0,y+TS);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.6)');ctx.fillStyle=g;ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}}
@@ -1850,12 +1862,12 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     const BL=shadeAt(i0c,r+1.3),BR=shadeAt(i0c+2,r+1.3),g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,`rgba(0,1,6,${((1-BL)*.88).toFixed(3)})`);g.addColorStop(1,`rgba(0,1,6,${((1-BR)*.88).toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(x0,top,x1-x0,yb-doorH*TS-top);
     const wL=warmAt(i0c,r+1.2),wR=warmAt(i0c+2,r+1.2);if(wL>.02||wR>.02){ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(x0,0,x1,0);g2.addColorStop(0,`rgba(255,175,100,${Math.min(.2,wL*.13).toFixed(3)})`);g2.addColorStop(1,`rgba(255,175,100,${Math.min(.2,wR*.13).toFixed(3)})`);ctx.fillStyle=g2;ctx.fillRect(x0,top,x1-x0,yb-doorH*TS-top);ctx.restore()}
     const al=Math.max(0,(BL+BR)/2-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x0,top,x1-x0,e)}}
-  if(wallMain)ctx=wallMain;endWallLayer();
+  if(wallMain)ctx=wallMain;if(L1M)drawL1Flights(vis);endWallLayer();
   const drawPlayerLit=()=>{if(!draw.pa){draw.pa=document.createElement('canvas');draw.pb=document.createElement('canvas');draw.pax=draw.pa.getContext('2d');draw.pbx=draw.pb.getContext('2d')}const pa=draw.pa,pb=draw.pb,a=draw.pax,b=draw.pbx,wc=TS*3.4,hc=TS*3.4,w=Math.ceil(wc*dpr),h=Math.ceil(hc*dpr);if(pa.width!==w||pa.height!==h){pa.width=pb.width=w;pa.height=pb.height=h}
     const ox=X(P.x)-wc/2,oy=Y(P.y)-hc*.62;a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);const sv=ctx;ctx=a;drawPlayer();ctx=sv;a.setTransform(1,0,0,1,0,0);
     const ca=Math.cos(P.aim),sa=Math.sin(P.aim),dx=Math.abs(ca)>.38?Math.sign(ca):0,dy=Math.abs(sa)>.38?Math.sign(sa):0;b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);b.drawImage(pa,0,0);b.globalCompositeOperation='destination-out';b.drawImage(pa,-dx,-dy);b.globalCompositeOperation='source-in';const fl=.75+Math.random()*.25;b.fillStyle=`rgba(255,${170+Math.random()*40|0},90,${fl})`;b.fillRect(0,0,w,h);
     const dark=clamp(.78-.55*Math.max(0,sa),.18,.8);a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(3,4,10,${dark})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-over';
-    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(pa,ox,oy,wc,hc);ctx.drawImage(pb,ox,oy,wc,hc);ctx.restore()};
+    const lift=l1Lift(P.x,P.y)*TS;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(pa,ox,oy-lift,wc,hc);ctx.drawImage(pb,ox,oy-lift,wc,hc);ctx.restore()};
   for(const b of wallBugs){if(!vis(b.x,b.j,3))continue;const x=X(b.x),y=Y(b.j)+TS-b.v*TS,s=TS*.14,a=Math.atan2(-b.vy,b.vx)||-1.57,w=Math.sin(b.step+b.ph)*s*.4,B=shadeAt(b.x,b.j+1.3);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.35+B*.65;ctx.strokeStyle='#05040a';ctx.lineWidth=1;legs(s,w,3,1.4);ctx.fillStyle='#0c0a14';ctx.beginPath();ctx.ellipse(0,0,s*1.2,s*.75,0,0,6.283);ctx.fill();ctx.fillStyle=`rgba(140,160,255,${.25*B})`;ctx.beginPath();ctx.ellipse(-s*.2,-s*.25,s*.5,s*.2,0,0,6.283);ctx.fill();ctx.restore()}
   {let clipY=null;if(lvl){const pk=Math.floor(P.x)+Math.floor(P.y)*W;if(lvl[pk]!==2&&!stair[pk]){const pj=Math.floor(P.y);for(let i=Math.floor(P.x)-1;i<=Math.floor(P.x)+1;i++){const kk=i+(pj+1)*W;if(lvl[kk]===2&&!stair[kk]&&Math.abs(i+.5-P.x)<1.1)clipY=Y(pj+1)+Math.max(1,Math.round(TS/16))}}}
    if(clipY!==null){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,clipY+1e4);ctx.clip();drawPlayerLit();ctx.restore()}else drawPlayerLit()}
