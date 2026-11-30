@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Wizard Exterminator Prototype</title>
+<title>Bug Wizard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -68,7 +68,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
     <div id="evt"><div id="evtMain"></div><div id="evtSub"></div></div>
     <div id="ov">
       <div class="card" id="card">
-        <h1>Wizard Exterminator</h1>
+        <h1>Bug Wizard</h1>
         <h2>Job: the infested keep</h2>
         <div id="modes"><span class="go mode" data-mode="flame">Flamethrower<small>normal</small></span><span class="go mode hard" data-mode="candle">Candlelit<small>hard · sword, shield &amp; a candle · 2× pts</small></span><span class="go mode watch" data-watch="1">Watch the bot<small>replays its saved level</small></span><span class="go mode watch" data-watch="new">Watch · new seed<small>bot plays a fresh level</small></span></div>
         <ul>
@@ -504,7 +504,7 @@ function spawnSmall(kind,x,y,src){if(mites.length>=MAXM)return;if(kind==='flea')
 function addSplat(x,y,r){const sat=[];const n=2+Math.floor(Math.random()*3);for(let q=0;q<n;q++)sat.push([Math.random()*6.283,rnd(1,1.9),rnd(.12,.3),rnd(1.4,2.6)]);splats.push({x,y,r,life:16,max:16,sat});if(splats.length>140)splats.splice(0,splats.length-140)}
 function splatter(x,y,size,dir){addSplat(x,y,.18+size*.2);paint(slick,x,y,.12*size,0);const n=size<.5?0:Math.min(6,Math.round(1+size*3));for(let q=0;q<n;q++){const a=(dir!=null&&Math.random()<.6?dir+Math.PI+rnd(-.9,.9):Math.random()*6.283),v=rnd(1.2,3.6)*(.7+size*.3);gobs.push({x,y,z:.1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:rnd(1.5,3.8),r:rnd(.035,.07)*(.8+size*.4)})}}
 window.__ENV=()=>({losClear,setBurn:v=>{burnHeld=!!v},get burnHeld(){return burnHeld},get closets(){return closets},get covers(){return covers},get coverOf(){return coverOf},get fburn(){return fburn},get P(){return P},get nests(){return nests},get mites(){return mites},get beetles(){return beetles},get foes(){return foes},get cents(){return cents},get hearths(){return hearths},get solid(){return solid},get W(){return W},get H(){return H},get N(){return N},get state(){return state},get t(){return t},get cleared(){return cleared},get score(){return score},get folk(){return folk},get winT(){return winT},get water(){return water},get charges(){return charges},get bombs(){return bombs},get sipN(){return sipN},get siphons(){return siphons},get drops(){return drops},get crates(){return crates},get rainbows(){return rainbows},get spore(){return spore},get acid(){return acid},get gas(){return gas},get sticky(){return sticky},get slick(){return slick},get fire(){return fire},get SX(){return SX},get SY(){return SY},get EX(){return EX},get EY(){return EY},get webT(){return webT},get webB(){return webB},get kills(){return kills},get job(){return job},get tally(){return tally},get lvl(){return lvl},get mother(){return mother},get fungi(){return fungi},isSolid,canStep,useShield,dropBomb,detonate,dropSiphon,dropBait,flameR,tileX,tileY,get SIP_R(){return SIP_R},get ZONE_R(){return ZONE_R}});
-window.startBot=()=>{// Wizard Exterminator test bot (flamethrower mode). Plays a whole level: seeks zones, siphons, kites, bombs,
+window.startBot=()=>{// Bug Wizard test bot (flamethrower mode). Plays a whole level: seeks zones, siphons, kites, bombs,
 // grabs pickups, refills at the supply area, catches rainbow bugs, escorts survivors.
 (()=>{const E=window.__ENV(),O=window.BOTOPT||{};
 const st={mode:'',goal:null,field:null,fkey:'',fT:-9,stuckT:0,last:[0,0],odir:1,evt:[],retreat:false,lastAct:null,bombT:0,nudge:0,nudgeV:[0,0]};
