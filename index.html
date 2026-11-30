@@ -598,15 +598,9 @@ function l1Tick(dt,nl){for(const d of doors)if(d.ajar>0)d.ajar=Math.max(0,d.ajar
   const say=b=>{if(b.door&&b.door.st==='barred'){if(b.door.ajar<=0)sfx('thud');b.door.ajar=1.2}if(b.cd>0)return;b.cd=3.5;txt(P.x,P.y-1,b.msg,b.c,16)};
   if(nl>1e-5){const tx=Math.floor(P.x),ty=Math.floor(P.y);let hit=-1;for(let b=-1;b<=1&&hit<0;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(blockOf[k]<0)continue;const qx=clamp(P.x,x,x+1),qy=clamp(P.y,y,y+1);if(Math.hypot(P.x-qx,P.y-qy)<.34){hit=blockOf[k];break}}if(hit>=0)say(blockers[hit])}
   for(const s of sporeWells)if(s.stopX!=null){if(P.y>s.y0&&P.y<s.y1&&P.x>s.x0-.5&&P.x<s.x1+.5&&(s.dir<0?P.x<s.stopX:P.x>s.stopX)){P.x=s.stopX;P.vx=-s.dir*Math.max(2.5,Math.abs(P.vx));say(blockers[s.bi]);if(Math.random()<.5)burst(P.x,P.y-.5,3,'#e090c8',1.2)}}else if(P.x>s.x0-.2&&P.x<s.x1+.2&&P.y<s.stopY&&P.y>s.y0-1.5){P.y=s.stopY;if(P.vy<0)P.vy=0;P.vy+=2.5;say(blockers[s.bi]);if(Math.random()<.5)burst(P.x,P.y-.5,3,'#e090c8',1.2)}}
-const FLIGHT_RISE=.5,L1FRONT=108,LAND_H=6.4;// the landings stand as high as the great hall's front wall; the turning flights climb on from there// the row of the tall wall in front of the upper flights: they draw just before it
+const FLIGHT_RISE=.75,L1FRONT=108;// tiles of height gained per tile of run on the upper flights; they draw just before the row in front of them// the row of the tall wall in front of the upper flights: they draw just before it
 // tiles of height gained per tile of run on the upper flights
-function l1Lift(px,py){// how high the stairs carry you at (px,py), in tiles
-  if(!L1M||!L1.grand)return 0;const G2=L1.grand;
-  for(let i=0;i<G2.up.length;i++){const[ux,uy,uw,uh]=G2.up[i],[bx]=G2.banister[i],x0=Math.min(ux,bx),x1=Math.max(ux+uw,bx+1),[lx,ly,lw,lh]=G2.plat[i],[sx,sy,sw,sh,dir]=G2.side[i];
-    if(px>=x0&&px<x1&&py>=uy&&py<uy+uh+.4)return clamp((uy+uh-py)/uh,0,1)*LAND_H;
-    if(px>=Math.min(lx,bx)&&px<Math.max(lx+lw,bx+1)&&py>=ly&&py<uy)return LAND_H;
-    if(px>=sx&&px<sx+sw&&py>=sy-.3&&py<sy+sh+1)return LAND_H+Math.max(0,dir===1?sx+sw-px:px-sx)*FLIGHT_RISE}
-  return 0}
+function l1Lift(px,py){if(!L1M||!L1.grand)return 0;for(const[x,y,w,h,dir]of L1.grand.side)if(px>=x&&px<x+w&&py>=y-.3&&py<y+h)return Math.max(0,dir===1?x+w-px:px-x)*FLIGHT_RISE;return 0}
 function drawL1Flights(vis){// the upper flights climb away from the landing over solid masonry that rises with them; a stone balustrade follows them up
   const G2=L1.grand;if(!G2)return;const u=Math.max(1,Math.round(TS/16)),RH=.9;
   const RAIL=pts=>{// pts: [x,y,elev] in world tiles along the rail's foot: a heavy plinth, chunky balusters and a broad stone handrail
@@ -617,28 +611,23 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
     for(let q=0;q<pts.length;q++){const[px,py]=P2[q];ctx.fillStyle='#262d68';ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),bw,Math.round(hr));ctx.fillStyle='#343e86';ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),u,Math.round(hr));ctx.fillStyle='#14183a';ctx.fillRect(Math.round(px+bw/2-u),Math.round(py-hr),u,Math.round(hr));ctx.fillStyle=dk;ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),bw,Math.round(hr))}
     line(hr,TS*.5,'#2a3270');line(hr+TS*.2,u*2,'#3e4a94');line(hr,TS*.5,dk);
     const[nx,ny]=P2[0],nw=Math.round(TS*.75),nh=Math.round(hr*1.35);ctx.fillStyle='#283070';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,nh);ctx.fillStyle='#3e4a94';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,u*2);ctx.fillStyle='#14183a';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-u*2),nw,u*2);ctx.fillStyle=dk;ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,nh)};
-  const MASON=(xa,xb,yb,top)=>{// stone face from the floor line yb (screen) up to the stepped profile top(x) (world x -> elevation), tiles xa..xb
-    ctx.save();ctx.beginPath();ctx.moveTo(X(xa),yb);for(let x=xa;x<xb;x+=.5){const e=top(x);ctx.lineTo(X(x),yb-e*TS);ctx.lineTo(X(x+.5),yb-e*TS)}ctx.lineTo(X(xb),yb);ctx.closePath();ctx.clip();ctx.imageSmoothingEnabled=false;
-    const fy=Math.round(Y(0)),wy=v=>(v-fy)/TS;for(let i=Math.floor(xa);i<Math.ceil(xb);i++){wallTexCol(i,wy(yb)-14,wy(yb),X(i),yb,wy(yb));const B=shadeAt(i+.5,108.5);ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(X(i),yb-15*TS,TS+1,15*TS)}ctx.restore()};
-  const TREAD=(x0,x1,wy,wy2,e,q,B)=>{const sx=Math.round(X(x0)),sw=Math.round(X(x1))-sx,top=Math.round(Y(wy)-e*TS),bot=Math.round(Y(wy2)-e*TS);ctx.fillStyle=(q%2)?'#222959':'#252c5e';ctx.fillRect(sx,top,sw,bot-top);ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(sx,top,sw,bot-top);return[sx,sw,top,bot]};
-  for(let si=0;si<G2.side.length;si++){const[x,y,w,h,dir]=G2.side[si],[ux,uy,uw,uh]=G2.up[si],[bx]=G2.banister[si],[lx,ly,lw,lh]=G2.plat[si];if(!vis(lx+2,ly,w+16)&&!vis(ux+2,uy+uh,8))continue;
-    const west=dir===1,base=west?x+w:x,n=w*2,fy=y+h+1,yb=Y(fy),E=q=>LAND_H+(q+1)*.5*FLIGHT_RISE,XA=q=>west?base-(q+1)*.5:base+q*.5;
-    const fx0=Math.min(ux,bx),fx1=Math.max(ux+uw,bx+1),steps=uh*2,hk=k=>(k+1)*LAND_H/steps;
-    // upper flight: masonry under it from the floor, then its treads
-    MASON(west?base-w:base,west?base:base+w,yb,xw=>{const q=west?Math.floor((base-xw-.01)/.5):Math.floor((xw-base+.01)/.5);return E(clamp(q,0,n-1))});
-    for(let q=n-1;q>=0;q--){const xa=XA(q),B=shadeAt(xa+.25,y+h-.5),[sx,sw,top,bot]=TREAD(xa,xa+.5,y,fy,E(q),q,B);ctx.fillStyle=`rgba(70,84,160,${(.25+.5*B).toFixed(3)})`;ctx.fillRect(west?sx+sw-u:sx,top,u,bot-top);ctx.fillRect(sx,bot-u,sw,u)}
-    // the landing, high up against the great hall
-    {if(!FLOORT)buildFloor();ctx.imageSmoothingEnabled=false;for(let j=ly;j<uy;j++)for(let i=fx0;i<fx1;i++){const px=Math.round(X(i)),py=Math.round(Y(j)-LAND_H*TS);ctx.drawImage(FLOORT[1],(i&3)*16,(j&3)*16,16,16,px,py,TS,TS);ctx.fillStyle=`rgba(0,1,6,${((1-shadeAt(i+.5,j+.5))*.85).toFixed(3)})`;ctx.fillRect(px,py,TS,TS)}ctx.fillStyle='#2c3470';ctx.fillRect(Math.round(X(fx0)),Math.round(Y(ly)-LAND_H*TS),Math.round(X(fx1)-X(fx0)),u)}
-    // bottom flight: each step a tread with its riser below, climbing from the hall floor to the landing
-    for(let k=steps-1;k>=0;k--){const ys=uy+uh-.5-k*.5,hh=hk(k),hp=k?hk(k-1):0,B=shadeAt(ux+uw/2,ys+.25),[sx,sw,top,bot]=TREAD(fx0,fx1,ys,ys+.5,hh,k,B);
-      const rb=Math.round(Y(ys+.5)-hp*TS);ctx.fillStyle='#12152f';ctx.fillRect(sx,bot,sw,rb-bot);ctx.fillStyle=`rgba(0,1,6,${((1-B)*.7).toFixed(3)})`;ctx.fillRect(sx,bot,sw,rb-bot);ctx.fillStyle=`rgba(70,84,160,${(.25+.5*B).toFixed(3)})`;ctx.fillRect(sx,top,sw,u)}
-    // balustrade: up the side of the bottom flight, round the corner at the landing, then on up with the turning flight
-    const rx=bx+.5,pts=[];for(let yy=uy+uh-.1;yy>=fy-.5;yy-=.5)pts.push([rx,yy,yy>=uy?clamp((uy+uh-yy)/uh,0,1)*LAND_H:LAND_H]);for(let q=0;q<n;q++)pts.push([XA(q)+.25,fy-.5,E(q)-.25*FLIGHT_RISE]);
+  for(const[x,y,w,h,dir]of G2.side){if(!vis(x+w/2,y+h/2,w+12))continue;const west=dir===1,base=west?x+w:x,n=w*2,fy=y+h+1,yb=Y(fy),E=q=>(q+1)*.5*FLIGHT_RISE,XA=q=>west?base-(q+1)*.5:base+q*.5;
+    // masonry under the flight, clipped to its stepped profile
+    ctx.save();ctx.beginPath();ctx.moveTo(X(base),yb);for(let q=0;q<n;q++){const e=E(q),xn=west?XA(q)+.5:XA(q),xf=west?XA(q):XA(q)+.5;ctx.lineTo(X(xn),yb-e*TS);ctx.lineTo(X(xf),yb-e*TS)}ctx.lineTo(X(west?base-w:base+w),yb);ctx.closePath();ctx.clip();
+    ctx.imageSmoothingEnabled=false;for(let i=west?base-w:base;i<(west?base:base+w);i++)wallTexCol(i,fy-8,fy,X(i),yb,fy);
+    for(let i=west?base-w:base;i<(west?base:base+w);i++){const B=shadeAt(i+.5,fy-.5);ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(X(i),yb-8*TS,TS+1,8*TS)}
+    ctx.restore();
+    // treads
+    for(let q=n-1;q>=0;q--){const e=E(q),xa=XA(q),sx=Math.round(X(xa)),sw=Math.round(X(xa+.5))-sx,top=Math.round(Y(y)-e*TS),bot=Math.round(yb-e*TS),B=shadeAt(xa+.25,y+h-.5);
+      ctx.fillStyle=(q%2)?'#283066':'#2c346c';ctx.fillRect(sx,top,sw,bot-top);ctx.fillStyle='#46529e';ctx.fillRect(west?sx+sw-u:sx,top,u,bot-top);ctx.fillStyle='#3a4488';ctx.fillRect(sx,bot-u,sw,u);
+      ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(sx,top,sw,bot-top)}
+    // balustrade: down the side of the bottom flight, round the corner at the landing, then up with the flight
+    const bx=west?base-.5:base+.5,pts=[];for(let yy=G2.foot;yy>=fy-.5;yy-=.5)pts.push([bx,yy,0]);for(let q=0;q<n;q++)pts.push([XA(q)+.25,fy-.5,E(q)-.25*FLIGHT_RISE]);
     RAIL(pts);
     // the far end of the flight climbs out of the light into the dark
     for(let q=0;q<n;q++){const f=q/(n-1),fade=Math.max(0,(f-.3)/.7);if(fade<=0)continue;const xa=XA(q),sx=Math.round(X(xa)),sw=Math.round(X(xa+.5))-sx,e=E(q);ctx.fillStyle=`rgba(0,0,3,${Math.min(1,fade*1.15).toFixed(3)})`;ctx.fillRect(sx,Math.round(Y(y)-e*TS-TS*1.5),sw+1,Math.round(yb-Y(y)+e*TS+TS*1.5))}
     // spores hang over the upper part of the flight
-    ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<8;q++){const ph=t*.3+q*2.1,fq=.35+((q*.37)%1)*.55,px=west?base-fq*w:base+fq*w,e=LAND_H+Math.abs(px-base)*FLIGHT_RISE,py=y+((q*.61)%1)*h+Math.cos(ph*.7)*.3,rr=TS*(1.3+.5*Math.sin(q*1.3+t*.4)),cx=X(px+Math.sin(ph)*.4),cy=Y(py)-e*TS,g=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(200,90,160,.13)');g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(cx-rr,cy-rr,rr*2,rr*2)}ctx.restore()}}
+    ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<8;q++){const ph=t*.3+q*2.1,fq=.35+((q*.37)%1)*.55,px=west?base-fq*w:base+fq*w,e=Math.abs(px-base)*FLIGHT_RISE,py=y+((q*.61)%1)*h+Math.cos(ph*.7)*.3,rr=TS*(1.3+.5*Math.sin(q*1.3+t*.4)),cx=X(px+Math.sin(ph)*.4),cy=Y(py)-e*TS,g=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(200,90,160,.13)');g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(cx-rr,cy-rr,rr*2,rr*2)}ctx.restore()}}
 function drawL1Haze(vis){for(const s of sporeWells){if(!vis((s.x0+s.x1)/2,s.y0+3,8))continue;ctx.save();ctx.globalCompositeOperation='lighter';if(s.stopX!=null){ctx.restore();continue}const span=s.stopY-s.y0+2;
   for(let q=0;q<14;q++){const ph=t*.3+q*2.1,px=s.x0+.5+((q*.61)%1)*(s.x1-s.x0-1)+Math.sin(ph)*.7,py=s.y0+((q*.37)%1)*span+Math.cos(ph*.7)*.4,rr=TS*(1.6+.6*Math.sin(q*1.3+t*.4)),a=.06+.12*Math.max(0,1-(py-s.y0)/span),x=X(px),y=Y(py),g=ctx.createRadialGradient(x,y,0,x,y,rr);
     g.addColorStop(0,`rgba(200,90,160,${a.toFixed(3)})`);g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(x-rr,y-rr,rr*2,rr*2)}ctx.restore()}}
@@ -1496,7 +1485,7 @@ function update(dt){t+=dt;
   for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);
   for(const b of bombs)b.age+=dt;
   // camera
-  camX+=(P.x-camX)*Math.min(1,dt*8);const hudT=52/TS,tY=P.y-hudT-.9-l1Lift(P.x,P.y);camY+=(tY-camY)*Math.min(1,dt*8);const hw=VW/2/TS,hh=VH/2/TS;camY=H>hh*2?clamp(camY,hh-8.6-hudT*2,H-hh+1):H/2}
+  camX+=(P.x-camX)*Math.min(1,dt*8);const hudT=52/TS,tY=P.y-hudT-.9;camY+=(tY-camY)*Math.min(1,dt*8);const hw=VW/2/TS,hh=VH/2/TS;camY=H>hh*2?clamp(camY,hh-8.6-hudT*2,H-hh+1):H/2}
 
 // ---------- drawing ----------
 const X=v=>VW/2+(v-camX)*TS,Y=v=>VH/2+(v-camY)*TS;
