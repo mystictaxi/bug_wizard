@@ -108,7 +108,7 @@ body.kb #c{cursor:crosshair}
 </div>
 <script>
 {
-const cv=document.getElementById('c');let ctx=cv.getContext('2d',{willReadFrequently:true}),hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
+const cv=document.getElementById('c');let ctx=cv.getContext('2d',{willReadFrequently:true}),hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=9.6,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
 const ov=document.getElementById('ov'),card=document.getElementById('card'),bombLbl=document.getElementById('bombLbl'),baitLbl=document.getElementById('baitLbl'),sipBtn=document.getElementById('sipBtn'),sipLbl=document.getElementById('sipLbl');
 let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const C=22,G=5,W=C*G+1,H=C*G+1,N=W*H,MS=1,SIP_COST=28,BEAT=.55,MAXB=8,MAXPLACE=3,BAIT_CD=8,FLAME_PER=130,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;
 const FL_COL=['255,100,30','255,130,30','255,160,40','255,195,60','255,225,110','245,245,220','190,225,255','140,190,255'];
@@ -753,6 +753,11 @@ function updWallBugs(dt){if(!wallH)return;const live=nests.filter(n=>n.state!=='
     const dx=Math.abs(P.x-b.x),dy=P.y-(b.j+1);if(b.n.state==='dead'){if(Math.random()<dt*.5)b.dead=1}else if((b.fast&&dx<7&&dy>-2&&dy<7&&Math.random()<dt*1.4)||(dx<3.5&&dy>-1&&dy<4.5&&Math.random()<dt*(b.n.state==='active'?.9:.25))){b.dead=1;spawnSmall(pickMix(b.n.th),b.x,b.j+1.25,b.n.state==='active'?b.n:null);burst(b.x,b.j+1.1,4,'#5a5070',2);if(Math.random()<.3)sfx('skit')}
     if(Math.hypot(P.x-b.x,P.y-b.j)>30)b.dead=1}
   wallBugs=wallBugs.filter(b=>!b.dead)}
+function lightLv(x,y){// how much of the darkness overlay is lifted at (x,y): torch (line of sight) + every light source, same falloff as drawLights
+  let keep=1;const d=Math.hypot(LX-x,LY-y),q=d/lastTr;if(q<1){const a=q<.18?1-q/.18*.05:q<.38?.95-(q-.18)/.2*.35:q<.6?.6-(q-.38)/.22*.35:q<.8?.25-(q-.6)/.2*.17:.08-(q-.8)/.2*.08;if(losClear(LX,LY,x,y))keep*=1-a}
+  if(d<1.6)keep*=1-.8*(1-d/1.6);
+  for(const l of lastLs){const cl=l[5];if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0+1||y>cl.y1))continue;const dd=Math.hypot(l[0]-x,l[1]-y);if(dd<l[2])keep*=1-l[3]*(1-dd/l[2])}
+  return 1-keep}
 function losClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.3);for(let q=1;q<n;q++){const x=x0+(x1-x0)*q/n,y=y0+(y1-y0)*q/n,v=solid[Math.floor(x)+Math.floor(y)*W];if(v===1||v===6||v===7||v===8||v===10)return false}return true}
 const onScreen=(x,y)=>{const sx=X(x),sy=Y(y);return sx>TS*.5&&sx<VW-TS*.5&&sy>TS*1.5&&sy<VH-TS*.5};
 function revealCover(cv){if(cv.gone)return;cv.gone=true;const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2;
@@ -1542,7 +1547,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     ctx.strokeStyle='#d8dde4';ctx.lineWidth=Math.max(2,TS*.07);ctx.beginPath();ctx.moveTo(px+Math.cos(a1)*TS*.35,py+Math.sin(a1)*TS*.35);ctx.lineTo(px+Math.cos(a1)*R,py+Math.sin(a1)*R);ctx.stroke()}
   for(const c of cracks){const x=X(c.x),y=Y(c.y),k=c.life/.22;ctx.strokeStyle=`rgba(255,250,230,${k})`;ctx.lineWidth=2;ctx.beginPath();for(let q=0;q<8;q++){const a=q*.785+t*3;ctx.moveTo(x+Math.cos(a)*TS*.15,y+Math.sin(a)*TS*.15);ctx.lineTo(x+Math.cos(a)*TS*(.35+.4*k),y+Math.sin(a)*TS*(.35+.4*k))}ctx.stroke()}
   {ctx.save();ctx.globalCompositeOperation='lighter';
-   const lit=(x,y,r,face)=>{{const rr0=r*TS,cx0=X(x),cy0=Y(y),L0=Math.max(0,1-Math.hypot(LX-x,LY-y)/9.5);ctx.strokeStyle=`rgba(110,170,255,${.2+.45*L0})`;ctx.lineWidth=Math.max(1,TS*.05);ctx.beginPath();ctx.arc(cx0,cy0,rr0*.98,-2.6,-.55);ctx.stroke()}const d=Math.hypot(P.x-x,P.y-y),L=Math.max(0,1-d/6.8);if(L<=0)return;const a=Math.atan2(P.y-y,P.x-x),cx=X(x),cy=Y(y),rr=r*TS;
+   const lit=(x,y,r,face)=>{const lv=lightLv(x,y);if(lv<.04)return;{const rr0=r*TS,cx0=X(x),cy0=Y(y),L0=Math.max(0,1-Math.hypot(LX-x,LY-y)/9.5);ctx.strokeStyle=`rgba(110,170,255,${(.2+.45*L0)*lv})`;ctx.lineWidth=Math.max(1,TS*.05);ctx.beginPath();ctx.arc(cx0,cy0,rr0*.98,-2.6,-.55);ctx.stroke()}const d=Math.hypot(P.x-x,P.y-y),L=Math.max(0,1-d/6.8)*lv;if(L<=0)return;const a=Math.atan2(P.y-y,P.x-x),cx=X(x),cy=Y(y),rr=r*TS;
      ctx.fillStyle=`rgba(200,225,255,${.42*L})`;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*rr*.38,cy+Math.sin(a)*rr*.38,rr*.32,rr*.14,a+1.571,0,6.283);ctx.fill();
      ctx.strokeStyle=`rgba(150,195,255,${.32*L})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(cx,cy,rr*.95,a-.85,a+.85);ctx.stroke();
      if(face!=null&&Math.cos(face-a)>.2){ctx.fillStyle=`rgba(255,250,220,${.8*L})`;for(const sg of[-1,1]){ctx.beginPath();ctx.arc(cx+Math.cos(face)*rr*1.05+Math.cos(face+1.571)*sg*rr*.22,cy+Math.sin(face)*rr*1.05+Math.sin(face+1.571)*sg*rr*.22,Math.max(1,TS*.025),0,6.283);ctx.fill()}}};
@@ -1553,7 +1558,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     // fake normal mapping: light vector from torch + nearby lights, specular lobe offset toward it, rim falloff away from it
     const LL=lastLs.filter(l=>l[3]>.25&&l[2]>1.2);
     const lightAt=(x,y)=>{let lx2=0,ly2=0,I=0;const d=Math.hypot(LX-x,LY-y),k=Math.pow(Math.max(0,1-d/9.5),1.6);if(k>0){lx2+=(LX-x)/(d||1)*k;ly2+=(LY-y)/(d||1)*k;I+=k}for(const l of LL){const dd=Math.hypot(l[0]-x,l[1]-y);if(dd<l[2]){const q=l[3]*(1-dd/l[2]);lx2+=(l[0]-x)/(dd||1)*q;ly2+=(l[1]-y)/(dd||1)*q;I+=q}}const n=Math.hypot(lx2,ly2)||1;return[lx2/n,ly2/n,Math.min(1.2,I)]};
-    const shade=(x0,y0,rx,ry,h,tint,seg)=>{const[lx2,ly2,I]=lightAt(x0,y0);if(I<.04)return;const x=X(x0),y=Y(y0),ch=Math.cos(h),sh=Math.sin(h);
+    const shade=(x0,y0,rx,ry,h,tint,seg)=>{const[lx2,ly2,I]=lightAt(x0,y0);if(I<.04||lightLv(x0,y0)<.04)return;const x=X(x0),y=Y(y0),ch=Math.cos(h),sh=Math.sin(h);
       // light in body space
       const bx=lx2*ch+ly2*sh,byy=-lx2*sh+ly2*ch;ctx.save();ctx.translate(x,y);ctx.rotate(h);ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.clip();
       const sx=bx*rx*.5,sy=byy*ry*.5,la=Math.atan2(byy,bx);ctx.strokeStyle=`rgba(170,205,255,${Math.min(1,.8*I)})`;ctx.lineWidth=PIXS()*.9;ctx.beginPath();ctx.ellipse(0,0,rx*.85,ry*.85,0,la-1.05,la+1.05);ctx.stroke();
@@ -1564,16 +1569,16 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     for(const f of foes)if(vis(f.x,f.y)){const s2=TS*.46;shade(f.x,f.y-(f.kind==='spider'?.55:0),s2*(f.kind==='spider'?.5:1),s2*(f.kind==='spider'?.4:.75),f.h||0,'120,170,255',f.kind!=='skull')}
     const SL=draw.sl;if(SL&&SL.have){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=.22;if(draw.sh)ctx.drawImage(draw.sh,0,0,draw.sh.width,draw.sh.height,SL.dx,SL.dy,VW,VH);ctx.restore()}}
    {const pxs=1/dpr,rr=TS*.11;for(const m of mites){if(m.dead||m.kind!=='milli'||!m._sg||!vis(m.x,m.y,2))continue;
-      for(let q=0;q<m._sn;q++){const sg=m._sg[q];if(!sg)continue;const dx=LX-sg[0],dy=LY-sg[1],d=Math.hypot(dx,dy)||1,L0=Math.pow(Math.max(0,1-d/9.5),1.4),ux=dx/d,uy=dy/d,cx=X(sg[0]),cy=Y(sg[1]);
+      for(let q=0;q<m._sn;q++){const sg=m._sg[q];if(!sg)continue;const lv=lightLv(sg[0],sg[1]);if(lv<.04)continue;const dx=LX-sg[0],dy=LY-sg[1],d=Math.hypot(dx,dy)||1,L0=Math.pow(Math.max(0,1-d/9.5),1.4),ux=dx/d,uy=dy/d,cx=X(sg[0]),cy=Y(sg[1]);
         // cool backlight rim on the far top edge, always
-        ctx.fillStyle=`rgba(100,150,255,${.18+.2*(1-L0)})`;ctx.fillRect(Math.round((cx-rr*.4)*dpr)/dpr,Math.round((cy-rr*.9)*dpr)/dpr,pxs*2,pxs);
+        ctx.fillStyle=`rgba(100,150,255,${(.18+.2*(1-L0))*lv})`;ctx.fillRect(Math.round((cx-rr*.4)*dpr)/dpr,Math.round((cy-rr*.9)*dpr)/dpr,pxs*2,pxs);
         if(L0<.03)continue;
         // torch-facing highlight: pixels on the side of the segment facing the flame, warm and flickering
         const fl=.8+.2*Math.sin(t*23+q*1.7+m.ph),a=Math.min(.45,L0*.7)*fl,hx=cx+ux*rr*.65,hy=cy+uy*rr*.65,w=1;
         ctx.fillStyle=`rgba(255,${Math.round(170+60*(1-L0))},${Math.round(110+120*(1-L0))},${a})`;ctx.fillRect(Math.round(hx*dpr)/dpr,Math.round(hy*dpr)/dpr,pxs*w,pxs*w);
         if(L0>.6){ctx.fillStyle=`rgba(255,240,210,${a*.5})`;ctx.fillRect(Math.round((hx-uy*rr*.4)*dpr)/dpr,Math.round((hy+ux*rr*.4)*dpr)/dpr,pxs,pxs)}}}}
    ctx.restore()}
-  for(const m of mites)if(m.fly&&vis(m.x,m.y))drawMite(m);
+  for(const m of mites)if(m.fly&&vis(m.x,m.y)){const lv=Math.min(1,lightLv(m.x,m.y)*1.4);if(lv<.04)continue;ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1}
   for(const r of rainbows){if(!vis(r.x,r.y))continue;const x=X(r.x),y=Y(r.y),s=TS*.24,hue=(t*160+r.ph*60)%360,fl=Math.abs(Math.sin(t*30+r.ph)),fade=Math.min(1,r.life/2);ctx.save();ctx.globalAlpha=fade;ctx.translate(x,y);ctx.rotate(r.h);
     ctx.shadowColor=`hsl(${hue},100%,70%)`;ctx.shadowBlur=16;for(const sg of[-1,1]){ctx.fillStyle=`hsla(${(hue+sg*60+360)%360},95%,70%,.75)`;ctx.beginPath();ctx.ellipse(-s*.2,sg*s*(.5+.4*fl),s*1,s*(.3+.4*fl),sg*.5,0,6.283);ctx.fill()}
     const g=ctx.createLinearGradient(-s,0,s,0);g.addColorStop(0,`hsl(${hue},95%,65%)`);g.addColorStop(.5,`hsl(${(hue+120)%360},95%,65%)`);g.addColorStop(1,`hsl(${(hue+240)%360},95%,65%)`);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,s,s*.55,0,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s*.7,0,s*.22,0,6.283);ctx.fill();ctx.restore()}
@@ -1928,7 +1933,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   for(const c of cents){const h=c.segs[0];if(!h.hidden)add(h.x,h.y,1.4,.35,'255,210,60')}for(const f of foes)if(f.kind==='spider')add(f.x,f.y,.9,.3,'255,70,60');
   if(salt.life>0)add(salt.x,salt.y,2.6,.3*Math.min(1,salt.life/2),'240,235,225');
   {const ca=Math.cos(P.aim),sa=Math.sin(P.aim);if(P.pose==='carry'){const sd=P.face===2?-1:1;LX=P.x+sd*.45+rnd(-.05,.05);LY=P.y-1.25+rnd(-.05,.05)}else{LX=P.x+ca*.75+rnd(-.05,.05);LY=P.y+sa*.75-.3+rnd(-.05,.05)}if(isSolid(Math.floor(LX),Math.floor(LY))){LX=P.x;LY=P.y}}
-  const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else add(LX,LY,(firing?3.6:2.4)+Math.random()*(firing?1:.4),firing?.85:.55,'255,140,50');lastLs=Ls;const tr=CANDLE()?candleR()+Math.sin(t*7)*.12+Math.sin(t*17)*.08+(Math.random()-.5)*.15:9.6+(firing?1.6+Math.random()*.6:0)+Math.sin(t*11)*.3+Math.sin(t*27)*.2+(Math.random()-.5)*.6,px=X(LX)+shx,py=Y(LY)+shy;
+  const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else add(LX,LY,(firing?3.6:2.4)+Math.random()*(firing?1:.4),firing?.85:.55,'255,140,50');lastLs=Ls;const tr=CANDLE()?candleR()+Math.sin(t*7)*.12+Math.sin(t*17)*.08+(Math.random()-.5)*.15:9.6+(firing?1.6+Math.random()*.6:0)+Math.sin(t*11)*.3+Math.sin(t*27)*.2+(Math.random()-.5)*.6,px=X(LX)+shx,py=Y(LY)+shy;lastTr=tr;
   lx.setTransform(dpr,0,0,dpr,0,0);lx.globalCompositeOperation='source-over';{const g0=lx.createLinearGradient(0,0,0,VH);g0.addColorStop(0,'rgba(2,6,24,.86)');g0.addColorStop(.5,'rgba(2,0,8,.93)');g0.addColorStop(1,'rgba(0,0,0,.96)');lx.fillStyle=g0}lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
   const poly=visPoly(LX,LY,tr);lx.save();lx.beginPath();poly.forEach(([x,y],k)=>k?lx.lineTo(X(x)+shx,Y(y)+shy):lx.moveTo(X(x)+shx,Y(y)+shy));lx.closePath();lx.clip();
   let g=lx.createRadialGradient(px,py,0,px,py,tr*TS);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.18,'rgba(0,0,0,.95)');g.addColorStop(.38,'rgba(0,0,0,.6)');g.addColorStop(.6,'rgba(0,0,0,.25)');g.addColorStop(.8,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(px-tr*TS,py-tr*TS,tr*TS*2,tr*TS*2);lx.restore();
