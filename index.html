@@ -1230,7 +1230,7 @@ function update(dt){t+=dt;
   for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);
   for(const b of bombs)b.age+=dt;
   // camera
-  camX+=(P.x-camX)*Math.min(1,dt*8);const hudT=52/TS,tY=P.y-hudT-.9;camY+=(tY-camY)*Math.min(1,dt*8);const hw=VW/2/TS,hh=VH/2/TS;camX=W>hw*2?clamp(camX,hw,W-hw):W/2;camY=H>hh*2?clamp(camY,hh-8.6-hudT*2,H-hh+1):H/2}
+  camX+=(P.x-camX)*Math.min(1,dt*8);const hudT=52/TS,tY=P.y-hudT-.9;camY+=(tY-camY)*Math.min(1,dt*8);const hw=VW/2/TS,hh=VH/2/TS;camY=H>hh*2?clamp(camY,hh-8.6-hudT*2,H-hh+1):H/2}
 
 // ---------- drawing ----------
 const X=v=>VW/2+(v-camX)*TS,Y=v=>VH/2+(v-camY)*TS;
