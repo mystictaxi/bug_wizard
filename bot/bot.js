@@ -89,6 +89,9 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     const near=(arr)=>{let b=null,bd=1e9;for(const q of arr){const d=D(q.x,q.y,P.x,P.y);if(d<bd){bd=d;b=q}}return b};
     if(BF.state==='quiet'&&sacs.length){if(st.mode!=='boss-wake')log('burning a sac to wake it');st.mode='boss-wake';return want(burnAt(sacs[0].x,sacs[0].y))}
     if(c&&!c.segs.some(q=>q.hidden)){const h=c.segs[0];
+      // its lunge is telegraphed: step off the line, and stay out of its face
+      if(c.atk&&c.atk.ph!=='rec'){const ca=Math.cos(c.atk.a),sa=Math.sin(c.atk.a),rx=P.x-h.x,ry=P.y-h.y,along=rx*ca+ry*sa,perp=rx*-sa+ry*ca;if(along>-1&&along<6.5&&Math.abs(perp)<2.6){const sd=perp>=0?1:-1;let vx=-sa*sd,vy=ca*sd;if(!walkable(P.x+vx*.9,P.y+vy*.9,P.x,P.y)){vx=-vx;vy=-vy}st.mode='boss-dodge';return want([vx,vy])}}
+      if(!(c.stunT>0)&&D(h.x,h.y,P.x,P.y)<2.6){st.mode='boss-back';return want(steer(P.x-h.x,P.y-h.y))}
       // drop: the head is close to a chandelier (the body follows it under), or the body is under it now
       for(const ch of BF.chand){if(ch.state!=='up')continue;const hd=D(h.x,h.y,ch.x,ch.y),body=c.segs.some(q=>D(q.x,q.y,ch.x,ch.y)<1.3);if((hd<3.2||body)&&D(ch.bx,ch.by,P.x,P.y)<2.3){if(st.mode!=='boss-rope')log(`burning a rope (${hd<3.2?'head':'body'} near)`);st.mode='boss-rope';P.aim=Math.atan2(ch.by-P.y,ch.bx-P.x);E.setBurn(true);return want([0,0])}}
       // stunned or bare: go hit the flesh
