@@ -245,7 +245,7 @@ function buildFloor(){// tileable 4x4-tile castle flagstone texture (two tones: 
       const n=rn();if(n<.06){r-=6;gg-=6;b-=10}else if(n>.97){r+=7;gg+=7;b+=12}
       if(st.crack&&!edgeR&&!edgeB&&((x*7+y*3+o*11)%23===0||((x+y+o)%9===0&&(x*y+o)%5===0))){r=12;gg=13;b=30}
       const q=(x+y*S)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255}
-    g.putImageData(id,0,0);FLOORT.push(c)}}
+    g.putImageData(id,0,0);FLOORT.push(c)}for(const k of FLOORK)FLOORT.push(floorTex(k))}
 let dripSpots=[],fallers=[],splashes=[];let ripples=[],drips=[],WATERF=null,wpools=[];let mapSeed=0,genTry=0,furn=null,fdir=null,fheat=null,fburn=null,water=null,burning=[],bones=[],loot=[],closets=[],altars=[],fountains=[];
 const FT={TABLE:1,CHAIR:2,BARREL:3,CRATE:4,PEW:5,BED:6,SHELF:7,ALTAR:8,RACK:9,DOOR:10,FOUNT:11,BIGBED:12,GTABLE:13,RUG:14};let covers=[],coverOf=null;
 function seedRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -415,7 +415,33 @@ function genMap0(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   mm=document.createElement('canvas');mm.width=W*2;mm.height=H*2;const m=mm.getContext('2d');
   m.fillStyle='rgba(6,7,20,.88)';m.fillRect(0,0,W*2,H*2);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=solid[x+y*W];if(!v)continue;m.fillStyle=v===9?'#010104':v===6?'#a08060':v===1?'#4a55a0':v===5?'#7a6a5a':v===7?'#6a78c8':'#3a4070';m.fillRect(x*2,y*2,2,2)}}
 
-// ---------- floor marks: thresholds under doorways and worn mats beside side doors ----------
+// ---------- room floors: each a tileable 64x64-texel (4x4 tile) pattern, kept dark and cold so the lighting stays in charge ----------
+const FLOORK=['flag','grand','run','brick','slate','dirt','plank','boards','drain','checker','tile','cobble','inlaid'];
+function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data;let h=7;for(const ch of kind)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
+  const wrap=v=>((v%S)+S)%S,grid=(w,hh,off)=>(x,y)=>{const r=Math.floor(wrap(y)/hh);return r*100+Math.floor(wrap(x+(r%2)*off)/w)%(S/w)};
+  let own,base=[28,32,68],mort=[10,11,26],tv=10,alt=null,post=null,wood=false;
+  if(kind==='flag')own=grid(16,16,8);
+  else if(kind==='grand'){own=(x,y)=>{x=wrap(x);y=wrap(y);const bx=x>>5,by=y>>5,lx=x&31,ly=y&31;return(Math.abs(lx-15.5)+Math.abs(ly-15.5)<7)?900+bx+by*2:bx+by*2};base=[32,36,80];tv=8;post=(x,y,o)=>o>=900?[10,8,12]:null}
+  else if(kind==='run'){own=grid(16,8,8);base=[26,30,62];tv=12}
+  else if(kind==='brick'){own=(x,y)=>{x=wrap(x);y=wrap(y);const b=(x>>4)+(y>>4)*4,o=((x>>4)+(y>>4))%2;return b*2+(o?(x&15)>>3:(y&15)>>3)};base=[40,30,46];mort=[14,10,18];tv=10}
+  else if(kind==='slate'){const rows=[];for(let r=0;r<4;r++){const cuts=[0];let x=0;while(x<S-12){x+=12+Math.floor(rn()*14);if(x<S-6)cuts.push(x)}rows.push(cuts)}
+    own=(x,y)=>{x=wrap(x);y=wrap(y);const r=y>>4,cs=rows[r];let i=0;while(i+1<cs.length&&x>=cs[i+1])i++;return r*100+i};base=[22,30,48];mort=[6,9,16];tv=12;post=(x,y)=>rn()<.05?[18,22,10]:null}
+  else if(kind==='dirt'){own=()=>0;base=[32,28,34];tv=0;post=(x,y)=>{const n=rn();if(((x*3+y*7)%29===0||(x*5+y*2)%31===0)&&n<.7)return[30,26,8];return n<.25?[-8,-8,-8]:n>.93?[6,6,6]:null}}
+  else if(kind==='plank'||kind==='boards'){const bh=kind==='plank'?8:5;own=(x,y)=>{y=wrap(y);const r=Math.floor(y/bh);return r*100+Math.floor(wrap(x+r*23)/(kind==='plank'?32:21.4))};base=kind==='plank'?[36,31,42]:[32,31,44];mort=[12,9,12];tv=10;wood=true}
+  else if(kind==='drain'){own=grid(16,16,8);base=[26,30,58];post=(x,y)=>{x=wrap(x);y=wrap(y);if((x===31||x===32)&&y%4<2)return[-14,-14,-30];if(x>=29&&x<=34&&y>=29&&y<=34)return(x+y)%2?[-12,-12,-28]:[8,8,12];return null}}
+  else if(kind==='checker'){own=(x,y)=>(wrap(x)>>4)+(wrap(y)>>4)*4;alt=o=>((o&3)+(o>>2))%2?[34,40,82]:[18,20,46];mort=[8,8,20];tv=4;post=(x,y)=>rn()<.03?[18,18,26]:null}
+  else if(kind==='tile'){own=(x,y)=>(wrap(x)>>3)+(wrap(y)>>3)*8;base=[34,40,82];tv=6;post=(x,y)=>{const lx=wrap(x)&7,ly=wrap(y)&7;return Math.abs(lx-3.5)+Math.abs(ly-3.5)<1.6?[30,18,-24]:null}}
+  else if(kind==='cobble'){const pts=[];for(let j=0;j<8;j++)for(let i=0;i<8;i++)pts.push([i*8+2+rn()*4,j*8+2+rn()*4]);own=(x,y)=>{let b=0,bd=1e9;for(let q=0;q<pts.length;q++){let dx=Math.abs(pts[q][0]-x),dy=Math.abs(pts[q][1]-y);dx=Math.min(dx,S-dx);dy=Math.min(dy,S-dy);const d=dx*dx+dy*dy;if(d<bd){bd=d;b=q}}return b};base=[30,32,56];tv=14}
+  else if(kind==='inlaid'){own=(x,y)=>{x=wrap(x);y=wrap(y);const lx=x&31,ly=y&31,band=lx<3||ly<3;return band?500:(x>>5)+(y>>5)*2};base=[30,34,72];post=(x,y,o)=>o===500?[22,10,-8]:null;tv=6}
+  const tone=[];const T=o=>tone[o]??(tone[o]=(rn()-.5)*tv);const at=(x,y)=>own(wrap(x),wrap(y));
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const o=at(x,y),t=T(o),bc=alt?alt(o):base;let r=bc[0]+t,gg=bc[1]+t,b=bc[2]+t*1.4;
+    const eR=at(x+1,y)!==o,eB=at(x,y+1)!==o,eL=at(x-1,y)!==o,eT=at(x,y-1)!==o;
+    if(kind!=='dirt'){if(eR||eB){r=mort[0];gg=mort[1];b=mort[2]}else if(eT||eL){r+=9;gg+=10;b+=18}else if(at(x+2,y)!==o||at(x,y+2)!==o){r-=4;gg-=4;b-=8}}
+    if(wood&&!eR&&!eB&&((x*7+o*13)%11===0||(y+o)%3===0&&(x+o*5)%9<2)){r-=6;gg-=5;b-=6}
+    const n=rn();if(n<.05){r-=5;gg-=5;b-=9}else if(n>.97){r+=6;gg+=6;b+=10}
+    const p=post&&post(x,y,o);if(p){r+=p[0];gg+=p[1];b+=p[2]}
+    const q=(x+y*S)*4;D[q]=Math.max(0,r);D[q+1]=Math.max(0,gg);D[q+2]=Math.max(0,b);D[q+3]=255}
+  g.putImageData(id,0,0);return c}
 function drawFloorMarks(i0,i1,j0,j1,vis){const u=Math.max(1,Math.round(TS/16)),R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
   // thresholds under every doorway, and a worn mat either side of side doors so the way through reads from the floor
   for(const d of doors){if(d.st==='arch'||d.st==='front')continue;const n=d.w||4;if(!vis(d.horiz?d.x+n/2:d.x+.5,d.horiz?d.y+.5:d.y+n/2,n+2))continue;
@@ -488,6 +514,8 @@ const L1=(()=>{const H_=(x,y,w,st,msg)=>[x,y,w,1,st||'open',msg],V_=(x,y,w,st)=>
  drop:[30,1,63,2],
  // furniture piled against a door: door x, door y, rows of [x,y,len]
  piles:[[54,65,[[52,66,12],[53,67,10],[55,68,6]]],[54,65,[[51,64,14],[52,63,12],[53,62,10],[54,61,8],[55,60,6]]],[4,9,[[3,10,7],[4,11,5]]]]}})();
+// floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
+const L1FLOOR={stairW:'flag',stairE:'flag',great:'inlaid',corr:'run',vest:'run',hallW:'run',hallNW:'run',serv:'run',hallE:'run',hallNE:'run',yard:'cobble',post:'cobble',scullery:'slate',larder:'dirt',cold:'dirt',pantry:'plank',servants:'plank',stores:'boards',laundry:'drain',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'checker',sideN:'tile',sideS:'tile',sacristy:'boards'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
 window.__L1=()=>({rooms:L1R,blockers,sporeWells,doors,on:L1M});
 function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{genL10();zigCols()}finally{Math.random=mr}}
@@ -495,7 +523,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
     return{i,id,name,kind,g,role,wing,rot,rects,x:x0,y:y0,w:x1-x0,h:y1-y0,H:GRADE[g]}});
   const room=new Int16Array(N).fill(-1);
-  for(const r of L1R){ftheme.push(r.g==='chamber'?0:1);for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){room[x+y*W]=r.i;cellOf[x+y*W]=r.i}}
+  for(const r of L1R){{const f=L1FLOOR[r.id];ftheme.push(f?2+FLOORK.indexOf(f):r.g==='chamber'?0:1)}for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){room[x+y*W]=r.i;cellOf[x+y*W]=r.i}}
   const inRoom=(r,x,y)=>r.rects.some(([rx,ry,rw,rh])=>x>=rx&&x<rx+rw&&y>=ry&&y<ry+rh);L1R.forEach(r=>r.has=(x,y)=>inRoom(r,x,y));
   // walls hug the floor; everything else is void (black). Exterior void is whatever the map edge reaches.
   const near=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<W&&yy<H&&room[xx+yy*W]>=0)return true}return false};
