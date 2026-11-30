@@ -540,7 +540,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     if(st==='spores')sporeWells.push({x0:x,x1:x+w,y0:y,h,stopY:y+h-1.6,bi:blk('spores')})}
   {sdir=new Uint8Array(N);const G2=L1.grand,fill=(rs,f)=>{for(const[x,y,w,h]of rs)for(let b=0;b<h;b++)for(let a=0;a<w;a++)f(x+a+(y+b)*W)};
    fill(G2.plat,k=>{lvl[k]=2});fill(G2.ledge,k=>{lvl[k]=1});fill(G2.up,k=>{lvl[k]=2;stair[k]=1});for(const[x,y,w,h,dir]of G2.side)fill([[x,y,w,h]],k=>{lvl[k]=2;stair[k]=1;sdir[k]=dir});
-   fill(G2.banister,k=>{solid[k]=11;lvl[k]=2;if(G2.up.some(([ux,uy,uw,uh])=>{const y=(k/W)|0;return y>=uy&&y<uy+uh}))stair[k]=1});// steps run on under the railing beside the flight, not beside the landingfill(G2.front,k=>{solid[k]=11;lvl[k]=2});
+   // steps run on under the railing beside the flight, not beside the landing
+   fill(G2.banister,k=>{solid[k]=11;lvl[k]=2;if(G2.up.some(([ux,uy,uw,uh])=>{const y=(k/W)|0;return y>=uy&&y<uy+uh}))stair[k]=1});fill(G2.front,k=>{solid[k]=11;lvl[k]=2});
    // walls beside the raised floor count as raised too, so railings only run where there's a drop
    for(let k=W;k<N-W;k++)if(lvl[k]===2&&!solid[k])for(const d of[1,-1,W,-W])if(solid[k+d]===1||solid[k+d]===6)lvl[k+d]=2;
    const sb=blk('spores');for(const[x,y,w,h,sx,dir]of G2.wells)sporeWells.push({x0:x,x1:x+w,y0:y,y1:y+h,h,stopX:sx,dir,bi:sb})}
@@ -605,10 +606,10 @@ function drawRail(pts,newel=true){const u=Math.max(1,Math.round(TS/16)),RH=.9;//
     const P2=pts.map(([x,y,e])=>[X(x),Y(y)-e*TS]),hr=TS*RH,bw=Math.round(TS*.3),B=pts.reduce((a,[x,y])=>a+shadeAt(x,y),0)/pts.length,dk=`rgba(0,1,6,${((1-B)*.8).toFixed(3)})`;
     const line=(off,lw,c)=>{ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();P2.forEach(([px,py],q)=>q?ctx.lineTo(px,py-off):ctx.moveTo(px,py-off));ctx.stroke()};
     ctx.lineCap='square';ctx.lineJoin='miter';
-    line(TS*.12,TS*.42,'#1e2456');line(TS*.12,TS*.42,dk);
-    for(let q=0;q<pts.length;q++){const[px,py]=P2[q];ctx.fillStyle='#262d68';ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),bw,Math.round(hr));ctx.fillStyle='#343e86';ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),u,Math.round(hr));ctx.fillStyle='#14183a';ctx.fillRect(Math.round(px+bw/2-u),Math.round(py-hr),u,Math.round(hr));ctx.fillStyle=dk;ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),bw,Math.round(hr))}
-    line(hr,TS*.5,'#2a3270');line(hr+TS*.2,u*2,'#3e4a94');line(hr,TS*.5,dk);
-    if(!newel)return;const[nx,ny]=P2[0],nw=Math.round(TS*.75),nh=Math.round(hr*1.35);ctx.fillStyle='#283070';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,nh);ctx.fillStyle='#3e4a94';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,u*2);ctx.fillStyle='#14183a';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-u*2),nw,u*2);ctx.fillStyle=dk;ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,nh)}
+    line(TS*.12,TS*.42,'#1b1d36');line(TS*.12,TS*.42,dk);
+    for(let q=0;q<pts.length;q++){const[px,py]=P2[q];ctx.fillStyle='#232646';ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),bw,Math.round(hr));ctx.fillStyle='#2e3256';ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),u,Math.round(hr));ctx.fillStyle='#111326';ctx.fillRect(Math.round(px+bw/2-u),Math.round(py-hr),u,Math.round(hr));ctx.fillStyle=dk;ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),bw,Math.round(hr))}
+    line(hr,TS*.5,'#26294a');line(hr+TS*.2,u*2,'#373c62');line(hr,TS*.5,dk);
+    if(!newel)return;const[nx,ny]=P2[0],nw=Math.round(TS*.75),nh=Math.round(hr*1.35);ctx.fillStyle='#25284a';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,nh);ctx.fillStyle='#373c62';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,u*2);ctx.fillStyle='#111326';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-u*2),nw,u*2);ctx.fillStyle=dk;ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,nh)}
 function drawL1Flights(vis){// the upper flights climb away from the landing over solid masonry that rises with them; a stone balustrade follows them up
   const G2=L1.grand;if(!G2)return;const u=Math.max(1,Math.round(TS/16)),RH=.9;
   const RAIL=drawRail;drawL1Flights.front=[];
@@ -620,7 +621,7 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
     ctx.restore();
     // treads
     for(let q=n-1;q>=0;q--){const e=E(q),xa=XA(q),sx=Math.round(X(xa)),sw=Math.round(X(xa+.5))-sx,top=Math.round(Y(y)-e*TS),bot=Math.round(yb-e*TS),B=shadeAt(xa+.25,y+h-.5);
-      ctx.fillStyle=(q%2)?'#283066':'#2c346c';ctx.fillRect(sx,top,sw,bot-top);ctx.fillStyle='#46529e';ctx.fillRect(west?sx+sw-u:sx,top,u,bot-top);ctx.fillStyle='#3a4488';ctx.fillRect(sx,bot-u,sw,u);
+      ctx.fillStyle=(q%2)?'#202345':'#23264a';ctx.fillRect(sx,top,sw,bot-top);ctx.fillStyle='#363b66';ctx.fillRect(west?sx+sw-u:sx,top,u,bot-top);ctx.fillStyle='#2e325a';ctx.fillRect(sx,bot-u,sw,u);
       ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(sx,top,sw,bot-top)}
     // balustrade: down the side of the bottom flight, round the corner at the landing, then up with the flight
     const bx=west?base-.5:base+.5,pts=[];for(let yy=G2.foot;yy>=fy-.5;yy-=.5)pts.push([bx,yy,0]);for(let q=0;q<n;q++)pts.push([XA(q)+.25,fy-.5,E(q)-.25*FLIGHT_RISE]);
@@ -1514,8 +1515,8 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     if(isSolid(i,j-1)&&solid[i+(j-1)*W]===1){ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x,y,TS,TS*.22)}
     const lv=solid[k]&&!stair[k]?0:lvl[k];if(lv){const e=Math.max(1,TS*.07);
       if(stair[k]&&sdir&&sdir[k]&&L1M){ctx.fillStyle='#0b0e22';ctx.fillRect(x,y,TS,TS)}
-      else if(stair[k]&&sdir&&sdir[k]){const sw=TS/2,east=sdir[k]===1;for(let q=0;q<2;q++){const sx=x+q*sw;ctx.fillStyle=(q+j)%2?'#252b5e':'#2a3166';ctx.fillRect(sx,y,sw,TS);ctx.fillStyle='#10132c';ctx.fillRect(east?sx+sw*.7:sx,y,sw*.3,TS);ctx.fillStyle='#3d4894';ctx.fillRect(east?sx:sx+sw-Math.max(1,e*.5),y,Math.max(1,e*.5),TS)}ctx.fillStyle='rgba(0,0,8,.25)';ctx.fillRect(x,y+TS-Math.max(1,e*.5),TS,Math.max(1,e*.5))}
-      else if(stair[k]){const sh=TS/2,up=lvl[k]===2;for(let q=0;q<2;q++){const sy=y+q*sh;ctx.fillStyle=(q+i)%2?'#252b5e':'#2a3166';ctx.fillRect(x,sy,TS,sh);ctx.fillStyle='#10132c';ctx.fillRect(x,sy+sh*.7,TS,sh*.3);ctx.fillStyle='#3d4894';ctx.fillRect(x,sy,TS,Math.max(1,e*.5));ctx.fillStyle='rgba(0,0,8,.3)';ctx.fillRect(x+((i+q)%2?TS*.5:0),sy,Math.max(1,e*.4),sh*.7)}if(!up){ctx.fillStyle='rgba(0,0,10,.3)';ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}
+      else if(stair[k]&&sdir&&sdir[k]){const sw=TS/2,east=sdir[k]===1;for(let q=0;q<2;q++){const sx=x+q*sw;ctx.fillStyle=(q+j)%2?'#1e2142':'#222547';ctx.fillRect(sx,y,sw,TS);ctx.fillStyle='#0c0d1e';ctx.fillRect(east?sx+sw*.7:sx,y,sw*.3,TS);ctx.fillStyle='#30355c';ctx.fillRect(east?sx:sx+sw-Math.max(1,e*.5),y,Math.max(1,e*.5),TS)}ctx.fillStyle='rgba(0,0,8,.25)';ctx.fillRect(x,y+TS-Math.max(1,e*.5),TS,Math.max(1,e*.5))}
+      else if(stair[k]){const sh=TS/2,up=lvl[k]===2;for(let q=0;q<2;q++){const sy=y+q*sh;ctx.fillStyle=(q+i)%2?'#1e2142':'#222547';ctx.fillRect(x,sy,TS,sh);ctx.fillStyle='#0c0d1e';ctx.fillRect(x,sy+sh*.7,TS,sh*.3);ctx.fillStyle='#30355c';ctx.fillRect(x,sy,TS,Math.max(1,e*.5));ctx.fillStyle='rgba(0,0,8,.3)';ctx.fillRect(x+((i+q)%2?TS*.5:0),sy,Math.max(1,e*.4),sh*.7)}if(!up){ctx.fillStyle='rgba(0,0,10,.3)';ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}
       else if(lv===2){ctx.fillStyle='rgba(130,150,255,.15)';ctx.fillRect(x,y,TS,TS);ctx.fillStyle='#4f7cff';if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS)}
       else{ctx.fillStyle='#0e1128';ctx.fillRect(x,y,TS,TS);ctx.strokeStyle='#2a3270';ctx.lineWidth=1;ctx.beginPath();for(let q=1;q<3;q++){ctx.moveTo(x,y+q*TS/3+.5);ctx.lineTo(x+TS,y+q*TS/3+.5)}const o=(i%2)*TS*.5;ctx.moveTo(x+o+.5,y+TS/3);ctx.lineTo(x+o+.5,y+TS*2/3);ctx.stroke();if(lvl[k-W]===2){ctx.fillStyle='#7ab8ff';ctx.fillRect(x,y,TS,e*1.6)}else{ctx.fillStyle='rgba(0,0,10,.35)';ctx.fillRect(x,y,TS,TS)}const g=ctx.createLinearGradient(0,y+TS*.5,0,y+TS);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.6)');ctx.fillStyle=g;ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}}
   ctx.strokeStyle=`rgba(120,140,255,${.03+pulse*.06})`;ctx.lineWidth=1;ctx.beginPath();for(let i=i0;i<=i1+1;i++){ctx.moveTo(X(i)+.5,Y(j0));ctx.lineTo(X(i)+.5,Y(j1+1))}for(let j=j0;j<=j1+1;j++){ctx.moveTo(X(i0),Y(j)+.5);ctx.lineTo(X(i1+1),Y(j)+.5)}ctx.stroke();
@@ -2118,7 +2119,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
   if(lvl){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)drawRailTile(i,j,null)}
   if(pit){const e=Math.max(1,Math.round(TS/16));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(solid[k])continue;const n2=pit[k-W],s2=pit[k+W],w2=pit[k-1],e2=pit[k+1];if(!(n2||s2||w2||e2))continue;const B=shadeAt(i+.5,j+.5),al=Math.max(0,B-.22)*.9;if(al<.03)continue;const x=X(i),y=Y(j);ctx.fillStyle=`rgba(90,160,255,${al})`;if(n2)ctx.fillRect(x,y,TS,e);if(w2)ctx.fillRect(x,y,e,TS);if(e2)ctx.fillRect(x+TS-e,y,e,TS)}}
   {const e=Math.max(1,Math.round(TS/16));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,lv=lvl[k];if(!lv||solid[k])continue;const x=X(i),y=Y(j),B=shadeAt(i+.5,j+.5),al=Math.max(0,B-.22)*.8;if(al<.02)continue;
-    if(stair[k]){ctx.fillStyle=`rgba(110,150,240,${(al*.35).toFixed(3)})`;for(let q=0;q<2;q++)sdir&&sdir[k]?ctx.fillRect(x+q*TS/2+(sdir[k]===1?0:TS/2-e),y,e,TS):ctx.fillRect(x,y+q*TS/2,TS,e)}
+    if(stair[k]){ctx.fillStyle=`rgba(95,108,150,${(al*.22).toFixed(3)})`;for(let q=0;q<2;q++)sdir&&sdir[k]?ctx.fillRect(x+q*TS/2+(sdir[k]===1?0:TS/2-e),y,e,TS):ctx.fillRect(x,y+q*TS/2,TS,e)}
     else if(lv===2){ctx.fillStyle=`rgba(90,160,255,${al})`;if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS)}
     else{ctx.fillStyle=`rgba(120,190,255,${al})`;ctx.fillRect(x,y,TS,e);ctx.fillStyle=`rgba(60,120,240,${al*.6})`;ctx.fillRect(x,y+TS-e,TS,e)}}}
   for(let j=j0;j<=jE;j++){if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
