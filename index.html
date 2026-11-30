@@ -849,12 +849,12 @@ function updateNests(dt){updMusic(dt);updFurn(dt);updEvents(dt);updWallBugs(dt);
     hideAcc+=dt;if(hideAcc>.3){hideAcc=0;for(const m of mites){if(m.dead||m.fly||m.climb>0||!m.nest||m.nest.state!=='dormant')continue;const k=Math.floor(m.x)+Math.floor(m.y)*W;let cv=-1;for(const dd of[1,-1,W,-W])if(coverOf[k+dd]>=0){cv=coverOf[k+dd];break}if(cv<0||Math.random()>.1||Math.hypot(m.x-P.x,m.y-P.y)<3)continue;m.dead=true;burst(m.x,m.y,4,'#5a4a3a',2)}}}
   for(const n of nests){if(n.state==='dead')continue;n.flash-=dt;const d=Math.hypot(P.x-n.fx,P.y-n.fy);
     if(n.state==='dormant'){if(n.pendingReveal){if(onScreen(n.fx,n.fy)){n.pendingReveal=false;txt(n.fx,n.fy-1.4,'CRACK FOUND','#ff7aa8',20);wake(n)}continue}n.scoutT-=dt;if(n.covered){if(n.scoutT<=0){n.scoutT=rnd(10,18);const cv=covers[n.cover];if(cv&&mites.length<90&&d<18){const e=coverEdge(cv);spawnSmall(pickMix(n.th),e[0],e[1],n);cv.emitT=t}}continue}if(n.scoutT<=0){n.scoutT=rnd(6,11);if(mites.length<90)spawnSmall(pickMix(n.th),n.fx,n.fy,n)}if(d<WAKE_R)wake(n);continue}
-    if(!n.isQueen&&n.waveN>=ZONE_WAVES){n.cleanup=true;if(n.queue<=0){const left=mites.filter(m=>!m.dead&&m.nest===n).length+bossCount(n);if(left!==n.left){n.left=left;n.stallT=0}n.stallT=(n.stallT||0)+dt;if(left>0&&left<=4&&n.stallT>14){for(const m of mites)if(m.nest===n)m.dead=true;for(const f of foes)if(f.nest===n)f.dead=true;showBanner('THE STRAGGLERS SCATTER','zone cleared','#ffcf5a');killNest(n);continue}if(left===0){killNest(n);continue}}}
+    if(!n.isQueen&&n.waveN>=ZONE_WAVES){if(!n.cleanup)n.queue=0;n.cleanup=true;if(n.queue<=0){const left=mites.filter(m=>!m.dead&&m.nest===n).length+bossCount(n);if(left!==n.left){n.left=left;n.stallT=0}n.stallT=(n.stallT||0)+dt;if(left>0&&left<=4&&n.stallT>14){for(const m of mites)if(m.nest===n)m.dead=true;for(const f of foes)if(f.nest===n)f.dead=true;showBanner('THE STRAGGLERS SCATTER','zone cleared','#ffcf5a');killNest(n);continue}if(left===0){killNest(n);continue}}}
     else{
       // ===== zone timeline (Vampire Survivors style): authored beats every ~14s + a minimum swarm that refills =====
-      const pNear=n.cells?n.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):Math.hypot(P.x-n.fx,P.y-n.fy)<ZONE_R+5;if(!pNear){n.queue=0;n.awayT=(n.awayT||0)+dt;if(n.awayT>25&&n.script&&n.bi>1&&!n.brew){n.script=null;n.ev=[];n.waveN=0}}else n.awayT=0;if(!n.script){n.zt=0;n.bi=0;n.wtype='swarm';
+      const pNear=n.cells?n.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):Math.hypot(P.x-n.fx,P.y-n.fy)<ZONE_R+5;if(!pNear){n.queue=0;n.awayT=(n.awayT||0)+dt;if(n.awayT>25&&n.script&&n.bi>1&&!n.brew){n.script=null;n.ev=[];n.waveN=0;n.qt=0}}else n.awayT=0;if(!n.script){n.zt=0;n.bi=0;n.wtype='swarm';
         const mid=['ring','mixed','locust','brutes','walls','grubs','ringlocust','brutewalls'].sort(()=>Math.random()-.5).slice(0,6);n.script=['swarm',...mid,'finale'];n.bigT=rnd(60,85)}
-      if(pNear)n.zt+=dt;const BEAT=10;
+      if(pNear){n.zt+=dt;n.qt=(n.qt||0)+dt}const BEAT=10;
       if(pNear&&n.bi<n.script.length&&n.zt>=n.bi*BEAT){const ty=n.script[n.bi++];n.waveN=n.bi;n.wtype=ty==='ringlocust'?'swarm':ty==='brutewalls'?'mixed':ty==='finale'?'mixed':ty;
         n.ev=n.ev&&n.ev.length?n.ev:[];n.evT=0;const E=(at,f)=>n.ev.push({at,f});
         const ring=()=>{E(0,()=>antRing(9,44,8));E(2.2,()=>antRing(9.5,50,8,true));E(4.4,()=>antRing(10,56,8,true));E(6.6,()=>antRing(10.5,62,8,true))};
@@ -862,7 +862,7 @@ function updateNests(dt){updMusic(dt);updFurn(dt);updEvents(dt);updWallBugs(dt);
         const brutes=()=>{const pool=bossPool();E(0,()=>{for(let q=0;q<2&&bossCount(n)<3;q++)spawnBoss(n,pool[Math.floor(Math.random()*pool.length)])});E(6,()=>{if(bossCount(n)<4)spawnBoss(n,pool[Math.floor(Math.random()*pool.length)])})};
         const packs=()=>{for(let q=0;q<4;q++)E(1+q*2.5,()=>{for(let z=0;z<3;z++)spawnPack(n,6)})};
         const walls=()=>{for(let q=0;q<3;q++)E(q*3,()=>{let made=0;for(let tries=0;tries<400&&made<30;tries++){const x=Math.floor(P.x+rnd(-8,8)),y=Math.floor(P.y+rnd(-9,4));if(isWall(x,y)&&!isWall(x,y+1)&&y>0){const h=wallH[x+y*W]||2;wallBugs.push({x:x+Math.random(),j:y,v:rnd(.3,h-.2),h,vx:0,vy:0,gt:0,n,ph:Math.random()*6.283,step:0,fast:1});made++}}sfx('skit');shake=Math.max(shake,.15)})};
-        if(ty==='swarm')n.queue+=Math.round(40*scale);if(ty==='ring')ring();if(ty==='locust')loc();if(ty==='brutes')brutes();if(ty==='mixed'||ty==='grubs')packs();if(ty==='walls')walls();
+        if(ty==='swarm'){n.queue+=Math.round(40*scale);n.qrate=Math.max(n.qrate||0,18)}if(ty==='ring')ring();if(ty==='locust')loc();if(ty==='brutes')brutes();if(ty==='mixed'||ty==='grubs')packs();if(ty==='walls')walls();
         if(ty==='ringlocust'){ring();loc()}if(ty==='brutewalls'){brutes();walls()}
         n.swarmN=(n.swarmN||0)+1;if(ty==='finale'){packs();ring();if(!n.isQueen)showBanner('FINAL SWARM','kill every bug from this zone to clear it','#ffcf5a');else showBanner('SWARM '+n.swarmN,'','#ff8a6a')}else showBanner('SWARM '+n.swarmN,'','#ff8a6a')
         rings.push({x:n.fx,y:n.fy,r:.2,life:.6,c:'255,138,106'});sfx('rumble');shake=Math.max(shake,.12)}
@@ -870,7 +870,7 @@ function updateNests(dt){updMusic(dt);updFurn(dt);updEvents(dt);updWallBugs(dt);
       if(!n.isQueen&&n.bi>=n.script.length&&n.zt>=n.script.length*BEAT-2){n.waveN=ZONE_WAVES;n.queue=0}
       // minimum swarm that keeps topping up while you're here (grows with zone time)
       else if(pNear){const want=Math.min(240,Math.round((45+n.zt*1.3)*(1+cleared*.15)*(.75+(n.tier||0)*.7))),alive=mites.reduce((a,m)=>a+(!m.dead&&m.nest===n?1:0),0);if(alive<want&&n.queue<want-alive){n.queue=want-alive;n.qrate=Math.max(n.qrate||0,18);n.near=true}}
-      if(n.isQueen&&n.zt>=n.bigT&&!n.centDone&&!n.brew){n.brew=BREW;showBanner('SOMETHING BIG IS COMING…','get away from the crack','#ff3a3a');sfx('rumble');shake=Math.max(shake,.35)}
+      if(n.isQueen&&n.qt>=n.bigT&&!n.centDone&&!n.brew){n.brew=BREW;showBanner('SOMETHING BIG IS COMING…','get away from the crack','#ff3a3a');sfx('rumble');shake=Math.max(shake,.35)}
       if(n.isQueen&&n.bi>=n.script.length&&n.zt>=n.script.length*BEAT){n.bi=1;n.zt=BEAT}}
     if(n.ev&&n.ev.length){n.evT=(n.evT||0);const pIn2=n.cells?n.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):Math.hypot(P.x-n.fx,P.y-n.fy)<ZONE_R+5;if(pIn2){n.evT+=dt;n.ev=n.ev.filter(e=>{if(e.at<=n.evT){e.f();return false}return true})}}
     if(n.brew>0){const was=n.brew;n.brew-=dt;const k=1-n.brew/BREW;shake=Math.max(shake,.12+k*.3);redA=Math.max(redA,.08+k*.2*(.5+.5*Math.sin(t*18)));if(Math.random()<dt*(14+k*50))burst(n.fx+rnd(-2,2)*k,n.fy+rnd(-2,2)*k,3,'#5a4532',3+k*4);
