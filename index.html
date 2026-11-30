@@ -572,16 +572,16 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const store=(x0,y0,w0,h0,n)=>{for(let q=0,tr=0;q<n&&tr<80;tr++){const w=1+Math.floor(Math.random()*3),h=1+Math.floor(Math.random()*2),x=x0+1+Math.floor(Math.random()*Math.max(1,w0-2-w)),y=y0+2+Math.floor(Math.random()*Math.max(1,h0-3-h));let ok=true;for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++)if(!free(x+a,y+b))ok=false;if(!ok)continue;for(let b=0;b<h;b++)for(let a=0;a<w;a++)Math.random()<.5?put(x+a,y+b,FT.BARREL,3):put(x+a,y+b,FT.CRATE,2);q++}};
    for(const cx of[62,103])for(let y=125;y<=137;y+=6)col(cx+((y-125)/6&1?(cx<82?2:-2):0),y);
    for(const cx of[74,90])for(let y=78;y<=108;y+=10)col(cx+((y-78)/10&1?(cx<82?2:-2):0),y);block(78,80,2,32,FT.TABLE,2);block(86,80,2,32,FT.TABLE,2);for(let y=80;y<112;y++){for(const cx of[77,80,85,88])if(Math.random()<.75)put(cx,y,FT.CHAIR,2,0)}run(77,76,11,FT.TABLE,2);
-   block(20,106,9,2,FT.TABLE,2);block(20,112,9,2,FT.TABLE,2);for(let y=103;y<=105;y++)put(35,y,FT.BARREL,3);block(17,116,2,2,FT.CRATE,2);
+   block(20,106,5,2,FT.TABLE,2);block(27,112,5,2,FT.TABLE,2);for(let y=103;y<=105;y++)put(35,y,FT.BARREL,3);block(17,116,2,2,FT.CRATE,2);
    for(let y=128;y<=132;y++)put(13,y,FT.BARREL,3);block(19,122,2,2,FT.CRATE,2);
    store(27,124,10,10,5);put(24,121,FT.BARREL,3);
-   dine(20,89,13);dine(20,96,13);
+   dine(19,89,6);dine(28,96,6);
    block(11,78,4,2,FT.TABLE,2);put(21,75,FT.BARREL,3);put(21,76,FT.BARREL,3);
    for(const y of[67,71,75,79])run(25,y,4,FT.SHELF,2);
    if(run(113,64,3,FT.ALTAR,2))altars.push({x:114.5,y:64.2});for(let py=68;py<=86;py+=3){run(110,py,7,FT.PEW,2);run(120,py,7,FT.PEW,2)}
    if(run(129,68,2,FT.ALTAR,2))altars.push({x:130,y:68.2});if(run(129,80,2,FT.ALTAR,2))altars.push({x:130,y:80.2});
    run(135,64,7,FT.SHELF,2);block(141,73,2,2,FT.CRATE,2);
-   dine(132,120,10);run(140,113,6,FT.RACK,2);block(129,126,2,2,FT.CRATE,2);
+   dine(133,120,5);run(140,113,6,FT.RACK,2);block(129,126,2,2,FT.CRATE,2);
    for(const y of[133,137,141])run(128,y,5,FT.RACK,2);
    block(146,137,1,2,FT.BED,2);block(138,132,2,2,FT.TABLE,2);put(146,141,FT.CRATE,2);
    for(let bx=112;bx<=124;bx+=3){block(bx,135,1,2,FT.BED,2);block(bx,140,1,2,FT.BED,2)}
