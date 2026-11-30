@@ -674,14 +674,14 @@ function placeFolk(){folk=[];const n=3;let tries=0;
   const FPOOL=OTHERC.filter(c=>role[c]==='chamber').length?OTHERC.filter(c=>role[c]==='chamber'):OTHERC;while(folk.length<n&&tries++<400){const c=FPOOL[Math.floor(Math.random()*FPOOL.length)],x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1,x=x0+2+Math.floor(Math.random()*(C-5)),y=y0+2+Math.floor(Math.random()*(C-5));
     if(isSolid(x,y)||(water&&water[x+y*W])||closets.some(cl=>x>=cl.a&&x<=cl.a+3&&y>=cl.y0&&y<=cl.y0+2)||nests.some(q=>Math.hypot(q.fx-x,q.fy-y)<5)||folk.some(f=>Math.hypot(f.x-x,f.y-y)<12))continue;folk.push({x:x+.5,y:y+.5,state:'hiding',hp:10,inv:0,say:null,sayT:0,chatT:rnd(5,9),ph:rnd(0,6),face:0,hideT:rnd(2,6)})}}
 function hurtFolk(f,d){if(f.state==='saved'||f.state==='dead'||f.inv>0)return;f.hp-=d;f.inv=.9;burst(f.x,f.y,6,'#ff6a5a',3);if(f.hp<=0)killFolk(f,'mauled');else if(f.sayT<1)say(f,'scared')}
-function killFolk(f,how){f.state='dead';const p=award('lost');burst(f.x,f.y,30,'#c23a3a',6);sfx('scream');showBanner('SURVIVOR '+(how==='eaten'?'EATEN':'KILLED'),`${p.toLocaleString()} points`,'#ff5a4a');txt(f.x,f.y-1,p.toLocaleString(),'#ff5a4a',22);shake=Math.max(shake,.3)}
+function killFolk(f,how){f.state='dead';f.say='';f.sayT=0;const p=award('lost');burst(f.x,f.y,30,'#c23a3a',6);sfx('scream');showBanner('SURVIVOR '+(how==='eaten'?'EATEN':'KILLED'),`${p.toLocaleString()} points`,'#ff5a4a');txt(f.x,f.y-1,p.toLocaleString(),'#ff5a4a',22);shake=Math.max(shake,.3)}
 function updateFolk(dt){for(const f of folk){if(f.state==='saved'||f.state==='dead')continue;f.inv-=dt;f.sayT-=dt;const d=Math.hypot(P.x-f.x,P.y-f.y);
     if(f.state==='hiding'){f.hideT-=dt;if(d<6&&f.hideT<=0){f.hideT=rnd(5,9);say(f,'hide')}if(d<1.8){f.state='follow';say(f,'found');txt(f.x,f.y-1.4,'SURVIVOR FOUND','#9fe6e0',16);sfx('pickup')}}
     else{const near=mites.some(m=>!m.dead&&Math.hypot(m.x-f.x,m.y-f.y)<2.2)||cents.some(c=>Math.hypot(c.segs[0].x-f.x,c.segs[0].y-f.y)<4);
       f.chatT-=dt;if(f.chatT<=0){f.chatT=rnd(6,10);say(f,near?'scared':d>9?'wait':'follow')}else if(near&&f.sayT<-1&&Math.random()<dt*.6)say(f,'scared');
       if(d>1.4&&d<12){const[sx,sy]=steerH(f.x,f.y,P.x,P.y),fi=fidx(f.x,f.y),st=fi<0?0:Math.min(1,sticky[fi]),sp=(d>4?4.2:3)*(1-st*.6);f.x+=sx*sp*dt;f.y+=sy*sp*dt;f.face=Math.atan2(sy,sx);f.walk=(f.walk||0)+dt*sp*3;heightBlock(f,f.x-sx*sp*dt,f.y-sy*sp*dt)}
       pushSolid(f,.25);pushCent(f,.25);
-      if(Math.hypot(f.x-EX,f.y-EY)<2.6){f.state='saved';say(f,'saved');const p=award('rescue');showBanner('SURVIVOR RESCUED',`+${p.toLocaleString()} points`,'#9fe6e0');sfx('rescue');burst(f.x,f.y,30,'#9fe6e0',5);rings.push({x:f.x,y:f.y,r:.3,life:.8,c:'159,230,224'})}}
+      if(Math.hypot(f.x-EX,f.y-EY)<2.6){f.state='saved';f.say='';f.sayT=0;const p=award('rescue');showBanner('SURVIVOR RESCUED',`+${p.toLocaleString()} points`,'#9fe6e0');sfx('rescue');burst(f.x,f.y,30,'#9fe6e0',5);rings.push({x:f.x,y:f.y,r:.3,life:.8,c:'159,230,224'})}}
     {const fi=fidx(f.x,f.y);if(fi>=0&&(fire[fi]>0))hurtFolk(f,1)}
     for(const m of mites)if(!m.dead&&!m.fly&&Math.hypot(m.x-f.x,m.y-f.y)<m.r+.25){hurtFolk(f,1);break}}}
 
@@ -1646,8 +1646,12 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   if(redA>0){const g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.25,VW/2,VH/2,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(120,0,0,0)');g.addColorStop(1,`rgba(140,0,0,${Math.min(.85,redA*1.6)})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
   const wctx=ctx;ctx=hctx;ctx.setTransform(hdpr,0,0,hdpr,0,0);ctx.clearRect(0,0,VW,VH);
   ctx.save();ctx.translate(shx,shy);
-  for(const f of folk){if(!f.say||f.sayT<=0||(f.state==='dead'&&f.sayT<1))continue;const x=X(f.x),y=Y(f.y)-TS*1.05,a=Math.min(1,f.sayT*2);ctx.save();ctx.globalAlpha=a;ctx.font='700 13px Inter,sans-serif';const w=ctx.measureText(f.say).width+14;
-    ctx.fillStyle='rgba(245,238,225,.95)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-22,w,22,8):ctx.rect(x-w/2,y-22,w,22);ctx.fill();ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);ctx.lineTo(x,y+6);ctx.closePath();ctx.fill();ctx.fillStyle='#1a1410';ctx.textAlign='center';ctx.fillText(f.say,x,y-7);ctx.restore()}
+  for(const f of folk){if(!f.say||f.sayT<=0||f.state==='dead'||f.state==='saved')continue;const fx=X(f.x),a=Math.min(1,f.sayT*2);ctx.save();ctx.globalAlpha=a;ctx.font='700 13px Inter,sans-serif';const w=ctx.measureText(f.say).width+14;
+    // keep the bubble off the player: above, else below, else slide sideways
+    const px=X(P.x),py=Y(P.y),pl=px-TS*.7,pr=px+TS*.7,pt=py-TS*1.2,pb=py+TS*.6,hit=(bx,by)=>bx-w/2<pr&&bx+w/2>pl&&by-22<pb&&by+6>pt;
+    let x=fx,y=Y(f.y)-TS*1.05,up=true;if(hit(x,y)){const yb=Y(f.y)+TS*.55+28;if(!hit(x,yb)){y=yb;up=false}else{x=fx<px?pl-w/2-4:pr+w/2+4}}
+    const tx=Math.max(x-w/2+8,Math.min(x+w/2-8,fx));
+    ctx.fillStyle='rgba(245,238,225,.95)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-22,w,22,8):ctx.rect(x-w/2,y-22,w,22);ctx.fill();ctx.beginPath();if(up){ctx.moveTo(tx-5,y);ctx.lineTo(tx+5,y);ctx.lineTo(tx,y+6)}else{ctx.moveTo(tx-5,y-22);ctx.lineTo(tx+5,y-22);ctx.lineTo(tx,y-28)}ctx.closePath();ctx.fill();ctx.fillStyle='#1a1410';ctx.textAlign='center';ctx.fillText(f.say,x,y-7);ctx.restore()}
   ctx.textAlign='center';for(const x of texts){ctx.globalAlpha=Math.min(1,x.life*2);ctx.font=`900 ${x.size}px Cinzel,serif`;ctx.lineWidth=4;ctx.strokeStyle='#14110f';ctx.strokeText(x.s,X(x.x),Y(x.y));ctx.fillStyle=x.c;ctx.fillText(x.s,X(x.x),Y(x.y))}ctx.globalAlpha=1;
   ctx.restore();
   // off-screen markers for active nests
