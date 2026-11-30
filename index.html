@@ -1967,7 +1967,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='m'){setMute(!
   keys.add(k);if(k.startsWith('arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='q'){burnHeld=false;updBtns()}});
 addEventListener('blur',()=>{keys.clear();joy=null;if(mouse&&mouse.held){mouse.held=0;burnHeld=false}});
-{const b=document.body,kb=v=>{if(b.classList.contains('kb')===v)return;b.classList.toggle('kb',v);resize()};b.classList.toggle('kb',!matchMedia('(pointer:coarse)').matches);addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kb(false)},true);addEventListener('keydown',()=>kb(true),true)}
+{const b=document.body,kb=v=>{if(b.classList.contains('kb')===v)return;b.classList.toggle('kb',v);resize()};b.classList.toggle('kb',matchMedia('(any-hover:hover),(any-pointer:fine)').matches||!('ontouchstart' in window));addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kb(false);else if(e.pointerType==='mouse')kb(true)},true);addEventListener('keydown',()=>kb(true),true)}
 resize();requestAnimationFrame(frame);
 }
 </script>
