@@ -92,7 +92,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       const lx=r.x+Math.cos(r.fa)*Math.min(1.5,rd*.3),ly=r.y+Math.sin(r.fa)*Math.min(1.5,rd*.3);if(rd<4&&walkable(lx,ly,P.x,P.y))return want(steer(lx-P.x,ly-P.y));return want(goTo(lx,ly,.3))}}}
   // retreat to the supply area when broke
   const broke=P.fuel<(act.length?6:30)||(P.armor<=0&&hpF<(act.length?.45:.75))||(!act.length&&E.charges<2&&P.fuel<70);
-  if(broke&&!st.retreat){st.retreat=true;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
+  // boss test: the hall is shut, there's no going back to restock
+  if(E.BOSSM){st.retreat=false}else if(broke&&!st.retreat){st.retreat=true;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
   if(st.retreat){if(D(P.x,P.y,E.SX,E.SY)<1.2&&P.fuel>=99&&P.armor>=P.amax-.01){st.retreat=false;log('refilled')}else{st.mode='supply';
       // still burn things on the way; flee bugs that are on top of you
       let vx=0,vy=0,n=0;for(const b of B){const e=D(b.x,b.y,P.x,P.y);if(e<1.2){vx+=(P.x-b.x)/e;vy+=(P.y-b.y)/e;n++}}
@@ -109,7 +110,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // survivors: pick them up, walk them home before the next zone
   if(O.folk!==false){const fol=E.folk.filter(f=>f.state==='follow');let h=null,hd=O.folkR??16;for(const f of E.folk){if(f.state!=='hiding'||!reach(f.x,f.y))continue;const d=D(f.x,f.y,P.x,P.y);if(d<hd){hd=d;h=f}}
     if(h){st.mode='survivor';return want(goTo(h.x,h.y,1))}
-    if(fol.length&&(fol.length>=2||D(P.x,P.y,E.EX,E.EY)<30)&&!(st.escNo>E.t)){const d=D(P.x,P.y,E.EX,E.EY);if(st.escBest==null||d<st.escBest-1){st.escBest=d;st.escT=E.t}if(E.t-st.escT>45){st.escNo=E.t+90;st.escBest=null;log('escort stuck, moving on')}else{st.mode='escort';return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
+    if(fol.length&&!(st.escNo>E.t)){const d=D(P.x,P.y,E.EX,E.EY);if(st.escBest==null||d<st.escBest-1){st.escBest=d;st.escT=E.t}if(E.t-st.escT>45){st.escNo=E.t+90;st.escBest=null;log('escort stuck, moving on')}else{st.mode='escort';return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
   {const pr=E.nests.find(n=>n.pendingReveal);if(pr&&reach(pr.fx,pr.fy)){st.mode='reveal';return want(goTo(pr.fx,pr.fy+2,1.5))}}
   // top up before waking the next zone
   if(P.fuel<55||P.armor<P.amax*.4||E.charges<1){if(!st.retreat){st.retreat=true;log(`between zones: refill (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, bombs ${E.charges})`)}return want(goTo(E.SX,E.SY,.6))}
