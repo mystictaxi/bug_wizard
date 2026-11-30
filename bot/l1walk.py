@@ -43,8 +43,8 @@ with sync_playwright() as p:
     for id in ['hallE','post','hallNE','corr','spineN','junction','spineS','yard','hallW','hub']:go(id)
     print('-- great hall via the service passage, then via the corridor vestibule')
     for id in ['yard','spineS','junction','serv','great','serv','junction','spineN','corr','vest','great']:go(id)
-    print('-- climb both grand stairs: up the front flight, along the landing, up the side flight to the corner landing')
-    for lab,xy in [('west stair landing',[67,106]),('west stair corner landing',[58,105]),('back down to the hall',[60,130]),('east stair landing',[97,106]),('east stair corner landing',[105,105]),('back down to the hall',[100,130])]:go(None,lab,xy)
+    print('-- climb both grand stairs: up the front flight to the landing, then partway up the turning flight')
+    for lab,xy in [('west stair landing',[67,106]),('west upper flight',[62,105]),('back down to the hall',[60,130]),('east stair landing',[97,106]),('east upper flight',[102,105]),('back down to the hall',[100,130])]:go(None,lab,xy)
     print('-- blockers: walk up, push into it, check you are stopped and told why')
     def block(lab,stand,d,limit,axis,cmp,bi_st):
         global ok
@@ -56,8 +56,9 @@ with sync_playwright() as p:
         good=stopped and (told or bi_st=='none');ok&=good;print(('PASS' if good else 'FAIL'),'blocked:',lab,json.dumps(r),'told' if told else 'NOT TOLD')
     block('great hall barricade, from the hub',[82,127],[0,-1],123.0,'y','>','barricade')
     block('great hall barricade, from inside',[82,110],[0,1],114.0,'y','<','barricade')
-    block('west grand stair spores',[58,106],[0,-1],102.0,'y','>','spores')
-    block('east grand stair spores',[105,106],[0,-1],102.0,'y','>','spores')
+    block('west grand stair spores (upper flight)',[62,105],[-1,0],60.5,'x','>','spores')
+    block('east grand stair spores (upper flight)',[102,105],[1,0],104.5,'x','<','spores')
+    block('banister: no stepping off the west upper flight',[62,107],[0,1],108.0,'y','<','none')
     block('railing: no jumping off the west landing',[66,109],[-1,0],65.0,'x','>','none')
     block('front doors',[82,138],[0,1],141.0,'y','<','front')
     block('kitchen courtyard door (kitchen yard)',[45,124],[0,-1],122.0,'y','>','barred')
