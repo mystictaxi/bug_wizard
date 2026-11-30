@@ -110,7 +110,7 @@ body.kb #c{cursor:crosshair}
 {
 const cv=document.getElementById('c');let ctx=cv.getContext('2d',{willReadFrequently:true}),hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=12.5,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
 const ov=document.getElementById('ov'),card=document.getElementById('card'),bombLbl=document.getElementById('bombLbl'),baitLbl=document.getElementById('baitLbl'),sipBtn=document.getElementById('sipBtn'),sipLbl=document.getElementById('sipLbl');const TITLE_HTML=card.innerHTML;
-let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const C=22,G=5,W=C*G+1,H=C*G+1,N=W*H,MS=1,SIP_COST=28,BEAT=.55,MAXB=8,MAXPLACE=3,BAIT_CD=8,FLAME_PER=130,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;
+let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const C=22,G=5,MS=1,SIP_COST=28,BEAT=.55,MAXB=8,MAXPLACE=3,BAIT_CD=8,FLAME_PER=130,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;let W=C*G+1,H=C*G+1,N=W*H;// map size: the procedural keep is fixed; authored levels set their own
 const FL_COL=['255,100,30','255,130,30','255,160,40','255,195,60','255,225,110','245,245,220','190,225,255','140,190,255'];
 const BOSSES=['beetle','centipede','spider','bomber'];
 let splats=[],gobs=[],prints=[],job=1,globs=[],pools=[],antRings=[],mother=null,evT=70,hasTracker=false;try{hasTracker=localStorage.getItem('wx_tracker')==='1'}catch(e){}const QUEENS=['centipede','beetle'];const queenType=()=>QUEENS[Math.min(job,QUEENS.length)-1];
@@ -463,62 +463,55 @@ function drawLowDoor(d,e){// a doorway in a low wall: just the posts either side
 // Doors sit in a wall row (horizontal) or column (vertical, always 4 tall). States: open, barricade (furniture + beams),
 // barred (braced from beyond; opens a crack), sealed (stone and iron), front (shut behind you),
 // spores (the doorway is open but the stairwell behind it can't be climbed), arch (parapet over a drop).
-let L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
+let sdir=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
-const L1=(()=>{const H_=(x,y,w,st,msg)=>[x,y,w,1,st||'open',msg],V_=(x,y,w,st)=>[x,y,w,0,st||'open'];return{
- start:[59,92.5],supply:[48.5,91.5],
+const L1={
+ W:152,H:150,start:[82.5,137.5],supply:[66.5,136.5],
  // id, name, kind (hall|room), wall grade, role (for the fill later), wing, rot ring (0 none .. 3 heart), rects [x,y,w,h]
  rooms:[
-  ['hub','Entrance hall','room','arena','entry','hub',0,[[38,66,42,29]]],
-  ['stairW','West stairwell','room','bridge','connector','hub',0,[[38,54,7,11]]],
-  ['stairE','East stairwell','room','bridge','connector','hub',0,[[71,54,7,11]]],
-  ['great','Great hall','room','arena','arena','center',3,[[46,22,24,43]]],
-  ['corr','Back corridor','hall','bridge','approach','rim',2,[[30,4,63,7]]],
-  ['vest','Vestibule','hall','chamber','approach','center',3,[[52,12,4,4],[52,16,8,3],[56,19,4,2]]],
-  ['hallW','West hall','hall','chamber','connector','kitchen',1,[[30,84,7,3],[30,70,3,14],[18,70,12,3],[18,50,3,20]]],
-  ['yard','Kitchen yard','hall','chamber','connector','kitchen',1,[[14,40,11,9]]],
-  ['hallNW','Household hall','hall','chamber','connector','household',2,[[22,18,3,21],[25,18,10,3],[32,12,3,6]]],
-  ['serv','Service passage','hall','chamber','approach','kitchen',2,[[26,44,11,3],[34,30,3,14],[37,30,8,3]]],
-  ['kitchen','Kitchen','room','bridge','search','kitchen',1,[[4,52,13,17]]],
-  ['scullery','Scullery','room','chamber','search','kitchen',1,[[2,42,9,9]]],
-  ['larder','Larder','room','chamber','search','kitchen',1,[[4,70,13,15]]],
-  ['pantry','Pantry','room','chamber','search','kitchen',1,[[18,74,11,15]]],
-  ['cold','Cold room','room','chamber','payoff','kitchen',1,[[4,86,9,7]]],
-  ['servants',"Servants' hall",'room','bridge','search','household',2,[[8,26,13,13]]],
-  ['stores','Storerooms','room','chamber','search','household',2,[[12,10,9,15]]],
-  ['laundry','Laundry','room','chamber','search','household',2,[[2,10,9,8],[2,18,5,18]]],
-  ['hallE','East hall','hall','chamber','connector','guard',1,[[81,70,7,3],[88,52,3,21]]],
-  ['post','Guard post','hall','chamber','connector','guard',1,[[84,42,13,9]]],
-  ['hallNE','Chapel hall','hall','chamber','connector','chapel',2,[[86,30,3,11],[81,30,5,3],[78,12,3,21]]],
-  ['guard','Guardroom','room','bridge','search','guard',1,[[92,54,17,19]]],
-  ['armory','Armory','room','chamber','search','guard',1,[[92,74,9,13]]],
-  ['captain',"Captain's room",'room','chamber','payoff','guard',1,[[102,74,7,13]]],
-  ['barracks','Barracks','room','chamber','search','guard',1,[[82,74,9,21]]],
-  ['nave','Chapel','room','arena','search','chapel',2,[[90,12,15,27]]],
-  ['sideN','North side chapel','room','chamber','search','chapel',2,[[106,14,3,9]]],
-  ['sideS','South side chapel','room','chamber','search','chapel',2,[[106,26,3,9]]],
-  ['sacristy','Sacristy','room','chamber','search','chapel',2,[[98,40,11,11]]]],
- // x, y, width, horizontal?, state, message override
- doors:[
-  H_(54,65,8,'barricade'),H_(39,65,5,'spores'),H_(72,65,5,'spores'),H_(55,95,8,'front'),
-  H_(52,11,4),H_(56,21,4),H_(32,11,3),H_(78,11,3),
-  V_(37,84,3),V_(80,70,3),
-  H_(18,49,3),H_(22,39,3),V_(25,44,3),V_(45,30,3),
-  V_(17,58,3),H_(5,51,3),H_(9,69,3),H_(21,73,3),V_(17,79,2),H_(6,85,2),H_(4,41,4,'barred'),
-  V_(21,30,3),V_(21,19,3),V_(11,12,2),V_(7,28,2),H_(4,9,4,'barricade',"Barricaded with furniture. Solid."),
-  H_(88,51,3),H_(86,41,3),V_(89,34,3),V_(105,17,2),V_(105,29,2),H_(101,39,3),H_(106,13,3,'sealed'),
-  V_(91,60,3),H_(95,73,3),V_(101,79,2),H_(83,73,3),
-  ...[32,40,48,56,64,72,80,88].map(x=>H_(x,3,4,'arch'))],
- // x, y, w, h, direction, state
- stairs:[[38,54,7,7,'up','spores'],[71,54,7,7,'up','spores'],[106,14,3,2,'down','sealed']],
- drop:[30,1,63,2],
+  ["corr","Back corridor",'hall','bridge','approach','rim',2,[[38, 57, 70, 5]]],
+  ["vest","Vestibule",'hall','chamber','approach','center',3,[[80, 63, 4, 4], [80, 67, 6, 3], [82, 70, 4, 3]]],
+  ["great","Great hall",'room','arena','arena','center',3,[[71, 74, 23, 45]]],
+  ["hub","Entrance hall",'room','arena','entry','hub',0,[[57, 120, 51, 21], [57, 104, 13, 16], [95, 104, 13, 16]]],
+  ["hallW","West hall",'hall','chamber','connector','kitchen',1,[[50, 127, 6, 4]]],
+  ["yard","Kitchen yard",'hall','chamber','connector','kitchen',1,[[38, 122, 11, 11]]],
+  ["spineS","West spine",'hall','chamber','connector','kitchen',1,[[38, 104, 4, 17]]],
+  ["junction","West junction",'hall','chamber','connector','household',2,[[38, 84, 4, 19], [42, 90, 12, 4]]],
+  ["spineN","Household hall",'hall','chamber','connector','household',2,[[38, 63, 4, 20]]],
+  ["serv","Service passage",'hall','chamber','approach','kitchen',2,[[55, 90, 4, 4], [55, 80, 4, 10], [59, 80, 11, 4]]],
+  ["kitchen","Kitchen",'room','bridge','search','kitchen',1,[[16, 102, 21, 17]]],
+  ["scullery","Scullery",'room','chamber','search','kitchen',1,[[12, 120, 10, 6], [12, 126, 5, 9]]],
+  ["larder","Larder",'room','chamber','search','kitchen',1,[[23, 120, 14, 4], [27, 124, 10, 10]]],
+  ["servants","Servants' hall",'room','bridge','search','household',2,[[16, 84, 21, 17], [12, 88, 4, 9]]],
+  ["laundry","Laundry",'room','chamber','search','household',2,[[10, 70, 13, 7], [10, 77, 6, 6]]],
+  ["stores","Storerooms",'room','chamber','search','household',2,[[24, 64, 6, 19], [30, 64, 7, 6]]],
+  ["hallE","East hall",'hall','chamber','connector','guard',1,[[109, 127, 5, 4]]],
+  ["post","Guard post",'hall','chamber','connector','guard',1,[[115, 122, 11, 11]]],
+  ["hallNE","Chapel hall",'hall','chamber','connector','chapel',2,[[122, 95, 4, 26], [104, 91, 22, 4], [104, 63, 4, 28]]],
+  ["guard","Guardroom",'room','bridge','search','guard',1,[[127, 112, 21, 17]]],
+  ["armory","Armory",'room','chamber','search','guard',1,[[127, 130, 7, 15]]],
+  ["captain","Captain's room",'room','chamber','payoff','guard',1,[[135, 130, 13, 6], [142, 136, 6, 7]]],
+  ["barracks","Barracks",'room','chamber','search','guard',1,[[110, 134, 16, 9]]],
+  ["nave","Chapel",'room','arena','search','chapel',2,[[109, 63, 19, 27], [128, 68, 4, 6], [128, 80, 4, 6]]],
+  ["sacristy","Sacristy",'room','chamber','search','chapel',2,[[133, 63, 11, 7], [137, 70, 7, 6]]]],
+ // x, y, width, horizontal?, state ('spores' = an archway up the grand stairs, choked shut), message override
+ doors:[[79,119,7,1,'barricade'],[79,141,7,1,'front'],[80,62,4,1,'open'],[82,73,4,1,'open'],[38,62,4,1,'open'],[104,62,4,1,'open'],[56,127,4,0,'open'],[49,127,4,0,'open'],[38,121,4,1,'open'],[44,121,4,1,'barred'],[38,103,4,1,'open'],[38,83,4,1,'open'],[37,90,4,0,'open'],[54,90,4,0,'open'],[70,80,4,0,'open'],[37,109,4,0,'open'],[17,119,4,1,'open'],[29,119,4,1,'open'],[37,65,4,0,'open'],[23,72,2,0,'open'],[14,69,4,1,'barricade',"Barricaded with furniture. Solid."],[108,127,4,0,'open'],[114,127,4,0,'open'],[126,124,4,0,'open'],[118,133,4,1,'open'],[128,129,4,1,'open'],[140,129,4,1,'open'],[122,121,4,1,'open'],[108,76,4,0,'open'],[132,68,2,0,'open'],[120,62,4,1,'sealed'],[41,56,4,1,'arch'],[49,56,4,1,'arch'],[57,56,4,1,'arch'],[65,56,4,1,'arch'],[73,56,4,1,'arch'],[81,56,4,1,'arch'],[89,56,4,1,'arch'],[97,56,4,1,'arch']],
+ // grand stairs, one each side of the great hall's doors: a south-facing flight up to a landing, then a flight turning outward to a corner landing under the archway
+ grand:{plat:[[65,104,5,7],[95,104,5,7]],ledge:[[57,109,7,1],[101,109,7,1]],up:[[65,111,5,9],[95,111,5,9]],
+   // the upper flight climbs west (left) or east (right) right under the hall's north wall, on into the dark; stone banisters a tile thick
+   side:[[57,104,8,4,1],[100,104,8,4,2]],banister:[[57,108,8,1],[64,109,1,11],[100,108,8,1],[100,109,1,11]],
+   wells:[[57,104,8,4,61,-1],[100,104,8,4,104,1]],
+   lamps:[[64.6,119.4],[64.8,110.4],[100.4,119.4],[100.2,110.4]]},
+ // other stairs: x, y, w, h, direction, state
+ stairs:[[120,63,4,2,'down','sealed']],
+ drop:[38,54,70,2],
  // furniture piled against a door: door x, door y, rows of [x,y,len]
- piles:[[54,65,[[52,66,12],[53,67,10],[55,68,6]]],[54,65,[[51,64,14],[52,63,12],[53,62,10],[54,61,8],[55,60,6]]],[4,9,[[3,10,7],[4,11,5]]]]}})();
+ piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[79,119,[[75,118,15],[76,117,13],[77,116,11],[78,115,9],[80,114,5]]],[14,69,[[12,70,8],[13,71,6]]]]};
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
-const L1FLOOR={stairW:'flag',stairE:'flag',great:'inlaid',corr:'run',vest:'run',hallW:'run',hallNW:'run',serv:'run',hallE:'run',hallNE:'run',yard:'cobble',post:'cobble',scullery:'slate',larder:'dirt',cold:'dirt',pantry:'plank',servants:'plank',stores:'boards',laundry:'drain',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'checker',sideN:'tile',sideS:'tile',sacristy:'boards'};
+const L1FLOOR={great:'inlaid',corr:'run',vest:'run',hallW:'run',yard:'cobble',spineS:'run',junction:'run',spineN:'run',serv:'run',scullery:'slate',larder:'dirt',servants:'plank',laundry:'drain',stores:'boards',hallE:'run',post:'cobble',hallNE:'run',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'checker',sacristy:'boards'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
-window.__L1=()=>({rooms:L1R,blockers,sporeWells,doors,on:L1M});
+window.__L1=()=>({rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
 function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{genL10();zigCols()}finally{Math.random=mr}}
 function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
@@ -540,11 +533,17 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   for(let k=0;k<N;k++)if(solid[k]===12)wallH[k]=99;
   doors=[];blockers=[];blockOf=new Int16Array(N).fill(-1);
   const blk=(st,msg,ex)=>{blockers.push(Object.assign({st,msg:msg||L1MSG[st],c:st==='spores'?'#ff6aa0':'#c8c8e0',cd:0},ex||{}));return blockers.length-1};
-  for(const[x,y,w,hz,st,msg]of L1.doors){const d={x,y,horiz:!!hz,w,st:st==='open'?null:st,ajar:0};doors.push(d);const stops=d.st&&d.st!=='spores';if(stops)d.bi=blk(d.st,msg,{door:d});
+  for(const[x,y,w,hz,st,msg]of L1.doors){const d={x,y,horiz:!!hz,w,st:st==='open'?null:st,ajar:0};doors.push(d);const stops=!!d.st;if(stops)d.bi=blk(d.st,msg,{door:d});
     for(let q=0;q<w;q++){const k=hz?x+q+y*W:x+(y+q)*W,o1=hz?k+W:k+1,o2=hz?k-W:k-1;solid[k]=stops?11:0;cellOf[k]=room[o1]>=0?room[o1]:Math.max(0,room[o2]);if(stops)blockOf[k]=d.bi}}
   lvl=new Uint8Array(N);stair=new Uint8Array(N);railGap=new Uint8Array(N);sporeWells=[];
   for(const[x,y,w,h,dir,st]of L1.stairs){for(let b=0;b<h;b++)for(let a=0;a<w;a++){const k=x+a+(y+b)*W;stair[k]=1;lvl[k]=dir==='up'?2:1}
     if(st==='spores')sporeWells.push({x0:x,x1:x+w,y0:y,h,stopY:y+h-1.6,bi:blk('spores')})}
+  {sdir=new Uint8Array(N);const G2=L1.grand,fill=(rs,f)=>{for(const[x,y,w,h]of rs)for(let b=0;b<h;b++)for(let a=0;a<w;a++)f(x+a+(y+b)*W)};
+   fill(G2.plat,k=>{lvl[k]=2});fill(G2.ledge,k=>{lvl[k]=1});fill(G2.up,k=>{lvl[k]=2;stair[k]=1});for(const[x,y,w,h,dir]of G2.side)fill([[x,y,w,h]],k=>{lvl[k]=2;stair[k]=1;sdir[k]=dir});
+   fill(G2.banister,k=>{solid[k]=1;wallH[k]=1.5;lvl[k]=2});
+   // walls beside the raised floor count as raised too, so railings only run where there's a drop
+   for(let k=W;k<N-W;k++)if(lvl[k]===2&&!solid[k])for(const d of[1,-1,W,-W])if(solid[k+d]===1||solid[k+d]===6)lvl[k+d]=2;
+   const sb=blk('spores');for(const[x,y,w,h,sx,dir]of G2.wells)sporeWells.push({x0:x,x1:x+w,y0:y,y1:y+h,h,stopX:sx,dir,bi:sb})}
   furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];
   covers=[];coverOf=new Int16Array(N).fill(-1);nests=[];
   // barricades: furniture wedged against the doors; it doesn't burn, blow or let anything through
@@ -567,23 +566,22 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const col=(x,y)=>{if(free(x,y)){const k=x+y*W;solid[k]=7;wallH[k]=L1R[room[k]].H}};
    const dine=(tx,ty,L)=>{if(!block(tx,ty,L,2,FT.TABLE,2))return;for(let q=0;q<L;q++){if(Math.random()<.8)put(tx+q,ty-1,FT.CHAIR,2,2);if(Math.random()<.8)put(tx+q,ty+2,FT.CHAIR,2,0)}};
    const store=(x0,y0,w0,h0,n)=>{for(let q=0,tr=0;q<n&&tr<80;tr++){const w=1+Math.floor(Math.random()*3),h=1+Math.floor(Math.random()*2),x=x0+1+Math.floor(Math.random()*Math.max(1,w0-2-w)),y=y0+2+Math.floor(Math.random()*Math.max(1,h0-3-h));let ok=true;for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++)if(!free(x+a,y+b))ok=false;if(!ok)continue;for(let b=0;b<h;b++)for(let a=0;a<w;a++)Math.random()<.5?put(x+a,y+b,FT.BARREL,3):put(x+a,y+b,FT.CRATE,2);q++}};
-   for(const cx of[44,73])for(let y=70;y<=88;y+=6)col(cx+((y-70)/6&1?(cx<58?2:-2):0),y);
-   for(const cx of[49,66])for(let y=26;y<=54;y+=7)col(cx+((y-26)/7&1?(cx<58?2:-2):0),y);block(52,27,2,26,FT.TABLE,2);block(62,27,2,26,FT.TABLE,2);for(let y=27;y<53;y++){if(Math.random()<.75)put(51,y,FT.CHAIR,2,0);if(Math.random()<.75)put(54,y,FT.CHAIR,2,0);if(Math.random()<.75)put(61,y,FT.CHAIR,2,0);if(Math.random()<.75)put(64,y,FT.CHAIR,2,0)}run(53,23,10,FT.TABLE,2);
-   block(7,57,7,2,FT.TABLE,2);block(7,63,7,2,FT.TABLE,2);for(let y=54;y<=56;y++)put(15,y,FT.BARREL,3);block(5,66,2,2,FT.CRATE,2);
-   for(let y=44;y<=48;y++)put(3,y,FT.BARREL,3);block(8,47,2,2,FT.CRATE,2);
-   store(4,70,13,15,6);store(4,86,9,7,2);
-   for(const y of[77,81,85])run(20,y,7,FT.SHELF,2);
-   dine(10,31,9);
-   for(const y of[13,17,21])run(13,y,6,FT.SHELF,2);
-   block(3,22,3,2,FT.TABLE,2);for(let y=27;y<=33;y+=2)put(3,y,FT.BARREL,3);
-   if(run(96,12,3,FT.ALTAR,2))altars.push({x:97.5,y:12.2});for(let py=17;py<=35;py+=3){run(91,py,5,FT.PEW,2);run(99,py,5,FT.PEW,2)}
-   if(run(106,26,3,FT.ALTAR,2))altars.push({x:107.5,y:26.2});
-   run(100,41,6,FT.SHELF,2);block(105,47,2,2,FT.CRATE,2);
-   dine(97,62,6);run(102,55,5,FT.RACK,2);block(93,69,2,2,FT.CRATE,2);
-   for(const y of[76,80,84])run(93,y,7,FT.RACK,2);
-   block(107,75,1,2,FT.BED,2);block(103,80,2,2,FT.TABLE,2);put(107,84,FT.CRATE,2);
-   for(let y=76;y<=92;y+=3){block(84,y,1,2,FT.BED,2);block(89,y,1,2,FT.BED,2)}
-   put(15,41,FT.BARREL,3);put(15,42,FT.BARREL,3);put(23,47,FT.CRATE,2);put(85,43,FT.CRATE,2);put(85,44,FT.BARREL,3);run(91,49,3,FT.RACK,2);
+   for(const cx of[62,103])for(let y=125;y<=137;y+=6)col(cx+((y-125)/6&1?(cx<82?2:-2):0),y);
+   for(const cx of[74,90])for(let y=78;y<=108;y+=10)col(cx+((y-78)/10&1?(cx<82?2:-2):0),y);block(78,80,2,32,FT.TABLE,2);block(86,80,2,32,FT.TABLE,2);for(let y=80;y<112;y++){for(const cx of[77,80,85,88])if(Math.random()<.75)put(cx,y,FT.CHAIR,2,0)}run(77,76,11,FT.TABLE,2);
+   block(20,106,9,2,FT.TABLE,2);block(20,112,9,2,FT.TABLE,2);for(let y=103;y<=105;y++)put(35,y,FT.BARREL,3);block(17,116,2,2,FT.CRATE,2);
+   for(let y=128;y<=132;y++)put(13,y,FT.BARREL,3);block(19,122,2,2,FT.CRATE,2);
+   store(27,124,10,10,5);put(24,121,FT.BARREL,3);
+   dine(20,89,13);dine(20,96,13);
+   block(11,78,4,2,FT.TABLE,2);put(21,75,FT.BARREL,3);put(21,76,FT.BARREL,3);
+   for(const y of[67,71,75,79])run(25,y,4,FT.SHELF,2);
+   if(run(113,64,3,FT.ALTAR,2))altars.push({x:114.5,y:64.2});for(let py=68;py<=86;py+=3){run(110,py,7,FT.PEW,2);run(120,py,7,FT.PEW,2)}
+   if(run(129,68,2,FT.ALTAR,2))altars.push({x:130,y:68.2});if(run(129,80,2,FT.ALTAR,2))altars.push({x:130,y:80.2});
+   run(135,64,7,FT.SHELF,2);block(141,73,2,2,FT.CRATE,2);
+   dine(132,120,10);run(140,113,6,FT.RACK,2);block(129,126,2,2,FT.CRATE,2);
+   for(const y of[133,137,141])run(128,y,5,FT.RACK,2);
+   block(146,137,1,2,FT.BED,2);block(138,132,2,2,FT.TABLE,2);put(146,141,FT.CRATE,2);
+   for(let bx=112;bx<=124;bx+=3){block(bx,135,1,2,FT.BED,2);block(bx,140,1,2,FT.BED,2)}
+   put(39,123,FT.BARREL,3);put(39,124,FT.BARREL,3);block(46,130,2,2,FT.CRATE,2);block(116,123,2,2,FT.CRATE,2);
    // everything must stay reachable: strip the furniture out of any room that got boxed in
    {const seen=new Uint8Array(N),st=[Math.floor(SCX)+Math.floor(SCY)*W];seen[st[0]]=1;while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const j=k+d;if(j<0||j>=N||seen[j]||solid[j])continue;seen[j]=1;st.push(j)}}
     for(const r of L1R){let bad=false;for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh&&!bad;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!solid[k]&&!seen[k]){bad=true;break}}
@@ -595,12 +593,24 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   mm=document.createElement('canvas');mm.width=W*2;mm.height=H*2;const m=mm.getContext('2d');
   m.fillStyle='rgba(6,7,20,.88)';m.fillRect(0,0,W*2,H*2);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=solid[x+y*W];if(!v||v===12)continue;m.fillStyle=v===9?'#010104':v===6?'#a08060':v===1?'#4a55a0':v===11?'#8a5a40':v===7?'#6a78c8':'#3a4070';m.fillRect(x*2,y*2,2,2)}}
 function l1Spores(){// the stairwells fill with spores, thickening toward the top; kept under the level that chokes you
-  for(const s of sporeWells)for(let y=s.y0;y<s.y0+s.h+3;y++)for(let x=s.x0;x<s.x1;x++){const k=x+y*W,hs=((x*73856093^y*19349663)>>>0)%1000/1000,v=y<s.stopY?.37:y<s.y0+s.h?.3:.14+hs*.08;mold[k]=Math.max(mold[k],v*(.85+hs*.15));spore[k]=mold[k]*.72}}
+  for(const s of sporeWells)if(s.stopX!=null){for(let y=s.y0;y<s.y1;y++)for(let x=s.x0;x<s.x1;x++){const k=x+y*W,far=s.dir<0?x<s.stopX:x>=s.stopX;mold[k]=Math.max(mold[k],far?.37:.22);spore[k]=mold[k]*.72}}else for(let y=s.y0;y<s.y0+s.h+3;y++)for(let x=s.x0;x<s.x1;x++){const k=x+y*W,hs=((x*73856093^y*19349663)>>>0)%1000/1000,v=y<s.stopY?.37:y<s.y0+s.h?.3:.14+hs*.08;mold[k]=Math.max(mold[k],v*(.85+hs*.15));spore[k]=mold[k]*.72}}
 function l1Tick(dt,nl){for(const d of doors)if(d.ajar>0)d.ajar=Math.max(0,d.ajar-dt);for(const b of blockers)if(b.cd>0)b.cd-=dt;
   const say=b=>{if(b.door&&b.door.st==='barred'){if(b.door.ajar<=0)sfx('thud');b.door.ajar=1.2}if(b.cd>0)return;b.cd=3.5;txt(P.x,P.y-1,b.msg,b.c,16)};
   if(nl>1e-5){const tx=Math.floor(P.x),ty=Math.floor(P.y);let hit=-1;for(let b=-1;b<=1&&hit<0;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(blockOf[k]<0)continue;const qx=clamp(P.x,x,x+1),qy=clamp(P.y,y,y+1);if(Math.hypot(P.x-qx,P.y-qy)<.34){hit=blockOf[k];break}}if(hit>=0)say(blockers[hit])}
-  for(const s of sporeWells)if(P.x>s.x0-.2&&P.x<s.x1+.2&&P.y<s.stopY&&P.y>s.y0-1.5){P.y=s.stopY;if(P.vy<0)P.vy=0;P.vy+=2.5;say(blockers[s.bi]);if(Math.random()<.5)burst(P.x,P.y-.5,3,'#e090c8',1.2)}}
-function drawL1Haze(vis){for(const s of sporeWells){if(!vis((s.x0+s.x1)/2,s.y0+3,8))continue;ctx.save();ctx.globalCompositeOperation='lighter';const span=s.stopY-s.y0+2;
+  for(const s of sporeWells)if(s.stopX!=null){if(P.y>s.y0&&P.y<s.y1&&P.x>s.x0-.5&&P.x<s.x1+.5&&(s.dir<0?P.x<s.stopX:P.x>s.stopX)){P.x=s.stopX;P.vx=-s.dir*Math.max(2.5,Math.abs(P.vx));say(blockers[s.bi]);if(Math.random()<.5)burst(P.x,P.y-.5,3,'#e090c8',1.2)}}else if(P.x>s.x0-.2&&P.x<s.x1+.2&&P.y<s.stopY&&P.y>s.y0-1.5){P.y=s.stopY;if(P.vy<0)P.vy=0;P.vy+=2.5;say(blockers[s.bi]);if(Math.random()<.5)burst(P.x,P.y-.5,3,'#e090c8',1.2)}}
+const FLIGHT_RISE=.75;// tiles of height gained per tile of run on the upper flights
+function l1Lift(px,py){if(!L1M||!L1.grand)return 0;for(const[x,y,w,h,dir]of L1.grand.side)if(px>=x&&px<x+w&&py>=y-.3&&py<y+h)return Math.max(0,dir===1?x+w-px:px-x)*FLIGHT_RISE;return 0}
+function drawL1Flights(vis){// the upper flights climb away from the landing: each step drawn higher, its stone side running down to the floor
+  const G2=L1.grand;if(!G2)return;const u=Math.max(1,Math.round(TS/16)),sw=TS/2;
+  for(const[x,y,w,h,dir]of G2.side){if(!vis(x+w/2,y+h/2,w+10))continue;const west=dir===1,base=west?x+w:x,n=w*2,yb=Y(y+h);
+    for(let q=n-1;q>=0;q--){const e=(q+1)*.5*FLIGHT_RISE,xa=west?base-(q+1)*.5:base+q*.5,sx=Math.round(X(xa)),top=Math.round(Y(y)-e*TS),bot=Math.round(Y(y+h)-e*TS),B=shadeAt(xa+.25,y+h-.5),f=q/(n-1);
+      ctx.fillStyle='#151938';ctx.fillRect(sx,bot,sw+1,yb-bot);ctx.fillStyle='#0b0e24';for(let r=bot+TS*.5;r<yb;r+=TS*.5)ctx.fillRect(sx,Math.round(r),sw+1,u);ctx.fillRect(west?sx:sx+sw-u,bot,u,yb-bot);
+      ctx.fillStyle=(q%2)?'#283066':'#2c346c';ctx.fillRect(sx,top,sw+1,bot-top);ctx.fillStyle='#46529e';ctx.fillRect(west?sx+sw-u:sx,top,u,bot-top);ctx.fillStyle='#3a4488';ctx.fillRect(sx,bot-u,sw+1,u);
+      ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(sx,top,sw+1,yb-top);
+      const fade=Math.max(0,(f-.3)/.7);if(fade>0){ctx.fillStyle=`rgba(0,0,3,${Math.min(1,fade*1.15).toFixed(3)})`;ctx.fillRect(sx,top-u,sw+1,yb-top+u)}}
+    // spores hang over the upper part of the flight
+    ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<8;q++){const ph=t*.3+q*2.1,fq=.35+((q*.37)%1)*.55,px=west?base-fq*w:base+fq*w,e=Math.abs(px-base)*FLIGHT_RISE,py=y+((q*.61)%1)*h+Math.cos(ph*.7)*.3,rr=TS*(1.3+.5*Math.sin(q*1.3+t*.4)),cx=X(px+Math.sin(ph)*.4),cy=Y(py)-e*TS,g=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(200,90,160,.13)');g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(cx-rr,cy-rr,rr*2,rr*2)}ctx.restore()}}
+function drawL1Haze(vis){for(const s of sporeWells){if(!vis((s.x0+s.x1)/2,s.y0+3,8))continue;ctx.save();ctx.globalCompositeOperation='lighter';if(s.stopX!=null){ctx.restore();continue}const span=s.stopY-s.y0+2;
   for(let q=0;q<14;q++){const ph=t*.3+q*2.1,px=s.x0+.5+((q*.61)%1)*(s.x1-s.x0-1)+Math.sin(ph)*.7,py=s.y0+((q*.37)%1)*span+Math.cos(ph*.7)*.4,rr=TS*(1.6+.6*Math.sin(q*1.3+t*.4)),a=.06+.12*Math.max(0,1-(py-s.y0)/span),x=X(px),y=Y(py),g=ctx.createRadialGradient(x,y,0,x,y,rr);
     g.addColorStop(0,`rgba(200,90,160,${a.toFixed(3)})`);g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(x-rr,y-rr,rr*2,rr*2)}ctx.restore()}}
 function drawFrontTile(x,y,i,j,k){// the front doors seen from inside, from above: heavy planks, iron studs, a thin line of cold light under them
@@ -661,7 +671,7 @@ function pushWater(o,r){if(!water)return;const tx=Math.floor(o.x),ty=Math.floor(
 function pushSolid(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(isSolid(tx+a,ty+b))pushRect(o,r,tx+a,ty+b)}
 
 // ---------- reset ----------
-function reset(){introT=0;resize();L1M=/(^|[#&])l1\b/.test(location.hash)||!!window.L1FORCE;if(L1M)genL1();else genMap();EX=SCX;EY=SCY;SX=L1M?L1SX:EX+5;SY=L1M?L1SY:EY;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=Math.floor(SX)+a+(Math.floor(SY)+b)*W;if(solid[k]>1&&solid[k]!==6)solid[k]=0}placeFolk();
+function reset(){introT=0;resize();L1M=/(^|[#&])l1\b/.test(location.hash)||!!window.L1FORCE;if(L1M){W=L1.W;H=L1.H}else{W=H=C*G+1}N=W*H;if(L1M)genL1();else{sdir=null;genMap()}EX=SCX;EY=SCY;SX=L1M?L1SX:EX+5;SY=L1M?L1SY:EY;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=Math.floor(SX)+a+(Math.floor(SY)+b)*W;if(solid[k]>1&&solid[k]!==6)solid[k]=0}placeFolk();
   P={shMax:12,shCh:100,shield:0,sword:1,swordT:0,swordCd:0,swA:0,swId:0,webbed:0,fuel:100,fuelWarn:0,slide:0,glue:0,glueT:0,st:0,wh:null,flame:1,prevFlame:0,nextFlame:FLAME_PER,reachFx:0,x:SCX,y:SCY,vx:0,vy:0,hp:12,max:12,armor:6,amax:6,inv:0,aim:0,whip:0,whipT:0,whipAnim:0,whipA:0,jetT:0,candle:100,guard:100,guardCd:0,guardBrk:0,combo:0,litT:0,webBurn:0,swSweep:0};if(CANDLE())P.fuel=0;chopHits.clear();camX=P.x;camY=P.y;
   webT=new Float32Array(N);webB=new Float32Array(N);webH=new Float32Array(N);
   mold=new Float32Array(N);spore=new Float32Array(N);fungi=[];
@@ -1484,7 +1494,9 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     if(!FLOORT)buildFloor();ctx.drawImage(FLOORT[ftheme[cellOf[k]]|0],(i&3)*16,(j&3)*16,16,16,x,y,TS,TS);
     if(isSolid(i,j-1)&&solid[i+(j-1)*W]===1){ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x,y,TS,TS*.22)}
     const lv=lvl[k];if(lv){const e=Math.max(1,TS*.07);
-      if(stair[k]){const n=4,sh=TS/n,up=lvl[k]===2;for(let q=0;q<n;q++){ctx.fillStyle=q%2?'#232a5c':'#2c357a';ctx.fillRect(x,y+q*sh,TS,sh);ctx.fillStyle='#4f7cff';ctx.fillRect(x,y+q*sh,TS,Math.max(1,e*.6))}ctx.fillStyle='rgba(0,0,10,.35)';ctx.fillRect(x,y+(up?0:TS*.5),TS,TS*.5*(up?.4:1))}
+      if(stair[k]&&sdir&&sdir[k]&&L1M){ctx.fillStyle='#0b0e22';ctx.fillRect(x,y,TS,TS)}
+      else if(stair[k]&&sdir&&sdir[k]){const sw=TS/2,east=sdir[k]===1;for(let q=0;q<2;q++){const sx=x+q*sw;ctx.fillStyle=(q+j)%2?'#252b5e':'#2a3166';ctx.fillRect(sx,y,sw,TS);ctx.fillStyle='#10132c';ctx.fillRect(east?sx+sw*.7:sx,y,sw*.3,TS);ctx.fillStyle='#3d4894';ctx.fillRect(east?sx:sx+sw-Math.max(1,e*.5),y,Math.max(1,e*.5),TS)}ctx.fillStyle='rgba(0,0,8,.25)';ctx.fillRect(x,y+TS-Math.max(1,e*.5),TS,Math.max(1,e*.5))}
+      else if(stair[k]){const sh=TS/2,up=lvl[k]===2;for(let q=0;q<2;q++){const sy=y+q*sh;ctx.fillStyle=(q+i)%2?'#252b5e':'#2a3166';ctx.fillRect(x,sy,TS,sh);ctx.fillStyle='#10132c';ctx.fillRect(x,sy+sh*.7,TS,sh*.3);ctx.fillStyle='#3d4894';ctx.fillRect(x,sy,TS,Math.max(1,e*.5));ctx.fillStyle='rgba(0,0,8,.3)';ctx.fillRect(x+((i+q)%2?TS*.5:0),sy,Math.max(1,e*.4),sh*.7)}if(!up){ctx.fillStyle='rgba(0,0,10,.3)';ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}
       else if(lv===2){ctx.fillStyle='rgba(130,150,255,.15)';ctx.fillRect(x,y,TS,TS);ctx.fillStyle='#4f7cff';if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS)}
       else{ctx.fillStyle='#0e1128';ctx.fillRect(x,y,TS,TS);ctx.strokeStyle='#2a3270';ctx.lineWidth=1;ctx.beginPath();for(let q=1;q<3;q++){ctx.moveTo(x,y+q*TS/3+.5);ctx.lineTo(x+TS,y+q*TS/3+.5)}const o=(i%2)*TS*.5;ctx.moveTo(x+o+.5,y+TS/3);ctx.lineTo(x+o+.5,y+TS*2/3);ctx.stroke();if(lvl[k-W]===2){ctx.fillStyle='#7ab8ff';ctx.fillRect(x,y,TS,e*1.6)}else{ctx.fillStyle='rgba(0,0,10,.35)';ctx.fillRect(x,y,TS,TS)}const g=ctx.createLinearGradient(0,y+TS*.5,0,y+TS);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.6)');ctx.fillStyle=g;ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}}
   ctx.strokeStyle=`rgba(120,140,255,${.03+pulse*.06})`;ctx.lineWidth=1;ctx.beginPath();for(let i=i0;i<=i1+1;i++){ctx.moveTo(X(i)+.5,Y(j0));ctx.lineTo(X(i)+.5,Y(j1+1))}for(let j=j0;j<=j1+1;j++){ctx.moveTo(X(i0),Y(j)+.5);ctx.lineTo(X(i1+1),Y(j)+.5)}ctx.stroke();
@@ -1862,12 +1874,12 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     const BL=shadeAt(i0c,r+1.3),BR=shadeAt(i0c+2,r+1.3),g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,`rgba(0,1,6,${((1-BL)*.88).toFixed(3)})`);g.addColorStop(1,`rgba(0,1,6,${((1-BR)*.88).toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(x0,top,x1-x0,yb-doorH*TS-top);
     const wL=warmAt(i0c,r+1.2),wR=warmAt(i0c+2,r+1.2);if(wL>.02||wR>.02){ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(x0,0,x1,0);g2.addColorStop(0,`rgba(255,175,100,${Math.min(.2,wL*.13).toFixed(3)})`);g2.addColorStop(1,`rgba(255,175,100,${Math.min(.2,wR*.13).toFixed(3)})`);ctx.fillStyle=g2;ctx.fillRect(x0,top,x1-x0,yb-doorH*TS-top);ctx.restore()}
     const al=Math.max(0,(BL+BR)/2-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x0,top,x1-x0,e)}}
-  if(wallMain)ctx=wallMain;endWallLayer();
+  if(wallMain)ctx=wallMain;if(L1M)drawL1Flights(vis);endWallLayer();
   const drawPlayerLit=()=>{if(!draw.pa){draw.pa=document.createElement('canvas');draw.pb=document.createElement('canvas');draw.pax=draw.pa.getContext('2d');draw.pbx=draw.pb.getContext('2d')}const pa=draw.pa,pb=draw.pb,a=draw.pax,b=draw.pbx,wc=TS*3.4,hc=TS*3.4,w=Math.ceil(wc*dpr),h=Math.ceil(hc*dpr);if(pa.width!==w||pa.height!==h){pa.width=pb.width=w;pa.height=pb.height=h}
     const ox=X(P.x)-wc/2,oy=Y(P.y)-hc*.62;a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);const sv=ctx;ctx=a;drawPlayer();ctx=sv;a.setTransform(1,0,0,1,0,0);
     const ca=Math.cos(P.aim),sa=Math.sin(P.aim),dx=Math.abs(ca)>.38?Math.sign(ca):0,dy=Math.abs(sa)>.38?Math.sign(sa):0;b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);b.drawImage(pa,0,0);b.globalCompositeOperation='destination-out';b.drawImage(pa,-dx,-dy);b.globalCompositeOperation='source-in';const fl=.75+Math.random()*.25;b.fillStyle=`rgba(255,${170+Math.random()*40|0},90,${fl})`;b.fillRect(0,0,w,h);
     const dark=clamp(.78-.55*Math.max(0,sa),.18,.8);a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(3,4,10,${dark})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-over';
-    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(pa,ox,oy,wc,hc);ctx.drawImage(pb,ox,oy,wc,hc);ctx.restore()};
+    const lift=l1Lift(P.x,P.y)*TS;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(pa,ox,oy-lift,wc,hc);ctx.drawImage(pb,ox,oy-lift,wc,hc);ctx.restore()};
   for(const b of wallBugs){if(!vis(b.x,b.j,3))continue;const x=X(b.x),y=Y(b.j)+TS-b.v*TS,s=TS*.14,a=Math.atan2(-b.vy,b.vx)||-1.57,w=Math.sin(b.step+b.ph)*s*.4,B=shadeAt(b.x,b.j+1.3);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.35+B*.65;ctx.strokeStyle='#05040a';ctx.lineWidth=1;legs(s,w,3,1.4);ctx.fillStyle='#0c0a14';ctx.beginPath();ctx.ellipse(0,0,s*1.2,s*.75,0,0,6.283);ctx.fill();ctx.fillStyle=`rgba(140,160,255,${.25*B})`;ctx.beginPath();ctx.ellipse(-s*.2,-s*.25,s*.5,s*.2,0,0,6.283);ctx.fill();ctx.restore()}
   {let clipY=null;if(lvl){const pk=Math.floor(P.x)+Math.floor(P.y)*W;if(lvl[pk]!==2&&!stair[pk]){const pj=Math.floor(P.y);for(let i=Math.floor(P.x)-1;i<=Math.floor(P.x)+1;i++){const kk=i+(pj+1)*W;if(lvl[kk]===2&&!stair[kk]&&Math.abs(i+.5-P.x)<1.1)clipY=Y(pj+1)+Math.max(1,Math.round(TS/16))}}}
    if(clipY!==null){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,clipY+1e4);ctx.clip();drawPlayerLit();ctx.restore()}else drawPlayerLit()}
@@ -2086,7 +2098,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
   if(lvl){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)drawRailTile(i,j,null)}
   if(pit){const e=Math.max(1,Math.round(TS/16));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(solid[k])continue;const n2=pit[k-W],s2=pit[k+W],w2=pit[k-1],e2=pit[k+1];if(!(n2||s2||w2||e2))continue;const B=shadeAt(i+.5,j+.5),al=Math.max(0,B-.22)*.9;if(al<.03)continue;const x=X(i),y=Y(j);ctx.fillStyle=`rgba(90,160,255,${al})`;if(n2)ctx.fillRect(x,y,TS,e);if(w2)ctx.fillRect(x,y,e,TS);if(e2)ctx.fillRect(x+TS-e,y,e,TS)}}
   {const e=Math.max(1,Math.round(TS/16));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,lv=lvl[k];if(!lv||solid[k])continue;const x=X(i),y=Y(j),B=shadeAt(i+.5,j+.5),al=Math.max(0,B-.22)*.8;if(al<.02)continue;
-    if(stair[k]){ctx.fillStyle=`rgba(90,160,255,${al*.8})`;for(let q=0;q<4;q++)ctx.fillRect(x,y+q*TS/4,TS,e)}
+    if(stair[k]){ctx.fillStyle=`rgba(110,150,240,${(al*.35).toFixed(3)})`;for(let q=0;q<2;q++)sdir&&sdir[k]?ctx.fillRect(x+q*TS/2+(sdir[k]===1?0:TS/2-e),y,e,TS):ctx.fillRect(x,y+q*TS/2,TS,e)}
     else if(lv===2){ctx.fillStyle=`rgba(90,160,255,${al})`;if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS)}
     else{ctx.fillStyle=`rgba(120,190,255,${al})`;ctx.fillRect(x,y,TS,e);ctx.fillStyle=`rgba(60,120,240,${al*.6})`;ctx.fillRect(x,y+TS-e,TS,e)}}}
   for(let j=j0;j<=jE;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
@@ -2170,7 +2182,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   for(const c of cracks)add(c.x,c.y,2.6,.9,'255,240,200');
   for(const m of mites)if(m.kind==='moth')add(m.x,m.y,1.2,.6,'80,160,255');else if(m.kind==='acid')add(m.x,m.y,.8,.3,'90,130,200');
   for(const n of nests)if(n.state==='active')add(n.fx,n.fy,3.4+Math.sin(t*5)*.3,.5,'255,60,150');
-  add(EX,EY,3.2,.55,'159,230,224');add(SX,SY,3.4,.6,'200,240,230');
+  add(EX,EY,3.2,.55,'159,230,224');if(L1M)for(const[lx,ly]of L1.grand.lamps)add(lx,ly,4.6+Math.sin(t*7+lx)*.2,.62,'255,150,70');add(SX,SY,3.4,.6,'200,240,230');
   {let bc=0;for(let j=j0;j<=j1&&bc<30;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(webB[k]>0&&(i+j)%2===0){add(i+.5,j+.5,1.5,.5,'255,150,60');bc++}}}
   {let gc=0;for(const f of fungi)if(f.glow&&!f.dead&&gc<24&&vis(f.x,f.y,2)){add(f.x,f.y-.3,1.1*f.s,.22,'170,220,240');gc++}}
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');

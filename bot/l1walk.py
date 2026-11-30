@@ -5,8 +5,8 @@ from playwright.sync_api import sync_playwright
 import os,json
 JS=r"""
 window.WK={
- path(gx,gy){const E=DBG.env(),W=E.W,H=E.H,S=E.solid,P=E.P,s=Math.floor(P.x)+Math.floor(P.y)*W,g=gx+gy*W,prev=new Int32Array(W*H).fill(-1);prev[s]=s;const q=[s];
-   while(q.length){const k=q.shift();if(k===g)break;for(const d of[1,-1,W,-W]){const j=k+d;if(prev[j]>=0||S[j])continue;
+ path(gx,gy){const E=DBG.env(),W=E.W,H=E.H,S=E.solid,P=E.P,s=Math.floor(P.x)+Math.floor(P.y)*W,g=gx+gy*W,prev=new Int32Array(W*H).fill(-1);prev[s]=s;const L=window.__L1(),lv=L.lvl,st=L.stair,rg=L.railGap,cs=(a,b)=>a===b||st[a]||st[b]||lv[a]===lv[b]||(lv[b]<lv[a]&&(lv[a]!==2||rg[a]));const q=[s];
+   while(q.length){const k=q.shift();if(k===g)break;for(const d of[1,-1,W,-W]){const j=k+d;if(prev[j]>=0||S[j]||!cs(k,j))continue;
      // stay a tile off walls so the round body fits
      prev[j]=k;q.push(j)}}
    if(prev[g]<0)return null;const out=[];for(let k=g;k!==s;k=prev[k])out.push(k);return out.reverse()},
@@ -38,11 +38,13 @@ with sync_playwright() as p:
         x,y=xy or c(id);res=pg.evaluate(f"()=>{{const r=WK.go({x},{y},120);r.room=WK.roomAt();return r}}")
         good=res['ok'] and (xy or res['room']==id);ok&=bool(good);print(('PASS' if good else 'FAIL'),'walk ->',lab or id,json.dumps(res))
     print('-- every room, the west route up to the corridor, and down the east route (the rim loop)')
-    for id in ['hub','hallW','kitchen','scullery','kitchen','larder','cold','larder','pantry','hallW','yard','hallNW','servants','laundry','stores','hallNW','corr','hallNE','nave','sideN','nave','sideS','nave','sacristy','nave','hallNE','post','hallE','guard','armory','captain','armory','guard','hallE','barracks','hallE','hub']:go(id)
+    for id in ['hub','hallW','yard','scullery','yard','larder','yard','spineS','kitchen','spineS','junction','servants','junction','spineN','stores','laundry','stores','spineN','corr','hallNE','nave','sacristy','nave','hallNE','post','guard','armory','captain','armory','guard','post','barracks','post','hallE','hub']:go(id)
     print('-- rim loop the other way')
-    for id in ['hallE','post','hallNE','corr','hallNW','yard','hallW','hub']:go(id)
+    for id in ['hallE','post','hallNE','corr','spineN','junction','spineS','yard','hallW','hub']:go(id)
     print('-- great hall via the service passage, then via the corridor vestibule')
-    for id in ['yard','serv','great','serv','yard','hallNW','corr','vest','great']:go(id)
+    for id in ['yard','spineS','junction','serv','great','serv','junction','spineN','corr','vest','great']:go(id)
+    print('-- climb both grand stairs: up the front flight to the landing, then partway up the turning flight')
+    for lab,xy in [('west stair landing',[67,106]),('west upper flight',[62,105]),('back down to the hall',[60,130]),('east stair landing',[97,106]),('east upper flight',[102,105]),('back down to the hall',[100,130])]:go(None,lab,xy)
     print('-- blockers: walk up, push into it, check you are stopped and told why')
     def block(lab,stand,d,limit,axis,cmp,bi_st):
         global ok
@@ -51,14 +53,16 @@ with sync_playwright() as p:
         r=pg.evaluate(f"()=>WK.push({d[0]},{d[1]},2.5)")
         v=r[axis];stopped=(v>limit) if cmp=='>' else (v<limit)
         told=pg.evaluate(f"()=>window.__L1().blockers.some(b=>b.st==='{bi_st}'&&b.cd>0)")
-        good=stopped and told;ok&=good;print(('PASS' if good else 'FAIL'),'blocked:',lab,json.dumps(r),'told' if told else 'NOT TOLD')
-    block('great hall barricade, from the hub',[58,71],[0,-1],66.0,'y','>','barricade')
-    block('great hall barricade, from inside',[58,55],[0,1],60.0,'y','<','barricade')
-    block('west stairwell spores',[41,63],[0,-1],59.0,'y','>','spores')
-    block('east stairwell spores',[74,63],[0,-1],59.0,'y','>','spores')
-    block('front doors',[59,92],[0,1],95.0,'y','<','front')
-    block('kitchen courtyard door (scullery)',[5,45],[0,-1],42.0,'y','>','barred')
-    block('household courtyard door (laundry)',[6,14],[0,-1],12.0,'y','>','barricade')
-    block('crypt stair (north side chapel)',[107,19],[0,-1],14.0,'y','>','sealed')
-    block('back corridor arches',[58,7],[0,-1],4.0,'y','>','arch')
+        good=stopped and (told or bi_st=='none');ok&=good;print(('PASS' if good else 'FAIL'),'blocked:',lab,json.dumps(r),'told' if told else 'NOT TOLD')
+    block('great hall barricade, from the hub',[82,127],[0,-1],123.0,'y','>','barricade')
+    block('great hall barricade, from inside',[82,110],[0,1],114.0,'y','<','barricade')
+    block('west grand stair spores (upper flight)',[62,105],[-1,0],60.5,'x','>','spores')
+    block('east grand stair spores (upper flight)',[102,105],[1,0],104.5,'x','<','spores')
+    block('banister: no stepping off the west upper flight',[62,107],[0,1],108.0,'y','<','none')
+    block('railing: no jumping off the west landing',[66,109],[-1,0],65.0,'x','>','none')
+    block('front doors',[82,138],[0,1],141.0,'y','<','front')
+    block('kitchen courtyard door (kitchen yard)',[45,124],[0,-1],122.0,'y','>','barred')
+    block('household courtyard door (laundry)',[14,73],[0,-1],72.0,'y','>','barricade')
+    block('crypt stair (chapel)',[121,67],[0,-1],63.0,'y','>','sealed')
+    block('back corridor arches',[58,59],[0,-1],57.0,'y','>','arch')
     print('errors',errs[:3]);print('ALL PASS' if ok and not errs else 'SOME FAILED');b.close()
