@@ -480,8 +480,10 @@ function drawBossBody(pass){const c=cents.find(q=>q.queen&&!q.dead);if(!c)return
   for(let i=n-1;i>=0;i--){const s=c.segs[i];if(s.hidden)continue;if(pass===0?s.y>P.y:s.y<=P.y)continue;
     const lift=c.rear>0?c.rear*TS*2.2*Math.max(0,1-i/3.2):0,tO=c.tail?bfTailOff(c,i):[0,0],wx=s.x+tO[0],wy=s.y+tO[1];
     // coming up out of the hole: a piece still at the hole's mouth is smaller and sunk
-    let sc=1;if(nest&&(c.age||0)<14){const dh=Math.hypot(wx-nest.fx,wy-nest.fy);sc=clamp(dh/(1.7*sz),.3,1)}
-    const head=i===0,tail=i===n-1,Rr=TS*SEGR*sz*(head?1.02:.95)*sc,cx=X(wx),cy=Y(wy)-lift+(1-sc)*TS*.5;const[k0,lx,ly,wm]=bfLight(wx,wy),k=Math.min(1,k0);
+    // coming up out of the hole: a piece still down in it sits lower and darker, cut off by the hole's front lip
+    let dep=0;if(nest&&(c.age||0)<14&&!(c.rear>0&&i<3)){const dh=Math.hypot(wx-nest.fx,wy-nest.fy);dep=clamp(1-dh/(1.9*sz),0,1)}
+    const head=i===0,tail=i===n-1,Rr=TS*SEGR*sz*(head?1.02:.95),cx=X(wx),cy=Y(wy)-lift+dep*Rr*1.25;
+    if(dep>0){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,Y(nest.fy)+TS*.45*sz+1e4);ctx.clip()}const[k0,lx,ly,wm]=bfLight(wx,wy),k=Math.min(1,k0);
     let ox=lx,oy=ly*.75-.45;{const l=Math.hypot(ox,oy)||1;ox/=l;oy/=l}
     const a=s.a,ca=Math.cos(a),sa=Math.sin(a);
     {const NL=head?3:7,Rl=Rr/.95,px=-sa,py=ca;ctx.strokeStyle='#020203';ctx.lineWidth=Math.max(1,Rl*.05);ctx.lineCap='square';ctx.beginPath();
@@ -509,7 +511,8 @@ function drawBossBody(pass){const c=cents.find(q=>q.queen&&!q.dead);if(!c)return
       ctx.fillStyle=`rgba(255,252,245,${Math.min(.95,k*.9).toFixed(2)})`;ctx.beginPath();ctx.ellipse(cx+ox*Rr*.66,cy+oy*Rr*.62,Rr*.07,Rr*.2,la,0,6.283);ctx.fill();
       if(wm>.1){ctx.fillStyle=`rgba(255,170,90,${(wm*k*.7).toFixed(2)})`;ctx.beginPath();ctx.ellipse(cx+ox*Rr*.25-oy*Rr*.3,cy+oy*Rr*.25+ox*Rr*.3,Rr*.1,Rr*.07,la,0,6.283);ctx.fill()}}
     if(head)for(const sd of[-1,1]){const ex=cx+(.5*ca-sd*.52*sa)*Rr,ey=cy+(.5*sa+sd*.52*ca)*Rr;ctx.fillStyle='rgba(255,40,30,.35)';ctx.beginPath();ctx.ellipse(ex,ey,Rr*.2,Rr*.2,0,0,6.283);ctx.fill();ctx.fillStyle='#ff2a22';ctx.beginPath();ctx.ellipse(ex,ey,Rr*.1,Rr*.08,a,0,6.283);ctx.fill();ctx.fillStyle='#ffc0b0';ctx.fillRect(Math.round(ex-u),Math.round(ey-u),u,u)}
-    if(c.flash>0){ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.ellipse(cx,cy,Rr,Rr*.94,0,0,6.283);ctx.fill()}}
+    if(c.flash>0){ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.ellipse(cx,cy,Rr,Rr*.94,0,0,6.283);ctx.fill()}
+    if(dep>0){ctx.fillStyle=`rgba(0,0,2,${(dep*.75).toFixed(2)})`;ctx.beginPath();ctx.ellipse(cx,cy,Rr*1.1,Rr*1.05,0,0,6.283);ctx.fill();ctx.restore()}}
   ctx.restore()}
 function bfSees(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay);if(d>22)return false;const n=Math.ceil(d*3);for(let q=1;q<n;q++){const x=Math.floor(ax+(bx-ax)*q/n),y=Math.floor(ay+(by-ay)*q/n),k=x+y*W;if(isWall(x,y)||furn[k]===FT.TIPPED||solid[k]===7)return false}return true}
 function crashTable(c,x,y){if(c.crashCd>0)return;c.crashCd=.45;const k=x+y*W,cx0=furn[k-1]===FT.STABLE&&x>0?x-1:x,h=c.segs[0],east=h.x<cx0+1,tc=east?cx0+1:cx0;
