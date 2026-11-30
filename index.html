@@ -1012,7 +1012,7 @@ function hurtNest(n,d){if(n.state==='dead'||n.covered)return;wake(n);return;n.hp
 function killNest(n){setTimeout(()=>{if(state==='play')recoverSiphons(n)},2600);if(n.isQueen){setTimeout(()=>{if(state==='play')upSword()},1800);}n.state='dead';sfx('nestdie');cleared++;award('nest');if(solid[n.tx+n.ty*W]===5){solid[n.tx+n.ty*W]=0;fieldDirty=true}
   burst(n.fx,n.fy,60,n.th.col,8);burst(n.fx,n.fy,30,'#ffcf5a',6);rings.push({x:n.fx,y:n.fy,r:0,life:1,c:'255,207,90',slow:1});
   showBanner(n.isQueen?'THE BIG ONE IS DEAD':'ZONE CLEARED',`${cleared} of ${nests.length} zones`,'#ffcf5a');shake=.7;hitstop=.16;
-  crates.push({x:n.fx,y:n.fy,kind:'supply',age:0});if(cleared>=nests.length)winT=2}
+  crates.push({x:n.fx,y:n.fy,kind:'supply',age:0});n.clearT=t;if(cleared>=nests.length)winT=2}
 const HIVE_T=150;
 function swarmLocusts(quiet,a0){const a=a0??Math.random()*6.283,ux=Math.cos(a),uy=Math.sin(a),px=-uy,py=ux,lead=P.vx*1.2,leadY=P.vy*1.2,cx=P.x+lead-ux*14,cy=P.y+leadY-uy*14,n=40+Math.min(24,cleared*5);
   for(let i=0;i<n;i++){const o=rnd(-3.2,3.2),back=rnd(0,4),sp=rnd(6,7.4);mites.push({kind:'locust',loc:true,x:cx+px*o-ux*back,y:cy+py*o-uy*back,vx:ux*sp,vy:uy*sp,h:a,r:.17,hp:.6,sp,ph:Math.random()*6.283,step:0,spd:sp,life:9,nest:null})}
@@ -1048,7 +1048,7 @@ function updDust(dt){while(dust.length<DUST_N){const d={};dustSpot(d);dust.push(
     {const vv=Math.hypot(d.vx,d.vy);if(vv>1.6){d.vx*=1.6/vv;d.vy*=1.6/vv}}d.vx*=Math.pow(.6,dt);d.vy*=Math.pow(.6,dt);d.x+=d.vx*dt;d.y+=d.vy*dt;d.z=clamp(d.z+d.vz*dt,0,1.4);const tx=Math.floor(d.x),ty=Math.floor(d.y);if(isWall(tx,ty)){d.vx*=-.5;d.vy*=-.5;d.x+=d.vx*dt*3;d.y+=d.vy*dt*3}}}
 const SCOUT_MAX=70;let scoutT=0;
 function updScouts(dt){scoutT-=dt;if(scoutT>0)return;scoutT=.25;let n=0;for(const m of mites)if(m.scout&&!m.dead){n++;if(Math.abs(m.x-P.x)>34||Math.abs(m.y-P.y)>34)m.dead=true}
-  const want=SCOUT_MAX+cleared*12;for(let q=0;q<4&&n<want;q++){const x=P.x+rnd(-26,26),y=P.y+rnd(-26,26),d=Math.hypot(x-P.x,y-P.y),tx=Math.floor(x),ty=Math.floor(y);if(d<11||tx<1||ty<1||tx>=W-1||ty>=H-1)continue;const k=tx+ty*W;if(solid[k]||(L1M?lvl[k]||stair[k]:cellOf[k]===SC))continue;
+  const want=SCOUT_MAX+cleared*12;for(let q=0;q<4&&n<want;q++){const x=P.x+rnd(-26,26),y=P.y+rnd(-26,26),d=Math.hypot(x-P.x,y-P.y),tx=Math.floor(x),ty=Math.floor(y);if(d<11||tx<1||ty<1||tx>=W-1||ty>=H-1)continue;const k=tx+ty*W;if(solid[k]||(L1M?lvl[k]||stair[k]:cellOf[k]===SC)||barC.includes(cellOf[k]))continue;
     const nn=nests.filter(n=>n.state!=='dead');const th=(nn[Math.floor(Math.random()*nn.length)]||nests[0]).th;const before=mites.length;spawnSmall(Math.random()<.8?'milli':pickMix(th),x+.5,y+.5,null);for(let z=before;z<mites.length;z++){mites[z].scout=true;mites[z].wa=Math.random()*6.283}n++}}
 function updChasms(dt){if(!pit||state!=='play')return;const ch=chasms.find(c=>P.x>=c.x0-.5&&P.x<=c.x1+1.5&&P.y>=c.y0-.5&&P.y<=c.y1+1.5);if(!ch)return;
   if(ch.burst>0){ch.bt+=dt;const n=Math.min(ch.burst,Math.floor(ch.bt*ch.rate));for(let q=0;q<n;q++){ch.burst--;for(let tr=0;tr<10;tr++){const x=Math.floor(P.x+rnd(-11,11)),y=Math.floor(P.y+rnd(-11,11)),d=Math.hypot(x+.5-P.x,y+.5-P.y);if(d<3||x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(solid[k])continue;if(!pit[x+(y+1)*W])continue;const cx=0,cy=1;let depth=cy===1?rnd(3,5.5):rnd(2,3.2);for(let q=1;q<=Math.ceil(depth);q++){if(!pit[(x+cx*q)+(y+cy*q)*W]){depth=Math.min(depth,q-.6);break}}if(depth<1)continue;
@@ -1156,7 +1156,13 @@ function updMusic(dt){if(!AC||!master||AC.state!=='running')return;musInit();if(
       if(st===0||st===8||(st===10&&bar%2)||(T.name==='heart'&&st===2))mKick(t0,.5);if(st===4||st===12)mHit(t0,.22,1800,.16);mHit(t0,st%4===2?.05:.025,7000,.04);
       if(bar===3&&st===14)mHit(t0,.15,900,.35);if(st===0&&bar===0)mNote(root*4*Math.pow(2,7/12),t0,spb*14,'triangle',.05,2400);
       MUS.step++;MUS.next+=spb}}else MUS.step=0}
-function updateNests(dt){updMusic(dt);updFurn(dt);updEvents(dt);updWallBugs(dt);updChasms(dt);updDust(dt);updScouts(dt);for(const n of nests)if(n.state==='active'&&n.wakeAt!=null&&t-n.wakeAt<1.3){const op=(t-n.wakeAt)/1.3;shake=Math.max(shake,.15+op*.35);if(Math.random()<dt*30){const a=Math.random()*6.283,sp2=rnd(2,6);debris.push({x:n.fx+rnd(-1.4,1.4),y:n.fy+rnd(-.4,.4),vx:Math.cos(a)*sp2,vy:Math.sin(a)*sp2,z:.1,vz:rnd(4,9),life:rnd(.8,1.4),s:rnd(.08,.2),c:Math.random()<.5?'#2a3048':'#141828',spin:rnd(0,6)})}if(Math.random()<dt*4)sfx('crack')}
+function updateNests(dt){updMusic(dt);
+  // a zone owns its room: once the crack wakes, wanderers (strays, roaming spiders) can't get in; any already inside join the zone and must die to clear it.
+  // The room stays shut to them for a minute after the clear, so 'cleared' means the room really is empty
+  barC=[];for(const n of nests)if(n.cells&&(n.state==='active'||(n.state==='dead'&&n.clearT!=null&&t-n.clearT<ZONE_HUSH)))barC.push(...n.cells);
+  recruitT-=dt;if(recruitT<=0){recruitT=.3;for(const n of nests){if(n.state!=='active'||!n.cells)continue;const inZ=(x,y)=>n.cells.includes(cellOf[Math.floor(x)+Math.floor(y)*W]);
+    for(const m of mites)if(!m.dead&&!m.nest&&!m.fly&&!m.ring&&inZ(m.x,m.y)){m.nest=n;m.scout=false}for(const f of foes)if(!f.dead&&!f.nest&&inZ(f.x,f.y)){f.nest=n;f.home=null;f.dest=null}}}
+updFurn(dt);updEvents(dt);updWallBugs(dt);updChasms(dt);updDust(dt);updScouts(dt);for(const n of nests)if(n.state==='active'&&n.wakeAt!=null&&t-n.wakeAt<1.3){const op=(t-n.wakeAt)/1.3;shake=Math.max(shake,.15+op*.35);if(Math.random()<dt*30){const a=Math.random()*6.283,sp2=rnd(2,6);debris.push({x:n.fx+rnd(-1.4,1.4),y:n.fy+rnd(-.4,.4),vx:Math.cos(a)*sp2,vy:Math.sin(a)*sp2,z:.1,vz:rnd(4,9),life:rnd(.8,1.4),s:rnd(.08,.2),c:Math.random()<.5?'#2a3048':'#141828',spin:rnd(0,6)})}if(Math.random()<dt*4)sfx('crack')}
   for(const n of nests)if(n.state==='active'&&n.burst>0&&n.wakeAt!=null&&t-n.wakeAt>.9){n.bacc=(n.bacc||0)+dt*32;if(Math.random()<dt*3)sfx('skit');shake=Math.max(shake,.08);while(n.bacc>=1&&n.burst>0){n.bacc--;n.burst--;const a=rnd(-1,1),x=n.fx+a*1.3,y=n.fy+rnd(-.35,.35);spawnSmall(pickMix(n.th),x,y,n);const m=mites[mites.length-1];if(m&&m.nest===n&&Math.abs(m.x-x)<.01){const oa=Math.random()*6.283;m.vx=Math.cos(oa)*3;m.vy=Math.sin(oa)*3}}}const scale=(1+cleared*.15)*(1+t/400),act=nests.filter(n=>n.state==='active'&&(n.isQueen||n.waveN<ZONE_WAVES));
   if(false&&act.length){trickAcc+=dt*(1+act.length*1.5+t/150);while(trickAcc>=4){trickAcc-=4;spawnPack(act[Math.floor(Math.random()*act.length)],7)}}
   if(covers.length){const dn=nests.filter(q=>q.state==='dormant');
@@ -1274,7 +1280,7 @@ function plan(b){const T=target(),ptx=tileX(T.x),pty=tileY(T.y),dx=ptx-b.tx,dy=p
 function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&L.length<30){L.push([x,y]);x+=dx;y+=dy}return L}
 
 // ---------- centipede ----------
-const ZONE_WAVES=5,BREW=3.5,WAKE_R=3.4,key=(x,y)=>x+y*128,SEGR=.95,SPACE=1.5,CENT_START=12,ZONE_R=7;
+let barC=[],recruitT=0;const ZONE_HUSH=60,ZONE_WAVES=5,BREW=3.5,WAKE_R=3.4,key=(x,y)=>x+y*128,SEGR=.95,SPACE=1.5,CENT_START=12,ZONE_R=7;
 function newSeg(x,y,born){return{x,y,tx:Math.floor(x),ty:Math.floor(y),a:0,armor:3,flesh:false,det:-1,born:born==null?-9:born,hidden:true}}
 function onCent(x,y){for(const c of cents)if(c.tiles&&c.tiles.has(key(x,y)))return true;return false}
 function pushCent(o,r){for(const c of cents)for(let i=1;i<c.segs.length;i++){const s=c.segs[i];if(s.hidden)continue;const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy),m=SEGR*.92+r;if(d<m&&d>1e-4){o.x=s.x+dx/d*m;o.y=s.y+dy/d*m}}}
@@ -1463,7 +1469,7 @@ function update(dt){t+=dt;
      if(fi>=0&&!m.fly){if(acid[fi]>.1&&m.kind!=='acid')m.hp-=acid[fi]*1.2*dt;if(fire[fi]>0)m.hp-=6*dt;if(m.hp<=0){killMite(m);continue}}
      if(fi>=0&&m.fly&&fire[fi]>0){killMite(m);continue}}
     if(sr>0){const sx=m.x-salt.x,sy=m.y-salt.y,sd=Math.hypot(sx,sy)||1;if(sd<sr){m.x=salt.x+sx/sd*sr;m.y=salt.y+sy/sd*sr}}
-    if(!m.fly){pushSolidM(m,m.r);pushCent(m,m.r)}m.x=clamp(m.x,.3,W-.3);m.y=clamp(m.y,.3,H-.3);
+    if(!m.fly){pushSolidM(m,m.r);pushCent(m,m.r)}m.x=clamp(m.x,.3,W-.3);m.y=clamp(m.y,.3,H-.3);if(barC.length&&!m.nest&&!m.fly&&m.pbx!=null&&barC.includes(cellOf[Math.floor(m.x)+Math.floor(m.y)*W])&&!barC.includes(cellOf[Math.floor(m.pbx)+Math.floor(m.pby)*W])){m.x=m.pbx;m.y=m.pby;m.vx=-m.vx;m.vy=-m.vy;if(m.wa!=null)m.wa+=Math.PI}m.pbx=m.x;m.pby=m.y;
     if(Math.hypot(P.x-m.x,P.y-m.y)<m.r+.3)chip(m,dt);
     if((m.kind==='milli'||m.kind==='slick')&&Math.random()<dt*.12){const tx=Math.floor(m.x),ty=Math.floor(m.y);if(m.y-ty<.35&&isWall(tx,ty-1)&&wallBugs.length<170){m.dead=true;wallBugs.push({x:m.x,j:ty-1,v:.15,h:wallH[tx+(ty-1)*W]||2,vx:0,vy:1.2,gt:.5,n:m.nest||nests.find(n=>n.state!=='dead')||nests[0],ph:Math.random()*6.283,step:0,up:true});continue}}}
   // spiders + bombardiers
@@ -1473,10 +1479,10 @@ function update(dt){t+=dt;
       if(f.spin>0){f.spin-=dt;const rr=1+(1-f.spin/4)*1.5;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const x=Math.floor(f.x)+a,y=Math.floor(f.y)+b,dd=Math.hypot(a,b);if(dd>rr||isSolid(x,y))continue;const k=x+y*W;if(webB[k]<=0)webT[k]=Math.min(1,Math.max(webT[k],(1.2-dd/3.2)*Math.min(1,(1-f.spin/4)*1.5)))}
         if(Math.random()<dt*6)parts.push({x:f.x+rnd(-rr,rr),y:f.y+rnd(-rr,rr),vx:0,vy:0,life:.4,c:'#efe6d8',s:.05});if(f.spin<=0){f.spin=0;f.home={x:f.x,y:f.y}}}
       else if(f.dest){const[dx2,dy2]=steer(f.x,f.y,f.dfield,f.dest.x,f.dest.y);mx=dx2;my=dy2;if(Math.hypot(f.dest.x-f.x,f.dest.y-f.y)<1.2||d<7){if(d>=7){f.spin=4}f.dest=null;f.dfield=null}}
-      else if(f.home&&d>11&&(f.roamT=(f.roamT??rnd(30,60))-dt)<=0){f.roamT=rnd(45,80);if(webCount()>600)continue;for(let k=0;k<20;k++){const x=Math.floor(f.x+rnd(-16,16)),y=Math.floor(f.y+rnd(-16,16));if(isSolid(x,y)||Math.hypot(x-f.x,y-f.y)<7||Math.hypot(x-EX,y-EY)<8)continue;f.dfield=new Int16Array(N);buildField(f.dfield,x,y);if(f.dfield[Math.floor(f.x)+Math.floor(f.y)*W]>40){f.dfield=null;continue}f.dest={x:x+.5,y:y+.5};break}}
+      else if(f.home&&d>11&&(f.roamT=(f.roamT??rnd(30,60))-dt)<=0){f.roamT=rnd(45,80);if(webCount()>600)continue;for(let k=0;k<20;k++){const x=Math.floor(f.x+rnd(-16,16)),y=Math.floor(f.y+rnd(-16,16));if(isSolid(x,y)||Math.hypot(x-f.x,y-f.y)<7||Math.hypot(x-EX,y-EY)<8||barC.includes(cellOf[x+y*W]))continue;f.dfield=new Int16Array(N);buildField(f.dfield,x,y);if(f.dfield[Math.floor(f.x)+Math.floor(f.y)*W]>40){f.dfield=null;continue}f.dest={x:x+.5,y:y+.5};break}}
       else if(f.home&&(d>8||hd>9)){if(hd>2.5){const[hx,hy]=dirTo(f.x,f.y,f.home.x,f.home.y);mx=hx;my=hy}else{f.wa=(f.wa||0)+rnd(-2,2)*dt;mx=Math.cos(f.wa)*.4;my=Math.sin(f.wa)*.4}}
       else if(d>5.5){mx=sx;my=sy}else if(d<3.2){mx=-sx;my=-sy}else{mx=-sy*f.dir;my=sx*f.dir}
-      const sp=2.1*(1-(fi>=0?Math.min(1,slick[fi])*.2:0)),bx=f.x;const by=f.y;f.x+=mx*sp*dt;f.y+=my*sp*dt;f.vx=(f.x-bx)/dt;f.vy=(f.y-by)/dt;if(Math.hypot(mx,my)>.1){let dm=Math.atan2(my,mx)-f.mv;while(dm>Math.PI)dm-=6.283;while(dm<-Math.PI)dm+=6.283;f.mv+=dm*Math.min(1,dt*4)}f.h=Math.atan2(P.y-f.y,P.x-f.x);f.bob=(f.bob||0)+dt*14;
+      const sp=2.1*(1-(fi>=0?Math.min(1,slick[fi])*.2:0)),bx=f.x;const by=f.y;f.x+=mx*sp*dt;f.y+=my*sp*dt;if(barC.length&&!f.nest&&barC.includes(cellOf[Math.floor(f.x)+Math.floor(f.y)*W])&&!barC.includes(cellOf[Math.floor(bx)+Math.floor(by)*W])){f.x=bx;f.y=by;f.dest=null;f.dfield=null}f.vx=(f.x-bx)/dt;f.vy=(f.y-by)/dt;if(Math.hypot(mx,my)>.1){let dm=Math.atan2(my,mx)-f.mv;while(dm>Math.PI)dm-=6.283;while(dm<-Math.PI)dm+=6.283;f.mv+=dm*Math.min(1,dt*4)}f.h=Math.atan2(P.y-f.y,P.x-f.x);f.bob=(f.bob||0)+dt*14;
       f.shotT-=dt;if(f.shotT<=0&&!f.aim&&d<(f.home?7:8)){f.aim=.55;f.ax=P.x+P.vx*.4;f.ay=P.y+P.vy*.4}
       if(f.aim){f.aim-=dt;if(f.aim<=0){f.aim=0;f.shotT=rnd(2.6,3.4);const a=Math.atan2(f.ay-f.y,f.ax-f.x),dist=Math.min(8,Math.hypot(f.ax-f.x,f.ay-f.y));webs.push({x:f.x,y:f.y,vx:Math.cos(a)*7.5,vy:Math.sin(a)*7.5,life:dist/7.5+.15});sfx('webhiss')}}
       if(Math.random()<.01)f.dir*=-1}
