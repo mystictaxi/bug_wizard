@@ -83,6 +83,22 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   st.wantC=(st.wantC||0)+1;st.wantN=((st.wantN||0)*(st.wantC-1)+(st.want?1:0))/st.wantC;
   if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}
   {const dg=dodge();if(dg)return want(dg)}
+  // ---- boss test: wake it with a sac, wait at a chandelier's bracket, drop it on the body, finish the bare flesh, burn sacs when the millipedes turn
+  if(E.BOSSM&&E.BF){const BF=E.BF,sacs=BF.sacs.filter(q=>!q.gone),c=E.cents.find(q=>q.queen&&!q.dead);
+    const burnAt=(x,y,r)=>{if(D(x,y,P.x,P.y)<(r||2)){P.aim=Math.atan2(y-P.y,x-P.x);E.setBurn(true);return[0,0]}return goTo(x,y,(r||2)-.4)};
+    const near=(arr)=>{let b=null,bd=1e9;for(const q of arr){const d=D(q.x,q.y,P.x,P.y);if(d<bd){bd=d;b=q}}return b};
+    if(BF.state==='quiet'&&sacs.length){if(st.mode!=='boss-wake')log('burning a sac to wake it');st.mode='boss-wake';return want(burnAt(sacs[0].x,sacs[0].y))}
+    if(c&&!c.segs.some(q=>q.hidden)){const h=c.segs[0];
+      // drop: the head is close to a chandelier (the body follows it under), or the body is under it now
+      for(const ch of BF.chand){if(ch.state!=='up')continue;const hd=D(h.x,h.y,ch.x,ch.y),body=c.segs.some(q=>D(q.x,q.y,ch.x,ch.y)<1.3);if((hd<3.2||body)&&D(ch.bx,ch.by,P.x,P.y)<2.3){if(st.mode!=='boss-rope')log(`burning a rope (${hd<3.2?'head':'body'} near)`);st.mode='boss-rope';P.aim=Math.atan2(ch.by-P.y,ch.bx-P.x);E.setBurn(true);return want([0,0])}}
+      // stunned or bare: go hit the flesh
+      if(c.stunT>0||c.throes){const f=c.segs.filter(q=>q.flesh&&!q.hidden).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(f&&c.stunT>0){st.mode='boss-hit';const d=D(f.x,f.y,P.x,P.y);if(d>2.2)return want(goTo(f.x,f.y,1.8));P.aim=Math.atan2(f.y-P.y,f.x-P.x);E.setBurn(true);return want([0,0])}}
+      // the millipedes have turned: burn a sac to scatter them (and pull the centipede)
+      if(BF.mode==='attack'&&sacs.length&&BF.scatterT<=0){const sc=near(sacs);if(sc&&D(sc.x,sc.y,P.x,P.y)<16){st.mode='boss-sac';return want(burnAt(sc.x,sc.y))}}
+      // wait at the bracket of a chandelier near the centipede, not right under it
+      const up=BF.chand.filter(q=>q.state==='up');if(up.length){let best=null,bs=1e9;for(const ch of up){const s2=D(ch.bx,ch.by,P.x,P.y)*.6+D(h.x,h.y,ch.x,ch.y)*.4;if(s2<bs){bs=s2;best=ch}}
+        const d=D(best.bx,best.by,P.x,P.y);if(d>1.7&&D(h.x,h.y,P.x,P.y)>3){st.mode='boss-wait';return want(goTo(best.bx+(best.bx<best.x?.6:-.6),best.by,.8))}}}
+    else if(BF.state==='fight'&&sacs.length&&BF.mode==='attack'){const sc=near(sacs);if(sc){st.mode='boss-sac';return want(burnAt(sc.x,sc.y))}}}
   const B=bugs(),act=E.nests.filter(n=>n.state==='active'),hpF=P.hp/P.max;
   if(act[0]!==st.lastAct){if(act[0])log(`zone woke (${act[0].key}${act[0].isQueen?', big one':''})`);st.lastAct=act[0]}
   // rainbow bugs: a full heal (hp and armor). Worth a detour whenever hurt at all, even mid-fight or on the way to restock
