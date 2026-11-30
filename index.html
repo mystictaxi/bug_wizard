@@ -500,7 +500,7 @@ const L1={
  // grand stairs, one each side of the great hall's doors: a south-facing flight up to a landing, then a flight turning outward to a corner landing under the archway
  grand:{plat:[[65,104,5,7],[95,104,5,7]],ledge:[],up:[[65,111,5,9],[95,111,5,9]],
    // the upper flight climbs west (left) or east (right) right under the hall's north wall, on into the dark; stone banisters a tile thick
-   side:[[57,104,8,4,1],[100,104,8,4,2]],front:[[57,108,8,1],[100,108,8,1]],banister:[[64,109,1,11],[100,109,1,11]],foot:119.9,
+   side:[[57,104,8,4,1],[100,104,8,4,2]],front:[[57,108,8,1],[100,108,8,1]],mass:[[57,109,7,6],[101,109,7,6]],drop:6,banister:[[64,109,1,11],[100,109,1,11]],foot:119.9,
    wells:[[57,104,8,4,61,-1],[100,104,8,4,104,1]],
    lamps:[[64.6,119.4],[64.8,110.4],[100.4,119.4],[100.2,110.4]]},
  // other stairs: x, y, w, h, direction, state
@@ -541,7 +541,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   {sdir=new Uint8Array(N);const G2=L1.grand,fill=(rs,f)=>{for(const[x,y,w,h]of rs)for(let b=0;b<h;b++)for(let a=0;a<w;a++)f(x+a+(y+b)*W)};
    fill(G2.plat,k=>{lvl[k]=2});fill(G2.ledge,k=>{lvl[k]=1});fill(G2.up,k=>{lvl[k]=2;stair[k]=1});for(const[x,y,w,h,dir]of G2.side)fill([[x,y,w,h]],k=>{lvl[k]=2;stair[k]=1;sdir[k]=dir});
    // steps run on under the railing beside the flight, not beside the landing
-   fill(G2.banister,k=>{solid[k]=11;lvl[k]=2;if(G2.up.some(([ux,uy,uw,uh])=>{const y=(k/W)|0;return y>=uy&&y<uy+uh}))stair[k]=1});fill(G2.front,k=>{solid[k]=11;lvl[k]=2});
+   fill(G2.banister,k=>{solid[k]=11;lvl[k]=2;if(G2.up.some(([ux,uy,uw,uh])=>{const y=(k/W)|0;return y>=uy&&y<uy+uh}))stair[k]=1});fill(G2.front,k=>{solid[k]=11;lvl[k]=2});fill(G2.mass,k=>{solid[k]=11});
    // walls beside the raised floor count as raised too, so railings only run where there's a drop
    for(let k=W;k<N-W;k++)if(lvl[k]===2&&!solid[k])for(const d of[1,-1,W,-W])if(solid[k+d]===1||solid[k+d]===6)lvl[k+d]=2;
    const sb=blk('spores');for(const[x,y,w,h,sx,dir]of G2.wells)sporeWells.push({x0:x,x1:x+w,y0:y,y1:y+h,h,stopX:sx,dir,bi:sb})}
@@ -614,10 +614,10 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
   const G2=L1.grand;if(!G2)return;const u=Math.max(1,Math.round(TS/16)),RH=.9;
   const RAIL=drawRail;drawL1Flights.front=[];
   for(const[x,y,w,h,dir]of G2.side){if(!vis(x+w/2,y+h/2,w+12))continue;const west=dir===1,base=west?x+w:x,n=w*2,fy=y+h+1,yb=Y(fy),E=q=>(q+1)*.5*FLIGHT_RISE,XA=q=>west?base-(q+1)*.5:base+q*.5;
-    // masonry under the flight, clipped to its stepped profile
-    ctx.save();ctx.beginPath();ctx.moveTo(X(base),yb);for(let q=0;q<n;q++){const e=E(q),xn=west?XA(q)+.5:XA(q),xf=west?XA(q):XA(q)+.5;ctx.lineTo(X(xn),yb-e*TS);ctx.lineTo(X(xf),yb-e*TS)}ctx.lineTo(X(west?base-w:base+w),yb);ctx.closePath();ctx.clip();
-    ctx.imageSmoothingEnabled=false;for(let i=west?base-w:base;i<(west?base:base+w);i++)wallTexCol(i,fy-8,fy,X(i),yb,fy);
-    for(let i=west?base-w:base;i<(west?base:base+w);i++){const B=shadeAt(i+.5,fy-.5);ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(X(i),yb-8*TS,TS+1,8*TS)}
+    // masonry under the flight, clipped to its stepped profile, dropping a full wall height to the hall floor
+    const yf=Y(fy+G2.drop);ctx.save();ctx.beginPath();ctx.moveTo(X(base),yf);ctx.lineTo(X(base),yb-E(0)*TS);for(let q=0;q<n;q++){const e=E(q),xn=west?XA(q)+.5:XA(q),xf=west?XA(q):XA(q)+.5;ctx.lineTo(X(xn),yb-e*TS);ctx.lineTo(X(xf),yb-e*TS)}ctx.lineTo(X(west?base-w:base+w),yf);ctx.closePath();ctx.clip();
+    ctx.imageSmoothingEnabled=false;for(let i=west?base-w:base;i<(west?base:base+w);i++)wallTexCol(i,fy+G2.drop-14,fy+G2.drop,X(i),yf,fy+G2.drop);
+    for(let i=west?base-w:base;i<(west?base:base+w);i++){const B=shadeAt(i+.5,fy+G2.drop-.5);ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(X(i),yf-14*TS,TS+1,14*TS);const g=ctx.createLinearGradient(0,yf-TS*.9,0,yf);g.addColorStop(0,'rgba(0,0,8,0)');g.addColorStop(1,'rgba(0,0,8,.5)');ctx.fillStyle=g;ctx.fillRect(X(i),yf-TS*.9,TS+1,TS*.9)}
     ctx.restore();
     // treads
     for(let q=n-1;q>=0;q--){const e=E(q),xa=XA(q),sx=Math.round(X(xa)),sw=Math.round(X(xa+.5))-sx,top=Math.round(Y(y)-e*TS),bot=Math.round(yb-e*TS),B=shadeAt(xa+.25,y+h-.5);
