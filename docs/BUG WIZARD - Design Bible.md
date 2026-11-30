@@ -1,6 +1,8 @@
+> Mirror of the live design bible: https://claude.ai/artifact/MEEKwCREYSZ6uGy1sLmz2U. Edit the live doc, not this file.
+
 # BUG WIZARD — Design Bible
 
-Snapshot: Nov 29, 2026. The live version is the BUG WIZARD — Design Bible doc.
+Nov 29, 2026 · @Gage
 
 ## Pitch & pillars
 
@@ -36,7 +38,7 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 
 ## Core loop & controls
 
-Each level is a seeded procedural keep with 6 hidden infestations and one boss. Find the cracks, clear their zones, then face the boss.
+Each level is an authored layout, procedurally filled from a seed, with 4 hidden infestations (a per-level knob, roughly 3–5) and one boss. Find the cracks, clear their zones, then face the boss.
 
 1. Explore rooms, follow stray bugs and drone cues.
 2. Burn or bomb big furniture to uncover the crack.
@@ -91,7 +93,7 @@ The seed stays until you beat or abandon the level.
 
 ## Bestiary
 
-Fifteen bug types are in the game. See the bestiary sprite sheet.
+Fifteen bug types are in the game. The sprite sheet lives on the Bug Wizard Bestiary page.
 
 | Bug | Class | What it does |
 | --- | --- | --- |
@@ -113,13 +115,113 @@ Fifteen bug types are in the game. See the bestiary sprite sheet.
 
 Fleas exist in the code but are switched off.
 
+## Game structure
+
+A campaign through one castle with roguelite levels: permanent progress is the castle and your gear; everything inside a run resets.
+
+- **Permanent:** mask and suit upgrades, levels beaten, story and bestiary.
+- **Per run:** flamethrower level, bombs, upgrade picks, loot. Dying restarts only that level.
+- **Upgrade picks:** frequent choose-1-of-3 picks (crates, zone clears, big kills) for genre-style build-crafting.
+- **Research:** kills and samples feed research at the supply station, unlocking tools, starting loadouts and bestiary entries. Start small.
+- **Contracts:** beaten levels become repeatable jobs with modifiers (darker, wetter, new bug mix, time limit) that feed research.
+- **Later:** an optional full-castle expedition that chains every level with nothing persisting.
+
+**Castle structure: hub and expeditions**
+
+- The entrance hall is the castle's permanent hub (supply station, research). Each run ventures into an area and returns you to the entrance.
+- The castle is a wheel too: the hall on the rim, areas as spokes, the heart at the center.
+- Areas open other areas. Example: you can't reach the gardens from the ground floor at first; upstairs, a window lets you climb down into the gardens, where a door opens back onto the ground floor and loops you to the entrance.
+- The hub must never feel like a safe home: strays, a faint drone, and more rot each time you return.
+- Areas (draft): entrance hall and ground floor, upper keep, the courtyard (the gardens area), the flooded cisterns, then the catacombs.
+- The courtyard is quiet and eerily beautiful: a breather, never a celebration, and still not fully safe.
+- The courtyard well leads down into the flooded cisterns, which lead to the catacombs. From the catacombs, a stairwell climbs back up into the ground-floor chapel and loops you to the hub. That stairwell is sealed when you first visit the chapel from the ground floor.
+- The courtyard has its own door back to the ground floor (opened from the courtyard side).
+- The courtyard must also be cleared of an infestation, but breaks the recipe: no rooms to search. The courtyard starts quiet and eerily still; activating something transforms the gardens into chaos. The infestation has grown over the well, so the well stays hidden until the courtyard is cleared. A huge egg sac covers the well. Setting it on fire bursts the eggs open in waves of bugs, and eventually a boss bug climbs up out of the well and must be killed. Killing it reveals the well.
+
+## Level design
+
+Each level's layout (castle map, areas, rooms and connections) is authored. The rooms are procedurally filled with objects.
+
+- **Zone clears:** the lights never come back on when a zone clears.
+- **Quiet areas:** every level has areas and rooms that are relatively safe and quiet. A random bug can still wander in.
+- **Bosses, not queens:** the "hidden queen" from early notes is now the level boss.
+- **Themes:** each level is its own theme (e.g. the keep, the gardens, the kitchen). One level-design template has to fit every theme, so rules stay theme-agnostic.
+- **Zone count:** 4 zones per level to start, down from 6, with longer scripts (about 12 beats) that escalate through bug variety and hazards. Zone count is a per-level knob; tune with bot runs.
+- **Design for the view:** in the 3/4 view the north walls face the camera, so most major entrances and set dressing go on north walls where players can see them.
+
+**Principles**
+
+1. **Dread before action.** Most of a level is exploring and searching; fights erupt out of quiet.
+2. **The space tells you something.** Strays, sounds, husks and scratches are clues; rooms exist to be read.
+3. **Never safe, only quieter.** Quiet rooms lower pressure but never promise safety.
+4. **The castle fights with you.** Every fight space offers something to exploit: fire, barrels, water, chasms, a scare source.
+5. **Deeper, not wider.** Rot builds toward the boss: more spores, webs and burnable egg sacs. The boss lair is overgrown like the toxic jungle in Nausicaä.
+6. **Procedural but readable.** Generator rules hold, so players learn the patterns.
+7. **Authored spaces, living contents.** Layouts are designed to be memorable; the seeded fill, bugs, light and the castle reacting keep each visit different.
+
+**Boss gate: mask and suit upgrades**
+
+- Each zone clear yields one part toward that level's mask upgrade.
+- Soft gate: you can enter the boss lair early, but the spores wear you down fast.
+- Upgrades happen back at the supply station.
+- Each level upgrades both mask and suit, so the exterminator looks different after every stage and is fully kitted out by the end.
+
+**Layout philosophy: the place, then the infestation**
+
+Every room's position must be explained by how the place was built or by where the rot spread.
+
+- **The place as it was:** rooms connect the way the real space would have worked, whatever the theme.
+- **What the infestation did:** the boss lair is the heart; rot spreads outward like roots, and cracks sit along the spread.
+- **Rings:** outer (entry, supply by the exit; mostly intact), middle (search rooms and cracks; nesting), inner (boss approach and lair; Nausicaä-style overgrowth).
+- **The loop:** push in, walk back out to the supply station to upgrade, then go in for the boss.
+- **Generator:** the layout is authored with the theme's logic and the lair placed; the generator fills each room with objects, spreads rot outward from the lair, then places cracks and decoys along the spread.
+
+**Room template**
+
+The generator knows room roles and slots; each theme fills the slots with its own art.
+
+Slots every room exposes: covers (blocking or walkable), a scare source (fireplace or theme equivalent), light sources, a hazard feature (burnable, explosive, water, chasm), and elevation (wall grade, balconies, drops).
+
+| Role | Per level | Notes |
+| --- | --- | --- |
+| Entry | 1 | Quiet; sets the mood |
+| Search room with crack | 4 | One per zone; medium to big, room for the swarm |
+| Search room, decoys only | 3–4 | Looks identical to crack rooms; may hold loot; can be small and tight |
+| Quiet room | 2–3 | Scare source, environmental storytelling, the odd stray |
+| Payoff room | 1 | Opt-in risk for a reward |
+| Boss approach | 1–2 | Builds dread: drone shift, husks, shed skin |
+| Supply and exit | 1 | Restock and mask/suit upgrades |
+| Boss arena | 1 | Authored |
+| Connectors | as needed | Halls, stairs, bridges; occasional ambush |
+
+About 14–16 rooms plus connectors; counts are guesses until bot runs check them against the 15–25 min target. Search rooms vary by size and shape (square, long gallery, split level), not just covers.
+
+Open: should a quiet room ever sit next to a crack room, or would that read as relief?
+
+**Level 1: arrival at the castle (in progress)**
+
+- You enter through the front door into a huge, grand entrance hall. The opening should feel dramatic and cinematic.
+- The hall is a hub: several ways lead off it, and you choose which to take.
+- The hub can have stray bugs but is never overtly dangerous.
+- The boss lair is not visible from the hub; it sits deeper in.
+- The grand-hall opening is Level 1 only; other levels open differently.
+- Levels are generally a spoked wheel with the lair at the center. You can find the lair early by heading the right way, but without the upgrades you won't last.
+- Ground floor only; bedchambers and upper floors are saved for later.
+- Rim (outer ranges): entrance hall with supply station (hub, front); kitchen wing (kitchen, pantry, larder, scullery); guard wing (guardroom, armory, barracks); household wing (servants' hall, laundry, storerooms); chapel (chapel, sacristy, side chapels). Each of the 4 wings beyond the hall holds one crack.
+- Layout: kitchen wing (front left) and guard wing (front right) beside the entrance hall, with lighter rot; household wing behind the kitchens and chapel behind the guard wing, with heavier rot. A back corridor joins the household wing and chapel, so the rim loops all the way around. Two spokes reach the great hall: the kitchen service passage and a door off the back corridor. The great hall's front doors face the entrance hall, but the castle's people barricaded them with furniture and beams, so you must find another way in; you hear things behind them. When the boss dies in the great hall, it stumbles into the doors and knocks them open, strewing the furniture about. The opening becomes a permanent route back to the hub. Open: whether to nudge players toward the front wings first.
+- Center (lair): the great hall, the banquet hall at the heart of the ground floor, now the nest. Rot spreads from it into every wing.
+- Doors seen but not usable yet: the courtyard door (barred from the courtyard side) and the chapel crypt stair (sealed; opened later from the catacombs).
+- Entrance hall layout: the barricaded great hall entrance is on the north wall, flanked by two grand stairwells leading up to Level 2; side doors lead to the wings. The stairwells are open from the start, but the spores up there are too thick. Clearing Level 1's zones and boss earns the upgrade that lets you go upstairs.
+- The back corridor looks out over the courtyard through arches or windows on its north wall, but you can't get out to it: there's a long drop to the garden below.
+- Kitchen and household wings both have doors down to the courtyard, and both start blocked. The kitchen door is barricaded with a few things from the outside, so you can unbarricade it from the courtyard side; it becomes the courtyard's way back to the ground floor. From the ground-floor side it must read clearly as blocked from beyond, not just locked. The household door is barricaded with furniture and stays blocked forever.
+
 ## Bosses & levels
 
 Every level ends with its own authored boss. The final level has the biggest, craziest one.
 
 - **Today:** one zone per level hides a "Big One" (giant rhino beetle or centipede) that must die to clear it.
 - **Direction:** bosses become set-piece encounters in their own arena, using the castle (traps, fire walls, chandeliers, barrels) instead of pure damage.
-- **Lineup:** to decide. Candidates: rhino beetle, centipede, one new boss, then the final boss.
+- **Lineup:** Level 1 is the centipede. Later levels to decide: rhino beetle, one new boss, then the final boss.
 
 **Pacing targets**
 
@@ -136,11 +238,11 @@ For reference, a Vampire Survivors stage runs 30 minutes, scripted minute by min
 
 The whole game is one self-contained HTML file: canvas 2D, WebAudio and no dependencies.
 
-- **Repo:** github.com/mystictaxi/bug_wizard (`index.html` + `bot/`).
-- **Live build:** the Wizard Exterminator Prototype artifact. Its title still says Wizard Exterminator.
+- **Live build:** the Wizard Exterminator Prototype artifact, now titled Bug Wizard.
 - **Debug hooks:** open the game with `#dbg` for the `DBG` helpers (gen seed, teleports, spawns).
 - **Test bot:** embedded in the game (`window.startBot`, reading `window.__ENV`). It plays full levels: searches covers, siphons, kites, bombs, resupplies, escorts survivors.
 - **Harness:** `bot/mkbot.py` builds a headless copy and `bot/run.py <seed> <minutes>` runs a level fast in Chromium, logging clears, deaths and damage sources.
+- **Repo:** the code is packaged for GitHub; coding work moves to Claude Code on that repo.
 
 Latest bot results: about 6 of 9 seeds won before covers. Since covers, some zones stall in cleanup and never close.
 
@@ -151,13 +253,16 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 **Now**
 
 - [ ] Fix zones that never close (about 100 bugs linger forever in cleanup)
-- [ ] Rename the game to Bug Wizard in the title, start screen and artifact name
+- [x] Rename the game to Bug Wizard in the title, start screen and artifact name
 - [ ] Update the in-game rules text: wasps, 8 bombs, covers, Burn button
 
 **Next**
 
 - [ ] New bug debut in each zone's finale; start levels with a small base roster
 - [ ] Pick the boss lineup and design the first authored boss encounter
+- [ ] Mask and suit upgrade: zone-part drops, spore soft gate on the boss lair, upgrade at the supply station, per-level exterminator look
+- [ ] Research meta-progression at the supply station (small first set of unlocks)
+- [ ] Contracts: replay beaten levels with modifiers
 - [ ] Boss arena traps: chandelier pin, barrel lines, fire walls
 - [ ] Grim level-clear moment (silence, lingering presence, tally)
 
