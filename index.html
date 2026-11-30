@@ -36,6 +36,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #bar #shBtn{border-color:#8a78e0;background:#1c1838;color:#c9b8ff}
 #sipBtn.empty{opacity:.45}
 #bar small{display:block;font-weight:500;font-size:13px;opacity:.7}
+body.kb #bar{display:none}
+body.kb #c{cursor:crosshair}
 #ov{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-start;justify-content:center;background:rgba(12,9,8,.88);padding:20px;cursor:pointer;overflow:auto}
 #ov.hide{display:none}
 .card{max-width:480px;text-align:center;margin:auto}
@@ -80,7 +82,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
           <li>Nests can't be destroyed. Most zones send 5 waves: kill every bug that came out to clear it. <b>One zone holds something big</b>, and you won't know which until it comes up out of the crack; kill it to clear that zone. Each job brings a new big one, and the old ones join the regular swarm.</li>
           <li>Your <b>fireproof cloak</b> shrugs off flames for about 4 seconds at a time. Stay in the fire longer and it starts to burn through; step out and it cools in a few seconds.</li>
           <li>It's dark. Your <b>torch</b> lights what's around you. Every room has a <b>fireplace</b>: hit it with your flame to light the whole room.</li>
-          <li><b>Move</b>: drag anywhere (or WASD). Your flamethrower fires at the nearest bug on its own. Every few dozen kills, and every crate, levels it up: longer, hotter, wider. It burns <b>fuel</b>.</li>
+          <li><b>Move</b>: drag anywhere, or WASD / arrow keys. On PC: WASD to move, hold left mouse to burn toward the cursor, right-click to drop a bomb. Your flamethrower fires at the nearest bug on its own. Every few dozen kills, and every crate, levels it up: longer, hotter, wider. It burns <b>fuel</b>.</li>
           <li>The <b>supply area</b> beside the exit refills fuel, armor and bombs without limit. Out in the keep, fuel and armor are rare.</li>
           <li><b>Bomb</b> (Space) drops a charge (you carry 6; restock at the supply area), <b>Detonate</b> (E) blows them all. <b>Burn</b> (hold, or Q) fires the flamethrower where you're facing, to torch furniture and covers by hand. <b>Siphon</b> (R) is permanent: it keeps a wide circle clear of spores and fumes. 2–3 neutralize a whole zone, and you get them back when the zone is cleared.</li>
           <li><b>Slime</b>: <span style="color:#8dff3c">slick</span> is ice: you build speed, can't steer, and slingshot out the far side. <span style="color:#d89a40">sticky</span> slows you and glues you if you stand still (wiggle to break free), and burns fast. Slime dries in under a minute. <span style="color:#f0d43a">acid</span> eats armor and boils into <span style="color:#2a3048">violet fumes</span> that only hurt you.</li>
@@ -106,7 +108,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 </div>
 <script>
 {
-const cv=document.getElementById('c');let ctx=cv.getContext('2d',{willReadFrequently:true}),hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;const PIXS=()=>innerWidth>900?3:2;
+const cv=document.getElementById('c');let ctx=cv.getContext('2d',{willReadFrequently:true}),hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
 const ov=document.getElementById('ov'),card=document.getElementById('card'),bombLbl=document.getElementById('bombLbl'),baitLbl=document.getElementById('baitLbl'),sipBtn=document.getElementById('sipBtn'),sipLbl=document.getElementById('sipLbl');
 let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const C=22,G=5,W=C*G+1,H=C*G+1,N=W*H,MS=1,SIP_COST=28,BEAT=.55,MAXB=8,MAXPLACE=3,BAIT_CD=8,FLAME_PER=130,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;
 const FL_COL=['255,100,30','255,130,30','255,160,40','255,195,60','255,225,110','245,245,220','190,225,255','140,190,255'];
@@ -127,7 +129,7 @@ let booms=[],debris=[],scorch=[],cracks=[],flashA=0,redA=0,shx=0,shy=0,lc=null,l
 try{whipUnlocked=localStorage.getItem('wx_whip')==='1'}catch(e){}
 const keys=new Set();let joy=null;
 
-function resize(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;dpr=1/PIXS();cv.width=Math.ceil(VW*dpr);cv.height=Math.ceil(VH*dpr);if(!hud){hud=document.createElement('canvas');hud.id='hud';cv.after(hud);hctx=hud.getContext('2d')}hdpr=Math.min(2,devicePixelRatio||1);hud.width=VW*hdpr;hud.height=VH*hdpr;if(!lc){lc=document.createElement('canvas');lx=lc.getContext('2d');sc=document.createElement('canvas');scx=sc.getContext('2d')}lc.width=sc.width=cv.width;lc.height=sc.height=cv.height;TS=Math.round(clamp(Math.min(VW/13,VH/15),24,46))}
+function resize(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;TS=Math.round(clamp(Math.min(VW/13,VH/15),24,64));pixS=Math.max(2,Math.round(TS/16));dpr=1/PIXS();cv.width=Math.ceil(VW*dpr);cv.height=Math.ceil(VH*dpr);if(!hud){hud=document.createElement('canvas');hud.id='hud';cv.after(hud);hctx=hud.getContext('2d')}hdpr=Math.min(2,devicePixelRatio||1);hud.width=VW*hdpr;hud.height=VH*hdpr;if(!lc){lc=document.createElement('canvas');lx=lc.getContext('2d');sc=document.createElement('canvas');scx=sc.getContext('2d')}lc.width=sc.width=cv.width;lc.height=sc.height=cv.height;}
 addEventListener('resize',resize);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,tileX=v=>clamp(Math.floor(v),0,W-1),tileY=v=>clamp(Math.floor(v),0,H-1);
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;return Math.abs(d)};
@@ -657,7 +659,7 @@ function hurtCent(c,d){c.hp-=d;c.flash=.1;if(c.hp<=0&&!c.dead){c.dead=true;bigKi
 function hurtFoe(f,d){f.hp-=d;f.flash=.1;if(f.hp<=0&&!f.dead){f.dead=true;bigKills++;splatter(f.x,f.y,2,null);txt(f.x,f.y-1,'+'+award(f.kind),'#ffcf5a',18);burst(f.x,f.y,30,f.kind==='spider'?'#a08ac0':'#ff9a3a',6);txt(f.x,f.y,f.kind==='spider'?'SPIDER DOWN':'BOMBARDIER DOWN','#ffcf5a',20);shake=.4;
   if(f.kind==='spider'){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)paint(sticky,f.x+dx,f.y+dy,.5);0}
   else{puff(f.x,f.y,true);0}}}
-let chipT=0,introT=0,hideAcc=0,burnHeld=false;function chip(m,dt){if(P.shield>0||state!=='play'||introT>0)return;const a=(m.r>.25?.6:m.kind==='milli'?.27:m.kind==='slick'?.33:.48)*dt;if(P.armor>0){P.armor=Math.max(0,P.armor-a*1.3)}else{P.hp-=a;redA=Math.max(redA,.12)}chipT-=dt;if(chipT<=0){chipT=.28;sfx('hurt');burst(P.x,P.y,2,'#ff5a4a',2)}if(P.hp<=0)gameOver()}
+let chipT=0,introT=0,hideAcc=0,burnHeld=false,mouse=null;function chip(m,dt){if(P.shield>0||state!=='play'||introT>0)return;const a=(m.r>.25?.6:m.kind==='milli'?.27:m.kind==='slick'?.33:.48)*dt;if(P.armor>0){P.armor=Math.max(0,P.armor-a*1.3)}else{P.hp-=a;redA=Math.max(redA,.12)}chipT-=dt;if(chipT<=0){chipT=.28;sfx('hurt');burst(P.x,P.y,2,'#ff5a4a',2)}if(P.hp<=0)gameOver()}
 function guardBreak(){P.guardBrk=2.2;sfx('crack');txt(P.x,P.y-1.2,'GUARD BROKEN','#ff9ad0',16);burst(P.x,P.y,12,'#9aa6c8',4)}
 function hurtPlayer(d){if(P.inv>0||P.shield>0||state!=='play'||introT>0)return;if(CANDLE()){P.candle=Math.max(0,P.candle-4)}sfx('hurt');P.hp-=d;P.inv=d>1?1:.7;shake=Math.max(shake,.25);burst(P.x,P.y,10,'#ff5a4a',4);if(P.hp<=0)gameOver()}
 
@@ -1038,7 +1040,7 @@ function update(dt){t+=dt;
   if(!tg&&webT){let wd=flameR()-.3;const x0=Math.floor(P.x),y0=Math.floor(P.y),R0=Math.ceil(wd);for(let b=-R0;b<=R0;b++)for(let a=-R0;a<=R0;a++){const x=x0+a,y=y0+b;if(isSolid(x,y))continue;const k=x+y*W;if(webT[k]<=.05||webB[k]>0)continue;const d=Math.hypot(x+.5-P.x,y+.5-P.y);if(d<wd&&d>.6){wd=d;tg={x:x+.5,y:y+.5}}}}
   if(!tg){let dd=flameR()+.6;for(const cl of closets){const k=cl.a+1+(cl.y0+3)*W;if(solid[k]!==8&&solid[k+1]!==8)continue;const x=cl.a+2,y=cl.y0+3.5,d=Math.hypot(x-P.x,y-P.y);if(d<dd&&P.y>cl.y0+3.5){dd=d;tg={x,y}}}}
   if(!tg){let hd=flameR()+.4;for(const hh of hearths){if(hh.lit||P.y<hh.ty+1.2)continue;const x=hh.tx+.5,y=hh.ty+.5,d=Math.hypot(x-P.x,y-P.y);if(d<hd){hd=d;tg={x,y}}}}
-  if(burnHeld&&!(P.webbed>0)&&!CANDLE()){if(il>.1)P.aim=Math.atan2(iy,ix);if(!tg||il>.1)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
+  if(burnHeld&&!(P.webbed>0)&&!CANDLE()){const ma=mouse&&mouse.held;if(ma)P.aim=Math.atan2(camY+(mouse.y-VH/2)/TS-(P.y-.3),camX+(mouse.x-VW/2)/TS-P.x);else if(il>.1)P.aim=Math.atan2(iy,ix);if(!tg||il>.1||ma)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
   if(tg){const want=Math.atan2(tg.y-P.y,tg.x-P.x);let d=want-P.aim;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;P.aim+=d*Math.min(1,dt*14);
     if(P.webbed>0||P.swordT>0||introT>0){P.jetT=0}
     else if(P.fuel<=0){P.jetT=0;if(!CANDLE()&&Math.random()<dt*3){sfx('sputter');parts.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(P.aim)*2,vy:Math.sin(P.aim)*2,life:.2,c:'#ff8a3a',s:.06})}}
@@ -1950,9 +1952,9 @@ const clock=()=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}
 ov.addEventListener('pointerdown',e=>{e.preventDefault();const lb=e.target.closest&&e.target.closest('[data-load]');if(lb){LOAD=lb.dataset.load;MODE='candle';try{localStorage.setItem('wx_load',LOAD);localStorage.setItem('wx_mode',MODE)}catch(err){}if(state!=='play')start();return}
   const wb=e.target.closest&&e.target.closest('[data-watch]');if(wb){window.BOTWATCH=true;window.BOTNEW=wb.dataset.watch==='new';MODE='flame';if(state!=='play')start();return}
   const mb=e.target.closest&&e.target.closest('[data-mode]');if(mb){window.BOTWATCH=false;MODE=mb.dataset.mode;try{localStorage.setItem('wx_mode',MODE)}catch(err){}if(MODE==='candle'){card.innerHTML=`<h1>Candlelit</h1><h2>Choose your loadout</h2><div id="modes" style="margin-top:14px"><span class="go mode hard" data-load="shield">Sword &amp; Magic Shield<small>shorter sword · tap Shield for a bubble of magic that blocks everything (recharges)</small></span><span class="go mode hard" data-load="long">Long Sword<small>long reach · 3-hit combos · the third is a full spin that knocks everything back</small></span></div><div class="note">Your candle is your only light. Fireplaces relight it.</div>`;return}}if(state!=='play')start()});
-cv.addEventListener('pointerdown',e=>{if(state!=='play')return;{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(x>VW-W*MS-12&&y<52){setMute(!muted);return}}cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect();joy={id:e.pointerId,sx:e.clientX-r.left,sy:e.clientY-r.top,x:e.clientX-r.left,y:e.clientY-r.top}});
-cv.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){const r=cv.getBoundingClientRect();joy.x=e.clientX-r.left;joy.y=e.clientY-r.top}});
-const endJoy=e=>{if(joy&&e.pointerId===joy.id)joy=null};cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
+cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerdown',e=>{if(state!=='play')return;{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(x>VW-W*MS-12&&y<52){setMute(!muted);return}if(e.pointerType==='mouse'){mouse={x,y};if(e.button===2){dropBomb();return}if(e.button===0){mouse.held=1;burnHeld=true;updBtns()}return}}cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect();joy={id:e.pointerId,sx:e.clientX-r.left,sy:e.clientY-r.top,x:e.clientX-r.left,y:e.clientY-r.top}});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&mouse){const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top}if(joy&&e.pointerId===joy.id){const r=cv.getBoundingClientRect();joy.x=e.clientX-r.left;joy.y=e.clientY-r.top}});
+const endJoy=e=>{if(joy&&e.pointerId===joy.id)joy=null;if(e.pointerType==='mouse'&&mouse&&mouse.held&&e.button===0){mouse.held=0;burnHeld=false;updBtns()}};addEventListener('pointerup',endJoy);cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
 document.getElementById('bombBtn').addEventListener('pointerdown',e=>{e.preventDefault();dropBomb()});
 {const bb=document.getElementById('baitBtn'),on=v=>{burnHeld=v;bb.classList.toggle('held',v);updBtns()};bb.addEventListener('pointerdown',e=>{e.preventDefault();try{bb.setPointerCapture(e.pointerId)}catch(err){}on(true)});for(const ev of['pointerup','pointercancel','lostpointercapture'])bb.addEventListener(ev,()=>on(false))}
 document.getElementById('boomBtn').addEventListener('pointerdown',e=>{e.preventDefault();detonate()});
@@ -1964,7 +1966,8 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='m'){setMute(!
   if(k===' '){e.preventDefault();dropBomb();return}if(k==='e'||k==='enter'){e.preventDefault();detonate();return}if(k==='q'){if(!burnHeld){burnHeld=true;updBtns()}return}if(k==='r'){dropSiphon();return}if(k==='f'){useShield();return}
   keys.add(k);if(k.startsWith('arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='q'){burnHeld=false;updBtns()}});
-addEventListener('blur',()=>{keys.clear();joy=null});
+addEventListener('blur',()=>{keys.clear();joy=null;if(mouse&&mouse.held){mouse.held=0;burnHeld=false}});
+{const b=document.body,kb=v=>{if(b.classList.contains('kb')===v)return;b.classList.toggle('kb',v);resize()};b.classList.toggle('kb',!matchMedia('(pointer:coarse)').matches);addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kb(false)},true);addEventListener('keydown',()=>kb(true),true)}
 resize();requestAnimationFrame(frame);
 }
 </script>
