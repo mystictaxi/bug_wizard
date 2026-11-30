@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #bar button:active{transform:translateY(2px)}
 #bar #bombBtn{border-color:#c9a14a;background:#2e2410;color:#f2d68a}
 #bar #baitBtn{border-color:#e0782c;background:#3e2410;color:#ffc48a;order:9}
-#bombBtn{order:1}#boomBtn{order:2}#sipBtn{order:3}#shBtn{order:4}
+#sipBtn{display:none!important}#bombBtn{order:1}#boomBtn{order:2}#sipBtn{order:3}#shBtn{order:4}
 #bar #boomBtn{border-color:#d84a4a;background:#3a1414;color:#ff9a8a}
 #bar #sipBtn{border-color:#4ab0a8;background:#102624;color:#9fe6e0}
 #bar #shBtn{border-color:#8a78e0;background:#1c1838;color:#c9b8ff}
@@ -302,7 +302,7 @@ function genMap0(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
       closets.push({c,a,y0,kind,locked});
       const put=(x,y,f,v,d)=>{const k=x+y*W;solid[k]=v;furn[k]=f;fdir[k]=d||0};
       if(kind==='bed'){const bx=right?a+3:a;put(bx,y0,FT.BED,2);put(bx,y0+1,FT.BED,2);put(right?a:a+3,y0,FT.CRATE,2);
-        loot.push({x:(right?a+1:a+2)+.5,y:y0+1.5,kind:Math.random()<.35?'shield':Math.random()<.5?'siphon':'armor',v:3});if(Math.random()<.4)bones.push({x:(right?a+1:a+2)+.5,y:y0+2.2,p:'curl',fx:Math.random()<.5?1:-1})}
+        loot.push({x:(right?a+1:a+2)+.5,y:y0+1.5,kind:Math.random()<.35?'shield':'armor',v:3});if(Math.random()<.4)bones.push({x:(right?a+1:a+2)+.5,y:y0+2.2,p:'curl',fx:Math.random()<.5?1:-1})}
       else{put(a,y0,FT.BARREL,3);put(a+3,y0,FT.BARREL,3);put(a,y0+1,FT.CRATE,2);put(a+3,y0+1,FT.CRATE,2);if(Math.random()<.5)put(a,y0+2,FT.BARREL,3);
         loot.push({x:a+1.5,y:y0+.6,kind:'fuel',v:45});loot.push({x:a+2.5,y:y0+1.4,kind:Math.random()<.5?'armor':'fuel',v:Math.random()<.5?3:35})}}}
 
@@ -378,7 +378,7 @@ function genMap0(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    // ---- covers: every crack starts hidden under a big bed, grand table or rug; more of them stand around as decoys
    covers=[];coverOf=new Int16Array(N).fill(-1);
    const CK=[{f:FT.BIGBED,w:2,h:3},{f:FT.GTABLE,w:4,h:2},{f:FT.RUG,w:3,h:3}];
-   const LOOT=()=>{if(Math.random()<.5)return null;const r=Math.random();return r<.4?'bombs':r<.65?'fuel':r<.85?'armor':r<.93?'siphon':'shield'};
+   const LOOT=()=>{if(Math.random()<.5)return null;const r=Math.random();return r<.4?'bombs':r<.65?'fuel':r<.9?'armor':'shield'};
    const placeCover=(x,y,K,nest,margin)=>{for(let b=-margin;b<K.h+margin;b++)for(let a=-margin;a<K.w+margin;a++){const xx=x+a,yy=y+b;if(xx<1||yy<1||xx>=W-1||yy>=H-1)return null;const k=xx+yy*W,inside=a>=0&&b>=0&&a<K.w&&b<K.h;if(solid[k]||pit[k]||lvl[k]||stair[k]||water[k]||coverOf[k]>=0)return null;if(!inside&&!nest&&clr[k])return null;if(inside&&!nest&&clr[k])return null}
      const id=covers.length,rug=K.f===FT.RUG,c={id,x,y,w:K.w,h:K.h,f:K.f,nest:nest||null,tiles:[],left:0,loot:nest?null:LOOT(),lair:!nest&&Math.random()<.45,emitT:-99,gone:false};
      for(let b=0;b<K.h;b++)for(let a=0;a<K.w;a++){const k=x+a+(y+b)*W;solid[k]=rug?0:2;furn[k]=K.f;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
@@ -589,7 +589,29 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    // everything must stay reachable: strip the furniture out of any room that got boxed in
    {const seen=new Uint8Array(N),st=[Math.floor(SCX)+Math.floor(SCY)*W];seen[st[0]]=1;while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const j=k+d;if(j<0||j>=N||seen[j]||solid[j])continue;seen[j]=1;st.push(j)}}
     for(const r of L1R){let bad=false;for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh&&!bad;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!solid[k]&&!seen[k]){bad=true;break}}
-      if(bad)for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]===2||solid[k]===3){solid[k]=0;furn[k]=0}}}}}
+      if(bad)for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]===2||solid[k]===3){solid[k]=0;furn[k]=0}}}}
+   // ---- the infestation: one crack per wing, hidden under a big bed, grand table or rug; decoys just like it stand in every search room
+   {const CK=[{f:FT.BIGBED,w:2,h:3},{f:FT.GTABLE,w:4,h:2},{f:FT.RUG,w:3,h:3}],rk=()=>CK[Math.floor(Math.random()*3)],ri=n=>Math.floor(Math.random()*n);
+    const LOOT=()=>{if(Math.random()<.5)return null;const r=Math.random();return r<.42?'bombs':r<.68?'fuel':r<.9?'armor':'shield'};
+    const placeCover=(x,y,K,nest,margin,ro)=>{for(let b=-margin;b<K.h+margin;b++)for(let a=-margin;a<K.w+margin;a++){const xx=x+a,yy=y+b;if(!free(xx,yy)||room[xx+yy*W]!==ro||coverOf[xx+yy*W]>=0)return null}
+      const id=covers.length,rug=K.f===FT.RUG,c={id,x,y,w:K.w,h:K.h,f:K.f,nest:nest||null,tiles:[],left:0,loot:nest?null:LOOT(),lair:!nest&&Math.random()<.45,emitT:-99,gone:false};
+      for(let b=0;b<K.h;b++)for(let a=0;a<K.w;a++){const k=x+a+(y+b)*W;solid[k]=rug?0:2;furn[k]=K.f;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
+    // nothing tall south of the crack (walls draw over it in the 3/4 view)
+    const tall=(x,y)=>{for(let b=1;b<=9;b++)for(let a=-3;a<=3;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)return true;const v=solid[xx+yy*W];if((v===1||v===6||v===7||v===8||v===10)&&(wallH[xx+yy*W]||4)+.6>=b)return true}return false};
+    const th=shuffle(Object.keys(THEMES));
+    ['kitchen','guard','servants','nave'].forEach((id,i)=>{const r=L1R.find(q=>q.id===id);if(!r)return;const[rx,ry,rw,rh]=r.rects[0];let n=null;
+      for(let tr=0;tr<400&&!n;tr++){const x=rx+2+ri(rw-4),y=ry+2+ri(rh-4);const m=tr<250?2:1;let ok=true;for(let b=-m;b<=m&&ok;b++)for(let a=-m;a<=m;a++)if(!free(x+a,y+b)||room[x+a+(y+b)*W]!==r.i){ok=false;break}if(ok&&!tall(x,y))n={tx:x,ty:y,fx:x+.5,fy:y+.5}}
+      if(!n)return;const T=THEMES[th[i%th.length]];
+      nests.push(Object.assign(n,{tier:r.rot/3,cells:[r.i],key:th[i%th.length],th:T,kind:'floor',hp:NEST_HP,max:NEST_HP,state:'dormant',seen:false,scoutT:rnd(3,9),waveN:0,waveT:0,queue:0,qrate:0,qacc:0,flankBuf:0,bossN:0,centWave:4+Math.floor(Math.random()*3),flash:0,ramId:-1}));
+      let c=null;for(let tr=0;tr<40&&!c;tr++){const K=rk();c=placeCover(n.tx-ri(K.w),n.ty-ri(K.h),K,n,0,r.i)}if(c){n.covered=true;n.cover=c.id}});
+    for(const r of L1R){if(r.role!=='search'&&r.role!=='payoff')continue;const real=covers.filter(q=>q.nest&&room[q.x+q.y*W]===r.i).length,want=Math.max(1,Math.floor(rnd(2,4))-real);
+      for(let q=0,tr=0;q<want&&tr<80;tr++){const K=rk(),[rx,ry,rw,rh]=r.rects[ri(r.rects.length)];if(rw<K.w+2||rh<K.h+2)continue;const x=rx+1+ri(rw-1-K.w),y=ry+1+ri(rh-1-K.h);
+        if(covers.some(o=>Math.abs(o.x+o.w/2-x-K.w/2)<K.w/2+o.w/2+2&&Math.abs(o.y+o.h/2-y-K.h/2)<K.h/2+o.h/2+2))continue;if(placeCover(x,y,K,null,1,r.i))q++}}
+    // the dead: wreckage and bodies around the cracks and the decoys
+    const fl=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1&&!solid[x+y*W]&&room[x+y*W]>=0&&!lvl[x+y*W];
+    const bone=(x,y,p)=>{if(fl(Math.floor(x),Math.floor(y)))bones.push({x,y,p,fx:Math.random()<.5?1:-1})};
+    for(const n of[...nests,...covers.filter(c=>!c.nest&&Math.random()<.6).map(c=>({fx:c.x+c.w/2,fy:c.y+c.h/2}))]){for(let q=0;q<4;q++){const a=Math.random()*6.283,r=rnd(2.5,6);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,'wreck')}for(let q=0;q<Math.floor(rnd(2,4));q++){const a=Math.random()*6.283,r=rnd(3,7);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,Math.random()<.5?'sprawl':'curl')}}
+    {const order=shuffle([0,1,2,3,4,5]);nests.forEach((n,i)=>n.mtheme=order[i%6])}}}
   doorMask=new Uint8Array(N);for(const d of doors)for(let q=0;q<d.w;q++)doorMask[d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W]=1;
   ghost=new Uint8Array(N);
   dripSpots=[];fallers=[];splashes=[];for(let q=0,tr=0;q<32&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:0});q++}
@@ -723,11 +745,20 @@ function reset(){introT=0;resize();L1M=/(^|[#&])l1\b/.test(location.hash)||!!win
    for(let q=0,tr=0;q<6&&tr<200;tr++){const d=doors[Math.floor(Math.random()*doors.length)];if(!ok(d[0],d[1]))continue;fill(d[0]+.5,d[1]+.5,rnd(2.2,3));q++}
    for(let q=0,tr=0;q<5&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+4+Math.random()*(C-7),y=Math.floor(c/G)*C+4+Math.random()*(C-7);if(!ok(x,y))continue;fill(x,y,rnd(3,4.5));q++}
    for(const[hx,hy,hr]of homes){const n=hr>3.2?2:1;for(let q=0;q<n;q++){const a=Math.random()*6.283,x=hx+Math.cos(a)*hr*.5,y=hy+Math.sin(a)*hr*.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;foes.push({nest:null,home:{x:hx,y:hy},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:28,max:28,flash:0,shotT:rnd(1,3),aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28})}}}
+  if(L1M){const rid=id=>(L1R.find(r=>r.id===id)||{}).i,hub=rid('hub'),hall=rid('great'),homes=[];
+   const fill=(cx,cy,r)=>{homes.push([cx,cy,r]);for(let b=-Math.ceil(r);b<=Math.ceil(r);b++)for(let a=-Math.ceil(r);a<=Math.ceil(r);a++){const x=Math.floor(cx)+a,y=Math.floor(cy)+b,d=Math.hypot(a,b);if(d>r||isSolid(x,y))continue;const k=x+y*W;if(cellOf[k]===hub||lvl[k])continue;webT[k]=Math.max(webT[k],Math.min(1,1.25-d/r))}};
+   const ok=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y),k=tx+ty*W;return!isSolid(tx,ty)&&!lvl[k]&&!stair[k]&&Math.hypot(x-EX,y-EY)>9&&!nests.some(n=>Math.hypot(n.fx-x,n.fy-y)<5)};
+   // webs hang in the open doorways of the wings (never the entrance hall's) and in a few rooms
+   const ds=doors.filter(d=>{if(d.st)return false;const c=d.horiz?[cellOf[d.x+(d.y-1)*W],cellOf[d.x+(d.y+1)*W]]:[cellOf[d.x-1+d.y*W],cellOf[d.x+1+d.y*W]];return!c.includes(hub)&&!c.includes(hall)});
+   for(let q=0,tr=0;q<6&&tr<200&&ds.length;tr++){const d=ds[Math.floor(Math.random()*ds.length)],x=d.horiz?d.x+d.w/2:d.x+.5,y=d.horiz?d.y+.5:d.y+d.w/2;if(!ok(x,y)||homes.some(h=>Math.hypot(h[0]-x,h[1]-y)<8))continue;fill(x,y,rnd(2.2,3));q++}
+   const rs=L1R.filter(r=>r.role==='search'||r.role==='payoff');
+   for(let q=0,tr=0;q<5&&tr<200;tr++){const r=rs[Math.floor(Math.random()*rs.length)],[rx,ry,rw,rh]=r.rects[0];if(rw<8||rh<8)continue;const x=rx+3+Math.random()*(rw-6),y=ry+3+Math.random()*(rh-6);if(!ok(x,y)||homes.some(h=>Math.hypot(h[0]-x,h[1]-y)<8))continue;fill(x,y,rnd(3,4.5));q++}
+   for(const[hx,hy,hr]of homes){const n=hr>3.2?2:1;for(let q=0;q<n;q++){const a=Math.random()*6.283,x=hx+Math.cos(a)*hr*.5,y=hy+Math.sin(a)*hr*.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;foes.push({nest:null,home:{x:hx,y:hy},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:28,max:28,flash:0,shotT:rnd(1,3),aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28})}}}
   rainbows=[];nextRainbow=rnd(50,80);
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
-  salt={x:P.x,y:P.y,r:2.3,life:9};sipN=2;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
-  nextCentT=60;booms=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;best=0;bigKills=0;shake=0;if(L1M){nextCrate=nextRainbow=1e9}updBtns()}
+  salt={x:P.x,y:P.y,r:2.3,life:9};sipN=0;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
+  nextCentT=60;booms=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;best=0;bigKills=0;shake=0;updBtns()}
 const swordR=()=>CANDLE()?(LONG()?2.25:1.3)+(P.sword-1)*.2+(P.flame-1)*.08+(P.swSweep?.4:0):1.45+(P.sword-1)*.2,whipR=()=>1.8+P.whip*.55,flameR=()=>2.1+.4*(P.flame-1),flameSafe=()=>flameR()*.4;
 function updBtns(){const ns=state==='play'&&P&&siphons&&nearSip();updBtns.ns=!!ns;document.getElementById('sipTxt').textContent=ns?'Pick up':'Siphon';sipLbl.textContent='×'+sipN;sipBtn.classList.toggle('empty',sipN<=0&&!ns);bombLbl.textContent='×'+charges;baitLbl.textContent=burnHeld?'burning':'hold'}
 
@@ -1013,8 +1044,8 @@ function updDust(dt){while(dust.length<DUST_N){const d={};dustSpot(d);dust.push(
     for(const s2 of siphons){const ex=s2.x-d.x,ey=s2.y-d.y,e=Math.hypot(ex,ey);if(e<SIP_R+1){if(e<.25){dustSpot(d);break}const f=3.2*(1-e/(SIP_R+1))+.6;d.vx+=(ex/e*f-d.vx)*dt*2.5;d.vy+=(ey/e*f-d.vy)*dt*2.5;d.vz+=(-d.z)*dt*2}}
     {const vv=Math.hypot(d.vx,d.vy);if(vv>1.6){d.vx*=1.6/vv;d.vy*=1.6/vv}}d.vx*=Math.pow(.6,dt);d.vy*=Math.pow(.6,dt);d.x+=d.vx*dt;d.y+=d.vy*dt;d.z=clamp(d.z+d.vz*dt,0,1.4);const tx=Math.floor(d.x),ty=Math.floor(d.y);if(isWall(tx,ty)){d.vx*=-.5;d.vy*=-.5;d.x+=d.vx*dt*3;d.y+=d.vy*dt*3}}}
 const SCOUT_MAX=70;let scoutT=0;
-function updScouts(dt){if(L1M)return;scoutT-=dt;if(scoutT>0)return;scoutT=.25;let n=0;for(const m of mites)if(m.scout&&!m.dead){n++;if(Math.abs(m.x-P.x)>34||Math.abs(m.y-P.y)>34)m.dead=true}
-  const want=SCOUT_MAX+cleared*12;for(let q=0;q<4&&n<want;q++){const x=P.x+rnd(-26,26),y=P.y+rnd(-26,26),d=Math.hypot(x-P.x,y-P.y),tx=Math.floor(x),ty=Math.floor(y);if(d<11||tx<1||ty<1||tx>=W-1||ty>=H-1)continue;const k=tx+ty*W;if(solid[k]||cellOf[k]===SC)continue;
+function updScouts(dt){scoutT-=dt;if(scoutT>0)return;scoutT=.25;let n=0;for(const m of mites)if(m.scout&&!m.dead){n++;if(Math.abs(m.x-P.x)>34||Math.abs(m.y-P.y)>34)m.dead=true}
+  const want=SCOUT_MAX+cleared*12;for(let q=0;q<4&&n<want;q++){const x=P.x+rnd(-26,26),y=P.y+rnd(-26,26),d=Math.hypot(x-P.x,y-P.y),tx=Math.floor(x),ty=Math.floor(y);if(d<11||tx<1||ty<1||tx>=W-1||ty>=H-1)continue;const k=tx+ty*W;if(solid[k]||(L1M?lvl[k]||stair[k]:cellOf[k]===SC))continue;
     const nn=nests.filter(n=>n.state!=='dead');const th=(nn[Math.floor(Math.random()*nn.length)]||nests[0]).th;const before=mites.length;spawnSmall(Math.random()<.8?'milli':pickMix(th),x+.5,y+.5,null);for(let z=before;z<mites.length;z++){mites[z].scout=true;mites[z].wa=Math.random()*6.283}n++}}
 function updChasms(dt){if(!pit||state!=='play')return;const ch=chasms.find(c=>P.x>=c.x0-.5&&P.x<=c.x1+1.5&&P.y>=c.y0-.5&&P.y<=c.y1+1.5);if(!ch)return;
   if(ch.burst>0){ch.bt+=dt;const n=Math.min(ch.burst,Math.floor(ch.bt*ch.rate));for(let q=0;q<n;q++){ch.burst--;for(let tr=0;tr<10;tr++){const x=Math.floor(P.x+rnd(-11,11)),y=Math.floor(P.y+rnd(-11,11)),d=Math.hypot(x+.5-P.x,y+.5-P.y);if(d<3||x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(solid[k])continue;if(!pit[x+(y+1)*W])continue;const cx=0,cy=1;let depth=cy===1?rnd(3,5.5):rnd(2,3.2);for(let q=1;q<=Math.ceil(depth);q++){if(!pit[(x+cx*q)+(y+cy*q)*W]){depth=Math.min(depth,q-.6);break}}if(depth<1)continue;
@@ -1104,7 +1135,7 @@ function mNote(f,t0,d,ty,v,cut){const o=AC.createOscillator(),g=AC.createGain(),
 function mKick(t0,v){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(130,t0);o.frequency.exponentialRampToValueAtTime(38,t0+.18);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.3);o.connect(g);g.connect(MUS.cg);o.start(t0);o.stop(t0+.32)}
 function mHit(t0,v,f,d){const s2=AC.createBufferSource();s2.buffer=noiseBuf;const fl=AC.createBiquadFilter(),g=AC.createGain();fl.type=f>3000?'highpass':'bandpass';fl.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s2.connect(fl);fl.connect(g);g.connect(MUS.cg);s2.start(t0,Math.random()*.5);s2.stop(t0+d+.02)}
 function updMusic(dt){if(!AC||!master||AC.state!=='running')return;musInit();if(!MUS.on)return;const now=AC.currentTime,play=state==='play'&&P;
-  let near=1e9,comb=0,nn=null;if(play)for(const n of nests){if(n.state==='dead')continue;let d=Math.hypot(n.fx-P.x,n.fy-P.y);if((n.covered||n.pendingReveal)&&n.cells){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of n.cells){const cx=(c%G)*C,cy=Math.floor(c/G)*C;x0=Math.min(x0,cx);y0=Math.min(y0,cy);x1=Math.max(x1,cx+C);y1=Math.max(y1,cy+C)}const dx=Math.max(x0-P.x,0,P.x-x1),dy=Math.max(y0-P.y,0,P.y-y1);d=10+Math.hypot(dx,dy)}if(d<near){near=d;nn=n}if(n.state==='active'&&(n.cells?n.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):d<ZONE_R+4)){comb=1;nn=n;near=Math.min(near,d)}}
+  let near=1e9,comb=0,nn=null;if(play)for(const n of nests){if(n.state==='dead')continue;let d=Math.hypot(n.fx-P.x,n.fy-P.y);if((n.covered||n.pendingReveal)&&n.cells){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of n.cells){const[cx,cy,cx1,cy1]=cellRect(c);x0=Math.min(x0,cx);y0=Math.min(y0,cy);x1=Math.max(x1,cx1);y1=Math.max(y1,cy1)}const dx=Math.max(x0-P.x,0,P.x-x1),dy=Math.max(y0-P.y,0,P.y-y1);d=10+Math.hypot(dx,dy)}if(d<near){near=d;nn=n}if(n.state==='active'&&(n.cells?n.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):d<ZONE_R+4)){comb=1;nn=n;near=Math.min(near,d)}}
   const ti=nn?(nn.mtheme??0):MUS.cur;if(ti>=0&&ti!==MUS.cur){MUS.cur=ti;MUS.bp.frequency.setTargetAtTime(MTHEMES[ti].nz,now,1)}
   const prox=play?clamp(1-(near-6)/22,0,1):0;MUS.prox+=(prox-MUS.prox)*Math.min(1,dt*.35);MUS.combat+=(comb-MUS.combat)*Math.min(1,dt*(comb?1.6:.45));const pr=MUS.prox,cb=MUS.combat;
   const hid=nn&&(nn.covered||nn.pendingReveal),dv=hid?.14:.27;MUS.dg.gain.setTargetAtTime(play?dv*Math.pow(pr,1.7)*(1-cb*.45)*(hid?.75+.25*Math.sin(now*.11):1):0,now,.8);MUS.sg.gain.setTargetAtTime(play?Math.pow(pr,2.2)*(hid?.3:.55)*(1-cb*.6):0,now,.5);if(hid&&MUS.cur>=0&&MUS.ch[MUS.cur]){MUS.shT=(MUS.shT??8)-dt;if(MUS.shT<=0){MUS.shT=rnd(9,18);const c=MUS.ch[MUS.cur],T2=MTHEMES[MUS.cur],iv=[0,0,3,5,7,-2,-5,10],nv=T2.v.length;for(let vi=1;vi<nv;vi++)if(Math.random()<.6){const o=c.nodes[vi];if(o&&o.frequency)o.frequency.setTargetAtTime(T2.v[vi][0]*Math.pow(2,iv[Math.floor(Math.random()*iv.length)]/12),now,2.5)}MUS.lpOff=rnd(-.4,.6)}}else if(MUS.cur>=0&&MUS.ch[MUS.cur]&&MUS.shT!=null){const c=MUS.ch[MUS.cur],T2=MTHEMES[MUS.cur];for(let vi=1;vi<T2.v.length;vi++){const o=c.nodes[vi];if(o&&o.frequency)o.frequency.setTargetAtTime(T2.v[vi][0],now,1.5)}MUS.shT=null;MUS.lpOff=0}MUS.ng.gain.setTargetAtTime(play?.05*Math.pow(pr,2.4):0,now,.8);
@@ -1301,7 +1332,7 @@ function update(dt){t+=dt;
    {const a=Math.floor(P.x-P.vx*dt)+Math.floor(P.y-P.vy*dt)*W;heightBlock(P,P.x-P.vx*dt,P.y-P.vy*dt);const b=Math.floor(P.x)+Math.floor(P.y)*W;if(a!==b&&lvl&&lvl[b]<lvl[a]&&!stair[b]&&!stair[a]){P.hop=.3;sfx('whoosh')}if(lvl&&lvl[b]===1&&!stair[b]){P.vy=Math.max(P.vy,6);P.hop=Math.max(P.hop||0,.2)}if(P.hop>0){P.hop-=dt;if(P.hop<=0){sfx('thud');shake=Math.max(shake,.12);burst(P.x,P.y+.3,6,'#5a6aa0',2)}}}
    const ox=P.x,oy=P.y;pushSolid(P,.3);pushCent(P,.3);const nx=P.x-ox,ny=P.y-oy,nl=Math.hypot(nx,ny);if(nl>1e-5){const ux=nx/nl,uy=ny/nl,dot=P.vx*ux+P.vy*uy;if(dot<0){P.vx-=dot*ux*1.3;P.vy-=dot*uy*1.3}}if(L1M)l1Tick(dt,nl);
    P.skate=(sl>.12||P.slide>0)&&Math.hypot(P.vx,P.vy)>3;if(P.skate){parts.push({x:P.x-P.vx*.05+rnd(-.1,.1),y:P.y+.22,vx:-P.vx*.1,vy:-P.vy*.1,life:.5,c:'#c8fff0',s:.07});if(Math.random()<.3)parts.push({x:P.x,y:P.y+.2,vx:rnd(-1,1),vy:rnd(-1,1),life:.3,c:'#7fe0c8',s:.1})}
-   const qi=fidx(P.x,P.y);if(qi>=0){if(acid[qi]>.1)hazard(acid[qi]*1.6,dt,'acid');if(fire[qi]>0){P.heat=Math.min(4.6,(P.heat||0)+dt);if(P.heat>=4)hazard(3,dt,'fire')}else P.heat=Math.max(0,(P.heat||0)-dt*4/3);if(gas[qi]>0)hazard(2,dt,'gas');if(spore[qi]>.3){hazard(spore[qi]*1.4,dt,'spore');fumeDebt=Math.min(SIP_COST*1.5,fumeDebt+dt*1.2);if(Math.random()<dt*.6)txt(P.x,P.y-1,'*cough*','#c8d8c0',13)}}}
+   const qi=fidx(P.x,P.y);if(qi>=0){if(acid[qi]>.1)hazard(acid[qi]*1.6,dt,'acid');if(fire[qi]>0){P.heat=Math.min(4.6,(P.heat||0)+dt);if(P.heat>=4)hazard(3,dt,'fire')}else P.heat=Math.max(0,(P.heat||0)-dt*4/3);if(gas[qi]>0)hazard(2,dt,'gas');if(spore[qi]>.3){if(Math.random()<dt*.6)txt(P.x,P.y-1,'*cough*','#c8d8c0',13)}}}
   {const sp=Math.hypot(P.vx,P.vy);if(!P.glue&&!P.skate&&sp>.8){P.stepD=(P.stepD||0)+sp*dt;if(P.stepD>1.05){P.stepD=0;const fi=fidx(P.x,P.y);if(fi>=0&&slick[fi]>.12)P.slimeFeet=7;else if(splats.some(q=>Math.abs(q.x-P.x)<q.r&&Math.abs(q.y-P.y)<q.r&&q.life>3))P.slimeFeet=Math.max(P.slimeFeet||0,4);if(P.slimeFeet>0){P.slimeFeet--;P.side=-(P.side||1);const a=Math.atan2(P.vy,P.vx);prints.push({x:P.x-Math.sin(a)*P.side*.11,y:P.y+Math.cos(a)*P.side*.11+.15,a,life:9,al:.4+P.slimeFeet/7*.6});if(prints.length>120)prints.shift()}sfx(fi>=0&&(slick[fi]>.12||sticky[fi]>.12)?'stepwet':'step')}}
    let nb=0,sx=0;for(const m of mites)if(!m.dead&&!m.fly&&Math.abs(m.x-P.x)<7&&Math.abs(m.y-P.y)<7){nb++;sx+=m.x-P.x}P.skitAcc=(P.skitAcc||0)+dt*Math.min(18,nb*.8);while(P.skitAcc>=1){P.skitAcc--;skitter(.07,nb?clamp(sx/nb/5,-1,1):0)}
    {let bn=null,bd=1e9;for(const n of nests)if(n.state!=='dead'){const d=Math.hypot(n.fx-P.x,n.fy-P.y);if(d<bd){bd=d;bn=n}}const NR=32;if(bn&&bd<NR){const k=1-bd/NR,k2=k*k;P.nestSk=(P.nestSk||0)+dt*(1.5+k2*22);while(P.nestSk>=1){P.nestSk--;skitter(.012+k2*.11,clamp((bn.fx-P.x)/9,-1,1))}}}}
