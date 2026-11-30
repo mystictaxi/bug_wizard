@@ -1,0 +1,21 @@
+# BUG WIZARD
+
+Top-down survivors-like: a masked wizard-exterminator burns giant bugs out of a dark castle keep.
+The whole game is one self-contained file, `index.html` (canvas 2D + WebAudio, no dependencies). Open it in a browser.
+
+- `index.html#dbg` enables the `DBG` debug helpers (seed gen, teleports, spawns).
+- "Watch the bot" on the start screen lets the built-in test bot play a level.
+
+## Test bot
+
+The bot's source is `bot/bot.js`. It's embedded into `index.html` (inside `window.startBot`) and reads the game through `window.__ENV`.
+
+```
+pip install playwright && playwright install chromium
+python3 bot/embed.py            # after editing bot/bot.js: re-embed it into index.html
+python3 bot/mkbot.py            # build bot/headless.html (headless stepping + damage logging)
+python3 bot/run.py 7 30         # play seed 7 for up to 30 game minutes, fast
+python3 bot/dmg.py '<DMG json>' # map damage sources printed by run.py to code
+```
+
+`run.py` prints progress lines (zones cleared, hp, armor, fuel, mode), the bot's event log, and damage sources.

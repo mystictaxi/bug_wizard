@@ -1,0 +1,20 @@
+# usage: run.py seed [minutes] [opts-json]  — headless full-level run in flamethrower mode
+from playwright.sync_api import sync_playwright
+import sys,json,time,os
+seed=int(sys.argv[1]);mins=float(sys.argv[2]) if len(sys.argv)>2 else 20;opt=sys.argv[3] if len(sys.argv)>3 else '{}'
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--no-sandbox'])
+    pg=b.new_page(viewport={'width':420,'height':760})
+    pg.route('http*://**',lambda r:r.abort())
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('file://'+os.path.abspath('bot/headless.html')+'#dbg',wait_until='commit');pg.wait_for_timeout(600)
+    pg.evaluate("()=>{localStorage.setItem('wx_mode','flame')}");pg.reload(wait_until='commit');pg.wait_for_timeout(600)
+    pg.evaluate("()=>{window.BOTRUN=1;window.DMG={};window.HZ={}}");pg.evaluate(f"()=>{{window.BOTOPT={opt};DBG.gen({seed})}}")
+    pg.add_script_tag(path=os.path.abspath('bot/bot.js'))
+    t0=time.time();last=-1;n=0
+    while True:
+        pg.evaluate("()=>DBG.step(900,1/60)");st=pg.evaluate("()=>BOTSTAT()");n+=1
+        if n%4==0 or st['cl']!=last or st['st']!='play':print(json.dumps(st),flush=True);last=st['cl']
+        if st['st']!='play' or st['t']>mins*60:break
+    print('LOG:');print('\n'.join(pg.evaluate("()=>BOTLOG")[-40:]))
+    print("DMG:",json.dumps(pg.evaluate("()=>DMG")));print("HZ:",json.dumps(pg.evaluate("()=>HZ")));print("errors",errs[:3],'wall',round(time.time()-t0),'s');b.close()
