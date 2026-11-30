@@ -602,14 +602,14 @@ function l1Tick(dt,nl){for(const d of doors)if(d.ajar>0)d.ajar=Math.max(0,d.ajar
 const FLIGHT_RISE=.75,L1FRONT=108;// tiles of height gained per tile of run on the upper flights; they draw just before the row in front of them// the row of the tall wall in front of the upper flights: they draw just before it
 // tiles of height gained per tile of run on the upper flights
 function l1Lift(px,py){if(!L1M||!L1.grand)return 0;for(const[x,y,w,h,dir]of L1.grand.side)if(px>=x&&px<x+w&&py>=y-.3&&py<y+h)return Math.max(0,dir===1?x+w-px:px-x)*FLIGHT_RISE;return 0}
-function drawRail(pts,newel=true){const u=Math.max(1,Math.round(TS/16)),RH=.9;// pts: [x,y,elev] in world tiles along the rail's foot: a heavy plinth, chunky balusters and a broad stone handrail
-    const P2=pts.map(([x,y,e])=>[X(x),Y(y)-e*TS]),hr=TS*RH,bw=Math.round(TS*.3),B=pts.reduce((a,[x,y])=>a+shadeAt(x,y),0)/pts.length,dk=`rgba(0,1,6,${((1-B)*.8).toFixed(3)})`;
-    const line=(off,lw,c)=>{ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();P2.forEach(([px,py],q)=>q?ctx.lineTo(px,py-off):ctx.moveTo(px,py-off));ctx.stroke()};
-    ctx.lineCap='square';ctx.lineJoin='miter';
-    line(TS*.12,TS*.42,'#1b1d36');line(TS*.12,TS*.42,dk);
-    for(let q=0;q<pts.length;q++){const[px,py]=P2[q];ctx.fillStyle='#232646';ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),bw,Math.round(hr));ctx.fillStyle='#2e3256';ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),u,Math.round(hr));ctx.fillStyle='#111326';ctx.fillRect(Math.round(px+bw/2-u),Math.round(py-hr),u,Math.round(hr));ctx.fillStyle=dk;ctx.fillRect(Math.round(px-bw/2),Math.round(py-hr),bw,Math.round(hr))}
-    line(hr,TS*.5,'#26294a');line(hr+TS*.2,u*2,'#373c62');line(hr,TS*.5,dk);
-    if(!newel)return;const[nx,ny]=P2[0],nw=Math.round(TS*.75),nh=Math.round(hr*1.35);ctx.fillStyle='#25284a';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,nh);ctx.fillStyle='#373c62';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,u*2);ctx.fillStyle='#111326';ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-u*2),nw,u*2);ctx.fillStyle=dk;ctx.fillRect(Math.round(nx-nw/2),Math.round(ny-nh),nw,nh)}
+function drawRail(pts,newel=true){// pts: [x,y,elev] in world tiles along the rail's foot: a heavy plinth, chunky balusters and a broad stone handrail, lit where it stands
+  const u=Math.max(1,Math.round(TS/16)),hr=TS*.9,bw=Math.round(TS*.3),P2=pts.map(([x,y,e])=>[X(x),Y(y)-e*TS]),L=pts.map(([x,y,e])=>[shadeAt(x,y-e-.5),warmAt(x,y-e-.5)]);
+  const dk=B=>`rgba(0,1,6,${((1-B)*.8).toFixed(3)})`,wc=w=>`rgba(255,175,100,${Math.min(.2,w*.13).toFixed(3)})`;
+  const seg=(off,lw,col)=>{ctx.lineCap='square';for(let q=0;q+1<P2.length;q++){const[ax,ay]=P2[q],[bx,by]=P2[q+1],B=(L[q][0]+L[q+1][0])/2,w=(L[q][1]+L[q+1][1])/2;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(ax,ay-off);ctx.lineTo(bx,by-off);ctx.strokeStyle=col;ctx.stroke();ctx.strokeStyle=dk(B);ctx.stroke();if(w>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=wc(w);ctx.stroke();ctx.restore()}}};
+  seg(TS*.12,TS*.42,'#10143a');
+  for(let q=0;q<pts.length;q++){const[px,py]=P2[q],[B,w]=L[q],x0=Math.round(px-bw/2),y0=Math.round(py-hr);ctx.fillStyle='#1b2050';ctx.fillRect(x0,y0,bw,Math.round(hr));ctx.fillStyle='#262d68';ctx.fillRect(x0,y0,u,Math.round(hr));ctx.fillStyle='#0b0e26';ctx.fillRect(x0+bw-u,y0,u,Math.round(hr));ctx.fillStyle=dk(B);ctx.fillRect(x0,y0,bw,Math.round(hr));if(w>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=wc(w);ctx.fillRect(x0,y0,bw,Math.round(hr));ctx.restore()}}
+  seg(hr,TS*.5,'#1b2050');seg(hr+TS*.2,u*2,'#262d68');
+  if(!newel)return;const[nx,ny]=P2[0],[B,w]=L[0],nw=Math.round(TS*.75),nh=Math.round(hr*1.35),x0=Math.round(nx-nw/2),y0=Math.round(ny-nh);ctx.fillStyle='#1b2050';ctx.fillRect(x0,y0,nw,nh);ctx.fillStyle='#262d68';ctx.fillRect(x0,y0,nw,u*2);ctx.fillStyle='#0b0e26';ctx.fillRect(x0,Math.round(ny-u*2),nw,u*2);ctx.fillStyle=dk(B);ctx.fillRect(x0,y0,nw,nh);if(w>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=wc(w);ctx.fillRect(x0,y0,nw,nh);ctx.restore()}}
 function drawL1Flights(vis){// the upper flights climb away from the landing over solid masonry that rises with them; a stone balustrade follows them up
   const G2=L1.grand;if(!G2)return;const u=Math.max(1,Math.round(TS/16)),RH=.9;
   const RAIL=drawRail;drawL1Flights.front=[];
@@ -617,12 +617,14 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
     // masonry under the flight, clipped to its stepped profile, dropping a full wall height to the hall floor
     const yf=Y(fy+G2.drop),[mx0,,mw]=G2.mass[G2.side.findIndex(r=>r[0]===x&&r[1]===y)];ctx.save();ctx.beginPath();ctx.rect(west?X(mx0):X(mx0-.5),0,(mw+.5)*TS,VH*2);ctx.clip();ctx.beginPath();ctx.moveTo(X(base),yf);ctx.lineTo(X(base),yb-E(0)*TS);for(let q=0;q<n;q++){const e=E(q),xn=west?XA(q)+.5:XA(q),xf=west?XA(q):XA(q)+.5;ctx.lineTo(X(xn),yb-e*TS);ctx.lineTo(X(xf),yb-e*TS)}ctx.lineTo(X(west?base-w:base+w),yf);ctx.closePath();ctx.clip();
     ctx.imageSmoothingEnabled=false;for(let i=west?base-w:base;i<(west?base:base+w);i++)wallTexCol(i,fy+G2.drop-14,fy+G2.drop,X(i),yf,fy+G2.drop);
-    for(let i=west?base-w:base;i<(west?base:base+w);i++){const B=shadeAt(i+.5,fy+G2.drop-.5);ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(X(i),yf-14*TS,TS+1,14*TS);const g=ctx.createLinearGradient(0,yf-TS*.9,0,yf);g.addColorStop(0,'rgba(0,0,8,0)');g.addColorStop(1,'rgba(0,0,8,.5)');ctx.fillStyle=g;ctx.fillRect(X(i),yf-TS*.9,TS+1,TS*.9)}
+    for(let i=west?base-w:base;i<(west?base:base+w);i++){const eT=Math.abs(i+.5-base)*FLIGHT_RISE,B=Math.max(shadeAt(i+.5,fy+G2.drop-.5),shadeAt(i+.5,fy-.5-eT)),wm=Math.max(warmAt(i+.5,fy+G2.drop-.5),warmAt(i+.5,fy-.5-eT));ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(X(i),yf-14*TS,TS+1,14*TS);if(wm>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,175,100,${Math.min(.22,wm*.14).toFixed(3)})`;ctx.fillRect(X(i),yf-14*TS,TS+1,14*TS);ctx.restore()}const g=ctx.createLinearGradient(0,yf-TS*.9,0,yf);g.addColorStop(0,'rgba(0,0,8,0)');g.addColorStop(1,'rgba(0,0,8,.5)');ctx.fillStyle=g;ctx.fillRect(X(i),yf-TS*.9,TS+1,TS*.9)}
     ctx.restore();
-    // treads
-    for(let q=n-1;q>=0;q--){const e=E(q),xa=XA(q),sx=Math.round(X(xa)),sw=Math.round(X(xa+.5))-sx,top=Math.round(Y(y)-e*TS),bot=Math.round(yb-e*TS),B=shadeAt(xa+.25,y+h-.5);
-      ctx.fillStyle=(q%2)?'#202345':'#23264a';ctx.fillRect(sx,top,sw,bot-top);ctx.fillStyle='#363b66';ctx.fillRect(west?sx+sw-u:sx,top,u,bot-top);ctx.fillStyle='#2e325a';ctx.fillRect(sx,bot-u,sw,u);
-      ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(sx,top,sw,bot-top)}
+    // treads: the same stone, risers and nosing as the bottom flight, turned to run sideways (riser on the downhill side)
+    for(let q=n-1;q>=0;q--){const e=E(q),xa=XA(q),sx=Math.round(X(xa)),sw=Math.round(X(xa+.5))-sx,top=Math.round(Y(y)-e*TS),bot=Math.round(yb-e*TS),cy=(y+fy)/2-e,B=shadeAt(xa+.25,cy),wm=warmAt(xa+.25,cy),rw=Math.max(u,Math.round(sw*.3));
+      if(!FLOORT)buildFloor();ctx.save();ctx.beginPath();ctx.rect(sx,top,sw,bot-top);ctx.clip();ctx.imageSmoothingEnabled=false;const ti=Math.floor(xa);for(let r=y;r<fy;r++)ctx.drawImage(FLOORT[1],(ti&3)*16,(r&3)*16,16,16,Math.round(X(ti)),Math.round(Y(r)-e*TS),TS,TS);ctx.restore();
+      ctx.fillStyle=(q%2)?'rgba(0,0,10,.22)':'rgba(0,0,10,.08)';ctx.fillRect(sx,top,sw,bot-top);ctx.fillStyle='rgba(10,11,28,.9)';ctx.fillRect(west?sx+sw-rw:sx,top,rw,bot-top);ctx.fillStyle='#30355c';ctx.fillRect(west?sx:sx+sw-Math.max(1,u),top,Math.max(1,u),bot-top);
+      ctx.fillStyle='rgba(0,0,8,.3)';for(let r=y+1;r<fy;r++)ctx.fillRect(west?sx:sx+rw,Math.round(Y(r)-e*TS),sw-rw,Math.max(1,Math.round(u*.4)));
+      ctx.fillStyle=`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`;ctx.fillRect(sx,top,sw,bot-top);if(wm>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,175,100,${Math.min(.22,wm*.14).toFixed(3)})`;ctx.fillRect(sx,top,sw,bot-top);ctx.restore()}}
     // balustrade: down the side of the bottom flight, round the corner at the landing, then up with the flight
     const bx=west?base-.5:base+.5,pts=[];for(let yy=G2.foot;yy>=fy-.5;yy-=.5)pts.push([bx,yy,0]);for(let q=0;q<n;q++)pts.push([XA(q)+.25,fy-.5,E(q)-.25*FLIGHT_RISE]);
     RAIL(pts);drawL1Flights.front.push({x0:west?base-w:base,x1:west?base:base+w,y0:y,y1:fy,pts:pts.slice(pts.length-n-1)});
@@ -630,6 +632,12 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
     for(let q=0;q<n;q++){const f=q/(n-1),fade=Math.max(0,(f-.3)/.7);if(fade<=0)continue;const xa=XA(q),sx=Math.round(X(xa)),sw=Math.round(X(xa+.5))-sx,e=E(q);ctx.fillStyle=`rgba(0,0,3,${Math.min(1,fade*1.15).toFixed(3)})`;ctx.fillRect(sx,Math.round(Y(y)-e*TS-TS*1.5),sw+1,Math.round(yb-Y(y)+e*TS+TS*1.5))}
     // spores hang over the upper part of the flight
     ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<8;q++){const ph=t*.3+q*2.1,fq=.35+((q*.37)%1)*.55,px=west?base-fq*w:base+fq*w,e=Math.abs(px-base)*FLIGHT_RISE,py=y+((q*.61)%1)*h+Math.cos(ph*.7)*.3,rr=TS*(1.3+.5*Math.sin(q*1.3+t*.4)),cx=X(px+Math.sin(ph)*.4),cy=Y(py)-e*TS,g=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(200,90,160,.13)');g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(cx-rr,cy-rr,rr*2,rr*2)}ctx.restore()}}
+function drawJet(j,lift,R,wm,hot){const k=Math.min(1,j.d/R),sp=Math.hypot(j.vx,j.vy)||1,px=-j.vy/sp,py=j.vx/sp,wob=Math.sin(t*28+(j.w||(j.w=Math.random()*9)))*k*.28,x=X(j.x+px*wob),y=Y(j.y+py*wob)-k*k*TS*.3-lift*TS;
+  const rr=Math.max(2,Math.round((1.6+k*4.2)*wm)),fr=Math.floor(t*18+j.w*3)%6,lean=Math.max(-2,Math.min(2,Math.round(j.vx/sp*2))),spr=flameSprite(rr,fr,lean,hot,k>.75?1:0),w=spr.width/dpr,h=spr.height/dpr;
+  ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.72)*dpr)/dpr,w,h)}
+function drawL1RaisedFire(){// flames and burning tiles up on the turning flights, drawn at the stairs' height and over them
+  for(const[x,y,w,h]of L1.grand.side)for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){const k=i+j*W;if(fire[k]>0)drawFireTile(X(i),Y(j)-l1Lift(i+.5,j+.5)*TS,k)}
+  if(jets.length){ctx.save();ctx.imageSmoothingEnabled=false;const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;for(const j of jets.slice().sort((a,b)=>b.d-a.d)){const lf=l1Lift(j.x,j.y);if(lf>0)drawJet(j,lf,R,wm,hot)}ctx.restore()}}
 function drawL1Haze(vis){for(const s of sporeWells){if(!vis((s.x0+s.x1)/2,s.y0+3,8))continue;ctx.save();ctx.globalCompositeOperation='lighter';if(s.stopX!=null){ctx.restore();continue}const span=s.stopY-s.y0+2;
   for(let q=0;q<14;q++){const ph=t*.3+q*2.1,px=s.x0+.5+((q*.61)%1)*(s.x1-s.x0-1)+Math.sin(ph)*.7,py=s.y0+((q*.37)%1)*span+Math.cos(ph*.7)*.4,rr=TS*(1.6+.6*Math.sin(q*1.3+t*.4)),a=.06+.12*Math.max(0,1-(py-s.y0)/span),x=X(px),y=Y(py),g=ctx.createRadialGradient(x,y,0,x,y,rr);
     g.addColorStop(0,`rgba(200,90,160,${a.toFixed(3)})`);g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(x-rr,y-rr,rr*2,rr*2)}ctx.restore()}}
@@ -1801,9 +1809,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   ctx.save();ctx.translate(shx,shy);drawWaterGlint(i0,i1,j0,j1);drawPitDark(i0,i1,j0,j1);
   // flame stream
   if(jets.length){ctx.save();ctx.imageSmoothingEnabled=false;const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;
-    const js=jets.slice().sort((a,b)=>b.d-a.d);for(const j of js){const k=Math.min(1,j.d/R),sp=Math.hypot(j.vx,j.vy)||1,px=-j.vy/sp,py=j.vx/sp,wob=Math.sin(t*28+(j.w||(j.w=Math.random()*9)))*k*.28,x=X(j.x+px*wob),y=Y(j.y+py*wob)-k*k*TS*.3;
-      const rr=Math.max(2,Math.round((1.6+k*4.2)*wm)),fr=Math.floor(t*18+j.w*3)%6,lean=Math.max(-2,Math.min(2,Math.round(j.vx/sp*2))),spr=flameSprite(rr,fr,lean,hot,k>.75?1:0),w=spr.width/dpr,h=spr.height/dpr;
-      ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.72)*dpr)/dpr,w,h)}
+    const js=jets.slice().sort((a,b)=>b.d-a.d);for(const j of js){if(L1M&&l1Lift(j.x,j.y)>0)continue;drawJet(j,0,R,wm,hot)}
     ctx.restore()}
   for(const b of booms){const p=b.t/.8,r=TS*(.5+2.3*(1-Math.pow(1-Math.min(1,b.t/.35),3))),x=X(b.x),y=Y(b.y);ctx.save();ctx.globalCompositeOperation='lighter';
     const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,255,235,${Math.max(0,1-p*2.2)})`);g.addColorStop(.35,`rgba(255,200,80,${Math.max(0,.9-p*1.4)})`);g.addColorStop(.7,`rgba(255,90,20,${Math.max(0,.6-p)})`);g.addColorStop(1,'rgba(120,20,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.restore()}
@@ -2122,7 +2128,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     if(stair[k]){ctx.fillStyle=`rgba(95,108,150,${(al*.22).toFixed(3)})`;for(let q=0;q<2;q++)sdir&&sdir[k]?ctx.fillRect(x+q*TS/2+(sdir[k]===1?0:TS/2-e),y,e,TS):ctx.fillRect(x,y+q*TS/2,TS,e)}
     else if(lv===2){ctx.fillStyle=`rgba(90,160,255,${al})`;if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS)}
     else{ctx.fillStyle=`rgba(120,190,255,${al})`;ctx.fillRect(x,y,TS,e);ctx.fillStyle=`rgba(60,120,240,${al*.6})`;ctx.fillRect(x,y+TS-e,TS,e)}}}
-  for(let j=j0;j<=jE;j++){if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
+  for(let j=j0;j<=jE;j++){if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);drawL1RaisedFire();ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
     if(v===7||v===4){drawColumnAt(i,j);continue}
     const hsS=isWall(i,j+1)?(wallH[k+W]||1.5):0,face=!isWall(i,j+1)||hsS<h-.05,top=yb-TS-h*TS,a=(face?behind(i+.5,j+1,h,.5):behind(i+.5,j+1+Math.min(h,3),h,.5))*1,B=shadeAt(i+.5,j+1.3);ctx.globalAlpha=a;
     if(face){const fy=top+TS,fh=yb-fy;ctx.imageSmoothingEnabled=false;wallTexCol(i,j+1-h,j+1-hsS,x,yb,j+1);
@@ -2196,8 +2202,8 @@ function centSprite(r,type,st,ai,fr){const key=((((r*3+type)*4+st)*16+ai)*4+fr);
     g.strokeStyle='#8a86a0';g.lineWidth=1;g.beginPath();if(st>=1){g.moveTo(-r*.4,-r*.6);g.lineTo(-r*.05,-r*.1);g.lineTo(-r*.25,r*.35)}if(st>=2){g.moveTo(r*.35,-r*.55);g.lineTo(r*.05,r*.05);g.lineTo(r*.3,r*.6)}g.stroke()}
   const id=g.getImageData(0,0,S,S);if(id&&id.data){const d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>100?255:0;g.putImageData(id,0,0)}CTSPR.set(key,c);return c}
 function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y,Math.min(r+1,12)))Ls.push([x,y,r,i,c,cl])};
-  for(let j=j0;j<=j1&&Ls.length<70;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]>0&&(i+j)%2===0)add(i+.5,j+.5,1.6,.6,'255,140,50');else if(acid[k]>.35&&(i+j)%2===0)add(i+.5,j+.5,1.2,.28,'240,210,60')}
-  const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y,2.3+Math.random()*.5,.5+Math.random()*.25,'255,150,60')});
+  for(let j=j0;j<=j1&&Ls.length<70;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]>0&&(i+j)%2===0)add(i+.5,j+.5-(L1M?l1Lift(i+.5,j+.5):0),1.6,.6,'255,140,50');else if(acid[k]>.35&&(i+j)%2===0)add(i+.5,j+.5,1.2,.28,'240,210,60')}
+  const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y-(L1M?l1Lift(jt.x,jt.y):0),2.3+Math.random()*.5,.5+Math.random()*.25,'255,150,60')});
   for(const d of doors){const fl=.75+.25*Math.sin(t*9+d.x*3)+Math.random()*.08;if(d.horiz){if(d.st==='front'){add(d.x-.5,d.y-.4,2.6*fl,.55,'255,150,60');add(d.x+d.w+.5,d.y-.4,2.6*fl,.55,'255,150,60');continue}if(d.st==='arch'){add(d.x+d.w/2,d.y+1.5,3.2,.3,'110,150,255');continue}add(d.x-.5,d.y+1.2,2.6*fl,.55,'255,150,60');add(d.x+(d.w||4)+.5,d.y+1.2,2.6*fl,.55,'255,150,60')}else{add(d.x+.5,d.y+(d.w||4)/2,3.4,.3,'255,170,110');for(const ty of[d.y-.5,d.y+(d.w||4)+.5])for(const sd of[-1,1]){const fx=d.x+sd,fyT=Math.floor(ty);if(fx>=0&&fx<W&&!solid[fx+fyT*W])add(d.x+.5+sd*.9,ty,3.2*fl,.62,'255,150,60')}}}
   for(const b of booms)if(b.t<.7)add(b.x,b.y,9*(1-b.t/.7),1,'255,200,120');
   for(const c of cracks)add(c.x,c.y,2.6,.9,'255,240,200');
@@ -2214,9 +2220,10 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   for(const c of cents){const h=c.segs[0];if(!h.hidden)add(h.x,h.y,1.4,.35,'255,210,60')}for(const f of foes)if(f.kind==='spider')add(f.x,f.y,.9,.3,'255,70,60');
   if(salt.life>0)add(salt.x,salt.y,2.6,.3*Math.min(1,salt.life/2),'240,235,225');
   {const ca=Math.cos(P.aim),sa=Math.sin(P.aim);if(P.pose==='carry'){const sd=P.face===2?-1:1;LX=P.x+sd*.45+rnd(-.05,.05);LY=P.y-1.25+rnd(-.05,.05)}else{LX=P.x+ca*.75+rnd(-.05,.05);LY=P.y+sa*.75-.3+rnd(-.05,.05)}if(isSolid(Math.floor(LX),Math.floor(LY))){LX=P.x;LY=P.y}}
+  const LYF=LY,PLIFT=L1M?l1Lift(P.x,P.y):0;LY-=PLIFT;
   const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else add(LX,LY,(firing?3.6:2.4)+Math.random()*(firing?1:.4),firing?.85:.55,'255,140,50');lastLs=Ls;const tr=CANDLE()?candleR()+Math.sin(t*7)*.12+Math.sin(t*17)*.08+(Math.random()-.5)*.15:12.5+(firing?1.6+Math.random()*.6:0)+Math.sin(t*11)*.3+Math.sin(t*27)*.2+(Math.random()-.5)*.6,px=X(LX)+shx,py=Y(LY)+shy;lastTr=tr;
   lx.setTransform(dpr,0,0,dpr,0,0);lx.globalCompositeOperation='source-over';{const g0=lx.createLinearGradient(0,0,0,VH);g0.addColorStop(0,'rgba(2,6,24,.86)');g0.addColorStop(.5,'rgba(2,0,8,.93)');g0.addColorStop(1,'rgba(0,0,0,.96)');lx.fillStyle=g0}lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
-  const poly=visPoly(LX,LY,tr);lx.save();lx.beginPath();poly.forEach(([x,y],k)=>k?lx.lineTo(X(x)+shx,Y(y)+shy):lx.moveTo(X(x)+shx,Y(y)+shy));lx.closePath();lx.clip();
+  const poly=visPoly(LX,LYF,tr);lx.save();lx.beginPath();poly.forEach(([x,y],k)=>k?lx.lineTo(X(x)+shx,Y(y-PLIFT)+shy):lx.moveTo(X(x)+shx,Y(y-PLIFT)+shy));lx.closePath();lx.clip();
   let g=lx.createRadialGradient(px,py,0,px,py,tr*TS);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.18,'rgba(0,0,0,.95)');g.addColorStop(.38,'rgba(0,0,0,.6)');g.addColorStop(.6,'rgba(0,0,0,.25)');g.addColorStop(.8,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(px-tr*TS,py-tr*TS,tr*TS*2,tr*TS*2);lx.restore();
   g=lx.createRadialGradient(px,py,0,px,py,TS*1.6);g.addColorStop(0,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(px-TS*1.6,py-TS*1.6,TS*3.2,TS*3.2);
   for(const[x,y,r,i,c,cl]of Ls){const sx=X(x)+shx,sy=Y(y)+shy,rr=r*TS;if(cl){lx.save();lx.beginPath();lx.rect(X(cl.x0)+shx,Y(cl.y0+1)+shy,(cl.x1-cl.x0)*TS,(cl.y1-cl.y0-1)*TS);lx.clip()}g=lx.createRadialGradient(sx,sy,0,sx,sy,rr);g.addColorStop(0,`rgba(0,0,0,${i})`);g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(sx-rr,sy-rr,rr*2,rr*2);if(cl)lx.restore()}
