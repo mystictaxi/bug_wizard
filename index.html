@@ -2662,13 +2662,13 @@ function drawRailTile(i,j,only){const e=Math.max(1,Math.round(TS/16)),k=i+j*W;if
 const SUPW={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.74,pier:.74};
 function supportBehind(S){return P.y<S.y+.2&&P.y>=S.y+S.s-S.h-1.2&&Math.abs(P.x-(S.x+S.s/2))<S.s/2+.9}
 function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,round=st==='fluted'||st==='clustered'||st==='cobble',
-    w=Math.max(u*4,Math.round(s*TS*(s>1?(st==='timber'?.8:st==='pilaster'?.6:.9):SUPW[st]||.7)/u)*u),pw=s>1?Math.min(s*TS-u*2,w+u*4):Math.min(TS-u*2,Math.round(w*1.3/u)*u),
+    w=Math.max(u*4,Math.round(s*TS*(s>1?(st==='timber'?.8:st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7)/u)*u),pw=round?Math.min(s>1?Math.round(s*TS*1.12):TS-u*2,Math.round(w*1.3/u)*u):s>1?Math.min(s*TS-u*2,w+u*4):Math.min(TS-u*2,Math.round(w*1.3/u)*u),
     H2=Math.round(S.h*TS),cx=Math.round(X(S.x+s/2)),base=Math.round(Y(S.y+s)-TS*.12),cw=pw+u*2,ch=H2+u*2,x0=cx-cw/2,y0=base+u-ch,ox=cw/2,yB=ch-u;
   if(x0>VW+TS||x0+cw<-TS||y0>VH+TS||base<-TS)return;
   const k=ctx.getTransform().a||1;if(!draw.supC)draw.supC=document.createElement('canvas');const oc=draw.supC,cwp=Math.ceil(cw*k),chp=Math.ceil(ch*k);if(oc.width<cwp||oc.height<chp){oc.width=Math.max(oc.width,cwp);oc.height=Math.max(oc.height,chp)}
   const g=oc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,oc.width,oc.height);g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;
   const Rc=(x,y,ww,hh,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(ww),Math.round(hh))},hs=n=>{let a=(S.sd+n*2654435761)>>>0;a^=a>>>15;a=Math.imul(a,2246822519)>>>0;return(a>>>0)/4294967296};
-  const L=ox-w/2,ph=Math.round(TS*(st==='timber'?.42:.3)/u)*u,top=0;
+  const L=ox-w/2,ph=round?Math.round(pw*.38/u)*u:Math.round(TS*(st==='timber'?.42:.3)/u)*u,top=0;
   // ---- albedo (as if fully lit; light and dark come after)
   if(st==='timber'){Rc(ox-pw/2,yB-ph,pw,ph,'#2c3149');Rc(ox-pw/2,yB-ph,pw,u,'#444a66');Rc(ox-pw/2,yB-u,pw,u,'#161a2b');
     Rc(L,top,w,yB-ph,'#4e3020');for(let q=0;q*u*2<w;q++){if(hs(q)<.45)Rc(L+q*u*2+u,top,u,yB-ph,'#3c2416')}Rc(L,top,u,yB-ph,'#62402a');Rc(L+w-u,top,u,yB-ph,'#2e1a10');
@@ -2677,19 +2677,32 @@ function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,roun
     const tones=['#2a2d62','#30346c','#262958','#353a74','#2c3066'];let y=yB-ph,row=0;while(y>top){const bh=Math.round(TS*(.34+hs(row*7)*.22)/u)*u,yy=Math.max(top,y-bh);let x=L,col=0;const jl=hs(row*3+1)<.5?u:0,jr=hs(row*3+2)<.5?u:0;
       while(x<L+w){const bw=Math.min(L+w-x,Math.round(TS*(.3+hs(row*31+col*5)*.35)/u)*u||u);Rc(x,yy,bw,y-yy,tones[Math.floor(hs(row*13+col*17)*tones.length)]);Rc(x,yy,bw,u,'#3c4182');Rc(x+bw-u,yy,u,y-yy,'#15173a');x+=bw;col++}
       Rc(L,y-u,w,u,'#15173a');if(jl)g.clearRect(L,yy,jl,y-yy);if(jr)g.clearRect(L+w-jr,yy,jr,y-yy);y=yy;row++}}
-  else if(round){// drums: a round plinth (curved front, oval top) and a shaft whose foot follows the curve; rings and courses bend round it too
-    const eP=Math.max(u,Math.round(pw*.17/u)*u),eS=Math.max(u,Math.round(w*.17/u)*u),yPt=yB-ph,yPb=yB-eP,cur=x=>eS*Math.sqrt(Math.max(0,1-((x-ox)/(w/2))**2)),
-      PC=st==='cobble'?['#272a52','#3c4070','#181a3a']:st==='clustered'?['#2c3068','#5a60aa','#1a1d48']:['#2a2e6a','#5a60b0','#181b44'];
-    g.fillStyle=PC[0];g.beginPath();g.rect(ox-pw/2,yPt,pw,yPb-yPt);g.ellipse(ox,yPb,pw/2,eP,0,0,6.283);g.fill();
-    g.fillStyle=PC[2];g.beginPath();g.ellipse(ox,yPb,pw/2,eP,0,0,Math.PI);g.ellipse(ox,yPb-u,pw/2,eP,0,Math.PI,0,true);g.fill();
-    g.fillStyle=PC[1];g.beginPath();g.ellipse(ox,yPt,pw/2,eP,0,0,6.283);g.fill();g.fillStyle=PC[0];g.beginPath();g.ellipse(ox,yPt+u,pw/2-u,eP-u,0,0,6.283);g.fill();
+  else if(round){// drums: an Attic base stepped out wide (plinth, big torus, scotia, small torus, fillet), each a short round tier with an oval top,
+    // the shaft's foot following the curve, flutes ending in rounded tips. Old stone: cracks, chipped ring edges, stains.
+    const ER=.34,R0=pw/2,cyl=(yb,h,r,side,topc,hi,lo)=>{const e=r*ER;g.fillStyle=side;g.beginPath();g.rect(ox-r,yb-h,r*2,h);g.ellipse(ox,yb,r,e,0,0,6.283);g.fill();
+        if(lo){g.strokeStyle=lo;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-u/2,r-u/2,e,0,0,Math.PI);g.stroke()}
+        if(hi){g.strokeStyle=hi;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-h*.55,r,e,0,0,Math.PI);g.stroke()}
+        g.fillStyle=topc;g.beginPath();g.ellipse(ox,yb-h,r,e,0,0,6.283);g.fill();g.fillStyle=side;g.beginPath();g.ellipse(ox,yb-h+u,r-u,Math.max(u,e-u),0,0,6.283);g.fill()},
+      PC=st==='cobble'?['#272a52','#3c4070','#181a3a','#323668']:st==='clustered'?['#2e3270','#5a60aa','#1a1d48','#41479a']:['#2c3070','#5a60b0','#181b44','#3f4596'],
+      tiers=st==='cobble'?[[.42,1],[.3,.86]]:[[.26,1],[.27,.9],[.12,.78],[.17,.84],[.08,.76]];
+    let yb=yB-Math.round(R0*ER),rTop=R0,q0=0;const tops=[];for(const[fh,fr]of tiers){const h=Math.max(u,Math.round(ph*fh/u)*u),r=Math.round(R0*fr/u)*u,scot=fr<.8&&tiers.length>2&&fh>.1;
+      cyl(yb,h,r,scot?PC[2]:PC[0],PC[1],scot||h<u*3?null:PC[3],q0===0?PC[2]:null);q0++;tops.push([yb,h,r]);yb-=h;rTop=r}
+    // chips knocked out of the ring edges
+    for(let q=0;q<tops.length;q++){const[yy,h,r]=tops[q];if(hs(q*41+3)<.55){const a=(hs(q*7+9)-.5)*2.6,x=ox+Math.sin(a)*r*.92,y=yy+Math.cos(a)*r*ER-h*.4,cw2=Math.round((1+hs(q))*u*1.5);Rc(x-cw2/2,y,cw2,Math.max(u,Math.round(h*.45)),'#121434');Rc(x-cw2/2,y,cw2,u,'#2a2e62')}}
+    const yPt=yb,eS=Math.max(u,Math.round(w/2*ER/u)*u),cur=x=>eS*Math.sqrt(Math.max(0,1-((x-ox)/(w/2))**2));
     g.save();g.beginPath();g.rect(L,top,w,yPt-top);g.ellipse(ox,yPt,w/2,eS,0,0,6.283);g.clip();const yb2=yPt+eS,arc=(y,c,lw)=>{g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.ellipse(ox,y,w/2+u,eS,0,0,Math.PI);g.stroke()};
     if(st==='cobble'){Rc(L,top,w,yb2-top,'#1c1e40');const sz=Math.max(u*3,Math.round(TS*.2/u)*u);let row=0;for(let y=yb2-sz;y>top-sz*2;y-=sz-u){const off=row&1?sz/2:0;for(let x=L-off;x<L+w;x+=sz){const t2=hs(row*19+Math.round(x)),c=t2<.2?'#33404c':t2<.6?'#2e3160':'#383c6e',xa=Math.max(L,x+u),xb=Math.min(L+w,x+sz-u);if(xb<=xa)continue;const yy=Math.round(y+cur((xa+xb)/2)-eS);Rc(xa,yy+u,xb-xa,sz-u*2,c);Rc(xa,yy+u,xb-xa,u,'#4a4f86')}row++}}
     else if(st==='clustered'){Rc(L,top,w,yb2-top,'#2a2e62');const n=s>1?5:3,sw=w/n;for(let q=0;q<n;q++){const sx=L+q*sw,ww=Math.round(sw);Rc(sx+u,top,ww-u*2,yb2-top,'#3c4182');Rc(sx+Math.round(ww/2)-u,top,u,yb2-top,'#5056a0');Rc(sx,top,u,yb2-top,'#1c1f4a')}
-      arc(yPt-u*2,'#2c3070',u*3);arc(yPt-u*3,'#5a60aa',u);for(let y=yPt-Math.round(TS*1.4);y>top;y-=Math.round(TS*1.7)){arc(y,'#2c3070',u*2);arc(y-u,'#5a60aa',u)}}
-    else{Rc(L,top,w,yb2-top,'#30346e');const fw=Math.max(u*2,Math.round(w/(s>1?11:6)/u)*u);for(let x=L+fw/2;x<L+w-u;x+=fw){Rc(x,top,u,yb2-top,'#1c1f4c');Rc(x+u,top,u,yb2-top,'#41479a')}
-      arc(yPt-u,'#3a3f86',u*3);arc(yPt-u*2,'#5a60b0',u)}
-    g.restore()}
+      for(let y=yPt-Math.round(TS*1.4);y>top;y-=Math.round(TS*1.7)){arc(y,'#2c3070',u*2);arc(y-u,'#5a60aa',u)}}
+    else{Rc(L,top,w,yb2-top,'#30346e');const fw=Math.max(u*3,Math.round(w/(s>1?9:5)/u)*u),fe=yPt-u*2;for(let x=L+Math.round(fw/2);x<L+w-u*2;x+=fw){const ye=fe-Math.round(cur(x)*0)+cur(x)-eS;
+        Rc(x,top,u*2,ye-top,'#1c1f4c');Rc(x+u*2,top,u,ye-top,'#454ba0');g.fillStyle='#1c1f4c';g.beginPath();g.ellipse(x+u,ye,u,u*1.5,0,0,Math.PI);g.fill()}}
+    // age: blotches of grime, then cracks that wander down the shaft and split, dark with a lit lip
+    for(let q=0;q<(s>1?7:3);q++){const bx=L+hs(q*11+1)*w,by=top+hs(q*13+2)*(yb2-top),br=Math.round((1+hs(q*5)*2.5)*u*1.5);g.fillStyle='rgba(8,10,24,.28)';g.beginPath();g.ellipse(bx,by,br,br*1.6,0,0,6.283);g.fill()}
+    {const nC=s>1?4:2,crack=(x,y,len,d)=>{let px=x,py=y;for(let q=0;q<len;q++){const nx2=px+Math.round((hs(d*97+q*13)-.5)*2.4)*u,ny2=py+u*(1+Math.round(hs(d*31+q*7)*2));Rc(Math.min(px,nx2),py,Math.abs(nx2-px)+u,ny2-py,'#0c0d24');Rc(Math.min(px,nx2)+u,py,u,Math.max(u,ny2-py-u),'#3a3f80');px=nx2;py=ny2;if(py>yb2)break;if(q===Math.floor(len/2)&&d<50&&hs(d*3)<.6)crack(px,py,Math.floor(len*.5),d+50)}};
+      for(let c=0;c<nC;c++)crack(Math.round((L+u*2+hs(c*17+5)*(w-u*4))/u)*u,Math.round((top+(.1+hs(c*23+6)*.7)*(yb2-top))/u)*u,6+Math.floor(hs(c*29)*10),c+1)}
+    g.restore();
+    // a crack runs on into the base
+    if(hs(77)<.7){let px=Math.round((ox+(hs(78)-.5)*w*.6)/u)*u,py=yPt+u;for(let q=0;q<6&&py<yB-u*2;q++){const nx2=px+Math.round((hs(80+q)-.5)*2)*u;Rc(Math.min(px,nx2),py,Math.abs(nx2-px)+u,u*2,'#0c0d24');px=nx2;py+=u*2}}}
   else{// pier / pilaster: dressed ashlar, chamfered edges; pilasters get a sunk panel
     Rc(ox-pw/2,yB-ph,pw,ph,'#262a62');Rc(ox-pw/2,yB-ph,pw,u,'#5a60b0');Rc(ox-pw/2+u,yB-ph+u*2,pw-u*2,u,'#1a1d48');
     Rc(L,top,w,yB-ph,'#363a7c');const bh=Math.round(TS*.36/u)*u,jw=Math.round(TS*(s>1?.62:.42)/u)*u,PT=['#363a7c','#3b4086','#313574','#393d80'];let row=0;for(let y=yB-ph;y>top;y-=bh,row++){const yy=Math.max(top,y-bh),o2=row&1?Math.round(jw/2):0;let q=0;for(let x=L-o2;x<L+w;x+=jw,q++){const xa=Math.max(L,x),xb=Math.min(L+w,x+jw);Rc(xa,yy,xb-xa,y-yy,PT[Math.floor(hs(row*29+q*7)*4)]);Rc(xa,yy,xb-xa,u,'#474d98');if(x>L)Rc(x,yy,u,y-yy,'#14163a')}Rc(L,y-u,w,u,'#14163a')}
@@ -2700,7 +2713,7 @@ function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,roun
    const sx0=S.x+s/2,hw=w/2,cs=u*2,rs=u*2;g.globalCompositeOperation='source-atop';
    for(let yc=0;yc<ch;yc+=rs){const z=Math.max(0,(yB-(yc+rs/2))/TS);
      for(let xc=0;xc<cw;xc+=cs){const lx=xc+cs/2-ox,inShaft=Math.abs(lx)<=hw,sxn=Math.max(-1,Math.min(1,lx/(inShaft?hw:pw/2)));let nx,ny;
-       if(round&&inShaft){nx=sxn;ny=Math.sqrt(Math.max(0,1-sxn*sxn))}else if(Math.abs(lx)>(inShaft?hw:pw/2)-u*1.5){nx=Math.sign(lx)*.7;ny=.7}else{nx=0;ny=1}
+       if(round){nx=sxn;ny=Math.sqrt(Math.max(0,1-sxn*sxn))}else if(Math.abs(lx)>(inShaft?hw:pw/2)-u*1.5){nx=Math.sign(lx)*.7;ny=.7}else{nx=0;ny=1}
        const px=sx0+lx/TS,py=round&&inShaft?S.y+s/2+ny*hw/TS:S.y+s;let B=.16,wr=0,wg=0,wb=0,ws=0,sp=0;const rnd2=round&&inShaft,spec=(dx,dy,f)=>{if(!rnd2||f<=0)return;const l=Math.hypot(dx,dy)||1,hx=dx/l,hy=dy/l+1,hl=Math.hypot(hx,hy)||1;sp+=f*Math.pow(Math.max(0,(nx*hx+ny*hy)/hl),14)};
        // the faces are seen from the south, so light is judged from a point a tile toward the viewer: a torch level with a face still reaches it
        {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.hypot(dx,dy,dz)||1,f=Math.pow(Math.max(0,1-d/9.5),1.8);if(f>0){B+=f*1.5*(.22+.98*Math.max(0,(nx*dx+ny*(dy+1))/Math.hypot(dx,dy+1,dz)));spec(dx,dy+1,f*1.6)}}
@@ -2717,7 +2730,7 @@ function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,roun
     for(const[f,pi]of[[1,0],[.8,1],[.6,2]]){g.fillStyle=pats[pi];g.beginPath();g.arc(hx,hy,R0*f,0,6.283);g.fill()}}
   g.globalCompositeOperation='source-over';
   // contact shadow hugs the foot (an oval just round a drum's curved plinth, a thin strip along a square base), never a pool out in front
-  ctx.save();ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();if(round){const eP=Math.max(u,Math.round(pw*.17/u)*u);ctx.ellipse(cx,base-eP+u,pw/2+u*2,eP+u,0,0,6.283)}else ctx.rect(cx-pw/2-u,base-u*2,pw+u*2,u*3);ctx.fill();ctx.imageSmoothingEnabled=false;ctx.drawImage(oc,0,0,cwp,chp,x0,y0,cwp/k,chp/k);ctx.restore()}
+  ctx.save();ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();if(round){const eP=Math.round(pw/2*.34);ctx.ellipse(cx,base-eP+u,pw/2+u*2,eP+u,0,0,6.283)}else ctx.rect(cx-pw/2-u,base-u*2,pw+u*2,u*3);ctx.fill();ctx.imageSmoothingEnabled=false;ctx.drawImage(oc,0,0,cwp,chp,x0,y0,cwp/k,chp/k);ctx.restore()}
 function drawColumnAt(i,j){const k=i+j*W,v=solid[k];if(v===7&&colAt&&colAt[k]>=0){const S=L1C[colAt[k]];if(i===S.x&&j===S.y+S.s-1)drawSupport(S);return}if(v!==7&&v!==4)return;const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;if(v===4&&(solid[k-1]===4||solid[k-W]===4))return;const big=v===4,cx=big?X(i+1):X(i+.5),base=big?Y(j+2)-TS*.15:yb-TS*.12,w=TS*(big?1.3:.62),H2=h*TS,a=behind(big?i+1:i+.5,big?j+2:j+1,h,big?1:.5),B=shadeAt(big?i+1:i+.5,big?j+2.2:j+1.2);
       ctx.globalAlpha=a;ctx.fillStyle='rgba(0,0,10,.45)';ctx.beginPath();ctx.ellipse(cx,base,w*.75,w*.25,0,0,6.283);ctx.fill();
       const g=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'#121230');g.addColorStop(.35,'#30336e');g.addColorStop(.6,'#24275a');g.addColorStop(1,'#0c0c24');ctx.fillStyle=g;ctx.fillRect(cx-w/2,base-H2,w,H2);
