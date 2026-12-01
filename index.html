@@ -2444,7 +2444,8 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
     if(f.state==='dead'){ctx.fillStyle='rgba(120,20,20,.55)';ctx.beginPath();ctx.ellipse(x,y,TS*.5,TS*.3,0,0,6.283);ctx.fill();continue}
     // survivor: pixel sprite at the player's scale (~25 px tall, feet at the same spot under the body), walking frames like the player's; crouched and shaking while hiding
     {const u=Math.max(1,Math.round(TS/16)),hid=f.state==='hiding',tr=hid?Math.round(Math.sin(t*40+f.ph)*.6)*u:0,fy=Math.round(y+u*6),px=Math.round(x)+tr,blink=f.inv>0&&Math.floor(t*20)%2,
-       Rr=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(px+a*u,fy+b*u,w*u,h*u)},SK='#d8a888',SKD='#b88868',HR='#4a3020',HRL='#6a4630',TU='#7a6a52',TUD='#5a4c3a',TUL='#9a8a6e',SA='#9a3a2a',TR='#3a2e22',BO='#1e1812';
+       ym=y=>y>=-1?y:y>=-7?Math.round(-1+(y+1)*5/6):y>=-16?Math.round(-6+(y+7)*6/9):y+4,// shorter than the wizard: legs and body squashed (26 rows drawn as 22), head kept
+       Rr=(a,b,w,h,c)=>{const y0=ym(b),y1=Math.max(y0+1,ym(b+h));ctx.fillStyle=c;ctx.fillRect(px+a*u,fy+y0*u,w*u,(y1-y0)*u)},SK='#d8a888',SKD='#b88868',HR='#4a3020',HRL='#6a4630',TU='#7a6a52',TUD='#5a4c3a',TUL='#9a8a6e',SA='#9a3a2a',TR='#3a2e22',BO='#1e1812';
      ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(px,fy,u*6,u*2,0,0,6.283);ctx.fill();const lxv=P.x-f.x,lyv=P.y-f.y,ll=Math.hypot(lxv,lyv)||1,rd=Math.max(1,Math.round(dpr)),ldx=Math.abs(lxv/ll)>.38?Math.sign(lxv)*rd:0,ldy=Math.abs(lyv/ll)>.38?Math.sign(lyv)*rd:0,rimA=clamp(1-ll/7,0,1)*(.75+Math.random()*.25),dkn=clamp(.86-.25*lightLv(f.x,f.y),.62,.86);
      litSprite(px-TS,Math.round(fy-TS*2.1),TS*2,TS*2.4,()=>{if(blink)ctx.globalAlpha=.5;
      if(hid){// crouched, arms over the head, knees up
@@ -2468,7 +2469,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
        Rr(-8,-15+B+a1,3,6,TU);Rr(5,-15+B-a1,3,6,TU);Rr(-8,-9+B+a1,3,2,SK);Rr(5,-9+B-a1,3,2,SK);Rr(-8,-15+B+a1,1,6,TUD);
        Rr(-1,-17+B,2,1,SKD);Rr(-4,-24+B,8,7,SK);Rr(-4,-24+B,1,7,SKD);Rr(-4,-25+B,8,2,HR);Rr(-3,-26+B,6,1,HR);Rr(-2,-26+B,3,1,HRL);
        if(F===1)Rr(-4,-24+B,8,5,HR);else{Rr(-4,-24+B,1,4,HR);Rr(3,-24+B,1,4,HR);Rr(-2,-21+B,1,1,'#1a1410');Rr(1,-21+B,1,1,'#1a1410');Rr(-1,-19+B,2,1,'#9a6a58')}}}
-     ctx.globalAlpha=1},ldx,ldy,rimA,dkn);ctx.globalAlpha=1;if(!hid){const bw=TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,fy-u*30,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,fy-u*30,bw*Math.max(0,f.hp/10),4)}}}
+     ctx.globalAlpha=1},ldx,ldy,rimA,dkn);ctx.globalAlpha=1;if(!hid){const bw=TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,fy-u*26,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,fy-u*26,bw*Math.max(0,f.hp/10),4)}}}
   // centipedes: pixel sprites, SNES-style
   for(const c of cents){const n=c.segs.length;if(!c.segs.some(s=>!s.hidden&&vis(s.x,s.y,3)&&SEEN(s.x,s.y,s)))continue;
     if(c.segs.some(s=>s.hidden)&&!BC(c)){const x=X(c.nest.fx),y=Y(c.nest.fy);ctx.fillStyle='rgba(10,6,4,.7)';ctx.beginPath();ctx.ellipse(x,y,TS*1.1,TS*.7,0,0,6.283);ctx.fill()}
