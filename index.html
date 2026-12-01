@@ -242,7 +242,7 @@ function loadSeed(){try{const v=localStorage.getItem('wx_seed'),j=localStorage.g
 function zigCols(){const sh=k=>Math.ceil(wallH[k]||4)+1,inLine=(k,skip)=>{const x=k%W,y=k/W|0;for(let d=-8;d<=8;d++){const kk=k+d*W;if(!d||kk===skip||y+d<0||y+d>=H||solid[kk]!==7)continue;if(d>0?d<=sh(kk):-d<=sh(k))return true}return false},ok=(nk,from)=>{const x=nk%W,y=nk/W|0;if(x<2||y<2||x>W-3||y>H-3||water[nk]||pit[nk]||lvl[nk]||stair[nk]||furn[nk])return false;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=nk+a+b*W;if(q!==from&&solid[q])return false}return !inLine(nk,from)};
   for(let it=0;it<4;it++){let ch=0;for(let k=0;k<N;k++){if(solid[k]!==7)continue;const y=k/W|0;for(let d=1;d<=sh(k)&&y+d<H;d++){const k2=k+d*W;if(solid[k2]!==7)continue;ch++;const h2=wallH[k2];solid[k2]=0;wallH[k2]=0;for(const dx of[1,-1,2,-2])if(ok(k2+dx,k2)){solid[k2+dx]=7;wallH[k2+dx]=h2;break}}}if(!ch)break}}
 function genMap(){if(!mapSeed)loadSeed();const mr=Math.random;Math.random=seedRng(mapSeed);genTry=0;try{genMap0();zigCols()}finally{Math.random=mr}}
-function genMap0(){solid=new Uint8Array(N);L1C=[];colAt=null;cellOf=new Uint8Array(N);ftheme=[];
+function genMap0(){solid=new Uint8Array(N);L1C=[];decor=[];decoOf=null;colAt=null;cellOf=new Uint8Array(N);ftheme=[];
   // ===== level layout =====
   // the gatehouse can sit anywhere (edge, corner, centre); arenas are 2-room halls; bridges (chasm halls) connect;
   // dead-end connectors become side chambers; the lair is the arena farthest from the gate by path.
@@ -737,10 +737,10 @@ function chandTick(list,dt,canHint,onDrop){for(const ch of list){ch.sw+=dt;if(ch
     else if(ch.state==='burn'){ch.t+=dt;if(Math.random()<dt*20)parts.push({x:ch.bx+rnd(-.1,.1),y:ch.by-.1,vx:rnd(-.3,.3),vy:-rnd(.3,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.08});if(ch.t>=.8){ch.state='fall';ch.vz=4}}
     else if(ch.state==='fall'){ch.vz+=36*dt;ch.z-=ch.vz*dt;if(ch.z<=0){ch.z=0;onDrop(ch)}}}}
 function drawChandFloor(list,vis,u){for(const ch of list){if(!vis(ch.x,ch.y,3))continue;const x=X(ch.x),y=Y(ch.y);
-    if(ch.state==='down'){ctx.strokeStyle='#2a2630';ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();ctx.strokeStyle='#4a4450';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,y-u,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();
+    if(ch.state==='down'){ctx.strokeStyle='#2a2630';ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y,TS*1.15,TS*1.15*TOP_DEPTH,.15,0,6.283);ctx.stroke();ctx.strokeStyle='#4a4450';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,y-u,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();
       const ag=t-(ch.downT||-99);for(let q=0;q<6;q++){const a=q/6*6.283+.4,cx2=x+Math.cos(a)*TS*1.2,cy2=y+Math.sin(a)*TS*.6;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2),Math.round(cy2),u*3,u);
         if(ag<2.2-q*.15&&(!ch.lit||ch.lit[q*2])){ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2+u),Math.round(cy2-u*2-(Math.random()<.3?u:0)),u*2,u*2)}else if(ag<3.4&&Math.random()<.15)parts.push({x:ch.x+Math.cos(a)*1.2,y:ch.y+Math.sin(a)*.6,vx:rnd(-.1,.1),vy:-rnd(.3,.6),life:.8,c:'#5a5a64',s:.07})}continue}
-    const sh=Math.max(.15,.5-ch.z*.08);ctx.fillStyle=`rgba(0,0,8,${sh})`;ctx.beginPath();ctx.ellipse(x,y,TS*(.6+ch.z*.05),TS*.3,0,0,6.283);ctx.fill()}}
+    const sh=Math.max(.15,.5-ch.z*.08);ctx.fillStyle=`rgba(0,0,8,${sh})`;ctx.beginPath();ctx.ellipse(x,y,TS*(.6+ch.z*.05),TS*(.6+ch.z*.05)*TOP_DEPTH,0,0,6.283);ctx.fill()}}
 function chandHz(ch){const d=ch.bx<ch.x?-1:1,y=Math.floor(ch.by);let x=Math.floor(ch.x);for(let q=0;q<24&&!isWall(x,y);q++)x+=d;return ch.hz=Math.max(ch.z+1.5,(wallH[x+y*W]||5)-.5)}
 function chandPulleys(ch,u,rk){const hz=ch.hz||chandHz(ch);for(const[wx,wy]of[[ch.bx,ch.by],[ch.x,ch.y]]){const px=X(wx),py=Y(wy)-hz*TS;ctx.fillStyle='#1e1a24';ctx.fillRect(Math.round(px-u),Math.round(py-u*3),u*2,u*2);ctx.beginPath();ctx.arc(px,py,u*1.8,0,6.283);ctx.fill();ctx.fillStyle=`rgb(${(50+40*rk)|0},${(46+36*rk)|0},${(56+40*rk)|0})`;ctx.fillRect(Math.round(px-u*.5),Math.round(py-u*.5),u,u)}}
 function drawChandAir(list,vis,u){for(const ch of list){if(ch.state==='fall'||ch.state==='down'){if(vis(ch.x,ch.y,6))chandPulleys(ch,u,Math.min(1,.15+lightLv(ch.bx,ch.by)))}if(ch.state==='down'||!vis(ch.x,ch.y,4))continue;const sw=Math.sin(ch.sw*1.3)*u*1.2,x=X(ch.x)+sw,y=Y(ch.y)-ch.z*TS,bx=X(ch.bx),by=Y(ch.by)-TS*1.3,lv=Math.min(1,.35+lightLv(ch.x,ch.y));
@@ -762,7 +762,7 @@ function drawChandAir(list,vis,u){for(const ch of list){if(ch.state==='fall'||ch
       if(f>0){ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<5;q++){ctx.fillStyle=`rgba(255,${140+q*20},50,.8)`;ctx.fillRect(Math.round(bx+rnd(-u*2,u*2)-u),Math.round(fy-rnd(0,u*4)),u*2,u*2)}ctx.restore()}
       else if(ch.heat>0){ctx.fillStyle='rgba(255,150,60,.7)';ctx.fillRect(Math.round(bx-u),Math.round(by2-u*2),u*2,u*2)}}
     // iron ring with candles
-    const CR=TS*1.1,CR2=TS*.44;ctx.strokeStyle=`rgb(${(40+30*lv)|0},${(36+28*lv)|0},${(48+30*lv)|0})`;ctx.lineWidth=Math.max(2,u*3);ctx.beginPath();ctx.ellipse(x,y,CR,CR2,0,0,6.283);ctx.stroke();ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y-TS*.35,CR*.55,CR2*.55,0,0,6.283);ctx.stroke();
+    const CR=TS*1.1,CR2=CR*TOP_DEPTH;/* a round ring: as deep as it is wide (projection) */ctx.strokeStyle=`rgb(${(40+30*lv)|0},${(36+28*lv)|0},${(48+30*lv)|0})`;ctx.lineWidth=Math.max(2,u*3);ctx.beginPath();ctx.ellipse(x,y,CR,CR2,0,0,6.283);ctx.stroke();ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y-TS*.35,CR*.55,CR2*.55,0,0,6.283);ctx.stroke();
     ctx.strokeStyle='#2a2630';ctx.lineWidth=u;for(let q=0;q<4;q++){const a=q/4*6.283+.4;ctx.beginPath();ctx.moveTo(x,y-TS*1.1);ctx.lineTo(x+Math.cos(a)*CR,y+Math.sin(a)*CR2);ctx.stroke()}
     for(let q=0;q<5;q++){const a=q/5*6.283+.9,cx2=x+Math.cos(a)*CR*.55,cy2=y-TS*.35+Math.sin(a)*CR2*.55;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*3),u*2,u*3);if(!ch.lit||ch.lit[q]){ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*5),u*2,u*2)}else{ctx.fillStyle='#2a2630';ctx.fillRect(Math.round(cx2-u*.5),Math.round(cy2-u*4),u,u)}}
     for(let q=0;q<9;q++){const a=q/9*6.283+.3,cx2=x+Math.cos(a)*CR,cy2=y+Math.sin(a)*CR2;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*4),u*2,u*4);if(!ch.lit||ch.lit[q+5]){ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*6-(Math.random()<.3?u:0)),u*2,u*2)}else{ctx.fillStyle='#2a2630';ctx.fillRect(Math.round(cx2-u*.5),Math.round(cy2-u*5),u,u)}}}}
@@ -770,8 +770,8 @@ function drawBossAir(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
 
   drawChandAir(B.chand,vis,u);
   for(const m of B.smoke){const a=Math.min(1,m.life/m.max)*.7,sz=m.s*TS;ctx.fillStyle=`rgba(${m.c},${a.toFixed(2)})`;ctx.fillRect(Math.round(X(m.x)-sz/2),Math.round(Y(m.y)-m.z*TS-sz/2),Math.round(sz),Math.round(sz))}
-  for(const d of B.dishes){if(!vis(d.x,d.y,2))continue;ctx.fillStyle='rgba(0,0,8,.3)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.15,TS*.06,0,0,6.283);ctx.fill();const lv=Math.min(1,.3+lightLv(d.x,d.y));ctx.globalAlpha=lv;bfDish(X(d.x),Y(d.y)-d.z*TS,d.r,d.kind,u);ctx.globalAlpha=1}
-  for(const f of B.flung){const x=X(f.x),y=Y(f.y)-f.z*TS;ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(X(f.x),Y(f.y),TS*.3,TS*.12,0,0,6.283);ctx.fill();ctx.save();ctx.translate(x,y);ctx.rotate(f.r);ctx.fillStyle=WM;ctx.fillRect(-u*4,-u*7,u*8,u*7);ctx.fillStyle=WT;ctx.fillRect(-u*4,0,u*8,u*3);ctx.fillStyle=WD;ctx.fillRect(-u*4,u*3,u*1,u*4);ctx.fillRect(u*3,u*3,u*1,u*4);ctx.restore()}
+  for(const d of B.dishes){if(!vis(d.x,d.y,2))continue;ctx.fillStyle='rgba(0,0,8,.3)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.15,TS*.15*TOP_DEPTH,0,0,6.283);ctx.fill();const lv=Math.min(1,.3+lightLv(d.x,d.y));ctx.globalAlpha=lv;bfDish(X(d.x),Y(d.y)-d.z*TS,d.r,d.kind,u);ctx.globalAlpha=1}
+  for(const f of B.flung){const x=X(f.x),y=Y(f.y)-f.z*TS;ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(X(f.x),Y(f.y),TS*.3,TS*.3*TOP_DEPTH,0,0,6.283);ctx.fill();ctx.save();ctx.translate(x,y);ctx.rotate(f.r);ctx.fillStyle=WM;ctx.fillRect(-u*4,-u*7,u*8,u*7);ctx.fillStyle=WT;ctx.fillRect(-u*4,0,u*8,u*3);ctx.fillStyle=WD;ctx.fillRect(-u*4,u*3,u*1,u*4);ctx.fillRect(u*3,u*3,u*1,u*4);ctx.restore()}
   const c=cents.find(q=>q.queen&&!q.dead);if(c&&!c.segs[0].hidden){const h=c.segs[0],x=X(h.x),y=Y(h.y)-TS*1.2;
     if(c.atk&&c.atk.ph==='wind'){const L=TS*4.4,al=.25+.35*Math.sin(t*30);ctx.strokeStyle=`rgba(255,70,50,${al.toFixed(2)})`;ctx.lineWidth=Math.max(2,u*2);ctx.setLineDash([u*3,u*3]);ctx.beginPath();ctx.moveTo(X(h.x),Y(h.y));ctx.lineTo(X(h.x)+Math.cos(c.atk.a)*L,Y(h.y)+Math.sin(c.atk.a)*L);ctx.stroke();ctx.setLineDash([])}
     if(c.tail&&c.tail.ph==='wind'){const tl=c.segs[c.segs.length-1],sz=c.sz||1,tx=tl.x+Math.cos(c.tail.a)*1.3*sz,ty=tl.y+Math.sin(c.tail.a)*1.3*sz;ctx.strokeStyle=`rgba(255,70,50,${(.3+.3*Math.sin(t*30)).toFixed(2)})`;ctx.lineWidth=Math.max(2,u*2);ctx.setLineDash([u*3,u*3]);ctx.beginPath();ctx.ellipse(X(tx),Y(ty),TS*1.25*sz,TS*1.25*sz*.7,0,0,6.283);ctx.stroke();ctx.setLineDash([])}
@@ -793,9 +793,72 @@ function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delet
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
-let L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
+let decor=[],decoOf=null,L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
+// ---- level layout rules (every builder): hall lengths and wall dressing. See the design bible's "Level layout rules".
+const LAYOUT={HALL_MIN:10,HALL_MAX:30,DECO_MIN:10,DECO_MAX:12,DECO_RUN:6};
+// a hall's length: the longest walk (in tiles) between two of its doorways, through its own floor. Arches over a drop don't count as doorways.
+function hallLen(L,ri){const r=L.rooms[ri],rs=r[7],inH=(x,y)=>rs.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h),ends=[];
+  for(const[x,y,w,hz,st]of L.doors){if(st==='arch')continue;const t=[];for(let q=0;q<w;q++){const dx=hz?x+q:x,dy=hz?y:y+q;for(const[ax,ay]of hz?[[dx,dy-1],[dx,dy+1]]:[[dx-1,dy],[dx+1,dy]])if(inH(ax,ay))t.push([ax,ay])}if(t.length)ends.push(t)}
+  if(ends.length<2)return null;let best=0;
+  for(let a=0;a<ends.length;a++){const D=new Map(),q=[];for(const[x,y]of ends[a]){D.set(x+','+y,1);q.push([x,y])}
+    for(let i=0;i<q.length;i++){const[x,y]=q[i],d=D.get(x+','+y);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,kk=nx+','+ny;if(!inH(nx,ny)||D.has(kk))continue;D.set(kk,d+1);q.push([nx,ny])}}
+    for(let b=0;b<ends.length;b++)if(b!==a){let m=1e9;for(const[x,y]of ends[b])m=Math.min(m,D.get(x+','+y)||1e9);if(m<1e9)best=Math.max(best,m)}}
+  return best}
+// Stretch an authored layout so every hall is at least HALL_MIN long: cut across the short hall and push everything on one side of it
+// (rooms, doors, stairs, piles) outward; halls that cross the cut line along the push stretch with it (they're the slack), nothing else may.
+// Records the move in L.map(x,y) -> [x,y] so hand-placed coordinates (furniture, test spots) follow their room.
+function fitLayout(L){const moves=[];L.map=(x,y)=>{for(const m of moves)[x,y]=m(x,y);return[x,y]};L.notes=[];
+  for(let ri=0;ri<L.rooms.length;ri++){const R=L.rooms[ri];if(R[2]!=='hall')continue;const len=hallLen(L,ri);if(len==null||len>=LAYOUT.HALL_MIN)continue;
+    const k=LAYOUT.HALL_MIN-len,[hx,hy,hw,hh]=R[7].reduce((a,b)=>a[2]*a[3]>=b[2]*b[3]?a:b),ax=hw>=hh?0:1;let done=null;
+    // try each cut through the hall's interior, pushing either way; keep the one that moves the least floor
+    for(const s of[1,-1])for(let c=(ax?hy:hx)+1;c<(ax?hy+hh:hx+hw);c++){const t=tryStretch(L,ri,ax,c,s,k);if(t&&(!done||t.moved<done.moved))done=t}
+    if(!done){L.notes.push(`${R[0]}: ${len} tiles, under ${LAYOUT.HALL_MIN}; no clean way to stretch it`);continue}
+    done.apply();moves.push(done.map);L.notes.push(`${R[0]}: ${len} -> ${hallLen(L,ri)} tiles`)}
+  // and the other end: a straight run past HALL_MAX needs something to break it (a bend, a room, or openings along it)
+  for(const R of L.rooms){if(R[2]!=='hall')continue;for(const[x,y,w,h]of R[7]){const run=Math.max(w,h);if(run<=LAYOUT.HALL_MAX)continue;
+    const op=L.doors.filter(([dx,dy,dw,hz])=>hz?dx>=x-1&&dx<x+w+1&&(dy===y-1||dy===y+h):dy>=y-1&&dy<y+h+1&&(dx===x-1||dx===x+w)).length;
+    if(op*LAYOUT.HALL_MAX<run)L.notes.push(`${R[0]}: straight run of ${run} tiles with ${op} openings; break it every ${LAYOUT.HALL_MAX}`)}}
+  // openings along a hall wall (arches over a drop) stay evenly spaced after a stretch: each centred in an equal share of the wall
+  for(const R of L.rooms){if(R[2]!=='hall')continue;for(const[x,y,w,h]of R[7]){const ar=L.doors.filter(d=>d[4]==='arch'&&d[3]&&d[1]===y-1&&d[0]>=x&&d[0]<x+w);if(ar.length<2)continue;
+    ar.sort((a,b)=>a[0]-b[0]).forEach((d,i)=>{d[0]=Math.round(x+w*(i+.5)/ar.length-d[2]/2)})}}
+  let mx=0;for(const R of L.rooms)for(const[x,y,w,h]of R[7])mx=Math.max(mx,x+w);L.W=Math.max(L.W,mx+3)}
+function tryStretch(L,hi,ax,c,s,k){// ax 0: cut is the vertical line x=c, 1: horizontal y=c. s>0 moves everything at >=c by +k, s<0 everything below c by -k.
+  const P=(x,y)=>ax?y:x,lo=(r)=>ax?r[1]:r[0],sz=r=>ax?r[3]:r[2],inS=v=>s>0?v>=c:v<c,
+    side=r=>{const a=lo(r),b=a+sz(r);return s>0?(a>=c?1:b<=c?0:2):(b<=c?1:a>=c?0:2)};// 1 moves, 0 stays, 2 straddles the cut
+  const rects=[];L.rooms.forEach((R,ri)=>R[7].forEach((r,j)=>rects.push({ri,j,r,hall:R[2]==='hall',sd:side(r)})));
+  const near=(a,b,m)=>a[0]-m<b[0]+b[2]&&b[0]-m<a[0]+a[2]&&a[1]-m<b[1]+b[3]&&b[1]-m<a[1]+a[3];
+  const doorRects=L.doors.map(([x,y,w,hz])=>{const t=hz?[x,y-1,w,3]:[x-1,y,3,w];return rects.filter(o=>near(o.r,t,0))});
+  const across=o=>o.sd===2&&o.hall&&(ax?o.r[3]>o.r[2]:o.r[2]>o.r[3]);// a hall running along the push: it can stretch
+  const st=rects.filter(o=>o.ri===hi&&o.sd===2);if(!st.length)return null;const mv=new Set(),el=new Set(st),q=[...st];
+  const link=o=>{const out=[];for(const p of rects)if(p!==o&&p.ri===o.ri&&near(p.r,o.r,1)&&(near(p.r,o.r,0)||true)&&touch(p.r,o.r))out.push(p);doorRects.forEach((g,di)=>{if(g.includes(o))for(const p of g)if(p!==o)out.push({p,di})});return out};
+  const touch=(a,b)=>{const ox=Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]),oy=Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]);return(ox>=0&&oy>0)||(oy>=0&&ox>0)};
+  while(q.length){const o=q.shift(),isEl=el.has(o);for(const e of link(o)){const p=e.p||e,di=e.p?e.di:-1;
+      if(isEl&&di>=0){const[x,y]=L.doors[di];if(!inS(P(x,y)))continue}// from a stretching hall, only follow doors on the moving side
+      if(isEl&&di<0&&p.sd!==1&&!across(p))continue;
+      if(mv.has(p)||el.has(p))continue;
+      if(p.sd===1){mv.add(p);q.push(p)}else if(across(p)){el.add(p);q.push(p)}else if(isEl&&p.sd===0)continue;else return null}}
+  if(!mv.size)return null;
+  // nothing that moves may land on, or against, anything that stays
+  const sh=r=>ax?[r[0],r[1]+s*k,r[2],r[3]]:[r[0]+s*k,r[1],r[2],r[3]];
+  for(const o of mv)for(const p of rects)if(!mv.has(p)&&!el.has(p)&&p.ri!==o.ri&&near(sh(o.r),p.r,1))return null;
+  if(s<0)for(const o of mv)if(lo(o.r)-k<2)return null;
+  // the point map: on a moving room (or its walls) -> moves; on a stretching hall -> moves if on the moving side; else stays
+  const has=(r,x,y,m)=>x>=r[0]-m&&x<r[0]+r[2]+m&&y>=r[1]-m&&y<r[1]+r[3]+m;
+  const map=(x,y)=>{let f=null;for(const m of[0,1]){for(const o of mv)if(has(o.r,x,y,m)){f=1;break}if(f==null)for(const o of el)if(has(o.r,x,y,m)){f=inS(P(x,y))?1:0;break}
+      if(f==null)for(const o of rects)if(!mv.has(o)&&!el.has(o)&&has(o.r,x,y,m)){f=0;break}if(f!=null)break}
+    if(f==null)f=0;return f?(ax?[x,y+s*k]:[x+s*k,y]):[x,y]};
+  const grow=r=>{const a=lo(r);if(ax){if(s<0)r[1]-=k;r[3]+=k}else{if(s<0)r[0]-=k;r[2]+=k}};
+  let moved=0;for(const o of mv)moved+=o.r[2]*o.r[3];
+  const apply=()=>{const mr=r=>{const[x,y]=map(r[0],r[1]);r[0]=x;r[1]=y};
+    for(const d of L.doors){const[x,y]=map(d[0]+(d[3]?0:0),d[1]);d[0]=x;d[1]=y}
+    for(const sd of L.stairs)mr(sd);for(const p of L.piles){const[x,y]=map(p[0],p[1]);for(const row of p[2]){const[a,b]=map(row[0],row[1]);row[0]=a;row[1]=b}p[0]=x;p[1]=y}
+    if(L.drop){const r=L.drop;if(side(r)===2)grow(r);else mr(r)}
+    for(const g of Object.values(L.grand||{}))if(Array.isArray(g))for(const r of g)mr(r);
+    for(const key of['start','supply']){const[x,y]=map(Math.floor(L[key][0]),Math.floor(L[key][1]));L[key]=[x+L[key][0]%1,y+L[key][1]%1]}
+    for(const o of mv)mr(o.r);for(const o of el)grow(o.r)};
+  return{moved,map,apply}}
 const L1={
  W:152,H:150,start:[82.5,138.3],supply:[66.5,136.5],
  // id, name, kind (hall|room), wall grade, role (for the fill later), wing, rot ring (0 none .. 3 heart), rects [x,y,w,h]
@@ -837,16 +900,20 @@ const L1={
  drop:[38,54,70,2],
  // furniture piled against a door: door x, door y, rows of [x,y,len]
  piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[14,69,[[12,70,8],[13,71,6]]]]};
+fitLayout(L1);
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
 const L1FLOOR={great:'inlaid',corr:'run',vest:'run',hallW:'run',yard:'cobble',spineS:'run',junction:'run',spineN:'run',serv:'run',scullery:'slate',larder:'dirt',servants:'plank',laundry:'drain',stores:'boards',hallE:'run',post:'cobble',hallNE:'run',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'checker',sacristy:'boards'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
-window.__CH=()=>chands;window.__L1=()=>({cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
+window.__CH=()=>chands;window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
 // ---------- columns & floor supports: the room-aware planner every builder uses (Level 1 now, the general builder later) ----------
 // rooms: [{i,id,kind:'room'|'hall',g:grade,wing,rects,H}], room: Int16Array tile->room index, keep: [[x,y]] spots to leave clear (start, supply).
 // Needs solid/wallH/lvl/stair/doors/hearths built and the fixed furniture placed. Fills L1C/colAt and marks the tiles solid 7.
   // ---- columns and floor supports, laid out to suit each room. Footprints are square (1x1 posts .. 4x4 supports); big supports only in the big halls,
   // free-standing posts in mid-sized rooms, engaged pilasters along hall walls (off the route). Nothing ever overlaps another in the 3/4 view:
   // either a clear tile between them side by side, or the lower one's full drawn height (+1) between them. They never hide a doorway, hearth or stair.
+// Projection (design bible): the camera faces due north, square on, and the ground and heights both draw 1:1 (a tile of depth = a tile on
+// screen, a tile of height = a tile up). So a horizontal surface shows at its real depth: a round top or foot is a circle, not a flat oval.
+const TOP_DEPTH=1;
 const BROKEN_COLS=0;// share of columns that have snapped (stump + fallen section); off for now, was .2
 function placeSupports(rooms,room,keep){L1C=[];colAt=new Int16Array(N).fill(-1);
 const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,y)=>{if(x>=0&&y>=0&&x<W&&y<H)dc[x+y*W]=1};
@@ -910,6 +977,191 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
     const spot=cand.find(([x,y])=>ok(x,y));
     if(spot){const[x,y]=spot;S.fall={x,y,w:fw,h:fh,D,len,horiz};for(let b=0;b<fh;b++)for(let a=0;a<fw;a++){const k=x+a+(y+b)*W;solid[k]=7;wallH[k]=D*.8;colAt[k]=n}}
     else for(let q=0;q<6+Math.floor(Math.random()*6);q++){const a=Math.random()*6.283,rr=S.s/2+.25+Math.random()*.6,x=S.x+S.s/2+Math.cos(a)*rr,y=S.y+S.s/2+Math.sin(a)*rr*.85,k=Math.floor(x)+Math.floor(y)*W;if(solid[k]||lvl[k]||stair[k])continue;S.rub.push({x,y,l:.07+Math.random()*.12,r:.05+Math.random()*.06,a:Math.random()*3.14,chip:1})}}}
+// ---- wall dressing (every builder): blank north walls get one piece per DECO_MIN..DECO_MAX tiles, each centred in an equal share of its run
+// of plain wall (runs end at doors, arches, hearths and pilasters), so pairs mirror like the columns. Outer walls get windows; inside walls get
+// what the room would have had: sconces and banners in the halls, shields in the guard wing, tapestries and icons in the chapel, paintings in the
+// house. Nothing goes on a wall a column stands in front of (3/4 view), above a stair or raised floor, or on a wall too low to read.
+function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={window:3,sconce:1,banner:1,tapestry:2,painting:3,shield:1,niche:2,roundel:1};
+  const kinds=r=>r.kind==='hall'?['niche','sconce','banner']:r.wing==='guard'?['shield','niche','sconce','banner']:r.wing==='chapel'?['tapestry','niche','painting','sconce']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting','sconce']:['painting','niche','sconce'];
+  const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
+  const open=(x,wy)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||solid[f]||lvl[f]||stair[f]||(doorMask&&doorMask[k]))return false;
+    for(let b=0;b<9;b++){const q=x+(wy+1+b)*W;if(q>=N)break;if(solid[q]===7&&(wallH[q]||4)>b+2.2)return false}return true};// a column this close draws over the piece
+  // how far what's drawn at tile (x,wy) reaches past its tile into the wall run beside it: a fireplace's mantel, a doorway's jamb sconces
+  const reach=(x,wy)=>{const k=x+wy*W;if(solid[k]===6)return .25;if(doorMask&&doorMask[k]){const d=doors.find(d=>d.horiz&&d.y===wy&&x>=d.x&&x<d.x+d.w);return d&&d.st!=='arch'?.6:0}return 0};
+  for(const r of rooms){const ks=kinds(r),k0=Math.floor(Math.random()*ks.length);
+    for(const[rx,ry,rw]of r.rects){const wy=ry-1,ax=rx+rw/2,cand=[],runs=[];let s0=-1;
+      for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
+        // the run's ends are the edges you see: the room's corner, or the far edge of the fireplace / doorway / pilaster that ends it
+        const a=s0+(s0>rx?reach(s0-1,wy):0),b=x-(x<rx+rw?reach(x,wy):0),L=b-a,t0=s0,t1=x;s0=-1;if(L<LAYOUT.DECO_RUN)continue;
+        const n=Math.max(1,Math.round(L/((LAYOUT.DECO_MIN+LAYOUT.DECO_MAX)/2)));
+        for(let i=0;i<n;i++)cand.push({c:a+L*(i+.5)/n,share:L/n,t0,t1,outer:(wallH[t0+wy*W]||0)>=GRADE.outer-.01});
+        runs.push({a,b,t0,t1})}
+      // pieces the same distance from the room's axis are a matching pair: same kind, same look
+      const offs=[...new Set(cand.map(o=>Math.round(Math.abs(o.c-ax))))].sort((a,b)=>a-b);
+      for(const o of cand){const g=offs.indexOf(Math.round(Math.abs(o.c-ax)));let kind=o.orn?'roundel':o.outer?'window':null;
+        // the room's kind for this pair, or the next one down that leaves a tile of wall either side in its share
+        for(let q=0;q<ks.length&&!kind;q++){const kk=ks[(k0+g+q)%ks.length];if(KW[kk]+1<=o.share)kind=kk}if(!kind)continue;
+        if(kind==='window'&&o.share<5)continue;const big=kind==='painting'&&r.g==='arena'&&o.share>=6.5,w=kind==='window'?4:big?5:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
+        if(i0<o.t0||i1>o.t1)continue;let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;
+        const v=(g*7+r.i*3)%4,d={kind,x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
+        for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}
+      // then the stretches left over: any 3.5+ tiles of bare wall between a piece and the next piece or the run's end gets a carved roundel, centred
+      // (the same on both sides of a pair, since the pieces mirror)
+      for(const u of runs){const ps=decor.filter(d=>d.y===wy&&d.room===r.i&&d.x>=u.a-1e-6&&d.x+d.w<=u.b+1e-6).sort((p,q)=>p.x-q.x),E=[u.a,...ps.flatMap(d=>[d.x,d.x+d.w]),u.b];
+        for(let i=0;i+1<E.length;i+=2){const fa=E[i],fb=E[i+1];if(fb-fa<3.5)continue;const c=(fa+fb)/2,x0=c-.5,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+1-1e-6);if(decoOf[i0+wy*W]>=0||decoOf[i1-1+wy*W]>=0)continue;
+          const d={kind:'roundel',x:x0,y:wy,w:1,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.rim,wing:r.wing,v:0,lit:false,room:r.i};for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}}}}}
+// Wall pieces are painted once, in their own colours, into a cached image and aged there (grime, drip stains, dust, chips); each frame the cache
+// is laid on the wall tinted like the wall: greyed and pulled to the wall's dark blue in the dark, its own colours coming back only in firelight.
+// So nothing stands out from the stone it hangs on. Drawn whole once its last wall tile (i, d.y) is drawn, clipped to the face it hangs on.
+function drawDeco(d,i,x,top,yb){const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,cx=d.x+d.w/2;if(!faceSeen(cx,wy))return;
+  const lx=cx<(LX||0)?1:0,cut=d.kind==='window'||d.kind==='niche',key=u+'|'+(d.kind==='niche'||d.kind==='roundel'?lx:0);
+  if(!d.img||d.key!==key){d.key=key;d.img=decoArt(d,u,lx)}const c=d.img;
+  // one light model (design bible): the darkness veil and flame warmth from wallLight at the piece's own foot and height, like propTone
+  const L=wallLight(cx,wy,d.zm||2),B=1-(1-L[0])*.88,Wm=Math.min(.42,L[1]),T=drawDeco.t||(drawDeco.t=document.createElement('canvas'));
+  if(T.width<c.width||T.height<c.height){T.width=Math.max(T.width,c.width);T.height=Math.max(T.height,c.height)}const g=T.getContext('2d');
+  g.globalCompositeOperation='copy';g.drawImage(c,0,0);
+  // propTone's order: what isn't the walls' stone first takes the cold blue cast (burnt off by flame warmth), then the veil, then the warmth
+  if(!cut&&d.kind!=='roundel'){g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*.6).toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}
+  g.globalCompositeOperation='source-atop';const hid=!faceSeen(d.x+.15,wy)||!faceSeen(d.x+d.w-.15,wy);g.fillStyle=`rgba(0,1,6,${(hid?.9:1-B).toFixed(3)})`;g.fillRect(0,0,c.width,c.height);/* the veil laid on the piece only (soft shadows stay dark); a face partly out of sight goes dark, as shadeWall does */
+  if(Wm>.01){g.fillStyle=`rgba(255,150,70,${Wm.toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}g.globalCompositeOperation='source-over';
+  const fTop=top+TS,xl=X(Math.floor(d.x+1e-6)),ox=Math.round(X(d.x)-4*u),oy=Math.round(yb-c.height);ctx.save();ctx.beginPath();ctx.rect(xl,fTop,x+TS-xl,yb-fTop);ctx.clip();
+  const paint=()=>ctx.drawImage(T,0,0,c.width,c.height,ox,oy,c.width,c.height);paint();
+  // and like every prop: rimLight, as one shape: a rim on the edges facing the light, a silhouette when backlit. Openings cut into the wall are the wall: no rim
+  if(!cut)rimLight(cx,wy+.05,d.zm||2,ox,oy,c.width,c.height,paint,{seen:true});
+  if(d.kind==='window'&&d.panes&&!hid){// dark old glass catches the flame: each pane where the light would mirror toward you, broken up pane by pane
+    const Lt=[[LX,LY,jets.length?1:.55]];for(const l of lastLs)if(l[4]&&l[4][0]==='2'&&l[4][4]==='1'&&l[3]>.2&&l[2]>1.2&&l[1]>wy-.2)Lt.push([l[0],l[1],Math.min(1,l[3])]);const x0=ox+4*u;ctx.globalCompositeOperation='lighter';
+    d.panes.forEach(([px,pz,pw,ph],n)=>{const wx=d.x+(px+pw/2)/16,wz=(pz+ph/2)/16;let a=0,gx=0;
+      // a flame D tiles out from the glass, about a tile up, mirrors toward the camera about (1 + D) tiles up the glass: close fire lights the low
+      // panes and the glint climbs as it backs off; panes near the flame also pick up its glow whatever the angle
+      for(const[lx,ly,s]of Lt){const D=Math.max(0,ly-wy),dx=lx-wx;if(D>9||ly<wy-.2)continue;const spec=Math.exp(-((dx/(.35+D*.1))**2)-(((wz-(1+D))/.9)**2)),
+        prox=1/(1+(dx*dx+D*D+(wz-1)**2)*.35),g=s*(1-D/9)*(spec*.75+prox*.45);if(g>a){a=g;gx=dx}}
+      const wav=Math.sin(n*12.9898)*43758.5453%1,wob=(.3+.7*Math.abs(wav))*(.85+.15*Math.sin(t*.9+n)),A=Math.min(.75,a*wob*1.4);if(A<.03)return;/* old wavy glass: only some panes catch it */const X0=Math.round(x0+px*u),Y0=Math.round(yb-(pz+ph)*u);
+      ctx.fillStyle=`rgba(255,150,70,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+u,Y0,Math.round((pw-1)*u),Math.round((ph-1)*u));
+      const sx=Math.max(1,Math.min(pw-2,Math.round(pw/2+gx*3)));ctx.fillStyle=`rgba(255,210,140,${A.toFixed(3)})`;ctx.fillRect(X0+sx*u,Y0+u,u,u);ctx.fillRect(X0+(sx-1)*u,Y0+2*u,u,u);ctx.fillStyle=`rgba(255,190,110,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+(sx-1)*u,Y0+3*u,u,u)});/* a short streak */
+    ctx.globalCompositeOperation='source-over'}
+  if(d.kind==='sconce'&&d.lit){const x0=ox+4*u,a=4,z=24;ctx.globalCompositeOperation='lighter';// the flame isn't aged or tinted: it's the light
+    ctx.fillStyle='#ffb060';ctx.fillRect(Math.round(x0+(a+8)*u),Math.round(yb-(z+15)*u),4*u,u);
+    for(let q=0;q<4;q++){const hgt=5+Math.round(2.5*Math.sin(t*9+q*1.9))+(q===1||q===2?3:0),xx=a+8+q;for(let r=0;r<hgt;r++){const k=r/hgt;ctx.fillStyle=`rgba(${k<.35?'255,235,160':k<.7?'255,150,50':'220,70,30'},${(.9-k*.55).toFixed(2)})`;ctx.fillRect(Math.round(x0+(xx+Math.sin(t*11+q+r*.7)*.7)*u),Math.round(yb-(z+15+r)*u),u,u)}}}
+  ctx.restore()}
+function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.ceil((d.w*16+8)*u);c.height=Math.ceil((d.h*16+2)*u);const ctx=c.getContext('2d'),x0=4*u,yb=c.height,
+    sc=(col,m)=>{const k=(m||1);return`rgb(${Math.min(255,col[0]*k)|0},${Math.min(255,col[1]*k)|0},${Math.min(255,col[2]*k)|0})`},
+    R=(a,z,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x0+a*u),Math.round(yb-(z+h)*u),Math.round(w*u),Math.round(h*u))},
+    hs=n=>{let a=((Math.round(d.x*2)*73856093^d.y*19349663^n*83492791)>>>0);a^=a>>>13;a=Math.imul(a,1274126177)>>>0;return(a>>>8)/16777216},
+    topZ=Math.floor(d.h*16)-6,IRON=[34,32,44],STONE2=[30,33,62],GILT=[96,74,40],rot=d.rot;
+  if(!WALLT)buildWallTex();const wallPat=(()=>{const p=ctx.createPattern(WALLT,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,x0-d.x*16*u,yb-(d.y+1)*16*u]))}catch(e){}return p})();// the wall's own masonry, lined up with the wall
+  // cloth hangs from zt in columns; each column's hem is cut by the shape (swallowtail) plus ragged bites that deepen with the rot
+  const cloth=(a,zt,w,len,cl,notch)=>{for(let q=0;q<w;q++){const cut=Math.max(0,notch-Math.abs(q-(w-1)/2)*notch/2.5|0)+Math.floor(hs(q+7)*(1+rot*1.4));R(a+q,zt-len+cut,1,len-cut,sc(cl,q%3===1?.72:q%3===2?1.08:1))}};
+  if(d.kind==='window'){// a tall pointed recess cut deep into the wall (4 or 6 tiles across: the walls' ashlar is 2 tiles a block), seen square on.
+    // At its back the window: two tall narrow lights with cusped heads, a heavy mullion between them, a quatrefoil above, a low transom; dark smoked
+    // glass in leaded panes (glints from the flame are added live, see drawDeco; panes recorded in d.panes). The recess floor shows from above
+    // inside, the sill stone projects below. All of it the wall's own stone.
+    const Wd=d.w*16,C=Wd/2,big6=d.w>=6,zb0=16,S=5,zb=zb0+S,eW=C-3,eRise=eW*1.3,eTop=topZ-3,zsE=eTop-eRise,ec=(eRise*eRise-eW*eW)/(2*eW),
+      emb=z=>{if(z<zb0)return -1;if(z<=zsE)return eW;const dz=z-zsE,x=-ec+Math.sqrt(Math.max(0,(eW+ec)**2-dz*dz));return x>0?x:-1},
+      mw=6,lw=(2*eW-10-mw)/2,lc=mw/2+lw/2,lh=lw/2,zl=zsE,lr=lh*1.5,lcc=(lr*lr-lh*lh)/(2*lh),
+      inLight=(x,z)=>{const dx=Math.abs(Math.abs(x)-lc);if(z<zb||dx>lh)return false;if(z<=zl)return true;const dz=z-zl;if(dx>-lcc+Math.sqrt(Math.max(0,(lh+lcc)**2-dz*dz)))return false;
+        return !(Math.hypot(dx-lh,dz-lr*.42)<lh*.55)},// cusps nip the head into a trefoil
+      qR=Math.min(11,eW*.34),qz=zl+lr+qR-3,inQuat=(x,z)=>{const pz=z+.5-qz;if(Math.hypot(x,pz)>qR)return false;return[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>Math.hypot(x-a*qR*.45,pz-b*qR*.45)<qR*.55)},
+      trZ=zb+Math.round((zl-zb)*.3),glass=(x,z)=>(inLight(x+.5,z)&&z!==trZ&&z!==trZ+1)||inQuat(x+.5,z);
+    const band=(z,x0u,x1u,dark)=>{if(x1u<=x0u)return;const X0=Math.round(x0+(C+x0u)*u),Y0=Math.round(yb-(z+1)*u),W2=Math.max(1,Math.round((x1u-x0u)*u));ctx.fillStyle=wallPat;ctx.fillRect(X0,Y0,W2,u);ctx.fillStyle=dark<0?`rgba(120,136,210,${(-dark).toFixed(3)})`:`rgba(0,1,8,${dark.toFixed(3)})`;ctx.fillRect(X0,Y0,W2,u)};// dark<0: a face turned up to the light
+    const px=(x,z,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)};
+    d.panes=[];const pw=Math.ceil(lw/3),ph=9;
+    for(let z=zb0;z<=eTop+1;z++){const e=emb(z);if(e<0)continue;
+      for(let q=Math.floor(-e);q<Math.ceil(e);q++){const x=q;
+        if(z>=zb&&glass(x,z)){const f=(z-zb)/(qz+qR-zb),lx2=Math.abs(x+.5)-mw/2,pan=((Math.floor(lx2/pw)*7+Math.floor((z-zb)/ph)*13+(x<0?3:0))%5)/5,lead=(Math.floor(lx2)%pw===0)||((z-zb)%ph===0);
+          ctx.fillStyle=lead?'#040506':`rgb(${9+pan*4|0},${13+pan*4+f*4|0},${17+pan*5+f*10|0})`;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)}
+        else{const edge=e-Math.abs(x+.5)<3;band(z,x,x+1,z<zb?-.1+Math.min(2,Math.floor((z-zb0)/S*3))*.12:edge?.55:.28)}}// the recess: its sides darkest, its back (the window's stone) a little lit
+      if(z>=zb0){px(-e,z,'rgba(150,165,230,.3)');px(e-1,z,'rgba(150,165,230,.3)');if(z>zsE&&Math.floor(z)%5===0){px(-e+1,z,'rgba(0,0,6,.5)');px(e-2,z,'rgba(0,0,6,.5)')}}}// the arris of the recess and its voussoir joints
+    // the mullion and the light openings: chamfered edges that catch a line of light, a dark arris inside each light
+    for(let z=zb;z<qz+qR+1;z++)for(let x=-C;x<C;x++){const g=glass(x,z);if(!g)continue;if(!glass(x-1,z))px(x-1,z,'rgba(150,165,230,.32)');if(!glass(x+1,z))px(x+1,z,'rgba(0,0,6,.6)');if(!glass(x,z+1))px(x,z+1,'rgba(0,0,6,.5)')}
+    for(let z=zb;z<zl+lr;z+=ph)for(const sd of[-1,1])for(let x=0;x<lw;x+=pw){const X=sd<0?-mw/2-lw+x:mw/2+x;let n=0;for(let b=0;b<ph;b++)for(let a=0;a<pw;a++)if(glass(X+a,z+b))n++;if(n>=pw*ph/2)d.panes.push([C+X,z,pw,ph])}
+    for(let z=qz-qR;z<qz+qR;z+=6)for(let x=-qR;x<qR;x+=6){let n=0;for(let b=0;b<6;b++)for(let a=0;a<6;a++)if(inQuat(x+a+.5,z+b))n++;if(n>=18)d.panes.push([C+x,z,6,6])}
+    // the moon behind: a faint cold sheen down the glass, brightest at the top
+    for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${(.05+f*.12).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
+    if(rot>=2)for(let q=0;q<1+rot;q++){const p=d.panes[Math.floor(hs(q)*d.panes.length)];if(p)R(p[0]+1,p[1]+1,p[2]-1,p[3]-1,'#010102')}// broken panes
+    // the sill stone projecting out below the recess: its top seen from above, its front face, its shadow on the wall; moss with the rot
+    R(C-eW-2,zb0-3,eW*2+4,3,'rgba(150,165,230,.16)');for(let z=zb0-3;z<zb0;z++)band(z,-eW-2,eW+2,-.16);
+    for(let z=zb0-6;z<zb0-3;z++)band(z,-eW-2,eW+2,.45);R(C-eW-2,zb0-8,eW*2+4,2,'rgba(0,0,8,.4)');
+    if(rot>=1)for(let q=0;q<6+rot*5;q++)R(C-eW-1+Math.floor(hs(q+60)*(eW*2+2)),zb0-3+Math.floor(hs(q+70)*3),1+(q%2),1,`rgba(60,80,40,${(.35+rot*.1).toFixed(2)})`)}
+  else if(d.kind==='niche'){// a niche cut deep into the wall under a plain pointed head: a shelf you look down onto, and on it an urn, a worn saint, or nothing
+    const C=16,zb=22,zs=zb+18,O=[10,7],pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,ST=[40,46,96];
+    const row=(z,x0u,x1u,col)=>{if(x1u>x0u){ctx.fillStyle=col;ctx.fillRect(Math.round(x0+(C+x0u)*u),Math.round(yb-(z+1)*u),Math.max(1,Math.round((x1u-x0u)*u)),u)}};
+    for(let z=zb;z<zs+O[0]*1.74+1;z++){const a0=pa(O[0],z),a1=pa(O[1],z);if(a0<0)continue;const soff=z>zs;
+      row(z,-a0,a0,sc(soff?[14,16,34]:lx?[44,50,100]:[16,18,40]));if(!soff)row(z,Math.max(0,a1),a0,sc(lx?[16,18,40]:[44,50,100]));
+      if(a1>0)row(z,-a1,a1,sc([16,18,36],1+(z-zb)/60));row(z,-a0,-a0+1,sc([10,10,22]))}
+    R(C-O[0],zb-6,O[0]*2,6,sc(ST,1.25));R(C-O[1],zb-2,O[1]*2,2,sc(ST,.9));R(C-O[0]-1,zb-8,O[0]*2+2,2,sc(ST,.55));R(C-O[0]-1,zb-10,O[0]*2+2,2,'rgba(0,0,8,.4)');// shelf
+    if(d.v===1){R(C-3,zb-3,6,2,sc([60,50,44]));R(C-4,zb-1,8,6,sc([96,76,58]));R(C-4,zb+4,8,1,sc([140,112,80]));R(C-2,zb+5,4,3,sc([80,62,48]));R(C-3,zb+8,6,1,sc([110,86,64]))}// an urn
+    else if(d.v===2){const SC=[70,74,104];R(C-3,zb-3,6,13,sc(SC));R(C-2,zb+10,4,4,sc(SC,1.1));R(C-3,zb-3,1,13,sc(SC,1.3));R(C+2,zb-3,1,13,sc(SC,.6));if(rot>=2)R(C-2,zb+10,4,4,sc([16,18,36]))}// a saint, headless with the rot
+    else if(rot>=1){ctx.strokeStyle='rgba(200,200,210,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0+(C-O[1])*u,yb-(zs+4)*u);ctx.lineTo(x0+(C+2)*u,yb-(zb+4)*u);ctx.moveTo(x0+(C+O[1])*u,yb-(zs+2)*u);ctx.lineTo(x0+(C-1)*u,yb-(zb+6)*u);ctx.stroke()}}// cobweb
+  else if(d.kind==='roundel'){// a carved roundel standing proud of the wall: a moulded ring (lit on the side toward the light), a sunk field, a quatrefoil
+    // carved in relief on it; it throws a crescent of shadow on the wall away from the light
+    const cx=8,cz=Math.min(topZ-12,44),r0=7,ST=[40,46,98],sx=lx?-1:1;
+    for(let z=-9;z<=9;z++)for(let q=-9;q<=9;q++){const px=q+.5,pz=z+.5,dd=Math.hypot(px,pz),ds=Math.hypot(px+sx*1.2,pz+1.2);let col=null;
+      const lit=(px*-sx+pz)/Math.max(1,dd);// +1 on the lit edge
+      if(dd<=r0){if(dd>r0-2)col=sc(ST,1+lit*.45);else if(dd>r0-2.8)col=sc(ST,.45);else{const lobe=Math.min(...[[0,2],[0,-2],[2,0],[-2,0]].map(([a,b])=>Math.hypot(px-a,pz-b)));
+          col=lobe<1.7?sc(ST,1.05+lit*.25):lobe<2.3?sc(ST,.5+(lit>0?.0:.15)):sc(ST,.72)}}
+      else if(ds<=r0)col='rgba(0,0,8,.45)';
+      if(col){ctx.fillStyle=col;ctx.fillRect(Math.round(x0+(cx+q)*u),Math.round(yb-(cz+z+1)*u),u,u)}}
+    if(rot>=2){R(cx+2,cz-6,2,3,sc([14,16,32]));R(cx+3,cz-3,1,2,sc([14,16,32]))}}
+  else if(d.kind==='sconce'){// an iron sconce: backplate with a ring, bracket arm, a cup and a torch of bound rushes; a few still burn low
+    const a=4,z=24;R(a+2,z-8,4,16,sc(IRON));R(a+2,z+7,4,1,sc([84,84,112]));R(a+3,z-6,2,2,sc([18,16,24]));R(a+3,z+3,2,2,sc([18,16,24]));
+    R(a+6,z-1,3,2,sc(IRON));R(a+8,z,2,2,sc(IRON));R(a+7,z+2,6,3,sc(IRON,1.15));R(a+7,z+4,6,1,sc([84,84,112]));
+    R(a+8,z+5,4,9,sc([82,54,32]));R(a+8,z+5,1,9,sc([110,76,44]));R(a+8,z+8,4,1,sc([40,26,18]));R(a+8,z+11,4,1,sc([40,26,18]));
+    if(d.lit)R(a+8,z+14,4,1,sc([150,90,40]));
+    else{R(a+8,z+14,4,2,'#120e14');R(a+9,z+16,2,1,'#0a080c')}}// burnt out: a charred stub
+  else if(d.kind==='banner'){// a hanging banner on a pole: field, a pale device, swallowtail hem, torn with the rot
+    const zt=Math.min(topZ,58),len=30,a=3,w=10,cl=d.cl;R(a-1,zt,w+2,2,sc(IRON));R(a-2,zt,1,2,sc([70,70,96]));R(a+w+1,zt,1,2,sc([70,70,96]));cloth(a,zt,w,len,cl,5);R(a,zt-4,w,1,sc(cl,1.35));
+    const dev=sc(cl.map(v=>v*.5+70));if(d.v%2){R(a+3,zt-16,4,8,dev);R(a+2,zt-13,6,2,dev)}else{R(a+4,zt-18,2,10,dev);R(a+2,zt-14,6,2,dev)}}
+  else if(d.kind==='tapestry'){// a wide tapestry: border, a dim scene of trees and figures, frayed hem; holes eaten through it with the rot
+    const zt=Math.min(topZ,56),hh=24,a=3,w=26,cl=d.cl;R(a-1,zt,w+2,2,sc(IRON));cloth(a,zt,w,hh,cl.map(v=>v*.75),0);R(a+2,zt-hh+6,w-4,hh-8,sc([52,56,60]));
+    R(a+2,zt-hh+6,w-4,4,sc([40,58,44]));for(let q=0;q<4;q++){const tx=a+4+q*6;R(tx,zt-hh+9,1,5,sc([46,36,28]));R(tx-2,zt-hh+13,5,4,sc([36,62,44]))}
+    R(a+9+d.v,zt-hh+8,2,5,sc([120,100,80]));R(a+9+d.v,zt-hh+13,2,1,sc([150,120,90]));R(a+15-d.v,zt-hh+8,2,4,sc([90,40,40]));
+    for(let q=0;q<rot*2;q++)R(a+3+Math.floor(hs(q+11)*(w-6)),zt-hh+7+Math.floor(hs(q+19)*(hh-11)),2+(q%2),2,'#06070e')}
+  else if(d.kind==='painting'){// a dark old painting in a carved gilt frame (corner cartouches, a crest, beading), hung from a nail; huge in the great rooms;
+    // some have slipped crooked. Dark images: a portrait, a storm over the castle, a group of figures; an icon in the chapel. Craquelure, yellowed
+    // varnish, mould, and with the rot a slash, a sagging corner
+    const big=!!d.big,fw=big?68:40,fh=big?50:30,T=big?7:5,a=(d.w*16-fw)/2,zb=Math.max(16,Math.min(big?24:22,topZ-fh-12)),ct=zb+fh,cw=fw-2*T,ch=fh-2*T,ca=a+T,cz=zb+T,chapel=d.wing==='chapel';
+    const tilt=hs(99)<.4?(hs(98)-.5)*.14:0,nx=x0+(a+fw/2)*u,ny=yb-(ct+(big?10:8))*u;
+    ctx.strokeStyle=sc([44,36,26]);ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(nx,ny);ctx.lineTo(x0+(a+fw*.25)*u,yb-ct*u);ctx.moveTo(nx,ny);ctx.lineTo(x0+(a+fw*.75)*u,yb-ct*u);ctx.stroke();ctx.fillStyle=sc([70,70,84]);ctx.fillRect(Math.round(nx-u),Math.round(ny-u),2*u,2*u);
+    ctx.save();ctx.translate(nx,ny);ctx.rotate(tilt);ctx.translate(-nx,-ny);
+    R(a+2,zb-3,fw,3,'rgba(0,0,8,.5)');R(a+fw,zb-3,2,fh,'rgba(0,0,8,.5)');// cast shadow on the wall
+    const G=(m)=>sc(GILT,m);R(a,zb,fw,fh,G(.8));R(a,ct-1,fw,1,G(1.35));R(a,zb,1,fh,G(1.2));R(a,zb,fw,1,G(.35));R(a+fw-1,zb,1,fh,G(.45));
+    R(a+2,zb+2,fw-4,fh-4,G(.55));R(a+3,zb+3,fw-6,fh-6,G(.85));for(let q=a+4;q<a+fw-4;q+=3){R(q,ct-2,1,1,G(1.3));R(q,zb+2,1,1,G(.7))}for(let z=zb+4;z<ct-4;z+=3){R(a+1,z,1,1,G(1.2));R(a+fw-2,z,1,1,G(.6))}// beading
+    R(ca-1,cz-1,cw+2,ch+2,sc([14,12,10]));
+    for(const[px,pz]of[[a,zb],[a+fw,zb],[a,ct],[a+fw,ct]]){const r=T*.75+1;for(let z=-r;z<=r;z++)for(let q=-r;q<=r;q++){const dd=Math.hypot(q,z);if(dd>r)continue;R(px+q-.5,pz+z-.5,1,1,dd<r*.35?G(.4):(q+z<0?G(.7):G(1.25)))}}// corner cartouches
+    {const r=big?6:4,cx=a+fw/2;for(let z=0;z<=r;z++)for(let q=-r;q<=r;q++){const dd=Math.hypot(q,z);if(dd>r)continue;const rib=Math.abs(Math.atan2(z,q)*5/Math.PI%1-.5)<.18;R(cx+q-.5,ct+z-1,1,1,rib?G(.45):G(1.1))}}// the crest: a carved shell
+    if(chapel){R(ca,cz,cw,ch,sc([58,46,26]));const hr=Math.min(cw,ch)*.22,hx=ca+cw/2,hz=cz+ch*.66;for(let q=0;q<24;q++){const an=q/24*6.283;R(hx+Math.cos(an)*hr-.5,hz+Math.sin(an)*hr-.5,1,1,sc([110,88,40]))}
+      R(hx-hr*.6,hz-hr*.7,hr*1.2,hr*1.3,sc([92,74,62]));R(ca+cw*.25,cz,cw*.5,ch*.45,sc(d.cl,.7));R(hx-.5,cz+1,1,ch*.42,sc(d.cl,1.1))}
+    else if(d.v===1||!big&&d.v===3){for(let z=0;z<ch;z++)R(ca,cz+z,cw,1,sc([16+z*.5,20+z*.4,18+z*.3]));const hx=ca+cw/2;// a portrait out of the dark
+      R(hx-cw*.32,cz,cw*.64,ch*.3,sc([30,16,20]));R(hx-cw*.2,cz+ch*.28,cw*.4,ch*.08,sc([44,22,26]));R(hx-cw*.04,cz+ch*.3,cw*.08,ch*.1,sc([70,56,48]));
+      R(hx-cw*.13,cz+ch*.38,cw*.26,ch*.36,sc([84,66,56]));R(hx-cw*.13,cz+ch*.62,cw*.26,ch*.14,sc([18,14,12]));R(hx-cw*.13,cz+ch*.38,cw*.06,ch*.3,sc([18,14,12]));R(hx+cw*.05,cz+ch*.42,cw*.06,ch*.2,sc([62,48,42]));
+      R(hx-cw*.07,cz+ch*.55,1,1,sc([10,8,8]));R(hx+cw*.04,cz+ch*.55,1,1,sc([10,8,8]))}
+    else if(big&&d.v===2){for(let z=0;z<ch;z++)R(ca,cz+z,cw,1,sc([18+z*.3,18+z*.3,22+z*.4]));R(ca,cz,cw,ch*.25,sc([20,18,16]));// a gathering of figures in a dark hall
+      for(let q=0;q<5;q++){const fx=ca+cw*(.12+q*.18),fh2=ch*(.42+((q*37)%5)*.04);R(fx,cz+ch*.12,cw*.1,fh2,sc([[34,18,20],[20,24,30],[30,26,16],[24,16,26],[18,22,18]][q]));R(fx+cw*.02,cz+ch*.12+fh2,cw*.06,ch*.1,sc([74,60,50]))}}
+    else{for(let z=0;z<ch;z++)R(ca,cz+z,cw,1,z>ch*.42?sc([20+z*.4,26+z*.3,40+z*.4]):sc([16,20,18]));// a storm over the castle
+      R(ca,cz+ch*.3,cw,ch*.14,sc([20,26,24]));R(ca+cw*.1,cz+ch*.32,cw*.3,ch*.16,sc([24,30,28]));R(ca+cw*.5,cz+ch*.34,cw*.35,ch*.2,sc([18,24,24]));
+      const kx=ca+cw*.62;R(kx,cz+ch*.42,cw*.05,ch*.24,sc([10,10,18]));R(kx+cw*.12,cz+ch*.42,cw*.05,ch*.32,sc([10,10,18]));R(kx,cz+ch*.42,cw*.17,ch*.16,sc([10,10,18]));R(kx+cw*.14,cz+ch*.66,1,1,sc([150,120,70]));
+      for(let q=0;q<3;q++)R(ca+cw*(.2+q*.25),cz+ch*(.75+q*.05),cw*.18,1,sc([40,48,66]))}
+    for(let q=0;q<(big?60:24);q++)R(ca+Math.floor(hs(q+200)*cw),cz+Math.floor(hs(q+300)*ch),1,1,'rgba(0,0,0,.35)');// craquelure
+    R(ca,cz,cw,ch,'rgba(70,48,12,.16)');// yellowed varnish
+    if(rot>=1)for(let q=0;q<rot*4;q++)R(ca+Math.floor(hs(q+30)*cw),cz+Math.floor(hs(q+40)*ch),1+(q%2),1,sc([34,44,26]));
+    if(rot>=2){const n=big?24:14;for(let q=0;q<n;q++){R(ca+cw*.15+q*cw*.6/n,cz+ch*.2+q*ch*.55/n,2,1,'#040305');R(ca+cw*.15+q*cw*.6/n,cz+ch*.2+q*ch*.55/n-1,1,1,sc([56,46,40]))}}
+    if(rot>=3){for(let q=0;q<6;q++)R(ca+cw-6+q,cz,6-q,1+q*.6,sc([40,34,30]))}// a corner of canvas peeled down
+    ctx.restore()}
+  else if(d.kind==='shield'){// a heater shield on the wall with two spears crossed behind it
+    const zb=20,a=3;ctx.strokeStyle=sc([70,54,40]);ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(x0+(a)*u,yb-(zb-2)*u);ctx.lineTo(x0+(a+10)*u,yb-(zb+18)*u);ctx.moveTo(x0+(a+10)*u,yb-(zb-2)*u);ctx.lineTo(x0+a*u,yb-(zb+18)*u);ctx.stroke();
+    R(a-1,zb+17,2,2,sc([110,110,130]));R(a+9,zb+17,2,2,sc([110,110,130]));
+    for(let z=0;z<14;z++){const hw=z>=6?5:Math.round(5*Math.sqrt(z/6));R(a+5-hw,zb+z,hw*2,1,sc(z===13?[120,120,140]:d.cl))}R(a+4,zb+1,2,12,sc(d.cl.map(v=>v*.5+60)));R(a+1,zb+8,8,2,sc(d.cl.map(v=>v*.5+60)));
+    if(rot>=1)R(a+6,zb+3+d.v,2,3,sc(STONE2))}
+  // age it: grime blotches, drip stains running down, dust caught on the tops, chips knocked out of the edges
+  ctx.globalCompositeOperation='source-atop';const Wd=c.width/u,Hd=c.height/u;
+  for(let q=0;q<10+rot*4;q++){const px=hs(q+500)*Wd,pz=hs(q+600)*Hd*.8,r=2+hs(q+700)*5;ctx.fillStyle=`rgba(6,6,14,${(.12+hs(q+800)*.16).toFixed(3)})`;ctx.beginPath();ctx.arc(px*u,yb-pz*u,r*u,0,6.283);ctx.fill()}
+  for(let q=0;q<4+rot*2;q++){const px=Math.floor(hs(q+900)*Wd),pz=Hd*(.4+hs(q+950)*.5),len=6+hs(q+990)*18;ctx.fillStyle='rgba(4,4,10,.28)';ctx.fillRect(px*u,yb-pz*u,u,len*u)}
+  for(let q=0;q<18;q++){const px=Math.floor(hs(q+1100)*Wd),pz=Math.floor(hs(q+1200)*Hd);ctx.fillStyle='rgba(150,160,190,.14)';ctx.fillRect(px*u,yb-pz*u,u,u)}
+  ctx.globalCompositeOperation='destination-out';for(let q=0;q<3+rot*2;q++){const px=Math.floor(hs(q+1300)*Wd),pz=Math.floor(hs(q+1400)*Hd);ctx.fillRect(px*u,yb-pz*u,u*(1+(q%2)),u)}
+  ctx.globalCompositeOperation='source-over';
+  {const A=ctx.getImageData(0,0,c.width,c.height).data;let y0=-1,y1=-1;for(let y=0;y<c.height&&y0<0;y++)for(let x=0;x<c.width;x++)if(A[(y*c.width+x)*4+3]>128){y0=y;break}
+   for(let y=c.height-1;y>=0&&y1<0;y--)for(let x=0;x<c.width;x++)if(A[(y*c.width+x)*4+3]>128){y1=y;break}d.zm=y0<0?2:(c.height-(y0+y1)/2)/(16*u)}// its mid height, for its light
+  return c}
 function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{genL10()}finally{Math.random=mr}}
 function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
@@ -927,7 +1179,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   // Walls with nothing but black below them, and the south walls of halls, stay low (you see their top) so they never hide the space behind.
   wallH=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(solid[k]!==1)continue;let h=0,out=false;
     for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H){out=true;continue}const j=xx+yy*W;if(room[j]>=0){h=Math.max(h,L1R[room[j]].H);if(!cellOf[k])cellOf[k]=room[j]}if(ext[j]&&(!a||!b))out=true}
-    const up=y>0?room[k-W]:-1,low=(y+1<H&&solid[k+W]===12)||(up>=0&&L1R[up].kind==='hall');wallH[k]=low?.6:out?GRADE.outer:(h||GRADE.chamber)}
+    // (looking up past a thin gap too: a wall a couple of rows below a hall would still stand over its floor)
+    let up=-1;for(let q=1;q<=3&&y-q>=0;q++){const j=k-q*W;if(room[j]>=0){up=room[j];break}}const low=(y+1<H&&solid[k+W]===12)||(up>=0&&L1R[up].kind==='hall');wallH[k]=low?.6:out?GRADE.outer:(h||GRADE.chamber)}
   for(let k=0;k<N;k++)if(solid[k]===12)wallH[k]=99;
   doors=[];blockers=[];blockOf=new Int16Array(N).fill(-1);
   const blk=(st,msg,ex)=>{blockers.push(Object.assign({st,msg:msg||L1MSG[st],c:st==='spores'?'#ff6aa0':'#c8c8e0',cd:0},ex||{}));return blockers.length-1};
@@ -969,20 +1222,22 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const TSEC=[[80,7],[91,7],[102,7]];for(const[ty,tl]of TSEC){block(78,ty,2,tl,FT.TABLE,2);block(86,ty,2,tl,FT.TABLE,2)}for(const[ty,tl]of TSEC)for(let y=ty;y<ty+tl;y++){for(const x of[78,79,86,87])feast[x+y*W]=1;if(y===ty+1||y===ty+tl-3)for(const x of[79,87])feast[x+y*W]=2+((x*7+y*13)%3);for(const cx of[77,80,85,88])if(Math.random()<.75&&!(BOSSL&&cx===80&&GREATCOLS.some(c=>Math.abs(y-c[1]-1)<=1)))put(cx,y,FT.CHAIR,2,0)}
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great'),gh=L1R[gi].H;for(const[x,y]of GREATCOLS){for(let b=-1;b<=2;b++)for(const xx of[x-1,x+2])if(furn[xx+(y+b)*W]===FT.CHAIR&&b>=0&&b<2){solid[xx+(y+b)*W]=0;furn[xx+(y+b)*W]=0}
      for(let b=0;b<2;b++)for(let a=0;a<2;a++){const k=x+a+(y+b)*W;solid[k]=7;furn[k]=0;feast[k]=0;wallH[k]=gh}}}
-   block(20,106,5,2,FT.TABLE,2);block(27,112,5,2,FT.TABLE,2);for(let y=103;y<=105;y++)put(35,y,FT.BARREL,3);block(17,116,2,2,FT.CRATE,2);
-   for(let y=128;y<=132;y++)put(13,y,FT.BARREL,3);block(19,122,2,2,FT.CRATE,2);
-   store(27,124,10,10,5);put(24,121,FT.BARREL,3);
-   dine(19,89,6);dine(28,96,6);
-   block(11,78,4,2,FT.TABLE,2);put(21,75,FT.BARREL,3);put(21,76,FT.BARREL,3);
-   for(const y of[67,71,75,79])run(25,y,4,FT.SHELF,2);
-   if(run(113,64,3,FT.ALTAR,2))altars.push({x:114.5,y:64.2});for(let py=68;py<=86;py+=3){run(110,py,7,FT.PEW,2);run(120,py,7,FT.PEW,2)}
-   if(run(129,68,2,FT.ALTAR,2))altars.push({x:130,y:68.2});if(run(129,80,2,FT.ALTAR,2))altars.push({x:130,y:80.2});
-   run(135,64,7,FT.SHELF,2);block(141,73,2,2,FT.CRATE,2);
-   dine(133,120,5);run(140,113,6,FT.RACK,2);block(129,126,2,2,FT.CRATE,2);
-   for(const y of[133,137,141])run(128,y,5,FT.RACK,2);
-   block(146,137,1,2,FT.BED,2);block(138,132,2,2,FT.TABLE,2);put(146,141,FT.CRATE,2);
-   for(let bx=112;bx<=124;bx+=3){block(bx,135,1,2,FT.BED,2);block(bx,140,1,2,FT.BED,2)}
-   put(39,123,FT.BARREL,3);put(39,124,FT.BARREL,3);block(46,130,2,2,FT.CRATE,2);block(116,123,2,2,FT.CRATE,2);
+   // hand-placed pieces follow their room if the layout rules stretched the map (L1.map)
+   const Q=L1.map,Q2=(x,y)=>{const[a,b]=Q(x,y);return{x:a,y:b}};
+   block(...Q(20,106),5,2,FT.TABLE,2);block(...Q(27,112),5,2,FT.TABLE,2);for(let y=103;y<=105;y++)put(...Q(35,y),FT.BARREL,3);block(...Q(17,116),2,2,FT.CRATE,2);
+   for(let y=128;y<=132;y++)put(...Q(13,y),FT.BARREL,3);block(...Q(19,122),2,2,FT.CRATE,2);
+   store(...Q(27,124),10,10,5);put(...Q(24,121),FT.BARREL,3);
+   dine(...Q(19,89),6);dine(...Q(28,96),6);
+   block(...Q(11,78),4,2,FT.TABLE,2);put(...Q(21,75),FT.BARREL,3);put(...Q(21,76),FT.BARREL,3);
+   for(const y of[67,71,75,79])run(...Q(25,y),4,FT.SHELF,2);
+   if(run(...Q(113,64),3,FT.ALTAR,2))altars.push(Q2(114.5,64.2));for(let py=68;py<=86;py+=3){run(...Q(110,py),7,FT.PEW,2);run(...Q(120,py),7,FT.PEW,2)}
+   if(run(...Q(129,68),2,FT.ALTAR,2))altars.push(Q2(130,68.2));if(run(...Q(129,80),2,FT.ALTAR,2))altars.push(Q2(130,80.2));
+   run(...Q(135,64),7,FT.SHELF,2);block(...Q(141,73),2,2,FT.CRATE,2);
+   dine(...Q(133,120),5);run(...Q(140,113),6,FT.RACK,2);block(...Q(129,126),2,2,FT.CRATE,2);
+   for(const y of[133,137,141])run(...Q(128,y),5,FT.RACK,2);
+   block(...Q(146,137),1,2,FT.BED,2);block(...Q(138,132),2,2,FT.TABLE,2);put(...Q(146,141),FT.CRATE,2);
+   for(let bx=112;bx<=124;bx+=3){block(...Q(bx,135),1,2,FT.BED,2);block(...Q(bx,140),1,2,FT.BED,2)}
+   put(...Q(39,123),FT.BARREL,3);put(...Q(39,124),FT.BARREL,3);block(...Q(46,130),2,2,FT.CRATE,2);block(...Q(116,123),2,2,FT.CRATE,2);
    // loose chairs left where people dropped them: any way round, some knocked over
    for(const r of L1R){if(r.kind!=='room'||(BOSSM&&r.id==='great'))continue;const want=r.id==='great'||r.id==='hub'?5:2+Math.floor(Math.random()*3);
      for(let q=0,tr=0;q<want&&tr<120;tr++){const[rx,ry,rw,rh]=r.rects[Math.floor(Math.random()*r.rects.length)],x=rx+1+Math.floor(Math.random()*Math.max(1,rw-2)),y=ry+1+Math.floor(Math.random()*Math.max(1,rh-2));let ok=true;for(let b=-2;b<=2&&ok;b++)for(let a=-2;a<=2;a++)if(solid[x+a+(y+b)*W]){ok=false;break}
@@ -1019,6 +1274,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     for(const n of[...nests,...covers.filter(c=>!c.nest&&Math.random()<.6).map(c=>({fx:c.x+c.w/2,fy:c.y+c.h/2}))]){for(let q=0;q<4;q++){const a=Math.random()*6.283,r=rnd(2.5,6);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,'wreck')}for(let q=0;q<Math.floor(rnd(2,4));q++){const a=Math.random()*6.283,r=rnd(3,7);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,['sprawl','sprawl','prone','curl','half','scatter','skull','skull'][Math.random()*8|0])}}
     {const order=shuffle([0,1,2,3,4,5]);nests.forEach((n,i)=>n.mtheme=order[i%6])}}}
   doorMask=new Uint8Array(N);for(const d of doors)for(let q=0;q<d.w;q++)doorMask[d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W]=1;
+  placeDecor(L1R);
   mkGhost();
   dripSpots=[];fallers=[];splashes=[];for(let q=0,tr=0;q<32&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:0});q++}
   seenMap=new Uint8Array(N);mmv=document.createElement('canvas');mmv.width=W*2;mmv.height=H*2;{const v2=mmv.getContext('2d');v2.fillStyle='rgba(6,7,20,.88)';v2.fillRect(0,0,W*2,H*2)}
@@ -2829,8 +3085,9 @@ function supCrate(R,a,w,h,d,z,open){const C=SUPC,b=-z,ft=b-h,tt=ft-d;
   for(let q=0;q<w-4;q++){const yy=b-2-Math.round(q*(h-4)/(w-5));R(a+2+q,yy,1,2,C.BR)}
   R(a,ft,w,1,C.BR);R(a,b-1,w,1,C.FRD);R(a,ft,1,h,C.FRD);R(a+w-1,ft,1,h,C.FRD);R(a+1,ft+1,1,h-2,C.BR);R(a+w-2,ft+1,1,h-2,'#3a2a1a');
   R(a+1,ft+1,1,1,C.IRONL);R(a+w-2,ft+1,1,1,C.IRONL);R(a+1,b-2,1,1,C.IRON);R(a+w-2,b-2,1,1,C.IRON)}
-function supTank(R,a){const h=13,I=SUPC.IRON;R(a,-h,6,h,'#8a5636');R(a,-h,1,h,'#5a3420');R(a+5,-h,1,h,'#5a3420');R(a+2,-h+1,1,h-2,'#c07a4a');R(a+1,-h-1,4,1,'#8a5636');R(a+2,-h-1,1,1,'#c07a4a');
-  R(a,-h+3,6,1,'#7a6438');R(a,-4,6,1,'#7a6438');R(a+2,-h-3,2,2,I);R(a+1,-h-3,4,1,SUPC.IRONL);R(a,-1,6,1,'#3a2214')}
+function supTank(R,a){const h=13,I=SUPC.IRON;R(a,-h,6,h,'#8a5636');R(a,-h,1,h,'#5a3420');R(a+5,-h,1,h,'#5a3420');R(a+2,-h+1,1,h-2,'#c07a4a');// its round top is a circle, as deep as it is wide
+  R(a+1,-h-6,4,1,'#8a5636');R(a,-h-5,6,4,'#8a5636');R(a+1,-h-1,4,1,'#8a5636');R(a+1,-h-5,2,1,'#c07a4a');R(a+1,-h-1,4,1,'#5a3420');
+  R(a,-h+3,6,1,'#7a6438');R(a,-4,6,1,'#7a6438');R(a+2,-h-5,2,2,I);R(a+1,-h-5,4,1,SUPC.IRONL);R(a,-1,6,1,'#3a2214')}
 function supSack(R,a,w,h,c,cd){pxOval(R,a,-h,w,h,c);R(a+1,-2,w-2,2,cd);R(a+Math.floor(w/2)-1,-h-2,2,3,cd);R(a+Math.floor(w/2)-2,-h-3,4,1,'#8a7350')}
 const SUPP=[// tx,ty: base point from the station centre (tiles); bx: local pixel box [x0,y0,x1,y1] around the base; d: the drawing
   {tx:-1.2,ty:-1.4,bx:[-8,-28,8,2],d:R=>{supCrate(R,-7,14,12,7,0);supCrate(R,-5,10,8,5,14)}},
@@ -2920,7 +3177,12 @@ const TBLCP={
  capt:(R,p,h)=>{R(-7,p-6,14,6,'#8a7a58');R(-7,p-6,14,1,'#a8966c');R(-7.5,p-6.5,1.5,7,'#9a8a64');R(6,p-6.5,1.5,7,'#9a8a64');R(-7.5,p-.5,1.5,.7,'#6a5a40');R(6,p-.5,1.5,.7,'#6a5a40');
    R(-5,p-4,3,.7,'#5a4a34');R(-2,p-3.5,2,.7,'#5a4a34');R(0,p-4,1,2,'#5a4a34');R(1,p-2.5,3,.7,'#5a4a34');R(-4,p-2,2,.7,'#5a4a34');R(2.5,p-4.5,1,1,'#8a2a2a');R(-3,p-5,.7,.7,'#5a4a34');R(4,p-1.8,1.5,1.2,'#5e5e62')}};
 function drawFurn(x,y,i,j,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.get(k),q=m.t/.14;x-=m.dx*TS*q;y-=m.dy*TS*q}const u=Math.max(1,Math.round(TS/16)),f=furn[k],R2=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))},
-  B=shadeAt(i+.5,j+.5),rim=`rgba(150,190,255,${(.07+.8*Math.max(0,B-.25)).toFixed(2)})`,same=d=>furn[k+d]===f,w=same(-1),e=same(1),xa=w?0:1,xb=e?16:15,hs=(k*2654435761)>>>0;
+  B=shadeAt(i+.5,j+.5),rim=`rgba(150,190,255,${(.07+.8*Math.max(0,B-.25)).toFixed(2)})`,same=d=>furn[k+d]===f,w=same(-1),e=same(1),xa=w?0:1,xb=e?16:15,hs=(k*2654435761)>>>0,
+    // projection (TOP_DEPTH): a footprint shows at its real depth, lifted by its height above the floor; a round one is a circle
+    disc=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));if(hw>0)R2(cx-hw,cy+q,hw*2,1,c)}},
+    arcF=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const dy=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));R2(cx+q,cy+dy-1,1,1,c)}};
+  // tables stand 10 art px (75 cm) high, against the wizard's 23 (design bible: Scale): drawn 4 px up from their old 6 px, legs carried down to the floor
+  if(f===FT.TABLE||f===FT.STABLE){const TL=4,st=f===FT.STABLE,c=st?STD:WD;if(!same(W)){if(!w)R2(1,16-TL,st?3:2,TL,c);if(!e)R2(st?12:13,16-TL,st?3:2,TL,c)}y-=TL*u}
   // stone banquet tables (the great hall): grey slabs with jointed tops and squat stone feet; they don't burn
   if(f===FT.STABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,STT);ctx.fillStyle='rgba(0,0,0,.28)';if(((j%3)+3)%3===0)ctx.fillRect(x+xa*u,y+ya*u,(xb-xa)*u,u);ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(x+(xa+2)*u,y+(ya+2)*u,3*u,u);
     if(!s2){R2(xa,10,xb-xa,3,STM);R2(xa,13,xb-xa,1,STD);if(!w)R2(1,13,3,3,STD);if(!e)R2(12,13,3,3,STD)}else if(j%4===0){if(!w)R2(1,12,3,4,STD);if(!e)R2(12,12,3,4,STD)}if(!n)R2(xa,ya,xb-xa,1,rim)}
@@ -2960,16 +3222,26 @@ function drawFurn(x,y,i,j,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.ge
     if(d===1||d===3){const M=(a,b,w,h,c)=>R2(d===3?a:16-a-w,b,w,h,c);M(1,9,8,4,WT);M(1,9,8,1,rim);M(3,9,1,4,WM);M(6,9,1,4,WM);M(1,13,8,1,WD);M(8,4,3,9,WT);M(8,4,3,1,rim);M(10,5,1,8,WM);M(8,12,3,1,WD);M(11,5,4,1,WM);M(11,7,4,1,WD);M(14,5,1,3,WD);M(11,11,4,1,WD);M(11,13,4,1,WD)}
     else if(d===0){R2(4,1,1,5,WD);R2(11,1,1,5,WD);R2(4,5,8,5,WM);R2(4,5,8,1,rim);R2(5,7,6,1,WD);R2(4,10,8,4,WT);R2(6,10,1,4,WM);R2(9,10,1,4,WM);R2(4,14,8,1,WD)}
     else{R2(4,3,8,3,WT);R2(4,3,8,1,rim);R2(6,3,1,3,WM);R2(9,3,1,3,WM);R2(4,6,8,6,WT);R2(4,6,8,1,rim);R2(4,11,8,1,WM);R2(4,12,1,3,WD);R2(11,12,1,3,WD);R2(5,9,1,4,WD);R2(10,9,1,4,WD)}}
-  else if(f===FT.CHAIR){const d=fdir[k];if(d===2){R2(4,0,8,7,WM);R2(4,0,8,1,rim);R2(5,2,1,4,WD);R2(10,2,1,4,WD)}else if(d===1){R2(3,1,2,11,WM);R2(3,1,2,1,rim)}else if(d===3){R2(11,1,2,11,WM);R2(11,1,2,1,rim)}
-    R2(4,7,8,3,WT);R2(4,10,8,1,WM);R2(4,7,8,1,rim);R2(4,11,1,4,WD);R2(11,11,1,4,WD);if(d===0){R2(4,3,8,8,WM);R2(4,3,8,1,rim);R2(6,5,1,5,WD);R2(9,5,1,5,WD)}}
-  else if(f===FT.BARREL){R2(4,3,8,12,WM);R2(3,5,10,8,WM);R2(4,3,8,3,WT);R2(5,2,6,1,WT);R2(5,2,6,1,rim);R2(3,7,10,1,WD);R2(3,11,10,1,WD);R2(4,14,8,1,WD);R2(10,6,2,7,'rgba(0,0,0,.3)');R2(4,6,1,6,'rgba(150,190,255,.08)')}
-  else if(f===FT.CRATE){R2(2,3,12,4,WT);R2(2,3,12,1,rim);R2(2,7,12,8,WM);R2(2,7,12,1,WD);R2(2,14,12,1,WD);R2(2,7,1,8,WD);R2(13,7,1,8,WD);for(let q=0;q<6;q++)R2(3+q*1.8,13-q*1.1,2,1,WD)}
-  else if(f===FT.PEW){R2(xa,3,xb-xa,3,WT);R2(xa,3,xb-xa,1,rim);R2(xa,6,xb-xa,8,WM);R2(xa,6,xb-xa,1,rim);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+xa*u,y+10*u,(xb-xa)*u,u);if(!w)R2(1,2,2,13,WD);if(!e)R2(13,2,2,13,WD)}
+  else if(f===FT.CHAIR){const d=fdir[k];// seat footprint x4..12, rows 5..12, 5 high (its top rows 0..7); the backrest is 13 high on the side it faces away from
+    if(d===2){R2(4,-8,8,9,WM);R2(4,-8,8,1,rim);R2(5,-6,1,6,WD);R2(10,-6,1,6,WD)}// back to the north: behind the seat
+    R2(4,0,8,7,WT);R2(4,0,8,1,rim);R2(4,7,8,1,WM);R2(4,8,1,4,WD);R2(11,8,1,4,WD);
+    if(d===1){R2(4,-8,2,7,WT);R2(4,-8,2,1,rim);R2(4,-1,2,9,WM)}else if(d===3){R2(10,-8,2,7,WT);R2(10,-8,2,1,rim);R2(10,-1,2,9,WM)}// a side back: its top edge runs the seat's depth
+    if(d===0){R2(4,-1,8,1,WT);R2(4,-1,8,1,rim);R2(4,0,8,8,WM);R2(6,1,1,6,WD);R2(9,1,1,6,WD)}}
+  else if(f===FT.BARREL){// standing on a round footprint (r 5, centre row 9), 11 high: its head is a full circle; hoops follow the front of the round
+    const cy=9,H=11;disc(8,cy,5,WM);R2(3,cy-H,10,H,WM);R2(11,cy-H,2,H,'rgba(0,0,0,.3)');R2(4,cy-H,1,H,'rgba(150,190,255,.08)');
+    for(const z of[2,6,9])arcF(8,cy-z,5,WD);disc(8,cy-H,5,WT);disc(8,cy-H,4,WM);disc(8,cy-H,3,WT);arcF(8,cy-H,5,WD);R2(5,cy-H-5,6,1,rim)}
+  else if(f===FT.CRATE){// footprint 12x11 at rows 3..14, 9 high: its lid shows its full depth, its front its height
+    R2(2,-6,12,11,WT);R2(2,-6,12,1,rim);for(const py of[-2,2])R2(2,py,12,1,WD);R2(2,-6,1,11,WD);R2(13,-6,1,11,WD);
+    R2(2,5,12,9,WM);R2(2,5,12,1,WD);R2(2,13,12,1,WD);R2(2,5,1,9,WD);R2(13,5,1,9,WD);for(let q=0;q<6;q++)R2(3+q*1.8,12-q*1.2,2,1,WD)}
+  else if(f===FT.PEW){// faces the altar (north): the seat (rows 4..12, 5 high) shows only as a strip above the backrest along its south edge, 12 high to the floor
+    R2(xa,-1,xb-xa,2,WT);R2(xa,-1,xb-xa,1,rim);R2(xa,1,xb-xa,12,WM);R2(xa,1,xb-xa,1,rim);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+xa*u,y+6*u,(xb-xa)*u,u);ctx.fillRect(x+xa*u,y+12*u,(xb-xa)*u,u);if(!w)R2(1,-2,2,15,WD);if(!e)R2(13,-2,2,15,WD)}
   else if(f===FT.BED){const n=same(-W),s2=same(W);if(!n){R2(2,-3,12,5,WD);R2(2,-3,12,1,rim);R2(2,2,1,14,WM);R2(13,2,1,14,WM);R2(4,3,8,3,'#555b7a');R2(4,3,8,1,'#7a80a0');R2(3,7,10,9,'#1d2440');R2(3,7,10,1,'#2c3558')}
     else{R2(2,0,1,10,WM);R2(13,0,1,10,WM);R2(3,0,10,9,'#1d2440');R2(3,6,10,1,'#151a30');if(!s2){R2(2,9,12,4,WM);R2(2,9,12,1,rim);R2(2,13,2,2,WD);R2(12,13,2,2,WD)}}}
   else if(f===FT.SHELF){R2(xa,-10,xb-xa,24,WD);R2(xa,-11,xb-xa,2,WT);R2(xa,-11,xb-xa,1,rim);for(const sy of[-9,-3,3]){R2(xa,sy+5,xb-xa,1,WM);let bx=xa+1,h=hs;while(bx<xb-1){h=(Math.imul(h,1103515245)+12345)>>>0;const bw=1+((h>>>8)&1),bh=3+((h>>>12)%3);if((h>>>20)%6)R2(bx,sy+5-bh,bw,bh,BK[(h>>>16)%BK.length]);bx+=bw}}R2(xa,13,xb-xa,2,WM)}
   else if(f===FT.RACK){R2(xa,-6,xb-xa,1,WM);R2(xa,7,xb-xa,2,WM);if(!w)R2(1,-8,2,22,WM);if(!e)R2(13,-8,2,22,WM);for(const sx of[4,8,11]){if((hs>>>sx)%4===0)continue;R2(sx,-9,1,21,'#3e445a');R2(sx-.5,-11,2,2,'#8a90aa');R2(sx-.5,-11,2,1,rim)}R2(xa,13,xb-xa,2,WD)}
-  else if(f===FT.ALTAR){R2(xa,3,xb-xa,4,'#3e4260');R2(xa,3,xb-xa,1,rim);R2(xa,7,xb-xa,8,'#262940');R2(xa,10,xb-xa,1,'#1a1c2c');if(w&&e){R2(4,4,8,2,'#2c2440');R2(7,-1,2,5,'#9a9ab0');const fl=Math.sin(t*13+k)>0?1:0;R2(7,-2-fl,2,1+fl,'#ffc070')}else{R2(w?3:10,0,2,4,'#8a8aa0');R2(w?3:10,-1,2,1,'#ffb060')}}
+  else if(f===FT.ALTAR){// a stone block, footprint rows 4..13, 13 high (1 m): its slab top at full depth, a cloth over it, candles standing on it
+    R2(xa,-9,xb-xa,9,'#3e4260');R2(xa,-9,xb-xa,1,rim);R2(xa,0,xb-xa,13,'#262940');R2(xa,0,xb-xa,1,'#1a1c2c');R2(xa,4,xb-xa,1,'#1a1c2c');R2(xa,12,xb-xa,1,'#1a1c2c');
+    if(w&&e){R2(4,-8,8,8,'#2c2440');R2(4,0,8,4,'#241c36');R2(7,-10,2,5,'#9a9ab0');const fl=Math.sin(t*13+k)>0?1:0;R2(7,-11-fl,2,1+fl,'#ffc070')}else{R2(w?3:10,-9,2,4,'#8a8aa0');R2(w?3:10,-10,2,1,'#ffb060')}}
   else if(f===FT.DOOR){const ch=fburn[k]>0?1-fburn[k]/3.2:0;R2(xa,-24,xb-xa,40,'#2a2030');for(let q=xa+2;q<xb;q+=4)R2(q,-23,1,38,WD);R2(xa,-24,xb-xa,1,rim);R2(xa,-18,xb-xa,2,'#3a3e52');R2(xa,-2,xb-xa,2,'#3a3e52');R2(xa,10,xb-xa,2,'#3a3e52');if(!e)R2(14,-24,2,40,WD);if(!w)R2(0,-24,2,40,WD);if(e)R2(13,-4,2,2,'#7a80a0');if(ch)R2(0,-24,16,40,`rgba(0,0,0,${(ch*.8).toFixed(2)})`)}
   else if(f===FT.FOUNT){if(furn[k-1]===FT.FOUNT||furn[k-W]===FT.FOUNT)return;const S=(a,b,w2,h2,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.max(1,Math.round(w2*u)),Math.max(1,Math.round(h2*u)))},
       lerp=(a,b,q)=>a+(b-a)*q,span=(y0,y1,a0,a1,b0,b1,c)=>{for(let yy=y0;yy<y1;yy++){const q=(yy-y0)/Math.max(1,y1-y0-1),A=Math.round(lerp(a0,a1,q)),B=Math.round(lerp(b0,b1,q));if(B>A)S(A,yy,B-A,1,c)}},
@@ -3085,7 +3357,7 @@ function drawWaterGlint(i0,i1,j0,j1){if(!water||!WATERF||!WATERF.warm)return;con
   ctx.restore()}
 function dripSnd(v,wet){if(!AC||muted||v<.002)return;try{const f=rnd(520,820)*(wet?.75:1);tone(f,.035,'sine',v,f*1.35);noise(.012,3000,'highpass',v*.25);tone(f*.95,.03,'sine',v*.2,f*1.25,.21)}catch(e){}}
 function drawDamp(vis){// dark wet patches under the drip spots, a falling bead, a little crown splash
-  const u=Math.max(1,Math.round(TS/16));for(const d of dripSpots){if(d.wet||!vis(d.x,d.y,1))continue;ctx.fillStyle='rgba(6,10,30,.45)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.38,TS*.2,0,0,6.283);ctx.fill();ctx.fillStyle='rgba(4,6,20,.4)';ctx.beginPath();ctx.ellipse(X(d.x)+TS*.08,Y(d.y)+TS*.02,TS*.2,TS*.1,0,0,6.283);ctx.fill()}
+  const u=Math.max(1,Math.round(TS/16));for(const d of dripSpots){if(d.wet||!vis(d.x,d.y,1))continue;ctx.fillStyle='rgba(6,10,30,.45)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.3,TS*.3*TOP_DEPTH,0,0,6.283);ctx.fill();ctx.fillStyle='rgba(4,6,20,.4)';ctx.beginPath();ctx.ellipse(X(d.x)+TS*.08,Y(d.y)+TS*.02,TS*.2,TS*.1,0,0,6.283);ctx.fill()}
   for(const f of fallers){if(!vis(f.x,f.y,4))continue;const x=Math.round(X(f.x)/u)*u,y=Math.round((Y(f.y)-f.z*TS)/u)*u;ctx.fillStyle='rgba(170,215,255,.85)';ctx.fillRect(x,y,u,u*(f.vz<-8?3:2))}
   for(const sp of splashes){if(!vis(sp.x,sp.y,1))continue;const k=sp.t/.5,cx=X(sp.x),cy=Y(sp.y),al=(1-k)*.8;ctx.fillStyle=`rgba(180,220,255,${al.toFixed(2)})`;
     for(let q=0;q<6;q++){const a=q/6*6.283,r=(.1+k*.35)*TS;ctx.fillRect(Math.round((cx+Math.cos(a)*r)/u)*u,Math.round((cy+Math.sin(a)*r*.5-Math.sin(k*Math.PI)*TS*.15)/u)*u,u,u)}}}
@@ -3205,10 +3477,10 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
       Rc(L,y-u,w,u,'#15173a');if(jl)g.clearRect(L,yy,jl,y-yy);if(jr)g.clearRect(L+w-jr,yy,jr,y-yy);y=yy;row++}}
   else if(round){// drums: an Attic base stepped out wide (plinth, big torus, scotia, small torus, fillet), each a short round tier with an oval top,
     // the shaft's foot following the curve, flutes ending in rounded tips. Old stone: cracks, chipped ring edges, stains.
-    const ER=.34,R0=pw/2,cyl=(yb,h,r,side,topc,hi,lo)=>{const e=r*ER;g.fillStyle=side;g.beginPath();g.rect(ox-r,yb-h,r*2,h);g.ellipse(ox,yb,r,e,0,0,6.283);g.fill();
+    const ER=TOP_DEPTH,R0=pw/2,cyl=(yb,h,r,side,topc,hi,lo)=>{const e=r*ER;g.fillStyle=side;g.beginPath();g.rect(ox-r,yb-h,r*2,h);g.ellipse(ox,yb,r,e,0,0,6.283);g.fill();
         if(lo){g.strokeStyle=lo;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-u/2,r-u/2,e,0,0,Math.PI);g.stroke()}
         if(hi){g.strokeStyle=hi;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-h*.55,r,e,0,0,Math.PI);g.stroke()}
-        g.fillStyle=topc;g.beginPath();g.ellipse(ox,yb-h,r,e,0,0,6.283);g.fill();g.fillStyle=side;g.beginPath();g.ellipse(ox,yb-h+u,r-u,Math.max(u,e-u),0,0,6.283);g.fill()},
+        g.fillStyle=topc;g.beginPath();g.ellipse(ox,yb-h,r,e,0,0,6.283);g.fill();g.strokeStyle=side;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-h,r-u/2,e-u/2,0,0,Math.PI);g.stroke()},// the tier's flat top, seen at its real depth: a lit ledge ring once the next tier stands on it
       PC=st==='cobble'?['#272a52','#3c4070','#181a3a','#323668']:st==='clustered'?['#2e3270','#5a60aa','#1a1d48','#41479a']:['#2c3070','#5a60b0','#181b44','#3f4596'],
       tiers=st==='cobble'?[[.42,1],[.3,.86]]:[[.26,1],[.27,.9],[.12,.78],[.17,.84],[.08,.76]];
     let yb=yB-Math.round(R0*ER),rTop=R0,q0=0;const tops=[];for(const[fh,fr]of tiers){const h=Math.max(u,Math.round(ph*fh/u)*u),r=Math.round(R0*fr/u)*u,scot=fr<.8&&tiers.length>2&&fh>.1;
@@ -3236,7 +3508,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
   if(st!=='timber')ageStone(g,cwp,chp,Math.max(1,Math.round(u*k)),S.sd,ox*k,(w/2)*k,st==='pier'||st==='pilaster');g=g0}
   g.setTransform(1,0,0,1,0,0);g.drawImage(S.ac,0,0);g.setTransform(k,0,0,k,0,0);
   // ---- snapped: carve a jagged break across the shaft and show the broken face on top (no fade: the break is meant to be seen)
-  if(S.hv){const sw2=u*2,amp=st==='timber'?5:2.4,eS2=Math.round(w/2*.34),d0=round?eS2*2:Math.round(w*.4/u)*u;let jy=0;const tilt=(hs(91)-.5)*2;
+  if(S.hv){const sw2=u*2,amp=st==='timber'?5:2.4,eS2=Math.round(w/2*TOP_DEPTH),d0=round?eS2*2:Math.round(w*.4/u)*u;let jy=0;const tilt=(hs(91)-.5)*2;
     for(let x=Math.floor(L/sw2)*sw2;x<L+w;x+=sw2){jy=Math.max(-amp,Math.min(amp,jy+(hs(x*3+7)-.5)*2.2));const J=Math.round(d0+u*4+tilt*(x-ox)/w*u*6+jy*u),xx=Math.max(L,x),ww=Math.min(L+w,x+sw2)-xx;if(ww<=0)continue;
       g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.fillRect(xx,0,ww,J);g.globalCompositeOperation='source-over';
       const fx=(xx+ww/2-ox)/(w/2),dd=Math.max(u,Math.round((round?d0*Math.sqrt(Math.max(0,1-fx*fx)):d0)*.9/u)*u);Rc(xx,J-dd,ww,dd,SCOL[1]);Rc(xx,J-dd,ww,u,'#5c62a8');if(hs(x*5+3)<.35)Rc(xx,J-dd+Math.round(hs(x)*dd/u)*u,ww,u,SCOL[2]);Rc(xx,J-u,ww,u,SCOL[2])}
@@ -3279,7 +3551,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
     for(const[f,pi]of[[1,0],[.8,1],[.6,2]]){g.fillStyle=pats[pi];g.beginPath();g.arc(hx,hy,R0*f,0,6.283);g.fill()}}
   g.globalCompositeOperation='source-over'}
   // contact shadow hugs the foot (an oval just round a drum's curved plinth, a thin strip along a square base), never a pool out in front
-  ctx.save();ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();if(round){const eP=Math.round(pw/2*.34);ctx.ellipse(cx,base-eP+u,pw/2+u*2,eP+u,0,0,6.283)}else ctx.rect(cx-pw/2-u,base-u*2,pw+u*2,u*3);ctx.fill();ctx.imageSmoothingEnabled=false;const rub=front=>{if(S.fall&&S.fall.y+S.fall.h>S.y+s===front)drawFallen(S,SCOL,round,u);if(!S.rub)return;for(const q of S.rub){if((q.y>=S.y+s)!==front)continue;const B=shadeAt(q.x,q.y),px=X(q.x),py=Y(q.y),L2=q.l*TS,r2=q.r*TS;ctx.save();ctx.translate(Math.round(px),Math.round(py));ctx.rotate(q.a);
+  ctx.save();ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();if(round){const eP=Math.round(pw/2*TOP_DEPTH);ctx.ellipse(cx,base-eP+u,pw/2+u*2,eP+u,0,0,6.283)}else ctx.rect(cx-pw/2-u,base-u*2,pw+u*2,u*3);ctx.fill();ctx.imageSmoothingEnabled=false;const rub=front=>{if(S.fall&&S.fall.y+S.fall.h>S.y+s===front)drawFallen(S,SCOL,round,u);if(!S.rub)return;for(const q of S.rub){if((q.y>=S.y+s)!==front)continue;const B=shadeAt(q.x,q.y),px=X(q.x),py=Y(q.y),L2=q.l*TS,r2=q.r*TS;ctx.save();ctx.translate(Math.round(px),Math.round(py));ctx.rotate(q.a);
       ctx.fillStyle='rgba(0,0,10,.45)';ctx.fillRect(-L2/2,-r2*.2,L2,r2*1.3);ctx.fillStyle=SCOL[0];ctx.fillRect(-L2/2,-r2,L2,r2*2);ctx.fillStyle=SCOL[1];ctx.fillRect(-L2/2,-r2,L2,Math.max(u,r2*.5));
       if(round){ctx.fillStyle=SCOL[1];ctx.beginPath();ctx.ellipse(L2/2,0,r2*.45,r2,0,0,6.283);ctx.fill();ctx.fillStyle=SCOL[2];ctx.fillRect(L2/2-u,-u,u,u*2)}else{ctx.fillStyle=SCOL[2];ctx.fillRect(L2/2-u,-r2,u,r2*2)}
       ctx.fillStyle=`rgba(0,1,6,${((1-B)*.88).toFixed(3)})`;ctx.fillRect(-L2/2,-r2,L2+r2*.45,r2*2);ctx.restore()}};
@@ -3335,6 +3607,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     {const e1=Math.max(1,Math.round(TS/16));ctx.fillStyle='#1b2050';ctx.fillRect(x,top,TS,TS);ctx.fillStyle='#262d68';if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e1);if(face){ctx.fillStyle='#0b0e26';ctx.fillRect(x,top+TS-e1,TS,e1)}}
     shadeWall(i,i+1,j+1,x,x+TS,top,yb);
     {const e=Math.max(1,Math.round(TS/16)),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al})`;if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e,top,e,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${al*.8})`;ctx.fillRect(x,top+TS-e,TS,e);if(!(pit&&pit[k+W])){ctx.fillStyle=`rgba(60,120,240,${al*.8})`;ctx.fillRect(x,yb-e,TS,e)}}}}
+    if(face&&decoOf&&decoOf[k]>=0&&decoOf[k+1]!==decoOf[k])drawDeco(decor[decoOf[k]],i,x,top,yb);// at its last tile: the faces under it are all drawn
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
     ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore()}}depthDrawRows(jE+1,1e9)}
 const CRISP_L=12,BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],QT=(()=>{const T=[];for(let b=0;b<16;b++){const q=new Uint8ClampedArray(256),th=(BAY[b]+.5)/16-.5;for(let v=0;v<256;v++){let s=Math.sqrt(v/255)*CRISP_L+th*.6;s=Math.max(0,Math.min(CRISP_L,Math.round(s)));q[v]=Math.round((s/CRISP_L)**2*255)}T.push(q)}return T})();
@@ -3414,6 +3687,8 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   if(BF){const bn=BF.n;if(BF.state==='build'&&bn){const k=Math.min(1,BF.buildT/BOSS_BUILD);add(bn.fx,bn.fy,2+k*5,.25+k*.5,'255,110,70',null)}if(BF.cine&&bn){add(bn.fx,bn.fy,7.5,.9,'255,120,80');const bc=cents.find(q=>q.queen&&!q.dead);if(bc)add(bc.segs[0].x,bc.segs[0].y,5,.7,'255,150,100')}
   for(const ch of BF.chand){const f=ch.litF==null?1:ch.litF;if(ch.state!=='down')add(ch.x,ch.y,5+5*f,.45+.4*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}for(const sc of BF.sacs)if(!sc.gone)add(sc.x,sc.y-.3,sc.burn>0?2:1.6,sc.burn>0?.5:.22,sc.burn>0?'255,140,50':'200,215,170')}
   for(const ch of chands){const f=ch.litF;if(ch.state!=='down')add(ch.x,ch.y,5+5*f,.45+.4*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}
+  for(const d of decor)if(d.kind==='window'){const CR=cellRect(d.room);add(d.x+d.w/2,d.y+1+d.w*.4,2.2+d.w*.45,.12,'110,140,210',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}// moonlight, faint and cold
+  for(const d of decor)if(d.lit){const c=d.room,CR=cellRect(c);add(d.x+d.w/2,d.y+1.4,3+Math.sin(t*9+d.x)*.2,.32,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');
   for(const hh of hearths)if(hh.lit){const c=cellOf[Math.floor(hh.x)+Math.floor(hh.y)*W],CR=cellRect(c),cx0=CR[0],cy0=CR[1],hN=wallH[Math.floor(hh.x)+cy0*W]||4;add(hh.x,hh.y,10.5+Math.sin(t*7+hh.tx)*.4+Math.sin(t*17)*.2,.9,'255,150,70',{x0:cx0,y0:cy0,x1:CR[2],y1:CR[3],hN})}
   for(const r of rainbows){const c=`${Math.round(200+55*Math.sin(t*3))},${Math.round(160+90*Math.sin(t*3+2))},${Math.round(200+55*Math.sin(t*3+4))}`;add(r.x,r.y,2.2,.6,c)}

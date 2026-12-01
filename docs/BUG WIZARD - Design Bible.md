@@ -29,6 +29,28 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 - **See-through:** walls in front of the player dither away in a soft circle; edges keep their color.
 - **One light model for everything that stands up** (walls, columns, banisters, furniture, the supply station): the same darkness veil and flame warmth from `wallLight` at the piece's own foot and height (`propTone` for direct draws). Materials that aren't the walls' blue stone (wood, iron, cloth) take a cold blue cast that flame warmth burns off.
 - **Rim light, like the player:** every prop goes through `rimLight`: a one-pixel rim in the light's colour on the edges that face the strongest light, and a dark silhouette when the light is behind it. A multi-tile piece is lit as one shape (no seams). New props must call it; don't hand-roll shading.
+- **Projection (every prop, every builder):** Link to the Past oblique. The camera faces due north, square on; ground and height both draw 1:1 (a tile of depth = a tile on screen, a tile of height = a tile up). So:
+    - A prop's top shows at its real depth, lifted by its height: a crate 11 deep and 9 high shows an 11-row lid above a 9-row front.
+    - Round things are round: a barrel head, a column's foot and tiers, a chandelier ring, a round shadow or puddle is a circle (`TOP_DEPTH = 1`), never a flat oval.
+    - You see tops and south faces; never north faces, and east/west faces only as edges. Nothing is tilted toward the light or the camera; light does the modelling.
+    - Things on a wall are seen straight on; what sticks out shows its top, at real depth, below where it leaves the wall. A window: its reveal floor shows inside the opening, narrowing back to the glass; its sill stone projects out below the opening with a lit top, a front face and a shadow on the wall.
+    - Characters (the player, bugs) are sprites with their own conventions and keep their flat contact shadows.
+- **Scale (people first):** the wizard is an average person, about 1.75 m, drawn 23 art px tall (1.45 tiles). So **1 tile ≈ 1.2 m and 1 art px ≈ 7.5 cm**. Every new prop is checked against this table before it ships:
+
+| Thing | Real size | Tiles | Art px (16 a tile) |
+| --- | --- | --- | --- |
+| Wizard | 1.75 m tall | 1.45 | 23 |
+| Chair: seat / back | 45 cm / 95 cm | 0.4 / 0.8 | 6 / 13 |
+| Table / altar top | 75 cm / 1 m | 0.6 / 0.8 | 10 / 13 |
+| Barrel | 90 cm tall, 75 cm across | 0.75 / 0.6 | 11 / 10 |
+| Crate | 70 cm | 0.6 | 9 |
+| Pew back, bed | 95 cm, 50 cm | 0.8, 0.4 | 12, 6 |
+| Fireplace mantel | 2.3 m | 1.8 | 29 |
+| Sconce, painting, window sill | 1.6–2 m up | 1.3–1.7 | 20–26 |
+| Doorways | 4–6.5 m: built for drama, two to four people tall | 3.2–5.2 | |
+| Walls: chamber / hall / arena / outer | 5.5 / 6.5 / 8 / 9 m | 4.4 / 5.4 / 6.4 / 7.2 | |
+| Columns | 0.75–1.1 m across | 0.6–0.9 | |
+
 - **Depth rule (3/4 view):** a thing on the ground is drawn in the wall pass at its own row, so walls behind it go under it and walls in front cover it. A point inside a wall tile stands on that wall's south face, in front of it. Queue things with `depthQueue`; don't add one-off "draw over the wall" patches.
 - **Spill rule:** a sprite wider than its body (flame tongues) is hidden only by what stands in front of its body: a wall run across its column or a flight's masonry it is behind. Its tongues beside a pier or a flight's edge stay in front.
 - **Flame on a wall:** the stream splashes against the face it hits, spreading and climbing it.
@@ -103,23 +125,23 @@ The seed stays until you beat or abandon the level.
 
 Fifteen bug types are in the game. The sprite sheet lives on the Bug Wizard Bestiary page.
 
-| Bug | Class | What it does |
-| --- | --- | --- |
-| Slick mite | Small | Common mite; leaves slick ice slime |
-| Big mite | Small | Tougher mite; wide slick puddle, may drop fuel |
-| Sticky grub | Small | Glue slime that slows and sticks you |
-| Slug | Small | Slow; glue slime trail |
-| Fume tick | Small | Bursts into fumes when it dies |
-| Pill bug | Small | Curls when hit, rolls through everything |
-| Millipede | Small | Climbs walls; immune until it drops back down |
-| Ember moth | Small | Drawn to light; bursts into flame |
-| Locust | Event | Swarms that sweep across the room |
-| Wasp | Event | Ring that spirals in, then circles and dives |
-| Rhino beetle | Big | Charges in straight lines |
-| Centipede | Big | Cages you with its body, hunts survivors |
-| Daddy long legs | Big | Lives in webs, spits webs that freeze you |
-| Skull beetle | Big | Telegraphs a line, then strikes along it |
-| Bombardier | Big | Sprays a cone of toxic fumes |
+| Bug | Class | Size (against the wizard; approximate, from in-game sizes) | What it does |
+| --- | --- | --- | --- |
+| Slick mite | Small | Knee-high, dog-sized (~60 cm long) | Common mite; leaves slick ice slime |
+| Big mite | Small | Thigh-high (~80 cm long) | Tougher mite; wide slick puddle, may drop fuel |
+| Sticky grub | Small | Shin-high (~60 cm) | Glue slime that slows and sticks you |
+| Slug | Small | Ankle-high, 1 m long | Slow; glue slime trail |
+| Fume tick | Small | Knee-high (~50 cm) | Bursts into fumes when it dies |
+| Pill bug | Small | Knee-high; a 60 cm ball rolled up | Curls when hit, rolls through everything |
+| Millipede | Small | Ankle-high, 1 m long | Climbs walls; immune until it drops back down |
+| Ember moth | Small | Wingspan ~50 cm | Drawn to light; bursts into flame |
+| Locust | Event | ~40 cm | Swarms that sweep across the room |
+| Wasp | Event | ~40 cm, at head height | Ring that spirals in, then circles and dives |
+| Rhino beetle | Big | Waist-high, 1.2 m long (the big one ~2 m) | Charges in straight lines |
+| Centipede | Big | Body as wide as a person is tall; many people long | Cages you with its body, hunts survivors |
+| Daddy long legs | Big | Body chest-high; legs span ~3.5 m | Lives in webs, spits webs that freeze you |
+| Skull beetle | Big | Waist-high, ~1.3 m long | Telegraphs a line, then strikes along it |
+| Bombardier | Big | Waist-high, ~1 m long | Sprays a cone of toxic fumes |
 
 Fleas exist in the code but are switched off.
 
@@ -197,6 +219,24 @@ Placed by one planner (`placeSupports` in `index.html`) that every level builder
 - **Style follows the room:** fluted round drums (great hall), ashlar piers (entrance hall), clustered shafts (chapel), timber posts (kitchen and household), rough masonry (guard wing), cobble rubble (yard), pilasters (halls).
 - **Look:** lit like the walls, per light and by direction (lit side and dark side); round drums darken at their edges and catch a highlight; tops fade out so the cap is never seen; contact shadows hug the foot. Round drums stand on a wide stepped base (plinth, tori, scotia, fillet) with curved courses and rounded flute ends, and look old: cracks, chipped rings, grime. All stone columns share the walls' muted grey-navy (not bright blue) and their age: texel speckle, chipped patches, damp grime rising from the floor, stains, hairline cracks, nicked edges. Columns built against a side wall sit flush on it.
 - **Ruin (off for now; `BROKEN_COLS`, was 0.2):** some columns snapped: a stump with a jagged, visible break. The fallen part lies beside it as a section of that same column (its own diameter), solid, on clear floor with a free tile round it and not behind a tall wall. Where it can't fit, only small chips lie round the stump, never a little piece beside a big column.
+
+**Level layout rules (every builder)**
+
+Knobs live in `LAYOUT` in `index.html`; the authored map is checked and fixed by `fitLayout` before it's built, and wall pieces are placed by `placeDecor`.
+
+- **Hall length:** 10–30 tiles. A hall's length is the longest walk between two of its doorways through its own floor (arches over a drop don't count).
+- **Too short → stretch:** the builder cuts across the short hall and pushes everything on the far side outward (rooms, doors, stairs, piles, hand-placed furniture via `L1.map`). Halls crossing the cut along the push stretch with it; nothing else may stretch, and nothing that moves may land on or against something that stays. The map grows if it needs to.
+- **Too long → break it:** a straight run past 30 needs openings, a bend or a room along it; the builder flags runs that don't have them.
+- **Openings along a wall stay even:** after a stretch, arches along a hall wall are re-spaced, each centred in an equal share of the wall.
+- **Walls in front of a hall stay low:** a wall within a couple of rows south of a hall's floor is drawn low (you see its top), like the hall's own south wall, so it never stands over the hall in the 3/4 view.
+- **Wall dressing:** blank north walls (the faces you see) get one piece per 10–12 tiles of plain wall, centred exactly (off the tile grid if need be) in equal shares of each run. A run is measured between the edges you see: the room's corner, a fireplace's mantel (¼ tile past its tiles), a doorway's jamb sconces (about ½ tile out), a pilaster. E.g. a window beside a fireplace sits midway between the mantel's outer edge and the corner. Runs under 6 tiles get nothing; a piece needs a tile of wall either side in its share. Pieces the same distance from the room's axis are a pair: same kind, mirrored.
+- **What goes where:** outer walls get tall gothic windows, 4 tiles wide (the walls' ashlar is 2 tiles a block): a tall pointed recess cut into the wall's own stone, seen square on; at its back two tall lights with cusped heads filling the recess up to its spring, a heavy mullion between them, a big quatrefoil in the head, a low transom. Dark smoked glass in large leaded panes catches the flame (glints pane by pane, broken up like old wavy glass, stronger while firing; lit sconces and fireplaces glint too). Moonlight comes in faintly: a cold sheen in the glass and a faint cold light on the floor in front. The recess floor shows from above inside; a sill stone projects below it, mossy with the rot. Inside walls get what the room would have had: niches, sconces and banners in halls; shields, niches, sconces and banners in the guard wing; tapestries, niches, icons and sconces in the chapel; paintings, niches and sconces in the house; tapestries, niches, banners and paintings in the entrance and great halls.
+- **Paintings:** dark images (portraits, a storm over the castle, gatherings of figures; icons in the chapel) in carved gilt frames (corner cartouches, a shell crest, beading). 3 tiles wide; huge (5 tiles) in the arena-grade rooms. Some hang crooked from their nail.
+- **Stone ornament:** niches (a pointed recess with a shelf you look down onto, holding an urn, a worn saint, or cobwebs) are part of the rotation. After the main pieces, any 3.5+ tiles of bare wall left between a piece and the next piece or the run's end gets a carved roundel centred in it, so long walls and halls never run blank.
+- **Blend with the stone:** pieces sit in the walls' value and colour; nothing stands out. They follow the one light model: the darkness veil and flame warmth from `wallLight` at the piece's own height; cloth, wood, iron and paint take the cold blue cast that flame warmth burns off (so they read blue until firelight reaches them); every piece but the openings cut into the wall goes through `rimLight` as one shape.
+- **Aged:** every piece is painted once into a cached image and aged there: grime blotches, drip stains, dust, chips; with the rot, torn hems, holes, broken panes, slashed and peeling canvas, mould, beheaded saints.
+- **Never hidden:** no piece on a wall a column stands in front of, above a stair or raised floor, or on a wall too low to read.
+- **Sconces:** most are burnt out; in the outer ring about half the pairs still burn low and give a small warm light.
 
 **Room template**
 
