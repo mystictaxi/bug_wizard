@@ -1869,6 +1869,61 @@ function drawFireOverWalls(i0,i1,j0,j1){const wl=v=>v===1||v===6||v===4||v===7||
       const rr=Math.max(2,Math.round((1.6+k*4.2)*wm)),fr=Math.floor(t*18+(jt.w||0)*3)%6,lean=Math.max(-2,Math.min(2,Math.round(jt.vx/sp*2))),spr=flameSprite(rr,fr,lean,hot,k>.75?1:0),w=spr.width/dpr,h=spr.height/dpr,wy=Y(ty);
       ctx.save();ctx.beginPath();ctx.rect(x-w,wy-TS*2.5,w*2,TS*2.5+(solid[kk-W]===6?Math.max(1,Math.round(TS/16))*4:0));ctx.clip();ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.72)*dpr)/dpr,w,h);ctx.restore()}
     ctx.restore()}}
+// WEBS: strands drawn as pixel art into a low-res buffer (1 px = 1 game pixel). Touching web tiles form patches: orb webs sit at hubs (corners first), loose tangles fill the rest.
+// Strands fade in as webT grows, catch light (glint slides to the point nearest each light), tremble under spiders / a stuck player, billow with heat, and burn along their length.
+let WEB={str:null,had:null,chk:0,cv:null,cx:null,img:null,buf:null};
+function webHash(a,b){let h=(a*374761393+b*668265263)>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;return(h^(h>>>16))>>>0}
+function webOn(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=W||j>=H)return false;const k=i+j*W;return webT[k]>.05&&!solid[k]}
+function webBuild(){const str=new Array(N),hubs=[],R=(h,n)=>((h>>>n)&1023)/1023;
+  const cand=[];for(let k=0;k<N;k++){if(webT[k]<=.05)continue;const i=k%W,j=(k/W)|0,h=webHash(i,j),sN=isSolid(i,j-1),sS=isSolid(i,j+1),sW=isSolid(i-1,j),sE=isSolid(i+1,j),corner=(sN||sS)&&(sW||sE);
+    if((corner&&h%3===0)||h%11===0)cand.push([k,i,j,h,corner])}
+  cand.sort((a,b)=>(b[4]-a[4])||(a[3]-b[3]));
+  for(const c of cand){if(hubs.some(q=>Math.hypot(q[1]-c[1],q[2]-c[2])<3.2))continue;hubs.push(c)}
+  const cov=new Uint8Array(N),push=(k,s)=>{(str[k]||(str[k]=[])).push(s)},tk=(x,y)=>Math.floor(x)+Math.floor(y)*W;
+  const ray=(x,y,a,max)=>{const dx=Math.cos(a),dy=Math.sin(a);let d=0;for(;d<max;d+=.12){if(!webOn(x+dx*(d+.12),y+dy*(d+.12)))break}return d};
+  for(const[k,i,j,h]of hubs){const ns=7+h%4,cx=i+.3+R(h,3)*.4,cy=j+.3+R(h,13)*.4,a0=R(h,7)*6.283,len=[],ang=[];
+    for(let s=0;s<ns;s++){const a=a0+s*6.283/ns+(R(h,s*3+2)-.5)*.5;ang.push(a);const L=ray(cx,cy,a,2.6);len.push(L);if(L>.25)push(k,{ax:cx,ay:cy,bx:cx+Math.cos(a)*L,by:cy+Math.sin(a)*L,sg:0,ka:k,kb:tk(cx+Math.cos(a)*L*.98,cy+Math.sin(a)*L*.98),th:.05,ph:R(h,s+1)*6.283,hub:k})}
+    for(let q=0;q<12;q++)for(let s=0;s<ns;s++){const s2=(s+1)%ns,r1=.16+(q+s/ns)*.2,r2=.16+(q+(s+1)/ns)*.2;if(r1>len[s]||r2>len[s2])continue;
+      const ax=cx+Math.cos(ang[s])*r1,ay=cy+Math.sin(ang[s])*r1,bx=cx+Math.cos(ang[s2])*r2,by=cy+Math.sin(ang[s2])*r2;push(k,{ax,ay,bx,by,sg:.04,ka:tk(ax,ay),kb:tk(bx,by),th:.1+q*.07,ph:R(h,q+s)*6.283,hub:k})}
+    const rr=Math.ceil(Math.max(...len));for(let b=-rr;b<=rr;b++)for(let a=-rr;a<=rr;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<W&&y<H&&Math.hypot(a,b)<=Math.max(...len))cov[x+y*W]=1}}
+  for(let k=0;k<N;k++){if(webT[k]<=.05)continue;const i=k%W,j=(k/W)|0,h=webHash(i+7,j+3),n=cov[k]?1:2+h%2;
+    for(let q=0;q<n;q++){const hq=webHash(h,q),ax=i+.1+R(hq,1)*.8,ay=j+.1+R(hq,11)*.8,a=R(hq,5)*6.283,L=Math.min(.5+R(hq,15)*1.3,ray(ax,ay,a,1.8));if(L<.3)continue;
+      push(k,{ax,ay,bx:ax+Math.cos(a)*L,by:ay+Math.sin(a)*L,sg:(R(hq,9)-.3)*.35*L,ka:k,kb:tk(ax+Math.cos(a)*L*.98,ay+Math.sin(a)*L*.98),th:.05+R(hq,19)*.55,ph:R(hq,21)*6.283})}
+    const sN=isSolid(i,j-1),sW=isSolid(i-1,j),sE=isSolid(i+1,j);// anchor threads to the foot of neighbouring walls
+    if((sN||sW||sE)&&h%2===0){const hq=webHash(h,99),ax=i+.25+R(hq,2)*.5,ay=j+.3+R(hq,12)*.5,bx=sW?i:sE?i+1:ax+(R(hq,4)-.5)*.6,by=sN?j:ay+(R(hq,6)-.5)*.5;push(k,{ax,ay,bx,by,sg:.05,ka:k,kb:k,th:.2,ph:R(hq,8)*6.283})}
+    for(let q=0;q<3;q++){const hq=webHash(h,q+40);push(k,{dot:1,ax:i+R(hq,1),ay:j+R(hq,11),ka:k,kb:k,th:.3+R(hq,21)*.6})}}
+  return str}
+function webCheck(){if(!webT)return;if(!WEB.had||WEB.had.length!==N){WEB.had=new Uint8Array(N);WEB.str=null}let add=false;
+  for(let k=0;k<N;k++){const on=webT[k]>.05?1:0;if(on&&!WEB.had[k])add=true;WEB.had[k]=on}if(add||!WEB.str)WEB.str=webBuild()}
+function drawWebs(i0,i1,j0,j1){if(!webT)return;if(t-WEB.chk>.3||t<WEB.chk){WEB.chk=t;webCheck()}const str=WEB.str;if(!str)return;
+  const u=Math.max(1,Math.round(TS/16)),bw=Math.ceil(VW/u)+3,bh=Math.ceil(VH/u)+3;
+  if(!WEB.cv||WEB.cv.width!==bw||WEB.cv.height!==bh){WEB.cv=document.createElement('canvas');WEB.cv.width=bw;WEB.cv.height=bh;WEB.cx=WEB.cv.getContext('2d');WEB.img=WEB.cx.createImageData(bw,bh);WEB.buf=new Uint32Array(WEB.img.data.buffer)}
+  const buf=WEB.buf;buf.fill(0);const ox=((Math.round(X(0))%u)+u)%u-u,oy=((Math.round(Y(0))%u)+u)%u-u,px=v=>(X(v)-ox)/u,py=v=>(Y(v)-oy)/u;
+  const plot=(x,y,r,g,b,a)=>{x|=0;y|=0;if(x<0||y<0||x>=bw||y>=bh)return;const i=x+y*bw,A=Math.min(255,a*255)|0;if(A>(buf[i]>>>24))buf[i]=(A<<24|b<<16|g<<8|r)>>>0};
+  const line=(x0,y0,x1,y1,r,g,b,a)=>{x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy,n=0;
+    for(;n<200;n++){plot(x0,y0,r,g,b,a);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}};
+  const shakers=[];for(const f of foes)if(f.kind==='spider'&&!f.dead&&webOn(f.x,f.y))shakers.push([f.x,f.y,2.6,1.3]);if(P.webbed>0)shakers.push([P.x,P.y,2.2,1.6*Math.min(1,P.webbed)]);
+  const lights=[[LX,LY,4.5,1,1]];for(const l of lastLs){if(l[3]>.25&&Math.abs(l[0]-LX)+Math.abs(l[1]-LY)>.8&&l[0]>i0-4&&l[0]<i1+4&&l[1]>j0-4&&l[1]<j1+4)lights.push([l[0],l[1],Math.min(4,l[2]*.6),l[3],l[4]&&l[4][0]==='2'?2:0]);if(lights.length>8)break}
+  const prog=k=>webB[k]>0?1-webB[k]/.6:0,seen=new Set();
+  for(let j=j0-3;j<=j1+3;j++)for(let i=i0-3;i<=i1+3;i++){if(i<0||j<0||i>=W||j>=H)continue;const L=str[i+j*W];if(!L)continue;
+    for(const s of L){const wa=webT[s.ka],wb=webT[s.kb];if(wa<=.05||wb<=.05)continue;const w=Math.min(wa,s.hub!=null?Math.max(wa,webT[s.hub]):wa,wb);if(w<s.th)continue;
+      const fade=Math.min(1,(w-s.th)/.15),mx=(s.ax+(s.bx||s.ax))/2,my=(s.ay+(s.by||s.ay))/2,mk=Math.floor(mx)+Math.floor(my)*W,hh=webH[mk]||0;
+      let lit=shadeAt(mx,my)-.22;const al=(.14+.1*w+lit*.28)*fade;let r=232,g=228,b=218;if(hh>.05){g=Math.max(110,230-hh*120)|0;b=Math.max(30,200-hh*170)|0;r=255}
+      if(s.dot){plot(px(s.ax),py(s.ay),r,g,b,al*.6);continue}
+      const pa=prog(s.ka),pb=prog(s.kb),burning=pa>0||pb>0,fromA=pa>=pb,p=Math.max(pa,pb);if(burning){r=255;g=150;b=70}
+      // dynamic sag: tremble near shakers, billow up with heat, droop once burnt through
+      let dx=0,dy=0;for(const q of shakers){const d=Math.hypot(q[0]-mx,q[1]-my);if(d<q[2])dy+=Math.sin(t*38+s.ph)*q[3]*(1-d/q[2])}
+      if(hh>.05)dy-=(.6+Math.sin(t*5+s.ph))*hh*1.4;
+      const ax=px(s.ax),ay=py(s.ay),bx=px(s.bx),by=py(s.by),vx=bx-ax,vy=by-ay,ln=Math.hypot(vx,vy)||1,sg=(s.sg+(burning&&p>.5?(p-.5)*.6:0))*TS/u;
+      const cx=(ax+bx)/2-vy/ln*sg*Math.sign(vx||1)+dx,cy=(ay+by)/2+Math.abs(vx/ln)*sg+dy,P2=q=>{const m=1-q;return[m*m*ax+2*m*q*cx+q*q*bx,m*m*ay+2*m*q*cy+q*q*by]};
+      const q0=burning&&fromA?p:0,q1=burning&&!fromA?1-p:1;if(q1-q0<.02)continue;const nseg=Math.max(1,Math.min(10,Math.round(ln*(q1-q0)/5)));
+      let prev=P2(q0);for(let n=1;n<=nseg;n++){const c=P2(q0+(q1-q0)*n/nseg);line(prev[0],prev[1],c[0],c[1],r,g,b,Math.min(.6,al));prev=c}
+      if(burning){const e=P2(fromA?q0:q1);plot(e[0],e[1],255,240,170,1);plot(e[0]+(fromA?1:-1)*Math.sign(vx||1),e[1],255,190,80,.8)}
+      else for(const l of lights){// glint: where the strand passes nearest the light it faces it square-on
+        const ux=s.bx-s.ax,uy=s.by-s.ay,qq=clamp(((l[0]-s.ax)*ux+(l[1]-s.ay)*uy)/(ux*ux+uy*uy||1),0,1),gx=s.ax+ux*qq,gy=s.ay+uy*qq,d=Math.hypot(l[0]-gx,l[1]-gy);if(d>=l[2])continue;
+        const gl=Math.pow(1-d/l[2],1.5)*Math.min(1,l[3]+.3)*fade;if(gl<.12)continue;if(l[4]===1&&!losClear(l[0],l[1],gx,gy))continue;
+        const c=P2(qq),c1=P2(Math.min(1,qq+1.5/ln)),c0=P2(Math.max(0,qq-1.5/ln)),wr=l[4]===2;plot(c[0],c[1],255,wr?215:250,wr?150:235,.45+gl*.55);plot(c1[0],c1[1],255,wr?200:240,wr?130:220,gl*.6);plot(c0[0],c0[1],255,wr?200:240,wr?130:220,gl*.6)}}}
+  WEB.cx.putImageData(WEB.img,0,0);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(WEB.cv,ox,oy,bw*u,bh*u);ctx.imageSmoothingEnabled=sm}
 function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fillRect(0,0,VW,VH);
   shx=shake>0?rnd(-1,1)*shake*14:0;shy=shake>0?rnd(-1,1)*shake*14:0;ctx.save();ctx.translate(shx,shy);
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
@@ -1936,11 +1991,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     ctx.fillStyle=`rgba(46,72,70,${m*.55})`;for(let q=0;q<2;q++){const ox=((h>>(q*5))&15)/15,oy=((h>>(q*5+10))&15)/15;ctx.beginPath();ctx.arc(x+TS*(.2+ox*.6),y+TS*(.2+oy*.6),TS*(.3+m*.35),0,6.283);ctx.fill()}
     ctx.fillStyle=`rgba(175,210,195,${m*.45})`;for(let q=0;q<4;q++){const ox=((h>>(q*4+1))&15)/15,oy=((h>>(q*4+3))&15)/15;ctx.fillRect(x+TS*ox,y+TS*oy,Math.max(1,TS*.05),Math.max(1,TS*.05))}
     if(m>.55){ctx.strokeStyle=`rgba(150,190,175,${(m-.55)*.7})`;ctx.lineWidth=1;ctx.beginPath();const a=(h&63)/10;ctx.moveTo(x+TS*.5,y+TS*.5);ctx.quadraticCurveTo(x+TS*(.5+Math.cos(a)*.3),y+TS*(.5+Math.sin(a)*.6),x+TS*(.5+Math.cos(a+1)*.6),y+TS*(.5+Math.sin(a+1)*.5));ctx.stroke()}}
-  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,w=webT[k];if(w<.05)continue;const x=X(i),y=Y(j),bn=webB[k]>0,h=(i*73856093^j*19349663)>>>0,hh=webH[k],col=bn?`rgba(255,170,70,${.5+.4*Math.sin(t*30+k)})`:hh>.05?`rgba(255,${230-hh*120|0},${200-hh*170|0},${.25+w*.38})`:`rgba(235,230,220,${.18+w*.38})`;
-    ctx.fillStyle=bn?'rgba(255,140,50,.12)':`rgba(230,225,215,${w*.08})`;ctx.fillRect(x,y,TS,TS);ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();const cx=x+TS*(.35+((h&7)/7)*.3),cy=y+TS*(.35+(((h>>3)&7)/7)*.3);
-    for(let q=0;q<5;q++){const a=q*1.2566+(h&15)*.2;ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*TS*.75,cy+Math.sin(a)*TS*.75)}
-    ctx.moveTo(cx+TS*.3,cy);ctx.arc(cx,cy,TS*.3,0,6.283);if(w>.5){ctx.moveTo(cx+TS*.55,cy);ctx.arc(cx,cy,TS*.55,0,6.283)}
-    if(i+1<W&&webT[k+1]>.05){ctx.moveTo(cx,cy);ctx.quadraticCurveTo(x+TS,cy+TS*.15,x+TS*1.4,cy)}if(webT[k+W]>.05){ctx.moveTo(cx,cy);ctx.quadraticCurveTo(cx+TS*.1,y+TS,cx,y+TS*1.4)}ctx.stroke()}
+  drawWebs(i0,i1,j0,j1);
   for(const f of fungi){if(f.dead||!vis(f.x,f.y))continue;const x=X(f.x),y=Y(f.y),z=TS*.45*f.s*(f.wither?Math.max(.2,1-f.wither/6):1),sw=Math.sin(t*1.2+f.ph)*z*.06;
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+z*.15,z*.5,z*.18,0,0,6.283);ctx.fill();
     if(f.kind===0){ctx.strokeStyle='#5a5648';ctx.lineWidth=Math.max(2,z*.18);ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+sw,y-z*.5,x+sw*2,y-z);ctx.stroke();ctx.fillStyle='#6e6a5c';ctx.beginPath();ctx.ellipse(x+sw*2,y-z,z*.55,z*.28,0,Math.PI,6.283);ctx.fill();ctx.fillStyle='#4a5a58';ctx.beginPath();ctx.ellipse(x+sw*2,y-z,z*.55,z*.08,0,0,6.283);ctx.fill();if(f.glow){ctx.fillStyle='#bfe8ff';for(const q of[-.25,0,.25]){ctx.beginPath();ctx.arc(x+sw*2+q*z,y-z-z*.12,Math.max(1,z*.05),0,6.283);ctx.fill()}}}
@@ -2085,6 +2136,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     for(const l of f.legs){const lift=l.st>0?Math.sin((1-l.st)*Math.PI)*TS*.35:0,fx=X(l.x),fy=Y(l.y)-lift,hx=bx+Math.cos(f.mv+l.a)*TS*.12,hy=by+Math.sin(f.mv+l.a)*TS*.08,mx=(hx+fx)/2,my=(hy+fy)/2,kx=mx+Math.cos(f.mv+l.a)*TS*.25,ky=my-TS*1.05;
       ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(f.x),Y(f.y));ctx.lineTo(fx,Y(l.y));ctx.stroke();
       const LL=bfLight((f.x+l.x)/2,(f.y+l.y)/2),lk=Math.min(1,LL[0]),lw=LL[3],mix=(c0,c1,c2)=>`rgb(${c0.map((v,q)=>Math.round(v+(c1[q]-v)*lk*(1-lw)+(c2[q]-v)*lk*lw)).join()})`,lwd=Math.max(1.2,TS*.035)+1;
+      if(f.flash<=0){ctx.strokeStyle='rgba(4,5,12,.7)';ctx.lineWidth=lwd+2;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(kx,ky);ctx.lineTo(fx,fy);ctx.stroke();ctx.lineJoin='miter'}
       ctx.strokeStyle=f.flash>0?'#fff':mix([14,18,28],[30,34,50],[44,30,24]);ctx.lineWidth=lwd;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(kx,ky);ctx.lineTo(fx,fy);ctx.stroke();
       if(f.flash<=0&&lk>.05){const ox=LL[1]*lwd*.4,oy=LL[2]*lwd*.4-lwd*.25;ctx.strokeStyle=mix([14,18,28],[120,132,170],[230,150,90]);ctx.globalAlpha=Math.min(.6,lk*.55);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx+ox,hy+oy);ctx.lineTo(kx+ox,ky+oy);ctx.lineTo(fx+ox,fy+oy);ctx.stroke();ctx.globalAlpha=1}
       ctx.fillStyle=f.flash>0?'#fff':mix([26,32,52],[70,78,110],[110,76,56]);ctx.beginPath();ctx.arc(kx,ky,Math.max(1.5,TS*.03),0,6.283);ctx.fill()}}
