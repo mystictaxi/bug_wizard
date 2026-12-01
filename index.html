@@ -2597,18 +2597,23 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
      // the tank on his back
      if(F===1){R(px-u*5,by-u*19,u*10,u*13,C.tank);R(px-u*5,by-u*19,u*10,u,C.tankL);R(px-u*5,by-u*7,u*10,u,C.tankD);R(px-u*4,by-u*17,u,u*8,C.tankL);R(px,by-u*19,u,u*13,C.tankD);R(px-u*5,by-u*13,u*10,u,C.band);R(px-u*7,by-u*15,u*2,u*8,C.band);R(px+u*5,by-u*15,u*2,u*8,C.band);R(px-u,by-u*21,u*2,u*2,C.pipe)}
      if(fr){Rx(-10,by-u*19,6,12,C.tank);Rx(-10,by-u*19,6,1,C.tankL);Rx(-10,by-u*8,6,1,C.tankD);Rx(-10,by-u*13,6,1,C.band);Rx(-9,by-u*17,1,7,C.tankL);Rx(-4,by-u*17,2,1,C.band);Rx(-8,by-u*21,2,2,C.pipe)}}
+    // breathing hose from the mask's filter to the tank on his back: ribbed rubber, under the arms
+    {const HO='#34343c',HL='#62626c',dir=F===3?1:-1,H=pts=>pts.forEach(([x,y],i)=>{const xx=F>=2&&dir<0?-(x+2):x;R(px+xx*u,by+y*u,u*2,u*2,i%2?HL:HO)});
+     if(F===0)H([[-1,-13],[0,-12],[1,-11],[2,-11],[3,-11],[4,-12]]);
+     else if(F===1)H([[0,-21],[1,-22],[2,-22],[3,-21],[4,-20],[5,-19],[5,-17]]);
+     else H([[5,-13],[4,-12],[3,-11],[2,-11],[1,-11],[0,-11],[-1,-11],[-2,-12],[-3,-13],[-4,-14]])}
     // arms swing opposite the legs
     if(F===0||F===1){R(px-u*7,by-u*13,u*3,u*2,C.b);R(px+u*4,by-u*13,u*3,u*2,C.b);if(pose==='carry'){R(px-u*7,by-u*11+arm*u,u*3,u*4,C.b);R(px+u*4,by-u*11-arm*u,u*3,u*2,C.b);R(px-u*7,by-u*7+arm*u,u*3,u*2,C.d)}else{const c=Math.cos(P.aim),sn=Math.sin(P.aim);R(px-u*7,by-u*11,u*3,u*3,C.b);R(px+u*4,by-u*11,u*3,u*3,C.b);R(px-u*5+c*u*3,by-u*9+sn*u*2,u*3,u*2,C.d);R(px+u*2+c*u*3,by-u*9+sn*u*2,u*3,u*2,C.d)}}
     else{const sd=F===3?1:-1;R(px-u*2+sd*u,by-u*13,u*4,u*2,C.b);R(px-u*2+sd*u+arm*u*sd,by-u*11,u*4,u*4,C.b)}
     // hood up, pointed, the tip bending back in profile; a gas mask in the dark of it: two glass eyes and a filter snout
-    {const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,1,2,3,4,4,5,5,5,5,5,5],MK='#3e3e46',MKL='#62626c',DK='#06080a';
+    {const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,1,2,3,4,4,5,5,5,5,5,5],MK='#565662',MKL='#8a8a96',DK='#06080a';
      for(let r=0;r<12;r++){const hw=HW[r],cx=fr?px-dir*Math.max(0,4-r)*u:px;R(cx-hw*u,hy+r*u,hw*2*u,u,C.b);R(cx-hw*u,hy+r*u,u,u,fr&&dir<0?C.d:C.l);R(cx+(hw-1)*u,hy+r*u,u,u,fr&&dir<0?C.l:C.d)}
      const lens=(x,y)=>{R(x,y,u*2,u*2,C.port);ctx.save();ctx.globalCompositeOperation='lighter';R(x,y,u,u,C.glow);ctx.restore()};
      if(F===0){const OW=[4,6,6,6,6,4];OW.forEach((w,q)=>R(px-w/2*u,hy+(5+q)*u,w*u,u,DK));R(px-u*3,hy+u*4,u*6,u,C.l);
-       lens(px-u*3,hy+u*6);lens(px+u,hy+u*6);R(px-u,hy+u*8,u*2,u*2,MK);R(px-u*2,hy+u*10,u*4,u*2,MK);R(px-u*2,hy+u*10,u*4,u,MKL);R(px,hy+u*11,u,u,C.rv)}
+       R(px-u*3,hy+u*5,u*5,u*4,MK);R(px-u*2,hy+u*5,u*3,u,MKL);lens(px-u*3,hy+u*6);lens(px,hy+u*6);R(px-u,hy+u*8,u*2,u*2,MK);R(px-u*2,hy+u*10,u*4,u*2,MK);R(px-u*2,hy+u*10,u*4,u,MKL);R(px,hy+u*11,u,u,C.rv)}
      else if(F===1){R(px,hy+u*3,u,u*9,C.d);R(px-u*5,hy+u*11,u*10,u,C.d)}
      else{const Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c);Rx(1,hy+u*5,4,6,DK);Rx(1,hy+u*4,4,1,C.l);
-       const lx=dir>0?px+u*2:px-u*4;lens(lx,hy+u*6);Rx(4,hy+u*8,2,2,MK);Rx(5,hy+u*9,3,3,MK);Rx(5,hy+u*9,3,1,MKL);Rx(7,hy+u*10,1,1,C.rv)}}
+       Rx(2,hy+u*5,3,4,MK);Rx(2,hy+u*5,3,1,MKL);const lx=dir>0?px+u*2:px-u*4;lens(lx,hy+u*6);Rx(4,hy+u*8,2,2,MK);Rx(5,hy+u*9,3,3,MK);Rx(5,hy+u*9,3,1,MKL);Rx(7,hy+u*10,1,1,C.rv)}}
     if(CANDLE()){const hy=by-u*23,fl=P.candle>0;R(px-u,hy-u*5,u*3,u*3,'#e8dcc0');R(px-u,hy-u*5,u,u*3,'#fff4dc');R(px-u*2,hy-u*2,u*5,u,'#8a6a2a');if(fl){ctx.save();ctx.globalCompositeOperation='lighter';const f2=Math.random();R(px,hy-u*(7+(f2>.6?1:0)),u,u*2,'#ffb040');R(px,hy-u*6,u,u,'#fff0b0');ctx.restore()}else{R(px,hy-u*6,u,u,'#3a3030')}}
     if(!back)gun()};drawPlayer();
   for(const d of debris){if(!vis(d.x,d.y)||!SEEN(d.x,d.y))continue;ctx.save();ctx.translate(X(d.x),Y(d.y)-d.z*TS*.35);ctx.rotate(d.spin);ctx.fillStyle=d.c;ctx.fillRect(-d.s*TS/2,-d.s*TS/2,d.s*TS,d.s*TS);ctx.restore()}
