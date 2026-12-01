@@ -2389,7 +2389,7 @@ function endWallLayer(){if(!wallMain)return;const lx2=wallLay;ctx=wallMain;wallM
   if(!occ)for(const d of doors){if(!d.horiz||d.st==='front')continue;const h=wallH[(d.x-1)+d.y*W]||3,yb=d.y+1;if(Math.abs(P.x-(d.x+(d.w||4)/2))<(d.w||4)/2+.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
   if(!occ)for(const cl of closets){const r=cl.y0+3,h=wallH[cl.a+r*W]||3,yb=r+1;if(Math.abs(P.x-(cl.a+2))<1.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
   draw.occA=(draw.occA||0)+((occ?1:0)-(draw.occA||0))*.2;
-  if(draw.occA>.02){lx2.save();const u=Math.max(1,Math.round(TS/16)),cx=X(P.x),cy=Y(P.y)-TS*.7,R0=TS*2.6*(.6+.4*draw.occA);
+  if(draw.occA>.02){lx2.save();const u=Math.max(1,Math.round(TS/16)),cx=X(P.x),cy=Y(P.y)-TS*.7,R0=TS*3.8*(.6+.4*draw.occA);
     if(!draw.dpats){draw.dpats=[.25,.5,.75].map(d=>{const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle='#000';for(let q=0;q<16;q++)if(BAY[q]<d*16)g.fillRect(q%4,q>>2,1,1);return c})}
     // ordered-dither hole: the stone thins out in a pixel pattern instead of vanishing
     lx2.globalCompositeOperation='destination-out';const pats=draw.dpats.map(c=>{const p=lx2.createPattern(c,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,0,0]))}catch(e){}return p});
