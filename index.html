@@ -2425,26 +2425,39 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     const back=pose==='carry'?F===1:Math.sin(P.aim)<-.2;if(back)gun();
     // cloak + tank peeking above the shoulders when seen from the front
     if(F===0){R(px-u*6,by-u*14,u*12,u*9,C.ckD);R(px-u*7,by-u*8,u*2,u*4+flap*u,C.ck);R(px+u*5,by-u*8,u*2,u*4-flap*u,C.ck);R(px-u*4,by-u*18,u*8,u*3,C.tankD);R(px-u*3,by-u*18,u*6,u,C.tankL)}
-    if(F===2||F===3){const sd=F===3?-1:1,cx=sd>0?px+u*2:px-u*8;R(cx,by-u*14,u*6,u*10,C.ck);R(cx+(sd>0?u*4:0),by-u*6,u*2+Math.abs(scis)*u*.5|0,u*3+flap*u,C.ckD)}
+    
     // legs, the survivors' way: straight legs from the hip, boots lift one step at a time from the front, legs scissor in profile
     {const hipY=by-u*5,ST=[2,1,0,-1,-2,-1,0,1],s1=moving&&!FIRE?ST[f8]:0;
      const leg=(x,lift,col,bx)=>{const top=Math.round(hipY),bot=fy-u-lift;R(x,top,u*3,Math.max(u,bot-top),col);R(x+bx,bot,u*4,u,'#1a2620');R(x,top,u*3,u,C.band)};
      if(F<2){const L0=px-u*4-spread,R0=px+u+spread;leg(L0,s1>0?u:0,C.d,-u);leg(R0,s1<0?u:0,C.d,0)}
      else{const dir=F===3?1:-1,sw=FIRE?2:s1,hx=px-u*1.5,bx=dir>0?0:-u;leg(hx-sw*dir*u,0,C.d,bx);leg(hx+sw*dir*u,0,C.b,bx)}}
-    // torso
-    R(px-u*5,by-u*13,u*10,u*8,C.b);R(px-u*4,by-u*14,u*8,u,C.b);R(px-u*5,by-u*13,u*10,u,C.l);R(px-u*5,by-u*6,u*10,u,C.d);R(px-u*5,by-u*9,u*10,u,C.band);for(let q=-4;q<=4;q+=2)R(px+q*u,by-u*9,u,u,C.rv);R(px-u*5,by-u*13,u,u*7,C.d);
-    // back view: cloak hanging down, tank strapped over it
-    if(F===1){R(px-u*6,by-u*14,u*12,u*11,C.ck);R(px-u*6,by-u*4,u*12,u+flap*u,C.ckD);R(px-u*6,by-u*14,u*12,u,C.ckL);for(let q=-5;q<=5;q+=3)R(px+q*u,by-u*4+((q+f8)%2?u:0),u,u,C.ckD);
-      R(px-u*4,by-u*16,u*8,u*10,C.tank);R(px-u*4,by-u*16,u*8,u,C.tankL);R(px-u*4,by-u*7,u*8,u,C.tankD);R(px-u*3,by-u*14,u,u*5,C.tankL);R(px-u*4,by-u*12,u*8,u,C.band);R(px-u*6,by-u*13,u*2,u*6,C.band);R(px+u*4,by-u*13,u*2,u*6,C.band)}
-    if(F===2||F===3){const sd=F===3?-1:1,tx=sd>0?px+u*3:px-u*7;R(tx,by-u*15,u*4,u*9,C.tank);R(tx,by-u*15,u*4,u,C.tankL);R(tx,by-u*11,u*4,u,C.band)}
+    // a wizard in a gas mask: long green cloak, hood up, the fuel tank strapped on his back
+    {const fr=F===2||F===3,dir=F===3?1:-1,Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h,c),top=by-u*14,rows=14;
+     // cloak: shoulders to just above the boots, flaring toward the hem; in profile it trails out behind
+     for(let r=0;r<rows;r++){const y=top+r*u,k=r/(rows-1);
+       if(!fr){const hw=5+Math.round(k*2.4);R(px-hw*u,y,hw*2*u,u,C.b);R(px-hw*u,y,u,u,C.d);R(px+(hw-1)*u,y,u,u,C.d)}
+       else{const back=4+Math.round(k*3.2);Rx(-back,y,back+4,1,C.b);Rx(-back,y,1,1,C.d)}}
+     if(F===0){R(px,top+u*2,u,u*(rows-2),C.d);for(const q of[-4,3])R(px+q*u,top+u*7,u,u*(rows-7),C.d);R(px-u*5,top,u*10,u,C.l)}
+     else if(F===1){R(px,top+u*3,u,u*(rows-3),C.d);for(const q of[-4,3])R(px+q*u,top+u*6,u,u*(rows-6),C.d)}
+     else{Rx(-2,top+u*6,1,rows-6,C.d);Rx(1,top+u*2,1,rows-2,C.d)}
+     {const hy=top+(rows-1)*u,hw=fr?0:7;for(let q=-7;q<7;q++)if((q+flap+40)%3===0){if(!fr)R(px+q*u,hy,u,u,C.d);else if(q>-7&&q<1)Rx(q,hy,1,1,C.d)}if(!fr)R(px-hw*u,hy+u,hw*2*u,u+flap*u,C.d);else Rx(-7,hy+u,11,1,C.d)}
+     // straps over the chest, and from the front the top of the tank shows over his shoulder
+     if(F===0){R(px+u*2,by-u*18,u*4,u*4,C.tank);R(px+u*2,by-u*18,u*4,u,C.tankL);R(px-u*4,top+u,u*2,u*6,C.band);R(px+u*2,top+u,u*2,u*6,C.band);R(px-u*5,top+u*6,u*10,u,C.band);for(let q=-4;q<=4;q+=2)R(px+q*u,top+u*6,u,u,C.rv)}
+     // the tank on his back
+     if(F===1){R(px-u*4,by-u*17,u*8,u*11,C.tank);R(px-u*4,by-u*17,u*8,u,C.tankL);R(px-u*4,by-u*7,u*8,u,C.tankD);R(px-u*3,by-u*15,u,u*6,C.tankL);R(px-u*4,by-u*12,u*8,u,C.band);R(px-u*6,by-u*14,u*2,u*7,C.band);R(px+u*4,by-u*14,u*2,u*7,C.band);R(px-u,by-u*19,u*2,u*2,C.pipe)}
+     if(fr){Rx(-8,by-u*17,4,10,C.tank);Rx(-8,by-u*17,4,1,C.tankL);Rx(-8,by-u*12,4,1,C.band);Rx(-7,by-u*15,1,5,C.tankL);Rx(-4,by-u*16,2,1,C.band)}}
     // arms swing opposite the legs
     if(F===0||F===1){R(px-u*8,by-u*14,u*4,u*3,C.l);R(px+u*4,by-u*14,u*4,u*3,C.l);if(pose==='carry'){R(px-u*7,by-u*11+arm*u,u*3,u*4,C.b);R(px+u*4,by-u*11-arm*u,u*3,u*2,C.b);R(px-u*7,by-u*7+arm*u,u*3,u*2,C.d)}else{const c=Math.cos(P.aim),sn=Math.sin(P.aim);R(px-u*7,by-u*11,u*3,u*3,C.b);R(px+u*4,by-u*11,u*3,u*3,C.b);R(px-u*5+c*u*3,by-u*9+sn*u*2,u*3,u*2,C.d);R(px+u*2+c*u*3,by-u*9+sn*u*2,u*3,u*2,C.d)}}
     else{const sd=F===3?1:-1;R(px-u*2+sd*u,by-u*14,u*4,u*3,C.l);R(px-u*2+sd*u+arm*u*sd,by-u*11,u*4,u*4,C.b)}
-    // helmet
-    {const hy=by-u*23;R(px,hy-u*2,u,u*2,C.rv);R(px-u,hy,u*3,u*2,C.b);R(px-u*2,hy+u*2,u*5,u*2,C.b);R(px-u*3,hy+u*4,u*7,u*2,C.b);R(px-u*4,hy+u*6,u*9,u*4,C.b);R(px-u*4,hy+u*9,u*9,u,C.band);R(px-u,hy,u,u*6,C.l);R(px-u*2,hy+u*2,u,u*4,C.l);
-     if(F===0){R(px-u*5,hy+u*9,u*11,u*2,C.ck);for(const ex of[-3,2]){R(px+ex*u,hy+u*5,u*2,u*2,C.port);ctx.save();ctx.globalCompositeOperation='lighter';R(px+ex*u+(ex<0?u:0),hy+u*5,u,u,C.glow);ctx.restore()}R(px-u,hy+u*7,u*2,u*2,C.rv);R(px,hy+u*9,u,u*2,C.rv)}
-     else if(F===1){R(px-u*5,hy+u*9,u*11,u*2,C.ckL);R(px-u*3,hy+u*7,u*7,u,C.d)}
-     else{const sd=F===3?1:-1;R(px-u*4,hy+u*9,u*9,u*2,C.ck);R(px+sd*u*2-(sd>0?0:u),hy+u*5,u*2,u*2,C.port);ctx.save();ctx.globalCompositeOperation='lighter';R(px+sd*u*2,hy+u*5,u,u,C.glow);ctx.restore();R(px+sd*u*4-(sd>0?0:u*2),hy+u*7,u*2,u*2,C.rv)}}
+    // hood up, pointed, the tip bending back in profile; a gas mask in the dark of it: two glass eyes and a filter snout
+    {const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,1,2,3,4,4,5,5,5,5,5,5],MK='#3e3e46',MKL='#62626c',DK='#06080a';
+     for(let r=0;r<12;r++){const hw=HW[r],cx=fr?px-dir*Math.max(0,4-r)*u:px;R(cx-hw*u,hy+r*u,hw*2*u,u,C.b);R(cx-hw*u,hy+r*u,u,u,fr&&dir<0?C.d:C.l);R(cx+(hw-1)*u,hy+r*u,u,u,fr&&dir<0?C.l:C.d)}
+     const lens=(x,y)=>{R(x,y,u*2,u*2,C.port);ctx.save();ctx.globalCompositeOperation='lighter';R(x,y,u,u,C.glow);ctx.restore()};
+     if(F===0){const OW=[4,6,6,6,6,4];OW.forEach((w,q)=>R(px-w/2*u,hy+(5+q)*u,w*u,u,DK));R(px-u*3,hy+u*4,u*6,u,C.l);
+       lens(px-u*3,hy+u*6);lens(px+u,hy+u*6);R(px-u,hy+u*8,u*2,u*2,MK);R(px-u*2,hy+u*10,u*4,u*2,MK);R(px-u*2,hy+u*10,u*4,u,MKL);R(px,hy+u*11,u,u,C.rv)}
+     else if(F===1){R(px,hy+u*3,u,u*9,C.d);R(px-u*5,hy+u*11,u*10,u,C.d)}
+     else{const Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h,c);Rx(1,hy+u*5,4,6,DK);Rx(1,hy+u*4,4,1,C.l);
+       const lx=dir>0?px+u*2:px-u*4;lens(lx,hy+u*6);Rx(4,hy+u*8,2,2,MK);Rx(5,hy+u*9,3,3,MK);Rx(5,hy+u*9,3,1,MKL);Rx(7,hy+u*10,1,1,C.rv)}}
     if(CANDLE()){const hy=by-u*23,fl=P.candle>0;R(px-u,hy-u*5,u*3,u*3,'#e8dcc0');R(px-u,hy-u*5,u,u*3,'#fff4dc');R(px-u*2,hy-u*2,u*5,u,'#8a6a2a');if(fl){ctx.save();ctx.globalCompositeOperation='lighter';const f2=Math.random();R(px,hy-u*(7+(f2>.6?1:0)),u,u*2,'#ffb040');R(px,hy-u*6,u,u,'#fff0b0');ctx.restore()}else{R(px,hy-u*6,u,u,'#3a3030')}}
     if(!back)gun()};drawPlayer();
   for(const d of debris){if(!vis(d.x,d.y)||!SEEN(d.x,d.y))continue;ctx.save();ctx.translate(X(d.x),Y(d.y)-d.z*TS*.35);ctx.rotate(d.spin);ctx.fillStyle=d.c;ctx.fillRect(-d.s*TS/2,-d.s*TS/2,d.s*TS,d.s*TS);ctx.restore()}
