@@ -75,7 +75,7 @@ function bombCover(cv){const P=E.P;st.mode='search';let tx=null,td=1e9;
 // ---- main decision ----
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;
   if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];
-  const want=v=>{st.want=!!(v&&(v[0]||v[1]));return v};
+  const want=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;return v};
   if(E.bombs.length&&E.t-st.bombT>.12)E.detonate();
   if(st.nudge>0){st.nudge-=dt;return st.nudgeV}
   // stuck: no real progress over a few seconds while trying to move (catches jittering on stairs/rails too)
@@ -119,12 +119,16 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       if(BF.mode==='attack'&&sacs.length&&BF.scatterT<=0){const sc=near(sacs);if(sc&&D(sc.x,sc.y,P.x,P.y)<9&&danger(sc.x,sc.y)<20){st.mode='boss-sac';if(D(sc.x,sc.y,P.x,P.y)<2){P.aim=Math.atan2(sc.y-P.y,sc.x-P.x);E.setBurn(true);return want(safeMove(P.x,P.y,0))}return want(safeMove(sc.x,sc.y,2))}}
       // a crowd on me: bomb it
       {let cn=0;for(const m of E.mites)if(!m.dead&&D(m.x,m.y,P.x,P.y)<3)cn++;if(cn>=10&&E.charges>0&&!E.bombs.length){E.dropBomb();st.bombT=E.t}}
+      // loot: crates and useful drops in the hall are worth a run when getting there isn't suicidal
+      {const take=d=>(d.kind==='fuel'&&P.fuel<92)||(d.kind==='bombs'&&E.charges<8)||d.kind==='armorUp'||(d.kind!=='fuel'&&d.kind!=='shield'&&d.kind!=='bombs'&&d.kind!=='armorUp'&&P.armor<P.amax);let lb=null,ld=12;
+        for(const d of [...E.crates,...E.drops.filter(take)]){const e=D(d.x,d.y,P.x,P.y);if(e>=ld||danger(d.x,d.y)>45||!reach(d.x,d.y))continue;ld=e;lb=d}
+        if(lb){if(st.mode!=='boss-loot')log(`grabbing ${lb.kind||'a crate'}`);st.mode='boss-loot';return want(ld<1.6?goTo(lb.x,lb.y,.2):safeMove(lb.x,lb.y,2.5))}}
       // carve: live (unburnt) flesh is showing, so work it from the safest spot in flame reach; only go back to the chandeliers when there's none left
       {const R=E.flameR(),open=BF.chand.every(q=>q.state==='down'),live=c.segs.filter(q=>q.flesh&&!q.hidden&&(!q.burnt||open));
         const tot=live.reduce((s,q)=>s+(q.fhp==null?100:q.fhp),0);if(st.cvHP==null||tot<st.cvHP-1){st.cvHP=tot;st.cvT=E.t}if(E.t-st.cvT>10){st.cvOff=E.t+8;st.cvT=E.t+8;st.cvHP=null}
-        if(live.length&&!c.agony&&!(st.cvOff>E.t)){let bs=1e9,bspot=null,bgo=null;for(const f of live){for(const rr of[R*.65,R*.85])for(let a=0;a<16;a++){const an=a/16*6.283,gx=f.x+Math.cos(an)*rr,gy=f.y+Math.sin(an)*rr;if(!walkable(gx,gy,gx,gy)||!E.losClear(gx,gy,f.x,f.y))continue;const dg=danger(gx,gy);if(dg>35)continue;const s2=dg*1.5+D(gx,gy,P.x,P.y)*.6;if(s2<bs){bs=s2;bspot=f;bgo=[gx,gy]}}}
+        if(live.length&&!c.agony&&!(st.cvOff>E.t)){let bs=1e9,bspot=null,bgo=null;for(const f of live){for(const rr of[R*.65,R*.85])for(let a=0;a<16;a++){const an=a/16*6.283,gx=f.x+Math.cos(an)*rr,gy=f.y+Math.sin(an)*rr;if(!walkable(gx,gy,gx,gy)||!E.losClear(gx,gy,f.x,f.y))continue;const dg=danger(gx,gy);if(dg>75)continue;const s2=dg*.7+D(gx,gy,P.x,P.y)*1.2;if(s2<bs){bs=s2;bspot=f;bgo=[gx,gy]}}}
           if(bspot){const df=D(bspot.x,bspot.y,P.x,P.y);if(st.mode!=='boss-carve')log('carving at exposed flesh');st.mode='boss-carve';
-            if(df<R*.92&&E.losClear(P.x,P.y,bspot.x,bspot.y)){P.aim=Math.atan2(bspot.y-P.y,bspot.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want(danger(P.x,P.y)>25?safeMove(bgo[0],bgo[1],.6):[0,0])}
+            if(df<R*.92&&E.losClear(P.x,P.y,bspot.x,bspot.y)){P.aim=Math.atan2(bspot.y-P.y,bspot.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want(danger(P.x,P.y)>55?safeMove(bgo[0],bgo[1],.6):[0,0])}
             return want(safeMove(bgo[0],bgo[1],2))}}}
       // ambush: wait at a rope the centipede has to come under to reach me, safe to stand at, not too far
       const up=BF.chand.filter(q=>q.state==='up');let goal=null;if(up.length){let bs=1e9;for(const ch of up){const gx=ch.bx+(ch.bx<ch.x?.6:-.6),gy=ch.by,detour=D(h.x,h.y,ch.x,ch.y)+D(ch.x,ch.y,gx,gy)-D(h.x,h.y,gx,gy),s2=D(gx,gy,P.x,P.y)*.8+danger(gx,gy)*2+detour*1.2;if(s2<bs){bs=s2;goal=[gx,gy]}}}
