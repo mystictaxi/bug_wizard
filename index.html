@@ -2456,16 +2456,16 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
        const a1=moving?ST[f8]:0;
        if(side){// profile, seen from above at 3/4: the far leg and arm sit a pixel higher, darker, behind the body; the near ones lower, in front
          const Rx=(a,b,w,h,c)=>Rr(dir>0?a:-(a+w),b,w,h,c);
-         Rx(-2-s1,-8+B,3,6-B,'#2a2018');Rx(-2-s1,-2,4,1,'#141010');Rx(-2+s1,-7+B,3,6-B,TR);Rx(-2+s1,-1,4,1,BO);
+         Rx(-2-s1,-8+B,3,6-B,'#2a2018');Rx(-2-s1,-2,4,1,'#141010');Rx(-2+s1,-7+B,3,6-B,TR);Rx(-2+s1,-1,4,1,'#2e261c');Rx(-2+s1,0,4,1,BO);
          Rx(-1-a1,-16+B,3,6,TUD);Rx(-1-a1,-10+B,3,2,SKD);
-         Rx(-4,-16+B,7,10,TU);Rx(-4,-16+B,7,1,TUL);Rx(-4,-15+B,2,9,TUD);Rx(2,-15+B,1,8,TUL);Rx(-4,-11+B,7,1,SA);Rx(-5,-8+B,9,2,TU);Rx(-5,-8+B,2,2,TUD);Rx(-4,-7+B,7,1,TUD);
+         Rx(-4,-16+B,7,10,TU);Rx(-4,-16+B,7,1,TUL);Rx(-4,-15+B,2,9,TUD);Rx(2,-15+B,1,8,TUL);Rx(-4,-11+B,7,1,SA);Rx(-5,-8+B,9,2,TU);Rx(-5,-8+B,1,2,TUD);Rx(-5,-7+B,2,1,TUD);Rx(2,-7+B,2,1,TUD);Rx(-3,-6+B,5,1,TUD);
          Rx(-2+a1,-15+B,1,6,TUD);Rx(-1+a1,-15+B,3,6,TU);Rx(-1+a1,-15+B,3,1,TUL);Rx(-1+a1,-9+B,3,2,SK);Rx(-1+a1,-9+B,1,2,SKD);
          Rx(-1,-17+B,2,1,SKD);Rx(-4,-24+B,7,7,SK);Rx(3,-21+B,1,2,SK);Rx(3,-20+B,1,1,SKD);Rx(-4,-18+B,7,1,SKD);
          Rx(-4,-25+B,7,2,HR);Rx(-3,-26+B,5,1,HR);Rx(-2,-26+B,3,1,HRL);Rx(-3,-25+B,5,1,HRL);Rx(-4,-24+B,3,6,HR);Rx(-1,-23+B,1,1,HR);
          Rx(-1,-21+B,1,2,SKD);Rx(1,-21+B,1,1,'#1a1410');Rx(1,-19+B,2,1,'#9a6a58')}
        else{
-       Rr(-4,-7+B,3,6-B,TR);Rr(1,-7+B,3,6-B,TR);Rr(-5,-1-(s1>0?1:0),4,1,BO);Rr(1,-1-(s1<0?1:0),4,1,BO);
-       Rr(-5,-16+B,10,10,TU);Rr(-5,-16+B,10,1,TUL);Rr(-5,-16+B,1,10,TUD);Rr(-5,-7+B,10,1,TUD);Rr(-5,-11+B,10,1,SA);Rr(-6,-8+B,12,2,TU);
+       Rr(-4,-7+B,3,6-B,TR);Rr(1,-7+B,3,6-B,TR);{const l0=s1>0?1:0,l1=s1<0?1:0;Rr(-5,-1-l0,4,1,'#2e261c');Rr(-5,-l0,4,1,BO);Rr(1,-1-l1,4,1,'#2e261c');Rr(1,-l1,4,1,BO)}
+       Rr(-5,-16+B,10,10,TU);Rr(-5,-16+B,10,1,TUL);Rr(-5,-16+B,1,10,TUD);Rr(-5,-11+B,10,1,SA);Rr(-6,-8+B,12,2,TU);Rr(-6,-7+B,2,1,TUD);Rr(4,-7+B,2,1,TUD);Rr(-4,-6+B,8,1,TUD);// the tunic hem curves toward us, like a ring seen from above
        Rr(-8,-15+B+a1,3,6,TU);Rr(5,-15+B-a1,3,6,TU);Rr(-8,-9+B+a1,3,2,SK);Rr(5,-9+B-a1,3,2,SK);Rr(-8,-15+B+a1,1,6,TUD);
        Rr(-1,-17+B,2,1,SKD);Rr(-4,-24+B,8,7,SK);Rr(-4,-24+B,1,7,SKD);Rr(-4,-25+B,8,2,HR);Rr(-3,-26+B,6,1,HR);Rr(-2,-26+B,3,1,HRL);
        if(F===1)Rr(-4,-24+B,8,5,HR);else{Rr(-4,-24+B,1,4,HR);Rr(3,-24+B,1,4,HR);Rr(-2,-21+B,1,1,'#1a1410');Rr(1,-21+B,1,1,'#1a1410');Rr(-1,-19+B,2,1,'#9a6a58')}}}
@@ -2579,9 +2579,12 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
      if(F===0){R(px,top+u*2,u,u*(rows-2),C.d);R(px-u*5,top,u*10,u,C.l)}
      else if(F===1){R(px,top+u*3,u,u*(rows-3),C.d);for(const q of[-4,3])R(px+q*u,top+u*6,u,u*(rows-6),C.d)}
      else{Rx(-4,top,8,1,C.l);Rx(-2,top+u*6,1,rows-6,C.d);Rx(1,top+u*2,1,rows-2,C.d);Rx(3,top,1,rows,C.d);Rx(-5,top+u*8,1,rows-8,C.d)}
-     {const hy=top+(rows-1)*u,hw=fr?0:9;for(let q=-8;q<8;q++)if((q+flap+40)%3===0){if(!fr)R(px+q*u,hy,u,u,C.d);else if(q>-10&&q<2)Rx(q,hy,1,1,C.d)}if(!fr)R(px-hw*u,hy+u,hw*2*u,u,C.d);else Rx(-11,hy+u,16,1,C.d)}
-     // boot toes peek out under the hem; a lifted foot is under the cloth
-     for(const[x,y]of toes)R(x,y,u*4,u,'#1a2620')
+     // the hem is a ring on the floor seen from above: its sides sit high, the near middle comes down toward us
+     {const hy=top+(rows-1)*u,ell=(a0,a1,dw)=>{const c=(a0+a1)/2,h=(a1-a0)/2;for(let q=a0;q<a1;q++){const e=(q+.5-c)/h;dw(q,hy+u,Math.round(2.2*(1-e*e)))}};
+      if(!fr){const sx=Math.round(swy*1.6);ell(sx-8,sx+8,(q,y,d)=>{R(px+q*u,y,u,d*u,C.b);if(d&&(q+flap+40)%3===0)R(px+q*u,y+(d-1)*u,u,u,C.d);R(px+q*u,y+d*u,u,u,C.d)})}
+      else{const back=10+Math.round(trl*3.5);ell(-back,5,(q,y,d)=>{Rx(q,y,1,d,C.b);if(d&&(q+flap+40)%3===0)Rx(q,y+(d-1)*u,1,1,C.d);Rx(q,y+d*u,1,1,C.d)})}}
+     // boot toes peek out under the near edge of the hem (from behind, the cloak hides them); a lifted foot is under the cloth
+     if(F!==1)for(const[x]of toes){R(x,fy+u*(fr?1:2),u*4,u,'#1a2620');R(x+u,fy+u*(fr?1:2),u*2,u,'#2c3a32')}
      // straps over the chest, and from the front the top of the tank shows over his shoulder
      if(F===0){R(px-u*4,top+u,u*2,u*6,C.band);R(px+u*2,top+u,u*2,u*6,C.band);R(px-u*5,top+u*6,u*10,u,C.band);for(let q=-4;q<=4;q+=2)R(px+q*u,top+u*6,u,u,C.rv)}
      // the tank on his back
