@@ -100,7 +100,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       const safeMove=(gx,gy,w)=>{let best=[0,0],bs=-D(P.x,P.y,gx,gy)*(w||1)-danger(P.x,P.y);for(let a=0;a<16;a++){const an=a/16*6.283,vx=Math.cos(an),vy=Math.sin(an),qx=P.x+vx*.9,qy=P.y+vy*.9;if(!walkable(qx,qy,P.x,P.y)||!walkable(P.x+vx*.45,P.y+vy*.45,P.x,P.y))continue;
           const sc=-D(qx,qy,gx,gy)*(w||1)-danger(qx,qy);if(sc>bs){bs=sc;best=[vx,vy]}}return best};
       // stunned: go and burn the bare flesh
-      if(stun){const f=c.segs.filter(q=>q.flesh&&!q.hidden).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(f){st.mode='boss-hit';const d=D(f.x,f.y,P.x,P.y);if(d>2.4)return want(safeMove(f.x,f.y,3));P.aim=Math.atan2(f.y-P.y,f.x-P.x);E.setBurn(true);return want([0,0])}}
+      if(stun){const f=c.segs.filter(q=>q.flesh&&!q.hidden&&(!q.burnt||E.BF.chand.every(h=>h.state==='down'))).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(f){st.mode='boss-hit';const d=D(f.x,f.y,P.x,P.y);if(d>2.4)return want(safeMove(f.x,f.y,3));P.aim=Math.atan2(f.y-P.y,f.x-P.x);E.setBurn(true);return want([0,0])}}
       // drop a chandelier: the head is coming in under it (the body trails through for seconds) or the body is under it, I'm at its rope, and standing here a moment is survivable
       // time the drop: the rope burns ~2 s and the chandelier falls ~.5 s, and the body trails the head's path for ~3 s, so drop when the head's line passes under it within reach, or the front half of the body is under it now
       for(const ch of BF.chand){if(ch.state!=='up')continue;const rx=ch.x-h.x,ry=ch.y-h.y,al=rx*hv[0]+ry*hv[1],pe=Math.abs(-rx*hv[1]+ry*hv[0]),coming=al>-.5&&al<10&&pe<1.9,n2=c.segs.length,body=c.segs.some((q,qi)=>qi<n2*.55&&D(q.x,q.y,ch.x,ch.y)<1.8);
