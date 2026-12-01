@@ -607,8 +607,10 @@ function bossBrain(dt){const B=BF;if(!B)return;const n=nests[0],c=cents.find(q=>
   if(c.rage>0)c.rage-=dt;
   // its mouth hurts whether it's lunging or not; linger there and it grabs you and flings you across the hall
   if(!c.throes){const sz=c.sz||1,mr=SEGR*sz*.9,mx=h.x+Math.cos(c.heading)*SEGR*sz*1.05,my=h.y+Math.sin(c.heading)*SEGR*sz*1.05,dm=Math.hypot(P.x-mx,P.y-my);
-    c.grabCd=(c.grabCd||0)-dt;c.biteCd=(c.biteCd||0)-dt;if(dm<mr+.35&&!(P.tossT>0)&&state==='play'){c.mouthT=(c.mouthT||0)+dt;c.mouth=2;if(c.biteCd<=0){c.biteCd=1.2;hurtPlayer(1)}if(c.mouthT>.9&&c.grabCd<=0){c.mouthT=0;c.grabCd=2.5;const g=BF.g,a=Math.atan2(((g.y+112)/2)-P.y,(g.x+g.w/2)-P.x)+rnd(-.5,.5);P.inv=0;P.shield=0;hurtPlayer(3);P.tossT=.7;P.vx=Math.cos(a)*20;P.vy=Math.sin(a)*20;P.webbed=0;sfx('roar');sfx('gulp');shake=Math.max(shake,.6);hitstop=.1;txt(P.x,P.y-1.2,'TOSSED','#ff5a4a',22)}}
-    else c.mouthT=Math.max(0,(c.mouthT||0)-dt*2)}
+    c.grabCd=(c.grabCd||0)-dt;c.biteCd=(c.biteCd||0)-dt;if(dm<mr+.35&&!(P.tossT>0)&&state==='play'){c.mouthT=(c.mouthT||0)+dt;c.mouth=2;if(c.biteCd<=0){c.biteCd=1.2;hurtPlayer(1)}if(c.mouthT>.9&&c.grabCd<=0)bfToss(c,3)}
+    else c.mouthT=Math.max(0,(c.mouthT||0)-dt*2);
+    {const sz=c.sz||1,rb=SEGR*sz+.35;let free=0;for(let q=0;q<8;q++){const a=q*.785;let ok=true;for(let r=.5;r<=3;r+=.5){const x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(isSolid(Math.floor(x),Math.floor(y))||bfHoleIn(x,y,0)||c.segs.some(sg=>!sg.hidden&&Math.hypot(sg.x-x,sg.y-y)<rb)){ok=false;break}}if(ok)free++}
+      const trapped=free<=2&&Math.hypot(P.x-h.x,P.y-h.y)<4*sz&&!(P.tossT>0)&&state==='play';c.trapT=trapped?(c.trapT||0)+dt:Math.max(0,(c.trapT||0)-dt*2);if(c.trapT>.7&&c.grabCd<=0)bfToss(c,2)}}
   if(c.throes){c.throesT+=dt;c.bt={x:82.5,y:117,spd:5.6};const tx=Math.floor(h.x),ty=Math.floor(h.y);for(let b=-1;b<=2;b++)for(let a=-2;a<=2;a++){const kk=tx+a+(ty+b)*W;if(solid[kk]===2||solid[kk]===3)smash(tx+a,ty+b)}
     if(h.y>111.5||c.throesT>7){c.throes=false;c.throesDone=true;bfBreakOut();hurtCent(c,c.hp+1,'kill')}return}
   const sees=bfSees(h.x,h.y,P.x,P.y);
@@ -628,6 +630,8 @@ function bossBrain(dt){const B=BF;if(!B)return;const n=nests[0],c=cents.find(q=>
 function bfAgony(c){c.agony=2.6;c.rage=0;c.atk=null;c.tail=null;c.mouth=2;sfx('agony');shake=Math.max(shake,.6);for(const sg of c.segs)if(!sg.hidden&&Math.random()<.5)burst(sg.x,sg.y,4,'#3a383c',3)}
 // three spots burnt: it collapses for good; walk up to its head to finish it
 function bfDown(c){if(c.downed||c.throes)return;c.downed=true;c.agony=0;c.rage=0;c.atk=null;c.tail=null;c.stunT=1e9;sfx('agony');shake=Math.max(shake,.8);showBanner('IT COLLAPSES','go to its head','#e8dcc4')}
+// it grabs you and flings you toward the open middle of the hall
+function bfToss(c,dmg){const g=BF.g,a=Math.atan2(((g.y+112)/2)-P.y,(g.x+g.w/2)-P.x)+rnd(-.5,.5);P.inv=0;P.shield=0;hurtPlayer(dmg);P.tossT=.7;P.vx=Math.cos(a)*20;P.vy=Math.sin(a)*20;P.webbed=0;P.squeeze=0;c.grabCd=2.5;c.mouthT=0;c.trapT=0;sfx('roar');sfx('gulp');shake=Math.max(shake,.6);hitstop=.1;txt(P.x,P.y-1.2,'TOSSED','#ff5a4a',22)}
 function bfHoleOpen(){return BOSSM&&BF&&nests[0]&&(BF.state==='fight'||(BF.state==='build'&&BF.buildT/BOSS_BUILD>.5))}
 function bfHoleIn(x,y,pad){if(!bfHoleOpen())return false;const n=nests[0];return((x-n.fx)/(2.1+pad))**2+((y-n.fy)/(1.15+pad))**2<1}
 function bfHolePush(o,pad){if(!bfHoleOpen())return;const n=nests[0],ax=2.1+pad,ay=1.15+pad,dx=(o.x-n.fx)/ax,dy=(o.y-n.fy)/ay,d=Math.hypot(dx,dy);if(d>=1)return;const ux=d>1e-4?dx/d:0,uy=d>1e-4?dy/d:1;o.x=n.fx+ux*ax;o.y=n.fy+uy*ay;if(o.vx!=null){const nx=ux/ax,ny=uy/ay,nl=Math.hypot(nx,ny),vn=(o.vx*nx+o.vy*ny)/nl;if(vn<0){o.vx-=vn*nx/nl;o.vy-=vn*ny/nl}}}
@@ -1571,7 +1575,7 @@ function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&L
 let barC=[],recruitT=0;const ZONE_HUSH=60,ZONE_WAVES=5,BREW=3.5,WAKE_R=3.4,key=(x,y)=>x+y*128,SEGR=.95,SPACE=1.5,CENT_START=12,ZONE_R=7;
 function newSeg(x,y,born){return{x,y,tx:Math.floor(x),ty:Math.floor(y),a:0,armor:3,flesh:false,det:-1,born:born==null?-9:born,hidden:true}}
 function onCent(x,y){for(const c of cents)if(c.tiles&&c.tiles.has(key(x,y)))return true;return false}
-function pushCent(o,r,isP){for(const c of cents){const boss=isP&&BOSSM&&c.queen;for(let i=boss?0:1;i<c.segs.length;i++){const s=c.segs[i];if(s.hidden)continue;if(boss&&i>0&&P.squeeze>0)continue;const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy),m=(SEGR*(c.sz||1))*(boss?1.02:.92)+r;if(d<m&&d>1e-4){if(boss&&i>0&&((P.inx||0)*-dx+(P.iny||0)*-dy)/d>.45)P.pressing=true;const nx=s.x+dx/d*m,ny=s.y+dy/d*m;if(!isP){o.x=nx;o.y=ny}else{// slide out in small steps so a big push can never carry you through a wall
+function pushCent(o,r,isP){for(const c of cents){const boss=isP&&BOSSM&&c.queen;for(let i=boss?0:1;i<c.segs.length;i++){const s=c.segs[i];if(s.hidden)continue;if(boss&&(P.tossT>0||(i>0&&P.squeeze>0)))continue;const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy),m=(SEGR*(c.sz||1))*(boss?1.02:.92)+r;if(d<m&&d>1e-4){if(boss&&i>0&&((P.inx||0)*-dx+(P.iny||0)*-dy)/d>.45)P.pressing=true;const nx=s.x+dx/d*m,ny=s.y+dy/d*m;if(!isP){o.x=nx;o.y=ny}else{// slide out in small steps so a big push can never carry you through a wall
       const ex=nx-o.x,ey=ny-o.y,st=Math.max(1,Math.ceil(Math.hypot(ex,ey)/.1));for(let q=0;q<st;q++){const px=o.x+ex/st,py=o.y+ey/st;if(!isSolid(Math.floor(px),Math.floor(py))){o.x=px;o.y=py}else if(!isSolid(Math.floor(px),Math.floor(o.y)))o.x=px;else if(!isSolid(Math.floor(o.x),Math.floor(py)))o.y=py;else break}}
     if(boss&&!(c.stunT>0)&&!(P.squeeze>0)&&(P.knockCd||0)<=0){P.knockCd=.3;P.vx+=dx/d*8;P.vy+=dy/d*8;shake=Math.max(shake,.15);sfx('thud')}}}}}
 function centTiles(c){const set=new Set();for(const s of c.segs){if(s.hidden)continue;const x0=Math.floor(s.x),y0=Math.floor(s.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=x0+a,y=y0+b;if(Math.hypot(x+.5-s.x,y+.5-s.y)<(SEGR*(c.sz||1))+.2)set.add(key(x,y))}}return set}
