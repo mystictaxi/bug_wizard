@@ -36,7 +36,7 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 - **Fire:** pixel-art flame sprites, the same style for the flamethrower and anything burning.
 - **Exterminator:** medieval protective suit, mask, tank on the back, flamethrower; animated like ALttP Link.
 
-**Level 1 style checklist** (every new object or decoration in level 1 must pass all of it before it ships; review it before designing):
+**Level 1 style checklist** (every new object or decoration in level 1 must pass all of it before it ships; review it before designing; each future level gets its own):
 
 - **Palette:** stone is the walls' muted grey-navy (e.g. `#1b2050` body, `#262d68` lit edge, `#0b0e26` shadow edge), never bright blue. Wood, iron, cloth and bone are dark, desaturated and old. Orange/amber only from fire, pink/red only for danger. Nothing brighter or more saturated than its neighbours.
 - **Light:** dark by default; lit only by the shared model (`wallLight` at the piece's own foot and height, `propTone` for direct draws), per light and by direction. Non-stone materials take the cold blue cast that flame warmth burns off. Unlit, it sinks into the dark like the walls.
@@ -44,6 +44,7 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 - **Age:** looks as old as the walls: grime rising from the floor, stains, chips, nicked edges, hairline cracks (stone via `ageStone`; other materials the equivalent wear). No clean, new or shiny surfaces.
 - **Grounding:** a contact shadow at the foot; sits in the depth queue at its own row (depth and spill rules above); no floating, gaps or seams in the 3/4 view.
 - **Consistency:** matching pieces share one look; same pixel scale and outline weight as existing props.
+- **Check before showing:** screenshot it in the dark, beside a flame, and with the flame behind it.
 
 **Audio**
 
