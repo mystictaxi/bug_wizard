@@ -532,12 +532,12 @@ function bfPop(sc){const n=nests[0];sc.gone=true;sfx('splat');sfx('crack');shake
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const kk=Math.floor(sc.x)+a+(Math.floor(sc.y)+b)*W;if(!solid[kk]){fire[kk]=Math.max(fire[kk],1.2);fireKind[kk]=0}}
   if(BF.state==='quiet'){BF.state='build';BF.buildT=0;BF.rumT=0;showBanner('SOMETHING STIRS UNDER THE FLOOR','','#ff3a3a');sfx('rumble');return}
   BF.scatterT=15;BF.mode='stalk';BF.lure={x:sc.x,y:sc.y,t:7};txt(sc.x,sc.y-1.2,'THE MILLIPEDES SCATTER','#e8dcc4',16)}
-function bfDrop(ch,c){ch.state='down';sfx('boom');shake=Math.max(shake,.6);hitstop=.1;for(let q=0;q<26;q++){const a=Math.random()*6.283,sp=rnd(2,7);debris.push({x:ch.x,y:ch.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.3,vz:rnd(3,9),life:rnd(.8,1.5),s:rnd(.07,.16),c:Math.random()<.5?'#5a5048':'#ffcf6a',spin:rnd(0,6)})}
+function bfDrop(ch,c){ch.state='down';ch.downT=t;sfx('boom');shake=Math.max(shake,.6);hitstop=.1;for(let q=0;q<26;q++){const a=Math.random()*6.283,sp=rnd(2,7);debris.push({x:ch.x,y:ch.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.3,vz:rnd(3,9),life:rnd(.8,1.5),s:rnd(.07,.16),c:Math.random()<.5?'#5a5048':'#ffcf6a',spin:rnd(0,6)})}
   if(Math.hypot(P.x-ch.x,P.y-ch.y)<1.5)hurtPlayer(3);
   let hit=-1,hd=1.6+.4*((c&&c.sz)||1);if(c)c.segs.forEach((sg,i)=>{if(sg.hidden)return;const d=Math.hypot(sg.x-ch.x,sg.y-ch.y);if(d<hd){hd=d;hit=i}});
   if(hit>=0){const sg=c.segs[hit],n=c.segs.length,part=hit===0?'head':hit>=n-3?'tail':'middle',fresh=!sg.flesh;sg.armor=0;sg.flesh=true;if(fresh)BF.cracks++;c.stunT=part==='head'?5:part==='middle'?3.5:2.5;c.recoil=0;c.trapped=false;c.region=null;
     hurtCent(c,(part==='head'?70:part==='middle'?50:35)/BOSS_DMG);for(let q=0;q<18;q++){const a=Math.random()*6.283,sp=rnd(3,9);debris.push({x:sg.x,y:sg.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.6,vz:rnd(5,11),life:rnd(1,1.8),s:rnd(.12,.24),c:Math.random()<.7?'#0a0a10':'#3a3848',spin:rnd(0,6)})}shake=1;hitstop=.2;burst(sg.x,sg.y,30,'#e07a8a',6);showBanner(part.toUpperCase()+' CRACKED','its armour is off there','#ffcf5a');sfx('roar')}
-  else{for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){if(Math.hypot(a,b)>2.5)continue;const kk=Math.floor(ch.x)+a+(Math.floor(ch.y)+b)*W;if(solid[kk])continue;fire[kk]=Math.max(fire[kk],rnd(17,22));fireKind[kk]=0}txt(ch.x,ch.y-1,'BURNING OIL','#ffb040',16)}}
+}
 function bfBreakOut(){const d=doors.find(q=>q.x===79&&q.y===119);if(!d)return;for(let k=0;k<N;k++)if(blockOf[k]===d.bi){const x=k%W,y=(k/W)|0;solid[k]=0;furn[k]=0;blockOf[k]=-1;for(let q=0;q<4;q++){const a=Math.random()*6.283,sp=rnd(3,9);debris.push({x:x+.5,y:y+.5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.3,vz:rnd(4,10),life:rnd(.8,1.6),s:rnd(.08,.18),c:Math.random()<.5?'#7a5a34':'#4a331b',spin:rnd(0,6)})}}
   d.st=null;fieldDirty=true;shake=1;hitstop=.2;sfx('boom');sfx('crack')}
 function bossBrain(dt){const B=BF;if(!B)return;const n=nests[0],c=cents.find(q=>q.queen&&!q.dead);
@@ -608,7 +608,8 @@ function drawBossFloor(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
     if(k>.3){ctx.fillStyle=`rgba(4,3,8,${(k*.8).toFixed(2)})`;ctx.beginPath();ctx.ellipse(x0,y0,TS*.9*k*1.6,TS*.5*k*1.6,0,0,6.283);ctx.fill()}}
   for(const ch of B.chand){if(!vis(ch.x,ch.y,3))continue;const x=X(ch.x),y=Y(ch.y);
     if(ch.state==='down'){ctx.strokeStyle='#2a2630';ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();ctx.strokeStyle='#4a4450';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,y-u,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();
-      for(let q=0;q<6;q++){const a=q/6*6.283+.4,cx2=x+Math.cos(a)*TS*.9,cy2=y+Math.sin(a)*TS*.48;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2),Math.round(cy2),u*3,u)}continue}
+      const ag=t-(ch.downT||-99);for(let q=0;q<6;q++){const a=q/6*6.283+.4,cx2=x+Math.cos(a)*TS*1.2,cy2=y+Math.sin(a)*TS*.6;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2),Math.round(cy2),u*3,u);
+        if(ag<2.2-q*.15){ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2+u),Math.round(cy2-u*2-(Math.random()<.3?u:0)),u*2,u*2)}else if(ag<3.4&&Math.random()<.15)parts.push({x:ch.x+Math.cos(a)*1.2,y:ch.y+Math.sin(a)*.6,vx:rnd(-.1,.1),vy:-rnd(.3,.6),life:.8,c:'#5a5a64',s:.07})}continue}
     const sh=Math.max(.15,.5-ch.z*.08);ctx.fillStyle=`rgba(0,0,8,${sh})`;ctx.beginPath();ctx.ellipse(x,y,TS*(.6+ch.z*.05),TS*.3,0,0,6.283);ctx.fill()}
   for(const sc of B.sacs){if(sc.gone||!vis(sc.x,sc.y,2))continue;const x=X(sc.x),y=Y(sc.y),k=.35+.65*sc.grow,pu=1+Math.sin(t*2.4+sc.x)*.035,lit=sc.burn>0;
     ctx.fillStyle='rgba(0,0,8,.4)';ctx.beginPath();ctx.ellipse(x,y+TS*.2,TS*.75*k,TS*.25*k,0,0,6.283);ctx.fill();
@@ -2512,7 +2513,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   {let bc=0;for(let j=j0;j<=j1&&bc<30;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(webB[k]>0&&(i+j)%2===0){add(i+.5,j+.5,1.5,.5,'255,150,60');bc++}}}
   {let gc=0;for(const f of fungi)if(f.glow&&!f.dead&&gc<24&&vis(f.x,f.y,2)){add(f.x,f.y-.3,1.1*f.s,.22,'170,220,240');gc++}}
   if(BF){const bn=nests[0];if(BF.state==='build'&&bn){const k=Math.min(1,BF.buildT/BOSS_BUILD);add(bn.fx,bn.fy,2+k*5,.25+k*.5,'255,110,70',null)}if(BF.cine&&bn){add(bn.fx,bn.fy,7.5,.9,'255,120,80');const bc=cents.find(q=>q.queen&&!q.dead);if(bc)add(bc.segs[0].x,bc.segs[0].y,5,.7,'255,150,100')}
-  for(const ch of BF.chand)if(ch.state!=='down')add(ch.x,ch.y,6,.5,'255,170,90');for(const sc of BF.sacs)if(!sc.gone)add(sc.x,sc.y-.3,sc.burn>0?2:1.6,sc.burn>0?.5:.22,sc.burn>0?'255,140,50':'200,215,170')}
+  for(const ch of BF.chand){if(ch.state!=='down')add(ch.x,ch.y,6,.5,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}for(const sc of BF.sacs)if(!sc.gone)add(sc.x,sc.y-.3,sc.burn>0?2:1.6,sc.burn>0?.5:.22,sc.burn>0?'255,140,50':'200,215,170')}
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');
   for(const hh of hearths)if(hh.lit){const c=cellOf[Math.floor(hh.x)+Math.floor(hh.y)*W],CR=cellRect(c),cx0=CR[0],cy0=CR[1],hN=wallH[Math.floor(hh.x)+cy0*W]||4;add(hh.x,hh.y,10.5+Math.sin(t*7+hh.tx)*.4+Math.sin(t*17)*.2,.9,'255,150,70',{x0:cx0,y0:cy0,x1:CR[2],y1:CR[3],hN})}
   for(const r of rainbows){const c=`${Math.round(200+55*Math.sin(t*3))},${Math.round(160+90*Math.sin(t*3+2))},${Math.round(200+55*Math.sin(t*3+4))}`;add(r.x,r.y,2.2,.6,c)}
