@@ -846,7 +846,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
       for(let a=0;a<s;a++){for(let b=1;b<=9;b++){const k=x+a+(y+s-1+b)*W;if(k>=N)break;const v=solid[k],hh=dhH[k]||((v===1||v===6||v===8||v===10)?wallH[k]||4:0);if(hh&&hh+.6>=b)return false}
         for(let yy=y+s-Math.ceil(h)-1;yy<y;yy++){if(yy<0)continue;const k=x+a+yy*W;if(dm[k]||solid[k]===6||stair[k])return false}}
       return true};
-    const add=(x,y,s,h,st,ri)=>{const n=L1C.length;L1C.push({x,y,s,h,st,r:ri,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<s;b++)for(let a=0;a<s;a++){const k=x+a+(y+b)*W;solid[k]=7;wallH[k]=h;colAt[k]=n}};
+    const add=(x,y,s,h,st,ri)=>{const n=L1C.length,side=d=>{for(let b=0;b<s;b++)if(solid[(d<0?x-1:x+s)+(y+b)*W]!==1)return false;return true};L1C.push({x,y,s,h,st,r:ri,ew:side(-1)?-1:side(1)?1:0,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<s;b++)for(let a=0;a<s;a++){const k=x+a+(y+b)*W;solid[k]=7;wallH[k]=h;colAt[k]=n}};
     const undo=n0=>{while(L1C.length>n0){const S=L1C.pop();for(let b=0;b<S.s;b++)for(let a=0;a<S.s;a++){const k=S.x+a+(S.y+b)*W;solid[k]=0;wallH[k]=0;colAt[k]=-1}}};
     const tryAll=(ps,h,st,ri)=>{const n0=L1C.length;for(const[x,y,s]of ps){if(!fits(x,y,s,h,ri)){undo(n0);return false}add(x,y,s,h,st,ri)}return true};
     // evenly spread positions inside each run of usable spots, at least `step` apart
@@ -856,7 +856,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
         for(let n=Math.max(1,Math.floor(L/step));n>=1&&!pick;n--)for(const sz of sizes){if(sz>L)continue;const ps=[];let ex=true;for(let i=0;i<n;i++){const st=s0+L*(i+.5)/n-sz/2;if(Math.abs(st-Math.round(st))>1e-6)ex=false;ps.push([Math.round(st),sz])}if(ex){pick=ps;break}}
         if(!pick){const n=Math.max(1,Math.floor(L/step));pick=[];for(let i=0;i<n;i++)pick.push([Math.floor(s0+L*(i+.5)/n-.5),1])}out.push(...pick);s0=-1}}return out};
     const spread=(ok,a0,a1,step)=>{const out=[];let s0=-1;for(let p=a0;p<=a1+1;p++){const g=p<=a1&&ok(p);if(g&&s0<0)s0=p;if(!g&&s0>=0){const L=p-s0,n=Math.floor((L-1)/step)+1,sp=n>1?Math.floor((L-1)/(n-1)):0,o=s0+Math.floor((L-1-(n-1)*sp)/2);for(let q=0;q<n;q++)out.push(o+q*sp);s0=-1}}return out};
-    const big=rooms.filter(r=>r.kind==='room'&&r.g==='arena'&&!(BOSSL&&r.id==='great')),mid=rooms.filter(r=>r.kind==='room'&&r.g!=='arena'),halls=rooms.filter(r=>r.kind==='hall');
+    const big=rooms.filter(r=>r.kind==='room'&&r.g==='arena'&&!(BOSSM&&r.id==='great')),mid=rooms.filter(r=>r.kind==='room'&&r.g!=='arena'),halls=rooms.filter(r=>r.kind==='hall');
     for(const r of[...big,...mid]){const[rx,ry,rw,rh]=r.rects.reduce((a,b)=>a[2]*a[3]>=b[2]*b[3]?a:b),area=rw*rh,h=r.H,st=STY(r),stepY=Math.ceil(h+1);
       // the room's axis: the fireplace's centre when it has one near the middle (a 2-wide hearth can't always sit dead centre), else the floor's centre
       const hh=hearths.find(q=>q.ty===ry-1&&q.tx>=rx&&q.tx<rx+rw),ax2=hh&&Math.abs(hh.tx+1-(rx+rw/2))<=1?2*(hh.tx+1):2*rx+rw,mir=(x,s)=>ax2-s-x,mirW=(x,s)=>rx+rw-s-(x-rx);
@@ -2983,14 +2983,36 @@ function drawRailTile(i,j,only){const e=Math.max(1,Math.round(TS/16)),k=i+j*W;if
 // shaded per light (each strip faces its own way, so the side toward a flame or the torch is bright and the far side falls dark), top fades out.
 const SUPW={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.74,pier:.74};
 function supportBehind(S){return P.y<S.y+.2&&P.y>=S.y+S.s-(S.hv||S.h)-1.2&&Math.abs(P.x-(S.x+S.s/2))<S.s/2+.9}
+// stone columns wear the wall's palette and its age: colours pulled onto the wall stone, texel speckle like the walls and floors, chipped
+// patches, damp grime rising from the floor, stains, hairline cracks and nicked edges. Works on the baked canvas in device pixels (t = one texel).
+function ageStone(g,W0,H0,t,sd,cx0,hw0){const id=g.getImageData(0,0,W0,H0),D=id.data;let h=(sd^0x9e3779b9)>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
+  const cols=Math.ceil(W0/t),rows=Math.ceil(H0/t),M=new Float32Array(cols*rows).fill(1),A=new Uint8Array(cols*rows),X0=new Float32Array(cols*rows);
+  // grime: each texel column has its own damp streak, strongest near the floor; a few stains and chipped patches
+  const gcol=[];let gv=rn();for(let c=0;c<cols;c++){gv=Math.max(0,Math.min(1,gv+(rn()-.5)*.35));gcol.push(gv)}
+  const blots=[];for(let q=0;q<Math.ceil(cols*rows/220);q++)blots.push([rn()*cols,rn()*rows,1.5+rn()*3.5,.12+rn()*.18]);
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const fy=r/rows;let m=1-.22*gcol[c]*Math.pow(fy,2.2)-.05*gcol[c];
+    for(const[bx,by,br,bs]of blots){const d=Math.hypot(c-bx,(r-by)*.8);if(d<br)m-=bs*.7*(1-d/br)}
+    const nz=rn();if(nz<.09)m-=.1;else if(nz>.955)X0[c+r*cols]=1;M[c+r*cols]=Math.max(.6,m)}
+  // hairline cracks wander down from a start, with a lit lip on one side
+  for(let q=0;q<Math.max(1,Math.round(cols*rows/900));q++){let c=Math.round(cx0/t+(rn()-.5)*hw0*1.6/t),r=Math.floor(rn()*rows*.85);const n=6+Math.floor(rn()*16);
+    for(let s2=0;s2<n&&r<rows;s2++){A[c+r*cols]=1;if(c+1<cols&&!A[c+1+r*cols])A[c+1+r*cols]=2;r++;if(rn()<.45)c+=rn()<.5?-1:1;c=Math.max(0,Math.min(cols-2,c))}}
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const q0=(c*t+r*t*W0)*4;const a=D[q0+3];if(!a)continue;
+    // nicked edges: the odd texel off the silhouette
+    const edge=(c>0&&!D[q0-t*4+3])||(c<cols-1&&!D[q0+t*4+3]);const cut=edge&&rn()<.12;
+    let R=D[q0],G=D[q0+1],B=D[q0+2];{const Y=R*.3+G*.5+B*.2;R=(R*.5+Y*.5)*1.08;G=(G*.5+Y*.5)*1.06;B=(B*.5+Y*.5)*.94}const m=M[c+r*cols];R*=m;G*=m;B*=m;if(X0[c+r*cols]){R+=6;G+=7;B+=16}
+    if(A[c+r*cols]===1){R=7;G=8;B=24}else if(A[c+r*cols]===2){R+=8;G+=10;B+=24}
+    for(let y=0;y<t;y++)for(let x=0;x<t;x++){const px=c*t+x,py=r*t+y;if(px>=W0||py>=H0)continue;const q=(px+py*W0)*4;if(!D[q+3])continue;if(cut){D[q+3]=0;continue}D[q]=R;D[q+1]=G;D[q+2]=B}}
+  g.putImageData(id,0,0)}
 function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,round=st==='fluted'||st==='clustered'||st==='cobble',
     w=Math.max(u*4,Math.round(s*TS*(s>1?(st==='timber'?.8:st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7)/u)*u),pw=round?Math.min(s>1?Math.round(s*TS*1.12):TS-u*2,Math.round(w*1.3/u)*u):s>1?Math.min(s*TS-u*2,w+u*4):Math.min(TS-u*2,Math.round(w*1.3/u)*u),
-    H2=Math.round((S.hv||S.h)*TS),cx=Math.round(X(S.x+s/2)),base=Math.round(Y(S.y+s)-TS*.12),cw=pw+u*2,ch=H2+u*2,x0=cx-cw/2,y0=base+u-ch,ox=cw/2,yB=ch-u;
+    H2=Math.round((S.hv||S.h)*TS),cx=Math.round(S.ew<0?X(S.x)+w/2:S.ew>0?X(S.x+s)-w/2:X(S.x+s/2)),base=Math.round(Y(S.y+s)-TS*.12),cw=pw+u*2,ch=H2+u*2,x0=cx-cw/2,y0=base+u-ch,ox=cw/2,yB=ch-u;
   if(x0>VW+TS||x0+cw<-TS||y0>VH+TS||base<-TS)return;
   const k=ctx.getTransform().a||1;if(!draw.supC)draw.supC=document.createElement('canvas');const oc=draw.supC,cwp=Math.ceil(cw*k),chp=Math.ceil(ch*k);if(oc.width<cwp||oc.height<chp){oc.width=Math.max(oc.width,cwp);oc.height=Math.max(oc.height,chp)}
-  const g=oc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,oc.width,oc.height);g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;
+  let g=oc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,oc.width,oc.height);g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;
   const Rc=(x,y,ww,hh,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(ww),Math.round(hh))},hs=n=>{let a=(S.sd+n*2654435761)>>>0;a^=a>>>15;a=Math.imul(a,2246822519)>>>0;return(a>>>0)/4294967296};
   const L=ox-w/2,ph=round?Math.round(pw*.38/u)*u:Math.round(TS*(st==='timber'?.42:.3)/u)*u,top=0;
+  // the look (shape, stone, age) is baked once per column and size; only light, fade and the see-through hole are per frame
+  const akey=cwp+'x'+chp+(S.hv?'b':'');if(!S.ac||S.acK!==akey){const ac=S.ac=document.createElement('canvas');ac.width=cwp;ac.height=chp;S.acK=akey;const g0=g;g=ac.getContext('2d');g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;
   // ---- albedo (as if fully lit; light and dark come after)
   if(st==='timber'){Rc(ox-pw/2,yB-ph,pw,ph,'#2c3149');Rc(ox-pw/2,yB-ph,pw,u,'#444a66');Rc(ox-pw/2,yB-u,pw,u,'#161a2b');
     Rc(L,top,w,yB-ph,'#4e3020');for(let q=0;q*u*2<w;q++){if(hs(q)<.45)Rc(L+q*u*2+u,top,u,yB-ph,'#3c2416')}Rc(L,top,u,yB-ph,'#62402a');Rc(L+w-u,top,u,yB-ph,'#2e1a10');
@@ -3030,6 +3052,8 @@ function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,roun
     Rc(L,top,w,yB-ph,'#363a7c');const bh=Math.round(TS*.36/u)*u,jw=Math.round(TS*(s>1?.62:.42)/u)*u,PT=['#363a7c','#3b4086','#313574','#393d80'];let row=0;for(let y=yB-ph;y>top;y-=bh,row++){const yy=Math.max(top,y-bh),o2=row&1?Math.round(jw/2):0;let q=0;for(let x=L-o2;x<L+w;x+=jw,q++){const xa=Math.max(L,x),xb=Math.min(L+w,x+jw);Rc(xa,yy,xb-xa,y-yy,PT[Math.floor(hs(row*29+q*7)*4)]);Rc(xa,yy,xb-xa,u,'#474d98');if(x>L)Rc(x,yy,u,y-yy,'#14163a')}Rc(L,y-u,w,u,'#14163a')}
     if(st==='pilaster'){Rc(L+u*2,top,w-u*4,yB-ph-u*3,'#262a62');Rc(L+u*2,top,u,yB-ph-u*3,'#1a1d48');Rc(L+w-u*3,top,u,yB-ph-u*3,'#3c4288')}
     Rc(L,top,u*2,yB-ph,'#4c52a2');Rc(L+w-u*2,top,u*2,yB-ph,'#1c1f4a')}
+  if(st!=='timber')ageStone(g,cwp,chp,Math.max(1,Math.round(u*k)),S.sd,ox*k,(w/2)*k);g=g0}
+  g.setTransform(1,0,0,1,0,0);g.drawImage(S.ac,0,0);g.setTransform(k,0,0,k,0,0);
   // ---- snapped: carve a jagged break across the shaft and show the broken face on top (no fade: the break is meant to be seen)
   const SCOL={timber:['#4e3020','#7a5434','#2e1a10'],masonry:['#2c3066','#4a4f8c','#14163a'],cobble:['#2e3160','#474c84','#16183a']}[st]||['#30346e','#4a4f90','#15173c'];
   if(S.hv){const sw2=u*2,amp=st==='timber'?5:2.4,eS2=Math.round(w/2*.34),d0=round?eS2*2:Math.round(w*.4/u)*u;let jy=0;const tilt=(hs(91)-.5)*2;
@@ -3039,7 +3063,7 @@ function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,roun
     g.clearRect(0,0,cw,u)}
   // ---- light: every strip x band gets its own facing, so it takes the torch and each flame by direction and distance (lights sit low; the shaft darkens upward)
   {const lights=[];for(const[lx,ly,r,i,c,cl]of lastLs){let rgb=null;if(c&&c[0]==='2'){const p=c.split(',');rgb=[+p[0],+p[1],+p[2]]}lights.push([lx,ly,r,i,rgb,cl])}
-   const sx0=S.x+s/2,hw=w/2,cs=u*2,rs=u*2;g.globalCompositeOperation='source-atop';
+   const sx0=S.x+(cx-X(S.x))/TS,hw=w/2,cs=u*2,rs=u*2;g.globalCompositeOperation='source-atop';
    for(let yc=0;yc<ch;yc+=rs){const z=Math.max(0,(yB-(yc+rs/2))/TS);
      for(let xc=0;xc<cw;xc+=cs){const lx=xc+cs/2-ox,inShaft=Math.abs(lx)<=hw,sxn=Math.max(-1,Math.min(1,lx/(inShaft?hw:pw/2)));let nx,ny;
        if(round){nx=sxn;ny=Math.sqrt(Math.max(0,1-sxn*sxn))}else if(Math.abs(lx)>(inShaft?hw:pw/2)-u*1.5){nx=Math.sign(lx)*.7;ny=.7}else{nx=0;ny=1}
