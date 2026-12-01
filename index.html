@@ -2544,6 +2544,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
   // player
   if(P.webbed>0){ctx.strokeStyle=`rgba(239,230,216,${Math.min(.9,P.webbed)})`;ctx.lineWidth=1.3;ctx.beginPath();for(let k=0;k<7;k++){const a=k/7*6.283;ctx.moveTo(X(P.x)+Math.cos(a)*TS*.55,Y(P.y)+Math.sin(a)*TS*.55);ctx.quadraticCurveTo(X(P.x),Y(P.y),X(P.x)+Math.cos(a+2.4)*TS*.55,Y(P.y)+Math.sin(a+2.4)*TS*.55)}ctx.stroke()}
   if(P.st>.15||P.glue){const n=P.glue?6:3;ctx.strokeStyle=`rgba(230,170,70,${P.glue?.9:.6})`;ctx.lineWidth=1.5;ctx.beginPath();for(let k=0;k<n;k++){const a=k/n*6.283+t,bx=X(P.x)+Math.cos(a)*TS*.2,by=Y(P.y)+TS*.3,ex=bx-P.vx*TS*.06+Math.cos(a)*TS*(P.glue?.55:.3),ey=by+TS*(P.glue?.25:.15)+Math.sin(a*2)*TS*.1;ctx.moveTo(bx,by);ctx.quadraticCurveTo((bx+ex)/2,Math.max(by,ey)+TS*.12,ex,ey)}ctx.stroke()}
+  const WIZ_SHORT=1;// 1: waist-length tattered cloak, legs and boots show; 0: floor-length cloak
   const drawPlayer=()=>{if(P.inv>0&&Math.floor(t*20)%2)return;
     const u=Math.max(1,Math.round(TS/16)),R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
     const sp=Math.hypot(P.vx,P.vy),moving=sp>.6&&!P.glue&&!(P.webbed>0),firing=jets.length>0||P.swordT>0;
@@ -2566,25 +2567,31 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
     
     const toes=[];// legs, the survivors' way: straight legs from the hip, boots lift one step at a time from the front, legs scissor in profile
     {const hipY=by-u*5,ST=[2,1,0,-1,-2,-1,0,1],s1=moving&&!FIRE?ST[f8]:0;
-     const leg=(x,lift,col,bx)=>{const top=Math.round(hipY),bot=fy-u-lift;R(x,top,u*3,Math.max(u,bot-top),col);R(x+bx,bot,u*4,u,'#1a2620');R(x,top,u*3,u,C.band);if(!lift)toes.push([x+bx,bot])};
+     const leg=(x,lift,col,bx)=>{const top=Math.round(hipY),bot=fy-u-lift;R(x,top,u*3,Math.max(u,bot-top),col);if(WIZ_SHORT){R(x,bot-u*3,u*3,u*3,'#1a2620');R(x,bot-u*3,u*3,u,'#2c3a32');R(x+bx,bot,u*4,u,'#2c3a32');R(x+bx,bot+u,u*4,u,'#1a2620')}else R(x+bx,bot,u*4,u,'#1a2620');R(x,top,u*3,u,C.band);if(!lift)toes.push([x+bx,bot])};
      if(F<2){const L0=px-u*4-spread,R0=px+u+spread;leg(L0,s1>0?u:0,C.d,-u);leg(R0,s1<0?u:0,C.d,0)}
      else{const dir=F===3?1:-1,sw=FIRE?2:s1,hx=px-u*1.5,bx=dir>0?0:-u;leg(hx-sw*dir*u,u,C.d,bx);leg(hx+sw*dir*u,0,C.b,bx)}}// the far leg a pixel higher: it stands further back in the 3/4 view
     // a wizard in a gas mask: long green cloak, hood up, the fuel tank strapped on his back
-    {const fr=F===2||F===3,dir=F===3?1:-1,Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c),top=by-u*14,rows=16;
+    {const fr=F===2||F===3,dir=F===3?1:-1,Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c),top=by-u*14,rows=WIZ_SHORT?10:16;
      // cloak: shoulders to just above the boots, flaring toward the hem; in profile it trails out behind
      const trl=moving?.75+.25*Math.sin(P.walkPh*Math.PI*4):0,swy=moving?Math.sin(P.walkPh*Math.PI*2):0;// walking, the cloak streams out behind and swings with his stride
      for(let r=0;r<rows;r++){const y=top+r*u,k=r/(rows-1);
-       if(!fr){const hw=5+Math.round(k*k*3.4),sx=Math.round(swy*k*k*1.6)*u;R(px-hw*u+sx,y,hw*2*u,u,C.b);R(px-hw*u+sx,y,u,u,C.d);R(px+(hw-1)*u+sx,y,u,u,C.d)}
-       else{const back=4+Math.round(k*3.4+k*k*trl*3.5+Math.max(0,k-.75)*12),fw=4+(k>.85?1:0);Rx(-back,y,back+fw,1,C.b);Rx(-back,y,2,1,C.d)}}
+       if(!fr){const hw=WIZ_SHORT?5+Math.round(k*2):5+Math.round(k*k*3.4),sx=Math.round(swy*k*k*1.6)*u;R(px-hw*u+sx,y,hw*2*u,u,C.b);R(px-hw*u+sx,y,u,u,C.d);R(px+(hw-1)*u+sx,y,u,u,C.d)}
+       else{const back=WIZ_SHORT?4+Math.round(k*2.4+k*k*trl*4):4+Math.round(k*3.4+k*k*trl*3.5+Math.max(0,k-.75)*12),fw=WIZ_SHORT?4:4+(k>.85?1:0);Rx(-back,y,back+fw,1,C.b);Rx(-back,y,2,1,C.d)}}
      if(F===0){R(px,top+u*2,u,u*(rows-2),C.d);R(px-u*5,top,u*10,u,C.l)}
      else if(F===1){R(px,top+u*3,u,u*(rows-3),C.d);for(const q of[-4,3])R(px+q*u,top+u*6,u,u*(rows-6),C.d)}
      else{Rx(-4,top,8,1,C.l);Rx(-2,top+u*6,1,rows-6,C.d);Rx(1,top+u*2,1,rows-2,C.d);Rx(3,top,1,rows,C.d);Rx(-5,top+u*8,1,rows-8,C.d)}
      // the hem is a ring on the floor seen from above: its sides sit high, the near middle comes down toward us
-     {const hy=top+(rows-1)*u,ell=(a0,a1,dw)=>{const c=(a0+a1)/2,h=(a1-a0)/2;for(let q=a0;q<a1;q++){const e=(q+.5-c)/h;dw(q,hy+u,Math.round(2.2*(1-e*e)))}};
+     if(WIZ_SHORT){// short cloak: a ragged hem that still curves toward us, the tatters flicking as he walks
+      const hy=top+(rows-1)*u,TAT=[2,0,3,1,0,2,4,1,0,3,1,2,0,1,3,0,2,1],fl=moving?Math.floor(P.walkPh*6):0,
+       rag=(a0,a1,dw)=>{const c=(a0+a1)/2,h=(a1-a0)/2;for(let q=a0;q<a1;q++){const e=(q+.5-c)/h,d=Math.round(1.6*(1-e*e)),g=TAT[((q+fl*((q&1)?1:-1))%18+36)%18];dw(q,hy+u,d+g)}};
+      if(!fr){const hw=7,sx=Math.round(swy*1.6);rag(sx-hw,sx+hw,(q,y,d)=>{if(d>1)R(px+q*u,y,u,(d-1)*u,C.b);if(d)R(px+q*u,y+(d-1)*u,u,u,C.d)})}
+      else{const back=6+Math.round(trl*4);rag(-back,4,(q,y,d)=>{if(d>1)Rx(q,y,1,d-1,C.b);if(d)Rx(q,y+(d-1)*u,1,1,C.d)})}}
+     else{
+{const hy=top+(rows-1)*u,ell=(a0,a1,dw)=>{const c=(a0+a1)/2,h=(a1-a0)/2;for(let q=a0;q<a1;q++){const e=(q+.5-c)/h;dw(q,hy+u,Math.round(2.2*(1-e*e)))}};
       if(!fr){const sx=Math.round(swy*1.6);ell(sx-8,sx+8,(q,y,d)=>{R(px+q*u,y,u,d*u,C.b);if(d&&(q+flap+40)%3===0)R(px+q*u,y+(d-1)*u,u,u,C.d);R(px+q*u,y+d*u,u,u,C.d)})}
       else{const back=10+Math.round(trl*3.5);ell(-back,5,(q,y,d)=>{Rx(q,y,1,d,C.b);if(d&&(q+flap+40)%3===0)Rx(q,y+(d-1)*u,1,1,C.d);Rx(q,y+d*u,1,1,C.d)})}}
      // boot toes peek out under the near edge of the hem (from behind, the cloak hides them); a lifted foot is under the cloth
-     if(F!==1)for(const[x]of toes){R(x,fy+u*(fr?1:2),u*4,u,'#1a2620');R(x+u,fy+u*(fr?1:2),u*2,u,'#2c3a32')}
+     if(F!==1)for(const[x]of toes){R(x,fy+u*(fr?1:2),u*4,u,'#1a2620');R(x+u,fy+u*(fr?1:2),u*2,u,'#2c3a32')}}
      // straps over the chest, and from the front the top of the tank shows over his shoulder
      if(F===0){R(px-u*4,top+u,u*2,u*6,C.band);R(px+u*2,top+u,u*2,u*6,C.band);R(px-u*5,top+u*6,u*10,u,C.band);for(let q=-4;q<=4;q+=2)R(px+q*u,top+u*6,u,u,C.rv)}
      // the tank on his back
