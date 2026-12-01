@@ -2562,7 +2562,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
     P.walkPh=(P.walkPh||0)+(moving?sp*.016*.3:0);const f8=moving?Math.floor(P.walkPh*8)%8:0;
     // Link-style tables: foot lifts alternate, body bobs up on passing frames, arms swing opposite the legs
     const pose=P.pose||'carry',FIRE=pose==='fire',LIFT=[0,1,2,1,0,0,0,0],lf=moving&&!FIRE?LIFT[f8]:0,rf=moving&&!FIRE?LIFT[(f8+4)%8]:0,bob=FIRE?u:moving&&(f8===0||f8===4)?u:0,arm=moving&&pose==='carry'?[0,1,1,1,0,-1,-1,-1][f8]:0,scis=FIRE?3:moving?[2,1,0,-1,-2,-1,0,1][f8]:0,spread=FIRE?u*2:0,hop=P.hop>0?-Math.sin(P.hop/.3*Math.PI)*u*5:0;
-    const fl=P.inv>.7,W0=fl?'#fff':null,C={b:W0||'#56685c',d:W0||'#323f38',l:W0||'#8a9c90',band:W0||'#7a6438',rv:'#c8a868',tank:'#8a5636',tankD:'#5a3420',tankL:'#c07a4a',port:'#0c1210',glow:'#5ff0c8',pipe:'#5a3a2a',pipeL:'#9a6a4a',ck:W0||'#4a1a20',ckD:W0||'#2e0e14',ckL:W0||'#6e2a2e'};
+    const fl=P.inv>.7,W0=fl?'#fff':null,C={b:W0||'#56685c',d:W0||'#323f38',l:W0||'#8a9c90',band:W0||'#94783e',rv:'#c8a868',tank:'#8a5636',tankD:'#5a3420',tankL:'#c07a4a',port:'#0c1210',glow:'#5ff0c8',pipe:'#5a3a2a',pipeL:'#9a6a4a',ck:W0||'#4a1a20',ckD:W0||'#2e0e14',ckL:W0||'#6e2a2e'};
     const px=Math.round(X(P.x)),fy=Math.round(Y(P.y)+u*6)+hop,by=fy+bob-u*2;
     ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(px,Math.round(Y(P.y)+u*6),u*6,u*2,0,0,6.283);ctx.fill();
     // the gun is always held like a rifle, out and ready: at rest it points the way he faces at a low-ready tilt; firing, it follows the aim
@@ -2614,18 +2614,20 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
      if(fr){Rx(-10,by-u*19,6,12,C.tank);Rx(-10,by-u*19,6,1,C.tankL);Rx(-10,by-u*8,6,1,C.tankD);Rx(-10,by-u*13,6,1,C.band);Rx(-9,by-u*17,1,7,C.tankL);Rx(-4,by-u*17,2,1,C.band);Rx(-8,by-u*21,2,2,C.pipe)}}
     // breathing hose from the mask's filter to the tank on his back: ribbed rubber, under the arms
     {const HO='#34343c',HL='#62626c',dir=F===3?1:-1,H=pts=>pts.forEach(([x,y],i)=>{const xx=F>=2&&dir<0?-(x+2):x;R(px+xx*u,by+y*u,u*2,u*2,i%2?HL:HO)});
-     if(F===0)H([[-1,-13],[0,-12],[1,-11],[2,-11],[3,-11],[4,-12]]);
+     if(F===0)H([[-1,-13],[-2,-12],[-3,-11],[-4,-11],[-5,-12],[-6,-13]]);
      else if(F===1)H([[0,-21],[1,-22],[2,-22],[3,-21],[4,-20],[5,-19],[5,-17]]);
      else H([[5,-13],[4,-12],[3,-11],[2,-11],[1,-11],[0,-11],[-1,-11],[-2,-12],[-3,-13],[-4,-14]])}
     // arms swing opposite the legs
-    if(F===0||F===1){R(px-u*7,by-u*13,u*3,u*2,C.b);R(px+u*4,by-u*13,u*3,u*2,C.b);{const c=Math.cos(HOLD),sn=Math.sin(HOLD)*.6;R(px-u*7,by-u*11,u*3,u*3,C.b);R(px+u*4,by-u*11,u*3,u*3,C.b);R(px-u*5+c*u*3,by-u*9+sn*u*2,u*3,u*2,C.d);R(px+u*2+c*u*3,by-u*9+sn*u*2,u*3,u*2,C.d)}}
+    if(F===0||F===1){const GL='#6a4a30',GLL='#9a7048',c=Math.cos(HOLD),sn=Math.sin(HOLD)*.6;for(const sx of[-7,4]){R(px+sx*u,by-u*13,u*3,u*5,C.b);R(px+sx*u,by-u*13,u*3,u,C.l);R(px+(sx<0?sx:sx+2)*u,by-u*12,u,u*4,C.d)}
+      // gloves on the gun
+      for(const[gx,gy]of[[px-u*5+c*u*3,by-u*9+sn*u*2],[px+u*2+c*u*3,by-u*9+sn*u*2]]){R(gx,gy,u*3,u*2,GL);R(gx,gy,u*3,u,GLL)}}
     else{const sd=F===3?1:-1,c=Math.cos(HOLD),sn=Math.sin(HOLD)*.6;R(px-u*2+sd*u,by-u*13,u*4,u*2,C.b);R(px-u*2+sd*u+Math.round(c*2)*u,by-u*11+Math.round(sn*2)*u,u*4,u*3,C.b);R(px-u+Math.round(c*5)*u,by-u*9+Math.round(sn*3)*u,u*2,u*2,C.d)}
     // hood up, pointed, the tip bending back in profile; a gas mask in the dark of it: two glass eyes and a filter snout
-    {const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,1,2,3,4,4,5,5,5,5,5,5],MK='#565662',MKL='#8a8a96',DK='#06080a';
+    {const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,1,2,3,4,4,5,5,5,5,5,5],MK='#6c6c7a',MKL='#a4a4b2',DK='#06080a';
      for(let r=0;r<12;r++){const hw=HW[r],cx=fr?px-dir*Math.max(0,4-r)*u:px;R(cx-hw*u,hy+r*u,hw*2*u,u,C.b);R(cx-hw*u,hy+r*u,u,u,fr&&dir<0?C.d:C.l);R(cx+(hw-1)*u,hy+r*u,u,u,fr&&dir<0?C.l:C.d)}
      const lens=(x,y)=>{R(x,y,u*2,u*2,C.port);ctx.save();ctx.globalCompositeOperation='lighter';R(x,y,u,u,C.glow);ctx.restore()};
      if(F===0){const OW=[4,6,6,6,6,4];OW.forEach((w,q)=>R(px-w/2*u,hy+(5+q)*u,w*u,u,DK));R(px-u*3,hy+u*4,u*6,u,C.l);
-       R(px-u*3,hy+u*5,u*5,u*4,MK);R(px-u*2,hy+u*5,u*3,u,MKL);lens(px-u*3,hy+u*6);lens(px,hy+u*6);R(px-u,hy+u*8,u*2,u*2,MK);R(px-u*2,hy+u*10,u*4,u*2,MK);R(px-u*2,hy+u*10,u*4,u,MKL);R(px,hy+u*11,u,u,C.rv)}
+       R(px-u*3,hy+u*5,u*6,u*4,MK);R(px-u*3,hy+u*5,u*6,u,MKL);R(px-u*3,hy+u*8,u*6,u,'#4a4a56');lens(px-u*3,hy+u*6);lens(px,hy+u*6);R(px-u,hy+u*8,u*2,u*2,MK);R(px-u*2,hy+u*10,u*4,u*2,MK);R(px-u*2,hy+u*10,u*4,u,MKL);R(px-u*2,hy+u*11,u,u,'#2a2a32');R(px,hy+u*11,u,u,'#2a2a32')}
      else if(F===1){R(px,hy+u*3,u,u*9,C.d);R(px-u*5,hy+u*11,u*10,u,C.d)}
      else{const Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c);Rx(1,hy+u*5,4,6,DK);Rx(1,hy+u*4,4,1,C.l);
        Rx(2,hy+u*5,3,4,MK);Rx(2,hy+u*5,3,1,MKL);const lx=dir>0?px+u*2:px-u*4;lens(lx,hy+u*6);Rx(4,hy+u*8,2,2,MK);Rx(5,hy+u*9,3,3,MK);Rx(5,hy+u*9,3,1,MKL);Rx(7,hy+u*10,1,1,C.rv)}}
@@ -2730,7 +2732,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
     // the room's lights on him, the way walls and props take them (his own torch is added below): how dark he is, a lit side and a dark side, a backlit silhouette, a rim in that light's colour
     let vx=0,vy=0,I=0,cr=0,cg=0,cb=0;for(const l of lastLs){if(l[3]<=.05)continue;const cl=l[5];if(cl&&(P.x<cl.x0||P.x>cl.x1||P.y<cl.y0||P.y>cl.y1))continue;const d=Math.hypot(l[0]-P.x,l[1]-P.y)||1;if(d>=l[2])continue;const q=l[3]*(1-d/l[2]),pc=(l[4]||'255,200,140').split(',');vx+=(l[0]-P.x)/d*q;vy+=(l[1]-P.y)/d*q;I+=q;cr+=pc[0]*q;cg+=pc[1]*q;cb+=pc[2]*q}
     const mI=Math.hypot(vx,vy),lux=mI?vx/mI:0,luy=mI?vy/mI:1,coh=I?Math.min(1,mI/I):0,lcol=I?`${cr/I|0},${cg/I|0},${cb/I|0}`:'255,200,140',Ik=Math.min(1,I),bk=Math.max(0,-luy),
-      dark=clamp(.46-.25*Ik,.22,.46);a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(3,4,10,${dark})`;a.fillRect(0,0,w,h);
+      db=[.28,.52,.4,.4][P.face??0],dark=clamp(db-.25*Ik,.16,db);// facing us, his own torch is in front of hima.globalCompositeOperation='source-atop';a.fillStyle=`rgba(3,4,10,${dark})`;a.fillRect(0,0,w,h);
     if(Ik>.03&&coh>.1){const cx2=w/2,cy2=h*.5,L=w*.32,g=a.createLinearGradient(cx2-lux*L,cy2-luy*L*.6,cx2+lux*L,cy2+luy*L*.6);
       g.addColorStop(0,`rgba(2,3,8,${(.38*Ik*coh).toFixed(3)})`);g.addColorStop(.5,'rgba(2,3,8,0)');a.fillStyle=g;a.fillRect(0,0,w,h);
       const sil=bk*Math.min(1,I*2.2)*.4;if(sil>.02){a.fillStyle=`rgba(2,3,8,${sil.toFixed(3)})`;a.fillRect(0,0,w,h)}}
