@@ -1011,7 +1011,7 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={
 // is laid on the wall tinted like the wall: greyed and pulled to the wall's dark blue in the dark, its own colours coming back only in firelight.
 // So nothing stands out from the stone it hangs on. Drawn whole once its last wall tile (i, d.y) is drawn, clipped to the face it hangs on.
 function drawDeco(d,i,x,top,yb){const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,cx=d.x+d.w/2;if(!faceSeen(cx,wy))return;
-  const lx=cx<(LX||0)?1:0,cut=d.kind==='window'||d.kind==='niche',key=u+'|'+(cut||d.kind==='roundel'?lx:0);
+  const lx=cx<(LX||0)?1:0,cut=d.kind==='window'||d.kind==='niche',key=u+'|'+(d.kind==='niche'||d.kind==='roundel'?lx:0);
   if(!d.img||d.key!==key){d.key=key;d.img=decoArt(d,u,lx)}const c=d.img;
   // one light model (design bible): the darkness veil and flame warmth from wallLight at the piece's own foot and height, like propTone
   const L=wallLight(cx,wy,d.zm||2),B=1-(1-L[0])*.88,Wm=Math.min(.42,L[1]),T=drawDeco.t||(drawDeco.t=document.createElement('canvas'));
@@ -1038,22 +1038,19 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
   if(!WALLT)buildWallTex();const wallPat=(()=>{const p=ctx.createPattern(WALLT,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,x0-d.x*16*u,yb-(d.y+1)*16*u]))}catch(e){}return p})();// the wall's own masonry, lined up with the wall
   // cloth hangs from zt in columns; each column's hem is cut by the shape (swallowtail) plus ragged bites that deepen with the rot
   const cloth=(a,zt,w,len,cl,notch)=>{for(let q=0;q<w;q++){const cut=Math.max(0,notch-Math.abs(q-(w-1)/2)*notch/2.5|0)+Math.floor(hs(q+7)*(1+rot*1.4));R(a+q,zt-len+cut,1,len-cut,sc(cl,q%3===1?.72:q%3===2?1.08:1))}};
-  if(d.kind==='window'){// a narrow pointed lancet cut straight through the wall: no frame of its own, the wall's own courses carry on into the reveal.
-    // Three plain orders step back to the glass, the jambs facing the light catch it, the others and the soffits fall dark; the sill is a deep
-    // stepped well, the wall's masonry again, that you look down into, narrowing back to the glass
-    const C=24,zb=30,zs=Math.min(topZ-34,74),D=22,pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,O=[15,11,8,6];
-    const band=(z,x0u,x1u,dark)=>{if(x1u<=x0u)return;const X0=Math.round(x0+(C+x0u)*u),Y0=Math.round(yb-(z+1)*u),Wd=Math.max(1,Math.round((x1u-x0u)*u));ctx.fillStyle=wallPat;ctx.fillRect(X0,Y0,Wd,u);ctx.fillStyle=dark<0?`rgba(120,136,210,${(-dark).toFixed(3)})`:`rgba(0,1,8,${dark.toFixed(3)})`;ctx.fillRect(X0,Y0,Wd,u)};// dark<0: a face turned to the light
+  if(d.kind==='window'){// a narrow pointed lancet cut straight through the wall, seen square on: no frame of its own, the wall's own courses carry on into
+    // the reveal. Three plain orders step back to the glass, both jambs alike, each deeper order darker, the soffits darkest; at the bottom the
+    // reveal's floor, the sill, seen from above as a flat band the width of the opening
+    const C=24,zb=26,S=4,zs=Math.min(topZ-34,74),pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,O=[15,11,8,6];
+    const band=(z,x0u,x1u,dark)=>{if(x1u<=x0u)return;const X0=Math.round(x0+(C+x0u)*u),Y0=Math.round(yb-(z+1)*u),Wd=Math.max(1,Math.round((x1u-x0u)*u));ctx.fillStyle=wallPat;ctx.fillRect(X0,Y0,Wd,u);ctx.fillStyle=dark<0?`rgba(120,136,210,${(-dark).toFixed(3)})`:`rgba(0,1,8,${dark.toFixed(3)})`;ctx.fillRect(X0,Y0,Wd,u)};// dark<0: a face turned up to the light
     for(let z=zb;z<zs+O[0]*1.74+1;z++){const e=O.map(h=>pa(h,z));if(e[0]<0)continue;const soff=z>zs+1;
-      for(let k=0;k<3;k++){if(e[k]<0)break;const inn=Math.max(0,e[k+1]),dk=-.32+k*.1;// deeper orders sit further back, darker
-        if(soff){band(z,-e[k],-inn,.4+k*.08);band(z,inn,e[k],.4+k*.08)}else{band(z,-e[k],-inn,lx?dk:.3+k*.08);band(z,inn,e[k],lx?.3+k*.08:dk)}
-        ctx.fillStyle='rgba(0,0,6,.55)';ctx.fillRect(Math.round(x0+(C-e[k])*u),Math.round(yb-(z+1)*u),u,u);ctx.fillRect(Math.round(x0+(C+e[k]-1)*u),Math.round(yb-(z+1)*u),u,u)}// the arris of each step
+      for(let k=0;k<3;k++){if(e[k]<0)break;const inn=Math.max(0,e[k+1]),dk=soff?.45+k*.1:.12+k*.14;band(z,-e[k],-inn,dk);band(z,inn,e[k],dk);
+        ctx.fillStyle='rgba(0,0,6,.55)';ctx.fillRect(Math.round(x0+(C-e[k])*u),Math.round(yb-(z+1)*u),u,u);ctx.fillRect(Math.round(x0+(C+e[k]-1)*u),Math.round(yb-(z+1)*u),u,u)}
       if(e[3]>0){const f=(z-zb)/(zs-zb+10);ctx.fillStyle=`rgb(${12+f*10|0},${16+f*12|0},${36+f*22|0})`;ctx.fillRect(Math.round(x0+(C-e[3])*u),Math.round(yb-(z+1)*u),Math.round(e[3]*2*u),u)}}// the light: just night
     for(let z=zb;z<zs+8;z+=11)R(C-6,z,12,1,'#020206');R(C-.5,zb,1,zs+9-zb,'#020206');// plain iron bars
     R(C-6,zs+2,12,7,'rgba(0,0,6,.5)');// the arch's shadow down the glass
     if(rot>=2)for(let q=0;q<1+rot;q++)R(C-5+Math.floor(hs(q)*9),zb+2+Math.floor(hs(q+5)*(zs-zb-4)),2,2,'#010103');
-    for(let z=zb-D;z<zb;z++){const f=(zb-z)/D,hw=O[3]+(O[0]-O[3])*f,tread=Math.abs(f*4-Math.round(f*4))<.1&&f>.05;// treads you look down onto: lighter than the jambs
-      band(z,-hw,hw,tread?.45:-.16+(1-f)*.3);ctx.fillStyle='rgba(0,0,6,.5)';ctx.fillRect(Math.round(x0+(C-hw)*u),Math.round(yb-(z+1)*u),u,u);ctx.fillRect(Math.round(x0+(C+hw-1)*u),Math.round(yb-(z+1)*u),u,u)}
-    R(C-O[0],zb-D-1,O[0]*2,1,'rgba(150,170,230,.18)');R(C-O[0],zb-D-3,O[0]*2,2,'rgba(0,0,8,.35)')}// the sill's worn front edge, and the shadow under it
+    for(let z=zb-S;z<zb;z++)band(z,-O[0],O[0],z===zb-1?.35:-.08);R(C-O[0],zb-S,O[0]*2,1,'rgba(0,0,6,.45)')}// the sill, flat, and its front edge
   else if(d.kind==='niche'){// a niche cut deep into the wall under a plain pointed head: a shelf you look down onto, and on it an urn, a worn saint, or nothing
     const C=16,zb=22,zs=zb+18,O=[10,7],pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,ST=[40,46,96];
     const row=(z,x0u,x1u,col)=>{if(x1u>x0u){ctx.fillStyle=col;ctx.fillRect(Math.round(x0+(C+x0u)*u),Math.round(yb-(z+1)*u),Math.max(1,Math.round((x1u-x0u)*u)),u)}};
