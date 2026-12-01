@@ -978,22 +978,29 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
 // of plain wall (runs end at doors, arches, hearths and pilasters), so pairs mirror like the columns. Outer walls get windows; inside walls get
 // what the room would have had: sconces and banners in the halls, shields in the guard wing, tapestries and icons in the chapel, paintings in the
 // house. Nothing goes on a wall a column stands in front of (3/4 view), above a stair or raised floor, or on a wall too low to read.
-function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={window:2,sconce:1,banner:1,tapestry:2,painting:2,shield:1};
+function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={window:2,sconce:1,banner:1,tapestry:2,painting:3,shield:1};
   const kinds=r=>r.kind==='hall'?['sconce','banner']:r.wing==='guard'?['shield','sconce','banner']:r.wing==='chapel'?['tapestry','sconce','painting']:r.wing==='center'||r.wing==='hub'?['tapestry','banner','painting','sconce']:['painting','sconce'];
   const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
   const open=(x,wy)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||solid[f]||lvl[f]||stair[f]||(doorMask&&doorMask[k]))return false;
     for(let b=0;b<9;b++){const q=x+(wy+1+b)*W;if(q>=N)break;if(solid[q]===7&&(wallH[q]||4)>b+2.2)return false}return true};// a column this close draws over the piece
+  // how far what's drawn at tile (x,wy) reaches past its tile into the wall run beside it: a fireplace's mantel, a doorway's jamb sconces
+  const reach=(x,wy)=>{const k=x+wy*W;if(solid[k]===6)return .25;if(doorMask&&doorMask[k]){const d=doors.find(d=>d.horiz&&d.y===wy&&x>=d.x&&x<d.x+d.w);return d&&d.st!=='arch'?.6:0}return 0};
   for(const r of rooms){const ks=kinds(r),k0=Math.floor(Math.random()*ks.length);
     for(const[rx,ry,rw]of r.rects){const wy=ry-1,ax=rx+rw/2,cand=[];let s0=-1;
       for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
-        const L=x-s0,a=s0;s0=-1;if(L<LAYOUT.DECO_RUN)continue;const n=Math.max(1,Math.round(L/((LAYOUT.DECO_MIN+LAYOUT.DECO_MAX)/2)));
-        for(let i=0;i<n;i++)cand.push({c:a+L*(i+.5)/n,outer:(wallH[a+wy*W]||0)>=GRADE.outer-.01})}
+        // the run's ends are the edges you see: the room's corner, or the far edge of the fireplace / doorway / pilaster that ends it
+        const a=s0+(s0>rx?reach(s0-1,wy):0),b=x-(x<rx+rw?reach(x,wy):0),L=b-a,t0=s0,t1=x;s0=-1;if(L<LAYOUT.DECO_RUN)continue;
+        const n=Math.max(1,Math.round(L/((LAYOUT.DECO_MIN+LAYOUT.DECO_MAX)/2)));
+        for(let i=0;i<n;i++)cand.push({c:a+L*(i+.5)/n,share:L/n,t0,t1,outer:(wallH[t0+wy*W]||0)>=GRADE.outer-.01})}
       // pieces the same distance from the room's axis are a matching pair: same kind, same look
       const offs=[...new Set(cand.map(o=>Math.round(Math.abs(o.c-ax))))].sort((a,b)=>a-b);
-      for(const o of cand){const g=offs.indexOf(Math.round(Math.abs(o.c-ax))),kind=o.outer?'window':ks[(k0+g)%ks.length];
-        const w=KW[kind],x0=o.c<ax?Math.ceil(o.c-w/2-1e-6):Math.floor(o.c-w/2+1e-6);// off-grid centres round toward the axis, so pairs stay mirroredlet ok=true;for(let q=0;q<w;q++)if(!open(x0+q,wy)||decoOf[x0+q+wy*W]>=0)ok=false;if(!ok)continue;
-        const v=(g*7+r.i*3)%4,d={kind,x:x0,y:wy,w,h:wallH[x0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i};
-        for(let q=0;q<w;q++)decoOf[x0+q+wy*W]=decor.length;decor.push(d)}}}}
+      for(const o of cand){const g=offs.indexOf(Math.round(Math.abs(o.c-ax)));let kind=o.outer?'window':null;
+        // the room's kind for this pair, or the next one down that leaves a tile of wall either side in its share
+        for(let q=0;q<ks.length&&!kind;q++){const kk=ks[(k0+g+q)%ks.length];if(KW[kk]+1<=o.share)kind=kk}if(!kind)continue;
+        const w=KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
+        if(i0<o.t0||i1>o.t1)continue;let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;
+        const v=(g*7+r.i*3)%4,d={kind,x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i};
+        for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}}}}
 // one wall piece, drawn into the wall tile (i, d.y) it overlaps, clipped to that tile's column so each slice sits in the wall's own draw order and layer.
 // Lit like the wall face it hangs on (same light, same warm add); u = one art pixel, z measured up the face from its foot yb.
 function drawDeco(d,i,x,top,yb){const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,cx=d.x+d.w/2;if(!faceSeen(cx,wy))return;
@@ -1001,17 +1008,30 @@ function drawDeco(d,i,x,top,yb){const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,c
   const lt=z=>{const L=wallLight(cx,wy,z/16);return[1-(1-L[0])*.88,Math.min(.42,L[1])]},[B,Wm]=lt(32),
     sc=(c,m)=>{const k=B*(m||1);return`rgb(${Math.min(255,c[0]*k+255*Wm)|0},${Math.min(255,c[1]*k+150*Wm)|0},${Math.min(255,c[2]*k+70*Wm)|0})`},
     R=(a,z,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x0+a*u),Math.round(yb-(z+h)*u),Math.round(w*u),Math.round(h*u))},
-    hs=n=>{let a=((d.x*73856093^d.y*19349663^n*83492791)>>>0);a^=a>>>13;a=Math.imul(a,1274126177)>>>0;return(a>>>8)/16777216},
+    hs=n=>{let a=((Math.round(d.x*2)*73856093^d.y*19349663^n*83492791)>>>0);a^=a>>>13;a=Math.imul(a,1274126177)>>>0;return(a>>>8)/16777216},
     topZ=Math.floor(d.h*16)-6,IRON=[38,36,48],STONE=[64,70,118],STONE2=[30,33,62],GILT=[118,92,46],rot=d.rot;
   // cloth hangs from zt in columns; each column's hem is cut by the shape (swallowtail) plus ragged bites that deepen with the rot
   const cloth=(a,zt,w,len,cl,notch)=>{for(let q=0;q<w;q++){const cut=Math.max(0,notch-Math.abs(q-(w-1)/2)*notch/2.5|0)+Math.floor(hs(q+7)*(1+rot*1.4));R(a+q,zt-len+cut,1,len-cut,sc(cl,q%3===1?.72:q%3===2?1.08:1))}};
-  if(d.kind==='window'){// a tall arched window in the outer wall: deep stone reveal, mullion and transom, leaded panes, the night outside (no light comes in)
-    const zb=18,zt=Math.min(topZ,70),ww=22,a=5,ar=ww/2,zs=zt-ar;R(a-3,zb-3,ww+6,3,sc(STONE));R(a-3,zb-3,ww+6,1,sc([110,124,200]));R(a-2,zb,ww+4,zs-zb,sc(STONE2));
-    for(let q=0;q<=ar+2;q++){const hw=Math.round(Math.sqrt(Math.max(0,(ar+2)**2-q*q)));R(a+ar-hw,zs+q,hw*2,1,sc(STONE2))}
-    for(let z=zb;z<zt;z++){const q=Math.max(0,z-zs),hw=z<zs?ar:Math.round(Math.sqrt(Math.max(0,ar*ar-q*q)));if(hw<=0)continue;const f=(z-zb)/(zt-zb);ctx.fillStyle=`rgb(${10+f*10|0},${14+f*14|0},${34+f*26|0})`;ctx.fillRect(Math.round(x0+(a+ar-hw)*u),Math.round(yb-(z+1)*u),Math.round(hw*2*u),u)}
-    for(let z=zb+3;z<zt-2;z+=5)for(let q=(z/5|0)%2*3;q<ww;q+=6)R(a+q,z,1,1,'rgba(90,110,170,.35)');// leading catching the sky
-    R(a+ar-1,zb,2,zt-zb-1,sc(STONE2,1.1));R(a,zb+Math.round((zs-zb)*.55),ww,2,sc(STONE2,1.1));R(a,zb,2,zs-zb,sc([16,18,36]));// mullion, transom, reveal shadow
-    if(rot>=2)for(let q=0;q<3;q++)R(a+3+Math.floor(hs(q)*(ww-6)),zb+2+Math.floor(hs(q+3)*(zs-zb-6)),2,2,'#020208')}// broken panes
+  if(d.kind==='window'){// a tall arched window set deep in the outer wall: moulded surround with voussoirs and a keystone, splayed jambs (the side
+    // toward the light lit, the other in shadow), the glass well back in the reveal under a shadow from the arch, a sill that projects and throws a shadow
+    const cxu=16,ar=12,zb=18,zt=Math.min(topZ-4,74),zs=zt-ar,hw=(R,z)=>z<=zs?R:R*R-(z-zs)**2>0?Math.sqrt(R*R-(z-zs)**2):-1,
+      lx=d.x+d.w/2<(LX||0)?1:0,JL=lx?[96,104,168]:[24,26,50],JR=lx?[24,26,50]:[96,104,168],SUR=[66,72,122];// the jamb facing the torch catches it: light from the right falls on the left jamb
+    for(let z=zb;z<=zt+3;z++){const ho=hw(ar+2,z),ha=hw(ar,z),hg=hw(ar-5,z);if(ho<0)continue;const rw=(x0u,x1u,col)=>{if(x1u>x0u){ctx.fillStyle=col;ctx.fillRect(Math.round(x0+x0u*u),Math.round(yb-(z+1)*u),Math.max(1,Math.round((x1u-x0u)*u)),u)}};
+      rw(cxu+ho,cxu+ho+1,'rgba(0,0,8,.4)');rw(cxu-ho,cxu+ho,sc(SUR));rw(cxu-ho,cxu-ho+1,sc(SUR,1.35));rw(cxu+ho-1,cxu+ho,sc(SUR,.6));if(z>=zt+2&&z>zs)rw(cxu-ho,cxu+ho,sc(SUR,1.3));
+      if(ha<0)continue;rw(cxu-ha,cxu-ha+1,sc([14,16,32]));// the surround's inner arris
+      if(hg<0){rw(cxu-ha+1,cxu+ha,sc([20,22,42]));continue}
+      rw(cxu-ha+1,cxu-hg,sc(JL));rw(cxu-hg-1,cxu-hg,sc(JL,.7));rw(cxu+hg,cxu+ha,sc(JR));rw(cxu+hg,cxu+hg+1,sc(JR,.7));if(z>zs+2)rw(cxu-ha+1,cxu+ha,sc([20,22,42],1));// splayed jambs and the soffit of the arch
+      const f=(z-zb)/(zt-zb),deep=z>zs?Math.min(1,(z-zs)/4):0;for(let q=Math.ceil(cxu-hg);q<cxu+hg;q++){// the glass: night sky, leading, the odd glint
+        const lead=((q+z)%6===0)||((q-z+60)%6===0),gl=((q+z)%6===3)&&((q-z+60)%6===3);ctx.fillStyle=lead?'#05070f':gl?`rgba(${70+f*30|0},${86+f*30|0},${140+f*30|0},1)`:`rgb(${12+f*10|0},${16+f*14|0},${36+f*24|0})`;
+        ctx.fillRect(Math.round(x0+q*u),Math.round(yb-(z+1)*u),u,u)}
+      if(z>=zt-6&&z>zs){ctx.fillStyle=`rgba(0,0,6,${(.25+deep*.35).toFixed(2)})`;ctx.fillRect(Math.round(x0+(cxu-hg)*u),Math.round(yb-(z+1)*u),Math.round(hg*2*u),u)}}// the arch's shadow on the glass
+    for(let q=0;q<7;q++){const an=Math.PI*(q+1)/8,px=cxu+Math.cos(an)*(ar+1.5),pz=zs+Math.sin(an)*(ar+1.5);R(px-.5,pz-.5,1,1,sc([20,22,44]));R(px+Math.cos(an)*1.2-.5,pz+Math.sin(an)*1.2-.5,1,1,sc([20,22,44]))}// voussoir joints
+    R(cxu-2,zt+1,4,5,sc(SUR,1.2));R(cxu-2,zt+5,4,1,sc(SUR,1.5));R(cxu+1,zt+1,1,4,sc(SUR,.7));// keystone
+    const hgS=ar-5,mz=zb+Math.round((zs-zb)*.55);R(cxu-1,zb,2,zt-3-zb,sc([62,68,116]));R(cxu-1,zb,1,zt-3-zb,sc([96,106,170]));// mullion
+    R(cxu-hgS,mz,hgS*2,2,sc([62,68,116]));R(cxu-hgS,mz+1,hgS*2,1,sc([96,106,170]));// transom
+    if(rot>=2)for(let q=0;q<2+rot;q++){const px=cxu-hgS+1+Math.floor(hs(q)*(hgS*2-3)),pz=zb+2+Math.floor(hs(q+5)*(zs-zb-4));R(px,pz,2,2,'#010104');R(px+2,pz+1,1,1,'rgba(120,140,200,.5)')}// broken panes
+    // the sill: a sloped top you look down on, a front lip, a shadow under it on the wall
+    R(cxu-ar-4,zb-9,ar*2+8,3,'rgba(0,0,8,.45)');R(cxu-ar-4,zb-6,ar*2+8,3,sc(SUR,.55));R(cxu-ar-3,zb-3,ar*2+6,3,sc(SUR,1.2));R(cxu-ar-3,zb-1,ar*2+6,1,sc(SUR,1.5));R(cxu-ar-4,zb-6,1,6,sc(SUR,1.4))}
   else if(d.kind==='sconce'){// an iron sconce: backplate with a ring, bracket arm, a cup and a torch of bound rushes; a few still burn low
     const a=4,z=24;R(a+2,z-8,4,16,sc(IRON));R(a+2,z+7,4,1,sc([84,84,112]));R(a+3,z-6,2,2,sc([18,16,24]));R(a+3,z+3,2,2,sc([18,16,24]));
     R(a+6,z-1,3,2,sc(IRON));R(a+8,z,2,2,sc(IRON));R(a+7,z+2,6,3,sc(IRON,1.15));R(a+7,z+4,6,1,sc([84,84,112]));
@@ -1027,12 +1047,22 @@ function drawDeco(d,i,x,top,yb){const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,c
     R(a+2,zt-hh+6,w-4,4,sc([40,58,44]));for(let q=0;q<4;q++){const tx=a+4+q*6;R(tx,zt-hh+9,1,5,sc([46,36,28]));R(tx-2,zt-hh+13,5,4,sc([36,62,44]))}
     R(a+9+d.v,zt-hh+8,2,5,sc([120,100,80]));R(a+9+d.v,zt-hh+13,2,1,sc([150,120,90]));R(a+15-d.v,zt-hh+8,2,4,sc([90,40,40]));
     for(let q=0;q<rot*2;q++)R(a+3+Math.floor(hs(q+11)*(w-6)),zt-hh+7+Math.floor(hs(q+19)*(hh-11)),2+(q%2),2,'#06070e')}
-  else if(d.kind==='painting'){// a framed painting: dull gilt frame, a dark portrait (an icon with a halo in the chapel), slashed with the rot
-    const zb=20,ph=18,pw=20,a=6,chapel=d.wing==='chapel';R(a-2,zb-2,pw+4,ph+4,sc(GILT,.8));R(a-2,zb+ph+1,pw+4,1,sc(GILT,1.3));R(a-2,zb-2,pw+4,1,sc(GILT,.45));R(a,zb,pw,ph,sc([30,26,30]));
-    if(chapel){R(a+7,zb+9,6,6,sc(GILT,.9));R(a+8,zb+10,4,4,sc([150,120,96],.8));R(a+5,zb,10,9,sc(d.cl,.9))}
-    else if(d.v%2){R(a+8,zb+8,4,5,sc([120,96,80]));R(a+5,zb,10,8,sc([40,34,48]));R(a+7,zb+12,6,3,sc([34,28,30]))}
-    else{R(a,zb,pw,8,sc([30,40,36]));R(a+3,zb+5,5,7,sc([32,44,38]));R(a+12,zb+4,6,4,sc([36,44,40]));R(a,zb+11,pw,7,sc([40,46,70]))}
-    if(rot>=2){ctx.fillStyle='#050508';for(let q=0;q<8;q++)ctx.fillRect(Math.round(x0+(a+4+q*1.5)*u),Math.round(yb-(zb+4+q*1.3)*u),u*2,u)}}
+  else if(d.kind==='painting'){// a big framed painting hung from a nail: thick gilt frame with a bevel (lit top-left, dark bottom-right), a shadow on the
+    // wall behind it, a dark old canvas: a portrait, a landscape with the castle, or an icon in the chapel; slashed and mouldering with the rot
+    const fw=40,fh=30,a=4,zb=Math.max(18,Math.min(22,topZ-fh-10)),ct=zb+fh,cw=fw-8,ch=fh-8,cz=zb+4,ca=a+4,chapel=d.wing==='chapel';
+    ctx.strokeStyle=sc([60,48,32]);ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(x0+(a+fw/2)*u,yb-(ct+8)*u);ctx.lineTo(x0+(a+9)*u,yb-ct*u);ctx.moveTo(x0+(a+fw/2)*u,yb-(ct+8)*u);ctx.lineTo(x0+(a+fw-9)*u,yb-ct*u);ctx.stroke();R(a+fw/2-1,ct+7,2,2,sc([90,90,110]));
+    R(a+2,zb-3,fw,3,'rgba(0,0,8,.5)');R(a+fw,zb-3,2,fh,'rgba(0,0,8,.5)');// cast shadow, light from above-left
+    R(a,zb,fw,fh,sc(GILT,.85));R(a,ct-1,fw,1,sc(GILT,1.5));R(a,zb,1,fh,sc(GILT,1.3));R(a,zb,fw,1,sc(GILT,.4));R(a+fw-1,zb,1,fh,sc(GILT,.5));// outer bevel
+    R(a+2,zb+2,fw-4,fh-4,sc(GILT,.6));R(a+2,ct-3,fw-4,1,sc(GILT,1.1));for(let q=a+5;q<a+fw-4;q+=4){R(q,ct-2,1,1,sc(GILT,1.45));R(q,zb+1,1,1,sc(GILT,.95))}// carved moulding
+    R(ca-1,cz-1,cw+2,ch+2,sc([20,16,14]));R(ca,cz,cw,ch,sc([34,30,30]));
+    if(chapel){R(ca,cz,cw,ch,sc([96,74,36]));for(let q=0;q<12;q++){const an=q/12*6.283;R(ca+cw/2+Math.cos(an)*5-.5,cz+ch-8+Math.sin(an)*5-.5,1,1,sc([160,130,60]))}R(ca+cw/2-3,cz+ch-11,6,7,sc([150,118,92]));R(ca+cw/2-7,cz,14,11,sc(d.cl));R(ca+cw/2-1,cz+2,2,8,sc(d.cl,1.4))}
+    else if(d.v%2){for(let z=0;z<ch;z++)R(ca,cz+z,cw,1,sc([26+z,30+z*.6,24]));R(ca+cw/2-9,cz,18,7,sc([46,20,24]));R(ca+cw/2-6,cz+6,12,3,sc([56,24,28]));R(ca+cw/2-1,cz+7,3,3,sc([110,86,70]));// robe, collar, neck
+      R(ca+cw/2-4,cz+10,8,9,sc([130,100,82]));R(ca+cw/2-4,cz+16,8,4,sc([30,22,20]));R(ca+cw/2-4,cz+10,2,7,sc([30,22,20]));R(ca+cw/2-2,cz+14,1,1,sc([20,14,12]));R(ca+cw/2+1,cz+14,1,1,sc([20,14,12]));R(ca+cw/2+2,cz+11,2,4,sc([96,74,60]))}
+    else{for(let z=0;z<ch;z++)R(ca,cz+z,cw,1,z>ch*.45?sc([30+z*.6,36+z*.5,62+z*.4]):sc([30,40,32]));R(ca,cz+7,cw,3,sc([36,48,40]));R(ca+4,cz+8,10,4,sc([40,50,44]));R(ca+18,cz+9,9,5,sc([34,44,40]));
+      R(ca+20,cz+12,2,6,sc([22,22,34]));R(ca+24,cz+12,2,8,sc([22,22,34]));R(ca+21,cz+12,4,4,sc([22,22,34]));R(ca+24,cz+20,1,1,sc([180,150,90]))}// hills and the castle, one window lit
+    R(ca,cz+ch-1,cw,1,'rgba(255,240,200,.08)');R(ca,cz+ch-6,6,1,'rgba(255,240,200,.06)');// old varnish catching the light
+    if(rot>=1)for(let q=0;q<rot*3;q++)R(ca+Math.floor(hs(q+30)*cw),cz+Math.floor(hs(q+40)*ch),1+(q%2),1,sc([40,52,30]));// mould
+    if(rot>=2){for(let q=0;q<14;q++){R(ca+5+q*1.4,cz+3+q*1.1,2,1,'#050406');R(ca+5+q*1.4,cz+4+q*1.1,1,1,sc([60,50,44]))}}}// a slash through the canvas
   else if(d.kind==='shield'){// a heater shield on the wall with two spears crossed behind it
     const zb=20,a=3;ctx.strokeStyle=sc([70,54,40]);ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(x0+(a)*u,yb-(zb-2)*u);ctx.lineTo(x0+(a+10)*u,yb-(zb+18)*u);ctx.moveTo(x0+(a+10)*u,yb-(zb-2)*u);ctx.lineTo(x0+a*u,yb-(zb+18)*u);ctx.stroke();
     R(a-1,zb+17,2,2,sc([110,110,130]));R(a+9,zb+17,2,2,sc([110,110,130]));
@@ -3557,7 +3587,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   if(BF){const bn=BF.n;if(BF.state==='build'&&bn){const k=Math.min(1,BF.buildT/BOSS_BUILD);add(bn.fx,bn.fy,2+k*5,.25+k*.5,'255,110,70',null)}if(BF.cine&&bn){add(bn.fx,bn.fy,7.5,.9,'255,120,80');const bc=cents.find(q=>q.queen&&!q.dead);if(bc)add(bc.segs[0].x,bc.segs[0].y,5,.7,'255,150,100')}
   for(const ch of BF.chand){const f=ch.litF==null?1:ch.litF;if(ch.state!=='down')add(ch.x,ch.y,5+5*f,.45+.4*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}for(const sc of BF.sacs)if(!sc.gone)add(sc.x,sc.y-.3,sc.burn>0?2:1.6,sc.burn>0?.5:.22,sc.burn>0?'255,140,50':'200,215,170')}
   for(const ch of chands){const f=ch.litF;if(ch.state!=='down')add(ch.x,ch.y,5+5*f,.45+.4*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}
-  for(const d of decor)if(d.lit){const c=d.room,CR=cellRect(c);add(d.x+.5,d.y+1.4,3+Math.sin(t*9+d.x)*.2,.32,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}
+  for(const d of decor)if(d.lit){const c=d.room,CR=cellRect(c);add(d.x+d.w/2,d.y+1.4,3+Math.sin(t*9+d.x)*.2,.32,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');
   for(const hh of hearths)if(hh.lit){const c=cellOf[Math.floor(hh.x)+Math.floor(hh.y)*W],CR=cellRect(c),cx0=CR[0],cy0=CR[1],hN=wallH[Math.floor(hh.x)+cy0*W]||4;add(hh.x,hh.y,10.5+Math.sin(t*7+hh.tx)*.4+Math.sin(t*17)*.2,.9,'255,150,70',{x0:cx0,y0:cy0,x1:CR[2],y1:CR[3],hN})}
   for(const r of rainbows){const c=`${Math.round(200+55*Math.sin(t*3))},${Math.round(160+90*Math.sin(t*3+2))},${Math.round(200+55*Math.sin(t*3+4))}`;add(r.x,r.y,2.2,.6,c)}
