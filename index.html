@@ -1888,18 +1888,15 @@ function webBuild(){const str=new Array(N),hubs=[],R=(h,n)=>((h>>>n)&1023)/1023;
     if((corner&&h%3===0)||h%5===0)cand.push([k,i,j,h,corner])}
   cand.sort((a,b)=>(b[4]-a[4])||(a[3]-b[3]));for(const v of webVics())if(webT[v.k]>.05)cand.unshift([v.k,v.k%W,(v.k/W)|0,webHash(v.k,1),true]);
   for(const c of cand){if(hubs.some(q=>Math.hypot(q[1]-c[1],q[2]-c[2])<2.4))continue;hubs.push(c)}
-  for(let k=0;k<N;k++){if(webT[k]<=.5)continue;const i=k%W,j=(k/W)|0;if(!hubs.some(q=>Math.hypot(q[1]-i,q[2]-j)<2.6))hubs.push([k,i,j,webHash(i,j),false])}// fill: every dense spot sits near an orb
+  for(let k=0;k<N;k++){if(webT[k]<=.2)continue;const i=k%W,j=(k/W)|0;if(!hubs.some(q=>Math.hypot(q[1]-i,q[2]-j)<2.4))hubs.push([k,i,j,webHash(i,j),false])}// fill: every dense spot sits near an orb
   const cov=new Uint8Array(N),push=(k,s)=>{(str[k]||(str[k]=[])).push(s)},tk=(x,y)=>Math.floor(x)+Math.floor(y)*W;
   const ray=(x,y,a,max)=>{const dx=Math.cos(a),dy=Math.sin(a);let d=0;for(;d<max;d+=.12){if(!webOn(x+dx*(d+.12),y+dy*(d+.12)))break}return d};
   const VK=new Map(webVics().map(v=>[v.k,v]));
-  for(const[k,i,j,h]of hubs){const V=VK.get(k),r0=V?.62:.16,ns=7+h%4,cx=V?V.x:i+.3+R(h,3)*.4,cy=V?V.y-.5:j+.3+R(h,13)*.4,a0=R(h,7)*6.283,len=[],ang=[];
-    for(let s=0;s<ns;s++){const a=a0+s*6.283/ns+(R(h,s*3+2)-.5)*.5;ang.push(a);const L=ray(cx,cy,a,2.6);len.push(L);if(L>.25)push(k,{ax:cx+(V?Math.cos(a)*.5:0),ay:cy+(V?Math.sin(a)*.5:0),bx:cx+Math.cos(a)*L,by:cy+Math.sin(a)*L,sg:0,ka:k,kb:tk(cx+Math.cos(a)*L*.98,cy+Math.sin(a)*L*.98),th:.05,ph:R(h,s+1)*6.283,hub:k})}
+  for(const[k,i,j,h]of hubs){const V=VK.get(k),r0=V?.62:.16,ns=7+h%4,cx=V?V.x:i+.3+R(h,3)*.4,cy=V?V.y-.5:j+.3+R(h,13)*.4,a0=R(h,7)*6.283,len=[],ang=[],skm=[];
+    for(let s=0;s<ns;s++){const a=a0+s*6.283/ns+(R(h,s*3+2)-.5)*.5;ang.push(a);const L=ray(cx,cy,a,2.6);len.push(L);skm.push(tk(cx+Math.cos(a)*L*.5,cy+Math.sin(a)*L*.5));if(L>.25)push(k,{km:skm[s],ax:cx+(V?Math.cos(a)*.5:0),ay:cy+(V?Math.sin(a)*.5:0),bx:cx+Math.cos(a)*L,by:cy+Math.sin(a)*L,sg:0,ka:k,kb:k,th:.05,ph:R(h,s+1)*6.283,hub:k})}
     for(let q=0;q<12;q++)for(let s=0;s<ns;s++){const s2=(s+1)%ns,r1=r0+(q+s/ns)*.2,r2=r0+(q+(s+1)/ns)*.2;if(r1>len[s]||r2>len[s2])continue;
-      const ax=cx+Math.cos(ang[s])*r1,ay=cy+Math.sin(ang[s])*r1,bx=cx+Math.cos(ang[s2])*r2,by=cy+Math.sin(ang[s2])*r2;push(k,{ax,ay,bx,by,sg:.04,ka:tk(ax,ay),kb:tk(bx,by),th:.1+q*.07,ph:R(h,q+s)*6.283,hub:k})}
+      const ax=cx+Math.cos(ang[s])*r1,ay=cy+Math.sin(ang[s])*r1,bx=cx+Math.cos(ang[s2])*r2,by=cy+Math.sin(ang[s2])*r2;push(k,{ax,ay,bx,by,sg:.04,ka:tk(ax,ay),kb:tk(bx,by),km:skm[s],k2:skm[s2],th:.1+q*.07,ph:R(h,q+s)*6.283,hub:k})}
     const rr=Math.ceil(Math.max(...len));for(let b=-rr;b<=rr;b++)for(let a=-rr;a<=rr;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<W&&y<H&&Math.hypot(a,b)<=Math.max(...len))cov[x+y*W]=1}}
-  for(let k=0;k<N;k++){if(webT[k]<=.05||cov[k])continue;const i=k%W,j=(k/W)|0,h=webHash(i+7,j+3);if(h%3)continue;// sparse long guy-lines across the gaps between orbs
-    const ax=i+.2+R(h,1)*.6,ay=j+.2+R(h,11)*.6,a=R(h,5)*6.283,L=ray(ax,ay,a,3);if(L<1)continue;
-    push(k,{ax,ay,bx:ax+Math.cos(a)*L,by:ay+Math.sin(a)*L,sg:.06*L,ka:k,kb:tk(ax+Math.cos(a)*L*.98,ay+Math.sin(a)*L*.98),th:.15+R(h,19)*.4,ph:R(h,21)*6.283})}
   for(const v of webVics()){const k=v.k,sd=v.sd,x=v.x,y=v.y,S=(ax,ay,bx,by,sg)=>push(k,{ax,ay,bx,by,sg,ka:k,kb:k,th:0,ph:(ax*7+by*3)%6.283});
     if(v.p==='cocoon'||v.state){S(x,y-.95,x+sd*.55,y-1.25,.05);S(x,y-.8,x-sd*.35,y-1.3,.04);S(x+sd*.2,y-.5,x+sd*.6,y-.75,.03);S(x-sd*.2,y-.1,x-sd*.55,y+.25,.06);S(x,y-.15,x+sd*.25,y+.4,.05)}
     else{const h=v.p==='sprawl'?.2:.55;S(x-.45,y-h,x+.45,y-h-.35,.05);S(x-.4,y-h-.4,x+.4,y-h+.05,.05);S(x-.35,y+.05,x+.45,y-.3,.04);S(x+sd*.1,y-h-.5,x+sd*.6,y-h-.85,.04);S(x-sd*.3,y-.1,x-sd*.7,y+.3,.06)}}
@@ -1917,7 +1914,7 @@ function drawWebs(i0,i1,j0,j1){if(!webT)return;if(t-WEB.chk>.3||t<WEB.chk){WEB.c
   const lights=[[LX,LY,3.6,1,1]];for(const l of lastLs){if(l[3]>.25&&Math.abs(l[0]-LX)+Math.abs(l[1]-LY)>.8&&l[0]>i0-4&&l[0]<i1+4&&l[1]>j0-4&&l[1]<j1+4)lights.push([l[0],l[1],Math.min(4,l[2]*.6),l[3],l[4]&&l[4][0]==='2'?2:0]);if(lights.length>8)break}
   const prog=k=>webB[k]>0?1-webB[k]/.6:0,seen=new Set();
   for(let j=j0-3;j<=j1+3;j++)for(let i=i0-3;i<=i1+3;i++){if(i<0||j<0||i>=W||j>=H)continue;const L=str[i+j*W];if(!L)continue;
-    for(const s of L){const wa=webT[s.ka],wb=webT[s.kb];if(wa<=.05||wb<=.05)continue;const w=Math.min(wa,s.hub!=null?Math.max(wa,webT[s.hub]):wa,wb);if(w<s.th)continue;
+    for(const s of L){const wa=webT[s.ka],wb=webT[s.kb];if(wa<=.05||wb<=.05||(s.hub!=null&&webT[s.hub]<=.05)||(s.km!=null&&webT[s.km]<=.05)||(s.k2!=null&&webT[s.k2]<=.05))continue;const w=Math.min(wa,s.hub!=null?Math.max(wa,webT[s.hub]):wa,wb);if(w<s.th)continue;
       const fade=Math.min(1,(w-s.th)/.15),mx=(s.ax+(s.bx||s.ax))/2,my=(s.ay+(s.by||s.ay))/2,mk=Math.floor(mx)+Math.floor(my)*W,hh=webH[mk]||0;
       const dT=Math.hypot(LX-mx,LY-my);let lit=Math.pow(Math.max(0,1-dT/3.6),1.6)+Math.max(0,shadeAt(mx,my)-.22-Math.pow(Math.max(0,1-dT/9.5),1.8));const al=(.02+.02*w+Math.min(1,lit*1.4)*.5)*fade;let r=232,g=228,b=218;if(hh>.05){g=Math.max(110,230-hh*120)|0;b=Math.max(30,200-hh*170)|0;r=255}
       if(s.dot){plot(px(s.ax),py(s.ay),r,g,b,al*.6);continue}
