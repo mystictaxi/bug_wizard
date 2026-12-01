@@ -449,6 +449,38 @@ function drawSideDoor(d,e){// a doorway in a side wall: the north run ends in it
 function drawLowDoor(d,e){// a doorway in a low wall: just the posts either side
   const n=d.w||4,yb=Y(d.y)+TS,B=shadeAt(d.x+n/2,d.y+.5);for(const px of[X(d.x)-e*2,X(d.x+n)-e]){ctx.fillStyle='#262d68';ctx.fillRect(px,yb-TS*1.25,e*3,TS*1.25);ctx.fillStyle='#4a5ab0';ctx.fillRect(px,yb-TS*1.25,e*3,e);ctx.fillStyle=`rgba(0,1,6,${((1-B)*.8).toFixed(3)})`;ctx.fillRect(px,yb-TS*1.25,e*3,TS*1.25)}}
 
+// ---------- chandeliers in the manor's other big rooms (the great hall's are authored with the boss fight) ----------
+// One hangs over the middle of each room, its rope run level to the nearest column or side wall, knotted low enough to burn.
+// Hold the flame on the knot and it drops on whatever is under it, splashing burning oil. Only a few of its candles still burn.
+let chands=[],chandHinted=false;const CHAND_ROOMS=['hub','nave','guard','kitchen','servants'];
+function chandLit(){const lit=[];for(let q=0;q<14;q++)lit.push(Math.random()<.35);for(let q=0;lit.filter(Boolean).length<3;q+=5)lit[q%14]=true;return lit}
+function chandInit(){const out=[],post=(x,y)=>{const k=x+y*W,v=solid[k];return v===1||v===12||v===7||!!(colAt&&colAt[k]>=0)};
+  for(const id of CHAND_ROOMS){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0],cx=rx+rw/2,cy=ry+rh/2,ix=Math.floor(cx);let best=null,bs=1e9;
+    for(let iy=Math.floor(cy)-4;iy<=Math.floor(cy)+4;iy++){if(iy<ry+2||iy>ry+rh-3)continue;
+      // the ring needs open air: no wall or column under it or just around it
+      let clear=true;for(let b=-1;b<=1;b++)for(let a=-2;a<=2;a++)if(post(ix+a,iy+b)||lvl[ix+a+(iy+b)*W])clear=false;if(!clear)continue;
+      for(const dir of[-1,1]){let x=ix,ok=true;while(true){x+=dir;if(!r.has(x,iy)&&!post(x,iy)){ok=false;break}if(post(x,iy))break}if(!ok)continue;
+        const fx=x-dir;if(solid[fx+iy*W]||lvl[fx+iy*W])continue;// the player has to be able to stand at the knot
+        const ci=colAt?colAt[x+iy*W]:-1;let best0hz=0;let bx=dir<0?x+1.15:x-.15;
+        // on a column the knot sits right against the drawn shaft, not the edge of its footprint
+        if(ci>=0){const S=L1C[ci],ss=S.s,st=S.st,round=st==='fluted'||st==='clustered'||st==='cobble',f=ss>1?ss*(st==='timber'?.8:st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7;bx=S.x+ss/2-dir*(f/2+.04);best0hz=S.h-.4}
+        const L=Math.abs(cx-bx);if(L<2||L>11)continue;const sc=Math.abs(iy+.5-cy)+L*.15;if(sc<bs){bs=sc;best={x:cx,y:iy+.5,bx,by:iy+.5};if(best0hz)best.hz=Math.max(4.9,best0hz)}}}
+    if(!best)continue;const lit=chandLit();
+    out.push({...best,anchor:-1,state:'up',heat:0,t:0,z:3.4,vz:0,sw:Math.random()*6,lit,litF:lit.filter(Boolean).length/14})}
+  return out}
+function chandCrash(ch){ch.state='down';ch.downT=t;sfx('boom');shake=Math.max(shake,.6);hitstop=.1;for(let q=0;q<26;q++){const a=Math.random()*6.283,sp=rnd(2,7);debris.push({x:ch.x,y:ch.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.3,vz:rnd(3,9),life:rnd(.8,1.5),s:rnd(.07,.16),c:Math.random()<.5?'#5a5048':'#ffcf6a',spin:rnd(0,6)})}
+  if(Math.hypot(P.x-ch.x,P.y-ch.y)<1.5&&state==='play'){P.hp=0;P.armor=0;sfx('hurt');burst(P.x,P.y,18,'#ff5a4a',5);gameOver();return}
+  const near=(x,y)=>Math.hypot(x-ch.x,y-ch.y)<1.6;
+  for(const m of mites)if(!m.dead&&near(m.x,m.y))killMite(m);
+  for(const b of beetles)if(!b.dead&&near(b.x,b.y))hurtBeetle(b,30);
+  for(const f of foes)if(!f.dead&&near(f.x,f.y))hurtFoe(f,40);
+  for(const c of cents){if(c.dead)continue;const sg=c.segs.find(q=>!q.hidden&&near(q.x,q.y));if(sg)hurtCent(c,40,sg)}
+  for(const ne of nests)if(ne.state!=='dead'&&near(ne.fx,ne.fy))hurtNest(ne,30);
+  for(const f of folk)if(near(f.x,f.y))hurtFolk(f,3);
+  // it smashes what it lands on and the oil from its cups catches
+  const tx=Math.floor(ch.x),ty=Math.floor(ch.y);for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=tx+a,y=ty+b,k=x+y*W,d=Math.hypot(x+.5-ch.x,y+.5-ch.y);if(d>1.4)continue;
+    if((solid[k]===2||solid[k]===3)&&furn&&furn[k]!==FT.ALTAR)smash(x,y);if(!solid[k]&&!lvl[k]&&Math.random()<.8){fire[k]=Math.max(fire[k],1.2);fireKind[k]=0}}}
+
 // ---------- boss test: the centipede in the great hall ----------
 // Quiet hall, egg sacs in the corners. Burn one and the centipede comes up and rages at you. The banquet tables cut the hall into lanes;
 // it ploughs through them and the pieces either side tip up as cover. Out of its sight it hunts your last spot, then stops to look around.
@@ -456,13 +488,13 @@ function drawLowDoor(d,e){// a doorway in a low wall: just the posts either side
 // on whatever is under it, cracking that piece of armour and stunning it; a miss spills burning oil. Only bare flesh takes damage.
 // Millipedes stalk you the whole time; now and then a group runs off to lay a new sac, ignoring you; once it's laid they all come for you.
 // Burning a sac scatters them and pulls the centipede to the fire. Killed, it makes one last charge through the barricade into the front doors.
-let BF=null;const BOSS_HP=300,BOSS_DMG=.45,BOSS_BUILD=4;
+let BF=null;const GREATCOLS=[[78,85],[86,85],[78,101],[86,101]];const BOSS_HP=300,BOSS_DMG=.45,BOSS_BUILD=4;
 function bfInit(){const g=L1R.find(r=>r.id==='great');if(!g)return null;const fl=(x,y)=>x>=g.x&&x<g.x+g.w&&y>=g.y&&y<=112&&!solid[x+y*W]&&!lvl[x+y*W];
   const near=(x,y)=>{let b=null,bd=1e9;for(let yy=g.y;yy<=112;yy++)for(let xx=g.x;xx<g.x+g.w;xx++){if(!fl(xx,yy))continue;const d=Math.hypot(xx+.5-x,yy+.5-y);if(d<bd){bd=d;b=[xx+.5,yy+.5]}}return b};
   const B={state:'quiet',smoke:[],flung:[],dishes:[],litter:[],sacs:[],chand:[],lays:[],laySpots:[],edge:[],layT:28,mode:'stalk',scatterT:0,lure:null,cracks:0,spawnT:2,g};
   for(const[x,y]of[[72.5,76.5],[92.5,76.5],[72.5,111.5],[92.5,111.5]]){const q=near(x,y);if(q)B.sacs.push({x:q[0],y:q[1],burn:0,gone:false,grow:1})}
   for(const[x,y]of[[72.5,76.5],[92.5,76.5],[72.5,111.5],[92.5,111.5],[72,94],[93,94],[82.5,76.5],[82.5,112]]){const q=near(x,y);if(q)B.laySpots.push({x:q[0],y:q[1]})}
-  for(const cy of[86,102])for(const[cx,bx,anchor]of[[74.5,71.15,null],[82.5,80.15,79],[90.5,93.85,null]])B.chand.push({x:cx,y:cy+.5,bx,by:cy+.5,anchor:anchor!=null?anchor+cy*W:-1,state:'up',heat:0,t:0,z:3.4,vz:0,sw:Math.random()*6});
+  for(const cy of[86,102])for(const[cx,bx,hz]of[[74.5,71.15,0],[82.5,79.92,g.H-.4],[90.5,93.85,0]]){const lit=chandLit();B.chand.push({x:cx,y:cy+.5,bx,by:cy+.5,anchor:-1,state:'up',heat:0,t:0,z:3.4,vz:0,sw:Math.random()*6,lit,litF:lit.filter(Boolean).length/14,...(hz?{hz}:{})})}
   for(let y=g.y;y<=112;y++)for(let x=g.x;x<g.x+g.w;x++)if(fl(x,y)&&(isWall(x-1,y)||isWall(x+1,y)||isWall(x,y-1)))B.edge.push([x+.5,y+.5]);
   return B}
 function bfCine(dt){// the game holds: the camera drifts to the centre, the centipede heaves itself up out of the floor and rears, then the camera comes back to you
@@ -569,10 +601,7 @@ function bossBrain(dt){const B=BF;if(!B)return;const n=nests[0],c=cents.find(q=>
   for(const sc of B.sacs){if(sc.gone)continue;sc.grow=Math.min(1,sc.grow+dt);const k=Math.floor(sc.x)+Math.floor(sc.y)*W;let hot=fire[k]>0;if(!hot)for(const j of jets)if(Math.hypot(j.x-sc.x,j.y-sc.y)<1){hot=true;break}
     if(hot){sc.burn+=dt;if(sc.burn>.55)bfPop(sc)}else sc.burn=Math.max(0,sc.burn-dt*.5)}
   // chandelier ropes: hold the flame on the wall bracket (or lose the table it's tied to) and it burns through in two seconds
-  for(const ch of B.chand){ch.sw+=dt;if(ch.state==='up'&&!B.hinted&&Math.hypot(P.x-ch.bx,P.y-ch.by)<2.2&&B.state==='fight'){B.hinted=true;showBanner('HOLD YOUR FLAME ON THE ROPE','it drops the chandelier','#ffcf6a')}if(ch.state==='up'){let hot=false;for(const j of jets)if(j.man&&Math.hypot(j.x-ch.bx,j.y-ch.by)<.85){hot=true;break}
-      ch.heat=hot?ch.heat+dt:Math.max(0,ch.heat-dt);if(ch.heat>.3||(ch.anchor>=0&&furn[ch.anchor]!==FT.TABLE)){ch.state='burn';ch.t=0;sfx('sizzle')}}
-    else if(ch.state==='burn'){ch.t+=dt;if(Math.random()<dt*20)parts.push({x:ch.bx+(ch.x-ch.bx)*Math.min(1,ch.t/.8),y:ch.by-.2,vx:rnd(-.3,.3),vy:-rnd(.3,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.08});if(ch.t>=.8){ch.state='fall';ch.vz=4}}
-    else if(ch.state==='fall'){ch.vz+=36*dt;ch.z-=ch.vz*dt;if(ch.z<=0){ch.z=0;bfDrop(ch,c)}}}
+  chandTick(B.chand,dt,B.state==='fight',ch=>bfDrop(ch,c));
   for(const f of B.flung){f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.vz-=22*dt;f.r+=f.vr*dt;const tx=Math.floor(f.x),ty=Math.floor(f.y);if(isSolid(tx,ty)){f.vx*=-.4;f.vy*=-.4;f.x+=f.vx*dt*2;f.y+=f.vy*dt*2}
     if(f.z<=0){f.done=true;const kk=Math.floor(f.x)+Math.floor(f.y)*W;if(!solid[kk]&&!lvl[kk]&&Math.hypot(f.x-P.x,f.y-P.y)>.8){solid[kk]=2;furn[kk]=FT.CHAIR;fdir[kk]=Math.floor(Math.random()*4);fieldDirty=true;if(fire[kk]>0)startBurn(kk)}else smash(Math.floor(f.x),Math.floor(f.y));sfx('thud')}}
   B.flung=B.flung.filter(f=>!f.done);
@@ -666,11 +695,7 @@ function drawBossFloor(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
     for(let q=0;q<9;q++){let a=q*.698+n.fx,x=x0,y=y0;const L=TS*(.5+k*k*6)*(.6+((q*37)%5)/8);ctx.moveTo(x,y);for(let sgm=0;sgm<4;sgm++){a+=(((q*13+sgm*7)%5)-2)*.18;x+=Math.cos(a)*L/4;y+=Math.sin(a)*L/4*.75;ctx.lineTo(x,y)}}ctx.stroke();ctx.restore();
     if(k>.3){const op=Math.min(1,(k-.3)/.7),sz=1.55,pts=14;ctx.beginPath();for(let q=0;q<pts;q++){const a=q/pts*6.283,j=.72+((q*53)%7)/18,rx=TS*1.45*sz*op*j,ry=TS*.8*sz*op*j;q?ctx.lineTo(x0+Math.cos(a)*rx,y0+Math.sin(a)*ry):ctx.moveTo(x0+Math.cos(a)*rx,y0+Math.sin(a)*ry)}ctx.closePath();ctx.fillStyle='#020106';ctx.fill();
       ctx.strokeStyle='rgba(120,100,110,.35)';ctx.lineWidth=Math.max(1,u);ctx.stroke();ctx.fillStyle='rgba(60,50,60,.6)';for(let q=0;q<10;q++){const a=q*.63+n.fx,r=TS*1.6*sz*op*(.9+((q*31)%5)/10);ctx.fillRect(Math.round(x0+Math.cos(a)*r),Math.round(y0+Math.sin(a)*r*.55),u*3,u*2)}}}
-  for(const ch of B.chand){if(!vis(ch.x,ch.y,3))continue;const x=X(ch.x),y=Y(ch.y);
-    if(ch.state==='down'){ctx.strokeStyle='#2a2630';ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();ctx.strokeStyle='#4a4450';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,y-u,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();
-      const ag=t-(ch.downT||-99);for(let q=0;q<6;q++){const a=q/6*6.283+.4,cx2=x+Math.cos(a)*TS*1.2,cy2=y+Math.sin(a)*TS*.6;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2),Math.round(cy2),u*3,u);
-        if(ag<2.2-q*.15){ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2+u),Math.round(cy2-u*2-(Math.random()<.3?u:0)),u*2,u*2)}else if(ag<3.4&&Math.random()<.15)parts.push({x:ch.x+Math.cos(a)*1.2,y:ch.y+Math.sin(a)*.6,vx:rnd(-.1,.1),vy:-rnd(.3,.6),life:.8,c:'#5a5a64',s:.07})}continue}
-    const sh=Math.max(.15,.5-ch.z*.08);ctx.fillStyle=`rgba(0,0,8,${sh})`;ctx.beginPath();ctx.ellipse(x,y,TS*(.6+ch.z*.05),TS*.3,0,0,6.283);ctx.fill()}
+  drawChandFloor(B.chand,vis,u);
   for(const sc of B.sacs){if(sc.gone||!vis(sc.x,sc.y,2))continue;const x=X(sc.x),y=Y(sc.y),k=.35+.65*sc.grow,pu=1+Math.sin(t*2.4+sc.x)*.035,lit=sc.burn>0;
     ctx.fillStyle='rgba(0,0,8,.4)';ctx.beginPath();ctx.ellipse(x,y+TS*.2,TS*.75*k,TS*.25*k,0,0,6.283);ctx.fill();
     for(const[ox,oy,r]of[[-.32,-.05,.42],[.3,0,.4],[0,-.35,.48],[-.12,.12,.36],[.2,.2,.32]]){const rx=TS*r*k*pu,ry=TS*r*.86*k*pu,cx2=x+ox*TS*k,cy2=y+(oy-.25)*TS*k;
@@ -682,20 +707,44 @@ function bfBar(){if(!BF)return;{const c=cents.find(q=>q.queen&&!q.dead);if(c&&BF
     ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(bx-3,by-3,bw+6,bh+6);ctx.fillStyle='#3a0e0a';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#e0402e';ctx.fillRect(bx,by,Math.round(bw*f),bh);ctx.fillStyle='rgba(255,160,140,.35)';ctx.fillRect(bx,by,Math.round(bw*f),Math.max(1,bh/3|0));
     ctx.fillStyle='#000';for(let q=1;q<3;q++)ctx.fillRect(Math.round(bx+bw*q/3)-1,by,2,bh);
     ctx.font='700 14px Cinzel,serif';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillText('THE CENTIPEDE',VW/2+1,by-7);ctx.fillStyle='#e8d8c8';ctx.fillText('THE CENTIPEDE',VW/2,by-8);ctx.restore()}}}
-function drawBossAir(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
-
-  for(const ch of B.chand){if(ch.state==='down'||!vis(ch.x,ch.y,4))continue;const sw=Math.sin(ch.sw*1.3)*u*1.2,x=X(ch.x)+sw,y=Y(ch.y)-ch.z*TS,bx=X(ch.bx),by=Y(ch.by)-TS*1.3,lv=Math.min(1,.35+lightLv(ch.x,ch.y));
-    // the rope: up from the bracket and over to the chandelier's crown; once it's lit, the flame eats along it
-    if(ch.state!=='fall'){const topY=y-TS*.9,tbl=ch.anchor>=0,by2=tbl?Y(ch.by)-TS*.45:by,midX=(bx+x)/2,midY=Math.min(by,topY)-TS*.6;ctx.strokeStyle=`rgba(150,120,80,${(.55+.45*lv).toFixed(2)})`;ctx.lineWidth=Math.max(1,u);ctx.beginPath();ctx.moveTo(bx,by2);ctx.quadraticCurveTo(midX,midY,x,topY);ctx.stroke();
-      ctx.fillStyle='#3a3440';ctx.fillRect(Math.round(bx-u*2),Math.round(by2-u),u*4,u*3);ctx.strokeStyle='#8a7a60';ctx.lineWidth=u;ctx.beginPath();ctx.arc(bx,by2-u*2,u*2,0,6.283);ctx.stroke();
-      {const dP=Math.hypot(P.x-ch.bx,P.y-ch.by);if(dP<4.5&&ch.state==='up'){const gl=(.35+.35*Math.sin(t*6))*(1-dP/4.5);ctx.fillStyle=`rgba(255,220,150,${gl.toFixed(2)})`;ctx.fillRect(Math.round(bx-u*2),Math.round(by2-u*4),u*4,u*4)}}
-      if(ch.state==='burn'){const f=Math.min(1,ch.t/.8),qt=1-f,px=(1-f)*(1-f)*bx+2*f*(1-f)*midX+f*f*x,py=(1-f)*(1-f)*by2+2*f*(1-f)*midY+f*f*topY;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<5;q++){ctx.fillStyle=`rgba(255,${140+q*20},50,.8)`;ctx.fillRect(Math.round(px+rnd(-u*2,u*2)),Math.round(py-rnd(0,u*4)),u*2,u*2)}ctx.restore()}
-      else if(ch.heat>0){ctx.fillStyle='rgba(255,150,60,.7)';ctx.fillRect(Math.round(bx-u),Math.round(by2-u*3),u*2,u*2)}}
+// a chandelier's rope: hold the flame on its knot (or lose the table it's tied to) and it burns through, then the chandelier falls
+function chandTick(list,dt,canHint,onDrop){for(const ch of list){ch.sw+=dt;if(ch.state==='up'&&!chandHinted&&canHint&&Math.hypot(P.x-ch.bx,P.y-ch.by)<2.2){chandHinted=true;showBanner('HOLD YOUR FLAME ON THE ROPE','it drops the chandelier','#ffcf6a')}if(ch.state==='up'){let hot=false;for(const j of jets)if(j.man&&Math.hypot(j.x-ch.bx,j.y-ch.by)<.85){hot=true;break}
+      ch.heat=hot?ch.heat+dt:Math.max(0,ch.heat-dt);if(ch.heat>.3||(ch.anchor>=0&&furn[ch.anchor]!==FT.TABLE)){ch.state='burn';ch.t=0;sfx('sizzle')}}
+    else if(ch.state==='burn'){ch.t+=dt;if(Math.random()<dt*20)parts.push({x:ch.bx+rnd(-.1,.1),y:ch.by-.1,vx:rnd(-.3,.3),vy:-rnd(.3,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.08});if(ch.t>=.8){ch.state='fall';ch.vz=4}}
+    else if(ch.state==='fall'){ch.vz+=36*dt;ch.z-=ch.vz*dt;if(ch.z<=0){ch.z=0;onDrop(ch)}}}}
+function drawChandFloor(list,vis,u){for(const ch of list){if(!vis(ch.x,ch.y,3))continue;const x=X(ch.x),y=Y(ch.y);
+    if(ch.state==='down'){ctx.strokeStyle='#2a2630';ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();ctx.strokeStyle='#4a4450';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,y-u,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();
+      const ag=t-(ch.downT||-99);for(let q=0;q<6;q++){const a=q/6*6.283+.4,cx2=x+Math.cos(a)*TS*1.2,cy2=y+Math.sin(a)*TS*.6;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2),Math.round(cy2),u*3,u);
+        if(ag<2.2-q*.15&&(!ch.lit||ch.lit[q*2])){ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2+u),Math.round(cy2-u*2-(Math.random()<.3?u:0)),u*2,u*2)}else if(ag<3.4&&Math.random()<.15)parts.push({x:ch.x+Math.cos(a)*1.2,y:ch.y+Math.sin(a)*.6,vx:rnd(-.1,.1),vy:-rnd(.3,.6),life:.8,c:'#5a5a64',s:.07})}continue}
+    const sh=Math.max(.15,.5-ch.z*.08);ctx.fillStyle=`rgba(0,0,8,${sh})`;ctx.beginPath();ctx.ellipse(x,y,TS*(.6+ch.z*.05),TS*.3,0,0,6.283);ctx.fill()}}
+function chandHz(ch){const d=ch.bx<ch.x?-1:1,y=Math.floor(ch.by);let x=Math.floor(ch.x);for(let q=0;q<24&&!isWall(x,y);q++)x+=d;return ch.hz=Math.max(ch.z+1.5,(wallH[x+y*W]||5)-.5)}
+function chandPulleys(ch,u,rk){const hz=ch.hz||chandHz(ch);for(const[wx,wy]of[[ch.bx,ch.by],[ch.x,ch.y]]){const px=X(wx),py=Y(wy)-hz*TS;ctx.fillStyle='#1e1a24';ctx.fillRect(Math.round(px-u),Math.round(py-u*3),u*2,u*2);ctx.beginPath();ctx.arc(px,py,u*1.8,0,6.283);ctx.fill();ctx.fillStyle=`rgb(${(50+40*rk)|0},${(46+36*rk)|0},${(56+40*rk)|0})`;ctx.fillRect(Math.round(px-u*.5),Math.round(py-u*.5),u,u)}}
+function drawChandAir(list,vis,u){for(const ch of list){if(ch.state==='fall'||ch.state==='down'){if(vis(ch.x,ch.y,6))chandPulleys(ch,u,Math.min(1,.15+lightLv(ch.bx,ch.by)))}if(ch.state==='down'||!vis(ch.x,ch.y,4))continue;const sw=Math.sin(ch.sw*1.3)*u*1.2,x=X(ch.x)+sw,y=Y(ch.y)-ch.z*TS,bx=X(ch.bx),by=Y(ch.by)-TS*1.3,lv=Math.min(1,.35+lightLv(ch.x,ch.y));
+    // the rope, rigged the way a real one is: straight up from the crown to a pulley under the ceiling, across (taut, barely sagging) to a second pulley
+    // over the wall or column, then straight down its face to an iron cleat at hand height where it's tied off. Burn it there and the weight takes it.
+    if(ch.state!=='fall'){const topY=y-TS*1.1,tbl=ch.anchor>=0,by2=tbl?Y(ch.by)-TS*.45:by,hz=ch.hz||chandHz(ch),ay=Y(ch.by)-hz*TS,cx0=X(ch.x),cy0=Y(ch.y)-hz*TS,
+        rk=Math.min(1,.15+lightLv(ch.bx,ch.by)),rope=`rgb(${(40+58*rk)|0},${(32+44*rk)|0},${(24+28*rk)|0})`,f=ch.state==='burn'?Math.min(1,ch.t/.8):0,fy=by2+(ay-by2)*f*.45;
+      ctx.lineWidth=Math.max(1,u);ctx.strokeStyle=rope;ctx.beginPath();ctx.moveTo(bx,fy);ctx.lineTo(bx,ay);ctx.quadraticCurveTo((bx+cx0)/2,(ay+cy0)/2+TS*.1,cx0,cy0);ctx.lineTo(x,topY);ctx.stroke();
+      if(f>0){ctx.strokeStyle='#141016';ctx.beginPath();ctx.moveTo(bx,by2);ctx.lineTo(bx,fy);ctx.stroke()}
+      // the two pulleys: an iron wheel in a bracket
+      chandPulleys(ch,u,rk);
+      // the tie-off: a brass ring bolted to the face, the rope knotted through it. It catches the light and a glint runs round it now and then, so it reads as something to look at
+      {const cx1=Math.round(bx),cy1=Math.round(by2),br=Math.min(1,.5+lightLv(ch.bx,ch.by)*.7),rr=u*2.5;ctx.fillStyle=`rgb(${(70+60*br)|0},${(50+44*br)|0},${(22+18*br)|0})`;ctx.fillRect(cx1-u*2,cy1-rr-u*2,u*4,u*2);
+        ctx.strokeStyle=`rgb(${(150+95*br)|0},${(105+80*br)|0},${(35+35*br)|0})`;ctx.lineWidth=Math.max(1,Math.round(u*1.5));ctx.beginPath();ctx.arc(cx1,cy1,rr,0,6.283);ctx.stroke();
+        ctx.fillStyle=`rgba(255,240,190,${(.35+.4*br).toFixed(2)})`;ctx.fillRect(Math.round(cx1-rr*.8),Math.round(cy1-rr*.8),u,u);
+        ctx.fillStyle=f>0?'#141016':rope;ctx.fillRect(cx1-u,cy1+rr-u,u*2,u*2);ctx.fillRect(cx1,cy1+rr+u,u,u*3);ctx.fillRect(cx1-u,cy1+rr+u*3,u,u*2);
+        if(ch.state==='up'){const gp=(t*.45+ch.x*.37+ch.y*.21)%1;if(gp<.16){const a=-2.6+gp/.16*2.2,gx=cx1+Math.cos(a)*rr,gy=cy1+Math.sin(a)*rr,k=Math.sin(gp/.16*Math.PI);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,245,210,${(.9*k).toFixed(2)})`;ctx.fillRect(Math.round(gx-u*.5),Math.round(gy-u*2.5),u,u*5);ctx.fillRect(Math.round(gx-u*2.5),Math.round(gy-u*.5),u*5,u);ctx.restore()}}}
+      {const dP=Math.hypot(P.x-ch.bx,P.y-ch.by);if(dP<4.5&&ch.state==='up'){const gl=(.18+.18*Math.sin(t*6))*(1-dP/4.5);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,200,110,${gl.toFixed(2)})`;ctx.beginPath();ctx.arc(bx,by2,u*5,0,6.283);ctx.fill();ctx.restore()}}
+      if(f>0){ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<5;q++){ctx.fillStyle=`rgba(255,${140+q*20},50,.8)`;ctx.fillRect(Math.round(bx+rnd(-u*2,u*2)-u),Math.round(fy-rnd(0,u*4)),u*2,u*2)}ctx.restore()}
+      else if(ch.heat>0){ctx.fillStyle='rgba(255,150,60,.7)';ctx.fillRect(Math.round(bx-u),Math.round(by2-u*2),u*2,u*2)}}
     // iron ring with candles
     const CR=TS*1.1,CR2=TS*.44;ctx.strokeStyle=`rgb(${(40+30*lv)|0},${(36+28*lv)|0},${(48+30*lv)|0})`;ctx.lineWidth=Math.max(2,u*3);ctx.beginPath();ctx.ellipse(x,y,CR,CR2,0,0,6.283);ctx.stroke();ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y-TS*.35,CR*.55,CR2*.55,0,0,6.283);ctx.stroke();
     ctx.strokeStyle='#2a2630';ctx.lineWidth=u;for(let q=0;q<4;q++){const a=q/4*6.283+.4;ctx.beginPath();ctx.moveTo(x,y-TS*1.1);ctx.lineTo(x+Math.cos(a)*CR,y+Math.sin(a)*CR2);ctx.stroke()}
-    for(let q=0;q<5;q++){const a=q/5*6.283+.9,cx2=x+Math.cos(a)*CR*.55,cy2=y-TS*.35+Math.sin(a)*CR2*.55;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*3),u*2,u*3);ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*5),u*2,u*2)}
-    for(let q=0;q<9;q++){const a=q/9*6.283+.3,cx2=x+Math.cos(a)*CR,cy2=y+Math.sin(a)*CR2;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*4),u*2,u*4);ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*6-(Math.random()<.3?u:0)),u*2,u*2)}}
+    for(let q=0;q<5;q++){const a=q/5*6.283+.9,cx2=x+Math.cos(a)*CR*.55,cy2=y-TS*.35+Math.sin(a)*CR2*.55;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*3),u*2,u*3);if(!ch.lit||ch.lit[q]){ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*5),u*2,u*2)}else{ctx.fillStyle='#2a2630';ctx.fillRect(Math.round(cx2-u*.5),Math.round(cy2-u*4),u,u)}}
+    for(let q=0;q<9;q++){const a=q/9*6.283+.3,cx2=x+Math.cos(a)*CR,cy2=y+Math.sin(a)*CR2;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*4),u*2,u*4);if(!ch.lit||ch.lit[q+5]){ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*6-(Math.random()<.3?u:0)),u*2,u*2)}else{ctx.fillStyle='#2a2630';ctx.fillRect(Math.round(cx2-u*.5),Math.round(cy2-u*5),u,u)}}}}
+function drawBossAir(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
+
+  drawChandAir(B.chand,vis,u);
   for(const m of B.smoke){const a=Math.min(1,m.life/m.max)*.7,sz=m.s*TS;ctx.fillStyle=`rgba(${m.c},${a.toFixed(2)})`;ctx.fillRect(Math.round(X(m.x)-sz/2),Math.round(Y(m.y)-m.z*TS-sz/2),Math.round(sz),Math.round(sz))}
   for(const d of B.dishes){if(!vis(d.x,d.y,2))continue;ctx.fillStyle='rgba(0,0,8,.3)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.15,TS*.06,0,0,6.283);ctx.fill();const lv=Math.min(1,.3+lightLv(d.x,d.y));ctx.globalAlpha=lv;bfDish(X(d.x),Y(d.y)-d.z*TS,d.r,d.kind,u);ctx.globalAlpha=1}
   for(const f of B.flung){const x=X(f.x),y=Y(f.y)-f.z*TS;ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(X(f.x),Y(f.y),TS*.3,TS*.12,0,0,6.283);ctx.fill();ctx.save();ctx.translate(x,y);ctx.rotate(f.r);ctx.fillStyle=WM;ctx.fillRect(-u*4,-u*7,u*8,u*7);ctx.fillStyle=WT;ctx.fillRect(-u*4,0,u*8,u*3);ctx.fillStyle=WD;ctx.fillRect(-u*4,u*3,u*1,u*4);ctx.fillRect(u*3,u*3,u*1,u*4);ctx.restore()}
@@ -756,7 +805,7 @@ const L1={
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
 const L1FLOOR={great:'inlaid',corr:'run',vest:'run',hallW:'run',yard:'cobble',spineS:'run',junction:'run',spineN:'run',serv:'run',scullery:'slate',larder:'dirt',servants:'plank',laundry:'drain',stores:'boards',hallE:'run',post:'cobble',hallNE:'run',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'checker',sacristy:'boards'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
-window.__L1=()=>({cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
+window.__CH=()=>chands;window.__L1=()=>({cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
 function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{genL10()}finally{Math.random=mr}}
 function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
@@ -814,6 +863,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const dine=(tx,ty,L)=>{if(!block(tx,ty,L,2,FT.TABLE,2))return;for(let q=0;q<L;q++){if(Math.random()<.8)put(tx+q,ty-1,FT.CHAIR,2,2);if(Math.random()<.8)put(tx+q,ty+2,FT.CHAIR,2,0)}};
    const store=(x0,y0,w0,h0,n)=>{for(let q=0,tr=0;q<n&&tr<80;tr++){const w=1+Math.floor(Math.random()*3),h=1+Math.floor(Math.random()*2),x=x0+1+Math.floor(Math.random()*Math.max(1,w0-2-w)),y=y0+2+Math.floor(Math.random()*Math.max(1,h0-3-h));let ok=true;for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++)if(!free(x+a,y+b))ok=false;if(!ok)continue;for(let b=0;b<h;b++)for(let a=0;a<w;a++)Math.random()<.5?put(x+a,y+b,FT.BARREL,3):put(x+a,y+b,FT.CRATE,2);q++}};
    const TSEC=[[81,8],[92,7],[101,7]];for(const[ty,tl]of TSEC){block(78,ty,2,tl,FT.TABLE,2);block(86,ty,2,tl,FT.TABLE,2)}for(const[ty,tl]of TSEC)for(let y=ty;y<ty+tl;y++){for(const x of[78,79,86,87])feast[x+y*W]=1;if(y===ty+1||y===ty+tl-3)for(const x of[79,87])feast[x+y*W]=2+((x*7+y*13)%3);for(const cx of[77,80,85,88])if(Math.random()<.75&&!(BOSSM&&cx===80&&(Math.abs(y-86)<=1||Math.abs(y-102)<=1)))put(cx,y,FT.CHAIR,2,0)}
+   if(BOSSM){const gi=L1R.findIndex(r=>r.id==='great'),gh=L1R[gi].H;for(const[x,y]of GREATCOLS){for(let b=-1;b<=2;b++)for(const xx of[x-1,x+2])if(furn[xx+(y+b)*W]===FT.CHAIR&&b>=0&&b<2){solid[xx+(y+b)*W]=0;furn[xx+(y+b)*W]=0}
+     for(let b=0;b<2;b++)for(let a=0;a<2;a++){const k=x+a+(y+b)*W;solid[k]=7;furn[k]=0;feast[k]=0;wallH[k]=gh}}}
    block(20,106,5,2,FT.TABLE,2);block(27,112,5,2,FT.TABLE,2);for(let y=103;y<=105;y++)put(35,y,FT.BARREL,3);block(17,116,2,2,FT.CRATE,2);
    for(let y=128;y<=132;y++)put(13,y,FT.BARREL,3);block(19,122,2,2,FT.CRATE,2);
    store(27,124,10,10,5);put(24,121,FT.BARREL,3);
@@ -832,6 +883,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    // free-standing posts in mid-sized rooms, engaged pilasters along hall walls (off the route). Nothing ever overlaps another in the 3/4 view:
    // either a clear tile between them side by side, or the lower one's full drawn height (+1) between them. They never hide a doorway, hearth or stair.
    L1C=[];colAt=new Int16Array(N).fill(-1);
+   // the boss hall's four columns stand in the table lines (laid with the furniture); the middle chandeliers' ropes come down the west pair
+   if(BOSSM){const gi=L1R.findIndex(r=>r.id==='great');for(const[x,y]of GREATCOLS){const n=L1C.length,h=wallH[x+y*W];L1C.push({x,y,s:2,h,st:'fluted',r:gi,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<2;b++)for(let a=0;a<2;a++)colAt[x+a+(y+b)*W]=n}}
    {const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,y)=>{if(x>=0&&y>=0&&x<W&&y<H)dc[x+y*W]=1};
     for(const d of doors)for(let q=0;q<d.w;q++){const x=d.horiz?d.x+q:d.x,y=d.horiz?d.y:d.y+q;dm[x+y*W]=1;if(d.horiz)dhH[x+y*W]=wallH[(d.x-1)+d.y*W]||4;for(let p=-2;p<=2;p++)d.horiz?setc(x,y+p):setc(x+p,y)}
     for(const hh of hearths)for(let b=1;b<=2;b++)for(let a=0;a<2;a++)setc(hh.tx+a,hh.ty+b);
@@ -1054,7 +1107,7 @@ function reset(){introT=0;resize();BOSSM=!!window.BOSSFORCE;L1M=BOSSM||/(^|[#&])
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:9};sipN=0;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
-  nextCentT=60;booms=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;best=0;bigKills=0;shake=0;BF=BOSSM?bfInit():null;if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */updBtns()}
+  nextCentT=60;booms=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;best=0;bigKills=0;shake=0;BF=BOSSM?bfInit():null;chands=L1M&&!BOSSM?chandInit():[];chandHinted=false;if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */updBtns()}
 const swordR=()=>CANDLE()?(LONG()?2.25:1.3)+(P.sword-1)*.2+(P.flame-1)*.08+(P.swSweep?.4:0):1.45+(P.sword-1)*.2,whipR=()=>1.8+P.whip*.55,flameR=()=>2.1+.4*(P.flame-1),flameSafe=()=>flameR()*.4;
 function updBtns(){const ns=state==='play'&&P&&siphons&&nearSip();updBtns.ns=!!ns;document.getElementById('sipTxt').textContent=ns?'Pick up':'Siphon';sipLbl.textContent='×'+sipN;sipBtn.classList.toggle('empty',sipN<=0&&!ns);bombLbl.textContent='×'+charges;baitLbl.textContent=burnHeld?'burning':'hold'}
 
@@ -1541,7 +1594,7 @@ function updMusic(dt){if(!AC||!master||AC.state!=='running')return;musInit();if(
 function updateNests(dt){updMusic(dt);
   // a zone owns its room: once the crack wakes, wanderers (strays, roaming spiders) can't get in; any already inside join the zone and must die to clear it.
   // The room stays shut to them for a minute after the clear, so 'cleared' means the room really is empty
-  if(BOSSM)bossBrain(dt);
+  if(BOSSM)bossBrain(dt);if(chands.length)chandTick(chands,dt,true,chandCrash);
   barC=[];for(const n of nests)if(n.cells&&(n.state==='active'||(n.state==='dead'&&n.clearT!=null&&t-n.clearT<ZONE_HUSH)))barC.push(...n.cells);
   recruitT-=dt;if(recruitT<=0){recruitT=.3;for(const n of nests){if(n.state!=='active'||!n.cells)continue;const inZ=(x,y)=>n.cells.includes(cellOf[Math.floor(x)+Math.floor(y)*W]);
     for(const m of mites)if(!m.dead&&!m.nest&&!m.fly&&!m.ring&&inZ(m.x,m.y)){m.nest=n;m.scout=false}for(const f of foes)if(!f.dead&&!f.nest&&inZ(f.x,f.y)){f.nest=n;f.home=null;f.dest=null}}}
@@ -2131,7 +2184,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
       if(v===2){const u=Math.round(TS/16);ctx.fillStyle='#2a1c14';ctx.fillRect(x+u*2,y+u*9,u*2,u*6);ctx.fillRect(x+TS-u*4,y+u*9,u*2,u*6);ctx.fillStyle='#6a4a2c';ctx.fillRect(x+u,y+u*3,TS-u*2,u*6);ctx.fillStyle='#8a6438';ctx.fillRect(x+u,y+u*3,TS-u*2,u);ctx.fillStyle='#3e2a18';ctx.fillRect(x+u,y+u*8,TS-u*2,u*2)}
       else{const u=Math.round(TS/16);ctx.fillStyle='#2a1c14';ctx.fillRect(x+u*4,y+u*10,u*2,u*5);ctx.fillRect(x+TS-u*6,y+u*10,u*2,u*5);ctx.fillStyle='#5e4026';ctx.fillRect(x+u*4,y+u*2,TS-u*8,u*7);ctx.fillStyle='#7a5432';ctx.fillRect(x+u*4,y+u*8,TS-u*8,u*3);ctx.fillStyle='#8e6438';ctx.fillRect(x+u*4,y+u*2,TS-u*8,u)}}}
   // nests
-  if(BF)drawBossFloor(vis);
+  if(BF)drawBossFloor(vis);if(chands.length)drawChandFloor(chands,vis,Math.max(1,Math.round(TS/16)));
   for(const n of nests){if(n.covered||!vis(n.tx,n.ty,2))continue;const x=X(n.tx+.5),y=Y(n.ty+.5),c=n.th.col,pu=n.state==='active'?.5+.5*Math.sin(t*6):.3;
     if(n.state==='dead'){ctx.fillStyle='rgba(10,8,6,.55)';ctx.beginPath();ctx.arc(X(n.fx),Y(n.fy),TS*.6,0,6.283);ctx.fill();continue}
     ctx.save();if(n.flash>0)ctx.globalAlpha=.6;
@@ -2451,7 +2504,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   if(BF&&jets.length){const c=cents.find(q=>q.queen&&!q.dead);if(c&&!c.segs.every(q=>q.hidden)){const rr=TS*SEGR*(c.sz||1)*1.15;ctx.save();ctx.beginPath();for(const sg of c.segs){if(sg.hidden)continue;const x=X(sg.x),y=Y(sg.y);ctx.moveTo(x+rr,y);ctx.ellipse(x,y,rr,rr,0,0,6.283)}ctx.clip();ctx.imageSmoothingEnabled=false;
     const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;for(const j of jets.slice().sort((a,b)=>b.d-a.d))drawJet(j,0,R,wm,hot);ctx.restore()}}
   if(BF&&P.swordT>0)drawSwordFx();
-  if(BF)drawBossAir(vis);
+  if(BF)drawBossAir(vis);if(chands.length)drawChandAir(chands,vis,Math.max(1,Math.round(TS/16)));
   if(L1M&&drawL1Flights.front)for(const f of drawL1Flights.front)if(P.x>f.x0-.5&&P.x<f.x1+.5&&P.y>f.y0-.5&&P.y<f.y1){const near=f.pts.filter(([x])=>Math.abs(x-P.x)<1.3);if(near.length>1)drawRail(near,false)}
   if(colAt&&L1C.length){for(const S of L1C)if(supportBehind(S))drawSupport(S)}else{const pj=Math.floor(P.y),pi2=Math.floor(P.x);for(let j=pj+1;j<=pj+8&&j<H;j++)for(let i=pi2-1;i<=pi2+1;i++)if(i>=0&&i<W&&solid[i+j*W]===7){const h=wallH[i+j*W]||3;if(P.y>=j+1-h-1.2)drawColumnAt(i,j)}}
   if(lvl){const pk=Math.floor(P.x)+Math.floor(P.y)*W;if(lvl[pk]!==2&&!stair[pk]){const pj=Math.floor(P.y);for(let j=pj+1;j<=pj+2;j++)for(let i=Math.floor(P.x)-2;i<=Math.floor(P.x)+2;i++){if(i<0||j>=H)continue;drawRailTile(i,j,'front')}}}
@@ -2977,7 +3030,8 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   {let bc=0;for(let j=j0;j<=j1&&bc<30;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(webB[k]>0&&(i+j)%2===0){add(i+.5,j+.5,1.5,.5,'255,150,60');bc++}}}
   {let gc=0;for(const f of fungi)if(f.glow&&!f.dead&&gc<24&&vis(f.x,f.y,2)){add(f.x,f.y-.3,1.1*f.s,.22,'170,220,240');gc++}}
   if(BF){const bn=nests[0];if(BF.state==='build'&&bn){const k=Math.min(1,BF.buildT/BOSS_BUILD);add(bn.fx,bn.fy,2+k*5,.25+k*.5,'255,110,70',null)}if(BF.cine&&bn){add(bn.fx,bn.fy,7.5,.9,'255,120,80');const bc=cents.find(q=>q.queen&&!q.dead);if(bc)add(bc.segs[0].x,bc.segs[0].y,5,.7,'255,150,100')}
-  for(const ch of BF.chand){if(ch.state!=='down')add(ch.x,ch.y,6,.5,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}for(const sc of BF.sacs)if(!sc.gone)add(sc.x,sc.y-.3,sc.burn>0?2:1.6,sc.burn>0?.5:.22,sc.burn>0?'255,140,50':'200,215,170')}
+  for(const ch of BF.chand){const f=ch.litF==null?1:ch.litF;if(ch.state!=='down')add(ch.x,ch.y,2.5+3.5*f,.2+.3*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}for(const sc of BF.sacs)if(!sc.gone)add(sc.x,sc.y-.3,sc.burn>0?2:1.6,sc.burn>0?.5:.22,sc.burn>0?'255,140,50':'200,215,170')}
+  for(const ch of chands){const f=ch.litF;if(ch.state!=='down')add(ch.x,ch.y,2.5+3.5*f,.2+.3*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');
   for(const hh of hearths)if(hh.lit){const c=cellOf[Math.floor(hh.x)+Math.floor(hh.y)*W],CR=cellRect(c),cx0=CR[0],cy0=CR[1],hN=wallH[Math.floor(hh.x)+cy0*W]||4;add(hh.x,hh.y,10.5+Math.sin(t*7+hh.tx)*.4+Math.sin(t*17)*.2,.9,'255,150,70',{x0:cx0,y0:cy0,x1:CR[2],y1:CR[3],hN})}
   for(const r of rainbows){const c=`${Math.round(200+55*Math.sin(t*3))},${Math.round(160+90*Math.sin(t*3+2))},${Math.round(200+55*Math.sin(t*3+4))}`;add(r.x,r.y,2.2,.6,c)}
