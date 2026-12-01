@@ -450,7 +450,7 @@ function drawLowDoor(d,e){// a doorway in a low wall: just the posts either side
 let BF=null;const BOSS_HP=300,BOSS_DMG=.45,BOSS_BUILD=4;
 function bfInit(){const g=L1R.find(r=>r.id==='great');if(!g)return null;const fl=(x,y)=>x>=g.x&&x<g.x+g.w&&y>=g.y&&y<=112&&!solid[x+y*W]&&!lvl[x+y*W];
   const near=(x,y)=>{let b=null,bd=1e9;for(let yy=g.y;yy<=112;yy++)for(let xx=g.x;xx<g.x+g.w;xx++){if(!fl(xx,yy))continue;const d=Math.hypot(xx+.5-x,yy+.5-y);if(d<bd){bd=d;b=[xx+.5,yy+.5]}}return b};
-  const B={state:'quiet',flung:[],dishes:[],litter:[],sacs:[],chand:[],lays:[],laySpots:[],edge:[],layT:28,mode:'stalk',scatterT:0,lure:null,cracks:0,spawnT:2,g};
+  const B={state:'quiet',smoke:[],flung:[],dishes:[],litter:[],sacs:[],chand:[],lays:[],laySpots:[],edge:[],layT:28,mode:'stalk',scatterT:0,lure:null,cracks:0,spawnT:2,g};
   for(const[x,y]of[[72.5,76.5],[92.5,76.5],[72.5,111.5],[92.5,111.5]]){const q=near(x,y);if(q)B.sacs.push({x:q[0],y:q[1],burn:0,gone:false,grow:1})}
   for(const[x,y]of[[72.5,76.5],[92.5,76.5],[72.5,111.5],[92.5,111.5],[72,94],[93,94],[82.5,76.5],[82.5,112]]){const q=near(x,y);if(q)B.laySpots.push({x:q[0],y:q[1]})}
   for(const cy of[86,102])for(const[cx,bx,anchor]of[[74.5,71.15,null],[82.5,80.15,79],[90.5,93.85,null]])B.chand.push({x:cx,y:cy+.5,bx,by:cy+.5,anchor:anchor!=null?anchor+cy*W:-1,state:'up',heat:0,t:0,z:3.4,vz:0,sw:Math.random()*6});
@@ -528,7 +528,7 @@ function drawBossBody(pass){const c=cents.find(q=>q.queen&&!q.dead);if(!c)return
       ctx.fillStyle=`rgba(255,252,245,${Math.min(.95,k*.9).toFixed(2)})`;ctx.beginPath();ctx.ellipse(cx+ox*Rr*.66,cy+oy*Rr*.62,Rr*.07,Rr*.2,la,0,6.283);ctx.fill();
       if(wm>.1){ctx.fillStyle=`rgba(255,170,90,${(wm*k*.7).toFixed(2)})`;ctx.beginPath();ctx.ellipse(cx+ox*Rr*.25-oy*Rr*.3,cy+oy*Rr*.25+ox*Rr*.3,Rr*.1,Rr*.07,la,0,6.283);ctx.fill()}}
     if(head)for(const sd of[-1,1]){const ex=cx+(.5*ca-sd*.52*sa)*Rr,ey=cy+(.5*sa+sd*.52*ca)*Rr;ctx.fillStyle='rgba(255,40,30,.35)';ctx.beginPath();ctx.ellipse(ex,ey,Rr*.2,Rr*.2,0,0,6.283);ctx.fill();ctx.fillStyle='#ff2a22';ctx.beginPath();ctx.ellipse(ex,ey,Rr*.1,Rr*.08,a,0,6.283);ctx.fill();ctx.fillStyle='#ffc0b0';ctx.fillRect(Math.round(ex-u),Math.round(ey-u),u,u)}
-    if(c.flash>0){ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.ellipse(cx,cy,Rr,Rr*.94,0,0,6.283);ctx.fill()}
+    if(c.flash>0&&s.flesh){ctx.fillStyle='rgba(255,170,200,.35)';ctx.beginPath();ctx.ellipse(cx,cy,Rr*.62,Rr*.56,a,0,6.283);ctx.fill()}
     if(dep>0){ctx.fillStyle=`rgba(2,1,6,${Math.min(1,dep*1.15).toFixed(2)})`;ctx.beginPath();ctx.ellipse(cx,cy,Rr*1.1,Rr*1.05,0,0,6.283);ctx.fill();ctx.restore()}}
   ctx.restore()}
 function bfSees(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay);if(d>22)return false;const n=Math.ceil(d*3);for(let q=1;q<n;q++){const x=Math.floor(ax+(bx-ax)*q/n),y=Math.floor(ay+(by-ay)*q/n),k=x+y*W;if(isWall(x,y)||furn[k]===FT.TIPPED||solid[k]===7)return false}return true}
@@ -565,6 +565,7 @@ function bossBrain(dt){const B=BF;if(!B)return;const n=nests[0],c=cents.find(q=>
   for(const f of B.flung){f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.vz-=22*dt;f.r+=f.vr*dt;const tx=Math.floor(f.x),ty=Math.floor(f.y);if(isSolid(tx,ty)){f.vx*=-.4;f.vy*=-.4;f.x+=f.vx*dt*2;f.y+=f.vy*dt*2}
     if(f.z<=0){f.done=true;const kk=Math.floor(f.x)+Math.floor(f.y)*W;if(!solid[kk]&&!lvl[kk]&&Math.hypot(f.x-P.x,f.y-P.y)>.8){solid[kk]=2;furn[kk]=FT.CHAIR;fdir[kk]=Math.floor(Math.random()*4);fieldDirty=true;if(fire[kk]>0)startBurn(kk)}else smash(Math.floor(f.x),Math.floor(f.y));sfx('thud')}}
   B.flung=B.flung.filter(f=>!f.done);
+  for(const m of B.smoke){m.x+=m.vx*dt;m.z+=m.vz*dt;m.vz*=1-dt*.6;m.s+=dt*.18;m.life-=dt}B.smoke=B.smoke.filter(m=>m.life>0);
   for(const d of B.dishes){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=24*dt;d.r+=d.vr*dt;if(isSolid(Math.floor(d.x),Math.floor(d.y))){d.vx*=-.5;d.vy*=-.5;d.x+=d.vx*dt*2;d.y+=d.vy*dt*2}if(d.z<=0){if(Math.abs(d.vz)>3){d.z=0;d.vz*=-.35;d.vx*=.6;d.vy*=.6;if(Math.random()<.4)sfx('clang')}else{d.done=true;B.litter.push({x:d.x,y:d.y,r:d.r,kind:d.kind});if(B.litter.length>260)B.litter.shift()}}}
   B.dishes=B.dishes.filter(d=>!d.done);
   if(B.state==='build'){B.buildT+=dt;const k=Math.min(1,B.buildT/BOSS_BUILD);shake=Math.max(shake,.04+k*k*.5);B.rumT-=dt;if(B.rumT<=0){B.rumT=rnd(1.1,1.8)*(1-k*.5);sfx('rumble')}
@@ -627,7 +628,12 @@ function drawBossFloor(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
       ctx.strokeStyle='rgba(60,40,50,.6)';ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(cx2-rx*.6,cy2+ry*.2);ctx.quadraticCurveTo(cx2,cy2-ry*.2,cx2+rx*.5,cy2+ry*.4);ctx.stroke()}
     if(lit&&Math.random()<.6)parts.push({x:sc.x+rnd(-.5,.5),y:sc.y-.2,vx:rnd(-.3,.3),vy:-rnd(.5,1.2),life:.4,c:'#ffb040',s:.09})}
   for(const L of B.lays){if(L.t<=0)continue;const x=X(L.x),y=Y(L.y)-TS*.2,k=Math.min(1,L.t/7);ctx.fillStyle=`rgba(200,192,160,${(.25+.5*k).toFixed(2)})`;ctx.beginPath();ctx.ellipse(x,y,TS*.55*k,TS*.45*k,0,0,6.283);ctx.fill()}}
+function bfBar(){if(!BF)return;{const c=cents.find(q=>q.queen&&!q.dead);if(c&&BF.state==='fight'&&!BF.cine){ctx.save();const bw=Math.min(VW*.62,520),bh=Math.max(8,Math.round(VH*.012)),bx=Math.round((VW-bw)/2),by=Math.round(VH-bh-Math.max(26,VH*.05)),f=Math.max(0,c.hp/c.max);
+    ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(bx-3,by-3,bw+6,bh+6);ctx.fillStyle='#3a0e0a';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#e0402e';ctx.fillRect(bx,by,Math.round(bw*f),bh);ctx.fillStyle='rgba(255,160,140,.35)';ctx.fillRect(bx,by,Math.round(bw*f),Math.max(1,bh/3|0));
+    ctx.fillStyle='#000';for(let q=1;q<3;q++)ctx.fillRect(Math.round(bx+bw*q/3)-1,by,2,bh);
+    ctx.font='700 14px Cinzel,serif';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillText('THE CENTIPEDE',VW/2+1,by-7);ctx.fillStyle='#e8d8c8';ctx.fillText('THE CENTIPEDE',VW/2,by-8);ctx.restore()}}}
 function drawBossAir(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
+
   for(const ch of B.chand){if(ch.state==='down'||!vis(ch.x,ch.y,4))continue;const sw=Math.sin(ch.sw*1.3)*u*1.2,x=X(ch.x)+sw,y=Y(ch.y)-ch.z*TS,bx=X(ch.bx),by=Y(ch.by)-TS*1.3,lv=Math.min(1,.35+lightLv(ch.x,ch.y));
     // the rope: up from the bracket and over to the chandelier's crown; once it's lit, the flame eats along it
     if(ch.state!=='fall'){const topY=y-TS*.9,tbl=ch.anchor>=0,by2=tbl?Y(ch.by)-TS*.45:by,midX=(bx+x)/2,midY=Math.min(by,topY)-TS*.6;ctx.strokeStyle=`rgba(150,120,80,${(.55+.45*lv).toFixed(2)})`;ctx.lineWidth=Math.max(1,u);ctx.beginPath();ctx.moveTo(bx,by2);ctx.quadraticCurveTo(midX,midY,x,topY);ctx.stroke();
@@ -640,6 +646,7 @@ function drawBossAir(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
     ctx.strokeStyle='#2a2630';ctx.lineWidth=u;for(let q=0;q<4;q++){const a=q/4*6.283+.4;ctx.beginPath();ctx.moveTo(x,y-TS*1.1);ctx.lineTo(x+Math.cos(a)*CR,y+Math.sin(a)*CR2);ctx.stroke()}
     for(let q=0;q<5;q++){const a=q/5*6.283+.9,cx2=x+Math.cos(a)*CR*.55,cy2=y-TS*.35+Math.sin(a)*CR2*.55;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*3),u*2,u*3);ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*5),u*2,u*2)}
     for(let q=0;q<9;q++){const a=q/9*6.283+.3,cx2=x+Math.cos(a)*CR,cy2=y+Math.sin(a)*CR2;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*4),u*2,u*4);ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*6-(Math.random()<.3?u:0)),u*2,u*2)}}
+  for(const m of B.smoke){const a=Math.min(1,m.life/m.max)*.7,sz=m.s*TS;ctx.fillStyle=`rgba(${m.c},${a.toFixed(2)})`;ctx.fillRect(Math.round(X(m.x)-sz/2),Math.round(Y(m.y)-m.z*TS-sz/2),Math.round(sz),Math.round(sz))}
   for(const d of B.dishes){if(!vis(d.x,d.y,2))continue;ctx.fillStyle='rgba(0,0,8,.3)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.15,TS*.06,0,0,6.283);ctx.fill();const lv=Math.min(1,.3+lightLv(d.x,d.y));ctx.globalAlpha=lv;bfDish(X(d.x),Y(d.y)-d.z*TS,d.r,d.kind,u);ctx.globalAlpha=1}
   for(const f of B.flung){const x=X(f.x),y=Y(f.y)-f.z*TS;ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(X(f.x),Y(f.y),TS*.3,TS*.12,0,0,6.283);ctx.fill();ctx.save();ctx.translate(x,y);ctx.rotate(f.r);ctx.fillStyle=WM;ctx.fillRect(-u*4,-u*7,u*8,u*7);ctx.fillStyle=WT;ctx.fillRect(-u*4,0,u*8,u*3);ctx.fillStyle=WD;ctx.fillRect(-u*4,u*3,u*1,u*4);ctx.fillRect(u*3,u*3,u*1,u*4);ctx.restore()}
   const c=cents.find(q=>q.queen&&!q.dead);if(c&&!c.segs[0].hidden){const h=c.segs[0],x=X(h.x),y=Y(h.y)-TS*1.2;
@@ -1653,7 +1660,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
     for(const b of beetles)if(Math.hypot(b.x-j.x,b.y-j.y)<.6)hurtBeetle(b,b.state==='stun'?.24:.1);
     for(const f of foes)if(Math.hypot(f.x-j.x,f.y-j.y)<.55)hurtFoe(f,.25);
     for(const n of nests)if(n.state!=='dead'&&n.kind==='floor'&&Math.hypot(n.fx-j.x,n.fy-j.y)<.5)hurtNest(n,.08);
-    for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;if(i===0){if(!BOSSM||sg.flesh)hurtCent(c,.04)}else if(sg.flesh){hurtCent(c,.12);recoil(c)}});
+    for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;if(i===0){if(!BOSSM||sg.flesh)hurtCent(c,.04)}else if(sg.flesh){hurtCent(c,.12);recoil(c)}if(BOSSM&&BF&&sg.flesh&&Math.random()<.35&&BF.smoke.length<160){BF.smoke.push({x:sg.x+rnd(-.5,.5),y:sg.y+rnd(-.3,.3),z:rnd(.2,.6),vx:rnd(-.25,.25),vz:rnd(.7,1.4),life:rnd(.8,1.4),max:1.4,s:rnd(.14,.26),c:Math.random()<.5?'90,84,88':'60,54,58'});if(Math.random()<.05)sfx('sizzle')}});
     const fi=tx+ty*W;if(j.life<=0){if(Math.random()<.25)fog.push({x:j.x,y:j.y,vx:j.vx*.08+rnd(-.3,.3),vy:j.vy*.08-.4,life:.7,max:.7,r:.22,c:'50,42,38',smoke:1});if(j.d>flameSafe())ignite(fi,'jet');continue}
     if(j.d>flameSafe()&&sticky[fi]>.25&&Math.random()<.25)ignite(fi,false)}
   jets=jets.filter(j=>j.life>0);
@@ -1996,7 +2003,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
       const lift=c.rear>0?c.rear*TS*2.2*Math.max(0,1-i/3.2):0;if(lift>0){ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(X(s.x),Y(s.y),TS*.8*(c.sz||1),TS*.35*(c.sz||1),0,0,6.283);ctx.fill()}const tO2=c.tail?bfTailOff(c,i):[0,0],spr=centSprite(Rr,type,st,ai,fr),w=spr.width/dpr*k,x=Math.round((X(s.x+tO2[0])+rnd(-sh,sh)-w/2)*dpr)/dpr,y=Math.round((Y(s.y+tO2[1])-lift+rnd(-sh,sh)-w/2)*dpr)/dpr;
       ctx.drawImage(spr,x,y,w,w);if(F){ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(spr,x,y,w,w);ctx.drawImage(spr,x,y,w,w);ctx.restore()}
 }
-    if(c.rear>0)continue;const h=c.segs[0],bw=TS*2.4,by=Y(h.y)-TS*1.7*(c.sz||1);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(h.x)-bw/2,by,bw,10);ctx.fillStyle='#ff5a4a';ctx.fillRect(X(h.x)-bw/2,by,bw*Math.max(0,c.hp/c.max),6);
+    if(c.rear>0||(BOSSM&&c.queen))continue;const h=c.segs[0],bw=TS*2.4,by=Y(h.y)-TS*1.7*(c.sz||1);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(h.x)-bw/2,by,bw,10);ctx.fillStyle='#ff5a4a';ctx.fillRect(X(h.x)-bw/2,by,bw*Math.max(0,c.hp/c.max),6);
     ctx.fillStyle=c.food>=FOOD_PER-2&&Math.floor(t*8)%2?'#f4ff8a':'#6a86b0';ctx.fillRect(X(h.x)-bw/2,by+7,bw*Math.min(1,c.food/FOOD_PER),3)}
   // beetles
   for(const b of beetles){if(!vis(b.x,b.y,3))continue;ctx.save();ctx.translate(X(b.x),Y(b.y));ctx.rotate(b.face);const s=TS*.62*(b.big||1),w=b.state==='charge'?Math.sin(t*40)*s*.3:Math.sin(t*6)*s*.12;
@@ -2206,6 +2213,9 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   {let clipY=null;if(lvl){const pk=Math.floor(P.x)+Math.floor(P.y)*W;if(lvl[pk]!==2&&!stair[pk]){const pj=Math.floor(P.y);for(let i=Math.floor(P.x)-1;i<=Math.floor(P.x)+1;i++){const kk=i+(pj+1)*W;if(lvl[kk]===2&&!stair[kk]&&Math.abs(i+.5-P.x)<1.1)clipY=Y(pj+1)+Math.max(1,Math.round(TS/16))}}}
    if(clipY!==null){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,clipY+1e4);ctx.clip();drawPlayerLit();ctx.restore()}else drawPlayerLit()}
   if(BF)drawBossBody(1);
+  // your flame stream reads over the boss: where it crosses the body, draw it again on top
+  if(BF&&jets.length){const c=cents.find(q=>q.queen&&!q.dead);if(c&&!c.segs.every(q=>q.hidden)){const rr=TS*SEGR*(c.sz||1)*1.15;ctx.save();ctx.beginPath();for(const sg of c.segs){if(sg.hidden)continue;const x=X(sg.x),y=Y(sg.y);ctx.moveTo(x+rr,y);ctx.ellipse(x,y,rr,rr,0,0,6.283)}ctx.clip();ctx.imageSmoothingEnabled=false;
+    const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;for(const j of jets.slice().sort((a,b)=>b.d-a.d))drawJet(j,0,R,wm,hot);ctx.restore()}}
   if(BF)drawBossAir(vis);
   if(L1M&&drawL1Flights.front)for(const f of drawL1Flights.front)if(P.x>f.x0-.5&&P.x<f.x1+.5&&P.y>f.y0-.5&&P.y<f.y1){const near=f.pts.filter(([x])=>Math.abs(x-P.x)<1.3);if(near.length>1)drawRail(near,false)}
   {const pj=Math.floor(P.y),pi2=Math.floor(P.x);for(let j=pj+1;j<=pj+8&&j<H;j++)for(let i=pi2-1;i<=pi2+1;i++)if(i>=0&&i<W&&solid[i+j*W]===7){const h=wallH[i+j*W]||3;if(P.y>=j+1-h-1.2)drawColumnAt(i,j)}}
@@ -2225,7 +2235,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   {const ex0=X(0)+shx,ex1=X(W)+shx;ctx.fillStyle='#000';if(ex0>0)ctx.fillRect(0,0,ex0,VH);if(ex1<VW)ctx.fillRect(ex1,0,VW-ex1,VH)}
   if(flashA>0){ctx.fillStyle=`rgba(255,245,225,${flashA})`;ctx.fillRect(0,0,VW,VH)}
   if(redA>0){const g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.25,VW/2,VH/2,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(120,0,0,0)');g.addColorStop(1,`rgba(140,0,0,${Math.min(.85,redA*1.6)})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
-  const wctx=ctx;ctx=hctx;ctx.setTransform(hdpr,0,0,hdpr,0,0);ctx.clearRect(0,0,VW,VH);
+  const wctx=ctx;ctx=hctx;ctx.setTransform(hdpr,0,0,hdpr,0,0);ctx.clearRect(0,0,VW,VH);bfBar();
   ctx.save();ctx.translate(shx,shy);
   for(const f of folk){if(!f.say||f.sayT<=0||f.state==='dead'||f.state==='saved')continue;const fx=X(f.x),a=Math.min(1,f.sayT*2);ctx.save();ctx.globalAlpha=a;ctx.font='700 13px Inter,sans-serif';const w=ctx.measureText(f.say).width+14;
     // keep the bubble off the player: above, else below, else slide sideways
