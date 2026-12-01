@@ -127,8 +127,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // a crowd on me: bomb it
       {let cn=0;for(const m of E.mites)if(!m.dead&&D(m.x,m.y,P.x,P.y)<3)cn++;if(cn>=10&&E.charges>0&&!E.bombs.length){E.dropBomb();st.bombT=E.t}}
       // loot: crates and useful drops in the hall are worth a run when getting there isn't suicidal
-      {const take=d=>(d.kind==='fuel'&&P.fuel<92)||(d.kind==='bombs'&&E.charges<8)||d.kind==='armorUp'||(d.kind!=='fuel'&&d.kind!=='shield'&&d.kind!=='bombs'&&d.kind!=='armorUp'&&P.armor<P.amax);let lb=null,ld=12;
-        for(const d of [...E.crates,...E.drops.filter(take)]){const e=D(d.x,d.y,P.x,P.y);if(e>=ld||danger(d.x,d.y)>45||!reach(d.x,d.y))continue;ld=e;lb=d}
+      {let lb=null,ld=16;
+        for(const d of [...E.crates,...E.drops,...(E.rainbows||[])]){const e=D(d.x,d.y,P.x,P.y);if(e>=ld||danger(d.x,d.y)>60||!reach(d.x,d.y))continue;ld=e;lb=d}
         if(lb){if(st.mode!=='boss-loot')log(`grabbing ${lb.kind||'a crate'}`);st.mode='boss-loot';return want(ld<1.6?goTo(lb.x,lb.y,.2):safeMove(lb.x,lb.y,2.5))}}
       // carve: live (unburnt) flesh is showing, so work it from the safest spot in flame reach; only go back to the chandeliers when there's none left
       {const R=E.flameR(),open=BF.chand.every(q=>q.state==='down'),live=c.segs.filter(q=>q.flesh&&!q.hidden&&(!q.burnt||open));
@@ -145,8 +145,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   const B=bugs(),act=E.nests.filter(n=>n.state==='active'),hpF=P.hp/P.max;
   if(act[0]!==st.lastAct){if(act[0])log(`zone woke (${act[0].key}${act[0].isQueen?', big one':''})`);st.lastAct=act[0]}
   // rainbow bugs: a full heal (hp and armor). Worth a detour whenever hurt at all, even mid-fight or on the way to restock
-  {const hurt=hpF<.999||P.armor<P.amax*.9;if(hurt&&E.rainbows&&E.rainbows.length){let r=null,rd=1e9;for(const q of E.rainbows){const d=D(q.x,q.y,P.x,P.y);if(d<rd){rd=d;r=q}}
-    const fuelRun=st.retreat&&P.fuel<(act.length?6:30);if(r&&!fuelRun&&rd<(act.length?11:24)&&r.life>rd/4&&reach(r.x,r.y)){if(st.rbw!==r){st.rbw=r;log(`chasing a rainbow bug (${rd.toFixed(0)} away, hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.mode='rainbow';
+  {const hurt=hpF<.999||P.armor<P.amax*.9;if(E.rainbows&&E.rainbows.length){let r=null,rd=1e9;for(const q of E.rainbows){const d=D(q.x,q.y,P.x,P.y);if(d<rd){rd=d;r=q}}
+    const fuelRun=st.retreat&&P.fuel<(act.length?6:30);if(r&&!fuelRun&&rd<(hurt?(act.length?16:26):(act.length?10:18))&&r.life>rd/4&&reach(r.x,r.y)){if(st.rbw!==r){st.rbw=r;log(`chasing a rainbow bug (${rd.toFixed(0)} away, hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.mode='rainbow';
       // it flees once you're close: run at where it's heading, straight at it when there's a clear line
       const lx=r.x+Math.cos(r.fa)*Math.min(1.5,rd*.3),ly=r.y+Math.sin(r.fa)*Math.min(1.5,rd*.3);if(rd<4&&walkable(lx,ly,P.x,P.y))return want(steer(lx-P.x,ly-P.y));return want(goTo(lx,ly,.3))}}}
   // retreat to the supply area when broke
@@ -160,14 +160,19 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(act.length)return want(fight(act[0],B));
   // watch the bomb do its work: stand back until the cover is gone
   if(st.watch){const w=st.watch,cv=w.cv;if(cv.gone||E.t>w.until){if(cv.gone&&cv.nest&&!st.watchLog){}st.watch=null}else{st.mode='watch';const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2,d=D(cx,cy,P.x,P.y);if(d<2.6){const g=steer(P.x-cx,P.y-cy+.4);return want(g)}return want([0,0])}}
+  // a chandelier hanging over a crowd: burn its rope and flatten them (never from under it)
+  if(E.chands&&E.chands.length){let best=null,bs=0;for(const ch of E.chands){if(ch.state!=='up')continue;let n=0,big=0;for(const m of E.mites)if(!m.dead&&D(m.x,m.y,ch.x,ch.y)<2.2)n++;for(const f of E.foes)if(!f.dead&&D(f.x,f.y,ch.x,ch.y)<2)big++;for(const q of E.beetles)if(!q.dead&&D(q.x,q.y,ch.x,ch.y)<2)big++;
+      const val=n+big*4,dk=D(ch.bx,ch.by,P.x,P.y);if(val>=4&&dk<9&&reach(ch.bx,ch.by)&&val-dk*.3>bs){bs=val-dk*.3;best=ch}}
+    if(best){if(st.mode!=='chand')log('dropping a chandelier on a crowd');st.mode='chand';if(D(best.bx,best.by,P.x,P.y)<2.2&&D(P.x,P.y,best.x,best.y)>2.6){P.aim=Math.atan2(best.by-P.y,best.bx-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want([0,0])}return want(goTo(best.bx,best.by,1.6))}}
   // pickups nearby
-  {let best=null,bd=O.pickR??10;const take=d=>(d.kind==='fuel'&&P.fuel<92)||(d.kind==='bombs'&&E.charges<8)||d.kind==='siphon'||d.kind==='armorUp'||(d.kind!=='fuel'&&d.kind!=='shield'&&d.kind!=='siphon'&&d.kind!=='armorUp'&&d.kind!=='bombs'&&P.armor<P.amax);
+  {let best=null,bd=O.pickR??14;const take=d=>true;
     for(const d of E.drops){if(!take(d)||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
     if(best){st.mode='pickup';return want(goTo(best.x,best.y,.3))}}
   // stray bugs right on us: deal with them
   {let nb=null,nd=E.flameR()+1.5;for(const b of B){const d=D(b.x,b.y,P.x,P.y);if(d<nd){nd=d;nb=b}}if(nb&&nd<1.2){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
   // survivors: pick them up, walk them home before the next zone
-  if(O.folk!==false){const fol=E.folk.filter(f=>f.state==='follow');let h=null,hd=O.folkR??16;for(const f of E.folk){if(f.state!=='hiding'||!reach(f.x,f.y))continue;const d=D(f.x,f.y,P.x,P.y);if(d<hd){hd=d;h=f}}
+  if(O.folk!==false){const fol=E.folk.filter(f=>f.state==='follow');let h=null,hd=O.folkR??16;for(const f of E.folk){if((f.state!=='hiding'&&f.state!=='webbed')||!reach(f.x,f.y))continue;const d=D(f.x,f.y,P.x,P.y)*(f.state==='webbed'?.7:1);if(d<hd){hd=d;h=f}}
+    if(h&&h.state==='webbed'){if(st.mode!=='survivor-web')log('freeing a webbed survivor');st.mode='survivor-web';if(D(h.x,h.y,P.x,P.y)<1.1)return want([0,0]);return want(goTo(h.x,h.y,.9))}
     if(h){st.mode='survivor';return want(goTo(h.x,h.y,1))}
     if(fol.length&&!(st.escNo>E.t)){const d=D(P.x,P.y,E.EX,E.EY);if(st.escBest==null||d<st.escBest-1){st.escBest=d;st.escT=E.t}if(E.t-st.escT>45){st.escNo=E.t+90;st.escBest=null;log('escort stuck, moving on')}else{st.mode='escort';return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
   {const pr=E.nests.find(n=>n.pendingReveal);if(pr&&reach(pr.fx,pr.fy)){st.mode='reveal';return want(goTo(pr.fx,pr.fy+2,1.5))}}
