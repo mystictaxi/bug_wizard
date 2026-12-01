@@ -2716,7 +2716,8 @@ function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,roun
     const pats=draw.dpats.map(c=>{const p=g.createPattern(c,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,0,0]))}catch(e){}return p}),hx=X(P.x)-x0,hy=Y(P.y)-TS*.7-y0,R0=TS*1.9;
     for(const[f,pi]of[[1,0],[.8,1],[.6,2]]){g.fillStyle=pats[pi];g.beginPath();g.arc(hx,hy,R0*f,0,6.283);g.fill()}}
   g.globalCompositeOperation='source-over';
-  ctx.save();ctx.fillStyle='rgba(0,0,10,.45)';ctx.beginPath();ctx.ellipse(cx,base,pw*.62,Math.max(u*2,pw*.2),0,0,6.283);ctx.fill();ctx.imageSmoothingEnabled=false;ctx.drawImage(oc,0,0,cwp,chp,x0,y0,cwp/k,chp/k);ctx.restore()}
+  // contact shadow hugs the foot (an oval just round a drum's curved plinth, a thin strip along a square base), never a pool out in front
+  ctx.save();ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();if(round){const eP=Math.max(u,Math.round(pw*.17/u)*u);ctx.ellipse(cx,base-eP+u,pw/2+u*2,eP+u,0,0,6.283)}else ctx.rect(cx-pw/2-u,base-u*2,pw+u*2,u*3);ctx.fill();ctx.imageSmoothingEnabled=false;ctx.drawImage(oc,0,0,cwp,chp,x0,y0,cwp/k,chp/k);ctx.restore()}
 function drawColumnAt(i,j){const k=i+j*W,v=solid[k];if(v===7&&colAt&&colAt[k]>=0){const S=L1C[colAt[k]];if(i===S.x&&j===S.y+S.s-1)drawSupport(S);return}if(v!==7&&v!==4)return;const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;if(v===4&&(solid[k-1]===4||solid[k-W]===4))return;const big=v===4,cx=big?X(i+1):X(i+.5),base=big?Y(j+2)-TS*.15:yb-TS*.12,w=TS*(big?1.3:.62),H2=h*TS,a=behind(big?i+1:i+.5,big?j+2:j+1,h,big?1:.5),B=shadeAt(big?i+1:i+.5,big?j+2.2:j+1.2);
       ctx.globalAlpha=a;ctx.fillStyle='rgba(0,0,10,.45)';ctx.beginPath();ctx.ellipse(cx,base,w*.75,w*.25,0,0,6.283);ctx.fill();
       const g=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'#121230');g.addColorStop(.35,'#30336e');g.addColorStop(.6,'#24275a');g.addColorStop(1,'#0c0c24');ctx.fillStyle=g;ctx.fillRect(cx-w/2,base-H2,w,H2);
