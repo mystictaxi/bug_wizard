@@ -2452,12 +2452,22 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
        Rr(-4,-18,8,6,HR);Rr(-3,-18,5,1,HRL);Rr(-4,-13,8,1,SKD);Rr(-7,-17,4,5,TU);Rr(3,-17,4,5,TU);Rr(-5,-19,3,2,SK);Rr(2,-19,3,2,SK);Rr(-5,-19,1,2,SKD)}
      else{const sp=Math.hypot(f.vx||0,f.vy||0),wk=f.walk||0,f8=Math.floor(wk*1.3)%8,ST=[2,1,0,-1,-2,-1,0,1],F=Math.abs(Math.cos(f.face||0))>Math.abs(Math.sin(f.face||0))*1.1?2:Math.sin(f.face||0)<0?1:0,moving=(f.mvT||0)>0,bob=moving&&(f8===0||f8===4)?-1:0,s1=moving?ST[f8]:0;
        const side=F===2,dir=Math.cos(f.face||0)>0?1:-1,B=bob;
-       if(!side){Rr(-4,-7+B,3,6-B,TR);Rr(1,-7+B,3,6-B,TR);Rr(-5,-1-(s1>0?1:0),4,1,BO);Rr(1,-1-(s1<0?1:0),4,1,BO)}
-       else{Rr(-2-s1*dir,-7+B,3,6-B,'#2a2018');Rr(-2+s1*dir,-7+B,3,6-B,TR);Rr(-2-s1*dir+(dir>0?0:-1),-1,4,1,BO);Rr(-2+s1*dir+(dir>0?0:-1),-1,4,1,BO)}
+       const a1=moving?ST[f8]:0;
+       if(side){// profile, seen from above at 3/4: the far leg and arm sit a pixel higher, darker, behind the body; the near ones lower, in front
+         const Rx=(a,b,w,h,c)=>Rr(dir>0?a:-(a+w),b,w,h,c);
+         Rx(-2-s1,-8+B,3,6-B,'#2a2018');Rx(-2-s1,-2,4,1,'#141010');Rx(-2+s1,-7+B,3,6-B,TR);Rx(-2+s1,-1,4,1,BO);
+         Rx(-1-a1,-16+B,3,6,TUD);Rx(-1-a1,-10+B,3,2,SKD);
+         Rx(-4,-16+B,7,10,TU);Rx(-4,-16+B,7,1,TUL);Rx(-4,-15+B,2,9,TUD);Rx(2,-15+B,1,8,TUL);Rx(-4,-11+B,7,1,SA);Rx(-5,-8+B,9,2,TU);Rx(-5,-8+B,2,2,TUD);Rx(-4,-7+B,7,1,TUD);
+         Rx(-2+a1,-15+B,1,6,TUD);Rx(-1+a1,-15+B,3,6,TU);Rx(-1+a1,-15+B,3,1,TUL);Rx(-1+a1,-9+B,3,2,SK);Rx(-1+a1,-9+B,1,2,SKD);
+         Rx(-1,-17+B,2,1,SKD);Rx(-4,-24+B,7,7,SK);Rx(3,-21+B,1,2,SK);Rx(3,-20+B,1,1,SKD);Rx(-4,-18+B,7,1,SKD);
+         Rx(-4,-25+B,7,2,HR);Rx(-3,-26+B,5,1,HR);Rx(-2,-26+B,3,1,HRL);Rx(-3,-25+B,5,1,HRL);Rx(-4,-24+B,3,6,HR);Rx(-1,-23+B,1,1,HR);
+         Rx(-1,-21+B,1,2,SKD);Rx(1,-21+B,1,1,'#1a1410');Rx(1,-19+B,2,1,'#9a6a58')}
+       else{
+       Rr(-4,-7+B,3,6-B,TR);Rr(1,-7+B,3,6-B,TR);Rr(-5,-1-(s1>0?1:0),4,1,BO);Rr(1,-1-(s1<0?1:0),4,1,BO);
        Rr(-5,-16+B,10,10,TU);Rr(-5,-16+B,10,1,TUL);Rr(-5,-16+B,1,10,TUD);Rr(-5,-7+B,10,1,TUD);Rr(-5,-11+B,10,1,SA);Rr(-6,-8+B,12,2,TU);
-       const a1=moving?ST[f8]:0;if(!side){Rr(-8,-15+B+a1,3,6,TU);Rr(5,-15+B-a1,3,6,TU);Rr(-8,-9+B+a1,3,2,SK);Rr(5,-9+B-a1,3,2,SK);Rr(-8,-15+B+a1,1,6,TUD)}else{Rr(-2+a1*dir,-15+B,3,6,TUD);Rr(-2+a1*dir,-9+B,3,2,SKD)}
+       Rr(-8,-15+B+a1,3,6,TU);Rr(5,-15+B-a1,3,6,TU);Rr(-8,-9+B+a1,3,2,SK);Rr(5,-9+B-a1,3,2,SK);Rr(-8,-15+B+a1,1,6,TUD);
        Rr(-1,-17+B,2,1,SKD);Rr(-4,-24+B,8,7,SK);Rr(-4,-24+B,1,7,SKD);Rr(-4,-25+B,8,2,HR);Rr(-3,-26+B,6,1,HR);Rr(-2,-26+B,3,1,HRL);
-       if(F===1)Rr(-4,-24+B,8,5,HR);else if(side){Rr(dir>0?-4:1,-24+B,3,5,HR);Rr(dir>0?2:-3,-21+B,1,1,'#1a1410');Rr(dir>0?2:-3,-19+B,2,1,'#9a6a58')}else{Rr(-4,-24+B,1,4,HR);Rr(3,-24+B,1,4,HR);Rr(-2,-21+B,1,1,'#1a1410');Rr(1,-21+B,1,1,'#1a1410');Rr(-1,-19+B,2,1,'#9a6a58')}}
+       if(F===1)Rr(-4,-24+B,8,5,HR);else{Rr(-4,-24+B,1,4,HR);Rr(3,-24+B,1,4,HR);Rr(-2,-21+B,1,1,'#1a1410');Rr(1,-21+B,1,1,'#1a1410');Rr(-1,-19+B,2,1,'#9a6a58')}}}
      ctx.globalAlpha=1},ldx,ldy,rimA,dkn);ctx.globalAlpha=1;if(!hid){const bw=TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,fy-u*30,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,fy-u*30,bw*Math.max(0,f.hp/10),4)}}}
   // centipedes: pixel sprites, SNES-style
   for(const c of cents){const n=c.segs.length;if(!c.segs.some(s=>!s.hidden&&vis(s.x,s.y,3)&&SEEN(s.x,s.y,s)))continue;
@@ -2557,17 +2567,17 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
     {const hipY=by-u*5,ST=[2,1,0,-1,-2,-1,0,1],s1=moving&&!FIRE?ST[f8]:0;
      const leg=(x,lift,col,bx)=>{const top=Math.round(hipY),bot=fy-u-lift;R(x,top,u*3,Math.max(u,bot-top),col);R(x+bx,bot,u*4,u,'#1a2620');R(x,top,u*3,u,C.band)};
      if(F<2){const L0=px-u*4-spread,R0=px+u+spread;leg(L0,s1>0?u:0,C.d,-u);leg(R0,s1<0?u:0,C.d,0)}
-     else{const dir=F===3?1:-1,sw=FIRE?2:s1,hx=px-u*1.5,bx=dir>0?0:-u;leg(hx-sw*dir*u,0,C.d,bx);leg(hx+sw*dir*u,0,C.b,bx)}}
+     else{const dir=F===3?1:-1,sw=FIRE?2:s1,hx=px-u*1.5,bx=dir>0?0:-u;leg(hx-sw*dir*u,u,C.d,bx);leg(hx+sw*dir*u,0,C.b,bx)}}// the far leg a pixel higher: it stands further back in the 3/4 view
     // a wizard in a gas mask: long green cloak, hood up, the fuel tank strapped on his back
     {const fr=F===2||F===3,dir=F===3?1:-1,Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c),top=by-u*14,rows=14;
      // cloak: shoulders to just above the boots, flaring toward the hem; in profile it trails out behind
      const trl=moving?.75+.25*Math.sin(P.walkPh*Math.PI*4):0,swy=moving?Math.sin(P.walkPh*Math.PI*2):0;// walking, the cloak streams out behind and swings with his stride
      for(let r=0;r<rows;r++){const y=top+r*u,k=r/(rows-1);
        if(!fr){const hw=5+Math.round(k*2.4),sx=Math.round(swy*k*k*1.6)*u;R(px-hw*u+sx,y,hw*2*u,u,C.b);R(px-hw*u+sx,y,u,u,C.d);R(px+(hw-1)*u+sx,y,u,u,C.d)}
-       else{const back=4+Math.round(k*3.2+k*k*trl*3.5);Rx(-back,y,back+4,1,C.b);Rx(-back,y,1,1,C.d)}}
+       else{const back=4+Math.round(k*3.2+k*k*trl*3.5);Rx(-back,y,back+4,1,C.b);Rx(-back,y,2,1,C.d)}}
      if(F===0){R(px,top+u*2,u,u*(rows-2),C.d);R(px-u*5,top,u*10,u,C.l)}
      else if(F===1){R(px,top+u*3,u,u*(rows-3),C.d);for(const q of[-4,3])R(px+q*u,top+u*6,u,u*(rows-6),C.d)}
-     else{Rx(-2,top+u*6,1,rows-6,C.d);Rx(1,top+u*2,1,rows-2,C.d);Rx(3,top,1,rows,C.d);Rx(-5,top+u*8,1,rows-8,C.d)}
+     else{Rx(-4,top,8,1,C.l);Rx(-2,top+u*6,1,rows-6,C.d);Rx(1,top+u*2,1,rows-2,C.d);Rx(3,top,1,rows,C.d);Rx(-5,top+u*8,1,rows-8,C.d)}
      {const hy=top+(rows-1)*u,hw=fr?0:7;for(let q=-7;q<7;q++)if((q+flap+40)%3===0){if(!fr)R(px+q*u,hy,u,u,C.d);else if(q>-7&&q<1)Rx(q,hy,1,1,C.d)}if(!fr)R(px-hw*u,hy+u,hw*2*u,u+flap*u,C.d);else Rx(-7,hy+u,11,1,C.d)}
      // straps over the chest, and from the front the top of the tank shows over his shoulder
      if(F===0){R(px-u*4,top+u,u*2,u*6,C.band);R(px+u*2,top+u,u*2,u*6,C.band);R(px-u*5,top+u*6,u*10,u,C.band);for(let q=-4;q<=4;q+=2)R(px+q*u,top+u*6,u,u,C.rv)}
