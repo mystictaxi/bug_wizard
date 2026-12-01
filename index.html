@@ -1102,6 +1102,8 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+(P.flame-1)*.06,T=.
       while(a>=1){a--;Wp.push({x:i+rnd(.06,.94),y:yb+(fur?rnd(-.05,.05):rnd(0,.5)),h:top+rnd(-1.5,1.5)/16,vx:rnd(-4,4)/16,vy:0,vh:rnd(26,44)*(.6+.5*f)/16,age:0,life:rnd(.22,.38)*(.6+.5*f),r0:rnd(1.6,2.8)*(.7+.45*f),hh:1.05})}FJ.ba[k]=a;
       if(Math.random()<dt*1.2*f)FJ.sm.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(6,12)/16,vx:rnd(-3,3)/16,vh:rnd(9,15)/16,age:0,life:rnd(1,1.5),r0:rnd(1.5,2.5)});
       if(Math.random()<dt*2.5*f)FJ.sp.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(2,8)/16,vx:rnd(-8,8)/16,vy:0,vh:rnd(18,34)/16,age:0,life:rnd(.5,1),nb:1})}}
+  // WALL SPLASHES (licks, made where the jets hit a wall): spray clumps that flatten out along the wall face and climb it as they burn out
+  {const wm=.85+(P.flame-1)*.06;for(const l of licks){const a=1-l.life/l.max;l.em=(l.em||0)+dt*70;while(l.em>=1){l.em--;Wp.push({x:l.x+l.s*a*.45+rnd(-2,2)/16,y:l.y-FJ_FOOT,h:.3+a*.5+rnd(-1.5,1.5)/16,vx:(l.s*rnd(8,18)+rnd(-5,5))/16,vy:0,vh:rnd(24,46)/16,age:0,life:rnd(.18,.32),r0:(1.4+1.6*l.k)*rnd(.8,1.2)*wm,hh:.95})}}}
   for(const w of Wp){w.age+=dt;w.x+=w.vx*dt;w.y+=w.vy*dt;w.h+=w.vh*dt}FJ.W=Wp.filter(w=>w.age<w.life);
   if(on&&FJ.tip&&Math.random()<dt*22*(1+2.5*ch)){const f=(.3+Math.random()*.6)*Math.min(1,Math.hypot(FJ.tip.x-nx,FJ.tip.y-ny)/R),v=R*rnd(1.4,2.6);FJ.sp.push({x:nx+ca*R*f,y:ny+sa*R*f,h:z0*.8,vx:ca*v+rnd(-15,15)/16,vy:sa*v+rnd(-15,15)/16,vh:20/16,age:0,life:rnd(.3,.55)})}
   for(const s of FJ.sp){s.age+=dt;const f=Math.exp(-dt*2.5);s.vx*=f;s.vy*=f;s.vh=s.vh*f+40/16*dt;s.px=s.x;s.py=s.y;s.ph=s.h;s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=s.vh*dt;if(!s.nb&&isSolid(Math.floor(s.x),Math.floor(s.y)))s.age=s.life}FJ.sp=FJ.sp.filter(s=>s.age<s.life);
@@ -1170,9 +1172,6 @@ function depthDrawRows(lo,hi){const q=draw.dq;if(!q||!q.length)return;const sv=c
   for(const[r,f]of q)if(r>=lo&&r<=hi){any=1;ctx=m;ctx.save();ctx.imageSmoothingEnabled=false;f();ctx.restore()}
   if(any&&wallMain&&lay.length){ctx=wallLay;for(const[r,f]of q){if(r<lo||r>hi)continue;ctx.save();ctx.beginPath();let n=0;for(const[i,j]of lay){if(j>=r)continue;const h=wallH[i+j*W]||1.5,yb=Y(j)+TS;ctx.rect(X(i),yb-TS-h*TS,TS,TS+h*TS);n++}if(n){ctx.clip();ctx.imageSmoothingEnabled=false;f()}ctx.restore()}}
   ctx=sv}
-// a flame splashing on a wall face: flattens out, spreads along it and climbs it as it burns out
-function drawLick(l,wm,hot){const a=1-l.life/l.max,rr=Math.max(2,Math.round((2+l.k*3.6)*(1-a*.45)*wm)),fr=Math.floor(t*18+l.max*97+l.x*13)%6,spr=flameSprite(rr,fr,Math.round(l.s*1.5),hot,a>.55?1:0),w=spr.width/dpr,h=spr.height/dpr,x=X(l.x+l.s*a*.45),y=Y(l.y)-a*TS*.55;
-  ctx.globalAlpha=Math.min(1,(1-a)*1.6);ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.8)*dpr)/dpr,w,h);ctx.globalAlpha=1}
 function drawL1RaisedFire(){// flames and burning tiles up on the turning flights, drawn at the stairs' height and over them
   if(!FJ.empty){fjRender();if(FJ.lift)fjDraw(-1)}}
 function l1Contact(x,y,k){// soft shadow on hall floor where it meets the stairs, their banisters and the stone under them
@@ -2596,7 +2595,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
   drawGlints(vis);
   ctx.save();ctx.translate(shx,shy);drawWaterGlint(i0,i1,j0,j1);drawPitDark(i0,i1,j0,j1);
   // flame stream
-  {const wm=.85+(P.flame-1)*.06,hot=P.flame>=7;depthQueue(licks.filter(l=>!(L1M&&l1Lift(l.x,l.y)>0)).map(l=>[l.x,l.y,()=>drawLick(l,wm,hot)]));fjQueue()}
+  depthQueue([]);fjQueue();
   for(const b of booms){const p=b.t/.8,r=TS*(.5+2.3*(1-Math.pow(1-Math.min(1,b.t/.35),3))),x=X(b.x),y=Y(b.y);ctx.save();ctx.globalCompositeOperation='lighter';
     const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,255,235,${Math.max(0,1-p*2.2)})`);g.addColorStop(.35,`rgba(255,200,80,${Math.max(0,.9-p*1.4)})`);g.addColorStop(.7,`rgba(255,90,20,${Math.max(0,.6-p)})`);g.addColorStop(1,'rgba(120,20,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.restore()}
   if(P.shield>0){const px=X(P.x),py=Y(P.y),RR=TS*1.5,u=Math.max(1,Math.round(TS/16)),fade=Math.min(1,P.shield/.5),blink=P.shield<Math.min(2.5,(P.shMax||12)*.3)&&Math.floor(t*8)%2;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -3369,14 +3368,6 @@ function milliSprite(Rr,ai,fr,type){const key=((Rr*16+ai)*4+fr)*3+type;let c=MSP
   if(type===2){const aw=(fr%2?1:-1)*r*.3;g.beginPath();g.moveTo(r*.6,-r*.3);g.lineTo(r*1.6,-r*.9+aw);g.lineTo(r*2.5,-r*1+aw);g.moveTo(r*.6,r*.3);g.lineTo(r*1.6,r*.9-aw);g.lineTo(r*2.5,r*1-aw);g.moveTo(r*.8,-r*.2);g.lineTo(r*1.3,0);g.moveTo(r*.8,r*.2);g.lineTo(r*1.3,0);g.stroke();g.fillStyle='#8a9cc8';g.fillRect(Math.round(r*.3),Math.round(-r*.5),1,1);g.fillRect(Math.round(r*.3),Math.round(r*.4),1,1)}
   const id=g.getImageData(0,0,S,S);if(id&&id.data){const d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>90?255:0;g.putImageData(id,0,0)}MSPR.set(key,c);return c}
 // pixel-art flame tongues: layered teardrops with ragged, flickering edges, rasterized once per size/frame/lean
-const FSPR=new Map();
-function flameSprite(r,fr,lean,hot,old){const key=(((r*6+fr)*5+lean+2)*2+(hot?1:0))*2+old;let c=FSPR.get(key);if(c)return c;const Wd=r*2+5,Hh=Math.round(r*3.4)+4;c=document.createElement('canvas');c.width=Wd;c.height=Hh;const g=c.getContext('2d');const id=g.createImageData(Wd,Hh);if(!id||!id.data){FSPR.set(key,c);return c}const d=id.data;
-  const PAL=hot?[[255,255,255],[215,240,255],[150,205,255],[90,140,255],[50,70,200]]:old?[[255,220,120],[255,160,50],[230,90,30],[170,40,20],[90,20,14]]:[[255,252,225],[255,230,90],[255,170,40],[240,90,25],[160,35,15]];
-  let seed=r*977+fr*131+lean*17+7;const rn=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const rowJ=[];for(let y=0;y<Hh;y++)rowJ.push((rn()-.5)*(y<Hh*.6?1.6:.8));
-  const cx=Wd/2,base=Hh-2;for(let y=0;y<Hh;y++){const v=(base-y)/(Hh-3);if(v<-.15)continue;const env=v<0?Math.sqrt(1-(v/.15)**2)*.8:Math.pow(Math.max(0,1-v),.75)*(1-Math.pow(Math.max(0,1-v*3),3)*.35);const half=r*env+rowJ[y],sh=lean*v*v*r*.6+Math.sin(v*7+fr*1.3)*v*r*.25;
-    for(let x=0;x<Wd;x++){const dx=Math.abs(x+.5-cx-sh);if(dx>half)continue;const q=dx/Math.max(.5,half)*.75+Math.max(0,v)*.55+(rn()<.08?.25:0);let ci=q<.35?0:q<.55?1:q<.75?2:q<.95?3:4;if(v>.85&&rn()<.35)continue;const o=(y*Wd+x)*4;d[o]=PAL[ci][0];d[o+1]=PAL[ci][1];d[o+2]=PAL[ci][2];d[o+3]=255}}
-  for(let n=0;n<Math.max(1,r/2);n++){const x=Math.floor(cx+(rn()-.5)*r*1.6),y=Math.floor(rn()*Hh*.35);if(x>=0&&x<Wd){const o=(y*Wd+x)*4;d[o]=PAL[1][0];d[o+1]=PAL[1][1];d[o+2]=PAL[1][2];d[o+3]=255}}
-  g.putImageData(id,0,0);FSPR.set(key,c);return c}
 // giant centipede sprites: chitin plates with hard black outlines, bone highlights, pink joint flesh, hooked legs
 const CTSPR=new Map();
 function centSprite(r,type,st,ai,fr){const key=((((r*3+type)*4+st)*16+ai)*4+fr);let c=CTSPR.get(key);if(c)return c;const S=r*5+4;c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.translate(S/2,S/2);g.rotate(ai/16*6.283);
