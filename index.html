@@ -235,7 +235,7 @@ function loadSeed(){try{const v=localStorage.getItem('wx_seed'),j=localStorage.g
 function zigCols(){const sh=k=>Math.ceil(wallH[k]||4)+1,inLine=(k,skip)=>{const x=k%W,y=k/W|0;for(let d=-8;d<=8;d++){const kk=k+d*W;if(!d||kk===skip||y+d<0||y+d>=H||solid[kk]!==7)continue;if(d>0?d<=sh(kk):-d<=sh(k))return true}return false},ok=(nk,from)=>{const x=nk%W,y=nk/W|0;if(x<2||y<2||x>W-3||y>H-3||water[nk]||pit[nk]||lvl[nk]||stair[nk]||furn[nk])return false;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=nk+a+b*W;if(q!==from&&solid[q])return false}return !inLine(nk,from)};
   for(let it=0;it<4;it++){let ch=0;for(let k=0;k<N;k++){if(solid[k]!==7)continue;const y=k/W|0;for(let d=1;d<=sh(k)&&y+d<H;d++){const k2=k+d*W;if(solid[k2]!==7)continue;ch++;const h2=wallH[k2];solid[k2]=0;wallH[k2]=0;for(const dx of[1,-1,2,-2])if(ok(k2+dx,k2)){solid[k2+dx]=7;wallH[k2+dx]=h2;break}}}if(!ch)break}}
 function genMap(){if(!mapSeed)loadSeed();const mr=Math.random;Math.random=seedRng(mapSeed);genTry=0;try{genMap0();zigCols()}finally{Math.random=mr}}
-function genMap0(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
+function genMap0(){solid=new Uint8Array(N);L1C=[];colAt=null;cellOf=new Uint8Array(N);ftheme=[];
   // ===== level layout =====
   // the gatehouse can sit anywhere (edge, corner, centre); arenas are 2-room halls; bridges (chasm halls) connect;
   // dead-end connectors become side chambers; the lair is the arena farthest from the gate by path.
@@ -688,7 +688,7 @@ function drawBossAir(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
 // Doors sit in a wall row (horizontal) or column (vertical, always 4 tall). States: open, barricade (furniture + beams),
 // barred (braced from beyond; opens a crack), sealed (stone and iron), front (shut behind you),
 // spores (the doorway is open but the stairwell behind it can't be climbed), arch (parapet over a drop).
-let feast=null,BOSSM=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
+let L1C=[],colAt=null,feast=null,BOSSM=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
 const L1={
@@ -735,8 +735,8 @@ const L1={
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
 const L1FLOOR={great:'inlaid',corr:'run',vest:'run',hallW:'run',yard:'cobble',spineS:'run',junction:'run',spineN:'run',serv:'run',scullery:'slate',larder:'dirt',servants:'plank',laundry:'drain',stores:'boards',hallE:'run',post:'cobble',hallNE:'run',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'checker',sacristy:'boards'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
-window.__L1=()=>({rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
-function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{genL10();zigCols()}finally{Math.random=mr}}
+window.__L1=()=>({cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
+function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{genL10()}finally{Math.random=mr}}
 function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
     return{i,id,name,kind,g,role,wing,rot,rects,x:x0,y:y0,w:x1-x0,h:y1-y0,H:GRADE[g]}});
@@ -792,7 +792,6 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const col=(x,y)=>{if(free(x,y)){const k=x+y*W;solid[k]=7;wallH[k]=L1R[room[k]].H}};
    const dine=(tx,ty,L)=>{if(!block(tx,ty,L,2,FT.TABLE,2))return;for(let q=0;q<L;q++){if(Math.random()<.8)put(tx+q,ty-1,FT.CHAIR,2,2);if(Math.random()<.8)put(tx+q,ty+2,FT.CHAIR,2,0)}};
    const store=(x0,y0,w0,h0,n)=>{for(let q=0,tr=0;q<n&&tr<80;tr++){const w=1+Math.floor(Math.random()*3),h=1+Math.floor(Math.random()*2),x=x0+1+Math.floor(Math.random()*Math.max(1,w0-2-w)),y=y0+2+Math.floor(Math.random()*Math.max(1,h0-3-h));let ok=true;for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++)if(!free(x+a,y+b))ok=false;if(!ok)continue;for(let b=0;b<h;b++)for(let a=0;a<w;a++)Math.random()<.5?put(x+a,y+b,FT.BARREL,3):put(x+a,y+b,FT.CRATE,2);q++}};
-   for(const cx of[62,103])for(let y=125;y<=137;y+=6)col(cx+((y-125)/6&1?(cx<82?2:-2):0),y);
    const TSEC=[[81,8],[92,7],[101,7]];for(const[ty,tl]of TSEC){block(78,ty,2,tl,FT.TABLE,2);block(86,ty,2,tl,FT.TABLE,2)}for(const[ty,tl]of TSEC)for(let y=ty;y<ty+tl;y++){for(const x of[78,79,86,87])feast[x+y*W]=1;if(y===ty+1||y===ty+tl-3)for(const x of[79,87])feast[x+y*W]=2+((x*7+y*13)%3);for(const cx of[77,80,85,88])if(Math.random()<.75&&!(BOSSM&&cx===80&&(Math.abs(y-86)<=1||Math.abs(y-102)<=1)))put(cx,y,FT.CHAIR,2,0)}
    block(20,106,5,2,FT.TABLE,2);block(27,112,5,2,FT.TABLE,2);for(let y=103;y<=105;y++)put(35,y,FT.BARREL,3);block(17,116,2,2,FT.CRATE,2);
    for(let y=128;y<=132;y++)put(13,y,FT.BARREL,3);block(19,122,2,2,FT.CRATE,2);
@@ -808,6 +807,55 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    block(146,137,1,2,FT.BED,2);block(138,132,2,2,FT.TABLE,2);put(146,141,FT.CRATE,2);
    for(let bx=112;bx<=124;bx+=3){block(bx,135,1,2,FT.BED,2);block(bx,140,1,2,FT.BED,2)}
    put(39,123,FT.BARREL,3);put(39,124,FT.BARREL,3);block(46,130,2,2,FT.CRATE,2);block(116,123,2,2,FT.CRATE,2);
+   // ---- columns and floor supports, laid out to suit each room. Footprints are square (1x1 posts .. 4x4 supports); big supports only in the big halls,
+   // free-standing posts in mid-sized rooms, engaged pilasters along hall walls (off the route). Nothing ever overlaps another in the 3/4 view:
+   // either a clear tile between them side by side, or the lower one's full drawn height (+1) between them. They never hide a doorway, hearth or stair.
+   L1C=[];colAt=new Int16Array(N).fill(-1);
+   {const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,y)=>{if(x>=0&&y>=0&&x<W&&y<H)dc[x+y*W]=1};
+    for(const d of doors)for(let q=0;q<d.w;q++){const x=d.horiz?d.x+q:d.x,y=d.horiz?d.y:d.y+q;dm[x+y*W]=1;if(d.horiz)dhH[x+y*W]=wallH[(d.x-1)+d.y*W]||4;for(let p=-2;p<=2;p++)d.horiz?setc(x,y+p):setc(x+p,y)}
+    for(const hh of hearths)for(let b=1;b<=2;b++)for(let a=0;a<2;a++)setc(hh.tx+a,hh.ty+b);
+    for(const[px,py]of[[SCX,SCY],[L1SX,L1SY]])for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)setc(Math.floor(px)+a,Math.floor(py)+b);
+    const STY=r=>r.id==='yard'?'cobble':r.wing==='guard'?'masonry':r.kind==='hall'?'pilaster':r.id==='great'?'fluted':r.id==='hub'?'pier':r.wing==='chapel'?'clustered':r.wing==='kitchen'||r.wing==='household'?'timber':'pier';
+    const fits=(x,y,s,h,ri)=>{for(let b=-1;b<=s;b++)for(let a=-1;a<=s;a++){const xx=x+a,yy=y+b;if(xx<1||yy<1||xx>=W-1||yy>=H-1)return false;const k=xx+yy*W,v=solid[k];
+        if(a>=0&&b>=0&&a<s&&b<s){if(v||room[k]!==ri||lvl[k]||stair[k]||dc[k])return false}else if(!(v===1||v===12||(!v&&!lvl[k]&&!stair[k])))return false}
+      for(const o of L1C){if(Math.max(o.x-(x+s),x-(o.x+o.s))>=1)continue;if(Math.max(o.y-(y+s),y-(o.y+o.s))<1)return false;const lo=o.y>y?o:{y,s,h},hi=o.y>y?{y,s}:o;if(lo.y+lo.s-(hi.y+hi.s)<lo.h+1)return false}
+      // not standing in the lee of a tall wall to the south (it would be drawn over), not covering a doorway, hearth or stair to the north
+      for(let a=0;a<s;a++){for(let b=1;b<=9;b++){const k=x+a+(y+s-1+b)*W;if(k>=N)break;const v=solid[k],hh=dhH[k]||((v===1||v===6||v===8||v===10)?wallH[k]||4:0);if(hh&&hh+.6>=b)return false}
+        for(let yy=y+s-Math.ceil(h)-1;yy<y;yy++){if(yy<0)continue;const k=x+a+yy*W;if(dm[k]||solid[k]===6||stair[k])return false}}
+      return true};
+    const add=(x,y,s,h,st,ri)=>{const n=L1C.length;L1C.push({x,y,s,h,st,r:ri,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<s;b++)for(let a=0;a<s;a++){const k=x+a+(y+b)*W;solid[k]=7;wallH[k]=h;colAt[k]=n}};
+    const undo=n0=>{while(L1C.length>n0){const S=L1C.pop();for(let b=0;b<S.s;b++)for(let a=0;a<S.s;a++){const k=S.x+a+(S.y+b)*W;solid[k]=0;wallH[k]=0;colAt[k]=-1}}};
+    const tryAll=(ps,h,st,ri)=>{const n0=L1C.length;for(const[x,y,s]of ps){if(!fits(x,y,s,h,ri)){undo(n0);return false}add(x,y,s,h,st,ri)}return true};
+    // evenly spread positions inside each run of usable spots, at least `step` apart
+    // a run of usable spots is the gap between two openings (doors, arches, ends): its columns sit dead centre of their share of it.
+    // Try fewer columns / the other size until the centres land on whole tiles; only if nothing fits exactly, take the nearest.
+    const centred=(ok,a0,a1,step,sizes)=>{const out=[];let s0=-1;for(let p=a0;p<=a1+1;p++){const g=p<=a1&&ok(p);if(g&&s0<0)s0=p;if(!g&&s0>=0){const L=p-s0;let pick=null;
+        for(let n=Math.max(1,Math.floor(L/step));n>=1&&!pick;n--)for(const sz of sizes){if(sz>L)continue;const ps=[];let ex=true;for(let i=0;i<n;i++){const st=s0+L*(i+.5)/n-sz/2;if(Math.abs(st-Math.round(st))>1e-6)ex=false;ps.push([Math.round(st),sz])}if(ex){pick=ps;break}}
+        if(!pick){const n=Math.max(1,Math.floor(L/step));pick=[];for(let i=0;i<n;i++)pick.push([Math.floor(s0+L*(i+.5)/n-.5),1])}out.push(...pick);s0=-1}}return out};
+    const spread=(ok,a0,a1,step)=>{const out=[];let s0=-1;for(let p=a0;p<=a1+1;p++){const g=p<=a1&&ok(p);if(g&&s0<0)s0=p;if(!g&&s0>=0){const L=p-s0,n=Math.floor((L-1)/step)+1,sp=n>1?Math.floor((L-1)/(n-1)):0,o=s0+Math.floor((L-1-(n-1)*sp)/2);for(let q=0;q<n;q++)out.push(o+q*sp);s0=-1}}return out};
+    const big=L1R.filter(r=>r.kind==='room'&&r.g==='arena'&&!(BOSSM&&r.id==='great')),mid=L1R.filter(r=>r.kind==='room'&&r.g!=='arena'),halls=L1R.filter(r=>r.kind==='hall');
+    for(const r of[...big,...mid]){const[rx,ry,rw,rh]=r.rects.reduce((a,b)=>a[2]*a[3]>=b[2]*b[3]?a:b),area=rw*rh,h=r.H,st=STY(r),mir=(x,s)=>rx+rw-s-(x-rx),stepY=Math.ceil(h+1);
+      if(r.g==='arena'){const s=area>=1600?4:area>=900?3:2;
+        if(rh>=rw*1.3){// long hall: two lines of piers splitting the nave from the aisles (or against the walls if the floor is taken)
+          const m0=Math.max(0,Math.round(rw/4-s/2));let best=null;
+          for(const m of[m0,m0-1,m0+1,m0-2,0]){if(m<0)continue;const xL=rx+m,xR=mir(xL,s);if(xR-(xL+s)<3)continue;const ys=spread(y=>fits(xL,y,s,h,r.i)&&fits(xR,y,s,h,r.i),ry,ry+rh-s,stepY);if(!best||ys.length>best.ys.length)best={xL,xR,ys}}
+          if(best)for(const y of best.ys)tryAll([[best.xL,y,s],[best.xR,y,s]],h,st,r.i)}
+        else if(rw>=rh*1.3){// wide hall: one line of piers across, symmetric, clear of the middle axis
+          const pref=ry+Math.floor(rh*.4),ys=[...Array(rh-s+1).keys()].map(q=>ry+q).sort((a,b)=>Math.abs(a-pref)-Math.abs(b-pref));let done=false;
+          for(let n=Math.floor((rw+6)/(s+9));n>=1&&!done;n--){const half=[];for(let i=0;i<Math.ceil(n/2);i++){const x=rx+Math.round(rw*(i+1)/(n+1)-s/2),xm=mir(x,s);half.push(x);if(xm!==x)half.push(xm)}
+            for(const y of ys)if(tryAll(half.map(x=>[x,y,s]),h,st,r.i)){done=true;break}}}
+        else{// squarish: four piers on the quarter lines
+          const xL=rx+Math.round(rw/4-s/2),xR=mir(xL,s);for(let y=ry+1;y+stepY+s<=ry+rh;y++)if(tryAll([[xL,y,s],[xR,y,s],[xL,y+stepY,s],[xR,y+stepY,s]],h,st,r.i))break}}
+      else if(Math.min(rw,rh)>=12&&area>=250){// mid-sized room: posts on the third lines, two rows if they fit, else one
+        const xL=rx+Math.round((rw-1)/3),xR=mir(xL,1),c=ry+rh*.42,rows=[...Array(rh).keys()].map(q=>ry+q);let done=false;
+        for(const y of rows.slice().sort((a,b)=>Math.abs(a+stepY/2-c)-Math.abs(b+stepY/2-c)))if(tryAll([[xL,y,1],[xR,y,1],[xL,y+stepY,1],[xR,y+stepY,1]],h,st,r.i)){done=true;break}
+        if(!done)for(const y of rows.slice().sort((a,b)=>Math.abs(a-c)-Math.abs(b-c)))if(tryAll([[xL,y,1],[xR,y,1]],h,st,r.i))break}}
+    // halls: pilasters engaged with the side walls (pairs, facing each other) on north-south runs, against the north wall on east-west runs
+    for(const r of halls){const st=STY(r);for(const[rx,ry,rw,rh]of r.rects){
+      if(rw<=rh){if(rh<8||rw<4)continue;const xa=rx,xb=rx+rw-1,hA=y=>Math.max(wallH[xa-1+y*W],wallH[xb+1+y*W])||r.H,okR=y=>solid[xa-1+y*W]===1&&solid[xb+1+y*W]===1&&fits(xa,y,1,hA(y),r.i)&&fits(xb,y,1,hA(y),r.i);
+        for(const[y]of centred(okR,ry,ry+rh-1,Math.ceil(r.H+1)+1,[1]))tryAll([[xa,y,1],[xb,y,1]],hA(y),st,r.i)}
+      else{if(rw<8)continue;const y=ry,hN=x=>wallH[x+(y-1)*W]||r.H,okC=x=>solid[x+(y-1)*W]===1&&fits(x,y,1,hN(x),r.i);
+        for(const[x,sz]of centred(okC,rx,rx+rw-1,8,rh>=5?[1,2]:[1])){const h=Math.max(hN(x),hN(x+sz-1));tryAll([[x,y,sz]],h,st,r.i)}}}}}
    // everything must stay reachable: strip the furniture out of any room that got boxed in
    {const seen=new Uint8Array(N),st=[Math.floor(SCX)+Math.floor(SCY)*W];seen[st[0]]=1;while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const j=k+d;if(j<0||j>=N||seen[j]||solid[j])continue;seen[j]=1;st.push(j)}}
     for(const r of L1R){if(BOSSM&&r.id==='great')continue;let bad=false;for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh&&!bad;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!solid[k]&&!seen[k]){bad=true;break}}
@@ -2356,7 +2404,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   if(BF&&P.swordT>0)drawSwordFx();
   if(BF)drawBossAir(vis);
   if(L1M&&drawL1Flights.front)for(const f of drawL1Flights.front)if(P.x>f.x0-.5&&P.x<f.x1+.5&&P.y>f.y0-.5&&P.y<f.y1){const near=f.pts.filter(([x])=>Math.abs(x-P.x)<1.3);if(near.length>1)drawRail(near,false)}
-  {const pj=Math.floor(P.y),pi2=Math.floor(P.x);for(let j=pj+1;j<=pj+8&&j<H;j++)for(let i=pi2-1;i<=pi2+1;i++)if(i>=0&&i<W&&solid[i+j*W]===7){const h=wallH[i+j*W]||3;if(P.y>=j+1-h-1.2)drawColumnAt(i,j)}}
+  if(colAt&&L1C.length){for(const S of L1C)if(supportBehind(S))drawSupport(S)}else{const pj=Math.floor(P.y),pi2=Math.floor(P.x);for(let j=pj+1;j<=pj+8&&j<H;j++)for(let i=pi2-1;i<=pi2+1;i++)if(i>=0&&i<W&&solid[i+j*W]===7){const h=wallH[i+j*W]||3;if(P.y>=j+1-h-1.2)drawColumnAt(i,j)}}
   if(lvl){const pk=Math.floor(P.x)+Math.floor(P.y)*W;if(lvl[pk]!==2&&!stair[pk]){const pj=Math.floor(P.y);for(let j=pj+1;j<=pj+2;j++)for(let i=Math.floor(P.x)-2;i<=Math.floor(P.x)+2;i++){if(i<0||j>=H)continue;drawRailTile(i,j,'front')}}}
   compositeWallLayer();
   // anything standing just south of a wall is in FRONT of that wall's base: re-lay the bug/character layer (and its darkness) over the wall's bottom tile
@@ -2609,7 +2657,67 @@ function drawRailTile(i,j,only){const e=Math.max(1,Math.round(TS/16)),k=i+j*W;if
      const x=X(i),y=Y(j),B=shadeAt(i+.5,j+.5),dk=(1-B)*.8,rh=TS*.55,col=`rgb(${Math.round(70*(1-dk)+8)},${Math.round(86*(1-dk)+10)},${Math.round(170*(1-dk)+22)})`,top=`rgba(150,190,255,${.25+.7*Math.max(0,B-.2)})`;
      const rail=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(L/(TS*.34)));ctx.fillStyle=col;for(let q=0;q<=n;q++){const px=x0+(x1-x0)*q/n,py=y0+(y1-y0)*q/n;ctx.fillRect(Math.round(px-e),Math.round(py-rh),e*2,Math.round(rh))}ctx.fillRect(Math.min(x0,x1)-e,Math.min(y0,y1)-rh-e,Math.abs(x1-x0)+e*2,Math.abs(y1-y0)+e*2);ctx.fillStyle=top;ctx.fillRect(Math.min(x0,x1)-e,Math.min(y0,y1)-rh-e,Math.abs(x1-x0)+e*2,e)};
      if(!only&&S)rail(x,y+TS-e,x+TS,y+TS-e);if(Nn)rail(x,y+e,x+TS,y+e);if(Wn)rail(x+e,y,x+e,y+TS);if(En)rail(x+TS-e,y,x+TS-e,y+TS)}
-function drawColumnAt(i,j){const k=i+j*W,v=solid[k];if(v!==7&&v!==4)return;const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;if(v===4&&(solid[k-1]===4||solid[k-W]===4))return;const big=v===4,cx=big?X(i+1):X(i+.5),base=big?Y(j+2)-TS*.15:yb-TS*.12,w=TS*(big?1.3:.62),H2=h*TS,a=behind(big?i+1:i+.5,big?j+2:j+1,h,big?1:.5),B=shadeAt(big?i+1:i+.5,big?j+2.2:j+1.2);
+// ---------- columns & floor supports (authored levels): one per L1C entry, drawn once at its south-west tile. Styled per room,
+// shaded per light (each strip faces its own way, so the side toward a flame or the torch is bright and the far side falls dark), top fades out.
+const SUPW={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.74,pier:.74};
+function supportBehind(S){return P.y<S.y+.2&&P.y>=S.y+S.s-S.h-1.2&&Math.abs(P.x-(S.x+S.s/2))<S.s/2+.9}
+function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,round=st==='fluted'||st==='clustered'||st==='cobble',
+    w=Math.max(u*4,Math.round(s*TS*(s>1?(st==='timber'?.8:st==='pilaster'?.6:.9):SUPW[st]||.7)/u)*u),pw=s>1?Math.min(s*TS-u*2,w+u*4):Math.min(TS-u*2,Math.round(w*1.3/u)*u),
+    H2=Math.round(S.h*TS),cx=Math.round(X(S.x+s/2)),base=Math.round(Y(S.y+s)-TS*.12),cw=pw+u*2,ch=H2+u*2,x0=cx-cw/2,y0=base+u-ch,ox=cw/2,yB=ch-u;
+  if(x0>VW+TS||x0+cw<-TS||y0>VH+TS||base<-TS)return;
+  const k=ctx.getTransform().a||1;if(!draw.supC)draw.supC=document.createElement('canvas');const oc=draw.supC,cwp=Math.ceil(cw*k),chp=Math.ceil(ch*k);if(oc.width<cwp||oc.height<chp){oc.width=Math.max(oc.width,cwp);oc.height=Math.max(oc.height,chp)}
+  const g=oc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,oc.width,oc.height);g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;
+  const Rc=(x,y,ww,hh,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(ww),Math.round(hh))},hs=n=>{let a=(S.sd+n*2654435761)>>>0;a^=a>>>15;a=Math.imul(a,2246822519)>>>0;return(a>>>0)/4294967296};
+  const L=ox-w/2,ph=Math.round(TS*(st==='timber'?.42:.3)/u)*u,top=0;
+  // ---- albedo (as if fully lit; light and dark come after)
+  if(st==='timber'){Rc(ox-pw/2,yB-ph,pw,ph,'#2c3149');Rc(ox-pw/2,yB-ph,pw,u,'#444a66');Rc(ox-pw/2,yB-u,pw,u,'#161a2b');
+    Rc(L,top,w,yB-ph,'#4e3020');for(let q=0;q*u*2<w;q++){if(hs(q)<.45)Rc(L+q*u*2+u,top,u,yB-ph,'#3c2416')}Rc(L,top,u,yB-ph,'#62402a');Rc(L+w-u,top,u,yB-ph,'#2e1a10');
+    for(let y=yB-ph-Math.round(TS*.5);y>top;y-=Math.round(TS*1.25)){Rc(L-u,y,w+u*2,u*2,'#2a2a36');Rc(L-u,y,w+u*2,u,'#4c4c5c');Rc(L+u,y+Math.round(u*.5),u,u,'#6a6a7a');Rc(L+w-u*2,y+Math.round(u*.5),u,u,'#6a6a7a')}}
+  else if(st==='masonry'){Rc(ox-pw/2,yB-ph,pw,ph,'#24275a');Rc(ox-pw/2,yB-ph,pw,u,'#3a3f80');
+    const tones=['#2a2d62','#30346c','#262958','#353a74','#2c3066'];let y=yB-ph,row=0;while(y>top){const bh=Math.round(TS*(.34+hs(row*7)*.22)/u)*u,yy=Math.max(top,y-bh);let x=L,col=0;const jl=hs(row*3+1)<.5?u:0,jr=hs(row*3+2)<.5?u:0;
+      while(x<L+w){const bw=Math.min(L+w-x,Math.round(TS*(.3+hs(row*31+col*5)*.35)/u)*u||u);Rc(x,yy,bw,y-yy,tones[Math.floor(hs(row*13+col*17)*tones.length)]);Rc(x,yy,bw,u,'#3c4182');Rc(x+bw-u,yy,u,y-yy,'#15173a');x+=bw;col++}
+      Rc(L,y-u,w,u,'#15173a');if(jl)g.clearRect(L,yy,jl,y-yy);if(jr)g.clearRect(L+w-jr,yy,jr,y-yy);y=yy;row++}}
+  else if(round){// drums: a round plinth (curved front, oval top) and a shaft whose foot follows the curve; rings and courses bend round it too
+    const eP=Math.max(u,Math.round(pw*.17/u)*u),eS=Math.max(u,Math.round(w*.17/u)*u),yPt=yB-ph,yPb=yB-eP,cur=x=>eS*Math.sqrt(Math.max(0,1-((x-ox)/(w/2))**2)),
+      PC=st==='cobble'?['#272a52','#3c4070','#181a3a']:st==='clustered'?['#2c3068','#5a60aa','#1a1d48']:['#2a2e6a','#5a60b0','#181b44'];
+    g.fillStyle=PC[0];g.beginPath();g.rect(ox-pw/2,yPt,pw,yPb-yPt);g.ellipse(ox,yPb,pw/2,eP,0,0,6.283);g.fill();
+    g.fillStyle=PC[2];g.beginPath();g.ellipse(ox,yPb,pw/2,eP,0,0,Math.PI);g.ellipse(ox,yPb-u,pw/2,eP,0,Math.PI,0,true);g.fill();
+    g.fillStyle=PC[1];g.beginPath();g.ellipse(ox,yPt,pw/2,eP,0,0,6.283);g.fill();g.fillStyle=PC[0];g.beginPath();g.ellipse(ox,yPt+u,pw/2-u,eP-u,0,0,6.283);g.fill();
+    g.save();g.beginPath();g.rect(L,top,w,yPt-top);g.ellipse(ox,yPt,w/2,eS,0,0,6.283);g.clip();const yb2=yPt+eS,arc=(y,c,lw)=>{g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.ellipse(ox,y,w/2+u,eS,0,0,Math.PI);g.stroke()};
+    if(st==='cobble'){Rc(L,top,w,yb2-top,'#1c1e40');const sz=Math.max(u*3,Math.round(TS*.2/u)*u);let row=0;for(let y=yb2-sz;y>top-sz*2;y-=sz-u){const off=row&1?sz/2:0;for(let x=L-off;x<L+w;x+=sz){const t2=hs(row*19+Math.round(x)),c=t2<.2?'#33404c':t2<.6?'#2e3160':'#383c6e',xa=Math.max(L,x+u),xb=Math.min(L+w,x+sz-u);if(xb<=xa)continue;const yy=Math.round(y+cur((xa+xb)/2)-eS);Rc(xa,yy+u,xb-xa,sz-u*2,c);Rc(xa,yy+u,xb-xa,u,'#4a4f86')}row++}}
+    else if(st==='clustered'){Rc(L,top,w,yb2-top,'#2a2e62');const n=s>1?5:3,sw=w/n;for(let q=0;q<n;q++){const sx=L+q*sw,ww=Math.round(sw);Rc(sx+u,top,ww-u*2,yb2-top,'#3c4182');Rc(sx+Math.round(ww/2)-u,top,u,yb2-top,'#5056a0');Rc(sx,top,u,yb2-top,'#1c1f4a')}
+      arc(yPt-u*2,'#2c3070',u*3);arc(yPt-u*3,'#5a60aa',u);for(let y=yPt-Math.round(TS*1.4);y>top;y-=Math.round(TS*1.7)){arc(y,'#2c3070',u*2);arc(y-u,'#5a60aa',u)}}
+    else{Rc(L,top,w,yb2-top,'#30346e');const fw=Math.max(u*2,Math.round(w/(s>1?11:6)/u)*u);for(let x=L+fw/2;x<L+w-u;x+=fw){Rc(x,top,u,yb2-top,'#1c1f4c');Rc(x+u,top,u,yb2-top,'#41479a')}
+      arc(yPt-u,'#3a3f86',u*3);arc(yPt-u*2,'#5a60b0',u)}
+    g.restore()}
+  else{// pier / pilaster: dressed ashlar, chamfered edges; pilasters get a sunk panel
+    Rc(ox-pw/2,yB-ph,pw,ph,'#262a62');Rc(ox-pw/2,yB-ph,pw,u,'#5a60b0');Rc(ox-pw/2+u,yB-ph+u*2,pw-u*2,u,'#1a1d48');
+    Rc(L,top,w,yB-ph,'#363a7c');const bh=Math.round(TS*.36/u)*u,jw=Math.round(TS*(s>1?.62:.42)/u)*u,PT=['#363a7c','#3b4086','#313574','#393d80'];let row=0;for(let y=yB-ph;y>top;y-=bh,row++){const yy=Math.max(top,y-bh),o2=row&1?Math.round(jw/2):0;let q=0;for(let x=L-o2;x<L+w;x+=jw,q++){const xa=Math.max(L,x),xb=Math.min(L+w,x+jw);Rc(xa,yy,xb-xa,y-yy,PT[Math.floor(hs(row*29+q*7)*4)]);Rc(xa,yy,xb-xa,u,'#474d98');if(x>L)Rc(x,yy,u,y-yy,'#14163a')}Rc(L,y-u,w,u,'#14163a')}
+    if(st==='pilaster'){Rc(L+u*2,top,w-u*4,yB-ph-u*3,'#262a62');Rc(L+u*2,top,u,yB-ph-u*3,'#1a1d48');Rc(L+w-u*3,top,u,yB-ph-u*3,'#3c4288')}
+    Rc(L,top,u*2,yB-ph,'#4c52a2');Rc(L+w-u*2,top,u*2,yB-ph,'#1c1f4a')}
+  // ---- light: every strip x band gets its own facing, so it takes the torch and each flame by direction and distance (lights sit low; the shaft darkens upward)
+  {const lights=[];for(const[lx,ly,r,i,c,cl]of lastLs){let rgb=null;if(c&&c[0]==='2'){const p=c.split(',');rgb=[+p[0],+p[1],+p[2]]}lights.push([lx,ly,r,i,rgb,cl])}
+   const sx0=S.x+s/2,hw=w/2,cs=u*2,rs=u*2;g.globalCompositeOperation='source-atop';
+   for(let yc=0;yc<ch;yc+=rs){const z=Math.max(0,(yB-(yc+rs/2))/TS);
+     for(let xc=0;xc<cw;xc+=cs){const lx=xc+cs/2-ox,inShaft=Math.abs(lx)<=hw,sxn=Math.max(-1,Math.min(1,lx/(inShaft?hw:pw/2)));let nx,ny;
+       if(round&&inShaft){nx=sxn;ny=Math.sqrt(Math.max(0,1-sxn*sxn))}else if(Math.abs(lx)>(inShaft?hw:pw/2)-u*1.5){nx=Math.sign(lx)*.7;ny=.7}else{nx=0;ny=1}
+       const px=sx0+lx/TS,py=round&&inShaft?S.y+s/2+ny*hw/TS:S.y+s;let B=.16,wr=0,wg=0,wb=0,ws=0,sp=0;const rnd2=round&&inShaft,spec=(dx,dy,f)=>{if(!rnd2||f<=0)return;const l=Math.hypot(dx,dy)||1,hx=dx/l,hy=dy/l+1,hl=Math.hypot(hx,hy)||1;sp+=f*Math.pow(Math.max(0,(nx*hx+ny*hy)/hl),14)};
+       // the faces are seen from the south, so light is judged from a point a tile toward the viewer: a torch level with a face still reaches it
+       {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.hypot(dx,dy,dz)||1,f=Math.pow(Math.max(0,1-d/9.5),1.8);if(f>0){B+=f*1.5*(.22+.98*Math.max(0,(nx*dx+ny*(dy+1))/Math.hypot(dx,dy+1,dz)));spec(dx,dy+1,f*1.6)}}
+       for(const[lx2,ly2,r,i,rgb,cl]of lights){if(cl&&(px<cl.x0||px>cl.x1||py<cl.y0||py>cl.y1))continue;const dx=lx2-px,dy=ly2-py,dz=.5-z,d=Math.hypot(dx,dy,dz)||1;if(d>=r*1.6)continue;
+         const dir=.22+.98*Math.max(0,(nx*dx+ny*(dy+1))/Math.hypot(dx,dy+1,dz));if(d<r){B+=i*1.3*(1-d/r)*dir;spec(dx,dy+1,i*(1-d/r))}if(rgb){const w2=i*(1-d/(r*1.6))*dir;wr+=rgb[0]*w2;wg+=rgb[1]*w2;wb+=rgb[2]*w2;ws+=w2}}
+       if(rnd2)B*=.4+.6*Math.pow(ny,.6);B=Math.min(1,B);g.fillStyle=`rgba(0,1,6,${((1-B)*.88).toFixed(3)})`;g.fillRect(xc,yc,cs,rs);
+       if(ws>.02){g.fillStyle=`rgba(${Math.round(wr/ws)},${Math.round(wg/ws)},${Math.round(wb/ws)},${Math.min(.34,ws*.22).toFixed(3)})`;g.fillRect(xc,yc,cs,rs)}
+       if(sp>.03){g.fillStyle=ws>.02?`rgba(255,175,110,${Math.min(.26,sp*.35).toFixed(3)})`:`rgba(170,180,255,${Math.min(.4,sp*.55).toFixed(3)})`;g.fillRect(xc,yc,cs,rs)}}}}
+  // ---- the top fades out (stepped, like the rest of the pixel light), so the cap is never seen
+  g.globalCompositeOperation='destination-out';{const fz=H2*.45;for(let y=0;y<fz;y+=u*2){g.fillStyle=`rgba(0,0,0,${Math.min(1,1-(y+u)/fz).toFixed(3)})`;g.fillRect(0,y,cw,u*2)}}
+  // ---- standing behind it: the stone thins out round you in the same dither as the walls
+  if(supportBehind(S)){if(!draw.dpats){draw.dpats=[.25,.5,.75].map(d=>{const c=document.createElement('canvas');c.width=c.height=4;const q2=c.getContext('2d');q2.fillStyle='#000';for(let q=0;q<16;q++)if(BAY[q]<d*16)q2.fillRect(q%4,q>>2,1,1);return c})}
+    const pats=draw.dpats.map(c=>{const p=g.createPattern(c,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,0,0]))}catch(e){}return p}),hx=X(P.x)-x0,hy=Y(P.y)-TS*.7-y0,R0=TS*1.9;
+    for(const[f,pi]of[[1,0],[.8,1],[.6,2]]){g.fillStyle=pats[pi];g.beginPath();g.arc(hx,hy,R0*f,0,6.283);g.fill()}}
+  g.globalCompositeOperation='source-over';
+  ctx.save();ctx.fillStyle='rgba(0,0,10,.45)';ctx.beginPath();ctx.ellipse(cx,base,pw*.62,Math.max(u*2,pw*.2),0,0,6.283);ctx.fill();ctx.imageSmoothingEnabled=false;ctx.drawImage(oc,0,0,cwp,chp,x0,y0,cwp/k,chp/k);ctx.restore()}
+function drawColumnAt(i,j){const k=i+j*W,v=solid[k];if(v===7&&colAt&&colAt[k]>=0){const S=L1C[colAt[k]];if(i===S.x&&j===S.y+S.s-1)drawSupport(S);return}if(v!==7&&v!==4)return;const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;if(v===4&&(solid[k-1]===4||solid[k-W]===4))return;const big=v===4,cx=big?X(i+1):X(i+.5),base=big?Y(j+2)-TS*.15:yb-TS*.12,w=TS*(big?1.3:.62),H2=h*TS,a=behind(big?i+1:i+.5,big?j+2:j+1,h,big?1:.5),B=shadeAt(big?i+1:i+.5,big?j+2.2:j+1.2);
       ctx.globalAlpha=a;ctx.fillStyle='rgba(0,0,10,.45)';ctx.beginPath();ctx.ellipse(cx,base,w*.75,w*.25,0,0,6.283);ctx.fill();
       const g=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'#121230');g.addColorStop(.35,'#30336e');g.addColorStop(.6,'#24275a');g.addColorStop(1,'#0c0c24');ctx.fillStyle=g;ctx.fillRect(cx-w/2,base-H2,w,H2);
       ctx.strokeStyle='rgba(10,12,40,.6)';ctx.lineWidth=1;ctx.beginPath();for(const f of[-.25,0,.25]){ctx.moveTo(cx+w*f,base-H2+TS*.3);ctx.lineTo(cx+w*f,base-TS*.3)}ctx.stroke();
