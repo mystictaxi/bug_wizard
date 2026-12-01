@@ -293,6 +293,7 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 - [ ] Candlelit mode balance (fewer bugs, cheaper candle hits)
 - [ ] Castle environments beyond the keep (gardens, flooded dungeon)
 - [ ] Co-op
+- [ ] Save and load system
 
 **Known issues**
 
