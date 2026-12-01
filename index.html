@@ -2566,10 +2566,10 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
     const px=Math.round(X(P.x)),fy=Math.round(Y(P.y)+u*6)+hop,by=fy+bob-u*2;
     ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(px,Math.round(Y(P.y)+u*6),u*6,u*2,0,0,6.283);ctx.fill();
     // the gun is always held like a rifle, out and ready: at rest it points the way he faces at a low-ready tilt; firing, it follows the aim
-    const HOLD=pose==='carry'?[.8,-.8,Math.PI-.3,.3][F]:P.aim;P._hold=HOLD;
+    const HOLD=pose==='carry'?[.45,-.45,Math.PI-.3,.3][F]:P.aim;P._hold=HOLD;
     const flap=moving?Math.round(Math.sin(P.walkPh*Math.PI)*1):0;
     const gun=()=>{if(CANDLE()){kit();return}const carry=pose==='carry',a=HOLD+(carry?Math.sin(t*2)*.03:0),c=Math.cos(a),sn=Math.sin(a)*.6,rec=FIRE?rnd(-.6,.6)*u:0,hx=px+c*u*6+rec,hy=by-u*9+sn*u*3+rec+(carry?bob*.5:0);// 3/4 view: pointing toward or away from us, it foreshortens// held out from the body so it reads apart from the cloak// held out from the body so it reads apart from the cloak
-      P._pilot=[hx+c*u*11,hy+sn*u*11];ctx.lineCap='butt';ctx.strokeStyle=C.pipe;ctx.lineWidth=u*2.2;ctx.beginPath();ctx.moveTo(hx-c*u*3,hy-sn*u*3);ctx.lineTo(hx+c*u*9,hy+sn*u*9);ctx.stroke();ctx.strokeStyle=C.pipeL;ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(hx-c*u*3,hy-sn*u*3-u*.5);ctx.lineTo(hx+c*u*9,hy+sn*u*9-u*.5);ctx.stroke();ctx.strokeStyle=C.band;ctx.lineWidth=u*2.8;ctx.beginPath();ctx.moveTo(hx+c*u*7,hy+sn*u*7);ctx.lineTo(hx+c*u*8,hy+sn*u*8);ctx.stroke();// a torch head on the end: an iron collar holding a bundle of oil-soaked, charred wrapping; the tank's fuel drives the fire out through it
+      P._pilot=[hx+c*u*11,hy+sn*u*11];ctx.lineCap='butt';ctx.strokeStyle=C.pipe;ctx.lineWidth=u*2.2;ctx.beginPath();ctx.moveTo(hx-c*u*3,hy-sn*u*3);ctx.lineTo(hx+c*u*9,hy+sn*u*9);ctx.stroke();ctx.strokeStyle=C.pipeL;ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(hx-c*u*3,hy-sn*u*3-u*.5);ctx.lineTo(hx+c*u*9,hy+sn*u*9-u*.5);ctx.stroke();ctx.strokeStyle='#1e140e';ctx.beginPath();ctx.moveTo(hx-c*u*3,hy-sn*u*3+u*.9);ctx.lineTo(hx+c*u*9,hy+sn*u*9+u*.9);ctx.stroke();ctx.strokeStyle=C.band;ctx.lineWidth=u*2.8;ctx.beginPath();ctx.moveTo(hx+c*u*7,hy+sn*u*7);ctx.lineTo(hx+c*u*8,hy+sn*u*8);ctx.stroke();// a torch head on the end: an iron collar holding a bundle of oil-soaked, charred wrapping; the tank's fuel drives the fire out through it
       {const seg=(a0,a1,w,col)=>{ctx.strokeStyle=col;ctx.lineWidth=u*w;ctx.beginPath();ctx.moveTo(hx+c*u*a0,hy+sn*u*a0);ctx.lineTo(hx+c*u*a1,hy+sn*u*a1);ctx.stroke()};
        seg(8.6,9.4,3,'#2a2a32');seg(9.4,12.2,3.6,'#5a4a34');seg(9.4,12.2,1,'#6a5a40');seg(10.2,10.7,3.8,'#2a2018');seg(11.3,11.8,3.8,'#2a2018');seg(11.9,12.4,3.2,'#3a1a10')}R(hx-u*1.5,hy-u*1.5,u*3,u*3,C.d);R(hx+c*u*4-u,hy+sn*u*4-u,u*2,u*2,C.d);
       if(jets.length){ctx.save();ctx.globalCompositeOperation='lighter';R(hx+c*u*12-u,hy+sn*u*12-u,u*2,u*2,'#ffb040');ctx.restore()}};
@@ -2577,8 +2577,8 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
       R(sx-u*3,sy-u*4,u*6,u*6,brk?'#3a3f58':'#3b4b9a');R(sx-u*2,sy+u*2,u*4,u*2,brk?'#3a3f58':'#3b4b9a');R(sx-u,sy+u*4,u*2,u,brk?'#3a3f58':'#3b4b9a');R(sx-u*3,sy-u*4,u*6,u,'#c9a14a');R(sx-u*3,sy-u*4,u,u*6,'#c9a14a');R(sx+u*2,sy-u*4,u,u*6,'#8a6a2a');R(sx-u,sy-u*2,u*2,u*2,'#e8d8a0');R(sx-u*2,sy-u*3,u,u*2,'#6a7ed8');ctx.globalAlpha=1;
       if(!(P.swordT>0)){const hx=px-c*u*5,hy=by-u*9-sn*u*2;R(hx,hy-u*9,u,u*8,'#d8dde4');R(hx+u,hy-u*9,u,u*8,'#9aa4b4');R(hx-u,hy-u,u*4,u,'#c9a14a');R(hx,hy,u*2,u*2,'#5a3a2a')}};
     const back=Math.sin(HOLD)<-.2;if(back)gun();
-    // cloak + tank peeking above the shoulders when seen from the front
-    if(F===0){R(px-u*6,by-u*14,u*12,u*9,C.ckD);R(px-u*7,by-u*8,u*2,u*4+flap*u,C.ck);R(px+u*5,by-u*8,u*2,u*4-flap*u,C.ck);R(px-u*4,by-u*18,u*8,u*3,C.tankD);R(px-u*3,by-u*18,u*6,u,C.tankL)}
+    // from the front the top of the tank peeks over his shoulders
+    if(F===0){R(px-u*4,by-u*18,u*8,u*3,C.tankD);R(px-u*3,by-u*18,u*6,u,C.tankL)}
     
     const toes=[];// legs, the survivors' way: straight legs from the hip, boots lift one step at a time from the front, legs scissor in profile
     {const hipY=by-u*5,ST=[2,1,0,-1,-2,-1,0,1],s1=moving&&!FIRE?ST[f8]:0;
@@ -2592,7 +2592,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
      for(let r=0;r<rows;r++){const y=top+r*u,k=r/(rows-1);
        if(!fr){const hw=WIZ_SHORT?5+Math.round(k*2):5+Math.round(k*k*3.4),sx=Math.round(swy*k*k*1.6)*u;R(px-hw*u+sx,y,hw*2*u,u,C.b);R(px-hw*u+sx,y,u,u,C.d);R(px+(hw-1)*u+sx,y,u,u,C.d)}
        else{const back=WIZ_SHORT?4+Math.round(k*2.4+k*k*trl*4):4+Math.round(k*3.4+k*k*trl*3.5+Math.max(0,k-.75)*12),fw=WIZ_SHORT?4:4+(k>.85?1:0);Rx(-back,y,back+fw,1,C.b);Rx(-back,y,2,1,C.d)}}
-     if(F===0){R(px,top+u*2,u,u*(rows-2),C.d);R(px-u*5,top,u*10,u,C.l)}
+     if(F===0){R(px-u,top+u*3,u*2,u*(rows-3),C.d);R(px-u*5,top,u*10,u,C.l)}// a plain open front
      else if(F===1){R(px,top+u*3,u,u*(rows-3),C.d);for(const q of[-4,3])R(px+q*u,top+u*6,u,u*(rows-6),C.d)}
      else{Rx(-4,top,8,1,C.l);Rx(-2,top+u*6,1,rows-6,C.d);Rx(1,top+u*2,1,rows-2,C.d);Rx(3,top,1,rows,C.d);Rx(-5,top+u*8,1,rows-8,C.d)}
      // the hem is a ring on the floor seen from above: its sides sit high, the near middle comes down toward us
@@ -2607,14 +2607,14 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
       else{const back=10+Math.round(trl*3.5);ell(-back,5,(q,y,d)=>{Rx(q,y,1,d,C.b);if(d&&(q+flap+40)%3===0)Rx(q,y+(d-1)*u,1,1,C.d);Rx(q,y+d*u,1,1,C.d)})}}
      // boot toes peek out under the near edge of the hem (from behind, the cloak hides them); a lifted foot is under the cloth
      if(F!==1)for(const[x]of toes){R(x,fy+u*(fr?1:2),u*4,u,'#1a2620');R(x+u,fy+u*(fr?1:2),u*2,u,'#2c3a32')}}
-     // straps over the chest, and from the front the top of the tank shows over his shoulder
-     if(F===0){R(px-u*4,top+u,u*2,u*6,C.band);R(px+u*2,top+u,u*2,u*6,C.band);R(px-u*5,top+u*6,u*10,u,C.band);for(let q=-4;q<=4;q+=2)R(px+q*u,top+u*6,u,u,C.rv)}
+     // one belt with a buckle, nothing else on the chest
+     if(F===0){R(px-u*5,top+u*6,u*10,u,C.band);R(px-u,top+u*6,u*2,u,C.rv)}
      // the tank on his back
      if(F===1){R(px-u*5,by-u*19,u*10,u*13,C.tank);R(px-u*5,by-u*19,u*10,u,C.tankL);R(px-u*5,by-u*7,u*10,u,C.tankD);R(px-u*4,by-u*17,u,u*8,C.tankL);R(px,by-u*19,u,u*13,C.tankD);R(px-u*5,by-u*13,u*10,u,C.band);R(px-u*7,by-u*15,u*2,u*8,C.band);R(px+u*5,by-u*15,u*2,u*8,C.band);R(px-u,by-u*21,u*2,u*2,C.pipe)}
      if(fr){Rx(-10,by-u*19,6,12,C.tank);Rx(-10,by-u*19,6,1,C.tankL);Rx(-10,by-u*8,6,1,C.tankD);Rx(-10,by-u*13,6,1,C.band);Rx(-9,by-u*17,1,7,C.tankL);Rx(-4,by-u*17,2,1,C.band);Rx(-8,by-u*21,2,2,C.pipe)}}
     // breathing hose from the mask's filter to the tank on his back: ribbed rubber, under the arms
     {const HO='#34343c',HL='#62626c',dir=F===3?1:-1,H=pts=>pts.forEach(([x,y],i)=>{const xx=F>=2&&dir<0?-(x+2):x;R(px+xx*u,by+y*u,u*2,u*2,i%2?HL:HO)});
-     if(F===0)H([[-1,-13],[-2,-12],[-3,-11],[-4,-11],[-5,-12],[-6,-13]]);
+     if(F===0)H([[-1,-13],[-2,-12],[-3,-12],[-4,-12],[-5,-12]]);
      else if(F===1)H([[0,-21],[1,-22],[2,-22],[3,-21],[4,-20],[5,-19],[5,-17]]);
      else H([[5,-13],[4,-12],[3,-11],[2,-11],[1,-11],[0,-11],[-1,-11],[-2,-12],[-3,-13],[-4,-14]])}
     // arms swing opposite the legs
