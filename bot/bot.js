@@ -88,20 +88,28 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     const burnAt=(x,y,r)=>{if(D(x,y,P.x,P.y)<(r||2)){P.aim=Math.atan2(y-P.y,x-P.x);E.setBurn(true);return[0,0]}return goTo(x,y,(r||2)-.4)};
     const near=(arr)=>{let b=null,bd=1e9;for(const q of arr){const d=D(q.x,q.y,P.x,P.y);if(d<bd){bd=d;b=q}}return b};
     if(BF.state==='quiet'&&sacs.length){if(st.mode!=='boss-wake')log('burning a sac to wake it');st.mode='boss-wake';return want(burnAt(sacs[0].x,sacs[0].y))}
-    if(c&&!c.segs.some(q=>q.hidden)){const h=c.segs[0];
-      // its lunge is telegraphed: step off the line, and stay out of its face
-      if(c.atk&&c.atk.ph!=='rec'){const ca=Math.cos(c.atk.a),sa=Math.sin(c.atk.a),rx=P.x-h.x,ry=P.y-h.y,along=rx*ca+ry*sa,perp=rx*-sa+ry*ca;if(along>-1&&along<6.5&&Math.abs(perp)<2.6){const sd=perp>=0?1:-1;let vx=-sa*sd,vy=ca*sd;if(!walkable(P.x+vx*.9,P.y+vy*.9,P.x,P.y)){vx=-vx;vy=-vy}st.mode='boss-dodge';return want([vx,vy])}}
-      if(!(c.stunT>0)&&D(h.x,h.y,P.x,P.y)<2.6){st.mode='boss-back';return want(steer(P.x-h.x,P.y-h.y))}
-      {const tl=c.segs[c.segs.length-1];if(c.tail&&c.tail.ph==='wind'&&D(tl.x,tl.y,P.x,P.y)<3.6){st.mode='boss-tail';return want(steer(P.x-tl.x,P.y-tl.y))}}
-      // drop: the head is close to a chandelier (the body follows it under), or the body is under it now
-      for(const ch of BF.chand){if(ch.state!=='up')continue;const hd=D(h.x,h.y,ch.x,ch.y),body=c.segs.some(q=>D(q.x,q.y,ch.x,ch.y)<1.3);if((hd<3.2||body)&&D(ch.bx,ch.by,P.x,P.y)<2.3){if(st.mode!=='boss-rope')log(`burning a rope (${hd<3.2?'head':'body'} near)`);st.mode='boss-rope';P.aim=Math.atan2(ch.by-P.y,ch.bx-P.x);E.setBurn(true);return want([0,0])}}
-      // stunned or bare: go hit the flesh
-      if(c.stunT>0||c.throes){const f=c.segs.filter(q=>q.flesh&&!q.hidden).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(f&&c.stunT>0){st.mode='boss-hit';const d=D(f.x,f.y,P.x,P.y);if(d>2.2)return want(goTo(f.x,f.y,1.8));P.aim=Math.atan2(f.y-P.y,f.x-P.x);E.setBurn(true);return want([0,0])}}
-      // the millipedes have turned: burn a sac to scatter them (and pull the centipede)
-      if(BF.mode==='attack'&&sacs.length&&BF.scatterT<=0){const sc=near(sacs);if(sc&&D(sc.x,sc.y,P.x,P.y)<16){st.mode='boss-sac';return want(burnAt(sc.x,sc.y))}}
-      // wait at the bracket of a chandelier near the centipede, not right under it
-      const up=BF.chand.filter(q=>q.state==='up');if(up.length){let best=null,bs=1e9;for(const ch of up){const s2=D(ch.bx,ch.by,P.x,P.y)*.6+D(h.x,h.y,ch.x,ch.y)*.4;if(s2<bs){bs=s2;best=ch}}
-        const d=D(best.bx,best.by,P.x,P.y);if(d>1.7&&D(h.x,h.y,P.x,P.y)>3){st.mode='boss-wait';return want(goTo(best.bx+(best.bx<best.x?.6:-.6),best.by,.8))}}}
+    if(c&&!c.segs.some(q=>q.hidden)){const h=c.segs[0],tl=c.segs[c.segs.length-1],dH=D(h.x,h.y,P.x,P.y),hv=[Math.cos(c.heading),Math.sin(c.heading)];
+      // stunned: go and burn the bare flesh (the millipedes run from you meanwhile)
+      if(c.stunT>0){const f=c.segs.filter(q=>q.flesh&&!q.hidden).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(f){st.mode='boss-hit';const d=D(f.x,f.y,P.x,P.y);if(d>2.3)return want(goTo(f.x,f.y,2));P.aim=Math.atan2(f.y-P.y,f.x-P.x);E.setBurn(true);return want([0,0])}}
+      // its lunge is telegraphed: commit to one side (flipping sides each frame just jitters in place), the open one
+      if(c.atk&&c.atk.ph!=='rec'){const A=c.atk,ca=Math.cos(A.a),sa=Math.sin(A.a),rx=P.x-h.x,ry=P.y-h.y,along=rx*ca+ry*sa,perp=rx*-sa+ry*ca;if(along>-1.5&&along<7.5&&Math.abs(perp)<3.4){
+        if(A.bsd==null){const open=sd=>{let n=0;for(const d of[1,2,3])if(walkable(P.x-sa*sd*d,P.y+ca*sd*d,P.x,P.y))n++;return n};const s0=perp>=0?1:-1;A.bsd=open(s0)>=open(-s0)?s0:-s0}
+        const sd=A.bsd;st.mode='boss-dodge';return want(steer(-sa*sd-ca*.25,ca*sd-sa*.25))}}
+      if(c.tail&&c.tail.ph==='wind'&&D(tl.x,tl.y,P.x,P.y)<4.2){st.mode='boss-tail';return want(steer(P.x-tl.x,P.y-tl.y))}
+      // drop a chandelier: the head is coming in under it (the body trails through for a few seconds) or the body is under it now, and I'm at its rope
+      for(const ch of BF.chand){if(ch.state!=='up')continue;const hd=D(h.x,h.y,ch.x,ch.y),toward=(ch.x-h.x)*hv[0]+(ch.y-h.y)*hv[1]>0,body=c.segs.some(q=>D(q.x,q.y,ch.x,ch.y)<1.6);
+        if(((hd<5.5&&toward)||body)&&D(ch.bx,ch.by,P.x,P.y)<2.4){if(st.mode!=='boss-rope')log(`burning a rope (${body?'body under':'head coming'})`);st.mode='boss-rope';P.aim=Math.atan2(ch.by-P.y,ch.bx-P.x);E.setBurn(true);return want([0,0])}}
+      // the millipedes have turned: burn a sac to scatter them, if one's close and the boss isn't
+      if(BF.mode==='attack'&&sacs.length&&BF.scatterT<=0){const sc=near(sacs);if(sc&&D(sc.x,sc.y,P.x,P.y)<9&&D(sc.x,sc.y,h.x,h.y)>5){st.mode='boss-sac';return want(burnAt(sc.x,sc.y))}}
+      // keep out of its reach
+      if(dH<6){st.mode='boss-away';return want(steer(P.x-h.x,P.y-h.y))}
+      // a crowd of millipedes on me: bomb it, and back off from its middle
+      {let cx=0,cy=0,cn=0;for(const m of E.mites){if(m.dead)continue;const d=D(m.x,m.y,P.x,P.y);if(d<3){cx+=m.x;cy+=m.y;cn++}}
+        if(cn>=10&&E.charges>0&&!E.bombs.length){E.dropBomb();st.bombT=E.t}
+        if(cn>=6){cx/=cn;cy/=cn;st.mode='boss-crowd';return want(steer(P.x-cx,P.y-cy))}}
+      // wait at a rope it will come through: a bracket well clear of the head, nearest me
+      const up=BF.chand.filter(q=>q.state==='up');if(up.length){let best=null,bs=1e9;for(const ch of up){const dB=D(ch.bx,ch.by,h.x,h.y),s2=D(ch.bx,ch.by,P.x,P.y)+(dB<6?(6-dB)*4:0);if(s2<bs){bs=s2;best=ch}}
+        if(D(best.bx,best.by,P.x,P.y)>1.6){st.mode='boss-wait';return want(goTo(best.bx+(best.bx<best.x?.6:-.6),best.by,.8))}}}
     else if(BF.state==='fight'&&sacs.length&&BF.mode==='attack'){const sc=near(sacs);if(sc){st.mode='boss-sac';return want(burnAt(sc.x,sc.y))}}}
   const B=bugs(),act=E.nests.filter(n=>n.state==='active'),hpF=P.hp/P.max;
   if(act[0]!==st.lastAct){if(act[0])log(`zone woke (${act[0].key}${act[0].isQueen?', big one':''})`);st.lastAct=act[0]}
