@@ -29,6 +29,12 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 - **See-through:** walls in front of the player dither away in a soft circle; edges keep their color.
 - **One light model for everything that stands up** (walls, columns, banisters, furniture, the supply station): the same darkness veil and flame warmth from `wallLight` at the piece's own foot and height (`propTone` for direct draws). Materials that aren't the walls' blue stone (wood, iron, cloth) take a cold blue cast that flame warmth burns off.
 - **Rim light, like the player:** every prop goes through `rimLight`: a one-pixel rim in the light's colour on the edges that face the strongest light, and a dark silhouette when the light is behind it. A multi-tile piece is lit as one shape (no seams). New props must call it; don't hand-roll shading.
+- **Projection (every prop, every builder):** Link to the Past oblique. The camera faces due north, square on; ground and height both draw 1:1 (a tile of depth = a tile on screen, a tile of height = a tile up). So:
+    - A prop's top shows at its real depth, lifted by its height: a crate 11 deep and 9 high shows an 11-row lid above a 9-row front.
+    - Round things are round: a barrel head, a column's foot and tiers, a chandelier ring, a round shadow or puddle is a circle (`TOP_DEPTH = 1`), never a flat oval.
+    - You see tops and south faces; never north faces, and east/west faces only as edges. Nothing is tilted toward the light or the camera; light does the modelling.
+    - Things on a wall are seen straight on; what sticks out shows only its top, at real depth (a window's sill is a flat band the width of the opening).
+    - Characters (the player, bugs) are sprites with their own conventions and keep their flat contact shadows.
 - **Depth rule (3/4 view):** a thing on the ground is drawn in the wall pass at its own row, so walls behind it go under it and walls in front cover it. A point inside a wall tile stands on that wall's south face, in front of it. Queue things with `depthQueue`; don't add one-off "draw over the wall" patches.
 - **Spill rule:** a sprite wider than its body (flame tongues) is hidden only by what stands in front of its body: a wall run across its column or a flight's masonry it is behind. Its tongues beside a pier or a flight's edge stay in front.
 - **Flame on a wall:** the stream splashes against the face it hits, spreading and climbing it.

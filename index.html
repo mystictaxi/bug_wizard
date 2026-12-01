@@ -737,10 +737,10 @@ function chandTick(list,dt,canHint,onDrop){for(const ch of list){ch.sw+=dt;if(ch
     else if(ch.state==='burn'){ch.t+=dt;if(Math.random()<dt*20)parts.push({x:ch.bx+rnd(-.1,.1),y:ch.by-.1,vx:rnd(-.3,.3),vy:-rnd(.3,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.08});if(ch.t>=.8){ch.state='fall';ch.vz=4}}
     else if(ch.state==='fall'){ch.vz+=36*dt;ch.z-=ch.vz*dt;if(ch.z<=0){ch.z=0;onDrop(ch)}}}}
 function drawChandFloor(list,vis,u){for(const ch of list){if(!vis(ch.x,ch.y,3))continue;const x=X(ch.x),y=Y(ch.y);
-    if(ch.state==='down'){ctx.strokeStyle='#2a2630';ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();ctx.strokeStyle='#4a4450';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,y-u,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();
+    if(ch.state==='down'){ctx.strokeStyle='#2a2630';ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y,TS*1.15,TS*1.15*TOP_DEPTH,.15,0,6.283);ctx.stroke();ctx.strokeStyle='#4a4450';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,y-u,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();
       const ag=t-(ch.downT||-99);for(let q=0;q<6;q++){const a=q/6*6.283+.4,cx2=x+Math.cos(a)*TS*1.2,cy2=y+Math.sin(a)*TS*.6;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2),Math.round(cy2),u*3,u);
         if(ag<2.2-q*.15&&(!ch.lit||ch.lit[q*2])){ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2+u),Math.round(cy2-u*2-(Math.random()<.3?u:0)),u*2,u*2)}else if(ag<3.4&&Math.random()<.15)parts.push({x:ch.x+Math.cos(a)*1.2,y:ch.y+Math.sin(a)*.6,vx:rnd(-.1,.1),vy:-rnd(.3,.6),life:.8,c:'#5a5a64',s:.07})}continue}
-    const sh=Math.max(.15,.5-ch.z*.08);ctx.fillStyle=`rgba(0,0,8,${sh})`;ctx.beginPath();ctx.ellipse(x,y,TS*(.6+ch.z*.05),TS*.3,0,0,6.283);ctx.fill()}}
+    const sh=Math.max(.15,.5-ch.z*.08);ctx.fillStyle=`rgba(0,0,8,${sh})`;ctx.beginPath();ctx.ellipse(x,y,TS*(.6+ch.z*.05),TS*(.6+ch.z*.05)*TOP_DEPTH,0,0,6.283);ctx.fill()}}
 function chandHz(ch){const d=ch.bx<ch.x?-1:1,y=Math.floor(ch.by);let x=Math.floor(ch.x);for(let q=0;q<24&&!isWall(x,y);q++)x+=d;return ch.hz=Math.max(ch.z+1.5,(wallH[x+y*W]||5)-.5)}
 function chandPulleys(ch,u,rk){const hz=ch.hz||chandHz(ch);for(const[wx,wy]of[[ch.bx,ch.by],[ch.x,ch.y]]){const px=X(wx),py=Y(wy)-hz*TS;ctx.fillStyle='#1e1a24';ctx.fillRect(Math.round(px-u),Math.round(py-u*3),u*2,u*2);ctx.beginPath();ctx.arc(px,py,u*1.8,0,6.283);ctx.fill();ctx.fillStyle=`rgb(${(50+40*rk)|0},${(46+36*rk)|0},${(56+40*rk)|0})`;ctx.fillRect(Math.round(px-u*.5),Math.round(py-u*.5),u,u)}}
 function drawChandAir(list,vis,u){for(const ch of list){if(ch.state==='fall'||ch.state==='down'){if(vis(ch.x,ch.y,6))chandPulleys(ch,u,Math.min(1,.15+lightLv(ch.bx,ch.by)))}if(ch.state==='down'||!vis(ch.x,ch.y,4))continue;const sw=Math.sin(ch.sw*1.3)*u*1.2,x=X(ch.x)+sw,y=Y(ch.y)-ch.z*TS,bx=X(ch.bx),by=Y(ch.by)-TS*1.3,lv=Math.min(1,.35+lightLv(ch.x,ch.y));
@@ -762,7 +762,7 @@ function drawChandAir(list,vis,u){for(const ch of list){if(ch.state==='fall'||ch
       if(f>0){ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<5;q++){ctx.fillStyle=`rgba(255,${140+q*20},50,.8)`;ctx.fillRect(Math.round(bx+rnd(-u*2,u*2)-u),Math.round(fy-rnd(0,u*4)),u*2,u*2)}ctx.restore()}
       else if(ch.heat>0){ctx.fillStyle='rgba(255,150,60,.7)';ctx.fillRect(Math.round(bx-u),Math.round(by2-u*2),u*2,u*2)}}
     // iron ring with candles
-    const CR=TS*1.1,CR2=TS*.44;ctx.strokeStyle=`rgb(${(40+30*lv)|0},${(36+28*lv)|0},${(48+30*lv)|0})`;ctx.lineWidth=Math.max(2,u*3);ctx.beginPath();ctx.ellipse(x,y,CR,CR2,0,0,6.283);ctx.stroke();ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y-TS*.35,CR*.55,CR2*.55,0,0,6.283);ctx.stroke();
+    const CR=TS*1.1,CR2=CR*TOP_DEPTH;/* a round ring: as deep as it is wide (projection) */ctx.strokeStyle=`rgb(${(40+30*lv)|0},${(36+28*lv)|0},${(48+30*lv)|0})`;ctx.lineWidth=Math.max(2,u*3);ctx.beginPath();ctx.ellipse(x,y,CR,CR2,0,0,6.283);ctx.stroke();ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y-TS*.35,CR*.55,CR2*.55,0,0,6.283);ctx.stroke();
     ctx.strokeStyle='#2a2630';ctx.lineWidth=u;for(let q=0;q<4;q++){const a=q/4*6.283+.4;ctx.beginPath();ctx.moveTo(x,y-TS*1.1);ctx.lineTo(x+Math.cos(a)*CR,y+Math.sin(a)*CR2);ctx.stroke()}
     for(let q=0;q<5;q++){const a=q/5*6.283+.9,cx2=x+Math.cos(a)*CR*.55,cy2=y-TS*.35+Math.sin(a)*CR2*.55;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*3),u*2,u*3);if(!ch.lit||ch.lit[q]){ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*5),u*2,u*2)}else{ctx.fillStyle='#2a2630';ctx.fillRect(Math.round(cx2-u*.5),Math.round(cy2-u*4),u,u)}}
     for(let q=0;q<9;q++){const a=q/9*6.283+.3,cx2=x+Math.cos(a)*CR,cy2=y+Math.sin(a)*CR2;ctx.fillStyle='#d8cfb0';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*4),u*2,u*4);if(!ch.lit||ch.lit[q+5]){ctx.fillStyle=Math.random()<.5?'#ffd060':'#ff9a30';ctx.fillRect(Math.round(cx2-u),Math.round(cy2-u*6-(Math.random()<.3?u:0)),u*2,u*2)}else{ctx.fillStyle='#2a2630';ctx.fillRect(Math.round(cx2-u*.5),Math.round(cy2-u*5),u,u)}}}}
@@ -770,8 +770,8 @@ function drawBossAir(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
 
   drawChandAir(B.chand,vis,u);
   for(const m of B.smoke){const a=Math.min(1,m.life/m.max)*.7,sz=m.s*TS;ctx.fillStyle=`rgba(${m.c},${a.toFixed(2)})`;ctx.fillRect(Math.round(X(m.x)-sz/2),Math.round(Y(m.y)-m.z*TS-sz/2),Math.round(sz),Math.round(sz))}
-  for(const d of B.dishes){if(!vis(d.x,d.y,2))continue;ctx.fillStyle='rgba(0,0,8,.3)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.15,TS*.06,0,0,6.283);ctx.fill();const lv=Math.min(1,.3+lightLv(d.x,d.y));ctx.globalAlpha=lv;bfDish(X(d.x),Y(d.y)-d.z*TS,d.r,d.kind,u);ctx.globalAlpha=1}
-  for(const f of B.flung){const x=X(f.x),y=Y(f.y)-f.z*TS;ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(X(f.x),Y(f.y),TS*.3,TS*.12,0,0,6.283);ctx.fill();ctx.save();ctx.translate(x,y);ctx.rotate(f.r);ctx.fillStyle=WM;ctx.fillRect(-u*4,-u*7,u*8,u*7);ctx.fillStyle=WT;ctx.fillRect(-u*4,0,u*8,u*3);ctx.fillStyle=WD;ctx.fillRect(-u*4,u*3,u*1,u*4);ctx.fillRect(u*3,u*3,u*1,u*4);ctx.restore()}
+  for(const d of B.dishes){if(!vis(d.x,d.y,2))continue;ctx.fillStyle='rgba(0,0,8,.3)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.15,TS*.15*TOP_DEPTH,0,0,6.283);ctx.fill();const lv=Math.min(1,.3+lightLv(d.x,d.y));ctx.globalAlpha=lv;bfDish(X(d.x),Y(d.y)-d.z*TS,d.r,d.kind,u);ctx.globalAlpha=1}
+  for(const f of B.flung){const x=X(f.x),y=Y(f.y)-f.z*TS;ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(X(f.x),Y(f.y),TS*.3,TS*.3*TOP_DEPTH,0,0,6.283);ctx.fill();ctx.save();ctx.translate(x,y);ctx.rotate(f.r);ctx.fillStyle=WM;ctx.fillRect(-u*4,-u*7,u*8,u*7);ctx.fillStyle=WT;ctx.fillRect(-u*4,0,u*8,u*3);ctx.fillStyle=WD;ctx.fillRect(-u*4,u*3,u*1,u*4);ctx.fillRect(u*3,u*3,u*1,u*4);ctx.restore()}
   const c=cents.find(q=>q.queen&&!q.dead);if(c&&!c.segs[0].hidden){const h=c.segs[0],x=X(h.x),y=Y(h.y)-TS*1.2;
     if(c.atk&&c.atk.ph==='wind'){const L=TS*4.4,al=.25+.35*Math.sin(t*30);ctx.strokeStyle=`rgba(255,70,50,${al.toFixed(2)})`;ctx.lineWidth=Math.max(2,u*2);ctx.setLineDash([u*3,u*3]);ctx.beginPath();ctx.moveTo(X(h.x),Y(h.y));ctx.lineTo(X(h.x)+Math.cos(c.atk.a)*L,Y(h.y)+Math.sin(c.atk.a)*L);ctx.stroke();ctx.setLineDash([])}
     if(c.tail&&c.tail.ph==='wind'){const tl=c.segs[c.segs.length-1],sz=c.sz||1,tx=tl.x+Math.cos(c.tail.a)*1.3*sz,ty=tl.y+Math.sin(c.tail.a)*1.3*sz;ctx.strokeStyle=`rgba(255,70,50,${(.3+.3*Math.sin(t*30)).toFixed(2)})`;ctx.lineWidth=Math.max(2,u*2);ctx.setLineDash([u*3,u*3]);ctx.beginPath();ctx.ellipse(X(tx),Y(ty),TS*1.25*sz,TS*1.25*sz*.7,0,0,6.283);ctx.stroke();ctx.setLineDash([])}
@@ -911,6 +911,9 @@ window.__CH=()=>chands;window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1
   // ---- columns and floor supports, laid out to suit each room. Footprints are square (1x1 posts .. 4x4 supports); big supports only in the big halls,
   // free-standing posts in mid-sized rooms, engaged pilasters along hall walls (off the route). Nothing ever overlaps another in the 3/4 view:
   // either a clear tile between them side by side, or the lower one's full drawn height (+1) between them. They never hide a doorway, hearth or stair.
+// Projection (design bible): the camera faces due north, square on, and the ground and heights both draw 1:1 (a tile of depth = a tile on
+// screen, a tile of height = a tile up). So a horizontal surface shows at its real depth: a round top or foot is a circle, not a flat oval.
+const TOP_DEPTH=1;
 const BROKEN_COLS=0;// share of columns that have snapped (stump + fallen section); off for now, was .2
 function placeSupports(rooms,room,keep){L1C=[];colAt=new Int16Array(N).fill(-1);
 const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,y)=>{if(x>=0&&y>=0&&x<W&&y<H)dc[x+y*W]=1};
@@ -3055,8 +3058,9 @@ function supCrate(R,a,w,h,d,z,open){const C=SUPC,b=-z,ft=b-h,tt=ft-d;
   for(let q=0;q<w-4;q++){const yy=b-2-Math.round(q*(h-4)/(w-5));R(a+2+q,yy,1,2,C.BR)}
   R(a,ft,w,1,C.BR);R(a,b-1,w,1,C.FRD);R(a,ft,1,h,C.FRD);R(a+w-1,ft,1,h,C.FRD);R(a+1,ft+1,1,h-2,C.BR);R(a+w-2,ft+1,1,h-2,'#3a2a1a');
   R(a+1,ft+1,1,1,C.IRONL);R(a+w-2,ft+1,1,1,C.IRONL);R(a+1,b-2,1,1,C.IRON);R(a+w-2,b-2,1,1,C.IRON)}
-function supTank(R,a){const h=13,I=SUPC.IRON;R(a,-h,6,h,'#8a5636');R(a,-h,1,h,'#5a3420');R(a+5,-h,1,h,'#5a3420');R(a+2,-h+1,1,h-2,'#c07a4a');R(a+1,-h-1,4,1,'#8a5636');R(a+2,-h-1,1,1,'#c07a4a');
-  R(a,-h+3,6,1,'#7a6438');R(a,-4,6,1,'#7a6438');R(a+2,-h-3,2,2,I);R(a+1,-h-3,4,1,SUPC.IRONL);R(a,-1,6,1,'#3a2214')}
+function supTank(R,a){const h=13,I=SUPC.IRON;R(a,-h,6,h,'#8a5636');R(a,-h,1,h,'#5a3420');R(a+5,-h,1,h,'#5a3420');R(a+2,-h+1,1,h-2,'#c07a4a');// its round top is a circle, as deep as it is wide
+  R(a+1,-h-6,4,1,'#8a5636');R(a,-h-5,6,4,'#8a5636');R(a+1,-h-1,4,1,'#8a5636');R(a+1,-h-5,2,1,'#c07a4a');R(a+1,-h-1,4,1,'#5a3420');
+  R(a,-h+3,6,1,'#7a6438');R(a,-4,6,1,'#7a6438');R(a+2,-h-5,2,2,I);R(a+1,-h-5,4,1,SUPC.IRONL);R(a,-1,6,1,'#3a2214')}
 function supSack(R,a,w,h,c,cd){pxOval(R,a,-h,w,h,c);R(a+1,-2,w-2,2,cd);R(a+Math.floor(w/2)-1,-h-2,2,3,cd);R(a+Math.floor(w/2)-2,-h-3,4,1,'#8a7350')}
 const SUPP=[// tx,ty: base point from the station centre (tiles); bx: local pixel box [x0,y0,x1,y1] around the base; d: the drawing
   {tx:-1.2,ty:-1.4,bx:[-8,-28,8,2],d:R=>{supCrate(R,-7,14,12,7,0);supCrate(R,-5,10,8,5,14)}},
@@ -3146,7 +3150,10 @@ const TBLCP={
  capt:(R,p,h)=>{R(-7,p-6,14,6,'#8a7a58');R(-7,p-6,14,1,'#a8966c');R(-7.5,p-6.5,1.5,7,'#9a8a64');R(6,p-6.5,1.5,7,'#9a8a64');R(-7.5,p-.5,1.5,.7,'#6a5a40');R(6,p-.5,1.5,.7,'#6a5a40');
    R(-5,p-4,3,.7,'#5a4a34');R(-2,p-3.5,2,.7,'#5a4a34');R(0,p-4,1,2,'#5a4a34');R(1,p-2.5,3,.7,'#5a4a34');R(-4,p-2,2,.7,'#5a4a34');R(2.5,p-4.5,1,1,'#8a2a2a');R(-3,p-5,.7,.7,'#5a4a34');R(4,p-1.8,1.5,1.2,'#5e5e62')}};
 function drawFurn(x,y,i,j,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.get(k),q=m.t/.14;x-=m.dx*TS*q;y-=m.dy*TS*q}const u=Math.max(1,Math.round(TS/16)),f=furn[k],R2=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))},
-  B=shadeAt(i+.5,j+.5),rim=`rgba(150,190,255,${(.07+.8*Math.max(0,B-.25)).toFixed(2)})`,same=d=>furn[k+d]===f,w=same(-1),e=same(1),xa=w?0:1,xb=e?16:15,hs=(k*2654435761)>>>0;
+  B=shadeAt(i+.5,j+.5),rim=`rgba(150,190,255,${(.07+.8*Math.max(0,B-.25)).toFixed(2)})`,same=d=>furn[k+d]===f,w=same(-1),e=same(1),xa=w?0:1,xb=e?16:15,hs=(k*2654435761)>>>0,
+    // projection (TOP_DEPTH): a footprint shows at its real depth, lifted by its height above the floor; a round one is a circle
+    disc=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));if(hw>0)R2(cx-hw,cy+q,hw*2,1,c)}},
+    arcF=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const dy=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));R2(cx+q,cy+dy-1,1,1,c)}};
   // stone banquet tables (the great hall): grey slabs with jointed tops and squat stone feet; they don't burn
   if(f===FT.STABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,STT);ctx.fillStyle='rgba(0,0,0,.28)';if(((j%3)+3)%3===0)ctx.fillRect(x+xa*u,y+ya*u,(xb-xa)*u,u);ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(x+(xa+2)*u,y+(ya+2)*u,3*u,u);
     if(!s2){R2(xa,10,xb-xa,3,STM);R2(xa,13,xb-xa,1,STD);if(!w)R2(1,13,3,3,STD);if(!e)R2(12,13,3,3,STD)}else if(j%4===0){if(!w)R2(1,12,3,4,STD);if(!e)R2(12,12,3,4,STD)}if(!n)R2(xa,ya,xb-xa,1,rim)}
@@ -3186,16 +3193,26 @@ function drawFurn(x,y,i,j,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.ge
     if(d===1||d===3){const M=(a,b,w,h,c)=>R2(d===3?a:16-a-w,b,w,h,c);M(1,9,8,4,WT);M(1,9,8,1,rim);M(3,9,1,4,WM);M(6,9,1,4,WM);M(1,13,8,1,WD);M(8,4,3,9,WT);M(8,4,3,1,rim);M(10,5,1,8,WM);M(8,12,3,1,WD);M(11,5,4,1,WM);M(11,7,4,1,WD);M(14,5,1,3,WD);M(11,11,4,1,WD);M(11,13,4,1,WD)}
     else if(d===0){R2(4,1,1,5,WD);R2(11,1,1,5,WD);R2(4,5,8,5,WM);R2(4,5,8,1,rim);R2(5,7,6,1,WD);R2(4,10,8,4,WT);R2(6,10,1,4,WM);R2(9,10,1,4,WM);R2(4,14,8,1,WD)}
     else{R2(4,3,8,3,WT);R2(4,3,8,1,rim);R2(6,3,1,3,WM);R2(9,3,1,3,WM);R2(4,6,8,6,WT);R2(4,6,8,1,rim);R2(4,11,8,1,WM);R2(4,12,1,3,WD);R2(11,12,1,3,WD);R2(5,9,1,4,WD);R2(10,9,1,4,WD)}}
-  else if(f===FT.CHAIR){const d=fdir[k];if(d===2){R2(4,0,8,7,WM);R2(4,0,8,1,rim);R2(5,2,1,4,WD);R2(10,2,1,4,WD)}else if(d===1){R2(3,1,2,11,WM);R2(3,1,2,1,rim)}else if(d===3){R2(11,1,2,11,WM);R2(11,1,2,1,rim)}
-    R2(4,7,8,3,WT);R2(4,10,8,1,WM);R2(4,7,8,1,rim);R2(4,11,1,4,WD);R2(11,11,1,4,WD);if(d===0){R2(4,3,8,8,WM);R2(4,3,8,1,rim);R2(6,5,1,5,WD);R2(9,5,1,5,WD)}}
-  else if(f===FT.BARREL){R2(4,3,8,12,WM);R2(3,5,10,8,WM);R2(4,3,8,3,WT);R2(5,2,6,1,WT);R2(5,2,6,1,rim);R2(3,7,10,1,WD);R2(3,11,10,1,WD);R2(4,14,8,1,WD);R2(10,6,2,7,'rgba(0,0,0,.3)');R2(4,6,1,6,'rgba(150,190,255,.08)')}
-  else if(f===FT.CRATE){R2(2,3,12,4,WT);R2(2,3,12,1,rim);R2(2,7,12,8,WM);R2(2,7,12,1,WD);R2(2,14,12,1,WD);R2(2,7,1,8,WD);R2(13,7,1,8,WD);for(let q=0;q<6;q++)R2(3+q*1.8,13-q*1.1,2,1,WD)}
-  else if(f===FT.PEW){R2(xa,3,xb-xa,3,WT);R2(xa,3,xb-xa,1,rim);R2(xa,6,xb-xa,8,WM);R2(xa,6,xb-xa,1,rim);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+xa*u,y+10*u,(xb-xa)*u,u);if(!w)R2(1,2,2,13,WD);if(!e)R2(13,2,2,13,WD)}
+  else if(f===FT.CHAIR){const d=fdir[k];// seat footprint x4..12, rows 5..12, 5 high (its top rows 0..7); the backrest is 13 high on the side it faces away from
+    if(d===2){R2(4,-8,8,9,WM);R2(4,-8,8,1,rim);R2(5,-6,1,6,WD);R2(10,-6,1,6,WD)}// back to the north: behind the seat
+    R2(4,0,8,7,WT);R2(4,0,8,1,rim);R2(4,7,8,1,WM);R2(4,8,1,4,WD);R2(11,8,1,4,WD);
+    if(d===1){R2(4,-8,2,7,WT);R2(4,-8,2,1,rim);R2(4,-1,2,9,WM)}else if(d===3){R2(10,-8,2,7,WT);R2(10,-8,2,1,rim);R2(10,-1,2,9,WM)}// a side back: its top edge runs the seat's depth
+    if(d===0){R2(4,-1,8,1,WT);R2(4,-1,8,1,rim);R2(4,0,8,8,WM);R2(6,1,1,6,WD);R2(9,1,1,6,WD)}}
+  else if(f===FT.BARREL){// standing on a round footprint (r 5, centre row 9), 11 high: its head is a full circle; hoops follow the front of the round
+    const cy=9,H=11;disc(8,cy,5,WM);R2(3,cy-H,10,H,WM);R2(11,cy-H,2,H,'rgba(0,0,0,.3)');R2(4,cy-H,1,H,'rgba(150,190,255,.08)');
+    for(const z of[2,6,9])arcF(8,cy-z,5,WD);disc(8,cy-H,5,WT);disc(8,cy-H,4,WM);disc(8,cy-H,3,WT);arcF(8,cy-H,5,WD);R2(5,cy-H-5,6,1,rim)}
+  else if(f===FT.CRATE){// footprint 12x11 at rows 3..14, 9 high: its lid shows its full depth, its front its height
+    R2(2,-6,12,11,WT);R2(2,-6,12,1,rim);for(const py of[-2,2])R2(2,py,12,1,WD);R2(2,-6,1,11,WD);R2(13,-6,1,11,WD);
+    R2(2,5,12,9,WM);R2(2,5,12,1,WD);R2(2,13,12,1,WD);R2(2,5,1,9,WD);R2(13,5,1,9,WD);for(let q=0;q<6;q++)R2(3+q*1.8,12-q*1.2,2,1,WD)}
+  else if(f===FT.PEW){// faces the altar (north): the seat (rows 4..12, 5 high) shows only as a strip above the backrest along its south edge, 12 high to the floor
+    R2(xa,-1,xb-xa,2,WT);R2(xa,-1,xb-xa,1,rim);R2(xa,1,xb-xa,12,WM);R2(xa,1,xb-xa,1,rim);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+xa*u,y+6*u,(xb-xa)*u,u);ctx.fillRect(x+xa*u,y+12*u,(xb-xa)*u,u);if(!w)R2(1,-2,2,15,WD);if(!e)R2(13,-2,2,15,WD)}
   else if(f===FT.BED){const n=same(-W),s2=same(W);if(!n){R2(2,-3,12,5,WD);R2(2,-3,12,1,rim);R2(2,2,1,14,WM);R2(13,2,1,14,WM);R2(4,3,8,3,'#555b7a');R2(4,3,8,1,'#7a80a0');R2(3,7,10,9,'#1d2440');R2(3,7,10,1,'#2c3558')}
     else{R2(2,0,1,10,WM);R2(13,0,1,10,WM);R2(3,0,10,9,'#1d2440');R2(3,6,10,1,'#151a30');if(!s2){R2(2,9,12,4,WM);R2(2,9,12,1,rim);R2(2,13,2,2,WD);R2(12,13,2,2,WD)}}}
   else if(f===FT.SHELF){R2(xa,-10,xb-xa,24,WD);R2(xa,-11,xb-xa,2,WT);R2(xa,-11,xb-xa,1,rim);for(const sy of[-9,-3,3]){R2(xa,sy+5,xb-xa,1,WM);let bx=xa+1,h=hs;while(bx<xb-1){h=(Math.imul(h,1103515245)+12345)>>>0;const bw=1+((h>>>8)&1),bh=3+((h>>>12)%3);if((h>>>20)%6)R2(bx,sy+5-bh,bw,bh,BK[(h>>>16)%BK.length]);bx+=bw}}R2(xa,13,xb-xa,2,WM)}
   else if(f===FT.RACK){R2(xa,-6,xb-xa,1,WM);R2(xa,7,xb-xa,2,WM);if(!w)R2(1,-8,2,22,WM);if(!e)R2(13,-8,2,22,WM);for(const sx of[4,8,11]){if((hs>>>sx)%4===0)continue;R2(sx,-9,1,21,'#3e445a');R2(sx-.5,-11,2,2,'#8a90aa');R2(sx-.5,-11,2,1,rim)}R2(xa,13,xb-xa,2,WD)}
-  else if(f===FT.ALTAR){R2(xa,3,xb-xa,4,'#3e4260');R2(xa,3,xb-xa,1,rim);R2(xa,7,xb-xa,8,'#262940');R2(xa,10,xb-xa,1,'#1a1c2c');if(w&&e){R2(4,4,8,2,'#2c2440');R2(7,-1,2,5,'#9a9ab0');const fl=Math.sin(t*13+k)>0?1:0;R2(7,-2-fl,2,1+fl,'#ffc070')}else{R2(w?3:10,0,2,4,'#8a8aa0');R2(w?3:10,-1,2,1,'#ffb060')}}
+  else if(f===FT.ALTAR){// a stone block, footprint rows 4..13, 8 high: its slab top at full depth, a cloth over it, candles standing on it
+    R2(xa,-4,xb-xa,9,'#3e4260');R2(xa,-4,xb-xa,1,rim);R2(xa,5,xb-xa,8,'#262940');R2(xa,5,xb-xa,1,'#1a1c2c');R2(xa,8,xb-xa,1,'#1a1c2c');
+    if(w&&e){R2(4,-3,8,8,'#2c2440');R2(4,5,8,3,'#241c36');R2(7,-5,2,5,'#9a9ab0');const fl=Math.sin(t*13+k)>0?1:0;R2(7,-6-fl,2,1+fl,'#ffc070')}else{R2(w?3:10,-4,2,4,'#8a8aa0');R2(w?3:10,-5,2,1,'#ffb060')}}
   else if(f===FT.DOOR){const ch=fburn[k]>0?1-fburn[k]/3.2:0;R2(xa,-24,xb-xa,40,'#2a2030');for(let q=xa+2;q<xb;q+=4)R2(q,-23,1,38,WD);R2(xa,-24,xb-xa,1,rim);R2(xa,-18,xb-xa,2,'#3a3e52');R2(xa,-2,xb-xa,2,'#3a3e52');R2(xa,10,xb-xa,2,'#3a3e52');if(!e)R2(14,-24,2,40,WD);if(!w)R2(0,-24,2,40,WD);if(e)R2(13,-4,2,2,'#7a80a0');if(ch)R2(0,-24,16,40,`rgba(0,0,0,${(ch*.8).toFixed(2)})`)}
   else if(f===FT.FOUNT){if(furn[k-1]===FT.FOUNT||furn[k-W]===FT.FOUNT)return;const S=(a,b,w2,h2,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.max(1,Math.round(w2*u)),Math.max(1,Math.round(h2*u)))},
       lerp=(a,b,q)=>a+(b-a)*q,span=(y0,y1,a0,a1,b0,b1,c)=>{for(let yy=y0;yy<y1;yy++){const q=(yy-y0)/Math.max(1,y1-y0-1),A=Math.round(lerp(a0,a1,q)),B=Math.round(lerp(b0,b1,q));if(B>A)S(A,yy,B-A,1,c)}},
@@ -3311,7 +3328,7 @@ function drawWaterGlint(i0,i1,j0,j1){if(!water||!WATERF||!WATERF.warm)return;con
   ctx.restore()}
 function dripSnd(v,wet){if(!AC||muted||v<.002)return;try{const f=rnd(520,820)*(wet?.75:1);tone(f,.035,'sine',v,f*1.35);noise(.012,3000,'highpass',v*.25);tone(f*.95,.03,'sine',v*.2,f*1.25,.21)}catch(e){}}
 function drawDamp(vis){// dark wet patches under the drip spots, a falling bead, a little crown splash
-  const u=Math.max(1,Math.round(TS/16));for(const d of dripSpots){if(d.wet||!vis(d.x,d.y,1))continue;ctx.fillStyle='rgba(6,10,30,.45)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.38,TS*.2,0,0,6.283);ctx.fill();ctx.fillStyle='rgba(4,6,20,.4)';ctx.beginPath();ctx.ellipse(X(d.x)+TS*.08,Y(d.y)+TS*.02,TS*.2,TS*.1,0,0,6.283);ctx.fill()}
+  const u=Math.max(1,Math.round(TS/16));for(const d of dripSpots){if(d.wet||!vis(d.x,d.y,1))continue;ctx.fillStyle='rgba(6,10,30,.45)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.3,TS*.3*TOP_DEPTH,0,0,6.283);ctx.fill();ctx.fillStyle='rgba(4,6,20,.4)';ctx.beginPath();ctx.ellipse(X(d.x)+TS*.08,Y(d.y)+TS*.02,TS*.2,TS*.1,0,0,6.283);ctx.fill()}
   for(const f of fallers){if(!vis(f.x,f.y,4))continue;const x=Math.round(X(f.x)/u)*u,y=Math.round((Y(f.y)-f.z*TS)/u)*u;ctx.fillStyle='rgba(170,215,255,.85)';ctx.fillRect(x,y,u,u*(f.vz<-8?3:2))}
   for(const sp of splashes){if(!vis(sp.x,sp.y,1))continue;const k=sp.t/.5,cx=X(sp.x),cy=Y(sp.y),al=(1-k)*.8;ctx.fillStyle=`rgba(180,220,255,${al.toFixed(2)})`;
     for(let q=0;q<6;q++){const a=q/6*6.283,r=(.1+k*.35)*TS;ctx.fillRect(Math.round((cx+Math.cos(a)*r)/u)*u,Math.round((cy+Math.sin(a)*r*.5-Math.sin(k*Math.PI)*TS*.15)/u)*u,u,u)}}}
@@ -3431,10 +3448,10 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
       Rc(L,y-u,w,u,'#15173a');if(jl)g.clearRect(L,yy,jl,y-yy);if(jr)g.clearRect(L+w-jr,yy,jr,y-yy);y=yy;row++}}
   else if(round){// drums: an Attic base stepped out wide (plinth, big torus, scotia, small torus, fillet), each a short round tier with an oval top,
     // the shaft's foot following the curve, flutes ending in rounded tips. Old stone: cracks, chipped ring edges, stains.
-    const ER=.34,R0=pw/2,cyl=(yb,h,r,side,topc,hi,lo)=>{const e=r*ER;g.fillStyle=side;g.beginPath();g.rect(ox-r,yb-h,r*2,h);g.ellipse(ox,yb,r,e,0,0,6.283);g.fill();
+    const ER=TOP_DEPTH,R0=pw/2,cyl=(yb,h,r,side,topc,hi,lo)=>{const e=r*ER;g.fillStyle=side;g.beginPath();g.rect(ox-r,yb-h,r*2,h);g.ellipse(ox,yb,r,e,0,0,6.283);g.fill();
         if(lo){g.strokeStyle=lo;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-u/2,r-u/2,e,0,0,Math.PI);g.stroke()}
         if(hi){g.strokeStyle=hi;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-h*.55,r,e,0,0,Math.PI);g.stroke()}
-        g.fillStyle=topc;g.beginPath();g.ellipse(ox,yb-h,r,e,0,0,6.283);g.fill();g.fillStyle=side;g.beginPath();g.ellipse(ox,yb-h+u,r-u,Math.max(u,e-u),0,0,6.283);g.fill()},
+        g.fillStyle=topc;g.beginPath();g.ellipse(ox,yb-h,r,e,0,0,6.283);g.fill();g.strokeStyle=side;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-h,r-u/2,e-u/2,0,0,Math.PI);g.stroke()},// the tier's flat top, seen at its real depth: a lit ledge ring once the next tier stands on it
       PC=st==='cobble'?['#272a52','#3c4070','#181a3a','#323668']:st==='clustered'?['#2e3270','#5a60aa','#1a1d48','#41479a']:['#2c3070','#5a60b0','#181b44','#3f4596'],
       tiers=st==='cobble'?[[.42,1],[.3,.86]]:[[.26,1],[.27,.9],[.12,.78],[.17,.84],[.08,.76]];
     let yb=yB-Math.round(R0*ER),rTop=R0,q0=0;const tops=[];for(const[fh,fr]of tiers){const h=Math.max(u,Math.round(ph*fh/u)*u),r=Math.round(R0*fr/u)*u,scot=fr<.8&&tiers.length>2&&fh>.1;
@@ -3462,7 +3479,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
   if(st!=='timber')ageStone(g,cwp,chp,Math.max(1,Math.round(u*k)),S.sd,ox*k,(w/2)*k,st==='pier'||st==='pilaster');g=g0}
   g.setTransform(1,0,0,1,0,0);g.drawImage(S.ac,0,0);g.setTransform(k,0,0,k,0,0);
   // ---- snapped: carve a jagged break across the shaft and show the broken face on top (no fade: the break is meant to be seen)
-  if(S.hv){const sw2=u*2,amp=st==='timber'?5:2.4,eS2=Math.round(w/2*.34),d0=round?eS2*2:Math.round(w*.4/u)*u;let jy=0;const tilt=(hs(91)-.5)*2;
+  if(S.hv){const sw2=u*2,amp=st==='timber'?5:2.4,eS2=Math.round(w/2*TOP_DEPTH),d0=round?eS2*2:Math.round(w*.4/u)*u;let jy=0;const tilt=(hs(91)-.5)*2;
     for(let x=Math.floor(L/sw2)*sw2;x<L+w;x+=sw2){jy=Math.max(-amp,Math.min(amp,jy+(hs(x*3+7)-.5)*2.2));const J=Math.round(d0+u*4+tilt*(x-ox)/w*u*6+jy*u),xx=Math.max(L,x),ww=Math.min(L+w,x+sw2)-xx;if(ww<=0)continue;
       g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.fillRect(xx,0,ww,J);g.globalCompositeOperation='source-over';
       const fx=(xx+ww/2-ox)/(w/2),dd=Math.max(u,Math.round((round?d0*Math.sqrt(Math.max(0,1-fx*fx)):d0)*.9/u)*u);Rc(xx,J-dd,ww,dd,SCOL[1]);Rc(xx,J-dd,ww,u,'#5c62a8');if(hs(x*5+3)<.35)Rc(xx,J-dd+Math.round(hs(x)*dd/u)*u,ww,u,SCOL[2]);Rc(xx,J-u,ww,u,SCOL[2])}
@@ -3505,7 +3522,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
     for(const[f,pi]of[[1,0],[.8,1],[.6,2]]){g.fillStyle=pats[pi];g.beginPath();g.arc(hx,hy,R0*f,0,6.283);g.fill()}}
   g.globalCompositeOperation='source-over'}
   // contact shadow hugs the foot (an oval just round a drum's curved plinth, a thin strip along a square base), never a pool out in front
-  ctx.save();ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();if(round){const eP=Math.round(pw/2*.34);ctx.ellipse(cx,base-eP+u,pw/2+u*2,eP+u,0,0,6.283)}else ctx.rect(cx-pw/2-u,base-u*2,pw+u*2,u*3);ctx.fill();ctx.imageSmoothingEnabled=false;const rub=front=>{if(S.fall&&S.fall.y+S.fall.h>S.y+s===front)drawFallen(S,SCOL,round,u);if(!S.rub)return;for(const q of S.rub){if((q.y>=S.y+s)!==front)continue;const B=shadeAt(q.x,q.y),px=X(q.x),py=Y(q.y),L2=q.l*TS,r2=q.r*TS;ctx.save();ctx.translate(Math.round(px),Math.round(py));ctx.rotate(q.a);
+  ctx.save();ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();if(round){const eP=Math.round(pw/2*TOP_DEPTH);ctx.ellipse(cx,base-eP+u,pw/2+u*2,eP+u,0,0,6.283)}else ctx.rect(cx-pw/2-u,base-u*2,pw+u*2,u*3);ctx.fill();ctx.imageSmoothingEnabled=false;const rub=front=>{if(S.fall&&S.fall.y+S.fall.h>S.y+s===front)drawFallen(S,SCOL,round,u);if(!S.rub)return;for(const q of S.rub){if((q.y>=S.y+s)!==front)continue;const B=shadeAt(q.x,q.y),px=X(q.x),py=Y(q.y),L2=q.l*TS,r2=q.r*TS;ctx.save();ctx.translate(Math.round(px),Math.round(py));ctx.rotate(q.a);
       ctx.fillStyle='rgba(0,0,10,.45)';ctx.fillRect(-L2/2,-r2*.2,L2,r2*1.3);ctx.fillStyle=SCOL[0];ctx.fillRect(-L2/2,-r2,L2,r2*2);ctx.fillStyle=SCOL[1];ctx.fillRect(-L2/2,-r2,L2,Math.max(u,r2*.5));
       if(round){ctx.fillStyle=SCOL[1];ctx.beginPath();ctx.ellipse(L2/2,0,r2*.45,r2,0,0,6.283);ctx.fill();ctx.fillStyle=SCOL[2];ctx.fillRect(L2/2-u,-u,u,u*2)}else{ctx.fillStyle=SCOL[2];ctx.fillRect(L2/2-u,-r2,u,r2*2)}
       ctx.fillStyle=`rgba(0,1,6,${((1-B)*.88).toFixed(3)})`;ctx.fillRect(-L2/2,-r2,L2+r2*.45,r2*2);ctx.restore()}};
