@@ -273,7 +273,6 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 
 - [ ] Fix zones that never close (about 100 bugs linger forever in cleanup)
 - [x] Rename the game to Bug Wizard in the title, start screen and artifact name
-- [ ] Update the in-game rules text: wasps, 8 bombs, covers, Burn button
 
 **Next**
 
@@ -293,6 +292,7 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 - [ ] Candlelit mode balance (fewer bugs, cheaper candle hits)
 - [ ] Castle environments beyond the keep (gardens, flooded dungeon)
 - [ ] Co-op
+- [ ] Update the in-game rules text: wasps, 8 bombs, covers, Burn button
 
 **Known issues**
 
