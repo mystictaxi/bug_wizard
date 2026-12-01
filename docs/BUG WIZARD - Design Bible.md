@@ -188,7 +188,7 @@ Placed by one planner (`placeSupports` in `index.html`) that every level builder
 - **Never hidden or hiding:** none in the lee of a tall wall to the south; none covering a doorway, hearth or stair to the north; doorways, the start and the supply station stay clear.
 - **Style follows the room:** fluted round drums (great hall), ashlar piers (entrance hall), clustered shafts (chapel), timber posts (kitchen and household), rough masonry (guard wing), cobble rubble (yard), pilasters (halls).
 - **Look:** lit like the walls, per light and by direction (lit side and dark side); round drums darken at their edges and catch a highlight; tops fade out so the cap is never seen; contact shadows hug the foot. Round drums stand on a wide stepped base (plinth, tori, scotia, fillet) with curved courses and rounded flute ends, and look old: cracks, chipped rings, grime.
-- **Ruin:** about one in five has snapped: a stump with a jagged, visible break. The fallen part lies beside it as a section of that same column (its own diameter), solid, on clear floor with a free tile round it and not behind a tall wall. Where it can't fit, only small chips lie round the stump, never a little piece beside a big column.
+- **Ruin (off for now; `BROKEN_COLS`, was 0.2):** some columns snapped: a stump with a jagged, visible break. The fallen part lies beside it as a section of that same column (its own diameter), solid, on clear floor with a free tile round it and not behind a tall wall. Where it can't fit, only small chips lie round the stump, never a little piece beside a big column.
 
 **Room template**
 

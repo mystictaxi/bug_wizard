@@ -756,6 +756,7 @@ window.__L1=()=>({cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,
   // ---- columns and floor supports, laid out to suit each room. Footprints are square (1x1 posts .. 4x4 supports); big supports only in the big halls,
   // free-standing posts in mid-sized rooms, engaged pilasters along hall walls (off the route). Nothing ever overlaps another in the 3/4 view:
   // either a clear tile between them side by side, or the lower one's full drawn height (+1) between them. They never hide a doorway, hearth or stair.
+const BROKEN_COLS=0;// share of columns that have snapped (stump + fallen section); off for now, was .2
 function placeSupports(rooms,room,keep){L1C=[];colAt=new Int16Array(N).fill(-1);
 const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,y)=>{if(x>=0&&y>=0&&x<W&&y<H)dc[x+y*W]=1};
     for(const d of doors)for(let q=0;q<d.w;q++){const x=d.horiz?d.x+q:d.x,y=d.horiz?d.y:d.y+q;dm[x+y*W]=1;if(d.horiz)dhH[x+y*W]=wallH[(d.x-1)+d.y*W]||4;for(let p=-2;p<=2;p++)d.horiz?setc(x,y+p):setc(x+p,y)}
@@ -808,7 +809,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
   // the fallen part is a section of that same column (its own diameter), lying beside the stump on real floor with a clear tile round it; it's solid.
   // No room for it: the stump gets a scatter of chips instead (never a little column piece beside a big one)
   const SUPWD={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.74,pier:.74};
-  for(let n=0;n<L1C.length;n++){const S=L1C[n];if(Math.random()>.2)continue;S.hv=Math.min(S.h-1,Math.max(S.s+.7,S.h*(.2+Math.random()*.3)));S.rub=[];
+  for(let n=0;n<L1C.length;n++){const S=L1C[n];if(Math.random()>BROKEN_COLS)continue;S.hv=Math.min(S.h-1,Math.max(S.s+.7,S.h*(.2+Math.random()*.3)));S.rub=[];
     const D=S.s>1?S.s*(S.st==='timber'?.8:S.st==='pilaster'?.6:.88):SUPWD[S.st]||.7,len=Math.min(S.h-S.hv,D*(.7+Math.random()*.6)),horiz=Math.random()<.6,
       fw=Math.max(1,Math.ceil(horiz?len:D)),fh=Math.max(1,Math.ceil(horiz?D*.8:len)),ri=room[S.x+S.y*W];
     const ok=(x,y)=>{for(let b=-1;b<=fh;b++)for(let a=-1;a<=fw;a++){const xx=x+a,yy=y+b;if(xx<1||yy<1||xx>=W-1||yy>=H-1)return false;const k=xx+yy*W,v=solid[k];
