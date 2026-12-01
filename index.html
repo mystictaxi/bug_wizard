@@ -2526,7 +2526,7 @@ function supTank(R,a){const h=13,I=SUPC.IRON;R(a,-h,6,h,'#8a5636');R(a,-h,1,h,'#
 function supSack(R,a,w,h,c,cd){pxOval(R,a,-h,w,h,c);R(a+1,-2,w-2,2,cd);R(a+Math.floor(w/2)-1,-h-2,2,3,cd);R(a+Math.floor(w/2)-2,-h-3,4,1,'#8a7350')}
 const SUPP=[// tx,ty: base point from the station centre (tiles); bx: local pixel box [x0,y0,x1,y1] around the base; d: the drawing
   {tx:-1.2,ty:-1.4,bx:[-8,-28,8,2],d:R=>{supCrate(R,-7,14,12,7,0);supCrate(R,-5,10,8,5,14)}},
-  {tx:-.1,ty:-1.6,bx:[-8,-30,7,2],lamp:1,d:R=>{supCrate(R,-7,13,10,6,0);const I=SUPC.IRON;R(-3,-25,6,1,I);R(-3,-24,1,7,I);R(2,-24,1,7,I);R(-2,-24,4,7,'#1c2a38');R(-3,-17,6,1,I);R(-2,-26,4,1,SUPC.IRONL);R(-1,-28,2,2,I)}},
+  {tx:-.1,ty:-1.6,bx:[-8,-30,7,2],lamp:1,d:R=>{supCrate(R,-7,13,10,6,0);const I=SUPC.IRON;R(-3,-25,6,1,I);R(-3,-24,1,7,I);R(2,-24,1,7,I);R(-2,-24,4,7,'#2a1c12');R(-3,-17,6,1,I);R(-2,-26,4,1,SUPC.IRONL);R(-1,-28,2,2,I)}},
   {tx:.85,ty:-1.45,bx:[-4,-17,4,2],d:R=>supTank(R,-3)},
   {tx:1.25,ty:-1.25,bx:[-4,-17,4,2],d:R=>supTank(R,-3)},
   {tx:-1.5,ty:.15,bx:[-9,-22,7,2],d:R=>{const C=SUPC;R(-8,-10,2,10,C.FR);R(-8,-10,2,1,C.TOPL);R(-8,-1,2,1,C.FRD);supCrate(R,-6,12,8,6,0,true);
@@ -2551,8 +2551,8 @@ function supDrawPiece(p){const u=Math.max(1,Math.round(TS/16)),bx=X(SX+p.tx),by=
   {if(!p.mk){p.mk=document.createElement('canvas');p.mkx=p.mk.getContext('2d')}if(p.mk.width!==w||p.mk.height!==h){p.mk.width=w;p.mk.height=h}const m=p.mkx;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,w,h);m.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);const sv=g;
     const RM=(a,b,ww,hh,c)=>{m.fillStyle=c;m.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};p.d(RM);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(p.mk,0,0);g.globalCompositeOperation='source-over'}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(bx)+(p.bx[0]+1)*u,Math.round(by)-u,(p.bx[2]-p.bx[0]-2)*u,2*u);ctx.drawImage(p.cv,x0,y0,wc,hc);
-  if(p.lamp&&seen){// the lantern's flame lights itself
-    const fl=.75+.25*Math.sin(t*7)+.1*Math.sin(t*23),Rc=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+a*u,ay+b*u,ww*u,hh*u)};ctx.globalCompositeOperation='lighter';Rc(-2,-23,4,5,`rgba(140,220,230,${(.35*fl).toFixed(2)})`);Rc(-1,-22,2,3,`rgba(220,255,250,${(.8*fl).toFixed(2)})`)}
+  if(p.lamp&&seen){// the lantern's fire lights itself
+    const fl=.75+.25*Math.sin(t*7)+.1*Math.sin(t*23),Rc=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+a*u,ay+b*u,ww*u,hh*u)};ctx.globalCompositeOperation='lighter';Rc(-2,-23,4,5,`rgba(255,120,40,${(.45*fl).toFixed(2)})`);Rc(-1,-22,2,3,`rgba(255,190,90,${(.85*fl).toFixed(2)})`);Rc(-1,-21+Math.round(Math.sin(t*13)),1,1,`rgba(255,245,200,${(.9*fl).toFixed(2)})`)}
   ctx.restore()}
 function drawSupplyRow(j){for(const p of SUPP)if(Math.floor(SY+p.ty)===j){wTarget(SX+p.tx,j);supDrawPiece(p)}}
 function drawSupplyFront(){for(const p of SUPP){const wy=SY+p.ty;if(wy>P.y&&wy-P.y<2.2&&Math.abs(SX+p.tx-P.x)<1.4)supDrawPiece(p)}}
@@ -2962,7 +2962,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   for(const c of cracks)add(c.x,c.y,2.6,.9,'255,240,200');
   for(const m of mites)if(m.kind==='moth')add(m.x,m.y,1.2,.6,'80,160,255');else if(m.kind==='acid')add(m.x,m.y,.8,.3,'90,130,200');
   for(const n of nests)if(n.state==='active')add(n.fx,n.fy,3.4+Math.sin(t*5)*.3,.5,'255,60,150');
-  add(EX,EY,3.2,.55,'159,230,224');add(SX+SUPLAMP[0],SY+SUPLAMP[1]+1.35,3.6,.6,'200,240,230');
+  add(EX,EY,3.2,.55,'159,230,224');{const fl=.85+.15*Math.sin(t*7)+.06*Math.sin(t*23);add(SX+SUPLAMP[0],SY+SUPLAMP[1]+1.35,3.6*fl,.6,'255,160,70')}
   {let bc=0;for(let j=j0;j<=j1&&bc<30;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(webB[k]>0&&(i+j)%2===0){add(i+.5,j+.5,1.5,.5,'255,150,60');bc++}}}
   {let gc=0;for(const f of fungi)if(f.glow&&!f.dead&&gc<24&&vis(f.x,f.y,2)){add(f.x,f.y-.3,1.1*f.s,.22,'170,220,240');gc++}}
   if(BF){const bn=nests[0];if(BF.state==='build'&&bn){const k=Math.min(1,BF.buildT/BOSS_BUILD);add(bn.fx,bn.fy,2+k*5,.25+k*.5,'255,110,70',null)}if(BF.cine&&bn){add(bn.fx,bn.fy,7.5,.9,'255,120,80');const bc=cents.find(q=>q.queen&&!q.dead);if(bc)add(bc.segs[0].x,bc.segs[0].y,5,.7,'255,150,100')}
