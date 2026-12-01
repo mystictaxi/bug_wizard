@@ -1364,9 +1364,16 @@ function updateFolk(dt){for(const f of folk){if(f.state==='saved'||f.state==='de
 
 // ---------- daddy long legs gait ----------
 const LEGA=[.35,.95,1.6,2.35],LEGR=2.1;
-function initLegs(f){f.legs=[];for(let k=0;k<8;k++){const side=k<4?1:-1,a=LEGA[k%4]*side;f.legs.push({a,x:f.x+Math.cos(f.mv+a)*LEGR*.85,y:f.y+Math.sin(f.mv+a)*LEGR*.85,sx:0,sy:0,tx:0,ty:0,st:0,grp:(k+(k<4?0:1))%2})}}
+// a foot never lands inside a wall (it would vanish behind the wall face): pull it back along the leg to the last open spot
+function legFoot(f,x,y){const op=(px,py)=>!isSolid(Math.floor(px),Math.floor(py));if(op(x,y))return[x,y];
+  // slide it out of the wall to the wall's edge on the spider's side (keeps the leg's spread), else pull it back along the leg
+  const ty=Math.floor(y),tx=Math.floor(x),ey=ty!==Math.floor(f.y)?(y<f.y?ty+1.02:ty-.02):null,ex=tx!==Math.floor(f.x)?(x<f.x?tx+1.02:tx-.02):null;
+  const ca=[];if(ey!==null&&op(x,ey))ca.push([x,ey]);if(ex!==null&&op(ex,y))ca.push([ex,y]);if(ex!==null&&ey!==null&&op(ex,ey))ca.push([ex,ey]);
+  if(ca.length){ca.sort((p,q)=>Math.hypot(p[0]-x,p[1]-y)-Math.hypot(q[0]-x,q[1]-y));return ca[0]}
+  for(let k=9;k>=0;k--){const q=k/10,px=f.x+(x-f.x)*q,py=f.y+(y-f.y)*q;if(!isSolid(Math.floor(px),Math.floor(py)))return[px,py]}return[f.x,f.y]}
+function initLegs(f){f.legs=[];for(let k=0;k<8;k++){const side=k<4?1:-1,a=LEGA[k%4]*side,[lx,ly]=legFoot(f,f.x+Math.cos(f.mv+a)*LEGR*.85,f.y+Math.sin(f.mv+a)*LEGR*.85);f.legs.push({a,x:lx,y:ly,sx:0,sy:0,tx:0,ty:0,st:0,grp:(k+(k<4?0:1))%2})}}
 function updLegs(f,dt){if(!f.legs)initLegs(f);let stepping=f.legs.filter(l=>l.st>0).length;
-  for(const l of f.legs){const ix=f.x+Math.cos(f.mv+l.a)*LEGR*.85+f.vx*.18,iy=f.y+Math.sin(f.mv+l.a)*LEGR*.85+f.vy*.18;
+  for(const l of f.legs){const[ix,iy]=legFoot(f,f.x+Math.cos(f.mv+l.a)*LEGR*.85+f.vx*.18,f.y+Math.sin(f.mv+l.a)*LEGR*.85+f.vy*.18);
     if(l.st>0){l.st=Math.max(0,l.st-dt/.13);const p=1-l.st;l.x=l.sx+(l.tx-l.sx)*p;l.y=l.sy+(l.ty-l.sy)*p;continue}
     const far=Math.hypot(l.x-ix,l.y-iy);if((far>.85||Math.hypot(l.x-f.x,l.y-f.y)>LEGR*1.15)&&stepping<4&&l.grp===f.gait){l.sx=l.x;l.sy=l.y;l.tx=ix;l.ty=iy;l.st=1;stepping++}}
   if(!f.legs.some(l=>l.st>0&&l.grp===f.gait))f.gait=1-f.gait}
@@ -2451,7 +2458,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   // anything standing just south of a wall is in FRONT of that wall's base: re-lay the bug/character layer (and its darkness) over the wall's bottom tile
   {ctx.save();ctx.beginPath();let any=0;if(!draw.occ||draw.occ.length!==N)draw.occ=new Uint8Array(N);const occ=draw.occ,ol=[];// every tile a body overlaps (not just the one under its centre), and how far it reaches up (in tiles)
    const mark2=(x,y,ex,up)=>{const ty=Math.floor(y);if(ty<j0||ty>j1+1)return;for(let tx=Math.floor(x-ex);tx<=Math.floor(x+ex);tx++){if(tx<i0||tx>i1)continue;const k=tx+ty*W,u=Math.min(3,Math.ceil(up));if(!occ[k])ol.push(k);if(occ[k]<u)occ[k]=u}};
-   for(const m of mites)if(!m.dead&&!m.fly&&SEEN(m.x,m.y,m))mark2(m.x,m.y,m.r*2+.15,1);for(const f of folk)if(f.state!=='dead'&&f.state!=='saved'&&SEEN(f.x,f.y,f))mark2(f.x,f.y,.4,1.4);for(const f of foes)if(SEEN(f.x,f.y,f))mark2(f.x,f.y,f.kind==='spider'?1.2:.7,f.kind==='spider'?1.9:1.2);for(const b of beetles)if(SEEN(b.x,b.y,b))mark2(b.x,b.y,.9*(b.big||1),1.2*(b.big||1));for(const c of cents)if(c.segs.some(sg=>!sg.hidden&&SEEN(sg.x,sg.y,sg)))for(const sg of c.segs)if(!sg.hidden)mark2(sg.x,sg.y,.6,1);
+   for(const m of mites)if(!m.dead&&!m.fly&&SEEN(m.x,m.y,m))mark2(m.x,m.y,m.r*2+.15,1);for(const f of folk)if(f.state!=='dead'&&f.state!=='saved'&&SEEN(f.x,f.y,f))mark2(f.x,f.y,.4,1.4);for(const f of foes)if(SEEN(f.x,f.y,f)){mark2(f.x,f.y,f.kind==='spider'?1.2:.7,f.kind==='spider'?1.9:1.2);if(f.kind==='spider'&&f.legs)for(const l of f.legs)mark2((f.x+l.x)/2,Math.max(f.y,l.y),Math.abs(l.x-f.x)/2+.3,1.9)}for(const b of beetles)if(SEEN(b.x,b.y,b))mark2(b.x,b.y,.9*(b.big||1),1.2*(b.big||1));for(const c of cents)if(c.segs.some(sg=>!sg.hidden&&SEEN(sg.x,sg.y,sg)))for(const sg of c.segs)if(!sg.hidden)mark2(sg.x,sg.y,.6,1);
    let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;const addR=(rx,ry,rw,rh)=>{ctx.rect(rx,ry,rw,rh);any=1;bx0=Math.min(bx0,rx);by0=Math.min(by0,ry);bx1=Math.max(bx1,rx+rw);by1=Math.max(by1,ry+rh)};
    for(const k of ol){const up=occ[k];occ[k]=0;const kw=k-W;if(kw<0)continue;if(solid[kw]===6)addR(X(k%W)-TS*.15,Y((k/W)|0),TS*1.3,Math.max(1,Math.round(TS/16))*4);for(let q=1;q<=up;q++){const kq=k-q*W;if(kq<0)break;const v=solid[kq];if(v===1||v===6||v===4||v===7||v===8)addR(X(kq%W),Y((kq/W)|0),TS,TS)}
      // platform railings: whatever stands on (or just in front of) a rail tile is drawn over that rail, but stays behind its own south rail
