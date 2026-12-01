@@ -2564,22 +2564,24 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
     // cloak + tank peeking above the shoulders when seen from the front
     if(F===0){R(px-u*6,by-u*14,u*12,u*9,C.ckD);R(px-u*7,by-u*8,u*2,u*4+flap*u,C.ck);R(px+u*5,by-u*8,u*2,u*4-flap*u,C.ck);R(px-u*4,by-u*18,u*8,u*3,C.tankD);R(px-u*3,by-u*18,u*6,u,C.tankL)}
     
-    // legs, the survivors' way: straight legs from the hip, boots lift one step at a time from the front, legs scissor in profile
+    const toes=[];// legs, the survivors' way: straight legs from the hip, boots lift one step at a time from the front, legs scissor in profile
     {const hipY=by-u*5,ST=[2,1,0,-1,-2,-1,0,1],s1=moving&&!FIRE?ST[f8]:0;
-     const leg=(x,lift,col,bx)=>{const top=Math.round(hipY),bot=fy-u-lift;R(x,top,u*3,Math.max(u,bot-top),col);R(x+bx,bot,u*4,u,'#1a2620');R(x,top,u*3,u,C.band)};
+     const leg=(x,lift,col,bx)=>{const top=Math.round(hipY),bot=fy-u-lift;R(x,top,u*3,Math.max(u,bot-top),col);R(x+bx,bot,u*4,u,'#1a2620');R(x,top,u*3,u,C.band);if(!lift)toes.push([x+bx,bot])};
      if(F<2){const L0=px-u*4-spread,R0=px+u+spread;leg(L0,s1>0?u:0,C.d,-u);leg(R0,s1<0?u:0,C.d,0)}
      else{const dir=F===3?1:-1,sw=FIRE?2:s1,hx=px-u*1.5,bx=dir>0?0:-u;leg(hx-sw*dir*u,u,C.d,bx);leg(hx+sw*dir*u,0,C.b,bx)}}// the far leg a pixel higher: it stands further back in the 3/4 view
     // a wizard in a gas mask: long green cloak, hood up, the fuel tank strapped on his back
-    {const fr=F===2||F===3,dir=F===3?1:-1,Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c),top=by-u*14,rows=14;
+    {const fr=F===2||F===3,dir=F===3?1:-1,Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c),top=by-u*14,rows=16;
      // cloak: shoulders to just above the boots, flaring toward the hem; in profile it trails out behind
      const trl=moving?.75+.25*Math.sin(P.walkPh*Math.PI*4):0,swy=moving?Math.sin(P.walkPh*Math.PI*2):0;// walking, the cloak streams out behind and swings with his stride
      for(let r=0;r<rows;r++){const y=top+r*u,k=r/(rows-1);
-       if(!fr){const hw=5+Math.round(k*2.4),sx=Math.round(swy*k*k*1.6)*u;R(px-hw*u+sx,y,hw*2*u,u,C.b);R(px-hw*u+sx,y,u,u,C.d);R(px+(hw-1)*u+sx,y,u,u,C.d)}
-       else{const back=4+Math.round(k*3.2+k*k*trl*3.5);Rx(-back,y,back+4,1,C.b);Rx(-back,y,2,1,C.d)}}
+       if(!fr){const hw=5+Math.round(k*k*3.4),sx=Math.round(swy*k*k*1.6)*u;R(px-hw*u+sx,y,hw*2*u,u,C.b);R(px-hw*u+sx,y,u,u,C.d);R(px+(hw-1)*u+sx,y,u,u,C.d)}
+       else{const back=4+Math.round(k*3.4+k*k*trl*3.5+Math.max(0,k-.75)*12),fw=4+(k>.85?1:0);Rx(-back,y,back+fw,1,C.b);Rx(-back,y,2,1,C.d)}}
      if(F===0){R(px,top+u*2,u,u*(rows-2),C.d);R(px-u*5,top,u*10,u,C.l)}
      else if(F===1){R(px,top+u*3,u,u*(rows-3),C.d);for(const q of[-4,3])R(px+q*u,top+u*6,u,u*(rows-6),C.d)}
      else{Rx(-4,top,8,1,C.l);Rx(-2,top+u*6,1,rows-6,C.d);Rx(1,top+u*2,1,rows-2,C.d);Rx(3,top,1,rows,C.d);Rx(-5,top+u*8,1,rows-8,C.d)}
-     {const hy=top+(rows-1)*u,hw=fr?0:7;for(let q=-7;q<7;q++)if((q+flap+40)%3===0){if(!fr)R(px+q*u,hy,u,u,C.d);else if(q>-7&&q<1)Rx(q,hy,1,1,C.d)}if(!fr)R(px-hw*u,hy+u,hw*2*u,u+flap*u,C.d);else Rx(-7,hy+u,11,1,C.d)}
+     {const hy=top+(rows-1)*u,hw=fr?0:9;for(let q=-8;q<8;q++)if((q+flap+40)%3===0){if(!fr)R(px+q*u,hy,u,u,C.d);else if(q>-10&&q<2)Rx(q,hy,1,1,C.d)}if(!fr)R(px-hw*u,hy+u,hw*2*u,u,C.d);else Rx(-11,hy+u,16,1,C.d)}
+     // boot toes peek out under the hem; a lifted foot is under the cloth
+     for(const[x,y]of toes)R(x,y,u*4,u,'#1a2620')
      // straps over the chest, and from the front the top of the tank shows over his shoulder
      if(F===0){R(px-u*4,top+u,u*2,u*6,C.band);R(px+u*2,top+u,u*2,u*6,C.band);R(px-u*5,top+u*6,u*10,u,C.band);for(let q=-4;q<=4;q+=2)R(px+q*u,top+u*6,u,u,C.rv)}
      // the tank on his back
