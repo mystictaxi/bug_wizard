@@ -2002,6 +2002,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     ctx.fillStyle=`rgba(46,72,70,${m*.55})`;for(let q=0;q<2;q++){const ox=((h>>(q*5))&15)/15,oy=((h>>(q*5+10))&15)/15;ctx.beginPath();ctx.arc(x+TS*(.2+ox*.6),y+TS*(.2+oy*.6),TS*(.3+m*.35),0,6.283);ctx.fill()}
     ctx.fillStyle=`rgba(175,210,195,${m*.45})`;for(let q=0;q<4;q++){const ox=((h>>(q*4+1))&15)/15,oy=((h>>(q*4+3))&15)/15;ctx.fillRect(x+TS*ox,y+TS*oy,Math.max(1,TS*.05),Math.max(1,TS*.05))}
     if(m>.55){ctx.strokeStyle=`rgba(150,190,175,${(m-.55)*.7})`;ctx.lineWidth=1;ctx.beginPath();const a=(h&63)/10;ctx.moveTo(x+TS*.5,y+TS*.5);ctx.quadraticCurveTo(x+TS*(.5+Math.cos(a)*.3),y+TS*(.5+Math.sin(a)*.6),x+TS*(.5+Math.cos(a+1)*.6),y+TS*(.5+Math.sin(a+1)*.5));ctx.stroke()}}
+  for(const cv of covers)if(cv.f===FT.RUG&&!cv.gone&&vis(cv.x+1.5,cv.y+1.5,3))drawCover(cv);// rugs lie under webs
   drawWebs(i0,i1,j0,j1);
   for(const f of fungi){if(f.dead||!vis(f.x,f.y))continue;const x=X(f.x),y=Y(f.y),z=TS*.45*f.s*(f.wither?Math.max(.2,1-f.wither/6):1),sw=Math.sin(t*1.2+f.ph)*z*.06;
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+z*.15,z*.5,z*.18,0,0,6.283);ctx.fill();
@@ -2014,7 +2015,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     if(s2>.3){ctx.strokeStyle=`rgba(255,215,140,${(s2-.3)*.8})`;ctx.lineWidth=1.3;ctx.beginPath();if(i+1<W&&sticky[k+1]>.3){ctx.moveTo(x+TS*.5,y+TS*.4);ctx.quadraticCurveTo(x+TS,y+TS*(.75+Math.sin(t*2+i)*.08),x+TS*1.5,y+TS*.45)}ctx.moveTo(x+TS*.3,y+TS*.3);ctx.quadraticCurveTo(x+TS*.45,y+TS*.6,x+TS*.4,y+TS*.75);ctx.stroke()}
     if(s3>.2){const b=(t*1.4+i*.37+j*.71)%1;ctx.fillStyle=`rgba(255,245,170,${s3*(1-b)})`;ctx.beginPath();ctx.arc(x+TS*(.25+((i*7+j*3)%5)/9),y+TS*(.35+((i*3+j*5)%4)/10),TS*.1*(.5+b),0,6.283);ctx.fill();if(Math.random()<.004)fog.push({x:i+Math.random(),y:j+Math.random(),vx:0,vy:-.6,life:.9,max:.9,r:.1,c:'230,210,90'})}
     if(ign[k]>0&&fire[k]<=0&&Math.sin(t*40+k)>0){ctx.fillStyle='rgba(255,140,40,.3)';ctx.fillRect(x,y,TS,TS)}}
-  drawWater(i0,i1,j0,j1);for(const cv of covers)if(cv.f===FT.RUG&&!cv.gone&&vis(cv.x+1.5,cv.y+1.5,3))drawCover(cv);drawBones(vis);drawDamp(vis);
+  drawWater(i0,i1,j0,j1);drawBones(vis);drawDamp(vis);
   // walls and obstacles
   draw.fid=(draw.fid||0)+1;
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(!v||v===5||v===1||v===4||v===6||v===7||v===9||v===12)continue;if(v===11&&!furn[k]){if(blockOf&&blockOf[k]>=0&&blockers[blockOf[k]].st==='front')drawFrontTile(X(i),Y(j),i,j,k);continue}const x=X(i),y=Y(j);
