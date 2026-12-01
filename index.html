@@ -546,7 +546,7 @@ function bfPop(sc){const n=nests[0];sc.gone=true;sfx('splat');sfx('crack');shake
   if(BF.state==='quiet'){BF.state='build';BF.buildT=0;BF.rumT=0;showBanner('SOMETHING STIRS UNDER THE FLOOR','','#ff3a3a');sfx('rumble');return}
   BF.scatterT=15;BF.mode='stalk';txt(sc.x,sc.y-1.2,'THE MILLIPEDES SCATTER','#e8dcc4',16)}
 function bfDrop(ch,c){ch.state='down';ch.downT=t;sfx('boom');shake=Math.max(shake,.6);hitstop=.1;for(let q=0;q<26;q++){const a=Math.random()*6.283,sp=rnd(2,7);debris.push({x:ch.x,y:ch.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.3,vz:rnd(3,9),life:rnd(.8,1.5),s:rnd(.07,.16),c:Math.random()<.5?'#5a5048':'#ffcf6a',spin:rnd(0,6)})}
-  if(Math.hypot(P.x-ch.x,P.y-ch.y)<1.5)hurtPlayer(3);
+  if(Math.hypot(P.x-ch.x,P.y-ch.y)<1.5&&state==='play'){P.hp=0;P.armor=0;sfx('hurt');shake=Math.max(shake,.6);burst(P.x,P.y,18,'#ff5a4a',5);gameOver()}
   let hit=-1,hd=1.6+.4*((c&&c.sz)||1);if(c)c.segs.forEach((sg,i)=>{if(sg.hidden)return;const d=Math.hypot(sg.x-ch.x,sg.y-ch.y);if(d<hd){hd=d;hit=i}});
   if(hit>=0){const sg=c.segs[hit],n=c.segs.length,part=hit===0?'head':hit>=n-3?'tail':'middle',fresh=!sg.flesh;sg.armor=0;sg.flesh=true;if(fresh)BF.cracks++;c.stunT=part==='head'?5:part==='middle'?3.5:2.5;c.recoil=0;c.trapped=false;c.region=null;
     hurtCent(c,(part==='head'?70:part==='middle'?50:35)/BOSS_DMG);for(let q=0;q<18;q++){const a=Math.random()*6.283,sp=rnd(3,9);debris.push({x:sg.x,y:sg.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.6,vz:rnd(5,11),life:rnd(1,1.8),s:rnd(.12,.24),c:Math.random()<.7?'#0a0a10':'#3a3848',spin:rnd(0,6)})}shake=1;hitstop=.2;burst(sg.x,sg.y,30,'#e07a8a',6);showBanner(part.toUpperCase()+' CRACKED','its armour is off there','#ffcf5a');sfx('roar')}
@@ -1591,7 +1591,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
   // flamethrower: aim at the nearest thing in reach
   let tg=null,bd=flameR();const consider=(x,y)=>{const d=Math.hypot(x-P.x,y-P.y);if(d<bd&&losClear(P.x,P.y,x,y)){bd=d;tg={x,y}}};
   for(const m of mites)if(!m.dead&&!(m.climb>0))consider(m.x,m.y);for(const b of beetles)consider(b.x,b.y);for(const f of foes)consider(f.x,f.y);
-  for(const c of cents)c.segs.forEach((s,i)=>{if(!s.hidden&&(i===0||s.flesh))consider(s.x,s.y)});0;
+  for(const c of cents)c.segs.forEach((s,i)=>{if(!s.hidden&&(BOSSM&&c.queen?s.flesh:(i===0||s.flesh)))consider(s.x,s.y)});0;
   if(!tg&&webT){let wd=flameR()-.3;const x0=Math.floor(P.x),y0=Math.floor(P.y),R0=Math.ceil(wd);for(let b=-R0;b<=R0;b++)for(let a=-R0;a<=R0;a++){const x=x0+a,y=y0+b;if(isSolid(x,y))continue;const k=x+y*W;if(webT[k]<=.05||webB[k]>0)continue;const d=Math.hypot(x+.5-P.x,y+.5-P.y);if(d<wd&&d>.6){wd=d;tg={x:x+.5,y:y+.5}}}}
   if(!tg){let dd=flameR()+.6;for(const cl of closets){const k=cl.a+1+(cl.y0+3)*W;if(solid[k]!==8&&solid[k+1]!==8)continue;const x=cl.a+2,y=cl.y0+3.5,d=Math.hypot(x-P.x,y-P.y);if(d<dd&&P.y>cl.y0+3.5){dd=d;tg={x,y}}}}
   if(!tg){let hd=flameR()+.4;for(const hh of hearths){if(hh.lit||P.y<hh.ty+1.2)continue;const x=hh.tx+.5,y=hh.ty+.5,d=Math.hypot(x-P.x,y-P.y);if(d<hd){hd=d;tg={x,y}}}}
