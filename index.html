@@ -765,7 +765,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const dine=(tx,ty,L)=>{if(!block(tx,ty,L,2,FT.TABLE,2))return;for(let q=0;q<L;q++){if(Math.random()<.8)put(tx+q,ty-1,FT.CHAIR,2,2);if(Math.random()<.8)put(tx+q,ty+2,FT.CHAIR,2,0)}};
    const store=(x0,y0,w0,h0,n)=>{for(let q=0,tr=0;q<n&&tr<80;tr++){const w=1+Math.floor(Math.random()*3),h=1+Math.floor(Math.random()*2),x=x0+1+Math.floor(Math.random()*Math.max(1,w0-2-w)),y=y0+2+Math.floor(Math.random()*Math.max(1,h0-3-h));let ok=true;for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++)if(!free(x+a,y+b))ok=false;if(!ok)continue;for(let b=0;b<h;b++)for(let a=0;a<w;a++)Math.random()<.5?put(x+a,y+b,FT.BARREL,3):put(x+a,y+b,FT.CRATE,2);q++}};
    for(const cx of[62,103])for(let y=125;y<=137;y+=6)col(cx+((y-125)/6&1?(cx<82?2:-2):0),y);
-   block(78,80,2,32,FT.TABLE,2);block(86,80,2,32,FT.TABLE,2);for(let y=80;y<112;y++)for(const x of[78,79,86,87])feast[x+y*W]=1;for(let y=80;y<112;y++){for(const cx of[77,80,85,88])if(Math.random()<.75&&!(BOSSM&&cx===80&&(Math.abs(y-86)<=1||Math.abs(y-102)<=1)))put(cx,y,FT.CHAIR,2,0)}
+   const TSEC=[[81,8],[92,7],[101,7]];for(const[ty,tl]of TSEC){block(78,ty,2,tl,FT.TABLE,2);block(86,ty,2,tl,FT.TABLE,2)}for(const[ty,tl]of TSEC)for(let y=ty;y<ty+tl;y++){for(const x of[78,79,86,87])feast[x+y*W]=1;for(const cx of[77,80,85,88])if(Math.random()<.75&&!(BOSSM&&cx===80&&(Math.abs(y-86)<=1||Math.abs(y-102)<=1)))put(cx,y,FT.CHAIR,2,0)}
    block(20,106,5,2,FT.TABLE,2);block(27,112,5,2,FT.TABLE,2);for(let y=103;y<=105;y++)put(35,y,FT.BARREL,3);block(17,116,2,2,FT.CRATE,2);
    for(let y=128;y<=132;y++)put(13,y,FT.BARREL,3);block(19,122,2,2,FT.CRATE,2);
    store(27,124,10,10,5);put(24,121,FT.BARREL,3);
@@ -1531,7 +1531,7 @@ function layoutCent(c){const tr=c.trail,n=c.segs.length;let i=1,acc=0,need=SPACE
   const o=tr[0];for(;i<n;i++){const s=c.segs[i];s.x=o.x;s.y=o.y;s.hidden=true;s.tx=Math.floor(o.x);s.ty=Math.floor(o.y)}
   for(let j=1;j<n;j++){const s=c.segs[j],f=c.segs[j-1];if(!s.hidden&&Math.hypot(f.x-s.x,f.y-s.y)>.01)s.a=Math.atan2(f.y-s.y,f.x-s.x)}
   if(!c.segs[n-1].hidden&&k>4)tr.splice(0,k-4)}
-function steerCent(c,dt,slow){const isSolid=BOSSM&&c.queen?(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const k=x+y*W;return(solid[k]>0&&furn[k]!==FT.TABLE)||(fire[k]>0&&!c.throes)}:isSolidG;const h=c.segs[0];let tx,ty,spd=3.1;
+function steerCent(c,dt,slow){const isSolid=BOSSM&&c.queen?(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const k=x+y*W;return solid[k]>0&&furn[k]!==FT.TABLE}:isSolidG;const h=c.segs[0];let tx,ty,spd=3.1;
   if(c.emerge>0||c.segs.some(q=>q.hidden)){tx=h.x+Math.cos(c.heading)*5;ty=h.y+Math.sin(c.heading)*5;spd=c.emerge>0?.6:(BOSSM&&c.queen?3.6:1.4)}
   else if(c.recoil>0&&!c.throes){tx=h.x+(h.x-P.x);ty=h.y+(h.y-P.y);spd=4}
   else if(c.bt){tx=c.bt.x;ty=c.bt.y;spd=c.bt.spd}
@@ -1545,11 +1545,15 @@ function steerCent(c,dt,slow){const isSolid=BOSSM&&c.queen?(x,y)=>{if(x<0||y<0||
    if(rx||ry)want=Math.atan2(Math.sin(want)+ry*1.3,Math.cos(want)+rx*1.3)}
   const probe=(a,d)=>isSolid(Math.floor(h.x+Math.cos(a)*d),Math.floor(h.y+Math.sin(a)*d));
   if(probe(c.heading,1.7)||probe(c.heading,1.1)){const l=probe(c.heading-.75,1.6),r=probe(c.heading+.75,1.6);want=c.heading+(l&&!r?1.5:!l&&r?-1.5:c.dir*1.5)}
-  let d=want-c.heading;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;{const tr=BOSSM&&c.queen?1.5:2.6;c.heading+=clamp(d,-tr*dt,tr*dt)}
+  let d=want-c.heading;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;{const tr=BOSSM&&c.queen?(Math.abs(d)>1.4?3:1.5):2.6;c.heading+=clamp(d,-tr*dt,tr*dt);if(BOSSM&&c.queen&&Math.abs(d)>1.4)spd*=.75}
   if(slow)spd*=.35;c.wig+=dt*spd*1.5;const hd=c.heading+Math.sin(c.wig)*.38,ox=h.x,oy=h.y;h.x+=Math.cos(hd)*spd*dt;h.y+=Math.sin(hd)*spd*dt;pushSolid(h,.62);h.a=hd;
   const mv=Math.hypot(h.x-ox,h.y-oy);if(mv<spd*dt*.45){c.stuckT+=dt;if(c.stuckT>.3){let bestA=c.heading+Math.PI,bestD=-1;for(let k=0;k<12;k++){const a=k*.5236;let d=0;while(d<6&&!isSolid(Math.floor(h.x+Math.cos(a)*(d+1)),Math.floor(h.y+Math.sin(a)*(d+1))))d++;if(d>bestD){bestD=d;bestA=a}}c.heading=bestA;c.unstick=1.2;c.dir*=-1;c.stuckT=0}}else c.stuckT=0;
   if(mv>.01)c.trail.push({x:h.x,y:h.y});c.paintT-=dt;if(c.paintT<=0){c.paintT=.25;const k=fidx(h.x,h.y);if(k>=0&&!solid[k])slick[k]=Math.min(1.3,slick[k]+.12)}}
 function centGrow(c){const h=c.segs[0];c.segs.splice(1,0,newSeg(h.x,h.y,t));c.segs[1].hidden=false}
+function drawSwordFx(){if(P.swordT>0){const p=1-P.swordT/.24,a0=P.swA-(P.swSweep?3.14:1.15),a1=a0+(P.swSweep?6.28:2.3)*Math.min(1,p*1.6),R=TS*swordR(),px=X(P.x),py=Y(P.y);ctx.save();ctx.globalCompositeOperation='lighter';
+    ctx.strokeStyle=`rgba(255,250,235,${.75*(1-p)})`;ctx.lineWidth=TS*.22*(1-p*.5);ctx.lineCap='round';ctx.beginPath();ctx.arc(px,py,R*.85,a0,a1);ctx.stroke();
+    ctx.strokeStyle=`rgba(200,220,255,${.4*(1-p)})`;ctx.lineWidth=TS*.08;ctx.beginPath();ctx.arc(px,py,R,a0,a1);ctx.stroke();ctx.restore();
+    ctx.strokeStyle='#d8dde4';ctx.lineWidth=Math.max(2,TS*.07);ctx.beginPath();ctx.moveTo(px+Math.cos(a1)*TS*.35,py+Math.sin(a1)*TS*.35);ctx.lineTo(px+Math.cos(a1)*R,py+Math.sin(a1)*R);ctx.stroke()}}
 function recoil(c){if(BOSSM&&c.queen)return;if(c.recoil<=0)txt(c.segs[0].x,c.segs[0].y-1.2,'RECOILS','#ffffff',15);c.recoil=3.6;c.trapped=false;c.region=null}
 
 function onBeat(){pulse=1;
@@ -2123,10 +2127,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
       ctx.fillStyle=`rgba(${COL[q%4]},${al.toFixed(2)})`;ctx.fillRect(x,y,u,u);if(tw>.85&&q%3===0){ctx.fillRect(x-u,y,u,u);ctx.fillRect(x+u,y,u,u);ctx.fillRect(x,y-u,u,u);ctx.fillRect(x,y+u,u,u)}}
     for(let q=0;q<22;q++){const ph=(t*.8+hsh(q+20))%1,a=hsh(q+30)*6.283+t*.3,rr=RR*(.95-ph*.3),x=Math.round((px+Math.cos(a)*rr)/u)*u,y=Math.round((py+Math.sin(a)*rr*.92-ph*TS*.6)/u)*u;ctx.fillStyle=`rgba(${COL[q%4]},${((1-ph)*.7*fade).toFixed(2)})`;ctx.fillRect(x,y,u,u)}
     ctx.restore()}
-  if(P.swordT>0){const p=1-P.swordT/.24,a0=P.swA-(P.swSweep?3.14:1.15),a1=a0+(P.swSweep?6.28:2.3)*Math.min(1,p*1.6),R=TS*swordR(),px=X(P.x),py=Y(P.y);ctx.save();ctx.globalCompositeOperation='lighter';
-    ctx.strokeStyle=`rgba(255,250,235,${.75*(1-p)})`;ctx.lineWidth=TS*.22*(1-p*.5);ctx.lineCap='round';ctx.beginPath();ctx.arc(px,py,R*.85,a0,a1);ctx.stroke();
-    ctx.strokeStyle=`rgba(200,220,255,${.4*(1-p)})`;ctx.lineWidth=TS*.08;ctx.beginPath();ctx.arc(px,py,R,a0,a1);ctx.stroke();ctx.restore();
-    ctx.strokeStyle='#d8dde4';ctx.lineWidth=Math.max(2,TS*.07);ctx.beginPath();ctx.moveTo(px+Math.cos(a1)*TS*.35,py+Math.sin(a1)*TS*.35);ctx.lineTo(px+Math.cos(a1)*R,py+Math.sin(a1)*R);ctx.stroke()}
+  drawSwordFx();
   for(const c of cracks){const x=X(c.x),y=Y(c.y),k=c.life/.22;ctx.strokeStyle=`rgba(255,250,230,${k})`;ctx.lineWidth=2;ctx.beginPath();for(let q=0;q<8;q++){const a=q*.785+t*3;ctx.moveTo(x+Math.cos(a)*TS*.15,y+Math.sin(a)*TS*.15);ctx.lineTo(x+Math.cos(a)*TS*(.35+.4*k),y+Math.sin(a)*TS*(.35+.4*k))}ctx.stroke()}
   {ctx.save();ctx.globalCompositeOperation='lighter';
    const lit=(x,y,r,face)=>{const lv=lightLv(x,y);if(lv<.04)return;{const rr0=r*TS,cx0=X(x),cy0=Y(y),L0=Math.max(0,1-Math.hypot(LX-x,LY-y)/9.5);ctx.strokeStyle=`rgba(110,170,255,${(.2+.45*L0)*lv})`;ctx.lineWidth=Math.max(1,TS*.05);ctx.beginPath();ctx.arc(cx0,cy0,rr0*.98,-2.6,-.55);ctx.stroke()}const d=Math.hypot(P.x-x,P.y-y),L=Math.max(0,1-d/6.8)*lv;if(L<=0)return;const a=Math.atan2(P.y-y,P.x-x),cx=X(x),cy=Y(y),rr=r*TS;
@@ -2218,6 +2219,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   // your flame stream reads over the boss: where it crosses the body, draw it again on top
   if(BF&&jets.length){const c=cents.find(q=>q.queen&&!q.dead);if(c&&!c.segs.every(q=>q.hidden)){const rr=TS*SEGR*(c.sz||1)*1.15;ctx.save();ctx.beginPath();for(const sg of c.segs){if(sg.hidden)continue;const x=X(sg.x),y=Y(sg.y);ctx.moveTo(x+rr,y);ctx.ellipse(x,y,rr,rr,0,0,6.283)}ctx.clip();ctx.imageSmoothingEnabled=false;
     const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;for(const j of jets.slice().sort((a,b)=>b.d-a.d))drawJet(j,0,R,wm,hot);ctx.restore()}}
+  if(BF&&P.swordT>0)drawSwordFx();
   if(BF)drawBossAir(vis);
   if(L1M&&drawL1Flights.front)for(const f of drawL1Flights.front)if(P.x>f.x0-.5&&P.x<f.x1+.5&&P.y>f.y0-.5&&P.y<f.y1){const near=f.pts.filter(([x])=>Math.abs(x-P.x)<1.3);if(near.length>1)drawRail(near,false)}
   {const pj=Math.floor(P.y),pi2=Math.floor(P.x);for(let j=pj+1;j<=pj+8&&j<H;j++)for(let i=pi2-1;i<=pi2+1;i++)if(i>=0&&i<W&&solid[i+j*W]===7){const h=wallH[i+j*W]||3;if(P.y>=j+1-h-1.2)drawColumnAt(i,j)}}
@@ -2292,8 +2294,14 @@ function drawFurn(x,y,i,j,k){const u=Math.max(1,Math.round(TS/16)),f=furn[k],R2=
   // stone banquet tables (the great hall): grey slabs with jointed tops and squat stone feet; they don't burn
   if(f===FT.STABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,STT);ctx.fillStyle='rgba(0,0,0,.28)';if(((j%3)+3)%3===0)ctx.fillRect(x+xa*u,y+ya*u,(xb-xa)*u,u);ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(x+(xa+2)*u,y+(ya+2)*u,3*u,u);
     if(!s2){R2(xa,10,xb-xa,3,STM);R2(xa,13,xb-xa,1,STD);if(!w)R2(1,13,3,3,STD);if(!e)R2(12,13,3,3,STD)}else if(j%4===0){if(!w)R2(1,12,3,4,STD);if(!e)R2(12,12,3,4,STD)}if(!n)R2(xa,ya,xb-xa,1,rim)}
-  else if(f===FT.TABLE&&feast&&feast[k]){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,WT);ctx.fillStyle='rgba(0,0,0,.2)';for(let q=ya+3;q<(s2?16:10);q+=4)ctx.fillRect(x+xa*u,y+q*u,(xb-xa)*u,u);if(!s2){R2(xa,10,xb-xa,2,WM);if(!w)R2(1,12,2,4,WD);if(!e)R2(13,12,2,4,WD)}if(!n)R2(xa,ya,xb-xa,1,rim);
-    const it=hs%7,ox=w?2:5;if(it<3){R2(ox,ya+3,6,4,'#8a8a96');R2(ox+1,ya+3,4,1,'#c8c8d4');if(it===1)R2(ox+2,ya+4,3,2,'#6a3a24')}else if(it===3){R2(ox+2,ya+1,2,5,'#8a6a2a');R2(ox+1,ya,4,1,'#d8b060')}else if(it===4){R2(ox+2,ya-3,2,7,'#5a5048');R2(ox+2,ya-5,2,2,'#e8e0c0');R2(ox+2,ya-7,2,2,'#ffb040')}else if(it===5){R2(ox,ya+3,7,4,'#7a5030');R2(ox+1,ya+3,5,1,'#a87848')}else{R2(ox+1,ya+2,3,3,'#6a6070');R2(ox+5,ya+4,3,2,'#c8c8d4')}}
+  else if(f===FT.TABLE&&feast&&feast[k]){const R2=(a,b,w,h,c)=>{const q=TS/16,x0=Math.round(x+a*q),y0=Math.round(y+b*q);ctx.fillStyle=c;ctx.fillRect(x0,y0,Math.round(x+(a+w)*q)-x0,Math.round(y+(b+h)*q)-y0)};const n=same(-W),s2=same(W),ya=n?0:3,yb=s2?16:10,TOP='#4a3626',TOPL='#5a4430',SEAM='#2e2018',RUN='#4a1e28',RUNE='#8a6a34';
+    // one long planked top across both tiles: dark rim on the outside edges, planks running the length, a cloth runner down the middle
+    R2(0,ya,16,yb-ya,TOP);if(!w)R2(0,ya,1,yb-ya,SEAM);if(!e)R2(15,ya,1,yb-ya,SEAM);
+    for(const px of(w?[4,9]:[5,10]))R2(px,ya,1,yb-ya,SEAM);if(((hs>>3)%5)===0)R2(w?1:2,ya+((hs>>6)%Math.max(1,yb-ya-1)),w?3:3,1,SEAM);
+    R2(w?0:13,ya,3,yb-ya,RUN);R2(w?2:13,ya,1,yb-ya,RUNE);
+    if(!n){R2(0,ya,16,1,TOPL);if(!w)R2(0,ya,1,1,SEAM);if(!e)R2(15,ya,1,1,SEAM);R2(0,ya-1,16,1,rim)}
+    if(!s2){R2(0,10,16,3,'#2a1c14');R2(0,10,16,1,SEAM);R2(w?0:13,10,3,2,'#3a141c');if(!w)R2(1,13,2,3,WD);if(!e)R2(13,13,2,3,WD)}
+    const it=hs%7,ox=w?5:3;if(it<3){R2(ox,ya+3,6,4,'#8a8a96');R2(ox+1,ya+3,4,1,'#c8c8d4');if(it===1)R2(ox+2,ya+4,3,2,'#6a3a24')}else if(it===3){R2(ox+2,ya+1,2,5,'#8a6a2a');R2(ox+1,ya,4,1,'#d8b060')}else if(it===4){R2(ox+2,ya-3,2,7,'#5a5048');R2(ox+2,ya-5,2,2,'#e8e0c0');R2(ox+2,ya-7,2,2,'#ffb040')}else if(it===5){R2(ox,ya+3,7,4,'#7a5030');R2(ox+1,ya+3,5,1,'#a87848')}else{R2(ox+1,ya+2,3,3,'#6a6070');R2(ox+5,ya+4,3,2,'#c8c8d4')}}
   else if(f===FT.TABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,WT);ctx.fillStyle='rgba(0,0,0,.2)';for(let q=ya+3;q<(s2?16:10);q+=4)ctx.fillRect(x+xa*u,y+q*u,(xb-xa)*u,u);
     if(!s2){R2(xa,10,xb-xa,2,WM);if(!w)R2(1,12,2,4,WD);if(!e)R2(13,12,2,4,WD)}if(!n)R2(xa,ya,xb-xa,1,rim);
     const it=hs%11;if(it<2){R2(5,ya+3,5,3,'#3e4256');R2(6,ya+3,3,1,'#7e84a0')}else if(it===2){R2(9,ya+1,2,5,'#4a5068');R2(9,ya,2,1,'#9aa0ba')}else if(it===3){R2(4,ya+4,6,1,'#2a2e40')}}
