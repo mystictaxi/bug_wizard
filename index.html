@@ -2539,9 +2539,10 @@ function supDrawPiece(p){const u=Math.max(1,Math.round(TS/16)),bx=X(SX+p.tx),by=
   if(!p.cv){p.cv=document.createElement('canvas');p.cx=p.cv.getContext('2d')}const w=Math.ceil(wc*dpr),h=Math.ceil(hc*dpr);if(p.cv.width!==w||p.cv.height!==h){p.cv.width=w;p.cv.height=h}
   const g=p.cx;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);g.imageSmoothingEnabled=false;
   const ax=Math.round(bx),ay=Math.round(by),R=(a,b,ww,hh,c)=>{g.fillStyle=c;g.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};p.d(R);
-  // light it like a wall face: darkness and flame-warmth sampled across the piece and up its height
+  // light it like a wall face: blue until a flame warms it, darkness and flame-warmth sampled across the piece and up its height
   const wx=SX+p.tx,wy=SY+p.ty,hw=(p.bx[2]-p.bx[0])/32,seen=faceSeen(wx,Math.floor(wy));g.globalCompositeOperation='source-atop';
   for(let y1=y0+hc;y1>y0+.01;){const ya=Math.max(y0,y1-TS/2),z=Math.max(0,(by-(ya+y1)/2)/TS),L=wallLight(wx-hw,wy,z),M=wallLight(wx,wy,z),Rr=wallLight(wx+hw,wy,z);
+    const tn=g.createLinearGradient(x0,0,x0+wc,0),bl=v=>`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`;tn.addColorStop(0,bl(L));tn.addColorStop(.5,bl(M));tn.addColorStop(1,bl(Rr));g.fillStyle=tn;g.fillRect(x0,ya,wc,y1-ya);
     const gr=g.createLinearGradient(x0,0,x0+wc,0),dk=v=>`rgba(0,1,6,${(seen?(1-v[0])*.88:.9).toFixed(3)})`;gr.addColorStop(0,dk(L));gr.addColorStop(.5,dk(M));gr.addColorStop(1,dk(Rr));g.fillStyle=gr;g.fillRect(x0,ya,wc,y1-ya);
     if(seen&&(L[1]>.01||M[1]>.01||Rr[1]>.01)){g.globalCompositeOperation='lighter';const g2=g.createLinearGradient(x0,0,x0+wc,0),a=v=>Math.min(.42,v[1]).toFixed(3);g2.addColorStop(0,`rgba(255,150,70,${a(L)})`);g2.addColorStop(.5,`rgba(255,150,70,${a(M)})`);g2.addColorStop(1,`rgba(255,150,70,${a(Rr)})`);g.fillStyle=g2;g.fillRect(x0,ya,wc,y1-ya);
       // only where the piece is: clip the warm light back to its pixels
@@ -2556,7 +2557,7 @@ function supDrawPiece(p){const u=Math.max(1,Math.round(TS/16)),bx=X(SX+p.tx),by=
 function drawSupplyRow(j){for(const p of SUPP)if(Math.floor(SY+p.ty)===j){wTarget(SX+p.tx,j);supDrawPiece(p)}}
 function drawSupplyFront(){for(const p of SUPP){const wy=SY+p.ty;if(wy>P.y&&wy-P.y<2.2&&Math.abs(SX+p.tx-P.x)<1.4)supDrawPiece(p)}}
 // the sleeping bag lies flat on the floor, so it is drawn with the floor and lit by the floor's light
-function drawSupplyFloor(){const u=Math.max(1,Math.round(TS/16)),ax=Math.round(X(SX+.35)),ay=Math.round(Y(SY+1.05)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+a*u,ay+b*u,w*u,h*u)};
+function drawSupplyFloor(){const u=Math.max(1,Math.round(TS/16)),ax=Math.round(X(SX+.35)),ay=Math.round(Y(SY+1.05)),bf=Math.max(0,1-warmAt(SX+.35,SY+1.05)*1.2)*.6,R=(a,b,w,h,c)=>{if(c[0]==='#'){const n=parseInt(c.slice(1),16),m=(v,t)=>Math.round(v+(t-v)*bf);c=`rgb(${m(n>>16,40)},${m((n>>8)&255,50)},${m(n&255,120)})`}ctx.fillStyle=c;ctx.fillRect(ax+a*u,ay+b*u,w*u,h*u)};
   const SH='#46303a',SL='#5c4250',SD='#2a1c24',LN='#8a7a5a',LNL='#a8966c';
   R(-16,-5,34,13,'rgba(0,0,0,.3)');// shadow
   R(-16,-7,31,13,SH);R(-17,-6,1,11,SH);R(15,-6,1,11,SH);R(-16,-7,31,1,SL);R(-16,5,31,1,SD);R(-17,4,1,1,SD);R(-17,-6,1,1,SD);
