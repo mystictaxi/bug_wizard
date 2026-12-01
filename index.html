@@ -1073,7 +1073,7 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
 // leaves the nozzle blue-white and turns warm as it breaks up. Positions are tiles: x,y the floor spot (P's convention), h the height above the floor.
 const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,key:-1,empty:true,tip:null,lift:0,rows:[],bb:null};
 const FJ_PAL=[[80,18,12],[160,36,16],[230,88,28],[255,165,40],[255,228,92],[255,250,222]],FJ_HOT=[[120,26,14],[215,70,22],[255,160,45],[255,226,110],[255,244,196],[255,254,246]],
-  FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16;
+  FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16,FJ_PUD=0;// FJ_PUD: burning patches where the stream lands (off: too much clutter; the stream should be gone right after you stop)
 function fjHash(x,y){let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
 function fjN(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=fjHash(xi,yi),b=fjHash(xi+1,yi),c=fjHash(xi,yi+1),d=fjHash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.acc=FJ.sacc=FJ.on=0;FJ.tip=null;FJ.empty=true;FJ.key=-1}
@@ -1087,7 +1087,7 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+(P.flame-1)*.06,T=.
     if(p.land<0){const sp=Math.hypot(p.vx,p.vy);p.x+=p.vx*dt;p.y+=p.vy*dt;p.d+=sp*dt;p.vz-=gz*dt;p.z+=p.vz*dt;
       if(isSolid(Math.floor(p.x),Math.floor(p.y))){p.dead=1;for(let b=0;b<2;b++)Wp.push({x:p.x-p.vx*dt,y:p.y-p.vy*dt,h:Math.max(0,p.z),vx:rnd(-4,4)/16,vy:0,vh:rnd(20,36)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*wm});continue}
       p.em+=dt*40*(1+.6*ch)*Math.pow(Math.max(0,k-.3),1.3);while(p.em>=1){p.em--;Wp.push({x:p.x+rnd(-1.5,1.5)*(1+ch)/16,y:p.y,h:p.z+rnd(-1,1)/16,vx:p.vx*.3+rnd(-4,4)*(1+2*ch)/16,vy:p.vy*.3,vh:rnd(20,36)*(1+.5*ch)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*rnd(.8,1.2)*(1+.1*ch)*wm})}
-      if(p.z<=0){p.z=0;p.land=p.age;p.vx*=.3;p.vy*=.3;if(!isSolid(Math.floor(p.x),Math.floor(p.y))&&!FJ.pud.some(q=>Math.abs(q.x-p.x)<3.5/16&&Math.abs(q.y-p.y)<2.5/16&&q.age<q.life*.6))FJ.pud.push({x:p.x,y:p.y,age:0,life:rnd(1,1.6),em:0})}}
+      if(p.z<=0){p.z=0;p.land=p.age;p.vx*=.3;p.vy*=.3;if(FJ_PUD&&!isSolid(Math.floor(p.x),Math.floor(p.y))&&!FJ.pud.some(q=>Math.abs(q.x-p.x)<3.5/16&&Math.abs(q.y-p.y)<2.5/16&&q.age<q.life*.6))FJ.pud.push({x:p.x,y:p.y,age:0,life:rnd(1,1.6),em:0})}}
     else{const f=Math.exp(-dt*5);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt}
     p.o=(fjN(p.id,t*7*(1+ch))-.5)*2*k*k*6*(1+1.2*ch)}
   FJ.P=Pp.filter(p=>!p.dead&&(p.land<0||p.age-p.land<p.rl));
