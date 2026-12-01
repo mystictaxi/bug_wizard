@@ -88,7 +88,16 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     const burnAt=(x,y,r)=>{if(D(x,y,P.x,P.y)<(r||2)){P.aim=Math.atan2(y-P.y,x-P.x);E.setBurn(true);return[0,0]}return goTo(x,y,(r||2)-.4)};
     const near=(arr)=>{let b=null,bd=1e9;for(const q of arr){const d=D(q.x,q.y,P.x,P.y);if(d<bd){bd=d;b=q}}return b};
     if(BF.state==='quiet'&&sacs.length){if(st.mode!=='boss-wake')log('burning a sac to wake it');st.mode='boss-wake';return want(burnAt(sacs[0].x,sacs[0].y))}
-    if(c&&c.downed){if(st.mode!=='boss-finish')log('it collapsed: going to its head');st.mode='boss-finish';return want(goTo(c.segs[0].x,c.segs[0].y,1.6))}
+    if(c&&c.downed){if(st.mode!=='boss-finish')log('it collapsed: going to its head');st.mode='boss-finish';
+      // plan round the collapsed body: every tile its body (not the head) covers is a wall, and so is the hole; aim for any free tile beside the head
+      const W=E.W,H=E.H,h=c.segs[0],rB=(c.sz||1)*.95+.45;
+      if(!st.finF||E.t-st.finT>1){st.finT=E.t;const blk=new Uint8Array(W*H);for(let i=1;i<c.segs.length;i++){const s=c.segs[i];for(let y=Math.floor(s.y-rB-1);y<=s.y+rB+1;y++)for(let x=Math.floor(s.x-rB-1);x<=s.x+rB+1;x++){if(x<0||y<0||x>=W||y>=H)continue;if(Math.hypot(x+.5-s.x,y+.5-s.y)<rB)blk[x+y*W]=1}}
+        const bad=(x,y)=>x<0||y<0||x>=W||y>=H||E.isSolid(x,y)||blk[x+y*W]||(typeof bfHoleIn==='function'&&bfHoleIn(x+.5,y+.5,.2));
+        const f=new Int32Array(W*H).fill(1e9),q=[];for(let y=Math.floor(h.y-3);y<=h.y+3;y++)for(let x=Math.floor(h.x-3);x<=h.x+3;x++){if(bad(x,y)||Math.hypot(x+.5-h.x,y+.5-h.y)>2.1)continue;f[x+y*W]=0;q.push(x+y*W)}
+        for(let qi=0;qi<q.length;qi++){const k=q[qi],x=k%W,y=(k/W)|0;for(const[a,bb]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+bb,j=nx+ny*W;if(bad(nx,ny)||f[j]<1e9)continue;f[j]=f[k]+1;q.push(j)}}st.finF=f}
+      const f=st.finF,px=Math.floor(P.x),py=Math.floor(P.y),k0=px+py*W;if(f[k0]===0||D(h.x,h.y,P.x,P.y)<2)return want(goTo(h.x,h.y,.5));
+      let best=null,bv=f[k0];for(const[a,bb]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const n=px+a+(py+bb)*W,v=f[n]+(a&&bb?.4:0);if(a&&bb&&(f[px+a+py*W]>=1e9||f[px+(py+bb)*W]>=1e9))continue;if(v<bv){bv=v;best=[px+a+.5,py+bb+.5]}}
+      if(!best)return want(goTo(h.x,h.y,.5));const dx=best[0]-P.x,dy=best[1]-P.y,l=Math.hypot(dx,dy)||1;return want([dx/l,dy/l])}
     if(c&&!c.segs.some(q=>q.hidden)){const h=c.segs[0],tl=c.segs[c.segs.length-1],sz=c.sz||1,hv=[Math.cos(c.heading),Math.sin(c.heading)],stun=c.stunT>0;
       // how dangerous is standing at (x,y) right now: in front of the head within lunge reach, in a telegraphed strike lane, by the tail, against the body, in a corner, in a crowd
       const danger=(x,y)=>{let v=0;if(!stun){const dx=x-h.x,dy=y-h.y,d=Math.hypot(dx,dy)||.01;if(d<8){const front=(dx*hv[0]+dy*hv[1])/d;v+=(8-d)*(8-d)*(front>.2?1.6:.8)}
