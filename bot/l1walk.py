@@ -48,6 +48,7 @@ with sync_playwright() as p:
     print('-- blockers: walk up, push into it, check you are stopped and told why')
     def block(lab,stand,d,limit,axis,cmp,bi_st):
         global ok
+        stand=pg.evaluate(f"()=>window.__L1().map({stand[0]},{stand[1]})")  # hand-placed spots follow the layout stretch
         go(None,lab+' (approach)',stand)
         pg.evaluate("()=>{for(const b of window.__L1().blockers)b.cd=0}")
         r=pg.evaluate(f"()=>WK.push({d[0]},{d[1]},2.5)")

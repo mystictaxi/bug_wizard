@@ -198,6 +198,20 @@ Placed by one planner (`placeSupports` in `index.html`) that every level builder
 - **Look:** lit like the walls, per light and by direction (lit side and dark side); round drums darken at their edges and catch a highlight; tops fade out so the cap is never seen; contact shadows hug the foot. Round drums stand on a wide stepped base (plinth, tori, scotia, fillet) with curved courses and rounded flute ends, and look old: cracks, chipped rings, grime. All stone columns share the walls' muted grey-navy (not bright blue) and their age: texel speckle, chipped patches, damp grime rising from the floor, stains, hairline cracks, nicked edges. Columns built against a side wall sit flush on it.
 - **Ruin (off for now; `BROKEN_COLS`, was 0.2):** some columns snapped: a stump with a jagged, visible break. The fallen part lies beside it as a section of that same column (its own diameter), solid, on clear floor with a free tile round it and not behind a tall wall. Where it can't fit, only small chips lie round the stump, never a little piece beside a big column.
 
+**Level layout rules (every builder)**
+
+Knobs live in `LAYOUT` in `index.html`; the authored map is checked and fixed by `fitLayout` before it's built, and wall pieces are placed by `placeDecor`.
+
+- **Hall length:** 10–30 tiles. A hall's length is the longest walk between two of its doorways through its own floor (arches over a drop don't count).
+- **Too short → stretch:** the builder cuts across the short hall and pushes everything on the far side outward (rooms, doors, stairs, piles, hand-placed furniture via `L1.map`). Halls crossing the cut along the push stretch with it; nothing else may stretch, and nothing that moves may land on or against something that stays. The map grows if it needs to.
+- **Too long → break it:** a straight run past 30 needs openings, a bend or a room along it; the builder flags runs that don't have them.
+- **Openings along a wall stay even:** after a stretch, arches along a hall wall are re-spaced, each centred in an equal share of the wall.
+- **Walls in front of a hall stay low:** a wall within a couple of rows south of a hall's floor is drawn low (you see its top), like the hall's own south wall, so it never stands over the hall in the 3/4 view.
+- **Wall dressing:** blank north walls (the faces you see) get one piece per 10–12 tiles of plain wall, centred in equal shares of each run; runs end at doors, arches, hearths and pilasters, and runs under 6 tiles get nothing. Pieces the same distance from the room's axis are a pair: same kind, mirrored.
+- **What goes where:** outer walls get tall arched windows (night outside, no light comes in). Inside walls get what the room would have had: sconces and banners in halls; shields, sconces and banners in the guard wing; tapestries, icons and sconces in the chapel; paintings and sconces in the house; tapestries, banners and paintings in the entrance and great halls. Cloth takes the wing's colour; rot tears hems, eats holes, breaks panes and slashes canvas.
+- **Never hidden:** no piece on a wall a column stands in front of, above a stair or raised floor, or on a wall too low to read. Pieces are lit like the wall they hang on.
+- **Sconces:** most are burnt out; in the outer ring about half the pairs still burn low and give a small warm light.
+
 **Room template**
 
 The generator knows room roles and slots; each theme fills the slots with its own art.

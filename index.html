@@ -242,7 +242,7 @@ function loadSeed(){try{const v=localStorage.getItem('wx_seed'),j=localStorage.g
 function zigCols(){const sh=k=>Math.ceil(wallH[k]||4)+1,inLine=(k,skip)=>{const x=k%W,y=k/W|0;for(let d=-8;d<=8;d++){const kk=k+d*W;if(!d||kk===skip||y+d<0||y+d>=H||solid[kk]!==7)continue;if(d>0?d<=sh(kk):-d<=sh(k))return true}return false},ok=(nk,from)=>{const x=nk%W,y=nk/W|0;if(x<2||y<2||x>W-3||y>H-3||water[nk]||pit[nk]||lvl[nk]||stair[nk]||furn[nk])return false;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=nk+a+b*W;if(q!==from&&solid[q])return false}return !inLine(nk,from)};
   for(let it=0;it<4;it++){let ch=0;for(let k=0;k<N;k++){if(solid[k]!==7)continue;const y=k/W|0;for(let d=1;d<=sh(k)&&y+d<H;d++){const k2=k+d*W;if(solid[k2]!==7)continue;ch++;const h2=wallH[k2];solid[k2]=0;wallH[k2]=0;for(const dx of[1,-1,2,-2])if(ok(k2+dx,k2)){solid[k2+dx]=7;wallH[k2+dx]=h2;break}}}if(!ch)break}}
 function genMap(){if(!mapSeed)loadSeed();const mr=Math.random;Math.random=seedRng(mapSeed);genTry=0;try{genMap0();zigCols()}finally{Math.random=mr}}
-function genMap0(){solid=new Uint8Array(N);L1C=[];colAt=null;cellOf=new Uint8Array(N);ftheme=[];
+function genMap0(){solid=new Uint8Array(N);L1C=[];decor=[];decoOf=null;colAt=null;cellOf=new Uint8Array(N);ftheme=[];
   // ===== level layout =====
   // the gatehouse can sit anywhere (edge, corner, centre); arenas are 2-room halls; bridges (chasm halls) connect;
   // dead-end connectors become side chambers; the lair is the arena farthest from the gate by path.
@@ -793,9 +793,72 @@ function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delet
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
-let L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
+let decor=[],decoOf=null,L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
+// ---- level layout rules (every builder): hall lengths and wall dressing. See the design bible's "Level layout rules".
+const LAYOUT={HALL_MIN:10,HALL_MAX:30,DECO_MIN:10,DECO_MAX:12,DECO_RUN:6};
+// a hall's length: the longest walk (in tiles) between two of its doorways, through its own floor. Arches over a drop don't count as doorways.
+function hallLen(L,ri){const r=L.rooms[ri],rs=r[7],inH=(x,y)=>rs.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h),ends=[];
+  for(const[x,y,w,hz,st]of L.doors){if(st==='arch')continue;const t=[];for(let q=0;q<w;q++){const dx=hz?x+q:x,dy=hz?y:y+q;for(const[ax,ay]of hz?[[dx,dy-1],[dx,dy+1]]:[[dx-1,dy],[dx+1,dy]])if(inH(ax,ay))t.push([ax,ay])}if(t.length)ends.push(t)}
+  if(ends.length<2)return null;let best=0;
+  for(let a=0;a<ends.length;a++){const D=new Map(),q=[];for(const[x,y]of ends[a]){D.set(x+','+y,1);q.push([x,y])}
+    for(let i=0;i<q.length;i++){const[x,y]=q[i],d=D.get(x+','+y);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,kk=nx+','+ny;if(!inH(nx,ny)||D.has(kk))continue;D.set(kk,d+1);q.push([nx,ny])}}
+    for(let b=0;b<ends.length;b++)if(b!==a){let m=1e9;for(const[x,y]of ends[b])m=Math.min(m,D.get(x+','+y)||1e9);if(m<1e9)best=Math.max(best,m)}}
+  return best}
+// Stretch an authored layout so every hall is at least HALL_MIN long: cut across the short hall and push everything on one side of it
+// (rooms, doors, stairs, piles) outward; halls that cross the cut line along the push stretch with it (they're the slack), nothing else may.
+// Records the move in L.map(x,y) -> [x,y] so hand-placed coordinates (furniture, test spots) follow their room.
+function fitLayout(L){const moves=[];L.map=(x,y)=>{for(const m of moves)[x,y]=m(x,y);return[x,y]};L.notes=[];
+  for(let ri=0;ri<L.rooms.length;ri++){const R=L.rooms[ri];if(R[2]!=='hall')continue;const len=hallLen(L,ri);if(len==null||len>=LAYOUT.HALL_MIN)continue;
+    const k=LAYOUT.HALL_MIN-len,[hx,hy,hw,hh]=R[7].reduce((a,b)=>a[2]*a[3]>=b[2]*b[3]?a:b),ax=hw>=hh?0:1;let done=null;
+    // try each cut through the hall's interior, pushing either way; keep the one that moves the least floor
+    for(const s of[1,-1])for(let c=(ax?hy:hx)+1;c<(ax?hy+hh:hx+hw);c++){const t=tryStretch(L,ri,ax,c,s,k);if(t&&(!done||t.moved<done.moved))done=t}
+    if(!done){L.notes.push(`${R[0]}: ${len} tiles, under ${LAYOUT.HALL_MIN}; no clean way to stretch it`);continue}
+    done.apply();moves.push(done.map);L.notes.push(`${R[0]}: ${len} -> ${hallLen(L,ri)} tiles`)}
+  // and the other end: a straight run past HALL_MAX needs something to break it (a bend, a room, or openings along it)
+  for(const R of L.rooms){if(R[2]!=='hall')continue;for(const[x,y,w,h]of R[7]){const run=Math.max(w,h);if(run<=LAYOUT.HALL_MAX)continue;
+    const op=L.doors.filter(([dx,dy,dw,hz])=>hz?dx>=x-1&&dx<x+w+1&&(dy===y-1||dy===y+h):dy>=y-1&&dy<y+h+1&&(dx===x-1||dx===x+w)).length;
+    if(op*LAYOUT.HALL_MAX<run)L.notes.push(`${R[0]}: straight run of ${run} tiles with ${op} openings; break it every ${LAYOUT.HALL_MAX}`)}}
+  // openings along a hall wall (arches over a drop) stay evenly spaced after a stretch: each centred in an equal share of the wall
+  for(const R of L.rooms){if(R[2]!=='hall')continue;for(const[x,y,w,h]of R[7]){const ar=L.doors.filter(d=>d[4]==='arch'&&d[3]&&d[1]===y-1&&d[0]>=x&&d[0]<x+w);if(ar.length<2)continue;
+    ar.sort((a,b)=>a[0]-b[0]).forEach((d,i)=>{d[0]=Math.round(x+w*(i+.5)/ar.length-d[2]/2)})}}
+  let mx=0;for(const R of L.rooms)for(const[x,y,w,h]of R[7])mx=Math.max(mx,x+w);L.W=Math.max(L.W,mx+3)}
+function tryStretch(L,hi,ax,c,s,k){// ax 0: cut is the vertical line x=c, 1: horizontal y=c. s>0 moves everything at >=c by +k, s<0 everything below c by -k.
+  const P=(x,y)=>ax?y:x,lo=(r)=>ax?r[1]:r[0],sz=r=>ax?r[3]:r[2],inS=v=>s>0?v>=c:v<c,
+    side=r=>{const a=lo(r),b=a+sz(r);return s>0?(a>=c?1:b<=c?0:2):(b<=c?1:a>=c?0:2)};// 1 moves, 0 stays, 2 straddles the cut
+  const rects=[];L.rooms.forEach((R,ri)=>R[7].forEach((r,j)=>rects.push({ri,j,r,hall:R[2]==='hall',sd:side(r)})));
+  const near=(a,b,m)=>a[0]-m<b[0]+b[2]&&b[0]-m<a[0]+a[2]&&a[1]-m<b[1]+b[3]&&b[1]-m<a[1]+a[3];
+  const doorRects=L.doors.map(([x,y,w,hz])=>{const t=hz?[x,y-1,w,3]:[x-1,y,3,w];return rects.filter(o=>near(o.r,t,0))});
+  const across=o=>o.sd===2&&o.hall&&(ax?o.r[3]>o.r[2]:o.r[2]>o.r[3]);// a hall running along the push: it can stretch
+  const st=rects.filter(o=>o.ri===hi&&o.sd===2);if(!st.length)return null;const mv=new Set(),el=new Set(st),q=[...st];
+  const link=o=>{const out=[];for(const p of rects)if(p!==o&&p.ri===o.ri&&near(p.r,o.r,1)&&(near(p.r,o.r,0)||true)&&touch(p.r,o.r))out.push(p);doorRects.forEach((g,di)=>{if(g.includes(o))for(const p of g)if(p!==o)out.push({p,di})});return out};
+  const touch=(a,b)=>{const ox=Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]),oy=Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]);return(ox>=0&&oy>0)||(oy>=0&&ox>0)};
+  while(q.length){const o=q.shift(),isEl=el.has(o);for(const e of link(o)){const p=e.p||e,di=e.p?e.di:-1;
+      if(isEl&&di>=0){const[x,y]=L.doors[di];if(!inS(P(x,y)))continue}// from a stretching hall, only follow doors on the moving side
+      if(isEl&&di<0&&p.sd!==1&&!across(p))continue;
+      if(mv.has(p)||el.has(p))continue;
+      if(p.sd===1){mv.add(p);q.push(p)}else if(across(p)){el.add(p);q.push(p)}else if(isEl&&p.sd===0)continue;else return null}}
+  if(!mv.size)return null;
+  // nothing that moves may land on, or against, anything that stays
+  const sh=r=>ax?[r[0],r[1]+s*k,r[2],r[3]]:[r[0]+s*k,r[1],r[2],r[3]];
+  for(const o of mv)for(const p of rects)if(!mv.has(p)&&!el.has(p)&&p.ri!==o.ri&&near(sh(o.r),p.r,1))return null;
+  if(s<0)for(const o of mv)if(lo(o.r)-k<2)return null;
+  // the point map: on a moving room (or its walls) -> moves; on a stretching hall -> moves if on the moving side; else stays
+  const has=(r,x,y,m)=>x>=r[0]-m&&x<r[0]+r[2]+m&&y>=r[1]-m&&y<r[1]+r[3]+m;
+  const map=(x,y)=>{let f=null;for(const m of[0,1]){for(const o of mv)if(has(o.r,x,y,m)){f=1;break}if(f==null)for(const o of el)if(has(o.r,x,y,m)){f=inS(P(x,y))?1:0;break}
+      if(f==null)for(const o of rects)if(!mv.has(o)&&!el.has(o)&&has(o.r,x,y,m)){f=0;break}if(f!=null)break}
+    if(f==null)f=0;return f?(ax?[x,y+s*k]:[x+s*k,y]):[x,y]};
+  const grow=r=>{const a=lo(r);if(ax){if(s<0)r[1]-=k;r[3]+=k}else{if(s<0)r[0]-=k;r[2]+=k}};
+  let moved=0;for(const o of mv)moved+=o.r[2]*o.r[3];
+  const apply=()=>{const mr=r=>{const[x,y]=map(r[0],r[1]);r[0]=x;r[1]=y};
+    for(const d of L.doors){const[x,y]=map(d[0]+(d[3]?0:0),d[1]);d[0]=x;d[1]=y}
+    for(const sd of L.stairs)mr(sd);for(const p of L.piles){const[x,y]=map(p[0],p[1]);for(const row of p[2]){const[a,b]=map(row[0],row[1]);row[0]=a;row[1]=b}p[0]=x;p[1]=y}
+    if(L.drop){const r=L.drop;if(side(r)===2)grow(r);else mr(r)}
+    for(const g of Object.values(L.grand||{}))if(Array.isArray(g))for(const r of g)mr(r);
+    for(const key of['start','supply']){const[x,y]=map(Math.floor(L[key][0]),Math.floor(L[key][1]));L[key]=[x+L[key][0]%1,y+L[key][1]%1]}
+    for(const o of mv)mr(o.r);for(const o of el)grow(o.r)};
+  return{moved,map,apply}}
 const L1={
  W:152,H:150,start:[82.5,138.3],supply:[66.5,136.5],
  // id, name, kind (hall|room), wall grade, role (for the fill later), wing, rot ring (0 none .. 3 heart), rects [x,y,w,h]
@@ -837,10 +900,11 @@ const L1={
  drop:[38,54,70,2],
  // furniture piled against a door: door x, door y, rows of [x,y,len]
  piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[14,69,[[12,70,8],[13,71,6]]]]};
+fitLayout(L1);
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
 const L1FLOOR={great:'inlaid',corr:'run',vest:'run',hallW:'run',yard:'cobble',spineS:'run',junction:'run',spineN:'run',serv:'run',scullery:'slate',larder:'dirt',servants:'plank',laundry:'drain',stores:'boards',hallE:'run',post:'cobble',hallNE:'run',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'checker',sacristy:'boards'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
-window.__CH=()=>chands;window.__L1=()=>({cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
+window.__CH=()=>chands;window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
 // ---------- columns & floor supports: the room-aware planner every builder uses (Level 1 now, the general builder later) ----------
 // rooms: [{i,id,kind:'room'|'hall',g:grade,wing,rects,H}], room: Int16Array tile->room index, keep: [[x,y]] spots to leave clear (start, supply).
 // Needs solid/wallH/lvl/stair/doors/hearths built and the fixed furniture placed. Fills L1C/colAt and marks the tiles solid 7.
@@ -910,6 +974,71 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
     const spot=cand.find(([x,y])=>ok(x,y));
     if(spot){const[x,y]=spot;S.fall={x,y,w:fw,h:fh,D,len,horiz};for(let b=0;b<fh;b++)for(let a=0;a<fw;a++){const k=x+a+(y+b)*W;solid[k]=7;wallH[k]=D*.8;colAt[k]=n}}
     else for(let q=0;q<6+Math.floor(Math.random()*6);q++){const a=Math.random()*6.283,rr=S.s/2+.25+Math.random()*.6,x=S.x+S.s/2+Math.cos(a)*rr,y=S.y+S.s/2+Math.sin(a)*rr*.85,k=Math.floor(x)+Math.floor(y)*W;if(solid[k]||lvl[k]||stair[k])continue;S.rub.push({x,y,l:.07+Math.random()*.12,r:.05+Math.random()*.06,a:Math.random()*3.14,chip:1})}}}
+// ---- wall dressing (every builder): blank north walls get one piece per DECO_MIN..DECO_MAX tiles, each centred in an equal share of its run
+// of plain wall (runs end at doors, arches, hearths and pilasters), so pairs mirror like the columns. Outer walls get windows; inside walls get
+// what the room would have had: sconces and banners in the halls, shields in the guard wing, tapestries and icons in the chapel, paintings in the
+// house. Nothing goes on a wall a column stands in front of (3/4 view), above a stair or raised floor, or on a wall too low to read.
+function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={window:2,sconce:1,banner:1,tapestry:2,painting:2,shield:1};
+  const kinds=r=>r.kind==='hall'?['sconce','banner']:r.wing==='guard'?['shield','sconce','banner']:r.wing==='chapel'?['tapestry','sconce','painting']:r.wing==='center'||r.wing==='hub'?['tapestry','banner','painting','sconce']:['painting','sconce'];
+  const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
+  const open=(x,wy)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||solid[f]||lvl[f]||stair[f]||(doorMask&&doorMask[k]))return false;
+    for(let b=0;b<9;b++){const q=x+(wy+1+b)*W;if(q>=N)break;if(solid[q]===7&&(wallH[q]||4)>b+2.2)return false}return true};// a column this close draws over the piece
+  for(const r of rooms){const ks=kinds(r),k0=Math.floor(Math.random()*ks.length);
+    for(const[rx,ry,rw]of r.rects){const wy=ry-1,ax=rx+rw/2,cand=[];let s0=-1;
+      for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
+        const L=x-s0,a=s0;s0=-1;if(L<LAYOUT.DECO_RUN)continue;const n=Math.max(1,Math.round(L/((LAYOUT.DECO_MIN+LAYOUT.DECO_MAX)/2)));
+        for(let i=0;i<n;i++)cand.push({c:a+L*(i+.5)/n,outer:(wallH[a+wy*W]||0)>=GRADE.outer-.01})}
+      // pieces the same distance from the room's axis are a matching pair: same kind, same look
+      const offs=[...new Set(cand.map(o=>Math.round(Math.abs(o.c-ax))))].sort((a,b)=>a-b);
+      for(const o of cand){const g=offs.indexOf(Math.round(Math.abs(o.c-ax))),kind=o.outer?'window':ks[(k0+g)%ks.length];
+        const w=KW[kind],x0=o.c<ax?Math.ceil(o.c-w/2-1e-6):Math.floor(o.c-w/2+1e-6);// off-grid centres round toward the axis, so pairs stay mirroredlet ok=true;for(let q=0;q<w;q++)if(!open(x0+q,wy)||decoOf[x0+q+wy*W]>=0)ok=false;if(!ok)continue;
+        const v=(g*7+r.i*3)%4,d={kind,x:x0,y:wy,w,h:wallH[x0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i};
+        for(let q=0;q<w;q++)decoOf[x0+q+wy*W]=decor.length;decor.push(d)}}}}
+// one wall piece, drawn into the wall tile (i, d.y) it overlaps, clipped to that tile's column so each slice sits in the wall's own draw order and layer.
+// Lit like the wall face it hangs on (same light, same warm add); u = one art pixel, z measured up the face from its foot yb.
+function drawDeco(d,i,x,top,yb){const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,cx=d.x+d.w/2;if(!faceSeen(cx,wy))return;
+  const x0=X(d.x),fTop=top+TS;ctx.save();ctx.beginPath();ctx.rect(x,fTop,TS,yb-fTop);ctx.clip();
+  const lt=z=>{const L=wallLight(cx,wy,z/16);return[1-(1-L[0])*.88,Math.min(.42,L[1])]},[B,Wm]=lt(32),
+    sc=(c,m)=>{const k=B*(m||1);return`rgb(${Math.min(255,c[0]*k+255*Wm)|0},${Math.min(255,c[1]*k+150*Wm)|0},${Math.min(255,c[2]*k+70*Wm)|0})`},
+    R=(a,z,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x0+a*u),Math.round(yb-(z+h)*u),Math.round(w*u),Math.round(h*u))},
+    hs=n=>{let a=((d.x*73856093^d.y*19349663^n*83492791)>>>0);a^=a>>>13;a=Math.imul(a,1274126177)>>>0;return(a>>>8)/16777216},
+    topZ=Math.floor(d.h*16)-6,IRON=[38,36,48],STONE=[64,70,118],STONE2=[30,33,62],GILT=[118,92,46],rot=d.rot;
+  // cloth hangs from zt in columns; each column's hem is cut by the shape (swallowtail) plus ragged bites that deepen with the rot
+  const cloth=(a,zt,w,len,cl,notch)=>{for(let q=0;q<w;q++){const cut=Math.max(0,notch-Math.abs(q-(w-1)/2)*notch/2.5|0)+Math.floor(hs(q+7)*(1+rot*1.4));R(a+q,zt-len+cut,1,len-cut,sc(cl,q%3===1?.72:q%3===2?1.08:1))}};
+  if(d.kind==='window'){// a tall arched window in the outer wall: deep stone reveal, mullion and transom, leaded panes, the night outside (no light comes in)
+    const zb=18,zt=Math.min(topZ,70),ww=22,a=5,ar=ww/2,zs=zt-ar;R(a-3,zb-3,ww+6,3,sc(STONE));R(a-3,zb-3,ww+6,1,sc([110,124,200]));R(a-2,zb,ww+4,zs-zb,sc(STONE2));
+    for(let q=0;q<=ar+2;q++){const hw=Math.round(Math.sqrt(Math.max(0,(ar+2)**2-q*q)));R(a+ar-hw,zs+q,hw*2,1,sc(STONE2))}
+    for(let z=zb;z<zt;z++){const q=Math.max(0,z-zs),hw=z<zs?ar:Math.round(Math.sqrt(Math.max(0,ar*ar-q*q)));if(hw<=0)continue;const f=(z-zb)/(zt-zb);ctx.fillStyle=`rgb(${10+f*10|0},${14+f*14|0},${34+f*26|0})`;ctx.fillRect(Math.round(x0+(a+ar-hw)*u),Math.round(yb-(z+1)*u),Math.round(hw*2*u),u)}
+    for(let z=zb+3;z<zt-2;z+=5)for(let q=(z/5|0)%2*3;q<ww;q+=6)R(a+q,z,1,1,'rgba(90,110,170,.35)');// leading catching the sky
+    R(a+ar-1,zb,2,zt-zb-1,sc(STONE2,1.1));R(a,zb+Math.round((zs-zb)*.55),ww,2,sc(STONE2,1.1));R(a,zb,2,zs-zb,sc([16,18,36]));// mullion, transom, reveal shadow
+    if(rot>=2)for(let q=0;q<3;q++)R(a+3+Math.floor(hs(q)*(ww-6)),zb+2+Math.floor(hs(q+3)*(zs-zb-6)),2,2,'#020208')}// broken panes
+  else if(d.kind==='sconce'){// an iron sconce: backplate with a ring, bracket arm, a cup and a torch of bound rushes; a few still burn low
+    const a=4,z=24;R(a+2,z-8,4,16,sc(IRON));R(a+2,z+7,4,1,sc([84,84,112]));R(a+3,z-6,2,2,sc([18,16,24]));R(a+3,z+3,2,2,sc([18,16,24]));
+    R(a+6,z-1,3,2,sc(IRON));R(a+8,z,2,2,sc(IRON));R(a+7,z+2,6,3,sc(IRON,1.15));R(a+7,z+4,6,1,sc([84,84,112]));
+    R(a+8,z+5,4,9,sc([82,54,32]));R(a+8,z+5,1,9,sc([110,76,44]));R(a+8,z+8,4,1,sc([40,26,18]));R(a+8,z+11,4,1,sc([40,26,18]));
+    if(d.lit){R(a+8,z+14,4,1,'#ffb060');ctx.globalCompositeOperation='lighter';// the wall round it warms through the light it adds (lights), like a hearth's
+      for(let q=0;q<4;q++){const hgt=5+Math.round(2.5*Math.sin(t*9+q*1.9))+(q===1||q===2?3:0),xx=a+8+q;for(let r=0;r<hgt;r++){const k=r/hgt;ctx.fillStyle=`rgba(${k<.35?'255,235,160':k<.7?'255,150,50':'220,70,30'},${(.9-k*.55).toFixed(2)})`;ctx.fillRect(Math.round(x0+(xx+Math.sin(t*11+q+r*.7)*.7)*u),Math.round(yb-(z+15+r)*u),u,u)}}ctx.globalCompositeOperation='source-over'}
+    else{R(a+8,z+14,4,2,'#120e14');R(a+9,z+16,2,1,'#0a080c')}}// burnt out: a charred stub
+  else if(d.kind==='banner'){// a hanging banner on a pole: field, a pale device, swallowtail hem, torn with the rot
+    const zt=Math.min(topZ,58),len=30,a=3,w=10,cl=d.cl;R(a-1,zt,w+2,2,sc(IRON));R(a-2,zt,1,2,sc([70,70,96]));R(a+w+1,zt,1,2,sc([70,70,96]));cloth(a,zt,w,len,cl,5);R(a,zt-4,w,1,sc(cl,1.35));
+    const dev=sc(cl.map(v=>v*.5+70));if(d.v%2){R(a+3,zt-16,4,8,dev);R(a+2,zt-13,6,2,dev)}else{R(a+4,zt-18,2,10,dev);R(a+2,zt-14,6,2,dev)}}
+  else if(d.kind==='tapestry'){// a wide tapestry: border, a dim scene of trees and figures, frayed hem; holes eaten through it with the rot
+    const zt=Math.min(topZ,56),hh=24,a=3,w=26,cl=d.cl;R(a-1,zt,w+2,2,sc(IRON));cloth(a,zt,w,hh,cl.map(v=>v*.75),0);R(a+2,zt-hh+6,w-4,hh-8,sc([52,56,60]));
+    R(a+2,zt-hh+6,w-4,4,sc([40,58,44]));for(let q=0;q<4;q++){const tx=a+4+q*6;R(tx,zt-hh+9,1,5,sc([46,36,28]));R(tx-2,zt-hh+13,5,4,sc([36,62,44]))}
+    R(a+9+d.v,zt-hh+8,2,5,sc([120,100,80]));R(a+9+d.v,zt-hh+13,2,1,sc([150,120,90]));R(a+15-d.v,zt-hh+8,2,4,sc([90,40,40]));
+    for(let q=0;q<rot*2;q++)R(a+3+Math.floor(hs(q+11)*(w-6)),zt-hh+7+Math.floor(hs(q+19)*(hh-11)),2+(q%2),2,'#06070e')}
+  else if(d.kind==='painting'){// a framed painting: dull gilt frame, a dark portrait (an icon with a halo in the chapel), slashed with the rot
+    const zb=20,ph=18,pw=20,a=6,chapel=d.wing==='chapel';R(a-2,zb-2,pw+4,ph+4,sc(GILT,.8));R(a-2,zb+ph+1,pw+4,1,sc(GILT,1.3));R(a-2,zb-2,pw+4,1,sc(GILT,.45));R(a,zb,pw,ph,sc([30,26,30]));
+    if(chapel){R(a+7,zb+9,6,6,sc(GILT,.9));R(a+8,zb+10,4,4,sc([150,120,96],.8));R(a+5,zb,10,9,sc(d.cl,.9))}
+    else if(d.v%2){R(a+8,zb+8,4,5,sc([120,96,80]));R(a+5,zb,10,8,sc([40,34,48]));R(a+7,zb+12,6,3,sc([34,28,30]))}
+    else{R(a,zb,pw,8,sc([30,40,36]));R(a+3,zb+5,5,7,sc([32,44,38]));R(a+12,zb+4,6,4,sc([36,44,40]));R(a,zb+11,pw,7,sc([40,46,70]))}
+    if(rot>=2){ctx.fillStyle='#050508';for(let q=0;q<8;q++)ctx.fillRect(Math.round(x0+(a+4+q*1.5)*u),Math.round(yb-(zb+4+q*1.3)*u),u*2,u)}}
+  else if(d.kind==='shield'){// a heater shield on the wall with two spears crossed behind it
+    const zb=20,a=3;ctx.strokeStyle=sc([70,54,40]);ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(x0+(a)*u,yb-(zb-2)*u);ctx.lineTo(x0+(a+10)*u,yb-(zb+18)*u);ctx.moveTo(x0+(a+10)*u,yb-(zb-2)*u);ctx.lineTo(x0+a*u,yb-(zb+18)*u);ctx.stroke();
+    R(a-1,zb+17,2,2,sc([110,110,130]));R(a+9,zb+17,2,2,sc([110,110,130]));
+    for(let z=0;z<14;z++){const hw=z>=6?5:Math.round(5*Math.sqrt(z/6));R(a+5-hw,zb+z,hw*2,1,sc(z===13?[120,120,140]:d.cl))}R(a+4,zb+1,2,12,sc(d.cl.map(v=>v*.5+60)));R(a+1,zb+8,8,2,sc(d.cl.map(v=>v*.5+60)));
+    if(rot>=1)R(a+6,zb+3+d.v,2,3,sc(STONE2))}
+  ctx.restore()}
 function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{genL10()}finally{Math.random=mr}}
 function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
@@ -927,7 +1056,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   // Walls with nothing but black below them, and the south walls of halls, stay low (you see their top) so they never hide the space behind.
   wallH=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(solid[k]!==1)continue;let h=0,out=false;
     for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H){out=true;continue}const j=xx+yy*W;if(room[j]>=0){h=Math.max(h,L1R[room[j]].H);if(!cellOf[k])cellOf[k]=room[j]}if(ext[j]&&(!a||!b))out=true}
-    const up=y>0?room[k-W]:-1,low=(y+1<H&&solid[k+W]===12)||(up>=0&&L1R[up].kind==='hall');wallH[k]=low?.6:out?GRADE.outer:(h||GRADE.chamber)}
+    // (looking up past a thin gap too: a wall a couple of rows below a hall would still stand over its floor)
+    let up=-1;for(let q=1;q<=3&&y-q>=0;q++){const j=k-q*W;if(room[j]>=0){up=room[j];break}}const low=(y+1<H&&solid[k+W]===12)||(up>=0&&L1R[up].kind==='hall');wallH[k]=low?.6:out?GRADE.outer:(h||GRADE.chamber)}
   for(let k=0;k<N;k++)if(solid[k]===12)wallH[k]=99;
   doors=[];blockers=[];blockOf=new Int16Array(N).fill(-1);
   const blk=(st,msg,ex)=>{blockers.push(Object.assign({st,msg:msg||L1MSG[st],c:st==='spores'?'#ff6aa0':'#c8c8e0',cd:0},ex||{}));return blockers.length-1};
@@ -969,20 +1099,22 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const TSEC=[[80,7],[91,7],[102,7]];for(const[ty,tl]of TSEC){block(78,ty,2,tl,FT.TABLE,2);block(86,ty,2,tl,FT.TABLE,2)}for(const[ty,tl]of TSEC)for(let y=ty;y<ty+tl;y++){for(const x of[78,79,86,87])feast[x+y*W]=1;if(y===ty+1||y===ty+tl-3)for(const x of[79,87])feast[x+y*W]=2+((x*7+y*13)%3);for(const cx of[77,80,85,88])if(Math.random()<.75&&!(BOSSL&&cx===80&&GREATCOLS.some(c=>Math.abs(y-c[1]-1)<=1)))put(cx,y,FT.CHAIR,2,0)}
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great'),gh=L1R[gi].H;for(const[x,y]of GREATCOLS){for(let b=-1;b<=2;b++)for(const xx of[x-1,x+2])if(furn[xx+(y+b)*W]===FT.CHAIR&&b>=0&&b<2){solid[xx+(y+b)*W]=0;furn[xx+(y+b)*W]=0}
      for(let b=0;b<2;b++)for(let a=0;a<2;a++){const k=x+a+(y+b)*W;solid[k]=7;furn[k]=0;feast[k]=0;wallH[k]=gh}}}
-   block(20,106,5,2,FT.TABLE,2);block(27,112,5,2,FT.TABLE,2);for(let y=103;y<=105;y++)put(35,y,FT.BARREL,3);block(17,116,2,2,FT.CRATE,2);
-   for(let y=128;y<=132;y++)put(13,y,FT.BARREL,3);block(19,122,2,2,FT.CRATE,2);
-   store(27,124,10,10,5);put(24,121,FT.BARREL,3);
-   dine(19,89,6);dine(28,96,6);
-   block(11,78,4,2,FT.TABLE,2);put(21,75,FT.BARREL,3);put(21,76,FT.BARREL,3);
-   for(const y of[67,71,75,79])run(25,y,4,FT.SHELF,2);
-   if(run(113,64,3,FT.ALTAR,2))altars.push({x:114.5,y:64.2});for(let py=68;py<=86;py+=3){run(110,py,7,FT.PEW,2);run(120,py,7,FT.PEW,2)}
-   if(run(129,68,2,FT.ALTAR,2))altars.push({x:130,y:68.2});if(run(129,80,2,FT.ALTAR,2))altars.push({x:130,y:80.2});
-   run(135,64,7,FT.SHELF,2);block(141,73,2,2,FT.CRATE,2);
-   dine(133,120,5);run(140,113,6,FT.RACK,2);block(129,126,2,2,FT.CRATE,2);
-   for(const y of[133,137,141])run(128,y,5,FT.RACK,2);
-   block(146,137,1,2,FT.BED,2);block(138,132,2,2,FT.TABLE,2);put(146,141,FT.CRATE,2);
-   for(let bx=112;bx<=124;bx+=3){block(bx,135,1,2,FT.BED,2);block(bx,140,1,2,FT.BED,2)}
-   put(39,123,FT.BARREL,3);put(39,124,FT.BARREL,3);block(46,130,2,2,FT.CRATE,2);block(116,123,2,2,FT.CRATE,2);
+   // hand-placed pieces follow their room if the layout rules stretched the map (L1.map)
+   const Q=L1.map,Q2=(x,y)=>{const[a,b]=Q(x,y);return{x:a,y:b}};
+   block(...Q(20,106),5,2,FT.TABLE,2);block(...Q(27,112),5,2,FT.TABLE,2);for(let y=103;y<=105;y++)put(...Q(35,y),FT.BARREL,3);block(...Q(17,116),2,2,FT.CRATE,2);
+   for(let y=128;y<=132;y++)put(...Q(13,y),FT.BARREL,3);block(...Q(19,122),2,2,FT.CRATE,2);
+   store(...Q(27,124),10,10,5);put(...Q(24,121),FT.BARREL,3);
+   dine(...Q(19,89),6);dine(...Q(28,96),6);
+   block(...Q(11,78),4,2,FT.TABLE,2);put(...Q(21,75),FT.BARREL,3);put(...Q(21,76),FT.BARREL,3);
+   for(const y of[67,71,75,79])run(...Q(25,y),4,FT.SHELF,2);
+   if(run(...Q(113,64),3,FT.ALTAR,2))altars.push(Q2(114.5,64.2));for(let py=68;py<=86;py+=3){run(...Q(110,py),7,FT.PEW,2);run(...Q(120,py),7,FT.PEW,2)}
+   if(run(...Q(129,68),2,FT.ALTAR,2))altars.push(Q2(130,68.2));if(run(...Q(129,80),2,FT.ALTAR,2))altars.push(Q2(130,80.2));
+   run(...Q(135,64),7,FT.SHELF,2);block(...Q(141,73),2,2,FT.CRATE,2);
+   dine(...Q(133,120),5);run(...Q(140,113),6,FT.RACK,2);block(...Q(129,126),2,2,FT.CRATE,2);
+   for(const y of[133,137,141])run(...Q(128,y),5,FT.RACK,2);
+   block(...Q(146,137),1,2,FT.BED,2);block(...Q(138,132),2,2,FT.TABLE,2);put(...Q(146,141),FT.CRATE,2);
+   for(let bx=112;bx<=124;bx+=3){block(...Q(bx,135),1,2,FT.BED,2);block(...Q(bx,140),1,2,FT.BED,2)}
+   put(...Q(39,123),FT.BARREL,3);put(...Q(39,124),FT.BARREL,3);block(...Q(46,130),2,2,FT.CRATE,2);block(...Q(116,123),2,2,FT.CRATE,2);
    // loose chairs left where people dropped them: any way round, some knocked over
    for(const r of L1R){if(r.kind!=='room'||(BOSSM&&r.id==='great'))continue;const want=r.id==='great'||r.id==='hub'?5:2+Math.floor(Math.random()*3);
      for(let q=0,tr=0;q<want&&tr<120;tr++){const[rx,ry,rw,rh]=r.rects[Math.floor(Math.random()*r.rects.length)],x=rx+1+Math.floor(Math.random()*Math.max(1,rw-2)),y=ry+1+Math.floor(Math.random()*Math.max(1,rh-2));let ok=true;for(let b=-2;b<=2&&ok;b++)for(let a=-2;a<=2;a++)if(solid[x+a+(y+b)*W]){ok=false;break}
@@ -1019,6 +1151,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     for(const n of[...nests,...covers.filter(c=>!c.nest&&Math.random()<.6).map(c=>({fx:c.x+c.w/2,fy:c.y+c.h/2}))]){for(let q=0;q<4;q++){const a=Math.random()*6.283,r=rnd(2.5,6);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,'wreck')}for(let q=0;q<Math.floor(rnd(2,4));q++){const a=Math.random()*6.283,r=rnd(3,7);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,['sprawl','sprawl','prone','curl','half','scatter','skull','skull'][Math.random()*8|0])}}
     {const order=shuffle([0,1,2,3,4,5]);nests.forEach((n,i)=>n.mtheme=order[i%6])}}}
   doorMask=new Uint8Array(N);for(const d of doors)for(let q=0;q<d.w;q++)doorMask[d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W]=1;
+  placeDecor(L1R);
   mkGhost();
   dripSpots=[];fallers=[];splashes=[];for(let q=0,tr=0;q<32&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:0});q++}
   seenMap=new Uint8Array(N);mmv=document.createElement('canvas');mmv.width=W*2;mmv.height=H*2;{const v2=mmv.getContext('2d');v2.fillStyle='rgba(6,7,20,.88)';v2.fillRect(0,0,W*2,H*2)}
@@ -3336,6 +3469,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     {const e1=Math.max(1,Math.round(TS/16));ctx.fillStyle='#1b2050';ctx.fillRect(x,top,TS,TS);ctx.fillStyle='#262d68';if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e1);if(face){ctx.fillStyle='#0b0e26';ctx.fillRect(x,top+TS-e1,TS,e1)}}
     shadeWall(i,i+1,j+1,x,x+TS,top,yb);
     {const e=Math.max(1,Math.round(TS/16)),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al})`;if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e,top,e,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${al*.8})`;ctx.fillRect(x,top+TS-e,TS,e);if(!(pit&&pit[k+W])){ctx.fillStyle=`rgba(60,120,240,${al*.8})`;ctx.fillRect(x,yb-e,TS,e)}}}}
+    if(face&&decoOf&&decoOf[k]>=0)drawDeco(decor[decoOf[k]],i,x,top,yb);
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
     ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore()}}depthDrawRows(jE+1,1e9)}
 const CRISP_L=12,BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],QT=(()=>{const T=[];for(let b=0;b<16;b++){const q=new Uint8ClampedArray(256),th=(BAY[b]+.5)/16-.5;for(let v=0;v<256;v++){let s=Math.sqrt(v/255)*CRISP_L+th*.6;s=Math.max(0,Math.min(CRISP_L,Math.round(s)));q[v]=Math.round((s/CRISP_L)**2*255)}T.push(q)}return T})();
@@ -3423,6 +3557,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   if(BF){const bn=BF.n;if(BF.state==='build'&&bn){const k=Math.min(1,BF.buildT/BOSS_BUILD);add(bn.fx,bn.fy,2+k*5,.25+k*.5,'255,110,70',null)}if(BF.cine&&bn){add(bn.fx,bn.fy,7.5,.9,'255,120,80');const bc=cents.find(q=>q.queen&&!q.dead);if(bc)add(bc.segs[0].x,bc.segs[0].y,5,.7,'255,150,100')}
   for(const ch of BF.chand){const f=ch.litF==null?1:ch.litF;if(ch.state!=='down')add(ch.x,ch.y,5+5*f,.45+.4*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}for(const sc of BF.sacs)if(!sc.gone)add(sc.x,sc.y-.3,sc.burn>0?2:1.6,sc.burn>0?.5:.22,sc.burn>0?'255,140,50':'200,215,170')}
   for(const ch of chands){const f=ch.litF;if(ch.state!=='down')add(ch.x,ch.y,5+5*f,.45+.4*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}
+  for(const d of decor)if(d.lit){const c=d.room,CR=cellRect(c);add(d.x+.5,d.y+1.4,3+Math.sin(t*9+d.x)*.2,.32,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');
   for(const hh of hearths)if(hh.lit){const c=cellOf[Math.floor(hh.x)+Math.floor(hh.y)*W],CR=cellRect(c),cx0=CR[0],cy0=CR[1],hN=wallH[Math.floor(hh.x)+cy0*W]||4;add(hh.x,hh.y,10.5+Math.sin(t*7+hh.tx)*.4+Math.sin(t*17)*.2,.9,'255,150,70',{x0:cx0,y0:cy0,x1:CR[2],y1:CR[3],hN})}
   for(const r of rainbows){const c=`${Math.round(200+55*Math.sin(t*3))},${Math.round(160+90*Math.sin(t*3+2))},${Math.round(200+55*Math.sin(t*3+4))}`;add(r.x,r.y,2.2,.6,c)}
