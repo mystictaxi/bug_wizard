@@ -24,6 +24,7 @@ Bug Wizard is a top-down survivors-like: a masked wizard-exterminator with a fla
 Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a mostly blue palette, orange for fire, pink for danger.
 
 - **Castle:** big ashlar stone walls of graded heights (chamber, bridge, arena, outer), tall masonry archways, flagstone floors, columns, balconies with stairs, chasms where walls sink into darkness.
+- **Column rule:** columns never stand in a vertical line. Rows always zigzag, so no column overlaps the one below and they never merge into one long band.
 - **Lighting:** dark by default. Your torch, the flamethrower, sconces and lit fireplaces light walls, floors and columns dynamically with a warm amber tint.
 - **See-through:** walls in front of the player dither away in a soft circle; edges keep their color.
 - **One light model for everything that stands up** (walls, columns, banisters, furniture, the supply station): the same darkness veil and flame warmth from `wallLight` at the piece's own foot and height (`propTone` for direct draws). Materials that aren't the walls' blue stone (wood, iron, cloth) take a cold blue cast that flame warmth burns off.
@@ -87,6 +88,8 @@ The seed stays until you beat or abandon the level.
 
 - Fuel drives the flamethrower. 8 bombs. 2 siphons per run, returned when their zone clears.
 - The supply area refills fuel, armor and bombs without limit. Crates level the flamethrower and add bombs.
+- Armor soaks every hit first, big or small; only what's left over reaches your health.
+- Armor upgrades are found on the way to the boss: by the centipede you should have about double the starting armor. The boss test starts you with double armor to match.
 
 **Hazards and help**
 
@@ -242,6 +245,21 @@ Every level ends with its own authored boss. The final level has the biggest, cr
 - **Direction:** bosses become set-piece encounters in their own arena, using the castle (traps, fire walls, chandeliers, barrels) instead of pure damage.
 - **Lineup:** Level 1 is the centipede. Later levels to decide: rhino beetle, one new boss, then the final boss.
 
+**Level 1 boss: the centipede in the great hall**
+
+You walk into its dining room. Once it surfaces the centipede never lets up: it is always coming for you, and the hall itself is the weapon.
+
+- **Quiet entry:** you come in at the high table end. Large egg sacs sit in the four corners. Burning one lures the centipede up from underground, and it rages straight at you.
+- **Lanes:** the wooden banquet tables cut the hall into three lanes. The centipede ploughs straight through them; tables split, dishes and chairs fly, and the pieces burn. They give no cover: it can see you through them.
+- **Relentless:** it basically never loses sight of you. Only walls block its view, and even then it paths around them to reach you. Burning it doesn't make it back off; it squeals and roars in pain and keeps coming.
+- **Its mouth:** getting too close to its mouth hurts whether it's lunging or not. Linger there and it grabs you and flings you across the hall, toward the open middle. **Cornered:** push into its body (not the head) for a moment and you squeeze under it and out the other side. If it has you trapped in a corner for a moment, it grabs you and throws you over its body toward the middle of the hall.
+- **Chandeliers:** six, two over each lane. Each hangs from a rope tied to a wall bracket (the middle lane's to the table ends). Aim your flame at the rope by hand (autofire never burns it); it burns through in under a second and the chandelier drops on whatever is below. If it lands on you, you die.
+- **Hits:** a direct hit cracks off a piece of armor and stuns it (head longest and worth most, then middle, then tail). A miss just smashes on the floor; its candles gutter out after a moment (no spreading fire).
+- **Killing it:** flame and sword only hurt exposed flesh. Each cracked spot holds a third of its life: fresh flesh is bright pink, darkens as you burn it, and once that third is gone it turns charcoal grey and keeps smoking; it takes no more damage, so you have to crack open a fresh one. You know a spot is spent because the centipede writhes and shakes its head, screaming like it never has before, then rages round the hall (faster, lunging more often). After the third spot it collapses, stunned for good. Walk up to its head to finish it: it rears back, smashes through the front doors and dies (the eye-stab cutscene comes later). A chandelier that lands on an already-open spot cracks the nearest armoured piece under it instead. If all six chandeliers are down and it still lives, burnt spots take damage again, so the fight never dead-ends.
+- **Millipedes, nothing else:** waves of millipedes stalk you the whole fight. Every 40–60 seconds a small group breaks off and rushes to a spot on the wall to lay a new sac; only that group ignores you while laying (6–8 seconds), so you can burn them mid-lay to stop it. Once a sac is laid, all millipedes come for you.
+- **Egg sacs as tools:** burning a sac scatters the millipedes for about 15 seconds. Millipedes come out of the hall's walls around you.
+- **Ending:** the fight plays in the north two-thirds of the hall. Collapsed, it waits for you; at its head you stab it in the eye (cutscene to come) and in its death throes it crashes through the barricade into the front doors, opening the permanent route to the entrance hall. The lights stay out.
+
 **Pacing targets**
 
 | Part | Time |
@@ -271,9 +289,8 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 
 **Now**
 
-- [ ] Fix zones that never close (about 100 bugs linger forever in cleanup)
+- [x] Fix zones that never close (about 100 bugs linger forever in cleanup)
 - [x] Rename the game to Bug Wizard in the title, start screen and artifact name
-- [ ] Update the in-game rules text: wasps, 8 bombs, covers, Burn button
 
 **Next**
 
@@ -282,7 +299,7 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 - [ ] Mask and suit upgrade: zone-part drops, spore soft gate on the boss lair, upgrade at the supply station, per-level exterminator look
 - [ ] Research meta-progression at the supply station (small first set of unlocks)
 - [ ] Contracts: replay beaten levels with modifiers
-- [ ] Boss arena traps: chandelier pin, barrel lines, fire walls
+- [x] Boss arena traps: chandelier pin, barrel lines, fire walls
 - [ ] Grim level-clear moment (silence, lingering presence, tally)
 
 **Later**
@@ -293,10 +310,11 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 - [ ] Candlelit mode balance (fewer bugs, cheaper candle hits)
 - [ ] Castle environments beyond the keep (gardens, flooded dungeon)
 - [ ] Co-op
+- [ ] Update the in-game rules text: wasps, 8 bombs, covers, Burn button
 - [ ] Save and load system
 
 **Known issues**
 
-- [ ] A dotted circle shows around the player near the start area
+- [x] A dotted circle shows around the player near the start area
 - [ ] Bot gets stuck now and then around closets, stairs and platforms
 - [ ] Wasp sprite reads very small
