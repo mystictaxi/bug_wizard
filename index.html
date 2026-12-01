@@ -1879,9 +1879,10 @@ function webHash(a,b){let h=(a*374761393+b*668265263)>>>0;h=Math.imul(h^(h>>>13)
 function webOn(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=W||j>=H)return false;const k=i+j*W;return webT[k]>.05&&!solid[k]}
 function webBuild(){const str=new Array(N),hubs=[],R=(h,n)=>((h>>>n)&1023)/1023;
   const cand=[];for(let k=0;k<N;k++){if(webT[k]<=.05)continue;const i=k%W,j=(k/W)|0,h=webHash(i,j),sN=isSolid(i,j-1),sS=isSolid(i,j+1),sW=isSolid(i-1,j),sE=isSolid(i+1,j),corner=(sN||sS)&&(sW||sE);
-    if((corner&&h%3===0)||h%11===0)cand.push([k,i,j,h,corner])}
+    if((corner&&h%3===0)||h%5===0)cand.push([k,i,j,h,corner])}
   cand.sort((a,b)=>(b[4]-a[4])||(a[3]-b[3]));
-  for(const c of cand){if(hubs.some(q=>Math.hypot(q[1]-c[1],q[2]-c[2])<3.2))continue;hubs.push(c)}
+  for(const c of cand){if(hubs.some(q=>Math.hypot(q[1]-c[1],q[2]-c[2])<2.4))continue;hubs.push(c)}
+  for(let k=0;k<N;k++){if(webT[k]<=.5)continue;const i=k%W,j=(k/W)|0;if(!hubs.some(q=>Math.hypot(q[1]-i,q[2]-j)<2.6))hubs.push([k,i,j,webHash(i,j),false])}// fill: every dense spot sits near an orb
   const cov=new Uint8Array(N),push=(k,s)=>{(str[k]||(str[k]=[])).push(s)},tk=(x,y)=>Math.floor(x)+Math.floor(y)*W;
   const ray=(x,y,a,max)=>{const dx=Math.cos(a),dy=Math.sin(a);let d=0;for(;d<max;d+=.12){if(!webOn(x+dx*(d+.12),y+dy*(d+.12)))break}return d};
   for(const[k,i,j,h]of hubs){const ns=7+h%4,cx=i+.3+R(h,3)*.4,cy=j+.3+R(h,13)*.4,a0=R(h,7)*6.283,len=[],ang=[];
@@ -1889,12 +1890,9 @@ function webBuild(){const str=new Array(N),hubs=[],R=(h,n)=>((h>>>n)&1023)/1023;
     for(let q=0;q<12;q++)for(let s=0;s<ns;s++){const s2=(s+1)%ns,r1=.16+(q+s/ns)*.2,r2=.16+(q+(s+1)/ns)*.2;if(r1>len[s]||r2>len[s2])continue;
       const ax=cx+Math.cos(ang[s])*r1,ay=cy+Math.sin(ang[s])*r1,bx=cx+Math.cos(ang[s2])*r2,by=cy+Math.sin(ang[s2])*r2;push(k,{ax,ay,bx,by,sg:.04,ka:tk(ax,ay),kb:tk(bx,by),th:.1+q*.07,ph:R(h,q+s)*6.283,hub:k})}
     const rr=Math.ceil(Math.max(...len));for(let b=-rr;b<=rr;b++)for(let a=-rr;a<=rr;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<W&&y<H&&Math.hypot(a,b)<=Math.max(...len))cov[x+y*W]=1}}
-  for(let k=0;k<N;k++){if(webT[k]<=.05)continue;const i=k%W,j=(k/W)|0,h=webHash(i+7,j+3),n=cov[k]?1:2+h%2;
-    for(let q=0;q<n;q++){const hq=webHash(h,q),ax=i+.1+R(hq,1)*.8,ay=j+.1+R(hq,11)*.8,a=R(hq,5)*6.283,L=Math.min(.5+R(hq,15)*1.3,ray(ax,ay,a,1.8));if(L<.3)continue;
-      push(k,{ax,ay,bx:ax+Math.cos(a)*L,by:ay+Math.sin(a)*L,sg:(R(hq,9)-.3)*.35*L,ka:k,kb:tk(ax+Math.cos(a)*L*.98,ay+Math.sin(a)*L*.98),th:.05+R(hq,19)*.55,ph:R(hq,21)*6.283})}
-    const sN=isSolid(i,j-1),sW=isSolid(i-1,j),sE=isSolid(i+1,j);// anchor threads to the foot of neighbouring walls
-    if((sN||sW||sE)&&h%2===0){const hq=webHash(h,99),ax=i+.25+R(hq,2)*.5,ay=j+.3+R(hq,12)*.5,bx=sW?i:sE?i+1:ax+(R(hq,4)-.5)*.6,by=sN?j:ay+(R(hq,6)-.5)*.5;push(k,{ax,ay,bx,by,sg:.05,ka:k,kb:k,th:.2,ph:R(hq,8)*6.283})}
-    for(let q=0;q<3;q++){const hq=webHash(h,q+40);push(k,{dot:1,ax:i+R(hq,1),ay:j+R(hq,11),ka:k,kb:k,th:.3+R(hq,21)*.6})}}
+  for(let k=0;k<N;k++){if(webT[k]<=.05||cov[k])continue;const i=k%W,j=(k/W)|0,h=webHash(i+7,j+3);if(h%3)continue;// sparse long guy-lines across the gaps between orbs
+    const ax=i+.2+R(h,1)*.6,ay=j+.2+R(h,11)*.6,a=R(h,5)*6.283,L=ray(ax,ay,a,3);if(L<1)continue;
+    push(k,{ax,ay,bx:ax+Math.cos(a)*L,by:ay+Math.sin(a)*L,sg:.06*L,ka:k,kb:tk(ax+Math.cos(a)*L*.98,ay+Math.sin(a)*L*.98),th:.15+R(h,19)*.4,ph:R(h,21)*6.283})}
   return str}
 function webCheck(){if(!webT)return;if(!WEB.had||WEB.had.length!==N){WEB.had=new Uint8Array(N);WEB.str=null}let add=false;
   for(let k=0;k<N;k++){const on=webT[k]>.05?1:0;if(on&&!WEB.had[k])add=true;WEB.had[k]=on}if(add||!WEB.str)WEB.str=webBuild()}
