@@ -86,7 +86,7 @@ body.kb #c{cursor:crosshair}
 </div>
 <script>
 {
-const cv=document.getElementById('c');let ctx=cv.getContext('2d',{willReadFrequently:true}),hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=12.5,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,sdoor=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
+const cv=document.getElementById('c');let ctx=cv.getContext('2d',{willReadFrequently:true}),hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=12.5,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
 const ov=document.getElementById('ov'),card=document.getElementById('card'),bombLbl=document.getElementById('bombLbl'),baitLbl=document.getElementById('baitLbl'),sipBtn=document.getElementById('sipBtn'),sipLbl=document.getElementById('sipLbl');const TITLE_HTML=card.innerHTML;
 let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const C=22,G=5,MS=1,SIP_COST=28,BEAT=.55,MAXB=8,MAXPLACE=3,BAIT_CD=8,FLAME_PER=130,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;let W=C*G+1,H=C*G+1,N=W*H;// map size: the procedural keep is fixed; authored levels set their own
 const FL_COL=['255,100,30','255,130,30','255,160,40','255,195,60','255,225,110','245,245,220','190,225,255','140,190,255'];
@@ -438,7 +438,7 @@ function drawFloorMarks(i0,i1,j0,j1,vis){const u=Math.max(1,Math.round(TS/16)),R
         {const nc=n+1+Math.floor(rn()*n),hu=Math.floor(sh/u);for(let k=0;k<nc;k++){// pitted, crumbling patches like the floor stones' cracks
           const cx=Math.floor(rn()*(SW-2)),cy=2+Math.floor((k+rn())*(hu-6)/nc),pw=3+Math.floor(rn()*3),ph=4+Math.floor(rn()*5);for(let yy=0;yy<ph;yy++)for(let xx=0;xx<pw;xx++){const px=cx+xx,r2=rn();if(px>=SW||r2>.32)continue;R(sx+px*u,sy+(cy+yy)*u,u,u,r2<.2?'rgb(12,13,30)':c(20,23,50))}}}}}}}
 function mkGhost(){// side doors: the wall run south of the opening would cover it in the 3/4 view, so the caps of its first rows are cut away (value = door index+1)
-  ghost=new Uint16Array(N);sdoor=new Uint8Array(N);doors.forEach((d,di)=>{if(d.horiz)return;const n=d.w||4;for(let q=0;q<n;q++)sdoor[d.x+(d.y+q)*W]=1;const h=Math.ceil(wallH[d.x+(d.y+n)*W]||3)+1;for(let q=0;q<h;q++){const y=d.y+n+q;if(y<H&&isWall(d.x,y))ghost[d.x+y*W]=di+1}})}
+  ghost=new Uint16Array(N);doors.forEach((d,di)=>{if(d.horiz)return;const n=d.w||4,h=Math.ceil(wallH[d.x+(d.y+n)*W]||3)+1;for(let q=0;q<h;q++){const y=d.y+n+q;if(y<H&&isWall(d.x,y))ghost[d.x+y*W]=di+1}})}
 function ghostCut(k){// screen y above which a cut-away wall tile is not drawn (null = draw normally)
   const g=ghost&&ghost[k];if(!g)return null;const d=doors[g-1];return Y(d.y+(d.w||4))}
 function drawSideDoor(d,e){// a doorway in a side wall: the north run ends in its own stone face, the floor runs through, and the south run starts again with a capped end
@@ -1433,8 +1433,8 @@ function lightLv(x,y){// how much of the darkness overlay is lifted at (x,y): to
   if(d<1.6)keep*=1-.8*(1-d/1.6);
   for(const l of lastLs){const cl=l[5];if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0+1||y>cl.y1))continue;const dd=Math.hypot(l[0]-x,l[1]-y);if(dd<l[2])keep*=1-l[3]*(1-dd/l[2])}
   return 1-keep}
-function sightClr(x0,y0,x1,y1){// same blockers as the light polygons (visPoly), including a side-door sill's far edge
-  const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.25),sd0=sdoor&&sdoor[Math.floor(x0)+Math.floor(y0)*W];let thru=-1;for(let q=1;q<=n;q++){const tx=Math.floor(x0+(x1-x0)*q/n),k=tx+Math.floor(y0+(y1-y0)*q/n)*W,v=solid[k];if(q<n&&(v===1||v===6||v===4||v===7))return false;if(sdoor&&!sd0){if(sdoor[k])thru=tx;else if(thru>=0&&tx!==thru)return false}}return true}
+function sightClr(x0,y0,x1,y1){// same blockers as the light polygons (visPoly)
+  const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.25);for(let q=1;q<n;q++){const v=solid[Math.floor(x0+(x1-x0)*q/n)+Math.floor(y0+(y1-y0)*q/n)*W];if(v===1||v===6||v===4||v===7)return false}return true}
 function faceSeen(x,wy){// a wall face is seen only from its own side: the floor at its foot (row wy) must be in the player's line of sight
   return sightClr(P.x,P.y,x,wy+.05)}
 function SEEN(x,y,o){// creatures / drops / particles are drawn only where the player has line of sight and there is some light
@@ -2499,9 +2499,8 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     ctx.fillStyle='#9fe6e0';ctx.fillRect(mx+P.x*MS-2,my+P.y*MS-2,4,4)}
   ctx=wctx;updEvt()}
 
-function visPoly(x0,y0,R,n=150){const pts=[],sd0=sdoor&&sdoor[Math.floor(x0)+Math.floor(y0)*W];for(let k=0;k<n;k++){const a=k/n*6.283,ca=Math.cos(a),sa=Math.sin(a);let d=0,thru=-1;
-    while(d<R){d+=.2;const x=x0+ca*d,y=y0+sa*d,tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H)break;const v=solid[tx+ty*W];if(v===1||v===6||v===4||v===7){d+=.45;break}
-      if(sdoor&&!sd0){if(sdoor[tx+ty*W])thru=tx;else if(thru>=0&&tx!==thru){d=Math.min(d,((tx<thru?thru:thru+1)-x0)/ca);break}}}pts.push([x0+ca*Math.min(d,R),y0+sa*Math.min(d,R)])}return pts}
+function visPoly(x0,y0,R,n=150){const pts=[];for(let k=0;k<n;k++){const a=k/n*6.283,ca=Math.cos(a),sa=Math.sin(a);let d=0;
+    while(d<R){d+=.2;const x=x0+ca*d,y=y0+sa*d,tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H)break;const v=solid[tx+ty*W];if(v===1||v===6||v===4||v===7){d+=.45;break}}pts.push([x0+ca*Math.min(d,R),y0+sa*Math.min(d,R)])}return pts}
 const isWall=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const v=solid[x+y*W];return v===1||v===6||v===12};
 function wallLight(x,y,z){// light on a wall face: (x,y) the floor point at its foot, z the height up the face. Same sources and strengths as the floor's light layer, measured in 3D so it fades up the wall
   const dt=Math.hypot(LX-x,LY-y,z-1);let b=.22+Math.pow(Math.max(0,1-dt/9.5),1.8),w=Math.max(0,1-dt/(lastTr*.8))*.1/.34;
