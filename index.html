@@ -103,7 +103,7 @@ const THEMES={
   centi:{name:'Centipede burrow',kind:'floor',col:'#c2563a',mix:[['slick',.4],['big',.2],['sticky',.1],['acid',.1],['moth',.1],['pill',.07],['slug',.07],['flea',.16],['milli',.07]],boss:'centipede'}};
 let VW=0,VH=0,dpr=1,TS=32,camX=W/2,camY=H/2;
 let state='title',P,mites,bombs,beetles,cents,foes,webs,parts,fog,texts,salt,bait,baitCd,t,beatT,pulse,charges,recharge,kills,best,bigKills,shake,detId=0,chargeId=0,rings,hitstop=0;
-let booms=[],debris=[],scorch=[],cracks=[],flashA=0,redA=0,shx=0,shy=0,lc=null,lx=null,sc=null,scx=null,webH=null,rainbows=[],nextRainbow=0,webT=null,webB=null,mold=null,spore=null,fungi=[],SX=0,SY=0,hearths=[],folk=[],EX=0,EY=0,nextCentT=0,score=0,tally={},banner=null,fumeDebt=0,sipPending=false,sipT=0,trickAcc=0,solid,cellOf,ftheme,slick,sticky,acid,fire,ign,gas,fireKind,flowT,drops,crates,nextCrate,jets,siphons,sipN,nests,cleared,winT,fieldP,fieldB,fieldKey,fieldDirty,mm,whipUnlocked=false;
+let booms=[],debris=[],scorch=[],cracks=[],flashA=0,redA=0,shx=0,shy=0,lc=null,lx=null,sc=null,scx=null,webH=null,rainbows=[],nextRainbow=0,webT=null,webB=null,mold=null,spore=null,fungi=[],SX=0,SY=0,hearths=[],folk=[],EX=0,EY=0,nextCentT=0,score=0,tally={},banner=null,fumeDebt=0,sipPending=false,sipT=0,trickAcc=0,solid,cellOf,ftheme,slick,sticky,acid,fire,ign,gas,fireKind,flowT,drops,crates,nextCrate,jets,licks=[],siphons,sipN,nests,cleared,winT,fieldP,fieldB,fieldKey,fieldDirty,mm,whipUnlocked=false;
 try{whipUnlocked=localStorage.getItem('wx_whip')==='1'}catch(e){}
 const keys=new Set();let joy=null;
 
@@ -1034,13 +1034,12 @@ const FLIGHT_RISE=.75,L1FRONT=108;// tiles of height gained per tile of run on t
 // tiles of height gained per tile of run on the upper flights
 function l1Lift(px,py){if(!L1M||!L1.grand)return 0;for(const[x,y,w,h,dir]of L1.grand.side)if(px>=x&&px<x+w&&py>=y-.3&&py<y+h)return Math.max(0,dir===1?x+w-px:px-x)*FLIGHT_RISE;return 0}
 function drawRail(pts,newel=true){// pts: [x,y,elev] in world tiles along the rail's foot: a heavy plinth, chunky balusters and a broad stone handrail, lit where it stands
-  const u=Math.max(1,Math.round(TS/16)),hr=TS*.9,bw=Math.round(TS*.3),P2=pts.map(([x,y,e])=>[X(x),Y(y)-e*TS]),L=pts.map(([x,y,e])=>[shadeAt(x,y-e-.5),warmAt(x,y-e-.5)]);
-  const dk=B=>`rgba(0,1,6,${((1-B)*.8).toFixed(3)})`,wc=w=>`rgba(255,175,100,${Math.min(.2,w*.13).toFixed(3)})`;
-  const seg=(off,lw,col)=>{ctx.lineCap='square';for(let q=0;q+1<P2.length;q++){const[ax,ay]=P2[q],[bx,by]=P2[q+1],B=(L[q][0]+L[q+1][0])/2,w=(L[q][1]+L[q+1][1])/2;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(ax,ay-off);ctx.lineTo(bx,by-off);ctx.strokeStyle=col;ctx.stroke();ctx.strokeStyle=dk(B);ctx.stroke();if(w>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=wc(w);ctx.stroke();ctx.restore()}}};
-  seg(TS*.12,TS*.42,'#10143a');
-  for(let q=0;q<pts.length;q++){const[px,py]=P2[q],[B,w]=L[q],x0=Math.round(px-bw/2),y0=Math.round(py-hr);ctx.fillStyle='#1b2050';ctx.fillRect(x0,y0,bw,Math.round(hr));ctx.fillStyle='#262d68';ctx.fillRect(x0,y0,u,Math.round(hr));ctx.fillStyle='#0b0e26';ctx.fillRect(x0+bw-u,y0,u,Math.round(hr));ctx.fillStyle=dk(B);ctx.fillRect(x0,y0,bw,Math.round(hr));if(w>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=wc(w);ctx.fillRect(x0,y0,bw,Math.round(hr));ctx.restore()}}
-  seg(hr,TS*.5,'#1b2050');seg(hr+TS*.2,u*2,'#262d68');
-  if(!newel)return;const[nx,ny]=P2[0],[B,w]=L[0],nw=Math.round(TS*.75),nh=Math.round(hr*1.35),x0=Math.round(nx-nw/2),y0=Math.round(ny-nh);ctx.fillStyle='#1b2050';ctx.fillRect(x0,y0,nw,nh);ctx.fillStyle='#262d68';ctx.fillRect(x0,y0,nw,u*2);ctx.fillStyle='#0b0e26';ctx.fillRect(x0,Math.round(ny-u*2),nw,u*2);ctx.fillStyle=dk(B);ctx.fillRect(x0,y0,nw,nh);if(w>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=wc(w);ctx.fillRect(x0,y0,nw,nh);ctx.restore()}}
+  const u=Math.max(1,Math.round(TS/16)),hr=TS*.9,bw=Math.round(TS*.3),P2=pts.map(([x,y,e])=>[X(x),Y(y)-e*TS]),L=pts.map(([x,y,e])=>propTone(x,y,e+.45,false)),Lh=pts.map(([x,y,e])=>propTone(x,y,e+.9,false));
+  const seg=(off,lw,col,LL)=>{ctx.lineCap='square';for(let q=0;q+1<P2.length;q++){const[ax,ay]=P2[q],[bx,by]=P2[q+1];ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(ax,ay-off);ctx.lineTo(bx,by-off);ctx.strokeStyle=col;ctx.stroke();toneOver(LL[q],c=>{ctx.strokeStyle=c;ctx.stroke()})}};
+  seg(TS*.12,TS*.42,'#10143a',L);
+  for(let q=0;q<pts.length;q++){const[px,py]=P2[q],x0=Math.round(px-bw/2),y0=Math.round(py-hr);ctx.fillStyle='#1b2050';ctx.fillRect(x0,y0,bw,Math.round(hr));ctx.fillStyle='#262d68';ctx.fillRect(x0,y0,u,Math.round(hr));ctx.fillStyle='#0b0e26';ctx.fillRect(x0+bw-u,y0,u,Math.round(hr));toneOver(L[q],c=>{ctx.fillStyle=c;ctx.fillRect(x0,y0,bw,Math.round(hr))})}
+  seg(hr,TS*.5,'#1b2050',Lh);seg(hr+TS*.2,u*2,'#262d68',Lh);
+  if(!newel)return;const[nx,ny]=P2[0],nw=Math.round(TS*.75),nh=Math.round(hr*1.35),x0=Math.round(nx-nw/2),y0=Math.round(ny-nh);ctx.fillStyle='#1b2050';ctx.fillRect(x0,y0,nw,nh);ctx.fillStyle='#262d68';ctx.fillRect(x0,y0,nw,u*2);ctx.fillStyle='#0b0e26';ctx.fillRect(x0,Math.round(ny-u*2),nw,u*2);toneOver(L[0],c=>{ctx.fillStyle=c;ctx.fillRect(x0,y0,nw,nh)})}
 function drawL1Flights(vis){// the upper flights climb away from the landing over solid masonry that rises with them; a stone balustrade follows them up
   const G2=L1.grand;if(!G2)return;const u=Math.max(1,Math.round(TS/16)),RH=.9;
   const RAIL=drawRail;drawL1Flights.front=[];
@@ -1066,6 +1065,32 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
     for(let q=0;q<n;q++){const f=q/(n-1),fade=Math.max(0,(f-.3)/.7);if(fade<=0)continue;const xa=XA(q),sx=Math.round(X(xa)),sw=Math.round(X(xa+.5))-sx,e=E(q);ctx.fillStyle=`rgba(0,0,3,${Math.min(1,fade*1.15).toFixed(3)})`;ctx.fillRect(sx,Math.round(Y(y)-e*TS-TS*1.5),sw+1,Math.round(yb-Y(y)+e*TS+TS*1.5))}
     // spores hang over the upper part of the flight
     ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<8;q++){const ph=t*.3+q*2.1,fq=.35+((q*.37)%1)*.55,px=west?base-fq*w:base+fq*w,e=Math.abs(px-base)*FLIGHT_RISE,py=y+((q*.61)%1)*h+Math.cos(ph*.7)*.3,rr=TS*(1.3+.5*Math.sin(q*1.3+t*.4)),cx=X(px+Math.sin(ph)*.4),cy=Y(py)-e*TS,g=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(200,90,160,.13)');g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(cx-rr,cy-rr,rr*2,rr*2)}ctx.restore()}}
+// DEPTH RULE (3/4 view): every wall tile and every thing on the ground has a depth = the row its foot stands on. A thing is drawn in the wall pass
+// just before the walls of its own row: walls of earlier rows (behind it) end up under it, walls of its row and later (in front of it) cover it.
+// A point inside a wall tile is on that wall's south face, so it counts as standing in front of it. Queue things with depthQueue([[x,y,drawFn],...]).
+function depthRow(x,y){const i=Math.floor(x),j=Math.floor(y);if(i>=0&&i<W&&j>=0&&j<H){const v=solid[i+j*W];if(v===1||v===4||v===6||v===7||v===8||v===12)return j+1}return j}
+function depthQueue(list){const q=draw.dq||(draw.dq=[]);q.length=0;for(const[x,y,f]of list)q.push([depthRow(x,y),f,x,y]);draw.dqLay=[]}
+// SPILL RULE: in this view a thing is hidden only by what stands in front of its own body (same columns). A sprite is wider than its body (a flame's tongues),
+// so after the wall pass each queued thing is laid again everywhere except over occluders in front of it that also cover its body: a wall run reaching
+// across its column, or a stair flight's masonry it stands behind. Tongues beside a pier or a flight's edge stay in front; a flame behind a wall stays hidden.
+const occl=v=>v===1||v===4||v===6||v===7||v===12;
+function depthSpill(){const q=draw.dq;if(!q||!q.length)return;const sv=ctx;ctx.save();ctx.imageSmoothingEnabled=false;
+  for(const[r,f,x,y]of q){const bc=Math.floor(x),c0=Math.floor(x-1.1),c1=Math.floor(x+1.1),top=Y(y)-TS*2.6,bot=Y(y)+TS*.6;ctx.save();ctx.beginPath();
+    for(let c=c0;c<=c1;c++){if(c<0||c>=W)continue;const ex=[];
+      for(let jj=r;jj<Math.min(H,r+12);jj++){const v=solid[c+jj*W];if(!occl(v))continue;const yb=Y(jj+1),h=wallH[c+jj*W]||1.5;if(yb<top)continue;if(yb-TS-h*TS>bot)break;
+        let cov=true;for(let cc=c;cc!==bc;cc+=Math.sign(bc-c))if(!occl(solid[cc+jj*W])){cov=false;break}if(cov&&!occl(solid[bc+jj*W])&&c!==bc)cov=false;if(cov)ex.push([yb-TS-h*TS-TS*.3,yb])}
+      if(L1M&&L1.grand)for(const[mx,my,mw,mh]of L1.grand.mass)if(c>=mx-1&&c<=mx+mw&&x>=mx&&x<mx+mw&&y<my+mh)ex.push([-1e9,1e9]);
+      ex.sort((a,b)=>a[0]-b[0]);let yy=top;for(const[a,b]of ex){if(a>yy)ctx.rect(X(c),yy,TS,Math.min(a,bot)-yy);yy=Math.max(yy,b);if(yy>=bot)break}if(yy<bot)ctx.rect(X(c),yy,TS,bot-yy)}
+    ctx.clip();f();ctx.restore()}
+  ctx.restore();ctx=sv}
+// draw everything queued for rows lo..hi onto the main canvas, and again over the see-through layer's walls that are behind it (those were laid on wallLay)
+function depthDrawRows(lo,hi){const q=draw.dq;if(!q||!q.length)return;const sv=ctx,m=wallMain||ctx,lay=draw.dqLay||[];let any=0;
+  for(const[r,f]of q)if(r>=lo&&r<=hi){any=1;ctx=m;ctx.save();ctx.imageSmoothingEnabled=false;f();ctx.restore()}
+  if(any&&wallMain&&lay.length){ctx=wallLay;for(const[r,f]of q){if(r<lo||r>hi)continue;ctx.save();ctx.beginPath();let n=0;for(const[i,j]of lay){if(j>=r)continue;const h=wallH[i+j*W]||1.5,yb=Y(j)+TS;ctx.rect(X(i),yb-TS-h*TS,TS,TS+h*TS);n++}if(n){ctx.clip();ctx.imageSmoothingEnabled=false;f()}ctx.restore()}}
+  ctx=sv}
+// a flame splashing on a wall face: flattens out, spreads along it and climbs it as it burns out
+function drawLick(l,wm,hot){const a=1-l.life/l.max,rr=Math.max(2,Math.round((2+l.k*3.6)*(1-a*.45)*wm)),fr=Math.floor(t*18+l.max*97+l.x*13)%6,spr=flameSprite(rr,fr,Math.round(l.s*1.5),hot,a>.55?1:0),w=spr.width/dpr,h=spr.height/dpr,x=X(l.x+l.s*a*.45),y=Y(l.y)-a*TS*.55;
+  ctx.globalAlpha=Math.min(1,(1-a)*1.6);ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.8)*dpr)/dpr,w,h);ctx.globalAlpha=1}
 function drawJet(j,lift,R,wm,hot){const k=Math.min(1,j.d/R),sp=Math.hypot(j.vx,j.vy)||1,px=-j.vy/sp,py=j.vx/sp,wob=Math.sin(t*28+(j.w||(j.w=Math.random()*9)))*k*.28,x=X(j.x+px*wob),y=Y(j.y+py*wob)-k*k*TS*.3-lift*TS;
   const rr=Math.max(2,Math.round((1.6+k*4.2)*wm)),fr=Math.floor(t*18+j.w*3)%6,lean=Math.max(-2,Math.min(2,Math.round(j.vx/sp*2))),spr=flameSprite(rr,fr,lean,hot,k>.75?1:0),w=spr.width/dpr,h=spr.height/dpr;
   ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.72)*dpr)/dpr,w,h)}
@@ -1144,7 +1169,7 @@ function reset(){introT=0;resize();BOSSM=!!window.BOSSFORCE;L1M=BOSSM||/(^|[#&])
   mold=new Float32Array(N);spore=new Float32Array(N);fungi=[];
   slick=new Float32Array(N);sticky=new Float32Array(N);acid=new Float32Array(N);fire=new Float32Array(N);ign=new Float32Array(N);gas=new Float32Array(N);fireKind=new Uint8Array(N);
   fieldP=new Int16Array(N);fieldB=new Int16Array(N);fieldPH=new Int16Array(N);wallBugs=[];dust=[];fieldKey=-1;fieldDirty=true;
-  mites=[];bombs=[];beetles=[];cents=[];foes=[];webs=[];globs=[];pools=[];splats=[];gobs=[];prints=[];antRings=[];mother=null;evT=70;parts=[];fog=[];texts=[];rings=[];drops=[];crates=[];jets=[];siphons=[];bait=null;baitCd=0;
+  mites=[];bombs=[];beetles=[];cents=[];foes=[];webs=[];globs=[];pools=[];splats=[];gobs=[];prints=[];antRings=[];mother=null;evT=70;parts=[];fog=[];texts=[];rings=[];drops=[];crates=[];jets=[];licks=[];siphons=[];bait=null;baitCd=0;
   for(let c=0;c<G*G;c++){const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1,n=0;for(let q=0,tr=0;q<n&&tr<60;tr++){const x=x0+2+Math.floor(Math.random()*(C-5)),y=y0+2+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'fuel',v:30,life:1e9});q++}}
   if(L1M)l1Spores();
   if(!L1M){const doors=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if((x%C===0||y%C===0)&&!solid[x+y*W])doors.push([x,y]);
@@ -1936,7 +1961,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
   // flame stream
   for(const j of jets){const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;j.d+=st;j.life-=dt;
     const tx=Math.floor(j.x),ty=Math.floor(j.y);
-    if(isSolid(tx,ty)&&!(pit&&pit[tx+ty*W])&&!(j.hitF&&(solid[tx+ty*W]===2||solid[tx+ty*W]===8))){{const kk=tx+ty*W,sv=solid[kk];if(furn&&(sv===2||sv===8)&&furn[kk]!==FT.ALTAR){fheat[kk]+=1;if(fheat[kk]>=(sv===8||coverOf[kk]>=0?16:9))startBurn(kk)}else if(sv===3){fheat[kk]+=1;if(fheat[kk]>=5)blowBarrel(tx,ty)}}const ne=nestAtTile(tx,ty);if(ne)hurtNest(ne,.08);if(solid[tx+ty*W]===6){const hh=hearths.find(q=>(q.tx===tx&&q.ty===ty)||(q.tx+q.ax===tx&&q.ty+q.ay===ty));if(hh&&!hh.lit&&j.py>=hh.ty+1&&j.vy<0){hh.heat+=1;if(hh.heat>=14)lightHearth(hh)}}const pi=fidx(j.px,j.py);if(pi>=0&&j.d>flameSafe())ignite(pi,'jet');if(solid[tx+ty*W]===2||solid[tx+ty*W]===8){j.hitF=1;j.life=Math.min(j.life,.08)}else{j.life=0;continue}}
+    if(isSolid(tx,ty)&&!(pit&&pit[tx+ty*W])&&!(j.hitF&&(solid[tx+ty*W]===2||solid[tx+ty*W]===8))){{const kk=tx+ty*W,sv=solid[kk];if(furn&&(sv===2||sv===8)&&furn[kk]!==FT.ALTAR){fheat[kk]+=1;if(fheat[kk]>=(sv===8||coverOf[kk]>=0?16:9))startBurn(kk)}else if(sv===3){fheat[kk]+=1;if(fheat[kk]>=5)blowBarrel(tx,ty)}}const ne=nestAtTile(tx,ty);if(ne)hurtNest(ne,.08);if(solid[tx+ty*W]===6){const hh=hearths.find(q=>(q.tx===tx&&q.ty===ty)||(q.tx+q.ax===tx&&q.ty+q.ay===ty));if(hh&&!hh.lit&&j.py>=hh.ty+1&&j.vy<0){hh.heat+=1;if(hh.heat>=14)lightHearth(hh)}}const pi=fidx(j.px,j.py);if(pi>=0&&j.d>flameSafe())ignite(pi,'jet');if(solid[tx+ty*W]===2||solid[tx+ty*W]===8){j.hitF=1;j.life=Math.min(j.life,.08)}else{if(licks.length<24&&Math.random()<.6){const ny=ty+1>j.py?0:1,fx=Math.floor(j.px)!==tx;licks.push({x:fx?j.px:j.px+rnd(-.08,.08),y:ny&&!fx?ty+1.02:j.py,s:fx?0:rnd(-1,1),life:.2,max:.2,k:Math.min(1,j.d/flameR())})}j.life=0;continue}}
     {const rk=fidx(j.x,j.y);if(rk>=0&&coverOf[rk]>=0&&!solid[rk]&&!fburn[rk]&&j.d>.6){fheat[rk]+=1;if(fheat[rk]>=16)startBurn(rk)}}
     {const wk=fidx(j.x,j.y);if(wk>=0&&webT[wk]>.05&&webB[wk]<=0&&j.d>.8){webH[wk]+=.07;if(Math.random()<.3)parts.push({x:j.x,y:j.y,vx:rnd(-.5,.5),vy:-.6,life:.3,c:'#ffd090',s:.05});if(webH[wk]>=1)burnWeb(wk);j.life=Math.min(j.life,.02)}}
     for(const m of mites){if(m.dead||m.climb>0||Math.hypot(m.x-j.x,m.y-j.y)>m.r+.16+.03*P.flame)continue;if(m.kind==='pill'&&(m.ball>0||curl(m,j.vx,j.vy)))continue;m.hp-=.7+.1*(P.flame-1);if(m.hp<=0)killMite(m)}
@@ -1946,7 +1971,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
     for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,.04,sg)}else if(sg.flesh){hurtCent(c,.12,sg);recoil(c)}if(BC(c)&&sg.flesh&&!sg.burnt&&t>(BF.painT||0)){BF.painT=t+rnd(1.4,2.4);BF.painN=(BF.painN||0)+1;sfx(BF.painN%2?'bsqueal':'roar')}if(BC(c)&&sg.flesh&&Math.random()<.35&&BF.smoke.length<160){BF.smoke.push({x:sg.x+rnd(-.5,.5),y:sg.y+rnd(-.3,.3),z:rnd(.2,.6),vx:rnd(-.25,.25),vz:rnd(.7,1.4),life:rnd(.8,1.4),max:1.4,s:rnd(.14,.26),c:Math.random()<.5?'90,84,88':'60,54,58'});if(Math.random()<.05)sfx('sizzle')}});
     const fi=tx+ty*W;if(j.life<=0){if(Math.random()<.25)fog.push({x:j.x,y:j.y,vx:j.vx*.08+rnd(-.3,.3),vy:j.vy*.08-.4,life:.7,max:.7,r:.22,c:'50,42,38',smoke:1});if(j.d>flameSafe())ignite(fi,'jet');continue}
     if(j.d>flameSafe()&&sticky[fi]>.25&&Math.random()<.25)ignite(fi,false)}
-  jets=jets.filter(j=>j.life>0);
+  jets=jets.filter(j=>j.life>0);for(const l of licks)l.life-=dt;if(licks.length)licks=licks.filter(l=>l.life>0);
   for(const g of gobs){g.x+=g.vx*dt;g.y+=g.vy*dt;g.vz-=14*dt;g.z+=g.vz*dt;if(isSolid(Math.floor(g.x),Math.floor(g.y))){g.vx*=-.3;g.vy*=-.3;g.x+=g.vx*dt*2;g.y+=g.vy*dt*2}if(g.z<=0){g.dead=1;if(Math.random()<.5)addSplat(g.x,g.y,g.r*1.6);if(Math.random()<.4)paint(slick,g.x,g.y,.05,0)}}gobs=gobs.filter(g=>!g.dead);if(gobs.length>120)gobs.splice(0,gobs.length-120);
   for(const q of splats)q.life-=dt*(splats.length>100?2:1);splats=splats.filter(q=>q.life>0);for(const q of prints)q.life-=dt;prints=prints.filter(q=>q.life>0);
   // salt
@@ -2080,11 +2105,7 @@ function drawFireOverWalls(i0,i1,j0,j1){const wl=v=>v===1||v===6||v===4||v===7||
     const slab=solid[k-W]===6?Math.max(1,Math.round(TS/16))*4:0;ctx.save();ctx.beginPath();ctx.rect(x-TS*1.5,y-TS*2.5,TS*4,TS*2.5+slab);ctx.clip();
     ctx.globalCompositeOperation='lighter';const fl=.8+.2*Math.sin(t*13+k)+Math.random()*.1,cx=x+TS*.5,g=ctx.createRadialGradient(cx,y+TS*.3,0,cx,y+TS*.3,TS*1.9);g.addColorStop(0,`rgba(255,140,50,${(.32*fade*fl).toFixed(3)})`);g.addColorStop(.5,`rgba(255,120,40,${(.12*fade*fl).toFixed(3)})`);g.addColorStop(1,'rgba(255,110,40,0)');ctx.fillStyle=g;ctx.fillRect(x-TS*1.5,y-TS*2.5,TS*4,TS*2.5);
     ctx.globalCompositeOperation='source-over';drawFireTile(x,y,k);ctx.restore()}
-  if(jets.length){const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;ctx.save();ctx.imageSmoothingEnabled=false;
-    for(const jt of jets){const tx=Math.floor(jt.x),ty=Math.floor(jt.y);if(ty<1||tx<i0||tx>i1||ty<j0||ty>j1)continue;const kk=tx+ty*W;if(solid[kk]||!wl(solid[kk-W]))continue;const k=Math.min(1,jt.d/R),sp=Math.hypot(jt.vx,jt.vy)||1,px=-jt.vy/sp,py=jt.vx/sp,wob=Math.sin(t*28+(jt.w||0))*k*.28,x=X(jt.x+px*wob),y=Y(jt.y+py*wob)-k*k*TS*.3;
-      const rr=Math.max(2,Math.round((1.6+k*4.2)*wm)),fr=Math.floor(t*18+(jt.w||0)*3)%6,lean=Math.max(-2,Math.min(2,Math.round(jt.vx/sp*2))),spr=flameSprite(rr,fr,lean,hot,k>.75?1:0),w=spr.width/dpr,h=spr.height/dpr,wy=Y(ty);
-      ctx.save();ctx.beginPath();ctx.rect(x-w,wy-TS*2.5,w*2,TS*2.5+(solid[kk-W]===6?Math.max(1,Math.round(TS/16))*4:0));ctx.clip();ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.72)*dpr)/dpr,w,h);ctx.restore()}
-    ctx.restore()}}
+  }
 // WEBS: strands drawn as pixel art into a low-res buffer (1 px = 1 game pixel). Touching web tiles form patches: orb webs sit at hubs (corners first), loose tangles fill the rest.
 // Strands fade in as webT grows, catch light (glint slides to the point nearest each light), tremble under spiders / a stuck player, billow with heat, and burn along their length.
 let webWall=null;let WEB={walls:[],str:null,had:null,chk:0,cv:null,cx:null,img:null,buf:null};
@@ -2485,8 +2506,8 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   ctx.save();ctx.translate(shx,shy);drawWaterGlint(i0,i1,j0,j1);drawPitDark(i0,i1,j0,j1);
   // flame stream
   if(jets.length){ctx.save();ctx.imageSmoothingEnabled=false;const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;
-    const js=jets.slice().sort((a,b)=>b.d-a.d);for(const j of js){if(L1M&&l1Lift(j.x,j.y)>0)continue;drawJet(j,0,R,wm,hot)}
-    ctx.restore()}
+    depthQueue(jets.filter(j=>!(L1M&&l1Lift(j.x,j.y)>0)).sort((a,b)=>b.d-a.d).map(j=>[j.x,j.y,()=>drawJet(j,0,R,wm,hot)]).concat(licks.filter(l=>!(L1M&&l1Lift(l.x,l.y)>0)).map(l=>[l.x,l.y,()=>drawLick(l,wm,hot)])));
+    ctx.restore()}else depthQueue(licks.filter(l=>!(L1M&&l1Lift(l.x,l.y)>0)).map(l=>[l.x,l.y,()=>drawLick(l,.85+(P.flame-1)*.06,P.flame>=7)]));
   for(const b of booms){const p=b.t/.8,r=TS*(.5+2.3*(1-Math.pow(1-Math.min(1,b.t/.35),3))),x=X(b.x),y=Y(b.y);ctx.save();ctx.globalCompositeOperation='lighter';
     const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,255,235,${Math.max(0,1-p*2.2)})`);g.addColorStop(.35,`rgba(255,200,80,${Math.max(0,.9-p*1.4)})`);g.addColorStop(.7,`rgba(255,90,20,${Math.max(0,.6-p)})`);g.addColorStop(1,'rgba(120,20,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.restore()}
   if(P.shield>0){const px=X(P.x),py=Y(P.y),RR=TS*1.5,u=Math.max(1,Math.round(TS/16)),fade=Math.min(1,P.shield/.5),blink=P.shield<Math.min(2.5,(P.shMax||12)*.3)&&Math.floor(t*8)%2;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -2570,7 +2591,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     const BL=shadeAt(i0c,r+1.3),BR=shadeAt(i0c+2,r+1.3),g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,`rgba(0,1,6,${((1-BL)*.88).toFixed(3)})`);g.addColorStop(1,`rgba(0,1,6,${((1-BR)*.88).toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(x0,top,x1-x0,yb-doorH*TS-top);
     const wL=warmAt(i0c,r+1.2),wR=warmAt(i0c+2,r+1.2);if(wL>.02||wR>.02){ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(x0,0,x1,0);g2.addColorStop(0,`rgba(255,175,100,${Math.min(.2,wL*.13).toFixed(3)})`);g2.addColorStop(1,`rgba(255,175,100,${Math.min(.2,wR*.13).toFixed(3)})`);ctx.fillStyle=g2;ctx.fillRect(x0,top,x1-x0,yb-doorH*TS-top);ctx.restore()}
     const al=Math.max(0,(BL+BR)/2-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x0,top,x1-x0,e)}}
-  if(wallMain)ctx=wallMain;endWallLayer();
+  if(wallMain)ctx=wallMain;endWallLayer();depthSpill();
   const drawPlayerLit=()=>{if(!draw.pa){draw.pa=document.createElement('canvas');draw.pb=document.createElement('canvas');draw.pax=draw.pa.getContext('2d');draw.pbx=draw.pb.getContext('2d')}const pa=draw.pa,pb=draw.pb,a=draw.pax,b=draw.pbx,wc=TS*3.4,hc=TS*3.4,w=Math.ceil(wc*dpr),h=Math.ceil(hc*dpr);if(pa.width!==w||pa.height!==h){pa.width=pb.width=w;pa.height=pb.height=h}
     const ox=X(P.x)-wc/2,oy=Y(P.y)-hc*.62;a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);const sv=ctx;ctx=a;drawPlayer();ctx=sv;a.setTransform(1,0,0,1,0,0);
     const ca=Math.cos(P.aim),sa=Math.sin(P.aim),dx=Math.abs(ca)>.38?Math.sign(ca):0,dy=Math.abs(sa)>.38?Math.sign(sa):0;b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);b.drawImage(pa,0,0);b.globalCompositeOperation='destination-out';b.drawImage(pa,-dx,-dy);b.globalCompositeOperation='source-in';const fl=.75+Math.random()*.25;b.fillStyle=`rgba(255,${170+Math.random()*40|0},90,${fl})`;b.fillRect(0,0,w,h);
@@ -2646,6 +2667,12 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
 function visPoly(x0,y0,R,n=150){const pts=[];for(let k=0;k<n;k++){const a=k/n*6.283,ca=Math.cos(a),sa=Math.sin(a);let d=0;
     while(d<R){d+=.2;const x=x0+ca*d,y=y0+sa*d,tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H)break;const v=solid[tx+ty*W];if(v===1||v===6||v===4||v===7){d+=.45;break}}pts.push([x0+ca*Math.min(d,R),y0+sa*Math.min(d,R)])}return pts}
 const isWall=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const v=solid[x+y*W];return v===1||v===6||v===12};
+// ONE LIGHT MODEL: everything that stands up from the floor (walls, props, rails, columns, furniture, doors) is lit with these same numbers, from wallLight
+// at its own foot (x,y) and height z: a darkness veil, flame warmth added on top, and for materials that aren't the walls' blue stone (wood, iron, cloth, brass)
+// a cold blue cast that the warmth burns off. A face whose foot the player can't see stays dark. Returns [blue|null, dark, warm|null] fill styles.
+function propTone(x,y,z,cold,seen){if(seen===undefined)seen=faceSeen(x,Math.floor(y));const v=wallLight(x,y,z);return[cold?`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`:null,`rgba(0,1,6,${(seen?(1-v[0])*.88:.9).toFixed(3)})`,seen&&v[1]>.01?`rgba(255,150,70,${Math.min(.42,v[1]).toFixed(3)})`:null]}
+// lay a tone over a shape: paint(style) redraws the shape's own pixels in that style (fill or stroke)
+function toneOver(T,paint){if(T[0])paint(T[0]);paint(T[1]);if(T[2]){ctx.save();ctx.globalCompositeOperation='lighter';paint(T[2]);ctx.restore()}}
 function wallLight(x,y,z){// light on a wall face: (x,y) the floor point at its foot, z the height up the face. Same sources and strengths as the floor's light layer, measured in 3D so it fades up the wall
   const dt=Math.hypot(LX-x,LY-y,z-1);let b=.22+Math.pow(Math.max(0,1-dt/9.5),1.8),w=Math.max(0,1-dt/(lastTr*.8))*.1/.34;
   for(const[lx2,ly2,r,i,c,cl]of lastLs){if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0||y>cl.y1))continue;const d=Math.hypot(lx2-x,ly2-y,z-.5);if(d>=r)continue;const f=i*(1-d/r);b+=f;if(c&&c[0]==='2'&&c[4]==='1')w+=f}return[Math.min(1,b),w*.34]}
@@ -2905,7 +2932,7 @@ function drawHearths(i0,i1,j0,j1){// stone fireplaces set into the north walls: 
       ctx.restore()}
     else{for(let q=0;q<5;q++){const on=Math.sin(t*2+q*2.1+hh.tx)>.6;R2(9+q*3,-2,1,1,on?'#c0401c':'#4a3a3a')}R2(8,-1,16,1,'#3e3a44')}}}
 let wallMain=null;
-let wallLay=null;function wTarget(i,j){if(!wallMain)return;ctx=(j>P.y-.2&&Math.abs(i+.5-P.x)<5.5)?wallLay:wallMain}
+let wallLay=null;function wTarget(i,j){if(!wallMain)return;ctx=(j>P.y-.2&&Math.abs(i+.5-P.x)<5.5)?wallLay:wallMain;if(ctx===wallLay&&draw.dqLay)draw.dqLay.push([i,j])}
 function beginWallLayer(){// walls go to their own layer so a soft see-through hole can be cut around the player
   if(!draw.wl){draw.wl=document.createElement('canvas');draw.wlx=draw.wl.getContext('2d')}const L=draw.wl;if(L.width!==cv.width||L.height!==cv.height){L.width=cv.width;L.height=cv.height}
   const lx2=draw.wlx;lx2.setTransform(1,0,0,1,0,0);lx2.clearRect(0,0,L.width,L.height);lx2.setTransform(ctx.getTransform());lx2.imageSmoothingEnabled=false;wallMain=ctx;wallLay=lx2}
@@ -3176,7 +3203,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     if(stair[k]){ctx.fillStyle=`rgba(95,108,150,${(al*.22).toFixed(3)})`;for(let q=0;q<2;q++)sdir&&sdir[k]?ctx.fillRect(x+q*TS/2+(sdir[k]===1?0:TS/2-e),y,e,TS):ctx.fillRect(x,y+q*TS/2+TS*.35-e,TS,e)}
     else if(lv===2){ctx.fillStyle=`rgba(90,160,255,${al})`;if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS)}
     else{ctx.fillStyle=`rgba(120,190,255,${al})`;ctx.fillRect(x,y,TS,e);ctx.fillStyle=`rgba(60,120,240,${al*.6})`;ctx.fillRect(x,y+TS-e,TS,e)}}}
-  for(let j=j0;j<=jE;j++){drawSupplyRow(j);if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);drawL1RaisedFire();ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
+  depthDrawRows(-1e9,j0-1);for(let j=j0;j<=jE;j++){depthDrawRows(j,j);drawSupplyRow(j);if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);drawL1RaisedFire();ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
     if(v===7||v===4){drawColumnAt(i,j);continue}
     const gc=ghostCut(k);if(gc!==null){if((isWall(i,j+1)?yb-h*TS:yb)<=gc)continue;ctx.save();ctx.beginPath();ctx.rect(x,gc,TS,yb-gc+1);ctx.clip()}
     const hsS=isWall(i,j+1)?(wallH[k+W]||1.5):0,face=!isWall(i,j+1)||hsS<h-.05,top=yb-TS-h*TS,a=(face?behind(i+.5,j+1,h,.5):behind(i+.5,j+1+Math.min(h,3),h,.5))*1,B=shadeAt(i+.5,j+1.3);ctx.globalAlpha=a;
@@ -3188,7 +3215,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     shadeWall(i,i+1,j+1,x,x+TS,top,yb);
     {const e=Math.max(1,Math.round(TS/16)),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al})`;if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e,top,e,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${al*.8})`;ctx.fillRect(x,top+TS-e,TS,e);if(!(pit&&pit[k+W])){ctx.fillStyle=`rgba(60,120,240,${al*.8})`;ctx.fillRect(x,yb-e,TS,e)}}}}
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
-    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore()}}}
+    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore()}}depthDrawRows(jE+1,1e9)}
 const CRISP_L=12,BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],QT=(()=>{const T=[];for(let b=0;b<16;b++){const q=new Uint8ClampedArray(256),th=(BAY[b]+.5)/16-.5;for(let v=0;v<256;v++){let s=Math.sqrt(v/255)*CRISP_L+th*.6;s=Math.max(0,Math.min(CRISP_L,Math.round(s)));q[v]=Math.round((s/CRISP_L)**2*255)}T.push(q)}return T})();
 // hard alpha edges: alpha > thr becomes opaque, else cleared (kept out of draw(), which is too big for the JIT to optimize)
 function alphaCut(d,thr){for(let q=3,n=d.length;q<n;q+=4)if(d[q])d[q]=d[q]>thr?255:0}
