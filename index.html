@@ -103,7 +103,7 @@ const THEMES={
   centi:{name:'Centipede burrow',kind:'floor',col:'#c2563a',mix:[['slick',.4],['big',.2],['sticky',.1],['acid',.1],['moth',.1],['pill',.07],['slug',.07],['flea',.16],['milli',.07]],boss:'centipede'}};
 let VW=0,VH=0,dpr=1,TS=32,camX=W/2,camY=H/2;
 let state='title',P,mites,bombs,beetles,cents,foes,webs,parts,fog,texts,salt,bait,baitCd,t,beatT,pulse,charges,recharge,kills,best,bigKills,shake,detId=0,chargeId=0,rings,hitstop=0;
-let booms=[],debris=[],scorch=[],cracks=[],flashA=0,redA=0,shx=0,shy=0,lc=null,lx=null,sc=null,scx=null,webH=null,rainbows=[],nextRainbow=0,webT=null,webB=null,mold=null,spore=null,fungi=[],SX=0,SY=0,hearths=[],folk=[],EX=0,EY=0,nextCentT=0,score=0,tally={},banner=null,fumeDebt=0,sipPending=false,sipT=0,trickAcc=0,solid,cellOf,ftheme,slick,sticky,acid,fire,ign,gas,fireKind,flowT,drops,crates,nextCrate,jets,siphons,sipN,nests,cleared,winT,fieldP,fieldB,fieldKey,fieldDirty,mm,whipUnlocked=false;
+let booms=[],debris=[],scorch=[],cracks=[],flashA=0,redA=0,shx=0,shy=0,lc=null,lx=null,sc=null,scx=null,webH=null,rainbows=[],nextRainbow=0,webT=null,webB=null,mold=null,spore=null,fungi=[],SX=0,SY=0,hearths=[],folk=[],EX=0,EY=0,nextCentT=0,score=0,tally={},banner=null,fumeDebt=0,sipPending=false,sipT=0,trickAcc=0,solid,cellOf,ftheme,slick,sticky,acid,fire,ign,gas,fireKind,flowT,drops,crates,nextCrate,jets,licks=[],siphons,sipN,nests,cleared,winT,fieldP,fieldB,fieldKey,fieldDirty,mm,whipUnlocked=false;
 try{whipUnlocked=localStorage.getItem('wx_whip')==='1'}catch(e){}
 const keys=new Set();let joy=null;
 
@@ -1033,14 +1033,15 @@ function l1Tick(dt,nl){for(const d of doors)if(d.ajar>0)d.ajar=Math.max(0,d.ajar
 const FLIGHT_RISE=.75,L1FRONT=108;// tiles of height gained per tile of run on the upper flights; they draw just before the row in front of them// the row of the tall wall in front of the upper flights: they draw just before it
 // tiles of height gained per tile of run on the upper flights
 function l1Lift(px,py){if(!L1M||!L1.grand)return 0;for(const[x,y,w,h,dir]of L1.grand.side)if(px>=x&&px<x+w&&py>=y-.3&&py<y+h)return Math.max(0,dir===1?x+w-px:px-x)*FLIGHT_RISE;return 0}
-function drawRail(pts,newel=true){// pts: [x,y,elev] in world tiles along the rail's foot: a heavy plinth, chunky balusters and a broad stone handrail, lit where it stands
-  const u=Math.max(1,Math.round(TS/16)),hr=TS*.9,bw=Math.round(TS*.3),P2=pts.map(([x,y,e])=>[X(x),Y(y)-e*TS]),L=pts.map(([x,y,e])=>[shadeAt(x,y-e-.5),warmAt(x,y-e-.5)]);
-  const dk=B=>`rgba(0,1,6,${((1-B)*.8).toFixed(3)})`,wc=w=>`rgba(255,175,100,${Math.min(.2,w*.13).toFixed(3)})`;
-  const seg=(off,lw,col)=>{ctx.lineCap='square';for(let q=0;q+1<P2.length;q++){const[ax,ay]=P2[q],[bx,by]=P2[q+1],B=(L[q][0]+L[q+1][0])/2,w=(L[q][1]+L[q+1][1])/2;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(ax,ay-off);ctx.lineTo(bx,by-off);ctx.strokeStyle=col;ctx.stroke();ctx.strokeStyle=dk(B);ctx.stroke();if(w>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=wc(w);ctx.stroke();ctx.restore()}}};
-  seg(TS*.12,TS*.42,'#10143a');
-  for(let q=0;q<pts.length;q++){const[px,py]=P2[q],[B,w]=L[q],x0=Math.round(px-bw/2),y0=Math.round(py-hr);ctx.fillStyle='#1b2050';ctx.fillRect(x0,y0,bw,Math.round(hr));ctx.fillStyle='#262d68';ctx.fillRect(x0,y0,u,Math.round(hr));ctx.fillStyle='#0b0e26';ctx.fillRect(x0+bw-u,y0,u,Math.round(hr));ctx.fillStyle=dk(B);ctx.fillRect(x0,y0,bw,Math.round(hr));if(w>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=wc(w);ctx.fillRect(x0,y0,bw,Math.round(hr));ctx.restore()}}
-  seg(hr,TS*.5,'#1b2050');seg(hr+TS*.2,u*2,'#262d68');
-  if(!newel)return;const[nx,ny]=P2[0],[B,w]=L[0],nw=Math.round(TS*.75),nh=Math.round(hr*1.35),x0=Math.round(nx-nw/2),y0=Math.round(ny-nh);ctx.fillStyle='#1b2050';ctx.fillRect(x0,y0,nw,nh);ctx.fillStyle='#262d68';ctx.fillRect(x0,y0,nw,u*2);ctx.fillStyle='#0b0e26';ctx.fillRect(x0,Math.round(ny-u*2),nw,u*2);ctx.fillStyle=dk(B);ctx.fillRect(x0,y0,nw,nh);if(w>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=wc(w);ctx.fillRect(x0,y0,nw,nh);ctx.restore()}}
+function drawRail(pts,newel=true){if(drawRail.in)return drawRail0(pts,newel);drawRail0(pts,newel);drawRail.in=1;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,sx=0,sy=0;for(const[x,y,e]of pts){const px=X(x),py=Y(y)-e*TS;a0=Math.min(a0,px);a1=Math.max(a1,px);b0=Math.min(b0,py);b1=Math.max(b1,py);sx+=x;sy+=y}
+  rimLight(sx/pts.length,sy/pts.length,.6,a0-TS*.6,b0-TS*1.5,a1-a0+TS*1.2,b1-b0+TS*1.8,()=>drawRail0(pts,newel),{seen:true});drawRail.in=0}
+function drawRail0(pts,newel=true){// pts: [x,y,elev] in world tiles along the rail's foot: a heavy plinth, chunky balusters and a broad stone handrail, lit where it stands
+  const u=Math.max(1,Math.round(TS/16)),hr=TS*.9,bw=Math.round(TS*.3),P2=pts.map(([x,y,e])=>[X(x),Y(y)-e*TS]),L=pts.map(([x,y,e])=>propTone(x,y,e+.45,false)),Lh=pts.map(([x,y,e])=>propTone(x,y,e+.9,false));
+  const seg=(off,lw,col,LL)=>{ctx.lineCap='square';for(let q=0;q+1<P2.length;q++){const[ax,ay]=P2[q],[bx,by]=P2[q+1];ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(ax,ay-off);ctx.lineTo(bx,by-off);ctx.strokeStyle=col;ctx.stroke();toneOver(LL[q],c=>{ctx.strokeStyle=c;ctx.stroke()})}};
+  seg(TS*.12,TS*.42,'#10143a',L);
+  for(let q=0;q<pts.length;q++){const[px,py]=P2[q],x0=Math.round(px-bw/2),y0=Math.round(py-hr);ctx.fillStyle='#1b2050';ctx.fillRect(x0,y0,bw,Math.round(hr));ctx.fillStyle='#262d68';ctx.fillRect(x0,y0,u,Math.round(hr));ctx.fillStyle='#0b0e26';ctx.fillRect(x0+bw-u,y0,u,Math.round(hr));toneOver(L[q],c=>{ctx.fillStyle=c;ctx.fillRect(x0,y0,bw,Math.round(hr))})}
+  seg(hr,TS*.5,'#1b2050',Lh);seg(hr+TS*.2,u*2,'#262d68',Lh);
+  if(!newel)return;const[nx,ny]=P2[0],nw=Math.round(TS*.75),nh=Math.round(hr*1.35),x0=Math.round(nx-nw/2),y0=Math.round(ny-nh);ctx.fillStyle='#1b2050';ctx.fillRect(x0,y0,nw,nh);ctx.fillStyle='#262d68';ctx.fillRect(x0,y0,nw,u*2);ctx.fillStyle='#0b0e26';ctx.fillRect(x0,Math.round(ny-u*2),nw,u*2);toneOver(L[0],c=>{ctx.fillStyle=c;ctx.fillRect(x0,y0,nw,nh)})}
 function drawL1Flights(vis){// the upper flights climb away from the landing over solid masonry that rises with them; a stone balustrade follows them up
   const G2=L1.grand;if(!G2)return;const u=Math.max(1,Math.round(TS/16)),RH=.9;
   const RAIL=drawRail;drawL1Flights.front=[];
@@ -1070,7 +1071,7 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
 // lick upward, and heat maps onto a warm palette. The jet leaves the nozzle on a shallow arc, sheds ragged clumps from a third of the way out, and where it comes down leaves
 // short-lived burning patches that throw up clumps and scorch the floor. Higher flame levels get wilder (surges, whip, more shedding, flares at the tip); at 7-8 the core
 // leaves the nozzle blue-white and turns warm as it breaks up. Positions are tiles: x,y the floor spot (P's convention), h the height above the floor.
-const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,img:null,key:-1,empty:true,tip:null,lift:0,tiles:[]};
+const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,key:-1,empty:true,tip:null,lift:0,rows:[],bb:null};
 const FJ_PAL=[[80,18,12],[160,36,16],[230,88,28],[255,165,40],[255,228,92],[255,250,222]],FJ_HOT=[[120,26,14],[215,70,22],[255,160,45],[255,226,110],[255,244,196],[255,254,246]],
   FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16;
 function fjHash(x,y){let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
@@ -1101,36 +1102,71 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+(P.flame-1)*.06,T=.
   let fd=-1;FJ.tip=null;for(const p of FJ.P)if(p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
   FJ.empty=!(FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
 function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
-  if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.img=FJ.g.createImageData(w,h)}
-  const H=FJ.H,S=FJ.S,B=FJ.B;H.fill(0);S.fill(0);B.fill(0);const ch=(P.flame-1)/7,blu=Math.max(0,(P.flame-6)/2),R=flameR(),wm=.85+(P.flame-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
-  let x0=w,y0=h,x1=-1,y1=-1;FJ.lift=0;const tiles=FJ.tiles;tiles.length=0;
-  const scr=(x,y,hh)=>{const lf=L1M?l1Lift(x,y):0;if(lf>0)FJ.lift=1;return[X(x)*dpr,(Y(y)+(FJ_FOOT-hh-lf)*TS)*dpr]};
-  const stamp=(A,x,y,r,v)=>{r*=gp;if(r<.5)r=.5;const a0=Math.max(0,Math.floor(x-r)),a1=Math.min(w-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(h-1,Math.ceil(y+r)),r2=r*r;if(a0>a1||b0>b1)return;
-    if(a0<x0)x0=a0;if(a1>x1)x1=a1;if(b0<y0)y0=b0;if(b1>y1)y1=b1;for(let yy=b0;yy<=b1;yy++)for(let xx=a0;xx<=a1;xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2)A[yy*w+xx]+=v*(1-d2/r2)}};
-  const tile=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;if(tiles[tiles.length-1]!==k)tiles.push(k)};
-  for(const p of FJ.P){const k=Math.min(1.3,p.d/R),sp=Math.hypot(p.vx,p.vy)||1,[sx,sy]=scr(p.x,p.y,p.z),ox=-p.vy/sp*p.o*gp,oy=p.vx/sp*p.o*gp;let r=(.7+5.2*Math.pow(k,1.05))*wm,v=(1.25-.75*Math.min(1,k))*(1+ch*2.2*Math.max(0,1-k*2.2));
-    {const e=Math.max(0,Math.min(1,(k-.55)/.4)),sm=e*e*(3-2*e);v*=1-.72*sm;r*=1-.3*sm}if(p.land>=0)v*=1-(p.age-p.land)/p.rl;stamp(H,sx+ox,sy+oy,r,v*.55);if(blu&&p.land<0&&k<.7)stamp(B,sx+ox,sy+oy,r*.95,blu*.85*(1-k/.7));tile(p.x,p.y)}
-  for(const q of FJ.W){const u=q.age/q.life,[sx,sy]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),.62*(1-u));tile(q.x,q.y)}
-  for(const q of FJ.pud){const u=q.age/q.life,[sx,sy]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u));tile(q.x,q.y)}
-  for(const m of FJ.sm){const u=m.age/m.life,[sx,sy]=scr(m.x,m.y,m.h);stamp(S,sx,sy,m.r0+u*5,.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3))}
-  const pt=[];for(const s of FJ.sc){const[sx,sy]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0])}
-  for(const s of FJ.sp){const[sx,sy]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;pt.push([Math.round(sx),Math.round(sy),u,1]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2])}
+  if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.M=new Float32Array(w*h);FJ.O=new Int32Array(w*h)}
+  const H=FJ.H,S=FJ.S,B=FJ.B,M=FJ.M,O=FJ.O;H.fill(0);S.fill(0);B.fill(0);M.fill(0);const ch=(P.flame-1)/7,blu=Math.max(0,(P.flame-6)/2),R=flameR(),wm=.85+(P.flame-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
+  let x0=w,y0=h,x1=-1,y1=-1;FJ.lift=0;FJ.rows=[];
+  const scr=(x,y,hh)=>{const lf=L1M?l1Lift(x,y):0;if(lf>0)FJ.lift=1;return[X(x)*dpr,(Y(y)+(FJ_FOOT-hh-lf)*TS)*dpr,lf>0?-1:depthRow(x,y)]};
+  const stamp=(A,x,y,r,v,row,ow=1)=>{r*=gp;if(r<.5)r=.5;const a0=Math.max(0,Math.floor(x-r)),a1=Math.min(w-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(h-1,Math.ceil(y+r)),r2=r*r;if(a0>a1||b0>b1)return;
+    if(a0<x0)x0=a0;if(a1>x1)x1=a1;if(b0<y0)y0=b0;if(b1>y1)y1=b1;for(let yy=b0;yy<=b1;yy++)for(let xx=a0;xx<=a1;xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2){const i=yy*w+xx,c=v*(1-d2/r2);A[i]+=c;if(c*ow>M[i]){M[i]=c*ow;O[i]=row}}}};
+  for(const p of FJ.P){const k=Math.min(1.3,p.d/R),sp=Math.hypot(p.vx,p.vy)||1,[sx,sy,rw]=scr(p.x,p.y,p.z),ox=-p.vy/sp*p.o*gp,oy=p.vx/sp*p.o*gp;let r=(.7+5.2*Math.pow(k,1.05))*wm,v=(1.25-.75*Math.min(1,k))*(1+ch*2.2*Math.max(0,1-k*2.2));
+    {const e=Math.max(0,Math.min(1,(k-.55)/.4)),sm=e*e*(3-2*e);v*=1-.72*sm;r*=1-.3*sm}if(p.land>=0)v*=1-(p.age-p.land)/p.rl;stamp(H,sx+ox,sy+oy,r,v*.55,rw);if(blu&&p.land<0&&k<.7)stamp(B,sx+ox,sy+oy,r*.95,blu*.85*(1-k/.7),rw,0)}
+  for(const q of FJ.W){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),.62*(1-u),rw)}
+  for(const q of FJ.pud){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u),rw)}
+  for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);stamp(S,sx,sy,m.r0+u*5,.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3),rw,.3)}
+  const pt=[];for(const s of FJ.sc){const[sx,sy,rw]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0,rw])}
+  for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
   for(const[a,b]of pt){if(a<0||b<0||a>=w||b>=h)continue;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
-  FJ.bb=x1<x0?null:[x0,y0,x1-x0+1,y1-y0+1];if(!FJ.bb)return;
-  const d=FJ.img.data,gain=.36*(1-.38*ch),ns=.21/gp,nv=66*(1+.5*ch)*gp,na=1+.35*ch,cx=camX*TS*dpr,cy=camY*TS*dpr,tv=t*nv,sc=[66,46,46];
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*w+x,o=i*4,bz=FJ_B4[(y&3)*4+(x&3)];let v=H[i];
+  if(x1<x0){FJ.bb=null;return}
+  // each pixel belongs to the floor row of whatever put the most heat there: one layer per row, so the walls' depth pass can slot each between the right walls
+  const bw=x1-x0+1,bh=y1-y0+1,L=new Map(),lay=r=>{let o=L.get(r);if(!o){o={r,img:new ImageData(bw,bh),a:1e9,b:-1}; L.set(r,o)}return o};
+  const gain=.36*(1-.38*ch),ns=.21/gp,nv=66*(1+.5*ch)*gp,na=1+.35*ch,cx=camX*TS*dpr,cy=camY*TS*dpr,tv=t*nv,sc=[66,46,46],put=(o,x,y,c,al)=>{const q=((y-y0)*bw+x-x0)*4,d=o.img.data;d[q]=c[0];d[q+1]=c[1];d[q+2]=c[2];d[q+3]=al;if(x<o.a)o.a=x;if(x>o.b)o.b=x};
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*w+x,bz=FJ_B4[(y&3)*4+(x&3)];if(M[i]<=0)continue;let v=H[i];
     if(v>.01){const wx=x+cx,wy=y+cy+tv,n=fjN(wx*ns,wy*ns)*.65+fjN(wx*ns*2.3+9,(y+cy+tv*1.4)*ns*2.3)*.35;v*=1-na*.5+na*n;v=1-Math.exp(-v*gain*3)}else v=0;
     v+=bz*.1;let ci=-1;for(let q=0;q<6;q++)if(v>=FJ_THR[q])ci=q;
-    if(ci>=0){let c=pal[ci];if(blu){const b=B[i]+bz*.3;if(ci>=3&&b>.9)c=ci>=5?[225,240,255]:[170,210,255];else if(b>.4)c=ci>=4?[240,248,255]:ci>=3?[190,224,255]:ci>=2?[140,190,255]:[105,150,240]}d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}
-    else{const s=S[i]+bz*.25;if(s>.28){d[o]=sc[0];d[o+1]=sc[1];d[o+2]=sc[2];d[o+3]=s>.5?200:120}else d[o+3]=0}}
-  for(const[a,b,u,kind]of pt){if(a<0||b<0||a>=w||b>=h)continue;const o=(b*w+a)*4;
-    if(kind===0){if(H[b*w+a]>.01||d[o+3]>0)continue;if(u>.6){d[o]=230;d[o+1]=90;d[o+2]=30;d[o+3]=Math.min(255,(u-.6)*2.2*255)|0}else{d[o]=20;d[o+1]=14;d[o+2]=22;d[o+3]=Math.min(1,u*1.6)*.7*255|0}continue}
-    const c=kind===2?pal[3]:pal[(u<.4?5:u<.75?4:3)-(P.flame>=7?1:0)];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}
-  FJ.g.clearRect(0,0,w,h);FJ.g.putImageData(FJ.img,0,0,x0,y0,x1-x0+1,y1-y0+1)}
-function fjDraw(){if(FJ.empty)return;fjRender();if(!FJ.bb)return;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(FJ.cv,0,0,FJ.cv.width/dpr,FJ.cv.height/dpr);ctx.restore()}
+    if(ci>=0){let c=pal[ci];if(blu){const b=B[i]+bz*.3;if(ci>=3&&b>.9)c=ci>=5?[225,240,255]:[170,210,255];else if(b>.4)c=ci>=4?[240,248,255]:ci>=3?[190,224,255]:ci>=2?[140,190,255]:[105,150,240]}put(lay(O[i]),x,y,c,255)}
+    else{const s=S[i]+bz*.25;if(s>.28)put(lay(O[i]),x,y,sc,s>.5?200:120)}}
+  for(const[a,b,u,kind,rw]of pt){if(a<0||b<0||a>=w||b>=h)continue;const o=lay(rw),q=((b-y0)*bw+a-x0)*4,d=o.img.data;
+    if(kind===0){if(H[b*w+a]>.01||d[q+3]>0)continue;if(u>.6)put(o,a,b,[230,90,30],Math.min(255,(u-.6)*2.2*255)|0);else put(o,a,b,[20,14,22],Math.min(1,u*1.6)*.7*255|0);continue}
+    put(o,a,b,kind===2?pal[3]:pal[(u<.4?5:u<.75?4:3)-(P.flame>=7?1:0)],255)}
+  const pool=FJ.pool||(FJ.pool=[]);let n=0;
+  for(const o of L.values()){if(o.b<0)continue;const c=pool[n]||(pool[n]=document.createElement('canvas'));n++;if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}c.getContext('2d').putImageData(o.img,0,0);
+    FJ.rows.push({r:o.r,cv:c,c0:Math.floor(camX+(o.a/dpr-VW/2)/TS),c1:Math.floor(camX+((o.b+1)/dpr-VW/2)/TS)})}
+  FJ.bb=[x0,y0,bw,bh]}
+// draw the stream's row layers (all, or one row; the raised L1 flights are row -1) with the current transform
+function fjDraw(row){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const[x0,y0,bw,bh]=FJ.bb;ctx.save();ctx.imageSmoothingEnabled=false;
+  for(const o of FJ.rows)if(row===undefined?o.r>=0:o.r===row)ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);ctx.restore()}
+// queue the stream into the depth pass: one entry per row and column, each laying that row's layer within its column (no overlaps, so smoke isn't doubled)
+function fjQueue(){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const q=draw.dq,[x0,y0,bw,bh]=FJ.bb;
+  for(const o of FJ.rows){if(o.r<0)continue;for(let c=o.c0;c<=o.c1;c++)q.push([o.r,()=>{ctx.beginPath();ctx.rect(X(c),-1e5,TS,2e5);ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr)},c+.5,o.r+.5])}}
+// DEPTH RULE (3/4 view): every wall tile and every thing on the ground has a depth = the row its foot stands on. A thing is drawn in the wall pass
+// just before the walls of its own row: walls of earlier rows (behind it) end up under it, walls of its row and later (in front of it) cover it.
+// A point inside a wall tile is on that wall's south face, so it counts as standing in front of it. Queue things with depthQueue([[x,y,drawFn],...]).
+function depthRow(x,y){const i=Math.floor(x),j=Math.floor(y);if(i>=0&&i<W&&j>=0&&j<H){const v=solid[i+j*W];if(v===1||v===4||v===6||v===7||v===8||v===12)return j+1}return j}
+function depthQueue(list){const q=draw.dq||(draw.dq=[]);q.length=0;for(const[x,y,f]of list)q.push([depthRow(x,y),f,x,y]);draw.dqLay=[]}
+// SPILL RULE: in this view a thing is hidden only by what stands in front of its own body (same columns). A sprite is wider than its body (a flame's tongues),
+// so after the wall pass each queued thing is laid again everywhere except over occluders in front of it that also cover its body: a wall run reaching
+// across its column, or a stair flight's masonry it stands behind. Tongues beside a pier or a flight's edge stay in front; a flame behind a wall stays hidden.
+const occl=v=>v===1||v===4||v===6||v===7||v===12;
+function depthSpill(){const q=draw.dq;if(!q||!q.length)return;const sv=ctx;ctx.save();ctx.imageSmoothingEnabled=false;
+  for(const[r,f,x,y]of q){const bc=Math.floor(x),c0=Math.floor(x-1.1),c1=Math.floor(x+1.1),top=Y(y)-TS*2.6,bot=Y(y)+TS*.6;ctx.save();ctx.beginPath();
+    for(let c=c0;c<=c1;c++){if(c<0||c>=W)continue;const ex=[];
+      for(let jj=r;jj<Math.min(H,r+12);jj++){const v=solid[c+jj*W];if(!occl(v))continue;const yb=Y(jj+1),h=wallH[c+jj*W]||1.5;if(yb<top)continue;if(yb-TS-h*TS>bot)break;
+        let cov=true;for(let cc=c;cc!==bc;cc+=Math.sign(bc-c))if(!occl(solid[cc+jj*W])){cov=false;break}if(cov&&!occl(solid[bc+jj*W])&&c!==bc)cov=false;if(cov)ex.push([yb-TS-h*TS-TS*.3,yb])}
+      if(L1M&&L1.grand)for(const[mx,my,mw,mh]of L1.grand.mass)if(c>=mx-1&&c<=mx+mw&&x>=mx&&x<mx+mw&&y<my+mh)ex.push([-1e9,1e9]);
+      ex.sort((a,b)=>a[0]-b[0]);let yy=top;for(const[a,b]of ex){if(a>yy)ctx.rect(X(c),yy,TS,Math.min(a,bot)-yy);yy=Math.max(yy,b);if(yy>=bot)break}if(yy<bot)ctx.rect(X(c),yy,TS,bot-yy)}
+    ctx.clip();f();ctx.restore()}
+  ctx.restore();ctx=sv}
+// draw everything queued for rows lo..hi onto the main canvas, and again over the see-through layer's walls that are behind it (those were laid on wallLay)
+function depthDrawRows(lo,hi){const q=draw.dq;if(!q||!q.length)return;const sv=ctx,m=wallMain||ctx,lay=draw.dqLay||[];let any=0;
+  for(const[r,f]of q)if(r>=lo&&r<=hi){any=1;ctx=m;ctx.save();ctx.imageSmoothingEnabled=false;f();ctx.restore()}
+  if(any&&wallMain&&lay.length){ctx=wallLay;for(const[r,f]of q){if(r<lo||r>hi)continue;ctx.save();ctx.beginPath();let n=0;for(const[i,j]of lay){if(j>=r)continue;const h=wallH[i+j*W]||1.5,yb=Y(j)+TS;ctx.rect(X(i),yb-TS-h*TS,TS,TS+h*TS);n++}if(n){ctx.clip();ctx.imageSmoothingEnabled=false;f()}ctx.restore()}}
+  ctx=sv}
+// a flame splashing on a wall face: flattens out, spreads along it and climbs it as it burns out
+function drawLick(l,wm,hot){const a=1-l.life/l.max,rr=Math.max(2,Math.round((2+l.k*3.6)*(1-a*.45)*wm)),fr=Math.floor(t*18+l.max*97+l.x*13)%6,spr=flameSprite(rr,fr,Math.round(l.s*1.5),hot,a>.55?1:0),w=spr.width/dpr,h=spr.height/dpr,x=X(l.x+l.s*a*.45),y=Y(l.y)-a*TS*.55;
+  ctx.globalAlpha=Math.min(1,(1-a)*1.6);ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.8)*dpr)/dpr,w,h);ctx.globalAlpha=1}
 function drawL1RaisedFire(){// flames and burning tiles up on the turning flights, drawn at the stairs' height and over them
   for(const[x,y,w,h]of L1.grand.side)for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){const k=i+j*W;if(fire[k]>0)drawFireTile(X(i),Y(j)-l1Lift(i+.5,j+.5)*TS,k)}
-  if(!FJ.empty){fjRender();if(FJ.lift)fjDraw()}}
+  if(!FJ.empty){fjRender();if(FJ.lift)fjDraw(-1)}}
 function l1Contact(x,y,k){// soft shadow on hall floor where it meets the stairs, their banisters and the stone under them
   const d=TS*.5,sh=(x0,y0,x1,y1,w,h)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,8,.5)');g.addColorStop(1,'rgba(0,0,8,0)');ctx.fillStyle=g;ctx.fillRect(Math.min(x0,x1),Math.min(y0,y1),w,h)};
   if(grandMask[k-W])sh(x,y,x,y+d,TS,d);if(grandMask[k+1])sh(x+TS,y,x+TS-d,y,d,TS);if(grandMask[k-1])sh(x,y,x+d,y,d,TS)}
@@ -1203,7 +1239,7 @@ function reset(){introT=0;resize();BOSSM=!!window.BOSSFORCE;L1M=BOSSM||/(^|[#&])
   mold=new Float32Array(N);spore=new Float32Array(N);fungi=[];
   slick=new Float32Array(N);sticky=new Float32Array(N);acid=new Float32Array(N);fire=new Float32Array(N);ign=new Float32Array(N);gas=new Float32Array(N);fireKind=new Uint8Array(N);
   fieldP=new Int16Array(N);fieldB=new Int16Array(N);fieldPH=new Int16Array(N);wallBugs=[];dust=[];fieldKey=-1;fieldDirty=true;
-  mites=[];bombs=[];beetles=[];cents=[];foes=[];webs=[];globs=[];pools=[];splats=[];gobs=[];prints=[];antRings=[];mother=null;evT=70;parts=[];fog=[];texts=[];rings=[];drops=[];crates=[];jets=[];fjReset();siphons=[];bait=null;baitCd=0;
+  mites=[];bombs=[];beetles=[];cents=[];foes=[];webs=[];globs=[];pools=[];splats=[];gobs=[];prints=[];antRings=[];mother=null;evT=70;parts=[];fog=[];texts=[];rings=[];drops=[];crates=[];jets=[];licks=[];fjReset();siphons=[];bait=null;baitCd=0;
   for(let c=0;c<G*G;c++){const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1,n=0;for(let q=0,tr=0;q<n&&tr<60;tr++){const x=x0+2+Math.floor(Math.random()*(C-5)),y=y0+2+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'fuel',v:30,life:1e9});q++}}
   if(L1M)l1Spores();
   if(!L1M){const doors=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if((x%C===0||y%C===0)&&!solid[x+y*W])doors.push([x,y]);
@@ -1996,7 +2032,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
   fjStep(dt);
   for(const j of jets){const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;j.d+=st;j.life-=dt;
     const tx=Math.floor(j.x),ty=Math.floor(j.y);
-    if(isSolid(tx,ty)&&!(pit&&pit[tx+ty*W])&&!(j.hitF&&(solid[tx+ty*W]===2||solid[tx+ty*W]===8))){{const kk=tx+ty*W,sv=solid[kk];if(furn&&(sv===2||sv===8)&&furn[kk]!==FT.ALTAR){fheat[kk]+=1;if(fheat[kk]>=(sv===8||coverOf[kk]>=0?16:9))startBurn(kk)}else if(sv===3){fheat[kk]+=1;if(fheat[kk]>=5)blowBarrel(tx,ty)}}const ne=nestAtTile(tx,ty);if(ne)hurtNest(ne,.08);if(solid[tx+ty*W]===6){const hh=hearths.find(q=>(q.tx===tx&&q.ty===ty)||(q.tx+q.ax===tx&&q.ty+q.ay===ty));if(hh&&!hh.lit&&j.py>=hh.ty+1&&j.vy<0){hh.heat+=1;if(hh.heat>=14)lightHearth(hh)}}const pi=fidx(j.px,j.py);if(pi>=0&&j.d>flameSafe())ignite(pi,'jet');if(solid[tx+ty*W]===2||solid[tx+ty*W]===8){j.hitF=1;j.life=Math.min(j.life,.08)}else{j.life=0;continue}}
+    if(isSolid(tx,ty)&&!(pit&&pit[tx+ty*W])&&!(j.hitF&&(solid[tx+ty*W]===2||solid[tx+ty*W]===8))){{const kk=tx+ty*W,sv=solid[kk];if(furn&&(sv===2||sv===8)&&furn[kk]!==FT.ALTAR){fheat[kk]+=1;if(fheat[kk]>=(sv===8||coverOf[kk]>=0?16:9))startBurn(kk)}else if(sv===3){fheat[kk]+=1;if(fheat[kk]>=5)blowBarrel(tx,ty)}}const ne=nestAtTile(tx,ty);if(ne)hurtNest(ne,.08);if(solid[tx+ty*W]===6){const hh=hearths.find(q=>(q.tx===tx&&q.ty===ty)||(q.tx+q.ax===tx&&q.ty+q.ay===ty));if(hh&&!hh.lit&&j.py>=hh.ty+1&&j.vy<0){hh.heat+=1;if(hh.heat>=14)lightHearth(hh)}}const pi=fidx(j.px,j.py);if(pi>=0&&j.d>flameSafe())ignite(pi,'jet');if(solid[tx+ty*W]===2||solid[tx+ty*W]===8){j.hitF=1;j.life=Math.min(j.life,.08)}else{if(licks.length<24&&Math.random()<.6){const ny=ty+1>j.py?0:1,fx=Math.floor(j.px)!==tx;licks.push({x:fx?j.px:j.px+rnd(-.08,.08),y:ny&&!fx?ty+1.02:j.py,s:fx?0:rnd(-1,1),life:.2,max:.2,k:Math.min(1,j.d/flameR())})}j.life=0;continue}}
     {const rk=fidx(j.x,j.y);if(rk>=0&&coverOf[rk]>=0&&!solid[rk]&&!fburn[rk]&&j.d>.6){fheat[rk]+=1;if(fheat[rk]>=16)startBurn(rk)}}
     {const wk=fidx(j.x,j.y);if(wk>=0&&webT[wk]>.05&&webB[wk]<=0&&j.d>.8){webH[wk]+=.07;if(Math.random()<.3)parts.push({x:j.x,y:j.y,vx:rnd(-.5,.5),vy:-.6,life:.3,c:'#ffd090',s:.05});if(webH[wk]>=1)burnWeb(wk);j.life=Math.min(j.life,.02)}}
     for(const m of mites){if(m.dead||m.climb>0||Math.hypot(m.x-j.x,m.y-j.y)>m.r+.16+.03*P.flame)continue;if(m.kind==='pill'&&(m.ball>0||curl(m,j.vx,j.vy)))continue;m.hp-=.7+.1*(P.flame-1);if(m.hp<=0)killMite(m)}
@@ -2006,7 +2042,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
     for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,.04,sg)}else if(sg.flesh){hurtCent(c,.12,sg);recoil(c)}if(BC(c)&&sg.flesh&&!sg.burnt&&t>(BF.painT||0)){BF.painT=t+rnd(1.4,2.4);BF.painN=(BF.painN||0)+1;sfx(BF.painN%2?'bsqueal':'roar')}if(BC(c)&&sg.flesh&&Math.random()<.35&&BF.smoke.length<160){BF.smoke.push({x:sg.x+rnd(-.5,.5),y:sg.y+rnd(-.3,.3),z:rnd(.2,.6),vx:rnd(-.25,.25),vz:rnd(.7,1.4),life:rnd(.8,1.4),max:1.4,s:rnd(.14,.26),c:Math.random()<.5?'90,84,88':'60,54,58'});if(Math.random()<.05)sfx('sizzle')}});
     const fi=tx+ty*W;if(j.life<=0){if(Math.random()<.25)fog.push({x:j.x,y:j.y,vx:j.vx*.08+rnd(-.3,.3),vy:j.vy*.08-.4,life:.7,max:.7,r:.22,c:'50,42,38',smoke:1});if(j.d>flameSafe())ignite(fi,'jet');continue}
     if(j.d>flameSafe()&&sticky[fi]>.25&&Math.random()<.25)ignite(fi,false)}
-  jets=jets.filter(j=>j.life>0);
+  jets=jets.filter(j=>j.life>0);for(const l of licks)l.life-=dt;if(licks.length)licks=licks.filter(l=>l.life>0);
   for(const g of gobs){g.x+=g.vx*dt;g.y+=g.vy*dt;g.vz-=14*dt;g.z+=g.vz*dt;if(isSolid(Math.floor(g.x),Math.floor(g.y))){g.vx*=-.3;g.vy*=-.3;g.x+=g.vx*dt*2;g.y+=g.vy*dt*2}if(g.z<=0){g.dead=1;if(Math.random()<.5)addSplat(g.x,g.y,g.r*1.6);if(Math.random()<.4)paint(slick,g.x,g.y,.05,0)}}gobs=gobs.filter(g=>!g.dead);if(gobs.length>120)gobs.splice(0,gobs.length-120);
   for(const q of splats)q.life-=dt*(splats.length>100?2:1);splats=splats.filter(q=>q.life>0);for(const q of prints)q.life-=dt;prints=prints.filter(q=>q.life>0);
   // salt
@@ -2140,8 +2176,7 @@ function drawFireOverWalls(i0,i1,j0,j1){const wl=v=>v===1||v===6||v===4||v===7||
     const slab=solid[k-W]===6?Math.max(1,Math.round(TS/16))*4:0;ctx.save();ctx.beginPath();ctx.rect(x-TS*1.5,y-TS*2.5,TS*4,TS*2.5+slab);ctx.clip();
     ctx.globalCompositeOperation='lighter';const fl=.8+.2*Math.sin(t*13+k)+Math.random()*.1,cx=x+TS*.5,g=ctx.createRadialGradient(cx,y+TS*.3,0,cx,y+TS*.3,TS*1.9);g.addColorStop(0,`rgba(255,140,50,${(.32*fade*fl).toFixed(3)})`);g.addColorStop(.5,`rgba(255,120,40,${(.12*fade*fl).toFixed(3)})`);g.addColorStop(1,'rgba(255,110,40,0)');ctx.fillStyle=g;ctx.fillRect(x-TS*1.5,y-TS*2.5,TS*4,TS*2.5);
     ctx.globalCompositeOperation='source-over';drawFireTile(x,y,k);ctx.restore()}
-  if(!FJ.empty){fjRender();if(FJ.bb){const seen=new Set();for(const kk of FJ.tiles){if(seen.has(kk))continue;seen.add(kk);const tx=kk%W,ty=(kk/W)|0;if(ty<1||tx<i0||tx>i1||ty<j0||ty>j1||solid[kk]||!wl(solid[kk-W])||!faceSeen(tx+.5,ty))continue;
-    const x=X(tx),wy=Y(ty);ctx.save();ctx.beginPath();ctx.rect(x-TS*1.5,wy-TS*2.5,TS*4,TS*2.5+(solid[kk-W]===6?Math.max(1,Math.round(TS/16))*4:0));ctx.clip();fjDraw();ctx.restore()}}}}
+  }
 // WEBS: strands drawn as pixel art into a low-res buffer (1 px = 1 game pixel). Touching web tiles form patches: orb webs sit at hubs (corners first), loose tangles fill the rest.
 // Strands fade in as webT grows, catch light (glint slides to the point nearest each light), tremble under spiders / a stuck player, billow with heat, and burn along their length.
 let webWall=null;let WEB={walls:[],str:null,had:null,chk:0,cv:null,cx:null,img:null,buf:null};
@@ -2300,7 +2335,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   // walls and obstacles
   draw.fid=(draw.fid||0)+1;
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(!v||v===5||v===1||v===4||v===6||v===7||v===9||v===12)continue;if(v===11&&!furn[k]){if(blockOf&&blockOf[k]>=0&&blockers[blockOf[k]].st==='front')drawFrontTile(X(i),Y(j),i,j,k);continue}const x=X(i),y=Y(j);
-    if(coverOf&&coverOf[k]>=0){const cv=covers[coverOf[k]];if(cv.df!==draw.fid){cv.df=draw.fid;drawCover(cv)}continue}
+    if(coverOf&&coverOf[k]>=0){const cv=covers[coverOf[k]];if(cv.df!==draw.fid){cv.df=draw.fid;drawCover(cv);if(cv.f!==FT.RUG)(draw.cl||(draw.cl=[])).push(cv)}continue}
     if(v===6){const hh=hearths.find(q=>q.tx===i&&q.ty===j);ctx.fillStyle='#62544a';ctx.fillRect(x,y,TS,TS);if(hh){const ax=hh.ax,ay=hh.ay,w=TS*2,hx=x,hy=y,ox=hh.side===2?TS*.35:hh.side===3?0:0,oy=hh.side===0?TS*.35:0;
         ctx.fillStyle='#7d6f64';if(ax){ctx.fillRect(hx,hy,w,TS)}else{ctx.fillRect(hx,hy,TS,w)}
         ctx.fillStyle='#14100c';if(ax)ctx.fillRect(hx+TS*.3,hy+(hh.side===0?TS*.35:TS*.05),w-TS*.6,TS*.6);else ctx.fillRect(hx+(hh.side===2?TS*.35:TS*.05),hy+TS*.3,TS*.6,w-TS*.6);
@@ -2308,10 +2343,17 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
         else{ctx.fillStyle='#3a2a1c';const bx=ax?hx+TS:hx+TS*.5,by=ax?hy+TS*.5:hy+TS;ctx.fillRect(bx-TS*.35,by-TS*.08,TS*.7,TS*.16)}}continue}
     if(v===1||v===4){const top=v===1?'#62544a':'#6e6a62',face=v===1?'#3b3029':'#45423c';ctx.fillStyle=top;ctx.fillRect(x,y,TS,TS);ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y+TS*.33);ctx.lineTo(x+TS,y+TS*.33);const o=((i+j)%2)*TS*.5;ctx.moveTo(x+o+TS*.25,y);ctx.lineTo(x+o+TS*.25,y+TS*.33);ctx.stroke();
       ctx.fillStyle='rgba(255,240,220,.08)';ctx.fillRect(x,y,TS,2);if(!isSolid(i,j+1)){ctx.fillStyle=face;ctx.fillRect(x,y+TS*.64,TS,TS*.36)}}
-    else if(furn&&furn[k]){drawFurn(x,y,i,j,k);drawBurn(x,y,k)}
+    else if(furn&&furn[k]){drawFurn(x,y,i,j,k);drawBurn(x,y,k);(draw.fl||(draw.fl=[])).push(k)}
     else{ctx.fillStyle=(i+j)%2?'#3a3129':'#342c25';ctx.fillRect(x,y,TS,TS);
       if(v===2){const u=Math.round(TS/16);ctx.fillStyle='#2a1c14';ctx.fillRect(x+u*2,y+u*9,u*2,u*6);ctx.fillRect(x+TS-u*4,y+u*9,u*2,u*6);ctx.fillStyle='#6a4a2c';ctx.fillRect(x+u,y+u*3,TS-u*2,u*6);ctx.fillStyle='#8a6438';ctx.fillRect(x+u,y+u*3,TS-u*2,u);ctx.fillStyle='#3e2a18';ctx.fillRect(x+u,y+u*8,TS-u*2,u*2)}
       else{const u=Math.round(TS/16);ctx.fillStyle='#2a1c14';ctx.fillRect(x+u*4,y+u*10,u*2,u*5);ctx.fillRect(x+TS-u*6,y+u*10,u*2,u*5);ctx.fillStyle='#5e4026';ctx.fillRect(x+u*4,y+u*2,TS-u*8,u*7);ctx.fillStyle='#7a5432';ctx.fillRect(x+u*4,y+u*8,TS-u*8,u*3);ctx.fillStyle='#8e6438';ctx.fillRect(x+u*4,y+u*2,TS-u*8,u)}}}
+  // every furniture piece takes the rim light as one shape (its tiles together, so no seams light up)
+  if(draw.fl&&draw.fl.length){const seen=new Set(draw.fl),done=new Set();for(const k0 of draw.fl){if(done.has(k0))continue;const f=furn[k0],g=[k0],st=[k0];done.add(k0);
+      while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const n=k+d;if(seen.has(n)&&!done.has(n)&&furn[n]===f){done.add(n);g.push(n);st.push(n)}}}
+      let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const k of g){const i=k%W,j=(k/W)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
+      rimLight((a0+a1+1)/2,b1+.9,.5,X(a0)-TS*.5,Y(b0)-TS*1.6,(a1-a0+2)*TS,(b1-b0+2.8)*TS,()=>{for(const k of g)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k)},{seen:sightClr(P.x,P.y,(a0+a1+1)/2,b1+1.15)||sightClr(P.x,P.y,(a0+a1+1)/2,b0-.15),cold:f!==FT.STABLE&&f!==FT.ALTAR&&f!==FT.FOUNT?.35:0})}
+    draw.fl.length=0}
+  if(draw.cl&&draw.cl.length){for(const cv of draw.cl){const cx=cv.x+cv.w/2;rimLight(cx,cv.y+cv.h-.1,.5,X(cv.x)-TS*.5,Y(cv.y)-TS*1.6,(cv.w+1)*TS,(cv.h+2.6)*TS,()=>drawCover(cv),{seen:sightClr(P.x,P.y,cx,cv.y+cv.h+.15)||sightClr(P.x,P.y,cx,cv.y-.15),cold:cv.f!==FT.STABLE&&cv.f!==FT.ALTAR&&cv.f!==FT.FOUNT?.35:0})}draw.cl.length=0}
   // nests
   if(BF)drawBossFloor(vis);if(chands.length)drawChandFloor(chands,vis,Math.max(1,Math.round(TS/16)));
   for(const n of nests){if(n.covered||!vis(n.tx,n.ty,2))continue;const x=X(n.tx+.5),y=Y(n.ty+.5),c=n.th.col,pu=n.state==='active'?.5+.5*Math.sin(t*6):.3;
@@ -2541,7 +2583,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   drawGlints(vis);
   ctx.save();ctx.translate(shx,shy);drawWaterGlint(i0,i1,j0,j1);drawPitDark(i0,i1,j0,j1);
   // flame stream
-  fjDraw();
+  {const wm=.85+(P.flame-1)*.06,hot=P.flame>=7;depthQueue(licks.filter(l=>!(L1M&&l1Lift(l.x,l.y)>0)).map(l=>[l.x,l.y,()=>drawLick(l,wm,hot)]));fjQueue()}
   for(const b of booms){const p=b.t/.8,r=TS*(.5+2.3*(1-Math.pow(1-Math.min(1,b.t/.35),3))),x=X(b.x),y=Y(b.y);ctx.save();ctx.globalCompositeOperation='lighter';
     const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,255,235,${Math.max(0,1-p*2.2)})`);g.addColorStop(.35,`rgba(255,200,80,${Math.max(0,.9-p*1.4)})`);g.addColorStop(.7,`rgba(255,90,20,${Math.max(0,.6-p)})`);g.addColorStop(1,'rgba(120,20,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.restore()}
   if(P.shield>0){const px=X(P.x),py=Y(P.y),RR=TS*1.5,u=Math.max(1,Math.round(TS/16)),fade=Math.min(1,P.shield/.5),blink=P.shield<Math.min(2.5,(P.shMax||12)*.3)&&Math.floor(t*8)%2;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -2625,7 +2667,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     const BL=shadeAt(i0c,r+1.3),BR=shadeAt(i0c+2,r+1.3),g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,`rgba(0,1,6,${((1-BL)*.88).toFixed(3)})`);g.addColorStop(1,`rgba(0,1,6,${((1-BR)*.88).toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(x0,top,x1-x0,yb-doorH*TS-top);
     const wL=warmAt(i0c,r+1.2),wR=warmAt(i0c+2,r+1.2);if(wL>.02||wR>.02){ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(x0,0,x1,0);g2.addColorStop(0,`rgba(255,175,100,${Math.min(.2,wL*.13).toFixed(3)})`);g2.addColorStop(1,`rgba(255,175,100,${Math.min(.2,wR*.13).toFixed(3)})`);ctx.fillStyle=g2;ctx.fillRect(x0,top,x1-x0,yb-doorH*TS-top);ctx.restore()}
     const al=Math.max(0,(BL+BR)/2-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x0,top,x1-x0,e)}}
-  if(wallMain)ctx=wallMain;endWallLayer();
+  if(wallMain)ctx=wallMain;endWallLayer();depthSpill();
   const drawPlayerLit=()=>{if(!draw.pa){draw.pa=document.createElement('canvas');draw.pb=document.createElement('canvas');draw.pax=draw.pa.getContext('2d');draw.pbx=draw.pb.getContext('2d')}const pa=draw.pa,pb=draw.pb,a=draw.pax,b=draw.pbx,wc=TS*3.4,hc=TS*3.4,w=Math.ceil(wc*dpr),h=Math.ceil(hc*dpr);if(pa.width!==w||pa.height!==h){pa.width=pb.width=w;pa.height=pb.height=h}
     const ox=X(P.x)-wc/2,oy=Y(P.y)-hc*.62;a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);const sv=ctx;ctx=a;drawPlayer();ctx=sv;a.setTransform(1,0,0,1,0,0);
     const ca=Math.cos(P.aim),sa=Math.sin(P.aim),dx=Math.abs(ca)>.38?Math.sign(ca):0,dy=Math.abs(sa)>.38?Math.sign(sa):0;b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);b.drawImage(pa,0,0);b.globalCompositeOperation='destination-out';b.drawImage(pa,-dx,-dy);b.globalCompositeOperation='source-in';const fl=.75+Math.random()*.25;b.fillStyle=`rgba(255,${170+Math.random()*40|0},90,${fl})`;b.fillRect(0,0,w,h);
@@ -2701,6 +2743,32 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
 function visPoly(x0,y0,R,n=150){const pts=[];for(let k=0;k<n;k++){const a=k/n*6.283,ca=Math.cos(a),sa=Math.sin(a);let d=0;
     while(d<R){d+=.2;const x=x0+ca*d,y=y0+sa*d,tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H)break;const v=solid[tx+ty*W];if(v===1||v===6||v===4||v===7){d+=.45;break}}pts.push([x0+ca*Math.min(d,R),y0+sa*Math.min(d,R)])}return pts}
 const isWall=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const v=solid[x+y*W];return v===1||v===6||v===12};
+// ONE LIGHT MODEL: everything that stands up from the floor (walls, props, rails, columns, furniture, doors) is lit with these same numbers, from wallLight
+// at its own foot (x,y) and height z: a darkness veil, flame warmth added on top, and for materials that aren't the walls' blue stone (wood, iron, cloth, brass)
+// a cold blue cast that the warmth burns off. A face whose foot the player can't see stays dark. Returns [blue|null, dark, warm|null] fill styles.
+function propTone(x,y,z,cold,seen){if(seen===undefined)seen=faceSeen(x,Math.floor(y));const v=wallLight(x,y,z);return[cold?`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`:null,`rgba(0,1,6,${(seen?(1-v[0])*.88:.9).toFixed(3)})`,seen&&v[1]>.01?`rgba(255,150,70,${Math.min(.42,v[1]).toFixed(3)})`:null]}
+// lay a tone over a shape: paint(style) redraws the shape's own pixels in that style (fill or stroke)
+function toneOver(T,paint){if(T[0])paint(T[0]);paint(T[1]);if(T[2]){ctx.save();ctx.globalCompositeOperation='lighter';paint(T[2]);ctx.restore()}}
+// RIM LIGHT, the player's look for every prop: the light reaching a prop (the player's lantern + every light near it) gives a direction and a colour.
+// lightVec(x,y) -> [ux,uy,strength,'r,g,b',coherence]: unit vector toward the light (uy>0: the light is on the camera's side).
+function lightVec(x,y){let vx=0,vy=0,I=0,r=0,g=0,b=0;const add=(lx,ly,q,c)=>{const d=Math.hypot(lx-x,ly-y)||1;vx+=(lx-x)/d*q;vy+=(ly-y)/d*q;I+=q;const p=c.split(',');r+=p[0]*q;g+=p[1]*q;b+=p[2]*q};
+  {const d=Math.hypot(LX-x,LY-y),k=Math.pow(Math.max(0,1-d/9.5),1.6);if(k>0)add(LX,LY,k*.8,'255,190,130')}
+  for(const l of lastLs){if(l[3]<=.2||l[2]<=1.2)continue;const c=l[5];if(c&&(x<c.x0||x>c.x1||y<c.y0||y>c.y1))continue;const dd=Math.hypot(l[0]-x,l[1]-y);if(dd<l[2])add(l[0],l[1],l[3]*(1-dd/l[2]),l[4]||'255,200,140')}
+  const m=Math.hypot(vx,vy);return[m?vx/m:0,m?vy/m:1,I,I?`${r/I|0},${g/I|0},${b/I|0}`:'255,190,130',I?Math.min(1,m/I):0]}
+// rimLight(cx,cy,z, x0,y0,wc,hc, paint, o): paint() draws the prop's shape (ctx is swapped to a buffer, same screen coords). Lays over the prop on ctx:
+//  cold blue (o.cold: wood/iron/cloth props, burnt off by flame warmth, as on the supply station), a dark silhouette when the light is behind it,
+//  and a one-pixel rim in the light's colour on the edges that face the light (strongest when backlit). Only where the player can see the prop.
+const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){o=o||{};if(x0>VW+TS||y0>VH+TS||x0+wc<-TS||y0+hc<-TS)return;if(lightLv(cx,cy)<.06)return;// in the dark it would not show
+  const[ux,uy,I,col,coh]=lightVec(cx,cy),w0=wallLight(cx,cy,z)[1]+Math.pow(Math.max(0,1-Math.hypot(LX-cx,LY-cy)/9.5),1.6)*.35,cold=o.cold?(o.cold===true?.6:o.cold)*Math.max(0,1-w0*4):0,back=Math.max(0,-uy),sil=back*Math.min(1,I*2.2)*.85,rim=Math.min(1,I*1.3)*coh*(.55+.45*back);
+  if(cold<.02&&sil<.02&&rim<.04)return;if(o.seen===false||(o.seen!==true&&!sightClr(P.x,P.y,cx,cy)))return;
+  if(!RIMB.a){for(const n of'ab'){RIMB[n]=document.createElement('canvas');RIMB[n+'x']=RIMB[n].getContext('2d')}}
+  x0=Math.floor(x0);y0=Math.floor(y0);const w=Math.ceil((wc+2)*dpr),h=Math.ceil((hc+2)*dpr);for(const n of'ab')if(RIMB[n].width<w||RIMB[n].height<h){RIMB[n].width=Math.max(RIMB[n].width,w);RIMB[n].height=Math.max(RIMB[n].height,h)}
+  const a=RIMB.ax,b=RIMB.bx;a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.globalAlpha=1;a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);a.imageSmoothingEnabled=false;
+  const sv=ctx;ctx=a;paint();ctx=sv;a.setTransform(1,0,0,1,0,0);
+  const dx=Math.abs(ux)>.38?Math.sign(ux):0,dy=Math.abs(uy)>.38?Math.sign(uy):0;b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);
+  if(rim>=.04&&(dx||dy)){b.drawImage(RIMB.a,0,0,w,h,0,0,w,h);b.globalCompositeOperation='destination-out';b.drawImage(RIMB.a,0,0,w,h,-dx,-dy,w,h);b.globalCompositeOperation='source-in';b.fillStyle=`rgba(${col},${(rim*(.75+Math.random()*.25)).toFixed(3)})`;b.fillRect(0,0,w,h)}
+  a.globalCompositeOperation='source-in';a.fillStyle=`rgba(60,80,190,${cold.toFixed(3)})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(2,3,8,${Math.min(.9,sil).toFixed(3)})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-over';
+  ctx.save();ctx.imageSmoothingEnabled=false;const dw=w/dpr,dh=h/dpr;if(cold>=.02||sil>=.02)ctx.drawImage(RIMB.a,0,0,w,h,x0,y0,dw,dh);if(rim>=.04&&(dx||dy))ctx.drawImage(RIMB.b,0,0,w,h,x0,y0,dw,dh);ctx.restore()}
 function wallLight(x,y,z){// light on a wall face: (x,y) the floor point at its foot, z the height up the face. Same sources and strengths as the floor's light layer, measured in 3D so it fades up the wall
   const dt=Math.hypot(LX-x,LY-y,z-1);let b=.22+Math.pow(Math.max(0,1-dt/9.5),1.8),w=Math.max(0,1-dt/(lastTr*.8))*.1/.34;
   for(const[lx2,ly2,r,i,c,cl]of lastLs){if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0||y>cl.y1))continue;const d=Math.hypot(lx2-x,ly2-y,z-.5);if(d>=r)continue;const f=i*(1-d/r);b+=f;if(c&&c[0]==='2'&&c[4]==='1')w+=f}return[Math.min(1,b),w*.34]}
@@ -2778,7 +2846,8 @@ function supDrawPiece(p){const u=Math.max(1,Math.round(TS/16)),bx=X(SX+p.tx),by=
     y1=ya}
   {if(!p.mk){p.mk=document.createElement('canvas');p.mkx=p.mk.getContext('2d')}if(p.mk.width!==w||p.mk.height!==h){p.mk.width=w;p.mk.height=h}const m=p.mkx;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,w,h);m.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);const sv=g;
     const RM=(a,b,ww,hh,c)=>{m.fillStyle=c;m.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};p.d(RM);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(p.mk,0,0);g.globalCompositeOperation='source-over'}
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(bx)+(p.bx[0]+1)*u,Math.round(by)-u,(p.bx[2]-p.bx[0]-2)*u,2*u);ctx.drawImage(p.cv,x0,y0,wc,hc);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(bx)+(p.bx[0]+1)*u,Math.round(by)-u,(p.bx[2]-p.bx[0]-2)*u,2*u);ctx.drawImage(p.cv,x0,y0,wc,hc);ctx.restore();
+  rimLight(wx,wy,.5,x0,y0,wc,hc,()=>p.d((a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))}),{seen});ctx.save();
   if(p.lamp&&seen){// the lantern's fire lights itself
     const fl=.75+.25*Math.sin(t*7)+.1*Math.sin(t*23),Rc=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+a*u,ay+b*u,ww*u,hh*u)};ctx.globalCompositeOperation='lighter';Rc(-2,-23,4,5,`rgba(255,120,40,${(.45*fl).toFixed(2)})`);Rc(-1,-22,2,3,`rgba(255,190,90,${(.85*fl).toFixed(2)})`);Rc(-1,-21+Math.round(Math.sin(t*13)),1,1,`rgba(255,245,200,${(.9*fl).toFixed(2)})`)}
   ctx.restore()}
@@ -2960,7 +3029,7 @@ function drawHearths(i0,i1,j0,j1){// stone fireplaces set into the north walls: 
       ctx.restore()}
     else{for(let q=0;q<5;q++){const on=Math.sin(t*2+q*2.1+hh.tx)>.6;R2(9+q*3,-2,1,1,on?'#c0401c':'#4a3a3a')}R2(8,-1,16,1,'#3e3a44')}}}
 let wallMain=null;
-let wallLay=null;function wTarget(i,j){if(!wallMain)return;ctx=(j>P.y-.2&&Math.abs(i+.5-P.x)<5.5)?wallLay:wallMain}
+let wallLay=null;function wTarget(i,j){if(!wallMain)return;ctx=(j>P.y-.2&&Math.abs(i+.5-P.x)<5.5)?wallLay:wallMain;if(ctx===wallLay&&draw.dqLay)draw.dqLay.push([i,j])}
 function beginWallLayer(){// walls go to their own layer so a soft see-through hole can be cut around the player
   if(!draw.wl){draw.wl=document.createElement('canvas');draw.wlx=draw.wl.getContext('2d')}const L=draw.wl;if(L.width!==cv.width||L.height!==cv.height){L.width=cv.width;L.height=cv.height}
   const lx2=draw.wlx;lx2.setTransform(1,0,0,1,0,0);lx2.clearRect(0,0,L.width,L.height);lx2.setTransform(ctx.getTransform());lx2.imageSmoothingEnabled=false;wallMain=ctx;wallLay=lx2}
@@ -3099,7 +3168,8 @@ function ageStone(g,W0,H0,t,sd,cx0,hw0,keepPal){const id=g.getImageData(0,0,W0,H
     if(A[c+r*cols]===1){R=7;G=8;B=24}else if(A[c+r*cols]===2){R+=8;G+=10;B+=24}
     for(let y=0;y<t;y++)for(let x=0;x<t;x++){const px=c*t+x,py=r*t+y;if(px>=W0||py>=H0)continue;const q=(px+py*W0)*4;if(!D[q+3])continue;if(cut){D[q+3]=0;continue}D[q]=R;D[q+1]=G;D[q+2]=B}}
   g.putImageData(id,0,0)}
-function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,round=st==='fluted'||st==='clustered'||st==='cobble',
+function drawSupport(S){if(drawSupport.in)return drawSupport0(S);drawSupport0(S);drawSupport.in=1;rimLight(S.x+S.s/2,S.y+S.s-.1,(S.h||3)/2,X(S.x)-TS*.6,Y(S.y+S.s)-((S.hv||S.h||3)+S.s+1.2)*TS,(S.s+1.2)*TS,((S.hv||S.h||3)+S.s+1.6)*TS,()=>drawSupport0(S),{seen:faceSeen(S.x+S.s/2,S.y+S.s-1)});drawSupport.in=0}
+function drawSupport0(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,round=st==='fluted'||st==='clustered'||st==='cobble',
     w=Math.max(u*4,Math.round(s*TS*(s>1?(st==='timber'?.8:st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7)/u)*u),pw=round?Math.min(s>1?Math.round(s*TS*1.12):TS-u*2,Math.round(w*1.3/u)*u):s>1?Math.min(s*TS-u*2,w+u*4):Math.min(TS-u*2,Math.round(w*1.3/u)*u),
     H2=Math.round((S.hv||S.h)*TS),cx=Math.round(S.ew<0?X(S.x)+w/2:S.ew>0?X(S.x+s)-w/2:X(S.x+s/2)),base=Math.round(Y(S.y+s)-TS*.12),cw=pw+u*2,ch=H2+u*2,x0=cx-cw/2,y0=base+u-ch,ox=cw/2,yB=ch-u;
   if(x0>VW+TS||x0+cw<-TS||y0>VH+TS||base<-TS)return;
@@ -3209,7 +3279,7 @@ function drawFallen(S,SCOL,round,u){const F=S.fall,D=F.D*TS,L2=F.len*TS,B=shadeA
     ctx.fillStyle=SCOL[2];for(let q=0;q<5;q++)ctx.fillRect(Math.round(cx-wd/3+wd*.66*q/4),yb-ln-wd*.5+Math.round((((S.sd>>q)&3)-1.5)*u),u*2,u);
     ctx.fillStyle=dk;ctx.fillRect(cx-wd/2,yb-ln-wd*.5-ey*2,wd,ln+wd*.5+ey*2)}
   ctx.restore()}
-function drawColumnAt(i,j){const k=i+j*W,v=solid[k];if(v===7&&colAt&&colAt[k]>=0){const S=L1C[colAt[k]];if(i===S.x&&j===S.y+S.s-1)drawSupport(S);return}if(v!==7&&v!==4)return;const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;if(v===4&&(solid[k-1]===4||solid[k-W]===4))return;const big=v===4,cx=big?X(i+1):X(i+.5),base=big?Y(j+2)-TS*.15:yb-TS*.12,w=TS*(big?1.3:.62),H2=h*TS,a=behind(big?i+1:i+.5,big?j+2:j+1,h,big?1:.5),B=shadeAt(big?i+1:i+.5,big?j+2.2:j+1.2);
+function drawColumnAt(i,j){const k=i+j*W,v=solid[k];if(!drawColumnAt.in&&(v===7||v===4)&&!(v===7&&colAt&&colAt[k]>=0)&&!(v===4&&(solid[k-1]===4||solid[k-W]===4))){drawColumnAt.in=1;drawColumnAt(i,j);const h=wallH[k]||1.5,big=v===4;rimLight(big?i+1:i+.5,big?j+1.9:j+.9,h/2,X(i)-TS*.5,Y(j+1)-(h+1.5)*TS,(big?3:2)*TS,(h+(big?3:2.2))*TS,()=>drawColumnAt(i,j),{seen:faceSeen(big?i+1:i+.5,big?j+1:j)});drawColumnAt.in=0;return}if(v===7&&colAt&&colAt[k]>=0){const S=L1C[colAt[k]];if(i===S.x&&j===S.y+S.s-1)drawSupport(S);return}if(v!==7&&v!==4)return;const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;if(v===4&&(solid[k-1]===4||solid[k-W]===4))return;const big=v===4,cx=big?X(i+1):X(i+.5),base=big?Y(j+2)-TS*.15:yb-TS*.12,w=TS*(big?1.3:.62),H2=h*TS,a=behind(big?i+1:i+.5,big?j+2:j+1,h,big?1:.5),B=shadeAt(big?i+1:i+.5,big?j+2.2:j+1.2);
       ctx.globalAlpha=a;ctx.fillStyle='rgba(0,0,10,.45)';ctx.beginPath();ctx.ellipse(cx,base,w*.75,w*.25,0,0,6.283);ctx.fill();
       const g=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'#121230');g.addColorStop(.35,'#30336e');g.addColorStop(.6,'#24275a');g.addColorStop(1,'#0c0c24');ctx.fillStyle=g;ctx.fillRect(cx-w/2,base-H2,w,H2);
       ctx.strokeStyle='rgba(10,12,40,.6)';ctx.lineWidth=1;ctx.beginPath();for(const f of[-.25,0,.25]){ctx.moveTo(cx+w*f,base-H2+TS*.3);ctx.lineTo(cx+w*f,base-TS*.3)}ctx.stroke();
@@ -3231,7 +3301,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     if(stair[k]){ctx.fillStyle=`rgba(95,108,150,${(al*.22).toFixed(3)})`;for(let q=0;q<2;q++)sdir&&sdir[k]?ctx.fillRect(x+q*TS/2+(sdir[k]===1?0:TS/2-e),y,e,TS):ctx.fillRect(x,y+q*TS/2+TS*.35-e,TS,e)}
     else if(lv===2){ctx.fillStyle=`rgba(90,160,255,${al})`;if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS)}
     else{ctx.fillStyle=`rgba(120,190,255,${al})`;ctx.fillRect(x,y,TS,e);ctx.fillStyle=`rgba(60,120,240,${al*.6})`;ctx.fillRect(x,y+TS-e,TS,e)}}}
-  for(let j=j0;j<=jE;j++){drawSupplyRow(j);if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);drawL1RaisedFire();ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
+  depthDrawRows(-1e9,j0-1);for(let j=j0;j<=jE;j++){depthDrawRows(j,j);drawSupplyRow(j);if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);drawL1RaisedFire();ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
     if(v===7||v===4){drawColumnAt(i,j);continue}
     const gc=ghostCut(k);if(gc!==null){if((isWall(i,j+1)?yb-h*TS:yb)<=gc)continue;ctx.save();ctx.beginPath();ctx.rect(x,gc,TS,yb-gc+1);ctx.clip()}
     const hsS=isWall(i,j+1)?(wallH[k+W]||1.5):0,face=!isWall(i,j+1)||hsS<h-.05,top=yb-TS-h*TS,a=(face?behind(i+.5,j+1,h,.5):behind(i+.5,j+1+Math.min(h,3),h,.5))*1,B=shadeAt(i+.5,j+1.3);ctx.globalAlpha=a;
@@ -3243,7 +3313,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     shadeWall(i,i+1,j+1,x,x+TS,top,yb);
     {const e=Math.max(1,Math.round(TS/16)),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al})`;if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e,top,e,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${al*.8})`;ctx.fillRect(x,top+TS-e,TS,e);if(!(pit&&pit[k+W])){ctx.fillStyle=`rgba(60,120,240,${al*.8})`;ctx.fillRect(x,yb-e,TS,e)}}}}
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
-    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore()}}}
+    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore()}}depthDrawRows(jE+1,1e9)}
 const CRISP_L=12,BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],QT=(()=>{const T=[];for(let b=0;b<16;b++){const q=new Uint8ClampedArray(256),th=(BAY[b]+.5)/16-.5;for(let v=0;v<256;v++){let s=Math.sqrt(v/255)*CRISP_L+th*.6;s=Math.max(0,Math.min(CRISP_L,Math.round(s)));q[v]=Math.round((s/CRISP_L)**2*255)}T.push(q)}return T})();
 // hard alpha edges: alpha > thr becomes opaque, else cleared (kept out of draw(), which is too big for the JIT to optimize)
 function alphaCut(d,thr){for(let q=3,n=d.length;q<n;q+=4)if(d[q])d[q]=d[q]>thr?255:0}
