@@ -4,6 +4,13 @@
   `node --check` on the extracted script: `python3 -c "import re;s=open('index.html').read();open('/tmp/g.js','w').write(re.findall(r'<script>(.*?)</script>',s,re.S)[-1])" && node --check /tmp/g.js`
 - Verify visual changes with a Playwright screenshot at a desktop viewport (1280x800; desktop is the preferred target, not phone), and gameplay changes with the bot (`bot/run.py`).
 - Before showing a visual change, check that it makes physical sense in the 3/4 view: walk the spot from several angles (approach, standing on it, beside it, below it), and look for floating pieces, gaps, overlaps, things drawn on the wrong side of something, and heights that don't match neighbouring walls. Also check how it layers with the player and the flames (in front of / behind, nothing clipping through), that it takes light from nearby flames and torches like the walls do, that its colours sit in the existing palette, and that matching parts (e.g. two flights of the same stair) share one look. Change only what was asked; ask if the request is unclear.
+- **Level style rule (mandatory, every new object/decoration):** before designing or drawing anything new, re-read the
+  design bible's "Look & sound" section and its "Level 1 style checklist", and look at how existing pieces in the same level
+  are drawn in `index.html` (walls, columns, furniture, fireplace). The new piece must match that level's palette, light
+  model (`wallLight`/`propTone`, cold cast on non-stone), rim light (`rimLight`), aging (`ageStone`-style grime, chips,
+  cracks; furniture worn and muted) and contact shadows, with no hand-rolled shading. Check every item on the checklist
+  in a screenshot (dark, near a flame, flame behind it) before showing it; the owner should never have to ask for these.
+  Only level 1 exists today; each future level gets its own checklist.
 - Bot source lives in `bot/bot.js`; always re-embed with `bot/embed.py` after changing it.
 - The design bible (tone, systems, bestiary, backlog) is the BUG WIZARD Design Bible doc. Tone rule: no relief/celebration moments.
 - The owner prefers brief replies.
