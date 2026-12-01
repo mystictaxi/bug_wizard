@@ -26,6 +26,11 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 - **Castle:** big ashlar stone walls of graded heights (chamber, bridge, arena, outer), tall masonry archways, flagstone floors, columns, balconies with stairs, chasms where walls sink into darkness.
 - **Lighting:** dark by default. Your torch, the flamethrower, sconces and lit fireplaces light walls, floors and columns dynamically with a warm amber tint.
 - **See-through:** walls in front of the player dither away in a soft circle; edges keep their color.
+- **One light model for everything that stands up** (walls, columns, banisters, furniture, the supply station): the same darkness veil and flame warmth from `wallLight` at the piece's own foot and height (`propTone` for direct draws). Materials that aren't the walls' blue stone (wood, iron, cloth) take a cold blue cast that flame warmth burns off.
+- **Rim light, like the player:** every prop goes through `rimLight`: a one-pixel rim in the light's colour on the edges that face the strongest light, and a dark silhouette when the light is behind it. A multi-tile piece is lit as one shape (no seams). New props must call it; don't hand-roll shading.
+- **Depth rule (3/4 view):** a thing on the ground is drawn in the wall pass at its own row, so walls behind it go under it and walls in front cover it. A point inside a wall tile stands on that wall's south face, in front of it. Queue things with `depthQueue`; don't add one-off "draw over the wall" patches.
+- **Spill rule:** a sprite wider than its body (flame tongues) is hidden only by what stands in front of its body: a wall run across its column or a flight's masonry it is behind. Its tongues beside a pier or a flight's edge stay in front.
+- **Flame on a wall:** the stream splashes against the face it hits, spreading and climbing it.
 - **Furniture:** old, worn and muted, fitting the palette; nothing overly bright.
 - **Fire:** pixel-art flame sprites, the same style for the flamethrower and anything burning.
 - **Exterminator:** medieval protective suit, mask, tank on the back, flamethrower; animated like ALttP Link.
