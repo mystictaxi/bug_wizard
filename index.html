@@ -1141,6 +1141,16 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   for(const o of L.values()){if(o.b<0)continue;const c=pool[n]||(pool[n]=document.createElement('canvas'));n++;if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}c.getContext('2d').putImageData(o.img,0,0);
     FJ.rows.push({r:o.r,cv:c,c0:Math.floor(camX+(o.a/dpr-VW/2)/TS),c1:Math.floor(camX+((o.b+1)/dpr-VW/2)/TS)})}
   FJ.bb=[x0,y0,bw,bh]}
+// the torch on the end of the flamethrower burns with the stream's own look: a small heat field of rising blobs, the same scrolling noise,
+// ordered dither and palette (no darkest step), at the stream's pixel size. base = the top of the wrapping, in screen px.
+function torchFire(bx,by,lean){const gp=TS*dpr/16,Wd=Math.ceil(16*gp),Hd=Math.ceil(24*gp),c=torchFire.c||(torchFire.c=document.createElement('canvas'));if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd;torchFire.H=new Float32Array(Wd*Hd)}
+  const H=torchFire.H;H.fill(0);const ox=Math.round(bx*dpr-Wd/2),oy=Math.round(by*dpr-Hd+3*gp),cx=Wd/2,cy=Hd-3*gp;
+  const st=(x,y,r,v)=>{r*=gp;const r2=r*r,a0=Math.max(0,Math.floor(x-r)),a1=Math.min(Wd-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(Hd-1,Math.ceil(y+r));for(let yy=b0;yy<=b1;yy++)for(let xx=a0;xx<=a1;xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2)H[yy*Wd+xx]+=v*(1-d2/r2)}};
+  st(cx,cy,2.6,1.7);for(let k=0;k<7;k++){const p=(t*1.7+k/7)%1,x=cx+(fjN(k*7.3,t*2.4)-.5)*3*gp*p+lean*p*p*4*gp,y=cy-p*14*gp;st(x,y,2.6*(1-p)+.7,1.35*(1-p*.75))}
+  const ch=(P.flame-1)/7,pal=P.flame>=7?FJ_HOT:FJ_PAL,gain=.36*(1-.38*ch),ns=.21/gp,tv=t*66*gp,g=c.getContext('2d'),img=g.createImageData(Wd,Hd),d=img.data;
+  for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){let v=H[y*Wd+x];if(v<=.01)continue;const ax=x+ox,ay=y+oy,bz=FJ_B4[(ay&3)*4+(ax&3)],n=fjN(ax*ns,(ay+tv)*ns)*.65+fjN(ax*ns*2.3+9,(ay+tv*1.4)*ns*2.3)*.35;
+    v*=.5+n;v=1-Math.exp(-v*gain*3)+bz*.1;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;if(ci<0)continue;const q=(y*Wd+x)*4,cc=pal[ci];d[q]=cc[0];d[q+1]=cc[1];d[q+2]=cc[2];d[q+3]=255}
+  g.putImageData(img,0,0);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,ox/dpr,oy/dpr,Wd/dpr,Hd/dpr);ctx.restore()}
 // draw the stream's row layers (all, or one row; the raised L1 flights are row -1) with the current transform
 function fjDraw(row){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const[x0,y0,bw,bh]=FJ.bb;ctx.save();ctx.imageSmoothingEnabled=false;
   for(const o of FJ.rows)if(row===undefined?o.r>=0:o.r===row)ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);ctx.restore()}
@@ -2556,7 +2566,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
     const px=Math.round(X(P.x)),fy=Math.round(Y(P.y)+u*6)+hop,by=fy+bob-u*2;
     ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(px,Math.round(Y(P.y)+u*6),u*6,u*2,0,0,6.283);ctx.fill();
     // the gun is always held like a rifle, out and ready: at rest it points the way he faces at a low-ready tilt; firing, it follows the aim
-    const HOLD=pose==='carry'?[.8,-.8,Math.PI-.3,.3][F]:P.aim;
+    const HOLD=pose==='carry'?[.8,-.8,Math.PI-.3,.3][F]:P.aim;P._hold=HOLD;
     const flap=moving?Math.round(Math.sin(P.walkPh*Math.PI)*1):0;
     const gun=()=>{if(CANDLE()){kit();return}const carry=pose==='carry',a=HOLD+(carry?Math.sin(t*2)*.03:0),c=Math.cos(a),sn=Math.sin(a)*.6,rec=FIRE?rnd(-.6,.6)*u:0,hx=px+c*u*6+rec,hy=by-u*9+sn*u*3+rec+(carry?bob*.5:0);// 3/4 view: pointing toward or away from us, it foreshortens// held out from the body so it reads apart from the cloak// held out from the body so it reads apart from the cloak
       P._pilot=[hx+c*u*11,hy+sn*u*11];ctx.lineCap='butt';ctx.strokeStyle=C.pipe;ctx.lineWidth=u*2.2;ctx.beginPath();ctx.moveTo(hx-c*u*3,hy-sn*u*3);ctx.lineTo(hx+c*u*9,hy+sn*u*9);ctx.stroke();ctx.strokeStyle=C.pipeL;ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(hx-c*u*3,hy-sn*u*3-u*.5);ctx.lineTo(hx+c*u*9,hy+sn*u*9-u*.5);ctx.stroke();ctx.strokeStyle=C.band;ctx.lineWidth=u*2.8;ctx.beginPath();ctx.moveTo(hx+c*u*7,hy+sn*u*7);ctx.lineTo(hx+c*u*8,hy+sn*u*8);ctx.stroke();// a torch head on the end: an iron collar holding a bundle of oil-soaked, charred wrapping; the tank's fuel drives the fire out through it
@@ -2716,13 +2726,14 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
   if(wallMain)ctx=wallMain;endWallLayer();depthSpill();
   const drawPlayerLit=()=>{if(!draw.pa){draw.pa=document.createElement('canvas');draw.pb=document.createElement('canvas');draw.pax=draw.pa.getContext('2d');draw.pbx=draw.pb.getContext('2d')}const pa=draw.pa,pb=draw.pb,a=draw.pax,b=draw.pbx,wc=TS*3.4,hc=TS*3.4,w=Math.ceil(wc*dpr),h=Math.ceil(hc*dpr);if(pa.width!==w||pa.height!==h){pa.width=pb.width=w;pa.height=pb.height=h}
     const ox=X(P.x)-wc/2,oy=Y(P.y)-hc*.62;a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);const sv=ctx;ctx=a;drawPlayer();ctx=sv;a.setTransform(1,0,0,1,0,0);
-    const ca=Math.cos(P.aim),sa=Math.sin(P.aim),dx=Math.abs(ca)>.38?Math.sign(ca):0,dy=Math.abs(sa)>.38?Math.sign(sa):0;b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);b.drawImage(pa,0,0);b.globalCompositeOperation='destination-out';b.drawImage(pa,-dx,-dy);b.globalCompositeOperation='source-in';const fl=.75+Math.random()*.25;b.fillStyle=`rgba(255,${170+Math.random()*40|0},90,${fl})`;b.fillRect(0,0,w,h);
-    const fc=P.face??0,dark=fc===0?.32:fc===1?.72:.5;/* his flamethrower's glow lights whatever side faces it: brightest from the front, his back in shadow */a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(3,4,10,${dark})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-over';
+    const ca=Math.cos(P._hold??P.aim),sa=Math.sin(P._hold??P.aim),dx=Math.abs(ca)>.38?Math.sign(ca):0,dy=Math.abs(sa)>.38?Math.sign(sa):0;b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);b.drawImage(pa,0,0);b.globalCompositeOperation='destination-out';b.drawImage(pa,-dx,-dy);b.globalCompositeOperation='source-in';const fl=.75+Math.random()*.25;b.fillStyle=`rgba(255,${170+Math.random()*40|0},90,${fl})`;b.fillRect(0,0,w,h);
+    const fc=P.face??0,dark=fc===0?.32:fc===1?.72:.5;/* his flamethrower's glow lights whatever side faces it: brightest from the front, his back in shadow */a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(3,4,10,${dark})`;a.fillRect(0,0,w,h);
+    // the torch lights him: warm on whatever faces it (gun arm, hands, mask, hose), falling off across the body
+    if(P._pilot){const u=Math.max(1,Math.round(TS/16)),gx=(P._pilot[0]-ox)*dpr,gy=(P._pilot[1]-oy-u*2)*dpr,RR=u*15*dpr,fl=.9+Math.random()*.1,g=a.createRadialGradient(gx,gy,0,gx,gy,RR);g.addColorStop(0,`rgba(255,150,70,${(.6*fl).toFixed(3)})`);g.addColorStop(.45,`rgba(240,120,55,${(.28*fl).toFixed(3)})`);g.addColorStop(1,'rgba(220,100,50,0)');a.fillStyle=g;a.fillRect(0,0,w,h)}
+    a.globalCompositeOperation='source-over';
     const lift=l1Lift(P.x,P.y)*TS;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(pa,ox,oy-lift,wc,hc);ctx.drawImage(pb,ox,oy-lift,wc,hc);
     // the pilot flame at the nozzle: a live flame (the fire sprites), drawn after his shading so it stays bright; it leans back as he moves
-    if(P._pilot){const u=Math.max(1,Math.round(TS/16)),r=Math.max(2,Math.round(u*dpr*.75)),ln=Math.abs(P.vx)>.6?-Math.sign(P.vx):0,fr=Math.floor(t*14),[fx,fy]=P._pilot;
-      // a torch fire: two side tongues low on the wrapping, the main flame up the middle
-      for(const[ox2,oy2,k]of[[-u*.8,u*.6,2],[u*.8,u*.6,4],[0,0,0]]){const spr=flameSprite(r,(fr+k)%6,ln,false,0),w=spr.width/dpr,h=spr.height/dpr;ctx.drawImage(spr,Math.round((fx+ox2-w/2)*dpr)/dpr,Math.round((fy+oy2-h-u*.5)*dpr)/dpr-lift,w,h)}}
+    if(P._pilot&&FJ.empty&&!jets.length){const[fx,fy]=P._pilot,u=Math.max(1,Math.round(TS/16));torchFire(fx,fy-u*.5-lift,Math.abs(P.vx)>.6?-Math.sign(P.vx):0)}// the torch goes out of sight while the stream is out, and is back once it has burnt away
     ctx.restore()};
   for(const b of wallBugs){if(!vis(b.x,b.j,3)||!SEEN(b.x,b.j+1.05,b))continue;const x=X(b.x),y=Y(b.j)+TS-b.v*TS,s=TS*.14,a=Math.atan2(-b.vy,b.vx)||-1.57,w=Math.sin(b.step+b.ph)*s*.4,B=shadeAt(b.x,b.j+1.3);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.35+B*.65;ctx.strokeStyle='#05040a';ctx.lineWidth=1;legs(s,w,3,1.4);ctx.fillStyle='#0c0a14';ctx.beginPath();ctx.ellipse(0,0,s*1.2,s*.75,0,0,6.283);ctx.fill();ctx.fillStyle=`rgba(140,160,255,${.25*B})`;ctx.beginPath();ctx.ellipse(-s*.2,-s*.25,s*.5,s*.2,0,0,6.283);ctx.fill();ctx.restore()}
   if(BF)drawBossBody(0);
