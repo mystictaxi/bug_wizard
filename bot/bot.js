@@ -104,7 +104,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // drop a chandelier: the head is coming in under it (the body trails through for seconds) or the body is under it, I'm at its rope, and standing here a moment is survivable
       // time the drop: the rope burns ~2 s and the chandelier falls ~.5 s, and the body trails the head's path for ~3 s, so drop when the head's line passes under it within reach, or the front half of the body is under it now
       for(const ch of BF.chand){if(ch.state!=='up')continue;const rx=ch.x-h.x,ry=ch.y-h.y,al=rx*hv[0]+ry*hv[1],pe=Math.abs(-rx*hv[1]+ry*hv[0]),coming=al>-.5&&al<10&&pe<1.9,n2=c.segs.length,body=c.segs.some((q,qi)=>qi<n2*.55&&D(q.x,q.y,ch.x,ch.y)<1.8);
-        if((coming||body)&&D(ch.bx,ch.by,P.x,P.y)<2.4&&danger(P.x,P.y)<45){if(st.mode!=='boss-rope')log(`burning a rope (${body?'body under':'head coming'})`);st.mode='boss-rope';P.aim=Math.atan2(ch.by-P.y,ch.bx-P.x);E.setBurn(true);return want([0,0])}}
+        if((coming||body)&&D(ch.bx,ch.by,P.x,P.y)<2.4&&danger(P.x,P.y)<45){if(st.mode!=='boss-rope')log(`burning a rope (${body?'body under':'head coming'})`);st.mode='boss-rope';P.aim=Math.atan2(ch.by-P.y,ch.bx-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want([0,0])}}
       // the millipedes have turned: burn a nearby sac if it's safe to get to
       if(BF.mode==='attack'&&sacs.length&&BF.scatterT<=0){const sc=near(sacs);if(sc&&D(sc.x,sc.y,P.x,P.y)<9&&danger(sc.x,sc.y)<20){st.mode='boss-sac';if(D(sc.x,sc.y,P.x,P.y)<2){P.aim=Math.atan2(sc.y-P.y,sc.x-P.x);E.setBurn(true);return want(safeMove(P.x,P.y,0))}return want(safeMove(sc.x,sc.y,2))}}
       // a crowd on me: bomb it
