@@ -11,6 +11,7 @@
   cracks; furniture worn and muted) and contact shadows, with no hand-rolled shading. Check every item on the checklist
   in a screenshot (dark, near a flame, flame behind it) before showing it; the owner should never have to ask for these.
   Only level 1 exists today; each future level gets its own checklist.
+- Character/creature studio: `index.html#studio` (empty stage; subject, facing, action, zoom, background colour/transparent, ambient, two movable lights, torch on/off, pause, Save PNG). Use it to check how a character or creature looks from every angle and under different light; new subjects go in `SMALLK`/`BIGK`/`studioSubject`.
 - Bot source lives in `bot/bot.js`; always re-embed with `bot/embed.py` after changing it.
 - The design bible (tone, systems, bestiary, backlog) is the BUG WIZARD Design Bible doc. Tone rule: no relief/celebration moments.
 - The owner prefers brief replies.

@@ -86,6 +86,9 @@ body.kb #c{cursor:crosshair}
 </div>
 <script>
 {
+// #studio: an empty stage to look at any character or creature from any angle, under any light, on any background (see studioInit at the end)
+const STUDIO=/(^|[#&])studio\b/.test(location.hash)?{subj:'wizard',ang:90,anim:'idle',spin:false,zoom:4,bg:'stage',bgCol:'#2a2d38',amb:.12,torch:true,pause:false,
+  key:{on:true,ang:225,dist:3,r:7,i:.9,col:'#ff9646'},back:{on:false,ang:300,dist:2.5,r:5,i:.7,col:'#6e96ff'},cx:0,cy:0,ent:null,dt:0}:null,STB=()=>!!STUDIO&&STUDIO.bg!=='stage';
 const cv=document.getElementById('c');let ctx=cv.getContext('2d',/(^|[#&])gpu\b/.test(location.hash)?{}:{willReadFrequently:true})/* #gpu: let the browser GPU-accelerate the main canvas (nothing reads it back); off by default until compared on real hardware */,hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=12.5,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
 const ov=document.getElementById('ov'),card=document.getElementById('card'),bombLbl=document.getElementById('bombLbl'),baitLbl=document.getElementById('baitLbl'),sipBtn=document.getElementById('sipBtn'),sipLbl=document.getElementById('sipLbl');const TITLE_HTML=card.innerHTML;
 let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const C=22,G=5,MS=1,SIP_COST=28,BEAT=.55,MAXB=8,MAXPLACE=3,BAIT_CD=8,FLAME_PER=130,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;let W=C*G+1,H=C*G+1,N=W*H;// map size: the procedural keep is fixed; authored levels set their own
@@ -107,7 +110,7 @@ let booms=[],debris=[],scorch=[],cracks=[],flashA=0,redA=0,shx=0,shy=0,lc=null,l
 try{whipUnlocked=localStorage.getItem('wx_whip')==='1'}catch(e){}
 const keys=new Set();let joy=null;
 
-function resize(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;TS=Math.round(clamp(Math.min(VW/13,VH/15),24,64));pixS=Math.max(2,Math.round(TS/16));dpr=1/PIXS();cv.width=Math.ceil(VW*dpr);cv.height=Math.ceil(VH*dpr);if(!hud){hud=document.createElement('canvas');hud.id='hud';cv.after(hud);hctx=hud.getContext('2d')}hdpr=Math.min(2,devicePixelRatio||1);hud.width=VW*hdpr;hud.height=VH*hdpr;if(!lc){lc=document.createElement('canvas');lx=lc.getContext('2d');sc=document.createElement('canvas');scx=sc.getContext('2d')}lc.width=sc.width=cv.width;lc.height=sc.height=cv.height;}
+function resize(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;TS=Math.round(clamp(Math.min(VW/13,VH/15),24,64));if(STUDIO)TS=16*STUDIO.zoom;pixS=Math.max(2,Math.round(TS/16));dpr=1/PIXS();cv.width=Math.ceil(VW*dpr);cv.height=Math.ceil(VH*dpr);if(!hud){hud=document.createElement('canvas');hud.id='hud';cv.after(hud);hctx=hud.getContext('2d')}hdpr=Math.min(2,devicePixelRatio||1);hud.width=VW*hdpr;hud.height=VH*hdpr;if(!lc){lc=document.createElement('canvas');lx=lc.getContext('2d');sc=document.createElement('canvas');scx=sc.getContext('2d')}lc.width=sc.width=cv.width;lc.height=sc.height=cv.height;}
 addEventListener('resize',resize);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,tileX=v=>clamp(Math.floor(v),0,W-1),tileY=v=>clamp(Math.floor(v),0,H-1);
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;return Math.abs(d)};
@@ -1898,7 +1901,7 @@ function updEvents(dt){for(const r of antRings){r.t+=dt;r.cx+=(P.x-r.cx)*Math.mi
 // very sparse elsewhere). Particles drift, get shoved by your body and flame, and stream into siphons.
 const DUST_N=380;
 function dustSpot(d){for(let k=0;k<8;k++){const x=P.x+rnd(-13,13),y=P.y+rnd(-16,16),tx=Math.floor(x),ty=Math.floor(y);if(tx<1||ty<1||tx>=W-1||ty>=H-1||solid[tx+ty*W])continue;const sv=spore[tx+ty*W],ce=cellOf[tx+ty*W],zr=nests.some(n=>n.state!=='dead'&&n.cells&&n.cells.includes(ce))?.22:0;if(Math.random()<.025+zr+sv*1.4||k===7){if(k===7&&Math.random()>.25+zr*2){d.x=-99;d.w=rnd(.4,1.5);return}d.x=x;d.y=y;d.z=rnd(.1,.9);d.vx=rnd(-.1,.1);d.vy=rnd(-.1,.1);d.vz=0;d.big=Math.random()<.25;d.a=rnd(.14,.38);d.ph=Math.random()*6.283;return}}d.x=-99}
-function updDust(dt){while(dust.length<DUST_N){const d={};dustSpot(d);dust.push(d)}
+function updDust(dt){if(STUDIO){dust.length=0;return}while(dust.length<DUST_N){const d={};dustSpot(d);dust.push(d)}
   const sp=Math.hypot(P.vx,P.vy);for(const d of dust){if(d.x===-99&&d.w>0){d.w-=dt;continue}if(Math.abs(d.x-P.x)>14||Math.abs(d.y-P.y)>17){dustSpot(d);continue}
     // lazy air currents
     d.ph+=dt*(.5+(d.big?.2:.5));const cu=.38+(d.big?0:.18);d.vx+=(Math.sin(d.ph+d.y*.7+t*.21)*cu-d.vx)*dt*.9+rnd(-1,1)*dt*.9;d.vy+=(Math.cos(d.ph*1.3+d.x*.6-t*.17)*cu*.8-d.vy)*dt*.9+rnd(-1,1)*dt*.9;d.vz+=(Math.sin(d.ph*.9)*.12-d.vz)*dt+rnd(-.5,.5)*dt;
@@ -1910,7 +1913,7 @@ function updDust(dt){while(dust.length<DUST_N){const d={};dustSpot(d);dust.push(
     for(const s2 of siphons){const ex=s2.x-d.x,ey=s2.y-d.y,e=Math.hypot(ex,ey);if(e<SIP_R+1){if(e<.25){dustSpot(d);break}const f=3.2*(1-e/(SIP_R+1))+.6;d.vx+=(ex/e*f-d.vx)*dt*2.5;d.vy+=(ey/e*f-d.vy)*dt*2.5;d.vz+=(-d.z)*dt*2}}
     {const vv=Math.hypot(d.vx,d.vy);if(vv>1.6){d.vx*=1.6/vv;d.vy*=1.6/vv}}d.vx*=Math.pow(.6,dt);d.vy*=Math.pow(.6,dt);d.x+=d.vx*dt;d.y+=d.vy*dt;d.z=clamp(d.z+d.vz*dt,0,1.4);const tx=Math.floor(d.x),ty=Math.floor(d.y);if(isWall(tx,ty)){d.vx*=-.5;d.vy*=-.5;d.x+=d.vx*dt*3;d.y+=d.vy*dt*3}}}
 const SCOUT_MAX=70;let scoutT=0;
-function updScouts(dt){if(BOSSM||bfOn())return;scoutT-=dt;if(scoutT>0)return;scoutT=.25;let n=0;for(const m of mites)if(m.scout&&!m.dead){n++;if(Math.abs(m.x-P.x)>34||Math.abs(m.y-P.y)>34)m.dead=true}
+function updScouts(dt){if(STUDIO)return;if(BOSSM||bfOn())return;scoutT-=dt;if(scoutT>0)return;scoutT=.25;let n=0;for(const m of mites)if(m.scout&&!m.dead){n++;if(Math.abs(m.x-P.x)>34||Math.abs(m.y-P.y)>34)m.dead=true}
   const want=SCOUT_MAX+cleared*12;for(let q=0;q<4&&n<want;q++){const x=P.x+rnd(-26,26),y=P.y+rnd(-26,26),d=Math.hypot(x-P.x,y-P.y),tx=Math.floor(x),ty=Math.floor(y);if(d<11||tx<1||ty<1||tx>=W-1||ty>=H-1)continue;const k=tx+ty*W;if(solid[k]||(L1M?lvl[k]||stair[k]:cellOf[k]===SC)||barC.includes(cellOf[k]))continue;
     const nn=nests.filter(n=>n.state!=='dead');const th=(nn[Math.floor(Math.random()*nn.length)]||nests[0]).th;const before=mites.length;spawnSmall(Math.random()<.8?'milli':pickMix(th),x+.5,y+.5,null);for(let z=before;z<mites.length;z++){mites[z].scout=true;mites[z].wa=Math.random()*6.283}n++}}
 function updChasms(dt){if(!pit||state!=='play')return;const ch=chasms.find(c=>P.x>=c.x0-.5&&P.x<=c.x1+1.5&&P.y>=c.y0-.5&&P.y<=c.y1+1.5);if(!ch)return;
@@ -2530,13 +2533,13 @@ function drawFloorTex(i0,i1,j0,j1){if(!FLOORT)buildFloor();const fl=(i,j)=>{if(i
     if(blk>=0){ctx.drawImage(FLOORT[blk],0,0,64,64,x,y,TS*4,TS*4);continue}
     for(let r=0;r<4;r++){const j=by+r;if(j<j0||j>j1)continue;if(rt[r]>=0){ctx.drawImage(FLOORT[rt[r]],0,r*16,64,16,x,Y(j),TS*4,TS);continue}
       for(let q=0;q<4;q++){const i=bx+q;if(i<i0||i>i1)continue;const t=fl(i,j);if(t>=0)ctx.drawImage(FLOORT[t],q*16,r*16,16,16,X(i),Y(j),TS,TS)}}}}
-function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fillRect(0,0,VW,VH);
+function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB())ctx.clearRect(0,0,VW,VH);else{ctx.fillStyle='#04050d';ctx.fillRect(0,0,VW,VH)}
   shx=shake>0?rnd(-1,1)*shake*14:0;shy=shake>0?rnd(-1,1)*shake*14:0;ctx.save();ctx.translate(shx,shy);
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
   const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y<j1+m;
-  // floor
-  drawFloorTex(i0,i1,j0,j1);
-  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v===1||v===12)continue;const x=X(i),y=Y(j);
+  // floor (the studio's plain backgrounds leave it out)
+  if(!STB())drawFloorTex(i0,i1,j0,j1);
+  if(!STB())for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v===1||v===12)continue;const x=X(i),y=Y(j);
     if(v===9){ctx.fillStyle='#010103';ctx.fillRect(x,y,TS,TS);continue}
     if(L1M&&grandMask&&!v&&!lvl[k])l1Contact(x,y,k);
     if(isSolid(i,j-1)&&solid[i+(j-1)*W]===1){ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x,y,TS,TS*.22)}
@@ -2987,7 +2990,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
     // the room's lights on him, the way walls and props take them (his own torch is added below): how dark he is, a lit side and a dark side, a backlit silhouette, a rim in that light's colour
     let vx=0,vy=0,I=0,cr=0,cg=0,cb=0;for(const l of lastLs){if(l[3]<=.05)continue;const cl=l[5];if(cl&&(P.x<cl.x0||P.x>cl.x1||P.y<cl.y0||P.y>cl.y1))continue;const d=Math.hypot(l[0]-P.x,l[1]-P.y)||1;if(d>=l[2])continue;const q=l[3]*(1-d/l[2]),pc=(l[4]||'255,200,140').split(',');vx+=(l[0]-P.x)/d*q;vy+=(l[1]-P.y)/d*q;I+=q;cr+=pc[0]*q;cg+=pc[1]*q;cb+=pc[2]*q}
     const mI=Math.hypot(vx,vy),lux=mI?vx/mI:0,luy=mI?vy/mI:1,coh=I?Math.min(1,mI/I):0,lcol=I?`${cr/I|0},${cg/I|0},${cb/I|0}`:'255,200,140',Ik=Math.min(1,I),bk=Math.max(0,-luy),
-      db=[.28,.52,.4,.4][P.face??0],dark=clamp(db-.25*Ik,.16,db);// facing us, his own torch is in front of hima.globalCompositeOperation='source-atop';a.fillStyle=`rgba(3,4,10,${dark})`;a.fillRect(0,0,w,h);
+      db=[.06,.3,.16,.16][P.face??0],dark=clamp(db-.25*Ik,.16,db);/* facing us, his own torch is in front of him */a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(3,4,10,${dark})`;a.fillRect(0,0,w,h);
     if(Ik>.03&&coh>.1){const cx2=w/2,cy2=h*.5,L=w*.32,g=a.createLinearGradient(cx2-lux*L,cy2-luy*L*.6,cx2+lux*L,cy2+luy*L*.6);
       g.addColorStop(0,`rgba(2,3,8,${(.38*Ik*coh).toFixed(3)})`);g.addColorStop(.5,'rgba(2,3,8,0)');a.fillStyle=g;a.fillRect(0,0,w,h);
       const sil=bk*Math.min(1,I*2.2)*.4;if(sil>.02){a.fillStyle=`rgba(2,3,8,${sil.toFixed(3)})`;a.fillRect(0,0,w,h)}}
@@ -2997,13 +3000,13 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
         c2.globalCompositeOperation='destination-out';c2.drawImage(pa,-rdx,-rdy);c2.globalCompositeOperation='source-in';c2.fillStyle=`rgba(${lcol},${(rr*(.75+Math.random()*.25)).toFixed(3)})`;c2.fillRect(0,0,w,h);rimR=pc}}
     // light added onto him (not tinted): his torch, warm and flickering, falling off across the body; and the room's light on the side that faces it
     const LB=draw.pl||(draw.pl=document.createElement('canvas'));if(LB.width!==w||LB.height!==h){LB.width=w;LB.height=h}const lb=LB.getContext('2d');lb.globalCompositeOperation='source-over';lb.clearRect(0,0,w,h);let lit=false;
-    if(P._pilot){const u=Math.max(1,Math.round(TS/16)),gx=(P._pilot[0]-ox)*dpr,gy=(P._pilot[1]-oy-u*2)*dpr,RR=u*16*dpr,fl=.85+Math.random()*.15,g=lb.createRadialGradient(gx,gy,0,gx,gy,RR);
+    if(P._pilot&&!(STUDIO&&!STUDIO.torch)){const u=Math.max(1,Math.round(TS/16)),gx=(P._pilot[0]-ox)*dpr,gy=(P._pilot[1]-oy-u*2)*dpr,RR=u*16*dpr,fl=.85+Math.random()*.15,g=lb.createRadialGradient(gx,gy,0,gx,gy,RR);
       g.addColorStop(0,`rgba(255,140,60,${(.55*fl).toFixed(3)})`);g.addColorStop(.45,`rgba(230,105,45,${(.22*fl).toFixed(3)})`);g.addColorStop(1,'rgba(200,90,40,0)');lb.fillStyle=g;lb.fillRect(0,0,w,h);lit=true}
     if(Ik>.03&&coh>.1){const cx2=w/2,cy2=h*.5,L=w*.32,g=lb.createLinearGradient(cx2-lux*L,cy2-luy*L*.6,cx2+lux*L,cy2+luy*L*.6),p2=lcol.split(',').map(Number);g.addColorStop(.45,`rgba(${lcol},0)`);g.addColorStop(1,`rgba(${p2[0]},${p2[1]*.8|0},${p2[2]*.7|0},${(.4*Ik*coh).toFixed(3)})`);lb.globalCompositeOperation='lighter';lb.fillStyle=g;lb.fillRect(0,0,w,h);lit=true}
     if(lit){lb.globalCompositeOperation='destination-in';lb.drawImage(pa,0,0)}
     const lift=l1Lift(P.x,P.y)*TS;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(pa,ox,oy-lift,wc,hc);if(lit){ctx.globalCompositeOperation='lighter';ctx.drawImage(LB,ox,oy-lift,wc,hc);ctx.globalCompositeOperation='source-over'}ctx.drawImage(pb,ox,oy-lift,wc,hc);if(rimR)ctx.drawImage(rimR,ox,oy-lift,wc,hc);
     // the pilot flame at the nozzle: a live flame (the fire sprites), drawn after his shading so it stays bright; it leans back as he moves
-    if(P._pilot&&FJ.empty&&!jets.length){const[fx,fy]=P._pilot,u=Math.max(1,Math.round(TS/16));torchFire(fx,fy-u*.5-lift,Math.abs(P.vx)>.6?-Math.sign(P.vx):0)}// the torch goes out of sight while the stream is out, and is back once it has burnt away
+    if(P._pilot&&FJ.empty&&!jets.length&&!(STUDIO&&!STUDIO.torch)){const[fx,fy]=P._pilot,u=Math.max(1,Math.round(TS/16));torchFire(fx,fy-u*.5-lift,Math.abs(P.vx)>.6?-Math.sign(P.vx):0)}// the torch goes out of sight while the stream is out, and is back once it has burnt away
     ctx.restore()};
   for(const b of wallBugs){if(!vis(b.x,b.j,3)||!SEEN(b.x,b.j+1.05,b))continue;const x=X(b.x),y=Y(b.j)+TS-b.v*TS,s=TS*.14,a=Math.atan2(-b.vy,b.vx)||-1.57,w=Math.sin(b.step+b.ph)*s*.4,B=shadeAt(b.x,b.j+1.3);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.35+B*.65;ctx.strokeStyle='#05040a';ctx.lineWidth=1;legs(s,w,3,1.4);ctx.fillStyle='#0c0a14';ctx.beginPath();ctx.ellipse(0,0,s*1.2,s*.75,0,0,6.283);ctx.fill();ctx.fillStyle=`rgba(140,160,255,${.25*B})`;ctx.beginPath();ctx.ellipse(-s*.2,-s*.25,s*.5,s*.2,0,0,6.283);ctx.fill();ctx.restore()}
   if(BF)drawBossBody(0);
@@ -3764,7 +3767,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   const LYF=LY,PLIFT=L1M?l1Lift(P.x,P.y):0;LY-=PLIFT;
   const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else add(LX,LY,(firing?3.6:2.4)+Math.random()*(firing?1:.4),firing?.85:.55,'255,140,50');if(!CANDLE()&&FJ.tip&&!isSolid(Math.floor(FJ.tip.x),Math.floor(FJ.tip.y)))add(FJ.tip.x,FJ.tip.y,2.2+Math.random()*.6,.5+.1*(P.flame-1)/7,'255,140,50');// small lights (torches, glows) only count when the player can see the source itself: a torch on the far face of a wall stays dark
   for(let q=Ls.length-1;q>=0;q--){const l=Ls[q];if(l[2]>=4)continue;const dx=P.x-l[0],dy=P.y-l[1],d=Math.hypot(dx,dy)||1,m=Math.min(.6,d)/d;if(!sightClr(P.x,P.y,l[0]+dx*m,l[1]+dy*m))Ls.splice(q,1)}
-  lastLs=Ls;const tr=CANDLE()?candleR()+Math.sin(t*7)*.12+Math.sin(t*17)*.08+(Math.random()-.5)*.15:12.5+(firing?1.6+Math.random()*.6:0)+Math.sin(t*11)*.3+Math.sin(t*27)*.2+(Math.random()-.5)*.6,px=X(LX)+shx,py=Y(LY)+shy;lastTr=tr;
+  if(STUDIO)studioLights(Ls);lastLs=Ls;const tr=CANDLE()?candleR()+Math.sin(t*7)*.12+Math.sin(t*17)*.08+(Math.random()-.5)*.15:12.5+(firing?1.6+Math.random()*.6:0)+Math.sin(t*11)*.3+Math.sin(t*27)*.2+(Math.random()-.5)*.6,px=X(LX)+shx,py=Y(LY)+shy;lastTr=tr;
   lx.setTransform(dpr,0,0,dpr,0,0);lx.globalCompositeOperation='source-over';{const g0=lx.createLinearGradient(0,0,0,VH);g0.addColorStop(0,'rgba(2,6,24,.86)');g0.addColorStop(.5,'rgba(2,0,8,.93)');g0.addColorStop(1,'rgba(0,0,0,.96)');lx.fillStyle=g0}lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
   const poly=visPoly(LX,LYF,tr);lx.save();lx.beginPath();poly.forEach(([x,y],k)=>k?lx.lineTo(X(x)+shx,Y(y-PLIFT)+shy):lx.moveTo(X(x)+shx,Y(y-PLIFT)+shy));lx.closePath();lx.clip();
   let g=lx.createRadialGradient(px,py,0,px,py,tr*TS);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.18,'rgba(0,0,0,.95)');g.addColorStop(.38,'rgba(0,0,0,.6)');g.addColorStop(.6,'rgba(0,0,0,.25)');g.addColorStop(.8,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(px-tr*TS,py-tr*TS,tr*TS*2,tr*TS*2);lx.restore();
@@ -3772,11 +3775,11 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   const far=visPoly(LX,LYF,30,480),farClip=c=>{c.beginPath();far.forEach(([x,y],k)=>k?c.lineTo(X(x)+shx,Y(y-PLIFT)+shy):c.moveTo(X(x)+shx,Y(y-PLIFT)+shy));c.closePath();c.clip()};lx.save();farClip(lx);
   g=lx.createRadialGradient(px,py,0,px,py,TS*1.6);g.addColorStop(0,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(px-TS*1.6,py-TS*1.6,TS*3.2,TS*3.2);
   for(const[x,y,r,i,c,cl]of Ls){const sx=X(x)+shx,sy=Y(y)+shy,rr=r*TS;if(cl){lx.save();lx.beginPath();lx.rect(X(cl.x0)+shx,Y(cl.y0+1)+shy,(cl.x1-cl.x0)*TS,(cl.y1-cl.y0-1)*TS);lx.clip()}g=lx.createRadialGradient(sx,sy,0,sx,sy,rr);g.addColorStop(0,`rgba(0,0,0,${i})`);g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(sx-rr,sy-rr,rr*2,rr*2);if(cl)lx.restore()}lx.restore();
-  lx.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.drawImage(lc,0,0,VW,VH);ctx.globalCompositeOperation='lighter';farClip(ctx);
+  lx.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);if(STB())ctx.globalCompositeOperation='source-atop';ctx.drawImage(lc,0,0,VW,VH);ctx.globalCompositeOperation=STB()?'source-atop':'lighter';farClip(ctx);
   g=ctx.createRadialGradient(px,py,0,px,py,tr*TS*.8);g.addColorStop(0,'rgba(255,170,90,.1)');g.addColorStop(1,'rgba(255,170,90,0)');ctx.fillStyle=g;ctx.fillRect(px-tr*TS,py-tr*TS,tr*TS*2,tr*TS*2);
   for(const[x,y,r,i,c,cl]of Ls){const sx=X(x)+shx,sy=Y(y)+shy,rr=r*TS;if(cl){ctx.save();ctx.beginPath();ctx.rect(X(cl.x0)+shx,Y(cl.y0+1)+shy,(cl.x1-cl.x0)*TS,(cl.y1-cl.y0-1)*TS);ctx.clip()}g=ctx.createRadialGradient(sx,sy,0,sx,sy,rr);g.addColorStop(0,`rgba(${c},${i*(c[0]==='2'&&c[4]==='1'?.34:.22)})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2);if(cl)ctx.restore()}ctx.restore()}
-function frame(now){if(state!=='play')try{updMusic(1/60)}catch(e){}let dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;if(hitstop>0){hitstop-=dt;dt*=.12}if(state==='play')update(dt);if(state!=='title')draw();requestAnimationFrame(frame)}
-function start(fresh){unlockAudio();if(window.BOTWATCH){let sd=0;try{sd=+localStorage.getItem('wx_botseed')||0}catch(e){}if(!sd||window.BOTNEW){sd=((Math.random()*4294967296)>>>0)||1;try{localStorage.setItem('wx_botseed',sd)}catch(e){}}window.BOTNEW=false;mapSeed=sd;window.BOTPREV=1}else if(window.BOTPREV){window.BOTPREV=0;mapSeed=0}else{if(state==='won'){job++;newSeed()}else if(fresh)newSeed()}reset();state='play';ov.classList.add('hide');updShBtn();window.BOT=null;if(window.BOTWATCH)window.startBot()}
+function frame(now){if(state!=='play')try{updMusic(1/60)}catch(e){}let dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;if(hitstop>0){hitstop-=dt;dt*=.12}if(STUDIO&&state==='play')studioPre(dt);if(state==='play'&&!(STUDIO&&STUDIO.pause))update(dt);if(STUDIO&&state==='play')studioPin();if(state!=='title')draw();requestAnimationFrame(frame)}
+function start(fresh){unlockAudio();if(window.BOTWATCH){let sd=0;try{sd=+localStorage.getItem('wx_botseed')||0}catch(e){}if(!sd||window.BOTNEW){sd=((Math.random()*4294967296)>>>0)||1;try{localStorage.setItem('wx_botseed',sd)}catch(e){}}window.BOTNEW=false;mapSeed=sd;window.BOTPREV=1}else if(window.BOTPREV){window.BOTPREV=0;mapSeed=0}else{if(state==='won'){job++;newSeed()}else if(fresh)newSeed()}reset();if(STUDIO)studioStage();state='play';ov.classList.add('hide');updShBtn();window.BOT=null;if(window.BOTWATCH)window.startBot()}
 
 function invoice(won){const order=['rescue','lost','flea','slick','big','sticky','slug','acid','moth','pill','beetle','centipede','spider','bomber','nest'];let rows='',d=0,total=0;
   for(const k of order){const e=tally[k];if(!e)continue;total+=e.p;rows+=`<div style="animation-delay:${(d++)*.12}s${e.p<0?';color:#ff8a7a':''}"><span>${LABEL[k]} ×${e.n}</span><span>${e.p.toLocaleString()}</span></div>`}
@@ -3823,6 +3826,72 @@ if(/(^|[#&])bench\b/.test(location.hash)){const gpu=/(^|[#&])gpu\b/.test(locatio
     const[name,l1,bo]=PH[n];window.L1FORCE=l1;window.BOSSFORCE=bo;window.BOTRUN=1;window.DMG={};window.HZ={};window.BOTOPT={};MODE='flame';mapSeed=5;muted=true;start();window.startBot();
     setTimeout(()=>{const d=[];let last=0;const t0=performance.now();const f=tt=>{if(last)d.push(tt-last);last=tt;if(tt-t0<15000)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);const avg=d.reduce((a,v)=>a+v,0)/d.length;out.push([name,Math.round(1000/avg),Math.round(100*d.filter(x=>x>20).length/d.length),d[(d.length*.95)|0].toFixed(1)]);run(n+1)}};requestAnimationFrame(f)},3000)};
   setTimeout(()=>run(0),800)}
+
+// ===== STUDIO =====
+const SMALLK={slick:'Mite',big:'Big mite',sticky:'Sticky grub',acid:'Fume tick',moth:'Ember moth',slug:'Slime slug',milli:'Millipede',pill:'Pill bug'},BIGK={spider:'Spider',beetle:'Rhino beetle',centipede:'Centipede'};
+const hexRGB=h=>{const n=parseInt(h.slice(1),16);return`${n>>16&255},${n>>8&255},${n&255}`};
+function studioFree(){return!!(STUDIO.ent&&(STUDIO.subj in BIGK))}
+function studioC(){const S=STUDIO,e=S.ent;if(studioFree()){const h=e.segs?e.segs[0]:e;return[h.x,h.y]}return[S.cx,S.cy]}
+function studioStage(){const S=STUDIO;
+  for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;solid[k]=(x<1||y<1||x>=W-1||y>=H-1)?1:0}
+  for(const n of['coverOf','decoOf','colAt'])try{const v=eval(n);if(v&&v.fill)v.fill(-1)}catch(e){}
+  for(const n of['furn','lvl','stair','water','pit','fburn','fheat','railGap','fire','ign','webT','webB','webH','mold','spore','slick','sticky','acid','gas'])try{const v=eval(n);if(v&&v.fill)v.fill(0)}catch(e){}
+  for(const n of['altars','bones','chasms','closets','covers','decor','doors','dripSpots','fallers','fountains','furn','hearths','nests','loot','splashes','wpools','L1C','folk','mites','beetles','cents','foes','webs','drops','crates','fungi','wallBugs','dust','scorch','cracks'])try{const v=eval(n);if(Array.isArray(v))v.length=0}catch(e){}
+  try{if(seenMap&&seenMap.fill)seenMap.fill(1)}catch(e){}
+  S.cx=Math.floor(W/2)+.5;S.cy=Math.floor(H/2)+.5;SX=SY=EX=EY=3;fieldDirty=true;evT=1e9;studioSubject()}
+function studioSubject(){const S=STUDIO,x=S.cx,y=S.cy;folk.length=0;mites.length=0;beetles.length=0;cents.length=0;foes.length=0;webs.length=0;globs.length=0;S.ent=null;
+  if(S.subj==='survivor'){S.ent={x,y,state:'follow',hp:10,inv:0,say:null,sayT:0,chatT:1e9,ph:0,face:0,hideT:1e9};folk.push(S.ent)}
+  else if(S.subj in SMALLK){spawnSmall(S.subj,x,y,null);S.ent=mites[mites.length-1]||null}
+  else if(S.subj in BIGK){const n={fx:x,fy:y,tx:x|0,ty:y|0,bossN:0,th:{col:'#5a4532'},state:'active'};spawnBoss(n,S.subj);S.ent=S.subj==='beetle'?beetles[0]:S.subj==='centipede'?cents[0]:foes[0];if(S.ent&&S.ent.emerge)S.ent.emerge=0}
+  shake=0;hitstop=0;rings.length=0;parts.length=0}
+function studioPre(dt){const S=STUDIO;S.dt=dt;if(S.spin&&!S.pause)S.ang=(S.ang+dt*45)%360;P.hp=P.max=999;P.inv=0;P.fuel=100;P.armor=P.amax;evT=1e9;introT=0;
+  const fire=S.subj==='wizard'&&S.anim==='fire';burnHeld=fire;window.BOTAIM=fire?S.ang*Math.PI/180:null}
+function studioPin(){const S=STUDIO,a=S.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),e=S.ent;shake=0;if(salt)salt.life=0;
+  if(S.subj==='wizard'){P.x=S.cx;P.y=S.cy;const walk=S.anim==='walk';P.vx=walk?ca*3:0;P.vy=walk?sa*3:0;P.aim=a;P.face=Math.abs(ca)>Math.abs(sa)*1.1?(ca>0?3:2):(sa>0?0:1)}
+  else{const C=studioC();P.x=C[0]+ca*14;P.y=C[1]+sa*14;P.vx=P.vy=0;// the player stands far off at the angle: creatures turn and walk toward him
+    if(e){if(e.hp!==undefined&&e.hp<1)e.hp=1;
+      if(S.subj==='survivor'){e.x=S.cx;e.y=S.cy;e.state=S.anim==='hide'?'hiding':'follow';e.face=a;const w=S.anim==='walk';e.mvT=w?1:0;if(!S.pause)e.walk=w?(e.walk||0)+S.dt*6:0;e.vx=e.vy=0;e.inv=0;e.hp=10}
+      else if(S.subj in SMALLK){e.x=S.cx;e.y=S.cy;e.vx=e.vy=0;if(S.anim!=='walk'){e.step=0;e.spd=0}}
+      else{const C2=studioC();if(Math.hypot(C2[0]-S.cx,C2[1]-S.cy)>6)studioSubject()}}}
+  if(!S.torch){LX=-500;LY=-500}
+  const C=studioC();camX=C[0]-140/TS;camY=C[1]-.4}// centred in the space beside the panel
+function studioLights(Ls){const S=STUDIO,C=studioC();if(S.amb>0)Ls.push([C[0],C[1],30,S.amb,'205,210,235',null]);
+  for(const L of[S.key,S.back])if(L.on){const a=L.ang*Math.PI/180;Ls.push([C[0]+Math.cos(a)*L.dist,C[1]+Math.sin(a)*L.dist,L.r,L.i,hexRGB(L.col),null])}}
+function studioInit(){const S=STUDIO;document.body.classList.add('studio');
+  const st=document.createElement('style');st.textContent=`body.studio #bar,body.studio #ov,body.studio #evt,body.studio #fx,body.studio #hud{display:none!important}
+  #studioUI{position:fixed;left:12px;top:12px;width:260px;max-height:calc(100vh - 24px);overflow:auto;background:rgba(12,13,20,.92);color:#cfd3e0;font:12px/1.35 system-ui,sans-serif;border:1px solid #2c3040;border-radius:8px;padding:10px 12px;z-index:50}
+  #studioUI h3{margin:10px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a90a8}#studioUI h3:first-child{margin-top:0}
+  #studioUI label{display:flex;align-items:center;gap:6px;margin:3px 0}#studioUI label>span{width:72px;flex:none;color:#9aa0b6}#studioUI input[type=range]{flex:1;min-width:0}
+  #studioUI select,#studioUI button{background:#1c1f2b;color:#dde;border:1px solid #333a50;border-radius:4px;padding:3px 6px;font:inherit}#studioUI .row{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+  #studioUI .val{width:34px;text-align:right;color:#cfd3e0;font-variant-numeric:tabular-nums}
+  body.studio #c.bg-clear{background:repeating-conic-gradient(#3a3d48 0 25%,#2a2c35 0 50%) 0 0/24px 24px}`;document.head.appendChild(st);
+  const ui=document.createElement('div');ui.id='studioUI';document.body.appendChild(ui);
+  const opts=[['wizard','Wizard'],['survivor','Survivor'],...Object.entries(SMALLK),...Object.entries(BIGK)];
+  const animsFor=k=>k==='wizard'?[['idle','Idle'],['walk','Walk'],['fire','Fire']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:[['walk','Walk'],['idle','Still']];
+  const sel=(o,cur)=>o.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('');
+  const rng=(id,lab,min,max,step,v)=>`<label><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><b class="val" id="${id}V"></b></label>`;
+  const light=(n,L,lab)=>`<h3>${lab}</h3><label><span>On</span><input type="checkbox" id="${n}On"${L.on?' checked':''}><input type="color" id="${n}Col" value="${L.col}"></label>${rng(n+'Ang','Direction',0,359,1,L.ang)}${rng(n+'Dist','Distance',.5,8,.1,L.dist)}${rng(n+'R','Reach',1,14,.5,L.r)}${rng(n+'I','Strength',0,1,.05,L.i)}`;
+  ui.innerHTML=`<h3>Subject</h3><label><span>Show</span><select id="sSubj">${sel(opts,S.subj)}</select></label><label><span>Action</span><select id="sAnim"></select></label>
+   ${rng('sAng','Facing',0,359,1,S.ang)}<div class="row"><button data-a="90">Front</button><button data-a="270">Back</button><button data-a="180">Left</button><button data-a="0">Right</button><label style="margin:0"><input type="checkbox" id="sSpin">Spin</label></div>
+   ${rng('sZoom','Zoom',2,8,1,S.zoom)}
+   <h3>Background</h3><div class="row"><select id="sBg">${sel([['stage','Castle floor'],['color','Colour'],['clear','Transparent']],S.bg)}</select><input type="color" id="sBgCol" value="${S.bgCol}"></div>
+   <h3>Room</h3>${rng('sAmb','Ambient',0,1,.02,S.amb)}<label><span>Own torch</span><input type="checkbox" id="sTorch"${S.torch?' checked':''}></label>
+   ${light('k',S.key,'Key light')}${light('b',S.back,'Second light')}
+   <div class="row" style="margin-top:10px"><button id="sPause">Pause</button><button id="sShot">Save PNG</button></div>
+   <div style="color:#6a7088;margin-top:6px">Direction 90 = in front of the subject (toward you), 270 = behind it. The wizard turns in four facings except when firing.</div>`;
+  const $=id=>ui.querySelector('#'+id),num=id=>+$(id).value;
+  const fillAnims=()=>{const a=animsFor(S.subj);if(!a.some(([v])=>v===S.anim))S.anim=a[0][0];$('sAnim').innerHTML=sel(a,S.anim)};fillAnims();
+  const applyBg=()=>{cv.classList.toggle('bg-clear',S.bg==='clear');cv.style.backgroundColor=S.bg==='color'?S.bgCol:'';$('sBgCol').style.display=S.bg==='color'?'':'none'};applyBg();
+  const sync=()=>{S.ang=num('sAng');S.amb=num('sAmb');S.torch=$('sTorch').checked;S.spin=$('sSpin').checked;
+    for(const[n,L]of[['k',S.key],['b',S.back]]){L.on=$(n+'On').checked;L.col=$(n+'Col').value;L.ang=num(n+'Ang');L.dist=num(n+'Dist');L.r=num(n+'R');L.i=num(n+'I')}
+    for(const el of ui.querySelectorAll('input[type=range]'))$(el.id+'V').textContent=el.value};
+  ui.addEventListener('input',e=>{const id=e.target.id;
+    if(id==='sZoom'){S.zoom=num('sZoom');resize()}else if(id==='sBgCol'){S.bgCol=$('sBgCol').value;applyBg()}sync()});
+  ui.addEventListener('change',e=>{const id=e.target.id;if(id==='sSubj'){S.subj=$('sSubj').value;fillAnims();if(state==='play')studioSubject()}else if(id==='sAnim'){S.anim=$('sAnim').value;if(S.subj in BIGK||S.subj in SMALLK)S.pause=S.anim==='idle',$('sPause').textContent=S.pause?'Play':'Pause'}else if(id==='sBg'){S.bg=$('sBg').value;applyBg()}sync()});
+  ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a){$('sAng').value=b.dataset.a;sync()}else if(b.id==='sPause'){S.pause=!S.pause;b.textContent=S.pause?'Play':'Pause'}else if(b.id==='sShot'){const k=Math.max(1,Math.round(1/dpr)),big=document.createElement('canvas');big.width=cv.width*k;big.height=cv.height*k;const g=big.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,big.width,big.height);big.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`studio-${S.subj}-${S.anim}-${S.ang}.png`;a.click()})}});
+  window.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#studioUI'))return;e.stopImmediatePropagation()},true);// no game controls in the studio
+  sync();setTimeout(()=>{mapSeed=1;start(true);resize()},60)}
+if(STUDIO)studioInit();
 resize();requestAnimationFrame(frame);
 }
 </script>
