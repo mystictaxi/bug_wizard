@@ -384,9 +384,9 @@ function genMap0(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    // ---- the dead: skeletons where people didn't make it, wreckage around the cracks
    const fl=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1&&!solid[x+y*W]&&!pit[x+y*W]&&!water[x+y*W];
    const bone=(x,y,p)=>{if(fl(Math.floor(x),Math.floor(y)))bones.push({x,y,p,fx:Math.random()<.5?1:-1})};
-   for(const n of [...nests,...covers.filter(c=>!c.nest&&!c.gone&&Math.random()<.6).map(c=>({fx:c.x+c.w/2,fy:c.y+c.h/2}))]){for(let q=0;q<4;q++){const a=Math.random()*6.283,r=rnd(2.5,6);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,'wreck')}for(let q=0;q<Math.floor(rnd(2,4));q++){const a=Math.random()*6.283,r=rnd(3,7);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,Math.random()<.5?'sprawl':'curl')}}
+   for(const n of [...nests,...covers.filter(c=>!c.nest&&!c.gone&&Math.random()<.6).map(c=>({fx:c.x+c.w/2,fy:c.y+c.h/2}))]){for(let q=0;q<4;q++){const a=Math.random()*6.283,r=rnd(2.5,6);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,'wreck')}for(let q=0;q<Math.floor(rnd(2,4));q++){const a=Math.random()*6.283,r=rnd(3,7);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,['sprawl','sprawl','prone','curl','half','scatter','skull','skull'][Math.random()*8|0])}}
    for(let c=0;c<G*G;c++){if(c===SC)continue;const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1,r0=role[c],n=r0==='chamber'?Math.floor(rnd(1,4)):r0==='bridge'?(Math.random()<.35?1:0):0;
-     for(let q=0,tr=0;q<n&&tr<60;tr++){const x=x0+1+Math.floor(Math.random()*(C-3)),y=y0+1+Math.floor(Math.random()*(C-3));if(!fl(x,y))continue;if(isWall(x,y-1)&&Math.random()<.7){bones.push({x:x+.5,y:y+.35,p:'slump',fx:Math.random()<.5?1:-1});q++;continue}if(r0==='chamber'&&Math.random()<.5)continue;bone(x+.5,y+.5,Math.random()<.5?'sprawl':'curl');q++}}}
+     for(let q=0,tr=0;q<n&&tr<60;tr++){const x=x0+1+Math.floor(Math.random()*(C-3)),y=y0+1+Math.floor(Math.random()*(C-3));if(!fl(x,y))continue;if(isWall(x,y-1)&&Math.random()<.7){bones.push({x:x+.5,y:y+.35,p:'slump',fx:Math.random()<.5?1:-1});q++;continue}if(r0==='chamber'&&Math.random()<.5)continue;bone(x+.5,y+.5,['sprawl','sprawl','prone','curl','half','scatter','skull','skull'][Math.random()*8|0]);q++}}}
   dripSpots=[];fallers=[];splashes=[];for(let q=0,tr=0;q<32&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:water[k]?1:0});q++}
   if(nests.length){nests.reduce((a,b)=>b.tier>a.tier?b:a).isQueen=true}
   {const order=shuffle([0,1,2,3,4,5]);nests.forEach((n,i)=>n.mtheme=order[i%6])}
@@ -834,7 +834,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     // the dead: wreckage and bodies around the cracks and the decoys
     const fl=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1&&!solid[x+y*W]&&room[x+y*W]>=0&&!lvl[x+y*W];
     const bone=(x,y,p)=>{if(fl(Math.floor(x),Math.floor(y)))bones.push({x,y,p,fx:Math.random()<.5?1:-1})};
-    for(const n of[...nests,...covers.filter(c=>!c.nest&&Math.random()<.6).map(c=>({fx:c.x+c.w/2,fy:c.y+c.h/2}))]){for(let q=0;q<4;q++){const a=Math.random()*6.283,r=rnd(2.5,6);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,'wreck')}for(let q=0;q<Math.floor(rnd(2,4));q++){const a=Math.random()*6.283,r=rnd(3,7);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,Math.random()<.5?'sprawl':'curl')}}
+    for(const n of[...nests,...covers.filter(c=>!c.nest&&Math.random()<.6).map(c=>({fx:c.x+c.w/2,fy:c.y+c.h/2}))]){for(let q=0;q<4;q++){const a=Math.random()*6.283,r=rnd(2.5,6);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,'wreck')}for(let q=0;q<Math.floor(rnd(2,4));q++){const a=Math.random()*6.283,r=rnd(3,7);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,['sprawl','sprawl','prone','curl','half','scatter','skull','skull'][Math.random()*8|0])}}
     {const order=shuffle([0,1,2,3,4,5]);nests.forEach((n,i)=>n.mtheme=order[i%6])}}}
   doorMask=new Uint8Array(N);for(const d of doors)for(let q=0;q<d.w;q++)doorMask[d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W]=1;
   ghost=new Uint8Array(N);
@@ -2633,10 +2633,31 @@ function drawBones(vis,web){if(!bones||!bones.length)return;const u=Math.max(1,M
     if(b.p==='cocoon'){if(webT[b.k]<=.05){const R2=COC_ROWS;for(const[r,a,w]of R2)if(r>-17)P2(a-3,r,w,1,r%3?'#221c26':'#2a2430');P2(-1,-16,4,3,BN);P2(-1,-16,4,1,BL);P2(0,-15,1,1,BD);P2(2,-15,1,1,BD);P2(-3,-6,2,1,BN);P2(2,-9,1,5,BN);P2(-1,-11,3,1,BN);continue}drawCocoon(cx,cy,u,b.fx,false,0);continue}
     if(b.p==='ash'){ctx.fillStyle='rgba(6,4,10,.6)';ctx.beginPath();ctx.ellipse(cx,cy,TS*.55,TS*.4,0,0,6.283);ctx.fill();P2(-4,-1,2,1,'#2a2430');P2(2,2,3,1,'#221c26');P2(-1,-3,2,1,'#2a2430');continue}
     if(b.p==='wreck'){P2(-7,-1,9,2,'#2a2230');P2(-7,-1,9,1,'#3b3045');P2(-1,3,7,2,'#221b27');P2(3,-5,2,7,'#2a2230');P2(-4,4,2,2,'#140f18');continue}
-    if(b.p==='sprawl'){P2(-9,-8,5,4,BN);P2(-9,-8,5,1,BL);P2(-8,-6,1,1,BD);P2(-6,-6,1,1,BD);P2(-7,-4,1,9,BN);for(const r of[-3,-1,1])P2(-10,r,7,1,BN);P2(-9,5,5,2,BN);
-      P2(-3,-3,5,1,BN);P2(2,-3,1,4,BN);P2(-15,-2,5,1,BN);P2(-15,-1,1,3,BN);P2(-9,7,1,6,BN);P2(-5,7,1,5,BN);P2(-5,12,3,1,BN);P2(-11,13,3,1,BN)}
-    else if(b.p==='curl'){P2(2,-5,5,4,BN);P2(2,-5,5,1,BL);P2(3,-3,1,1,BD);P2(5,-3,1,1,BD);P2(0,-2,2,1,BN);P2(-2,-1,2,1,BN);P2(-4,0,2,1,BN);for(const r of[-6,-4,-2])P2(r,1,1,4,BN);P2(-7,1,3,2,BN);P2(-7,3,1,4,BN);P2(-6,6,5,1,BN);P2(-1,5,1,2,BN);P2(1,1,4,1,BN)}
-    else{P2(-2,-13,5,4,BN);P2(-2,-13,5,1,BL);P2(-1,-11,1,1,BD);P2(1,-11,1,1,BD);P2(0,-9,1,7,BN);for(const r of[-8,-6,-4])P2(-2,r,5,1,BN);P2(-2,-2,5,2,BN);P2(-4,-8,1,6,BN);P2(4,-8,1,5,BN);P2(-1,0,1,7,BN);P2(2,0,1,6,BN);P2(-2,7,2,1,BN);P2(2,6,2,1,BN)}}}
+    {if(!b.px)b.px=boneSprite(b);const C=[0,BN,BL,BD,'rgba(4,4,12,.5)','#5c6079'];for(const[x,y,c]of b.px){ctx.fillStyle=C[c];ctx.fillRect(cx+(b.fx>0?x:-x-1)*u,cy+y*u,u,u)}}}}
+function boneSprite(b){const S=new Map(),R=(a,c)=>a+Math.random()*(c-a),pk=a=>a[Math.random()*a.length|0],T=6.2832,
+  put=(x,y,c,f)=>{x=Math.round(x);y=Math.round(y);const k=x+','+y,o=S.get(k);if(f||!o||c>o[2])S.set(k,[x,y,c])},
+  seg=(x0,y0,x1,y1)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)put(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,1)},
+  lim=(x,y,a1,l1,a2,l2,kn)=>{const x1=x+Math.cos(a1)*l1,y1=y+Math.sin(a1)*l1,x2=x1+Math.cos(a2)*l2,y2=y1+Math.sin(a2)*l2;seg(x,y,x1,y1);seg(x1,y1,x2,y2);if(kn)put(x2+Math.cos(a2),y2+Math.sin(a2),1)},
+  long=(x,y,a,l)=>{const dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;seg(x,y,x+dx*l,y+dy*l);for(const e of[0,l]){put(x+dx*e+px,y+dy*e+py,1);put(x+dx*e-px,y+dy*e-py,1)}},
+  skull=(x,y,v)=>{x=Math.round(x)-2;y=Math.round(y)-2;for(let j=0;j<4;j++)for(let i=0;i<5;i++)if(!(j===3&&(i===0||i===4)))put(x+i,y+j,j===0?2:1,1);
+    if(v==='f'){put(x+1,y+1,3,1);put(x+3,y+1,3,1);put(x+2,y+3,3,1)}else if(v==='s'){put(x+3,y+1,3,1);put(x+4,y+2,1,1);put(x+1,y+3,3,1)}else{put(x+1,y+1,1,1);put(x+3,y+2,3,1)}},
+  body=(A,o)=>{const dx=Math.cos(A),dy=Math.sin(A),s0=o.s0||0,at=(s,t)=>[dx*(s+s0)-dy*t,dy*(s+s0)+dx*t],c=o.cv||0,N=at(-6,0),M=at(-1.5,c),P=at(o.half?0:3,c*.4);
+    seg(...N,...M);seg(...M,...P);
+    for(const[s,w]of[[-5,2.6],[-3.4,3],[-1.8,2.4]]){const q=c*(s+6)/4.5;for(const sd of[-1,1]){if(o.one&&sd!==o.one)continue;const a=at(s,q),m=at(s+.6,q+sd*w*.6),e=at(s+1.4,q+sd*w);seg(...a,...m);seg(...m,...e)}}
+    if(!o.half){const a=at(3,c*.4-2),e=at(3,c*.4+2);seg(...a,...e);seg(...a,...at(4.5,c*.4-1.4));seg(...e,...at(4.5,c*.4+1.4))}
+    for(const[i,sd]of[[0,1],[1,-1]]){const r=o.arms&&o.arms[i];if(r){const h=at(-5.4,sd*2.6);lim(h[0],h[1],A+r[0],4,A+r[0]+r[1],3.5,1)}
+      const g=!o.half&&o.legs&&o.legs[i];if(g){const h=at(4.5,c*.4+sd*1.4);lim(h[0],h[1],A+g[0],g[2]||5,A+g[0]+g[1],g[3]||5,1)}}
+    const k=at(-8.5+(o.sk?o.sk[0]:0),o.sk?o.sk[1]:0);skull(k[0],k[1],o.v||'f')};
+  const p=b.p,A=1.5708+R(.7,5.58);
+  if(p==='slump'){const A2=1.5708+R(-.22,.22),out=Math.random()<.5,dr=pk([[0,0,'f'],[1.5,2.4,'s'],[1.5,-2.4,'s'],[3,0,'b']]);
+    body(A2,{s0:-1.5,cv:R(-.8,.8),sk:dr,v:dr[2],arms:[[R(.3,.9),R(-.2,.7)],[-R(.3,.9),-R(-.2,.7)]],legs:[[R(1,1.45),out?-R(.5,.9):-R(1.4,1.9),4,out?5:4],[-R(1,1.45),Math.random()<.5?R(.5,.9):R(1.4,1.9),4,4]]})}
+  else if(p==='sprawl')body(A,{cv:R(-1,1),arms:[[R(.5,1.9),R(-.6,.9)],[-R(.5,1.9),-R(-.6,.9)]],legs:[[R(.1,.5),R(-.3,.3)],[-R(.1,.5),-R(-.3,.3)]],v:pk(['f','f','s'])});
+  else if(p==='prone'){const r=Math.random()<.5?0:1,arms=[[R(.1,.5),R(0,.6)],[-R(.1,.5),-R(0,.6)]];arms[r]=r?[-R(2.5,3),R(-.4,.4)]:[R(2.5,3),R(-.4,.4)];body(A,{cv:R(-.6,.6),arms,legs:[[R(.05,.3),R(-.2,.5)],[-R(.05,.3),-R(-.2,.5)]],v:'b'})}
+  else if(p==='curl'){const k=Math.random()<.5?1:-1;body(A,{cv:k*R(1.4,2.2),one:-k,arms:[[k*R(-2.2,-1.4),k*R(-1,-.4)],[k*R(-2.4,-1.6),k*R(-1,-.3)]],legs:[[-k*R(1.1,1.6),k*R(1.8,2.4),4,4],[-k*R(.8,1.3),k*R(1.6,2.2),4,4]],v:'s'})}
+  else if(p==='half'){body(A,{half:1,cv:R(-1,1),arms:Math.random()<.5?[[R(.4,1.6),R(-.5,.8)],null]:[[R(.4,1.6),R(-.5,.8)],[-R(.4,1.6),-R(-.5,.8)]],v:pk(['f','s','b'])});const a=A+R(-1,1);long(Math.cos(A)*7+R(-2,2),Math.sin(A)*7+R(-2,2),a,R(4,6))}
+  else if(p==='scatter'){skull(R(-5,5),R(-5,2),pk(['f','s','b']));for(let q=0,n=2+(Math.random()*3|0);q<n;q++)long(R(-7,4),R(-4,5),R(0,T),R(3,6));for(let q=0,n=Math.random()*3|0;q<n;q++){const x=R(-6,6),y=R(-3,5),a=R(0,T);seg(x,y,x+Math.cos(a)*2,y+Math.sin(a)*2);seg(x+Math.cos(a)*2,y+Math.sin(a)*2,x+Math.cos(a+.7)*4,y+Math.sin(a+.7)*4)}}
+  else{skull(0,0,pk(['f','f','s','b']));const r=Math.random();if(r<.4){put(3,2,1);put(4,2,1);put(5,2,1);put(3,1,1)}else if(r<.7)long(R(-6,-2),R(2,4),R(0,T),R(3,5))}
+  const out=[],has=(x,y)=>S.has(x+','+y);for(const[x,y,c]of S.values()){if(!has(x,y+1))out.push([x,y+1,4]);out.push([x,y,c===1&&!has(x,y+1)?5:c])}return out}
 function drawRailTile(i,j,only){const e=Math.max(1,Math.round(TS/16)),k=i+j*W;if(lvl[k]!==2||stair[k]||solid[k])return;const S=lvl[k+W]<2&&!stair[k+W],Nn=lvl[k-W]<2&&!stair[k-W],Wn=lvl[k-1]<2&&!stair[k-1],En=lvl[k+1]<2&&!stair[k+1];if(!(S||Nn||Wn||En))return;if(railGap&&railGap[k]){const B=shadeAt(i+.5,j+.5),x=X(i),y=Y(j);ctx.fillStyle=`rgba(${Math.round(60*B+10)},${Math.round(70*B+12)},${Math.round(140*B+24)},1)`;for(let q=0;q<3;q++)ctx.fillRect(Math.round(x+TS*(.2+q*.25)),Math.round(y+(Wn||En?TS*(.2+q*.25):(Nn?e:TS-e*3))),e*2,e*2);return}
      const x=X(i),y=Y(j),B=shadeAt(i+.5,j+.5),dk=(1-B)*.8,rh=TS*.55,col=`rgb(${Math.round(70*(1-dk)+8)},${Math.round(86*(1-dk)+10)},${Math.round(170*(1-dk)+22)})`,top=`rgba(150,190,255,${.25+.7*Math.max(0,B-.2)})`;
      const rail=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(L/(TS*.34)));ctx.fillStyle=col;for(let q=0;q<=n;q++){const px=x0+(x1-x0)*q/n,py=y0+(y1-y0)*q/n;ctx.fillRect(Math.round(px-e),Math.round(py-rh),e*2,Math.round(rh))}ctx.fillRect(Math.min(x0,x1)-e,Math.min(y0,y1)-rh-e,Math.abs(x1-x0)+e*2,Math.abs(y1-y0)+e*2);ctx.fillStyle=top;ctx.fillRect(Math.min(x0,x1)-e,Math.min(y0,y1)-rh-e,Math.abs(x1-x0)+e*2,e)};
