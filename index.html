@@ -1281,11 +1281,13 @@ function killFolk(f,how){f.state='dead';f.say='';f.sayT=0;const p=award('lost');
 function updateFolk(dt){for(const f of folk){if(f.state==='saved'||f.state==='dead')continue;f.inv-=dt;f.sayT-=dt;const d=Math.hypot(P.x-f.x,P.y-f.y);
     if(f.state==='webbed'){// wrapped in a corner web: struggles, begs; freed once the web on and beside them is cut or burnt away
       const k=f.k,cut=webT[k]<=.05&&webT[k-1]<=.05&&webT[k+1]<=.05&&webT[k-W]<=.05&&webT[k+W]<=.05;
-      if(cut){f.state='follow';say(f,'found');txt(f.x,f.y-1.4,'SURVIVOR FOUND','#9fe6e0',16);sfx('pickup')}else{f.hideT-=dt;if(d<7&&f.hideT<=0){f.hideT=rnd(4,7);say(f,'webbed')}}}
+      f.free=d<1.35?(f.free||0)+dt:Math.max(0,(f.free||0)-dt*2);// standing beside them, the wizard tears the webbing off by hand (no harm to them)
+      if(f.free>=1.5&&!cut){const cx=k%W,cy=(k/W)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const kk=cx+a+(cy+b)*W;if(kk>=0&&kk<N){webT[kk]=0;chopHits.delete(kk)}}burst(f.x,f.y-.6,22,'#efe6d8',4);sfx('slash')}
+      if(cut||f.free>=1.5){f.state='follow';f.free=0;say(f,'found');txt(f.x,f.y-1.4,'SURVIVOR FOUND','#9fe6e0',16);sfx('pickup')}else{f.hideT-=dt;if(d<7&&f.hideT<=0){f.hideT=rnd(4,7);say(f,'webbed')}if(f.free>0&&Math.random()<dt*10)parts.push({x:f.x+rnd(-.35,.35),y:f.y-rnd(.2,1.2),vx:rnd(-1,1),vy:rnd(-1.5,-.5),life:.4,c:'#efe6d8',s:.05})}}
     else if(f.state==='hiding'){f.hideT-=dt;if(d<6&&f.hideT<=0){f.hideT=rnd(5,9);say(f,'hide')}if(d<1.8){f.state='follow';say(f,'found');txt(f.x,f.y-1.4,'SURVIVOR FOUND','#9fe6e0',16);sfx('pickup')}}
-    else{const near=mites.some(m=>!m.dead&&Math.hypot(m.x-f.x,m.y-f.y)<2.2)||cents.some(c=>Math.hypot(c.segs[0].x-f.x,c.segs[0].y-f.y)<4);
+    else{f.mvT=(f.mvT||0)-dt;const near=mites.some(m=>!m.dead&&Math.hypot(m.x-f.x,m.y-f.y)<2.2)||cents.some(c=>Math.hypot(c.segs[0].x-f.x,c.segs[0].y-f.y)<4);
       f.chatT-=dt;if(f.chatT<=0){f.chatT=rnd(6,10);say(f,near?'scared':d>9?'wait':'follow')}else if(near&&f.sayT<-1&&Math.random()<dt*.6)say(f,'scared');
-      if(d>1.4&&d<12){const[sx,sy]=steerH(f.x,f.y,P.x,P.y),fi=fidx(f.x,f.y),st=fi<0?0:Math.min(1,sticky[fi]),sp=(d>4?4.2:3)*(1-st*.6);f.x+=sx*sp*dt;f.y+=sy*sp*dt;f.face=Math.atan2(sy,sx);f.walk=(f.walk||0)+dt*sp*3;heightBlock(f,f.x-sx*sp*dt,f.y-sy*sp*dt)}
+      if(d>1.4&&d<12){const[sx,sy]=steerH(f.x,f.y,P.x,P.y),fi=fidx(f.x,f.y),st=fi<0?0:Math.min(1,sticky[fi]),sp=(d>4?4.2:3)*(1-st*.6);f.x+=sx*sp*dt;f.y+=sy*sp*dt;f.face=Math.atan2(sy,sx);f.mvT=.15;f.walk=(f.walk||0)+dt*sp*3;heightBlock(f,f.x-sx*sp*dt,f.y-sy*sp*dt)}
       pushSolid(f,.25);pushCent(f,.25);
       if(Math.hypot(f.x-EX,f.y-EY)<2.6){f.state='saved';f.say='';f.sayT=0;const p=award('rescue');showBanner('SURVIVOR RESCUED',`+${p.toLocaleString()} points`,'#9fe6e0');sfx('rescue');burst(f.x,f.y,30,'#9fe6e0',5);rings.push({x:f.x,y:f.y,r:.3,life:.8,c:'159,230,224'})}}
     {const fi=fidx(f.x,f.y);if(fi>=0&&(fire[fi]>0))hurtFolk(f,1)}
@@ -1666,7 +1668,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
   let tg=null,bd=flameR();const consider=(x,y)=>{const d=Math.hypot(x-P.x,y-P.y);if(d<bd&&losClear(P.x,P.y,x,y)){bd=d;tg={x,y}}};
   for(const m of mites)if(!m.dead&&!(m.climb>0))consider(m.x,m.y);for(const b of beetles)consider(b.x,b.y);for(const f of foes)consider(f.x,f.y);
   for(const c of cents)c.segs.forEach((s,i)=>{if(!s.hidden&&(BOSSM&&c.queen?s.flesh&&(!s.burnt||BF.chand.every(q=>q.state==='down')):(i===0||s.flesh)))consider(s.x,s.y)});0;
-  if(!tg&&webT){let wd=flameR()-.3;const x0=Math.floor(P.x),y0=Math.floor(P.y),R0=Math.ceil(wd);for(let b=-R0;b<=R0;b++)for(let a=-R0;a<=R0;a++){const x=x0+a,y=y0+b;if(isSolid(x,y))continue;const k=x+y*W;if(webT[k]<=.05||webB[k]>0)continue;const d=Math.hypot(x+.5-P.x,y+.5-P.y);if(d<wd&&d>.6){wd=d;tg={x:x+.5,y:y+.5}}}}
+  if(!tg&&webT){let wd=flameR()-.3;const x0=Math.floor(P.x),y0=Math.floor(P.y),R0=Math.ceil(wd);for(let b=-R0;b<=R0;b++)for(let a=-R0;a<=R0;a++){const x=x0+a,y=y0+b;if(isSolid(x,y))continue;const k=x+y*W;if(webT[k]<=.05||webB[k]>0)continue;if(folk.some(f=>f.state==='webbed'&&Math.hypot(f.x-x-.5,f.y-y-.5)<2.5))continue;const d=Math.hypot(x+.5-P.x,y+.5-P.y);if(d<wd&&d>.6){wd=d;tg={x:x+.5,y:y+.5}}}}
   if(!tg){let dd=flameR()+.6;for(const cl of closets){const k=cl.a+1+(cl.y0+3)*W;if(solid[k]!==8&&solid[k+1]!==8)continue;const x=cl.a+2,y=cl.y0+3.5,d=Math.hypot(x-P.x,y-P.y);if(d<dd&&P.y>cl.y0+3.5){dd=d;tg={x,y}}}}
   if(!tg){let hd=flameR()+.4;for(const hh of hearths){if(hh.lit||P.y<hh.ty+1.2)continue;const x=hh.tx+.5,y=hh.ty+.5,d=Math.hypot(x-P.x,y-P.y);if(d<hd){hd=d;tg={x,y}}}}
   if(burnHeld&&!(P.webbed>0)&&!CANDLE()){const ma=mouse&&mouse.held;if(ma)P.aim=Math.atan2(camY+(mouse.y-VH/2)/TS-(P.y-.3),camX+(mouse.x-VW/2)/TS-P.x);else if(il>.1)P.aim=Math.atan2(iy,ix);if(!tg||il>.1||ma)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
@@ -2106,15 +2108,24 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   {const x=X(EX),y=Y(EY);ctx.strokeStyle='rgba(159,230,224,.5)';ctx.setLineDash([6,6]);ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,TS*2.6,t*.3,t*.3+6.283);ctx.stroke();ctx.setLineDash([]);
    ctx.fillStyle='#2a2018';ctx.fillRect(x-TS*.7,y-TS*.5,TS*1.4,TS);ctx.strokeStyle='#8a6a40';ctx.lineWidth=3;ctx.strokeRect(x-TS*.7,y-TS*.5,TS*1.4,TS);ctx.beginPath();ctx.moveTo(x,y-TS*.5);ctx.lineTo(x,y+TS*.5);ctx.stroke();ctx.fillStyle='#c9a14a';ctx.beginPath();ctx.arc(x-TS*.2,y,TS*.07,0,6.283);ctx.arc(x+TS*.2,y,TS*.07,0,6.283);ctx.fill()}
   for(const f of folk){if(f.state==='saved'||!vis(f.x,f.y))continue;const x=X(f.x),y=Y(f.y),s=TS*.3;
-    if(f.state==='webbed'){const bw=TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y-TS*1.35,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,y-TS*1.35,bw*Math.max(0,f.hp/10),4);continue}
+    if(f.state==='webbed'){const bw=TS*.9,u=Math.max(1,Math.round(TS/16)),by=y-u*29;if(f.free>0){ctx.strokeStyle='#efe6d8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-u*12,u*16,-1.571,-1.571+6.283*Math.min(1,f.free/1.5));ctx.stroke()}ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,by,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,by,bw*Math.max(0,f.hp/10),4);continue}
     if(f.state==='dead'){ctx.fillStyle='rgba(120,20,20,.55)';ctx.beginPath();ctx.ellipse(x,y,TS*.5,TS*.3,0,0,6.283);ctx.fill();continue}
-    const hid=f.state==='hiding',tr=hid?Math.sin(t*40+f.ph)*1.2:0,bob=hid?0:Math.abs(Math.sin(f.walk||0))*TS*.06;
-    ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+s*.9,s*.9,s*.35,0,0,6.283);ctx.fill();ctx.save();ctx.translate(x+tr,y-bob);if(f.inv>0&&Math.floor(t*20)%2)ctx.globalAlpha=.5;
-    if(hid){ctx.fillStyle='#6a5a48';ctx.beginPath();ctx.ellipse(0,s*.25,s*.95,s*.7,0,0,6.283);ctx.fill();ctx.fillStyle='#d8a888';ctx.beginPath();ctx.arc(-s*.1,-s*.25,s*.42,0,6.283);ctx.fill();ctx.fillStyle='#4a3020';ctx.beginPath();ctx.arc(-s*.1,-s*.4,s*.42,Math.PI,6.283);ctx.fill();ctx.fillStyle='#d8a888';ctx.beginPath();ctx.ellipse(s*.45,-s*.1,s*.2,s*.32,.6,0,6.283);ctx.fill()}
-    else{const l=Math.sin(f.walk||0)*s*.35;ctx.strokeStyle='#3a2e22';ctx.lineWidth=Math.max(2,TS*.08);ctx.beginPath();ctx.moveTo(-s*.25,s*.5);ctx.lineTo(-s*.25+l,s*1.05);ctx.moveTo(s*.25,s*.5);ctx.lineTo(s*.25-l,s*1.05);ctx.stroke();
-      ctx.fillStyle='#7a6a52';ctx.beginPath();ctx.ellipse(0,s*.15,s*.6,s*.62,0,0,6.283);ctx.fill();ctx.fillStyle='#9a3a2a';ctx.fillRect(-s*.6,s*.05,s*1.2,s*.14);
-      ctx.fillStyle='#d8a888';ctx.beginPath();ctx.arc(0,-s*.6,s*.38,0,6.283);ctx.fill();ctx.fillStyle='#4a3020';ctx.beginPath();ctx.arc(0,-s*.72,s*.38,Math.PI,6.283);ctx.fill();ctx.fillStyle='#1a1410';ctx.fillRect(-s*.16,-s*.62,s*.07,s*.07);ctx.fillRect(s*.1,-s*.62,s*.07,s*.07)}
-    ctx.restore();if(!hid){const bw=TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y-TS*.75,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,y-TS*.75,bw*Math.max(0,f.hp/10),4)}}
+    // survivor: pixel sprite at the player's scale (~25 px tall, feet at the same spot under the body), walking frames like the player's; crouched and shaking while hiding
+    {const u=Math.max(1,Math.round(TS/16)),hid=f.state==='hiding',tr=hid?Math.round(Math.sin(t*40+f.ph)*.6)*u:0,fy=Math.round(y+u*6),px=Math.round(x)+tr,blink=f.inv>0&&Math.floor(t*20)%2,
+       Rr=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(px+a*u,fy+b*u,w*u,h*u)},SK='#d8a888',SKD='#b88868',HR='#4a3020',HRL='#6a4630',TU='#7a6a52',TUD='#5a4c3a',TUL='#9a8a6e',SA='#9a3a2a',TR='#3a2e22',BO='#1e1812';
+     ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(px,fy,u*6,u*2,0,0,6.283);ctx.fill();if(blink)ctx.globalAlpha=.5;
+     if(hid){// crouched, arms over the head, knees up
+       Rr(-6,-3,5,2,TR);Rr(1,-3,5,2,TR);Rr(-7,-1,5,1,BO);Rr(2,-1,5,1,BO);Rr(-6,-12,12,9,TU);Rr(-6,-12,12,1,TUL);Rr(-6,-12,1,9,TUD);Rr(-6,-6,12,1,SA);Rr(-6,-4,12,1,TUD);
+       Rr(-4,-18,8,6,HR);Rr(-3,-18,5,1,HRL);Rr(-4,-13,8,1,SKD);Rr(-7,-17,4,5,TU);Rr(3,-17,4,5,TU);Rr(-5,-19,3,2,SK);Rr(2,-19,3,2,SK);Rr(-5,-19,1,2,SKD)}
+     else{const sp=Math.hypot(f.vx||0,f.vy||0),wk=f.walk||0,f8=Math.floor(wk*1.3)%8,ST=[2,1,0,-1,-2,-1,0,1],F=Math.abs(Math.cos(f.face||0))>Math.abs(Math.sin(f.face||0))*1.1?2:Math.sin(f.face||0)<0?1:0,moving=(f.mvT||0)>0,bob=moving&&(f8===0||f8===4)?-1:0,s1=moving?ST[f8]:0;
+       const side=F===2,dir=Math.cos(f.face||0)>0?1:-1,B=bob;
+       if(!side){Rr(-4,-7+B,3,6-B,TR);Rr(1,-7+B,3,6-B,TR);Rr(-5,-1-(s1>0?1:0),4,1,BO);Rr(1,-1-(s1<0?1:0),4,1,BO)}
+       else{Rr(-2-s1*dir,-7+B,3,6-B,'#2a2018');Rr(-2+s1*dir,-7+B,3,6-B,TR);Rr(-2-s1*dir+(dir>0?0:-1),-1,4,1,BO);Rr(-2+s1*dir+(dir>0?0:-1),-1,4,1,BO)}
+       Rr(-5,-16+B,10,10,TU);Rr(-5,-16+B,10,1,TUL);Rr(-5,-16+B,1,10,TUD);Rr(-5,-7+B,10,1,TUD);Rr(-5,-11+B,10,1,SA);Rr(-6,-8+B,12,2,TU);
+       const a1=moving?ST[f8]:0;if(!side){Rr(-8,-15+B+a1,3,6,TU);Rr(5,-15+B-a1,3,6,TU);Rr(-8,-9+B+a1,3,2,SK);Rr(5,-9+B-a1,3,2,SK);Rr(-8,-15+B+a1,1,6,TUD)}else{Rr(-2+a1*dir,-15+B,3,6,TUD);Rr(-2+a1*dir,-9+B,3,2,SKD)}
+       Rr(-1,-17+B,2,1,SKD);Rr(-4,-24+B,8,7,SK);Rr(-4,-24+B,1,7,SKD);Rr(-4,-25+B,8,2,HR);Rr(-3,-26+B,6,1,HR);Rr(-2,-26+B,3,1,HRL);
+       if(F===1)Rr(-4,-24+B,8,5,HR);else if(side){Rr(dir>0?-4:1,-24+B,3,5,HR);Rr(dir>0?2:-3,-21+B,1,1,'#1a1410');Rr(dir>0?2:-3,-19+B,2,1,'#9a6a58')}else{Rr(-4,-24+B,1,4,HR);Rr(3,-24+B,1,4,HR);Rr(-2,-21+B,1,1,'#1a1410');Rr(1,-21+B,1,1,'#1a1410');Rr(-1,-19+B,2,1,'#9a6a58')}}
+     ctx.globalAlpha=1;if(!hid){const bw=TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,fy-u*30,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,fy-u*30,bw*Math.max(0,f.hp/10),4)}}}
   // centipedes: pixel sprites, SNES-style
   for(const c of cents){const n=c.segs.length;if(!c.segs.some(s=>!s.hidden&&vis(s.x,s.y,3)))continue;
     if(c.segs.some(s=>s.hidden)&&!(BOSSM&&c.queen)){const x=X(c.nest.fx),y=Y(c.nest.fy);ctx.fillStyle='rgba(10,6,4,.7)';ctx.beginPath();ctx.ellipse(x,y,TS*1.1,TS*.7,0,0,6.283);ctx.fill()}
@@ -2581,16 +2592,16 @@ function placeWebVictims(){WEB.str=null;WEB.had=null;// a few room corners (nort
     let sp=null,bd=14;for(const f of foes)if(f.kind==='spider'&&!f.guard&&f.home){const dd=Math.hypot(f.home.x-v.x,f.home.y-v.y);if(dd<bd){bd=dd;sp=f}}
     if(sp){const hx=v.x-sd*1.4,hy=v.y+1;if(!isSolid(Math.floor(hx),Math.floor(hy))){sp.home={x:hx,y:hy};sp.x=hx;sp.y=hy;sp.guard=true;sp.legs=null}}}}
 const webVics=()=>bones.filter(b=>b.web).concat(folk.filter(f=>f.state==='webbed'));
-const COC_ROWS=[[-17,2,4],[-16,1,6],[-15,0,7],[-14,0,7],[-13,0,7],[-12,-1,9],[-11,-1,9],[-10,-1,9],[-9,-1,9],[-8,-1,9],[-7,-1,9],[-6,0,8],[-5,0,8],[-4,0,7],[-3,1,6],[-2,1,5],[-1,2,4]];
-function drawCocoon(cx,cy,u,fx,alive,ph){const P2=(a,c,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(cx+(fx>0?a:-a-w)*u,cy+c*u,w*u,h*u)};ctx.fillStyle='rgba(0,0,10,.35)';ctx.beginPath();ctx.ellipse(cx,cy+u,TS*.3,TS*.1,0,0,6.283);ctx.fill();
+const COC_ROWS=(()=>{const W2=[4,6,7,8,8,8,8,7,8,10,11,11,11,11,11,11,10,10,10,9,9,8,7,6,5];return W2.map((w,q)=>[q-25,Math.round((7-w)/2)+0,w])})();
+function drawCocoon(cx,cy,u,fx,alive,ph){const P2=(a,c,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(cx+(fx>0?a:-a-w)*u,cy+c*u,w*u,h*u)};ctx.fillStyle='rgba(0,0,10,.35)';ctx.beginPath();ctx.ellipse(cx,cy+u,u*6,u*2,0,0,6.283);ctx.fill();
   if(alive){const s=Math.sin(t*3+ph),j=s>.6?Math.round(Math.sin(t*28+ph)):0;cx+=j*u}
   for(const[r,a,w]of COC_ROWS){P2(a-3,r,w,1,'#8e8a84');P2(a-3,r,1,1,'#aaa59c');P2(a-4+w,r,1,1,'#5c5966')}
   for(const[r,a,w]of COC_ROWS)if((r+20)%4===0)P2(a-3,r,w,1,'#6e6a6c');else if((r+20)%4===1)P2(a-2,r,Math.max(1,w-3),1,'#7c7876');
-  if(alive){P2(-2,-16,5,1,'#4a3020');P2(-2,-15,5,3,'#d8a888');P2(-2,-15,1,3,'#b88868');P2(-1,-14,1,1,'#241812');P2(1,-14,1,1,'#241812');P2(-1,-12,3,1,'#9a6a58');P2(-3,-13,1,2,'#8e8a84');P2(3,-13,1,2,'#8e8a84')}
-  else{P2(-1,-14,2,1,'#3a3846');P2(1,-14,1,1,'#3a3846');P2(-1,-13,3,1,'#4a4652');P2(0,-12,1,1,'#3a3846')}}
+  if(alive){P2(-2,-23,5,1,'#4a3020');P2(-2,-22,5,3,'#d8a888');P2(-2,-22,1,3,'#b88868');P2(-1,-21,1,1,'#241812');P2(1,-21,1,1,'#241812');P2(-1,-19,3,1,'#9a6a58');P2(-3,-21,1,3,'#8e8a84');P2(3,-21,1,3,'#8e8a84')}
+  else{P2(-1,-21,2,1,'#3a3846');P2(1,-21,1,1,'#3a3846');P2(-1,-20,3,1,'#4a4652');P2(0,-19,1,1,'#3a3846')}}
 function drawBones(vis,web){if(!bones||!bones.length)return;const u=Math.max(1,Math.round(TS/16)),BN='#767b93',BL='#a2a7bf',BD='#2c2f42';
   for(const b of bones){if(!!b.web!==!!web||!vis(b.x,b.y,2))continue;const cx=Math.round(X(b.x)),cy=Math.round(Y(b.y)),P2=(a,c,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(cx+(b.fx>0?a:-a-w)*u,cy+c*u,w*u,h*u)};
-    if(b.p==='cocoon'){if(webT[b.k]<=.05){const R2=COC_ROWS;for(const[r,a,w]of R2)if(r>-13)P2(a-3,r,w,1,r%3?'#221c26':'#2a2430');P2(-1,-12,4,3,BN);P2(-1,-12,4,1,BL);P2(0,-11,1,1,BD);P2(2,-11,1,1,BD);P2(-3,-4,2,1,BN);P2(2,-6,1,4,BN);continue}drawCocoon(cx,cy,u,b.fx,false,0);continue}
+    if(b.p==='cocoon'){if(webT[b.k]<=.05){const R2=COC_ROWS;for(const[r,a,w]of R2)if(r>-17)P2(a-3,r,w,1,r%3?'#221c26':'#2a2430');P2(-1,-16,4,3,BN);P2(-1,-16,4,1,BL);P2(0,-15,1,1,BD);P2(2,-15,1,1,BD);P2(-3,-6,2,1,BN);P2(2,-9,1,5,BN);P2(-1,-11,3,1,BN);continue}drawCocoon(cx,cy,u,b.fx,false,0);continue}
     if(b.p==='ash'){ctx.fillStyle='rgba(6,4,10,.6)';ctx.beginPath();ctx.ellipse(cx,cy,TS*.55,TS*.4,0,0,6.283);ctx.fill();P2(-4,-1,2,1,'#2a2430');P2(2,2,3,1,'#221c26');P2(-1,-3,2,1,'#2a2430');continue}
     if(b.p==='wreck'){P2(-7,-1,9,2,'#2a2230');P2(-7,-1,9,1,'#3b3045');P2(-1,3,7,2,'#221b27');P2(3,-5,2,7,'#2a2230');P2(-4,4,2,2,'#140f18');continue}
     if(b.p==='sprawl'){P2(-9,-8,5,4,BN);P2(-9,-8,5,1,BL);P2(-8,-6,1,1,BD);P2(-6,-6,1,1,BD);P2(-7,-4,1,9,BN);for(const r of[-3,-1,1])P2(-10,r,7,1,BN);P2(-9,5,5,2,BN);
