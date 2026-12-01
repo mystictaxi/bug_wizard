@@ -110,6 +110,9 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // pick the step (or standing still) that best trades getting toward the goal against danger
       const safeMove=(gx,gy,w)=>{let best=[0,0],bs=-D(P.x,P.y,gx,gy)*(w||1)-danger(P.x,P.y);for(let a=0;a<16;a++){const an=a/16*6.283,vx=Math.cos(an),vy=Math.sin(an),qx=P.x+vx*.9,qy=P.y+vy*.9;if(!walkable(qx,qy,P.x,P.y)||!walkable(P.x+vx*.45,P.y+vy*.45,P.x,P.y))continue;
           const sc=-D(qx,qy,gx,gy)*(w||1)-danger(qx,qy);if(sc>bs){bs=sc;best=[vx,vy]}}return best};
+      // pinned (in danger and barely moving): shove through the body toward the middle of the hall; holding into it squeezes you under
+      {if(!st.pinP||E.t-st.pinT>.8){const mv=st.pinP?D(st.pinP[0],st.pinP[1],P.x,P.y):9;st.pinned=mv<.6&&danger(P.x,P.y)>40;st.pinP=[P.x,P.y];st.pinT=E.t}
+        if((st.pinned||P.squeeze>0)&&!stun&&!c.downed){const g=BF.g,mx=g.x+g.w/2,my=(g.y+112)/2,dx=mx-P.x,dy=my-P.y,l=Math.hypot(dx,dy)||1;if(st.mode!=='boss-squeeze')log('cornered: squeezing under the body');st.mode='boss-squeeze';return want([dx/l,dy/l])}}
       // its mouth is right on me: sidestep across its path (it turns wide), toward the side with more room, rather than run straight ahead of it
       if(!stun&&!c.downed&&!c.agony){const dh=D(h.x,h.y,P.x,P.y),fx=(P.x-h.x)/(dh||1),fy=(P.y-h.y)/(dh||1),face=fx*hv[0]+fy*hv[1];if(dh<3.4*sz&&face>.35){const px=-hv[1],py=hv[0];let best=null,bv=-1e9;for(const sd of[1,-1]){const vx=px*sd*.85+fx*.5,vy=py*sd*.85+fy*.5,l=Math.hypot(vx,vy),qx=P.x+vx/l*1.2,qy=P.y+vy/l*1.2;if(!walkable(qx,qy,P.x,P.y))continue;const v=-danger(qx,qy);if(v>bv){bv=v;best=[vx/l,vy/l]}}if(best){st.mode='boss-dodge';return want(best)}}}
       // stunned: go and burn the bare flesh

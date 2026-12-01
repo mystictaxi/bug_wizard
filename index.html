@@ -607,7 +607,7 @@ function bossBrain(dt){const B=BF;if(!B)return;const n=nests[0],c=cents.find(q=>
   if(c.rage>0)c.rage-=dt;
   // its mouth hurts whether it's lunging or not; linger there and it grabs you and flings you across the hall
   if(!c.throes){const sz=c.sz||1,mr=SEGR*sz*.9,mx=h.x+Math.cos(c.heading)*SEGR*sz*1.05,my=h.y+Math.sin(c.heading)*SEGR*sz*1.05,dm=Math.hypot(P.x-mx,P.y-my);
-    c.grabCd=(c.grabCd||0)-dt;c.biteCd=(c.biteCd||0)-dt;if(dm<mr+.35&&!(P.tossT>0)&&state==='play'){c.mouthT=(c.mouthT||0)+dt;c.mouth=2;if(c.biteCd<=0){c.biteCd=1.2;hurtPlayer(1)}if(c.mouthT>.9&&c.grabCd<=0){c.mouthT=0;c.grabCd=2.5;const a=c.heading+(Math.random()<.5?1:-1)*rnd(.6,1.3);P.inv=0;P.shield=0;hurtPlayer(3);P.tossT=.7;P.vx=Math.cos(a)*20;P.vy=Math.sin(a)*20;P.webbed=0;sfx('roar');sfx('gulp');shake=Math.max(shake,.6);hitstop=.1;txt(P.x,P.y-1.2,'TOSSED','#ff5a4a',22)}}
+    c.grabCd=(c.grabCd||0)-dt;c.biteCd=(c.biteCd||0)-dt;if(dm<mr+.35&&!(P.tossT>0)&&state==='play'){c.mouthT=(c.mouthT||0)+dt;c.mouth=2;if(c.biteCd<=0){c.biteCd=1.2;hurtPlayer(1)}if(c.mouthT>.9&&c.grabCd<=0){c.mouthT=0;c.grabCd=2.5;const g=BF.g,a=Math.atan2(((g.y+112)/2)-P.y,(g.x+g.w/2)-P.x)+rnd(-.5,.5);P.inv=0;P.shield=0;hurtPlayer(3);P.tossT=.7;P.vx=Math.cos(a)*20;P.vy=Math.sin(a)*20;P.webbed=0;sfx('roar');sfx('gulp');shake=Math.max(shake,.6);hitstop=.1;txt(P.x,P.y-1.2,'TOSSED','#ff5a4a',22)}}
     else c.mouthT=Math.max(0,(c.mouthT||0)-dt*2)}
   if(c.throes){c.throesT+=dt;c.bt={x:82.5,y:117,spd:5.6};const tx=Math.floor(h.x),ty=Math.floor(h.y);for(let b=-1;b<=2;b++)for(let a=-2;a<=2;a++){const kk=tx+a+(ty+b)*W;if(solid[kk]===2||solid[kk]===3)smash(tx+a,ty+b)}
     if(h.y>111.5||c.throesT>7){c.throes=false;c.throesDone=true;bfBreakOut();hurtCent(c,c.hp+1,'kill')}return}
@@ -1145,6 +1145,9 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // pick the step (or standing still) that best trades getting toward the goal against danger
       const safeMove=(gx,gy,w)=>{let best=[0,0],bs=-D(P.x,P.y,gx,gy)*(w||1)-danger(P.x,P.y);for(let a=0;a<16;a++){const an=a/16*6.283,vx=Math.cos(an),vy=Math.sin(an),qx=P.x+vx*.9,qy=P.y+vy*.9;if(!walkable(qx,qy,P.x,P.y)||!walkable(P.x+vx*.45,P.y+vy*.45,P.x,P.y))continue;
           const sc=-D(qx,qy,gx,gy)*(w||1)-danger(qx,qy);if(sc>bs){bs=sc;best=[vx,vy]}}return best};
+      // pinned (in danger and barely moving): shove through the body toward the middle of the hall; holding into it squeezes you under
+      {if(!st.pinP||E.t-st.pinT>.8){const mv=st.pinP?D(st.pinP[0],st.pinP[1],P.x,P.y):9;st.pinned=mv<.6&&danger(P.x,P.y)>40;st.pinP=[P.x,P.y];st.pinT=E.t}
+        if((st.pinned||P.squeeze>0)&&!stun&&!c.downed){const g=BF.g,mx=g.x+g.w/2,my=(g.y+112)/2,dx=mx-P.x,dy=my-P.y,l=Math.hypot(dx,dy)||1;if(st.mode!=='boss-squeeze')log('cornered: squeezing under the body');st.mode='boss-squeeze';return want([dx/l,dy/l])}}
       // its mouth is right on me: sidestep across its path (it turns wide), toward the side with more room, rather than run straight ahead of it
       if(!stun&&!c.downed&&!c.agony){const dh=D(h.x,h.y,P.x,P.y),fx=(P.x-h.x)/(dh||1),fy=(P.y-h.y)/(dh||1),face=fx*hv[0]+fy*hv[1];if(dh<3.4*sz&&face>.35){const px=-hv[1],py=hv[0];let best=null,bv=-1e9;for(const sd of[1,-1]){const vx=px*sd*.85+fx*.5,vy=py*sd*.85+fy*.5,l=Math.hypot(vx,vy),qx=P.x+vx/l*1.2,qy=P.y+vy/l*1.2;if(!walkable(qx,qy,P.x,P.y))continue;const v=-danger(qx,qy);if(v>bv){bv=v;best=[vx/l,vy/l]}}if(best){st.mode='boss-dodge';return want(best)}}}
       // stunned: go and burn the bare flesh
@@ -1568,9 +1571,9 @@ function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&L
 let barC=[],recruitT=0;const ZONE_HUSH=60,ZONE_WAVES=5,BREW=3.5,WAKE_R=3.4,key=(x,y)=>x+y*128,SEGR=.95,SPACE=1.5,CENT_START=12,ZONE_R=7;
 function newSeg(x,y,born){return{x,y,tx:Math.floor(x),ty:Math.floor(y),a:0,armor:3,flesh:false,det:-1,born:born==null?-9:born,hidden:true}}
 function onCent(x,y){for(const c of cents)if(c.tiles&&c.tiles.has(key(x,y)))return true;return false}
-function pushCent(o,r,isP){for(const c of cents){const boss=isP&&BOSSM&&c.queen;for(let i=boss?0:1;i<c.segs.length;i++){const s=c.segs[i];if(s.hidden)continue;const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy),m=(SEGR*(c.sz||1))*(boss?1.02:.92)+r;if(d<m&&d>1e-4){const nx=s.x+dx/d*m,ny=s.y+dy/d*m;if(!isP){o.x=nx;o.y=ny}else{// slide out in small steps so a big push can never carry you through a wall
+function pushCent(o,r,isP){for(const c of cents){const boss=isP&&BOSSM&&c.queen;for(let i=boss?0:1;i<c.segs.length;i++){const s=c.segs[i];if(s.hidden)continue;if(boss&&i>0&&P.squeeze>0)continue;const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy),m=(SEGR*(c.sz||1))*(boss?1.02:.92)+r;if(d<m&&d>1e-4){if(boss&&i>0&&((P.inx||0)*-dx+(P.iny||0)*-dy)/d>.45)P.pressing=true;const nx=s.x+dx/d*m,ny=s.y+dy/d*m;if(!isP){o.x=nx;o.y=ny}else{// slide out in small steps so a big push can never carry you through a wall
       const ex=nx-o.x,ey=ny-o.y,st=Math.max(1,Math.ceil(Math.hypot(ex,ey)/.1));for(let q=0;q<st;q++){const px=o.x+ex/st,py=o.y+ey/st;if(!isSolid(Math.floor(px),Math.floor(py))){o.x=px;o.y=py}else if(!isSolid(Math.floor(px),Math.floor(o.y)))o.x=px;else if(!isSolid(Math.floor(o.x),Math.floor(py)))o.y=py;else break}}
-    if(boss&&!(c.stunT>0)&&(P.knockCd||0)<=0){P.knockCd=.3;P.vx+=dx/d*8;P.vy+=dy/d*8;shake=Math.max(shake,.15);sfx('thud')}}}}}
+    if(boss&&!(c.stunT>0)&&!(P.squeeze>0)&&(P.knockCd||0)<=0){P.knockCd=.3;P.vx+=dx/d*8;P.vy+=dy/d*8;shake=Math.max(shake,.15);sfx('thud')}}}}}
 function centTiles(c){const set=new Set();for(const s of c.segs){if(s.hidden)continue;const x0=Math.floor(s.x),y0=Math.floor(s.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=x0+a,y=y0+b;if(Math.hypot(x+.5-s.x,y+.5-s.y)<(SEGR*(c.sz||1))+.2)set.add(key(x,y))}}return set}
 function region(c){const occ=c.tiles,px=tileX(P.x),py=tileY(P.y),s=key(px,py);if(occ.has(s))return null;const seen=new Set([s]),q=[[px,py]];let touch=false;
   for(let qi=0;qi<q.length;qi++){if(q.length>70)return null;const[x,y]=q[qi];for(const[a,b]of DIRS){const nx=x+a,ny=y+b,k=key(nx,ny);if(occ.has(k)){touch=true;continue}if(isSolid(nx,ny)||seen.has(k))continue;seen.add(k);q.push([nx,ny])}}
@@ -1631,7 +1634,8 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
    if(!P.glue){if(st>.3&&Math.hypot(P.vx,P.vy)<.7){P.glueT=(P.glueT||0)+dt;if(P.glueT>.9){P.glue=1;P.vx=P.vy=0;sfx('stuck');txt(P.x,P.y-1,'STUCK!','#ffb040',20);shake=Math.max(shake,.15)}}else P.glueT=0}
    if(P.webbed>0){P.vx=P.vy=0;P.webbed-=dt*(il>.3?1.6:1);if(P.webbed<=0){P.webbed=0;txt(P.x,P.y-1,'free!','#f1eadf',14);sfx('free')}}
    else if(P.glue){P.vx=P.vy=0;if(il>.3){P.glue-=dt*1.4;if(Math.random()<.5)burst(P.x+ix*.3,P.y+iy*.3,1,'#d89a40',2)}if(P.glue<=0||st<.08){P.glue=0;P.glueT=0;sfx('free');txt(P.x,P.y-1,'free!','#f1eadf',14);P.vx=ix*4;P.vy=iy*4}}
-   else if(P.tossT>0){P.tossT-=dt;P.vx*=1-dt*1.5;P.vy*=1-dt*1.5}
+   P.inx=il>.1?ix:0;P.iny=il>.1?iy:0;if(BOSSM){if(P.pressing){P.pressT=(P.pressT||0)+dt;if(P.pressT>.35){P.squeeze=.6;P.pressT=0}}else P.pressT=Math.max(0,(P.pressT||0)-dt*2);P.pressing=false;if(P.squeeze>0)P.squeeze-=dt}
+   if(P.webbed>0||P.glue){}else if(P.tossT>0){P.tossT-=dt;P.vx*=1-dt*1.5;P.vy*=1-dt*1.5}
    else{P.vx+=(ix*maxSp-P.vx)*Math.min(1,grip*dt);P.vy+=(iy*maxSp-P.vy)*Math.min(1,grip*dt)}P.x+=P.vx*dt;P.y+=P.vy*dt;
    {const a=Math.floor(P.x-P.vx*dt)+Math.floor(P.y-P.vy*dt)*W;heightBlock(P,P.x-P.vx*dt,P.y-P.vy*dt);const b=Math.floor(P.x)+Math.floor(P.y)*W;if(a!==b&&lvl&&lvl[b]<lvl[a]&&!stair[b]&&!stair[a]){P.hop=.3;sfx('whoosh')}if(lvl&&lvl[b]===1&&!stair[b]){P.vy=Math.max(P.vy,6);P.hop=Math.max(P.hop||0,.2)}if(P.hop>0){P.hop-=dt;if(P.hop<=0){sfx('thud');shake=Math.max(shake,.12);burst(P.x,P.y+.3,6,'#5a6aa0',2)}}}
    const ox=P.x,oy=P.y;P.knockCd=Math.max(0,(P.knockCd||0)-dt);pushCent(P,.3,true);pushSolid(P,.3);bfHolePush(P,.3);const nx=P.x-ox,ny=P.y-oy,nl=Math.hypot(nx,ny);if(nl>1e-5){const ux=nx/nl,uy=ny/nl,dot=P.vx*ux+P.vy*uy;if(dot<0){P.vx-=dot*ux*1.3;P.vy-=dot*uy*1.3}}if(L1M)l1Tick(dt,nl);
