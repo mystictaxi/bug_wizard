@@ -161,6 +161,7 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
     case'pickup':tone(660,.08,'sine',.2);tone(880,.08,'sine',.2,null,.07);tone(1320,.12,'sine',.18,null,.14);break;
     case'up':[392,494,587,784,988].forEach((f,i)=>tone(f,.4,'triangle',.18,null,i*.07));noise(.5,2000,'bandpass',.12,1,6000);break;
     case'zone':tone(72,1.8,'sawtooth',.16,44);noise(1.5,320,'lowpass',.35,.7,70);tone(146,.6,'square',.07,73,.1);break;
+    case'bsqueal':tone(900,.75,'sawtooth',.2,360);tone(1380,.6,'square',.07,540,.04);noise(.75,2400,'bandpass',.32,1,900);tone(120,.9,'sawtooth',.22,52);break;
     case'roar':noise(1.6,900,'bandpass',.9,1.2,140);tone(70,1.5,'sawtooth',.35,28);tone(104,1.1,'square',.12,40,.05);noise(.5,3000,'highpass',.25,.7,800);break;
     case'buzz':{for(let q=0;q<3;q++)tone(rnd(170,230),.9,'sawtooth',.018,rnd(150,240));noise(.8,1800,'bandpass',.03,3);break}
     case'rumble':noise(2.4,220,'lowpass',.7,.7,50);tone(42,2.2,'sine',.55,26);tone(63,1.6,'sawtooth',.08,40,.3);break;
@@ -477,7 +478,7 @@ function bfLight(x,y){let k=0,dx=0,dy=0,w=0;const d=Math.hypot(LX-x,LY-y),tr=las
   const l=Math.hypot(dx,dy)||1;return[Math.min(1.3,k),dx/l,dy/l,Math.min(1,w/(k||1))]}
 function bfLip(nest,sz){const x=X(nest.fx),y=Y(nest.fy);ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,y+1e4);ctx.ellipse(x,y,TS*1.45*sz,TS*.8*sz,0,0,6.283);ctx.clip()}
 function drawBossBody(pass){const c=cents.find(q=>q.queen&&!q.dead);if(!c)return;const n=c.segs.length,u=Math.max(1,Math.round(TS/16)),sz=c.sz||1,nest=c.nest,fh=wallH[82+119*W]||6.4;
-  ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,Y(120-fh)+1e4);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,Y(120-fh)+1e4);if(draw.hole)ctx.arc(draw.hole.x,draw.hole.y,draw.hole.r,0,6.283);ctx.clip();
   const spot=i=>{const s=c.segs[i],lift=0,tO=c.tail?bfTailOff(c,i):[0,0];let dep=0;if(nest&&(c.age||0)<14)dep=clamp(1-Math.hypot(s.x+tO[0]-nest.fx,s.y+tO[1]-nest.fy)/(1.9*sz),0,1);const R0=TS*SEGR*sz*.95;return[X(s.x+tO[0]),Y(s.y+tO[1])-lift+dep*R0*1.25,dep]};
   {const R0=TS*SEGR*sz*.95;ctx.lineCap='round';for(let i=0;i<n-1;i++){const a=c.segs[i],b=c.segs[i+1];if(a.hidden||b.hidden)continue;const back=a.y<b.y?a:b;if(pass===0?back.y>P.y:back.y<=P.y)continue;const[x1,y1,d1]=spot(i),[x2,y2,d2]=spot(i+1);
     if(d1>0||d2>0){ctx.save();bfLip(nest,sz)}ctx.strokeStyle='#030305';ctx.lineWidth=R0*1.15;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=R0*.5;ctx.stroke();if(d1>0||d2>0)ctx.restore()}}
@@ -1660,7 +1661,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
     for(const b of beetles)if(Math.hypot(b.x-j.x,b.y-j.y)<.6)hurtBeetle(b,b.state==='stun'?.24:.1);
     for(const f of foes)if(Math.hypot(f.x-j.x,f.y-j.y)<.55)hurtFoe(f,.25);
     for(const n of nests)if(n.state!=='dead'&&n.kind==='floor'&&Math.hypot(n.fx-j.x,n.fy-j.y)<.5)hurtNest(n,.08);
-    for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;if(i===0){if(!BOSSM||sg.flesh)hurtCent(c,.04)}else if(sg.flesh){hurtCent(c,.12);recoil(c)}if(BOSSM&&BF&&sg.flesh&&Math.random()<.35&&BF.smoke.length<160){BF.smoke.push({x:sg.x+rnd(-.5,.5),y:sg.y+rnd(-.3,.3),z:rnd(.2,.6),vx:rnd(-.25,.25),vz:rnd(.7,1.4),life:rnd(.8,1.4),max:1.4,s:rnd(.14,.26),c:Math.random()<.5?'90,84,88':'60,54,58'});if(Math.random()<.05)sfx('sizzle')}});
+    for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;if(i===0){if(!BOSSM||sg.flesh)hurtCent(c,.04)}else if(sg.flesh){hurtCent(c,.12);recoil(c)}if(BOSSM&&BF&&sg.flesh&&t>(BF.painT||0)){BF.painT=t+rnd(1.4,2.4);BF.painN=(BF.painN||0)+1;sfx(BF.painN%2?'bsqueal':'roar')}if(BOSSM&&BF&&sg.flesh&&Math.random()<.35&&BF.smoke.length<160){BF.smoke.push({x:sg.x+rnd(-.5,.5),y:sg.y+rnd(-.3,.3),z:rnd(.2,.6),vx:rnd(-.25,.25),vz:rnd(.7,1.4),life:rnd(.8,1.4),max:1.4,s:rnd(.14,.26),c:Math.random()<.5?'90,84,88':'60,54,58'});if(Math.random()<.05)sfx('sizzle')}});
     const fi=tx+ty*W;if(j.life<=0){if(Math.random()<.25)fog.push({x:j.x,y:j.y,vx:j.vx*.08+rnd(-.3,.3),vy:j.vy*.08-.4,life:.7,max:.7,r:.22,c:'50,42,38',smoke:1});if(j.d>flameSafe())ignite(fi,'jet');continue}
     if(j.d>flameSafe()&&sticky[fi]>.25&&Math.random()<.25)ignite(fi,false)}
   jets=jets.filter(j=>j.life>0);
@@ -2388,8 +2389,8 @@ function endWallLayer(){if(!wallMain)return;const lx2=wallLay;ctx=wallMain;wallM
     if(i!==pi&&!(isWall(i-1,j)||isWall(i+1,j)||solid[i-1+j*W]===8||solid[i+1+j*W]===8))continue;const h=wallH[i+j*W]||1.5,yb=j+1;if(P.y>=yb-h-1.2&&P.y<=yb-.15&&Math.abs(P.x-(i+.5))<1.4){occ=1;break}}
   if(!occ)for(const d of doors){if(!d.horiz||d.st==='front')continue;const h=wallH[(d.x-1)+d.y*W]||3,yb=d.y+1;if(Math.abs(P.x-(d.x+(d.w||4)/2))<(d.w||4)/2+.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
   if(!occ)for(const cl of closets){const r=cl.y0+3,h=wallH[cl.a+r*W]||3,yb=r+1;if(Math.abs(P.x-(cl.a+2))<1.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
-  draw.occA=(draw.occA||0)+((occ?1:0)-(draw.occA||0))*.2;
-  if(draw.occA>.02){lx2.save();const u=Math.max(1,Math.round(TS/16)),cx=X(P.x),cy=Y(P.y)-TS*.7,R0=TS*3.8*(.6+.4*draw.occA);
+  draw.occA=(draw.occA||0)+((occ?1:0)-(draw.occA||0))*.2;draw.hole=null;
+  if(draw.occA>.02){lx2.save();const u=Math.max(1,Math.round(TS/16)),cx=X(P.x),cy=Y(P.y)-TS*.7,R0=TS*3.8*(.6+.4*draw.occA);draw.hole={x:cx,y:cy,r:R0*.8};
     if(!draw.dpats){draw.dpats=[.25,.5,.75].map(d=>{const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle='#000';for(let q=0;q<16;q++)if(BAY[q]<d*16)g.fillRect(q%4,q>>2,1,1);return c})}
     // ordered-dither hole: the stone thins out in a pixel pattern instead of vanishing
     lx2.globalCompositeOperation='destination-out';const pats=draw.dpats.map(c=>{const p=lx2.createPattern(c,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,0,0]))}catch(e){}return p});
