@@ -2977,7 +2977,7 @@ function ageStone(g,W0,H0,t,sd,cx0,hw0){const id=g.getImageData(0,0,W0,H0),D=id.
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const q0=(c*t+r*t*W0)*4;const a=D[q0+3];if(!a)continue;
     // nicked edges: the odd texel off the silhouette
     const edge=(c>0&&!D[q0-t*4+3])||(c<cols-1&&!D[q0+t*4+3]);const cut=edge&&rn()<.12;
-    let R=D[q0],G=D[q0+1],B=D[q0+2];{const Y=R*.3+G*.5+B*.2;R=(R*.5+Y*.5)*1.08;G=(G*.5+Y*.5)*1.06;B=(B*.5+Y*.5)*.94}const m=M[c+r*cols];R*=m;G*=m;B*=m;if(X0[c+r*cols]){R+=6;G+=7;B+=16}
+    let R=D[q0],G=D[q0+1],B=D[q0+2];{const Y=R*.3+G*.5+B*.2;const v=Math.max(B,Y*1.6)*.84;R=v*.3+(R-Y)*.15;G=v*.36+(G-Y)*.15;B=v}const m=M[c+r*cols];R*=m;G*=m;B*=m;if(X0[c+r*cols]){R+=6;G+=7;B+=16}
     if(A[c+r*cols]===1){R=7;G=8;B=24}else if(A[c+r*cols]===2){R+=8;G+=10;B+=24}
     for(let y=0;y<t;y++)for(let x=0;x<t;x++){const px=c*t+x,py=r*t+y;if(px>=W0||py>=H0)continue;const q=(px+py*W0)*4;if(!D[q+3])continue;if(cut){D[q+3]=0;continue}D[q]=R;D[q+1]=G;D[q+2]=B}}
   g.putImageData(id,0,0)}
