@@ -2841,7 +2841,8 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     const toes=[];// legs, the survivors' way: straight legs from the hip, boots lift one step at a time from the front, legs scissor in profile
     {const hipY=by-u*5,ST=[2,1,0,-1,-2,-1,0,1],s1=moving&&!FIRE?ST[f8]:0;
      const leg=(x,lift,col,bx)=>{const top=Math.round(hipY),bot=fy-u-lift;R(x,top,u*3,Math.max(u,bot-top),col);if(WIZ_SHORT){R(x,bot-u*3,u*3,u*3,'#1a2620');R(x,bot-u*3,u*3,u,'#2c3a32');R(x+bx,bot,u*4,u,'#2c3a32');R(x+bx,bot+u,u*4,u,'#1a2620')}else R(x+bx,bot,u*4,u,'#1a2620');R(x,top,u*3,u,C.band);if(!lift)toes.push([x+bx,bot])};
-     if(F<2){const L0=px-u*4-spread,R0=px+u+spread;leg(L0,s1>0?u:0,C.d,-u);leg(R0,s1<0?u:0,C.d,0)}
+     if(F<2){const L0=px-u*4-spread,R0=px+u+spread,LS=[0,2,3,2,0,0,0,0],ll=moving&&!FIRE?LS[f8]*u:0,rl=moving&&!FIRE?LS[(f8+4)%8]*u:0;leg(L0,ll,C.d,-u);leg(R0,rl,C.d,0);// each foot in turn lifts clear of the floor; from behind the heel kicks up and the worn sole shows
+      if(F===1)for(const[x,l,bx]of[[L0,ll,-u],[R0,rl,0]])if(l){const bot=fy-u-l;R(x+bx,bot,u*4,u*2,'#2a241e');R(x+bx,bot,u*4,u,'#3e352a')}}
      else{const dir=F===3?1:-1,sw=FIRE?2:s1,hx=px-u*1.5,bx=dir>0?0:-u;leg(hx-sw*dir*u,u,C.d,bx);leg(hx+sw*dir*u,0,C.b,bx)}}// the far leg a pixel higher: it stands further back in the 3/4 view
     // a wizard in a gas mask: long green cloak, hood up, the fuel tank strapped on his back
     {const fr=F===2||F===3,dir=F===3?1:-1,Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c),top=by-u*14,rows=WIZ_SHORT?10:16;
