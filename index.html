@@ -1022,9 +1022,8 @@ function drawDeco(d,i,x,top,yb){const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,c
   g.globalCompositeOperation='copy';g.drawImage(c,0,0);
   // propTone's order: what isn't the walls' stone first takes the cold blue cast (burnt off by flame warmth), then the veil, then the warmth
   if(!cut&&d.kind!=='roundel'){g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*.6).toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}
-  const m=Math.round(255*B);g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${m},${m},${m})`;g.fillRect(0,0,c.width,c.height);
-  if(Wm>.01){g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,150,70,${Wm.toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}
-  g.globalCompositeOperation='destination-in';g.drawImage(c,0,0);g.globalCompositeOperation='source-over';
+  g.globalCompositeOperation='source-atop';const hid=!faceSeen(d.x+.15,wy)||!faceSeen(d.x+d.w-.15,wy);g.fillStyle=`rgba(0,1,6,${(hid?.9:1-B).toFixed(3)})`;g.fillRect(0,0,c.width,c.height);/* the veil laid on the piece only (soft shadows stay dark); a face partly out of sight goes dark, as shadeWall does */
+  if(Wm>.01){g.fillStyle=`rgba(255,150,70,${Wm.toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}g.globalCompositeOperation='source-over';
   const fTop=top+TS,xl=X(Math.floor(d.x+1e-6)),ox=Math.round(X(d.x)-4*u),oy=Math.round(yb-c.height);ctx.save();ctx.beginPath();ctx.rect(xl,fTop,x+TS-xl,yb-fTop);ctx.clip();
   const paint=()=>ctx.drawImage(T,0,0,c.width,c.height,ox,oy,c.width,c.height);paint();
   // and like every prop: rimLight, as one shape: a rim on the edges facing the light, a silhouette when backlit. Openings cut into the wall are the wall: no rim
@@ -1044,7 +1043,7 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
   if(d.kind==='window'){// a narrow pointed lancet cut straight through the wall, seen square on: no frame of its own, the wall's own courses carry on into
     // the reveal. Three plain orders step back to the glass, both jambs alike, each deeper order darker, the soffits darkest; at the bottom the
     // reveal's floor, the sill, seen from above as a flat band the width of the opening
-    const C=24,zb=26,S=4,zs=Math.min(topZ-34,74),pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,O=[15,11,8,6];
+    const C=24,zb0=22,S=5,zb=zb0+S,zs=Math.min(topZ-34,74),pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,O=[15,11,8,6];
     const band=(z,x0u,x1u,dark)=>{if(x1u<=x0u)return;const X0=Math.round(x0+(C+x0u)*u),Y0=Math.round(yb-(z+1)*u),Wd=Math.max(1,Math.round((x1u-x0u)*u));ctx.fillStyle=wallPat;ctx.fillRect(X0,Y0,Wd,u);ctx.fillStyle=dark<0?`rgba(120,136,210,${(-dark).toFixed(3)})`:`rgba(0,1,8,${dark.toFixed(3)})`;ctx.fillRect(X0,Y0,Wd,u)};// dark<0: a face turned up to the light
     for(let z=zb;z<zs+O[0]*1.74+1;z++){const e=O.map(h=>pa(h,z));if(e[0]<0)continue;const soff=z>zs+1;
       for(let k=0;k<3;k++){if(e[k]<0)break;const inn=Math.max(0,e[k+1]),dk=soff?.45+k*.1:.12+k*.14;band(z,-e[k],-inn,dk);band(z,inn,e[k],dk);
@@ -1053,7 +1052,11 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     for(let z=zb;z<zs+8;z+=11)R(C-6,z,12,1,'#020206');R(C-.5,zb,1,zs+9-zb,'#020206');// plain iron bars
     R(C-6,zs+2,12,7,'rgba(0,0,6,.5)');// the arch's shadow down the glass
     if(rot>=2)for(let q=0;q<1+rot;q++)R(C-5+Math.floor(hs(q)*9),zb+2+Math.floor(hs(q+5)*(zs-zb-4)),2,2,'#010103');
-    for(let z=zb-S;z<zb;z++)band(z,-O[0],O[0],z===zb-1?.35:-.08);R(C-O[0],zb-S,O[0]*2,1,'rgba(0,0,6,.45)')}// the sill, flat, and its front edge
+    // the reveal's floor, inside the opening: you look down onto it, narrowing order by order back to the glass
+    for(let z=zb0;z<zb;z++){const k=Math.min(3,Math.floor((z-zb0)/S*4));band(z,-O[k],O[k],-.1+k*.12)}
+    // the sill stone projecting out from the wall face below the opening: its top (3 px deep) seen from above, its front face, its shadow on the wall
+    R(C-O[0]-3,zb0-3,O[0]*2+6,3,'rgba(150,165,230,.16)');for(let z=zb0-3;z<zb0;z++)band(z,-O[0]-3,O[0]+3,-.16);R(C-O[0]-3,zb0-1,O[0]*2+6,1,'rgba(150,165,230,.12)');
+    for(let z=zb0-6;z<zb0-3;z++)band(z,-O[0]-3,O[0]+3,.45);R(C-O[0]-3,zb0-8,O[0]*2+6,2,'rgba(0,0,8,.4)')}
   else if(d.kind==='niche'){// a niche cut deep into the wall under a plain pointed head: a shelf you look down onto, and on it an urn, a worn saint, or nothing
     const C=16,zb=22,zs=zb+18,O=[10,7],pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,ST=[40,46,96];
     const row=(z,x0u,x1u,col)=>{if(x1u>x0u){ctx.fillStyle=col;ctx.fillRect(Math.round(x0+(C+x0u)*u),Math.round(yb-(z+1)*u),Math.max(1,Math.round((x1u-x0u)*u)),u)}};
@@ -3154,6 +3157,8 @@ function drawFurn(x,y,i,j,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.ge
     // projection (TOP_DEPTH): a footprint shows at its real depth, lifted by its height above the floor; a round one is a circle
     disc=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));if(hw>0)R2(cx-hw,cy+q,hw*2,1,c)}},
     arcF=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const dy=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));R2(cx+q,cy+dy-1,1,1,c)}};
+  // tables stand 10 art px (75 cm) high, against the wizard's 23 (design bible: Scale): drawn 4 px up from their old 6 px, legs carried down to the floor
+  if(f===FT.TABLE||f===FT.STABLE){const TL=4,st=f===FT.STABLE,c=st?STD:WD;if(!same(W)){if(!w)R2(1,16-TL,st?3:2,TL,c);if(!e)R2(st?12:13,16-TL,st?3:2,TL,c)}y-=TL*u}
   // stone banquet tables (the great hall): grey slabs with jointed tops and squat stone feet; they don't burn
   if(f===FT.STABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,STT);ctx.fillStyle='rgba(0,0,0,.28)';if(((j%3)+3)%3===0)ctx.fillRect(x+xa*u,y+ya*u,(xb-xa)*u,u);ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(x+(xa+2)*u,y+(ya+2)*u,3*u,u);
     if(!s2){R2(xa,10,xb-xa,3,STM);R2(xa,13,xb-xa,1,STD);if(!w)R2(1,13,3,3,STD);if(!e)R2(12,13,3,3,STD)}else if(j%4===0){if(!w)R2(1,12,3,4,STD);if(!e)R2(12,12,3,4,STD)}if(!n)R2(xa,ya,xb-xa,1,rim)}
@@ -3210,9 +3215,9 @@ function drawFurn(x,y,i,j,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.ge
     else{R2(2,0,1,10,WM);R2(13,0,1,10,WM);R2(3,0,10,9,'#1d2440');R2(3,6,10,1,'#151a30');if(!s2){R2(2,9,12,4,WM);R2(2,9,12,1,rim);R2(2,13,2,2,WD);R2(12,13,2,2,WD)}}}
   else if(f===FT.SHELF){R2(xa,-10,xb-xa,24,WD);R2(xa,-11,xb-xa,2,WT);R2(xa,-11,xb-xa,1,rim);for(const sy of[-9,-3,3]){R2(xa,sy+5,xb-xa,1,WM);let bx=xa+1,h=hs;while(bx<xb-1){h=(Math.imul(h,1103515245)+12345)>>>0;const bw=1+((h>>>8)&1),bh=3+((h>>>12)%3);if((h>>>20)%6)R2(bx,sy+5-bh,bw,bh,BK[(h>>>16)%BK.length]);bx+=bw}}R2(xa,13,xb-xa,2,WM)}
   else if(f===FT.RACK){R2(xa,-6,xb-xa,1,WM);R2(xa,7,xb-xa,2,WM);if(!w)R2(1,-8,2,22,WM);if(!e)R2(13,-8,2,22,WM);for(const sx of[4,8,11]){if((hs>>>sx)%4===0)continue;R2(sx,-9,1,21,'#3e445a');R2(sx-.5,-11,2,2,'#8a90aa');R2(sx-.5,-11,2,1,rim)}R2(xa,13,xb-xa,2,WD)}
-  else if(f===FT.ALTAR){// a stone block, footprint rows 4..13, 8 high: its slab top at full depth, a cloth over it, candles standing on it
-    R2(xa,-4,xb-xa,9,'#3e4260');R2(xa,-4,xb-xa,1,rim);R2(xa,5,xb-xa,8,'#262940');R2(xa,5,xb-xa,1,'#1a1c2c');R2(xa,8,xb-xa,1,'#1a1c2c');
-    if(w&&e){R2(4,-3,8,8,'#2c2440');R2(4,5,8,3,'#241c36');R2(7,-5,2,5,'#9a9ab0');const fl=Math.sin(t*13+k)>0?1:0;R2(7,-6-fl,2,1+fl,'#ffc070')}else{R2(w?3:10,-4,2,4,'#8a8aa0');R2(w?3:10,-5,2,1,'#ffb060')}}
+  else if(f===FT.ALTAR){// a stone block, footprint rows 4..13, 13 high (1 m): its slab top at full depth, a cloth over it, candles standing on it
+    R2(xa,-9,xb-xa,9,'#3e4260');R2(xa,-9,xb-xa,1,rim);R2(xa,0,xb-xa,13,'#262940');R2(xa,0,xb-xa,1,'#1a1c2c');R2(xa,4,xb-xa,1,'#1a1c2c');R2(xa,12,xb-xa,1,'#1a1c2c');
+    if(w&&e){R2(4,-8,8,8,'#2c2440');R2(4,0,8,4,'#241c36');R2(7,-10,2,5,'#9a9ab0');const fl=Math.sin(t*13+k)>0?1:0;R2(7,-11-fl,2,1+fl,'#ffc070')}else{R2(w?3:10,-9,2,4,'#8a8aa0');R2(w?3:10,-10,2,1,'#ffb060')}}
   else if(f===FT.DOOR){const ch=fburn[k]>0?1-fburn[k]/3.2:0;R2(xa,-24,xb-xa,40,'#2a2030');for(let q=xa+2;q<xb;q+=4)R2(q,-23,1,38,WD);R2(xa,-24,xb-xa,1,rim);R2(xa,-18,xb-xa,2,'#3a3e52');R2(xa,-2,xb-xa,2,'#3a3e52');R2(xa,10,xb-xa,2,'#3a3e52');if(!e)R2(14,-24,2,40,WD);if(!w)R2(0,-24,2,40,WD);if(e)R2(13,-4,2,2,'#7a80a0');if(ch)R2(0,-24,16,40,`rgba(0,0,0,${(ch*.8).toFixed(2)})`)}
   else if(f===FT.FOUNT){if(furn[k-1]===FT.FOUNT||furn[k-W]===FT.FOUNT)return;const S=(a,b,w2,h2,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.max(1,Math.round(w2*u)),Math.max(1,Math.round(h2*u)))},
       lerp=(a,b,q)=>a+(b-a)*q,span=(y0,y1,a0,a1,b0,b1,c)=>{for(let yy=y0;yy<y1;yy++){const q=(yy-y0)/Math.max(1,y1-y0-1),A=Math.round(lerp(a0,a1,q)),B=Math.round(lerp(b0,b1,q));if(B>A)S(A,yy,B-A,1,c)}},
