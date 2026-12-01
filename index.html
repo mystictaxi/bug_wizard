@@ -1033,7 +1033,9 @@ function l1Tick(dt,nl){for(const d of doors)if(d.ajar>0)d.ajar=Math.max(0,d.ajar
 const FLIGHT_RISE=.75,L1FRONT=108;// tiles of height gained per tile of run on the upper flights; they draw just before the row in front of them// the row of the tall wall in front of the upper flights: they draw just before it
 // tiles of height gained per tile of run on the upper flights
 function l1Lift(px,py){if(!L1M||!L1.grand)return 0;for(const[x,y,w,h,dir]of L1.grand.side)if(px>=x&&px<x+w&&py>=y-.3&&py<y+h)return Math.max(0,dir===1?x+w-px:px-x)*FLIGHT_RISE;return 0}
-function drawRail(pts,newel=true){// pts: [x,y,elev] in world tiles along the rail's foot: a heavy plinth, chunky balusters and a broad stone handrail, lit where it stands
+function drawRail(pts,newel=true){if(drawRail.in)return drawRail0(pts,newel);drawRail0(pts,newel);drawRail.in=1;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,sx=0,sy=0;for(const[x,y,e]of pts){const px=X(x),py=Y(y)-e*TS;a0=Math.min(a0,px);a1=Math.max(a1,px);b0=Math.min(b0,py);b1=Math.max(b1,py);sx+=x;sy+=y}
+  rimLight(sx/pts.length,sy/pts.length,.6,a0-TS*.6,b0-TS*1.5,a1-a0+TS*1.2,b1-b0+TS*1.8,()=>drawRail0(pts,newel),{seen:true});drawRail.in=0}
+function drawRail0(pts,newel=true){// pts: [x,y,elev] in world tiles along the rail's foot: a heavy plinth, chunky balusters and a broad stone handrail, lit where it stands
   const u=Math.max(1,Math.round(TS/16)),hr=TS*.9,bw=Math.round(TS*.3),P2=pts.map(([x,y,e])=>[X(x),Y(y)-e*TS]),L=pts.map(([x,y,e])=>propTone(x,y,e+.45,false)),Lh=pts.map(([x,y,e])=>propTone(x,y,e+.9,false));
   const seg=(off,lw,col,LL)=>{ctx.lineCap='square';for(let q=0;q+1<P2.length;q++){const[ax,ay]=P2[q],[bx,by]=P2[q+1];ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(ax,ay-off);ctx.lineTo(bx,by-off);ctx.strokeStyle=col;ctx.stroke();toneOver(LL[q],c=>{ctx.strokeStyle=c;ctx.stroke()})}};
   seg(TS*.12,TS*.42,'#10143a',L);
@@ -2264,7 +2266,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   // walls and obstacles
   draw.fid=(draw.fid||0)+1;
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(!v||v===5||v===1||v===4||v===6||v===7||v===9||v===12)continue;if(v===11&&!furn[k]){if(blockOf&&blockOf[k]>=0&&blockers[blockOf[k]].st==='front')drawFrontTile(X(i),Y(j),i,j,k);continue}const x=X(i),y=Y(j);
-    if(coverOf&&coverOf[k]>=0){const cv=covers[coverOf[k]];if(cv.df!==draw.fid){cv.df=draw.fid;drawCover(cv)}continue}
+    if(coverOf&&coverOf[k]>=0){const cv=covers[coverOf[k]];if(cv.df!==draw.fid){cv.df=draw.fid;drawCover(cv);if(cv.f!==FT.RUG)(draw.cl||(draw.cl=[])).push(cv)}continue}
     if(v===6){const hh=hearths.find(q=>q.tx===i&&q.ty===j);ctx.fillStyle='#62544a';ctx.fillRect(x,y,TS,TS);if(hh){const ax=hh.ax,ay=hh.ay,w=TS*2,hx=x,hy=y,ox=hh.side===2?TS*.35:hh.side===3?0:0,oy=hh.side===0?TS*.35:0;
         ctx.fillStyle='#7d6f64';if(ax){ctx.fillRect(hx,hy,w,TS)}else{ctx.fillRect(hx,hy,TS,w)}
         ctx.fillStyle='#14100c';if(ax)ctx.fillRect(hx+TS*.3,hy+(hh.side===0?TS*.35:TS*.05),w-TS*.6,TS*.6);else ctx.fillRect(hx+(hh.side===2?TS*.35:TS*.05),hy+TS*.3,TS*.6,w-TS*.6);
@@ -2272,10 +2274,17 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
         else{ctx.fillStyle='#3a2a1c';const bx=ax?hx+TS:hx+TS*.5,by=ax?hy+TS*.5:hy+TS;ctx.fillRect(bx-TS*.35,by-TS*.08,TS*.7,TS*.16)}}continue}
     if(v===1||v===4){const top=v===1?'#62544a':'#6e6a62',face=v===1?'#3b3029':'#45423c';ctx.fillStyle=top;ctx.fillRect(x,y,TS,TS);ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y+TS*.33);ctx.lineTo(x+TS,y+TS*.33);const o=((i+j)%2)*TS*.5;ctx.moveTo(x+o+TS*.25,y);ctx.lineTo(x+o+TS*.25,y+TS*.33);ctx.stroke();
       ctx.fillStyle='rgba(255,240,220,.08)';ctx.fillRect(x,y,TS,2);if(!isSolid(i,j+1)){ctx.fillStyle=face;ctx.fillRect(x,y+TS*.64,TS,TS*.36)}}
-    else if(furn&&furn[k]){drawFurn(x,y,i,j,k);drawBurn(x,y,k)}
+    else if(furn&&furn[k]){drawFurn(x,y,i,j,k);drawBurn(x,y,k);(draw.fl||(draw.fl=[])).push(k)}
     else{ctx.fillStyle=(i+j)%2?'#3a3129':'#342c25';ctx.fillRect(x,y,TS,TS);
       if(v===2){const u=Math.round(TS/16);ctx.fillStyle='#2a1c14';ctx.fillRect(x+u*2,y+u*9,u*2,u*6);ctx.fillRect(x+TS-u*4,y+u*9,u*2,u*6);ctx.fillStyle='#6a4a2c';ctx.fillRect(x+u,y+u*3,TS-u*2,u*6);ctx.fillStyle='#8a6438';ctx.fillRect(x+u,y+u*3,TS-u*2,u);ctx.fillStyle='#3e2a18';ctx.fillRect(x+u,y+u*8,TS-u*2,u*2)}
       else{const u=Math.round(TS/16);ctx.fillStyle='#2a1c14';ctx.fillRect(x+u*4,y+u*10,u*2,u*5);ctx.fillRect(x+TS-u*6,y+u*10,u*2,u*5);ctx.fillStyle='#5e4026';ctx.fillRect(x+u*4,y+u*2,TS-u*8,u*7);ctx.fillStyle='#7a5432';ctx.fillRect(x+u*4,y+u*8,TS-u*8,u*3);ctx.fillStyle='#8e6438';ctx.fillRect(x+u*4,y+u*2,TS-u*8,u)}}}
+  // every furniture piece takes the rim light as one shape (its tiles together, so no seams light up)
+  if(draw.fl&&draw.fl.length){const seen=new Set(draw.fl),done=new Set();for(const k0 of draw.fl){if(done.has(k0))continue;const f=furn[k0],g=[k0],st=[k0];done.add(k0);
+      while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const n=k+d;if(seen.has(n)&&!done.has(n)&&furn[n]===f){done.add(n);g.push(n);st.push(n)}}}
+      let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const k of g){const i=k%W,j=(k/W)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
+      rimLight((a0+a1+1)/2,b1+.9,.5,X(a0)-TS*.5,Y(b0)-TS*1.6,(a1-a0+2)*TS,(b1-b0+2.8)*TS,()=>{for(const k of g)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k)},{seen:sightClr(P.x,P.y,(a0+a1+1)/2,b1+1.15)||sightClr(P.x,P.y,(a0+a1+1)/2,b0-.15),cold:f!==FT.STABLE&&f!==FT.ALTAR&&f!==FT.FOUNT?.35:0})}
+    draw.fl.length=0}
+  if(draw.cl&&draw.cl.length){for(const cv of draw.cl){const cx=cv.x+cv.w/2;rimLight(cx,cv.y+cv.h-.1,.5,X(cv.x)-TS*.5,Y(cv.y)-TS*1.6,(cv.w+1)*TS,(cv.h+2.6)*TS,()=>drawCover(cv),{seen:sightClr(P.x,P.y,cx,cv.y+cv.h+.15)||sightClr(P.x,P.y,cx,cv.y-.15),cold:cv.f!==FT.STABLE&&cv.f!==FT.ALTAR&&cv.f!==FT.FOUNT?.35:0})}draw.cl.length=0}
   // nests
   if(BF)drawBossFloor(vis);if(chands.length)drawChandFloor(chands,vis,Math.max(1,Math.round(TS/16)));
   for(const n of nests){if(n.covered||!vis(n.tx,n.ty,2))continue;const x=X(n.tx+.5),y=Y(n.ty+.5),c=n.th.col,pu=n.state==='active'?.5+.5*Math.sin(t*6):.3;
@@ -2673,6 +2682,26 @@ const isWall=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const v=solid[x+y*W];re
 function propTone(x,y,z,cold,seen){if(seen===undefined)seen=faceSeen(x,Math.floor(y));const v=wallLight(x,y,z);return[cold?`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`:null,`rgba(0,1,6,${(seen?(1-v[0])*.88:.9).toFixed(3)})`,seen&&v[1]>.01?`rgba(255,150,70,${Math.min(.42,v[1]).toFixed(3)})`:null]}
 // lay a tone over a shape: paint(style) redraws the shape's own pixels in that style (fill or stroke)
 function toneOver(T,paint){if(T[0])paint(T[0]);paint(T[1]);if(T[2]){ctx.save();ctx.globalCompositeOperation='lighter';paint(T[2]);ctx.restore()}}
+// RIM LIGHT, the player's look for every prop: the light reaching a prop (the player's lantern + every light near it) gives a direction and a colour.
+// lightVec(x,y) -> [ux,uy,strength,'r,g,b',coherence]: unit vector toward the light (uy>0: the light is on the camera's side).
+function lightVec(x,y){let vx=0,vy=0,I=0,r=0,g=0,b=0;const add=(lx,ly,q,c)=>{const d=Math.hypot(lx-x,ly-y)||1;vx+=(lx-x)/d*q;vy+=(ly-y)/d*q;I+=q;const p=c.split(',');r+=p[0]*q;g+=p[1]*q;b+=p[2]*q};
+  {const d=Math.hypot(LX-x,LY-y),k=Math.pow(Math.max(0,1-d/9.5),1.6);if(k>0)add(LX,LY,k*.8,'255,190,130')}
+  for(const l of lastLs){if(l[3]<=.2||l[2]<=1.2)continue;const c=l[5];if(c&&(x<c.x0||x>c.x1||y<c.y0||y>c.y1))continue;const dd=Math.hypot(l[0]-x,l[1]-y);if(dd<l[2])add(l[0],l[1],l[3]*(1-dd/l[2]),l[4]||'255,200,140')}
+  const m=Math.hypot(vx,vy);return[m?vx/m:0,m?vy/m:1,I,I?`${r/I|0},${g/I|0},${b/I|0}`:'255,190,130',I?Math.min(1,m/I):0]}
+// rimLight(cx,cy,z, x0,y0,wc,hc, paint, o): paint() draws the prop's shape (ctx is swapped to a buffer, same screen coords). Lays over the prop on ctx:
+//  cold blue (o.cold: wood/iron/cloth props, burnt off by flame warmth, as on the supply station), a dark silhouette when the light is behind it,
+//  and a one-pixel rim in the light's colour on the edges that face the light (strongest when backlit). Only where the player can see the prop.
+const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){o=o||{};if(x0>VW+TS||y0>VH+TS||x0+wc<-TS||y0+hc<-TS)return;if(lightLv(cx,cy)<.06)return;// in the dark it would not show
+  const[ux,uy,I,col,coh]=lightVec(cx,cy),w0=wallLight(cx,cy,z)[1]+Math.pow(Math.max(0,1-Math.hypot(LX-cx,LY-cy)/9.5),1.6)*.35,cold=o.cold?(o.cold===true?.6:o.cold)*Math.max(0,1-w0*4):0,back=Math.max(0,-uy),sil=back*Math.min(1,I*2.2)*.85,rim=Math.min(1,I*1.3)*coh*(.55+.45*back);
+  if(cold<.02&&sil<.02&&rim<.04)return;if(o.seen===false||(o.seen!==true&&!sightClr(P.x,P.y,cx,cy)))return;
+  if(!RIMB.a){for(const n of'ab'){RIMB[n]=document.createElement('canvas');RIMB[n+'x']=RIMB[n].getContext('2d')}}
+  x0=Math.floor(x0);y0=Math.floor(y0);const w=Math.ceil((wc+2)*dpr),h=Math.ceil((hc+2)*dpr);for(const n of'ab')if(RIMB[n].width<w||RIMB[n].height<h){RIMB[n].width=Math.max(RIMB[n].width,w);RIMB[n].height=Math.max(RIMB[n].height,h)}
+  const a=RIMB.ax,b=RIMB.bx;a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.globalAlpha=1;a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);a.imageSmoothingEnabled=false;
+  const sv=ctx;ctx=a;paint();ctx=sv;a.setTransform(1,0,0,1,0,0);
+  const dx=Math.abs(ux)>.38?Math.sign(ux):0,dy=Math.abs(uy)>.38?Math.sign(uy):0;b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);
+  if(rim>=.04&&(dx||dy)){b.drawImage(RIMB.a,0,0,w,h,0,0,w,h);b.globalCompositeOperation='destination-out';b.drawImage(RIMB.a,0,0,w,h,-dx,-dy,w,h);b.globalCompositeOperation='source-in';b.fillStyle=`rgba(${col},${(rim*(.75+Math.random()*.25)).toFixed(3)})`;b.fillRect(0,0,w,h)}
+  a.globalCompositeOperation='source-in';a.fillStyle=`rgba(60,80,190,${cold.toFixed(3)})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(2,3,8,${Math.min(.9,sil).toFixed(3)})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-over';
+  ctx.save();ctx.imageSmoothingEnabled=false;const dw=w/dpr,dh=h/dpr;if(cold>=.02||sil>=.02)ctx.drawImage(RIMB.a,0,0,w,h,x0,y0,dw,dh);if(rim>=.04&&(dx||dy))ctx.drawImage(RIMB.b,0,0,w,h,x0,y0,dw,dh);ctx.restore()}
 function wallLight(x,y,z){// light on a wall face: (x,y) the floor point at its foot, z the height up the face. Same sources and strengths as the floor's light layer, measured in 3D so it fades up the wall
   const dt=Math.hypot(LX-x,LY-y,z-1);let b=.22+Math.pow(Math.max(0,1-dt/9.5),1.8),w=Math.max(0,1-dt/(lastTr*.8))*.1/.34;
   for(const[lx2,ly2,r,i,c,cl]of lastLs){if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0||y>cl.y1))continue;const d=Math.hypot(lx2-x,ly2-y,z-.5);if(d>=r)continue;const f=i*(1-d/r);b+=f;if(c&&c[0]==='2'&&c[4]==='1')w+=f}return[Math.min(1,b),w*.34]}
@@ -2750,7 +2779,8 @@ function supDrawPiece(p){const u=Math.max(1,Math.round(TS/16)),bx=X(SX+p.tx),by=
     y1=ya}
   {if(!p.mk){p.mk=document.createElement('canvas');p.mkx=p.mk.getContext('2d')}if(p.mk.width!==w||p.mk.height!==h){p.mk.width=w;p.mk.height=h}const m=p.mkx;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,w,h);m.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);const sv=g;
     const RM=(a,b,ww,hh,c)=>{m.fillStyle=c;m.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};p.d(RM);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(p.mk,0,0);g.globalCompositeOperation='source-over'}
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(bx)+(p.bx[0]+1)*u,Math.round(by)-u,(p.bx[2]-p.bx[0]-2)*u,2*u);ctx.drawImage(p.cv,x0,y0,wc,hc);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(bx)+(p.bx[0]+1)*u,Math.round(by)-u,(p.bx[2]-p.bx[0]-2)*u,2*u);ctx.drawImage(p.cv,x0,y0,wc,hc);ctx.restore();
+  rimLight(wx,wy,.5,x0,y0,wc,hc,()=>p.d((a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))}),{seen});ctx.save();
   if(p.lamp&&seen){// the lantern's fire lights itself
     const fl=.75+.25*Math.sin(t*7)+.1*Math.sin(t*23),Rc=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+a*u,ay+b*u,ww*u,hh*u)};ctx.globalCompositeOperation='lighter';Rc(-2,-23,4,5,`rgba(255,120,40,${(.45*fl).toFixed(2)})`);Rc(-1,-22,2,3,`rgba(255,190,90,${(.85*fl).toFixed(2)})`);Rc(-1,-21+Math.round(Math.sin(t*13)),1,1,`rgba(255,245,200,${(.9*fl).toFixed(2)})`)}
   ctx.restore()}
@@ -3071,7 +3101,8 @@ function ageStone(g,W0,H0,t,sd,cx0,hw0,keepPal){const id=g.getImageData(0,0,W0,H
     if(A[c+r*cols]===1){R=7;G=8;B=24}else if(A[c+r*cols]===2){R+=8;G+=10;B+=24}
     for(let y=0;y<t;y++)for(let x=0;x<t;x++){const px=c*t+x,py=r*t+y;if(px>=W0||py>=H0)continue;const q=(px+py*W0)*4;if(!D[q+3])continue;if(cut){D[q+3]=0;continue}D[q]=R;D[q+1]=G;D[q+2]=B}}
   g.putImageData(id,0,0)}
-function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,round=st==='fluted'||st==='clustered'||st==='cobble',
+function drawSupport(S){if(drawSupport.in)return drawSupport0(S);drawSupport0(S);drawSupport.in=1;rimLight(S.x+S.s/2,S.y+S.s-.1,(S.h||3)/2,X(S.x)-TS*.6,Y(S.y+S.s)-((S.hv||S.h||3)+S.s+1.2)*TS,(S.s+1.2)*TS,((S.hv||S.h||3)+S.s+1.6)*TS,()=>drawSupport0(S),{seen:faceSeen(S.x+S.s/2,S.y+S.s-1)});drawSupport.in=0}
+function drawSupport0(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,round=st==='fluted'||st==='clustered'||st==='cobble',
     w=Math.max(u*4,Math.round(s*TS*(s>1?(st==='timber'?.8:st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7)/u)*u),pw=round?Math.min(s>1?Math.round(s*TS*1.12):TS-u*2,Math.round(w*1.3/u)*u):s>1?Math.min(s*TS-u*2,w+u*4):Math.min(TS-u*2,Math.round(w*1.3/u)*u),
     H2=Math.round((S.hv||S.h)*TS),cx=Math.round(S.ew<0?X(S.x)+w/2:S.ew>0?X(S.x+s)-w/2:X(S.x+s/2)),base=Math.round(Y(S.y+s)-TS*.12),cw=pw+u*2,ch=H2+u*2,x0=cx-cw/2,y0=base+u-ch,ox=cw/2,yB=ch-u;
   if(x0>VW+TS||x0+cw<-TS||y0>VH+TS||base<-TS)return;
@@ -3181,7 +3212,7 @@ function drawFallen(S,SCOL,round,u){const F=S.fall,D=F.D*TS,L2=F.len*TS,B=shadeA
     ctx.fillStyle=SCOL[2];for(let q=0;q<5;q++)ctx.fillRect(Math.round(cx-wd/3+wd*.66*q/4),yb-ln-wd*.5+Math.round((((S.sd>>q)&3)-1.5)*u),u*2,u);
     ctx.fillStyle=dk;ctx.fillRect(cx-wd/2,yb-ln-wd*.5-ey*2,wd,ln+wd*.5+ey*2)}
   ctx.restore()}
-function drawColumnAt(i,j){const k=i+j*W,v=solid[k];if(v===7&&colAt&&colAt[k]>=0){const S=L1C[colAt[k]];if(i===S.x&&j===S.y+S.s-1)drawSupport(S);return}if(v!==7&&v!==4)return;const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;if(v===4&&(solid[k-1]===4||solid[k-W]===4))return;const big=v===4,cx=big?X(i+1):X(i+.5),base=big?Y(j+2)-TS*.15:yb-TS*.12,w=TS*(big?1.3:.62),H2=h*TS,a=behind(big?i+1:i+.5,big?j+2:j+1,h,big?1:.5),B=shadeAt(big?i+1:i+.5,big?j+2.2:j+1.2);
+function drawColumnAt(i,j){const k=i+j*W,v=solid[k];if(!drawColumnAt.in&&(v===7||v===4)&&!(v===7&&colAt&&colAt[k]>=0)&&!(v===4&&(solid[k-1]===4||solid[k-W]===4))){drawColumnAt.in=1;drawColumnAt(i,j);const h=wallH[k]||1.5,big=v===4;rimLight(big?i+1:i+.5,big?j+1.9:j+.9,h/2,X(i)-TS*.5,Y(j+1)-(h+1.5)*TS,(big?3:2)*TS,(h+(big?3:2.2))*TS,()=>drawColumnAt(i,j),{seen:faceSeen(big?i+1:i+.5,big?j+1:j)});drawColumnAt.in=0;return}if(v===7&&colAt&&colAt[k]>=0){const S=L1C[colAt[k]];if(i===S.x&&j===S.y+S.s-1)drawSupport(S);return}if(v!==7&&v!==4)return;const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;if(v===4&&(solid[k-1]===4||solid[k-W]===4))return;const big=v===4,cx=big?X(i+1):X(i+.5),base=big?Y(j+2)-TS*.15:yb-TS*.12,w=TS*(big?1.3:.62),H2=h*TS,a=behind(big?i+1:i+.5,big?j+2:j+1,h,big?1:.5),B=shadeAt(big?i+1:i+.5,big?j+2.2:j+1.2);
       ctx.globalAlpha=a;ctx.fillStyle='rgba(0,0,10,.45)';ctx.beginPath();ctx.ellipse(cx,base,w*.75,w*.25,0,0,6.283);ctx.fill();
       const g=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'#121230');g.addColorStop(.35,'#30336e');g.addColorStop(.6,'#24275a');g.addColorStop(1,'#0c0c24');ctx.fillStyle=g;ctx.fillRect(cx-w/2,base-H2,w,H2);
       ctx.strokeStyle='rgba(10,12,40,.6)';ctx.lineWidth=1;ctx.beginPath();for(const f of[-.25,0,.25]){ctx.moveTo(cx+w*f,base-H2+TS*.3);ctx.lineTo(cx+w*f,base-TS*.3)}ctx.stroke();
