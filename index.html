@@ -1066,12 +1066,71 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
     for(let q=0;q<n;q++){const f=q/(n-1),fade=Math.max(0,(f-.3)/.7);if(fade<=0)continue;const xa=XA(q),sx=Math.round(X(xa)),sw=Math.round(X(xa+.5))-sx,e=E(q);ctx.fillStyle=`rgba(0,0,3,${Math.min(1,fade*1.15).toFixed(3)})`;ctx.fillRect(sx,Math.round(Y(y)-e*TS-TS*1.5),sw+1,Math.round(yb-Y(y)+e*TS+TS*1.5))}
     // spores hang over the upper part of the flight
     ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<8;q++){const ph=t*.3+q*2.1,fq=.35+((q*.37)%1)*.55,px=west?base-fq*w:base+fq*w,e=Math.abs(px-base)*FLIGHT_RISE,py=y+((q*.61)%1)*h+Math.cos(ph*.7)*.3,rr=TS*(1.3+.5*Math.sin(q*1.3+t*.4)),cx=X(px+Math.sin(ph)*.4),cy=Y(py)-e*TS,g=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(200,90,160,.13)');g.addColorStop(1,'rgba(200,90,160,0)');ctx.fillStyle=g;ctx.fillRect(cx-rr,cy-rr,rr*2,rr*2)}ctx.restore()}}
-function drawJet(j,lift,R,wm,hot){const k=Math.min(1,j.d/R),sp=Math.hypot(j.vx,j.vy)||1,px=-j.vy/sp,py=j.vx/sp,wob=Math.sin(t*28+(j.w||(j.w=Math.random()*9)))*k*.28,x=X(j.x+px*wob),y=Y(j.y+py*wob)-k*k*TS*.3-lift*TS;
-  const rr=Math.max(2,Math.round((1.6+k*4.2)*wm)),fr=Math.floor(t*18+j.w*3)%6,lean=Math.max(-2,Math.min(2,Math.round(j.vx/sp*2))),spr=flameSprite(rr,fr,lean,hot,k>.75?1:0),w=spr.width/dpr,h=spr.height/dpr;
-  ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.72)*dpr)/dpr,w,h)}
+// FLAMETHROWER STREAM (visual only: the `jets` still do every hit, ignite and burn). Particles pour heat into a game-pixel buffer, a scrolling noise eats the edges so tongues
+// lick upward, and heat maps onto a warm palette. The jet leaves the nozzle on a shallow arc, sheds ragged clumps from a third of the way out, and where it comes down leaves
+// short-lived burning patches that throw up clumps and scorch the floor. Higher flame levels get wilder (surges, whip, more shedding, flares at the tip); at 7-8 the core
+// leaves the nozzle blue-white and turns warm as it breaks up. Positions are tiles: x,y the floor spot (P's convention), h the height above the floor.
+const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,img:null,key:-1,empty:true,tip:null,lift:0,tiles:[]};
+const FJ_PAL=[[80,18,12],[160,36,16],[230,88,28],[255,165,40],[255,228,92],[255,250,222]],FJ_HOT=[[120,26,14],[215,70,22],[255,160,45],[255,226,110],[255,244,196],[255,254,246]],
+  FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16;
+function fjHash(x,y){let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
+function fjN(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=fjHash(xi,yi),b=fjHash(xi+1,yi),c=fjHash(xi,yi+1),d=fjHash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.acc=FJ.sacc=FJ.on=0;FJ.tip=null;FJ.empty=true;FJ.key=-1}
+function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+(P.flame-1)*.06,T=.3,z0=FJ_Z0,vz0=22/16,gz=2*(z0+vz0*T)/(T*T),a=P.aim,ca=Math.cos(a),sa=Math.sin(a),nx=P.x+ca*13/16,ny=P.y+sa*11/16,Pp=FJ.P,Wp=FJ.W;
+  FJ.on-=dt;const on=FJ.on>0;
+  if(on){const whip=(fjN(7.7,t*4)-.5)*.4*ch;FJ.acc+=dt*240*Math.max(.6,1+ch*(fjN(5.1,t*6)-.4)*.9);
+    if(FJ.tip&&Math.random()<dt*1.6*ch)for(let b=0;b<6;b++)Wp.push({x:FJ.tip.x+rnd(-5,5)/16,y:FJ.tip.y,h:FJ.tip.h+rnd(-3,3)/16,vx:rnd(-12,12)/16,vy:0,vh:rnd(25,55)/16,age:0,life:rnd(.22,.4),r0:rnd(1.6,2.6)*wm});
+    while(FJ.acc>=1){FJ.acc--;const v=R/T*(1.04-(.34+.22*ch)*Math.random()**2),aa=a+whip+rnd(-.05,.05)*(1+1.5*ch);Pp.push({x:nx,y:ny,z:z0,vz:vz0*(1+rnd(-.1,.1)*(1+2*ch)),vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,age:0,d:0,id:Math.random()*100,o:0,land:-1,rl:.09,em:0})}}
+  else FJ.acc=0;
+  for(const p of Pp){p.age+=dt;const k=Math.min(1.3,p.d/R);
+    if(p.land<0){const sp=Math.hypot(p.vx,p.vy);p.x+=p.vx*dt;p.y+=p.vy*dt;p.d+=sp*dt;p.vz-=gz*dt;p.z+=p.vz*dt;
+      if(isSolid(Math.floor(p.x),Math.floor(p.y))){p.dead=1;for(let b=0;b<2;b++)Wp.push({x:p.x-p.vx*dt,y:p.y-p.vy*dt,h:Math.max(0,p.z),vx:rnd(-4,4)/16,vy:0,vh:rnd(20,36)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*wm});continue}
+      p.em+=dt*40*(1+.6*ch)*Math.pow(Math.max(0,k-.3),1.3);while(p.em>=1){p.em--;Wp.push({x:p.x+rnd(-1.5,1.5)*(1+ch)/16,y:p.y,h:p.z+rnd(-1,1)/16,vx:p.vx*.3+rnd(-4,4)*(1+2*ch)/16,vy:p.vy*.3,vh:rnd(20,36)*(1+.5*ch)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*rnd(.8,1.2)*(1+.1*ch)*wm})}
+      if(p.z<=0){p.z=0;p.land=p.age;p.vx*=.3;p.vy*=.3;if(!isSolid(Math.floor(p.x),Math.floor(p.y))&&!FJ.pud.some(q=>Math.abs(q.x-p.x)<3.5/16&&Math.abs(q.y-p.y)<2.5/16&&q.age<q.life*.6))FJ.pud.push({x:p.x,y:p.y,age:0,life:rnd(1,1.6),em:0})}}
+    else{const f=Math.exp(-dt*5);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt}
+    p.o=(fjN(p.id,t*7*(1+ch))-.5)*2*k*k*6*(1+1.2*ch)}
+  FJ.P=Pp.filter(p=>!p.dead&&(p.land<0||p.age-p.land<p.rl));
+  for(const q of FJ.pud){q.age+=dt;const u=q.age/q.life;q.em+=dt*36*(1+.4*ch)*(1-u);while(q.em>=1){q.em--;Wp.push({x:q.x+rnd(-3,3)/16,y:q.y+rnd(-1,1)/16,h:0,vx:rnd(-4,4)/16,vy:0,vh:rnd(26,44)/16,age:0,life:rnd(.2,.36)*(1-u*.5),r0:rnd(1.3,2.4)*wm})}
+    if(Math.random()<dt*6)FJ.sc.push({x:q.x+rnd(-3,3)/16,y:q.y+rnd(-1.5,1.5)/16,age:0,life:rnd(1.5,3)})}
+  FJ.pud=FJ.pud.filter(q=>q.age<q.life);for(const s of FJ.sc)s.age+=dt;FJ.sc=FJ.sc.filter(s=>s.age<s.life).slice(-260);
+  for(const w of Wp){w.age+=dt;w.x+=w.vx*dt;w.y+=w.vy*dt;w.h+=w.vh*dt}FJ.W=Wp.filter(w=>w.age<w.life);
+  if(on&&FJ.tip&&Math.random()<dt*22*(1+2.5*ch)){const f=(.3+Math.random()*.6)*Math.min(1,Math.hypot(FJ.tip.x-nx,FJ.tip.y-ny)/R),v=R*rnd(1.4,2.6);FJ.sp.push({x:nx+ca*R*f,y:ny+sa*R*f,h:z0*.8,vx:ca*v+rnd(-15,15)/16,vy:sa*v+rnd(-15,15)/16,vh:20/16,age:0,life:rnd(.3,.55)})}
+  for(const s of FJ.sp){s.age+=dt;const f=Math.exp(-dt*2.5);s.vx*=f;s.vy*=f;s.vh=s.vh*f+40/16*dt;s.px=s.x;s.py=s.y;s.ph=s.h;s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=s.vh*dt;if(isSolid(Math.floor(s.x),Math.floor(s.y)))s.age=s.life}FJ.sp=FJ.sp.filter(s=>s.age<s.life);
+  if(on&&FJ.tip){FJ.sacc+=dt*9*(1+ch);while(FJ.sacc>=1){FJ.sacc--;const f=rnd(-.25,.05);FJ.sm.push({x:FJ.tip.x+ca*R*f+rnd(-3,3)/16,y:FJ.tip.y+sa*R*f,h:rnd(4,9)/16,vx:ca*8/16+rnd(-4,4)/16,vh:rnd(9,16)/16,age:0,life:rnd(.9,1.4),r0:rnd(1.5,2.5)})}}
+  for(const m of FJ.sm){m.age+=dt;m.x+=m.vx*dt;m.h+=m.vh*dt}FJ.sm=FJ.sm.filter(m=>m.age<m.life);
+  let fd=-1;FJ.tip=null;for(const p of FJ.P)if(p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
+  FJ.empty=!(FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
+function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
+  if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.img=FJ.g.createImageData(w,h)}
+  const H=FJ.H,S=FJ.S,B=FJ.B;H.fill(0);S.fill(0);B.fill(0);const ch=(P.flame-1)/7,blu=Math.max(0,(P.flame-6)/2),R=flameR(),wm=.85+(P.flame-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
+  let x0=w,y0=h,x1=-1,y1=-1;FJ.lift=0;const tiles=FJ.tiles;tiles.length=0;
+  const scr=(x,y,hh)=>{const lf=L1M?l1Lift(x,y):0;if(lf>0)FJ.lift=1;return[X(x)*dpr,(Y(y)+(FJ_FOOT-hh-lf)*TS)*dpr]};
+  const stamp=(A,x,y,r,v)=>{r*=gp;if(r<.5)r=.5;const a0=Math.max(0,Math.floor(x-r)),a1=Math.min(w-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(h-1,Math.ceil(y+r)),r2=r*r;if(a0>a1||b0>b1)return;
+    if(a0<x0)x0=a0;if(a1>x1)x1=a1;if(b0<y0)y0=b0;if(b1>y1)y1=b1;for(let yy=b0;yy<=b1;yy++)for(let xx=a0;xx<=a1;xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2)A[yy*w+xx]+=v*(1-d2/r2)}};
+  const tile=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;if(tiles[tiles.length-1]!==k)tiles.push(k)};
+  for(const p of FJ.P){const k=Math.min(1.3,p.d/R),sp=Math.hypot(p.vx,p.vy)||1,[sx,sy]=scr(p.x,p.y,p.z),ox=-p.vy/sp*p.o*gp,oy=p.vx/sp*p.o*gp;let r=(.7+5.2*Math.pow(k,1.05))*wm,v=(1.25-.75*Math.min(1,k))*(1+ch*2.2*Math.max(0,1-k*2.2));
+    {const e=Math.max(0,Math.min(1,(k-.55)/.4)),sm=e*e*(3-2*e);v*=1-.72*sm;r*=1-.3*sm}if(p.land>=0)v*=1-(p.age-p.land)/p.rl;stamp(H,sx+ox,sy+oy,r,v*.55);if(blu&&p.land<0&&k<.7)stamp(B,sx+ox,sy+oy,r*.95,blu*.85*(1-k/.7));tile(p.x,p.y)}
+  for(const q of FJ.W){const u=q.age/q.life,[sx,sy]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),.62*(1-u));tile(q.x,q.y)}
+  for(const q of FJ.pud){const u=q.age/q.life,[sx,sy]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u));tile(q.x,q.y)}
+  for(const m of FJ.sm){const u=m.age/m.life,[sx,sy]=scr(m.x,m.y,m.h);stamp(S,sx,sy,m.r0+u*5,.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3))}
+  const pt=[];for(const s of FJ.sc){const[sx,sy]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0])}
+  for(const s of FJ.sp){const[sx,sy]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;pt.push([Math.round(sx),Math.round(sy),u,1]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2])}
+  for(const[a,b]of pt){if(a<0||b<0||a>=w||b>=h)continue;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
+  FJ.bb=x1<x0?null:[x0,y0,x1-x0+1,y1-y0+1];if(!FJ.bb)return;
+  const d=FJ.img.data,gain=.36*(1-.38*ch),ns=.21/gp,nv=66*(1+.5*ch)*gp,na=1+.35*ch,cx=camX*TS*dpr,cy=camY*TS*dpr,tv=t*nv,sc=[66,46,46];
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*w+x,o=i*4,bz=FJ_B4[(y&3)*4+(x&3)];let v=H[i];
+    if(v>.01){const wx=x+cx,wy=y+cy+tv,n=fjN(wx*ns,wy*ns)*.65+fjN(wx*ns*2.3+9,(y+cy+tv*1.4)*ns*2.3)*.35;v*=1-na*.5+na*n;v=1-Math.exp(-v*gain*3)}else v=0;
+    v+=bz*.1;let ci=-1;for(let q=0;q<6;q++)if(v>=FJ_THR[q])ci=q;
+    if(ci>=0){let c=pal[ci];if(blu){const b=B[i]+bz*.3;if(ci>=3&&b>.9)c=ci>=5?[225,240,255]:[170,210,255];else if(b>.4)c=ci>=4?[240,248,255]:ci>=3?[190,224,255]:ci>=2?[140,190,255]:[105,150,240]}d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}
+    else{const s=S[i]+bz*.25;if(s>.28){d[o]=sc[0];d[o+1]=sc[1];d[o+2]=sc[2];d[o+3]=s>.5?200:120}else d[o+3]=0}}
+  for(const[a,b,u,kind]of pt){if(a<0||b<0||a>=w||b>=h)continue;const o=(b*w+a)*4;
+    if(kind===0){if(H[b*w+a]>.01||d[o+3]>0)continue;if(u>.6){d[o]=230;d[o+1]=90;d[o+2]=30;d[o+3]=Math.min(255,(u-.6)*2.2*255)|0}else{d[o]=20;d[o+1]=14;d[o+2]=22;d[o+3]=Math.min(1,u*1.6)*.7*255|0}continue}
+    const c=kind===2?pal[3]:pal[(u<.4?5:u<.75?4:3)-(P.flame>=7?1:0)];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}
+  FJ.g.clearRect(0,0,w,h);FJ.g.putImageData(FJ.img,0,0,x0,y0,x1-x0+1,y1-y0+1)}
+function fjDraw(){if(FJ.empty)return;fjRender();if(!FJ.bb)return;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(FJ.cv,0,0,FJ.cv.width/dpr,FJ.cv.height/dpr);ctx.restore()}
 function drawL1RaisedFire(){// flames and burning tiles up on the turning flights, drawn at the stairs' height and over them
   for(const[x,y,w,h]of L1.grand.side)for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){const k=i+j*W;if(fire[k]>0)drawFireTile(X(i),Y(j)-l1Lift(i+.5,j+.5)*TS,k)}
-  if(jets.length){ctx.save();ctx.imageSmoothingEnabled=false;const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;for(const j of jets.slice().sort((a,b)=>b.d-a.d)){const lf=l1Lift(j.x,j.y);if(lf>0)drawJet(j,lf,R,wm,hot)}ctx.restore()}}
+  if(!FJ.empty){fjRender();if(FJ.lift)fjDraw()}}
 function l1Contact(x,y,k){// soft shadow on hall floor where it meets the stairs, their banisters and the stone under them
   const d=TS*.5,sh=(x0,y0,x1,y1,w,h)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,8,.5)');g.addColorStop(1,'rgba(0,0,8,0)');ctx.fillStyle=g;ctx.fillRect(Math.min(x0,x1),Math.min(y0,y1),w,h)};
   if(grandMask[k-W])sh(x,y,x,y+d,TS,d);if(grandMask[k+1])sh(x+TS,y,x+TS-d,y,d,TS);if(grandMask[k-1])sh(x,y,x+d,y,d,TS)}
@@ -1144,7 +1203,7 @@ function reset(){introT=0;resize();BOSSM=!!window.BOSSFORCE;L1M=BOSSM||/(^|[#&])
   mold=new Float32Array(N);spore=new Float32Array(N);fungi=[];
   slick=new Float32Array(N);sticky=new Float32Array(N);acid=new Float32Array(N);fire=new Float32Array(N);ign=new Float32Array(N);gas=new Float32Array(N);fireKind=new Uint8Array(N);
   fieldP=new Int16Array(N);fieldB=new Int16Array(N);fieldPH=new Int16Array(N);wallBugs=[];dust=[];fieldKey=-1;fieldDirty=true;
-  mites=[];bombs=[];beetles=[];cents=[];foes=[];webs=[];globs=[];pools=[];splats=[];gobs=[];prints=[];antRings=[];mother=null;evT=70;parts=[];fog=[];texts=[];rings=[];drops=[];crates=[];jets=[];siphons=[];bait=null;baitCd=0;
+  mites=[];bombs=[];beetles=[];cents=[];foes=[];webs=[];globs=[];pools=[];splats=[];gobs=[];prints=[];antRings=[];mother=null;evT=70;parts=[];fog=[];texts=[];rings=[];drops=[];crates=[];jets=[];fjReset();siphons=[];bait=null;baitCd=0;
   for(let c=0;c<G*G;c++){const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1,n=0;for(let q=0,tr=0;q<n&&tr<60;tr++){const x=x0+2+Math.floor(Math.random()*(C-5)),y=y0+2+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'fuel',v:30,life:1e9});q++}}
   if(L1M)l1Spores();
   if(!L1M){const doors=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if((x%C===0||y%C===0)&&!solid[x+y*W])doors.push([x,y]);
@@ -1755,7 +1814,7 @@ function chopTick(){// candlelit: the sword hacks through closet doors and webs,
     else if(webT&&webT[k]>.3&&!(webB[k]>0)&&(d<bd||(P.webbed>0&&d<1.1))){bd=d;tg={k,web:1,x:x+.5,y:y+.5}}}
   if(!tg&&P.webbed>0)tg={k:-1,web:1,x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5};
   if(!tg)return;
-  P.swordCd=.3;P.swordT=.24;P.swMode=.75;jets.length=0;P.swSweep=0;P.swA=Math.atan2(tg.y-P.y,tg.x-P.x);P.aim=P.swA;P.swId++;sfx('slash');
+  P.swordCd=.3;P.swordT=.24;P.swMode=.75;jets.length=0;FJ.on=0;P.swSweep=0;P.swA=Math.atan2(tg.y-P.y,tg.x-P.x);P.aim=P.swA;P.swId++;sfx('slash');
   if(P.webbed>0)P.webbed=Math.max(0,P.webbed-.4);
   const n=(chopHits.get(tg.k)||0)+1;
   if(tg.door){burst(tg.x,tg.y,8,'#8a5a32',4);shake=Math.max(shake,.1);if(n>=3){chopHits.delete(tg.k);for(const kk of[tg.k,tg.k+1])if(solid[kk]===8){solid[kk]=0;furn[kk]=0}fieldDirty=true;sfx('crack');burst(tg.x+.5,tg.y,22,'#a8743e',6);txt(tg.x+.5,tg.y-1,'SMASHED','#e8c890',15)}else{chopHits.set(tg.k,n);txt(tg.x,tg.y-.8,'×'.repeat(n),'#e8c890',12)}}
@@ -1883,7 +1942,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
     if(P.webbed>0||P.grabbed||P.fly||P.swordT>0||P.swMode>0||introT>0){P.jetT=0}
     else if(P.fuel<=0){P.jetT=0;if(!CANDLE()&&Math.random()<dt*3){sfx('sputter');parts.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(P.aim)*2,vy:Math.sin(P.aim)*2,life:.2,c:'#ff8a3a',s:.06})}}
     else{P.fuel=BOSSM||bfOn()?100:Math.max(0,P.fuel-dt*.9);if(P.fuel<=0){txt(P.x,P.y-1.2,'OUT OF FUEL','#ff5a4a',20);showBanner('OUT OF FUEL','find a fuel canister','#ff8a3a')}else if(P.fuel<20&&P.fuelWarn<=0){P.fuelWarn=4;txt(P.x,P.y-1.2,'fuel low','#ffb040',15);sfx('lowfuel')}}
-    P.fuelWarn-=dt;if(P.fuel>0&&!(P.webbed>0||P.grabbed||P.fly||P.swordT>0||P.swMode>0||introT>0))P.jetT-=dt;while(P.fuel>0&&!(P.webbed>0||P.grabbed||P.fly||P.swordT>0||P.swMode>0||introT>0)&&P.jetT<=0){P.jetT+=.035;const a=P.aim+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man:tg.manual?1:0})}
+    P.fuelWarn-=dt;if(P.fuel>0&&!(P.webbed>0||P.grabbed||P.fly||P.swordT>0||P.swMode>0||introT>0))P.jetT-=dt;while(P.fuel>0&&!(P.webbed>0||P.grabbed||P.fly||P.swordT>0||P.swMode>0||introT>0)&&P.jetT<=0){P.jetT+=.035;const a=P.aim+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man:tg.manual?1:0});FJ.on=.06}
     if(false)fog.push({x:P.x+Math.cos(P.aim)*.45,y:P.y+Math.sin(P.aim)*.45,vx:0,vy:0,life:.08,max:.08,r:.14,c:'255,150,40',fl:1})}
   else{P.jetT=0;if(il>.1)P.aim=Math.atan2(iy,ix)}
   if(AC&&flameG){flameG.gain.setTargetAtTime(tg&&P.fuel>0&&!(P.webbed>0||P.swordT>0)&&!muted&&state==='play'?.035+P.flame*.003:0,AC.currentTime,.06);flameBP.frequency.setTargetAtTime(650+P.flame*110,AC.currentTime,.1)}
@@ -1904,7 +1963,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
   P.swordCd=Math.max(0,P.swordCd-dt);P.swordT=Math.max(0,P.swordT-dt);P.swMode=Math.max(0,(P.swMode||0)-dt);
   if(P.swordCd<=0&&!(P.webbed>0)&&!(introT>0)&&state==='play'){const SR=swordR();let best=null,bd=.8+(P.sword-1)*.1;const cand=(x,y,rad)=>{const d=Math.hypot(x-P.x,y-P.y)-rad;if(d<bd){bd=d;best={x,y}}};
     for(const b of beetles)cand(b.x,b.y,.55);for(const f of foes)cand(f.x,f.y,.35);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});const dry=P.fuel<=.5;if(dry){bd=Math.max(bd,CANDLE()?(LONG()?1.95:1.15)+(P.flame-1)*.07:1.05);for(const m of mites)if(!m.dead&&!(m.climb>0))cand(m.x,m.y,m.r)}
-    if(best){let SR2=SR,arc=1.15;if(CANDLE()){if(LONG()){P.combo=(P.combo+1)%3;P.swSweep=P.combo===0?1:0;arc=1.35}else P.swSweep=0;SR2=swordR();if(P.swSweep){arc=3.2;spinPush(SR2)}}P.swordCd=CANDLE()?(LONG()?Math.max(.22,(P.swSweep?.5:.34)-(P.flame-1)*.015):Math.max(.15,.24-(P.flame-1)*.012)):dry?.36:.55;P.swordT=.24;P.swMode=.75;jets.length=0;P.swA=Math.atan2(best.y-P.y,best.x-P.x);P.swId++;sfx('slash');const A=P.swA,inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR2&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
+    if(best){let SR2=SR,arc=1.15;if(CANDLE()){if(LONG()){P.combo=(P.combo+1)%3;P.swSweep=P.combo===0?1:0;arc=1.35}else P.swSweep=0;SR2=swordR();if(P.swSweep){arc=3.2;spinPush(SR2)}}P.swordCd=CANDLE()?(LONG()?Math.max(.22,(P.swSweep?.5:.34)-(P.flame-1)*.015):Math.max(.15,.24-(P.flame-1)*.012)):dry?.36:.55;P.swordT=.24;P.swMode=.75;jets.length=0;FJ.on=0;P.swA=Math.atan2(best.y-P.y,best.x-P.x);P.swId++;sfx('slash');const A=P.swA,inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR2&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
       for(const m of mites)if(!m.dead&&(!m.fly||dry)&&!(m.climb>0)&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;killMite(m)}
       for(const b of beetles)if(inArc(b.x,b.y,.55)){hurtBeetle(b,b.state==='stun'?20:10);hit=true}
       for(const f of foes)if(inArc(f.x,f.y,.35)){hurtFoe(f,10);hit=true}
@@ -1934,6 +1993,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
     if(c.kind==='whip')grantWhip();
     else{P.armor=Math.min(P.amax,P.armor+1);charges=Math.min(MAXB,charges+2);updBtns();txt(P.x,P.y-.8,'ARMOR + BOMBS','#cfd6de',16)}}}crates=crates.filter(c=>!c.got);
   // flame stream
+  fjStep(dt);
   for(const j of jets){const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;j.d+=st;j.life-=dt;
     const tx=Math.floor(j.x),ty=Math.floor(j.y);
     if(isSolid(tx,ty)&&!(pit&&pit[tx+ty*W])&&!(j.hitF&&(solid[tx+ty*W]===2||solid[tx+ty*W]===8))){{const kk=tx+ty*W,sv=solid[kk];if(furn&&(sv===2||sv===8)&&furn[kk]!==FT.ALTAR){fheat[kk]+=1;if(fheat[kk]>=(sv===8||coverOf[kk]>=0?16:9))startBurn(kk)}else if(sv===3){fheat[kk]+=1;if(fheat[kk]>=5)blowBarrel(tx,ty)}}const ne=nestAtTile(tx,ty);if(ne)hurtNest(ne,.08);if(solid[tx+ty*W]===6){const hh=hearths.find(q=>(q.tx===tx&&q.ty===ty)||(q.tx+q.ax===tx&&q.ty+q.ay===ty));if(hh&&!hh.lit&&j.py>=hh.ty+1&&j.vy<0){hh.heat+=1;if(hh.heat>=14)lightHearth(hh)}}const pi=fidx(j.px,j.py);if(pi>=0&&j.d>flameSafe())ignite(pi,'jet');if(solid[tx+ty*W]===2||solid[tx+ty*W]===8){j.hitF=1;j.life=Math.min(j.life,.08)}else{j.life=0;continue}}
@@ -2080,11 +2140,8 @@ function drawFireOverWalls(i0,i1,j0,j1){const wl=v=>v===1||v===6||v===4||v===7||
     const slab=solid[k-W]===6?Math.max(1,Math.round(TS/16))*4:0;ctx.save();ctx.beginPath();ctx.rect(x-TS*1.5,y-TS*2.5,TS*4,TS*2.5+slab);ctx.clip();
     ctx.globalCompositeOperation='lighter';const fl=.8+.2*Math.sin(t*13+k)+Math.random()*.1,cx=x+TS*.5,g=ctx.createRadialGradient(cx,y+TS*.3,0,cx,y+TS*.3,TS*1.9);g.addColorStop(0,`rgba(255,140,50,${(.32*fade*fl).toFixed(3)})`);g.addColorStop(.5,`rgba(255,120,40,${(.12*fade*fl).toFixed(3)})`);g.addColorStop(1,'rgba(255,110,40,0)');ctx.fillStyle=g;ctx.fillRect(x-TS*1.5,y-TS*2.5,TS*4,TS*2.5);
     ctx.globalCompositeOperation='source-over';drawFireTile(x,y,k);ctx.restore()}
-  if(jets.length){const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;ctx.save();ctx.imageSmoothingEnabled=false;
-    for(const jt of jets){const tx=Math.floor(jt.x),ty=Math.floor(jt.y);if(ty<1||tx<i0||tx>i1||ty<j0||ty>j1)continue;const kk=tx+ty*W;if(solid[kk]||!wl(solid[kk-W]))continue;const k=Math.min(1,jt.d/R),sp=Math.hypot(jt.vx,jt.vy)||1,px=-jt.vy/sp,py=jt.vx/sp,wob=Math.sin(t*28+(jt.w||0))*k*.28,x=X(jt.x+px*wob),y=Y(jt.y+py*wob)-k*k*TS*.3;
-      const rr=Math.max(2,Math.round((1.6+k*4.2)*wm)),fr=Math.floor(t*18+(jt.w||0)*3)%6,lean=Math.max(-2,Math.min(2,Math.round(jt.vx/sp*2))),spr=flameSprite(rr,fr,lean,hot,k>.75?1:0),w=spr.width/dpr,h=spr.height/dpr,wy=Y(ty);
-      ctx.save();ctx.beginPath();ctx.rect(x-w,wy-TS*2.5,w*2,TS*2.5+(solid[kk-W]===6?Math.max(1,Math.round(TS/16))*4:0));ctx.clip();ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.72)*dpr)/dpr,w,h);ctx.restore()}
-    ctx.restore()}}
+  if(!FJ.empty){fjRender();if(FJ.bb){const seen=new Set();for(const kk of FJ.tiles){if(seen.has(kk))continue;seen.add(kk);const tx=kk%W,ty=(kk/W)|0;if(ty<1||tx<i0||tx>i1||ty<j0||ty>j1||solid[kk]||!wl(solid[kk-W])||!faceSeen(tx+.5,ty))continue;
+    const x=X(tx),wy=Y(ty);ctx.save();ctx.beginPath();ctx.rect(x-TS*1.5,wy-TS*2.5,TS*4,TS*2.5+(solid[kk-W]===6?Math.max(1,Math.round(TS/16))*4:0));ctx.clip();fjDraw();ctx.restore()}}}}
 // WEBS: strands drawn as pixel art into a low-res buffer (1 px = 1 game pixel). Touching web tiles form patches: orb webs sit at hubs (corners first), loose tangles fill the rest.
 // Strands fade in as webT grows, catch light (glint slides to the point nearest each light), tremble under spiders / a stuck player, billow with heat, and burn along their length.
 let webWall=null;let WEB={walls:[],str:null,had:null,chk:0,cv:null,cx:null,img:null,buf:null};
@@ -2484,9 +2541,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   drawGlints(vis);
   ctx.save();ctx.translate(shx,shy);drawWaterGlint(i0,i1,j0,j1);drawPitDark(i0,i1,j0,j1);
   // flame stream
-  if(jets.length){ctx.save();ctx.imageSmoothingEnabled=false;const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;
-    const js=jets.slice().sort((a,b)=>b.d-a.d);for(const j of js){if(L1M&&l1Lift(j.x,j.y)>0)continue;drawJet(j,0,R,wm,hot)}
-    ctx.restore()}
+  fjDraw();
   for(const b of booms){const p=b.t/.8,r=TS*(.5+2.3*(1-Math.pow(1-Math.min(1,b.t/.35),3))),x=X(b.x),y=Y(b.y);ctx.save();ctx.globalCompositeOperation='lighter';
     const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,255,235,${Math.max(0,1-p*2.2)})`);g.addColorStop(.35,`rgba(255,200,80,${Math.max(0,.9-p*1.4)})`);g.addColorStop(.7,`rgba(255,90,20,${Math.max(0,.6-p)})`);g.addColorStop(1,'rgba(120,20,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.restore()}
   if(P.shield>0){const px=X(P.x),py=Y(P.y),RR=TS*1.5,u=Math.max(1,Math.round(TS/16)),fade=Math.min(1,P.shield/.5),blink=P.shield<Math.min(2.5,(P.shMax||12)*.3)&&Math.floor(t*8)%2;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -2584,8 +2639,8 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
   if(BF)drawBossBody(1);
   if(P.grabbed||P.fly){const z=(P.z||0)*TS,px=X(P.x),py=Y(P.y);ctx.fillStyle=`rgba(0,0,0,${(.45/(1+(P.z||0))).toFixed(2)})`;ctx.beginPath();ctx.ellipse(px,py,TS*.35,TS*.14,0,0,6.283);ctx.fill();ctx.save();ctx.translate(px,py-z-TS*.3);ctx.rotate(P.fly?P.spin:Math.sin(t*20)*.15);ctx.translate(-px,-py+TS*.3);drawPlayerLit();ctx.restore()}
   // your flame stream reads over the boss: where it crosses the body, draw it again on top
-  if(BF&&jets.length){const c=cents.find(q=>q.queen&&!q.dead);if(c&&!c.segs.every(q=>q.hidden)){const rr=TS*SEGR*(c.sz||1)*1.15;ctx.save();ctx.beginPath();for(const sg of c.segs){if(sg.hidden)continue;const x=X(sg.x),y=Y(sg.y);ctx.moveTo(x+rr,y);ctx.ellipse(x,y,rr,rr,0,0,6.283)}ctx.clip();ctx.imageSmoothingEnabled=false;
-    const R=flameR(),wm=.85+(P.flame-1)*.06,hot=P.flame>=7;for(const j of jets.slice().sort((a,b)=>b.d-a.d))drawJet(j,0,R,wm,hot);ctx.restore()}}
+  if(BF&&!FJ.empty){const c=cents.find(q=>q.queen&&!q.dead);if(c&&!c.segs.every(q=>q.hidden)){const rr=TS*SEGR*(c.sz||1)*1.15;ctx.save();ctx.beginPath();for(const sg of c.segs){if(sg.hidden)continue;const x=X(sg.x),y=Y(sg.y);ctx.moveTo(x+rr,y);ctx.ellipse(x,y,rr,rr,0,0,6.283)}ctx.clip();ctx.imageSmoothingEnabled=false;
+    fjDraw();ctx.restore()}}
   if(BF&&P.swordT>0)drawSwordFx();
   if(BF)drawBossAir(vis);if(chands.length)drawChandAir(chands,vis,Math.max(1,Math.round(TS/16)));
   if(L1M&&drawL1Flights.front)for(const f of drawL1Flights.front)if(P.x>f.x0-.5&&P.x<f.x1+.5&&P.y>f.y0-.5&&P.y<f.y1){const near=f.pts.filter(([x])=>Math.abs(x-P.x)<1.3);if(near.length>1)drawRail(near,false)}
@@ -3283,7 +3338,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   if(salt.life>0)add(salt.x,salt.y,2.6,.3*Math.min(1,salt.life/2),'240,235,225');
   {const ca=Math.cos(P.aim),sa=Math.sin(P.aim);if(P.pose==='carry'){const sd=P.face===2?-1:1;LX=P.x+sd*.45+rnd(-.05,.05);LY=P.y-1.25+rnd(-.05,.05)}else{LX=P.x+ca*.75+rnd(-.05,.05);LY=P.y+sa*.75-.3+rnd(-.05,.05)}if(isSolid(Math.floor(LX),Math.floor(LY))){LX=P.x;LY=P.y}}
   const LYF=LY,PLIFT=L1M?l1Lift(P.x,P.y):0;LY-=PLIFT;
-  const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else add(LX,LY,(firing?3.6:2.4)+Math.random()*(firing?1:.4),firing?.85:.55,'255,140,50');// small lights (torches, glows) only count when the player can see the source itself: a torch on the far face of a wall stays dark
+  const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else add(LX,LY,(firing?3.6:2.4)+Math.random()*(firing?1:.4),firing?.85:.55,'255,140,50');if(!CANDLE()&&FJ.tip&&!isSolid(Math.floor(FJ.tip.x),Math.floor(FJ.tip.y)))add(FJ.tip.x,FJ.tip.y,2.2+Math.random()*.6,.5+.1*(P.flame-1)/7,'255,140,50');// small lights (torches, glows) only count when the player can see the source itself: a torch on the far face of a wall stays dark
   for(let q=Ls.length-1;q>=0;q--){const l=Ls[q];if(l[2]>=4)continue;const dx=P.x-l[0],dy=P.y-l[1],d=Math.hypot(dx,dy)||1,m=Math.min(.6,d)/d;if(!sightClr(P.x,P.y,l[0]+dx*m,l[1]+dy*m))Ls.splice(q,1)}
   lastLs=Ls;const tr=CANDLE()?candleR()+Math.sin(t*7)*.12+Math.sin(t*17)*.08+(Math.random()-.5)*.15:12.5+(firing?1.6+Math.random()*.6:0)+Math.sin(t*11)*.3+Math.sin(t*27)*.2+(Math.random()-.5)*.6,px=X(LX)+shx,py=Y(LY)+shy;lastTr=tr;
   lx.setTransform(dpr,0,0,dpr,0,0);lx.globalCompositeOperation='source-over';{const g0=lx.createLinearGradient(0,0,0,VH);g0.addColorStop(0,'rgba(2,6,24,.86)');g0.addColorStop(.5,'rgba(2,0,8,.93)');g0.addColorStop(1,'rgba(0,0,0,.96)');lx.fillStyle=g0}lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
