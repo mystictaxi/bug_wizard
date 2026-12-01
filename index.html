@@ -1001,7 +1001,7 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={
       for(const o of cand){const g=offs.indexOf(Math.round(Math.abs(o.c-ax)));let kind=o.orn?'roundel':o.outer?'window':null;
         // the room's kind for this pair, or the next one down that leaves a tile of wall either side in its share
         for(let q=0;q<ks.length&&!kind;q++){const kk=ks[(k0+g+q)%ks.length];if(KW[kk]+1<=o.share)kind=kk}if(!kind)continue;
-        const big=kind==='painting'&&r.g==='arena'&&o.share>=6.5,w=big?5:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
+        if(kind==='window'&&o.share<5)continue;const big=kind==='painting'&&r.g==='arena'&&o.share>=6.5,w=kind==='window'?4:big?5:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
         if(i0<o.t0||i1>o.t1)continue;let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;
         const v=(g*7+r.i*3)%4,d={kind,x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
         for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}
@@ -1028,6 +1028,13 @@ function drawDeco(d,i,x,top,yb){const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,c
   const paint=()=>ctx.drawImage(T,0,0,c.width,c.height,ox,oy,c.width,c.height);paint();
   // and like every prop: rimLight, as one shape: a rim on the edges facing the light, a silhouette when backlit. Openings cut into the wall are the wall: no rim
   if(!cut)rimLight(cx,wy+.05,d.zm||2,ox,oy,c.width,c.height,paint,{seen:true});
+  if(d.kind==='window'&&d.panes&&!hid){// dark old glass catches the flame: each pane where the light would mirror toward you, broken up pane by pane
+    const Lt=[[LX,LY,jets.length?1:.55]];for(const l of lastLs)if(l[4]&&l[4][0]==='2'&&l[4][4]==='1'&&l[3]>.2&&l[2]>1.2&&l[1]>wy-.2)Lt.push([l[0],l[1],Math.min(1,l[3])]);const x0=ox+4*u;ctx.globalCompositeOperation='lighter';
+    d.panes.forEach(([px,pz,pw,ph],n)=>{const wx=d.x+(px+pw/2)/16;let a=0,gx=0;for(const[lx,ly,s]of Lt){const D=Math.hypot(lx-wx,ly-wy);if(D>9||ly<wy-.2)continue;const g=Math.exp(-(((lx-wx)/(.35+D*.1))**2))*s*(1-D/9);if(g>a){a=g;gx=lx-wx}}
+      const wav=Math.sin(n*12.9898)*43758.5453%1,wob=Math.max(0,Math.abs(wav)*1.6-.5)*(.8+.2*Math.sin(t*.9+n)),A=Math.min(.55,a*wob*.7);if(A<.03)return;/* old wavy glass: only some panes catch it */const X0=Math.round(x0+px*u),Y0=Math.round(yb-(pz+ph)*u);
+      ctx.fillStyle=`rgba(255,160,80,${(A*.35).toFixed(3)})`;ctx.fillRect(X0+u,Y0,Math.round((pw-1)*u),Math.round((ph-1)*u));
+      const sx=Math.max(1,Math.min(pw-2,Math.round(pw/2+gx*3)));ctx.fillStyle=`rgba(255,210,140,${A.toFixed(3)})`;ctx.fillRect(X0+sx*u,Y0+u,u,u);ctx.fillRect(X0+(sx-1)*u,Y0+2*u,u,u);ctx.fillStyle=`rgba(255,190,110,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+(sx-1)*u,Y0+3*u,u,u)});/* a short streak */
+    ctx.globalCompositeOperation='source-over'}
   if(d.kind==='sconce'&&d.lit){const x0=ox+4*u,a=4,z=24;ctx.globalCompositeOperation='lighter';// the flame isn't aged or tinted: it's the light
     ctx.fillStyle='#ffb060';ctx.fillRect(Math.round(x0+(a+8)*u),Math.round(yb-(z+15)*u),4*u,u);
     for(let q=0;q<4;q++){const hgt=5+Math.round(2.5*Math.sin(t*9+q*1.9))+(q===1||q===2?3:0),xx=a+8+q;for(let r=0;r<hgt;r++){const k=r/hgt;ctx.fillStyle=`rgba(${k<.35?'255,235,160':k<.7?'255,150,50':'220,70,30'},${(.9-k*.55).toFixed(2)})`;ctx.fillRect(Math.round(x0+(xx+Math.sin(t*11+q+r*.7)*.7)*u),Math.round(yb-(z+15+r)*u),u,u)}}}
@@ -1040,23 +1047,37 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
   if(!WALLT)buildWallTex();const wallPat=(()=>{const p=ctx.createPattern(WALLT,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,x0-d.x*16*u,yb-(d.y+1)*16*u]))}catch(e){}return p})();// the wall's own masonry, lined up with the wall
   // cloth hangs from zt in columns; each column's hem is cut by the shape (swallowtail) plus ragged bites that deepen with the rot
   const cloth=(a,zt,w,len,cl,notch)=>{for(let q=0;q<w;q++){const cut=Math.max(0,notch-Math.abs(q-(w-1)/2)*notch/2.5|0)+Math.floor(hs(q+7)*(1+rot*1.4));R(a+q,zt-len+cut,1,len-cut,sc(cl,q%3===1?.72:q%3===2?1.08:1))}};
-  if(d.kind==='window'){// a narrow pointed lancet cut straight through the wall, seen square on: no frame of its own, the wall's own courses carry on into
-    // the reveal. Three plain orders step back to the glass, both jambs alike, each deeper order darker, the soffits darkest; at the bottom the
-    // reveal's floor, the sill, seen from above as a flat band the width of the opening
-    const C=24,zb0=22,S=5,zb=zb0+S,zs=Math.min(topZ-34,74),pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,O=[15,11,8,6];
-    const band=(z,x0u,x1u,dark)=>{if(x1u<=x0u)return;const X0=Math.round(x0+(C+x0u)*u),Y0=Math.round(yb-(z+1)*u),Wd=Math.max(1,Math.round((x1u-x0u)*u));ctx.fillStyle=wallPat;ctx.fillRect(X0,Y0,Wd,u);ctx.fillStyle=dark<0?`rgba(120,136,210,${(-dark).toFixed(3)})`:`rgba(0,1,8,${dark.toFixed(3)})`;ctx.fillRect(X0,Y0,Wd,u)};// dark<0: a face turned up to the light
-    for(let z=zb;z<zs+O[0]*1.74+1;z++){const e=O.map(h=>pa(h,z));if(e[0]<0)continue;const soff=z>zs+1;
-      for(let k=0;k<3;k++){if(e[k]<0)break;const inn=Math.max(0,e[k+1]),dk=soff?.45+k*.1:.12+k*.14;band(z,-e[k],-inn,dk);band(z,inn,e[k],dk);
-        ctx.fillStyle='rgba(0,0,6,.55)';ctx.fillRect(Math.round(x0+(C-e[k])*u),Math.round(yb-(z+1)*u),u,u);ctx.fillRect(Math.round(x0+(C+e[k]-1)*u),Math.round(yb-(z+1)*u),u,u)}
-      if(e[3]>0){const f=(z-zb)/(zs-zb+10);ctx.fillStyle=`rgb(${12+f*10|0},${16+f*12|0},${36+f*22|0})`;ctx.fillRect(Math.round(x0+(C-e[3])*u),Math.round(yb-(z+1)*u),Math.round(e[3]*2*u),u)}}// the light: just night
-    for(let z=zb;z<zs+8;z+=11)R(C-6,z,12,1,'#020206');R(C-.5,zb,1,zs+9-zb,'#020206');// plain iron bars
-    R(C-6,zs+2,12,7,'rgba(0,0,6,.5)');// the arch's shadow down the glass
-    if(rot>=2)for(let q=0;q<1+rot;q++)R(C-5+Math.floor(hs(q)*9),zb+2+Math.floor(hs(q+5)*(zs-zb-4)),2,2,'#010103');
-    // the reveal's floor, inside the opening: you look down onto it, narrowing order by order back to the glass
-    for(let z=zb0;z<zb;z++){const k=Math.min(3,Math.floor((z-zb0)/S*4));band(z,-O[k],O[k],-.1+k*.12)}
-    // the sill stone projecting out from the wall face below the opening: its top (3 px deep) seen from above, its front face, its shadow on the wall
-    R(C-O[0]-3,zb0-3,O[0]*2+6,3,'rgba(150,165,230,.16)');for(let z=zb0-3;z<zb0;z++)band(z,-O[0]-3,O[0]+3,-.16);R(C-O[0]-3,zb0-1,O[0]*2+6,1,'rgba(150,165,230,.12)');
-    for(let z=zb0-6;z<zb0-3;z++)band(z,-O[0]-3,O[0]+3,.45);R(C-O[0]-3,zb0-8,O[0]*2+6,2,'rgba(0,0,8,.4)')}
+  if(d.kind==='window'){// a tall pointed recess cut deep into the wall (4 or 6 tiles across: the walls' ashlar is 2 tiles a block), seen square on.
+    // At its back the window: two tall narrow lights with cusped heads, a heavy mullion between them, a quatrefoil above, a low transom; dark smoked
+    // glass in leaded panes (glints from the flame are added live, see drawDeco; panes recorded in d.panes). The recess floor shows from above
+    // inside, the sill stone projects below. All of it the wall's own stone.
+    const Wd=d.w*16,C=Wd/2,big6=d.w>=6,zb0=16,S=5,zb=zb0+S,eW=C-3,eRise=eW*1.3,eTop=topZ-3,zsE=eTop-eRise,ec=(eRise*eRise-eW*eW)/(2*eW),
+      emb=z=>{if(z<zb0)return -1;if(z<=zsE)return eW;const dz=z-zsE,x=-ec+Math.sqrt(Math.max(0,(eW+ec)**2-dz*dz));return x>0?x:-1},
+      mw=6,lw=(2*eW-10-mw)/2,lc=mw/2+lw/2,lh=lw/2,zl=zsE,lr=lh*1.5,lcc=(lr*lr-lh*lh)/(2*lh),
+      inLight=(x,z)=>{const dx=Math.abs(Math.abs(x)-lc);if(z<zb||dx>lh)return false;if(z<=zl)return true;const dz=z-zl;if(dx>-lcc+Math.sqrt(Math.max(0,(lh+lcc)**2-dz*dz)))return false;
+        return !(Math.hypot(dx-lh,dz-lr*.42)<lh*.55)},// cusps nip the head into a trefoil
+      qR=Math.min(11,eW*.34),qz=zl+lr+qR-3,inQuat=(x,z)=>{const pz=z+.5-qz;if(Math.hypot(x,pz)>qR)return false;return[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>Math.hypot(x-a*qR*.45,pz-b*qR*.45)<qR*.55)},
+      trZ=zb+Math.round((zl-zb)*.3),glass=(x,z)=>(inLight(x+.5,z)&&z!==trZ&&z!==trZ+1)||inQuat(x+.5,z);
+    const band=(z,x0u,x1u,dark)=>{if(x1u<=x0u)return;const X0=Math.round(x0+(C+x0u)*u),Y0=Math.round(yb-(z+1)*u),W2=Math.max(1,Math.round((x1u-x0u)*u));ctx.fillStyle=wallPat;ctx.fillRect(X0,Y0,W2,u);ctx.fillStyle=dark<0?`rgba(120,136,210,${(-dark).toFixed(3)})`:`rgba(0,1,8,${dark.toFixed(3)})`;ctx.fillRect(X0,Y0,W2,u)};// dark<0: a face turned up to the light
+    const px=(x,z,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)};
+    d.panes=[];const pw=Math.ceil(lw/3),ph=9;
+    for(let z=zb0;z<=eTop+1;z++){const e=emb(z);if(e<0)continue;
+      for(let q=Math.floor(-e);q<Math.ceil(e);q++){const x=q;
+        if(z>=zb&&glass(x,z)){const f=(z-zb)/(qz+qR-zb),lx2=Math.abs(x+.5)-mw/2,pan=((Math.floor(lx2/pw)*7+Math.floor((z-zb)/ph)*13+(x<0?3:0))%5)/5,lead=(Math.floor(lx2)%pw===0)||((z-zb)%ph===0);
+          ctx.fillStyle=lead?'#040506':`rgb(${9+pan*4|0},${13+pan*4+f*4|0},${17+pan*5+f*10|0})`;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)}
+        else{const edge=e-Math.abs(x+.5)<3;band(z,x,x+1,z<zb?-.1+Math.min(2,Math.floor((z-zb0)/S*3))*.12:edge?.55:.28)}}// the recess: its sides darkest, its back (the window's stone) a little lit
+      if(z>=zb0){px(-e,z,'rgba(150,165,230,.3)');px(e-1,z,'rgba(150,165,230,.3)');if(z>zsE&&Math.floor(z)%5===0){px(-e+1,z,'rgba(0,0,6,.5)');px(e-2,z,'rgba(0,0,6,.5)')}}}// the arris of the recess and its voussoir joints
+    // the mullion and the light openings: chamfered edges that catch a line of light, a dark arris inside each light
+    for(let z=zb;z<qz+qR+1;z++)for(let x=-C;x<C;x++){const g=glass(x,z);if(!g)continue;if(!glass(x-1,z))px(x-1,z,'rgba(150,165,230,.32)');if(!glass(x+1,z))px(x+1,z,'rgba(0,0,6,.6)');if(!glass(x,z+1))px(x,z+1,'rgba(0,0,6,.5)')}
+    for(let z=zb;z<zl+lr;z+=ph)for(const sd of[-1,1])for(let x=0;x<lw;x+=pw){const X=sd<0?-mw/2-lw+x:mw/2+x;let n=0;for(let b=0;b<ph;b++)for(let a=0;a<pw;a++)if(glass(X+a,z+b))n++;if(n>=pw*ph/2)d.panes.push([C+X,z,pw,ph])}
+    for(let z=qz-qR;z<qz+qR;z+=6)for(let x=-qR;x<qR;x+=6){let n=0;for(let b=0;b<6;b++)for(let a=0;a<6;a++)if(inQuat(x+a+.5,z+b))n++;if(n>=18)d.panes.push([C+x,z,6,6])}
+    // the moon behind: a faint cold sheen down the glass, brightest at the top
+    for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${(.05+f*.12).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
+    if(rot>=2)for(let q=0;q<1+rot;q++){const p=d.panes[Math.floor(hs(q)*d.panes.length)];if(p)R(p[0]+1,p[1]+1,p[2]-1,p[3]-1,'#010102')}// broken panes
+    // the sill stone projecting out below the recess: its top seen from above, its front face, its shadow on the wall; moss with the rot
+    R(C-eW-2,zb0-3,eW*2+4,3,'rgba(150,165,230,.16)');for(let z=zb0-3;z<zb0;z++)band(z,-eW-2,eW+2,-.16);
+    for(let z=zb0-6;z<zb0-3;z++)band(z,-eW-2,eW+2,.45);R(C-eW-2,zb0-8,eW*2+4,2,'rgba(0,0,8,.4)');
+    if(rot>=1)for(let q=0;q<6+rot*5;q++)R(C-eW-1+Math.floor(hs(q+60)*(eW*2+2)),zb0-3+Math.floor(hs(q+70)*3),1+(q%2),1,`rgba(60,80,40,${(.35+rot*.1).toFixed(2)})`)}
   else if(d.kind==='niche'){// a niche cut deep into the wall under a plain pointed head: a shelf you look down onto, and on it an urn, a worn saint, or nothing
     const C=16,zb=22,zs=zb+18,O=[10,7],pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,ST=[40,46,96];
     const row=(z,x0u,x1u,col)=>{if(x1u>x0u){ctx.fillStyle=col;ctx.fillRect(Math.round(x0+(C+x0u)*u),Math.round(yb-(z+1)*u),Math.max(1,Math.round((x1u-x0u)*u)),u)}};
@@ -3671,6 +3692,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   if(BF){const bn=BF.n;if(BF.state==='build'&&bn){const k=Math.min(1,BF.buildT/BOSS_BUILD);add(bn.fx,bn.fy,2+k*5,.25+k*.5,'255,110,70',null)}if(BF.cine&&bn){add(bn.fx,bn.fy,7.5,.9,'255,120,80');const bc=cents.find(q=>q.queen&&!q.dead);if(bc)add(bc.segs[0].x,bc.segs[0].y,5,.7,'255,150,100')}
   for(const ch of BF.chand){const f=ch.litF==null?1:ch.litF;if(ch.state!=='down')add(ch.x,ch.y,5+5*f,.45+.4*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}for(const sc of BF.sacs)if(!sc.gone)add(sc.x,sc.y-.3,sc.burn>0?2:1.6,sc.burn>0?.5:.22,sc.burn>0?'255,140,50':'200,215,170')}
   for(const ch of chands){const f=ch.litF;if(ch.state!=='down')add(ch.x,ch.y,5+5*f,.45+.4*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}
+  for(const d of decor)if(d.kind==='window'){const CR=cellRect(d.room);add(d.x+d.w/2,d.y+1+d.w*.4,2.2+d.w*.45,.12,'110,140,210',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}// moonlight, faint and cold
   for(const d of decor)if(d.lit){const c=d.room,CR=cellRect(c);add(d.x+d.w/2,d.y+1.4,3+Math.sin(t*9+d.x)*.2,.32,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');
   for(const hh of hearths)if(hh.lit){const c=cellOf[Math.floor(hh.x)+Math.floor(hh.y)*W],CR=cellRect(c),cx0=CR[0],cy0=CR[1],hN=wallH[Math.floor(hh.x)+cy0*W]||4;add(hh.x,hh.y,10.5+Math.sin(t*7+hh.tx)*.4+Math.sin(t*17)*.2,.9,'255,150,70',{x0:cx0,y0:cy0,x1:CR[2],y1:CR[3],hN})}
