@@ -532,7 +532,7 @@ function drawBossBody(pass){const c=cents.find(q=>q.queen&&!q.dead);if(!c)return
     if(c.flash>0&&s.flesh){ctx.fillStyle='rgba(255,170,200,.35)';ctx.beginPath();ctx.ellipse(cx,cy,Rr*.62,Rr*.56,a,0,6.283);ctx.fill()}
     if(dep>0){ctx.fillStyle=`rgba(2,1,6,${Math.min(1,dep*1.15).toFixed(2)})`;ctx.beginPath();ctx.ellipse(cx,cy,Rr*1.1,Rr*1.05,0,0,6.283);ctx.fill();ctx.restore()}}
   ctx.restore()}
-function bfSees(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay);if(d>22)return false;const n=Math.ceil(d*3);for(let q=1;q<n;q++){const x=Math.floor(ax+(bx-ax)*q/n),y=Math.floor(ay+(by-ay)*q/n),k=x+y*W;if(isWall(x,y)||furn[k]===FT.TIPPED||solid[k]===7)return false}return true}
+function bfSees(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay);const n=Math.ceil(d*3);for(let q=1;q<n;q++){const x=Math.floor(ax+(bx-ax)*q/n),y=Math.floor(ay+(by-ay)*q/n);if(isWall(x,y))return false}return true}
 function crashTable(c,x,y){if(c.crashCd>0)return;c.crashCd=.45;const k=x+y*W,cx0=furn[k-1]===FT.STABLE&&x>0?x-1:x,h=c.segs[0],east=h.x<cx0+1,tc=east?cx0+1:cx0;
   for(let r=y-1;r<=y+1;r++)for(const xx of[cx0,cx0+1])if(furn[xx+r*W]===FT.STABLE){const kk=xx+r*W;solid[kk]=0;furn[kk]=0;for(let q=0;q<8;q++){const a=Math.random()*6.283,sp=rnd(2,6);debris.push({x:xx+.5,y:r+.5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.3,vz:rnd(3,8),life:rnd(.8,1.4),s:rnd(.08,.18),c:Math.random()<.5?'#5a6078':'#3a3f58',spin:rnd(0,6)})}}
   for(const r of[y-3,y-2,y+2,y+3])if(furn[cx0+r*W]===FT.STABLE&&furn[cx0+1+r*W]===FT.STABLE){const o=tc===cx0?cx0+1:cx0;solid[o+r*W]=0;furn[o+r*W]=0;furn[tc+r*W]=FT.TIPPED;fdir[tc+r*W]=east?1:3;burst(tc+.5,r+.5,6,'#7a5a34',3)}
@@ -1518,7 +1518,8 @@ function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&L
 let barC=[],recruitT=0;const ZONE_HUSH=60,ZONE_WAVES=5,BREW=3.5,WAKE_R=3.4,key=(x,y)=>x+y*128,SEGR=.95,SPACE=1.5,CENT_START=12,ZONE_R=7;
 function newSeg(x,y,born){return{x,y,tx:Math.floor(x),ty:Math.floor(y),a:0,armor:3,flesh:false,det:-1,born:born==null?-9:born,hidden:true}}
 function onCent(x,y){for(const c of cents)if(c.tiles&&c.tiles.has(key(x,y)))return true;return false}
-function pushCent(o,r,isP){for(const c of cents){const boss=isP&&BOSSM&&c.queen;for(let i=boss?0:1;i<c.segs.length;i++){const s=c.segs[i];if(s.hidden)continue;const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy),m=(SEGR*(c.sz||1))*(boss?1.02:.92)+r;if(d<m&&d>1e-4){const nx=s.x+dx/d*m,ny=s.y+dy/d*m;if(!isP||!isSolid(Math.floor(nx),Math.floor(ny))){o.x=nx;o.y=ny}else if(!isSolid(Math.floor(nx),Math.floor(o.y)))o.x=nx;else if(!isSolid(Math.floor(o.x),Math.floor(ny)))o.y=ny;
+function pushCent(o,r,isP){for(const c of cents){const boss=isP&&BOSSM&&c.queen;for(let i=boss?0:1;i<c.segs.length;i++){const s=c.segs[i];if(s.hidden)continue;const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy),m=(SEGR*(c.sz||1))*(boss?1.02:.92)+r;if(d<m&&d>1e-4){const nx=s.x+dx/d*m,ny=s.y+dy/d*m;if(!isP){o.x=nx;o.y=ny}else{// slide out in small steps so a big push can never carry you through a wall
+      const ex=nx-o.x,ey=ny-o.y,st=Math.max(1,Math.ceil(Math.hypot(ex,ey)/.1));for(let q=0;q<st;q++){const px=o.x+ex/st,py=o.y+ey/st;if(!isSolid(Math.floor(px),Math.floor(py))){o.x=px;o.y=py}else if(!isSolid(Math.floor(px),Math.floor(o.y)))o.x=px;else if(!isSolid(Math.floor(o.x),Math.floor(py)))o.y=py;else break}}
     if(boss&&!(c.stunT>0)&&(P.knockCd||0)<=0){P.knockCd=.3;P.vx+=dx/d*8;P.vy+=dy/d*8;shake=Math.max(shake,.15);sfx('thud')}}}}}
 function centTiles(c){const set=new Set();for(const s of c.segs){if(s.hidden)continue;const x0=Math.floor(s.x),y0=Math.floor(s.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=x0+a,y=y0+b;if(Math.hypot(x+.5-s.x,y+.5-s.y)<(SEGR*(c.sz||1))+.2)set.add(key(x,y))}}return set}
 function region(c){const occ=c.tiles,px=tileX(P.x),py=tileY(P.y),s=key(px,py);if(occ.has(s))return null;const seen=new Set([s]),q=[[px,py]];let touch=false;
@@ -1549,7 +1550,7 @@ function steerCent(c,dt,slow){const isSolid=BOSSM&&c.queen?(x,y)=>{if(x<0||y<0||
   const mv=Math.hypot(h.x-ox,h.y-oy);if(mv<spd*dt*.45){c.stuckT+=dt;if(c.stuckT>.3){let bestA=c.heading+Math.PI,bestD=-1;for(let k=0;k<12;k++){const a=k*.5236;let d=0;while(d<6&&!isSolid(Math.floor(h.x+Math.cos(a)*(d+1)),Math.floor(h.y+Math.sin(a)*(d+1))))d++;if(d>bestD){bestD=d;bestA=a}}c.heading=bestA;c.unstick=1.2;c.dir*=-1;c.stuckT=0}}else c.stuckT=0;
   if(mv>.01)c.trail.push({x:h.x,y:h.y});c.paintT-=dt;if(c.paintT<=0){c.paintT=.25;const k=fidx(h.x,h.y);if(k>=0&&!solid[k])slick[k]=Math.min(1.3,slick[k]+.12)}}
 function centGrow(c){const h=c.segs[0];c.segs.splice(1,0,newSeg(h.x,h.y,t));c.segs[1].hidden=false}
-function recoil(c){if(c.recoil<=0)txt(c.segs[0].x,c.segs[0].y-1.2,'RECOILS','#ffffff',15);c.recoil=3.6;c.trapped=false;c.region=null}
+function recoil(c){if(BOSSM&&c.queen)return;if(c.recoil<=0)txt(c.segs[0].x,c.segs[0].y-1.2,'RECOILS','#ffffff',15);c.recoil=3.6;c.trapped=false;c.region=null}
 
 function onBeat(){pulse=1;
   for(const b of beetles){
