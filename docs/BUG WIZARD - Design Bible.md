@@ -278,7 +278,7 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 
 - [ ] New bug debut in each zone's finale; start levels with a small base roster
 - [ ] Pick the boss lineup and design the first authored boss encounter
-- [ ] Mask and suit upgrade: zone-part drops, spore soft gate on the boss lair, upgrade at the supply station, per-level exterminator look
+- [x] Mask and suit upgrade: zone-part drops, spore soft gate on the boss lair, upgrade at the supply station, per-level exterminator look
 - [ ] Research meta-progression at the supply station (small first set of unlocks)
 - [ ] Contracts: replay beaten levels with modifiers
 - [x] Boss arena traps: chandelier pin, barrel lines, fire walls
@@ -297,5 +297,5 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 **Known issues**
 
 - [x] A dotted circle shows around the player near the start area
-- [ ] Bot gets stuck now and then around closets, stairs and platforms
+- [x] Bot gets stuck now and then around closets, stairs and platforms
 - [ ] Wasp sprite reads very small

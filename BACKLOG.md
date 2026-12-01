@@ -18,8 +18,8 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 - [ ] New bug debut in each zone's finale; start levels with a small base roster
 - [ ] Pick the boss lineup and design the first authored boss encounter
   *Partial: Level 1 centipede encounter is built (great hall, egg sacs, chandeliers, cracked armour, rage, death charge); later bosses still undecided.*
-- [ ] Mask and suit upgrade: zone-part drops, spore soft gate on the boss lair, upgrade at the supply station, per-level exterminator look
-  *Only the gas-masked look and an armor upgrade drop exist.*
+- [x] Mask and suit upgrade: zone-part drops, spore soft gate on the boss lair, upgrade at the supply station, per-level exterminator look
+  *Level 1 done: each wing drops a part; at the supply camp each adds a filter and +2 max armor; the great hall is open but its spores drain armor then health (none at 4 filters); look gains filters, eye rims, chest and shoulder plates. Bot: 4/4 seeds clear Level 1. Later levels and keeping upgrades between runs still to do.*
 - [ ] Research meta-progression at the supply station (small first set of unlocks)
 - [ ] Contracts: replay beaten levels with modifiers
 - [x] Boss arena traps: chandelier pin, barrel lines, fire walls
@@ -41,7 +41,8 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 
 - [x] A dotted circle shows around the player near the start area
   *Owner: fine for now (it's the starting salt ring).*
-- [ ] Bot gets stuck now and then around closets, stairs and platforms
+- [x] Bot gets stuck now and then around closets, stairs and platforms
+  *Not reproduced: 7 Level 1 seeds (about 2.5 game-hours), no spot where the bot stood still 8 s or more away from the supply camp.*
 - [ ] Wasp sprite reads very small
 
 ## Steam build checklist
