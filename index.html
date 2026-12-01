@@ -86,7 +86,7 @@ body.kb #c{cursor:crosshair}
 </div>
 <script>
 {
-const cv=document.getElementById('c');let ctx=cv.getContext('2d',{willReadFrequently:true}),hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=12.5,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
+const cv=document.getElementById('c');let ctx=cv.getContext('2d',/(^|[#&])gpu\b/.test(location.hash)?{}:{willReadFrequently:true})/* #gpu: let the browser GPU-accelerate the main canvas (nothing reads it back); off by default until compared on real hardware */,hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=12.5,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
 const ov=document.getElementById('ov'),card=document.getElementById('card'),bombLbl=document.getElementById('bombLbl'),baitLbl=document.getElementById('baitLbl'),sipBtn=document.getElementById('sipBtn'),sipLbl=document.getElementById('sipLbl');const TITLE_HTML=card.innerHTML;
 let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const C=22,G=5,MS=1,SIP_COST=28,BEAT=.55,MAXB=8,MAXPLACE=3,BAIT_CD=8,FLAME_PER=130,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;let W=C*G+1,H=C*G+1,N=W*H;// map size: the procedural keep is fixed; authored levels set their own
 const FL_COL=['255,100,30','255,130,30','255,160,40','255,195,60','255,225,110','245,245,220','190,225,255','140,190,255'];
