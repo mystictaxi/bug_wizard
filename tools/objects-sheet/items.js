@@ -1,0 +1,13 @@
+const L=require('./lib');process.chdir(__dirname);require('fs').mkdirSync('cap',{recursive:true});const fs=require('fs');
+const NM={plate:'Plate',bowl:'Bowl',mug:'Mug',tank:'Tankard',candle:'Candle',bread:'Bread',jug:'Jug',spill:'Spilled cup',board:'Chopping board',knife:'Knife',pot:'Cooking pot',veg:'Turnips',mortar:'Mortar and pestle',sack:'Flour sack',linen:'Folded linen',basin:'Wash basin',iron:'Flat iron',soap:'Soap',rag:'Rag',basket:'Laundry basket',helm:'Helm',dice:'Dice',cards:'Playing cards',whet:'Whetstone',dagger:'Dagger',coins:'Coins',ink:'Ink and quill',letter:'Letter',goblet:'Goblet'};
+const CP={kit:'Roast fowl',dine:'Joint of meat',wash:'Wash tub',guard:'Dice and coins',capt:'Campaign map'};
+(async()=>{const {b,p}=await L.open();await p.evaluate(()=>EV(`window.L1FORCE=1;window.BOSSFORCE=0;MODE='flame';muted=true;mapSeed=3;start();state='paused';0`));
+const out=JSON.parse(fs.readFileSync('cap/index.json'));const idx=out.filter(e=>e.sec!=='Table items');
+const run=async(key,nm,cp)=>{const url=await p.evaluate(a=>EV(a),`(()=>{const S=${cp?10:15},c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d');g.fillStyle='#4a3626';g.fillRect(0,0,200,200);
+ g.fillStyle='#2e2018';for(const y of[45,95,145])g.fillRect(0,y,200,S);
+ const o=${cp?10:10},pp=${cp?14:13};const R=(a,b,w,h,col)=>{const x0=Math.round(100+(a-o)*S),y0=Math.round(150+(b-pp)*S);g.fillStyle=col;g.fillRect(x0,y0,Math.round(100+(a+w-o)*S)-x0,Math.round(150+(b+h-pp)*S)-y0)};
+ const R0=${cp?`(a,b,w,h,col)=>R(a+o,b,w,h,col)`:'R'};
+ ${cp?`TBLCP['${key}'](R0,pp,12345)`:`TI['${key}'](R,o,pp,12345)`};return c.toDataURL()})()`);
+ const file=`cap/ti_${key}${cp?'_cp':''}.png`;fs.writeFileSync(file,Buffer.from(url.split(',')[1],'base64'));idx.push({sec:'Table items',name:nm,file,iso:1})};
+for(const k in NM)await run(k,NM[k],0);for(const k in CP)await run(k,CP[k],1);
+fs.writeFileSync('cap/index.json',JSON.stringify(idx,null,1));await b.close()})();
