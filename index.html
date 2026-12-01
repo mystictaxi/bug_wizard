@@ -501,8 +501,24 @@ const BC=c=>!!(BF&&c.queen&&c.nest===BF.n),bfOn=()=>!!(BF&&BF.n&&BF.state!=='qui
 function bfDoors(open){let hit=false;for(const d of doors){if(!d.hall||(!d.st)===open)continue;hit=true;d.st=open?null:'sealed';for(let q=0;q<d.w;q++){const k=d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W,x=k%W,y=(k/W)|0;solid[k]=open?0:11;blockOf[k]=open?-1:d.bi;burst(x+.5,y+.5,10,'#5a5468',4)}}
   if(hit){fieldDirty=true;shake=Math.max(shake,.5);sfx('boom');sfx('rumble')}}
 function bfGate(){if(!BF||BOSSM||BF.open||!nests.every(q=>q.bossOnly||q.state==='dead'))return;BF.open=true;BF.openT=t+2.6}
-function bfSealIn(){// the fight is on and you're inside the hall: shut it, and kit you out as you'd be by now
-  const g=BF.g;if(BF.sealed||P.x<g.x+.7||P.x>g.x+g.w-.7||P.y<g.y+.7||P.y>g.y+g.h-.7)return;BF.sealed=true;bfDoors(false);P.amax=Math.max(P.amax,12);P.armor=P.amax;P.flame=Math.max(P.flame,6);P.fuel=100;updBtns();showBanner('THE DOORS SHUT BEHIND YOU','','#ff3a3a')}
+function lairInit(){// soft gate: the hall's doors stand open from the start, but the hall is thick with spores that strip armor then health; the mask filters them
+  const g=BF.g;lair=new Uint8Array(N);for(let y=g.y;y<=112;y++)for(let x=g.x;x<g.x+g.w;x++){const k=x+y*W;if(solid[k]||lvl[k])continue;const h=((x*73856093^y*19349663)>>>0)%1000/1000;lair[k]=1;const h2=((x*19349663^y*83492791)>>>0)%1000/1000;mold[k]=Math.max(mold[k],h2<.35?.08+h*.12:.3+h*.28);spore[k]=Math.max(.3,mold[k]*.75)}
+  for(const d of doors){if(!d.hall||!d.st)continue;for(let q=0;q<d.w;q++){const k=d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W;solid[k]=0;blockOf[k]=-1}d.st=null}BF.open=true;BF.openT=0;fieldDirty=true}
+function lairTick(dt,qi){if(!lair||!BF||!BF.n||BF.n.state==='dead')return;
+  if(Math.random()<dt*30){const x=P.x+rnd(-10,10),y=P.y+rnd(-8,8),k=Math.floor(x)+Math.floor(y)*W;if(k>=0&&k<N&&lair[k])parts.push({x,y,vx:rnd(-.15,.15),vy:-rnd(.05,.25),life:rnd(1.5,3),c:'#b8ccb0',s:.05})}
+  if(qi<0||!lair[qi]||spore[qi]<.2||P.shield>0||introT>0)return;const r=LAIR_DRAIN[Math.min(4,P.mask)];if(r<=0)return;
+  if(P.armor>0){P.armor=Math.max(0,P.armor-r*dt);if(P.armor<=0)txt(P.x,P.y-1,'ARMOR GONE','#ff5a4a',18)}else{P.hp-=r*dt;redA=Math.max(redA,.1);if(P.hp<=0){P.hp=0;gameOver();return}}
+  if(Math.random()<dt*3)burst(P.x,P.y,1,'#c8d070',2);if(Math.random()<dt*.5)txt(P.x,P.y-1,P.mask?'*the filters clog*':'*cough*','#c8d8c0',13)}
+function gotPart(){P.parts++;sfx('pickup');showBanner('MASK PART',`take it to the supply camp · ${P.mask+P.parts} of 4`,'#9fe6e0');txt(P.x,P.y-1.4,'MASK PART','#9fe6e0',18)}
+function handInParts(){while(P.parts>0){P.parts--;if(P.mask>=4)continue;P.mask++;P.amax=Math.min(16,P.amax+SUIT_STEP)}P.armor=P.amax;sfx('up');burst(P.x,P.y,18,'#cfd6de',5);hitstop=.1;
+  if(P.mask>=4)showBanner('MASK AND SUIT FITTED','the spores no longer get through','#cfd6de');else showBanner('MASK AND SUIT UPGRADED',`filters ${P.mask} of 4 · max armor ${P.amax}`,'#cfd6de');txt(P.x,P.y-1.6,'FILTER '+P.mask+' OF 4','#9fe6e0',18)}
+function drawPart(x,y,g){// a mask filter canister lying on the floor: iron drum, brass band, teal glass on the intake
+  const u=Math.max(1,Math.round(TS/16)),Rr=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),w*u,h*u)};
+  ctx.fillStyle=`rgba(159,230,224,${.08+g*.12})`;ctx.beginPath();ctx.arc(x,y,TS*.6,0,6.283);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y+u*3,u*5,u*1.5,0,0,6.283);ctx.fill();
+  Rr(-4,-3,8,5,'#4a4a52');Rr(-4,-3,8,1,'#7a7a84');Rr(-4,1,8,1,'#2a2a30');Rr(-1,-3,1,5,'#c8a868');Rr(4,-2,1,3,'#2a2a30');Rr(-5,-2,1,3,'#5a5a64');Rr(-6,-1,1,1,'#5ff0c8')}
+function bfSealIn(){// the fight is on and you're inside the hall: shut it; armor and fuel topped up (the suit, not this, sets max armor)
+  const g=BF.g;if(BF.sealed||P.x<g.x+.7||P.x>g.x+g.w-.7||P.y<g.y+.7||P.y>g.y+g.h-.7)return;BF.sealed=true;bfDoors(false);P.armor=P.amax;P.flame=Math.max(P.flame,6);P.fuel=100;updBtns();showBanner('THE DOORS SHUT BEHIND YOU','','#ff3a3a')}
 function bfInit(){const g=L1R.find(r=>r.id==='great');if(!g)return null;const fl=(x,y)=>x>=g.x&&x<g.x+g.w&&y>=g.y&&y<=112&&!solid[x+y*W]&&!lvl[x+y*W];
   const near=(x,y)=>{let b=null,bd=1e9;for(let yy=g.y;yy<=112;yy++)for(let xx=g.x;xx<g.x+g.w;xx++){if(!fl(xx,yy))continue;const d=Math.hypot(xx+.5-x,yy+.5-y);if(d<bd){bd=d;b=[xx+.5,yy+.5]}}return b};
   const B={n:BF0n(),sealed:BOSSM,open:BOSSM,state:'quiet',smoke:[],flung:[],dishes:[],litter:[],sacs:[],chand:[],lays:[],laySpots:[],edge:[],layT:28,mode:'stalk',scatterT:0,lure:null,cracks:0,spawnT:2,g};
@@ -793,7 +809,9 @@ function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delet
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
-let L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
+let L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0,lair=null;
+// mask and suit: each Level 1 wing drops a part; handed in at the supply camp it adds a mask filter (lair spores drain less) and a suit plate (more max armor)
+const SUIT_STEP=2,LAIR_DRAIN=[1,.6,.35,.15,0];
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
 const L1={
@@ -1240,7 +1258,7 @@ function pushSolid(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1
 
 // ---------- reset ----------
 function reset(){introT=0;resize();BOSSM=!!window.BOSSFORCE;L1M=BOSSM||/(^|[#&])l1\b/.test(location.hash)||!!window.L1FORCE;BOSSL=L1M;if(L1M){W=L1.W;H=L1.H}else{W=H=C*G+1}N=W*H;if(L1M)genL1();else{sdir=null;genMap()}EX=SCX;EY=SCY;SX=L1M?L1SX:EX+5;SY=L1M?L1SY:EY;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=Math.floor(SX)+a+(Math.floor(SY)+b)*W;if(solid[k]>1&&solid[k]!==6)solid[k]=0}placeFolk();
-  P={shMax:12,shCh:100,shield:0,sword:1,swordT:0,swordCd:0,swA:0,swId:0,webbed:0,fuel:100,fuelWarn:0,slide:0,glue:0,glueT:0,st:0,wh:null,flame:1,prevFlame:0,nextFlame:FLAME_PER,reachFx:0,x:SCX,y:SCY,vx:0,vy:0,hp:12,max:12,armor:6,amax:6,inv:0,aim:0,whip:0,whipT:0,whipAnim:0,whipA:0,jetT:0,candle:100,guard:100,guardCd:0,guardBrk:0,combo:0,litT:0,webBurn:0,swSweep:0};if(CANDLE())P.fuel=0;if(BOSSM){// boss test: start at the hall's far end, with the flame a player would have by the boss
+  P={shMax:12,shCh:100,shield:0,sword:1,swordT:0,swordCd:0,swA:0,swId:0,webbed:0,fuel:100,fuelWarn:0,slide:0,glue:0,glueT:0,st:0,wh:null,flame:1,prevFlame:0,nextFlame:FLAME_PER,reachFx:0,x:SCX,y:SCY,vx:0,vy:0,hp:12,max:12,armor:6,amax:6,mask:0,parts:0,inv:0,aim:0,whip:0,whipT:0,whipAnim:0,whipA:0,jetT:0,candle:100,guard:100,guardCd:0,guardBrk:0,combo:0,litT:0,webBurn:0,swSweep:0};if(CANDLE())P.fuel=0;if(BOSSM){// boss test: start at the hall's far end, with the flame a player would have by the boss
     const n=BF0n();let best=null,bd=1e9;for(let y=74;y<84;y++)for(let x=72;x<93;x++){const k=x+y*W;if(solid[k])continue;let ok=true;for(const d of[1,-1,W,-W])if(solid[k+d])ok=false;if(!ok)continue;const dd=Math.hypot(x+.5-n.fx,y+.5-(n.fy-17));if(dd<bd){bd=dd;best=[x+.5,y+.5]}}if(best){P.x=best[0];P.y=best[1]}P.flame=6}
   chopHits.clear();camX=P.x;camY=P.y;
   webT=new Float32Array(N);webB=new Float32Array(N);webH=new Float32Array(N);
@@ -1270,7 +1288,7 @@ function reset(){introT=0;resize();BOSSM=!!window.BOSSFORCE;L1M=BOSSM||/(^|[#&])
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:9};sipN=0;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
-  nextCentT=60;booms=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */updBtns()}
+  nextCentT=60;booms=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&window.EXPLOREFORCE)l1Explore();lair=null;if(BF&&L1M&&!BOSSM&&!window.EXPLOREFORCE)lairInit();if(BOSSM){P.mask=4;P.amax=6+4*SUIT_STEP;P.armor=P.amax}/* boss test: the full Level 1 mask and suit */updBtns()}
 const swordR=()=>CANDLE()?(LONG()?2.25:1.3)+(P.sword-1)*.2+(P.flame-1)*.08+(P.swSweep?.4:0):1.45+(P.sword-1)*.2,whipR=()=>1.8+P.whip*.55,flameR=()=>2.1+.4*(P.flame-1),flameSafe=()=>flameR()*.4;
 function updBtns(){const ns=state==='play'&&P&&siphons&&nearSip();updBtns.ns=!!ns;document.getElementById('sipTxt').textContent=ns?'Pick up':'Siphon';sipLbl.textContent='×'+sipN;sipBtn.classList.toggle('empty',sipN<=0&&!ns);bombLbl.textContent='×'+charges;baitLbl.textContent=burnHeld?'burning':'hold'}
 
@@ -1294,7 +1312,7 @@ function burnWeb(k){if(webT[k]>.05&&webB[k]<=0){webB[k]=.6;webH[k]=0}}
 function updateFloor(dt){
   if(webT)for(let i=0;i<N;i++){if(webH[i]>0&&webB[i]<=0)webH[i]=Math.max(0,webH[i]-dt*.35);if(webB[i]<=0)continue;webB[i]-=dt;if(Math.random()<dt*8)parts.push({x:i%W+Math.random(),y:((i/W)|0)+Math.random(),vx:rnd(-.3,.3),vy:-rnd(.4,1),life:.35,c:'#ffb050',s:.07});
     if(webT[i]>0){const tx=i%W,ty=(i/W)|0;for(const[dx,dy]of DIRS){if(isSolid(tx+dx,ty+dy))continue;const j=(tx+dx)+(ty+dy)*W;if(webT[j]>.05&&webB[j]<=0){webH[j]+=dt*1.6;if(webH[j]>=1)burnWeb(j)}}}
-    if(webB[i]<=0){webB[i]=0;webT[i]=0}}if(mold){const dead=nests.filter(n=>n.state==='dead');for(let i=0;i<N;i++){if(mold[i]<=0&&spore[i]<=0)continue;if(dead.length&&mold[i]>0){const x=i%W+.5,y=((i/W)|0)+.5;for(const n of dead)if(Math.hypot(x-n.fx,y-n.fy)<10){mold[i]=Math.max(0,mold[i]-dt*.08);break}}const cap=mold[i]*.75;if(spore[i]<cap)spore[i]=Math.min(cap,spore[i]+dt*.06*mold[i]);else if(spore[i]>cap)spore[i]=Math.max(cap,spore[i]-dt*.05)}
+    if(webB[i]<=0){webB[i]=0;webT[i]=0}}if(mold){const dead=nests.filter(n=>n.state==='dead');for(let i=0;i<N;i++){if(mold[i]<=0&&spore[i]<=0)continue;if(lair&&lair[i]&&BF&&BF.n&&BF.n.state==='dead')mold[i]=Math.max(0,mold[i]-dt*.08);if(dead.length&&mold[i]>0){const x=i%W+.5,y=((i/W)|0)+.5;for(const n of dead)if(Math.hypot(x-n.fx,y-n.fy)<10){mold[i]=Math.max(0,mold[i]-dt*.08);break}}const cap=lair&&lair[i]&&BF&&BF.n&&BF.n.state!=='dead'?Math.max(.3,mold[i]*.75):mold[i]*.75;if(spore[i]<cap)spore[i]=Math.min(cap,spore[i]+dt*.06*mold[i]);else if(spore[i]>cap)spore[i]=Math.max(cap,spore[i]-dt*.05)}
   for(const f of fungi)if(f.nest.state==='dead'&&!f.dead){f.wither=(f.wither||0)+dt;if(f.wither>6)f.dead=true}}
   flowT+=dt;if(flowT>=.25){flowT=0;flow(slick);flow(sticky);flow(acid);for(let i=0;i<N;i++){if(slick[i]>0)slick[i]=Math.max(0,slick[i]-.009);if(sticky[i]>0)sticky[i]=Math.max(0,sticky[i]-.01);if(acid[i]>0)acid[i]=Math.max(0,acid[i]-.016)}for(let i=0;i<N;i++)if(acid[i]>.05&&sticky[i]>.05){const k=Math.min(acid[i],sticky[i],.08);acid[i]-=k*.5;sticky[i]-=k}}
   for(let i=0;i<N;i++){if(gas[i]>0)gas[i]-=dt;if(ign[i]>0&&fire[i]<=0)ign[i]=Math.max(0,ign[i]-dt*.3);if(fire[i]<=0)continue;
@@ -1322,7 +1340,7 @@ function spawnSmall(kind,x,y,src){if(mites.length>=MAXM)return;if(kind==='flea')
   m.sp*=.6;pushSolidM(m,m.r);m.nest=src||null;mites.push(m)}
 function addSplat(x,y,r){const sat=[];const n=2+Math.floor(Math.random()*3);for(let q=0;q<n;q++)sat.push([Math.random()*6.283,rnd(1,1.9),rnd(.12,.3),rnd(1.4,2.6)]);splats.push({x,y,r,life:16,max:16,sat});if(splats.length>140)splats.splice(0,splats.length-140)}
 function splatter(x,y,size,dir){addSplat(x,y,.18+size*.2);paint(slick,x,y,.12*size,0);const n=size<.5?0:Math.min(6,Math.round(1+size*3));for(let q=0;q<n;q++){const a=(dir!=null&&Math.random()<.6?dir+Math.PI+rnd(-.9,.9):Math.random()*6.283),v=rnd(1.2,3.6)*(.7+size*.3);gobs.push({x,y,z:.1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:rnd(1.5,3.8),r:rnd(.035,.07)*(.8+size*.4)})}}
-window.__ENV=()=>({losClear,setBurn:v=>{burnHeld=!!v},get burnHeld(){return burnHeld},get closets(){return closets},get covers(){return covers},get coverOf(){return coverOf},get fburn(){return fburn},get P(){return P},get nests(){return nests},get mites(){return mites},get beetles(){return beetles},get foes(){return foes},get cents(){return cents},get hearths(){return hearths},get solid(){return solid},get W(){return W},get H(){return H},get N(){return N},get state(){return state},get t(){return t},get cleared(){return cleared},get score(){return score},get folk(){return folk},get winT(){return winT},get water(){return water},get charges(){return charges},get bombs(){return bombs},get sipN(){return sipN},get siphons(){return siphons},get drops(){return drops},get crates(){return crates},get rainbows(){return rainbows},get spore(){return spore},get acid(){return acid},get gas(){return gas},get sticky(){return sticky},get slick(){return slick},get fire(){return fire},get SX(){return SX},get SY(){return SY},get EX(){return EX},get EY(){return EY},get webT(){return webT},get webB(){return webB},get kills(){return kills},get job(){return job},get tally(){return tally},get lvl(){return lvl},get mother(){return mother},get fungi(){return fungi},isSolid,canStep,useShield,dropBomb,detonate,dropSiphon,dropBait,flameR,tileX,tileY,get SIP_R(){return SIP_R},get ZONE_R(){return ZONE_R},get BOSSM(){return BOSSM},get BOSSL(){return BOSSL},get chands(){return chands},get BF(){return BF},get furn(){return furn}});
+window.__ENV=()=>({losClear,setBurn:v=>{burnHeld=!!v},get burnHeld(){return burnHeld},get closets(){return closets},get covers(){return covers},get coverOf(){return coverOf},get fburn(){return fburn},get P(){return P},get nests(){return nests},get mites(){return mites},get beetles(){return beetles},get foes(){return foes},get cents(){return cents},get hearths(){return hearths},get solid(){return solid},get W(){return W},get H(){return H},get N(){return N},get state(){return state},get t(){return t},get cleared(){return cleared},get score(){return score},get folk(){return folk},get winT(){return winT},get water(){return water},get charges(){return charges},get bombs(){return bombs},get sipN(){return sipN},get siphons(){return siphons},get drops(){return drops},get crates(){return crates},get rainbows(){return rainbows},get spore(){return spore},get acid(){return acid},get gas(){return gas},get sticky(){return sticky},get slick(){return slick},get fire(){return fire},get SX(){return SX},get SY(){return SY},get EX(){return EX},get EY(){return EY},get webT(){return webT},get webB(){return webB},get kills(){return kills},get job(){return job},get tally(){return tally},get lvl(){return lvl},get mother(){return mother},get fungi(){return fungi},isSolid,canStep,useShield,dropBomb,detonate,dropSiphon,dropBait,flameR,tileX,tileY,get SIP_R(){return SIP_R},get ZONE_R(){return ZONE_R},get BOSSM(){return BOSSM},get BOSSL(){return BOSSL},get chands(){return chands},get BF(){return BF},get lair(){return lair},get furn(){return furn}});
 window.startBot=()=>{// Wizard Exterminator test bot (flamethrower mode). Plays a whole level: seeks zones, siphons, kites, bombs,
 // grabs pickups, refills at the supply area, catches rainbow bugs, escorts survivors.
 (()=>{const E=window.__ENV(),O=window.BOTOPT||{};
@@ -1331,7 +1349,7 @@ const log=m=>{st.evt.push(`${E.t.toFixed(0)}s ${m}`)};window.BOTLOG=st.evt;
 const D=(a,b,c,d)=>Math.hypot(a-c,b-d);
 // ---- path field (Dijkstra with tile costs; respects level steps) ----
 function field(tx,ty){const W=E.W,H=E.H,N=W*H,f=new Float32Array(N).fill(1e9),q=[[0,tx+ty*W]];f[tx+ty*W]=0;
-  const cost=k=>1+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0);
+  const cost=k=>1+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0)+(E.lair&&E.lair[k]&&E.P.mask<4&&E.BF&&E.BF.n&&E.BF.n.state!=='dead'?30:0);// the great hall's spores: keep out until the mask is full
   while(q.length){let bi=0;for(let i=1;i<q.length;i++)if(q[i][0]<q[bi][0])bi=i;const[d,k]=q[bi];q[bi]=q[q.length-1];q.pop();if(d>f[k])continue;const x=k%W,y=(k/W)|0;
     for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;q.push([nd,j])}}}
   return f}
@@ -1411,7 +1429,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   {const dg=dodge();if(dg)return want(dg)}
   // ---- boss test: wake it with a sac, wait at a chandelier's bracket, drop it on the body, finish the bare flesh, burn sacs when the millipedes turn
   // in Level 1 this takes over once the four wings are clear and the hall doors have opened
-  if(E.BF&&(E.BOSSM||(E.BF.open&&!E.BF.openT))){const BF=E.BF,sacs=BF.sacs.filter(q=>!q.gone),c=E.cents.find(q=>q.queen&&!q.dead);
+  // Level 1: only once every wing is clear and the parts are handed in (the hall's doors stand open from the start)
+  if(E.BF&&(E.BOSSM||(E.BF.open&&!E.BF.openT&&(E.BF.sealed||(E.nests.every(q=>q.bossOnly||q.state==='dead')&&!(E.P.parts>0)))))){const BF=E.BF,sacs=BF.sacs.filter(q=>!q.gone),c=E.cents.find(q=>q.queen&&!q.dead);
     const burnAt=(x,y,r)=>{if(D(x,y,P.x,P.y)<(r||2)){P.aim=Math.atan2(y-P.y,x-P.x);E.setBurn(true);return[0,0]}return goTo(x,y,(r||2)-.4)};
     const near=(arr)=>{let b=null,bd=1e9;for(const q of arr){const d=D(q.x,q.y,P.x,P.y);if(d<bd){bd=d;b=q}}return b};
     if(BF.state==='quiet'&&sacs.length){if(st.mode!=='boss-wake')log('burning a sac to wake it');st.mode='boss-wake';return want(burnAt(sacs[0].x,sacs[0].y))}
@@ -1475,7 +1494,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // it flees once you're close: run at where it's heading, straight at it when there's a clear line
       const lx=r.x+Math.cos(r.fa)*Math.min(1.5,rd*.3),ly=r.y+Math.sin(r.fa)*Math.min(1.5,rd*.3);if(rd<4&&walkable(lx,ly,P.x,P.y))return want(steer(lx-P.x,ly-P.y));return want(goTo(lx,ly,.3))}}}
   // retreat to the supply area when broke
-  const broke=P.fuel<(act.length?6:30)||(P.armor<=0&&hpF<(act.length?.45:.75))||(!act.length&&E.charges<2&&P.fuel<70);
+  const broke=(P.parts>0&&!act.length)||P.fuel<(act.length?6:30)||(P.armor<=0&&hpF<(act.length?.45:.75))||(!act.length&&E.charges<2&&P.fuel<70);
   // boss test: the hall is shut, there's no going back to restock
   if(E.BOSSM||(E.BF&&E.BF.sealed)){st.retreat=false}else if(broke&&!st.retreat){st.retreat=true;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
   if(st.retreat){if(D(P.x,P.y,E.SX,E.SY)<1.2&&P.fuel>=99&&P.armor>=P.amax-.01){st.retreat=false;log('refilled')}else{st.mode='supply';
@@ -1610,7 +1629,7 @@ function hurtNest(n,d){if(n.state==='dead'||n.covered)return;wake(n);return;n.hp
 function killNest(n){setTimeout(()=>{if(state==='play')recoverSiphons(n)},2600);if(n.isQueen){setTimeout(()=>{if(state==='play')upSword()},1800);}n.state='dead';sfx('nestdie');cleared++;award('nest');if(solid[n.tx+n.ty*W]===5){solid[n.tx+n.ty*W]=0;fieldDirty=true}
   burst(n.fx,n.fy,60,n.th.col,8);burst(n.fx,n.fy,30,'#ffcf5a',6);rings.push({x:n.fx,y:n.fy,r:0,life:1,c:'255,207,90',slow:1});
   showBanner(n.isQueen?'THE BIG ONE IS DEAD':'ZONE CLEARED',`${cleared} of ${nests.length} zones`,'#ffcf5a');shake=.7;hitstop=.16;
-  crates.push({x:n.fx,y:n.fy,kind:'supply',age:0});n.clearT=t;if(cleared>=nests.length&&(!L1M||BOSSM))winT=2;bfGate()}/* Level 1 stays playable after the boss for now */
+  crates.push({x:n.fx,y:n.fy,kind:'supply',age:0});if(L1M&&!BOSSM&&!n.bossOnly){let px=n.fx,py=n.fy;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1]])if(!isSolid(Math.floor(n.fx+a),Math.floor(n.fy+b))){px=n.fx+a;py=n.fy+b;break}crates.push({x:px,y:py,kind:'part',age:0})}n.clearT=t;if(cleared>=nests.length&&(!L1M||BOSSM))winT=2;bfGate()}/* Level 1 stays playable after the boss for now */
 const HIVE_T=150;
 function swarmLocusts(quiet,a0){const a=a0??Math.random()*6.283,ux=Math.cos(a),uy=Math.sin(a),px=-uy,py=ux,lead=P.vx*1.2,leadY=P.vy*1.2,cx=P.x+lead-ux*14,cy=P.y+leadY-uy*14,n=40+Math.min(24,cleared*5);
   for(let i=0;i<n;i++){const o=rnd(-3.2,3.2),back=rnd(0,4),sp=rnd(6,7.4);mites.push({kind:'locust',loc:true,x:cx+px*o-ux*back,y:cy+py*o-uy*back,vx:ux*sp,vy:uy*sp,h:a,r:.17,hp:.6,sp,ph:Math.random()*6.283,step:0,spd:sp,life:9,nest:null})}
@@ -1963,12 +1982,12 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
    {const a=Math.floor(P.x-P.vx*dt)+Math.floor(P.y-P.vy*dt)*W;heightBlock(P,P.x-P.vx*dt,P.y-P.vy*dt);const b=Math.floor(P.x)+Math.floor(P.y)*W;if(a!==b&&lvl&&lvl[b]<lvl[a]&&!stair[b]&&!stair[a]){P.hop=.3;sfx('whoosh')}if(lvl&&lvl[b]===1&&!stair[b]){P.vy=Math.max(P.vy,6);P.hop=Math.max(P.hop||0,.2)}if(P.hop>0){P.hop-=dt;if(P.hop<=0){sfx('thud');shake=Math.max(shake,.12);burst(P.x,P.y+.3,6,'#5a6aa0',2)}}}
    const ox=P.x,oy=P.y;P.knockCd=Math.max(0,(P.knockCd||0)-dt);if(!P.grabbed&&!P.fly){chairTick(dt);pushCent(P,.3,true);pushSolid(P,.3);pushWebWall(P,.3);bfHolePush(P,.3)}const nx=P.x-ox,ny=P.y-oy,nl=Math.hypot(nx,ny);if(nl>1e-5){const ux=nx/nl,uy=ny/nl,dot=P.vx*ux+P.vy*uy;if(dot<0){P.vx-=dot*ux*1.3;P.vy-=dot*uy*1.3}}if(L1M)l1Tick(dt,nl);
    P.skate=(sl>.12||P.slide>0)&&Math.hypot(P.vx,P.vy)>3;if(P.skate){parts.push({x:P.x-P.vx*.05+rnd(-.1,.1),y:P.y+.22,vx:-P.vx*.1,vy:-P.vy*.1,life:.5,c:'#c8fff0',s:.07});if(Math.random()<.3)parts.push({x:P.x,y:P.y+.2,vx:rnd(-1,1),vy:rnd(-1,1),life:.3,c:'#7fe0c8',s:.1})}
-   const qi=fidx(P.x,P.y);if(qi>=0){if(acid[qi]>.1)hazard(acid[qi]*1.6,dt,'acid');if(fire[qi]>0){P.heat=Math.min(4.6,(P.heat||0)+dt);if(P.heat>=4)hazard(3,dt,'fire')}else P.heat=Math.max(0,(P.heat||0)-dt*4/3);if(gas[qi]>0)hazard(2,dt,'gas');if(spore[qi]>.3){if(Math.random()<dt*.6)txt(P.x,P.y-1,'*cough*','#c8d8c0',13)}}}
+   const qi=fidx(P.x,P.y);if(qi>=0){if(acid[qi]>.1)hazard(acid[qi]*1.6,dt,'acid');if(fire[qi]>0){P.heat=Math.min(4.6,(P.heat||0)+dt);if(P.heat>=4)hazard(3,dt,'fire')}else P.heat=Math.max(0,(P.heat||0)-dt*4/3);if(gas[qi]>0)hazard(2,dt,'gas');if(spore[qi]>.3&&!(lair&&lair[qi])){if(Math.random()<dt*.6)txt(P.x,P.y-1,'*cough*','#c8d8c0',13)}}lairTick(dt,qi)}
   {const sp=Math.hypot(P.vx,P.vy);if(!P.glue&&!P.skate&&sp>.8){P.stepD=(P.stepD||0)+sp*dt;if(P.stepD>1.05){P.stepD=0;const fi=fidx(P.x,P.y);if(fi>=0&&slick[fi]>.12)P.slimeFeet=7;else if(splats.some(q=>Math.abs(q.x-P.x)<q.r&&Math.abs(q.y-P.y)<q.r&&q.life>3))P.slimeFeet=Math.max(P.slimeFeet||0,4);if(P.slimeFeet>0){P.slimeFeet--;P.side=-(P.side||1);const a=Math.atan2(P.vy,P.vx);prints.push({x:P.x-Math.sin(a)*P.side*.11,y:P.y+Math.cos(a)*P.side*.11+.15,a,life:9,al:.4+P.slimeFeet/7*.6});if(prints.length>120)prints.shift()}sfx(fi>=0&&(slick[fi]>.12||sticky[fi]>.12)?'stepwet':'step')}}
    let nb=0,sx=0;for(const m of mites)if(!m.dead&&!m.fly&&Math.abs(m.x-P.x)<7&&Math.abs(m.y-P.y)<7){nb++;sx+=m.x-P.x}P.skitAcc=(P.skitAcc||0)+dt*Math.min(18,nb*.8);while(P.skitAcc>=1){P.skitAcc--;skitter(.07,nb?clamp(sx/nb/5,-1,1):0)}
    {let bn=null,bd=1e9;for(const n of nests)if(n.state!=='dead'){const d=Math.hypot(n.fx-P.x,n.fy-P.y);if(d<bd){bd=d;bn=n}}const NR=32;if(bn&&bd<NR){const k=1-bd/NR,k2=k*k;P.nestSk=(P.nestSk||0)+dt*(1.5+k2*22);while(P.nestSk>=1){P.nestSk--;skitter(.012+k2*.11,clamp((bn.fx-P.x)/9,-1,1))}}}}
   {const inS=Math.abs(P.x-SX)<1.6&&Math.abs(P.y-SY)<1.6;if(inS){let any=false;if(P.fuel<100){P.fuel=Math.min(100,P.fuel+dt*40);any=true}if(P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+dt*4);any=true}if(charges<MAXB){charges=MAXB;updBtns();any=true}
-     if(any){P.refT=(P.refT||0)-dt;if(P.refT<=0){P.refT=.18;sfx('refill');parts.push({x:P.x+rnd(-.4,.4),y:P.y+.3,vx:0,vy:-1.2,life:.5,c:'#9fe6e0',s:.07})}}if(!P.inSupply){P.inSupply=true;txt(SX,SY-1.8,'RESUPPLYING','#9fe6e0',15)}}else P.inSupply=false}
+     if(P.parts>0)handInParts();if(any){P.refT=(P.refT||0)-dt;if(P.refT<=0){P.refT=.18;sfx('refill');parts.push({x:P.x+rnd(-.4,.4),y:P.y+.3,vx:0,vy:-1.2,life:.5,c:'#9fe6e0',s:.07})}}if(!P.inSupply){P.inSupply=true;txt(SX,SY-1.8,'RESUPPLYING','#9fe6e0',15)}}else P.inSupply=false}
   P.webCd=Math.max(0,(P.webCd||0)-dt);{const k=fidx(P.x,P.y);if(k>=0&&webT[k]>.3&&webB[k]<=0&&P.webCd<=0&&!(P.webbed>0||P.swordT>0)){P.webbed=1.1;P.webCd=2.4;P.vx=P.vy=0;webT[k]=Math.max(0,webT[k]-.25);txt(P.x,P.y-1,'STUCK IN THE WEB','#efe6d8',18);sfx('stuck')}}
   P.inv-=dt;P.reachFx=Math.max(0,P.reachFx-dt);if(banner){banner.life-=dt;if(banner.life<=0)banner=null}
   if(false&&fumeDebt>=SIP_COST&&!sipPending&&sipN+drops.filter(d=>d.kind==='siphon').length<2){sipPending=true;sipT=5}
@@ -2034,7 +2053,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
   if(t>=nextCrate){nextCrate=t+35;for(let k=0;k<40;k++){const x=Math.floor(P.x+rnd(-12,12)),y=Math.floor(P.y+rnd(-12,12));if(x<1||y<1||x>=W-1||y>=H-1||isSolid(x,y)||fieldP[x+y*W]>40)continue;const dd=Math.hypot(x-P.x,y-P.y);if(dd<5)continue;crates.push({x:x+.5,y:y+.5,kind:'supply',age:0});txt(x+.5,y,'SUPPLY CRATE','#ffcf5a',15);break}}
   for(const c of crates){c.age+=dt;if(Math.hypot(c.x-P.x,c.y-P.y)<.65){c.got=true;sfx('pickup');burst(c.x,c.y,16,'#e8c35a',5);
     if(c.kind==='supply'&&Math.random()<.2){drops.push({x:c.x+.8,y:c.y,kind:'shield',life:30})}if(c.kind==='supply'){P.fuel=Math.min(100,P.fuel+12);txt(c.x,c.y-2,'+FUEL','#ffb040',16)}
-    if(c.kind==='whip')grantWhip();
+    if(c.kind==='part')gotPart();else if(c.kind==='whip')grantWhip();
     else{P.armor=Math.min(P.amax,P.armor+1);charges=Math.min(MAXB,charges+2);updBtns();txt(P.x,P.y-.8,'ARMOR + BOMBS','#cfd6de',16)}}}crates=crates.filter(c=>!c.got);
   // flame stream
   fjStep(dt);
@@ -2394,7 +2413,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
     else if(d.kind==='siphon'){ctx.fillStyle='rgba(159,230,224,.25)';ctx.beginPath();ctx.arc(x,y,TS*.42,0,6.283);ctx.fill();ctx.fillStyle='#3d4a4c';ctx.beginPath();ctx.arc(x,y,TS*.24,0,6.283);ctx.fill();ctx.strokeStyle='#9fe6e0';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#9fe6e0';ctx.fillRect(x-TS*.12,y-TS*.03,TS*.24,TS*.06);ctx.fillRect(x-TS*.03,y-TS*.12,TS*.06,TS*.24)}
     else{ctx.fillStyle='#8b9096';ctx.beginPath();ctx.moveTo(x-TS*.22,y-TS*.2);ctx.lineTo(x+TS*.22,y-TS*.2);ctx.lineTo(x+TS*.18,y+TS*.1);ctx.lineTo(x,y+TS*.26);ctx.lineTo(x-TS*.18,y+TS*.1);ctx.closePath();ctx.fill();ctx.fillStyle='#cfd6de';ctx.fillRect(x-TS*.15,y-TS*.16,TS*.3,TS*.06)}
     ctx.globalAlpha=1}
-  for(const c of crates){if(!vis(c.x,c.y))continue;const x=X(c.x),y=Y(c.y),g=.5+.5*Math.sin(c.age*5),w=TS*.62;ctx.fillStyle=`rgba(255,207,90,${.15+g*.2})`;ctx.beginPath();ctx.arc(x,y,TS*.7,0,6.283);ctx.fill();
+  for(const c of crates){if(!vis(c.x,c.y))continue;const x=X(c.x),y=Y(c.y),g=.5+.5*Math.sin(c.age*5),w=TS*.62;if(c.kind==='part'){drawPart(x,y,g);continue}ctx.fillStyle=`rgba(255,207,90,${.15+g*.2})`;ctx.beginPath();ctx.arc(x,y,TS*.7,0,6.283);ctx.fill();
     ctx.fillStyle=c.kind==='whip'?'#7a2a1c':'#7d5a32';ctx.fillRect(x-w/2,y-w/2,w,w);ctx.strokeStyle=c.kind==='whip'?'#ff8a6a':'#c9a14a';ctx.lineWidth=2;ctx.strokeRect(x-w/2,y-w/2,w,w);ctx.beginPath();ctx.moveTo(x-w/2,y-w/2);ctx.lineTo(x+w/2,y+w/2);ctx.moveTo(x+w/2,y-w/2);ctx.lineTo(x-w/2,y+w/2);ctx.stroke()}
   for(const sp of siphons){const x=X(sp.x),y=Y(sp.y);
     ctx.fillStyle='#3d4a4c';ctx.beginPath();ctx.arc(x,y,TS*.34,0,6.283);ctx.fill();ctx.strokeStyle='#8fb0b0';ctx.lineWidth=2;ctx.stroke();ctx.save();ctx.translate(x,y);ctx.rotate(sp.spin);ctx.fillStyle='#9fe6e0';for(let k=0;k<3;k++){ctx.rotate(2.094);ctx.beginPath();ctx.ellipse(TS*.13,0,TS*.13,TS*.05,0,0,6.283);ctx.fill()}ctx.restore();
@@ -2541,6 +2560,8 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
     // Link-style tables: foot lifts alternate, body bobs up on passing frames, arms swing opposite the legs
     const pose=P.pose||'carry',FIRE=pose==='fire',LIFT=[0,1,2,1,0,0,0,0],lf=moving&&!FIRE?LIFT[f8]:0,rf=moving&&!FIRE?LIFT[(f8+4)%8]:0,bob=FIRE?u:moving&&(f8===0||f8===4)?u:0,arm=moving&&pose==='carry'?[0,1,1,1,0,-1,-1,-1][f8]:0,scis=FIRE?3:moving?[2,1,0,-1,-2,-1,0,1][f8]:0,spread=FIRE?u*2:0,hop=P.hop>0?-Math.sin(P.hop/.3*Math.PI)*u*5:0;
     const fl=P.inv>.7,W0=fl?'#fff':null,C={b:W0||'#56685c',d:W0||'#323f38',l:W0||'#8a9c90',band:W0||'#7a6438',rv:'#c8a868',tank:'#8a5636',tankD:'#5a3420',tankL:'#c07a4a',port:'#0c1210',glow:'#5ff0c8',pipe:'#5a3a2a',pipeL:'#9a6a4a',ck:W0||'#4a1a20',ckD:W0||'#2e0e14',ckL:W0||'#6e2a2e'};
+    // mask and suit upgrades (Level 1 parts): 1 twin filters, 2 brass-rimmed eyes, 3 riveted chest plate, 4 shoulder plates
+    const PM=P.mask|0,PL=W0||'#68727e',PLL=W0||'#a2acb8',PLD=W0||'#3a404a',FC=W0||'#5c5c68',FCL=W0||'#9090a0',FCD=W0||'#30303a',BR=W0||'#c8a868',RIM=W0||'#6a5630';
     const px=Math.round(X(P.x)),fy=Math.round(Y(P.y)+u*6)+hop,by=fy+bob-u*2;
     ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(px,Math.round(Y(P.y)+u*6),u*6,u*2,0,0,6.283);ctx.fill();
     const flap=moving?Math.round(Math.sin(P.walkPh*Math.PI)*1):0;
@@ -2571,21 +2592,25 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
      {const hy=top+(rows-1)*u,hw=fr?0:7;for(let q=-7;q<7;q++)if((q+flap+40)%3===0){if(!fr)R(px+q*u,hy,u,u,C.d);else if(q>-7&&q<1)Rx(q,hy,1,1,C.d)}if(!fr)R(px-hw*u,hy+u,hw*2*u,u+flap*u,C.d);else Rx(-7,hy+u,11,1,C.d)}
      // straps over the chest, and from the front the top of the tank shows over his shoulder
      if(F===0){R(px-u*4,top+u,u*2,u*6,C.band);R(px+u*2,top+u,u*2,u*6,C.band);R(px-u*5,top+u*6,u*10,u,C.band);for(let q=-4;q<=4;q+=2)R(px+q*u,top+u*6,u,u,C.rv)}
+     if(PM>=3){if(F===0){R(px-u*2,top+u,u*4,u*5,PL);R(px-u*2,top+u,u*4,u,PLL);R(px-u*2,top+u*5,u*4,u,PLD);R(px-u*2,top+u*2,u,u,C.rv);R(px+u,top+u*2,u,u,C.rv)}}
      // the tank on his back
      if(F===1){R(px-u*5,by-u*19,u*10,u*13,C.tank);R(px-u*5,by-u*19,u*10,u,C.tankL);R(px-u*5,by-u*7,u*10,u,C.tankD);R(px-u*4,by-u*17,u,u*8,C.tankL);R(px,by-u*19,u,u*13,C.tankD);R(px-u*5,by-u*13,u*10,u,C.band);R(px-u*7,by-u*15,u*2,u*8,C.band);R(px+u*5,by-u*15,u*2,u*8,C.band);R(px-u,by-u*21,u*2,u*2,C.pipe)}
      if(fr){Rx(-10,by-u*19,6,12,C.tank);Rx(-10,by-u*19,6,1,C.tankL);Rx(-10,by-u*8,6,1,C.tankD);Rx(-10,by-u*13,6,1,C.band);Rx(-9,by-u*17,1,7,C.tankL);Rx(-4,by-u*17,2,1,C.band);Rx(-8,by-u*21,2,2,C.pipe)}}
     // arms swing opposite the legs
     if(F===0||F===1){R(px-u*7,by-u*13,u*3,u*2,C.b);R(px+u*4,by-u*13,u*3,u*2,C.b);if(pose==='carry'){R(px-u*7,by-u*11+arm*u,u*3,u*4,C.b);R(px+u*4,by-u*11-arm*u,u*3,u*2,C.b);R(px-u*7,by-u*7+arm*u,u*3,u*2,C.d)}else{const c=Math.cos(P.aim),sn=Math.sin(P.aim);R(px-u*7,by-u*11,u*3,u*3,C.b);R(px+u*4,by-u*11,u*3,u*3,C.b);R(px-u*5+c*u*3,by-u*9+sn*u*2,u*3,u*2,C.d);R(px+u*2+c*u*3,by-u*9+sn*u*2,u*3,u*2,C.d)}}
     else{const sd=F===3?1:-1;R(px-u*2+sd*u,by-u*13,u*4,u*2,C.b);R(px-u*2+sd*u+arm*u*sd,by-u*11,u*4,u*4,C.b)}
+    if(PM>=3&&(F===2||F===3)||PM>=4){if(F===0||F===1){for(const sx of[-8,4]){R(px+sx*u,by-u*14,u*4,u*2,PL);R(px+sx*u,by-u*14,u*4,u,PLL);R(px+(sx+(sx<0?1:2))*u,by-u*13,u,u,C.rv)}}else{const sd=F===3?1:-1;R(px-u*2+sd*u,by-u*13,u*4,u*3,PL);R(px-u*2+sd*u,by-u*13,u*4,u,PLL);R(px-u*2+sd*u,by-u*11,u*4,u,PLD);R(px+sd*u,by-u*12,u,u,C.rv)}}
     // hood up, pointed, the tip bending back in profile; a gas mask in the dark of it: two glass eyes and a filter snout
     {const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,1,2,3,4,4,5,5,5,5,5,5],MK='#3e3e46',MKL='#62626c',DK='#06080a';
      for(let r=0;r<12;r++){const hw=HW[r],cx=fr?px-dir*Math.max(0,4-r)*u:px;R(cx-hw*u,hy+r*u,hw*2*u,u,C.b);R(cx-hw*u,hy+r*u,u,u,fr&&dir<0?C.d:C.l);R(cx+(hw-1)*u,hy+r*u,u,u,fr&&dir<0?C.l:C.d)}
      const lens=(x,y)=>{R(x,y,u*2,u*2,C.port);ctx.save();ctx.globalCompositeOperation='lighter';R(x,y,u,u,C.glow);ctx.restore()};
      if(F===0){const OW=[4,6,6,6,6,4];OW.forEach((w,q)=>R(px-w/2*u,hy+(5+q)*u,w*u,u,DK));R(px-u*3,hy+u*4,u*6,u,C.l);
-       lens(px-u*3,hy+u*6);lens(px+u,hy+u*6);R(px-u,hy+u*8,u*2,u*2,MK);R(px-u*2,hy+u*10,u*4,u*2,MK);R(px-u*2,hy+u*10,u*4,u,MKL);R(px,hy+u*11,u,u,C.rv)}
+       if(PM>=2){R(px-u*4,hy+u*5,u*4,u*4,RIM);R(px,hy+u*5,u*4,u*4,RIM)}lens(px-u*3,hy+u*6);lens(px+u,hy+u*6);R(px-u,hy+u*8,u*2,u*2,MK);R(px-u*2,hy+u*10,u*4,u*2,MK);R(px-u*2,hy+u*10,u*4,u,MKL);R(px,hy+u*11,u,u,C.rv);
+       if(PM>=1)for(const fx of[-5,2]){R(px+fx*u,hy+u*10,u*3,u*3,FC);R(px+fx*u,hy+u*10,u*3,u,FCL);R(px+fx*u,hy+u*12,u*3,u,FCD);R(px+(fx+1)*u,hy+u*11,u,u,BR)}}
      else if(F===1){R(px,hy+u*3,u,u*9,C.d);R(px-u*5,hy+u*11,u*10,u,C.d)}
      else{const Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c);Rx(1,hy+u*5,4,6,DK);Rx(1,hy+u*4,4,1,C.l);
-       const lx=dir>0?px+u*2:px-u*4;lens(lx,hy+u*6);Rx(4,hy+u*8,2,2,MK);Rx(5,hy+u*9,3,3,MK);Rx(5,hy+u*9,3,1,MKL);Rx(7,hy+u*10,1,1,C.rv)}}
+       const lx=dir>0?px+u*2:px-u*4;if(PM>=2)R(lx-u,hy+u*5,u*4,u*4,RIM);lens(lx,hy+u*6);Rx(4,hy+u*8,2,2,MK);Rx(5,hy+u*9,3,3,MK);Rx(5,hy+u*9,3,1,MKL);Rx(7,hy+u*10,1,1,C.rv);
+       if(PM>=1){Rx(3,hy+u*10,3,3,FC);Rx(3,hy+u*10,3,1,FCL);Rx(3,hy+u*12,3,1,FCD);Rx(4,hy+u*11,1,1,BR)}}}
     if(CANDLE()){const hy=by-u*23,fl=P.candle>0;R(px-u,hy-u*5,u*3,u*3,'#e8dcc0');R(px-u,hy-u*5,u,u*3,'#fff4dc');R(px-u*2,hy-u*2,u*5,u,'#8a6a2a');if(fl){ctx.save();ctx.globalCompositeOperation='lighter';const f2=Math.random();R(px,hy-u*(7+(f2>.6?1:0)),u,u*2,'#ffb040');R(px,hy-u*6,u,u,'#fff0b0');ctx.restore()}else{R(px,hy-u*6,u,u,'#3a3030')}}
     if(!back)gun()};drawPlayer();
   for(const d of debris){if(!vis(d.x,d.y)||!SEEN(d.x,d.y))continue;ctx.save();ctx.translate(X(d.x),Y(d.y)-d.z*TS*.35);ctx.rotate(d.spin);ctx.fillStyle=d.c;ctx.fillRect(-d.s*TS/2,-d.s*TS/2,d.s*TS,d.s*TS);ctx.restore()}
@@ -2736,7 +2761,8 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
   ctx.fillStyle='rgba(12,9,8,.55)';ctx.fillRect(0,0,VW,50);
   ctx.textAlign='left';ctx.font='700 14px Inter,sans-serif';let hx=10;const hy=20;
   {const seg=(x,n,v,col,emp)=>{for(let i=0;i<n;i++){ctx.fillStyle=emp;ctx.fillRect(x+i*8,hy-10,6,12);const f=clamp(v-i,0,1);if(f>0){ctx.fillStyle=col;const h=Math.max(1,Math.round(12*f));ctx.fillRect(x+i*8,hy+2-h,6,h)}}return x+n*8};
-   hx=seg(hx,Math.ceil(P.max),P.hp,'#ff5a4a','#3a2a26')+6;hx=seg(hx,Math.ceil(P.amax),P.armor,'#b9c2cc','#262a32')+4}
+   hx=seg(hx,Math.ceil(P.max),P.hp,'#ff5a4a','#3a2a26')+6;const ax0=hx;hx=seg(hx,Math.ceil(P.amax),P.armor,'#b9c2cc','#262a32')+4;
+   if(L1M&&!BOSSM){for(let i=0;i<4;i++){ctx.fillStyle=i<P.mask?'#9fe6e0':i<P.mask+P.parts?(Math.floor(t*3)%2?'#4f8a84':'#2f5450'):'#262a32';ctx.fillRect(ax0+i*12,hy+7,10,4)}ctx.font='700 9px Inter,sans-serif';ctx.fillStyle='#9fb8b4';ctx.fillText('MASK',ax0+50,hy+12);ctx.font='700 14px Inter,sans-serif'}}
   if(CANDLE()){const fx=hx+10,low=P.candle<15&&Math.floor(t*4)%2;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5aa8':'#ffd27a';ctx.fillRect(fx,hy-8,52*P.candle/100,5);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffd9a0';ctx.fillText('CANDLE',fx+56,hy-3);if(SHLD()){const c=P.shield>0?P.shield/(P.shMax||2.6):(P.shCh??100)/100;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-2,52,3);ctx.fillStyle=P.shield>0?'#e8dcff':c>=1?'#b9a8ff':'#6a5a9a';ctx.fillRect(fx,hy-2,52*c,3);ctx.fillStyle='#c9b8ff';ctx.font='700 8px Inter,sans-serif';ctx.fillText('SHIELD',fx+56,hy+5)}ctx.font='700 14px Inter,sans-serif'}
   else if(!BOSSM){const fx=hx+10,low=P.fuel<20&&Math.floor(t*4)%2;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,8);ctx.fillStyle=low?'#ff5a4a':'#ff9a3a';ctx.fillRect(fx,hy-8,52*P.fuel/100,8);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffb070';ctx.fillText('FUEL',fx+56,hy);ctx.font='700 14px Inter,sans-serif'}
   if(!BOSSM){ctx.fillStyle='#ffcf5a';ctx.fillText(`Job ${job} · ${cleared}/${nests.length}`,10,hy+22)}if(window.BOT&&window.BOTSTAT){const bs=window.BOTSTAT();ctx.font='700 11px Inter,sans-serif';ctx.fillStyle='#9fd0ff';ctx.fillText('BOT · seed '+mapSeed+' · '+bs.mode,10,hy+54);ctx.font='700 14px Inter,sans-serif'}
