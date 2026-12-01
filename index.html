@@ -605,6 +605,10 @@ function bossBrain(dt){const B=BF;if(!B)return;const n=nests[0],c=cents.find(q=>
   if(c.segs.some(q=>q.hidden)){c.bt=null;return}
   if(c.agony>0){c.agony-=dt;c.mouth=Math.sin(t*22)>0?2:0;shake=Math.max(shake,.12);const ag=c.heading+Math.sin(t*7)*2.2;c.bt={x:h.x+Math.cos(ag)*2,y:h.y+Math.sin(ag)*2,spd:2.6};if(Math.random()<dt*3)sfx('bsqueal');if(c.agony<=0){c.rage=7;sfx('roar');c.atkCd=0}return}
   if(c.rage>0)c.rage-=dt;
+  // its mouth hurts whether it's lunging or not; linger there and it grabs you and flings you across the hall
+  if(!c.throes){const sz=c.sz||1,mr=SEGR*sz*.9,mx=h.x+Math.cos(c.heading)*SEGR*sz*1.05,my=h.y+Math.sin(c.heading)*SEGR*sz*1.05,dm=Math.hypot(P.x-mx,P.y-my);
+    c.grabCd=(c.grabCd||0)-dt;c.biteCd=(c.biteCd||0)-dt;if(dm<mr+.35&&!(P.tossT>0)&&state==='play'){c.mouthT=(c.mouthT||0)+dt;c.mouth=2;if(c.biteCd<=0){c.biteCd=1.2;hurtPlayer(1)}if(c.mouthT>.9&&c.grabCd<=0){c.mouthT=0;c.grabCd=2.5;const a=c.heading+(Math.random()<.5?1:-1)*rnd(.6,1.3);P.inv=0;P.shield=0;hurtPlayer(3);P.tossT=.7;P.vx=Math.cos(a)*20;P.vy=Math.sin(a)*20;P.webbed=0;sfx('roar');sfx('gulp');shake=Math.max(shake,.6);hitstop=.1;txt(P.x,P.y-1.2,'TOSSED','#ff5a4a',22)}}
+    else c.mouthT=Math.max(0,(c.mouthT||0)-dt*2)}
   if(c.throes){c.throesT+=dt;c.bt={x:82.5,y:117,spd:5.6};const tx=Math.floor(h.x),ty=Math.floor(h.y);for(let b=-1;b<=2;b++)for(let a=-2;a<=2;a++){const kk=tx+a+(ty+b)*W;if(solid[kk]===2||solid[kk]===3)smash(tx+a,ty+b)}
     if(h.y>111.5||c.throesT>7){c.throes=false;c.throesDone=true;bfBreakOut();hurtCent(c,c.hp+1,'kill')}return}
   const sees=bfSees(h.x,h.y,P.x,P.y);
@@ -616,7 +620,7 @@ function bossBrain(dt){const B=BF;if(!B)return;const n=nests[0],c=cents.find(q=>
     else if(A.ph==='lunge'){c.mouth=A.t<.3?2:0;c.bt={x:h.x+Math.cos(A.a)*4,y:h.y+Math.sin(A.a)*4,spd:11};if(!A.hit&&Math.hypot(P.x-h.x,P.y-h.y)<SEGR*c.sz+.55){A.hit=true;hurtPlayer(3);c.mouth=0;sfx('gulp');txt(P.x,P.y-1.2,'CHOMP','#ff5a4a',20);P.vx+=Math.cos(A.a)*9;P.vy+=Math.sin(A.a)*9;shake=Math.max(shake,.5)}if(A.t>=.38){A.ph='rec';A.t=0}}
     else{c.bt={x:h.x+Math.cos(A.a),y:h.y+Math.sin(A.a),spd:1};if(A.t>=.55){c.atk=null;c.mouth=0;c.atkCd=c.rage>0?rnd(1.4,2):rnd(3,4.5)}}return}
   if(sees){if(c.bm!=='chase'&&c.bm)txt(h.x,h.y-1.3,'!','#ff5a4a',22);c.bm='chase';c.lost=0;c.last={x:P.x,y:P.y};const d=Math.hypot(h.x-P.x,h.y-P.y);
-    if(d<6.5&&c.atkCd<=0){c.atk={ph:'wind',t:0,a:Math.atan2(P.y-h.y,P.x-h.x)};return}c.bt={x:P.x,y:P.y,spd:(d>4.5?5:4.2)*(c.rage>0?1.35:1)};if(d<5.5){c.mouth=Math.sin(t*15)>0?2:0;c.chompT=(c.chompT||0)-dt;if(c.chompT<=0){c.chompT=.27;sfx('eat');if(d<3)burst(h.x+Math.cos(h.a)*1.2,h.y+Math.sin(h.a)*1.2,3,'#8a5a5a',2)}}else c.mouth=0;return}
+    if(d<6.5&&c.atkCd<=0){c.atk={ph:'wind',t:0,a:Math.atan2(P.y-h.y,P.x-h.x)};return}c.bt={x:P.x,y:P.y,spd:d>4.5?5*(c.rage>0?1.35:1):(c.rage>0?4.6:4.2)};if(d<5.5){c.mouth=Math.sin(t*15)>0?2:0;c.chompT=(c.chompT||0)-dt;if(c.chompT<=0){c.chompT=.27;sfx('eat');if(d<3)burst(h.x+Math.cos(h.a)*1.2,h.y+Math.sin(h.a)*1.2,3,'#8a5a5a',2)}}else c.mouth=0;return}
   // out of sight it still comes for you: it paths round whatever's in the way (the flow field to you), straight at you when close
   {const d=Math.hypot(h.x-P.x,h.y-P.y);c.bm='chase';c.mouth=0;c.bt=d<4.5?{x:P.x,y:P.y,spd:4.2}:null}}
 // the centipede's hole: once it's open you can't walk into it
@@ -1131,7 +1135,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       if(!best)return want(goTo(h.x,h.y,.5));const dx=best[0]-P.x,dy=best[1]-P.y,l=Math.hypot(dx,dy)||1;return want([dx/l,dy/l])}
     if(c&&!c.segs.some(q=>q.hidden)){const h=c.segs[0],tl=c.segs[c.segs.length-1],sz=c.sz||1,hv=[Math.cos(c.heading),Math.sin(c.heading)],stun=c.stunT>0;
       // how dangerous is standing at (x,y) right now: in front of the head within lunge reach, in a telegraphed strike lane, by the tail, against the body, in a corner, in a crowd
-      const danger=(x,y)=>{let v=0;if(!stun){const dx=x-h.x,dy=y-h.y,d=Math.hypot(dx,dy)||.01;if(d<8){const front=(dx*hv[0]+dy*hv[1])/d;v+=(8-d)*(8-d)*(front>.2?1.6:.8)}
+      const danger=(x,y)=>{let v=0;if(!stun){const dx=x-h.x,dy=y-h.y,d=Math.hypot(dx,dy)||.01;{const mx=h.x+hv[0]*1.5*sz,my=h.y+hv[1]*1.5*sz,dm=D(x,y,mx,my);if(dm<2.8)v+=(2.8-dm)*70}if(d<8){const front=(dx*hv[0]+dy*hv[1])/d;v+=(8-d)*(8-d)*(front>.2?1.6:.8)}
           if(c.atk&&c.atk.ph!=='rec'){const ca=Math.cos(c.atk.a),sa=Math.sin(c.atk.a),al=dx*ca+dy*sa,pe=Math.abs(-dx*sa+dy*ca);if(al>-1.5&&al<8.5&&pe<3.4)v+=90*(3.4-pe)}
           const dt=D(x,y,tl.x,tl.y);if(dt<6)v+=(6-dt)*(6-dt)*(c.tail?6:2.5)}
         for(const sg of c.segs){if(sg.hidden)continue;const ds=D(x,y,sg.x,sg.y);if(ds<1.6*sz+1)v+=(1.6*sz+1-ds)*(1.6*sz+1-ds)*3}
@@ -1140,6 +1144,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // pick the step (or standing still) that best trades getting toward the goal against danger
       const safeMove=(gx,gy,w)=>{let best=[0,0],bs=-D(P.x,P.y,gx,gy)*(w||1)-danger(P.x,P.y);for(let a=0;a<16;a++){const an=a/16*6.283,vx=Math.cos(an),vy=Math.sin(an),qx=P.x+vx*.9,qy=P.y+vy*.9;if(!walkable(qx,qy,P.x,P.y)||!walkable(P.x+vx*.45,P.y+vy*.45,P.x,P.y))continue;
           const sc=-D(qx,qy,gx,gy)*(w||1)-danger(qx,qy);if(sc>bs){bs=sc;best=[vx,vy]}}return best};
+      // its mouth is right on me: sidestep across its path (it turns wide), toward the side with more room, rather than run straight ahead of it
+      if(!stun&&!c.downed&&!c.agony){const dh=D(h.x,h.y,P.x,P.y),fx=(P.x-h.x)/(dh||1),fy=(P.y-h.y)/(dh||1),face=fx*hv[0]+fy*hv[1];if(dh<3.4*sz&&face>.35){const px=-hv[1],py=hv[0];let best=null,bv=-1e9;for(const sd of[1,-1]){const vx=px*sd*.85+fx*.5,vy=py*sd*.85+fy*.5,l=Math.hypot(vx,vy),qx=P.x+vx/l*1.2,qy=P.y+vy/l*1.2;if(!walkable(qx,qy,P.x,P.y))continue;const v=-danger(qx,qy);if(v>bv){bv=v;best=[vx/l,vy/l]}}if(best){st.mode='boss-dodge';return want(best)}}}
       // stunned: go and burn the bare flesh
       if(stun){const f=c.segs.filter(q=>q.flesh&&!q.hidden&&(!q.burnt||E.BF.chand.every(h=>h.state==='down'))).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(f){st.mode='boss-hit';const d=D(f.x,f.y,P.x,P.y);if(d>2.4)return want(safeMove(f.x,f.y,3));P.aim=Math.atan2(f.y-P.y,f.x-P.x);E.setBurn(true);return want([0,0])}}
       // drop a chandelier: the head is coming in under it (the body trails through for seconds) or the body is under it, I'm at its rope, and standing here a moment is survivable
@@ -1624,6 +1630,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
    if(!P.glue){if(st>.3&&Math.hypot(P.vx,P.vy)<.7){P.glueT=(P.glueT||0)+dt;if(P.glueT>.9){P.glue=1;P.vx=P.vy=0;sfx('stuck');txt(P.x,P.y-1,'STUCK!','#ffb040',20);shake=Math.max(shake,.15)}}else P.glueT=0}
    if(P.webbed>0){P.vx=P.vy=0;P.webbed-=dt*(il>.3?1.6:1);if(P.webbed<=0){P.webbed=0;txt(P.x,P.y-1,'free!','#f1eadf',14);sfx('free')}}
    else if(P.glue){P.vx=P.vy=0;if(il>.3){P.glue-=dt*1.4;if(Math.random()<.5)burst(P.x+ix*.3,P.y+iy*.3,1,'#d89a40',2)}if(P.glue<=0||st<.08){P.glue=0;P.glueT=0;sfx('free');txt(P.x,P.y-1,'free!','#f1eadf',14);P.vx=ix*4;P.vy=iy*4}}
+   else if(P.tossT>0){P.tossT-=dt;P.vx*=1-dt*1.5;P.vy*=1-dt*1.5}
    else{P.vx+=(ix*maxSp-P.vx)*Math.min(1,grip*dt);P.vy+=(iy*maxSp-P.vy)*Math.min(1,grip*dt)}P.x+=P.vx*dt;P.y+=P.vy*dt;
    {const a=Math.floor(P.x-P.vx*dt)+Math.floor(P.y-P.vy*dt)*W;heightBlock(P,P.x-P.vx*dt,P.y-P.vy*dt);const b=Math.floor(P.x)+Math.floor(P.y)*W;if(a!==b&&lvl&&lvl[b]<lvl[a]&&!stair[b]&&!stair[a]){P.hop=.3;sfx('whoosh')}if(lvl&&lvl[b]===1&&!stair[b]){P.vy=Math.max(P.vy,6);P.hop=Math.max(P.hop||0,.2)}if(P.hop>0){P.hop-=dt;if(P.hop<=0){sfx('thud');shake=Math.max(shake,.12);burst(P.x,P.y+.3,6,'#5a6aa0',2)}}}
    const ox=P.x,oy=P.y;P.knockCd=Math.max(0,(P.knockCd||0)-dt);pushCent(P,.3,true);pushSolid(P,.3);bfHolePush(P,.3);const nx=P.x-ox,ny=P.y-oy,nl=Math.hypot(nx,ny);if(nl>1e-5){const ux=nx/nl,uy=ny/nl,dot=P.vx*ux+P.vy*uy;if(dot<0){P.vx-=dot*ux*1.3;P.vy-=dot*uy*1.3}}if(L1M)l1Tick(dt,nl);
