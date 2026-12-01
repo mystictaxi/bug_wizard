@@ -1071,12 +1071,12 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
 // lick upward, and heat maps onto a warm palette. The jet leaves the nozzle on a shallow arc, sheds ragged clumps from a third of the way out, and where it comes down leaves
 // short-lived burning patches that throw up clumps and scorch the floor. Higher flame levels get wilder (surges, whip, more shedding, flares at the tip); at 7-8 the core
 // leaves the nozzle blue-white and turns warm as it breaks up. Positions are tiles: x,y the floor spot (P's convention), h the height above the floor.
-const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,key:-1,empty:true,tip:null,lift:0,rows:[],bb:null};
+const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,key:-1,empty:true,tip:null,lift:0,rows:[],bb:null,ba:null,bt:[]};
 const FJ_PAL=[[80,18,12],[160,36,16],[230,88,28],[255,165,40],[255,228,92],[255,250,222]],FJ_HOT=[[120,26,14],[215,70,22],[255,160,45],[255,226,110],[255,244,196],[255,254,246]],
-  FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16;
+  FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16,FJ_PUD=0;// FJ_PUD: burning patches where the stream lands (off: too much clutter; the stream should be gone right after you stop)
 function fjHash(x,y){let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
 function fjN(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=fjHash(xi,yi),b=fjHash(xi+1,yi),c=fjHash(xi,yi+1),d=fjHash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
-function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.acc=FJ.sacc=FJ.on=0;FJ.tip=null;FJ.empty=true;FJ.key=-1}
+function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.acc=FJ.sacc=FJ.on=0;FJ.tip=null;FJ.empty=true;FJ.key=-1;FJ.ba=null;FJ.bt=[]}
 function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+(P.flame-1)*.06,T=.3,z0=FJ_Z0,vz0=22/16,gz=2*(z0+vz0*T)/(T*T),a=P.aim,ca=Math.cos(a),sa=Math.sin(a),nx=P.x+ca*13/16,ny=P.y+sa*11/16,Pp=FJ.P,Wp=FJ.W;
   FJ.on-=dt;const on=FJ.on>0;
   if(on){const whip=(fjN(7.7,t*4)-.5)*.4*ch;FJ.acc+=dt*240*Math.max(.6,1+ch*(fjN(5.1,t*6)-.4)*.9);
@@ -1087,20 +1087,28 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+(P.flame-1)*.06,T=.
     if(p.land<0){const sp=Math.hypot(p.vx,p.vy);p.x+=p.vx*dt;p.y+=p.vy*dt;p.d+=sp*dt;p.vz-=gz*dt;p.z+=p.vz*dt;
       if(isSolid(Math.floor(p.x),Math.floor(p.y))){p.dead=1;for(let b=0;b<2;b++)Wp.push({x:p.x-p.vx*dt,y:p.y-p.vy*dt,h:Math.max(0,p.z),vx:rnd(-4,4)/16,vy:0,vh:rnd(20,36)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*wm});continue}
       p.em+=dt*40*(1+.6*ch)*Math.pow(Math.max(0,k-.3),1.3);while(p.em>=1){p.em--;Wp.push({x:p.x+rnd(-1.5,1.5)*(1+ch)/16,y:p.y,h:p.z+rnd(-1,1)/16,vx:p.vx*.3+rnd(-4,4)*(1+2*ch)/16,vy:p.vy*.3,vh:rnd(20,36)*(1+.5*ch)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*rnd(.8,1.2)*(1+.1*ch)*wm})}
-      if(p.z<=0){p.z=0;p.land=p.age;p.vx*=.3;p.vy*=.3;if(!isSolid(Math.floor(p.x),Math.floor(p.y))&&!FJ.pud.some(q=>Math.abs(q.x-p.x)<3.5/16&&Math.abs(q.y-p.y)<2.5/16&&q.age<q.life*.6))FJ.pud.push({x:p.x,y:p.y,age:0,life:rnd(1,1.6),em:0})}}
+      if(p.z<=0){p.z=0;p.land=p.age;p.vx*=.3;p.vy*=.3;if(FJ_PUD&&!isSolid(Math.floor(p.x),Math.floor(p.y))&&!FJ.pud.some(q=>Math.abs(q.x-p.x)<3.5/16&&Math.abs(q.y-p.y)<2.5/16&&q.age<q.life*.6))FJ.pud.push({x:p.x,y:p.y,age:0,life:rnd(1,1.6),em:0})}}
     else{const f=Math.exp(-dt*5);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt}
     p.o=(fjN(p.id,t*7*(1+ch))-.5)*2*k*k*6*(1+1.2*ch)}
   FJ.P=Pp.filter(p=>!p.dead&&(p.land<0||p.age-p.land<p.rl));
   for(const q of FJ.pud){q.age+=dt;const u=q.age/q.life;q.em+=dt*36*(1+.4*ch)*(1-u);while(q.em>=1){q.em--;Wp.push({x:q.x+rnd(-3,3)/16,y:q.y+rnd(-1,1)/16,h:0,vx:rnd(-4,4)/16,vy:0,vh:rnd(26,44)/16,age:0,life:rnd(.2,.36)*(1-u*.5),r0:rnd(1.3,2.4)*wm})}
     if(Math.random()<dt*6)FJ.sc.push({x:q.x+rnd(-3,3)/16,y:q.y+rnd(-1.5,1.5)/16,age:0,life:rnd(1.5,3)})}
   FJ.pud=FJ.pud.filter(q=>q.age<q.life);for(const s of FJ.sc)s.age+=dt;FJ.sc=FJ.sc.filter(s=>s.age<s.life).slice(-260);
+  // BURNING THINGS share this fire: every burning floor tile (fire[]) and furniture tile (fburn[]) on screen keeps throwing up ragged clumps from a glowing bed,
+  // which merge with their neighbours (and the stream) into one sheet; the burn catches small, grows, then shrinks and reddens as it runs out
+  {if(!FJ.ba||FJ.ba.length!==N)FJ.ba=new Float32Array(N);const bt=FJ.bt;bt.length=0;const i0=Math.max(0,Math.floor(camX-VW/2/TS)-2),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+2),j0=Math.max(0,Math.floor(camY-VH/2/TS)-2),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+3);
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;let f=0,fur=0;if(fire[k]>0&&!solid[k])f=Math.min(1,fire[k]*2.5);else if(fburn&&fburn[k]>0&&solid[k]){f=Math.min(1,fburn[k]/1.2);fur=1}if(f<=0){FJ.ba[k]=0;continue}
+      bt.push([i,j,fur,f]);const top=fur?.45:0,yb=j+(fur?.9:.4)-FJ_FOOT;let a=FJ.ba[k]+dt*44*(.35+.65*f);
+      while(a>=1){a--;Wp.push({x:i+rnd(.06,.94),y:yb+(fur?rnd(-.05,.05):rnd(0,.5)),h:top+rnd(-1.5,1.5)/16,vx:rnd(-4,4)/16,vy:0,vh:rnd(26,44)*(.6+.5*f)/16,age:0,life:rnd(.22,.38)*(.6+.5*f),r0:rnd(1.6,2.8)*(.7+.45*f),hh:1.05})}FJ.ba[k]=a;
+      if(Math.random()<dt*1.2*f)FJ.sm.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(6,12)/16,vx:rnd(-3,3)/16,vh:rnd(9,15)/16,age:0,life:rnd(1,1.5),r0:rnd(1.5,2.5)});
+      if(Math.random()<dt*2.5*f)FJ.sp.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(2,8)/16,vx:rnd(-8,8)/16,vy:0,vh:rnd(18,34)/16,age:0,life:rnd(.5,1),nb:1})}}
   for(const w of Wp){w.age+=dt;w.x+=w.vx*dt;w.y+=w.vy*dt;w.h+=w.vh*dt}FJ.W=Wp.filter(w=>w.age<w.life);
   if(on&&FJ.tip&&Math.random()<dt*22*(1+2.5*ch)){const f=(.3+Math.random()*.6)*Math.min(1,Math.hypot(FJ.tip.x-nx,FJ.tip.y-ny)/R),v=R*rnd(1.4,2.6);FJ.sp.push({x:nx+ca*R*f,y:ny+sa*R*f,h:z0*.8,vx:ca*v+rnd(-15,15)/16,vy:sa*v+rnd(-15,15)/16,vh:20/16,age:0,life:rnd(.3,.55)})}
-  for(const s of FJ.sp){s.age+=dt;const f=Math.exp(-dt*2.5);s.vx*=f;s.vy*=f;s.vh=s.vh*f+40/16*dt;s.px=s.x;s.py=s.y;s.ph=s.h;s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=s.vh*dt;if(isSolid(Math.floor(s.x),Math.floor(s.y)))s.age=s.life}FJ.sp=FJ.sp.filter(s=>s.age<s.life);
+  for(const s of FJ.sp){s.age+=dt;const f=Math.exp(-dt*2.5);s.vx*=f;s.vy*=f;s.vh=s.vh*f+40/16*dt;s.px=s.x;s.py=s.y;s.ph=s.h;s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=s.vh*dt;if(!s.nb&&isSolid(Math.floor(s.x),Math.floor(s.y)))s.age=s.life}FJ.sp=FJ.sp.filter(s=>s.age<s.life);
   if(on&&FJ.tip){FJ.sacc+=dt*9*(1+ch);while(FJ.sacc>=1){FJ.sacc--;const f=rnd(-.25,.05);FJ.sm.push({x:FJ.tip.x+ca*R*f+rnd(-3,3)/16,y:FJ.tip.y+sa*R*f,h:rnd(4,9)/16,vx:ca*8/16+rnd(-4,4)/16,vh:rnd(9,16)/16,age:0,life:rnd(.9,1.4),r0:rnd(1.5,2.5)})}}
   for(const m of FJ.sm){m.age+=dt;m.x+=m.vx*dt;m.h+=m.vh*dt}FJ.sm=FJ.sm.filter(m=>m.age<m.life);
   let fd=-1;FJ.tip=null;for(const p of FJ.P)if(p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
-  FJ.empty=!(FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
+  FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
 function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
   if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.M=new Float32Array(w*h);FJ.O=new Int32Array(w*h)}
   const H=FJ.H,S=FJ.S,B=FJ.B,M=FJ.M,O=FJ.O;H.fill(0);S.fill(0);B.fill(0);M.fill(0);const ch=(P.flame-1)/7,blu=Math.max(0,(P.flame-6)/2),R=flameR(),wm=.85+(P.flame-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
@@ -1110,7 +1118,8 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
     if(a0<x0)x0=a0;if(a1>x1)x1=a1;if(b0<y0)y0=b0;if(b1>y1)y1=b1;for(let yy=b0;yy<=b1;yy++)for(let xx=a0;xx<=a1;xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2){const i=yy*w+xx,c=v*(1-d2/r2);A[i]+=c;if(c*ow>M[i]){M[i]=c*ow;O[i]=row}}}};
   for(const p of FJ.P){const k=Math.min(1.3,p.d/R),sp=Math.hypot(p.vx,p.vy)||1,[sx,sy,rw]=scr(p.x,p.y,p.z),ox=-p.vy/sp*p.o*gp,oy=p.vx/sp*p.o*gp;let r=(.7+5.2*Math.pow(k,1.05))*wm,v=(1.25-.75*Math.min(1,k))*(1+ch*2.2*Math.max(0,1-k*2.2));
     {const e=Math.max(0,Math.min(1,(k-.55)/.4)),sm=e*e*(3-2*e);v*=1-.72*sm;r*=1-.3*sm}if(p.land>=0)v*=1-(p.age-p.land)/p.rl;stamp(H,sx+ox,sy+oy,r,v*.55,rw);if(blu&&p.land<0&&k<.7)stamp(B,sx+ox,sy+oy,r*.95,blu*.85*(1-k/.7),rw,0)}
-  for(const q of FJ.W){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),.62*(1-u),rw)}
+  for(const q of FJ.W){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),(q.hh||.62)*(1-u),rw)}
+  for(const[i,j,fur,f]of FJ.bt){const yb=j+(fur?.9:.65)-FJ_FOOT,hh=fur?.45:0;for(const ox of[.3,.7]){const[sx,sy,rw]=scr(i+ox,yb,hh);stamp(H,sx,sy,4*(.6+.4*f),.7*f,rw)}}
   for(const q of FJ.pud){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u),rw)}
   for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);stamp(S,sx,sy,m.r0+u*5,.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3),rw,.3)}
   const pt=[];for(const s of FJ.sc){const[sx,sy,rw]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0,rw])}
@@ -1165,7 +1174,6 @@ function depthDrawRows(lo,hi){const q=draw.dq;if(!q||!q.length)return;const sv=c
 function drawLick(l,wm,hot){const a=1-l.life/l.max,rr=Math.max(2,Math.round((2+l.k*3.6)*(1-a*.45)*wm)),fr=Math.floor(t*18+l.max*97+l.x*13)%6,spr=flameSprite(rr,fr,Math.round(l.s*1.5),hot,a>.55?1:0),w=spr.width/dpr,h=spr.height/dpr,x=X(l.x+l.s*a*.45),y=Y(l.y)-a*TS*.55;
   ctx.globalAlpha=Math.min(1,(1-a)*1.6);ctx.drawImage(spr,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h*.8)*dpr)/dpr,w,h);ctx.globalAlpha=1}
 function drawL1RaisedFire(){// flames and burning tiles up on the turning flights, drawn at the stairs' height and over them
-  for(const[x,y,w,h]of L1.grand.side)for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){const k=i+j*W;if(fire[k]>0)drawFireTile(X(i),Y(j)-l1Lift(i+.5,j+.5)*TS,k)}
   if(!FJ.empty){fjRender();if(FJ.lift)fjDraw(-1)}}
 function l1Contact(x,y,k){// soft shadow on hall floor where it meets the stairs, their banisters and the stone under them
   const d=TS*.5,sh=(x0,y0,x1,y1,w,h)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,8,.5)');g.addColorStop(1,'rgba(0,0,8,0)');ctx.fillStyle=g;ctx.fillRect(Math.min(x0,x1),Math.min(y0,y1),w,h)};
@@ -2169,13 +2177,12 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
 // ---------- drawing ----------
 const X=v=>VW/2+(v-camX)*TS,Y=v=>VH/2+(v-camY)*TS;
 function legs(s,w,n,len){ctx.beginPath();for(let k=0;k<n;k++){const p=(n===1?0:k/(n-1)-.5)*s;ctx.moveTo(p,0);ctx.lineTo(p+w,-s*len);ctx.moveTo(p,0);ctx.lineTo(p-w,s*len)}ctx.stroke()}
-function drawFireTile(x,y,k){const fade=Math.min(1,fire[k]*2.5),ox=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;for(let q=0;q<2;q++){const h0=((k*7+q*13)%5)/5,r=Math.max(1,Math.min(5,Math.round(1.4+fade*2.4+h0*1.2))),fr=Math.floor(t*12+k*1.7+q*3.1)%6,lean=Math.max(-2,Math.min(2,Math.round(Math.sin(t*2.3+k*.7+q)*1.4))),spr=flameSprite(r,fr,lean,false,fire[k]<.35?1:0),w=spr.width/dpr,h=spr.height/dpr,bx=x+TS*(.3+q*.4+(h0-.5)*.12),by=y+TS*(.86-q*.14);ctx.globalAlpha=Math.min(1,.35+fade*.75);ctx.drawImage(spr,Math.round((bx-w/2)*dpr)/dpr,Math.round((by-h*.88)*dpr)/dpr,w,h)}ctx.globalAlpha=1;ctx.imageSmoothingEnabled=ox}
 // fire burning at the foot of a north wall stands in front of it: lay the flame tips and their glow over the wall's bottom, which is drawn after the fire
 function drawFireOverWalls(i0,i1,j0,j1){const wl=v=>v===1||v===6||v===4||v===7||v===8;
   for(let j=Math.max(1,j0);j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]<=0||solid[k]||!wl(solid[k-W])||!faceSeen(i+.5,j))continue;const x=X(i),y=Y(j),fade=Math.min(1,fire[k]*2.5);
     const slab=solid[k-W]===6?Math.max(1,Math.round(TS/16))*4:0;ctx.save();ctx.beginPath();ctx.rect(x-TS*1.5,y-TS*2.5,TS*4,TS*2.5+slab);ctx.clip();
     ctx.globalCompositeOperation='lighter';const fl=.8+.2*Math.sin(t*13+k)+Math.random()*.1,cx=x+TS*.5,g=ctx.createRadialGradient(cx,y+TS*.3,0,cx,y+TS*.3,TS*1.9);g.addColorStop(0,`rgba(255,140,50,${(.32*fade*fl).toFixed(3)})`);g.addColorStop(.5,`rgba(255,120,40,${(.12*fade*fl).toFixed(3)})`);g.addColorStop(1,'rgba(255,110,40,0)');ctx.fillStyle=g;ctx.fillRect(x-TS*1.5,y-TS*2.5,TS*4,TS*2.5);
-    ctx.globalCompositeOperation='source-over';drawFireTile(x,y,k);ctx.restore()}
+    ctx.globalCompositeOperation='source-over';ctx.restore()}
   }
 // WEBS: strands drawn as pixel art into a low-res buffer (1 px = 1 game pixel). Touching web tiles form patches: orb webs sit at hubs (corners first), loose tangles fill the rest.
 // Strands fade in as webT grows, catch light (glint slides to the point nearest each light), tremble under spiders / a stuck player, billow with heat, and burn along their length.
@@ -2509,7 +2516,6 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fil
   // fliers over everything on the ground
   // fire + fumes
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]<=0&&gas[k]<=0)continue;const x=X(i),y=Y(j);
-    if(fire[k]>0)drawFireTile(x,y,k);
     if(gas[k]>0){const al=Math.min(.16,gas[k]*.035),ph=t*.6+k*1.37,cx=x+TS/2+Math.sin(ph)*TS*.35,cy=y+TS/2+Math.cos(ph*.8)*TS*.25;ctx.save();ctx.translate(cx,cy);ctx.rotate(ph*.5+k);ctx.scale(1.7,.6);const g=ctx.createRadialGradient(0,0,0,0,0,TS*.75);g.addColorStop(0,`rgba(175,140,200,${al})`);g.addColorStop(.6,`rgba(150,115,180,${al*.5})`);g.addColorStop(1,'rgba(140,110,170,0)');ctx.fillStyle=g;ctx.fillRect(-TS*.75,-TS*.75,TS*1.5,TS*1.5);ctx.restore()}}
   if(P.reachFx>0){const c=FL_COL[P.flame-1];ctx.strokeStyle=`rgba(${c},${Math.min(.8,P.reachFx*.5)})`;ctx.setLineDash([6,6]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(X(P.x),Y(P.y),flameR()*TS,t*2,t*2+6.283);ctx.stroke();ctx.setLineDash([])}
   // whip
@@ -2988,7 +2994,7 @@ function drawFurn(x,y,i,j,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.ge
     S(27,1,10,5,K);S(28,1,1,2,H);S(31,1,1,2,H);S(33,1,1,2,H);S(36,1,1,2,H);S(29,5,1,1,H);S(34,5,1,1,H);
     for(let q=0;q<10;q++){const hx=(k*7+q*13)%44+10,hy=(k*3+q*11)%44+-4;S(hx,hy,1,1,'rgba(30,60,45,.55)')}
     return}}
-function drawBurn(x,y,k){if(!fburn||fburn[k]<=0)return;const u=Math.max(1,Math.round(TS/16));ctx.fillStyle=`rgba(0,0,0,${Math.min(.7,(1-fburn[k]/6)*.8).toFixed(2)})`;ctx.fillRect(x,y,TS,TS);ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<5;q++){const fx=((k*7+q*5)%12)+2,ph=(t*3+q*.23+k*.1)%1;ctx.fillStyle=`rgba(255,${120+q*20},40,${(.9*(1-ph)).toFixed(2)})`;ctx.fillRect(Math.round(x+fx*u),Math.round(y+(8-ph*14)*u),u*2,u*3)}ctx.restore()}
+function drawBurn(x,y,k){if(!fburn||fburn[k]<=0)return;const u=Math.max(1,Math.round(TS/16));ctx.fillStyle=`rgba(0,0,0,${Math.min(.7,(1-fburn[k]/6)*.8).toFixed(2)})`;ctx.fillRect(x,y,TS,TS)}
 const WPAL=["#58a5ed","#4374ea","#b4eff5","#7dcdf2","#f1f7f7","#3446e8","#232196","#1f1c83","#121250"],WFR=["0010023000020000000003230032000000000342232300000003243032200000032300103230000034201111032230004430111111034442340010001110343003200000001002300230000000003200320000000003230022303222300233223032444332334422010034300344430011110201103230010011020011020011","0000032300320000000003422323000000000342222000000003243032200000003230010323000000323001103223000342011110103444244301111110344403400100011103430230000000100230320000000000320022303222300233220324443323344223111020103444300001102001102300110010023000020000","0011020011020011000003300002000000000342203200000003243032200000032300103230000044301111032230003400100011034442032000000010023002300000000032000230000000032300320000000002332222303222300233223032444332334422303244400344430001003430033230011111020110323001","1151120111121111111110201102111111111042202011111110240102211111102011510201111104215555102201114401555555104442041151115551040110211111115112011201111111110211021111111110201122010222011200220102444002004422151104011044401155551215510201151155121155121155","1111102011021111111110422020111111111042222111111110240102211111110201151020111111020115510220111042155551510444244015555551044410411511155510401201111111511201021111111111021122010222011200221024440020044220555121510444011115512115512011551151120111121111","1155121155121155111110011112111111111042210211111110240102211111102011510201111144015555102201110411511155104442102111111151120112011111111102111201111111102011021111111112002222010222011200220102444002004422010244411044401115110401100201155555121551020115","5565531555535555555551315513555555555143313155555551341513355555513155651315555514356666513315554415666666514443145565556665141551355555556553155315555555551355135555555551315533151333155311331513444113114433565514155144415566665356651315565566535566535566","5555513155135555555551433131555555555143333555555551341513355555551315565131555555131556651331555143566665651444344156666665144451455655566651415315555555655315135555555555135533151333155311335134441131144331666535651444155556653556653155665565531555535555","5566535566535566555551155553555555555143351355555551341513355555513155651315555544156666513315551455655566514443513555555565531553155555555513555315555555513155135555555553113333151333155311331513444113114433151344455144415556551415511315566666535665131556","7787715777717777777775157751777777777531151577777775135751177777751577875157777753178888751157773357888888753331537787778887535775177777778771577157777777775177517777777775157711575111577155115751333551553311787753577533357788887178875157787788717788717788","7777751577517777777775311515777777777531111777777775135751177777775157787515777777515778875115777531788887875333133578888887533375377877788875357157777777877157517777777777517711575111577155117513335515533115888717875333577778871778871577887787715777717777","7788717788717788777775577771777777777531175177777775135751177777751577875157777733578888751157775377877788753331751777777787715771577777777751777157777777751577517777777771551111575111577155115751333551553311575133377533357778775357755157788888717887515778"];
 function buildWater(){// the reference water tile: 4 depths x 3 frames, 16x16
   WATERF=[];const AL='0123456789abcdefghijklmnopqrstuvwxyz',rgb=WPAL.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
