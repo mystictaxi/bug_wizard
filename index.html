@@ -2434,9 +2434,10 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     // a wizard in a gas mask: long green cloak, hood up, the fuel tank strapped on his back
     {const fr=F===2||F===3,dir=F===3?1:-1,Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c),top=by-u*14,rows=14;
      // cloak: shoulders to just above the boots, flaring toward the hem; in profile it trails out behind
+     const trl=moving?.75+.25*Math.sin(P.walkPh*Math.PI*4):0,swy=moving?Math.sin(P.walkPh*Math.PI*2):0;// walking, the cloak streams out behind and swings with his stride
      for(let r=0;r<rows;r++){const y=top+r*u,k=r/(rows-1);
-       if(!fr){const hw=5+Math.round(k*2.4);R(px-hw*u,y,hw*2*u,u,C.b);R(px-hw*u,y,u,u,C.d);R(px+(hw-1)*u,y,u,u,C.d)}
-       else{const back=4+Math.round(k*3.2);Rx(-back,y,back+4,1,C.b);Rx(-back,y,1,1,C.d)}}
+       if(!fr){const hw=5+Math.round(k*2.4),sx=Math.round(swy*k*k*1.6)*u;R(px-hw*u+sx,y,hw*2*u,u,C.b);R(px-hw*u+sx,y,u,u,C.d);R(px+(hw-1)*u+sx,y,u,u,C.d)}
+       else{const back=4+Math.round(k*3.2+k*k*trl*3.5);Rx(-back,y,back+4,1,C.b);Rx(-back,y,1,1,C.d)}}
      if(F===0){R(px,top+u*2,u,u*(rows-2),C.d);R(px-u*5,top,u*10,u,C.l)}
      else if(F===1){R(px,top+u*3,u,u*(rows-3),C.d);for(const q of[-4,3])R(px+q*u,top+u*6,u,u*(rows-6),C.d)}
      else{Rx(-2,top+u*6,1,rows-6,C.d);Rx(1,top+u*2,1,rows-2,C.d);Rx(3,top,1,rows,C.d);Rx(-5,top+u*8,1,rows-8,C.d)}
