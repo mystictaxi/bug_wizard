@@ -434,7 +434,9 @@ function drawFloorMarks(i0,i1,j0,j1,vis){const u=Math.max(1,Math.round(TS/16)),R
       const y=Y(d.y),L=n*16;let h2=(d.x*73856093^d.y*19349663)>>>0;const rn=()=>(h2=(Math.imul(h2,1103515245)+12345)>>>0)/4294967296;const cuts=[0,L];
       const SW=8,x=Math.round(X(d.x)+TS/2-(SW/2+1)*u);R(x,y,(SW+2)*u,n*TS,'rgb(10,11,26)');for(let q=0;q+1<cuts.length;q++){const a0=cuts[q]/16*TS,a1=cuts[q+1]/16*TS,tn=Math.round((rn()-.5)*6),c=(r,g,b)=>`rgb(${r+tn},${g+tn},${b+Math.round(tn*1.4)})`,sx=x+u,sw=SW*u,sy=y+a0+u,sh=a1-a0-u*2;// flat and flush: only the mortar joint and wear marks, no lip or shadow
         R(sx,sy,sw,sh,c(27,31,65));
-        for(let w=0;w<n*2;w++){const px=2+Math.floor(rn()*(SW-2)),py=cuts[q]+3+Math.floor(rn()*(cuts[q+1]-cuts[q]-6));R(x+px*u,y+py/16*TS,u,u,rn()<.5?c(22,26,58):c(35,39,80))}}}}}
+        for(let w=0;w<n*2;w++){const px=2+Math.floor(rn()*(SW-2)),py=cuts[q]+3+Math.floor(rn()*(cuts[q+1]-cuts[q]-6));R(x+px*u,y+py/16*TS,u,u,rn()<.5?c(22,26,58):c(35,39,80))}
+        {const nc=1+Math.floor(rn()*n*.6+.5),hu=Math.floor(sh/u);for(let k=0;k<nc;k++){// hairline cracks, same tone as the floor's
+          let cx=Math.floor(rn()*SW),cy=3+Math.floor(rn()*(hu-6));const len=4+Math.floor(rn()*7),dy=rn()<.5?-1:1;for(let m=0;m<len&&cy>0&&cy<hu-1;m++){R(sx+Math.max(0,Math.min(SW-1,cx))*u,sy+cy*u,u,u,'rgb(12,13,30)');const r2=rn();if(r2<.45)cx+=cx<SW/2?1:-1;else if(r2<.8)cy+=dy;else{cx+=rn()<.5?1:-1;cy+=dy}}}}}}}}
 function mkGhost(){// side doors: the wall run south of the opening would cover it in the 3/4 view, so the caps of its first rows are cut away (value = door index+1)
   ghost=new Uint16Array(N);doors.forEach((d,di)=>{if(d.horiz)return;const n=d.w||4,h=Math.ceil(wallH[d.x+(d.y+n)*W]||3)+1;for(let q=0;q<h;q++){const y=d.y+n+q;if(y<H&&isWall(d.x,y))ghost[d.x+y*W]=di+1}})}
 function ghostCut(k){// screen y above which a cut-away wall tile is not drawn (null = draw normally)
