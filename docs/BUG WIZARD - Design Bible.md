@@ -176,6 +176,20 @@ Every room's position must be explained by how the place was built or by where t
 - **The loop:** push in, walk back out to the supply station to upgrade, then go in for the boss.
 - **Generator:** the layout is authored with the theme's logic and the lair placed; the generator fills each room with objects, spreads rot outward from the lair, then places cracks and decoys along the spread.
 
+**Columns and supports (every builder, every room)**
+
+Placed by one planner (`placeSupports` in `index.html`) that every level builder calls, so generated rooms follow the same rules as Level 1.
+
+- **Footprints are square:** 1×1 columns and posts, up to 2×2–4×4 floor supports. Shafts can be square or round.
+- **By room size:** big floor supports only in big halls (arena grade); mid-sized rooms get 1×1 freestanding posts; small rooms get none. Halls get pilasters built against the walls so the route stays open (pairs facing each other on north–south runs, on the north wall on east–west runs).
+- **Laid out to suit the room:** long halls get two lines of supports (nave and aisles, or against the walls if the floor is taken); wide halls get one symmetric line clear of the door-to-door axis; squarish halls get four on the quarter lines; mid rooms get posts on the third lines.
+- **Centred:** freestanding columns mirror around the room's axis, which is the fireplace's centre when the room has one near the middle, else the floor's centre. Wall columns sit dead centre of the gap they stand in (between arches, doors, ends); when a 1-wide column can't, it goes 2×2.
+- **Never overlap in the 3/4 view:** either a clear tile between them side by side, or the lower one's full drawn height plus one tile between them north to south. A clear tile ring round every support.
+- **Never hidden or hiding:** none in the lee of a tall wall to the south; none covering a doorway, hearth or stair to the north; doorways, the start and the supply station stay clear.
+- **Style follows the room:** fluted round drums (great hall), ashlar piers (entrance hall), clustered shafts (chapel), timber posts (kitchen and household), rough masonry (guard wing), cobble rubble (yard), pilasters (halls).
+- **Look:** lit like the walls, per light and by direction (lit side and dark side); round drums darken at their edges and catch a highlight; tops fade out so the cap is never seen; contact shadows hug the foot. Round drums stand on a wide stepped base (plinth, tori, scotia, fillet) with curved courses and rounded flute ends, and look old: cracks, chipped rings, grime.
+- **Ruin:** about one in five has snapped: a stump with a jagged, visible break. The fallen part lies beside it as a section of that same column (its own diameter), solid, on clear floor with a free tile round it and not behind a tall wall. Where it can't fit, only small chips lie round the stump, never a little piece beside a big column.
+
 **Room template**
 
 The generator knows room roles and slots; each theme fills the slots with its own art.
