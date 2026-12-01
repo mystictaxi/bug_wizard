@@ -300,7 +300,7 @@ function genMap0(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     if(v===1||v===6){if(x===0||y===0||x===W-1||y===H-1){wallH[k]=7.2;continue}let h=0;if(y%C===0&&y+1<H)h=Math.max(h,roomH[cellOf[x+(y+1)*W]]);if(x%C===0){if(x>0)h=Math.max(h,roomH[cellOf[x-1+y*W]]);if(x+1<W)h=Math.max(h,roomH[cellOf[x+1+y*W]])}wallH[k]=h||roomH[cA]}
     else if(v===7)wallH[k]=roomH[cA];else if(v===4)wallH[k]=Math.max(1.6,roomH[cA]*.9)}
   doorMask=new Uint8Array(N);for(const cl of closets){doorMask[cl.a+1+(cl.y0+3)*W]=1;doorMask[cl.a+2+(cl.y0+3)*W]=1}for(const d of doors)for(let q=0;q<4;q++)doorMask[(d.horiz?d.x+q:d.x)+(d.horiz?d.y:d.y+q)*W]=1;
-  ghost=new Uint8Array(N);for(const d of doors)if(!d.horiz){const h=Math.ceil(wallH[d.x+(d.y+4)*W]||3)+1;for(let q=0;q<h;q++){const y=d.y+4+q;if(y<H&&isWall(d.x,y))ghost[d.x+y*W]=1}}
+  mkGhost();
   // nests
   nests=[];const th=shuffle(Object.keys(THEMES)),dmax=Math.max(1,...merges.map(([a])=>cellDist[a]));
   merges.forEach(([ca,cb],i)=>{const T=THEMES[th[i%th.length]],ax=(ca%G)*C+1,ay=Math.floor(ca/G)*C+1,bx=(cb%G)*C+1,by=Math.floor(cb/G)*C+1,x0=Math.round((ax+bx)/2),y0=Math.round((ay+by)/2),c=ca;let n=null;
@@ -432,13 +432,13 @@ function drawFloorMarks(i0,i1,j0,j1,vis){const u=Math.max(1,Math.round(TS/16)),R
     if(d.horiz){const x=X(d.x),y=Y(d.y);R(x,y,n*TS,TS,'#252c62');R(x,y,n*TS,u,'#3e4aa0');R(x,y+TS-u,n*TS,u,'#10143a');for(let q=1;q<n;q++)R(X(d.x+q),y,u,TS,'#161a44')}
     else{const x=X(d.x),y=Y(d.y);R(x,y,TS,n*TS,'#252c62');R(x,y,u,n*TS,'#3e4aa0');R(x+TS-u,y,u,n*TS,'#10143a');for(let q=1;q<n;q++)R(x,Y(d.y+q),TS,u,'#161a44');
       for(const sd of[-1,1]){const mx=d.x+sd;if(mx<0||mx>=W)continue;let ok=true;for(let q=0;q<n;q++)if(solid[mx+(d.y+q)*W]&&solid[mx+(d.y+q)*W]!==11)ok=false;if(!ok)continue;const x2=X(mx)+(sd<0?TS*.35:0);R(x2,y+u,TS*.65,n*TS-u*2,'rgba(70,34,44,.55)');R(x2,y+u,TS*.65,u,'rgba(120,70,70,.35)');R(x2,y+n*TS-u*2,TS*.65,u,'rgba(120,70,70,.35)')}}}}
-function drawSideDoor(d,e){// a doorway in a side wall: the wall's top runs on over it as a lintel, and the opening shows as a dark slot down to a lit threshold
-  const n=d.w||4,h=wallH[d.x+(d.y-1)*W]||wallH[d.x+(d.y+n)*W]||3;if(h<1.5)return;wTarget(d.x+.5,d.y+n);const x=X(d.x),y0=Y(d.y),y1=Y(d.y+n),lt=y0-h*TS,lb=y1-h*TS;
-  ctx.fillStyle='#1b2050';ctx.fillRect(x,lt,TS,lb-lt);ctx.fillStyle='#262d68';ctx.fillRect(x,lt,TS,e);ctx.fillRect(x,lt,e,lb-lt);ctx.fillRect(x+TS-e,lt,e,lb-lt);
-  const gs=ctx.createLinearGradient(0,lb,0,y1);gs.addColorStop(0,'rgba(2,3,12,.96)');gs.addColorStop(1,'rgba(6,8,24,.7)');ctx.fillStyle=gs;ctx.fillRect(x+e,lb,TS-e*2,y1-lb);
-  ctx.fillStyle='#3a4aa0';ctx.fillRect(x,lb,e*2,y1-lb);ctx.fillRect(x+TS-e*2,lb,e*2,y1-lb);ctx.fillStyle='#0b0e26';ctx.fillRect(x,lb,TS,e*2);
-  const B=shadeAt(d.x+.5,d.y+n/2),al=Math.max(0,B-.25)*.55;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x,lb,e,y1-lb);ctx.fillRect(x+TS-e,lb,e,y1-lb)}
-  ctx.fillStyle='#252c62';ctx.fillRect(x+e*2,y0,TS-e*4,y1-y0);ctx.fillStyle='rgba(255,170,100,.08)';ctx.fillRect(x+e*2,y0,TS-e*4,y1-y0);ctx.fillStyle='#3e4aa0';ctx.fillRect(x+e*2,y1-e,TS-e*4,e)}
+function mkGhost(){// side doors: the wall run south of the opening would cover it in the 3/4 view, so the caps of its first rows are cut away (value = door index+1)
+  ghost=new Uint16Array(N);doors.forEach((d,di)=>{if(d.horiz)return;const n=d.w||4,h=Math.ceil(wallH[d.x+(d.y+n)*W]||3)+1;for(let q=0;q<h;q++){const y=d.y+n+q;if(y<H&&isWall(d.x,y))ghost[d.x+y*W]=di+1}})}
+function ghostCut(k){// screen y above which a cut-away wall tile is not drawn (null = draw normally)
+  const g=ghost&&ghost[k];if(!g)return null;const d=doors[g-1];return Y(d.y+(d.w||4))}
+function drawSideDoor(d,e){// a doorway in a side wall: the north run ends in its own stone face, the floor runs through, and the south run starts again with a capped end
+  const n=d.w||4,h=wallH[d.x+(d.y+n)*W]||3;if(h<1.5||!isWall(d.x,d.y+n))return;wTarget(d.x+.5,d.y+n);const x=X(d.x),y1=Y(d.y+n),B=shadeAt(d.x+.5,d.y+n+1.3),al=Math.max(0,B-.3)*.45;
+  ctx.fillStyle='#262d68';ctx.fillRect(x,y1,TS,e);if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x,y1,TS,e)}}
 function drawLowDoor(d,e){// a doorway in a low wall: just the posts either side
   const n=d.w||4,yb=Y(d.y)+TS,B=shadeAt(d.x+n/2,d.y+.5);for(const px of[X(d.x)-e*2,X(d.x+n)-e]){ctx.fillStyle='#262d68';ctx.fillRect(px,yb-TS*1.25,e*3,TS*1.25);ctx.fillStyle='#4a5ab0';ctx.fillRect(px,yb-TS*1.25,e*3,e);ctx.fillStyle=`rgba(0,1,6,${((1-B)*.8).toFixed(3)})`;ctx.fillRect(px,yb-TS*1.25,e*3,TS*1.25)}}
 
@@ -851,7 +851,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     for(const n of[...nests,...covers.filter(c=>!c.nest&&Math.random()<.6).map(c=>({fx:c.x+c.w/2,fy:c.y+c.h/2}))]){for(let q=0;q<4;q++){const a=Math.random()*6.283,r=rnd(2.5,6);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,'wreck')}for(let q=0;q<Math.floor(rnd(2,4));q++){const a=Math.random()*6.283,r=rnd(3,7);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,Math.random()<.5?'sprawl':'curl')}}
     {const order=shuffle([0,1,2,3,4,5]);nests.forEach((n,i)=>n.mtheme=order[i%6])}}}
   doorMask=new Uint8Array(N);for(const d of doors)for(let q=0;q<d.w;q++)doorMask[d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W]=1;
-  ghost=new Uint8Array(N);
+  mkGhost();
   dripSpots=[];fallers=[];splashes=[];for(let q=0,tr=0;q<32&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:0});q++}
   seenMap=new Uint8Array(N);mmv=document.createElement('canvas');mmv.width=W*2;mmv.height=H*2;{const v2=mmv.getContext('2d');v2.fillStyle='rgba(6,7,20,.88)';v2.fillRect(0,0,W*2,H*2)}
   mm=document.createElement('canvas');mm.width=W*2;mm.height=H*2;const m=mm.getContext('2d');
@@ -2568,7 +2568,7 @@ function beginWallLayer(){// walls go to their own layer so a soft see-through h
   const lx2=draw.wlx;lx2.setTransform(1,0,0,1,0,0);lx2.clearRect(0,0,L.width,L.height);lx2.setTransform(ctx.getTransform());lx2.imageSmoothingEnabled=false;wallMain=ctx;wallLay=lx2}
 function endWallLayer(){if(!wallMain)return;const lx2=wallLay;ctx=wallMain;wallMain=null;
   // is the player standing behind a wall face?
-  let occ=0;const pi=Math.floor(P.x);for(let j=Math.floor(P.y);j<=Math.floor(P.y)+9&&j<H;j++)for(let i=pi-1;i<=pi+1;i++){if(i<0||i>=W)continue;const v=solid[i+j*W];if(!(v===1||v===6||v===8))continue;// side walls (north-south runs) only count when you're in their column, i.e. walking through their doorway
+  let occ=0;const pi=Math.floor(P.x);for(let j=Math.floor(P.y);j<=Math.floor(P.y)+9&&j<H;j++)for(let i=pi-1;i<=pi+1;i++){if(i<0||i>=W)continue;const v=solid[i+j*W];if(!(v===1||v===6||v===8)||(ghost&&ghost[i+j*W]))continue;// side walls (north-south runs) only count when you're in their column, i.e. walking through their doorway
     if(i!==pi&&!(isWall(i-1,j)||isWall(i+1,j)||solid[i-1+j*W]===8||solid[i+1+j*W]===8))continue;const h=wallH[i+j*W]||1.5,yb=j+1;if(P.y>=yb-h-1.2&&P.y<=yb-.15&&Math.abs(P.x-(i+.5))<1.4){occ=1;break}}
   if(!occ)for(const d of doors){if(!d.horiz||d.st==='front')continue;const h=wallH[(d.x-1)+d.y*W]||3,yb=d.y+1;if(Math.abs(P.x-(d.x+(d.w||4)/2))<(d.w||4)/2+.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
   if(!occ)for(const cl of closets){const r=cl.y0+3,h=wallH[cl.a+r*W]||3,yb=r+1;if(Math.abs(P.x-(cl.a+2))<1.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
@@ -2579,7 +2579,7 @@ function endWallLayer(){if(!wallMain)return;const lx2=wallLay;ctx=wallMain;wallM
     lx2.globalCompositeOperation='destination-out';const pats=draw.dpats.map(c=>{const p=lx2.createPattern(c,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,0,0]))}catch(e){}return p});
     for(const[f,pi]of[[.95,0],[.78,1],[.58,2]]){lx2.fillStyle=pats[pi];lx2.beginPath();lx2.arc(cx,cy,R0*f,0,6.283);lx2.fill()}
     lx2.globalCompositeOperation='source-over';{const sv=ctx;ctx=lx2;const e1=u,pj=Math.floor(P.y),pi2=Math.floor(P.x);
-      for(let j=Math.max(0,pj-1);j<=pj+10&&j<H;j++)for(let i=pi2-6;i<=pi2+6;i++){if(i<0||i>=W)continue;const k=i+j*W,v=solid[k];if(!(v===1||v===6||v===8))continue;if(!(j>P.y-.2&&Math.abs(i+.5-P.x)<5.5))continue;if(isWall(i,j-1)||(doorMask&&doorMask[k-W]&&solid[k-W]))continue;
+      for(let j=Math.max(0,pj-1);j<=pj+10&&j<H;j++)for(let i=pi2-6;i<=pi2+6;i++){if(i<0||i>=W)continue;const k=i+j*W,v=solid[k];if(!(v===1||v===6||v===8))continue;if(!(j>P.y-.2&&Math.abs(i+.5-P.x)<5.5))continue;if(isWall(i,j-1)||(doorMask&&doorMask[k-W]&&solid[k-W])||(ghost&&ghost[k]))continue;
         const h=wallH[k]||1.5,x=X(i),top=Y(j)+TS-TS-h*TS,face=!isWall(i,j+1);ctx.fillStyle='#262d68';ctx.fillRect(x,top,TS,e1);if(face){ctx.fillStyle='#0b0e26';ctx.fillRect(x,top+TS-e1,TS,e1)}const B=shadeAt(i+.5,j+1.3),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x,top,TS,e1);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e1,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e1,top,e1,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${(al*.8).toFixed(3)})`;ctx.fillRect(x,top+TS-e1,TS,e1)}}}
       for(const d of doors){if(!d.horiz||d.st==='front'||Math.abs(P.x-(d.x+(d.w||4)/2))>6||!(d.y>P.y-.2))continue;const h=wallH[(d.x-1)+d.y*W]||3,x0=X(d.x),x1=X(d.x+(d.w||4)),top=Y(d.y)+TS-TS-h*TS,yb=Y(d.y)+TS,fy=top+TS,openH=clamp(h*.78,3.2,5.2),lh=Math.max(TS*.9,yb-fy-TS*openH),hw=(x1-x0)/2,cxs=(x0+x1)/2,ah=TS*1.35;ctx.fillStyle='rgba(4,5,16,.9)';for(let px=x0;px<x1;px+=e1){const f=Math.max(-1,Math.min(1,(px+e1/2-cxs)/hw)),dd=ah*(1-Math.sqrt(Math.max(0,1-f*f)));ctx.fillRect(px,Math.round(fy+lh+dd-e1),e1,e1*2)}ctx.fillStyle='#0b0e26';ctx.fillRect(x0,top+TS-e1,x1-x0,e1);ctx.fillStyle='#262d68';ctx.fillRect(x0,top,x1-x0,e1);const al=Math.max(0,shadeAt(d.x+2,d.y+1.3)-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x0,top,x1-x0,e1)}}
       for(const cl of closets){const r=cl.y0+3;if(Math.abs(P.x-(cl.a+2))>6||!(r>P.y-.2))continue;const h=wallH[cl.a+r*W]||3,x0=X(cl.a+1),x1=X(cl.a+3),top=Y(r)+TS-TS-h*TS;ctx.fillStyle='#262d68';ctx.fillRect(x0,top,x1-x0,e1)}
@@ -2671,6 +2671,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     else{ctx.fillStyle=`rgba(120,190,255,${al})`;ctx.fillRect(x,y,TS,e);ctx.fillStyle=`rgba(60,120,240,${al*.6})`;ctx.fillRect(x,y+TS-e,TS,e)}}}
   for(let j=j0;j<=jE;j++){if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);drawL1RaisedFire();ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
     if(v===7||v===4){drawColumnAt(i,j);continue}
+    const gc=ghostCut(k);if(gc!==null){if((isWall(i,j+1)?yb-h*TS:yb)<=gc)continue;ctx.save();ctx.beginPath();ctx.rect(x,gc,TS,yb-gc+1);ctx.clip()}
     const hsS=isWall(i,j+1)?(wallH[k+W]||1.5):0,face=!isWall(i,j+1)||hsS<h-.05,top=yb-TS-h*TS,a=(face?behind(i+.5,j+1,h,.5):behind(i+.5,j+1+Math.min(h,3),h,.5))*1,B=shadeAt(i+.5,j+1.3);ctx.globalAlpha=a;
     if(face){const fy=top+TS,fh=yb-fy;ctx.imageSmoothingEnabled=false;wallTexCol(i,j+1-h,j+1-hsS,x,yb,j+1);
       if(!(pit&&pit[k+W])){const g=ctx.createLinearGradient(0,yb-TS*.8,0,yb);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.55)');ctx.fillStyle=g;ctx.fillRect(x,yb-TS*.8,TS,TS*.8)}
@@ -2679,7 +2680,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     shadeWall(i,i+1,j+1,x,x+TS,top,yb);
     {const e=Math.max(1,Math.round(TS/16)),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al})`;if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e,top,e,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${al*.8})`;ctx.fillRect(x,top+TS-e,TS,e);if(!(pit&&pit[k+W])){ctx.fillStyle=`rgba(60,120,240,${al*.8})`;ctx.fillRect(x,yb-e,TS,e)}}}}
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
-    ctx.globalAlpha=1}}}
+    ctx.globalAlpha=1;if(gc!==null)ctx.restore()}}}
 const CRISP_L=12,BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],QT=(()=>{const T=[];for(let b=0;b<16;b++){const q=new Uint8ClampedArray(256),th=(BAY[b]+.5)/16-.5;for(let v=0;v<256;v++){let s=Math.sqrt(v/255)*CRISP_L+th*.6;s=Math.max(0,Math.min(CRISP_L,Math.round(s)));q[v]=Math.round((s/CRISP_L)**2*255)}T.push(q)}return T})();
 function crisp(){const w=cv.width,h=cv.height;if(!w||!h)return;let id;try{id=ctx.getImageData(0,0,w,h)}catch(e){return}if(!id||!id.data)return;const d=id.data;for(let y=0;y<h;y++){const by=(y&3)*4;let i=y*w*4;for(let x=0;x<w;x++,i+=4){const q=QT[by+(x&3)];d[i]=q[d[i]];d[i+1]=q[d[i+1]];d[i+2]=q[d[i+2]]}}ctx.putImageData(id,0,0)}
 function pitVis(x,y){if(!pit)return 1;const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H||!pit[tx+ty*W])return 1;for(let q=1;q<=7;q++){const k=tx+(ty-q)*W;if(ty-q<0)return 0;if(!pit[k])return solid[k]?0:Math.max(0,1-(y-(ty-q+1))*.24)}return 0}
