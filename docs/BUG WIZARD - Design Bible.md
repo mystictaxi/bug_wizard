@@ -332,6 +332,30 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 - [x] Fix zones that never close (about 100 bugs linger forever in cleanup)
 - [x] Rename the game to Bug Wizard in the title, start screen and artifact name
 
+**Level 1: play complete, start to finish**
+
+From a Dec 1 audit: two bot runs (seeds 5 and 11) cleared all four wings in 9–11 min, then died to the centipede within about 90 s. Open decisions: what follows Level 1, what a death restarts, and whether mask/suit upgrades are needed before Level 1 counts as complete.
+
+- [ ] Level-complete flow after the boss: grim tally, then the next step (hub or an end card). Today Level 1 never ends.
+- [ ] Boss finish as written: it rears back, smashes through the front doors and dies (the throes code exists but never runs); eye-stab cutscene. Today walking up kills it instantly and the barricade vanishes.
+- [ ] Make the boss beatable: tune the fight and the bot's boss play.
+- [ ] Death and restart: decide whether a death restarts the level or the great hall.
+- [ ] Remove relief moments: gold ZONE CLEARED, CENTIPEDE DOWN and THE BIG ONE IS DEAD banners, points pops, Paid in full stamp, best payout, win sound, job/invoice framing.
+- [ ] Zone-part drops toward the mask/suit upgrade, upgrades at the supply station, new exterminator look.
+- [ ] Spore soft gate on the great hall, replacing the boss-test top-up on entry.
+- [ ] Rot spreading from the lair: heavier spores, webs and sacs in the back wings.
+- [ ] Dramatic front-door arrival.
+- [ ] Title and title card still say Wizard Exterminator; rename to Bug Wizard.
+- [ ] Remove test modes from the title card (Watch, Boss test, Explore).
+- [ ] Action bar order: Bomb, Detonate, Siphon, Burn.
+- [ ] HUD zone count shows x/5 (counts the boss); show the 4 cracks.
+- [ ] Missing rooms: kitchen pantry; real side chapels.
+- [ ] Zone scripts: about 12 escalating beats, a new bug debut in each finale, no Big One spawns in the wings.
+- [ ] Siphons as decoy loot.
+- [ ] Sound behind the barricaded and sealed great-hall doors.
+- [ ] Update the walk test (bot/l1walk.py) for the sealed great hall.
+- [ ] Remove dead code: tipped-table cover, B.lure, the if(false) millipede block.
+
 **Next**
 
 - [ ] New bug debut in each zone's finale; start levels with a small base roster
