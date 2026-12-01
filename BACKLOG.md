@@ -9,8 +9,8 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 
 **Now**
 
-- [ ] Fix zones that never close (about 100 bugs linger forever in cleanup)
-  *Partial: a zone in cleanup with ≤4 bugs left for 14 s now force-clears ("THE STRAGGLERS SCATTER"); large lingering groups are not handled.*
+- [x] Fix zones that never close (about 100 bugs linger forever in cleanup)
+  *Bot check 2026-12-01: Level 1, 4 seeds, all 16 wing zones closed 15–75 s after entering cleanup.*
 - [x] Rename the game to Bug Wizard in the title, start screen and artifact name
 
 **Next**
@@ -22,8 +22,8 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
   *Only the gas-masked look and an armor upgrade drop exist.*
 - [ ] Research meta-progression at the supply station (small first set of unlocks)
 - [ ] Contracts: replay beaten levels with modifiers
-- [ ] Boss arena traps: chandelier pin, barrel lines, fire walls
-  *Partial: chandelier drops (crack armour, stun, damage) are in; explosive barrels exist in levels but not as boss-arena lines; no fire walls.*
+- [x] Boss arena traps: chandelier pin, barrel lines, fire walls
+  *Owner: boss arena is done as it stands (chandeliers); barrel lines and fire walls dropped.*
 - [ ] Grim level-clear moment (silence, lingering presence, tally)
   *Level 1 stays playable after the boss dies; no clear moment yet.*
 
@@ -39,8 +39,8 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 
 **Known issues**
 
-- [ ] A dotted circle shows around the player near the start area
-  *Still there: the starting salt ring (`salt`, 9 s life) is drawn as a dashed circle.*
+- [x] A dotted circle shows around the player near the start area
+  *Owner: fine for now (it's the starting salt ring).*
 - [ ] Bot gets stuck now and then around closets, stairs and platforms
 - [ ] Wasp sprite reads very small
 

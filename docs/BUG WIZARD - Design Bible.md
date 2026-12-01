@@ -271,7 +271,7 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 
 **Now**
 
-- [ ] Fix zones that never close (about 100 bugs linger forever in cleanup)
+- [x] Fix zones that never close (about 100 bugs linger forever in cleanup)
 - [x] Rename the game to Bug Wizard in the title, start screen and artifact name
 
 **Next**
@@ -281,7 +281,7 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 - [ ] Mask and suit upgrade: zone-part drops, spore soft gate on the boss lair, upgrade at the supply station, per-level exterminator look
 - [ ] Research meta-progression at the supply station (small first set of unlocks)
 - [ ] Contracts: replay beaten levels with modifiers
-- [ ] Boss arena traps: chandelier pin, barrel lines, fire walls
+- [x] Boss arena traps: chandelier pin, barrel lines, fire walls
 - [ ] Grim level-clear moment (silence, lingering presence, tally)
 
 **Later**
@@ -296,6 +296,6 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 
 **Known issues**
 
-- [ ] A dotted circle shows around the player near the start area
+- [x] A dotted circle shows around the player near the start area
 - [ ] Bot gets stuck now and then around closets, stairs and platforms
 - [ ] Wasp sprite reads very small
