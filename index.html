@@ -3890,6 +3890,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   ui.addEventListener('change',e=>{const id=e.target.id;if(id==='sSubj'){S.subj=$('sSubj').value;fillAnims();if(state==='play')studioSubject()}else if(id==='sAnim'){S.anim=$('sAnim').value;if(S.subj in BIGK||S.subj in SMALLK)S.pause=S.anim==='idle',$('sPause').textContent=S.pause?'Play':'Pause'}else if(id==='sBg'){S.bg=$('sBg').value;applyBg()}sync()});
   ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a){$('sAng').value=b.dataset.a;sync()}else if(b.id==='sPause'){S.pause=!S.pause;b.textContent=S.pause?'Play':'Pause'}else if(b.id==='sShot'){const k=Math.max(1,Math.round(1/dpr)),big=document.createElement('canvas');big.width=cv.width*k;big.height=cv.height*k;const g=big.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,big.width,big.height);big.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`studio-${S.subj}-${S.anim}-${S.ang}.png`;a.click()})}});
   window.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#studioUI'))return;e.stopImmediatePropagation()},true);// no game controls in the studio
+  if(window.top!==window)$('sShot').hidden=true;// inside Claude's viewer a page can't start downloads
   sync();setTimeout(()=>{mapSeed=1;start(true);resize()},60)}
 if(STUDIO)studioInit();
 resize();requestAnimationFrame(frame);
