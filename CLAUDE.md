@@ -8,3 +8,4 @@
 - The design bible (tone, systems, bestiary, backlog) is the BUG WIZARD Design Bible doc. Tone rule: no relief/celebration moments.
 - The owner prefers brief replies.
 - Columns/supports: always placed by `placeSupports` (any builder, any room); follow the rules in the design bible's "Columns and supports" section (square footprints, sized to the room, centred on the room/fireplace axis or their wall gap, never overlapping in 3/4, lit per light, faded tops ; broken columns are off: `BROKEN_COLS=0`).
+- Backlog lives in `BACKLOG.md`. Auto-tick rule: whenever a commit finishes a backlog item, tick it (`- [x]`) in that same commit; if it only partly covers one, add or update the italic note under it instead. New work items the owner asks for that aren't done in the session go in as unticked items. Keep the design bible's Backlog section in sync when ticking.
