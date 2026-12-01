@@ -431,10 +431,10 @@ function drawFloorMarks(i0,i1,j0,j1,vis){const u=Math.max(1,Math.round(TS/16)),R
   for(const d of doors){if(d.st==='arch'||d.st==='front')continue;const n=d.w||4;if(!vis(d.horiz?d.x+n/2:d.x+.5,d.horiz?d.y+.5:d.y+n/2,n+2))continue;
     if(d.horiz){const x=X(d.x),y=Y(d.y);R(x,y,n*TS,TS,'#252c62');R(x,y,n*TS,u,'#3e4aa0');R(x,y+TS-u,n*TS,u,'#10143a');for(let q=1;q<n;q++)R(X(d.x+q),y,u,TS,'#161a44')}
     else{// a stone sill through the wall: one long worn slab in mortar, so the two rooms' floors meet on it instead of on each other
-      const x=X(d.x),y=Y(d.y),L=n*16;let h2=(d.x*73856093^d.y*19349663)>>>0;const rn=()=>(h2=(Math.imul(h2,1103515245)+12345)>>>0)/4294967296;const cuts=[0,L];
-      R(x,y,TS,n*TS,'rgb(10,11,26)');for(let q=0;q+1<cuts.length;q++){const a0=cuts[q]*u,a1=cuts[q+1]*u,tn=Math.round((rn()-.5)*6),c=(r,g,b)=>`rgb(${r+tn},${g+tn},${b+Math.round(tn*1.4)})`,sx=x+u,sw=TS-u*2,sy=y+a0+u,sh=a1-a0-u*2;// same recipe as the floor stones
+      const y=Y(d.y),L=n*16;let h2=(d.x*73856093^d.y*19349663)>>>0;const rn=()=>(h2=(Math.imul(h2,1103515245)+12345)>>>0)/4294967296;const cuts=[0,L];
+      const SW=8,x=X(d.x)+(16-SW)/2*u-u;R(x,y,(SW+2)*u,n*TS,'rgb(10,11,26)');for(let q=0;q+1<cuts.length;q++){const a0=cuts[q]*u,a1=cuts[q+1]*u,tn=Math.round((rn()-.5)*6),c=(r,g,b)=>`rgb(${r+tn},${g+tn},${b+Math.round(tn*1.4)})`,sx=x+u,sw=SW*u,sy=y+a0+u,sh=a1-a0-u*2;// same recipe as the floor stones
         R(sx,sy,sw,sh,c(28,32,68));R(sx+sw-u*2,sy,u*2,sh,c(23,27,59));R(sx,sy+sh-u*2,sw,u*2,c(23,27,59));R(sx,sy,sw,u,c(38,43,90));R(sx,sy,u,sh,c(38,43,90));
-        for(let w=0;w<n*2;w++){const px=3+Math.floor(rn()*9),py=cuts[q]+3+Math.floor(rn()*(cuts[q+1]-cuts[q]-6));R(x+px*u,y+py*u,u,u,rn()<.5?c(22,26,58):c(35,39,80))}}}}}
+        for(let w=0;w<n*2;w++){const px=2+Math.floor(rn()*(SW-2)),py=cuts[q]+3+Math.floor(rn()*(cuts[q+1]-cuts[q]-6));R(x+px*u,y+py*u,u,u,rn()<.5?c(22,26,58):c(35,39,80))}}}}}
 function mkGhost(){// side doors: the wall run south of the opening would cover it in the 3/4 view, so the caps of its first rows are cut away (value = door index+1)
   ghost=new Uint16Array(N);doors.forEach((d,di)=>{if(d.horiz)return;const n=d.w||4,h=Math.ceil(wallH[d.x+(d.y+n)*W]||3)+1;for(let q=0;q<h;q++){const y=d.y+n+q;if(y<H&&isWall(d.x,y))ghost[d.x+y*W]=di+1}})}
 function ghostCut(k){// screen y above which a cut-away wall tile is not drawn (null = draw normally)
