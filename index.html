@@ -198,34 +198,41 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
 
 // ---------- map ----------
 let FLOORT=null,WALLT=null,doorMask=null;
+// chipped brick edges, the same nicks the columns and wall ends get: the odd texel knocked off a block's edge into the mortar, now and then two.
+// M marks mortar texels; chips take the mortar's own colour (sampled), so they sit in each texture's palette. Seeded, so textures stay put.
+function chipTex(D,S,M,seed){let h=seed>>>0||1;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296,w=v=>((v%S)+S)%S;let m0=-1;for(let q=0;q<S*S;q++)if(M[q]){m0=q*4;break}if(m0<0)return;
+  const mc=[D[m0],D[m0+1],D[m0+2]],cut=new Uint8Array(S*S),isM=(x,y)=>M[w(x)+w(y)*S];
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){if(M[x+y*S])continue;const nb=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>isM(x+a,y+b));if(!nb.length||rn()>.1)continue;cut[x+y*S]=1;
+    if(rn()<.35){const[a,b]=nb[0],ax=b?1:0,ay=a?1:0,s2=rn()<.5?1:-1,x2=w(x+ax*s2),y2=w(y+ay*s2);if(!M[x2+y2*S]&&isM(x2+a,y2+b))cut[x2+y2*S]=1}}
+  for(let q=0;q<S*S;q++)if(cut[q]){D[q*4]=mc[0];D[q*4+1]=mc[1];D[q*4+2]=mc[2]}}
 function buildWallTex(){// big ashlar blocks (2 tiles wide, 1 tall), staggered, tileable 64x64 texels
-  const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data;let h=424242;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
+  const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data,MK=new Uint8Array(S*S);let h=424242;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
   const own=new Int16Array(S*S),tone=[];let n=0;for(let row=0;row<4;row++){const off=(row%2)*16;for(let b=0;b<2;b++){tone.push({t:(rn()-.5)*9,chip:rn()<.35,cx:Math.floor(rn()*28)+2,cy:Math.floor(rn()*12)+2});for(let yy=0;yy<16;yy++)for(let xx=0;xx<32;xx++)own[((off+b*32+xx)%S)+(row*16+yy)*S]=n;n++}}
   const at=(x,y)=>own[((x+S)%S)+((y+S)%S)*S];
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const o=at(x,y),T=tone[o];let r=17+T.t,gg=21+T.t,b=60+T.t*1.6;
     const eR=at(x+1,y)!==o,eB=at(x,y+1)!==o,eL=at(x-1,y)!==o,eT=at(x,y-1)!==o;
-    if(eB||eR){r=7;gg=8;b=24}else if(eT){r+=14;gg+=18;b+=46}else if(eL){r+=8;gg+=10;b+=26}else if(at(x,y+2)!==o||at(x+2,y)!==o){r-=5;gg-=6;b-=14}
+    if(eB||eR){r=7;gg=8;b=24;MK[x+y*S]=1}else if(eT){r+=14;gg+=18;b+=46}else if(eL){r+=8;gg+=10;b+=26}else if(at(x,y+2)!==o||at(x+2,y)!==o){r-=5;gg-=6;b-=14}
     const lx=((x-(at(x,y)%2?0:0))%32+32)%32;if(T.chip&&Math.abs(x%32-T.cx)<2&&Math.abs((y%16)-T.cy)<2){r-=6;gg-=7;b-=18}
     const nz=rn();if(nz<.07){r-=5;gg-=5;b-=12}else if(nz>.96){r+=6;gg+=7;b+=16}
     const q=(x+y*S)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255}
-  g.putImageData(id,0,0);WALLT=c}
+  chipTex(D,S,MK,4243);g.putImageData(id,0,0);WALLT=c}
 function wallTexCol(i,wy0,wy1,x,yb,jb){// draw world-anchored wall texture for column i between world rows wy0..wy1 (tiles); yb = screen y of world row jb
   if(!WALLT)buildWallTex();let wy=wy0;while(wy<wy1-1e-6){const ty=((wy*16)%64+64)%64,take=Math.min(wy1-wy,(64-ty)/16);ctx.drawImage(WALLT,(i*16)%64,ty,16,take*16,x,Math.round(yb-(jb-wy)*TS),TS,Math.ceil(take*TS));wy+=take}}
 function buildFloor(){// tileable 4x4-tile castle flagstone texture (two tones: chambers / halls)
-  FLOORT=[];for(const th of[0,1]){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data;let h=th?987654:123457;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
+  FLOORT=[];for(const th of[0,1]){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data,MK=new Uint8Array(S*S);let h=th?987654:123457;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
     const base=th?[30,34,74]:[26,29,60],own=new Int16Array(S*S).fill(-1),stones=[];
     for(let row=0;row<4;row++){const y0=row*16;let x=(row%2)*8,left=S;const ws=[];while(left>0){ws.push(16);left-=16}
       for(const w of ws){const id2=stones.length,tone=(rn()-.5)*10;stones.push({tone,crack:rn()<.18});for(let yy=0;yy<16;yy++)for(let xx=0;xx<w;xx++){own[((x+xx)%S)+(y0+yy)*S]=id2}x+=w}}
     const at=(x,y)=>own[((x+S)%S)+((y+S)%S)*S];
     for(let y=0;y<S;y++)for(let x=0;x<S;x++){const o=at(x,y),st=stones[o];let r=base[0]+st.tone,gg=base[1]+st.tone,b=base[2]+st.tone*1.4;
       const edgeR=at(x+1,y)!==o,edgeB=at(x,y+1)!==o,edgeL=at(x-1,y)!==o,edgeT=at(x,y-1)!==o;
-      if(edgeR||edgeB){r=10;gg=11;b=26}                       // mortar
+      if(edgeR||edgeB){r=10;gg=11;b=26;MK[x+y*S]=1}                       // mortar
       else if(edgeT||edgeL){r+=10;gg+=11;b+=22}               // worn top-left lip catches light
       else if(at(x+2,y)!==o||at(x,y+2)!==o){r-=5;gg-=5;b-=9}  // shadowed bottom-right
       const n=rn();if(n<.06){r-=6;gg-=6;b-=10}else if(n>.97){r+=7;gg+=7;b+=12}
       if(st.crack&&!edgeR&&!edgeB&&((x*7+y*3+o*11)%23===0||((x+y+o)%9===0&&(x*y+o)%5===0))){r=12;gg=13;b=30}
       const q=(x+y*S)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255}
-    g.putImageData(id,0,0);FLOORT.push(c)}for(const k of FLOORK)FLOORT.push(floorTex(k))}
+    chipTex(D,S,MK,th?5311:5303);g.putImageData(id,0,0);FLOORT.push(c)}for(const k of FLOORK)FLOORT.push(floorTex(k))}
 let dripSpots=[],fallers=[],splashes=[];let ripples=[],drips=[],WATERF=null,wpools=[];let mapSeed=0,genTry=0,furn=null,fdir=null,fheat=null,fburn=null,water=null,burning=[],bones=[],loot=[],closets=[],altars=[],fountains=[];
 const FT={TABLE:1,CHAIR:2,BARREL:3,CRATE:4,PEW:5,BED:6,SHELF:7,ALTAR:8,RACK:9,DOOR:10,FOUNT:11,BIGBED:12,GTABLE:13,RUG:14,TIPPED:15,STABLE:16};let covers=[],coverOf=null;
 function seedRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -397,7 +404,7 @@ function genMap0(){solid=new Uint8Array(N);L1C=[];colAt=null;cellOf=new Uint8Arr
 
 // ---------- room floors: each a tileable 64x64-texel (4x4 tile) pattern, kept dark and cold so the lighting stays in charge ----------
 const FLOORK=['flag','grand','run','brick','slate','dirt','plank','boards','drain','checker','tile','cobble','inlaid'];
-function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data;let h=7;for(const ch of kind)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
+function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data,MK=new Uint8Array(S*S);let h=7;for(const ch of kind)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
   const wrap=v=>((v%S)+S)%S,grid=(w,hh,off)=>(x,y)=>{const r=Math.floor(wrap(y)/hh);return r*100+Math.floor(wrap(x+(r%2)*off)/w)%(S/w)};
   let own,base=[28,32,68],mort=[10,11,26],tv=10,alt=null,post=null,wood=false;
   if(kind==='flag')own=grid(16,16,8);
@@ -416,13 +423,13 @@ function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.
   const tone=[];const T=o=>tone[o]??(tone[o]=(rn()-.5)*tv);const at=(x,y)=>own(wrap(x),wrap(y));
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const o=at(x,y),t=T(o),bc=alt?alt(o):base;let r=bc[0]+t,gg=bc[1]+t,b=bc[2]+t*1.4;
     const eR=at(x+1,y)!==o,eB=at(x,y+1)!==o,eL=at(x-1,y)!==o,eT=at(x,y-1)!==o;
-    if(kind!=='dirt'){if(eR||eB){r=mort[0];gg=mort[1];b=mort[2]}else if(eT||eL){r+=9;gg+=10;b+=18}else if(at(x+2,y)!==o||at(x,y+2)!==o){r-=4;gg-=4;b-=8}}
+    if(kind!=='dirt'){if(eR||eB){r=mort[0];gg=mort[1];b=mort[2];MK[x+y*S]=1}else if(eT||eL){r+=9;gg+=10;b+=18}else if(at(x+2,y)!==o||at(x,y+2)!==o){r-=4;gg-=4;b-=8}}
     if(wood&&!eR&&!eB&&((x*7+o*13)%11===0||(y+o)%3===0&&(x+o*5)%9<2)){r-=6;gg-=5;b-=6}
     const n=rn();if(n<.05){r-=5;gg-=5;b-=9}else if(n>.97){r+=6;gg+=6;b+=10}
     const p=post&&post(x,y,o);if(p){r+=p[0];gg+=p[1];b+=p[2]}
     // every floor is cast in the castle's blue stone tones: keep the pattern's brightness, drop its hue
     const L=Math.max(0,(r+gg+b)/3),q=(x+y*S)*4;D[q]=L*.66;D[q+1]=L*.75;D[q+2]=Math.min(255,L*1.59);D[q+3]=255}
-  g.putImageData(id,0,0);return c}
+  if(!wood&&kind!=='dirt')chipTex(D,S,MK,h^0x5bd1);g.putImageData(id,0,0);return c}
 function drawFloorMarks(i0,i1,j0,j1,vis){const u=Math.max(1,Math.round(TS/16)),R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
   // the stairs end at their banister: outside it, the tile is plain hall floor (with the banister's shadow on it)
   if(L1M&&L1.grand&&FLOORT)for(const[bx,by,bw,bh]of L1.grand.banister)for(let j=by;j<by+bh;j++){const k=bx+j*W;if(!stair[k]||j<j0-1||j>j1+1)continue;const outerLeft=!!stair[k+1],x=X(bx),y=Y(j),hx=outerLeft?x:x+TS/2;
@@ -3112,6 +3119,15 @@ function drawColumnAt(i,j){const k=i+j*W,v=solid[k];if(v===7&&colAt&&colAt[k]>=0
       ctx.strokeStyle='rgba(10,12,40,.6)';ctx.lineWidth=1;ctx.beginPath();for(const f of[-.25,0,.25]){ctx.moveTo(cx+w*f,base-H2+TS*.3);ctx.lineTo(cx+w*f,base-TS*.3)}ctx.stroke();
       ctx.fillStyle='#282b66';ctx.fillRect(cx-w*.72,base-TS*.3,w*1.44,TS*.3);ctx.fillRect(cx-w*.72,base-H2,w*1.44,TS*.32);ctx.fillStyle='#6a70c0';ctx.fillRect(cx-w*.72,base-H2,w*1.44,Math.max(1,TS*.06));ctx.fillRect(cx-w*.72,base-TS*.3,w*1.44,Math.max(1,TS*.05));
       const shape=()=>{ctx.fillRect(cx-w/2,base-H2,w,H2);ctx.fillRect(cx-w*.72,base-TS*.3,w*1.44,TS*.3);ctx.fillRect(cx-w*.72,base-H2,w*1.44,TS*.32)};ctx.fillStyle=`rgba(0,1,6,${(1-B)*.88})`;shape();ctx.fillStyle=`rgba(130,140,230,${Math.max(0,B-.22)*.55})`;ctx.fillRect(cx-w/2,base-H2+TS*.3,Math.max(1,TS*.05),H2-TS*.6);ctx.fillRect(cx+w/2-Math.max(1,TS*.05),base-H2+TS*.3,Math.max(1,TS*.05),H2-TS*.6);ctx.fillRect(cx-w*.72,base-H2,w*1.44,Math.max(1,TS*.06));{const px=big?i+1:i+.5,py=big?j+2.2:j+1.2,wL=warmAt(px-.4,py),wR=warmAt(px+.4,py),wm=Math.max(wL,wR);if(wm>.02){ctx.save();ctx.globalCompositeOperation='lighter';const gx=ctx.createLinearGradient(cx-w*.75,0,cx+w*.75,0);gx.addColorStop(0,`rgba(255,150,80,${Math.min(.32,wL*.2).toFixed(3)})`);gx.addColorStop(1,`rgba(255,150,80,${Math.min(.32,wR*.2).toFixed(3)})`);ctx.fillStyle=gx;shape();ctx.restore();ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,190,120,${Math.min(.18,wm*.1).toFixed(3)})`;ctx.fillRect(cx-w*.72,base-TS*.3,w*1.44,TS*.3);ctx.restore()}}ctx.globalAlpha=1;}
+// chipped wall edges, the same as the columns' nicked silhouettes: the odd texel knocked off a wall's open sides (wall ends, side-wall runs, doorway jambs).
+// World-anchored per texel so they hold still; returned as holes for an even-odd clip, so nothing behind is erased.
+function wallNicks(i,j,k,x,top,yb,face,h){const u=Math.max(1,Math.round(TS/16)),hs=n=>{let a=(n*2654435761)>>>0;a^=a>>>15;a=Math.imul(a,2246822519)>>>0;a^=a>>>13;return a/4294967296};let out=null;
+  for(const s of[-1,1]){if(isWall(i+s,j))continue;const nb=k+s;let y0=top;
+    if(doorMask&&doorMask[nb]){if(!face)continue;const cl=closets.find(c=>c.y0+3===j&&(nb===c.a+1+j*W||nb===c.a+2+j*W));
+      if(cl)y0=yb-2.5*TS;else{const fy=top+TS,lh=Math.max(TS*.9,yb-fy-TS*clamp(h*.78,3.2,5.2));y0=fy+lh+TS*1.35}}
+    const y1=face?yb:top+TS,n0=Math.ceil((yb-y1)/u),n1=Math.floor((yb-y0)/u)-1,ex=s<0?x:x+TS-u;
+    for(let n=n0+1;n<n1;n++){const r=hs(i*7919+j*104729+n*31+(s>0?17:0)+(face?0:5003));if(r<.12){const t2=r<.04;(out||(out=[])).push([ex,yb-(n+(t2?2:1))*u,u,t2?u*2:u]);n+=t2?2:1}}}
+  return out}
 function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
   if(lvl){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)drawRailTile(i,j,null)}
   if(pit){const e=Math.max(1,Math.round(TS/16));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(solid[k])continue;const n2=pit[k-W],s2=pit[k+W],w2=pit[k-1],e2=pit[k+1];if(!(n2||s2||w2||e2))continue;const B=shadeAt(i+.5,j+.5),al=Math.max(0,B-.22)*.9;if(al<.03)continue;const x=X(i),y=Y(j);ctx.fillStyle=`rgba(90,160,255,${al})`;if(n2)ctx.fillRect(x,y,TS,e);if(w2)ctx.fillRect(x,y,e,TS);if(e2)ctx.fillRect(x+TS-e,y,e,TS)}}
@@ -3123,6 +3139,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     if(v===7||v===4){drawColumnAt(i,j);continue}
     const gc=ghostCut(k);if(gc!==null){if((isWall(i,j+1)?yb-h*TS:yb)<=gc)continue;ctx.save();ctx.beginPath();ctx.rect(x,gc,TS,yb-gc+1);ctx.clip()}
     const hsS=isWall(i,j+1)?(wallH[k+W]||1.5):0,face=!isWall(i,j+1)||hsS<h-.05,top=yb-TS-h*TS,a=(face?behind(i+.5,j+1,h,.5):behind(i+.5,j+1+Math.min(h,3),h,.5))*1,B=shadeAt(i+.5,j+1.3);ctx.globalAlpha=a;
+    const nk=wallNicks(i,j,k,x,top,yb,face,h);if(nk){ctx.save();ctx.beginPath();ctx.rect(x-TS*3,top-TS*2,TS*7,yb-top+TS*4);for(const[a2,b2,c2,d2]of nk)ctx.rect(a2,b2,c2,d2);ctx.clip('evenodd')}
     if(face){const fy=top+TS,fh=yb-fy;ctx.imageSmoothingEnabled=false;wallTexCol(i,j+1-h,j+1-hsS,x,yb,j+1);
       if(!(pit&&pit[k+W])){const g=ctx.createLinearGradient(0,yb-TS*.8,0,yb);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.55)');ctx.fillStyle=g;ctx.fillRect(x,yb-TS*.8,TS,TS*.8)}
       if(v===6){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh){const ow=TS*1.4,oh=Math.min(fh-TS*.2,TS*1.05),ox=x+TS-ow/2,oy=yb-oh;ctx.fillStyle='#3a4aa0';ctx.fillRect(ox-TS*.15,oy-TS*.2,ow+TS*.3,TS*.2);ctx.fillStyle='#04030a';ctx.fillRect(ox,oy,ow,oh)}}}
@@ -3130,7 +3147,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     shadeWall(i,i+1,j+1,x,x+TS,top,yb);
     {const e=Math.max(1,Math.round(TS/16)),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al})`;if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e,top,e,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${al*.8})`;ctx.fillRect(x,top+TS-e,TS,e);if(!(pit&&pit[k+W])){ctx.fillStyle=`rgba(60,120,240,${al*.8})`;ctx.fillRect(x,yb-e,TS,e)}}}}
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
-    ctx.globalAlpha=1;if(gc!==null)ctx.restore()}}}
+    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore()}}}
 const CRISP_L=12,BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],QT=(()=>{const T=[];for(let b=0;b<16;b++){const q=new Uint8ClampedArray(256),th=(BAY[b]+.5)/16-.5;for(let v=0;v<256;v++){let s=Math.sqrt(v/255)*CRISP_L+th*.6;s=Math.max(0,Math.min(CRISP_L,Math.round(s)));q[v]=Math.round((s/CRISP_L)**2*255)}T.push(q)}return T})();
 function crisp(){const w=cv.width,h=cv.height;if(!w||!h)return;let id;try{id=ctx.getImageData(0,0,w,h)}catch(e){return}if(!id||!id.data)return;const d=id.data;for(let y=0;y<h;y++){const by=(y&3)*4;let i=y*w*4;for(let x=0;x<w;x++,i+=4){const q=QT[by+(x&3)];d[i]=q[d[i]];d[i+1]=q[d[i+1]];d[i+2]=q[d[i+2]]}}ctx.putImageData(id,0,0)}
 function pitVis(x,y){if(!pit)return 1;const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H||!pit[tx+ty*W])return 1;for(let q=1;q<=7;q++){const k=tx+(ty-q)*W;if(ty-q<0)return 0;if(!pit[k])return solid[k]?0:Math.max(0,1-(y-(ty-q+1))*.24)}return 0}
