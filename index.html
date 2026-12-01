@@ -2065,6 +2065,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#04050d';ctx.fi
     for(const l of f.legs){const lift=l.st>0?Math.sin((1-l.st)*Math.PI)*TS*.35:0,fx=X(l.x),fy=Y(l.y)-lift,hx=bx+Math.cos(f.mv+l.a)*TS*.12,hy=by+Math.sin(f.mv+l.a)*TS*.08,mx=(hx+fx)/2,my=(hy+fy)/2,kx=mx+Math.cos(f.mv+l.a)*TS*.25,ky=my-TS*1.05;
       ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(f.x),Y(f.y));ctx.lineTo(fx,Y(l.y));ctx.stroke();
       const LL=bfLight((f.x+l.x)/2,(f.y+l.y)/2),lk=Math.min(1,LL[0]),lw=LL[3],mix=(c0,c1,c2)=>`rgb(${c0.map((v,q)=>Math.round(v+(c1[q]-v)*lk*(1-lw)+(c2[q]-v)*lk*lw)).join()})`,lwd=Math.max(1.2,TS*.035)+1;
+      if(f.flash<=0){ctx.strokeStyle='rgba(4,5,12,.7)';ctx.lineWidth=lwd+2;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(kx,ky);ctx.lineTo(fx,fy);ctx.stroke();ctx.lineJoin='miter'}
       ctx.strokeStyle=f.flash>0?'#fff':mix([14,18,28],[30,34,50],[44,30,24]);ctx.lineWidth=lwd;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(kx,ky);ctx.lineTo(fx,fy);ctx.stroke();
       if(f.flash<=0&&lk>.05){const ox=LL[1]*lwd*.4,oy=LL[2]*lwd*.4-lwd*.25;ctx.strokeStyle=mix([14,18,28],[120,132,170],[230,150,90]);ctx.globalAlpha=Math.min(.6,lk*.55);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx+ox,hy+oy);ctx.lineTo(kx+ox,ky+oy);ctx.lineTo(fx+ox,fy+oy);ctx.stroke();ctx.globalAlpha=1}
       ctx.fillStyle=f.flash>0?'#fff':mix([26,32,52],[70,78,110],[110,76,56]);ctx.beginPath();ctx.arc(kx,ky,Math.max(1.5,TS*.03),0,6.283);ctx.fill()}}
