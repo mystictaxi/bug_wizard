@@ -703,7 +703,7 @@ const L1={
  stairs:[[120,63,4,2,'down','sealed']],
  drop:[38,54,70,2],
  // furniture piled against a door: door x, door y, rows of [x,y,len]
- piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[79,119,[[75,118,15],[76,117,13],[77,116,11],[78,115,9],[80,114,5]]],[14,69,[[12,70,8],[13,71,6]]]]};
+ piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[14,69,[[12,70,8],[13,71,6]]]]};
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
 const L1FLOOR={great:'inlaid',corr:'run',vest:'run',hallW:'run',yard:'cobble',spineS:'run',junction:'run',spineN:'run',serv:'run',scullery:'slate',larder:'dirt',servants:'plank',laundry:'drain',stores:'boards',hallE:'run',post:'cobble',hallNE:'run',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'checker',sacristy:'boards'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
