@@ -478,11 +478,11 @@ function bfLight(x,y){let k=0,dx=0,dy=0,w=0;const d=Math.hypot(LX-x,LY-y),tr=las
 function bfLip(nest,sz){const x=X(nest.fx),y=Y(nest.fy);ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,y+1e4);ctx.ellipse(x,y,TS*1.45*sz,TS*.8*sz,0,0,6.283);ctx.clip()}
 function drawBossBody(pass){const c=cents.find(q=>q.queen&&!q.dead);if(!c)return;const n=c.segs.length,u=Math.max(1,Math.round(TS/16)),sz=c.sz||1,nest=c.nest,fh=wallH[82+119*W]||6.4;
   ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,Y(120-fh)+1e4);ctx.clip();
-  const spot=i=>{const s=c.segs[i],lift=c.rear>0?c.rear*TS*2.2*Math.max(0,1-i/3.2):0,tO=c.tail?bfTailOff(c,i):[0,0];let dep=0;if(nest&&(c.age||0)<14)dep=clamp(1-Math.hypot(s.x+tO[0]-nest.fx,s.y+tO[1]-nest.fy)/(1.9*sz),0,1);const R0=TS*SEGR*sz*.95;return[X(s.x+tO[0]),Y(s.y+tO[1])-lift+dep*R0*1.25,dep]};
+  const spot=i=>{const s=c.segs[i],lift=0,tO=c.tail?bfTailOff(c,i):[0,0];let dep=0;if(nest&&(c.age||0)<14)dep=clamp(1-Math.hypot(s.x+tO[0]-nest.fx,s.y+tO[1]-nest.fy)/(1.9*sz),0,1);const R0=TS*SEGR*sz*.95;return[X(s.x+tO[0]),Y(s.y+tO[1])-lift+dep*R0*1.25,dep]};
   {const R0=TS*SEGR*sz*.95;ctx.lineCap='round';for(let i=0;i<n-1;i++){const a=c.segs[i],b=c.segs[i+1];if(a.hidden||b.hidden)continue;const back=a.y<b.y?a:b;if(pass===0?back.y>P.y:back.y<=P.y)continue;const[x1,y1,d1]=spot(i),[x2,y2,d2]=spot(i+1);
     if(d1>0||d2>0){ctx.save();bfLip(nest,sz)}ctx.strokeStyle='#030305';ctx.lineWidth=R0*1.15;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=R0*.5;ctx.stroke();if(d1>0||d2>0)ctx.restore()}}
   for(let i=n-1;i>=0;i--){const s=c.segs[i];if(s.hidden)continue;if(pass===0?s.y>P.y:s.y<=P.y)continue;
-    const lift=c.rear>0?c.rear*TS*2.2*Math.max(0,1-i/3.2):0,tO=c.tail?bfTailOff(c,i):[0,0],wx=s.x+tO[0],wy=s.y+tO[1];
+    const lift=0,tO=c.tail?bfTailOff(c,i):[0,0],wx=s.x+tO[0],wy=s.y+tO[1];
     // coming up out of the hole: a piece still at the hole's mouth is smaller and sunk
     // coming up out of the hole: a piece still down in it sits lower and darker, cut off by the hole's front lip
     let dep=0;if(nest&&(c.age||0)<14){const dh=Math.hypot(wx-nest.fx,wy-nest.fy);dep=clamp(1-dh/(1.9*sz),0,1)}
