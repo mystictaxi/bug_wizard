@@ -2992,7 +2992,7 @@ const SUPW={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.
 function supportBehind(S){return P.y<S.y+.2&&P.y>=S.y+S.s-(S.hv||S.h)-1.2&&Math.abs(P.x-(S.x+S.s/2))<S.s/2+.9}
 // stone columns wear the wall's palette and its age: colours pulled onto the wall stone, texel speckle like the walls and floors, chipped
 // patches, damp grime rising from the floor, stains, hairline cracks and nicked edges. Works on the baked canvas in device pixels (t = one texel).
-function ageStone(g,W0,H0,t,sd,cx0,hw0){const id=g.getImageData(0,0,W0,H0),D=id.data;let h=(sd^0x9e3779b9)>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
+function ageStone(g,W0,H0,t,sd,cx0,hw0,keepPal){const id=g.getImageData(0,0,W0,H0),D=id.data;let h=(sd^0x9e3779b9)>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
   const cols=Math.ceil(W0/t),rows=Math.ceil(H0/t),M=new Float32Array(cols*rows).fill(1),A=new Uint8Array(cols*rows),X0=new Float32Array(cols*rows);
   // grime: each texel column has its own damp streak, strongest near the floor; a few stains and chipped patches
   const gcol=[];let gv=rn();for(let c=0;c<cols;c++){gv=Math.max(0,Math.min(1,gv+(rn()-.5)*.35));gcol.push(gv)}
@@ -3006,7 +3006,7 @@ function ageStone(g,W0,H0,t,sd,cx0,hw0){const id=g.getImageData(0,0,W0,H0),D=id.
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const q0=(c*t+r*t*W0)*4;const a=D[q0+3];if(!a)continue;
     // nicked edges: the odd texel off the silhouette
     const edge=(c>0&&!D[q0-t*4+3])||(c<cols-1&&!D[q0+t*4+3]);const cut=edge&&rn()<.12;
-    let R=D[q0],G=D[q0+1],B=D[q0+2];{const Y=R*.3+G*.5+B*.2;R=(R*.5+Y*.5)*1.08;G=(G*.5+Y*.5)*1.06;B=(B*.5+Y*.5)*.94}const m=M[c+r*cols];R*=m;G*=m;B*=m;if(X0[c+r*cols]){R+=6;G+=7;B+=16}
+    let R=D[q0],G=D[q0+1],B=D[q0+2];if(!keepPal){R*=.62;G*=.62;B*=.62}const m=M[c+r*cols];R*=m;G*=m;B*=m;if(X0[c+r*cols]){R+=6;G+=7;B+=16}
     if(A[c+r*cols]===1){R=7;G=8;B=24}else if(A[c+r*cols]===2){R+=8;G+=10;B+=24}
     for(let y=0;y<t;y++)for(let x=0;x<t;x++){const px=c*t+x,py=r*t+y;if(px>=W0||py>=H0)continue;const q=(px+py*W0)*4;if(!D[q+3])continue;if(cut){D[q+3]=0;continue}D[q]=R;D[q+1]=G;D[q+2]=B}}
   g.putImageData(id,0,0)}
@@ -3025,8 +3025,8 @@ function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,roun
     Rc(L,top,w,yB-ph,'#4e3020');for(let q=0;q*u*2<w;q++){if(hs(q)<.45)Rc(L+q*u*2+u,top,u,yB-ph,'#3c2416')}Rc(L,top,u,yB-ph,'#62402a');Rc(L+w-u,top,u,yB-ph,'#2e1a10');
     for(let y=yB-ph-Math.round(TS*.5);y>top;y-=Math.round(TS*1.25)){Rc(L-u,y,w+u*2,u*2,'#2a2a36');Rc(L-u,y,w+u*2,u,'#4c4c5c');Rc(L+u,y+Math.round(u*.5),u,u,'#6a6a7a');Rc(L+w-u*2,y+Math.round(u*.5),u,u,'#6a6a7a')}}
   else if(st==='masonry'){Rc(ox-pw/2,yB-ph,pw,ph,'#24275a');Rc(ox-pw/2,yB-ph,pw,u,'#3a3f80');
-    const tones=['#2a2d62','#30346c','#262958','#353a74','#2c3066'];let y=yB-ph,row=0;while(y>top){const bh=Math.round(TS*(.34+hs(row*7)*.22)/u)*u,yy=Math.max(top,y-bh);let x=L,col=0;const jl=hs(row*3+1)<.5?u:0,jr=hs(row*3+2)<.5?u:0;
-      while(x<L+w){const bw=Math.min(L+w-x,Math.round(TS*(.3+hs(row*31+col*5)*.35)/u)*u||u);Rc(x,yy,bw,y-yy,tones[Math.floor(hs(row*13+col*17)*tones.length)]);Rc(x,yy,bw,u,'#3c4182');Rc(x+bw-u,yy,u,y-yy,'#15173a');x+=bw;col++}
+    const tones=['#2a2d62','#30346c','#262958','#353a74','#2c3066'];let y=yB-ph,row=0;while(y>top){const bh=Math.round(TS*(.8+hs(row*7)*.35)/u)*u,yy=Math.max(top,y-bh);let x=L,col=0;const jl=hs(row*3+1)<.5?u:0,jr=hs(row*3+2)<.5?u:0;
+      while(x<L+w){const bw=Math.min(L+w-x,Math.round(TS*(.9+hs(row*31+col*5)*.9)/u)*u||u);Rc(x,yy,bw,y-yy,tones[Math.floor(hs(row*13+col*17)*tones.length)]);Rc(x,yy,bw,u,'#3c4182');Rc(x+bw-u,yy,u,y-yy,'#15173a');x+=bw;col++}
       Rc(L,y-u,w,u,'#15173a');if(jl)g.clearRect(L,yy,jl,y-yy);if(jr)g.clearRect(L+w-jr,yy,jr,y-yy);y=yy;row++}}
   else if(round){// drums: an Attic base stepped out wide (plinth, big torus, scotia, small torus, fillet), each a short round tier with an oval top,
     // the shaft's foot following the curve, flutes ending in rounded tips. Old stone: cracks, chipped ring edges, stains.
@@ -3054,12 +3054,11 @@ function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,roun
     g.restore();
     // a crack runs on into the base
     if(hs(77)<.7){let px=Math.round((ox+(hs(78)-.5)*w*.6)/u)*u,py=yPt+u;for(let q=0;q<6&&py<yB-u*2;q++){const nx2=px+Math.round((hs(80+q)-.5)*2)*u;Rc(Math.min(px,nx2),py,Math.abs(nx2-px)+u,u*2,'#0c0d24');px=nx2;py+=u*2}}}
-  else{// pier / pilaster: dressed ashlar, chamfered edges; pilasters get a sunk panel
-    Rc(ox-pw/2,yB-ph,pw,ph,'#262a62');Rc(ox-pw/2,yB-ph,pw,u,'#5a60b0');Rc(ox-pw/2+u,yB-ph+u*2,pw-u*2,u,'#1a1d48');
-    Rc(L,top,w,yB-ph,'#363a7c');const bh=Math.round(TS*.36/u)*u,jw=Math.round(TS*(s>1?.62:.42)/u)*u,PT=['#363a7c','#3b4086','#313574','#393d80'];let row=0;for(let y=yB-ph;y>top;y-=bh,row++){const yy=Math.max(top,y-bh),o2=row&1?Math.round(jw/2):0;let q=0;for(let x=L-o2;x<L+w;x+=jw,q++){const xa=Math.max(L,x),xb=Math.min(L+w,x+jw);Rc(xa,yy,xb-xa,y-yy,PT[Math.floor(hs(row*29+q*7)*4)]);Rc(xa,yy,xb-xa,u,'#474d98');if(x>L)Rc(x,yy,u,y-yy,'#14163a')}Rc(L,y-u,w,u,'#14163a')}
-    if(st==='pilaster'){Rc(L+u*2,top,w-u*4,yB-ph-u*3,'#262a62');Rc(L+u*2,top,u,yB-ph-u*3,'#1a1d48');Rc(L+w-u*3,top,u,yB-ph-u*3,'#3c4288')}
-    Rc(L,top,u*2,yB-ph,'#4c52a2');Rc(L+w-u*2,top,u*2,yB-ph,'#1c1f4a')}
-  if(st!=='timber')ageStone(g,cwp,chp,Math.max(1,Math.round(u*k)),S.sd,ox*k,(w/2)*k);g=g0}
+  else{// pier / pilaster: built of the very blocks the walls are (the wall texture, same block size, lined up with the world), plinth and chamfers in the wall's colours
+    if(!WALLT)buildWallTex();const pat=g.createPattern(WALLT,'repeat'),sc=TS/16,per=64*sc,tx=(((X(0)-x0)%per)+per)%per,ty=((yB-ph)%TS+TS)%TS;try{pat.setTransform(new DOMMatrix([sc,0,0,sc,tx,ty]))}catch(e){}
+    g.fillStyle=pat;g.fillRect(L,top,w,yB-ph);Rc(L,top,u,yB-ph,'#1f2768');Rc(L+w-u,top,u,yB-ph,'#07081a');
+    Rc(ox-pw/2,yB-ph,pw,ph,'#151a48');Rc(ox-pw/2,yB-ph,pw,u,'#2a3488');Rc(ox-pw/2,yB-u,pw,u,'#07081a');Rc(ox-pw/2+u,yB-ph+u*2,pw-u*2,u,'#0c0f2c')}
+  if(st!=='timber')ageStone(g,cwp,chp,Math.max(1,Math.round(u*k)),S.sd,ox*k,(w/2)*k,st==='pier'||st==='pilaster');g=g0}
   g.setTransform(1,0,0,1,0,0);g.drawImage(S.ac,0,0);g.setTransform(k,0,0,k,0,0);
   // ---- snapped: carve a jagged break across the shaft and show the broken face on top (no fade: the break is meant to be seen)
   const SCOL={timber:['#4e3020','#7a5434','#2e1a10'],masonry:['#2c3066','#4a4f8c','#14163a'],cobble:['#2e3160','#474c84','#16183a']}[st]||['#30346e','#4a4f90','#15173c'];
@@ -3068,20 +3067,28 @@ function drawSupport(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,roun
       g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.fillRect(xx,0,ww,J);g.globalCompositeOperation='source-over';
       const fx=(xx+ww/2-ox)/(w/2),dd=Math.max(u,Math.round((round?d0*Math.sqrt(Math.max(0,1-fx*fx)):d0)*.9/u)*u);Rc(xx,J-dd,ww,dd,SCOL[1]);Rc(xx,J-dd,ww,u,'#5c62a8');if(hs(x*5+3)<.35)Rc(xx,J-dd+Math.round(hs(x)*dd/u)*u,ww,u,SCOL[2]);Rc(xx,J-u,ww,u,SCOL[2])}
     g.clearRect(0,0,cw,u)}
-  // ---- light: every strip x band gets its own facing, so it takes the torch and each flame by direction and distance (lights sit low; the shaft darkens upward)
-  {const lights=[];for(const[lx,ly,r,i,c,cl]of lastLs){let rgb=null;if(c&&c[0]==='2'){const p=c.split(',');rgb=[+p[0],+p[1],+p[2]]}lights.push([lx,ly,r,i,rgb,cl])}
-   const sx0=S.x+(cx-X(S.x))/TS,hw=w/2,cs=u*2,rs=u*2;g.globalCompositeOperation='source-atop';
+  // ---- light, the same way the floor and walls get it (drawLights): a dark veil the torch and each light lift by distance (same falloff),
+  // then their warm colour added on top (lighter) — but per strip and by facing, so the side toward a light is lit and the far side falls dark
+  {const lights=[];for(const[lx,ly,r,i,c,cl]of lastLs){const p=(c||'0,0,0').split(',');lights.push([lx,ly,r,i,[+p[0],+p[1],+p[2]],cl,c&&c[0]==='2'&&c[4]==='1'?.34:.22])}
+   const tr=lastTr||12.5,LF=[0,.18,.38,.6,.8,1],LV=[1,.95,.6,.25,.08,0],lift=f=>{if(f>=1)return 0;for(let q=1;q<6;q++)if(f<=LF[q]){const t2=(f-LF[q-1])/(LF[q]-LF[q-1]);return LV[q-1]+(LV[q]-LV[q-1])*t2}return 0};
+   const sx0=S.x+(cx-X(S.x))/TS,hw=w/2,cs=u*2,rs=u*2;if(!draw.supL)draw.supL=document.createElement('canvas');const lt=draw.supL;if(lt.width<oc.width||lt.height<oc.height){lt.width=oc.width;lt.height=oc.height}
+   const lg=lt.getContext('2d');lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.clearRect(0,0,lt.width,lt.height);lg.setTransform(k,0,0,k,0,0);g.globalCompositeOperation='source-atop';
    for(let yc=0;yc<ch;yc+=rs){const z=Math.max(0,(yB-(yc+rs/2))/TS);
      for(let xc=0;xc<cw;xc+=cs){const lx=xc+cs/2-ox,inShaft=Math.abs(lx)<=hw,sxn=Math.max(-1,Math.min(1,lx/(inShaft?hw:pw/2)));let nx,ny;
        if(round){nx=sxn;ny=Math.sqrt(Math.max(0,1-sxn*sxn))}else if(Math.abs(lx)>(inShaft?hw:pw/2)-u*1.5){nx=Math.sign(lx)*.7;ny=.7}else{nx=0;ny=1}
-       const px=sx0+lx/TS,py=round&&inShaft?S.y+s/2+ny*hw/TS:S.y+s;let B=.16,wr=0,wg=0,wb=0,ws=0,sp=0;const rnd2=round&&inShaft,spec=(dx,dy,f)=>{if(!rnd2||f<=0)return;const l=Math.hypot(dx,dy)||1,hx=dx/l,hy=dy/l+1,hl=Math.hypot(hx,hy)||1;sp+=f*Math.pow(Math.max(0,(nx*hx+ny*hy)/hl),14)};
-       // the faces are seen from the south, so light is judged from a point a tile toward the viewer: a torch level with a face still reaches it
-       {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.hypot(dx,dy,dz)||1,f=Math.pow(Math.max(0,1-d/9.5),1.8);if(f>0){B+=f*1.5*(.22+.98*Math.max(0,(nx*dx+ny*(dy+1))/Math.hypot(dx,dy+1,dz)));spec(dx,dy+1,f*1.6)}}
-       for(const[lx2,ly2,r,i,rgb,cl]of lights){if(cl&&(px<cl.x0||px>cl.x1||py<cl.y0||py>cl.y1))continue;const dx=lx2-px,dy=ly2-py,dz=.5-z,d=Math.hypot(dx,dy,dz)||1;if(d>=r*1.6)continue;
-         const dir=.22+.98*Math.max(0,(nx*dx+ny*(dy+1))/Math.hypot(dx,dy+1,dz));if(d<r){B+=i*1.3*(1-d/r)*dir;spec(dx,dy+1,i*(1-d/r))}if(rgb){const w2=i*(1-d/(r*1.6))*dir;wr+=rgb[0]*w2;wg+=rgb[1]*w2;wb+=rgb[2]*w2;ws+=w2}}
-       if(rnd2)B*=.4+.6*Math.pow(ny,.6);B=Math.min(1,B);g.fillStyle=`rgba(0,1,6,${((1-B)*.88).toFixed(3)})`;g.fillRect(xc,yc,cs,rs);
-       if(ws>.02){g.fillStyle=`rgba(${Math.round(wr/ws)},${Math.round(wg/ws)},${Math.round(wb/ws)},${Math.min(.34,ws*.22).toFixed(3)})`;g.fillRect(xc,yc,cs,rs)}
-       if(sp>.03){g.fillStyle=ws>.02?`rgba(255,175,110,${Math.min(.26,sp*.35).toFixed(3)})`:`rgba(170,180,255,${Math.min(.4,sp*.55).toFixed(3)})`;g.fillRect(xc,yc,cs,rs)}}}}
+       const px=sx0+lx/TS,py=round&&inShaft?S.y+s/2+ny*hw/TS:S.y+s,rnd2=round&&inShaft,limb=rnd2?.45+.55*Math.pow(ny,.6):1;
+       // faces are seen from the south: judge facing from a point a tile toward the viewer, so a torch level with a face still reaches it
+       const face=(dx,dy,dz)=>.3+.7*Math.max(0,(nx*dx+ny*(dy+1))/(Math.hypot(dx,dy+1,dz)||1));
+       let keep=1,ar=0,ag=0,ab=0,sp=0;
+       {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.hypot(dx,dy,dz),fc=face(dx,dy,dz)*limb;keep*=1-lift(d/tr)*fc;if(d<1.6)keep*=1-.8*(1-d/1.6)*fc;const wa=Math.max(0,1-d/(tr*.8))*.1*fc;ar+=255*wa;ag+=170*wa;ab+=90*wa;
+         if(rnd2){const l=Math.hypot(dx,dy+1)||1,hx=dx/l,hy=(dy+1)/l+1,hl=Math.hypot(hx,hy)||1;sp+=Math.max(0,1-d/tr)*Math.pow(Math.max(0,(nx*hx+ny*hy)/hl),14)}}
+       for(const[lx2,ly2,r,i,rgb,cl,kk]of lights){if(cl&&(px<cl.x0||px>cl.x1||py<cl.y0||py>cl.y1))continue;const dx=lx2-px,dy=ly2-py,dz=.5-z,d=Math.hypot(dx,dy,dz);if(d>=r)continue;const fc=face(dx,dy,dz)*limb,f=1-d/r;
+         keep*=1-i*f*fc;const wa=i*kk*f*fc;ar+=rgb[0]*wa;ag+=rgb[1]*wa;ab+=rgb[2]*wa}
+       g.fillStyle=`rgba(2,3,14,${(.72*Math.max(0,keep)).toFixed(3)})`;g.fillRect(xc,yc,cs,rs);
+       if(sp>.02){ar+=255*sp*.22;ag+=190*sp*.22;ab+=150*sp*.22}
+       if(ar+ag+ab>3){lg.fillStyle=`rgb(${Math.min(255,ar|0)},${Math.min(255,ag|0)},${Math.min(255,ab|0)})`;lg.fillRect(xc,yc,cs,rs)}}}
+   // the added light only where there's stone
+   lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='destination-in';lg.drawImage(oc,0,0);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.drawImage(lt,0,0);g.setTransform(k,0,0,k,0,0);g.globalCompositeOperation='source-over'}
   // ---- the top fades out (stepped, like the rest of the pixel light), so the cap is never seen
   if(!S.hv){g.globalCompositeOperation='destination-out';const fz=H2*.45;for(let y=0;y<fz;y+=u*2){g.fillStyle=`rgba(0,0,0,${Math.min(1,1-(y+u)/fz).toFixed(3)})`;g.fillRect(0,y,cw,u*2)}}
   // ---- standing behind it: the stone thins out round you in the same dither as the walls
