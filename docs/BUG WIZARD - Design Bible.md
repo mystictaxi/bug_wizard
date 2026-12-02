@@ -35,12 +35,12 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
     - You see tops and south faces; never north faces, and east/west faces only as edges. Nothing is tilted toward the light or the camera; light does the modelling.
     - Things on a wall are seen straight on; what sticks out shows its top, at real depth, below where it leaves the wall. A window: its reveal floor shows inside the opening, narrowing back to the glass; its sill stone projects out below the opening with a lit top, a front face and a shadow on the wall.
     - Characters (the player, bugs) are sprites with their own conventions and keep their flat contact shadows.
-- **Scale (people first):** the wizard is an average person, about 1.75 m, drawn 23 art px tall (1.45 tiles). So **1 tile ≈ 1.2 m and 1 art px ≈ 7.5 cm**. Every new prop is checked against this table before it ships:
+- **Scale (people first):** the player is an average person, about 1.75 m, drawn 23 art px tall (1.45 tiles). So **1 tile ≈ 1.2 m and 1 art px ≈ 7.5 cm**. Every new prop is checked against this table before it ships:
 
 | Thing | Real size | Tiles | Art px (16 a tile) |
 | --- | --- | --- | --- |
-| Wizard | 1.75 m tall | 1.45 | 23 |
-| Chair (high-backed, drawn big to read beside the wizard): seat / back | 50 cm / 1.25 m | 0.45 / 1.05 | 7 / 17 |
+| Player | 1.75 m tall | 1.45 | 23 |
+| Chair (high-backed, drawn big to read beside the player): seat / back | 50 cm / 1.25 m | 0.45 / 1.05 | 7 / 17 |
 | Loot chest (supply / whip drops): wide x high | 1.8 m x 50 cm | 1.5 x 0.45 | 24 x 7 |
 | Table / altar top | 75 cm / 1 m | 0.6 / 0.8 | 10 / 13 |
 | Barrel | 90 cm tall, 75 cm across | 0.75 / 0.6 | 11 / 10 |
@@ -158,7 +158,7 @@ The seed stays until you beat or abandon the level.
 
 Fifteen bug types are in the game. The sprite sheet lives on the Bug Wizard Bestiary page.
 
-| Bug | Class | Size (against the wizard; approximate, from in-game sizes) | What it does |
+| Bug | Class | Size (against the player; approximate, from in-game sizes) | What it does |
 | --- | --- | --- | --- |
 | Slick mite | Small | Knee-high, dog-sized (~60 cm long) | Common mite; leaves slick ice slime |
 | Big mite | Small | Thigh-high (~80 cm long) | Tougher mite; wide slick puddle, may drop fuel |
