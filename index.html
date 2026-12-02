@@ -87,7 +87,7 @@ body.kb #c{cursor:crosshair}
 <script>
 {
 // #studio: an empty stage to look at any character or creature from any angle, under any light, on any background (see studioInit at the end)
-const STUDIO=/(^|[#&])studio\b/.test(location.hash)?{subj:'wizard',ang:90,anim:'idle',spin:false,zoom:4,bg:'stage',bgCol:'#2a2d38',amb:.12,torch:true,pause:false,
+const STUDIO=/(^|[#&])studio\b/.test(location.hash)?{subj:'player',ang:90,anim:'idle',spin:false,zoom:4,bg:'stage',bgCol:'#2a2d38',amb:.12,torch:true,pause:false,
   key:{on:true,ang:225,dist:3,r:7,i:.9,col:'#ff9646'},back:{on:false,ang:300,dist:2.5,r:5,i:.7,col:'#6e96ff'},cx:0,cy:0,ent:null,dt:0}:null,STB=()=>!!STUDIO&&STUDIO.bg!=='stage';
 const cv=document.getElementById('c');let ctx=cv.getContext('2d',/(^|[#&])gpu\b/.test(location.hash)?{}:{willReadFrequently:true})/* #gpu: let the browser GPU-accelerate the main canvas (nothing reads it back); off by default until compared on real hardware */,hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=12.5,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
 const ov=document.getElementById('ov'),card=document.getElementById('card'),bombLbl=document.getElementById('bombLbl'),baitLbl=document.getElementById('baitLbl'),sipBtn=document.getElementById('sipBtn'),sipLbl=document.getElementById('sipLbl');const TITLE_HTML=card.innerHTML;
@@ -1854,7 +1854,7 @@ function killFolk(f,how){f.state='dead';f.say='';f.sayT=0;const p=award('lost');
 function updateFolk(dt){for(const f of folk){if(f.state==='saved'||f.state==='dead')continue;f.inv-=dt;f.sayT-=dt;const d=Math.hypot(P.x-f.x,P.y-f.y);
     if(f.state==='webbed'){// wrapped in a corner web: struggles, begs; freed once the web on and beside them is cut or burnt away
       const k=f.k,cut=webT[k]<=.05&&webT[k-1]<=.05&&webT[k+1]<=.05&&webT[k-W]<=.05&&webT[k+W]<=.05;
-      f.free=d<1.35?(f.free||0)+dt:Math.max(0,(f.free||0)-dt*2);// standing beside them, the wizard tears the webbing off by hand (no harm to them)
+      f.free=d<1.35?(f.free||0)+dt:Math.max(0,(f.free||0)-dt*2);// standing beside them, the player tears the webbing off by hand (no harm to them)
       if(f.free>=1.5&&!cut){const cx=k%W,cy=(k/W)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const kk=cx+a+(cy+b)*W;if(kk>=0&&kk<N){webT[kk]=0;chopHits.delete(kk)}}burst(f.x,f.y-.6,22,'#efe6d8',4);sfx('slash')}
       if(cut||f.free>=1.5){f.state='follow';f.free=0;say(f,'found');txt(f.x,f.y-1.4,'SURVIVOR FOUND','#9fe6e0',16);sfx('pickup')}else{f.hideT-=dt;if(d<7&&f.hideT<=0){f.hideT=rnd(4,7);say(f,'webbed')}if(f.free>0&&Math.random()<dt*10)parts.push({x:f.x+rnd(-.35,.35),y:f.y-rnd(.2,1.2),vx:rnd(-1,1),vy:rnd(-1.5,-.5),life:.4,c:'#efe6d8',s:.05})}}
     else if(f.state==='hiding'){f.hideT-=dt;if(d<6&&f.hideT<=0){f.hideT=rnd(5,9);say(f,'hide')}if(d<1.8){f.state='follow';say(f,'found');txt(f.x,f.y-1.4,'SURVIVOR FOUND','#9fe6e0',16);sfx('pickup')}}
@@ -2743,7 +2743,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     if(f.state==='dead'){ctx.fillStyle='rgba(120,20,20,.55)';ctx.beginPath();ctx.ellipse(x,y,TS*.5,TS*.3,0,0,6.283);ctx.fill();continue}
     // survivor: pixel sprite at the player's scale (~25 px tall, feet at the same spot under the body), walking frames like the player's; crouched and shaking while hiding
     {const u=Math.max(1,Math.round(TS/16)),hid=f.state==='hiding',tr=hid?Math.round(Math.sin(t*40+f.ph)*.6)*u:0,fy=Math.round(y+u*6),px=Math.round(x)+tr,blink=f.inv>0&&Math.floor(t*20)%2,
-       ym=y=>y>=-1?y:y>=-7?Math.round(-1+(y+1)*5/6):y>=-16?Math.round(-6+(y+7)*6/9):y+4,// shorter than the wizard: legs and body squashed (26 rows drawn as 22), head kept
+       ym=y=>y>=-1?y:y>=-7?Math.round(-1+(y+1)*5/6):y>=-16?Math.round(-6+(y+7)*6/9):y+4,// shorter than the player: legs and body squashed (26 rows drawn as 22), head kept
        Rr=(a,b,w,h,c)=>{const y0=ym(b),y1=Math.max(y0+1,ym(b+h));ctx.fillStyle=c;ctx.fillRect(px+a*u,fy+y0*u,w*u,(y1-y0)*u)},SK='#d8a888',SKD='#b88868',HR='#4a3020',HRL='#6a4630',TU='#7a6a52',TUD='#5a4c3a',TUL='#9a8a6e',SA='#9a3a2a',TR='#3a2e22',BO='#1e1812';
      ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(px,fy,u*6,u*2,0,0,6.283);ctx.fill();const lxv=P.x-f.x,lyv=P.y-f.y,ll=Math.hypot(lxv,lyv)||1,rd=Math.max(1,Math.round(dpr)),ldx=Math.abs(lxv/ll)>.38?Math.sign(lxv)*rd:0,ldy=Math.abs(lyv/ll)>.38?Math.sign(lyv)*rd:0,rimA=clamp(1-ll/7,0,1)*(.75+Math.random()*.25),dkn=clamp(.86-.25*lightLv(f.x,f.y),.62,.86);
      litSprite(px-TS,Math.round(fy-TS*2.1),TS*2,TS*2.4,()=>{if(blink)ctx.globalAlpha=.5;
@@ -2876,7 +2876,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
      if(F<2){const L0=px-u*4-spread,R0=px+u+spread,LS=[0,2,3,2,0,0,0,0],ll=moving&&!FIRE?LS[f8]*u:0,rl=moving&&!FIRE?LS[(f8+4)%8]*u:0;leg(L0,ll,C.d,-u);leg(R0,rl,C.d,0);// each foot in turn lifts clear of the floor; from behind the heel kicks up and the worn sole shows
       if(F===1)for(const[x,l,bx]of[[L0,ll,-u],[R0,rl,0]])if(l){const bot=fy-u-l;R(x+bx,bot,u*4,u*2,'#2a241e');R(x+bx,bot,u*4,u,'#3e352a')}}
      else{const dir=F===3?1:-1,sw=FIRE?2:s1,hx=px-u*1.5,bx=dir>0?0:-u;leg(hx-sw*dir*u,u,C.d,bx);leg(hx+sw*dir*u,0,C.b,bx)}}// the far leg a pixel higher: it stands further back in the 3/4 view
-    // a wizard in a gas mask: long green cloak, hood up, the fuel tank strapped on his back
+    // the player in a gas mask: long green cloak, hood up, the fuel tank strapped on his back
     {const fr=F===2||F===3,dir=F===3?1:-1,Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c),top=by-u*14,rows=WIZ_SHORT?10:16;
      // cloak: shoulders to just above the boots, flaring toward the hem; in profile it trails out behind
      const trl=moving?.75+.25*Math.sin(P.walkPh*Math.PI*4):0,swy=moving?Math.sin(P.walkPh*Math.PI*2):0;// walking, the cloak streams out behind and swings with his stride
@@ -3317,7 +3317,7 @@ function drawFurn(x,y,i,j,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.ge
     // projection (TOP_DEPTH): a footprint shows at its real depth, lifted by its height above the floor; a round one is a circle
     disc=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));if(hw>0)R2(cx-hw,cy+q,hw*2,1,c)}},
     arcF=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const dy=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));R2(cx+q,cy+dy-1,1,1,c)}};
-  // tables stand 10 art px (75 cm) high, against the wizard's 23 (design bible: Scale): drawn 4 px up from their old 6 px, legs carried down to the floor
+  // tables stand 10 art px (75 cm) high, against the player's 23 (design bible: Scale): drawn 4 px up from their old 6 px, legs carried down to the floor
   if(f===FT.TABLE||f===FT.STABLE){const TL=4,st=f===FT.STABLE,c=st?STD:WD;if(!same(W)){if(!w)R2(1,16-TL,st?3:2,TL,c);if(!e)R2(st?12:13,16-TL,st?3:2,TL,c)}y-=TL*u}
   // stone banquet tables (the great hall): grey slabs with jointed tops and squat stone feet; they don't burn
   if(f===FT.STABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,STT);ctx.fillStyle='rgba(0,0,0,.28)';if(((j%3)+3)%3===0)ctx.fillRect(x+xa*u,y+ya*u,(xb-xa)*u,u);ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(x+(xa+2)*u,y+(ya+2)*u,3*u,u);
@@ -3358,7 +3358,7 @@ function drawFurn(x,y,i,j,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.ge
     if(d===1||d===3){const M=(a,b,w,h,c)=>R2(d===3?a:16-a-w,b,w,h,c);M(1,9,8,4,WT);M(1,9,8,1,rim);M(3,9,1,4,WM);M(6,9,1,4,WM);M(1,13,8,1,WD);M(8,4,3,9,WT);M(8,4,3,1,rim);M(10,5,1,8,WM);M(8,12,3,1,WD);M(11,5,4,1,WM);M(11,7,4,1,WD);M(14,5,1,3,WD);M(11,11,4,1,WD);M(11,13,4,1,WD)}
     else if(d===0){R2(4,1,1,5,WD);R2(11,1,1,5,WD);R2(4,5,8,5,WM);R2(4,5,8,1,rim);R2(5,7,6,1,WD);R2(4,10,8,4,WT);R2(6,10,1,4,WM);R2(9,10,1,4,WM);R2(4,14,8,1,WD)}
     else{R2(4,3,8,3,WT);R2(4,3,8,1,rim);R2(6,3,1,3,WM);R2(9,3,1,3,WM);R2(4,6,8,6,WT);R2(4,6,8,1,rim);R2(4,11,8,1,WM);R2(4,12,1,3,WD);R2(11,12,1,3,WD);R2(5,9,1,4,WD);R2(10,9,1,4,WD)}})((a,b,w,h,c)=>R0(8+(a-8)*1.3,14+(b-14)*1.3,w*1.3,h*1.3,c))}
-  else if(f===FT.CHAIR){const d=fdir[k],GR='rgba(0,0,0,.28)';// a high-backed hall chair, drawn bigger than life so it reads beside the wizard (design bible: Scale): seat footprint x3..13, rows 5..13, 7 high (its top rows -2..6); the back rises 10 above the seat on the side it faces away from
+  else if(f===FT.CHAIR){const d=fdir[k],GR='rgba(0,0,0,.28)';// a high-backed hall chair, drawn bigger than life so it reads beside the player (design bible: Scale): seat footprint x3..13, rows 5..13, 7 high (its top rows -2..6); the back rises 10 above the seat on the side it faces away from
     R2(2,12,12,2,'rgba(0,0,0,.32)');// contact shadow under the legs
     if(d===2){R2(3,-12,10,11,WM);R2(3,-12,10,1,WT);R2(3,-12,10,1,rim);R2(3,-11,10,1,WD);R2(3,-12,2,11,WT);R2(11,-12,2,11,WT);R2(6,-10,1,8,WD);R2(9,-10,1,8,WD);R2(3,-4,10,2,GR)}// back to the north: behind the seat, two stiles and a top rail
     R2(3,-2,10,8,WT);R2(3,-2,10,1,rim);R2(3,1,10,1,GR);R2(3,4,10,1,GR);if(hs&8)R2(5+(hs>>5)%6,0,2,1,WM);// seat planks, a nick
@@ -3917,9 +3917,9 @@ function studioSubject(){const S=STUDIO,x=S.cx,y=S.cy;folk.length=0;mites.length
   else if(S.subj in BIGK){const n={fx:x,fy:y,tx:x|0,ty:y|0,bossN:0,th:{col:'#5a4532'},state:'active'};spawnBoss(n,S.subj);S.ent=S.subj==='beetle'?beetles[0]:S.subj==='centipede'?cents[0]:foes[0];if(S.ent&&S.ent.emerge)S.ent.emerge=0}
   shake=0;hitstop=0;rings.length=0;parts.length=0}
 function studioPre(dt){const S=STUDIO;S.dt=dt;if(S.spin&&!S.pause)S.ang=(S.ang+dt*45)%360;P.hp=P.max=999;P.inv=0;P.fuel=100;P.armor=P.amax;evT=1e9;introT=0;
-  const fire=S.subj==='wizard'&&S.anim==='fire';burnHeld=fire;window.BOTAIM=fire?S.ang*Math.PI/180:null}
+  const fire=S.subj==='player'&&S.anim==='fire';burnHeld=fire;window.BOTAIM=fire?S.ang*Math.PI/180:null}
 function studioPin(){const S=STUDIO,a=S.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),e=S.ent;shake=0;if(salt)salt.life=0;
-  if(S.subj==='wizard'){P.x=S.cx;P.y=S.cy;const walk=S.anim==='walk';P.vx=walk?ca*3:0;P.vy=walk?sa*3:0;P.aim=a;P.face=Math.abs(ca)>Math.abs(sa)*1.1?(ca>0?3:2):(sa>0?0:1)}
+  if(S.subj==='player'){P.x=S.cx;P.y=S.cy;const walk=S.anim==='walk';P.vx=walk?ca*3:0;P.vy=walk?sa*3:0;P.aim=a;P.face=Math.abs(ca)>Math.abs(sa)*1.1?(ca>0?3:2):(sa>0?0:1)}
   else{const C=studioC();P.x=C[0]+ca*14;P.y=C[1]+sa*14;P.vx=P.vy=0;// the player stands far off at the angle: creatures turn and walk toward him
     if(e){if(e.hp!==undefined&&e.hp<1)e.hp=1;
       if(S.subj==='survivor'){e.x=S.cx;e.y=S.cy;e.state=S.anim==='hide'?'hiding':'follow';e.face=a;const w=S.anim==='walk';e.mvT=w?1:0;if(!S.pause)e.walk=w?(e.walk||0)+S.dt*6:0;e.vx=e.vy=0;e.inv=0;e.hp=10}
@@ -3940,8 +3940,8 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   #studioUI .val{width:34px;text-align:right;color:#cfd3e0;font-variant-numeric:tabular-nums}
   body.studio #c.bg-clear{background:repeating-conic-gradient(#3a3d48 0 25%,#2a2c35 0 50%) 0 0/24px 24px}`;document.head.appendChild(st);
   const ui=document.createElement('div');ui.id='studioUI';document.body.appendChild(ui);
-  const opts=[['wizard','Wizard'],['survivor','Survivor'],...Object.entries(SMALLK),...Object.entries(BIGK),...Object.entries(PROPK)];
-  const animsFor=k=>k==='wizard'?[['idle','Idle'],['walk','Walk'],['fire','Fire']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:k in PROPK?[['idle','Still']]:[['walk','Walk'],['idle','Still']];
+  const opts=[['player','Player'],['survivor','Survivor'],...Object.entries(SMALLK),...Object.entries(BIGK),...Object.entries(PROPK)];
+  const animsFor=k=>k==='player'?[['idle','Idle'],['walk','Walk'],['fire','Fire']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:k in PROPK?[['idle','Still']]:[['walk','Walk'],['idle','Still']];
   const sel=(o,cur)=>o.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('');
   const rng=(id,lab,min,max,step,v)=>`<label><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><b class="val" id="${id}V"></b></label>`;
   const light=(n,L,lab)=>`<h3>${lab}</h3><label><span>On</span><input type="checkbox" id="${n}On"${L.on?' checked':''}><input type="color" id="${n}Col" value="${L.col}"></label>${rng(n+'Ang','Direction',0,359,1,L.ang)}${rng(n+'Dist','Distance',.5,8,.1,L.dist)}${rng(n+'R','Reach',1,14,.5,L.r)}${rng(n+'I','Strength',0,1,.05,L.i)}`;
@@ -3952,7 +3952,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
    <h3>Room</h3>${rng('sAmb','Ambient',0,1,.02,S.amb)}<label><span>Own torch</span><input type="checkbox" id="sTorch"${S.torch?' checked':''}></label>
    ${light('k',S.key,'Key light')}${light('b',S.back,'Second light')}
    <div class="row" style="margin-top:10px"><button id="sPause">Pause</button><button id="sShot">Save PNG</button></div>
-   <div style="color:#6a7088;margin-top:6px">Direction 90 = in front of the subject (toward you), 270 = behind it. The wizard turns in four facings except when firing.</div>`;
+   <div style="color:#6a7088;margin-top:6px">Direction 90 = in front of the subject (toward you), 270 = behind it. The player turns in four facings except when firing.</div>`;
   const $=id=>ui.querySelector('#'+id),num=id=>+$(id).value;
   const fillAnims=()=>{const a=animsFor(S.subj);if(!a.some(([v])=>v===S.anim))S.anim=a[0][0];$('sAnim').innerHTML=sel(a,S.anim)};fillAnims();
   const applyBg=()=>{cv.classList.toggle('bg-clear',S.bg==='clear');cv.style.backgroundColor=S.bg==='color'?S.bgCol:'';$('sBgCol').style.display=S.bg==='color'?'':'none'};applyBg();
