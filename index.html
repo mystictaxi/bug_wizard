@@ -1244,7 +1244,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   {const PILE=[FT.CRATE,FT.TABLE,FT.BARREL,FT.CHAIR,FT.SHELF,FT.CRATE,FT.PEW,FT.BED];
    for(const[dx,dy,rows]of L1.piles){const bi=doors.find(d=>d.x===dx&&d.y===dy).bi;for(const[x,y,len]of rows)for(let q=0;q<len;q++){const k=x+q+y*W;if(solid[k]||room[k]<0)continue;if((q===0||q===len-1)&&Math.random()<.5)continue;solid[k]=11;furn[k]=PILE[Math.floor(Math.random()*PILE.length)];fdir[k]=Math.floor(Math.random()*4);blockOf[k]=bi}}}
   // a hearth in the north wall of most rooms
-  hearths=[];for(const r of L1R){if(r.kind==='hall'||/^(stairW|stairE|hub|great|towerW|towerE|lobby|nave|balcony|sstair)$/.test(r.id))continue;const[rx,ry,rw]=r.rects[0],wy=ry-1,segs=[];let s0=-1;
+  hearths=[];for(const r of L1R){if(!/^(kitchen|servants|guard|captain)$/.test(r.id))continue;/* fireplaces only where people cooked, ate, kept watch or lived */const[rx,ry,rw]=r.rects[0],wy=ry-1,segs=[];let s0=-1;
     for(let x=rx-1;x<=rx+rw;x++){const good=x>=rx&&x<rx+rw&&solid[x+wy*W]===1&&wallH[x+wy*W]>2&&!solid[x+ry*W]&&!lvl[x+ry*W];if(good&&s0<0)s0=x;if(!good&&s0>=0){segs.push([s0,x-1]);s0=-1}}
     segs.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
     const NW=r.id==='kitchen'?6:2;for(const[sa,sb]of segs){const len=sb-sa+1;if(len<NW+4)continue;const wx=sa+Math.floor((len-NW)/2);for(let q=0;q<NW;q++)solid[wx+q+wy*W]=6;hearths.push({tx:wx,ty:wy,ax:1,ay:0,side:0,x:wx+NW/2,y:ry+.5,lit:false,heat:0,wide:NW,kitchen:NW>2});break}}
@@ -1266,7 +1266,15 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    // hand-placed pieces follow their room if the layout rules stretched the map (L1.map)
    // each room's fixed kit, laid relative to the room's own floor so it follows the layout
    const RR=id=>{const r=L1R.find(q=>q.id===id);return r?r.rects[0]:null},kit=(id,f)=>{const q=RR(id);if(q)f(...q)};
-   kit('kitchen',(x,y,w,h)=>{block(x+4,y+8,6,2,FT.TABLE,2);block(x+13,y+12,6,2,FT.TABLE,2);block(x+w-3,y+2,2,1,FT.OVEN,10);put(x+w-6,y+6,FT.CAULD,10);put(x+3,y+14,FT.BLOCK,2);put(x+1,y+h-2,FT.SACK,2);put(x+2,y+h-2,FT.SACK,2);put(x+1,y+h-3,FT.SACK,2);for(let q=0;q<3;q++)put(x+w-2,y+9+q,FT.BARREL,3);block(x+w-3,y+h-3,2,2,FT.CRATE,2)});
+   kit('kitchen',(x,y,w,h)=>{// laid out by work: cooking at the great hearth, baking in the north-east corner, prep tables on the hearth's axis,
+     // butchery by the larder door (west), washing by the scullery door (south), stores in the far corners; a clear walk from the service door (east) to the larder
+     const hx=Math.round(hearths.find(q=>q.kitchen)?.x??x+w/2);
+     put(hx-6,y+2,FT.CAULD,10);block(x+w-4,y+2,2,1,FT.OVEN,10);for(let q=0;q<3;q++)put(x+w-2,y+2+q,FT.SACK,2);block(x+w-5,y+5,4,2,FT.TABLE,2);
+     block(hx-4,y+6,8,2,FT.TABLE,2);block(hx-4,y+15,8,2,FT.TABLE,2);
+     put(x+3,y+8,FT.BLOCK,2);block(x+2,y+15,3,2,FT.TABLE,2);
+     put(x+7,y+20,FT.BARREL,3);put(x+15,y+20,FT.BARREL,3);
+     block(x,y+h-3,2,2,FT.CRATE,2);for(let q=0;q<3;q++)put(x+w-2,y+h-5+q,FT.BARREL,3);
+     for(let yy=y+10;yy<=y+13;yy++)for(let xx=x;xx<x+w;xx++)clr[xx+yy*W]=1});/* the walkway stays clear of covers too */
    kit('scullery',(x,y,w,h)=>{for(let q=0;q<4;q++)put(x+1,y+2+q,FT.BARREL,3);block(x+w-3,y+2,2,2,FT.CRATE,2)});
    kit('larder',(x,y,w,h)=>store(x,y,w,h,4));
    kit('pantry',(x,y,w,h)=>{run(x+1,y+2,w-2,FT.SHELF,2);store(x,y+2,w,h-2,2)});
