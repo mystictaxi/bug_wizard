@@ -80,8 +80,9 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 Vibe: dark fantasy in the spirit of Angel's Egg and Vampire Hunter D: ancient beauty in decay, silence, religious imagery, aristocratic decadence, a lone professional hired by people too poor to fix it themselves.
 
 - **The lord:** the castle belonged to one of the old Nobility, a lord who ruled the valley for centuries and stopped being human long ago. The villages paid him tithes in coin and in people. No one alive has seen him.
-- **Older than its stone:** each age built over the last. At the bottom, under the cisterns and catacombs, lies what was there before the castle: the bones of something vast and holy, half sunk in black water. The first builders raised a chapel over the bones; a later Noble built the great hall directly over the heart, its high table above it.
-- **The infestation:** the bugs breed in the remains. They were always down there, held in check, until the lord fed them, opened the way, or died. Going deeper (cellars, well, cisterns, catacombs, the bones) is how the player finds out. Rot spreads outward from the great hall like roots.
+- **Older than its stone:** each age built over the last. At the bottom, under the cisterns and catacombs, lies what was there before the castle: something vast and very powerful (a god, perhaps, or a beast), half sunk in black water and held asleep against its will. The first builders raised a chapel over its head; a later Noble built the great hall directly over its heart, its high table above it.
+- **The infestation:** the sleeper's dreams are corrupting the castle and the land around it, and the bugs are those dreams made flesh. The rot spreading outward from the great hall like roots is the dream seeping up through the stone.
+- **The goal:** make your way down (cellars, well, cisterns, catacombs) to the sleeper and wake it. Burning bugs only treats the symptom.
 - **The great hall:** the servants barricaded the doors on the lord, his court and his guests, mid-banquet.
 - **Survivors:** the lord's human servants, still keeping the castle out of habit and fear. Some hide; some have stopped making sense.
 - **The client:** the villages below pool coin to hire a hunter. Nobody is grateful; they want it gone. (The pay could be the lord's own tithe coins.)
@@ -89,11 +90,11 @@ Vibe: dark fantasy in the spirit of Angel's Egg and Vampire Hunter D: ancient be
 
 **What it means for layouts**
 
-- The plan is laid over the remains: the castle's main axis follows the creature's spine, the great hall over the heart, the chapel over the head at the axis's other end; wings follow its limbs or ribs.
+- The plan is laid over the sleeper: the castle's main axis follows its spine, the great hall over the heart, the chapel over the head at the axis's other end; wings follow its limbs or ribs.
 - Each age builds differently: the oldest stone (round, massive) at the centre and deepest, Noble-era gothic outside it. Where ages meet, odd jogs are explained and shown.
 - Voids are deliberate: flooded courts, dry fountains, drops into the dark water, seen through arches.
 
-**Open (on purpose, for now):** whether the lord is gone or still inside (a later boss, or only a presence: portraits, an empty throne, a coffin upstairs); what the thing beneath is (angel, god, something older); how the story is told (only through rooms, paintings and remains, or survivors' lines too).
+**Open (on purpose, for now):** whether the lord is gone or still inside (a later boss, or only a presence: portraits, an empty throne, a coffin upstairs); what the sleeper is (god, beast, something older); who or what holds it asleep, and why; what waking it does; how the story is told (only through rooms, paintings and remains, or survivors' lines too).
 
 ## Core loop & controls
 
