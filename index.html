@@ -3863,7 +3863,7 @@ function studioPin(){const S=STUDIO,a=S.ang*Math.PI/180,ca=Math.cos(a),sa=Math.s
   else{const C=studioC();P.x=C[0]+ca*14;P.y=C[1]+sa*14;P.vx=P.vy=0;// the player stands far off at the angle: creatures turn and walk toward him
     if(e){if(e.hp!==undefined&&e.hp<1)e.hp=1;
       if(S.subj==='survivor'){e.x=S.cx;e.y=S.cy;e.state=S.anim==='hide'?'hiding':'follow';e.face=a;const w=S.anim==='walk';e.mvT=w?1:0;if(!S.pause)e.walk=w?(e.walk||0)+S.dt*6:0;e.vx=e.vy=0;e.inv=0;e.hp=10}
-      else if(S.subj in SMALLK){e.x=S.cx;e.y=S.cy;e.vx=e.vy=0;if(S.anim!=='walk'){e.step=0;e.spd=0}}
+      else if(S.subj in SMALLK){e.x=S.cx;e.y=S.cy;e.vx=e.vy=0;if(S.anim!=='walk'){e.step=0;e.spd=0}if(e.kind==='milli'){const h=e.h||0,n=(e.segN||7)*3;e.tr=[];for(let q=n;q>=1;q--)e.tr.push([e.x-Math.cos(h)*q*.06,e.y-Math.sin(h)*q*.06])}}// pinned in place it never lays a trail: give the millipede one straight out behind it so its whole body shows
       else{const C2=studioC();if(Math.hypot(C2[0]-S.cx,C2[1]-S.cy)>6)studioSubject()}}}
   if(!S.torch){LX=-500;LY=-500}
   const C=studioC();camX=C[0]-140/TS;camY=C[1]-.4}// centred in the space beside the panel
