@@ -608,7 +608,9 @@ function bfPop(sc){const n=BF.n;sc.gone=true;sfx('splat');sfx('crack');shake=Mat
 function bfDrop(ch,c){ch.state='down';ch.downT=t;sfx('boom');shake=Math.max(shake,.6);hitstop=.1;for(let q=0;q<26;q++){const a=Math.random()*6.283,sp=rnd(2,7);debris.push({x:ch.x,y:ch.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.3,vz:rnd(3,9),life:rnd(.8,1.5),s:rnd(.07,.16),c:Math.random()<.5?'#5a5048':'#ffcf6a',spin:rnd(0,6)})}
   if(Math.hypot(P.x-ch.x,P.y-ch.y)<1.5&&state==='play'){P.hp=0;P.armor=0;sfx('hurt');shake=Math.max(shake,.6);burst(P.x,P.y,18,'#ff5a4a',5);gameOver()}
   chandKill((x,y)=>Math.hypot(x-ch.x,y-ch.y)<2);
-  let hit=-1,hd=1.6+.4*((c&&c.sz)||1);if(c){const R0=hd;let ha=-1,hda=R0;c.segs.forEach((sg,i)=>{if(sg.hidden)return;const d=Math.hypot(sg.x-ch.x,sg.y-ch.y);if(d<hd){hd=d;hit=i}if(!sg.flesh&&d<hda){hda=d;ha=i}});if(ha>=0)hit=ha}
+  // the head is heavy plate and never cracks: the frame is wide, so it breaks the nearest armoured body segment it lands across (a bit further out than a bare hit)
+  let hit=-1,hd=1.6+.4*((c&&c.sz)||1);if(c){const R0=hd;let ha=-1,hda=R0+.6;c.segs.forEach((sg,i)=>{if(sg.hidden)return;const d=Math.hypot(sg.x-ch.x,sg.y-ch.y);if(d<hd){hd=d;hit=i}if(i>0&&!sg.flesh&&d<hda){hda=d;ha=i}});if(ha>=0)hit=ha}
+  if(hit===0&&c&&!c.downed&&!c.throes){c.stunT=2;c.recoil=0;sfx('clang');shake=1;hitstop=.15;const h=c.segs[0];for(let q=0;q<14;q++){const a=Math.random()*6.283,sp=rnd(3,8);debris.push({x:h.x,y:h.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.6,vz:rnd(4,9),life:rnd(.6,1.2),s:rnd(.08,.16),c:Math.random()<.6?'#ffcf6a':'#3a3848',spin:rnd(0,6)})}showBanner('IT GLANCES OFF THE HEAD','drop it on the body','#e8dcc4');return}
   if(hit>=0&&!c.downed&&!c.throes){if(c.grab){c.grab=null;P.grabbed=false;P.z=0;P.stagger=.3}const sg=c.segs[hit],n=c.segs.length,part=hit===0?'head':hit>=n-3?'tail':'middle',fresh=!sg.flesh;sg.armor=0;sg.flesh=true;if(fresh){BF.cracks++;sg.fhp=BOSS_HP/3;sg.burnt=false}c.stunT=part==='head'?5:part==='middle'?3.5:2.5;c.recoil=0;c.trapped=false;c.region=null;
     hurtCent(c,(part==='head'?40:part==='middle'?30:20)/BOSS_DMG,sg);for(let q=0;q<18;q++){const a=Math.random()*6.283,sp=rnd(3,9);debris.push({x:sg.x,y:sg.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.6,vz:rnd(5,11),life:rnd(1,1.8),s:rnd(.12,.24),c:Math.random()<.7?'#0a0a10':'#3a3848',spin:rnd(0,6)})}shake=1;hitstop=.2;burst(sg.x,sg.y,30,'#e07a8a',6);showBanner(part.toUpperCase()+' CRACKED','its armour is off there','#ffcf5a');sfx('roar')}
 }
@@ -735,9 +737,11 @@ function bfBar(){if(!BF)return;{const c=cents.find(q=>q.queen&&!q.dead);if(c&&BF
     ctx.fillStyle='#000';for(let q=1;q<3;q++)ctx.fillRect(Math.round(bx+bw*q/3)-1,by,2,bh);
     ctx.font='700 14px Cinzel,serif';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillText('THE CENTIPEDE',VW/2+1,by-7);ctx.fillStyle='#e8d8c8';ctx.fillText('THE CENTIPEDE',VW/2,by-8);ctx.restore()}}}
 // a chandelier's rope: hold the flame on its knot (or lose the table it's tied to) and it burns through, then the chandelier falls
+const CH_BURN=1.3,CH_SLIP=.55;// rope burn time, then the slip: a lurch and a hang before it falls (the body has time to come under it)
 function chandTick(list,dt,canHint,onDrop){for(const ch of list){ch.sw+=dt;if(ch.state==='up'&&!chandHinted&&canHint&&Math.hypot(P.x-ch.bx,P.y-ch.by)<2.2){chandHinted=true;showBanner('HOLD YOUR FLAME ON THE ROPE','it drops the chandelier','#ffcf6a')}if(ch.state==='up'){let hot=false;for(const j of jets)if(j.man&&Math.hypot(j.x-ch.bx,j.y-ch.by)<.85){hot=true;break}
       ch.heat=hot?ch.heat+dt:Math.max(0,ch.heat-dt);if(ch.heat>.3||(ch.anchor>=0&&furn[ch.anchor]!==FT.TABLE)){ch.state='burn';ch.t=0;sfx('sizzle')}}
-    else if(ch.state==='burn'){ch.t+=dt;if(Math.random()<dt*20)parts.push({x:ch.bx+rnd(-.1,.1),y:ch.by-.1,vx:rnd(-.3,.3),vy:-rnd(.3,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.08});if(ch.t>=.8){ch.state='fall';ch.vz=4}}
+    else if(ch.state==='burn'){ch.t+=dt;if(Math.random()<dt*20)parts.push({x:ch.bx+rnd(-.1,.1),y:ch.by-.1,vx:rnd(-.3,.3),vy:-rnd(.3,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.08});if(ch.t>=CH_BURN){ch.state='slip';ch.t=0;ch.z0=ch.z;sfx('crack');shake=Math.max(shake,.12)}}
+    else if(ch.state==='slip'){ch.t+=dt;ch.sw+=dt*5;ch.z=ch.z0-.45*Math.min(1,ch.t/.12);if(ch.t>=CH_SLIP){ch.state='fall';ch.vz=4}}
     else if(ch.state==='fall'){ch.vz+=36*dt;ch.z-=ch.vz*dt;if(ch.z<=0){ch.z=0;onDrop(ch)}}}}
 function drawChandFloor(list,vis,u){for(const ch of list){if(!vis(ch.x,ch.y,3))continue;const x=X(ch.x),y=Y(ch.y);
     if(ch.state==='down'){ctx.strokeStyle='#2a2630';ctx.lineWidth=Math.max(2,u*2);ctx.beginPath();ctx.ellipse(x,y,TS*1.15,TS*1.15*TOP_DEPTH,.15,0,6.283);ctx.stroke();ctx.strokeStyle='#4a4450';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,y-u,TS*1.15,TS*.55,.15,0,6.283);ctx.stroke();
@@ -750,7 +754,7 @@ function drawChandAir(list,vis,u){for(const ch of list){if(ch.state==='fall'||ch
     // the rope, rigged the way a real one is: straight up from the crown to a pulley under the ceiling, across (taut, barely sagging) to a second pulley
     // over the wall or column, then straight down its face to an iron cleat at hand height where it's tied off. Burn it there and the weight takes it.
     if(ch.state!=='fall'){const topY=y-TS*1.1,tbl=ch.anchor>=0,by2=tbl?Y(ch.by)-TS*.45:by,hz=ch.hz||chandHz(ch),ay=Y(ch.by)-hz*TS,cx0=X(ch.x),cy0=Y(ch.y)-hz*TS,
-        rk=Math.min(1,.15+lightLv(ch.bx,ch.by)),rope=`rgb(${(40+58*rk)|0},${(32+44*rk)|0},${(24+28*rk)|0})`,f=ch.state==='burn'?Math.min(1,ch.t/.8):0,fy=by2+(ay-by2)*f*.45;
+        rk=Math.min(1,.15+lightLv(ch.bx,ch.by)),rope=`rgb(${(40+58*rk)|0},${(32+44*rk)|0},${(24+28*rk)|0})`,f=ch.state==='burn'?Math.min(1,ch.t/CH_BURN):ch.state==='slip'?1:0,fy=by2+(ay-by2)*f*.45;
       ctx.lineWidth=Math.max(1,u);ctx.strokeStyle=rope;ctx.beginPath();ctx.moveTo(bx,fy);ctx.lineTo(bx,ay);ctx.quadraticCurveTo((bx+cx0)/2,(ay+cy0)/2+TS*.1,cx0,cy0);ctx.lineTo(x,topY);ctx.stroke();
       if(f>0){ctx.strokeStyle='#141016';ctx.beginPath();ctx.moveTo(bx,by2);ctx.lineTo(bx,fy);ctx.stroke()}
       // the two pulleys: an iron wheel in a bracket
@@ -1712,8 +1716,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // stunned: go and burn the bare flesh
       if(stun){const f=c.segs.filter(q=>q.flesh&&!q.hidden&&(!q.burnt||E.BF.chand.every(h=>h.state==='down'))).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(f&&flameClear(P.x,P.y,f.x,f.y)){st.mode='boss-hit';const d=D(f.x,f.y,P.x,P.y);if(d>2.4)return want(safeMove(f.x,f.y,3));P.aim=Math.atan2(f.y-P.y,f.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want([0,0])}}
       // drop a chandelier: the head is coming in under it (the body trails through for seconds) or the body is under it, I'm at its rope, and standing here a moment is survivable
-      // time the drop: the rope burns ~.8 s and the chandelier falls ~.35 s, and the body trails the head's path for ~3 s, so drop when the head's line passes under it within reach, or the front half of the body is under it now
-      for(const ch of BF.chand){if(ch.state!=='up')continue;const rx=ch.x-h.x,ry=ch.y-h.y,al=rx*hv[0]+ry*hv[1],pe=Math.abs(-rx*hv[1]+ry*hv[0]),coming=al>-.5&&al<6&&pe<1.9,n2=c.segs.length,body=c.segs.some((q,qi)=>qi<n2*.55&&D(q.x,q.y,ch.x,ch.y)<1.8);
+      // time the drop: the rope burns ~1.3 s, the chandelier slips and hangs ~.55 s, then falls ~.35 s (about 2.2 s in all), and the body trails the head's path for ~3 s, so drop when the head's line passes under it within reach (or just has), or the front half of the body is under it now; the head itself only glances
+      for(const ch of BF.chand){if(ch.state!=='up')continue;const rx=ch.x-h.x,ry=ch.y-h.y,al=rx*hv[0]+ry*hv[1],pe=Math.abs(-rx*hv[1]+ry*hv[0]),coming=al>-2&&al<6&&pe<1.9,n2=c.segs.length,body=c.segs.some((q,qi)=>qi<n2*.55&&D(q.x,q.y,ch.x,ch.y)<1.8);
         if((coming||body)&&D(ch.bx,ch.by,P.x,P.y)<2.4&&danger(P.x,P.y)<45){if(st.mode!=='boss-rope')log(`burning a rope (${body?'body under':'head coming'})`);st.mode='boss-rope';P.aim=Math.atan2(ch.by-P.y,ch.bx-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want([0,0])}}
       // the millipedes have turned: burn a nearby sac if it's safe to get to
       if(BF.mode==='attack'&&sacs.length&&BF.scatterT<=0){const sc=near(sacs);if(sc&&D(sc.x,sc.y,P.x,P.y)<9&&danger(sc.x,sc.y)<20){st.mode='boss-sac';if(D(sc.x,sc.y,P.x,P.y)<2){P.aim=Math.atan2(sc.y-P.y,sc.x-P.x);E.setBurn(true);return want(safeMove(P.x,P.y,0))}return want(safeMove(sc.x,sc.y,2))}}
@@ -1758,7 +1762,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       const val=n+big*4,dk=D(ch.bx,ch.by,P.x,P.y);if(val>=4&&dk<9&&reach(ch.bx,ch.by)&&val-dk*.3>bs){bs=val-dk*.3;best=ch}}
     if(best){if(st.mode!=='chand')log('dropping a chandelier on a crowd');st.mode='chand';if(D(best.bx,best.by,P.x,P.y)<2.2&&D(P.x,P.y,best.x,best.y)>2.6){P.aim=Math.atan2(best.by-P.y,best.bx-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want([0,0])}return want(goTo(best.bx,best.by,1.6))}}
   // pickups nearby
-  {let best=null,bd=O.pickR??14;const take=d=>true;
+  {let best=null,bd=O.pickR??14;const take=d=>d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
     for(const d of E.drops){if(!take(d)||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
     if(best){st.mode='pickup';return want(goTo(best.x,best.y,.3))}}
   // stray bugs right on us: deal with them
