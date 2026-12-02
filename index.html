@@ -819,10 +819,6 @@ function hallLen(L,ri){const r=L.rooms[ri],rs=r[7],inH=(x,y)=>rs.some(([a,b,w,h]
 // (rooms, doors, stairs, piles) outward; halls that cross the cut line along the push stretch with it (they're the slack), nothing else may.
 // Records the move in L.map(x,y) -> [x,y] so hand-placed coordinates (furniture, test spots) follow their room.
 function fitLayout(L){const moves=[];L.map=(x,y)=>{for(const m of moves)[x,y]=m(x,y);return[x,y]};L.notes=[];
-  // rooms to enlarge (L.grow: [[room ids], axis 0 wider | 1 taller, tiles]): the same cut-and-push as a hall stretch, through the rooms' middle
-  for(const[ids,ax,k]of L.grow||[]){const hi=ids.map(id=>L.rooms.findIndex(r=>r[0]===id)),r0=L.rooms[hi[0]][7][0],a0=ax?r0[1]:r0[0],n0=ax?r0[3]:r0[2],mid=a0+n0/2;let done=null,dd=1e9;
-    for(const s of[1,-1])for(let c=a0+2;c<=a0+n0-2;c++){const t=tryStretch(L,hi,ax,c,s,k);if(!t)continue;const d=Math.abs(c-mid);if(!done||d<dd-.01||(Math.abs(d-dd)<.01&&t.moved<done.moved)){done=t;dd=d}}
-    if(!done){L.notes.push(`grow ${ids.join('+')}: no clean cut`);continue}done.apply();moves.push(done.map);L.notes.push(`grow ${ids.join('+')} ${ax?'taller':'wider'} by ${k}`)}
   for(let ri=0;ri<L.rooms.length;ri++){const R=L.rooms[ri];if(R[2]!=='hall')continue;const len=hallLen(L,ri);if(len==null||len>=LAYOUT.HALL_MIN)continue;
     const k=LAYOUT.HALL_MIN-len,[hx,hy,hw,hh]=R[7].reduce((a,b)=>a[2]*a[3]>=b[2]*b[3]?a:b),ax=hw>=hh?0:1;let done=null;
     // try each cut through the hall's interior, pushing either way; keep the one that moves the least floor
@@ -844,7 +840,7 @@ function tryStretch(L,hi,ax,c,s,k){// ax 0: cut is the vertical line x=c, 1: hor
   const near=(a,b,m)=>a[0]-m<b[0]+b[2]&&b[0]-m<a[0]+a[2]&&a[1]-m<b[1]+b[3]&&b[1]-m<a[1]+a[3];
   const doorRects=L.doors.map(([x,y,w,hz])=>{const t=hz?[x,y-1,w,3]:[x-1,y,3,w];return rects.filter(o=>near(o.r,t,0))});
   const across=o=>o.sd===2&&o.hall&&(ax?o.r[3]>o.r[2]:o.r[2]>o.r[3]);// a hall running along the push: it can stretch
-  const st=rects.filter(o=>(Array.isArray(hi)?hi.includes(o.ri):o.ri===hi)&&o.sd===2);if(!st.length)return null;const mv=new Set(),el=new Set(st),q=[...st];
+  const st=rects.filter(o=>o.ri===hi&&o.sd===2);if(!st.length)return null;const mv=new Set(),el=new Set(st),q=[...st];
   const link=o=>{const out=[];for(const p of rects)if(p!==o&&p.ri===o.ri&&near(p.r,o.r,1)&&(near(p.r,o.r,0)||true)&&touch(p.r,o.r))out.push(p);doorRects.forEach((g,di)=>{if(g.includes(o))for(const p of g)if(p!==o)out.push({p,di})});return out};
   const touch=(a,b)=>{const ox=Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]),oy=Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]);return(ox>=0&&oy>0)||(oy>=0&&ox>0)};
   while(q.length){const o=q.shift(),isEl=el.has(o);for(const e of link(o)){const p=e.p||e,di=e.p?e.di:-1;
@@ -912,8 +908,7 @@ const L1={
  stairs:[[120,63,4,2,'down','sealed']],
  drop:[38,54,70,2],
  // furniture piled against a door: door x, door y, rows of [x,y,len]
- piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[14,69,[[12,70,8],[13,71,6]]]],
- grow:[[['kitchen','servants'],0,6],[['guard'],0,6],[['kitchen'],1,4],[['servants'],1,4],[['guard'],1,4],[['nave'],0,4]]};
+ piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[14,69,[[12,70,8],[13,71,6]]]]};
 fitLayout(L1);
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
 const L1FLOOR={great:'inlaid',corr:'run',vest:'run',hallW:'run',yard:'cobble',spineS:'run',junction:'run',spineN:'run',serv:'run',scullery:'slate',larder:'dirt',servants:'plank',laundry:'drain',stores:'boards',hallE:'run',post:'cobble',hallNE:'run',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'checker',sacristy:'boards'};
