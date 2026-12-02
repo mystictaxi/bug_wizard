@@ -40,7 +40,8 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 | Thing | Real size | Tiles | Art px (16 a tile) |
 | --- | --- | --- | --- |
 | Wizard | 1.75 m tall | 1.45 | 23 |
-| Chair: seat / back | 45 cm / 95 cm | 0.4 / 0.8 | 6 / 13 |
+| Chair (high-backed, drawn big to read beside the wizard): seat / back | 50 cm / 1.25 m | 0.45 / 1.05 | 7 / 17 |
+| Loot chest (supply / whip drops): wide x high | 1.8 m x 50 cm | 1.5 x 0.45 | 24 x 7 |
 | Table / altar top | 75 cm / 1 m | 0.6 / 0.8 | 10 / 13 |
 | Barrel | 90 cm tall, 75 cm across | 0.75 / 0.6 | 11 / 10 |
 | Crate | 70 cm | 0.6 | 9 |
@@ -144,7 +145,7 @@ Fifteen bug types are in the game. The sprite sheet lives on the Bug Wizard Best
 | Fume tick | Small | Knee-high (~50 cm) | Bursts into fumes when it dies |
 | Pill bug | Small | Knee-high; a 60 cm ball rolled up | Curls when hit, rolls through everything |
 | Millipede | Small | Ankle-high, 1 m long | Climbs walls; immune until it drops back down |
-| Ember moth | Small | Wingspan ~50 cm | Drawn to light; bursts into flame |
+| Ember moth | Small | Wingspan ~50 cm | Drawn to light; bursts into flame. Roams alone, never part of a zone swarm |
 | Locust | Event | ~40 cm | Swarms that sweep across the room |
 | Wasp | Event | ~40 cm, at head height | Ring that spirals in, then circles and dives |
 | Rhino beetle | Big | Waist-high, 1.2 m long (the big one ~2 m) | Charges in straight lines |
