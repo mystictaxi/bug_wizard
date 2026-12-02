@@ -774,7 +774,7 @@ function drawBossAir(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
   drawChandAir(B.chand,vis,u);
   for(const m of B.smoke){const a=Math.min(1,m.life/m.max)*.7,sz=m.s*TS;ctx.fillStyle=`rgba(${m.c},${a.toFixed(2)})`;ctx.fillRect(Math.round(X(m.x)-sz/2),Math.round(Y(m.y)-m.z*TS-sz/2),Math.round(sz),Math.round(sz))}
   for(const d of B.dishes){if(!vis(d.x,d.y,2))continue;ctx.fillStyle='rgba(0,0,8,.3)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.15,TS*.15*TOP_DEPTH,0,0,6.283);ctx.fill();const lv=Math.min(1,.3+lightLv(d.x,d.y));ctx.globalAlpha=lv;bfDish(X(d.x),Y(d.y)-d.z*TS,d.r,d.kind,u);ctx.globalAlpha=1}
-  for(const f of B.flung){const x=X(f.x),y=Y(f.y)-f.z*TS;ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(X(f.x),Y(f.y),TS*.3,TS*.3*TOP_DEPTH,0,0,6.283);ctx.fill();ctx.save();ctx.translate(x,y);ctx.rotate(f.r);ctx.fillStyle=WM;ctx.fillRect(-u*4,-u*7,u*8,u*7);ctx.fillStyle=WT;ctx.fillRect(-u*4,0,u*8,u*3);ctx.fillStyle=WD;ctx.fillRect(-u*4,u*3,u*1,u*4);ctx.fillRect(u*3,u*3,u*1,u*4);ctx.restore()}
+  for(const f of B.flung){const x=X(f.x),y=Y(f.y)-f.z*TS;ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(X(f.x),Y(f.y),TS*.3,TS*.3*TOP_DEPTH,0,0,6.283);ctx.fill();ctx.save();ctx.translate(x,y);ctx.rotate(f.r);ctx.scale(1.3,1.3);ctx.fillStyle=WM;ctx.fillRect(-u*4,-u*7,u*8,u*7);ctx.fillStyle=WT;ctx.fillRect(-u*4,0,u*8,u*3);ctx.fillStyle=WD;ctx.fillRect(-u*4,u*3,u*1,u*4);ctx.fillRect(u*3,u*3,u*1,u*4);ctx.restore()}
   const c=cents.find(q=>q.queen&&!q.dead);if(c&&!c.segs[0].hidden){const h=c.segs[0],x=X(h.x),y=Y(h.y)-TS*1.2;
     if(c.atk&&c.atk.ph==='wind'){const L=TS*4.4,al=.25+.35*Math.sin(t*30);ctx.strokeStyle=`rgba(255,70,50,${al.toFixed(2)})`;ctx.lineWidth=Math.max(2,u*2);ctx.setLineDash([u*3,u*3]);ctx.beginPath();ctx.moveTo(X(h.x),Y(h.y));ctx.lineTo(X(h.x)+Math.cos(c.atk.a)*L,Y(h.y)+Math.sin(c.atk.a)*L);ctx.stroke();ctx.setLineDash([])}
     if(c.tail&&c.tail.ph==='wind'){const tl=c.segs[c.segs.length-1],sz=c.sz||1,tx=tl.x+Math.cos(c.tail.a)*1.3*sz,ty=tl.y+Math.sin(c.tail.a)*1.3*sz;ctx.strokeStyle=`rgba(255,70,50,${(.3+.3*Math.sin(t*30)).toFixed(2)})`;ctx.lineWidth=Math.max(2,u*2);ctx.setLineDash([u*3,u*3]);ctx.beginPath();ctx.ellipse(X(tx),Y(ty),TS*1.25*sz,TS*1.25*sz*.7,0,0,6.283);ctx.stroke();ctx.setLineDash([])}
@@ -2310,7 +2310,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
     else if(d.kind==='siphon'){if(near){sipN++;updBtns();d.life=0;sfx('pickup');txt(P.x,P.y-.8,'+1 SIPHON','#9fe6e0',16)}}
     else if(near&&P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+d.v);d.life=0;sfx('pickup');txt(P.x,P.y-.8,'+ARMOR','#cfd6de',16)}}drops=drops.filter(d=>d.life>0);
   if(t>=nextCrate){nextCrate=t+35;for(let k=0;k<40;k++){const x=Math.floor(P.x+rnd(-12,12)),y=Math.floor(P.y+rnd(-12,12));if(x<1||y<1||x>=W-1||y>=H-1||isSolid(x,y)||fieldP[x+y*W]>40)continue;const dd=Math.hypot(x-P.x,y-P.y);if(dd<5)continue;crates.push({x:x+.5,y:y+.5,kind:'supply',age:0});txt(x+.5,y,'SUPPLY CRATE','#ffcf5a',15);break}}
-  for(const c of crates){c.age+=dt;if(Math.hypot(c.x-P.x,c.y-P.y)<.65){c.got=true;sfx('pickup');burst(c.x,c.y,16,'#e8c35a',5);
+  for(const c of crates){c.age+=dt;if(Math.abs(c.x-P.x)<1.05&&Math.abs(c.y-P.y)<.65){/* a chest, wider than deep */c.got=true;sfx('pickup');burst(c.x,c.y,16,'#e8c35a',5);
     if(c.kind==='supply'&&Math.random()<.2){drops.push({x:c.x+.8,y:c.y,kind:'shield',life:30})}if(c.kind==='supply'){P.fuel=Math.min(100,P.fuel+12);txt(c.x,c.y-2,'+FUEL','#ffb040',16)}
     if(c.kind==='whip')grantWhip();
     else{P.armor=Math.min(P.amax,P.armor+1);charges=Math.min(MAXB,charges+2);updBtns();txt(P.x,P.y-.8,'ARMOR + BOMBS','#cfd6de',16)}}}crates=crates.filter(c=>!c.got);
@@ -2643,7 +2643,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
   if(draw.fl&&draw.fl.length){const seen=new Set(draw.fl),done=new Set();for(const k0 of draw.fl){if(done.has(k0))continue;const f=furn[k0],g=[k0],st=[k0];done.add(k0);
       while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const n=k+d;if(seen.has(n)&&!done.has(n)&&furn[n]===f){done.add(n);g.push(n);st.push(n)}}}
       let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const k of g){const i=k%W,j=(k/W)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
-      rimLight((a0+a1+1)/2,b1+.9,.5,X(a0)-TS*.5,Y(b0)-TS*1.6,(a1-a0+2)*TS,(b1-b0+2.8)*TS,()=>{for(const k of g)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k)},{seen:sightClr(P.x,P.y,(a0+a1+1)/2,b1+1.15)||sightClr(P.x,P.y,(a0+a1+1)/2,b0-.15),cold:f!==FT.STABLE&&f!==FT.ALTAR&&f!==FT.FOUNT?.35:0})}
+      rimLight((a0+a1+1)/2,b1+.9,.5,X(a0)-TS*.5,Y(b0)-TS*1.6,(a1-a0+2)*TS,(b1-b0+2.8)*TS,()=>{for(const k of g)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k)},{seen:sightClr(P.x,P.y,(a0+a1+1)/2,b1+1.15)||sightClr(P.x,P.y,(a0+a1+1)/2,b0-.15),cold:f!==FT.STABLE&&f!==FT.ALTAR&&f!==FT.FOUNT?.35:0,rk:f===FT.CHAIR?.4:1})}
     draw.fl.length=0}
   if(draw.cl&&draw.cl.length){for(const cv of draw.cl){const cx=cv.x+cv.w/2;rimLight(cx,cv.y+cv.h-.1,.5,X(cv.x)-TS*.5,Y(cv.y)-TS*1.6,(cv.w+1)*TS,(cv.h+2.6)*TS,()=>drawCover(cv),{seen:sightClr(P.x,P.y,cx,cv.y+cv.h+.15)||sightClr(P.x,P.y,cx,cv.y-.15),cold:cv.f!==FT.STABLE&&cv.f!==FT.ALTAR&&cv.f!==FT.FOUNT?.35:0})}draw.cl.length=0}
   // nests
@@ -2672,8 +2672,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     else if(d.kind==='siphon'){ctx.fillStyle='rgba(159,230,224,.25)';ctx.beginPath();ctx.arc(x,y,TS*.42,0,6.283);ctx.fill();ctx.fillStyle='#3d4a4c';ctx.beginPath();ctx.arc(x,y,TS*.24,0,6.283);ctx.fill();ctx.strokeStyle='#9fe6e0';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#9fe6e0';ctx.fillRect(x-TS*.12,y-TS*.03,TS*.24,TS*.06);ctx.fillRect(x-TS*.03,y-TS*.12,TS*.06,TS*.24)}
     else{ctx.fillStyle='#8b9096';ctx.beginPath();ctx.moveTo(x-TS*.22,y-TS*.2);ctx.lineTo(x+TS*.22,y-TS*.2);ctx.lineTo(x+TS*.18,y+TS*.1);ctx.lineTo(x,y+TS*.26);ctx.lineTo(x-TS*.18,y+TS*.1);ctx.closePath();ctx.fill();ctx.fillStyle='#cfd6de';ctx.fillRect(x-TS*.15,y-TS*.16,TS*.3,TS*.06)}
     ctx.globalAlpha=1}
-  for(const c of crates){if(!vis(c.x,c.y))continue;const x=X(c.x),y=Y(c.y),g=.5+.5*Math.sin(c.age*5),w=TS*.62;ctx.fillStyle=`rgba(255,207,90,${.15+g*.2})`;ctx.beginPath();ctx.arc(x,y,TS*.7,0,6.283);ctx.fill();
-    ctx.fillStyle=c.kind==='whip'?'#7a2a1c':'#7d5a32';ctx.fillRect(x-w/2,y-w/2,w,w);ctx.strokeStyle=c.kind==='whip'?'#ff8a6a':'#c9a14a';ctx.lineWidth=2;ctx.strokeRect(x-w/2,y-w/2,w,w);ctx.beginPath();ctx.moveTo(x-w/2,y-w/2);ctx.lineTo(x+w/2,y+w/2);ctx.moveTo(x+w/2,y-w/2);ctx.lineTo(x-w/2,y+w/2);ctx.stroke()}
+  for(const c of crates)if(vis(c.x,c.y))drawLootCrate(c);
   for(const sp of siphons){const x=X(sp.x),y=Y(sp.y);
     ctx.fillStyle='#3d4a4c';ctx.beginPath();ctx.arc(x,y,TS*.34,0,6.283);ctx.fill();ctx.strokeStyle='#8fb0b0';ctx.lineWidth=2;ctx.stroke();ctx.save();ctx.translate(x,y);ctx.rotate(sp.spin);ctx.fillStyle='#9fe6e0';for(let k=0;k<3;k++){ctx.rotate(2.094);ctx.beginPath();ctx.ellipse(TS*.13,0,TS*.13,TS*.05,0,0,6.283);ctx.fill()}ctx.restore();
     }
@@ -3178,6 +3177,22 @@ function behind(cx,yb,h,wd){return 1;const dx=Math.abs(P.x-cx);if(dx>wd+2.5)retu
 // supply camp: the crates, fuel and spare plate you hauled in to clear the castle, and your sleeping bag. Pixel art on the furniture grid (16 px a tile).
 // Standing pieces are drawn with the walls, row by row, and lit like them (same light sources, measured up the piece, warm from flames); pieces in front of you are drawn again over you
 const SUPC={TOP:'#5a4430',TOPL:'#6e543a',FR:'#47331f',FRD:'#2e2016',SEAM:'#24180f',BR:'#5c4329',IRON:'#3e4256',IRONL:'#7e84a0'};
+// loot crate (supply drops, the centipede's whip): an iron-strapped chest standing on the floor, old grey wood (the whip's is stained red), footprint 24x7, 7 high.
+// No glow and no light of its own: lit like the furniture (the floor's light layer, cold cast, a soft rimLight), a contact shadow, grime rising from the floor; only a dull glint off the hasp now and then
+function drawLootCrate(c){const u=Math.max(1,Math.round(TS/16)),ax=Math.round(X(c.x)),ay=Math.round(Y(c.y)+4*u),wh=c.kind==='whip',
+    C=wh?{TOP:'#4c3029',TOPL:'#5a3a32',FR:'#231614',FRP:'#2c1c19',FRD:'#130b0a',SEAM:'#190e0c'}:{TOP:'#54473a',TOPL:'#645646',FR:'#241c15',FRP:'#2e251c',FRD:'#130f0b',SEAM:'#1c160f'},
+    IR='#20222c',IRL='#4a4e60',
+    R=(a,b,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(ax+a*u,ay+b*u,w*u,h*u)},
+    art=R=>{// lid: three boards running across, worn front edge, iron straps over it
+      R(-12,-14,24,7,C.TOP);R(-11,-12,22,1,C.SEAM);R(-11,-10,22,1,C.SEAM);R(-12,-14,1,7,C.FRD);R(11,-14,1,7,C.FRD);R(-11,-8,22,1,C.TOPL);if((c.x*7|0)&1)R(3,-11,4,1,C.SEAM);
+      // front: in shade, the lid's lip over the body, corner posts, grime from the floor
+      R(-12,-7,24,7,C.FR);R(-12,-7,24,1,C.FRD);R(-11,-5,22,1,C.SEAM);R(-11,-3,22,1,C.SEAM);R(-12,-7,2,7,C.FRP);R(10,-7,2,7,C.FRP);R(-12,-7,1,7,C.FRD);R(11,-7,1,7,C.FRD);
+      for(const bx of[-8,7]){R(bx,-14,1,7,IR);R(bx,-14,1,1,IRL);R(bx,-7,1,7,IR)}R(-1,-8,2,4,IR);R(-1,-8,2,1,IRL);R(-1,-5,1,1,'#0c0a08');
+      R(-12,-3,24,3,'rgba(0,0,0,.28)');R(-12,-1,24,1,C.FRD)};
+  ctx.save();ctx.imageSmoothingEnabled=false;R(-13,-1,26,2,'rgba(0,0,0,.42)');R(-12,1,24,1,'rgba(0,0,0,.22)');art(R);
+  const seen=faceSeen(c.x,Math.floor(c.y));ctx.restore();// drawn with the floor, so the floor's light layer darkens and warms it like the furniture
+  rimLight(c.x,c.y+.33,.3,ax-14*u,ay-16*u,28*u,18*u,()=>art((a,b,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(ax+a*u,ay+b*u,w*u,h*u)}),{seen,cold:.35,rk:.3});
+  if(seen&&(c.age*.7+c.x)%3<.12&&lightLv(c.x,c.y)>.15)R(0,-8,1,1,'rgba(200,205,220,.5)')}
 function supCrate(R,a,w,h,d,z,open){const C=SUPC,b=-z,ft=b-h,tt=ft-d;
   if(open){R(a,tt,w,d,C.FRD);R(a+1,tt+1,w-2,d-1,'#150e09');R(a,tt,w,1,C.TOPL);R(a,tt,1,d,C.FR);R(a+w-1,tt,1,d,C.FR)}
   else{R(a,tt,w,d,C.TOP);for(let q=tt+2;q<ft;q+=2)R(a+1,q,w-2,1,'rgba(0,0,0,.22)');R(a,tt,w,1,C.TOPL);R(a,tt,1,d,C.FRD);R(a+w-1,tt,1,d,C.FRD)}
@@ -3317,16 +3332,18 @@ function drawFurn(x,y,i,j,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.ge
     const it=hs%11;if(it<2){R2(5,ya+3,5,3,'#3e4256');R2(6,ya+3,3,1,'#7e84a0')}else if(it===2){R2(9,ya+1,2,5,'#4a5068');R2(9,ya,2,1,'#9aa0ba')}else if(it===3){R2(4,ya+4,6,1,'#2a2e40')}}
   else if(f===FT.TIPPED){const n=same(-W),s2=same(W),ea=fdir[k]===1,bx=ea?9:1,H2=13;R2(bx,-H2+(n?0:1),6,16-(n?0:1),STT);R2(bx,-H2+(n?0:1),6,1,rim);ctx.fillStyle='rgba(0,0,0,.22)';for(let q=-H2+4;q<3;q+=5)ctx.fillRect(x+bx*u,y+q*u,6*u,u);
     if(!s2){R2(bx,16-H2,6,H2,STM);R2(bx,16-H2,6,1,'rgba(0,0,0,.35)');R2(bx,15,6,1,STD)}if(!n||!s2){const lx=ea?bx+6:bx-5,ly=n?-H2+10:-H2+3;R2(lx,ly,5,2,STD);R2(lx,ly+5,5,2,STD)}}
-  else if(f===FT.CHAIR&&fdir[k]&4){const d=fdir[k]&3;R2(2,12,12,3,'rgba(0,0,0,.28)');
+  else if(f===FT.CHAIR&&fdir[k]&4){const d=fdir[k]&3,R0=R2;(R2=>{R2(2,12,12,3,'rgba(0,0,0,.28)');// the upright chair's size
     // knocked over onto its side: 1 fell east, 3 west (0/2 kept as a fallback)
     if(d===1||d===3){const M=(a,b,w,h,c)=>R2(d===3?a:16-a-w,b,w,h,c);M(1,9,8,4,WT);M(1,9,8,1,rim);M(3,9,1,4,WM);M(6,9,1,4,WM);M(1,13,8,1,WD);M(8,4,3,9,WT);M(8,4,3,1,rim);M(10,5,1,8,WM);M(8,12,3,1,WD);M(11,5,4,1,WM);M(11,7,4,1,WD);M(14,5,1,3,WD);M(11,11,4,1,WD);M(11,13,4,1,WD)}
     else if(d===0){R2(4,1,1,5,WD);R2(11,1,1,5,WD);R2(4,5,8,5,WM);R2(4,5,8,1,rim);R2(5,7,6,1,WD);R2(4,10,8,4,WT);R2(6,10,1,4,WM);R2(9,10,1,4,WM);R2(4,14,8,1,WD)}
-    else{R2(4,3,8,3,WT);R2(4,3,8,1,rim);R2(6,3,1,3,WM);R2(9,3,1,3,WM);R2(4,6,8,6,WT);R2(4,6,8,1,rim);R2(4,11,8,1,WM);R2(4,12,1,3,WD);R2(11,12,1,3,WD);R2(5,9,1,4,WD);R2(10,9,1,4,WD)}}
-  else if(f===FT.CHAIR){const d=fdir[k];// seat footprint x4..12, rows 5..12, 5 high (its top rows 0..7); the backrest is 13 high on the side it faces away from
-    if(d===2){R2(4,-8,8,9,WM);R2(4,-8,8,1,rim);R2(5,-6,1,6,WD);R2(10,-6,1,6,WD)}// back to the north: behind the seat
-    R2(4,0,8,7,WT);R2(4,0,8,1,rim);R2(4,7,8,1,WM);R2(4,8,1,4,WD);R2(11,8,1,4,WD);
-    if(d===1){R2(4,-8,2,7,WT);R2(4,-8,2,1,rim);R2(4,-1,2,9,WM)}else if(d===3){R2(10,-8,2,7,WT);R2(10,-8,2,1,rim);R2(10,-1,2,9,WM)}// a side back: its top edge runs the seat's depth
-    if(d===0){R2(4,-1,8,1,WT);R2(4,-1,8,1,rim);R2(4,0,8,8,WM);R2(6,1,1,6,WD);R2(9,1,1,6,WD)}}
+    else{R2(4,3,8,3,WT);R2(4,3,8,1,rim);R2(6,3,1,3,WM);R2(9,3,1,3,WM);R2(4,6,8,6,WT);R2(4,6,8,1,rim);R2(4,11,8,1,WM);R2(4,12,1,3,WD);R2(11,12,1,3,WD);R2(5,9,1,4,WD);R2(10,9,1,4,WD)}})((a,b,w,h,c)=>R0(8+(a-8)*1.3,14+(b-14)*1.3,w*1.3,h*1.3,c))}
+  else if(f===FT.CHAIR){const d=fdir[k],GR='rgba(0,0,0,.28)';// a high-backed hall chair, drawn bigger than life so it reads beside the wizard (design bible: Scale): seat footprint x3..13, rows 5..13, 7 high (its top rows -2..6); the back rises 10 above the seat on the side it faces away from
+    R2(2,12,12,2,'rgba(0,0,0,.32)');// contact shadow under the legs
+    if(d===2){R2(3,-12,10,11,WM);R2(3,-12,10,1,WT);R2(3,-12,10,1,rim);R2(3,-11,10,1,WD);R2(3,-12,2,11,WT);R2(11,-12,2,11,WT);R2(6,-10,1,8,WD);R2(9,-10,1,8,WD);R2(3,-4,10,2,GR)}// back to the north: behind the seat, two stiles and a top rail
+    R2(3,-2,10,8,WT);R2(3,-2,10,1,rim);R2(3,1,10,1,GR);R2(3,4,10,1,GR);if(hs&8)R2(5+(hs>>5)%6,0,2,1,WM);// seat planks, a nick
+    R2(3,6,10,2,WM);R2(3,7,10,1,WD);R2(3,8,2,6,WD);R2(11,8,2,6,WD);R2(4,8,1,5,WM);R2(12,8,1,5,'#1c1622');R2(5,11,6,1,WD);// apron, legs, stretcher
+    if(d===1||d===3){const bx=d===1?3:11;R2(bx,-12,2,8,WT);R2(bx,-12,2,1,rim);R2(bx,-4,2,10,WM);R2(bx,-4,2,1,WD);R2(bx+(d===1?1:0),-3,1,9,WD)}// a side back: its top edge runs the seat's depth, its south end shows as a stile
+    if(d===0){R2(3,-4,10,2,WT);R2(3,-4,10,1,rim);R2(3,-2,10,10,WM);R2(3,-2,2,16,WM);R2(11,-2,2,16,WM);R2(3,-2,2,1,WT);R2(11,-2,2,1,WT);R2(6,0,1,7,WD);R2(9,0,1,7,WD);R2(3,6,10,2,WD);R2(5,-2,6,1,WD);R2(3,12,2,2,WD);R2(11,12,2,2,WD)}}
   else if(f===FT.BARREL){// standing on a round footprint (r 5, centre row 9), 11 high: its head is a full circle; hoops follow the front of the round
     const cy=9,H=11;disc(8,cy,5,WM);R2(3,cy-H,10,H,WM);R2(11,cy-H,2,H,'rgba(0,0,0,.3)');R2(4,cy-H,1,H,'rgba(150,190,255,.08)');
     for(const z of[2,6,9])arcF(8,cy-z,5,WD);disc(8,cy-H,5,WT);disc(8,cy-H,4,WM);disc(8,cy-H,3,WT);arcF(8,cy-H,5,WD);R2(5,cy-H-5,6,1,rim)}
@@ -3792,7 +3809,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');
   for(const hh of hearths)if(hh.lit){const c=cellOf[Math.floor(hh.x)+Math.floor(hh.y)*W],CR=cellRect(c),cx0=CR[0],cy0=CR[1],hN=wallH[Math.floor(hh.x)+cy0*W]||4;add(hh.x,hh.y,10.5+Math.sin(t*7+hh.tx)*.4+Math.sin(t*17)*.2,.9,'255,150,70',{x0:cx0,y0:cy0,x1:CR[2],y1:CR[3],hN})}
   for(const r of rainbows){const c=`${Math.round(200+55*Math.sin(t*3))},${Math.round(160+90*Math.sin(t*3+2))},${Math.round(200+55*Math.sin(t*3+4))}`;add(r.x,r.y,2.2,.6,c)}
-  for(const c of crates)add(c.x,c.y,1.8,.5,'255,200,90');for(const sp of siphons)add(sp.x,sp.y,1.6,.45,'150,230,220');if(P.shield>0)add(P.x,P.y,2.2,.4,'170,210,255');for(const d of drops)add(d.x,d.y,d.kind==='shield'?1.6:1,.35,d.kind==='shield'?'170,210,255':d.kind==='fuel'?'255,150,60':d.kind==='siphon'?'150,230,220':'220,225,235');
+  for(const sp of siphons)add(sp.x,sp.y,1.6,.45,'150,230,220');if(P.shield>0)add(P.x,P.y,2.2,.4,'170,210,255');for(const d of drops)add(d.x,d.y,d.kind==='shield'?1.6:1,.35,d.kind==='shield'?'170,210,255':d.kind==='fuel'?'255,150,60':d.kind==='siphon'?'150,230,220':'220,225,235');
   if(bait)add(bait.x,bait.y,2.2,.55,'255,210,100');for(const b of bombs)if(Math.floor(b.age*4)%2===0)add(b.tx+.5,b.ty+.5,1.1,.5,'255,80,60');
   for(const c of cents){const h=c.segs[0];if(!h.hidden)add(h.x,h.y,1.4,.35,'255,210,60')}for(const f of foes)if(f.kind==='spider')add(f.x,f.y,.9,.3,'255,70,60');
   if(salt.life>0)add(salt.x,salt.y,2.6,.3*Math.min(1,salt.life/2),'240,235,225');
@@ -3861,7 +3878,7 @@ if(/(^|[#&])bench\b/.test(location.hash)){const gpu=/(^|[#&])gpu\b/.test(locatio
   setTimeout(()=>run(0),800)}
 
 // ===== STUDIO =====
-const SMALLK={slick:'Mite',big:'Big mite',sticky:'Sticky grub',acid:'Fume tick',moth:'Ember moth',slug:'Slime slug',milli:'Millipede',pill:'Pill bug'},BIGK={spider:'Spider',beetle:'Rhino beetle',centipede:'Centipede'};
+const SMALLK={slick:'Mite',big:'Big mite',sticky:'Sticky grub',acid:'Fume tick',moth:'Ember moth',slug:'Slime slug',milli:'Millipede',pill:'Pill bug'},BIGK={spider:'Spider',beetle:'Rhino beetle',centipede:'Centipede'},PROPK={chair:'Chair',chairdown:'Chair (knocked over)',lootcrate:'Loot crate',whipcrate:'Loot crate (whip)'};
 const hexRGB=h=>{const n=parseInt(h.slice(1),16);return`${n>>16&255},${n>>8&255},${n&255}`};
 function studioFree(){return!!(STUDIO.ent&&(STUDIO.subj in BIGK))}
 function studioC(){const S=STUDIO,e=S.ent;if(studioFree()){const h=e.segs?e.segs[0]:e;return[h.x,h.y]}return[S.cx,S.cy]}
@@ -3872,8 +3889,9 @@ function studioStage(){const S=STUDIO;
   for(const n of['altars','bones','chasms','closets','covers','decor','doors','dripSpots','fallers','fountains','furn','hearths','nests','loot','splashes','wpools','L1C','folk','mites','beetles','cents','foes','webs','drops','crates','fungi','wallBugs','dust','scorch','cracks'])try{const v=eval(n);if(Array.isArray(v))v.length=0}catch(e){}
   try{if(seenMap&&seenMap.fill)seenMap.fill(1)}catch(e){}
   S.cx=Math.floor(W/2)+.5;S.cy=Math.floor(H/2)+.5;SX=SY=EX=EY=3;fieldDirty=true;evT=1e9;studioSubject()}
-function studioSubject(){const S=STUDIO,x=S.cx,y=S.cy;folk.length=0;mites.length=0;beetles.length=0;cents.length=0;foes.length=0;webs.length=0;globs.length=0;S.ent=null;
-  if(S.subj==='survivor'){S.ent={x,y,state:'follow',hp:10,inv:0,say:null,sayT:0,chatT:1e9,ph:0,face:0,hideT:1e9};folk.push(S.ent)}
+function studioSubject(){const S=STUDIO,x=S.cx,y=S.cy;folk.length=0;mites.length=0;beetles.length=0;cents.length=0;foes.length=0;webs.length=0;globs.length=0;S.ent=null;{const k=(x|0)+(y|0)*W;if(furn[k]===FT.CHAIR){furn[k]=0;solid[k]=0}crates.length=0}
+  if(S.subj in PROPK){if(/crate/.test(S.subj))crates.push({x,y,kind:S.subj==='whipcrate'?'whip':'supply',age:1});else{const k=(x|0)+(y|0)*W;furn[k]=FT.CHAIR;solid[k]=2;fdir[k]=0}fieldDirty=true}
+  else if(S.subj==='survivor'){S.ent={x,y,state:'follow',hp:10,inv:0,say:null,sayT:0,chatT:1e9,ph:0,face:0,hideT:1e9};folk.push(S.ent)}
   else if(S.subj in SMALLK){spawnSmall(S.subj,x,y,null);S.ent=mites[mites.length-1]||null}
   else if(S.subj in BIGK){const n={fx:x,fy:y,tx:x|0,ty:y|0,bossN:0,th:{col:'#5a4532'},state:'active'};spawnBoss(n,S.subj);S.ent=S.subj==='beetle'?beetles[0]:S.subj==='centipede'?cents[0]:foes[0];if(S.ent&&S.ent.emerge)S.ent.emerge=0}
   shake=0;hitstop=0;rings.length=0;parts.length=0}
@@ -3885,7 +3903,9 @@ function studioPin(){const S=STUDIO,a=S.ang*Math.PI/180,ca=Math.cos(a),sa=Math.s
     if(e){if(e.hp!==undefined&&e.hp<1)e.hp=1;
       if(S.subj==='survivor'){e.x=S.cx;e.y=S.cy;e.state=S.anim==='hide'?'hiding':'follow';e.face=a;const w=S.anim==='walk';e.mvT=w?1:0;if(!S.pause)e.walk=w?(e.walk||0)+S.dt*6:0;e.vx=e.vy=0;e.inv=0;e.hp=10}
       else if(S.subj in SMALLK){e.x=S.cx;e.y=S.cy;e.vx=e.vy=0;if(S.anim!=='walk'){e.step=0;e.spd=0}if(e.kind==='milli'){const h=e.h||0,n=(e.segN||7)*3;e.tr=[];for(let q=n;q>=1;q--)e.tr.push([e.x-Math.cos(h)*q*.06,e.y-Math.sin(h)*q*.06])}}// pinned in place it never lays a trail: give the millipede one straight out behind it so its whole body shows
-      else{const C2=studioC();if(Math.hypot(C2[0]-S.cx,C2[1]-S.cy)>6)studioSubject()}}}
+      else{const C2=studioC();if(Math.hypot(C2[0]-S.cx,C2[1]-S.cy)>6)studioSubject()}}
+    if(S.subj==='chair'||S.subj==='chairdown'){const k=(S.cx|0)+(S.cy|0)*W,ea=ca>=0;fdir[k]=S.subj==='chairdown'?4|(ea?1:3):Math.abs(ca)>Math.abs(sa)?(ea?1:3):(sa>0?2:0)}// the chair faces the chosen way: its back on the far side
+    for(const c of crates){c.x=S.cx;c.y=S.cy;if(!S.pause)c.age+=S.dt}}
   if(!S.torch){LX=-500;LY=-500}
   const C=studioC();camX=C[0]-140/TS;camY=C[1]-.4}// centred in the space beside the panel
 function studioLights(Ls){const S=STUDIO,C=studioC();if(S.amb>0)Ls.push([C[0],C[1],30,S.amb,'205,210,235',null]);
@@ -3899,8 +3919,8 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   #studioUI .val{width:34px;text-align:right;color:#cfd3e0;font-variant-numeric:tabular-nums}
   body.studio #c.bg-clear{background:repeating-conic-gradient(#3a3d48 0 25%,#2a2c35 0 50%) 0 0/24px 24px}`;document.head.appendChild(st);
   const ui=document.createElement('div');ui.id='studioUI';document.body.appendChild(ui);
-  const opts=[['wizard','Wizard'],['survivor','Survivor'],...Object.entries(SMALLK),...Object.entries(BIGK)];
-  const animsFor=k=>k==='wizard'?[['idle','Idle'],['walk','Walk'],['fire','Fire']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:[['walk','Walk'],['idle','Still']];
+  const opts=[['wizard','Wizard'],['survivor','Survivor'],...Object.entries(SMALLK),...Object.entries(BIGK),...Object.entries(PROPK)];
+  const animsFor=k=>k==='wizard'?[['idle','Idle'],['walk','Walk'],['fire','Fire']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:k in PROPK?[['idle','Still']]:[['walk','Walk'],['idle','Still']];
   const sel=(o,cur)=>o.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('');
   const rng=(id,lab,min,max,step,v)=>`<label><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><b class="val" id="${id}V"></b></label>`;
   const light=(n,L,lab)=>`<h3>${lab}</h3><label><span>On</span><input type="checkbox" id="${n}On"${L.on?' checked':''}><input type="color" id="${n}Col" value="${L.col}"></label>${rng(n+'Ang','Direction',0,359,1,L.ang)}${rng(n+'Dist','Distance',.5,8,.1,L.dist)}${rng(n+'R','Reach',1,14,.5,L.r)}${rng(n+'I','Strength',0,1,.05,L.i)}`;

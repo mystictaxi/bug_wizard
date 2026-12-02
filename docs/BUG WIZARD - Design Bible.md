@@ -40,7 +40,8 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 | Thing | Real size | Tiles | Art px (16 a tile) |
 | --- | --- | --- | --- |
 | Wizard | 1.75 m tall | 1.45 | 23 |
-| Chair: seat / back | 45 cm / 95 cm | 0.4 / 0.8 | 6 / 13 |
+| Chair (high-backed, drawn big to read beside the wizard): seat / back | 50 cm / 1.25 m | 0.45 / 1.05 | 7 / 17 |
+| Loot chest (supply / whip drops): wide x high | 1.8 m x 50 cm | 1.5 x 0.45 | 24 x 7 |
 | Table / altar top | 75 cm / 1 m | 0.6 / 0.8 | 10 / 13 |
 | Barrel | 90 cm tall, 75 cm across | 0.75 / 0.6 | 11 / 10 |
 | Crate | 70 cm | 0.6 | 9 |
