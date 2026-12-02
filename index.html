@@ -1577,9 +1577,9 @@ function hazard(rate,dt,why){if(P.shield>0)return;if(why!=='gas')sfx('sizzle');i
 
 // ---------- small bugs ----------
 function waveKind(n){const ty=n&&n.wtype;if(ty==='mixed')return Math.random()<.55?specialKind(n.th):'milli';if(ty==='grubs')return Math.random()<.6?(Math.random()<.5?'sticky':'acid'):'milli';return pickMix(n?n.th:THEMES[0])}
-function specialKind(T){const pool=T.mix.filter(e=>!['slick','big','flea','milli'].includes(e[0]));if(!pool.length)return'acid';let r=Math.random()*pool.reduce((a,e)=>a+e[1],0);for(const[k,w]of pool){if((r-=w)<=0)return k}return pool[0][0]}
+function specialKind(T,noMoth){const pool=T.mix.filter(e=>!['slick','big','flea','milli',noMoth?'moth':''].includes(e[0]));if(!pool.length)return'acid';let r=Math.random()*pool.reduce((a,e)=>a+e[1],0);for(const[k,w]of pool){if((r-=w)<=0)return k}return pool[0][0]}
 function pickMix(T){if(Math.random()<.82)return'milli';const pool=T.mix.filter(e=>e[0]!=='slick'&&e[0]!=='big'&&e[0]!=='flea'&&e[0]!=='milli');if(!pool.length)return'slick';let r=Math.random()*pool.reduce((a,e)=>a+e[1],0);for(const[k,w]of pool){if((r-=w)<=0)return k}return pool[0][0]}
-function spawnSmall(kind,x,y,src){if(mites.length>=MAXM)return;if(kind==='flea')kind='slick';if(kind==='flea'&&!spawnSmall.inner){spawnSmall.inner=1;const n=5+Math.floor(Math.random()*5);for(let q=0;q<n;q++)spawnSmall('flea',x+rnd(-.5,.5),y+rnd(-.5,.5),src);spawnSmall.inner=0;return}const big=kind==='big',k=big?'slick':kind;
+function spawnSmall(kind,x,y,src){if(mites.length>=MAXM)return;if(kind==='moth'&&src&&src.th)kind=specialKind(src.th,true);/* ember moths stay out of zone swarms: only strays roam as moths */if(kind==='flea')kind='slick';if(kind==='flea'&&!spawnSmall.inner){spawnSmall.inner=1;const n=5+Math.floor(Math.random()*5);for(let q=0;q<n;q++)spawnSmall('flea',x+rnd(-.5,.5),y+rnd(-.5,.5),src);spawnSmall.inner=0;return}const big=kind==='big',k=big?'slick':kind;
   const m={kind:k,x:x+rnd(-.3,.3),y:y+rnd(-.3,.3),vx:0,vy:0,sp:rnd(1.5,2.8),hp:1,r:.2,orbit:Math.random()<.25?(Math.random()<.5?1:-1):0,ph:rnd(0,6.28),h:rnd(0,6.28),step:0,spd:0};
   if(big){m.sp=rnd(1.1,1.5);m.hp=2.5;m.r=.3}
   if(k==='sticky'){m.sp=rnd(1,1.5);m.hp=2;m.r=.26}
