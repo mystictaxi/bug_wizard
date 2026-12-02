@@ -144,7 +144,7 @@ Fifteen bug types are in the game. The sprite sheet lives on the Bug Wizard Best
 | Fume tick | Small | Knee-high (~50 cm) | Bursts into fumes when it dies |
 | Pill bug | Small | Knee-high; a 60 cm ball rolled up | Curls when hit, rolls through everything |
 | Millipede | Small | Ankle-high, 1 m long | Climbs walls; immune until it drops back down |
-| Ember moth | Small | Wingspan ~50 cm | Drawn to light; bursts into flame |
+| Ember moth | Small | Wingspan ~50 cm | Drawn to light; bursts into flame. Roams alone, never part of a zone swarm |
 | Locust | Event | ~40 cm | Swarms that sweep across the room |
 | Wasp | Event | ~40 cm, at head height | Ring that spirals in, then circles and dives |
 | Rhino beetle | Big | Waist-high, 1.2 m long (the big one ~2 m) | Charges in straight lines |
