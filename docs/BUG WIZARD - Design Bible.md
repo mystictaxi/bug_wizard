@@ -6,7 +6,7 @@ Nov 29, 2026 · @Gage
 
 ## Pitch & pillars
 
-Bug Wizard is a top-down survivors-like: a masked wizard-exterminator with a flamethrower clears giant, gross bugs out of an ancient castle keep overrun by an evil infestation.
+Bug Wizard is a top-down survivors-like: a masked, mystical exterminator with a flamethrower clears giant, gross bugs out of an ancient castle keep overrun by an evil infestation.
 
 - **Hook:** the big bugs look insane, and the game is beautiful and atmospheric for the genre, with quiet moments and real exploration.
 - **Detective work:** infestations hide under furniture. Reading clues and searching rooms is half the game.
@@ -86,7 +86,8 @@ Vibe: dark fantasy in the spirit of Angel's Egg and Vampire Hunter D: ancient be
 - **The great hall:** the servants barricaded the doors on the lord, his court and his guests, mid-banquet.
 - **Survivors:** the lord's human servants, still keeping the castle out of habit and fear. Some hide; some have stopped making sense.
 - **The client:** the villages below pool coin to hire a hunter. Nobody is grateful; they want it gone. (The pay could be the lord's own tithe coins.)
-- **You:** a lone guild exterminator-wizard, masked against the spores.
+- **You:** a mystical exterminator, masked against the spores. Gruff and no-nonsense: not interested in anything but killing bugs and getting paid. Not a wizard.
+- **How it's told:** the game has little narrative. Now and then the player learns a nugget about the setup; the exterminator never goes looking for meaning.
 
 **What it means for layouts**
 
