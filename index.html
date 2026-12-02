@@ -2939,10 +2939,15 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     for(const b of beetles)if(vis(b.x,b.y)&&SEEN(b.x,b.y,b)){const s2=TS*.5*(b.big||1);shade(b.x,b.y,s2*1.05,s2*.8,b.face||0,'120,170,255',true)}
     for(const f of foes)if(vis(f.x,f.y)&&SEEN(f.x,f.y,f)){const s2=TS*.46;shade(f.x,f.y-(f.kind==='spider'?.55:0),s2*(f.kind==='spider'?.5:1),s2*(f.kind==='spider'?.4:.75),f.h||0,'120,170,255',f.kind!=='skull')}
     const SL=draw.sl;if(SL&&SL.have){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=PO().slime?.06:.22;if(draw.sh)ctx.drawImage(draw.sh,0,0,draw.sh.width,draw.sh.height,SL.dx,SL.dy,VW,VH);ctx.restore()}}
-   if(PO().bugs){ctx.save();ctx.globalCompositeOperation='source-over';for(const m of mites){if(m.dead||m.fly||!vis(m.x,m.y,2)||!SEEN(m.x,m.y,m))continue;
-     if(m.kind==='milli'){if(!m._sg)continue;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const sg=[];const rb=.1*TS*(m.sc||1);for(let q=0;q<m._sn;q++){const e=m._sg[q];if(!e||!e[2])continue;const w=rb*2.4,sx=X(e[0])-w/2,sy=Y(e[1])-w/2;sg.push([e[0],e[1],e[3]||0]);x0=Math.min(x0,sx);y0=Math.min(y0,sy);x1=Math.max(x1,sx+w);y1=Math.max(y1,sy+w)}
-       if(sg.length)rimLight(m.x,m.y,.1,x0,y0,x1-x0,y1-y0,()=>{ctx.fillStyle='#000';ctx.beginPath();for(const[x,y,a]of sg){const cx=X(x),cy=Y(y);ctx.moveTo(cx+rb,cy);ctx.ellipse(cx,cy,rb*1.05,rb*.95,a,0,6.283)}ctx.fill()},{seen:true,rk:PO().rk})}
-     else{const s=m.r*TS,b=s*1.6;rimLight(m.x,m.y,.1,X(m.x)-b,Y(m.y)-b,b*2,b*2,()=>{ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(X(m.x),Y(m.y),s*1.2,s*.85,m.h||0,0,6.283);ctx.fill()},{seen:true,rk:PO().rk})}}ctx.restore()}
+   if(PO().bugs){// bug rim, drawn straight onto the canvas (no scratch buffers: copying those per bug is what made swarms lag): the rimLight look, a dark silhouette when backlit and a one-pixel rim in the light's colour on the light-facing edge of each body
+    ctx.save();ctx.globalCompositeOperation='source-over';const lw=1/dpr,rk=PO().rk||1;
+    const rimBug=(wx,wy,sh)=>{if(lightLv(wx,wy)<.06)return;const[ux,uy,I,col,coh]=lightVec(wx,wy),back=Math.max(0,-uy),sil=back*Math.min(1,I*2.2)*.85,rim=Math.min(1,I*1.3)*coh*(.55+.45*back)*rk;
+      if(sil>=.02){ctx.fillStyle=`rgba(2,3,8,${Math.min(.9,sil).toFixed(3)})`;ctx.beginPath();for(const[x,y,rx,ry,a]of sh){ctx.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));ctx.ellipse(x,y,rx,ry,a,0,6.283)}ctx.fill()}
+      if(rim<.04)return;const la=Math.atan2(uy,ux);ctx.strokeStyle=`rgba(${col},${rim.toFixed(3)})`;ctx.lineWidth=lw;ctx.beginPath();
+      for(const[x,y,rx,ry,a]of sh){const r1=Math.max(lw,rx-lw*.5),r2=Math.max(lw,ry-lw*.5),t0=la-a-1.1,ca=Math.cos(a),sa=Math.sin(a);ctx.moveTo(x+r1*Math.cos(t0)*ca-r2*Math.sin(t0)*sa,y+r1*Math.cos(t0)*sa+r2*Math.sin(t0)*ca);ctx.ellipse(x,y,r1,r2,a,t0,t0+2.2)}ctx.stroke()};
+    for(const m of mites){if(m.dead||m.fly||!vis(m.x,m.y,2)||!SEEN(m.x,m.y,m))continue;
+     if(m.kind==='milli'){if(!m._sg)continue;const rb=.1*TS*(m.sc||1),sh=[];for(let q=0;q<m._sn;q++){const e=m._sg[q];if(e&&e[2])sh.push([X(e[0]),Y(e[1]),rb*1.05,rb*.95,e[3]||0])}if(sh.length)rimBug(m.x,m.y,sh)}
+     else{const s=m.r*TS;rimBug(m.x,m.y,[[X(m.x),Y(m.y),s*1.2,s*.85,m.h||0]])}}ctx.restore()}
    {const pxs=1/dpr,rr=TS*.11;for(const m of mites){if(m.dead||m.kind!=='milli'||!m._sg||!vis(m.x,m.y,2)||!SEEN(m.x,m.y,m))continue;
       for(let q=0;q<m._sn;q++){const sg=m._sg[q];if(!sg)continue;const lv=lightLv(sg[0],sg[1]);if(lv<.04)continue;const dx=LX-sg[0],dy=LY-sg[1],d=Math.hypot(dx,dy)||1,L0=Math.pow(Math.max(0,1-d/9.5),1.4),ux=dx/d,uy=dy/d,cx=X(sg[0]),cy=Y(sg[1]);
         // cool backlight rim on the far top edge, always
