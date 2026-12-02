@@ -239,7 +239,7 @@ function buildFloor(){// tileable 4x4-tile castle flagstone texture (two tones: 
       const q=(x+y*S)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255}
     chipTex(D,S,MK,th?5311:5303);g.putImageData(id,0,0);FLOORT.push(c)}for(const k of FLOORK)FLOORT.push(floorTex(k))}
 let dripSpots=[],fallers=[],splashes=[];let ripples=[],drips=[],WATERF=null,wpools=[];let mapSeed=0,genTry=0,furn=null,fdir=null,fheat=null,fburn=null,water=null,burning=[],bones=[],loot=[],closets=[],altars=[],fountains=[];
-const FT={TABLE:1,CHAIR:2,BARREL:3,CRATE:4,PEW:5,BED:6,SHELF:7,ALTAR:8,RACK:9,DOOR:10,FOUNT:11,BIGBED:12,GTABLE:13,RUG:14,TIPPED:15,STABLE:16,OVEN:17,CAULD:18,BLOCK:19,SACK:20};let covers=[],coverOf=null;
+const FT={TABLE:1,CHAIR:2,BARREL:3,CRATE:4,PEW:5,BED:6,SHELF:7,ALTAR:8,RACK:9,DOOR:10,FOUNT:11,BIGBED:12,GTABLE:13,RUG:14,TIPPED:15,STABLE:16,OVEN:17,CAULD:18,BLOCK:19,SACK:20,BIER:21};let covers=[],coverOf=null;
 function seedRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function newSeed(){mapSeed=(Math.random()*4294967296)>>>0;try{localStorage.setItem('wx_seed',mapSeed);localStorage.setItem('wx_seedjob',job)}catch(e){}}
 function loadSeed(){try{const v=localStorage.getItem('wx_seed'),j=localStorage.getItem('wx_seedjob');if(v!==null&&+j===job){mapSeed=+v;return}}catch(e){}newSeed()}
@@ -1258,7 +1258,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const run=(x,y,len,f,v,d)=>{for(let q=0;q<len;q++)if(!free(x+q,y))return false;for(let q=0;q<len;q++)put(x+q,y,f,v,d);return true};
    const block=(x,y,w,h,f,v)=>{for(let b=0;b<h;b++)for(let a=0;a<w;a++)if(!free(x+a,y+b))return false;for(let b=0;b<h;b++)for(let a=0;a<w;a++)put(x+a,y+b,f,v);return true};
    const col=(x,y)=>{if(free(x,y)){const k=x+y*W;solid[k]=7;wallH[k]=L1R[room[k]].H}};
-   const cdir=d=>{const r=Math.random();return r<.12?4|(Math.random()<.5?1:3):r<.3?Math.floor(Math.random()*4):d};const dine=(tx,ty,L)=>{if(!block(tx,ty,L,2,FT.TABLE,2))return false;for(let q=0;q<L;q++){if(Math.random()<.8)put(tx+q,ty-1,FT.CHAIR,2,cdir(2));if(Math.random()<.8)put(tx+q,ty+2,FT.CHAIR,2,cdir(0))}return true};
+   const cdir=d=>{const r=Math.random();return r<.12?4|(Math.random()<.5?1:3):r<.3?Math.floor(Math.random()*4):d};const dine=(tx,ty,L,D=2)=>{if(!block(tx,ty,L,D,FT.TABLE,2))return false;for(let q=0;q<L;q++){if(Math.random()<.8)put(tx+q,ty-1,FT.CHAIR,2,cdir(2));if(Math.random()<.8)put(tx+q,ty+D,FT.CHAIR,2,cdir(0))}return true};
    const store=(x0,y0,w0,h0,n)=>{for(let q=0,tr=0;q<n&&tr<80;tr++){const w=1+Math.floor(Math.random()*3),h=1+Math.floor(Math.random()*2),x=x0+1+Math.floor(Math.random()*Math.max(1,w0-2-w)),y=y0+2+Math.floor(Math.random()*Math.max(1,h0-3-h));let ok=true;for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++)if(!free(x+a,y+b))ok=false;if(!ok)continue;for(let b=0;b<h;b++)for(let a=0;a<w;a++)Math.random()<.5?put(x+a,y+b,FT.BARREL,3):put(x+a,y+b,FT.CRATE,2);q++}};
    const TSEC=[[80,7],[91,7],[102,7]];for(const[ty,tl]of TSEC){block(78,ty,2,tl,FT.TABLE,2);block(86,ty,2,tl,FT.TABLE,2)}for(const[ty,tl]of TSEC)for(let y=ty;y<ty+tl;y++){for(const x of[78,79,86,87])feast[x+y*W]=1;if(y===ty+1||y===ty+tl-3)for(const x of[79,87])feast[x+y*W]=2+((x*7+y*13)%3);for(const cx of[77,80,85,88])if(Math.random()<.75&&!(BOSSL&&cx===80&&GREATCOLS.some(c=>Math.abs(y-c[1]-1)<=1)))put(cx,y,FT.CHAIR,2,0)}
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great'),gh=L1R[gi].H;for(const[x,y]of GREATCOLS){for(let b=-1;b<=2;b++)for(const xx of[x-1,x+2])if(furn[xx+(y+b)*W]===FT.CHAIR&&b>=0&&b<2){solid[xx+(y+b)*W]=0;furn[xx+(y+b)*W]=0}
@@ -1270,26 +1270,28 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
      // butchery by the larder door (west), washing by the scullery door (south), stores in the far corners; a clear walk from the service door (east) to the larder
      const hx=Math.round(hearths.find(q=>q.kitchen)?.x??x+w/2);
      put(hx-6,y+2,FT.CAULD,10);block(x+w-4,y+2,2,1,FT.OVEN,10);for(let q=0;q<3;q++)put(x+w-2,y+2+q,FT.SACK,2);block(x+w-5,y+5,4,2,FT.TABLE,2);
-     NATIVE.kitchen=[[hx-4,y+6,8,2],[hx-4,y+15,8,2],[x+2,y+15,3,2]].filter(([a,b,c,d])=>block(a,b,c,d,FT.TABLE,2));/* the prep tables and the butcher's table: the crack hides under one of them */
+     NATIVE.kitchen=[[hx-4,y+6,8,3],[hx-4,y+15,8,3],[x+2,y+15,3,3]].filter(([a,b,c,d])=>block(a,b,c,d,FT.TABLE,2));/* the prep tables and the butcher's table: the crack hides under one of them */
      put(x+3,y+8,FT.BLOCK,2);
      put(x+7,y+20,FT.BARREL,3);put(x+15,y+20,FT.BARREL,3);
      block(x,y+h-3,2,2,FT.CRATE,2);for(let q=0;q<3;q++)put(x+w-2,y+h-5+q,FT.BARREL,3);
      for(let yy=y+10;yy<=y+13;yy++)for(let xx=x;xx<x+w;xx++)clr[xx+yy*W]=1});/* the walkway stays clear of covers too */
-   // every search room hides its crack (or its decoys) under two or three of its own things, big enough to cover a hole in the floor: C() places one and lists it
-   const C=(id,x,y,w,h,f,v)=>{if(!block(x,y,w,h,f,v))return false;(NATIVE[id]||(NATIVE[id]=[])).push([x,y,w,h]);return true},Cd=(id,x,y,L)=>{if(dine(x,y,L))(NATIVE[id]||(NATIVE[id]=[])).push([x,y,L,2])};
+   // every search room hides its crack (or its decoys) under two or three of its own things, each at least 3x3 so a hole in the floor could really be under it.
+   // C() places a piece of furniture and lists it; Rg() lists a rug to lay as a cover later (rugs are walkable)
+   const C=(id,x,y,w,h,f,v)=>{if(!block(x,y,w,h,f,v))return false;if(w>=3&&h>=3)(NATIVE[id]||(NATIVE[id]=[])).push([x,y,w,h]);return true},Cd=(id,x,y,L)=>{if(dine(x,y,L,3))(NATIVE[id]||(NATIVE[id]=[])).push([x,y,L,3])},Rg=(id,x,y)=>{for(let b=0;b<3;b++)for(let a=0;a<3;a++)if(!free(x+a,y+b))return;for(let b=0;b<3;b++)for(let a=0;a<3;a++)clr[x+a+(y+b)*W]=1;(NATIVE[id]||(NATIVE[id]=[])).push({rug:[x,y]})};/* its spot is reserved now, so loose chairs stay off it */
    kit('scullery',(x,y,w,h)=>{for(let q=0;q<4;q++)put(x+1,y+2+q,FT.BARREL,3);block(x+w-3,y+2,2,2,FT.CRATE,2)});
-   kit('larder',(x,y,w,h)=>{C('larder',x+1,y+2,4,2,FT.TABLE,2);C('larder',x+1,y+h-3,3,2,FT.CRATE,2);put(x+w-2,y+5,FT.BARREL,3);put(x+w-2,y+6,FT.BARREL,3)});/* a salting table, crates of salt meat */
-   kit('pantry',(x,y,w,h)=>{C('pantry',x+1,y+1,w-2,1,FT.SHELF,2);C('pantry',x+1,y+4,4,2,FT.TABLE,2);C('pantry',x+w-3,y+h-3,2,2,FT.CRATE,2)});
+   kit('larder',(x,y,w,h)=>{C('larder',x+1,y+1,3,3,FT.TABLE,2);C('larder',x+1,y+h-4,3,3,FT.CRATE,2);put(x+w-2,y+5,FT.BARREL,3);put(x+w-2,y+6,FT.BARREL,3)});/* a salting table, crates of salt meat */
+   kit('pantry',(x,y,w,h)=>{block(x+1,y+1,w-2,1,FT.SHELF,2);C('pantry',x+1,y+4,4,3,FT.TABLE,2);C('pantry',x+6,y+4,3,3,FT.CRATE,2)});
    kit('servants',(x,y,w,h)=>{Cd('servants',x+3,y+5,8);Cd('servants',x+18,y+5,8);Cd('servants',x+10,y+13,8)});/* three long trestle tables */
    kit('laundry',(x,y,w,h)=>{block(x+3,y+3,4,2,FT.TABLE,2);put(x+w-2,y+2,FT.BARREL,3);put(x+w-2,y+3,FT.BARREL,3)});
-   kit('stores',(x,y,w,h)=>{C('stores',x+2,y+1,w-4,1,FT.SHELF,2);C('stores',x+2,y+5,3,2,FT.CRATE,2);C('stores',x+7,y+8,3,2,FT.CRATE,2);C('stores',x+2,y+h-2,w-4,1,FT.SHELF,2)});
-   // the chapel: the altar before the apse, pews either side of the aisle down the middle (any of them can hide the crack)
+   kit('stores',(x,y,w,h)=>{block(x+2,y+1,w-4,1,FT.SHELF,2);C('stores',x+2,y+4,3,3,FT.CRATE,2);C('stores',x+7,y+7,3,3,FT.CRATE,2);block(x+2,y+h-2,w-4,1,FT.SHELF,2)});
+   // the chapel: the altar before the apse, pews either side of the aisle; a shrouded body on a draped bier, prayer rugs by the walls
    const vrun=(x,y,len,f,v,d)=>{for(let q=0;q<len;q++)if(!free(x,y+q))return false;for(let q=0;q<len;q++)put(x,y+q,f,v,d);return true};
-   kit('nave',(x,y,w,h)=>{const ay=y+Math.floor(h/2);{const ax=x+w-4;for(let q=0;q<2;q++){const k=ax+(ay-1+q)*W;solid[k]=2;furn[k]=FT.ALTAR;fdir[k]=1}altars.push({x:ax+.5,y:ay})}/* on the chancel platform (raised floor: placed directly) */;NATIVE.nave=[];for(let px=x+6;px<=x+w-13;px+=2){if(vrun(px,ay-5,3,FT.PEW,2,1))NATIVE.nave.push([px,ay-5,1,3]);if(vrun(px,ay+3,3,FT.PEW,2,1))NATIVE.nave.push([px,ay+3,1,3])}});
-   kit('guard',(x,y,w,h)=>{Cd('guard',x+4,y+6,6);C('guard',x+w-8,y+2,6,1,FT.RACK,2);C('guard',x+2,y+h-4,3,2,FT.CRATE,2)});/* the mess table, a weapon rack, a stack of crates */
-   kit('armory',(x,y,w,h)=>{for(let yy=y+2;yy<y+h-4;yy+=4)C('armory',x+2,yy,w-6,1,FT.RACK,2);C('armory',x+w-4,y+h-3,3,2,FT.CRATE,2)});/* racks and a big arms chest */
-   kit('captain',(x,y,w,h)=>{C('captain',x+w-2,y+2,1,2,FT.BED,2);C('captain',x+3,y+4,3,2,FT.TABLE,2);C('captain',x+w-5,y+h-3,3,2,FT.CRATE,2)});
-   kit('barracks',(x,y,w,h)=>{for(let by=y+2;by<y+h-2;by+=3){C('barracks',x+1,by,1,2,FT.BED,2);C('barracks',x+w-2,by,1,2,FT.BED,2)}});
+   kit('nave',(x,y,w,h)=>{const ay=y+Math.floor(h/2);{const ax=x+w-4;for(let q=0;q<2;q++){const k=ax+(ay-1+q)*W;solid[k]=2;furn[k]=FT.ALTAR;fdir[k]=1}altars.push({x:ax+.5,y:ay})}/* on the chancel platform (raised floor: placed directly) */;
+     C('nave',x+w-14,ay-1,3,3,FT.BIER,2);for(let px=x+6;px<=x+w-17;px+=2){vrun(px,ay-5,3,FT.PEW,2,1);vrun(px,ay+3,3,FT.PEW,2,1)}Rg('nave',x+2,ay-6);Rg('nave',x+2,ay+3)});
+   kit('guard',(x,y,w,h)=>{Cd('guard',x+4,y+5,6);C('guard',x+2,y+h-5,3,3,FT.CRATE,2);block(x+w-8,y+1,6,1,FT.RACK,2);Rg('guard',x+w-7,y+h-6)});/* the mess table, a crate stack, a worn rug; a weapon rack on the wall */
+   kit('armory',(x,y,w,h)=>{for(let yy=y+1;yy<y+h-6;yy+=4)block(x+2,yy,w-6,1,FT.RACK,2);C('armory',x+1,y+h-4,3,3,FT.CRATE,2);C('armory',x+6,y+h-4,3,3,FT.CRATE,2)});/* racks and two big arms chests */
+   kit('captain',(x,y,w,h)=>{block(x+w-2,y+1,1,2,FT.BED,2);C('captain',x+1,y+5,3,3,FT.TABLE,2);C('captain',x+w-4,y+h-4,3,3,FT.CRATE,2);Rg('captain',x+5,y+4)});
+   kit('barracks',(x,y,w,h)=>{for(let by=y+1;by<y+h-2;by+=3){block(x+1,by,1,2,FT.BED,2);block(x+w-2,by,1,2,FT.BED,2)}Rg('barracks',x+4,y+3);C('barracks',x+4,y+h-5,3,3,FT.CRATE,2);Rg('barracks',x+4,y+8)});
    // loose chairs left where people dropped them: any way round, some knocked over
    for(const r of L1R){if(r.kind!=='room'||(BOSSM&&r.id==='great')||/^(balcony|towerW|towerE)$/.test(r.id))continue;const want=r.id==='great'||r.id==='hub'?5:2+Math.floor(Math.random()*3);
      for(let q=0,tr=0;q<want&&tr<120;tr++){const[rx,ry,rw,rh]=r.rects[Math.floor(Math.random()*r.rects.length)],x=rx+1+Math.floor(Math.random()*Math.max(1,rw-2)),y=ry+1+Math.floor(Math.random()*Math.max(1,rh-2));let ok=true;for(let b=-2;b<=2&&ok;b++)for(let a=-2;a<=2;a++)if(solid[x+a+(y+b)*W]){ok=false;break}
@@ -1313,13 +1315,15 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     const tall=(x,y)=>{for(let b=1;b<=9;b++)for(let a=-3;a<=3;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)return true;const v=solid[xx+yy*W];if((v===1||v===6||v===7||v===8||v===10)&&(wallH[xx+yy*W]||4)+.6>=b)return true}return false};
     const th=shuffle(Object.keys(THEMES));
     const native=(x,y,w,h,ro)=>{const id=covers.length,c={id,x,y,w,h,f:furn[x+y*W],nest:null,tiles:[],left:0,loot:LOOT(),lair:Math.random()<.45,emitT:-99,gone:false,native:true};for(let b=0;b<h;b++)for(let a=0;a<w;a++){const k=x+a+(y+b)*W;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
+     const rugCov=(x,y)=>{for(let b=0;b<3;b++)for(let a=0;a<3;a++){const k=x+a+(y+b)*W;if(solid[k]||coverOf[k]>=0)return null}const id=covers.length,c={id,x,y,w:3,h:3,f:FT.RUG,nest:null,tiles:[],left:0,loot:LOOT(),lair:Math.random()<.45,emitT:-99,gone:false};for(let b=0;b<3;b++)for(let a=0;a<3;a++){const k=x+a+(y+b)*W;furn[k]=FT.RUG;coverOf[k]=id;c.tiles.push(k)}c.left=9;covers.push(c);return c},
+       mkCov=(q,ro)=>q.rug?rugCov(q.rug[0],q.rug[1]):native(q[0],q[1],q[2],q[3],ro),cen=q=>q.rug?[q.rug[0]+1,q.rug[1]+1]:[q[0]+(q[2]>>1),q[1]+(q[3]>>1)];
      ['kitchen','guard','servants','nave'].forEach((id,i)=>{const r=L1R.find(q=>q.id===id);if(!r)return;const[rx,ry,rw,rh]=r.rects[0];let n=null,nc=null;
-       if(NATIVE[id]&&NATIVE[id].length){const L3=shuffle(NATIVE[id].slice()).slice(0,3),pick=ri(L3.length);L3.forEach(([cx,cy,cw,ch],qi)=>{const c=native(cx,cy,cw,ch,r.i);if(qi===pick){nc=c;n={tx:cx+(cw>>1),ty:cy+(ch>>1),fx:cx+(cw>>1)+.5,fy:cy+(ch>>1)+.5}}})}
+       if(NATIVE[id]&&NATIVE[id].length){const L3=shuffle(NATIVE[id].slice()).slice(0,3),pick=ri(L3.length);L3.forEach((q,qi)=>{const c=mkCov(q,r.i);if(c&&(qi===pick||!nc&&qi===L3.length-1)){nc=c;const[tx,ty]=cen(q);n={tx,ty,fx:tx+.5,fy:ty+.5}}})}
       for(let tr=0;tr<400&&!n&&!nc;tr++){const x=rx+2+ri(rw-4),y=ry+2+ri(rh-4);const m=tr<250?2:1;let ok=true;for(let b=-m;b<=m&&ok;b++)for(let a=-m;a<=m;a++)if(!free(x+a,y+b)||room[x+a+(y+b)*W]!==r.i){ok=false;break}if(ok&&!tall(x,y))n={tx:x,ty:y,fx:x+.5,fy:y+.5}}
       if(!n)return;const T=THEMES[th[i%th.length]];
       nests.push(Object.assign(n,{tier:r.rot/3,cells:[r.i],key:th[i%th.length],th:T,kind:'floor',hp:NEST_HP,max:NEST_HP,state:'dormant',seen:false,scoutT:rnd(3,9),waveN:0,waveT:0,queue:0,qrate:0,qacc:0,flankBuf:0,bossN:0,centWave:4+Math.floor(Math.random()*3),flash:0,ramId:-1}));
       let c=nc;if(c){c.nest=n;c.loot=null;c.lair=false}for(let tr=0;tr<40&&!c;tr++){const K=rk();c=placeCover(n.tx-ri(K.w),n.ty-ri(K.h),K,n,0,r.i)}if(c){n.covered=true;n.cover=c.id}});
-    for(const r of L1R){if(r.role!=='search'&&r.role!=='payoff')continue;if(NATIVE[r.id]){if(!nests.some(n=>n.cells[0]===r.i))for(const[cx,cy,cw,ch]of shuffle(NATIVE[r.id].slice()).slice(0,3))native(cx,cy,cw,ch,r.i);continue}const real=covers.filter(q=>q.nest&&room[q.x+q.y*W]===r.i).length,want=Math.max(1,Math.floor(rnd(2,4))-real);
+    for(const r of L1R){if(r.role!=='search'&&r.role!=='payoff')continue;if(NATIVE[r.id]){if(!nests.some(n=>n.cells[0]===r.i))for(const q of shuffle(NATIVE[r.id].slice()).slice(0,3))mkCov(q,r.i);continue}const real=covers.filter(q=>q.nest&&room[q.x+q.y*W]===r.i).length,want=Math.max(1,Math.floor(rnd(2,4))-real);
       for(let q=0,tr=0;q<want&&tr<80;tr++){const K=rk(),[rx,ry,rw,rh]=r.rects[ri(r.rects.length)];if(rw<K.w+2||rh<K.h+2)continue;const x=rx+1+ri(rw-1-K.w),y=ry+1+ri(rh-1-K.h);
         if(covers.some(o=>Math.abs(o.x+o.w/2-x-K.w/2)<K.w/2+o.w/2+2&&Math.abs(o.y+o.h/2-y-K.h/2)<K.h/2+o.h/2+2))continue;if(placeCover(x,y,K,null,1,r.i))q++}}
     // the dead: wreckage and bodies around the cracks and the decoys
@@ -3423,6 +3427,12 @@ function drawFurn(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(chair
   else if(f===FT.CRATE){// footprint 12x11 at rows 3..14, 9 high: its lid shows its full depth, its front its height
     R2(2,-6,12,11,WT);R2(2,-6,12,1,rim);for(const py of[-2,2])R2(2,py,12,1,WD);R2(2,-6,1,11,WD);R2(13,-6,1,11,WD);
     R2(2,5,12,9,WM);R2(2,5,12,1,WD);R2(2,13,12,1,WD);R2(2,5,1,9,WD);R2(13,5,1,9,WD);for(let q=0;q<6;q++)R2(3+q*1.8,12-q*1.2,2,1,WD)}
+  else if(f===FT.BIER){if(furn[k-1]===FT.BIER||furn[k-W]===FT.BIER)return;// a bier (3x3 tiles): trestles under a board 75 cm up, a shrouded body on it under a dark pall that hangs over the sides; a guttered candle at its head and foot
+    const PL='#2a1626',PLD='#1a0c18',PLT='#5a4630',SH='#383846',SHL='#464656',SHD='#22222e';R2(1,44,46,4,'rgba(0,0,0,.34)');
+    for(const lx of[3,41]){R2(lx,32,3,14,WD);R2(lx,32,1,14,WM)}R2(3,36,41,2,WD);// trestles
+    R2(1,4,46,34,PL);R2(1,4,46,1,rim);R2(1,30,46,8,PLD);for(let q=4;q<46;q+=7)R2(q,31,1,7,'#120810');R2(1,30,46,1,PLT);R2(1,37,46,1,PLT);// the pall, its fringe hanging down the south side
+    R2(9,6,30,18,SH);R2(9,6,30,2,SHL);R2(8,9,1,12,SHD);R2(39,9,1,12,SHD);R2(11,7,8,7,SHL);R2(12,8,6,5,SH);R2(20,14,16,1,SHD);R2(22,10,1,12,SHD);R2(31,11,1,10,SHD);R2(36,17,3,4,SHD);// the shrouded body, head to the west
+    for(const cx2 of[4,43]){R2(cx2,-2,1,6,'#8a8aa0');const fl=Math.sin(t*11+k+cx2)>.2?1:0;R2(cx2,-3-fl,1,1+fl,'#ffb060')}if(hs&4)R2(26,26,3,1,'#120810')}
   else if(f===FT.OVEN){if(furn[k-1]===FT.OVEN)return;// a domed bread oven built against the wall (2 tiles, 1.5 m, 20 px): stone and brick, soot over its arched mouth, embers inside
     const BR='#1f2250',BRL='#2a3066',BRD='#10122e',SOOT='#0e0e1c';R2(0,13,32,3,'rgba(0,0,0,.34)');
     for(let r=-20;r<14;r++){const k2=(r+20)/34,hw=r<-6?Math.round(15*Math.sqrt(Math.max(0,1-((r+6)/14)**2))):15;if(hw>0)R2(16-hw,r,hw*2,1,r<-6?BRL:BR)}
@@ -3989,7 +3999,7 @@ if(/(^|[#&])bench\b/.test(location.hash)){const gpu=/(^|[#&])gpu\b/.test(locatio
   setTimeout(()=>run(0),800)}
 
 // ===== STUDIO =====
-const SMALLK={slick:'Mite',big:'Big mite',sticky:'Sticky grub',acid:'Fume tick',moth:'Ember moth',slug:'Slime slug',milli:'Millipede',pill:'Pill bug'},BIGK={spider:'Spider',beetle:'Rhino beetle',centipede:'Centipede'},PROPK={chair:'Chair',chairdown:'Chair (knocked over)',lootcrate:'Loot crate',whipcrate:'Loot crate (whip)',pew:'Pew (faces east)',altar:'Altar (chapel)',oven:'Bread oven',cauldron:'Cauldron',block:'Chopping block',sack:'Flour sacks'};
+const SMALLK={slick:'Mite',big:'Big mite',sticky:'Sticky grub',acid:'Fume tick',moth:'Ember moth',slug:'Slime slug',milli:'Millipede',pill:'Pill bug'},BIGK={spider:'Spider',beetle:'Rhino beetle',centipede:'Centipede'},PROPK={chair:'Chair',chairdown:'Chair (knocked over)',lootcrate:'Loot crate',whipcrate:'Loot crate (whip)',pew:'Pew (faces east)',altar:'Altar (chapel)',bier:'Bier (chapel)',oven:'Bread oven',cauldron:'Cauldron',block:'Chopping block',sack:'Flour sacks'};
 const hexRGB=h=>{const n=parseInt(h.slice(1),16);return`${n>>16&255},${n>>8&255},${n&255}`};
 function studioFree(){return!!(STUDIO.ent&&(STUDIO.subj in BIGK))}
 function studioC(){const S=STUDIO,e=S.ent;if(studioFree()){const h=e.segs?e.segs[0]:e;return[h.x,h.y]}return[S.cx,S.cy]}
@@ -4001,7 +4011,7 @@ function studioStage(){const S=STUDIO;
   try{if(seenMap&&seenMap.fill)seenMap.fill(1)}catch(e){}
   S.cx=Math.floor(W/2)+.5;S.cy=Math.floor(H/2)+.5;SX=SY=EX=EY=3;fieldDirty=true;evT=1e9;studioSubject()}
 function studioSubject(){const S=STUDIO,x=S.cx,y=S.cy;folk.length=0;mites.length=0;beetles.length=0;cents.length=0;foes.length=0;webs.length=0;globs.length=0;S.ent=null;{for(let b=-5;b<=5;b++)for(let a=-3;a<=3;a++){const k=(x|0)+a+((y|0)+b)*W;if(furn[k]){furn[k]=0;solid[k]=0;fdir[k]=0}}crates.length=0}
-  if(S.subj in PROPK){if(/crate/.test(S.subj))crates.push({x,y,kind:S.subj==='whipcrate'?'whip':'supply',age:1});else{const FK={pew:FT.PEW,altar:FT.ALTAR,oven:FT.OVEN,cauldron:FT.CAULD,block:FT.BLOCK,sack:FT.SACK},L=S.subj==='pew'?5:S.subj==='altar'?2:1,f=FK[S.subj]||FT.CHAIR;if(S.subj==='oven')for(let q=0;q<2;q++){const k=(x|0)+q+(y|0)*W;furn[k]=f;solid[k]=10}else for(let q=0;q<L;q++){const k=(x|0)+((y|0)-(L>>1)+q)*W;furn[k]=f;solid[k]=2;fdir[k]=L>1?1:0}}fieldDirty=true}
+  if(S.subj in PROPK){if(/crate/.test(S.subj))crates.push({x,y,kind:S.subj==='whipcrate'?'whip':'supply',age:1});else{const FK={bier:FT.BIER,pew:FT.PEW,altar:FT.ALTAR,oven:FT.OVEN,cauldron:FT.CAULD,block:FT.BLOCK,sack:FT.SACK},L=S.subj==='pew'?5:S.subj==='altar'?2:1,f=FK[S.subj]||FT.CHAIR;if(S.subj==='bier')for(let b=0;b<3;b++)for(let a=0;a<3;a++){const k=(x|0)-1+a+((y|0)-1+b)*W;furn[k]=f;solid[k]=2}else if(S.subj==='oven')for(let q=0;q<2;q++){const k=(x|0)+q+(y|0)*W;furn[k]=f;solid[k]=10}else for(let q=0;q<L;q++){const k=(x|0)+((y|0)-(L>>1)+q)*W;furn[k]=f;solid[k]=2;fdir[k]=L>1?1:0}}fieldDirty=true}
   else if(S.subj==='survivor'){S.ent={x,y,state:'follow',hp:10,inv:0,say:null,sayT:0,chatT:1e9,ph:0,face:0,hideT:1e9};folk.push(S.ent)}
   else if(S.subj in SMALLK){spawnSmall(S.subj,x,y,null);S.ent=mites[mites.length-1]||null}
   else if(S.subj in BIGK){const n={fx:x,fy:y,tx:x|0,ty:y|0,bossN:0,th:{col:'#5a4532'},state:'active'};spawnBoss(n,S.subj);S.ent=S.subj==='beetle'?beetles[0]:S.subj==='centipede'?cents[0]:foes[0];if(S.ent&&S.ent.emerge)S.ent.emerge=0}
