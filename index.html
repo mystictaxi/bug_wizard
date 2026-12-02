@@ -247,7 +247,7 @@ function loadSeed(){try{const v=localStorage.getItem('wx_seed'),j=localStorage.g
 function zigCols(){const sh=k=>Math.ceil(wallH[k]||4)+1,inLine=(k,skip)=>{const x=k%W,y=k/W|0;for(let d=-8;d<=8;d++){const kk=k+d*W;if(!d||kk===skip||y+d<0||y+d>=H||solid[kk]!==7)continue;if(d>0?d<=sh(kk):-d<=sh(k))return true}return false},ok=(nk,from)=>{const x=nk%W,y=nk/W|0;if(x<2||y<2||x>W-3||y>H-3||water[nk]||pit[nk]||lvl[nk]||stair[nk]||furn[nk])return false;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=nk+a+b*W;if(q!==from&&solid[q])return false}return !inLine(nk,from)};
   for(let it=0;it<4;it++){let ch=0;for(let k=0;k<N;k++){if(solid[k]!==7)continue;const y=k/W|0;for(let d=1;d<=sh(k)&&y+d<H;d++){const k2=k+d*W;if(solid[k2]!==7)continue;ch++;const h2=wallH[k2];solid[k2]=0;wallH[k2]=0;for(const dx of[1,-1,2,-2])if(ok(k2+dx,k2)){solid[k2+dx]=7;wallH[k2+dx]=h2;break}}}if(!ch)break}}
 function genMap(){if(!mapSeed)loadSeed();const mr=Math.random;Math.random=seedRng(mapSeed);genTry=0;try{genMap0();zigCols()}finally{Math.random=mr}}
-function genMap0(){solid=new Uint8Array(N);L1C=[];decor=[];decoOf=null;colAt=null;cellOf=new Uint8Array(N);ftheme=[];
+function genMap0(){daisLift=null;flOv=null;solid=new Uint8Array(N);L1C=[];decor=[];decoOf=null;colAt=null;cellOf=new Uint8Array(N);ftheme=[];
   // ===== level layout =====
   // the gatehouse can sit anywhere (edge, corner, centre); arenas are 2-room halls; bridges (chasm halls) connect;
   // dead-end connectors become side chambers; the lair is the arena farthest from the gate by path.
@@ -805,7 +805,7 @@ function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delet
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
-let decor=[],decoOf=null,L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
+let daisLift=null,flOv=null,decor=[],decoOf=null,L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
 // ---- level layout rules (every builder): hall lengths and wall dressing. See the design bible's "Level layout rules".
@@ -1232,6 +1232,12 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    for(let k=W;k<N-W;k++)if(lvl[k]===2&&!solid[k])for(const d of[1,-1,W,-W])if(solid[k+d]===1||solid[k+d]===6)lvl[k+d]=2;
    grandMask=new Uint8Array(N);for(const g of[G2.plat,G2.up,G2.side,G2.front,G2.mass,G2.banister])fill(g.map(r=>r.slice(0,4)),k=>{grandMask[k]=1});
    const sb=blk('spores');for(const[x,y,w,h,sx,dir]of G2.wells)sporeWells.push({x0:x,x1:x+w,y0:y,y1:y+h,h,stopX:sx,dir,bi:sb})}
+  // the chapel's chancel: the east end and the apse raised 0.8 tile on a platform, three wide steps up across the nave on its west side;
+  // an inlaid runner down the centre aisle from the west door to the steps
+  daisLift=null;flOv=null;{const nv=L1R.find(r=>r.id==='nave');if(nv){const[x,y,w,h]=nv.rects[0],xd=x+w-8,ay=y+Math.floor(h/2),FI=f=>2+FLOORK.indexOf(f);daisLift=new Float32Array(N);flOv=new Int16Array(N).fill(-1);
+    for(const[rx,ry,rw,rh]of nv.rects)for(let yy=ry;yy<ry+rh;yy++)for(let xx=Math.max(rx,xd-3);xx<rx+rw;xx++){const k=xx+yy*W;if(xx<xd){daisLift[k]=(xx-xd+4)*.2;stair[k]=1;lvl[k]=2}else{daisLift[k]=.8;lvl[k]=2;flOv[k]=FI('grand')}}
+    for(let k=W;k<N-W;k++)if(daisLift[k])for(const d of[1,-1,W,-W])if(solid[k+d])lvl[k+d]=2;// the walls round it count as raised, so no railings run along them
+    for(let yy=ay-2;yy<=ay+2;yy++)for(let xx=x;xx<xd-3;xx++)flOv[xx+yy*W]=FI('inlaid')}}
   furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];
   covers=[];coverOf=new Int16Array(N).fill(-1);nests=[];feast=new Uint8Array(N);
   // barricades: furniture wedged against the doors; it doesn't burn, blow or let anything through
@@ -1269,7 +1275,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    kit('stores',(x,y,w,h)=>{for(let yy=y+2;yy<y+h-1;yy+=4)run(x+2,yy,w-4,FT.SHELF,2)});
    // the chapel: the altar before the apse, pews either side of the aisle down the middle
    const vrun=(x,y,len,f,v,d)=>{for(let q=0;q<len;q++)if(!free(x,y+q))return false;for(let q=0;q<len;q++)put(x,y+q,f,v,d);return true};
-   kit('nave',(x,y,w,h)=>{const ay=y+Math.floor(h/2);if(vrun(x+w-5,ay-1,2,FT.ALTAR,2,1))altars.push({x:x+w-4.5,y:ay});for(let px=x+6;px<=x+w-10;px+=2){vrun(px,ay-5,3,FT.PEW,2,1);vrun(px,ay+3,3,FT.PEW,2,1)}});
+   kit('nave',(x,y,w,h)=>{const ay=y+Math.floor(h/2);{const ax=x+w-4;for(let q=0;q<2;q++){const k=ax+(ay-1+q)*W;solid[k]=2;furn[k]=FT.ALTAR;fdir[k]=1}altars.push({x:ax+.5,y:ay})}/* on the chancel platform (raised floor: placed directly) */;for(let px=x+6;px<=x+w-13;px+=2){vrun(px,ay-5,3,FT.PEW,2,1);vrun(px,ay+3,3,FT.PEW,2,1)}});
    kit('guard',(x,y,w,h)=>{dine(x+4,y+6,6);run(x+w-8,y+2,6,FT.RACK,2);block(x+2,y+h-3,2,2,FT.CRATE,2)});
    kit('armory',(x,y,w,h)=>{for(let yy=y+2;yy<y+h-1;yy+=4)run(x+2,yy,w-4,FT.RACK,2)});
    kit('captain',(x,y,w,h)=>{block(x+w-2,y+2,1,2,FT.BED,2);block(x+3,y+4,2,2,FT.TABLE,2);put(x+w-2,y+h-2,FT.CRATE,2)});
@@ -1324,7 +1330,7 @@ function l1Tick(dt,nl){for(const d of doors)if(d.ajar>0)d.ajar=Math.max(0,d.ajar
   for(const s of sporeWells)if(s.stopX!=null){if(P.y>s.y0&&P.y<s.y1&&P.x>s.x0-.5&&P.x<s.x1+.5&&(s.dir<0?P.x<s.stopX:P.x>s.stopX)){P.x=s.stopX;P.vx=-s.dir*Math.max(2.5,Math.abs(P.vx));say(blockers[s.bi]);if(Math.random()<.5)burst(P.x,P.y-.5,3,'#e090c8',1.2)}}else if(P.x>s.x0-.2&&P.x<s.x1+.2&&P.y<s.stopY&&P.y>s.y0-1.5){P.y=s.stopY;if(P.vy<0)P.vy=0;P.vy+=2.5;say(blockers[s.bi]);if(Math.random()<.5)burst(P.x,P.y-.5,3,'#e090c8',1.2)}}
 const FLIGHT_RISE=.75,L1FRONT=108;// tiles of height gained per tile of run on the upper flights; they draw just before the row in front of them// the row of the tall wall in front of the upper flights: they draw just before it
 // tiles of height gained per tile of run on the upper flights
-function l1Lift(px,py){if(!L1M||!L1.grand)return 0;for(const[x,y,w,h,dir]of L1.grand.side)if(px>=x&&px<x+w&&py>=y-.3&&py<y+h)return Math.max(0,dir===1?x+w-px:px-x)*FLIGHT_RISE;return 0}
+function l1Lift(px,py){if(!L1M||!L1.grand)return 0;if(daisLift){const k=Math.floor(px)+Math.floor(py)*W;if(k>=0&&k<N&&daisLift[k])return daisLift[k]}for(const[x,y,w,h,dir]of L1.grand.side)if(px>=x&&px<x+w&&py>=y-.3&&py<y+h)return Math.max(0,dir===1?x+w-px:px-x)*FLIGHT_RISE;return 0}
 function drawRail(pts,newel=true){if(drawRail.in)return drawRail0(pts,newel);drawRail0(pts,newel);drawRail.in=1;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,sx=0,sy=0;for(const[x,y,e]of pts){const px=X(x),py=Y(y)-e*TS;a0=Math.min(a0,px);a1=Math.max(a1,px);b0=Math.min(b0,py);b1=Math.max(b1,py);sx+=x;sy+=y}
   rimLight(sx/pts.length,sy/pts.length,.6,a0-TS*.6,b0-TS*1.5,a1-a0+TS*1.2,b1-b0+TS*1.8,()=>drawRail0(pts,newel),{seen:true});drawRail.in=0}
 function drawRail0(pts,newel=true){// pts: [x,y,elev] in world tiles along the rail's foot: a heavy plinth, chunky balusters and a broad stone handrail, lit where it stands
@@ -2580,7 +2586,18 @@ function drawWebs(i0,i1,j0,j1){if(!webT)return;if(t-WEB.chk>.3||t<WEB.chk){WEB.c
   drawBones((x,y,m)=>x>i0-m&&x<i1+1+m&&y>j0-m&&y<j1+1+m,true);{const u=Math.max(1,Math.round(TS/16));for(const f of folk)if(f.state==='webbed'&&f.x>i0-2&&f.x<i1+3&&f.y>j0-2&&f.y<j1+3)drawCocoon(Math.round(X(f.x)),Math.round(Y(f.y)),u,-f.sd,true,f.ph)}
   WEB.cx.putImageData(WEB.img,0,0);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(WEB.cv,ox,oy,bw*u,bh*u);ctx.imageSmoothingEnabled=sm}
 // floor texture for the view: whole 4x4-tile blocks (one theme, all plain floor) in one drawImage, else rows of 4, else single tiles; the texture repeats every 4 tiles so this is the same picture as one draw per tile, with ~10x fewer draws. Tiles outside i0..i1/j0..j1 only get drawn as part of a block (they're off screen)
-function drawFloorTex(i0,i1,j0,j1){if(!FLOORT)buildFloor();const fl=(i,j)=>{if(i<0||j<0||i>=W||j>=H)return -1;const v=solid[i+j*W];return v===1||v===12||v===9?-1:ftheme[cellOf[i+j*W]]|0};
+function drawChancel(i0,i1,j0,j1){// the raised chancel: each tile's floor lifted by its height; a riser line where a step rises to the east, the platform's stone front where it meets the south wall
+  if(!FLOORT)buildFloor();const u=Math.max(1,Math.round(TS/16));ctx.save();ctx.imageSmoothingEnabled=false;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,e=daisLift[k];if(!e||solid[k])continue;const x=X(i),y=Y(j),lf=Math.round(e*TS),th=flOv[k]>=0?flOv[k]:ftheme[cellOf[k]]|0;
+    if(stair[k]){// a step: one long stone tread across the nave, a joint every tile, its rounded nosing catching the light on the west, the riser's shadow on the floor below it
+      ctx.fillStyle='#232a62';ctx.fillRect(x,y-lf,TS,TS);ctx.fillStyle='#1a2054';ctx.fillRect(x+u*3,y-lf+TS-u,TS-u*3,u);if(((i*7+j*3)%5)===0){ctx.fillStyle='#161b48';ctx.fillRect(x+u*(6+(j%5)),y-lf+u*(3+(i%7)),u*2,u)}
+      ctx.fillStyle=`rgba(0,0,10,${(.32-e*.3).toFixed(2)})`;ctx.fillRect(x,y-lf,TS,TS);ctx.fillStyle='#2f3878';ctx.fillRect(x,y-lf,u*2,TS);ctx.fillStyle='#3c4690';ctx.fillRect(x,y-lf,u,TS)}
+    else ctx.drawImage(FLOORT[th],(i&3)*16,(j&3)*16,16,16,x,y-lf,TS,TS);
+    const eW=daisLift[k-1]||0;if(eW<e&&!solid[k-1]&&!stair[k]){ctx.fillStyle='#3c4690';ctx.fillRect(x,y-lf,u,TS);ctx.fillStyle='#2f3878';ctx.fillRect(x+u,y-lf,u,TS)}// the platform's lip
+    if(eW<e&&!solid[k-1]){ctx.fillStyle='rgba(0,0,8,.45)';ctx.fillRect(x-u*3,y-lf+u*2,u*3,TS)}// the shadow of the rise falls on the step (or floor) below it
+    if(solid[k+W]){ctx.fillStyle='#141a44';ctx.fillRect(x,y+TS-lf,TS,lf);ctx.fillStyle='#262d68';ctx.fillRect(x,y+TS-lf,TS,u);ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x,y+TS-u,TS,u)}}
+  ctx.restore()}
+function drawFloorTex(i0,i1,j0,j1){if(!FLOORT)buildFloor();const fl=(i,j)=>{if(i<0||j<0||i>=W||j>=H)return -1;const k=i+j*W,v=solid[k];return v===1||v===12||v===9?-1:flOv&&flOv[k]>=0?flOv[k]:ftheme[cellOf[k]]|0};
   for(let by=j0&~3;by<=j1;by+=4)for(let bx=i0&~3;bx<=i1;bx+=4){const x=X(bx),y=Y(by),rt=[];let blk=fl(bx,by);
     for(let r=0;r<4;r++){const j=by+r;let t=fl(bx,j);for(let q=1;q<4&&t>=0;q++)if(fl(bx+q,j)!==t)t=-1;rt.push(t);if(t<0||t!==blk)blk=-1}
     if(blk>=0){ctx.drawImage(FLOORT[blk],0,0,64,64,x,y,TS*4,TS*4);continue}
@@ -2596,7 +2613,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     if(v===9){ctx.fillStyle='#010103';ctx.fillRect(x,y,TS,TS);continue}
     if(L1M&&grandMask&&!v&&!lvl[k])l1Contact(x,y,k);
     if(isSolid(i,j-1)&&solid[i+(j-1)*W]===1){ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x,y,TS,TS*.22)}
-    const lv=solid[k]&&!stair[k]?0:lvl[k];if(lv){const e=Math.max(1,TS*.07);
+    const lv=(solid[k]&&!stair[k])||(daisLift&&daisLift[k])?0:lvl[k];if(lv){const e=Math.max(1,TS*.07);
       if(stair[k]&&sdir&&sdir[k]&&L1M){ctx.fillStyle='#0b0e22';ctx.fillRect(x,y,TS,TS)}
       else if(stair[k]&&sdir&&sdir[k]){const sw=TS/2,east=sdir[k]===1;for(let q=0;q<2;q++){const sx=x+q*sw;ctx.fillStyle=(q+j)%2?'#1e2142':'#222547';ctx.fillRect(sx,y,sw,TS);ctx.fillStyle='#0c0d1e';ctx.fillRect(east?sx+sw*.7:sx,y,sw*.3,TS);ctx.fillStyle='#30355c';ctx.fillRect(east?sx:sx+sw-Math.max(1,e*.5),y,Math.max(1,e*.5),TS)}ctx.fillStyle='rgba(0,0,8,.25)';ctx.fillRect(x,y+TS-Math.max(1,e*.5),TS,Math.max(1,e*.5))}
       else if(stair[k]){const sh=TS/2,up=lvl[k]===2,lit=Math.max(0,1-Math.hypot(LX-i-.5,LY-j-.5)/7),lw=Math.max(1,e*.6);for(let q=0;q<2;q++){const sy=y+q*sh,face=clamp((LY-(j+q*.5+.35))/1.2,-1,1);
@@ -2607,6 +2624,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
         ctx.fillStyle=`rgba(140,155,220,${(.06+.34*lit).toFixed(3)})`;ctx.fillRect(x,sy+sh*.7-lw,TS,lw);ctx.fillStyle='rgba(0,0,6,.55)';ctx.fillRect(x,sy+sh-lw,TS,lw)}if(!up){ctx.fillStyle='rgba(0,0,10,.3)';ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}
       else if(lv===2){ctx.fillStyle='rgba(130,150,255,.15)';ctx.fillRect(x,y,TS,TS);ctx.fillStyle='#4f7cff';if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS)}
       else{ctx.fillStyle='#0e1128';ctx.fillRect(x,y,TS,TS);ctx.strokeStyle='#2a3270';ctx.lineWidth=1;ctx.beginPath();for(let q=1;q<3;q++){ctx.moveTo(x,y+q*TS/3+.5);ctx.lineTo(x+TS,y+q*TS/3+.5)}const o=(i%2)*TS*.5;ctx.moveTo(x+o+.5,y+TS/3);ctx.lineTo(x+o+.5,y+TS*2/3);ctx.stroke();if(lvl[k-W]===2){ctx.fillStyle='#7ab8ff';ctx.fillRect(x,y,TS,e*1.6)}else{ctx.fillStyle='rgba(0,0,10,.35)';ctx.fillRect(x,y,TS,TS)}const g=ctx.createLinearGradient(0,y+TS*.5,0,y+TS);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.6)');ctx.fillStyle=g;ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}}
+  if(daisLift&&!STB())drawChancel(i0,i1,j0,j1);
   ctx.strokeStyle=`rgba(120,140,255,${.03+pulse*.06})`;ctx.lineWidth=1;ctx.beginPath();for(let i=i0;i<=i1+1;i++){ctx.moveTo(X(i)+.5,Y(j0));ctx.lineTo(X(i)+.5,Y(j1+1))}for(let j=j0;j<=j1+1;j++){ctx.moveTo(X(i0),Y(j)+.5);ctx.lineTo(X(i1+1),Y(j)+.5)}ctx.stroke();
   drawFloorMarks(i0,i1,j0,j1,vis);
   // catwalk cliffs: tall stone faces dropping into the dark under every catwalk edge
@@ -2948,7 +2966,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
      else{const Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c);Rx(1,hy+u*5,4,6,DK);Rx(1,hy+u*4,4,1,C.l);
        Rx(2,hy+u*5,3,4,MK);Rx(2,hy+u*5,3,1,MKL);const lx=dir>0?px+u*2:px-u*4;lens(lx,hy+u*6);Rx(4,hy+u*8,2,2,MK);Rx(5,hy+u*9,3,3,MK);Rx(5,hy+u*9,3,1,MKL);Rx(7,hy+u*10,1,1,C.rv)}}
     if(CANDLE()){const hy=by-u*23,fl=P.candle>0;R(px-u,hy-u*5,u*3,u*3,'#e8dcc0');R(px-u,hy-u*5,u,u*3,'#fff4dc');R(px-u*2,hy-u*2,u*5,u,'#8a6a2a');if(fl){ctx.save();ctx.globalCompositeOperation='lighter';const f2=Math.random();R(px,hy-u*(7+(f2>.6?1:0)),u,u*2,'#ffb040');R(px,hy-u*6,u,u,'#fff0b0');ctx.restore()}else{R(px,hy-u*6,u,u,'#3a3030')}}
-    if(!back)gun()};drawPlayer();
+    if(!back)gun()};if(!(L1M&&l1Lift(P.x,P.y)>0))drawPlayer();// lifted (a stair, the chancel): only the lit copy draws, at its height
   for(const d of debris){if(!vis(d.x,d.y)||!SEEN(d.x,d.y))continue;ctx.save();ctx.translate(X(d.x),Y(d.y)-d.z*TS*.35);ctx.rotate(d.spin);ctx.fillStyle=d.c;ctx.fillRect(-d.s*TS/2,-d.s*TS/2,d.s*TS,d.s*TS);ctx.restore()}
   for(const w of rings){ctx.strokeStyle=`rgba(${w.c||'255,176,112'},${Math.min(1,w.life*1.4)})`;ctx.lineWidth=w.slow?6:3;ctx.beginPath();ctx.arc(X(w.x),Y(w.y),w.r*TS,0,6.283);ctx.stroke()}
   for(const p of parts){if(!vis(p.x,p.y)||!SEEN(p.x,p.y))continue;ctx.globalAlpha=Math.min(1,p.life*2.5);ctx.fillStyle=p.c;ctx.fillRect(X(p.x)-p.s*TS/2,Y(p.y)-p.s*TS/2,p.s*TS,p.s*TS)}ctx.globalAlpha=1;
@@ -3334,7 +3352,7 @@ const TBLCP={
  guard:(R,p,h)=>{TI.cards(R,-3,p);TI.coins(R,3,p-1);TI.dice(R,-1,p+1.5);R(-7,p-2,2,1.5,'#b8b098');R(5,p-3,2.5,1.5,'#a8a088');R(5.5,p-2.5,1,.8,'#1a1a20')},
  capt:(R,p,h)=>{R(-7,p-6,14,6,'#8a7a58');R(-7,p-6,14,1,'#a8966c');R(-7.5,p-6.5,1.5,7,'#9a8a64');R(6,p-6.5,1.5,7,'#9a8a64');R(-7.5,p-.5,1.5,.7,'#6a5a40');R(6,p-.5,1.5,.7,'#6a5a40');
    R(-5,p-4,3,.7,'#5a4a34');R(-2,p-3.5,2,.7,'#5a4a34');R(0,p-4,1,2,'#5a4a34');R(1,p-2.5,3,.7,'#5a4a34');R(-4,p-2,2,.7,'#5a4a34');R(2.5,p-4.5,1,1,'#8a2a2a');R(-3,p-5,.7,.7,'#5a4a34');R(4,p-1.8,1.5,1.2,'#5e5e62')}};
-function drawFurn(x,y,i,j,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.get(k),q=m.t/.14;x-=m.dx*TS*q;y-=m.dy*TS*q}const u=Math.max(1,Math.round(TS/16)),f=furn[k],R2=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))},
+function drawFurn(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(chairMv.size&&chairMv.has(k)){const m=chairMv.get(k),q=m.t/.14;x-=m.dx*TS*q;y-=m.dy*TS*q}const u=Math.max(1,Math.round(TS/16)),f=furn[k],R2=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))},
   B=shadeAt(i+.5,j+.5),rim=`rgba(150,190,255,${(.07+.8*Math.max(0,B-.25)).toFixed(2)})`,same=d=>furn[k+d]===f,w=same(-1),e=same(1),xa=w?0:1,xb=e?16:15,hs=(k*2654435761)>>>0,
     // projection (TOP_DEPTH): a footprint shows at its real depth, lifted by its height above the floor; a round one is a circle
     disc=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));if(hw>0)R2(cx-hw,cy+q,hw*2,1,c)}},

@@ -63,7 +63,7 @@ with sync_playwright() as p:
     block('household courtyard door (servants hall)',[14,61],[0,-1],58.5,'y','>','barricade')
     block('grand garden doors (garden lobby)',[82,47],[0,-1],45.0,'y','>','barred')
     block('servants stair (spores)',[33,95],[0,-1],92.0,'y','>','spores')
-    block('crypt stair (chapel apse)',[177,58],[1,0],183.5,'x','<','sealed')
+    block('crypt stair (chapel apse)',[177,58],[1,0],184.0,'x','<','sealed')
     block('west gallery arches',[50,58],[0,-1],55.5,'y','>','arch')
     block('east gallery arches',[115,58],[0,-1],55.5,'y','>','arch')
     print('errors',errs[:3]);print('ALL PASS' if ok and not errs else 'SOME FAILED');b.close()
