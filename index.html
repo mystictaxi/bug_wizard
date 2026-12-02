@@ -2896,6 +2896,8 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
      if(F===0){const OW=[4,6,6,6,6,4];OW.forEach((w,q)=>R(px-w/2*u,hy+(5+q)*u,w*u,u,DK));R(px-u*3,hy+u*4,u*6,u,C.l);
        R(px-u*3,hy+u*5,u*6,u*4,MK);R(px-u*3,hy+u*5,u*6,u,MKL);R(px-u*3,hy+u*8,u*6,u,'#4a4a56');lens(px-u*3,hy+u*6);lens(px,hy+u*6);R(px-u,hy+u*8,u*2,u*2,MK);R(px-u*2,hy+u*10,u*4,u*2,MK);R(px-u*2,hy+u*10,u*4,u,MKL);R(px-u*2,hy+u*11,u,u,'#2a2a32');R(px,hy+u*11,u,u,'#2a2a32')}
      else if(F===1){R(px,hy+u*3,u,u*9,C.d);R(px-u*5,hy+u*11,u*10,u,C.d)}
+     // from behind, the tank on his back is nearer to us than his hood: its top shows over the hood's lower edge, as tall as it reads from the side
+     if(F===1){R(px-u*5,by-u*19,u*10,u*6,C.tank);R(px-u*5,by-u*19,u*10,u,C.tankL);R(px-u*4,by-u*17,u,u*4,C.tankL);R(px,by-u*19,u,u*6,C.tankD);R(px-u*5,by-u*13,u*10,u,C.band);R(px-u,by-u*21,u*2,u*2,C.pipe);[[0,-21],[1,-22],[2,-22],[3,-21],[4,-20],[5,-19],[5,-17]].forEach(([x,y],i)=>R(px+x*u,by+y*u,u*2,u*2,i%2?'#62626c':'#34343c'))}
      else{const Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c);Rx(1,hy+u*5,4,6,DK);Rx(1,hy+u*4,4,1,C.l);
        Rx(2,hy+u*5,3,4,MK);Rx(2,hy+u*5,3,1,MKL);const lx=dir>0?px+u*2:px-u*4;lens(lx,hy+u*6);Rx(4,hy+u*8,2,2,MK);Rx(5,hy+u*9,3,3,MK);Rx(5,hy+u*9,3,1,MKL);Rx(7,hy+u*10,1,1,C.rv)}}
     if(CANDLE()){const hy=by-u*23,fl=P.candle>0;R(px-u,hy-u*5,u*3,u*3,'#e8dcc0');R(px-u,hy-u*5,u,u*3,'#fff4dc');R(px-u*2,hy-u*2,u*5,u,'#8a6a2a');if(fl){ctx.save();ctx.globalCompositeOperation='lighter';const f2=Math.random();R(px,hy-u*(7+(f2>.6?1:0)),u,u*2,'#ffb040');R(px,hy-u*6,u,u,'#fff0b0');ctx.restore()}else{R(px,hy-u*6,u,u,'#3a3030')}}
