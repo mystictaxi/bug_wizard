@@ -2893,6 +2893,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     {const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,1,2,3,4,4,5,5,5,5,5,5],MK='#6c6c7a',MKL='#a4a4b2',DK='#06080a';
      for(let r=0;r<12;r++){const hw=HW[r],cx=fr?px-dir*Math.max(0,4-r)*u:px;R(cx-hw*u,hy+r*u,hw*2*u,u,C.b);R(cx-hw*u,hy+r*u,u,u,fr&&dir<0?C.d:C.l);R(cx+(hw-1)*u,hy+r*u,u,u,fr&&dir<0?C.l:C.d)}
      const lens=(x,y)=>{R(x,y,u*2,u*2,C.port);ctx.save();ctx.globalCompositeOperation='lighter';R(x,y,u,u,C.glow);ctx.restore()};
+     P._mask=F===0?{u,hy,px}:null;
      if(F===0){const OW=[4,6,6,6,6,4];OW.forEach((w,q)=>R(px-w/2*u,hy+(5+q)*u,w*u,u,DK));R(px-u*3,hy+u*4,u*6,u,C.l);
        R(px-u*3,hy+u*5,u*6,u*4,MK);R(px-u*3,hy+u*5,u*6,u,MKL);R(px-u*3,hy+u*8,u*6,u,'#4a4a56');lens(px-u*3,hy+u*6);lens(px,hy+u*6);R(px-u,hy+u*8,u*2,u*2,MK);R(px-u*2,hy+u*10,u*4,u*2,MK);R(px-u*2,hy+u*10,u*4,u,MKL);R(px-u*2,hy+u*11,u,u,'#2a2a32');R(px,hy+u*11,u,u,'#2a2a32')}
      else if(F===1){R(px,hy+u*3,u,u*9,C.d);R(px-u*5,hy+u*11,u*10,u,C.d)}
@@ -3030,6 +3031,9 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     {/* on the floor: a dark contact shadow under the boots, and a soft one thrown away from his torch (or the room's strongest light) */const u=Math.max(1,Math.round(TS/16)),sx=X(P.x),sy=Y(P.y)+u*6-lift,pp=P._pilot;let ax=0,ay=0;if(pp&&!(STUDIO&&!STUDIO.torch)){const d=Math.hypot(pp[0]-sx,(pp[1]-sy)*.5)||1;ax=-(pp[0]-sx)/d;ay=-(pp[1]-sy)*.5/d}else if(Ik>.05){ax=-lux;ay=-luy}
       ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(sx+ax*u*4,sy+ay*u*2,u*(6+Math.abs(ax)*3),u*(2.2+Math.abs(ay)*1.5),0,0,6.283);ctx.fill();ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.ellipse(sx,sy,u*4.5,u*1.5,0,0,6.283);ctx.fill()}
     ctx.drawImage(pa,ox,oy-lift,wc,hc);if(lit){ctx.globalCompositeOperation='lighter';ctx.drawImage(LB,ox,oy-lift,wc,hc);ctx.globalCompositeOperation='source-over'}ctx.drawImage(pb,ox,oy-lift,wc,hc);if(rimR)ctx.drawImage(rimR,ox,oy-lift,wc,hc);
+    // the gas mask stays readable from the front: its plate faces the torch and catches a little of it, and the glass eyes glow on their own (not shaded)
+    if(P._mask&&!(P.inv>0&&Math.floor(t*20)%2)){const{u,hy,px}=P._mask,y0=hy-lift,M=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round((x-ox)*dpr)/dpr+ox,Math.round((y+lift-oy)*dpr)/dpr+oy-lift,w,h)};/* on the sprite's own pixel grid */ctx.globalCompositeOperation='lighter';M(px-u*3,y0+u*5,u*6,u*4,'rgba(255,190,140,.14)');M(px-u*3,y0+u*5,u*6,u,'rgba(255,200,160,.16)');M(px-u*2,y0+u*10,u*4,u,'rgba(255,190,140,.12)');
+      for(const lx of[px-u*3,px]){M(lx,y0+u*6,u,u,'#5ff0c8');M(lx+u,y0+u*7,u,u,'rgba(95,240,200,.35)')}ctx.globalCompositeOperation='source-over'}
     // the pilot flame at the nozzle: a live flame (the fire sprites), drawn after his shading so it stays bright; it leans back as he moves
     if(P._pilot&&!(FJ.on>0)&&!(STUDIO&&!STUDIO.torch)){const[fx,fy]=P._pilot,u=Math.max(1,Math.round(TS/16));torchFire(fx,fy-u*.5-lift,Math.abs(P.vx)>.6?-Math.sign(P.vx):0)}// the torch goes out of sight only while the stream is being fired, and is back the moment firing stops
     ctx.restore()};
