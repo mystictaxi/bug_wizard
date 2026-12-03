@@ -4,10 +4,10 @@ The design bible's Backlog section is the master list. This file tracks the work
 
 ## Supply cart and Level 1 economy (`#cart`)
 
-Everything here only runs behind `#cart` (or `window.CARTFORCE`). `#cart` implies Level 1. `#wipe` / `window.WIPEUP` clears the saved upgrades.
+Level 1 is always played with the cart (`CARTM`); Explore, Boss test and Courtyard have neither the cart nor a station. The fixed supply station is retired everywhere (`SUP_GONE`). `#wipe` / `window.WIPEUP` clears the saved upgrades.
 
 Done
-- Pushable supply cart in place of the fixed station:
+- Pushable supply cart in place of the fixed station. It is iron (`CARTC`), so your flame can't set it alight:
   - Grab it by walking into the handles from behind.
   - Burn, Bomb, Siphon, a sword swing, or 0.6 s standing still lets go.
   - Pushing is slower than walking (`CART_SPEED`).
@@ -56,7 +56,7 @@ Done
   - The spoke doors are open from the start.
   - Spores at the doors and through the hall drain armor and then HP until the mask filter is built (4 parts).
 - Boss: the dying centipede leaves the key. The key opens the garden lobby's doors onto a placeholder end card.
-- Bot (`bot/run.py seed mins '{"cart":1}'`):
+- Bot (`bot/run.py seed mins '{"l1":1}'`; `{"cart":1}` also wipes the saved upgrades first):
   - pushes the cart to each next zone and parks it by a fireplace there, lighting it, or near the zone's door
   - shops in order: armor I, reach, armor II, width, cart armor, heat, armor III
   - builds bombs from spare salvage and banks a heavy load
@@ -82,3 +82,4 @@ Open
 - The garden end card is a placeholder.
 - The spore gate has no haze art beyond the mold/spore field. Give it the stairwell-style pink haze.
 - Phone frame rate through the fourth zone: see the latest bench notes in the commit log.
+- Boss test has no cart and no station now, so it has nowhere to refill.
