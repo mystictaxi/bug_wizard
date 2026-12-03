@@ -4415,9 +4415,9 @@ function gBushArt(Bu){if(Bu.art)return Bu.art;const rn=gRng(Bu.sd),W0=Bu.w*16+10
 // tall weeds: a few long stalks standing out of the grass, seed heads and ragged leaves; one sprite per bend, like the grass
 let GWS=null;
 function gWeedSpr(){if(GWS)return GWS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
-  GWS=[];for(let v=0;v<5;v++){const rn=gRng(v*7919+31),n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++)st.push({x:Math.round((rn()-.5)*10),h:15+rn()*10,l:(rn()-.5)*.4,c:rn(),head:v<3?(rn()<.7?1:2):0,lf:1+Math.floor(rn()*3)});
+  GWS=[];for(let v=0;v<5;v++){const rn=gRng(v*7919+31),n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++){const sx=Math.round((rn()-.5)*10);st.push({x:sx,dy:Math.round(rn()*4*(1-Math.abs(sx)/6)),h:15+rn()*10,l:(rn()-.5)*.4,c:rn(),head:v<3?(rn()<.7?1:2):0,lf:1+Math.floor(rn()*3)})}
     const row=[];for(let b=-4;b<=4;b++){const a=b/4*.9,c=document.createElement('canvas');c.width=40;c.height=30;const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),1,1)};
-      for(const S of st){let x=20+S.x,y=29;const L=Math.round(S.h);for(let s=0;s<L;s++){const f=s/L,ang=S.l*f+a*Math.pow(f,1.6)*(.8+S.c*.4);P(x,y,s<3?'#0a1410':f>.85?'#2a4434':'#1a2c26');
+      for(const S of st){let x=20+S.x,y=29-S.dy;const L=Math.round(S.h);for(let s=0;s<L;s++){const f=s/L,ang=S.l*f+a*Math.pow(f,1.6)*(.8+S.c*.4);P(x,y,s<3?'#0a1410':f>.85?'#2a4434':'#1a2c26');
           if(s>3&&s<L-4&&s%Math.round(L/(S.lf+1))===0){const sd=(s>>2)%2?1:-1;P(x+sd,y,'#1e3a2e');P(x+sd*2,y+1,'#1e3a2e');P(x+sd*3,y+2,'#163026')}// a ragged leaf
           x+=Math.sin(ang);y-=Math.cos(ang)}
         if(S.head===1){for(let q=0;q<4;q++){P(x+(q%2?1:0),y+q,'#3a4a3e');P(x-1+(q%2?0:1),y+q,'#2a3a30')}}// a seed spike
@@ -4430,45 +4430,50 @@ function gPlantSpr(){if(GPS)return GPS;const tint=(c,col)=>{const d=document.cre
   const W5=gWeedSpr();GPS=[];
   const ST='#132620',SB='#1a2e27',LF='#1c3a30',LT='#28503e',DK='#0b1814';
   for(let v=0;v<GPK.length;v++){const kind=GPK[v];if(kind==='weed'){GPS.push({row:W5[v],w:40,h:30,ax:20,ay:29});continue}
-    const rn=gRng(v*104729+17),dim={fern:[40,20],reed:[30,48],fox:[26,42],thistle:[26,28],dock:[30,20],sprig:[16,10],umbel:[34,54],bell:[30,36],clover:[26,10],burdock:[64,40],butterbur:[60,40]}[kind],w=dim[0],h=dim[1],ax=w>>1,ay=h-1;
+    const rn=gRng(v*104729+17),dim={fern:[40,20],reed:[30,48],fox:[26,42],thistle:[26,28],dock:[34,22],sprig:[16,10],umbel:[34,54],bell:[30,36],clover:[26,10],burdock:[56,34],butterbur:[56,40]}[kind],w=dim[0],h=dim[1],ax=w>>1,ay=h-1-({burdock:12,dock:8,fox:3,umbel:3,bell:2,butterbur:3}[kind]||0);// room below the root for what lies toward you
     // the plant's parts, fixed per variant; the bend only leans them
     const parts=[];if(kind==='fern')for(let q=0;q<6+Math.floor(rn()*3);q++)parts.push({a:-1.35+q/(5.5)*2.7+(rn()-.5)*.2,l:9+rn()*6,dr:.5+rn()*.4});
     else if(kind==='reed')for(let q=0;q<7+Math.floor(rn()*4);q++)parts.push({x:Math.round((rn()-.5)*12),l:26+rn()*20,lean:(rn()-.5)*.25,head:q<2&&rn()<.8});
     else if(kind==='fox')for(let q=0;q<1+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:26+rn()*12,lean:(rn()-.5)*.15});
     else if(kind==='thistle')parts.push({x:0,l:16+rn()*7,lean:(rn()-.5)*.2});
-    else if(kind==='dock')for(let q=0;q<4+Math.floor(rn()*2);q++)parts.push({a:-1.1+q/4*2.2+(rn()-.5)*.3,l:9+rn()*6});
+    else if(kind==='dock')for(let q=0;q<5+Math.floor(rn()*2);q++)parts.push({a:q/5.5*6.283+rn()*.6,l:8+rn()*5,w:2.5+rn()*1});
     else if(kind==='umbel')for(let q=0;q<1+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:30+rn()*16,lean:(rn()-.5)*.2,r:4+rn()*3});// cow parsley: a tall hollow stalk, a flat head of tiny pale flowers
     else if(kind==='bell')for(let q=0;q<2+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*10),l:18+rn()*10,lean:(q%2?1:-1)*(.5+rn()*.4)});// harebell: thin stalks arching over, bells hanging off them
-    else if(kind==='burdock')for(let q=0;q<5+Math.floor(rn()*3);q++)parts.push({a:-1.45+q/5*2.9+(rn()-.5)*.3,l:17+rn()*9,w:6.5+rn()*3});// burdock: big heart-shaped leaves fanning from the root
-    else if(kind==='butterbur')for(let q=0;q<3+Math.floor(rn()*3);q++)parts.push({x:Math.round((rn()-.5)*30),l:8+rn()*12,r:7.5+rn()*3.5,lean:(rn()-.5)*.4});// butterbur: round umbrella leaves on short stalks
+    else if(kind==='burdock')for(let q=0;q<6+Math.floor(rn()*3);q++)parts.push({a:q/6.5*6.283+rn()*.5,l:13+rn()*7,w:5+rn()*2.5});// burdock: big heart-shaped leaves fanning from the root
+    else if(kind==='butterbur')for(let q=0;q<2+Math.floor(rn()*2);q++)parts.push({x:Math.round((q-.8)*14+(rn()-.5)*6),l:6+q*5+rn()*5,r:6+rn()*2.5,lean:(rn()-.5)*.4,tx:(rn()-.5)*.9,ty:-.2+rn()*.7,nt:rn()*6.283});// butterbur: round umbrella leaves on short stalks
     else if(kind==='clover')for(let q=0;q<5+Math.floor(rn()*3);q++)parts.push({x:Math.round((rn()-.5)*18),y:Math.floor(rn()*4),f:rn()<.3});// clover: low trefoils, a few round heads
     else for(let q=0;q<3+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:4+rn()*4,lean:(rn()-.5)*.6});
+    for(const p of parts)if(p.x!==undefined&&p.dy===undefined)p.dy=Math.round(rn()*5*Math.max(0,1-Math.abs(p.x)/(w*.4)));// stems rise from a patch of ground, not a line
     const row=[];for(let b=-4;b<=4;b++){const A=b/4*(kind==='reed'?.9:.7),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),P=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x,y,1,1)};
+      const ros=(n,len,ph)=>{const L=[];for(let q=0;q<n;q++)L.push(q/n*6.283+ph);L.sort((a,b)=>Math.sin(a)-Math.sin(b));for(const th of L)for(let e=1;e<=len;e++){const f=e/len;P(ax+Math.cos(th)*e*1.15,ay-1+Math.sin(th)*e*.6-Math.sin(f*3)*1.2,f>.7?LT:Math.sin(th)<0?ST:LF)}};// low leaves in a ring on the ground, the far ones behind
       const stalk=(x,y,l,lean,cb)=>{for(let s=0;s<l;s++){const f=s/l,an=lean*f+A*Math.pow(f,1.5);cb&&cb(x,y,s,f,an);x+=Math.sin(an);y-=Math.cos(an)}return[x,y]};
       if(kind==='fern'){for(const F of parts){let x=ax,y=ay,an=F.a;for(let s=0;s<F.l;s++){const f=s/F.l;an=F.a*(1-f*.2)+F.dr*f*f*Math.sign(F.a)+A*f*.9;P(x,y,s<2?DK:ST);if(s>1&&s%2===0){const ll=Math.max(1,Math.round((1-f)*3.5)),px=Math.cos(an),py=Math.sin(an);for(let e=1;e<=ll;e++){P(x+px*e,y+py*e-(e>1?0:0),e===ll?LT:LF);P(x-px*e,y-py*e,e===ll?LT:LF)}}x+=Math.sin(an);y-=Math.cos(an)*.75}}}
-      else if(kind==='reed'){for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay,Math.round(S.l),S.lean,(x,y,s,f)=>P(x,y,s<3?DK:f>.8?LT:f>.4?SB:ST));if(S.head){for(let q=0;q<5;q++){P(ex,ey+q+1,'#2a2026');P(ex+1,ey+q+1,'#1c1418')}P(ex,ey,'#3a3036')}}}
-      else if(kind==='fox'){for(let q=0;q<5;q++){const sd=q%2?1:-1;for(let e=0;e<4;e++)P(ax+sd*(1+e)+(q-2),ay-1-(e>2?1:0),e===3?LT:LF)}
-        for(const S of parts){stalk(ax+S.x,ay,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,f>.92?LT:ST);if(f>.42&&f<.92&&s%2===0){const sd=s%4?1:-1;P(x+sd,y,'#3c3458');P(x+sd*2,y,'#4a4068');P(x+sd,y+1,'#221c34');P(x+sd*2,y+1,'#2c2440')}})}}
+      else if(kind==='reed'){for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s,f)=>P(x,y,s<3?DK:f>.8?LT:f>.4?SB:ST));if(S.head){for(let q=0;q<5;q++){P(ex,ey+q+1,'#2a2026');P(ex+1,ey+q+1,'#1c1418')}P(ex,ey,'#3a3036')}}}
+      else if(kind==='fox'){ros(6,4,.4);
+        for(const S of parts){stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,f>.92?LT:ST);if(f>.42&&f<.92&&s%2===0){const sd=s%4?1:-1;P(x+sd,y,'#3c3458');P(x+sd*2,y,'#4a4068');P(x+sd,y+1,'#221c34');P(x+sd*2,y+1,'#2c2440')}})}}
       else if(kind==='thistle'){const S=parts[0];const[ex,ey]=stalk(ax,ay,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,s<2?DK:ST);if(s>2&&s%4===1&&f<.8){for(const sd of[-1,1]){P(x+sd,y,LF);P(x+sd*2,y-1,LF);P(x+sd*3,y,LT);P(x+sd*2,y+1,DK)}}});
         for(const[dx,dy,c]of[[-1,0,'#2e2838'],[0,0,'#3a3248'],[1,0,'#2e2838'],[-1,1,'#241e2c'],[0,1,'#2e2838'],[1,1,'#241e2c'],[0,-1,'#5a4a70'],[-1,-1,'#4a3e60'],[1,-1,'#4a3e60']])P(ex+dx,ey+dy,c)}
-      else if(kind==='dock'){for(const F of parts){let x=ax,y=ay;const an=F.a*.8+A*.5;for(let s=0;s<F.l;s++){const f=s/F.l,wd=Math.round(Math.sin(f*3.14)*2.6),px=Math.cos(an),py=Math.sin(an);for(let e=-wd;e<=wd;e++)P(x+px*e,y+py*e,e===0?LT:Math.abs(e)===wd?DK:LF);x+=Math.sin(an+A*f*.6);y-=Math.cos(an)*.8}}}
-      else if(kind==='umbel'){for(let q=0;q<4;q++){const sd=q%2?1:-1;for(let e=0;e<5;e++)P(ax+sd*(1+e)+(q-2),ay-1-(e>1?1:0)-(e>3?1:0),e>=3?LT:LF)}
-        for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,s<3?DK:f>.85?SB:ST);if(s>8&&s%9===0&&f<.7){const sd=s%18?1:-1;P(x+sd,y,LF);P(x+sd*2,y-1,LF);P(x+sd*3,y-1,LT)}});
+      else if(kind==='umbel'){ros(5,5,1.1);
+        for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,s<3?DK:f>.85?SB:ST);if(s>8&&s%9===0&&f<.7){const sd=s%18?1:-1;P(x+sd,y,LF);P(x+sd*2,y-1,LF);P(x+sd*3,y-1,LT)}});
           for(let sp=-S.r;sp<=S.r;sp++){const hx=ex+sp,hy=ey-1+Math.round(sp*sp/(S.r*S.r)*1.5);P(ex+Math.round(sp*.5),ey,ST);P(hx,hy,Math.abs(sp)%2?'#4a5660':'#5a6670');P(hx,hy-1,'#3c4650');if(Math.abs(sp)%3===1)P(hx,hy+1,'#2a3238')}}}
-      else if(kind==='bell'){for(let q=0;q<3;q++)P(ax+q-1,ay,LF);P(ax-2,ay-1,LT);P(ax+2,ay-1,LF);
-        for(const S of parts){stalk(ax+S.x,ay,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,s<2?DK:ST);if(f>.55&&s%4===2){const sd=Math.sign(S.lean)||1;P(x+sd,y+1,'#3a3458');P(x+sd,y+2,'#4a4068');P(x+sd*2,y+2,'#2c2644');P(x+sd,y+3,'#5a4e7a')}})}}
-      else if(kind==='burdock'||kind==='butterbur'){const BL=['#0f2019','#163028','#1c3a30','#24483a','#2e5646'];
-        // a broad leaf seen from above at a slant: veined, lit on the side toward the moon, its edge dark
-        const leaf=(x0,y0,an,len,wd)=>{const ca=Math.sin(an),sa=-Math.cos(an)*.72;for(let t=0;t<=len;t+=.5){const f=t/len,hw=wd*Math.pow(Math.sin(Math.PI*Math.min(1,f*1.08)),.75),cx=x0+ca*t,cy=y0+sa*t;
-          for(let e=-hw;e<=hw;e+=.5){const px=cx+Math.cos(an)*e,py=cy+Math.sin(an)*e*.72,edge=Math.abs(e)>hw-1,lit=e*Math.cos(an)<0;let k=edge?0:lit?3:2;if(Math.abs(e)<.6)k=4;else if(!edge&&Math.round(t)%4===0&&Math.abs(e)<hw*.7)k=lit?2:1;P(px,py,BL[k])}}};
-        if(kind==='burdock'){for(const F of [...parts].sort((a,b)=>Math.abs(b.a)-Math.abs(a.a)))leaf(ax,ay,F.a*.95+A*.6,F.l,F.w)}
-        else for(const S of [...parts].sort((a,b)=>a.l-b.l)){const[ex,ey]=stalk(ax+S.x*.5,ay,Math.round(S.l),S.lean,(x,y,s)=>P(x,y,s<1?DK:ST));const r=S.r;
-          for(let y=-r*.62;y<=r*.62;y+=.5)for(let x=-r;x<=r;x+=.5){const d=Math.hypot(x/r,y/(r*.62));if(d>1)continue;const notch=y>0&&Math.abs(x)<1;if(notch&&d<.9)continue;P(ex+x,ey-r*.3+y,BL[d>.86?0:(x+y)<-r*.3?4:(x+y)<r*.2?3:2])}
-          for(let q=1;q<r;q++)P(ex-q*.6,ey-r*.3-q*.3,BL[4])}}
+      else if(kind==='bell'){ros(5,3,.2);
+        for(const S of parts){stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,s<2?DK:ST);if(f>.55&&s%4===2){const sd=Math.sign(S.lean)||1;P(x+sd,y+1,'#3a3458');P(x+sd,y+2,'#4a4068');P(x+sd*2,y+2,'#2c2644');P(x+sd,y+3,'#5a4e7a')}})}}
+      else if(kind==='burdock'||kind==='butterbur'||kind==='dock'){const BL=['#0f2019','#163028','#1c3a30','#24483a','#2e5646','#386454'];
+        // a broad leaf lying out from the root over the ground (th: its heading on the ground, seen foreshortened), arching up then drooping;
+        // lit on the side toward the moon, chevron veins, a toothed edge one shade darker (no outline)
+        const leaf=(th,len,wd,back)=>{const c=Math.cos(th),sn=Math.sin(th);for(let t=0;t<=len;t+=.5){const f=t/len,hw=wd*Math.pow(Math.sin(Math.PI*Math.min(1,f*1.05+.04)),.7)*(1-.1*(Math.sin(t*2.3)>.55)),lift=len*.3*Math.sin(f*Math.PI*.85)+A*0;
+            for(let e=-hw;e<=hw;e+=.5){const gx=c*t-sn*e,gy=sn*t+c*e,px=ax+gx+A*f*f*len*.35,py=ay-1+gy*.6-lift,edge=Math.abs(e)>hw-.9,up=(e*c)<0;
+              let k=up?4:3;if(Math.abs(e)<.5)k=5;else if(((t-Math.abs(e)*.8)%3.2+3.2)%3.2<.55)k-=1;if(edge)k-=1;if(back)k-=1;P(px,py,BL[Math.max(0,k)])}}};
+        if(kind!=='butterbur'){for(const F of [...parts].sort((a,b)=>Math.sin(a.a)-Math.sin(b.a)))leaf(F.a,F.l,F.w,Math.sin(F.a)<-.3)}
+        else for(const S of [...parts].sort((a,b)=>b.dy-a.dy)){const[ex,ey]=stalk(ax+S.x*.5,ay-S.dy,Math.round(S.l),S.lean,(x,y,s)=>P(x,y,s<1?DK:ST)),r=S.r;
+          // the leaf: round with a deep notch where the stalk meets it, a wavy rim, held tilted (tx,ty); shaded by how it faces the moon, veins from the centre
+          const nz=1/Math.hypot(S.tx,S.ty,1),nl=(-.38*-S.tx+-.58*-S.ty+.72)*nz;
+          for(let v=-r;v<=r;v+=.5)for(let uu=-r;uu<=r;uu+=.5){const ph=Math.atan2(v,uu*.8),rr=Math.hypot(uu*.8,v),rim=r*(1+.09*Math.sin(ph*11+S.nt)),dn=Math.atan2(Math.sin(ph-S.nt),Math.cos(ph-S.nt));if(rr>rim)continue;if(Math.abs(dn)<.32&&rr>r*.15)continue;
+            const z=-S.tx*uu-S.ty*v,px=ex+uu,py=ey-2+v*.58-z*.6;let k=Math.round(nl*5)-1+(rr<r*.5?0:0);if(rr>rim-1.2)k=v>0?0:k-1;/* the near rim curls under: a dark lip that parts one leaf from the next */const vn=((ph-S.nt)/0.7)%1;if(Math.abs(vn-Math.round(vn))<.08&&rr>1)k-=1;if(uu+v<-r*.4)k+=1;P(px,py,BL[Math.max(0,Math.min(5,k))])}}}
       else if(kind==='clover'){for(const S of parts){const x=ax+S.x,y=ay-S.y;P(x,y,ST);P(x,y-1,ST);for(const[dx,dy]of[[-1,-2],[1,-2],[0,-3]]){P(x+dx,y+dy,LF);P(x+dx*2,y+dy,dx?LT:LF)}P(x,y-2,LT);if(S.f){P(x,y-4,'#4a4258');P(x+1,y-4,'#3a3448');P(x,y-5,'#5a5068')}}}
-      else{for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay,Math.round(S.l),S.lean,(x,y,s)=>P(x,y,s<1?DK:ST));P(ex-1,ey,LF);P(ex+1,ey,LT);P(ex,ey-1,LT)}}
+      else{for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s)=>P(x,y,s<1?DK:ST));P(ex-1,ey,LF);P(ex+1,ey,LT);P(ex,ey-1,LT)}}
       row.push({a:c,k:tint(c,'rgb(0,1,6)'),w:tint(c,'rgb(255,150,70)'),c:tint(c,'rgb(60,80,190)')})}
-    GPS.push({row,w,h,ax,ay,big:kind==='burdock'||kind==='butterbur'})}
+    GPS.push({row,w,h,ax,ay,big:kind==='burdock'||kind==='butterbur'||kind==='dock'})}
   return GPS}
 const GPI=k=>{const r=[];GPK.forEach((n,i)=>{if(n===k)r.push(i)});return r};
 // ---- moss beds: where the grass thins out, cushions of moss heap up in clumps round still puddles. Baked once per bed at art resolution
@@ -4495,7 +4500,7 @@ let GRS=null;
 function gGrassSpr(){if(GRS)return GRS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
   GRS=[];for(let v=0;v<14;v++){const rn=gRng(v*2654435761+977),tall=v<5,sprig=v===8,mead=v>=9&&v<12,lawn=v>=12,n=sprig?3:mead?13+Math.floor(rn()*4):lawn?20:tall?15+Math.floor(rn()*5):12,bl=[];
     // 9-11: seeding meadow grass (the hollows), long thin stems with a pale head; 12-13: close short turf (the rises), a little lighter
-    for(let q=0;q<n;q++)bl.push({y:Math.floor(rn()*(sprig?2:mead?3:5)),x:Math.round((rn()-.5)*(sprig?4:24)),h:sprig?3+rn()*2:mead?9+rn()*6:lawn?2+rn()*2.5:tall?6+rn()*5:3+rn()*3,l:(rn()-.5)*(mead?.8:.6),c:rn(),sd:mead&&rn()<.55});
+    for(let q=0;q<n;q++){const bx=Math.round((rn()-.5)*(sprig?4:24)),D0=sprig?2:mead?5:lawn?6:7;bl.push({x:bx,y:Math.floor(rn()*D0*Math.sqrt(Math.max(0,1-(bx/13)**2))),h:sprig?3+rn()*2:mead?9+rn()*6:lawn?2+rn()*2.5:tall?6+rn()*5:3+rn()*3,l:(rn()-.5)*(mead?.8:.6),c:rn(),sd:mead&&rn()<.55})}// rooted over an oval patch of ground, not along a line
     const row=[];for(let b=-4;b<=4;b++){const a=b/4*1.3,c=document.createElement('canvas');c.width=48;c.height=18;const g=c.getContext('2d');
       for(const B of bl){let x=24+B.x,y=17-B.y;const st=Math.round(B.h);for(let s=0;s<st;s++){const f=s/st,ang=B.l*f+a*Math.pow(f,1.3)*(.7+B.c*.6);g.fillStyle=s<1?'#0c1a17':B.sd&&f>.7?(s%2?'#3a4c48':'#2c3c3a'):f>.78?(lawn?(B.c<.4?'#2e5244':'#264a3e'):B.c<.3?'#28483c':'#203e36'):lawn?(B.c<.5?'#183028':'#1c3a30'):B.c<.5?'#11231f':'#152b26';g.fillRect(Math.round(x),Math.round(y),1,1);if(s<2&&B.c>.6)g.fillRect(Math.round(x)+1,Math.round(y),1,1);x+=Math.sin(ang);y-=Math.cos(ang)}}
       row.push({a:c,k:tint(c,'rgb(0,1,6)'),w:tint(c,'rgb(255,150,70)'),c:tint(c,'rgb(60,80,190)')})}GRS.push(row)}return GRS}
