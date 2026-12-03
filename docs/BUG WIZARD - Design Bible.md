@@ -6,7 +6,7 @@ Nov 29, 2026 · @Gage
 
 ## Pitch & pillars
 
-Bug Wizard is a top-down survivors-like: a masked wizard-exterminator with a flamethrower clears giant, gross bugs out of an ancient castle keep overrun by an evil infestation.
+Bug Wizard is a top-down survivors-like: a masked, mystical exterminator with a flamethrower clears giant, gross bugs out of an ancient castle keep overrun by an evil infestation.
 
 - **Hook:** the big bugs look insane, and the game is beautiful and atmospheric for the genre, with quiet moments and real exploration.
 - **Detective work:** infestations hide under furniture. Reading clues and searching rooms is half the game.
@@ -24,10 +24,34 @@ Bug Wizard is a top-down survivors-like: a masked wizard-exterminator with a fla
 Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a mostly blue palette, orange for fire, pink for danger.
 
 - **Castle:** big ashlar stone walls of graded heights (chamber, bridge, arena, outer), tall masonry archways, flagstone floors, columns, balconies with stairs, chasms where walls sink into darkness.
+- **Column rule:** columns never stand in a vertical line. Rows always zigzag, so no column overlaps the one below and they never merge into one long band.
 - **Lighting:** dark by default. Your torch, the flamethrower, sconces and lit fireplaces light walls, floors and columns dynamically with a warm amber tint.
 - **See-through:** walls in front of the player dither away in a soft circle; edges keep their color.
 - **One light model for everything that stands up** (walls, columns, banisters, furniture, the supply station): the same darkness veil and flame warmth from `wallLight` at the piece's own foot and height (`propTone` for direct draws). Materials that aren't the walls' blue stone (wood, iron, cloth) take a cold blue cast that flame warmth burns off.
 - **Rim light, like the player:** every prop goes through `rimLight`: a one-pixel rim in the light's colour on the edges that face the strongest light, and a dark silhouette when the light is behind it. A multi-tile piece is lit as one shape (no seams). New props must call it; don't hand-roll shading.
+- **Projection (every prop, every builder):** Link to the Past oblique. The camera faces due north, square on; ground and height both draw 1:1 (a tile of depth = a tile on screen, a tile of height = a tile up). So:
+    - A prop's top shows at its real depth, lifted by its height: a crate 11 deep and 9 high shows an 11-row lid above a 9-row front.
+    - Round things are round: a barrel head, a column's foot and tiers, a chandelier ring, a round shadow or puddle is a circle (`TOP_DEPTH = 1`), never a flat oval.
+    - You see tops and south faces; never north faces, and east/west faces only as edges. Nothing is tilted toward the light or the camera; light does the modelling.
+    - Things on a wall are seen straight on; what sticks out shows its top, at real depth, below where it leaves the wall. A window: its reveal floor shows inside the opening, narrowing back to the glass; its sill stone projects out below the opening with a lit top, a front face and a shadow on the wall.
+    - Characters (the player, bugs) are sprites with their own conventions and keep their flat contact shadows.
+- **Scale (people first):** the player is an average person, about 1.75 m, drawn 23 art px tall (1.45 tiles). So **1 tile ≈ 1.2 m and 1 art px ≈ 7.5 cm**. Every new prop is checked against this table before it ships:
+
+| Thing | Real size | Tiles | Art px (16 a tile) |
+| --- | --- | --- | --- |
+| Player | 1.75 m tall | 1.45 | 23 |
+| Chair (high-backed, drawn big to read beside the player): seat / back | 50 cm / 1.25 m | 0.45 / 1.05 | 7 / 17 |
+| Loot chest (supply / whip drops): wide x high | 1.8 m x 50 cm | 1.5 x 0.45 | 24 x 7 |
+| Table / altar top | 75 cm / 1 m | 0.6 / 0.8 | 10 / 13 |
+| Barrel | 90 cm tall, 75 cm across | 0.75 / 0.6 | 11 / 10 |
+| Crate | 70 cm | 0.6 | 9 |
+| Pew back, bed | 95 cm, 50 cm | 0.8, 0.4 | 12, 6 |
+| Fireplace mantel | 2.3 m | 1.8 | 29 |
+| Sconce, painting, window sill | 1.6–2 m up | 1.3–1.7 | 20–26 |
+| Doorways | 4–6.5 m: built for drama, two to four people tall | 3.2–5.2 | |
+| Walls: chamber / hall / arena / outer | 5.5 / 6.5 / 8 / 9 m | 4.4 / 5.4 / 6.4 / 7.2 | |
+| Columns | 0.75–1.1 m across | 0.6–0.9 | |
+
 - **Depth rule (3/4 view):** a thing on the ground is drawn in the wall pass at its own row, so walls behind it go under it and walls in front cover it. A point inside a wall tile stands on that wall's south face, in front of it. Queue things with `depthQueue`; don't add one-off "draw over the wall" patches.
 - **Spill rule:** a sprite wider than its body (flame tongues) is hidden only by what stands in front of its body: a wall run across its column or a flight's masonry it is behind. Its tongues beside a pier or a flight's edge stay in front.
 - **Flame on a wall:** the stream splashes against the face it hits, spreading and climbing it.
@@ -35,11 +59,43 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 - **Fire:** pixel-art flame sprites, the same style for the flamethrower and anything burning.
 - **Exterminator:** medieval protective suit, mask, tank on the back, flamethrower; animated like ALttP Link.
 
+**Level 1 style checklist** (every new object or decoration in level 1 must pass all of it before it ships; review it before designing; each future level gets its own):
+
+- **Palette:** stone is the walls' muted grey-navy (e.g. `#1b2050` body, `#262d68` lit edge, `#0b0e26` shadow edge), never bright blue. Wood, iron, cloth and bone are dark, desaturated and old. Orange/amber only from fire, pink/red only for danger. Nothing brighter or more saturated than its neighbours.
+- **Light:** dark by default; lit only by the shared model (`wallLight` at the piece's own foot and height, `propTone` for direct draws), per light and by direction. Non-stone materials take the cold blue cast that flame warmth burns off. Unlit, it sinks into the dark like the walls.
+- **Rim light:** drawn through `rimLight` as one shape: a one-pixel rim in the light's colour on edges facing the strongest light, a dark silhouette when the light is behind it.
+- **Age:** looks as old as the walls: grime rising from the floor, stains, chips, nicked edges, hairline cracks (stone via `ageStone`; other materials the equivalent wear). No clean, new or shiny surfaces.
+- **Grounding:** a contact shadow at the foot; sits in the depth queue at its own row (depth and spill rules above); no floating, gaps or seams in the 3/4 view.
+- **Consistency:** matching pieces share one look; same pixel scale and outline weight as existing props.
+- **Check before showing:** screenshot it in the dark, beside a flame, and with the flame behind it.
+
 **Audio**
 
 - A proximity drone builds as you near an infested room, holds steady inside it until the crack is found, and shifts slowly so it never repeats.
 - Combat music: six themes, one per zone.
 - Bugs squeal and chitter. Ceiling drips bloop quietly. Footsteps are audible.
+
+## The castle's story
+
+Vibe: dark fantasy in the spirit of Angel's Egg and Vampire Hunter D: ancient beauty in decay, silence, religious imagery, aristocratic decadence, a lone professional hired by people too poor to fix it themselves.
+
+- **The lord:** the castle belonged to one of the old Nobility, a lord who ruled the valley for centuries and stopped being human long ago. The villages paid him tithes in coin and in people. No one alive has seen him.
+- **Older than its stone:** each age built over the last. At the bottom, under the cisterns and catacombs, lies what was there before the castle: something vast and very powerful (a god, perhaps, or a beast), half sunk in black water and held asleep against its will. The first builders raised a chapel over its head; a later Noble built the great hall directly over its heart, its high table above it.
+- **The infestation:** the sleeper's dreams are corrupting the castle and the land around it, and the bugs are those dreams made flesh. The rot spreading outward from the great hall like roots is the dream seeping up through the stone.
+- **The goal:** make your way down (cellars, well, cisterns, catacombs) to the sleeper and wake it. Burning bugs only treats the symptom.
+- **The great hall:** the servants barricaded the doors on the lord, his court and his guests, mid-banquet.
+- **Survivors:** the lord's human servants, still keeping the castle out of habit and fear. Some hide; some have stopped making sense.
+- **The client:** the villages below pool coin to hire a hunter. Nobody is grateful; they want it gone. (The pay could be the lord's own tithe coins.)
+- **You:** a mystical exterminator, masked against the spores. Gruff and no-nonsense: not interested in anything but killing bugs and getting paid. Not a wizard.
+- **How it's told:** the game has little narrative. Now and then the player learns a nugget about the setup; the exterminator never goes looking for meaning.
+
+**What it means for layouts**
+
+- The plan is laid over the sleeper: the castle's main axis follows its spine, the great hall over the heart, the chapel over the head at the axis's other end; wings follow its limbs or ribs.
+- Each age builds differently: the oldest stone (round, massive) at the centre and deepest, Noble-era gothic outside it. Where ages meet, odd jogs are explained and shown.
+- Voids are deliberate: flooded courts, dry fountains, drops into the dark water, seen through arches.
+
+**Open (on purpose, for now):** whether the lord is gone or still inside (a later boss, or only a presence: portraits, an empty throne, a coffin upstairs); what the sleeper is (god, beast, something older); who or what holds it asleep, and why; what waking it does; how the story is told (only through rooms, paintings and remains, or survivors' lines too).
 
 ## Core loop & controls
 
@@ -87,6 +143,8 @@ The seed stays until you beat or abandon the level.
 
 - Fuel drives the flamethrower. 8 bombs. 2 siphons per run, returned when their zone clears.
 - The supply area refills fuel, armor and bombs without limit. Crates level the flamethrower and add bombs.
+- Armor soaks every hit first, big or small; only what's left over reaches your health.
+- Armor upgrades are found on the way to the boss: by the centipede you should have about double the starting armor. The boss test starts you with double armor to match.
 
 **Hazards and help**
 
@@ -100,23 +158,23 @@ The seed stays until you beat or abandon the level.
 
 Fifteen bug types are in the game. The sprite sheet lives on the Bug Wizard Bestiary page.
 
-| Bug | Class | What it does |
-| --- | --- | --- |
-| Slick mite | Small | Common mite; leaves slick ice slime |
-| Big mite | Small | Tougher mite; wide slick puddle, may drop fuel |
-| Sticky grub | Small | Glue slime that slows and sticks you |
-| Slug | Small | Slow; glue slime trail |
-| Fume tick | Small | Bursts into fumes when it dies |
-| Pill bug | Small | Curls when hit, rolls through everything |
-| Millipede | Small | Climbs walls; immune until it drops back down |
-| Ember moth | Small | Drawn to light; bursts into flame |
-| Locust | Event | Swarms that sweep across the room |
-| Wasp | Event | Ring that spirals in, then circles and dives |
-| Rhino beetle | Big | Charges in straight lines |
-| Centipede | Big | Cages you with its body, hunts survivors |
-| Daddy long legs | Big | Lives in webs, spits webs that freeze you |
-| Skull beetle | Big | Telegraphs a line, then strikes along it |
-| Bombardier | Big | Sprays a cone of toxic fumes |
+| Bug | Class | Size (against the player; approximate, from in-game sizes) | What it does |
+| --- | --- | --- | --- |
+| Slick mite | Small | Knee-high, dog-sized (~60 cm long) | Common mite; leaves slick ice slime |
+| Big mite | Small | Thigh-high (~80 cm long) | Tougher mite; wide slick puddle, may drop fuel |
+| Sticky grub | Small | Shin-high (~60 cm) | Glue slime that slows and sticks you |
+| Slug | Small | Ankle-high, 1 m long | Slow; glue slime trail |
+| Fume tick | Small | Knee-high (~50 cm) | Bursts into fumes when it dies |
+| Pill bug | Small | Knee-high; a 60 cm ball rolled up | Curls when hit, rolls through everything |
+| Millipede | Small | Ankle-high, 1 m long | Climbs walls; immune until it drops back down |
+| Ember moth | Small | Wingspan ~50 cm | Drawn to light; bursts into flame. Roams alone, never part of a zone swarm |
+| Locust | Event | ~40 cm | Swarms that sweep across the room |
+| Wasp | Event | ~40 cm, at head height | Ring that spirals in, then circles and dives |
+| Rhino beetle | Big | Waist-high, 1.2 m long (the big one ~2 m) | Charges in straight lines |
+| Centipede | Big | Body as wide as a person is tall; many people long | Cages you with its body, hunts survivors |
+| Daddy long legs | Big | Body chest-high; legs span ~3.5 m | Lives in webs, spits webs that freeze you |
+| Skull beetle | Big | Waist-high, ~1.3 m long | Telegraphs a line, then strikes along it |
+| Bombardier | Big | Waist-high, ~1 m long | Sprays a cone of toxic fumes |
 
 Fleas exist in the code but are switched off.
 
@@ -195,6 +253,24 @@ Placed by one planner (`placeSupports` in `index.html`) that every level builder
 - **Look:** lit like the walls, per light and by direction (lit side and dark side); round drums darken at their edges and catch a highlight; tops fade out so the cap is never seen; contact shadows hug the foot. Round drums stand on a wide stepped base (plinth, tori, scotia, fillet) with curved courses and rounded flute ends, and look old: cracks, chipped rings, grime. All stone columns share the walls' muted grey-navy (not bright blue) and their age: texel speckle, chipped patches, damp grime rising from the floor, stains, hairline cracks, nicked edges. Columns built against a side wall sit flush on it.
 - **Ruin (off for now; `BROKEN_COLS`, was 0.2):** some columns snapped: a stump with a jagged, visible break. The fallen part lies beside it as a section of that same column (its own diameter), solid, on clear floor with a free tile round it and not behind a tall wall. Where it can't fit, only small chips lie round the stump, never a little piece beside a big column.
 
+**Level layout rules (every builder)**
+
+Knobs live in `LAYOUT` in `index.html`; the authored map is checked and fixed by `fitLayout` before it's built, and wall pieces are placed by `placeDecor`.
+
+- **Hall length:** 10–30 tiles. A hall's length is the longest walk between two of its doorways through its own floor (arches over a drop don't count).
+- **Too short → stretch:** the builder cuts across the short hall and pushes everything on the far side outward (rooms, doors, stairs, piles, hand-placed furniture via `L1.map`). Halls crossing the cut along the push stretch with it; nothing else may stretch, and nothing that moves may land on or against something that stays. The map grows if it needs to.
+- **Too long → break it:** a straight run past 30 needs openings, a bend or a room along it; the builder flags runs that don't have them.
+- **Openings along a wall stay even:** after a stretch, arches along a hall wall are re-spaced, each centred in an equal share of the wall.
+- **Walls in front of a hall stay low:** a wall within a couple of rows south of a hall's floor is drawn low (you see its top), like the hall's own south wall, so it never stands over the hall in the 3/4 view.
+- **Wall dressing:** blank north walls (the faces you see) get one piece per 10–12 tiles of plain wall, centred exactly (off the tile grid if need be) in equal shares of each run. A run is measured between the edges you see: the room's corner, a fireplace's mantel (¼ tile past its tiles), a doorway's jamb sconces (about ½ tile out), a pilaster. E.g. a window beside a fireplace sits midway between the mantel's outer edge and the corner. Runs under 6 tiles get nothing; a piece needs a tile of wall either side in its share. Pieces the same distance from the room's axis are a pair: same kind, mirrored.
+- **What goes where:** outer walls get tall gothic windows, 4 tiles wide (the walls' ashlar is 2 tiles a block): a tall pointed recess cut into the wall's own stone, seen square on; at its back two tall lights with cusped heads filling the recess up to its spring, a heavy mullion between them, a big quatrefoil in the head, a low transom. Dark smoked glass in large leaded panes catches the flame (glints pane by pane, broken up like old wavy glass, stronger while firing; lit sconces and fireplaces glint too). Moonlight comes in faintly: a cold sheen in the glass and a faint cold light on the floor in front. The recess floor shows from above inside; a sill stone projects below it, mossy with the rot. Inside walls get what the room would have had: niches, sconces and banners in halls; shields, niches, sconces and banners in the guard wing; tapestries, niches, icons and sconces in the chapel; paintings, niches and sconces in the house; tapestries, niches, banners and paintings in the entrance and great halls.
+- **Paintings:** dark images (portraits, a storm over the castle, gatherings of figures; icons in the chapel) in carved gilt frames (corner cartouches, a shell crest, beading). 3 tiles wide; huge (5 tiles) in the arena-grade rooms. Some hang crooked from their nail.
+- **Stone ornament:** niches (a pointed recess with a shelf you look down onto, holding an urn, a worn saint, or cobwebs) are part of the rotation. After the main pieces, any 3.5+ tiles of bare wall left between a piece and the next piece or the run's end gets a carved roundel centred in it, so long walls and halls never run blank.
+- **Blend with the stone:** pieces sit in the walls' value and colour; nothing stands out. They follow the one light model: the darkness veil and flame warmth from `wallLight` at the piece's own height; cloth, wood, iron and paint take the cold blue cast that flame warmth burns off (so they read blue until firelight reaches them); every piece but the openings cut into the wall goes through `rimLight` as one shape.
+- **Aged:** every piece is painted once into a cached image and aged there: grime blotches, drip stains, dust, chips; with the rot, torn hems, holes, broken panes, slashed and peeling canvas, mould, beheaded saints.
+- **Never hidden:** no piece on a wall a column stands in front of, above a stair or raised floor, or on a wall too low to read.
+- **Sconces:** most are burnt out; in the outer ring about half the pairs still burn low and give a small warm light.
+
 **Room template**
 
 The generator knows room roles and slots; each theme fills the slots with its own art.
@@ -242,6 +318,21 @@ Every level ends with its own authored boss. The final level has the biggest, cr
 - **Direction:** bosses become set-piece encounters in their own arena, using the castle (traps, fire walls, chandeliers, barrels) instead of pure damage.
 - **Lineup:** Level 1 is the centipede. Later levels to decide: rhino beetle, one new boss, then the final boss.
 
+**Level 1 boss: the centipede in the great hall**
+
+You walk into its dining room. Once it surfaces the centipede never lets up: it is always coming for you, and the hall itself is the weapon.
+
+- **Quiet entry:** you come in at the high table end. Large egg sacs sit in the four corners. Burning one lures the centipede up from underground, and it rages straight at you.
+- **Lanes:** the wooden banquet tables cut the hall into three lanes. The centipede ploughs straight through them; tables split, dishes and chairs fly, and the pieces burn. They give no cover: it can see you through them.
+- **Relentless:** it basically never loses sight of you. Only walls block its view, and even then it paths around them to reach you. Burning it doesn't make it back off; it squeals and roars in pain and keeps coming.
+- **Its mouth:** getting too close to its mouth hurts whether it's lunging or not. Linger there and it grabs you and flings you across the hall, toward the open middle. **Cornered:** push into its body (not the head) for a moment and you squeeze under it and out the other side. If it has you trapped in a corner for a moment, it grabs you and throws you over its body toward the middle of the hall.
+- **Chandeliers:** six, two over each lane. Each hangs from a rope tied to a wall bracket (the middle lane's to the table ends). Aim your flame at the rope by hand (autofire never burns it); it burns through in under a second and the chandelier drops on whatever is below. If it lands on you, you die.
+- **Hits:** a direct hit cracks off a piece of armor and stuns it (head longest and worth most, then middle, then tail). A miss just smashes on the floor; its candles gutter out after a moment (no spreading fire).
+- **Killing it:** flame and sword only hurt exposed flesh. Each cracked spot holds a third of its life: fresh flesh is bright pink, darkens as you burn it, and once that third is gone it turns charcoal grey and keeps smoking; it takes no more damage, so you have to crack open a fresh one. You know a spot is spent because the centipede writhes and shakes its head, screaming like it never has before, then rages round the hall (faster, lunging more often). After the third spot it collapses, stunned for good. Walk up to its head to finish it: it rears back, smashes through the front doors and dies (the eye-stab cutscene comes later). A chandelier that lands on an already-open spot cracks the nearest armoured piece under it instead. If all six chandeliers are down and it still lives, burnt spots take damage again, so the fight never dead-ends.
+- **Millipedes, nothing else:** waves of millipedes stalk you the whole fight. Every 40–60 seconds a small group breaks off and rushes to a spot on the wall to lay a new sac; only that group ignores you while laying (6–8 seconds), so you can burn them mid-lay to stop it. Once a sac is laid, all millipedes come for you.
+- **Egg sacs as tools:** burning a sac scatters the millipedes for about 15 seconds. Millipedes come out of the hall's walls around you.
+- **Ending:** the fight plays in the north two-thirds of the hall. Collapsed, it waits for you; at its head you stab it in the eye (cutscene to come) and in its death throes it crashes through the barricade into the front doors, opening the permanent route to the entrance hall. The lights stay out.
+
 **Pacing targets**
 
 | Part | Time |
@@ -271,9 +362,32 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 
 **Now**
 
-- [ ] Fix zones that never close (about 100 bugs linger forever in cleanup)
+- [x] Fix zones that never close (about 100 bugs linger forever in cleanup)
 - [x] Rename the game to Bug Wizard in the title, start screen and artifact name
-- [ ] Update the in-game rules text: wasps, 8 bombs, covers, Burn button
+
+**Level 1: play complete, start to finish**
+
+From a Dec 1 audit: two bot runs (seeds 5 and 11) cleared all four wings in 9–11 min, then died to the centipede within about 90 s. Open decisions: what follows Level 1, what a death restarts, and whether mask/suit upgrades are needed before Level 1 counts as complete.
+
+- [ ] Level-complete flow after the boss: grim tally, then the next step (hub or an end card). Today Level 1 never ends.
+- [ ] Boss finish as written: it rears back, smashes through the front doors and dies (the throes code exists but never runs); eye-stab cutscene. Today walking up kills it instantly and the barricade vanishes.
+- [ ] Make the boss beatable: tune the fight and the bot's boss play.
+- [ ] Death and restart: decide whether a death restarts the level or the great hall.
+- [ ] Remove relief moments: gold ZONE CLEARED, CENTIPEDE DOWN and THE BIG ONE IS DEAD banners, points pops, Paid in full stamp, best payout, win sound, job/invoice framing.
+- [ ] Zone-part drops toward the mask/suit upgrade, upgrades at the supply station, new exterminator look.
+- [ ] Spore soft gate on the great hall, replacing the boss-test top-up on entry.
+- [ ] Rot spreading from the lair: heavier spores, webs and sacs in the back wings.
+- [ ] Dramatic front-door arrival.
+- [ ] Title and title card still say Wizard Exterminator; rename to Bug Wizard.
+- [ ] Remove test modes from the title card (Watch, Boss test, Explore).
+- [ ] Action bar order: Bomb, Detonate, Siphon, Burn.
+- [ ] HUD zone count shows x/5 (counts the boss); show the 4 cracks.
+- [ ] Missing rooms: kitchen pantry; real side chapels.
+- [ ] Zone scripts: about 12 escalating beats, a new bug debut in each finale, no Big One spawns in the wings.
+- [ ] Siphons as decoy loot.
+- [ ] Sound behind the barricaded and sealed great-hall doors.
+- [ ] Update the walk test (bot/l1walk.py) for the sealed great hall.
+- [ ] Remove dead code: tipped-table cover, B.lure, the if(false) millipede block.
 
 **Next**
 
@@ -282,7 +396,7 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 - [ ] Mask and suit upgrade: zone-part drops, spore soft gate on the boss lair, upgrade at the supply station, per-level exterminator look
 - [ ] Research meta-progression at the supply station (small first set of unlocks)
 - [ ] Contracts: replay beaten levels with modifiers
-- [ ] Boss arena traps: chandelier pin, barrel lines, fire walls
+- [x] Boss arena traps: chandelier pin, barrel lines, fire walls
 - [ ] Grim level-clear moment (silence, lingering presence, tally)
 
 **Later**
@@ -293,9 +407,11 @@ Top priority is the zone stall: some zones never finish, which blocks full-level
 - [ ] Candlelit mode balance (fewer bugs, cheaper candle hits)
 - [ ] Castle environments beyond the keep (gardens, flooded dungeon)
 - [ ] Co-op
+- [ ] Update the in-game rules text: wasps, 8 bombs, covers, Burn button
+- [ ] Save and load system
 
 **Known issues**
 
-- [ ] A dotted circle shows around the player near the start area
+- [x] A dotted circle shows around the player near the start area
 - [ ] Bot gets stuck now and then around closets, stairs and platforms
 - [ ] Wasp sprite reads very small
