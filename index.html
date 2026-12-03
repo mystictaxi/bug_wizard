@@ -1078,7 +1078,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
 // of plain wall (runs end at doors, arches, hearths and pilasters), so pairs mirror like the columns. Outer walls get windows; inside walls get
 // what the room would have had: sconces and banners in the halls, shields in the guard wing, tapestries and icons in the chapel, paintings in the
 // house. Nothing goes on a wall a column stands in front of (3/4 view), above a stair or raised floor, or on a wall too low to read.
-function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:1,tapestry:2,painting:3,shield:1,niche:2,roundel:1};
+function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:2,tapestry:2,painting:3,shield:2,niche:2,roundel:1};
   const kinds=r=>r.kind==='hall'?['niche','sconce','banner']:r.wing==='guard'?['shield','niche','sconce','banner']:r.wing==='chapel'?['tapestry','niche','painting','sconce']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting','sconce']:['painting','niche','sconce'];
   const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
   const open=(x,wy,ign)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||solid[f]||(!ign&&(lvl[f]||stair[f]))||(doorMask&&doorMask[k]))return false;
@@ -1223,9 +1223,24 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     R(a+8,z+5,4,9,sc([82,54,32]));R(a+8,z+5,1,9,sc([110,76,44]));R(a+8,z+8,4,1,sc([40,26,18]));R(a+8,z+11,4,1,sc([40,26,18]));
     if(d.lit)R(a+8,z+14,4,1,sc([150,90,40]));
     else{R(a+8,z+14,4,2,'#120e14');R(a+9,z+16,2,1,'#0a080c')}}// burnt out: a charred stub
-  else if(d.kind==='banner'){// a hanging banner on a pole: field, a pale device, swallowtail hem, torn with the rot
-    const zt=Math.min(topZ,58),len=30,a=3,w=10,cl=d.cl;R(a-1,zt,w+2,2,sc(IRON));R(a-2,zt,1,2,sc([70,70,96]));R(a+w+1,zt,1,2,sc([70,70,96]));cloth(a,zt,w,len,cl,5);R(a,zt-4,w,1,sc(cl,1.35));
-    const dev=sc(cl.map(v=>v*.5+70));if(d.v%2){R(a+3,zt-16,4,8,dev);R(a+2,zt-13,6,2,dev)}else{R(a+4,zt-18,2,10,dev);R(a+2,zt-14,6,2,dev)}}
+  else if(d.kind==='banner'){// a woven banner on an iron rod, in the rugs' weave and palette (RUNPAL): a dark edge, a gold line, a band with a gold zigzag,
+    // a field with a faint lattice and a gold-ringed lozenge medallion round a small device; swallowtail hem. Old: faded toward grey, hanging folds,
+    // grime toward the hem, moth holes and bitten edges, frayed threads at the hem (more with the rot)
+    const P0=RUNPAL[d.v%2],/* the red-field weaves: a dark field is lost on the wall */P=Object.assign({fieldL:P0.field},P0,{field:P0.field.map(v=>v*.7),fieldD:(P0.fieldD||P0.field).map(v=>v*.5),band:P0.band.map(v=>v*.75),edge:P0.edge.map(v=>v*.6),gold:P0.gold.map(v=>v*1.4),goldD:(P0.goldD||P0.gold).map(v=>v*1.1)}),bw=Math.min(d.w*16-6,26),len=46,zt=Math.min(topZ,64),a=Math.round((d.w*16-bw)/2),cx=(bw-1)/2,cy=Math.round(len*.42),tail=9;
+    R(a-3,zt,bw+6,2,sc(IRON));R(a-4,zt-1,2,4,sc([62,62,84]));R(a+bw+2,zt-1,2,4,sc([62,62,84]));R(a+Math.floor(bw/2)-1,zt+2,2,3,sc(IRON));// rod, finials, its hook
+    const grey=C=>{const l=C[0]*.22+C[1]*.59+C[2]*.11;return[C[0]+(l-C[0])*.22,C[1]+(l-C[1])*.22,C[2]+(l-C[2])*.22]};
+    for(let v=0;v<len;v++){const z=zt-1-v,hemCut=v>=len-tail?(v-(len-tail))*(bw/2)/tail:-1;
+      for(let u2=0;u2<bw;u2++){const dx=Math.abs(u2-cx);if(hemCut>=0&&dx<hemCut)continue;// the swallowtail
+        const eh=hs(u2*7+v*131+3)<(.02+rot*.012);if(eh)continue;// moth holes
+        if((u2===0||u2===bw-1)&&hs(u2+v*17+9)<.18+rot*.05)continue;// bitten edges
+        const du=Math.min(u2,bw-1-u2),dvT=v,d2=Math.min(du,dvT),al=du<=dvT?v:u2;let C;
+        if(d2===0)C=P.edge;else if(d2===1)C=P.goldD;else if(d2<=4){const q=((al%6)+6)%6,zz=(q<3?q:5-q)+2;C=d2===zz?P.gold:P.band}else if(d2===5)C=P.gold;
+        else{const my=Math.abs(v-cy),oct=Math.max(dx,my*.8,(dx+my*.8)*.72),Rm=Math.min(7,cx-6);
+          if(oct<=Rm){if(oct>Rm-1.2)C=P.gold;else if(oct>Rm-2.4)C=P.band;else if(dx<1&&my<4||my<1&&dx<3)C=P.gold;else C=P.fieldL||P.field}
+          else C=((u2+v)%8===0||(u2-v+800)%8===0)?P.fieldD:P.field}
+        const n=(hs(u2*31+v*7+1)-.5)*8,fold=1-.13*Math.max(0,Math.sin((u2+1.5)*6.283/7)),top=1+Math.max(0,4-v)*.03,grime=1-.28*Math.max(0,(v-len*.55)/(len*.45))*(.6+.4*hs(u2+v*3)),k=fold*top*grime*(v%2?.96:1),G=grey(C);
+        R(a+u2,z,1,1,`rgb(${Math.max(0,(G[0]+n)*k)|0},${Math.max(0,(G[1]+n)*k)|0},${Math.max(0,(G[2]+n)*k)|0})`)}}
+    for(let u2=0;u2<bw;u2++){const dx=Math.abs(u2-cx),vb=len-tail+Math.ceil(dx*tail/(bw/2));if(u2%2||hs(u2+400)<.3)continue;const L=1+Math.floor(hs(u2+450)*(2+rot));R(a+u2,zt-1-Math.min(len,vb)-L,1,L,sc([74,68,60],.8))}}// frayed threads
   else if(d.kind==='tapestry'){// a wide tapestry: border, a dim scene of trees and figures, frayed hem; holes eaten through it with the rot
     const zt=Math.min(topZ,56),hh=24,a=3,w=26,cl=d.cl;R(a-1,zt,w+2,2,sc(IRON));cloth(a,zt,w,hh,cl.map(v=>v*.75),0);R(a+2,zt-hh+6,w-4,hh-8,sc([52,56,60]));
     R(a+2,zt-hh+6,w-4,4,sc([40,58,44]));for(let q=0;q<4;q++){const tx=a+4+q*6;R(tx,zt-hh+9,1,5,sc([46,36,28]));R(tx-2,zt-hh+13,5,4,sc([36,62,44]))}
@@ -1262,11 +1277,20 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     if(rot>=2){const n=big?24:14;for(let q=0;q<n;q++){R(ca+cw*.15+q*cw*.6/n,cz+ch*.2+q*ch*.55/n,2,1,'#040305');R(ca+cw*.15+q*cw*.6/n,cz+ch*.2+q*ch*.55/n-1,1,1,sc([56,46,40]))}}
     if(rot>=3){for(let q=0;q<6;q++)R(ca+cw-6+q,cz,6-q,1+q*.6,sc([40,34,30]))}// a corner of canvas peeled down
     ctx.restore()}
-  else if(d.kind==='shield'){// a heater shield on the wall with two spears crossed behind it
-    const zb=20,a=3;ctx.strokeStyle=sc([70,54,40]);ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(x0+(a)*u,yb-(zb-2)*u);ctx.lineTo(x0+(a+10)*u,yb-(zb+18)*u);ctx.moveTo(x0+(a+10)*u,yb-(zb-2)*u);ctx.lineTo(x0+a*u,yb-(zb+18)*u);ctx.stroke();
-    R(a-1,zb+17,2,2,sc([110,110,130]));R(a+9,zb+17,2,2,sc([110,110,130]));
-    for(let z=0;z<14;z++){const hw=z>=6?5:Math.round(5*Math.sqrt(z/6));R(a+5-hw,zb+z,hw*2,1,sc(z===13?[120,120,140]:d.cl))}R(a+4,zb+1,2,12,sc(d.cl.map(v=>v*.5+60)));R(a+1,zb+8,8,2,sc(d.cl.map(v=>v*.5+60)));
-    if(rot>=1)R(a+6,zb+3+d.v,2,3,sc(STONE2))}
+  else if(d.kind==='shield'){// a heater shield hung on the wall, two spears crossed behind it. Domed: lit from the upper left, darker to the lower right;
+    // an iron rim and a boss; painted per pale in the wing's colour and a dull cream, faded and flaking to the wood, scratched; a soft shadow on the wall below
+    const sw=22,sh=26,a=Math.round((d.w*16-sw)/2),zb=18,cx=(sw-1)/2,cl=d.cl;
+    const spear=(x1,z1,x2,z2)=>{const n=Math.ceil(Math.hypot(x2-x1,z2-z1));for(let q=0;q<=n;q++){const f=q/n;R(x1+(x2-x1)*f,z1+(z2-z1)*f,1,1,sc([58,44,32]))}const dx=(x2-x1)/n,dz=(z2-z1)/n;for(let q=0;q<5;q++){const w2=q<2?1:q<4?2:1;R(x2+dx*q-w2/2,z2+dz*q,w2+1,1,sc([96,98,116]))}};
+    spear(a-5,zb-6,a+sw+2,zb+sh+4);spear(a+sw+4,zb-6,a-3,zb+sh+4);
+    const hwAt=r=>r<11?sw/2:sw/2*Math.max(0,1-Math.pow((r-11)/(sh-11),1.5));
+    for(let r=0;r<sh;r++){const hw=hwAt(r);for(let q=-Math.ceil(hw);q<Math.ceil(hw);q++){const x=q+.5;if(Math.abs(x)>hw)continue;R(a+cx+x+1.5,zb+sh-r-3,1,1,'rgba(0,0,8,.45)')}}// shadow on the wall
+    for(let r=0;r<sh;r++){const hw=hwAt(r);for(let q=-Math.ceil(hw);q<Math.ceil(hw);q++){const x=q+.5;if(Math.abs(x)>hw)continue;
+      const edge=Math.abs(x)>hw-1.6||r<1.5||(r>=sh-2),nx=x/(sw/2),ny=(r/sh-.42)*1.6,lit=1+.3*(-nx*.6-ny*.5)-.12*(nx*nx+ny*ny);let C;
+      if(edge)C=[66,66,84].map(v=>v*(r<2||x<0?1.25:.8));
+      else if(Math.hypot(x,(r-10)*1.05)<3.2)C=Math.hypot(x+.8,(r-10.8))<1.3?[120,120,140]:[58,58,74];// the boss
+      else{const flake=hs(Math.round(x*3)+r*41+77)<.08+rot*.04;C=flake?[64,48,34]:x<0?cl.map(v=>v*.8+12):[112,102,82];if(!flake&&Math.abs(x+r*.55-9)<.6&&hs(r+33)<.6)C=C.map(v=>v*.7)}// flaked paint, a scratch
+      const l=C[0]*.3+C[1]*.59+C[2]*.11;C=C.map(v=>v+(l-v)*.25);R(a+cx+x,zb+sh-1-r,1,1,`rgb(${Math.min(255,C[0]*lit)|0},${Math.min(255,C[1]*lit)|0},${Math.min(255,C[2]*lit)|0})`)}}
+    R(a+cx-.5,zb+sh+1,1,2,sc(IRON))}// the nail it hangs from
   // age it: grime blotches, drip stains running down, dust caught on the tops, chips knocked out of the edges
   ctx.globalCompositeOperation='source-atop';const Wd=c.width/u,Hd=c.height/u;
   for(let q=0;q<10+rot*4;q++){const px=hs(q+500)*Wd,pz=hs(q+600)*Hd*.8,r=2+hs(q+700)*5;ctx.fillStyle=`rgba(6,6,14,${(.12+hs(q+800)*.16).toFixed(3)})`;ctx.beginPath();ctx.arc(px*u,yb-pz*u,r*u,0,6.283);ctx.fill()}
