@@ -4068,10 +4068,10 @@ const GTREE_BARK=[[52,46,54],[34,29,38],[70,63,72],[24,20,28]],GLEAF=['#0f2630',
 // foliage: real leaves, not discs. A clump is a few overlapping spheres; leaves are scattered over them (a few poke out past the edge),
 // each a 3-4 px stamp at its own slant, shaded by the sphere's normal against the moon (high, to the north-west) and darker deep inside.
 // Baked in three frames: in each, a third of the leaves flip to another slant or shift a pixel (the flutter); frames cycle faster in a gust.
-const GLEAF_F=['#0a1322','#0f1b30','#15253e','#1c304e','#253c60','#2f4972','#3b5784'];
+const GLEAF_F=['#08121a','#0c1a24','#11232f','#172d3b','#1e3a4a','#274759','#315468'];
 // smooth value noise (for moss, beds, dapple)
 const gVN=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=ghs(xi,yi,s),b=ghs(xi+1,yi,s),c=ghs(xi,yi+1,s),d=ghs(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
-const GMOSS=[[14,28,34],[19,38,44],[25,49,55],[33,62,68]];
+const GMOSS=[[12,26,34],[17,36,47],[23,48,61],[30,62,76]];
 // moss over a baked sprite (any material): thick on what faces up (tops, ledges, shoulders), rising from the foot, and in clumps elsewhere.
 // Works on the art-px grid (px canvas px per art px). A clump's top edge catches the light, its underside is a dark lip.
 function gMoss(g,W0,H0,px,sd,amt){const id=g.getImageData(0,0,W0,H0),D=id.data,cw=Math.floor(W0/px),ch=Math.floor(H0/px),A=(x,y)=>x>=0&&y>=0&&x<cw&&y<ch&&D[((y*px)*W0+x*px)*4+3]>40,M=new Uint8Array(cw*ch),bot=new Int16Array(cw).fill(-1);
@@ -4145,12 +4145,18 @@ function gTreeArt(T){if(T.art)return T.art;const rn=gRng(T.sd),R=T.R*.78,sd=T.sd
       br(x,y,z,cp,ce,cr,len*(.6+rn()*.2)+(dep>2?3:0),dep+1)}};
   const nl=rn()<.5?3:2;for(let i=0;i<nl;i++){const p=nl===3?[Math.PI-.35,.35,-Math.PI/2][i]+(rn()-.5)*.5:[Math.PI-.4,.4][i]+(rn()-.5)*.5,x0=ctr(fork)-cx+Math.cos(p)*R*.3,y0=Math.sin(p)*R*.3;
     br(x0,y0,fork-R*.5,p,i===2?.95:.75+rn()*.25,R*(i===2?.6:.58+rn()*.1),R*(2+rn()*.6),0)}
+  // two low boughs reaching out to the sides, drooping a little, hung with long beards of moss (the strands are drawn each frame, in the wind)
+  const HM=[],low=(x,y,z,p,e,r0,len,dep)=>{for(let s=0;s<len;s++){const f=s/len,r=r0*Math.pow(1-f,.8)+.8;if(Math.abs(x)>W0/2-r-3)break;if(s%6===0)p+=(rn()-.5)*.28;e+=(-.22-e)*.02;const ce=Math.cos(e);x+=Math.cos(p)*ce;y+=Math.sin(p)*ce*.9;z+=Math.sin(e);
+      if(r<2.2)put(cx+x,ay+y-z,y+1,.4,.2,z,3);else ball(x,y,z,r,r<4.5?4:1,-.02);
+      if(s>R*.5&&s%3===0&&rn()<.8){const n=1+Math.floor(rn()*3);for(let i=0;i<n;i++)HM.push({x:Math.round(cx+x+(rn()-.5)*(r+2)),y:Math.round(ay+y-z+r*.5),L:Math.round((8+rn()*28)*(1-f*.35)*(i?.7:1)),ph:rn()*6,w:rn()<.35?2:1,c:rn()})}
+      if(dep<1&&Math.abs(s-len*.5)<.5)low(x,y,z,p+(rn()<.5?-1:1)*(.5+rn()*.3),e+.2,r*.65,len*.55,1);if(s>len*.6&&s%9===0&&rn()<.6)br(x,y,z,p+(rn()-.5)*1.4,.3+rn()*.4,Math.max(1,r*.5),R*(.5+rn()*.4),4)}};
+  for(const sg of[-1,1]){const p=(sg<0?Math.PI:0)-sg*(.12+rn()*.3),z0=R*(sg<0?1.5+rn()*.5:1.8+rn()*.5);low(ctr(z0)-cx+Math.cos(p)*R*.7,Math.sin(p)*R*.7,z0,p,.35,R*.36,R*(3.4+rn()*1),0)}
   // roots: thick gnarled buttresses out of the flutes, short, sinking into the ground
   const root=(gx,gy,a,r0,len,z0,wph,dep)=>{for(let s=0;s<len;s+=1){const f=s/len,r=(r0*Math.pow(1-f,.6)+1.4)*(1+(gVN(s*.15,wph*3,sd+4)-.5)*.35),arch=(Math.sin(s*.09+wph)*.5+.05)*r*(1-f*.4);a+=Math.sin(s*.07+wph)*.04;gx+=Math.cos(a);gy+=Math.sin(a)*.95;
       const z=(r*.25+arch*.7)*(1-f*.5)-f*f*f*r*2.4+z0*Math.pow(Math.max(0,1-s/(len*.45)),1.4);ball(gx,gy,z,r,1,0);if(dep<1&&Math.abs(s-len*(.4+wph%.2))<.5&&rn()<.6){const sa=a+(rn()<.5?-1:1)*(.5+rn()*.4);root(gx,gy,sa,r*.55,(len-s)*.8,0,wph+1.3,1)}}};
   for(const o of RT){if(!o.len)continue;root(Math.cos(o.a)*R*.95,Math.sin(o.a)*R*.95,o.a,R*(.22+o.w*.35),o.len,R*.9,o.wph,0)}
   // colour: grey-violet bark (the courtyard's stone family, a touch warmer), pale lichen along the strands, patches of moss on what faces up
-  const BK=[[18,17,28],[27,25,40],[38,35,54],[50,47,68],[64,60,84],[80,76,100],[98,94,118]],MS=[[12,24,26],[17,34,34],[24,46,42],[33,60,52],[45,78,62],[60,98,72],[78,118,84]];
+  const BK=[[18,17,28],[27,25,40],[38,35,54],[50,47,68],[64,60,84],[80,76,100],[98,94,118]],MS=[[8,18,24],[12,27,36],[17,37,48],[23,49,62],[30,62,76],[39,76,90],[50,92,104]];
   const M=new Uint8Array(N);
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!K[q]||K[q]>1)continue;const z=HZ[q],low=Math.max(0,1-z/(R*2.2)),n1=gVN(x*.09,y*.07,sd+7),n2=gVN(x*.3,y*.3,sd+8);
     const m=Math.max(-.3,U[q])*1.0+low*.25+(n1-.5)*1.3+(n2-.5)*.35;if(m>1.05)M[q]=1}
@@ -4170,7 +4176,7 @@ function gTreeArt(T){if(T.art)return T.art;const rn=gRng(T.sd),R=T.R*.78,sd=T.sd
       made++;const nb=3+Math.floor(rn()*4);for(let b=0;b<nb;b++){let bx=x+Math.round((rn()-.5)*5),by=y+1;const h=3+Math.floor(rn()*(z<R*.5?6:4)),l=(rn()-.5)*.9;for(let s=0;s<h;s++){const f=s/h;g.fillStyle=s<1?'#08130f':f>.7?GC[2+(b&1)]:GC[b&1];g.fillRect(Math.round(bx),by,1,1);bx+=Math.sin(l*f*1.6);by-=1}}}}
   // the crown thins out into the dark at the very top, like every column's head
   const fy=ay-fork+R*.4;for(const gg of [g,rc.getContext('2d')]){gg.globalCompositeOperation='destination-out';const gr=gg.createLinearGradient(0,0,0,fy);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.35,'rgba(0,0,0,1)');gr.addColorStop(.7,'rgba(0,0,0,.65)');gr.addColorStop(1,'rgba(0,0,0,0)');gg.fillStyle=gr;gg.fillRect(0,0,W0,fy);gg.globalCompositeOperation='source-over'}
-  return T.art={c,rc,W0,H0,ax:cx,ay,tH}}
+  return T.art={c,rc,W0,H0,ax:cx,ay,tH,hm:HM}}
 function gStatueArt(S){if(S.art)return S.art;const big=S.big,pw=S.w*16,top=S.h*16,ph=big?18:15,fig=big?62:46,k=fig/26,W0=pw+12,H0=top+ph+fig+6,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),rn=gRng(S.sd);
   const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))},yB=H0,x0=6;
   // plinth: a stepped block (a wide footing, the die, a projecting cap), its top at real depth, the figure standing in its middle
@@ -4281,7 +4287,7 @@ function gBedArt(B){if(B.art)return B.art;const S=16,x0=Math.floor(B.x-B.r-1),y0
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const wx=x0+(x+.5)/S,wy=y0+(y+.5)/S,bd=bedD(wx,wy);if(bd>1)continue;const pd=pud(wx,wy),q=(x+y*W0)*4;let C;
     if(pd<1){C=pd>.86?[10,16,30]:pd>.72?[8,12,28]:[5,8,22];if(pd<.7){const rx=(wx-B.pud[0].x)/B.pud[0].r,ry=(wy-B.pud[0].y)/B.pud[0].r;const gl=Math.hypot(rx+.3,(ry+.35)*1.6);if(gl<.12)C=[30,40,76];else if(gl<.24)C=[15,20,44]}}// still water, a smear of moonlight on it
     else{const ci=Math.floor(x/cell),cj=Math.floor(y/cell);let best=1e9,bp=null;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const p=pt(ci+a,cj+b),d=Math.hypot(x-p[0],y-p[1])/p[2];if(d<best){best=d;bp=p}}
-      if(best>1.05||(bd>.82&&ghs(x,y,sd+9)<.5)){if(bd>.9)continue;C=[11,22,22]}else{const dx=(x-bp[0])/bp[2],dy=(y-bp[1])/bp[2],l=-(dx*.6+dy*.8);C=GMOSS[best>.82?0:l>.35?3:l>-.2?2:1];if(pd<1.25&&l<.2)C=[14,30,30]}}
+      if(best>1.05||(bd>.82&&ghs(x,y,sd+9)<.5)){if(bd>.9)continue;C=[10,20,26]}else{const dx=(x-bp[0])/bp[2],dy=(y-bp[1])/bp[2],l=-(dx*.6+dy*.8);C=GMOSS[best>.82?0:l>.35?3:l>-.2?2:1];if(pd<1.25&&l<.2)C=[12,27,36]}}
     D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255}
   g.putImageData(id,0,0);return B.art={c,x0,y0,tw}}
 function gDrawBeds(i0,i1,j0,j1){const G=gard;if(!G.beds)return;const u=Math.max(1,Math.round(TS/16));ctx.save();ctx.imageSmoothingEnabled=false;
@@ -4312,7 +4318,14 @@ function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold){// an art-px sprite at u px per
   ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)}
 function gProp(src,sw,sh,dx,dy,wx,wy,z1,cold,rimZ,rs){const u=Math.max(1,Math.round(TS/16));gBlit(src,sw,sh,dx,dy,wx,wy,0,z1,cold);
   rimLight(wx,wy+.3,rimZ,dx,dy,sw*u,sh*u,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(rs||src,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)},{seen:faceSeen(wx,Math.floor(wy))})}
-function gDrawTree(T){const A=gTreeArt(T),u=Math.max(1,Math.round(TS/16)),wx=T.x+.5,wy=T.y+.5,dx=X(wx)-A.ax*u,dy=Y(wy)-A.ay*u;gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rc)}/* bark already cold-toned: the outdoor cold cast would flood it flat */
+// the moss beards on a tree's low boughs: drawn each frame so they stream with the wind (leaning downwind, a slow sway, a flutter at the tips)
+const GHM=['#101b22','#192a33','#243b45','#314b55','#3f5c66'];// one green family: grass, moss, leaves, beards
+function gDrawBeards(T,A,dx,dy,wx){const hm=A.hm;if(!hm||!hm.length)return;let mc=T.mc;if(!mc){mc=T.mc=document.createElement('canvas');mc.width=A.W0;mc.height=A.H0}const g=mc.getContext('2d');g.clearRect(0,0,A.W0,A.H0);
+  const w=windAt(wx,T.y+1);for(const h of hm){const L=h.L,sw=Math.sin(t*1.3+h.ph)*.5+Math.sin(t*3.1+h.ph*2)*.25;for(let s=0;s<L;s++){const f=s/L;if(f>.75&&((s+h.ph*3|0)&1))continue;
+      const off=(w*5.5+sw*(1.5+w*1.5))*Math.pow(f,1.5)+Math.sin(t*5+h.ph+s*.4)*(.3+w*.4)*f,x=Math.round(h.x+off),ci=Math.max(0,Math.min(4,Math.round((s<3?.3:f<.5?.55+h.c*.3:.75+h.c*.25)*4)));
+      g.fillStyle=GHM[ci];g.fillRect(x,h.y+s,h.w===2&&f<.5?2:1,1);if(h.w===2&&f<.5){g.fillStyle=GHM[Math.max(0,ci-1)];g.fillRect(x+1,h.y+s,1,1)}}}
+  gBlit(mc,A.W0,A.H0,dx,dy,wx,T.y+1.6,0,A.tH/16,false)}
+function gDrawTree(T){const A=gTreeArt(T),u=Math.max(1,Math.round(TS/16)),wx=T.x+.5,wy=T.y+.5,dx=X(wx)-A.ax*u,dy=Y(wy)-A.ay*u;gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rc);gDrawBeards(T,A,dx,dy,wx)}/* bark already cold-toned: the outdoor cold cast would flood it flat */
 function gDrawStatue(S){const A=gStatueArt(S),u=Math.max(1,Math.round(TS/16)),wx=S.x+S.w/2,wy=S.y+S.h,dx=X(wx)-A.W0/2*u,dy=Y(wy)-A.H0*u;gTarget(S.x,S.x+S.w,wy-A.H0/16,wy);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16-S.h,false,1.2)}
 function gDrawRock(Rk){const A=gRockArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,false,.6)}
 function gDrawBush(Bu){const A=gBushArt(Bu),u=Math.max(1,Math.round(TS/16)),wx=Bu.x+Bu.w/2,wy=Bu.y+.95,w=windAt(wx,wy),fr=A.fr[Math.floor(t*(2.5+3.5*Math.abs(w))+Bu.sd%9)%3],dx=X(wx)-A.W0/2*u+Math.round((w-.36)*1.2)*u,dy=Y(wy)-A.H0*u+u;gTarget(Bu.x,Bu.x+Bu.w,wy-A.H0/16,wy);gProp(fr,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16,false,.5)}
@@ -4335,7 +4348,7 @@ function gDrawGrass(j,i0,i1){const G=gard,S=gGrassSpr(),u=Math.max(1,Math.round(
 // falling leaves at their own row (lit like the grass under them)
 function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));for(const L of gard.leaves){if(L.z<=0||Math.floor(L.y)!==j)continue;const i=Math.floor(L.x);if(i<0||i>=W)continue;const tk=gTone(i,j),dk=gard.td[tk*3],wm=gard.td[tk*3+1],m=Math.max(.5,1-dk*.8);
     // a leaf tumbling as it falls: face on, edge on, turned over
-    const C1=`rgb(${Math.round(42*m+wm*120)},${Math.round(74*m+wm*50)},${Math.round(84*m)})`,C2=`rgb(${Math.round(20*m+wm*60)},${Math.round(40*m+wm*25)},${Math.round(50*m)})`,x=Math.round(X(L.x)/u)*u,y=Math.round((Y(L.y)-L.z*TS)/u)*u,fr=Math.floor(t*(3+L.sp*3)+L.ph*3)%4;
+    const C1=`rgb(${Math.round(44*m+wm*120)},${Math.round(72*m+wm*50)},${Math.round(84*m)})`,C2=`rgb(${Math.round(20*m+wm*60)},${Math.round(38*m+wm*25)},${Math.round(48*m)})`,x=Math.round(X(L.x)/u)*u,y=Math.round((Y(L.y)-L.z*TS)/u)*u,fr=Math.floor(t*(3+L.sp*3)+L.ph*3)%4;
     const px=(a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,u,u)};
     if(fr===0){px(0,0,C1);px(1,0,C1);px(2,0,C2);px(1,1,C2)}else if(fr===1){px(1,0,C2);px(1,1,C1)}else if(fr===2){px(0,1,C2);px(1,1,C1);px(2,1,C1);px(1,0,C1)}else{px(0,0,C1);px(1,1,C1);px(2,1,C2)}}}
 // the depth pass, row by row: props whose foot is on this row, then this row's grass over their feet
