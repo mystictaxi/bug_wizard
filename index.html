@@ -2875,11 +2875,12 @@ function cartItemN(n){const i=cartItems()[n];if(i)cartDo(i.id)}
 // Drawn through supDrawPiece (lit like a wall face, cold cast, rim light, contact shadow). Two pieces per facing: the far side (handle, wheel, leg) at the
 // cart's north edge, always behind you; the rest at its south edge, drawn over you when you stand just north of it.
 // the cart's art in 3D (1:1 oblique: ground x,y in art px, z straight up the screen), for the turned facings and the handles every facing shares
+/* the turned facings squash their ground depth: drawn at true 1:1 a turned box reads as seen from straight above (deviation from the projection rule, owner's call) */const CART_SQ=.72;
 const cartPoly=(R,pts,c)=>{let y0=1e9,y1=-1e9;for(const p of pts){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}for(let y=Math.floor(y0);y<Math.ceil(y1);y++){const yc=y+.5,xs=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];if((a[1]<=yc)!==(b[1]<=yc))xs.push(a[0]+(yc-a[1])/(b[1]-a[1])*(b[0]-a[0]))}xs.sort((p,q)=>p-q);for(let k=0;k+1<xs.length;k+=2){const xa=Math.round(xs[k]),xb=Math.round(xs[k+1]);if(xb>xa)R(xa,y,xb-xa,1,c)}}};
 const cartLine=(R,a,b,c,w,h)=>{const n=Math.max(1,Math.round(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))));for(let i=0;i<=n;i++)R(Math.round(a[0]+(b[0]-a[0])*i/n),Math.round(a[1]+(b[1]-a[1])*i/n),w||1,h||1,c)};
 // the two handles: from the back of the bed (Lb along, hw across, 9 up) back and up to the grips, which sit where your hands are (6 px ahead of you, 11 up)
-function cartHandles(R,d,ox,oy,which,Lb,hw){const C=CARTC,[hx,hy]=cartHv(d),sx=-hy,sy=hx,GD=cartGD(d);
-  for(const sg of[-1,1]){const near=sg*sy>.01;if(which==='near'&&!near||which==='far'&&near)continue;const far=sg*sy<-.01,b=[ox-hx*Lb+sx*sg*hw,oy-hy*Lb+sy*sg*hw-9],g=[ox-hx*GD+sx*sg*3.5,oy-hy*GD+sy*sg*3.5-11];
+function cartHandles(R,d,ox,oy,which,Lb,hw){const C=CARTC,[hx,hy]=cartHv(d),sx=-hy,sy=hx,GD=cartGD(d),sq=d&1?CART_SQ:1;
+  for(const sg of[-1,1]){const near=sg*sy>.01;if(which==='near'&&!near||which==='far'&&near)continue;const far=sg*sy<-.01,b=[ox-hx*Lb+sx*sg*hw,oy+(-hy*Lb+sy*sg*hw)*sq-9],g=[ox-hx*GD+sx*sg*3.5,oy-hy*GD+sy*sg*3.5-11];
     cartLine(R,b,g,far?'#1d1e24':C.FR,1,2);cartLine(R,b,g,far?'#2e3038':C.TOPL,1,1);R(Math.round(g[0])-1,Math.round(g[1])-1,2,3,'#1e1f25')}}
 function cartArt(R,f,part,o){const C=CARTC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bust;
   const S=(dx,dy)=>(a,b,w,h,c)=>R(a+dx,b+dy,w,h,c);
@@ -2895,22 +2896,26 @@ function cartArt(R,f,part,o){const C=CARTC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bus
     if(can){const x=Math.floor(w/2)-6;R2(x,-8,4,8,'#8a5636');R2(x,-8,1,8,'#5a3420');R2(x+3,-8,1,8,'#5a3420');R2(x+1,-7,1,6,'#a86a42');R2(x+1,-9,2,1,C.IRON);R2(x,-3,4,1,'#7a6438');R2(x,-1,4,1,'#3a2214')}
     {const a=can?-2:0;pxOval(R2,a,-6,6,6,'#3a3e4a');R2(a,-4,6,1,'#1c1d22');R2(a+1,-6,4,1,'#5a5f70');R2(a+2,-2,2,1,'#5a3a28')}};
   if(part==='diag'){// turned 45 degrees: the same bed (18 x 11, sides 5..11 up), one wheel each side at the middle, legs at the back, handles behind
-    const d=f,[hx,hy]=cartHv(d),sx=-hy,sy=hx,L=9,Wd=5.5,z0=5,z1=11,zf=6,G=(a,b,z)=>[hx*a+sx*b,hy*a+sy*b-(z||0)],box=z=>[G(L,Wd,z),G(L,-Wd,z),G(-L,-Wd,z),G(-L,Wd,z)],sN=sy>0?1:-1,hN=hy<0;
-    const wheel3=b=>{const r=5,ring=(rr,c)=>{const pts=[];for(let q=0;q<20;q++){const th=q/20*6.283;pts.push([sx*b+hx*rr*Math.cos(th),sy*b+hy*rr*Math.cos(th)-z0-rr*Math.sin(th)])}cartPoly(R,pts,c)};ring(r+.5,'#1c1d24');ring(r-.5,C.FRD);ring(r-1.5,'#121318');
-      const cx=sx*b,cy=sy*b-z0,sp=wh*3.2/r;for(let q=0;q<4;q++){const th=sp+q*Math.PI/4,ex=hx*(r-1.5)*Math.cos(th),ey=hy*(r-1.5)*Math.cos(th)-(r-1.5)*Math.sin(th);cartLine(R,[cx-ex,cy-ey],[cx+ex,cy+ey],C.FR)}R(Math.round(cx)-1,Math.round(cy)-1,2,2,C.IRON);R(Math.round(cx)-1,Math.round(cy)-1,1,1,C.IRONL)};
+    const d=f,[hx,hy]=cartHv(d),sx=-hy,sy=hx,L=9,Wd=5.5,z0=5,z1=11,zf=6,SQ=CART_SQ,G=(a,b,z)=>[hx*a+sx*b,(hy*a+sy*b)*SQ-(z||0)],box=z=>[G(L,Wd,z),G(L,-Wd,z),G(-L,-Wd,z),G(-L,Wd,z)],sN=sy>0?1:-1,hN=hy<0;
+    const wheel3=b=>{const r=5,ring=(rr,c)=>{const pts=[];for(let q=0;q<20;q++){const th=q/20*6.283;pts.push([sx*b+hx*rr*Math.cos(th),(sy*b+hy*rr*Math.cos(th))*SQ-z0-rr*Math.sin(th)])}cartPoly(R,pts,c)};ring(r+.5,'#1c1d24');ring(r-.5,C.FRD);ring(r-1.5,'#121318');
+      const cx=sx*b,cy=sy*b*SQ-z0,sp=wh*3.2/r;for(let q=0;q<4;q++){const th=sp+q*Math.PI/4,ex=hx*(r-1.5)*Math.cos(th),ey=hy*SQ*(r-1.5)*Math.cos(th)-(r-1.5)*Math.sin(th);cartLine(R,[cx-ex,cy-ey],[cx+ex,cy+ey],C.FR)}R(Math.round(cx)-1,Math.round(cy)-1,2,2,C.IRON);R(Math.round(cx)-1,Math.round(cy)-1,1,1,C.IRONL)};
     const leg=b=>{const[x,y]=G(-(L-1.5),b);R(Math.round(x),Math.round(y)-z0,1,z0,C.FRD);R(Math.round(x)-1,Math.round(y),3,1,'rgba(0,0,0,.35)')};
     cartPoly(R,[G(L+1,Wd+1),G(L+1,-Wd-1),G(-L-1,-Wd-1),G(-L-1,Wd+1)],'rgba(0,0,0,.3)');// contact shadow
     if(!hN)cartHandles(R,d,0,0,'both',L,4);
     wheel3(-sN*(Wd+1.5));leg(-sN*(Wd-1));
     cartPoly(R,box(z1),C.FRD);cartPoly(R,box(zf),'#121318');// the far walls' insides, then the floor of the bed
-    load(S(0,-4),12,true);
+    {const B=(a0,a1,b0,b1,za,zb)=>{const tp=[G(a1,b1,zb),G(a1,b0,zb),G(a0,b0,zb),G(a0,b1,zb)];for(const[p0,q0,p1,q1,nx,ny]of[[a1,b1,a1,b0,hx,hy],[a0,b0,a0,b1,-hx,-hy],[a0,b1,a1,b1,sx,sy],[a1,b0,a0,b0,-sx,-sy]])if(ny>0)cartPoly(R,[G(p0,q0,za),G(p1,q1,za),G(p1,q1,zb),G(p0,q0,zb)],nx>0?'#33363f':'#26282f');cartPoly(R,tp,'#3e414d');for(let q=0;q<4;q++)cartLine(R,tp[q],tp[(q+1)%4],q===0||q===3?'#5a5f70':'#2c2f38')};
+     B(-6,-1.5,-2.5,2.5,zf,zf+4);{const p=G(-3.5,2.5*sN,zf+2);R(Math.round(p[0]),Math.round(p[1]),2,2,'#9a8450')}
+     const k=G(4,-1.5,zf);pxOval(R,Math.round(k[0])-3,Math.round(k[1])-6,6,6,'#3a3e4a');R(Math.round(k[0])-3,Math.round(k[1])-4,6,1,'#1c1d22');R(Math.round(k[0])-2,Math.round(k[1])-6,4,1,'#5a5f70');
+     const cn=G(3,2.5,zf),x=Math.round(cn[0])-2,y=Math.round(cn[1]);R(x,y-8,4,8,'#8a5636');R(x,y-8,1,8,'#5a3420');R(x+3,y-8,1,8,'#5a3420');R(x+1,y-7,1,6,'#a86a42');R(x+1,y-9,2,1,C.IRON);R(x,y-3,4,1,'#7a6438')}
     // the two near faces (their normals face us), then the rim along the far ones
     const faces=[[L,Wd,L,-Wd,hx,hy],[-L,-Wd,-L,Wd,-hx,-hy],[-L,Wd,L,Wd,sx,sy],[L,-Wd,-L,-Wd,-sx,-sy]];
     for(const[a0,b0,a1,b1,nx,ny]of faces){if(ny<=0){cartLine(R,G(a0,b0,z1),G(a1,b1,z1),C.TOPL);continue}
-      const col=nx>0?C.FR:'#30333d',q=(za,zb)=>[G(a0,b0,za),G(a1,b1,za),G(a1,b1,zb),G(a0,b0,zb)];cartPoly(R,q(z0,z1+.5),col);cartPoly(R,q(z0,z0+2),'rgba(8,6,4,.35)');
-      cartLine(R,G(a0,b0,8),G(a1,b1,8),C.SEAM);for(const k of[.12,.4,.68,.9]){const p=G(a0+(a1-a0)*k,b0+(b1-b0)*k,10);R(Math.round(p[0]),Math.round(p[1]),1,1,C.RIV)}{const p=G(a0+(a1-a0)*.55,b0+(b1-b0)*.55,8);R(Math.round(p[0]),Math.round(p[1]),1,2,C.RUST)}cartLine(R,G(a0,b0,z1),G(a1,b1,z1),C.BR);cartLine(R,G(a0,b0,z0),G(a1,b1,z0),C.FRD);
+      const col=nx>0?'#4a4e5e':'#2c2f38',q=(za,zb)=>[G(a0,b0,za),G(a1,b1,za),G(a1,b1,zb),G(a0,b0,zb)];cartPoly(R,q(z0,z1+.5),col);cartPoly(R,q(z0,z0+2),'rgba(8,6,4,.35)');
+      for(const k of[.15,.85]){const p=G(a0+(a1-a0)*k,b0+(b1-b0)*k,10);R(Math.round(p[0]),Math.round(p[1]),1,1,C.RIV)}{const p=G(a0+(a1-a0)*.55,b0+(b1-b0)*.55,8);R(Math.round(p[0]),Math.round(p[1]),1,2,C.RUST)}cartLine(R,G(a0,b0,z1),G(a1,b1,z1),C.BR);
       if(arm){cartPoly(R,q(6,10),'#33364a');cartLine(R,G(a0,b0,10),G(a1,b1,10),'#5a5e72');cartLine(R,G(a0,b0,6),G(a1,b1,6),'#20222e')}}
-    for(const[a,b]of[[L,Wd],[L,-Wd],[-L,-Wd],[-L,Wd]]){const n0=G(a,b,0);cartLine(R,G(a,b,z0),G(a,b,z1),C.FRD)}
+    {const vis=faces.filter(f=>f[5]>0),near=vis.length===2?[vis[0][2],vis[0][3]]:null;// the corner the two faces we see share: its edge catches the light
+     for(const f of vis)for(const[a,b]of[[f[0],f[1]],[f[2],f[3]]]){const sh=vis.length===2&&vis.some(g=>g!==f&&((g[0]===a&&g[1]===b)||(g[2]===a&&g[3]===b)));cartLine(R,G(a,b,z0),G(a,b,z1+.5),sh?C.BR:C.FRD)}}
     wheel3(sN*(Wd+1.5));leg(sN*(Wd-1));
     if(hN)cartHandles(R,d,0,0,'both',L,4);return}
   if(bust){// wrecked: the bed on its side in the dirt, boards sprung, nothing left in it
