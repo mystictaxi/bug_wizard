@@ -1083,7 +1083,7 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={
         for(let q=0;q<ks.length&&!kind;q++){const kk=ks[(k0+g+q)%ks.length];if(KW[kk]+1<=o.share)kind=kk}if(!kind)continue;
         if(kind==='window'&&o.share<5)continue;const big=kind==='painting'&&r.g==='arena'&&o.share>=6.5,w=kind==='window'?4:big?5:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
         if(i0<o.t0||i1>o.t1)continue;let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;
-        const v=(g*7+r.i*3)%4,d={kind,x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
+        const v=(g*7+r.i*3)%4,d={kind,clear:kind==='window'&&['lobby','galW','galE'].includes(r.id)?1:0,/* the garden side: newer clear glass, unbroken */x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
         for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}
       // then the stretches left over: any 3.5+ tiles of bare wall between a piece and the next piece or the run's end gets a carved roundel, centred
       // (the same on both sides of a pair, since the pieces mirror)
@@ -1155,7 +1155,7 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
       for(let q=Math.floor(-e);q<Math.ceil(e);q++){const x=q;
         if(z>=zb&&glass(x,z)){const f=(z-zb)/(qz+qR-zb),lx2=Math.abs(x+.5)-mw/2,pan=((Math.floor(lx2/pw)*7+Math.floor((z-zb)/ph)*13+(x<0?3:0))%5)/5,lead=(Math.floor(lx2)%pw===0)||((z-zb)%ph===0);
           if(d.stained){const sc2=stainedPx(x,z);ctx.fillStyle=sc2;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)}else{
-          ctx.fillStyle=lead?'#040506':`rgb(${9+pan*4|0},${13+pan*4+f*4|0},${17+pan*5+f*10|0})`;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)}}
+          const gl=d.clear&&Math.abs((x+.5)*.9+(z-zb)*.35-(z>zl?0:3)-pan*4)%11<1.4;/* clear glass: paler, the moonlit night through it, a diagonal glint across each light */ctx.fillStyle=lead?'#040506':d.clear?`rgb(${(gl?44:22)+pan*6+f*6|0},${(gl?56:30)+pan*6+f*10|0},${(gl?78:44)+pan*8+f*18|0})`:`rgb(${9+pan*4|0},${13+pan*4+f*4|0},${17+pan*5+f*10|0})`;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)}}
         else{const edge=e-Math.abs(x+.5)<3;band(z,x,x+1,z<zb?-.1+Math.min(2,Math.floor((z-zb0)/S*3))*.12:edge?.55:.28)}}// the recess: its sides darkest, its back (the window's stone) a little lit
       if(z>=zb0){px(-e,z,'rgba(150,165,230,.3)');px(e-1,z,'rgba(150,165,230,.3)');if(z>zsE&&Math.floor(z)%5===0){px(-e+1,z,'rgba(0,0,6,.5)');px(e-2,z,'rgba(0,0,6,.5)')}}}// the arris of the recess and its voussoir joints
     // the mullion and the light openings: chamfered edges that catch a line of light, a dark arris inside each light
@@ -1163,8 +1163,8 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     for(let z=zb;z<zl+lr;z+=ph)for(const sd of[-1,1])for(let x=0;x<lw;x+=pw){const X=sd<0?-mw/2-lw+x:mw/2+x;let n=0;for(let b=0;b<ph;b++)for(let a=0;a<pw;a++)if(glass(X+a,z+b))n++;if(n>=pw*ph/2)d.panes.push([C+X,z,pw,ph])}
     for(let z=qz-qR;z<qz+qR;z+=6)for(let x=-qR;x<qR;x+=6){let n=0;for(let b=0;b<6;b++)for(let a=0;a<6;a++)if(inQuat(x+a+.5,z+b))n++;if(n>=18)d.panes.push([C+x,z,6,6])}
     // the moon behind: a faint cold sheen down the glass, brightest at the top
-    for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${((.05+f*.12)*(d.stained?.4:1)).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
-    if(rot>=2)for(let q=0;q<(d.stained?1:1+rot);q++){const p=d.panes[Math.floor(hs(q)*d.panes.length)];if(p)R(p[0]+1,p[1]+1,p[2]-1,p[3]-1,'#010102')}// broken panes
+    for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${((.05+f*.12)*(d.stained?.4:d.clear?1.6:1)).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
+    if(rot>=2&&!d.clear)for(let q=0;q<(d.stained?1:1+rot);q++){const p=d.panes[Math.floor(hs(q)*d.panes.length)];if(p)R(p[0]+1,p[1]+1,p[2]-1,p[3]-1,'#010102')}// broken panes
     // the sill stone projecting out below the recess: its top seen from above, its front face, its shadow on the wall; moss with the rot
     R(C-eW-2,zb0-3,eW*2+4,3,'rgba(150,165,230,.16)');for(let z=zb0-3;z<zb0;z++)band(z,-eW-2,eW+2,-.16);
     for(let z=zb0-6;z<zb0-3;z++)band(z,-eW-2,eW+2,.45);R(C-eW-2,zb0-8,eW*2+4,2,'rgba(0,0,8,.4)');
