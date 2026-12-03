@@ -110,6 +110,7 @@ function pushTo(x,y){const c=E.CART,P=E.P,cd=c.d??c.f*2,dir=[Math.cos(cd*Math.PI
   if(pk.x!==x||pk.y!==y){Object.assign(pk,{x,y,f:null,best:1e9,bestT:E.t,fails:0,acc:0})}
   // only time spent at the cart counts toward giving up (pickups and fights in between don't)
   {const gap=E.t-pk.last;pk.last=E.t;if(gap>.5)pk.bestT+=gap;else pk.acc+=gap}
+  if(!c.held&&D(P.x,P.y,c.x,c.y)>2.5)pk.bestT=E.t;// walking back to it doesn't count as being stuck
   if(!pk.f||E.t-pk.ft>20){pk.f=cartField(Math.floor(x),Math.floor(y));pk.ft=E.t}
   const dc=pk.f[Math.floor(c.x)+Math.floor(c.y)*E.W];if(dc<pk.best-.5){pk.best=dc;pk.bestT=E.t}
   if(E.t-pk.bestT>6||pk.acc>90){if(c.held)E.cartLetGo();pk.fails++;pk.bestT=E.t;if(pk.fails>=3||pk.acc>90){log(`cart stuck: parked where it is (${c.x.toFixed(0)},${c.y.toFixed(0)})`);st.parkDone=st.park;return null}}
