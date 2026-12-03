@@ -7,7 +7,7 @@ The design bible's Backlog section is the master list. This file tracks the work
 Everything here only runs behind `#cart` (or `window.CARTFORCE`). `#cart` implies Level 1. `#wipe` / `window.WIPEUP` clears the saved upgrades.
 
 Done
-- Pushable supply cart in place of the fixed station:
+- Pushable supply cart in place of the fixed station. It is iron (`CARTC`), so your flame can't set it alight:
   - Grab it by walking into the handles from behind.
   - Burn, Bomb, Siphon, a sword swing, or 0.6 s standing still lets go.
   - Pushing is slower than walking (`CART_SPEED`).
