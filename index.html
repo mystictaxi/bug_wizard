@@ -239,7 +239,7 @@ function buildFloor(){// tileable 4x4-tile castle flagstone texture (two tones: 
       if(st.crack&&!edgeR&&!edgeB&&((x*7+y*3+o*11)%23===0||((x+y+o)%9===0&&(x*y+o)%5===0))){r=12;gg=13;b=30}
       const q=(x+y*S)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255}
     chipTex(D,S,MK,th?5311:5303);g.putImageData(id,0,0);FLOORT.push(c)}for(const k of FLOORK)FLOORT.push(floorTex(k))}
-let dripSpots=[],fallers=[],splashes=[];let ripples=[],drips=[],WATERF=null,wpools=[];let mapSeed=0,genTry=0,furn=null,fdir=null,fheat=null,fburn=null,fgen=null,fcaught=null,smoulder=[],water=null,burning=[],bones=[],loot=[],closets=[],altars=[],fountains=[];
+let dripSpots=[],fallers=[],splashes=[];let ripples=[],drips=[],WATERF=null,wpools=[];let mapSeed=0,genTry=0,furn=null,fdir=null,fheat=null,fburn=null,fgen=null,fcaught=null,smoulder=[],igniteQ=[],water=null,burning=[],bones=[],loot=[],closets=[],altars=[],fountains=[];
 const FT={TABLE:1,CHAIR:2,BARREL:3,CRATE:4,PEW:5,BED:6,SHELF:7,ALTAR:8,RACK:9,DOOR:10,FOUNT:11,BIGBED:12,GTABLE:13,RUG:14,TIPPED:15,STABLE:16,OVEN:17,CAULD:18,BLOCK:19,SACK:20,BIER:21,HEAP:22,CANDST:23,STALL:24};let covers=[],coverOf=null;
 function seedRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function newSeed(){mapSeed=(Math.random()*4294967296)>>>0;try{localStorage.setItem('wx_seed',mapSeed);localStorage.setItem('wx_seedjob',job)}catch(e){}}
@@ -286,7 +286,7 @@ function genMap0(){daisLift=null;flOv=null;solid=new Uint8Array(N);L1C=[];decor=
   // arenas: knock out the shared wall, leave a pair of columns where it stood
   for(const[a,b]of merges){const[ax,ay]=cxy(a),[bx,by]=cxy(b);if(ay===by){const wx=Math.max(ax,bx)*C;for(let y=ay*C+1;y<ay*C+C;y++)solid[wx+y*W]=0;for(const f2 of[.33,.67])solid[wx+(f2<.5?-1:1)+(ay*C+1+Math.round((C-2)*f2))*W]=7}else{const wy=Math.max(ay,by)*C;for(let x=ax*C+1;x<ax*C+C;x++)solid[x+wy*W]=0;for(const f2 of[.33,.67])solid[(ax*C+1+Math.round((C-2)*f2))+wy*W]=7}}
   // small rooms tucked into the corners of side chambers (and one at the gatehouse): bedrooms + store rooms, usually behind a wooden door you have to burn
-  furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);fgen=new Uint8Array(N);fcaught=new Uint8Array(N);smoulder=[];water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];
+  furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);fgen=new Uint8Array(N);fcaught=new Uint8Array(N);smoulder=[];igniteQ=[];water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];
   for(let c=0;c<G*G;c++){const r0=role[c];if(r0!=='chamber'&&c!==SC)continue;const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1;
     for(const right of[false,true]){if(c===SC?right:Math.random()<.4)continue;const a=right?x0+C-2-3:x0;
       for(let y=y0;y<=y0+3;y++){solid[(a-1)+y*W]=1;solid[(a+4)+y*W]=1}for(let x=a-1;x<=a+4;x++)solid[x+(y0+3)*W]=1;
@@ -853,7 +853,7 @@ function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delet
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
-const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let balRail=null,crackCam=null,daisLift=null,flOv=null,decor=[],decoOf=null,L1C=[],colAt=null,feast=null,CYM=false,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
+const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let balRail=null,swins=[],swinAt=null,crackCam=null,daisLift=null,flOv=null,decor=[],decoOf=null,L1C=[],colAt=null,feast=null,CYM=false,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
 // ---- level layout rules (every builder): hall lengths and wall dressing. See the design bible's "Level layout rules".
@@ -1031,7 +1031,10 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
           for(const m of[m0,m0-1,m0+1,m0-2,0]){if(m<0)continue;const xL=rx+m,xR=mirW(xL,s);if(xR-(xL+s)<3)continue;const ys=spread(y=>fits(xL,y,s,h,r.i)&&fits(xR,y,s,h,r.i),ry,ry+rh-s,stepY);if(!best||ys.length>best.ys.length)best={xL,xR,ys}}
           if(best)for(const y of best.ys)tryAll([[best.xL,y,s],[best.xR,y,s]],h,st,r.i)}
         else if(r.wing==='chapel'&&rw>=rh*1.3){// a nave running east-west: two lines of piers along it, between the pews and the side aisles, the centre aisle left clear
-          let best=null;for(const m of[2,1,3,0]){const yT=ry+m,yB=ry+rh-s-m;if(yB-(yT+s)<3)continue;const xs=spread(x=>fits(x,yT,s,h,r.i)&&fits(x,yB,s,h,r.i),rx+2,rx+rw-s-2,s+4);if(!best||xs.length>best.xs.length)best={yT,yB,xs}}
+          /* evenly spaced: the same gap between every pair of piers along the floor (up to the chancel step), half a bay at either end; the most piers that fit */
+          let best=null;for(const m of[2,1,3,0]){const yT=ry+m,yB=ry+rh-s-m;if(yB-(yT+s)<3)continue;const ok=x=>fits(x,yT,s,h,r.i)&&fits(x,yB,s,h,r.i);let fx1=rx;while(fx1<rx+rw&&!lvl[fx1+yT*W])fx1++;const len=fx1-rx;
+            for(let n=Math.floor(len/(s+4));n>=2&&!(best&&best.xs.length>=n);n--){let pick=null;for(let g=s+2;g<=len;g++){const e=len-n*s-(n-1)*g;if(e<2)break;const e0=Math.floor(e/2),xs=[...Array(n).keys()].map(i=>rx+e0+i*(s+g));if(xs.every(ok)){const sc=Math.abs(e0-g/2);if(!pick||sc<pick.sc)pick={sc,xs}}}if(pick){best={yT,yB,xs:pick.xs};break}}
+            if(!best){const xs=spread(ok,rx+2,rx+rw-s-2,s+4);if(xs.length)best={yT,yB,xs}}}
           if(best)for(const x of best.xs)tryAll([[x,best.yT,s],[x,best.yB,s]],h,st,r.i)}
         else if(rw>=rh*1.3){// wide hall: one line of piers across, symmetric, clear of the middle axis
           const pref=ry+Math.floor(rh*.4),ys=[...Array(rh-s+1).keys()].map(q=>ry+q).sort((a,b)=>Math.abs(a-pref)-Math.abs(b-pref));let done=false;
@@ -1071,7 +1074,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
 // of plain wall (runs end at doors, arches, hearths and pilasters), so pairs mirror like the columns. Outer walls get windows; inside walls get
 // what the room would have had: sconces and banners in the halls, shields in the guard wing, tapestries and icons in the chapel, paintings in the
 // house. Nothing goes on a wall a column stands in front of (3/4 view), above a stair or raised floor, or on a wall too low to read.
-function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={window:3,sconce:1,banner:1,tapestry:2,painting:3,shield:1,niche:2,roundel:1};
+function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:1,tapestry:2,painting:3,shield:1,niche:2,roundel:1};
   const kinds=r=>r.kind==='hall'?['niche','sconce','banner']:r.wing==='guard'?['shield','niche','sconce','banner']:r.wing==='chapel'?['tapestry','niche','painting','sconce']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting','sconce']:['painting','niche','sconce'];
   const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
   const open=(x,wy,ign)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||solid[f]||(!ign&&(lvl[f]||stair[f]))||(doorMask&&doorMask[k]))return false;
@@ -1080,8 +1083,16 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={
   const reach=(x,wy)=>{const k=x+wy*W;if(solid[k]===6)return .25;if(doorMask&&doorMask[k]){const d=doors.find(d=>d.horiz&&d.y===wy&&x>=d.x&&x<d.x+d.w);return d&&d.st!=='arch'?.6:0}return 0};
   for(const r of rooms){const ks=kinds(r),k0=Math.floor(Math.random()*ks.length);
     // the chapel: a stained-glass window in every bay between the shafts along its north wall, centred in the bay
-    if(r.id==='nave'){const[rx,ry,rw]=r.rects[0],wy=ry-1;let s0=-1;for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,ww=L>=10?6:4,x0=s0+L/2-ww/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+ww-1e-6),lift=daisLift?daisLift[Math.floor(s0+L/2)+(wy+1)*W]||0:0;s0=-1;if(L<5)continue;
-      let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift,x:x0,y:wy,w:ww,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}
+    if(r.id==='nave'){const[rx,ry,rw,rh]=r.rects[0],wy=ry-1,sy=ry+rh,bays=[];let s0=-1;for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;if(x-s0>=3)bays.push([s0,x-s0]);s0=-1}
+      /* north wall: two windows in each bay between the piers (one in a short end bay), each centred in its share */
+      for(const[b0,L]of bays){const n=Math.max(1,Math.floor((L+1)/4));for(let q=0;q<n;q++){const ww=3,x0=Math.round(b0+L*(q+.5)/n-ww/2),/* on whole tiles, so neighbours never share one */i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+ww-1e-6),lift=0;/* every window in the wall at one height, raised floor or not */
+        let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift,x:x0,y:wy,w:ww,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}
+      /* south wall (cut low in the 3/4 view): a window in each bay's longest run of solid wall, seen as a glazed embrasure in the cut top, the moon casting its colours in on the floor */
+      for(const[b0,L]of bays){let best=null;for(let x=b0,a=-1;x<=b0+L;x++){const g=x<b0+L&&solid[x+sy*W]===1&&!pit[x+sy*W];if(g&&a<0)a=x;if(!g&&a>=0){if(!best||x-a>best[1])best=[a,x-a];a=-1}}
+        if(!best||best[1]<3)continue;const n=Math.max(1,Math.floor((best[1]+1)/4));for(let q=0;q<n;q++){const x0=Math.round(best[0]+best[1]*(q+.5)/n-1.5),i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);swins.push({x:x0,y:sy,w:3});for(let q2=i0;q2<i1;q2++)swinAt[q2+sy*W]=swins.length}}}
+    if(r.id==='galW'||r.id==='galE'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;let s0=-1;for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,c=s0+L/2;s0=-1;if(L<11)continue;
+        /* the galleries: a set of three windows a tile apart in each stretch of wall */for(let q=-1;q<=1;q++){const x0=c-1.5+q*4,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;
+          decor.push({kind:'window',clear:1,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}}continue}
     for(const[rx,ry,rw]of r.rects){const wy=ry-1,ax=rx+rw/2,cand=[],runs=[];let s0=-1;
       for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
         // the run's ends are the edges you see: the room's corner, or the far edge of the fireplace / doorway / pilaster that ends it
@@ -1157,10 +1168,10 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
       trZ=zb+Math.round((zl-zb)*.3),glass=(x,z)=>(inLight(x+.5,z)&&z!==trZ&&z!==trZ+1)||inQuat(x+.5,z);
     /* stained glass (the chapel): small leaded pieces in dark, muted jewel colours; in each light a robed figure under a halo, a border of blue and green, a coloured quatrefoil; old and dim, only the flame and the moon bring it up */
     const SGC={b:[24,32,68],g:[22,40,40],w:[48,24,40],v:[38,28,60],o:[60,50,30],f:[50,44,42],k:[14,18,40]},stainedPx=(x,z)=>{const hz=(a,b)=>{const v=Math.sin(a*91.7+b*47.3+d.x*13.1)*43758.5;return v-Math.floor(v)};let c,lead=false;
-      if(inQuat(x+.5,z)){const pz=z+.5-qz,r=Math.hypot(x+.5,pz);if(Math.abs(r-qR*.38)<.6)lead=true;c=r<qR*.38?SGC.o:((x<0)!==(pz<0)?SGC.w:SGC.v)}
-      else{const lx2=Math.abs(x+.5)-mw/2,sw=lw/4,ci=Math.floor(lx2/sw),hz0=z-zb,ri=Math.floor(hz0/5),Hh=zl-zb,fc=Math.abs(lx2-lw/2)<lw*.27;lead=lx2%sw<1||hz0%5===0;
-        if(z>zl)c=fc&&z<zl+lh*.9?SGC.o:SGC.b;else if(!fc)c=(ri+ci)%2?SGC.b:SGC.g;else if(hz0<Hh*.66)c=x<0?SGC.w:SGC.v;else if(hz0<Hh*.8)c=SGC.f;else c=SGC.o}
-      if(lead)return'#040506';const ci2=Math.floor((Math.abs(x+.5))/3),k=.8+hz(ci2,Math.floor((z-zb)/5))*.35,top=1+Math.max(0,(z-zb)/(qz+qR-zb))*.25;return`rgb(${c[0]*k*top|0},${c[1]*k*top|0},${c[2]*k*top|0})`};
+      if(inQuat(x+.5,z)){/* the tracery light at the top: plain leaded quarries like the lights below, in the border's blue and green (no centre disc, so it doesn't read as a flower) */const P=7,pz=z+.5-qz,da=x+.5+pz*.75,db=x+.5-pz*.75,ma=((da%P)+P)%P,mb=((db%P)+P)%P;lead=ma<.9||mb<.9;c=(Math.floor(da/P)+Math.floor(db/P))%2?SGC.b:SGC.g}
+      else{const lx2=Math.abs(x+.5)-mw/2,sw=lw/4,ci=Math.floor(lx2/sw),hz0=z-zb,ri=Math.floor(hz0/5),Hh=zl-zb,fc=Math.abs(lx2-lw/2)<lw*.27;const P=7,da=lx2+hz0*.75,db=lx2-hz0*.75,ma=((da%P)+P)%P,mb=((db%P)+P)%P;lead=ma<.9||mb<.9;/* diamond quarries: leads on both diagonals */const dq=Math.floor(da/P)+Math.floor(db/P);
+        if(z>zl)c=fc&&z<zl+lh*.9?SGC.o:SGC.b;else if(!fc)c=dq%2?SGC.b:SGC.g;else if(hz0<Hh*.66)c=x<0?SGC.w:SGC.v;else if(hz0<Hh*.8)c=SGC.f;else c=SGC.o}
+      if(lead)return'#040506';const ci2=Math.floor((Math.abs(x+.5)+(z-zb)*.75)/7),gl=Math.abs((x+.5)*.9+(z-zb)*.35-(z>zl?0:3))%11<1.4,/* the same diagonal glint as the clear glass */k=(.8+hz(ci2,Math.floor((Math.abs(x+.5)-(z-zb)*.75)/7))*.35)*(gl?1.45:1),top=1+Math.max(0,(z-zb)/(qz+qR-zb))*.25;return`rgb(${c[0]*k*top|0},${c[1]*k*top|0},${c[2]*k*top|0})`};
     const band=(z,x0u,x1u,dark)=>{if(x1u<=x0u)return;const X0=Math.round(x0+(C+x0u)*u),Y0=Math.round(yb-(z+1)*u),W2=Math.max(1,Math.round((x1u-x0u)*u));ctx.fillStyle=wallPat;ctx.fillRect(X0,Y0,W2,u);ctx.fillStyle=dark<0?`rgba(120,136,210,${(-dark).toFixed(3)})`:`rgba(0,1,8,${dark.toFixed(3)})`;ctx.fillRect(X0,Y0,W2,u)};// dark<0: a face turned up to the light
     const px=(x,z,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)};
     d.panes=[];const pw=Math.ceil(lw/3),ph=9;
@@ -1176,7 +1187,7 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     for(let z=zb;z<zl+lr;z+=ph)for(const sd of[-1,1])for(let x=0;x<lw;x+=pw){const X=sd<0?-mw/2-lw+x:mw/2+x;let n=0;for(let b=0;b<ph;b++)for(let a=0;a<pw;a++)if(glass(X+a,z+b))n++;if(n>=pw*ph/2)d.panes.push([C+X,z,pw,ph])}
     for(let z=qz-qR;z<qz+qR;z+=6)for(let x=-qR;x<qR;x+=6){let n=0;for(let b=0;b<6;b++)for(let a=0;a<6;a++)if(inQuat(x+a+.5,z+b))n++;if(n>=18)d.panes.push([C+x,z,6,6])}
     // the moon behind: a faint cold sheen down the glass, brightest at the top
-    for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${((.05+f*.12)*(d.stained?.4:d.clear?1.3:1)).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
+    for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${((.05+f*.12)*(d.stained||d.clear?1.3:1)).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
     if(rot>=2&&!d.clear)for(let q=0;q<(d.stained?1:1+rot);q++){const p=d.panes[Math.floor(hs(q)*d.panes.length)];if(p)R(p[0]+1,p[1]+1,p[2]-1,p[3]-1,'#010102')}// broken panes
     // the sill stone projecting out below the recess: its top seen from above, its front face, its shadow on the wall; moss with the rot
     R(C-eW-2,zb0-3,eW*2+4,3,'rgba(150,165,230,.16)');for(let z=zb0-3;z<zb0;z++)band(z,-eW-2,eW+2,-.16);
@@ -1304,7 +1315,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     for(const[rx,ry,rw,rh]of nv.rects)for(let yy=ry;yy<ry+rh;yy++)for(let xx=Math.max(rx,xd-3);xx<rx+rw;xx++){const k=xx+yy*W;if(xx<xd){daisLift[k]=(xx-xd+4)*.2;stair[k]=1;lvl[k]=2}else{daisLift[k]=.8;lvl[k]=2;flOv[k]=FI('flag')}}
     for(let k=W;k<N-W;k++)if(daisLift[k])for(const d of[1,-1,W,-W])if(solid[k+d])lvl[k+d]=2;// the walls round it count as raised, so no railings run along them
     for(let yy=ay-2;yy<=ay+2;yy++)for(let xx=x;xx<xd-3;xx++)flOv[xx+yy*W]=FI('inlaid')}}
-  furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);fgen=new Uint8Array(N);fcaught=new Uint8Array(N);smoulder=[];water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];
+  furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);fgen=new Uint8Array(N);fcaught=new Uint8Array(N);smoulder=[];igniteQ=[];water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];
   covers=[];coverOf=new Int16Array(N).fill(-1);nests=[];feast=new Uint8Array(N);
   // barricades: furniture wedged against the doors; it doesn't burn, blow or let anything through
   {const PILE=[FT.CRATE,FT.TABLE,FT.BARREL,FT.CHAIR,FT.SHELF,FT.CRATE,FT.PEW,FT.BED];
@@ -1366,6 +1377,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    if(gard)gardenProps();
    // the boss hall's four columns stand in the table lines (laid with the furniture); the middle chandeliers' ropes come down the west pair
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great');for(const[x,y]of GREATCOLS){const n=L1C.length,h=wallH[x+y*W];L1C.push({x,y,s:2,h,st:'fluted',r:gi,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<2;b++)for(let a=0;a<2;a++)colAt[x+a+(y+b)*W]=n}}
+   /* big columns stand solid as high as the room's tallest wall, then fade out over COL_FADE tiles above it */
+   for(const S of L1C){if(S.s<2||S.hv)continue;const r=L1R[S.r];let mx=S.h;if(r)for(const[rx,ry,rw,rh]of r.rects)for(let x=rx-1;x<=rx+rw;x++)for(const y of[ry-1,ry+rh])if(solid[x+y*W]===1)mx=Math.max(mx,wallH[x+y*W]||0);S.h=mx+COL_FADE;S.fz=COL_FADE}
    // everything must stay reachable: strip the furniture out of any room that got boxed in
    {const seen=new Uint8Array(N),st=[Math.floor(SCX)+Math.floor(SCY)*W];seen[st[0]]=1;while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const j=k+d;if(j<0||j>=N||seen[j]||solid[j])continue;seen[j]=1;st.push(j)}}
     for(const r of L1R){if(BOSSL&&r.id==='great')continue;let bad=false;for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh&&!bad;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!solid[k]&&!seen[k]){bad=true;break}}
@@ -1467,7 +1480,7 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+(P.flame-1)*.06,T=.
   else FJ.acc=0;
   for(const p of Pp){p.age+=dt;const k=Math.min(1.3,p.d/R);
     if(p.land<0){const sp=Math.hypot(p.vx,p.vy);p.x+=p.vx*dt;p.y+=p.vy*dt;p.d+=sp*dt;p.vz-=gz*dt;p.z+=p.vz*dt;
-      if(isSolid(Math.floor(p.x),Math.floor(p.y))){p.dead=1;for(let b=0;b<2;b++)Wp.push({x:p.x-p.vx*dt,y:p.y-p.vy*dt,h:Math.max(0,p.z),vx:rnd(-4,4)/16,vy:0,vh:rnd(20,36)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*wm});continue}
+      if(isSolid(Math.floor(p.x),Math.floor(p.y))){p.dead=1;{const tx=Math.floor(p.x),ty=Math.floor(p.y),hk=tx+ty*W,sv=solid[hk];if(sv===2||sv===3||sv===8||(furn&&furn[hk]&&sv!==1)){const sp=Math.hypot(p.vx,p.vy)||1,ux=p.vx/sp,uy=p.vy/sp,kk=Math.min(1,k);for(let b=0;b<4;b++){const sd=rnd(-1,1);Wp.push({x:Math.min(tx+1.1,Math.max(tx-.1,p.x-ux*.15)),y:ty+rnd(.45,.8),h:.35+rnd(0,5)/16,vx:(-uy*sd*rnd(14,32)-ux*rnd(-4,8))/16,vy:0,vh:rnd(20,40)/16,age:0,life:rnd(.26,.44),r0:(1.6+1.4*kk)*rnd(.85,1.2)*wm,hh:1.05})}if(Math.random()<.3)FJ.sp.push({x:p.x-ux*.2,y:ty+.7,h:.5,vx:(-uy*rnd(-14,14)-ux*rnd(2,10))/16,vy:0,vh:rnd(14,28)/16,age:0,life:rnd(.3,.6),nb:1});continue}}for(let b=0;b<2;b++)Wp.push({x:p.x-p.vx*dt,y:p.y-p.vy*dt,h:Math.max(0,p.z),vx:rnd(-4,4)/16,vy:0,vh:rnd(20,36)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*wm});continue}
       p.em+=dt*40*(1+.6*ch)*Math.pow(Math.max(0,k-.3),1.3);while(p.em>=1){p.em--;Wp.push({x:p.x+rnd(-1.5,1.5)*(1+ch)/16,y:p.y,h:p.z+rnd(-1,1)/16,vx:p.vx*.3+rnd(-4,4)*(1+2*ch)/16,vy:p.vy*.3,vh:rnd(20,36)*(1+.5*ch)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*rnd(.8,1.2)*(1+.1*ch)*wm})}
       if(p.z<=0){p.z=0;p.land=p.age;p.vx*=.3;p.vy*=.3;if(FJ_PUD&&!isSolid(Math.floor(p.x),Math.floor(p.y))&&!FJ.pud.some(q=>Math.abs(q.x-p.x)<3.5/16&&Math.abs(q.y-p.y)<2.5/16&&q.age<q.life*.6))FJ.pud.push({x:p.x,y:p.y,age:0,life:rnd(1,1.6),em:0})}}
     else{const f=Math.exp(-dt*5);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt}
@@ -1479,9 +1492,9 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+(P.flame-1)*.06,T=.
   // BURNING THINGS share this fire: every burning floor tile (fire[]) and furniture tile (fburn[]) on screen keeps throwing up ragged clumps from a glowing bed,
   // which merge with their neighbours (and the stream) into one sheet; the burn catches small, grows, then shrinks and reddens as it runs out
   {if(!FJ.ba||FJ.ba.length!==N)FJ.ba=new Float32Array(N);const bt=FJ.bt;bt.length=0;const i0=Math.max(0,Math.floor(camX-VW/2/TS)-2),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+2),j0=Math.max(0,Math.floor(camY-VH/2/TS)-2),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+3);
-    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;let f=0,fur=0;if(fire[k]>0&&!solid[k])f=Math.min(1,fire[k]*2.5);else if(fburn&&fburn[k]>0&&solid[k]){f=Math.min(1,fburn[k]/1.2);fur=1}if(f<=0){FJ.ba[k]=0;continue}
-      bt.push([i,j,fur,f]);const top=fur?.45:0,yb=j+(fur?.9:.4)-FJ_FOOT;let a=FJ.ba[k]+dt*44*(.35+.65*f);
-      while(a>=1){a--;Wp.push({x:i+(fur?rnd(-.15,1.15):rnd(.06,.94)),y:yb+(fur?rnd(-.85,.1):rnd(0,.5)),h:top+(fur?rnd(-3,2):rnd(-1.5,1.5))/16,vx:rnd(-4,4)/16,vy:0,vh:rnd(26,44)*(.6+.5*f)/16,age:0,life:rnd(.22,.38)*(.6+.5*f),r0:rnd(1.6,2.8)*(.7+.45*f),hh:1.05})}FJ.ba[k]=a;
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;let f=0,fur=0;if(fire[k]>0&&!solid[k])f=Math.min(1,fire[k]*2.5);else if(fburn&&fburn[k]>0&&solid[k]){const ag=Math.max(0,(fheat[k]||fburn[k])-fburn[k]);f=Math.min(1.3,.1+ag*.7)*Math.min(1,fburn[k]/.45);fur=1}if(f<=0){FJ.ba[k]=0;continue}
+      bt.push([i,j,fur,f]);const top=fur?.45:0,yb=j+(fur?.9:.4)-FJ_FOOT;let a=FJ.ba[k]+dt*44*(fur?.12+.88*Math.min(1,f):.35+.65*f);const fz=fur?Math.max(.15,f):1;/* furniture: a freshly caught tile throws low, small tongues that grow with the burn */
+      while(a>=1){a--;Wp.push({x:i+(fur?rnd(-.05,1.05):rnd(.06,.94)),y:yb+(fur?rnd(-.85,.1):rnd(0,.5)),h:top+(fur?rnd(-3,2):rnd(-1.5,1.5))/16,vx:rnd(-4,4)/16,vy:0,vh:rnd(26,44)*(fur?.2+.75*fz:.6+.5*f)/16,age:0,life:rnd(.22,.38)*(fur?.35+.7*fz:.6+.5*f),r0:rnd(1.6,2.8)*(fur?.4+.7*fz:.7+.45*f),hh:1.05})}FJ.ba[k]=a;
       if(Math.random()<dt*1.2*f)FJ.sm.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(6,12)/16,vx:rnd(-3,3)/16,vh:rnd(9,15)/16,age:0,life:rnd(1,1.5),r0:rnd(1.5,2.5)});
       if(Math.random()<dt*2.5*f)FJ.sp.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(2,8)/16,vx:rnd(-8,8)/16,vy:0,vh:rnd(18,34)/16,age:0,life:rnd(.5,1),nb:1})}}
   // WALL SPLASHES (licks, made where the jets hit a wall): spray clumps that flatten out along the wall face and climb it as they burn out
@@ -1494,8 +1507,8 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+(P.flame-1)*.06,T=.
   let fd=-1;FJ.tip=null;for(const p of FJ.P)if(p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
   FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
 function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
-  if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.M=new Float32Array(w*h);FJ.O=new Int32Array(w*h)}
-  const H=FJ.H,S=FJ.S,B=FJ.B,M=FJ.M,O=FJ.O;H.fill(0);S.fill(0);B.fill(0);M.fill(0);const ch=(P.flame-1)/7,blu=Math.max(0,(P.flame-6)/2),R=flameR(),wm=.85+(P.flame-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
+  if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.M=new Float32Array(w*h);FJ.O=new Int32Array(w*h);FJ.G=new Float32Array(w*h)}
+  const H=FJ.H,S=FJ.S,B=FJ.B,M=FJ.M,O=FJ.O,G=FJ.G;H.fill(0);S.fill(0);B.fill(0);M.fill(0);G.fill(0);const ch=(P.flame-1)/7,blu=Math.max(0,(P.flame-6)/2),R=flameR(),wm=.85+(P.flame-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
   let x0=w,y0=h,x1=-1,y1=-1;FJ.lift=0;FJ.rows=[];
   const scr=(x,y,hh)=>{const lf=L1M?l1Lift(x,y):0;if(lf>0)FJ.lift=1;return[X(x)*dpr,(Y(y)+(FJ_FOOT-hh-lf)*TS)*dpr,lf>0?-1:depthRow(x,y)]};
   const stamp=(A,x,y,r,v,row,ow=1)=>{r*=gp;if(r<.5)r=.5;const a0=Math.max(0,Math.floor(x-r)),a1=Math.min(w-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(h-1,Math.ceil(y+r)),r2=r*r;if(a0>a1||b0>b1)return;
@@ -1505,7 +1518,7 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   for(const q of FJ.W){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),(q.hh||.62)*(1-u),rw)}
   for(const[i,j,fur,f]of FJ.bt){const yb=j+(fur?.9:.65)-FJ_FOOT,hh=fur?.45:0;for(const ox of[.3,.7]){const[sx,sy,rw]=scr(i+ox,yb,hh);stamp(H,sx,sy,4*(.6+.4*f),.7*f,rw)}}
   for(const q of FJ.pud){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u),rw)}
-  for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);stamp(S,sx,sy,m.r0+u*5,.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3),rw,.3)}
+  for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);const sv=.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3);stamp(S,sx,sy,m.r0+u*5,sv,rw,.3);if(m.g)stamp(G,sx,sy,m.r0+u*5,sv,rw,0)}
   const pt=[];for(const s of FJ.sc){const[sx,sy,rw]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0,rw])}
   for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
   for(const[a,b]of pt){if(a<0||b<0||a>=w||b>=h)continue;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
@@ -1517,7 +1530,7 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
     if(v>.01){const wx=x+cx,wy=y+cy+tv,n=fjN(wx*ns,wy*ns)*.65+fjN(wx*ns*2.3+9,(y+cy+tv*1.4)*ns*2.3)*.35;v*=1-na*.5+na*n;v=1-Math.exp(-v*gain*3)}else v=0;
     v+=bz*.1;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;// the darkest step (0) is left out: it read as a dark outline round every flame
     if(ci>=0){let c=pal[ci];if(blu){const b=B[i]+bz*.3;if(ci>=3&&b>.9)c=ci>=5?[225,240,255]:[170,210,255];else if(b>.4)c=ci>=4?[240,248,255]:ci>=3?[190,224,255]:ci>=2?[140,190,255]:[105,150,240]}put(lay(O[i]),x,y,c,255)}
-    else{const s=S[i]+bz*.25;if(s>.28)put(lay(O[i]),x,y,sc,s>.5?200:120)}}
+    else{const s=S[i]+bz*.25;if(s>.28)put(lay(O[i]),x,y,G[i]>S[i]*.5?ASH_SC:sc,s>.5?200:120)}}
   for(const[a,b,u,kind,rw]of pt){if(a<0||b<0||a>=w||b>=h)continue;const o=lay(rw),q=((b-y0)*bw+a-x0)*4,d=o.img.data;
     if(kind===0){if(H[b*w+a]>.01||d[q+3]>0)continue;if(u>.6)put(o,a,b,[230,90,30],Math.min(255,(u-.6)*2.2*255)|0);else put(o,a,b,[20,14,22],Math.min(1,u*1.6)*.7*255|0);continue}
     put(o,a,b,kind===2?pal[3]:pal[(u<.4?5:u<.75?4:3)-(P.flame>=7?1:0)],255)}
@@ -2117,22 +2130,27 @@ function drawCover(cv){const u=Math.max(1,Math.round(TS/16)),x=X(cv.x),y=Y(cv.y)
   if(bp>0){ctx.fillStyle=`rgba(12,6,4,${(bp*.85).toFixed(2)})`;ctx.fillRect(x,y-(cv.f===FT.BIGBED?TS*.6:0),TS*cv.w,TS*cv.h+(cv.f===FT.BIGBED?TS*.75:TS*.3))}}
 function growMold(n){for(let b=-9;b<=9;b++)for(let a=-9;a<=9;a++){const x=Math.floor(n.fx)+a,y=Math.floor(n.fy)+b;if(isSolid(x,y))continue;const h=((x*73856093^y*19349663)>>>0)%1000/1000,d=Math.hypot(a,b),v=1-d/8.5+(h-.5)*.55;if(v>.12){const k=x+y*W;mold[k]=Math.max(mold[k],Math.min(1,v));spore[k]=mold[k]*.6}}
     for(let q=0,tr=0;q<22&&tr<200;tr++){const d=Math.pow(Math.random(),.7)*6.5,a=Math.random()*6.283,x=n.fx+Math.cos(a)*d,y=n.fy+Math.sin(a)*d;if(isSolid(Math.floor(x),Math.floor(y))||d<1.2)continue;fungi.push({x,y,s:rnd(.6,1.4)*(1.2-d/9),kind:Math.random()<.35?1:0,ph:rnd(0,6),glow:Math.random()<.4,nest:n});q++}}
-/* flame on a piece makes that tile smoulder (smoke, embers); the smouldering creeps across the piece tile by tile, and once all of it smoulders the whole piece catches and burns for a moment */
+/* flame on a piece makes that tile smoulder (smoke, embers); the smouldering creeps across the piece tile by tile, and a moment after all of it smoulders a flame breaks out on the tile
+   nearest the player and sweeps across to the far side, each tile's flames growing until the whole piece burns up together; its ash smokes for a while */
 function pieceOf(k){if(coverOf&&coverOf[k]>=0)return covers[coverOf[k]].tiles;const f=furn[k],out=[k],seen=new Set(out);for(let q=0;q<out.length&&out.length<64;q++)for(const d of[1,-1,W,-W]){const n=out[q]+d;if(!seen.has(n)&&furn[n]===f&&solid[n]&&!(coverOf&&coverOf[n]>=0)){seen.add(n);out.push(n)}}return out}
-const SMOULDER_STEP=.2;function samePiece(k,n){return coverOf&&coverOf[k]>=0?coverOf[n]===coverOf[k]:furn[n]===furn[k]&&!!solid[n]&&!(coverOf&&coverOf[n]>=0)}
-function heatUp(k){if(furn&&furn[k]===FT.CANDST)return;if(fburn[k]>0||fcaught[k]||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fcaught[k]=1;smoulder.push({k,t0:t,sp:false});const pc=pieceOf(k);let c=0;for(const q of pc)if(fcaught[q])c++;if(c>=pc.length)startBurn(k)}
-function startBurn(k,g=0,d=0){if(furn&&furn[k]===FT.CANDST)return;if(fburn[k]>0||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fgen[k]=g;if(furn&&(furn[k]===FT.STABLE||furn[k]===FT.TIPPED))return;fburn[k]=solid[k]===8?3.2:d||rnd(1.5,1.9);fheat[k]=fburn[k];burning.push(k);for(const q of pieceOf(k))if(q!==k&&!fburn[q])startBurn(q,g,fburn[k]);if(solid[k]===8){if(solid[k-1]===8)startBurn(k-1);if(solid[k+1]===8)startBurn(k+1)}if(Math.random()<.6)sfx('crack')}
+const SMOULDER_STEP=.15,SMOULDER_HOLD=.5,BURN_SWEEP=.42,BURN_SWEEP_MAX=2.2,BURN_HOLD=1.7,ASH_SMOKE=10,ASH_SC=[74,74,82];function samePiece(k,n){return coverOf&&coverOf[k]>=0?coverOf[n]===coverOf[k]:furn[n]===furn[k]&&!!solid[n]&&!(coverOf&&coverOf[n]>=0)}
+function heatUp(k){if(furn&&furn[k]===FT.CANDST)return;if(fburn[k]>0||fcaught[k]||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fcaught[k]=1;smoulder.push({k,t0:t,sp:false});const pc=pieceOf(k);let c=0;for(const q of pc)if(fcaught[q])c++;if(c>=pc.length&&!igniteQ.some(e=>e.whole&&pc.includes(e.k)))igniteQ.push({k,at:t+SMOULDER_HOLD,whole:1})}
+function startBurn(k,g=0,d=0){if(furn&&furn[k]===FT.CANDST)return;if(fburn[k]>0||igniteQ.some(e=>!e.whole&&e.k===k)||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fgen[k]=g;if(furn&&(furn[k]===FT.STABLE||furn[k]===FT.TIPPED))return;if(solid[k]===8){lightTile(k,g,3.2);if(solid[k-1]===8)startBurn(k-1);if(solid[k+1]===8)startBurn(k+1);if(Math.random()<.6)sfx('crack');return}const pc=pieceOf(k).filter(q=>!(fburn[q]>0)),px=P?P.x:k%W+.5,py=P?P.y:((k/W)|0)+.5;let sd=k,bd=1e9;for(const q of pc){const dd=Math.hypot(q%W+.5-px,((q/W)|0)+.5-py);if(dd<bd){bd=dd;sd=q}}const dq=pc.map(q=>Math.hypot(q%W-sd%W,((q/W)|0)-((sd/W)|0))),sw=Math.min(BURN_SWEEP,BURN_SWEEP_MAX/Math.max(1,...dq)),dl=dq.map(v=>v*sw*rnd(.85,1.15)),end=Math.max(0,...dl)+(d||BURN_HOLD)*rnd(.95,1.05);pc.forEach((q,i)=>{const du=end-dl[i]+rnd(-.12,.12);if(dl[i]<=0)lightTile(q,g,du);else igniteQ.push({k:q,at:t+dl[i],g,d:du})});{const ex=sd%W+.5,ey=((sd/W)|0)+.5;burst(ex,ey,14,'#ffb050',3);burst(ex,ey,8,'#ff7a30',2)}sfx('crack')}
+function lightTile(k,g,d){if(fburn[k]>0||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fgen[k]=g;fburn[k]=d;fheat[k]=d;burning.push(k);if(Math.random()<.25)sfx('crack')}
 function blowBarrel(x,y){const k=x+y*W;if(solid[k]!==3)return;solid[k]=0;furn[k]=0;fieldDirty=true;sfx('boom');shake=Math.max(shake,.35);burst(x+.5,y+.5,30,'#ff9040',6);
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(a*a+b*b>5)continue;const xx=x+a,yy=y+b;if(isSolid(xx,yy))continue;const i=xx+yy*W;if(water[i])continue;sticky[i]=Math.max(sticky[i],.7);fire[i]=0;ignite(i,true)}
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&Math.hypot(m.x-x-.5,m.y-y-.5)<2.4)killMite(m);if(Math.hypot(P.x-x-.5,P.y-y-.5)<1.6)hurtPlayer(1);
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const n=k+a+b*W;if((solid[n]===2||solid[n]===8)&&furn[n]!==FT.ALTAR)heatUp(n);else if(solid[n]===3){const xa=x+a,ya=y+b;setTimeout(()=>{if(state==='play')blowBarrel(xa,ya)},220)}}}
-function updFurn(dt){for(let q=smoulder.length-1;q>=0;q--){const sm=smoulder[q],k=sm.k;if(fburn[k]>0||(!solid[k]&&!(coverOf[k]>=0))){smoulder.splice(q,1);continue}if(!sm.sp&&t-sm.t0>=SMOULDER_STEP){sm.sp=true;for(const d of[1,-1,W,-W])if(samePiece(k,k+d))heatUp(k+d)}const x=k%W,y=(k/W)|0;if(Math.random()<dt*5)burst(x+.2+Math.random()*.6,y+.1,1,Math.random()<.5?'#4a4652':'#3a3742',.7);if(Math.random()<dt*2.5)burst(x+.2+Math.random()*.6,y+.4,1,Math.random()<.5?'#ff8a3a':'#a8482a',.4)}
+function updFurn(dt){for(let q=igniteQ.length-1;q>=0;q--){const e=igniteQ[q];if(t<e.at)continue;igniteQ.splice(q,1);if(e.whole)startBurn(e.k);else lightTile(e.k,e.g,e.d)}
+  // ash smokes: thick at first, dying down over ~ASH_SMOKE seconds to the odd faint wisp, which never quite stops
+  for(const b of bones){if(b.p!=='ash'||b.t==null||Math.abs(b.x-camX)>VW/TS/2+2||Math.abs(b.y-camY)>VH/TS/2+3)continue;const u=Math.exp(-(t-b.t)/(ASH_SMOKE*.35));if(Math.random()<dt*(4.5*u+.07)){FJ.sm.push({x:b.x+rnd(-.4,.4),y:b.y+rnd(-.1,.4),h:rnd(1,3)/16,vx:rnd(-2,2)/16,vh:rnd(7,12)/16,age:0,life:rnd(1.8,2.8)*(.6+.4*u),r0:rnd(2,3)*(.6+.4*u),g:1});FJ.empty=false}}
+  for(let q=smoulder.length-1;q>=0;q--){const sm=smoulder[q],k=sm.k;if(fburn[k]>0||(!solid[k]&&!(coverOf[k]>=0))){smoulder.splice(q,1);continue}if(!sm.sp&&t-sm.t0>=SMOULDER_STEP){sm.sp=true;for(const d of[1,-1,W,-W])if(samePiece(k,k+d))heatUp(k+d)}const x=k%W,y=(k/W)|0;if(Math.random()<dt*5)burst(x+.2+Math.random()*.6,y+.1,1,Math.random()<.5?'#4a4652':'#3a3742',.7);if(Math.random()<dt*.5)burst(x+.2+Math.random()*.6,y+.4,1,'#a8482a',.3)}
   for(let q=burning.length-1;q>=0;q--){const k=burning[q];if(!solid[k]&&!(coverOf[k]>=0)){burning.splice(q,1);fburn[k]=0;continue}fburn[k]-=dt;const x=k%W,y=(k/W)|0;fire[k]=Math.max(fire[k],.3);
     if(Math.random()<dt*6)burst(x+.5,y+.3,1,Math.random()<.5?'#ffb050':'#ff7a30',1.5);
     for(const m of mites)if(!m.dead&&!m.fly&&Math.abs(m.x-x-.5)<1.1&&Math.abs(m.y-y-.5)<1.1){m.hp-=5*dt;if(m.hp<=0)killMite(m)}
     for(const d of[1,-1,W,-W]){const n=k+d;if((solid[n]===2||(coverOf[n]>=0&&!solid[n]))&&!fburn[n]&&!fcaught[n]&&furn[n]!==FT.ALTAR&&!(coverOf[k]>=0&&coverOf[n]===coverOf[k])&&!(coverOf[k]<0&&coverOf[n]<0&&furn[n]===furn[k])){fheat[n]+=dt*2.5;if(fheat[n]>=(coverOf[n]>=0?16:8))heatUp(n)}}
     if(Math.random()<dt*1.6){const d=[1,-1,W,-W,W+1,W-1,1-W,-1-W][Math.floor(Math.random()*8)],n=k+d;if(n>=0&&n<N){if((solid[n]===2||solid[n]===8||(coverOf[n]>=0&&!solid[n]))&&!fburn[n]&&furn[n]!==FT.ALTAR){/* furniture spread is handled above */}else if(solid[n]===3)blowBarrel(n%W,(n/W)|0);else if(!solid[n]&&!pit[n]&&!water[n]){fire[n]=Math.max(fire[n],.8);fireKind[n]=0}}}
-    if(fburn[k]<=0){burning.splice(q,1);fburn[k]=0;solid[k]=0;furn[k]=0;fieldDirty=true;if(coverOf[k]>=0){const cv=covers[coverOf[k]];coverOf[k]=-1;if(--cv.left<=0)revealCover(cv)}fire[k]=.5;fireKind[k]=0;bones.push({x:x+.5,y:y+.5,p:'ash',fx:1});burst(x+.5,y+.5,10,'#2a2230',3)}}
+    if(fburn[k]<=0){burning.splice(q,1);fburn[k]=0;solid[k]=0;furn[k]=0;fieldDirty=true;if(coverOf[k]>=0){const cv=covers[coverOf[k]];coverOf[k]=-1;if(--cv.left<=0)revealCover(cv)}fire[k]=.5;fireKind[k]=0;bones.push({x:x+.5,y:y+.5,p:'ash',fx:1,t});burst(x+.5,y+.5,10,'#2a2230',3)}}
   // the keep is damp: drops fall from the vaults, plink, and spread
   for(const d of dripSpots){const dd=Math.hypot(d.x-P.x,d.y-P.y);if(dd>15)continue;d.t-=dt;if(d.t<=0){d.t=d.per*rnd(.7,1.35);fallers.push({x:d.x,y:d.y,z:d.z||3.6,vz:0,wet:d.wet})}}
   for(const f of fallers){f.vz-=22*dt;f.z+=f.vz*dt;if(f.z<=0){f.dead=1;const dd=Math.hypot(f.x-P.x,f.y-P.y);if(t-(dripSnd.last||-9)>1.4&&dd<10){dripSnd.last=t;dripSnd(Math.pow(Math.max(0,1-dd/10),1.5)*.03,f.wet)};if(f.wet&&ripples)ripples.push({x:f.x,y:f.y,t:0,d:.9});else splashes.push({x:f.x,y:f.y,t:0})}}fallers=fallers.filter(f=>!f.dead);
@@ -2478,7 +2496,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
   fjStep(dt);
   for(const j of jets){const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;j.d+=st;j.life-=dt;
     const tx=Math.floor(j.x),ty=Math.floor(j.y);
-    if(isSolid(tx,ty)&&!(pit&&pit[tx+ty*W])&&!(j.hitF&&(solid[tx+ty*W]===2||solid[tx+ty*W]===8))){{const kk=tx+ty*W,sv=solid[kk];if(furn&&(sv===2||sv===8)&&furn[kk]!==FT.ALTAR){fheat[kk]+=1;if(fheat[kk]>=(sv===8||coverOf[kk]>=0?16:9))heatUp(kk)}else if(sv===3){fheat[kk]+=1;if(fheat[kk]>=5)blowBarrel(tx,ty)}}const ne=nestAtTile(tx,ty);if(ne)hurtNest(ne,.08);if(solid[tx+ty*W]===6){const hh=hearths.find(q=>(q.ty===ty&&tx>=q.tx&&tx<q.tx+(q.wide||2))||(q.tx+q.ax===tx&&q.ty+q.ay===ty));if(hh&&!hh.lit&&j.py>=hh.ty+1&&j.vy<0){hh.heat+=1;if(hh.heat>=14)lightHearth(hh)}}const pi=fidx(j.px,j.py);if(pi>=0&&j.d>flameSafe())ignite(pi,'jet');if(solid[tx+ty*W]===2||solid[tx+ty*W]===8){j.hitF=1;j.life=Math.min(j.life,.08)}else{if(licks.length<24&&Math.random()<.6){const ny=ty+1>j.py?0:1,fx=Math.floor(j.px)!==tx;licks.push({x:fx?j.px:j.px+rnd(-.08,.08),y:ny&&!fx?ty+1.02:j.py,s:fx?0:rnd(-1,1),life:.2,max:.2,k:Math.min(1,j.d/flameR())})}j.life=0;continue}}
+    if(isSolid(tx,ty)&&!(pit&&pit[tx+ty*W])&&!(j.hitF&&(solid[tx+ty*W]===2||solid[tx+ty*W]===8))){{const kk=tx+ty*W,sv=solid[kk];if(furn&&(sv===2||sv===8)&&furn[kk]!==FT.ALTAR){if(!(fburn[kk]>0))fheat[kk]+=1;if(fheat[kk]>=(sv===8||coverOf[kk]>=0?16:9))heatUp(kk)}else if(sv===3){fheat[kk]+=1;if(fheat[kk]>=5)blowBarrel(tx,ty)}}const ne=nestAtTile(tx,ty);if(ne)hurtNest(ne,.08);if(solid[tx+ty*W]===6){const hh=hearths.find(q=>(q.ty===ty&&tx>=q.tx&&tx<q.tx+(q.wide||2))||(q.tx+q.ax===tx&&q.ty+q.ay===ty));if(hh&&!hh.lit&&j.py>=hh.ty+1&&j.vy<0){hh.heat+=1;if(hh.heat>=14)lightHearth(hh)}}const pi=fidx(j.px,j.py);if(pi>=0&&j.d>flameSafe())ignite(pi,'jet');if(solid[tx+ty*W]===2||solid[tx+ty*W]===8){j.hitF=1;j.life=Math.min(j.life,.08)}else{if(licks.length<24&&Math.random()<.6){const ny=ty+1>j.py?0:1,fx=Math.floor(j.px)!==tx;licks.push({x:fx?j.px:j.px+rnd(-.08,.08),y:ny&&!fx?ty+1.02:j.py,s:fx?0:rnd(-1,1),life:.2,max:.2,k:Math.min(1,j.d/flameR())})}j.life=0;continue}}
     {const rk=fidx(j.x,j.y);if(rk>=0&&coverOf[rk]>=0&&!solid[rk]&&!fburn[rk]&&j.d>.6){fheat[rk]+=1;if(fheat[rk]>=16)heatUp(rk)}}
     {const wk=fidx(j.x,j.y);if(wk>=0&&webT[wk]>.05&&webB[wk]<=0&&j.d>.8){webH[wk]+=.07;if(Math.random()<.3)parts.push({x:j.x,y:j.y,vx:rnd(-.5,.5),vy:-.6,life:.3,c:'#ffd090',s:.05});if(webH[wk]>=1)burnWeb(wk);j.life=Math.min(j.life,.02)}}
     for(const m of mites){if(m.dead||m.climb>0||Math.hypot(m.x-j.x,m.y-j.y)>m.r+.16+.03*P.flame)continue;if(m.kind==='pill'&&(m.ball>0||curl(m,j.vx,j.vy)))continue;m.hp-=.7+.1*(P.flame-1);if(m.hp<=0)killMite(m)}
@@ -2724,7 +2742,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
   const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y<j1+m;
   // floor (the studio's plain backgrounds leave it out)
-  if(!STB()){drawFloorTex(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1)}if(!STB()&&PO().floor){ctx.fillStyle='rgba(40,36,58,.45)';ctx.fillRect(X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS)}
+  if(!STB()){drawFloorTex(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1);drawSWinPools(i0,i1,j0,j1)}if(!STB()&&PO().floor){ctx.fillStyle='rgba(40,36,58,.45)';ctx.fillRect(X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS)}
   if(!STB())for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v===1||v===12)continue;const x=X(i),y=Y(j);
     if(v===9){ctx.fillStyle='#010103';ctx.fillRect(x,y,TS,TS);continue}
     if(L1M&&grandMask&&!v&&!lvl[k])l1Contact(x,y,k);
@@ -3791,12 +3809,15 @@ function drawCocoon(cx,cy,u,fx,alive,ph){const P2=(a,c,w,h,col)=>{ctx.fillStyle=
 function drawBones(vis,web){if(!bones||!bones.length)return;const u=Math.max(1,Math.round(TS/16)),BN='#767b93',BL='#a2a7bf',BD='#2c2f42',AK=new Set();for(const b of bones)if(b.p==='ash')AK.add(Math.floor(b.x)+Math.floor(b.y)*W);
   for(const b of bones){if(!!b.web!==!!web||!vis(b.x,b.y,2))continue;const cx=Math.round(X(b.x)),cy=Math.round(Y(b.y)),P2=(a,c,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(cx+(b.fx>0?a:-a-w)*u,cy+c*u,w*u,h*u)};
     if(b.p==='cocoon'){if(webT[b.k]<=.05){const R2=COC_ROWS;for(const[r,a,w]of R2)if(r>-17)P2(a-3,r,w,1,r%3?'#221c26':'#2a2430');P2(-1,-16,4,3,BN);P2(-1,-16,4,1,BL);P2(0,-15,1,1,BD);P2(2,-15,1,1,BD);P2(-3,-6,2,1,BN);P2(2,-9,1,5,BN);P2(-1,-11,3,1,BN);continue}drawCocoon(cx,cy,u,b.fx,false,0);continue}
-    if(b.p==='ash'){/* what a burnt piece of furniture leaves: one continuous drift of grey ash over the whole footprint (noise in world space, so it runs across tile seams; ragged only at the outer edge), charred planks lying in it, embers dying out; grey so it never reads as a crack */
+    if(b.p==='ash'){/* what a burnt piece of furniture leaves: bits of grey ash here and there (ragged clumps, specks), the odd charred plank, embers dying out; never the piece's outline; grey so it never reads as a crack */
       const gi=Math.floor(b.x),gj=Math.floor(b.y),h0=((gi*73856093)^(gj*19349663))>>>0,age=t-(b.t??(b.t=t)),HH=(x,y)=>((((x*374761393)^(y*668265263))*1274126177)>>>24)/255,x0=cx-TS/2,y0=cy-TS/2,f=TS/16,Q=(a,c,w,h,col)=>{const xa=Math.round(x0+a*f),ya=Math.round(y0+c*f);ctx.fillStyle=col;ctx.fillRect(xa,ya,Math.round(x0+(a+w)*f)-xa,Math.round(y0+(c+h)*f)-ya)},nL=AK.has(gi-1+gj*W),nR=AK.has(gi+1+gj*W),nU=AK.has(gi+(gj-1)*W),nD=AK.has(gi+(gj+1)*W);
-      for(let cb=0;cb<8;cb++)for(let ca=0;ca<8;ca++){const gx=gi*8+ca,gy=gj*8+cb,e=Math.min(nL?9:ca+.5,nR?9:7.5-ca,nU?9:cb+.5,nD?9:7.5-cb)/8,n=.55*HH(gx>>1,gy>>1)+.45*HH(gx,gy);if(n<Math.max(.3,.88-Math.min(e,.4)*2.2))continue;const m=.6*HH((gx+3)>>2,(gy+5)>>2)+.4*HH(gx+91,gy+17);Q(ca*2,cb*2,2,2,m<.22?'#1c171c':m<.5?'#30303c':m<.8?'#3a3a48':'#4a4a58')}
-      if(h0%3===0){const L=nL?-14:-7,Rr=nR?14:7,a=L+(h0>>>4)%4,w=Math.min(Rr-a,10+(h0>>>7)%6),c=3+(h0>>>11)%9;Q(a+8,c,w,2,'#16111a');Q(a+8,c,w,1,'#2a2228');Q(a+8+w-1,c,1,2,'#3a2420')}
-      if(h0%5===1){const c=2+(h0>>>13)%6,a=2+(h0>>>9)%10;Q(a,c,2,nD?10:Math.min(7,14-c),'#1a1418');Q(a,c,1,nD?10:Math.min(7,14-c),'#2e262e')}
-      if(age<25){const gl=1-age/25;for(let q=0;q<3;q++)if(Math.sin(t*(3+q)+h0%9+q*2)>.3-gl*.4)Q(2+((h0>>>(q*5))%12),2+((h0>>>(q*5+3))%11),1,1,gl>.5?'#ff8a3a':'#a8482a')}continue}
+      // scattered: a few ragged clumps of ash per tile at hashed spots (some none), never the piece's outline
+      {const nc=(h0>>>2)%4;for(let c=0;c<nc;c++){const hc=(((h0^(c*0x9e3779b9))>>>0)*2654435761)>>>0,mx=1+hc%6,my=1+(hc>>>4)%6,rr=1+((hc>>>9)%3)*.6;
+        for(let cb=-2;cb<=2;cb++)for(let ca=-2;ca<=2;ca++){const qx=mx+ca,qy=my+cb;if(qx<0||qy<0||qx>7||qy>7)continue;const n=HH(gi*8+qx,gj*8+qy),d=Math.hypot(ca,cb);if(d>rr+n*.9-.3)continue;const m=.6*HH(gi*8+qx+91,gj*8+qy+17)+.4*n;Q(qx*2,qy*2,2,2,d>rr-.4?(m<.5?'#30303c':'#3a3a48'):m<.25?'#1c171c':m<.6?'#3a3a48':'#4a4a58')}}
+        for(let q=0;q<3;q++){const hq=(h0>>>(q*7+3))&255;if(hq<150)continue;Q(1+(hq*7)%13,1+(hq*3)%13,1,1,hq&1?'#3a3a48':'#2a2a34')}}
+      if(h0%3===0){const L=-7,Rr=7,a=L+(h0>>>4)%4,w=Math.min(Rr-a,5+(h0>>>7)%6),c=3+(h0>>>11)%9;Q(a+8,c,w,2,'#16111a');Q(a+8,c,w,1,'#2a2228');Q(a+8+w-1,c,1,2,'#3a2420')}
+      if(h0%5===1){const c=2+(h0>>>13)%6,a=2+(h0>>>9)%10;Q(a,c,2,Math.min(6,14-c),'#1a1418');Q(a,c,1,Math.min(6,14-c),'#2e262e')}
+      {const gl=Math.max(0,1-age/25),ne=gl>0?3:h0%5<2?1+(h0>>>20)%2:0;/* fresh: embers all over; then it keeps smouldering for good, a slow-pulsing ember here and there */for(let q=0;q<ne;q++){const pl=Math.sin(t*(gl>0?3+q:.9+q*.4)+h0%9+q*2);if(pl>.3-gl*.4||(gl<=0&&pl>-.4))Q(2+((h0>>>(q*5))%12),2+((h0>>>(q*5+3))%11),1,1,gl>.5||pl>.8?'#ff8a3a':pl>.2?'#c0522a':'#7a2e1c')}}continue}
     if(b.p==='wreck'){P2(-7,-1,9,2,'#2a2230');P2(-7,-1,9,1,'#3b3045');P2(-1,3,7,2,'#221b27');P2(3,-5,2,7,'#2a2230');P2(-4,4,2,2,'#140f18');continue}
     {if(!b.px)b.px=boneSprite(b);const C=[0,BN,BL,BD,'rgba(4,4,12,.5)','#5c6079'];for(const[x,y,c]of b.px){ctx.fillStyle=C[c];ctx.fillRect(cx+(b.fx>0?x:-x-1)*u,cy+y*u,u,u)}}}}
 function boneSprite(b){const S=new Map(),R=(a,c)=>a+Math.random()*(c-a),pk=a=>a[Math.random()*a.length|0],T=6.2832,
@@ -3829,7 +3850,7 @@ function drawRailTile(i,j,only){const e=Math.max(1,Math.round(TS/16)),k=i+j*W;if
      if(!only&&S)rail(x,y+TS-e,x+TS,y+TS-e);if(Nn)rail(x,y+e,x+TS,y+e);if(Wn)rail(x+e,y,x+e,y+TS);if(En)rail(x+TS-e,y,x+TS-e,y+TS)}
 // ---------- columns & floor supports (authored levels): one per L1C entry, drawn once at its south-west tile. Styled per room,
 // shaded per light (each strip faces its own way, so the side toward a flame or the torch is bright and the far side falls dark), top fades out.
-const SUPW={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.74,pier:.74};
+const COL_FADE=1.4;const SUPW={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.74,pier:.74};
 function supportBehind(S){return P.y<S.y+.2&&P.y>=S.y+S.s-(S.hv||S.h)-1.2&&Math.abs(P.x-(S.x+S.s/2))<S.s/2+.9}
 // stone columns wear the wall's palette and its age: colours pulled onto the wall stone, texel speckle like the walls and floors, chipped
 // patches, damp grime rising from the floor, stains, hairline cracks and nicked edges. Works on the baked canvas in device pixels (t = one texel).
@@ -3947,7 +3968,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
    // the added light only where there's stone
    lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='destination-in';lg.drawImage(oc,0,0,cwp,chp,0,0,cwp,chp);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.drawImage(lt,0,0,cwp,chp,0,0,cwp,chp);g.setTransform(k,0,0,k,0,0);g.globalCompositeOperation='source-over'}
   // ---- the top fades out (stepped, like the rest of the pixel light), so the cap is never seen
-  if(!S.hv){g.globalCompositeOperation='destination-out';const fz=H2*.45;for(let y=0;y<fz;y+=u*2){g.fillStyle=`rgba(0,0,0,${Math.min(1,1-(y+u)/fz).toFixed(3)})`;g.fillRect(0,y,cw,u*2)}}
+  if(!S.hv){g.globalCompositeOperation='destination-out';const fz=S.fz?S.fz*TS:H2*.45;for(let y=0;y<fz;y+=u*2){g.fillStyle=`rgba(0,0,0,${Math.min(1,1-(y+u)/fz).toFixed(3)})`;g.fillRect(0,y,cw,u*2)}}
   // ---- standing behind it: the stone thins out round you in the same dither as the walls
   if(supportBehind(S)){if(!draw.dpats){draw.dpats=[.25,.5,.75].map(d=>{const c=document.createElement('canvas');c.width=c.height=4;const q2=c.getContext('2d');q2.fillStyle='#000';for(let q=0;q<16;q++)if(BAY[q]<d*16)q2.fillRect(q%4,q>>2,1,1);return c})}
     const pats=draw.dpats.map(c=>{const p=g.createPattern(c,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,0,0]))}catch(e){}return p}),hx=X(P.x)-x0,hy=Y(P.y)-TS*.7-y0,R0=TS*1.9;
@@ -4409,6 +4430,16 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     if(face&&decoOf&&decoOf[k]>=0&&decoOf[k+1]!==decoOf[k])drawDeco(decor[decoOf[k]],i,x,top,yb);// at its last tile: the faces under it are all drawn
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
     ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore();if(balRail&&balRail[k]){const sv=ctx;if(wallMain)ctx=wallMain;drawBalRail(i,j);ctx=sv}}}depthDrawRows(jE+1,1e9)}
+/* the chapel's south windows. The south wall is cut low (you see over it), so the windows themselves never show: only the moon outside
+   casting the glass's colours a few tiles in across the floor, faint, tells you they are there. */
+const SWC=[[24,32,68],[22,40,40],[48,24,40],[38,28,60],[60,50,30]];
+function drawSWinPools(i0,i1,j0,j1){if(!swins||!swins.length)return;const u=Math.max(1,Math.round(TS/16));
+  for(const d of swins){if(d.x>i1+1||d.x+d.w<i0-1||d.y<j0-1||d.y-4>j1+1)continue;
+    if(!d.pool||d.pu!==u){/* built once: the glass's colours, skewed a little by the moon's angle, fading inward, with the leads' shadows */const PW=d.w*16,c=document.createElement('canvas');c.width=PW*u;c.height=48*u;const g=c.getContext('2d');
+      for(let b=0;b<48;b++)for(let a=0;a<64;a++){const f=1-b/48,ga=a-b*.25;if(ga<3||ga>=PW-3)continue;const da=ga+b*.75,db=ga-b*.75,P=10,ma=((da%P)+P)%P,mb=((db%P)+P)%P;if(ma<1.2||mb<1.2)continue;
+        const q=SWC[(Math.floor(da/P)+Math.floor(db/P)+99)%SWC.length];g.fillStyle=`rgba(${q[0]*2|0},${q[1]*2|0},${q[2]*2|0},${(.45*f*f).toFixed(3)})`;g.fillRect(a*u,(47-b)*u,u,u)}
+      d.pool=c;d.pu=u}
+    const lf=daisLift?daisLift[Math.floor(d.x+2)+(d.y-1)*W]||0:0;ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(d.pool,Math.round(X(d.x)),Math.round(Y(d.y)-48*u-lf*TS));ctx.restore()}}
 /* the balcony's stone railing: the grand stair's balustrade (one look for both) standing on a low curb along the balcony's edge; a newel at each corner and end */
 function drawBalRail(i,j){const k=i+j*W,e0=wallH[k]||.25,n=balRail[k-W],s2=balRail[k+W],w=balRail[k-1],e=balRail[k+1],c=j+.5,m=i+.5;
   if(w||e)drawRail([[w?i:m,c,e0],[m,c,e0],[e?i+1:m,c,e0]],false);if(n||s2)drawRail([[m,n?j:c,e0],[m,c,e0],[m,s2?j+1:c,e0]],false);
