@@ -179,6 +179,19 @@ Fifteen bug types are in the game. The sprite sheet lives on the Bug Wizard Best
 | Skull beetle | Big | Waist-high, ~1.3 m long | Telegraphs a line, then strikes along it |
 | Bombardier | Big | Waist-high, ~1 m long | Sprays a cone of toxic fumes |
 
+### Enemy readability
+
+- **Health bars:** a normal enemy (rhino beetle, centipede, spider, bombardier) shows no bar until it has taken damage. Queens and bosses always show theirs.
+- **Charge warning (rhino beetle):** a red lane over every tile of the charge, solid along the run. It thins out in an ordered dither across the last tile it will reach, so you can read where the charge stops, and its long edges dither out too.
+- **Bugs in grass:** an enemy in tall grass is drawn in depth like the player, never pasted on top of the grass. The grass on and just in front of it lies down and leans away, and tall plants bend aside, so its back shows.
+- **Courtyard lineup:** only bugs that read outdoors: moths in the air and roaming rhino beetles (up to 2 near you). Small crawlers stay indoors; they vanish in the grass.
+
+### Courtyard atmosphere
+
+- Wind: a steady breeze plus frequent hard gusts (a calm of about 4–12 s, then a gust that holds a few seconds). Leaves and a few faint spores drift across the air and race in a gust; gusts lift fallen leaves.
+- Mist pools in the hollows, thickest in the deepest, and swirls slowly, faster in a gust.
+- Each tree throws a dark, dappled canopy shade on the grass around its trunk. No god rays or moonbeams.
+
 Fleas exist in the code but are switched off.
 
 ## Game structure
