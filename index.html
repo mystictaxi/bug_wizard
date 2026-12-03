@@ -1896,10 +1896,10 @@ const st={mode:'',goal:null,field:null,fkey:'',fT:-9,stuckT:0,last:[0,0],odir:1,
 const log=m=>{st.evt.push(`${E.t.toFixed(0)}s ${m}`)};window.BOTLOG=st.evt;
 const D=(a,b,c,d)=>Math.hypot(a-c,b-d);
 // ---- path field (Dijkstra with tile costs; respects level steps) ----
-function field(tx,ty){const W=E.W,H=E.H,N=W*H,f=new Float32Array(N).fill(1e9),q=[[0,tx+ty*W]];f[tx+ty*W]=0;
+function field(tx,ty){const W=E.W,H=E.H,N=W*H,f=new Float32Array(N).fill(1e9),q=[[0,tx+ty*W]];f[tx+ty*W]=0;const cb=typeof cartBlock==='function'?cartBlock():null;
   const cost=k=>1+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0);
   while(q.length){let bi=0;for(let i=1;i<q.length;i++)if(q[i][0]<q[bi][0])bi=i;const[d,k]=q[bi];q[bi]=q[q.length-1];q.pop();if(d>f[k])continue;const x=k%W,y=(k/W)|0;
-    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;q.push([nd,j])}}}
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(E.isSolid(nx,ny))continue;if(cb&&nx+.5>cb[0]&&nx+.5<cb[2]&&ny+.5>cb[1]&&ny+.5<cb[3]&&(Math.abs(nx-Math.floor(E.P.x))>1||Math.abs(ny-Math.floor(E.P.y))>1))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;q.push([nd,j])}}}
   return f}
 // cheaper BFS for big queries (distance only)
 function bfs(tx,ty,maxD){const W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),q=new Int32Array(W*H);let h=0,tl=0;const s=tx+ty*W;f[s]=0;q[tl++]=s;
@@ -1907,13 +1907,13 @@ function bfs(tx,ty,maxD){const W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),q=new
 function goTo(x,y,tol=.5){const P=E.P,W=E.W,key=Math.floor(x)+','+Math.floor(y);
   if(key!==st.fkey||E.t-st.fT>2.5){st.fkey=key;st.fT=E.t;st.field=field(Math.floor(x),Math.floor(y))}
   if(D(x,y,P.x,P.y)<tol)return[0,0];const f=st.field,px=Math.floor(P.x),py=Math.floor(P.y),k0=px+py*W;
-  if(f[k0]>=1e8){st.mode+='?';return[0,0]}
+  if(f[k0]>=1e8){st.mode+='?';(st.bad||(st.bad={}))[key]=E.t;return[0,0]}
   if(f[k0]<=1.5){const dx=x-P.x,dy=y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
   let best=null,bv=f[k0];
   for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=px+a,ny=py+b,n=nx+ny*W,v=f[n]+(a&&b?.4:0);if(E.lvl&&!E.canStep(k0,n))continue;if(a&&b&&E.lvl&&(!E.canStep(k0,px+a+py*W)||!E.canStep(k0,px+(py+b)*W)))continue;if(v<bv&&!(a&&b&&(E.isSolid(px+a,py)||E.isSolid(px,py+b)))){bv=v;best=[nx+.5,ny+.5]}}
   if(!best){const dx=x-P.x,dy=y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
   const dx=best[0]-P.x,dy=best[1]-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
-function reach(x,y){const P=E.P,k0=Math.floor(P.x)+Math.floor(P.y)*E.W;if(st.pk!==k0||E.t-st.pT>1.5){st.pk=k0;st.pT=E.t;st.pf=bfs(Math.floor(P.x),Math.floor(P.y),600)}const tx=Math.floor(x),ty=Math.floor(y);if(st.pf[tx+ty*E.W]<1e8)return true;
+function reach(x,y){if(st.bad){const b=st.bad[Math.floor(x)+','+Math.floor(y)];if(b&&E.t-b<15)return false}const P=E.P,k0=Math.floor(P.x)+Math.floor(P.y)*E.W;if(st.pk!==k0||E.t-st.pT>1.5){st.pk=k0;st.pT=E.t;st.pf=bfs(Math.floor(P.x),Math.floor(P.y),600)}const tx=Math.floor(x),ty=Math.floor(y);if(st.pf[tx+ty*E.W]<1e8)return true;
   // a bug standing on furniture/next to a wall still counts if a neighbour tile is reachable
   for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]])if(st.pf[tx+a+(ty+c)*E.W]<1e8)return true;return false}
 const pd=(x,y)=>{reach(x,y);const v=st.pf[Math.floor(x)+Math.floor(y)*E.W];return v<1e8?v:D(x,y,E.P.x,E.P.y)+60};
@@ -1964,6 +1964,80 @@ function bombCover(cv){const P=E.P;st.mode='search';let tx=null,td=1e9;
   for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(E.isSolid(x,y)||!(st.pf&&st.pf[x+y*E.W]<1e8))continue;const d=D(x+.5,y+.5,P.x,P.y);if(d<td){td=d;tx=[x+.5,y+.5]}}
   if(!tx)return[0,0];if(td<.75){if(E.setBurn&&P.fuel>20){const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2;P.aim=Math.atan2(cy-P.y,cx-P.x);E.setBurn(true);st.commit={cv,until:E.t+7};if(!cv.burnLog){cv.burnLog=1;log(`burning a ${cv.f===12?'bed':cv.f===13?'table':'rug'}${cv.nest?' - crack!':''}`)}if(cv.tiles.some(k=>E.fburn[k]>0)){st.watch={cv,until:E.t+6};st.commit=null;cv.tried=E.t}return[0,0]}if(E.charges>0&&!E.bombs.length){E.dropBomb();st.bombT=E.t;cv.tried=E.t;st.watch={cv,until:E.t+6};log(`bombed a ${cv.f===12?'bed':cv.f===13?'table':'rug'}${cv.nest?' - crack!':''}`)}else if(E.charges<=0)st.retreat=true;return[0,0]}
   return goTo(tx[0],tx[1],.3)}
+// ---- supply cart (#cart): push it near the next zone (by a fireplace when there is one), refill, bank and buy at it, rebuild it when busted ----
+const CM=()=>E.CARTM&&E.CART,cartOK=()=>CM()&&E.CART.state==='ok';
+const BUY=['armor','reach','armor','width','cart','dmg','armor'];
+let CARRYL=30;try{CARRYL=E.ev('CARRY')}catch(e){}
+function cartStand(){const c=E.CART,P=E.P;let best=null,bd=1e9;for(const[a,b]of[[0,1.05],[0,-1.05],[1.12,0],[-1.12,0],[.85,.85],[-.85,.85],[.85,-.85],[-.85,-.85]]){const x=c.x+a,y=c.y+b;if(E.isSolid(Math.floor(x),Math.floor(y)))continue;const d=D(x,y,P.x,P.y);if(d<bd){bd=d;best=[x,y]}}return best||[c.x,c.y+1]}
+const supXY=()=>cartOK()?cartStand():[E.SX,E.SY];
+const atSup=()=>CM()?E.cartNear():D(E.P.x,E.P.y,E.SX,E.SY)<1.2;
+const cartBlock=()=>{if(!cartOK()||E.CART.held)return null;const[x0,y0,x1,y1]=E.cartBox(E.CART.x,E.CART.y,E.CART.f);return[x0,y0,x1,y1]};
+// the next thing on the shopping list (null when all bought)
+function nextBuy(){const U=E.UP;let a=0;for(const id of BUY){if(id==='armor'){a++;if(U.armor<a)return id}else if(!U[id])return id}return null}
+function wantShop(){if(!cartOK())return false;const it=E.cartItems(),nb=nextBuy(),i=nb&&it.find(q=>q.id===nb),mk=it.find(q=>q.id==='mask');
+  return !!(i&&i.ok)||!!(mk&&mk.ok)||E.carryN()>=CARRYL*.8||(E.charges<3&&it.find(q=>q.id==='bomb').ok&&(!i||E.CART.bank.s+E.P.carry.s>=i.s+3))}
+// at the cart: one purchase per tick, in order; spare salvage into bombs; bank a heavy load
+function shop(){const it=E.cartItems(),nb=nextBuy(),i=nb&&it.find(q=>q.id===nb);
+  const mk=it.find(q=>q.id==='mask');if(mk&&mk.ok&&E.cartDo('mask')){log('built the mask filter');return true}
+  if(i&&i.ok&&E.cartDo(nb)){log(`bought ${i.label} (${i.c}c ${i.s}s)`);return true}
+  const bm=it.find(q=>q.id==='bomb'),av=E.CART.bank.s+E.P.carry.s,keep=i?i.s:0;if(bm.ok&&E.charges<(nb?4:8)&&av-3>=keep&&E.cartDo('bomb')){log(`built a bomb (${E.charges})`);return true}
+  if(E.carryN()>=CARRYL*.8&&E.cartDo('bank')){log(`banked (bank ${E.CART.bank.c}c ${E.CART.bank.s}s)`);return true}
+  return false}
+// a field the cart itself can follow: tiles where it fits, walls kept at arm's length
+function cartField(tx,ty){const W=E.W,H=E.H,N=W*H,f=new Float32Array(N).fill(1e9),ok=new Int8Array(N).fill(-1);
+  const pass=k=>{if(ok[k]<0){const x=k%W,y=(k/W)|0;ok[k]=E.cartFits(x+.5,y+.5,0)||E.cartFits(x+.5,y+.5,1)?1:0}return ok[k]};
+  const pen=k=>{const x=k%W,y=(k/W)|0;let n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(E.isSolid(x+a,y+b))n++;return n?2.5:0};
+  const bk=[];const push=(d,k)=>{const i=Math.floor(d*2);(bk[i]||(bk[i]=[])).push(k)};const s=tx+ty*W;f[s]=0;push(0,s);
+  for(let i=0;i<bk.length;i++){const B=bk[i];if(!B)continue;for(let j=0;j<B.length;j++){const k=B[j];if(Math.floor(f[k]*2)!==i)continue;const x=k%W,y=(k/W)|0;
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+a,ny=y+b;if(nx<1||ny<1||nx>=W-1||ny>=H-1)continue;const n=nx+ny*W;if(!pass(n))continue;if(a&&b&&(!pass(x+a+y*W)||!pass(x+(y+b)*W)))continue;
+      const nd=f[k]+(a&&b?1.41:1)+pen(n);if(nd<f[n]){f[n]=nd;push(nd,n)}}}}
+  return f}
+function fieldStep(f,x,y){const W=E.W,px=Math.floor(x),py=Math.floor(y);let bv=f[px+py*W],best=null;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const v=f[px+a+(py+b)*W];if(v<bv){bv=v;best=[px+a+.5,py+b+.5]}}
+  if(!best)return null;const dx=best[0]-x,dy=best[1]-y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
+// push the cart to (x,y); returns an input, or null once it's there (or the push is given up)
+function pushTo(x,y){const c=E.CART,P=E.P,dir=[[1,0],[0,1],[-1,0],[0,-1]][c.f];
+  if(D(c.x,c.y,x,y)<1.3){if(c.held){E.cartLetGo();log(`cart parked (${c.x.toFixed(0)},${c.y.toFixed(0)})`)}return null}
+  const pk=st.push||(st.push={x,y,f:null,best:1e9,bestT:E.t,fails:0,ft:0,last:E.t,acc:0});
+  if(pk.x!==x||pk.y!==y){Object.assign(pk,{x,y,f:null,best:1e9,bestT:E.t,fails:0,acc:0})}
+  // only time spent at the cart counts toward giving up (pickups and fights in between don't)
+  {const gap=E.t-pk.last;pk.last=E.t;if(gap>.5)pk.bestT+=gap;else pk.acc+=gap}
+  if(!pk.f||E.t-pk.ft>20){pk.f=cartField(Math.floor(x),Math.floor(y));pk.ft=E.t}
+  const dc=pk.f[Math.floor(c.x)+Math.floor(c.y)*E.W];if(dc<pk.best-.5){pk.best=dc;pk.bestT=E.t}
+  if(E.t-pk.bestT>6||pk.acc>90){if(c.held)E.cartLetGo();pk.fails++;pk.bestT=E.t;if(pk.fails>=3||pk.acc>90){log(`cart stuck: parked where it is (${c.x.toFixed(0)},${c.y.toFixed(0)})`);st.parkDone=st.park;return null}}
+  if(!c.held){const hx=c.x-dir[0]*1.22,hy=c.y-dir[1]*1.22;if(E.isSolid(Math.floor(hx),Math.floor(hy))){log('cart handle against a wall: parked');st.parkDone=st.park;return null}
+    if(D(hx,hy,P.x,P.y)<.42){st.mode='cart-grab';st.pushing=true;return dir}st.mode='cart-handle';return goTo(hx,hy,.3)}
+  st.mode='cart-push';st.pushing=true;let v=fieldStep(pk.f,c.x,c.y);if(!v){const dx=x-c.x,dy=y-c.y,l=Math.hypot(dx,dy)||1;v=[dx/l,dy/l]}
+  // never ask it to turn back on itself: it can't pivot past ~150 degrees
+  const a=Math.atan2(c.y-P.y,c.x-P.x),w=Math.atan2(v[1],v[0]);let d=w-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;if(Math.abs(d)>2.3){const s=a+Math.sign(d)*1.2;v=[Math.cos(s),Math.sin(s)]}
+  return v}
+// where to keep the cart for zone n: by a fireplace near it if one has room, else 8-12 steps from the crack on the way in
+function openNear(x,y){let b=[Math.floor(x),Math.floor(y)],bd=1e9;for(let yy=Math.floor(y)-4;yy<=y+4;yy++)for(let xx=Math.floor(x)-4;xx<=x+4;xx++){if(E.isSolid(xx,yy))continue;const d=D(xx+.5,yy+.5,x,y);if(d<bd){bd=d;b=[xx,yy]}}return b}
+function parkFor(n){if(st.park&&st.park.n===n)return st.park;const W=E.W,o=openNear(n.fx,n.fy),f=bfs(o[0],o[1],40),c=E.CART;let best=null,bs=1e9;
+  const fits=(x,y)=>E.cartFits(x+.5,y+.5,0)||E.cartFits(x+.5,y+.5,1);
+  for(const h of E.hearths){const hk=Math.floor(h.x)+Math.floor(h.y+1)*W;if(!(f[hk]<26))continue;for(let b=1;b<=3;b++)for(let a=-2;a<=2;a++){const x=Math.floor(h.x)+a,y=h.ty+1+b;if(!fits(x,y)||f[x+y*W]>=1e8)continue;const s=f[hk]*.5+Math.abs(a)+b;if(s<bs){bs=s;best={x:x+.5,y:y+.5,h}}}}
+  if(!best){const cf=bfs(Math.floor(c.x),Math.floor(c.y),400);for(let k=0;k<W*E.H;k++){if(f[k]<8||f[k]>12)continue;const x=k%W,y=(k/W)|0;if(!fits(x,y))continue;const s=cf[k];if(s<bs){bs=s;best={x:x+.5,y:y+.5,h:null}}}}
+  st.park=best?Object.assign(best,{n}):{n,x:c.x,y:c.y,h:null};if(best)log(`cart: parking for the next zone ${best.h?'by a fireplace':'near its door'} (${best.x.toFixed(0)},${best.y.toFixed(0)})`);return st.park}
+// light the fireplace by the cart: stand in front, flame into it
+function lightAt(h){const P=E.P,sx=h.x,sy=h.ty+2.2;if(D(sx,sy,P.x,P.y)>.5)return goTo(sx,sy,.4);P.aim=-Math.PI/2;window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}
+// busted: burn the webs off the parts, kill the guards, carry each back to the wreck
+function rebuild(){const P=E.P,c=E.CART;if(P.part){st.mode='cart-rebuild';return goTo(c.wreck.x,c.wreck.y,1.1)}
+  const ps=E.drops.filter(d=>d.kind==='part'&&d.life>0).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y)),d=ps[0];if(!d)return null;
+  if(d.web>0){st.mode='cart-web';if(P.fuel<8)return goTo(d.x,d.y,.2);if(D(d.x,d.y,P.x,P.y)<1.9){P.aim=Math.atan2(d.y-P.y,d.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}return goTo(d.x,d.y,1.6)}
+  const g=d.guard&&d.guard.filter(q=>!q.dead).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
+  if(g){st.mode='cart-guards';const e=D(g.x,g.y,P.x,P.y);if(e<E.flameR()*.8&&E.losClear(P.x,P.y,g.x,g.y)){P.aim=Math.atan2(g.y-P.y,g.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return e<1.3?steer(P.x-g.x,P.y-g.y):[0,0]}return goTo(g.x,g.y,1)}
+  st.mode='cart-part';return goTo(d.x,d.y,.25)}
+// between zones with the cart: get the pack back, shop, move the cart up, light its fire
+function cartBetween(){const P=E.P,c=E.CART;
+  {const pk=E.drops.find(d=>d.kind==='pack'&&d.life>0&&reach(d.x,d.y));if(pk){if(st.mode!=='pack')log(`fetching the dropped pack (${pk.c}c ${pk.s}s)`);st.mode='pack';return goTo(pk.x,pk.y,.2)}}
+  if(c.state==='busted'){if(!st.bustLog){st.bustLog=1;log('cart busted: rebuilding')}return rebuild()}st.bustLog=0;
+  const shopNow=wantShop();if(shopNow||st.shopping){if(!E.cartNear()){st.mode='cart-shop';const s=cartStand();return goTo(s[0],s[1],.3)}st.shopping=true;st.mode='shop';if(shop())return[0,0];st.shopping=false}
+  // the next zone (harness knows the cracks); with the wings clear, the great hall
+  let n=st.park&&st.park.n.state==='dormant'&&!st.park.n.bossOnly?st.park.n:null,nd=1e9;if(!n)for(const q of E.nests){if(q.state!=='dormant'||q.bossOnly)continue;const d=D(q.fx,q.fy,c.x,c.y);if(d<nd){nd=d;n=q}}
+  if(!n&&E.BF&&E.BF.n&&E.BF.n.state!=='dead')n=E.BF.n;if(!n)return null;
+  const pk=parkFor(n);if(st.parkDone===pk)return st.lit===pk||!pk.h||pk.h.lit||D(c.x,c.y,pk.h.x,pk.h.y)>5?null:litStep(pk);
+  if(D(c.x,c.y,pk.x,pk.y)<1.3){if(c.held){E.cartLetGo();return[0,0]}st.parkDone=pk;return null}
+  const v=pushTo(pk.x,pk.y);if(v)return v;return null}
+function litStep(pk){const h=pk.h;if(h.lit){st.lit=pk;return null}if(st.litFor!==pk){st.litFor=pk;st.litT=E.t+12;log('lighting the fireplace by the cart')}if(E.t>st.litT){st.lit=pk;return null}st.mode='light';return lightAt(h)}
 // ---- main decision ----
 // ---- courtyard tour: walk to each prop (trees, statues, rocks, bushes, columns), look at it a moment, move on ----
 function cyTour(dt){const P=E.P,CY=window.__CY,G=CY.gard();if(!st.cy){const o=[],add=(k,x,y,w,d)=>o.push({k,cx:x+w/2,cy:y+d/2,r:Math.max(w,d)/2});
@@ -1986,11 +2060,12 @@ function cyTour(dt){const P=E.P,CY=window.__CY,G=CY.gard();if(!st.cy){const o=[]
   st.mode=`walk · ${ob.k} ${T.i%T.ord.length+1}/${T.ord.length}`;
   if(D(ob.at[0],ob.at[1],P.x,P.y)<.45||E.t-T.goT>25){T.dwell=2.2+Math.random()*1.3;return want0([0,0])}
   const v=goTo(ob.at[0],ob.at[1],.4);return want0([v[0]*.55,v[1]*.55])}
+function bossReady(){if(!E.UP.mask||E.nests.some(n=>!n.bossOnly&&n.state!=='dead'))return false;if(E.BF.state!=='quiet'||E.BF.sealed)return true;return !wantShop()&&(!cartOK()||(st.parkDone&&st.parkDone.n===E.BF.n))}
 const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;
   if(window.__CY&&window.__CY.gard())return cyTour(dt);
   if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];
-  const want=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;return v};
+  const want=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;if(CM()&&E.CART.held&&!st.pushing)E.cartLetGo();return v};st.pushing=false;
   if(E.bombs.length&&E.t-st.bombT>.12)E.detonate();
   if(st.nudge>0){st.nudge-=dt;return st.nudgeV}
   // stuck: no real progress over a few seconds while trying to move (catches jittering on stairs/rails too)
@@ -2000,7 +2075,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   {const dg=dodge();if(dg)return want(dg)}
   // ---- boss test: wake it with a sac, wait at a chandelier's bracket, drop it on the body, finish the bare flesh, burn sacs when the millipedes turn
   // in Level 1 this takes over once the four wings are clear and the hall doors have opened
-  if(E.BF&&(E.BOSSM||(E.BF.open&&!E.BF.openT))){const BF=E.BF,sacs=BF.sacs.filter(q=>!q.gone),c=E.cents.find(q=>q.queen&&!q.dead);
+  if(E.BF&&(E.BOSSM||(E.CARTM?bossReady():(E.BF.open&&!E.BF.openT)))){const BF=E.BF,sacs=BF.sacs.filter(q=>!q.gone),c=E.cents.find(q=>q.queen&&!q.dead);
     const burnAt=(x,y,r)=>{if(D(x,y,P.x,P.y)<(r||2)){P.aim=Math.atan2(y-P.y,x-P.x);E.setBurn(true);return[0,0]}return goTo(x,y,(r||2)-.4)};
     const near=(arr)=>{let b=null,bd=1e9;for(const q of arr){const d=D(q.x,q.y,P.x,P.y);if(d<bd){bd=d;b=q}}return b};
     if(BF.state==='quiet'&&sacs.length){if(st.mode!=='boss-wake')log('burning a sac to wake it');st.mode='boss-wake';return want(burnAt(sacs[0].x,sacs[0].y))}
@@ -2056,6 +2131,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       if(!goal){const a=Math.atan2(P.y-h.y,P.x-h.x);goal=[P.x+Math.cos(a)*3,P.y+Math.sin(a)*3]}
       st.mode=danger(P.x,P.y)>20?'boss-evade':'boss-wait';return want(safeMove(goal[0],goal[1],1.2))}
     else if(BF.state==='fight'&&sacs.length&&BF.mode==='attack'){const sc=near(sacs);if(sc){st.mode='boss-sac';return want(burnAt(sc.x,sc.y))}}}
+  if(CM()){const k=E.drops.find(d=>d.kind==='key'&&d.life>0);if(k){if(st.mode!=='key')log('the key: picking it up');st.mode='key';return want(goTo(k.x,k.y,.2))}
+    if(P.key&&E.GATE&&E.GATE.gd){const d=E.GATE.gd,x=d.horiz?d.x+d.w/2:d.x+.5,y=d.horiz?d.y+1.3:d.y+d.w/2;if(st.mode!=='garden')log('taking the key to the garden doors');st.mode='garden';return want(goTo(x,y,.3))}}
   const B=bugs(),act=E.nests.filter(n=>n.state==='active'),hpF=P.hp/P.max;
   if(act[0]!==st.lastAct){if(act[0])log(`zone woke (${act[0].key}${act[0].isQueen?', big one':''})`);st.lastAct=act[0]}
   // rainbow bugs: a full heal (hp and armor). Worth a detour whenever hurt at all, even mid-fight or on the way to restock
@@ -2067,10 +2144,11 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   const broke=P.fuel<(act.length?6:30)||(P.armor<=0&&hpF<(act.length?.45:.75))||(!act.length&&E.charges<2&&P.fuel<70);
   // boss test: the hall is shut, there's no going back to restock
   if(E.BOSSM||(E.BF&&E.BF.sealed)){st.retreat=false}else if(broke&&!st.retreat){st.retreat=true;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
-  if(st.retreat){if(D(P.x,P.y,E.SX,E.SY)<1.2&&P.fuel>=99&&P.armor>=P.amax-.01){st.retreat=false;log('refilled')}else{st.mode='supply';
+  if(st.retreat&&CM()&&E.CART.state==='busted'){const v=rebuild();if(v)return want(v)}
+  if(st.retreat){if(atSup()&&P.fuel>=99&&P.armor>=P.amax-.01){st.retreat=false;log('refilled')}else{st.mode='supply';
       // still burn things on the way; flee bugs that are on top of you
       let vx=0,vy=0,n=0;for(const b of B){const e=D(b.x,b.y,P.x,P.y);if(e<1.2){vx+=(P.x-b.x)/e;vy+=(P.y-b.y)/e;n++}}
-      const g=goTo(E.SX,E.SY,.6);if(n>=3)return want(steer(g[0]+vx*.6,g[1]+vy*.6));return want(g)}}
+      const sx=supXY(),g=goTo(sx[0],sx[1],CM()?.3:.6);if(n>=3)return want(steer(g[0]+vx*.6,g[1]+vy*.6));return want(g)}}
   if(act.length)return want(fight(act[0],B));
   // watch the bomb do its work: stand back until the cover is gone
   if(st.watch){const w=st.watch,cv=w.cv;if(cv.gone||E.t>w.until){if(cv.gone&&cv.nest&&!st.watchLog){}st.watch=null}else{st.mode='watch';const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2,d=D(cx,cy,P.x,P.y);if(d<2.6){const g=steer(P.x-cx,P.y-cy+.4);return want(g)}return want([0,0])}}
@@ -2079,7 +2157,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       const val=n+big*4,dk=D(ch.bx,ch.by,P.x,P.y);if(val>=4&&dk<9&&reach(ch.bx,ch.by)&&val-dk*.3>bs){bs=val-dk*.3;best=ch}}
     if(best){if(st.mode!=='chand')log('dropping a chandelier on a crowd');st.mode='chand';if(D(best.bx,best.by,P.x,P.y)<2.2&&D(P.x,P.y,best.x,best.y)>2.6){P.aim=Math.atan2(best.by-P.y,best.bx-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want([0,0])}return want(goTo(best.bx,best.by,1.6))}}
   // pickups nearby
-  {let best=null,bd=O.pickR??14;const take=d=>d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
+  {let best=null,bd=O.pickR??14;const take=d=>d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
     for(const d of E.drops){if(!take(d)||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
     if(best){st.mode='pickup';return want(goTo(best.x,best.y,.3))}}
   // stray bugs right on us: deal with them
@@ -2090,8 +2168,9 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(h){st.mode='survivor';return want(goTo(h.x,h.y,1))}
     if(fol.length&&!(st.escNo>E.t)){const d=D(P.x,P.y,E.EX,E.EY);if(st.escBest==null||d<st.escBest-1){st.escBest=d;st.escT=E.t}if(E.t-st.escT>45){st.escNo=E.t+90;st.escBest=null;log('escort stuck, moving on')}else{st.mode='escort';return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
   {const pr=E.nests.find(n=>n.pendingReveal);if(pr&&reach(pr.fx,pr.fy)){st.mode='reveal';return want(goTo(pr.fx,pr.fy+2,1.5))}}
+  if(CM()){const v=cartBetween();if(v)return want(v)}
   // top up before waking the next zone
-  if(P.fuel<55||P.armor<P.amax*.4||E.charges<1){if(!st.retreat){st.retreat=true;log(`between zones: refill (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, bombs ${E.charges})`)}return want(goTo(E.SX,E.SY,.6))}
+  if(P.fuel<55||P.armor<P.amax*.4||E.charges<1){if(!st.retreat){st.retreat=true;log(`between zones: refill (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, bombs ${E.charges})`)}const sx=supXY();return want(goTo(sx[0],sx[1],CM()?.3:.6))}
   // next zone: nearest dormant crack (test harness knows where they are)
   if(E.nests.some(n=>n.state==='dormant')){
     // search: bomb big objects until a crack turns up; favour ones bugs were just seen crawling out of
@@ -2100,7 +2179,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(st.commit&&!st.commit.cv.gone&&E.t<st.commit.until&&!st.commit.cv.tiles.some(k=>E.fburn[k]>0))best=st.commit.cv;else if(st.commit&&E.t>=st.commit.until){st.commit.cv.tried=E.t;st.commit=null}
     if(best)return want(bombCover(best))}
   st.mode='idle';return want([0,0])};
-window.BOTSTAT=()=>{const P=E.P;return{t:+E.t.toFixed(0),st:E.state,cl:E.cleared,of:E.nests.length,hp:+P.hp.toFixed(1),ar:+P.armor.toFixed(1),fu:+P.fuel.toFixed(0),bombs:E.charges,sip:E.sipN,lvl:P.flame,mode:st.mode,bugs:E.mites.length,act:E.nests.filter(n=>n.state==='active').length,pts:E.score,saved:E.folk.filter(f=>f.state==='saved').length}}})()
+window.BOTDBG={st,parkFor,cartBetween,pushTo,wantShop,nextBuy};
+window.BOTSTAT=()=>{const P=E.P;return{t:+E.t.toFixed(0),st:E.state,cl:E.cleared,of:E.nests.length,hp:+P.hp.toFixed(1),ar:+P.armor.toFixed(1),fu:+P.fuel.toFixed(0),bombs:E.charges,sip:E.sipN,lvl:P.flame,mode:st.mode,bugs:E.mites.length,act:E.nests.filter(n=>n.state==='active').length,pts:E.score,saved:E.folk.filter(f=>f.state==='saved').length,...(CM()?{cart:E.CART.state,cx:+E.CART.x.toFixed(0),cy:+E.CART.y.toFixed(0),bank:E.CART.bank.c+'/'+E.CART.bank.s,carry:E.P.carry.c+'/'+E.P.carry.s,up:Object.entries(E.UP).filter(e=>e[1]).map(e=>e[0]+(e[1]>1?e[1]:'')).join(','),mp:E.P.maskParts||0,key:!!E.P.key,deaths:E.P.deaths||0,loot:JSON.stringify(E.ev('LOOTT')),sp:E.nests.map(n=>n.spawnN||0).join('/')}:{})}}})()
 
 };
 if(location.hash==='#dbg')window.WEBW=()=>WEB.walls.map(w=>[+w.x.toFixed(1),+w.y.toFixed(1)]);if(location.hash==='#dbg')window.DBG={wasps:()=>antRing(9,44,8),platN:()=>{for(let k=W;k<N;k++)if(lvl[k]===2&&!lvl[k-W]&&!solid[k-W]&&!solid[k-W-W]&&lvl[k-1]===2&&lvl[k+1]===2){P.x=k%W+.5;P.y=((k/W)|0)-.3;camX=P.x;camY=P.y;return [k%W,(k/W)|0]}return null},hearthDoor:()=>{for(const h of hearths){const c=cellOf[Math.floor(h.x)+Math.floor(h.y)*W],cy0=Math.floor(c/G)*C,cx0=(c%G)*C;const d=doors.find(q=>q.horiz&&Math.abs(q.y-cy0)<2&&q.x>cx0&&q.x<cx0+C);if(d){h.lit=true;P.x=d.x+2;P.y=h.ty+4;return[d.x,d.y,cy0,h.tx,h.ty]}}return null},hearth:(lit)=>{const h=hearths.find(q=>q.ty>5)||hearths[0];if(lit)h.lit=true;P.x=h.x;P.y=h.y+2.5;camX=P.x;camY=P.y;return [h.tx,h.ty,h.side]},mus:()=>({ch:Object.keys(MUS.ch||{}).join(','),cur:MUS.cur,on:MUS.on,prox:+MUS.prox.toFixed(2),combat:+MUS.combat.toFixed(2),st:AC&&AC.state}),zone:()=>{const n=nests[0];P.x=n.fx+1.5;P.y=n.fy;camX=P.x;camY=P.y},gen:v=>{mapSeed=v;start()},wpool:()=>{for(let k=0;k<N;k++)if(water[k]&&solid[k-W-1]===7){P.x=k%W+2;P.y=(k/W|0)+4.5;camX=P.x;camY=P.y-1;return [P.x,P.y]}return null},closet:()=>{const c=closets[0];P.x=c.a+2;P.y=c.y0+6.5;camX=P.x;camY=P.y;return c},chamber:(n=0)=>{const cs=[...Array(G*G).keys()].filter(c=>role[c]==='chamber');const c=cs[n%cs.length];P.x=(c%G)*C+11.5;P.y=Math.floor(c/G)*C+11.5;camX=P.x;camY=P.y;return c},fount:()=>{const f=fountains[0]||null;if(f){P.x=f.x;P.y=f.y+4.5;camX=P.x;camY=P.y}return f},pool:()=>{for(let k=0;k<N;k++)if(water[k]&&!fountains.length){P.x=k%W+1;P.y=(k/W|0)+1;camX=P.x;camY=P.y;return 1}},bones:()=>{const b=bones.find(b=>b.p==='sprawl');P.x=b.x+2;P.y=b.y;camX=P.x;camY=P.y},burn:()=>{for(const cl of closets)if(cl.locked)startBurn(cl.a+1+(cl.y0+3)*W)},splatter:(...a)=>splatter(...a),P:()=>P,paint:(x,y,v)=>paint(slick,x,y,v,.3),kill:()=>{for(const m of mites)if(Math.hypot(m.x-P.x,m.y-P.y)<6)killMite(m)},col:()=>{for(let k=0;k<N;k++)if(solid[k]===7)return[k%W,(k/W)|0]},cols:()=>{const o=[];for(let k=0;k<N;k++)if(solid[k]===7)o.push([k%W,(k/W)|0,wallH[k]]);return o},cam:()=>{camX=P.x;camY=P.y},spawn:()=>{const ks=['milli','milli','milli','milli','milli','milli','milli','acid'];for(let q=0;q<40;q++)spawnSmall(ks[q%8],P.x+rnd(-2.5,2.5),P.y+rnd(-2.5,2.5))},door:(h)=>{const d=doors.find(q=>!!q.horiz===!!h);P.x=d.horiz?d.x+2:d.x+2.5;P.y=d.horiz?d.y+3:d.y+2},cent:()=>{const n=nests[0];spawnBoss(n,"centipede");const c=cents[cents.length-1];if(!c)return;c.emerge=0;c.segs.forEach((s,i)=>{s.hidden=false;s.x=P.x+3-i*.95;s.y=P.y+2.2+Math.sin(i*.6)*.6;s.born=-9;s.a=0;if(i>3&&i<6)s.armor=1;if(i===7)s.flesh=true})},chasm:()=>{const c=chasms[0];if(!c)return;let best=null,bd=1e9;for(let y=c.y0;y<=c.y1;y++)for(let x=c.x0;x<=c.x1;x++){const k=x+y*W;if(solid[k])continue;const d=Math.hypot(x-(c.x0+c.x1)/2,y-(c.y0+c.y1)/2);if(d<bd){bd=d;best=[x,y]}}P.x=best[0]+.5;P.y=best[1]+.5;c.ambT=.8},plat:()=>{for(let k=0;k<N;k++)if(stair[k]&&lvl[k]===1)return[k%W,(k/W)|0]}};
@@ -2272,7 +2352,7 @@ function losClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.3)
 const onScreen=(x,y)=>{const sx=X(x),sy=Y(y);return sx>TS*.5&&sx<VW-TS*.5&&sy>TS*1.5&&sy<VH-TS*.5};
 function revealCover(cv){if(cv.gone)return;cv.gone=true;const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2;
   if(cv.nest){const n=cv.nest;n.covered=false;n.pendingReveal=true;return}
-  if(CARTM){if(cv.loot){matDrop(cx,cy,'salvage',4);if(cv.loot==='fuel'||cv.loot==='armor')drops.push({x:cx+.7,y:cy,kind:cv.loot,v:cv.loot==='fuel'?35:2,life:1e9});else if(cv.loot==='shield'&&Math.random()<.4)drops.push({x:cx+.7,y:cy,kind:'shield',life:1e9})}}else if(cv.loot){drops.push({x:cx,y:cy,kind:cv.loot,v:cv.loot==='fuel'?35:2,life:90});sfx('pickup')}else txt(cx,cy-.8,'nothing here','#8a94c8',13)}
+  if(CARTM){if(cv.loot){matDrop(cx,cy,'salvage',4);lt('decoyS',4);if(cv.loot==='fuel'||cv.loot==='armor')drops.push({x:cx+.7,y:cy,kind:cv.loot,v:cv.loot==='fuel'?35:2,life:1e9});else if(cv.loot==='shield'&&Math.random()<.4)drops.push({x:cx+.7,y:cy,kind:'shield',life:1e9})}}else if(cv.loot){drops.push({x:cx,y:cy,kind:cv.loot,v:cv.loot==='fuel'?35:2,life:90});sfx('pickup')}else txt(cx,cy-.8,'nothing here','#8a94c8',13)}
 function coverEdge(cv){for(let tr=0;tr<12;tr++){const s2=Math.floor(Math.random()*4),x=s2===0?cv.x-1:s2===1?cv.x+cv.w:cv.x+Math.floor(Math.random()*cv.w),y=s2===2?cv.y-1:s2===3?cv.y+cv.h:cv.y+Math.floor(Math.random()*cv.h);if(!isSolid(x,y))return[x+.5,y+.5]}return[cv.x+cv.w/2,cv.y+cv.h+.5]}
 // ---------- runners: long rugs laid from a room's main doorway along its axis (design bible: "Runner rule") ----------
 // One per room, from the threshold of the room's main door along the room's axis, centred on the door, a tile short of whatever stands in its way. A room with a runner gets no small rugs.
@@ -2669,7 +2749,7 @@ function onBeat(){pulse=1;
 // Upgrades are permanent (localStorage bw_up); banked loot and cleared zones survive a death but not a reload (no save system yet).
 let CARTM=false,CART=null,UP={},cartMenuOn=false;
 const CART_SPEED=.7,CARRY=30,CART_DH=1.22,CART_REACH=.95,CART_STACK=5;
-const CART_COST={armor:[[12,0],[25,5],[40,15]],flame:[[5,10],[10,20],[20,30]],cart:[10,15],bomb:3};
+const CART_COST={armor:[[36,0],[75,5],[120,15]],flame:[[15,10],[30,20],[60,30]],cart:[30,15],bomb:3};let LOOTT={};const lt=(k,v)=>{LOOTT[k]=(LOOTT[k]||0)+v};
 const CDIR=[[1,0],[0,1],[-1,0],[0,-1]],UP0={armor:0,reach:0,width:0,dmg:0,cart:0,mask:0};
 function upLoad(){UP={...UP0};try{Object.assign(UP,JSON.parse(localStorage.getItem('bw_up')||'{}'))}catch(e){}if(/(^|[#&])wipe\b/.test(location.hash)||window.WIPEUP){UP={...UP0};upSave()}}
 function upSave(){try{localStorage.setItem('bw_up',JSON.stringify(UP))}catch(e){}}
@@ -2701,7 +2781,7 @@ function endCard(){state='end';if(flameG)flameG.gain.value=0;cartMenu(false);
   setTimeout(()=>{const a=document.getElementById('abandon');if(a){a.onclick=e=>{e.preventDefault();e.stopPropagation();start(true)};a.addEventListener('pointerdown',e=>e.stopPropagation())}},0);setTimeout(()=>ov.classList.remove('hide'),900)}
 function cartInit(){upLoad();upApply();P.armor=P.amax;P.carry={c:0,s:0};charges=3;
   const[x,y]=cartSpot(L1SX,L1SY,0);CART={x,y,a:0,f:0,held:false,relT:0,idleT:0,state:'ok',bank:{c:0,s:0},roll:0,work:0,unatt:0,thiefT:0,stolen:0,bank0:0,thieves:0,warned:false,wreck:null,got:{wheel:0,frame:0}};
-  P.maskParts=0;P.key=false;P.part=null;P.deaths=0;deathT=0;{const f=document.getElementById('cartFade');if(f)f.style.opacity='0'}cartMenu(false);matSpots();gateInit();bossSnap()}
+  P.maskParts=0;P.key=false;P.part=null;P.deaths=0;deathT=0;{const f=document.getElementById('cartFade');if(f)f.style.opacity='0'}cartMenu(false);LOOTT={};matSpots();gateInit();bossSnap()}
 // any action lets go of the handles
 function cartLetGo(){const c=CART;if(!CARTM||!c||!c.held)return;c.held=false;c.relT=t+.7;c.a=c.f*Math.PI/2;c.idleT=0;sfx('thud')}
 // the player block calls this after he has moved (from px,py): the cart follows his hands, turning toward the way he pushes; blocked, he stops
@@ -2738,13 +2818,13 @@ function matPick(d,dt){if(state!=='play'||deathT>0)return;const dd=Math.hypot(d.
 // chitin off a kill: small bugs about 1 in 10 (finale waves 1 in 5), big bugs a handful
 function cartOnKill(m){if(!CARTM)return;if(m.thief&&m.thief.n>0)matDrop(m.x,m.y,m.thief.kind,m.thief.n);if(m.carry)drops.push({...m.carry,x:m.x,y:m.y,pull:0});
   if(m.thief||m.carryOnly)return;const fin=m.nest&&m.nest.script&&m.nest.bi>=m.nest.script.length;
-  if(m.r>.25)matDrop(m.x,m.y,'chitin',3+Math.floor(Math.random()*3));else if(Math.random()<(fin?.2:.1))matDrop(m.x,m.y,'chitin',1)}
-const bigDrop=(x,y)=>{if(CARTM)matDrop(x,y,'chitin',3+Math.floor(Math.random()*3))};
+  if(Math.random()<(fin?.2:.1)){matDrop(m.x,m.y,'chitin',1);lt('kill',1)}}
+const bigDrop=(x,y)=>{if(CARTM){const v=3+Math.floor(Math.random()*3);matDrop(x,y,'chitin',v);lt('big',v)}};
 // fixed salvage spots: a few in every room off the hub, tucked by walls and corners (seeded by the level)
 function matSpots(){const rs=L1R.filter(r=>r.id!=='hub'&&r.id!=='great'&&r.kind==='room'),pick=[];
   for(const r of rs){const n=r.w*r.h>200?2:1;for(let q=0,tr=0;q<n&&tr<80;tr++){const[rx,ry,rw,rh]=r.rects[0],x=rx+1+Math.floor(Math.random()*(rw-2)),y=ry+1+Math.floor(Math.random()*(rh-2)),k=x+y*W;
     if(isSolid(x,y)||furn[k]||(lvl&&lvl[k])||(stair&&stair[k])||(water&&water[k]))continue;let wall=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(isSolid(x+a,y+b))wall++;if(!wall||pick.some(p=>Math.hypot(p[0]-x,p[1]-y)<6))continue;pick.push([x,y]);q++}}
-  for(const[x,y]of pick)drops.push({x:x+.5,y:y+.5,kind:'salvage',v:3,life:1e9,mat:1,ph:Math.random()*6.283})}
+  for(const[x,y]of pick){drops.push({x:x+.5,y:y+.5,kind:'salvage',v:3,life:1e9,mat:1,ph:Math.random()*6.283});lt('spotS',3)}}
 // the cart's menu: Bank, Buy, Build, Assemble. No fanfare: a clank, a few sparks at the cart, and the change shows on you or the flame
 function cartAvail(){return{c:CART.bank.c+P.carry.c,s:CART.bank.s+P.carry.s}}
 function cartPay(c,s){const a=cartAvail();if(a.c<c||a.s<s)return false;for(const[k,v]of[['c',c],['s',s]]){let r=v;const b=Math.min(CART.bank[k],r);CART.bank[k]-=b;r-=b;P.carry[k]-=r}return true}
@@ -2839,7 +2919,7 @@ function cartStudio(x,y){CARTM=true;if(!P.carry)P.carry={c:0,s:0};CART={x,y,a:0,
 function cartStudioPin(S){const c=CART;if(!c)return;const f=cartF(S.ang*Math.PI/180);c.f=f;c.a=f*Math.PI/2;c.x=S.cx;c.y=S.cy;c.relT=1e9;c.held=false;const b=S.anim==='bust';c.state=b?'busted':'ok';c.wreck=b?{x:S.cx,y:S.cy}:null;if(S.anim==='push'&&!S.pause)c.roll+=(S.dt||1/60)*2.4;c.studioArm=S.anim==='armor'}
 // the swarm ramps by zones cleared, not by wing or time: the first zone you open is about a third of the old swarm, the fourth about triple it,
 // spread over more and bigger beats; the on-screen cap rises only a little
-const RAMP=[{b:6,k:.44,cap:120},{b:8,k:.9,cap:170},{b:10,k:1.44,cap:210},{b:12,k:2,cap:250}];
+const RAMP=[{b:6,k:.62,cap:120},{b:8,k:1.26,cap:170},{b:10,k:2,cap:210},{b:12,k:2.8,cap:250}];
 function rampScript(n,MT){const z=Math.min(3,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length),r=RAMP[z],mid=[];while(mid.length<r.b-2){const pool=MT.slice().sort(()=>Math.random()-.5);for(const m of pool)if(mid.length<r.b-2&&mid[mid.length-1]!==m)mid.push(m)}
   n.script=['swarm',...mid,'finale'];n.wk=r.k;n.cap=r.cap;n.rampZ=z}
 const zoneW=n=>CARTM&&n.wk&&n.script?n.script.length-3:ZONE_WAVES;// the beat after which a zone can close once its bugs are dead
@@ -2848,7 +2928,7 @@ const FHEAT=()=>CARTM&&UP.dmg?1.5:1;
 function keyDrop(x,y){drops.push({x,y,kind:'key',v:1,life:1e9,mat:1,ph:0})}
 // a cleared zone pays: a big guaranteed haul of upgrade materials (enough to push you past your carry limit), a mask part, and whatever the thieves stashed by this crack
 function zoneHaul(n){const sp=(k,v)=>{for(let q=0;q<v;q+=CART_STACK){const a=Math.random()*6.283,r=rnd(.7,1.9);matDrop(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,k,Math.min(CART_STACK,v-q))}};
-  sp('chitin',22);sp('salvage',18);if(n.stash){sp('chitin',n.stash.c);sp('salvage',n.stash.s);n.stash=null}
+  sp('chitin',22);sp('salvage',18);lt('haul',22);lt('haulS',18);if(n.stash){sp('chitin',n.stash.c);sp('salvage',n.stash.s);n.stash=null}
   if(!UP.mask&&!n.bossOnly)drops.push({x:n.fx+.8,y:n.fy+.3,kind:'mask',v:1,life:1e9,mat:1,ph:0})}
 
 // ---- theft: leave the cart unattended (out of its room or off-screen) and the walls come for it ----
@@ -2884,7 +2964,7 @@ function theftTick(dt){const c=CART;if(!c||c.studio)return;
   if(!c.unatt){c.bank0=bankN();c.stolen=0}c.unatt+=dt;const T1=UP.cart?70:45,T2=UP.cart?240:180,fr=UP.cart?.7:.5;
   if(c.unatt>T1&&bankN()>0){c.thiefT-=dt;const live=mites.filter(m=>m.thief&&!m.dead&&m.thief.phase==='go').length;if(c.thiefT<=0&&live<3){c.thiefT=rnd(4,7);if(!cartHearth()||Math.random()<.5)spawnThief()}
     if(!c.warned&&c.stolen>0){c.warned=true;txt(P.x,P.y-1,'something is at the cart','#a89a88',15)}}
-  if(c.unatt>T2||(c.bank0>0&&c.stolen>=c.bank0*fr))cartBust()}
+  if(c.bank0>0&&(c.unatt>T2||c.stolen>=c.bank0*fr))cartBust()}/* an empty cart is left alone: they come for the loot */
 // busted: the swarm takes the lot and tears the cart apart; its wheels and frame end up in nearby rooms
 function cartBust(){const c=CART;if(c.state!=='ok')return;const ne=thiefNest(c.x,c.y);if(ne){ne.stash=ne.stash||{c:0,s:0};ne.stash.c+=c.bank.c;ne.stash.s+=c.bank.s}c.bank={c:0,s:0};
   c.state='busted';c.held=false;c.wreck={x:c.x,y:c.y};c.got={wheel:0,frame:0};cartMenu(false);for(const m of mites)if(m.thief&&!m.dead&&m.thief.phase==='go')m.thief.phase='drag';
@@ -2896,7 +2976,7 @@ function cartBust(){const c=CART;if(c.state!=='ok')return;const ne=thiefNest(c.x
     drops.push(d)});
   sfx('rumble');sfx.v=.6;sfx('crack');sfx.v=1;txt(P.x,P.y-1,'the cart is torn apart','#a89a88',16)}
 // the webbed parts free once the web over them burns; the guarded one once its guards are dead or gone
-function rebuildTick(dt){const c=CART;for(const d of drops){if(d.kind!=='part')continue;if(d.web>0){const k=Math.floor(d.x)+Math.floor(d.y)*W;if(webT[k]<.3||webB[k]>0)d.web=0}if(d.guard&&d.guard.every(g=>g.dead||Math.hypot(g.x-d.x,g.y-d.y)>5))d.guard=null}
+function rebuildTick(dt){const c=CART;for(const d of drops){if(d.kind!=='part')continue;if(d.web>0){const k=Math.floor(d.x)+Math.floor(d.y)*W;if(webT[k]<.3||webB[k]>0)d.web=0;/* or tear it off by hand: slow, standing in the web */else if(Math.hypot(P.x-d.x,P.y-d.y)<.9&&state==='play'){d.tear=(d.tear||0)+dt;if(Math.random()<dt*3)sfx('step');if(d.tear>3){d.web=0;const tx=Math.floor(d.x),ty=Math.floor(d.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const kk=tx+a+(ty+b)*W;if(kk>=0&&kk<N)webT[kk]=Math.min(webT[kk],.2)}burst(d.x,d.y-.3,8,'#b8b8c8',1.5)}}}if(d.guard&&d.guard.every(g=>g.dead||Math.hypot(g.x-d.x,g.y-d.y)>5))d.guard=null}
   if(P.part&&c.wreck&&Math.hypot(P.x-c.wreck.x,P.y-c.wreck.y)<1.6){c.got[P.part]++;P.part=null;sfx('thud');
     if(c.got.wheel>=2&&c.got.frame>=1){const[x,y]=cartSpot(c.wreck.x,c.wreck.y,0);c.x=x;c.y=y;c.f=0;c.a=0;c.state='ok';c.wreck=null;c.unatt=0;c.stolen=0;c.relT=t+1;sfx('clang')}}}
 // strays nibble at loot left lying: they carry single drops off, and pick a dropped pack away a unit at a time
@@ -3029,7 +3109,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
   for(const c of crates){c.age+=dt;if(Math.abs(c.x-P.x)<1.05&&Math.abs(c.y-P.y)<.65){/* a chest, wider than deep */c.got=true;sfx('pickup');burst(c.x,c.y,16,'#e8c35a',5);
     if(c.kind==='supply'&&Math.random()<.2){drops.push({x:c.x+.8,y:c.y,kind:'shield',life:30})}if(c.kind==='supply'){P.fuel=Math.min(100,P.fuel+12);txt(c.x,c.y-2,'+FUEL','#ffb040',16)}
     if(c.kind==='whip')grantWhip();
-    else if(CARTM)matDrop(c.x,c.y,'salvage',3);else{P.armor=Math.min(P.amax,P.armor+1);charges=Math.min(MAXB,charges+2);updBtns();txt(P.x,P.y-.8,'ARMOR + BOMBS','#cfd6de',16)}}}crates=crates.filter(c=>!c.got);
+    else if(CARTM){matDrop(c.x,c.y,'salvage',3);lt('crateS',3)}else{P.armor=Math.min(P.amax,P.armor+1);charges=Math.min(MAXB,charges+2);updBtns();txt(P.x,P.y-.8,'ARMOR + BOMBS','#cfd6de',16)}}}crates=crates.filter(c=>!c.got);
   // flame stream
   fjStep(dt);
   for(const j of jets){const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;j.d+=st;j.life-=dt;
@@ -5297,9 +5377,9 @@ if(/(^|[#&])bench\b/.test(location.hash)){const gpu=!/(^|[#&])cpu\b/.test(locati
   const show=()=>{const d=document.createElement('pre');d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;background:#0b0c18;color:#e8e2d0;border:1px solid #6a70c0;padding:18px 22px;font:14px/1.6 monospace;white-space:pre;user-select:text';
     const row=(m,r)=>`${m.padEnd(8)}${r[0].padEnd(15)}${String(r[1]).padStart(4)} fps   ${String(r[2]).padStart(3)}% slow   worst-5% ${r[3]}ms   ~${r[4]} bugs`;
     d.textContent='BUG WIZARD benchmark  ('+innerWidth+'x'+innerHeight+', '+devicePixelRatio+'x)\n\n'+[['gpu',res.gpu],['#cpu',res.cpu]].filter(x=>x[1]).map(([m,rs])=>rs.map(r=>row(m,r)).join('\n')).join('\n\n')+'\n\n"slow" = frames over 20ms (below 60fps). Send these numbers to Claude.';document.body.appendChild(d);window.BOT=null};
-  const run=n=>{if(n>=PH.length){res[gpu?'gpu':'cpu']=out;try{sessionStorage.setItem('wx_bench',JSON.stringify(res))}catch(e){}if(gpu){location.hash='#bench&cpu';location.reload();return}show();return}
+  const run=n=>{if(n>=PH.length){res[gpu?'gpu':'cpu']=out;try{sessionStorage.setItem('wx_bench',JSON.stringify(res))}catch(e){}if(gpu){location.hash=location.hash.replace('#bench','#bench&cpu');location.reload();return}show();return}
     const[name,l1,bo]=PH[n];window.L1FORCE=l1;window.BOSSFORCE=bo;window.BOTRUN=1;window.DMG={};window.HZ={};window.BOTOPT={};MODE='flame';mapSeed=5;muted=true;Math.random=seedRng(4242);/* same dice each run so the swarms compare */start();window.startBot();
-    let home=null;const NB=130,keep=(hold)=>{P.hp=P.max;if(hold){/* the bot may move, but stays in the nest's room */if(home&&Math.hypot(P.x-home[0],P.y-home[1])>6){P.x=home[0];P.y=home[1];P.vx=P.vy=0}/* hold NB bugs around the player so both runs draw the same swarm: strays far behind are dropped and topped up close by */for(let q=mites.length-1;q>=0;q--)if(Math.hypot(mites[q].x-P.x,mites[q].y-P.y)>10)mites.splice(q,1);if(mites.length>NB)mites.length=NB;for(let q=0;mites.length<NB&&q<NB*3;q++){const a=Math.random()*6.283,r=2+Math.random()*4,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,k=Math.floor(x)+Math.floor(y)*W;if(x<1||y<1||x>=W-1||y>=H-1||solid[k]||furn[k]||(pit&&pit[k]))continue;const m=mites[(Math.random()*mites.length)|0];spawnSmall(m?m.kind:'slick',x,y,null)}}},t00=performance.now();
+    let home=null;const NB=+((location.hash.match(/nb=(\d+)/)||[])[1])||130,keep=(hold)=>{P.hp=P.max;if(hold){/* the bot may move, but stays in the nest's room */if(home&&Math.hypot(P.x-home[0],P.y-home[1])>6){P.x=home[0];P.y=home[1];P.vx=P.vy=0}/* hold NB bugs around the player so both runs draw the same swarm: strays far behind are dropped and topped up close by */for(let q=mites.length-1;q>=0;q--)if(Math.hypot(mites[q].x-P.x,mites[q].y-P.y)>10)mites.splice(q,1);if(mites.length>NB)mites.length=NB;for(let q=0;mites.length<NB&&q<NB*3;q++){const a=Math.random()*6.283,r=2+Math.random()*4,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,k=Math.floor(x)+Math.floor(y)*W;if(x<1||y<1||x>=W-1||y>=H-1||solid[k]||furn[k]||(pit&&pit[k]))continue;const m=mites[(Math.random()*mites.length)|0];spawnSmall(m?m.kind:'slick',x,y,null)}}},t00=performance.now();
     setTimeout(()=>{const z=nests.find(q=>!q.bossOnly)||nests[0];if(z){/* nearest open floor to the nest (not on a table or in a wall) */let bx=z.fx,by=z.fy,bd=1e9;for(let dy=-8;dy<=8;dy++)for(let dx=-8;dx<=8;dx++){const i=Math.floor(z.fx)+dx,j=Math.floor(z.fy)+dy,d=Math.hypot(dx-1.5,dy);if(d<bd&&d>=1.5&&i>1&&j>1&&i<W-2&&j<H-2){let ok=1;for(let b2=-1;b2<=1&&ok;b2++)for(let a2=-1;a2<=1;a2++){const k=i+a2+(j+b2)*W;if(solid[k]||furn[k]||(pit&&pit[k])){ok=0;break}}if(ok){bd=d;bx=i+.5;by=j+.5}}}P.x=bx;P.y=by;P.vx=P.vy=0;camX=P.x;camY=P.y;home=[bx,by]}},500);
     const wait=()=>{keep(1);if(performance.now()-t00<5000){requestAnimationFrame(wait);return}
       const d=[];let last=0,bs=0;const t0=performance.now();const f=tt=>{keep(1);bs+=mites.length;if(last)d.push(tt-last);last=tt;if(tt-t0<20000)requestAnimationFrame(f);else{const nb=Math.round(bs/(d.length+1));d.sort((a,b)=>a-b);const avg=d.reduce((a,v)=>a+v,0)/d.length;out.push([name,Math.round(1000/avg),Math.round(100*d.filter(x=>x>20).length/d.length),d[(d.length*.95)|0].toFixed(1),nb]);run(n+1)}};requestAnimationFrame(f)};
