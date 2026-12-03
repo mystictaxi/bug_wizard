@@ -1,19 +1,36 @@
-# builds the studio as a page for Claude's Artifact viewer: tools/studio/build/studio.html
-# usage: python3 tools/studio/build.py [subject] [action] [facing]   e.g.  python3 tools/studio/build.py spider walk 90
-# subjects: player survivor slick big sticky acid moth slug milli pill spider beetle centipede chair chairdown lootcrate whipcrate pew altar bier heap oven cauldron block sack candlestand stall col_fluted col_clustered col_pier col_pilaster col_masonry col_timber runhub rungreat runnave
-import os,re,sys
+# Builds the studio for Claude's Artifact viewer as two files in tools/studio/build/:
+#   studio.html  a tiny page: which subject to open on, then <script src="engine.js">
+#   engine.js    the whole game (index.html's markup, styles and script) in studio mode
+# usage: python3 tools/studio/build.py [subject] [action] [facing]     e.g.  python3 tools/studio/build.py spider walk 90
+#        python3 tools/studio/build.py --list                          list the subjects (from STUDIO_SUBJECTS in index.html)
+#        python3 tools/studio/build.py --published                     after publishing engine.js: record its hash
+# It prints whether engine.js differs from the last published one (tools/studio/engine.sha, committed).
+import hashlib,json,os,re,sys
 root=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+here=os.path.join(root,'tools','studio');out=os.path.join(here,'build');shaf=os.path.join(here,'engine.sha')
 s=open(os.path.join(root,'index.html')).read()
-subj,anim,ang=(sys.argv[1:]+['player','idle','90'])[:3] if len(sys.argv)>1 else ('player','idle','90')
-if len(sys.argv)==2:anim='walk' if not subj.startswith('col_') and subj not in('player','survivor','chair','chairdown','lootcrate','whipcrate','pew','altar','bier','heap','oven','cauldron','block','sack','candlestand','stall','runhub','rungreat','runnave') else 'idle';ang='90'
-def R(a,b):
-    global s
-    assert s.count(a)==1,a[:60];s=s.replace(a,b)
-R("const STUDIO=/(^|[#&])studio\\b/.test(location.hash)?{subj:'player',ang:90,anim:'idle'",f"const STUDIO=true?{{subj:'{subj}',ang:{int(ang)},anim:'{anim}'")
+subs=json.loads(re.search(r'^const STUDIO_SUBJECTS=(\{.*?\});$',s,re.M).group(1))
+args=sys.argv[1:]
+if args[:1]==['--list']:
+    for k,v in subs.items():print(f'{k:14} {v[1]:7} {v[0]}')
+    sys.exit()
+if args[:1]==['--published']:
+    h=hashlib.sha256(open(os.path.join(out,'engine.js'),'rb').read()).hexdigest()
+    open(shaf,'w').write(h+'\n');print('recorded engine.sha',h[:12],'(commit it)');sys.exit()
+subj,anim,ang=(args+['player','','90'][len(args):])[:3]
+if subj not in subs:sys.exit(f'unknown subject {subj!r}; see --list')
 head=s[s.index('<head>')+6:s.index('</head>')]
-head=re.sub(r'<meta charset[^>]*>\s*|<meta name="viewport"[^>]*>\s*','',head)
-head=re.sub(r'<title>.*?</title>','<title>Bug Wizard Studio</title>',head)
+head=re.sub(r'<meta[^>]*>\s*|<title>.*?</title>\s*','',head)
 body=s[s.index('<body>')+6:s.index('</body>')]
-out=os.path.join(root,'tools','studio','build');os.makedirs(out,exist_ok=True)
-open(os.path.join(out,'studio.html'),'w').write(head+body)
-print('built tools/studio/build/studio.html',subj,anim,ang)
+script=re.findall(r'<script>(.*?)</script>',body,re.S)[-1]
+markup=re.sub(r'<script>.*?</script>','',body,flags=re.S)
+engine=('// built by tools/studio/build.py from index.html; do not edit\n'
+ f'document.head.insertAdjacentHTML("beforeend",{json.dumps(head)});document.body.insertAdjacentHTML("afterbegin",{json.dumps(markup)});\n'+script)
+page=('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+ '<title>Bug Wizard Studio</title><style>html,body{margin:0;background:#0b0c12}</style></head><body>\n'
+ f'<script>window.STUDIO_START={json.dumps({"subj":subj,"anim":anim,"ang":int(ang)})}</script>\n<script src="engine.js"></script>\n</body></html>\n')
+os.makedirs(out,exist_ok=True)
+open(os.path.join(out,'engine.js'),'w').write(engine);open(os.path.join(out,'studio.html'),'w').write(page)
+h=hashlib.sha256(engine.encode()).hexdigest();old=open(shaf).read().strip() if os.path.exists(shaf) else ''
+print('built studio.html on',subj,anim or '(default action)',ang)
+print('engine.js UNCHANGED: publish studio.html only' if h==old else 'engine.js CHANGED: publish studio.html with files={"engine.js": "tools/studio/build/engine.js"}, then run build.py --published')

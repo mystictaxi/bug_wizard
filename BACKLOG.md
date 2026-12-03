@@ -1,0 +1,84 @@
+# BUG WIZARD backlog (working copy)
+
+The design bible's Backlog section is the master list. This file tracks the work in the repo as it goes.
+
+## Supply cart and Level 1 economy (`#cart`)
+
+Everything here only runs behind `#cart` (or `window.CARTFORCE`). `#cart` implies Level 1. `#wipe` / `window.WIPEUP` clears the saved upgrades.
+
+Done
+- Pushable supply cart in place of the fixed station:
+  - Grab it by walking into the handles from behind.
+  - Burn, Bomb, Siphon, a sword swing, or 0.6 s standing still lets go.
+  - Pushing is slower than walking (`CART_SPEED`).
+  - It parks anywhere it fits and is solid when parked.
+  - Studio subject `cart`: parked, rolling, cart armor, wrecked.
+- Cart menu: E on keyboard, or the cart button in the bottom bar (it shows only beside the cart). It covers:
+  - bank, armor I–III
+  - flame reach, width and heat, in any order
+  - cart armor
+  - build a bomb (3 salvage)
+  - the mask filter
+  - Tanks and armor refill free at the cart.
+- Materials:
+  - Chitin from kills: 1 in 10 small bugs (1 in 5 in a finale), 3–5 from a big bug (beetle, spider, centipede).
+  - Salvage from 3–6 fixed spots per room, a decoy's loot (4) and loot crates.
+  - Walk-over pickup with a short pull. Drops stay dark until light reaches them.
+  - Strays carry single drops off.
+- Carry limit: full speed up to 30, slower past it (down to 60%), and the satchel on the exterminator grows.
+- Permanent upgrades are saved (`bw_up`), and costs climb.
+  - Flame reach, width and heat each replace part of the old kill-count flame level.
+  - Armor plates show on the exterminator per tier.
+  - The filter canister shows on the mask.
+- Removed in cart mode:
+  - survivors-style picks and kill-count flame levels
+  - periodic crates and free bomb refills
+  - the gold zone-clear banner and burst
+- A cleared zone pays a haul (22 chitin and 18 salvage in stacks), plus that nest's stash, plus a mask part.
+- Swarm ramp by zones cleared (`RAMP`):
+  - more beats and bigger waves each zone
+  - the on-screen cap goes 120, 170, 210, 250 (it was 240)
+- Armor I–III, flame upgrades and cart armor cost 36/75/120, 15/30/60 and 30 chitin, plus salvage.
+- Theft:
+  - The cart counts as unattended when it is off-screen or in another room.
+  - At about 45 s (70 s with cart armor), thieves come out of the walls and drag single stacks to the nearest crack. Kill one and its stack drops; you hear them.
+  - At about 3 min, or once half the bank is gone, the cart is busted. The loot goes to the nest's stash. Two wheels and the frame are dragged into nearby rooms: two are webbed, one is guarded.
+  - A web burns off, or you can tear it off by hand in about 3 s. Carry each part back to the wreck to rebuild.
+  - A lit fireplace by the cart keeps crawlers off; ember moths still come.
+  - Clearing a zone returns its stash.
+  - An empty cart is left alone.
+- Death:
+  - a quiet fade, then you wake at the cart (the entrance hall if it is busted)
+  - The zone you died in resets, and the boss resets fully.
+  - What you carried drops as a pack, and strays pick it away a unit at a time.
+  - Bombs, banked loot and cleared zones stay.
+- Great hall:
+  - The spoke doors are open from the start.
+  - Spores at the doors and through the hall drain armor and then HP until the mask filter is built (4 parts).
+- Boss: the dying centipede leaves the key. The key opens the garden lobby's doors onto a placeholder end card.
+- Bot (`bot/run.py seed mins '{"cart":1}'`):
+  - pushes the cart to each next zone and parks it by a fireplace there, lighting it, or near the zone's door
+  - shops in order: armor I, reach, armor II, width, cart armor, heat, armor III
+  - builds bombs from spare salvage and banks a heavy load
+  - builds the mask, rebuilds a busted cart, fetches the dropped pack
+  - fights the boss, takes the key to the garden doors
+
+Deviations from the brief (flagged)
+- Chitin: at 1 in 10 small bugs, the ramped swarms (~4000 bugs over the four wings) paid about 3× the upgrade costs. The fix has two parts:
+  - Chitin prices are ×3 (armor 36/75/120, flame 15/30/60, cart armor 30).
+  - The drop rate thins as the swarms grow: 1 in 10 in the first wing, then about 1 in 19, 1 in 27 and 1 in 27 (finales double it). Seed 5 spawned 215, 595, 1302 and 1947 bugs per wing.
+  - The first upgrade is still affordable after one wing.
+- Even so, two seed-5 runs earned about 1.8× the chitin cost (kills about 480–650, big bugs about 95, hauls 110 against 366 to spend), with 200–330 left in the bank at the end. The drop rate or prices need another pass by hand.
+- Salvage runs over cost (spots, hauls and decoys come to about 150 against 95). Bombs at 3 salvage each soak up the rest.
+- An empty cart is never busted: thieves come for loot.
+- Webs on wreck parts can be torn off by hand. Otherwise a player out of fuel with a busted cart is stuck for good.
+- Armor tiers also take 15% per tier off heavy hits (1+ damage), in cart mode only. Without it the bot almost never beat the centipede.
+- The boss is still hard: in a boss-only test with every upgrade, the bot won 1 of 2. In a full run it retries after each death (the boss resets).
+
+Open
+- Thief art is reused mites and moths. A dedicated thief look (pale, long-legged) would read better.
+- Wreck parts in rooms have simple art. Give them the light, rim and grime pass, and add them to the studio.
+- Pushing the cart through tight turns can stall. The bot gives up and parks where it stands. Players may want a pull or back-up.
+- The garden end card is a placeholder.
+- The spore gate has no haze art beyond the mold/spore field. Give it the stairwell-style pink haze.
+- Phone frame rate through the fourth zone: see the latest bench notes in the commit log.
