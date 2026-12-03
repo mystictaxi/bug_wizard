@@ -72,7 +72,7 @@ body.kb #c{cursor:crosshair}
       <div class="card" id="card">
         <h1>Wizard Exterminator</h1>
         <h2>Job: the infested keep</h2>
-        <div id="modes"><span class="go mode level" data-level="1">Level 1<small>the ground floor</small></span><span class="go mode watch" data-watch="l1">Watch · Level 1<small>bot plays the ground floor</small></span><span class="go mode hard" data-boss="play">Boss test<small>great hall · the giant centipede alone</small></span><span class="go mode watch" data-boss="watch">Watch · Boss<small>bot fights the giant centipede</small></span><span class="go mode level" data-explore="1">Explore · Level 1<small>zones and boss dead · every door open</small></span></div>
+        <div id="modes"><span class="go mode level" data-level="1">Level 1<small>the ground floor</small></span><span class="go mode watch" data-watch="l1">Watch · Level 1<small>bot plays the ground floor</small></span><span class="go mode hard" data-boss="play">Boss test<small>great hall · the giant centipede alone</small></span><span class="go mode watch" data-boss="watch">Watch · Boss<small>bot fights the giant centipede</small></span><span class="go mode level" data-explore="1">Explore · Level 1<small>zones and boss dead · every door open</small></span><span class="go mode watch" data-court="1">Courtyard test<small>outdoor look · grass, trees, statues</small></span></div>
       </div>
     </div>
   </div>
@@ -408,7 +408,7 @@ function genMap0(){daisLift=null;flOv=null;solid=new Uint8Array(N);L1C=[];decor=
   m.fillStyle='rgba(6,7,20,.88)';m.fillRect(0,0,W*2,H*2);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=solid[x+y*W];if(!v)continue;m.fillStyle=v===9?'#010104':v===6?'#a08060':v===1?'#4a55a0':v===5?'#7a6a5a':v===7?'#6a78c8':'#3a4070';m.fillRect(x*2,y*2,2,2)}}
 
 // ---------- room floors: each a tileable 64x64-texel (4x4 tile) pattern, kept dark and cold so the lighting stays in charge ----------
-const FLOORK=['flag','run','brick','dirt','plank','drain','checker','tile','cobble','inlaid','nave'];
+const FLOORK=['flag','run','brick','dirt','plank','drain','checker','tile','cobble','inlaid','nave','turf','path'];
 function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data,MK=new Uint8Array(S*S);let h=7;for(const ch of kind)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
   const wrap=v=>((v%S)+S)%S,grid=(w,hh,off)=>(x,y)=>{const r=Math.floor(wrap(y)/hh);return r*100+Math.floor(wrap(x+(r%2)*off)/w)%(S/w)};
   let own,base=[28,32,68],mort=[10,11,26],tv=10,alt=null,post=null,wood=false;
@@ -424,6 +424,9 @@ function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.
   // the chapel: long flagstones laid along the nave, here and there an inset grave slab with a worn border and cross
   else if(kind==='nave'){own=grid(32,16,16);base=[28,31,62];tv=8;post=(x,y,o)=>{if(o%7!==3)return null;const r=Math.floor(wrap(y)/16),lx=wrap(x+(r%2)*16)&31,ly=wrap(y)&15;
     if(((lx===4||lx===27)&&ly>=3&&ly<=12)||((ly===3||ly===12)&&lx>=4&&lx<=27))return[-8,-8,-14];if((ly===7&&lx>=12&&lx<=19)||(lx===15&&ly>=5&&ly<=10))return[-6,-6,-12];return[-3,-3,-5]}}
+  // outdoors: bare earth under the grass (only glimpsed between the blades); old cobbles, small and uneven, worn hollow, some gone to earth
+  else if(kind==='turf'){own=()=>0;base=[30,30,30];tv=0;post=(x,y)=>{const n=rn();return n<.3?[-9,-9,-9]:n>.9?[7,7,7]:null}}
+  else if(kind==='path'){const pts=[];for(let j=0;j<6;j++)for(let i=0;i<6;i++)pts.push([i*10.67+1+rn()*8,j*10.67+1+rn()*8]);own=(x,y)=>{let b=0,bd=1e9;for(let q=0;q<pts.length;q++){let dx=Math.abs(pts[q][0]-x),dy=Math.abs(pts[q][1]-y);dx=Math.min(dx,S-dx);dy=Math.min(dy,S-dy);const d=dx*dx+dy*dy;if(d<bd){bd=d;b=q}}return b};base=[28,30,52];mort=[8,9,14];tv=16;post=(x,y,o)=>o%11===4?[-14,-14,-22]:null}
   else if(kind==='inlaid'){own=(x,y)=>{y=wrap(y);x=wrap(x+((y>>5)&1)*16);const lx=x&31,ly=y&31,band=lx<3||ly<3;return band?500:(x>>5)+(y>>5)*2};base=[30,34,72];post=(x,y,o)=>o===500?[22,10,-8]:null;tv=6}
   const tone=[];const T=o=>tone[o]??(tone[o]=(rn()-.5)*tv);const at=(x,y)=>own(wrap(x),wrap(y));
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const o=at(x,y),t=T(o),bc=alt?alt(o):base;let r=bc[0]+t,gg=bc[1]+t,b=bc[2]+t*1.4;
@@ -433,7 +436,7 @@ function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.
     const n=rn();if(n<.05){r-=5;gg-=5;b-=9}else if(n>.97){r+=6;gg+=6;b+=10}
     const p=post&&post(x,y,o);if(p){r+=p[0];gg+=p[1];b+=p[2]}
     // every floor is cast in the castle's blue stone tones: keep the pattern's brightness, drop its hue
-    const L=Math.max(0,(r+gg+b)/3),q=(x+y*S)*4;D[q]=L*.66;D[q+1]=L*.75;D[q+2]=Math.min(255,L*1.59);D[q+3]=255}
+    const L=Math.max(0,(r+gg+b)/3),q=(x+y*S)*4,tq=kind==='turf';D[q]=L*(tq?.5:.66);D[q+1]=L*(tq?.82:.75);D[q+2]=Math.min(255,L*(tq?1.25:1.59));D[q+3]=255}
   if(!wood&&kind!=='dirt')chipTex(D,S,MK,h^0x5bd1);g.putImageData(id,0,0);return c}
 function drawFloorMarks(i0,i1,j0,j1,vis){const u=Math.max(1,Math.round(TS/16)),R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
   // the stairs end at their banister: outside it, the tile is plain hall floor (with the banister's shadow on it)
@@ -803,7 +806,7 @@ function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delet
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
-const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let crackCam=null,daisLift=null,flOv=null,decor=[],decoOf=null,L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
+const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let crackCam=null,daisLift=null,flOv=null,decor=[],decoOf=null,L1C=[],colAt=null,feast=null,CYM=false,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
 // ---- level layout rules (every builder): hall lengths and wall dressing. See the design bible's "Level layout rules".
@@ -869,7 +872,7 @@ function tryStretch(L,hi,ax,c,s,k){// ax 0: cut is the vertical line x=c, 1: hor
     for(const key of['start','supply']){const[x,y]=map(Math.floor(L[key][0]),Math.floor(L[key][1]));L[key]=[x+L[key][0]%1,y+L[key][1]%1]}
     for(const o of mv)mr(o.r);for(const o of el)grow(o.r)};
   return{moved,map,apply}}
-const L1={
+const L1MAIN={
  W:152,H:150,start:[82.5,138.3],supply:[66.5,136.5],
  // id, name, kind (hall|room), wall grade, role (for the fill later), wing, rot ring (0 none .. 3 heart), rects [x,y,w,h]
  rooms:[
@@ -929,11 +932,16 @@ const L1={
  drop:[[36,53,29,2],[100,53,29,2]],
  // furniture piled against a door: door x, door y, rows of [x,y,len]
  piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[12,56,[[10,57,8],[11,58,6]]]]};
-fitLayout(L1);
+fitLayout(L1MAIN);
+// the courtyard test: one walled garden, open to the night sky, run through the same builder as level 1
+const L1CY={W:64,H:58,start:[32.5,47.5],supply:[12.5,47.5],
+ rooms:[["court","Courtyard",'room','outer','quiet','court',0,[[8,10,48,40]]]],
+ doors:[],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0}};
+let L1=L1MAIN;
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
-const L1FLOOR={great:'inlaid',lobby:'inlaid',hub:'flag',towerW:'flag',towerE:'flag',vest:'run',galW:'run',galE:'run',hallW:'run',hallE:'run',hhall:'run',serv:'run',passage:'run',ghall:'run',lpass:'run',sstair:'flag',scullery:'flag',larder:'dirt',pantry:'plank',kitchen:'checker',servants:'plank',laundry:'drain',stores:'plank',post:'cobble',guard:'cobble',armory:'flag',captain:'plank',barracks:'plank',nave:'nave',balcony:'flag'};
+const L1FLOOR={court:'turf',great:'inlaid',lobby:'inlaid',hub:'flag',towerW:'flag',towerE:'flag',vest:'run',galW:'run',galE:'run',hallW:'run',hallE:'run',hhall:'run',serv:'run',passage:'run',ghall:'run',lpass:'run',sstair:'flag',scullery:'flag',larder:'dirt',pantry:'plank',kitchen:'checker',servants:'plank',laundry:'drain',stores:'plank',post:'cobble',guard:'cobble',armory:'flag',captain:'plank',barracks:'plank',nave:'nave',balcony:'flag'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
-window.__CH=()=>chands;window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
+window.__CH=()=>chands;window.__CY={go:(x,y)=>{P.x=x;P.y=y;camX=x;camY=y},P:()=>P,gard:()=>gard,cols:()=>L1C,set:(k,v)=>{window[k]=v}};window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
 // ---------- columns & floor supports: the room-aware planner every builder uses (Level 1 now, the general builder later) ----------
 // rooms: [{i,id,kind:'room'|'hall',g:grade,wing,rects,H}], room: Int16Array tile->room index, keep: [[x,y]] spots to leave clear (start, supply).
 // Needs solid/wallH/lvl/stair/doors/hearths built and the fixed furniture placed. Fills L1C/colAt and marks the tiles solid 7.
@@ -967,7 +975,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
         for(let n=Math.max(1,Math.floor(L/step));n>=1&&!pick;n--)for(const sz of sizes){if(sz>L)continue;const ps=[];let ex=true;for(let i=0;i<n;i++){const st=s0+L*(i+.5)/n-sz/2;if(Math.abs(st-Math.round(st))>1e-6)ex=false;ps.push([Math.round(st),sz])}if(ex){pick=ps;break}}
         if(!pick){const n=Math.max(1,Math.floor(L/step));pick=[];for(let i=0;i<n;i++)pick.push([Math.floor(s0+L*(i+.5)/n-.5),1])}out.push(...pick);s0=-1}}return out};
     const spread=(ok,a0,a1,step)=>{const out=[];let s0=-1;for(let p=a0;p<=a1+1;p++){const g=p<=a1&&ok(p);if(g&&s0<0)s0=p;if(!g&&s0>=0){const L=p-s0,n=Math.floor((L-1)/step)+1,sp=n>1?Math.floor((L-1)/(n-1)):0,o=s0+Math.floor((L-1-(n-1)*sp)/2);for(let q=0;q<n;q++)out.push(o+q*sp);s0=-1}}return out};
-    const big=rooms.filter(r=>r.kind==='room'&&r.g==='arena'&&!(BOSSL&&r.id==='great')),mid=rooms.filter(r=>r.kind==='room'&&r.g!=='arena'),halls=rooms.filter(r=>r.kind==='hall');
+    const big=rooms.filter(r=>r.kind==='room'&&r.g==='arena'&&!(BOSSL&&r.id==='great')),mid=rooms.filter(r=>r.kind==='room'&&r.g!=='arena'&&r.wing!=='court'),halls=rooms.filter(r=>r.kind==='hall');
     for(const r of[...big,...mid]){const[rx,ry,rw,rh]=r.rects.reduce((a,b)=>a[2]*a[3]>=b[2]*b[3]?a:b),area=rw*rh,h=r.H,st=STY(r),stepY=Math.ceil(h+1);
       // the room's axis: the fireplace's centre when it has one near the middle (a 2-wide hearth can't always sit dead centre), else the floor's centre
       const hh=hearths.find(q=>q.ty===ry-1&&q.tx>=rx&&q.tx<rx+rw),ax2=hh&&Math.abs(hh.x-(rx+rw/2))<=1?2*hh.x:2*rx+rw,mir=(x,s)=>ax2-s-x,mirW=(x,s)=>rx+rw-s-(x-rx);
@@ -995,6 +1003,10 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
         for(const[y]of centred(okR,ry,ry+rh-1,Math.ceil(r.H+1)+1,[1]))tryAll([[xa,y,1],[xb,y,1]],hA(y),st,r.i)}
       else{if(rw<8)continue;const y=ry,hN=x=>wallH[x+(y-1)*W]||r.H,okC=x=>solid[x+(y-1)*W]===1&&fits(x,y,1,hN(x),r.i);
         for(const[x,sz]of centred(okC,rx,rx+rw-1,8,rh>=5?[1,2]:[1])){const h=Math.max(hN(x),hN(x+sz-1));tryAll([[x,y,sz]],h,st,r.i)}}}}
+  // outdoors: what's left of a ring of columns round the plaza, snapped at different heights, chips in the grass at their feet (mirrored about the axis)
+  for(const r of rooms){if(r.wing!=='court'||!gard)continue;const G=gard,R=G.pr+3.4,n0=L1C.length;
+    for(const a of[157.5,112.5,202.5,247.5]){const ar=a*Math.PI/180,x=Math.floor(G.cx+Math.cos(ar)*R),y=Math.floor(G.cy+Math.sin(ar)*R),xm=Math.round(2*G.cx)-2-x;tryAll(xm===x?[[x,y,2]]:[[x,y,2],[xm,y,2]],6.5,'fluted',r.i)}
+    for(let n=n0;n<L1C.length;n++){const S=L1C[n],hs=ghs(S.y,Math.round(Math.abs(S.x+S.s/2-G.cx)),5);S.hv=2.8+hs*3;S.rub=[];for(let q=0;q<7+Math.floor(hs*6);q++){const a=Math.random()*6.283,rr=1.2+Math.random()*.7,x=S.x+1+Math.cos(a)*rr,y=S.y+1+Math.sin(a)*rr*.85,k=Math.floor(x)+Math.floor(y)*W;if(solid[k])continue;S.rub.push({x,y,l:.07+Math.random()*.12,r:.05+Math.random()*.06,a:Math.random()*3.14,chip:1})}}}
   // ruin: now and then a column has snapped, leaving a stump with a jagged break and its drums lying beside it
   // the fallen part is a section of that same column (its own diameter), lying beside the stump on real floor with a clear tile round it; it's solid.
   // No room for it: the stump gets a scatter of chips instead (never a little column piece beside a big one)
@@ -1258,7 +1270,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const col=(x,y)=>{if(free(x,y)){const k=x+y*W;solid[k]=7;wallH[k]=L1R[room[k]].H}};
    const cdir=d=>{const r=Math.random();return r<.12?4|(Math.random()<.5?1:3):r<.3?Math.floor(Math.random()*4):d};const dine=(tx,ty,L,D=2)=>{if(!block(tx,ty,L,D,FT.TABLE,2))return false;for(let q=0;q<L;q++){if(Math.random()<.8)put(tx+q,ty-1,FT.CHAIR,2,cdir(2));if(Math.random()<.8)put(tx+q,ty+D,FT.CHAIR,2,cdir(0))}return true};
    const store=(x0,y0,w0,h0,n)=>{for(let q=0,tr=0;q<n&&tr<80;tr++){const w=1+Math.floor(Math.random()*3),h=1+Math.floor(Math.random()*2),x=x0+1+Math.floor(Math.random()*Math.max(1,w0-2-w)),y=y0+2+Math.floor(Math.random()*Math.max(1,h0-3-h));let ok=true;for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++)if(!free(x+a,y+b))ok=false;if(!ok)continue;for(let b=0;b<h;b++)for(let a=0;a<w;a++)Math.random()<.5?put(x+a,y+b,FT.BARREL,3):put(x+a,y+b,FT.CRATE,2);q++}};
-   const TSEC=[[80,7],[91,7],[102,7]];for(const[ty,tl]of TSEC){block(78,ty,2,tl,FT.TABLE,2);block(86,ty,2,tl,FT.TABLE,2)}for(const[ty,tl]of TSEC)for(let y=ty;y<ty+tl;y++){for(const x of[78,79,86,87])feast[x+y*W]=1;if(y===ty+1||y===ty+tl-3)for(const x of[79,87])feast[x+y*W]=2+((x*7+y*13)%3);for(const cx of[77,80,85,88])if(Math.random()<.75&&!(BOSSL&&cx===80&&GREATCOLS.some(c=>Math.abs(y-c[1]-1)<=1)))put(cx,y,FT.CHAIR,2,cdir(cx===77||cx===85?1:3))}
+   const TSEC=CYM?[]:[[80,7],[91,7],[102,7]];for(const[ty,tl]of TSEC){block(78,ty,2,tl,FT.TABLE,2);block(86,ty,2,tl,FT.TABLE,2)}for(const[ty,tl]of TSEC)for(let y=ty;y<ty+tl;y++){for(const x of[78,79,86,87])feast[x+y*W]=1;if(y===ty+1||y===ty+tl-3)for(const x of[79,87])feast[x+y*W]=2+((x*7+y*13)%3);for(const cx of[77,80,85,88])if(Math.random()<.75&&!(BOSSL&&cx===80&&GREATCOLS.some(c=>Math.abs(y-c[1]-1)<=1)))put(cx,y,FT.CHAIR,2,cdir(cx===77||cx===85?1:3))}
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great'),gh=L1R[gi].H;for(const[x,y]of GREATCOLS){for(let b=-1;b<=2;b++)for(const xx of[x-1,x+2])if(furn[xx+(y+b)*W]===FT.CHAIR&&b>=0&&b<2){solid[xx+(y+b)*W]=0;furn[xx+(y+b)*W]=0}
      for(let b=0;b<2;b++)for(let a=0;a<2;a++){const k=x+a+(y+b)*W;solid[k]=7;furn[k]=0;feast[k]=0;wallH[k]=gh}}}
    // hand-placed pieces follow their room if the layout rules stretched the map (L1.map)
@@ -1290,7 +1302,9 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    kit('armory',(x,y,w,h)=>{for(let yy=y+1;yy<y+h-6;yy+=4)block(x+2,yy,w-6,1,FT.RACK,2);C('armory',x+1,y+h-4,3,3,FT.HEAP,2);C('armory',x+6,y+h-4,3,3,FT.HEAP,2)});/* racks and two big arms chests */
    kit('captain',(x,y,w,h)=>{block(x+w-2,y+1,1,2,FT.BED,2);C('captain',x+1,y+5,3,3,FT.TABLE,2);C('captain',x+w-4,y+h-4,3,3,FT.HEAP,2);Rg('captain',x+5,y+4)});
    kit('barracks',(x,y,w,h)=>{for(let by=y+1;by<y+h-2;by+=3){block(x+1,by,1,2,FT.BED,2);block(x+w-2,by,1,2,FT.BED,2)}Rg('barracks',x+4,y+3);C('barracks',x+4,y+h-5,3,3,FT.HEAP,2);Rg('barracks',x+4,y+8)});
+   if(CYM)gardenLayout(L1R);else gard=null;
    placeSupports(L1R,room,[[SCX,SCY],[L1SX,L1SY]]);
+   if(gard)gardenProps();
    // the boss hall's four columns stand in the table lines (laid with the furniture); the middle chandeliers' ropes come down the west pair
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great');for(const[x,y]of GREATCOLS){const n=L1C.length,h=wallH[x+y*W];L1C.push({x,y,s:2,h,st:'fluted',r:gi,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<2;b++)for(let a=0;a<2;a++)colAt[x+a+(y+b)*W]=n}}
    // everything must stay reachable: strip the furniture out of any room that got boxed in
@@ -1471,7 +1485,7 @@ function fjQueue(){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const q=draw.d
 // just before the walls of its own row: walls of earlier rows (behind it) end up under it, walls of its row and later (in front of it) cover it.
 // A point inside a wall tile is on that wall's south face, so it counts as standing in front of it. Queue things with depthQueue([[x,y,drawFn],...]).
 function depthRow(x,y){const i=Math.floor(x),j=Math.floor(y);if(i>=0&&i<W&&j>=0&&j<H){const v=solid[i+j*W];if(v===1||v===4||v===6||v===7||v===8||v===12)return j+1}return j}
-function depthQueue(list){const q=draw.dq||(draw.dq=[]);q.length=0;for(const[x,y,f]of list)q.push([depthRow(x,y),f,x,y]);draw.dqLay=[]}
+function depthQueue(list){const q=draw.dq||(draw.dq=[]);q.length=0;for(const[x,y,f]of list)q.push([depthRow(x,y),f,x,y]);draw.dqLay=[];draw.gLay=[]}
 // SPILL RULE: in this view a thing is hidden only by what stands in front of its own body (same columns). A sprite is wider than its body (a flame's tongues),
 // so after the wall pass each queued thing is laid again everywhere except over occluders in front of it that also cover its body: a wall run reaching
 // across its column, or a stair flight's masonry it stands behind. Tongues beside a pier or a flight's edge stay in front; a flame behind a wall stays hidden.
@@ -1488,7 +1502,7 @@ function depthSpill(){const q=draw.dq;if(!q||!q.length)return;const sv=ctx;ctx.s
 // draw everything queued for rows lo..hi onto the main canvas, and again over the see-through layer's walls that are behind it (those were laid on wallLay)
 function depthDrawRows(lo,hi){const q=draw.dq;if(!q||!q.length)return;const sv=ctx,m=wallMain||ctx,lay=draw.dqLay||[];let any=0;
   for(const[r,f]of q)if(r>=lo&&r<=hi){any=1;ctx=m;ctx.save();ctx.imageSmoothingEnabled=false;f();ctx.restore()}
-  if(any&&wallMain&&lay.length){ctx=wallLay;for(const[r,f]of q){if(r<lo||r>hi)continue;ctx.save();ctx.beginPath();let n=0;for(const[i,j]of lay){if(j>=r)continue;const h=wallH[i+j*W]||1.5,yb=Y(j)+TS;ctx.rect(X(i),yb-TS-h*TS,TS,TS+h*TS);n++}if(n){ctx.clip();ctx.imageSmoothingEnabled=false;f()}ctx.restore()}}
+  if(any&&wallMain&&lay.length){ctx=wallLay;for(const[r,f]of q){if(r<lo||r>hi)continue;ctx.save();ctx.beginPath();let n=0;for(const[i,j]of lay){if(j>=r)continue;const h=wallH[i+j*W]||1.5,yb=Y(j)+TS;ctx.rect(X(i),yb-TS-h*TS,TS,TS+h*TS);n++}for(const[gx,gy,gw,gh,gr]of draw.gLay||[])if(gr<r){ctx.rect(gx,gy,gw,gh);n++}if(n){ctx.clip();ctx.imageSmoothingEnabled=false;f()}ctx.restore()}}
   ctx=sv}
 function drawL1RaisedFire(){// flames and burning tiles up on the turning flights, drawn at the stairs' height and over them
   if(!FJ.empty){fjRender();if(FJ.lift)fjDraw(-1)}}
@@ -1556,7 +1570,7 @@ function pushWater(o,r){if(!water)return;const tx=Math.floor(o.x),ty=Math.floor(
 function pushSolid(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(isSolid(tx+a,ty+b))pushRect(o,r,tx+a,ty+b)}
 
 // ---------- reset ----------
-function reset(){introT=0;resize();BOSSM=!!window.BOSSFORCE;L1M=BOSSM||/(^|[#&])l1\b/.test(location.hash)||!!window.L1FORCE;BOSSL=L1M;if(L1M){W=L1.W;H=L1.H}else{W=H=C*G+1}N=W*H;if(L1M)genL1();else{sdir=null;genMap()}EX=SCX;EY=SCY;SX=L1M?L1SX:EX+5;SY=L1M?L1SY:EY;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=Math.floor(SX)+a+(Math.floor(SY)+b)*W;if(solid[k]>1&&solid[k]!==6)solid[k]=0}placeFolk();
+function reset(){introT=0;resize();CYM=!!window.CYFORCE||/(^|[#&])court\b/.test(location.hash);L1=CYM?L1CY:L1MAIN;BOSSM=!CYM&&!!window.BOSSFORCE;L1M=CYM||BOSSM||/(^|[#&])l1\b/.test(location.hash)||!!window.L1FORCE;BOSSL=L1M&&!CYM;if(L1M){W=L1.W;H=L1.H}else{W=H=C*G+1}N=W*H;if(L1M)genL1();else{sdir=null;genMap()}EX=SCX;EY=SCY;SX=L1M?L1SX:EX+5;SY=L1M?L1SY:EY;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=Math.floor(SX)+a+(Math.floor(SY)+b)*W;if(solid[k]>1&&solid[k]!==6)solid[k]=0}placeFolk();
   P={shMax:12,shCh:100,shield:0,sword:1,swordT:0,swordCd:0,swA:0,swId:0,webbed:0,fuel:100,fuelWarn:0,slide:0,glue:0,glueT:0,st:0,wh:null,flame:1,prevFlame:0,nextFlame:FLAME_PER,reachFx:0,x:SCX,y:SCY,vx:0,vy:0,hp:12,max:12,armor:6,amax:6,inv:0,aim:0,whip:0,whipT:0,whipAnim:0,whipA:0,jetT:0,candle:100,guard:100,guardCd:0,guardBrk:0,combo:0,litT:0,webBurn:0,swSweep:0};if(CANDLE())P.fuel=0;if(BOSSM){// boss test: start at the hall's far end, with the flame a player would have by the boss
     const n=BF0n();let best=null,bd=1e9;for(let y=74;y<84;y++)for(let x=72;x<93;x++){const k=x+y*W;if(solid[k])continue;let ok=true;for(const d of[1,-1,W,-W])if(solid[k+d])ok=false;if(!ok)continue;const dd=Math.hypot(x+.5-n.fx,y+.5-(n.fy-17));if(dd<bd){bd=dd;best=[x+.5,y+.5]}}if(best){P.x=best[0];P.y=best[1]}P.flame=6}
   chopHits.clear();camX=P.x;camY=P.y;
@@ -1573,7 +1587,7 @@ function reset(){introT=0;resize();BOSSM=!!window.BOSSFORCE;L1M=BOSSM||/(^|[#&])
    for(let q=0,tr=0;q<6&&tr<200;tr++){const d=doors[Math.floor(Math.random()*doors.length)];if(!ok(d[0],d[1]))continue;fill(d[0]+.5,d[1]+.5,rnd(2.2,3));q++}
    for(let q=0,tr=0;q<5&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],[x,y]=webSnap((c%G)*C+4+Math.random()*(C-7),Math.floor(c/G)*C+4+Math.random()*(C-7));if(!ok(x,y))continue;fill(x,y,rnd(3,4.5));q++}
    for(const[hx,hy,hr]of homes){const n=hr>3.2?2:1;for(let q=0;q<n;q++){const a=Math.random()*6.283,x=hx+Math.cos(a)*hr*.5,y=hy+Math.sin(a)*hr*.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;foes.push({nest:null,home:{x:hx,y:hy},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:28,max:28,flash:0,shotT:rnd(1,3),aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28})}}}
-  if(L1M&&!BOSSM){const rid=id=>(L1R.find(r=>r.id===id)||{}).i,hub=rid('hub'),hall=rid('great'),homes=[];
+  if(L1M&&!BOSSM&&!CYM){const rid=id=>(L1R.find(r=>r.id===id)||{}).i,hub=rid('hub'),hall=rid('great'),homes=[];
    const fill=(cx,cy,r)=>{homes.push([cx,cy,r]);for(let b=-Math.ceil(r);b<=Math.ceil(r);b++)for(let a=-Math.ceil(r);a<=Math.ceil(r);a++){const x=Math.floor(cx)+a,y=Math.floor(cy)+b,d=Math.hypot(a,b);if(d>r||isSolid(x,y))continue;const k=x+y*W;if(cellOf[k]===hub||lvl[k])continue;webT[k]=Math.max(webT[k],Math.min(1,1.25-d/r))}};
    const ok=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y),k=tx+ty*W;return!isSolid(tx,ty)&&!lvl[k]&&!stair[k]&&Math.hypot(x-EX,y-EY)>9&&!nests.some(n=>Math.hypot(n.fx-x,n.fy-y)<5)};
    // webs hang in the open doorways of the wings (never the entrance hall's) and in a few rooms
@@ -1587,7 +1601,7 @@ function reset(){introT=0;resize();BOSSM=!!window.BOSSFORCE;L1M=BOSSM||/(^|[#&])
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:9};sipN=0;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
-  nextCentT=60;booms=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */updBtns()}
+  nextCentT=60;booms=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM&&!CYM?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&!CYM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */updBtns()}
 const swordR=()=>CANDLE()?(LONG()?2.25:1.3)+(P.sword-1)*.2+(P.flame-1)*.08+(P.swSweep?.4:0):1.45+(P.sword-1)*.2,whipR=()=>1.8+P.whip*.55,flameR=()=>2.1+.4*(P.flame-1),flameSafe=()=>flameR()*.4;
 function updBtns(){const ns=state==='play'&&P&&siphons&&nearSip();updBtns.ns=!!ns;document.getElementById('sipTxt').textContent=ns?'Pick up':'Siphon';sipLbl.textContent='×'+sipN;sipBtn.classList.toggle('empty',sipN<=0&&!ns);bombLbl.textContent='×'+charges;baitLbl.textContent=burnHeld?'burning':'hold'}
 
@@ -1970,8 +1984,8 @@ function updDust(dt){if(STUDIO){dust.length=0;return}while(dust.length<DUST_N){c
     {const vv=Math.hypot(d.vx,d.vy);if(vv>1.6){d.vx*=1.6/vv;d.vy*=1.6/vv}}d.vx*=Math.pow(.6,dt);d.vy*=Math.pow(.6,dt);d.x+=d.vx*dt;d.y+=d.vy*dt;d.z=clamp(d.z+d.vz*dt,0,1.4);const tx=Math.floor(d.x),ty=Math.floor(d.y);if(isWall(tx,ty)){d.vx*=-.5;d.vy*=-.5;d.x+=d.vx*dt*3;d.y+=d.vy*dt*3}}}
 const SCOUT_MAX=70;let scoutT=0;
 function updScouts(dt){if(STUDIO)return;if(BOSSM||bfOn())return;scoutT-=dt;if(scoutT>0)return;scoutT=.25;let n=0;for(const m of mites)if(m.scout&&!m.dead){n++;if(Math.abs(m.x-P.x)>34||Math.abs(m.y-P.y)>34)m.dead=true}
-  const want=SCOUT_MAX+cleared*12;for(let q=0;q<4&&n<want;q++){const x=P.x+rnd(-26,26),y=P.y+rnd(-26,26),d=Math.hypot(x-P.x,y-P.y),tx=Math.floor(x),ty=Math.floor(y);if(d<11||tx<1||ty<1||tx>=W-1||ty>=H-1)continue;const k=tx+ty*W;if(solid[k]||(L1M?lvl[k]||stair[k]:cellOf[k]===SC)||barC.includes(cellOf[k]))continue;
-    const nn=nests.filter(n=>n.state!=='dead');const th=(nn[Math.floor(Math.random()*nn.length)]||nests[0]).th;const before=mites.length;spawnSmall(Math.random()<.8?'milli':pickMix(th),x+.5,y+.5,null);for(let z=before;z<mites.length;z++){mites[z].scout=true;mites[z].wa=Math.random()*6.283}n++}}
+  const want=CYM?6:SCOUT_MAX+cleared*12;/* the courtyard test: just a few strays in the grass */for(let q=0;q<4&&n<want;q++){const x=P.x+rnd(-26,26),y=P.y+rnd(-26,26),d=Math.hypot(x-P.x,y-P.y),tx=Math.floor(x),ty=Math.floor(y);if(d<11||tx<1||ty<1||tx>=W-1||ty>=H-1)continue;const k=tx+ty*W;if(solid[k]||(L1M?lvl[k]||stair[k]:cellOf[k]===SC)||barC.includes(cellOf[k]))continue;
+    const nn=nests.filter(n=>n.state!=='dead');const th=(nn[Math.floor(Math.random()*nn.length)]||nests[0]||{th:THEMES[Object.keys(THEMES)[0]]}).th;const before=mites.length;spawnSmall(Math.random()<.8?'milli':pickMix(th),x+.5,y+.5,null);for(let z=before;z<mites.length;z++){mites[z].scout=true;mites[z].wa=Math.random()*6.283}n++}}
 function updChasms(dt){if(!pit||state!=='play')return;const ch=chasms.find(c=>P.x>=c.x0-.5&&P.x<=c.x1+1.5&&P.y>=c.y0-.5&&P.y<=c.y1+1.5);if(!ch)return;
   if(ch.burst>0){ch.bt+=dt;const n=Math.min(ch.burst,Math.floor(ch.bt*ch.rate));for(let q=0;q<n;q++){ch.burst--;for(let tr=0;tr<10;tr++){const x=Math.floor(P.x+rnd(-11,11)),y=Math.floor(P.y+rnd(-11,11)),d=Math.hypot(x+.5-P.x,y+.5-P.y);if(d<3||x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(solid[k])continue;if(!pit[x+(y+1)*W])continue;const cx=0,cy=1;let depth=cy===1?rnd(3,5.5):rnd(2,3.2);for(let q=1;q<=Math.ceil(depth);q++){if(!pit[(x+cx*q)+(y+cy*q)*W]){depth=Math.min(depth,q-.6);break}}if(depth<1)continue;
       const before=mites.length,th=THEMES[Object.keys(THEMES)[Math.floor(Math.random()*6)]];const ex=x+.5+cx*.3,ey=y+.5+cy*.3;spawnSmall(Math.random()<.85?'milli':specialKind(th),ex,ey,null);for(let z=before;z<mites.length;z++){const m=mites[z];m.climb=1;m.ctx=ex;m.cty=ey;m.cdx=cx;m.cdy=cy;m.x=ex+cx*depth;m.y=ey+cy*depth;m.h=Math.atan2(-cy,-cx);if(m.tr)m.tr=[[m.x+cx*.9,m.y+cy*.9],[m.x+cx*.6,m.y+cy*.6],[m.x+cx*.3,m.y+cy*.3]]}break}}if(n>0)ch.bt=0;if(ch.burst<=0){ch.ambT=rnd(4.5,8.5)}}
@@ -2097,7 +2111,7 @@ function updateNests(dt){updMusic(dt);
   barC=[];for(const n of nests)if(n.cells&&(n.state==='active'||(n.state==='dead'&&n.clearT!=null&&t-n.clearT<ZONE_HUSH)))barC.push(...n.cells);
   recruitT-=dt;if(recruitT<=0){recruitT=.3;for(const n of nests){if(n.state!=='active'||!n.cells)continue;const inZ=(x,y)=>n.cells.includes(cellOf[Math.floor(x)+Math.floor(y)*W]);
     for(const m of mites)if(!m.dead&&!m.nest&&!m.fly&&!m.ring&&inZ(m.x,m.y)){m.nest=n;m.scout=false}for(const f of foes)if(!f.dead&&!f.nest&&inZ(f.x,f.y)){f.nest=n;f.home=null;f.dest=null}}}
-updFurn(dt);updEvents(dt);updWallBugs(dt);updChasms(dt);updDust(dt);updScouts(dt);for(const n of nests)if(n.state==='active'&&n.wakeAt!=null&&t>=n.wakeAt&&t-n.wakeAt<1.3){const op=(t-n.wakeAt)/1.3;shake=Math.max(shake,.15+op*.35);if(Math.random()<dt*30){const a=Math.random()*6.283,sp2=rnd(2,6);debris.push({x:n.fx+rnd(-1.4,1.4),y:n.fy+rnd(-.4,.4),vx:Math.cos(a)*sp2,vy:Math.sin(a)*sp2,z:.1,vz:rnd(4,9),life:rnd(.8,1.4),s:rnd(.08,.2),c:Math.random()<.5?'#2a3048':'#141828',spin:rnd(0,6)})}if(Math.random()<dt*4)sfx('crack')}
+updFurn(dt);updEvents(dt);updWallBugs(dt);updChasms(dt);updDust(dt);updScouts(dt);if(gard)gardenTick(dt);for(const n of nests)if(n.state==='active'&&n.wakeAt!=null&&t>=n.wakeAt&&t-n.wakeAt<1.3){const op=(t-n.wakeAt)/1.3;shake=Math.max(shake,.15+op*.35);if(Math.random()<dt*30){const a=Math.random()*6.283,sp2=rnd(2,6);debris.push({x:n.fx+rnd(-1.4,1.4),y:n.fy+rnd(-.4,.4),vx:Math.cos(a)*sp2,vy:Math.sin(a)*sp2,z:.1,vz:rnd(4,9),life:rnd(.8,1.4),s:rnd(.08,.2),c:Math.random()<.5?'#2a3048':'#141828',spin:rnd(0,6)})}if(Math.random()<dt*4)sfx('crack')}
   for(const n of nests)if(n.state==='active'&&n.burst>0&&n.wakeAt!=null&&t-n.wakeAt>.9){n.bacc=(n.bacc||0)+dt*BURST_RATE;if(Math.random()<dt*3)sfx('skit');shake=Math.max(shake,.08);while(n.bacc>=1&&n.burst>0){n.bacc--;n.burst--;if(Math.random()<WALL_SHARE&&wallSpawn(n,pickMix(n.th)))continue;const a=rnd(-1,1),x=n.fx+a*1.3,y=n.fy+rnd(-.35,.35);spawnSmall(pickMix(n.th),x,y,n);const m=mites[mites.length-1];if(m&&m.nest===n&&Math.abs(m.x-x)<.01){const oa=Math.random()*6.283;m.vx=Math.cos(oa)*3;m.vy=Math.sin(oa)*3}}}const scale=(1+cleared*.15)*(1+t/400),act=nests.filter(n=>n.state==='active'&&(n.isQueen||n.waveN<ZONE_WAVES));
   if(false&&act.length){trickAcc+=dt*(1+act.length*1.5+t/150);while(trickAcc>=4){trickAcc-=4;spawnPack(act[Math.floor(Math.random()*act.length)],7)}}
   if(covers.length){const dn=nests.filter(q=>q.state==='dormant');
@@ -2643,7 +2657,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
       else{ctx.fillStyle='#0e1128';ctx.fillRect(x,y,TS,TS);ctx.strokeStyle='#2a3270';ctx.lineWidth=1;ctx.beginPath();for(let q=1;q<3;q++){ctx.moveTo(x,y+q*TS/3+.5);ctx.lineTo(x+TS,y+q*TS/3+.5)}const o=(i%2)*TS*.5;ctx.moveTo(x+o+.5,y+TS/3);ctx.lineTo(x+o+.5,y+TS*2/3);ctx.stroke();if(lvl[k-W]===2){ctx.fillStyle='#7ab8ff';ctx.fillRect(x,y,TS,e*1.6)}else{ctx.fillStyle='rgba(0,0,10,.35)';ctx.fillRect(x,y,TS,TS)}const g=ctx.createLinearGradient(0,y+TS*.5,0,y+TS);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.6)');ctx.fillStyle=g;ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}}
   if(daisLift&&!STB())drawChancel(i0,i1,j0,j1);
   ctx.strokeStyle=`rgba(120,140,255,${.03+pulse*.06})`;ctx.lineWidth=1;ctx.beginPath();for(let i=i0;i<=i1+1;i++){ctx.moveTo(X(i)+.5,Y(j0));ctx.lineTo(X(i)+.5,Y(j1+1))}for(let j=j0;j<=j1+1;j++){ctx.moveTo(X(i0),Y(j)+.5);ctx.lineTo(X(i1+1),Y(j)+.5)}ctx.stroke();
-  drawFloorMarks(i0,i1,j0,j1,vis);
+  drawFloorMarks(i0,i1,j0,j1,vis);if(gard)drawGardenFloor(i0,i1,j0,j1,vis);
   // catwalk cliffs: tall stone faces dropping into the dark under every catwalk edge
   if(pit){const u2=Math.max(1,Math.round(TS/16));for(let j=j0-1;j<=j1;j++)for(let i=i0;i<=i1;i++){if(j<1)continue;const k=i+j*W;if(!pit[k]||solid[k-W])continue;let run=0;while(run<7&&j+run<H&&pit[k+run*W])run++;const x=X(i),y=Y(j),hh=TS*run;
     const g=ctx.createLinearGradient(0,y,0,y+TS*7);g.addColorStop(0,'#2a3274');g.addColorStop(.12,'#1e2560');g.addColorStop(.4,'#121844');g.addColorStop(.75,'#080b22');g.addColorStop(1,'rgba(1,1,3,0)');ctx.fillStyle=g;ctx.fillRect(x,y,TS,hh);
@@ -3191,20 +3205,20 @@ const isWall=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const v=solid[x+y*W];re
 // ONE LIGHT MODEL: everything that stands up from the floor (walls, props, rails, columns, furniture, doors) is lit with these same numbers, from wallLight
 // at its own foot (x,y) and height z: a darkness veil, flame warmth added on top, and for materials that aren't the walls' blue stone (wood, iron, cloth, brass)
 // a cold blue cast that the warmth burns off. A face whose foot the player can't see stays dark. Returns [blue|null, dark, warm|null] fill styles.
-function propTone(x,y,z,cold,seen){if(seen===undefined)seen=faceSeen(x,Math.floor(y));const v=wallLight(x,y,z);return[cold?`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`:null,`rgba(0,1,6,${(seen?(1-v[0])*.88:.9).toFixed(3)})`,seen&&v[1]>.01?`rgba(255,150,70,${Math.min(.42,v[1]).toFixed(3)})`:null]}
+function propTone(x,y,z,cold,seen){if(seen===undefined)seen=faceSeen(x,Math.floor(y));const v=wallLight(x,y,z);return[cold?`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`:null,`rgba(0,1,6,${(seen?(1-v[0])*.88:CYM?(1-MOON_B)*.88:.9).toFixed(3)})`,seen&&v[1]>.01?`rgba(255,150,70,${Math.min(.42,v[1]).toFixed(3)})`:null]}
 // lay a tone over a shape: paint(style) redraws the shape's own pixels in that style (fill or stroke)
 function toneOver(T,paint){if(T[0])paint(T[0]);paint(T[1]);if(T[2]){ctx.save();ctx.globalCompositeOperation='lighter';paint(T[2]);ctx.restore()}}
 // RIM LIGHT, the player's look for every prop: the light reaching a prop (the player's lantern + every light near it) gives a direction and a colour.
 // lightVec(x,y) -> [ux,uy,strength,'r,g,b',coherence]: unit vector toward the light (uy>0: the light is on the camera's side).
 function lightVec(x,y){let vx=0,vy=0,I=0,r=0,g=0,b=0;const add=(lx,ly,q,c)=>{const d=Math.hypot(lx-x,ly-y)||1;vx+=(lx-x)/d*q;vy+=(ly-y)/d*q;I+=q;const p=c.split(',');r+=p[0]*q;g+=p[1]*q;b+=p[2]*q};
-  {const d=Math.hypot(LX-x,LY-y),k=Math.pow(Math.max(0,1-d/9.5),1.6);if(k>0)add(LX,LY,k*.8,'255,190,130')}
+  {const d=Math.hypot(LX-x,LY-y),k=Math.pow(Math.max(0,1-d/9.5),1.6);if(k>0)add(LX,LY,k*.8,'255,190,130')}if(CYM)add(x-2.5,y-9,.3,MOONC);// the moon, high in the north
   for(const l of lastLs){if(l[3]<=.2||l[2]<=1.2)continue;const c=l[5];if(c&&(x<c.x0||x>c.x1||y<c.y0||y>c.y1))continue;const dd=Math.hypot(l[0]-x,l[1]-y);if(dd<l[2])add(l[0],l[1],l[3]*(1-dd/l[2]),l[4]||'255,200,140')}
   const m=Math.hypot(vx,vy);return[m?vx/m:0,m?vy/m:1,I,I?`${r/I|0},${g/I|0},${b/I|0}`:'255,190,130',I?Math.min(1,m/I):0]}
 // rimLight(cx,cy,z, x0,y0,wc,hc, paint, o): paint() draws the prop's shape (ctx is swapped to a buffer, same screen coords). Lays over the prop on ctx:
 //  cold blue (o.cold: wood/iron/cloth props, burnt off by flame warmth, as on the supply station), a dark silhouette when the light is behind it,
 //  and a one-pixel rim in the light's colour on the edges that face the light (strongest when backlit). Only where the player can see the prop.
-const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){o=o||{};if(x0>VW+TS||y0>VH+TS||x0+wc<-TS||y0+hc<-TS)return;if(lightLv(cx,cy)<.06)return;// in the dark it would not show
-  const[ux,uy,I,col,coh]=lightVec(cx,cy),w0=wallLight(cx,cy,z)[1]+Math.pow(Math.max(0,1-Math.hypot(LX-cx,LY-cy)/9.5),1.6)*.35,cold=o.cold?(o.cold===true?.6:o.cold)*Math.max(0,1-w0*4):0,back=Math.max(0,-uy),sil=back*Math.min(1,I*2.2)*.85,rim=Math.min(1,I*1.3)*coh*(.55+.45*back)*(o.rk||1);
+const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){o=o||{};if(x0>VW+TS||y0>VH+TS||x0+wc<-TS||y0+hc<-TS)return;if(!CYM&&lightLv(cx,cy)<.06)return;// in the dark it would not show
+  const[ux,uy,I,col,coh]=lightVec(cx,cy),w0=wallLight(cx,cy,z)[1]+Math.pow(Math.max(0,1-Math.hypot(LX-cx,LY-cy)/9.5),1.6)*.35,cold=o.cold?(o.cold===true?.6:o.cold)*Math.max(0,1-w0*4):0,back=Math.max(0,-uy),sil=back*Math.min(1,I*2.2)*.85*(CYM?.3:1),rim=Math.min(1,I*1.3)*coh*(.55+.45*back)*(o.rk||1);
   if(cold<.02&&sil<.02&&rim<.04)return;if(o.seen===false||(o.seen!==true&&!sightClr(P.x,P.y,cx,cy)))return;
   // scratch pair per size bucket (32px steps): copying a buffer drawn earlier in the frame costs its whole size, so keep it close to the prop's
   x0=Math.floor(x0);y0=Math.floor(y0);const w=Math.ceil((wc+2)*dpr),h=Math.ceil((hc+2)*dpr),bk=(Math.ceil(w/32)*32)+'x'+(Math.ceil(h/32)*32);let RB=RIMB[bk];if(!RB){RB=RIMB[bk]={};for(const n of'ab'){const c=RB[n]=document.createElement('canvas');c.width=Math.ceil(w/32)*32;c.height=Math.ceil(h/32)*32;RB[n+'x']=c.getContext('2d')}}
@@ -3215,7 +3229,7 @@ const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){o=o||{};if(x0>VW+TS
   a.globalCompositeOperation='source-in';a.fillStyle=`rgba(60,80,190,${cold.toFixed(3)})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(2,3,8,${Math.min(.9,sil).toFixed(3)})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-over';
   ctx.save();ctx.imageSmoothingEnabled=false;const dw=w/dpr,dh=h/dpr;if(cold>=.02||sil>=.02)ctx.drawImage(RB.a,0,0,w,h,x0,y0,dw,dh);if(rim>=.04&&(dx||dy))ctx.drawImage(RB.b,0,0,w,h,x0,y0,dw,dh);ctx.restore()}
 function wallLight(x,y,z){// light on a wall face: (x,y) the floor point at its foot, z the height up the face. Same sources and strengths as the floor's light layer, measured in 3D so it fades up the wall
-  const dt=Math.hypot(LX-x,LY-y,z-1);let b=.22+Math.pow(Math.max(0,1-dt/9.5),1.8),w=Math.max(0,1-dt/(lastTr*.8))*.1/.34;
+  const dt=Math.hypot(LX-x,LY-y,z-1);let b=(CYM?MOON_B:.22)+Math.pow(Math.max(0,1-dt/9.5),1.8),w=Math.max(0,1-dt/(lastTr*.8))*.1/.34;
   for(const[lx2,ly2,r,i,c,cl]of lastLs){if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0||y>cl.y1))continue;const d=Math.hypot(lx2-x,ly2-y,z-.5);if(d>=r)continue;const f=i*(1-d/r);b+=f;if(c&&c[0]==='2'&&c[4]==='1')w+=f}return[Math.min(1,b),w*.34]}
 function shadeWall(xa,xb,wy,sx0,sx1,top,ybot,yb){// darken + warm a wall face (and its cap) in strips up from the foot yb; xa..xb world x, wy world y of the foot
   // Same strips and 3-stop gradients as shadeWallG, but rasterized here in JS (pixel coverage x gradient, composited like the fillRects were) into a small buffer drawn with one drawImage per face: thousands of createLinearGradient calls a frame were the main cost of draw()
@@ -3250,7 +3264,7 @@ function shadeWallG(xa,xb,wy,sx0,sx1,top,ybot,yb){// darken + warm a wall face (
     y1=y0}
   if(hid&&ybot>top+TS){const g=ctx.createLinearGradient(sx0,0,sx1,0),a=v=>`rgba(0,1,6,${v?0:.9})`;g.addColorStop(0,a(vL));g.addColorStop(.5,a(vM));g.addColorStop(1,a(vR));ctx.fillStyle=g;ctx.fillRect(sx0,top+TS,sx1-sx0,ybot-top-TS)}}
 function warmAt(x,y){let w=0;for(const[lx2,ly2,r,i,c,cl]of lastLs){if(!c||c[0]!=='2'||c[4]!=='1')continue;if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0||y>cl.y1))continue;const d=Math.hypot(lx2-x,ly2-y);if(d<r*1.6)w+=i*(1-d/(r*1.6))}return w}
-function shadeAt(x,y){let b=.22+Math.pow(Math.max(0,1-Math.hypot(LX-x,LY-y)/9.5),1.8);for(const[lx2,ly2,r,i,c,cl]of lastLs){if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0||y>cl.y1))continue;const d=Math.hypot(lx2-x,ly2-y);if(d<r)b+=i*(1-d/r)}return Math.min(1,b)}
+function shadeAt(x,y){let b=(CYM?MOON_B:.22)+Math.pow(Math.max(0,1-Math.hypot(LX-x,LY-y)/9.5),1.8);for(const[lx2,ly2,r,i,c,cl]of lastLs){if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0||y>cl.y1))continue;const d=Math.hypot(lx2-x,ly2-y);if(d<r)b+=i*(1-d/r)}return Math.min(1,b)}
 function behind(cx,yb,h,wd){return 1;const dx=Math.abs(P.x-cx);if(dx>wd+2.5)return 1;const top=yb-h-1.2;if(P.y<top||P.y>yb-.15)return 1;return dx<wd+1?.28:.28+(dx-wd-1)/1.5*.72}
 // supply camp: the crates, fuel and spare plate you hauled in to clear the castle, and your sleeping bag. Pixel art on the furniture grid (16 px a tile).
 // Standing pieces are drawn with the walls, row by row, and lit like them (same light sources, measured up the piece, warm from flames); pieces in front of you are drawn again over you
@@ -3607,6 +3621,7 @@ function endWallLayer(){if(!wallMain)return;const lx2=wallLay;ctx=wallMain;wallM
     if(i!==pi&&!(isWall(i-1,j)||isWall(i+1,j)||solid[i-1+j*W]===8||solid[i+1+j*W]===8))continue;const h=wallH[i+j*W]||1.5,yb=j+1;if(P.y>=yb-h-1.2&&P.y<=yb-.15&&Math.abs(P.x-(i+.5))<1.4){occ=1;break}}
   if(!occ)for(const d of doors){if(!d.horiz||d.st==='front')continue;const h=wallH[(d.x-1)+d.y*W]||3,yb=d.y+1;if(Math.abs(P.x-(d.x+(d.w||4)/2))<(d.w||4)/2+.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
   if(!occ)for(const cl of closets){const r=cl.y0+3,h=wallH[cl.a+r*W]||3,yb=r+1;if(Math.abs(P.x-(cl.a+2))<1.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
+  if(!occ&&gard)occ=gardenOcc();
   draw.occA=(draw.occA||0)+((occ?1:0)-(draw.occA||0))*.2;draw.hole=null;
   if(draw.occA>.02){lx2.save();const u=Math.max(1,Math.round(TS/16)),cx=X(P.x),cy=Y(P.y)-TS*.7,R0=TS*3.8*(.6+.4*draw.occA);draw.hole={x:cx,y:cy,r:R0*.8};
     if(!draw.dpats){draw.dpats=[.25,.5,.75].map(d=>{const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle='#000';for(let q=0;q<16;q++)if(BAY[q]<d*16)g.fillRect(q%4,q>>2,1,1);return c})}
@@ -3800,7 +3815,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
   if(S.hv){const sw2=u*2,amp=st==='timber'?5:2.4,eS2=Math.round(w/2*TOP_DEPTH),d0=round?eS2*2:Math.round(w*.4/u)*u;let jy=0;const tilt=(hs(91)-.5)*2;
     for(let x=Math.floor(L/sw2)*sw2;x<L+w;x+=sw2){jy=Math.max(-amp,Math.min(amp,jy+(hs(x*3+7)-.5)*2.2));const J=Math.round(d0+u*4+tilt*(x-ox)/w*u*6+jy*u),xx=Math.max(L,x),ww=Math.min(L+w,x+sw2)-xx;if(ww<=0)continue;
       g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.fillRect(xx,0,ww,J);g.globalCompositeOperation='source-over';
-      const fx=(xx+ww/2-ox)/(w/2),dd=Math.max(u,Math.round((round?d0*Math.sqrt(Math.max(0,1-fx*fx)):d0)*.9/u)*u);Rc(xx,J-dd,ww,dd,SCOL[1]);Rc(xx,J-dd,ww,u,'#5c62a8');if(hs(x*5+3)<.35)Rc(xx,J-dd+Math.round(hs(x)*dd/u)*u,ww,u,SCOL[2]);Rc(xx,J-u,ww,u,SCOL[2])}
+      const fx=(xx+ww/2-ox)/(w/2),dd=Math.max(u,Math.round((round?d0*Math.sqrt(Math.max(0,1-fx*fx)):d0)*.9/u)*u);Rc(xx,J-dd,ww,dd,SCOL[1]);Rc(xx,J-dd,ww,u,'#5c62a8');if(hs(x*5+3)<.35)Rc(xx,J-dd+Math.round(hs(x)*dd/u)*u,ww,u,SCOL[2]);if(round)for(let yy=J-dd+u;yy<J-u;yy+=u){const r2=hs(x*13+yy*7);if(r2<.32)Rc(xx,yy,ww,u,r2<.12?SCOL[2]:SCOL[0]);else if(r2>.93)Rc(xx,yy,ww,u,'#5c62a8')}/* the break is rough: pits and chips across its face */Rc(xx,J-u,ww,u,SCOL[2])}
     g.clearRect(0,0,cw,u)}
   // ---- light, the same way the floor and walls get it (drawLights): a dark veil the torch and each light lift by distance (same falloff),
   // then their warm colour added on top (lighter) — but per strip and by facing, so the side toward a light is lit and the far side falls dark
@@ -3825,7 +3840,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
          if(rnd2){const l=Math.hypot(dx,dy+1)||1,hx=dx/l,hy=(dy+1)/l+1,hl=Math.hypot(hx,hy)||1;sp+=Math.max(0,1-d/tr)*Math.pow(Math.max(0,(nx*hx+ny*hy)/hl),14)}}
        for(const[lx2,ly2,r,i,rgb,cl,kk]of lights){if(cl&&(px<cl.x0||px>cl.x1||py<cl.y0||py>cl.y1))continue;const dx=lx2-px,dy=ly2-py,dz=.5-z,d=Math.hypot(dx,dy,dz);if(d>=r)continue;const fc=face(dx,dy,dz)*limb,f=1-d/r;
          keep*=1-i*f*fc;const wa=i*kk*f*fc;ar+=rgb[0]*wa;ag+=rgb[1]*wa;ab+=rgb[2]*wa}
-       const o=cy*BW+cx2;VU[o]=Math.round(+(.72*Math.max(0,keep)).toFixed(3)*255)<<24|0x0e0302;
+       const o=cy*BW+cx2;VU[o]=Math.round(+((CYM?.88*(1-MOON_B):.72)*Math.max(0,keep)).toFixed(3)*255)<<24|0x0e0302;
        if(sp>.02){ar+=255*sp*.22;ag+=190*sp*.22;ab+=150*sp*.22}
        WU[o]=ar+ag+ab>3?(0xff000000|Math.min(255,ab|0)<<16|Math.min(255,ag|0)<<8|Math.min(255,ar|0)):0}}
    SB.V.x.putImageData(SB.V.id,0,0,0,0,NX,NY);SB.W.x.putImageData(SB.W.id,0,0,0,0,NX,NY);}g.imageSmoothingEnabled=false;lg.imageSmoothingEnabled=false;
@@ -3878,6 +3893,219 @@ function wallNicks(i,j,k,x,top,yb,face,h){const u=Math.max(1,Math.round(TS/16)),
     const y1=face?yb:top+TS,n0=Math.ceil((yb-y1)/u),n1=Math.floor((yb-y0)/u)-1,ex=s<0?x:x+TS-u;
     for(let n=n0+1;n<n1;n++){const r=hs(i*7919+j*104729+n*31+(s>0?17:0)+(face?0:5003));if(r<.12){const t2=r<.04;(out||(out=[])).push([ex,yb-(n+(t2?2:1))*u,u,t2?u*2:u]);n+=t2?2:1}}}
   return out}
+// ---------- OUTDOORS (any outdoor room: the courtyard test today, the gardens later). A walled garden open to the night sky:
+// tall grass that sways in travelling gusts and parts round you (and the bugs), old cobbled paths with stones gone to grass, gnarled trees whose
+// leaves stream and fall in the wind, boulders, weathered statues of hooded figures, snapped columns (placed by placeSupports). Everything stands
+// in the depth pass at its own row, lit by the shared model (wallLight/propTone with the cold cast on wood and leaves, rimLight), aged like
+// the walls (ageStone), grounded with contact shadows. The moon is high behind the north wall: a cold ambient (MOON_B), a cold rim from the
+// north, and long soft shadows thrown toward you.
+let gard=null;const MOON_B=.4,MOONC='130,160,235';
+const windAt=(x,y)=>.36+.42*Math.sin(x*.21-t*1.25+Math.sin(y*.13+t*.21)*2)+.22*Math.sin(x*.07+y*.05-t*.45)+.08*Math.sin(x*.9-t*3.1+y*.4);// a steady lean east plus gusts rolling across
+const ghs=(a,b,c)=>{let h=(Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul((c|0)+7,83492791))>>>0;h^=h>>>13;h=Math.imul(h,1274126177)>>>0;h^=h>>>16;return(h>>>0)/4294967296};
+const gRng=sd=>{let h=(sd>>>0)||1;return()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296};
+// ---- layout: paths and plaza first (placeSupports rings the plaza with columns), the rest after
+function gardenLayout(rooms){gard=null;const r=rooms.find(q=>q.wing==='court');if(!r)return;const[rx,ry,rw,rh]=r.rects[0],cx=rx+rw/2,cy=ry+rh/2,rn=Math.random,FI=f=>2+FLOORK.indexOf(f);
+  if(!flOv)flOv=new Int16Array(N).fill(-1);
+  const G=gard={r:r.i,rect:[rx,ry,rw,rh],cx,cy,pr:5.2,grass:new Uint8Array(N),path:new Uint8Array(N),sh:new Float32Array(N),trees:[],statues:[],rocks:[],leaves:[],trail:[],trT:0,shC:null,tf:-1};
+  const inR=(x,y)=>x>=rx&&y>=ry&&x<rx+rw&&y<ry+rh,lay=(x,y)=>{if(inR(x,y))G.path[x+y*W]=1};
+  // the plaza: a round of cobbles, its rim worn ragged
+  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<G.pr-.6||(d<G.pr+.5&&rn()<.55))lay(x,y)}
+  // paths three tiles wide from the plaza to the middle of each wall (where its doors would be), wandering a little
+  const arm=(dx,dy)=>{const len=dx?rw/2:rh/2;let off=0;for(let s=Math.floor(G.pr-1);s<len+1;s++){off=Math.max(-.8,Math.min(.8,off+(rn()-.5)*.5))*.92;const ax=cx+dx*s+(dy?off:0),ay=cy+dy*s+(dx?off:0);
+    for(let q=-1.5;q<=1.5;q+=.5){if(Math.abs(q)>1.2&&rn()<.4)continue;lay(Math.floor(ax+(dy?q:0)),Math.floor(ay+(dx?q:0)))}}};
+  arm(0,1);arm(0,-1);arm(1,0);arm(-1,0);
+  // stones gone: grass grows in the gaps, more at the worn edges
+  for(let k=W;k<N-W;k++)if(G.path[k]===1){const e=!G.path[k-1]||!G.path[k+1]||!G.path[k-W]||!G.path[k+W];if(rn()<(e?.18:.035))G.path[k]=2}
+  for(let k=0;k<N;k++){if(G.path[k]===1){flOv[k]=FI('path');if(rn()<.22)G.grass[k]=3}else if(G.path[k]===2)G.path[k]=0}// 3: a sprig in the joints
+  // grass everywhere else: tall, with short patches and short by the path edges (trodden)
+  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]||G.path[k])continue;const n=.5+.5*Math.sin(x*.31+y*.17)*Math.sin(x*.11-y*.23+1.7);let np=false;for(const d of[1,-1,W,-W])if(G.path[k+d])np=true;G.grass[k]=np||n<.2?1:2}}
+// ---- statues, trees, boulders; then the moon's shadows
+function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.cx,cy=G.cy,rn=Math.random,occ=new Uint8Array(N);
+  const mark=(x,y,w,h,m)=>{for(let b=-m;b<h+m;b++)for(let a=-m;a<w+m;a++){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<W&&yy<H)occ[xx+yy*W]=1}};
+  mark(Math.floor(SCX)-2,Math.floor(SCY)-2,5,5,0);mark(Math.floor(L1SX)-2,Math.floor(L1SY)-2,5,4,1);for(const S of L1C)mark(S.x,S.y,S.s,S.s,2);
+  const free=(x,y,w,h,m,noPath)=>{for(let b=-m;b<h+m;b++)for(let a=-m;a<w+m;a++){const xx=x+a,yy=y+b;if(xx<rx||yy<ry||xx>=rx+rw||yy>=ry+rh)return false;const k=xx+yy*W;if(solid[k]||occ[k]||(noPath&&G.path[k]))return false}return true};
+  const solidify=(x,y,w,h)=>{for(let b=0;b<h;b++)for(let a=0;a<w;a++){const k=x+a+(y+b)*W;solid[k]=11;G.grass[k]=0}};
+  // statues: one on the plaza's centre, a mirrored pair where the north path meets the wall (same distance from the axis: same kind, mirrored)
+  const stat=(x,y,kind,flip,big)=>{const w=2,h=2;if(!free(x,y,w,h,0,false))return;solidify(x,y,w,h);mark(x,y,w,h,1);G.statues.push({x,y,w,h,kind,flip,big,sd:(rn()*1e9)>>>0})};
+  const mx=Math.round(cx);stat(mx-1,Math.round(cy)-1,'mourner',0,1);{const y=ry+2,sd=(rn()*1e9)>>>0;stat(mx-7,y,'bearer',0,0);stat(mx+5,y,'bearer',1,0);for(const S of G.statues)if(S.kind==='bearer')S.sd=sd}
+  // a couple of old trees, off the paths, with room for their crowns
+  const quads=[[.2,.3],[.8,.66],[.78,.24]];for(const[fx,fy]of quads)for(let tr=0;tr<60;tr++){const x=Math.floor(rx+rw*fx+(rn()-.5)*6),y=Math.floor(ry+rh*fy+(rn()-.5)*5);if(!free(x-2,y-2,5,4,0,true))continue;solidify(x,y,1,1);mark(x-3,y-3,7,6,0);G.trees.push({x,y,sc:.9+rn()*.25,sd:(rn()*1e9)>>>0});break}
+  // boulders sunk in the grass
+  for(let q=0,tr=0;q<6&&tr<400;tr++){const w=2+Math.floor(rn()*2),d=rn()<.5?1:2,x=rx+1+Math.floor(rn()*(rw-2-w)),y=ry+3+Math.floor(rn()*(rh-4-d));if(!free(x,y,w,d,1,true))continue;solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,sd:(rn()*1e9)>>>0});q++}
+  // bushes: low and dense, alone or in twos, mostly where the grass meets a wall or a stone
+  G.bushes=[];for(let q=0,tr=0;q<10&&tr<500;tr++){const w=rn()<.4?2:1,x=rx+1+Math.floor(rn()*(rw-1-w)),y=ry+3+Math.floor(rn()*(rh-4));if(!free(x,y,w,1,1,true))continue;solidify(x,y,w,1);mark(x,y,w,1,1);G.bushes.push({x,y,w,sd:(rn()*1e9)>>>0});q++}
+  // tall weeds standing out of the grass in loose patches
+  G.weed=new Uint8Array(N);for(let q=0;q<14;q++){const px=rx+rn()*rw,py=ry+rn()*rh,pr=1.2+rn()*1.8;for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(G.grass[k]===2&&Math.hypot(x+.5-px,y+.5-py)<pr&&rn()<.55)G.weed[k]=1}}
+  // moon shadows: the high north wall throws a long band, the west wall a narrow one; trees, statues and columns throw theirs toward you
+  const stamp=(x0,y0,ax,ay,a)=>{for(let y=Math.floor(y0-ay);y<=y0+ay;y++)for(let x=Math.floor(x0-ax);x<=x0+ax;x++){if(x<0||y<0||x>=W||y>=H)continue;const d=Math.hypot((x+.5-x0)/ax,(y+.5-y0)/ay);if(d<1){const k=x+y*W;G.sh[k]=Math.max(G.sh[k],a*Math.min(1,(1-d)*1.6))}}};
+  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const dN=y-ry+.5,dW=x-rx+.5;G.sh[x+y*W]=Math.max(dN<4?Math.pow(1-dN/4,.7):0,dW<1.8?1-dW/1.8:0)*.9}
+  for(const T of G.trees)stamp(T.x+1.2,T.y+2.2,2.9*T.sc,1.9*T.sc,.85);
+  for(const S of G.statues)stamp(S.x+S.w/2+.25,S.y+S.h+.6,1.1,.9+(S.big?.5:0),.75);
+  for(const R of G.rocks)stamp(R.x+R.w/2+.2,R.y+R.d+.4,R.w*.55+.2,.6+R.d*.2,.65);for(const Bu of G.bushes)stamp(Bu.x+Bu.w/2+.15,Bu.y+1.3,Bu.w*.5+.3,.5,.55);
+  for(const S of L1C)if(S.r===G.r)stamp(S.x+S.s/2+.2,S.y+S.s+.2+(S.hv||S.h)*.3,S.s*.5+.1,(S.hv||S.h)*.35+.2,.65)}
+// ---- baked art (art px: 16 a tile; drawn at u px each like every prop)
+const GTREE_BARK=[[52,46,54],[34,29,38],[70,63,72],[24,20,28]],GLEAF=['#0f2630','#163440','#1d4250','#28566a','#0a1a22'];
+function gTreeArt(T){if(T.art)return T.art;const rn=gRng(T.sd),sc=T.sc,W0=Math.round(132*sc),H0=Math.round(140*sc),ax=Math.round(W0/2),ay=H0-6,M=new Uint8Array(W0*H0),segs=[],tips=[];
+  const grow=(x,y,a,len,w,d,dead)=>{const n=Math.max(2,Math.round(len/2.5));let px=x,py=y,nw=w;for(let q=0;q<n;q++){a+=(rn()-.5)*.5+Math.sin(q*.8+d*2.1+T.sd%7)*.13;const nx=px+Math.sin(a)*2.5,ny=py-Math.cos(a)*2.5;nw=Math.max(1,w*(1-.5*(q+1)/n));segs.push([px,py,nx,ny,w*(1-.5*q/n),nw]);px=nx;py=ny;
+      if(!dead&&d>=2&&q>n*.5&&rn()<.25)tips.push([px,py,5+rn()*3])}
+    if(d>=3||nw<1.3){if(!dead)tips.push([px,py,7+rn()*4]);else{segs.push([px,py,px+Math.sin(a+.6)*5,py-Math.cos(a+.6)*5,1,1])}return}
+    const k=d===0?(rn()<.5?2:3):2;for(let q=0;q<k;q++){const sp=(q-(k-1)/2)*(.75+rn()*.35)+(rn()-.5)*.3;grow(px,py,a*.6+sp,len*(.62+rn()*.18),nw*.78,d+1,dead||(d===1&&q===0&&rn()<.35))}};
+  // the trunk leans and twists, then forks; a dead limb now and then
+  const lean=(rn()-.5)*.4;grow(ax,ay,lean,46*sc,11*sc,0,false);
+  // roots flare out over the ground
+  for(const sd of[-1,1,-1,1])segs.push([ax+sd*2,ay-3,ax+sd*(5+rn()*6)*sc,ay+1+rn()*2,5*sc,1.2]);
+  for(const[x0,y0,x1,y1,w0,w1]of segs){const L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(L*2));for(let q=0;q<=n;q++){const f=q/n,x=x0+(x1-x0)*f,y=y0+(y1-y0)*f,r=(w0+(w1-w0)*f)/2;for(let b=Math.floor(y-r);b<=y+r;b++)for(let a=Math.floor(x-r);a<=x+r;a++){if(a<0||b<0||a>=W0||b>=H0)continue;if((a+.5-x)**2+(b+.5-y)**2<=r*r+.3)M[a+b*W0]=1}}}
+  const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
+  // bark: deep furrows that wander, ridges between, a darker shadowed edge and a lit one (round limbs), a knot hole in the trunk
+  const kx=ax+Math.round(lean*20),ky=Math.round(ay-20*sc);
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(!M[x+y*W0])continue;const v=Math.sin(x*1.15+Math.sin(y*.21+x*.05)*2.2),hv=ghs(x,y,3);let C=v<-.45?GTREE_BARK[1]:v>.65?GTREE_BARK[2]:GTREE_BARK[0];
+    if(!M[x-1+y*W0])C=GTREE_BARK[2];if(!M[x+1+y*W0]||!M[x+(y+1)*W0])C=GTREE_BARK[3];if(hv<.06)C=GTREE_BARK[1];
+    if(Math.hypot((x-kx)/2.2,(y-ky)/3.4)<1)C=[10,8,14];else if(Math.hypot((x-kx)/3.2,(y-ky)/4.4)<1)C=GTREE_BARK[2];
+    if(y>ay-8&&ghs(x,y,9)<.25)C=[34,52,58];// moss creeping up from the roots
+    const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255}
+  g.putImageData(id,0,0);ageStone(g,W0,H0,1,T.sd,ax,10*sc,true);
+  // leaf clusters: each baked in three rustle frames
+  const cl=[];for(const[x,y,r]of tips){const R=Math.round(r*sc),S=R*2+3,fr=[];for(let f=0;f<3;f++){const lc=document.createElement('canvas');lc.width=lc.height=S;const lg=lc.getContext('2d');
+      for(let b=0;b<S;b++)for(let a=0;a<S;a++){const dx=a-S/2+.5,dy=b-S/2+.5,d=Math.hypot(dx,dy*1.15)/R;if(d>1)continue;const hh=ghs(a+f*31*(ghs(a,b,f)<.35?1:0),b,T.sd&255);if(hh>.9-.55*(1-d*d))continue;
+        const sh=dy/R,col=hh<.07?GLEAF[3]:sh>.35?GLEAF[4]:sh>-.1?GLEAF[0]:hh<.4?GLEAF[2]:GLEAF[1];lg.fillStyle=col;lg.fillRect(a,b,1,1)}fr.push(lc)}
+    cl.push({x:Math.round(x),y:Math.round(y),S,fr,ph:rn()*9})}
+  cl.sort((a,b)=>a.y-b.y);
+  return T.art={c,W0,H0,ax,ay,cl,comp:document.createElement('canvas')}}
+function gStatueArt(S){if(S.art)return S.art;const big=S.big,pw=S.w*16,top=S.h*16,ph=big?18:15,fig=big?62:46,k=fig/26,W0=pw+12,H0=top+ph+fig+6,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),rn=gRng(S.sd);
+  const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))},yB=H0,x0=6;
+  // plinth: a stepped block (a wide footing, the die, a projecting cap), its top at real depth, the figure standing in its middle
+  const Tp='#3c4180',TpL='#4e54a0',B='#30346e',Lt='#41479a',Dk='#1c1f4c';
+  R(x0,yB-ph-top,pw,top,Tp);R(x0,yB-ph-top,pw,1,TpL);R(x0+3,yB-ph-top+3,pw-6,top-6,'#363b78');R(x0+3,yB-ph-top+3,pw-6,1,'#2a2e62');
+  R(x0,yB-ph,pw,3,Lt);R(x0,yB-ph+3,pw,1,Dk);R(x0+2,yB-ph+4,pw-4,ph-9,B);R(x0+2,yB-ph+4,1,ph-9,Lt);R(x0+pw-3,yB-ph+4,1,ph-9,Dk);R(x0,yB-5,pw,1,Lt);R(x0,yB-4,pw,4,'#2c3066');R(x0,yB-1,pw,1,Dk);
+  {const ix=x0+7,iy=yB-ph+7,iw=pw-14,ih=ph-14;if(ih>=2){R(ix,iy,iw,ih,'#262a5a');R(ix,iy,iw,1,Dk);for(let q=0;q<iw-2;q+=2)if(rn()<.6)R(ix+1+q,iy+1+Math.floor(rn()*Math.max(1,ih-2)),1,1,Dk)}}// a worn inscription
+  // the figure on its own layer (so it gets an outline): hooded, robed to the ground, head bowed. Its front faces you and sits darker than the
+  // plinth top behind it; the tops of the hood, shoulders and sleeves catch the sky
+  const fc=document.createElement('canvas');fc.width=W0;fc.height=H0;const fg=fc.getContext('2d'),F=(x,y,w,h,col)=>{fg.fillStyle=col;fg.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
+  const Fr='#2a2e62',FL='#4a50a0',FT='#3c4180',FD='#181b40',Dp='#0a0c24',fx=x0+pw/2,fy=yB-ph-Math.round(top/2)+3,hd=fy-fig;
+  for(let y=Math.round(hd+8*k);y<=fy;y++){const f=(y-hd-8*k)/(fy-hd-8*k),hw=Math.round((4.6+f*2.8+(f>.88?1:0))*k);F(fx-hw,y,hw*2,1,Fr);F(fx-hw,y,1,1,FL);F(fx+hw-1,y,1,1,FD)}
+  F(fx-Math.round(4.6*k),hd+8*k,Math.round(9.2*k),Math.max(1,Math.round(k)),FT);// shoulders
+  {const n=Math.round(3+k);for(let q=0;q<n;q++){const x=Math.round(fx-3.6*k+q*7.2*k/(n-1)),y0=Math.round(fy-fig*(.42+((q*37)%5)/30));for(let y=y0;y<=fy;y++){F(x,y,1,1,FD);if(y>y0+2)F(x+1,y,1,1,'#363b78')}}}// folds
+  F(fx-Math.round(7.6*k),fy,Math.round(15.2*k),1,FD);
+  for(let y=hd;y<hd+10*k;y++){const f=(y-hd)/(10*k),hw=Math.round((1.4+Math.sin(Math.min(1,f*1.3)*1.57)*3.7)*k);F(fx-hw,y,hw*2,1,Fr);F(fx-hw,y,1,1,FL);F(fx+hw-1,y,1,1,FD);if(f<.45)F(fx-hw+1,y,hw*2-2,1,FT)}// hood, its crown lit
+  F(fx-2*k,hd+4*k,4*k,4.4*k,Dp);F(fx-1.2*k,hd+3.2*k,2.4*k,1*k,Dp);F(fx-3*k,hd+8*k,6*k,k,FD);// the face lost in shadow
+  if(S.kind==='mourner'){// wide sleeves, hands hidden in them, clasped at the breast
+    F(fx-6*k,hd+11*k,12*k,5*k,Fr);F(fx-6*k,hd+11*k,12*k,k,FT);F(fx-6*k,hd+16*k,12*k,k,FD);F(fx-.6*k,hd+11.5*k,1.2*k,4.5*k,FD);F(fx-6.5*k,hd+10*k,1.4*k,8*k,FL);F(fx+5.2*k,hd+10*k,1.4*k,8*k,FD)}
+  else{// holding a shallow bowl out before it
+    F(fx-5*k,hd+13*k,10*k,3*k,Fr);F(fx-5*k,hd+13*k,10*k,k,FT);F(fx-6*k,hd+11*k,12*k,2*k,FT);F(fx-6*k,hd+11*k,12*k,Math.max(1,.6*k),'#5a60a8');F(fx-6.5*k,hd+13*k,13*k,k,FD);F(fx-3.5*k,hd+11.2*k,7*k,.8*k,'#262a5a')}
+  if(rn()<.7)fg.clearRect(fx+2*k,hd+k,2*k,2*k);fg.clearRect(fx-7*k+Math.floor(rn()*12*k),fy-1,2*k,1);// chipped hood and hem
+  {const id=fg.getImageData(0,0,W0,H0),D=id.data,A=q=>q>=0&&q<W0*H0&&D[q*4+3]>0,O=[];for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(A(q))continue;if((x>0&&A(q-1))||(x<W0-1&&A(q+1))||A(q-W0)||A(q+W0))O.push(q)}
+   for(const q of O){D[q*4]=10;D[q*4+1]=12;D[q*4+2]=34;D[q*4+3]=255}fg.putImageData(id,0,0)}
+  g.drawImage(fc,0,0);
+  ageStone(g,W0,H0,1,S.sd,fx,8*k,false);
+  // moss and lichen: the plinth's foot and step, the robe's hem
+  const id2=g.getImageData(0,0,W0,H0),D2=id2.data,moss=(x,y,col)=>{const q=(x+y*W0)*4;if(x<0||y<0||x>=W0||y>=H0||!D2[q+3])return;D2[q]=col[0];D2[q+1]=col[1];D2[q+2]=col[2]};
+  for(let q=0;q<pw*3;q++)moss(x0+Math.floor(rn()*pw),yB-1-Math.floor(Math.pow(rn(),2)*(ph+4)),rn()<.5?[24,48,46]:[30,58,58]);
+  for(let q=0;q<30*k;q++)moss(Math.round(fx-7*k+rn()*14*k),fy-Math.floor(Math.pow(rn(),2)*8*k),[24,48,46]);g.putImageData(id2,0,0);
+  if(S.flip){const m=document.createElement('canvas');m.width=W0;m.height=H0;const mg=m.getContext('2d');mg.translate(W0,0);mg.scale(-1,1);mg.drawImage(c,0,0);return S.art={c:m,W0,H0}}
+  return S.art={c,W0,H0}}
+function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),W0=Rk.w*16+8,hz=Math.round(Rk.w*7+6+rn()*6),td=Math.round(Rk.d*16*.8),H0=hz+td+3,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
+  // a big weathered boulder: an irregular mass, its top at real depth above a tall front, broken into facets, a crevice, moss on the top
+  const pts=[];for(let q=0;q<12;q++){const a=q/12*6.283,rr=.8+rn()*.24;pts.push([W0/2+Math.cos(a)*(W0/2-1)*rr,H0-1-(hz+td)/2+Math.sin(a)*((hz+td)/2)*rr*(Math.sin(a)<0?1:.92)])}
+  const inP=(x,y)=>{let s=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)s=!s}return s};
+  const rk0=rn()*6,ridge=x=>H0-1-hz+Math.round(Math.sin(x*.3+rk0)*2+Math.sin(x*.9)*1),cuts=[W0*(.25+rn()*.15),W0*(.55+rn()*.2)];
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(!inP(x+.5,y+.5))continue;const topF=y<ridge(x),fi=x<cuts[0]?0:x<cuts[1]?1:2;let C=topF?[[62,67,130],[56,61,120],[66,71,136]][fi]:[[46,50,106],[40,44,96],[50,54,110]][fi];
+    if(!inP(x+.5,y-.5))C=[78,84,160];else if(!inP(x+.5,y+1.5))C=[22,24,54];else if(y===ridge(x))C=[70,76,146];
+    if(cuts.some(cx=>Math.abs(x-cx-(y-H0/2)*.15)<.6))C=[24,26,60];
+    if(topF&&ghs(x>>1,y,Rk.sd&511)<.26)C=ghs(x,y,4)<.5?[30,56,58]:[38,66,66];// moss on the top
+    else if(!topF&&y>H0-6&&ghs(x,y,7)<.2)C=[30,52,54];
+    const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255}
+  g.putImageData(id,0,0);ageStone(g,W0,H0,1,Rk.sd,W0/2,W0/2,true);return Rk.art={c,W0,H0}}
+// bushes: a low dense mass of small leaves on a few woody stems, baked in three rustle frames
+function gBushArt(Bu){if(Bu.art)return Bu.art;const rn=gRng(Bu.sd),W0=Bu.w*16+10,hb=Math.round(13+rn()*6+(Bu.w-1)*3),H0=hb+Math.round(Bu.w*5)+4,fr=[];
+  const blobs=[];for(let q=0;q<4+Bu.w*3;q++)blobs.push([5+rn()*(W0-10),H0-4-rn()*(hb-4),3+rn()*4+Bu.w]);
+  for(let f=0;f<3;f++){const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
+    g.fillStyle='#1a1418';for(let q=0;q<3;q++){const x=W0/2+(q-1)*4;g.fillRect(Math.round(x),H0-6,1,5)}
+    for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){let best=9;for(const[bx,by,br]of blobs){const d=Math.hypot(x-bx,(y-by)*1.15)/br;if(d<best)best=d}if(best>1)continue;
+      const hh=ghs(x+(f&&ghs(x,y,f+20)<.3?f*17:0),y,Bu.sd&255);if(best>.7&&hh>.55)continue;if(hh>.93)continue;const sh=(y-(H0-hb))/hb;
+      g.fillStyle=hh<.06?GLEAF[3]:sh>.75?GLEAF[4]:sh>.45?GLEAF[0]:hh<.35?GLEAF[2]:GLEAF[1];g.fillRect(x,y,1,1)}fr.push(c)}
+  return Bu.art={fr,W0,H0}}
+// tall weeds: a few long stalks standing out of the grass, seed heads and ragged leaves; one sprite per bend, like the grass
+let GWS=null;
+function gWeedSpr(){if(GWS)return GWS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
+  GWS=[];for(let v=0;v<5;v++){const rn=gRng(v*7919+31),n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++)st.push({x:Math.round((rn()-.5)*10),h:15+rn()*10,l:(rn()-.5)*.4,c:rn(),head:v<3?(rn()<.7?1:2):0,lf:1+Math.floor(rn()*3)});
+    const row=[];for(let b=-4;b<=4;b++){const a=b/4*.9,c=document.createElement('canvas');c.width=40;c.height=30;const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),1,1)};
+      for(const S of st){let x=20+S.x,y=29;const L=Math.round(S.h);for(let s=0;s<L;s++){const f=s/L,ang=S.l*f+a*Math.pow(f,1.6)*(.8+S.c*.4);P(x,y,s<3?'#0a1410':f>.85?'#2a4434':'#1a2c26');
+          if(s>3&&s<L-4&&s%Math.round(L/(S.lf+1))===0){const sd=(s>>2)%2?1:-1;P(x+sd,y,'#1e3a2e');P(x+sd*2,y+1,'#1e3a2e');P(x+sd*3,y+2,'#163026')}// a ragged leaf
+          x+=Math.sin(ang);y-=Math.cos(ang)}
+        if(S.head===1){for(let q=0;q<4;q++){P(x+(q%2?1:0),y+q,'#3a4a3e');P(x-1+(q%2?0:1),y+q,'#2a3a30')}}// a seed spike
+        else if(S.head===2){for(const[dx,dy]of[[0,0],[-1,1],[1,1],[0,1],[-2,2],[2,2],[0,2]])P(x+dx,y+dy-1,dx||dy%2?'#444c40':'#56604e')}}// an umbel of seeds
+      row.push({a:c,k:tint(c,'rgb(0,1,6)'),w:tint(c,'rgb(255,150,70)'),c:tint(c,'rgb(60,80,190)')})}GWS.push(row)}return GWS}
+// ---- grass clumps: 8 shapes x 9 bends, each with the silhouettes the light model lays over it (dark veil, cold cast, flame warmth)
+let GRS=null;
+function gGrassSpr(){if(GRS)return GRS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
+  GRS=[];for(let v=0;v<9;v++){const rn=gRng(v*2654435761+977),tall=v<5,sprig=v===8,n=sprig?3:tall?15+Math.floor(rn()*5):12,bl=[];
+    for(let q=0;q<n;q++)bl.push({y:Math.floor(rn()*(sprig?2:5)),x:Math.round((rn()-.5)*(sprig?4:24)),h:sprig?3+rn()*2:tall?6+rn()*5:3+rn()*3,l:(rn()-.5)*.6,c:rn()});
+    const row=[];for(let b=-4;b<=4;b++){const a=b/4*1.3,c=document.createElement('canvas');c.width=48;c.height=18;const g=c.getContext('2d');
+      for(const B of bl){let x=24+B.x,y=17-B.y;const st=Math.round(B.h);for(let s=0;s<st;s++){const f=s/st,ang=B.l*f+a*Math.pow(f,1.3)*(.7+B.c*.6);g.fillStyle=s<2?'#08130f':f>.78?(B.c<.3?'#28483c':'#203e36'):B.c<.5?'#11231f':'#152b26';g.fillRect(Math.round(x),Math.round(y),1,1);if(s<2&&B.c>.6)g.fillRect(Math.round(x)+1,Math.round(y),1,1);x+=Math.sin(ang);y-=Math.cos(ang)}}
+      row.push({a:c,k:tint(c,'rgb(0,1,6)'),w:tint(c,'rgb(255,150,70)'),c:tint(c,'rgb(60,80,190)')})}GRS.push(row)}return GRS}
+// light on the grass at a tile: the same model as a prop's foot (wallLight, cold cast, warmth only from lights it can see), the moon's shadow taken off
+function gTone(i,j){const G=gard,k=i+j*W;if(G.tf!==draw.fn){G.tf=draw.fn;G.tk=G.tk||new Int32Array(N);G.td=G.td||new Float32Array(N*3)}if(G.tk[k]===draw.fn)return k;G.tk[k]=draw.fn;
+  const x=i+.5,y=j+.5,v=wallLight(x,y,.3),seen=sightClr(P.x,P.y,x,y),b=Math.max(0,(seen?v[0]:MOON_B)-G.sh[k]*.17),w=seen?Math.min(.42,v[1]):0;G.td[k*3]=(1-b)*.88;G.td[k*3+1]=w;G.td[k*3+2]=.6*Math.max(0,1-w*4)*(1-(1-b)*.6);return k}
+// things in front of the player (south of him and over his sprite) go on the see-through layer, the rest under him
+function gTarget(x0,x1,ytop,yb){if(!wallMain)return;const front=yb>P.y&&x1>P.x-.75&&x0<P.x+.75&&ytop<P.y+.1&&yb>P.y-1.8;ctx=front?wallLay:wallMain;if(front)(draw.gLay||(draw.gLay=[])).push([X(x0),Y(ytop),(x1-x0)*TS,(yb-ytop)*TS,Math.floor(yb)])}
+function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold){// an art-px sprite at u px per art px, lit like every prop: propTone at its foot and at its top
+  const u=Math.max(1,Math.round(TS/16));let b=gBlit.b,bw=gBlit.bw;if(!b){b=gBlit.b=document.createElement('canvas');bw=gBlit.bw=document.createElement('canvas')}if(b.width<sw||b.height<sh){b.width=bw.width=Math.max(b.width,sw);b.height=bw.height=Math.max(b.height,sh)}
+  const g=b.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,b.width,b.height);g.drawImage(src,0,0);
+  const seen=faceSeen(wx,Math.floor(wy)),A=propTone(wx,wy,z0,cold,seen),Bt=propTone(wx,wy,z1,cold,seen),grad=(i,a0)=>{const gr=g.createLinearGradient(0,sh,0,0);gr.addColorStop(0,A[i]||a0);gr.addColorStop(1,Bt[i]||a0);return gr};
+  g.globalCompositeOperation='source-atop';if(A[0]||Bt[0]){g.fillStyle=grad(0,'rgba(60,80,190,0)');g.fillRect(0,0,sw,sh)}g.fillStyle=grad(1,'rgba(0,1,6,0)');g.fillRect(0,0,sw,sh);
+  if(A[2]||Bt[2]){const w=bw.getContext('2d');w.setTransform(1,0,0,1,0,0);w.globalCompositeOperation='source-over';w.clearRect(0,0,bw.width,bw.height);w.drawImage(src,0,0);w.globalCompositeOperation='source-in';const gr=w.createLinearGradient(0,sh,0,0);gr.addColorStop(0,A[2]||'rgba(255,150,70,0)');gr.addColorStop(1,Bt[2]||'rgba(255,150,70,0)');w.fillStyle=gr;w.fillRect(0,0,sw,sh);g.globalCompositeOperation='lighter';g.drawImage(bw,0,0)}
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)}
+function gProp(src,sw,sh,dx,dy,wx,wy,z1,cold,rimZ){const u=Math.max(1,Math.round(TS/16));gBlit(src,sw,sh,dx,dy,wx,wy,0,z1,cold);
+  rimLight(wx,wy+.3,rimZ,dx,dy,sw*u,sh*u,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(src,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)},{seen:faceSeen(wx,Math.floor(wy))})}
+function gDrawTree(T){const A=gTreeArt(T),u=Math.max(1,Math.round(TS/16)),c=A.comp;if(c.width!==A.W0||c.height!==A.H0){c.width=A.W0;c.height=A.H0}const g=c.getContext('2d');g.clearRect(0,0,A.W0,A.H0);g.drawImage(A.c,0,0);
+  for(const L of A.cl){const hgt=(A.ay-L.y)/A.H0,w=windAt(T.x+(L.x-A.ax)/16,T.y-hgt*4),dx=Math.round((w-.36)*2.4*hgt*1.6+(hgt>.3?.6:0)),dy=Math.round(Math.abs(w-.36)*hgt*.8),fr=Math.floor(t*(2.5+3.5*Math.abs(w))+L.ph)%3;g.drawImage(L.fr[fr],L.x-L.S/2+dx,L.y-L.S/2+dy)}
+  const wx=T.x+.5,wy=T.y+.62,dx=X(wx)-A.ax*u,dy=Y(wy)-A.ay*u;gTarget(wx-A.W0/32,wx+A.W0/32,wy-A.H0/16,wy);gProp(c,A.W0,A.H0,dx,dy,wx,wy,A.H0/16,true,2)}
+function gDrawStatue(S){const A=gStatueArt(S),u=Math.max(1,Math.round(TS/16)),wx=S.x+S.w/2,wy=S.y+S.h,dx=X(wx)-A.W0/2*u,dy=Y(wy)-A.H0*u;gTarget(S.x,S.x+S.w,wy-A.H0/16,wy);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16-S.h,false,1.2)}
+function gDrawRock(Rk){const A=gRockArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wy)-A.H0*u+u;gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16-Rk.d*.8,false,.6)}
+function gDrawBush(Bu){const A=gBushArt(Bu),u=Math.max(1,Math.round(TS/16)),wx=Bu.x+Bu.w/2,wy=Bu.y+.95,w=windAt(wx,wy),fr=A.fr[Math.floor(t*(2.5+3.5*Math.abs(w))+Bu.sd%9)%3],dx=X(wx)-A.W0/2*u+Math.round((w-.36)*1.2)*u,dy=Y(wy)-A.H0*u+u;gTarget(Bu.x,Bu.x+Bu.w,wy-A.H0/16,wy);gProp(fr,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16,false,.5)}
+// how the grass leans: the wind, pushed aside where you or a bug stand, and where you've just walked (it springs back)
+function gBend(x,y){let b=windAt(x,y)*1.05;const dx=x-P.x,dy=(y-P.y)*1.4,d=Math.hypot(dx,dy);if(d<1.15)b+=Math.sign(dx||1)*(1.15-d)*4.2;
+  for(const q of gard.trail){const ex=x-q.x,d2=Math.hypot(ex,(y-q.y)*1.4);if(d2<.85)b+=Math.sign(ex||1)*(.85-d2)*2.6*(1-q.a/1.6)}
+  for(const m of mites){if(m.dead||m.fly)continue;const ex=x-m.x;if(Math.abs(ex)>.7)continue;const d3=Math.hypot(ex,(y-m.y)*1.4);if(d3<.6)b+=Math.sign(ex||1)*(.6-d3)*3}
+  return Math.max(-4,Math.min(4,Math.round(b*2.4)))}
+function gDrawGrass(j,i0,i1){const G=gard,S=gGrassSpr(),u=Math.max(1,Math.round(TS/16));
+  const W5=gWeedSpr(),one=(sp,x,y,w,h,dk,wm,cd)=>{ctx.drawImage(sp.a,x,y,w,h);if(cd>.02){ctx.globalAlpha=cd;ctx.drawImage(sp.c,x,y,w,h)}ctx.globalAlpha=dk;ctx.drawImage(sp.k,x,y,w,h);ctx.globalAlpha=1;if(wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,w,h);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}};
+  for(let i=i0-1;i<=i1+1;i++){if(i<0||i>=W)continue;const k=i+j*W,gv=G.grass[k],eg=G.path[k]?(G.grass[k-W]&&G.grass[k-W]<3?1:0)|(G.grass[k-1]&&G.grass[k-1]<3?2:0)|(G.grass[k+1]&&G.grass[k+1]<3?4:0):0;if(!gv&&!eg)continue;const tk=gTone(i,j),dk=G.td[tk*3],wm=G.td[tk*3+1],cd=G.td[tk*3+2];
+    // where grass meets the cobbles it spills over the edge in short ragged tufts, so the field never ends on a straight line
+    for(let q=0;q<3;q++){if(!(eg&(1<<q)))continue;for(let r=0;r<2;r++){const h1=ghs(i,j,q*7+r+40);if(h1<.3)continue;const gx=q===0?i+h1:q===1?i+.05+h1*.25:i+.7+h1*.25,gy=q===0?j+.08+ghs(j,i,q+r+50)*.35:j+.2+ghs(j,i,q+r+50)*.75,b=gBend(gx,gy),sp=S[5+Math.floor(h1*3)][b+4];
+      gTarget(gx-.8,gx+.8,gy-1,gy);one(sp,Math.round(X(gx)-24*u),Math.round(Y(gy)-17*u),48*u,18*u,dk,wm,cd)}}
+    if(!gv)continue;
+    const nq=gv===3?1:3;for(let q=0;q<nq;q++){const gx=i+ghs(i,j,q),gy=j+.05+(q+ghs(j,i,q+5))/nq*.94,v=gv===3?8:gv===2?Math.floor(ghs(i,j,q+9)*5):5+Math.floor(ghs(i,j,q+9)*3),b=gBend(gx,gy),sp=S[v][b+4];
+      gTarget(gx-.8,gx+.8,gy-1,gy);const x=Math.round(X(gx)-24*u),y=Math.round(Y(gy)-17*u);ctx.drawImage(sp.a,x,y,48*u,18*u);
+      if(cd>.02){ctx.globalAlpha=cd;ctx.drawImage(sp.c,x,y,48*u,18*u)}ctx.globalAlpha=dk;ctx.drawImage(sp.k,x,y,48*u,18*u);ctx.globalAlpha=1;
+      if(wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,48*u,18*u);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}
+    if(G.weed&&G.weed[k]){const gx=i+.25+ghs(i,j,61)*.5,gy=j+.55+ghs(i,j,62)*.4,b=Math.max(-4,Math.min(4,Math.round(gBend(gx,gy)*.8))),sp=W5[Math.floor(ghs(i,j,63)*5)][b+4];gTarget(gx-.7,gx+.7,gy-1.9,gy);one(sp,Math.round(X(gx)-20*u),Math.round(Y(gy)-29*u),40*u,30*u,dk,wm,cd)}}}
+// falling leaves at their own row (lit like the grass under them)
+function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));for(const L of gard.leaves){if(L.z<=0||Math.floor(L.y)!==j)continue;const i=Math.floor(L.x);if(i<0||i>=W)continue;const tk=gTone(i,j),dk=gard.td[tk*3],m=1-dk;
+    ctx.fillStyle=`rgb(${Math.round(30*m)},${Math.round(64*m)},${Math.round(76*m)})`;const x=Math.round(X(L.x)),y=Math.round(Y(L.y)-L.z*TS),fl=Math.sin(L.ph+t*9)>0;ctx.fillRect(x,y,u*(fl?2:1),u)}}
+// the depth pass, row by row: props whose foot is on this row, then this row's grass over their feet
+function drawGardenRow(j,i0,i1){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;ctx.save();ctx.imageSmoothingEnabled=false;
+  for(const R of G.rocks)if(R.y+R.d-1===j&&vx(R.x,R.x+R.w))gDrawRock(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);
+  for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);
+  for(const T of G.trees)if(T.y===j&&vx(T.x-4,T.x+5))gDrawTree(T);
+  if(wallMain)ctx=wallMain;gDrawGrass(j,i0,i1);if(wallMain)ctx=wallMain;gDrawLeaves(j);ctx.restore();ctx=sv}
+// on the ground, under the overlay: the moon's shadows (soft, baked once), contact shadows at every foot, leaves that have settled
+function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;
+  if(!G.shC){const S=4,c=G.shC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data,at=(x,y)=>{x=Math.max(0,Math.min(W-1,x));y=Math.max(0,Math.min(H-1,y));return G.sh[x+y*W]};
+    for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const fx=(x+.5)/S-.5,fy=(y+.5)/S-.5,ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy,v=(at(ix,iy)*(1-ax)+at(ix+1,iy)*ax)*(1-ay)+(at(ix,iy+1)*(1-ax)+at(ix+1,iy+1)*ax)*ay,q=(x+y*W*S)*4;D[q]=0;D[q+1]=1;D[q+2]=8;D[q+3]=Math.round(v*.45*255)}g.putImageData(id,0,0)}
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(G.shC,i0*4,j0*4,(i1-i0+1)*4,(j1-j0+1)*4,X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS);ctx.restore();
+  const sh=(x,y,rx,ry,a)=>{if(!vis(x,y,4))return;const g=ctx.createRadialGradient(X(x),Y(y),0,X(x),Y(y),rx*TS);g.addColorStop(0,`rgba(0,0,6,${a})`);g.addColorStop(.6,`rgba(0,0,6,${a*.6})`);g.addColorStop(1,'rgba(0,0,6,0)');ctx.save();ctx.translate(X(x),Y(y));ctx.scale(1,ry/rx);ctx.translate(-X(x),-Y(y));ctx.fillStyle=g;ctx.fillRect(X(x)-rx*TS,Y(y)-rx*TS,rx*TS*2,rx*TS*2);ctx.restore()};
+  for(const T of G.trees)sh(T.x+.5,T.y+.62,1.1*T.sc,.55*T.sc,.7);for(const S of G.statues)sh(S.x+S.w/2,S.y+S.h-.1,S.w*.7,.4,.65);for(const R of G.rocks)sh(R.x+R.w/2,R.y+R.d-.1,R.w*.6+.2,.35,.65);for(const Bu of G.bushes)sh(Bu.x+Bu.w/2,Bu.y+.85,Bu.w*.6+.2,.3,.6);
+  const u=Math.max(1,Math.round(TS/16));for(const L of G.leaves){if(L.z>0||!vis(L.x,L.y))continue;ctx.globalAlpha=Math.min(1,L.life/2);ctx.fillStyle=L.ph%2<1?'#1e3e48':'#24464c';ctx.fillRect(Math.round(X(L.x)),Math.round(Y(L.y)),u*2,u)}ctx.globalAlpha=1}
+// standing behind a tree or a statue: see through it like a wall
+function gardenOcc(){const G=gard;for(const T of G.trees){const A=T.art;if(!A)continue;const wy=T.y+.62;if(P.y<wy&&P.y>wy-A.H0/16+.4&&Math.abs(P.x-(T.x+.5))<A.W0/32-.6)return 1}
+  for(const S of G.statues){const A=S.art;if(!A)continue;const wy=S.y+S.h;if(P.y<wy-S.h&&P.y>wy-A.H0/16+.6&&Math.abs(P.x-(S.x+S.w/2))<S.w/2+.3)return 1}return 0}
+// wind: leaves torn off the crowns drift and settle; the grass remembers where you walked for a moment
+function gardenTick(dt){const G=gard;if(!G)return;G.trT-=dt;if(G.trT<=0&&(Math.abs(P.vx)+Math.abs(P.vy)>.3)){G.trT=.08;G.trail.push({x:P.x,y:P.y,a:0})}for(const q of G.trail)q.a+=dt;while(G.trail.length&&G.trail[0].a>1.6)G.trail.shift();
+  for(const T of G.trees){const A=T.art;if(!A||!A.cl.length||Math.abs(T.x-P.x)>30||Math.abs(T.y-P.y)>24)continue;if(Math.random()<dt*(.8+Math.max(0,windAt(T.x,T.y))*1.6)){const L=A.cl[Math.floor(Math.random()*A.cl.length)];
+    G.leaves.push({x:T.x+.5+(L.x-A.ax)/16,y:T.y+.62+(Math.random()-.5)*1.6,z:(A.ay-L.y)/16,ph:Math.random()*6,life:7})}}
+  for(let q=G.leaves.length-1;q>=0;q--){const L=G.leaves[q];if(L.z>0){const w=windAt(L.x,L.y);L.x+=(w*1.5+Math.sin(t*2.3+L.ph)*.5)*dt;L.y+=Math.sin(t*1.7+L.ph*2)*.25*dt;L.z-=(.45+Math.sin(t*4+L.ph)*.25)*dt;if(L.z<=0)L.z=0;const k=Math.floor(L.x)+Math.floor(L.y)*W;if(k<0||k>=N||solid[k]===1){G.leaves.splice(q,1);continue}}else{L.life-=dt;if(L.life<=0)G.leaves.splice(q,1)}}
+  if(G.leaves.length>90)G.leaves.splice(0,G.leaves.length-90)}
 function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
   if(lvl){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)drawRailTile(i,j,null)}
   if(pit){const e=Math.max(1,Math.round(TS/16));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(solid[k])continue;const n2=pit[k-W],s2=pit[k+W],w2=pit[k-1],e2=pit[k+1];if(!(n2||s2||w2||e2))continue;const B=shadeAt(i+.5,j+.5),al=Math.max(0,B-.22)*.9;if(al<.03)continue;const x=X(i),y=Y(j);ctx.fillStyle=`rgba(90,160,255,${al})`;if(n2)ctx.fillRect(x,y,TS,e);if(w2)ctx.fillRect(x,y,e,TS);if(e2)ctx.fillRect(x+TS-e,y,e,TS)}}
@@ -3885,7 +4113,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     if(stair[k]){ctx.fillStyle=`rgba(95,108,150,${(al*.22).toFixed(3)})`;for(let q=0;q<2;q++)sdir&&sdir[k]?ctx.fillRect(x+q*TS/2+(sdir[k]===1?0:TS/2-e),y,e,TS):ctx.fillRect(x,y+q*TS/2+TS*.35-e,TS,e)}
     else if(lv===2){ctx.fillStyle=`rgba(90,160,255,${al})`;if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS)}
     else{ctx.fillStyle=`rgba(120,190,255,${al})`;ctx.fillRect(x,y,TS,e);ctx.fillStyle=`rgba(60,120,240,${al*.6})`;ctx.fillRect(x,y+TS-e,TS,e)}}}
-  depthDrawRows(-1e9,j0-1);for(let j=j0;j<=jE;j++){depthDrawRows(j,j);drawSupplyRow(j);if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);drawL1RaisedFire();ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
+  depthDrawRows(-1e9,j0-1);for(let j=j0;j<=jE;j++){depthDrawRows(j,j);drawSupplyRow(j);if(gard)drawGardenRow(j,i0,i1);if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);drawL1RaisedFire();ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
     if(v===7||v===4){drawColumnAt(i,j);continue}
     const gc=ghostCut(k);if(gc!==null){if((isWall(i,j+1)?yb-h*TS:yb)<=gc)continue;ctx.save();ctx.beginPath();ctx.rect(x,gc,TS,yb-gc+1);ctx.clip()}
     const hsS=isWall(i,j+1)?(wallH[k+W]||1.5):0,face=!isWall(i,j+1)||hsS<h-.05,top=yb-TS-h*TS,a=(face?behind(i+.5,j+1,h,.5):behind(i+.5,j+1+Math.min(h,3),h,.5))*1,B=shadeAt(i+.5,j+1.3);ctx.globalAlpha=a;
@@ -3990,7 +4218,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else add(LX,LY,(firing?3.6:2.4)+Math.random()*(firing?1:.4),firing?.85:.55,'255,140,50');if(!CANDLE()&&FJ.tip&&!isSolid(Math.floor(FJ.tip.x),Math.floor(FJ.tip.y)))add(FJ.tip.x,FJ.tip.y,2.2+Math.random()*.6,.5+.1*(P.flame-1)/7,'255,140,50');// small lights (torches, glows) only count when the player can see the source itself: a torch on the far face of a wall stays dark
   for(let q=Ls.length-1;q>=0;q--){const l=Ls[q];if(l[2]>=4)continue;const dx=P.x-l[0],dy=P.y-l[1],d=Math.hypot(dx,dy)||1,m=Math.min(.6,d)/d;if(!sightClr(P.x,P.y,l[0]+dx*m,l[1]+dy*m))Ls.splice(q,1)}
   if(STUDIO)studioLights(Ls);lastLs=Ls;const tr=CANDLE()?candleR()+Math.sin(t*7)*.12+Math.sin(t*17)*.08+(Math.random()-.5)*.15:12.5+(firing?1.6+Math.random()*.6:0)+Math.sin(t*11)*.3+Math.sin(t*27)*.2+(Math.random()-.5)*.6,px=X(LX)+shx,py=Y(LY)+shy;lastTr=tr;
-  lx.setTransform(dpr,0,0,dpr,0,0);lx.globalCompositeOperation='source-over';{const g0=lx.createLinearGradient(0,0,0,VH);g0.addColorStop(0,'rgba(2,6,24,.86)');g0.addColorStop(.5,'rgba(2,0,8,.93)');g0.addColorStop(1,'rgba(0,0,0,.96)');lx.fillStyle=g0}lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
+  lx.setTransform(dpr,0,0,dpr,0,0);lx.globalCompositeOperation='source-over';{const g0=lx.createLinearGradient(0,0,0,VH);if(CYM){g0.addColorStop(0,'rgba(2,6,22,.6)');g0.addColorStop(1,'rgba(1,3,12,.64)')}/* outdoors: the moon lifts the dark everywhere */else{g0.addColorStop(0,'rgba(2,6,24,.86)');g0.addColorStop(.5,'rgba(2,0,8,.93)');g0.addColorStop(1,'rgba(0,0,0,.96)')}lx.fillStyle=g0}lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
   const poly=visPoly(LX,LYF,tr);lx.save();lx.beginPath();poly.forEach(([x,y],k)=>k?lx.lineTo(X(x)+shx,Y(y-PLIFT)+shy):lx.moveTo(X(x)+shx,Y(y-PLIFT)+shy));lx.closePath();lx.clip();
   let g=lx.createRadialGradient(px,py,0,px,py,tr*TS);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.18,'rgba(0,0,0,.95)');g.addColorStop(.38,'rgba(0,0,0,.6)');g.addColorStop(.6,'rgba(0,0,0,.25)');g.addColorStop(.8,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(px-tr*TS,py-tr*TS,tr*TS*2,tr*TS*2);lx.restore();
   // other lights only lift the dark where the player has line of sight (no seeing lit rooms through walls)
@@ -4008,14 +4236,14 @@ function invoice(won){const order=['rescue','lost','flea','slick','big','sticky'
   const comboB=best*50;if(best>=2){total+=comboB;rows+=`<div style="animation-delay:${(d++)*.12}s"><span>Best combo ×${best}</span><span>${comboB.toLocaleString()}</span></div>`}
   let timeB=0;if(won){timeB=Math.max(0,Math.round((900-t)*10));total+=timeB;rows+=`<div style="animation-delay:${(d++)*.12}s"><span>Speed bonus (${clock()})</span><span>${timeB.toLocaleString()}</span></div>`}
   const td=d*.12+.2;return{html:`<div class="inv">${rows||'<div style="opacity:1"><span>Nothing exterminated</span><span>0</span></div>'}<div class="tot${won?'':' void'}" style="animation-delay:${td}s"><span>Total</span><span>${total.toLocaleString()}</span></div></div><div class="stamp ${won?'paid':'void'}" style="animation-delay:${td+.45}s">${won?'Paid in full':'Void · no payout'}</div>`,total}}
-function gameOver(){state='over';sfx('lose');if(flameG)flameG.gain.value=0;const v=invoice(false);card.innerHTML=`<h1>Job failed</h1><h2>The swarm got you · ${cleared} of ${nests.length} infestations cleared</h2>${v.html}<div class="note">Dead exterminators don't get paid. Clear every infestation to collect.</div><div id="modes"><span class="go mode level" data-level="1">Level 1<small>the ground floor</small></span><span class="go mode watch" data-watch="l1">Watch · Level 1<small>bot plays the ground floor</small></span><span class="go mode hard" data-boss="play">Boss test<small>great hall · the giant centipede alone</small></span><span class="go mode watch" data-boss="watch">Watch · Boss<small>bot fights the giant centipede</small></span><span class="go mode level" data-explore="1">Explore · Level 1<small>zones and boss dead · every door open</small></span></div><div class="note" style="margin-top:14px"><a href="#" id="abandon" style="color:#8a94c8">Abandon job · new keep</a></div>`;setTimeout(()=>{const a=document.getElementById('abandon');if(a)a.onclick=e=>{e.preventDefault();e.stopPropagation();start(true)};a&&a.addEventListener('pointerdown',e=>e.stopPropagation())},0);setTimeout(()=>ov.classList.remove('hide'),500)}
+function gameOver(){state='over';sfx('lose');if(flameG)flameG.gain.value=0;const v=invoice(false);card.innerHTML=`<h1>Job failed</h1><h2>The swarm got you · ${cleared} of ${nests.length} infestations cleared</h2>${v.html}<div class="note">Dead exterminators don't get paid. Clear every infestation to collect.</div><div id="modes"><span class="go mode level" data-level="1">Level 1<small>the ground floor</small></span><span class="go mode watch" data-watch="l1">Watch · Level 1<small>bot plays the ground floor</small></span><span class="go mode hard" data-boss="play">Boss test<small>great hall · the giant centipede alone</small></span><span class="go mode watch" data-boss="watch">Watch · Boss<small>bot fights the giant centipede</small></span><span class="go mode level" data-explore="1">Explore · Level 1<small>zones and boss dead · every door open</small></span><span class="go mode watch" data-court="1">Courtyard test<small>outdoor look · grass, trees, statues</small></span></div><div class="note" style="margin-top:14px"><a href="#" id="abandon" style="color:#8a94c8">Abandon job · new keep</a></div>`;setTimeout(()=>{const a=document.getElementById('abandon');if(a)a.onclick=e=>{e.preventDefault();e.stopPropagation();start(true)};a&&a.addEventListener('pointerdown',e=>e.stopPropagation())},0);setTimeout(()=>ov.classList.remove('hide'),500)}
 function win(){state='won';sfx('win');if(flameG)flameG.gain.value=0;const v=invoice(true);let bestT=0;try{bestT=+localStorage.getItem('wx_best'+(CANDLE()?'_c':''))||0;if(v.total>bestT)localStorage.setItem('wx_best'+(CANDLE()?'_c':''),v.total)}catch(e){}
-  card.innerHTML=`<h1>Job ${job} complete</h1><h2>The keep is clean · next job: new monsters, and these ones join the swarm</h2>${v.html}<div class="note">${v.total>bestT?'New best payout':'Best payout '+bestT.toLocaleString()}</div><div id="modes"><span class="go mode level" data-level="1">Level 1<small>the ground floor</small></span><span class="go mode watch" data-watch="l1">Watch · Level 1<small>bot plays the ground floor</small></span><span class="go mode hard" data-boss="play">Boss test<small>great hall · the giant centipede alone</small></span><span class="go mode watch" data-boss="watch">Watch · Boss<small>bot fights the giant centipede</small></span><span class="go mode level" data-explore="1">Explore · Level 1<small>zones and boss dead · every door open</small></span></div>`;setTimeout(()=>ov.classList.remove('hide'),400)}
+  card.innerHTML=`<h1>Job ${job} complete</h1><h2>The keep is clean · next job: new monsters, and these ones join the swarm</h2>${v.html}<div class="note">${v.total>bestT?'New best payout':'Best payout '+bestT.toLocaleString()}</div><div id="modes"><span class="go mode level" data-level="1">Level 1<small>the ground floor</small></span><span class="go mode watch" data-watch="l1">Watch · Level 1<small>bot plays the ground floor</small></span><span class="go mode hard" data-boss="play">Boss test<small>great hall · the giant centipede alone</small></span><span class="go mode watch" data-boss="watch">Watch · Boss<small>bot fights the giant centipede</small></span><span class="go mode level" data-explore="1">Explore · Level 1<small>zones and boss dead · every door open</small></span><span class="go mode watch" data-court="1">Courtyard test<small>outdoor look · grass, trees, statues</small></span></div>`;setTimeout(()=>ov.classList.remove('hide'),400)}
 const clock=()=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function pauseGame(){if(state!=='play')return;state='paused';burnHeld=false;if(flameG)flameG.gain.value=0;card.innerHTML=`<h1>Paused</h1><div id="modes"><span class="go mode" data-act="resume">Resume</span><span class="go mode hard" data-act="title">Main menu</span></div><div class="note">Esc to resume. Leaving ends this job with no payout.</div>`;ov.classList.remove('hide')}
 function resumeGame(){if(state!=='paused')return;state='play';ov.classList.add('hide');frame.last=performance.now()}
 function toTitle(){state='title';burnHeld=false;if(flameG)flameG.gain.value=0;window.BOTWATCH=false;window.BOT=null;newSeed();card.innerHTML=TITLE_HTML;ov.scrollTop=0;ov.classList.remove('hide')}
-ov.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='paused'){const ab=e.target.closest&&e.target.closest('[data-act]');if(ab){if(ab.dataset.act==='resume')resumeGame();else toTitle()}return}const lb=e.target.closest&&e.target.closest('[data-load]');if(lb){LOAD=lb.dataset.load;MODE='candle';try{localStorage.setItem('wx_load',LOAD);localStorage.setItem('wx_mode',MODE)}catch(err){}if(state!=='play')start();return}
+ov.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='paused'){const ab=e.target.closest&&e.target.closest('[data-act]');if(ab){if(ab.dataset.act==='resume')resumeGame();else toTitle()}return}window.CYFORCE=0;{const cyb=e.target.closest&&e.target.closest('[data-court]');if(cyb){window.CYFORCE=1;window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=false;window.L1FORCE=1;MODE='flame';if(state!=='play')start();return}}const lb=e.target.closest&&e.target.closest('[data-load]');if(lb){LOAD=lb.dataset.load;MODE='candle';try{localStorage.setItem('wx_load',LOAD);localStorage.setItem('wx_mode',MODE)}catch(err){}if(state!=='play')start();return}
   const bsb=e.target.closest&&e.target.closest('[data-boss]');if(bsb){window.EXPLOREFORCE=0;window.BOSSFORCE=1;window.L1FORCE=1;window.BOTWATCH=bsb.dataset.boss==='watch';window.BOTNEW=true;MODE='flame';if(state!=='play')start();return}
   const exb=e.target.closest&&e.target.closest('[data-explore]');if(exb){window.BOSSFORCE=0;window.BOTWATCH=false;window.L1FORCE=1;window.EXPLOREFORCE=1;MODE='flame';if(state!=='play')start();return}
   const l1b=e.target.closest&&e.target.closest('[data-level]');if(l1b){window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=false;window.L1FORCE=1;MODE='flame';if(state!=='play')start();return}
