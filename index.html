@@ -408,26 +408,23 @@ function genMap0(){daisLift=null;flOv=null;solid=new Uint8Array(N);L1C=[];decor=
   m.fillStyle='rgba(6,7,20,.88)';m.fillRect(0,0,W*2,H*2);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=solid[x+y*W];if(!v)continue;m.fillStyle=v===9?'#010104':v===6?'#a08060':v===1?'#4a55a0':v===5?'#7a6a5a':v===7?'#6a78c8':'#3a4070';m.fillRect(x*2,y*2,2,2)}}
 
 // ---------- room floors: each a tileable 64x64-texel (4x4 tile) pattern, kept dark and cold so the lighting stays in charge ----------
-const FLOORK=['flag','grand','run','brick','slate','dirt','plank','boards','drain','checker','tile','cobble','inlaid','nave'];
+const FLOORK=['flag','run','brick','dirt','plank','drain','checker','tile','cobble','inlaid','nave'];
 function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data,MK=new Uint8Array(S*S);let h=7;for(const ch of kind)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
   const wrap=v=>((v%S)+S)%S,grid=(w,hh,off)=>(x,y)=>{const r=Math.floor(wrap(y)/hh);return r*100+Math.floor(wrap(x+(r%2)*off)/w)%(S/w)};
   let own,base=[28,32,68],mort=[10,11,26],tv=10,alt=null,post=null,wood=false;
   if(kind==='flag')own=grid(16,16,8);
-  else if(kind==='grand'){own=(x,y)=>{x=wrap(x);y=wrap(y);const bx=x>>5,by=y>>5,lx=x&31,ly=y&31;return(Math.abs(lx-15.5)+Math.abs(ly-15.5)<7)?900+bx+by*2:bx+by*2};base=[32,36,80];tv=8;post=(x,y,o)=>o>=900?[10,8,12]:null}
   else if(kind==='run'){own=grid(16,8,8);base=[26,30,62];tv=12}
   else if(kind==='brick'){own=(x,y)=>{x=wrap(x);y=wrap(y);const b=(x>>4)+(y>>4)*4,o=((x>>4)+(y>>4))%2;return b*2+(o?(x&15)>>3:(y&15)>>3)};base=[40,30,46];mort=[14,10,18];tv=10}
-  else if(kind==='slate'){const rows=[];for(let r=0;r<4;r++){const cuts=[0];let x=0;while(x<S-12){x+=12+Math.floor(rn()*14);if(x<S-6)cuts.push(x)}rows.push(cuts)}
-    own=(x,y)=>{x=wrap(x);y=wrap(y);const r=y>>4,cs=rows[r];let i=0;while(i+1<cs.length&&x>=cs[i+1])i++;return r*100+i};base=[22,30,48];mort=[6,9,16];tv=12;post=(x,y)=>rn()<.05?[18,22,10]:null}
   else if(kind==='dirt'){own=()=>0;base=[32,28,34];tv=0;post=(x,y)=>{const n=rn();if(((x*3+y*7)%29===0||(x*5+y*2)%31===0)&&n<.7)return[30,26,8];return n<.25?[-8,-8,-8]:n>.93?[6,6,6]:null}}
-  else if(kind==='plank'||kind==='boards'){const bh=kind==='plank'?8:5;own=(x,y)=>{y=wrap(y);const r=Math.floor(y/bh);return r*100+Math.floor(wrap(x+r*23)/(kind==='plank'?32:21.4))};base=kind==='plank'?[36,31,42]:[32,31,44];mort=[12,9,12];tv=10;wood=true}
+  else if(kind==='plank'){const bh=8;own=(x,y)=>{y=wrap(y);const r=Math.floor(y/bh);return r*100+Math.floor(wrap(x+r*23)/32)};base=[36,31,42];mort=[12,9,12];tv=10;wood=true}
   else if(kind==='drain'){own=grid(16,16,8);base=[26,30,58];post=(x,y)=>{x=wrap(x);y=wrap(y);if((x===31||x===32)&&y%4<2)return[-14,-14,-30];if(x>=29&&x<=34&&y>=29&&y<=34)return(x+y)%2?[-12,-12,-28]:[8,8,12];return null}}
   else if(kind==='checker'){own=(x,y)=>(wrap(x)>>4)+(wrap(y)>>4)*4;alt=o=>((o&3)+(o>>2))%2?[34,40,82]:[18,20,46];mort=[8,8,20];tv=4;post=(x,y)=>rn()<.03?[18,18,26]:null}
   else if(kind==='tile'){own=(x,y)=>(wrap(x)>>3)+(wrap(y)>>3)*8;base=[34,40,82];tv=6;post=(x,y)=>{const lx=wrap(x)&7,ly=wrap(y)&7;return Math.abs(lx-3.5)+Math.abs(ly-3.5)<1.6?[30,18,-24]:null}}
-  else if(kind==='cobble'){const pts=[];for(let j=0;j<8;j++)for(let i=0;i<8;i++)pts.push([i*8+2+rn()*4,j*8+2+rn()*4]);own=(x,y)=>{let b=0,bd=1e9;for(let q=0;q<pts.length;q++){let dx=Math.abs(pts[q][0]-x),dy=Math.abs(pts[q][1]-y);dx=Math.min(dx,S-dx);dy=Math.min(dy,S-dy);const d=dx*dx+dy*dy;if(d<bd){bd=d;b=q}}return b};base=[30,32,56];tv=14}
+  else if(kind==='cobble'){const pts=[];for(let j=0;j<5;j++)for(let i=0;i<5;i++)pts.push([i*12.8+2+rn()*8,j*12.8+2+rn()*8]);own=(x,y)=>{let b=0,bd=1e9;for(let q=0;q<pts.length;q++){let dx=Math.abs(pts[q][0]-x),dy=Math.abs(pts[q][1]-y);dx=Math.min(dx,S-dx);dy=Math.min(dy,S-dy);const d=dx*dx+dy*dy;if(d<bd){bd=d;b=q}}return b};base=[30,32,56];tv=14}
   // the chapel: long flagstones laid along the nave, here and there an inset grave slab with a worn border and cross
   else if(kind==='nave'){own=grid(32,16,16);base=[28,31,62];tv=8;post=(x,y,o)=>{if(o%7!==3)return null;const r=Math.floor(wrap(y)/16),lx=wrap(x+(r%2)*16)&31,ly=wrap(y)&15;
     if(((lx===4||lx===27)&&ly>=3&&ly<=12)||((ly===3||ly===12)&&lx>=4&&lx<=27))return[-8,-8,-14];if((ly===7&&lx>=12&&lx<=19)||(lx===15&&ly>=5&&ly<=10))return[-6,-6,-12];return[-3,-3,-5]}}
-  else if(kind==='inlaid'){own=(x,y)=>{x=wrap(x);y=wrap(y);const lx=x&31,ly=y&31,band=lx<3||ly<3;return band?500:(x>>5)+(y>>5)*2};base=[30,34,72];post=(x,y,o)=>o===500?[22,10,-8]:null;tv=6}
+  else if(kind==='inlaid'){own=(x,y)=>{y=wrap(y);x=wrap(x+((y>>5)&1)*16);const lx=x&31,ly=y&31,band=lx<3||ly<3;return band?500:(x>>5)+(y>>5)*2};base=[30,34,72];post=(x,y,o)=>o===500?[22,10,-8]:null;tv=6}
   const tone=[];const T=o=>tone[o]??(tone[o]=(rn()-.5)*tv);const at=(x,y)=>own(wrap(x),wrap(y));
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const o=at(x,y),t=T(o),bc=alt?alt(o):base;let r=bc[0]+t,gg=bc[1]+t,b=bc[2]+t*1.4;
     const eR=at(x+1,y)!==o,eB=at(x,y+1)!==o,eL=at(x-1,y)!==o,eT=at(x,y-1)!==o;
@@ -933,7 +930,7 @@ const L1={
  piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[12,56,[[10,57,8],[11,58,6]]]]};
 fitLayout(L1);
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
-const L1FLOOR={great:'inlaid',lobby:'inlaid',towerW:'grand',towerE:'grand',vest:'run',galW:'run',galE:'run',hallW:'run',hallE:'run',hhall:'run',serv:'run',passage:'run',ghall:'run',lpass:'run',sstair:'flag',scullery:'slate',larder:'dirt',pantry:'boards',kitchen:'checker',servants:'plank',laundry:'drain',stores:'boards',post:'cobble',guard:'cobble',armory:'flag',captain:'boards',barracks:'plank',nave:'nave',balcony:'flag'};
+const L1FLOOR={great:'inlaid',lobby:'inlaid',hub:'flag',towerW:'flag',towerE:'flag',vest:'run',galW:'run',galE:'run',hallW:'run',hallE:'run',hhall:'run',serv:'run',passage:'run',ghall:'run',lpass:'run',sstair:'flag',scullery:'flag',larder:'dirt',pantry:'plank',kitchen:'checker',servants:'plank',laundry:'drain',stores:'plank',post:'cobble',guard:'cobble',armory:'flag',captain:'plank',barracks:'plank',nave:'nave',balcony:'flag'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
 window.__CH=()=>chands;window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
 // ---------- columns & floor supports: the room-aware planner every builder uses (Level 1 now, the general builder later) ----------
@@ -1235,7 +1232,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   // the chapel's chancel: the east end and the apse raised 0.8 tile on a platform, three wide steps up across the nave on its west side;
   // an inlaid runner down the centre aisle from the west door to the steps
   daisLift=null;flOv=null;{const nv=L1R.find(r=>r.id==='nave');if(nv){const[x,y,w,h]=nv.rects[0],xd=x+w-8,ay=y+Math.floor(h/2),FI=f=>2+FLOORK.indexOf(f);daisLift=new Float32Array(N);flOv=new Int16Array(N).fill(-1);
-    for(const[rx,ry,rw,rh]of nv.rects)for(let yy=ry;yy<ry+rh;yy++)for(let xx=Math.max(rx,xd-3);xx<rx+rw;xx++){const k=xx+yy*W;if(xx<xd){daisLift[k]=(xx-xd+4)*.2;stair[k]=1;lvl[k]=2}else{daisLift[k]=.8;lvl[k]=2;flOv[k]=FI('grand')}}
+    for(const[rx,ry,rw,rh]of nv.rects)for(let yy=ry;yy<ry+rh;yy++)for(let xx=Math.max(rx,xd-3);xx<rx+rw;xx++){const k=xx+yy*W;if(xx<xd){daisLift[k]=(xx-xd+4)*.2;stair[k]=1;lvl[k]=2}else{daisLift[k]=.8;lvl[k]=2;flOv[k]=FI('flag')}}
     for(let k=W;k<N-W;k++)if(daisLift[k])for(const d of[1,-1,W,-W])if(solid[k+d])lvl[k+d]=2;// the walls round it count as raised, so no railings run along them
     for(let yy=ay-2;yy<=ay+2;yy++)for(let xx=x;xx<xd-3;xx++)flOv[xx+yy*W]=FI('inlaid')}}
   furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);fgen=new Uint8Array(N);burntF=new Uint8Array(N);burntT=new Float32Array(N);water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];

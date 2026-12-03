@@ -1,6 +1,6 @@
 // floors sheet: every floor texture, an in-game crop of it lit by the torch, and the level 1 rooms it's used in
 const L=require('../objects-sheet/lib');const fs=require('fs');process.chdir(__dirname);fs.mkdirSync('cap',{recursive:true});
-const NM={0:'Chamber flagstone',1:'Hall flagstone',flag:'Flagstone',grand:'Grand flagstone',run:'Runner',brick:'Brick',slate:'Slate',dirt:'Dirt',plank:'Planks',boards:'Boards',drain:'Drain stone',checker:'Checkerboard',tile:'Tile',cobble:'Cobble',inlaid:'Inlaid stone',nave:'Nave aisle'};
+const NM={0:'Chamber flagstone',1:'Hall flagstone',flag:'Flagstone',run:'Runner',brick:'Brick',dirt:'Dirt',plank:'Planks',drain:'Drain stone',checker:'Checkerboard',tile:'Tile',cobble:'Cobble',inlaid:'Inlaid stone',nave:'Nave aisle'};
 (async()=>{const {b,p}=await L.open();const use={};const best={};
 for(const seed of[11,5,7]){
   const r=JSON.parse(await p.evaluate(a=>EV(a),`window.L1FORCE=1;window.BOSSFORCE=0;MODE='flame';muted=true;mapSeed=${seed};start();state='paused';ov.classList.add('hide');if(!FLOORT)buildFloor();
