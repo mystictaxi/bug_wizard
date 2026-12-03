@@ -2012,7 +2012,8 @@ function pushTo(x,y){const c=E.CART,P=E.P,dir=[[1,0],[0,1],[-1,0],[0,-1]][c.f];
   st.mode='cart-push';st.pushing=true;
   // jammed against a corner: wiggle (straight on, or turned a little either way) for a moment
   {const mv=pk.lx==null?1:D(c.x,c.y,pk.lx,pk.ly);pk.lx=c.x;pk.ly=c.y;pk.stall=mv<.004?(pk.stall||0)+1/60:0;
-   if(pk.wig&&E.t<pk.wig.t)return pk.wig.v;if(pk.stall>.7){pk.stall=0;const r=[0,.5,-.5,1,-1,1.4,-1.4][Math.floor(Math.random()*7)],h=c.a+r;pk.wig={t:E.t+.6+Math.random()*.5,v:[Math.cos(h),Math.sin(h)]};return pk.wig.v}}
+   if(pk.wig&&E.t<pk.wig.t)return pk.wig.v;if(pk.stall>.7){pk.stall=0;const r=[0,.5,-.5,1,-1,Math.PI,Math.PI][Math.floor(Math.random()*7)],h=c.a+r;// turned either way, or backed off (straight back reverses it)
+   pk.wig={t:E.t+.6+Math.random()*.5,v:[Math.cos(h),Math.sin(h)]};return pk.wig.v}}
   let v=fieldStep(pk.f,c.x,c.y);if(!v){const dx=x-c.x,dy=y-c.y,l=Math.hypot(dx,dy)||1;v=[dx/l,dy/l]}
   // never ask it to turn back on itself: it can't pivot past ~150 degrees
   const a=Math.atan2(c.y-P.y,c.x-P.x),w=Math.atan2(v[1],v[0]);let d=w-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;if(Math.abs(d)>2.3){const s=a+Math.sign(d)*1.2;v=[Math.cos(s),Math.sin(s)]}
@@ -2803,10 +2804,15 @@ function cartFollow(px,py,dt,ix,iy){const c=CART;if(!c||c.state!=='ok')return;co
       const[x0,y0,x1,y1]=cartBox(c.x,c.y,c.f),r=.28;if(P.x>x0-r&&P.x<x1+r&&P.y>y0-r&&P.y<y1+r){const o=[P.x-(x0-r),x1+r-P.x,P.y-(y0-r),y1+r-P.y],m=Math.min(...o);if(m===o[0])P.x=x0-r;else if(m===o[1])P.x=x1+r;else if(m===o[2])P.y=y0-r;else P.y=y1+r}
       return}}
   if(il<.1){c.idleT+=dt;if(c.idleT>.6){cartLetGo();return}}else c.idleT=0;
-  const sp=Math.hypot(P.x-px,P.y-py);let a=c.a;
-  if(sp>1e-4&&il>.1){const want=Math.atan2(iy,ix);let d=want-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;if(Math.abs(d)<2.6)a+=Math.sign(d)*Math.min(Math.abs(d),dt*3.2)}
-  const tryA=aa=>{const f=cartF(aa),nx=P.x+Math.cos(aa)*CART_DH,ny=P.y+Math.sin(aa)*CART_DH;if(cartFits(nx,ny,f)){c.a=aa;c.f=f;c.roll+=Math.hypot(nx-c.x,ny-c.y);c.x=nx;c.y=ny;return true}return false};
-  if(!tryA(a)&&!tryA(c.a)){P.x=px;P.y=py;P.vx=P.vy=0;tryA(c.a)}}
+  // like a barrow: the wheel is the pivot. Steering swings the handles (and you) around it; you only walk the cart along its heading, forward or slowly back
+  const mx=P.x-px,my=P.y-py,mv=Math.hypot(mx,my),a0=c.a;let a=a0,back=false;
+  if(il>.1){const want=Math.atan2(iy,ix);let d=want-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;if(Math.abs(d)>2.6)back=true;else a+=Math.sign(d)*Math.min(Math.abs(d),dt*2.1)}
+  const fOf=aa=>{let d=aa-c.f*Math.PI/2;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;return Math.abs(d)>Math.PI/4+.22?cartF(aa):c.f};// the art turns a little late, so it doesn't flicker at the diagonal
+  const pOk=(x,y)=>{for(const[ox,oy]of[[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]])if(isSolid(Math.floor(x+ox),Math.floor(y+oy)))return false;return true};
+  const tryA=(aa,fw)=>{const f=fOf(aa),cs=Math.cos(aa),sn=Math.sin(aa),nx=c.x+cs*fw,ny=c.y+sn*fw,qx=nx-cs*CART_DH,qy=ny-sn*CART_DH;if(!cartFits(nx,ny,f)||!pOk(qx,qy))return false;c.a=aa;c.f=f;c.roll+=Math.abs(fw);c.x=nx;c.y=ny;P.x=qx;P.y=qy;return true};
+  const fw=mv<1e-5?0:back?-mv*.5:mv*Math.max(0,(mx*Math.cos(a)+my*Math.sin(a))/mv);
+  if(!tryA(a,fw)&&!tryA(a0,fw)&&!tryA(a,0)&&!tryA(a0,0)){P.x=px;P.y=py}
+  if(Math.hypot(P.x-px,P.y-py)<mv*.2){P.vx=P.vy=0}}
 function cartSpdMul(){let m=1;if(CARTM){if(CART&&CART.held)m*=CART_SPEED;if(P.part)m*=CART_SPEED;const o=carryN()-CARRY;if(o>0)m*=Math.max(.6,1-o*.015)}return m}
 // at the cart: tanks and armor refill, free
 function cartRefill(dt){if(!cartNear())return;let any=false;if(P.fuel<100){P.fuel=Math.min(100,P.fuel+dt*40);any=true}if(P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+dt*4);any=true}
@@ -2902,13 +2908,13 @@ function cartArt(R,f,part,o){const C=SUPC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bust
   R(-5,-3,1,3,C.FRD);R(4,-3,1,3,C.FRD);
   if(sN){for(const x of[-5,4])for(let q=0;q<9;q++)R(x,-7+q,1,1,C.FR);R(-5,2,10,1,'#2a1c12')}}// handles come toward you, down to your hands
 const CARTP={};function cartPiece(f,part,bust){const k=f+part+(bust?'b':'');if(CARTP[k])return CARTP[k];const ns=f&1,back=part==='back';
-  const p={tx:0,ty:0,noSh:1,bx:bust?[-12,-12,10,2]:ns?(back?[-9,-36,6,-14]:[-9,-36,8,4]):(back?[-23,-22,23,-9]:[-23,-30,23,2]),d:null,f,part,bust};return CARTP[k]=p}
+  const p={tx:0,ty:0,noSh:1,prop:1,bx:bust?[-12,-12,10,2]:ns?(back?[-9,-36,6,-14]:[-9,-36,8,4]):(back?[-23,-22,23,-9]:[-23,-30,23,2]),d:null,f,part,bust};return CARTP[k]=p}
 // where each piece stands (its base point) for the cart at (x,y) facing f
 function cartPieces(){const c=CART;if(!c)return[];const L=[];if(c.state==='ok'){const ns=c.f&1,o={roll:c.roll,arm:UP.cart||c.studioArm};
     for(const part of ns?['front']:['back','front']){const p=cartPiece(c.f,part,false),by=ns?c.y+(part==='back'?-.56:.56):c.y+(part==='back'?-.3:.32);p.d=R=>cartArt(R,c.f,part,o);L.push([p,c.x,by])}}
   else if(c.wreck){const p=cartPiece(0,'front',true);p.d=R=>cartArt(R,0,'front',{bust:1});L.push([p,c.wreck.x,c.wreck.y+.3])}
   return L}
-function drawCartRow(j){if(!CARTM)return;for(const[p,x,y]of cartPieces())if(Math.floor(y)===j){wTarget(x,j);supDrawPiece(p,x,y-p.ty)}}
+function drawCartRow(j){if(!CARTM)return;for(const[p,x,y]of cartPieces())if(Math.floor(y)===j){if(wallMain)ctx=wallMain;supDrawPiece(p,x,y-p.ty)}}
 function drawCartFront(){if(!CARTM)return;if(P.part){const sv=ctx.globalAlpha;drawMat({x:P.x,y:P.y-.55,kind:'part',part:P.part,ph:0});ctx.globalAlpha=sv}for(const[p,x,y]of cartPieces()){if(p.part==='back')continue;const ns=CART.f&1,hw=ns?.9:1.6;if(y>P.y&&y-P.y<2.2&&Math.abs(x-P.x)<hw)supDrawPiece(p,x,y)}}
 // loot on the floor: dark until a light reaches it, then it glints
 function drawMat(d){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y=Math.round(Y(d.y)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,w*u,h*u)},lv=lightLv(d.x,d.y);
@@ -4058,16 +4064,16 @@ function supDrawPiece(p,ox,oy){ox=ox??SX;oy=oy??SY;const u=Math.max(1,Math.round
   // light it like a wall face: blue until a flame warms it, darkness and flame-warmth sampled across the piece and up its height
   const wx=ox+p.tx,wy=oy+p.ty,hw=(p.bx[2]-p.bx[0])/32,seen=faceSeen(wx,Math.floor(wy));g.globalCompositeOperation='source-atop';
   for(let y1=y0+hc;y1>y0+.01;){const ya=Math.max(y0,y1-TS/2),z=Math.max(0,(by-(ya+y1)/2)/TS),L=wallLight(wx-hw,wy,z),M=wallLight(wx,wy,z),Rr=wallLight(wx+hw,wy,z);
-    const tn=g.createLinearGradient(x0,0,x0+wc,0),bl=v=>`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`;tn.addColorStop(0,bl(L));tn.addColorStop(.5,bl(M));tn.addColorStop(1,bl(Rr));g.fillStyle=tn;g.fillRect(x0,ya,wc,y1-ya);
+    const tn=g.createLinearGradient(x0,0,x0+wc,0),bl=v=>`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`;tn.addColorStop(0,bl(L));tn.addColorStop(.5,bl(M));tn.addColorStop(1,bl(Rr));if(!p.prop){g.fillStyle=tn;g.fillRect(x0,ya,wc,y1-ya)}
     const gr=g.createLinearGradient(x0,0,x0+wc,0),dk=v=>`rgba(0,1,6,${(seen?(1-v[0])*.88:.9).toFixed(3)})`;gr.addColorStop(0,dk(L));gr.addColorStop(.5,dk(M));gr.addColorStop(1,dk(Rr));g.fillStyle=gr;g.fillRect(x0,ya,wc,y1-ya);
-    if(seen&&(L[1]>.01||M[1]>.01||Rr[1]>.01)){g.globalCompositeOperation='lighter';const g2=g.createLinearGradient(x0,0,x0+wc,0),a=v=>Math.min(.42,v[1]).toFixed(3);g2.addColorStop(0,`rgba(255,150,70,${a(L)})`);g2.addColorStop(.5,`rgba(255,150,70,${a(M)})`);g2.addColorStop(1,`rgba(255,150,70,${a(Rr)})`);g.fillStyle=g2;g.fillRect(x0,ya,wc,y1-ya);
+    if(seen&&(L[1]>.01||M[1]>.01||Rr[1]>.01)){g.globalCompositeOperation='lighter';const g2=g.createLinearGradient(x0,0,x0+wc,0),a=v=>Math.min(p.prop?.16:.42,v[1]*(p.prop?.5:1)).toFixed(3);g2.addColorStop(0,`rgba(255,150,70,${a(L)})`);g2.addColorStop(.5,`rgba(255,150,70,${a(M)})`);g2.addColorStop(1,`rgba(255,150,70,${a(Rr)})`);g.fillStyle=g2;g.fillRect(x0,ya,wc,y1-ya);
       // only where the piece is: clip the warm light back to its pixels
       g.globalCompositeOperation='source-atop'}
     y1=ya}
   {if(!p.mk){p.mk=document.createElement('canvas');p.mkx=p.mk.getContext('2d')}if(p.mk.width!==w||p.mk.height!==h){p.mk.width=w;p.mk.height=h}const m=p.mkx;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,w,h);m.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);const sv=g;
     const RM=(a,b,ww,hh,c)=>{m.fillStyle=c;m.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};p.d(RM);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(p.mk,0,0);g.globalCompositeOperation='source-over'}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.35)';if(!p.noSh)ctx.fillRect(Math.round(bx)+(p.bx[0]+1)*u,Math.round(by)-u,(p.bx[2]-p.bx[0]-2)*u,2*u);ctx.drawImage(p.cv,x0,y0,wc,hc);ctx.restore();
-  rimLight(wx,wy,.5,x0,y0,wc,hc,()=>p.d((a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))}),{seen});ctx.save();
+  rimLight(wx,wy,.5,x0,y0,wc,hc,()=>p.d((a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))}),p.prop?{seen,cold:.6,rk:.3}:{seen});ctx.save();
   if(p.lamp&&seen){// the lantern's fire lights itself
     const fl=.75+.25*Math.sin(t*7)+.1*Math.sin(t*23),Rc=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+a*u,ay+b*u,ww*u,hh*u)};ctx.globalCompositeOperation='lighter';Rc(-2,-23,4,5,`rgba(255,120,40,${(.45*fl).toFixed(2)})`);Rc(-1,-22,2,3,`rgba(255,190,90,${(.85*fl).toFixed(2)})`);Rc(-1,-21+Math.round(Math.sin(t*13)),1,1,`rgba(255,245,200,${(.9*fl).toFixed(2)})`)}
   ctx.restore()}
