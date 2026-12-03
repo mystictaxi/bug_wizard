@@ -1084,7 +1084,7 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={
         for(let q=0;q<ks.length&&!kind;q++){const kk=ks[(k0+g+q)%ks.length];if(KW[kk]+1<=o.share)kind=kk}if(!kind)continue;
         if(kind==='window'&&o.share<5)continue;const big=kind==='painting'&&r.g==='arena'&&o.share>=6.5,w=kind==='window'?4:big?5:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
         if(i0<o.t0||i1>o.t1)continue;let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;
-        const v=(g*7+r.i*3)%4,d={kind,x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
+        const v=(g*7+r.i*3)%4,d={kind,stained:kind==='window'&&r.id==='lobby'?1:0,/* the garden lobby behind the great hall: leaded glass like the chapel's */x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
         for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}
       // then the stretches left over: any 3.5+ tiles of bare wall between a piece and the next piece or the run's end gets a carved roundel, centred
       // (the same on both sides of a pair, since the pieces mirror)
