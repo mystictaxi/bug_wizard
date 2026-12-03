@@ -76,7 +76,7 @@ function bombCover(cv){const P=E.P;st.mode='search';let tx=null,td=1e9;
 // ---- main decision ----
 // ---- courtyard tour: walk to each prop (trees, statues, rocks, bushes, columns), look at it a moment, move on ----
 function cyTour(dt){const P=E.P,CY=window.__CY,G=CY.gard();if(!st.cy){const o=[],add=(k,x,y,w,d)=>o.push({k,cx:x+w/2,cy:y+d/2,r:Math.max(w,d)/2});
-    for(const t of G.trees)add('tree',Math.floor(t.x),Math.floor(t.y),1,1);for(const q of G.statues)add('statue',q.x,q.y,2,2);
+    for(const t of G.trees)add('tree',t.x-2,t.y-2,5,5);for(const q of G.statues)add('statue',q.x,q.y,2,2);
     for(const q of G.rocks)add('rock',q.x,q.y,q.w,q.d||1);for(const q of(G.bushes||[]))add('bush',q.x,q.y,q.w||1,q.d||1);
     for(const c of CY.cols()||[])if(c.x>=G.rect[0]-1&&c.y>=G.rect[1]-1)add('column',c.x,c.y,c.s||1,c.s||1);
     const pf=bfs(Math.floor(P.x),Math.floor(P.y),900);
