@@ -1240,26 +1240,39 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     // relief height map (GARG) shaded by its slope toward the light (the side lx says), with the hollows of mouth and eyes deep in shadow; it throws
     // a shadow on the wall away from the light. Weathered like the walls (the ageing pass); one that drips has a wet stain running down from its mouth
     const sh2=document.createElement('canvas');sh2.width=c.width;sh2.height=c.height;c.sh=sh2;const sx2=sh2.getContext('2d'),RS=(a,z,w,h,col)=>{sx2.fillStyle=col;sx2.fillRect(Math.round(x0+a*u),Math.round(yb-(z+h)*u),Math.round(w*u),Math.round(h*u))};// shadows and the wet stain: on the wall, not the stone, so no rim
-    const G=GARG[d.v%GARG.length],fl=d.v>=GARG.length?-1:1,gz=d.gz,cX=16,sx=lx?-1:1,ST=[40,46,98],GW=48,GH=50,K=G.k||1.05,Hm=new Float32Array(GW*GH),Km=new Uint8Array(GW*GH);
-    const ell=(x,z,rx,rz,f)=>{x*=fl*K;z*=K;rx*=K;rz*=K;for(let gz2=Math.max(0,Math.floor(z-rz));gz2<=Math.min(GH-1,Math.ceil(z+rz));gz2++)for(let gx=Math.max(0,Math.floor(x-rx+24));gx<=Math.min(GW-1,Math.ceil(x+rx+24));gx++){
+    const G=GARG[d.v%GARG.length],fl=d.v>=GARG.length?-1:1,gz=d.gz,cX=16,sx=lx?-1:1,GW=48,GH=64,ZO=12,K=G.k||1.05,Hm=new Float32Array(GW*GH),Km=new Uint8Array(GW*GH);
+    const ell=(x,z,rx,rz,f)=>{x*=fl*K;z=z*K+ZO;rx*=K;rz*=K;for(let gz2=Math.max(0,Math.floor(z-rz));gz2<=Math.min(GH-1,Math.ceil(z+rz));gz2++)for(let gx=Math.max(0,Math.floor(x-rx+24));gx<=Math.min(GW-1,Math.ceil(x+rx+24));gx++){
       const dx=(gx-24+.5-x)/rx,dz=(gz2+.5-z)/rz,r2=dx*dx+dz*dz;if(r2<1)f(gx+gz2*GW,Math.sqrt(1-r2))}};
     const add=(x,z,rx,rz,h,k)=>ell(x,z,rx,rz,(i,e)=>{const v=h*K*.8*e;if(k===3||v>Hm[i]){Hm[i]=Math.max(Hm[i],v);Km[i]=k||1}});
     for(const o of G.s){const[t,x,z,a,b,c,e,f]=o;if(t==='a')add(x,z,a,b,c);else if(t==='t')add(x,z,a,b,c,3);
       else if(t==='c')ell(x,z,a,b,(i,e2)=>{if(!Km[i])return;Hm[i]=Math.max(.4,Hm[i]-c*K*.8*e2);if(e2>.35)Km[i]=2});
       else if(t==='s')ell(x,z,a,b,(i,e2)=>{if(Km[i])Hm[i]=Math.max(.6,Hm[i]-c*K*.8*e2)});
       else if(t==='h'){const n=10;for(let q=0;q<=n;q++){const k=q/n;add(x+(a-x)*k,z+(b-z)*k,c*(1-.55*k),c*(1-.55*k),e*(1-.3*k))}}}// a tapering tube: horns, arms
+    // the frame carved round it, in low relief (under the figure): a pointed arch on two shafts, a fillet inside it, leaf crockets up its back, a
+    // trefoil finial, a sill, and a scroll curling out at each foot. Art px from the centre and the corbel's top; grid z is offset by ZO
+    const addG=(x,z,r,h)=>{for(let gz2=Math.max(0,Math.floor(z+ZO-r));gz2<=Math.min(GH-1,Math.ceil(z+ZO+r));gz2++)for(let gx=Math.max(0,Math.floor(x+24-r));gx<=Math.min(GW-1,Math.ceil(x+24+r));gx++){
+      const dx=(gx-24+.5-x)/r,dz=(gz2-ZO+.5-z)/r,r2=dx*dx+dz*dz;if(r2<1){const v=h*Math.sqrt(1-r2),i=gx+gz2*GW;if(v>Hm[i]&&Km[i]!==2&&Km[i]!==3){Hm[i]=v;Km[i]=1}}}};
+    {const hw=12.5,zb=G.f?-1:-10,ap=Math.min(G.f?33:34,GH-ZO-4),zs=ap-hw*1.48;
+      const path=(off,r,h,crk)=>{for(const sd of[-1,1]){const w=hw-off;for(let z=zb;z<=zs;z+=.5)addG(sd*w,z,r,h);
+          const R0=w*1.6,c0=-sd*w*.6;let last=-9;for(let th=0;;th+=.02){const x=c0+sd*R0*Math.cos(th),z=zs+R0*Math.sin(th);if(sd*x<=0)break;addG(x,z,r,h);
+            if(crk&&th-last>.2&&z>zs+1&&sd*x>1.5){last=th;const nx=Math.cos(th),nz=Math.sin(th);addG(x+sd*nx*1.9,z+nz*1.9,1.3,h*.95);addG(x+sd*nx*2.9,z+nz*2.4,.8,h*.7)}}}};
+      path(0,1.15,2.6,1);path(2.4,.7,1.6,0);addG(0,ap+2.2,1.3,2.6);addG(-1.5,ap+.9,1.1,2.4);addG(1.5,ap+.9,1.1,2.4);
+      for(let x=-hw;x<=hw;x+=.5)addG(x,zb,1,2.2);
+      for(const sd of[-1,1])for(let a=0;a<9;a+=.15){const r=3-a*.28;addG(sd*(hw+2.6+Math.cos(a+Math.PI)*r*-1),zb+2.6+Math.sin(a)*r,.75,2)}}
     // the corbel it crouches on: its top seen from above, a front face, a cove under it
-    if(!G.f){const c2=Math.round(7.5*K/1.05),cw=c2*2;R(cX-c2,gz-2,cw,2,sc(ST,1.12));R(cX-c2,gz-1,cw,1,sc(ST,1.25));R(cX-c2,gz-6,cw,4,sc(ST,.8));R(cX-c2,gz-6,1,4,sc(ST,lx?.6:.95));R(cX+c2-1,gz-6,1,4,sc(ST,lx?.95:.6));
-    R(cX-c2+2,gz-8,cw-4,2,sc(ST,.6));R(cX-c2+4,gz-9,cw-8,1,sc(ST,.48));R(cX-c2,gz-7,cw,1,sc(ST,.5));
+    // carved from the wall itself: no colour of its own, only light and shade laid over the wall's stone (its colour, joints and lighting show through)
+    const O=m=>m<1?`rgba(0,0,8,${((1-m)*.95).toFixed(3)})`:`rgba(120,136,224,${Math.min(.6,(m-1)*.9).toFixed(3)})`;
+    if(!G.f){const c2=Math.round(7.5*K/1.05),cw=c2*2;R(cX-c2,gz-2,cw,2,O(1.3));R(cX-c2,gz-1,cw,1,O(1.5));R(cX-c2,gz-6,cw,4,O(.85));R(cX-c2,gz-6,1,4,O(lx?.6:1.1));R(cX+c2-1,gz-6,1,4,O(lx?1.1:.6));
+    R(cX-c2+2,gz-8,cw-4,2,O(.6));R(cX-c2+4,gz-9,cw-8,1,O(.45));R(cX-c2,gz-7,cw,1,O(.5));
     for(let q=0;q<cw;q++)RS(cX-c2-1+q+sx*2,gz-10-(q%3===0?1:0),1,1,'rgba(0,0,8,.4)')}// its shadow under the cove (a face is carved straight into the wall: no corbel)
     if(d.drip){const mx=cX+fl*G.m[0]*K-.5,mz=gz+G.m[1]*K;for(let z=Math.round(mz)-1;z>0;z--){const w2=z>mz-4?2:1+(hs(z)<.5?1:0);RS(Math.round(mx-(w2>1?.5:0)+(hs(z+40)<.15?1:0)),z,w2,1,`rgba(4,10,22,${(.34-.18*z/mz).toFixed(3)})`)}}// the wet stain to the floor
     const H=(x,z)=>x<0||z<0||x>=GW||z>=GH?0:Hm[x+z*GW],L=[-sx*.5,.55,.67];
-    for(let z=0;z<GH;z++)for(let x=0;x<GW;x++){const i=x+z*GW,ax=x-24+cX,az=gz+z;if(!Km[i]){// the wall behind: its shadow, cast away from the light and down
-        let sh=0;for(let k=1;k<=3;k++)if(H(x-sx*k,z+k)>k*1.6)sh=1;if(sh)RS(ax,az,1,1,'rgba(0,0,8,.26)');continue}
+    for(let z=0;z<GH;z++)for(let x=0;x<GW;x++){const i=x+z*GW,ax=x-24+cX,az=gz+z-ZO;if(!Km[i]){// the wall behind: its shadow, cast away from the light and down
+        let sh=0;for(let k=1;k<=3;k++)if(H(x-sx*k,z+k)>k*1.6+1.4)sh=1;if(sh)RS(ax,az,1,1,'rgba(0,0,8,.26)');continue}
       const gx=(H(x+1,z)-H(x-1,z))/2,gzz=(H(x,z+1)-H(x,z-1))/2,nl=Math.hypot(gx,gzz,1),lit=Math.max(0,(-gx*L[0]-gzz*L[1]+L[2])/nl);
-      let av=0;for(const[a,b]of[[2,0],[-2,0],[0,2],[0,-2]])av+=H(x+a,z+b);const ao=Math.max(.55,Math.min(1,1-(av/4-Hm[i])*.07));
-      let C;if(Km[i]===2)C=[10,12,30].map(v=>v*(.8+.4*lit));else{const m=(.2+1.2*lit)*ao*(Km[i]===3?1.15:1)*(.94+.12*hs(i+3));C=ST.map(v=>v*m);let open=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(!H(x+a,z+b))open++;if(open)C=C.map((v,j)=>v+([27,32,80][j]-v)*(.25+.12*open))}// the edge melts into the wall's stone
-      R(ax,az,1,1,`rgb(${Math.min(255,C[0])|0},${Math.min(255,C[1])|0},${Math.min(255,C[2])|0})`)}}
+      let av=0;for(const[a,b]of[[2,0],[-2,0],[0,2],[0,-2]])av+=H(x+a,z+b);const ao=Math.max(.7,Math.min(1,1-(av/4-Hm[i])*.07));
+      let m;if(Km[i]===2)m=.2+.15*lit;else{m=(.2+1.2*lit)*ao*(Km[i]===3?1.15:1)*(.94+.12*hs(i+3));let open=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(!H(x+a,z+b))open++;if(open)m+=(1-m)*(.25+.12*open)}// the edge melts into the wall
+      R(ax,az,1,1,O(m))}}
   else if(d.kind==='sconce'){// an iron sconce: backplate with a ring, bracket arm, a cup and a torch of bound rushes; a few still burn low
     const a=4,z=24;R(a+2,z-8,4,16,sc(IRON));R(a+2,z+7,4,1,sc([84,84,112]));R(a+3,z-6,2,2,sc([18,16,24]));R(a+3,z+3,2,2,sc([18,16,24]));
     R(a+6,z-1,3,2,sc(IRON));R(a+8,z,2,2,sc(IRON));R(a+7,z+2,6,3,sc(IRON,1.15));R(a+7,z+4,6,1,sc([84,84,112]));
