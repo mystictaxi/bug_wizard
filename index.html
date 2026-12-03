@@ -1080,7 +1080,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
 // house. Nothing goes on a wall a column stands in front of (3/4 view), above a stair or raised floor, or on a wall too low to read.
 // Gargoyles (design bible: Gargoyles): relief height maps in art px, x across from the centre, z up from the corbel's top. 'a' a dome (x,z,rx,rz,height),
 // 'c' a deep hollow cut into it (mouth, eyes: dark), 's' a shallow scoop, 't' a tooth or tongue standing proud, 'h' a tapering tube (x1,z1,x2,z2,r,height), 'H' the same standing proud (hands).
-// m: the mouth, where a dripping one lets its water fall. k: scale (art px a unit; figures 1.05). f: a face only, a big mask in an oval frame; dz: shifts it up or down (art px) to centre it in the oval. Crouching figures and screaming masks, after old churches: grinning, screaming, beasts, hooded, hiding.
+// m: the mouth, where a dripping one lets its water fall. k: scale (art px a unit; figures 1.05). f: a face only, a big mask in an oval frame; kz: its scale up and down (stretched to fill the oval); dz: shifts it up or down (art px) to centre it. Crouching figures and screaming masks, after old churches: grinning, screaming, beasts, hooded, hiding.
 // the ornament line: the height (art px up the wall) of the peaks of the niches' heads and the gargoyles' frames, so pieces on one wall line up
 const wallPeak=h=>Math.min(66,Math.floor(h*16)-8);
 // the crouching figures: hunched and bony, after old church gargoyles. A narrow ribbed body between high knees, clawed feet gripping the corbel's
@@ -1105,19 +1105,19 @@ const GARG=[
   {m:[0,15],s:[...GBODY(),['a',0,18,4.4,3.8,9],['h',0,20.6,0,24.4,.8,7],['h',-2,20.4,-2.8,23.4,.6,6.6],['h',2,20.4,2.8,23.4,.6,6.6],['h',-4,19,-1,18.6,.8,10],['h',4,19,1,18.6,.8,10],
     ['c',-2.2,18.4,.6,.6,4],['c',2.2,18.4,.6,.6,4],['c',0,16.2,3.4,1.6,8],...[-2.6,-1.3,0,1.3,2.6].map(x=>['t',x,17.2,.35,.8,8.4]),...[-2,-.7,.7,2].map(x=>['t',x,15.1,.35,.8,8.4])]},
   // the masks: big faces on a corbel, the same size as the figures; scowling brows slanting down to the nose, sunken eyes, snarling fanged mouths
-  {f:1,k:1.3,dz:-4.9,m:[0,5.5],s:[['a',0,13,6.4,9,8.5],['a',0,6.2,4.6,4.4,8.5],['a',-4.2,10.2,2.2,2.8,10],['a',4.2,10.2,2.2,2.8,10],['h',-5.4,19,-.8,16.2,1.4,11.4],['h',5.4,19,.8,16.2,1.4,11.4],
+  {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,5.5],s:[['a',0,13,6.4,9,8.5],['a',0,6.2,4.6,4.4,8.5],['a',-4.2,10.2,2.2,2.8,10],['a',4.2,10.2,2.2,2.8,10],['h',-5.4,19,-.8,16.2,1.4,11.4],['h',5.4,19,.8,16.2,1.4,11.4],
     ['s',0,19.6,.4,2,1.6],['s',-1.6,20.4,.3,1.4,1.2],['s',1.6,20.4,.3,1.4,1.2],['c',-2.6,15,1.5,1.1,6],['c',2.6,15,1.5,1.1,6],['a',0,12.4,1.5,2.6,11.5],['s',-1.6,10.8,.4,1.8,1.6],['s',1.6,10.8,.4,1.8,1.6],
     ['c',0,6.4,3.2,3.4,10],...[-2,-.7,.7,2].map(x=>['t',x,9.2,.45,.9,10]),['t',-2.2,4.4,.5,1.2,10],['t',2.2,4.4,.5,1.2,10],['t',-.7,3.8,.4,.8,9.5],['t',.7,3.8,.4,.8,9.5]]},
-  {f:1,k:1.3,dz:-4.9,m:[0,6],s:[['a',0,13,3.6,8.4,8],['a',0,6.5,2.9,4.2,8],['h',-3.3,18.6,-.5,16.6,1,10.4],['h',3.3,18.6,.5,16.6,1,10.4],['s',0,19.4,.35,2,1.6],['c',-1.5,15.2,.9,.9,6],['c',1.5,15.2,.9,.9,6],['a',0,12.6,.9,2.2,10.2],
+  {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,6],s:[['a',0,13,3.6,8.4,8],['a',0,6.5,2.9,4.2,8],['h',-3.3,18.6,-.5,16.6,1,10.4],['h',3.3,18.6,.5,16.6,1,10.4],['s',0,19.4,.35,2,1.6],['c',-1.5,15.2,.9,.9,6],['c',1.5,15.2,.9,.9,6],['a',0,12.6,.9,2.2,10.2],
     ['c',0,7.4,1.7,3.6,9.5],['t',-1,10.2,.35,1,10],['t',1,10.2,.35,1,10],['t',-.8,4.6,.35,1,9.5],['t',.8,4.6,.35,1,9.5],
     // the hands raised beside the face, clear of it (the dark hollow shows between): a palm, two thick fingers up past the temples, a thumb in
     ['H',-6,1,-5.8,6.6,1.3,9.5],['H',6,1,5.8,6.6,1.3,9.5],['t',-5.8,9.6,1.4,2.8,12],['t',5.8,9.6,1.4,2.8,12],
     ['H',-6.6,11.6,-7,17.6,.75,12],['H',-5.1,12,-4.9,18.6,.75,12],['H',6.6,11.6,7,17.6,.75,12],['H',5.1,12,4.9,18.6,.75,12],['H',-4.8,8.2,-4.1,10.4,.6,11.5],['H',4.8,8.2,4.1,10.4,.6,11.5]]},
-  {f:1,k:1.3,dz:-4.9,m:[0,5.5],s:[['h',-4.4,18,-6.2,21.4,1.4,7],['h',4.4,18,6.2,21.4,1.4,7],['h',-6.2,21.4,-5.4,23,.8,6.4],['h',6.2,21.4,5.4,23,.8,6.4],['a',0,12.6,6.8,8.6,8.5],['a',0,5.8,5.2,3.6,8.5],
+  {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,5.5],s:[['h',-4.4,18,-6.2,21.4,1.4,7],['h',4.4,18,6.2,21.4,1.4,7],['h',-6.2,21.4,-5.4,23,.8,6.4],['h',6.2,21.4,5.4,23,.8,6.4],['a',0,12.6,6.8,8.6,8.5],['a',0,5.8,5.2,3.6,8.5],
     ['h',-5.6,18.6,-.6,15.6,1.4,11.6],['h',5.6,18.6,.6,15.6,1.4,11.6],['s',0,19,.5,2.4,1.8],['s',-2,20.2,.3,1.6,1.3],['s',2,20.2,.3,1.6,1.3],['c',-2.7,14.6,1.4,.9,6],['c',2.7,14.6,1.4,.9,6],
     ['a',0,11.6,2.2,2.2,11.6],['s',-1.2,13.2,.3,1,1.4],['s',1.2,13.2,.3,1,1.4],['c',-.8,10.6,.5,.4,3],['c',.8,10.6,.5,.4,3],['c',0,6.4,4.4,2,8],['t',-3,7.6,.55,1.6,10.5],['t',3,7.6,.55,1.6,10.5],
     ...[-1.6,-.5,.5,1.6].map(x=>['t',x,7.8,.4,.7,9.6]),['t',-2.2,4.8,.5,1.3,10],['t',2.2,4.8,.5,1.3,10]]},
-  {f:1,k:1.3,dz:-4.9,m:[0,6.5],s:[['a',0,12.5,7.6,8,8.5],['h',-6,17.4,-7.6,21.6,1.1,7],['h',6,17.4,7.6,21.6,1.1,7],['a',0,9.8,4.2,3.6,11],['a',0,12,2.2,1.3,12],['s',-1.2,12.8,.3,1.4,1.6],['s',1.2,12.8,.3,1.4,1.6],
+  {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,6.5],s:[['a',0,12.5,7.6,8,8.5],['h',-6,17.4,-7.6,21.6,1.1,7],['h',6,17.4,7.6,21.6,1.1,7],['a',0,9.8,4.2,3.6,11],['a',0,12,2.2,1.3,12],['s',-1.2,12.8,.3,1.4,1.6],['s',1.2,12.8,.3,1.4,1.6],
     ['c',-3,15.2,1.3,.8,5],['c',3,15.2,1.3,.8,5],['h',-5.6,17.8,-.8,15.6,1.3,11],['h',5.6,17.8,.8,15.6,1.3,11],['s',0,18.6,.4,1.8,2],['c',0,6.8,4.4,2.2,8],['t',-2.6,8.2,.6,1.6,10.4],['t',2.6,8.2,.6,1.6,10.4],
     ['t',-2,5,.6,1.3,9.6],['t',2,5,.6,1.3,9.6],['s',-6,8,.5,3,2],['s',6,8,.5,3,2]]}];
 function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:2,tapestry:2,painting:3,shield:2,niche:2,gargoyle:2};
@@ -1163,7 +1163,7 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];s
       gsp.sort((a,b)=>a.c-b.c);const NF=GARG.filter(G=>!G.f).length,NM=GARG.length-NF,np=Math.ceil(gsp.length/2);
       gsp.forEach((o,k)=>{const{c,x0,i0,i1}=o,g=np-1-Math.min(k,gsp.length-1-k),left=k<gsp.length/2-.25,/* paired outside in by order along the wall: g counts out from the middle */face=(g+r.i+wy)%2===1,gi=face?NF+(r.i*3+g)%NM:(r.i*5+g*2)%NF,
           v=gi+(left?0:GARG.length),G=GARG[gi],fl=left?1:-1,h=wallH[i0+wy*W],K=G.k||1.05,gz=wallPeak(h)-34;// its frame's peak at the wall's ornament line, level with the niches
-        const d={kind:'gargoyle',x:x0,y:wy,w:2,h,rot:r.rot||0,cl:CLOTH.rim,wing:r.wing,v,lit:false,room:r.i,gz,drip:(g*3+r.i+wy)%5<2,mx:16+fl*G.m[0]*K,mz:gz+G.m[1]*K+(G.dz||0)};for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)})}}}
+        const d={kind:'gargoyle',x:x0,y:wy,w:2,h,rot:r.rot||0,cl:CLOTH.rim,wing:r.wing,v,lit:false,room:r.i,gz,drip:face&&(g*3+r.i+wy)%3<2,/* only the faces leak */mx:16+fl*G.m[0]*K,mz:gz+G.m[1]*(G.kz||K)+(G.dz||0)};for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)})}}}
 // Wall pieces are painted once, in their own colours, into a cached image and aged there (grime, drip stains, dust, chips); each frame the cache
 // is laid on the wall tinted like the wall: greyed and pulled to the wall's dark blue in the dark, its own colours coming back only in firelight.
 // So nothing stands out from the stone it hangs on. Drawn whole once its last wall tile (i, d.y) is drawn, clipped to the face it hangs on.
@@ -1259,7 +1259,7 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     // a shadow on the wall away from the light. Weathered like the walls (the ageing pass); one that drips has a wet stain running down from its mouth
     const sh2=document.createElement('canvas');sh2.width=c.width;sh2.height=c.height;c.sh=sh2;const sx2=sh2.getContext('2d'),RS=(a,z,w,h,col)=>{sx2.fillStyle=col;sx2.fillRect(Math.round(x0+a*u),Math.round(yb-(z+h)*u),Math.round(w*u),Math.round(h*u))};// shadows and the wet stain: on the wall, not the stone, so no rim
     const G=GARG[d.v%GARG.length],fl=d.v>=GARG.length?-1:1,gz=d.gz,cX=16,sx=lx?-1:1,GW=48,GH=64,ZO=12,K=G.k||1.05,Hm=new Float32Array(GW*GH),Km=new Uint8Array(GW*GH);
-    const ell=(x,z,rx,rz,f)=>{x*=fl*K;z=z*K+ZO+(G.dz||0);rx*=K;rz*=K;for(let gz2=Math.max(0,Math.floor(z-rz));gz2<=Math.min(GH-1,Math.ceil(z+rz));gz2++)for(let gx=Math.max(0,Math.floor(x-rx+24));gx<=Math.min(GW-1,Math.ceil(x+rx+24));gx++){
+    const KZ=G.kz||K,ell=(x,z,rx,rz,f)=>{x*=fl*K;z=z*KZ+ZO+(G.dz||0);rx*=K;rz*=KZ;for(let gz2=Math.max(0,Math.floor(z-rz));gz2<=Math.min(GH-1,Math.ceil(z+rz));gz2++)for(let gx=Math.max(0,Math.floor(x-rx+24));gx<=Math.min(GW-1,Math.ceil(x+rx+24));gx++){
       const dx=(gx-24+.5-x)/rx,dz=(gz2+.5-z)/rz,r2=dx*dx+dz*dz;if(r2<1)f(gx+gz2*GW,Math.sqrt(1-r2))}};
     const add=(x,z,rx,rz,h,k)=>ell(x,z,rx,rz,(i,e)=>{const v=h*K*.8*e;if(k===3||v>Hm[i]){Hm[i]=Math.max(Hm[i],v);Km[i]=k||1}});
     for(const o of G.s){const[t,x,z,a,b,c,e,f]=o;if(t==='a')add(x,z,a,b,c);else if(t==='t')add(x,z,a,b,c,3);
@@ -1270,11 +1270,11 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     // trefoil finial, a sill, and a scroll curling out at each foot. Art px from the centre and the corbel's top; grid z is offset by ZO
     const addG=(x,z,r,h)=>{for(let gz2=Math.max(0,Math.floor(z+ZO-r));gz2<=Math.min(GH-1,Math.ceil(z+ZO+r));gz2++)for(let gx=Math.max(0,Math.floor(x+24-r));gx<=Math.min(GW-1,Math.ceil(x+24+r));gx++){
       const dx=(gx-24+.5-x)/r,dz=(gz2-ZO+.5-z)/r,r2=dx*dx+dz*dz;if(r2<1){const v=h*Math.sqrt(1-r2),i=gx+gz2*GW;if(v>Hm[i]&&Km[i]!==2&&Km[i]!==3){Hm[i]=v;Km[i]=1}}}};
-    // a face's frame is an oval round it instead: a ring with a fillet inside, leaves all round its back, a trefoil at the top; the same size as the arch
+    // a face's frame is an oval round it instead: a ring with a fillet inside, leaves all round its back, a trefoil at the top, a leafy keystone under it; the same size as the arch
     const OV=!!G.f,fz=12,RX=12.5,RZ=22;// the arch's outer size: its width, from its sill up to its peak
     if(OV){const ring=(off,r,h,crk)=>{let last=-9;for(let th=0;th<6.283;th+=.015){const x=(RX-off)*Math.cos(th),z=fz+(RZ-off)*Math.sin(th);addG(x,z,r,h);
           if(crk&&th-last>.34){last=th;const nx=Math.cos(th)/RX,nz=Math.sin(th)/RZ,nl=Math.hypot(nx,nz);addG(x+nx/nl*1.9,z+nz/nl*1.9,1.3,h*.95);addG(x+nx/nl*2.9,z+nz/nl*2.9,.75,h*.7)}}};
-      ring(0,1.15,2.6,1);ring(2.4,.7,1.6,0);addG(0,fz+RZ+2.2,1.3,2.6);addG(-1.5,fz+RZ+.9,1.1,2.4);addG(1.5,fz+RZ+.9,1.1,2.4)}
+      ring(0,1.15,2.6,1);ring(2.4,.7,1.6,0);addG(0,fz+RZ+2.2,1.3,2.6);addG(-1.5,fz+RZ+.9,1.1,2.4);addG(1.5,fz+RZ+.9,1.1,2.4);/* a leafy keystone hung from the top of the ring */const kt=fz+RZ;addG(0,kt-2.6,2.3,6.4);addG(-2.8,kt-3.4,1.6,5.8);addG(2.8,kt-3.4,1.6,5.8);addG(-1.6,kt-5.6,1.3,5.6);addG(1.6,kt-5.6,1.3,5.6);addG(0,kt-6.6,1.2,5.6);addG(0,kt-8.2,.8,5)}
     const hw=12.5,zb=-10,ap=Math.min(34,GH-ZO-4),zs=ap-hw*1.48;if(!OV){
       const path=(off,r,h,crk)=>{for(const sd of[-1,1]){const w=hw-off;for(let z=zb;z<=zs;z+=.5)addG(sd*w,z,r,h);
           const R0=w*1.6,c0=-sd*w*.6;let last=-9;for(let th=0;;th+=.02){const x=c0+sd*R0*Math.cos(th),z=zs+R0*Math.sin(th);if(sd*x<=0)break;addG(x,z,r,h);
@@ -1308,7 +1308,7 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
       R(ax,az,1,1,O(m))}
     // one that leaks: a wet patch on the chin and dribbles running from the mouth, over the stone and down the wall: a few trails of different
     // lengths, wandering a little, each ending in a bead; one runs on further. Irregular, never a single stream
-    if(d.drip){const mx=cX+fl*G.m[0]*K,mz=gz+G.m[1]*K+(G.dz||0),WET=a=>`rgba(2,6,18,${a.toFixed(3)})`;for(let q=-2;q<=2;q++)R(Math.round(mx+q-.5),Math.round(mz-1-Math.abs(q)*.5),1,2,WET(.22));
+    if(d.drip){const mx=cX+fl*G.m[0]*K,mz=gz+G.m[1]*KZ+(G.dz||0),WET=a=>`rgba(2,6,18,${a.toFixed(3)})`;for(let q=-2;q<=2;q++)R(Math.round(mx+q-.5),Math.round(mz-1-Math.abs(q)*.5),1,2,WET(.22));
       const n=3+Math.floor(hs(91)*3);for(let q=0;q<n;q++){let x=Math.round(mx-1.5+hs(q*13+5)*3);const L=q===0?Math.round(mz*(.45+hs(77)*.3)):Math.round(4+hs(q*17+3)*Math.min(18,mz*.35));
         for(let k=0;k<L;k++){const z=Math.round(mz)-2-k;if(z<1)break;if(k>2&&hs(q*31+k*7)<.12)x+=hs(q+k*3)<.5?-1:1;R(x,z,1,1,WET(.5*(1-.4*k/L)))}
         const ze=Math.max(1,Math.round(mz)-2-L);R(x,ze-1,1,2,WET(.55));if(hs(q*5+1)<.5)R(x+(hs(q+9)<.5?-1:1),ze,1,1,WET(.25))}}}
