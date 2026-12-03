@@ -3974,23 +3974,15 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     {const e=Math.max(1,Math.round(TS/16)),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al})`;if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e,top,e,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${al*.8})`;ctx.fillRect(x,top+TS-e,TS,e);if(!(pit&&pit[k+W])){ctx.fillStyle=`rgba(60,120,240,${al*.8})`;ctx.fillRect(x,yb-e,TS,e)}}}}
     if(face&&decoOf&&decoOf[k]>=0&&decoOf[k+1]!==decoOf[k])drawDeco(decor[decoOf[k]],i,x,top,yb);// at its last tile: the faces under it are all drawn
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
-    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore();if(balRail&&balRail[k]){const sv=ctx;if(wallMain)ctx=wallMain;drawBalRail(i,j);ctx=sv}if(swinAt&&swinAt[k])drawSWin(i,j);/* on the wall's own layer */}}depthDrawRows(jE+1,1e9)}
-/* the chapel's south windows. The south wall is cut low (you see over it), so a window shows as its embrasure in the cut top: the inner splay,
-   the leaded stained glass seen edge-on along the middle (the chapel's palette, the glass's glint), the outer splay; stone jambs either end.
-   Lit like the wall it sits in (propTone). The moon outside casts the glass's colours a few tiles in across the floor, faint. */
+    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore();if(balRail&&balRail[k]){const sv=ctx;if(wallMain)ctx=wallMain;drawBalRail(i,j);ctx=sv}}}depthDrawRows(jE+1,1e9)}
+/* the chapel's south windows. The south wall is cut low (you see over it), so the windows themselves never show: only the moon outside
+   casting the glass's colours a few tiles in across the floor, faint, tells you they are there. */
 const SWC=[[24,32,68],[22,40,40],[48,24,40],[38,28,60],[60,50,30]];
-function drawSWin(i,j){const k=i+j*W,d=swins[swinAt[k]-1];if(!d)return;const h=wallH[k]||.6,u=Math.max(1,Math.round(TS/16)),x0=X(i),yT=Y(j)-h*TS,px=(a,b,w2,h2,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+a*u),Math.round(yT+b*u),Math.round(w2*u),Math.round(h2*u))};
-  const la=(i-d.x)*16,a0=Math.max(0,3-la),a1=Math.min(16,61-la);if(a1<=a0)return;
-  px(a0,2,a1-a0,2,'rgba(0,1,8,.5)');px(a0,2,a1-a0,1,'rgba(150,165,230,.22)');/* inner splay, its arris catching the light */
-  for(let a=a0;a<a1;a++)for(let b=4;b<11;b++){const lx=la+a,da=lx+b*1.2,db=lx-b*1.2,P=6,ma=((da%P)+P)%P,mb=((db%P)+P)%P;let c;if(ma<1||mb<1)c='#040506';else{const q=SWC[(Math.floor(da/P)+Math.floor(db/P)+99)%SWC.length],gl=Math.abs(lx*.9+b*.35)%13<1.6?1.45:1;c=`rgb(${q[0]*gl|0},${q[1]*gl|0},${q[2]*gl|0})`}px(a,b,1,1,c)}/* the glass: diamond quarries in the chapel's colours, the same glint */
-  px(a0,11,a1-a0,2,'rgba(0,1,8,.32)');px(a0,12,a1-a0,1,'rgba(0,0,6,.45)');/* outer splay */
-  if(la===0)px(3,2,1,11,'rgba(0,0,6,.6)');if(la===48)px(12,2,1,11,'rgba(150,165,230,.25)');/* the jambs' faces */
-  const T=propTone(i+.5,j,h,false,true);for(const c of T)if(c)px(a0,2,a1-a0,11,c)}
 function drawSWinPools(i0,i1,j0,j1){if(!swins||!swins.length)return;const u=Math.max(1,Math.round(TS/16));
   for(const d of swins){if(d.x>i1+1||d.x+d.w<i0-1||d.y<j0-1||d.y-4>j1+1)continue;
     if(!d.pool||d.pu!==u){/* built once: the glass's colours, skewed a little by the moon's angle, fading inward, with the leads' shadows */const c=document.createElement('canvas');c.width=64*u;c.height=48*u;const g=c.getContext('2d');
       for(let b=0;b<48;b++)for(let a=0;a<64;a++){const f=1-b/48,ga=a-b*.25;if(ga<3||ga>=61)continue;const da=ga+b*.75,db=ga-b*.75,P=10,ma=((da%P)+P)%P,mb=((db%P)+P)%P;if(ma<1.2||mb<1.2)continue;
-        const q=SWC[(Math.floor(da/P)+Math.floor(db/P)+99)%SWC.length];g.fillStyle=`rgba(${q[0]*2|0},${q[1]*2|0},${q[2]*2|0},${(.3*f*f).toFixed(3)})`;g.fillRect(a*u,(47-b)*u,u,u)}
+        const q=SWC[(Math.floor(da/P)+Math.floor(db/P)+99)%SWC.length];g.fillStyle=`rgba(${q[0]*2|0},${q[1]*2|0},${q[2]*2|0},${(.45*f*f).toFixed(3)})`;g.fillRect(a*u,(47-b)*u,u,u)}
       d.pool=c;d.pu=u}
     const lf=daisLift?daisLift[Math.floor(d.x+2)+(d.y-1)*W]||0:0;ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(d.pool,Math.round(X(d.x)),Math.round(Y(d.y)-48*u-lf*TS));ctx.restore()}}
 /* the balcony's stone railing: the grand stair's balustrade (one look for both) standing on a low curb along the balcony's edge; a newel at each corner and end */
