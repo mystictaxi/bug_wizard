@@ -3560,7 +3560,7 @@ function drawSupplyFloor(){const u=Math.max(1,Math.round(TS/16)),ax=Math.round(X
   R(10,-6,5,11,'#3a3444');R(10,-6,5,1,'#4e4858');R(15,-5,1,9,'#3a3444');R(11,-3,3,1,'#2a2634');R(11,1,3,1,'#2a2634')}
 const WD='#140f18',WM='#2a2230',WT='#3b3045',STT='#444a66',STM='#2c3149',STD='#161a2b',BK=['#3a2440','#23344a','#3c3224','#26392f','#452626','#2e2a48'];
 // tables outside the great hall: what's left on top depends on the room
-function tblTheme(k){const x=k%W,y=(k/W)|0,r=L1M?L1R.find(q=>q.rects.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)):null,id=r?r.id:'';return /^(kitchen|scullery|larder|pantry)$/.test(id)?'kit':id==='laundry'?'wash':/^(guard|post|barracks|armory)$/.test(id)?'guard':id==='captain'?'capt':'dine'}
+function tblTheme(k){if(SPR_THEME)return SPR_THEME;const x=k%W,y=(k/W)|0,r=L1M?L1R.find(q=>q.rects.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)):null,id=r?r.id:'';return /^(kitchen|scullery|larder|pantry)$/.test(id)?'kit':id==='laundry'?'wash':/^(guard|post|barracks|armory)$/.test(id)?'guard':id==='captain'?'capt':'dine'}
 function tblFlies(R,o,p,h){for(let q=0;q<3;q++){const an=t*(4+q*1.7)+(h%9)+q*2.1;R(o+Math.round(Math.cos(an)*4)-.5,p+Math.round(Math.sin(an*1.3)*1.5),1,1,'#08080c')}}
 const TI={
  plate:(R,o,p)=>{pxOval(R,o-3.5,p-3,7,3,'#8a8a96');pxOval(R,o-2.5,p-3,5,2,'#c8c8d4');R(o-1,p-2.5,2,1,'#5a3a24')},
@@ -3613,7 +3613,7 @@ function drawFurn(x,y,i,j,k){drawFurnBase(x,y,i,j,k);if(!fcaught||!fcaught[k]||!
   P=(a,b,w,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+oy+b*u),Math.round(w*u),Math.round(hh*u))};
   for(let q=0;q<4;q++){const a=1+((h>>>(q*5))%11),b=2+((h>>>(q*5+3))%7),w=3+((h>>>(q*3+1))&3);P(a,b,w,2,'rgba(8,5,8,.55)');P(a+1,b-1,w-2,1,'rgba(8,5,8,.4)')}
   for(let q=0;q<5;q++){const a=2+((h>>>(q*4+2))%12),b=3+((h>>>(q*4+7))%6),pl=Math.sin(t*(2.5+q*.7)+q*1.9+(h%13));if(pl>-.2)P(a,b,1,1,pl>.55?'#ff9a40':pl>.15?'#d0602a':'#7a2e1c')}}
-function drawFurnBase(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(chairMv.size&&chairMv.has(k)){const m=chairMv.get(k),q=m.t/.14;x-=m.dx*TS*q;y-=m.dy*TS*q}const u=Math.max(1,Math.round(TS/16)),f=furn[k],R2=(a,b,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))},
+function drawFurnBase(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(SPR.n&&!SPR.cap){const o=sprTile(k);if(o){sprBlit(o,x,y,k);return}}if(!SPR.cap&&chairMv.size&&chairMv.has(k)){const m=chairMv.get(k),q=m.t/.14;x-=m.dx*TS*q;y-=m.dy*TS*q}const u=Math.max(1,Math.round(TS/16)),f=furn[k],R2=(a,b,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))},
   B=shadeAt(i+.5,j+.5),rim=`rgba(150,190,255,${(.07+.8*Math.max(0,B-.25)).toFixed(2)})`,same=d=>furn[k+d]===f,w=same(-1),e=same(1),xa=w?0:1,xb=e?16:15,hs=(k*2654435761)>>>0,
     // projection (TOP_DEPTH): a footprint shows at its real depth, lifted by its height above the floor; a round one is a circle
     disc=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));if(hw>0)R2(cx-hw,cy+q,hw*2,1,c)}},
@@ -4928,6 +4928,69 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   window.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#studioUI'))return;e.stopImmediatePropagation()},true);// no game controls in the studio
   if(window.top!==window)$('sShot').hidden=true;// inside Claude's viewer a page can't start downloads
   sync();setTimeout(()=>{mapSeed=1;start(true);resize()},60)}
+
+// SPRITE SHEETS (design bible: "Sprite sheets"): still furniture (no animation) can be exported as a transparent PNG sheet at 1 px per art px (index.html#sprites),
+// redrawn by hand and loaded back. A cell that differs from the code art replaces it for every piece of that kind, size, facing and theme; the scene's light,
+// rim light, contact shadows, burns and embers still go on top, as they do for the code art. Overrides: SPR_BAKED (in the file) + one loaded sheet (localStorage).
+const SPR_NM={1:'table',2:'chair',3:'barrel',4:'crate',5:'pew',6:'bed',7:'shelf',8:'altar',9:'rack',11:'fountain',15:'tipped',16:'stonetable',17:'oven',18:'cauldron',19:'block',20:'sack',21:'bier',22:'heap',23:'candlestand',24:'stall'};
+const SPR_ONE=new Set([2,3,4,20,15]);// one tile each, even side by side
+const SPR_PAD={l:1,r:1,t:3,b:0};// tiles of margin round the footprint in a cell
+let SPR_THEME=null;const SPR={map:new Map(),n:0,cap:false};
+function sprGroup(k){const f=furn[k],i=k%W,j=(k/W)|0;if(SPR_ONE.has(f))return{k0:k,a:0,b:0,w:1,h:1};let a=0,b=0;while(i-a>0&&furn[k-a-1]===f)a++;while(j-b>0&&furn[k-(b+1)*W]===f)b++;
+  const k0=k-a-b*W,i0=i-a;let w=1,h=1;while(i0+w<W&&furn[k0+w]===f)w++;while(furn[k0+h*W]===f)h++;return{k0,a,b,w,h}}
+const SPR_DIR=new Set([2,5,15]);// kinds whose facing (fdir) changes the art
+function sprKeyOf(f,w,h,d,th){return SPR_NM[f]+'_'+w+'x'+h+(d&&SPR_DIR.has(f)?'_d'+d:'')+(th?'_'+th:'')}
+function sprSpec(k){const f=furn[k];if(!SPR_NM[f])return null;const g=sprGroup(k),k0=g.k0;const th=f===FT.TABLE?tblTheme(k0):'';if((feast&&feast[k0])||(f===FT.TABLE&&solid[k0]===11))return null;
+  return{f,w:g.w,h:g.h,d:SPR_DIR.has(f)?fdir[k0]:0,th,s:solid[k0]===11?2:solid[k0],a:g.a,b:g.b,key:sprKeyOf(f,g.w,g.h,fdir[k0],th)}}
+function sprTile(k){const f=furn[k];if(!SPR_NM[f]||(feast&&feast[k])||(f===FT.TABLE&&solid[k]===11))return null;const g=sprGroup(k),k0=g.k0,c=SPR.map.get(sprKeyOf(f,g.w,g.h,fdir[k0],f===FT.TABLE?tblTheme(k0):''));if(!c)return null;
+  const P=SPR_PAD,a=g.a,b=g.b,ox=(P.l+a)*16,oy=(P.t+b)*16;let sx=ox,sw=16,sy=oy,sh=16;if(a===0){sx=0;sw+=P.l*16}if(a===g.w-1)sw+=P.r*16;if(b===0){sy=0;sh+=P.t*16}if(b===g.h-1)sh+=P.b*16;return{c,sx,sy,sw,sh,dx:sx-ox,dy:sy-oy}}
+function sprBlit(o,x,y,k){if(chairMv.size&&chairMv.has(k)){const m=chairMv.get(k),q=m.t/.14;x-=m.dx*TS*q;y-=m.dy*TS*q}const q=TS/16,x0=Math.round(x+o.dx*q),y0=Math.round(y+o.dy*q);ctx.imageSmoothingEnabled=false;ctx.drawImage(o.c,o.sx,o.sy,o.sw,o.sh,x0,y0,Math.round(x+(o.dx+o.sw)*q)-x0,Math.round(y+(o.dy+o.sh)*q)-y0)}
+// draw one piece of furniture alone, by the code art, into a transparent cell (neutral light, no burns), at time tt
+function sprRender(sp,tt){const P=SPR_PAD,cw=(sp.w+P.l+P.r)*16,ch=(sp.h+P.t+P.b)*16,c=document.createElement('canvas');c.width=cw;c.height=ch;
+  const sv=[W,H,N,furn,solid,fdir,feast,daisLift,fburn,fcaught,TS,ctx,t,LX,LY,lastLs];const G=24,x0=8,y0=8;
+  try{W=H=G;N=G*G;furn=new Uint8Array(N);solid=new Uint8Array(N);fdir=new Uint8Array(N);feast=new Uint8Array(N);daisLift=null;fburn=new Float32Array(N);fcaught=new Uint8Array(N);
+    for(let b=0;b<sp.h;b++)for(let a=0;a<sp.w;a++){const k=x0+a+(y0+b)*G;furn[k]=sp.f;solid[k]=sp.s||2;fdir[k]=sp.d||0}
+    TS=16;ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;t=tt;LX=LY=-99;lastLs=[];SPR_THEME=sp.th||null;SPR.cap=true;
+    for(let b=0;b<sp.h;b++)for(let a=0;a<sp.w;a++)drawFurnBase((P.l+a)*16,(P.t+b)*16,x0+a,y0+b,x0+a+(y0+b)*G)}
+  finally{[W,H,N,furn,solid,fdir,feast,daisLift,fburn,fcaught,TS,ctx,t,LX,LY,lastLs]=sv;SPR_THEME=null;SPR.cap=false}return c}
+// the still pieces on the sheet (found in generated levels; anything with flame, flies or water moving on it is left out, and so are the odd fragments in junk piles)
+const SPR_CAT='chair_1x1 chair_1x1_d1 chair_1x1_d2 chair_1x1_d3 chair_1x1_d5 chair_1x1_d7 barrel_1x1 crate_1x1 sack_1x1 block_1x1 cauldron_1x1 bed_1x2 altar_1x2 oven_2x1 table_3x3_capt table_4x2_wash table_6x3_guard shelf_5x1 shelf_8x1 rack_3x1 rack_4x1 rack_6x1 rack_7x1 pew_1x3_d1 pew_5x1 pew_6x1 pew_8x1 stall_6x1 stall_8x1 heap_3x3 fountain_4x4'.split(' ');
+let SPR_BAKED={};// SPR_BAKED (tools/sprites/bake.js writes this line)
+function sprParse(key){const p=key.split('_'),f=+Object.keys(SPR_NM).find(q=>SPR_NM[q]===p[0]),[w,h]=p[1].split('x').map(Number);let d=0,th='';for(const q of p.slice(2)){if(/^d\d+$/.test(q))d=+q.slice(1);else th=q}
+  return{key,f,w,h,d,th,s:f===FT.OVEN||f===FT.CAULD||f===FT.FOUNT?10:2}}
+function sprLayout(){const P=SPR_PAD,G=16,MAXW=640,cells=[];let x=G,y=G,rh=0;for(const key of SPR_CAT){const sp=sprParse(key),w=(sp.w+P.l+P.r)*16,h=(sp.h+P.t+P.b)*16;if(x+w+G>MAXW){x=G;y+=rh+G;rh=0}cells.push({key,x,y,w,h,fw:sp.w,fh:sp.h});x+=w+G;rh=Math.max(rh,h)}
+  return{v:1,pad:P,w:MAXW,h:y+rh+G,cells}}
+function sprSheet(guide){const L=sprLayout(),c=document.createElement('canvas');c.width=L.w;c.height=L.h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  for(const e of L.cells){if(!guide){g.drawImage(SPR.map.get(e.key)||sprRender(sprParse(e.key),.3),e.x,e.y);continue}
+    g.fillStyle='rgba(120,130,170,.18)';g.fillRect(e.x,e.y,e.w,e.h);g.fillStyle='rgba(255,200,90,.22)';g.fillRect(e.x+SPR_PAD.l*16,e.y+SPR_PAD.t*16,e.fw*16,e.fh*16);
+    g.strokeStyle='#5a6090';g.lineWidth=1;g.strokeRect(e.x-.5,e.y-.5,e.w+1,e.h+1);g.fillStyle='#d8dcf0';g.font='7px monospace';g.textBaseline='bottom';g.fillText(e.key,e.x,e.y-1)}return{c,L}}
+// apply an edited sheet: every cell that differs from the code art becomes an override; returns the keys taken
+function sprApply(img,L){L=L&&L.cells?L:sprLayout();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const got=[];
+  for(const e of L.cells){if(!SPR_NM[sprParse(e.key).f]||e.x+e.w>c.width||e.y+e.h>c.height)continue;const a=g.getImageData(e.x,e.y,e.w,e.h),d0=sprRender(sprParse(e.key),.3),b=d0.getContext('2d').getImageData(0,0,e.w,e.h).data;
+    let df=d0.width!==e.w||d0.height!==e.h;for(let q=0;!df&&q<b.length;q++)if(a.data[q]!==b[q])df=true;if(!df)continue;
+    const o=document.createElement('canvas');o.width=e.w;o.height=e.h;o.getContext('2d').putImageData(a,0,0);SPR.map.set(e.key,o);got.push(e.key)}SPR.n=SPR.map.size;return got}
+function sprImg(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src})}
+async function sprBoot(){SPR.map.clear();for(const k in SPR_BAKED){const im=await sprImg(SPR_BAKED[k]);const o=document.createElement('canvas');o.width=im.width;o.height=im.height;o.getContext('2d').drawImage(im,0,0);SPR.map.set(k,o)}SPR.n=SPR.map.size;
+  let png=null,lay=null;try{png=localStorage.getItem('wx_sprpng');lay=JSON.parse(localStorage.getItem('wx_sprlay')||'null')}catch(e){}if(png){try{SPR.mine=sprApply(await sprImg(png),lay)}catch(e){}}return SPR.n}
+// index.html#sprites: export the sheet, load an edited one back, then play with it
+function sprPage(){const st=document.createElement('style');st.textContent=`#sprp{position:fixed;inset:0;z-index:50;background:#0d0e16;color:#d8dcf0;font:14px/1.45 system-ui,sans-serif;overflow:auto;padding:20px 24px}#sprp h1{font-size:20px;margin:0 0 6px;color:#ffcf5a}#sprp p{margin:4px 0;max-width:820px;color:#aab}#sprp button,#sprp label.b{background:#2a2d48;color:#e8e8f4;border:1px solid #4a5080;border-radius:6px;padding:7px 12px;margin:10px 8px 10px 0;font:inherit;cursor:pointer;display:inline-block}#sprp button:hover,#sprp label.b:hover{background:#3a3f66}#sprp .pv{position:relative;display:inline-block;margin-top:8px;background:#3a3129;image-rendering:pixelated}#sprp .pv canvas{display:block;image-rendering:pixelated}#sprp .pv canvas+canvas{position:absolute;left:0;top:0}#sprp #sprmsg{color:#ffcf5a;min-height:1.4em}`;document.head.appendChild(st);
+  const d=document.createElement('div');d.id='sprp';d.innerHTML=`<h1>Sprite sheets</h1><p>Still furniture, one piece per cell, 1 px per art pixel on a transparent PNG. Redraw any cell in your editor and keep it in place; the guide PNG (same size, cell boxes, footprints in orange, names) goes on a layer above. A cell you change replaces that piece in the game, and the game's light, rim light and fire still go on top, so draw it evenly lit, as the code art is.</p>
+  <div><button id="spr1">Download sheet</button><button id="spr2">Download guide</button><button id="spr3">Download layout</button><label class="b">Load edited sheet<input id="sprf" type="file" accept=".png,.json" multiple hidden></label><button id="spr4">Clear loaded sheet</button><button id="spr5">Play</button></div>
+  <div id="sprmsg"></div><label><input id="sprg" type="checkbox" checked> guide</label> <label>zoom <select id="sprz"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label><br><div class="pv" id="sprv"></div>`;document.body.appendChild(d);
+  const $=id=>d.querySelector('#'+id),msg=t=>{$('sprmsg').textContent=t},dl=(name,url)=>{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()};
+  const show=()=>{const A=sprSheet(false),B=sprSheet(true),z=+$('sprz').value,v=$('sprv');v.innerHTML='';for(const c of[A.c,B.c]){c.style.width=c.width*z+'px';c.style.height=c.height*z+'px'}if($('sprg').checked)v.appendChild(B.c);v.appendChild(A.c)};
+  $('sprg').onchange=show;$('sprz').onchange=show;
+  $('spr1').onclick=()=>dl('bugwizard-props.png',sprSheet(false).c.toDataURL());// your loaded edits included, so you can keep working on them
+  $('spr2').onclick=()=>dl('bugwizard-props-guide.png',sprSheet(true).c.toDataURL());
+  $('spr3').onclick=()=>dl('bugwizard-props.json','data:application/json,'+encodeURIComponent(JSON.stringify(sprLayout(),null,1)));
+  $('sprf').onchange=async e=>{const fs=[...e.target.files];let png=fs.find(f=>/\.png$/i.test(f.name)),js=fs.find(f=>/\.json$/i.test(f.name)),lay=null;if(js)try{lay=JSON.parse(await js.text())}catch(er){msg('That layout file could not be read.');return}
+    if(!png){msg('Pick the edited PNG (and the layout .json if the sheet came from an older version).');return}const url=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(png)});
+    try{localStorage.setItem('wx_sprpng',url);localStorage.setItem('wx_sprlay',JSON.stringify(lay))}catch(er){msg('Too big to keep in this browser; it is used until you reload.')}
+    SPR.map.clear();const n0=await sprBoot();if(!localStorage.getItem('wx_sprpng'))SPR.mine=sprApply(await sprImg(url),lay);msg(SPR.mine&&SPR.mine.length?`Loaded: ${SPR.mine.length} changed piece${SPR.mine.length>1?'s':''} (${SPR.mine.join(', ')}).`:'Loaded, but no cell differs from the game art.');show()};
+  $('spr4').onclick=async()=>{try{localStorage.removeItem('wx_sprpng');localStorage.removeItem('wx_sprlay')}catch(e){}SPR.mine=[];await sprBoot();msg('Cleared: the game uses its own art'+(Object.keys(SPR_BAKED).length?' and the sheet saved in the file.':'.'));show()};
+  $('spr5').onclick=()=>{d.remove();history.replaceState(null,'',location.pathname);start(true);resize()};
+  sprBoot().then(()=>{if(SPR.mine&&SPR.mine.length)msg(`Using your sheet: ${SPR.mine.join(', ')}.`);show()})}
+if(/(^|[#&])sprites\b/.test(location.hash))sprPage();else sprBoot();
 if(STUDIO)studioInit();
 resize();requestAnimationFrame(frame);
 }
