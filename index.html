@@ -239,7 +239,7 @@ function buildFloor(){// tileable 4x4-tile castle flagstone texture (two tones: 
       const q=(x+y*S)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255}
     chipTex(D,S,MK,th?5311:5303);g.putImageData(id,0,0);FLOORT.push(c)}for(const k of FLOORK)FLOORT.push(floorTex(k))}
 let dripSpots=[],fallers=[],splashes=[];let ripples=[],drips=[],WATERF=null,wpools=[];let mapSeed=0,genTry=0,furn=null,fdir=null,fheat=null,fburn=null,fgen=null,fcaught=null,smoulder=[],water=null,burning=[],bones=[],loot=[],closets=[],altars=[],fountains=[];
-const FT={TABLE:1,CHAIR:2,BARREL:3,CRATE:4,PEW:5,BED:6,SHELF:7,ALTAR:8,RACK:9,DOOR:10,FOUNT:11,BIGBED:12,GTABLE:13,RUG:14,TIPPED:15,STABLE:16,OVEN:17,CAULD:18,BLOCK:19,SACK:20,BIER:21,HEAP:22};let covers=[],coverOf=null;
+const FT={TABLE:1,CHAIR:2,BARREL:3,CRATE:4,PEW:5,BED:6,SHELF:7,ALTAR:8,RACK:9,DOOR:10,FOUNT:11,BIGBED:12,GTABLE:13,RUG:14,TIPPED:15,STABLE:16,OVEN:17,CAULD:18,BLOCK:19,SACK:20,BIER:21,HEAP:22,CANDST:23,STALL:24};let covers=[],coverOf=null;
 function seedRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function newSeed(){mapSeed=(Math.random()*4294967296)>>>0;try{localStorage.setItem('wx_seed',mapSeed);localStorage.setItem('wx_seedjob',job)}catch(e){}}
 function loadSeed(){try{const v=localStorage.getItem('wx_seed'),j=localStorage.getItem('wx_seedjob');if(v!==null&&+j===job){mapSeed=+v;return}}catch(e){}newSeed()}
@@ -799,11 +799,57 @@ function chairOpen(k,from){const x=k%W,y=(k/W)|0;if(x<1||y<1||x>=W-1||y>=H-1||so
 function bumpChair(k,dx,dy,hard){const j=k+dx+dy*W,up=!(fdir[k]&4),dirOf=dx>0?1:dx<0?3:Math.random()<.5?1:3;if(!chairOpen(j,k))return;
   solid[j]=solid[k];furn[j]=FT.CHAIR;fdir[j]=fdir[k];fheat[j]=fheat[k];solid[k]=0;furn[k]=0;fdir[k]=0;fheat[k]=0;chairMv.delete(k);chairMv.set(j,{dx,dy,t:.14});
   if(up){fdir[j]=4|dirOf;sfx('thud');shake=Math.max(shake,.08);burst(j%W+.5,((j/W)|0)+.7,5,'#5a4a5a',2)}fieldDirty=true}
+/* furniture a row or two south of the player stands in front of him (a chair's back, a table edge): draw him into a scratch canvas, cut out those pieces' shapes, then lay him down, so the lit furniture already on screen shows over his legs */
+/* THE BALCONY (level 1) is outside: open to the night over the courtyard. Its floor is weathered (moss along the parapet, dead leaves, a rain puddle), leaves blow across it,
+   the moon lights it, and past the parapet the courtyard lies far below: garden paths, treetops catching the moon, mist drifting over them (it slides slower than the castle, so it reads deep) */
+function balcR(){if(!L1M||!L1R)return null;const r=L1R.find(r=>r&&r.id==='balcony');return r?r.rects[0]:null}
+function drawBalcFloor(i0,i1,j0,j1){const B=balcR();if(!B)return;const[bx,by,bw,bh]=B;if(bx>i1+1||bx+bw<i0-1||by>j1+1||by+bh<j0-1)return;const u=Math.max(1,Math.round(TS/16)),hs=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)},
+    P1=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
+  for(let j=by;j<by+bh;j++)for(let i=bx;i<bx+bw;i++){const k=i+j*W;if(solid[k])continue;const x=X(i),y=Y(j),eN=solid[k-W]===1,eS=solid[k+W]===1,eE=solid[k+1]===1,eW2=solid[k-1]===1;
+    /* moss and grime creeping out from the parapet's foot */const mo=(a,b,w,h)=>{for(let q=0;q<6;q++){const r=hs(i*3+q,j*5+a);if(r<.55)P1(x+(a+hs(i+q,j)*w)*u,y+(b+hs(j+q,i)*h)*u,u*(1+(r*3|0)),u,`rgba(${36+r*20|0},${58+r*24|0},${44},${(.3+r*.3).toFixed(2)})`)}};
+    if(eN)mo(0,0,16,3);if(eS)mo(0,12,16,3);if(eE)mo(12,0,3,16);if(eW2)mo(0,0,3,16);
+    if(hs(i,j)<.35)P1(x+hs(j,i)*12*u,y+hs(i+7,j)*14*u,u*hs(i+3,j+9)*5+u,u,'rgba(0,0,6,.35)');/* cracks */
+    for(let q=0;q<3;q++){const r=hs(i*7+q,j*11);if(r>.6)continue;const lx=x+hs(q,i+j)*14*u,ly=y+hs(i+q,j+2)*14*u;P1(lx,ly,u*2,u,r<.2?'#3a2c22':r<.4?'#2e2a26':'#463424');P1(lx+u,ly+u,u,u,'#241c16')}/* dead leaves */
+  }
+  /* one rain puddle, catching the moon */{const px=bx+Math.floor(bw*.62),py=by+Math.floor(bh*.55);if(!solid[px+py*W]){const x=X(px),y=Y(py);P1(x+2*u,y+5*u,12*u,5*u,'rgba(6,10,26,.55)');P1(x+4*u,y+4*u,8*u,7*u,'rgba(6,10,26,.55)');P1(x+5*u,y+6*u,5*u,1*u,`rgba(120,150,220,${(.18+.05*Math.sin(t*1.3)).toFixed(3)})`)}}
+  /* leaves blowing across in gusts, low over the floor, off over the parapet */
+  const g=Math.max(0,Math.sin(t*.45))**2;for(let q=0;q<9;q++){const sp=2.5+hs(q,1)*2.5,ph=(t*sp*(.4+g)+hs(q,2)*40)%(bw+10),lx=bx-4+ph,ly=by+.6+hs(q,3)*(bh-1.2)+Math.sin(t*2+q)*.35,z=(.15+.25*Math.abs(Math.sin(t*3+q*1.7)))*TS;if(lx<i0-1||lx>i1+1)continue;
+    const x=X(lx),y=Y(ly);P1(x,y+u,u*2,u*.6,'rgba(0,0,6,.3)');const fl=Math.sin(t*9+q*2)>0;P1(x,y-z,u*(fl?2:1),u,q%3?'#4a3828':'#3a3024')}}
+function drawBalcView(){const B=balcR();if(!B)return;const[bx,by,bw,bh]=B,R0=7;
+  const vi0=Math.floor(camX-VW/2/TS)-1,vi1=Math.ceil(camX+VW/2/TS)+1,vj0=Math.floor(camY-VH/2/TS)-1,vj1=Math.ceil(camY+VH/2/TS)+1;if(bx-R0>vi1||bx+bw+R0<vi0||by-R0>vj1||by+bh+R0<vj0)return;
+  /* the open night: void reached from outside the balcony's parapet without crossing the castle, within R0 tiles (found once a level) */
+  if(!drawBalcView.m||drawBalcView.seed!==mapSeed+':'+N){const m=new Uint8Array(N),st=[];for(let j=by-1;j<=by+bh;j++)for(let i=bx-1;i<=bx+bw;i++){const k=i+j*W;if(solid[k]!==1||wallH[k]>1)continue;for(const d of[1,-1,W,-W]){const q=k+d;if(solid[q]===12&&!m[q]){m[q]=1;st.push(q)}}}
+    while(st.length){const k=st.pop(),x=k%W,y=(k/W)|0;for(const d of[1,-1,W,-W]){const q=k+d,qx=q%W,qy=(q/W)|0;if(q<0||q>=N||m[q]||solid[q]!==12)continue;if(qx<bx-R0||qx>=bx+bw+R0||qy<by-R0||qy>=by+bh+R0)continue;m[q]=1;st.push(q)}}drawBalcView.m=m;drawBalcView.seed=mapSeed+':'+N}
+  const m=drawBalcView.m,u=Math.max(1,Math.round(TS/16)),hs=q=>{const v=Math.sin(q*127.1)*43758.5453;return v-Math.floor(v)},cx=bx+bw/2,cy=by+bh/2;
+  ctx.save();ctx.beginPath();let n=0;for(let j=Math.max(by-R0,vj0);j<Math.min(by+bh+R0,vj1);j++)for(let i=Math.max(bx-R0,vi0);i<Math.min(bx+bw+R0,vi1);i++){const k=i+j*W;if(!m[k])continue;
+      const kb=k+W,ov=balRail&&(balRail[kb])?1:balRail&&balRail[kb+W]?.4:solid[kb]===1?Math.min(1,wallH[kb]||0):0;/* and the balcony railing standing up into it *//* leave the parapet's top, which rises into this tile from the wall below */ctx.rect(X(i),Y(j),TS+1,TS*(1-ov)+(ov?0:1));n++}
+  if(!n){ctx.restore();return}ctx.clip();const Q=v=>Math.round(v/u)*u,P1=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Q(x),Q(y),Math.max(u,Q(w)),Math.max(u,Q(h)))};
+  const x0=X(bx-R0),y0=Y(by-R0),ww=(bw+R0*2)*TS,hh=(bh+R0*2)*TS;ctx.fillStyle='#070c20';ctx.fillRect(x0,y0,ww,hh);
+  /* far below (it slides slower than the castle): treetops in the courtyard, dark round canopies with a cold highlight where the moon catches them; mist drifting over them */
+  const par=.35,ox=X(cx)+(camX-cx)*TS*par,oy=Y(cy)+(camY-cy)*TS*par,disc=(xc,yc,r,c)=>{for(let q=-r;q<r;q+=u){const hw=Math.sqrt(Math.max(0,r*r-(q+u/2)**2));if(hw>0)P1(xc-hw,yc+q,hw*2,u,c)}};
+  for(let q=0;q<60;q++){const a=(hs(q+300)-.5)*(bw+R0*2),b=(hs(q+330)-.5)*(bh+R0*2);P1(ox+a*TS,oy+b*TS,TS*(.3+hs(q+360)*.8),u,hs(q+390)<.5?'#0b1430':'#060a1a')}/* grass and gravel, barely seen */
+  for(let q=0;q<18;q++){const a=(hs(q)-.5)*(bw+R0*2),b=(hs(q+30)-.5)*(bh+R0*2);const r=TS*(.35+hs(q+60)*.35),xc=ox+a*TS,yc=oy+b*TS,lobes=[[0,0,1],[.55,.2,.75],[-.5,.25,.7],[.1,-.45,.65],[.35,.5,.6]].slice(0,3+(q%3));
+    for(const[dx,dy,f]of lobes)disc(xc+dx*r+r*.15,yc+dy*r+r*.2,r*f,'rgba(0,0,6,.4)');for(const[dx,dy,f]of lobes)disc(xc+dx*r,yc+dy*r,r*f,'#0c1a26');for(const[dx,dy,f]of lobes)disc(xc+dx*r-r*f*.2,yc+dy*r-r*f*.22,r*f*.62,'#152c44');
+    for(const[dx,dy,f]of lobes)if(dy<.3)disc(xc+dx*r-r*f*.34,yc+dy*r-r*f*.38,r*f*.24,'rgba(120,160,220,.26)')}/* lumpy crowns, a cold highlight on their moonward lobes */
+  for(let q=0;q<6;q++){const a=((t*.15*(1+q*.25)+hs(q+90)*40)%(bw+R0*2+12))-(bw/2+R0+6),b=(hs(q+95)-.5)*(bh+R0*2);P1(ox+a*TS-3*TS,oy+b*TS,6*TS,TS*(.5+hs(q+99)*.8),`rgba(90,110,165,${(.05+hs(q+97)*.05).toFixed(3)})`)}
+  /* the castle's own outer wall dropping away under the south parapet into the dark: ashlar courses, fading down */
+  {const yt=Y(by+bh+1),xa=X(bx-1),xb=X(bx+bw+1),D=3.2*TS;for(let yy=0;yy<D;yy+=u){const f=yy/D;ctx.fillStyle=`rgba(${27-f*20|0},${32-f*24|0},${80-f*58|0},1)`;ctx.fillRect(xa,Q(yt+yy),xb-xa,u)}
+    for(let c=0;c<4;c++){const yy=yt+c*TS*.8;ctx.fillStyle=`rgba(4,5,16,${(.7).toFixed(2)})`;ctx.fillRect(xa,Q(yy),xb-xa,u);for(let xx=xa+((c%2)?TS:0);xx<xb;xx+=TS*2)ctx.fillRect(Q(xx),Q(yy),u,Q(TS*.8))}
+    ctx.fillStyle='rgba(150,165,230,.18)';ctx.fillRect(xa,Q(yt),xb-xa,u);/* the arris under the parapet catches the moon */
+    for(let q=0;q<10;q++){const xx=xa+hs(q+140)*(xb-xa),L=TS*(.4+hs(q+150)*1.4);ctx.fillStyle='rgba(30,50,36,.5)';ctx.fillRect(Q(xx),Q(yt),u,Q(L))}/* creeper hanging down it */}
+  /* sunk in the dark: a cold veil, darkest away from the balcony, so it fades into the night */
+  const g=ctx.createRadialGradient(X(cx),Y(cy),TS*Math.max(bw,bh)*.4,X(cx),Y(cy),TS*(Math.max(bw,bh)/2+R0));g.addColorStop(0,'rgba(2,3,10,0)');g.addColorStop(.6,'rgba(3,4,12,.25)');g.addColorStop(1,'rgba(4,5,13,1)');ctx.fillStyle=g;ctx.fillRect(x0,y0,ww,hh);
+  ctx.restore()}
+function withFrontFurn(fn){const pj=Math.floor(P.y),pi=Math.floor(P.x),ks=[];if(furn&&!(P.grabbed||P.fly))for(let j=pj+1;j<=pj+2&&j<H;j++)for(let i=pi-1;i<=pi+1;i++){if(i<0||i>=W)continue;const k=i+j*W;if(furn[k]&&solid[k]===2&&!(coverOf&&coverOf[k]>=0))ks.push(k)}
+  if(!ks.length){fn();return}const c0=ctx.canvas,w=c0.width,h=c0.height;let A=withFrontFurn.A,B=withFrontFurn.B;if(!A){A=withFrontFurn.A=document.createElement('canvas');B=withFrontFurn.B=document.createElement('canvas')}if(A.width!==w||A.height!==h){A.width=B.width=w;A.height=B.height=h}
+  const m=ctx.getTransform(),a=A.getContext('2d'),b=B.getContext('2d'),sv=ctx;for(const g of[a,b]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);g.setTransform(m);g.imageSmoothingEnabled=false}
+  ctx=a;try{fn()}finally{ctx=b}try{for(const k of ks)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k)}finally{ctx=sv}
+  a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='destination-out';a.drawImage(B,0,0);a.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(A,0,0);ctx.restore()}
 function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delete(k)}
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
-const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let crackCam=null,daisLift=null,flOv=null,decor=[],decoOf=null,L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
+const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let balRail=null,crackCam=null,daisLift=null,flOv=null,decor=[],decoOf=null,L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
 // ---- level layout rules (every builder): hall lengths and wall dressing. See the design bible's "Level layout rules".
@@ -1016,11 +1062,14 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
 function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={window:3,sconce:1,banner:1,tapestry:2,painting:3,shield:1,niche:2,roundel:1};
   const kinds=r=>r.kind==='hall'?['niche','sconce','banner']:r.wing==='guard'?['shield','niche','sconce','banner']:r.wing==='chapel'?['tapestry','niche','painting','sconce']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting','sconce']:['painting','niche','sconce'];
   const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
-  const open=(x,wy)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||solid[f]||lvl[f]||stair[f]||(doorMask&&doorMask[k]))return false;
+  const open=(x,wy,ign)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||solid[f]||(!ign&&(lvl[f]||stair[f]))||(doorMask&&doorMask[k]))return false;
     for(let b=0;b<9;b++){const q=x+(wy+1+b)*W;if(q>=N)break;if(solid[q]===7&&(wallH[q]||4)>b+2.2)return false}return true};// a column this close draws over the piece
   // how far what's drawn at tile (x,wy) reaches past its tile into the wall run beside it: a fireplace's mantel, a doorway's jamb sconces
   const reach=(x,wy)=>{const k=x+wy*W;if(solid[k]===6)return .25;if(doorMask&&doorMask[k]){const d=doors.find(d=>d.horiz&&d.y===wy&&x>=d.x&&x<d.x+d.w);return d&&d.st!=='arch'?.6:0}return 0};
   for(const r of rooms){const ks=kinds(r),k0=Math.floor(Math.random()*ks.length);
+    // the chapel: a stained-glass window in every bay between the shafts along its north wall, centred in the bay
+    if(r.id==='nave'){const[rx,ry,rw]=r.rects[0],wy=ry-1;let s0=-1;for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,ww=L>=10?6:4,x0=s0+L/2-ww/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+ww-1e-6),lift=daisLift?daisLift[Math.floor(s0+L/2)+(wy+1)*W]||0:0;s0=-1;if(L<5)continue;
+      let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift,x:x0,y:wy,w:ww,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}
     for(const[rx,ry,rw]of r.rects){const wy=ry-1,ax=rx+rw/2,cand=[],runs=[];let s0=-1;
       for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
         // the run's ends are the edges you see: the room's corner, or the far edge of the fireplace / doorway / pilaster that ends it
@@ -1045,7 +1094,7 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={
 // Wall pieces are painted once, in their own colours, into a cached image and aged there (grime, drip stains, dust, chips); each frame the cache
 // is laid on the wall tinted like the wall: greyed and pulled to the wall's dark blue in the dark, its own colours coming back only in firelight.
 // So nothing stands out from the stone it hangs on. Drawn whole once its last wall tile (i, d.y) is drawn, clipped to the face it hangs on.
-function drawDeco(d,i,x,top,yb){const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,cx=d.x+d.w/2;if(!faceSeen(cx,wy))return;
+function drawDeco(d,i,x,top,yb){if(d.lift)yb-=d.lift*TS;/* above a raised floor (the chancel): stands on that floor */const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,cx=d.x+d.w/2;if(!faceSeen(cx,wy))return;
   const lx=cx<(LX||0)?1:0,cut=d.kind==='window'||d.kind==='niche',key=u+'|'+(d.kind==='niche'||d.kind==='roundel'?lx:0);
   if(!d.img||d.key!==key){d.key=key;d.img=decoArt(d,u,lx)}const c=d.img;
   // one light model (design bible): the darkness veil and flame warmth from wallLight at the piece's own foot and height, like propTone
@@ -1094,13 +1143,20 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
         return !(Math.hypot(dx-lh,dz-lr*.42)<lh*.55)},// cusps nip the head into a trefoil
       qR=Math.min(11,eW*.34),qz=zl+lr+qR-3,inQuat=(x,z)=>{const pz=z+.5-qz;if(Math.hypot(x,pz)>qR)return false;return[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>Math.hypot(x-a*qR*.45,pz-b*qR*.45)<qR*.55)},
       trZ=zb+Math.round((zl-zb)*.3),glass=(x,z)=>(inLight(x+.5,z)&&z!==trZ&&z!==trZ+1)||inQuat(x+.5,z);
+    /* stained glass (the chapel): small leaded pieces in dark, muted jewel colours; in each light a robed figure under a halo, a border of blue and green, a coloured quatrefoil; old and dim, only the flame and the moon bring it up */
+    const SGC={b:[24,32,68],g:[22,40,40],w:[48,24,40],v:[38,28,60],o:[60,50,30],f:[50,44,42],k:[14,18,40]},stainedPx=(x,z)=>{const hz=(a,b)=>{const v=Math.sin(a*91.7+b*47.3+d.x*13.1)*43758.5;return v-Math.floor(v)};let c,lead=false;
+      if(inQuat(x+.5,z)){const pz=z+.5-qz,r=Math.hypot(x+.5,pz);if(Math.abs(r-qR*.38)<.6)lead=true;c=r<qR*.38?SGC.o:((x<0)!==(pz<0)?SGC.w:SGC.v)}
+      else{const lx2=Math.abs(x+.5)-mw/2,sw=lw/4,ci=Math.floor(lx2/sw),hz0=z-zb,ri=Math.floor(hz0/5),Hh=zl-zb,fc=Math.abs(lx2-lw/2)<lw*.27;lead=lx2%sw<1||hz0%5===0;
+        if(z>zl)c=fc&&z<zl+lh*.9?SGC.o:SGC.b;else if(!fc)c=(ri+ci)%2?SGC.b:SGC.g;else if(hz0<Hh*.66)c=x<0?SGC.w:SGC.v;else if(hz0<Hh*.8)c=SGC.f;else c=SGC.o}
+      if(lead)return'#040506';const ci2=Math.floor((Math.abs(x+.5))/3),k=.8+hz(ci2,Math.floor((z-zb)/5))*.35,top=1+Math.max(0,(z-zb)/(qz+qR-zb))*.25;return`rgb(${c[0]*k*top|0},${c[1]*k*top|0},${c[2]*k*top|0})`};
     const band=(z,x0u,x1u,dark)=>{if(x1u<=x0u)return;const X0=Math.round(x0+(C+x0u)*u),Y0=Math.round(yb-(z+1)*u),W2=Math.max(1,Math.round((x1u-x0u)*u));ctx.fillStyle=wallPat;ctx.fillRect(X0,Y0,W2,u);ctx.fillStyle=dark<0?`rgba(120,136,210,${(-dark).toFixed(3)})`:`rgba(0,1,8,${dark.toFixed(3)})`;ctx.fillRect(X0,Y0,W2,u)};// dark<0: a face turned up to the light
     const px=(x,z,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)};
     d.panes=[];const pw=Math.ceil(lw/3),ph=9;
     for(let z=zb0;z<=eTop+1;z++){const e=emb(z);if(e<0)continue;
       for(let q=Math.floor(-e);q<Math.ceil(e);q++){const x=q;
         if(z>=zb&&glass(x,z)){const f=(z-zb)/(qz+qR-zb),lx2=Math.abs(x+.5)-mw/2,pan=((Math.floor(lx2/pw)*7+Math.floor((z-zb)/ph)*13+(x<0?3:0))%5)/5,lead=(Math.floor(lx2)%pw===0)||((z-zb)%ph===0);
-          ctx.fillStyle=lead?'#040506':`rgb(${9+pan*4|0},${13+pan*4+f*4|0},${17+pan*5+f*10|0})`;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)}
+          if(d.stained){const sc2=stainedPx(x,z);ctx.fillStyle=sc2;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)}else{
+          ctx.fillStyle=lead?'#040506':`rgb(${9+pan*4|0},${13+pan*4+f*4|0},${17+pan*5+f*10|0})`;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)}}
         else{const edge=e-Math.abs(x+.5)<3;band(z,x,x+1,z<zb?-.1+Math.min(2,Math.floor((z-zb0)/S*3))*.12:edge?.55:.28)}}// the recess: its sides darkest, its back (the window's stone) a little lit
       if(z>=zb0){px(-e,z,'rgba(150,165,230,.3)');px(e-1,z,'rgba(150,165,230,.3)');if(z>zsE&&Math.floor(z)%5===0){px(-e+1,z,'rgba(0,0,6,.5)');px(e-2,z,'rgba(0,0,6,.5)')}}}// the arris of the recess and its voussoir joints
     // the mullion and the light openings: chamfered edges that catch a line of light, a dark arris inside each light
@@ -1108,8 +1164,8 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     for(let z=zb;z<zl+lr;z+=ph)for(const sd of[-1,1])for(let x=0;x<lw;x+=pw){const X=sd<0?-mw/2-lw+x:mw/2+x;let n=0;for(let b=0;b<ph;b++)for(let a=0;a<pw;a++)if(glass(X+a,z+b))n++;if(n>=pw*ph/2)d.panes.push([C+X,z,pw,ph])}
     for(let z=qz-qR;z<qz+qR;z+=6)for(let x=-qR;x<qR;x+=6){let n=0;for(let b=0;b<6;b++)for(let a=0;a<6;a++)if(inQuat(x+a+.5,z+b))n++;if(n>=18)d.panes.push([C+x,z,6,6])}
     // the moon behind: a faint cold sheen down the glass, brightest at the top
-    for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${(.05+f*.12).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
-    if(rot>=2)for(let q=0;q<1+rot;q++){const p=d.panes[Math.floor(hs(q)*d.panes.length)];if(p)R(p[0]+1,p[1]+1,p[2]-1,p[3]-1,'#010102')}// broken panes
+    for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${((.05+f*.12)*(d.stained?.4:1)).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
+    if(rot>=2)for(let q=0;q<(d.stained?1:1+rot);q++){const p=d.panes[Math.floor(hs(q)*d.panes.length)];if(p)R(p[0]+1,p[1]+1,p[2]-1,p[3]-1,'#010102')}// broken panes
     // the sill stone projecting out below the recess: its top seen from above, its front face, its shadow on the wall; moss with the rot
     R(C-eW-2,zb0-3,eW*2+4,3,'rgba(150,165,230,.16)');for(let z=zb0-3;z<zb0;z++)band(z,-eW-2,eW+2,-.16);
     for(let z=zb0-6;z<zb0-3;z++)band(z,-eW-2,eW+2,.45);R(C-eW-2,zb0-8,eW*2+4,2,'rgba(0,0,8,.4)');
@@ -1214,7 +1270,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     // (looking up past a thin gap too: a wall a couple of rows below a hall would still stand over its floor)
     let up=-1;for(let q=1;q<=3&&y-q>=0;q++){const j=k-q*W;if(room[j]>=0){up=room[j];break}}const low=(y+1<H&&solid[k+W]===12)||(up>=0&&L1R[up].kind==='hall');wallH[k]=low?.6:out?GRADE.outer:(h||GRADE.chamber)}
   for(let k=0;k<N;k++)if(solid[k]===12)wallH[k]=99;
-  {const bi=L1R.findIndex(r=>r.id==='balcony');if(bi>=0)for(let k=W;k<N-W;k++){if(solid[k]!==1)continue;let mine=false,other=false;for(const d of[1,-1,W,-W,W+1,W-1,1-W,-1-W]){const j=k+d;if(room[j]===bi)mine=true;else if(room[j]>=0)other=true}if(mine&&!other)wallH[k]=.6}}
+  balRail=new Uint8Array(N);{const bi=L1R.findIndex(r=>r.id==='balcony');if(bi>=0)for(let k=W;k<N-W;k++){if(solid[k]!==1)continue;let mine=false,other=false;for(const d of[1,-1,W,-W,W+1,W-1,1-W,-1-W]){const j=k+d;if(room[j]===bi)mine=true;else if(room[j]>=0)other=true}if(mine&&!other){wallH[k]=.25;balRail[k]=1}}}
   doors=[];blockers=[];blockOf=new Int16Array(N).fill(-1);
   const blk=(st,msg,ex)=>{blockers.push(Object.assign({st,msg:msg||L1MSG[st],c:st==='spores'?'#ff6aa0':'#c8c8e0',cd:0},ex||{}));return blockers.length-1};
   const gHall=L1R.findIndex(r=>r.id==='great');for(const[x,y,w,hz,st0,msg0]of L1.doors){const toHall=hz?(room[x+(y+1)*W]===gHall||room[x+(y-1)*W]===gHall):(room[x+1+y*W]===gHall||room[x-1+y*W]===gHall),st=BOSSL&&st0==='open'&&toHall?'sealed':st0,msg=BOSSM&&st!==st0?'Shut for the boss test.':st!==st0?'Shut from the hall side. Something heavy moves behind it.':msg0;const d={x,y,horiz:!!hz,w,st:st==='open'?null:st,ajar:0,hall:st!==st0};doors.push(d);const stops=!!d.st;if(stops)d.bi=blk(d.st,msg,{door:d});
@@ -1285,7 +1341,10 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    // the chapel: the altar before the apse, pews either side of the aisle; a shrouded body on a draped bier, prayer rugs by the walls
    const vrun=(x,y,len,f,v,d)=>{for(let q=0;q<len;q++)if(!free(x,y+q))return false;for(let q=0;q<len;q++)put(x,y+q,f,v,d);return true};
    kit('nave',(x,y,w,h)=>{const ay=y+Math.floor(h/2);{const ax=x+w-4;for(let q=0;q<2;q++){const k=ax+(ay-1+q)*W;solid[k]=2;furn[k]=FT.ALTAR;fdir[k]=1}altars.push({x:ax+.5,y:ay})}/* on the chancel platform (raised floor: placed directly) */;
-     C('nave',x+w-14,ay-1,3,3,FT.BIER,2);for(let px=x+6;px<=x+w-17;px+=2){vrun(px,ay-5,3,FT.PEW,2,1);vrun(px,ay+3,3,FT.PEW,2,1)}Rg('nave',x+2,ay-6);Rg('nave',x+2,ay+3)});
+     C('nave',x+w-14,ay-1,3,3,FT.BIER,2);
+     /* the chancel: tall candle stands either side of the altar, and choir stalls facing each other across it (south-facing stalls on the north side, the pews' north-facing benches on the south), two tiers each */
+     {const ax=x+w-4,sp=(xx,yy,f,dd)=>{const k=xx+yy*W;if(solid[k]||!lvl[k]||stair[k])return false;solid[k]=2;furn[k]=f;fdir[k]=dd||0;return true};for(const[xx,yy]of[[ax,ay-3],[ax,ay+2],[ax+6,ay-3],[ax+6,ay+2]])if(sp(xx,yy,FT.CANDST))altars.push({x:xx+.5,y:yy+.3});
+      const x0=ax-4,x1=ax+3;for(let xx=x0;xx<=x1;xx++){sp(xx,y+1,FT.STALL);if(xx>x0&&xx<x1)sp(xx,y+3,FT.STALL);sp(xx,y+h-2,FT.PEW);if(xx>x0&&xx<x1)sp(xx,y+h-4,FT.PEW)}}for(let px=x+6;px<=x+w-17;px+=2){vrun(px,ay-5,3,FT.PEW,2,1);vrun(px,ay+3,3,FT.PEW,2,1)}Rg('nave',x+2,ay-6);Rg('nave',x+2,ay+3)});
    kit('guard',(x,y,w,h)=>{Cd('guard',x+4,y+5,6);C('guard',x+2,y+h-5,3,3,FT.HEAP,2);block(x+w-8,y+1,6,1,FT.RACK,2);Rg('guard',x+w-7,y+h-6)});/* the mess table, a crate stack, a worn rug; a weapon rack on the wall */
    kit('armory',(x,y,w,h)=>{for(let yy=y+1;yy<y+h-6;yy+=4)block(x+2,yy,w-6,1,FT.RACK,2);C('armory',x+1,y+h-4,3,3,FT.HEAP,2);C('armory',x+6,y+h-4,3,3,FT.HEAP,2)});/* racks and two big arms chests */
    kit('captain',(x,y,w,h)=>{block(x+w-2,y+1,1,2,FT.BED,2);C('captain',x+1,y+5,3,3,FT.TABLE,2);C('captain',x+w-4,y+h-4,3,3,FT.HEAP,2);Rg('captain',x+5,y+4)});
@@ -2021,8 +2080,8 @@ function growMold(n){for(let b=-9;b<=9;b++)for(let a=-9;a<=9;a++){const x=Math.f
 /* flame on a piece makes that tile smoulder (smoke, embers); the smouldering creeps across the piece tile by tile, and once all of it smoulders the whole piece catches and burns for a moment */
 function pieceOf(k){if(coverOf&&coverOf[k]>=0)return covers[coverOf[k]].tiles;const f=furn[k],out=[k],seen=new Set(out);for(let q=0;q<out.length&&out.length<64;q++)for(const d of[1,-1,W,-W]){const n=out[q]+d;if(!seen.has(n)&&furn[n]===f&&solid[n]&&!(coverOf&&coverOf[n]>=0)){seen.add(n);out.push(n)}}return out}
 const SMOULDER_STEP=.2;function samePiece(k,n){return coverOf&&coverOf[k]>=0?coverOf[n]===coverOf[k]:furn[n]===furn[k]&&!!solid[n]&&!(coverOf&&coverOf[n]>=0)}
-function heatUp(k){if(fburn[k]>0||fcaught[k]||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fcaught[k]=1;smoulder.push({k,t0:t,sp:false});const pc=pieceOf(k);let c=0;for(const q of pc)if(fcaught[q])c++;if(c>=pc.length)startBurn(k)}
-function startBurn(k,g=0,d=0){if(fburn[k]>0||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fgen[k]=g;if(furn&&(furn[k]===FT.STABLE||furn[k]===FT.TIPPED))return;fburn[k]=solid[k]===8?3.2:d||rnd(1.5,1.9);fheat[k]=fburn[k];burning.push(k);for(const q of pieceOf(k))if(q!==k&&!fburn[q])startBurn(q,g,fburn[k]);if(solid[k]===8){if(solid[k-1]===8)startBurn(k-1);if(solid[k+1]===8)startBurn(k+1)}if(Math.random()<.6)sfx('crack')}
+function heatUp(k){if(furn&&furn[k]===FT.CANDST)return;if(fburn[k]>0||fcaught[k]||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fcaught[k]=1;smoulder.push({k,t0:t,sp:false});const pc=pieceOf(k);let c=0;for(const q of pc)if(fcaught[q])c++;if(c>=pc.length)startBurn(k)}
+function startBurn(k,g=0,d=0){if(furn&&furn[k]===FT.CANDST)return;if(fburn[k]>0||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fgen[k]=g;if(furn&&(furn[k]===FT.STABLE||furn[k]===FT.TIPPED))return;fburn[k]=solid[k]===8?3.2:d||rnd(1.5,1.9);fheat[k]=fburn[k];burning.push(k);for(const q of pieceOf(k))if(q!==k&&!fburn[q])startBurn(q,g,fburn[k]);if(solid[k]===8){if(solid[k-1]===8)startBurn(k-1);if(solid[k+1]===8)startBurn(k+1)}if(Math.random()<.6)sfx('crack')}
 function blowBarrel(x,y){const k=x+y*W;if(solid[k]!==3)return;solid[k]=0;furn[k]=0;fieldDirty=true;sfx('boom');shake=Math.max(shake,.35);burst(x+.5,y+.5,30,'#ff9040',6);
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(a*a+b*b>5)continue;const xx=x+a,yy=y+b;if(isSolid(xx,yy))continue;const i=xx+yy*W;if(water[i])continue;sticky[i]=Math.max(sticky[i],.7);fire[i]=0;ignite(i,true)}
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&Math.hypot(m.x-x-.5,m.y-y-.5)<2.4)killMite(m);if(Math.hypot(P.x-x-.5,P.y-y-.5)<1.6)hurtPlayer(1);
@@ -2625,7 +2684,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
   const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y<j1+m;
   // floor (the studio's plain backgrounds leave it out)
-  if(!STB())drawFloorTex(i0,i1,j0,j1);if(!STB()&&PO().floor){ctx.fillStyle='rgba(40,36,58,.45)';ctx.fillRect(X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS)}
+  if(!STB()){drawFloorTex(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1)}if(!STB()&&PO().floor){ctx.fillStyle='rgba(40,36,58,.45)';ctx.fillRect(X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS)}
   if(!STB())for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v===1||v===12)continue;const x=X(i),y=Y(j);
     if(v===9){ctx.fillStyle='#010103';ctx.fillRect(x,y,TS,TS);continue}
     if(L1M&&grandMask&&!v&&!lvl[k])l1Contact(x,y,k);
@@ -2983,7 +3042,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
      else{const Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c);Rx(1,hy+u*5,4,6,DK);Rx(1,hy+u*4,4,1,C.l);
        Rx(2,hy+u*5,3,4,MK);Rx(2,hy+u*5,3,1,MKL);const lx=dir>0?px+u*2:px-u*4;lens(lx,hy+u*6);Rx(4,hy+u*8,2,2,MK);Rx(5,hy+u*9,3,3,MK);Rx(5,hy+u*9,3,1,MKL);Rx(7,hy+u*10,1,1,C.rv)}}
     if(CANDLE()){const hy=by-u*23,fl=P.candle>0;R(px-u,hy-u*5,u*3,u*3,'#e8dcc0');R(px-u,hy-u*5,u,u*3,'#fff4dc');R(px-u*2,hy-u*2,u*5,u,'#8a6a2a');if(fl){ctx.save();ctx.globalCompositeOperation='lighter';const f2=Math.random();R(px,hy-u*(7+(f2>.6?1:0)),u,u*2,'#ffb040');R(px,hy-u*6,u,u,'#fff0b0');ctx.restore()}else{R(px,hy-u*6,u,u,'#3a3030')}}
-    if(!back)gun()};if(!(L1M&&l1Lift(P.x,P.y)>0))drawPlayer();// lifted (a stair, the chancel): only the lit copy draws, at its height
+    if(!back)gun()};if(!(L1M&&l1Lift(P.x,P.y)>0))withFrontFurn(drawPlayer);// lifted (a stair, the chancel): only the lit copy draws, at its height
   for(const d of debris){if(!vis(d.x,d.y)||!SEEN(d.x,d.y))continue;ctx.save();ctx.translate(X(d.x),Y(d.y)-d.z*TS*.35);ctx.rotate(d.spin);ctx.fillStyle=d.c;ctx.fillRect(-d.s*TS/2,-d.s*TS/2,d.s*TS,d.s*TS);ctx.restore()}
   for(const w of rings){ctx.strokeStyle=`rgba(${w.c||'255,176,112'},${Math.min(1,w.life*1.4)})`;ctx.lineWidth=w.slow?6:3;ctx.beginPath();ctx.arc(X(w.x),Y(w.y),w.r*TS,0,6.283);ctx.stroke()}
   for(const p of parts){if(!vis(p.x,p.y)||!SEEN(p.x,p.y))continue;ctx.globalAlpha=Math.min(1,p.life*2.5);ctx.fillStyle=p.c;ctx.fillRect(X(p.x)-p.s*TS/2,Y(p.y)-p.s*TS/2,p.s*TS,p.s*TS)}ctx.globalAlpha=1;
@@ -3085,7 +3144,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     const BL=shadeAt(i0c,r+1.3),BR=shadeAt(i0c+2,r+1.3),g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,`rgba(0,1,6,${((1-BL)*.88).toFixed(3)})`);g.addColorStop(1,`rgba(0,1,6,${((1-BR)*.88).toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(x0,top,x1-x0,yb-doorH*TS-top);
     const wL=warmAt(i0c,r+1.2),wR=warmAt(i0c+2,r+1.2);if(wL>.02||wR>.02){ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(x0,0,x1,0);g2.addColorStop(0,`rgba(255,175,100,${Math.min(.2,wL*.13).toFixed(3)})`);g2.addColorStop(1,`rgba(255,175,100,${Math.min(.2,wR*.13).toFixed(3)})`);ctx.fillStyle=g2;ctx.fillRect(x0,top,x1-x0,yb-doorH*TS-top);ctx.restore()}
     const al=Math.max(0,(BL+BR)/2-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x0,top,x1-x0,e)}}
-  if(wallMain)ctx=wallMain;endWallLayer();depthSpill();
+  if(wallMain)ctx=wallMain;endWallLayer();if(!STB())drawBalcView();depthSpill();
   const drawPlayerLit=()=>{if(!draw.pa){draw.pa=document.createElement('canvas');draw.pb=document.createElement('canvas');draw.pax=draw.pa.getContext('2d');draw.pbx=draw.pb.getContext('2d')}const pa=draw.pa,pb=draw.pb,a=draw.pax,b=draw.pbx,wc=TS*3.4,hc=TS*3.4,w=Math.ceil(wc*dpr),h=Math.ceil(hc*dpr);if(pa.width!==w||pa.height!==h){pa.width=pb.width=w;pa.height=pb.height=h}
     const ox=X(P.x)-wc/2,oy=Y(P.y)-hc*.62;a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);const sv=ctx;ctx=a;drawPlayer();ctx=sv;a.setTransform(1,0,0,1,0,0);
     const ca=Math.cos(P._hold??P.aim),sa=Math.sin(P._hold??P.aim),dx=Math.abs(ca)>.2?Math.sign(ca):0,dy=sa<-.6?-1:0;/* the torch rim only on the edge toward the flame, never down his legs */b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);b.drawImage(pa,0,0);b.globalCompositeOperation='destination-out';b.drawImage(pa,-dx,-dy);b.globalCompositeOperation='source-in';{const fl=.8+Math.random()*.2,u0=Math.max(1,Math.round(TS/16)),pp=P._pilot,gx=pp?(pp[0]-ox)*dpr:w/2,gy=pp?(pp[1]-oy)*dpr:h/2,g=b.createRadialGradient(gx,gy,0,gx,gy,u0*13*dpr),gc=170+Math.random()*30|0;g.addColorStop(0,`rgba(255,${gc},90,${(.55*fl).toFixed(3)})`);g.addColorStop(.6,`rgba(255,${gc},90,${(.18*fl).toFixed(3)})`);g.addColorStop(1,'rgba(255,170,90,0)');b.fillStyle=pp?g:'rgba(0,0,0,0)';b.fillRect(0,0,w,h)}
@@ -3121,7 +3180,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
   for(const b of wallBugs){if(!vis(b.x,b.j,3)||!SEEN(b.x,b.j+1.05,b))continue;const x=X(b.x),y=Y(b.j)+TS-b.v*TS,s=TS*.14,a=Math.atan2(-b.vy,b.vx)||-1.57,w=Math.sin(b.step+b.ph)*s*.4,B=shadeAt(b.x,b.j+1.3);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.35+B*.65;ctx.strokeStyle='#05040a';ctx.lineWidth=1;legs(s,w,3,1.4);ctx.fillStyle='#0c0a14';ctx.beginPath();ctx.ellipse(0,0,s*1.2,s*.75,0,0,6.283);ctx.fill();ctx.fillStyle=`rgba(140,160,255,${.25*B})`;ctx.beginPath();ctx.ellipse(-s*.2,-s*.25,s*.5,s*.2,0,0,6.283);ctx.fill();ctx.restore()}
   if(BF)drawBossBody(0);
   {let clipY=null;if(lvl){const pk=Math.floor(P.x)+Math.floor(P.y)*W;if(lvl[pk]!==2&&!stair[pk]){const pj=Math.floor(P.y);for(let i=Math.floor(P.x)-1;i<=Math.floor(P.x)+1;i++){const kk=i+(pj+1)*W;if(lvl[kk]===2&&!stair[kk]&&Math.abs(i+.5-P.x)<1.1)clipY=Y(pj+1)+Math.max(1,Math.round(TS/16))}}}
-   if(P.grabbed||P.fly){}else if(clipY!==null){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,clipY+1e4);ctx.clip();drawPlayerLit();ctx.restore()}else drawPlayerLit()}
+   if(P.grabbed||P.fly){}else if(clipY!==null){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,clipY+1e4);ctx.clip();withFrontFurn(drawPlayerLit);ctx.restore()}else withFrontFurn(drawPlayerLit)}
   drawSupplyFront();
   if(BF)drawBossBody(1);
   if(P.grabbed||P.fly){const z=(P.z||0)*TS,px=X(P.x),py=Y(P.y);ctx.fillStyle=`rgba(0,0,0,${(.45/(1+(P.z||0))).toFixed(2)})`;ctx.beginPath();ctx.ellipse(px,py,TS*.35,TS*.14,0,0,6.283);ctx.fill();ctx.save();ctx.translate(px,py-z-TS*.3);ctx.rotate(P.fly?P.spin:Math.sin(t*20)*.15);ctx.translate(-px,-py+TS*.3);drawPlayerLit();ctx.restore()}
@@ -3495,6 +3554,15 @@ function drawFurnBase(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(c
   else if(f===FT.SACK){// flour sacks slumped against each other, one split, its flour spilt on the floor
     R2(1,12,14,3,'rgba(0,0,0,.3)');R2(1,3,7,10,'#3e3628');R2(2,1,5,2,'#3e3628');R2(3,0,3,1,'#2a2418');R2(1,3,1,10,'#4a4230');R2(8,5,7,8,'#463e2e');R2(9,3,5,2,'#463e2e');R2(10,2,3,1,'#2a2418');R2(14,5,1,8,'#2e2820');
     R2(4,6,1,4,'#2a2418');R2(10,8,3,1,'#2e2820');R2(11,13,4,1,'#5a5648');R2(13,14,2,1,'#4e4a3e');R2(2,0,6,1,rim)}
+  else if(f===FT.STALL){// a choir stall facing south, across the chancel: its high back (95 cm, 12 px) along the north edge with a carved panel, the seat's top in front of it, the seat front; carved ends
+    const WL='#3e3446';R2(xa,13,xb-xa,2,'rgba(0,0,0,.32)');R2(xa,-10,xb-xa,2,WT);R2(xa,-10,xb-xa,1,rim);R2(xa,-8,xb-xa,7,WM);for(let sx=xa+3;sx<xb-1;sx+=4)R2(sx,-7,1,5,WD);R2(xa,-2,xb-xa,1,'rgba(0,0,0,.3)');
+    R2(xa,-1,xb-xa,8,WT);R2(xa,-1,xb-xa,1,WL);for(const py of[2,5])R2(xa,py,xb-xa,1,'rgba(0,0,0,.18)');R2(xa,7,xb-xa,6,WM);R2(xa,7,xb-xa,1,'rgba(0,0,0,.32)');R2(xa,12,xb-xa,1,WD);
+    if(!w){R2(1,-12,2,25,WD);R2(1,-12,2,1,rim);R2(1,-13,2,1,WL)}if(!e){R2(13,-12,2,25,WD);R2(13,-12,2,1,rim);R2(13,-13,2,1,WL)}if(hs&8)R2(4+(hs>>5)%8,1+((hs>>7)%4),2,1,WD);if((hs>>9)%4===0)R2(5+((hs>>11)%6),-6,1,3,'#0c0a10')}
+  else if(f===FT.CANDST){// a tall wrought-iron candle stand (1.6 m to its pan): three splayed feet, a slender shaft with knops, a round drip pan seen from above, two tall candles burning and one guttered out; dark old iron
+    const IR='#2a2c38',IL='#4a4e64',ID='#14151c',WX='#8a8aa0',WXL='#a8a8bc';R2(3,13,10,2,'rgba(0,0,0,.34)');R2(3,12,3,1,ID);R2(10,12,3,1,ID);R2(4,11,2,1,IR);R2(10,11,2,1,IR);R2(7,11,2,2,IR);R2(6,10,4,1,IR);
+    R2(7,-11,2,21,IR);R2(7,-11,1,21,IL);R2(6,-3,4,2,IR);R2(6,-3,4,1,IL);R2(6,5,4,1,IR);R2(6,5,4,1,IL);disc(8,-13,4,IR);R2(4,-15,8,1,IL);R2(5,-12,6,1,ID);R2(4,-13,1,1,rim);
+    for(const[cx,hh,lit]of[[5,6,1],[8,8,1],[10,3,0]]){R2(cx,-14-hh,2,hh,WX);R2(cx,-14-hh,1,hh,WXL);R2(cx,-12,1,1,WXL);if(lit){const fl=Math.sin(t*13+k*3+cx)>0?1:0;R2(cx,-15-hh-fl,2,1+fl,'#ffc070');R2(cx,-15-hh-fl,1,1,'#fff0c0')}else R2(cx,-15-hh,1,1,'#0c0a10')}
+    if(hs&4)R2(7,-6+((hs>>6)%8),1,1,ID)}
   else if(f===FT.PEW&&(fdir[k]&1)){// faces east, toward the altar in the apse: a bench running north-south. The back (95 cm, 12 px) stands along its west edge, the seat (45 cm, 6 px up, 8 px deep) east of it; you see their tops, and the carved bench end at the south
     const n=same(-W),s2=same(W),WL='#3e3446';
     R2(13,-4,2,16,'rgba(0,0,0,.26)');// the seat's shadow on the floor beside it
@@ -3902,7 +3970,11 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     {const e=Math.max(1,Math.round(TS/16)),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al})`;if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e,top,e,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${al*.8})`;ctx.fillRect(x,top+TS-e,TS,e);if(!(pit&&pit[k+W])){ctx.fillStyle=`rgba(60,120,240,${al*.8})`;ctx.fillRect(x,yb-e,TS,e)}}}}
     if(face&&decoOf&&decoOf[k]>=0&&decoOf[k+1]!==decoOf[k])drawDeco(decor[decoOf[k]],i,x,top,yb);// at its last tile: the faces under it are all drawn
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
-    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore()}}depthDrawRows(jE+1,1e9)}
+    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore();if(balRail&&balRail[k]){const sv=ctx;if(wallMain)ctx=wallMain;drawBalRail(i,j);ctx=sv}}}depthDrawRows(jE+1,1e9)}
+/* the balcony's stone railing: the grand stair's balustrade (one look for both) standing on a low curb along the balcony's edge; a newel at each corner and end */
+function drawBalRail(i,j){const k=i+j*W,e0=wallH[k]||.25,n=balRail[k-W],s2=balRail[k+W],w=balRail[k-1],e=balRail[k+1],c=j+.5,m=i+.5;
+  if(w||e)drawRail([[w?i:m,c,e0],[m,c,e0],[e?i+1:m,c,e0]],false);if(n||s2)drawRail([[m,n?j:c,e0],[m,c,e0],[m,s2?j+1:c,e0]],false);
+  const hz=w||e,vt=n||s2;if((hz&&vt)||(w+e+n+s2)<=1)drawRail([[m,c,e0]],true)}
 const CRISP_L=12,BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],QT=(()=>{const T=[];for(let b=0;b<16;b++){const q=new Uint8ClampedArray(256),th=(BAY[b]+.5)/16-.5;for(let v=0;v<256;v++){let s=Math.sqrt(v/255)*CRISP_L+th*.6;s=Math.max(0,Math.min(CRISP_L,Math.round(s)));q[v]=Math.round((s/CRISP_L)**2*255)}T.push(q)}return T})();
 // hard alpha edges: alpha > thr becomes opaque, else cleared (kept out of draw(), which is too big for the JIT to optimize)
 function alphaCut(d,thr){for(let q=3,n=d.length;q<n;q+=4)if(d[q])d[q]=d[q]>thr?255:0}
@@ -3980,6 +4052,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   if(BF){const bn=BF.n;if(BF.state==='build'&&bn){const k=Math.min(1,BF.buildT/BOSS_BUILD);add(bn.fx,bn.fy,2+k*5,.25+k*.5,'255,110,70',null)}if(BF.cine&&bn){add(bn.fx,bn.fy,7.5,.9,'255,120,80');const bc=cents.find(q=>q.queen&&!q.dead);if(bc)add(bc.segs[0].x,bc.segs[0].y,5,.7,'255,150,100')}
   for(const ch of BF.chand){const f=ch.litF==null?1:ch.litF;if(ch.state!=='down')add(ch.x,ch.y,5+5*f,.45+.4*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}for(const sc of BF.sacs)if(!sc.gone)add(sc.x,sc.y-.3,sc.burn>0?2:1.6,sc.burn>0?.5:.22,sc.burn>0?'255,140,50':'200,215,170')}
   for(const ch of chands){const f=ch.litF;if(ch.state!=='down')add(ch.x,ch.y,5+5*f,.45+.4*f,'255,170,90');else{const ag=t-(ch.downT||-99);if(ag<2.2)add(ch.x,ch.y,3.5*(1-ag/2.2)+.5,.45*(1-ag/2.2),'255,160,80')}}
+  {const B=balcR();if(B){const bi=L1R.findIndex(r=>r&&r.id==='balcony'),CR=cellRect(bi);add(B[0]+B[2]/2,B[1]+B[3]/2,Math.max(B[2],B[3])*.7,.3,'110,140,210',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3]})}}/* the balcony is open to the moon */
   for(const d of decor)if(d.kind==='window'){const CR=cellRect(d.room);add(d.x+d.w/2,d.y+1+d.w*.4,2.2+d.w*.45,.12,'110,140,210',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}// moonlight, faint and cold
   for(const d of decor)if(d.lit){const c=d.room,CR=cellRect(c);add(d.x+d.w/2,d.y+1.4,3+Math.sin(t*9+d.x)*.2,.32,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');
@@ -4058,7 +4131,7 @@ if(/(^|[#&])bench\b/.test(location.hash)){const gpu=!/(^|[#&])cpu\b/.test(locati
   setTimeout(()=>run(0),800)}
 
 // ===== STUDIO =====
-const SMALLK={slick:'Mite',big:'Big mite',sticky:'Sticky grub',acid:'Fume tick',moth:'Ember moth',slug:'Slime slug',milli:'Millipede',pill:'Pill bug'},BIGK={spider:'Spider',beetle:'Rhino beetle',centipede:'Centipede'},PROPK={chair:'Chair',chairdown:'Chair (knocked over)',lootcrate:'Loot crate',whipcrate:'Loot crate (whip)',pew:'Pew (faces east)',altar:'Altar (chapel)',bier:'Bier (chapel)',heap:'Dust-sheeted heap',oven:'Bread oven',cauldron:'Cauldron',block:'Chopping block',sack:'Flour sacks'};
+const SMALLK={slick:'Mite',big:'Big mite',sticky:'Sticky grub',acid:'Fume tick',moth:'Ember moth',slug:'Slime slug',milli:'Millipede',pill:'Pill bug'},BIGK={spider:'Spider',beetle:'Rhino beetle',centipede:'Centipede'},PROPK={chair:'Chair',chairdown:'Chair (knocked over)',lootcrate:'Loot crate',whipcrate:'Loot crate (whip)',pew:'Pew (faces east)',altar:'Altar (chapel)',bier:'Bier (chapel)',heap:'Dust-sheeted heap',oven:'Bread oven',cauldron:'Cauldron',block:'Chopping block',sack:'Flour sacks',candlestand:'Candle stand (chapel)',stall:'Choir stall (chapel)'};
 const hexRGB=h=>{const n=parseInt(h.slice(1),16);return`${n>>16&255},${n>>8&255},${n&255}`};
 function studioFree(){return!!(STUDIO.ent&&(STUDIO.subj in BIGK))}
 function studioC(){const S=STUDIO,e=S.ent;if(studioFree()){const h=e.segs?e.segs[0]:e;return[h.x,h.y]}return[S.cx,S.cy]}
@@ -4070,7 +4143,7 @@ function studioStage(){const S=STUDIO;
   try{if(seenMap&&seenMap.fill)seenMap.fill(1)}catch(e){}
   S.cx=Math.floor(W/2)+.5;S.cy=Math.floor(H/2)+.5;SX=SY=EX=EY=3;fieldDirty=true;evT=1e9;studioSubject()}
 function studioSubject(){const S=STUDIO,x=S.cx,y=S.cy;folk.length=0;mites.length=0;beetles.length=0;cents.length=0;foes.length=0;webs.length=0;globs.length=0;S.ent=null;{for(let b=-5;b<=5;b++)for(let a=-3;a<=3;a++){const k=(x|0)+a+((y|0)+b)*W;if(furn[k]){furn[k]=0;solid[k]=0;fdir[k]=0}}crates.length=0}
-  if(S.subj in PROPK){if(/crate/.test(S.subj))crates.push({x,y,kind:S.subj==='whipcrate'?'whip':'supply',age:1});else{const FK={heap:FT.HEAP,bier:FT.BIER,pew:FT.PEW,altar:FT.ALTAR,oven:FT.OVEN,cauldron:FT.CAULD,block:FT.BLOCK,sack:FT.SACK},L=S.subj==='pew'?5:S.subj==='altar'?2:1,f=FK[S.subj]||FT.CHAIR;if(S.subj==='bier'||S.subj==='heap')for(let b=0;b<3;b++)for(let a=0;a<3;a++){const k=(x|0)-1+a+((y|0)-1+b)*W;furn[k]=f;solid[k]=2}else if(S.subj==='oven')for(let q=0;q<2;q++){const k=(x|0)+q+(y|0)*W;furn[k]=f;solid[k]=10}else for(let q=0;q<L;q++){const k=(x|0)+((y|0)-(L>>1)+q)*W;furn[k]=f;solid[k]=2;fdir[k]=L>1?1:0}}fieldDirty=true}
+  if(S.subj in PROPK){if(/crate/.test(S.subj))crates.push({x,y,kind:S.subj==='whipcrate'?'whip':'supply',age:1});else{const FK={heap:FT.HEAP,bier:FT.BIER,pew:FT.PEW,altar:FT.ALTAR,oven:FT.OVEN,cauldron:FT.CAULD,block:FT.BLOCK,sack:FT.SACK,candlestand:FT.CANDST,stall:FT.STALL},L=S.subj==='pew'?5:S.subj==='altar'?2:1,f=FK[S.subj]||FT.CHAIR;if(S.subj==='bier'||S.subj==='heap')for(let b=0;b<3;b++)for(let a=0;a<3;a++){const k=(x|0)-1+a+((y|0)-1+b)*W;furn[k]=f;solid[k]=2}else if(S.subj==='oven')for(let q=0;q<2;q++){const k=(x|0)+q+(y|0)*W;furn[k]=f;solid[k]=10}else if(S.subj==='stall')for(let q=0;q<4;q++){const k=(x|0)-2+q+(y|0)*W;furn[k]=f;solid[k]=2}else for(let q=0;q<L;q++){const k=(x|0)+((y|0)-(L>>1)+q)*W;furn[k]=f;solid[k]=2;fdir[k]=L>1?1:0}}fieldDirty=true}
   else if(S.subj==='survivor'){S.ent={x,y,state:'follow',hp:10,inv:0,say:null,sayT:0,chatT:1e9,ph:0,face:0,hideT:1e9};folk.push(S.ent)}
   else if(S.subj in SMALLK){spawnSmall(S.subj,x,y,null);S.ent=mites[mites.length-1]||null}
   else if(S.subj in BIGK){const n={fx:x,fy:y,tx:x|0,ty:y|0,bossN:0,th:{col:'#5a4532'},state:'active'};spawnBoss(n,S.subj);S.ent=S.subj==='beetle'?beetles[0]:S.subj==='centipede'?cents[0]:foes[0];if(S.ent&&S.ent.emerge)S.ent.emerge=0}
