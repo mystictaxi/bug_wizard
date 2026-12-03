@@ -1479,8 +1479,8 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+(P.flame-1)*.06,T=.
   let fd=-1;FJ.tip=null;for(const p of FJ.P)if(p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
   FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
 function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
-  if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.M=new Float32Array(w*h);FJ.O=new Int32Array(w*h)}
-  const H=FJ.H,S=FJ.S,B=FJ.B,M=FJ.M,O=FJ.O;H.fill(0);S.fill(0);B.fill(0);M.fill(0);const ch=(P.flame-1)/7,blu=Math.max(0,(P.flame-6)/2),R=flameR(),wm=.85+(P.flame-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
+  if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.M=new Float32Array(w*h);FJ.O=new Int32Array(w*h);FJ.G=new Float32Array(w*h)}
+  const H=FJ.H,S=FJ.S,B=FJ.B,M=FJ.M,O=FJ.O,G=FJ.G;H.fill(0);S.fill(0);B.fill(0);M.fill(0);G.fill(0);const ch=(P.flame-1)/7,blu=Math.max(0,(P.flame-6)/2),R=flameR(),wm=.85+(P.flame-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
   let x0=w,y0=h,x1=-1,y1=-1;FJ.lift=0;FJ.rows=[];
   const scr=(x,y,hh)=>{const lf=L1M?l1Lift(x,y):0;if(lf>0)FJ.lift=1;return[X(x)*dpr,(Y(y)+(FJ_FOOT-hh-lf)*TS)*dpr,lf>0?-1:depthRow(x,y)]};
   const stamp=(A,x,y,r,v,row,ow=1)=>{r*=gp;if(r<.5)r=.5;const a0=Math.max(0,Math.floor(x-r)),a1=Math.min(w-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(h-1,Math.ceil(y+r)),r2=r*r;if(a0>a1||b0>b1)return;
@@ -1490,7 +1490,7 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   for(const q of FJ.W){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),(q.hh||.62)*(1-u),rw)}
   for(const[i,j,fur,f]of FJ.bt){const yb=j+(fur?.9:.65)-FJ_FOOT,hh=fur?.45:0;for(const ox of[.3,.7]){const[sx,sy,rw]=scr(i+ox,yb,hh);stamp(H,sx,sy,4*(.6+.4*f),.7*f,rw)}}
   for(const q of FJ.pud){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u),rw)}
-  for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);stamp(S,sx,sy,m.r0+u*5,.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3),rw,.3)}
+  for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);const sv=.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3);stamp(S,sx,sy,m.r0+u*5,sv,rw,.3);if(m.g)stamp(G,sx,sy,m.r0+u*5,sv,rw,0)}
   const pt=[];for(const s of FJ.sc){const[sx,sy,rw]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0,rw])}
   for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
   for(const[a,b]of pt){if(a<0||b<0||a>=w||b>=h)continue;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
@@ -1502,7 +1502,7 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
     if(v>.01){const wx=x+cx,wy=y+cy+tv,n=fjN(wx*ns,wy*ns)*.65+fjN(wx*ns*2.3+9,(y+cy+tv*1.4)*ns*2.3)*.35;v*=1-na*.5+na*n;v=1-Math.exp(-v*gain*3)}else v=0;
     v+=bz*.1;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;// the darkest step (0) is left out: it read as a dark outline round every flame
     if(ci>=0){let c=pal[ci];if(blu){const b=B[i]+bz*.3;if(ci>=3&&b>.9)c=ci>=5?[225,240,255]:[170,210,255];else if(b>.4)c=ci>=4?[240,248,255]:ci>=3?[190,224,255]:ci>=2?[140,190,255]:[105,150,240]}put(lay(O[i]),x,y,c,255)}
-    else{const s=S[i]+bz*.25;if(s>.28)put(lay(O[i]),x,y,sc,s>.5?200:120)}}
+    else{const s=S[i]+bz*.25;if(s>.28)put(lay(O[i]),x,y,G[i]>S[i]*.5?ASH_SC:sc,s>.5?200:120)}}
   for(const[a,b,u,kind,rw]of pt){if(a<0||b<0||a>=w||b>=h)continue;const o=lay(rw),q=((b-y0)*bw+a-x0)*4,d=o.img.data;
     if(kind===0){if(H[b*w+a]>.01||d[q+3]>0)continue;if(u>.6)put(o,a,b,[230,90,30],Math.min(255,(u-.6)*2.2*255)|0);else put(o,a,b,[20,14,22],Math.min(1,u*1.6)*.7*255|0);continue}
     put(o,a,b,kind===2?pal[3]:pal[(u<.4?5:u<.75?4:3)-(P.flame>=7?1:0)],255)}
@@ -2080,7 +2080,7 @@ function growMold(n){for(let b=-9;b<=9;b++)for(let a=-9;a<=9;a++){const x=Math.f
 /* flame on a piece makes that tile smoulder (smoke, embers); the smouldering creeps across the piece tile by tile, and a moment after all of it smoulders a flame breaks out on the tile
    nearest the player and sweeps across to the far side, each tile's flames growing until the whole piece burns up together; its ash smokes for a while */
 function pieceOf(k){if(coverOf&&coverOf[k]>=0)return covers[coverOf[k]].tiles;const f=furn[k],out=[k],seen=new Set(out);for(let q=0;q<out.length&&out.length<64;q++)for(const d of[1,-1,W,-W]){const n=out[q]+d;if(!seen.has(n)&&furn[n]===f&&solid[n]&&!(coverOf&&coverOf[n]>=0)){seen.add(n);out.push(n)}}return out}
-const SMOULDER_STEP=.2,SMOULDER_HOLD=.7,BURN_SWEEP=.38,BURN_SWEEP_MAX=2.2,BURN_HOLD=2.1,ASH_SMOKE=10;function samePiece(k,n){return coverOf&&coverOf[k]>=0?coverOf[n]===coverOf[k]:furn[n]===furn[k]&&!!solid[n]&&!(coverOf&&coverOf[n]>=0)}
+const SMOULDER_STEP=.2,SMOULDER_HOLD=.7,BURN_SWEEP=.38,BURN_SWEEP_MAX=2.2,BURN_HOLD=2.1,ASH_SMOKE=10,ASH_SC=[74,74,82];function samePiece(k,n){return coverOf&&coverOf[k]>=0?coverOf[n]===coverOf[k]:furn[n]===furn[k]&&!!solid[n]&&!(coverOf&&coverOf[n]>=0)}
 function heatUp(k){if(furn&&furn[k]===FT.CANDST)return;if(fburn[k]>0||fcaught[k]||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fcaught[k]=1;smoulder.push({k,t0:t,sp:false});const pc=pieceOf(k);let c=0;for(const q of pc)if(fcaught[q])c++;if(c>=pc.length&&!igniteQ.some(e=>e.whole&&pc.includes(e.k)))igniteQ.push({k,at:t+SMOULDER_HOLD,whole:1})}
 function startBurn(k,g=0,d=0){if(furn&&furn[k]===FT.CANDST)return;if(fburn[k]>0||igniteQ.some(e=>!e.whole&&e.k===k)||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fgen[k]=g;if(furn&&(furn[k]===FT.STABLE||furn[k]===FT.TIPPED))return;if(solid[k]===8){lightTile(k,g,3.2);if(solid[k-1]===8)startBurn(k-1);if(solid[k+1]===8)startBurn(k+1);if(Math.random()<.6)sfx('crack');return}const pc=pieceOf(k).filter(q=>!(fburn[q]>0)),px=P?P.x:k%W+.5,py=P?P.y:((k/W)|0)+.5;let sd=k,bd=1e9;for(const q of pc){const dd=Math.hypot(q%W+.5-px,((q/W)|0)+.5-py);if(dd<bd){bd=dd;sd=q}}const dq=pc.map(q=>Math.hypot(q%W-sd%W,((q/W)|0)-((sd/W)|0))),sw=Math.min(BURN_SWEEP,BURN_SWEEP_MAX/Math.max(1,...dq)),dl=dq.map(v=>v*sw*rnd(.85,1.15)),end=Math.max(0,...dl)+(d||BURN_HOLD)*rnd(.95,1.05);pc.forEach((q,i)=>{const du=end-dl[i]+rnd(-.12,.12);if(dl[i]<=0)lightTile(q,g,du);else igniteQ.push({k:q,at:t+dl[i],g,d:du})});{const ex=sd%W+.5,ey=((sd/W)|0)+.5;burst(ex,ey,14,'#ffb050',3);burst(ex,ey,8,'#ff7a30',2)}sfx('crack')}
 function lightTile(k,g,d){if(fburn[k]>0||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fgen[k]=g;fburn[k]=d;fheat[k]=d;burning.push(k);if(Math.random()<.25)sfx('crack')}
@@ -2089,8 +2089,8 @@ function blowBarrel(x,y){const k=x+y*W;if(solid[k]!==3)return;solid[k]=0;furn[k]
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&Math.hypot(m.x-x-.5,m.y-y-.5)<2.4)killMite(m);if(Math.hypot(P.x-x-.5,P.y-y-.5)<1.6)hurtPlayer(1);
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const n=k+a+b*W;if((solid[n]===2||solid[n]===8)&&furn[n]!==FT.ALTAR)heatUp(n);else if(solid[n]===3){const xa=x+a,ya=y+b;setTimeout(()=>{if(state==='play')blowBarrel(xa,ya)},220)}}}
 function updFurn(dt){for(let q=igniteQ.length-1;q>=0;q--){const e=igniteQ[q];if(t<e.at)continue;igniteQ.splice(q,1);if(e.whole)startBurn(e.k);else lightTile(e.k,e.g,e.d)}
-  // fresh ash smokes: thin wisps that thin out and stop after ASH_SMOKE seconds
-  for(const b of bones){if(b.p!=='ash'||b.t==null||t-b.t>ASH_SMOKE||Math.abs(b.x-camX)>VW/TS/2+2||Math.abs(b.y-camY)>VH/TS/2+3)continue;const u=(t-b.t)/ASH_SMOKE;if(Math.random()<dt*4.5*(1-u)*(1-u*.5)){FJ.sm.push({x:b.x+rnd(-.4,.4),y:b.y+rnd(-.1,.4),h:rnd(1,3)/16,vx:rnd(-2,2)/16,vh:rnd(7,12)/16,age:0,life:rnd(1.8,2.8),r0:rnd(2,3)});FJ.empty=false}}
+  // ash smokes: thick at first, dying down over ~ASH_SMOKE seconds to the odd faint wisp, which never quite stops
+  for(const b of bones){if(b.p!=='ash'||b.t==null||Math.abs(b.x-camX)>VW/TS/2+2||Math.abs(b.y-camY)>VH/TS/2+3)continue;const u=Math.exp(-(t-b.t)/(ASH_SMOKE*.35));if(Math.random()<dt*(4.5*u+.07)){FJ.sm.push({x:b.x+rnd(-.4,.4),y:b.y+rnd(-.1,.4),h:rnd(1,3)/16,vx:rnd(-2,2)/16,vh:rnd(7,12)/16,age:0,life:rnd(1.8,2.8)*(.6+.4*u),r0:rnd(2,3)*(.6+.4*u),g:1});FJ.empty=false}}
   for(let q=smoulder.length-1;q>=0;q--){const sm=smoulder[q],k=sm.k;if(fburn[k]>0||(!solid[k]&&!(coverOf[k]>=0))){smoulder.splice(q,1);continue}if(!sm.sp&&t-sm.t0>=SMOULDER_STEP){sm.sp=true;for(const d of[1,-1,W,-W])if(samePiece(k,k+d))heatUp(k+d)}const x=k%W,y=(k/W)|0;if(Math.random()<dt*5)burst(x+.2+Math.random()*.6,y+.1,1,Math.random()<.5?'#4a4652':'#3a3742',.7);if(Math.random()<dt*2.5)burst(x+.2+Math.random()*.6,y+.4,1,Math.random()<.5?'#ff8a3a':'#a8482a',.4)}
   for(let q=burning.length-1;q>=0;q--){const k=burning[q];if(!solid[k]&&!(coverOf[k]>=0)){burning.splice(q,1);fburn[k]=0;continue}fburn[k]-=dt;const x=k%W,y=(k/W)|0;fire[k]=Math.max(fire[k],.3);
     if(Math.random()<dt*6)burst(x+.5,y+.3,1,Math.random()<.5?'#ffb050':'#ff7a30',1.5);
@@ -3762,7 +3762,7 @@ function drawBones(vis,web){if(!bones||!bones.length)return;const u=Math.max(1,M
         for(let q=0;q<3;q++){const hq=(h0>>>(q*7+3))&255;if(hq<150)continue;Q(1+(hq*7)%13,1+(hq*3)%13,1,1,hq&1?'#3a3a48':'#2a2a34')}}
       if(h0%3===0){const L=-7,Rr=7,a=L+(h0>>>4)%4,w=Math.min(Rr-a,5+(h0>>>7)%6),c=3+(h0>>>11)%9;Q(a+8,c,w,2,'#16111a');Q(a+8,c,w,1,'#2a2228');Q(a+8+w-1,c,1,2,'#3a2420')}
       if(h0%5===1){const c=2+(h0>>>13)%6,a=2+(h0>>>9)%10;Q(a,c,2,Math.min(6,14-c),'#1a1418');Q(a,c,1,Math.min(6,14-c),'#2e262e')}
-      if(age<25){const gl=1-age/25;for(let q=0;q<3;q++)if(Math.sin(t*(3+q)+h0%9+q*2)>.3-gl*.4)Q(2+((h0>>>(q*5))%12),2+((h0>>>(q*5+3))%11),1,1,gl>.5?'#ff8a3a':'#a8482a')}continue}
+      {const gl=Math.max(0,1-age/25),ne=gl>0?3:h0%5<2?1+(h0>>>20)%2:0;/* fresh: embers all over; then it keeps smouldering for good, a slow-pulsing ember here and there */for(let q=0;q<ne;q++){const pl=Math.sin(t*(gl>0?3+q:.9+q*.4)+h0%9+q*2);if(pl>.3-gl*.4||(gl<=0&&pl>-.4))Q(2+((h0>>>(q*5))%12),2+((h0>>>(q*5+3))%11),1,1,gl>.5||pl>.8?'#ff8a3a':pl>.2?'#c0522a':'#7a2e1c')}}continue}
     if(b.p==='wreck'){P2(-7,-1,9,2,'#2a2230');P2(-7,-1,9,1,'#3b3045');P2(-1,3,7,2,'#221b27');P2(3,-5,2,7,'#2a2230');P2(-4,4,2,2,'#140f18');continue}
     {if(!b.px)b.px=boneSprite(b);const C=[0,BN,BL,BD,'rgba(4,4,12,.5)','#5c6079'];for(const[x,y,c]of b.px){ctx.fillStyle=C[c];ctx.fillRect(cx+(b.fx>0?x:-x-1)*u,cy+y*u,u,u)}}}}
 function boneSprite(b){const S=new Map(),R=(a,c)=>a+Math.random()*(c-a),pk=a=>a[Math.random()*a.length|0],T=6.2832,
