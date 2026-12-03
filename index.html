@@ -4142,8 +4142,8 @@ let gard=null;const MOON_B=.4,MOONC='130,160,235';
 // the wind: always a breeze, never quite steady (its strength wanders), and now and then a gust picks up, holds, and dies away.
 // WIND.g is the gust (0 breeze .. ~1.5 strong), WIND.ph the waves' phase (they roll faster in a gust)
 const WIND={g:0,ph:0,wob:0,next:8,up:0,hold:0,peak:0};
-function windTick(dt){const W2=WIND;W2.wob=.5+.5*Math.sin(t*.13+1.3)*Math.sin(t*.071+.4);W2.next-=dt;
-  if(W2.next<=0&&!W2.up&&!W2.hold){W2.up=1;W2.peak=1.5+Math.random()*.8;W2.hold=2.5+Math.random()*4.5;W2.next=2.5+Math.random()*6}
+function windTick(dt){const W2=WIND;W2.wob=.5+.5*Math.sin(t*.13+1.3)*Math.sin(t*.071+.4);if(!W2.up)W2.next-=dt;
+  if(W2.next<=0&&!W2.up){/* (hold ends a hair below zero: never gate the next gust on it, or there is only ever one) */W2.up=1;W2.peak=1.5+Math.random()*.8;W2.hold=2.5+Math.random()*4.5;W2.next=4+Math.random()*8}
   const target=W2.up?W2.peak:0;if(W2.up&&W2.g>=W2.peak-.02){W2.hold-=dt;if(W2.hold<=0)W2.up=0}
   W2.g+=(target-W2.g)*Math.min(1,dt*(W2.up?1.8:.45));W2.ph+=dt*(1+W2.g*1.9+W2.wob*.35)}
 const windAt=(x,y)=>{const g=WIND.g,b=.48+WIND.wob*.25,P2=WIND.ph;return b+g*.8+(.32+g*.5)*Math.sin(x*.21-P2*1.25+Math.sin(y*.13+P2*.21)*2)+(.16+g*.12)*Math.sin(x*.07+y*.05-P2*.45)+(.06+g*.08)*Math.sin(x*.9-P2*3.1+y*.4)};// a lean east plus waves rolling across
@@ -4567,7 +4567,7 @@ function gDrawGrass(j,i0,i1){const G=gard,S=gGrassSpr(),u=Math.max(1,Math.round(
 // falling leaves at their own row (lit like the grass under them)
 function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));
   for(const A of gard.air||[]){if(Math.floor(A.y)!==j)continue;const i=Math.floor(A.x);if(i<0||i>=W)continue;const tk=gTone(i,j),dk=gard.td[tk*3],wm=gard.td[tk*3+1],cd=gard.td[tk*3+2],m=Math.max(.55,1-dk*.7),tw=.55+.45*Math.sin(t*(2+A.s*3)+A.ph);/* a spore: a pale seed catching the moon, twinkling as it turns */
-    ctx.globalAlpha=Math.min(1,.6+tw*.4);ctx.fillStyle=`rgb(${Math.round(175*m+wm*200)},${Math.round(190*m+wm*110+cd*30)},${Math.round(205*m+cd*50)})`;const x=Math.round(X(A.x)/u)*u,y=Math.round((Y(A.y)-A.z*TS)/u)*u;ctx.fillRect(x,y,u,u);if(A.s>.45){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.3*tw;ctx.fillRect(x-u,y,u,u);ctx.fillRect(x+u,y,u,u);ctx.fillRect(x,y-u,u,u);ctx.fillRect(x,y+u,u,u);ctx.globalCompositeOperation='source-over'}}ctx.globalAlpha=1;for(const L of gard.leaves){if(L.z<=0||Math.floor(L.y)!==j)continue;const i=Math.floor(L.x);if(i<0||i>=W)continue;const tk=gTone(i,j),dk=gard.td[tk*3],wm=gard.td[tk*3+1],m=Math.max(.5,1-dk*.8);
+    ctx.globalAlpha=.3+tw*.35;ctx.fillStyle=`rgb(${Math.round(175*m+wm*200)},${Math.round(190*m+wm*110+cd*30)},${Math.round(205*m+cd*50)})`;const x=Math.round(X(A.x)/u)*u,y=Math.round((Y(A.y)-A.z*TS)/u)*u;ctx.fillRect(x,y,u,u);if(A.s>.85){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.15*tw;ctx.fillRect(x-u,y,u,u);ctx.fillRect(x+u,y,u,u);ctx.fillRect(x,y-u,u,u);ctx.fillRect(x,y+u,u,u);ctx.globalCompositeOperation='source-over'}}ctx.globalAlpha=1;for(const L of gard.leaves){if(L.z<=0||Math.floor(L.y)!==j)continue;const i=Math.floor(L.x);if(i<0||i>=W)continue;const tk=gTone(i,j),dk=gard.td[tk*3],wm=gard.td[tk*3+1],m=Math.max(.5,1-dk*.8);
     // a leaf tumbling as it falls: face on, edge on, turned over
     const C1=`rgb(${Math.round(44*m+wm*120)},${Math.round(72*m+wm*50)},${Math.round(84*m)})`,C2=`rgb(${Math.round(20*m+wm*60)},${Math.round(38*m+wm*25)},${Math.round(48*m)})`,x=Math.round(X(L.x)/u)*u,y=Math.round((Y(L.y)-L.z*TS)/u)*u,fr=Math.floor(t*(3+L.sp*3)+L.ph*3)%4;
     const px=(a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,u,u)};
@@ -4659,7 +4659,7 @@ function gardenTick(dt){const G=gard;if(!G)return;windTick(dt);gDeerTick(dt);G.t
     const hw=VW/TS/2+2,hh=VH/TS/2+3,gx0=camX-hw,gx1=camX+hw,R0=G.rect,inG=(x,y)=>x>R0[0]&&x<R0[0]+R0[2]&&y>R0[1]&&y<R0[1]+R0[3],gu=WIND.g;
     G.air=G.air||[];const pick=()=>({x:gx0-Math.random()*2,y:camY-hh+Math.random()*hh*2});
     G.dlt=(G.dlt||0)-dt*(1+gu*3.5);if(G.dlt<=0){G.dlt=.55+Math.random()*.6;const p=pick();if(inG(p.x+3,p.y))G.leaves.push({x:p.x,y:p.y,z:1.5+Math.random()*4,ph:Math.random()*6,sp:Math.random(),life:9,dr:1})}
-    while(G.air.length<90){const p=Math.random()<.85&&G.air.length?pick():{x:gx0+Math.random()*hw*2,y:camY-hh+Math.random()*hh*2};G.air.push({x:p.x,y:p.y,z:1+Math.random()*3.2,ph:Math.random()*6.283,sp:.6+Math.random()*.8,s:Math.random()})}
+    while(G.air.length<35){const p=Math.random()<.85&&G.air.length?pick():{x:gx0+Math.random()*hw*2,y:camY-hh+Math.random()*hh*2};G.air.push({x:p.x,y:p.y,z:1+Math.random()*3.2,ph:Math.random()*6.283,sp:.6+Math.random()*.8,s:Math.random()})}
     for(let q=G.air.length-1;q>=0;q--){const A=G.air[q],w=windAt(A.x,A.y);A.x+=(w*1.25*(1+gu*1.5)*A.sp+Math.sin(t*.9+A.ph)*.2)*dt;A.y+=(Math.sin(t*.7+A.ph*1.7)*.22+Math.sin(t*2.3+A.ph)*.08)*dt;A.z=Math.max(.2,A.z+(Math.sin(t*1.1+A.ph)*.25+gu*.12-.08)*dt);if(A.z>4.5)A.z=4.5;
       if(A.x>gx1||A.x<gx0-4||Math.abs(A.y-camY)>hh+1||!inG(A.x,A.y))G.air.splice(q,1)}}
   for(let q=G.leaves.length-1;q>=0;q--){const L=G.leaves[q];if(L.z<=0&&WIND.g>.7&&L.life>1&&Math.random()<dt*.5*(WIND.g-.6)){L.z=.2+Math.random()*.6;L.life=Math.max(L.life,6)}/* a gust picks the fallen leaves up again */
