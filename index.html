@@ -1053,7 +1053,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
     for(const r of halls){const st=STY(r);for(const[rx,ry,rw,rh]of r.rects){
       if(rw<=rh){if(rh<8||rw<4)continue;const xa=rx,xb=rx+rw-1,hA=y=>Math.max(wallH[xa-1+y*W],wallH[xb+1+y*W])||r.H,okR=y=>solid[xa-1+y*W]===1&&solid[xb+1+y*W]===1&&fits(xa,y,1,hA(y),r.i)&&fits(xb,y,1,hA(y),r.i);
         for(const[y]of centred(okR,ry,ry+rh-1,Math.ceil(r.H+1)+1,[1]))if(tryAll([[xa,y,1],[xb,y,1]],hA(y),st,r.i)){L1C[L1C.length-2].half='w';L1C[L1C.length-1].half='e'}}
-      else{if(rw<8)continue;const y=ry,hN=x=>wallH[x+(y-1)*W]||r.H,okC=x=>solid[x+(y-1)*W]===1&&fits(x,y,1,hN(x),r.i);
+      else{if(rw<8)continue;const y=ry,hN=x=>wallH[x+(y-1)*W]||r.H,okC=x=>solid[x+(y-1)*W]===1;/* wall rhythm: centred on the run of wall itself (between doorways and corners); a spot that doesn't fit is left out, never shifted */
         for(const[x,sz]of centred(okC,rx,rx+rw-1,8,rh>=5?[1,2]:[1])){const h=Math.max(hN(x),hN(x+sz-1));if(tryAll([[x,y,sz]],h,st,r.i)){const S=L1C[L1C.length-1];S.half='n';S.dep=1;for(let b=1;b<sz;b++)for(let a=0;a<sz;a++){const k=x+a+(y+b)*W;solid[k]=0;wallH[k]=0;colAt[k]=-1}}}}}}
   // outdoors: what's left of a ring of columns round the plaza, snapped at different heights, chips in the grass at their feet (mirrored about the axis)
   for(const r of rooms){if(r.wing!=='court'||!gard)continue;const G=gard,R=G.pr+8,n0=L1C.length;
@@ -1081,22 +1081,30 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
 function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:1,tapestry:2,painting:3,shield:1,niche:2,roundel:1};
   const kinds=r=>r.kind==='hall'?['niche','sconce','banner']:r.wing==='guard'?['shield','niche','sconce','banner']:r.wing==='chapel'?['tapestry','niche','painting','sconce']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting','sconce']:['painting','niche','sconce'];
   const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
-  const open=(x,wy,ign)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||solid[f]||(!ign&&(lvl[f]||stair[f]))||(doorMask&&doorMask[k]))return false;
-    for(let b=0;b<9;b++){const q=x+(wy+1+b)*W;if(q>=N)break;if(solid[q]===7&&(wallH[q]||4)>b+2.2)return false}return true};// a column this close draws over the piece
+  const open=(x,wy,ign,noCol)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||(solid[f]&&!(noCol&&colAt&&colAt[f]>=0))||(!ign&&(lvl[f]||stair[f]))||(doorMask&&doorMask[k]))return false;
+    if(!noCol)for(let b=0;b<9;b++){const q=x+(wy+1+b)*W;if(q>=N)break;if(solid[q]===7&&(wallH[q]||4)>b+2.2)return false}return true};// a column this close draws over the piece
   // how far what's drawn at tile (x,wy) reaches past its tile into the wall run beside it: a fireplace's mantel, a doorway's jamb sconces
+  // wall rhythm (design bible): n pieces of width w laid along a stretch a..b with the same gap between every neighbour and at both ends
+  const evenRow=(a,b,w,n)=>{const g=(b-a-n*w)/(n+1);return[...Array(n).keys()].map(i=>a+g+i*(w+g))},fitN=(L,w,max)=>Math.min(max,Math.floor((L-1)/(w+1)));
   const reach=(x,wy)=>{const k=x+wy*W;if(solid[k]===6)return .25;if(doorMask&&doorMask[k]){const d=doors.find(d=>d.horiz&&d.y===wy&&x>=d.x&&x<d.x+d.w);return d&&d.st!=='arch'?.6:0}return 0};
   for(const r of rooms){const ks=kinds(r),k0=Math.floor(Math.random()*ks.length);
     // the chapel: a stained-glass window in every bay between the shafts along its north wall, centred in the bay
-    if(r.id==='nave'){const[rx,ry,rw,rh]=r.rects[0],wy=ry-1,sy=ry+rh,bays=[];let s0=-1;for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;if(x-s0>=3)bays.push([s0,x-s0]);s0=-1}
-      /* north wall: two windows in each bay between the piers (one in a short end bay), each centred in its share */
-      for(const[b0,L]of bays){const n=Math.max(1,Math.floor((L+1)/4));for(let q=0;q<n;q++){const ww=3,x0=Math.round(b0+L*(q+.5)/n-ww/2),/* on whole tiles, so neighbours never share one */i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+ww-1e-6),lift=0;/* every window in the wall at one height, raised floor or not */
-        let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift,x:x0,y:wy,w:ww,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}
-      /* south wall (cut low in the 3/4 view): a window in each bay's longest run of solid wall, seen as a glazed embrasure in the cut top, the moon casting its colours in on the floor */
-      for(const[b0,L]of bays){let best=null;for(let x=b0,a=-1;x<=b0+L;x++){const g=x<b0+L&&solid[x+sy*W]===1&&!pit[x+sy*W];if(g&&a<0)a=x;if(!g&&a>=0){if(!best||x-a>best[1])best=[a,x-a];a=-1}}
-        if(!best||best[1]<3)continue;const n=Math.max(1,Math.floor((best[1]+1)/4));for(let q=0;q<n;q++){const x0=Math.round(best[0]+best[1]*(q+.5)/n-1.5),i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);swins.push({x:x0,y:sy,w:3});for(let q2=i0;q2<i1;q2++)swinAt[q2+sy*W]=swins.length}}}
-    if(r.id==='galW'||r.id==='galE'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;let s0=-1;for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,c=s0+L/2;s0=-1;if(L<11)continue;
-        /* the galleries: a set of three windows a tile apart in each stretch of wall */for(let q=-1;q<=1;q++){const x0=c-1.5+q*4,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;
-          decor.push({kind:'window',clear:1,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}}continue}
+    if(r.id==='nave'){const[rx,ry,rw,rh]=r.rects[0],wy=ry-1,sy=ry+rh;
+      /* the chapel's windows follow the wall, not the piers: each run of wall (corner or doorway to corner or doorway) gets as many as fit with at least
+         a tile between, evenly spaced (wall rhythm); a pier may stand in front of one. North: stained glass, all at one height, raised floor or not */
+      for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,n=fitN(L,3,99);
+        for(const x0 of n>0?evenRow(s0,x,3,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
+          for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift:0,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}s0=-1}
+      /* south wall (cut low in the 3/4 view): glazed embrasures in the cut top, the moon casting their colours in on the floor; on whole tiles (the cut is drawn per tile) */
+      for(let x=rx,a=-1;x<=rx+rw;x++){const g=x<rx+rw&&solid[x+sy*W]===1&&!pit[x+sy*W];if(g&&a<0)a=x;if(g||a<0)continue;const L=x-a,n=fitN(L,3,99);
+        for(const x1 of n>0?evenRow(a,x,3,n):[]){const x0=Math.round(x1);swins.push({x:x0,y:sy,w:3});for(let q2=x0;q2<x0+3;q2++)swinAt[q2+sy*W]=swins.length}a=-1}}
+    if(r.id==='galW'||r.id==='galE'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,0,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
+        /* the galleries (wall rhythm): the pilasters against this run split it at their visible faces; each stretch gets up to three windows, evenly spaced
+           with the same gap at the corner and at the pilaster, so the windows and pilasters read as one even row */
+        const E=[s0];for(const S of L1C)if(S.half==='n'&&S.y===ry&&S.x>=s0&&S.x+S.s<=x){const b=halfBox(S);E.push(b[0],b[2])}E.push(x);E.sort((p,q)=>p-q);s0=-1;
+        for(let i=0;i+1<E.length;i+=2){const a=E[i],b2=E[i+1],n=fitN(b2-a,3,3);if(n<1)continue;
+          for(const x0 of evenRow(a,b2,3,n)){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;
+            decor.push({kind:'window',clear:1,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}}}continue}
     for(const[rx,ry,rw]of r.rects){const wy=ry-1,ax=rx+rw/2,cand=[],runs=[];let s0=-1;
       for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
         // the run's ends are the edges you see: the room's corner, or the far edge of the fireplace / doorway / pilaster that ends it

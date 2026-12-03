@@ -17,6 +17,10 @@
 - The design bible (tone, systems, bestiary, backlog) is the BUG WIZARD Design Bible doc. Tone rule: no relief/celebration moments.
 - The owner prefers brief replies.
 - Columns/supports: always placed by `placeSupports` (any builder, any room); follow the rules in the design bible's "Columns and supports" section (square footprints, sized to the room, centred on the room/fireplace axis or their wall gap, never overlapping in 3/4, lit per light, faded tops ; broken columns are off: `BROKEN_COLS=0`).
+- **Wall rhythm rule (every wall piece: windows, decor, pilasters):** lay a wall's pieces out against each other, never one at a time. Pilasters are
+  centred on the run of wall itself (corner/doorway to corner/doorway), then the windows/decor in each stretch get the same gap between every
+  neighbour's visible edge and at the stretch's ends (`evenRow`/`fitN` in `placeDecor`). Check the spacing in a screenshot. The chapel's windows
+  follow its walls and ignore the piers (a pier may stand in front of a window).
 - Layout rules (hall lengths, wall dressing): `LAYOUT`, `fitLayout`, `placeDecor`; follow the design bible's "Level layout rules". Hand-placed L1 coordinates go through `L1.map` so they follow a stretch.
 - Projection: every prop follows the design bible's "Projection" rule (1:1 oblique, tops at real depth, round things round: `TOP_DEPTH`).
 - Furniture: follow the design bible's "Furniture rule" (solid-2 `furn` via `drawFurn`, covered by `withFrontFurn` when just south of the player, burn guards for iron/stone, chairs only with a table and facing it, reuse matching art, add a studio subject).
