@@ -2825,7 +2825,7 @@ function matPick(d,dt){if(state!=='play'||deathT>0)return;const dd=Math.hypot(d.
 // chitin off a kill: small bugs about 1 in 10 (finale waves 1 in 5), big bugs a handful
 function cartOnKill(m){if(!CARTM)return;if(m.thief&&m.thief.n>0)matDrop(m.x,m.y,m.thief.kind,m.thief.n);if(m.carry)drops.push({...m.carry,x:m.x,y:m.y,pull:0});
   if(m.thief||m.carryOnly)return;const fin=m.nest&&m.nest.script&&m.nest.bi>=m.nest.script.length;
-  /* 1 in 10 (1 in 5 in a finale) in the first zone; thinner as the swarms grow, so the wings pay about the same */const thin=m.nest&&m.nest.wk?Math.sqrt(RAMP[0].k/m.nest.wk):1;
+  /* 1 in 10 (1 in 5 in a finale) in the first zone; thinner as the swarms grow, so the wings pay about the same */const thin=m.nest&&m.nest.wk?RAMP[0].k/m.nest.wk:1;
   if(Math.random()<(fin?.2:.1)*thin){matDrop(m.x,m.y,'chitin',1);lt('kill',1)}}
 const bigDrop=(x,y)=>{if(CARTM){const v=3+Math.floor(Math.random()*3);matDrop(x,y,'chitin',v);lt('big',v)}};
 // fixed salvage spots: a few in every room off the hub, tucked by walls and corners (seeded by the level)

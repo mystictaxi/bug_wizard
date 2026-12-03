@@ -38,6 +38,7 @@ Done
 - Swarm ramp by zones cleared (`RAMP`):
   - more beats and bigger waves each zone
   - the on-screen cap goes 120, 170, 210, 250 (it was 240)
+- Armor I–III, flame upgrades and cart armor cost 36/75/120, 15/30/60 and 30 chitin, plus salvage.
 - Theft:
   - The cart counts as unattended when it is off-screen or in another room.
   - At about 45 s (70 s with cart armor), thieves come out of the walls and drag single stacks to the nearest crack. Kill one and its stack drops; you hear them.
@@ -61,6 +62,18 @@ Done
   - builds bombs from spare salvage and banks a heavy load
   - builds the mask, rebuilds a busted cart, fetches the dropped pack
   - fights the boss, takes the key to the garden doors
+
+Deviations from the brief (flagged)
+- Chitin: at 1 in 10 small bugs, the ramped swarms (~4000 bugs over the four wings) paid about 3× the upgrade costs. The fix has two parts:
+  - Chitin prices are ×3 (armor 36/75/120, flame 15/30/60, cart armor 30).
+  - The drop rate thins as the swarms grow: 1 in 10 in the first wing, then about 1 in 19, 1 in 27 and 1 in 27 (finales double it). Seed 5 spawned 215, 595, 1302 and 1947 bugs per wing.
+  - The first upgrade is still affordable after one wing.
+- Even so, two seed-5 runs earned about 1.8× the chitin cost (kills about 480–650, big bugs about 95, hauls 110 against 366 to spend), with 200–330 left in the bank at the end. The drop rate or prices need another pass by hand.
+- Salvage runs over cost (spots, hauls and decoys come to about 150 against 95). Bombs at 3 salvage each soak up the rest.
+- An empty cart is never busted: thieves come for loot.
+- Webs on wreck parts can be torn off by hand. Otherwise a player out of fuel with a busted cart is stuck for good.
+- Armor tiers also take 15% per tier off heavy hits (1+ damage), in cart mode only. Without it the bot almost never beat the centipede.
+- The boss is still hard: in a boss-only test with every upgrade, the bot won 1 of 2. In a full run it retries after each death (the boss resets).
 
 Open
 - Thief art is reused mites and moths. A dedicated thief look (pale, long-legged) would read better.
