@@ -799,6 +799,12 @@ function chairOpen(k,from){const x=k%W,y=(k/W)|0;if(x<1||y<1||x>=W-1||y>=H-1||so
 function bumpChair(k,dx,dy,hard){const j=k+dx+dy*W,up=!(fdir[k]&4),dirOf=dx>0?1:dx<0?3:Math.random()<.5?1:3;if(!chairOpen(j,k))return;
   solid[j]=solid[k];furn[j]=FT.CHAIR;fdir[j]=fdir[k];fheat[j]=fheat[k];solid[k]=0;furn[k]=0;fdir[k]=0;fheat[k]=0;chairMv.delete(k);chairMv.set(j,{dx,dy,t:.14});
   if(up){fdir[j]=4|dirOf;sfx('thud');shake=Math.max(shake,.08);burst(j%W+.5,((j/W)|0)+.7,5,'#5a4a5a',2)}fieldDirty=true}
+/* furniture a row or two south of the player stands in front of him (a chair's back, a table edge): draw him into a scratch canvas, cut out those pieces' shapes, then lay him down, so the lit furniture already on screen shows over his legs */
+function withFrontFurn(fn){const pj=Math.floor(P.y),pi=Math.floor(P.x),ks=[];if(furn&&!(P.grabbed||P.fly))for(let j=pj+1;j<=pj+2&&j<H;j++)for(let i=pi-1;i<=pi+1;i++){if(i<0||i>=W)continue;const k=i+j*W;if(furn[k]&&solid[k]===2&&!(coverOf&&coverOf[k]>=0))ks.push(k)}
+  if(!ks.length){fn();return}const c0=ctx.canvas,w=c0.width,h=c0.height;let A=withFrontFurn.A,B=withFrontFurn.B;if(!A){A=withFrontFurn.A=document.createElement('canvas');B=withFrontFurn.B=document.createElement('canvas')}if(A.width!==w||A.height!==h){A.width=B.width=w;A.height=B.height=h}
+  const m=ctx.getTransform(),a=A.getContext('2d'),b=B.getContext('2d'),sv=ctx;for(const g of[a,b]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);g.setTransform(m);g.imageSmoothingEnabled=false}
+  ctx=a;try{fn()}finally{ctx=b}try{for(const k of ks)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k)}finally{ctx=sv}
+  a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='destination-out';a.drawImage(B,0,0);a.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(A,0,0);ctx.restore()}
 function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delete(k)}
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
@@ -2983,7 +2989,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
      else{const Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c);Rx(1,hy+u*5,4,6,DK);Rx(1,hy+u*4,4,1,C.l);
        Rx(2,hy+u*5,3,4,MK);Rx(2,hy+u*5,3,1,MKL);const lx=dir>0?px+u*2:px-u*4;lens(lx,hy+u*6);Rx(4,hy+u*8,2,2,MK);Rx(5,hy+u*9,3,3,MK);Rx(5,hy+u*9,3,1,MKL);Rx(7,hy+u*10,1,1,C.rv)}}
     if(CANDLE()){const hy=by-u*23,fl=P.candle>0;R(px-u,hy-u*5,u*3,u*3,'#e8dcc0');R(px-u,hy-u*5,u,u*3,'#fff4dc');R(px-u*2,hy-u*2,u*5,u,'#8a6a2a');if(fl){ctx.save();ctx.globalCompositeOperation='lighter';const f2=Math.random();R(px,hy-u*(7+(f2>.6?1:0)),u,u*2,'#ffb040');R(px,hy-u*6,u,u,'#fff0b0');ctx.restore()}else{R(px,hy-u*6,u,u,'#3a3030')}}
-    if(!back)gun()};if(!(L1M&&l1Lift(P.x,P.y)>0))drawPlayer();// lifted (a stair, the chancel): only the lit copy draws, at its height
+    if(!back)gun()};if(!(L1M&&l1Lift(P.x,P.y)>0))withFrontFurn(drawPlayer);// lifted (a stair, the chancel): only the lit copy draws, at its height
   for(const d of debris){if(!vis(d.x,d.y)||!SEEN(d.x,d.y))continue;ctx.save();ctx.translate(X(d.x),Y(d.y)-d.z*TS*.35);ctx.rotate(d.spin);ctx.fillStyle=d.c;ctx.fillRect(-d.s*TS/2,-d.s*TS/2,d.s*TS,d.s*TS);ctx.restore()}
   for(const w of rings){ctx.strokeStyle=`rgba(${w.c||'255,176,112'},${Math.min(1,w.life*1.4)})`;ctx.lineWidth=w.slow?6:3;ctx.beginPath();ctx.arc(X(w.x),Y(w.y),w.r*TS,0,6.283);ctx.stroke()}
   for(const p of parts){if(!vis(p.x,p.y)||!SEEN(p.x,p.y))continue;ctx.globalAlpha=Math.min(1,p.life*2.5);ctx.fillStyle=p.c;ctx.fillRect(X(p.x)-p.s*TS/2,Y(p.y)-p.s*TS/2,p.s*TS,p.s*TS)}ctx.globalAlpha=1;
@@ -3121,7 +3127,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
   for(const b of wallBugs){if(!vis(b.x,b.j,3)||!SEEN(b.x,b.j+1.05,b))continue;const x=X(b.x),y=Y(b.j)+TS-b.v*TS,s=TS*.14,a=Math.atan2(-b.vy,b.vx)||-1.57,w=Math.sin(b.step+b.ph)*s*.4,B=shadeAt(b.x,b.j+1.3);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.35+B*.65;ctx.strokeStyle='#05040a';ctx.lineWidth=1;legs(s,w,3,1.4);ctx.fillStyle='#0c0a14';ctx.beginPath();ctx.ellipse(0,0,s*1.2,s*.75,0,0,6.283);ctx.fill();ctx.fillStyle=`rgba(140,160,255,${.25*B})`;ctx.beginPath();ctx.ellipse(-s*.2,-s*.25,s*.5,s*.2,0,0,6.283);ctx.fill();ctx.restore()}
   if(BF)drawBossBody(0);
   {let clipY=null;if(lvl){const pk=Math.floor(P.x)+Math.floor(P.y)*W;if(lvl[pk]!==2&&!stair[pk]){const pj=Math.floor(P.y);for(let i=Math.floor(P.x)-1;i<=Math.floor(P.x)+1;i++){const kk=i+(pj+1)*W;if(lvl[kk]===2&&!stair[kk]&&Math.abs(i+.5-P.x)<1.1)clipY=Y(pj+1)+Math.max(1,Math.round(TS/16))}}}
-   if(P.grabbed||P.fly){}else if(clipY!==null){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,clipY+1e4);ctx.clip();drawPlayerLit();ctx.restore()}else drawPlayerLit()}
+   if(P.grabbed||P.fly){}else if(clipY!==null){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,clipY+1e4);ctx.clip();withFrontFurn(drawPlayerLit);ctx.restore()}else withFrontFurn(drawPlayerLit)}
   drawSupplyFront();
   if(BF)drawBossBody(1);
   if(P.grabbed||P.fly){const z=(P.z||0)*TS,px=X(P.x),py=Y(P.y);ctx.fillStyle=`rgba(0,0,0,${(.45/(1+(P.z||0))).toFixed(2)})`;ctx.beginPath();ctx.ellipse(px,py,TS*.35,TS*.14,0,0,6.283);ctx.fill();ctx.save();ctx.translate(px,py-z-TS*.3);ctx.rotate(P.fly?P.spin:Math.sin(t*20)*.15);ctx.translate(-px,-py+TS*.3);drawPlayerLit();ctx.restore()}
