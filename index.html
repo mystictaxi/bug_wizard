@@ -1308,10 +1308,15 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
       R(ax,az,1,1,O(m))}
     // one that leaks: a wet patch on the chin and dribbles running from the mouth, over the stone and down the wall: a few trails of different
     // lengths, wandering a little, each ending in a bead; one runs on further. Irregular, never a single stream
-    if(d.drip){const mx=cX+fl*G.m[0]*K,mz=gz+G.m[1]*KZ+(G.dz||0),WET=a=>`rgba(2,6,18,${a.toFixed(3)})`;for(let q=-2;q<=2;q++)R(Math.round(mx+q-.5),Math.round(mz-1-Math.abs(q)*.5),1,2,WET(.22));
-      const n=3+Math.floor(hs(91)*3);for(let q=0;q<n;q++){let x=Math.round(mx-1.5+hs(q*13+5)*3);const L=q===0?Math.round(mz*(.45+hs(77)*.3)):Math.round(4+hs(q*17+3)*Math.min(18,mz*.35));
-        for(let k=0;k<L;k++){const z=Math.round(mz)-2-k;if(z<1)break;if(k>2&&hs(q*31+k*7)<.12)x+=hs(q+k*3)<.5?-1:1;R(x,z,1,1,WET(.5*(1-.4*k/L)))}
-        const ze=Math.max(1,Math.round(mz)-2-L);R(x,ze-1,1,2,WET(.55));if(hs(q*5+1)<.5)R(x+(hs(q+9)<.5?-1:1),ze,1,1,WET(.25))}}}
+    if(d.drip){const mx=cX+fl*G.m[0]*K,mz=gz+G.m[1]*KZ+(G.dz||0),WET=a=>`rgba(1,4,14,${Math.min(.9,a).toFixed(3)})`,GRN=a=>`rgba(4,14,12,${a.toFixed(3)})`;
+      // a broad dark tide mark of old wet, widening and fading as it runs down below the mouth, mossy at its heart
+      const LS=Math.round(mz*.7);for(let k=0;k<LS;k++){const z=Math.round(mz)-1-k;if(z<1)break;const hw2=1.5+k*.12+Math.sin(k*.7)*.6,a=.32*(1-k/LS);
+        for(let q=-Math.ceil(hw2);q<=Math.ceil(hw2);q++){const e=1-Math.abs(q)/(hw2+.5);if(e>0)R(Math.round(mx+q),z,1,1,WET(a*e))}if(k%3===0)R(Math.round(mx+Math.sin(k)*1.2),z,1,1,GRN(a*.8))}
+      for(let q=-3;q<=3;q++)R(Math.round(mx+q-.5),Math.round(mz-1-Math.abs(q)*.6),1,2,WET(.4));// the wet lip and chin
+      // dribbles: a few trails of different lengths, wandering, each ending in a bead; one runs on much further
+      const n=3+Math.floor(hs(91)*3);for(let q=0;q<n;q++){let x=Math.round(mx-1.5+hs(q*13+5)*3);const L=q===0?Math.round(mz*(.6+hs(77)*.3)):Math.round(5+hs(q*17+3)*Math.min(22,mz*.45));
+        for(let k=0;k<L;k++){const z=Math.round(mz)-2-k;if(z<1)break;if(k>2&&hs(q*31+k*7)<.12)x+=hs(q+k*3)<.5?-1:1;R(x,z,1,1,WET(.78*(1-.35*k/L)))}
+        const ze=Math.max(1,Math.round(mz)-2-L);R(x,ze-1,1,2,WET(.85));R(x-1,ze,1,1,WET(.45));R(x+1,ze,1,1,WET(.45))}}}
   else if(d.kind==='sconce'){// an iron sconce: backplate with a ring, bracket arm, a cup and a torch of bound rushes; a few still burn low
     const a=4,z=24;R(a+2,z-8,4,16,sc(IRON));R(a+2,z+7,4,1,sc([84,84,112]));R(a+3,z-6,2,2,sc([18,16,24]));R(a+3,z+3,2,2,sc([18,16,24]));
     R(a+6,z-1,3,2,sc(IRON));R(a+8,z,2,2,sc(IRON));R(a+7,z+2,6,3,sc(IRON,1.15));R(a+7,z+4,6,1,sc([84,84,112]));
