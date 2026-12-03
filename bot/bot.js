@@ -104,25 +104,26 @@ function cartField(tx,ty){const W=E.W,H=E.H,N=W*H,f=new Float32Array(N).fill(1e9
 function fieldStep(f,x,y){const W=E.W,px=Math.floor(x),py=Math.floor(y);let bv=f[px+py*W],best=null;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const v=f[px+a+(py+b)*W];if(v<bv){bv=v;best=[px+a+.5,py+b+.5]}}
   if(!best)return null;const dx=best[0]-x,dy=best[1]-y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
 // push the cart to (x,y); returns an input, or null once it's there (or the push is given up)
-function pushTo(x,y){const c=E.CART,P=E.P,dir=[[1,0],[0,1],[-1,0],[0,-1]][c.f];
+function pushTo(x,y){const c=E.CART,P=E.P,cd=c.d??c.f*2,dir=[Math.cos(cd*Math.PI/4),Math.sin(cd*Math.PI/4)];
   if(D(c.x,c.y,x,y)<1.3){if(c.held){E.cartLetGo();log(`cart parked (${c.x.toFixed(0)},${c.y.toFixed(0)})`)}return null}
   const pk=st.push||(st.push={x,y,f:null,best:1e9,bestT:E.t,fails:0,ft:0,last:E.t,acc:0});
   if(pk.x!==x||pk.y!==y){Object.assign(pk,{x,y,f:null,best:1e9,bestT:E.t,fails:0,acc:0})}
   // only time spent at the cart counts toward giving up (pickups and fights in between don't)
   {const gap=E.t-pk.last;pk.last=E.t;if(gap>.5)pk.bestT+=gap;else pk.acc+=gap}
+  if(!c.held&&D(P.x,P.y,c.x,c.y)>2.5)pk.bestT=E.t;// walking back to it doesn't count as being stuck
   if(!pk.f||E.t-pk.ft>20){pk.f=cartField(Math.floor(x),Math.floor(y));pk.ft=E.t}
   const dc=pk.f[Math.floor(c.x)+Math.floor(c.y)*E.W];if(dc<pk.best-.5){pk.best=dc;pk.bestT=E.t}
   if(E.t-pk.bestT>6||pk.acc>90){if(c.held)E.cartLetGo();pk.fails++;pk.bestT=E.t;if(pk.fails>=3||pk.acc>90){log(`cart stuck: parked where it is (${c.x.toFixed(0)},${c.y.toFixed(0)})`);st.parkDone=st.park;return null}}
-  if(!c.held){const hx=c.x-dir[0]*1.22,hy=c.y-dir[1]*1.22;if(E.isSolid(Math.floor(hx),Math.floor(hy))){log('cart handle against a wall: parked');st.parkDone=st.park;return null}
+  if(!c.held){const[hx,hy]=E.cartHand(c);if(E.isSolid(Math.floor(hx),Math.floor(hy))){log('cart handle against a wall: parked');st.parkDone=st.park;return null}
     if(D(hx,hy,P.x,P.y)<.42){st.mode='cart-grab';st.pushing=true;return dir}st.mode='cart-handle';return goTo(hx,hy,.3)}
   st.mode='cart-push';st.pushing=true;
   // jammed against a corner: wiggle (straight on, or turned a little either way) for a moment
   {const mv=pk.lx==null?1:D(c.x,c.y,pk.lx,pk.ly);pk.lx=c.x;pk.ly=c.y;pk.stall=mv<.004?(pk.stall||0)+1/60:0;
-   if(pk.wig&&E.t<pk.wig.t)return pk.wig.v;if(pk.stall>.7){pk.stall=0;const r=[0,.5,-.5,1,-1,Math.PI,Math.PI][Math.floor(Math.random()*7)],h=c.a+r;// turned either way, or backed off (straight back reverses it)
-   pk.wig={t:E.t+.6+Math.random()*.5,v:[Math.cos(h),Math.sin(h)]};return pk.wig.v}}
+   if(pk.wig&&E.t<pk.wig.t)return pk.wig.v;if(pk.stall>.7){pk.stall=0;const r=[0,.6,-.6,Math.PI,Math.PI-.8,Math.PI+.8,Math.PI][Math.floor(Math.random()*7)],h=c.a+r;// turned either way, or backed off (straight back reverses it)
+   pk.wig={t:E.t+.8+Math.random()*.6,v:[Math.cos(h),Math.sin(h)]};return pk.wig.v}}
   let v=fieldStep(pk.f,c.x,c.y);if(!v){const dx=x-c.x,dy=y-c.y,l=Math.hypot(dx,dy)||1;v=[dx/l,dy/l]}
   // never ask it to turn back on itself: it can't pivot past ~150 degrees
-  const a=Math.atan2(c.y-P.y,c.x-P.x),w=Math.atan2(v[1],v[0]);let d=w-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;if(Math.abs(d)>2.3){const s=a+Math.sign(d)*1.2;v=[Math.cos(s),Math.sin(s)]}
+  const a=c.a,w=Math.atan2(v[1],v[0]);let d=w-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;if(Math.abs(d)>2.3){const s=a+Math.sign(d)*1.2;v=[Math.cos(s),Math.sin(s)]}
   return v}
 // where to keep the cart for zone n: by a fireplace near it if one has room, else 8-12 steps from the crack on the way in
 function openNear(x,y){let b=[Math.floor(x),Math.floor(y)],bd=1e9;for(let yy=Math.floor(y)-4;yy<=y+4;yy++)for(let xx=Math.floor(x)-4;xx<=x+4;xx++){if(E.isSolid(xx,yy))continue;const d=D(xx+.5,yy+.5,x,y);if(d<bd){bd=d;b=[xx,yy]}}return b}
