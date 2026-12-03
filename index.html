@@ -2450,7 +2450,7 @@ function plan(b){const T=target(),ptx=tileX(T.x),pty=tileY(T.y),dx=ptx-b.tx,dy=p
   for(const[a,c]of DIRS){const x=b.tx+a,y=b.ty+c;if(isSolid(x,y)||onCent(x,y))continue;const sc=close?-(Math.abs(ptx-x)+Math.abs(pty-y)):f[x+y*W]-((x===ptx||y===pty)?.6:0);if(sc<bs){bs=sc;best={tx:x,ty:y}}}
   return{aim:false,tx:best?best.tx:b.tx,ty:best?best.ty:b.ty}}
 const CHARGE_TILES=8,AIM_T=1.2,REST_T=1.4;
-function chargeBand(b,dx,dy,a){const L=lane(b,dx,dy);if(!L.length)return;const[i0,j0]=L[0],[i1,j1]=L[L.length-1],x0=Math.min(i0,i1),y0=Math.min(j0,j1),w=Math.abs(i1-i0)+1,h=Math.abs(j1-j0)+1,m=TS*.14;ctx.fillStyle=`rgba(255,90,74,${a.toFixed(3)})`;ctx.fillRect(X(x0)+m,Y(y0)+m,w*TS-2*m,h*TS-2*m)}
+function chargeBand(b,dx,dy,a){const L=lane(b,dx,dy);if(!L.length)return;const[i0,j0]=L[0],[i1,j1]=L[L.length-1],x0=Math.min(i0,i1),y0=Math.min(j0,j1),w=Math.abs(i1-i0)+1,h=Math.abs(j1-j0)+1,m=TS*.14,n=L.length,sx=X(i0+.5)-dx*TS*.5,sy=Y(j0+.5)-dy*TS*.5,ex=X(i1+.5)+dx*TS*.5,ey=Y(j1+.5)+dy*TS*.5,g=ctx.createLinearGradient(sx,sy,ex,ey),c=`255,90,74`;/* solid along the run, fading out across the last tile it will reach */g.addColorStop(0,`rgba(${c},${a.toFixed(3)})`);g.addColorStop(Math.max(0,(n-1)/n),`rgba(${c},${a.toFixed(3)})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(X(x0)+m,Y(y0)+m,w*TS-2*m,h*TS-2*m)}
 function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&L.length<CHARGE_TILES){L.push([x,y]);x+=dx;y+=dy}return L}
 
 // ---------- centipede ----------
