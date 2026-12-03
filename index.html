@@ -3376,7 +3376,12 @@ const MUC=new Map();function MU(c){if(typeof c!=='string'||c[0]!=='#')return c;l
   if(r>200&&r-b>70)v=c;else{const L=.3*r+.59*g+.11*b,m=(x,d)=>Math.round(((L+(x-L)*.42)*.84+d*.16)*.9);v='#'+[m(r,92),m(g,86),m(b,96)].map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,'0')).join('')}
   MUC.set(c,v);return v}
 /* where a neighbouring tile of the same piece burnt away, the edge left behind is charred: blackened toward the break, plank ends snapped off at uneven lengths poking into the gap, embers dying in them */
-function drawFurn(x,y,i,j,k){drawFurnBase(x,y,i,j,k);const f=furn[k];if(!f||!burntF)return;
+/* a table with a section burnt out can't stand: each piece left drops its broken end to the floor and slopes up to the end that still has its legs; a piece burnt free at both ends lies on the floor */
+function drawFurn(x,y,i,j,k){const f=furn[k];if(f===FT.TABLE&&burntF){let a=0,b=0;while(a<40&&furn[k-a-1]===FT.TABLE)a++;while(b<40&&furn[k+b+1]===FT.TABLE)b++;const lB=burntF[k-a-1]===FT.TABLE,rB=burntF[k+b+1]===FT.TABLE;
+    if(lB||rB){const u=Math.max(1,Math.round(TS/16)),L=(a+b+1)*16,DR=7,drop=p=>lB&&rB?DR:lB?DR*(1-p/L):DR*(p/L);
+      const front=furn[k+W]!==FT.TABLE,d0=drop(a*16),sl=(drop(a*16+16)-d0)/16;ctx.save();ctx.beginPath();ctx.rect(x-2*u,y-40*u,20*u,(front?56:72)*u);ctx.clip();ctx.translate(x,y);ctx.transform(1,sl,0,1,0,0);drawFurnBase(0,d0*u,i,j,k);charEdges(0,d0*u,k,f);ctx.restore();return}}
+  drawFurnBase(x,y,i,j,k);charEdges(x,y,k,f)}
+function charEdges(x,y,k,f){if(!f||!burntF)return;
   for(const d of[1,-1,W,-W])if(burntF[k+d]===f){const u=Math.max(1,Math.round(TS/16)),tb=f===FT.TABLE||f===FT.STABLE,oy=(daisLift&&daisLift[k]?-daisLift[k]*TS:0)-(tb?4*u:0),y0=tb?2:0,y1=tb?13:15,age=t-burntT[k+d],hs=((k+d)*2654435761)>>>0,
       P=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+oy+b*u),Math.round(w*u),Math.round(h*u))};
     const CH='#0b080d',CM='#1c1418',CE='#3a2622';
