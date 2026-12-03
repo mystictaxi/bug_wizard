@@ -426,12 +426,12 @@ function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.
   else if(kind==='nave'){own=grid(32,16,16);base=[28,31,62];tv=8;post=(x,y,o)=>{if(o%7!==3)return null;const r=Math.floor(wrap(y)/16),lx=wrap(x+(r%2)*16)&31,ly=wrap(y)&15;
     if(((lx===4||lx===27)&&ly>=3&&ly<=12)||((ly===3||ly===12)&&lx>=4&&lx<=27))return[-8,-8,-14];if((ly===7&&lx>=12&&lx<=19)||(lx===15&&ly>=5&&ly<=10))return[-6,-6,-12];return[-3,-3,-5]}}
   // outdoors: bare earth under the grass (only glimpsed between the blades); old cobbles, small and uneven, worn hollow, some gone to earth
-  else if(kind==='turf'){own=()=>0;base=[42,42,42];tv=0;const A=2*Math.PI/S,hh=(x,y)=>{const v=Math.sin(x*12.99+y*78.23)*43758.5;return v-Math.floor(v)},
+  else if(kind==='turf'){own=()=>0;base=[56,56,56];tv=0;const A=2*Math.PI/S,hh=(x,y)=>{const v=Math.sin(x*12.99+y*78.23)*43758.5;return v-Math.floor(v)},
     pb=[];for(let q=0;q<7;q++)pb.push([Math.floor(rn()*S),Math.floor(rn()*S),1+Math.floor(rn()*2)]);// a few small stones pressed into the earth
     post=(x,y)=>{// mossy earth: soft patches of moss (lighter) and bare soil (darker) that tile, dead blades lying flat, crumbs, a few pebbles
       const n=Math.sin(x*A*2+1.3)*Math.sin(y*A*2+.4)+.6*Math.sin((x+y)*A*3+2)+.35*Math.sin((x-2*y)*A*5+.7)+(hh(x>>1,y>>1)-.5)*.5;
-      let d=n>.55?9:n>.15?3:n<-.7?-10:n<-.3?-5:0;for(const[px,py,r]of pb){const dx=Math.min(Math.abs(x-px),S-Math.abs(x-px)),dy=Math.min(Math.abs(y-py),S-Math.abs(y-py));if(dx<=r&&dy<=r-1+(dx<r?1:0)){d=dy===-1||y===((py-r+1+S)%S)?16:10;if(y===(py+r)%S)d=-12}}
-      const bl=hh((x>>0)+31,Math.floor(y/3)*3);if(bl>.965)d+=7;else if(hh(x,y)>.93)d+=n>0?6:4;else if(hh(x+7,y+3)<.08)d-=7;return[d,d,d]}}
+      let d=n>.55?16:n>.15?6:n<-.7?-20:n<-.3?-10:0;for(const[px,py,r]of pb){const dx=Math.min(Math.abs(x-px),S-Math.abs(x-px)),dy=Math.min(Math.abs(y-py),S-Math.abs(y-py));if(dx<=r&&dy<=r-1+(dx<r?1:0)){d=dy===-1||y===((py-r+1+S)%S)?16:10;if(y===(py+r)%S)d=-12}}
+      const bl=hh((x>>0)+31,Math.floor(y/3)*3);if(bl>.965)d+=12;else if(hh(x,y)>.93)d+=n>0?10:7;else if(hh(x+7,y+3)<.1)d-=12;return[d,d,d]}}
   else if(kind==='path'){const pts=[];for(let j=0;j<6;j++)for(let i=0;i<6;i++)pts.push([i*10.67+1+rn()*8,j*10.67+1+rn()*8]);own=(x,y)=>{let b=0,bd=1e9;for(let q=0;q<pts.length;q++){let dx=Math.abs(pts[q][0]-x),dy=Math.abs(pts[q][1]-y);dx=Math.min(dx,S-dx);dy=Math.min(dy,S-dy);const d=dx*dx+dy*dy;if(d<bd){bd=d;b=q}}return b};base=[28,30,52];mort=[8,9,14];tv=16;post=(x,y,o)=>o%11===4?[-14,-14,-22]:null}
   else if(kind==='inlaid'){own=(x,y)=>{y=wrap(y);x=wrap(x+((y>>5)&1)*16);const lx=x&31,ly=y&31,band=lx<3||ly<3;return band?500:(x>>5)+(y>>5)*2};base=[30,34,72];post=(x,y,o)=>o===500?[22,10,-8]:null;tv=6}
   const tone=[];const T=o=>tone[o]??(tone[o]=(rn()-.5)*tv);const at=(x,y)=>own(wrap(x),wrap(y));
@@ -4065,7 +4065,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   const quads=[[.18,.3],[.82,.7],[.8,.25],[.22,.74],[.36,.18]];for(const[fx,fy]of quads)for(let tr=0;tr<80;tr++){const x=Math.floor(rx+rw*fx+(rn()-.5)*6),y=Math.floor(ry+rh*fy+(rn()-.5)*5);if(!free(x-1,y-1,3,3,1,true)||!free(x-3,y-2,7,6,0,false))continue;
     for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<=5){const k=x+a+(y+b)*W;solid[k]=11;G.grass[k]=0}/* the trunk's foot, flutes and all */mark(x-4,y-3,9,8,0);G.trees.push({x,y,R:20+rn()*6,sd:(rn()*1e9)>>>0});break}
   // no grass under a tree's roots (blades popping through them read as clipping): bare turf round the foot
-  for(const T of G.trees)for(let y=T.y-3;y<=T.y+5;y++)for(let x=T.x-4;x<=T.x+5;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.path[k])continue;if(solid[k])G.grass[k]=0}
+  for(const T of G.trees)for(let y=T.y-3;y<=T.y+5;y++)for(let x=T.x-4;x<=T.x+5;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.path[k])continue;if(solid[k])G.grass[k]=0;else if(G.grass[k]===2&&Math.hypot((x+.5-T.x-.5)/3.9,(y+.5-T.y-1.3)/3.4)<1)G.grass[k]=1}/* short grass over the roots so they show */
   // moss beds: the grass thins out round still puddles (a few off the paths, often near a tree or a stone)
   G.beds=[];for(let q=0,tr=0;q<8&&tr<300;tr++){const r=1.8+rn()*1.6,bx=rx+2+r+rn()*(rw-4-r*2),by=ry+4+r+rn()*(rh-6-r*2),cx0=Math.floor(bx),cy0=Math.floor(by);if(G.path[cx0+cy0*W]||occ[cx0+cy0*W]||G.beds.some(B=>Math.hypot(B.x-bx,B.y-by)<B.r+r+1.5))continue;
     const B={x:bx,y:by,r,sd:(rn()*1e9)>>>0,pud:[]};const np=0;for(let e=0;e<np;e++){const a=rn()*6.283,d=rn()*r*.35;B.pud.push({x:bx+Math.cos(a)*d,y:by+Math.sin(a)*d,r:.75+rn()*.45})}
@@ -4366,7 +4366,7 @@ function gGrassSpr(){if(GRS)return GRS;const tint=(c,col)=>{const d=document.cre
   GRS=[];for(let v=0;v<9;v++){const rn=gRng(v*2654435761+977),tall=v<5,sprig=v===8,n=sprig?3:tall?15+Math.floor(rn()*5):12,bl=[];
     for(let q=0;q<n;q++)bl.push({y:Math.floor(rn()*(sprig?2:5)),x:Math.round((rn()-.5)*(sprig?4:24)),h:sprig?3+rn()*2:tall?6+rn()*5:3+rn()*3,l:(rn()-.5)*.6,c:rn()});
     const row=[];for(let b=-4;b<=4;b++){const a=b/4*1.3,c=document.createElement('canvas');c.width=48;c.height=18;const g=c.getContext('2d');
-      for(const B of bl){let x=24+B.x,y=17-B.y;const st=Math.round(B.h);for(let s=0;s<st;s++){const f=s/st,ang=B.l*f+a*Math.pow(f,1.3)*(.7+B.c*.6);g.fillStyle=s<2?'#08130f':f>.78?(B.c<.3?'#28483c':'#203e36'):B.c<.5?'#11231f':'#152b26';g.fillRect(Math.round(x),Math.round(y),1,1);if(s<2&&B.c>.6)g.fillRect(Math.round(x)+1,Math.round(y),1,1);x+=Math.sin(ang);y-=Math.cos(ang)}}
+      for(const B of bl){let x=24+B.x,y=17-B.y;const st=Math.round(B.h);for(let s=0;s<st;s++){const f=s/st,ang=B.l*f+a*Math.pow(f,1.3)*(.7+B.c*.6);g.fillStyle=s<1?'#0c1a17':f>.78?(B.c<.3?'#28483c':'#203e36'):B.c<.5?'#11231f':'#152b26';g.fillRect(Math.round(x),Math.round(y),1,1);if(s<2&&B.c>.6)g.fillRect(Math.round(x)+1,Math.round(y),1,1);x+=Math.sin(ang);y-=Math.cos(ang)}}
       row.push({a:c,k:tint(c,'rgb(0,1,6)'),w:tint(c,'rgb(255,150,70)'),c:tint(c,'rgb(60,80,190)')})}GRS.push(row)}return GRS}
 // light on the grass at a tile: the same model as a prop's foot (wallLight, cold cast, warmth only from lights it can see), the moon's shadow taken off
 function gTone(i,j){const G=gard,k=i+j*W;if(G.tf!==draw.fn){G.tf=draw.fn;G.tk=G.tk||new Int32Array(N);G.td=G.td||new Float32Array(N*3)}if(G.tk[k]===draw.fn)return k;G.tk[k]=draw.fn;
@@ -4415,7 +4415,7 @@ function gDrawGrass(j,i0,i1){const G=gard,S=gGrassSpr(),u=Math.max(1,Math.round(
     // where grass meets the cobbles it spills over the edge in short ragged tufts, so the field never ends on a straight line
     for(let q=0;q<3;q++){if(!(eg&(1<<q)))continue;for(let r=0;r<2;r++){const h1=ghs(i,j,q*7+r+40);if(h1<.3)continue;const gx=q===0?i+h1:q===1?i+.05+h1*.25:i+.7+h1*.25,gy=q===0?j+.08+ghs(j,i,q+r+50)*.35:j+.2+ghs(j,i,q+r+50)*.75,b=gBend(gx,gy),sp=S[5+Math.floor(h1*3)][b+4];
       gTarget(gx-.8,gx+.8,gy-1,gy);one(sp,Math.round(X(gx)-24*u),Math.round(Y(gy)-17*u),48*u,18*u,dk,wm,cd)}}
-    if(gv){const nq=gv===3?1:3;for(let q=0;q<nq;q++){const gx=i+ghs(i,j,q),gy=j+.05+(q+ghs(j,i,q+5))/nq*.94,v=gv===3?8:gv===2?Math.floor(ghs(i,j,q+9)*5):5+Math.floor(ghs(i,j,q+9)*3),b=gBend(gx,gy),sp=S[v][b+4];
+    if(gv){const nq=gv===3?1:2;for(let q=0;q<nq;q++){const gx=i+ghs(i,j,q),gy=j+.05+(q+ghs(j,i,q+5))/nq*.94,v=gv===3?8:gv===2?Math.floor(ghs(i,j,q+9)*5):5+Math.floor(ghs(i,j,q+9)*3),b=gBend(gx,gy),sp=S[v][b+4];
       gTarget(gx-.8,gx+.8,gy-1,gy);const x=Math.round(X(gx)-24*u),y=Math.round(Y(gy)-17*u);ctx.drawImage(sp.a,x,y,48*u,18*u);
       if(cd>.02){ctx.globalAlpha=cd;ctx.drawImage(sp.c,x,y,48*u,18*u)}ctx.globalAlpha=dk;ctx.drawImage(sp.k,x,y,48*u,18*u);ctx.globalAlpha=1;
       if(wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,48*u,18*u);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}}
