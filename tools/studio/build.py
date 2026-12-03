@@ -1,11 +1,11 @@
 # builds the studio as a page for Claude's Artifact viewer: tools/studio/build/studio.html
 # usage: python3 tools/studio/build.py [subject] [action] [facing]   e.g.  python3 tools/studio/build.py spider walk 90
-# subjects: player survivor slick big sticky acid moth slug milli pill spider beetle centipede chair chairdown lootcrate whipcrate pew altar bier heap oven cauldron block sack
+# subjects: player survivor slick big sticky acid moth slug milli pill spider beetle centipede chair chairdown lootcrate whipcrate pew altar bier heap oven cauldron block sack candlestand stall
 import os,re,sys
 root=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 s=open(os.path.join(root,'index.html')).read()
 subj,anim,ang=(sys.argv[1:]+['player','idle','90'])[:3] if len(sys.argv)>1 else ('player','idle','90')
-if len(sys.argv)==2:anim='walk' if subj not in('player','survivor','chair','chairdown','lootcrate','whipcrate','pew','altar','bier','heap','oven','cauldron','block','sack') else 'idle';ang='90'
+if len(sys.argv)==2:anim='walk' if subj not in('player','survivor','chair','chairdown','lootcrate','whipcrate','pew','altar','bier','heap','oven','cauldron','block','sack','candlestand','stall') else 'idle';ang='90'
 def R(a,b):
     global s
     assert s.count(a)==1,a[:60];s=s.replace(a,b)
