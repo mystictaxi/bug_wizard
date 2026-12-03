@@ -942,7 +942,7 @@ let L1=L1MAIN;
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
 const L1FLOOR={court:'turf',great:'inlaid',lobby:'inlaid',hub:'flag',towerW:'flag',towerE:'flag',vest:'run',galW:'run',galE:'run',hallW:'run',hallE:'run',hhall:'run',serv:'run',passage:'run',ghall:'run',lpass:'run',sstair:'flag',scullery:'flag',larder:'dirt',pantry:'plank',kitchen:'checker',servants:'plank',laundry:'drain',stores:'plank',post:'cobble',guard:'cobble',armory:'flag',captain:'plank',barracks:'plank',nave:'nave',balcony:'flag'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
-window.__CH=()=>chands;window.__CY={go:(x,y)=>{P.x=x;P.y=y;camX=x;camY=y},P:()=>P,gard:()=>gard,cols:()=>L1C,set:(k,v)=>{window[k]=v}};window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
+window.__CH=()=>chands;window.__CY={go:(x,y)=>{P.x=x;P.y=y;camX=x;camY=y},P:()=>P,gard:()=>gard,cols:()=>L1C,wind:()=>WIND,set:(k,v)=>{window[k]=v}};window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
 // ---------- columns & floor supports: the room-aware planner every builder uses (Level 1 now, the general builder later) ----------
 // rooms: [{i,id,kind:'room'|'hall',g:grade,wing,rects,H}], room: Int16Array tile->room index, keep: [[x,y]] spots to leave clear (start, supply).
 // Needs solid/wallH/lvl/stair/doors/hearths built and the fixed furniture placed. Fills L1C/colAt and marks the tiles solid 7.
@@ -3901,7 +3901,14 @@ function wallNicks(i,j,k,x,top,yb,face,h){const u=Math.max(1,Math.round(TS/16)),
 // the walls (ageStone), grounded with contact shadows. The moon is high behind the north wall: a cold ambient (MOON_B), a cold rim from the
 // north, and long soft shadows thrown toward you.
 let gard=null;const MOON_B=.4,MOONC='130,160,235';
-const windAt=(x,y)=>.36+.42*Math.sin(x*.21-t*1.25+Math.sin(y*.13+t*.21)*2)+.22*Math.sin(x*.07+y*.05-t*.45)+.08*Math.sin(x*.9-t*3.1+y*.4);// a steady lean east plus gusts rolling across
+// the wind: always a breeze, never quite steady (its strength wanders), and now and then a gust picks up, holds, and dies away.
+// WIND.g is the gust (0 calm breeze .. 1 strong), WIND.ph the waves' phase (they roll faster in a gust)
+const WIND={g:0,ph:0,wob:0,next:8,up:0,hold:0,peak:0};
+function windTick(dt){const W2=WIND;W2.wob=.5+.5*Math.sin(t*.13+1.3)*Math.sin(t*.071+.4);W2.next-=dt;
+  if(W2.next<=0&&!W2.up&&!W2.hold){W2.up=1;W2.peak=.55+Math.random()*.45;W2.hold=2+Math.random()*4;W2.next=7+Math.random()*14}
+  const target=W2.up?W2.peak:0;if(W2.up&&W2.g>=W2.peak-.02){W2.hold-=dt;if(W2.hold<=0)W2.up=0}
+  W2.g+=(target-W2.g)*Math.min(1,dt*(W2.up?.9:.35));W2.ph+=dt*(1+W2.g*1.6+W2.wob*.3)}
+const windAt=(x,y)=>{const g=WIND.g,b=.22+WIND.wob*.14,P2=WIND.ph;return b+g*.55+(.3+g*.45)*Math.sin(x*.21-P2*1.25+Math.sin(y*.13+P2*.21)*2)+(.16+g*.12)*Math.sin(x*.07+y*.05-P2*.45)+(.06+g*.08)*Math.sin(x*.9-P2*3.1+y*.4)};// a lean east plus waves rolling across
 const ghs=(a,b,c)=>{let h=(Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul((c|0)+7,83492791))>>>0;h^=h>>>13;h=Math.imul(h,1274126177)>>>0;h^=h>>>16;return(h>>>0)/4294967296};
 const gRng=sd=>{let h=(sd>>>0)||1;return()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296};
 // ---- layout: paths and plaza first (placeSupports rings the plaza with columns), the rest after
@@ -4102,7 +4109,7 @@ function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;
 function gardenOcc(){const G=gard;for(const T of G.trees){const A=T.art;if(!A)continue;const wy=T.y+.62;if(P.y<wy&&P.y>wy-A.H0/16+.4&&Math.abs(P.x-(T.x+.5))<A.W0/32-.6)return 1}
   for(const S of G.statues){const A=S.art;if(!A)continue;const wy=S.y+S.h;if(P.y<wy-S.h&&P.y>wy-A.H0/16+.6&&Math.abs(P.x-(S.x+S.w/2))<S.w/2+.3)return 1}return 0}
 // wind: leaves torn off the crowns drift and settle; the grass remembers where you walked for a moment
-function gardenTick(dt){const G=gard;if(!G)return;G.trT-=dt;if(G.trT<=0&&(Math.abs(P.vx)+Math.abs(P.vy)>.3)){G.trT=.08;G.trail.push({x:P.x,y:P.y,a:0})}for(const q of G.trail)q.a+=dt;while(G.trail.length&&G.trail[0].a>1.6)G.trail.shift();
+function gardenTick(dt){const G=gard;if(!G)return;windTick(dt);G.trT-=dt;if(G.trT<=0&&(Math.abs(P.vx)+Math.abs(P.vy)>.3)){G.trT=.08;G.trail.push({x:P.x,y:P.y,a:0})}for(const q of G.trail)q.a+=dt;while(G.trail.length&&G.trail[0].a>1.6)G.trail.shift();
   for(const T of G.trees){const A=T.art;if(!A||!A.cl.length||Math.abs(T.x-P.x)>30||Math.abs(T.y-P.y)>24)continue;if(Math.random()<dt*(.8+Math.max(0,windAt(T.x,T.y))*1.6)){const L=A.cl[Math.floor(Math.random()*A.cl.length)];
     G.leaves.push({x:T.x+.5+(L.x-A.ax)/16,y:T.y+.62+(Math.random()-.5)*1.6,z:(A.ay-L.y)/16,ph:Math.random()*6,life:7})}}
   for(let q=G.leaves.length-1;q>=0;q--){const L=G.leaves[q];if(L.z>0){const w=windAt(L.x,L.y);L.x+=(w*1.5+Math.sin(t*2.3+L.ph)*.5)*dt;L.y+=Math.sin(t*1.7+L.ph*2)*.25*dt;L.z-=(.45+Math.sin(t*4+L.ph)*.25)*dt;if(L.z<=0)L.z=0;const k=Math.floor(L.x)+Math.floor(L.y)*W;if(k<0||k>=N||solid[k]===1){G.leaves.splice(q,1);continue}}else{L.life-=dt;if(L.life<=0)G.leaves.splice(q,1)}}
