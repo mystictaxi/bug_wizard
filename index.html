@@ -4180,7 +4180,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     for(let y=Math.floor(by-r-1);y<=by+r+1;y++)for(let x=Math.floor(bx-r-1);x<=bx+r+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.path[k]||solid[k])continue;const d=Math.hypot(x+.5-bx,y+.5-by)/r+(gVN((x+.5)*.6,(y+.5)*.6,B.sd)-.5)*.55;
       if(d<.95)G.grass[k]=0;else if(d<1.35&&G.grass[k])G.grass[k]=rn()<.65?0:1}G.beds.push(B);q++}
   // boulders sunk in the grass
-  for(let q=0,tr=0;q<10&&tr<600;tr++){const ty=rn(),type=ty<.45?'tall':ty<.75?'lean':'stout',w=2,d=1,x=rx+1+Math.floor(rn()*(rw-2-w)),y=ry+3+Math.floor(rn()*(rh-4-d));if(!free(x,y,w,d,1,true))continue;solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type,sd:(rn()*1e9)>>>0});q++}
+  for(let q=0,tr=0;q<14&&tr<800;tr++){const ty=rn(),type=ty<.2?'tall':ty<.35?'lean':ty<.55?'stout':'low',w=2,d=1,x=rx+1+Math.floor(rn()*(rw-2-w)),y=ry+3+Math.floor(rn()*(rh-4-d));if(!free(x,y,w,d,1,true))continue;solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type,sd:(rn()*1e9)>>>0});q++}
   // bushes: low and dense, alone or in twos, mostly where the grass meets a wall or a stone
   G.bushes=[];for(let q=0,tr=0;q<16&&tr<500;tr++){const w=rn()<.4?2:1,x=rx+1+Math.floor(rn()*(rw-1-w)),y=ry+3+Math.floor(rn()*(rh-4));if(!free(x,y,w,1,1,true))continue;solidify(x,y,w,1);mark(x,y,w,1,1);G.bushes.push({x,y,w,sd:(rn()*1e9)>>>0});q++}
   // tall weeds standing out of the grass in loose patches
@@ -4369,7 +4369,7 @@ function gStatueArt(S){if(S.art)return S.art;const big=S.big,pw=S.w*16,top=S.h*1
 function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd=Rk.d*16,type=Rk.type||'tall';
   // a standing stone: a thick slab with flat-ish faces and worn round edges, tapering a little, its top rounded or slanting, some leaning;
   // pale weathered stone blotched with lichen, moss on its shoulders and down the side facing up, a few small stones at its foot
-  const h=type==='stout'?36+rn()*16:type==='lean'?50+rn()*20:56+rn()*26,rx0=fw*(type==='stout'?.44:.36)+rn()*3,ry0=Math.max(5,fd*(.32+rn()*.12)),ex=2.4+rn()*1.6,
+  const h=type==='low'?14+rn()*10:type==='stout'?36+rn()*16:type==='lean'?50+rn()*20:56+rn()*26,rx0=fw*(type==='low'?.5:type==='stout'?.44:.36)+rn()*3,ry0=Math.max(5,fd*(.32+rn()*.12)),ex=2.4+rn()*1.6,
     lx=(rn()-.5)*.14+(type==='lean'?(rn()<.5?-1:1)*(.22+rn()*.14):0),ly=(rn()-.5)*.08,tp=.08+rn()*.22,ts=(rn()-.5)*.7,rot=(rn()-.5)*.5,ph=rn()*6,swell=rn()*.18;
   const W0=Math.ceil(fw+Math.abs(lx)*h+44),H0=Math.ceil(fd+h*1.1+20),cx=W0/2-lx*h*.5,cy=H0-8-fd/2,N=W0*H0,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
   const Z=new Float32Array(N).fill(-1e9),V=new Float32Array(N),U=new Float32Array(N),HZ=new Float32Array(N),K=new Uint8Array(N);
