@@ -1163,7 +1163,7 @@ function drawDeco(d,i,x,top,yb){if(d.lift)yb-=d.lift*TS;/* above a raised floor 
   const fTop=top+TS,xl=X(Math.floor(d.x+1e-6)),ox=Math.round(X(d.x)-4*u),oy=Math.round(yb-c.height);ctx.save();ctx.beginPath();ctx.rect(xl,fTop,x+TS-xl,yb-fTop);ctx.clip();
   const paint=()=>ctx.drawImage(T,0,0,c.width,c.height,ox,oy,c.width,c.height);if(c.sh)ctx.drawImage(c.sh,ox,oy);/* shadows on the wall (a gargoyle's): no rim */paint();
   // and like every prop: rimLight, as one shape: a rim on the edges facing the light, a silhouette when backlit. Openings cut into the wall are the wall: no rim
-  if(!cut)rimLight(cx,wy+.05,d.zm||2,ox,oy,c.width,c.height,paint,{seen:true});
+  if(!cut&&d.kind!=='gargoyle')/* a gargoyle is carved from the wall: no rim, like the openings */rimLight(cx,wy+.05,d.zm||2,ox,oy,c.width,c.height,paint,{seen:true});
   if(d.kind==='gargoyle'&&d.drip)for(const f of fallers)if(f.garg===d){ctx.fillStyle='rgba(170,215,255,.85)';ctx.fillRect(Math.round(X(f.x)/u)*u,Math.round((Y(f.y)-f.z*TS)/u)*u,u,u*(f.vz<-8?3:2))}// its drops, over the face (drawSpray draws them over the floor)
   if(d.kind==='window'&&d.panes&&!hid){// dark old glass catches the flame: each pane where the light would mirror toward you, broken up pane by pane
     const Lt=[[LX,LY,jets.length?1:.55]];for(const l of lastLs)if(l[4]&&l[4][0]==='2'&&l[4][4]==='1'&&l[3]>.2&&l[2]>1.2&&l[1]>wy-.2)Lt.push([l[0],l[1],Math.min(1,l[3])]);const x0=ox+4*u;ctx.globalCompositeOperation='lighter';
@@ -1255,10 +1255,10 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     if(d.drip){const mx=cX+fl*G.m[0]*K-.5,mz=gz+G.m[1]*K;for(let z=Math.round(mz)-1;z>0;z--){const w2=z>mz-4?2:1+(hs(z)<.5?1:0);RS(Math.round(mx-(w2>1?.5:0)+(hs(z+40)<.15?1:0)),z,w2,1,`rgba(4,10,22,${(.34-.18*z/mz).toFixed(3)})`)}}// the wet stain to the floor
     const H=(x,z)=>x<0||z<0||x>=GW||z>=GH?0:Hm[x+z*GW],L=[-sx*.5,.55,.67];
     for(let z=0;z<GH;z++)for(let x=0;x<GW;x++){const i=x+z*GW,ax=x-24+cX,az=gz+z;if(!Km[i]){// the wall behind: its shadow, cast away from the light and down
-        let sh=0;for(let k=1;k<=3;k++)if(H(x-sx*k,z+k)>k*1.6)sh=1;if(sh)RS(ax,az,1,1,'rgba(0,0,8,.42)');continue}
+        let sh=0;for(let k=1;k<=3;k++)if(H(x-sx*k,z+k)>k*1.6)sh=1;if(sh)RS(ax,az,1,1,'rgba(0,0,8,.26)');continue}
       const gx=(H(x+1,z)-H(x-1,z))/2,gzz=(H(x,z+1)-H(x,z-1))/2,nl=Math.hypot(gx,gzz,1),lit=Math.max(0,(-gx*L[0]-gzz*L[1]+L[2])/nl);
       let av=0;for(const[a,b]of[[2,0],[-2,0],[0,2],[0,-2]])av+=H(x+a,z+b);const ao=Math.max(.55,Math.min(1,1-(av/4-Hm[i])*.07));
-      let C;if(Km[i]===2)C=[10,12,30].map(v=>v*(.8+.4*lit));else{const m=(.2+1.2*lit)*ao*(Km[i]===3?1.15:1)*(.94+.12*hs(i+3));C=ST.map(v=>v*m)}
+      let C;if(Km[i]===2)C=[10,12,30].map(v=>v*(.8+.4*lit));else{const m=(.2+1.2*lit)*ao*(Km[i]===3?1.15:1)*(.94+.12*hs(i+3));C=ST.map(v=>v*m);let open=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(!H(x+a,z+b))open++;if(open)C=C.map((v,j)=>v+([27,32,80][j]-v)*(.25+.12*open))}// the edge melts into the wall's stone
       R(ax,az,1,1,`rgb(${Math.min(255,C[0])|0},${Math.min(255,C[1])|0},${Math.min(255,C[2])|0})`)}}
   else if(d.kind==='sconce'){// an iron sconce: backplate with a ring, bracket arm, a cup and a torch of bound rushes; a few still burn low
     const a=4,z=24;R(a+2,z-8,4,16,sc(IRON));R(a+2,z+7,4,1,sc([84,84,112]));R(a+3,z-6,2,2,sc([18,16,24]));R(a+3,z+3,2,2,sc([18,16,24]));
