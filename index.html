@@ -426,12 +426,10 @@ function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.
   else if(kind==='nave'){own=grid(32,16,16);base=[28,31,62];tv=8;post=(x,y,o)=>{if(o%7!==3)return null;const r=Math.floor(wrap(y)/16),lx=wrap(x+(r%2)*16)&31,ly=wrap(y)&15;
     if(((lx===4||lx===27)&&ly>=3&&ly<=12)||((ly===3||ly===12)&&lx>=4&&lx<=27))return[-8,-8,-14];if((ly===7&&lx>=12&&lx<=19)||(lx===15&&ly>=5&&ly<=10))return[-6,-6,-12];return[-3,-3,-5]}}
   // outdoors: bare earth under the grass (only glimpsed between the blades); old cobbles, small and uneven, worn hollow, some gone to earth
-  else if(kind==='turf'){own=()=>0;base=[56,56,56];tv=0;const A=2*Math.PI/S,hh=(x,y)=>{const v=Math.sin(x*12.99+y*78.23)*43758.5;return v-Math.floor(v)},
-    pb=[];for(let q=0;q<7;q++)pb.push([Math.floor(rn()*S),Math.floor(rn()*S),1+Math.floor(rn()*2)]);// a few small stones pressed into the earth
-    post=(x,y)=>{// mossy earth: soft patches of moss (lighter) and bare soil (darker) that tile, dead blades lying flat, crumbs, a few pebbles
-      const n=Math.sin(x*A*2+1.3)*Math.sin(y*A*2+.4)+.6*Math.sin((x+y)*A*3+2)+.35*Math.sin((x-2*y)*A*5+.7)+(hh(x>>1,y>>1)-.5)*.5;
-      let d=n>.55?16:n>.15?6:n<-.7?-20:n<-.3?-10:0;for(const[px,py,r]of pb){const dx=Math.min(Math.abs(x-px),S-Math.abs(x-px)),dy=Math.min(Math.abs(y-py),S-Math.abs(y-py));if(dx<=r&&dy<=r-1+(dx<r?1:0)){d=dy===-1||y===((py-r+1+S)%S)?16:10;if(y===(py+r)%S)d=-12}}
-      const bl=hh((x>>0)+31,Math.floor(y/3)*3);if(bl>.965)d+=12;else if(hh(x,y)>.93)d+=n>0?10:7;else if(hh(x+7,y+3)<.1)d-=12;return[d,d,d]}}
+  else if(kind==='turf'){own=()=>0;base=[50,50,50];tv=0;const LT={},lat=(i,j,p,o)=>{const k=((i%p)+p)%p+','+(((j%p)+p)%p)+','+o;return LT[k]??(LT[k]=rn())},
+    vn=(x,y,c,o)=>{const p=S/c,fx=x/c,fy=y/c,i=Math.floor(fx),j=Math.floor(fy),a=fx-i,b=fy-j,sa=a*a*(3-2*a),sb=b*b*(3-2*b);return (lat(i,j,p,o)*(1-sa)+lat(i+1,j,p,o)*sa)*(1-sb)+(lat(i,j+1,p,o)*(1-sa)+lat(i+1,j+1,p,o)*sa)*sb};
+    post=(x,y)=>{// plain noise: earth and short dead grass, a few octaves, no shapes (the big variation is laid over the whole courtyard, see drawGardenFloor)
+      const n=vn(x,y,16,0)*.5+vn(x,y,8,1)*.3+vn(x,y,4,2)*.2,r=rn();const d=Math.round((n-.5)*34+(r-.5)*14+(r>.94?8:r<.05?-9:0));return[d,d,d]}}
   else if(kind==='path'){const pts=[];for(let j=0;j<6;j++)for(let i=0;i<6;i++)pts.push([i*10.67+1+rn()*8,j*10.67+1+rn()*8]);own=(x,y)=>{let b=0,bd=1e9;for(let q=0;q<pts.length;q++){let dx=Math.abs(pts[q][0]-x),dy=Math.abs(pts[q][1]-y);dx=Math.min(dx,S-dx);dy=Math.min(dy,S-dy);const d=dx*dx+dy*dy;if(d<bd){bd=d;b=q}}return b};base=[28,30,52];mort=[8,9,14];tv=16;post=(x,y,o)=>o%11===4?[-14,-14,-22]:null}
   else if(kind==='inlaid'){own=(x,y)=>{y=wrap(y);x=wrap(x+((y>>5)&1)*16);const lx=x&31,ly=y&31,band=lx<3||ly<3;return band?500:(x>>5)+(y>>5)*2};base=[30,34,72];post=(x,y,o)=>o===500?[22,10,-8]:null;tv=6}
   const tone=[];const T=o=>tone[o]??(tone[o]=(rn()-.5)*tv);const at=(x,y)=>own(wrap(x),wrap(y));
@@ -3984,7 +3982,7 @@ function ageStone(g,W0,H0,t,sd,cx0,hw0,keepPal){const id=g.getImageData(0,0,W0,H
     if(A[c+r*cols]===1){R=7;G=8;B=24}else if(A[c+r*cols]===2){R+=8;G+=10;B+=24}
     for(let y=0;y<t;y++)for(let x=0;x<t;x++){const px=c*t+x,py=r*t+y;if(px>=W0||py>=H0)continue;const q=(px+py*W0)*4;if(!D[q+3])continue;if(cut){D[q+3]=0;continue}D[q]=R;D[q+1]=G;D[q+2]=B}}
   g.putImageData(id,0,0)}
-function drawSupport(S){if(drawSupport.in)return drawSupport0(S);drawSupport0(S);drawSupport.in=1;rimLight(S.x+S.s/2,S.y+S.s-.1,(S.h||3)/2,X(S.x)-TS*.6,Y(S.y+S.s)-((S.hv||S.h||3)+S.s+1.2)*TS,(S.s+1.2)*TS,((S.hv||S.h||3)+S.s+1.6)*TS,()=>drawSupport0(S),{seen:faceSeen(S.x+S.s/2,S.y+S.s-1)});drawSupport.in=0}
+function drawSupport(S){if(drawSupport.in)return drawSupport0(S);drawSupport0(S);drawSupport.in=1;rimLight(S.x+S.s/2,S.y+S.s-.1,(S.h||3)/2,X(S.x)-TS*.6,Y(S.y+S.s)-((S.hv||S.h||3)+S.s+1.2)*TS,(S.s+1.2)*TS,((S.hv||S.h||3)+S.s+1.6)*TS,()=>drawSupport0(S),{seen:faceSeen(S.x+S.s/2,S.y+S.s)});drawSupport.in=0}
 // per-cell column light (drawSupport0): kept in a small function of its own so the engine can optimise it; lights come flat, 13 numbers each
 const SUP_LF=[0,.18,.38,.6,.8,1],SUP_LV=[1,.95,.6,.25,.08,0];
 function supLift(f){if(f>=1)return 0;for(let q=1;q<6;q++)if(f<=SUP_LF[q]){const t2=(f-SUP_LF[q-1])/(SUP_LF[q]-SUP_LF[q-1]);return SUP_LV[q-1]+(SUP_LV[q]-SUP_LV[q-1])*t2}return 0}
@@ -3997,7 +3995,7 @@ function supCells(ch,rs,cw,cs,yB,ox,hw,pw,round,u,sx0,Sy,s,tr,LA,nL,VU,WU,BW){
       if(round){nx=sxn;ny=Math.sqrt(Math.max(0,1-sxn*sxn))}else if(Math.abs(lx)>(inShaft?hw:pw/2)-u*1.5){nx=Math.sign(lx)*.7;ny=.7}else{nx=0;ny=1}
       const px=sx0+lx/TS,py=round?Sy+s/2+ny*(inShaft?hw:pw/2)/TS:Sy+s,rnd2=round&&inShaft,limb=rnd2?.45+.55*Math.pow(ny,.6):1;
       let keep=1,ar=0,ag=0,ab=0,sp=0;
-      {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.sqrt(dx*dx+dy*dy+dz*dz),fc=round?supFaceR(nx,ny,dx,dy,dz):supFace(nx,ny,dx,dy,dz);keep*=1-supLift(d/tr)*fc;if(d<1.6)keep*=1-.8*(1-d/1.6)*fc;const wa=Math.max(0,1-d/(tr*.8))*.1*fc;ar+=255*wa;ag+=170*wa;ab+=90*wa;
+      {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.sqrt(dx*dx+dy*dy+dz*dz);let fc=round?supFaceR(nx,ny,dx,dy,dz):supFace(nx,ny,dx,dy,dz);if(CYM&&round)fc=Math.round(Math.min(1,fc*1.15)*4)/4;/* outdoors: crisp stepped bands like the props round it */keep*=1-supLift(d/tr)*fc;if(d<1.6)keep*=1-.8*(1-d/1.6)*fc;const wa=Math.max(0,1-d/(tr*.8))*(CYM&&round?.17:.1)*fc;ar+=255*wa;ag+=170*wa;ab+=90*wa;
         if(rnd2){const e=dy+1,l=Math.sqrt(dx*dx+e*e)||1,hx=dx/l,hy=e/l+1,hl=Math.sqrt(hx*hx+hy*hy)||1;sp+=Math.max(0,1-d/tr)*Math.pow(Math.max(0,(nx*hx+ny*hy)/hl),14)}}
       for(let q=0,b=0;q<nL;q++,b+=13){if(LA[b+8]&&(px<LA[b+9]||px>LA[b+10]||py<LA[b+11]||py>LA[b+12]))continue;const dx=LA[b]-px,dy=LA[b+1]-py,dz=.5-z,r=LA[b+2],d2=dx*dx+dy*dy+dz*dz;if(d2>=r*r)continue;const d=Math.sqrt(d2),fc=round?supFaceR(nx,ny,dx,dy,dz):supFace(nx,ny,dx,dy,dz),f=1-d/r,i=LA[b+3];
         keep*=1-i*f*fc;const wa=i*LA[b+7]*f*fc;ar+=LA[b+4]*wa;ag+=LA[b+5]*wa;ab+=LA[b+6]*wa}
@@ -4327,7 +4325,7 @@ function gTreeArt(T){if(T.art)return T.art;const rn=gRng(T.sd),R=T.R*.78,sd=T.sd
   // depth slices: every pixel belongs to the ground row under it (roots run out south over several rows), so each row's grass can stand
   // in front of the roots behind it and behind the roots in front of it. Row 0..1 (the trunk's own) stay in the main sprite.
   const ROW=new Int8Array(N);for(let x=0;x<W0;x++){let last=0;for(let y=H0-1;y>=0;y--){const q=x+y*W0;if(K[q]){last=Math.max(0,Math.min(6,Math.floor(.5+Z[q]/16)))}ROW[q]=last}}
-  const rcF=document.createElement('canvas');rcF.width=W0;rcF.height=H0;rcF.getContext('2d').drawImage(rc,0,0);// the whole outline, so the rim never traces a slice's cut
+  const rcF=document.createElement('canvas');rcF.width=W0;rcF.height=H0;{const f=new ImageData(W0,H0);for(let q=0;q<N;q++)if(K[q])f.data[q*4+3]=255;rcF.getContext('2d').putImageData(f,0,0)}rcF.getContext('2d').globalCompositeOperation='source-in';rcF.getContext('2d').drawImage(c,0,0);// the whole outline, so the rim never traces a slice's cut
   const SL=[];{const srcs=[c,rc,...LM],dat=srcs.map(s=>s.getContext('2d').getImageData(0,0,W0,H0));for(let r=2;r<=6;r++){let any=false;for(let q=0;q<N;q++)if(ROW[q]===r&&dat[0].data[q*4+3]){any=true;break}if(!any)continue;
       const out=dat.map(d=>{const cv=document.createElement('canvas');cv.width=W0;cv.height=H0;const im=new ImageData(W0,H0);for(let q=0;q<N;q++)if(ROW[q]===r){const o=q*4;im.data[o]=d.data[o];im.data[o+1]=d.data[o+1];im.data[o+2]=d.data[o+2];im.data[o+3]=d.data[o+3]}cv.getContext('2d').putImageData(im,0,0);return cv});
       SL.push({r,c:out[0],rc:out[1],lm:out.slice(2)})}
@@ -4448,19 +4446,15 @@ const GPI=k=>{const r=[];GPK.forEach((n,i)=>{if(n===k)r.push(i)});return r};
 // ---- moss beds: where the grass thins out, cushions of moss heap up in clumps round still puddles. Baked once per bed at art resolution
 // (16 px a tile); drawn on the floor under the moon's shadows, so the canopy shade and the light model darken them like the ground
 function gBedArt(B){if(B.art)return B.art;const S=16,x0=Math.floor(B.x-B.r-1),y0=Math.floor(B.y-B.r-1),tw=Math.ceil(B.r*2+2),W0=tw*S,H0=tw*S,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,sd=B.sd;
-  // a moss bed: a soft heaped carpet (a height field of a few noise layers, swelling toward the middle), shaded by its slope against the moon,
-  // fine tuft texture on top, a dark lip where it drops to the ground, stray tufts creeping out into the turf
-  const BM=[[10,22,30],[15,32,42],[21,45,56],[29,60,70],[39,76,84],[52,94,98]];
-  const hf=(x,y)=>{const wx=x0+x/S,wy=y0+y/S,d=Math.hypot(wx-B.x,(wy-B.y)*1.1)/B.r;return (1-d)*1.4+(gVN(wx*.9,wy*.9,sd)-.5)*.9+(gVN(wx*2.4,wy*2.4,sd+1)-.5)*.45+(gVN(wx*6,wy*6,sd+2)-.5)*.18};
-  const Hh=new Float32Array(W0*H0);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++)Hh[x+y*W0]=hf(x,y);
-  const T0=.42,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?-9:Hh[x+y*W0];
-  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const h=Hh[x+y*W0],q=(x+y*W0)*4,hs=ghs(x,y,sd+9);
-    if(h<T0){// stray tufts out in the turf near the edge
-      if(h>T0-.12&&hs<.07){const C=BM[2];D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255}continue}
-    const gx=(at(x+2,y)-at(x-2,y)),gy=(at(x,y+2)-at(x,y-2));let l=.5-(gx*-.38+gy*-.58)*3.2+Math.min(.35,(h-T0)*.6);// slope against the moon, higher is brighter
-    l+=(ghs(x>>1,y>>1,sd+5)-.5)*.22;if(hs<.06)l-=.3;else if(hs>.95)l+=.25;// tufts: dark pits and bright tips
-    if(at(x,y+2)<T0||at(x,y+1)<T0)l-=.35;// the lip where the carpet drops to the ground
-    const C=BM[Math.max(0,Math.min(5,Math.round(l*5)))];D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255}
+  const bedD=(wx,wy)=>Math.hypot(wx-B.x,wy-B.y)/B.r+(gVN(wx*.6,wy*.6,sd)-.5)*.55+(gVN(wx*2.2,wy*2.2,sd+1)-.5)*.18;
+  const pud=(wx,wy)=>{let m=9;for(const p of B.pud){const d=Math.hypot(wx-p.x,wy-p.y)/p.r+(gVN(wx*1.4,wy*1.4,sd+2)-.5)*.3;if(d<m)m=d}return m};
+  // cushions: jittered points on a 5 px grid; each pixel belongs to its nearest point and is shaded as a little dome (lit top-left)
+  const cell=6,pt=(i,j)=>[i*cell+ghs(i,j,sd)*cell,j*cell+ghs(j,i,sd+7)*cell,3.2+ghs(i,j,sd+3)*2.6],BM=[[14,30,38],[22,44,54],[32,62,72],[46,82,90],[64,104,108]];
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const wx=x0+(x+.5)/S,wy=y0+(y+.5)/S,bd=bedD(wx,wy);if(bd>1)continue;const pd=pud(wx,wy),q=(x+y*W0)*4;let C;
+    if(pd<1){C=pd>.88?[40,52,78]:pd>.76?[14,20,38]:[20,28,52];const rx=(wx-B.pud[0].x)/B.pud[0].r,ry=(wy-B.pud[0].y)/B.pud[0].r;if(pd<.76){if(ry<-.15)C=[30,40,70];const gl=Math.hypot((rx+.25)*.8,(ry+.3)*2);if(gl<.14)C=[120,136,180];else if(gl<.3)C=[64,78,118]}}// still water: the sky in it, a smear of moonlight, a pale lip
+    else{const ci=Math.floor(x/cell),cj=Math.floor(y/cell);let best=1e9,bp=null;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const p=pt(ci+a,cj+b),d=Math.hypot(x-p[0],y-p[1])/p[2];if(d<best){best=d;bp=p}}
+      if(best>1.05||(bd>.82&&ghs(x,y,sd+9)<.5)){if(bd>.9)continue;C=[10,20,26]}else{const dx=(x-bp[0])/bp[2],dy=(y-bp[1])/bp[2],l=-(dx*.6+dy*.8);C=BM[best>.84?0:l>.55?4:l>.15?3:l>-.3?2:1];if(pd<1.2&&l<.2)C=[16,32,42]}}
+    D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255}
   g.putImageData(id,0,0);return B.art={c,x0,y0,tw}}
 function gDrawBeds(i0,i1,j0,j1){const G=gard;if(!G.beds)return;const u=Math.max(1,Math.round(TS/16));ctx.save();ctx.imageSmoothingEnabled=false;
   for(const B of G.beds){if(B.x+B.r<i0-1||B.x-B.r>i1+1||B.y+B.r<j0-1||B.y-B.r>j1+1)continue;const A=gBedArt(B);ctx.drawImage(A.c,Math.round(X(A.x0)),Math.round(Y(A.y0)),A.tw*16*u,A.tw*16*u);
@@ -4548,7 +4542,12 @@ function gDrawMist(j,i0,i1){const G=gard;if(!G.mist)return;for(const M of G.mist
     const cx=X(M.x+ox),cy=Y(M.y+oy),a=M.a*(.14+.05*Math.min(1.4,Math.abs(w)))*lit,g=ctx.createRadialGradient(cx,cy,0,cx,cy,rx*TS);g.addColorStop(0,`rgba(${c},${a.toFixed(3)})`);g.addColorStop(.55,`rgba(${c},${(a*.55).toFixed(3)})`);g.addColorStop(1,`rgba(${c},0)`);
     ctx.save();ctx.translate(cx,cy);ctx.scale(1,ry/rx);ctx.translate(-cx,-cy);ctx.fillStyle=g;ctx.fillRect(cx-rx*TS,cy-rx*TS,rx*TS*2,rx*TS*2);ctx.restore()}ctx.restore()}}
 // on the ground, under the overlay: the moon's shadows (soft, baked once), contact shadows at every foot, leaves that have settled
-function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;gDrawBeds(i0,i1,j0,j1);
+function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;
+  // the ground's big variation, across the whole courtyard so the earth tile never shows its repeat: darker bare patches, lighter grassy ones
+  if(!G.gnC){const S=4,c=G.gnC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data;
+    for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const wx=x/S,wy=y/S,n=gVN(wx*.35,wy*.35,911)*.6+gVN(wx*1.1,wy*1.1,912)*.4-.5,q=(x+y*W*S)*4;if(n<0){D[q]=0;D[q+1]=2;D[q+2]=6;D[q+3]=Math.round(Math.min(1,-n*2.2)*150)}else{D[q]=46;D[q+1]=76;D[q+2]=84;D[q+3]=Math.round(Math.min(1,n*2.2)*55)}}g.putImageData(id,0,0)}
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(G.gnC,i0*4,j0*4,(i1-i0+1)*4,(j1-j0+1)*4,X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS);ctx.restore();
+  gDrawBeds(i0,i1,j0,j1);
   if(!G.shC){const S=4,c=G.shC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data,at=(x,y)=>{x=Math.max(0,Math.min(W-1,x));y=Math.max(0,Math.min(H-1,y));return G.sh[x+y*W]};
     for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const fx=(x+.5)/S-.5,fy=(y+.5)/S-.5,ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy,v=(at(ix,iy)*(1-ax)+at(ix+1,iy)*ax)*(1-ay)+(at(ix,iy+1)*(1-ax)+at(ix+1,iy+1)*ax)*ay,q=(x+y*W*S)*4;let cv=0;for(const T of G.trees){const d=Math.hypot((fx+.5-T.x-.5)/7.6,(fy+.5-T.y-1.8)/6.6)+(gVN(fx*.7,fy*.7,T.sd)-.5)*.3;if(d<1){const dap=gVN(fx*1.6,fy*1.6,T.sd+5)*.65+gVN(fx*4,fy*4,T.sd+6)*.35;cv=Math.max(cv,Math.pow(1-d*d,.5)*(dap>.64?.3:.95))}}
       D[q]=0;D[q+1]=1;D[q+2]=8;D[q+3]=Math.round(Math.max(v*.45,cv*.62)*255)}g.putImageData(id,0,0)}
