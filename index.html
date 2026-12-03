@@ -991,7 +991,7 @@ let L1=L1MAIN;
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
 const L1FLOOR={court:'turf',great:'inlaid',lobby:'inlaid',hub:'flag',towerW:'flag',towerE:'flag',vest:'run',galW:'run',galE:'run',hallW:'run',hallE:'run',hhall:'run',serv:'run',passage:'run',ghall:'run',lpass:'run',sstair:'flag',scullery:'flag',larder:'dirt',pantry:'plank',kitchen:'checker',servants:'plank',laundry:'drain',stores:'plank',post:'cobble',guard:'cobble',armory:'flag',captain:'plank',barracks:'plank',nave:'nave',balcony:'flag'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
-window.__CH=()=>chands;window.__CY={go:(x,y)=>{P.x=x;P.y=y;camX=x;camY=y},P:()=>P,gard:()=>gard,cols:()=>L1C,wind:()=>WIND,set:(k,v)=>{window[k]=v},dbg:()=>({occA:draw.occA,occW:draw.occW,pi:Math.floor(P.x),pj:Math.floor(P.y),sol:[...Array(10)].map((_,d)=>[-1,0,1].map(o=>solid[Math.floor(P.x)+o+(Math.floor(P.y)+d)*W]).join(','))})};window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
+window.__CH=()=>chands;window.__CY={go:(x,y)=>{P.x=x;P.y=y;camX=x;camY=y},P:()=>P,gard:()=>gard,cols:()=>L1C,wind:()=>WIND,set:(k,v)=>{window[k]=v},bugs:()=>({beetles,mites}),dbg:()=>({occA:draw.occA,occW:draw.occW,pi:Math.floor(P.x),pj:Math.floor(P.y),sol:[...Array(10)].map((_,d)=>[-1,0,1].map(o=>solid[Math.floor(P.x)+o+(Math.floor(P.y)+d)*W]).join(','))})};window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
 // ---------- columns & floor supports: the room-aware planner every builder uses (Level 1 now, the general builder later) ----------
 // rooms: [{i,id,kind:'room'|'hall',g:grade,wing,rects,H}], room: Int16Array tile->room index, keep: [[x,y]] spots to leave clear (start, supply).
 // Needs solid/wallH/lvl/stair/doors/hearths built and the fixed furniture placed. Fills L1C/colAt and marks the tiles solid 7.
@@ -1082,7 +1082,47 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
 // of plain wall (runs end at doors, arches, hearths and pilasters), so pairs mirror like the columns. Outer walls get windows; inside walls get
 // what the room would have had: sconces and banners in the halls, shields in the guard wing, tapestries and icons in the chapel, paintings in the
 // house. Nothing goes on a wall a column stands in front of (3/4 view), above a stair or raised floor, or on a wall too low to read.
-function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:1,tapestry:2,painting:3,shield:1,niche:2,roundel:1};
+// Gargoyles (design bible: Gargoyles): relief height maps in art px, x across from the centre, z up from the corbel's top. 'a' a dome (x,z,rx,rz,height),
+// 'c' a deep hollow cut into it (mouth, eyes: dark), 's' a shallow scoop, 't' a tooth or tongue standing proud, 'h' a tapering tube (x1,z1,x2,z2,r,height), 'H' the same standing proud (hands).
+// m: the mouth, where a dripping one lets its water fall. k: scale (art px a unit; figures 1.05). f: a face only, a big mask in an oval frame; kz: its scale up and down (stretched to fill the oval); dz: shifts it up or down (art px) to centre it. Crouching figures and screaming masks, after old churches: grinning, screaming, beasts, hooded, hiding.
+// the ornament line: the height (art px up the wall) of the peaks of the niches' heads and the gargoyles' frames, so pieces on one wall line up
+const wallPeak=h=>Math.min(66,Math.floor(h*16)-8);
+// the crouching figures: hunched and bony, after old church gargoyles. A narrow ribbed body between high knees, clawed feet gripping the corbel's
+// edge, folded wings behind, long arms; the head (gHead) sunk low between the shoulders: a long skull, a heavy scowling brow, deep sockets, a hooked
+// nose, a gaping mouth, a wrinkled brow
+const GBODY=(arms=1,wings=1)=>[...(wings?[['a',-6.6,14.5,2.8,7.5,4],['a',6.6,14.5,2.8,7.5,4],['h',-6,19,-7.6,23.5,1.3,4.4],['h',6,19,7.6,23.5,1.3,4.4],['s',-6.4,14,.35,5.5,1.4],['s',6.4,14,.35,5.5,1.4],['s',-7.6,13,.35,4.5,1.2],['s',7.6,13,.35,4.5,1.2]]:[]),
+  ['a',-4.4,13.8,2.8,2.4,7.5],['a',4.4,13.8,2.8,2.4,7.5],['a',0,9,3.8,5.8,6.5],['s',0,10.6,2.6,.3,1],['s',0,9,2.8,.3,1],['s',0,7.4,2.6,.3,1],
+  ['a',-5,5.6,2.5,3.6,8],['a',5,5.6,2.5,3.6,8],['a',-5,1,2.5,1.2,7.5],['a',5,1,2.5,1.2,7.5],...[-6.3,-5,-3.7,3.7,5,6.3].map(x=>['t',x,-.5,.45,1,7.5]),
+  ...(arms?[['h',-4.8,12.6,-2.2,4.2,1.5,8.2],['h',4.8,12.6,2.2,4.2,1.5,8.2],['a',-1.9,3.6,1.5,1.2,8.6],['a',1.9,3.6,1.5,1.2,8.6],['t',-2.6,2.4,.4,.8,8.6],['t',-1.4,2.3,.4,.8,8.6],['t',1.4,2.3,.4,.8,8.6],['t',2.6,2.4,.4,.8,8.6]]:[])];
+const gHead=(z,mw=1.9,mh=1.6)=>[['h',-3.4,z+1,-5,z+3,.8,6],['h',3.4,z+1,5,z+3,.8,6],['a',0,z,3.7,4.4,9],['a',0,z-3.3,2.7,2,8.6],['h',-3.4,z+1.7,-.5,z+.7,1,10.4],['h',3.4,z+1.7,.5,z+.7,1,10.4],
+  ['s',0,z+3,2,.3,1.2],['s',0,z+3.9,1.6,.3,1],['c',-1.6,z,.9,.8,4.5],['c',1.6,z,.9,.8,4.5],['a',0,z-1,1,1.7,10.6],['s',-1.9,z-1.8,.4,1.2,1.4],['s',1.9,z-1.8,.4,1.2,1.4],['c',0,z-3.3,mw,mh,7]];
+const GARG=[
+  {m:[0,14.7],s:[...GBODY(),['h',-2.4,21.5,-4.4,24.4,1,6.5],['h',2.4,21.5,4.4,24.4,1,6.5],...gHead(18),['t',-1,16.1,.35,.6,7],['t',1,16.1,.35,.6,7],['t',-.9,13.6,.35,.6,7],['t',.9,13.6,.35,.6,7]]},
+  {m:[0,14.4],s:[...GBODY(0),['h',-4.8,12.6,-3.8,16.4,1.5,8.4],['h',4.8,12.6,3.8,16.4,1.5,8.4],...gHead(18,1.5,2.4),['a',-3.9,17.4,1.3,2.4,10.6],['a',3.9,17.4,1.3,2.4,10.6],['s',-3.6,18.6,.3,1.6,1.4],['s',4.2,18.6,.3,1.6,1.4],['s',-4.2,18.6,.3,1.6,1.4],['s',3.6,18.6,.3,1.6,1.4]]},
+  {m:[0,13],s:[...GBODY(),['h',-3,20,-5.4,13,1.1,7],['h',3,20,5.4,13,1.1,7],['h',-2,20.6,-4.4,12.6,.8,7.4],['h',2,20.6,4.4,12.6,.8,7.4],['h',-2.8,21.2,-4.4,24,.8,6],['h',2.8,21.2,4.4,24,.8,6],
+    ['a',0,19,3.6,3.4,9],['h',-3.2,20.2,-.5,19.4,.9,10.4],['h',3.2,20.2,.5,19.4,.9,10.4],['c',-1.5,18.6,.8,.7,4.5],['c',1.5,18.6,.8,.7,4.5],['a',0,15.8,2.2,2.8,10.6],['c',-.7,17.4,.35,.35,3],['c',.7,17.4,.35,.35,3],
+    ['c',0,13.6,1.8,1.1,7],['t',-1.2,14.4,.4,1,9.4],['t',1.2,14.4,.4,1,9.4]]},
+  {m:[0,12],s:[...GBODY(1,0),['a',0,18,4.8,5.8,8],['h',-4.4,15,-5.6,8,1.6,7],['h',4.4,15,5.6,8,1.6,7],['s',0,17.4,3,4.2,3.4],['a',0,17,2.7,3.6,7.4],['h',-2.4,18.6,-.4,17.9,.7,9],['h',2.4,18.6,.4,17.9,.7,9],
+    ['c',-1.2,17.4,.7,.6,4],['c',1.2,17.4,.7,.6,4],['a',0,16.2,.8,1.5,9.2],['c',0,14.2,1.3,.9,6],['t',0,12.4,.8,2,8.6]]},
+  {m:[0,14.6],s:[...GBODY(0),['h',-4.8,12.6,-2.6,17.4,1.5,8.4],['h',4.8,12.6,2.6,17.4,1.5,8.4],...gHead(18,2.4,.9),['a',-1.6,18.3,1.9,1.3,11.2],['a',1.6,18.3,1.9,1.3,11.2],['s',-1.6,18.3,1.6,.25,1.2],['s',1.6,18.3,1.6,.25,1.2],
+    ['t',-1.4,15.1,.35,.5,7],['t',0,15.1,.35,.5,7],['t',1.4,15.1,.35,.5,7]]},
+  {m:[0,15],s:[...GBODY(),['a',0,18,4.4,3.8,9],['h',0,20.6,0,24.4,.8,7],['h',-2,20.4,-2.8,23.4,.6,6.6],['h',2,20.4,2.8,23.4,.6,6.6],['h',-4,19,-1,18.6,.8,10],['h',4,19,1,18.6,.8,10],
+    ['c',-2.2,18.4,.6,.6,4],['c',2.2,18.4,.6,.6,4],['c',0,16.2,3.4,1.6,8],...[-2.6,-1.3,0,1.3,2.6].map(x=>['t',x,17.2,.35,.8,8.4]),...[-2,-.7,.7,2].map(x=>['t',x,15.1,.35,.8,8.4])]},
+  // the masks: big faces on a corbel, the same size as the figures; scowling brows slanting down to the nose, sunken eyes, snarling fanged mouths
+  {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,5.5],s:[['a',0,13,6.4,9,8.5],['a',0,6.2,4.6,4.4,8.5],['a',-4.2,10.2,2.2,2.8,10],['a',4.2,10.2,2.2,2.8,10],['h',-5.4,19,-.8,16.2,1.4,11.4],['h',5.4,19,.8,16.2,1.4,11.4],
+    ['s',0,19.6,.4,2,1.6],['s',-1.6,20.4,.3,1.4,1.2],['s',1.6,20.4,.3,1.4,1.2],['c',-2.6,15,1.5,1.1,6],['c',2.6,15,1.5,1.1,6],['a',0,12.4,1.5,2.6,11.5],['s',-1.6,10.8,.4,1.8,1.6],['s',1.6,10.8,.4,1.8,1.6],
+    ['c',0,6.4,3.2,3.4,10],...[-2,-.7,.7,2].map(x=>['t',x,9.2,.45,.9,10]),['t',-2.2,4.4,.5,1.2,10],['t',2.2,4.4,.5,1.2,10],['t',-.7,3.8,.4,.8,9.5],['t',.7,3.8,.4,.8,9.5]]},
+  {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,5.5],s:[['h',-3.6,15.4,-7.4,20.4,1.9,8.4],['h',3.6,15.4,7.4,20.4,1.9,8.4],['s',-5.4,17.6,.4,1.8,2],['s',5.4,17.6,.4,1.8,2],['a',0,12.4,5.2,8.4,8.6],['a',0,5.8,3.6,3.4,8.6],
+    ['h',-4.8,17.6,-.6,15.2,1.2,11.4],['h',4.8,17.6,.6,15.2,1.2,11.4],['s',0,18.4,.4,2,1.8],['c',-2.3,14.2,1.3,.7,6],['c',2.3,14.2,1.3,.7,6],['a',0,11.6,1.2,2.6,11.6],['h',0,10,0,8.8,1,11.2],['c',-.8,9.4,.45,.4,3],['c',.8,9.4,.45,.4,3],
+    ['s',-2.6,10.6,.4,2,1.6],['s',2.6,10.6,.4,2,1.6],['c',0,6,3.4,1.8,8.5],['t',-2.4,7.2,.55,1.6,10.4],['t',2.4,7.2,.55,1.6,10.4],...[-1.2,0,1.2].map(x=>['t',x,7.4,.4,.6,9.6]),['t',-1.6,4.4,.5,1.2,10],['t',1.6,4.4,.5,1.2,10]]},
+  {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,5.5],s:[['h',-4.4,18,-6.2,21.4,1.4,7],['h',4.4,18,6.2,21.4,1.4,7],['h',-6.2,21.4,-5.4,23,.8,6.4],['h',6.2,21.4,5.4,23,.8,6.4],['a',0,12.6,6.8,8.6,8.5],['a',0,5.8,5.2,3.6,8.5],
+    ['h',-5.6,18.6,-.6,15.6,1.4,11.6],['h',5.6,18.6,.6,15.6,1.4,11.6],['s',0,19,.5,2.4,1.8],['s',-2,20.2,.3,1.6,1.3],['s',2,20.2,.3,1.6,1.3],['c',-2.7,14.6,1.4,.9,6],['c',2.7,14.6,1.4,.9,6],
+    ['a',0,11.6,2.2,2.2,11.6],['s',-1.2,13.2,.3,1,1.4],['s',1.2,13.2,.3,1,1.4],['c',-.8,10.6,.5,.4,3],['c',.8,10.6,.5,.4,3],['c',0,6.4,4.4,2,8],['t',-3,7.6,.55,1.6,10.5],['t',3,7.6,.55,1.6,10.5],
+    ...[-1.6,-.5,.5,1.6].map(x=>['t',x,7.8,.4,.7,9.6]),['t',-2.2,4.8,.5,1.3,10],['t',2.2,4.8,.5,1.3,10]]},
+  {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,6.5],s:[['a',0,12.5,7.6,8,8.5],['h',-6,17.4,-7.6,21.6,1.1,7],['h',6,17.4,7.6,21.6,1.1,7],['a',0,9.8,4.2,3.6,11],['a',0,12,2.2,1.3,12],['s',-1.2,12.8,.3,1.4,1.6],['s',1.2,12.8,.3,1.4,1.6],
+    ['c',-3,15.2,1.3,.8,5],['c',3,15.2,1.3,.8,5],['h',-5.6,17.8,-.8,15.6,1.3,11],['h',5.6,17.8,.8,15.6,1.3,11],['s',0,18.6,.4,1.8,2],['c',0,6.8,4.4,2.2,8],['t',-2.6,8.2,.6,1.6,10.4],['t',2.6,8.2,.6,1.6,10.4],
+    ['t',-2,5,.6,1.3,9.6],['t',2,5,.6,1.3,9.6],['s',-6,8,.5,3,2],['s',6,8,.5,3,2]]}];
+function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:2,tapestry:2,painting:3,shield:2,niche:2,gargoyle:2};
   const kinds=r=>r.kind==='hall'?['niche','sconce','banner']:r.wing==='guard'?['shield','niche','sconce','banner']:r.wing==='chapel'?['tapestry','niche','painting','sconce']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting','sconce']:['painting','niche','sconce'];
   const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
   const open=(x,wy,ign,noCol)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||(solid[f]&&!(noCol&&colAt&&colAt[f]>=0))||(!ign&&(lvl[f]||stair[f]))||(doorMask&&doorMask[k]))return false;
@@ -1120,36 +1160,41 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];s
         runs.push({a,b,t0,t1})}
       // pieces the same distance from the room's axis are a matching pair: same kind, same look
       const offs=[...new Set(cand.map(o=>Math.round(Math.abs(o.c-ax))))].sort((a,b)=>a-b);
-      for(const o of cand){const g=offs.indexOf(Math.round(Math.abs(o.c-ax)));let kind=o.orn?'roundel':o.outer?'window':null;
+      for(const o of cand){const g=offs.indexOf(Math.round(Math.abs(o.c-ax)));let kind=o.orn?'gargoyle':o.outer?'window':null;
         // the room's kind for this pair, or the next one down that leaves a tile of wall either side in its share
         for(let q=0;q<ks.length&&!kind;q++){const kk=ks[(k0+g+q)%ks.length];if(KW[kk]+1<=o.share)kind=kk}if(!kind)continue;
         if(kind==='window'&&o.share<5)continue;const big=kind==='painting'&&r.g==='arena'&&o.share>=6.5,w=kind==='window'?4:big?5:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
         if(i0<o.t0||i1>o.t1)continue;let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;
         const v=(g*7+r.i*3)%4,d={kind,clear:kind==='window'?1:0,/* every plain window: the same clear glass, unbroken */x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
         for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}
-      // then the stretches left over: any 3.5+ tiles of bare wall between a piece and the next piece or the run's end gets a carved roundel, centred
-      // (the same on both sides of a pair, since the pieces mirror)
-      for(const u of runs){const ps=decor.filter(d=>d.y===wy&&d.room===r.i&&d.x>=u.a-1e-6&&d.x+d.w<=u.b+1e-6).sort((p,q)=>p.x-q.x),E=[u.a,...ps.flatMap(d=>[d.x,d.x+d.w]),u.b];
-        for(let i=0;i+1<E.length;i+=2){const fa=E[i],fb=E[i+1];if(fb-fa<3.5)continue;const c=(fa+fb)/2,x0=c-.5,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+1-1e-6);if(decoOf[i0+wy*W]>=0||decoOf[i1-1+wy*W]>=0)continue;
-          const d={kind:'roundel',x:x0,y:wy,w:1,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.rim,wing:r.wing,v:0,lit:false,room:r.i};for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}}}}}
+      // then the stretches left over: any 3.5+ tiles of bare wall between a piece and the next piece or the run's end gets a gargoyle on a corbel, centred
+      // Taken outside in along the wall, they go in pairs: two faces or two figures, the same design, mirrored to face each other; the
+      // pairs alternate faces and figures outward from the axis. A pair drips or stays dry together (see the drip spots)
+      const gsp=[];for(const u of runs){const ps=decor.filter(d=>d.y===wy&&d.room===r.i&&d.x>=u.a-1e-6&&d.x+d.w<=u.b+1e-6).sort((p,q)=>p.x-q.x),E=[u.a,...ps.flatMap(d=>[d.x,d.x+d.w]),u.b];
+        for(let i=0;i+1<E.length;i+=2){const fa=E[i],fb=E[i+1];if(fb-fa<3.5)continue;const c=(fa+fb)/2,x0=c-1,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+2-1e-6);let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;gsp.push({c,x0,i0,i1});for(let q=i0;q<i1;q++)decoOf[q+wy*W]=-2}}
+      gsp.sort((a,b)=>a.c-b.c);const NF=GARG.filter(G=>!G.f).length,NM=GARG.length-NF,np=Math.ceil(gsp.length/2);
+      gsp.forEach((o,k)=>{const{c,x0,i0,i1}=o,g=np-1-Math.min(k,gsp.length-1-k),left=k<gsp.length/2-.25,/* paired outside in by order along the wall: g counts out from the middle */face=(g+r.i+wy)%2===1,gi=face?NF+(r.i*3+g)%NM:(r.i*5+g*2)%NF,
+          v=gi+(left?0:GARG.length),G=GARG[gi],fl=left?1:-1,h=wallH[i0+wy*W],K=G.k||1.05,gz=wallPeak(h)-34;// its frame's peak at the wall's ornament line, level with the niches
+        const d={kind:'gargoyle',x:x0,y:wy,w:2,h,rot:r.rot||0,cl:CLOTH.rim,wing:r.wing,v,lit:false,room:r.i,gz,drip:face&&(g*3+r.i+wy)%3<2,/* only the faces leak */mx:16+fl*G.m[0]*K,mz:gz+G.m[1]*(G.kz||K)+(G.dz||0)};for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)})}}}
 // Wall pieces are painted once, in their own colours, into a cached image and aged there (grime, drip stains, dust, chips); each frame the cache
 // is laid on the wall tinted like the wall: greyed and pulled to the wall's dark blue in the dark, its own colours coming back only in firelight.
 // So nothing stands out from the stone it hangs on. Drawn whole once its last wall tile (i, d.y) is drawn, clipped to the face it hangs on.
 function drawDeco(d,i,x,top,yb){if(d.lift)yb-=d.lift*TS;/* above a raised floor (the chancel): stands on that floor */const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,cx=d.x+d.w/2;if(!faceSeen(cx,wy))return;
-  const lx=cx<(LX||0)?1:0,cut=d.kind==='window'||d.kind==='niche',key=u+'|'+(d.kind==='niche'||d.kind==='roundel'?lx:0);
+  const lx=cx<(LX||0)?1:0,cut=d.kind==='window'||d.kind==='niche',key=u+'|'+(d.kind==='niche'||d.kind==='gargoyle'?lx:0);
   if(!d.img||d.key!==key){d.key=key;d.img=decoArt(d,u,lx)}const c=d.img;
   // one light model (design bible): the darkness veil and flame warmth from wallLight at the piece's own foot and height, like propTone
   const L=wallLight(cx,wy,d.zm||2),B=1-(1-L[0])*.88,Wm=Math.min(.42,L[1]),T=drawDeco.t||(drawDeco.t=document.createElement('canvas'));
   if(T.width<c.width||T.height<c.height){T.width=Math.max(T.width,c.width);T.height=Math.max(T.height,c.height)}const g=T.getContext('2d');
   g.globalCompositeOperation='copy';g.drawImage(c,0,0);
   // propTone's order: what isn't the walls' stone first takes the cold blue cast (burnt off by flame warmth), then the veil, then the warmth
-  if(!cut&&d.kind!=='roundel'){g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*.6).toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}
+  if(!cut&&d.kind!=='gargoyle'){g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*.6).toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}
   g.globalCompositeOperation='source-atop';const hid=!faceSeen(d.x+.15,wy)||!faceSeen(d.x+d.w-.15,wy);g.fillStyle=`rgba(0,1,6,${(hid?.9:1-B).toFixed(3)})`;g.fillRect(0,0,c.width,c.height);/* the veil laid on the piece only (soft shadows stay dark); a face partly out of sight goes dark, as shadeWall does */
   if(Wm>.01){g.fillStyle=`rgba(255,150,70,${Wm.toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}g.globalCompositeOperation='source-over';
   const fTop=top+TS,xl=X(Math.floor(d.x+1e-6)),ox=Math.round(X(d.x)-4*u),oy=Math.round(yb-c.height);ctx.save();ctx.beginPath();ctx.rect(xl,fTop,x+TS-xl,yb-fTop);ctx.clip();
-  const paint=()=>ctx.drawImage(T,0,0,c.width,c.height,ox,oy,c.width,c.height);paint();
+  const paint=()=>ctx.drawImage(T,0,0,c.width,c.height,ox,oy,c.width,c.height);if(c.sh)ctx.drawImage(c.sh,ox,oy);/* shadows on the wall (a gargoyle's): no rim */paint();
   // and like every prop: rimLight, as one shape: a rim on the edges facing the light, a silhouette when backlit. Openings cut into the wall are the wall: no rim
-  if(!cut)rimLight(cx,wy+.05,d.zm||2,ox,oy,c.width,c.height,paint,{seen:true});
+  if(!cut&&d.kind!=='gargoyle')/* a gargoyle is carved from the wall: no rim, like the openings */rimLight(cx,wy+.05,d.zm||2,ox,oy,c.width,c.height,paint,{seen:true});
+  if(d.kind==='gargoyle'&&d.drip)for(const f of fallers)if(f.garg===d){ctx.fillStyle='rgba(170,215,255,.85)';ctx.fillRect(Math.round(X(f.x)/u)*u,Math.round((Y(f.y)-f.z*TS)/u)*u,u,u*(f.vz<-8?3:2))}// its drops, over the face (drawSpray draws them over the floor)
   if(d.kind==='window'&&d.panes&&!hid){// dark old glass catches the flame: each pane where the light would mirror toward you, broken up pane by pane
     const Lt=[[LX,LY,jets.length?1:.55]];for(const l of lastLs)if(l[4]&&l[4][0]==='2'&&l[4][4]==='1'&&l[3]>.2&&l[2]>1.2&&l[1]>wy-.2)Lt.push([l[0],l[1],Math.min(1,l[3])]);const x0=ox+4*u;ctx.globalCompositeOperation='lighter';
     d.panes.forEach(([px,pz,pw,ph],n)=>{const wx=d.x+(px+pw/2)/16,wz=(pz+ph/2)/16;let a=0,gx=0;
@@ -1212,7 +1257,7 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     for(let z=zb0-6;z<zb0-3;z++)band(z,-eW-2,eW+2,.45);R(C-eW-2,zb0-8,eW*2+4,2,'rgba(0,0,8,.4)');
     if(rot>=1)for(let q=0;q<6+rot*5;q++)R(C-eW-1+Math.floor(hs(q+60)*(eW*2+2)),zb0-3+Math.floor(hs(q+70)*3),1+(q%2),1,`rgba(60,80,40,${(.35+rot*.1).toFixed(2)})`)}
   else if(d.kind==='niche'){// a niche cut deep into the wall under a plain pointed head: a shelf you look down onto, and on it an urn, a worn saint, or nothing
-    const C=16,zb=22,zs=zb+18,O=[10,7],pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,ST=[40,46,96];
+    const C=16,zb=22,zs=Math.round(wallPeak(d.h)-10*Math.sqrt(3)),/* the head's peak on the wall's ornament line, level with the gargoyles' frames */O=[10,7],pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,ST=[40,46,96];
     const row=(z,x0u,x1u,col)=>{if(x1u>x0u){ctx.fillStyle=col;ctx.fillRect(Math.round(x0+(C+x0u)*u),Math.round(yb-(z+1)*u),Math.max(1,Math.round((x1u-x0u)*u)),u)}};
     for(let z=zb;z<zs+O[0]*1.74+1;z++){const a0=pa(O[0],z),a1=pa(O[1],z);if(a0<0)continue;const soff=z>zs;
       row(z,-a0,a0,sc(soff?[14,16,34]:lx?[44,50,100]:[16,18,40]));if(!soff)row(z,Math.max(0,a1),a0,sc(lx?[16,18,40]:[44,50,100]));
@@ -1221,25 +1266,93 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     if(d.v===1){R(C-3,zb-3,6,2,sc([60,50,44]));R(C-4,zb-1,8,6,sc([96,76,58]));R(C-4,zb+4,8,1,sc([140,112,80]));R(C-2,zb+5,4,3,sc([80,62,48]));R(C-3,zb+8,6,1,sc([110,86,64]))}// an urn
     else if(d.v===2){const SC=[70,74,104];R(C-3,zb-3,6,13,sc(SC));R(C-2,zb+10,4,4,sc(SC,1.1));R(C-3,zb-3,1,13,sc(SC,1.3));R(C+2,zb-3,1,13,sc(SC,.6));if(rot>=2)R(C-2,zb+10,4,4,sc([16,18,36]))}// a saint, headless with the rot
     else if(rot>=1){ctx.strokeStyle='rgba(200,200,210,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0+(C-O[1])*u,yb-(zs+4)*u);ctx.lineTo(x0+(C+2)*u,yb-(zb+4)*u);ctx.moveTo(x0+(C+O[1])*u,yb-(zs+2)*u);ctx.lineTo(x0+(C-1)*u,yb-(zb+6)*u);ctx.stroke()}}// cobweb
-  else if(d.kind==='roundel'){// a carved roundel standing proud of the wall: a moulded ring (lit on the side toward the light), a sunk field, a quatrefoil
-    // carved in relief on it; it throws a crescent of shadow on the wall away from the light
-    const cx=8,cz=Math.min(topZ-12,44),r0=7,ST=[40,46,98],sx=lx?-1:1;
-    for(let z=-9;z<=9;z++)for(let q=-9;q<=9;q++){const px=q+.5,pz=z+.5,dd=Math.hypot(px,pz),ds=Math.hypot(px+sx*1.2,pz+1.2);let col=null;
-      const lit=(px*-sx+pz)/Math.max(1,dd);// +1 on the lit edge
-      if(dd<=r0){if(dd>r0-2)col=sc(ST,1+lit*.45);else if(dd>r0-2.8)col=sc(ST,.45);else{const lobe=Math.min(...[[0,2],[0,-2],[2,0],[-2,0]].map(([a,b])=>Math.hypot(px-a,pz-b)));
-          col=lobe<1.7?sc(ST,1.05+lit*.25):lobe<2.3?sc(ST,.5+(lit>0?.0:.15)):sc(ST,.72)}}
-      else if(ds<=r0)col='rgba(0,0,8,.45)';
-      if(col){ctx.fillStyle=col;ctx.fillRect(Math.round(x0+(cx+q)*u),Math.round(yb-(cz+z+1)*u),u,u)}}
-    if(rot>=2){R(cx+2,cz-6,2,3,sc([14,16,32]));R(cx+3,cz-3,1,2,sc([14,16,32]))}}
+  else if(d.kind==='gargoyle'){// a gargoyle crouched on a corbel, carved from the walls' own stone and seen square on (design bible: Gargoyles). Each face is a
+    // relief height map (GARG) shaded by its slope toward the light (the side lx says), with the hollows of mouth and eyes deep in shadow; it throws
+    // a shadow on the wall away from the light. Weathered like the walls (the ageing pass); one that drips has a wet stain running down from its mouth
+    const sh2=document.createElement('canvas');sh2.width=c.width;sh2.height=c.height;c.sh=sh2;const sx2=sh2.getContext('2d'),RS=(a,z,w,h,col)=>{sx2.fillStyle=col;sx2.fillRect(Math.round(x0+a*u),Math.round(yb-(z+h)*u),Math.round(w*u),Math.round(h*u))};// shadows and the wet stain: on the wall, not the stone, so no rim
+    const G=GARG[d.v%GARG.length],fl=d.v>=GARG.length?-1:1,gz=d.gz,cX=16,sx=lx?-1:1,GW=48,GH=64,ZO=12,K=G.k||1.05,Hm=new Float32Array(GW*GH),Km=new Uint8Array(GW*GH);
+    const KZ=G.kz||K,ell=(x,z,rx,rz,f)=>{x*=fl*K;z=z*KZ+ZO+(G.dz||0);rx*=K;rz*=KZ;for(let gz2=Math.max(0,Math.floor(z-rz));gz2<=Math.min(GH-1,Math.ceil(z+rz));gz2++)for(let gx=Math.max(0,Math.floor(x-rx+24));gx<=Math.min(GW-1,Math.ceil(x+rx+24));gx++){
+      const dx=(gx-24+.5-x)/rx,dz=(gz2+.5-z)/rz,r2=dx*dx+dz*dz;if(r2<1)f(gx+gz2*GW,Math.sqrt(1-r2))}};
+    const add=(x,z,rx,rz,h,k)=>ell(x,z,rx,rz,(i,e)=>{const v=h*K*.8*e;if(k===3||v>Hm[i]){Hm[i]=Math.max(Hm[i],v);Km[i]=k||1}});
+    for(const o of G.s){const[t,x,z,a,b,c,e,f]=o;if(t==='a')add(x,z,a,b,c);else if(t==='t')add(x,z,a,b,c,3);
+      else if(t==='c')ell(x,z,a,b,(i,e2)=>{if(!Km[i])return;Hm[i]=Math.max(.4,Hm[i]-c*K*.8*e2);if(e2>.35)Km[i]=2});
+      else if(t==='s')ell(x,z,a,b,(i,e2)=>{if(Km[i])Hm[i]=Math.max(.6,Hm[i]-c*K*.8*e2)});
+      else if(t==='h'||t==='H'){const n=10;for(let q=0;q<=n;q++){const k=q/n;add(x+(a-x)*k,z+(b-z)*k,c*(1-.55*k),c*(1-.55*k),e*(1-.3*k),t==='H'?3:0)}}}// a tapering tube: horns, arms
+    // the frame carved round it, in low relief (under the figure): a pointed arch on two shafts, a fillet inside it, leaf crockets up its back, a
+    // trefoil finial, a sill, and a scroll curling out at each foot. Art px from the centre and the corbel's top; grid z is offset by ZO
+    const addG=(x,z,r,h)=>{for(let gz2=Math.max(0,Math.floor(z+ZO-r));gz2<=Math.min(GH-1,Math.ceil(z+ZO+r));gz2++)for(let gx=Math.max(0,Math.floor(x+24-r));gx<=Math.min(GW-1,Math.ceil(x+24+r));gx++){
+      const dx=(gx-24+.5-x)/r,dz=(gz2-ZO+.5-z)/r,r2=dx*dx+dz*dz;if(r2<1){const v=h*Math.sqrt(1-r2),i=gx+gz2*GW;if(v>Hm[i]&&Km[i]!==2&&Km[i]!==3){Hm[i]=v;Km[i]=1}}}};
+    // a face's frame is an oval round it instead: a ring with a fillet inside, leaves all round its back, a trefoil at the top, a leafy keystone under it; the same size as the arch
+    const OV=!!G.f,fz=12,RX=12.5,RZ=22;// the arch's outer size: its width, from its sill up to its peak
+    if(OV){const ring=(off,r,h,crk)=>{let last=-9;for(let th=0;th<6.283;th+=.015){const x=(RX-off)*Math.cos(th),z=fz+(RZ-off)*Math.sin(th);addG(x,z,r,h);
+          if(crk&&th-last>.34){last=th;const nx=Math.cos(th)/RX,nz=Math.sin(th)/RZ,nl=Math.hypot(nx,nz);addG(x+nx/nl*1.9,z+nz/nl*1.9,1.3,h*.95);addG(x+nx/nl*2.9,z+nz/nl*2.9,.75,h*.7)}}};
+      ring(0,1.15,2.6,1);ring(2.4,.7,1.6,0);addG(0,fz+RZ+2.2,1.3,2.6);addG(-1.5,fz+RZ+.9,1.1,2.4);addG(1.5,fz+RZ+.9,1.1,2.4);/* a leafy keystone hung from the top of the ring */const kt=fz+RZ;addG(0,kt-2.6,2.3,6.4);addG(-2.8,kt-3.4,1.6,5.8);addG(2.8,kt-3.4,1.6,5.8);addG(-1.6,kt-5.6,1.3,5.6);addG(1.6,kt-5.6,1.3,5.6);addG(0,kt-6.6,1.2,5.6);addG(0,kt-8.2,.8,5)}
+    const hw=12.5,zb=-10,ap=Math.min(34,GH-ZO-4),zs=ap-hw*1.48;if(!OV){
+      const path=(off,r,h,crk)=>{for(const sd of[-1,1]){const w=hw-off;for(let z=zb;z<=zs;z+=.5)addG(sd*w,z,r,h);
+          const R0=w*1.6,c0=-sd*w*.6;let last=-9;for(let th=0;;th+=.02){const x=c0+sd*R0*Math.cos(th),z=zs+R0*Math.sin(th);if(sd*x<=0)break;addG(x,z,r,h);
+            if(crk&&th-last>.2&&z>zs+1&&sd*x>1.5){last=th;const nx=Math.cos(th),nz=Math.sin(th);addG(x+sd*nx*1.9,z+nz*1.9,1.3,h*.95);addG(x+sd*nx*2.9,z+nz*2.4,.8,h*.7)}}}};
+      path(0,1.15,2.6,1);path(2.4,.7,1.6,0);addG(0,ap+2.2,1.3,2.6);addG(-1.5,ap+.9,1.1,2.4);addG(1.5,ap+.9,1.1,2.4);
+      for(let x=-hw;x<=hw;x+=.5)addG(x,zb,1,2.2);
+      for(const sd of[-1,1])for(let a=0;a<9;a+=.15){const r=3-a*.28;addG(sd*(hw+2.6+Math.cos(a+Math.PI)*r*-1),zb+2.6+Math.sin(a)*r,.75,2)}}
+    for(let i=0;i<Hm.length;i++)if(Km[i]===1)Hm[i]+=(hs(i*7+11)-.5)*.18*K;// chisel marks: the carving's surface isn't smooth
+    // the corbel it crouches on: its top seen from above, a front face, a cove under it
+    // carved from the wall itself: no colour of its own, only light and shade laid over the wall's stone (its colour, joints and lighting show through)
+    const O=m=>m<1?`rgba(0,0,8,${((1-m)*.95).toFixed(3)})`:`rgba(120,136,224,${Math.min(.6,(m-1)*.9).toFixed(3)})`;
+    if(!OV){const c2=7,cw=c2*2;// the corbel a figure crouches on
+    R(cX-c2,gz-2,cw,2,O(1.3));R(cX-c2,gz-1,cw,1,O(1.5));R(cX-c2,gz-6,cw,4,O(.85));R(cX-c2,gz-6,1,4,O(lx?.6:1.1));R(cX+c2-1,gz-6,1,4,O(lx?1.1:.6));
+    R(cX-c2+2,gz-8,cw-4,2,O(.6));R(cX-c2+4,gz-9,cw-8,1,O(.45));R(cX-c2,gz-7,cw,1,O(.5));
+    for(let q=0;q<cw;q++)RS(cX-c2-1+q+sx*2,gz-10-(q%3===0?1:0),1,1,'rgba(0,0,8,.4)')}// its shadow under the cove
+
+    const H=(x,z)=>x<0||z<0||x>=GW||z>=GH?0:Hm[x+z*GW],L=[-sx*.5,.55,.67];
+    // the field inside the frame is chiselled deep into the wall: how far a point sits inside the inner edge (art px; <0 outside)
+    const wi=hw-3.4,inA=(x,z)=>{if(OV){const ax2=RX-3.4,az2=RZ-3.4;return(1-Math.hypot(x/ax2,(z-fz)/az2))*Math.min(ax2,az2)}if(z<zb+1)return-1;let d=wi-Math.abs(x);if(z>zs)for(const sd of[-1,1])d=Math.min(d,wi*1.6-Math.hypot(x+sd*wi*.6,z-zs));return Math.min(d,z-zb-1)},
+      c2=OV?0:7;
+    for(let z=0;z<GH;z++)for(let x=0;x<GW;x++){const i=x+z*GW,ax=x-24+cX,az=gz+z-ZO,rx=x-24+.5,rz=z-ZO+.5,dIn=inA(rx,rz);if(!Km[i]||(Km[i]===1&&dIn>=0&&Hm[i]<2.4*K)){// inside the frame the field is cut away to the figure's own depth
+        if(dIn>=0&&!(c2&&Math.abs(rx)<c2&&rz>-9&&rz<0)){// the hollow: dark at the back, its reveal lit on the side facing the light and shaded on the
+          // other, deepest under the head of the arch; the figure's shadow falls on its back
+          const edge=Math.max(0,1-dIn/1.6),side=rx*sx>0?1:-1;let m=.07-.04*Math.max(0,OV?(rz-fz)/RZ:(rz-zs)/(ap-zs));if(edge>0)m=side<0&&(OV?rz<fz+RZ*.5:rz<zs)?.07+.6*edge:.07;
+          for(let k=1;k<=4;k++)if(H(x-sx*k,z+k)>k*1.2)m*=.7;const f=Math.max(.5,m/.07);R(ax,az,1,1,m>.12?O(m):`rgb(${3*f|0},${4*f|0},${15*f|0})`);continue}// the back is solid dark: no joint of the wall shows through
+        // the wall outside: the shadow cast on it, away from the light and down
+        let sh=0;for(let k=1;k<=3;k++)if(H(x-sx*k,z+k)>k*1.6+1.4)sh=1;if(sh)RS(ax,az,1,1,'rgba(0,0,8,.26)');continue}
+      const gx=(H(x+1,z)-H(x-1,z))/2,gzz=(H(x,z+1)-H(x,z-1))/2,nl=Math.hypot(gx,gzz,1),lit=Math.max(0,(-gx*L[0]-gzz*L[1]+L[2])/nl);
+      let av=0;for(const[a,b]of[[2,0],[-2,0],[0,2],[0,-2]])av+=H(x+a,z+b);const ao=Math.max(.7,Math.min(1,1-(av/4-Hm[i])*.07));
+      let m;if(Km[i]===2)m=.2+.15*lit;else{m=(.2+1.2*lit)*ao*(Km[i]===3?1.15:1)*(.93+.14*hs(i+3));let open=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(!H(x+a,z+b))open++;if(open&&dIn<0)m+=(1-m)*(.25+.12*open);for(let k=1;k<=2;k++)if(H(x-sx*k,z+k)-Hm[i]>2.6*k){m*=.72;break}}// a higher part (a hand, a brow) shades the surface beside it// the edge melts into the wall
+      R(ax,az,1,1,O(m))}
+    // one that leaks: a wet patch on the chin and dribbles running from the mouth, over the stone and down the wall: a few trails of different
+    // lengths, wandering a little, each ending in a bead; one runs on further. Irregular, never a single stream
+    if(d.drip){const mx=cX+fl*G.m[0]*K,mz=gz+G.m[1]*KZ+(G.dz||0),WET=a=>`rgba(1,4,14,${Math.min(.9,a).toFixed(3)})`,GRN=a=>`rgba(4,14,12,${a.toFixed(3)})`;
+      // a broad dark tide mark of old wet, widening and fading as it runs down below the mouth, mossy at its heart
+      const LS=Math.round(mz*.7);for(let k=0;k<LS;k++){const z=Math.round(mz)-1-k;if(z<1)break;const hw2=1.5+k*.12+Math.sin(k*.7)*.6,a=.32*(1-k/LS);
+        for(let q=-Math.ceil(hw2);q<=Math.ceil(hw2);q++){const e=1-Math.abs(q)/(hw2+.5);if(e>0)R(Math.round(mx+q),z,1,1,WET(a*e))}if(k%3===0)R(Math.round(mx+Math.sin(k)*1.2),z,1,1,GRN(a*.8))}
+      for(let q=-3;q<=3;q++)R(Math.round(mx+q-.5),Math.round(mz-1-Math.abs(q)*.6),1,2,WET(.4));// the wet lip and chin
+      // dribbles: a few trails of different lengths, wandering, each ending in a bead; one runs on much further
+      const n=3+Math.floor(hs(91)*3);for(let q=0;q<n;q++){let x=Math.round(mx-1.5+hs(q*13+5)*3);const L=q===0?Math.round(mz*(.6+hs(77)*.3)):Math.round(5+hs(q*17+3)*Math.min(22,mz*.45));
+        for(let k=0;k<L;k++){const z=Math.round(mz)-2-k;if(z<1)break;if(k>2&&hs(q*31+k*7)<.12)x+=hs(q+k*3)<.5?-1:1;R(x,z,1,1,WET(.78*(1-.35*k/L)))}
+        const ze=Math.max(1,Math.round(mz)-2-L);R(x,ze-1,1,2,WET(.85));R(x-1,ze,1,1,WET(.45));R(x+1,ze,1,1,WET(.45))}}}
   else if(d.kind==='sconce'){// an iron sconce: backplate with a ring, bracket arm, a cup and a torch of bound rushes; a few still burn low
     const a=4,z=24;R(a+2,z-8,4,16,sc(IRON));R(a+2,z+7,4,1,sc([84,84,112]));R(a+3,z-6,2,2,sc([18,16,24]));R(a+3,z+3,2,2,sc([18,16,24]));
     R(a+6,z-1,3,2,sc(IRON));R(a+8,z,2,2,sc(IRON));R(a+7,z+2,6,3,sc(IRON,1.15));R(a+7,z+4,6,1,sc([84,84,112]));
     R(a+8,z+5,4,9,sc([82,54,32]));R(a+8,z+5,1,9,sc([110,76,44]));R(a+8,z+8,4,1,sc([40,26,18]));R(a+8,z+11,4,1,sc([40,26,18]));
     if(d.lit)R(a+8,z+14,4,1,sc([150,90,40]));
     else{R(a+8,z+14,4,2,'#120e14');R(a+9,z+16,2,1,'#0a080c')}}// burnt out: a charred stub
-  else if(d.kind==='banner'){// a hanging banner on a pole: field, a pale device, swallowtail hem, torn with the rot
-    const zt=Math.min(topZ,58),len=30,a=3,w=10,cl=d.cl;R(a-1,zt,w+2,2,sc(IRON));R(a-2,zt,1,2,sc([70,70,96]));R(a+w+1,zt,1,2,sc([70,70,96]));cloth(a,zt,w,len,cl,5);R(a,zt-4,w,1,sc(cl,1.35));
-    const dev=sc(cl.map(v=>v*.5+70));if(d.v%2){R(a+3,zt-16,4,8,dev);R(a+2,zt-13,6,2,dev)}else{R(a+4,zt-18,2,10,dev);R(a+2,zt-14,6,2,dev)}}
+  else if(d.kind==='banner'){// a woven banner on an iron rod, in the rugs' weave and palette (RUNPAL): a dark edge, a gold line, a band with a gold zigzag,
+    // a field with a faint lattice and a gold-ringed lozenge medallion round a small device; swallowtail hem. Old: faded toward grey, hanging folds,
+    // grime toward the hem, moth holes and bitten edges, frayed threads at the hem (more with the rot)
+    const P0=RUNPAL[d.v%2],/* the red-field weaves: a dark field is lost on the wall */P=Object.assign({fieldL:P0.field},P0,{field:P0.field.map(v=>v*.7),fieldD:(P0.fieldD||P0.field).map(v=>v*.5),band:P0.band.map(v=>v*.75),edge:P0.edge.map(v=>v*.6),gold:P0.gold.map(v=>v*1.4),goldD:(P0.goldD||P0.gold).map(v=>v*1.1)}),bw=Math.min(d.w*16-6,26),len=46,zt=Math.min(topZ,64),a=Math.round((d.w*16-bw)/2),cx=(bw-1)/2,cy=Math.round(len*.42),tail=9;
+    R(a-3,zt,bw+6,2,sc(IRON));R(a-4,zt-1,2,4,sc([62,62,84]));R(a+bw+2,zt-1,2,4,sc([62,62,84]));R(a+Math.floor(bw/2)-1,zt+2,2,3,sc(IRON));// rod, finials, its hook
+    const grey=C=>{const l=C[0]*.22+C[1]*.59+C[2]*.11;return[C[0]+(l-C[0])*.22,C[1]+(l-C[1])*.22,C[2]+(l-C[2])*.22]};
+    for(let v=0;v<len;v++){const z=zt-1-v,hemCut=v>=len-tail?(v-(len-tail))*(bw/2)/tail:-1;
+      for(let u2=0;u2<bw;u2++){const dx=Math.abs(u2-cx);if(hemCut>=0&&dx<hemCut)continue;// the swallowtail
+        const eh=hs(u2*7+v*131+3)<(.02+rot*.012);if(eh)continue;// moth holes
+        if((u2===0||u2===bw-1)&&hs(u2+v*17+9)<.18+rot*.05)continue;// bitten edges
+        const du=Math.min(u2,bw-1-u2),dvT=v,d2=Math.min(du,dvT),al=du<=dvT?v:u2;let C;
+        if(d2===0)C=P.edge;else if(d2===1)C=P.goldD;else if(d2<=4){const q=((al%6)+6)%6,zz=(q<3?q:5-q)+2;C=d2===zz?P.gold:P.band}else if(d2===5)C=P.gold;
+        else{const my=Math.abs(v-cy),oct=Math.max(dx,my*.8,(dx+my*.8)*.72),Rm=Math.min(7,cx-6);
+          if(oct<=Rm){if(oct>Rm-1.2)C=P.gold;else if(oct>Rm-2.4)C=P.band;else if(dx<1&&my<4||my<1&&dx<3)C=P.gold;else C=P.fieldL||P.field}
+          else C=((u2+v)%8===0||(u2-v+800)%8===0)?P.fieldD:P.field}
+        const n=(hs(u2*31+v*7+1)-.5)*8,fold=1-.13*Math.max(0,Math.sin((u2+1.5)*6.283/7)),top=1+Math.max(0,4-v)*.03,grime=1-.28*Math.max(0,(v-len*.55)/(len*.45))*(.6+.4*hs(u2+v*3)),k=fold*top*grime*(v%2?.96:1),G=grey(C);
+        R(a+u2,z,1,1,`rgb(${Math.max(0,(G[0]+n)*k)|0},${Math.max(0,(G[1]+n)*k)|0},${Math.max(0,(G[2]+n)*k)|0})`)}}
+    for(let u2=0;u2<bw;u2++){const dx=Math.abs(u2-cx),vb=len-tail+Math.ceil(dx*tail/(bw/2));if(u2%2||hs(u2+400)<.3)continue;const L=1+Math.floor(hs(u2+450)*(2+rot));R(a+u2,zt-1-Math.min(len,vb)-L,1,L,sc([74,68,60],.8))}}// frayed threads
   else if(d.kind==='tapestry'){// a wide tapestry: border, a dim scene of trees and figures, frayed hem; holes eaten through it with the rot
     const zt=Math.min(topZ,56),hh=24,a=3,w=26,cl=d.cl;R(a-1,zt,w+2,2,sc(IRON));cloth(a,zt,w,hh,cl.map(v=>v*.75),0);R(a+2,zt-hh+6,w-4,hh-8,sc([52,56,60]));
     R(a+2,zt-hh+6,w-4,4,sc([40,58,44]));for(let q=0;q<4;q++){const tx=a+4+q*6;R(tx,zt-hh+9,1,5,sc([46,36,28]));R(tx-2,zt-hh+13,5,4,sc([36,62,44]))}
@@ -1276,11 +1389,20 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     if(rot>=2){const n=big?24:14;for(let q=0;q<n;q++){R(ca+cw*.15+q*cw*.6/n,cz+ch*.2+q*ch*.55/n,2,1,'#040305');R(ca+cw*.15+q*cw*.6/n,cz+ch*.2+q*ch*.55/n-1,1,1,sc([56,46,40]))}}
     if(rot>=3){for(let q=0;q<6;q++)R(ca+cw-6+q,cz,6-q,1+q*.6,sc([40,34,30]))}// a corner of canvas peeled down
     ctx.restore()}
-  else if(d.kind==='shield'){// a heater shield on the wall with two spears crossed behind it
-    const zb=20,a=3;ctx.strokeStyle=sc([70,54,40]);ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(x0+(a)*u,yb-(zb-2)*u);ctx.lineTo(x0+(a+10)*u,yb-(zb+18)*u);ctx.moveTo(x0+(a+10)*u,yb-(zb-2)*u);ctx.lineTo(x0+a*u,yb-(zb+18)*u);ctx.stroke();
-    R(a-1,zb+17,2,2,sc([110,110,130]));R(a+9,zb+17,2,2,sc([110,110,130]));
-    for(let z=0;z<14;z++){const hw=z>=6?5:Math.round(5*Math.sqrt(z/6));R(a+5-hw,zb+z,hw*2,1,sc(z===13?[120,120,140]:d.cl))}R(a+4,zb+1,2,12,sc(d.cl.map(v=>v*.5+60)));R(a+1,zb+8,8,2,sc(d.cl.map(v=>v*.5+60)));
-    if(rot>=1)R(a+6,zb+3+d.v,2,3,sc(STONE2))}
+  else if(d.kind==='shield'){// a heater shield hung on the wall, two spears crossed behind it. Domed: lit from the upper left, darker to the lower right;
+    // an iron rim and a boss; painted per pale in the wing's colour and a dull cream, faded and flaking to the wood, scratched; a soft shadow on the wall below
+    const sw=22,sh=26,a=Math.round((d.w*16-sw)/2),zb=18,cx=(sw-1)/2,cl=d.cl;
+    const spear=(x1,z1,x2,z2)=>{const n=Math.ceil(Math.hypot(x2-x1,z2-z1));for(let q=0;q<=n;q++){const f=q/n;R(x1+(x2-x1)*f,z1+(z2-z1)*f,1,1,sc([58,44,32]))}const dx=(x2-x1)/n,dz=(z2-z1)/n;for(let q=0;q<5;q++){const w2=q<2?1:q<4?2:1;R(x2+dx*q-w2/2,z2+dz*q,w2+1,1,sc([96,98,116]))}};
+    spear(a-5,zb-6,a+sw+2,zb+sh+4);spear(a+sw+4,zb-6,a-3,zb+sh+4);
+    const hwAt=r=>r<11?sw/2:sw/2*Math.max(0,1-Math.pow((r-11)/(sh-11),1.5));
+    for(let r=0;r<sh;r++){const hw=hwAt(r);for(let q=-Math.ceil(hw);q<Math.ceil(hw);q++){const x=q+.5;if(Math.abs(x)>hw)continue;R(a+cx+x+1.5,zb+sh-r-3,1,1,'rgba(0,0,8,.45)')}}// shadow on the wall
+    for(let r=0;r<sh;r++){const hw=hwAt(r);for(let q=-Math.ceil(hw);q<Math.ceil(hw);q++){const x=q+.5;if(Math.abs(x)>hw)continue;
+      const edge=Math.abs(x)>hw-1.6||r<1.5||(r>=sh-2),nx=x/(sw/2),ny=(r/sh-.42)*1.6,lit=1+.3*(-nx*.6-ny*.5)-.12*(nx*nx+ny*ny);let C;
+      if(edge)C=[66,66,84].map(v=>v*(r<2||x<0?1.25:.8));
+      else if(Math.hypot(x,(r-10)*1.05)<3.2)C=Math.hypot(x+.8,(r-10.8))<1.3?[120,120,140]:[58,58,74];// the boss
+      else{const flake=hs(Math.round(x*3)+r*41+77)<.08+rot*.04;C=flake?[64,48,34]:x<0?cl.map(v=>v*.8+12):[112,102,82];if(!flake&&Math.abs(x+r*.55-9)<.6&&hs(r+33)<.6)C=C.map(v=>v*.7)}// flaked paint, a scratch
+      const l=C[0]*.3+C[1]*.59+C[2]*.11;C=C.map(v=>v+(l-v)*.25);R(a+cx+x,zb+sh-1-r,1,1,`rgb(${Math.min(255,C[0]*lit)|0},${Math.min(255,C[1]*lit)|0},${Math.min(255,C[2]*lit)|0})`)}}
+    R(a+cx-.5,zb+sh+1,1,2,sc(IRON))}// the nail it hangs from
   // age it: grime blotches, drip stains running down, dust caught on the tops, chips knocked out of the edges
   ctx.globalCompositeOperation='source-atop';const Wd=c.width/u,Hd=c.height/u;
   for(let q=0;q<10+rot*4;q++){const px=hs(q+500)*Wd,pz=hs(q+600)*Hd*.8,r=2+hs(q+700)*5;ctx.fillStyle=`rgba(6,6,14,${(.12+hs(q+800)*.16).toFixed(3)})`;ctx.beginPath();ctx.arc(px*u,yb-pz*u,r*u,0,6.283);ctx.fill()}
@@ -1439,6 +1561,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   mkGhost();
   dripSpots=[];fallers=[];splashes=[];for(let q=0,tr=0;q<32&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:0});q++}
   if(gard)gardenDrips();
+  // gargoyles that drip: water from the mouth, falling from its height a little out from the wall, wetting the floor under it
+  for(const d of decor)if(d.kind==='gargoyle'&&d.drip)dripSpots.push({x:d.x+d.mx/16,y:d.y+1.4,z:d.mz/16-.4,t:Math.random()*8,per:rnd(4,11),wet:0,garg:d});
   seenMap=new Uint8Array(N);mmv=document.createElement('canvas');mmv.width=W*2;mmv.height=H*2;{const v2=mmv.getContext('2d');v2.fillStyle='rgba(6,7,20,.88)';v2.fillRect(0,0,W*2,H*2)}
   mm=document.createElement('canvas');mm.width=W*2;mm.height=H*2;const m=mm.getContext('2d');
   m.fillStyle='rgba(6,7,20,.88)';m.fillRect(0,0,W*2,H*2);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=solid[x+y*W];if(!v||v===12)continue;m.fillStyle=v===9?'#010104':v===6?'#a08060':v===1?'#4a55a0':v===11?'#8a5a40':v===7?'#6a78c8':'#3a4070';m.fillRect(x*2,y*2,2,2)}}
@@ -2105,10 +2229,13 @@ function updDust(dt){if(STUDIO){dust.length=0;return}while(dust.length<DUST_N){c
     for(const s2 of siphons){const ex=s2.x-d.x,ey=s2.y-d.y,e=Math.hypot(ex,ey);if(e<SIP_R+1){if(e<.25){dustSpot(d);break}const f=3.2*(1-e/(SIP_R+1))+.6;d.vx+=(ex/e*f-d.vx)*dt*2.5;d.vy+=(ey/e*f-d.vy)*dt*2.5;d.vz+=(-d.z)*dt*2}}
     {const vv=Math.hypot(d.vx,d.vy);if(vv>1.6){d.vx*=1.6/vv;d.vy*=1.6/vv}}d.vx*=Math.pow(.6,dt);d.vy*=Math.pow(.6,dt);d.x+=d.vx*dt;d.y+=d.vy*dt;d.z=clamp(d.z+d.vz*dt,0,1.4);const tx=Math.floor(d.x),ty=Math.floor(d.y);if(isWall(tx,ty)){d.vx*=-.5;d.vy*=-.5;d.x+=d.vx*dt*3;d.y+=d.vy*dt*3}}}
 const SCOUT_MAX=70;let scoutT=0;
-/* courtyard strays: crawlers of every size and moths, never beetles */const CYKINDS=[['moth',.26],['slick',.2],['big',.1],['milli',.16],['pill',.12],['slug',.08],['sticky',.08]];
+/* courtyard strays: only things you can see over the grass: moths in the air, and rhino beetles (cyBeetles) big enough to stand out of it */const CYKINDS=[['moth',1]];
 function cyKind(){let r=Math.random();for(const[k,w]of CYKINDS)if((r-=w)<=0)return k;return'slick'}
-function updScouts(dt){if(STUDIO)return;if(BOSSM||bfOn())return;scoutT-=dt;if(scoutT>0)return;scoutT=.25;let n=0;for(const m of mites)if(m.scout&&!m.dead){n++;if(Math.abs(m.x-P.x)>34||Math.abs(m.y-P.y)>34)m.dead=true}
-  const want=CYM?18:SCOUT_MAX+cleared*12;/* the courtyard test: just a few strays in the grass */for(let q=0;q<4&&n<want;q++){const x=P.x+rnd(-26,26),y=P.y+rnd(-26,26),d=Math.hypot(x-P.x,y-P.y),tx=Math.floor(x),ty=Math.floor(y);if(d<11||tx<1||ty<1||tx>=W-1||ty>=H-1)continue;const k=tx+ty*W;if(solid[k]||(L1M?lvl[k]||stair[k]:cellOf[k]===SC)||barC.includes(cellOf[k]))continue;
+function cyBeetles(){for(const b of beetles)if(!b.dead&&!b.nest&&(Math.abs(b.x-P.x)>36||Math.abs(b.y-P.y)>36))b.dead=true;if(beetles.filter(b=>!b.dead).length>=2)return;
+  for(let q=0;q<6;q++){const x=P.x+rnd(-24,24),y=P.y+rnd(-24,24),tx=Math.floor(x),ty=Math.floor(y);if(Math.hypot(x-P.x,y-P.y)<14||tx<2||ty<2||tx>=W-2||ty>=H-2)continue;let ok=true;for(let j=ty-1;j<=ty+1&&ok;j++)for(let i=tx-1;i<=tx+1;i++)if(solid[i+j*W]){ok=false;break}if(!ok)continue;
+    beetles.push({nest:null,queen:false,big:1,tx,ty,x:tx+.5,y:ty+.5,state:'walk',dx:Math.random()<.5?-1:1,dy:0,cnt:0,hp:45,max:45,plow:0,flash:0,face:0,cid:0});return}}
+function updScouts(dt){if(STUDIO)return;if(BOSSM||bfOn())return;scoutT-=dt;if(scoutT>0)return;scoutT=.25;if(CYM)cyBeetles();let n=0;for(const m of mites)if(m.scout&&!m.dead){n++;if(Math.abs(m.x-P.x)>34||Math.abs(m.y-P.y)>34)m.dead=true}
+  const want=CYM?10:SCOUT_MAX+cleared*12;/* the courtyard test: just a few strays in the grass */for(let q=0;q<4&&n<want;q++){const x=P.x+rnd(-26,26),y=P.y+rnd(-26,26),d=Math.hypot(x-P.x,y-P.y),tx=Math.floor(x),ty=Math.floor(y);if(d<11||tx<1||ty<1||tx>=W-1||ty>=H-1)continue;const k=tx+ty*W;if(solid[k]||(L1M?lvl[k]||stair[k]:cellOf[k]===SC)||barC.includes(cellOf[k]))continue;
     const nn=nests.filter(n=>n.state!=='dead');const th=(nn[Math.floor(Math.random()*nn.length)]||nests[0]||{th:THEMES[Object.keys(THEMES)[0]]}).th;const before=mites.length;spawnSmall(CYM?cyKind():Math.random()<.8?'milli':pickMix(th),x+.5,y+.5,null);for(let z=before;z<mites.length;z++){mites[z].scout=true;mites[z].wa=Math.random()*6.283}n++}}
 function updChasms(dt){if(!pit||state!=='play')return;const ch=chasms.find(c=>P.x>=c.x0-.5&&P.x<=c.x1+1.5&&P.y>=c.y0-.5&&P.y<=c.y1+1.5);if(!ch)return;
   if(ch.burst>0){ch.bt+=dt;const n=Math.min(ch.burst,Math.floor(ch.bt*ch.rate));for(let q=0;q<n;q++){ch.burst--;for(let tr=0;tr<10;tr++){const x=Math.floor(P.x+rnd(-11,11)),y=Math.floor(P.y+rnd(-11,11)),d=Math.hypot(x+.5-P.x,y+.5-P.y);if(d<3||x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(solid[k])continue;if(!pit[x+(y+1)*W])continue;const cx=0,cy=1;let depth=cy===1?rnd(3,5.5):rnd(2,3.2);for(let q=1;q<=Math.ceil(depth);q++){if(!pit[(x+cx*q)+(y+cy*q)*W]){depth=Math.min(depth,q-.6);break}}if(depth<1)continue;
@@ -2283,7 +2410,7 @@ function updFurn(dt){for(let q=igniteQ.length-1;q>=0;q--){const e=igniteQ[q];if(
     if(Math.random()<dt*1.6){const d=[1,-1,W,-W,W+1,W-1,1-W,-1-W][Math.floor(Math.random()*8)],n=k+d;if(n>=0&&n<N){if((solid[n]===2||solid[n]===8||(coverOf[n]>=0&&!solid[n]))&&!fburn[n]&&furn[n]!==FT.ALTAR){/* furniture spread is handled above */}else if(solid[n]===3)blowBarrel(n%W,(n/W)|0);else if(!solid[n]&&!pit[n]&&!water[n]){fire[n]=Math.max(fire[n],.8);fireKind[n]=0}}}
     if(fburn[k]<=0){burning.splice(q,1);fburn[k]=0;solid[k]=0;furn[k]=0;fieldDirty=true;if(coverOf[k]>=0){const cv=covers[coverOf[k]];coverOf[k]=-1;if(--cv.left<=0)revealCover(cv)}fire[k]=.5;fireKind[k]=0;bones.push({x:x+.5,y:y+.5,p:'ash',fx:1,t});burst(x+.5,y+.5,10,'#2a2230',3)}}
   // the keep is damp: drops fall from the vaults, plink, and spread
-  for(const d of dripSpots){const dd=Math.hypot(d.x-P.x,d.y-P.y);if(dd>15)continue;d.t-=dt;if(d.t<=0){d.t=d.per*rnd(.7,1.35);fallers.push({x:d.x,y:d.y,z:d.z||3.6,vz:0,wet:d.wet})}}
+  for(const d of dripSpots){const dd=Math.hypot(d.x-P.x,d.y-P.y);if(dd>15)continue;d.t-=dt;if(d.t<=0){d.t=d.garg?(Math.random()<.25?rnd(.25,.6):d.per*rnd(.4,1.8)):d.per*rnd(.7,1.35);fallers.push({x:d.x+(d.garg?rnd(-.04,.04):0),y:d.y,z:d.z||3.6,vz:0,wet:d.wet,garg:d.garg})}/* a gargoyle's: irregular, now and then two close together */}
   for(const f of fallers){f.vz-=22*dt;f.z+=f.vz*dt;if(f.z<=0){f.dead=1;const dd=Math.hypot(f.x-P.x,f.y-P.y);if(t-(dripSnd.last||-9)>1.4&&dd<10){dripSnd.last=t;dripSnd(Math.pow(Math.max(0,1-dd/10),1.5)*.03,f.wet)};if(f.wet&&ripples)ripples.push({x:f.x,y:f.y,t:0,d:.9});else splashes.push({x:f.x,y:f.y,t:0})}}fallers=fallers.filter(f=>!f.dead);
   for(const sp of splashes)sp.t+=dt;splashes=splashes.filter(sp=>sp.t<.5);
   // wading leaves ripples; fountains spray
@@ -2464,7 +2591,11 @@ function plan(b){const T=target(),ptx=tileX(T.x),pty=tileY(T.y),dx=ptx-b.tx,dy=p
   for(const[a,c]of DIRS){const x=b.tx+a,y=b.ty+c;if(isSolid(x,y)||onCent(x,y))continue;const sc=close?-(Math.abs(ptx-x)+Math.abs(pty-y)):f[x+y*W]-((x===ptx||y===pty)?.6:0);if(sc<bs){bs=sc;best={tx:x,ty:y}}}
   return{aim:false,tx:best?best.tx:b.tx,ty:best?best.ty:b.ty}}
 const CHARGE_TILES=8,AIM_T=1.2,REST_T=1.4;
-function chargeBand(b,dx,dy,a){const L=lane(b,dx,dy);if(!L.length)return;const[i0,j0]=L[0],[i1,j1]=L[L.length-1],x0=Math.min(i0,i1),y0=Math.min(j0,j1),w=Math.abs(i1-i0)+1,h=Math.abs(j1-j0)+1,m=TS*.14;ctx.fillStyle=`rgba(255,90,74,${a.toFixed(3)})`;ctx.fillRect(X(x0)+m,Y(y0)+m,w*TS-2*m,h*TS-2*m)}
+function chargeBand(b,dx,dy,a){const L=lane(b,dx,dy);if(!L.length)return;const[i0,j0]=L[0],[i1,j1]=L[L.length-1],x0=Math.min(i0,i1),y0=Math.min(j0,j1),w=Math.abs(i1-i0)+1,h=Math.abs(j1-j0)+1,m=TS*.14,n=L.length,u=Math.max(1,Math.round(TS/16));
+  // ordered dither: solid along the run, thinning out across the last tile it will reach and toward the long edges
+  const rx=X(x0)+m,ry=Y(y0)+m,rw=w*TS-2*m,rh=h*TS-2*m,hz=Math.abs(dx)>=Math.abs(dy),ln=hz?rw:rh,wd=hz?rh:rw,f0=(n-1)/n,ew=wd*.32;ctx.fillStyle=`rgba(255,90,74,${Math.min(1,a*1.25).toFixed(3)})`;
+  const gx0=Math.floor(rx/u),gy0=Math.floor(ry/u),gx1=Math.ceil((rx+rw)/u),gy1=Math.ceil((ry+rh)/u);
+  for(let gy=gy0;gy<gy1;gy++)for(let gx=gx0;gx<gx1;gx++){const px=gx*u+u/2-rx,py=gy*u+u/2-ry;let al=hz?px:py,ac=hz?py:px;if((hz?dx:dy)<0)al=ln-al;const tt=al/ln,fa=tt<f0?1:Math.max(0,1-(tt-f0)*n),fe=Math.min(1,Math.min(ac,wd-ac)/ew),d=fa*fe;if(d<=0)continue;if(BAY[(((gx%4)+4)%4)+(((gy%4)+4)%4)*4]+.5>=d*16)continue;ctx.fillRect(gx*u,gy*u,u,u)}}
 function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&L.length<CHARGE_TILES){L.push([x,y]);x+=dx;y+=dy}return L}
 
 // ---------- centipede ----------
@@ -3091,16 +3222,18 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
       const lift=c.rear>0?c.rear*TS*2.2*Math.max(0,1-i/3.2):0;if(lift>0){ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(X(s.x),Y(s.y),TS*.8*(c.sz||1),TS*.35*(c.sz||1),0,0,6.283);ctx.fill()}const tO2=c.tail?bfTailOff(c,i):[0,0],spr=centSprite(Rr,type,st,ai,fr),w=spr.width/dpr*k,x=Math.round((X(s.x+tO2[0])+rnd(-sh,sh)-w/2)*dpr)/dpr,y=Math.round((Y(s.y+tO2[1])-lift+rnd(-sh,sh)-w/2)*dpr)/dpr;
       ctx.drawImage(spr,x,y,w,w);if(F){ctx.save();ctx.globalAlpha=.35;ctx.drawImage(redTint(spr),x,y,w,w);ctx.restore()}
 }
-    if(c.rear>0||BC(c))continue;const h=c.segs[0],bw=TS*2.4,by=Y(h.y)-TS*1.7*(c.sz||1);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(h.x)-bw/2,by,bw,10);ctx.fillStyle='#ff5a4a';ctx.fillRect(X(h.x)-bw/2,by,bw*Math.max(0,c.hp/c.max),6);
+    if(c.rear>0||BC(c)||!(c.queen||c.hp<c.max))continue;/* a normal enemy's bar shows once it's hurt */const h=c.segs[0],bw=TS*2.4,by=Y(h.y)-TS*1.7*(c.sz||1);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(h.x)-bw/2,by,bw,10);ctx.fillStyle='#ff5a4a';ctx.fillRect(X(h.x)-bw/2,by,bw*Math.max(0,c.hp/c.max),6);
     ctx.fillStyle=c.food>=FOOD_PER-2&&Math.floor(t*8)%2?'#f4ff8a':'#6a86b0';ctx.fillRect(X(h.x)-bw/2,by+7,bw*Math.min(1,c.food/FOOD_PER),3)}
   // beetles
-  for(const b of beetles){if(!vis(b.x,b.y,3)||!SEEN(b.x,b.y,b))continue;ctx.save();ctx.translate(X(b.x),Y(b.y));ctx.rotate(b.face);const s=TS*.62*(b.big||1),w=b.state==='charge'?Math.sin(t*40)*s*.3:Math.sin(t*6)*s*.12;
+  /* outdoors each beetle is drawn in its own row of the grass (drawGardenRow), like the player: the grass parts around it */const drawBeetles=(fade,only)=>{
+  for(const b of only?[only]:beetles){if(!vis(b.x,b.y,3)||!SEEN(b.x,b.y,b))continue;if(fade)ctx.globalAlpha=Math.min(1,Math.max(.55,lightLv(b.x,b.y)*1.4));ctx.save();ctx.translate(X(b.x),Y(b.y));ctx.rotate(b.face);const s=TS*.62*(b.big||1),w=b.state==='charge'?Math.sin(t*40)*s*.3:Math.sin(t*6)*s*.12;
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(3,5,s*1.1,s*.8,0,0,6.283);ctx.fill();ctx.strokeStyle='#0b0f1a';ctx.lineWidth=Math.max(2,TS*.08);legs(s*1.1,w,3,.95);
     ctx.fillStyle=b.flash>0?HURT_RED:b.state==='stun'?'#56648a':'#2d3c66';ctx.beginPath();ctx.ellipse(-s*.1,0,s*1.05,s*.78,0,0,6.283);ctx.fill();ctx.strokeStyle='#121a33';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-s*1.1,0);ctx.lineTo(s*.5,0);ctx.stroke();
     ctx.fillStyle='rgba(180,205,255,.4)';ctx.beginPath();ctx.ellipse(-s*.35,-s*.35,s*.5,s*.18,0,0,6.283);ctx.fill();ctx.fillStyle='#1b2442';ctx.beginPath();ctx.ellipse(s*.8,0,s*.38,s*.42,0,0,6.283);ctx.fill();
     ctx.fillStyle='#d8cfb8';ctx.beginPath();ctx.moveTo(s*.95,-s*.16);ctx.quadraticCurveTo(s*1.7,-s*.2,s*1.75,-s*.7);ctx.lineTo(s*1.05,s*.18);ctx.closePath();ctx.fill();ctx.restore();
     if(b.state==='stun'){for(let k=0;k<3;k++){const a=t*4+k*2.09;ctx.fillStyle='#ffcf5a';ctx.beginPath();ctx.arc(X(b.x)+Math.cos(a)*TS*.55,Y(b.y)-TS*.75+Math.sin(a)*TS*.18,TS*.09,0,6.283);ctx.fill()}}
-    const bw=TS*1.3;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(b.x)-bw/2,Y(b.y)-TS*1.05,bw,5);ctx.fillStyle='#ff5a4a';ctx.fillRect(X(b.x)-bw/2,Y(b.y)-TS*1.05,bw*Math.max(0,b.hp/b.max),5)}
+    if(b.queen||b.hp<b.max){const bw=TS*1.3;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(b.x)-bw/2,Y(b.y)-TS*1.05,bw,5);ctx.fillStyle='#ff5a4a';ctx.fillRect(X(b.x)-bw/2,Y(b.y)-TS*1.05,bw*Math.max(0,b.hp/b.max),5)}}
+  ctx.globalAlpha=1};if(!CYM)drawBeetles(0);draw.beetlesFn=drawBeetles;
   // spiders + bombardiers
   for(const f of foes){if(f.kind!=='spider'||!f.legs||!vis(f.x,f.y,3)||!SEEN(f.x,f.y,f))continue;const bx=X(f.x),by=Y(f.y)-TS*(.55+Math.sin(f.bob||0)*.05);
     for(const l of f.legs){const lift=l.st>0?Math.sin((1-l.st)*Math.PI)*TS*.35:0,fx=X(l.x),fy=Y(l.y)-lift,hx=bx+Math.cos(f.mv+l.a)*TS*.12,hy=by+Math.sin(f.mv+l.a)*TS*.08,mx=(hx+fx)/2,my=(hy+fy)/2,kx=mx+Math.cos(f.mv+l.a)*TS*.25,ky=my-TS*1.05;
@@ -3124,7 +3257,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
       ctx.fillStyle=f.flash>0?HURT_RED:'#4a3f58';ctx.beginPath();ctx.ellipse(-s*.45,0,s*.8,s*.68,0,0,6.283);ctx.fill();ctx.fillStyle='#6a5a80';ctx.beginPath();ctx.ellipse(-s*.5,0,s*.4,s*.3,0,0,6.283);ctx.fill();ctx.fillStyle=f.flash>0?HURT_RED:'#2e2638';ctx.beginPath();ctx.arc(s*.45,0,s*.42,0,6.283);ctx.fill();ctx.fillStyle='#ff4a3a';for(const[a,b]of[[.65,-.14],[.65,.14],[.55,-.26],[.55,.26]]){ctx.beginPath();ctx.arc(a*s,b*s,s*.07,0,6.283);ctx.fill()}}
     else{const w=Math.sin(f.step||0)*s*.25;ctx.strokeStyle='#0a0c14';ctx.lineWidth=Math.max(2,TS*.06);legs(s*1.1,w,3,1);ctx.fillStyle=f.flash>0?HURT_RED:'#12141e';ctx.beginPath();ctx.ellipse(-s*.1,0,s*1.05,s*.72,0,0,6.283);ctx.fill();
       ctx.fillStyle=f.mode==='aim'?(Math.sin(t*30)>0?'#ffe08a':'#ff9a3a'):'#3a4a7a';for(const q of[-.6,-.25,.1])ctx.fillRect(q*s-s*.1,-s*.7,s*.2,s*1.4);ctx.fillStyle='#0a0c14';ctx.beginPath();ctx.arc(s*.85,0,s*.35,0,6.283);ctx.fill()}
-    ctx.restore();(draw.fbars||(draw.fbars=[])).push([x,y-TS*.95,Math.max(0,f.hp/f.max)])}
+    ctx.restore();if(f.queen||f.hp<f.max)(draw.fbars||(draw.fbars=[])).push([x,y-TS*.95,Math.max(0,f.hp/f.max)])}
   for(const w of webs){ctx.fillStyle='#efe6d8';ctx.beginPath();ctx.arc(X(w.x),Y(w.y),TS*.16,0,6.283);ctx.fill();ctx.strokeStyle='rgba(239,230,216,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(w.x),Y(w.y));ctx.lineTo(X(w.x-w.vx*.08),Y(w.y-w.vy*.08));ctx.stroke()}
   ctx=mctx;{let id=null;try{id=ecx.getImageData(0,0,ec.width,ec.height)}catch(e){}if(id&&id.data){alphaCut(id.data,96);ecx.putImageData(id,0,0)}ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(ec,0,0);ctx.restore()}
   drawSpray(vis);
@@ -3904,10 +4037,12 @@ function drawWaterGlint(i0,i1,j0,j1){if(!water||!WATERF||!WATERF.warm)return;con
 function dripSnd(v,wet){if(!AC||muted||v<.002)return;try{const f=rnd(520,820)*(wet?.75:1);tone(f,.035,'sine',v,f*1.35);noise(.012,3000,'highpass',v*.25);tone(f*.95,.03,'sine',v*.2,f*1.25,.21)}catch(e){}}
 function drawDamp(vis){// dark wet patches under the drip spots, a falling bead, a little crown splash
   const u=Math.max(1,Math.round(TS/16));for(const d of dripSpots){if(d.wet||!vis(d.x,d.y,1))continue;ctx.fillStyle='rgba(6,10,30,.45)';ctx.beginPath();ctx.ellipse(X(d.x),Y(d.y),TS*.3,TS*.3*TOP_DEPTH,0,0,6.283);ctx.fill();ctx.fillStyle='rgba(4,6,20,.4)';ctx.beginPath();ctx.ellipse(X(d.x)+TS*.08,Y(d.y)+TS*.02,TS*.2,TS*.1,0,0,6.283);ctx.fill()}
-  for(const f of fallers){if(!vis(f.x,f.y,4))continue;const x=Math.round(X(f.x)/u)*u,y=Math.round((Y(f.y)-f.z*TS)/u)*u;ctx.fillStyle='rgba(170,215,255,.85)';ctx.fillRect(x,y,u,u*(f.vz<-8?3:2))}
+  for(const f of fallers){if(f.garg||!vis(f.x,f.y,4))continue;const x=Math.round(X(f.x)/u)*u,y=Math.round((Y(f.y)-f.z*TS)/u)*u;ctx.fillStyle='rgba(170,215,255,.85)';ctx.fillRect(x,y,u,u*(f.vz<-8?3:2))}
   for(const sp of splashes){if(!vis(sp.x,sp.y,1))continue;const k=sp.t/.5,cx=X(sp.x),cy=Y(sp.y),al=(1-k)*.8;ctx.fillStyle=`rgba(180,220,255,${al.toFixed(2)})`;
     for(let q=0;q<6;q++){const a=q/6*6.283,r=(.1+k*.35)*TS;ctx.fillRect(Math.round((cx+Math.cos(a)*r)/u)*u,Math.round((cy+Math.sin(a)*r*.5-Math.sin(k*Math.PI)*TS*.15)/u)*u,u,u)}}}
-function drawSpray(vis){if(!drips.length)return;const u=Math.max(1,Math.round(TS/16));for(const d of drips){if(!vis(d.x,d.y,2))continue;const x=Math.round(X(d.x)/u)*u,y=Math.round((Y(d.y)-d.z*TS)/u)*u;ctx.fillStyle=d.vz>0?'#eafaff':'#9fdcff';ctx.fillRect(x,y,u*2,u*(d.vz<-2?3:2))}}
+function drawSpray(vis){const u=Math.max(1,Math.round(TS/16));// a gargoyle's drops fall in front of the wall it hangs on: drawn after the walls
+  for(const f of fallers){if(!f.garg||!vis(f.x,f.y,4))continue;const x=Math.round(X(f.x)/u)*u,y=Math.round((Y(f.y)-f.z*TS)/u)*u;ctx.fillStyle='rgba(170,215,255,.85)';ctx.fillRect(x,y,u,u*(f.vz<-8?3:2))}
+  if(!drips.length)return;for(const d of drips){if(!vis(d.x,d.y,2))continue;const x=Math.round(X(d.x)/u)*u,y=Math.round((Y(d.y)-d.z*TS)/u)*u;ctx.fillStyle=d.vz>0?'#eafaff':'#9fdcff';ctx.fillRect(x,y,u*2,u*(d.vz<-2?3:2))}}
 function webCross(i,j){// tiles of the narrow crossing (≤3 wide, walls at both ends, open on both sides) through tile i,j, or null
   if(isSolid(i,j))return null;for(const[dx,dy]of[[1,0],[0,1]]){let a=0,b=0;while(a<3&&!isSolid(i-dx*(a+1),j-dy*(a+1)))a++;while(b<3&&!isSolid(i+dx*(b+1),j+dy*(b+1)))b++;
     const wl=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&solid[x+y*W]===1;if(a+b+1>3||!wl(i-dx*(a+1),j-dy*(a+1))||!wl(i+dx*(b+1),j+dy*(b+1)))continue;const t=[];let ok=true;for(let q=-a;q<=b;q++){const x=i+dx*q,y=j+dy*q;if(isSolid(x+dy,y+dx)||isSolid(x-dy,y-dx)||(water&&water[x+y*W]))ok=false;t.push(x+y*W)}if(ok)return t}return null}
@@ -4575,22 +4710,24 @@ function gDrawStatue(S){const A=gStatueArt(S),u=Math.max(1,Math.round(TS/16)),wx
 function gDrawRock(Rk){const A=gRockArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy,1);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,false,.6)}
 function gDrawBush(Bu){const A=gBushArt(Bu),u=Math.max(1,Math.round(TS/16)),wx=Bu.x+Bu.w/2,wy=Bu.y+.95,w=windAt(wx,wy),fr=A.fr[Math.floor(t*(2.5+3.5*Math.abs(w))+Bu.sd%9)%3],dx=X(wx)-A.W0/2*u+Math.round((w-.36)*1.2)*u,dy=Y(wy)-A.H0*u+u;gTarget(Bu.x,Bu.x+Bu.w,wy-A.H0/16,wy,1);gProp(fr,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16,false,.5)}
 // how the grass leans: the wind, pushed aside where you or a bug stand, and where you've just walked (it springs back)
-function gBend(x,y){let b=windAt(x,y)*1.05;for(const D of gard.deer||[]){const ex=x-D.x;if(Math.abs(ex)>1.2)continue;const d5=Math.hypot(ex,(y-D.y)*1.6);if(d5<1)b+=Math.sign(ex||1)*(1-d5)*3.6}const dx=x-P.x,dy=(y-P.y)*1.4,d=Math.hypot(dx,dy);if(d<1.15)b+=Math.sign(dx||1)*(1.15-d)*4.2;
+function gBend(x,y){let b=windAt(x,y)*1.05;for(const B of beetles){if(B.dead)continue;const ex=x-B.x;if(Math.abs(ex)>1.6)continue;const d6=Math.hypot(ex,(y-B.y)*1.3);if(d6<1.5)b+=Math.sign(ex||1)*(1.5-d6)*5}/* a beetle shoulders the grass aside like you do */for(const D of gard.deer||[]){const ex=x-D.x;if(Math.abs(ex)>1.2)continue;const d5=Math.hypot(ex,(y-D.y)*1.6);if(d5<1)b+=Math.sign(ex||1)*(1-d5)*3.6}const dx=x-P.x,dy=(y-P.y)*1.4,d=Math.hypot(dx,dy);if(d<1.15)b+=Math.sign(dx||1)*(1.15-d)*4.2;
   for(const q of gard.trail){const ex=x-q.x,d2=Math.hypot(ex,(y-q.y)*1.4);if(d2<.85)b+=Math.sign(ex||1)*(.85-d2)*2.6*(1-q.a/1.6)}
   for(const m of mites){if(m.dead||m.fly)continue;const ex=x-m.x;if(Math.abs(ex)>1.1)continue;const rr=m.kind==='big'||m.kind==='milli'||m.kind==='slug'?1.05:.8,d3=Math.hypot(ex,(y-m.y)*1.4);if(d3<rr)b+=Math.sign(ex||1)*(rr-d3)*4.2}
   for(const q of gard.btr||[]){const ex=x-q.x;if(Math.abs(ex)>.7)continue;const d4=Math.hypot(ex,(y-q.y)*1.4);if(d4<.6)b+=Math.sign(ex||1)*(.6-d4)*2.2*(1-q.a/1)}
   return Math.max(-4,Math.min(4,Math.round(b*2.4)))}
+// a beetle in the grass parts it: the clumps on and just in front of it lie down and lean away so its back shows (how much, and which way)
+function gPart(x,y){let p=0,sg=1;for(const B of beetles){if(B.dead)continue;const dx=x-B.x,dy=y-B.y,r=1.35*(B.big||1);if(Math.abs(dx)>r||dy<-.7||dy>2.6)continue;const q=(1-Math.abs(dx)/r)*(dy<0?1+dy/.7:1-dy/2.6);if(q>p){p=q;sg=Math.sign(dx)||1}}return[p,sg]}
 function gDrawGrass(j,i0,i1){const G=gard,S=gGrassSpr(),u=Math.max(1,Math.round(TS/16));
   const W5=gWeedSpr(),one=(sp,x,y,w,h,dk,wm,cd)=>{ctx.drawImage(sp.a,x,y,w,h);if(ctx===wallLay&&draw.pmx){const m=draw.pmx;m.globalCompositeOperation='destination-out';m.drawImage(sp.a,x,y,w,h);m.globalCompositeOperation='source-over'}/* grass over a tree or stone is never part of its see-through */if(cd>.02){ctx.globalAlpha=cd;ctx.drawImage(sp.c,x,y,w,h)}if(dk>.005){ctx.globalAlpha=Math.min(1,dk);ctx.drawImage(sp.k,x,y,w,h)}/* a negative alpha is ignored by canvas and would stamp the dark layer at the last alpha */;ctx.globalAlpha=1;if(wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,w,h);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}};
   for(let i=i0-1;i<=i1+1;i++){if(i<0||i>=W)continue;const k=i+j*W,gv=G.grass[k],eg=G.path[k]?(G.grass[k-W]&&G.grass[k-W]<3?1:0)|(G.grass[k-1]&&G.grass[k-1]<3?2:0)|(G.grass[k+1]&&G.grass[k+1]<3?4:0):0;if(!gv&&!eg&&!(G.weed&&G.weed[k]))continue;const tk=gTone(i,j),dk=G.td[tk*3],wm=G.td[tk*3+1],cd=G.td[tk*3+2];
     // where grass meets the cobbles it spills over the edge in short ragged tufts, so the field never ends on a straight line
     for(let q=0;q<3;q++){if(!(eg&(1<<q)))continue;for(let r=0;r<2;r++){const h1=ghs(i,j,q*7+r+40);if(h1<.3)continue;const gx=q===0?i+h1:q===1?i+.05+h1*.25:i+.7+h1*.25,gy=q===0?j+.08+ghs(j,i,q+r+50)*.35:j+.2+ghs(j,i,q+r+50)*.75,b=gBend(gx,gy),sp=S[5+Math.floor(h1*3)][b+4];
       gTarget(gx-.8,gx+.8,gy-1,gy);one(sp,Math.round(X(gx)-24*u),Math.round(Y(gy)-17*u),48*u,18*u,dk,wm,cd)}}
-    if(gv){const nq=gv===3?1:2;for(let q=0;q<nq;q++){const gx=i+ghs(i,j,q),gy=j+.05+(q+ghs(j,i,q+5))/nq*.94,hq=ghs(i,j,q+9),gcl=G.gc?G.gc[k]:0,v=gv===3?8:gv===2?(gcl===1&&hq<.8?9+Math.floor(hq/.8*3):gcl===2?12+Math.floor(hq*2):Math.floor(hq*5)):(gcl===2&&hq<.5?12+Math.floor(hq*4):5+Math.floor(hq*3)),b=gBend(gx,gy),sp=S[v][b+4];
+    if(gv){const nq=gv===3?1:2;for(let q=0;q<nq;q++){let gx=i+ghs(i,j,q);const gy=j+.05+(q+ghs(j,i,q+5))/nq*.94,hq=ghs(i,j,q+9),gcl=G.gc?G.gc[k]:0,[pp,ps]=beetles.length?gPart(gx,gy):[0,1];if(pp>.62)continue;gx+=ps*pp*.7;const v=pp>.2?5+Math.floor(hq*3):gv===3?8:gv===2?(gcl===1&&hq<.8?9+Math.floor(hq/.8*3):gcl===2?12+Math.floor(hq*2):Math.floor(hq*5)):(gcl===2&&hq<.5?12+Math.floor(hq*4):5+Math.floor(hq*3)),b=pp>.2?ps*4:gBend(gx,gy),sp=S[v][b+4];
       gTarget(gx-.8,gx+.8,gy-1,gy);const x=Math.round(X(gx)-24*u),y=Math.round(Y(gy)-17*u);ctx.drawImage(sp.a,x,y,48*u,18*u);
       if(cd>.02){ctx.globalAlpha=cd;ctx.drawImage(sp.c,x,y,48*u,18*u)}ctx.globalAlpha=dk;ctx.drawImage(sp.k,x,y,48*u,18*u);ctx.globalAlpha=1;
       if(wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,48*u,18*u);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}}
-    if(G.weed&&G.weed[k]){const PS=gPlantSpr(),pk=PS[G.weed[k]-1],gx=i+.25+ghs(i,j,61)*.5,gy=j+.55+ghs(i,j,62)*.4,b=Math.max(-4,Math.min(4,Math.round(gBend(gx,gy)*(pk.h>30?.9:.6)))),sp=pk.row[b+4];gTarget(gx-pk.w/32,gx+pk.w/32,gy-pk.h/16,gy);one(sp,Math.round(X(gx)-pk.ax*u),Math.round(Y(gy)-pk.ay*u),pk.w*u,pk.h*u,pk.big?dk*.8:dk,pk.big?wm*.35:wm,cd)/* a big leaf would read as a flat blot under a full silhouette tint */}}}
+    if(G.weed&&G.weed[k]){const PS=gPlantSpr(),pk=PS[G.weed[k]-1],gx=i+.25+ghs(i,j,61)*.5,gy=j+.55+ghs(i,j,62)*.4,[wp,ws]=beetles.length?gPart(gx,gy):[0,1],b=wp>.25?ws*4:Math.max(-4,Math.min(4,Math.round(gBend(gx,gy)*(pk.h>30?.9:.6)))),sp=pk.row[b+4];gTarget(gx-pk.w/32,gx+pk.w/32,gy-pk.h/16,gy);one(sp,Math.round(X(gx)-pk.ax*u),Math.round(Y(gy)-pk.ay*u),pk.w*u,pk.h*u,pk.big?dk*.8:dk,pk.big?wm*.35:wm,cd)/* a big leaf would read as a flat blot under a full silhouette tint */}}}
 // falling leaves at their own row (lit like the grass under them)
 function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));
   for(const A of gard.air||[]){if(Math.floor(A.y)!==j)continue;const i=Math.floor(A.x);if(i<0||i>=W)continue;const tk=gTone(i,j),dk=gard.td[tk*3],wm=gard.td[tk*3+1],cd=gard.td[tk*3+2],m=Math.max(.55,1-dk*.7),tw=.55+.45*Math.sin(t*(2+A.s*3)+A.ph);/* a spore: a pale seed catching the moon, twinkling as it turns */
@@ -4603,6 +4740,7 @@ function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));
 function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;ctx.save();ctx.imageSmoothingEnabled=false;
   for(const R of G.rocks)if(R.y+R.d-1===j&&vx(R.x,R.x+R.w))gDrawRock(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);
   for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);for(const D of G.deer||[])if(Math.floor(D.y)===j&&vx(D.x-2,D.x+2))gDrawDeer(D);
+  if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&Math.floor(b.y)===j&&vx(b.x-2,b.x+2)){gTarget(b.x-.9,b.x+.9,b.y-.9,b.y+.5);draw.beetlesFn(1,b)}
   for(const T of G.trees)if(vx(T.x-7,T.x+8)){if(T.y+1===j||(j===j0&&T.y+1<j&&T.y+6>j))gDrawTree(T);const A=gTreeArt(T);for(const S of A.sl)if(T.y+S.r===j||(j===j0&&T.y+S.r<j&&T.y+S.r>j-3))gDrawTree(T,S)}// roots run out south over several rows: each row's slice goes down just before that row's grass
   if(wallMain)ctx=wallMain;gDrawGrass(j,i0,i1);if(wallMain)ctx=wallMain;gDrawLeaves(j);if(wallMain)ctx=wallMain;gDrawMist(j,i0,i1);ctx.restore();ctx=sv}
 // mist: each bank is a few soft lobes that roll and swell with the wind (faster in a gust), moonlit pale blue, warmed where a flame lights it
