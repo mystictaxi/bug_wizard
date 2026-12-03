@@ -1031,7 +1031,10 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
           for(const m of[m0,m0-1,m0+1,m0-2,0]){if(m<0)continue;const xL=rx+m,xR=mirW(xL,s);if(xR-(xL+s)<3)continue;const ys=spread(y=>fits(xL,y,s,h,r.i)&&fits(xR,y,s,h,r.i),ry,ry+rh-s,stepY);if(!best||ys.length>best.ys.length)best={xL,xR,ys}}
           if(best)for(const y of best.ys)tryAll([[best.xL,y,s],[best.xR,y,s]],h,st,r.i)}
         else if(r.wing==='chapel'&&rw>=rh*1.3){// a nave running east-west: two lines of piers along it, between the pews and the side aisles, the centre aisle left clear
-          let best=null;for(const m of[2,1,3,0]){const yT=ry+m,yB=ry+rh-s-m;if(yB-(yT+s)<3)continue;const xs=spread(x=>fits(x,yT,s,h,r.i)&&fits(x,yB,s,h,r.i),rx+2,rx+rw-s-2,s+4);if(!best||xs.length>best.xs.length)best={yT,yB,xs}}
+          /* evenly spaced: the same gap between every pair of piers along the floor (up to the chancel step), half a bay at either end; the most piers that fit */
+          let best=null;for(const m of[2,1,3,0]){const yT=ry+m,yB=ry+rh-s-m;if(yB-(yT+s)<3)continue;const ok=x=>fits(x,yT,s,h,r.i)&&fits(x,yB,s,h,r.i);let fx1=rx;while(fx1<rx+rw&&!lvl[fx1+yT*W])fx1++;const len=fx1-rx;
+            for(let n=Math.floor(len/(s+4));n>=2&&!(best&&best.xs.length>=n);n--){let pick=null;for(let g=s+2;g<=len;g++){const e=len-n*s-(n-1)*g;if(e<2)break;const e0=Math.floor(e/2),xs=[...Array(n).keys()].map(i=>rx+e0+i*(s+g));if(xs.every(ok)){const sc=Math.abs(e0-g/2);if(!pick||sc<pick.sc)pick={sc,xs}}}if(pick){best={yT,yB,xs:pick.xs};break}}
+            if(!best){const xs=spread(ok,rx+2,rx+rw-s-2,s+4);if(xs.length)best={yT,yB,xs}}}
           if(best)for(const x of best.xs)tryAll([[x,best.yT,s],[x,best.yB,s]],h,st,r.i)}
         else if(rw>=rh*1.3){// wide hall: one line of piers across, symmetric, clear of the middle axis
           const pref=ry+Math.floor(rh*.4),ys=[...Array(rh-s+1).keys()].map(q=>ry+q).sort((a,b)=>Math.abs(a-pref)-Math.abs(b-pref));let done=false;
@@ -1080,13 +1083,16 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];s
   const reach=(x,wy)=>{const k=x+wy*W;if(solid[k]===6)return .25;if(doorMask&&doorMask[k]){const d=doors.find(d=>d.horiz&&d.y===wy&&x>=d.x&&x<d.x+d.w);return d&&d.st!=='arch'?.6:0}return 0};
   for(const r of rooms){const ks=kinds(r),k0=Math.floor(Math.random()*ks.length);
     // the chapel: a stained-glass window in every bay between the shafts along its north wall, centred in the bay
-    if(r.id==='nave'){const[rx,ry,rw,rh]=r.rects[0],wy=ry-1,sy=ry+rh,bays=[];let s0=-1;for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;if(x-s0>=4)bays.push([s0,x-s0]);s0=-1}
-      /* north wall: one window per bay between the shafts, two in the long chancel bay (six in all), each centred in its share */
-      for(const[b0,L]of bays){const n=L>=10?2:1;for(let q=0;q<n;q++){const ww=4,x0=b0+L*(q+.5)/n-ww/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+ww-1e-6),lift=daisLift?daisLift[Math.floor(x0+ww/2)+(wy+1)*W]||0:0;
+    if(r.id==='nave'){const[rx,ry,rw,rh]=r.rects[0],wy=ry-1,sy=ry+rh,bays=[];let s0=-1;for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;if(x-s0>=3)bays.push([s0,x-s0]);s0=-1}
+      /* north wall: two windows in each bay between the piers (one in a short end bay), each centred in its share */
+      for(const[b0,L]of bays){const n=Math.max(1,Math.floor((L+1)/4));for(let q=0;q<n;q++){const ww=3,x0=Math.round(b0+L*(q+.5)/n-ww/2),/* on whole tiles, so neighbours never share one */i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+ww-1e-6),lift=daisLift?daisLift[Math.floor(x0+ww/2)+(wy+1)*W]||0:0;
         let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift,x:x0,y:wy,w:ww,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}
       /* south wall (cut low in the 3/4 view): a window in each bay's longest run of solid wall, seen as a glazed embrasure in the cut top, the moon casting its colours in on the floor */
       for(const[b0,L]of bays){let best=null;for(let x=b0,a=-1;x<=b0+L;x++){const g=x<b0+L&&solid[x+sy*W]===1&&!pit[x+sy*W];if(g&&a<0)a=x;if(!g&&a>=0){if(!best||x-a>best[1])best=[a,x-a];a=-1}}
-        if(!best||best[1]<4)continue;const x0=best[0]+best[1]/2-2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+4-1e-6);swins.push({x:x0,y:sy,w:4});for(let q=i0;q<i1;q++)swinAt[q+sy*W]=swins.length}}
+        if(!best||best[1]<3)continue;const n=Math.max(1,Math.floor((best[1]+1)/4));for(let q=0;q<n;q++){const x0=Math.round(best[0]+best[1]*(q+.5)/n-1.5),i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);swins.push({x:x0,y:sy,w:3});for(let q2=i0;q2<i1;q2++)swinAt[q2+sy*W]=swins.length}}}
+    if(r.id==='galW'||r.id==='galE'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;let s0=-1;for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,c=s0+L/2;s0=-1;if(L<11)continue;
+        /* the galleries: a set of three windows a tile apart in each stretch of wall */for(let q=-1;q<=1;q++){const x0=c-1.5+q*4,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;
+          decor.push({kind:'window',clear:1,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}}continue}
     for(const[rx,ry,rw]of r.rects){const wy=ry-1,ax=rx+rw/2,cand=[],runs=[];let s0=-1;
       for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
         // the run's ends are the edges you see: the room's corner, or the far edge of the fireplace / doorway / pilaster that ends it
@@ -4249,8 +4255,8 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
 const SWC=[[24,32,68],[22,40,40],[48,24,40],[38,28,60],[60,50,30]];
 function drawSWinPools(i0,i1,j0,j1){if(!swins||!swins.length)return;const u=Math.max(1,Math.round(TS/16));
   for(const d of swins){if(d.x>i1+1||d.x+d.w<i0-1||d.y<j0-1||d.y-4>j1+1)continue;
-    if(!d.pool||d.pu!==u){/* built once: the glass's colours, skewed a little by the moon's angle, fading inward, with the leads' shadows */const c=document.createElement('canvas');c.width=64*u;c.height=48*u;const g=c.getContext('2d');
-      for(let b=0;b<48;b++)for(let a=0;a<64;a++){const f=1-b/48,ga=a-b*.25;if(ga<3||ga>=61)continue;const da=ga+b*.75,db=ga-b*.75,P=10,ma=((da%P)+P)%P,mb=((db%P)+P)%P;if(ma<1.2||mb<1.2)continue;
+    if(!d.pool||d.pu!==u){/* built once: the glass's colours, skewed a little by the moon's angle, fading inward, with the leads' shadows */const PW=d.w*16,c=document.createElement('canvas');c.width=PW*u;c.height=48*u;const g=c.getContext('2d');
+      for(let b=0;b<48;b++)for(let a=0;a<64;a++){const f=1-b/48,ga=a-b*.25;if(ga<3||ga>=PW-3)continue;const da=ga+b*.75,db=ga-b*.75,P=10,ma=((da%P)+P)%P,mb=((db%P)+P)%P;if(ma<1.2||mb<1.2)continue;
         const q=SWC[(Math.floor(da/P)+Math.floor(db/P)+99)%SWC.length];g.fillStyle=`rgba(${q[0]*2|0},${q[1]*2|0},${q[2]*2|0},${(.45*f*f).toFixed(3)})`;g.fillRect(a*u,(47-b)*u,u,u)}
       d.pool=c;d.pu=u}
     const lf=daisLift?daisLift[Math.floor(d.x+2)+(d.y-1)*W]||0:0;ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(d.pool,Math.round(X(d.x)),Math.round(Y(d.y)-48*u-lf*TS));ctx.restore()}}
