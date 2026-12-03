@@ -2787,7 +2787,7 @@ function endCard(){state='end';if(flameG)flameG.gain.value=0;cartMenu(false);
   card.innerHTML=`<h1 style="color:#8a8a9a;text-shadow:none">The garden</h1><h2 style="color:#9a9aa8">Cold air through the doors. Something is still breathing out there.</h2><div class="note">End of the ground floor. The rest of the keep is not built yet.</div><div class="note" style="margin-top:14px"><a href="#" id="abandon" style="color:#8a94c8">Start over</a></div>`;
   setTimeout(()=>{const a=document.getElementById('abandon');if(a){a.onclick=e=>{e.preventDefault();e.stopPropagation();start(true)};a.addEventListener('pointerdown',e=>e.stopPropagation())}},0);setTimeout(()=>ov.classList.remove('hide'),900)}
 function cartInit(){upLoad();upApply();P.armor=P.amax;P.carry={c:0,s:0};charges=3;
-  const[x,y]=cartSpot(L1SX,L1SY,0);CART={x,y,a:0,f:0,held:false,relT:0,idleT:0,state:'ok',bank:{c:0,s:0},roll:0,work:0,unatt:0,thiefT:0,stolen:0,bank0:0,thieves:0,warned:false,wreck:null,got:{wheel:0,frame:0}};
+  /* right beside you at the start: on your right, facing north, its handles by your hand */const[x,y]=cartSpot(P.x+1.4,P.y-.3,3);CART={x,y,a:3*Math.PI/2,f:3,held:false,relT:0,idleT:0,state:'ok',bank:{c:0,s:0},roll:0,work:0,unatt:0,thiefT:0,stolen:0,bank0:0,thieves:0,warned:false,wreck:null,got:{wheel:0,frame:0}};
   P.maskParts=0;P.key=false;P.part=null;P.deaths=0;deathT=0;{const f=document.getElementById('cartFade');if(f)f.style.opacity='0'}cartMenu(false);LOOTT={};matSpots();gateInit();bossSnap()}
 // any action lets go of the handles
 function cartLetGo(){const c=CART;if(!CARTM||!c||!c.held)return;c.held=false;c.relT=t+.7;c.a=c.f*Math.PI/2;c.idleT=0;sfx('thud')}
