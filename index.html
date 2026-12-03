@@ -795,9 +795,10 @@ let chairMv=new Map();
 function chairOpen(k,from){const x=k%W,y=(k/W)|0;if(x<1||y<1||x>=W-1||y>=H-1||solid[k]||(lvl&&lvl[k]!==lvl[from])||(stair&&stair[k])||(coverOf&&coverOf[k]>=0))return false;
   for(const d of doors)for(let q=0;q<d.w;q++){const dx=d.horiz?d.x+q:d.x,dy=d.horiz?d.y:d.y+q;if(Math.abs(dx-x)<=1&&Math.abs(dy-y)<=1)return false}
   for(const n of nests)if(Math.hypot(n.fx-x-.5,n.fy-y-.5)<1.6)return false;if(typeof bfHoleIn==='function'&&bfHoleIn(x+.5,y+.5,.6))return false;return true}
-function bumpChair(k,dx,dy,hard){const j=k+dx+dy*W,up=!(fdir[k]&4),open=chairOpen(j,k),fall=up&&(open?Math.random()<(hard?.45:.25):Math.random()<.6),dirOf=dx>0?1:dx<0?3:Math.random()<.5?1:3;
-  if(!open&&!fall)return;let to=k;if(open){solid[j]=solid[k];furn[j]=FT.CHAIR;fdir[j]=fdir[k];fheat[j]=fheat[k];solid[k]=0;furn[k]=0;fdir[k]=0;fheat[k]=0;chairMv.delete(k);chairMv.set(j,{dx,dy,t:.14});to=j}
-  if(fall){fdir[to]=4|dirOf;sfx('thud');shake=Math.max(shake,.08);burst(to%W+.5,((to/W)|0)+.7,5,'#5a4a5a',2)}else if(up&&Math.random()<.3)fdir[to]=Math.floor(Math.random()*4);fieldDirty=true}
+/* running into a chair: a standing chair tips over into the space ahead (stays put if that space is blocked); a chair already on its side just gets nudged along */
+function bumpChair(k,dx,dy,hard){const j=k+dx+dy*W,up=!(fdir[k]&4),dirOf=dx>0?1:dx<0?3:Math.random()<.5?1:3;if(!chairOpen(j,k))return;
+  solid[j]=solid[k];furn[j]=FT.CHAIR;fdir[j]=fdir[k];fheat[j]=fheat[k];solid[k]=0;furn[k]=0;fdir[k]=0;fheat[k]=0;chairMv.delete(k);chairMv.set(j,{dx,dy,t:.14});
+  if(up){fdir[j]=4|dirOf;sfx('thud');shake=Math.max(shake,.08);burst(j%W+.5,((j/W)|0)+.7,5,'#5a4a5a',2)}fieldDirty=true}
 function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delete(k)}
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
@@ -1257,7 +1258,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const col=(x,y)=>{if(free(x,y)){const k=x+y*W;solid[k]=7;wallH[k]=L1R[room[k]].H}};
    const cdir=d=>{const r=Math.random();return r<.12?4|(Math.random()<.5?1:3):r<.3?Math.floor(Math.random()*4):d};const dine=(tx,ty,L,D=2)=>{if(!block(tx,ty,L,D,FT.TABLE,2))return false;for(let q=0;q<L;q++){if(Math.random()<.8)put(tx+q,ty-1,FT.CHAIR,2,cdir(2));if(Math.random()<.8)put(tx+q,ty+D,FT.CHAIR,2,cdir(0))}return true};
    const store=(x0,y0,w0,h0,n)=>{for(let q=0,tr=0;q<n&&tr<80;tr++){const w=1+Math.floor(Math.random()*3),h=1+Math.floor(Math.random()*2),x=x0+1+Math.floor(Math.random()*Math.max(1,w0-2-w)),y=y0+2+Math.floor(Math.random()*Math.max(1,h0-3-h));let ok=true;for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++)if(!free(x+a,y+b))ok=false;if(!ok)continue;for(let b=0;b<h;b++)for(let a=0;a<w;a++)Math.random()<.5?put(x+a,y+b,FT.BARREL,3):put(x+a,y+b,FT.CRATE,2);q++}};
-   const TSEC=[[80,7],[91,7],[102,7]];for(const[ty,tl]of TSEC){block(78,ty,2,tl,FT.TABLE,2);block(86,ty,2,tl,FT.TABLE,2)}for(const[ty,tl]of TSEC)for(let y=ty;y<ty+tl;y++){for(const x of[78,79,86,87])feast[x+y*W]=1;if(y===ty+1||y===ty+tl-3)for(const x of[79,87])feast[x+y*W]=2+((x*7+y*13)%3);for(const cx of[77,80,85,88])if(Math.random()<.75&&!(BOSSL&&cx===80&&GREATCOLS.some(c=>Math.abs(y-c[1]-1)<=1)))put(cx,y,FT.CHAIR,2,0)}
+   const TSEC=[[80,7],[91,7],[102,7]];for(const[ty,tl]of TSEC){block(78,ty,2,tl,FT.TABLE,2);block(86,ty,2,tl,FT.TABLE,2)}for(const[ty,tl]of TSEC)for(let y=ty;y<ty+tl;y++){for(const x of[78,79,86,87])feast[x+y*W]=1;if(y===ty+1||y===ty+tl-3)for(const x of[79,87])feast[x+y*W]=2+((x*7+y*13)%3);for(const cx of[77,80,85,88])if(Math.random()<.75&&!(BOSSL&&cx===80&&GREATCOLS.some(c=>Math.abs(y-c[1]-1)<=1)))put(cx,y,FT.CHAIR,2,cdir(cx===77||cx===85?1:3))}
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great'),gh=L1R[gi].H;for(const[x,y]of GREATCOLS){for(let b=-1;b<=2;b++)for(const xx of[x-1,x+2])if(furn[xx+(y+b)*W]===FT.CHAIR&&b>=0&&b<2){solid[xx+(y+b)*W]=0;furn[xx+(y+b)*W]=0}
      for(let b=0;b<2;b++)for(let a=0;a<2;a++){const k=x+a+(y+b)*W;solid[k]=7;furn[k]=0;feast[k]=0;wallH[k]=gh}}}
    // hand-placed pieces follow their room if the layout rules stretched the map (L1.map)
@@ -1289,10 +1290,6 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    kit('armory',(x,y,w,h)=>{for(let yy=y+1;yy<y+h-6;yy+=4)block(x+2,yy,w-6,1,FT.RACK,2);C('armory',x+1,y+h-4,3,3,FT.HEAP,2);C('armory',x+6,y+h-4,3,3,FT.HEAP,2)});/* racks and two big arms chests */
    kit('captain',(x,y,w,h)=>{block(x+w-2,y+1,1,2,FT.BED,2);C('captain',x+1,y+5,3,3,FT.TABLE,2);C('captain',x+w-4,y+h-4,3,3,FT.HEAP,2);Rg('captain',x+5,y+4)});
    kit('barracks',(x,y,w,h)=>{for(let by=y+1;by<y+h-2;by+=3){block(x+1,by,1,2,FT.BED,2);block(x+w-2,by,1,2,FT.BED,2)}Rg('barracks',x+4,y+3);C('barracks',x+4,y+h-5,3,3,FT.HEAP,2);Rg('barracks',x+4,y+8)});
-   // loose chairs left where people dropped them: any way round, some knocked over
-   for(const r of L1R){if(r.kind!=='room'||(BOSSM&&r.id==='great')||/^(balcony|towerW|towerE)$/.test(r.id))continue;const want=r.id==='great'||r.id==='hub'?5:2+Math.floor(Math.random()*3);
-     for(let q=0,tr=0;q<want&&tr<120;tr++){const[rx,ry,rw,rh]=r.rects[Math.floor(Math.random()*r.rects.length)],x=rx+1+Math.floor(Math.random()*Math.max(1,rw-2)),y=ry+1+Math.floor(Math.random()*Math.max(1,rh-2));let ok=true;for(let b=-2;b<=2&&ok;b++)for(let a=-2;a<=2;a++)if(solid[x+a+(y+b)*W]){ok=false;break}
-       if(ok&&put(x,y,FT.CHAIR,2,Math.random()<.25?4|(Math.random()<.5?1:3):Math.floor(Math.random()*4)))q++}}
    placeSupports(L1R,room,[[SCX,SCY],[L1SX,L1SY]]);
    // the boss hall's four columns stand in the table lines (laid with the furniture); the middle chandeliers' ropes come down the west pair
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great');for(const[x,y]of GREATCOLS){const n=L1C.length,h=wallH[x+y*W];L1C.push({x,y,s:2,h,st:'fluted',r:gi,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<2;b++)for(let a=0;a<2;a++)colAt[x+a+(y+b)*W]=n}}
