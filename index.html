@@ -1567,7 +1567,7 @@ function fjQueue(){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const q=draw.d
 // just before the walls of its own row: walls of earlier rows (behind it) end up under it, walls of its row and later (in front of it) cover it.
 // A point inside a wall tile is on that wall's south face, so it counts as standing in front of it. Queue things with depthQueue([[x,y,drawFn],...]).
 function depthRow(x,y){const i=Math.floor(x),j=Math.floor(y);if(i>=0&&i<W&&j>=0&&j<H){const v=solid[i+j*W];if(v===1||v===4||v===6||v===7||v===8||v===12)return j+1}return j}
-function depthQueue(list){const q=draw.dq||(draw.dq=[]);q.length=0;for(const[x,y,f]of list)q.push([depthRow(x,y),f,x,y]);draw.dqLay=[];draw.gLay=[]}
+function depthQueue(list){const q=draw.dq||(draw.dq=[]);q.length=0;for(const[x,y,f]of list)q.push([depthRow(x,y),f,x,y]);draw.dqLay=[];draw.gLay=[];draw.pLay=[]}
 // SPILL RULE: in this view a thing is hidden only by what stands in front of its own body (same columns). A sprite is wider than its body (a flame's tongues),
 // so after the wall pass each queued thing is laid again everywhere except over occluders in front of it that also cover its body: a wall run reaching
 // across its column, or a stair flight's masonry it stands behind. Tongues beside a pier or a flight's edge stay in front; a flame behind a wall stays hidden.
@@ -3842,20 +3842,22 @@ let wallMain=null;
 let wallLay=null;function wTarget(i,j){if(!wallMain)return;ctx=(j>P.y-.2&&Math.abs(i+.5-P.x)<5.5)?wallLay:wallMain;if(ctx===wallLay&&draw.dqLay)draw.dqLay.push([i,j])}
 function beginWallLayer(){// walls go to their own layer so a soft see-through hole can be cut around the player
   if(!draw.wl){draw.wl=document.createElement('canvas');draw.wlx=draw.wl.getContext('2d')}const L=draw.wl;if(L.width!==cv.width||L.height!==cv.height){L.width=cv.width;L.height=cv.height}
-  const lx2=draw.wlx;lx2.setTransform(1,0,0,1,0,0);lx2.clearRect(0,0,L.width,L.height);lx2.setTransform(ctx.getTransform());lx2.imageSmoothingEnabled=false;wallMain=ctx;wallLay=lx2}
+  const lx2=draw.wlx;lx2.setTransform(1,0,0,1,0,0);lx2.clearRect(0,0,L.width,L.height);lx2.setTransform(ctx.getTransform());lx2.imageSmoothingEnabled=false;if(gard){for(const k of['pm','pt']){if(!draw[k]){draw[k]=document.createElement('canvas');draw[k+'x']=draw[k].getContext('2d')}const c=draw[k],g=draw[k+'x'];if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,c.width,c.height);g.setTransform(ctx.getTransform());g.imageSmoothingEnabled=false}}draw.pmOn=0;wallMain=ctx;wallLay=lx2}
 function endWallLayer(){if(!wallMain)return;const lx2=wallLay;ctx=wallMain;wallMain=null;
   // is the player standing behind a wall face?
   let occ=0;const pi=Math.floor(P.x);for(let j=Math.floor(P.y);j<=Math.floor(P.y)+9&&j<H;j++)for(let i=pi-1;i<=pi+1;i++){if(i<0||i>=W)continue;const v=solid[i+j*W];if(!(v===1||v===6||v===8)||(ghost&&ghost[i+j*W]))continue;// side walls (north-south runs) only count when you're in their column, i.e. walking through their doorway
     if(i!==pi&&!(isWall(i-1,j)||isWall(i+1,j)||solid[i-1+j*W]===8||solid[i+1+j*W]===8))continue;const h=wallH[i+j*W]||1.5,yb=j+1;if(P.y>=yb-h-1.2&&P.y<=yb-.15&&Math.abs(P.x-(i+.5))<1.4){occ=1;break}}
   if(!occ)for(const d of doors){if(!d.horiz||d.st==='front')continue;const h=wallH[(d.x-1)+d.y*W]||3,yb=d.y+1;if(Math.abs(P.x-(d.x+(d.w||4)/2))<(d.w||4)/2+.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
   if(!occ)for(const cl of closets){const r=cl.y0+3,h=wallH[cl.a+r*W]||3,yb=r+1;if(Math.abs(P.x-(cl.a+2))<1.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
-  if(!occ&&gard)occ=gardenOcc();
+  const occW=occ;if(!occ&&gard)occ=gardenOcc();
   draw.occA=(draw.occA||0)+((occ?1:0)-(draw.occA||0))*.2;draw.hole=null;
   if(draw.occA>.02){lx2.save();const u=Math.max(1,Math.round(TS/16)),cx=X(P.x),cy=Y(P.y)-TS*.7,R0=TS*3.8*(.6+.4*draw.occA);draw.hole={x:cx,y:cy,r:R0*.8};
     if(!draw.dpats){draw.dpats=[.25,.5,.75].map(d=>{const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle='#000';for(let q=0;q<16;q++)if(BAY[q]<d*16)g.fillRect(q%4,q>>2,1,1);return c})}
     // ordered-dither hole: the stone thins out in a pixel pattern instead of vanishing
-    lx2.globalCompositeOperation='destination-out';const pats=draw.dpats.map(c=>{const p=lx2.createPattern(c,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,0,0]))}catch(e){}return p});
-    for(const[f,pi]of[[.95,0],[.78,1],[.58,2]]){lx2.fillStyle=pats[pi];lx2.beginPath();lx2.arc(cx,cy,R0*f,0,6.283);lx2.fill()}
+    const pOnly=gard&&!occW&&draw.ptx,hx=pOnly?draw.ptx:lx2;// outdoors the hole opens only through the trees and stones you're behind (their silhouettes), never the grass
+    hx.globalCompositeOperation=pOnly?'source-over':'destination-out';const pats=draw.dpats.map(c=>{const p=lx2.createPattern(c,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,0,0]))}catch(e){}return p});
+    for(const[f,pi]of[[.95,0],[.78,1],[.58,2]]){hx.fillStyle=pats[pi];hx.beginPath();hx.arc(cx,cy,R0*f,0,6.283);hx.fill()}
+    if(pOnly){hx.save();hx.setTransform(1,0,0,1,0,0);hx.globalCompositeOperation='destination-in';hx.drawImage(draw.pm,0,0);hx.restore();lx2.save();lx2.setTransform(1,0,0,1,0,0);lx2.globalCompositeOperation='destination-out';lx2.drawImage(draw.pt,0,0);lx2.restore()}
     lx2.globalCompositeOperation='source-over';{const sv=ctx;ctx=lx2;const e1=u,pj=Math.floor(P.y),pi2=Math.floor(P.x);
       for(let j=Math.max(0,pj-1);j<=pj+10&&j<H;j++)for(let i=pi2-6;i<=pi2+6;i++){if(i<0||i>=W)continue;const k=i+j*W,v=solid[k];if(!(v===1||v===6||v===8))continue;if(!(j>P.y-.2&&Math.abs(i+.5-P.x)<5.5))continue;if(isWall(i,j-1)||(doorMask&&doorMask[k-W]&&solid[k-W])||(ghost&&ghost[k]))continue;
         const h=wallH[k]||1.5,x=X(i),top=Y(j)+TS-TS-h*TS,face=!isWall(i,j+1);ctx.fillStyle='#262d68';ctx.fillRect(x,top,TS,e1);if(face){ctx.fillStyle='#0b0e26';ctx.fillRect(x,top+TS-e1,TS,e1)}const B=shadeAt(i+.5,j+1.3),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x,top,TS,e1);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e1,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e1,top,e1,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${(al*.8).toFixed(3)})`;ctx.fillRect(x,top+TS-e1,TS,e1)}}}
@@ -4512,14 +4514,14 @@ function gGrassSpr(){if(GRS)return GRS;const tint=(c,col)=>{const d=document.cre
 function gTone(i,j){const G=gard,k=i+j*W;if(G.tf!==draw.fn){G.tf=draw.fn;G.tk=G.tk||new Int32Array(N);G.td=G.td||new Float32Array(N*3);if(!G.sv){G.sv=new Float32Array(N).fill(-1)}const n=performance.now();G.dtf=Math.min(.1,(n-(G.tn||n))/1000);G.tn=n}if(G.tk[k]===draw.fn)return k;G.tk[k]=draw.fn;
   const x=i+.5,y=j+.5,v=wallLight(x,y,.3),tg=sightClr(P.x,P.y,x,y)?1:0;let sv=G.sv[k];sv=sv<0?tg:sv+(tg-sv)*Math.min(1,G.dtf*5);G.sv[k]=sv;/* line of sight eases in and out: a blade crossing a column's shadow doesn't flick */const b=Math.max(0,MOON_B+(v[0]-MOON_B)*sv-G.sh[k]*.17+(G.hl?G.hl[k]:0)),w=Math.min(.42,v[1])*sv;G.td[k*3]=(1-b)*.88;G.td[k*3+1]=w;G.td[k*3+2]=.6*Math.max(0,1-w*4)*(1-(1-b)*.6);return k}
 // things in front of the player (south of him and over his sprite) go on the see-through layer, the rest under him
-function gTarget(x0,x1,ytop,yb){if(!wallMain)return;const front=yb>P.y&&x1>P.x-.75&&x0<P.x+.75&&ytop<P.y+.1&&yb>P.y-1.8;ctx=front?wallLay:wallMain;if(front)(draw.gLay||(draw.gLay=[])).push([X(x0),Y(ytop),(x1-x0)*TS,(yb-ytop)*TS,Math.floor(yb)])}
+function gTarget(x0,x1,ytop,yb,prop){if(!wallMain)return;const front=yb>P.y&&x1>P.x-.75&&x0<P.x+.75&&ytop<P.y+.1&&yb>P.y-1.8;ctx=front?wallLay:wallMain;draw.pmOn=front&&!!prop;if(front){(draw.gLay||(draw.gLay=[])).push([X(x0),Y(ytop),(x1-x0)*TS,(yb-ytop)*TS,Math.floor(yb)]);if(prop){const hx0=prop.length?prop[0]:x0,hx1=prop.length?prop[1]:x1;(draw.pLay||(draw.pLay=[])).push([X(hx0),Y(ytop),(hx1-hx0)*TS,(yb-ytop)*TS])}}}
 function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold,noWarm){// an art-px sprite at u px per art px, lit like every prop: propTone at its foot and at its top
   const u=Math.max(1,Math.round(TS/16));let b=gBlit.b,bw=gBlit.bw;if(!b){b=gBlit.b=document.createElement('canvas');bw=gBlit.bw=document.createElement('canvas')}if(b.width<sw||b.height<sh){b.width=bw.width=Math.max(b.width,sw);b.height=bw.height=Math.max(b.height,sh)}
   const g=b.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,b.width,b.height);g.drawImage(src,0,0);
   const seen=faceSeen(wx,Math.floor(wy)),A=propTone(wx,wy,z0,cold,seen),Bt=propTone(wx,wy,z1,cold,seen),grad=(i,a0)=>{const gr=g.createLinearGradient(0,sh,0,0);gr.addColorStop(0,A[i]||a0);gr.addColorStop(1,Bt[i]||a0);return gr};
   g.globalCompositeOperation='source-atop';if(A[0]||Bt[0]){g.fillStyle=grad(0,'rgba(60,80,190,0)');g.fillRect(0,0,sw,sh)}g.fillStyle=grad(1,'rgba(0,1,6,0)');g.fillRect(0,0,sw,sh);
   if(!noWarm&&(A[2]||Bt[2])){const w=bw.getContext('2d');w.setTransform(1,0,0,1,0,0);w.globalCompositeOperation='source-over';w.clearRect(0,0,bw.width,bw.height);w.drawImage(src,0,0);w.globalCompositeOperation='source-in';const gr=w.createLinearGradient(0,sh,0,0);gr.addColorStop(0,A[2]||'rgba(255,150,70,0)');gr.addColorStop(1,Bt[2]||'rgba(255,150,70,0)');w.fillStyle=gr;w.fillRect(0,0,sw,sh);g.globalCompositeOperation='lighter';g.drawImage(bw,0,0)}
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)}
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u);if(draw.pmOn&&ctx===wallLay&&draw.pmx)draw.pmx.drawImage(src,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)}
 function gProp(src,sw,sh,dx,dy,wx,wy,z1,cold,rimZ,rs,noWarm,mk){const u=Math.max(1,Math.round(TS/16));gBlit(src,sw,sh,dx,dy,wx,wy,0,z1,cold,noWarm);
   rimLight(wx,wy+.3,rimZ,dx,dy,sw*u,sh*u,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(rs||src,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)},{seen:faceSeen(wx,Math.floor(wy)),mask:mk&&(()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(mk,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)})})}
 // the moss beards on a tree's low boughs: drawn each frame so they stream with the wind (leaning downwind, a slow sway, a flutter at the tips)
@@ -4532,7 +4534,7 @@ function gDrawBeards(T,A,dx,dy,wx){const hm=A.hm||[];if(!hm.length&&!(A.lv&&A.lv
   gBlit(mc,A.W0,A.H0,dx,dy,wx,T.y+1.6,0,A.tH/16,false)}
 function gDrawTree(T,S){const A=gTreeArt(T),u=Math.max(1,Math.round(TS/16)),wx=T.x+.5,wy=T.y+.5,dx=X(wx)-A.ax*u,dy=Y(wy)-A.ay*u;
   if(S){gTarget(T.x-5,T.x+6,T.y+S.r-2,T.y+S.r+1);gProp(S.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,S.rc);gTreeFlame(T,A,dx,dy,u,S.lm);return}
-  gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc);gTreeFlame(T,A,dx,dy,u);gDrawBeards(T,A,dx,dy,wx)}
+  gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2,[T.x-1.4,T.x+2.4]);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc);gTreeFlame(T,A,dx,dy,u);gDrawBeards(T,A,dx,dy,wx)}
 // the torch lights the side of the trunk that faces it (west face, east face, the face toward you), falling off with distance
 function gTreeFlame(T,A,dx,dy,u,lm){lm=lm||A.lm;if(!lm||LX<-100)return;const ddx=LX-(T.x+.5),ddy=LY-(T.y+.5),d=Math.hypot(ddx,ddy)||1;if(d>6)return;
   // only what the flame can reach: the facing side of the trunk, the roots and boughs near it, fading over a few tiles round the flame
@@ -4540,9 +4542,9 @@ function gTreeFlame(T,A,dx,dy,u,lm){lm=lm||A.lm;if(!lm||LX<-100)return;const ddx
   const Wt=[Math.max(0,-ddx/d),Math.max(0,ddx/d),Math.max(0,ddy/d)];for(let i=0;i<3;i++)if(Wt[i]>.03){g.globalAlpha=Math.min(1,.15+Wt[i]);g.drawImage(lm[i],0,0)}
   g.globalAlpha=1;g.globalCompositeOperation='destination-in';const fx=(X(LX)-dx)/u,fy=(Y(LY)-dy)/u-14,gr=g.createRadialGradient(fx,fy,0,fx,fy,36);const fl=(.9+Math.random()*.1)*Math.max(0,1-d/6);gr.addColorStop(0,`rgba(0,0,0,${(.32*fl).toFixed(3)})`);gr.addColorStop(.45,`rgba(0,0,0,${(.12*fl).toFixed(3)})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,A.W0,A.H0);
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,A.W0,A.H0,Math.round(dx),Math.round(dy),A.W0*u,A.H0*u);ctx.restore()}/* bark already cold-toned: the outdoor cold cast would flood it flat */
-function gDrawStatue(S){const A=gStatueArt(S),u=Math.max(1,Math.round(TS/16)),wx=S.x+S.w/2,wy=S.y+S.h,dx=X(wx)-A.W0/2*u,dy=Y(wy)-A.H0*u;gTarget(S.x,S.x+S.w,wy-A.H0/16,wy);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16-S.h,false,1.2)}
-function gDrawRock(Rk){const A=gRockArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,false,.6)}
-function gDrawBush(Bu){const A=gBushArt(Bu),u=Math.max(1,Math.round(TS/16)),wx=Bu.x+Bu.w/2,wy=Bu.y+.95,w=windAt(wx,wy),fr=A.fr[Math.floor(t*(2.5+3.5*Math.abs(w))+Bu.sd%9)%3],dx=X(wx)-A.W0/2*u+Math.round((w-.36)*1.2)*u,dy=Y(wy)-A.H0*u+u;gTarget(Bu.x,Bu.x+Bu.w,wy-A.H0/16,wy);gProp(fr,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16,false,.5)}
+function gDrawStatue(S){const A=gStatueArt(S),u=Math.max(1,Math.round(TS/16)),wx=S.x+S.w/2,wy=S.y+S.h,dx=X(wx)-A.W0/2*u,dy=Y(wy)-A.H0*u;gTarget(S.x,S.x+S.w,wy-A.H0/16,wy,1);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16-S.h,false,1.2)}
+function gDrawRock(Rk){const A=gRockArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy,1);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,false,.6)}
+function gDrawBush(Bu){const A=gBushArt(Bu),u=Math.max(1,Math.round(TS/16)),wx=Bu.x+Bu.w/2,wy=Bu.y+.95,w=windAt(wx,wy),fr=A.fr[Math.floor(t*(2.5+3.5*Math.abs(w))+Bu.sd%9)%3],dx=X(wx)-A.W0/2*u+Math.round((w-.36)*1.2)*u,dy=Y(wy)-A.H0*u+u;gTarget(Bu.x,Bu.x+Bu.w,wy-A.H0/16,wy,1);gProp(fr,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16,false,.5)}
 // how the grass leans: the wind, pushed aside where you or a bug stand, and where you've just walked (it springs back)
 function gBend(x,y){let b=windAt(x,y)*1.05;for(const D of gard.deer||[]){const ex=x-D.x;if(Math.abs(ex)>1.2)continue;const d5=Math.hypot(ex,(y-D.y)*1.6);if(d5<1)b+=Math.sign(ex||1)*(1-d5)*3.6}const dx=x-P.x,dy=(y-P.y)*1.4,d=Math.hypot(dx,dy);if(d<1.15)b+=Math.sign(dx||1)*(1.15-d)*4.2;
   for(const q of gard.trail){const ex=x-q.x,d2=Math.hypot(ex,(y-q.y)*1.4);if(d2<.85)b+=Math.sign(ex||1)*(.85-d2)*2.6*(1-q.a/1.6)}
