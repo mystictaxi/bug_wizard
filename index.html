@@ -1080,8 +1080,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
 // house. Nothing goes on a wall a column stands in front of (3/4 view), above a stair or raised floor, or on a wall too low to read.
 // Gargoyles (design bible: Gargoyles): relief height maps in art px, x across from the centre, z up from the corbel's top. 'a' a dome (x,z,rx,rz,height),
 // 'c' a deep hollow cut into it (mouth, eyes: dark), 's' a shallow scoop, 't' a tooth or tongue standing proud, 'h' a tapering tube (x1,z1,x2,z2,r,height).
-// m: the mouth, where a dripping one lets its water fall. k: scale (art px a unit; figures 1.05). f: a face only, a big mask carved straight into the wall (no body,
-// no corbel). Crouching figures and screaming masks, after old churches: grinning, screaming, beasts, hooded, hiding.
+// m: the mouth, where a dripping one lets its water fall. k: scale (art px a unit; figures 1.05). f: a face only, a big mask on the corbel in place of a body. Crouching figures and screaming masks, after old churches: grinning, screaming, beasts, hooded, hiding.
 // the ornament line: the height (art px up the wall) of the peaks of the niches' heads and the gargoyles' frames, so pieces on one wall line up
 const wallPeak=h=>Math.min(66,Math.floor(h*16)-8);
 // the crouching figures: hunched and bony, after old church gargoyles. A narrow ribbed body between high knees, clawed feet gripping the corbel's
@@ -1105,16 +1104,20 @@ const GARG=[
     ['t',-1.4,15.1,.35,.5,7],['t',0,15.1,.35,.5,7],['t',1.4,15.1,.35,.5,7]]},
   {m:[0,15],s:[...GBODY(),['a',0,18,4.4,3.8,9],['h',0,20.6,0,24.4,.8,7],['h',-2,20.4,-2.8,23.4,.6,6.6],['h',2,20.4,2.8,23.4,.6,6.6],['h',-4,19,-1,18.6,.8,10],['h',4,19,1,18.6,.8,10],
     ['c',-2.2,18.4,.6,.6,4],['c',2.2,18.4,.6,.6,4],['c',0,16.2,3.4,1.6,8],...[-2.6,-1.3,0,1.3,2.6].map(x=>['t',x,17.2,.35,.8,8.4]),...[-2,-.7,.7,2].map(x=>['t',x,15.1,.35,.8,8.4])]},
-  // the masks
-  {f:1,k:1.4,m:[0,5],s:[['a',0,13,6.6,9,8.5],['a',0,6,4.8,4.6,8.5],['a',0,19,4.6,3,9],['a',-4.4,10.4,2.4,3,10],['a',4.4,10.4,2.4,3,10],['a',-2.8,17.4,2.8,1.3,11],['a',2.8,17.4,2.8,1.3,11],
-    ['s',0,20.2,3,.5,1.6],['s',0,21.6,2.4,.4,1.2],['c',-2.7,15.3,1.7,2,6],['c',2.7,15.3,1.7,2,6],['a',0,13,1.3,2.4,11.5],['c',-.7,11,.5,.4,3],['c',.7,11,.5,.4,3],['c',0,6.6,2.8,4.6,10],['s',-4,6,.4,2,2],['s',4,6,.4,2,2]]},
-  {f:1,k:1.4,m:[0,6],s:[['a',0,13,6.2,9,8.5],['a',0,6.5,4.4,4.4,8.5],['a',-2.5,17.4,2.5,1.2,11],['a',2.5,17.4,2.5,1.2,11],['c',-2.4,15.4,1.5,1.8,6],['c',2.4,15.4,1.5,1.8,6],['a',0,13,1.2,2.2,11],
-    ['c',0,7.6,2.4,4.2,9.5],['a',-7,10.5,2.6,5.6,10.5],['a',7,10.5,2.6,5.6,10.5],['s',-6.3,12,.35,3.4,2],['s',-7.6,12,.35,3.4,2],['s',6.3,12,.35,3.4,2],['s',7.6,12,.35,3.4,2],
-    ['h',-7,4,-8,1,1.8,9],['h',7,4,8,1,1.8,9]]},
-  {f:1,k:1.4,m:[0,3],s:[['a',0,12.5,7.4,8.6,8.5],['a',0,6.5,5.4,4,8.5],['a',-2.9,15.6,2.1,1.9,11.5],['a',2.9,15.6,2.1,1.9,11.5],['c',-2.9,15.4,.8,.8,4],['c',2.9,15.4,.8,.8,4],['a',-3,18,2.6,1,11],['a',3,18,2.6,1,11],
-    ['s',0,20,4,.5,1.6],['a',0,12.4,1.6,2,11],['c',0,8.6,5,1.7,7],['t',0,6,1.8,3.6,10.5],['s',0,5.6,.25,2.4,1.5]]},
-  {f:1,k:1.4,m:[0,6.5],s:[['a',0,12.5,7.8,8,8.5],['a',-6.6,18.4,1.8,3,7],['a',6.6,18.4,1.8,3,7],['a',0,9.8,4.2,3.6,11],['a',0,12,2.2,1.3,12],['c',-3,15.2,1.3,1,5],['c',3,15.2,1.3,1,5],
-    ['h',-5.4,17.6,-.8,16,1.2,10.5],['h',5.4,17.6,.8,16,1.2,10.5],['s',0,18.6,.4,1.6,2],['c',0,6.8,4.4,2.2,8],['t',-2.6,8.2,.6,1.5,10],['t',2.6,8.2,.6,1.5,10],['t',-2,5,.6,1.2,9],['t',2,5,.6,1.2,9],['s',-6,8,.5,3,2],['s',6,8,.5,3,2]]}];
+  // the masks: big faces on a corbel, the same size as the figures; scowling brows slanting down to the nose, sunken eyes, snarling fanged mouths
+  {f:1,k:1.2,m:[0,5.5],s:[['a',0,13,6.4,9,8.5],['a',0,6.2,4.6,4.4,8.5],['a',-4.2,10.2,2.2,2.8,10],['a',4.2,10.2,2.2,2.8,10],['h',-5.4,19,-.8,16.2,1.4,11.4],['h',5.4,19,.8,16.2,1.4,11.4],
+    ['s',0,19.6,.4,2,1.6],['s',-1.6,20.4,.3,1.4,1.2],['s',1.6,20.4,.3,1.4,1.2],['c',-2.6,15,1.5,1.1,6],['c',2.6,15,1.5,1.1,6],['a',0,12.4,1.5,2.6,11.5],['s',-1.6,10.8,.4,1.8,1.6],['s',1.6,10.8,.4,1.8,1.6],
+    ['c',0,6.4,3.2,3.4,10],...[-2,-.7,.7,2].map(x=>['t',x,9.2,.45,.9,10]),['t',-2.2,4.4,.5,1.2,10],['t',2.2,4.4,.5,1.2,10],['t',-.7,3.8,.4,.8,9.5],['t',.7,3.8,.4,.8,9.5]]},
+  {f:1,k:1.2,m:[0,6],s:[['a',0,13,6,9,8.5],['a',0,6.5,4.2,4.2,8.5],['h',-5,19,-.7,16.4,1.3,11.2],['h',5,19,.7,16.4,1.3,11.2],['s',0,19.6,.4,2,1.6],['c',-2.3,15.2,1.3,1,6],['c',2.3,15.2,1.3,1,6],['a',0,12.6,1.2,2.4,11],
+    ['c',0,7.4,2.4,3.6,9.5],['t',-1.5,10.2,.45,1,10],['t',1.5,10.2,.45,1,10],['t',-1.2,4.6,.4,1,9.5],['t',1.2,4.6,.4,1,9.5],['a',-6.8,11,2.4,5.6,10.5],['a',6.8,11,2.4,5.6,10.5],
+    ...[-7.8,-6.8,-5.8].map(x=>['h',x,13,x+.6,17.6,.5,10.8]),...[5.8,6.8,7.8].map(x=>['h',x,13,x-.6,17.6,.5,10.8]),['s',-6.3,10,.3,3,1.4],['s',-7.3,10,.3,3,1.4],['s',6.3,10,.3,3,1.4],['s',7.3,10,.3,3,1.4]]},
+  {f:1,k:1.2,m:[0,5.5],s:[['h',-4.6,18,-7.4,23.6,1.5,7],['h',4.6,18,7.4,23.6,1.5,7],['h',-7.4,23.6,-6.2,26,.8,6.4],['h',7.4,23.6,6.2,26,.8,6.4],['a',0,12.6,6.8,8.6,8.5],['a',0,5.8,5.2,3.6,8.5],
+    ['h',-5.6,18.6,-.6,15.6,1.4,11.6],['h',5.6,18.6,.6,15.6,1.4,11.6],['s',0,19,.5,2.4,1.8],['s',-2,20.2,.3,1.6,1.3],['s',2,20.2,.3,1.6,1.3],['c',-2.7,14.6,1.4,.9,6],['c',2.7,14.6,1.4,.9,6],
+    ['a',0,11.6,2.2,2.2,11.6],['s',-1.2,13.2,.3,1,1.4],['s',1.2,13.2,.3,1,1.4],['c',-.8,10.6,.5,.4,3],['c',.8,10.6,.5,.4,3],['c',0,6.4,4.4,2,8],['t',-3,7.6,.55,1.6,10.5],['t',3,7.6,.55,1.6,10.5],
+    ...[-1.6,-.5,.5,1.6].map(x=>['t',x,7.8,.4,.7,9.6]),['t',-2.2,4.8,.5,1.3,10],['t',2.2,4.8,.5,1.3,10]]},
+  {f:1,k:1.2,m:[0,6.5],s:[['a',0,12.5,7.6,8,8.5],['h',-6,17.4,-7.6,21.6,1.1,7],['h',6,17.4,7.6,21.6,1.1,7],['a',0,9.8,4.2,3.6,11],['a',0,12,2.2,1.3,12],['s',-1.2,12.8,.3,1.4,1.6],['s',1.2,12.8,.3,1.4,1.6],
+    ['c',-3,15.2,1.3,.8,5],['c',3,15.2,1.3,.8,5],['h',-5.6,17.8,-.8,15.6,1.3,11],['h',5.6,17.8,.8,15.6,1.3,11],['s',0,18.6,.4,1.8,2],['c',0,6.8,4.4,2.2,8],['t',-2.6,8.2,.6,1.6,10.4],['t',2.6,8.2,.6,1.6,10.4],
+    ['t',-2,5,.6,1.3,9.6],['t',2,5,.6,1.3,9.6],['s',-6,8,.5,3,2],['s',6,8,.5,3,2]]}];
 function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:2,tapestry:2,painting:3,shield:2,niche:2,gargoyle:2};
   const kinds=r=>r.kind==='hall'?['niche','sconce','banner']:r.wing==='guard'?['shield','niche','sconce','banner']:r.wing==='chapel'?['tapestry','niche','painting','sconce']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting','sconce']:['painting','niche','sconce'];
   const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
@@ -1151,11 +1154,14 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];s
         const v=(g*7+r.i*3)%4,d={kind,clear:kind==='window'?1:0,/* every plain window: the same clear glass, unbroken */x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
         for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}
       // then the stretches left over: any 3.5+ tiles of bare wall between a piece and the next piece or the run's end gets a gargoyle on a corbel, centred
-      // (each a different face, picked from GARG by position; some drip water from the mouth, see the drip spots)
-      for(const u of runs){const ps=decor.filter(d=>d.y===wy&&d.room===r.i&&d.x>=u.a-1e-6&&d.x+d.w<=u.b+1e-6).sort((p,q)=>p.x-q.x),E=[u.a,...ps.flatMap(d=>[d.x,d.x+d.w]),u.b];
-        for(let i=0;i+1<E.length;i+=2){const fa=E[i],fb=E[i+1];if(fb-fa<3.5)continue;const c=(fa+fb)/2,x0=c-1,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+2-1e-6);let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;
-          const hv=Math.round(c*13)+r.i*7+wy*3,v=hv%(GARG.length*2),G=GARG[v%GARG.length],fl=v>=GARG.length?-1:1,h=wallH[i0+wy*W],K=G.k||1.05,gz=wallPeak(h)-(G.f?33:34);// its frame's peak at the wall's ornament line, level with the niches
-          const d={kind:'gargoyle',x:x0,y:wy,w:2,h,rot:r.rot||0,cl:CLOTH.rim,wing:r.wing,v,lit:false,room:r.i,gz,drip:(Math.round(c*5)+r.i*3+wy)%5<2,mx:16+fl*G.m[0]*K,mz:gz+G.m[1]*K};for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}}}}}
+      // Taken outside in along the wall, they go in pairs: two faces or two figures, the same design, mirrored to face each other; the
+      // pairs alternate faces and figures outward from the axis. A pair drips or stays dry together (see the drip spots)
+      const gsp=[];for(const u of runs){const ps=decor.filter(d=>d.y===wy&&d.room===r.i&&d.x>=u.a-1e-6&&d.x+d.w<=u.b+1e-6).sort((p,q)=>p.x-q.x),E=[u.a,...ps.flatMap(d=>[d.x,d.x+d.w]),u.b];
+        for(let i=0;i+1<E.length;i+=2){const fa=E[i],fb=E[i+1];if(fb-fa<3.5)continue;const c=(fa+fb)/2,x0=c-1,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+2-1e-6);let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;gsp.push({c,x0,i0,i1});for(let q=i0;q<i1;q++)decoOf[q+wy*W]=-2}}
+      gsp.sort((a,b)=>a.c-b.c);const NF=GARG.filter(G=>!G.f).length,NM=GARG.length-NF,np=Math.ceil(gsp.length/2);
+      gsp.forEach((o,k)=>{const{c,x0,i0,i1}=o,g=np-1-Math.min(k,gsp.length-1-k),left=k<gsp.length/2-.25,/* paired outside in by order along the wall: g counts out from the middle */face=(g+r.i+wy)%2===1,gi=face?NF+(r.i*3+g)%NM:(r.i*5+g*2)%NF,
+          v=gi+(left?0:GARG.length),G=GARG[gi],fl=left?1:-1,h=wallH[i0+wy*W],K=G.k||1.05,gz=wallPeak(h)-34;// its frame's peak at the wall's ornament line, level with the niches
+        const d={kind:'gargoyle',x:x0,y:wy,w:2,h,rot:r.rot||0,cl:CLOTH.rim,wing:r.wing,v,lit:false,room:r.i,gz,drip:(g*3+r.i+wy)%5<2,mx:16+fl*G.m[0]*K,mz:gz+G.m[1]*K};for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)})}}}
 // Wall pieces are painted once, in their own colours, into a cached image and aged there (grime, drip stains, dust, chips); each frame the cache
 // is laid on the wall tinted like the wall: greyed and pulled to the wall's dark blue in the dark, its own colours coming back only in firelight.
 // So nothing stands out from the stone it hangs on. Drawn whole once its last wall tile (i, d.y) is drawn, clipped to the face it hangs on.
@@ -1262,7 +1268,7 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     // trefoil finial, a sill, and a scroll curling out at each foot. Art px from the centre and the corbel's top; grid z is offset by ZO
     const addG=(x,z,r,h)=>{for(let gz2=Math.max(0,Math.floor(z+ZO-r));gz2<=Math.min(GH-1,Math.ceil(z+ZO+r));gz2++)for(let gx=Math.max(0,Math.floor(x+24-r));gx<=Math.min(GW-1,Math.ceil(x+24+r));gx++){
       const dx=(gx-24+.5-x)/r,dz=(gz2-ZO+.5-z)/r,r2=dx*dx+dz*dz;if(r2<1){const v=h*Math.sqrt(1-r2),i=gx+gz2*GW;if(v>Hm[i]&&Km[i]!==2&&Km[i]!==3){Hm[i]=v;Km[i]=1}}}};
-    const hw=12.5,zb=G.f?-1:-10,ap=Math.min(G.f?33:34,GH-ZO-4),zs=ap-hw*1.48;{
+    const hw=12.5,zb=-10,ap=Math.min(34,GH-ZO-4),zs=ap-hw*1.48;{
       const path=(off,r,h,crk)=>{for(const sd of[-1,1]){const w=hw-off;for(let z=zb;z<=zs;z+=.5)addG(sd*w,z,r,h);
           const R0=w*1.6,c0=-sd*w*.6;let last=-9;for(let th=0;;th+=.02){const x=c0+sd*R0*Math.cos(th),z=zs+R0*Math.sin(th);if(sd*x<=0)break;addG(x,z,r,h);
             if(crk&&th-last>.2&&z>zs+1&&sd*x>1.5){last=th;const nx=Math.cos(th),nz=Math.sin(th);addG(x+sd*nx*1.9,z+nz*1.9,1.3,h*.95);addG(x+sd*nx*2.9,z+nz*2.4,.8,h*.7)}}}};
@@ -1273,14 +1279,14 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     // the corbel it crouches on: its top seen from above, a front face, a cove under it
     // carved from the wall itself: no colour of its own, only light and shade laid over the wall's stone (its colour, joints and lighting show through)
     const O=m=>m<1?`rgba(0,0,8,${((1-m)*.95).toFixed(3)})`:`rgba(120,136,224,${Math.min(.6,(m-1)*.9).toFixed(3)})`;
-    if(!G.f){const c2=Math.round(7.5*K/1.05),cw=c2*2;R(cX-c2,gz-2,cw,2,O(1.3));R(cX-c2,gz-1,cw,1,O(1.5));R(cX-c2,gz-6,cw,4,O(.85));R(cX-c2,gz-6,1,4,O(lx?.6:1.1));R(cX+c2-1,gz-6,1,4,O(lx?1.1:.6));
+    {const c2=7,cw=c2*2;// the corbel (figures crouch on it; a face sits on it)R(cX-c2,gz-2,cw,2,O(1.3));R(cX-c2,gz-1,cw,1,O(1.5));R(cX-c2,gz-6,cw,4,O(.85));R(cX-c2,gz-6,1,4,O(lx?.6:1.1));R(cX+c2-1,gz-6,1,4,O(lx?1.1:.6));
     R(cX-c2+2,gz-8,cw-4,2,O(.6));R(cX-c2+4,gz-9,cw-8,1,O(.45));R(cX-c2,gz-7,cw,1,O(.5));
     for(let q=0;q<cw;q++)RS(cX-c2-1+q+sx*2,gz-10-(q%3===0?1:0),1,1,'rgba(0,0,8,.4)')}// its shadow under the cove (a face is carved straight into the wall: no corbel)
     if(d.drip){const mx=cX+fl*G.m[0]*K-.5,mz=gz+G.m[1]*K;for(let z=Math.round(mz)-1;z>0;z--){const w2=z>mz-4?2:1+(hs(z)<.5?1:0);RS(Math.round(mx-(w2>1?.5:0)+(hs(z+40)<.15?1:0)),z,w2,1,`rgba(4,10,22,${(.34-.18*z/mz).toFixed(3)})`)}}// the wet stain to the floor
     const H=(x,z)=>x<0||z<0||x>=GW||z>=GH?0:Hm[x+z*GW],L=[-sx*.5,.55,.67];
     // the field inside the frame is chiselled deep into the wall: how far a point sits inside the inner edge (art px; <0 outside)
     const wi=hw-3.4,inA=(x,z)=>{if(z<zb+1)return-1;let d=wi-Math.abs(x);if(z>zs)for(const sd of[-1,1])d=Math.min(d,wi*1.6-Math.hypot(x+sd*wi*.6,z-zs));return Math.min(d,z-zb-1)},
-      c2=G.f?0:Math.round(7.5*K/1.05);
+      c2=7;
     for(let z=0;z<GH;z++)for(let x=0;x<GW;x++){const i=x+z*GW,ax=x-24+cX,az=gz+z-ZO,rx=x-24+.5,rz=z-ZO+.5,dIn=inA(rx,rz);if(!Km[i]||(Km[i]===1&&dIn>=0&&Hm[i]<2.4*K)){// inside the frame the field is cut away to the figure's own depth
         if(dIn>=0&&!(c2&&Math.abs(rx)<c2&&rz>-9&&rz<0)){// the hollow: dark at the back, its reveal lit on the side facing the light and shaded on the
           // other, deepest under the head of the arch; the figure's shadow falls on its back
