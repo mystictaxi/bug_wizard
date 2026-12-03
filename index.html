@@ -1082,6 +1082,8 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
 // 'c' a deep hollow cut into it (mouth, eyes: dark), 's' a shallow scoop, 't' a tooth or tongue standing proud, 'h' a tapering tube (x1,z1,x2,z2,r,height).
 // m: the mouth, where a dripping one lets its water fall. k: scale (art px a unit; figures 1.05). f: a face only, a big mask carved straight into the wall (no body,
 // no corbel). Crouching figures and screaming masks, after old churches: grinning, screaming, beasts, hooded, hiding.
+// the ornament line: the height (art px up the wall) of the peaks of the niches' heads and the gargoyles' frames, so pieces on one wall line up
+const wallPeak=h=>Math.min(66,Math.floor(h*16)-8);
 const GBODY=[['a',0,6,8,7,6],['a',-6,3,3.5,3,7],['a',6,3,3.5,3,7],['a',-6,.8,3,1.6,7.5],['a',6,.8,3,1.6,7.5]];
 const GARG=[
   {m:[0,11],s:[...GBODY,['a',-5,7,2.5,2,8],['a',5,7,2.5,2,8],['h',-5,21,-9,28,1.4,6],['h',5,21,9,28,1.4,6],['a',-8,17.5,1.4,2.6,6],['a',8,17.5,1.4,2.6,6],['a',0,16,7,6.5,9],['a',0,19.2,6,1.6,10.5],
@@ -1144,7 +1146,7 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];s
       // (each a different face, picked from GARG by position; some drip water from the mouth, see the drip spots)
       for(const u of runs){const ps=decor.filter(d=>d.y===wy&&d.room===r.i&&d.x>=u.a-1e-6&&d.x+d.w<=u.b+1e-6).sort((p,q)=>p.x-q.x),E=[u.a,...ps.flatMap(d=>[d.x,d.x+d.w]),u.b];
         for(let i=0;i+1<E.length;i+=2){const fa=E[i],fb=E[i+1];if(fb-fa<3.5)continue;const c=(fa+fb)/2,x0=c-1,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+2-1e-6);let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;
-          const hv=Math.round(c*13)+r.i*7+wy*3,v=hv%(GARG.length*2),G=GARG[v%GARG.length],fl=v>=GARG.length?-1:1,h=wallH[i0+wy*W],K=G.k||1.05,gz=Math.min(G.f?40:34,Math.floor(h*16)-6-Math.ceil(25*K));
+          const hv=Math.round(c*13)+r.i*7+wy*3,v=hv%(GARG.length*2),G=GARG[v%GARG.length],fl=v>=GARG.length?-1:1,h=wallH[i0+wy*W],K=G.k||1.05,gz=wallPeak(h)-(G.f?33:34);// its frame's peak at the wall's ornament line, level with the niches
           const d={kind:'gargoyle',x:x0,y:wy,w:2,h,rot:r.rot||0,cl:CLOTH.rim,wing:r.wing,v,lit:false,room:r.i,gz,drip:(Math.round(c*5)+r.i*3+wy)%5<2,mx:16+fl*G.m[0]*K,mz:gz+G.m[1]*K};for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}}}}}
 // Wall pieces are painted once, in their own colours, into a cached image and aged there (grime, drip stains, dust, chips); each frame the cache
 // is laid on the wall tinted like the wall: greyed and pulled to the wall's dark blue in the dark, its own colours coming back only in firelight.
@@ -1227,7 +1229,7 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     for(let z=zb0-6;z<zb0-3;z++)band(z,-eW-2,eW+2,.45);R(C-eW-2,zb0-8,eW*2+4,2,'rgba(0,0,8,.4)');
     if(rot>=1)for(let q=0;q<6+rot*5;q++)R(C-eW-1+Math.floor(hs(q+60)*(eW*2+2)),zb0-3+Math.floor(hs(q+70)*3),1+(q%2),1,`rgba(60,80,40,${(.35+rot*.1).toFixed(2)})`)}
   else if(d.kind==='niche'){// a niche cut deep into the wall under a plain pointed head: a shelf you look down onto, and on it an urn, a worn saint, or nothing
-    const C=16,zb=22,zs=zb+18,O=[10,7],pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,ST=[40,46,96];
+    const C=16,zb=22,zs=Math.round(wallPeak(d.h)-10*Math.sqrt(3)),/* the head's peak on the wall's ornament line, level with the gargoyles' frames */O=[10,7],pa=(h,z)=>z<=zs?h:4*h*h-(z-zs)**2>h*h?-h+Math.sqrt(4*h*h-(z-zs)**2):-1,ST=[40,46,96];
     const row=(z,x0u,x1u,col)=>{if(x1u>x0u){ctx.fillStyle=col;ctx.fillRect(Math.round(x0+(C+x0u)*u),Math.round(yb-(z+1)*u),Math.max(1,Math.round((x1u-x0u)*u)),u)}};
     for(let z=zb;z<zs+O[0]*1.74+1;z++){const a0=pa(O[0],z),a1=pa(O[1],z);if(a0<0)continue;const soff=z>zs;
       row(z,-a0,a0,sc(soff?[14,16,34]:lx?[44,50,100]:[16,18,40]));if(!soff)row(z,Math.max(0,a1),a0,sc(lx?[16,18,40]:[44,50,100]));
