@@ -86,7 +86,7 @@ body.kb #c{cursor:crosshair}
 </div>
 <script>
 {
-const cv=document.getElementById('c');let ctx=cv.getContext('2d',/(^|[#&])gpu\b/.test(location.hash)?{}:{willReadFrequently:true})/* #gpu: let the browser GPU-accelerate the main canvas (nothing reads it back); off by default until compared on real hardware */,hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=12.5,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
+const cv=document.getElementById('c');let ctx=cv.getContext('2d',/(^|[#&])cpu\b/.test(location.hash)?{willReadFrequently:true}:{})/* #gpu: let the browser GPU-accelerate the main canvas (nothing reads it back); off by default until compared on real hardware */,hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=12.5,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
 const ov=document.getElementById('ov'),card=document.getElementById('card'),bombLbl=document.getElementById('bombLbl'),baitLbl=document.getElementById('baitLbl'),sipBtn=document.getElementById('sipBtn'),sipLbl=document.getElementById('sipLbl');const TITLE_HTML=card.innerHTML;
 let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const C=22,G=5,MS=1,SIP_COST=28,BEAT=.55,MAXB=8,MAXPLACE=3,BAIT_CD=8,FLAME_PER=130,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;let W=C*G+1,H=C*G+1,N=W*H;// map size: the procedural keep is fixed; authored levels set their own
 const FL_COL=['255,100,30','255,130,30','255,160,40','255,195,60','255,225,110','245,245,220','190,225,255','140,190,255'];
@@ -3484,12 +3484,12 @@ addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='
 addEventListener('blur',()=>{keys.clear();joy=null;if(mouse&&mouse.held){mouse.held=0;burnHeld=false}});
 {const b=document.body,kb=v=>{if(b.classList.contains('kb')===v)return;b.classList.toggle('kb',v);resize()};b.classList.toggle('kb',matchMedia('(any-hover:hover),(any-pointer:fine)').matches||!('ontouchstart' in window));addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kb(false);else if(e.pointerType==='mouse')kb(true)},true);addEventListener('keydown',()=>kb(true),true)}
 // #bench: the bot plays each level for 15s (after 3s settling) and real frame times are recorded; then the page reloads as #bench&gpu and does it again, and both runs are shown
-if(/(^|[#&])bench\b/.test(location.hash)){const gpu=/(^|[#&])gpu\b/.test(location.hash),PH=[['Normal level',0,0],['Level 1',1,0],['Boss',0,1]],out=[];let res={};
-  if(gpu){try{res=JSON.parse(sessionStorage.getItem('wx_bench')||'{}')}catch(e){}}
+if(/(^|[#&])bench\b/.test(location.hash)){const gpu=!/(^|[#&])cpu\b/.test(location.hash),PH=[['Normal level',0,0],['Level 1',1,0],['Boss',0,1]],out=[];let res={};
+  if(!gpu){try{res=JSON.parse(sessionStorage.getItem('wx_bench')||'{}')}catch(e){}}
   const show=()=>{const d=document.createElement('pre');d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;background:#0b0c18;color:#e8e2d0;border:1px solid #6a70c0;padding:18px 22px;font:14px/1.6 monospace;white-space:pre;user-select:text';
     const row=(m,r)=>`${m.padEnd(8)}${r[0].padEnd(14)}${String(r[1]).padStart(4)} fps   ${String(r[2]).padStart(3)}% slow   worst-5% ${r[3]}ms`;
-    d.textContent='BUG WIZARD benchmark  ('+innerWidth+'x'+innerHeight+', '+devicePixelRatio+'x)\n\n'+[['default',res.cpu],['#gpu',res.gpu]].filter(x=>x[1]).map(([m,rs])=>rs.map(r=>row(m,r)).join('\n')).join('\n\n')+'\n\n"slow" = frames over 20ms (below 60fps). Send these numbers to Claude.';document.body.appendChild(d);window.BOT=null};
-  const run=n=>{if(n>=PH.length){res[gpu?'gpu':'cpu']=out;try{sessionStorage.setItem('wx_bench',JSON.stringify(res))}catch(e){}if(!gpu){location.hash='#bench&gpu';location.reload();return}show();return}
+    d.textContent='BUG WIZARD benchmark  ('+innerWidth+'x'+innerHeight+', '+devicePixelRatio+'x)\n\n'+[['gpu',res.gpu],['#cpu',res.cpu]].filter(x=>x[1]).map(([m,rs])=>rs.map(r=>row(m,r)).join('\n')).join('\n\n')+'\n\n"slow" = frames over 20ms (below 60fps). Send these numbers to Claude.';document.body.appendChild(d);window.BOT=null};
+  const run=n=>{if(n>=PH.length){res[gpu?'gpu':'cpu']=out;try{sessionStorage.setItem('wx_bench',JSON.stringify(res))}catch(e){}if(gpu){location.hash='#bench&cpu';location.reload();return}show();return}
     const[name,l1,bo]=PH[n];window.L1FORCE=l1;window.BOSSFORCE=bo;window.BOTRUN=1;window.DMG={};window.HZ={};window.BOTOPT={};MODE='flame';mapSeed=5;muted=true;start();window.startBot();
     setTimeout(()=>{const d=[];let last=0;const t0=performance.now();const f=tt=>{if(last)d.push(tt-last);last=tt;if(tt-t0<15000)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);const avg=d.reduce((a,v)=>a+v,0)/d.length;out.push([name,Math.round(1000/avg),Math.round(100*d.filter(x=>x>20).length/d.length),d[(d.length*.95)|0].toFixed(1)]);run(n+1)}};requestAnimationFrame(f)},3000)};
   setTimeout(()=>run(0),800)}
