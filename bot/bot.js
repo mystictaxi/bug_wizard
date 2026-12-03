@@ -74,7 +74,30 @@ function bombCover(cv){const P=E.P;st.mode='search';let tx=null,td=1e9;
   if(!tx)return[0,0];if(td<.75){if(E.setBurn&&P.fuel>20){const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2;P.aim=Math.atan2(cy-P.y,cx-P.x);E.setBurn(true);st.commit={cv,until:E.t+7};if(!cv.burnLog){cv.burnLog=1;log(`burning a ${cv.f===12?'bed':cv.f===13?'table':'rug'}${cv.nest?' - crack!':''}`)}if(cv.tiles.some(k=>E.fburn[k]>0)){st.watch={cv,until:E.t+6};st.commit=null;cv.tried=E.t}return[0,0]}if(E.charges>0&&!E.bombs.length){E.dropBomb();st.bombT=E.t;cv.tried=E.t;st.watch={cv,until:E.t+6};log(`bombed a ${cv.f===12?'bed':cv.f===13?'table':'rug'}${cv.nest?' - crack!':''}`)}else if(E.charges<=0)st.retreat=true;return[0,0]}
   return goTo(tx[0],tx[1],.3)}
 // ---- main decision ----
+// ---- courtyard tour: walk to each prop (trees, statues, rocks, bushes, columns), look at it a moment, move on ----
+function cyTour(dt){const P=E.P,CY=window.__CY,G=CY.gard();if(!st.cy){const o=[],add=(k,x,y,w,d)=>o.push({k,cx:x+w/2,cy:y+d/2,r:Math.max(w,d)/2});
+    for(const t of G.trees)add('tree',Math.floor(t.x),Math.floor(t.y),1,1);for(const q of G.statues)add('statue',q.x,q.y,2,2);
+    for(const q of G.rocks)add('rock',q.x,q.y,q.w,q.d||1);for(const q of(G.bushes||[]))add('bush',q.x,q.y,q.w||1,q.d||1);
+    for(const c of CY.cols()||[])if(c.x>=G.rect[0]-1&&c.y>=G.rect[1]-1)add('column',c.x,c.y,c.s||1,c.s||1);
+    const pf=bfs(Math.floor(P.x),Math.floor(P.y),900);
+    for(const ob of o){let best=null,bs=1e9;for(let y=Math.floor(ob.cy-5);y<=ob.cy+5;y++)for(let x=Math.floor(ob.cx-5);x<=ob.cx+5;x++){if(x<0||y<0||x>=E.W||y>=E.H||E.isSolid(x,y)||pf[x+y*E.W]>=1e8)continue;
+        const dx=x+.5-ob.cx,dy=y+.5-ob.cy,d=Math.hypot(dx,dy),want=ob.r+1.6,sc=Math.abs(d-want)+(dy<.3?2.5:0)+Math.abs(dx)*.15;if(sc<bs){bs=sc;best=[x+.5,y+.5]}}
+      ob.at=best}
+    // nearest-neighbour order from the start
+    let left=o.filter(q=>q.at),cx=P.x,cy=P.y;const ord=[];while(left.length){left.sort((a,b)=>D(a.at[0],a.at[1],cx,cy)-D(b.at[0],b.at[1],cx,cy));const n=left.shift();ord.push(n);[cx,cy]=n.at}
+    st.cy={ord,i:0,dwell:0,goT:E.t};log(`courtyard tour: ${ord.length} objects`)}
+  const T=st.cy,ob=T.ord[T.i%T.ord.length];if(!ob)return want0([0,0]);
+  // bugs that come close get a quick burn so the tour keeps going
+  let bug=null,bd=3.2;for(const m of E.mites){const d=D(m.x,m.y,P.x,P.y);if(d<bd){bd=d;bug=m}}
+  if(bug&&flameClear(P.x,P.y,bug.x,bug.y)){P.aim=Math.atan2(bug.y-P.y,bug.x-P.x);window.BOTAIM=P.aim;E.setBurn(true)}
+  if(T.dwell>0){st.mode=`look · ${ob.k} ${T.i%T.ord.length+1}/${T.ord.length}`;if(!bug){P.aim=Math.atan2(ob.cy-P.y,ob.cx-P.x);window.BOTAIM=P.aim}
+    T.dwell-=dt;if(T.dwell<=0){T.i++;T.goT=E.t}return want0([0,0])}
+  st.mode=`walk · ${ob.k} ${T.i%T.ord.length+1}/${T.ord.length}`;
+  if(D(ob.at[0],ob.at[1],P.x,P.y)<.45||E.t-T.goT>25){T.dwell=2.2+Math.random()*1.3;return want0([0,0])}
+  const v=goTo(ob.at[0],ob.at[1],.4);return want0([v[0]*.55,v[1]*.55])}
+const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;
+  if(window.__CY&&window.__CY.gard())return cyTour(dt);
   if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];
   const want=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;return v};
   if(E.bombs.length&&E.t-st.bombT>.12)E.detonate();
