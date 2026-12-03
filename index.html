@@ -426,12 +426,10 @@ function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.
   else if(kind==='nave'){own=grid(32,16,16);base=[28,31,62];tv=8;post=(x,y,o)=>{if(o%7!==3)return null;const r=Math.floor(wrap(y)/16),lx=wrap(x+(r%2)*16)&31,ly=wrap(y)&15;
     if(((lx===4||lx===27)&&ly>=3&&ly<=12)||((ly===3||ly===12)&&lx>=4&&lx<=27))return[-8,-8,-14];if((ly===7&&lx>=12&&lx<=19)||(lx===15&&ly>=5&&ly<=10))return[-6,-6,-12];return[-3,-3,-5]}}
   // outdoors: bare earth under the grass (only glimpsed between the blades); old cobbles, small and uneven, worn hollow, some gone to earth
-  else if(kind==='turf'){own=()=>0;base=[56,56,56];tv=0;const A=2*Math.PI/S,hh=(x,y)=>{const v=Math.sin(x*12.99+y*78.23)*43758.5;return v-Math.floor(v)},
-    pb=[];for(let q=0;q<7;q++)pb.push([Math.floor(rn()*S),Math.floor(rn()*S),1+Math.floor(rn()*2)]);// a few small stones pressed into the earth
-    post=(x,y)=>{// mossy earth: soft patches of moss (lighter) and bare soil (darker) that tile, dead blades lying flat, crumbs, a few pebbles
-      const n=Math.sin(x*A*2+1.3)*Math.sin(y*A*2+.4)+.6*Math.sin((x+y)*A*3+2)+.35*Math.sin((x-2*y)*A*5+.7)+(hh(x>>1,y>>1)-.5)*.5;
-      let d=n>.55?16:n>.15?6:n<-.7?-20:n<-.3?-10:0;for(const[px,py,r]of pb){const dx=Math.min(Math.abs(x-px),S-Math.abs(x-px)),dy=Math.min(Math.abs(y-py),S-Math.abs(y-py));if(dx<=r&&dy<=r-1+(dx<r?1:0)){d=dy===-1||y===((py-r+1+S)%S)?16:10;if(y===(py+r)%S)d=-12}}
-      const bl=hh((x>>0)+31,Math.floor(y/3)*3);if(bl>.965)d+=12;else if(hh(x,y)>.93)d+=n>0?10:7;else if(hh(x+7,y+3)<.1)d-=12;return[d,d,d]}}
+  else if(kind==='turf'){own=()=>0;base=[50,50,50];tv=0;const LT={},lat=(i,j,p,o)=>{const k=((i%p)+p)%p+','+(((j%p)+p)%p)+','+o;return LT[k]??(LT[k]=rn())},
+    vn=(x,y,c,o)=>{const p=S/c,fx=x/c,fy=y/c,i=Math.floor(fx),j=Math.floor(fy),a=fx-i,b=fy-j,sa=a*a*(3-2*a),sb=b*b*(3-2*b);return (lat(i,j,p,o)*(1-sa)+lat(i+1,j,p,o)*sa)*(1-sb)+(lat(i,j+1,p,o)*(1-sa)+lat(i+1,j+1,p,o)*sa)*sb};
+    post=(x,y)=>{// plain noise: earth and short dead grass, a few octaves, no shapes (the big variation is laid over the whole courtyard, see drawGardenFloor)
+      const n=vn(x,y,16,0)*.5+vn(x,y,8,1)*.3+vn(x,y,4,2)*.2,r=rn();const d=Math.round((n-.5)*34+(r-.5)*14+(r>.94?8:r<.05?-9:0));return[d,d,d]}}
   else if(kind==='path'){const pts=[];for(let j=0;j<6;j++)for(let i=0;i<6;i++)pts.push([i*10.67+1+rn()*8,j*10.67+1+rn()*8]);own=(x,y)=>{let b=0,bd=1e9;for(let q=0;q<pts.length;q++){let dx=Math.abs(pts[q][0]-x),dy=Math.abs(pts[q][1]-y);dx=Math.min(dx,S-dx);dy=Math.min(dy,S-dy);const d=dx*dx+dy*dy;if(d<bd){bd=d;b=q}}return b};base=[28,30,52];mort=[8,9,14];tv=16;post=(x,y,o)=>o%11===4?[-14,-14,-22]:null}
   else if(kind==='inlaid'){own=(x,y)=>{y=wrap(y);x=wrap(x+((y>>5)&1)*16);const lx=x&31,ly=y&31,band=lx<3||ly<3;return band?500:(x>>5)+(y>>5)*2};base=[30,34,72];post=(x,y,o)=>o===500?[22,10,-8]:null;tv=6}
   const tone=[];const T=o=>tone[o]??(tone[o]=(rn()-.5)*tv);const at=(x,y)=>own(wrap(x),wrap(y));
@@ -1058,9 +1056,10 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
       else{if(rw<8)continue;const y=ry,hN=x=>wallH[x+(y-1)*W]||r.H,okC=x=>solid[x+(y-1)*W]===1&&fits(x,y,1,hN(x),r.i);
         for(const[x,sz]of centred(okC,rx,rx+rw-1,8,rh>=5?[1,2]:[1])){const h=Math.max(hN(x),hN(x+sz-1));tryAll([[x,y,sz]],h,st,r.i)}}}}
   // outdoors: what's left of a ring of columns round the plaza, snapped at different heights, chips in the grass at their feet (mirrored about the axis)
-  for(const r of rooms){if(r.wing!=='court'||!gard)continue;const G=gard,R=G.pr+7,n0=L1C.length;
+  for(const r of rooms){if(r.wing!=='court'||!gard)continue;const G=gard,R=G.pr+8,n0=L1C.length;
+    for(const dy of[-1,1]){const y=Math.floor(G.cy+dy*(R+7.5)),xl=Math.floor(G.cx-4.5),xr=Math.round(2*G.cx)-2-xl;tryAll([[xl,y,2],[xr,y,2]],6.5,'fluted',r.i)}// an avenue: a pair either side of the north and south paths
     for(const a of[157.5,112.5,202.5,247.5]){const ar=a*Math.PI/180,x=Math.floor(G.cx+Math.cos(ar)*R),y=Math.floor(G.cy+Math.sin(ar)*R),xm=Math.round(2*G.cx)-2-x;tryAll(xm===x?[[x,y,2]]:[[x,y,2],[xm,y,2]],6.5,'fluted',r.i)}
-    for(let n=n0;n<L1C.length;n++){const S=L1C[n],hs=ghs(S.y,Math.round(Math.abs(S.x+S.s/2-G.cx)),5);S.rub=[];if(n-n0<2||hs<.45)continue;/* whole: fades out at the top like every column */S.hv=2.8+hs*2.6;for(let q=0;q<7+Math.floor(hs*6);q++){const a=Math.random()*6.283,rr=1.2+Math.random()*.7,x=S.x+1+Math.cos(a)*rr,y=S.y+1+Math.sin(a)*rr*.85,k=Math.floor(x)+Math.floor(y)*W;if(solid[k])continue;S.rub.push({x,y,l:.07+Math.random()*.12,r:.05+Math.random()*.06,a:Math.random()*3.14,chip:1})}}}
+    for(let n=n0;n<L1C.length;n++){const S=L1C[n],hs=ghs(S.y,Math.round(Math.abs(S.x+S.s/2-G.cx)),5);S.rub=[];if(n-n0<4||hs<.88)continue;/* whole: fades out at the top like every column */S.hv=2.8+hs*2.6;for(let q=0;q<7+Math.floor(hs*6);q++){const a=Math.random()*6.283,rr=1.2+Math.random()*.7,x=S.x+1+Math.cos(a)*rr,y=S.y+1+Math.sin(a)*rr*.85,k=Math.floor(x)+Math.floor(y)*W;if(solid[k])continue;S.rub.push({x,y,l:.07+Math.random()*.12,r:.05+Math.random()*.06,a:Math.random()*3.14,chip:1})}}}
   // ruin: now and then a column has snapped, leaving a stump with a jagged break and its drums lying beside it
   // the fallen part is a section of that same column (its own diameter), lying beside the stump on real floor with a clear tile round it; it's solid.
   // No room for it: the stump gets a scatter of chips instead (never a little column piece beside a big one)
@@ -3984,7 +3983,7 @@ function ageStone(g,W0,H0,t,sd,cx0,hw0,keepPal){const id=g.getImageData(0,0,W0,H
     if(A[c+r*cols]===1){R=7;G=8;B=24}else if(A[c+r*cols]===2){R+=8;G+=10;B+=24}
     for(let y=0;y<t;y++)for(let x=0;x<t;x++){const px=c*t+x,py=r*t+y;if(px>=W0||py>=H0)continue;const q=(px+py*W0)*4;if(!D[q+3])continue;if(cut){D[q+3]=0;continue}D[q]=R;D[q+1]=G;D[q+2]=B}}
   g.putImageData(id,0,0)}
-function drawSupport(S){if(drawSupport.in)return drawSupport0(S);drawSupport0(S);drawSupport.in=1;rimLight(S.x+S.s/2,S.y+S.s-.1,(S.h||3)/2,X(S.x)-TS*.6,Y(S.y+S.s)-((S.hv||S.h||3)+S.s+1.2)*TS,(S.s+1.2)*TS,((S.hv||S.h||3)+S.s+1.6)*TS,()=>drawSupport0(S),{seen:faceSeen(S.x+S.s/2,S.y+S.s-1)});drawSupport.in=0}
+function drawSupport(S){if(drawSupport.in)return drawSupport0(S);drawSupport0(S);drawSupport.in=1;rimLight(S.x+S.s/2,S.y+S.s-.1,(S.h||3)/2,X(S.x)-TS*.6,Y(S.y+S.s)-((S.hv||S.h||3)+S.s+1.2)*TS,(S.s+1.2)*TS,((S.hv||S.h||3)+S.s+1.6)*TS,()=>drawSupport0(S),{seen:faceSeen(S.x+S.s/2,S.y+S.s)});drawSupport.in=0}
 // per-cell column light (drawSupport0): kept in a small function of its own so the engine can optimise it; lights come flat, 13 numbers each
 const SUP_LF=[0,.18,.38,.6,.8,1],SUP_LV=[1,.95,.6,.25,.08,0];
 function supLift(f){if(f>=1)return 0;for(let q=1;q<6;q++)if(f<=SUP_LF[q]){const t2=(f-SUP_LF[q-1])/(SUP_LF[q]-SUP_LF[q-1]);return SUP_LV[q-1]+(SUP_LV[q]-SUP_LV[q-1])*t2}return 0}
@@ -3997,7 +3996,7 @@ function supCells(ch,rs,cw,cs,yB,ox,hw,pw,round,u,sx0,Sy,s,tr,LA,nL,VU,WU,BW){
       if(round){nx=sxn;ny=Math.sqrt(Math.max(0,1-sxn*sxn))}else if(Math.abs(lx)>(inShaft?hw:pw/2)-u*1.5){nx=Math.sign(lx)*.7;ny=.7}else{nx=0;ny=1}
       const px=sx0+lx/TS,py=round?Sy+s/2+ny*(inShaft?hw:pw/2)/TS:Sy+s,rnd2=round&&inShaft,limb=rnd2?.45+.55*Math.pow(ny,.6):1;
       let keep=1,ar=0,ag=0,ab=0,sp=0;
-      {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.sqrt(dx*dx+dy*dy+dz*dz),fc=round?supFaceR(nx,ny,dx,dy,dz):supFace(nx,ny,dx,dy,dz);keep*=1-supLift(d/tr)*fc;if(d<1.6)keep*=1-.8*(1-d/1.6)*fc;const wa=Math.max(0,1-d/(tr*.8))*.1*fc;ar+=255*wa;ag+=170*wa;ab+=90*wa;
+      {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.sqrt(dx*dx+dy*dy+dz*dz);let fc=round?supFaceR(nx,ny,dx,dy,dz):supFace(nx,ny,dx,dy,dz);if(CYM&&round)fc=Math.round(Math.min(1,fc*1.15)*4)/4;/* outdoors: crisp stepped bands like the props round it */keep*=1-supLift(d/tr)*fc;if(d<1.6)keep*=1-.8*(1-d/1.6)*fc;const wa=Math.max(0,1-d/(tr*.8))*(CYM&&round?.17:.1)*fc;ar+=255*wa;ag+=170*wa;ab+=90*wa;
         if(rnd2){const e=dy+1,l=Math.sqrt(dx*dx+e*e)||1,hx=dx/l,hy=e/l+1,hl=Math.sqrt(hx*hx+hy*hy)||1;sp+=Math.max(0,1-d/tr)*Math.pow(Math.max(0,(nx*hx+ny*hy)/hl),14)}}
       for(let q=0,b=0;q<nL;q++,b+=13){if(LA[b+8]&&(px<LA[b+9]||px>LA[b+10]||py<LA[b+11]||py>LA[b+12]))continue;const dx=LA[b]-px,dy=LA[b+1]-py,dz=.5-z,r=LA[b+2],d2=dx*dx+dy*dy+dz*dz;if(d2>=r*r)continue;const d=Math.sqrt(d2),fc=round?supFaceR(nx,ny,dx,dy,dz):supFace(nx,ny,dx,dy,dz),f=1-d/r,i=LA[b+3];
         keep*=1-i*f*fc;const wa=i*LA[b+7]*f*fc;ar+=LA[b+4]*wa;ag+=LA[b+5]*wa;ab+=LA[b+6]*wa}
@@ -4175,24 +4174,30 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   // no grass under a tree's roots (blades popping through them read as clipping): bare turf round the foot
   for(const T of G.trees)for(let y=T.y-3;y<=T.y+5;y++)for(let x=T.x-4;x<=T.x+5;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.path[k])continue;if(Math.hypot(x-T.x,y-T.y)<1.2)G.grass[k]=0;else if(solid[k])G.grass[k]=2;else if(G.grass[k]===1&&Math.hypot((x+.5-T.x-.5)/3.9,(y+.5-T.y-1.3)/3.4)<1)G.grass[k]=2}/* tall grass over the roots: they sink into it */
   // moss beds: the grass thins out round still puddles (a few off the paths, often near a tree or a stone)
-  G.beds=[];for(let q=0,tr=0;q<8&&tr<300;tr++){const r=1.8+rn()*1.6,bx=rx+2+r+rn()*(rw-4-r*2),by=ry+4+r+rn()*(rh-6-r*2),cx0=Math.floor(bx),cy0=Math.floor(by);if(G.path[cx0+cy0*W]||occ[cx0+cy0*W]||G.beds.some(B=>Math.hypot(B.x-bx,B.y-by)<B.r+r+1.5))continue;
+  G.beds=[];for(let q=0,tr=0;q<0&&tr<300;tr++){const r=1.8+rn()*1.6,bx=rx+2+r+rn()*(rw-4-r*2),by=ry+4+r+rn()*(rh-6-r*2),cx0=Math.floor(bx),cy0=Math.floor(by);if(G.path[cx0+cy0*W]||occ[cx0+cy0*W]||G.beds.some(B=>Math.hypot(B.x-bx,B.y-by)<B.r+r+1.5))continue;
     const B={x:bx,y:by,r,sd:(rn()*1e9)>>>0,pud:[]};const np=0;for(let e=0;e<np;e++){const a=rn()*6.283,d=rn()*r*.35;B.pud.push({x:bx+Math.cos(a)*d,y:by+Math.sin(a)*d,r:.75+rn()*.45})}
     for(let y=Math.floor(by-r-1);y<=by+r+1;y++)for(let x=Math.floor(bx-r-1);x<=bx+r+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.path[k]||solid[k])continue;const d=Math.hypot(x+.5-bx,y+.5-by)/r+(gVN((x+.5)*.6,(y+.5)*.6,B.sd)-.5)*.55;
       if(d<.95)G.grass[k]=0;else if(d<1.35&&G.grass[k])G.grass[k]=rn()<.65?0:1}G.beds.push(B);q++}
   // boulders sunk in the grass
-  for(let q=0,tr=0;q<10&&tr<600;tr++){const ty=rn(),type=ty<.45?'tall':ty<.75?'lean':'stout',w=2,d=1,x=rx+1+Math.floor(rn()*(rw-2-w)),y=ry+3+Math.floor(rn()*(rh-4-d));if(!free(x,y,w,d,1,true))continue;solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type,sd:(rn()*1e9)>>>0});q++}
+  for(let q=0,tr=0;q<16&&tr<900;tr++){const ty=rn(),type=ty<.4?'low':ty<.62?'flat':ty<.75?'stout':ty<.88?'tall':'lean',big=(type==='low'||type==='flat')&&rn()<.4,w=big?3:2,d=big?2:1,x=rx+1+Math.floor(rn()*(rw-2-w)),y=ry+3+Math.floor(rn()*(rh-4-d));if(!free(x,y,w,d,1,true))continue;solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type,sd:(rn()*1e9)>>>0});q++}
   // bushes: low and dense, alone or in twos, mostly where the grass meets a wall or a stone
-  G.bushes=[];for(let q=0,tr=0;q<16&&tr<500;tr++){const w=rn()<.4?2:1,x=rx+1+Math.floor(rn()*(rw-1-w)),y=ry+3+Math.floor(rn()*(rh-4));if(!free(x,y,w,1,1,true))continue;solidify(x,y,w,1);mark(x,y,w,1,1);G.bushes.push({x,y,w,sd:(rn()*1e9)>>>0});q++}
+  G.bushes=[];for(let q=0,tr=0;q<0&&tr<500;tr++){const w=rn()<.4?2:1,x=rx+1+Math.floor(rn()*(rw-1-w)),y=ry+3+Math.floor(rn()*(rh-4));if(!free(x,y,w,1,1,true))continue;solidify(x,y,w,1);mark(x,y,w,1,1);G.bushes.push({x,y,w,sd:(rn()*1e9)>>>0});q++}
+  G.deer=[];for(let q=0,tr=0;q<4&&tr<400;tr++){const x=rx+2+rn()*(rw-4),y=ry+5+rn()*(rh-8);if(!gDeerFree(x,y)||G.path[Math.floor(x)+Math.floor(y)*W]||Math.hypot(x-L1.start[0],y-L1.start[1])<14||G.deer.some(D=>Math.hypot(D.x-x,D.y-y)<6))continue;G.deer.push({x,y,st:'graze',t:rn()*5,ph:rn()*9,a:0,f:rn()<.5?-1:1,alert:0,hop:0,sd:Math.floor(rn()*2)});q++}
+  // the ground: slopes facing the moon a little brighter, the far sides and the hollows darker; tall seeding grass down in the hollows, short turf on the rises
+  G.hl=new Float32Array(N);G.gc=new Uint8Array(N);for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W,h=gHgt(x+.5,y+.5),hx=gHgt(x+1,y+.5)-gHgt(x,y+.5),hy=gHgt(x+.5,y+1)-gHgt(x+.5,y);
+    G.hl[k]=Math.max(-.3,Math.min(.24,(-hx*.38-hy*.58)*3.2+h*.08));const pn=gVN(x*.3,y*.3,773);G.gc[k]=h<-.3||(h<0&&pn>.7)?1:h>.35||(h>.1&&pn<.25)?2:0}
   // tall weeds standing out of the grass in loose patches
-  G.weed=new Uint8Array(N);{const put=(k,list)=>{if(!G.path[k]&&!solid[k])G.weed[k]=1+list[Math.floor(rn()*list.length)]},WD=[...GPI('weed'),...GPI('fox'),...GPI('thistle'),...GPI('dock')],ALL=GPK.map((_,i)=>i);
-    for(let q=0;q<14;q++){const px=rx+rn()*rw,py=ry+rn()*rh,pr=1.2+rn()*1.8;for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.grass[k]===2&&Math.hypot(x+.5-px,y+.5-py)<pr&&rn()<.55)put(k,WD)}}
+  G.weed=new Uint8Array(N);{const put=(k,list)=>{if(!G.path[k]&&!solid[k])G.weed[k]=1+list[Math.floor(rn()*list.length)]},WD=[...GPI('weed'),...GPI('fox'),...GPI('thistle'),...GPI('dock'),...GPI('umbel'),...GPI('bell')],ALL=GPK.map((_,i)=>i);
+    for(let q=0;q<22;q++){const px=rx+rn()*rw,py=ry+rn()*rh,pr=1.2+rn()*1.8;for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.grass[k]===2&&Math.hypot(x+.5-px,y+.5-py)<pr&&rn()<.55)put(k,WD)}}
     for(const T of G.trees)for(let y=T.y-4;y<=T.y+5;y++)for(let x=T.x-5;x<=T.x+5;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const d=Math.hypot(x-T.x,(y-T.y)*1.1);if(d>4.2&&d<6&&rn()<.3)put(x+y*W,GPI('fern'))}
     for(const R of G.rocks)for(let y=R.y-1;y<=R.y+R.d;y++)for(let x=R.x-1;x<=R.x+R.w;x++)if(x>=rx&&y>=ry&&x<rx+rw&&y<ry+rh&&rn()<.35)put(x+y*W,rn()<.6?GPI('fern'):GPI('dock'));
     for(const B of G.beds)for(let y=Math.floor(B.y-B.r-1);y<=B.y+B.r+1;y++)for(let x=Math.floor(B.x-B.r-1);x<=B.x+B.r+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W,pd=Math.min(...B.pud.map(p=>Math.hypot(x+.5-p.x,y+.5-p.y)-p.r)),d=Math.hypot(x+.5-B.x,y+.5-B.y)/B.r;
       if(pd>0&&pd<1.1&&rn()<.45)put(k,GPI('reed'));else if(pd>0&&d>.6&&d<1.2&&rn()<.35)put(k,GPI('sprig'))}
-    for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(G.grass[k]&&!G.weed[k]&&rn()<.05)put(k,ALL)}}
+    for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!G.grass[k]||G.weed[k])continue;const c=G.gc[k];// by the ground: cow parsley and bells down in the hollows, clover on the rises
+      if(c===1&&rn()<.07)put(k,rn()<.6?GPI('umbel'):GPI('bell'));else if(c===2&&rn()<.09)put(k,GPI('clover'));else if(rn()<.05)put(k,ALL)}}
+  {const BLF=[...GPI('burdock'),...GPI('butterbur')];for(let q=0;q<30;q++){const px=rx+1+rn()*(rw-2),py=ry+3+rn()*(rh-4),pr=1+rn()*1.6;for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.grass[k]&&!G.path[k]&&!solid[k]&&Math.hypot(x+.5-px,y+.5-py)<pr&&rn()<.5)G.weed[k]=1+BLF[Math.floor(rn()*BLF.length)]}}}// broad-leaf drifts breaking up the grass
   // mist: a few low banks lying in the grass, drifting with the wind
-  G.mist=[];for(let q=0;q<20;q++)G.mist.push({x:rx+rn()*rw,y:ry+3+rn()*(rh-5),w:3.5+rn()*4,d:1.6+rn()*1.8,ph:rn()*9,a:.6+rn()*.4});
+  G.mist=[];for(let q=0,tr=0;q<20&&tr<400;tr++){const x=rx+rn()*rw,y=ry+3+rn()*(rh-5);if(gHgt(x,y)>-.1&&tr<300)continue;G.mist.push({x,y,w:3.5+rn()*4,d:1.6+rn()*1.8,ph:rn()*9,a:.6+rn()*.4});q++}// mist pools in the hollows
   // moon shadows: the high north wall throws a long band, the west wall a narrow one; trees, statues and columns throw theirs toward you
   const stamp=(x0,y0,ax,ay,a)=>{for(let y=Math.floor(y0-ay);y<=y0+ay;y++)for(let x=Math.floor(x0-ax);x<=x0+ax;x++){if(x<0||y<0||x>=W||y>=H)continue;const d=Math.hypot((x+.5-x0)/ax,(y+.5-y0)/ay);if(d<1){const k=x+y*W;G.sh[k]=Math.max(G.sh[k],a*Math.min(1,(1-d)*1.6))}}};
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const dN=y-ry+.5,dW=x-rx+.5;G.sh[x+y*W]=Math.max(dN<4?Math.pow(1-dN/4,.7):0,dW<1.8?1-dW/1.8:0)*.9}
@@ -4207,6 +4212,8 @@ const GTREE_BARK=[[52,46,54],[34,29,38],[70,63,72],[24,20,28]],GLEAF=['#0f2630',
 // Baked in three frames: in each, a third of the leaves flip to another slant or shift a pixel (the flutter); frames cycle faster in a gust.
 const GLEAF_F=['#08121a','#0c1a24','#11232f','#172d3b','#1e3a4a','#274759','#315468'];
 // smooth value noise (for moss, beds, dapple)
+// the courtyard's fake relief: low hills and hollows (height in tiles), shown only by light, grass and mist, never by moving anything
+const gHgt=(x,y)=>(gVN(x*.085,y*.085,771)-.5)*1.6+(gVN(x*.2,y*.2,772)-.5)*.6;
 const gVN=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=ghs(xi,yi,s),b=ghs(xi+1,yi,s),c=ghs(xi,yi+1,s),d=ghs(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
 const GMOSS=[[12,26,34],[17,36,47],[23,48,61],[30,62,76]];
 // moss over a baked sprite (any material): thick on what faces up (tops, ledges, shoulders), rising from the foot, and in clumps elsewhere.
@@ -4327,7 +4334,7 @@ function gTreeArt(T){if(T.art)return T.art;const rn=gRng(T.sd),R=T.R*.78,sd=T.sd
   // depth slices: every pixel belongs to the ground row under it (roots run out south over several rows), so each row's grass can stand
   // in front of the roots behind it and behind the roots in front of it. Row 0..1 (the trunk's own) stay in the main sprite.
   const ROW=new Int8Array(N);for(let x=0;x<W0;x++){let last=0;for(let y=H0-1;y>=0;y--){const q=x+y*W0;if(K[q]){last=Math.max(0,Math.min(6,Math.floor(.5+Z[q]/16)))}ROW[q]=last}}
-  const rcF=document.createElement('canvas');rcF.width=W0;rcF.height=H0;rcF.getContext('2d').drawImage(rc,0,0);// the whole outline, so the rim never traces a slice's cut
+  const rcF=document.createElement('canvas');rcF.width=W0;rcF.height=H0;{const f=new ImageData(W0,H0);for(let q=0;q<N;q++)if(K[q])f.data[q*4+3]=255;rcF.getContext('2d').putImageData(f,0,0)}rcF.getContext('2d').globalCompositeOperation='source-in';rcF.getContext('2d').drawImage(c,0,0);// the whole outline, so the rim never traces a slice's cut
   const SL=[];{const srcs=[c,rc,...LM],dat=srcs.map(s=>s.getContext('2d').getImageData(0,0,W0,H0));for(let r=2;r<=6;r++){let any=false;for(let q=0;q<N;q++)if(ROW[q]===r&&dat[0].data[q*4+3]){any=true;break}if(!any)continue;
       const out=dat.map(d=>{const cv=document.createElement('canvas');cv.width=W0;cv.height=H0;const im=new ImageData(W0,H0);for(let q=0;q<N;q++)if(ROW[q]===r){const o=q*4;im.data[o]=d.data[o];im.data[o+1]=d.data[o+1];im.data[o+2]=d.data[o+2];im.data[o+3]=d.data[o+3]}cv.getContext('2d').putImageData(im,0,0);return cv});
       SL.push({r,c:out[0],rc:out[1],lm:out.slice(2)})}
@@ -4367,7 +4374,7 @@ function gStatueArt(S){if(S.art)return S.art;const big=S.big,pw=S.w*16,top=S.h*1
 function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd=Rk.d*16,type=Rk.type||'tall';
   // a standing stone: a thick slab with flat-ish faces and worn round edges, tapering a little, its top rounded or slanting, some leaning;
   // pale weathered stone blotched with lichen, moss on its shoulders and down the side facing up, a few small stones at its foot
-  const h=type==='stout'?36+rn()*16:type==='lean'?50+rn()*20:56+rn()*26,rx0=fw*(type==='stout'?.44:.36)+rn()*3,ry0=Math.max(5,fd*(.32+rn()*.12)),ex=2.4+rn()*1.6,
+  const h=type==='flat'?9+rn()*6:type==='low'?16+rn()*10:type==='stout'?36+rn()*16:type==='lean'?50+rn()*20:56+rn()*26,rx0=fw*(type==='flat'||type==='low'?.46:type==='stout'?.44:.36)+rn()*3,ry0=Math.max(5,fd*(type==='flat'||type==='low'?.42:.32+rn()*.12)),ex=2.4+rn()*1.6,
     lx=(rn()-.5)*.14+(type==='lean'?(rn()<.5?-1:1)*(.22+rn()*.14):0),ly=(rn()-.5)*.08,tp=.08+rn()*.22,ts=(rn()-.5)*.7,rot=(rn()-.5)*.5,ph=rn()*6,swell=rn()*.18;
   const W0=Math.ceil(fw+Math.abs(lx)*h+44),H0=Math.ceil(fd+h*1.1+20),cx=W0/2-lx*h*.5,cy=H0-8-fd/2,N=W0*H0,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
   const Z=new Float32Array(N).fill(-1e9),V=new Float32Array(N),U=new Float32Array(N),HZ=new Float32Array(N),K=new Uint8Array(N);
@@ -4408,9 +4415,9 @@ function gBushArt(Bu){if(Bu.art)return Bu.art;const rn=gRng(Bu.sd),W0=Bu.w*16+10
 // tall weeds: a few long stalks standing out of the grass, seed heads and ragged leaves; one sprite per bend, like the grass
 let GWS=null;
 function gWeedSpr(){if(GWS)return GWS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
-  GWS=[];for(let v=0;v<5;v++){const rn=gRng(v*7919+31),n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++)st.push({x:Math.round((rn()-.5)*10),h:9+rn()*6,l:(rn()-.5)*.4,c:rn(),head:v<3?(rn()<.7?1:2):0,lf:1+Math.floor(rn()*3)});
+  GWS=[];for(let v=0;v<5;v++){const rn=gRng(v*7919+31),n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++){const sx=Math.round((rn()-.5)*10);st.push({x:sx,dy:Math.round(rn()*4*(1-Math.abs(sx)/6)),h:15+rn()*10,l:(rn()-.5)*.4,c:rn(),head:v<3?(rn()<.7?1:2):0,lf:1+Math.floor(rn()*3)})}
     const row=[];for(let b=-4;b<=4;b++){const a=b/4*.9,c=document.createElement('canvas');c.width=40;c.height=30;const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),1,1)};
-      for(const S of st){let x=20+S.x,y=29;const L=Math.round(S.h);for(let s=0;s<L;s++){const f=s/L,ang=S.l*f+a*Math.pow(f,1.6)*(.8+S.c*.4);P(x,y,s<3?'#0a1410':f>.85?'#2a4434':'#1a2c26');
+      for(const S of st){let x=20+S.x,y=29-S.dy;const L=Math.round(S.h);for(let s=0;s<L;s++){const f=s/L,ang=S.l*f+a*Math.pow(f,1.6)*(.8+S.c*.4);P(x,y,s<3?'#0a1410':f>.85?'#2a4434':'#1a2c26');
           if(s>3&&s<L-4&&s%Math.round(L/(S.lf+1))===0){const sd=(s>>2)%2?1:-1;P(x+sd,y,'#1e3a2e');P(x+sd*2,y+1,'#1e3a2e');P(x+sd*3,y+2,'#163026')}// a ragged leaf
           x+=Math.sin(ang);y-=Math.cos(ang)}
         if(S.head===1){for(let q=0;q<4;q++){P(x+(q%2?1:0),y+q,'#3a4a3e');P(x-1+(q%2?0:1),y+q,'#2a3a30')}}// a seed spike
@@ -4418,49 +4425,69 @@ function gWeedSpr(){if(GWS)return GWS;const tint=(c,col)=>{const d=document.crea
       row.push({a:c,k:tint(c,'rgb(0,1,6)'),w:tint(c,'rgb(255,150,70)'),c:tint(c,'rgb(60,80,190)')})}GWS.push(row)}return GWS}
 // ---- plants of every height among the grass: the old weeds, ferns, reeds by the puddles, foxglove spikes, thistles, broad docks, little sprigs.
 // Each baked per bend (like the grass) with the silhouettes the light model lays over it. GPK lists them: kind, w, h, anchor
-let GPS=null;const GPK=['weed','weed','weed','weed','weed','fern','fern','reed','reed','fox','fox','thistle','dock','dock','sprig','sprig'];
+let GPS=null;const GPK=['weed','weed','weed','weed','weed','fern','fern','reed','reed','fox','fox','thistle','dock','dock','sprig','sprig','umbel','umbel','bell','bell','clover','clover','burdock','burdock','burdock','butterbur','butterbur'];
 function gPlantSpr(){if(GPS)return GPS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
   const W5=gWeedSpr();GPS=[];
   const ST='#132620',SB='#1a2e27',LF='#1c3a30',LT='#28503e',DK='#0b1814';
   for(let v=0;v<GPK.length;v++){const kind=GPK[v];if(kind==='weed'){GPS.push({row:W5[v],w:40,h:30,ax:20,ay:29});continue}
-    const rn=gRng(v*104729+17),dim={fern:[40,20],reed:[30,48],fox:[26,42],thistle:[26,28],dock:[30,20],sprig:[16,10]}[kind],w=dim[0],h=dim[1],ax=w>>1,ay=h-1;
+    const rn=gRng(v*104729+17),dim={fern:[40,20],reed:[30,48],fox:[26,42],thistle:[26,28],dock:[34,22],sprig:[16,10],umbel:[34,54],bell:[30,36],clover:[26,10],burdock:[56,34],butterbur:[56,40]}[kind],w=dim[0],h=dim[1],ax=w>>1,ay=h-1-({burdock:12,dock:8,fox:3,umbel:3,bell:2,butterbur:3}[kind]||0);// room below the root for what lies toward you
     // the plant's parts, fixed per variant; the bend only leans them
     const parts=[];if(kind==='fern')for(let q=0;q<6+Math.floor(rn()*3);q++)parts.push({a:-1.35+q/(5.5)*2.7+(rn()-.5)*.2,l:9+rn()*6,dr:.5+rn()*.4});
-    else if(kind==='reed')for(let q=0;q<7+Math.floor(rn()*4);q++)parts.push({x:Math.round((rn()-.5)*12),l:15+rn()*11,lean:(rn()-.5)*.25,head:q<2&&rn()<.8});
-    else if(kind==='fox')for(let q=0;q<1+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:15+rn()*7,lean:(rn()-.5)*.15});
-    else if(kind==='thistle')parts.push({x:0,l:10+rn()*4,lean:(rn()-.5)*.2});
-    else if(kind==='dock')for(let q=0;q<4+Math.floor(rn()*2);q++)parts.push({a:-1.1+q/4*2.2+(rn()-.5)*.3,l:9+rn()*6});
+    else if(kind==='reed')for(let q=0;q<7+Math.floor(rn()*4);q++)parts.push({x:Math.round((rn()-.5)*12),l:26+rn()*20,lean:(rn()-.5)*.25,head:q<2&&rn()<.8});
+    else if(kind==='fox')for(let q=0;q<1+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:26+rn()*12,lean:(rn()-.5)*.15});
+    else if(kind==='thistle')parts.push({x:0,l:16+rn()*7,lean:(rn()-.5)*.2});
+    else if(kind==='dock')for(let q=0;q<5+Math.floor(rn()*2);q++)parts.push({a:q/5.5*6.283+rn()*.6,l:8+rn()*5,w:2.5+rn()*1});
+    else if(kind==='umbel')for(let q=0;q<1+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:30+rn()*16,lean:(rn()-.5)*.2,r:4+rn()*3});// cow parsley: a tall hollow stalk, a flat head of tiny pale flowers
+    else if(kind==='bell')for(let q=0;q<2+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*10),l:18+rn()*10,lean:(q%2?1:-1)*(.5+rn()*.4)});// harebell: thin stalks arching over, bells hanging off them
+    else if(kind==='burdock')for(let q=0;q<6+Math.floor(rn()*3);q++)parts.push({a:q/6.5*6.283+rn()*.5,l:13+rn()*7,w:5+rn()*2.5});// burdock: big heart-shaped leaves fanning from the root
+    else if(kind==='butterbur')for(let q=0;q<2+Math.floor(rn()*2);q++)parts.push({x:Math.round((q-.8)*14+(rn()-.5)*6),l:6+q*5+rn()*5,r:6+rn()*2.5,lean:(rn()-.5)*.4,tx:(rn()-.5)*.9,ty:-.2+rn()*.7,nt:rn()*6.283});// butterbur: round umbrella leaves on short stalks
+    else if(kind==='clover')for(let q=0;q<5+Math.floor(rn()*3);q++)parts.push({x:Math.round((rn()-.5)*18),y:Math.floor(rn()*4),f:rn()<.3});// clover: low trefoils, a few round heads
     else for(let q=0;q<3+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:4+rn()*4,lean:(rn()-.5)*.6});
+    for(const p of parts)if(p.x!==undefined&&p.dy===undefined)p.dy=Math.round(rn()*5*Math.max(0,1-Math.abs(p.x)/(w*.4)));// stems rise from a patch of ground, not a line
     const row=[];for(let b=-4;b<=4;b++){const A=b/4*(kind==='reed'?.9:.7),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),P=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x,y,1,1)};
+      const ros=(n,len,ph)=>{const L=[];for(let q=0;q<n;q++)L.push(q/n*6.283+ph);L.sort((a,b)=>Math.sin(a)-Math.sin(b));for(const th of L)for(let e=1;e<=len;e++){const f=e/len;P(ax+Math.cos(th)*e*1.15,ay-1+Math.sin(th)*e*.6-Math.sin(f*3)*1.2,f>.7?LT:Math.sin(th)<0?ST:LF)}};// low leaves in a ring on the ground, the far ones behind
       const stalk=(x,y,l,lean,cb)=>{for(let s=0;s<l;s++){const f=s/l,an=lean*f+A*Math.pow(f,1.5);cb&&cb(x,y,s,f,an);x+=Math.sin(an);y-=Math.cos(an)}return[x,y]};
       if(kind==='fern'){for(const F of parts){let x=ax,y=ay,an=F.a;for(let s=0;s<F.l;s++){const f=s/F.l;an=F.a*(1-f*.2)+F.dr*f*f*Math.sign(F.a)+A*f*.9;P(x,y,s<2?DK:ST);if(s>1&&s%2===0){const ll=Math.max(1,Math.round((1-f)*3.5)),px=Math.cos(an),py=Math.sin(an);for(let e=1;e<=ll;e++){P(x+px*e,y+py*e-(e>1?0:0),e===ll?LT:LF);P(x-px*e,y-py*e,e===ll?LT:LF)}}x+=Math.sin(an);y-=Math.cos(an)*.75}}}
-      else if(kind==='reed'){for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay,Math.round(S.l),S.lean,(x,y,s,f)=>P(x,y,s<3?DK:f>.8?LT:f>.4?SB:ST));if(S.head){for(let q=0;q<5;q++){P(ex,ey+q+1,'#2a2026');P(ex+1,ey+q+1,'#1c1418')}P(ex,ey,'#3a3036')}}}
-      else if(kind==='fox'){for(let q=0;q<5;q++){const sd=q%2?1:-1;for(let e=0;e<4;e++)P(ax+sd*(1+e)+(q-2),ay-1-(e>2?1:0),e===3?LT:LF)}
-        for(const S of parts){stalk(ax+S.x,ay,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,f>.92?LT:ST);if(f>.42&&f<.92&&s%2===0){const sd=s%4?1:-1;P(x+sd,y,'#3c3458');P(x+sd*2,y,'#4a4068');P(x+sd,y+1,'#221c34');P(x+sd*2,y+1,'#2c2440')}})}}
+      else if(kind==='reed'){for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s,f)=>P(x,y,s<3?DK:f>.8?LT:f>.4?SB:ST));if(S.head){for(let q=0;q<5;q++){P(ex,ey+q+1,'#2a2026');P(ex+1,ey+q+1,'#1c1418')}P(ex,ey,'#3a3036')}}}
+      else if(kind==='fox'){ros(6,4,.4);
+        for(const S of parts){stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,f>.92?LT:ST);if(f>.42&&f<.92&&s%2===0){const sd=s%4?1:-1;P(x+sd,y,'#3c3458');P(x+sd*2,y,'#4a4068');P(x+sd,y+1,'#221c34');P(x+sd*2,y+1,'#2c2440')}})}}
       else if(kind==='thistle'){const S=parts[0];const[ex,ey]=stalk(ax,ay,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,s<2?DK:ST);if(s>2&&s%4===1&&f<.8){for(const sd of[-1,1]){P(x+sd,y,LF);P(x+sd*2,y-1,LF);P(x+sd*3,y,LT);P(x+sd*2,y+1,DK)}}});
         for(const[dx,dy,c]of[[-1,0,'#2e2838'],[0,0,'#3a3248'],[1,0,'#2e2838'],[-1,1,'#241e2c'],[0,1,'#2e2838'],[1,1,'#241e2c'],[0,-1,'#5a4a70'],[-1,-1,'#4a3e60'],[1,-1,'#4a3e60']])P(ex+dx,ey+dy,c)}
-      else if(kind==='dock'){for(const F of parts){let x=ax,y=ay;const an=F.a*.8+A*.5;for(let s=0;s<F.l;s++){const f=s/F.l,wd=Math.round(Math.sin(f*3.14)*2.6),px=Math.cos(an),py=Math.sin(an);for(let e=-wd;e<=wd;e++)P(x+px*e,y+py*e,e===0?LT:Math.abs(e)===wd?DK:LF);x+=Math.sin(an+A*f*.6);y-=Math.cos(an)*.8}}}
-      else{for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay,Math.round(S.l),S.lean,(x,y,s)=>P(x,y,s<1?DK:ST));P(ex-1,ey,LF);P(ex+1,ey,LT);P(ex,ey-1,LT)}}
+      else if(kind==='umbel'){ros(5,5,1.1);
+        for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,s<3?DK:f>.85?SB:ST);if(s>8&&s%9===0&&f<.7){const sd=s%18?1:-1;P(x+sd,y,LF);P(x+sd*2,y-1,LF);P(x+sd*3,y-1,LT)}});
+          for(let sp=-S.r;sp<=S.r;sp++){const hx=ex+sp,hy=ey-1+Math.round(sp*sp/(S.r*S.r)*1.5);P(ex+Math.round(sp*.5),ey,ST);P(hx,hy,Math.abs(sp)%2?'#4a5660':'#5a6670');P(hx,hy-1,'#3c4650');if(Math.abs(sp)%3===1)P(hx,hy+1,'#2a3238')}}}
+      else if(kind==='bell'){ros(5,3,.2);
+        for(const S of parts){stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,s<2?DK:ST);if(f>.55&&s%4===2){const sd=Math.sign(S.lean)||1;P(x+sd,y+1,'#3a3458');P(x+sd,y+2,'#4a4068');P(x+sd*2,y+2,'#2c2644');P(x+sd,y+3,'#5a4e7a')}})}}
+      else if(kind==='burdock'||kind==='butterbur'||kind==='dock'){const BL=['#0f2019','#163028','#1c3a30','#24483a','#2e5646','#386454'];
+        // a broad leaf lying out from the root over the ground (th: its heading on the ground, seen foreshortened), arching up then drooping;
+        // lit on the side toward the moon, chevron veins, a toothed edge one shade darker (no outline)
+        const leaf=(th,len,wd,back)=>{const c=Math.cos(th),sn=Math.sin(th);for(let t=0;t<=len;t+=.5){const f=t/len,hw=wd*Math.pow(Math.sin(Math.PI*Math.min(1,f*1.05+.04)),.7)*(1-.1*(Math.sin(t*2.3)>.55)),lift=len*.3*Math.sin(f*Math.PI*.85)+A*0;
+            for(let e=-hw;e<=hw;e+=.5){const gx=c*t-sn*e,gy=sn*t+c*e,px=ax+gx+A*f*f*len*.35,py=ay-1+gy*.6-lift,edge=Math.abs(e)>hw-.9,up=(e*c)<0;
+              let k=up?4:3;if(Math.abs(e)<.5)k=5;else if(((t-Math.abs(e)*.8)%3.2+3.2)%3.2<.55)k-=1;if(edge)k-=1;if(back)k-=1;P(px,py,BL[Math.max(0,k)])}}};
+        if(kind!=='butterbur'){for(const F of [...parts].sort((a,b)=>Math.sin(a.a)-Math.sin(b.a)))leaf(F.a,F.l,F.w,Math.sin(F.a)<-.3)}
+        else for(const S of [...parts].sort((a,b)=>b.dy-a.dy)){const[ex,ey]=stalk(ax+S.x*.5,ay-S.dy,Math.round(S.l),S.lean,(x,y,s)=>P(x,y,s<1?DK:ST)),r=S.r;
+          // the leaf: round with a deep notch where the stalk meets it, a wavy rim, held tilted (tx,ty); shaded by how it faces the moon, veins from the centre
+          const nz=1/Math.hypot(S.tx,S.ty,1),nl=(-.38*-S.tx+-.58*-S.ty+.72)*nz;
+          for(let v=-r;v<=r;v+=.5)for(let uu=-r;uu<=r;uu+=.5){const ph=Math.atan2(v,uu*.8),rr=Math.hypot(uu*.8,v),rim=r*(1+.09*Math.sin(ph*11+S.nt)),dn=Math.atan2(Math.sin(ph-S.nt),Math.cos(ph-S.nt));if(rr>rim)continue;if(Math.abs(dn)<.32&&rr>r*.15)continue;
+            const z=-S.tx*uu-S.ty*v,px=ex+uu,py=ey-2+v*.58-z*.6;let k=Math.round(nl*5)-1+(rr<r*.5?0:0);if(rr>rim-1.2)k=v>0?0:k-1;/* the near rim curls under: a dark lip that parts one leaf from the next */const vn=((ph-S.nt)/0.7)%1;if(Math.abs(vn-Math.round(vn))<.08&&rr>1)k-=1;if(uu+v<-r*.4)k+=1;P(px,py,BL[Math.max(0,Math.min(5,k))])}}}
+      else if(kind==='clover'){for(const S of parts){const x=ax+S.x,y=ay-S.y;P(x,y,ST);P(x,y-1,ST);for(const[dx,dy]of[[-1,-2],[1,-2],[0,-3]]){P(x+dx,y+dy,LF);P(x+dx*2,y+dy,dx?LT:LF)}P(x,y-2,LT);if(S.f){P(x,y-4,'#4a4258');P(x+1,y-4,'#3a3448');P(x,y-5,'#5a5068')}}}
+      else{for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s)=>P(x,y,s<1?DK:ST));P(ex-1,ey,LF);P(ex+1,ey,LT);P(ex,ey-1,LT)}}
       row.push({a:c,k:tint(c,'rgb(0,1,6)'),w:tint(c,'rgb(255,150,70)'),c:tint(c,'rgb(60,80,190)')})}
-    GPS.push({row,w,h,ax,ay})}
+    GPS.push({row,w,h,ax,ay,big:kind==='burdock'||kind==='butterbur'||kind==='dock'})}
   return GPS}
 const GPI=k=>{const r=[];GPK.forEach((n,i)=>{if(n===k)r.push(i)});return r};
 // ---- moss beds: where the grass thins out, cushions of moss heap up in clumps round still puddles. Baked once per bed at art resolution
 // (16 px a tile); drawn on the floor under the moon's shadows, so the canopy shade and the light model darken them like the ground
 function gBedArt(B){if(B.art)return B.art;const S=16,x0=Math.floor(B.x-B.r-1),y0=Math.floor(B.y-B.r-1),tw=Math.ceil(B.r*2+2),W0=tw*S,H0=tw*S,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,sd=B.sd;
-  // a moss bed: a soft heaped carpet (a height field of a few noise layers, swelling toward the middle), shaded by its slope against the moon,
-  // fine tuft texture on top, a dark lip where it drops to the ground, stray tufts creeping out into the turf
-  const BM=[[10,22,30],[15,32,42],[21,45,56],[29,60,70],[39,76,84],[52,94,98]];
-  const hf=(x,y)=>{const wx=x0+x/S,wy=y0+y/S,d=Math.hypot(wx-B.x,(wy-B.y)*1.1)/B.r;return (1-d)*1.4+(gVN(wx*.9,wy*.9,sd)-.5)*.9+(gVN(wx*2.4,wy*2.4,sd+1)-.5)*.45+(gVN(wx*6,wy*6,sd+2)-.5)*.18};
-  const Hh=new Float32Array(W0*H0);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++)Hh[x+y*W0]=hf(x,y);
-  const T0=.42,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?-9:Hh[x+y*W0];
-  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const h=Hh[x+y*W0],q=(x+y*W0)*4,hs=ghs(x,y,sd+9);
-    if(h<T0){// stray tufts out in the turf near the edge
-      if(h>T0-.12&&hs<.07){const C=BM[2];D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255}continue}
-    const gx=(at(x+2,y)-at(x-2,y)),gy=(at(x,y+2)-at(x,y-2));let l=.5-(gx*-.38+gy*-.58)*3.2+Math.min(.35,(h-T0)*.6);// slope against the moon, higher is brighter
-    l+=(ghs(x>>1,y>>1,sd+5)-.5)*.22;if(hs<.06)l-=.3;else if(hs>.95)l+=.25;// tufts: dark pits and bright tips
-    if(at(x,y+2)<T0||at(x,y+1)<T0)l-=.35;// the lip where the carpet drops to the ground
-    const C=BM[Math.max(0,Math.min(5,Math.round(l*5)))];D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255}
+  const bedD=(wx,wy)=>Math.hypot(wx-B.x,wy-B.y)/B.r+(gVN(wx*.6,wy*.6,sd)-.5)*.55+(gVN(wx*2.2,wy*2.2,sd+1)-.5)*.18;
+  const pud=(wx,wy)=>{let m=9;for(const p of B.pud){const d=Math.hypot(wx-p.x,wy-p.y)/p.r+(gVN(wx*1.4,wy*1.4,sd+2)-.5)*.3;if(d<m)m=d}return m};
+  // cushions: jittered points on a 5 px grid; each pixel belongs to its nearest point and is shaded as a little dome (lit top-left)
+  const cell=6,pt=(i,j)=>[i*cell+ghs(i,j,sd)*cell,j*cell+ghs(j,i,sd+7)*cell,3.2+ghs(i,j,sd+3)*2.6],BM=[[14,30,38],[22,44,54],[32,62,72],[46,82,90],[64,104,108]];
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const wx=x0+(x+.5)/S,wy=y0+(y+.5)/S,bd=bedD(wx,wy);if(bd>1)continue;const pd=pud(wx,wy),q=(x+y*W0)*4;let C;
+    if(pd<1){C=pd>.88?[40,52,78]:pd>.76?[14,20,38]:[20,28,52];const rx=(wx-B.pud[0].x)/B.pud[0].r,ry=(wy-B.pud[0].y)/B.pud[0].r;if(pd<.76){if(ry<-.15)C=[30,40,70];const gl=Math.hypot((rx+.25)*.8,(ry+.3)*2);if(gl<.14)C=[120,136,180];else if(gl<.3)C=[64,78,118]}}// still water: the sky in it, a smear of moonlight, a pale lip
+    else{const ci=Math.floor(x/cell),cj=Math.floor(y/cell);let best=1e9,bp=null;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const p=pt(ci+a,cj+b),d=Math.hypot(x-p[0],y-p[1])/p[2];if(d<best){best=d;bp=p}}
+      if(best>1.05||(bd>.82&&ghs(x,y,sd+9)<.5)){if(bd>.9)continue;C=[10,20,26]}else{const dx=(x-bp[0])/bp[2],dy=(y-bp[1])/bp[2],l=-(dx*.6+dy*.8);C=BM[best>.84?0:l>.55?4:l>.15?3:l>-.3?2:1];if(pd<1.2&&l<.2)C=[16,32,42]}}
+    D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255}
   g.putImageData(id,0,0);return B.art={c,x0,y0,tw}}
 function gDrawBeds(i0,i1,j0,j1){const G=gard;if(!G.beds)return;const u=Math.max(1,Math.round(TS/16));ctx.save();ctx.imageSmoothingEnabled=false;
   for(const B of G.beds){if(B.x+B.r<i0-1||B.x-B.r>i1+1||B.y+B.r<j0-1||B.y-B.r>j1+1)continue;const A=gBedArt(B);ctx.drawImage(A.c,Math.round(X(A.x0)),Math.round(Y(A.y0)),A.tw*16*u,A.tw*16*u);
@@ -4471,14 +4498,15 @@ function gDrawBeds(i0,i1,j0,j1){const G=gard;if(!G.beds)return;const u=Math.max(
 // ---- grass clumps: 8 shapes x 9 bends, each with the silhouettes the light model lays over it (dark veil, cold cast, flame warmth)
 let GRS=null;
 function gGrassSpr(){if(GRS)return GRS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
-  GRS=[];for(let v=0;v<9;v++){const rn=gRng(v*2654435761+977),tall=v<5,sprig=v===8,n=sprig?3:tall?15+Math.floor(rn()*5):12,bl=[];
-    for(let q=0;q<n;q++)bl.push({y:Math.floor(rn()*(sprig?2:5)),x:Math.round((rn()-.5)*(sprig?4:24)),h:sprig?3+rn()*2:tall?6+rn()*5:3+rn()*3,l:(rn()-.5)*.6,c:rn()});
+  GRS=[];for(let v=0;v<14;v++){const rn=gRng(v*2654435761+977),tall=v<5,sprig=v===8,mead=v>=9&&v<12,lawn=v>=12,n=sprig?3:mead?13+Math.floor(rn()*4):lawn?20:tall?15+Math.floor(rn()*5):12,bl=[];
+    // 9-11: seeding meadow grass (the hollows), long thin stems with a pale head; 12-13: close short turf (the rises), a little lighter
+    for(let q=0;q<n;q++){const bx=Math.round((rn()-.5)*(sprig?4:24)),D0=sprig?2:mead?5:lawn?6:7;bl.push({x:bx,y:Math.floor(rn()*D0*Math.sqrt(Math.max(0,1-(bx/13)**2))),h:sprig?3+rn()*2:mead?9+rn()*6:lawn?2+rn()*2.5:tall?6+rn()*5:3+rn()*3,l:(rn()-.5)*(mead?.8:.6),c:rn(),sd:mead&&rn()<.55})}// rooted over an oval patch of ground, not along a line
     const row=[];for(let b=-4;b<=4;b++){const a=b/4*1.3,c=document.createElement('canvas');c.width=48;c.height=18;const g=c.getContext('2d');
-      for(const B of bl){let x=24+B.x,y=17-B.y;const st=Math.round(B.h);for(let s=0;s<st;s++){const f=s/st,ang=B.l*f+a*Math.pow(f,1.3)*(.7+B.c*.6);g.fillStyle=s<1?'#0c1a17':f>.78?(B.c<.3?'#28483c':'#203e36'):B.c<.5?'#11231f':'#152b26';g.fillRect(Math.round(x),Math.round(y),1,1);if(s<2&&B.c>.6)g.fillRect(Math.round(x)+1,Math.round(y),1,1);x+=Math.sin(ang);y-=Math.cos(ang)}}
+      for(const B of bl){let x=24+B.x,y=17-B.y;const st=Math.round(B.h);for(let s=0;s<st;s++){const f=s/st,ang=B.l*f+a*Math.pow(f,1.3)*(.7+B.c*.6);g.fillStyle=s<1?'#0c1a17':B.sd&&f>.7?(s%2?'#3a4c48':'#2c3c3a'):f>.78?(lawn?(B.c<.4?'#2e5244':'#264a3e'):B.c<.3?'#28483c':'#203e36'):lawn?(B.c<.5?'#183028':'#1c3a30'):B.c<.5?'#11231f':'#152b26';g.fillRect(Math.round(x),Math.round(y),1,1);if(s<2&&B.c>.6)g.fillRect(Math.round(x)+1,Math.round(y),1,1);x+=Math.sin(ang);y-=Math.cos(ang)}}
       row.push({a:c,k:tint(c,'rgb(0,1,6)'),w:tint(c,'rgb(255,150,70)'),c:tint(c,'rgb(60,80,190)')})}GRS.push(row)}return GRS}
 // light on the grass at a tile: the same model as a prop's foot (wallLight, cold cast, warmth only from lights it can see), the moon's shadow taken off
 function gTone(i,j){const G=gard,k=i+j*W;if(G.tf!==draw.fn){G.tf=draw.fn;G.tk=G.tk||new Int32Array(N);G.td=G.td||new Float32Array(N*3)}if(G.tk[k]===draw.fn)return k;G.tk[k]=draw.fn;
-  const x=i+.5,y=j+.5,v=wallLight(x,y,.3),seen=sightClr(P.x,P.y,x,y),b=Math.max(0,(seen?v[0]:MOON_B)-G.sh[k]*.17),w=seen?Math.min(.42,v[1]):0;G.td[k*3]=(1-b)*.88;G.td[k*3+1]=w;G.td[k*3+2]=.6*Math.max(0,1-w*4)*(1-(1-b)*.6);return k}
+  const x=i+.5,y=j+.5,v=wallLight(x,y,.3),seen=sightClr(P.x,P.y,x,y),b=Math.max(0,(seen?v[0]:MOON_B)-G.sh[k]*.17+(G.hl?G.hl[k]:0)),w=seen?Math.min(.42,v[1]):0;G.td[k*3]=(1-b)*.88;G.td[k*3+1]=w;G.td[k*3+2]=.6*Math.max(0,1-w*4)*(1-(1-b)*.6);return k}
 // things in front of the player (south of him and over his sprite) go on the see-through layer, the rest under him
 function gTarget(x0,x1,ytop,yb){if(!wallMain)return;const front=yb>P.y&&x1>P.x-.75&&x0<P.x+.75&&ytop<P.y+.1&&yb>P.y-1.8;ctx=front?wallLay:wallMain;if(front)(draw.gLay||(draw.gLay=[])).push([X(x0),Y(ytop),(x1-x0)*TS,(yb-ytop)*TS,Math.floor(yb)])}
 function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold,noWarm){// an art-px sprite at u px per art px, lit like every prop: propTone at its foot and at its top
@@ -4512,7 +4540,7 @@ function gDrawStatue(S){const A=gStatueArt(S),u=Math.max(1,Math.round(TS/16)),wx
 function gDrawRock(Rk){const A=gRockArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,false,.6)}
 function gDrawBush(Bu){const A=gBushArt(Bu),u=Math.max(1,Math.round(TS/16)),wx=Bu.x+Bu.w/2,wy=Bu.y+.95,w=windAt(wx,wy),fr=A.fr[Math.floor(t*(2.5+3.5*Math.abs(w))+Bu.sd%9)%3],dx=X(wx)-A.W0/2*u+Math.round((w-.36)*1.2)*u,dy=Y(wy)-A.H0*u+u;gTarget(Bu.x,Bu.x+Bu.w,wy-A.H0/16,wy);gProp(fr,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16,false,.5)}
 // how the grass leans: the wind, pushed aside where you or a bug stand, and where you've just walked (it springs back)
-function gBend(x,y){let b=windAt(x,y)*1.05;const dx=x-P.x,dy=(y-P.y)*1.4,d=Math.hypot(dx,dy);if(d<1.15)b+=Math.sign(dx||1)*(1.15-d)*4.2;
+function gBend(x,y){let b=windAt(x,y)*1.05;for(const D of gard.deer||[]){const ex=x-D.x;if(Math.abs(ex)>1.2)continue;const d5=Math.hypot(ex,(y-D.y)*1.6);if(d5<1)b+=Math.sign(ex||1)*(1-d5)*3.6}const dx=x-P.x,dy=(y-P.y)*1.4,d=Math.hypot(dx,dy);if(d<1.15)b+=Math.sign(dx||1)*(1.15-d)*4.2;
   for(const q of gard.trail){const ex=x-q.x,d2=Math.hypot(ex,(y-q.y)*1.4);if(d2<.85)b+=Math.sign(ex||1)*(.85-d2)*2.6*(1-q.a/1.6)}
   for(const m of mites){if(m.dead||m.fly)continue;const ex=x-m.x;if(Math.abs(ex)>1.1)continue;const rr=m.kind==='big'||m.kind==='milli'||m.kind==='slug'?1.05:.8,d3=Math.hypot(ex,(y-m.y)*1.4);if(d3<rr)b+=Math.sign(ex||1)*(rr-d3)*4.2}
   for(const q of gard.btr||[]){const ex=x-q.x;if(Math.abs(ex)>.7)continue;const d4=Math.hypot(ex,(y-q.y)*1.4);if(d4<.6)b+=Math.sign(ex||1)*(.6-d4)*2.2*(1-q.a/1)}
@@ -4523,11 +4551,11 @@ function gDrawGrass(j,i0,i1){const G=gard,S=gGrassSpr(),u=Math.max(1,Math.round(
     // where grass meets the cobbles it spills over the edge in short ragged tufts, so the field never ends on a straight line
     for(let q=0;q<3;q++){if(!(eg&(1<<q)))continue;for(let r=0;r<2;r++){const h1=ghs(i,j,q*7+r+40);if(h1<.3)continue;const gx=q===0?i+h1:q===1?i+.05+h1*.25:i+.7+h1*.25,gy=q===0?j+.08+ghs(j,i,q+r+50)*.35:j+.2+ghs(j,i,q+r+50)*.75,b=gBend(gx,gy),sp=S[5+Math.floor(h1*3)][b+4];
       gTarget(gx-.8,gx+.8,gy-1,gy);one(sp,Math.round(X(gx)-24*u),Math.round(Y(gy)-17*u),48*u,18*u,dk,wm,cd)}}
-    if(gv){const nq=gv===3?1:2;for(let q=0;q<nq;q++){const gx=i+ghs(i,j,q),gy=j+.05+(q+ghs(j,i,q+5))/nq*.94,v=gv===3?8:gv===2?Math.floor(ghs(i,j,q+9)*5):5+Math.floor(ghs(i,j,q+9)*3),b=gBend(gx,gy),sp=S[v][b+4];
+    if(gv){const nq=gv===3?1:2;for(let q=0;q<nq;q++){const gx=i+ghs(i,j,q),gy=j+.05+(q+ghs(j,i,q+5))/nq*.94,hq=ghs(i,j,q+9),gcl=G.gc?G.gc[k]:0,v=gv===3?8:gv===2?(gcl===1&&hq<.8?9+Math.floor(hq/.8*3):gcl===2?12+Math.floor(hq*2):Math.floor(hq*5)):(gcl===2&&hq<.5?12+Math.floor(hq*4):5+Math.floor(hq*3)),b=gBend(gx,gy),sp=S[v][b+4];
       gTarget(gx-.8,gx+.8,gy-1,gy);const x=Math.round(X(gx)-24*u),y=Math.round(Y(gy)-17*u);ctx.drawImage(sp.a,x,y,48*u,18*u);
       if(cd>.02){ctx.globalAlpha=cd;ctx.drawImage(sp.c,x,y,48*u,18*u)}ctx.globalAlpha=dk;ctx.drawImage(sp.k,x,y,48*u,18*u);ctx.globalAlpha=1;
       if(wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,48*u,18*u);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}}
-    if(G.weed&&G.weed[k]){const PS=gPlantSpr(),pk=PS[G.weed[k]-1],gx=i+.25+ghs(i,j,61)*.5,gy=j+.55+ghs(i,j,62)*.4,b=Math.max(-4,Math.min(4,Math.round(gBend(gx,gy)*(pk.h>30?.9:.6)))),sp=pk.row[b+4];gTarget(gx-pk.w/32,gx+pk.w/32,gy-pk.h/16,gy);one(sp,Math.round(X(gx)-pk.ax*u),Math.round(Y(gy)-pk.ay*u),pk.w*u,pk.h*u,dk,wm,cd)}}}
+    if(G.weed&&G.weed[k]){const PS=gPlantSpr(),pk=PS[G.weed[k]-1],gx=i+.25+ghs(i,j,61)*.5,gy=j+.55+ghs(i,j,62)*.4,b=Math.max(-4,Math.min(4,Math.round(gBend(gx,gy)*(pk.h>30?.9:.6)))),sp=pk.row[b+4];gTarget(gx-pk.w/32,gx+pk.w/32,gy-pk.h/16,gy);one(sp,Math.round(X(gx)-pk.ax*u),Math.round(Y(gy)-pk.ay*u),pk.w*u,pk.h*u,pk.big?dk*.8:dk,pk.big?wm*.35:wm,cd)/* a big leaf would read as a flat blot under a full silhouette tint */}}}
 // falling leaves at their own row (lit like the grass under them)
 function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));for(const L of gard.leaves){if(L.z<=0||Math.floor(L.y)!==j)continue;const i=Math.floor(L.x);if(i<0||i>=W)continue;const tk=gTone(i,j),dk=gard.td[tk*3],wm=gard.td[tk*3+1],m=Math.max(.5,1-dk*.8);
     // a leaf tumbling as it falls: face on, edge on, turned over
@@ -4537,7 +4565,7 @@ function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));for(const L of gar
 // the depth pass, row by row: props whose foot is on this row, then this row's grass over their feet
 function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;ctx.save();ctx.imageSmoothingEnabled=false;
   for(const R of G.rocks)if(R.y+R.d-1===j&&vx(R.x,R.x+R.w))gDrawRock(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);
-  for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);
+  for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);for(const D of G.deer||[])if(Math.floor(D.y)===j&&vx(D.x-2,D.x+2))gDrawDeer(D);
   for(const T of G.trees)if(vx(T.x-7,T.x+8)){if(T.y+1===j||(j===j0&&T.y+1<j&&T.y+6>j))gDrawTree(T);const A=gTreeArt(T);for(const S of A.sl)if(T.y+S.r===j||(j===j0&&T.y+S.r<j&&T.y+S.r>j-3))gDrawTree(T,S)}// roots run out south over several rows: each row's slice goes down just before that row's grass
   if(wallMain)ctx=wallMain;gDrawGrass(j,i0,i1);if(wallMain)ctx=wallMain;gDrawLeaves(j);if(wallMain)ctx=wallMain;gDrawMist(j,i0,i1);ctx.restore();ctx=sv}
 // mist: each bank is a few soft lobes that roll and swell with the wind (faster in a gust), moonlit pale blue, warmed where a flame lights it
@@ -4548,7 +4576,12 @@ function gDrawMist(j,i0,i1){const G=gard;if(!G.mist)return;for(const M of G.mist
     const cx=X(M.x+ox),cy=Y(M.y+oy),a=M.a*(.14+.05*Math.min(1.4,Math.abs(w)))*lit,g=ctx.createRadialGradient(cx,cy,0,cx,cy,rx*TS);g.addColorStop(0,`rgba(${c},${a.toFixed(3)})`);g.addColorStop(.55,`rgba(${c},${(a*.55).toFixed(3)})`);g.addColorStop(1,`rgba(${c},0)`);
     ctx.save();ctx.translate(cx,cy);ctx.scale(1,ry/rx);ctx.translate(-cx,-cy);ctx.fillStyle=g;ctx.fillRect(cx-rx*TS,cy-rx*TS,rx*TS*2,rx*TS*2);ctx.restore()}ctx.restore()}}
 // on the ground, under the overlay: the moon's shadows (soft, baked once), contact shadows at every foot, leaves that have settled
-function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;gDrawBeds(i0,i1,j0,j1);
+function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;
+  // the ground's big variation, across the whole courtyard so the earth tile never shows its repeat: darker bare patches, lighter grassy ones
+  if(!G.gnC){const S=4,c=G.gnC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data;
+    for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const wx=x/S,wy=y/S,h=gHgt(wx,wy),hx=gHgt(wx+.25,wy)-gHgt(wx-.25,wy),hy=gHgt(wx,wy+.25)-gHgt(wx,wy-.25),n=(gVN(wx*.35,wy*.35,911)*.6+gVN(wx*1.1,wy*1.1,912)*.4-.5)*.6+(-hx*.38-hy*.58)*2.4+h*.12,q=(x+y*W*S)*4;/* the relief: slopes toward the moon lighter, the far sides and hollows darker */if(n<0){D[q]=0;D[q+1]=2;D[q+2]=6;D[q+3]=Math.round(Math.min(1,-n*2.2)*150)}else{D[q]=46;D[q+1]=76;D[q+2]=84;D[q+3]=Math.round(Math.min(1,n*2.2)*55)}}g.putImageData(id,0,0)}
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(G.gnC,i0*4,j0*4,(i1-i0+1)*4,(j1-j0+1)*4,X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS);ctx.restore();
+  gDrawBeds(i0,i1,j0,j1);
   if(!G.shC){const S=4,c=G.shC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data,at=(x,y)=>{x=Math.max(0,Math.min(W-1,x));y=Math.max(0,Math.min(H-1,y));return G.sh[x+y*W]};
     for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const fx=(x+.5)/S-.5,fy=(y+.5)/S-.5,ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy,v=(at(ix,iy)*(1-ax)+at(ix+1,iy)*ax)*(1-ay)+(at(ix,iy+1)*(1-ax)+at(ix+1,iy+1)*ax)*ay,q=(x+y*W*S)*4;let cv=0;for(const T of G.trees){const d=Math.hypot((fx+.5-T.x-.5)/7.6,(fy+.5-T.y-1.8)/6.6)+(gVN(fx*.7,fy*.7,T.sd)-.5)*.3;if(d<1){const dap=gVN(fx*1.6,fy*1.6,T.sd+5)*.65+gVN(fx*4,fy*4,T.sd+6)*.35;cv=Math.max(cv,Math.pow(1-d*d,.5)*(dap>.64?.3:.95))}}
       D[q]=0;D[q+1]=1;D[q+2]=8;D[q+3]=Math.round(Math.max(v*.45,cv*.62)*255)}g.putImageData(id,0,0)}
@@ -4564,7 +4597,48 @@ function gardenOcc(){const G=gard;for(const T of G.trees){if(P.y<T.y+1.2&&P.y>T.
 // wind: leaves torn off the crowns drift and settle; the grass remembers where you walked for a moment
 // outdoors nothing drips from the sky: drops gather on the leaves and fall from the crowns, from the height of the clump they left
 function gardenDrips(){dripSpots.length=0;for(const T of gard.trees)for(let q=0;q<10;q++){const a=Math.random()*6.283,d=Math.sqrt(Math.random()),x=T.x+.5+Math.cos(a)*d*6.5,y=T.y+1.8+Math.sin(a)*d*5.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;dripSpots.push({x,y,z:6+Math.random()*3,t:Math.random()*6,per:rnd(4,10),wet:0})}}
-function gardenTick(dt){const G=gard;if(!G)return;windTick(dt);G.trT-=dt;if(G.trT<=0&&(Math.abs(P.vx)+Math.abs(P.vy)>.3)){G.trT=.08;G.trail.push({x:P.x,y:P.y,a:0})}for(const q of G.trail)q.a+=dt;while(G.trail.length&&G.trail[0].a>1.6)G.trail.shift();
+// ---- deer: a few does grazing in the long grass. Harmless: they lift their heads when you come near and bound off if you come closer.
+// Frames baked once (34x30 art px, facing east; west is the mirror), lit like a prop (cold cast: fur, not stone)
+let GDA=null;
+function gDeerArt(){if(GDA)return GDA;const Wd=34,Hd=30,C={b:'#3a3440',t:'#4e4854',s:'#2a2530',d:'#16131c',w:'#8a8a96',e:'#060408',h:'#1e1a24'};
+  const mk=(F)=>{const c=document.createElement('canvas');c.width=Wd;c.height=Hd;const g=c.getContext('2d'),M=new Uint8Array(Wd*Hd),P=(x,y,k)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=Wd||y>=Hd)return;M[x+y*Wd]=k};
+    const ell=(cx,cy,rx,ry,k)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++)if(((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1)P(x,y,k)};
+    const line=(x0,y0,x1,y1,w,k)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2)+1;for(let q=0;q<=n;q++){const x=x0+(x1-x0)*q/n,y=y0+(y1-y0)*q/n;for(let a=0;a<w;a++)P(x+a-(w>>1),y,k)}};
+    const by=17+(F.dy||0);
+    // legs behind the body first (the far pair darker), then body, neck, head, near legs
+    const leg=(hx,fx,fy,near,hind)=>{const kx=(hx+fx)/2+(hind?-1:1)*(F.bend||0),ky=(by+3+fy)/2;line(hx,by+2,kx,ky,hind?2:1,near?3:4);line(kx,ky,fx,fy,1,near?3:4);P(fx,fy,4)};
+    const L=F.legs;leg(L[1][0],L[1][1],L[1][2],false,true);leg(L[3][0],L[3][1],L[3][2],false,false);
+    ell(15,by,8.5,3.8,1);ell(10,by-.3,4.4,4.2,1);ell(20.5,by,3.8,3.6,1);
+    if(F.head==='up'){line(20,by-2,24,by-8,3,1);ell(25.5,by-9.5,2.6,2,1);line(27,by-9,29,by-8.5,2,1);P(23,by-12,1);P(24,by-13,1);P(25,by-12,1);P(22,by-11,1)}
+    else{line(21,by,25.5,by+6,3,1);ell(26.5,by+8,2.4,2,1);line(27.5,by+9,28.5,by+10,2,1);P(24,by+5,1);P(23,by+4,1)}
+    leg(L[0][0],L[0][1],L[0][2],true,true);leg(L[2][0],L[2][1],L[2][2],true,false);
+    const id=g.createImageData(Wd,Hd),D=id.data,col=k=>k===3?C.s:k===4?C.d:C.b;
+    for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const k=M[x+y*Wd];if(!k)continue;let c=col(k);if(k===1){const up=y>0&&!M[x+(y-1)*Wd],dn=y<Hd-1&&M[x+(y+1)*Wd]!==1;if(up)c=C.t;else if(dn)c=C.s}
+      const n=parseInt(c.slice(1),16),q=(x+y*Wd)*4;D[q]=n>>16;D[q+1]=n>>8&255;D[q+2]=n&255;D[q+3]=255}
+    g.putImageData(id,0,0);
+    // the white of the rump and tail (flashed up when she runs), the eye, a dark muzzle
+    g.fillStyle=C.w;if(F.flag){g.fillRect(5,by-5,2,3);g.fillRect(6,by-6,1,1)}else g.fillRect(6,by-2,1,2);g.fillStyle=C.e;if(F.head==='up'){g.fillRect(26,by-10,1,1);g.fillRect(29,by-9,1,1)}else{g.fillRect(27,by+7,1,1);g.fillRect(28,by+10,1,1)}
+    const m=document.createElement('canvas');m.width=Wd;m.height=Hd;const mg=m.getContext('2d');mg.translate(Wd,0);mg.scale(-1,1);mg.drawImage(c,0,0);return{R:c,L:m}};
+  const st=[[9,9,28],[11,11,28],[20,20,28],[22,22,28]];
+  const walk=k=>{const s=[2,0,-2,0][k],l=[1,0,1,0][k];return[[9,9+s,28-(s>0?l:0)],[11,11-s,28-(s<0?l:0)],[20,20-s,28-(s<0?l:0)],[22,22+s,28-(s>0?l:0)]]};
+  GDA={graze:[mk({legs:st,head:'down'}),mk({legs:[[9,9,28],[11,11,28],[20,21,28],[22,22,28]],head:'down'})],stand:mk({legs:st,head:'up'}),walk:[0,1,2,3].map(k=>mk({legs:walk(k),head:'up'})),
+    hop:[mk({legs:[[8,11,28],[10,12,28],[21,19,28],[22,20,28]],head:'up',dy:2,bend:2,flag:1}),mk({legs:[[8,3,24],[10,4,25],[21,28,22],[22,27,24]],head:'up',flag:1}),mk({legs:[[9,12,23],[11,13,23],[20,17,23],[22,18,23]],head:'up',bend:2,flag:1})]};
+  return GDA}
+function gDeerFree(x,y){if(x<1||y<1||x>=W-1||y>=H-1)return false;for(const ox of[-.5,0,.5]){const k=Math.floor(x+ox)+Math.floor(y)*W;if(solid[k])return false}return true}
+function gDeerTick(dt){const G=gard;if(!G.deer)return;for(const D of G.deer){D.t-=dt;D.ph+=dt;const dx=D.x-P.x,dy=D.y-P.y,dp=Math.hypot(dx,dy),away=Math.atan2(dy,dx);
+    if(D.st!=='flee'&&dp<4.2){D.st='flee';D.t=1.8+Math.random()*1.4;D.a=away+(Math.random()-.5)*.6;D.hop=0}
+    D.alert=dp<7.5&&D.st!=='flee'?Math.min(1,D.alert+dt*3):Math.max(0,D.alert-dt*.6);
+    let sp=0;if(D.st==='flee'){sp=4.8;D.hop+=dt*2.4;let da=Math.atan2(Math.sin(away-D.a),Math.cos(away-D.a));if(dp<6)D.a+=da*Math.min(1,dt*2);if(D.t<=0&&dp>6){D.st='walk';D.t=.8+Math.random()*1.5}else if(D.t<=0)D.t=.5}
+    else if(D.st==='walk'){sp=.8;if(D.t<=0||D.alert>.6){D.st='graze';D.t=3+Math.random()*6}}
+    else if(D.t<=0&&D.alert<.3){D.st='walk';D.t=1+Math.random()*2.5;D.a=Math.random()*6.283}
+    if(sp){const nx=D.x+Math.cos(D.a)*sp*dt,ny=D.y+Math.sin(D.a)*sp*dt;if(gDeerFree(nx,ny)){D.x=nx;D.y=ny}else{const s2=D.side||(D.side=Math.random()<.5?1:-1);D.a+=s2*(1.4+Math.random())}}
+    if(Math.abs(Math.cos(D.a))>.15&&sp)D.f=Math.cos(D.a)<0?-1:1;else if(D.alert>.5&&!sp)D.f=P.x<D.x?-1:1}}
+function gDrawDeer(D){const A=gDeerArt(),u=Math.max(1,Math.round(TS/16));let fr,z=0;
+  if(D.st==='flee'){const k=D.hop%1;fr=A.hop[k<.2?0:k<.7?1:2];z=k<.2?0:Math.sin((k-.2)/.8*Math.PI)*.55}else if(D.st==='walk')fr=A.walk[Math.floor(D.ph*5)%4];else fr=D.alert>.5?A.stand:A.graze[Math.floor(D.ph*.9+D.sd)%2];
+  const cv=D.f<0?fr.L:fr.R,dx=Math.round(X(D.x)-17*u),dy=Math.round(Y(D.y)-28*u-z*TS);
+  ctx.save();ctx.fillStyle=`rgba(0,0,10,${(.45*(1-z)).toFixed(3)})`;ctx.beginPath();ctx.ellipse(X(D.x),Y(D.y),TS*.55*(1-z*.4),TS*.18,0,0,6.283);ctx.fill();ctx.restore();
+  gTarget(D.x-1.1,D.x+1.1,D.y-2,D.y);gProp(cv,34,30,dx,dy,D.x,D.y,1.5,true,.8)}
+function gardenTick(dt){const G=gard;if(!G)return;windTick(dt);gDeerTick(dt);G.trT-=dt;if(G.trT<=0&&(Math.abs(P.vx)+Math.abs(P.vy)>.3)){G.trT=.08;G.trail.push({x:P.x,y:P.y,a:0})}for(const q of G.trail)q.a+=dt;while(G.trail.length&&G.trail[0].a>1.6)G.trail.shift();
   // the bugs' wakes through the grass
   if(!G.btr)G.btr=[];G.btT=(G.btT||0)-dt;if(G.btT<=0){G.btT=.12;for(const m of mites){if(m.dead||m.fly||Math.abs(m.x-P.x)>18||Math.abs(m.y-P.y)>13)continue;const lx=m.lx??m.x,ly=m.ly??m.y;if(Math.hypot(m.x-lx,m.y-ly)>.05)G.btr.push({x:m.x,y:m.y,a:0});m.lx=m.x;m.ly=m.y}}for(const q of G.btr)q.a+=dt;while(G.btr.length&&(G.btr[0].a>1||G.btr.length>160))G.btr.shift();
   // leaves come down out of the unseen crowns at random: now one, now none for a while, a flurry when a gust shakes the branches
