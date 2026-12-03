@@ -21,7 +21,8 @@
   centred on the run of wall itself (corner/doorway to corner/doorway), then the windows/decor in each stretch get the same gap between every
   neighbour's visible edge and at the stretch's ends (`evenRow`/`fitN` in `placeDecor`). Check the spacing in a screenshot. The chapel's windows
   follow its walls and ignore the piers (a pier may stand in front of a window). Galleries only: each stretch between pilasters (or corner and
-  pilaster) gets one set of three windows, a tile of visible wall between them, the set centred in the stretch.
+  pilaster) gets one set of three windows, a tile of visible wall between them, the set centred in the stretch. Gallery columns are engaged
+  half-columns (fluted, round, half sunk in the wall, half a tile out, `S.eng`/`S.ww`), not flat pilasters.
 - Layout rules (hall lengths, wall dressing): `LAYOUT`, `fitLayout`, `placeDecor`; follow the design bible's "Level layout rules". Hand-placed L1 coordinates go through `L1.map` so they follow a stretch.
 - Projection: every prop follows the design bible's "Projection" rule (1:1 oblique, tops at real depth, round things round: `TOP_DEPTH`).
 - Furniture: follow the design bible's "Furniture rule" (solid-2 `furn` via `drawFurn`, covered by `withFrontFurn` when just south of the player, burn guards for iron/stone, chairs only with a table and facing it, reuse matching art, add a studio subject).

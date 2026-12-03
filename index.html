@@ -1054,7 +1054,10 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
       if(rw<=rh){if(rh<8||rw<4)continue;const xa=rx,xb=rx+rw-1,hA=y=>Math.max(wallH[xa-1+y*W],wallH[xb+1+y*W])||r.H,okR=y=>solid[xa-1+y*W]===1&&solid[xb+1+y*W]===1&&fits(xa,y,1,hA(y),r.i)&&fits(xb,y,1,hA(y),r.i);
         for(const[y]of centred(okR,ry,ry+rh-1,Math.ceil(r.H+1)+1,[1]))if(tryAll([[xa,y,1],[xb,y,1]],hA(y),st,r.i)){L1C[L1C.length-2].half='w';L1C[L1C.length-1].half='e'}}
       else{if(rw<8)continue;const y=ry,hN=x=>wallH[x+(y-1)*W]||r.H,okC=x=>solid[x+(y-1)*W]===1;/* wall rhythm: centred on the run of wall itself (between doorways and corners); a spot that doesn't fit is left out, never shifted */
-        for(const[x,sz]of centred(okC,rx,rx+rw-1,8,rh>=5?[1,2]:[1])){const h=Math.max(hN(x),hN(x+sz-1));if(tryAll([[x,y,sz]],h,st,r.i)){const S=L1C[L1C.length-1];S.half='n';S.dep=1;for(let b=1;b<sz;b++)for(let a=0;a<sz;a++){const k=x+a+(y+b)*W;solid[k]=0;wallH[k]=0;colAt[k]=-1}}}}}}
+        const gal=r.id==='galW'||r.id==='galE';for(const[x,sz]of centred(okC,rx,rx+rw-1,8,gal?[1]:rh>=5?[1,2]:[1])){const h=Math.max(hN(x),hN(x+sz-1));
+          /* the galleries: an engaged half-column (fluted, round, half sunk in the wall), wider than its tile: the tiles either side are kept for it */
+          if(gal&&![x-1,x+1].every(xx=>{const k=xx+y*W;return!solid[k]&&room[k]===r.i&&!dc[k]&&solid[k-W]===1}))continue;
+          if(tryAll([[x,y,sz]],h,gal?'fluted':st,r.i)){const S=L1C[L1C.length-1];S.half='n';S.dep=1;if(gal){S.eng=1;S.ww=1.6;for(const xx of[x-1,x+1]){const k=xx+y*W;solid[k]=7;wallH[k]=h;colAt[k]=L1C.length-1}}for(let b=1;b<sz;b++)for(let a=0;a<sz;a++){const k=x+a+(y+b)*W;solid[k]=0;wallH[k]=0;colAt[k]=-1}}}}}}
   // outdoors: what's left of a ring of columns round the plaza, snapped at different heights, chips in the grass at their feet (mirrored about the axis)
   for(const r of rooms){if(r.wing!=='court'||!gard)continue;const G=gard,R=G.pr+8,n0=L1C.length;
     for(const dy of[-1,1]){const y=Math.floor(G.cy+dy*(R+7.5)),xl=Math.floor(G.cx-4.5),xr=Math.round(2*G.cx)-2-xl;tryAll([[xl,y,2],[xr,y,2]],6.5,'fluted',r.i)}// an avenue: a pair either side of the north and south paths
@@ -1657,7 +1660,9 @@ function steer(x,y,f,gx,gy){const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<
 function pushRect(o,r,x,y,x1=x+1,y1=y+1){const qx=clamp(o.x,x,x1),qy=clamp(o.y,y,y1),dx=o.x-qx,dy=o.y-qy,d=Math.hypot(dx,dy);
   if(d<1e-4){const l=o.x-x,rr=x1-o.x,u=o.y-y,dd=y1-o.y,m=Math.min(l,rr,u,dd);if(m===l)o.x=x-r;else if(m===rr)o.x=x1+r;else if(m===u)o.y=y-r;else o.y=y1+r;return}
   if(d<r){o.x+=dx/d*(r-d);o.y+=dy/d*(r-d)}}
-function pushHalf(o,r,x,y){const S=x>=0&&y>=0&&x<W&&y<H?halfAt(x+y*W):null;if(S){const b=halfBox(S);pushRect(o,r,b[0],b[1],b[2],b[3])}}
+function pushHalf(o,r,x,y){const S=x>=0&&y>=0&&x<W&&y<H?halfAt(x+y*W):null;if(!S)return;
+  if(S.eng){const cx=S.x+S.s/2,a=S.ww*.65+r,b=HALF_D+r,dx=o.x-cx,dy=Math.max(0,o.y-S.y),q=(dx/a)**2+(dy/b)**2;if(q<1){const f=1/Math.sqrt(Math.max(q,1e-6));o.x=cx+dx*f;o.y=S.y+dy*f}return}
+  const b=halfBox(S);pushRect(o,r,b[0],b[1],b[2],b[3])}
 function pushSolidM(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x<0||y<0||x>=W||y>=H){pushRect(o,r,x,y);continue}const k=x+y*W,v=solid[k];if((v&&v!==2&&v!==3)||(water&&water[k]))pushRect(o,r,x,y);else pushHalf(o,r,x,y)}}
 function pushWater(o,r){if(!water)return;const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x>=0&&y>=0&&x<W&&y<H&&water[x+y*W])pushRect(o,r,x,y)}}
 function pushSolid(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(isSolid(tx+a,ty+b))pushRect(o,r,tx+a,ty+b);else pushHalf(o,r,tx+a,ty+b)}
@@ -3979,14 +3984,15 @@ function drawRailTile(i,j,only){const e=Math.max(1,Math.round(TS/16)),k=i+j*W;if
 // ---------- columns & floor supports (authored levels): one per L1C entry, drawn once at its south-west tile. Styled per room,
 // shaded per light (each strip faces its own way, so the side toward a flame or the torch is bright and the far side falls dark), top fades out.
 const COL_FADE=1.4;const SUPW={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.74,pier:.74};
-function supportBehind(S){return P.y<S.y+.2&&P.y>=supFront(S)-(S.hv||S.h)-1.2&&Math.abs(P.x-(S.x+S.s/2))<S.s/2+.9}
+function supportBehind(S){return P.y<S.y+.2&&P.y>=supFront(S)-(S.hv||S.h)-1.2&&Math.abs(P.x-(S.x+S.s/2))<supSpan(S)/2+.9}
 // hall pilasters stand half a tile out from their wall (design bible: columns): 'w'/'e' engaged with a side wall, 'n' with the north wall.
 // Their tile stays floor once the level is built (halfCols); the player and bugs are pushed off the half the pilaster fills, flames stop at it.
 const HALF_D=.5;function supFront(S){return S.y+(S.half==='n'?HALF_D+.12:S.s)}
-function halfBox(S){if(S.half==='w')return[S.x,S.y,S.x+HALF_D,S.y+1];if(S.half==='e')return[S.x+1-HALF_D,S.y,S.x+1,S.y+1];const w=S.s>1?S.s*.6:SUPW.pilaster,hw=w/2,c=S.ew<0?S.x+hw:S.ew>0?S.x+S.s-hw:S.x+S.s/2;return[c-hw,S.y,c+hw,S.y+HALF_D]}
+function supSpan(S){return S.ww||S.s}// how many tiles wide it's drawn (an engaged half-column is wider than its footprint)
+function halfBox(S){if(S.half==='w')return[S.x,S.y,S.x+HALF_D,S.y+1];if(S.half==='e')return[S.x+1-HALF_D,S.y,S.x+1,S.y+1];const w=S.ww||(S.s>1?S.s*.6:SUPW.pilaster),hw=w/2,c=S.ew<0?S.x+hw:S.ew>0?S.x+S.s-hw:S.x+S.s/2;return[c-hw,S.y,c+hw,S.y+HALF_D]}
 function halfAt(k){if(!L1M||!colAt||k<0||k>=N)return null;const n=colAt[k];if(n<0)return null;const S=L1C[n];return S&&S.half&&!solid[k]?S:null}
-function halfIn(x,y){const S=halfAt(Math.floor(x)+Math.floor(y)*W);if(!S)return false;const b=halfBox(S);return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]}
-function halfCols(){if(!L1M||!colAt)return;for(const S of L1C)if(S.half)for(let b=0;b<(S.dep||S.s);b++)for(let a=0;a<S.s;a++){const k=S.x+a+(S.y+b)*W;if(colAt[k]>=0&&solid[k]===7)solid[k]=0}}
+function halfIn(x,y){const S=halfAt(Math.floor(x)+Math.floor(y)*W);if(!S)return false;if(S.eng){const a=S.ww*.65,dx=(x-(S.x+S.s/2))/a,dy=(y-S.y)/HALF_D;return y>=S.y&&dx*dx+dy*dy<=1}const b=halfBox(S);return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]}
+function halfCols(){if(!L1M||!colAt)return;for(const S of L1C)if(S.half)for(let b=0;b<(S.dep||S.s);b++)for(let a=S.eng?-1:0;a<S.s+(S.eng?1:0);a++){const k=S.x+a+(S.y+b)*W;if(colAt[k]>=0&&solid[k]===7)solid[k]=0}}
 // stone columns wear the wall's palette and its age: colours pulled onto the wall stone, texel speckle like the walls and floors, chipped
 // patches, damp grime rising from the floor, stains, hairline cracks and nicked edges. Works on the baked canvas in device pixels (t = one texel).
 function ageStone(g,W0,H0,t,sd,cx0,hw0,keepPal){const id=g.getImageData(0,0,W0,H0),D=id.data;let h=(sd^0x9e3779b9)>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
@@ -4007,7 +4013,7 @@ function ageStone(g,W0,H0,t,sd,cx0,hw0,keepPal){const id=g.getImageData(0,0,W0,H
     if(A[c+r*cols]===1){R=7;G=8;B=24}else if(A[c+r*cols]===2){R+=8;G+=10;B+=24}
     for(let y=0;y<t;y++)for(let x=0;x<t;x++){const px=c*t+x,py=r*t+y;if(px>=W0||py>=H0)continue;const q=(px+py*W0)*4;if(!D[q+3])continue;if(cut){D[q+3]=0;continue}D[q]=R;D[q+1]=G;D[q+2]=B}}
   g.putImageData(id,0,0)}
-function drawSupport(S){if(drawSupport.in)return drawSupport0(S);drawSupport0(S);drawSupport.in=1;const fy=supFront(S);rimLight(S.x+S.s/2,fy-.1,(S.h||3)/2,X(S.x)-TS*.6,Y(fy)-((S.hv||S.h||3)+S.s+1.2)*TS,(S.s+1.2)*TS,((S.hv||S.h||3)+S.s+1.6)*TS,()=>drawSupport0(S),{seen:faceSeen(S.x+S.s/2,fy)});drawSupport.in=0}
+function drawSupport(S){if(drawSupport.in)return drawSupport0(S);drawSupport0(S);drawSupport.in=1;const fy=supFront(S),sw=supSpan(S);rimLight(S.x+S.s/2,fy-.1,(S.h||3)/2,X(S.x+S.s/2-sw/2)-TS*.6,Y(fy)-((S.hv||S.h||3)+S.s+1.2)*TS,(sw+1.2)*TS,((S.hv||S.h||3)+S.s+1.6)*TS,()=>drawSupport0(S),{seen:faceSeen(S.x+S.s/2,fy)});drawSupport.in=0}
 // per-cell column light (drawSupport0): kept in a small function of its own so the engine can optimise it; lights come flat, 13 numbers each
 const SUP_LF=[0,.18,.38,.6,.8,1],SUP_LV=[1,.95,.6,.25,.08,0];
 function supLift(f){if(f>=1)return 0;for(let q=1;q<6;q++)if(f<=SUP_LF[q]){const t2=(f-SUP_LF[q-1])/(SUP_LF[q]-SUP_LF[q-1]);return SUP_LV[q-1]+(SUP_LV[q]-SUP_LV[q-1])*t2}return 0}
@@ -4028,7 +4034,7 @@ function supCells(ch,rs,cw,cs,yB,ox,hw,pw,round,u,sx0,Sy,s,tr,LA,nL,VU,WU,BW){
       if(sp>.02){ar+=255*sp*.22;ag+=190*sp*.22;ab+=150*sp*.22}
       WU[o]=ar+ag+ab>3?(0xff000000|Math.min(255,ab|0)<<16|Math.min(255,ag|0)<<8|Math.min(255,ar|0)):0}}}
 function drawSupport0(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,round=st==='fluted'||st==='clustered'||st==='cobble',
-    w=Math.max(u*4,Math.round(s*TS*(S.half==='w'||S.half==='e'?HALF_D:s>1?(st==='timber'?.8:st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7)/u)*u),pw=round?Math.min(s>1?Math.round(s*TS*1.12):TS-u*2,Math.round(w*1.3/u)*u):s>1?Math.min(s*TS-u*2,w+u*4):Math.min(TS-u*2,Math.round(w*1.3/u)*u),
+    w=Math.max(u*4,Math.round(s*TS*(S.ww?S.ww/s:S.half==='w'||S.half==='e'?HALF_D:s>1?(st==='timber'?.8:st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7)/u)*u),pw=round?(S.ww?Math.round(w*1.3/u)*u:Math.min(s>1?Math.round(s*TS*1.12):TS-u*2,Math.round(w*1.3/u)*u)):s>1?Math.min(s*TS-u*2,w+u*4):Math.min(TS-u*2,Math.round(w*1.3/u)*u),
     H2=Math.round((S.hv||S.h)*TS),cx=Math.round(S.ew<0?X(S.x)+w/2:S.ew>0?X(S.x+s)-w/2:X(S.x+s/2)),base=Math.round(Y(supFront(S))-TS*.12),cw=pw+u*2,ch=H2+u*2,x0=cx-cw/2,y0=base+u-ch,ox=cw/2,yB=ch-u;
   if(x0>VW+TS||x0+cw<-TS||y0>VH+TS||base<-TS)return;
   const k=ctx.getTransform().a||1;if(!draw.supC)draw.supC=document.createElement('canvas');const oc=draw.supC,cwp=Math.ceil(cw*k),chp=Math.ceil(ch*k);if(oc.width<cwp||oc.height<chp){oc.width=Math.max(oc.width,cwp);oc.height=Math.max(oc.height,chp)}
@@ -4051,10 +4057,10 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
       Rc(L,y-u,w,u,'#15173a');if(jl)g.clearRect(L,yy,jl,y-yy);if(jr)g.clearRect(L+w-jr,yy,jr,y-yy);y=yy;row++}}
   else if(round){// drums: an Attic base stepped out wide (plinth, big torus, scotia, small torus, fillet), each a short round tier with an oval top,
     // the shaft's foot following the curve, flutes ending in rounded tips. Old stone: cracks, chipped ring edges, stains.
-    const ER=TOP_DEPTH,R0=pw/2,cyl=(yb,h,r,side,topc,hi,lo)=>{const e=r*ER;g.fillStyle=side;g.beginPath();g.rect(ox-r,yb-h,r*2,h);g.ellipse(ox,yb,r,e,0,0,6.283);g.fill();
+    const R0=pw/2,ER=S.eng?Math.min(TOP_DEPTH,HALF_D*TS/R0):TOP_DEPTH,/* engaged: only the front half stands out of the wall, half a tile at the plinth */TOPA=S.eng?Math.PI:6.283,cyl=(yb,h,r,side,topc,hi,lo)=>{const e=r*ER;g.fillStyle=side;g.beginPath();g.rect(ox-r,yb-h,r*2,h);g.ellipse(ox,yb,r,e,0,0,6.283);g.fill();
         if(lo){g.strokeStyle=lo;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-u/2,r-u/2,e,0,0,Math.PI);g.stroke()}
         if(hi){g.strokeStyle=hi;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-h*.55,r,e,0,0,Math.PI);g.stroke()}
-        g.fillStyle=topc;g.beginPath();g.ellipse(ox,yb-h,r,e,0,0,6.283);g.fill();g.strokeStyle=side;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-h,r-u/2,e-u/2,0,0,Math.PI);g.stroke()},// the tier's flat top, seen at its real depth: a lit ledge ring once the next tier stands on it
+        g.fillStyle=topc;g.beginPath();g.ellipse(ox,yb-h,r,e,0,0,TOPA);g.fill();g.strokeStyle=side;g.lineWidth=u;g.beginPath();g.ellipse(ox,yb-h,r-u/2,e-u/2,0,0,Math.PI);g.stroke()},// the tier's flat top, seen at its real depth: a lit ledge ring once the next tier stands on it
       PC=st==='cobble'?['#272a52','#3c4070','#181a3a','#323668']:st==='clustered'?['#2e3270','#5a60aa','#1a1d48','#41479a']:['#2c3070','#5a60b0','#181b44','#3f4596'],
       tiers=st==='cobble'?[[.42,1],[.3,.86]]:[[.26,1],[.27,.9],[.12,.78],[.17,.84],[.08,.76]];
     let yb=yB-Math.round(R0*ER),rTop=R0,q0=0;const tops=[];for(const[fh,fr]of tiers){const h=Math.max(u,Math.round(ph*fh/u)*u),r=Math.round(R0*fr/u)*u,scot=fr<.8&&tiers.length>2&&fh>.1;
@@ -4099,7 +4105,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
    const VU=SB.V.u,WU=SB.W.u,BW=SB.v.width;
    // drawSupport runs this twice per column per frame (the second time only for the rim's shape): same column, same frame, same cells, so reuse them
    if(!(SB.S===S&&SB.fn===draw.fn&&SB.nx===NX&&SB.ny===NY)){SB.S=S;SB.fn=draw.fn;SB.nx=NX;SB.ny=NY;
-   {const nL=lights.length;let LA=supCells.la;if(!LA||LA.length<nL*13)LA=supCells.la=new Float64Array(Math.max(64,nL*26));for(let q=0;q<nL;q++){const[lx2,ly2,r,i,rgb,cl,kk]=lights[q],b=q*13;LA[b]=lx2;LA[b+1]=ly2;LA[b+2]=r;LA[b+3]=i;LA[b+4]=rgb[0];LA[b+5]=rgb[1];LA[b+6]=rgb[2];LA[b+7]=kk;LA[b+8]=cl?1:0;if(cl){LA[b+9]=cl.x0;LA[b+10]=cl.x1;LA[b+11]=cl.y0;LA[b+12]=cl.y1}}supCells(ch,rs,cw,cs,yB,ox,hw,pw,round,u,sx0,supFront(S)-s,s,tr,LA,nL,VU,WU,BW)}
+   {const nL=lights.length;let LA=supCells.la;if(!LA||LA.length<nL*13)LA=supCells.la=new Float64Array(Math.max(64,nL*26));for(let q=0;q<nL;q++){const[lx2,ly2,r,i,rgb,cl,kk]=lights[q],b=q*13;LA[b]=lx2;LA[b+1]=ly2;LA[b+2]=r;LA[b+3]=i;LA[b+4]=rgb[0];LA[b+5]=rgb[1];LA[b+6]=rgb[2];LA[b+7]=kk;LA[b+8]=cl?1:0;if(cl){LA[b+9]=cl.x0;LA[b+10]=cl.x1;LA[b+11]=cl.y0;LA[b+12]=cl.y1}}supCells(ch,rs,cw,cs,yB,ox,hw,pw,round,u,sx0,S.eng?S.y-s/2:supFront(S)-s,s,tr,LA,nL,VU,WU,BW)}
    SB.V.x.putImageData(SB.V.id,0,0,0,0,NX,NY);SB.W.x.putImageData(SB.W.id,0,0,0,0,NX,NY);}g.imageSmoothingEnabled=false;lg.imageSmoothingEnabled=false;
    g.drawImage(SB.V.c,0,0,NX,NY,0,0,NX*cs,NY*rs);lg.drawImage(SB.W.c,0,0,NX,NY,0,0,NX*cs,NY*rs);
    // the added light only where there's stone
@@ -4112,7 +4118,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
     for(const[f,pi]of[[1,0],[.8,1],[.6,2]]){g.fillStyle=pats[pi];g.beginPath();g.arc(hx,hy,R0*f,0,6.283);g.fill()}}
   g.globalCompositeOperation='source-over'}
   // contact shadow hugs the foot (an oval just round a drum's curved plinth, a thin strip along a square base), never a pool out in front
-  ctx.save();ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();if(round){const eP=Math.round(pw/2*TOP_DEPTH);ctx.ellipse(cx,base-eP+u,pw/2+u*2,eP+u,0,0,6.283)}else ctx.rect(cx-pw/2-u,base-u*2,pw+u*2,u*3);ctx.fill();ctx.imageSmoothingEnabled=false;const rub=front=>{if(S.fall&&S.fall.y+S.fall.h>S.y+s===front)drawFallen(S,SCOL,round,u);if(!S.rub)return;for(const q of S.rub){if((q.y>=S.y+s)!==front)continue;const B=shadeAt(q.x,q.y),px=X(q.x),py=Y(q.y),L2=q.l*TS,r2=q.r*TS;ctx.save();ctx.translate(Math.round(px),Math.round(py));ctx.rotate(q.a);
+  ctx.save();ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();if(round){const eP=Math.round(S.eng?HALF_D*TS:pw/2*TOP_DEPTH);ctx.ellipse(cx,base-eP+u,pw/2+u*2,eP+u,0,0,S.eng?Math.PI:6.283)}else ctx.rect(cx-pw/2-u,base-u*2,pw+u*2,u*3);ctx.fill();ctx.imageSmoothingEnabled=false;const rub=front=>{if(S.fall&&S.fall.y+S.fall.h>S.y+s===front)drawFallen(S,SCOL,round,u);if(!S.rub)return;for(const q of S.rub){if((q.y>=S.y+s)!==front)continue;const B=shadeAt(q.x,q.y),px=X(q.x),py=Y(q.y),L2=q.l*TS,r2=q.r*TS;ctx.save();ctx.translate(Math.round(px),Math.round(py));ctx.rotate(q.a);
       ctx.fillStyle='rgba(0,0,10,.45)';ctx.fillRect(-L2/2,-r2*.2,L2,r2*1.3);ctx.fillStyle=SCOL[0];ctx.fillRect(-L2/2,-r2,L2,r2*2);ctx.fillStyle=SCOL[1];ctx.fillRect(-L2/2,-r2,L2,Math.max(u,r2*.5));
       if(round){ctx.fillStyle=SCOL[1];ctx.beginPath();ctx.ellipse(L2/2,0,r2*.45,r2,0,0,6.283);ctx.fill();ctx.fillStyle=SCOL[2];ctx.fillRect(L2/2-u,-u,u,u*2)}else{ctx.fillStyle=SCOL[2];ctx.fillRect(L2/2-u,-r2,u,r2*2)}
       ctx.fillStyle=`rgba(0,1,6,${((1-B)*.88).toFixed(3)})`;ctx.fillRect(-L2/2,-r2,L2+r2*.45,r2*2);ctx.restore()}};
