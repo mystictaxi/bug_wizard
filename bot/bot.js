@@ -118,7 +118,8 @@ function pushTo(x,y){const c=E.CART,P=E.P,dir=[[1,0],[0,1],[-1,0],[0,-1]][c.f];
   st.mode='cart-push';st.pushing=true;
   // jammed against a corner: wiggle (straight on, or turned a little either way) for a moment
   {const mv=pk.lx==null?1:D(c.x,c.y,pk.lx,pk.ly);pk.lx=c.x;pk.ly=c.y;pk.stall=mv<.004?(pk.stall||0)+1/60:0;
-   if(pk.wig&&E.t<pk.wig.t)return pk.wig.v;if(pk.stall>.7){pk.stall=0;const r=[0,.5,-.5,1,-1,1.4,-1.4][Math.floor(Math.random()*7)],h=c.a+r;pk.wig={t:E.t+.6+Math.random()*.5,v:[Math.cos(h),Math.sin(h)]};return pk.wig.v}}
+   if(pk.wig&&E.t<pk.wig.t)return pk.wig.v;if(pk.stall>.7){pk.stall=0;const r=[0,.5,-.5,1,-1,Math.PI,Math.PI][Math.floor(Math.random()*7)],h=c.a+r;// turned either way, or backed off (straight back reverses it)
+   pk.wig={t:E.t+.6+Math.random()*.5,v:[Math.cos(h),Math.sin(h)]};return pk.wig.v}}
   let v=fieldStep(pk.f,c.x,c.y);if(!v){const dx=x-c.x,dy=y-c.y,l=Math.hypot(dx,dy)||1;v=[dx/l,dy/l]}
   // never ask it to turn back on itself: it can't pivot past ~150 degrees
   const a=Math.atan2(c.y-P.y,c.x-P.x),w=Math.atan2(v[1],v[0]);let d=w-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;if(Math.abs(d)>2.3){const s=a+Math.sign(d)*1.2;v=[Math.cos(s),Math.sin(s)]}
