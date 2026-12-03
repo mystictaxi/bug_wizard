@@ -2712,7 +2712,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
   const wet=[];
   const blob=(arr,col,rim,al,type)=>{if(SLICK_ONLY&&type!==0)return;const SL=draw.sl||(draw.sl={f:0,cx:0,cy:0,sx:0,sy:0,ts:0,ok:false});
     const redo=!SL.ok||SL.ts!==TS||(SL.f++%2===0);if(redo){SL.ok=true;SL.cx=camX;SL.cy=camY;SL.sx=shx;SL.sy=shy;SL.ts=TS;
-    scx.setTransform(dpr,0,0,dpr,0,0);scx.clearRect(0,0,VW+2,VH+2);let any=false;
+    scx.setTransform(dpr,0,0,dpr,0,0);scx.clearRect(0,0,VW+2,VH+2);let any=false;const BB=SL.b=[1e9,1e9,-1e9,-1e9],bb=(a,b,c,d)=>{if(a<BB[0])BB[0]=a;if(b<BB[1])BB[1]=b;if(c>BB[2])BB[2]=c;if(d>BB[3])BB[3]=d};/* what the slime covers, so the shine below only works over that */
     for(let j=j0;j<=j1&&!any;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(arr[k]>=.06&&!solid[k]){any=true;break}}
     if(any||splats.length||prints.length){
     if(any){
@@ -2723,22 +2723,22 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     for(let b=0;b<GH;b++)for(let a=0;a<GW;a++){const x=gx0+a/S-.5,y=gy0+b/S-.5,ii=Math.floor(x),jj=Math.floor(y),fx=x-ii,fy=y-jj;let sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
       const v=(cv(ii,jj)*(1-sx)+cv(ii+1,jj)*sx)*(1-sy)+(cv(ii,jj+1)*(1-sx)+cv(ii+1,jj+1)*sx)*sy;const wx=gx0+a/S,wy=gy0+b/S;if(v<.02){fv[a+b*GW]=0;continue}const hh=((Math.floor(wx*4)*73856093)^(Math.floor(wy*4)*19349663))>>>0;fv[a+b*GW]=v*(1+.5*Math.min(1,v*4))+((hh&255)/255-.5)*.06+tw*((hh>>8)&1?1:-1)}
     const cs=TS/S,ox0=X(gx0)+shx,oy0=Y(gy0)+shy;
-    const fillTh=(th,style)=>{scx.fillStyle=style;scx.beginPath();for(let b=0;b<GH-1;b++)for(let a=0;a<GW-1;a++){const v0=fv[a+b*GW],v1=fv[a+1+b*GW],v2=fv[a+1+(b+1)*GW],v3=fv[a+(b+1)*GW];
-        const in0=v0>th,in1=v1>th,in2=v2>th,in3=v3>th;if(!(in0||in1||in2||in3))continue;const x=ox0+a*cs,y=oy0+b*cs;
-        if(in0&&in1&&in2&&in3){scx.rect(x,y,cs+.6,cs+.6);continue}
+    const fillTh=(th,style)=>{scx.fillStyle=style;scx.beginPath();for(let b=0;b<GH-1;b++){let rs=-1;const y=oy0+b*cs;/* runs of solid cells go in as one rect (the same filled area as one rect per cell) */for(let a=0;a<GW-1;a++){const v0=fv[a+b*GW],v1=fv[a+1+b*GW],v2=fv[a+1+(b+1)*GW],v3=fv[a+(b+1)*GW];
+        const in0=v0>th,in1=v1>th,in2=v2>th,in3=v3>th;if(in0&&in1&&in2&&in3){if(rs<0)rs=a;continue}if(rs>=0){scx.rect(ox0+rs*cs,y,(a-rs)*cs+.6,cs+.6);bb(ox0+rs*cs,y,ox0+a*cs+.6,y+cs+.6);rs=-1}if(!(in0||in1||in2||in3))continue;const x=ox0+a*cs;bb(x,y,x+cs,y+cs);
         const pts=[],e=(va,vb)=>(th-va)/(vb-va);
         if(in0)pts.push(x,y);if(in0!==in1)pts.push(x+cs*e(v0,v1),y);
         if(in1)pts.push(x+cs,y);if(in1!==in2)pts.push(x+cs,y+cs*e(v1,v2));
         if(in2)pts.push(x+cs,y+cs);if(in2!==in3)pts.push(x+cs-cs*e(v2,v3),y+cs);
         if(in3)pts.push(x,y+cs);if(in3!==in0)pts.push(x,y+cs-cs*e(v3,v0));
-        scx.moveTo(pts[0],pts[1]);for(let q=2;q<pts.length;q+=2)scx.lineTo(pts[q],pts[q+1]);scx.closePath()}scx.fill()};
+        scx.moveTo(pts[0],pts[1]);for(let q=2;q<pts.length;q+=2)scx.lineTo(pts[q],pts[q+1]);scx.closePath()}if(rs>=0){scx.rect(ox0+rs*cs,y,(GW-1-rs)*cs+.6,cs+.6);bb(ox0+rs*cs,y,ox0+(GW-1)*cs+.6,y+cs+.6)}}scx.fill()};
     fillTh(.1,rim);fillTh(.17,col);
     }
-    if(type===0){const L=[];for(const q of splats){if(!vis(q.x,q.y,2))continue;const k=Math.min(1,q.life/5),rr=q.r*TS*(.55+.45*k),cx=X(q.x)+shx,cy=Y(q.y)+shy;L.push([cx,cy,rr,q])}
+    if(type===0){const L=[];for(const q of splats){if(!vis(q.x,q.y,2))continue;const k=Math.min(1,q.life/5),rr=q.r*TS*(.55+.45*k),cx=X(q.x)+shx,cy=Y(q.y)+shy;L.push([cx,cy,rr,q]);const e=rr*3+TS*.2;bb(cx-e,cy-e,cx+e,cy+e)}
       for(const pass of[0,1]){scx.globalCompositeOperation=pass?'source-over':'destination-over';scx.fillStyle=pass?col:rim;const gr=pass?0:TS*.04;scx.beginPath();for(const[cx,cy,rr,q]of L){scx.moveTo(cx+rr+gr,cy);scx.arc(cx,cy,rr+gr,0,6.283);for(const[a,d,r2,el]of q.sat){const sx=cx+Math.cos(a)*rr*d,sy=cy+Math.sin(a)*rr*d,r3=rr*r2+gr;scx.moveTo(sx+r3,sy);scx.ellipse(sx,sy,r3*el,r3,a,0,6.283);}}scx.fill()}scx.globalCompositeOperation='source-over';
-      for(const q of prints){if(!vis(q.x,q.y))continue;const x=X(q.x)+shx,y=Y(q.y)+shy,al=Math.min(1,q.life/3)*q.al;scx.save();scx.translate(x,y);scx.rotate(q.a);scx.globalAlpha=al;scx.fillStyle=col;scx.beginPath();scx.ellipse(0,0,TS*.1,TS*.055,0,0,6.283);scx.fill();scx.beginPath();for(const o of[-.035,0,.035]){scx.moveTo(TS*.15,TS*o);scx.arc(TS*.14,TS*o,TS*.022,0,6.283)}scx.fill();scx.restore()}}
+      for(const q of prints){if(!vis(q.x,q.y))continue;const x=X(q.x)+shx,y=Y(q.y)+shy;bb(x-TS*.3,y-TS*.3,x+TS*.3,y+TS*.3);const al=Math.min(1,q.life/3)*q.al;scx.save();scx.translate(x,y);scx.rotate(q.a);scx.globalAlpha=al;scx.fillStyle=col;scx.beginPath();scx.ellipse(0,0,TS*.1,TS*.055,0,0,6.283);scx.fill();scx.beginPath();for(const o of[-.035,0,.035]){scx.moveTo(TS*.15,TS*o);scx.arc(TS*.14,TS*o,TS*.022,0,6.283)}scx.fill();scx.restore()}}
     }}
-    if(redo&&type===0){if(!draw.sh){draw.sh=document.createElement('canvas');draw.shx=draw.sh.getContext('2d')}const sh=draw.sh,g2=draw.shx;if(sh.width!==sc.width||sh.height!==sc.height){sh.width=sc.width;sh.height=sc.height}g2.setTransform(1,0,0,1,0,0);g2.globalCompositeOperation='source-over';g2.clearRect(0,0,sh.width,sh.height);g2.drawImage(sc,0,0);g2.globalCompositeOperation='source-in';if(!draw.pat){const pc=document.createElement('canvas');pc.width=64;pc.height=48;const q=pc.getContext('2d');q.fillStyle='rgba(120,180,255,.12)';q.fillRect(0,0,64,48);for(let n=0;n<28;n++){const L=1+Math.floor(Math.random()*4),x=Math.floor(Math.random()*64),y=Math.floor(Math.random()*48);q.fillStyle=Math.random()<.3?'rgb(220,240,255)':'rgba(150,200,255,.7)';q.fillRect(x,y,L,1)}draw.pat=g2.createPattern(pc,'repeat')}g2.fillStyle=draw.pat||'rgb(150,205,255)';g2.fillRect(0,0,sh.width,sh.height);g2.globalCompositeOperation='destination-in';g2.setTransform(dpr,0,0,dpr,0,0);const cx=X(P.x)+shx,cy=Y(P.y)+shy,rr=TS*6.5,gg=g2.createRadialGradient(cx,cy,0,cx,cy,rr);gg.addColorStop(0,'rgba(0,0,0,.15)');gg.addColorStop(.22,'rgba(0,0,0,.75)');gg.addColorStop(.45,'rgba(0,0,0,.35)');gg.addColorStop(1,'rgba(0,0,0,0)');g2.fillStyle=gg;g2.fillRect(0,0,VW,VH);g2.globalCompositeOperation='source-over'}
+    if(redo&&type===0){if(!draw.sh){draw.sh=document.createElement('canvas');draw.shx=draw.sh.getContext('2d')}const sh=draw.sh,g2=draw.shx;if(sh.width!==sc.width||sh.height!==sc.height){sh.width=sc.width;sh.height=sc.height}g2.setTransform(1,0,0,1,0,0);g2.globalCompositeOperation='source-over';g2.clearRect(0,0,sh.width,sh.height);/* only where there is slime, and within the shine's reach of the player: elsewhere it comes out clear anyway */const cx=X(P.x)+shx,cy=Y(P.y)+shy,rr=TS*6.5,B=SL.b||[0,0,-1,-1],X0=Math.max(0,Math.floor(Math.max(B[0],cx-rr)*dpr)-2),Y0=Math.max(0,Math.floor(Math.max(B[1],cy-rr)*dpr)-2),X1=Math.min(sh.width,Math.ceil(Math.min(B[2],cx+rr)*dpr)+2),Y1=Math.min(sh.height,Math.ceil(Math.min(B[3],cy+rr)*dpr)+2);if(!draw.pat){const pc=document.createElement('canvas');pc.width=64;pc.height=48;const q=pc.getContext('2d');q.fillStyle='rgba(120,180,255,.12)';q.fillRect(0,0,64,48);for(let n=0;n<28;n++){const L=1+Math.floor(Math.random()*4),x=Math.floor(Math.random()*64),y=Math.floor(Math.random()*48);q.fillStyle=Math.random()<.3?'rgb(220,240,255)':'rgba(150,200,255,.7)';q.fillRect(x,y,L,1)}draw.pat=g2.createPattern(pc,'repeat')}
+    if(X1>X0&&Y1>Y0){g2.drawImage(sc,X0,Y0,X1-X0,Y1-Y0,X0,Y0,X1-X0,Y1-Y0);g2.globalCompositeOperation='source-in';g2.fillStyle=draw.pat||'rgb(150,205,255)';g2.fillRect(X0,Y0,X1-X0,Y1-Y0);g2.globalCompositeOperation='destination-in';g2.setTransform(dpr,0,0,dpr,0,0);const gg=g2.createRadialGradient(cx,cy,0,cx,cy,rr);gg.addColorStop(0,'rgba(0,0,0,.15)');gg.addColorStop(.22,'rgba(0,0,0,.75)');gg.addColorStop(.45,'rgba(0,0,0,.35)');gg.addColorStop(1,'rgba(0,0,0,0)');g2.fillStyle=gg;g2.fillRect(X0/dpr,Y0/dpr,(X1-X0)/dpr,(Y1-Y0)/dpr);g2.globalCompositeOperation='source-over'}}
     const dx=(SL.cx-camX)*TS+shx-SL.sx,dy=(SL.cy-camY)*TS+shy-SL.sy;SL.dx=dx;SL.dy=dy;SL.have=true;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=al;ctx.drawImage(sc,0,0,sc.width,sc.height,dx,dy,VW,VH);ctx.restore()};
   ctx.restore();if(PO().slime===2)blob(slick,'#2a3c3a','#1a2626',.5,0);else blob(slick,'#03060a','#03060a',PO().slime?.28:.55,0);blob(sticky,'#d08a26','#6a3e0c',.5,1);blob(acid,'#f0d43a','#8a6a10',.42,2);ctx.save();ctx.translate(shx,shy);
   for(const g of gobs){if(!vis(g.x,g.y)||!SEEN(g.x,g.y))continue;const x=X(g.x),y=Y(g.y),r=Math.max(1.5,g.r*TS);ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y,r,r*.5,0,0,6.283);ctx.fill();ctx.fillStyle='rgba(150,200,255,.75)';ctx.beginPath();ctx.ellipse(x,y-g.z*TS*.5,r*.8,r*1.2,Math.atan2(g.vy,g.vx)+1.57,0,6.283);ctx.fill()}
@@ -3809,6 +3809,23 @@ function ageStone(g,W0,H0,t,sd,cx0,hw0,keepPal){const id=g.getImageData(0,0,W0,H
     for(let y=0;y<t;y++)for(let x=0;x<t;x++){const px=c*t+x,py=r*t+y;if(px>=W0||py>=H0)continue;const q=(px+py*W0)*4;if(!D[q+3])continue;if(cut){D[q+3]=0;continue}D[q]=R;D[q+1]=G;D[q+2]=B}}
   g.putImageData(id,0,0)}
 function drawSupport(S){if(drawSupport.in)return drawSupport0(S);drawSupport0(S);drawSupport.in=1;rimLight(S.x+S.s/2,S.y+S.s-.1,(S.h||3)/2,X(S.x)-TS*.6,Y(S.y+S.s)-((S.hv||S.h||3)+S.s+1.2)*TS,(S.s+1.2)*TS,((S.hv||S.h||3)+S.s+1.6)*TS,()=>drawSupport0(S),{seen:faceSeen(S.x+S.s/2,S.y+S.s-1)});drawSupport.in=0}
+// per-cell column light (drawSupport0): kept in a small function of its own so the engine can optimise it; lights come flat, 13 numbers each
+const SUP_LF=[0,.18,.38,.6,.8,1],SUP_LV=[1,.95,.6,.25,.08,0];
+function supLift(f){if(f>=1)return 0;for(let q=1;q<6;q++)if(f<=SUP_LF[q]){const t2=(f-SUP_LF[q-1])/(SUP_LF[q]-SUP_LF[q-1]);return SUP_LV[q-1]+(SUP_LV[q]-SUP_LV[q-1])*t2}return 0}
+function supFace(nx,ny,dx,dy,dz){const e=dy+1;return .3+.7*Math.max(0,(nx*dx+ny*e)/(Math.sqrt(dx*dx+e*e+dz*dz)||1))}
+function supCells(ch,rs,cw,cs,yB,ox,hw,pw,round,u,sx0,Sy,s,tr,LA,nL,VU,WU,BW){
+  for(let yc=0,cy=0;yc<ch;yc+=rs,cy++){const z=Math.max(0,(yB-(yc+rs/2))/TS);
+    for(let xc=0,cx2=0;xc<cw;xc+=cs,cx2++){const lx=xc+cs/2-ox,inShaft=Math.abs(lx)<=hw,sxn=Math.max(-1,Math.min(1,lx/(inShaft?hw:pw/2)));let nx,ny;
+      if(round){nx=sxn;ny=Math.sqrt(Math.max(0,1-sxn*sxn))}else if(Math.abs(lx)>(inShaft?hw:pw/2)-u*1.5){nx=Math.sign(lx)*.7;ny=.7}else{nx=0;ny=1}
+      const px=sx0+lx/TS,py=round&&inShaft?Sy+s/2+ny*hw/TS:Sy+s,rnd2=round&&inShaft,limb=rnd2?.45+.55*Math.pow(ny,.6):1;
+      let keep=1,ar=0,ag=0,ab=0,sp=0;
+      {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.sqrt(dx*dx+dy*dy+dz*dz),fc=supFace(nx,ny,dx,dy,dz)*limb;keep*=1-supLift(d/tr)*fc;if(d<1.6)keep*=1-.8*(1-d/1.6)*fc;const wa=Math.max(0,1-d/(tr*.8))*.1*fc;ar+=255*wa;ag+=170*wa;ab+=90*wa;
+        if(rnd2){const e=dy+1,l=Math.sqrt(dx*dx+e*e)||1,hx=dx/l,hy=e/l+1,hl=Math.sqrt(hx*hx+hy*hy)||1;sp+=Math.max(0,1-d/tr)*Math.pow(Math.max(0,(nx*hx+ny*hy)/hl),14)}}
+      for(let q=0,b=0;q<nL;q++,b+=13){if(LA[b+8]&&(px<LA[b+9]||px>LA[b+10]||py<LA[b+11]||py>LA[b+12]))continue;const dx=LA[b]-px,dy=LA[b+1]-py,dz=.5-z,r=LA[b+2],d2=dx*dx+dy*dy+dz*dz;if(d2>=r*r)continue;const d=Math.sqrt(d2),fc=supFace(nx,ny,dx,dy,dz)*limb,f=1-d/r,i=LA[b+3];
+        keep*=1-i*f*fc;const wa=i*LA[b+7]*f*fc;ar+=LA[b+4]*wa;ag+=LA[b+5]*wa;ab+=LA[b+6]*wa}
+      const o=cy*BW+cx2;VU[o]=Math.round(Math.round(.72*Math.max(0,keep)*1000)/1000*255)<<24|0x0e0302;
+      if(sp>.02){ar+=255*sp*.22;ag+=190*sp*.22;ab+=150*sp*.22}
+      WU[o]=ar+ag+ab>3?(0xff000000|Math.min(255,ab|0)<<16|Math.min(255,ag|0)<<8|Math.min(255,ar|0)):0}}}
 function drawSupport0(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,round=st==='fluted'||st==='clustered'||st==='cobble',
     w=Math.max(u*4,Math.round(s*TS*(s>1?(st==='timber'?.8:st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7)/u)*u),pw=round?Math.min(s>1?Math.round(s*TS*1.12):TS-u*2,Math.round(w*1.3/u)*u):s>1?Math.min(s*TS-u*2,w+u*4):Math.min(TS-u*2,Math.round(w*1.3/u)*u),
     H2=Math.round((S.hv||S.h)*TS),cx=Math.round(S.ew<0?X(S.x)+w/2:S.ew>0?X(S.x+s)-w/2:X(S.x+s/2)),base=Math.round(Y(S.y+s)-TS*.12),cw=pw+u*2,ch=H2+u*2,x0=cx-cw/2,y0=base+u-ch,ox=cw/2,yB=ch-u;
@@ -3881,20 +3898,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
    const VU=SB.V.u,WU=SB.W.u,BW=SB.v.width;
    // drawSupport runs this twice per column per frame (the second time only for the rim's shape): same column, same frame, same cells, so reuse them
    if(!(SB.S===S&&SB.fn===draw.fn&&SB.nx===NX&&SB.ny===NY)){SB.S=S;SB.fn=draw.fn;SB.nx=NX;SB.ny=NY;
-   for(let yc=0,cy=0;yc<ch;yc+=rs,cy++){const z=Math.max(0,(yB-(yc+rs/2))/TS);
-     for(let xc=0,cx2=0;xc<cw;xc+=cs,cx2++){const lx=xc+cs/2-ox,inShaft=Math.abs(lx)<=hw,sxn=Math.max(-1,Math.min(1,lx/(inShaft?hw:pw/2)));let nx,ny;
-       if(round){nx=sxn;ny=Math.sqrt(Math.max(0,1-sxn*sxn))}else if(Math.abs(lx)>(inShaft?hw:pw/2)-u*1.5){nx=Math.sign(lx)*.7;ny=.7}else{nx=0;ny=1}
-       const px=sx0+lx/TS,py=round&&inShaft?S.y+s/2+ny*hw/TS:S.y+s,rnd2=round&&inShaft,limb=rnd2?.45+.55*Math.pow(ny,.6):1;
-       // faces are seen from the south: judge facing from a point a tile toward the viewer, so a torch level with a face still reaches it
-       const face=(dx,dy,dz)=>.3+.7*Math.max(0,(nx*dx+ny*(dy+1))/(Math.hypot(dx,dy+1,dz)||1));
-       let keep=1,ar=0,ag=0,ab=0,sp=0;
-       {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.hypot(dx,dy,dz),fc=face(dx,dy,dz)*limb;keep*=1-lift(d/tr)*fc;if(d<1.6)keep*=1-.8*(1-d/1.6)*fc;const wa=Math.max(0,1-d/(tr*.8))*.1*fc;ar+=255*wa;ag+=170*wa;ab+=90*wa;
-         if(rnd2){const l=Math.hypot(dx,dy+1)||1,hx=dx/l,hy=(dy+1)/l+1,hl=Math.hypot(hx,hy)||1;sp+=Math.max(0,1-d/tr)*Math.pow(Math.max(0,(nx*hx+ny*hy)/hl),14)}}
-       for(const[lx2,ly2,r,i,rgb,cl,kk]of lights){if(cl&&(px<cl.x0||px>cl.x1||py<cl.y0||py>cl.y1))continue;const dx=lx2-px,dy=ly2-py,dz=.5-z,d=Math.hypot(dx,dy,dz);if(d>=r)continue;const fc=face(dx,dy,dz)*limb,f=1-d/r;
-         keep*=1-i*f*fc;const wa=i*kk*f*fc;ar+=rgb[0]*wa;ag+=rgb[1]*wa;ab+=rgb[2]*wa}
-       const o=cy*BW+cx2;VU[o]=Math.round(+(.72*Math.max(0,keep)).toFixed(3)*255)<<24|0x0e0302;
-       if(sp>.02){ar+=255*sp*.22;ag+=190*sp*.22;ab+=150*sp*.22}
-       WU[o]=ar+ag+ab>3?(0xff000000|Math.min(255,ab|0)<<16|Math.min(255,ag|0)<<8|Math.min(255,ar|0)):0}}
+   {const nL=lights.length;let LA=supCells.la;if(!LA||LA.length<nL*13)LA=supCells.la=new Float64Array(Math.max(64,nL*26));for(let q=0;q<nL;q++){const[lx2,ly2,r,i,rgb,cl,kk]=lights[q],b=q*13;LA[b]=lx2;LA[b+1]=ly2;LA[b+2]=r;LA[b+3]=i;LA[b+4]=rgb[0];LA[b+5]=rgb[1];LA[b+6]=rgb[2];LA[b+7]=kk;LA[b+8]=cl?1:0;if(cl){LA[b+9]=cl.x0;LA[b+10]=cl.x1;LA[b+11]=cl.y0;LA[b+12]=cl.y1}}supCells(ch,rs,cw,cs,yB,ox,hw,pw,round,u,sx0,S.y,s,tr,LA,nL,VU,WU,BW)}
    SB.V.x.putImageData(SB.V.id,0,0,0,0,NX,NY);SB.W.x.putImageData(SB.W.id,0,0,0,0,NX,NY);}g.imageSmoothingEnabled=false;lg.imageSmoothingEnabled=false;
    g.drawImage(SB.V.c,0,0,NX,NY,0,0,NX*cs,NY*rs);lg.drawImage(SB.W.c,0,0,NX,NY,0,0,NX*cs,NY*rs);
    // the added light only where there's stone
