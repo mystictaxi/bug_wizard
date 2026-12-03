@@ -4106,28 +4106,60 @@ function gFoliage(W0,H0,sp,sd,pal,dens,frames){const rn=gRng(sd),Lx=-.38,Ly=-.62
 // Drawn per pixel with a depth buffer (ground y: larger = nearer you): the trunk a leaning, twisting cylinder flaring at its foot; each root a
 // chain of spheres lying on the ground, arching up here and there. Lit by the moon (high, north-west).
 const GBARK=[[22,22,40],[32,32,55],[44,44,72],[57,57,90],[72,72,108],[90,88,128]];
-function gTreeArt(T){if(T.art)return T.art;const rn=gRng(T.sd),R=T.R,W0=16*13,tH=16*12,rD=16*5,H0=tH+rD,cx=W0/2,ay=tH,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,Z=new Float32Array(W0*H0).fill(-1e9);
-  const Lx=-.38,Ly=-.58,Lz=.72,ph=rn()*6,tw=.5+rn()*.6,lean=(rn()-.5)*.08;
-  const put=(x,y,dep,v,C0)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const k=x+y*W0;if(dep<=Z[k])return;Z[k]=dep;const C=C0||GBARK[Math.max(0,Math.min(5,Math.round(v*5)))],q=k*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
-  const rad=z=>R*(1+.75*Math.exp(-z/10)+.35*Math.exp(-z/38))+Math.sin(z*.07+ph)*1.5,ctr=z=>cx+Math.sin(z*.02+ph)*7*Math.min(1,z/60)+lean*z;
-  // a hollow low on the front, two or three burls up the trunk
-  const hol={z:10+rn()*14,h:16+rn()*12,w:R*(.45+rn()*.2),x:(rn()-.5)*R*.5},burl=[];for(let q=0;q<3;q++)burl.push({z:30+rn()*120,a:(rn()-.5)*1.6,r:4+rn()*4});
-  // trunk
-  for(let z=0;z<tH+20;z+=.25){const r=rad(z),c0=ctr(z);for(let dx=-Math.ceil(r);dx<=Math.ceil(r);dx+=.5){const f=dx/r;if(Math.abs(f)>1)continue;const gy=Math.sqrt(1-f*f)*r,y=ay+gy-z;if(y<0||y>=H0)continue;
-      const th=Math.asin(f),nx=f,ny=Math.sqrt(1-f*f);let v=Math.max(0,Lx*nx+Ly*ny*.5)*.75+.32;const fur=Math.sin(th*9+z*.055*tw+gVN(dx*.3,z*.05,T.sd)*3.2);v+=fur>.55?.16:fur<-.35?-.2:0;
-      v+=(gVN(dx*.5,z*.25,T.sd+3)-.5)*.18;v-=Math.max(0,1-z/26)*.12;
-      for(const b of burl){const d=Math.hypot((th-b.a)*r,z-b.z)/b.r;if(d<1)v+=(1-d)*.25-(d>.75?.2:0)}
-      let C=null;const hd=Math.hypot((dx-hol.x)/hol.w,(z-hol.z-hol.h/2)/(hol.h/2));if(hd<1){C=hd>.82?GBARK[4]:[6,5,10];if(hd>.82&&z<hol.z+hol.h*.4)C=GBARK[5]}
-      put(c0+dx,y,gy,v,C)}}
-  // roots: big buttresses out of the foot, then long snaking roots over the ground, thinning as they go
-  const nr=9+Math.floor(rn()*4);for(let q=0;q<nr;q++){let a=-.45+q/(nr-1)*(Math.PI+.9)+(rn()-.5)*.3;const big=rn()<.55,r0=R*(big?.5:.3)+rn()*3,len=R*(big?2:1.4)+rn()*R*1.8,wph=rn()*6;
-    let gx=Math.cos(a)*R*.7,gy=Math.sin(a)*R*.7;for(let s=0;s<len;s+=1){const f=s/len,r=r0*Math.pow(1-f,.75)+1.2,arch=Math.max(0,Math.sin(s*.09+wph))*r*.9*(1-f);a+=Math.sin(s*.06+wph)*.035;gx+=Math.cos(a);gy+=Math.sin(a)*.95;
-      const z=r*.55+arch*.7+(1-f)*Math.max(0,R*.7-s*.7);// rises into the buttress at the trunk
-      for(let sy=-Math.ceil(r);sy<=Math.ceil(r);sy++)for(let sx=-Math.ceil(r);sx<=Math.ceil(r);sx++){const nx=sx/r,v2=-sy/r,m2=1-nx*nx;if(m2<=0)continue;const m=Math.sqrt(m2),disc=2*m2-v2*v2;if(disc<0)continue;const so=(-v2+Math.sqrt(disc))/2,up=so+v2;if(up<-.3)continue;
-        let v=Math.max(0,Lx*nx+Ly*so+Lz*up)*.8+.24+(gVN(s*.3,sx*.5,T.sd+q)-.5)*.16;if(Math.sin(s*.5+sx*.8)>.8)v-=.15;put(cx+gx+sx,ay+gy-z+sy,gy+so*r,v)}}}
-  g.putImageData(id,0,0);gMoss(g,W0,H0,1,T.sd,.32);
-  // the trunk fades out going up, like every column: its top is lost in the dark
-  g.globalCompositeOperation='destination-out';const gr=g.createLinearGradient(0,0,0,ay-16*5);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W0,ay-16*5);g.globalCompositeOperation='source-over';
+function gTreeArt(T){if(T.art)return T.art;const rn=gRng(T.sd),R=T.R,sd=T.sd,W0=16*15,tH=16*15,rD=16*5,H0=tH+rD,cx=W0/2,ay=tH,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,N=W0*H0;
+  // ancient beech: smooth pale bark with lichen, a trunk fluted into buttresses that run out as long mossy roots, burls, a rimmed hollow,
+  // splitting into big limbs that fade out going up like every column. Built as a depth buffer, then coloured: bark, lichen, cushion moss.
+  const Z=new Float32Array(N).fill(-1e9),V=new Float32Array(N),U=new Float32Array(N),HZ=new Float32Array(N),K=new Uint8Array(N);
+  const Lx=-.38,Ly=-.58,Lz=.72,ph=rn()*6,lean=(rn()-.5)*.08;
+  const put=(x,y,dep,v,up,z,k)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(dep<=Z[q])return;Z[q]=dep;V[q]=v;U[q]=up;HZ[q]=z;K[q]=k};
+  // a chain of balls (roots, limbs): screen offset -> visible front point of the ball, its normal, height and depth
+  const ball=(X0,Y0,Zc,r,k,vb)=>{const ri=Math.ceil(r);for(let sy=-ri*2;sy<=ri;sy++)for(let sx=-ri;sx<=ri;sx++){const nx=sx/r,v2=-sy/r,m2=1-nx*nx;if(m2<=0)continue;const disc=2*m2-v2*v2;if(disc<0)continue;const so=(-v2+Math.sqrt(disc))/2,up=so+v2;if(up<-.35||Zc+up*r<-.5)continue;
+      const v=Math.max(0,Lx*nx+Ly*so+Lz*up)*.78+.26+(vb||0);put(cx+X0+sx,ay+Y0-Zc+sy,Y0+so*r,v,up,Zc+up*r,k)}};
+  // roots first: their angles set the buttress flutes of the trunk
+  const RT=[],nr=6+Math.floor(rn()*3);for(let q=0;q<nr;q++)RT.push({a:-.5+q/(nr-1)*(Math.PI+1)+(rn()-.5)*.35,w:.32+rn()*.38,len:R*(2.6+rn()*1.8),wph:rn()*6});
+  RT.push({a:-Math.PI/2+(rn()-.5)*.8,w:.4,len:0},{a:-Math.PI/2+(rn()<.5?-1:1)*(.9+rn()*.3),w:.35,len:0});// flutes on the back too, for the silhouette
+  const fork=R*(5.2+rn()*.8),top=fork+R*.4;
+  const base=z=>R*(1+.5*Math.exp(-z/11)+.22*Math.exp(-z/40)+.22*Math.exp(-(((z-fork+R*.5)/(R*.9))**2)))*(z>fork?Math.max(.6,1-(z-fork)/(R*1.2)*.4):1);
+  const burl=[];for(let q=0;q<3;q++)burl.push({a:.3+rn()*(Math.PI-.6),z:R*1.4+rn()*(fork-R*1.8),s:R*(.18+rn()*.12),h:R*(.1+rn()*.08)});
+  const hol=[{a:Math.PI/2+(rn()-.5)*.9,z:R*(.55+rn()*.4),wa:.28+rn()*.1,hz:R*(.55+rn()*.3)}];if(rn()<.75)hol.push({a:Math.PI/2+(rn()<.5?-1:1)*(.3+rn()*.5),z:R*(2.6+rn()*1.2),wa:.13+rn()*.05,hz:R*(.22+rn()*.08)});
+  const ang=d=>Math.atan2(Math.sin(d),Math.cos(d));
+  const FT=new Float32Array(1600);for(let i=0;i<1600;i++){const th=-1+i*.0025*1.5;let f=0;for(const o of RT){const d=ang(th-o.a);f+=o.w*Math.exp(-d*d*10)}FT[i]=f}
+  const rr=(th,z)=>{const f=FT[Math.max(0,Math.min(1599,Math.round((th+1)/.00375)))];const b0=base(z);let r=b0*(1+f*.8*Math.exp(-z/(R*1.5)))+Math.sin(z*.07+ph)*1.2+(gVN(th*2.5,z*.05,sd)-.5)*R*.14;
+    for(const b of burl){const d=(ang(th-b.a)*b0)**2+(z-b.z)**2;r+=b.h*Math.exp(-d/(b.s*b.s))}
+    for(const h of hol){const d=Math.hypot(ang(th-h.a)/h.wa,(z-h.z)/h.hz);if(d<1)r-=R*.3*(1-d*d);else if(d<1.45)r+=R*.11*Math.sin((d-1)/.45*Math.PI)}return r};
+  const inHole=(th,z)=>{for(const h of hol)if(Math.hypot(ang(th-h.a)/h.wa,(z-h.z)/h.hz)<.9)return 1;return 0};
+  const ctr=z=>cx+Math.sin(z*.02+ph)*6*Math.min(1,z/60)+lean*z;
+  // trunk: front half of a fluted, non-round section; shaded from the true surface normal (flutes, flare, burls, the hollow's rolled lip)
+  for(let z=0;z<top;z+=.35){const c0=ctr(z),rm=base(z)*1.8,dth=.6/rm;for(let th=-.35;th<=Math.PI+.35;th+=dth){const r=rr(th,z),e=.02,dr=(rr(th+e,z)-rr(th-e,z))/(2*e),ddr=(rr(th+e*4,z)+rr(th-e*4,z)-2*r)/(16*e*e),dz=(rr(th,z+.6)-rr(th,z-.6))/1.2;
+      const ct=Math.cos(th),st=Math.sin(th);let nx=r*ct+dr*st,ny=r*st-dr*ct;const nh=Math.hypot(nx,ny);nx/=nh;ny/=nh;let nz=-dz;const nl=Math.hypot(1,nz);nx/=nl;ny/=nl;nz/=nl;
+      const wy=st*r;if(wy<-R*.4)continue;const hole=inHole(th,z);let v=Math.max(0,Lx*nx+Ly*ny+Lz*nz)*.72+.3;v+=Math.max(-.12,Math.min(.12,ddr/r*.6))*-1;// valleys of the flutes sit in shade
+      v+=(gVN(th*r*.2,z*.03,sd+2)-.5)*.14;if(z<5)v-=(5-z)*.03;
+      put(c0+ct*r,ay+wy-z,wy,v,nz,z,hole?2:1)}}
+  // limbs: two or three big boughs (one leading up), sweeping out and up, sometimes forking again
+  const nl=rn()<.6?3:2,LB=[{p:Math.PI-.25-rn()*.35,r:.68},{p:.25+rn()*.35,r:.64}];if(nl>2)LB.push({p:-Math.PI/2+(rn()-.5)*.8,r:.7,lead:1});
+  const bough=(x,y,z,p,hs,r0,len,dep)=>{let r=r0;for(let s=0;s<len;s+=1){const f=s/len;r=r0*(1-Math.pow(f,.6)*.62);if(Math.abs(x)>W0/2-r-2)break;hs=Math.min(1.2,hs+.006);const dl=Math.hypot(hs,1);x+=Math.cos(p)*hs/dl;y+=Math.sin(p)*hs/dl*.95;z+=1/dl;p+=Math.sin(s*.05+dep*3+ph)*.012;
+      ball(x,y,z,r,1,-.04);if(dep<1&&Math.abs(s-len*.45)<.5&&rn()<.7){const sp=p+(rn()<.5?-1:1)*(.5+rn()*.4);bough(x,y,z,sp,hs*.9,r*.6,len*.6,dep+1)}}};
+  for(const b of LB){const x0=ctr(fork)-cx+Math.cos(b.p)*R*.25,y0=Math.sin(b.p)*R*.25;bough(x0,y0,fork-R*.8,b.p,b.lead?.2:.45+rn()*.2,R*b.r,(tH-fork)*1.3,0)}
+  // roots: low, thick ridges out of each flute, half sunk in the ground, snaking and arching over it, branching once, thinning to a point
+  const root=(gx,gy,a,r0,len,z0,wph,dep)=>{for(let s=0;s<len;s+=1){const f=s/len,r=(r0*Math.pow(1-f,.65)+1.6)*(1+(gVN(s*.12,wph*3,sd+4)-.5)*.3),arch=(Math.sin(s*.07+wph)*.55+.05)*r*(1-f*.4);a+=Math.sin(s*.05+wph)*.03;gx+=Math.cos(a);gy+=Math.sin(a)*.95;
+      const z=(r*.25+arch*.7)*(1-f*.5)-f*f*f*f*r*2.2+z0*Math.pow(Math.max(0,1-s/(len*.35)),1.6);ball(gx,gy,z,r,1,0);if(dep<1&&Math.abs(s-len*(.35+wph%.2))<.5){const sa=a+(rn()<.5?-1:1)*(.45+rn()*.4);root(gx,gy,sa,r*.6,(len-s)*.8,0,wph+1.3,1)}}};
+  for(const o of RT){if(!o.len)continue;const r0=R*(.24+o.w*.4);root(Math.cos(o.a)*R*.9,Math.sin(o.a)*R*.9,o.a,r0,o.len,R*.8,o.wph,0)}
+  // colour: bark by light with pale lichen up the trunk; cushion moss on everything that faces up and thick at the foot, in streaks up the bark
+  const BK=[[20,22,36],[28,31,48],[38,42,62],[50,54,78],[64,68,94],[80,84,110],[98,102,128]],MS=[[10,22,26],[15,32,34],[22,45,42],[31,60,52],[43,78,62],[58,98,72],[78,120,84]];
+  const cell=7,wor=(x,y)=>{const ix=Math.floor(x/cell),iy=Math.floor(y/cell);let d1=9,d2=9,h1=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const cxi=ix+i,cyi=iy+j,hh=Math.sin(cxi*127.1+cyi*311.7+sd)*43758.5453,hr=hh-Math.floor(hh),hs=Math.sin(cxi*269.5+cyi*183.3+sd)*43758.5453,hq=hs-Math.floor(hs);
+      const d=Math.hypot((cxi+.15+hr*.7)*cell-x,(cyi+.15+hq*.7)*cell-y)/cell;if(d<d1){d2=d1;d1=d;h1=hr}else if(d<d2)d2=d}return[d1,d2,h1]};
+  const M=new Uint8Array(N),W1=new Float32Array(N),W2=new Float32Array(N);
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!K[q])continue;const z=HZ[q],low=Math.max(0,1-z/(R*3.4)),st=gVN(x*.1,y*.022,sd+7),[d1,d2,h1]=wor(x,y);W1[q]=d1;W2[q]=d2;
+    const m=Math.max(-.3,U[q])*1.05+low*.28+(st-.5)*1.1+(h1-.5)*.3-(K[q]===2?1:0)+(z>fork*.9?(U[q]-.55)*.6:0)+(K[q]===1&&z<R*5.5?(gVN(x*.16,y*.012,sd+9)-.38)*1.5*(1-z/(R*5.5)):0);if(m>.62){M[q]=1+Math.min(5,Math.floor((d2-d1)*6))}}
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!K[q])continue;const o=q*4,v=V[q],hs=Math.sin(x*12.9898+y*78.233+sd)*43758.5453,hn=hs-Math.floor(hs);let C;
+    if(K[q]===2){const t=Math.max(0,Math.min(1,v-.15));C=[5+t*8,5+t*8,10+t*12]}
+    else if(M[q]){const d1=W1[q],d2=W2[q],dome=Math.max(0,1-d1),gap=d2-d1<.06?-.12:0,top=y>0&&!M[q-W0]?.16:0;let s=v*1.1-.05+(dome-.5)*.16+gap*.6+top+(gVN(x*.45,y*.45,sd+13)-.5)*.18;C=MS[Math.max(0,Math.min(6,Math.round(s*6-1)))]}
+    else{let s=v+(hn-.5)*.08;if(y>1&&(M[q-W0]||M[q-2*W0]))s-=.22;// the moss overhang shades the bark under it
+      C=BK[Math.max(0,Math.min(6,Math.round(s*6-.6)))];const li=gVN(x*.07,y*.05,sd+11)+gVN(x*.3,y*.3,sd+12)*.2;if(HZ[q]>R*1.1&&li>.8){const t=Math.min(1,(li-.8)*5)*.45;C=[C[0]+(118-C[0])*t,C[1]+(124-C[1])*t,C[2]+(140-C[2])*t]}}
+    D[o]=C[0];D[o+1]=C[1];D[o+2]=C[2];D[o+3]=255}
+  g.putImageData(id,0,0);
+  // the boughs fade out going up, like every column: the split shows, the crown is lost in the dark
+  g.globalCompositeOperation='destination-out';const fy=ay-fork-R*.3,gr=g.createLinearGradient(0,0,0,fy);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.45,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W0,fy);g.globalCompositeOperation='source-over';
   return T.art={c,W0,H0,ax:cx,ay,tH}}
 function gStatueArt(S){if(S.art)return S.art;const big=S.big,pw=S.w*16,top=S.h*16,ph=big?18:15,fig=big?62:46,k=fig/26,W0=pw+12,H0=top+ph+fig+6,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),rn=gRng(S.sd);
   const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))},yB=H0,x0=6;
@@ -4270,7 +4302,7 @@ function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold){// an art-px sprite at u px per
   ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)}
 function gProp(src,sw,sh,dx,dy,wx,wy,z1,cold,rimZ){const u=Math.max(1,Math.round(TS/16));gBlit(src,sw,sh,dx,dy,wx,wy,0,z1,cold);
   rimLight(wx,wy+.3,rimZ,dx,dy,sw*u,sh*u,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(src,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)},{seen:faceSeen(wx,Math.floor(wy))})}
-function gDrawTree(T){const A=gTreeArt(T),u=Math.max(1,Math.round(TS/16)),wx=T.x+.5,wy=T.y+.5,dx=X(wx)-A.ax*u,dy=Y(wy)-A.ay*u;gTarget(T.x-1,T.x+2,wy-A.tH/16,T.y+2);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,3)}/* bark already cold-toned: the outdoor cold cast would flood it flat */
+function gDrawTree(T){const A=gTreeArt(T),u=Math.max(1,Math.round(TS/16)),wx=T.x+.5,wy=T.y+.5,dx=X(wx)-A.ax*u,dy=Y(wy)-A.ay*u;gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,3)}/* bark already cold-toned: the outdoor cold cast would flood it flat */
 function gDrawStatue(S){const A=gStatueArt(S),u=Math.max(1,Math.round(TS/16)),wx=S.x+S.w/2,wy=S.y+S.h,dx=X(wx)-A.W0/2*u,dy=Y(wy)-A.H0*u;gTarget(S.x,S.x+S.w,wy-A.H0/16,wy);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16-S.h,false,1.2)}
 function gDrawRock(Rk){const A=gRockArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy);gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,false,.6)}
 function gDrawBush(Bu){const A=gBushArt(Bu),u=Math.max(1,Math.round(TS/16)),wx=Bu.x+Bu.w/2,wy=Bu.y+.95,w=windAt(wx,wy),fr=A.fr[Math.floor(t*(2.5+3.5*Math.abs(w))+Bu.sd%9)%3],dx=X(wx)-A.W0/2*u+Math.round((w-.36)*1.2)*u,dy=Y(wy)-A.H0*u+u;gTarget(Bu.x,Bu.x+Bu.w,wy-A.H0/16,wy);gProp(fr,A.W0,A.H0,dx,dy,wx,wy-.05,A.H0/16,false,.5)}
@@ -4297,10 +4329,10 @@ function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));for(const L of gar
     const px=(a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,u,u)};
     if(fr===0){px(0,0,C1);px(1,0,C1);px(2,0,C2);px(1,1,C2)}else if(fr===1){px(1,0,C2);px(1,1,C1)}else if(fr===2){px(0,1,C2);px(1,1,C1);px(2,1,C1);px(1,0,C1)}else{px(0,0,C1);px(1,1,C1);px(2,1,C2)}}}
 // the depth pass, row by row: props whose foot is on this row, then this row's grass over their feet
-function drawGardenRow(j,i0,i1){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;ctx.save();ctx.imageSmoothingEnabled=false;
+function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;ctx.save();ctx.imageSmoothingEnabled=false;
   for(const R of G.rocks)if(R.y+R.d-1===j&&vx(R.x,R.x+R.w))gDrawRock(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);
   for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);
-  for(const T of G.trees)if(T.y+1===j&&vx(T.x-7,T.x+8))gDrawTree(T);
+  for(const T of G.trees)if((T.y+1===j||(j===j0&&T.y+1<j&&T.y+6>j))&&vx(T.x-7,T.x+8))gDrawTree(T);// roots reach south of the trunk's row
   if(wallMain)ctx=wallMain;gDrawGrass(j,i0,i1);if(wallMain)ctx=wallMain;gDrawLeaves(j);if(wallMain)ctx=wallMain;gDrawMist(j,i0,i1);ctx.restore();ctx=sv}
 // mist: each bank is a few soft lobes that roll and swell with the wind (faster in a gust), moonlit pale blue, warmed where a flame lights it
 function gDrawMist(j,i0,i1){const G=gard;if(!G.mist)return;for(const M of G.mist){if(Math.floor(M.y)!==j||M.x+M.w<i0-2||M.x-M.w>i1+2)continue;
@@ -4340,7 +4372,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     if(stair[k]){ctx.fillStyle=`rgba(95,108,150,${(al*.22).toFixed(3)})`;for(let q=0;q<2;q++)sdir&&sdir[k]?ctx.fillRect(x+q*TS/2+(sdir[k]===1?0:TS/2-e),y,e,TS):ctx.fillRect(x,y+q*TS/2+TS*.35-e,TS,e)}
     else if(lv===2){ctx.fillStyle=`rgba(90,160,255,${al})`;if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS)}
     else{ctx.fillStyle=`rgba(120,190,255,${al})`;ctx.fillRect(x,y,TS,e);ctx.fillStyle=`rgba(60,120,240,${al*.6})`;ctx.fillRect(x,y+TS-e,TS,e)}}}
-  depthDrawRows(-1e9,j0-1);for(let j=j0;j<=jE;j++){depthDrawRows(j,j);drawSupplyRow(j);if(gard)drawGardenRow(j,i0,i1);if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);drawL1RaisedFire();ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
+  depthDrawRows(-1e9,j0-1);for(let j=j0;j<=jE;j++){depthDrawRows(j,j);drawSupplyRow(j);if(gard)drawGardenRow(j,i0,i1,j0);if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);drawL1RaisedFire();ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
     if(v===7||v===4){drawColumnAt(i,j);continue}
     const gc=ghostCut(k);if(gc!==null){if((isWall(i,j+1)?yb-h*TS:yb)<=gc)continue;ctx.save();ctx.beginPath();ctx.rect(x,gc,TS,yb-gc+1);ctx.clip()}
     const hsS=isWall(i,j+1)?(wallH[k+W]||1.5):0,face=!isWall(i,j+1)||hsS<h-.05,top=yb-TS-h*TS,a=(face?behind(i+.5,j+1,h,.5):behind(i+.5,j+1+Math.min(h,3),h,.5))*1,B=shadeAt(i+.5,j+1.3);ctx.globalAlpha=a;
