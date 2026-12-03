@@ -1085,7 +1085,8 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];s
     if(!noCol)for(let b=0;b<9;b++){const q=x+(wy+1+b)*W;if(q>=N)break;if(solid[q]===7&&(wallH[q]||4)>b+2.2)return false}return true};// a column this close draws over the piece
   // how far what's drawn at tile (x,wy) reaches past its tile into the wall run beside it: a fireplace's mantel, a doorway's jamb sconces
   // wall rhythm (design bible): n pieces of width w laid along a stretch a..b with the same gap between every neighbour and at both ends
-  const evenRow=(a,b,w,n)=>{const g=(b-a-n*w)/(n+1);return[...Array(n).keys()].map(i=>a+g+i*(w+g))},fitN=(L,w,max)=>Math.min(max,Math.floor((L-1)/(w+1)));
+  const evenRow=(a,b,w,n)=>{const g=(b-a-n*w)/(n+1);return[...Array(n).keys()].map(i=>a+g+i*(w+g))},
+    /* a window's slot is w tiles but what you see (the recess, decoArt: eW=w*8-3 sixteenths each side) is narrower: space by what's seen */winRow=(a,b,w,n)=>{const v=(w*8-3)/8,e=(w-v)/2;return evenRow(a,b,v,n).map(x=>x-e)},fitN=(L,w,max)=>Math.min(max,Math.floor((L-1)/(w+1)));
   const reach=(x,wy)=>{const k=x+wy*W;if(solid[k]===6)return .25;if(doorMask&&doorMask[k]){const d=doors.find(d=>d.horiz&&d.y===wy&&x>=d.x&&x<d.x+d.w);return d&&d.st!=='arch'?.6:0}return 0};
   for(const r of rooms){const ks=kinds(r),k0=Math.floor(Math.random()*ks.length);
     // the chapel: a stained-glass window in every bay between the shafts along its north wall, centred in the bay
@@ -1093,17 +1094,17 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];s
       /* the chapel's windows follow the wall, not the piers: each run of wall (corner or doorway to corner or doorway) gets as many as fit with at least
          a tile between, evenly spaced (wall rhythm); a pier may stand in front of one. North: stained glass, all at one height, raised floor or not */
       for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,n=fitN(L,3,99);
-        for(const x0 of n>0?evenRow(s0,x,3,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
+        for(const x0 of n>0?winRow(s0,x,3,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
           for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift:0,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}s0=-1}
       /* south wall (cut low in the 3/4 view): glazed embrasures in the cut top, the moon casting their colours in on the floor; on whole tiles (the cut is drawn per tile) */
       for(let x=rx,a=-1;x<=rx+rw;x++){const g=x<rx+rw&&solid[x+sy*W]===1&&!pit[x+sy*W];if(g&&a<0)a=x;if(g||a<0)continue;const L=x-a,n=fitN(L,3,99);
-        for(const x1 of n>0?evenRow(a,x,3,n):[]){const x0=Math.round(x1);swins.push({x:x0,y:sy,w:3});for(let q2=x0;q2<x0+3;q2++)swinAt[q2+sy*W]=swins.length}a=-1}}
+        for(const x1 of n>0?winRow(a,x,3,n):[]){const x0=Math.round(x1);swins.push({x:x0,y:sy,w:3});for(let q2=x0;q2<x0+3;q2++)swinAt[q2+sy*W]=swins.length}a=-1}}
     if(r.id==='galW'||r.id==='galE'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,0,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
         /* the galleries (wall rhythm): the pilasters against this run split it at their visible faces; each stretch gets up to three windows, evenly spaced
            with the same gap at the corner and at the pilaster, so the windows and pilasters read as one even row */
         const E=[s0];for(const S of L1C)if(S.half==='n'&&S.y===ry&&S.x>=s0&&S.x+S.s<=x){const b=halfBox(S);E.push(b[0],b[2])}E.push(x);E.sort((p,q)=>p-q);s0=-1;
         for(let i=0;i+1<E.length;i+=2){const a=E[i],b2=E[i+1],n=fitN(b2-a,3,3);if(n<1)continue;
-          for(const x0 of evenRow(a,b2,3,n)){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;
+          for(const x0 of winRow(a,b2,3,n)){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;
             decor.push({kind:'window',clear:1,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}}}continue}
     for(const[rx,ry,rw]of r.rects){const wy=ry-1,ax=rx+rw/2,cand=[],runs=[];let s0=-1;
       for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
