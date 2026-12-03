@@ -1145,9 +1145,9 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     /* stained glass (the chapel): small leaded pieces in dark, muted jewel colours; in each light a robed figure under a halo, a border of blue and green, a coloured quatrefoil; old and dim, only the flame and the moon bring it up */
     const SGC={b:[24,32,68],g:[22,40,40],w:[48,24,40],v:[38,28,60],o:[60,50,30],f:[50,44,42],k:[14,18,40]},stainedPx=(x,z)=>{const hz=(a,b)=>{const v=Math.sin(a*91.7+b*47.3+d.x*13.1)*43758.5;return v-Math.floor(v)};let c,lead=false;
       if(inQuat(x+.5,z)){const pz=z+.5-qz,r=Math.hypot(x+.5,pz);if(Math.abs(r-qR*.38)<.6)lead=true;c=r<qR*.38?SGC.o:((x<0)!==(pz<0)?SGC.w:SGC.v)}
-      else{const lx2=Math.abs(x+.5)-mw/2,sw=lw/4,ci=Math.floor(lx2/sw),hz0=z-zb,ri=Math.floor(hz0/5),Hh=zl-zb,fc=Math.abs(lx2-lw/2)<lw*.27;lead=lx2%sw<1||hz0%5===0;
-        if(z>zl)c=fc&&z<zl+lh*.9?SGC.o:SGC.b;else if(!fc)c=(ri+ci)%2?SGC.b:SGC.g;else if(hz0<Hh*.66)c=x<0?SGC.w:SGC.v;else if(hz0<Hh*.8)c=SGC.f;else c=SGC.o}
-      if(lead)return'#040506';const ci2=Math.floor((Math.abs(x+.5))/3),k=.8+hz(ci2,Math.floor((z-zb)/5))*.35,top=1+Math.max(0,(z-zb)/(qz+qR-zb))*.25;return`rgb(${c[0]*k*top|0},${c[1]*k*top|0},${c[2]*k*top|0})`};
+      else{const lx2=Math.abs(x+.5)-mw/2,sw=lw/4,ci=Math.floor(lx2/sw),hz0=z-zb,ri=Math.floor(hz0/5),Hh=zl-zb,fc=Math.abs(lx2-lw/2)<lw*.27;const P=7,da=lx2+hz0*.75,db=lx2-hz0*.75,ma=((da%P)+P)%P,mb=((db%P)+P)%P;lead=ma<.9||mb<.9;/* diamond quarries: leads on both diagonals */const dq=Math.floor(da/P)+Math.floor(db/P);
+        if(z>zl)c=fc&&z<zl+lh*.9?SGC.o:SGC.b;else if(!fc)c=dq%2?SGC.b:SGC.g;else if(hz0<Hh*.66)c=x<0?SGC.w:SGC.v;else if(hz0<Hh*.8)c=SGC.f;else c=SGC.o}
+      if(lead)return'#040506';const ci2=Math.floor((Math.abs(x+.5)+(z-zb)*.75)/7),gl=Math.abs((x+.5)*.9+(z-zb)*.35-(z>zl?0:3))%11<1.4,/* the same diagonal glint as the clear glass */k=(.8+hz(ci2,Math.floor((Math.abs(x+.5)-(z-zb)*.75)/7))*.35)*(gl?1.45:1),top=1+Math.max(0,(z-zb)/(qz+qR-zb))*.25;return`rgb(${c[0]*k*top|0},${c[1]*k*top|0},${c[2]*k*top|0})`};
     const band=(z,x0u,x1u,dark)=>{if(x1u<=x0u)return;const X0=Math.round(x0+(C+x0u)*u),Y0=Math.round(yb-(z+1)*u),W2=Math.max(1,Math.round((x1u-x0u)*u));ctx.fillStyle=wallPat;ctx.fillRect(X0,Y0,W2,u);ctx.fillStyle=dark<0?`rgba(120,136,210,${(-dark).toFixed(3)})`:`rgba(0,1,8,${dark.toFixed(3)})`;ctx.fillRect(X0,Y0,W2,u)};// dark<0: a face turned up to the light
     const px=(x,z,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)};
     d.panes=[];const pw=Math.ceil(lw/3),ph=9;
@@ -1163,7 +1163,7 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
     for(let z=zb;z<zl+lr;z+=ph)for(const sd of[-1,1])for(let x=0;x<lw;x+=pw){const X=sd<0?-mw/2-lw+x:mw/2+x;let n=0;for(let b=0;b<ph;b++)for(let a=0;a<pw;a++)if(glass(X+a,z+b))n++;if(n>=pw*ph/2)d.panes.push([C+X,z,pw,ph])}
     for(let z=qz-qR;z<qz+qR;z+=6)for(let x=-qR;x<qR;x+=6){let n=0;for(let b=0;b<6;b++)for(let a=0;a<6;a++)if(inQuat(x+a+.5,z+b))n++;if(n>=18)d.panes.push([C+x,z,6,6])}
     // the moon behind: a faint cold sheen down the glass, brightest at the top
-    for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${((.05+f*.12)*(d.stained?.4:d.clear?1.3:1)).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
+    for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${((.05+f*.12)*(d.stained||d.clear?1.3:1)).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
     if(rot>=2&&!d.clear)for(let q=0;q<(d.stained?1:1+rot);q++){const p=d.panes[Math.floor(hs(q)*d.panes.length)];if(p)R(p[0]+1,p[1]+1,p[2]-1,p[3]-1,'#010102')}// broken panes
     // the sill stone projecting out below the recess: its top seen from above, its front face, its shadow on the wall; moss with the rot
     R(C-eW-2,zb0-3,eW*2+4,3,'rgba(150,165,230,.16)');for(let z=zb0-3;z<zb0;z++)band(z,-eW-2,eW+2,-.16);
