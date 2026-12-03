@@ -4203,7 +4203,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       if(c===1&&rn()<.07)put(k,rn()<.6?GPI('umbel'):GPI('bell'));else if(c===2&&rn()<.09)put(k,GPI('clover'));else if(rn()<.05)put(k,ALL)}}
   {const BLF=[...GPI('burdock'),...GPI('butterbur')];for(let q=0;q<30;q++){const px=rx+1+rn()*(rw-2),py=ry+3+rn()*(rh-4),pr=1+rn()*1.6;for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.grass[k]&&!G.path[k]&&!solid[k]&&Math.hypot(x+.5-px,y+.5-py)<pr&&rn()<.5)G.weed[k]=1+BLF[Math.floor(rn()*BLF.length)]}}}// broad-leaf drifts breaking up the grass
   // mist: a few low banks lying in the grass, drifting with the wind
-  G.mist=[];for(let q=0,tr=0;q<20&&tr<400;tr++){const x=rx+rn()*rw,y=ry+3+rn()*(rh-5);if(gHgt(x,y)>-.1&&tr<300)continue;G.mist.push({x,y,w:3.5+rn()*4,d:1.6+rn()*1.8,ph:rn()*9,a:.6+rn()*.4});q++}// mist pools in the hollows
+  G.mist=[];for(let q=0,tr=0;q<20&&tr<400;tr++){const x=rx+rn()*rw,y=ry+3+rn()*(rh-5);if(gHgt(x,y)>-.1&&tr<300)continue;const bk=gHgt(x,y)<-.45&&rn()<.6;G.mist.push({x,y,w:bk?6+rn()*3.5:3.5+rn()*4,d:bk?2.6+rn()*1.6:1.6+rn()*1.8,ph:rn()*9,a:bk?1.25+rn()*.5:.5+rn()*.45,sd:rn()<.5?1:-1});q++}// mist pools in the hollows, thickest in the deepest
   // moon shadows: the high north wall throws a long band, the west wall a narrow one; trees, statues and columns throw theirs toward you
   const stamp=(x0,y0,ax,ay,a)=>{for(let y=Math.floor(y0-ay);y<=y0+ay;y++)for(let x=Math.floor(x0-ax);x<=x0+ax;x++){if(x<0||y<0||x>=W||y>=H)continue;const d=Math.hypot((x+.5-x0)/ax,(y+.5-y0)/ay);if(d<1){const k=x+y*W;G.sh[k]=Math.max(G.sh[k],a*Math.min(1,(1-d)*1.6))}}};
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const dN=y-ry+.5,dW=x-rx+.5;G.sh[x+y*W]=Math.max(dN<4?Math.pow(1-dN/4,.7):0,dW<1.8?1-dW/1.8:0)*.9}
@@ -4580,9 +4580,10 @@ function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;
 function gDrawMist(j,i0,i1){const G=gard;if(!G.mist)return;for(const M of G.mist){if(Math.floor(M.y)!==j||M.x+M.w<i0-2||M.x-M.w>i1+2)continue;
   gTarget(M.x-M.w,M.x+M.w,M.y-M.d,M.y+.4);const w=windAt(M.x,M.y),ph=WIND.ph*.5+M.ph,ti=Math.max(0,Math.min(W-1,Math.floor(M.x))),k=gTone(ti,j),dk=gard.td[k*3],wm=gard.td[k*3+1],lit=1-dk*.75;
   const c=`${Math.round(118+wm*240)},${Math.round(136+wm*90)},${Math.round(196-wm*60)}`;ctx.save();
-  for(let q=0;q<5;q++){const f=q/4-.5,ox=f*M.w*1.3+Math.sin(ph*1.3+q*1.7)*M.w*.18,oy=Math.sin(ph*.9+q*2.3)*M.d*.22-M.d*.35,rx=M.w*(.42+.12*Math.sin(ph+q*1.1)),ry=M.d*.5+.35+.15*Math.sin(ph*1.1+q);
-    const cx=X(M.x+ox),cy=Y(M.y+oy),a=M.a*(.14+.05*Math.min(1.4,Math.abs(w)))*lit,g=ctx.createRadialGradient(cx,cy,0,cx,cy,rx*TS);g.addColorStop(0,`rgba(${c},${a.toFixed(3)})`);g.addColorStop(.55,`rgba(${c},${(a*.55).toFixed(3)})`);g.addColorStop(1,`rgba(${c},0)`);
-    ctx.save();ctx.translate(cx,cy);ctx.scale(1,ry/rx);ctx.translate(-cx,-cy);ctx.fillStyle=g;ctx.fillRect(cx-rx*TS,cy-rx*TS,rx*TS*2,rx*TS*2);ctx.restore()}ctx.restore()}}
+  G.mt=G.mt||0;if(G.mtf!==draw.fn){G.mtf=draw.fn;G.mt+=(G.dtf||.016)*(.35+WIND.g*.6)}const n=M.a>1?9:7;/* the mist turns slowly on itself, faster when a gust stirs it: blobs orbit the bank's middle, each smeared along its path */
+  for(let q=0;q<n;q++){const fr=((q*.618)%1),an=M.ph+q*2.4+G.mt*M.sd*(.5+.5*fr)+Math.sin(ph*.7+q)*.3,rr=M.w*(.12+.42*fr),ox=Math.cos(an)*rr+Math.sin(ph*1.3+q*1.7)*M.w*.08,oy=Math.sin(an)*rr*.42-M.d*.3,rx=M.w*(.3+.14*Math.sin(ph+q*1.1))*(1.1-fr*.3),ry=Math.max(.3,M.d*(.32+.1*Math.sin(ph*1.1+q)));
+    const cx=X(M.x+ox),cy=Y(M.y+oy),a=Math.min(.34,M.a*(.13+.05*Math.min(1.4,Math.abs(w)))*lit*(1-fr*.35)),g=ctx.createRadialGradient(cx,cy,0,cx,cy,rx*TS);g.addColorStop(0,`rgba(${c},${a.toFixed(3)})`);g.addColorStop(.5,`rgba(${c},${(a*.55).toFixed(3)})`);g.addColorStop(1,`rgba(${c},0)`);
+    let tl=Math.atan2(Math.cos(an)*.42,-Math.sin(an));if(tl>1.571)tl-=3.1416;if(tl<-1.571)tl+=3.1416;tl*=.7;ctx.save();ctx.translate(cx,cy);ctx.rotate(tl);ctx.scale(1,ry/rx);ctx.translate(-cx,-cy);ctx.fillStyle=g;ctx.fillRect(cx-rx*TS,cy-rx*TS,rx*TS*2,rx*TS*2);ctx.restore()}ctx.restore()}}
 // on the ground, under the overlay: the moon's shadows (soft, baked once), contact shadows at every foot, leaves that have settled
 function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;
   // the ground's big variation, across the whole courtyard so the earth tile never shows its repeat: darker bare patches, lighter grassy ones
