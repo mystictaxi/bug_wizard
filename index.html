@@ -1371,6 +1371,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    if(gard)gardenProps();
    // the boss hall's four columns stand in the table lines (laid with the furniture); the middle chandeliers' ropes come down the west pair
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great');for(const[x,y]of GREATCOLS){const n=L1C.length,h=wallH[x+y*W];L1C.push({x,y,s:2,h,st:'fluted',r:gi,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<2;b++)for(let a=0;a<2;a++)colAt[x+a+(y+b)*W]=n}}
+   /* big columns stand solid as high as the room's tallest wall, then fade out over COL_FADE tiles above it */
+   for(const S of L1C){if(S.s<2||S.hv)continue;const r=L1R[S.r];let mx=S.h;if(r)for(const[rx,ry,rw,rh]of r.rects)for(let x=rx-1;x<=rx+rw;x++)for(const y of[ry-1,ry+rh])if(solid[x+y*W]===1)mx=Math.max(mx,wallH[x+y*W]||0);S.h=mx+COL_FADE;S.fz=COL_FADE}
    // everything must stay reachable: strip the furniture out of any room that got boxed in
    {const seen=new Uint8Array(N),st=[Math.floor(SCX)+Math.floor(SCY)*W];seen[st[0]]=1;while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const j=k+d;if(j<0||j>=N||seen[j]||solid[j])continue;seen[j]=1;st.push(j)}}
     for(const r of L1R){if(BOSSL&&r.id==='great')continue;let bad=false;for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh&&!bad;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!solid[k]&&!seen[k]){bad=true;break}}
@@ -3838,7 +3840,7 @@ function drawRailTile(i,j,only){const e=Math.max(1,Math.round(TS/16)),k=i+j*W;if
      if(!only&&S)rail(x,y+TS-e,x+TS,y+TS-e);if(Nn)rail(x,y+e,x+TS,y+e);if(Wn)rail(x+e,y,x+e,y+TS);if(En)rail(x+TS-e,y,x+TS-e,y+TS)}
 // ---------- columns & floor supports (authored levels): one per L1C entry, drawn once at its south-west tile. Styled per room,
 // shaded per light (each strip faces its own way, so the side toward a flame or the torch is bright and the far side falls dark), top fades out.
-const SUPW={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.74,pier:.74};
+const COL_FADE=1.4;const SUPW={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.74,pier:.74};
 function supportBehind(S){return P.y<S.y+.2&&P.y>=S.y+S.s-(S.hv||S.h)-1.2&&Math.abs(P.x-(S.x+S.s/2))<S.s/2+.9}
 // stone columns wear the wall's palette and its age: colours pulled onto the wall stone, texel speckle like the walls and floors, chipped
 // patches, damp grime rising from the floor, stains, hairline cracks and nicked edges. Works on the baked canvas in device pixels (t = one texel).
@@ -3956,7 +3958,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
    // the added light only where there's stone
    lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='destination-in';lg.drawImage(oc,0,0,cwp,chp,0,0,cwp,chp);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.drawImage(lt,0,0,cwp,chp,0,0,cwp,chp);g.setTransform(k,0,0,k,0,0);g.globalCompositeOperation='source-over'}
   // ---- the top fades out (stepped, like the rest of the pixel light), so the cap is never seen
-  if(!S.hv){g.globalCompositeOperation='destination-out';const fz=H2*.45;for(let y=0;y<fz;y+=u*2){g.fillStyle=`rgba(0,0,0,${Math.min(1,1-(y+u)/fz).toFixed(3)})`;g.fillRect(0,y,cw,u*2)}}
+  if(!S.hv){g.globalCompositeOperation='destination-out';const fz=S.fz?S.fz*TS:H2*.45;for(let y=0;y<fz;y+=u*2){g.fillStyle=`rgba(0,0,0,${Math.min(1,1-(y+u)/fz).toFixed(3)})`;g.fillRect(0,y,cw,u*2)}}
   // ---- standing behind it: the stone thins out round you in the same dither as the walls
   if(supportBehind(S)){if(!draw.dpats){draw.dpats=[.25,.5,.75].map(d=>{const c=document.createElement('canvas');c.width=c.height=4;const q2=c.getContext('2d');q2.fillStyle='#000';for(let q=0;q<16;q++)if(BAY[q]<d*16)q2.fillRect(q%4,q>>2,1,1);return c})}
     const pats=draw.dpats.map(c=>{const p=g.createPattern(c,'repeat');try{p.setTransform(new DOMMatrix([u,0,0,u,0,0]))}catch(e){}return p}),hx=X(P.x)-x0,hy=Y(P.y)-TS*.7-y0,R0=TS*1.9;
