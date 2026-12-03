@@ -849,7 +849,7 @@ function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delet
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
-const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let balRail=null,crackCam=null,daisLift=null,flOv=null,decor=[],decoOf=null,L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
+const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let balRail=null,swins=[],swinAt=null,crackCam=null,daisLift=null,flOv=null,decor=[],decoOf=null,L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
 // ---- level layout rules (every builder): hall lengths and wall dressing. See the design bible's "Level layout rules".
@@ -1058,7 +1058,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
 // of plain wall (runs end at doors, arches, hearths and pilasters), so pairs mirror like the columns. Outer walls get windows; inside walls get
 // what the room would have had: sconces and banners in the halls, shields in the guard wing, tapestries and icons in the chapel, paintings in the
 // house. Nothing goes on a wall a column stands in front of (3/4 view), above a stair or raised floor, or on a wall too low to read.
-function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={window:3,sconce:1,banner:1,tapestry:2,painting:3,shield:1,niche:2,roundel:1};
+function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:1,tapestry:2,painting:3,shield:1,niche:2,roundel:1};
   const kinds=r=>r.kind==='hall'?['niche','sconce','banner']:r.wing==='guard'?['shield','niche','sconce','banner']:r.wing==='chapel'?['tapestry','niche','painting','sconce']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting','sconce']:['painting','niche','sconce'];
   const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
   const open=(x,wy,ign)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||solid[f]||(!ign&&(lvl[f]||stair[f]))||(doorMask&&doorMask[k]))return false;
@@ -1067,8 +1067,13 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={
   const reach=(x,wy)=>{const k=x+wy*W;if(solid[k]===6)return .25;if(doorMask&&doorMask[k]){const d=doors.find(d=>d.horiz&&d.y===wy&&x>=d.x&&x<d.x+d.w);return d&&d.st!=='arch'?.6:0}return 0};
   for(const r of rooms){const ks=kinds(r),k0=Math.floor(Math.random()*ks.length);
     // the chapel: a stained-glass window in every bay between the shafts along its north wall, centred in the bay
-    if(r.id==='nave'){const[rx,ry,rw]=r.rects[0],wy=ry-1;let s0=-1;for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,ww=4,x0=s0+L/2-ww/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+ww-1e-6),lift=daisLift?daisLift[Math.floor(s0+L/2)+(wy+1)*W]||0:0;s0=-1;if(L<5)continue;
-      let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift,x:x0,y:wy,w:ww,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}
+    if(r.id==='nave'){const[rx,ry,rw,rh]=r.rects[0],wy=ry-1,sy=ry+rh,bays=[];let s0=-1;for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;if(x-s0>=4)bays.push([s0,x-s0]);s0=-1}
+      /* north wall: one window per bay between the shafts, two in the long chancel bay (six in all), each centred in its share */
+      for(const[b0,L]of bays){const n=L>=10?2:1;for(let q=0;q<n;q++){const ww=4,x0=b0+L*(q+.5)/n-ww/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+ww-1e-6),lift=daisLift?daisLift[Math.floor(x0+ww/2)+(wy+1)*W]||0:0;
+        let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift,x:x0,y:wy,w:ww,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}
+      /* south wall (cut low in the 3/4 view): a window in each bay's longest run of solid wall, seen as a glazed embrasure in the cut top, the moon casting its colours in on the floor */
+      for(const[b0,L]of bays){let best=null;for(let x=b0,a=-1;x<=b0+L;x++){const g=x<b0+L&&solid[x+sy*W]===1&&!pit[x+sy*W];if(g&&a<0)a=x;if(!g&&a>=0){if(!best||x-a>best[1])best=[a,x-a];a=-1}}
+        if(!best||best[1]<4)continue;const x0=best[0]+best[1]/2-2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+4-1e-6);swins.push({x:x0,y:sy,w:4});for(let q=i0;q<i1;q++)swinAt[q+sy*W]=swins.length}}
     for(const[rx,ry,rw]of r.rects){const wy=ry-1,ax=rx+rw/2,cand=[],runs=[];let s0=-1;
       for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
         // the run's ends are the edges you see: the room's corner, or the far edge of the fireplace / doorway / pilaster that ends it
@@ -2683,7 +2688,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
   const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y<j1+m;
   // floor (the studio's plain backgrounds leave it out)
-  if(!STB()){drawFloorTex(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1)}if(!STB()&&PO().floor){ctx.fillStyle='rgba(40,36,58,.45)';ctx.fillRect(X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS)}
+  if(!STB()){drawFloorTex(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1);drawSWinPools(i0,i1,j0,j1)}if(!STB()&&PO().floor){ctx.fillStyle='rgba(40,36,58,.45)';ctx.fillRect(X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS)}
   if(!STB())for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v===1||v===12)continue;const x=X(i),y=Y(j);
     if(v===9){ctx.fillStyle='#010103';ctx.fillRect(x,y,TS,TS);continue}
     if(L1M&&grandMask&&!v&&!lvl[k])l1Contact(x,y,k);
@@ -3969,7 +3974,25 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     {const e=Math.max(1,Math.round(TS/16)),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al})`;if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e,top,e,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${al*.8})`;ctx.fillRect(x,top+TS-e,TS,e);if(!(pit&&pit[k+W])){ctx.fillStyle=`rgba(60,120,240,${al*.8})`;ctx.fillRect(x,yb-e,TS,e)}}}}
     if(face&&decoOf&&decoOf[k]>=0&&decoOf[k+1]!==decoOf[k])drawDeco(decor[decoOf[k]],i,x,top,yb);// at its last tile: the faces under it are all drawn
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
-    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore();if(balRail&&balRail[k]){const sv=ctx;if(wallMain)ctx=wallMain;drawBalRail(i,j);ctx=sv}}}depthDrawRows(jE+1,1e9)}
+    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore();if(balRail&&balRail[k]){const sv=ctx;if(wallMain)ctx=wallMain;drawBalRail(i,j);ctx=sv}if(swinAt&&swinAt[k])drawSWin(i,j);/* on the wall's own layer */}}depthDrawRows(jE+1,1e9)}
+/* the chapel's south windows. The south wall is cut low (you see over it), so a window shows as its embrasure in the cut top: the inner splay,
+   the leaded stained glass seen edge-on along the middle (the chapel's palette, the glass's glint), the outer splay; stone jambs either end.
+   Lit like the wall it sits in (propTone). The moon outside casts the glass's colours a few tiles in across the floor, faint. */
+const SWC=[[24,32,68],[22,40,40],[48,24,40],[38,28,60],[60,50,30]];
+function drawSWin(i,j){const k=i+j*W,d=swins[swinAt[k]-1];if(!d)return;const h=wallH[k]||.6,u=Math.max(1,Math.round(TS/16)),x0=X(i),yT=Y(j)-h*TS,px=(a,b,w2,h2,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+a*u),Math.round(yT+b*u),Math.round(w2*u),Math.round(h2*u))};
+  const la=(i-d.x)*16,a0=Math.max(0,3-la),a1=Math.min(16,61-la);if(a1<=a0)return;
+  px(a0,2,a1-a0,2,'rgba(0,1,8,.5)');px(a0,2,a1-a0,1,'rgba(150,165,230,.22)');/* inner splay, its arris catching the light */
+  for(let a=a0;a<a1;a++)for(let b=4;b<11;b++){const lx=la+a,da=lx+b*1.2,db=lx-b*1.2,P=6,ma=((da%P)+P)%P,mb=((db%P)+P)%P;let c;if(ma<1||mb<1)c='#040506';else{const q=SWC[(Math.floor(da/P)+Math.floor(db/P)+99)%SWC.length],gl=Math.abs(lx*.9+b*.35)%13<1.6?1.45:1;c=`rgb(${q[0]*gl|0},${q[1]*gl|0},${q[2]*gl|0})`}px(a,b,1,1,c)}/* the glass: diamond quarries in the chapel's colours, the same glint */
+  px(a0,11,a1-a0,2,'rgba(0,1,8,.32)');px(a0,12,a1-a0,1,'rgba(0,0,6,.45)');/* outer splay */
+  if(la===0)px(3,2,1,11,'rgba(0,0,6,.6)');if(la===48)px(12,2,1,11,'rgba(150,165,230,.25)');/* the jambs' faces */
+  const T=propTone(i+.5,j,h,false,true);for(const c of T)if(c)px(a0,2,a1-a0,11,c)}
+function drawSWinPools(i0,i1,j0,j1){if(!swins||!swins.length)return;const u=Math.max(1,Math.round(TS/16));
+  for(const d of swins){if(d.x>i1+1||d.x+d.w<i0-1||d.y<j0-1||d.y-4>j1+1)continue;
+    if(!d.pool||d.pu!==u){/* built once: the glass's colours, skewed a little by the moon's angle, fading inward, with the leads' shadows */const c=document.createElement('canvas');c.width=64*u;c.height=48*u;const g=c.getContext('2d');
+      for(let b=0;b<48;b++)for(let a=0;a<64;a++){const f=1-b/48,ga=a-b*.25;if(ga<3||ga>=61)continue;const da=ga+b*.75,db=ga-b*.75,P=10,ma=((da%P)+P)%P,mb=((db%P)+P)%P;if(ma<1.2||mb<1.2)continue;
+        const q=SWC[(Math.floor(da/P)+Math.floor(db/P)+99)%SWC.length];g.fillStyle=`rgba(${q[0]*2|0},${q[1]*2|0},${q[2]*2|0},${(.3*f*f).toFixed(3)})`;g.fillRect(a*u,(47-b)*u,u,u)}
+      d.pool=c;d.pu=u}
+    const lf=daisLift?daisLift[Math.floor(d.x+2)+(d.y-1)*W]||0:0;ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(d.pool,Math.round(X(d.x)),Math.round(Y(d.y)-48*u-lf*TS));ctx.restore()}}
 /* the balcony's stone railing: the grand stair's balustrade (one look for both) standing on a low curb along the balcony's edge; a newel at each corner and end */
 function drawBalRail(i,j){const k=i+j*W,e0=wallH[k]||.25,n=balRail[k-W],s2=balRail[k+W],w=balRail[k-1],e=balRail[k+1],c=j+.5,m=i+.5;
   if(w||e)drawRail([[w?i:m,c,e0],[m,c,e0],[e?i+1:m,c,e0]],false);if(n||s2)drawRail([[m,n?j:c,e0],[m,c,e0],[m,s2?j+1:c,e0]],false);
