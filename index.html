@@ -1302,6 +1302,10 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   const blk=(st,msg,ex)=>{blockers.push(Object.assign({st,msg:msg||L1MSG[st],c:st==='spores'?'#ff6aa0':'#c8c8e0',cd:0},ex||{}));return blockers.length-1};
   const gHall=L1R.findIndex(r=>r.id==='great');for(const[x,y,w,hz,st0,msg0]of L1.doors){const toHall=hz?(room[x+(y+1)*W]===gHall||room[x+(y-1)*W]===gHall):(room[x+1+y*W]===gHall||room[x-1+y*W]===gHall),st=BOSSL&&st0==='open'&&toHall?'sealed':st0,msg=BOSSM&&st!==st0?'Shut for the boss test.':st!==st0?'Shut from the hall side. Something heavy moves behind it.':msg0;const d={x,y,horiz:!!hz,w,st:st==='open'?null:st,ajar:0,hall:st!==st0};doors.push(d);const stops=!!d.st;if(stops)d.bi=blk(d.st,msg,{door:d});
     for(let q=0;q<w;q++){const k=hz?x+q+y*W:x+(y+q)*W,o1=hz?k+W:k+1,o2=hz?k-W:k-1;solid[k]=stops?11:0;cellOf[k]=room[o1]>=0?room[o1]:Math.max(0,room[o2]);if(stops)blockOf[k]=d.bi}}
+  /* south walls: a tile with floor just north stands full height only where it is also the north wall of floor just south (or joins such a run);
+     door posts, corners and stubs with wall below are cut low like the rest of the run */
+  {const fl=k=>solid[k]===0||solid[k]===11,sw=k=>solid[k]===1&&fl(k-W)&&wallH[k]>.61&&wallH[k]<50,just=k=>sw(k)&&fl(k+W),cut=[];
+   for(let k=W;k<N-W;k++)if(sw(k)&&!just(k)&&!just(k-1)&&!just(k+1))cut.push(k);for(const k of cut)wallH[k]=.6}
   lvl=new Uint8Array(N);stair=new Uint8Array(N);railGap=new Uint8Array(N);sporeWells=[];
   for(const[x,y,w,h,dir,st]of L1.stairs){for(let b=0;b<h;b++)for(let a=0;a<w;a++){const k=x+a+(y+b)*W;stair[k]=1;lvl[k]=dir==='up'?2:1}
     if(st==='spores')sporeWells.push({x0:x,x1:x+w,y0:y,h,stopY:y+h-1.6,bi:blk('spores')})}
@@ -3283,7 +3287,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     let d=0;while(d<D&&pit[k+W*(1+Math.floor(d))]){const step=.25;wallTexCol(i,j+1+d,j+1+d+step,x,yb,j+1);const fade=Math.pow(Math.max(0,1-(d+step/2)/D),1.4);ctx.fillStyle=`rgba(0,1,6,${(1-lit*fade).toFixed(3)})`;ctx.fillRect(x,Math.round(yb+d*TS),TS,Math.ceil(step*TS));d+=step}}}
   {const e=Math.max(1,Math.round(TS/16));for(const d of doors){if(d.st==='front')continue;const DW=d.w||4,cx=d.horiz?d.x+DW/2:d.x+.5,cy=d.horiz?d.y+.5:d.y+2;if(!vis(cx,cy,8))continue;wTarget(cx,d.horiz?d.y:d.y+3);const B=shadeAt(cx,cy+.8);
     if(d.horiz&&(wallH[(d.x-1)+d.y*W]||3)<2){drawLowDoor(d,e);continue}
-    if(d.horiz){const h=wallH[(d.x-1)+d.y*W]||3,x0=X(d.x),x1=X(d.x+DW),yb=Y(d.y)+TS,top=yb-TS-h*TS,a=behind(d.x+DW/2,d.y+1,h,2);ctx.globalAlpha=a;
+    if(d.horiz){const h=wallH[(d.x-1)+d.y*W]||3,x0=X(d.x),x1=X(d.x+DW),yb=Y(d.y)+TS,top=yb-TS-h*TS,a=behind(d.x+DW/2,d.y+1,h,2);{const pr=draw.pRoom,thin=pr>=0&&cellOf[d.x+(d.y-1)*W]===pr&&solid[d.x+(d.y-1)*W]!==1;ctx.globalAlpha=a*(thin?1-.6*(draw.pRoomA||0):1)}/* thins with the south wall it sits in */
       // stone lintel in the same masonry as the walls, with a shallow arch and keystone
       const fy=top+TS,openH=clamp(h*.78,3.2,5.2),lh=Math.max(TS*.9,yb-fy-TS*openH),hw=(x1-x0)/2,cxs=(x0+x1)/2,ah=TS*1.35;ctx.imageSmoothingEnabled=false;
       for(let q=0;q<DW;q++){const i=d.x+q;wallTexCol(i,d.y+1-h,d.y+1-h+lh/TS,X(i),yb,d.y+1)}
@@ -4647,7 +4651,7 @@ function gardenTick(dt){const G=gard;if(!G)return;windTick(dt);gDeerTick(dt);G.t
   for(let q=G.leaves.length-1;q>=0;q--){const L=G.leaves[q];if(L.z>0){const w=windAt(L.x,L.y),sw=Math.sin(t*(1.3+L.sp)+L.ph);L.x+=(w*1.3+sw*.8)*dt;L.y+=Math.sin(t*1.1+L.ph*2)*.25*dt;L.z-=(.32+(1-Math.abs(sw))*.35)*dt;if(L.z<=0)L.z=0;const k=Math.floor(L.x)+Math.floor(L.y)*W;if(k<0||k>=N||solid[k]===1){G.leaves.splice(q,1);continue}}else{L.life-=dt;if(L.life<=0)G.leaves.splice(q,1)}}
   if(G.leaves.length>140)G.leaves.splice(0,G.leaves.length-140)
   for(const M of G.mist||[]){const w=windAt(M.x,M.y);M.x+=(.12+w*.32)*dt;M.y+=Math.sin(t*.11+M.ph)*.05*dt;if(M.x-M.w>G.rect[0]+G.rect[2]){M.x=G.rect[0]-M.w;M.y=G.rect[1]+3+Math.random()*(G.rect[3]-5)}}}
-function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
+function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);{const pk=Math.floor(P.x)+Math.floor(P.y)*W,pr=L1M&&cellOf&&solid[pk]!==1?cellOf[pk]:-1;if(pr!==draw.pRoomT){draw.pRoomT=pr;draw.pRoomA=0}draw.pRoom=pr;draw.pRoomA=Math.min(1,(draw.pRoomA||0)+.06)}
   if(lvl){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)drawRailTile(i,j,null)}
   if(pit){const e=Math.max(1,Math.round(TS/16));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(solid[k])continue;const n2=pit[k-W],s2=pit[k+W],w2=pit[k-1],e2=pit[k+1];if(!(n2||s2||w2||e2))continue;const B=shadeAt(i+.5,j+.5),al=Math.max(0,B-.22)*.9;if(al<.03)continue;const x=X(i),y=Y(j);ctx.fillStyle=`rgba(90,160,255,${al})`;if(n2)ctx.fillRect(x,y,TS,e);if(w2)ctx.fillRect(x,y,e,TS);if(e2)ctx.fillRect(x+TS-e,y,e,TS)}}
   {const e=Math.max(1,Math.round(TS/16));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,lv=lvl[k];if(!lv||solid[k])continue;const x=X(i),y=Y(j),B=shadeAt(i+.5,j+.5),al=Math.max(0,B-.22)*.8;if(al<.02)continue;
@@ -4657,7 +4661,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
   depthDrawRows(-1e9,j0-1);for(let j=j0;j<=jE;j++){depthDrawRows(j,j);drawSupplyRow(j);if(gard)drawGardenRow(j,i0,i1,j0);if(L1M&&j===Math.max(j0,L1FRONT)){const sv=ctx;if(wallMain)ctx=wallMain;drawL1Flights((x,y,m)=>x>i0-m&&x<i1+m);drawL1RaisedFire();ctx=sv}for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v!==1&&v!==6&&v!==7&&v!==4)continue;if(v===7){if(wallMain)ctx=wallMain}else wTarget(i,j);const h=wallH[k]||1.5,x=X(i),yb=Y(j)+TS;
     if(v===7||v===4){drawColumnAt(i,j);if(gard&&wallLay&&draw.gLay&&draw.gLay.length){const gl=draw.gLay.filter(g=>g[4]<j);if(gl.length){const sv2=ctx;ctx=wallLay;ctx.save();ctx.beginPath();for(const[gx,gy,gw,gh]of gl)ctx.rect(gx,gy,gw,gh);ctx.clip();drawColumnAt(i,j);ctx.restore();ctx=sv2}}continue}// grass behind a column but on the see-through layer: the column goes over it there too
     const gc=ghostCut(k);if(gc!==null){if((isWall(i,j+1)?yb-h*TS:yb)<=gc)continue;ctx.save();ctx.beginPath();ctx.rect(x,gc,TS,yb-gc+1);ctx.clip()}
-    const hsS=isWall(i,j+1)?(wallH[k+W]||1.5):0,face=!isWall(i,j+1)||hsS<h-.05,top=yb-TS-h*TS,a=(face?behind(i+.5,j+1,h,.5):behind(i+.5,j+1+Math.min(h,3),h,.5))*1,B=shadeAt(i+.5,j+1.3);ctx.globalAlpha=a;
+    const hsS=isWall(i,j+1)?(wallH[k+W]||1.5):0,face=!isWall(i,j+1)||hsS<h-.05,top=yb-TS-h*TS,a=(face?behind(i+.5,j+1,h,.5):behind(i+.5,j+1+Math.min(h,3),h,.5))*1,B=shadeAt(i+.5,j+1.3);{const pr=draw.pRoom,thin=pr>=0&&h>.61&&h<50&&solid[k-W]!==1&&solid[k-W]!==12&&cellOf[k-W]===pr;ctx.globalAlpha=a*(thin?1-.6*(draw.pRoomA||0):1)}/* in the room north of it, the whole south wall thins */
     const nk=wallNicks(i,j,k,x,top,yb,face,h);if(nk){ctx.save();ctx.beginPath();ctx.rect(x-TS*3,top-TS*2,TS*7,yb-top+TS*4);for(const[a2,b2,c2,d2]of nk)ctx.rect(a2,b2,c2,d2);ctx.clip('evenodd')}
     if(face){const fy=top+TS,fh=yb-fy;ctx.imageSmoothingEnabled=false;wallTexCol(i,j+1-h,j+1-hsS,x,yb,j+1);
       if(!(pit&&pit[k+W])){const g=ctx.createLinearGradient(0,yb-TS*.8,0,yb);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.55)');ctx.fillStyle=g;ctx.fillRect(x,yb-TS*.8,TS,TS*.8)}
