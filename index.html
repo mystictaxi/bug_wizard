@@ -959,7 +959,6 @@ const L1={
   [36,124,4,1,'open'],[125,124,4,1,'open'],
   [80,73,5,1,'open'],[80,61,5,1,'open'],[80,44,5,1,'barred',"The garden doors. Braced from the far side."],
   [65,56,5,0,'open'],[99,56,5,0,'open'],[36,61,4,1,'open'],[129,56,5,0,'open'],
-  [37,55,4,1,'arch'],[47,55,4,1,'arch'],[57,55,4,1,'arch'],[102,55,4,1,'arch'],[112,55,4,1,'arch'],[122,55,4,1,'arch'],
   [36,89,4,1,'open'],[36,98,4,1,'open'],[35,64,4,0,'open'],[35,82,4,0,'open'],[40,70,4,0,'open'],[12,56,4,1,'barricade',"Barricaded with furniture. Solid."],
   [35,109,4,0,'open'],[12,98,3,1,'open'],[10,109,4,0,'open'],[21,121,3,1,'open'],[10,100,3,0,'barred',"The kitchen's courtyard door. Braced from outside."],
   [40,99,4,0,'open'],[70,99,4,0,'open'],
@@ -971,8 +970,8 @@ const L1={
    wells:[[57,104,8,4,61,-1],[100,104,8,4,104,1]]},
  // other stairs: x, y, w, h, direction, state (the crypt stair in the chapel's apse; the servants' stair up, choked with spores)
  stairs:[[178,57,3,3,'down','sealed'],[32,91,2,3,'up','spores']],
- // the drops below the galleries' arches: the courtyard far below
- drop:[[36,53,29,2],[100,53,29,2]],
+ // drops to the courtyard far below (none now: the galleries have glass windows)
+ drop:[],
  // furniture piled against a door: door x, door y, rows of [x,y,len]
  piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[12,56,[[10,57,8],[11,58,6]]]]};
 fitLayout(L1);
@@ -1084,7 +1083,7 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);const KW={
         for(let q=0;q<ks.length&&!kind;q++){const kk=ks[(k0+g+q)%ks.length];if(KW[kk]+1<=o.share)kind=kk}if(!kind)continue;
         if(kind==='window'&&o.share<5)continue;const big=kind==='painting'&&r.g==='arena'&&o.share>=6.5,w=kind==='window'?4:big?5:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
         if(i0<o.t0||i1>o.t1)continue;let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;
-        const v=(g*7+r.i*3)%4,d={kind,stained:kind==='window'&&r.id==='lobby'?1:0,/* the garden lobby behind the great hall: leaded glass like the chapel's */x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
+        const v=(g*7+r.i*3)%4,d={kind,x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
         for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}
       // then the stretches left over: any 3.5+ tiles of bare wall between a piece and the next piece or the run's end gets a carved roundel, centred
       // (the same on both sides of a pair, since the pieces mirror)
