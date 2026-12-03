@@ -115,7 +115,11 @@ function pushTo(x,y){const c=E.CART,P=E.P,dir=[[1,0],[0,1],[-1,0],[0,-1]][c.f];
   if(E.t-pk.bestT>6||pk.acc>90){if(c.held)E.cartLetGo();pk.fails++;pk.bestT=E.t;if(pk.fails>=3||pk.acc>90){log(`cart stuck: parked where it is (${c.x.toFixed(0)},${c.y.toFixed(0)})`);st.parkDone=st.park;return null}}
   if(!c.held){const hx=c.x-dir[0]*1.22,hy=c.y-dir[1]*1.22;if(E.isSolid(Math.floor(hx),Math.floor(hy))){log('cart handle against a wall: parked');st.parkDone=st.park;return null}
     if(D(hx,hy,P.x,P.y)<.42){st.mode='cart-grab';st.pushing=true;return dir}st.mode='cart-handle';return goTo(hx,hy,.3)}
-  st.mode='cart-push';st.pushing=true;let v=fieldStep(pk.f,c.x,c.y);if(!v){const dx=x-c.x,dy=y-c.y,l=Math.hypot(dx,dy)||1;v=[dx/l,dy/l]}
+  st.mode='cart-push';st.pushing=true;
+  // jammed against a corner: wiggle (straight on, or turned a little either way) for a moment
+  {const mv=pk.lx==null?1:D(c.x,c.y,pk.lx,pk.ly);pk.lx=c.x;pk.ly=c.y;pk.stall=mv<.004?(pk.stall||0)+1/60:0;
+   if(pk.wig&&E.t<pk.wig.t)return pk.wig.v;if(pk.stall>.7){pk.stall=0;const r=[0,.5,-.5,1,-1,1.4,-1.4][Math.floor(Math.random()*7)],h=c.a+r;pk.wig={t:E.t+.6+Math.random()*.5,v:[Math.cos(h),Math.sin(h)]};return pk.wig.v}}
+  let v=fieldStep(pk.f,c.x,c.y);if(!v){const dx=x-c.x,dy=y-c.y,l=Math.hypot(dx,dy)||1;v=[dx/l,dy/l]}
   // never ask it to turn back on itself: it can't pivot past ~150 degrees
   const a=Math.atan2(c.y-P.y,c.x-P.x),w=Math.atan2(v[1],v[0]);let d=w-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;if(Math.abs(d)>2.3){const s=a+Math.sign(d)*1.2;v=[Math.cos(s),Math.sin(s)]}
   return v}
@@ -169,7 +173,7 @@ function cyTour(dt){const P=E.P,CY=window.__CY,G=CY.gard();if(!st.cy){const o=[]
   st.mode=`walk · ${ob.k} ${T.i%T.ord.length+1}/${T.ord.length}`;
   if(D(ob.at[0],ob.at[1],P.x,P.y)<.45||E.t-T.goT>25){T.dwell=2.2+Math.random()*1.3;return want0([0,0])}
   const v=goTo(ob.at[0],ob.at[1],.4);return want0([v[0]*.55,v[1]*.55])}
-function bossReady(){if(!E.UP.mask||E.nests.some(n=>!n.bossOnly&&n.state!=='dead'))return false;if(E.BF.state!=='quiet'||E.BF.sealed)return true;return !wantShop()&&(!cartOK()||(st.parkDone&&st.parkDone.n===E.BF.n))}
+function bossReady(){if(E.BF.n&&E.BF.n.state==='dead')return false;if(!E.UP.mask||E.nests.some(n=>!n.bossOnly&&n.state!=='dead'))return false;if(E.BF.state!=='quiet'||E.BF.sealed)return true;return !wantShop()&&(!cartOK()||(st.parkDone&&st.parkDone.n===E.BF.n))}
 const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;
   if(window.__CY&&window.__CY.gard())return cyTour(dt);
@@ -214,6 +218,9 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
         if((st.pinned||P.squeeze>0)&&!stun&&!c.downed){const g=BF.g,mx=g.x+g.w/2,my=(g.y+112)/2,dx=mx-P.x,dy=my-P.y,l=Math.hypot(dx,dy)||1;if(st.mode!=='boss-squeeze')log('cornered: squeezing under the body');st.mode='boss-squeeze';return want([dx/l,dy/l])}}
       // its mouth is right on me: sidestep across its path (it turns wide), toward the side with more room, rather than run straight ahead of it
       if(!stun&&!c.downed&&!c.agony){const dh=D(h.x,h.y,P.x,P.y),fx=(P.x-h.x)/(dh||1),fy=(P.y-h.y)/(dh||1),face=fx*hv[0]+fy*hv[1];if(dh<3.4*sz&&face>.35){const px=-hv[1],py=hv[0];let best=null,bv=-1e9;for(const sd of[1,-1]){const vx=px*sd*.85+fx*.5,vy=py*sd*.85+fy*.5,l=Math.hypot(vx,vy),qx=P.x+vx/l*1.2,qy=P.y+vy/l*1.2;if(!walkable(qx,qy,P.x,P.y))continue;const v=-danger(qx,qy);if(v>bv){bv=v;best=[vx/l,vy/l]}}if(best){st.mode='boss-dodge';return want(best)}}}
+      // cart mode: the cart is parked in the hall; run to it to refill when worn down (it doesn't help to stand there with its mouth on you)
+      if(cartOK()&&!stun&&!c.downed&&(st.bossRef||P.armor<P.amax*.4||P.hp<P.max*.6||P.fuel<20)){const s=cartStand();st.mode='boss-refill';if(!st.bossRef)log(`boss: to the cart to refill (armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)}, fuel ${P.fuel.toFixed(0)})`);st.bossRef=true;
+        if(E.cartNear()){if(P.armor>=P.amax-.5&&P.fuel>95)st.bossRef=false;else return want(danger(P.x,P.y)>60?safeMove(s[0],s[1],1):[0,0])}else return want(safeMove(s[0],s[1],2.5))}
       // stunned: go and burn the bare flesh
       if(stun){const f=c.segs.filter(q=>q.flesh&&!q.hidden&&(!q.burnt||E.BF.chand.every(h=>h.state==='down'))).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(f&&flameClear(P.x,P.y,f.x,f.y)){st.mode='boss-hit';const d=D(f.x,f.y,P.x,P.y);if(d>2.4)return want(safeMove(f.x,f.y,3));P.aim=Math.atan2(f.y-P.y,f.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want([0,0])}}
       // drop a chandelier: the head is coming in under it (the body trails through for seconds) or the body is under it, I'm at its rope, and standing here a moment is survivable
@@ -226,7 +233,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       {let cn=0;for(const m of E.mites)if(!m.dead&&D(m.x,m.y,P.x,P.y)<3)cn++;if(cn>=10&&E.charges>0&&!E.bombs.length){E.dropBomb();st.bombT=E.t}}
       // loot: crates and useful drops in the hall are worth a run when getting there isn't suicidal
       {let lb=null,ld=16;
-        for(const d of [...E.crates,...E.drops,...(E.rainbows||[])]){const e=D(d.x,d.y,P.x,P.y);if(e>=ld||danger(d.x,d.y)>60||!reach(d.x,d.y))continue;ld=e;lb=d}
+        for(const d of [...E.crates,...E.drops,...(E.rainbows||[])]){if(d.mat&&d.kind!=='key')continue;const e=D(d.x,d.y,P.x,P.y);if(e>=ld||danger(d.x,d.y)>60||!reach(d.x,d.y))continue;ld=e;lb=d}
         if(lb){if(st.mode!=='boss-loot')log(`grabbing ${lb.kind||'a crate'}`);st.mode='boss-loot';return want(ld<1.6?goTo(lb.x,lb.y,.2):safeMove(lb.x,lb.y,2.5))}}
       // carve: live (unburnt) flesh is showing, so work it from the safest spot in flame reach; only go back to the chandeliers when there's none left
       {const R=E.flameR(),open=BF.chand.every(q=>q.state==='down'),live=c.segs.filter(q=>q.flesh&&!q.hidden&&(!q.burnt||open));
