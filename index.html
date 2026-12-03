@@ -4408,7 +4408,7 @@ function gBushArt(Bu){if(Bu.art)return Bu.art;const rn=gRng(Bu.sd),W0=Bu.w*16+10
 // tall weeds: a few long stalks standing out of the grass, seed heads and ragged leaves; one sprite per bend, like the grass
 let GWS=null;
 function gWeedSpr(){if(GWS)return GWS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
-  GWS=[];for(let v=0;v<5;v++){const rn=gRng(v*7919+31),n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++)st.push({x:Math.round((rn()-.5)*10),h:9+rn()*6,l:(rn()-.5)*.4,c:rn(),head:v<3?(rn()<.7?1:2):0,lf:1+Math.floor(rn()*3)});
+  GWS=[];for(let v=0;v<5;v++){const rn=gRng(v*7919+31),n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++)st.push({x:Math.round((rn()-.5)*10),h:12+rn()*8,l:(rn()-.5)*.4,c:rn(),head:v<3?(rn()<.7?1:2):0,lf:1+Math.floor(rn()*3)});
     const row=[];for(let b=-4;b<=4;b++){const a=b/4*.9,c=document.createElement('canvas');c.width=40;c.height=30;const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),1,1)};
       for(const S of st){let x=20+S.x,y=29;const L=Math.round(S.h);for(let s=0;s<L;s++){const f=s/L,ang=S.l*f+a*Math.pow(f,1.6)*(.8+S.c*.4);P(x,y,s<3?'#0a1410':f>.85?'#2a4434':'#1a2c26');
           if(s>3&&s<L-4&&s%Math.round(L/(S.lf+1))===0){const sd=(s>>2)%2?1:-1;P(x+sd,y,'#1e3a2e');P(x+sd*2,y+1,'#1e3a2e');P(x+sd*3,y+2,'#163026')}// a ragged leaf
