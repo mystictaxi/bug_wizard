@@ -238,7 +238,7 @@ function buildFloor(){// tileable 4x4-tile castle flagstone texture (two tones: 
       if(st.crack&&!edgeR&&!edgeB&&((x*7+y*3+o*11)%23===0||((x+y+o)%9===0&&(x*y+o)%5===0))){r=12;gg=13;b=30}
       const q=(x+y*S)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255}
     chipTex(D,S,MK,th?5311:5303);g.putImageData(id,0,0);FLOORT.push(c)}for(const k of FLOORK)FLOORT.push(floorTex(k))}
-let dripSpots=[],fallers=[],splashes=[];let ripples=[],drips=[],WATERF=null,wpools=[];let mapSeed=0,genTry=0,furn=null,fdir=null,fheat=null,fburn=null,fgen=null,water=null,burning=[],bones=[],loot=[],closets=[],altars=[],fountains=[];
+let dripSpots=[],fallers=[],splashes=[];let ripples=[],drips=[],WATERF=null,wpools=[];let mapSeed=0,genTry=0,furn=null,fdir=null,fheat=null,fburn=null,fgen=null,burntF=null,burntT=null,water=null,burning=[],bones=[],loot=[],closets=[],altars=[],fountains=[];
 const FT={TABLE:1,CHAIR:2,BARREL:3,CRATE:4,PEW:5,BED:6,SHELF:7,ALTAR:8,RACK:9,DOOR:10,FOUNT:11,BIGBED:12,GTABLE:13,RUG:14,TIPPED:15,STABLE:16,OVEN:17,CAULD:18,BLOCK:19,SACK:20,BIER:21,HEAP:22};let covers=[],coverOf=null;
 function seedRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function newSeed(){mapSeed=(Math.random()*4294967296)>>>0;try{localStorage.setItem('wx_seed',mapSeed);localStorage.setItem('wx_seedjob',job)}catch(e){}}
@@ -285,7 +285,7 @@ function genMap0(){daisLift=null;flOv=null;solid=new Uint8Array(N);L1C=[];decor=
   // arenas: knock out the shared wall, leave a pair of columns where it stood
   for(const[a,b]of merges){const[ax,ay]=cxy(a),[bx,by]=cxy(b);if(ay===by){const wx=Math.max(ax,bx)*C;for(let y=ay*C+1;y<ay*C+C;y++)solid[wx+y*W]=0;for(const f2 of[.33,.67])solid[wx+(f2<.5?-1:1)+(ay*C+1+Math.round((C-2)*f2))*W]=7}else{const wy=Math.max(ay,by)*C;for(let x=ax*C+1;x<ax*C+C;x++)solid[x+wy*W]=0;for(const f2 of[.33,.67])solid[(ax*C+1+Math.round((C-2)*f2))+wy*W]=7}}
   // small rooms tucked into the corners of side chambers (and one at the gatehouse): bedrooms + store rooms, usually behind a wooden door you have to burn
-  furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);fgen=new Uint8Array(N);water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];
+  furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);fgen=new Uint8Array(N);burntF=new Uint8Array(N);burntT=new Float32Array(N);water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];
   for(let c=0;c<G*G;c++){const r0=role[c];if(r0!=='chamber'&&c!==SC)continue;const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1;
     for(const right of[false,true]){if(c===SC?right:Math.random()<.4)continue;const a=right?x0+C-2-3:x0;
       for(let y=y0;y<=y0+3;y++){solid[(a-1)+y*W]=1;solid[(a+4)+y*W]=1}for(let x=a-1;x<=a+4;x++)solid[x+(y0+3)*W]=1;
@@ -1238,7 +1238,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     for(const[rx,ry,rw,rh]of nv.rects)for(let yy=ry;yy<ry+rh;yy++)for(let xx=Math.max(rx,xd-3);xx<rx+rw;xx++){const k=xx+yy*W;if(xx<xd){daisLift[k]=(xx-xd+4)*.2;stair[k]=1;lvl[k]=2}else{daisLift[k]=.8;lvl[k]=2;flOv[k]=FI('grand')}}
     for(let k=W;k<N-W;k++)if(daisLift[k])for(const d of[1,-1,W,-W])if(solid[k+d])lvl[k+d]=2;// the walls round it count as raised, so no railings run along them
     for(let yy=ay-2;yy<=ay+2;yy++)for(let xx=x;xx<xd-3;xx++)flOv[xx+yy*W]=FI('inlaid')}}
-  furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);fgen=new Uint8Array(N);water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];
+  furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);fgen=new Uint8Array(N);burntF=new Uint8Array(N);burntT=new Float32Array(N);water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];
   covers=[];coverOf=new Int16Array(N).fill(-1);nests=[];feast=new Uint8Array(N);
   // barricades: furniture wedged against the doors; it doesn't burn, blow or let anything through
   {const PILE=[FT.CRATE,FT.TABLE,FT.BARREL,FT.CHAIR,FT.SHELF,FT.CRATE,FT.PEW,FT.BED];
@@ -2036,7 +2036,7 @@ function updFurn(dt){for(let q=burning.length-1;q>=0;q--){const k=burning[q];if(
     for(const m of mites)if(!m.dead&&!m.fly&&Math.abs(m.x-x-.5)<1.1&&Math.abs(m.y-y-.5)<1.1){m.hp-=5*dt;if(m.hp<=0)killMite(m)}
     if(fgen[k]<1)for(const d of[1,-1,W,-W]){const n=k+d;if((solid[n]===2||(coverOf[n]>=0&&!solid[n]))&&!fburn[n]&&furn[n]!==FT.ALTAR){fheat[n]+=dt*5.5;if(fheat[n]>=(coverOf[n]>=0?16:8))startBurn(n,fgen[k]+1)}}
     if(Math.random()<dt*1.6){const d=[1,-1,W,-W,W+1,W-1,1-W,-1-W][Math.floor(Math.random()*8)],n=k+d;if(n>=0&&n<N){if((solid[n]===2||solid[n]===8||(coverOf[n]>=0&&!solid[n]))&&!fburn[n]&&furn[n]!==FT.ALTAR){/* furniture spread is handled above */}else if(solid[n]===3)blowBarrel(n%W,(n/W)|0);else if(!solid[n]&&!pit[n]&&!water[n]){fire[n]=Math.max(fire[n],.8);fireKind[n]=0}}}
-    if(fburn[k]<=0){burning.splice(q,1);fburn[k]=0;solid[k]=0;furn[k]=0;fieldDirty=true;if(coverOf[k]>=0){const cv=covers[coverOf[k]];coverOf[k]=-1;if(--cv.left<=0)revealCover(cv)}fire[k]=.5;fireKind[k]=0;bones.push({x:x+.5,y:y+.5,p:'ash',fx:1});burst(x+.5,y+.5,10,'#2a2230',3)}}
+    if(fburn[k]<=0){burning.splice(q,1);fburn[k]=0;solid[k]=0;burntF[k]=furn[k];burntT[k]=t;furn[k]=0;fieldDirty=true;if(coverOf[k]>=0){const cv=covers[coverOf[k]];coverOf[k]=-1;if(--cv.left<=0)revealCover(cv)}fire[k]=.5;fireKind[k]=0;bones.push({x:x+.5,y:y+.5,p:'ash',fx:1});burst(x+.5,y+.5,10,'#2a2230',3)}}
   // the keep is damp: drops fall from the vaults, plink, and spread
   for(const d of dripSpots){const dd=Math.hypot(d.x-P.x,d.y-P.y);if(dd>15)continue;d.t-=dt;if(d.t<=0){d.t=d.per*rnd(.7,1.35);fallers.push({x:d.x,y:d.y,z:3.6,vz:0,wet:d.wet})}}
   for(const f of fallers){f.vz-=22*dt;f.z+=f.vz*dt;if(f.z<=0){f.dead=1;const dd=Math.hypot(f.x-P.x,f.y-P.y);if(t-(dripSnd.last||-9)>1.4&&dd<10){dripSnd.last=t;dripSnd(Math.pow(Math.max(0,1-dd/10),1.5)*.03,f.wet)};if(f.wet&&ripples)ripples.push({x:f.x,y:f.y,t:0,d:.9});else splashes.push({x:f.x,y:f.y,t:0})}}fallers=fallers.filter(f=>!f.dead);
@@ -3378,7 +3378,18 @@ const HURT_RED='#6e2a36',RED_TINT=new WeakMap();function redTint(spr){let c=RED_
 const MUC=new Map();function MU(c){if(typeof c!=='string'||c[0]!=='#')return c;let v=MUC.get(c);if(v)return v;let h=c.slice(1);if(h.length===3)h=h.replace(/./g,'$&$&');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
   if(r>200&&r-b>70)v=c;else{const L=.3*r+.59*g+.11*b,m=(x,d)=>Math.round(((L+(x-L)*.42)*.84+d*.16)*.9);v='#'+[m(r,92),m(g,86),m(b,96)].map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,'0')).join('')}
   MUC.set(c,v);return v}
-function drawFurn(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(chairMv.size&&chairMv.has(k)){const m=chairMv.get(k),q=m.t/.14;x-=m.dx*TS*q;y-=m.dy*TS*q}const u=Math.max(1,Math.round(TS/16)),f=furn[k],R2=(a,b,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))},
+/* where a neighbouring tile of the same piece burnt away, the edge left behind is charred: blackened toward the break, plank ends snapped off at uneven lengths poking into the gap, embers dying in them */
+function drawFurn(x,y,i,j,k){drawFurnBase(x,y,i,j,k);const f=furn[k];if(!f||!burntF)return;
+  for(const d of[1,-1,W,-W])if(burntF[k+d]===f){const u=Math.max(1,Math.round(TS/16)),tb=f===FT.TABLE||f===FT.STABLE,oy=(daisLift&&daisLift[k]?-daisLift[k]*TS:0)-(tb?4*u:0),y0=tb?2:0,y1=tb?13:15,age=t-burntT[k+d],hs=((k+d)*2654435761)>>>0,
+      P=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+oy+b*u),Math.round(w*u),Math.round(h*u))};
+    const CH='#0b080d',CM='#1c1418',CE='#3a2622';
+    if(d===1||d===-1){const e=d===1;for(let r=y0;r<y1;r++){const D=2+((hs>>>(r%11))&3)+((hs>>>(r%7+3))&1)*3,h2=D>>1,L=(hs>>>(r%5+9))&1?((r>>1)&1)+1:0;
+        P(e?16-D:0,r,D,1,CM);P(e?16-h2:0,r,h2,1,CH);P(e?16-D-1:D,r,1,1,CE);if(L)P(e?16:-L,r,L,1,CH)}
+      if(age<30){const gl=1-age/30;for(let q=0;q<3;q++)if(Math.sin(t*(4+q)+hs%7+q)>.4-gl*.5)P(e?13+(q&1):2-(q&1),y0+2+q*3+(hs>>>q)%2,1,1,gl>.5?'#ff8a3a':'#a8482a')}}
+    else{const sN=d===-W;for(let c=0;c<16;c++){const D=2+((hs>>>(c%13))&3)+((hs>>>(c%5+4))&1)*2,h2=D>>1,L=(hs>>>(c%7+9))&1;
+        if(sN){P(c,y0,1,D,CM);P(c,y0,1,h2,CH);P(c,y0+D,1,1,CE);if(L)P(c,y0-1,1,1,CH)}else{P(c,y1-D,1,D,CM);P(c,y1-h2,1,h2,CH);P(c,y1-D-1,1,1,CE)}}
+      if(age<30){const gl=1-age/30;for(let q=0;q<3;q++)if(Math.sin(t*(4+q)+hs%7+q)>.4-gl*.5)P(3+q*5,sN?y0+1:y1-2,1,1,gl>.5?'#ff8a3a':'#a8482a')}}}}
+function drawFurnBase(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(chairMv.size&&chairMv.has(k)){const m=chairMv.get(k),q=m.t/.14;x-=m.dx*TS*q;y-=m.dy*TS*q}const u=Math.max(1,Math.round(TS/16)),f=furn[k],R2=(a,b,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))},
   B=shadeAt(i+.5,j+.5),rim=`rgba(150,190,255,${(.07+.8*Math.max(0,B-.25)).toFixed(2)})`,same=d=>furn[k+d]===f,w=same(-1),e=same(1),xa=w?0:1,xb=e?16:15,hs=(k*2654435761)>>>0,
     // projection (TOP_DEPTH): a footprint shows at its real depth, lifted by its height above the floor; a round one is a circle
     disc=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));if(hw>0)R2(cx-hw,cy+q,hw*2,1,c)}},
