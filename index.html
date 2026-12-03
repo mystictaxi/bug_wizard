@@ -822,7 +822,7 @@ function drawBalcView(){const B=balcR();if(!B)return;const[bx,by,bw,bh]=B,R0=7;
     while(st.length){const k=st.pop(),x=k%W,y=(k/W)|0;for(const d of[1,-1,W,-W]){const q=k+d,qx=q%W,qy=(q/W)|0;if(q<0||q>=N||m[q]||solid[q]!==12)continue;if(qx<bx-R0||qx>=bx+bw+R0||qy<by-R0||qy>=by+bh+R0)continue;m[q]=1;st.push(q)}}drawBalcView.m=m;drawBalcView.seed=mapSeed+':'+N}
   const m=drawBalcView.m,u=Math.max(1,Math.round(TS/16)),hs=q=>{const v=Math.sin(q*127.1)*43758.5453;return v-Math.floor(v)},cx=bx+bw/2,cy=by+bh/2;
   ctx.save();ctx.beginPath();let n=0;for(let j=Math.max(by-R0,vj0);j<Math.min(by+bh+R0,vj1);j++)for(let i=Math.max(bx-R0,vi0);i<Math.min(bx+bw+R0,vi1);i++){const k=i+j*W;if(!m[k])continue;
-      const kb=k+W,ov=solid[kb]===1?Math.min(1,wallH[kb]||0):0;/* leave the parapet's top, which rises into this tile from the wall below */ctx.rect(X(i),Y(j),TS+1,TS*(1-ov)+(ov?0:1));n++}
+      const kb=k+W,ov=balRail&&(balRail[kb])?1:balRail&&balRail[kb+W]?.4:solid[kb]===1?Math.min(1,wallH[kb]||0):0;/* and the balcony railing standing up into it *//* leave the parapet's top, which rises into this tile from the wall below */ctx.rect(X(i),Y(j),TS+1,TS*(1-ov)+(ov?0:1));n++}
   if(!n){ctx.restore();return}ctx.clip();const Q=v=>Math.round(v/u)*u,P1=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Q(x),Q(y),Math.max(u,Q(w)),Math.max(u,Q(h)))};
   const x0=X(bx-R0),y0=Y(by-R0),ww=(bw+R0*2)*TS,hh=(bh+R0*2)*TS;ctx.fillStyle='#070c20';ctx.fillRect(x0,y0,ww,hh);
   /* far below (it slides slower than the castle): treetops in the courtyard, dark round canopies with a cold highlight where the moon catches them; mist drifting over them */
@@ -849,7 +849,7 @@ function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delet
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
-const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let crackCam=null,daisLift=null,flOv=null,decor=[],decoOf=null,L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
+const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let balRail=null,crackCam=null,daisLift=null,flOv=null,decor=[],decoOf=null,L1C=[],colAt=null,feast=null,BOSSM=false,BOSSL=false,sdir=null,grandMask=null,L1M=false,L1R=[],blockers=[],blockOf=null,sporeWells=[],L1SX=0,L1SY=0;
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
 // ---- level layout rules (every builder): hall lengths and wall dressing. See the design bible's "Level layout rules".
@@ -1270,7 +1270,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     // (looking up past a thin gap too: a wall a couple of rows below a hall would still stand over its floor)
     let up=-1;for(let q=1;q<=3&&y-q>=0;q++){const j=k-q*W;if(room[j]>=0){up=room[j];break}}const low=(y+1<H&&solid[k+W]===12)||(up>=0&&L1R[up].kind==='hall');wallH[k]=low?.6:out?GRADE.outer:(h||GRADE.chamber)}
   for(let k=0;k<N;k++)if(solid[k]===12)wallH[k]=99;
-  {const bi=L1R.findIndex(r=>r.id==='balcony');if(bi>=0)for(let k=W;k<N-W;k++){if(solid[k]!==1)continue;let mine=false,other=false;for(const d of[1,-1,W,-W,W+1,W-1,1-W,-1-W]){const j=k+d;if(room[j]===bi)mine=true;else if(room[j]>=0)other=true}if(mine&&!other)wallH[k]=.6}}
+  balRail=new Uint8Array(N);{const bi=L1R.findIndex(r=>r.id==='balcony');if(bi>=0)for(let k=W;k<N-W;k++){if(solid[k]!==1)continue;let mine=false,other=false;for(const d of[1,-1,W,-W,W+1,W-1,1-W,-1-W]){const j=k+d;if(room[j]===bi)mine=true;else if(room[j]>=0)other=true}if(mine&&!other){wallH[k]=.25;balRail[k]=1}}}
   doors=[];blockers=[];blockOf=new Int16Array(N).fill(-1);
   const blk=(st,msg,ex)=>{blockers.push(Object.assign({st,msg:msg||L1MSG[st],c:st==='spores'?'#ff6aa0':'#c8c8e0',cd:0},ex||{}));return blockers.length-1};
   const gHall=L1R.findIndex(r=>r.id==='great');for(const[x,y,w,hz,st0,msg0]of L1.doors){const toHall=hz?(room[x+(y+1)*W]===gHall||room[x+(y-1)*W]===gHall):(room[x+1+y*W]===gHall||room[x-1+y*W]===gHall),st=BOSSL&&st0==='open'&&toHall?'sealed':st0,msg=BOSSM&&st!==st0?'Shut for the boss test.':st!==st0?'Shut from the hall side. Something heavy moves behind it.':msg0;const d={x,y,horiz:!!hz,w,st:st==='open'?null:st,ajar:0,hall:st!==st0};doors.push(d);const stops=!!d.st;if(stops)d.bi=blk(d.st,msg,{door:d});
@@ -3966,7 +3966,11 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);
     {const e=Math.max(1,Math.round(TS/16)),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al})`;if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e,top,e,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${al*.8})`;ctx.fillRect(x,top+TS-e,TS,e);if(!(pit&&pit[k+W])){ctx.fillStyle=`rgba(60,120,240,${al*.8})`;ctx.fillRect(x,yb-e,TS,e)}}}}
     if(face&&decoOf&&decoOf[k]>=0&&decoOf[k+1]!==decoOf[k])drawDeco(decor[decoOf[k]],i,x,top,yb);// at its last tile: the faces under it are all drawn
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
-    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore()}}depthDrawRows(jE+1,1e9)}
+    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore();if(balRail&&balRail[k]){const sv=ctx;if(wallMain)ctx=wallMain;drawBalRail(i,j);ctx=sv}}}depthDrawRows(jE+1,1e9)}
+/* the balcony's stone railing: the grand stair's balustrade (one look for both) standing on a low curb along the balcony's edge; a newel at each corner and end */
+function drawBalRail(i,j){const k=i+j*W,e0=wallH[k]||.25,n=balRail[k-W],s2=balRail[k+W],w=balRail[k-1],e=balRail[k+1],c=j+.5,m=i+.5;
+  if(w||e)drawRail([[w?i:m,c,e0],[m,c,e0],[e?i+1:m,c,e0]],false);if(n||s2)drawRail([[m,n?j:c,e0],[m,c,e0],[m,s2?j+1:c,e0]],false);
+  const hz=w||e,vt=n||s2;if((hz&&vt)||(w+e+n+s2)<=1)drawRail([[m,c,e0]],true)}
 const CRISP_L=12,BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],QT=(()=>{const T=[];for(let b=0;b<16;b++){const q=new Uint8ClampedArray(256),th=(BAY[b]+.5)/16-.5;for(let v=0;v<256;v++){let s=Math.sqrt(v/255)*CRISP_L+th*.6;s=Math.max(0,Math.min(CRISP_L,Math.round(s)));q[v]=Math.round((s/CRISP_L)**2*255)}T.push(q)}return T})();
 // hard alpha edges: alpha > thr becomes opaque, else cleared (kept out of draw(), which is too big for the JIT to optimize)
 function alphaCut(d,thr){for(let q=3,n=d.length;q<n;q+=4)if(d[q])d[q]=d[q]>thr?255:0}
