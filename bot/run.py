@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 import sys,json,time,os
 seed=int(sys.argv[1]);mins=float(sys.argv[2]) if len(sys.argv)>2 else 20;opt=sys.argv[3] if len(sys.argv)>3 else '{}'
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox'])
+    b=p.chromium.launch(args=['--no-sandbox'],**({'executable_path':os.environ['PWCHROME']} if os.environ.get('PWCHROME') else {}))
     pg=b.new_page(viewport={'width':420,'height':760})
     pg.route('http*://**',lambda r:r.abort())
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
