@@ -116,7 +116,7 @@ let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const C=22,G=5,MS=1,SIP_COST=
 const FL_COL=['255,100,30','255,130,30','255,160,40','255,195,60','255,225,110','245,245,220','190,225,255','140,190,255'];
 const BOSSES=['beetle','centipede','spider','bomber'];
 let splats=[],gobs=[],prints=[],job=1,globs=[],pools=[],antRings=[],mother=null,evT=70,hasTracker=false;try{hasTracker=localStorage.getItem('wx_tracker')==='1'}catch(e){}const QUEENS=['centipede','beetle'];const queenType=()=>BOSSL?'centipede':QUEENS[Math.min(job,QUEENS.length)-1];
-const bossPool=()=>['beetle','spider','bomber',...(job>=2?['centipede']:[])];
+const bossPool=()=>['beetle','bomber',/* no spiders in a swarm fight: they broke its flow */...(job>=2?['centipede']:[])];
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 const THEMES={
   mites:{name:'Mite mound',kind:'mound',col:'#7f9a3a',mix:[['slick',.4],['big',.2],['sticky',.1],['acid',.1],['moth',.1],['pill',.07],['slug',.07],['flea',.16],['milli',.07]],boss:'beetle'},
@@ -1017,8 +1017,8 @@ const L1CY={W:88,H:78,start:[44.5,67.5],supply:[12.5,67.5],
  rooms:[["court","Courtyard",'room','outer','quiet','court',0,[[8,10,72,60]]]],
  doors:[],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0}};
 /* the swarm test room: one bare hall, a nest in the middle, nothing else */
-const L1SW={W:64,H:60,start:[32.5,50.5],supply:[10.5,50.5],
- rooms:[["arena","Swarm room",'room','arena','quiet','center',1,[[6,8,52,46]]]],
+const L1SW={W:78,H:72,start:[39.5,60.5],supply:[10.5,60.5],/* the swarm room: 66 x 56 (was 52 x 46), room to move */
+ rooms:[["arena","Swarm room",'room','arena','quiet','center',1,[[6,8,66,56]]]],
  doors:[],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0}};
 let L1=L1MAIN,SWR=false;
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
@@ -1853,7 +1853,7 @@ function reset(){introT=0;resize();CYM=!!window.CYFORCE||/(^|[#&])court\b/.test(
    for(const[hx,hy,hr]of homes){const n=hr>3.2?2:1;for(let q=0;q<n;q++){const a=Math.random()*6.283,x=hx+Math.cos(a)*hr*.5,y=hy+Math.sin(a)*hr*.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;foes.push({nest:null,home:{x:hx,y:hy},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:28,max:28,flash:0,shotT:rnd(1,3),aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28})}}}
   if(L1M&&!BOSSM&&!CYM&&!SWR){const rid=id=>(L1R.find(r=>r.id===id)||{}).i,hub=rid('hub'),hall=rid('great'),homes=[];
    const fill=(cx,cy,r)=>{homes.push([cx,cy,r]);for(let b=-Math.ceil(r);b<=Math.ceil(r);b++)for(let a=-Math.ceil(r);a<=Math.ceil(r);a++){const x=Math.floor(cx)+a,y=Math.floor(cy)+b,d=Math.hypot(a,b);if(d>r||isSolid(x,y))continue;const k=x+y*W;if(cellOf[k]===hub||lvl[k])continue;webT[k]=Math.max(webT[k],Math.min(1,1.25-d/r))}};
-   const ok=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y),k=tx+ty*W;return!isSolid(tx,ty)&&!lvl[k]&&!stair[k]&&Math.hypot(x-EX,y-EY)>9&&!nests.some(n=>Math.hypot(n.fx-x,n.fy-y)<5)};
+   const ok=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y),k=tx+ty*W;return!isSolid(tx,ty)&&!lvl[k]&&!stair[k]&&Math.hypot(x-EX,y-EY)>9&&!nests.some(n=>Math.hypot(n.fx-x,n.fy-y)<5||n.cells&&n.cells.includes(cellOf[k]))};/* no web spiders in a nest room */
    // webs hang in the open doorways of the wings (never the entrance hall's) and in a few rooms
    const ds=doors.filter(d=>{if(d.st)return false;const c=d.horiz?[cellOf[d.x+(d.y-1)*W],cellOf[d.x+(d.y+1)*W]]:[cellOf[d.x-1+d.y*W],cellOf[d.x+1+d.y*W]];return!c.includes(hub)&&!c.includes(hall)});
    for(let q=0,tr=0;q<6&&tr<200&&ds.length;tr++){const d=ds[Math.floor(Math.random()*ds.length)],x=d.horiz?d.x+d.w/2:d.x+.5,y=d.horiz?d.y+.5:d.y+d.w/2;if(!ok(x,y)||homes.some(h=>Math.hypot(h[0]-x,h[1]-y)<8))continue;fill(x,y,rnd(2.2,3));q++}
@@ -2429,7 +2429,7 @@ function killMite(m){if(m.dead)return;m.dead=true;cartOnKill(m);stkKill(m);if(m.
 function curl(m,ax,ay){if(m.kind!=='pill'||m.ball>0||m.curlCd>0||(m.nest&&m.nest.cleanup))return false;const l=Math.hypot(ax,ay)||1;sfx('curl');m.ball=2.2;m.vx=ax/l*8.5;m.vy=ay/l*8.5;m.combo=0;return true}
 
 // ---------- big bugs ----------
-function spawnBoss(n,type){const x=n.fx,y=n.fy,tx=Math.floor(x),ty=Math.floor(y);n.bossN++;
+function spawnBoss(n,type){if(type==='spider'&&!STUDIO)return;const x=n.fx,y=n.fy,tx=Math.floor(x),ty=Math.floor(y);n.bossN++;
   const Q=type==='queen';if(Q)type=queenType();
   if(type==='beetle'&&(Q||beetles.filter(b=>!b.dead).length<2)){/* the rhino beetle is a mini boss now (design bible: Infestation zones): twice its old size, tough, and it ploughs through its own swarm's formations */const hp=Q?320:Math.round(40+20*(n.rampZ||0));let bx=tx,by=ty;/* it climbs out beside the crack, on open floor */if(!Q&&!STUDIO){let bd=1e9;for(let b2=-4;b2<=4;b2++)for(let a2=-4;a2<=4;a2++){const x2=tx+a2,y2=ty+b2,d2=Math.hypot(a2,b2);if(d2<1.5||d2>4.5||isSolid(x2,y2)||isSolid(x2+1,y2)||isSolid(x2-1,y2)||isSolid(x2,y2+1)||isSolid(x2,y2-1)||(n.cells&&!n.cells.includes(cellOf[x2+y2*W])))continue;const sc=d2+Math.hypot(x2-P.x,y2-P.y)*.15;if(sc<bd){bd=sc;bx=x2;by=y2}}burst(bx+.5,by+.5,24,'#5a4532',5)}beetles.push({nest:n,queen:Q,mini:!Q,big:Q?2.6:2,tx:bx,ty:by,x:Q?x:bx+.5,y:Q?y:by+.5,state:'walk',dx:-1,dy:0,cnt:0,hp,max:hp,plow:0,flash:0,face:0,cid:0});if(!Q&&!STUDIO){shake=Math.max(shake,.3);sfx('rumble');showBanner('RHINO BEETLE','it charges in straight lines · its own swarm is no obstacle','#e0603a')}if(Q){shake=.3;sfx('rumble');showBanner('IT\'S HERE','a giant rhino beetle · kill it to clear this zone','#e0603a')}}
   else if(type==='centipede'&&(Q||cents.length<2)){const ns=BOSSL&&Q?8:Q?CENT_START+2:8,segs=[];for(let k=0;k<ns;k++)segs.push(newSeg(x,y));const c={nest:n,queen:Q,segs,trail:[{x,y}],hp:Q?170:70,max:Q?170:70,flash:0,recoil:0,trapped:false,region:null,tiles:new Set(),tileT:0,dir:Math.random()<.5?1:-1,food:0,stuckT:0,paintT:0,wig:0,heading:Math.atan2(P.y-y,P.x-x),emerge:Q?.9:4,barbs:true,barbHits:0,sz:BOSSL&&Q?1.55:1};cents.push(c);
