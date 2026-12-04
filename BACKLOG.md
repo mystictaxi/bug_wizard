@@ -4,7 +4,7 @@ The design bible's Backlog section is the master list. This file tracks the work
 
 ## Supply cart and Level 1 economy (`#cart`)
 
-Level 1 is always played with the cart (`CARTM`); Explore, Boss test and Courtyard have neither the cart nor a station. The fixed supply station is retired everywhere (`SUP_GONE`). `#wipe` / `window.WIPEUP` clears the saved upgrades.
+Level 1 and the Courtyard test are played with the cart (`CARTM`); Explore and Boss test have neither the cart nor a station. In the Courtyard (no nests) loot-carrying thieves just vanish, and a bust drops the parts beside the wreck (no other rooms). The fixed supply station is retired everywhere (`SUP_GONE`). `#wipe` / `window.WIPEUP` clears the saved upgrades.
 
 Done
 - Pushable supply cart in place of the fixed station. It is iron (`CARTC`), so your flame can't set it alight:
@@ -47,9 +47,9 @@ Done
   - Guarding (`birdGuard`): while you're away it drops on one thief at a time within 5.5 tiles, pins it and strikes; three strikes knock it back and it returns to its crack with nothing. Two or more at once and it's overwhelmed: it wheels in a tight circle over the cart and calls for you while they take stacks. In a 6-min unattended test the cart lasted 115 s before busting (67 s without it).
   - Parts are now placed only where you can walk to and back (`tField(x,y,1)`: no slipping under furniture or through cracks); the hawk leads on the same field.
   - Leading (`birdLead`): when the cart is busted the hawk leaves the wreck, flies to you and keeps about 3 tiles ahead on the walkable path to the nearest part (back to the wreck while you carry one), lands beside the part when you reach it, and gives a soft call every few seconds while you're far off. It returns to the post when the cart is rebuilt.
-  - At about 20 s (35 s with cart armor) of that clock, thieves come out of the walls and drag single stacks to the nearest crack. Kill one and its stack drops; you hear them. They come whether or not the cart is loaded: with nothing to take, a thief pulls at the cart for 4 s instead, and five of those bust it (`CART_GNAW`, `CART_WEAR`).
+  - At about 20 s of that clock, thieves come out of the walls and drag single stacks to the nearest crack. Kill one and its stack drops; you hear them. They come whether or not the cart is loaded: with nothing to take, a thief pulls at the cart for 4 s instead, and five of those bust it (`CART_GNAW`, `CART_WEAR`). Cart armor: each thief pries for 3 s before it gets a load out (`CART_PRY`), and it takes ten gnawings, not five.
   - While it's in trouble and off-screen, an edge arrow marked CART points to it: amber most of the way to the thieves, pulsing red while they're at it (`cartAlert`). The minimap always shows the cart (same colours); busted, an X at the wreck and dots for its parts.
-  - At about 100 s (150 s with cart armor), or once half the bank is gone, the cart is busted. The loot goes to the nest's stash. Two wheels and the frame are dragged into nearby rooms: two are webbed, one is guarded.
+  - At about 100 s (200 s with cart armor), or once half the bank is gone, the cart is busted. The loot goes to the nest's stash. Two wheels and the frame are dragged into nearby rooms: two are webbed, one is guarded.
   - A web burns off, or you can tear it off by hand in about 3 s. Carry each part back to the wreck to rebuild.
     - Clearing a zone returns its stash.
 - Death (`cartDeath`, `deathTick`, `DIE_T`):
@@ -106,3 +106,10 @@ Open
 - The spore gate has no haze art beyond the mold/spore field. Give it the stairwell-style pink haze.
 - Phone frame rate through the fourth zone: see the latest bench notes in the commit log.
 - Boss test has no cart and no station now, so it has nowhere to refill.
+
+## Kill streak and streak mods (`KS`, zone fights only)
+- Kills in a row during a zone fight build a streak (`KS.n`); a lull over 2.5 s drops it about a step every 1.5 s; dying resets it and the mods. Each step makes the flame reach further (+0.25 tiles, up to 9 steps). Step L needs 12+24+…+12L kills (12, 36, 72 … 540).
+- Every 3rd step, three mods appear as coloured orbs with a dark icon (no text, `MODICON`, `drawMod`) and drift among the bugs like a shooter's power-ups (`modDrift`); touch one to take it, the others go. One offer at a time. Mods last until the zone is cleared: fork (V flame), back jet (a second jet behind you), fire bombs (a pot lobbed ahead every 2.2 s, burst ring, no burning floor), flame wave (a ring of fire rolls out every 3.5 s and throws bugs back), fire trail (burning ground behind you; it doesn't hurt you).
+- HUD: dim `×N` and the mods held, after the fuel bar. Zones are long for it (`RAMP` beats 18/21/24/27: 3 to 4.5 min).
+- Over the carry limit: a small note low on the screen, "Over-encumbered: drop off or spend at the cart", when you go over and every 30 s after while away from the cart.
+- To do: studio subject for the mods; bible entry; tune zone length and step sizes against real play (the bot clears slower with the long zones).

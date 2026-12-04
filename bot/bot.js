@@ -199,7 +199,7 @@ function rebuild(){const P=E.P,c=E.CART;if(P.part){st.mode='cart-rebuild';return
 // guard the cart: thieves on their way to it (or at it) and swarms round it; it stays on until the cart is clear, so it doesn't flip back to the fight
 function cartDefend(){const P=E.P,c=E.CART,cd=(m)=>D(m.x,m.y,c.x,c.y);
   const th=E.mites.filter(m=>m.thief&&!m.dead&&(m.thief.phase==='go'||m.thief.phase==='gnaw'||m.thief.n>0&&cd(m)<10)&&reach(m.x,m.y));
-  const sw=E.mites.filter(m=>!m.dead&&!m.thief&&cd(m)<4.5&&reach(m.x,m.y)),att=E.cartAttended(),due=!att&&(c.unatt||0)*(c.dng??1)>(E.UP.cart?150:100)*.55;
+  const sw=E.mites.filter(m=>!m.dead&&!m.thief&&cd(m)<4.5&&reach(m.x,m.y)),att=E.cartAttended(),due=!att&&(c.unatt||0)*(c.dng??1)>(E.UP.cart?200:100)*.55;
   /* left too long it comes apart on its own (thieves or not): only standing by it resets that, so a defence ends at the cart */
   const call=c.alarm||th.length||sw.length>=(st.def?2:5)||due||st.def&&!att;
   if(!call||P.fuel<3){if(st.def)log('cart clear: back to it');st.def=false;return null}
@@ -332,6 +332,10 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(act[0]!==st.lastAct){if(act[0])log(`zone woke (${act[0].key}${act[0].isQueen?', big one':''})`);st.lastAct=act[0]}
   // the hawk is calling (thieves going for the cart, or a swarm round it), or it's been alone too long: drop the fight (or a rainbow chase) and go back
   if(CM()&&E.CART.state==='ok'&&!(E.BOSSM||(E.BF&&E.BF.sealed))){const v=cartDefend();if(v)return want(v)}
+  if(E.KS&&E.KS.top!==(st.ksTop||0)){if(E.KS.top>(st.ksTop||0))log(`streak step ${E.KS.top} (${Math.floor(E.KS.n)} kills)`);st.ksTop=E.KS.top}
+  // streak mods: three float up mid-fight; take the nearest (any is fine)
+  {const md=E.drops.filter(d=>d.kind==='mod'&&d.life>0&&(d.rise||0)>=1&&D(d.x,d.y,P.x,P.y)<9&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
+    if(md&&hpF>.3){if(st.mode!=='mod')log(`taking the ${md.mod} mod`);st.mode='mod';return want(goTo(md.x,md.y,.2))}}
   // rainbow bugs: a full heal (hp and armor). Worth a detour whenever hurt at all, even mid-fight or on the way to restock
   {const hurt=hpF<.999||P.armor<P.amax*.9;if(E.rainbows&&E.rainbows.length){let r=null,rd=1e9;for(const q of E.rainbows){const d=D(q.x,q.y,P.x,P.y);if(d<rd){rd=d;r=q}}
     const fuelRun=st.retreat&&P.fuel<(act.length?6:30);if(r&&!fuelRun&&rd<(hurt?(act.length?16:26):(act.length?10:18))&&r.life>rd/4&&reach(r.x,r.y)){if(st.rbw!==r){st.rbw=r;log(`chasing a rainbow bug (${rd.toFixed(0)} away, hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.mode='rainbow';
@@ -356,11 +360,14 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(best){if(st.mode!=='chand')log('dropping a chandelier on a crowd');st.mode='chand';if(D(best.bx,best.by,P.x,P.y)<2.2&&D(P.x,P.y,best.x,best.y)>2.6){P.aim=Math.atan2(best.by-P.y,best.bx-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want([0,0])}return want(goTo(best.bx,best.by,1.6))}}
   // stray bugs while working the cart: the flame doesn't fire while you hold it, so let go and stand till they're burnt, then carry on.
   // Away from the cart the flame fires as you walk: keep going, and step off only from one right on us (fleeing further flipped us between the cart and the bugs).
-  {const fr=E.flameR(),onCart=E.t-(st.cartT||-9)<2||st.strayT>E.t;let nb=null,nd=1e9;for(const b of B){const d=D(b.x,b.y,P.x,P.y);if(d<nd&&E.losClear(P.x,P.y,b.x,b.y)){nd=d;nb=b}}
+  {const fr=E.flameR(),onCart=E.t-(st.cartT||-9)<2||st.strayT>E.t;let nb=null,nd=1e9;for(const b of B){const d=D(b.x,b.y,P.x,P.y);if(d<nd&&E.losClear(P.x,P.y,b.x,b.y)&&flameClear(P.x,P.y,b.x,b.y)){nd=d;nb=b}}
+    /* standing to burn strays gives up after a few seconds without a kill (one round a corner or hugging the far wall that the flame only licks): carry on with the job for a while */
+    if(st.mode==='stray'){st.strayRun=(st.strayRun||0)+(E.t-(st.strayLT??E.t));if(B.length<(st.strayN??1e9))st.strayRun=0;st.strayN=B.length}else{st.strayRun=0;st.strayN=1e9}st.strayLT=E.t;
+    if(st.strayRun>4){log(`strays: not getting anywhere burning them, carrying on`);st.strayOff=E.t+8;st.strayT=0;st.strayRun=0}if(st.strayOff>E.t)nb=null;
     /* pushing the cart: ground bugs in the way get run down, not burned; stop only for fliers or one biting from behind or the side */
     const c0=CM()&&E.CART,ahead=c0&&c0.held&&crushable(nb)&&(((nb.x-c0.x)*Math.cos(c0.a)+(nb.y-c0.y)*Math.sin(c0.a))>-.2||nd>1)&&!(st.strayT>E.t);
     if(onCart&&nb&&P.fuel>2&&!ahead&&(nd<1.6||st.strayT>E.t&&nd<fr*.85)){if(!(st.strayT>E.t))log(`strays by the cart: standing to burn them`);st.strayT=E.t+.8}/* stop once one is close; then burn all in reach before taking the handles again */
-    if(st.strayT>E.t){st.mode='stray';return want(nb&&nd<.8?steer(P.x-nb.x,P.y-nb.y):[0,0])}
+    if(st.strayT>E.t){st.mode='stray';if(nb){P.aim=Math.atan2(nb.y-P.y,nb.x-P.x);window.BOTAIM=P.aim;E.setBurn(true)}return want(nb&&nd<.8?steer(P.x-nb.x,P.y-nb.y):[0,0])}
     if(nb&&nd<.7&&!ahead){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
   // pickups nearby: none past the carry limit; on the way somewhere with the cart, only what's right by us
   {const cartRun=CM()&&cartOK()&&(st.park&&st.parkDone!==st.park||E.t-(st.escCartT??-9)<2),full=CM()&&E.carryN()>=CARRYL;
@@ -398,4 +405,4 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(best)return want(bombCover(best))}
   st.mode='idle';return want([0,0])};
 window.BOTDBG={st,parkFor,cartBetween,pushTo,wantShop,nextBuy};
-window.BOTSTAT=()=>{const P=E.P;return{t:+E.t.toFixed(0),st:E.state,cl:E.cleared,of:E.nests.length,hp:+P.hp.toFixed(1),ar:+P.armor.toFixed(1),fu:+P.fuel.toFixed(0),bombs:E.charges,sip:E.sipN,lvl:P.flame,mode:st.mode,bugs:E.mites.length,act:E.nests.filter(n=>n.state==='active').length,pts:E.score,saved:E.folk.filter(f=>f.state==='saved').length,...(CM()?{cart:E.CART.state,cx:+E.CART.x.toFixed(0),cy:+E.CART.y.toFixed(0),bank:E.CART.bank.c+'/'+E.CART.bank.s,carry:E.P.carry.c+'/'+E.P.carry.s,up:Object.entries(E.UP).filter(e=>e[1]).map(e=>e[0]+(e[1]>1?e[1]:'')).join(','),mp:E.P.maskParts||0,key:!!E.P.key,deaths:E.P.deaths||0,loot:JSON.stringify(E.ev('LOOTT')),sp:E.nests.map(n=>n.spawnN||0).join('/')}:{})}}})()
+window.BOTSTAT=()=>{const P=E.P;return{ks:E.KS?`${Math.floor(E.KS.n)}/L${E.KS.L}/top${E.KS.top}/${[...E.KS.mods].join('+')}`:'',t:+E.t.toFixed(0),st:E.state,cl:E.cleared,of:E.nests.length,hp:+P.hp.toFixed(1),ar:+P.armor.toFixed(1),fu:+P.fuel.toFixed(0),bombs:E.charges,sip:E.sipN,lvl:P.flame,mode:st.mode,bugs:E.mites.length,act:E.nests.filter(n=>n.state==='active').length,pts:E.score,saved:E.folk.filter(f=>f.state==='saved').length,...(CM()?{cart:E.CART.state,cx:+E.CART.x.toFixed(0),cy:+E.CART.y.toFixed(0),bank:E.CART.bank.c+'/'+E.CART.bank.s,carry:E.P.carry.c+'/'+E.P.carry.s,up:Object.entries(E.UP).filter(e=>e[1]).map(e=>e[0]+(e[1]>1?e[1]:'')).join(','),mp:E.P.maskParts||0,key:!!E.P.key,deaths:E.P.deaths||0,loot:JSON.stringify(E.ev('LOOTT')),sp:E.nests.map(n=>n.spawnN||0).join('/')}:{})}}})()
