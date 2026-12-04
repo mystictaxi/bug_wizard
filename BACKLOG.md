@@ -35,11 +35,15 @@ Done
   - survivors-style picks and kill-count flame levels
   - periodic crates and free bomb refills
   - the gold zone-clear banner and burst
-- A cleared zone pays a haul (20 chitin and 18 salvage in stacks), plus that nest's stash, plus a mask part.
+- Three infestation zones before the boss (kitchen, guardroom, nave; the servants' hall lost its crack). The mask filter takes 3 parts, one per zone.
+- A cleared zone pays a haul (27 chitin and 24 salvage in stacks, so three zones pay what four did), plus that nest's stash, plus a mask part.
 - Swarm ramp by zones cleared (`RAMP`):
   - more beats and bigger waves each zone
-  - the on-screen cap goes 120, 170, 210, 250 (it was 240)
+  - three steps now: the on-screen cap goes 120, 180, 250
 - Armor I–III, flame upgrades and cart armor cost 36/75/120, 15/30/60 and 30 chitin, plus salvage.
+- Busted cart: its parts are never dragged into a room with a live crack (a swarm room) or the boss's.
+- Cracks: pure black, drawn after the light layer (no torch warmth or haze on them), with pairs of red eyes blinking in the dark.
+- Fliers (moths) indoors go in the wall pass at their own row, so a wall behind them no longer covers them.
 - Theft:
   - The cart counts as unattended when it is off-screen or in another room.
   - Danger at the parking spot (`cartDanger`, `DNG`) sets how fast the unattended clock runs: 0 by a lit fireplace (fully safe, moths too); ×0.7 by a sconce, door torch or altar, ×1.25 in the dark; ×2 within 8 tiles of an open crack or nest, ×1.25 within 14; ×12 (almost at once) next to a woken crack, by the lair, in the great hall before the boss dies, or with 10+ bugs around it.
@@ -62,7 +66,7 @@ Done
     - clear that zone without dying to get it all back; die to it again first and what it took before is gone for good (`n.dlost`)
     - dying to the boss is not a swarm death: the boss resets fully and you wake at the cart, so a retry costs time, not the bank (as a swarm death the bot lost every boss attempt's bank and bombs and never won in 45 min on seeds 5 and 7)
   - Upgrades, bombs and cleared zones always stay.
-- Cocoon rooms (`cocoonRooms`, `COCR`): one per wing, its quiet room: Scullery (kitchen), Laundry (household), Guard post (guard), and a new Sacristy off the chapel nave's north wall. Rot over the floor, silk in the corners, the dead wrapped in a row along the north wall and against the side walls (the web victims' art, drawn in the wall pass at their own row), a gap for you. Studio: `cocoonroom`, `sacristy`; Player actions Dying and Wrapped.
+- Cocoon rooms (`cocoonRooms`, `COCR`): one per wing, its quiet room: Scullery (kitchen), Laundry (household), Guard post (guard), and a new Sacristy off the chapel nave's north wall. Rot over the floor, silk in the corners, the dead wrapped and dumped: a heap in the north corner away from the doors (`COC_HEAP`), a smaller one by the far side wall (`COC_HEAP2`), and a ragged line standing against the rest of the north wall, leaning; you wake wrapped in that line (no gap to give you away). All drawn through `supDrawPiece` (wall light, cold cast, rim light) in the wall pass at their row, you included; other remains are cleared from under a heap. Studio: `cocoonroom`, `sacristy`; Player actions Dying and Wrapped.
 - Great hall:
   - The spoke doors are open from the start.
   - Spores at the doors and through the hall drain armor and then HP until the mask filter is built (4 parts).
@@ -110,6 +114,6 @@ Open
 ## Kill streak and streak mods (`KS`, zone fights only)
 - Kills in a row during a zone fight build a streak (`KS.n`); a lull over 2.5 s drops it about a step every 1.5 s; dying resets it and the mods. Each step makes the flame reach further (+0.25 tiles, up to 9 steps). Step L needs 12+24+…+12L kills (12, 36, 72 … 540).
 - Every 3rd step, three mods appear as coloured orbs with a dark icon (no text, `MODICON`, `drawMod`) and drift among the bugs like a shooter's power-ups (`modDrift`); touch one to take it, the others go. One offer at a time. Mods last until the zone is cleared: fork (V flame), back jet (a second jet behind you), fire bombs (a pot lobbed ahead every 2.2 s, burst ring, no burning floor), flame wave (a ring of fire rolls out every 3.5 s and throws bugs back), fire trail (burning ground behind you; it doesn't hurt you).
-- HUD: dim `×N` and the mods held, after the fuel bar. Zones are long for it (`RAMP` beats 18/21/24/27: 3 to 4.5 min).
+- HUD: dim `×N` and the mods held, after the fuel bar. Zones are long for it (`RAMP` beats 18/22/27: 3 to 4.5 min).
 - Over the carry limit: a small note low on the screen, "Over-encumbered: drop off or spend at the cart", when you go over and every 30 s after while away from the cart.
 - To do: studio subject for the mods; bible entry; tune zone length and step sizes against real play (the bot clears slower with the long zones).

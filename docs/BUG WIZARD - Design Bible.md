@@ -88,7 +88,7 @@ Bug sizes against the wizard are in the Bestiary.
 
 ## Core loop & controls
 
-Each level is an authored layout, procedurally filled from a seed, with 4 hidden infestations (a per-level knob, roughly 3–5) and one boss. Find the cracks, clear their zones, then face the boss.
+Each level is an authored layout, procedurally filled from a seed, with 3 hidden infestations (a per-level knob, roughly 3–5) and one boss. Find the cracks, clear their zones, then face the boss.
 
 1. Explore rooms, follow stray bugs and drone cues.
 2. Burn or bomb big furniture to uncover the crack.
@@ -118,6 +118,7 @@ The seed stays until you beat or abandon the level.
 - Clues: a few bugs slip out now and then. Decoys leak strays too, and strays crawl under decoys.
 - Burning or bombing the cover is the only way to wake a zone. Fire can reveal one by accident.
 - A reveal only triggers once the crack is on screen.
+- The crack reads as a hole: pure black (drawn after the light layer, so no torch warmth or haze on it) with pairs of red eyes blinking in it.
 - About half the decoys hide loot: salvage, bombs, fuel, armor, rarely a siphon or shield rune.
 - Rugs are walkable; beds and tables block.
 
@@ -142,7 +143,7 @@ The seed stays until you beat or abandon the level.
   - **In flight:** drawn by the Projection rule: tops at real depth, so a hawk on the wing is its own plan view (broad wings, wrist forward, fingered dark tips, fanned barred tail), turned to its heading; each wingbeat lifts the wings by their height and up the screen by as much. Its floor shadow is the same silhouette.
   - **Menu:** it also sits on the cart figure in the cart menu, drawn chunkier to read at that scale.
 - Theft: after about 45 s unattended, thieves come out of the walls, each dragging one stack of banked loot toward the nearest crack. You hear skittering and clattering goods. Kill a thief before it reaches the crack and the loot drops where it dies. Cart armor slows the prying.
-- Busted: after about 3 min unattended, or once half the loot is gone, the swarm takes everything and tears the cart apart. Wheels and frame are dragged into nearby rooms, webbed or guarded; gather them to rebuild it. Not a game over.
+- Busted: after about 3 min unattended, or once half the loot is gone, the swarm takes everything and tears the cart apart. Wheels and frame are dragged into nearby rooms (never a room with a live crack, nor the boss's), webbed or guarded; gather them to rebuild it. Not a game over.
 - Stolen loot piles up in a nest by its crack; clearing that zone returns it.
 - The timers don't pause during zone fights: park before you open a crack.
 
@@ -168,7 +169,7 @@ The seed stays until you beat or abandon the level.
 - Fire only, two materials: chitin and salvage. Acid, fumigant and cart traps arrive in Level 2.
 - Seven upgrades before the centipede: armor ×3 (each about a third, so double by the boss), flamethrower ×3 (reach, width, damage, each visible on the flame), cart armor ×1. No satchel upgrade in Level 1.
 - Costs climb; the first is affordable after one wing. Chitin pays mostly for armor, salvage for the flamethrower and cart; top tiers need both. A careful player finds about 20% more than the seven cost.
-- Swarms ramp by zones cleared, not by wing: the first zone you open is about a third of today's swarm; the fourth totals about triple today's, spread over more and bigger waves (the on-screen cap rises only modestly). Each level restarts the ramp a notch higher.
+- Swarms ramp by zones cleared, not by wing: the first zone you open is about a third of today's swarm; the third (the last before the boss) totals about triple today's, spread over more and bigger waves (the on-screen cap rises only modestly). Each level restarts the ramp a notch higher.
 - Zone clears are the main payday: a big guaranteed haul of permanent-upgrade materials (never temporary boosts). Field pickups and salvage top it up. For now the haul is meant to push you over your carry limit, so the walk back to the cart after a clear is slow and tense.
 
 **Resources**
@@ -254,7 +255,7 @@ Each level's layout (castle map, areas, rooms and connections) is authored. The 
 - **Quiet areas:** every level has areas and rooms that are relatively safe and quiet. A random bug can still wander in.
 - **Bosses, not queens:** the "hidden queen" from early notes is now the level boss.
 - **Themes:** each level is its own theme (e.g. the keep, the gardens, the kitchen). One level-design template has to fit every theme, so rules stay theme-agnostic.
-- **Zone count:** 4 zones per level to start, down from 6, with longer scripts (about 12 beats) that escalate through bug variety and hazards. Zone count is a per-level knob; tune with bot runs.
+- **Zone count:** 3 zones before the boss (level 1: kitchen, guardroom, chapel nave; the servants' hall has none), down from 4 and before that 6, with longer scripts (about 12 beats) that escalate through bug variety and hazards. Zone count is a per-level knob; tune with bot runs.
 - **Design for the view:** in the 3/4 view the north walls face the camera, so most major entrances and set dressing go on north walls where players can see them.
 
 **Principles**
@@ -269,7 +270,7 @@ Each level's layout (castle map, areas, rooms and connections) is authored. The 
 
 **Boss gate: mask and suit upgrades**
 
-- Each zone clear yields one part toward that level's mask upgrade.
+- Each zone clear yields one part toward that level's mask upgrade (three parts on level 1, one per zone).
 - Soft gate: you can enter the boss lair early, but the spores wear you down fast.
 - Upgrades happen back at the supply station.
 - Each level upgrades both mask and suit, so the exterminator looks different after every stage and is fully kitted out by the end.
@@ -347,7 +348,7 @@ Slots every room exposes: covers (blocking or walkable), a scare source (firepla
 | Role | Per level | Notes |
 | --- | --- | --- |
 | Entry | 1 | Quiet; sets the mood |
-| Search room with crack | 4 | One per zone; medium to big, room for the swarm |
+| Search room with crack | 3 | One per zone; medium to big, room for the swarm |
 | Search room, decoys only | 3–4 | Looks identical to crack rooms; may hold loot; can be small and tight |
 | Quiet room | 2–3 | Scare source, environmental storytelling, the odd stray |
 | Payoff room | 1 | Opt-in risk for a reward |
@@ -373,7 +374,7 @@ Open: should a quiet room ever sit next to a crack room, or would that read as r
 - Layout: kitchen wing (front left) and guard wing (front right) beside the entrance hall, with lighter rot; household wing behind the kitchens and chapel behind the guard wing, with heavier rot. A back corridor joins the household wing and chapel, so the rim loops all the way around. Two spokes reach the great hall: the kitchen service passage and a door off the back corridor. The great hall's front doors face the entrance hall, but the castle's people barricaded them with furniture and beams, so you must find another way in; you hear things behind them. When the boss dies in the great hall, it stumbles into the doors and knocks them open, strewing the furniture about. The opening becomes a permanent route back to the hub. Open: whether to nudge players toward the front wings first.
 - Center (lair): the great hall, the banquet hall at the heart of the ground floor, now the nest. Rot spreads from it into every wing.
 - Doors seen but not usable yet: the garden lobby's big doors to the courtyard (locked; the centipede swallowed the key) and the chapel crypt stair (sealed; opened later from the catacombs).
-- Cocoon rooms (one per wing, its quiet room; where a swarm death wakes you): the Scullery (kitchen wing), the Laundry (household wing), the Guard post (guard wing) and a Sacristy off the chapel nave's north wall, by the choir. Each is there from the start: rot over the floor, silk in the corners, the castle's dead wrapped in a row along the north wall and against the side walls, with a gap where you'll lie.
+- Cocoon rooms (one per wing, its quiet room; where a swarm death wakes you): the Scullery (kitchen wing), the Laundry (household wing), the Guard post (guard wing) and a Sacristy off the chapel nave's north wall, by the choir. Each is there from the start: rot over the floor, silk in the corners, the castle's dead wrapped and dumped: a heap in a north corner, a smaller heap by the far side wall, and a ragged line of others left standing against the rest of the north wall, propped and leaning. You wake wrapped in that line, one of them, so you don't stand out. All of it lit like any prop (cold cast on the silk, rim light).
 - Entrance hall layout: the barricaded great hall entrance is on the north wall, flanked by two grand stairwells to the upper keep; side doors lead to the wings. The stairwells are open but choked with spores too thick to climb. You first reach the upper keep from the courtyard, and later find you can come back down the grand stairwells into the hub.
 - The ground floor is raised above the ground: you reach the front door by one big flight of front steps. Inside, a small balcony straight off the end of the guard post's passage is the one place you step outside and see the land below, with the chapel's south windows across the gap, before going back in.
 - The way off the entrance hall must impress on a first visit: each side door leads, by a short hall, into an octagonal tower room (a statue, braziers, banners) where the route turns into the wing.

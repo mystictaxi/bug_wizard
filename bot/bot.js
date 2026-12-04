@@ -385,7 +385,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
   {const pr=E.nests.find(n=>n.pendingReveal);if(pr&&reach(pr.fx,pr.fy)){st.mode='reveal';return want(goTo(pr.fx,pr.fy+2,1.5))}}
   if(CM()&&!E.UP.mask){const mk=E.drops.filter(d=>d.kind==='mask'&&d.life>0&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
-    if(mk){if(st.mode!=='mask-part')log(`fetching a mask part (${E.P.maskParts||0} of 4)`);st.mode='mask-part';return want(goTo(mk.x,mk.y,.3))}}
+    if(mk){if(st.mode!=='mask-part')log(`fetching a mask part (${E.P.maskParts||0} of 3)`);st.mode='mask-part';return want(goTo(mk.x,mk.y,.3))}}
   if(CM()&&cartOK()&&st.bustAt!=null&&!act.length){const it=E.cartItems(),nb=nextBuy(),i=nb&&it.find(q=>q.id===nb),have=E.CART.bank.c+E.P.carry.c,haveS=E.CART.bank.s+E.P.carry.s,
       poor=i&&(have<i.c||haveS<i.s),left=E.nests.some(n=>n.state==='dormant'&&!n.bossOnly);
     if(poor&&!left&&E.t-st.bustAt<300&&E.carryN()<CARRYL*.8){const fr=E.flameR();let b=null,bd=30;for(const m of E.mites){if(m.dead||m.thief)continue;const d=D(m.x,m.y,P.x,P.y);if(d<bd&&reach(m.x,m.y)){bd=d;b=m}}

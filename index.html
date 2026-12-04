@@ -1567,7 +1567,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     const native=(x,y,w,h,ro)=>{const id=covers.length,c={id,x,y,w,h,f:furn[x+y*W],nest:null,tiles:[],left:0,loot:LOOT(),lair:Math.random()<.45,emitT:-99,gone:false,native:true};for(let b=0;b<h;b++)for(let a=0;a<w;a++){const k=x+a+(y+b)*W;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
      const rugCov=(x,y)=>{if(runners.some(q=>q.room===room[x+y*W]))return null;for(let b=0;b<3;b++)for(let a=0;a<3;a++){const k=x+a+(y+b)*W;if(solid[k]||coverOf[k]>=0)return null}const id=covers.length,c={id,x,y,w:3,h:3,f:FT.RUG,nest:null,tiles:[],left:0,loot:LOOT(),lair:Math.random()<.45,emitT:-99,gone:false};for(let b=0;b<3;b++)for(let a=0;a<3;a++){const k=x+a+(y+b)*W;furn[k]=FT.RUG;coverOf[k]=id;c.tiles.push(k)}c.left=9;covers.push(c);return c},
        mkCov=(q,ro)=>q.rug?rugCov(q.rug[0],q.rug[1]):native(q[0],q[1],q[2],q[3],ro),cen=q=>q.rug?[q.rug[0]+1,q.rug[1]+1]:[q[0]+(q[2]>>1),q[1]+(q[3]>>1)];
-     ['kitchen','guard','servants','nave'].forEach((id,i)=>{const r=L1R.find(q=>q.id===id);if(!r)return;const[rx,ry,rw,rh]=r.rects[0];let n=null,nc=null;
+     ['kitchen','guard','nave'].forEach((id,i)=>{/* three infestation zones before the boss (the servants' hall has none) */const r=L1R.find(q=>q.id===id);if(!r)return;const[rx,ry,rw,rh]=r.rects[0];let n=null,nc=null;
        if(NATIVE[id]&&NATIVE[id].length){const L3=shuffle(NATIVE[id].slice()).slice(0,3),pick=ri(L3.length);L3.forEach((q,qi)=>{const c=mkCov(q,r.i);if(c&&(qi===pick||!nc&&qi===L3.length-1)){nc=c;const[tx,ty]=cen(q);n={tx,ty,fx:tx+.5,fy:ty+.5}}})}
       for(let tr=0;tr<400&&!n&&!nc;tr++){const x=rx+2+ri(rw-4),y=ry+2+ri(rh-4);const m=tr<250?2:1;let ok=true;for(let b=-m;b<=m&&ok;b++)for(let a=-m;a<=m;a++)if(!free(x+a,y+b)||room[x+a+(y+b)*W]!==r.i){ok=false;break}if(ok&&!tall(x,y))n={tx:x,ty:y,fx:x+.5,fy:y+.5}}
       if(!n)return;const T=THEMES[th[i%th.length]];
@@ -2292,7 +2292,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
   {const pr=E.nests.find(n=>n.pendingReveal);if(pr&&reach(pr.fx,pr.fy)){st.mode='reveal';return want(goTo(pr.fx,pr.fy+2,1.5))}}
   if(CM()&&!E.UP.mask){const mk=E.drops.filter(d=>d.kind==='mask'&&d.life>0&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
-    if(mk){if(st.mode!=='mask-part')log(`fetching a mask part (${E.P.maskParts||0} of 4)`);st.mode='mask-part';return want(goTo(mk.x,mk.y,.3))}}
+    if(mk){if(st.mode!=='mask-part')log(`fetching a mask part (${E.P.maskParts||0} of 3)`);st.mode='mask-part';return want(goTo(mk.x,mk.y,.3))}}
   if(CM()&&cartOK()&&st.bustAt!=null&&!act.length){const it=E.cartItems(),nb=nextBuy(),i=nb&&it.find(q=>q.id===nb),have=E.CART.bank.c+E.P.carry.c,haveS=E.CART.bank.s+E.P.carry.s,
       poor=i&&(have<i.c||haveS<i.s),left=E.nests.some(n=>n.state==='dormant'&&!n.bossOnly);
     if(poor&&!left&&E.t-st.bustAt<300&&E.carryN()<CARRYL*.8){const fr=E.flameR();let b=null,bd=30;for(const m of E.mites){if(m.dead||m.thief)continue;const d=D(m.x,m.y,P.x,P.y);if(d<bd&&reach(m.x,m.y)){bd=d;b=m}}
@@ -2461,7 +2461,7 @@ function wallSpawn(n,kind){// a bug pushes out of the foot of a wall around the 
 function spawnPack(n,count){const p=flankPos(n);if(!p){for(let i=0;i<count;i++)spawnSmall(pickMix(n.th),n.fx,n.fy,n);return}
   for(let i=0;i<count;i++)spawnSmall(waveKind(n),p[0],p[1],n);burst(p[0],p[1],14,'#5a4532',4);burst(p[0],p[1],6,n.th.col,3);rings.push({x:p[0],y:p[1],r:.1,life:.45,c:'140,110,80'})}
 function nestAtTile(x,y){return nests.find(n=>n.state!=='dead'&&n.tx===x&&n.ty===y)}
-function wake(n){if(n.state!=='dormant')return;sfx('zone');n.state='active';n.wakeAt=t+CRACK_CAM.pan;introT=CRACK_CAM.total;crackCam={n,t:0};P.vx=P.vy=0;n.burst=Math.round(80*(CARTM?RAMP[Math.min(3,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length)].k:(1+cleared*.25)));n.seen=true;n.waveT=1.2+CRACK_CAM.pan;{const others=nests.filter(o=>o!==n&&o.state==='active').length;if(others)showBanner('INFESTATION ZONE FOUND!',`${others+1} zones active · twice the bugs`,'#ff5a4a');else showBanner('INFESTATION ZONE FOUND!','kill everything that comes out of the crack','#ff5a4a')}/* the first bugs come out once the camera is on the crack: see crackCam */}
+function wake(n){if(n.state!=='dormant')return;sfx('zone');n.state='active';n.wakeAt=t+CRACK_CAM.pan;introT=CRACK_CAM.total;crackCam={n,t:0};P.vx=P.vy=0;n.burst=Math.round(80*(CARTM?RAMP[Math.min(RAMP.length-1,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length)].k:(1+cleared*.25)));n.seen=true;n.waveT=1.2+CRACK_CAM.pan;{const others=nests.filter(o=>o!==n&&o.state==='active').length;if(others)showBanner('INFESTATION ZONE FOUND!',`${others+1} zones active · twice the bugs`,'#ff5a4a');else showBanner('INFESTATION ZONE FOUND!','kill everything that comes out of the crack','#ff5a4a')}/* the first bugs come out once the camera is on the crack: see crackCam */}
 function hurtNest(n,d){if(n.state==='dead'||n.covered)return;wake(n);return;n.hp-=d;n.flash=.12;if(n.hp<=0)killNest(n)}
 function killNest(n){setTimeout(()=>{if(state==='play')recoverSiphons(n)},2600);if(n.isQueen&&!CARTM){setTimeout(()=>{if(state==='play')upSword()},1800);}n.state='dead';sfx('nestdie');cleared++;award('nest');if(solid[n.tx+n.ty*W]===5){solid[n.tx+n.ty*W]=0;fieldDirty=true}
   burst(n.fx,n.fy,60,n.th.col,8);if(!CARTM){burst(n.fx,n.fy,30,'#ffcf5a',6);rings.push({x:n.fx,y:n.fy,r:0,life:1,c:'255,207,90',slow:1});
@@ -3063,7 +3063,7 @@ function cartItems(){const it=[],a=cartAvail(),nf=UP.reach+UP.width+UP.dmg;
   for(const[k,l]of[['reach','Flame reach'],['width','Flame width'],['dmg','Flame heat']])if(!UP[k]&&nf<3){const[c,s]=CART_COST.flame[nf];it.push({id:k,label:l,c,s})}
   if(!UP.cart){const[c,s]=CART_COST.cart;it.push({id:'cart',label:'Cart armor',c,s})}
   it.push({id:'bomb',label:'Build a bomb',sub:`${charges} of ${MAXB}`,c:0,s:CART_COST.bomb,ok:charges<MAXB});
-  if(!UP.mask)it.push({id:'mask',label:'Mask filter',sub:`${P.maskParts||0} of 4 parts`,c:0,s:0,ok:(P.maskParts||0)>=4});
+  if(!UP.mask)it.push({id:'mask',label:'Mask filter',sub:`${P.maskParts||0} of 3 parts`,c:0,s:0,ok:(P.maskParts||0)>=3});
   for(const i of it)if(i.ok==null||i.ok)i.ok=(i.ok??true)&&a.c>=(i.c||0)&&a.s>=(i.s||0);return it}
 function cartDo(id){if(!cartNear())return false;const it=cartItems().find(i=>i.id===id);if(!it||!it.ok)return false;
   if(id==='bank'){CART.bank.c+=P.carry.c;CART.bank.s+=P.carry.s;P.carry.c=P.carry.s=0;sfx('place')}
@@ -3151,7 +3151,7 @@ function cmU(){return{armor:UP.armor||0,mask:UP.mask||0,cart:UP.cart||0,reach:UP
 const CM_CARTD='bugs take 3 s to pry out each load; twice as hard to break';
 function cmLane(f){const it=cartItems(),by={};for(const i of it)by[i.id]=i;const L=[];
   if(f==='ext'){for(let k=0;k<3;k++){const[c,s]=CART_COST.armor[k];const ad=`+2 armor: ${8+2*k} in all`;L.push(UP.armor>k?{label:'Armor '+['I','II','III'][k],own:1,sub:ad}:{id:UP.armor===k?'armor':null,label:'Armor '+['I','II','III'][k],c,s,it:UP.armor===k?by.armor:null,sub:UP.armor===k?ad:ad+' · after Armor '+['I','II'][k-1]})}
-    L.push(UP.mask?{label:'Mask filter',own:1,sub:'spore air does no harm'}:{id:'mask',label:'Mask filter',sub:`spore air does no harm · ${P.maskParts||0} of 4 parts found`,it:by.mask})}
+    L.push(UP.mask?{label:'Mask filter',own:1,sub:'spore air does no harm'}:{id:'mask',label:'Mask filter',sub:`spore air does no harm · ${P.maskParts||0} of 3 parts found`,it:by.mask})}
   else if(f==='cart'){const[c,s]=CART_COST.cart;L.push(UP.cart?{label:'Cart armor',own:1,sub:CM_CARTD}:{id:'cart',label:'Cart armor',c,s,it:by.cart,sub:CM_CARTD})}
   else{for(const[k,l,sb]of[['reach','Reach','flame reaches half again as far'],['width','Width','flame a third wider'],['dmg','Heat','flame does half again the damage']]){const i=by[k];L.push(UP[k]?{label:l,own:1,sub:sb}:{id:k,label:l,sub:sb,c:i?i.c:0,s:i?i.s:0,it:i})}
     L.push({id:'bomb',label:'Build a bomb',sub:`+1 bomb: ${charges} of ${MAXB} carried`,c:0,s:CART_COST.bomb,it:by.bomb})}
@@ -3340,8 +3340,8 @@ function cartStudio(x,y){CARTM=true;if(!P.carry)P.carry={c:0,s:0};CART={x,y,a:0,
 function cartStudioPin(S){const c=CART;if(!c)return;const d=cartD8(S.ang*Math.PI/180);c.d=d;c.f=cartFof(d);c.a=d*Math.PI/4;c.x=S.cx;c.y=S.cy;c.relT=1e9;c.held=false;const b=S.anim==='bust';c.state=b?'busted':'ok';c.wreck=b?{x:S.cx,y:S.cy}:null;if(S.anim==='push'&&!S.pause)c.roll+=(S.dt||1/60)*2.4;c.studioArm=S.anim==='armor';if(S.anim==='alarm')c.alarmT=.5;c.tilt=S.anim==='push'?0:1}
 // the swarm ramps by zones cleared, not by wing or time: the first zone you open is about a third of the old swarm, the fourth about triple it,
 // spread over more and bigger beats; the on-screen cap rises only a little
-const RAMP=[{b:18,k:.62,cap:120},{b:21,k:1.2,cap:170},{b:24,k:1.7,cap:210},{b:27,k:1.7,cap:250}];/* long fights (3 to 4.5 min of beats), each zone longer than the last, so a kill streak can build *//* later zones grow mostly through more beats */
-function rampScript(n,MT){const z=Math.min(3,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length),r=RAMP[z],mid=[];while(mid.length<r.b-2){const pool=MT.slice().sort(()=>Math.random()-.5);for(const m of pool)if(mid.length<r.b-2&&mid[mid.length-1]!==m)mid.push(m)}
+const RAMP=[{b:18,k:.62,cap:120},{b:22,k:1.2,cap:180},{b:27,k:1.7,cap:250}];/* three zones before the boss; long fights (3 to 4.5 min of beats), each zone longer than the last, so a kill streak can build *//* later zones grow mostly through more beats */
+function rampScript(n,MT){const z=Math.min(RAMP.length-1,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length),r=RAMP[z],mid=[];while(mid.length<r.b-2){const pool=MT.slice().sort(()=>Math.random()-.5);for(const m of pool)if(mid.length<r.b-2&&mid[mid.length-1]!==m)mid.push(m)}
   n.script=['swarm',...mid,'finale'];n.wk=r.k;n.cap=r.cap;n.rampZ=z}
 const zoneW=n=>CARTM&&n.wk&&n.script?n.script.length-3:ZONE_WAVES;// the beat after which a zone can close once its bugs are dead
 function cartOff(){CART=null;GATE=null;cartMenuOn=false;const m=document.getElementById('cartMenu');if(m)m.hidden=true;const b=document.getElementById('cartBtn');if(b)b.hidden=true;cartTick.nb=false}
@@ -3349,7 +3349,7 @@ const FHEAT=()=>CARTM&&UP.dmg?1.5:1;
 function keyDrop(x,y){drops.push({x,y,kind:'key',v:1,life:1e9,mat:1,ph:0})}
 // a cleared zone pays: a big guaranteed haul of upgrade materials (enough to push you past your carry limit), a mask part, and whatever the thieves stashed by this crack
 function zoneHaul(n){const sp=(k,v)=>{for(let q=0;q<v;q+=CART_STACK){const a=Math.random()*6.283,r=rnd(.7,1.9);matDrop(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,k,Math.min(CART_STACK,v-q))}};
-  sp('chitin',20);sp('salvage',18);lt('haul',20);lt('haulS',18);if(n.stash){sp('chitin',n.stash.c);sp('salvage',n.stash.s);n.stash=null}n.dlost=0;
+  sp('chitin',27);sp('salvage',24);lt('haul',27);lt('haulS',24);/* three zones pay what four did */if(n.stash){sp('chitin',n.stash.c);sp('salvage',n.stash.s);n.stash=null}n.dlost=0;
   if(!UP.mask&&!n.bossOnly)drops.push({x:n.fx+.8,y:n.fy+.3,kind:'mask',v:1,life:1e9,mat:1,ph:0})}
 
 // ---- theft: leave the cart unattended (out of its room or off-screen) and the walls come for it ----
@@ -3481,7 +3481,8 @@ function theftTick(dt){const c=CART;if(!c||c.studio)return;
 // busted: the swarm takes the lot and tears the cart apart; its wheels and frame end up in nearby rooms
 function cartBust(nest,quiet){const c=CART;if(c.state!=='ok')return;c.alarmT=2.5;for(let q=0;q<6;q++)parts.push({x:c.x+rnd(-.2,.2),y:c.y-1.3,vx:rnd(-3,3),vy:rnd(-3,-1),life:rnd(.4,.8),c:BIRDC.W,s:.05});const ne=nest||thiefNest(c.x,c.y);if(ne){ne.stash=ne.stash||{c:0,s:0};ne.stash.c+=c.bank.c;ne.stash.s+=c.bank.s}c.bank={c:0,s:0};
   c.state='busted';c.held=false;c.wreck={x:c.x,y:c.y};c.got={wheel:0,frame:0};cartMenu(false);for(const m of mites)if(m.thief&&!m.dead&&m.thief.phase==='go')m.thief.phase='drag';
-  const home=roomAt(c.x,c.y),f=tField(c.x,c.y,1),rs=L1R.filter(r=>r!==home&&r.id!=='great'&&r.id!=='hub').map(r=>{const cx=Math.floor(r.x+r.w/2),cy=Math.floor(r.y+r.h/2);let best=null,bd=1e9;
+  const home=roomAt(c.x,c.y),f=tField(c.x,c.y,1),swarmRoom=r=>{const[x0,y0,w0,h0]=r.rects[0],cl=cellOf[Math.floor(x0+w0/2)+Math.floor(y0+h0/2)*W];return nests.some(n=>n.state!=='dead'&&(roomAt(n.fx,n.fy)===r||n.cells&&n.cells.includes(cl)))},/* never in a room with a live crack (a swarm room) or the boss's */
+    rs=L1R.filter(r=>r!==home&&r.id!=='great'&&r.id!=='hub'&&!swarmRoom(r)).map(r=>{const cx=Math.floor(r.x+r.w/2),cy=Math.floor(r.y+r.h/2);let best=null,bd=1e9;
     for(let tr=0;tr<60;tr++){const x=r.x+1+Math.floor(Math.random()*(r.w-2)),y=r.y+1+Math.floor(Math.random()*(r.h-2)),k=x+y*W;if(!r.has(x,y)||isSolid(x,y)||furn[k]||(lvl&&lvl[k])||f[k]>=1e9)continue;const d=Math.abs(f[k]-22);if(d<bd){bd=d;best=[x+.5,y+.5,f[k]]}}return best}).filter(Boolean).sort((a,b)=>Math.abs(a[2]-22)-Math.abs(b[2]-22));
   const kinds=['wheel','wheel','frame'];kinds.forEach((p,i)=>{const s=rs[i]||rs[0]||[c.x+2+i,c.y+2];const d={x:s[0],y:s[1],kind:'part',part:p,v:1,life:1e9,mat:1,ph:0};
     if(i!==1){d.web=1;const tx=Math.floor(s[0]),ty=Math.floor(s[1]);for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=tx+a+(ty+b)*W,dd=Math.hypot(a,b);if(dd>2.2||isSolid(tx+a,ty+b))continue;webT[k]=Math.max(webT[k],Math.min(1,1.3-dd/2.2));webB[k]=0}}
@@ -3999,14 +4000,6 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     ctx.save();if(n.flash>0)ctx.globalAlpha=.6;
     if(n.kind==='mound'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+3,y+TS*.35,TS*.6,TS*.2,0,0,6.283);ctx.fill();ctx.fillStyle=n.flash>0?'#fff':'#3a2c22';ctx.beginPath();ctx.ellipse(x,y,TS*.62,TS*.5,0,0,6.283);ctx.fill();
       ctx.fillStyle=c;ctx.globalAlpha=.55+pu*.3;ctx.beginPath();ctx.ellipse(x-TS*.12,y-TS*.12,TS*.4,TS*.28,0,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#120c08';for(const[a,b,r]of[[-.25,0,.11],[.18,-.12,.09],[.12,.2,.1],[-.05,-.28,.07]]){ctx.beginPath();ctx.arc(x+a*TS,y+b*TS,r*TS,0,6.283);ctx.fill()}}
-    else{const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(10,6,4,${al})`;ctx.lineWidth=Math.max(1.5,TS*.07);ctx.beginPath();ctx.moveTo(cx-sz*.5,cy-sz*.2);ctx.lineTo(cx-sz*.15,cy+sz*.05);ctx.lineTo(cx+sz*.05,cy-sz*.15);ctx.lineTo(cx+sz*.5,cy+sz*.18);ctx.moveTo(cx-sz*.15,cy+sz*.05);ctx.lineTo(cx-sz*.05,cy+sz*.4);ctx.stroke()};
-      const cx=n.kind==='wall'?x:X(n.fx),cy=n.kind==='wall'?y:Y(n.fy);
-      if(n.seen&&n.brew>0){const k=1-n.brew/BREW;ctx.strokeStyle=`rgba(10,6,4,${.6+k*.4})`;ctx.lineWidth=Math.max(2,TS*.09);ctx.beginPath();for(let q=0;q<7;q++){const a=q*.9+n.fx,L=TS*(.8+k*2.6)*(.6+((q*37)%5)/8);ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*L*.5+Math.sin(t*30)*k*2,cy+Math.sin(a)*L*.5);ctx.lineTo(cx+Math.cos(a+.3)*L,cy+Math.sin(a+.3)*L)}ctx.stroke();ctx.fillStyle=`rgba(255,80,40,${.15+k*.35*(.5+.5*Math.sin(t*12))})`;ctx.beginPath();ctx.ellipse(cx,cy,TS*(.5+k*1.2),TS*(.25+k*.6),0,0,6.283);ctx.fill()}
-      {const op=n.wakeAt!=null?clamp((t-n.wakeAt)/1.3,0,1):0,e=n.seen?1-Math.pow(1-op,3):0,sc2=.38+.62*e,jit=n.seen&&op<1?rnd(-1,1)*TS*.06:0;ctx.save();ctx.translate(cx+jit,cy);ctx.scale(sc2,sc2*(.8+.2*e));ctx.translate(-cx,-cy);
-      if(!n.seen&&n.state==='dormant'){ctx.fillStyle='#020104';ctx.beginPath();ctx.moveTo(cx-TS*1.6,cy+TS*.1);ctx.lineTo(cx-TS*.3,cy-TS*.15);ctx.lineTo(cx+TS*1.5,cy-TS*.1);ctx.lineTo(cx+TS*.1,cy+TS*.2);ctx.closePath();ctx.fill();crack(cx,cy,TS*2.4,.7)}
-      if(n.seen){ctx.fillStyle='#020104';ctx.beginPath();ctx.moveTo(cx-TS*1.6,cy+TS*.1);ctx.lineTo(cx-TS*.9,cy-TS*.35);ctx.lineTo(cx-TS*.3,cy-TS*.15);ctx.lineTo(cx+TS*.4,cy-TS*.5);ctx.lineTo(cx+TS*1.5,cy-TS*.1);ctx.lineTo(cx+TS*.8,cy+TS*.3);ctx.lineTo(cx+TS*.1,cy+TS*.2);ctx.lineTo(cx-TS*.7,cy+TS*.45);ctx.closePath();ctx.fill();crack(cx-TS*1.2,cy,TS*1.6,.9);crack(cx+TS*1.1,cy+TS*.1,TS*1.5,.9);crack(cx,cy-TS*.5,TS*1.2,.7);
-        ctx.fillStyle='#ff4a9a';for(const e of[-1.1,-.6,-.2,.3,.7,1.1])if(Math.sin(t*3+e*20)>-.4){ctx.fillRect(Math.round(cx+e*TS),Math.round(cy+Math.sin(e*9)*TS*.15),Math.max(1,PIXS()),Math.max(1,PIXS()))}
-        if(n.kind==='wall'){ctx.fillStyle=c;ctx.globalAlpha=.5;ctx.fillRect(X(n.fx)-TS*.08,Y(n.fy)-TS*.5,TS*.16,TS*.3*(1+Math.sin(t*2)*.3));ctx.globalAlpha=1}}ctx.restore()}}
     ctx.restore();
     if(false){const bw=TS*1.5,bx=X(n.fx)-bw/2,by=Y(n.fy)-TS*1.1;ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(bx,by,bw,6);ctx.fillStyle=c;ctx.fillRect(bx,by,bw*Math.max(0,n.hp/n.max),6)}}
   modDraw();// the streak mods' fire: trail, waves, bombs in the air
@@ -4284,8 +4277,20 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
   drawLights(i0,i1,j0,j1,vis);
   drawGlints(vis);
   ctx.save();ctx.translate(shx,shy);drawWaterGlint(i0,i1,j0,j1);drawPitDark(i0,i1,j0,j1);
+  /* the cracks: drawn after the light layer, so they stay pure black (no torch warmth or haze on them) and their eyes red. The player's lit copy still draws over them */
+  for(const n of nests){if(n.covered||n.kind==='mound'||n.state==='dead'||!vis(n.tx,n.ty,2))continue;const x=X(n.tx+.5),y=Y(n.ty+.5),c=n.th.col;ctx.save();if(n.flash>0)ctx.globalAlpha=.6;
+const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Math.max(1.5,TS*.07);ctx.beginPath();ctx.moveTo(cx-sz*.5,cy-sz*.2);ctx.lineTo(cx-sz*.15,cy+sz*.05);ctx.lineTo(cx+sz*.05,cy-sz*.15);ctx.lineTo(cx+sz*.5,cy+sz*.18);ctx.moveTo(cx-sz*.15,cy+sz*.05);ctx.lineTo(cx-sz*.05,cy+sz*.4);ctx.stroke()};
+      const cx=n.kind==='wall'?x:X(n.fx),cy=n.kind==='wall'?y:Y(n.fy);
+      if(n.seen&&n.brew>0){const k=1-n.brew/BREW;ctx.strokeStyle=`rgba(0,0,0,${.6+k*.4})`;ctx.lineWidth=Math.max(2,TS*.09);ctx.beginPath();for(let q=0;q<7;q++){const a=q*.9+n.fx,L=TS*(.8+k*2.6)*(.6+((q*37)%5)/8);ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*L*.5+Math.sin(t*30)*k*2,cy+Math.sin(a)*L*.5);ctx.lineTo(cx+Math.cos(a+.3)*L,cy+Math.sin(a+.3)*L)}ctx.stroke()}
+      {const op=n.wakeAt!=null?clamp((t-n.wakeAt)/1.3,0,1):0,e=n.seen?1-Math.pow(1-op,3):0,sc2=.38+.62*e,jit=n.seen&&op<1?rnd(-1,1)*TS*.06:0;ctx.save();ctx.translate(cx+jit,cy);ctx.scale(sc2,sc2*(.8+.2*e));ctx.translate(-cx,-cy);
+      if(!n.seen&&n.state==='dormant'){ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(cx-TS*1.6,cy+TS*.1);ctx.lineTo(cx-TS*.3,cy-TS*.15);ctx.lineTo(cx+TS*1.5,cy-TS*.1);ctx.lineTo(cx+TS*.1,cy+TS*.2);ctx.closePath();ctx.fill();crack(cx,cy,TS*2.4,.7)}
+      if(n.seen){ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(cx-TS*1.6,cy+TS*.1);ctx.lineTo(cx-TS*.9,cy-TS*.35);ctx.lineTo(cx-TS*.3,cy-TS*.15);ctx.lineTo(cx+TS*.4,cy-TS*.5);ctx.lineTo(cx+TS*1.5,cy-TS*.1);ctx.lineTo(cx+TS*.8,cy+TS*.3);ctx.lineTo(cx+TS*.1,cy+TS*.2);ctx.lineTo(cx-TS*.7,cy+TS*.45);ctx.closePath();ctx.fill();crack(cx-TS*1.2,cy,TS*1.6,.9);crack(cx+TS*1.1,cy+TS*.1,TS*1.5,.9);crack(cx,cy-TS*.5,TS*1.2,.7);
+        {/* eyes in the dark of it: red pairs, each blinking on its own */const ps=Math.max(1,PIXS());ctx.fillStyle='#ff2216';for(const e of[-1.1,-.65,-.25,.2,.6,1.05]){const bl=Math.sin(t*(1.3+((e*7)%1+1)%1)+e*20);if(bl<-.55)continue;const ex=Math.round(cx+e*TS),ey=Math.round(cy+Math.sin(e*9)*TS*.13);ctx.fillRect(ex,ey,ps,ps);ctx.fillRect(ex+ps*2,ey,ps,ps)}}
+        if(n.kind==='wall'){ctx.fillStyle=c;ctx.globalAlpha=.5;ctx.fillRect(X(n.fx)-TS*.08,Y(n.fy)-TS*.5,TS*.16,TS*.3*(1+Math.sin(t*2)*.3));ctx.globalAlpha=1}}ctx.restore()}
+    ctx.restore()}
   // flame stream
   depthQueue([]);fjQueue();
+  /* indoors the fliers go in the wall pass at their own row (depth rule): over the wall behind them, under a wall in front of them */if(!CYM)for(const m of mites)if(m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)){const lv=Math.min(1,lightLv(m.x,m.y)*1.4);if(lv<.04)continue;draw.dq.push([depthRow(m.x,m.y),()=>{ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1},m.x,m.y])}
   for(const b of booms){const p=b.t/.8,r=TS*(.5+2.3*(1-Math.pow(1-Math.min(1,b.t/.35),3))),x=X(b.x),y=Y(b.y);ctx.save();ctx.globalCompositeOperation='lighter';
     const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,255,235,${Math.max(0,1-p*2.2)})`);g.addColorStop(.35,`rgba(255,200,80,${Math.max(0,.9-p*1.4)})`);g.addColorStop(.7,`rgba(255,90,20,${Math.max(0,.6-p)})`);g.addColorStop(1,'rgba(120,20,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.restore()}
   if(P.shield>0){const px=X(P.x),py=Y(P.y),RR=TS*1.5,u=Math.max(1,Math.round(TS/16)),fade=Math.min(1,P.shield/.5),blink=P.shield<Math.min(2.5,(P.shMax||12)*.3)&&Math.floor(t*8)%2;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -4337,8 +4342,8 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
         ctx.fillStyle=`rgba(255,${Math.round(170+60*(1-L0))},${Math.round(110+120*(1-L0))},${a})`;ctx.fillRect(Math.round(hx*dpr)/dpr,Math.round(hy*dpr)/dpr,pxs*w,pxs*w);
         if(L0>.6){ctx.fillStyle=`rgba(255,240,210,${a*.5})`;ctx.fillRect(Math.round((hx-uy*rr*.4)*dpr)/dpr,Math.round((hy+ux*rr*.4)*dpr)/dpr,pxs,pxs)}}}}
    ctx.restore()}
-  /* fliers: indoors here, outdoors after the wall pass so they read over the grass */const drawFliers=()=>{
-  for(const m of mites)if(m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)){const lv=Math.min(1,Math.max(CYM?.45:0,lightLv(m.x,m.y)*1.4));if(lv<.04)continue;ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1}
+  /* fliers: outdoors after the wall pass so they read over the grass (indoors they are queued by row, see depthQueue) */const drawFliers=()=>{
+  if(CYM)for(const m of mites)if(m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)){const lv=Math.min(1,Math.max(.45,lightLv(m.x,m.y)*1.4));if(lv<.04)continue;ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1}
   for(const r of rainbows){if(!vis(r.x,r.y))continue;const x=X(r.x),y=Y(r.y),s=TS*.24,hue=(t*160+r.ph*60)%360,fl=Math.abs(Math.sin(t*30+r.ph)),fade=Math.min(1,r.life/2);ctx.save();ctx.globalAlpha=fade;ctx.translate(x,y);ctx.rotate(r.h);
     ctx.shadowColor=`hsl(${hue},100%,70%)`;ctx.shadowBlur=16;for(const sg of[-1,1]){ctx.fillStyle=`hsla(${(hue+sg*60+360)%360},95%,70%,.75)`;ctx.beginPath();ctx.ellipse(-s*.2,sg*s*(.5+.4*fl),s*1,s*(.3+.4*fl),sg*.5,0,6.283);ctx.fill()}
     const g=ctx.createLinearGradient(-s,0,s,0);g.addColorStop(0,`hsl(${hue},95%,65%)`);g.addColorStop(.5,`hsl(${(hue+120)%360},95%,65%)`);g.addColorStop(1,`hsl(${(hue+240)%360},95%,65%)`);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,s,s*.55,0,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s*.7,0,s*.22,0,6.283);ctx.fill();ctx.restore()}};if(!CYM)drawFliers();
@@ -4990,16 +4995,22 @@ function cocoonRooms(){COCR={};for(const w in COC_ROOM){const r=L1R.find(q=>q.id
     nearDoor=(x,y)=>doors.some(d=>{const dx=d.horiz?d.x+d.w/2:d.x+.5,dy=d.horiz?d.y+.5:d.y+d.w/2;return Math.hypot(dx-x-.5,dy-y-.5)<d.w/2+1.6}),
     ok=(x,y)=>r.has(x,y)&&!isSolid(x,y)&&!furn[x+y*W]&&!(lvl&&lvl[x+y*W])&&!nearDoor(x,y)&&!hearths.some(h=>Math.abs(h.x-x-.5)<2.5&&Math.abs(h.y-y-.5)<2.5);
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){if(!r.has(x,y)||isSolid(x,y))continue;const k=x+y*W,e=Math.min(x-rx,rx+rw-1-x,y-ry,ry+rh-1-y);mold[k]=Math.max(mold[k],Math.min(.85,.62-e*.07+hs(x,y)*.15));spore[k]=Math.max(spore[k],.05)}
-  // the row against the north wall: every other tile, the middle one left empty for you
-  const row=[];for(let x=rx;x<rx+rw;x++){const y=ry;if(ok(x,y)&&solid[x+(y-1)*W]===1)row.push(x)}const mid=row.length?row.reduce((b,x)=>Math.abs(x-(rx+rw/2-.5))<Math.abs(b-(rx+rw/2-.5))?x:b,row[0]):rx+Math.floor(rw/2);
-  const coc=[],put=(x,y,fx)=>{coc.push([x,y]);bones.push({x:x+.5,y:y+1,p:'cocoon',fx,web:1,k:x+y*W,sd:0,coc:1});
-    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b,d=Math.hypot(a,b*1.3);if(!r.has(xx,yy)||isSolid(xx,yy))continue;const kk=xx+yy*W;webT[kk]=Math.max(webT[kk],Math.min(1,1.15-d*.45))}};
-  for(const x of row)if(Math.abs(x-mid)>=1.5&&hs(x,ry+7)<.8)put(x,ry,hs(x,ry)<.5?-1:1);
-  // and a few hung against the side walls, every other row down from the corner (as the corner webs hold theirs)
-  for(let y=ry+2;y<ry+rh-2;y+=2)for(const[x,sd]of[[rx,-1],[rx+rw-1,1]])if(ok(x,y)&&solid[x+sd+y*W]===1&&hs(x,y)<.75)put(x,y,-sd);
+  // the dead: a heap in the north corner away from the doors, a smaller heap by the far side wall, and a ragged line of them standing against the rest of
+  // the north wall, propped and leaning; you wake wrapped in that line, one of them
+  const row=[];for(let x=rx;x<rx+rw;x++){const y=ry;if(ok(x,y)&&solid[x+(y-1)*W]===1)row.push(x)}const inRow=x=>row.includes(x),
+    ends=[rx+2,rx+rw-3].filter(c=>[-2,-1,0,1,2].every(a=>inRow(c+a))),px0=ends.length?ends[ends.length>1&&hs(rx,ry)<.5?1:0]:null,fl=px0!=null&&px0>=rx+rw/2?-1:1,
+    J=(q,s2)=>Math.round((hs(rx+q,ry+s2)-.5)*3),silk=(x,y,a)=>{if(!r.has(x,y)||isSolid(x,y))return;const k=x+y*W;webT[k]=Math.max(webT[k],a)},
+    mk=(L,s2)=>L.map(([dx,dy,z,k,f,l],q)=>[dx*fl+J(q,s2),dy+J(q+20,s2)*.5,z,k,f*fl,l*fl]);
+  const piles=[],ups=[];
+  if(px0!=null){piles.push({x:px0+.5,y:ry,items:mk(COC_HEAP,1)});for(let b=0;b<2;b++)for(let a=-2;a<=2;a++)silk(px0+a,ry+b,Math.min(1,1.1-Math.abs(a)*.18-b*.3))}
+  {let last=-99;const x0=px0!=null?px0+fl*3:(fl>0?rx:rx+rw-1);for(let x=x0;x>=rx&&x<rx+rw;x+=fl){if(!inRow(x))continue;const g=Math.abs(x-last),need=hs(x,ry+3)<.6?1:2;if(g>=need){ups.push(x);last=x}}}
+  const wi=Math.min(ups.length-1,1),wx=ups.length?ups.splice(Math.max(0,wi),1)[0]:Math.round(rx+rw/2-.5);// your place in the line
+  const upr=ups.map((x,q)=>{silk(x,ry,.9);silk(x,ry+1,.4);return{x:x+.5+(hs(x,ry+5)-.5)*.5,y:ry+1-hs(x,ry+8)*.2,f:hs(x,ry+6)<.5?-1:1,l:(hs(x,ry+7)-.5)*.34}});
+  {const sx=fl>0?rx+rw-3:rx+2,sy=ry+Math.max(3,Math.round(rh*.6));if([-1,0,1].every(a=>ok(sx+a,sy))){piles.push({x:sx+.5,y:sy,items:mk(COC_HEAP2,2).map(e=>[-e[0],e[1],e[2],e[3],-e[4],-e[5]])});for(let a=-2;a<=2;a++)silk(sx+a,sy,Math.min(1,1-Math.abs(a)*.2))}}
+  for(const pl of piles)bones=bones.filter(b=>!(Math.abs(b.x-pl.x)<2.8&&b.y>pl.y-.2&&b.y<pl.y+2.4));// nothing else lies where a heap is (it would show through it)
+  COCR[w]={id:r.id,wake:[wx+.5,ry+.8],n:upr.length+piles.reduce((n,p)=>n+p.items.length,0),piles,ups:upr};silk(wx,ry,.6);
   // silk in the corners and down the side walls
-  for(const[cx,cy]of[[rx,ry],[rx+rw-1,ry],[rx,ry+rh-1],[rx+rw-1,ry+rh-1]])for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=cx+a,y=cy+b,d=Math.hypot(a,b);if(d>2.3||!r.has(x,y)||isSolid(x,y)||nearDoor(x,y))continue;const k=x+y*W;webT[k]=Math.max(webT[k],Math.min(1,1.1-d/2.3))}
-  COCR[w]={id:r.id,wake:[mid+.5,ry+.8],n:coc.length};{const k=mid+ry*W;webT[k]=Math.max(webT[k],.6)}}}
+  for(const[cx,cy]of[[rx,ry],[rx+rw-1,ry],[rx,ry+rh-1],[rx+rw-1,ry+rh-1]])for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=cx+a,y=cy+b,d=Math.hypot(a,b);if(d>2.3||!r.has(x,y)||isSolid(x,y)||nearDoor(x,y))continue;const k=x+y*W;webT[k]=Math.max(webT[k],Math.min(1,1.1-d/2.3))}}}
 function placeWebVictims(){WEB.str=null;WEB.had=null;webWall=new Uint8Array(N);WEB.walls=[];
   if(!BOSSM){const cr=[];for(let k=0;k<N;k++){const i=k%W,j=(k/W)|0;if(Math.hypot(i-SX,j-SY)<12||nests.some(n=>Math.hypot(n.fx-i,n.fy-j)<6)||(L1M&&lvl&&lvl[k]))continue;const t=webCross(i,j);if(t&&t[0]===k&&!cr.some(c=>Math.hypot(c.x-i,c.y-j)<10))cr.push({x:i,y:j,t})}
     for(let q=0,n=1+Math.floor(Math.random()*2);q<n&&cr.length;q++)makeWebWall(cr.splice(Math.floor(Math.random()*cr.length),1)[0].t)}
@@ -5030,8 +5041,35 @@ function drawCocoon(cx,cy,u,fx,alive,ph){const P2=(a,c,w,h,col)=>{ctx.fillStyle=
   else if(alive){P2(-2,-23,5,1,'#4a3020');P2(-2,-22,5,3,'#d8a888');P2(-2,-22,1,3,'#b88868');P2(-1,-21,1,1,'#241812');P2(1,-21,1,1,'#241812');P2(-1,-19,3,1,'#9a6a58');P2(-3,-21,1,3,'#8e8a84');P2(3,-21,1,3,'#8e8a84')}
   else{P2(-1,-21,2,1,'#3a3846');P2(1,-21,1,1,'#3a3846');P2(-1,-20,3,1,'#4a4652');P2(0,-19,1,1,'#3a3846')}}
 // the cocoon rooms' dead stand against the walls: drawn in the wall pass at their own row (depth rule), so the wall behind goes under them; you too, while wrapped
+// the cocoon rooms' heaps: [dx, dy, z, kind, facing, lean or slope], dx/dy art px from the heap's centre at its row's top edge, z px up the heap
+const COC_HEAP=[[-15,4,0,'up',1,.18],[14,3,0,'up',-1,-.14],[-9,8,0,'lie',1,.05],[9,9,0,'lie',-1,-.04],[0,13,0,'lie',-1,.03],[-17,14,0,'lie',1,.1],[-3,7,7,'lie',1,-.06],[8,8,6,'lie',-1,.1],[2,8,12,'lie',-1,0],[18,14,0,'up',-1,.32]],
+  COC_HEAP2=[[-7,6,0,'lie',1,.04],[7,8,0,'lie',-1,-.05],[0,6,6,'lie',-1,.02],[-14,10,0,'up',1,.25],[2,12,0,'lie',1,-.03]];
+// the wrapped dead in art px through R (lit by supDrawPiece like any prop): standing (lean shifts the rows sideways going up; face 2 = you, the mask showing
+// through the silk) or lying on its side, head toward f (the standing rows become columns, a little flattened by the view). Burnt: charred, bones showing.
+function cocUpArt(R,cx,cy,f,lean,face,burnt){const P2=(a,c,w,h,col)=>R(cx+(f>0?a:-a-w)-Math.round(c*(lean||0)),cy+c,w,h,col);
+  if(burnt){for(const[r,a,w]of COC_ROWS)if(r>-17)P2(a-3,r,w,1,r%3?'#221c26':'#2a2430');P2(-1,-16,4,3,'#767b93');P2(-1,-16,4,1,'#a2a7bf');P2(0,-15,1,1,'#2c2f42');P2(2,-15,1,1,'#2c2f42');P2(-3,-6,2,1,'#767b93');P2(2,-9,1,5,'#767b93');P2(-1,-11,3,1,'#767b93');return}
+  for(const[r,a,w]of COC_ROWS){P2(a-3,r,w,1,'#8e8a84');P2(a-3,r,1,1,'#aaa59c');P2(a-4+w,r,1,1,'#5c5966')}
+  for(const[r,a,w]of COC_ROWS)if((r+20)%4===0)P2(a-3,r,w,1,'#6e6a6c');else if((r+20)%4===1)P2(a-2,r,Math.max(1,w-3),1,'#7c7876');
+  if(face===2){P2(-2,-23,5,1,'#141626');P2(-2,-22,5,3,'#2a2e40');P2(-2,-22,1,3,'#1c1f2e');P2(-1,-21,1,1,'#5ff0c8');P2(1,-21,1,1,'#5ff0c8');P2(-1,-19,3,1,'#1a1c28');P2(-3,-21,1,3,'#8e8a84');P2(3,-21,1,3,'#8e8a84')}
+  else{P2(-1,-21,2,1,'#3a3846');P2(1,-21,1,1,'#3a3846');P2(-1,-20,3,1,'#4a4652');P2(0,-19,1,1,'#3a3846')}}
+function cocLieArt(R,cx,cy,f,sl,burnt){const P2=(a,c,w,h,col)=>R(cx+(f>0?a:-a-w),cy+c,w,h,col);
+  for(const[r,a,w]of COC_ROWS){const x=r+13,h=Math.max(2,Math.round(w*.72)),y=-h+Math.round(x*(sl||0));
+    if(burnt){P2(x,y+Math.ceil(h/2),1,Math.floor(h/2),r%3?'#221c26':'#2a2430');continue}
+    P2(x,y,1,h,'#8e8a84');P2(x,y,1,1,'#aaa59c');P2(x,y+h-1,1,1,'#5c5966');if((r+20)%4===0)P2(x,y+1,1,h-2,'#6e6a6c');else if((r+20)%4===1)P2(x,y+1,1,Math.max(1,h-3),'#7c7876')}
+  const y0=Math.round(-8*(sl||0));if(burnt){P2(-12,y0-3,4,3,'#767b93');P2(-12,y0-3,4,1,'#a2a7bf');P2(-11,y0-2,1,1,'#2c2f42');P2(-6,y0-1,10,1,'#767b93');P2(-3,y0-2,1,1,'#767b93')}
+  else{P2(-9,y0-5,1,1,'#3a3846');P2(-8,y0-4,1,1,'#4a4652');P2(-9,y0-3,1,1,'#3a3846')}}
+const COC_PILE_P={tx:0,ty:0,noSh:1,bx:[-38,-44,38,20],d:null},COC_UP_P={tx:0,ty:0,noSh:1,bx:[-10,-28,10,2],d:null};
+const cocShadow=(x,y,rx2,ry2,a)=>{const u=Math.max(1,Math.round(TS/16));ctx.fillStyle=`rgba(0,0,10,${a})`;ctx.beginPath();ctx.ellipse(Math.round(X(x)),Math.round(Y(y)),u*rx2,u*ry2,0,0,6.283);ctx.fill()};
+// a heap: one contact shadow, then back to front (lower and nearer first, the ones on top last), and a few strands of silk tying it down. A body whose silk
+// has burned away is charred.
+function drawCocoonPile(pl){cocShadow(pl.x,pl.y+.7,27,6,.4);const L=pl.items.slice().sort((a,b)=>(a[1]+a[2]*1.5)-(b[1]+b[2]*1.5)),k0=Math.floor(pl.x)+pl.y*W;
+  COC_PILE_P.d=R=>{for(const[dx,dy,z,k,f,l]of L){const burnt=webT[Math.floor(pl.x+dx/16)+pl.y*W]<=.05;if(k==='lie')cocLieArt(R,dx,dy-z,f,l,burnt);else cocUpArt(R,dx,dy-z,f,l,0,burnt)}
+    if(webT[k0]>.05)for(const[a,b,c2]of[[-20,-10,9],[-2,-13,14],[14,-8,8]])for(let q=0;q<c2;q++)R(a+Math.floor(q*.6),b+q,1,1,'rgba(200,196,186,.35)')};
+  supDrawPiece(COC_PILE_P,pl.x,pl.y)}
+function drawCocoonUp(x,y,f,lean,face,jit){cocShadow(x,y+.06,6,2,.35);const burnt=!face&&webT[Math.floor(x)+Math.floor(y-.05)*W]<=.05;COC_UP_P.d=R=>cocUpArt(R,jit||0,0,f,lean,face,burnt);supDrawPiece(COC_UP_P,x,y)}
 function drawCocoonRow(j,i0,i1){const rw=b=>Math.floor(b.y-.05)===j;drawBones((x,y,m)=>x>i0-m&&x<i1+1+m,true,b=>b.coc&&rw(b));
-  if(P.cocoon&&state==='play'&&rw(P)){const u=Math.max(1,Math.round(TS/16));drawCocoon(Math.round(X(P.x)),Math.round(Y(P.y))+u*3,u,1,2,P.cocoon.ph)}}
+  if(COCR)for(const w in COCR){const c=COCR[w];for(const pl of c.piles||[])if(pl.y===j&&pl.x>i0-4&&pl.x<i1+5)drawCocoonPile(pl);for(const q of c.ups||[])if(Math.floor(q.y-.05)===j&&q.x>i0-2&&q.x<i1+3)drawCocoonUp(q.x,q.y,q.f,q.l,0)}
+  if(P.cocoon&&state==='play'&&rw(P)){const s2=Math.sin(t*3+P.cocoon.ph),jt=s2>.6?Math.round(Math.sin(t*28+P.cocoon.ph)):0;drawCocoonUp(P.x,P.y+3/16,1,0,2,jt)}}
 function drawBones(vis,web,only){if(!bones||!bones.length)return;const u=Math.max(1,Math.round(TS/16)),BN='#767b93',BL='#a2a7bf',BD='#2c2f42',AK=new Set();for(const b of bones)if(b.p==='ash')AK.add(Math.floor(b.x)+Math.floor(b.y)*W);
   for(const b of bones){if(!!b.web!==!!web||!vis(b.x,b.y,2))continue;if(only?!only(b):b.coc)continue;const cx=Math.round(X(b.x)),cy=Math.round(Y(b.y)),P2=(a,c,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(cx+(b.fx>0?a:-a-w)*u,cy+c*u,w*u,h*u)};
     if(b.p==='cocoon'){if(webT[b.k]<=.05){const R2=COC_ROWS;for(const[r,a,w]of R2)if(r>-17)P2(a-3,r,w,1,r%3?'#221c26':'#2a2430');P2(-1,-16,4,3,BN);P2(-1,-16,4,1,BL);P2(0,-15,1,1,BD);P2(2,-15,1,1,BD);P2(-3,-6,2,1,BN);P2(2,-9,1,5,BN);P2(-1,-11,3,1,BN);continue}drawCocoon(cx,cy,u,b.fx,false,0);continue}
