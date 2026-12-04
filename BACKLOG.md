@@ -4,7 +4,7 @@ The design bible's Backlog section is the master list. This file tracks the work
 
 ## Supply cart and Level 1 economy (`#cart`)
 
-Level 1 is always played with the cart (`CARTM`); Explore, Boss test and Courtyard have neither the cart nor a station. The fixed supply station is retired everywhere (`SUP_GONE`). `#wipe` / `window.WIPEUP` clears the saved upgrades.
+Level 1 and the Courtyard test are played with the cart (`CARTM`); Explore and Boss test have neither the cart nor a station. In the Courtyard (no nests) loot-carrying thieves just vanish, and a bust drops the parts beside the wreck (no other rooms). The fixed supply station is retired everywhere (`SUP_GONE`). `#wipe` / `window.WIPEUP` clears the saved upgrades.
 
 Done
 - Pushable supply cart in place of the fixed station. It is iron (`CARTC`), so your flame can't set it alight:
