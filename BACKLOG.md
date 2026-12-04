@@ -78,7 +78,7 @@ Deviations from the brief (flagged)
 Open
 - Thief art is reused mites and moths. A dedicated thief look (pale, long-legged) would read better.
 - Wreck parts in rooms have simple art. Give them the light, rim and grime pass, and add them to the studio.
-- The cart has 8 facings and a turning circle (`CART_R`), and you are locked to its handles. Tight spots need a three-point turn (back up while steering). The bot backs off when jammed and parks where it stands if that fails.
+- The cart has 8 facings and turns on you, not on its wheels: you stay put and it swings round in front of you (a set turn rate, slower standing still); you are locked to its handles. It has no legs: set down, it tips onto its front edge, handles up, and lifts level when you take hold. The bot's pushing was written for the old turning circle and hasn't been rerun since (bot runs are paused).
 - The garden end card is a placeholder.
 - The spore gate has no haze art beyond the mold/spore field. Give it the stairwell-style pink haze.
 - Phone frame rate through the fourth zone: see the latest bench notes in the commit log.

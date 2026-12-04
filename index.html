@@ -2760,7 +2760,7 @@ function onBeat(){pulse=1;
 // Walk into its handles from behind to take hold; any action or a moment standing still lets go. Pushing is slower than walking.
 // Upgrades are permanent (localStorage bw_up); banked loot and cleared zones survive a death but not a reload (no save system yet).
 const SUP_GONE=true;/* the fixed supply station is retired: the iron cart replaced it */let CARTM=false,CART=null,UP={},cartMenuOn=false;
-const CART_SPEED=.7,CARRY=30,CART_DH=1.05,CART_R=1.1,CART_FOOT=.375,CART_REACH=.95,CART_STACK=5;
+const CART_SPEED=.7,CARRY=30,CART_DH=1.05,CART_FOOT=.375,CART_REACH=.95,CART_STACK=5;
 const CART_COST={armor:[[36,0],[75,5],[120,15]],flame:[[15,10],[30,20],[60,30]],cart:[30,15],bomb:3};let LOOTT={};const lt=(k,v)=>{LOOTT[k]=(LOOTT[k]||0)+v};
 const CDIR=[[1,0],[0,1],[-1,0],[0,-1]],UP0={armor:0,reach:0,width:0,dmg:0,cart:0,mask:0};
 function upLoad(){UP={...UP0};if(window.BOTWATCH)return;try{Object.assign(UP,JSON.parse(localStorage.getItem('bw_up')||'{}'))}catch(e){}if(/(^|[#&])wipe\b/.test(location.hash)||window.WIPEUP){UP={...UP0};upSave()}}
@@ -2799,27 +2799,31 @@ function cartInit(){upLoad();upApply();P.armor=P.amax;P.carry={c:0,s:0};charges=
   P.maskParts=0;P.key=false;P.part=null;P.deaths=0;deathT=0;{const f=document.getElementById('cartFade');if(f)f.style.opacity='0'}cartMenu(false);LOOTT={};matSpots();gateInit();bossSnap()}
 // any action lets go of the handles
 function cartLetGo(){const c=CART;if(!CARTM||!c||!c.held)return;c.held=false;c.relT=t+.7;c.a=c.d*Math.PI/4;c.v=0;c.idleT=0;sfx('thud')}
-// the player block calls this after he has moved (from px,py). Holding the cart he is locked to its handles, facing its way (8 facings, the cart's art);
-// it drives like a cart, not a turntable: it only turns while it rolls (turning circle CART_R), backs up slowly, and the rear swings the way you steer when backing
+// the player block calls this after he has moved (from px,py). Holding the cart he is locked to its handles, facing its way (8 facings, the cart's art).
+// It turns on you, not on its wheels: you stay put and the cart swings round in front of you (a set turn rate, slower standing still), backs up slowly
 const angW=d=>{while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;return d};
+/* where the cart stands from you, for facing d (the inverse of cartHand) */const cartStandOff=d=>{const[hx,hy]=cartHv(d),k=cartDH(d);return[hx*k,hy*k*(d&1?CART_SQ:1)+CART_FOOT]};
 function cartFollow(px,py,dt,ix,iy){const c=CART;if(!c||c.state!=='ok')return;if(c.d==null)c.d=c.f*2;const il=Math.hypot(ix,iy);
+  c.tilt=Math.max(0,Math.min(1,(c.tilt??1)+(c.held?-1:1)*dt*7));// lifted when held, tipped onto its front when set down
+  const pOk=(x,y)=>{for(const[ox,oy]of[[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]])if(isSolid(Math.floor(x+ox),Math.floor(y+oy)))return false;return true};
   if(!c.held){// take hold: walking into the handles from behind
     const[dx,dy]=cartHv(c.d),[hx,hy]=cartHand(c);
-    if(t>c.relT&&il>.3&&(ix*dx+iy*dy)/il>.7&&Math.hypot(P.x-hx,P.y-hy)<.6&&!burnHeld&&!(P.swordT>0)){c.held=true;c.idleT=0;c.v=0;c.a=c.d*Math.PI/4;sfx('step')}
+    if(t>c.relT&&il>.3&&(ix*dx+iy*dy)/il>.7&&Math.hypot(P.x-hx,P.y-hy)<.6&&!burnHeld&&!(P.swordT>0)){c.held=true;c.idleT=0;c.v=0;c.a=c.d*Math.PI/4;c.tx=null;sfx('step');if(pOk(hx,hy)){P.x=hx;P.y=hy}}
     else{// a parked cart is solid to you
       const[x0,y0,x1,y1]=cartBox(c.x,c.y,c.f),r=.28;if(P.x>x0-r&&P.x<x1+r&&P.y>y0-r&&P.y<y1+r){const o=[P.x-(x0-r),x1+r-P.x,P.y-(y0-r),y1+r-P.y],m=Math.min(...o);if(m===o[0])P.x=x0-r;else if(m===o[1])P.x=x1+r;else if(m===o[2])P.y=y0-r;else P.y=y1+r}
       return}}
   if(il<.1){c.idleT+=dt;if(c.idleT>.6){cartLetGo();return}}else c.idleT=0;
-  P.x=px;P.y=py;// your own step doesn't count: the cart moves you
-  const want=Math.atan2(iy,ix),dd=angW(want-c.a),rev=il>.1&&Math.abs(dd)>2.2,top=il>.1?Math.min(1,il)*4.6*(1-(P.st||0)*.65)*cartSpdMul():0;
-  c.v=(c.v||0)+((rev?-top*.45:top*(Math.abs(dd)>1.3?.55:1))-(c.v||0))*Math.min(1,dt*6);
-  const fw=c.v*dt,e=il>.1?(rev?angW(want-c.a-Math.PI):dd):0,da=Math.abs(fw)/CART_R*Math.max(-1,Math.min(1,e/.45));
+  P.x=px;P.y=py;// your own step doesn't count: you walk the cart
+  const want=Math.atan2(iy,ix),dd=angW(want-c.a),rev=il>.1&&Math.abs(dd)>2.2,tgt=rev?want+Math.PI:want,err=il>.1?angW(tgt-c.a):0,
+    top=il>.1?Math.min(1,il)*4.6*(1-(P.st||0)*.65)*cartSpdMul():0,turn=Math.abs(err)>.5;
+  c.v=(c.v||0)+((rev?-top*.45:top*(turn?.35:1))-(c.v||0))*Math.min(1,dt*6);
+  const rate=Math.abs(c.v)>.3?3.2:2,da=Math.max(-rate*dt,Math.min(rate*dt,err));
   const dOf=aa=>Math.abs(angW(aa-c.d*Math.PI/4))>Math.PI/8+.12?cartD8(aa):c.d;// the art turns a little late, so it doesn't flicker between two facings
-  const pOk=(x,y)=>{for(const[ox,oy]of[[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]])if(isSolid(Math.floor(x+ox),Math.floor(y+oy)))return false;return true};
-  const tryM=(na,f2)=>{const d=dOf(na),f=cartFof(d),ma=c.a+(na-c.a)/2,nx=c.x+Math.cos(ma)*f2,ny=c.y+Math.sin(ma)*f2,[hx,hy]=cartHand({x:nx,y:ny,d});if(!cartFits(nx,ny,f)||!pOk(hx,hy))return false;c.roll+=Math.abs(f2);c.a=na;c.d=d;c.f=f;c.x=nx;c.y=ny;return true};
-  if(!tryM(c.a+da,fw)&&!tryM(c.a,fw))c.v*=.3;
-  // you follow the handles; on a change of facing you step round to them over a moment
-  const[hx,hy]=cartHand(c),k=Math.min(1,dt*16),qx=P.x+(hx-P.x)*k,qy=P.y+(hy-P.y)*k;if(pOk(qx,qy)){P.x=qx;P.y=qy}
+  const tryM=(na,mv)=>{const d=dOf(na),f=cartFof(d),nx=P.x+Math.cos(na)*mv,ny=P.y+Math.sin(na)*mv,o=cartStandOff(d),cx=nx+o[0],cy=ny+o[1];if(!pOk(nx,ny)||!cartFits(cx,cy,f))return false;
+    c.roll+=Math.abs(mv);c.a=na;c.d=d;c.f=f;P.x=nx;P.y=ny;c.tx=cx;c.ty=cy;return true};
+  const fw=c.v*dt;if(!tryM(c.a+da,fw)&&!tryM(c.a,fw)&&!tryM(c.a+da,0)){c.v*=.3;tryM(c.a,0)}
+  // the cart swings round to where it stands from you
+  if(c.tx!=null){const k=Math.min(1,dt*16);c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k}
   P.vx=Math.cos(c.a)*c.v;P.vy=Math.sin(c.a)*c.v}
 function cartSpdMul(){let m=1;if(CARTM){if(CART&&CART.held)m*=CART_SPEED;if(P.part)m*=CART_SPEED;const o=carryN()-CARRY;if(o>0)m*=Math.max(.6,1-o*.015)}return m}
 // at the cart: tanks and armor refill, free
@@ -2884,16 +2888,17 @@ const cartLine=(R,a,b,c,w,h)=>{const n=Math.max(1,Math.round(Math.max(Math.abs(b
   if(!(dt>0)||c.state!=='ok')return;const w=cartLampW(c),h=Math.min(dt,.05);if(!c.lp){c.lp=w;c.lv=[0,0];c.sw=0;c.sy=0;c.swv=0;c.syv=0}
   const v=[(w[0]-c.lp[0])/dt,(w[1]-c.lp[1])/dt],A=k=>Math.max(-30,Math.min(30,(v[k]-c.lv[k])/dt));const ax=A(0),ay=A(1);c.lp=w;c.lv=v;
   c.swv+=(-38*c.sw-2.6*c.swv-ax*2.2)*h;c.sw=Math.max(-.75,Math.min(.75,c.sw+c.swv*h));c.syv+=(-38*c.sy-2.6*c.syv-ay*2.2)*h;c.sy=Math.max(-.75,Math.min(.75,c.sy+c.syv*h))}
-function cartLampW(c){const d=c.d??c.f*2,[hx,hy]=cartHv(d),k=.42;return[c.x+hx*k,c.y+hy*k*(d&1?CART_SQ:1)-1.06]}
+function cartLampW(c){const d=c.d??c.f*2,[hx,hy]=cartHv(d),k=.42;return[c.x+hx*k,c.y+hy*k*(d&1?CART_SQ:1)-1.06+(c.tilt??1)*.2]}
 function cartLamp(R,x,y,d,sw,sy){// an iron hook post at the front of the lid; the lantern hangs from the hook on a short chain and swings
   const C=CARTC,[hx,hy]=cartHv(d||0),sq=(d||0)&1?CART_SQ:1;x=Math.round(x);y=Math.round(y);const top=y-9,tx=Math.round(x+hx*3),ty=Math.round(top+hy*3*sq),a=sw||0,b=sy||0,lx=Math.round(tx+Math.sin(a)*3),ly=Math.round(ty+1+Math.cos(a)*Math.cos(b)*3+Math.sin(b)*2),toward=hy*sq>.3;
   const post=()=>{R(x-1,y-1,3,1,C.IRON);R(x,top,1,9,C.FR);R(x,top,1,4,C.BR);cartLine(R,[x,top],[tx,ty],C.BR);R(tx,ty,1,2,C.IRONL);R(x,top,1,1,C.IRONL)},
     lamp=()=>{cartLine(R,[tx,ty+1],[lx,ly-1],'#1c1d22');R(lx-1,ly-1,3,1,C.BR);R(lx-1,ly,3,4,'#1c1d22');R(lx,ly,1,3,'#e0a050');R(lx,ly+1,1,1,'#ffd890');R(lx-1,ly+4,3,1,C.IRON)};
   if(toward){post();lamp()}else{lamp();post()}cartArt.lamp=[lx,ly+2]}
-function cartHandles(R,d,ox,oy,which,Lb,hw){const C=CARTC,[hx,hy]=cartHv(d),sx=-hy,sy=hx,GD=cartGD(d),sq=d&1?CART_SQ:1;
-  for(const sg of[-1,1]){const near=sg*sy>.01;if(which==='near'&&!near||which==='far'&&near)continue;const far=sg*sy<-.01,b=[ox-hx*Lb+sx*sg*hw,oy+(-hy*Lb+sy*sg*hw)*sq-9],g=[ox-hx*GD+sx*sg*3.5,oy+(-hy*GD+sy*sg*3.5)*sq-11];
+function cartHandles(R,d,ox,oy,which,Lb,hw,T){T=T||0;const C=CARTC,[hx,hy]=cartHv(d),sx=-hy,sy=hx,GD=cartGD(d),sq=d&1?CART_SQ:1;
+  for(const sg of[-1,1]){const near=sg*sy>.01;if(which==='near'&&!near||which==='far'&&near)continue;const far=sg*sy<-.01,b=[ox-hx*Lb+sx*sg*hw,oy+(-hy*Lb+sy*sg*hw)*sq-9-T*Lb],g=[ox-hx*GD+sx*sg*3.5,oy+(-hy*GD+sy*sg*3.5)*sq-11-T*GD];
     cartLine(R,b,g,far?'#1d1e24':C.FR,1,2);cartLine(R,b,g,far?'#2e3038':C.TOPL,1,1);R(Math.round(g[0])-1,Math.round(g[1])-1,2,3,'#1e1f25')}}
-function cartArt(R,f,part,o){const C=CARTC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bust;
+function cartArt(R0,f,part,o){// o.tl: 0 held level .. 1 set down, its front edge on the floor, the handles up (it tips on its axle)
+  let shear=null,hcl=true;const T=(o.tl||0)*.5,R=(a,b,w,h,c)=>{if(cartIsSh(c)){if(cartArt.shOnly)R0(a,b,w,h,c);return}if(cartArt.shOnly)return;if(shear&&T)shear(a,b,w,h,c);else R0(a,b,w,h,c)};const C=CARTC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bust;
   const S=(dx,dy)=>(a,b,w,h,c)=>R(a+dx,b+dy,w,h,c);
   const grime=(a,b,w,h)=>{R(a,b+h-2,w,2,'rgba(8,6,4,.35)');R(a,b+h-1,w,1,'rgba(8,6,4,.3)');for(let q=a+2;q<a+w-1;q+=5)R(q,b+((q*7)%3),1,1,'rgba(0,0,0,.35)')};
   const wheel=(R2,cx,cy,r,side)=>{// a spoked wheel: iron tyre, wooden felloe, spokes turning with the distance pushed
@@ -2907,13 +2912,13 @@ function cartArt(R,f,part,o){const C=CARTC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bus
     if(can){const x=Math.floor(w/2)-6;R2(x,-8,4,8,'#8a5636');R2(x,-8,1,8,'#5a3420');R2(x+3,-8,1,8,'#5a3420');R2(x+1,-7,1,6,'#a86a42');R2(x+1,-9,2,1,C.IRON);R2(x,-3,4,1,'#7a6438');R2(x,-1,4,1,'#3a2214')}
     {const a=can?-2:0;pxOval(R2,a,-6,6,6,'#3a3e4a');R2(a,-4,6,1,'#1c1d22');R2(a+1,-6,4,1,'#5a5f70');R2(a+2,-2,2,1,'#5a3a28')}};
   if(part==='diag'){// turned 45 degrees: the same bed (18 x 11, sides 5..11 up), one wheel each side at the middle, legs at the back, handles behind
-    const d=f,[hx,hy]=cartHv(d),sx=-hy,sy=hx,L=9,Wd=5.5,z0=5,z1=11,zf=6,SQ=CART_SQ,G=(a,b,z)=>[hx*a+sx*b,(hy*a+sy*b)*SQ-(z||0)],box=z=>[G(L,Wd,z),G(L,-Wd,z),G(-L,-Wd,z),G(-L,Wd,z)],sN=sy>0?1:-1,hN=hy<0;
+    const d=f,[hx,hy]=cartHv(d),sx=-hy,sy=hx,L=9,Wd=5.5,z0=5,z1=11,zf=6,SQ=CART_SQ,G=(a,b,z)=>[hx*a+sx*b,(hy*a+sy*b)*SQ-(z||0)+T*a],G0=(a,b)=>[hx*a+sx*b,(hy*a+sy*b)*SQ],box=z=>[G(L,Wd,z),G(L,-Wd,z),G(-L,-Wd,z),G(-L,Wd,z)],sN=sy>0?1:-1,hN=hy<0;
     const wheel3=b=>{const r=5,ring=(rr,c)=>{const pts=[];for(let q=0;q<20;q++){const th=q/20*6.283;pts.push([sx*b+hx*rr*Math.cos(th),(sy*b+hy*rr*Math.cos(th))*SQ-z0-rr*Math.sin(th)])}cartPoly(R,pts,c)};ring(r+.5,'#1c1d24');ring(r-.5,C.FRD);ring(r-1.5,'#121318');
       const cx=sx*b,cy=sy*b*SQ-z0,sp=wh*3.2/r;for(let q=0;q<4;q++){const th=sp+q*Math.PI/4,ex=hx*(r-1.5)*Math.cos(th),ey=hy*SQ*(r-1.5)*Math.cos(th)-(r-1.5)*Math.sin(th);cartLine(R,[cx-ex,cy-ey],[cx+ex,cy+ey],C.FR)}R(Math.round(cx)-1,Math.round(cy)-1,2,2,C.IRON);R(Math.round(cx)-1,Math.round(cy)-1,1,1,C.IRONL)};
-    const leg=b=>{const[x,y]=G(-(L-1.5),b);R(Math.round(x),Math.round(y)-z0,1,z0,C.FRD);R(Math.round(x)-1,Math.round(y),3,1,'rgba(0,0,0,.35)')};
-    cartPoly(R,[G(L+1,Wd+1),G(L+1,-Wd-1),G(-L-1,-Wd-1),G(-L-1,Wd+1)],'rgba(0,0,0,.3)');// contact shadow
-    if(!hN)cartHandles(R,d,0,0,'both',L,4);
-    wheel3(-sN*(Wd+1.5));leg(-sN*(Wd-1));
+    
+    cartPoly(R,[G0(L+1,Wd+1),G0(L+1,-Wd-1),G0(-L-1,-Wd-1),G0(-L-1,Wd+1)],'rgba(0,0,1,.3)');// contact shadow
+    if(!hN)cartHandles(R,d,0,0,'both',L,4,T);
+    wheel3(-sN*(Wd+1.5));
     // the two near faces (their normals face us), then the rim along the far ones
     const faces=[[L,Wd,L,-Wd,hx,hy],[-L,-Wd,-L,Wd,-hx,-hy],[-L,Wd,L,Wd,sx,sy],[L,-Wd,-L,-Wd,-sx,-sy]];
     cartPoly(R,box(z1),C.TOP);for(const a of[-3.5,3.5]){cartLine(R,G(a,Wd,z1),G(a,-Wd,z1),C.SEAM);cartLine(R,G(a+.8,Wd,z1),G(a+.8,-Wd,z1),C.TOPL);for(const b of[Wd-1,1-Wd]){const p=G(a,b,z1);R(Math.round(p[0]),Math.round(p[1]),1,1,C.RIV)}}// the lid, strapped
@@ -2923,48 +2928,52 @@ function cartArt(R,f,part,o){const C=CARTC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bus
       if(arm){cartPoly(R,q(6,10),'#33364a');cartLine(R,G(a0,b0,10),G(a1,b1,10),'#5a5e72');cartLine(R,G(a0,b0,6),G(a1,b1,6),'#20222e')}}
     {const vis=faces.filter(f=>f[5]>0),near=vis.length===2?[vis[0][2],vis[0][3]]:null;// the corner the two faces we see share: its edge catches the light
      for(const f of vis)for(const[a,b]of[[f[0],f[1]],[f[2],f[3]]]){const sh=vis.length===2&&vis.some(g=>g!==f&&((g[0]===a&&g[1]===b)||(g[2]===a&&g[3]===b)));cartLine(R,G(a,b,z0),G(a,b,z1+.5),sh?C.BR:C.FRD)}}
-    wheel3(sN*(Wd+1.5));leg(sN*(Wd-1));
+    wheel3(sN*(Wd+1.5));
     {const p=G(L-2.5,0,z1);cartLamp(R,p[0],p[1],d,o.sw,o.sy)}
-    if(hN)cartHandles(R,d,0,0,'both',L,4);return}
+    if(hN)cartHandles(R,d,0,0,'both',L,4,T);return}
   if(bust){// wrecked: the bed on its side in the dirt, boards sprung, nothing left in it
-    R(-11,-1,22,2,'rgba(0,0,0,.4)');R(-10,-7,20,6,C.FR);R(-10,-7,20,1,C.BR);for(let q=-8;q<10;q+=4)R(q,-6,1,5,C.SEAM);R(-11,-9,4,8,C.FRD);R(6,-10,3,3,C.FR);R(-3,-9,2,2,C.FR);R(2,-2,7,1,C.SEAM);grime(-10,-7,20,6);return}
+    R(-11,-1,22,2,'rgba(0,0,1,.4)');R(-10,-7,20,6,C.FR);R(-10,-7,20,1,C.BR);for(let q=-8;q<10;q+=4)R(q,-6,1,5,C.SEAM);R(-11,-9,4,8,C.FRD);R(6,-10,3,3,C.FR);R(-3,-9,2,2,C.FR);R(2,-2,7,1,C.SEAM);grime(-10,-7,20,6);return}
   if(!(f&1)){// side on (pushed east; west is the mirror): bed 20 long, 10 deep, wheel in the middle, legs at the back, handles behind
-    const m=f===2?-1:1,M=(a,b,w,h,c)=>R(m>0?a:-a-w,b,w,h,c),Mm=(dx,dy)=>(a,b,w,h,c)=>M(a+dx,b+dy,w,h,c);
+    const m=f===2?-1:1,M=(a,b,w,h,c)=>R(m>0?a:-a-w,b,w,h,c),Mm=(dx,dy)=>(a,b,w,h,c)=>M(a+dx,b+dy,w,h,c),Mw=(dx,dy)=>(a,b,w,h,c)=>R0(m>0?a+dx:-a-dx-w,b+dy,w,h,c),
+      al=x=>(x-m)*m;shear=(a,b,w,h,c)=>{for(let i=0;i<w;i++)R0(a+i,b+Math.round(T*al(a+i+.5)),1,h,c)};// the axle is at x=m; each column drops by how far ahead of it it is
     if(part==='back'){// far side, 10 px further north
       cartHandles(R,f*2,0,5,'far',10,4.5);// far handle
-      M(-9,-5,1,5,'#1d1e24');M(-10,-1,3,1,'rgba(0,0,0,.35)');// far leg
-      wheel(Mm(0,0),1,-5,5,true);return}
+      wheel(Mw(0,0),1,-5,5,true);return}
     // the bed: inside, then the load, then the near side over them
     M(-10,-21,20,10,C.TOP);M(-10,-21,20,1,C.TOPL);for(const q of[-6,3]){M(q,-21,1,10,C.SEAM);M(q+1,-21,1,10,C.TOPL);M(q,-20,1,1,C.RIV);M(q,-13,1,1,C.RIV)}M(-4,-17,1,2,C.RUST);// the lid: a closed iron box, strapped
     M(-10,-11,20,6,C.FR);M(-10,-11,20,1,C.BR);M(-9,-8,18,1,C.SEAM);M(-10,-11,1,6,C.FRD);M(9,-11,1,6,C.FRD);M(-6,-11,1,6,C.SEAM);M(3,-11,1,6,C.SEAM);
     M(-10,-6,20,1,C.FRD);M(-10,-11,1,1,C.IRONL);M(9,-11,1,1,C.IRON);grime(-10,-11,20,6);for(const q of[-8,-4,1,5,8])M(q,-10,1,1,C.RIV);M(-2,-9,1,3,C.RUST);M(6,-8,1,1,C.RUST);
     if(arm){M(-9,-10,18,4,'#33364a');M(-9,-10,18,1,'#5a5e72');for(const q of[-8,-2,4,8])M(q,-9,1,1,'#7e84a0');M(-9,-7,18,1,'#20222e')}
     // near handle: from the back of the bed up and out behind, grip at the end
-    cartLamp(R,m*7,-16,f*2,o.sw,o.sy);
+    cartLamp(R0,m*7,-16+Math.round(T*al(m*7+.5)),f*2,o.sw,o.sy);
     cartHandles(R,f*2,0,-5,'near',10,4.5);
-    M(-9,-5,1,5,C.FRD);M(-10,-1,3,1,'rgba(0,0,0,.35)');// near leg, its shadow
-    R(-6,-1,13,2,'rgba(0,0,0,.4)');// contact shadow under the wheel and bed
-    wheel(Mm(0,0),1,-5,5,true);return}
+        R(-6,-1,13,2,'rgba(0,0,1,.4)');// contact shadow under the wheel and bed
+    wheel(Mw(0,0),1,-5,5,true);return}
   // end on: pushed south (handles north of the bed, toward you behind it) or north (handles south, toward you in front)
   const sN=f===3;// handles to the south
-  R(-7,-1,14,2,'rgba(0,0,0,.4)');
-  wheel(R,-8,-10,5,false);wheel(R,6,-10,5,false);
+  {const hs=sN?-1:1,al=b=>hs*(hcl?Math.max(-8,Math.min(8,b+17)):b+17),dy=b=>Math.round(T*al(b));// rows: the lid's depth runs along the cart, so its rows tip; the end faces move as one
+   shear=(a,b,w,h,c)=>{for(let j=0;j<h;j++){const y=b+j,d0=dy(y+.5),d1=dy(y+1.5);R0(a,y+d0,w,1+Math.max(0,d1-d0),c)}}}
+  const Hn=(...a)=>{hcl=false;cartHandles(R,...a);hcl=true};
+  R(-7,-1,14,2,'rgba(0,0,1,.4)');
+  wheel(R0,-8,-10,5,false);wheel(R0,6,-10,5,false);
   
   R(-6,-25,12,16,C.TOP);R(-6,-25,12,1,C.TOPL);for(const q of[-20,-14]){R(-6,q,12,1,C.SEAM);R(-6,q+1,12,1,C.TOPL);R(-5,q,1,1,C.RIV);R(4,q,1,1,C.RIV)}R(2,-18,2,1,C.RUST);// the lid, strapped
-  if(!sN)cartHandles(R,f*2,0,-7,'both',9,4.5);// handles reach back north from the top of the bed
-  R(-6,-9,12,6,C.FR);R(-6,-9,12,1,C.BR);R(-5,-6,10,1,C.SEAM);R(-6,-9,1,6,C.FRD);R(5,-9,1,6,C.FRD);R(-6,-4,12,1,C.FRD);grime(-6,-9,12,6);for(const q of[-5,-1,2,4])R(q,-8,1,1,C.RIV);R(-3,-7,1,2,C.RUST);if(sN)cartLamp(R,0,-23,f*2,o.sw,o.sy);
+  if(!sN)Hn(f*2,0,-7,'both',9,4.5);// handles reach back north from the top of the bed
+  R(-6,-9,12,6,C.FR);R(-6,-9,12,1,C.BR);R(-5,-6,10,1,C.SEAM);R(-6,-9,1,6,C.FRD);R(5,-9,1,6,C.FRD);R(-6,-4,12,1,C.FRD);grime(-6,-9,12,6);for(const q of[-5,-1,2,4])R(q,-8,1,1,C.RIV);R(-3,-7,1,2,C.RUST);if(sN)cartLamp(R0,0,-23+Math.round(T*-Math.max(-8,Math.min(8,-23+17+.5))),f*2,o.sw,o.sy);
   if(arm){R(-5,-8,10,4,'#33364a');R(-5,-8,10,1,'#5a5e72');R(-4,-7,1,1,'#7e84a0');R(3,-7,1,1,'#7e84a0')}
-  R(-5,-3,1,3,C.FRD);R(4,-3,1,3,C.FRD);if(!sN)cartLamp(R,0,-12,f*2,o.sw,o.sy);
-  if(sN)cartHandles(R,f*2,0,-9,'both',9,4.5)}// handles come toward you, down to your hands
+  if(!sN)cartLamp(R0,0,-12+Math.round(T*Math.max(-8,Math.min(8,-12+17+.5))),f*2,o.sw,o.sy);
+  if(sN)Hn(f*2,0,-9,'both',9,4.5)}// handles come toward you, down to your hands
 const CARTP={};function cartPiece(f,part,bust){const k=f+part+(bust?'b':'');if(CARTP[k])return CARTP[k];if(part==='diag')return CARTP[k]={tx:0,ty:0,noSh:1,prop:1,bx:[-20,-36,20,12],d:null,f,part};const ns=f&1,back=part==='back';
   const p={tx:0,ty:0,noSh:1,prop:1,bx:bust?[-12,-12,10,2]:ns?(back?[-9,-40,6,-14]:[-9,-40,8,4]):(back?[-23,-22,23,-9]:[-23,-34,23,2]),d:null,f,part,bust};return CARTP[k]=p}
 // where each piece stands (its base point) for the cart at (x,y) facing f
-function cartPieces(){const c=CART;if(!c)return[];const L=[];if(c.state==='ok'&&(c.d??0)&1){const p=cartPiece(c.d,'diag',false),o={roll:c.roll,arm:UP.cart||c.studioArm,sw:c.sw||0,sy:c.sy||0};p.d=R=>{cartArt.lamp=null;cartArt(R,c.d,'diag',o);p.lampAt=cartArt.lamp};p.lamp=1;L.push([p,c.x,c.y])}
-  else if(c.state==='ok'){const ns=c.f&1,o={roll:c.roll,arm:UP.cart||c.studioArm,sw:c.sw||0,sy:c.sy||0};
+function cartPieces(){const c=CART;if(!c)return[];const L=[];if(c.state==='ok'&&(c.d??0)&1){const p=cartPiece(c.d,'diag',false),o={roll:c.roll,arm:UP.cart||c.studioArm,sw:c.sw||0,sy:c.sy||0,tl:c.tilt??1};p.d=R=>{cartArt.lamp=null;cartArt(R,c.d,'diag',o);p.lampAt=cartArt.lamp};p.lamp=1;L.push([p,c.x,c.y])}
+  else if(c.state==='ok'){const ns=c.f&1,o={roll:c.roll,arm:UP.cart||c.studioArm,sw:c.sw||0,sy:c.sy||0,tl:c.tilt??1};
     for(const part of ns?['front']:['back','front']){const p=cartPiece(c.f,part,false),by=ns?c.y+(part==='back'?-.56:c.f===1?.44:.56):c.y+(part==='back'?-.3:.32);p.d=R=>{cartArt.lamp=null;cartArt(R,c.f,part,o);p.lampAt=cartArt.lamp};p.lamp=part==='front';L.push([p,c.x,by])}}
   else if(c.wreck){const p=cartPiece(0,'front',true);p.d=R=>cartArt(R,0,'front',{bust:1});L.push([p,c.wreck.x,c.wreck.y+.3])}
   return L}
-function drawCartRow(j){if(!CARTM)return;for(const[p,x,y]of cartPieces())if(Math.floor(y)===j){if(wallMain)ctx=wallMain;supDrawPiece(p,x,y-p.ty)}}
+const cartIsSh=c=>typeof c==='string'&&c.startsWith('rgba(0,0,1,');// the cart's floor shadows: drawn on the floor, not lit with the cart
+function cartShadow(p,x,y){const u=Math.max(1,Math.round(TS/16)),ax=Math.round(X(x+p.tx)),ay=Math.round(Y(y+p.ty)),lamp=cartArt.lamp,la=p.lampAt;cartArt.shOnly=1;try{p.d((a,b,w,h,c)=>{if(!cartIsSh(c))return;ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))})}finally{cartArt.shOnly=0;cartArt.lamp=lamp;p.lampAt=la}}
+function drawCartRow(j){if(!CARTM)return;for(const[p,x,y]of cartPieces())if(Math.floor(y)===j){if(wallMain)ctx=wallMain;cartShadow(p,x,y-p.ty);supDrawPiece(p,x,y-p.ty)}}
 function drawCartFront(){if(!CARTM)return;if(P.part){const sv=ctx.globalAlpha;drawMat({x:P.x,y:P.y-.55,kind:'part',part:P.part,ph:0});ctx.globalAlpha=sv}for(const[p,x,y]of cartPieces()){if(p.part==='back')continue;const ns=CART.f&1,hw=CART.f===4?1.3:ns?.9:1.6;if(y>P.y&&y-P.y<2.8&&Math.abs(x-P.x)<hw)supDrawPiece(p,x,y)}}
 // loot on the floor: dark until a light reaches it, then it glints
 function drawMat(d){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y=Math.round(Y(d.y)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,w*u,h*u)},lv=lightLv(d.x,d.y);
@@ -2983,7 +2992,7 @@ function drawMat(d){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y
 function cartHud(x,y){ctx.fillStyle='#8a8478';ctx.font='500 12px Inter,sans-serif';const n=carryN();ctx.fillText(`${P.carry.c} chitin · ${P.carry.s} salvage${n>CARRY?' · heavy':''}`,x,y)}
 // studio: the cart on the stage, facing the studio's angle (0 east, 90 south); Rolling turns the wheels, Wrecked shows the busted bed
 function cartStudio(x,y){CARTM=true;if(!P.carry)P.carry={c:0,s:0};CART={x,y,a:0,f:0,d:0,held:false,relT:1e9,idleT:0,state:'ok',bank:{c:0,s:0},roll:0,work:0,unatt:0,wreck:null,parts:[],studio:1}}
-function cartStudioPin(S){const c=CART;if(!c)return;const d=cartD8(S.ang*Math.PI/180);c.d=d;c.f=cartFof(d);c.a=d*Math.PI/4;c.x=S.cx;c.y=S.cy;c.relT=1e9;c.held=false;const b=S.anim==='bust';c.state=b?'busted':'ok';c.wreck=b?{x:S.cx,y:S.cy}:null;if(S.anim==='push'&&!S.pause)c.roll+=(S.dt||1/60)*2.4;c.studioArm=S.anim==='armor'}
+function cartStudioPin(S){const c=CART;if(!c)return;const d=cartD8(S.ang*Math.PI/180);c.d=d;c.f=cartFof(d);c.a=d*Math.PI/4;c.x=S.cx;c.y=S.cy;c.relT=1e9;c.held=false;const b=S.anim==='bust';c.state=b?'busted':'ok';c.wreck=b?{x:S.cx,y:S.cy}:null;if(S.anim==='push'&&!S.pause)c.roll+=(S.dt||1/60)*2.4;c.studioArm=S.anim==='armor';c.tilt=S.anim==='push'?0:1}
 // the swarm ramps by zones cleared, not by wing or time: the first zone you open is about a third of the old swarm, the fourth about triple it,
 // spread over more and bigger beats; the on-screen cap rises only a little
 const RAMP=[{b:6,k:.62,cap:120},{b:8,k:1.2,cap:170},{b:10,k:1.7,cap:210},{b:12,k:1.7,cap:250}];/* later zones grow mostly through more beats */
@@ -4021,8 +4030,8 @@ function lightVec(x,y){let vx=0,vy=0,I=0,r=0,g=0,b=0;const add=(lx,ly,q,c)=>{con
 // rimLight(cx,cy,z, x0,y0,wc,hc, paint, o): paint() draws the prop's shape (ctx is swapped to a buffer, same screen coords). Lays over the prop on ctx:
 //  cold blue (o.cold: wood/iron/cloth props, burnt off by flame warmth, as on the supply station), a dark silhouette when the light is behind it,
 //  and a one-pixel rim in the light's colour on the edges that face the light (strongest when backlit). Only where the player can see the prop.
-const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){o=o||{};if(x0>VW+TS||y0>VH+TS||x0+wc<-TS||y0+hc<-TS)return;if(!CYM&&lightLv(cx,cy)<.06)return;// in the dark it would not show
-  const[ux,uy,I,col,coh]=lightVec(cx,cy),w0=wallLight(cx,cy,z)[1]+Math.pow(Math.max(0,1-Math.hypot(LX-cx,LY-cy)/9.5),1.6)*.35,cold=o.cold?(o.cold===true?.6:o.cold)*Math.max(0,1-w0*4):0,back=Math.max(0,-uy),sil=o.flat?0:back*Math.min(1,I*2.2)*.85*(CYM?.3:1),rim=Math.min(1,I*1.3)*coh*(.55+.45*back)*(o.rk||1);
+const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){o=o||{};if(x0>VW+TS||y0>VH+TS||x0+wc<-TS||y0+hc<-TS)return;const lv=CYM?1:lightLv(cx,cy);if(lv<.06)return;const fade=Math.min(1,(lv-.06)/.12);// fade in past the cut-off so a flickering light can't pop it on and off// in the dark it would not show
+  const[ux,uy,I,col,coh]=lightVec(cx,cy),w0=wallLight(cx,cy,z)[1]+Math.pow(Math.max(0,1-Math.hypot(LX-cx,LY-cy)/9.5),1.6)*.35,cold=o.cold?(o.cold===true?.6:o.cold)*Math.max(0,1-w0*4)*fade:0,back=Math.max(0,-uy),sil=o.flat?0:back*Math.min(1,I*2.2)*.85*(CYM?.3:1)*fade,rim=Math.min(1,I*1.3)*coh*(.55+.45*back)*(o.rk||1)*fade;
   if(cold<.02&&sil<.02&&rim<.04)return;if(o.seen===false||(o.seen!==true&&!sightClr(P.x,P.y,cx,cy)))return;
   // scratch pair per size bucket (32px steps): copying a buffer drawn earlier in the frame costs its whole size, so keep it close to the prop's
   x0=Math.floor(x0);y0=Math.floor(y0);const w=Math.ceil((wc+2)*dpr),h=Math.ceil((hc+2)*dpr),bk=(Math.ceil(w/32)*32)+'x'+(Math.ceil(h/32)*32);let RB=RIMB[bk];if(!RB){RB=RIMB[bk]={};for(const n of'ab'){const c=RB[n]=document.createElement('canvas');c.width=Math.ceil(w/32)*32;c.height=Math.ceil(h/32)*32;RB[n+'x']=c.getContext('2d')}}
@@ -4119,7 +4128,8 @@ function supDrawPiece(p,ox,oy){ox=ox??SX;oy=oy??SY;const u=Math.max(1,Math.round
   const g=p.cx;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);g.imageSmoothingEnabled=false;
   const ax=Math.round(bx),ay=Math.round(by),R=(a,b,ww,hh,c)=>{g.fillStyle=c;g.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};p.d(R);
   // light it like a wall face: blue until a flame warms it, darkness and flame-warmth sampled across the piece and up its height
-  const wx=ox+p.tx,wy=oy+p.ty,hw=(p.bx[2]-p.bx[0])/32,seen=faceSeen(wx,Math.floor(wy));g.globalCompositeOperation='source-atop';
+  const wx=ox+p.tx,wy=oy+p.ty,hw=(p.bx[2]-p.bx[0])/32,seen=p.prop&&CART&&CART.state==='ok'&&!p.bust||faceSeen(wx,Math.floor(wy));// the cart carries its own lantern: never blacked out by line of sight
+  g.globalCompositeOperation='source-atop';
   for(let y1=y0+hc;y1>y0+.01;){const ya=Math.max(y0,y1-TS/2),z=Math.max(0,(by-(ya+y1)/2)/TS),L=wallLight(wx-hw,wy,z),M=wallLight(wx,wy,z),Rr=wallLight(wx+hw,wy,z);
     const tn=g.createLinearGradient(x0,0,x0+wc,0),bl=v=>`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`;tn.addColorStop(0,bl(L));tn.addColorStop(.5,bl(M));tn.addColorStop(1,bl(Rr));if(!p.prop){g.fillStyle=tn;g.fillRect(x0,ya,wc,y1-ya)}
     const gr=g.createLinearGradient(x0,0,x0+wc,0),dk=v=>`rgba(0,1,6,${(seen?(1-v[0])*.88:.9).toFixed(3)})`;gr.addColorStop(0,dk(L));gr.addColorStop(.5,dk(M));gr.addColorStop(1,dk(Rr));g.fillStyle=gr;g.fillRect(x0,ya,wc,y1-ya);
@@ -4130,7 +4140,7 @@ function supDrawPiece(p,ox,oy){ox=ox??SX;oy=oy??SY;const u=Math.max(1,Math.round
   {if(!p.mk){p.mk=document.createElement('canvas');p.mkx=p.mk.getContext('2d')}if(p.mk.width!==w||p.mk.height!==h){p.mk.width=w;p.mk.height=h}const m=p.mkx;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,w,h);m.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);const sv=g;
     const RM=(a,b,ww,hh,c)=>{m.fillStyle=c;m.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};p.d(RM);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(p.mk,0,0);g.globalCompositeOperation='source-over'}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.35)';if(!p.noSh)ctx.fillRect(Math.round(bx)+(p.bx[0]+1)*u,Math.round(by)-u,(p.bx[2]-p.bx[0]-2)*u,2*u);ctx.drawImage(p.cv,x0,y0,wc,hc);ctx.restore();
-  rimLight(wx,wy,.5,x0,y0,wc,hc,()=>p.d((a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))}),p.prop?{seen,cold:.6,rk:.3}:{seen});ctx.save();
+  rimLight(wx,wy,.5,x0,y0,wc,hc,()=>p.d((a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))}),p.prop?{seen,cold:.35,rk:.3}:{seen});ctx.save();
   if(p.lamp&&seen){// the lantern's fire lights itself
     const lo=p.lampAt?[p.lampAt[0],p.lampAt[1]+21]:[0,0],lx=ax+lo[0]*u,ly=ay+lo[1]*u;
     const fl=.75+.25*Math.sin(t*7)+.1*Math.sin(t*23),Rc=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(lx+a*u,ly+b*u,ww*u,hh*u)};ctx.globalCompositeOperation='lighter';Rc(-2,-23,4,5,`rgba(255,120,40,${(.45*fl).toFixed(2)})`);Rc(-1,-22,2,3,`rgba(255,190,90,${(.85*fl).toFixed(2)})`);Rc(-1,-21+Math.round(Math.sin(t*13)),1,1,`rgba(255,245,200,${(.9*fl).toFixed(2)})`)}
