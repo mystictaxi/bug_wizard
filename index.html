@@ -3976,7 +3976,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
      if(F===1){const px0=px;{const px=px0-Q*u*2;if(Q)R(Q>0?px+u*5:px-u*6,by-u*19,u,u*13,C.tankD);R(px-u*5,by-u*19,u*10,u*13,C.tank);R(px-u*5,by-u*19,u*10,u,C.tankL);R(px-u*5,by-u*7,u*10,u,C.tankD);R(px-u*4,by-u*17,u,u*8,C.tankL);R(px,by-u*19,u,u*13,C.tankD);R(px-u*5,by-u*13,u*10,u,C.band);R(px-u*7,by-u*15,u*2,u*8,C.band);R(px+u*5,by-u*15,u*2,u*8,C.band);R(px-u,by-u*21,u*2,u*2,C.pipe)}}
      if(fr){Rx(-10,by-u*19,6,12,C.tank);Rx(-10,by-u*19,6,1,C.tankL);Rx(-10,by-u*8,6,1,C.tankD);Rx(-10,by-u*13,6,1,C.band);Rx(-9,by-u*17,1,7,C.tankL);Rx(-4,by-u*17,2,1,C.band);Rx(-8,by-u*21,2,2,C.pipe)}}
     // breathing hose from the mask's filter to the tank on his back: ribbed rubber, under the arms
-    {const HO='#34343c',HL='#62626c',dir=F===3?1:-1,H=pts=>pts.forEach(([x,y],i)=>{const xx=(F>=2&&dir<0?-(x+2):x)+(F===0?Q:F===1?-Q*2:0);R(px+xx*u,by+y*u,u*2,u*2,i%2?HL:HO)});
+    {const HO='#34343c',HL='#62626c',dir=F===3?1:-1,H=pts=>pts.forEach(([x,y],i)=>{const xx=F===0&&Q?(Q>0?x+2:-(x+4)):(F>=2&&dir<0?-(x+2):x)+(F===0?Q:F===1?-Q*2:0);R(px+xx*u,by+y*u,u*2,u*2,i%2?HL:HO)});
      if(F===0)H([[-1,-13],[-2,-12],[-3,-12],[-4,-12],[-5,-12]]);
      else if(F===1)H([[0,-21],[1,-22],[2,-22],[3,-21],[4,-20],[5,-19],[5,-17]]);
      else H([[5,-13],[4,-12],[3,-11],[2,-11],[1,-11],[0,-11],[-1,-11],[-2,-12],[-3,-13],[-4,-14]])}
@@ -3997,8 +3997,14 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     {const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,1,2,3,4,4,5,5,5,5,5,5],MK='#6c6c7a',MKL='#a4a4b2',DK='#06080a';
      for(let r=0;r<12;r++){const hw=HW[r],cx=fr?px-dir*Math.max(0,4-r)*u:px-Q*Math.max(0,2-r)*u;R(cx-hw*u,hy+r*u,hw*2*u,u,C.b);R(cx-hw*u,hy+r*u,u,u,fr&&dir<0?C.d:C.l);R(cx+(hw-1)*u,hy+r*u,u,u,fr&&dir<0?C.l:C.d)}
      const lens=(x,y)=>{R(x,y,u*2,u*2,C.port);ctx.save();ctx.globalCompositeOperation='lighter';R(x,y,u,u,C.glow);ctx.restore()};
-     P._mask=F===0?{u,hy,px}:null;
-     if(F===0){const px0=px;{const px=px0+Q*u;const OW=[6,8,8,8,8,6];/* the hood's dark opening is wider than the mask, so a dark gap frames it */OW.forEach((w,q)=>R(px-w/2*u,hy+(5+q)*u,w*u,u,DK));R(px-u*3,hy+u*4,u*6,u,C.l);
+     P._mask=F===0?{u,hy,px,q:Q}:null;
+     if(F===0&&Q){// turned three-quarters (SE, SW): the face swings toward the way he faces; the near eye full, the far one foreshortened to a sliver, the snout pointing round
+       const Mx=(a,y,w,h,c)=>R(Q>0?px+a*u:px-(a+w)*u,hy+y*u,w*u,h*u,c);
+       [[-1,6],[-2,7],[-2,7],[-2,7],[-2,7],[-1,6]].forEach(([a,w],q)=>Mx(a,5+q,w,1,DK));Mx(-1,4,6,1,C.l);
+       Mx(-1,5,5,4,MK);Mx(-1,5,5,1,MKL);Mx(-1,8,5,1,'#4a4a56');lens(Q>0?px-u:px-u,hy+u*6);{const x=Q>0?px+u*3:px-u*4;R(x,hy+u*6,u,u*2,C.port);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6;R(x,hy+u*6,u,u,C.glow);ctx.restore()}
+       Mx(1,8,2,2,MK);Mx(2,9,4,3,MK);Mx(2,9,4,1,MKL);Mx(2,11,1,1,'#2a2a32');Mx(5,10,1,1,C.rv);
+       if(UP&&UP.mask){Mx(2,11,4,4,'#4c5240');Mx(2,11,4,1,'#6a705a');Mx(2,14,4,1,'#2a2e22')}}
+     else if(F===0){const px0=px;{const px=px0+Q*u;const OW=[6,8,8,8,8,6];/* the hood's dark opening is wider than the mask, so a dark gap frames it */OW.forEach((w,q)=>R(px-w/2*u,hy+(5+q)*u,w*u,u,DK));R(px-u*3,hy+u*4,u*6,u,C.l);
        R(px-u*3,hy+u*5,u*6,u*4,MK);R(px-u*3,hy+u*5,u*6,u,MKL);R(px-u*3,hy+u*8,u*6,u,'#4a4a56');lens(px-u*3,hy+u*6);lens(px,hy+u*6);R(px-u,hy+u*8,u*2,u*2,MK);R(px-u*2,hy+u*10,u*4,u*2,MK);R(px-u*2,hy+u*10,u*4,u,MKL);R(px-u*2,hy+u*11,u,u,'#2a2a32');R(px,hy+u*11,u,u,'#2a2a32');if(UP&&UP.mask){R(px-u*3,hy+u*12,u*6,u*3,'#4c5240');R(px-u*3,hy+u*12,u*6,u,'#6a705a');R(px-u*3,hy+u*14,u*6,u,'#2a2e22')}}}
      else if(F===1){R(px-Q*u,hy+u*3,u,u*9,C.d);R(px-u*5,hy+u*11,u*10,u,C.d);if(Q)R(Q>0?px+u*5:px-u*6,hy+u*8,u,u*3,MK)}
      // from behind, the tank on his back is nearer to us than his hood: its top shows over the hood's lower edge, as tall as it reads from the side
@@ -4138,8 +4144,9 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
       ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(sx+ax*u*4,sy+ay*u*2,u*(6+Math.abs(ax)*3),u*(2.2+Math.abs(ay)*1.5),0,0,6.283);ctx.fill();ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.ellipse(sx,sy,u*4.5,u*1.5,0,0,6.283);ctx.fill()}
     ctx.drawImage(pa,ox,oy-lift,wc,hc);if(lit){ctx.globalCompositeOperation='lighter';ctx.drawImage(LB,ox,oy-lift,wc,hc);ctx.globalCompositeOperation='source-over'}ctx.drawImage(pb,ox,oy-lift,wc,hc);if(rimR)ctx.drawImage(rimR,ox,oy-lift,wc,hc);
     // the gas mask stays readable from the front: its plate faces the torch and catches a little of it, and the glass eyes glow on their own (not shaded)
-    if(P._mask&&!(P.inv>0&&Math.floor(t*20)%2)){const{u,hy,px}=P._mask,y0=hy-lift,M=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round((x-ox)*dpr)/dpr+ox,Math.round((y+lift-oy)*dpr)/dpr+oy-lift,w,h)};/* on the sprite's own pixel grid */ctx.globalCompositeOperation='lighter';M(px-u*3,y0+u*7,u*6,u*2,'rgba(230,200,170,.2)');M(px-u*2,y0+u*10,u*4,u*2,'rgba(255,190,140,.14)');ctx.globalCompositeOperation='source-over';/* the hood's brim shades the top of the mask: deep under the brim, easing off down the plate */M(px-u*3,y0+u*5,u*6,u,'rgba(3,4,10,.62)');M(px-u*3,y0+u*6,u*6,u,'rgba(3,4,10,.35)');M(px-u*3,y0+u*7,u,u*2,'rgba(3,4,10,.3)');M(px+u*2,y0+u*7,u,u*2,'rgba(3,4,10,.3)');ctx.globalCompositeOperation='lighter';
-      for(const lx of[px-u*3,px]){M(lx,y0+u*6,u,u,'#5ff0c8');M(lx+u,y0+u*7,u,u,'rgba(95,240,200,.35)')}ctx.globalCompositeOperation='source-over'}
+    if(P._mask&&!(P.inv>0&&Math.floor(t*20)%2)){const{u,hy,px,q}=P._mask,y0=hy-lift,M=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round((x-ox)*dpr)/dpr+ox,Math.round((y+lift-oy)*dpr)/dpr+oy-lift,w,h)},/* on the sprite's own pixel grid; turned (q), mirrored to face the way he does */G=(a,y,w,h,c)=>M(q<0?px-(a+w)*u:px+a*u,y0+y*u,w*u,h*u,c),T=q?1:0;
+      ctx.globalCompositeOperation='lighter';G(-3+T*2,7,6-T,2,'rgba(230,200,170,.2)');G(T?2:-2,T?9:10,4,2,'rgba(255,190,140,.14)');ctx.globalCompositeOperation='source-over';/* the hood's brim shades the top of the mask: deep under the brim, easing off down the plate */G(-3+T*2,5,6-T,1,'rgba(3,4,10,.62)');G(-3+T*2,6,6-T,1,'rgba(3,4,10,.35)');G(-3+T*2,7,1,2,'rgba(3,4,10,.3)');G(2+T,7,1,2,'rgba(3,4,10,.3)');ctx.globalCompositeOperation='lighter';
+      if(T){G(-1,6,1,1,'#5ff0c8');G(0,7,1,1,'rgba(95,240,200,.35)');G(3,6,1,1,'rgba(95,240,200,.5)')}else for(const a of[-3,0]){G(a,6,1,1,'#5ff0c8');G(a+1,7,1,1,'rgba(95,240,200,.35)')}ctx.globalCompositeOperation='source-over'}
     // the pilot flame at the nozzle: a live flame (the fire sprites), drawn after his shading so it stays bright; it leans back as he moves
     if(P._pilot&&!(FJ.on>0)&&!(STUDIO&&!STUDIO.torch)){const[fx,fy]=P._pilot,u=Math.max(1,Math.round(TS/16));torchFire(fx,fy-u*.5-lift,Math.abs(P.vx)>.6?-Math.sign(P.vx):0)}// the torch goes out of sight only while the stream is being fired, and is back the moment firing stops
     ctx.restore()};
