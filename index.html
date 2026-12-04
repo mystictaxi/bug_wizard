@@ -3012,8 +3012,9 @@ const CM_FIG=['ext','cart','gun'],CM_NAME={ext:'The exterminator',cart:'The cart
 const FIG_W=40,FIG_H=56,FIG_I='#464b5c',FIG_IL='#6e7488',FIG_ID='#24272f';
 // placeholder art, one entry per figure and per tier (swap an entry to restyle it). R(x,y,w,h,colour) in art px on a 40x56 box, feet on the bottom row; u = the
 // upgrades to show ({armor,mask,cart,reach,width,dmg,bank,bombs}). Colours in FIG_EMIT give off their own light and stay bright in the dark.
-const FIG_EMIT=new Set(['#e0a060','#ffd890','#fff0c0','#5ff0c8']);
-const FIG_SZ={ext:[56,56,16]};// [w,h,centre x] for a figure whose box isn't FIG_W x FIG_H
+const FIG_EMIT=new Set(['#e0a060','#ffd890','#fff0c0','#5ff0c8','#e0a050']);
+const FIG_SZ={ext:[56,56,16],cart:[56,58,26]};
+const FIG_DK={cart:2.4};// the cart's grey iron is darker than his cloak: lifted so its wheel, plates and boards read as they do in play// [w,h,centre x] for a figure whose box isn't FIG_W x FIG_H
 const FIG_ART={
   // the exterminator: his in-game front view (drawPlayer, facing us, at rest) drawn at two figure px per art px; the box is wider than the others for the gun,
   // FIG_SZ.ext[2] is where his centre line sits. Same colours, same upgrades as in play (I shoulder plates, II breastplate, III tassets, the mask's filter).
@@ -3051,18 +3052,10 @@ const FIG_ART={
     seg(8.6,9.4,3,'#2a2a32');seg(9.4,12.2,3.6,'#5a4a34');seg(9.4,12.2,1,'#6a5a40');seg(10.2,10.7,3.8,'#2a2018');seg(11.3,11.8,3.8,'#2a2018');seg(11.9,12.4,3.2,'#3a1a10');
     R(hx-1.5,hy2-1.5,3,3,C.d);R(hx+c*4-1,hy2+sn*4-1,2,2,C.d);
     {const[fx,fy2]=P(12.4),x=OX+Math.round(fx*2),y=OY+Math.round(fy2*2);R0(x-1,y-6,3,5,'#e0a060');R0(x,y-8,1,3,'#e0a060');R0(x,y-5,1,3,'#ffd890');R0(x,y-4,1,1,'#fff0c0')}}},
-  cart:{
-    base:R=>{const C=CARTC,wheel=(cx,cy)=>{for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){const d=x*x+y*y;if(d<=38)R(cx+x,cy+y,1,1,d>=22?'#1e1f24':'#2a2c34')}R(cx-1,cy-1,3,3,C.IRONL);R(cx-4,cy,9,1,'#3a3c44');R(cx,cy-4,1,9,'#3a3c44')};
-      R(3,30,34,13,C.FR);R(3,30,34,2,C.BR);R(3,31,34,1,C.TOPL);R(14,32,1,11,C.SEAM);R(26,32,1,11,C.SEAM);R(3,42,34,1,C.FRD);R(5,40,3,2,C.RUST);R(30,35,2,3,C.RUST);
-      for(const x of[5,12,16,24,28,35])R(x,33,1,1,C.RIV);wheel(10,49);wheel(30,49);
-      R(37,28,2,2,C.IRON);R(38,24,1,5,C.BR);R(37,22,3,2,C.IRON);
-      R(10,14,1,16,C.FR);R(10,14,4,1,C.BR);R(13,15,1,2,C.SEAM);R(12,16,4,1,C.BR);R(12,17,4,6,'#1c1d22');R(13,18,2,3,'#e0a060');R(13,19,1,1,'#ffd890');R(12,23,4,1,C.IRON)},
-    // the exterminator's only friend on the lantern post: the same hawk, drawn chunkier so it reads at the menu's scale
-    bird:R=>{const B=BIRDC,x=10,y=14,P=(dx,dy,w,h,c)=>R(x+dx,y+dy,w,h,c);P(0,-1,1,1,B.L);P(2,-1,1,1,B.L);P(-4,-5,2,9,B.T);P(-4,-2,2,1,B.R);P(-4,0,2,1,B.R);P(-4,2,2,1,B.R);
-      P(-2,-10,4,9,B.B);P(-3,-9,2,7,B.W);P(-4,-5,1,2,B.W);P(1,-10,3,9,B.C);P(2,-8,1,1,B.S);P(1,-6,1,1,B.S);P(3,-5,1,1,B.S);P(2,-3,1,1,B.S);
-      P(0,-14,4,4,B.N);P(-1,-13,1,3,B.N);P(2,-11,2,1,B.C);P(3,-12,1,1,B.C);P(2,-14,2,1,B.W);P(2,-13,1,1,B.E);P(4,-13,1,1,B.L);P(5,-13,1,1,B.K);P(4,-12,2,1,B.K);P(5,-11,1,1,B.K)},
-    load:(R,n)=>{if(n>0){R(8,24,10,6,'#3e4256');R(8,24,10,1,'#7e84a0');R(12,26,2,2,'#7e84a0')}if(n>40){R(19,21,9,9,'#5e5040');R(21,21,5,2,'#4a3e30');R(19,29,9,1,'#3e3428')}if(n>100){R(28,22,7,8,'#4a3a2a');R(28,24,7,1,'#2a2c34');R(28,28,7,1,'#2a2c34')}},
-    armor:R=>{for(const[x,w]of[[4,9],[15,10],[27,9]]){R(x,32,w,9,FIG_I);R(x,32,w,1,FIG_IL);R(x,40,w,1,FIG_ID);R(x+1,33,1,1,FIG_IL);R(x+w-2,33,1,1,FIG_IL);R(x+1,38,1,1,FIG_IL);R(x+w-2,38,1,1,FIG_IL)}R(0,29,3,14,FIG_I);R(0,29,3,1,FIG_IL)}},// riveted plates bolted on
+  // the cart: its in-game art (cartArt), parked side-on as it stands in play (set down on its front edge, handles up), the lantern on its post and the hawk
+  // perched on it, at two figure px per art px like the exterminator; armor plates when fitted. Floor shadows are left out (the menu draws its own).
+  cart:{base:(R0,u)=>{const OX=18,OY=45,ml=cartArt.lamp;try{for(const[part,dy]of[['back',-4.8],['front',5.12]])cartArt((x,y,w,h,c)=>{if(cartIsSh(c))return;
+      const x0=Math.round(OX+x*2),y0=Math.round(OY+(y+dy)*2),x1=Math.round(OX+(x+w)*2),y1=Math.round(OY+(y+dy+h)*2);if(x1>x0&&y1>y0)R0(x0,y0,x1-x0,y1-y0,c)},0,part,{arm:u.cart,tl:1,roll:0})}finally{cartArt.lamp=ml}}},
   gun:{
     base:R=>{for(const x of[16,24]){R(x,18,7,30,'#5a3424');R(x,18,1,30,'#7a4a30');R(x,16,7,3,'#2a2c34')}R(16,24,15,1,'#2a2c34');R(16,40,15,1,'#2a2c34');R(22,13,3,4,FIG_IL);R(14,48,19,3,'#2a2c34');R(15,20,1,22,'#4a3a2a');
       R(19,28,2,8,'#1c1d22');R(19,29,2,7,'#a0603a');R(12,50,11,2,'#1c1d22');R(10,45,2,6,'#1c1d22');
@@ -3073,8 +3066,7 @@ const FIG_ART={
     pilot:(R,u)=>{const y=(u.reach?7:16)-(u.width?5:1);if(u.dmg){R(8,y-2,3,3,'#e0a060');R(9,y-1,1,1,'#fff0c0')}else{R(9,y-1,1,2,'#e0a060')}},
     bombs:(R,n)=>{R(35,14,1,30,'#4a3a2a');for(let i=0;i<n;i++){const x=32+(i%2)*4,y=16+(i>>1)*7;R(x,y,4,4,'#2a2a30');R(x+1,y,2,1,'#55565e');R(x+2,y-1,1,1,'#a0603a')}}}};
 function figDraw(f,R,u){const A=FIG_ART[f];A.base(R,u);
-  if(f==='ext'){}else if(f==='cart'){A.load(R,u.bank);if(u.cart)A.armor(R,u);A.bird(R,u)}
-  else{if(u.reach)A.reach(R,u);if(u.width)A.width(R,u);if(u.dmg)A.dmg(R,u);A.pilot(R,u);A.bombs(R,u.bombs)}}
+  if(f==='gun'){if(u.reach)A.reach(R,u);if(u.width)A.width(R,u);if(u.dmg)A.dmg(R,u);A.pilot(R,u);A.bombs(R,u.bombs)}}
 // lit out of the dark: the body is near black with a trace of its colour; a warm rim where an edge faces the light behind and above it (back-left the stronger),
 // a faint cold rim on the right; emissive pixels keep their own colour
 const FIGC={};let FIGN=0;
@@ -3084,7 +3076,7 @@ function figSprite(f,u,lit){const key=f+JSON.stringify(u)+lit.toFixed(2);if(FIGC
   const im=g.getImageData(0,0,FW,FH),d=im.data,o=g.createImageData(FW,FH),q=o.data,A=(x,y)=>x<0||y<0||x>=FW||y>=FH?0:d[(x+y*FW)*4+3];
   for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const p=x+y*FW,i=p*4;if(!d[i+3])continue;const r=d[i],gg=d[i+1],b=d[i+2];q[i+3]=255;
     if(hex[p]){q[i]=r;q[i+1]=gg;q[i+2]=b;continue}
-    const up=(x+(y-1)*FW)*4,ie=y>0&&d[up+3]&&(r+gg+b)-(d[up]+d[up+1]+d[up+2])>90?.3:0,top=!A(x,y-1)?1:!A(x,y-2)?.4:ie,lf=!A(x-1,y)?.75:!A(x-2,y)?.25:0,rt=!A(x+1,y)?.3:0,w=Math.max(top,lf)*lit,cl=rt*lit,dk=.1+.18*lit;
+    const up=(x+(y-1)*FW)*4,ie=y>0&&d[up+3]&&(r+gg+b)-(d[up]+d[up+1]+d[up+2])>90?.3:0,top=!A(x,y-1)?1:!A(x,y-2)?.4:ie,lf=!A(x-1,y)?.75:!A(x-2,y)?.25:0,rt=!A(x+1,y)?.3:0,w=Math.max(top,lf)*lit,cl=rt*lit,dk=(FIG_DK[f]||1)*(.1+.18*lit);
     q[i]=r*dk+w*(r*.3+255*.75)+cl*45;q[i+1]=gg*dk+w*(gg*.3+140*.75)+cl*60;q[i+2]=b*dk+w*(b*.3+60*.75)+cl*95}
   g.putImageData(o,0,0);return FIGC[key]=a}
 function cmU(){return{armor:UP.armor||0,mask:UP.mask||0,cart:UP.cart||0,reach:UP.reach||0,width:UP.width||0,dmg:UP.dmg||0,bank:CART?bankN():0,bombs:charges}}
