@@ -1905,17 +1905,21 @@ const st={mode:'',goal:null,field:null,fkey:'',fT:-9,stuckT:0,last:[0,0],odir:1,
 const log=m=>{st.evt.push(`${E.t.toFixed(0)}s ${m}`)};window.BOTLOG=st.evt;
 const D=(a,b,c,d)=>Math.hypot(a-c,b-d);
 // ---- path field (Dijkstra with tile costs; respects level steps) ----
-function field(tx,ty){const W=E.W,H=E.H,N=W*H,f=new Float32Array(N).fill(1e9),q=[[0,tx+ty*W]];f[tx+ty*W]=0;const cb=typeof cartBlock==='function'?cartBlock():null;
+function field(tx,ty,noCart){const W=E.W,H=E.H,N=W*H,f=new Float32Array(N).fill(1e9),q=[[0,tx+ty*W]];f[tx+ty*W]=0;const cb=!noCart&&typeof cartBlock==='function'?cartBlock():null;
   const cost=k=>1+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0);
   while(q.length){let bi=0;for(let i=1;i<q.length;i++)if(q[i][0]<q[bi][0])bi=i;const[d,k]=q[bi];q[bi]=q[q.length-1];q.pop();if(d>f[k])continue;const x=k%W,y=(k/W)|0;
-    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(E.isSolid(nx,ny))continue;if(cb&&nx+.5>cb[0]&&nx+.5<cb[2]&&ny+.5>cb[1]&&ny+.5<cb[3]&&(Math.abs(nx-Math.floor(E.P.x))>1||Math.abs(ny-Math.floor(E.P.y))>1))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;q.push([nd,j])}}}
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(E.isSolid(nx,ny))continue;if(cb&&nx+.5>cb[0]&&nx+.5<cb[2]&&ny+.5>cb[1]&&ny+.5<cb[3]&&(nx!==Math.floor(E.P.x)||ny!==Math.floor(E.P.y)))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;q.push([nd,j])}}}
   return f}
 // cheaper BFS for big queries (distance only)
 function bfs(tx,ty,maxD){const W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),q=new Int32Array(W*H);let h=0,tl=0;const s=tx+ty*W;f[s]=0;q[tl++]=s;
   while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0;if(f[k]>=maxD)continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(f[j]<1e9||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;f[j]=f[k]+1;q[tl++]=j}}return f}
 function goTo(x,y,tol=.5){const P=E.P,W=E.W,key=Math.floor(x)+','+Math.floor(y);
-  if(key!==st.fkey||E.t-st.fT>2.5){st.fkey=key;st.fT=E.t;st.field=field(Math.floor(x),Math.floor(y))}
+  if(key!==st.fkey||E.t-st.fT>2.5){st.fkey=key;st.fT=E.t;st.fNC=0;st.field=field(Math.floor(x),Math.floor(y))}
   if(D(x,y,P.x,P.y)<tol)return[0,0];const f=st.field,px=Math.floor(P.x),py=Math.floor(P.y),k0=px+py*W;
+  if(f[k0]>=1e8&&!st.fNC&&cartBlock()){st.field=field(Math.floor(x),Math.floor(y),true);st.fNC=1;return goTo(x,y,tol)}// the parked cart walls the way off: path through it (we'll bump it, and the stuck nudge or a push moves us on)
+  if(f[k0]>=1e8){// standing on a tile the field can't hold (half inside a wall column, or wedged by the cart): step to the best open neighbour
+    let nb=null,nv=1e8;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const v=f[px+a+(py+b)*W];if(v<nv){nv=v;nb=[px+a+.5,py+b+.5]}}
+    if(nb){const dx=nb[0]-P.x,dy=nb[1]-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}}
   if(f[k0]>=1e8){st.mode+='?';(st.bad||(st.bad={}))[key]=E.t;return[0,0]}
   if(f[k0]<=1.5){const dx=x-P.x,dy=y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
   let best=null,bv=f[k0];
@@ -2035,7 +2039,7 @@ function pushTo(x,y){const c=E.CART,P=E.P,cd=c.d??c.f*2,dir=[Math.cos(cd*Math.PI
         if(!b||(pk.side&&pk.side.n>=3)){log('cart handle against a wall and no side to turn it from: parked');st.parkDone=st.park;return null}pk.side={x:b[0],y:b[1],until:E.t+10,n:(pk.side?pk.side.n:0)+1}}
       st.mode='cart-turn';pk.bestT=E.t;if(D(pk.side.x,pk.side.y,P.x,P.y)>.25)return goTo(pk.side.x,pk.side.y,.15);const dx=c.x-P.x,dy=c.y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
     pk.side=null;
-    if(D(hx,hy,P.x,P.y)<.42){st.mode='cart-grab';st.pushing=true;return dir}st.mode='cart-handle';return goTo(hx,hy,.3)}
+    return grab(c,hx,hy,dir)}
   st.mode='cart-push';st.pushing=true;
   // jammed against a corner: wiggle (straight on, or turned a little either way) for a moment
   {const mv=pk.lx==null?1:D(c.x,c.y,pk.lx,pk.ly);pk.lx=c.x;pk.ly=c.y;pk.stall=mv<.004?(pk.stall||0)+1/60:0;
@@ -2050,6 +2054,14 @@ function pushTo(x,y){const c=E.CART,P=E.P,cd=c.d??c.f*2,dir=[Math.cos(cd*Math.PI
   // never ask it to turn back on itself: it can't pivot past ~150 degrees
   const a=c.a,w=Math.atan2(v[1],v[0]);let d=w-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;if(Math.abs(d)>2.3){const s=a+Math.sign(d)*1.2;v=[Math.cos(s),Math.sin(s)]}
   return v}
+// take hold of the handles: come round (the parked cart is solid) to a spot just behind them on the cart's line, then walk straight in along its facing
+function grab(c,hx,hy,dir){const P=E.P;let g=st.grab;if(!g||g.d!==c.d||D(g.hx,g.hy,hx,hy)>.05)g=st.grab={d:c.d,hx,hy,ph:'stage',t:E.t};
+  let sx=hx-dir[0]*.8,sy=hy-dir[1]*.8;if(!walkable(sx,sy,hx,hy)){sx=hx-dir[0]*.45;sy=hy-dir[1]*.45}
+  const rx=P.x-hx,ry=P.y-hy,back=-(rx*dir[0]+ry*dir[1]),off=rx*dir[1]-ry*dir[0];// how far behind the handles we stand, and how far off their line
+  if(g.ph==='stage'){if(D(sx,sy,P.x,P.y)<.2||(back>.1&&back<1.2&&Math.abs(off)<.15)){g.ph='step';g.t=E.t}else{st.mode='cart-handle';return goTo(sx,sy,.15)}}
+  if(E.t-g.t>1.5||Math.abs(off)>.35||back<-.35){g.ph='stage';g.t=E.t;st.mode='cart-handle';return goTo(sx,sy,.15)}
+  // straight in, nudged back onto the line (the game takes hold only when you walk along its facing)
+  st.mode='cart-grab';st.pushing=true;const k=Math.max(-.45,Math.min(.45,-off*2.5)),vx=dir[0]+dir[1]*k,vy=dir[1]-dir[0]*k,l=Math.hypot(vx,vy);return[vx/l,vy/l]}
 // where to keep the cart for zone n: by a fireplace near it if one has room, else 8-12 steps from the crack on the way in
 function openNear(x,y){let b=[Math.floor(x),Math.floor(y)],bd=1e9;for(let yy=Math.floor(y)-4;yy<=y+4;yy++)for(let xx=Math.floor(x)-4;xx<=x+4;xx++){if(E.isSolid(xx,yy))continue;const d=D(xx+.5,yy+.5,x,y);if(d<bd){bd=d;b=[xx,yy]}}return b}
 function parkFor(n){if(st.park&&st.park.n===n)return st.park;const W=E.W,o=openNear(n.fx,n.fy),f=bfs(o[0],o[1],40),c=E.CART;let best=null,bs=1e9;
@@ -2112,7 +2124,7 @@ const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;
   if(window.__CY&&window.__CY.gard())return cyTour(dt);
   if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];
-  const want=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;if(CM()&&E.CART.held&&!st.pushing)E.cartLetGo();return v};st.pushing=false;
+  const want=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;if(st.mode.startsWith('cart-'))st.cartT=E.t;if(CM()&&E.CART.held&&!st.pushing)E.cartLetGo();return v};st.pushing=false;
   if(E.bombs.length&&E.t-st.bombT>.12)E.detonate();
   if(st.nudge>0){st.nudge-=dt;return st.nudgeV}
   // stuck: no real progress over a few seconds while trying to move (catches jittering on stairs/rails too)
@@ -2206,12 +2218,17 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(E.chands&&E.chands.length){let best=null,bs=0;for(const ch of E.chands){if(ch.state!=='up')continue;let n=0,big=0;for(const m of E.mites)if(!m.dead&&D(m.x,m.y,ch.x,ch.y)<2.2)n++;for(const f of E.foes)if(!f.dead&&D(f.x,f.y,ch.x,ch.y)<2)big++;for(const q of E.beetles)if(!q.dead&&D(q.x,q.y,ch.x,ch.y)<2)big++;
       const val=n+big*4,dk=D(ch.bx,ch.by,P.x,P.y);if(val>=4&&dk<9&&reach(ch.bx,ch.by)&&val-dk*.3>bs){bs=val-dk*.3;best=ch}}
     if(best){if(st.mode!=='chand')log('dropping a chandelier on a crowd');st.mode='chand';if(D(best.bx,best.by,P.x,P.y)<2.2&&D(P.x,P.y,best.x,best.y)>2.6){P.aim=Math.atan2(best.by-P.y,best.bx-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want([0,0])}return want(goTo(best.bx,best.by,1.6))}}
-  // pickups nearby
-  {let best=null,bd=O.pickR??14;const take=d=>d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
+  // stray bugs while working the cart: the flame doesn't fire while you hold it, so let go and stand till they're burnt, then carry on.
+  // Away from the cart the flame fires as you walk: keep going, and step off only from one right on us (fleeing further flipped us between the cart and the bugs).
+  {const fr=E.flameR(),onCart=E.t-(st.cartT||-9)<2||st.strayT>E.t;let nb=null,nd=1e9;for(const b of B){const d=D(b.x,b.y,P.x,P.y);if(d<nd&&E.losClear(P.x,P.y,b.x,b.y)){nd=d;nb=b}}
+    if(onCart&&nb&&P.fuel>2&&(nd<1.6||st.strayT>E.t&&nd<fr*.85)){if(!(st.strayT>E.t))log(`strays by the cart: standing to burn them`);st.strayT=E.t+.8}/* stop once one is close; then burn all in reach before taking the handles again */
+    if(st.strayT>E.t){st.mode='stray';return want(nb&&nd<.8?steer(P.x-nb.x,P.y-nb.y):[0,0])}
+    if(nb&&nd<.7){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
+  // pickups nearby: none past the carry limit; on the way somewhere with the cart, only what's right by us
+  {const cartRun=CM()&&cartOK()&&st.park&&st.parkDone!==st.park,full=CM()&&E.carryN()>=CARRYL;
+   let best=null,bd=cartRun?3:O.pickR??14;const take=d=>(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
     for(const d of E.drops){if(!take(d)||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
     if(best){st.mode='pickup';return want(goTo(best.x,best.y,.3))}}
-  // stray bugs right on us: deal with them
-  {let nb=null,nd=E.flameR()+1.5;for(const b of B){const d=D(b.x,b.y,P.x,P.y);if(d<nd){nd=d;nb=b}}if(nb&&nd<1.2){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
   // survivors: pick them up, walk them home before the next zone
   if(O.folk!==false){const fol=E.folk.filter(f=>f.state==='follow');let h=null,hd=O.folkR??16;for(const f of E.folk){if((f.state!=='hiding'&&f.state!=='webbed')||!reach(f.x,f.y))continue;const d=D(f.x,f.y,P.x,P.y)*(f.state==='webbed'?.7:1);if(d<hd){hd=d;h=f}}
     if(h&&h.state==='webbed'){if(st.mode!=='survivor-web')log('freeing a webbed survivor');st.mode='survivor-web';if(D(h.x,h.y,P.x,P.y)<1.1)return want([0,0]);return want(goTo(h.x,h.y,.9))}
@@ -3159,7 +3176,9 @@ function zoneHaul(n){const sp=(k,v)=>{for(let q=0;q<v;q+=CART_STACK){const a=Mat
 // everything taken, wheels and frame dragged into nearby rooms, webbed or guarded. A lit fireplace by the cart keeps crawlers off; ember moths still come. Cart armor slows it all.
 const roomAt=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y);for(const r of L1R)if(r.has(tx,ty))return r;return null};
 function cartAttended(){const c=CART,vw=VW/TS/2+.5,vh=VH/TS/2+.5;if(Math.abs(c.x-camX)>vw||Math.abs(c.y-camY)>vh)return false;const a=roomAt(c.x,c.y),b=roomAt(P.x,P.y);return!a||!b||a===b||cartDist(P.x,P.y)<3}
-const bankN=()=>CART?CART.bank.c+CART.bank.s:0;
+const bankN=()=>CART?CART.bank.c+CART.bank.s:0,CART_T1=()=>UP.cart?35:20,CART_GNAW=4,CART_WEAR=5;/* T1: unattended seconds (scaled by the spot's danger) before thieves come, cart armor holds them off longer; an empty cart: each thief pulls at it for CART_GNAW s, CART_WEAR of them and it's busted */
+/* how much trouble the cart is in, for the edge arrow and the minimap: 2 = thieves at it (the bird's alarm), 1 = about to be (most of the way to T1), 0 = fine */
+const cartAlert=()=>{const c=CART;if(!CARTM||!c||c.state!=='ok')return 0;if(c.alarm)return 2;return c.unatt>CART_T1()*.6&&(c.dng??1)>0?1:0};
 function cartHearth(){const c=CART;return hearths.some(h=>h.lit&&Math.hypot(h.x-c.x,h.y-c.y)<4.5)}
 // danger at a parking spot (design bible: The cart): the rate the unattended timers run at. 0 by a lit fireplace (fully safe, moths too);
 // light by a sconce or torch slows it, the dark speeds it, a crack or nest speeds it more, and next to a woken crack, a swarm or the boss lair it is almost at once
@@ -3200,7 +3219,9 @@ function tStep(m,f,sp,dt){const tx=Math.floor(m.x),ty=Math.floor(m.y),k=tx+ty*W;
   let gx=tx+.5+bx-m.x,gy=ty+.5+by-m.y;const l=Math.hypot(gx,gy)||1;m.vx=gx/l*sp;m.vy=gy/l*sp;m.x+=m.vx*dt;m.y+=m.vy*dt;m.h=Math.atan2(m.vy,m.vx);m.spd=sp;m.step=(m.step||0)+dt*sp*12;return f[k]}
 function thiefTick(m,dt){const T=m.thief,c=CART;
   if(T.phase==='go'){if(!c||c.state!=='ok'){T.phase='drag'}else{const f=tField(c.x,c.y);tStep(m,f,m.fly?2.6:2.2,dt);
-    if(cartDist(m.x,m.y)<.5){const k=c.bank.c>=c.bank.s?'c':'s',n=Math.min(CART_STACK,c.bank[k]);if(n<=0){T.phase='drag'}else{c.bank[k]-=n;c.stolen+=n;c.alarmT=3;T.kind=k==='c'?'chitin':'salvage';T.n=n;T.phase='drag';theftSound(m,'take')}}}}
+    if(cartDist(m.x,m.y)<.5){const k=c.bank.c>=c.bank.s?'c':'s',n=Math.min(CART_STACK,c.bank[k]);if(n<=0){T.phase='gnaw';T.gt=CART_GNAW;c.alarmT=3;theftSound(m,'take')}else{c.bank[k]-=n;c.stolen+=n;c.alarmT=3;T.kind=k==='c'?'chitin':'salvage';T.n=n;T.phase='drag';theftSound(m,'take')}}}}
+  else if(T.phase==='gnaw'){/* nothing to carry off: it pulls at the cart's fittings for a while, then goes; enough of them and the cart comes apart */
+    if(!c||c.state!=='ok'){T.phase='drag'}else{T.gt-=dt;m.x+=rnd(-.02,.02);m.y+=rnd(-.02,.02);if(Math.random()<dt*3)theftSound(m,'drag');if(T.gt<=0){c.wear=(c.wear||0)+1;c.alarmT=3;T.phase='drag';theftSound(m,'take')}}}
   else{const ne=T.nest&&T.nest.state!=='dead'?T.nest:(T.nest=thiefNest(m.x,m.y));if(!ne){m.dead=true;return true}const f=tField(ne.fx,ne.fy);const d=tStep(m,f,T.n?1.35:2.2,dt);
     if(T.n&&Math.random()<dt*2.5)theftSound(m,'drag');
     if(d<=1||Math.hypot(m.x-ne.fx,m.y-ne.fy)<1){if(T.n){ne.stash=ne.stash||{c:0,s:0};ne.stash[T.kind==='chitin'?'c':'s']+=T.n;T.n=0}m.dead=true}}
@@ -3212,10 +3233,10 @@ function spawnThief(){const c=CART,moth=cartHearth();let sx=-1,sy=-1;{const cand
   spawnSmall(moth?'moth':'slick',sx,sy,null);const m=mites[mites.length-1];if(!m||Math.abs(m.x-sx)>.5)return;m.thief={phase:'go',kind:null,n:0,nest:null};if(moth){m.fly=true;m.kind='moth'}m.r=.24;m.hp=2;c.thieves++;skitter(.08,clamp((sx-P.x)/12,-1,1))}
 function theftTick(dt){const c=CART;if(!c||c.studio)return;
   if(c.state!=='ok'){rebuildTick(dt);return}
-  if(cartAttended()||bankN()<=0&&!c.unatt){c.unatt=0;c.stolen=0;c.bank0=bankN();c.warned=false;return}
-  if(!c.unatt){c.bank0=bankN();c.stolen=0}c.unatt+=dt*(c.dng??1);const T1=UP.cart?70:45,T2=UP.cart?240:180,fr=UP.cart?.7:.5;
-  if(c.unatt>T1&&bankN()>0){c.thiefT-=dt;const live=mites.filter(m=>m.thief&&!m.dead&&m.thief.phase==='go').length;if(c.thiefT<=0&&live<3&&c.dng>0){c.thiefT=rnd(4,7)/Math.max(1,Math.sqrt(c.dng));spawnThief()}}
-  if(c.bank0>0&&(c.unatt>T2||c.stolen>=c.bank0*fr))cartBust()}/* an empty cart is left alone: they come for the loot */
+  if(cartAttended()){c.unatt=0;c.stolen=0;c.wear=0;c.bank0=bankN();c.warned=false;return}
+  if(!c.unatt){c.bank0=bankN();c.stolen=0}c.unatt+=dt*(c.dng??1);const T1=CART_T1(),T2=UP.cart?150:100,fr=UP.cart?.7:.5;
+  if(c.unatt>T1){c.thiefT-=dt;const live=mites.filter(m=>m.thief&&!m.dead&&(m.thief.phase==='go'||m.thief.phase==='gnaw')).length;if(c.thiefT<=0&&live<3&&c.dng>0){c.thiefT=rnd(4,7)/Math.max(1,Math.sqrt(c.dng));spawnThief()}}
+  if(c.unatt>T2||c.bank0>0&&c.stolen>=c.bank0*fr||(c.wear||0)>=CART_WEAR)cartBust()}/* they come whether or not it's loaded: loot first, and an empty cart gets taken apart */
 // busted: the swarm takes the lot and tears the cart apart; its wheels and frame end up in nearby rooms
 function cartBust(){const c=CART;if(c.state!=='ok')return;c.alarmT=2.5;for(let q=0;q<6;q++)parts.push({x:c.x+rnd(-.2,.2),y:c.y-1.3,vx:rnd(-3,3),vy:rnd(-3,-1),life:rnd(.4,.8),c:BIRDC.W,s:.05});const ne=thiefNest(c.x,c.y);if(ne){ne.stash=ne.stash||{c:0,s:0};ne.stash.c+=c.bank.c;ne.stash.s+=c.bank.s}c.bank={c:0,s:0};
   c.state='busted';c.held=false;c.wreck={x:c.x,y:c.y};c.got={wheel:0,frame:0};cartMenu(false);for(const m of mites)if(m.thief&&!m.dead&&m.thief.phase==='go')m.thief.phase='drag';
@@ -4165,6 +4186,11 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
   // off-screen markers for active nests
   for(const n of nests){if(n.state!=='active')continue;const sx=X(n.fx),sy=Y(n.fy);if(sx>20&&sx<VW-20&&sy>60&&sy<VH-20)continue;
     const a=Math.atan2(sy-VH/2,sx-VW/2),ex=clamp(VW/2+Math.cos(a)*VW,26,VW-26),ey=clamp(VH/2+Math.sin(a)*VH,66,VH-26);ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle=n.state==='active'?'#ff5a4a':'#ffcf5a';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-7,-8);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();ctx.restore()}
+  // off-screen marker for the cart while it's in trouble: amber when thieves are about to come, pulsing red while they're at it
+  {const al=state==='play'?cartAlert():0;if(al){const sx=X(CART.x),sy=Y(CART.y);if(!(sx>20&&sx<VW-20&&sy>60&&sy<VH-20)){
+    const a=Math.atan2(sy-VH/2,sx-VW/2),ex=clamp(VW/2+Math.cos(a)*VW,30,VW-30),ey=clamp(VH/2+Math.sin(a)*VH,70,VH-30),r=al>1;ctx.save();ctx.translate(ex,ey);ctx.globalAlpha=r?.6+.4*Math.sin(t*9):.85;
+      ctx.rotate(a);ctx.fillStyle=r?'#ff5a4a':'#e0a060';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-10);ctx.lineTo(-8,10);ctx.closePath();ctx.fill();ctx.rotate(-a);
+      ctx.font='700 10px Inter,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#14110f';const lx=-Math.cos(a)*22,ly=-Math.sin(a)*22+3;ctx.strokeText('CART',lx,ly);ctx.fillText('CART',lx,ly);ctx.restore()}}}
   if(joy){ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.sx,joy.sy,50,0,6.283);ctx.stroke();const jx=joy.x-joy.sx,jy=joy.y-joy.sy,l=Math.hypot(jx,jy),k=l>50?50/l:1;ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(joy.sx+jx*k,joy.sy+jy*k,20,0,6.283);ctx.fill()}
   // HUD
   ctx.fillStyle='rgba(12,9,8,.55)';ctx.fillRect(0,0,VW,50);
@@ -4184,6 +4210,10 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     ctx.strokeStyle='#9fe6e0';ctx.strokeRect(mx+EX*MS-3,my+EY*MS-3,6,6);if(!SUP_GONE){ctx.fillStyle='#9fe6e0';ctx.fillRect(mx+SX*MS-2,my+SY*MS-2,4,4)}for(const f of folk)if(f.state==='follow'){ctx.fillStyle='#ffffff';ctx.fillRect(mx+f.x*MS-1.5,my+f.y*MS-1.5,3,3)}
     for(const hh of hearths)if(hh.lit){ctx.fillStyle='#ff9a3a';ctx.fillRect(mx+hh.x*MS-2,my+hh.y*MS-2,4,4)}
     for(const c of crates){ctx.fillStyle='#e8c35a';ctx.fillRect(mx+c.x*MS-1,my+c.y*MS-1,2,2)}
+    // the cart, always (amber/red while it's in trouble); busted, an X at the wreck and dots for its parts
+    if(CARTM&&CART){const c=CART;if(c.state==='ok'){const x=mx+c.x*MS,y=my+c.y*MS,al=cartAlert();ctx.fillStyle='#14110f';ctx.fillRect(x-3.5,y-3.5,7,7);ctx.fillStyle=al>1?(Math.sin(t*9)>0?'#ff5a4a':'#7a2a22'):al?'#e0a060':'#d8c4a0';ctx.fillRect(x-2.5,y-2.5,5,5)}
+      else if(c.wreck){const x=mx+c.wreck.x*MS,y=my+c.wreck.y*MS;ctx.strokeStyle='#c87a6a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-3,y-3);ctx.lineTo(x+3,y+3);ctx.moveTo(x+3,y-3);ctx.lineTo(x-3,y+3);ctx.stroke();ctx.lineWidth=1;
+        ctx.fillStyle='#d8c4a0';for(const d of drops)if(d.kind==='part'&&d.life>0)ctx.fillRect(mx+d.x*MS-1.5,my+d.y*MS-1.5,3,3)}}
     ctx.fillStyle='#9fe6e0';ctx.fillRect(mx+P.x*MS-2,my+P.y*MS-2,4,4)}
   ctx=wctx;updEvt()}
 

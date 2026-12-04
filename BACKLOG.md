@@ -44,11 +44,11 @@ Done
   - The cart counts as unattended when it is off-screen or in another room.
   - Danger at the parking spot (`cartDanger`, `DNG`) sets how fast the unattended clock runs: 0 by a lit fireplace (fully safe, moths too); ×0.7 by a sconce, door torch or altar, ×1.25 in the dark; ×2 within 8 tiles of an open crack or nest, ×1.25 within 14; ×12 (almost at once) next to a woken crack, by the lair, in the great hall before the boss dies, or with 10+ bugs around it.
   - The bird (`birdArt`, `birdTick`): a ragged, pale-eyed jackdaw on the cart's lantern post, the exterminator's only friend. When thieves are at the cart it flaps and lets out shrill chirps you hear from other rooms (louder near, panned toward it). It flees when the cart is busted and waits on the wreck. It replaces the bad-spot tells (twitching floor, dust) and the 'something is at the cart' line. It sits on the cart figure in the menu too, and the studio's cart has a 'Robbed (the bird)' action.
-  - At about 45 s (70 s with cart armor) of that clock, thieves come out of the walls and drag single stacks to the nearest crack. Kill one and its stack drops; you hear them.
-  - At about 3 min, or once half the bank is gone, the cart is busted. The loot goes to the nest's stash. Two wheels and the frame are dragged into nearby rooms: two are webbed, one is guarded.
+  - At about 20 s (35 s with cart armor) of that clock, thieves come out of the walls and drag single stacks to the nearest crack. Kill one and its stack drops; you hear them. They come whether or not the cart is loaded: with nothing to take, a thief pulls at the cart for 4 s instead, and five of those bust it (`CART_GNAW`, `CART_WEAR`).
+  - While it's in trouble and off-screen, an edge arrow marked CART points to it: amber most of the way to the thieves, pulsing red while they're at it (`cartAlert`). The minimap always shows the cart (same colours); busted, an X at the wreck and dots for its parts.
+  - At about 100 s (150 s with cart armor), or once half the bank is gone, the cart is busted. The loot goes to the nest's stash. Two wheels and the frame are dragged into nearby rooms: two are webbed, one is guarded.
   - A web burns off, or you can tear it off by hand in about 3 s. Carry each part back to the wreck to rebuild.
     - Clearing a zone returns its stash.
-  - An empty cart is left alone.
 - Death:
   - a quiet fade, then you wake at the cart (the entrance hall if it is busted)
   - The zone you died in resets, and the boss resets fully.
@@ -66,6 +66,9 @@ Done
   - builds bombs from spare salvage and banks a heavy load
   - builds the mask, rebuilds a busted cart, fetches the dropped pack
   - fights the boss, takes the key to the garden doors
+  - takes the cart's handles from behind: walks round to a spot behind them (the parked cart is solid in its paths), then straight in along its facing
+  - strays near it while working the cart (the flame doesn't fire while holding it): lets go and stands till everything in reach is burnt; away from the cart it keeps walking and lets the flame fire
+  - leaves chitin and salvage alone past the carry limit; on a cart run it only picks up what's within 3 tiles
 
 Deviations from the brief (flagged)
 - Chitin: at 1 in 10 small bugs, the ramped swarms (~4000 bugs over the four wings) paid about 3× the upgrade costs. The fix has two parts:
@@ -74,7 +77,6 @@ Deviations from the brief (flagged)
   - The first upgrade is still affordable after one wing.
 - Even so, two seed-5 runs earned about 1.8× the chitin cost (kills about 480–650, big bugs about 95, hauls 110 against 366 to spend), with 200–330 left in the bank at the end. The drop rate or prices need another pass by hand.
 - Salvage runs over cost (spots, hauls and decoys come to about 150 against 95). Bombs at 3 salvage each soak up the rest.
-- An empty cart is never busted: thieves come for loot.
 - Webs on wreck parts can be torn off by hand. Otherwise a player out of fuel with a busted cart is stuck for good.
 - Armor tiers also take 15% per tier off heavy hits (1+ damage), in cart mode only. Without it the bot almost never beat the centipede.
 - The boss is still hard: in a boss-only test with every upgrade, the bot won 1 of 2. In a full run it retries after each death (the boss resets).
