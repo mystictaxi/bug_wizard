@@ -3964,7 +3964,7 @@ function webBuild(){// orbs hang from solid supports: a centre is only chosen wh
     // spiral: only across sectors closed by a frame thread, and kept inside the frame
     const rs=H0.D?.12:.19;for(let q=0;q<22;q++)for(let s2=0;s2<ns;s2++){const o=sp[s2],o2=sp[(s2+1)%ns];if(!o.fr||ns<2)continue;const r1=r0+(q+s2/ns)*rs,r2=r0+(q+(s2+1)/ns)*rs;if(r1>o.L*.86||r2>o2.L*.86)continue;
       const ax=cx+Math.cos(o.a)*r1,ay=cy+Math.sin(o.a)*r1,bx=cx+Math.cos(o2.a)*r2,by=cy+Math.sin(o2.a)*r2;push(k,{ax,ay,bx,by,sg:.03,ka:kt(ax,ay),kb:kt(bx,by),km:o.km,k2:o2.km,th:.05+q*.012,ph:R(h,q+s2)*6.283,hub:k,ring:1})}}
-  if(webN)for(let k=0;k<N;k++){if(!webN[k]||webT[k]<=.05)continue;/* the nest's web is a mat: silk crossing every tile and tying into its neighbours */const i=k%W,j=(k/W)|0,h=webHash(i,j+77),n3=webWall&&webWall[k]?5:2;
+  if(webN)for(let k=0;k<N;k++){if(!webN[k]||webT[k]<=.05)continue;/* the nest's web is a mat: silk crossing every tile and tying into its neighbours */const i=k%W,j=(k/W)|0,h=webHash(i,j+77),n3=webWall&&webWall[k]?3:2;
     for(let q=0;q<n3;q++){const a=R(h,q*3)*6.283,ax=i+.15+R(h,q+1)*.7,ay=j+.15+R(h,q+11)*.7,L=.5+R(h,q+21)*.7,bx=ax+Math.cos(a)*L,by=ay+Math.sin(a)*L,kb=tk(bx,by);push(k,{ax,ay,bx,by,sg:.02+R(h,q+4)*.03,ka:k,kb:kb>=0&&kb<N&&webT[kb]>.05?kb:k,th:.1,ph:R(h,q+2)*6.283})}}
   if(webPost)for(let k=0;k<N;k++){if(!webPost[k]||webT[k]<=.05)continue;const x=k%W+.5,y=((k/W)|0)+.5,h=webHash(k,3);for(let q=0;q<9;q++){const a=q*.7+R(h,q)*1.2,l=.12+R(h,q+5)*.22;push(k,{ax:x+Math.cos(a)*l,ay:y+Math.sin(a)*l*.7,bx:x-Math.cos(a)*l*.6,by:y-Math.sin(a)*l*.5,sg:.04,ka:k,kb:k,th:0,ph:R(h,q+2)*6.283})}}
   for(const v of webVics()){const k=v.k,sd=v.sd,x=v.x,y=v.y,S=(ax,ay,bx,by,sg)=>push(k,{ax,ay,bx,by,sg,ka:k,kb:k,th:0,ph:(ax*7+by*3)%6.283});
@@ -4170,9 +4170,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHE
     if(n.kind==='mound'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+3,y+TS*.35,TS*.6,TS*.2,0,0,6.283);ctx.fill();ctx.fillStyle=n.flash>0?'#fff':'#3a2c22';ctx.beginPath();ctx.ellipse(x,y,TS*.62,TS*.5,0,0,6.283);ctx.fill();
       ctx.fillStyle=c;ctx.globalAlpha=.55+pu*.3;ctx.beginPath();ctx.ellipse(x-TS*.12,y-TS*.12,TS*.4,TS*.28,0,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#120c08';for(const[a,b,r]of[[-.25,0,.11],[.18,-.12,.09],[.12,.2,.1],[-.05,-.28,.07]]){ctx.beginPath();ctx.arc(x+a*TS,y+b*TS,r*TS,0,6.283);ctx.fill()}}
     ctx.restore();
-    if(NESTB(n)&&n.state==='active'){/* the nest's life: pink for danger, a pale tick where it was last hit, the bar flashes while it grows back */const bw=TS*2.8,bh=Math.max(4,Math.round(TS*.18)),bx=Math.round(X(n.fx)-bw/2),by=Math.round(Y(n.ty+1)-TS*5.2),f=Math.max(0,n.hp/n.max),rg=t-(n.hitT||0)>NEST_EASE&&f<1;
-      ctx.fillStyle='rgba(0,0,4,.75)';ctx.fillRect(bx-2,by-2,bw+4,bh+4);ctx.fillStyle='#3a1020';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=rg&&Math.sin(t*10)>0?'#ff7ab0':'#ff4a7a';ctx.fillRect(bx,by,Math.round(bw*f),bh);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(bx,by,Math.round(bw*f),Math.max(1,bh>>2));
-      for(const q of[.25,.5,.75]){ctx.fillStyle='rgba(0,0,4,.8)';ctx.fillRect(bx+Math.round(bw*q),by,1,bh)}}
+
     if(false){const bw=TS*1.5,bx=X(n.fx)-bw/2,by=Y(n.fy)-TS*1.1;ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(bx,by,bw,6);ctx.fillStyle=c;ctx.fillRect(bx,by,bw*Math.max(0,n.hp/n.max),6)}}
   modDraw();// the streak mods' fire: trail, waves, bombs in the air
   // pickups, crates, siphons
@@ -4653,6 +4651,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
    if(!BOSSM||P.whip){ctx.fillStyle='#f1eadf';ctx.font='500 13px Inter,sans-serif';ctx.fillText(BOSSM?'whip '+P.whip:`${P.whip?'whip '+P.whip+' · ':''}${score.toLocaleString()} pts`,rx+128,hy+22)}}
   ctx.textAlign='right';ctx.font='700 12px Inter,sans-serif';ctx.fillStyle=muted?'#8a7d70':'#9fe6e0';ctx.fillText(muted?'sound off':'sound on',VW-10,hy+4);ctx.fillStyle='#c9b8a0';ctx.fillText('menu',VW-10,hy+22);ctx.fillStyle=SPD>1?'#ffc070':'#8a7d70';ctx.fillText('speed ×'+SPD,VW-58,hy+22);ctx.textAlign='left';
   if(mm&&mmv&&seenMap){seenT-=1/60;if(seenT<=0){seenT=.15;const v2=mmv.getContext('2d');for(let j=Math.max(0,j0);j<=Math.min(H-1,j1+6);j++)for(let i=Math.max(0,i0);i<=Math.min(W-1,i1);i++){const k=i+j*W;if(seenMap[k])continue;seenMap[k]=1;if(solid[k]){v2.clearRect(i*2,j*2,2,2);v2.drawImage(mm,i*2,j*2,2,2,i*2,j*2,2,2)}else{v2.fillStyle=TERR&&terrLive(i,j)?'#36182a':'#161a3a';v2.fillRect(i*2,j*2,2,2)}}}}
+  if(state==='play'&&CARTM)nestBar();
   if(mm&&!BOSSM&&!SCHEM){const mx=VW-W*MS-8,my=56;ctx.globalAlpha=.9;ctx.drawImage(mmv||mm,mx,my,W*MS,H*MS);ctx.globalAlpha=1;ctx.strokeStyle='#5a4c40';ctx.lineWidth=1;ctx.strokeRect(mx-.5,my-.5,W*MS+1,H*MS+1);
     for(const n of nests){if(!n.seen)continue;ctx.fillStyle=n.state==='dead'?'#5a5550':n.state==='active'?'#ff5a4a':'#ffcf5a';ctx.fillRect(mx+n.fx*MS-2,my+n.fy*MS-2,4,4)}
     ctx.strokeStyle='#9fe6e0';ctx.strokeRect(mx+EX*MS-3,my+EY*MS-3,6,6);if(!SUP_GONE){ctx.fillStyle='#9fe6e0';ctx.fillRect(mx+SX*MS-2,my+SY*MS-2,4,4)}for(const f of folk)if(f.state==='follow'){ctx.fillStyle='#ffffff';ctx.fillRect(mx+f.x*MS-1.5,my+f.y*MS-1.5,3,3)}
@@ -4779,7 +4778,7 @@ function supDrawPiece(p,ox,oy){ox=ox??SX;oy=oy??SY;const u=Math.max(1,Math.round
   if(x0>VW+TS||y0>VH+TS||x0+wc<-TS||y0+hc<-TS)return;
   if(!p.cv){p.cv=document.createElement('canvas');p.cx=p.cv.getContext('2d')}const w=Math.ceil(wc*dpr),h=Math.ceil(hc*dpr);if(p.cv.width!==w||p.cv.height!==h){p.cv.width=w;p.cv.height=h}
   const g=p.cx;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);g.imageSmoothingEnabled=false;
-  const ax=Math.round(bx),ay=Math.round(by),R=(a,b,ww,hh,c)=>{g.fillStyle=c;g.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};p.d(R);
+  const ax=Math.round(bx),ay=Math.round(by),art=(c2,Rf)=>{if(p.img){c2.drawImage(p.img,ax+p.imgO[0]*u,ay+p.imgO[1]*u,p.img.width*u,p.img.height*u);if(p.live)p.live(Rf)}else p.d(Rf)},R=(a,b,ww,hh,c)=>{g.fillStyle=c;g.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};art(g,R);
   // light it like a wall face: blue until a flame warms it, darkness and flame-warmth sampled across the piece and up its height
   const wx=ox+p.tx,wy=oy+p.ty,hw=(p.bx[2]-p.bx[0])/32,seen=p.prop&&CART&&CART.state==='ok'&&!p.bust||faceSeen(wx,Math.floor(wy));// the cart carries its own lantern: never blacked out by line of sight
   g.globalCompositeOperation='source-atop';
@@ -4791,14 +4790,17 @@ function supDrawPiece(p,ox,oy){ox=ox??SX;oy=oy??SY;const u=Math.max(1,Math.round
       g.globalCompositeOperation='source-atop'}
     y1=ya}
   {if(!p.mk){p.mk=document.createElement('canvas');p.mkx=p.mk.getContext('2d')}if(p.mk.width!==w||p.mk.height!==h){p.mk.width=w;p.mk.height=h}const m=p.mkx;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,w,h);m.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);const sv=g;
-    const RM=(a,b,ww,hh,c)=>{m.fillStyle=c;m.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};p.d(RM);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(p.mk,0,0);g.globalCompositeOperation='source-over'}
+    const RM=(a,b,ww,hh,c)=>{m.fillStyle=c;m.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};m.imageSmoothingEnabled=false;art(m,RM);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(p.mk,0,0);g.globalCompositeOperation='source-over'}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.35)';if(!p.noSh)ctx.fillRect(Math.round(bx)+(p.bx[0]+1)*u,Math.round(by)-u,(p.bx[2]-p.bx[0]-2)*u,2*u);ctx.drawImage(p.cv,x0,y0,wc,hc);ctx.restore();
-  if(!p.noRim)rimLight(wx,wy,.5,x0,y0,wc,hc,()=>p.d((a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))}),p.prop?{seen,cold:.35,rk:.3}:{seen});ctx.save();
+  if(!p.noRim)rimLight(wx,wy,.5,x0,y0,wc,hc,()=>{ctx.imageSmoothingEnabled=false;art(ctx,(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))})},p.prop?{seen,cold:.35,rk:.3}:{seen});ctx.save();
   if(p.lamp&&seen){// the lantern's fire lights itself
     const lo=p.lampAt?[p.lampAt[0],p.lampAt[1]+21]:[0,0],lx=ax+lo[0]*u,ly=ay+lo[1]*u;
     const fl=.75+.25*Math.sin(t*7)+.1*Math.sin(t*23),Rc=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(lx+a*u,ly+b*u,ww*u,hh*u)};ctx.globalCompositeOperation='lighter';Rc(-2,-23,4,5,`rgba(255,120,40,${(.45*fl).toFixed(2)})`);Rc(-1,-22,2,3,`rgba(255,190,90,${(.85*fl).toFixed(2)})`);Rc(-1,-21+Math.round(Math.sin(t*13)),1,1,`rgba(255,245,200,${(.9*fl).toFixed(2)})`)}
   ctx.restore()}
 function drawSupplyRow(j){drawCartRow(j);if(CARTM||SUP_GONE)return;for(const p of SUPP)if(Math.floor(SY+p.ty)===j){wTarget(SX+p.tx,j);supDrawPiece(p)}}
+function nestBar(){const n=nests.filter(m=>NESTB(m)&&m.state==='active').sort((a,b)=>Math.hypot(a.fx-P.x,a.fy-P.y)-Math.hypot(b.fx-P.x,b.fy-P.y))[0];if(!n||Math.hypot(n.fx-P.x,n.fy-P.y)>20)return;/* the nest's life, along the bottom of the screen: pink for danger, the bar flashes while it grows back */ctx.save();const bw=Math.round(Math.min(VW*.5,440)),bh=10,bx=Math.round((VW-bw)/2),by=Math.round(VH-34),f=Math.max(0,n.hp/n.max),rg=t-(n.hitT||0)>NEST_EASE&&f<1;
+      ctx.fillStyle='rgba(0,0,4,.75)';ctx.fillRect(bx-2,by-2,bw+4,bh+4);ctx.fillStyle='#3a1020';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=rg&&Math.sin(t*10)>0?'#ff7ab0':'#ff4a7a';ctx.fillRect(bx,by,Math.round(bw*f),bh);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(bx,by,Math.round(bw*f),Math.max(1,bh>>2));
+      for(const q of[.25,.5,.75]){ctx.fillStyle='rgba(0,0,4,.8)';ctx.fillRect(bx+Math.round(bw*q),by,1,bh)}ctx.font='bold 11px system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#ff9ac0';ctx.fillText('NEST',VW/2,by-5);ctx.restore()}
 function drawSupplyFront(){drawCartFront();drawNestFront();if(CARTM||SUP_GONE)return;for(const p of SUPP){const wy=SY+p.ty;if(wy>P.y&&wy-P.y<2.2&&Math.abs(SX+p.tx-P.x)<1.4)supDrawPiece(p)}}
 // the sleeping bag lies flat on the floor, so it is drawn with the floor and lit by the floor's light
 function drawSupplyFloor(){if(CARTM||SUP_GONE)return;const u=Math.max(1,Math.round(TS/16)),ax=Math.round(X(SX+.35)),ay=Math.round(Y(SY+1.05)),bf=Math.max(0,1-warmAt(SX+.35,SY+1.05)*1.2)*.6,R=(a,b,w,h,c)=>{if(c[0]==='#'){const n=parseInt(c.slice(1),16),m=(v,t)=>Math.round(v+(t-v)*bf);c=`rgb(${m(n>>16,40)},${m((n>>8)&255,50)},${m(n&255,120)})`}ctx.fillStyle=c;ctx.fillRect(ax+a*u,ay+b*u,w*u,h*u)};
@@ -5244,7 +5246,7 @@ const NEST_LOBES=[[-2,-21,11,7,22],[-15,-17,13,9,27],[11,-18,15,10,35],[-25,-9,1
   /* half-built lumps round the foot, the heap still spreading */[-34,-18,5,3,7],[28,-19,4,3,6],[-37,-5,6,4,7],[35,-3,5,3,6],[-29,3,3,2,4],[-3,5,4,2,4],[22,4,3,2,3],[41,-11,3,2,3]];
 // guy lines of silk from its flanks down to the floor (start lobe, angle round the base, reach)
 const NEST_GUYS=[[1,3.4,1],[2,2.4,1.1],[3,3.9,.9],[4,5.6,1],[5,.3,1.05],[2,1.4,.85],[1,4.7,.95],[4,6.1,.8],[0,2.9,1.1],[6,0,1],[7,5.2,.9]];
-function nestArt(R,n){const dead=n.state==='dead',f=dead?0:n.hp/n.max,act=n.state==='active',burn=!dead&&t-(n.hitT||-9)<.8,ch=dead?1:(1-f)*.85,hk=dead?.32:1+(act?.025*Math.sin(t*4.2):0);
+function nestArt(R,n,EY){const dead=n.state==='dead',f=dead?0:n.hp/n.max,act=n.state==='active',ch=dead?1:Math.round((1-f)*20)/20*.85,hk=dead?.32:1;
   const hsh=(x,y)=>((x*73856093^y*19349663^n.tx*83492791)>>>0)%1000/1000,silk=a=>`rgba(196,188,170,${a})`;
   const L=NEST_LOBES.map(([cx,cz,rx,rz,h],i)=>({cx,cz,rx,rz,h:h*hk,i})),top=(o,x)=>{const d=(x-o.cx)/o.rx;if(Math.abs(d)>=1)return null;const u=Math.sqrt(1-d*d);return Math.round(o.cz-o.rz*u-o.h*Math.pow(u,.5)-o.h*.05*Math.max(0,1-Math.abs(d)/.25)+(hsh(x,o.i)-.5)*1.6)},bot=(o,x)=>Math.round(o.cz+o.rz*Math.sqrt(Math.max(0,1-((x-o.cx)/o.rx)**2)));
   const anch=g=>{const o=L[g[0]],ax=Math.round(Math.cos(g[1])*58*g[2]),az=Math.round(-11+Math.sin(g[1])*30*g[2]),sx=o.cx+Math.round(Math.cos(g[1])*o.rx*.55),st=top(o,sx);return{ax,az,sx,sy:st==null?o.cz:Math.round(st+(o.cz-st)*.35)}};
@@ -5267,10 +5269,10 @@ function nestArt(R,n){const dead=n.state==='dead',f=dead?0:n.hp/n.max,act=n.stat
         if(dn<1)c='#5b4f45';else if(dn<2&&ex<.7)c='#463b33';if(up<3)c=up<2?'#0d090a':'#171112';if(ex>.88)c='#130e0e';
         if(h<ch)c=h<ch*.5?'#0b0708':'#17100f';R(x,y,1,1,c)}}
     // a burrow mouth in the bigger sacs, eyes in it
-    if(!dead&&o.h>20){const hx=o.cx+Math.round((hsh(o.i,7)-.5)*o.rx*.6),hy=Math.round(o.cz-o.h*.45),tt=top(o,hx);if(tt!=null&&hy>tt+3){for(let b=-1;b<=1;b++)for(let a=-2;a<=2;a++)if(Math.abs(a)+Math.abs(b)*1.5<3)R(hx+a,hy+b,1,1,'#040205');R(hx-2,hy-2,5,1,'#5b4f45');const ec=act?'#ff3a3a':'#a8202a';if(Math.sin(t*(act?3:1.2)+o.i)<.93){R(hx-1,hy,1,1,ec);R(hx+1,hy,1,1,ec)}}}}
+    if(!dead&&o.h>20){const hx=o.cx+Math.round((hsh(o.i,7)-.5)*o.rx*.6),hy=Math.round(o.cz-o.h*.45),tt=top(o,hx);if(tt!=null&&hy>tt+3){for(let b=-1;b<=1;b++)for(let a=-2;a<=2;a++)if(Math.abs(a)+Math.abs(b)*1.5<3)R(hx+a,hy+b,1,1,'#040205');R(hx-2,hy-2,5,1,'#5b4f45');EY.push([hx-1,hy,o.i],[hx+1,hy,o.i])}}}
   // where they come out: a ragged tunnel low at the front, between the two front sacs, red eyes deep in it
   if(!dead){const mx=1,my=-2,TH=12,TW=8;for(let b=0;b<=TH;b++){const w=Math.round(TW*Math.sqrt(1-(b/(TH+1))**2)+(hsh(b,5)-.5)*1.4);R(mx-w-1,my-b,1,1,'#130e0e');R(mx+w+1,my-b,1,1,'#130e0e');R(mx-w,my-b,w*2+1,1,b<3?'#080506':'#030204')}R(mx-TW+1,my-TH-1,TW*2-1,1,'#463b33');R(mx-TW+3,my-TH-2,TW*2-5,1,'#3e3128');R(mx-TW-2,my+1,TW*2+5,1,'#0d090a');
-    const ec=act?'#ff3a3a':'#a8202a',E=(x,y,ph)=>{if(Math.sin(t*(act?3:1.2)+ph)<.93)R(x,y,1,1,ec)};E(mx-2,my-5,0);E(mx,my-5,0);E(mx+3,my-8,1.7);E(mx+4,my-8,1.7);E(mx-5,my-2,3.1);E(mx-4,my-2,3.1);E(mx+4,my-3,4.4);E(mx+5,my-3,4.4)}
+    const E=(x,y,ph)=>EY.push([x,y,ph]);E(mx-2,my-5,0);E(mx,my-5,0);E(mx+3,my-8,1.7);E(mx+4,my-8,1.7);E(mx-5,my-2,3.1);E(mx-4,my-2,3.1);E(mx+4,my-3,4.4);E(mx+5,my-3,4.4)}
   // muck heaped round its foot so it grows out of the floor, not sits on it: clods, chewed wood, bone, husks
   for(let x=-46;x<=46;x++){let yb=null;for(const o of L){const y1=bot(o,x);if(Math.abs(x-o.cx)<o.rx&&(yb==null||y1>yb))yb=y1}if(yb==null)continue;const k=Math.floor(hsh(x,11)*5+hsh(Math.floor(x/5),13)*4);
     for(let y=yb-1-k;y<yb+2+Math.floor(hsh(x,12)*3);y++){const h=hsh(x+7,y+3);R(x,y,1,1,h<.18?'#0d090a':h<.5?'#1c1514':h<.8?'#2a211d':h<.93?'#3e3128':'#6e6656')}}
@@ -5282,7 +5284,15 @@ function nestArt(R,n){const dead=n.state==='dead',f=dead?0:n.hp/n.max,act=n.stat
   if(!dead&&!act){for(const g of NEST_GUYS){const A=anch(g);if(A.az>=-14)line(A.sx,A.sy,A.ax,A.az,silk(.38),2.5)}
     for(let w=0;w<9;w++){const o=L[w%L.length],o2=L[(w*5+3)%L.length],x0=o.cx+Math.round((hsh(w,41)-.5)*o.rx),x1=o2.cx+Math.round((hsh(w,42)-.5)*o2.rx),y0=top(o,x0),y1=top(o2,x1);if(y0==null||y1==null)continue;line(x0,y0+2,x1,y1+2,silk(.22),3+hsh(w,43)*4)}}
   // embers in the cracks while flame is on it; a dead husk smoulders a while
-  if(burn||(dead&&t-(n.clearT||0)<6))for(let q=0;q<14;q++){const o=L[Math.floor(Math.random()*L.length)],x=Math.floor(o.cx+rnd(-o.rx*.7,o.rx*.7)),tt=top(o,x);if(tt==null)continue;R(x,Math.floor(rnd(tt+2,bot(o,x)-1)),1,1,Math.random()<.5?'#ff8a2a':'#ffc050')}}
+  EY.L=L;EY.top=top;EY.bot=bot}
+// the moving bits over the cached nest: eyes blinking in its mouths, embers while flame is on it
+function nestLive(R,n,EY){const dead=n.state==='dead',act=n.state==='active',burn=!dead&&t-(n.hitT||-9)<.8;if(!dead){const ec=act?'#ff3a3a':'#a8202a';for(const[x,y,ph]of EY)if(Math.sin(t*(act?3:1.2)+ph)<.93)R(x,y,1,1,ec)}
+  const L=EY.L,top=EY.top,bot=EY.bot;if(burn||(dead&&t-(n.clearT||0)<6))for(let q=0;q<14;q++){const o=L[Math.floor(Math.random()*L.length)],x=Math.floor(o.cx+rnd(-o.rx*.7,o.rx*.7)),tt=top(o,x);if(tt==null)continue;R(x,Math.floor(rnd(tt+2,bot(o,x)-1)),1,1,Math.random()<.5?'#ff8a2a':'#ffc050')}}
+// the nest and its floor are drawn once into small images (redrawn only when it changes state or its char moves on a step), then lit each frame
+function nestCache(n,P0,F){const key=n.state+'|'+(n.state==='dead'?0:Math.round((1-n.hp/n.max)*20))+(F?'f':'');const C=F?(n._fl=n._fl||{}):(n._ar=n._ar||{});
+  if(C.key!==key){C.key=key;const bx=P0.bx,w=bx[2]-bx[0]+3,h=bx[3]-bx[1]+3;if(!C.cv){C.cv=document.createElement('canvas');C.cv.width=w;C.cv.height=h;C.g=C.cv.getContext('2d')}const g=C.g;g.clearRect(0,0,w,h);
+    const R=(a,b,ww,hh,c)=>{g.fillStyle=c;g.fillRect(a-bx[0]+1,b-bx[1]+1,ww,hh)};C.ey=[];if(F)nestFloor(R,n);else nestArt(R,n,C.ey)}
+  P0.img=C.cv;P0.imgO=[P0.bx[0]-1,P0.bx[1]-1];P0.live=F?null:(R=>nestLive(R,n,C.ey))}
 // the floor round a nest: matted silk and dirt in a ragged patch, the litter they dragged in, threads running out over the boards. Flat, so drawn early (row ty-3)
 function nestFloor(R,n){const dead=n.state==='dead',hsh=(x,y)=>((x*73856093^y*19349663^n.tx*83492791)>>>0)%1000/1000;
   const rad=a=>1+.22*Math.sin(a*3+n.tx)+.13*Math.sin(a*7+n.ty*.7)+.08*Math.sin(a*13);
@@ -5299,8 +5309,8 @@ function nestFloor(R,n){const dead=n.state==='dead',hsh=(x,y)=>((x*73856093^y*19
     else if(it===4){R(x,y,1,1,'#6e6656')}
     else{R(x,y,3,1,'#3e3128');R(x+1,y-1,1,1,'#3e3128')}}}
 // you behind a nest: it is drawn again over you, a little see-through so you can still find yourself
-function drawNestFront(){nestFR++;if(P.grabbed||P.fly)return;for(const n of nests){if(!NESTB(n))continue;const fy=n.ty+1;if(!(fy>P.y&&fy-P.y<4.6&&Math.abs(n.fx-P.x)<3.2))continue;ctx.save();ctx.globalAlpha=.5;NEST_P.d=R=>nestArt(R,n);supDrawPiece(NEST_P,n.fx,fy);ctx.restore()}}
-let nestFR=0;function drawNestRow(j){for(const n of nests){if(!NESTB(n)||j<n.ty-3||j>n.ty)continue;if(Math.abs(n.fx-camX)>VW/TS/2+6)continue;if(n._fF!==nestFR){n._fF=nestFR;NEST_F.d=R=>nestFloor(R,n);supDrawPiece(NEST_F,n.fx,n.ty+1)}if(n.ty!==j)continue;cocShadow(n.fx,n.ty+.3,40,14,.5);NEST_P.d=R=>nestArt(R,n);supDrawPiece(NEST_P,n.fx,n.ty+1)}}
+function drawNestFront(){nestFR++;if(P.grabbed||P.fly)return;for(const n of nests){if(!NESTB(n))continue;const fy=n.ty+1;if(!(fy>P.y&&fy-P.y<4.6&&Math.abs(n.fx-P.x)<3.2))continue;ctx.save();ctx.globalAlpha=.5;nestCache(n,NEST_P);supDrawPiece(NEST_P,n.fx,fy);ctx.restore()}}
+let nestFR=0;function drawNestRow(j){for(const n of nests){if(!NESTB(n)||j<n.ty-3||j>n.ty)continue;if(Math.abs(n.fx-camX)>VW/TS/2+6)continue;if(n._fF!==nestFR){n._fF=nestFR;nestCache(n,NEST_F,1);supDrawPiece(NEST_F,n.fx,n.ty+1)}if(n.ty!==j)continue;cocShadow(n.fx,n.ty+.3,40,14,.5);nestCache(n,NEST_P);supDrawPiece(NEST_P,n.fx,n.ty+1)}}
 function drawCocoonRow(j,i0,i1){const rw=b=>Math.floor(b.y-.05)===j;drawBones((x,y,m)=>x>i0-m&&x<i1+1+m,true,b=>b.coc&&rw(b));
   if(COCR)for(const w in COCR){const c=COCR[w];for(const pl of c.piles||[])if(pl.y===j&&pl.x>i0-4&&pl.x<i1+5)drawCocoonPile(pl);for(const q of c.ups||[])if(Math.floor(q.y-.05)===j&&q.x>i0-2&&q.x<i1+3)drawCocoonUp(q.x,q.y,q.f,q.l,0)}
   if(P.cocoon&&state==='play'&&rw(P)){const s2=Math.sin(t*3+P.cocoon.ph),jt=s2>.6?Math.round(Math.sin(t*28+P.cocoon.ph)):0;drawCocoonUp(P.x,P.y+3/16,1,0,2,jt)}}
