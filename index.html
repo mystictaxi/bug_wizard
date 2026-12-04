@@ -2875,7 +2875,7 @@ function cartSpdMul(){let m=1;if(CARTM){if(CART&&CART.held)m*=CART_SPEED;if(P.pa
 // at the cart: tanks and armor refill, free
 function cartRefill(dt){if(!cartNear())return;let any=false;if(P.fuel<100){P.fuel=Math.min(100,P.fuel+dt*40);any=true}if(P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+dt*4);any=true}
   if(any){P.refT=(P.refT||0)-dt;if(P.refT<=0){P.refT=.18;sfx('refill');parts.push({x:P.x+rnd(-.4,.4),y:P.y+.3,vx:0,vy:-1.2,life:.5,c:'#9fe6e0',s:.07})}}}
-function cartTick(dt){const c=CART;if(!c)return;if(c.work>0)c.work-=dt;c.dngT=(c.dngT||0)-dt;if(c.dngT<=0){c.dngT=.5;c.dng=c.state==='ok'&&!c.held?cartDanger(c.x,c.y):1}cartTells(c,dt);cartRefill(dt);cartSwing(c,dt);
+function cartTick(dt){const c=CART;if(!c)return;if(c.work>0)c.work-=dt;c.dngT=(c.dngT||0)-dt;if(c.dngT<=0){c.dngT=.5;c.dng=c.state==='ok'&&!c.held?cartDanger(c.x,c.y):1}birdTick(c,dt);cartRefill(dt);cartSwing(c,dt);
   const nb=cartNear();if(nb!==cartTick.nb){cartTick.nb=nb;const b=document.getElementById('cartBtn');if(b)b.hidden=!nb;if(!nb)cartMenu(false)}
   theftTick(dt);strayTick(dt);deathTick(dt);gateTick(dt)}
 // ---- materials: chitin from kills, salvage from fixed spots and decoys. Walk over them; a short pull, no magnet. They stay put, but strays carry them off ----
@@ -2942,7 +2942,10 @@ const FIG_ART={
       R(3,30,34,13,C.FR);R(3,30,34,2,C.BR);R(3,31,34,1,C.TOPL);R(14,32,1,11,C.SEAM);R(26,32,1,11,C.SEAM);R(3,42,34,1,C.FRD);R(5,40,3,2,C.RUST);R(30,35,2,3,C.RUST);
       for(const x of[5,12,16,24,28,35])R(x,33,1,1,C.RIV);wheel(10,49);wheel(30,49);
       R(37,28,2,2,C.IRON);R(38,24,1,5,C.BR);R(37,22,3,2,C.IRON);
-      R(2,14,1,16,C.FR);R(2,14,4,1,C.BR);R(5,15,1,2,C.SEAM);R(4,16,4,1,C.BR);R(4,17,4,6,'#1c1d22');R(5,18,2,3,'#e0a060');R(5,19,1,1,'#ffd890');R(4,23,4,1,C.IRON)},
+      R(10,14,1,16,C.FR);R(10,14,4,1,C.BR);R(13,15,1,2,C.SEAM);R(12,16,4,1,C.BR);R(12,17,4,6,'#1c1d22');R(13,18,2,3,'#e0a060');R(13,19,1,1,'#ffd890');R(12,23,4,1,C.IRON)},
+    // the exterminator's only friend on the lantern post: the same jackdaw, drawn chunkier so it reads at the menu's scale
+    bird:R=>{const B=BIRDC,x=10,y=14,P=(dx,dy,w,h,c)=>R(x+dx,y+dy,w,h,c);P(1,-1,1,1,B.L);P(3,-1,1,1,B.L);P(-1,-6,7,1,B.B);P(-3,-5,9,1,B.B);P(-4,-4,9,1,B.B);P(-2,-4,5,1,B.W);P(-2,-3,6,1,B.B);P(0,-2,3,1,B.W);
+      P(-7,-3,4,1,B.T);P(-8,-2,3,1,B.T);P(3,-9,3,1,B.B);P(2,-8,5,2,B.B);P(2,-8,2,2,B.N);P(5,-8,1,1,B.E);P(7,-8,2,1,B.K);P(7,-7,1,1,B.K)},
     load:(R,n)=>{if(n>0){R(8,24,10,6,'#3e4256');R(8,24,10,1,'#7e84a0');R(12,26,2,2,'#7e84a0')}if(n>40){R(19,21,9,9,'#5e5040');R(21,21,5,2,'#4a3e30');R(19,29,9,1,'#3e3428')}if(n>100){R(28,22,7,8,'#4a3a2a');R(28,24,7,1,'#2a2c34');R(28,28,7,1,'#2a2c34')}},
     armor:R=>{for(const[x,w]of[[4,9],[15,10],[27,9]]){R(x,32,w,9,FIG_I);R(x,32,w,1,FIG_IL);R(x,40,w,1,FIG_ID);R(x+1,33,1,1,FIG_IL);R(x+w-2,33,1,1,FIG_IL);R(x+1,38,1,1,FIG_IL);R(x+w-2,38,1,1,FIG_IL)}R(0,29,3,14,FIG_I);R(0,29,3,1,FIG_IL)}},// riveted plates bolted on
   gun:{
@@ -2956,7 +2959,7 @@ const FIG_ART={
     bombs:(R,n)=>{R(35,14,1,30,'#4a3a2a');for(let i=0;i<n;i++){const x=32+(i%2)*4,y=16+(i>>1)*7;R(x,y,4,4,'#2a2a30');R(x+1,y,2,1,'#55565e');R(x+2,y-1,1,1,'#a0603a')}}}};
 function figDraw(f,R,u){const A=FIG_ART[f];A.base(R,u);
   if(f==='ext'){for(let k=0;k<Math.min(3,u.armor);k++)A.armor[k](R,u);if(u.mask)A.mask(R,u);A.top(R,u)}
-  else if(f==='cart'){A.load(R,u.bank);if(u.cart)A.armor(R,u)}
+  else if(f==='cart'){A.load(R,u.bank);if(u.cart)A.armor(R,u);A.bird(R,u)}
   else{if(u.reach)A.reach(R,u);if(u.width)A.width(R,u);if(u.dmg)A.dmg(R,u);A.pilot(R,u);A.bombs(R,u.bombs)}}
 // lit out of the dark: the body is near black with a trace of its colour; a warm rim where an edge faces the light behind and above it (back-left the stronger),
 // a faint cold rim on the right; emissive pixels keep their own colour
@@ -3036,7 +3039,8 @@ function cartLamp(R,x,y,d,sw,sy){// an iron hook post at the front of the lid; t
   const C=CARTC,[hx,hy]=cartHv(d||0),sq=(d||0)&1?CART_SQ:1;x=Math.round(x);y=Math.round(y);const top=y-9,tx=Math.round(x+hx*3),ty=Math.round(top+hy*3*sq),a=sw||0,b=sy||0,lx=Math.round(tx+Math.sin(a)*3),ly=Math.round(ty+1+Math.cos(a)*Math.cos(b)*3+Math.sin(b)*2),toward=hy*sq>.3;
   const post=()=>{R(x-1,y-1,3,1,C.IRON);R(x,top,1,9,C.FR);R(x,top,1,4,C.BR);cartLine(R,[x,top],[tx,ty],C.BR);R(tx,ty,1,2,C.IRONL);R(x,top,1,1,C.IRONL)},
     lamp=()=>{cartLine(R,[tx,ty+1],[lx,ly-1],'#1c1d22');R(lx-1,ly-1,3,1,C.BR);R(lx-1,ly,3,4,'#1c1d22');R(lx,ly,1,3,'#e0a050');R(lx,ly+1,1,1,'#ffd890');R(lx-1,ly+4,3,1,C.IRON)};
-  if(toward){post();lamp()}else{lamp();post()}cartArt.lamp=[lx,ly+2]}
+  const bird=()=>{const c=CART;if(c&&c.state==='ok')birdArt(R,x,top,{flip:c.bf,alarm:c.alarm,ph:c.aph||0})};
+  if(toward){post();bird();lamp()}else{lamp();post();bird()}cartArt.lamp=[lx,ly+2]}
 function cartHandles(R,d,ox,oy,which,Lb,hw,T){T=T||0;const C=CARTC,[hx,hy]=cartHv(d),sx=-hy,sy=hx,GD=cartGD(d),sq=d&1?CART_SQ:1;
   for(const sg of[-1,1]){const near=sg*sy>.01;if(which==='near'&&!near||which==='far'&&near)continue;const far=sg*sy<-.01,b=[ox-hx*Lb+sx*sg*hw,oy+(-hy*Lb+sy*sg*hw)*sq-9-T*Lb],g=[ox-hx*GD+sx*sg*3.5,oy+(-hy*GD+sy*sg*3.5)*sq-11-T*GD];
     cartLine(R,b,g,far?'#1d1e24':C.FR,1,2);cartLine(R,b,g,far?'#2e3038':C.TOPL,1,1);R(Math.round(g[0])-1,Math.round(g[1])-1,2,3,'#1e1f25')}}
@@ -3075,7 +3079,7 @@ function cartArt(R0,f,part,o){// o.tl: 0 held level .. 1 set down, its front edg
     {const p=G(L-2.5,0,z1);cartLamp(R,p[0],p[1],d,o.sw,o.sy)}
     if(hN)cartHandles(R,d,0,0,'both',L,4,T);return}
   if(bust){// wrecked: the bed on its side in the dirt, boards sprung, nothing left in it
-    R(-11,-1,22,2,'rgba(0,0,1,.4)');R(-10,-7,20,6,C.FR);R(-10,-7,20,1,C.BR);for(let q=-8;q<10;q+=4)R(q,-6,1,5,C.SEAM);R(-11,-9,4,8,C.FRD);R(6,-10,3,3,C.FR);R(-3,-9,2,2,C.FR);R(2,-2,7,1,C.SEAM);grime(-10,-7,20,6);return}
+    R(-11,-1,22,2,'rgba(0,0,1,.4)');R(-10,-7,20,6,C.FR);R(-10,-7,20,1,C.BR);for(let q=-8;q<10;q+=4)R(q,-6,1,5,C.SEAM);R(-11,-9,4,8,C.FRD);R(6,-10,3,3,C.FR);R(-3,-9,2,2,C.FR);R(2,-2,7,1,C.SEAM);grime(-10,-7,20,6);{const c=CART;if(c)birdArt(R,-9,-9,{flip:c.bf,alarm:c.alarm,ph:c.aph||0})}return}
   if(!(f&1)){// side on (pushed east; west is the mirror): bed 20 long, 10 deep, wheel in the middle, legs at the back, handles behind
     const m=f===2?-1:1,M=(a,b,w,h,c)=>R(m>0?a:-a-w,b,w,h,c),Mm=(dx,dy)=>(a,b,w,h,c)=>M(a+dx,b+dy,w,h,c),Mw=(dx,dy)=>(a,b,w,h,c)=>R0(m>0?a+dx:-a-dx-w,b+dy,w,h,c),
       al=x=>(x-m)*m;shear=(a,b,w,h,c)=>{for(let i=0;i<w;i++)R0(a+i,b+Math.round(T*al(a+i+.5)),1,h,c)};// the axle is at x=m; each column drops by how far ahead of it it is
@@ -3106,8 +3110,8 @@ function cartArt(R0,f,part,o){// o.tl: 0 held level .. 1 set down, its front edg
   if(arm){R(-5,-8,10,4,'#33364a');R(-5,-8,10,1,'#5a5e72');R(-4,-7,1,1,'#7e84a0');R(3,-7,1,1,'#7e84a0')}
   if(!sN)cartLamp(R0,0,-12+Math.round(T*Math.max(-8,Math.min(8,-12+17+.5))),f*2,o.sw,o.sy);
   if(sN)Hn(f*2,0,-9,'both',9,4.5)}// handles come toward you, down to your hands
-const CARTP={};function cartPiece(f,part,bust){const k=f+part+(bust?'b':'');if(CARTP[k])return CARTP[k];if(part==='diag')return CARTP[k]={tx:0,ty:0,noSh:1,prop:1,bx:[-20,-36,20,12],d:null,f,part};const ns=f&1,back=part==='back';
-  const p={tx:0,ty:0,noSh:1,prop:1,bx:bust?[-12,-12,10,2]:ns?(back?[-9,-40,6,-14]:[-9,-40,8,4]):(back?[-23,-22,23,-9]:[-23,-34,23,2]),d:null,f,part,bust};return CARTP[k]=p}
+const CARTP={};function cartPiece(f,part,bust){const k=f+part+(bust?'b':'');if(CARTP[k])return CARTP[k];if(part==='diag')return CARTP[k]={tx:0,ty:0,noSh:1,prop:1,bx:[-20,-46,20,12],d:null,f,part};const ns=f&1,back=part==='back';
+  const p={tx:0,ty:0,noSh:1,prop:1,bx:bust?[-15,-20,10,2]:ns?(back?[-9,-50,6,-14]:[-9,-50,8,4]):(back?[-23,-32,23,-9]:[-23,-44,23,2]),d:null,f,part,bust};return CARTP[k]=p}
 // where each piece stands (its base point) for the cart at (x,y) facing f
 function cartPieces(){const c=CART;if(!c)return[];const L=[];if(c.state==='ok'&&(c.d??0)&1){const p=cartPiece(c.d,'diag',false),o={roll:c.roll,arm:UP.cart||c.studioArm,sw:c.sw||0,sy:c.sy||0,tl:c.tilt??1};p.d=R=>{cartArt.lamp=null;cartArt(R,c.d,'diag',o);p.lampAt=cartArt.lamp};p.lamp=1;L.push([p,c.x,c.y])}
   else if(c.state==='ok'){const ns=c.f&1,o={roll:c.roll,arm:UP.cart||c.studioArm,sw:c.sw||0,sy:c.sy||0,tl:c.tilt??1};
@@ -3135,7 +3139,7 @@ function drawMat(d){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y
 function cartHud(x,y){ctx.fillStyle='#8a8478';ctx.font='500 12px Inter,sans-serif';const n=carryN();ctx.fillText(`${P.carry.c} chitin · ${P.carry.s} salvage${n>CARRY?' · heavy':''}`,x,y)}
 // studio: the cart on the stage, facing the studio's angle (0 east, 90 south); Rolling turns the wheels, Wrecked shows the busted bed
 function cartStudio(x,y){CARTM=true;if(!P.carry)P.carry={c:0,s:0};CART={x,y,a:0,f:0,d:0,held:false,relT:1e9,idleT:0,state:'ok',bank:{c:0,s:0},roll:0,work:0,unatt:0,wreck:null,parts:[],studio:1}}
-function cartStudioPin(S){const c=CART;if(!c)return;const d=cartD8(S.ang*Math.PI/180);c.d=d;c.f=cartFof(d);c.a=d*Math.PI/4;c.x=S.cx;c.y=S.cy;c.relT=1e9;c.held=false;const b=S.anim==='bust';c.state=b?'busted':'ok';c.wreck=b?{x:S.cx,y:S.cy}:null;if(S.anim==='push'&&!S.pause)c.roll+=(S.dt||1/60)*2.4;c.studioArm=S.anim==='armor';c.tilt=S.anim==='push'?0:1}
+function cartStudioPin(S){const c=CART;if(!c)return;const d=cartD8(S.ang*Math.PI/180);c.d=d;c.f=cartFof(d);c.a=d*Math.PI/4;c.x=S.cx;c.y=S.cy;c.relT=1e9;c.held=false;const b=S.anim==='bust';c.state=b?'busted':'ok';c.wreck=b?{x:S.cx,y:S.cy}:null;if(S.anim==='push'&&!S.pause)c.roll+=(S.dt||1/60)*2.4;c.studioArm=S.anim==='armor';if(S.anim==='alarm')c.alarmT=.5;c.tilt=S.anim==='push'?0:1}
 // the swarm ramps by zones cleared, not by wing or time: the first zone you open is about a third of the old swarm, the fourth about triple it,
 // spread over more and bigger beats; the on-screen cap rises only a little
 const RAMP=[{b:6,k:.62,cap:120},{b:8,k:1.2,cap:170},{b:10,k:1.7,cap:210},{b:12,k:1.7,cap:250}];/* later zones grow mostly through more beats */
@@ -3170,11 +3174,22 @@ function cartDanger(x,y){if(hearths.some(h=>h.lit&&Math.hypot(h.x-x,h.y-y)<4.5))
   const rm=L1R.length?roomAt(x,y):null;if(rm&&rm.id==='great'&&!(BF&&BF.n&&BF.n.state==='dead'))return DNG.max;
   let sw=0;for(const m of mites)if(!m.dead&&!m.thief&&Math.abs(m.x-x)<7&&Math.abs(m.y-y)<7&&++sw>=10)return DNG.max;
   return Math.min(DNG.max,r)}
-// a bad spot reads: the floor twitches (specks flick at its edge, a faint skitter) and dust sifts down
-function cartTells(c,dt){if(c.held||c.state!=="ok"||!(c.dng>=2)||Math.abs(c.x-camX)>VW/TS/2+1||Math.abs(c.y-camY)>VH/TS/2+1)return;const k=Math.min(1,(c.dng-1)/6);
-  if(Math.random()<dt*(2+10*k))parts.push({x:c.x+rnd(-1.4,1.4),y:c.y+rnd(-.9,.9),vx:rnd(-4,4),vy:rnd(-1.5,1.5),life:rnd(.08,.16),c:'#1c1814',s:.05});
-  if(Math.random()<dt*(1.5+6*k))parts.push({x:c.x+rnd(-1.2,1.2),y:c.y+rnd(-.6,.6)-1.6,vx:rnd(-.2,.2),vy:rnd(2.5,4),life:rnd(.3,.5),c:'#5e564c',s:.035});
-  if(Math.random()<dt*(.3+1.5*k))skitter(.01+.03*k,clamp((c.x-P.x)/12,-1,1))}
+// the bird: a ragged, pale-eyed jackdaw that rides the cart's lantern post, the exterminator's only friend. When thieves are at the cart it flaps and lets
+// out shrill chirps you hear from rooms away (louder near, panned toward it); when the cart is busted it flees and waits on the wreck. Drawn inside the
+// cart's own art, so it takes the cart's light, cold cast, rim and depth. (x,y): the perch's top pixel; it faces east unless flipped
+const BIRDC={B:'#1c1b22',W:'#2c2a34',N:'#3a3a44',T:'#16151a',E:'#8e9098',K:'#4a463e',L:'#2a2620'};
+function birdArt(R,x,y,o){o=o||{};const f=o.flip?-1:1,a=o.alarm,ph=o.ph||0;if(a&&ph%4<2)y--;const P=(dx,dy,w,h,c)=>R(f>0?x+dx:x-dx-w+1,y+dy,w,h,c);
+  P(0,-1,1,1,BIRDC.L);P(-2,-4,4,3,BIRDC.B);P(-1,-2,3,1,BIRDC.W);P(-4,-3,2,1,BIRDC.T);P(-5,-2,1,1,BIRDC.T);P(1,-6,3,2,BIRDC.B);P(1,-6,1,2,BIRDC.N);P(2,-6,1,1,BIRDC.E);
+  if(a&&ph%2){P(4,-6,1,1,BIRDC.K);P(4,-4,1,1,BIRDC.K)}else P(4,-5,1,1,BIRDC.K);// beak, open while it shrieks
+  if(a){if(ph%2===0){P(-3,-7,2,3,BIRDC.W);P(0,-8,2,3,BIRDC.B)}else{P(-5,-5,2,2,BIRDC.W);P(2,-4,2,2,BIRDC.W)}}else P(-1,-4,3,1,BIRDC.W)}
+function birdChirp(vol,pan){if(!AC||muted)return;const n=2+Math.floor(Math.random()*2);for(let k=0;k<n;k++){const t0=AC.currentTime+k*rnd(.05,.08),o=AC.createOscillator(),g=AC.createGain(),f0=rnd(3000,3500);
+  o.type='triangle';o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f0*rnd(1.25,1.45),t0+.03);o.frequency.exponentialRampToValueAtTime(f0*.9,t0+.05);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.006);g.gain.exponentialRampToValueAtTime(.001,t0+.055);o.connect(g);let out=g;
+  if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(pan,-1,1);g.connect(pn);out=pn}out.connect(master);o.start(t0);o.stop(t0+.07)}}
+function birdTick(c,dt){c.bt=(c.bt||0)-dt;if(c.bt<=0){c.bt=rnd(1.5,4.5);if(Math.random()<.5)c.bf=!c.bf}c.alarmT=Math.max(0,(c.alarmT||0)-dt);
+  c.alarm=c.alarmT>0||c.state==='ok'&&mites.some(m=>m.thief&&!m.dead&&Math.abs(m.x-c.x)<6&&Math.abs(m.y-c.y)<6);if(!c.alarm)return;
+  c.aphT=(c.aphT||0)-dt;if(c.aphT<=0){c.aphT=.09;c.aph=(c.aph||0)+1}
+  c.chT=(c.chT||0)-dt;if(c.chT<=0){c.chT=Math.random()<.3?rnd(.6,1.1):rnd(.14,.3);if(!c.studio||STUDIO){const d=Math.hypot(P.x-c.x,P.y-c.y);birdChirp(.07*Math.max(.35,1-d/45),clamp((c.x-P.x)/12,-1,1))}}}
 // nearest crack that's still open (thieves stash there); with every wing cleared, the great hall's
 function thiefNest(x,y){let b=null,bd=1e9;for(const n of nests)if(n.state!=='dead'&&!n.bossOnly){const d=Math.hypot(n.fx-x,n.fy-y);if(d<bd){bd=d;b=n}}return b||nests.find(n=>n.bossOnly&&n.state!=='dead')||null}
 // BFS distance fields toward a point (cached per target tile): thieves walk them
@@ -3185,7 +3200,7 @@ function tStep(m,f,sp,dt){const tx=Math.floor(m.x),ty=Math.floor(m.y),k=tx+ty*W;
   let gx=tx+.5+bx-m.x,gy=ty+.5+by-m.y;const l=Math.hypot(gx,gy)||1;m.vx=gx/l*sp;m.vy=gy/l*sp;m.x+=m.vx*dt;m.y+=m.vy*dt;m.h=Math.atan2(m.vy,m.vx);m.spd=sp;m.step=(m.step||0)+dt*sp*12;return f[k]}
 function thiefTick(m,dt){const T=m.thief,c=CART;
   if(T.phase==='go'){if(!c||c.state!=='ok'){T.phase='drag'}else{const f=tField(c.x,c.y);tStep(m,f,m.fly?2.6:2.2,dt);
-    if(cartDist(m.x,m.y)<.5){const k=c.bank.c>=c.bank.s?'c':'s',n=Math.min(CART_STACK,c.bank[k]);if(n<=0){T.phase='drag'}else{c.bank[k]-=n;c.stolen+=n;T.kind=k==='c'?'chitin':'salvage';T.n=n;T.phase='drag';theftSound(m,'take')}}}}
+    if(cartDist(m.x,m.y)<.5){const k=c.bank.c>=c.bank.s?'c':'s',n=Math.min(CART_STACK,c.bank[k]);if(n<=0){T.phase='drag'}else{c.bank[k]-=n;c.stolen+=n;c.alarmT=3;T.kind=k==='c'?'chitin':'salvage';T.n=n;T.phase='drag';theftSound(m,'take')}}}}
   else{const ne=T.nest&&T.nest.state!=='dead'?T.nest:(T.nest=thiefNest(m.x,m.y));if(!ne){m.dead=true;return true}const f=tField(ne.fx,ne.fy);const d=tStep(m,f,T.n?1.35:2.2,dt);
     if(T.n&&Math.random()<dt*2.5)theftSound(m,'drag');
     if(d<=1||Math.hypot(m.x-ne.fx,m.y-ne.fy)<1){if(T.n){ne.stash=ne.stash||{c:0,s:0};ne.stash[T.kind==='chitin'?'c':'s']+=T.n;T.n=0}m.dead=true}}
@@ -3199,11 +3214,10 @@ function theftTick(dt){const c=CART;if(!c||c.studio)return;
   if(c.state!=='ok'){rebuildTick(dt);return}
   if(cartAttended()||bankN()<=0&&!c.unatt){c.unatt=0;c.stolen=0;c.bank0=bankN();c.warned=false;return}
   if(!c.unatt){c.bank0=bankN();c.stolen=0}c.unatt+=dt*(c.dng??1);const T1=UP.cart?70:45,T2=UP.cart?240:180,fr=UP.cart?.7:.5;
-  if(c.unatt>T1&&bankN()>0){c.thiefT-=dt;const live=mites.filter(m=>m.thief&&!m.dead&&m.thief.phase==='go').length;if(c.thiefT<=0&&live<3&&c.dng>0){c.thiefT=rnd(4,7)/Math.max(1,Math.sqrt(c.dng));spawnThief()}
-    if(!c.warned&&c.stolen>0){c.warned=true;txt(P.x,P.y-1,'something is at the cart','#a89a88',15)}}
+  if(c.unatt>T1&&bankN()>0){c.thiefT-=dt;const live=mites.filter(m=>m.thief&&!m.dead&&m.thief.phase==='go').length;if(c.thiefT<=0&&live<3&&c.dng>0){c.thiefT=rnd(4,7)/Math.max(1,Math.sqrt(c.dng));spawnThief()}}
   if(c.bank0>0&&(c.unatt>T2||c.stolen>=c.bank0*fr))cartBust()}/* an empty cart is left alone: they come for the loot */
 // busted: the swarm takes the lot and tears the cart apart; its wheels and frame end up in nearby rooms
-function cartBust(){const c=CART;if(c.state!=='ok')return;const ne=thiefNest(c.x,c.y);if(ne){ne.stash=ne.stash||{c:0,s:0};ne.stash.c+=c.bank.c;ne.stash.s+=c.bank.s}c.bank={c:0,s:0};
+function cartBust(){const c=CART;if(c.state!=='ok')return;c.alarmT=2.5;for(let q=0;q<6;q++)parts.push({x:c.x+rnd(-.2,.2),y:c.y-1.3,vx:rnd(-3,3),vy:rnd(-3,-1),life:rnd(.4,.8),c:BIRDC.W,s:.05});const ne=thiefNest(c.x,c.y);if(ne){ne.stash=ne.stash||{c:0,s:0};ne.stash.c+=c.bank.c;ne.stash.s+=c.bank.s}c.bank={c:0,s:0};
   c.state='busted';c.held=false;c.wreck={x:c.x,y:c.y};c.got={wheel:0,frame:0};cartMenu(false);for(const m of mites)if(m.thief&&!m.dead&&m.thief.phase==='go')m.thief.phase='drag';
   const home=roomAt(c.x,c.y),f=tField(c.x,c.y),rs=L1R.filter(r=>r!==home&&r.id!=='great'&&r.id!=='hub').map(r=>{const cx=Math.floor(r.x+r.w/2),cy=Math.floor(r.y+r.h/2);let best=null,bd=1e9;
     for(let tr=0;tr<60;tr++){const x=r.x+1+Math.floor(Math.random()*(r.w-2)),y=r.y+1+Math.floor(Math.random()*(r.h-2)),k=x+y*W;if(!r.has(x,y)||isSolid(x,y)||furn[k]||(lvl&&lvl[k])||f[k]>=1e9)continue;const d=Math.abs(f[k]-22);if(d<bd){bd=d;best=[x+.5,y+.5,f[k]]}}return best}).filter(Boolean).sort((a,b)=>Math.abs(a[2]-22)-Math.abs(b[2]-22));
@@ -5699,7 +5713,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   body.studio #c.bg-clear{background:repeating-conic-gradient(#3a3d48 0 25%,#2a2c35 0 50%) 0 0/24px 24px}`;document.head.appendChild(st);
   const ui=document.createElement('div');ui.id='studioUI';document.body.appendChild(ui);
   const opts=Object.entries(STUDIO_SUBJECTS).map(([k,v])=>[k,v[0]]);if(!STUDIO_SUBJECTS[S.subj])S.subj='player';
-  const animsFor=k=>k==='player'?[['idle','Idle'],['walk','Walk'],['fire','Fire']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:k==='cart'?[['idle','Parked'],['push','Rolling'],['armor','Cart armor'],['bust','Wrecked']]:k in PROPK?[['idle','Still']]:[['walk','Walk'],['idle','Still']];
+  const animsFor=k=>k==='player'?[['idle','Idle'],['walk','Walk'],['fire','Fire']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:k==='cart'?[['idle','Parked'],['push','Rolling'],['armor','Cart armor'],['alarm','Robbed (the bird)'],['bust','Wrecked']]:k in PROPK?[['idle','Still']]:[['walk','Walk'],['idle','Still']];
   const sel=(o,cur)=>o.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('');
   const rng=(id,lab,min,max,step,v)=>`<label><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><b class="val" id="${id}V"></b></label>`;
   const light=(n,L,lab)=>`<h3>${lab}</h3><label><span>On</span><input type="checkbox" id="${n}On"${L.on?' checked':''}><input type="color" id="${n}Col" value="${L.col}"></label>${rng(n+'Ang','Direction',0,359,1,L.ang)}${rng(n+'Dist','Distance',.5,8,.1,L.dist)}${rng(n+'R','Reach',1,14,.5,L.r)}${rng(n+'I','Strength',0,1,.05,L.i)}`;

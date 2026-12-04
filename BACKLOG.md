@@ -43,7 +43,7 @@ Done
 - Theft:
   - The cart counts as unattended when it is off-screen or in another room.
   - Danger at the parking spot (`cartDanger`, `DNG`) sets how fast the unattended clock runs: 0 by a lit fireplace (fully safe, moths too); ×0.7 by a sconce, door torch or altar, ×1.25 in the dark; ×2 within 8 tiles of an open crack or nest, ×1.25 within 14; ×12 (almost at once) next to a woken crack, by the lair, in the great hall before the boss dies, or with 10+ bugs around it.
-  - A bad spot reads: specks twitch on the floor around it, dust sifts down, faint skitters.
+  - The bird (`birdArt`, `birdTick`): a ragged, pale-eyed jackdaw on the cart's lantern post, the exterminator's only friend. When thieves are at the cart it flaps and lets out shrill chirps you hear from other rooms (louder near, panned toward it). It flees when the cart is busted and waits on the wreck. It replaces the bad-spot tells (twitching floor, dust) and the 'something is at the cart' line. It sits on the cart figure in the menu too, and the studio's cart has a 'Robbed (the bird)' action.
   - At about 45 s (70 s with cart armor) of that clock, thieves come out of the walls and drag single stacks to the nearest crack. Kill one and its stack drops; you hear them.
   - At about 3 min, or once half the bank is gone, the cart is busted. The loot goes to the nest's stash. Two wheels and the frame are dragged into nearby rooms: two are webbed, one is guarded.
   - A web burns off, or you can tear it off by hand in about 3 s. Carry each part back to the wreck to rebuild.
