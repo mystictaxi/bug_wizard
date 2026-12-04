@@ -2363,6 +2363,7 @@ function smash(x,y){const k=x+y*W,v=solid[k];if(v!==2&&v!==3)return;solid[k]=0;i
 const KS={n:0,t:9,L:0,top:0,mods:new Set(),offer:0,fb:[],wv:[],tr:[],flare:0},STK_STEP=12,STK_MAX=9,STK_GRACE=2.5;
 const MODS={fork:['Fork','#e0873a'],back:['Back jet','#c8452c'],orbit:['Ember ring','#d6b04a'],wave:['Flame wave','#6a9ad0'],trail:['Fire trail','#a058c0']};/* name (for the HUD), orb colour */
 const stkAt=L=>STK_STEP*L*(L+1)/2,stkL=n=>{let L=0;while(L<STK_MAX&&n>=stkAt(L+1))L++;return L};/* step L needs 12+24+…+12L kills in a row: 12, 36, 72 … 540 */
+/* an upgrade offer at these streak levels: all five mods by the top of a fight */const STK_OFFER=[2,4,6,8,9];
 const MOD=k=>KS.mods.has(k),stkR=()=>KS.L*.25,EMBER_R=1.55,emberPos=()=>[0,1,2].map(i=>{const a=(KS.oa||0)+i*2.094;return[P.x+Math.cos(a)*EMBER_R,P.y+Math.sin(a)*EMBER_R*.9]});
 function stkFight(){return!!nests&&nests.some(n=>n.state==='active'&&!n.bossOnly&&!n.isQueen)}
 function stkReset(){KS.n=0;KS.t=9;KS.L=0;KS.top=0;KS.mods.clear();KS.offer=0;KS.pend=0;KS.fb.length=0;KS.wv.length=0;KS.tr.length=0;if(drops)for(const d of drops)if(d.kind==='mod')d.life=0}
@@ -2373,7 +2374,7 @@ function stkOffer(){const pool=Object.keys(MODS).filter(k=>!MOD(k)).sort(()=>Mat
 function stkTick(dt){if(!stkFight()){if(KS.top||KS.mods.size||KS.n)stkReset();return}
   KS.t+=dt;if(KS.t>STK_GRACE)KS.n=Math.max(0,KS.n-dt*STK_STEP*Math.max(1,KS.L)/1.5);/* a lull drops about a step every 1.5 s */KS.flare=Math.max(0,KS.flare-dt);
   const L=stkL(KS.n);if(L>KS.L){KS.flare=.5;sfx('fuel')}KS.L=L;
-  if(L>KS.top){KS.top=L;if(L%3===0)KS.pend=(KS.pend||0)+1}if(KS.pend>0&&!drops.some(d=>d.kind==='mod')){KS.pend--;stkOffer()}/* one offer at a time: the next waits till you take one */
+  if(L>KS.top){for(let q=KS.top+1;q<=L;q++)if(STK_OFFER.includes(q))KS.pend=(KS.pend||0)+1;KS.top=L}if(KS.pend>0&&!drops.some(d=>d.kind==='mod')){KS.pend--;stkOffer()}/* one offer at a time: the next waits till you take one */
   modTick(dt)}
 // the active mods. Ember ring: three embers circle you and burn the bugs they touch (quiet: no blasts, no shake). Flame wave: every 3.5 s a ring of fire rolls out from you and throws bugs back. Fire trail: you leave burning ground behind you (it doesn't hurt you).
 function modTick(dt){
