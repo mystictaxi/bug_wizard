@@ -530,8 +530,8 @@ function chandCrash(ch){ch.state='down';ch.downT=t;sfx('boom');shake=Math.max(sh
 let BF=null;const GREATCOLS=[[77,88],[86,88],[77,99],[86,99]];/* mirrored about the hall's centre line (x 82.5): the aisle between the table lines is 5 tiles, its runner in the middle */const BOSS_HP=300,BOSS_DMG=.45,BOSS_BUILD=4;
 // In Level 1 the hall's two spoke doors stay sealed until the four wing zones are clear; once the fight starts and you're inside, they shut again behind you.
 const BC=c=>!!(BF&&c.queen&&c.nest===BF.n),bfOn=()=>!!(BF&&BF.n&&BF.state!=='quiet'&&BF.n.state!=='dead'),BF0n=()=>nests.find(q=>q.bossOnly);
-function bfDoors(open){let hit=false;for(const d of doors){if(!d.hall||(!d.st)===open)continue;hit=true;d.st=open?null:'sealed';for(let q=0;q<d.w;q++){const k=d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W,x=k%W,y=(k/W)|0;solid[k]=open?0:11;blockOf[k]=open?-1:d.bi;burst(x+.5,y+.5,10,'#5a5468',4)}}
-  if(hit){fieldDirty=true;shake=Math.max(shake,.5);sfx('boom');sfx('rumble')}}
+function bfDoors(open,quiet){/* quiet: set up that way at the start, no noise, shake or dust */let hit=false;for(const d of doors){if(!d.hall||(!d.st)===open)continue;hit=true;d.st=open?null:'sealed';for(let q=0;q<d.w;q++){const k=d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W,x=k%W,y=(k/W)|0;solid[k]=open?0:11;blockOf[k]=open?-1:d.bi;if(!quiet)burst(x+.5,y+.5,10,'#5a5468',4)}}
+  if(hit){fieldDirty=true;if(quiet)return;fieldDirty=true;shake=Math.max(shake,.5);sfx('boom');sfx('rumble')}}
 function bfGate(){if(!BF||BOSSM||BF.open||!nests.every(q=>q.bossOnly||q.state==='dead'))return;BF.open=true;BF.openT=t+2.6}
 function bfSealIn(){// the fight is on and you're inside the hall: shut it, and kit you out as you'd be by now
   const g=BF.g;if(BF.sealed||P.x<g.x+.7||P.x>g.x+g.w-.7||P.y<g.y+.7||P.y>g.y+g.h-.7)return;BF.sealed=true;bfDoors(false);if(!CARTM){P.amax=Math.max(P.amax,12);P.armor=P.amax;P.flame=Math.max(P.flame,6)}P.fuel=100;updBtns();showBanner('THE DOORS SHUT BEHIND YOU','','#ff3a3a')}
@@ -2892,7 +2892,7 @@ function cartSpot(x,y,f){for(let r=0;r<10;r+=.5)for(let q=0;q<Math.max(1,r*8);q+
 // ---- the spore gate on the great hall (soft: it chokes you without the mask), the garden doors and the end card ----
 let GATE=null;
 function gateInit(){const g=GATE={k:new Set(),hall:L1R?L1R.find(r=>r.id==='great'):null,gd:null,open:0,endT:0,coughT:0,sayT:0};if(!L1M||!BOSSL)return;
-  if(BF){BF.open=true;BF.openT=0;bfDoors(true)}
+  if(BF){BF.open=true;BF.openT=0;bfDoors(true,true)}
   for(const d of doors){if(d.hall){for(let q=0;q<d.w;q++){const bx=d.horiz?d.x+q:d.x,by=d.horiz?d.y:d.y+q;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=bx+a,y=by+b,k=x+y*W;if(x<0||y<0||x>=W||y>=H||(solid[k]&&solid[k]!==11))continue;g.k.add(k)}}}
     else if(d.st==='barred'&&d.bi!=null&&/garden/i.test(blockers[d.bi].msg||''))g.gd=d}}
 function gateTick(dt){const g=GATE;if(!g)return;
@@ -3440,7 +3440,7 @@ function bossSnap(){if(!BF||!BF.g)return;const g=BF.g,x0=g.x-1,y0=g.y-1,x1=g.x+g
 function bossReset(){if(!BSNAP||!BF)return;const{x0,y0,x1,y1,arr,ns}=BSNAP,A=BS_ARR();for(const k in arr){const a=A[k];if(!a)continue;arr[k].forEach((row,i)=>a.set(row,x0+(y0+i)*W))}
   const n=BF.n;for(const m of mites)if(m.nest===n||(m.x>=x0&&m.x<x1&&m.y>=y0&&m.y<y1))m.dead=true;cents=cents.filter(c=>c.nest!==n&&!c.queen);foes=foes.filter(f=>f.nest!==n);beetles=beetles.filter(b=>b.nest!==n);
   for(const k in n)if(!(k in ns)&&(n[k]==null||typeof n[k]!=='object'))delete n[k];Object.assign(n,ns);
-  BF=bfInit();if(BF){BF.open=true;bfDoors(true)}debris=[];fieldDirty=true}
+  BF=bfInit();if(BF){BF.open=true;bfDoors(true,true)}debris=[];fieldDirty=true}
 
 // ---------- update ----------
 function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
