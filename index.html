@@ -2620,8 +2620,9 @@ function sightClr(x0,y0,x1,y1){// same blockers as the light polygons (visPoly)
   const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.25);for(let q=1;q<n;q++){const v=solid[Math.floor(x0+(x1-x0)*q/n)+Math.floor(y0+(y1-y0)*q/n)*W];if(v===1||v===6||v===4||v===7)return false}return true}
 function faceSeen(x,wy){// a wall face is seen only from its own side: the floor at its foot (row wy) must be in the player's line of sight
   return sightClr(P.x,P.y,x,wy+.05)}
-function SEEN(x,y,o){// creatures / drops / particles are drawn only where the player has line of sight and there is some light
-  if(o&&o._sf===draw.fid)return o._sv;const v=sightClr(P.x,P.y,x,y)&&lightLv(x,y)>.03;if(o){o._sf=draw.fid;o._sv=v}return v}
+const DARK_RIM=.85;
+function SEEN(x,y,o){// particles are drawn only where the player has line of sight and there is some light; creatures and drops wherever there is line of sight (the darkness overlay dims them like the floor round them, so beyond the light they are dark shapes under their red eyes, never eyes alone)
+  if(o&&o._sf===draw.fid)return o._sv;const v=sightClr(P.x,P.y,x,y)&&(!!o||lightLv(x,y)>.03);if(o){o._sf=draw.fid;o._sv=v}return v}
 function losClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.3);for(let q=1;q<n;q++){const x=x0+(x1-x0)*q/n,y=y0+(y1-y0)*q/n,v=solid[Math.floor(x)+Math.floor(y)*W];if(v===1||v===6||v===7||v===8||v===10)return false}return true}
 const onScreen=(x,y)=>{const sx=X(x),sy=Y(y);return sx>TS*.5&&sx<VW-TS*.5&&sy>TS*1.5&&sy<VH-TS*.5};
 // a crack found under a burnt piece: its ash and smoke are swept off (the bugs boil out through it) so the crack reads clearly
@@ -4547,7 +4548,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
   drawSwordFx();
   for(const c of cracks){const x=X(c.x),y=Y(c.y),k=c.life/.22;ctx.strokeStyle=`rgba(255,250,230,${k})`;ctx.lineWidth=2;ctx.beginPath();for(let q=0;q<8;q++){const a=q*.785+t*3;ctx.moveTo(x+Math.cos(a)*TS*.15,y+Math.sin(a)*TS*.15);ctx.lineTo(x+Math.cos(a)*TS*(.35+.4*k),y+Math.sin(a)*TS*(.35+.4*k))}ctx.stroke()}
   {ctx.save();ctx.globalCompositeOperation='lighter';
-   const lit=(x,y,r,face)=>{const lv=lightLv(x,y);if(lv<.04)return;{const rr0=r*TS,cx0=X(x),cy0=Y(y),L0=Math.max(0,1-Math.hypot(LX-x,LY-y)/9.5);ctx.strokeStyle=`rgba(110,170,255,${(.2+.45*L0)*lv})`;ctx.lineWidth=Math.max(1,TS*.05);ctx.beginPath();ctx.arc(cx0,cy0,rr0*.98,-2.6,-.55);ctx.stroke()}if(PO().bugs)return;const d=Math.hypot(P.x-x,P.y-y),L=Math.max(0,1-d/6.8)*lv;if(L<=0)return;const a=Math.atan2(P.y-y,P.x-x),cx=X(x),cy=Y(y),rr=r*TS;
+   const lit=(x,y,r,face)=>{const lv=lightLv(x,y);{/* the cool rim along the top edge stays on in the dark (a floor of DARK_RIM), so a bug beyond the light is still a shape under its eyes */const rr0=r*TS,cx0=X(x),cy0=Y(y),L0=Math.max(0,1-Math.hypot(LX-x,LY-y)/9.5);ctx.strokeStyle=`rgba(110,170,255,${((.2+.45*L0)*Math.max(lv,DARK_RIM)).toFixed(3)})`;ctx.lineWidth=Math.max(1,TS*.05);ctx.beginPath();ctx.arc(cx0,cy0,rr0*.98,-2.6,-.55);ctx.stroke();const dk=Math.max(0,1-lv/.35);if(dk>.02&&face!==undefined){/* in the dark: the whole outline, faint and cool, so the body reads as a shape */ctx.strokeStyle=`rgba(90,125,210,${(.5*dk).toFixed(3)})`;ctx.lineWidth=Math.max(1,TS*.035);ctx.beginPath();ctx.ellipse(cx0,cy0,rr0*1.02,rr0*.78,face||0,0,6.283);ctx.stroke()}}if(lv<.04)return;if(PO().bugs)return;const d=Math.hypot(P.x-x,P.y-y),L=Math.max(0,1-d/6.8)*lv;if(L<=0)return;const a=Math.atan2(P.y-y,P.x-x),cx=X(x),cy=Y(y),rr=r*TS;
      ctx.fillStyle=`rgba(200,225,255,${.42*L})`;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*rr*.38,cy+Math.sin(a)*rr*.38,rr*.32,rr*.14,a+1.571,0,6.283);ctx.fill();
      ctx.strokeStyle=`rgba(150,195,255,${.32*L})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(cx,cy,rr*.95,a-.85,a+.85);ctx.stroke();
      if(face!=null&&Math.cos(face-a)>.2){ctx.fillStyle=`rgba(255,250,220,${.8*L})`;for(const sg of[-1,1]){ctx.beginPath();ctx.arc(cx+Math.cos(face)*rr*1.05+Math.cos(face+1.571)*sg*rr*.22,cy+Math.sin(face)*rr*1.05+Math.sin(face+1.571)*sg*rr*.22,Math.max(1,TS*.025),0,6.283);ctx.fill()}}};
@@ -4578,9 +4579,9 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
      if(m.kind==='milli'){if(!m._sg)continue;const rb=.1*TS*(m.sc||1),sh=[];for(let q=0;q<m._sn;q++){const e=m._sg[q];if(e&&e[2])sh.push([X(e[0]),Y(e[1]),rb*1.05,rb*.95,e[3]||0])}if(sh.length)rimBug(m.x,m.y,sh)}
      else{const s=m.r*TS;rimBug(m.x,m.y,[[X(m.x),Y(m.y),s*1.2,s*.85,m.h||0]])}}ctx.restore()}
    {const pxs=1/dpr,rr=TS*.11;for(const m of mites){if(m.dead||m.kind!=='milli'||!m._sg||!vis(m.x,m.y,2)||!SEEN(m.x,m.y,m))continue;
-      for(let q=0;q<m._sn;q++){const sg=m._sg[q];if(!sg)continue;const lv=lightLv(sg[0],sg[1]);if(lv<.04)continue;const dx=LX-sg[0],dy=LY-sg[1],d=Math.hypot(dx,dy)||1,L0=Math.pow(Math.max(0,1-d/9.5),1.4),ux=dx/d,uy=dy/d,cx=X(sg[0]),cy=Y(sg[1]);
-        // cool backlight rim on the far top edge, always
-        ctx.fillStyle=`rgba(100,150,255,${(.18+.2*(1-L0))*lv})`;ctx.fillRect(Math.round((cx-rr*.4)*dpr)/dpr,Math.round((cy-rr*.9)*dpr)/dpr,pxs*2,pxs);
+      for(let q=0;q<m._sn;q++){const sg=m._sg[q];if(!sg)continue;const lv=lightLv(sg[0],sg[1]);const dx=LX-sg[0],dy=LY-sg[1],d=Math.hypot(dx,dy)||1,L0=Math.pow(Math.max(0,1-d/9.5),1.4),ux=dx/d,uy=dy/d,cx=X(sg[0]),cy=Y(sg[1]);
+        // cool backlight rim on the far top edge, always (in the dark too: DARK_RIM)
+        ctx.fillStyle=`rgba(100,150,255,${((.18+.2*(1-L0))*Math.max(lv,DARK_RIM)).toFixed(3)})`;ctx.fillRect(Math.round((cx-rr*.4)*dpr)/dpr,Math.round((cy-rr*.9)*dpr)/dpr,pxs*2,pxs);{const dk=Math.max(0,1-lv/.35);if(dk>.02){ctx.strokeStyle=`rgba(90,125,210,${(.45*dk).toFixed(3)})`;ctx.lineWidth=Math.max(1,TS*.03);ctx.beginPath();ctx.arc(cx,cy,rr*1.05,0,6.283);ctx.stroke()}}if(lv<.04)continue;
         if(L0<.03||PO().bugs)continue;
         // torch-facing highlight: pixels on the side of the segment facing the flame, warm and flickering
         const fl=.8+.2*Math.sin(t*23+q*1.7+m.ph),a=Math.min(.45,L0*.7)*fl,hx=cx+ux*rr*.65,hy=cy+uy*rr*.65,w=1;
