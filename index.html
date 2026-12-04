@@ -3229,9 +3229,9 @@ function cartShadow(p,x,y){const u=Math.max(1,Math.round(TS/16)),ax=Math.round(X
 function cartRowOf(x,y,wide){let r=Math.floor(y);const i=Math.floor(x);for(let n=0;n<3&&r<H-1;n++){if(isSolid(i,r)||wide&&(isSolid(i-1,r)||isSolid(i+1,r)))r++;else break}return r}
 function drawCartRow(j){if(!CARTM)return;for(const[p,x,y]of cartPieces())if(cartRowOf(x,y,p===BIRDP&&CART.bfly)===j){if(wallMain)ctx=wallMain;cartShadow(p,x,y-p.ty);supDrawPiece(p,x,y-p.ty)}}
 function drawCartFront(){if(!CARTM)return;if(P.part){const sv=ctx.globalAlpha;drawMat({x:P.x,y:P.y-.55,kind:'part',part:P.part,ph:0});ctx.globalAlpha=sv}for(const[p,x,y]of cartPieces()){if(p.part==='back')continue;const ns=CART.f&1,hw=CART.f===4?1.3:ns?.9:1.6;/* held, its facing decides (headed north or turned north it is behind you; it trails a little as it swings round, which flipped a y test) */const fr=CART.held&&CART.state==='ok'?(CART.d??0)<=4:y>P.y&&y-P.y<2.8&&Math.abs(x-P.x)<hw;if(fr)supDrawPiece(p,x,y)}}
-// chitin: broken pieces of bug shell in the bugs' own blue-grey, angular and pointed (a sliver, a cracked plate, a chip): lit edge along the top,
+// chitin: broken pieces of black bug shell, angular and pointed (a sliver, a cracked plate, a chip): lit edge along the top,
 // dark underside, a contact shadow. Bottom row sits at oy-1. With R null it only returns the glint point (the shard's tip)
-const CHITS=[['LLLLH','DBBB.','.DB..','..D..'],['H.L..','LBBL.','DBBBL','.DDBD'],['.LLH','LBB.','BBD.','BD..','D...']],CHITC={H:'#7c8ab4',L:'#56648e',B:'#3c4468',D:'#20233a'};
+const CHITS=[['LLLLH','DBBB.','.DB..','..D..'],['H.L..','LBBL.','DBBBL','.DDBD'],['.LLH','LBB.','BBD.','BD..','D...']],CHITC={H:'#4a5064',L:'#2a2d3a',B:'#14151c',D:'#07070b'};/* black shell: a cold sheen on the top edge, the body near-black */
 function chitShard(R,ox,oy,q,d){const ph=d?Math.floor(d.ph*977):0,sh=CHITS[(ph+q*7)%CHITS.length],m=(ph>>3)+q&1?-1:1,h=sh.length,w=sh[0].length,X0=ox-(w>>1);let tip=null;
   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const ch=sh[r][c];if(ch==='.')continue;const px=m>0?X0+c:X0+w-1-c,py=oy-h+r;if(ch==='H'&&!tip)tip=[px,py];
     if(R){if(r===h-1||sh[r+1][c]==='.')R(px+m,py+1,1,1,'rgba(0,0,0,.4)');R(px,py,1,1,CHITC[ch])}}return tip}
