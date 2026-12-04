@@ -15,7 +15,7 @@ Bug Wizard is a top-down survivors-like: a masked wizard-exterminator with a fla
 
 **Tone rules**
 
-- No relief moment, ever. Clearing a level gets no lights coming back on and no cheering.
+- No relief moment, ever. Clearing a level gets no lights coming back on and no cheering. One exception, the owner's call (Dec 4): clearing an infestation zone gets a big INFESTATION CLEARED banner, as loud as the zone-found one.
 - Bugs are scary and gross, never cute or sympathetic.
 - Grim and quiet over loud and celebratory.
 
@@ -204,7 +204,7 @@ Fifteen bug types are in the game. The sprite sheet lives on the Bug Wizard Best
 | Ember moth | Small | Wingspan \~50 cm | Drawn to light; bursts into flame |
 | Locust | Event | \~40 cm | Swarms that sweep across the room |
 | Wasp | Event | \~40 cm, at head height | Ring that spirals in, then circles and dives |
-| Rhino beetle | Big | Waist-high, 1.2 m long (the big one \~2 m) | Charges in straight lines |
+| Rhino beetle | Big | Mini boss (Dec 4): twice its old size, about 2.4 m long (the big one about 3 m); a top-down pixel sprite like the mites, ridged wing cases, a dull bone horn; always shows its health bar | Charges in straight lines |
 | Centipede | Big | Body as wide as a person is tall; many people long | Cages you with its body, hunts survivors |
 | Daddy long legs | Big | Body chest-high; legs span \~3.5 m | Lives in webs, spits webs that freeze you |
 | Skull beetle | Big | Waist-high, \~1.3 m long | Telegraphs a line, then strikes along it |
@@ -256,7 +256,7 @@ Each level's layout (castle map, areas, rooms and connections) is authored. The 
 - **Quiet areas:** every level has areas and rooms that are relatively safe and quiet. A random bug can still wander in.
 - **Bosses, not queens:** the "hidden queen" from early notes is now the level boss.
 - **Themes:** each level is its own theme (e.g. the keep, the gardens, the kitchen). One level-design template has to fit every theme, so rules stay theme-agnostic.
-- **Zone count:** 3 zones before the boss (level 1: picked at random each run from the kitchen, guardroom, chapel nave and servants' hall), down from 4 and before that 6, with longer scripts (about 12 beats) that escalate through bug variety and hazards. Zone count is a per-level knob; tune with bot runs.
+- **Zone count:** 3 zones before the boss (level 1: picked at random each run from the kitchen, guardroom, chapel nave and servants' hall), down from 4 and before that 6, each a 90 to 120 s arc on a drum beat (Dec 4): it opens in a messy flood of every kind of little bug; then the swarm forms up (loose clumps wheeling round you, ragged lines); then holds shapes (rings closing in with gaps, spirals and gapped pulses bursting from the crack, lines sweeping the room); and the finale is a dance on the beat: a spinning spiral, a pulse every bar with its gap turning, and lunges on the off-beat. The drum is a slow heartbeat in the chaos, every other beat while they form up, every beat after, with an off-beat tick in the finale. Formation bugs hold still for a beat where they come up, so the shape reads before it moves; shapes stay inside the zone room, and when a zone ends its formations burrow away. A rhino beetle mini boss comes out beside the crack near the end of the forming-up (and a second at the finale from zone 2). Clearing a zone shows a big INFESTATION CLEARED banner. Swarm view (V, or #schem): the game from above with nothing on top (walls as lines, things as grey blocks, bugs as dots coloured by formation), for working on the swarm alone; O there empties the zone room. Zone count is a per-level knob; tune with bot runs.
 - **Design for the view:** in the 3/4 view the north walls face the camera, so most major entrances and set dressing go on north walls where players can see them.
 
 **Principles**

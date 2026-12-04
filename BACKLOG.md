@@ -118,3 +118,9 @@ Open
 - Over the carry limit: a small note low on the screen, "Over-encumbered: drop off or spend at the cart", when you go over and every 30 s after while away from the cart.
 - To do: studio subject for the mods; bible entry; tune zone length and step sizes against real play (the bot clears slower with the long zones).
 - [x] Territory (Dec 4): `buildTerr` BFS from the zone cracks gives every floor tile an owner (`TERR`/`TERRD`); strays (`updScouts`, no longer grow with clears), spiders (`f.terr`), chasm bugs, thieves (`spawnThief`, `cartDanger` 0 on cleared ground), lair covers and zone events (`EVNEST`) belong to a crack; `terrClear` on `killNest` kills its strays/spiders and repaints its minimap ground from red to blue.
+- [x] Zone arc (Dec 4): `arcInit`/`arcTick`/`arcBeat` replace the shuffled wave script in cart mode: chaos (mixed flood) → forming (`formOrbit`, loose `formSweep`) → patterns (`formRing`, `formPulse`, `arcSpiral`, cross sweeps) → finale (spiral + pulse per bar + `formLunge` on the off-beat), 152-170 beats, ~95-108 s; drum sfx `drum`/`drum2`/`tick`; free-swarm refill scaled down by phase (`ARC_WANT`); formation bugs (`m.form`, `formStep`) hold a beat, stay in the zone room (`inRoom`), burrow at the end.
+- [x] Rhino beetle mini boss: big 2, hp 130+60/zone, climbs out beside the crack, `rhinoSprite` pixel sprite (16 facings, 4 frames), bar always shown, plough radius scales with size; 1 per zone at the end of forming, a second at the finale from zone 2.
+- [x] INFESTATION CLEARED banner on a zone clear (owner's exception to the no-relief rule).
+- [x] Swarm view: V or #schem (`drawSchem`), zoom -/=, O empties the zone room (`schOpen`).
+- [ ] Bot: on some seeds it parks the cart in another wing and keeps leaving the zone (zone restarts after 25 s away).
+- [ ] Shrink common spiders (webs unchanged); big spider as a mini boss.
