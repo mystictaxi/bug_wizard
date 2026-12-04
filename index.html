@@ -2097,11 +2097,13 @@ function rebuild(){const P=E.P,c=E.CART;if(P.part){st.mode='cart-rebuild';return
 // guard the cart: thieves on their way to it (or at it) and swarms round it; it stays on until the cart is clear, so it doesn't flip back to the fight
 function cartDefend(){const P=E.P,c=E.CART,cd=(m)=>D(m.x,m.y,c.x,c.y);
   const th=E.mites.filter(m=>m.thief&&!m.dead&&(m.thief.phase==='go'||m.thief.phase==='gnaw'||m.thief.n>0&&cd(m)<10)&&reach(m.x,m.y));
-  const sw=E.mites.filter(m=>!m.dead&&!m.thief&&cd(m)<4.5&&reach(m.x,m.y)),call=c.alarm||th.length||sw.length>=(st.def?2:5);
+  const sw=E.mites.filter(m=>!m.dead&&!m.thief&&cd(m)<4.5&&reach(m.x,m.y)),att=E.cartAttended(),due=!att&&(c.unatt||0)*(c.dng??1)>(E.UP.cart?150:100)*.55;
+  /* left too long it comes apart on its own (thieves or not): only standing by it resets that, so a defence ends at the cart */
+  const call=c.alarm||th.length||sw.length>=(st.def?2:5)||due||st.def&&!att;
   if(!call||P.fuel<3){if(st.def)log('cart clear: back to it');st.def=false;return null}
-  if(!st.def){st.def=true;log(`the hawk is calling (${th.length} thieves, ${sw.length} round the cart): back to the cart`)}
+  if(!st.def){st.def=true;log(due&&!c.alarm&&!th.length?'cart left alone too long: going back to it':`the hawk is calling (${th.length} thieves, ${sw.length} round the cart): back to the cart`)}
   const all=th.concat(sw).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y)),m=all[0];st.mode='cart-defend';
-  if(!m)return goTo(c.x,c.y,2);const e=D(m.x,m.y,P.x,P.y);
+  if(!m)return goTo(c.x,c.y,1.6);const e=D(m.x,m.y,P.x,P.y);
   if(e<E.flameR()*.8&&E.losClear(P.x,P.y,m.x,m.y)){P.aim=Math.atan2(m.y-P.y,m.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return e<1.1?steer(P.x-m.x,P.y-m.y):[0,0]}
   return goTo(m.x,m.y,1)}
 // ground bugs the cart can run down: not flying, not mid-hop
@@ -2224,6 +2226,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(P.key&&E.GATE&&E.GATE.gd){const d=E.GATE.gd,x=d.horiz?d.x+d.w/2:d.x+.5,y=d.horiz?d.y+1.3:d.y+d.w/2;if(st.mode!=='garden')log('taking the key to the garden doors');st.mode='garden';return want(goTo(x,y,.3))}}
   const B=bugs(),act=E.nests.filter(n=>n.state==='active'),hpF=P.hp/P.max;
   if(act[0]!==st.lastAct){if(act[0])log(`zone woke (${act[0].key}${act[0].isQueen?', big one':''})`);st.lastAct=act[0]}
+  // the hawk is calling (thieves going for the cart, or a swarm round it), or it's been alone too long: drop the fight (or a rainbow chase) and go back
+  if(CM()&&E.CART.state==='ok'&&!(E.BOSSM||(E.BF&&E.BF.sealed))){const v=cartDefend();if(v)return want(v)}
   // rainbow bugs: a full heal (hp and armor). Worth a detour whenever hurt at all, even mid-fight or on the way to restock
   {const hurt=hpF<.999||P.armor<P.amax*.9;if(E.rainbows&&E.rainbows.length){let r=null,rd=1e9;for(const q of E.rainbows){const d=D(q.x,q.y,P.x,P.y);if(d<rd){rd=d;r=q}}
     const fuelRun=st.retreat&&P.fuel<(act.length?6:30);if(r&&!fuelRun&&rd<(hurt?(act.length?16:26):(act.length?10:18))&&r.life>rd/4&&reach(r.x,r.y)){if(st.rbw!==r){st.rbw=r;log(`chasing a rainbow bug (${rd.toFixed(0)} away, hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.mode='rainbow';
@@ -2239,8 +2243,6 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // still burn things on the way; flee bugs that are on top of you
       let vx=0,vy=0,n=0;for(const b of B){const e=D(b.x,b.y,P.x,P.y);if(e<1.2){vx+=(P.x-b.x)/e;vy+=(P.y-b.y)/e;n++}}
       const sx=supXY(),g=goTo(sx[0],sx[1],CM()?.3:.6);if(n>=3)return want(steer(g[0]+vx*.6,g[1]+vy*.6));return want(g)}}
-  // the hawk is calling (thieves going for the cart, or a swarm round it): drop the fight and go back to it
-  if(CM()&&E.CART.state==='ok'){const v=cartDefend();if(v)return want(v)}
   if(act.length)return want(fight(act[0],B));
   // watch the bomb do its work: stand back until the cover is gone
   if(st.watch){const w=st.watch,cv=w.cv;if(cv.gone||E.t>w.until){if(cv.gone&&cv.nest&&!st.watchLog){}st.watch=null}else{st.mode='watch';const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2,d=D(cx,cy,P.x,P.y);if(d<2.6){const g=steer(P.x-cx,P.y-cy+.4);return want(g)}return want([0,0])}}
