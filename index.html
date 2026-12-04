@@ -1920,7 +1920,7 @@ function goTo(x,y,tol=.5){const P=E.P,W=E.W,key=Math.floor(x)+','+Math.floor(y);
   if(f[k0]>=1e8){// standing on a tile the field can't hold (half inside a wall column, or wedged by the cart): step to the best open neighbour
     let nb=null,nv=1e8;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const v=f[px+a+(py+b)*W];if(v<nv){nv=v;nb=[px+a+.5,py+b+.5]}}
     if(nb){const dx=nb[0]-P.x,dy=nb[1]-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}}
-  if(f[k0]>=1e8){st.mode+='?';(st.bad||(st.bad={}))[key]=E.t;return[0,0]}
+  if(f[k0]>=1e8){st.mode+='?';const bd=st.bad||(st.bad={});if(!(bd[key]>E.t-15))log(`no path: ${st.mode} to (${x.toFixed(1)},${y.toFixed(1)}) from (${P.x.toFixed(1)},${P.y.toFixed(1)})`);bd[key]=E.t;return[0,0]}
   if(f[k0]<=1.5){const dx=x-P.x,dy=y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
   let best=null,bv=f[k0];
   for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=px+a,ny=py+b,n=nx+ny*W,v=f[n]+(a&&b?.4:0);if(E.lvl&&!E.canStep(k0,n))continue;if(a&&b&&E.lvl&&(!E.canStep(k0,px+a+py*W)||!E.canStep(k0,px+(py+b)*W)))continue;if(v<bv&&!(a&&b&&(E.isSolid(px+a,py)||E.isSolid(px,py+b)))){bv=v;best=[nx+.5,ny+.5]}}
@@ -1981,7 +1981,9 @@ function bombCover(cv){const P=E.P;st.mode='search';let tx=null,td=1e9;
 const CM=()=>E.CARTM&&E.CART,cartOK=()=>CM()&&E.CART.state==='ok';
 const BUY=['armor','reach','armor','width','cart','dmg','armor'];
 let CARRYL=30;try{CARRYL=E.ev('CARRY')}catch(e){}
-function cartStand(){const c=E.CART,P=E.P;let best=null,bd=1e9;for(const[a,b]of[[0,1.05],[0,-1.05],[1.12,0],[-1.12,0],[.85,.85],[-.85,.85],[.85,-.85],[-.85,-.85]]){const x=c.x+a,y=c.y+b;if(E.isSolid(Math.floor(x),Math.floor(y)))continue;const d=D(x,y,P.x,P.y);if(d<bd){bd=d;best=[x,y]}}return best||[c.x,c.y+1]}
+function cartStand(){const c=E.CART,P=E.P;let best=null,bd=1e9;for(const[a,b]of[[0,1.05],[0,-1.05],[1.12,0],[-1.12,0],[.85,.85],[-.85,.85],[.85,-.85],[-.85,-.85]]){const x=c.x+a,y=c.y+b;if(E.isSolid(Math.floor(x),Math.floor(y)))continue;
+    // only a spot we can walk to, that counts as at the cart, and that hasn't just failed us
+    const sk=x.toFixed(1)+','+y.toFixed(1);if(st.standBad&&st.standBad[sk]>E.t-30)continue;if(!reach(x,y)||!E.ev(`cartDist(${x},${y})<CART_REACH-.05`))continue;const d=D(x,y,P.x,P.y);if(d<bd){bd=d;best=[x,y]}}return best||[c.x,c.y+1]}
 const supXY=()=>cartOK()?cartStand():[E.SX,E.SY];
 const atSup=()=>CM()?E.cartNear():D(E.P.x,E.P.y,E.SX,E.SY)<1.2;
 const cartBlock=()=>{if(!cartOK()||E.CART.held)return null;const[x0,y0,x1,y1]=E.cartBox(E.CART.x,E.CART.y,E.CART.f);return[x0,y0,x1,y1]};
@@ -2088,7 +2090,7 @@ function cartBetween(){const P=E.P,c=E.CART;
   {const th=E.mites.filter(m=>m.thief&&!m.dead&&reach(m.x,m.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0];if(th&&c.state==='ok'){if(st.mode!=='thief')log('thieves at the cart');st.mode='thief';
     const e=D(th.x,th.y,P.x,P.y);if(e<E.flameR()*.8&&E.losClear(P.x,P.y,th.x,th.y)){P.aim=Math.atan2(th.y-P.y,th.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}return goTo(th.x,th.y,1)}}
   {const pk=E.drops.find(d=>d.kind==='pack'&&d.life>0&&reach(d.x,d.y));if(pk){if(st.mode!=='pack')log(`fetching the dropped pack (${pk.c}c ${pk.s}s)`);st.mode='pack';return goTo(pk.x,pk.y,.2)}}
-  if(c.state==='busted'){if(!st.bustLog){st.bustLog=1;log('cart busted: rebuilding')}return rebuild()}st.bustLog=0;
+  if(c.state==='busted'){st.bustAt=E.t;if(!st.bustLog){st.bustLog=1;log('cart busted: rebuilding')}return rebuild()}st.bustLog=0;
   const shopNow=wantShop();if(shopNow||st.shopping){if(!E.cartNear()){st.mode='cart-shop';const s=cartStand();return goTo(s[0],s[1],.3)}st.shopping=true;st.mode='shop';if(shop())return[0,0];st.shopping=false}
   // the next zone (harness knows the cracks); with the wings clear, the great hall
   let n=st.park&&st.park.n.state==='dormant'&&!st.park.n.bossOnly?st.park.n:null,nd=1e9;if(!n)for(const q of E.nests){if(q.state!=='dormant'||q.bossOnly)continue;const d=D(q.fx,q.fy,c.x,c.y);if(d<nd){nd=d;n=q}}
@@ -2205,9 +2207,10 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // retreat to the supply area when broke
   const broke=P.fuel<(act.length?6:30)||(P.armor<=0&&hpF<(act.length?.45:.75))||(!act.length&&E.charges<2&&P.fuel<70);
   // boss test: the hall is shut, there's no going back to restock
-  if(E.BOSSM||(E.BF&&E.BF.sealed)){st.retreat=false}else if(broke&&!st.retreat){st.retreat=true;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
+  if(E.BOSSM||(E.BF&&E.BF.sealed)){st.retreat=false}else if(broke&&!st.retreat){st.retreat=true;st.supT=null;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
   if(st.retreat&&CM()&&E.CART.state==='busted'){const v=rebuild();if(v)return want(v)}
-  if(st.retreat){if(atSup()&&P.fuel>=99&&P.armor>=P.amax-.01){st.retreat=false;log('refilled')}else{st.mode='supply';
+  if(st.retreat){const full=P.fuel>=99&&P.armor>=P.amax-.01;if(full){st.retreat=false;st.supT=null;log(atSup()?'refilled':'already full: carrying on')}else{st.mode='supply';
+      if(st.supT==null)st.supT=E.t;if(E.t-st.supT>20&&CM()&&cartOK()){const sx=cartStand();if(sx){(st.standBad||(st.standBad={}))[sx[0].toFixed(1)+','+sx[1].toFixed(1)]=E.t;log(`refill: not at the cart after 20 s, stand (${sx[0].toFixed(1)},${sx[1].toFixed(1)}) from (${P.x.toFixed(1)},${P.y.toFixed(1)}): trying another`)}st.supT=E.t}
       // still burn things on the way; flee bugs that are on top of you
       let vx=0,vy=0,n=0;for(const b of B){const e=D(b.x,b.y,P.x,P.y);if(e<1.2){vx+=(P.x-b.x)/e;vy+=(P.y-b.y)/e;n++}}
       const sx=supXY(),g=goTo(sx[0],sx[1],CM()?.3:.6);if(n>=3)return want(steer(g[0]+vx*.6,g[1]+vy*.6));return want(g)}}
@@ -2235,9 +2238,16 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(h){st.mode='survivor';return want(goTo(h.x,h.y,1))}
     if(fol.length&&!(st.escNo>E.t)){const d=D(P.x,P.y,E.EX,E.EY);if(st.escBest==null||d<st.escBest-1){st.escBest=d;st.escT=E.t}if(E.t-st.escT>45){st.escNo=E.t+90;st.escBest=null;log('escort stuck, moving on')}else{st.mode='escort';return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
   {const pr=E.nests.find(n=>n.pendingReveal);if(pr&&reach(pr.fx,pr.fy)){st.mode='reveal';return want(goTo(pr.fx,pr.fy+2,1.5))}}
+  if(CM()&&!E.UP.mask){const mk=E.drops.filter(d=>d.kind==='mask'&&d.life>0&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
+    if(mk){if(st.mode!=='mask-part')log(`fetching a mask part (${E.P.maskParts||0} of 4)`);st.mode='mask-part';return want(goTo(mk.x,mk.y,.3))}}
+  if(CM()&&cartOK()&&st.bustAt!=null&&!act.length){const it=E.cartItems(),nb=nextBuy(),i=nb&&it.find(q=>q.id===nb),have=E.CART.bank.c+E.P.carry.c,haveS=E.CART.bank.s+E.P.carry.s,
+      poor=i&&(have<i.c||haveS<i.s),left=E.nests.some(n=>n.state==='dormant'&&!n.bossOnly);
+    if(poor&&!left&&E.t-st.bustAt<300&&E.carryN()<CARRYL*.8){const fr=E.flameR();let b=null,bd=30;for(const m of E.mites){if(m.dead||m.thief)continue;const d=D(m.x,m.y,P.x,P.y);if(d<bd&&reach(m.x,m.y)){bd=d;b=m}}
+      if(b){if(st.mode!=='farm')log(`after the bust: earning it back on strays (have ${have}c ${haveS}s, ${nb} needs ${i.c}c ${i.s}s)`);st.mode='farm';
+        if(bd<fr*.8&&E.losClear(P.x,P.y,b.x,b.y)){P.aim=Math.atan2(b.y-P.y,b.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want(bd<1.2?steer(P.x-b.x,P.y-b.y):[0,0])}return want(goTo(b.x,b.y,fr*.6))}}}
   if(CM()){const v=cartBetween();if(v)return want(v)}
   // top up before waking the next zone
-  if(P.fuel<55||P.armor<P.amax*.4||E.charges<1){if(!st.retreat){st.retreat=true;log(`between zones: refill (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, bombs ${E.charges})`)}const sx=supXY();return want(goTo(sx[0],sx[1],CM()?.3:.6))}
+  if(P.fuel<55||P.armor<P.amax*.4||E.charges<1){st.mode='topup';if(!st.retreat){st.retreat=true;st.supT=null;log(`between zones: refill (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, bombs ${E.charges})`)}const sx=supXY();return want(goTo(sx[0],sx[1],CM()?.3:.6))}
   // next zone: nearest dormant crack (test harness knows where they are)
   if(E.nests.some(n=>n.state==='dormant')){
     // search: bomb big objects until a crack turns up; favour ones bugs were just seen crawling out of
@@ -2892,7 +2902,10 @@ function cartSpdMul(){let m=1;if(CARTM){if(CART&&CART.held)m*=CART_SPEED;if(P.pa
 // at the cart: tanks and armor refill, free
 function cartRefill(dt){if(!cartNear())return;let any=false;if(P.fuel<100){P.fuel=Math.min(100,P.fuel+dt*40);any=true}if(P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+dt*4);any=true}
   if(any){P.refT=(P.refT||0)-dt;if(P.refT<=0){P.refT=.18;sfx('refill');parts.push({x:P.x+rnd(-.4,.4),y:P.y+.3,vx:0,vy:-1.2,life:.5,c:'#9fe6e0',s:.07})}}}
-function cartTick(dt){const c=CART;if(!c)return;if(c.work>0)c.work-=dt;c.dngT=(c.dngT||0)-dt;if(c.dngT<=0){c.dngT=.5;c.dng=c.state==='ok'&&!c.held?cartDanger(c.x,c.y):1}birdTick(c,dt);cartRefill(dt);cartSwing(c,dt);
+// rolling over small bugs (anything smaller than a rhino beetle, on the ground) crushes them under the wheels and box
+function cartCrush(c){if(c.state!=='ok'||!c.held||Math.abs(c.v||0)<.4)return;const[x0,y0,x1,y1]=cartBox(c.x,c.y,c.f);
+  for(const m of mites){if(m.dead||m.hp<=0||m.fly||(m.z||0)>.2)continue;const e=(m.r||.2)*.5;if(m.x>x0-e&&m.x<x1+e&&m.y>y0-e&&m.y<y1+e){killMite(m);sfx('crack')}}}
+function cartTick(dt){const c=CART;if(!c)return;if(c.work>0)c.work-=dt;c.dngT=(c.dngT||0)-dt;if(c.dngT<=0){c.dngT=.5;c.dng=c.state==='ok'&&!c.held?cartDanger(c.x,c.y):1}birdTick(c,dt);cartCrush(c);cartRefill(dt);cartSwing(c,dt);
   const nb=cartNear();if(nb!==cartTick.nb){cartTick.nb=nb;const b=document.getElementById('cartBtn');if(b)b.hidden=!nb;if(!nb)cartMenu(false)}
   theftTick(dt);strayTick(dt);deathTick(dt);gateTick(dt)}
 // ---- materials: chitin from kills, salvage from fixed spots and decoys. Walk over them; a short pull, no magnet. They stay put, but strays carry them off ----
@@ -3225,19 +3238,28 @@ function birdFlyArt(R,x,y,o){const B=BIRDC,G=BIRDFLY,ca=Math.cos(o.ang||0),sa=Ma
   const M=new Map();for(let v=-7;v<=7;v++)for(let u=-5;u<=4;u++){const ch=G[v+7][u+5];if(!ch)continue;const pr=Math.abs(v)<=1?2:1;// body over wing
     for(const dv of[-.34,0,.34])for(const du of[-.34,0,.34]){const uu=u+du,vv=(v+dv)*span,z=Math.abs(vv)>1?lift*(Math.abs(vv)-1)/6:0,px=Math.round(uu*ca-vv*sa),py=Math.round(uu*sa+vv*ca-z),k=px*64+py,e=M.get(k);if(!e||e[0]<pr)M.set(k,[pr,ch,px,py])}}
   for(const[,ch,px,py]of M.values())R(x+px,y+py,1,1,o.sh||B[ch])}
-function birdChirp(vol,pan){if(!AC||muted)return;const n=2+Math.floor(Math.random()*2);for(let k=0;k<n;k++){const t0=AC.currentTime+k*rnd(.05,.08),o=AC.createOscillator(),g=AC.createGain(),f0=rnd(3000,3500);
-  o.type='triangle';o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f0*rnd(1.25,1.45),t0+.03);o.frequency.exponentialRampToValueAtTime(f0*.9,t0+.05);
-  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.006);g.gain.exponentialRampToValueAtTime(.001,t0+.055);o.connect(g);let out=g;
-  if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(pan,-1,1);g.connect(pn);out=pn}out.connect(master);o.start(t0);o.stop(t0+.07)}}
+// a hawk's call, not a songbird's: hoarse, sawtooth-edged notes through a narrow band, roughened by a fast wobble.
+// short: a run of sharp "kek"s (alarm); long: the drawn-out, falling "keee-arr" scream
+function birdChirp(vol,pan,long){if(!AC||muted)return;const now=AC.currentTime;let out=master;
+  if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(pan,-1,1);pn.connect(master);out=pn}
+  const note=(t0,dur,f0,f1,v)=>{const o=AC.createOscillator(),r=AC.createOscillator(),rg=AC.createGain(),bp=AC.createBiquadFilter(),g=AC.createGain();
+    o.type='sawtooth';o.frequency.setValueAtTime(f0,t0);o.frequency.linearRampToValueAtTime(f0*1.06,t0+dur*.15);o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+    r.type='square';r.frequency.value=rnd(55,75);rg.gain.value=f0*.07;r.connect(rg);rg.connect(o.frequency);// the rasp
+    bp.type='bandpass';bp.frequency.setValueAtTime(f0*1.1,t0);bp.frequency.exponentialRampToValueAtTime(f1*1.1,t0+dur);bp.Q.value=4;
+    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+Math.min(.02,dur*.2));g.gain.setValueAtTime(v,t0+dur*.55);g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+    o.connect(bp);bp.connect(g);g.connect(out);o.start(t0);r.start(t0);o.stop(t0+dur+.02);r.stop(t0+dur+.02)};
+  if(long){const d=rnd(.55,.8),f=rnd(2300,2600);note(now,d,f,f*rnd(.55,.62),vol*1.6);return}
+  const n=2+Math.floor(Math.random()*3),f=rnd(2200,2500);for(let k=0;k<n;k++)note(now+k*rnd(.1,.13),rnd(.07,.09),f*rnd(.97,1.03),f*.8,vol*1.4)}
+const BIRD_SWARM=6;/* this many bugs within 4 tiles of the cart and the hawk is in distress: mantling, flapping, calling */
 function birdTick(c,dt){// perched, it keeps its eye on the nearest bug (turning to face it); with none about it looks this way and that
-  c.lkT=(c.lkT||0)-dt;if(c.lkT<=0){c.lkT=.25;let bd=49,lx=null;for(const L of[mites,foes])for(const m of L){if(m.dead||m.hp<=0)continue;const dx=m.x-c.x,dy=m.y-c.y,d=dx*dx+dy*dy;if(d<bd){bd=d;lx=dx}}c.look=lx}
+  c.lkT=(c.lkT||0)-dt;if(c.lkT<=0){c.lkT=.25;let bd=49,lx=null;for(const L of[mites,foes])for(const m of L){if(m.dead||m.hp<=0)continue;const dx=m.x-c.x,dy=m.y-c.y,d=dx*dx+dy*dy;if(d<bd){bd=d;lx=dx}}c.look=lx;c.swarm=c.state==='ok'?mites.filter(m=>!m.dead&&m.hp>0&&Math.abs(m.x-c.x)<4&&Math.abs(m.y-c.y)<4).length:0}
   if(c.look!=null){if(Math.abs(c.look)>.3)c.bf=c.look<0}else{c.bt=(c.bt||0)-dt;if(c.bt<=0){c.bt=rnd(1.5,4.5);if(Math.random()<.5)c.bf=!c.bf}}
   // now and then it rouses: a quick flutter of the wings, then settles
   if(c.flut>0)c.flut-=dt;else{c.flT=(c.flT??rnd(3,7))-dt;if(c.flT<=0){c.flT=rnd(4,9);if(!c.alarm&&c.bx==null)c.flut=Math.random()<.5?.45:.75}}
   c.alarmT=Math.max(0,(c.alarmT||0)-dt);
-  c.alarm=c.alarmT>0||c.state==='ok'&&mites.some(m=>m.thief&&!m.dead&&Math.abs(m.x-c.x)<6&&Math.abs(m.y-c.y)<6);if(c.state!=='ok'&&c.wreck&&!c.studio)birdLead(c,dt);else if(c.state==='ok'&&!c.studio)birdGuard(c,dt);if(!c.alarm)return;
+  c.alarm=c.alarmT>0||(c.swarm||0)>=BIRD_SWARM||c.state==='ok'&&mites.some(m=>m.thief&&!m.dead&&Math.abs(m.x-c.x)<6&&Math.abs(m.y-c.y)<6);if(c.state!=='ok'&&c.wreck&&!c.studio)birdLead(c,dt);else if(c.state==='ok'&&!c.studio)birdGuard(c,dt);if(!c.alarm)return;
   c.aphT=(c.aphT||0)-dt;if(c.aphT<=0){c.aphT=.09;c.aph=(c.aph||0)+1}
-  c.chT=(c.chT||0)-dt;if(c.chT<=0){c.chT=Math.random()<.3?rnd(.6,1.1):rnd(.14,.3);if(!c.studio||STUDIO){const d=Math.hypot(P.x-c.x,P.y-c.y);birdChirp(.07*Math.max(.35,1-d/45),clamp((c.x-P.x)/12,-1,1))}}}
+  c.chT=(c.chT||0)-dt;if(c.chT<=0){const lg=Math.random()<.3;c.chT=lg?rnd(1.1,1.6):rnd(.5,.8);if(!c.studio||STUDIO){const d=Math.hypot(P.x-c.x,P.y-c.y);birdChirp(.07*Math.max(.35,1-d/45),clamp((c.x-P.x)/12,-1,1),lg)}}}
 // the cart torn apart: the bird leaves the wreck, flies to you and keeps a few tiles ahead on the way to the nearest piece
 // (back to the wreck while you carry one); it lands beside the piece once you're on it
 const BLF={f:null,k:-1,t:0};
@@ -3269,7 +3291,7 @@ function birdLead(c,dt){if(c.bx==null){c.bx=c.wreck.x-.56;c.by=c.wreck.y}if(c.bz
   else{[tx,ty]=birdStep(gf,P.x,P.y,Math.min(3,gd-2))}
   {const d0=Math.hypot(tx-c.bx,ty-c.by),d=birdFly(c,tx,ty,d0>.4?Math.max(tz,8):tz,dt,d0>6?8:5);if(d<=.4&&c.bz<.6){c.bfly=false;c.bfl=goal?goal.x<c.bx:c.bf}}
   // a soft call now and then while you're still far off, so it can be found by ear
-  c.bcT=(c.bcT||rnd(1,2))-dt;if(c.bcT<=0){c.bcT=rnd(2.2,3.6);if(goal&&gd>8&&!c.alarm){const dd=Math.hypot(P.x-c.bx,P.y-c.by);birdChirp(.035*Math.max(.35,1-dd/40),clamp((c.bx-P.x)/12,-1,1))}}}
+  c.bcT=(c.bcT||rnd(1,2))-dt;if(c.bcT<=0){c.bcT=rnd(2.2,3.6);if(goal&&gd>8&&!c.alarm){const dd=Math.hypot(P.x-c.bx,P.y-c.by);birdChirp(.035*Math.max(.35,1-dd/40),clamp((c.bx-P.x)/12,-1,1),true)}}}
 // nearest crack that's still open (thieves stash there); with every wing cleared, the great hall's
 function thiefNest(x,y){let b=null,bd=1e9;for(const n of nests)if(n.state!=='dead'&&!n.bossOnly){const d=Math.hypot(n.fx-x,n.fy-y);if(d<bd){bd=d;b=n}}return b||nests.find(n=>n.bossOnly&&n.state!=='dead')||null}
 // BFS distance fields toward a point (cached per target tile): thieves walk them
