@@ -124,7 +124,12 @@ function pushTo(x,y){const c=E.CART,P=E.P,cd=c.d??c.f*2,dir=[Math.cos(cd*Math.PI
   const dc=pk.f[Math.floor(c.x)+Math.floor(c.y)*E.W];if(dc<pk.best-.5){pk.best=dc;pk.bestT=E.t}
   if(E.t-pk.bestT>6&&!(pk.acc>90)){const fb=cartFurnBlock(c,pk);if(fb!=null){pk.clr={k:fb,until:E.t+10};log('cart hemmed in by furniture: burning it');return[0,0]}}
   if(E.t-pk.bestT>6||pk.acc>90){if(c.held)E.cartLetGo();pk.fails++;pk.bestT=E.t;if(pk.fails>=3||pk.acc>90){log(`cart stuck: parked where it is (${c.x.toFixed(0)},${c.y.toFixed(0)})`);st.parkDone=st.park;return null}}
-  if(!c.held){const[hx,hy]=E.cartHand(c);if(E.isSolid(Math.floor(hx),Math.floor(hy))){log('cart handle against a wall: parked');st.parkDone=st.park;return null}
+  if(!c.held){const[hx,hy]=E.cartHand(c),ok=(x,y)=>[[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]].every(([a,b])=>!E.isSolid(Math.floor(x+a),Math.floor(y+b)));
+    if(!ok(hx,hy)){// handles against a wall: go to an open side and press into it till it swings round to you (the game turns it)
+      if(!pk.side||E.t>pk.side.until){let b=null,bd=1e9;for(let q=0;q<8;q++){const a=q*Math.PI/4;for(const r of[.75,.95,1.15]){const sx=c.x+Math.cos(a)*r,sy=c.y+Math.sin(a)*r;if(!ok(sx,sy)||E.ev(`cartDist(${sx},${sy})`)>.4)continue;const d=D(sx,sy,P.x,P.y);if(d<bd){bd=d;b=[sx,sy]}break}}
+        if(!b||(pk.side&&pk.side.n>=3)){log('cart handle against a wall and no side to turn it from: parked');st.parkDone=st.park;return null}pk.side={x:b[0],y:b[1],until:E.t+10,n:(pk.side?pk.side.n:0)+1}}
+      st.mode='cart-turn';pk.bestT=E.t;if(D(pk.side.x,pk.side.y,P.x,P.y)>.25)return goTo(pk.side.x,pk.side.y,.15);const dx=c.x-P.x,dy=c.y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
+    pk.side=null;
     if(D(hx,hy,P.x,P.y)<.42){st.mode='cart-grab';st.pushing=true;return dir}st.mode='cart-handle';return goTo(hx,hy,.3)}
   st.mode='cart-push';st.pushing=true;
   // jammed against a corner: wiggle (straight on, or turned a little either way) for a moment
