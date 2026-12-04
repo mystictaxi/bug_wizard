@@ -34,11 +34,16 @@ body.outdoor #fx{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 28%,
 #sipBtn{display:none!important}#bombBtn{order:1}#boomBtn{order:2}#sipBtn{order:3}#shBtn{order:4}
 #bar #boomBtn{border-color:#d84a4a;background:#3a1414;color:#ff9a8a}
 #bar #cartBtn{border-color:#7a6040;background:#211810;color:#d8c4a0;order:0}#bar #cartBtn[hidden],#cartMenu[hidden]{display:none}
-#cartMenu{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:4;width:min(360px,calc(100% - 32px));background:rgba(16,13,11,.94);border:1px solid #3e352c;border-radius:12px;padding:8px;font:500 13px Inter,sans-serif;color:#d8cfc0}
-body.kb #cartMenu{bottom:auto;top:230px;left:auto;right:16px;transform:none;width:300px}
-#cartMenu .ch{display:flex;justify-content:space-between;gap:8px;padding:4px 6px 8px;color:#8a8070;font-size:12px}#cartMenu .ch span:first-child{font:700 13px Cinzel,serif;color:#b8a888}
-#cartMenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#1c1713;border:1px solid #2e2620;border-radius:8px;color:inherit;font:inherit;padding:7px 8px;margin:3px 0;cursor:pointer}
-#cartMenu button:disabled{opacity:.4;cursor:default}#cartMenu b{color:#6a6050;width:12px}#cartMenu span{flex:1}#cartMenu small{display:block;color:#7a7060;font-size:11px}#cartMenu em{font-style:normal;color:#9a8e78;font-size:12px;white-space:nowrap}
+#cartMenu{position:absolute;inset:0;z-index:6;touch-action:none;user-select:none;-webkit-user-select:none}
+#cmC{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cmTop{position:absolute;top:10px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;opacity:var(--cmA,0);font:500 13px Inter,sans-serif;color:#7a7060}
+#cmX{min-width:76px;min-height:44px;background:#16120f;border:1px solid #3e352c;border-radius:10px;color:#b8a888;font:600 14px Inter,sans-serif;cursor:pointer}
+#cmLane{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(520px,calc(100% - 32px));max-height:42%;overflow:auto;opacity:var(--cmA,0);font:500 15px Inter,sans-serif;color:#d8cfc0}
+#cmLane .lh{display:flex;align-items:center;gap:10px;color:#b8a888;font:700 15px Cinzel,serif;padding:2px 2px 4px}
+#cmLane .bk{min-width:44px;min-height:40px;background:#16120f;border:1px solid #3e352c;border-radius:10px;color:#b8a888;font:600 18px Inter,sans-serif;cursor:pointer}
+#cmLane button[data-n]{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;text-align:left;background:rgba(22,18,15,.94);border:1px solid #2e2620;border-radius:10px;color:inherit;font:inherit;padding:8px 12px;margin:4px 0;cursor:pointer}
+#cmLane button.at{border-color:#7a6040}#cmLane button:disabled{opacity:.45;cursor:default}#cmLane button.own{background:transparent;opacity:.8}
+#cmLane span{flex:1}#cmLane small{display:block;color:#7a7060;font-size:12px}#cmLane em{font-style:normal;color:#9a8e78;font-size:13px;white-space:nowrap}
 #bar #sipBtn{border-color:#4ab0a8;background:#102624;color:#9fe6e0}
 #bar #shBtn{border-color:#8a78e0;background:#1c1838;color:#c9b8ff}
 #sipBtn.empty{opacity:.45}
@@ -75,7 +80,7 @@ body.kb #c{cursor:crosshair}
     <canvas id="c"></canvas>
     <div id="fx"></div>
     <div id="cartFade" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3"></div>
-    <div id="cartMenu" hidden></div>
+    <div id="cartMenu" hidden><canvas id="cmC"></canvas><div id="cmTop"><span id="cmBank"></span><button id="cmX">Close</button></div><div id="cmLane"></div></div>
     <div id="evt"><div id="evtMain"></div><div id="evtSub"></div></div>
     <div id="ov">
       <div class="card" id="card">
@@ -165,7 +170,8 @@ const GAP={squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,p
 function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
   try{switch(name){
     case'boom':noise(1,1600,'lowpass',.9,.7,110);tone(95,.6,'sine',.7,34);tone(55,1,'triangle',.4,28);noise(.25,5000,'highpass',.25);break;
-    case'place':tone(440,.05,'square',.1);tone(300,.07,'square',.08,null,.05);break;
+    case'hammer':tone(rnd(140,165),.07,'square',.035,85);noise(.06,1100,'lowpass',.16);break;
+     case'place':tone(440,.05,'square',.1);tone(300,.07,'square',.08,null,.05);break;
     case'whoosh':noise(.16,500,'bandpass',.22,1.2,2600);break;
     case'crack':noise(.07,3200,'highpass',.55,.7);tone(1900,.05,'square',.12,500);break;
     case'webhiss':noise(.32,5200,'highpass',.16,.7,2600);noise(.22,3400,'bandpass',.1,2.5,6200,.02);noise(.08,1200,'bandpass',.05,3,700);break;
@@ -2859,7 +2865,7 @@ function cartRefill(dt){if(!cartNear())return;let any=false;if(P.fuel<100){P.fue
   if(any){P.refT=(P.refT||0)-dt;if(P.refT<=0){P.refT=.18;sfx('refill');parts.push({x:P.x+rnd(-.4,.4),y:P.y+.3,vx:0,vy:-1.2,life:.5,c:'#9fe6e0',s:.07})}}}
 function cartTick(dt){const c=CART;if(!c)return;if(c.work>0)c.work-=dt;c.dngT=(c.dngT||0)-dt;if(c.dngT<=0){c.dngT=.5;c.dng=c.state==='ok'&&!c.held?cartDanger(c.x,c.y):1}cartTells(c,dt);cartRefill(dt);cartSwing(c,dt);
   const nb=cartNear();if(nb!==cartTick.nb){cartTick.nb=nb;const b=document.getElementById('cartBtn');if(b)b.hidden=!nb;if(!nb)cartMenu(false)}
-  if(cartMenuOn)cartMenuRender();theftTick(dt);strayTick(dt);deathTick(dt);gateTick(dt)}
+  theftTick(dt);strayTick(dt);deathTick(dt);gateTick(dt)}
 // ---- materials: chitin from kills, salvage from fixed spots and decoys. Walk over them; a short pull, no magnet. They stay put, but strays carry them off ----
 const MATC={chitin:'c',salvage:'s'};
 function matDrop(x,y,kind,v){if(!CARTM||v<=0)return;for(const d of drops)if(d.mat&&d.kind===kind&&!d.pull&&Math.hypot(d.x-x,d.y-y)<.45&&d.v<CART_STACK*2){d.v+=v;return}
@@ -2897,12 +2903,109 @@ function cartDo(id){if(!cartNear())return false;const it=cartItems().find(i=>i.i
   if(id==='bank'){CART.bank.c+=P.carry.c;CART.bank.s+=P.carry.s;P.carry.c=P.carry.s=0;sfx('place')}
   else{if(!cartPay(it.c||0,it.s||0))return false;
     if(id==='armor'){UP.armor++;upApply();P.armor=P.amax}else if(id==='reach'||id==='width'||id==='dmg'){UP[id]=1;upApply()}else if(id==='cart')UP.cart=1;else if(id==='bomb'){charges++;updBtns()}else if(id==='mask'){UP.mask=1;P.maskParts=0}
-    if(id!=='bomb')upSave();sfx('clang');CART.work=.6;for(let q=0;q<7;q++)parts.push({x:CART.x+rnd(-.3,.3),y:CART.y-.2,vx:rnd(-1.5,1.5),vy:rnd(-2.2,-.6),life:rnd(.2,.45),c:Math.random()<.5?'#c8783a':'#e0a060',s:.05})}
-  if(cartMenuOn)cartMenuRender(true);return true}
-function cartMenu(on){cartMenuOn=!!on&&cartNear();const m=document.getElementById('cartMenu');if(!m)return;m.hidden=!cartMenuOn;if(cartMenuOn)cartMenuRender(true)}
-function cartMenuRender(force){const m=document.getElementById('cartMenu');if(!m)return;const it=cartItems(),key=JSON.stringify(it)+CART.bank.c+','+CART.bank.s;if(!force&&key===cartMenuRender.k)return;cartMenuRender.k=key;
-  m.innerHTML=`<div class="ch"><span>The cart</span><span>${CART.bank.c} chitin · ${CART.bank.s} salvage banked</span></div>`+it.map((i,n)=>`<button data-c="${i.id}"${i.ok?'':' disabled'}><b>${n+1}</b><span>${i.label}<small>${i.sub||''}</small></span><em>${i.c||i.s?[i.c?i.c+' chitin':'',i.s?i.s+' salvage':''].filter(Boolean).join(' · '):''}</em></button>`).join('')}
-function cartItemN(n){const i=cartItems()[n];if(i)cartDo(i.id)}
+    if(id!=='bomb')upSave();sfx('hammer');CART.work=.6;for(let q=0;q<7;q++)parts.push({x:CART.x+rnd(-.3,.3),y:CART.y-.2,vx:rnd(-1.5,1.5),vy:rnd(-2.2,-.6),life:rnd(.2,.45),c:Math.random()<.5?'#c8783a':'#e0a060',s:.05})}
+  if(cartMenuOn)cmLaneRender();return true}
+// ---- the cart menu (design bible: The cart): the exterminator opens the cart and we fade to black; three figures stand lit out of the dark by a rim
+// light from behind (the exterminator, the cart, the flamethrower). Pick one to open its lane. Every tier shows on its figure as one chunky change.
+// Buying: a short muted hammer strike and orange sparks over the figure. The world is paused while it is open; carried loot banks itself as the lid opens.
+const CM={vis:false,t:0,out:0,sel:-1,row:0,fx:[],bump:[0,0,0],W:0,H:0,s:2,box:[],dpr:1};
+const CM_FIG=['ext','cart','gun'],CM_NAME={ext:'The exterminator',cart:'The cart',gun:'The flamethrower'};
+const FIG_W=40,FIG_H=56,FIG_I='#464b5c',FIG_IL='#6e7488',FIG_ID='#24272f';
+// placeholder art, one entry per figure and per tier (swap an entry to restyle it). R(x,y,w,h,colour) in art px on a 40x56 box, feet on the bottom row; u = the
+// upgrades to show ({armor,mask,cart,reach,width,dmg,bank,bombs}). Colours in FIG_EMIT give off their own light and stay bright in the dark.
+const FIG_EMIT=new Set(['#e0a060','#ffd890','#fff0c0']);
+const FIG_ART={
+  ext:{
+    base:R=>{R(15,43,4,10,'#2a2620');R(21,43,4,10,'#2a2620');R(14,52,6,4,'#18140f');R(20,52,6,4,'#18140f');
+      R(12,21,16,24,'#4a4032');R(11,37,18,8,'#433a2c');R(25,21,3,24,'#3a3226');R(8,22,4,16,'#41382c');R(28,22,4,16,'#3a3226');R(8,38,4,3,'#241f1a');R(28,38,4,3,'#241f1a');
+      R(13,6,14,4,'#34302a');R(13,9,14,12,'#3a3c44');R(14,11,12,8,'#2c2e34');R(15,12,4,3,'#5a8a86');R(21,12,4,3,'#5a8a86');R(17,16,6,5,'#24262c');R(18,20,4,1,'#1c1d22')},
+    armor:[// I: shoulder plates; II: a breastplate; III: gorget, tassets and greaves (the heavy coat)
+      R=>{for(const x of[7,26]){R(x,19,7,5,FIG_I);R(x,19,7,1,FIG_IL);R(x,23,7,1,FIG_ID);R(x+2,21,1,1,FIG_IL);R(x+4,21,1,1,FIG_IL)}},
+      R=>{R(14,23,12,11,FIG_I);R(14,23,12,1,FIG_IL);R(19,24,2,9,FIG_IL);R(14,33,12,1,FIG_ID);R(15,25,1,1,FIG_IL);R(24,25,1,1,FIG_IL)},
+      R=>{R(14,20,12,3,FIG_I);R(14,20,12,1,FIG_IL);for(const x of[12,21]){R(x,36,7,8,FIG_I);R(x,36,7,1,FIG_IL);R(x,43,7,1,FIG_ID)}for(const x of[15,21]){R(x,45,4,7,FIG_I);R(x,45,4,1,FIG_IL)}}],
+    mask:R=>{R(15,17,10,7,'#4c5240');R(15,17,10,1,'#6a705a');R(15,19,10,1,'#2a2e22');R(15,23,10,1,'#2a2e22');R(19,24,2,1,'#2a2e22')},// the filter: a drum on the respirator
+    top:R=>{for(let k=0;k<14;k++)R(13+k,22+k,2,1,'#5a4028');R(26,34,8,8,'#5a4028');R(26,34,8,2,'#6e5034');R(29,36,2,2,'#7e84a0')}},// satchel strap over everything
+  cart:{
+    base:R=>{const C=CARTC,wheel=(cx,cy)=>{for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){const d=x*x+y*y;if(d<=38)R(cx+x,cy+y,1,1,d>=22?'#1e1f24':'#2a2c34')}R(cx-1,cy-1,3,3,C.IRONL);R(cx-4,cy,9,1,'#3a3c44');R(cx,cy-4,1,9,'#3a3c44')};
+      R(3,30,34,13,C.FR);R(3,30,34,2,C.BR);R(3,31,34,1,C.TOPL);R(14,32,1,11,C.SEAM);R(26,32,1,11,C.SEAM);R(3,42,34,1,C.FRD);R(5,40,3,2,C.RUST);R(30,35,2,3,C.RUST);
+      for(const x of[5,12,16,24,28,35])R(x,33,1,1,C.RIV);wheel(10,49);wheel(30,49);
+      R(37,28,2,2,C.IRON);R(38,24,1,5,C.BR);R(37,22,3,2,C.IRON);
+      R(2,14,1,16,C.FR);R(2,14,4,1,C.BR);R(5,15,1,2,C.SEAM);R(4,16,4,1,C.BR);R(4,17,4,6,'#1c1d22');R(5,18,2,3,'#e0a060');R(5,19,1,1,'#ffd890');R(4,23,4,1,C.IRON)},
+    load:(R,n)=>{if(n>0){R(8,24,10,6,'#3e4256');R(8,24,10,1,'#7e84a0');R(12,26,2,2,'#7e84a0')}if(n>40){R(19,21,9,9,'#5e5040');R(21,21,5,2,'#4a3e30');R(19,29,9,1,'#3e3428')}if(n>100){R(28,22,7,8,'#4a3a2a');R(28,24,7,1,'#2a2c34');R(28,28,7,1,'#2a2c34')}},
+    armor:R=>{for(const[x,w]of[[4,9],[15,10],[27,9]]){R(x,32,w,9,FIG_I);R(x,32,w,1,FIG_IL);R(x,40,w,1,FIG_ID);R(x+1,33,1,1,FIG_IL);R(x+w-2,33,1,1,FIG_IL);R(x+1,38,1,1,FIG_IL);R(x+w-2,38,1,1,FIG_IL)}R(0,29,3,14,FIG_I);R(0,29,3,1,FIG_IL)}},// riveted plates bolted on
+  gun:{
+    base:R=>{for(const x of[16,24]){R(x,18,7,30,'#5a3424');R(x,18,1,30,'#7a4a30');R(x,16,7,3,'#2a2c34')}R(16,24,15,1,'#2a2c34');R(16,40,15,1,'#2a2c34');R(22,13,3,4,FIG_IL);R(14,48,19,3,'#2a2c34');R(15,20,1,22,'#4a3a2a');
+      R(19,28,2,8,'#1c1d22');R(19,29,2,7,'#a0603a');R(12,50,11,2,'#1c1d22');R(10,45,2,6,'#1c1d22');
+      R(8,20,3,27,'#3a3c44');R(8,20,1,27,'#55565e');R(7,34,5,5,'#2a2420');R(11,36,1,2,FIG_IL);R(8,16,3,4,FIG_IL)},
+    reach:R=>{R(8,7,3,9,FIG_IL);R(8,7,1,9,'#8a90a6');R(8,11,3,1,FIG_ID)},// a longer barrel
+    width:(R,u)=>{const y=u.reach?7:16;R(6,y-3,7,3,FIG_IL);R(7,y-4,5,1,'#8a90a6');R(6,y-1,7,1,FIG_ID)},// a flared bell
+    dmg:(R,u)=>{const y=u.reach?7:16;for(let k=0;k<3;k++)R(7,y+1+k*2,5,1,'#b06030');R(11,y+1,2,6,'#2a2c34')},// a twin coil and a heat shield
+    pilot:(R,u)=>{const y=(u.reach?7:16)-(u.width?5:1);if(u.dmg){R(8,y-2,3,3,'#e0a060');R(9,y-1,1,1,'#fff0c0')}else{R(9,y-1,1,2,'#e0a060')}},
+    bombs:(R,n)=>{R(35,14,1,30,'#4a3a2a');for(let i=0;i<n;i++){const x=32+(i%2)*4,y=16+(i>>1)*7;R(x,y,4,4,'#2a2a30');R(x+1,y,2,1,'#55565e');R(x+2,y-1,1,1,'#a0603a')}}}};
+function figDraw(f,R,u){const A=FIG_ART[f];A.base(R,u);
+  if(f==='ext'){for(let k=0;k<Math.min(3,u.armor);k++)A.armor[k](R,u);if(u.mask)A.mask(R,u);A.top(R,u)}
+  else if(f==='cart'){A.load(R,u.bank);if(u.cart)A.armor(R,u)}
+  else{if(u.reach)A.reach(R,u);if(u.width)A.width(R,u);if(u.dmg)A.dmg(R,u);A.pilot(R,u);A.bombs(R,u.bombs)}}
+// lit out of the dark: the body is near black with a trace of its colour; a warm rim where an edge faces the light behind and above it (back-left the stronger),
+// a faint cold rim on the right; emissive pixels keep their own colour
+const FIGC={};let FIGN=0;
+function figSprite(f,u,lit){const key=f+JSON.stringify(u)+lit.toFixed(2);if(FIGC[key])return FIGC[key];if(++FIGN>60){for(const k in FIGC)delete FIGC[k];FIGN=0}
+  const a=document.createElement('canvas');a.width=FIG_W;a.height=FIG_H;const g=a.getContext('2d'),hex={};
+  figDraw(f,(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);if(FIG_EMIT.has(c))for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)hex[i+j*FIG_W]=1},u);
+  const im=g.getImageData(0,0,FIG_W,FIG_H),d=im.data,o=g.createImageData(FIG_W,FIG_H),q=o.data,A=(x,y)=>x<0||y<0||x>=FIG_W||y>=FIG_H?0:d[(x+y*FIG_W)*4+3];
+  for(let y=0;y<FIG_H;y++)for(let x=0;x<FIG_W;x++){const p=x+y*FIG_W,i=p*4;if(!d[i+3])continue;const r=d[i],gg=d[i+1],b=d[i+2];q[i+3]=255;
+    if(hex[p]){q[i]=r;q[i+1]=gg;q[i+2]=b;continue}
+    const up=(x+(y-1)*FIG_W)*4,ie=y>0&&d[up+3]&&(r+gg+b)-(d[up]+d[up+1]+d[up+2])>90?.3:0,top=!A(x,y-1)?1:!A(x,y-2)?.4:ie,lf=!A(x-1,y)?.75:!A(x-2,y)?.25:0,rt=!A(x+1,y)?.3:0,w=Math.max(top,lf)*lit,cl=rt*lit,dk=.1+.18*lit;
+    q[i]=r*dk+w*(r*.3+255*.75)+cl*45;q[i+1]=gg*dk+w*(gg*.3+140*.75)+cl*60;q[i+2]=b*dk+w*(b*.3+60*.75)+cl*95}
+  g.putImageData(o,0,0);return FIGC[key]=a}
+function cmU(){return{armor:UP.armor||0,mask:UP.mask||0,cart:UP.cart||0,reach:UP.reach||0,width:UP.width||0,dmg:UP.dmg||0,bank:CART?bankN():0,bombs:charges}}
+// one lane per figure: every tier on its track, fitted ones marked, the next one buyable when the cart holds enough
+function cmLane(f){const it=cartItems(),by={};for(const i of it)by[i.id]=i;const L=[];
+  if(f==='ext'){for(let k=0;k<3;k++){const[c,s]=CART_COST.armor[k];L.push(UP.armor>k?{label:'Armor '+['I','II','III'][k],own:1}:{id:UP.armor===k?'armor':null,label:'Armor '+['I','II','III'][k],c,s,it:UP.armor===k?by.armor:null,sub:UP.armor===k?'':'after Armor '+['I','II'][k-1]})}
+    L.push(UP.mask?{label:'Mask filter',own:1}:{id:'mask',label:'Mask filter',sub:`${P.maskParts||0} of 4 parts found`,it:by.mask})}
+  else if(f==='cart'){const[c,s]=CART_COST.cart;L.push(UP.cart?{label:'Cart armor',own:1,sub:'thieves take longer to pry it open'}:{id:'cart',label:'Cart armor',c,s,it:by.cart,sub:'thieves take longer to pry it open'})}
+  else{for(const[k,l,sb]of[['reach','Reach','a longer barrel'],['width','Width','a flared nozzle'],['dmg','Heat','a hotter coil']]){const i=by[k];L.push(UP[k]?{label:l,own:1,sub:sb}:{id:k,label:l,sub:sb,c:i?i.c:0,s:i?i.s:0,it:i})}
+    L.push({id:'bomb',label:'Build a bomb',sub:`${charges} of ${MAXB} carried`,c:0,s:CART_COST.bomb,it:by.bomb})}
+  return L}
+function cartMenu(on){on=!!on&&(!on||cartNear());if(on===cartMenuOn)return;cartMenuOn=on;const m=document.getElementById('cartMenu');if(!m)return;
+  if(on){CM.vis=true;CM.t=0;CM.out=0;CM.sel=-1;CM.row=0;CM.fx.length=0;m.hidden=false;m.classList.remove('lane');burnHeld=false;cartLetGo();
+    // he turns to the cart and lifts the lid: what he carries goes in, tanks and armor are topped up
+    const a=Math.atan2(CART.y-P.y,CART.x-P.x);P.aim=a;P.face=Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)>0?0:2):(Math.sin(a)>0?1:3);
+    if(carryN()>0)cartDo('bank');else sfx('place');P.fuel=100;P.armor=P.amax;CART.work=.6;cmLaneRender()}
+  else{CM.out=.35;m.classList.remove('lane')}}
+function cmPick(i){if(i<0||i>2)return;CM.sel=i;CM.row=Math.max(0,cmLane(CM_FIG[i]).findIndex(r=>r.it&&r.it.ok));cmLaneRender();sfx('place')}
+function cmBuy(id){if(!cartMenuOn||!id)return;if(!cartDo(id)){sfx('thud');return}const i=CM.sel,b=CM.box[i];CM.bump[i]=.22;
+  if(b)for(let q=0;q<14;q++)CM.fx.push({x:b[0]+b[2]*(.3+Math.random()*.4),y:b[1]+b[3]*(.2+Math.random()*.4),vx:rnd(-90,90),vy:rnd(-220,-60),life:rnd(.25,.6)});cmLaneRender()}
+function cmLaneRender(){const m=document.getElementById('cartMenu');if(!m||!CART)return;const bk=document.getElementById('cmBank');if(bk)bk.textContent=`${CART.bank.c} chitin · ${CART.bank.s} salvage in the cart`;
+  const ln=document.getElementById('cmLane');if(!ln)return;if(CM.sel<0){ln.innerHTML='';m.classList.remove('lane');return}
+  const f=CM_FIG[CM.sel],L=cmLane(f);CM.row=Math.min(CM.row,L.length-1);m.classList.add('lane');
+  ln.innerHTML=`<div class="lh"><button class="bk" data-k="back">‹</button><span>${CM_NAME[f]}</span></div>`+L.map((r,n)=>{const ok=r.it&&r.it.ok,cost=r.own?'fitted':[r.c?r.c+' chitin':'',r.s?r.s+' salvage':''].filter(Boolean).join(' · ');
+    return`<button data-c="${r.id||''}" data-n="${n}" class="${r.own?'own':''}${n===CM.row?' at':''}"${ok?'':' disabled'}><span>${r.label}<small>${r.sub||''}</small></span><em>${cost}</em></button>`}).join('')}
+function cmKey(k,e){e.preventDefault();if(k==='escape'){if(CM.sel>=0){CM.sel=-1;cmLaneRender()}else cartMenu(false);return}if(k==='e'){cartMenu(false);return}
+  if(k==='arrowleft'||k==='a')return cmPick(CM.sel<0?0:(CM.sel+2)%3);if(k==='arrowright'||k==='d')return cmPick(CM.sel<0?0:(CM.sel+1)%3);
+  if(CM.sel<0){if(k==='enter'||k===' ')cmPick(0);else if(k>='1'&&k<='3')cmPick(+k-1);return}
+  const L=cmLane(CM_FIG[CM.sel]);if(k==='arrowup'||k==='w'){CM.row=(CM.row+L.length-1)%L.length;cmLaneRender();return}if(k==='arrowdown'||k==='s'){CM.row=(CM.row+1)%L.length;cmLaneRender();return}
+  if(k==='enter'||k===' '){const r=L[CM.row];if(r)cmBuy(r.id);return}if(k>='1'&&k<='9'){const r=L[+k-1];if(r){CM.row=+k-1;cmBuy(r.id)}}}
+// drawn every frame while it shows (real time: the world is paused under it)
+function cmDraw(dt){const m=document.getElementById('cartMenu'),cv=document.getElementById('cmC');if(!m||!cv)return;
+  if(!cartMenuOn){CM.out-=dt;if(CM.out<=0){CM.vis=false;m.hidden=true;return}}else CM.t+=dt;
+  const r=m.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);if(r.width<1)return;
+  if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+  const g=cv.getContext('2d'),Wc=r.width,Hc=r.height;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,Wc,Hc);
+  const blk=cartMenuOn?clamp((CM.t-.25)/.4,0,1):clamp(CM.out/.35,0,1);g.fillStyle=`rgba(4,5,13,${blk})`;g.fillRect(0,0,Wc,Hc);if(!cartMenuOn)return;
+  // three figures across the top of the stage, the lane below them
+  const laneH=Math.min(320,Hc*.42),top=56,area=Hc-laneH-top-34,s=Math.max(2,Math.floor(Math.min(Wc/3/(FIG_W+2),area/FIG_H))),u=cmU(),narrow=Wc<600,fy0=top+Math.round((area+FIG_H*s)/2);CM.s=s;
+  g.imageSmoothingEnabled=false;CM.box=[];
+  for(let i=0;i<3;i++){const fi=clamp((CM.t-.6-i*.15)/.45,0,1),sel=CM.sel===i,lit=fi*(CM.sel<0?.8:sel?1:.38),cx=Wc*(1+2*i)/6,fw=FIG_W*s,fh=FIG_H*s,bu=CM.bump[i]>0?Math.sin(CM.bump[i]/.22*Math.PI)*s*1.5:0,
+      x=Math.round(cx-fw/2),y=Math.round(fy0-fh-bu);CM.bump[i]=Math.max(0,CM.bump[i]-dt);CM.box[i]=[x,top,fw,area+30];if(fi<=0)continue;
+    // a warm pool on the floor where the light from behind spills past it, and the contact shadow under it
+    const fy=fy0,pg=g.createRadialGradient(cx,fy,2,cx,fy,fw*.7);pg.addColorStop(0,`rgba(150,90,45,${.22*lit})`);pg.addColorStop(1,'rgba(150,90,45,0)');
+    g.save();g.translate(cx,fy);g.scale(1,.22);g.fillStyle=pg;g.beginPath();g.arc(0,0,fw*.7,0,6.283);g.fill();g.restore();
+    g.fillStyle=`rgba(0,0,0,${.7*fi})`;g.beginPath();g.ellipse(cx,fy-s,fw*.36,s*2.2,0,0,6.283);g.fill();
+    g.globalAlpha=fi;g.drawImage(figSprite(CM_FIG[i],u,lit),x,y,fw,fh);
+    g.font=`600 ${s>=5?16:13}px Cinzel,serif`;g.textAlign='center';g.fillStyle=sel?'#c8b898':'#6e6454';g.fillText(narrow?['Exterminator','Cart','Flamethrower'][i]:CM_NAME[CM_FIG[i]],cx,fy+22);g.globalAlpha=1}
+  for(const p of CM.fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;p.life-=dt;g.fillStyle=p.life>.3?'#ffb060':'#c8783a';g.fillRect(p.x,p.y,Math.max(2,s*.6),Math.max(2,s*.6))}CM.fx=CM.fx.filter(p=>p.life>0);
+  m.style.setProperty('--cmA',clamp((CM.t-.9)/.3,0,1).toFixed(2))}
 // ---- art: a two-wheeled handcart of old dark wood and iron, loaded with the same crates, fuel and sacks as the supply camp ----
 // Drawn through supDrawPiece (lit like a wall face, cold cast, rim light, contact shadow). Two pieces per facing: the far side (handle, wheel, leg) at the
 // cart's north edge, always behind you; the rest at its south edge, drawn over you when you stand just north of it.
@@ -5467,7 +5570,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   lx.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);if(STB())ctx.globalCompositeOperation='source-atop';ctx.drawImage(lc,0,0,VW,VH);ctx.globalCompositeOperation=STB()?'source-atop':'lighter';farClip(ctx);
   g=ctx.createRadialGradient(px,py,0,px,py,tr*TS*.8);g.addColorStop(0,'rgba(255,170,90,.065)');g.addColorStop(1,'rgba(255,170,90,0)');ctx.fillStyle=g;ctx.fillRect(px-tr*TS,py-tr*TS,tr*TS*2,tr*TS*2);
   for(const[x,y,r,i,c,cl]of Ls){const sx=X(x)+shx,sy=Y(y)+shy,rr=r*TS;if(cl){ctx.save();ctx.beginPath();ctx.rect(X(cl.x0)+shx,Y(cl.y0+1)+shy,(cl.x1-cl.x0)*TS,(cl.y1-cl.y0-1)*TS);ctx.clip()}g=ctx.createRadialGradient(sx,sy,0,sx,sy,rr);g.addColorStop(0,`rgba(${c},${i*(c[0]==='2'&&c[4]==='1'?(PO().flame&&r<4?.065:.23):.22)})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2);if(cl)ctx.restore()}ctx.restore()}
-function frame(now){if(state!=='play')try{updMusic(1/60)}catch(e){}let dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;if(hitstop>0){hitstop-=dt;dt*=.12}if(STUDIO&&state==='play')studioPre(dt);if(state==='play'&&!(STUDIO&&STUDIO.pause))update(dt);if(STUDIO&&state==='play')studioPin();if(state!=='title')draw();requestAnimationFrame(frame)}
+function frame(now){if(state!=='play')try{updMusic(1/60)}catch(e){}let dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;if(hitstop>0){hitstop-=dt;dt*=.12}if(STUDIO&&state==='play')studioPre(dt);if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn)update(dt);if(STUDIO&&state==='play')studioPin();if(state!=='title')draw();if(CM.vis)cmDraw(Math.min(.05,dt));requestAnimationFrame(frame)}
 function start(fresh){unlockAudio();if(window.BOTWATCH&&!window.CYFORCE){let sd=0;try{sd=+localStorage.getItem('wx_botseed')||0}catch(e){}if(!sd||window.BOTNEW){sd=((Math.random()*4294967296)>>>0)||1;try{localStorage.setItem('wx_botseed',sd)}catch(e){}}window.BOTNEW=false;mapSeed=sd;window.BOTPREV=1}else if(window.BOTPREV){window.BOTPREV=0;mapSeed=0}else{if(state==='won'){job++;newSeed()}else if(fresh)newSeed()}reset();if(STUDIO)studioIsScene()?studioScene():studioStage();state='play';ov.classList.add('hide');updShBtn();window.BOT=null;if(window.BOTWATCH)window.startBot()}
 
 function invoice(won){const order=['rescue','lost','flea','slick','big','sticky','slug','acid','moth','pill','beetle','centipede','spider','bomber','nest'];let rows='',d=0,total=0;
@@ -5497,12 +5600,15 @@ document.getElementById('boomBtn').addEventListener('pointerdown',e=>{e.preventD
 
 sipBtn.addEventListener('pointerdown',e=>{e.preventDefault();dropSiphon()});
 document.getElementById('cartBtn').addEventListener('pointerdown',e=>{e.preventDefault();cartMenu(!cartMenuOn)});
-{const cm=document.getElementById('cartMenu');cm.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const b=e.target.closest('button[data-c]');if(b&&!b.disabled)cartDo(b.dataset.c)})}
+{const cm=document.getElementById('cartMenu');cm.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!cartMenuOn)return;
+  if(e.target.id==='cmX'){cartMenu(false);return}if(e.target.closest('.bk')){CM.sel=-1;cmLaneRender();return}
+  const b=e.target.closest('button[data-n]');if(b){CM.row=+b.dataset.n;if(!b.disabled)cmBuy(b.dataset.c);else cmLaneRender();return}
+  if(e.target.id==='cmC'){const r=cm.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;CM.box.forEach((q,i)=>{if(q&&x>=q[0]-10&&x<=q[0]+q[2]+10&&y>=q[1]&&y<=q[1]+q[3])cmPick(i)})}})}
 document.getElementById('shBtn').addEventListener('pointerdown',e=>{e.preventDefault();useShield()});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='m'){setMute(!muted);return}
-  if(k==='escape'){e.preventDefault();if(cartMenuOn){cartMenu(false);return}if(state==='play')pauseGame();else if(state==='paused')resumeGame();return}if(state==='paused')return;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='m'){setMute(!muted);return}if(cartMenuOn){cmKey(k,e);return}
+  if(k==='escape'){e.preventDefault();if(state==='play')pauseGame();else if(state==='paused')resumeGame();return}if(state==='paused')return;
   if(state!=='play'&&(k===' '||k==='enter')){e.preventDefault();start();return}
-  if(k===' '){e.preventDefault();dropBomb();return}if(k==='e'&&cartNear()){e.preventDefault();cartMenu(!cartMenuOn);return}if(cartMenuOn&&k>='1'&&k<='9'){cartItemN(+k-1);return}if(k==='e'||k==='enter'){e.preventDefault();detonate();return}if(k==='q'){if(!burnHeld){burnHeld=true;updBtns()}return}if(k==='r'){dropSiphon();return}if(k==='f'){useShield();return}
+  if(k===' '){e.preventDefault();dropBomb();return}if(k==='e'&&cartNear()){e.preventDefault();cartMenu(true);return}if(k==='e'||k==='enter'){e.preventDefault();detonate();return}if(k==='q'){if(!burnHeld){burnHeld=true;updBtns()}return}if(k==='r'){dropSiphon();return}if(k==='f'){useShield();return}
   keys.add(k);if(k.startsWith('arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='q'){burnHeld=false;updBtns()}});
 addEventListener('blur',()=>{keys.clear();joy=null;if(mouse&&mouse.held){mouse.held=0;burnHeld=false}});
