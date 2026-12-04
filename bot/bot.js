@@ -85,13 +85,18 @@ const cartBlock=()=>{if(!cartOK()||E.CART.held)return null;const[x0,y0,x1,y1]=E.
 function nextBuy(){const U=E.UP;let a=0;for(const id of BUY){if(id==='armor'){a++;if(U.armor<a)return id}else if(!U[id])return id}return null}
 function wantShop(){if(!cartOK())return false;const it=E.cartItems(),nb=nextBuy(),i=nb&&it.find(q=>q.id===nb),mk=it.find(q=>q.id==='mask');
   return !!(i&&i.ok)||!!(mk&&mk.ok)||E.carryN()>=CARRYL*.8||(E.charges<3&&it.find(q=>q.id==='bomb').ok&&(!i||E.CART.bank.s+E.P.carry.s>=i.s+3))}
-// at the cart: one purchase per tick, in order; spare salvage into bombs; bank a heavy load
-function shop(){const it=E.cartItems(),nb=nextBuy(),i=nb&&it.find(q=>q.id===nb);
-  const mk=it.find(q=>q.id==='mask');if(mk&&mk.ok&&E.cartDo('mask')){log('built the mask filter');return true}
-  if(i&&i.ok&&E.cartDo(nb)){log(`bought ${i.label} (${i.c}c ${i.s}s)`);return true}
-  const bm=it.find(q=>q.id==='bomb'),av=E.CART.bank.s+E.P.carry.s,keep=i?i.s:0;if(bm.ok&&E.charges<(nb?4:8)&&av-3>=keep&&E.cartDo('bomb')){log(`built a bomb (${E.charges})`);return true}
-  if(E.carryN()>=CARRYL*.8&&E.cartDo('bank')){log(`banked (bank ${E.CART.bank.c}c ${E.CART.bank.s}s)`);return true}
-  return false}
+// what to do next at the cart (banking aside: opening it banks): the mask, the next upgrade on the list, a bomb from spare salvage; null when done
+function shopPick(){const it=E.cartItems(),nb=nextBuy(),i=nb&&it.find(q=>q.id===nb),mk=it.find(q=>q.id==='mask');if(mk&&mk.ok)return'mask';if(i&&i.ok)return nb;
+  const bm=it.find(q=>q.id==='bomb'),av=E.CART.bank.s+E.P.carry.s,keep=i?i.s:0;return bm&&bm.ok&&E.charges<(nb?4:8)&&av-3>=keep?'bomb':null}
+const FIGOF={armor:0,mask:0,cart:1,reach:2,width:2,dmg:2,bomb:2};
+const bought=id=>log(id==='bomb'?`built a bomb (${E.charges})`:id==='mask'?'built the mask filter':`bought ${id}${id==='armor'?' '+E.UP.armor:''} (bank ${E.CART.bank.c}c ${E.CART.bank.s}s)`);
+// watching, it opens the cart like a player does (fade, pick the figure, buy, close). The world is paused meanwhile, so timers drive it
+function menuShop(){if(st.menu)return;E.ev('cartMenu(true)');if(!E.ev('cartMenuOn'))return;st.menu=1;log(`opened the cart (bank ${E.CART.bank.c}c ${E.CART.bank.s}s)`);
+  const step=()=>{if(!E.ev('cartMenuOn')){st.menu=0;return}const id=shopPick();if(!id){setTimeout(()=>{E.ev('cartMenu(false)');st.menu=0;st.shopping=false},600);return}
+    if(E.ev('CM.sel')!==FIGOF[id])E.ev(`cmPick(${FIGOF[id]})`);setTimeout(()=>{E.ev(`cmBuy('${id}')`);bought(id);setTimeout(step,500)},450)};setTimeout(step,1300)}
+// at the cart: open it (banks what it carries), then one purchase per tick
+function shop(){if(window.BOTWATCH&&!window.BOTRUN){if(st.menu)return true;if(!st.menuDone||E.t-st.menuDone>2){st.menuDone=E.t;menuShop();return true}st.shopping=false;return false}
+  if(E.carryN()>0&&E.cartDo('bank'))log(`banked (bank ${E.CART.bank.c}c ${E.CART.bank.s}s)`);const id=shopPick();if(id&&E.cartDo(id)){bought(id);return true}return false}
 // a field the cart itself can follow: tiles where it fits, walls kept at arm's length
 function cartField(tx,ty){const W=E.W,H=E.H,N=W*H,f=new Float32Array(N).fill(1e9),ok=new Int8Array(N).fill(-1);
   const pass=k=>{if(ok[k]<0){const x=k%W,y=(k/W)|0;ok[k]=E.cartFits(x+.5,y+.5,0)||E.cartFits(x+.5,y+.5,1)?1:0}return ok[k]};
@@ -149,9 +154,13 @@ function pushTo(x,y){const c=E.CART,P=E.P,cd=c.d??c.f*2,dir=[Math.cos(cd*Math.PI
 function openNear(x,y){let b=[Math.floor(x),Math.floor(y)],bd=1e9;for(let yy=Math.floor(y)-4;yy<=y+4;yy++)for(let xx=Math.floor(x)-4;xx<=x+4;xx++){if(E.isSolid(xx,yy))continue;const d=D(xx+.5,yy+.5,x,y);if(d<bd){bd=d;b=[xx,yy]}}return b}
 function parkFor(n){if(st.park&&st.park.n===n)return st.park;const W=E.W,o=openNear(n.fx,n.fy),f=bfs(o[0],o[1],40),c=E.CART;let best=null,bs=1e9;
   const fits=(x,y)=>E.cartFits(x+.5,y+.5,0)||E.cartFits(x+.5,y+.5,1);
-  for(const h of E.hearths){const hk=Math.floor(h.x)+Math.floor(h.y+1)*W;if(!(f[hk]<26))continue;for(let b=1;b<=3;b++)for(let a=-2;a<=2;a++){const x=Math.floor(h.x)+a,y=h.ty+1+b;if(!fits(x,y)||f[x+y*W]>=1e8)continue;const s=f[hk]*.5+Math.abs(a)+b;if(s<bs){bs=s;best={x:x+.5,y:y+.5,h}}}}
-  if(!best){const cf=bfs(Math.floor(c.x),Math.floor(c.y),400);for(let k=0;k<W*E.H;k++){if(f[k]<8||f[k]>12)continue;const x=k%W,y=(k/W)|0;if(!fits(x,y))continue;const s=cf[k];if(s<bs){bs=s;best={x:x+.5,y:y+.5,h:null}}}}
-  st.park=best?Object.assign(best,{n}):{n,x:c.x,y:c.y,h:null};if(best)log(`cart: parking for the next zone ${best.h?'by a fireplace':'near its door'} (${best.x.toFixed(0)},${best.y.toFixed(0)})`);return st.park}
+  for(const h of E.hearths){const hk=Math.floor(h.x)+Math.floor(h.y+1)*W;if(!(f[hk]<34))continue;for(let b=1;b<=3;b++)for(let a=-2;a<=2;a++){const x=Math.floor(h.x)+a,y=h.ty+1+b;if(!fits(x,y)||f[x+y*W]>=1e8)continue;const s=f[hk]*.5+Math.abs(a)+b;if(s<bs){bs=s;best={x:x+.5,y:y+.5,h}}}}
+  // no fireplace: the safest spot (cartDanger: light, away from cracks and nests) 11+ tiles from the crack so it stays out of the woken zone's reach, then the
+  // shortest push. The lair is never safe (off-screen in the hall the cart goes almost at once), so for the boss it waits outside the great hall
+  if(!best){const boss=!!n.bossOnly,fb=boss?bfs(o[0],o[1],60):f,cf=bfs(Math.floor(c.x),Math.floor(c.y),400),gr=E.ev(`L1R.find(r=>r.id==='great')`);
+    for(let k=0;k<W*E.H;k++){const x=k%W,y=(k/W)|0;if(fb[k]<11||fb[k]>(boss?60:26)||D(x+.5,y+.5,n.fx,n.fy)<11)continue;if(boss&&gr&&gr.has(x,y))continue;if(cf[k]>=1e8||!fits(x,y))continue;
+      const dg=E.ev(`cartDanger(${x+.5},${y+.5})`),s=dg*25+cf[k]*.08+fb[k]*.2;if(s<bs){bs=s;best={x:x+.5,y:y+.5,h:null,dg}}}}
+  st.park=best?Object.assign(best,{n}):{n,x:c.x,y:c.y,h:null};if(best)log(`cart: parking for the next zone ${best.h?'by a fireplace':best.dg!=null?'at the safest spot (danger '+best.dg.toFixed(2)+')':'near its door'} (${best.x.toFixed(0)},${best.y.toFixed(0)})`);return st.park}
 // light the fireplace by the cart: stand in front, flame into it
 function lightAt(h){const P=E.P,sx=h.x,sy=h.ty+2.2;if(D(sx,sy,P.x,P.y)>.5)return goTo(sx,sy,.4);P.aim=-Math.PI/2;window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}
 // busted: burn the webs off the parts, kill the guards, carry each back to the wreck
@@ -163,6 +172,9 @@ function rebuild(){const P=E.P,c=E.CART;if(P.part){st.mode='cart-rebuild';return
   st.mode='cart-part';return goTo(d.x,d.y,.25)}
 // between zones with the cart: get the pack back, shop, move the cart up, light its fire
 function cartBetween(){const P=E.P,c=E.CART;
+  // something at the cart: go back and burn the thieves (their stacks drop where they die and get picked up on the way)
+  {const th=E.mites.filter(m=>m.thief&&!m.dead&&reach(m.x,m.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0];if(th&&c.state==='ok'){if(st.mode!=='thief')log('thieves at the cart');st.mode='thief';
+    const e=D(th.x,th.y,P.x,P.y);if(e<E.flameR()*.8&&E.losClear(P.x,P.y,th.x,th.y)){P.aim=Math.atan2(th.y-P.y,th.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}return goTo(th.x,th.y,1)}}
   {const pk=E.drops.find(d=>d.kind==='pack'&&d.life>0&&reach(d.x,d.y));if(pk){if(st.mode!=='pack')log(`fetching the dropped pack (${pk.c}c ${pk.s}s)`);st.mode='pack';return goTo(pk.x,pk.y,.2)}}
   if(c.state==='busted'){if(!st.bustLog){st.bustLog=1;log('cart busted: rebuilding')}return rebuild()}st.bustLog=0;
   const shopNow=wantShop();if(shopNow||st.shopping){if(!E.cartNear()){st.mode='cart-shop';const s=cartStand();return goTo(s[0],s[1],.3)}st.shopping=true;st.mode='shop';if(shop())return[0,0];st.shopping=false}

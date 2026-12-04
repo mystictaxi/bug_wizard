@@ -18,5 +18,6 @@ with sync_playwright() as p:
         pg.evaluate("()=>DBG.step(900,1/60)");st=pg.evaluate("()=>BOTSTAT()");n+=1
         if n%4==0 or st['cl']!=last or st['st']!='play':print(json.dumps(st),flush=True);last=st['cl']
         if st['st']!='play' or st['t']>mins*60:break
-    print('LOG:');print('\n'.join(pg.evaluate("()=>BOTLOG")[-40:]))
+    L=pg.evaluate("()=>BOTLOG");print('CART LOG:');print('\n'.join(l for l in L if any(w in l for w in ('cart','bought','built','bank','thie','bust','park','died','key','mask'))))
+    print('LOG:');print('\n'.join(L[-40:]))
     print("DMG:",json.dumps(pg.evaluate("()=>DMG")));print("HZ:",json.dumps(pg.evaluate("()=>HZ")));print("errors",errs[:3],'wall',round(time.time()-t0),'s');b.close()

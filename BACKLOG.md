@@ -13,13 +13,14 @@ Done
   - Pushing is slower than walking (`CART_SPEED`).
   - It parks anywhere it fits and is solid when parked.
   - Studio subject `cart`: parked, rolling, cart armor, wrecked.
-- Cart menu: E on keyboard, or the cart button in the bottom bar (it shows only beside the cart). It covers:
-  - bank, armor I–III
-  - flame reach, width and heat, in any order
-  - cart armor
-  - build a bomb (3 salvage)
-  - the mask filter
-  - Tanks and armor refill free at the cart.
+- Cart menu (E on keyboard, or the cart button in the bottom bar, which shows only beside the cart):
+  - The exterminator turns to the cart, what he carries banks itself, tanks and armor top up, then a fade to black. The world is paused while it is open.
+  - Three figures stand lit out of the dark by a warm rim light from behind: the exterminator, the cart, the flamethrower. Tap one (or ←/→) to open its lane; ↑/↓ and Enter or 1–9 buy; Esc goes back, then closes.
+  - Lanes: exterminator (armor I–III, mask filter), cart (cart armor), flamethrower (reach, width, heat in any order; build a bomb from 3 salvage).
+  - Every tier shows on its figure: shoulder plates, breastplate, gorget/tassets/greaves; the filter drum on the mask; riveted plates on the cart and its load growing with the bank; a longer barrel, a flared bell, a hot coil and a bigger pilot flame; the bombs hang on a strap beside it.
+  - Buying is a short muted hammer strike with sparks over the figure. No banners, numbers or win sounds.
+  - Figure art is placeholder, one entry per tier in `FIG_ART`; rim lighting is done per pixel in `figSprite`. Phone: figures scale to the width, lane buttons are 52 px tall.
+  - The old list menu is gone.
 - Materials:
   - Chitin from kills: 1 in 10 small bugs (1 in 5 in a finale), 3–5 from a big bug (beetle, spider, centipede).
   - Salvage from 3–6 fixed spots per room, a decoy's loot (4) and loot crates.
@@ -41,11 +42,12 @@ Done
 - Armor I–III, flame upgrades and cart armor cost 36/75/120, 15/30/60 and 30 chitin, plus salvage.
 - Theft:
   - The cart counts as unattended when it is off-screen or in another room.
-  - At about 45 s (70 s with cart armor), thieves come out of the walls and drag single stacks to the nearest crack. Kill one and its stack drops; you hear them.
+  - Danger at the parking spot (`cartDanger`, `DNG`) sets how fast the unattended clock runs: 0 by a lit fireplace (fully safe, moths too); ×0.7 by a sconce, door torch or altar, ×1.25 in the dark; ×2 within 8 tiles of an open crack or nest, ×1.25 within 14; ×12 (almost at once) next to a woken crack, by the lair, in the great hall before the boss dies, or with 10+ bugs around it.
+  - A bad spot reads: specks twitch on the floor around it, dust sifts down, faint skitters.
+  - At about 45 s (70 s with cart armor) of that clock, thieves come out of the walls and drag single stacks to the nearest crack. Kill one and its stack drops; you hear them.
   - At about 3 min, or once half the bank is gone, the cart is busted. The loot goes to the nest's stash. Two wheels and the frame are dragged into nearby rooms: two are webbed, one is guarded.
   - A web burns off, or you can tear it off by hand in about 3 s. Carry each part back to the wreck to rebuild.
-  - A lit fireplace by the cart keeps crawlers off; ember moths still come.
-  - Clearing a zone returns its stash.
+    - Clearing a zone returns its stash.
   - An empty cart is left alone.
 - Death:
   - a quiet fade, then you wake at the cart (the entrance hall if it is busted)
@@ -57,7 +59,9 @@ Done
   - Spores at the doors and through the hall drain armor and then HP until the mask filter is built (4 parts).
 - Boss: the dying centipede leaves the key. The key opens the garden lobby's doors onto a placeholder end card.
 - Bot (`bot/run.py seed mins '{"l1":1}'`; `{"cart":1}` also wipes the saved upgrades first):
-  - pushes the cart to each next zone and parks it by a fireplace there, lighting it, or near the zone's door
+  - pushes the cart to each next zone and parks it by a fireplace there, lighting it, or else at the safest spot 11+ tiles from the crack (lowest `cartDanger`); for the boss, outside the great hall
+  - watching, it opens the cart menu like a player (fade, pick the figure, buy, close); headless, it calls `cartDo`
+  - goes back and burns thieves at the cart between zones
   - shops in order: armor I, reach, armor II, width, cart armor, heat, armor III
   - builds bombs from spare salvage and banks a heavy load
   - builds the mask, rebuilds a busted cart, fetches the dropped pack
