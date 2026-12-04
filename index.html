@@ -166,7 +166,7 @@ function noise(dur,f,type,vol,q,f2,delay=0){const t0=AC.currentTime+delay,s=AC.c
 function skitter(vol,pan){if(!AC||muted)return;const n=2+Math.floor(Math.random()*3);for(let k=0;k<n;k++){const t0=AC.currentTime+k*rnd(.012,.03),s=AC.createBufferSource();s.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=rnd(2800,6000);fl.Q.value=1.4;const g=AC.createGain(),v=vol*rnd(.6,1);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.02);s.connect(fl);fl.connect(g);let out=g;if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(pan+rnd(-.15,.15),-1,1);g.connect(pn);out=pn}out.connect(master);s.start(t0,Math.random()*.4);s.stop(t0+.05)}}
 function tone(f,dur,type,vol,f2,delay=0){const t0=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g);g.connect(master);wetSend(g);o.start(t0);o.stop(t0+dur+.05)}
-const GAP={cartknock:.05,cartcreak:.3,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
 function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
   try{switch(name){
     case'boom':noise(1,1600,'lowpass',.9,.7,110);tone(95,.6,'sine',.7,34);tone(55,1,'triangle',.4,28);noise(.25,5000,'highpass',.25);break;
@@ -204,8 +204,7 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
     case'rescue':[659,784,988,1318].forEach((f,i)=>tone(f,.4,'sine',.18,null,i*.09));break;
     case'thud':noise(.16,180,'lowpass',.35,1,60);tone(70,.14,'sine',.25,40);break;
     case'step':{const v=sfx.v??1;sfx.wet=1.6;noise(.07,rnd(260,380),'lowpass',.12*v,1.2);tone(rnd(80,95),.05,'sine',.048*v*v,50);sfx.wet=0}break;// sfx.v: how hard the foot comes down (his stride builds up)
-    case'cartknock':{const v=sfx.v??1;sfx.wet=1.2;noise(.06,rnd(380,520),'lowpass',.07*v,1.5);tone(rnd(62,78),.07,'sine',.035*v,44);noise(.016,rnd(2200,3000),'bandpass',.012*v,3);sfx.wet=0}break;// the cart's iron tyres dropping over a flagstone joint
-    case'cartcreak':{const v=sfx.v??1,f=rnd(290,370);tone(f,.17,'sawtooth',.011*v,f*.82);tone(f*2.03,.12,'triangle',.007*v,f*1.7,.03)}break;// its dry wooden axle
+    case'cartknock':{const v=sfx.v??1;sfx.wet=1;noise(.09,rnd(220,300),'lowpass',.06*v,.8);tone(rnd(58,70),.09,'sine',.03*v,42);sfx.wet=0}break;// the cart's iron tyres dropping over a flagstone joint
     case'cartscuff':{const v=sfx.v??1;noise(.14,rnd(500,700),'bandpass',.06*v,1.4,280)}break;// wheels skidding round as it swings on you
     case'stepwet':sfx.wet=1.2;noise(.1,rnd(500,800),'lowpass',.12*(sfx.v??1),6,200);sfx.wet=0;break;
     case'skit':noise(.018,rnd(3500,6500),'highpass',rnd(.02,.05),.8);break;
@@ -2965,16 +2964,14 @@ function cartCrush(c){if(c.state!=='ok'||!c.held||Math.abs(c.v||0)<.4)return;con
 function cartTick(dt){const c=CART;if(!c)return;if(c.work>0)c.work-=dt;c.dngT=(c.dngT||0)-dt;if(c.dngT<=0){c.dngT=.5;c.dng=c.state==='ok'&&!c.held?cartDanger(c.x,c.y):1}birdTick(c,dt);cartCrush(c);cartRefill(dt);cartSwing(c,dt);
   const nb=cartNear();if(nb!==cartTick.nb){cartTick.nb=nb;const b=document.getElementById('cartBtn');if(b)b.hidden=!nb;if(!nb)cartMenu(false)}
   theftTick(dt);strayTick(dt);deathTick(dt);gateTick(dt);cartSnd(c,dt)}
-// the cart rolling: a faint gritty grind of the tyres on stone that grows with its speed (softer on a runner), a knock each time the iron tyres drop over a flagstone joint,
-// now and then a creak from the dry axle, and a scuff when it swings round on the spot. Off whenever it isn't in play
-function cartSnd(c,dt){if(!AC||!noiseBuf||!(dt>0))return;const on=c.state==='ok'&&state==='play'&&!muted&&!c.studio,r=c.roll||0,d=Math.max(0,r-(c.sr0??r));c.sr0=r;
+// the cart rolling: no steady noise (a hum read as an engine, grit as sandpaper); a soft wooden thump now and then as a tyre drops over a flagstone joint,
+// and a scuff when it swings round on the spot. Off whenever it isn't in play
+function cartSnd(c,dt){if(!AC||!(dt>0))return;const on=c.state==='ok'&&state==='play'&&!muted&&!c.studio,r=c.roll||0,d=Math.max(0,r-(c.sr0??r));c.sr0=r;
   c.sv=(c.sv||0)+((on?Math.min(6,d/dt):0)-(c.sv||0))*Math.min(1,dt*10);const m=Math.min(1,c.sv/4.6),k=Math.floor(c.x)+Math.floor(c.y)*W,rug=!!(runAt&&runAt[k]>=0),fall=Math.max(0,1-Math.hypot(c.x-P.x,c.y-P.y)/14);
-  if(!rollG){const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;rollF=AC.createBiquadFilter();rollF.type='bandpass';rollF.Q.value=.6;rollG=AC.createGain();rollG.gain.value=0;src.connect(rollF);rollF.connect(rollG);rollG.connect(master);src.start()}
-  rollG.gain.setTargetAtTime(on?m*(rug?.008:.02)*fall*(.6+.8*Math.random()):0,AC.currentTime,.03);rollF.frequency.setTargetAtTime((rug?500:900)+m*(rug?200:500),AC.currentTime,.08);/* grit, not a hum: no low end, and it never holds steady */
+  if(c.held&&!c.sHeld)c.pr0=r;c.sHeld=c.held;/* where this push began: the first stretch rolls off quietly */
   const da=c.held&&c.sa0!=null?Math.abs(angW((c.a||0)-c.sa0)):0;c.sa0=c.held?c.a:null;if(on&&c.sv<1.2&&da/dt>1.5){sfx.v=fall*(rug?.4:1);sfx('cartscuff');sfx.v=1}
-  if(!on||c.sv<.25)return;
-  const jn=Math.floor(r);if(jn!==c.sj){if(c.sj!=null&&!rug){sfx.v=(.35+.65*m)*fall;sfx('cartknock');sfx.v=1}c.sj=jn}// the flagstones are a tile across
-  const wt=Math.floor(r/2.2);if(wt!==c.swt){if(c.swt!=null&&Math.random()<.45){sfx.v=(.4+.6*m)*fall;sfx('cartcreak');sfx.v=1}c.swt=wt}}// about one turn of the wheel
+  if(!on||c.sv<.25)return;const run=r-(c.pr0??r);
+  const jn=Math.floor(r);if(jn!==c.sj){if(c.sj!=null&&!rug&&run>4&&Math.random()<.3){sfx.v=(.35+.65*m)*fall;sfx('cartknock');sfx.v=1}c.sj=jn}}// now and then a tyre drops over a flagstone joint (they're a tile across): irregular, never a tick-tock
 // ---- materials: chitin from kills, salvage from fixed spots and decoys. Walk over them; a short pull, no magnet. They stay put, but strays carry them off ----
 const MATC={chitin:'c',salvage:'s'};
 function matDrop(x,y,kind,v){if(!CARTM||v<=0)return;for(const d of drops)if(d.mat&&d.kind===kind&&!d.pull&&Math.hypot(d.x-x,d.y-y)<.45&&d.v<CART_STACK*2){d.v+=v;return}
