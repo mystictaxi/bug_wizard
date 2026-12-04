@@ -3913,7 +3913,9 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
   const drawPlayer=()=>{P._pilot=null;if(P.inv>0&&Math.floor(t*20)%2)return;
     const u=Math.max(1,Math.round(TS/16)),R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
     const sp=Math.hypot(P.vx,P.vy),moving=sp>.6&&!P.glue&&!(P.webbed>0),firing=jets.length>0||P.swordT>0;
-    const fa=firing?P.aim:(moving?Math.atan2(P.vy,P.vx):null);if(fa!=null){const c=Math.cos(fa),sn=Math.sin(fa);P.face=Math.abs(c)>Math.abs(sn)*1.1?(c>0?3:2):(sn>0?0:1)}const PUSH=CARTM&&CART&&CART.held&&CART.state==='ok'&&!firing;if(PUSH)P.face=[3,0,0,0,2,1,1,1][CART.d];const F=P.face??0,Q=PUSH?[0,1,0,-1,0,-1,0,1][CART.d]:0;
+    const fa=firing?P.aim:(moving?Math.atan2(P.vy,P.vx):null);// 8 facings (the cart's): the diagonals are the front or back view turned a little (Q); a facing holds until the heading is well into the next one
+    if(fa!=null){let d=P.d8??2;if(Math.abs(angW(fa-d*Math.PI/4))>Math.PI/8+.12)d=((Math.round(fa/(Math.PI/4))%8)+8)%8;P.d8=d}
+    const PUSH=CARTM&&CART&&CART.held&&CART.state==='ok'&&!firing;if(PUSH)P.d8=CART.d;const D8=P.d8??2;P.face=[3,0,0,0,2,1,1,1][D8];const F=P.face,Q=[0,1,0,-1,0,-1,0,1][D8],AL=Q>0?1:0,AR=Q<0?1:0;
     P.walkPh=P.walkPh||0;// advanced in update(), where his footsteps are timed to it
     const f8=moving?Math.floor(P.walkPh*8)%8:0;
     // Link-style tables: foot lifts alternate, body bobs up on passing frames, arms swing opposite the legs
@@ -3922,7 +3924,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     const px=Math.round(X(P.x)),fy=Math.round(Y(P.y)+u*6)+hop,by=fy+bob-u*2;
     // his floor shadow is drawn under him by drawPlayerLit, not into the sprite (the rim light would outline it)
     // the gun is always held like a rifle, out and ready: at rest it points the way he faces at a low-ready tilt; firing, it follows the aim
-    const HOLD=pose==='carry'?[.45,-.45,Math.PI-.3,.3][F]:P.aim;P._hold=HOLD;
+    const HOLD=pose==='carry'?[.3,.75,.45,Math.PI-.75,Math.PI-.3,Math.PI+.75,-.45,-.75][D8]:P.aim;P._hold=HOLD;
     const flap=moving?Math.round(Math.sin(P.walkPh*Math.PI)*1):0;
     const gun=()=>{if(CANDLE()){kit();return}const carry=pose==='carry',a=HOLD+(carry?Math.sin(t*2)*.03:0),c=Math.cos(a),sn=Math.sin(a)*.6,rec=FIRE?rnd(-.6,.6)*u:0,hx=px+c*u*6+rec,hy=by-u*9+sn*u*3+rec+(carry?bob*.5:0);// 3/4 view: pointing toward or away from us, it foreshortens// held out from the body so it reads apart from the cloak// held out from the body so it reads apart from the cloak
       P._pilot=[hx+c*u*11,hy+sn*u*11];ctx.lineCap='butt';ctx.strokeStyle=C.pipe;ctx.lineWidth=u*2.2;ctx.beginPath();ctx.moveTo(hx-c*u*3,hy-sn*u*3);ctx.lineTo(hx+c*u*9,hy+sn*u*9);ctx.stroke();ctx.strokeStyle=C.pipeL;ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(hx-c*u*3,hy-sn*u*3-u*.5);ctx.lineTo(hx+c*u*9,hy+sn*u*9-u*.5);ctx.stroke();ctx.strokeStyle='#1e140e';ctx.beginPath();ctx.moveTo(hx-c*u*3,hy-sn*u*3+u*.9);ctx.lineTo(hx+c*u*9,hy+sn*u*9+u*.9);ctx.stroke();ctx.strokeStyle=C.band;ctx.lineWidth=u*2.8;ctx.beginPath();ctx.moveTo(hx+c*u*7,hy+sn*u*7);ctx.lineTo(hx+c*u*8,hy+sn*u*8);ctx.stroke();// a torch head on the end: an iron collar holding a bundle of oil-soaked, charred wrapping; the tank's fuel drives the fire out through it
@@ -3943,7 +3945,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
     const toes=[];// legs, the survivors' way: straight legs from the hip, boots lift one step at a time from the front, legs scissor in profile
     {const hipY=by-u*5,ST=[2,1,0,-1,-2,-1,0,1],s1=moving&&!FIRE?ST[f8]:0;
      const leg=(x,lift,col,bx)=>{const top=Math.round(hipY),bot=fy-u-lift;R(x,top,u*3,Math.max(u,bot-top),col);if(WIZ_SHORT){R(x,bot-u*3,u*3,u*3,'#1a2620');R(x,bot-u*3,u*3,u,'#2c3a32');R(x+bx,bot,u*4,u,'#2c3a32');R(x+bx,bot+u,u*4,u,'#1a2620')}else R(x+bx,bot,u*4,u,'#1a2620');R(x,top,u*3,u,C.band);if(!lift)toes.push([x+bx,bot])};
-     if(F<2){const L0=px-u*4-spread+(Q>0?u:0),R0=px+u+spread-(Q<0?u:0),LS=[0,2,3,2,0,0,0,0],ll=moving&&!FIRE?LS[f8]*u:0,rl=moving&&!FIRE?LS[(f8+4)%8]*u:0;leg(L0,ll,C.d,-u);leg(R0,rl,C.d,0);// each foot in turn lifts clear of the floor; from behind the heel kicks up and the worn sole shows
+     if(F<2){const dg=Q&&!PUSH?Math.round(s1*Q*.5)*u:0,L0=px-u*4-spread+AL*u+dg,R0=px+u+spread-AR*u-dg,LS=[0,2,3,2,0,0,0,0],ll=moving&&!FIRE?LS[f8]*u:0,rl=moving&&!FIRE?LS[(f8+4)%8]*u:0;leg(L0,ll,C.d,-u);leg(R0,rl,C.d,0);// each foot in turn lifts clear of the floor; from behind the heel kicks up and the worn sole shows
       if(F===1)for(const[x,l,bx]of[[L0,ll,-u],[R0,rl,0]])if(l){const bot=fy-u-l;R(x+bx,bot,u*4,u*2,'#2a241e');R(x+bx,bot,u*4,u,'#3e352a')}}
      else{const dir=F===3?1:-1,sw=FIRE?2:s1,hx=px-u*1.5,bx=dir>0?0:-u;leg(hx-sw*dir*u,u,C.d,bx);leg(hx+sw*dir*u,0,C.b,bx)}}// the far leg a pixel higher: it stands further back in the 3/4 view
     // the player in a gas mask: long green cloak, hood up, the fuel tank strapped on his back
@@ -3980,16 +3982,16 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
      else H([[5,-13],[4,-12],[3,-11],[2,-11],[1,-11],[0,-11],[-1,-11],[-2,-12],[-3,-13],[-4,-14]])}
     // arms swing opposite the legs
     if(GRIP){for(const g of GRIP)if(g.near)pushArm(g)}
-    else if(F===0||F===1){const GL='#6a4a30',GLL='#9a7048',c=Math.cos(HOLD),sn=Math.sin(HOLD)*.6;for(const sx of[-7,4]){R(px+sx*u,by-u*13,u*3,u*5,C.b);R(px+sx*u,by-u*13,u*3,u,C.l);R(px+(sx<0?sx:sx+2)*u,by-u*12,u,u*4,C.d)}
+    else if(F===0||F===1){const GL='#6a4a30',GLL='#9a7048',c=Math.cos(HOLD),sn=Math.sin(HOLD)*.6;for(const s0 of[-7,4]){const sx=s0<0?s0+AL:s0-AR;R(px+sx*u,by-u*13,u*3,u*5,C.b);R(px+sx*u,by-u*13,u*3,u,C.l);R(px+(sx<0?sx:sx+2)*u,by-u*12,u,u*4,C.d)}
       // gloves on the gun
       for(const[gx,gy]of[[px-u*5+c*u*3,by-u*9+sn*u*2],[px+u*2+c*u*3,by-u*9+sn*u*2]]){R(gx,gy,u*3,u*2,GL);R(gx,gy,u*3,u,GLL)}}
     else{const sd=F===3?1:-1,c=Math.cos(HOLD),sn=Math.sin(HOLD)*.6;R(px-u*2+sd*u,by-u*13,u*4,u*2,C.b);R(px-u*2+sd*u+Math.round(c*2)*u,by-u*11+Math.round(sn*2)*u,u*4,u*3,C.b);R(px-u+Math.round(c*5)*u,by-u*9+Math.round(sn*3)*u,u*2,u*2,C.d)}
     // cart upgrades show on him: armor I shoulder plates, II a breastplate, III tassets over the hips (dull, nicked iron); what he carries rides in a satchel that bulges past the limit
      const stA=STUDIO&&typeof STQ!=='undefined'&&STQ?+STQ.armor||0:0;if((CARTM||stA)&&!W0){const top=by-u*14,fr=F===2||F===3,dir=F===3?1:-1,Rx=(a,y,w,h,c)=>R(dir>0?px+a*u:px-(a+w)*u,y,w*u,h*u,c);const lvA=stA||UP.armor||0,I='#464b5c',IL='#6e7488',ID='#24272f';
-      if(lvA>=1){if(!fr){for(const sx of[-7,4]){R(px+sx*u,top,u*3,u*3,I);R(px+sx*u,top,u*3,u,IL);R(px+sx*u,top+u*2,u*3,u,ID)}}else{Rx(-2,top,4,3,I);Rx(-2,top,4,1,IL);Rx(-2,top+u*2,4,1,ID)}}
+      if(lvA>=1){if(!fr){for(const s0 of[-7,4]){const sx=s0<0?s0+AL:s0-AR;R(px+sx*u,top,u*3,u*3,I);R(px+sx*u,top,u*3,u,IL);R(px+sx*u,top+u*2,u*3,u,ID)}}else{Rx(-2,top,4,3,I);Rx(-2,top,4,1,IL);Rx(-2,top+u*2,4,1,ID)}}
       if(lvA>=2){if(F===0){R(px-u*3,top+u*2,u*6,u*4,I);R(px-u*3,top+u*2,u*6,u,IL);R(px-u*3,top+u*5,u*6,u,ID);R(px+u,top+u*3,u,u,ID)}else if(F===1)R(px-u*4,top+u*2,u*8,u,ID);else{Rx(2,top+u*2,3,4,I);Rx(2,top+u*2,3,1,IL);Rx(2,top+u*5,3,1,ID)}}
-      if(lvA>=3){if(!fr){for(const sx of[-6,3]){R(px+sx*u,top+u*7,u*3,u*3,I);R(px+sx*u,top+u*7,u*3,u,IL);R(px+sx*u,top+u*9,u*3,u,ID)}}else{Rx(-1,top+u*7,4,3,I);Rx(-1,top+u*7,4,1,IL);Rx(-1,top+u*9,4,1,ID)}}
-      const cn=P.carry?carryN():0;if(cn>0){const big=cn>CARRY,w=big?5:3,h=big?5:3,y=top+u*(big?6:8);if(!fr){const x=px+u*(F===0?4:-4-w);R(x,y,u*w,u*h,'#3a3024');R(x,y,u*w,u,'#4e4232');R(x,y+u*(h-1),u*w,u,'#241c14')}else{Rx(-4-w,y,w,h,'#3a3024');Rx(-4-w,y,w,1,'#4e4232');Rx(-4-w,y+u*(h-1),w,1,'#241c14')}}
+      if(lvA>=3){if(!fr){for(const s0 of[-6,3]){const sx=s0<0?s0+AL:s0-AR;R(px+sx*u,top+u*7,u*3,u*3,I);R(px+sx*u,top+u*7,u*3,u,IL);R(px+sx*u,top+u*9,u*3,u,ID)}}else{Rx(-1,top+u*7,4,3,I);Rx(-1,top+u*7,4,1,IL);Rx(-1,top+u*9,4,1,ID)}}
+      const cn=P.carry?carryN():0;if(cn>0){const big=cn>CARRY,w=big?5:3,h=big?5:3,y=top+u*(big?6:8);if(!fr){const x=px+u*(F===0?4-AR:-4-w+AL);R(x,y,u*w,u*h,'#3a3024');R(x,y,u*w,u,'#4e4232');R(x,y+u*(h-1),u*w,u,'#241c14')}else{Rx(-4-w,y,w,h,'#3a3024');Rx(-4-w,y,w,1,'#4e4232');Rx(-4-w,y+u*(h-1),w,1,'#241c14')}}
       if(P.key){const y=top+u*9,x=fr?(dir>0?px-u*3:px+u*2):px+u*(F===0?-5:3);R(x,y,u*2,u*2,'#4a4236');R(x+u*.5,y+u*.5,u,u,'#14100c');R(x+u*.5,y+u*2,u,u*3,'#4a4236');R(x+u*1.5,y+u*4,u,u,'#3a3228')}}
     // hood up, pointed, the tip bending back in profile; a gas mask in the dark of it: two glass eyes and a filter snout
     {const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,1,2,3,4,4,5,5,5,5,5,5],MK='#6c6c7a',MKL='#a4a4b2',DK='#06080a';
@@ -5720,7 +5722,7 @@ function studioSubject(){const S=STUDIO,x=S.cx,y=S.cy;if(studioIsScene())return 
 function studioPre(dt){const S=STUDIO;S.dt=dt;nextCrate=1e9;if(studioIsScene()){mites.length=0;beetles.length=0;cents.length=0;foes.length=0;folk.length=0}if(S.spin&&!S.pause)S.ang=(S.ang+dt*45)%360;P.hp=P.max=999;P.inv=0;P.fuel=100;P.armor=P.amax;evT=1e9;introT=0;
   const fire=S.subj==='player'&&S.anim==='fire';burnHeld=fire;window.BOTAIM=fire?S.ang*Math.PI/180:null}
 function studioPin(){if(STUDIO.subj==='cart')cartStudioPin(STUDIO);const S=STUDIO,a=S.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),e=S.ent;shake=0;if(salt)salt.life=0;
-  if(S.subj==='player'){P.x=S.cx;P.y=S.cy;const walk=S.anim==='walk';P.vx=walk?ca*3:0;P.vy=walk?sa*3:0;P.aim=a;P.face=Math.abs(ca)>Math.abs(sa)*1.1?(ca>0?3:2):(sa>0?0:1)}
+  if(S.subj==='player'){P.x=S.cx;P.y=S.cy;const walk=S.anim==='walk';P.vx=walk?ca*3:0;P.vy=walk?sa*3:0;P.aim=a;P.d8=((Math.round(a/(Math.PI/4))%8)+8)%8;P.face=[3,0,0,0,2,1,1,1][P.d8]}
   else{const C=studioC(),dd=studioIsScene()?2.4:14;P.x=C[0]+ca*dd;P.y=C[1]+sa*dd;P.vx=P.vy=0;// the player stands far off at the angle: creatures turn and walk toward him
     if(e){if(e.hp!==undefined&&e.hp<1)e.hp=1;
       if(S.subj==='survivor'){e.x=S.cx;e.y=S.cy;e.state=S.anim==='hide'?'hiding':'follow';e.face=a;const w=S.anim==='walk';e.mvT=w?1:0;if(!S.pause)e.walk=w?(e.walk||0)+S.dt*6:0;e.vx=e.vy=0;e.inv=0;e.hp=10}
@@ -5754,7 +5756,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
    <h3>Room</h3>${rng('sAmb','Ambient',0,1,.02,S.amb)}<label><span>Own torch</span><input type="checkbox" id="sTorch"${S.torch?' checked':''}></label>
    ${light('k',S.key,'Key light')}${light('b',S.back,'Second light')}
    <div class="row" style="margin-top:10px"><button id="sPause">Pause</button><button id="sShot">Save PNG</button></div>
-   <div style="color:#6a7088;margin-top:6px">Direction 90 = in front of the subject (toward you), 270 = behind it. The player turns in four facings except when firing.</div>`;
+   <div style="color:#6a7088;margin-top:6px">Direction 90 = in front of the subject (toward you), 270 = behind it. The player turns in eight facings (the diagonals are the front and back views turned).</div>`;
   const $=id=>ui.querySelector('#'+id),num=id=>+$(id).value;
   const fillAnims=()=>{const a=animsFor(S.subj);if(!a.some(([v])=>v===S.anim))S.anim=a[0][0];$('sAnim').innerHTML=sel(a,S.anim)};fillAnims();
   const applyBg=()=>{cv.classList.toggle('bg-clear',S.bg==='clear');cv.style.backgroundColor=S.bg==='color'?S.bgCol:'';$('sBgCol').style.display=S.bg==='color'?'':'none'};applyBg();
