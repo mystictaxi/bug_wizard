@@ -1984,7 +1984,10 @@ function fight(n,B){const P=E.P,fr=E.flameR();
     vx+=-oy/od*.75*st.odir;vy+=ox/od*.75*st.odir;const ux=(P.x-qx)/(db||1),uy=(P.y-qy)/(db||1);vx+=ux*(R1-db)*.6;vy+=uy*(R1-db)*.6;
     const keep=fr*(O.keep??.6);let near=0;for(const b of B){const ex=P.x-b.x,ey=P.y-b.y,e=Math.hypot(ex,ey);if(e>fr+2.5||e<.01)continue;if(e<1.6)near+=b.w;const w=b.w*(e<keep?2.4/(e*e+.2):e<fr?.15/(e*e):0);vx+=ex/e*w;vy+=ey/e*w}
     if(near>=(O.bombAt??8)&&E.charges>2&&!E.bombs.length){E.dropBomb();st.bombT=E.t}
-    if(db<fr*.95&&near<3&&P.fuel>4){const tx=qx+(qx-P.x)/(db||1)*.4,ty=qy+(qy-P.y)/(db||1)*.4;P.aim=Math.atan2(ty-P.y,tx-P.x);window.BOTAIM=P.aim;E.setBurn(true);if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn'}else st.mode='nest-kite';
+    /* the nest grows back once it has gone a while without flame (NEST_EASE): as that nears, or once it is growing, press in and burn it through more bugs */
+    const ease=E.ev('NEST_EASE'),idle=E.t-(n.hitT||0),urg=n.state==='active'&&idle>ease*.6&&n.hp<n.max;if(urg&&!st.urgLog){st.urgLog=1;log(`nest about to regrow (${(n.hp/n.max*100).toFixed(0)}%): pressing in`)}if(!urg)st.urgLog=0;
+    if(urg&&db>fr*.9){const g=goTo(qx,qy,fr*.7);vx+=g[0]*1.6;vy+=g[1]*1.6}
+    if(db<fr*.95&&near<(urg?7:3)&&P.fuel>4){const tx=qx+(qx-P.x)/(db||1)*.4,ty=qy+(qy-P.y)/(db||1)*.4;P.aim=Math.atan2(ty-P.y,tx-P.x);window.BOTAIM=P.aim;E.setBurn(true);if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn'}else st.mode='nest-kite';
     if(db>R1+6){const g=goTo(qx,qy,R1);vx+=g[0]*1.5;vy+=g[1]*1.5}
     return steer(vx,vy)}
   if(D(P.x,P.y,ax,ay)>(O.R0??2.8)+4.5){st.mode='rejoin';const g=goTo(ax,ay,1);let vx=g[0]*1.5,vy=g[1]*1.5;for(const b of B){const ex=P.x-b.x,ey=P.y-b.y,e=Math.hypot(ex,ey);if(e<1.3&&e>.01){vx+=ex/e*b.w*.5;vy+=ey/e*b.w*.5}}return steer(vx,vy)}
@@ -2288,7 +2291,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // retreat to the supply area when broke
   const broke=P.fuel<(act.length?6:30)||(P.armor<=0&&hpF<(act.length?.45:.75))||(!act.length&&E.charges<2&&P.fuel<70);
   // boss test: the hall is shut, there's no going back to restock
-  if(E.BOSSM||(E.BF&&E.BF.sealed)){st.retreat=false}else if(broke&&!st.retreat){st.retreat=true;st.supT=null;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
+  // the swarm room has no supply to go back to (fuel never runs out there): never retreat to its empty corner
+  if(E.BOSSM||(E.BF&&E.BF.sealed)||E.ev('SWR')){st.retreat=false}else if(broke&&!st.retreat){st.retreat=true;st.supT=null;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
   if(st.retreat&&CM()&&E.CART.state==='busted'){const v=rebuild();if(v)return want(v)}
   if(st.retreat){const full=P.fuel>=99&&P.armor>=P.amax-.01;if(full){st.retreat=false;st.supT=null;log(atSup()?'refilled':'already full: carrying on')}else{st.mode='supply';
       if(st.supT==null)st.supT=E.t;if(E.t-st.supT>20&&CM()&&cartOK()){const sx=cartStand();if(sx){(st.standBad||(st.standBad={}))[sx[0].toFixed(1)+','+sx[1].toFixed(1)]=E.t;log(`refill: not at the cart after 20 s, stand (${sx[0].toFixed(1)},${sx[1].toFixed(1)}) from (${P.x.toFixed(1)},${P.y.toFixed(1)}): trying another`)}st.supT=E.t}
@@ -4796,15 +4800,15 @@ function propTone(x,y,z,cold,seen){if(seen===undefined)seen=faceSeen(x,Math.floo
 function toneOver(T,paint){if(T[0])paint(T[0]);paint(T[1]);if(T[2]){ctx.save();ctx.globalCompositeOperation='lighter';paint(T[2]);ctx.restore()}}
 // RIM LIGHT, the player's look for every prop: the light reaching a prop (the player's lantern + every light near it) gives a direction and a colour.
 // lightVec(x,y) -> [ux,uy,strength,'r,g,b',coherence]: unit vector toward the light (uy>0: the light is on the camera's side).
-function lightVec(x,y){let vx=0,vy=0,I=0,r=0,g=0,b=0;const add=(lx,ly,q,c)=>{const d=Math.hypot(lx-x,ly-y)||1;vx+=(lx-x)/d*q;vy+=(ly-y)/d*q;I+=q;const p=c.split(',');r+=p[0]*q;g+=p[1]*q;b+=p[2]*q};
+function lightVec(x,y,sk){let vx=0,vy=0,I=0,r=0,g=0,b=0;const add=(lx,ly,q,c)=>{const d=Math.hypot(lx-x,ly-y)||1;vx+=(lx-x)/d*q;vy+=(ly-y)/d*q;I+=q;const p=c.split(',');r+=p[0]*q;g+=p[1]*q;b+=p[2]*q};
   {const d=Math.hypot(LX-x,LY-y),k=Math.pow(Math.max(0,1-d/9.5),1.6);if(k>0)add(LX,LY,k*.8,'255,190,130')}if(CYM)add(x-2.5,y-9,.3,MOONC);// the moon, high in the north
-  for(const l of lastLs){if(l[3]<=.2||l[2]<=1.2)continue;const c=l[5];if(c&&(x<c.x0||x>c.x1||y<c.y0||y>c.y1))continue;const dd=Math.hypot(l[0]-x,l[1]-y);if(dd<l[2])add(l[0],l[1],l[3]*(1-dd/l[2]),l[4]||'255,200,140')}
+  for(const l of lastLs){if(l[3]<=.2||l[2]<=1.2)continue;if(sk&&Math.abs(l[0]-sk[0])<.6&&Math.abs(l[1]-sk[1])<.6)continue;const c=l[5];if(c&&(x<c.x0||x>c.x1||y<c.y0||y>c.y1))continue;const dd=Math.hypot(l[0]-x,l[1]-y);if(dd<l[2])add(l[0],l[1],l[3]*(1-dd/l[2]),l[4]||'255,200,140')}
   const m=Math.hypot(vx,vy);return[m?vx/m:0,m?vy/m:1,I,I?`${r/I|0},${g/I|0},${b/I|0}`:'255,190,130',I?Math.min(1,m/I):0]}
 // rimLight(cx,cy,z, x0,y0,wc,hc, paint, o): paint() draws the prop's shape (ctx is swapped to a buffer, same screen coords). Lays over the prop on ctx:
 //  cold blue (o.cold: wood/iron/cloth props, burnt off by flame warmth, as on the supply station), a dark silhouette when the light is behind it,
 //  and a one-pixel rim in the light's colour on the edges that face the light (strongest when backlit). Only where the player can see the prop.
 const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){o=o||{};if(x0>VW+TS||y0>VH+TS||x0+wc<-TS||y0+hc<-TS)return;const lv=CYM?1:lightLv(cx,cy);if(lv<.06)return;const fade=Math.min(1,(lv-.06)/.12);// fade in past the cut-off so a flickering light can't pop it on and off// in the dark it would not show
-  const[ux,uy,I,col,coh]=lightVec(cx,cy),w0=wallLight(cx,cy,z)[1]+Math.pow(Math.max(0,1-Math.hypot(LX-cx,LY-cy)/9.5),1.6)*.35,cold=o.cold?(o.cold===true?.6:o.cold)*Math.max(0,1-w0*4)*fade:0,back=Math.max(0,-uy),sil=o.flat?0:back*Math.min(1,I*2.2)*.85*(CYM?.3:1)*fade,rim=Math.min(1,I*1.3)*coh*(.55+.45*back)*(o.rk||1)*fade;
+  const[ux,uy,I,col,coh]=lightVec(cx,cy,o.skip),w0=wallLight(cx,cy,z)[1]+Math.pow(Math.max(0,1-Math.hypot(LX-cx,LY-cy)/9.5),1.6)*.35,cold=o.cold?(o.cold===true?.6:o.cold)*Math.max(0,1-w0*4)*fade:0,back=Math.max(0,-uy),sil=o.flat?0:back*Math.min(1,I*2.2)*.85*(CYM?.3:1)*fade,rim=Math.min(1,I*1.3)*coh*(.55+.45*back)*(o.rk||1)*fade;
   if(cold<.02&&sil<.02&&rim<.04)return;if(o.seen===false||(o.seen!==true&&!sightClr(P.x,P.y,cx,cy)))return;
   // scratch pair per size bucket (32px steps): copying a buffer drawn earlier in the frame costs its whole size, so keep it close to the prop's
   x0=Math.floor(x0);y0=Math.floor(y0);const w=Math.ceil((wc+2)*dpr),h=Math.ceil((hc+2)*dpr),bk=(Math.ceil(w/32)*32)+'x'+(Math.ceil(h/32)*32);let RB=RIMB[bk];if(!RB){RB=RIMB[bk]={};for(const n of'ab'){const c=RB[n]=document.createElement('canvas');c.width=Math.ceil(w/32)*32;c.height=Math.ceil(h/32)*32;RB[n+'x']=c.getContext('2d')}}
@@ -4910,18 +4914,19 @@ function supDrawPiece(p,ox,oy){ox=ox??SX;oy=oy??SY;const u=Math.max(1,Math.round
       // only where the piece is: clip the warm light back to its pixels
       g.globalCompositeOperation='source-atop'}
     y1=ya}
+  if(p.form&&seen)p.form(g,ax,ay,u,ox,oy);
   {if(!p.mk){p.mk=document.createElement('canvas');p.mkx=p.mk.getContext('2d')}if(p.mk.width!==w||p.mk.height!==h){p.mk.width=w;p.mk.height=h}const m=p.mkx;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,w,h);m.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);const sv=g;
     const RM=(a,b,ww,hh,c)=>{m.fillStyle=c;m.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};m.imageSmoothingEnabled=false;art(m,RM);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(p.mk,0,0);g.globalCompositeOperation='source-over'}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.35)';if(!p.noSh)ctx.fillRect(Math.round(bx)+(p.bx[0]+1)*u,Math.round(by)-u,(p.bx[2]-p.bx[0]-2)*u,2*u);ctx.drawImage(p.cv,x0,y0,wc,hc);ctx.restore();
-  if(!p.noRim)rimLight(wx,wy,.5,x0,y0,wc,hc,()=>{ctx.imageSmoothingEnabled=false;art(ctx,(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))})},p.prop?{seen,cold:.35,rk:.3}:{seen});ctx.save();
+  if(!p.noRim)rimLight(wx,wy,.5,x0,y0,wc,hc,()=>{ctx.imageSmoothingEnabled=false;art(ctx,(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))})},p.prop?{seen,cold:.35,rk:.3}:{seen,skip:p.skip&&p.skip()});ctx.save();
   if(p.lamp&&seen){// the lantern's fire lights itself
     const lo=p.lampAt?[p.lampAt[0],p.lampAt[1]+21]:[0,0],lx=ax+lo[0]*u,ly=ay+lo[1]*u;
     const fl=.75+.25*Math.sin(t*7)+.1*Math.sin(t*23),Rc=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(lx+a*u,ly+b*u,ww*u,hh*u)};ctx.globalCompositeOperation='lighter';Rc(-2,-23,4,5,`rgba(255,120,40,${(.45*fl).toFixed(2)})`);Rc(-1,-22,2,3,`rgba(255,190,90,${(.85*fl).toFixed(2)})`);Rc(-1,-21+Math.round(Math.sin(t*13)),1,1,`rgba(255,245,200,${(.9*fl).toFixed(2)})`)}
   ctx.restore()}
 function drawSupplyRow(j){drawCartRow(j);if(CARTM||SUP_GONE)return;for(const p of SUPP)if(Math.floor(SY+p.ty)===j){wTarget(SX+p.tx,j);supDrawPiece(p)}}
-function nestBar(){const n=nests.filter(m=>NESTB(m)&&m.state==='active').sort((a,b)=>Math.hypot(a.fx-P.x,a.fy-P.y)-Math.hypot(b.fx-P.x,b.fy-P.y))[0];if(!n||Math.hypot(n.fx-P.x,n.fy-P.y)>20)return;/* the nest's life, along the bottom of the screen: pink for danger, the bar flashes while it grows back */ctx.save();const bw=Math.round(Math.min(VW*.5,440)),bh=10,bx=Math.round((VW-bw)/2),by=Math.round(VH-34),f=Math.max(0,n.hp/n.max),rg=t-(n.hitT||0)>NEST_EASE&&f<1;
+function nestBar(){const n=nests.filter(m=>NESTB(m)&&m.state==='active').sort((a,b)=>Math.hypot(a.fx-P.x,a.fy-P.y)-Math.hypot(b.fx-P.x,b.fy-P.y))[0];if(!n)return;/* the nest's life (shown wherever you are in the fight), along the bottom of the screen: pink for danger, the bar flashes while it grows back */ctx.save();const bw=Math.round(Math.min(VW*.5,440)),bh=10,bx=Math.round((VW-bw)/2),by=Math.round(VH-34),f=Math.max(0,n.hp/n.max),rg=t-(n.hitT||0)>NEST_EASE&&f<1;
       ctx.fillStyle='rgba(0,0,4,.75)';ctx.fillRect(bx-2,by-2,bw+4,bh+4);ctx.fillStyle='#3a1020';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=rg&&Math.sin(t*10)>0?'#ff7ab0':'#ff4a7a';ctx.fillRect(bx,by,Math.round(bw*f),bh);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(bx,by,Math.round(bw*f),Math.max(1,bh>>2));
-      for(const q of[.25,.5,.75]){ctx.fillStyle='rgba(0,0,4,.8)';ctx.fillRect(bx+Math.round(bw*q),by,1,bh)}ctx.font='bold 11px system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#ff9ac0';ctx.fillText('NEST',VW/2,by-5);ctx.restore()}
+      for(const q of[.25,.5,.75]){ctx.fillStyle='rgba(0,0,4,.8)';ctx.fillRect(bx+Math.round(bw*q),by,1,bh)}ctx.font='bold 11px system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#ff9ac0';ctx.fillText(rg?'':'NEST',VW/2,by-5);if(rg){/* it is growing back: say so, loud */const a=.6+.4*Math.abs(Math.sin(t*5));ctx.font='bold 13px system-ui,sans-serif';ctx.fillStyle=`rgba(255,122,176,${a.toFixed(2)})`;ctx.fillText('THE NEST IS REGROWING ▲',VW/2,by-6)}ctx.restore()}
 function drawSupplyFront(){drawCartFront();drawNestFront();if(CARTM||SUP_GONE)return;for(const p of SUPP){const wy=SY+p.ty;if(wy>P.y&&wy-P.y<2.2&&Math.abs(SX+p.tx-P.x)<1.4)supDrawPiece(p)}}
 // the sleeping bag lies flat on the floor, so it is drawn with the floor and lit by the floor's light
 function drawSupplyFloor(){if(CARTM||SUP_GONE)return;const u=Math.max(1,Math.round(TS/16)),ax=Math.round(X(SX+.35)),ay=Math.round(Y(SY+1.05)),bf=Math.max(0,1-warmAt(SX+.35,SY+1.05)*1.2)*.6,R=(a,b,w,h,c)=>{if(c[0]==='#'){const n=parseInt(c.slice(1),16),m=(v,t)=>Math.round(v+(t-v)*bf);c=`rgb(${m(n>>16,40)},${m((n>>8)&255,50)},${m(n&255,120)})`}ctx.fillStyle=c;ctx.fillRect(ax+a*u,ay+b*u,w*u,h*u)};
@@ -5361,7 +5366,7 @@ function drawCocoonPile(pl){cocShadow(pl.x,pl.y+.7,27,6,.4);const L=pl.items.sli
 function drawCocoonUp(x,y,f,lean,face,jit){cocShadow(x,y+.06,6,2,.35);const burnt=!face&&webT[Math.floor(x)+Math.floor(y-.05)*W]<=.05;COC_UP_P.d=R=>cocUpArt(R,jit||0,0,f,lean,face,burnt);supDrawPiece(COC_UP_P,x,y)}
 // the nest: a heaped mound of chewed paper, wax and chitin about three tiles wide and taller than you, with spires, dark mouths with eyes in them and silk
 // draped down its flanks. Drawn through supDrawPiece (wall light, cold cast, rim light) at its own row; flame chars it as its life goes, and it collapses to a husk.
-const NEST_P={tx:0,ty:0,noSh:1,coldK:.3,bx:[-72,-76,72,8],d:null},NEST_F={tx:0,ty:0,noSh:1,noRim:1,coldK:.3,bx:[-70,-46,70,16],d:null};
+const NEST_P={tx:0,ty:0,noSh:1,coldK:.3,bx:[-72,-76,72,8],d:null,skip:()=>NEST_P.n?[NEST_P.n.fx,NEST_P.n.fy]:null,form:(g,ax,ay,u,ox,oy)=>nestForm(g,ax,ay,u,ox,oy)},NEST_F={tx:0,ty:0,noSh:1,noRim:1,coldK:.3,bx:[-70,-46,70,16],d:null};
 // lumpy sacs heaped on one another (x, ground depth: minus is back, half-width, half-depth, height), drawn back to front
 const NEST_LOBES=[[-2,-21,11,7,22],[-15,-17,13,9,27],[11,-18,15,10,35],[-25,-9,11,8,17],[24,-10,11,8,21],[1,-11,16,11,31],[-11,-3,10,6,14],[13,-3,9,6,12],
   /* half-built lumps round the foot, the heap still spreading */[-34,-18,5,3,7],[28,-19,4,3,6],[-37,-5,6,4,7],[35,-3,5,3,6],[-29,3,3,2,4],[-3,5,4,2,4],[22,4,3,2,3],[41,-11,3,2,3]];
@@ -5407,9 +5412,17 @@ function nestArt(R,n,EY){const dead=n.state==='dead',f=dead?0:n.hp/n.max,act=n.s
   // embers in the cracks while flame is on it; a dead husk smoulders a while
   EY.L=L;EY.top=top;EY.bot=bot}
 // the moving bits over the cached nest: eyes blinking in its mouths, embers while flame is on it
-function nestLive(R,n,EY){const dead=n.state==='dead',act=n.state==='active',burn=!dead&&t-(n.hitT||-9)<.8;if(!dead){const ec=act?'#ff3a3a':'#a8202a';for(const[x,y,ph]of EY)if(Math.sin(t*(act?3:1.2)+ph)<.93)R(x,y,1,1,ec)}
+function nestLive(R,n,EY){const dead=n.state==='dead',act=n.state==='active',burn=!dead&&t-(n.hitT||-9)<.8;if(!dead){const ec=act?'#6dff4a':'#2f8a2a';/* green, like the bugs' */for(const[x,y,ph]of EY)if(Math.sin(t*(act?3:1.2)+ph)<.93)R(x,y,1,1,ec)}
   const L=EY.L,top=EY.top,bot=EY.bot;if(burn||(dead&&t-(n.clearT||0)<6))for(let q=0;q<14;q++){const o=L[Math.floor(Math.random()*L.length)],x=Math.floor(o.cx+rnd(-o.rx*.7,o.rx*.7)),tt=top(o,x);if(tt==null)continue;R(x,Math.floor(rnd(tt+2,bot(o,x)-1)),1,1,Math.random()<.5?'#ff8a2a':'#ffc050')}}
 // the nest and its floor are drawn once into small images (redrawn only when it changes state or its char moves on a step), then lit each frame
+/* the nest takes light sac by sac, so it reads as a heap of round sacs, not a flat cut-out: each sac turns its lit side to the light that reaches it (lightVec at the sac, the nest's own glow left out), warm on that side and falling to shadow on the far one. Same lights as everything else; it only adds the turn of the form */
+function nestForm(g,ax,ay,u,ox,oy){const n=NEST_P.n;if(!n)return;const hk=n.state==='dead'?.32:1,sk=[n.fx,n.fy];
+  for(const[cx,cz,rx,rz,h0]of NEST_LOBES.slice().sort((a,b)=>a[1]-b[1])){const h=h0*hk;if(h<6)continue;const wx=ox+cx/16,wy=oy+cz/16,[lx,ly,I,col,coh]=lightVec(wx,wy,sk);if(I<.05)continue;
+    const sx=ax+cx*u,sy=ay+(cz-h*.5)*u,RX=rx*u,RY=(rz+h*.5)*u,R0=Math.max(RX,RY),k=Math.min(1,I*1.1)*(.5+.5*coh),hx=sx+lx*RX*.55,hy=sy+(ly*.6-.25)*RY*.6;
+    g.save();g.beginPath();g.ellipse(sx,sy,RX,RY,0,0,6.283);g.clip();
+    g.globalCompositeOperation='source-atop';let gr=g.createRadialGradient(sx-lx*RX*.6,sy-(ly*.6-.25)*RY*.6,0,sx-lx*RX*.6,sy-(ly*.6-.25)*RY*.6,R0*1.3);gr.addColorStop(0,`rgba(0,1,6,${(.5*k).toFixed(3)})`);gr.addColorStop(1,'rgba(0,1,6,0)');g.fillStyle=gr;g.fillRect(sx-R0*2,sy-R0*2,R0*4,R0*4);
+    g.globalCompositeOperation='lighter';gr=g.createRadialGradient(hx,hy,0,hx,hy,R0*1.05);gr.addColorStop(0,`rgba(${col},${(.28*k).toFixed(3)})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(sx-R0*2,sy-R0*2,R0*4,R0*4);g.restore()}
+  g.globalCompositeOperation='source-atop'}
 function nestCache(n,P0,F){const key=n.state+'|'+(n.state==='dead'?0:Math.round((1-n.hp/n.max)*20))+(F?'f':'');const C=F?(n._fl=n._fl||{}):(n._ar=n._ar||{});
   if(C.key!==key){C.key=key;const bx=P0.bx,w=bx[2]-bx[0]+3,h=bx[3]-bx[1]+3;if(!C.cv){C.cv=document.createElement('canvas');C.cv.width=w;C.cv.height=h;C.g=C.cv.getContext('2d')}const g=C.g;g.clearRect(0,0,w,h);
     const R=(a,b,ww,hh,c)=>{g.fillStyle=c;g.fillRect(a-bx[0]+1,b-bx[1]+1,ww,hh)};C.ey=[];if(F)nestFloor(R,n);else nestArt(R,n,C.ey)}
@@ -5430,8 +5443,8 @@ function nestFloor(R,n){const dead=n.state==='dead',hsh=(x,y)=>((x*73856093^y*19
     else if(it===4){R(x,y,1,1,'#6e6656')}
     else{R(x,y,3,1,'#3e3128');R(x+1,y-1,1,1,'#3e3128')}}}
 // you behind a nest: it is drawn again over you, a little see-through so you can still find yourself
-function drawNestFront(){nestFR++;if(P.grabbed||P.fly)return;for(const n of nests){if(!NESTB(n))continue;const fy=n.ty+1;if(!(fy>P.y&&fy-P.y<4.6&&Math.abs(n.fx-P.x)<3.2))continue;ctx.save();ctx.globalAlpha=.5;nestCache(n,NEST_P);supDrawPiece(NEST_P,n.fx,fy);ctx.restore()}}
-let nestFR=0;function drawNestRow(j){for(const n of nests){if(!NESTB(n)||j<n.ty-3||j>n.ty)continue;if(Math.abs(n.fx-camX)>VW/TS/2+6)continue;if(n._fF!==nestFR){n._fF=nestFR;nestCache(n,NEST_F,1);supDrawPiece(NEST_F,n.fx,n.ty+1)}if(n.ty!==j)continue;cocShadow(n.fx,n.ty+.3,40,14,.5);nestCache(n,NEST_P);supDrawPiece(NEST_P,n.fx,n.ty+1)}}
+function drawNestFront(){nestFR++;if(P.grabbed||P.fly)return;for(const n of nests){if(!NESTB(n))continue;const fy=n.ty+1;if(!(fy>P.y&&fy-P.y<4.6&&Math.abs(n.fx-P.x)<3.2))continue;ctx.save();ctx.globalAlpha=.5;nestCache(n,NEST_P);NEST_P.n=n;supDrawPiece(NEST_P,n.fx,fy);ctx.restore()}}
+let nestFR=0;function drawNestRow(j){for(const n of nests){if(!NESTB(n)||j<n.ty-3||j>n.ty)continue;if(Math.abs(n.fx-camX)>VW/TS/2+6)continue;if(n._fF!==nestFR){n._fF=nestFR;nestCache(n,NEST_F,1);supDrawPiece(NEST_F,n.fx,n.ty+1)}if(n.ty!==j)continue;cocShadow(n.fx,n.ty+.3,40,14,.5);nestCache(n,NEST_P);NEST_P.n=n;supDrawPiece(NEST_P,n.fx,n.ty+1)}}
 function drawCocoonRow(j,i0,i1){const rw=b=>Math.floor(b.y-.05)===j;drawBones((x,y,m)=>x>i0-m&&x<i1+1+m,true,b=>b.coc&&rw(b));
   if(COCR)for(const w in COCR){const c=COCR[w];for(const pl of c.piles||[])if(pl.y===j&&pl.x>i0-4&&pl.x<i1+5)drawCocoonPile(pl);for(const q of c.ups||[])if(Math.floor(q.y-.05)===j&&q.x>i0-2&&q.x<i1+3)drawCocoonUp(q.x,q.y,q.f,q.l,0)}
   if(P.cocoon&&state==='play'&&rw(P)){const s2=Math.sin(t*3+P.cocoon.ph),jt=s2>.6?Math.round(Math.sin(t*28+P.cocoon.ph)):0;drawCocoonUp(P.x,P.y+3/16,1,0,2,jt)}}
