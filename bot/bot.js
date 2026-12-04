@@ -354,7 +354,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   const B=bugs(),act=E.nests.filter(n=>n.state==='active'),hpF=P.hp/P.max;
   if(act[0]!==st.lastAct){if(act[0])log(`zone woke (${act[0].key}${act[0].isQueen?', big one':''})`);st.lastAct=act[0]}
   // the hawk is calling (thieves going for the cart, or a swarm round it), or it's been alone too long: drop the fight (or a rainbow chase) and go back
-  if(CM()&&E.CART.state==='ok'&&!E.ev('SWARMM()')&&!(E.BOSSM||(E.BF&&E.BF.sealed))){const v=cartDefend();if(v)return want(v)}
+  if(E.ev('THIEVES')&&CM()&&E.CART.state==='ok'&&!E.ev('SWARMM()')&&!(E.BOSSM||(E.BF&&E.BF.sealed))){const v=cartDefend();if(v)return want(v)}
   if(E.KS&&E.KS.top!==(st.ksTop||0)){if(E.KS.top>(st.ksTop||0))log(`streak step ${E.KS.top} (${Math.floor(E.KS.n)} kills)`);st.ksTop=E.KS.top}
   // streak mods: three float up mid-fight; take the nearest (any is fine)
   {const md=E.drops.filter(d=>d.kind==='mod'&&d.life>0&&(d.rise||0)>=1&&D(d.x,d.y,P.x,P.y)<14&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
@@ -368,7 +368,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   const broke=P.fuel<(act.length?6:30)||(P.armor<=0&&hpF<(act.length?.45:.75))||(!act.length&&E.charges<2&&P.fuel<70);
   // boss test: the hall is shut, there's no going back to restock
   // the swarm room has no supply to go back to (fuel never runs out there): never retreat to its empty corner
-  if(E.BOSSM||(E.BF&&E.BF.sealed)||E.ev('SWR')){st.retreat=false}else if(broke&&!st.retreat){st.retreat=true;st.supT=null;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
+  if(E.BOSSM||(E.BF&&E.BF.sealed)||E.ev('SWR')||E.ev('(()=>{const w=swarmAt();return !!(w&&NESTB(w.n))})()')){st.retreat=false}/* sealed in a nest room: no way out, fight it out */else if(broke&&!st.retreat){st.retreat=true;st.supT=null;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
   if(st.retreat&&CM()&&E.CART.state==='busted'){const v=rebuild();if(v)return want(v)}
   if(st.retreat){const full=P.fuel>=99&&P.armor>=P.amax-.01;if(full){st.retreat=false;st.supT=null;log(atSup()?'refilled':'already full: carrying on')}else{st.mode='supply';
       if(st.supT==null)st.supT=E.t;if(E.t-st.supT>20&&CM()&&cartOK()){const sx=cartStand();if(sx){(st.standBad||(st.standBad={}))[sx[0].toFixed(1)+','+sx[1].toFixed(1)]=E.t;log(`refill: not at the cart after 20 s, stand (${sx[0].toFixed(1)},${sx[1].toFixed(1)}) from (${P.x.toFixed(1)},${P.y.toFixed(1)}): trying another`)}st.supT=E.t}
