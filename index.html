@@ -910,9 +910,11 @@ function fitLayout(L){const moves=[];L.map=(x,y)=>{for(const m of moves)[x,y]=m(
   // nest rooms (design bible: Nest rooms) get room for the swarm: each grows by GROW [dx,dy], by a stretch (pushing the castle apart) or, where the
   // ground beyond a wall is empty, by moving that wall out (EDGE: [side,k]; any outer door on it goes with it)
   for(const[id,dx,dy]of L.grow||[]){const ri=L.rooms.findIndex(R=>R[0]===id);if(ri<0)continue;
-    for(const[ax,k0]of[[0,dx],[1,dy]]){if(!k0)continue;const r=L.rooms[ri][7][0];let done=null;
-      for(const s of[1,-1])for(let c=(ax?r[1]:r[0])+2;c<(ax?r[1]+r[3]:r[0]+r[2])-1;c++){const t=tryStretch(L,ri,ax,c,s,k0);if(t&&(!done||t.moved<done.moved))done=t}
-      if(!done){L.notes.push(`${id}: can't grow ${ax?'south':'east'} by ${k0}`);continue}done.apply();moves.push(done.map);L.notes.push(`${id}: grown ${k0} ${ax?'tall':'wide'}`)}}
+    for(const[ax,kk]of[[0,dx],[1,dy]]){if(!kk)continue;const r=L.rooms[ri][7][0];let done=null;
+      const hits=L2=>{let n=0;const rs=[];L2.rooms.forEach((R,j)=>{for(const q of R[7])rs.push([j,q])});for(let a=0;a<rs.length;a++)for(let b=a+1;b<rs.length;b++){const[ja,p]=rs[a],[jb,q]=rs[b];if(ja!==jb&&p[0]<=q[0]+q[2]&&q[0]<=p[0]+p[2]&&p[1]<=q[1]+q[3]&&q[1]<=p[1]+p[3])n++/* touching counts: rooms need a wall between */}return n},h0=hits(L);
+      /* a stretch must not grow the room into another (the kitchen once swallowed the west tower's corner) */
+      let k0=kk;for(;k0>=3&&!done;k0--)for(const s of[1,-1])for(let c=(ax?r[1]:r[0])+2;c<(ax?r[1]+r[3]:r[0]+r[2])-1;c++){const t=tryStretch(L,ri,ax,c,s,k0);if(!t||done&&t.moved>=done.moved)continue;const L2=structuredClone({...L,map:null,notes:null}),t2=tryStretch(L2,ri,ax,c,s,k0);t2.apply();if(hits(L2)>h0)continue;done=t}
+      if(!done){L.notes.push(`${id}: can't grow ${ax?'tall':'wide'}`);continue}done.apply();moves.push(done.map);L.notes.push(`${id}: grown ${k0+1} ${ax?'tall':'wide'}`)}}
   for(const[id,side,k]of L.edge||[]){const R=L.rooms.find(R=>R[0]===id);if(!R)continue;const r=R[7][0],x0=r[0],y0=r[1],x1=r[0]+r[2],y1=r[1]+r[3];
     const onW=(x,y)=>side==='N'?y<y0&&x>=x0-1&&x<=x1:side==='S'?y>=y1&&x>=x0-1&&x<=x1:side==='W'?x<x0&&y>=y0-1&&y<=y1:x>=x1&&y>=y0-1&&y<=y1,
       dv=side==='N'?[0,-k]:side==='S'?[0,k]:side==='W'?[-k,0]:[k,0],m=(x,y)=>onW(x,y)&&Math.abs(side==='N'||side==='S'?y-(side==='N'?y0:y1):x-(side==='W'?x0:x1))<=1?[x+dv[0],y+dv[1]]:[x,y];
@@ -964,7 +966,7 @@ function tryStretch(L,hi,ax,c,s,k){// ax 0: cut is the vertical line x=c, 1: hor
 const L1MAIN={
  W:152,H:150,start:[82.5,138.3],supply:[66.5,136.5],
  // the nest-room candidates grow for the swarm: [id, wider, taller] by a stretch; [id, side, tiles] a wall moved out into empty ground
- grow:[['guard',10,10],['nave',0,10],['kitchen',0,12]],edge:[['servants','N',14],['servants','W',3]],
+ grow:[['guard',10,10],['nave',0,10],['kitchen',10,12]],edge:[['servants','N',14],['servants','W',3]],
  // id, name, kind (hall|room), wall grade, role (for the fill later), wing, rot ring (0 none .. 3 heart), rects [x,y,w,h]
  rooms:[
   // the set piece, mirrored about x=82: entrance hall, its two halls and tower rooms; the great hall behind; the garden lobby and vestibule on the same axis
@@ -1568,7 +1570,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    kit('barracks',(x,y,w,h)=>{for(let by=y+1;by<y+h-2;by+=3){block(x+1,by,1,2,FT.BED,2);block(x+w-2,by,1,2,FT.BED,2)}Rg('barracks',x+4,y+3);C('barracks',x+4,y+h-5,3,3,FT.HEAP,2);Rg('barracks',x+4,y+8)});
    if(CYM)gardenLayout(L1R);else gard=null;
    /* nests: three of the four rooms that can hold one, picked now so no column stands in a nest's clearing */
-   NESTR=SWR?['arena']:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:NEST_CLEAR})}
+   NESTR=SWR?['arena']:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:Math.max(NEST_CLEAR,Math.min(rw,rh)/2-3)/* furniture goes back to the walls: the floor is the swarm's */})}
    if(!SWR)placeSupports(L1R,room,[[SCX,SCY],[L1SX,L1SY]]);
    if(gard)gardenProps();
    // the boss hall's four columns stand in the table lines (laid with the furniture); the middle chandeliers' ropes come down the west pair
@@ -3255,14 +3257,14 @@ const CM_FIG=['ext','cart','gun'],CM_NAME={ext:'The exterminator',cart:'The cart
 const FIG_W=40,FIG_H=56,FIG_I='#464b5c',FIG_IL='#6e7488',FIG_ID='#24272f';
 // placeholder art, one entry per figure and per tier (swap an entry to restyle it). R(x,y,w,h,colour) in art px on a 40x56 box, feet on the bottom row; u = the
 // upgrades to show ({armor,mask,cart,reach,width,dmg,bank,bombs}). Colours in FIG_EMIT give off their own light and stay bright in the dark.
-const FIG_EMIT=new Set(['#e0a060','#ffd890','#fff0c0','#5ff0c8','#e0a050']);
+const FIG_EMIT=new Set(['#e0a060','#ffd890','#fff0c0','#ffe14a','#e0a050']);
 const FIG_SZ={ext:[56,56,16],cart:[56,58,26]};
 const FIG_DK={cart:2.4};// the cart's grey iron is darker than his cloak: lifted so its wheel, plates and boards read as they do in play// [w,h,centre x] for a figure whose box isn't FIG_W x FIG_H
 const FIG_ART={
   // the exterminator: his in-game front view (drawPlayer, facing us, at rest) drawn at two figure px per art px; the box is wider than the others for the gun,
   // FIG_SZ.ext[2] is where his centre line sits. Same colours, same upgrades as in play (I shoulder plates, II breastplate, III tassets, the mask's filter).
   ext:{base:(R0,u)=>{const OX=16,OY=54,R=(x,y,w,h,c)=>R0(OX+Math.round(x)*2,OY+Math.round(y)*2,w*2,h*2,c),
-      C={b:'#56685c',d:'#323f38',l:'#8a9c90',band:'#94783e',rv:'#c8a868',tank:'#8a5636',tankD:'#5a3420',tankL:'#c07a4a',port:'#0c1210',glow:'#5ff0c8',pipe:'#5a3a2a',pipeL:'#9a6a4a'},
+      C={b:'#56685c',d:'#323f38',l:'#8a9c90',band:'#94783e',rv:'#c8a868',tank:'#8a5636',tankD:'#5a3420',tankL:'#c07a4a',port:'#0c1210',glow:'#ffe14a',pipe:'#5a3a2a',pipeL:'#9a6a4a'},
       MK='#6c6c7a',MKL='#a4a4b2',DK='#06080a',I='#464b5c',IL='#6e7488',ID='#24272f',GL='#6a4a30',GLL='#9a7048',fy=0,by=-2,top=by-14,rows=10,hy=by-25,
       // a stroke in figure px (half an art px), butt ends, like the game's canvas lines
       line=(x0,y0,x1,y1,w,c)=>{const ax=OX+x0*2,ay=OY+y0*2,bx=OX+x1*2,by2=OY+y1*2,dx=bx-ax,dy=by2-ay,L=Math.hypot(dx,dy),hw=w;
@@ -4530,7 +4532,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHE
     const f8=moving?Math.floor(P.walkPh*8)%8:0;
     // Link-style tables: foot lifts alternate, body bobs up on passing frames, arms swing opposite the legs
     const pose=P.pose||'carry',FIRE=pose==='fire',LIFT=[0,1,2,1,0,0,0,0],lf=moving&&!FIRE?LIFT[f8]:0,rf=moving&&!FIRE?LIFT[(f8+4)%8]:0,bob=FIRE?u:moving&&(f8===0||f8===4)?u:0,arm=moving&&pose==='carry'?[0,1,1,1,0,-1,-1,-1][f8]:0,scis=FIRE?3:moving?[2,1,0,-1,-2,-1,0,1][f8]:0,spread=FIRE?u*2:0,hop=P.hop>0?-Math.sin(P.hop/.3*Math.PI)*u*5:0;
-    const fl=P.inv>.7,W0=fl?'#fff':null,C={b:W0||'#56685c',d:W0||'#323f38',l:W0||'#8a9c90',band:W0||'#94783e',rv:'#c8a868',tank:'#8a5636',tankD:'#5a3420',tankL:'#c07a4a',port:'#0c1210',glow:'#5ff0c8',pipe:'#5a3a2a',pipeL:'#9a6a4a',ck:W0||'#4a1a20',ckD:W0||'#2e0e14',ckL:W0||'#6e2a2e'};
+    const fl=P.inv>.7,W0=fl?'#fff':null,C={b:W0||'#56685c',d:W0||'#323f38',l:W0||'#8a9c90',band:W0||'#94783e',rv:'#c8a868',tank:'#8a5636',tankD:'#5a3420',tankL:'#c07a4a',port:'#0c1210',glow:'#ffe14a',pipe:'#5a3a2a',pipeL:'#9a6a4a',ck:W0||'#4a1a20',ckD:W0||'#2e0e14',ckL:W0||'#6e2a2e'};
     const px=Math.round(X(P.x)),fy=Math.round(Y(P.y)+u*6)+hop,by=fy+bob-u*2;
     // his floor shadow is drawn under him by drawPlayerLit, not into the sprite (the rim light would outline it)
     // the gun is always held like a rifle, out and ready: at rest it points the way he faces at a low-ready tilt; firing, it follows the aim
@@ -4770,7 +4772,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
     // the gas mask stays readable from the front: its plate faces the torch and catches a little of it, and the glass eyes glow on their own (not shaded)
     if(P._mask&&!(P.inv>0&&Math.floor(t*20)%2)){const{u,hy,px,q}=P._mask,y0=hy-lift,M=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round((x-ox)*dpr)/dpr+ox,Math.round((y+lift-oy)*dpr)/dpr+oy-lift,w,h)},/* on the sprite's own pixel grid; turned (q), mirrored to face the way he does */G=(a,y,w,h,c)=>M(q<0?px-(a+w)*u:px+a*u,y0+y*u,w*u,h*u,c),T=q?1:0;
       ctx.globalCompositeOperation='lighter';G(-3+T*2,7,6-T,2,'rgba(230,200,170,.2)');G(T?2:-2,T?9:10,4,2,'rgba(255,190,140,.14)');ctx.globalCompositeOperation='source-over';/* the hood's brim shades the top of the mask: deep under the brim, easing off down the plate */G(-3+T*2,5,6-T,1,'rgba(3,4,10,.62)');G(-3+T*2,6,6-T,1,'rgba(3,4,10,.35)');G(-3+T*2,7,1,2,'rgba(3,4,10,.3)');G(2+T,7,1,2,'rgba(3,4,10,.3)');ctx.globalCompositeOperation='lighter';
-      if(T){G(-1,6,1,1,'#5ff0c8');G(0,7,1,1,'rgba(95,240,200,.35)');G(3,6,1,1,'rgba(95,240,200,.5)')}else for(const a of[-3,0]){G(a,6,1,1,'#5ff0c8');G(a+1,7,1,1,'rgba(95,240,200,.35)')}ctx.globalCompositeOperation='source-over'}
+      if(T){G(-1,6,1,1,'#ffe14a');G(0,7,1,1,'rgba(255,225,74,.35)');G(3,6,1,1,'rgba(255,225,74,.5)')}else for(const a of[-3,0]){G(a,6,1,1,'#ffe14a');G(a+1,7,1,1,'rgba(255,225,74,.35)')}ctx.globalCompositeOperation='source-over'}
     // the pilot flame at the nozzle: a live flame (the fire sprites), drawn after his shading so it stays bright; it leans back as he moves
     if(P._pilot&&!(FJ.on>0)&&!(STUDIO&&!STUDIO.torch)){const[fx,fy]=P._pilot,u=Math.max(1,Math.round(TS/16));torchFire(fx,fy-u*.5-lift,Math.abs(P.vx)>.6?-Math.sign(P.vx):0)}// the torch goes out of sight only while the stream is being fired, and is back the moment firing stops
     if(P.dieA!=null&&P.dieA>.3)drawDeathPile(X(P.x),Y(P.y)+Math.max(1,Math.round(TS/16))*6-lift,P.dieA-.3);
@@ -5397,7 +5399,7 @@ function drawCocoon(cx,cy,u,fx,alive,ph){const P2=(a,c,w,h,col)=>{ctx.fillStyle=
   if(alive){const s=Math.sin(t*3+ph),j=s>.6?Math.round(Math.sin(t*28+ph)):0;cx+=j*u}
   for(const[r,a,w]of COC_ROWS){P2(a-3,r,w,1,'#8e8a84');P2(a-3,r,1,1,'#aaa59c');P2(a-4+w,r,1,1,'#5c5966')}
   for(const[r,a,w]of COC_ROWS)if((r+20)%4===0)P2(a-3,r,w,1,'#6e6a6c');else if((r+20)%4===1)P2(a-2,r,Math.max(1,w-3),1,'#7c7876');
-  if(alive===2){/* the exterminator inside: the hood and the mask's plate showing through the silk, its glass eyes */P2(-2,-23,5,1,'#141626');P2(-2,-22,5,3,'#2a2e40');P2(-2,-22,1,3,'#1c1f2e');P2(-1,-21,1,1,'#5ff0c8');P2(1,-21,1,1,'#5ff0c8');P2(-1,-19,3,1,'#1a1c28');P2(-3,-21,1,3,'#8e8a84');P2(3,-21,1,3,'#8e8a84')}
+  if(alive===2){/* the exterminator inside: the hood and the mask's plate showing through the silk, its glass eyes */P2(-2,-23,5,1,'#141626');P2(-2,-22,5,3,'#2a2e40');P2(-2,-22,1,3,'#1c1f2e');P2(-1,-21,1,1,'#ffe14a');P2(1,-21,1,1,'#ffe14a');P2(-1,-19,3,1,'#1a1c28');P2(-3,-21,1,3,'#8e8a84');P2(3,-21,1,3,'#8e8a84')}
   else if(alive){P2(-2,-23,5,1,'#4a3020');P2(-2,-22,5,3,'#d8a888');P2(-2,-22,1,3,'#b88868');P2(-1,-21,1,1,'#241812');P2(1,-21,1,1,'#241812');P2(-1,-19,3,1,'#9a6a58');P2(-3,-21,1,3,'#8e8a84');P2(3,-21,1,3,'#8e8a84')}
   else{P2(-1,-21,2,1,'#3a3846');P2(1,-21,1,1,'#3a3846');P2(-1,-20,3,1,'#4a4652');P2(0,-19,1,1,'#3a3846')}}
 // the cocoon rooms' dead stand against the walls: drawn in the wall pass at their own row (depth rule), so the wall behind goes under them; you too, while wrapped
@@ -5410,7 +5412,7 @@ function cocUpArt(R,cx,cy,f,lean,face,burnt){const P2=(a,c,w,h,col)=>R(cx+(f>0?a
   if(burnt){for(const[r,a,w]of COC_ROWS)if(r>-17)P2(a-3,r,w,1,r%3?'#221c26':'#2a2430');P2(-1,-16,4,3,'#767b93');P2(-1,-16,4,1,'#a2a7bf');P2(0,-15,1,1,'#2c2f42');P2(2,-15,1,1,'#2c2f42');P2(-3,-6,2,1,'#767b93');P2(2,-9,1,5,'#767b93');P2(-1,-11,3,1,'#767b93');return}
   for(const[r,a,w]of COC_ROWS){P2(a-3,r,w,1,'#8e8a84');P2(a-3,r,1,1,'#aaa59c');P2(a-4+w,r,1,1,'#5c5966')}
   for(const[r,a,w]of COC_ROWS)if((r+20)%4===0)P2(a-3,r,w,1,'#6e6a6c');else if((r+20)%4===1)P2(a-2,r,Math.max(1,w-3),1,'#7c7876');
-  if(face===2){P2(-2,-23,5,1,'#141626');P2(-2,-22,5,3,'#2a2e40');P2(-2,-22,1,3,'#1c1f2e');P2(-1,-21,1,1,'#5ff0c8');P2(1,-21,1,1,'#5ff0c8');P2(-1,-19,3,1,'#1a1c28');P2(-3,-21,1,3,'#8e8a84');P2(3,-21,1,3,'#8e8a84')}
+  if(face===2){P2(-2,-23,5,1,'#141626');P2(-2,-22,5,3,'#2a2e40');P2(-2,-22,1,3,'#1c1f2e');P2(-1,-21,1,1,'#ffe14a');P2(1,-21,1,1,'#ffe14a');P2(-1,-19,3,1,'#1a1c28');P2(-3,-21,1,3,'#8e8a84');P2(3,-21,1,3,'#8e8a84')}
   else{P2(-1,-21,2,1,'#3a3846');P2(1,-21,1,1,'#3a3846');P2(-1,-20,3,1,'#4a4652');P2(0,-19,1,1,'#3a3846')}}
 function cocLieArt(R,cx,cy,f,sl,burnt){const P2=(a,c,w,h,col)=>R(cx+(f>0?a:-a-w),cy+c,w,h,col);
   for(const[r,a,w]of COC_ROWS){const x=r+13,h=Math.max(2,Math.round(w*.72)),y=-h+Math.round(x*(sl||0));
