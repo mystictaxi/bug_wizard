@@ -17,6 +17,11 @@
 - Bot source lives in `bot/bot.js`; always re-embed with `bot/embed.py` after changing it.
 - The design bible (tone, systems, bestiary, backlog) is the BUG WIZARD Design Bible doc. Tone rule: no relief/celebration moments.
 - The owner prefers brief replies.
+- **Auto-push rule (standing permission from the owner):** when a task is done and tests out OK (`node --check`, bot run for
+  gameplay, screenshots for visuals), commit and push straight to `main` (as well as the session branch) without asking.
+  Don't push if anything fails; say what failed instead. **Every push to main:** republish `index.html` to the game artifact
+  "Bug Wizard" (slug `dad93dfe-b15f-4b90-bc5d-e4849e2d3760`, https://claude.ai/artifact/U2Qwcmx2ggKgnEnJVDDgP9; never a new
+  artifact) and give the owner the game link in the reply.
 - Columns/supports: always placed by `placeSupports` (any builder, any room); follow the rules in the design bible's "Columns and supports" section (square footprints, sized to the room, centred on the room/fireplace axis or their wall gap, never overlapping in 3/4, lit per light, faded tops ; broken columns are off: `BROKEN_COLS=0`).
 - **Wall rhythm rule (every wall piece: windows, decor, pilasters):** lay a wall's pieces out against each other, never one at a time. Pilasters are
   centred on the run of wall itself (corner/doorway to corner/doorway), then the windows/decor in each stretch get the same gap between every
