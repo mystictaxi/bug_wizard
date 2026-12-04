@@ -2950,18 +2950,20 @@ function recoverSiphons(n){let got=0;siphons=siphons.filter(sp=>{if(Math.hypot(s
 // ---------- beetle ----------
 function lineClear(b,dx,dy,tx,ty){let x=b.tx+dx,y=b.ty+dy;while(!(x===tx&&y===ty)){if(isSolid(x,y)||onCent(x,y))return false;x+=dx;y+=dy}return true}
 function plan(b){const T=target(),ptx=tileX(T.x),pty=tileY(T.y),dx=ptx-b.tx,dy=pty-b.ty;
-  if(dx===0&&Math.abs(dy)>=2&&Math.abs(dy)<CHARGE_TILES&&lineClear(b,0,Math.sign(dy),ptx,pty))return{aim:true,dx:0,dy:Math.sign(dy)};
-  if(dy===0&&Math.abs(dx)>=2&&Math.abs(dx)<CHARGE_TILES&&lineClear(b,Math.sign(dx),0,ptx,pty))return{aim:true,dx:Math.sign(dx),dy:0};
+  if(dx===0&&Math.abs(dy)>=2&&Math.abs(dy)<chargeN(b)&&lineClear(b,0,Math.sign(dy),ptx,pty))return{aim:true,dx:0,dy:Math.sign(dy)};
+  if(dy===0&&Math.abs(dx)>=2&&Math.abs(dx)<chargeN(b)&&lineClear(b,Math.sign(dx),0,ptx,pty))return{aim:true,dx:Math.sign(dx),dy:0};
   const f=bait?fieldB:fieldP,close=Math.abs(dx)+Math.abs(dy)<2;let best=null,bs=1e9;
   for(const[a,c]of DIRS){const x=b.tx+a,y=b.ty+c;if(isSolid(x,y)||onCent(x,y))continue;const sc=close?-(Math.abs(ptx-x)+Math.abs(pty-y)):f[x+y*W]-((x===ptx||y===pty)?.6:0);if(sc<bs){bs=sc;best={tx:x,ty:y}}}
   return{aim:false,tx:best?best.tx:b.tx,ty:best?best.ty:b.ty}}
 const CHARGE_TILES=8,AIM_T=1.2,REST_T=1.4;
+/* the nest's rhino beetle (mini boss) hunts on its own clock, not the drum: a step every MINI_STEP s, a short wind-up, longer and faster charges, quick to go again */
+const MINI_STEP=.25,MINI_AIM=.8,MINI_REST=1,MINI_CHARGE=11,MINI_V=19,chargeN=b=>b&&b.mini?MINI_CHARGE:CHARGE_TILES;
 function chargeBand(b,dx,dy,a){const L=lane(b,dx,dy);if(!L.length)return;const[i0,j0]=L[0],[i1,j1]=L[L.length-1],x0=Math.min(i0,i1),y0=Math.min(j0,j1),w=Math.abs(i1-i0)+1,h=Math.abs(j1-j0)+1,m=TS*.14,n=L.length,u=Math.max(1,Math.round(TS/16));
   // ordered dither: solid along the run, thinning out across the last tile it will reach and toward the long edges
   const rx=X(x0)+m,ry=Y(y0)+m,rw=w*TS-2*m,rh=h*TS-2*m,hz=Math.abs(dx)>=Math.abs(dy),ln=hz?rw:rh,wd=hz?rh:rw,f0=(n-1)/n,ew=wd*.32;ctx.fillStyle=`rgba(255,90,74,${Math.min(1,a*1.25).toFixed(3)})`;
   const gx0=Math.floor(rx/u),gy0=Math.floor(ry/u),gx1=Math.ceil((rx+rw)/u),gy1=Math.ceil((ry+rh)/u);
   for(let gy=gy0;gy<gy1;gy++)for(let gx=gx0;gx<gx1;gx++){const px=gx*u+u/2-rx,py=gy*u+u/2-ry;let al=hz?px:py,ac=hz?py:px;if((hz?dx:dy)<0)al=ln-al;const tt=al/ln,fa=tt<f0?1:Math.max(0,1-(tt-f0)*n),fe=Math.min(1,Math.min(ac,wd-ac)/ew),d=fa*fe;if(d<=0)continue;if(BAY[(((gx%4)+4)%4)+(((gy%4)+4)%4)*4]+.5>=d*16)continue;ctx.fillRect(gx*u,gy*u,u,u)}}
-function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&L.length<CHARGE_TILES){L.push([x,y]);x+=dx;y+=dy}return L}
+function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&L.length<chargeN(b)){L.push([x,y]);x+=dx;y+=dy}return L}
 
 // ---------- centipede ----------
 let barC=[],recruitT=0;const ZONE_HUSH=60,ZONE_WAVES=5,BREW=3.5,WAKE_R=3.4,key=(x,y)=>x+y*128,SEGR=.95,SPACE=1.5,CENT_START=12,ZONE_R=7;
@@ -3016,8 +3018,9 @@ function drawSwordFx(){if(P.swordT>0){const p=1-P.swordT/.24,a0=P.swA-(P.swSweep
 function recoil(c){if(BC(c))return;if(c.recoil<=0)txt(c.segs[0].x,c.segs[0].y-1.2,'RECOILS','#ffffff',15);c.recoil=3.6;c.trapped=false;c.region=null}
 
 function onBeat(){pulse=1;
-  for(const b of beetles){
-    if(b.state==='walk'){const p=plan(b);if(p.aim){b.state='aim';b.dx=p.dx;b.dy=p.dy;b.aimT=AIM_T;b.face=Math.atan2(p.dy,p.dx)}else if(!onCent(p.tx,p.ty)){if(p.tx!==b.tx||p.ty!==b.ty)b.face=Math.atan2(p.ty-b.ty,p.tx-b.tx);b.tx=p.tx;b.ty=p.ty}}
+  for(const b of beetles)if(!b.mini)beetleStep(b)}
+function beetleStep(b){{
+    if(b.state==='walk'){const p=plan(b);if(p.aim){b.state='aim';b.dx=p.dx;b.dy=p.dy;b.aimT=b.mini?MINI_AIM:AIM_T;b.face=Math.atan2(p.dy,p.dx)}else if(!onCent(p.tx,p.ty)){if(p.tx!==b.tx||p.ty!==b.ty)b.face=Math.atan2(p.ty-b.ty,p.tx-b.tx);b.tx=p.tx;b.ty=p.ty}}
     else if(b.state==='stun'){b.cnt--;if(b.cnt<=0){b.state='walk';b.tx=tileX(b.x);b.ty=tileY(b.y)}}}}
 
 // ---------- the cart (#cart): your supplies ride in a handcart you push. Bank loot, buy upgrades, build bombs, refill at it ----------
@@ -3435,19 +3438,21 @@ const RAMP_=0;
 // ===== zone arc (design bible: Infestation zones): each zone opens in a messy flood of every kind of bug, then the swarm
 // forms up wave by wave (loose clumps and ragged lines, then rings, spirals and pulses) until the last part is a dance on the drum:
 // gaps to slip into, rhythmic lunges. Formation bugs hold still for a beat where they come up, so the shape reads before it moves.
+/* a nest's waves: each one the drum is faster, the bugs quicker and more of them (millipedes, mostly) */
+const NEST_PER=[.6,.5,.4,.31],NEST_SPD=[1,1.15,1.32,1.55],NEST_CNT=[1,1.15,1.35,1.6],nestK=(n,T)=>n&&n.arc&&NESTB(n)?T[Math.min(3,n.arc.ph)]:1;
 const ARC_PER=[.75,.66,.6,.5],ARC_WANT=[1,.5,.25,.12],ARC_NAME=['','THEY ARE FORMING UP','THE SWARM HOLDS ITS SHAPE','FINAL SWARM'];
 function arcInit(n,z){const L=[36,36,44+6*z,36+6*z];n.arc={z,L,st:[0,L[0],L[0]+L[1],L[0]+L[1]+L[2]],end:L[0]+L[1]+L[2]+L[3],beat:-1,nb:0,ph:0,emit:[],gapA:Math.random()*6.283,per:ARC_PER[0]}}
 const arcPhase=(A,b)=>b>=A.end?4:b>=A.st[3]?3:b>=A.st[2]?2:b>=A.st[1]?1:0;
 const arcWantK=n=>n.arc?ARC_WANT[Math.min(3,n.arc.ph)]:1;
 function arcTick(n,dt){const A=n.arc;
-  if(NESTB(n)){/* the nest's life drives the arc: chaos, forming, patterns, then the dance as it burns down (never back) */while(n.zt>=A.nb&&!A.done){A.beat++;const hp=t-(n.wakeAt??-1e9)<FLOOD_T?0:Math.max(1,nestHpPh(n));if(hp>A.ph||A.pst==null){A.ph=Math.max(A.ph,hp);A.pst=A.beat}const ph=A.ph;A.per=ARC_PER[ph]*(1-.04*A.z);A.nb+=A.per;A.bt=t;EVNEST=n;arcBeat(n,A,A.beat-A.pst,ph);EVNEST=null}}
+  if(NESTB(n)){/* the nest's life drives the arc: chaos, forming, patterns, then the dance as it burns down (never back) */while(n.zt>=A.nb&&!A.done){A.beat++;const hp=t-(n.wakeAt??-1e9)<FLOOD_T?0:Math.max(1,nestHpPh(n));if(hp>A.ph||A.pst==null){A.ph=Math.max(A.ph,hp);A.pst=A.beat}const ph=A.ph;A.per=NEST_PER[ph]*(1-.04*A.z);A.nb+=A.per;A.bt=t;EVNEST=n;arcBeat(n,A,A.beat-A.pst,ph);EVNEST=null}}
   else while(n.zt>=A.nb&&A.beat<A.end){A.beat++;const ph=arcPhase(A,A.beat);A.ph=ph;A.per=ARC_PER[Math.min(3,ph)]*(1-.04*A.z);A.nb+=A.per;A.bt=t;if(ph<4){EVNEST=n;arcBeat(n,A,A.beat-A.st[ph],ph);EVNEST=null}}
   if(!NESTB(n)&&A.beat>=A.end&&!A.done){A.done=1;n.waveN=zoneW(n);n.queue=0;A.emit=[];for(const m of mites)if(!m.dead&&m.form&&m.nest===n)burrow(m)}
   for(const e of A.emit){e.acc+=dt;while(e.acc>=e.every&&e.left>0){e.acc-=e.every;e.left--;const th=e.a0+e.w*(t-e.t0);for(let k=0;k<e.arms;k++){const a=th+k*6.283/e.arms;formBug(n,e.kind,{type:'ray',cx:n.fx,cy:n.fy,a,v:e.v,R:15,t0:t,hold:0},n.fx+Math.cos(a)*.8,n.fy+Math.sin(a)*.8)}}}
   A.emit=A.emit.filter(e=>e.left>0)}
 function arcBeat(n,A,lb,ph){const wk=n.wk||1,z=A.z,bigN=Math.max(.8,wk);
   // the drum: a slow heartbeat through the chaos, every other beat while they form up, every beat after; the dance adds an off-beat tick
-  if(ph===0?lb%4===0||NESTB(n)&&lb%2===0:ph===1?lb%2===0:true)sfx(lb%4===0?'drum':'drum2');if(ph===3&&lb%2===1)sfx('tick');
+  if(ph===0?lb%4===0||NESTB(n)&&lb%2===0:ph===1?lb%2===0||NESTB(n):true)sfx(lb%4===0?'drum':'drum2');if(ph===3&&lb%2===1)sfx('tick');
   if(lb===0&&ph>0){showBanner(ARC_NAME[ph],ph===3?'slip into the gaps':'','#ff8a6a');if(ph===3)sfx('rumble')}
   if(NESTB(n)){/* a nest under fire keeps you moving: rings close on you from the first stage, pulses burst from the heap, lunges cut across; more of it as its life goes */
     if(ph===0)return;/* the flood: no shapes yet, just the swarm pouring in (nestFlood) */
@@ -3468,25 +3473,25 @@ function nestFlood(n,dt){const e=t-n.wakeAt,rate=e<3?18:e<7?10:5;n.bacc=(n.bacc|
     if(u<.85){let ok=false;for(let tr=0;tr<10&&!ok;tr++){const a=Math.random()*6.283,d=rnd(5,9.5),x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d,tx=Math.floor(x),ty=Math.floor(y);if(!inRoom(n,x,y)||isSolid(tx,ty)||fire[tx+ty*W]>0)continue;const before=mites.length;spawnSmall(kind,x,y,n);const m=mites[before];if(!m)break;m.x=x;m.y=y;const ux=P.x-x,uy=P.y-y,ud=Math.hypot(ux,uy)||1;m.vx=ux/ud*3.5;m.vy=uy/ud*3.5;m.h=Math.atan2(uy,ux);emerge(x,y);ok=true}if(ok)continue}
     const a=rnd(-1,1),x=n.fx+a*1.3,y=n.fy+rnd(-.35,.35),before=mites.length;spawnSmall(kind,x,y,n);const m=mites[before];if(m){const oa=Math.atan2(P.y-y,P.x-x)+rnd(-.8,.8);m.vx=Math.cos(oa)*3.5;m.vy=Math.sin(oa)*3.5}}}
 function nestRegroup(n){const F={type:'regroup',cx:n.fx,cy:n.fy-.6,t0:t,hold:0};let k=0;for(const m of mites)if(!m.dead&&m.nest===n&&!m.form&&Math.random()<.7){m.form=F;m.born=t;m.fa0=Math.random()*6.283;k++}if(k)sfx('skit')}
-function arcSpiral(n,arms,w,dur,every){n.arc.emit.push({arms,w,a0:Math.random()*6.283,t0:t,acc:0,every,left:Math.round(dur/every),v:3.4,kind:'slick'})}
+function arcSpiral(n,arms,w,dur,every){n.arc.emit.push({arms,w,a0:Math.random()*6.283,t0:t,acc:0,every,left:Math.round(dur/every),v:3.4*nestK(n,NEST_SPD),kind:'slick'})}
 const FORM_KINDS=['slick','big','sticky'];
-function formBug(n,kind,F,x,y){if(mites.length>=MAXM||!inRoom(n,x,y))return null;const before=mites.length;spawnSmall(kind,x,y,n);const m=mites[before];if(!m)return null;m.x=x;m.y=y;m.form=F;m.born=t;m.orbit=0;return m}
+function formBug(n,kind,F,x,y){if(mites.length>=MAXM||!inRoom(n,x,y))return null;if(NESTB(n))kind='milli';const before=mites.length;spawnSmall(kind,x,y,n);const m=mites[before];if(!m)return null;m.x=x;m.y=y;m.form=F;m.born=t;m.orbit=0;return m}
 function burrow(m){m.dead=true;burst(m.x,m.y,4,'#5a4532',2)}
 const emerge=(x,y)=>burst(x,y,3,'#5a4532',2);
 // a ring around you with two gaps, closing in over two bars
-function formRing(n,k,per){const[rx,ry,rw,rh]=zoneRect(n),F={type:'ring',cx:P.x,cy:P.y,R0:Math.max(4,Math.min(7,Math.max(rw,rh)/2)),dur:per*8,w:(Math.random()<.5?1:-1)*.35,t0:t+per,hold:per},N=Math.round((EVNEST&&NESTB(EVNEST)?40:30)*Math.min(1.6,k)),g0=Math.random()*6.283;
+function formRing(n,k,per){const[rx,ry,rw,rh]=zoneRect(n),F={type:'ring',cx:P.x,cy:P.y,R0:Math.max(4,Math.min(7,Math.max(rw,rh)/2)),dur:per*8,w:(Math.random()<.5?1:-1)*.35,t0:t+per,hold:per},N=Math.round((EVNEST&&NESTB(EVNEST)?40:30)*Math.min(1.6,k)*nestK(n,NEST_CNT)),g0=Math.random()*6.283;
   for(let i=0;i<N;i++){const a=g0+i/N*6.283,d1=Math.abs(((a-g0)%6.283)-1.2),d2=Math.abs(((a-g0)%6.283)-4.3);if(d1<.42||d2<.42)continue;const x=F.cx+Math.cos(a)*F.R0,y=F.cy+Math.sin(a)*F.R0,m=formBug(n,'big',F,x,y);if(m){m.fa0=a;emerge(x,y)}}sfx('skit')}
 // a ring bursting out of the crack, one gap in it; each pulse turns the gap on
-function formPulse(n,k,A){A.gapA+=2.4;const F={type:'pulse',cx:n.fx,cy:n.fy,v:3+.3*A.z,R:15,t0:t+.15,hold:.15},N=Math.round((NESTB(n)?32:26)*Math.min(1.5,k));
+function formPulse(n,k,A){A.gapA+=2.4;const F={type:'pulse',cx:n.fx,cy:n.fy,v:(3+.3*A.z)*nestK(n,NEST_SPD),R:15,t0:t+.15,hold:.15},N=Math.round((NESTB(n)?32:26)*Math.min(1.5,k)*nestK(n,NEST_CNT));
   for(let i=0;i<N;i++){const a=i/N*6.283;let d=Math.abs(a-(A.gapA%6.283));d=Math.min(d,6.283-d);if(d<.55)continue;const m=formBug(n,'slick',F,n.fx+Math.cos(a)*.8,n.fy+Math.sin(a)*.8);if(m)m.fa0=a}rings.push({x:n.fx,y:n.fy,r:.2,life:.4,c:'255,90,74'})}
 // a line across the room with gaps, marching through; loose ones waver and drift
 const zoneRect=n=>{const r=n.cells&&L1R&&L1R.find(q=>q.i===n.cells[0]);return r?r.rects[0]:[n.fx-8,n.fy-8,16,16]};
-function formSweep(n,k,loose,cross){const[rx,ry,rw,rh]=zoneRect(n),vert=cross?rw>=rh:rh>rw,ux=vert?0:Math.random()<.5?1:-1,uy=vert?(Math.random()<.5?1:-1):0,F={type:'sweep',cx:rx+rw/2,cy:ry+rh/2,ux,uy,px:-uy,py:ux,R:(vert?rh:rw)/2+.5,v:2.4,loose,t0:t+.6,hold:.6},L=(vert?rw:rh)/2-.6,sp=loose?.9:.6;
+function formSweep(n,k,loose,cross){const[rx,ry,rw,rh]=zoneRect(n),vert=cross?rw>=rh:rh>rw,ux=vert?0:Math.random()<.5?1:-1,uy=vert?(Math.random()<.5?1:-1):0,F={type:'sweep',cx:rx+rw/2,cy:ry+rh/2,ux,uy,px:-uy,py:ux,R:(vert?rh:rw)/2+.5,v:2.4*nestK(n,NEST_SPD),loose,t0:t+.6,hold:.6},L=(vert?rw:rh)/2-.6,sp=loose?.9:.6;
   const gaps=L>5?[rnd(-L+1,-1.5),rnd(1.5,L-1)]:[rnd(-L+1,L-1)];for(let o=-L;o<=L;o+=sp){if(gaps.some(g=>Math.abs(o-g)<1.1))continue;const oo=o+(loose?rnd(-.3,.3):0),x=F.cx-ux*F.R+F.px*oo,y=F.cy-uy*F.R+F.py*oo,m=formBug(n,loose?FORM_KINDS[Math.floor(Math.random()*3)]:'slick',F,x,y);if(m){m.fo=oo;emerge(x,y)}}}
 // loose clumps that wheel round you, then break and come at you
 function formOrbit(n,k){for(let c=0;c<3;c++){const F={type:'orbit',cx:P.x,cy:P.y,R:5.5,a0:c*2.094+Math.random(),w:.5,dur:6,t0:t+.6,hold:.6},N=Math.round(7*k);for(let i=0;i<N;i++){const a=Math.random()*6.283,r=rnd(.4,1.3),ca=F.a0,x=F.cx+Math.cos(ca)*F.R+Math.cos(a)*r,y=F.cy+Math.sin(ca)*F.R+Math.sin(a)*r,m=formBug(n,FORM_KINDS[Math.floor(Math.random()*3)],F,x,y);if(m){m.fa0=a;m.fr=r;emerge(x,y)}}}}
 // on the beat a few come up at the edge of the room, crouch for a beat aimed at you, then dash straight through where you stood
-function formLunge(n,cnt,per){for(let q=0;q<cnt;q++){const a=Math.random()*6.283,sx=P.x+Math.cos(a)*8,sy=P.y+Math.sin(a)*8,ex=P.x-sx,ey=P.y-sy,e=Math.hypot(ex,ey)||1,F={type:'lunge',sx,sy,ux:ex/e,uy:ey/e,v:11,R:17,wait:per,t0:t,hold:0};const m=formBug(n,'big',F,sx,sy);if(m){m.h=Math.atan2(ey,ex);emerge(sx,sy)}}}
+function formLunge(n,cnt,per){for(let q=0;q<cnt;q++){const a=Math.random()*6.283,sx=P.x+Math.cos(a)*8,sy=P.y+Math.sin(a)*8,ex=P.x-sx,ey=P.y-sy,e=Math.hypot(ex,ey)||1,F={type:'lunge',sx,sy,ux:ex/e,uy:ey/e,v:11*nestK(n,NEST_SPD),R:17,wait:per,t0:t,hold:0};const m=formBug(n,'big',F,sx,sy);if(m){m.h=Math.atan2(ey,ex);emerge(sx,sy)}}}
 const inRoom=(n,x,y)=>{if(!n||!n.cells)return!isWall(Math.floor(x),Math.floor(y));const k=Math.floor(x)+Math.floor(y)*W;return n.cells.includes(cellOf[k])&&!isWall(Math.floor(x),Math.floor(y))};
 function formStep(m,dt){const F=m.form,tau=t-F.t0;let tx,ty,bullet=true,done=false;
   if(t-m.born<F.hold){m.spd=0;return true}
@@ -3498,7 +3503,7 @@ function formStep(m,dt){const F=m.form,tau=t-F.t0;let tx,ty,bullet=true,done=fal
   else if(F.type==='lunge'){if(tau<F.wait){m.spd=0;m.x+=Math.sin(t*40)*.01;return true}const d=(tau-F.wait)*F.v;tx=F.sx+F.ux*d;ty=F.sy+F.uy*d;done=d>F.R}
   if(done){burrow(m);return true}
   if(!inRoom(m.nest,tx,ty)){if(bullet&&F.type!=='sweep'){burrow(m);return true}/* a shape that runs into the room's walls flattens against them */const k=.5;let bx=m.x,by=m.y;for(let q=1;q<=4;q++){const x=m.x+(tx-m.x)*q/4,y=m.y+(ty-m.y)*q/4;if(inRoom(m.nest,x,y)){bx=x;by=y}else break}if(!inRoom(m.nest,tx,m.y)){tx=bx}if(!inRoom(m.nest,m.x,ty)){ty=by}if(!inRoom(m.nest,tx,ty)){tx=bx;ty=by}}
-  const ex=tx-m.x,ey=ty-m.y,e=Math.hypot(ex,ey),mv=Math.min(e,(F.type==='lunge'?14:9)*dt);if(e>.001){m.x+=ex/e*mv;m.y+=ey/e*mv;m.h=Math.atan2(ey,ex)}m.vx=ex/Math.max(dt,1e-3);m.vy=ey/Math.max(dt,1e-3);m.spd=mv/Math.max(dt,1e-3);m.step+=mv*12;
+  const ex=tx-m.x,ey=ty-m.y,e=Math.hypot(ex,ey),mv=Math.min(e,(F.type==='lunge'?14:9)*nestK(m.nest,NEST_SPD)*dt);if(e>.001){m.x+=ex/e*mv;m.y+=ey/e*mv;m.h=Math.atan2(ey,ex)}m.vx=ex/Math.max(dt,1e-3);m.vy=ey/Math.max(dt,1e-3);m.spd=mv/Math.max(dt,1e-3);m.step+=mv*12;
   {const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){killMite(m);return true}}
   if(F.type!=='regroup'&&Math.hypot(P.x-m.x,P.y-m.y)<m.r+.3&&P.inv<=0&&introT<=0){if(bullet){hurtPlayer(1);burst(m.x,m.y,5,'#3a3028',2);m.dead=true}else{chip(m,dt*3.5);if(m.biteT==null||t-m.biteT>1.2){m.biteT=t;hurtPlayer(1)}}}
   return true}
@@ -3860,7 +3865,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
     if(!m.fly&&litH.length)for(const hh of litH){const ex=m.x-hh.x,ey=m.y-hh.y,e=Math.hypot(ex,ey)||.01;if(e<HEARTH_R){const w=Math.min(1,(1-e/HEARTH_R)*1.6+.25);dx=dx*(1-w)+ex/e*w*1.6-ey/e*w*.35;dy=dy*(1-w)+ey/e*w*1.6+ex/e*w*.35;m.scared=1;m.scout=false}}
     const gait=!m.fly&&m.kind!=='slug'&&m.kind!=='flea'&&m.kind!=='milli'&&!(zn&&zn.cleanup);let vx,vy;if(gait){m.gt=(m.gt??rnd(0,.4))-dt;if(m.gt<=0){m.paused=!m.paused&&Math.random()<.8;m.gt=m.paused?rnd(.07,.28):rnd(.2,.6);m.zig=rnd(-.75,.75);if(m.paused&&Math.random()<.5)m.h+=rnd(-.5,.5)}const ca=Math.cos(m.zig||0),sa=Math.sin(m.zig||0);vx=dx*ca-dy*sa;vy=dx*sa+dy*ca;m.gm=m.paused?.06:1.3}else{const j=Math.sin(t*(m.fly?5:3.1)+m.ph)*(m.fly?1.1:.7);vx=dx+(-dy)*j;vy=dy+dx*j;m.gm=1}if(m.orbit){vx+=-dy*m.orbit*.9;vy+=dx*m.orbit*.9}if(m.kind==='milli'){const dP=Math.hypot(P.x-m.x,P.y-m.y);if(dP<4.5){const sw=(1.7*(1-dP/4.5)+.35)*m.sw,inw=dP<1.4?.35:1;vx=dx*inw-dy*sw;vy=dy*inw+dx*sw}}
     for(let k=i+1;k<mites.length;k++){const o=mites[k];if(o.dead||o.fly!==m.fly)continue;const ex=m.x-o.x,ey=m.y-o.y,e2=ex*ex+ey*ey;if(e2<.2&&e2>1e-6){const e=Math.sqrt(e2),f=(.45-e)*2.2;m.x+=ex/e*f*dt;m.y+=ey/e*f*dt;o.x-=ex/e*f*dt;o.y-=ey/e*f*dt}}
-    {const vl=Math.hypot(vx,vy)||1,fi=fidx(m.x,m.y),sl=fi<0||m.fly?0:Math.min(1,slick[fi]),stc=fi<0||m.fly?0:Math.min(1,sticky[fi]),spd=m.sp*(m.gm||1)*(zn&&zn.cleanup?1.6:1)*(m.scared?1.7:1)*(m.fleeT>0?1.9:1)*(m.chg>0?1.7:1)*(BF&&m.kind==='milli'&&m.nest===BF.n&&BF.boss&&BF.boss.stunT>0?1.5:1)*(lvl&&fi>=0&&lvl[fi]===1&&!stair[fi]?.4:1)*(1-stc*(m.kind==='sticky'||m.kind==='slug'?0:.82)),grip=m.kind==='flea'&&m.hz>.2?2:(gait?18-sl*16.5:10-sl*8.8);
+    {const vl=Math.hypot(vx,vy)||1,fi=fidx(m.x,m.y),sl=fi<0||m.fly?0:Math.min(1,slick[fi]),stc=fi<0||m.fly?0:Math.min(1,sticky[fi]),spd=m.sp*(m.gm||1)*nestK(m.nest,NEST_SPD)*(zn&&zn.cleanup?1.6:1)*(m.scared?1.7:1)*(m.fleeT>0?1.9:1)*(m.chg>0?1.7:1)*(BF&&m.kind==='milli'&&m.nest===BF.n&&BF.boss&&BF.boss.stunT>0?1.5:1)*(lvl&&fi>=0&&lvl[fi]===1&&!stair[fi]?.4:1)*(1-stc*(m.kind==='sticky'||m.kind==='slug'?0:.82)),grip=m.kind==='flea'&&m.hz>.2?2:(gait?18-sl*16.5:10-sl*8.8);
      if(m.kind==='milli'){const wv=Math.sin(t*3+m.ph)*.7;const ca=Math.cos(wv),sa=Math.sin(wv),vx2=vx*ca-vy*sa,vy2=vx*sa+vy*ca;vx=vx2;vy=vy2}
      m.vx+=(vx/vl*spd-m.vx)*Math.min(1,grip*dt);m.vy+=(vy/vl*spd-m.vy)*Math.min(1,grip*dt);m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.tr){const lp=m.tr[m.tr.length-1];if(!lp||Math.hypot(lp[0]-m.x,lp[1]-m.y)>.04){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}}
      if(!(gait&&m.paused)){let dh=Math.atan2(vy,vx)-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*(gait?20:10))}m.spd=Math.hypot(m.vx,m.vy);m.step+=dt*m.spd*10;
@@ -3900,11 +3905,11 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
   for(const q of pools){q.life-=dt;q.r=Math.min(q.R,q.r+dt*4)*(q.life<1?Math.max(.3,q.life):1);if(Math.random()<dt*5)parts.push({x:q.x+rnd(-q.r,q.r)*.7,y:q.y+rnd(-q.r,q.r)*.7,vx:rnd(-.1,.1),vy:-rnd(.4,.8),life:rnd(.7,1.2),c:'#d8e0c8',s:rnd(.05,.09)});if(state==='play'&&Math.hypot(P.x-q.x,P.y-q.y)<q.r*.9){if(P.armor>0&&P.inv<=0&&!(P.shield>0)){P.armor=Math.max(0,P.armor-dt*2)}else hurtPlayer(1)}}pools=pools.filter(q=>q.life>0);
   for(const w of webs){w.x+=w.vx*dt;w.y+=w.vy*dt;w.life-=dt;if(Math.hypot(w.x-P.x,w.y-P.y)<.45&&state==='play'){w.life=0;P.webbed=1.3;P.vx=P.vy=0;txt(P.x,P.y-1.1,'WEBBED!','#efe6d8',20);sfx('stuck');burst(P.x,P.y,14,'#efe6d8',3);continue}if(w.life<=0||isSolid(Math.floor(w.x),Math.floor(w.y))){w.life=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)paint(sticky,w.x+dx,w.y+dy,.35);burst(w.x,w.y,8,'#efe6d8',3)}}webs=webs.filter(w=>w.life>0);
   // beetles
-  for(const b of beetles){b.flash-=dt;{const fi=fidx(b.x,b.y);if(fi>=0&&fire[fi]>0)hurtBeetle(b,3*dt)}
+  for(const b of beetles){b.flash-=dt;{const fi=fidx(b.x,b.y);if(fi>=0&&fire[fi]>0)hurtBeetle(b,3*dt)}if(b.mini&&!b.dead){b.stepT=(b.stepT||0)-dt;if(b.stepT<=0){b.stepT+=MINI_STEP;beetleStep(b)}}
     if(b.state==='aim'){b.aimT-=dt;if(b.aimT<=0){b.state='charge';b.plow=0;sfx('charge');b.cid=++chargeId;b.sx=b.tx+.5;b.sy=b.ty+.5;b.left=lane(b,b.dx,b.dy).length}}
     else if(b.state==='rest'){b.restT-=dt;if(b.restT<=0){b.state='walk';b.tx=tileX(b.x);b.ty=tileY(b.y)}}
     if(b.state==='walk'||b.state==='aim'){b.x+=(b.tx+.5-b.x)*Math.min(1,dt*12);b.y+=(b.ty+.5-b.y)*Math.min(1,dt*12)}
-    else if(b.state==='charge'){b.x+=b.dx*16*dt;b.y+=b.dy*16*dt;
+    else if(b.state==='charge'){const cv=b.mini?MINI_V:16;b.x+=b.dx*cv*dt;b.y+=b.dy*cv*dt;
       for(const m of mites){if(!m.dead&&!m.fly&&Math.hypot(m.x-b.x,m.y-b.y)<.45+.4*(b.big||1)){if(m.kind==='pill'&&curl(m,b.dx,b.dy))continue;b.plow++;killMite(m)}}
       for(const f of foes)if(Math.hypot(f.x-b.x,f.y-b.y)<.9&&f.rammed!==b.cid){f.rammed=b.cid;hurtFoe(f,10);b.plow++}
       for(const n of nests)if(n.state!=='dead'&&n.kind==='floor'&&n.ramId!==b.cid&&Math.hypot(n.fx-b.x,n.fy-b.y)<.8){n.ramId=b.cid;hurtNest(n,15);txt(n.fx,n.fy-.9,'RAMMED','#ffcf5a',18)}
@@ -3912,11 +3917,11 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
         if(i===0){hurtCent(c,15,s);txt(s.x,s.y-.9,'HEAD -15','#ffcf5a',20);burst(s.x,s.y,14,'#c2563a',6)}
         else if(i===c.segs.length-1&&c.barbs){c.barbHits++;burst(s.x,s.y,10,'#e8d0a0',5);if(c.barbHits>=3){c.barbs=false;txt(s.x,s.y-.8,'BARBS BROKEN','#ffcf5a',18)}else txt(s.x,s.y-.8,`barbs ${c.barbHits}/3`,'#e8d0a0',15)}
         b.x-=b.dx*.5;b.y-=b.dy*.5;b.state='stun';b.cnt=6;shake=.4;txt(b.x,b.y-.2,'BOUNCED','#ffffff',15);break}}}
-      if(b.state==='charge'&&Math.hypot(P.x-b.x,P.y-b.y)<.8*(b.big||1))hurtPlayer(b.big>1?4:3);
+      if(b.state==='charge'&&Math.hypot(P.x-b.x,P.y-b.y)<.8*(b.big||1))hurtPlayer(b.mini?2:b.big>1?4:3);/* the nest's beetle comes often, so each hit is lighter */
       if(b.state==='charge'){const gone=Math.abs(b.x-b.sx)+Math.abs(b.y-b.sy),ax=Math.floor(b.x+b.dx*.55),ay=Math.floor(b.y+b.dy*.55);if(gone>=b.left||isSolid(ax,ay)){
         if(gone>=b.left){b.x=b.sx+b.dx*b.left;b.y=b.sy+b.dy*b.left}else{b.x=Math.floor(b.x)+.5;b.y=Math.floor(b.y)+.5}
         {const nx=Math.floor(b.x+b.dx),ny=Math.floor(b.y+b.dy),ne=isSolid(nx,ny)&&nestAtTile(nx,ny);if(ne){hurtNest(ne,20);txt(ne.fx,ne.fy-.9,'RAMMED','#ffcf5a',20)}}
-        b.tx=tileX(b.x);b.ty=tileY(b.y);b.state='rest';b.restT=REST_T;burst(b.x+b.dx*.4,b.y+b.dy*.4,8,'#cbbba8',3);
+        b.tx=tileX(b.x);b.ty=tileY(b.y);b.state='rest';b.restT=b.mini?MINI_REST:REST_T;burst(b.x+b.dx*.4,b.y+b.dy*.4,8,'#cbbba8',3);
         if(b.plow>=2){txt(b.x,b.y-1,'PLOW ×'+b.plow,b.plow>=10?'#ffcf5a':'#bcd0ff',b.plow>=10?28:21);best=Math.max(best,b.plow)}}}}}
   // centipedes
   for(const c of cents){c.flash-=dt;if(c.recoil>0)c.recoil-=dt;{const h0=c.segs[0];let pb=null,pd=Math.min(16,Math.hypot(P.x-h0.x,P.y-h0.y));for(const f of folk)if(f.state==='hiding'||f.state==='follow'){const d=Math.hypot(f.x-h0.x,f.y-h0.y);if(d<pd){pd=d;pb=f}}if(pb&&!c.prey&&pb.state==='follow')say(pb,'scared');c.prey=pb;if(pb&&pd<(SEGR*(c.sz||1))+.35){killFolk(pb,'eaten');c.food+=FOOD_PER;c.prey=null;burst(h0.x,h0.y,20,'#c23a3a',5)}}
@@ -6149,8 +6154,8 @@ function pitVis(x,y){if(!pit)return 1;const tx=Math.floor(x),ty=Math.floor(y);if
 // carapace crawler sprites: rasterized once per size/angle/leg-frame, hard pixel edges
 const CSPR=new Map();
 function carSprite(Rr,ai,fr){const key=Rr*64+ai*4+fr;let c=CSPR.get(key);if(c)return c;const S=Rr*7+3;c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.translate(S/2,S/2);g.rotate(ai/16*6.283);const r=Rr;
-  // legs: 5 pairs, jointed, splayed, alternating tripod per frame
-  g.strokeStyle='#04050a';g.lineWidth=1;g.lineCap='square';g.beginPath();for(let k=0;k<5;k++){const f=k/4-.5,bx=f*r*2.2,ph=(fr+k)%2?1:-1;for(const sd of[-1,1]){const sw=ph*sd*r*.35,kx=bx+f*r*.9+sw*.4,ky=sd*r*1.45,fx=bx+f*r*2.1+sw,fy=sd*r*2.35;g.moveTo(bx,sd*r*.45);g.lineTo(kx,ky);g.lineTo(fx,fy)}}g.stroke();
+  // legs: 5 pairs, jointed, splayed, alternating tripod per frame; hair-thin (under a pixel before the hard edge, so one pixel after) and short
+  g.strokeStyle='#04050a';g.lineWidth=.72;g.lineCap='butt';g.beginPath();for(let k=0;k<5;k++){const f=k/4-.5,bx=f*r*2.2,ph=(fr+k)%2?1:-1;for(const sd of[-1,1]){const sw=ph*sd*r*.26,kx=bx+f*r*.6+sw*.4,ky=sd*r*1.12,fx=bx+f*r*1.35+sw,fy=sd*r*1.62;g.moveTo(bx,sd*r*.45);g.lineTo(kx,ky);g.lineTo(fx,fy)}}g.stroke();
   // abdomen plates, back to front, overlapping
   const plate=(x,rx,ry,col,edge)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,0,rx,ry,0,0,6.283);g.fill();g.fillStyle=edge;g.fillRect(Math.round(x-rx*.5),Math.round(-ry*.75),Math.max(1,Math.round(rx)),1)};
   plate(-r*1.25,r*.55,r*.55,'#0c1019','#1c2438');plate(-r*.75,r*.62,r*.78,'#121828','#26304a');plate(-r*.15,r*.62,r*.9,'#151c2e','#2c3854');plate(r*.45,r*.55,r*.8,'#131a2a','#2a3550');
