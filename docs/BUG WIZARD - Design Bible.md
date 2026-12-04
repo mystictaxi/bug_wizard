@@ -272,6 +272,7 @@ Each level's layout (castle map, areas, rooms and connections) is authored. The 
 - **Rhino beetle life (Dec 4):** 40 (+20 a zone), down from 130.
 - **Ember ring replaces Fire bombs (Dec 4):** the streak mod `orbit`: three big coals circle you (1.55 tiles out) and burn the bugs they touch; quiet, no blasts or shake, works whether or not you're firing. Each lights the floor round it.
 - **Upgrade offers (Dec 4):** an offer at streak levels 2, 4, 6, 8 and 9 (`STK_OFFER`), so all five mods can be running by the top of a fight; they all stack and stay till the fight ends.
+- **Upgrade orbs** float up 5.5 to 7.5 tiles from you and hover 4.5 to 8 tiles out (was 3 to 5, drifting in to 5.5).
 - **Music follows the waves:** the combat music's tempo rises with the nest's phase like its drum (`MUS_K` 1, 1.1, 1.22, 1.36), from the end of the flood.
 - **Swarm room (Dec 4):** the title's swarm test (play/watch) runs in its own bare room (`L1SW`, `SWR`): one 52x46 hall, a nest in the middle, no cart, no furniture, no columns; you start 6 tiles south of the nest, fuel never runs out, death restarts it and a clear starts the next round. It is where nest fights get tuned before the castle rooms change again.
 - **Design for the view:** in the 3/4 view the north walls face the camera, so most major entrances and set dressing go on north walls where players can see them.
@@ -447,6 +448,8 @@ The whole game is one self-contained HTML file: canvas 2D, WebAudio and no depen
 Latest bot results: about 6 of 9 seeds won before covers. Since covers, some zones stall in cleanup and never close.
 
 ## Backlog
+
+- **Weapon types, then more upgrades (Dec 4):** with five upgrades a fight, the pool of five runs dry. First settle the weapon types (ideas: a blade thrower, an acid weapon, beside the flamethrower), then design upgrades per weapon so each fight has more to pick from.
 
 Top priority is the zone stall: some zones never finish, which blocks full-level testing.
 

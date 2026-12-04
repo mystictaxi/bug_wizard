@@ -2369,7 +2369,7 @@ function stkFight(){return!!nests&&nests.some(n=>n.state==='active'&&!n.bossOnly
 function stkReset(){KS.n=0;KS.t=9;KS.L=0;KS.top=0;KS.mods.clear();KS.offer=0;KS.pend=0;KS.fb.length=0;KS.wv.length=0;KS.tr.length=0;if(drops)for(const d of drops)if(d.kind==='mod')d.life=0}
 function stkKill(m){if(!stkFight())return;KS.n++;KS.t=0}
 function stkOffer(){const pool=Object.keys(MODS).filter(k=>!MOD(k)).sort(()=>Math.random()-.5).slice(0,3);if(!pool.length)return;for(const d of drops)if(d.kind==='mod')d.life=0;KS.offer++;const a0=P.aim||0;
-  pool.forEach((k,i)=>{let best=null;for(let tr=0;tr<24&&!best;tr++){const a=a0+i*2.09+rnd(-.5,.5)+tr*.4,rr=rnd(3,5)-(tr>12?1.5:0),x=P.x+Math.cos(a)*rr,y=P.y+Math.sin(a)*rr,k2=Math.floor(x)+Math.floor(y)*W;if(!isSolid(Math.floor(x),Math.floor(y))&&!(furn&&furn[k2])&&!(lvl&&lvl[k2])&&!drops.some(o=>o.kind==='mod'&&Math.hypot(o.x-x,o.y-y)<1.1))best=[x,y]}
+  pool.forEach((k,i)=>{let best=null;for(let tr=0;tr<24&&!best;tr++){const a=a0+i*2.09+rnd(-.5,.5)+tr*.4,rr=rnd(5.5,7.5)-(tr>12?2:0),x=P.x+Math.cos(a)*rr,y=P.y+Math.sin(a)*rr,k2=Math.floor(x)+Math.floor(y)*W;if(!isSolid(Math.floor(x),Math.floor(y))&&!(furn&&furn[k2])&&!(lvl&&lvl[k2])&&!drops.some(o=>o.kind==='mod'&&Math.hypot(o.x-x,o.y-y)<1.1))best=[x,y]}
     if(best)drops.push({x:best[0],y:best[1],kind:'mod',mod:k,grp:KS.offer,life:1e9,ph:Math.random()*6.283,rise:0})});sfx('whoosh')}
 function stkTick(dt){if(!stkFight()){if(KS.top||KS.mods.size||KS.n)stkReset();return}
   KS.t+=dt;if(KS.t>STK_GRACE)KS.n=Math.max(0,KS.n-dt*STK_STEP*Math.max(1,KS.L)/1.5);/* a lull drops about a step every 1.5 s */KS.flare=Math.max(0,KS.flare-dt);
@@ -2398,9 +2398,9 @@ function modDraw(){const ps=TS/16,pal=FJ_PAL,F=(x,y,c)=>{ctx.fillStyle=`rgb(${pa
   for(const b of KS.fb){const x=X(b.x),gy=Y(b.y),y=gy-b.z*TS;ctx.fillStyle='rgba(0,0,1,.35)';ctx.beginPath();ctx.ellipse(x,gy,ps*3,ps*1.6,0,0,6.283);ctx.fill();glow(x,y,TS*.5,.3);
     ctx.fillStyle='#2a2430';ctx.fillRect(x-ps*2.5,y-ps*2.5,ps*5,ps*5);ctx.fillStyle='#5a5068';ctx.fillRect(x-ps*2.5,y-ps*2.5,ps*5,ps);ctx.fillStyle='#16121c';ctx.fillRect(x-ps*2.5,y+ps*1.5,ps*5,ps);tongue(x,y-ps*3,3,4+(Math.floor(t*20)%2),b.t*9,1)}
   if(MOD('orbit'))for(const[ex,ey]of emberPos()){const x=X(ex),y=Y(ey)-TS*.45;glow(x,y,TS*.75,.32);/* a round coal: dark crust, orange body, hot core, a flicker of flame off the top */const c=(r,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x-ps*r),Math.round(y-ps*(r-1)),ps*r*2,ps*(r-1)*2);ctx.fillRect(Math.round(x-ps*(r-1)),Math.round(y-ps*r),ps*(r-1)*2,ps*r*2)};c(3.5,'#7a2a10');c(2.5,Math.floor(t*14+ex)%2?'#ffb040':'#ff7a2a');c(1.5,'#fff0b0');tongue(x,y-ps*3,2,3+(Math.floor(t*20+ex)%2),t*9+ex,1)}}
-// they drift among the bugs like a shooter's power-ups: a lazy wander, kept within a few tiles of you, apart from each other, turned back by walls
+// they drift among the bugs like a shooter's power-ups: a lazy wander, kept 4.5 to 8 tiles from you, apart from each other, turned back by walls
 function modDrift(d,dt){if(d.vx==null){const a=Math.random()*6.283;d.vx=Math.cos(a)*.9;d.vy=Math.sin(a)*.9}const dp=Math.hypot(P.x-d.x,P.y-d.y)||1;let ax=Math.sin(t*.7+d.ph*5)*1.6,ay=Math.cos(t*.9+d.ph*3)*1.6;
-  if(dp>5.5){ax+=(P.x-d.x)/dp*3;ay+=(P.y-d.y)/dp*3}for(const o of drops)if(o!==d&&o.kind==='mod'){const ox=d.x-o.x,oy=d.y-o.y,od=Math.hypot(ox,oy)||1;if(od<2){ax+=ox/od*2;ay+=oy/od*2}}
+  if(dp>8){ax+=(P.x-d.x)/dp*3;ay+=(P.y-d.y)/dp*3}else if(dp<4.5){ax-=(P.x-d.x)/dp*2;ay-=(P.y-d.y)/dp*2}/* they hover 4.5 to 8 tiles out: you go to them */for(const o of drops)if(o!==d&&o.kind==='mod'){const ox=d.x-o.x,oy=d.y-o.y,od=Math.hypot(ox,oy)||1;if(od<2){ax+=ox/od*2;ay+=oy/od*2}}
   d.vx+=ax*dt;d.vy+=ay*dt;const sp=Math.hypot(d.vx,d.vy),mx=1.1;if(sp>mx){d.vx*=mx/sp;d.vy*=mx/sp}const nx=d.x+d.vx*dt,ny=d.y+d.vy*dt,bad=(x,y)=>isSolid(Math.floor(x),Math.floor(y))||(lvl&&lvl[Math.floor(x)+Math.floor(y)*W]);
   if(bad(nx,d.y))d.vx=-d.vx;else d.x=nx;if(bad(d.x,ny))d.vy=-d.vy;else d.y=ny}
 // the mods: small floating flames, each its own shape (fire's own palette, lit by itself), a round shadow under it; its name shows as you near it
