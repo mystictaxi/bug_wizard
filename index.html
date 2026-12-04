@@ -2349,10 +2349,17 @@ function modTick(dt){
   for(const w of KS.wv){w.r+=dt*7;for(const m of mites){if(m.dead||w.hit.has(m))continue;const dx=m.x-w.x,dy=m.y-w.y;if(Math.abs(dx)>w.r+.4||Math.abs(dy)>w.r+.4)continue;const d=Math.hypot(dx,dy);if(Math.abs(d-w.r)<.4){w.hit.add(m);m.hp-=1.6;m.vx+=dx/(d||1)*6;m.vy+=dy/(d||1)*6;if(m.hp<=0)killMite(m)}}}KS.wv=KS.wv.filter(w=>w.r<(w.max||4.5));
   if(MOD('trail')){const l=KS.tr[KS.tr.length-1];if(!l||Math.hypot(l.x-P.x,l.y-P.y)>.35)KS.tr.push({x:P.x+rnd(-.08,.08),y:P.y+.1,life:2.6,ph:Math.random()*6})}
   for(const e of KS.tr){e.life-=dt;for(const m of mites)if(!m.dead&&Math.abs(m.x-e.x)<.45&&Math.abs(m.y-e.y)<.45){m.hp-=dt*3;if(m.hp<=0)killMite(m)}}KS.tr=KS.tr.filter(e=>e.life>0)}
-function modDraw(){const ps=TS/16,pal=FJ_PAL,F=(x,y,c)=>{ctx.fillStyle=`rgb(${pal[c].join(',')})`;ctx.fillRect(Math.round(x),Math.round(y),ps,ps)};
-  for(const e of KS.tr){const x=X(e.x),y=Y(e.y),a=Math.min(1,e.life);if(x<-20||y<-20||x>VW+20||y>VH+20)continue;ctx.globalAlpha=a;const h=Math.round((2+Math.sin(t*14+e.ph)*1)*a);for(let q=0;q<h;q++)F(x+(q%2?ps:0),y-q*ps,Math.max(1,4-q));F(x-ps,y,2);F(x+ps,y,2);ctx.globalAlpha=1}
-  for(const w of KS.wv){const n=Math.round(w.r*14);for(let q=0;q<n;q++){const a=q/n*6.283+t,x=X(w.x+Math.cos(a)*w.r),y=Y(w.y+Math.sin(a)*w.r);F(x,y,3);F(x,y-ps,4);if(q%2)F(x,y-2*ps,2)}}
-  for(const b of KS.fb){const x=X(b.x),gy=Y(b.y),y=gy-b.z*TS;ctx.fillStyle='rgba(0,0,1,.35)';ctx.beginPath();ctx.arc(x,gy,ps*1.5,0,6.283);ctx.fill();ctx.fillStyle='#2a2430';ctx.fillRect(x-ps*1.5,y-ps*1.5,ps*3,ps*3);ctx.fillStyle='#5a5068';ctx.fillRect(x-ps*1.5,y-ps*1.5,ps*3,ps);F(x,y-ps*2.5,4);F(x+ps*(Math.floor(t*20)%2),y-ps*3.5,3)}}
+function modDraw(){const ps=TS/16,pal=FJ_PAL,F=(x,y,c)=>{ctx.fillStyle=`rgb(${pal[c].join(',')})`;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(ps),Math.ceil(ps))};
+  // one pixel-art flame tongue standing on (x,y): w px wide at the foot, h px tall, hot core low and centred, dark tips, swaying at the top
+  const tongue=(x,y,w,h,ph,a)=>{if(h<1)return;ctx.globalAlpha=a;for(let q=0;q<h;q++){const f=q/h,hw=Math.max(0,Math.round(w/2*Math.pow(1-f,.6))),sw=Math.round(Math.sin(t*9+ph+q*.7)*f*1.4);for(let dx=-hw;dx<=hw;dx++){const heat=(1-f)*(1-Math.abs(dx)/(hw+1)*.7);const c=Math.max(0,Math.min(5,Math.round(heat*5.4)));if(c===0&&((q+dx+(t*20|0))&1))continue;F(x+(dx+sw)*ps,y-q*ps,c)}}ctx.globalAlpha=1};
+  const glow=(x,y,r,a)=>{ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,130,40,${a})`);g.addColorStop(1,'rgba(255,90,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r,r*.6,0,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over'};
+  for(const e of KS.tr){const x=X(e.x),y=Y(e.y),a=Math.min(1,e.life);if(x<-40||y<-40||x>VW+40||y>VH+40)continue;glow(x,y,TS*.55,.28*a);
+    const h=Math.round((7+Math.sin(t*13+e.ph)*2)*Math.min(1,e.life*.8));tongue(x,y,5,h,e.ph,Math.min(1,e.life*1.5));tongue(x+((e.ph*7|0)%2?3:-3)*ps,y+ps,3,Math.round(h*.6),e.ph+2,Math.min(1,e.life*1.5))}
+  for(const w of KS.wv){const M=w.max||4.5,fade=Math.min(1,(M-w.r)/1.2),n=Math.max(10,Math.round(w.r*6.283*3.2));
+    ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,120,40,${.22*fade})`;ctx.lineWidth=TS*.45;ctx.beginPath();ctx.ellipse(X(w.x),Y(w.y),w.r*TS,w.r*TS,0,0,6.283);ctx.stroke();ctx.globalCompositeOperation='source-over';
+    for(let q=0;q<n;q++){const a=q/n*6.283+t*.6,x=X(w.x+Math.cos(a)*w.r),y=Y(w.y+Math.sin(a)*w.r);tongue(x,y,4,Math.round((5+Math.sin(q*2.3+t*15)*2)*fade+1),q,fade)}}
+  for(const b of KS.fb){const x=X(b.x),gy=Y(b.y),y=gy-b.z*TS;ctx.fillStyle='rgba(0,0,1,.35)';ctx.beginPath();ctx.ellipse(x,gy,ps*3,ps*1.6,0,0,6.283);ctx.fill();glow(x,y,TS*.5,.3);
+    ctx.fillStyle='#2a2430';ctx.fillRect(x-ps*2.5,y-ps*2.5,ps*5,ps*5);ctx.fillStyle='#5a5068';ctx.fillRect(x-ps*2.5,y-ps*2.5,ps*5,ps);ctx.fillStyle='#16121c';ctx.fillRect(x-ps*2.5,y+ps*1.5,ps*5,ps);tongue(x,y-ps*3,3,4+(Math.floor(t*20)%2),b.t*9,1)}}
 // they drift among the bugs like a shooter's power-ups: a lazy wander, kept within a few tiles of you, apart from each other, turned back by walls
 function modDrift(d,dt){if(d.vx==null){const a=Math.random()*6.283;d.vx=Math.cos(a)*.9;d.vy=Math.sin(a)*.9}const dp=Math.hypot(P.x-d.x,P.y-d.y)||1;let ax=Math.sin(t*.7+d.ph*5)*1.6,ay=Math.cos(t*.9+d.ph*3)*1.6;
   if(dp>5.5){ax+=(P.x-d.x)/dp*3;ay+=(P.y-d.y)/dp*3}for(const o of drops)if(o!==d&&o.kind==='mod'){const ox=d.x-o.x,oy=d.y-o.y,od=Math.hypot(ox,oy)||1;if(od<2){ax+=ox/od*2;ay+=oy/od*2}}
@@ -6063,6 +6070,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y-(L1M?l1Lift(jt.x,jt.y):0),2.3+Math.random()*.5,.5+Math.random()*.25,'255,150,60')});
   for(const d of doors){const fl=.75+.25*Math.sin(t*9+d.x*3)+Math.random()*.08;if(d.horiz){if(d.st==='front'){add(d.x-.5,d.y-.4,2.6*fl,.55,'255,150,60');add(d.x+d.w+.5,d.y-.4,2.6*fl,.55,'255,150,60');continue}if(d.st==='arch'){add(d.x+d.w/2,d.y+1.5,3.2,.3,'110,150,255');continue}add(d.x-.5,d.y+1.2,2.6*fl,.55,'255,150,60');add(d.x+(d.w||4)+.5,d.y+1.2,2.6*fl,.55,'255,150,60')}}
   for(const b of booms)if(b.t<.7)add(b.x,b.y,9*(1-b.t/.7),1,'255,200,120');
+  KS.tr.forEach((e,q)=>{if(q%3===0)add(e.x,e.y,1.6,.55*Math.min(1,e.life),'255,140,50')});for(const w of KS.wv){const fd=Math.min(1,((w.max||4.5)-w.r)/1.2);for(let q=0;q<6;q++){const a=q/6*6.283;add(w.x+Math.cos(a)*w.r,w.y+Math.sin(a)*w.r,1.8,.6*fd,'255,140,50')}}for(const b of KS.fb)add(b.x,b.y,1.4,.5,'255,150,60');
   for(const c of cracks)add(c.x,c.y,2.6,.9,'255,240,200');
   for(const m of mites)if(m.kind==='moth')add(m.x,m.y,1.2,.6,'80,160,255');else if(m.kind==='acid')add(m.x,m.y,.8,.3,'90,130,200');
   for(const n of nests)if(n.state==='active')add(n.fx,n.fy,3.4+Math.sin(t*5)*.3,.5,'255,60,150');
