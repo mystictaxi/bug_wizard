@@ -3072,13 +3072,13 @@ function figSprite(f,u,lit){const key=f+JSON.stringify(u)+lit.toFixed(2);if(FIGC
   g.putImageData(o,0,0);return FIGC[key]=a}
 function cmU(){return{armor:UP.armor||0,mask:UP.mask||0,cart:UP.cart||0,reach:UP.reach||0,width:UP.width||0,dmg:UP.dmg||0,bank:CART?bankN():0,bombs:charges}}
 // one lane per figure: every tier on its track, fitted ones marked, the next one buyable when the cart holds enough
-const CM_CARTD='thieves wait 35 s, not 20; it holds out half again as long';
+const CM_CARTD='thieves come at 35 s, not 20; lasts 150 s alone, not 100';
 function cmLane(f){const it=cartItems(),by={};for(const i of it)by[i.id]=i;const L=[];
   if(f==='ext'){for(let k=0;k<3;k++){const[c,s]=CART_COST.armor[k];const ad=`+2 armor: ${8+2*k} in all`;L.push(UP.armor>k?{label:'Armor '+['I','II','III'][k],own:1,sub:ad}:{id:UP.armor===k?'armor':null,label:'Armor '+['I','II','III'][k],c,s,it:UP.armor===k?by.armor:null,sub:UP.armor===k?ad:ad+' · after Armor '+['I','II'][k-1]})}
-    L.push(UP.mask?{label:'Mask filter',own:1,sub:'breathe in the spore air on the way to the boss'}:{id:'mask',label:'Mask filter',sub:`breathe in the spore air on the way to the boss · ${P.maskParts||0} of 4 parts found`,it:by.mask})}
+    L.push(UP.mask?{label:'Mask filter',own:1,sub:'spore air does no harm'}:{id:'mask',label:'Mask filter',sub:`spore air does no harm · ${P.maskParts||0} of 4 parts found`,it:by.mask})}
   else if(f==='cart'){const[c,s]=CART_COST.cart;L.push(UP.cart?{label:'Cart armor',own:1,sub:CM_CARTD}:{id:'cart',label:'Cart armor',c,s,it:by.cart,sub:CM_CARTD})}
-  else{for(const[k,l,sb]of[['reach','Reach','a longer barrel: the flame reaches half again as far'],['width','Width','a flared nozzle: a wider jet, a third more'],['dmg','Heat','a hotter coil: half again the burn, and the flame runs blue']]){const i=by[k];L.push(UP[k]?{label:l,own:1,sub:sb}:{id:k,label:l,sub:sb,c:i?i.c:0,s:i?i.s:0,it:i})}
-    L.push({id:'bomb',label:'Build a bomb',sub:`one more bomb: ${charges} of ${MAXB} carried`,c:0,s:CART_COST.bomb,it:by.bomb})}
+  else{for(const[k,l,sb]of[['reach','Reach','flame reaches half again as far'],['width','Width','flame a third wider'],['dmg','Heat','flame does half again the damage']]){const i=by[k];L.push(UP[k]?{label:l,own:1,sub:sb}:{id:k,label:l,sub:sb,c:i?i.c:0,s:i?i.s:0,it:i})}
+    L.push({id:'bomb',label:'Build a bomb',sub:`+1 bomb: ${charges} of ${MAXB} carried`,c:0,s:CART_COST.bomb,it:by.bomb})}
   return L}
 function cartMenu(on){on=!!on&&(!on||cartNear());if(on===cartMenuOn)return;cartMenuOn=on;const m=document.getElementById('cartMenu');if(!m)return;
   if(on){CM.vis=true;CM.t=0;CM.out=0;CM.sel=-1;CM.row=0;CM.fx.length=0;m.hidden=false;m.classList.remove('lane');burnHeld=false;cartLetGo();
