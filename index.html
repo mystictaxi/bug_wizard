@@ -3101,6 +3101,7 @@ function cartArt(R0,f,part,o){// o.tl: 0 held level .. 1 set down, its front edg
     const m=f===2?-1:1,M=(a,b,w,h,c)=>R(m>0?a:-a-w,b,w,h,c),Mm=(dx,dy)=>(a,b,w,h,c)=>M(a+dx,b+dy,w,h,c),Mw=(dx,dy)=>(a,b,w,h,c)=>R0(m>0?a+dx:-a-dx-w,b+dy,w,h,c),
       al=x=>(x-m)*m;shear=(a,b,w,h,c)=>{for(let i=0;i<w;i++)R0(a+i,b+Math.round(T*al(a+i+.5)),1,h,c)};// the axle is at x=m; each column drops by how far ahead of it it is
     if(part==='back'){// far side, 10 px further north
+      R(-11,-1,22,12,'rgba(0,0,1,.3)');R(-6,-1,13,2,'rgba(0,0,1,.4)');// floor shadow over its whole footprint (laid with the far side, so it stays under the far wheel), and where the far wheel touches down
       cartHandles(R,f*2,0,5,'far',10,4.5);// far handle
       wheel(Mw(0,0),1,-5,5,true);return}
     // the bed: inside, then the load, then the near side over them
