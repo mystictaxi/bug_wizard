@@ -35,7 +35,7 @@ Done
   - survivors-style picks and kill-count flame levels
   - periodic crates and free bomb refills
   - the gold zone-clear banner and burst
-- A cleared zone pays a haul (22 chitin and 18 salvage in stacks), plus that nest's stash, plus a mask part.
+- A cleared zone pays a haul (20 chitin and 18 salvage in stacks), plus that nest's stash, plus a mask part.
 - Swarm ramp by zones cleared (`RAMP`):
   - more beats and bigger waves each zone
   - the on-screen cap goes 120, 170, 210, 250 (it was 240)
@@ -55,12 +55,12 @@ Done
 - Death (`cartDeath`, `deathTick`, `DIE_T`):
   - He sinks to his knees, the bugs pile over him (`drawDeathPile`), fade to black. No fanfare.
   - Away from a swarm: you wake beside the cart (the entrance hall if it is busted) with "I must have dropped my pack…". The pack lies where you fell and strays pick it away a unit at a time.
-  - In an active swarm (standing in a woken zone's room, or in the great hall with the centipede up; `swarmAt`):
+  - In an active swarm (standing in a woken zone's room; `swarmAt`):
     - the swarm withdraws and the crack seals over in silk (`sealNest`); only burning the silk wakes it again, its script from the start
     - the cart is torn apart (`cartBust(nest)`), and your pack and the whole bank go to that nest's stash
     - you wake wrapped in the wing's cocoon room (`P.cocoon`) and hold Burn to burn out; the hawk leads you to the cart parts
     - clear that zone without dying to get it all back; die to it again first and what it took before is gone for good (`n.dlost`)
-    - the boss resets fully instead of sealing; dying to it wakes you in the nearest cocoon room
+    - dying to the boss is not a swarm death: the boss resets fully and you wake at the cart, so a retry costs time, not the bank (as a swarm death the bot lost every boss attempt's bank and bombs and never won in 45 min on seeds 5 and 7)
   - Upgrades, bombs and cleared zones always stay.
 - Cocoon rooms (`cocoonRooms`, `COCR`): one per wing, its quiet room: Scullery (kitchen), Laundry (household), Guard post (guard), and a new Sacristy off the chapel nave's north wall. Rot over the floor, silk in the corners, the dead wrapped in a row along the north wall and against the side walls (the web victims' art, drawn in the wall pass at their own row), a gap for you. Studio: `cocoonroom`, `sacristy`; Player actions Dying and Wrapped.
 - Great hall:
@@ -86,7 +86,9 @@ Done
   - leaves chitin and salvage alone past the carry limit; on a cart run it only picks up what's within 3 tiles
 
 Deviations from the brief (flagged)
-- Chitin: at 1 in 10 small bugs, the ramped swarms (~4000 bugs over the four wings) paid about 3× the upgrade costs. The fix has two parts:
+- Balance pass (Dec 2026): with the death rework in, seeds 5 and 7 had dropped 694 and 512 chitin by the boss (1.9x and 1.4x the 366 the seven upgrades cost), most of it from kills in the big late zones; salvage 146 to 154 against 95 for upgrades plus bombs. Small-bug chitin is now about 1 in 17 (1 in 8 in a finale) in the first zone, thinning as before, and the haul 20 chitin: on those seeds about 1.3x and 1.0x. The brief's 1 in 10 can't hold at these swarm sizes. Salvage left as is (bombs take the slack).
+- Bad-spot tells (floor twitch, falling dust, a guttering lantern) from the original brief were replaced earlier by the hawk's warning, and the bible now names only the hawk. Not re-added; say if you want them back.
+- Chitin (earlier): at 1 in 10 small bugs, the ramped swarms (~4000 bugs over the four wings) paid about 3× the upgrade costs. The fix has two parts:
   - Chitin prices are ×3 (armor 36/75/120, flame 15/30/60, cart armor 30).
   - The drop rate thins as the swarms grow: 1 in 10 in the first wing, then about 1 in 19, 1 in 27 and 1 in 27 (finales double it). Seed 5 spawned 215, 595, 1302 and 1947 bugs per wing.
   - The first upgrade is still affordable after one wing.

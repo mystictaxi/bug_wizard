@@ -2976,11 +2976,11 @@ function matPick(d,dt){if(state!=='play'||deathT>0)return;const dd=Math.hypot(d.
   if(d.kind==='mask'){if(dd<.7){P.maskParts=(P.maskParts||0)+1;d.life=0;sfx('pickup')}return}
   if(dd<.95||d.pull){d.pull=1;const k=Math.min(1,dt*7/Math.max(.2,dd));d.x+=(P.x-d.x)*k;d.y+=(P.y-d.y)*k;
     if(Math.hypot(d.x-P.x,d.y-P.y)<.3){d.life=0;if(d.kind==='pack'){P.carry.c+=d.c||0;P.carry.s+=d.s||0}else P.carry[MATC[d.kind]]+=d.v;sfx.v=.5;sfx('pickup');sfx.v=1}}}
-// chitin off a kill: small bugs about 1 in 10 (finale waves 1 in 5), big bugs a handful
+// chitin off a kill: small bugs about 1 in 17 (finale waves 1 in 8), big bugs a handful
 function cartOnKill(m){if(!CARTM)return;if(m.thief&&m.thief.n>0)matDrop(m.x,m.y,m.thief.kind,m.thief.n);if(m.carry)drops.push({...m.carry,x:m.x,y:m.y,pull:0});
   if(m.thief||m.carryOnly)return;const fin=m.nest&&m.nest.script&&m.nest.bi>=m.nest.script.length;
-  /* 1 in 10 (1 in 5 in a finale) in the first zone; thinner as the swarms grow, so the wings pay about the same */const thin=m.nest&&m.nest.wk?RAMP[0].k/m.nest.wk:1;
-  if(Math.random()<(fin?.2:.1)*thin){matDrop(m.x,m.y,'chitin',1);lt('kill',1)}}
+  /* about 1 in 17 (1 in 8 in a finale) in the first zone; thinner as the swarms grow, so the wings pay about the same (1 in 10 paid ~1.6x the upgrades: see BACKLOG) */const thin=m.nest&&m.nest.wk?RAMP[0].k/m.nest.wk:1;
+  if(Math.random()<(fin?.12:.06)*thin){matDrop(m.x,m.y,'chitin',1);lt('kill',1)}}
 const bigDrop=(x,y)=>{if(CARTM){const v=3+Math.floor(Math.random()*3);matDrop(x,y,'chitin',v);lt('big',v)}};
 // fixed salvage spots: a few in every room off the hub, tucked by walls and corners (seeded by the level)
 function matSpots(){const rs=L1R.filter(r=>r.id!=='hub'&&r.id!=='great'&&r.kind==='room'),pick=[];
@@ -3261,7 +3261,7 @@ const FHEAT=()=>CARTM&&UP.dmg?1.5:1;
 function keyDrop(x,y){drops.push({x,y,kind:'key',v:1,life:1e9,mat:1,ph:0})}
 // a cleared zone pays: a big guaranteed haul of upgrade materials (enough to push you past your carry limit), a mask part, and whatever the thieves stashed by this crack
 function zoneHaul(n){const sp=(k,v)=>{for(let q=0;q<v;q+=CART_STACK){const a=Math.random()*6.283,r=rnd(.7,1.9);matDrop(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,k,Math.min(CART_STACK,v-q))}};
-  sp('chitin',22);sp('salvage',18);lt('haul',22);lt('haulS',18);if(n.stash){sp('chitin',n.stash.c);sp('salvage',n.stash.s);n.stash=null}n.dlost=0;
+  sp('chitin',20);sp('salvage',18);lt('haul',20);lt('haulS',18);if(n.stash){sp('chitin',n.stash.c);sp('salvage',n.stash.s);n.stash=null}n.dlost=0;
   if(!UP.mask&&!n.bossOnly)drops.push({x:n.fx+.8,y:n.fy+.3,kind:'mask',v:1,life:1e9,mat:1,ph:0})}
 
 // ---- theft: leave the cart unattended (out of its room or off-screen) and the walls come for it ----
@@ -3415,9 +3415,8 @@ function strayTick(dt){strayTick.t=(strayTick.t||0)-dt;if(strayTick.t>0)return;s
 // Cleared zones and upgrades always stay; the zone you died in resets; the boss resets fully ----
 let deathT=0,deathDone=false;
 const DIE_T=3.6;/* on his knees (.45 s), the bugs pile over him, black by 2.4 s; then the wake and a 1.2 s fade back */
-// in an active swarm? (standing in a woken zone's room, or in the great hall with the centipede up)
-function swarmAt(){const cl=cellOf[Math.floor(P.x)+Math.floor(P.y)*W];for(const n of nests){if(n.state!=='active'||n.bossOnly)continue;if(n.cells?n.cells.includes(cl):Math.hypot(P.x-n.fx,P.y-n.fy)<ZONE_R+5)return{n}}
-  if(BF&&BF.n&&BF.n.state!=='dead'&&(BF.state!=='quiet'||BF.sealed)&&GATE&&GATE.hall&&GATE.hall.has(Math.floor(P.x),Math.floor(P.y)))return{n:BF.n,boss:1};return null}
+// in an active swarm? (standing in a woken zone's room). The boss is not a swarm death: it resets fully and you wake at the cart, so a retry costs time, not the bank
+function swarmAt(){const cl=cellOf[Math.floor(P.x)+Math.floor(P.y)*W];for(const n of nests){if(n.state!=='active'||n.bossOnly)continue;if(n.cells?n.cells.includes(cl):Math.hypot(P.x-n.fx,P.y-n.fy)<ZONE_R+5)return{n}}return null}
 function cartDeath(){if(deathT>0)return true;P.deaths=(P.deaths||0)+1;const sw=swarmAt();P.dieSw=sw;P.dieA=0;P.sayDie=0;deathT=DIE_T;deathDone=false;introT=DIE_T;P.vx=P.vy=0;burnHeld=false;if(flameG)flameG.gain.value=0;sfx('hurt');
   const pk={c:P.carry?P.carry.c:0,s:P.carry?P.carry.s:0};P.carry={c:0,s:0};
   if(sw)sw.pack=pk;/* the swarm takes what you carry into the nest */else if(pk.c+pk.s>0){drops.push({x:P.x,y:P.y,kind:'pack',c:pk.c,s:pk.s,v:1,life:1e9,mat:1,ph:0});P.sayDie=1}
@@ -3434,9 +3433,9 @@ function deathTick(dt){cocoonTick(dt);if(deathT<=0)return;deathT-=dt;const el=DI
     for(const m of mites)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<5&&!m.thief)m.dead=true;fieldDirty=true;updBtns()}
   if(deathT<=0){deathT=0;const f=document.getElementById('cartFade');if(f)f.style.opacity='0';if(P.sayDie){P.sayDie=0;txt(P.x,P.y-1.3,'I must have dropped my pack…','#a89a88',15)}}}
 // a swarm death: the swarm withdraws and the crack seals over (the zone's script resets); the cart is torn apart and your pack and all the banked loot go to that nest.
-// Win the zone without dying to get it back; die to it again first and what it took before is gone for good. The boss resets instead of sealing.
+// Win the zone without dying to get it back; die to it again first and what it took before is gone for good.
 function swarmLoss(sw){const n=sw.n;if(n.dlost)n.stash=null;n.dlost=1;n.stash=n.stash||{c:0,s:0};n.stash.c+=sw.pack.c;n.stash.s+=sw.pack.s;
-  if(CART&&CART.state==='ok')cartBust(n,true);if(!sw.boss)sealNest(n)}
+  if(CART&&CART.state==='ok')cartBust(n,true);sealNest(n)}
 function sealNest(n){n.state='dormant';n.sealed=1;n.covered=false;n.pendingReveal=false;n.wakeAt=null;n.burst=0;n.script=null;n.ev=[];n.waveN=0;n.bi=0;n.cleanup=false;n.scoutT=rnd(8,14);
   const tx=Math.floor(n.fx),ty=Math.floor(n.fy);for(let b=-2;b<=2;b++)for(let a=-3;a<=3;a++){const x=tx+a,y=ty+b,d=Math.hypot(a*.8,b);if(d>2.2||solid[x+y*W]===1)continue;const k=x+y*W;webT[k]=Math.max(webT[k],Math.min(1,1.35-d/2.2));webB[k]=0;if(fire)fire[k]=0}}
 // you wake wrapped in silk among the other cocoons: burn your way out
