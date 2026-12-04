@@ -1016,7 +1016,11 @@ fitLayout(L1MAIN);
 const L1CY={W:88,H:78,start:[44.5,67.5],supply:[12.5,67.5],
  rooms:[["court","Courtyard",'room','outer','quiet','court',0,[[8,10,72,60]]]],
  doors:[],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0}};
-let L1=L1MAIN;
+/* the swarm test room: one bare hall, a nest in the middle, nothing else */
+const L1SW={W:64,H:60,start:[32.5,50.5],supply:[10.5,50.5],
+ rooms:[["arena","Swarm room",'room','arena','quiet','center',1,[[6,8,52,46]]]],
+ doors:[],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0}};
+let L1=L1MAIN,SWR=false;
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
 const L1FLOOR={court:'turf',great:'inlaid',lobby:'inlaid',hub:'flag',towerW:'flag',towerE:'flag',vest:'run',galW:'run',galE:'run',hallW:'run',hallE:'run',hhall:'run',serv:'run',passage:'run',ghall:'run',lpass:'run',sstair:'flag',scullery:'flag',larder:'dirt',pantry:'plank',kitchen:'checker',servants:'plank',laundry:'drain',stores:'plank',post:'cobble',guard:'cobble',armory:'flag',captain:'plank',barracks:'plank',nave:'nave',balcony:'flag'};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
@@ -1551,8 +1555,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    kit('barracks',(x,y,w,h)=>{for(let by=y+1;by<y+h-2;by+=3){block(x+1,by,1,2,FT.BED,2);block(x+w-2,by,1,2,FT.BED,2)}Rg('barracks',x+4,y+3);C('barracks',x+4,y+h-5,3,3,FT.HEAP,2);Rg('barracks',x+4,y+8)});
    if(CYM)gardenLayout(L1R);else gard=null;
    /* nests: three of the four rooms that can hold one, picked now so no column stands in a nest's clearing */
-   NESTR=window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:NEST_CLEAR})}
-   placeSupports(L1R,room,[[SCX,SCY],[L1SX,L1SY]]);
+   NESTR=SWR?['arena']:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:NEST_CLEAR})}
+   if(!SWR)placeSupports(L1R,room,[[SCX,SCY],[L1SX,L1SY]]);
    if(gard)gardenProps();
    // the boss hall's four columns stand in the table lines (laid with the furniture); the middle chandeliers' ropes come down the west pair
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great');for(const[x,y]of GREATCOLS){const n=L1C.length,h=wallH[x+y*W];L1C.push({x,y,s:2,h,st:'fluted',r:gi,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<2;b++)for(let a=0;a<2;a++)colAt[x+a+(y+b)*W]=n}}
@@ -1829,7 +1833,7 @@ function pushWater(o,r){if(!water)return;const tx=Math.floor(o.x),ty=Math.floor(
 function pushSolid(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(isSolid(tx+a,ty+b))pushRect(o,r,tx+a,ty+b);else pushHalf(o,r,tx+a,ty+b)}
 
 // ---------- reset ----------
-function reset(){introT=0;resize();CYM=!!window.CYFORCE||/(^|[#&])court\b/.test(location.hash);L1=CYM?L1CY:L1MAIN;document.body.classList.toggle('outdoor',CYM);BOSSM=!CYM&&!!window.BOSSFORCE;L1M=CYM||BOSSM||/(^|[#&])(l1|cart)\b/.test(location.hash)||!!window.L1FORCE||!!window.CARTFORCE;CARTM=L1M&&!BOSSM&&!window.EXPLOREFORCE;/* the courtyard test has the cart too */BOSSL=L1M&&!CYM;if(L1M){W=L1.W;H=L1.H}else{W=H=C*G+1}N=W*H;if(L1M)genL1();else{sdir=null;genMap()}EX=SCX;EY=SCY;SX=L1M?L1SX:EX+5;SY=L1M?L1SY:EY;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=Math.floor(SX)+a+(Math.floor(SY)+b)*W;if(solid[k]>1&&solid[k]!==6)solid[k]=0}placeFolk();halfCols();
+function reset(){introT=0;resize();CYM=!!window.CYFORCE||/(^|[#&])court\b/.test(location.hash);SWR=!CYM&&!!window.SWARMFORCE&&!window.BOSSFORCE;L1=CYM?L1CY:SWR?L1SW:L1MAIN;document.body.classList.toggle('outdoor',CYM);BOSSM=!CYM&&!!window.BOSSFORCE;L1M=CYM||BOSSM||/(^|[#&])(l1|cart)\b/.test(location.hash)||!!window.L1FORCE||!!window.CARTFORCE;CARTM=L1M&&!BOSSM&&!window.EXPLOREFORCE;/* the courtyard test has the cart too */BOSSL=L1M&&!CYM&&!SWR;if(L1M){W=L1.W;H=L1.H}else{W=H=C*G+1}N=W*H;if(L1M)genL1();else{sdir=null;genMap()}EX=SCX;EY=SCY;SX=L1M?L1SX:EX+5;SY=L1M?L1SY:EY;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=Math.floor(SX)+a+(Math.floor(SY)+b)*W;if(solid[k]>1&&solid[k]!==6)solid[k]=0}placeFolk();halfCols();
   P={shMax:12,shCh:100,shield:0,sword:1,swordT:0,swordCd:0,swA:0,swId:0,webbed:0,fuel:100,fuelWarn:0,slide:0,glue:0,glueT:0,st:0,wh:null,flame:1,prevFlame:0,nextFlame:FLAME_PER,reachFx:0,x:SCX,y:SCY,vx:0,vy:0,hp:8,max:8,armor:4,amax:4,inv:0,aim:0,whip:0,whipT:0,whipAnim:0,whipA:0,jetT:0,candle:100,guard:100,guardCd:0,guardBrk:0,combo:0,litT:0,webBurn:0,swSweep:0};if(CANDLE())P.fuel=0;if(BOSSM){// boss test: start at the hall's far end, with the flame a player would have by the boss
     const n=BF0n();let best=null,bd=1e9;for(let y=74;y<84;y++)for(let x=72;x<93;x++){const k=x+y*W;if(solid[k])continue;let ok=true;for(const d of[1,-1,W,-W])if(solid[k+d])ok=false;if(!ok)continue;const dd=Math.hypot(x+.5-n.fx,y+.5-(n.fy-17));if(dd<bd){bd=dd;best=[x+.5,y+.5]}}if(best){P.x=best[0];P.y=best[1]}P.flame=6}
   chopHits.clear();camX=P.x;camY=P.y;
@@ -1846,7 +1850,7 @@ function reset(){introT=0;resize();CYM=!!window.CYFORCE||/(^|[#&])court\b/.test(
    for(let q=0,tr=0;q<6&&tr<200;tr++){const d=doors[Math.floor(Math.random()*doors.length)];if(!ok(d[0],d[1]))continue;fill(d[0]+.5,d[1]+.5,rnd(2.2,3));q++}
    for(let q=0,tr=0;q<5&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],[x,y]=webSnap((c%G)*C+4+Math.random()*(C-7),Math.floor(c/G)*C+4+Math.random()*(C-7));if(!ok(x,y))continue;fill(x,y,rnd(3,4.5));q++}
    for(const[hx,hy,hr]of homes){const n=hr>3.2?2:1;for(let q=0;q<n;q++){const a=Math.random()*6.283,x=hx+Math.cos(a)*hr*.5,y=hy+Math.sin(a)*hr*.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;foes.push({nest:null,home:{x:hx,y:hy},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:28,max:28,flash:0,shotT:rnd(1,3),aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28})}}}
-  if(L1M&&!BOSSM&&!CYM){const rid=id=>(L1R.find(r=>r.id===id)||{}).i,hub=rid('hub'),hall=rid('great'),homes=[];
+  if(L1M&&!BOSSM&&!CYM&&!SWR){const rid=id=>(L1R.find(r=>r.id===id)||{}).i,hub=rid('hub'),hall=rid('great'),homes=[];
    const fill=(cx,cy,r)=>{homes.push([cx,cy,r]);for(let b=-Math.ceil(r);b<=Math.ceil(r);b++)for(let a=-Math.ceil(r);a<=Math.ceil(r);a++){const x=Math.floor(cx)+a,y=Math.floor(cy)+b,d=Math.hypot(a,b);if(d>r||isSolid(x,y))continue;const k=x+y*W;if(cellOf[k]===hub||lvl[k])continue;webT[k]=Math.max(webT[k],Math.min(1,1.25-d/r))}};
    const ok=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y),k=tx+ty*W;return!isSolid(tx,ty)&&!lvl[k]&&!stair[k]&&Math.hypot(x-EX,y-EY)>9&&!nests.some(n=>Math.hypot(n.fx-x,n.fy-y)<5)};
    // webs hang in the open doorways of the wings (never the entrance hall's) and in a few rooms
@@ -1855,12 +1859,12 @@ function reset(){introT=0;resize();CYM=!!window.CYFORCE||/(^|[#&])court\b/.test(
    const rs=L1R.filter(r=>r.role==='search'||r.role==='payoff');
    for(let q=0,tr=0;q<5&&tr<200;tr++){const r=rs[Math.floor(Math.random()*rs.length)],[rx,ry,rw,rh]=r.rects[0];if(rw<8||rh<8)continue;const[x,y]=webSnap(rx+3+Math.random()*(rw-6),ry+3+Math.random()*(rh-6));if(!ok(x,y)||homes.some(h=>Math.hypot(h[0]-x,h[1]-y)<8))continue;fill(x,y,rnd(3,4.5));q++}
    for(const[hx,hy,hr]of homes){const n=hr>3.2?2:1;for(let q=0;q<n;q++){const a=Math.random()*6.283,x=hx+Math.cos(a)*hr*.5,y=hy+Math.sin(a)*hr*.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;foes.push({nest:null,home:{x:hx,y:hy},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:28,max:28,flash:0,shotT:rnd(1,3),aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28})}}}
-  placeWebVictims();if(L1M&&!BOSSM)cocoonRooms();buildTerr();
+  if(!SWR)placeWebVictims();if(L1M&&!BOSSM&&!SWR)cocoonRooms();buildTerr();
   rainbows=[];nextRainbow=BOSSM?1e9:rnd(150,210);
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:0};/* the starting salt ring is gone */sipN=0;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
-  nextCentT=60;booms=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM&&!CYM?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&!CYM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */if(CARTM)cartInit();else cartOff();updBtns()}
+  nextCentT=60;booms=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM&&!CYM&&!SWR?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&!CYM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */if(CARTM&&SWR)swarmRoomInit();else if(CARTM)cartInit();else cartOff();updBtns()}
 const swordR=()=>CANDLE()?(LONG()?2.25:1.3)+(P.sword-1)*.2+(P.flame-1)*.08+(P.swSweep?.4:0):1.45+(P.sword-1)*.2,whipR=()=>1.8+P.whip*.55,flameR=()=>2.1+.4*((P.fR||P.flame)-1)+stkR(),flameSafe=()=>flameR()*.4;
 function updBtns(){const ns=state==='play'&&P&&siphons&&nearSip();updBtns.ns=!!ns;document.getElementById('sipTxt').textContent=ns?'Pick up':'Siphon';sipLbl.textContent='×'+sipN;sipBtn.classList.toggle('empty',sipN<=0&&!ns);bombLbl.textContent='×'+charges;baitLbl.textContent=burnHeld?'burning':'hold'}
 
@@ -3057,6 +3061,8 @@ function endCard(){state='end';if(flameG)flameG.gain.value=0;if(rollG)rollG.gain
 function cartInit(){upLoad();upApply();P.armor=P.amax;P.carry={c:0,s:0};charges=3;
   /* right beside you at the start: on your right, side on (facing east) so you see all of it, you at its handles */const o0=cartStandOff(0),[x,y]=cartSpot(P.x+o0[0],P.y+o0[1],0);CART={x,y,a:0,f:0,d:0,v:0,held:false,relT:0,idleT:0,state:'ok',bank:{c:0,s:0},roll:0,work:0,unatt:0,thiefT:0,stolen:0,bank0:0,thieves:0,warned:false,wreck:null,got:{wheel:0,frame:0}};{const[hx,hy]=cartHand(CART);if(!isSolid(Math.floor(hx),Math.floor(hy))){P.x=hx;P.y=hy}}
   P.maskParts=0;P.key=false;P.part=null;P.deaths=0;deathT=0;P.cocoon=null;P.dieA=null;P.dieSw=null;P.sayDie=0;{const f=document.getElementById('cartFade');if(f)f.style.opacity='0'}cartMenu(false);LOOTT={};matSpots();gateInit();bossSnap()}
+// the swarm room: everything cartInit sets up for the player, but no cart
+function swarmRoomInit(){upLoad();upApply();P.armor=P.amax;P.carry={c:0,s:0};charges=3;cartOff();P.maskParts=0;P.key=false;P.part=null;P.deaths=0;deathT=0;P.cocoon=null;P.dieA=null;P.dieSw=null;P.sayDie=0;{const f=document.getElementById('cartFade');if(f)f.style.opacity='0'}LOOTT={}}
 // any action lets go of the handles
 function cartLetGo(){const c=CART;if(!CARTM||!c||!c.held)return;c.held=false;c.relT=t+.7;c.a=c.d*Math.PI/4;c.v=0;c.idleT=0;sfx('thud')}
 // handles against a wall (nowhere to stand behind it): press into the cart from any open side for a moment and you swing it round, handles to you, and take hold
@@ -3722,7 +3728,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
    {let bn=null,bd=1e9;for(const n of nests)if(n.state!=='dead'){const d=Math.hypot(n.fx-P.x,n.fy-P.y);if(d<bd){bd=d;bn=n}}const NR=32;if(bn&&bd<NR){const k=1-bd/NR,k2=k*k;P.nestSk=(P.nestSk||0)+dt*(1.5+k2*22);while(P.nestSk>=1){P.nestSk--;skitter(.012+k2*.11,clamp((bn.fx-P.x)/9,-1,1))}}}}
   {const inS=!CARTM&&!SUP_GONE&&Math.abs(P.x-SX)<1.6&&Math.abs(P.y-SY)<1.6;if(inS){let any=false;if(P.fuel<100){P.fuel=Math.min(100,P.fuel+dt*40);any=true}if(P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+dt*4);any=true}if(charges<MAXB){charges=MAXB;updBtns();any=true}
      if(any){P.refT=(P.refT||0)-dt;if(P.refT<=0){P.refT=.18;sfx('refill');parts.push({x:P.x+rnd(-.4,.4),y:P.y+.3,vx:0,vy:-1.2,life:.5,c:'#9fe6e0',s:.07})}}if(!P.inSupply){P.inSupply=true;txt(SX,SY-1.8,'RESUPPLYING','#9fe6e0',15)}}else P.inSupply=false}
-  if(CARTM)cartTick(dt);P.webCd=Math.max(0,(P.webCd||0)-dt);{const k=fidx(P.x,P.y);if(k>=0&&webT[k]>.3&&webB[k]<=0&&P.webCd<=0&&!(P.webbed>0||P.swordT>0)){P.webbed=1.1;P.webCd=2.4;P.vx=P.vy=0;webT[k]=Math.max(0,webT[k]-.25);txt(P.x,P.y-1,'STUCK IN THE WEB','#efe6d8',18);sfx('stuck')}}
+  if(CARTM)cartTick(dt);if(SWR)P.fuel=100;/* the swarm room has no cart to refill at: fuel never runs out */P.webCd=Math.max(0,(P.webCd||0)-dt);{const k=fidx(P.x,P.y);if(k>=0&&webT[k]>.3&&webB[k]<=0&&P.webCd<=0&&!(P.webbed>0||P.swordT>0)){P.webbed=1.1;P.webCd=2.4;P.vx=P.vy=0;webT[k]=Math.max(0,webT[k]-.25);txt(P.x,P.y-1,'STUCK IN THE WEB','#efe6d8',18);sfx('stuck')}}
   P.inv-=dt;P.reachFx=Math.max(0,P.reachFx-dt);if(banner){banner.life-=dt;if(banner.life<=0)banner=null}
   if(false&&fumeDebt>=SIP_COST&&!sipPending&&sipN+drops.filter(d=>d.kind==='siphon').length<2){sipPending=true;sipT=5}
   if(sipPending){sipT-=dt;if(sipT<=0){for(let k=0;k<30;k++){const x=Math.floor(P.x+rnd(-3,3)),y=Math.floor(P.y+rnd(-3,3));if(isSolid(x,y)||Math.hypot(x+.5-P.x,y+.5-P.y)<1.5)continue;drops.push({x:x+.5,y:y+.5,kind:'siphon',life:20});txt(x+.5,y,'SIPHON DROPPED','#9fe6e0',15);sipPending=false;fumeDebt-=SIP_COST;break}}}
@@ -6270,7 +6276,7 @@ function swarmDrop(){const live=nests.filter(n=>n.state==='dormant'&&!n.bossOnly
   {const cv=covers.find(c=>c.nest===n);if(cv){for(const k of cv.tiles){if(solid[k]===2)solid[k]=0;furn[k]=0}cv.gone=true}n.covered=false;n.pendingReveal=false;fieldDirty=true}
   const r=L1R.find(q=>q.i===n.cells[0]),[rx,ry,rw,rh]=r.rects[0];let best=null,bd=1e9;
   for(let y=ry+1;y<ry+rh-1;y++)for(let x=rx+1;x<rx+rw-1;x++){if(!n.cells.includes(cellOf[x+y*W]))continue;let ok=true;for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1;a++)if(isSolid(x+a,y+b)||(lvl&&lvl[x+a+(y+b)*W])){ok=false;break}if(!ok)continue;const dc=Math.hypot(x+.5-n.fx,y+.5-n.fy),nb=NESTB(n);if(dc<(nb?7.4:3.5))continue;const sc=Math.abs(dc-(nb?8.2:5))*2+Math.hypot(x+.5-(rx+rw/2),y+.5-(ry+rh/2))*.5;if(sc<bd){bd=sc;best=[x+.5,y+.5]}}
-  if(!best)best=[n.fx,n.fy+3];P.x=best[0];P.y=best[1];P.vx=P.vy=0;P.hp=P.max;P.fuel=100;P.armor=P.amax;camX=P.x;camY=P.y;
+  if(SWR)best=[n.fx,n.fy+6.2];/* the swarm room: straight south, facing the nest */if(!best)best=[n.fx,n.fy+3];P.x=best[0];P.y=best[1];P.vx=P.vy=0;P.hp=P.max;P.fuel=100;P.armor=P.amax;camX=P.x;camY=P.y;
   // the cart comes along, parked a step away, for fuel and upgrades
   if(CART&&CART.state==='ok'){for(const[a,b]of[[2,1],[-2,1],[2,-1],[-2,-1],[0,2],[0,-2]]){const x=P.x+a,y=P.y+b;if(!isSolid(Math.floor(x),Math.floor(y))&&n.cells.includes(cellOf[Math.floor(x)+Math.floor(y)*W])){CART.x=x;CART.y=y;break}}}
   n.seen=true;introT=0;banner=null;wake(n)}
