@@ -68,6 +68,11 @@ Done
   - shops in order: armor I, reach, armor II, width, cart armor, heat, armor III
   - builds bombs from spare salvage and banks a heavy load
   - builds the mask, rebuilds a busted cart, fetches the dropped pack
+  - goes back for mask parts left at cleared cracks (it used to leave them past its 14-tile pickup range and never get the mask: a dead end before the boss)
+  - refilling: only heads for a cart stand it can reach and that counts as at the cart; gives up on a stand after 20 s and tries another; ends the trip as soon as it's full, wherever it is
+  - after a bust, with only the boss left and the next buy out of reach: burns strays for loot (up to 5 min) instead of idling
+  - logs `no path: <mode> to (x,y) from (x,y)` and stuck refills, so stalls can be traced
+  - known: on seeds 7 and 11 (main too) it reaches the boss but dies there 13+ times and doesn't finish in 45 min; seed 5 sometimes kites a zone for 30 min
   - fights the boss, takes the key to the garden doors
   - takes the cart's handles from behind: walks round to a spot behind them (the parked cart is solid in its paths), then straight in along its facing
   - strays near it while working the cart (the flame doesn't fire while holding it): lets go and stands till everything in reach is burnt; away from the cart it keeps walking and lets the flame fire
