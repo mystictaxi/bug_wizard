@@ -269,7 +269,7 @@ Each level's layout (castle map, areas, rooms and connections) is authored. The 
 - **Nest life bar (Dec 4):** shown for the whole fight wherever you are in it; while the nest grows back the bar flashes and "THE NEST IS REGENERATING ▲" pulses over it. The nest's eyes are green like the bugs'.
 - **Nest light (Dec 4):** the nest's own pink glow no longer drives its rim or backlight (`lightVec` skips it), so it isn't edged in red; each sac takes the light that reaches it (`nestForm`: warm on the side facing the light, falling to shadow on the far side), so the heap reads round, not flat.
 - **Nest fight eased (Dec 4):** waves scale gentler (`NEST_CNT` .75/.85/.95/1.05, `NEST_SPD` .9/1/1.1/1.2), the flood is smaller (`FLOOD_K` 1.7), the nest waits 3.5 s before it regenerates and regrows slower (`NEST_REGEN` .003); the final wave's spiral is thinner, one lunge and one ram pack less often; the rhino beetle winds up longer and hits for 1; rings carry no acid bugs (burnt acid boils into gas). The bot now clears the nest in about 3 runs out of 5.
-- **Rhino beetle life (Dec 4):** 70 (+35 a zone), down from 130.
+- **Rhino beetle life (Dec 4):** 40 (+20 a zone), down from 130.
 - **Ember ring replaces Fire bombs (Dec 4):** the streak mod `orbit`: three big coals circle you (1.55 tiles out) and burn the bugs they touch; quiet, no blasts or shake, works whether or not you're firing. Each lights the floor round it.
 - **Upgrade offers (Dec 4):** an offer at streak levels 2, 4, 6, 8 and 9 (`STK_OFFER`), so all five mods can be running by the top of a fight; they all stack and stay till the fight ends.
 - **Music follows the waves:** the combat music's tempo rises with the nest's phase like its drum (`MUS_K` 1, 1.1, 1.22, 1.36), from the end of the flood.
