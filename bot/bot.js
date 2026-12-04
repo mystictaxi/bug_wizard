@@ -147,7 +147,10 @@ function pushTo(x,y){const c=E.CART,P=E.P,cd=c.d??c.f*2,dir=[Math.cos(cd*Math.PI
         if(!b||(pk.side&&pk.side.n>=3)){log('cart handle against a wall and no side to turn it from: parked');st.parkDone=st.park;return null}pk.side={x:b[0],y:b[1],until:E.t+10,n:(pk.side?pk.side.n:0)+1}}
       st.mode='cart-turn';pk.bestT=E.t;if(D(pk.side.x,pk.side.y,P.x,P.y)>.25)return goTo(pk.side.x,pk.side.y,.15);const dx=c.x-P.x,dy=c.y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
     pk.side=null;
+    // can't get on the handles (set down at an angle by a wall): walk into the cart and keep pressing; it swings round to you
+    if(pk.gt0==null)pk.gt0=E.t;if(E.t-pk.gt0>4){st.mode='cart-turn';pk.bestT=E.t;if(E.t-pk.gt0>9)pk.gt0=E.t;if(E.ev(`cartDist(${P.x},${P.y})`)>.4)return goTo(c.x,c.y,.3);const dx=c.x-P.x,dy=c.y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
     return grab(c,hx,hy,dir)}
+  pk.gt0=null;
   st.mode='cart-push';st.pushing=true;
   // jammed against a corner: wiggle (straight on, or turned a little either way) for a moment
   {const mv=pk.lx==null?1:D(c.x,c.y,pk.lx,pk.ly);pk.lx=c.x;pk.ly=c.y;pk.stall=mv<.004?(pk.stall||0)+1/60:0;
@@ -358,7 +361,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(st.strayT>E.t){st.mode='stray';return want(nb&&nd<.8?steer(P.x-nb.x,P.y-nb.y):[0,0])}
     if(nb&&nd<.7&&!ahead){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
   // pickups nearby: none past the carry limit; on the way somewhere with the cart, only what's right by us
-  {const cartRun=CM()&&cartOK()&&st.park&&st.parkDone!==st.park,full=CM()&&E.carryN()>=CARRYL;
+  {const cartRun=CM()&&cartOK()&&(st.park&&st.parkDone!==st.park||E.t-(st.escCartT??-9)<2),full=CM()&&E.carryN()>=CARRYL;
    let best=null,bd=cartRun?3:O.pickR??14;const take=d=>(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
     for(const d of E.drops){if(!take(d)||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
     if(best){st.mode='pickup';return want(goTo(best.x,best.y,.3))}}
@@ -366,7 +369,11 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(O.folk!==false){const fol=E.folk.filter(f=>f.state==='follow');let h=null,hd=O.folkR??16;for(const f of E.folk){if((f.state!=='hiding'&&f.state!=='webbed')||!reach(f.x,f.y))continue;const d=D(f.x,f.y,P.x,P.y)*(f.state==='webbed'?.7:1);if(d<hd){hd=d;h=f}}
     if(h&&h.state==='webbed'){if(st.mode!=='survivor-web')log('freeing a webbed survivor');st.mode='survivor-web';if(D(h.x,h.y,P.x,P.y)<1.1)return want([0,0]);return want(goTo(h.x,h.y,.9))}
     if(h){st.mode='survivor';return want(goTo(h.x,h.y,1))}
-    if(fol.length&&!(st.escNo>E.t)){const d=D(P.x,P.y,E.EX,E.EY);if(st.escBest==null||d<st.escBest-1){st.escBest=d;st.escT=E.t}if(E.t-st.escT>45){st.escNo=E.t+90;st.escBest=null;log('escort stuck, moving on')}else{st.mode='escort';return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
+    if(fol.length&&!(st.escNo>E.t)){const d=D(P.x,P.y,E.EX,E.EY);if(st.escBest==null||d<st.escBest-1){st.escBest=d;st.escT=E.t}if(E.t-st.escT>45){st.escNo=E.t+90;st.escBest=null;log('escort stuck, moving on')}else{st.mode='escort';
+      // bring the cart along (it isn't left alone, so no running back and forth between the survivors and the cart)
+      const c=CM()&&E.CART;if(c&&c.state==='ok'&&!(st.escCartNo>E.t)&&D(c.x,c.y,P.x,P.y)<14){const pd0=st.parkDone,pp=st.park,v=pushTo(E.EX,E.EY);st.parkDone=pd0;st.park=pp;
+        if(v){st.escCartT=E.t;if(st.mode.startsWith('cart-'))st.mode='cart-escort';return want(v)}st.escCartNo=E.t+30}
+      return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
   {const pr=E.nests.find(n=>n.pendingReveal);if(pr&&reach(pr.fx,pr.fy)){st.mode='reveal';return want(goTo(pr.fx,pr.fy+2,1.5))}}
   if(CM()&&!E.UP.mask){const mk=E.drops.filter(d=>d.kind==='mask'&&d.life>0&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
     if(mk){if(st.mode!=='mask-part')log(`fetching a mask part (${E.P.maskParts||0} of 4)`);st.mode='mask-part';return want(goTo(mk.x,mk.y,.3))}}

@@ -1842,7 +1842,7 @@ function reset(){introT=0;resize();CYM=!!window.CYFORCE||/(^|[#&])court\b/.test(
   rainbows=[];nextRainbow=BOSSM?1e9:rnd(50,80);
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
-  salt={x:P.x,y:P.y,r:2.3,life:9};sipN=0;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
+  salt={x:P.x,y:P.y,r:2.3,life:0};/* the starting salt ring is gone */sipN=0;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
   nextCentT=60;booms=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM&&!CYM?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&!CYM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */if(CARTM)cartInit();else cartOff();updBtns()}
 const swordR=()=>CANDLE()?(LONG()?2.25:1.3)+(P.sword-1)*.2+(P.flame-1)*.08+(P.swSweep?.4:0):1.45+(P.sword-1)*.2,whipR=()=>1.8+P.whip*.55,flameR=()=>2.1+.4*((P.fR||P.flame)-1),flameSafe=()=>flameR()*.4;
 function updBtns(){const ns=state==='play'&&P&&siphons&&nearSip();updBtns.ns=!!ns;document.getElementById('sipTxt').textContent=ns?'Pick up':'Siphon';sipLbl.textContent='×'+sipN;sipBtn.classList.toggle('empty',sipN<=0&&!ns);bombLbl.textContent='×'+charges;baitLbl.textContent=burnHeld?'burning':'hold'}
@@ -2048,7 +2048,10 @@ function pushTo(x,y){const c=E.CART,P=E.P,cd=c.d??c.f*2,dir=[Math.cos(cd*Math.PI
         if(!b||(pk.side&&pk.side.n>=3)){log('cart handle against a wall and no side to turn it from: parked');st.parkDone=st.park;return null}pk.side={x:b[0],y:b[1],until:E.t+10,n:(pk.side?pk.side.n:0)+1}}
       st.mode='cart-turn';pk.bestT=E.t;if(D(pk.side.x,pk.side.y,P.x,P.y)>.25)return goTo(pk.side.x,pk.side.y,.15);const dx=c.x-P.x,dy=c.y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
     pk.side=null;
+    // can't get on the handles (set down at an angle by a wall): walk into the cart and keep pressing; it swings round to you
+    if(pk.gt0==null)pk.gt0=E.t;if(E.t-pk.gt0>4){st.mode='cart-turn';pk.bestT=E.t;if(E.t-pk.gt0>9)pk.gt0=E.t;if(E.ev(`cartDist(${P.x},${P.y})`)>.4)return goTo(c.x,c.y,.3);const dx=c.x-P.x,dy=c.y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
     return grab(c,hx,hy,dir)}
+  pk.gt0=null;
   st.mode='cart-push';st.pushing=true;
   // jammed against a corner: wiggle (straight on, or turned a little either way) for a moment
   {const mv=pk.lx==null?1:D(c.x,c.y,pk.lx,pk.ly);pk.lx=c.x;pk.ly=c.y;pk.stall=mv<.004?(pk.stall||0)+1/60:0;
@@ -2259,7 +2262,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(st.strayT>E.t){st.mode='stray';return want(nb&&nd<.8?steer(P.x-nb.x,P.y-nb.y):[0,0])}
     if(nb&&nd<.7&&!ahead){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
   // pickups nearby: none past the carry limit; on the way somewhere with the cart, only what's right by us
-  {const cartRun=CM()&&cartOK()&&st.park&&st.parkDone!==st.park,full=CM()&&E.carryN()>=CARRYL;
+  {const cartRun=CM()&&cartOK()&&(st.park&&st.parkDone!==st.park||E.t-(st.escCartT??-9)<2),full=CM()&&E.carryN()>=CARRYL;
    let best=null,bd=cartRun?3:O.pickR??14;const take=d=>(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
     for(const d of E.drops){if(!take(d)||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
     if(best){st.mode='pickup';return want(goTo(best.x,best.y,.3))}}
@@ -2267,7 +2270,11 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(O.folk!==false){const fol=E.folk.filter(f=>f.state==='follow');let h=null,hd=O.folkR??16;for(const f of E.folk){if((f.state!=='hiding'&&f.state!=='webbed')||!reach(f.x,f.y))continue;const d=D(f.x,f.y,P.x,P.y)*(f.state==='webbed'?.7:1);if(d<hd){hd=d;h=f}}
     if(h&&h.state==='webbed'){if(st.mode!=='survivor-web')log('freeing a webbed survivor');st.mode='survivor-web';if(D(h.x,h.y,P.x,P.y)<1.1)return want([0,0]);return want(goTo(h.x,h.y,.9))}
     if(h){st.mode='survivor';return want(goTo(h.x,h.y,1))}
-    if(fol.length&&!(st.escNo>E.t)){const d=D(P.x,P.y,E.EX,E.EY);if(st.escBest==null||d<st.escBest-1){st.escBest=d;st.escT=E.t}if(E.t-st.escT>45){st.escNo=E.t+90;st.escBest=null;log('escort stuck, moving on')}else{st.mode='escort';return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
+    if(fol.length&&!(st.escNo>E.t)){const d=D(P.x,P.y,E.EX,E.EY);if(st.escBest==null||d<st.escBest-1){st.escBest=d;st.escT=E.t}if(E.t-st.escT>45){st.escNo=E.t+90;st.escBest=null;log('escort stuck, moving on')}else{st.mode='escort';
+      // bring the cart along (it isn't left alone, so no running back and forth between the survivors and the cart)
+      const c=CM()&&E.CART;if(c&&c.state==='ok'&&!(st.escCartNo>E.t)&&D(c.x,c.y,P.x,P.y)<14){const pd0=st.parkDone,pp=st.park,v=pushTo(E.EX,E.EY);st.parkDone=pd0;st.park=pp;
+        if(v){st.escCartT=E.t;if(st.mode.startsWith('cart-'))st.mode='cart-escort';return want(v)}st.escCartNo=E.t+30}
+      return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
   {const pr=E.nests.find(n=>n.pendingReveal);if(pr&&reach(pr.fx,pr.fy)){st.mode='reveal';return want(goTo(pr.fx,pr.fy+2,1.5))}}
   if(CM()&&!E.UP.mask){const mk=E.drops.filter(d=>d.kind==='mask'&&d.life>0&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
     if(mk){if(st.mode!=='mask-part')log(`fetching a mask part (${E.P.maskParts||0} of 4)`);st.mode='mask-part';return want(goTo(mk.x,mk.y,.3))}}
@@ -2389,7 +2396,7 @@ function wallSpawn(n,kind){// a bug pushes out of the foot of a wall around the 
 function spawnPack(n,count){const p=flankPos(n);if(!p){for(let i=0;i<count;i++)spawnSmall(pickMix(n.th),n.fx,n.fy,n);return}
   for(let i=0;i<count;i++)spawnSmall(waveKind(n),p[0],p[1],n);burst(p[0],p[1],14,'#5a4532',4);burst(p[0],p[1],6,n.th.col,3);rings.push({x:p[0],y:p[1],r:.1,life:.45,c:'140,110,80'})}
 function nestAtTile(x,y){return nests.find(n=>n.state!=='dead'&&n.tx===x&&n.ty===y)}
-function wake(n){if(n.state!=='dormant')return;sfx('zone');n.state='active';n.wakeAt=t+CRACK_CAM.pan;introT=CRACK_CAM.total;crackCam={n,t:0};P.vx=P.vy=0;n.burst=Math.round(80*(CARTM?RAMP[Math.min(3,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length)].k:(1+cleared*.25)));n.seen=true;n.waveT=1.2+CRACK_CAM.pan;{const others=nests.filter(o=>o!==n&&o.state==='active').length;if(others)showBanner('ANOTHER INFESTATION ZONE',`${others+1} zones active · twice the bugs`,'#ff5a4a');else showBanner('INFESTATION ZONE','kill everything that comes out of the crack','#ff5a4a')}/* the first bugs come out once the camera is on the crack: see crackCam */}
+function wake(n){if(n.state!=='dormant')return;sfx('zone');n.state='active';n.wakeAt=t+CRACK_CAM.pan;introT=CRACK_CAM.total;crackCam={n,t:0};P.vx=P.vy=0;n.burst=Math.round(80*(CARTM?RAMP[Math.min(3,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length)].k:(1+cleared*.25)));n.seen=true;n.waveT=1.2+CRACK_CAM.pan;{const others=nests.filter(o=>o!==n&&o.state==='active').length;if(others)showBanner('INFESTATION ZONE FOUND!',`${others+1} zones active · twice the bugs`,'#ff5a4a');else showBanner('INFESTATION ZONE FOUND!','kill everything that comes out of the crack','#ff5a4a')}/* the first bugs come out once the camera is on the crack: see crackCam */}
 function hurtNest(n,d){if(n.state==='dead'||n.covered)return;wake(n);return;n.hp-=d;n.flash=.12;if(n.hp<=0)killNest(n)}
 function killNest(n){setTimeout(()=>{if(state==='play')recoverSiphons(n)},2600);if(n.isQueen&&!CARTM){setTimeout(()=>{if(state==='play')upSword()},1800);}n.state='dead';sfx('nestdie');cleared++;award('nest');if(solid[n.tx+n.ty*W]===5){solid[n.tx+n.ty*W]=0;fieldDirty=true}
   burst(n.fx,n.fy,60,n.th.col,8);if(!CARTM){burst(n.fx,n.fy,30,'#ffcf5a',6);rings.push({x:n.fx,y:n.fy,r:0,life:1,c:'255,207,90',slow:1});
@@ -2683,7 +2690,7 @@ updFurn(dt);updEvents(dt);updWallBugs(dt);updChasms(dt);updDust(dt);updScouts(dt
     for(const cv of covers){if(cv.gone||cv.nest||!cv.lair)continue;cv.lt=(cv.lt??rnd(4,24))-dt;if(cv.lt<=0){cv.lt=rnd(14,28);if(dn.length&&mites.length<90&&Math.hypot(cv.x+cv.w/2-P.x,cv.y+cv.h/2-P.y)<18){const e=coverEdge(cv),q=dn[Math.floor(Math.random()*dn.length)];spawnSmall(pickMix(q.th),e[0],e[1],q);cv.emitT=t}}}
     hideAcc+=dt;if(hideAcc>.3){hideAcc=0;for(const m of mites){if(m.dead||m.fly||m.climb>0||!m.nest||m.nest.state!=='dormant')continue;const k=Math.floor(m.x)+Math.floor(m.y)*W;let cv=-1;for(const dd of[1,-1,W,-W])if(coverOf[k+dd]>=0){cv=coverOf[k+dd];break}if(cv<0||Math.random()>.1||Math.hypot(m.x-P.x,m.y-P.y)<3)continue;m.dead=true;burst(m.x,m.y,4,'#5a4a3a',2)}}}
   for(const n of nests){if(n.state==='dead')continue;n.flash-=dt;const d=Math.hypot(P.x-n.fx,P.y-n.fy);
-    if(n.state==='dormant'){if(n.pendingReveal){n.pendingReveal=false;clearCrackAsh(n);txt(n.fx,n.fy-1.4,'CRACK FOUND','#ff7aa8',20);wake(n);continue}n.scoutT-=dt;if(n.covered){if(n.scoutT<=0){n.scoutT=rnd(10,18);const cv=covers[n.cover];if(cv&&mites.length<90&&d<18){const e=coverEdge(cv);spawnSmall(pickMix(n.th),e[0],e[1],n);cv.emitT=t}}continue}if(n.scoutT<=0){n.scoutT=rnd(6,11);if(mites.length<90)spawnSmall(pickMix(n.th),n.fx,n.fy,n)}if(d<WAKE_R)wake(n);continue}
+    if(n.state==='dormant'){if(n.pendingReveal){n.pendingReveal=false;clearCrackAsh(n);txt(n.fx,n.fy-1.4,'INFESTATION ZONE FOUND!','#ff7aa8',20);wake(n);continue}n.scoutT-=dt;if(n.covered){if(n.scoutT<=0){n.scoutT=rnd(10,18);const cv=covers[n.cover];if(cv&&mites.length<90&&d<18){const e=coverEdge(cv);spawnSmall(pickMix(n.th),e[0],e[1],n);cv.emitT=t}}continue}if(n.scoutT<=0){n.scoutT=rnd(6,11);if(mites.length<90)spawnSmall(pickMix(n.th),n.fx,n.fy,n)}if(d<WAKE_R)wake(n);continue}
     if(!n.isQueen&&n.waveN>=zoneW(n)){if(!n.cleanup)n.queue=0;n.cleanup=true;if(n.queue<=0){const left=mites.filter(m=>!m.dead&&m.nest===n).length+bossCount(n);if(left!==n.left){n.left=left;n.stallT=0}n.stallT=(n.stallT||0)+dt;if(left>0&&left<=4&&n.stallT>14){for(const m of mites)if(m.nest===n)m.dead=true;for(const f of foes)if(f.nest===n)f.dead=true;if(!CARTM)showBanner('THE STRAGGLERS SCATTER','zone cleared','#ffcf5a');killNest(n);continue}if(left===0){killNest(n);continue}}}
     else{
       // ===== zone timeline (Vampire Survivors style): authored beats every ~14s + a minimum swarm that refills =====
@@ -2903,11 +2910,15 @@ function cartInit(){upLoad();upApply();P.armor=P.amax;P.carry={c:0,s:0};charges=
 // any action lets go of the handles
 function cartLetGo(){const c=CART;if(!CARTM||!c||!c.held)return;c.held=false;c.relT=t+.7;c.a=c.d*Math.PI/4;c.v=0;c.idleT=0;sfx('thud')}
 // handles against a wall (nowhere to stand behind it): press into the cart from any open side for a moment and you swing it round, handles to you, and take hold
-function cartTurnRound(c,il,ix,iy,dt,pOk){const[hx,hy]=cartHand(c);if(pOk(hx,hy)||t<=c.relT||il<.3||burnHeld||P.swordT>0||cartDist(P.x,P.y)>.45){c.shove=0;return false}
-  const ax=c.x-P.x,ay=c.y-P.y,al=Math.hypot(ax,ay)||1;if((ix*ax+iy*ay)/(il*al)<.6){c.shove=0;return false}
-  c.shove=(c.shove||0)+dt;if(c.shove<.35)return true;c.shove=0;const a0=Math.atan2(ay,ax),d0=cartD8(a0);
-  for(const dd of[0,1,-1,2,-2]){const d=((d0+dd)%8+8)%8,f=cartFof(d),q={x:c.x,y:c.y,d},[gx,gy]=cartHand(q);if(!cartFits(c.x,c.y,f)||!pOk(gx,gy))continue;
-    c.d=d;c.f=f;c.a=d*Math.PI/4;c.held=true;c.idleT=0;c.v=0;c.tx=null;P.x=gx;P.y=gy;sfx('thud');return true}
+// walk into the parked cart from any side and keep pressing (~half a second): it swings round, handles to you, and you're driving it.
+// It stays where it is and you step to its handles, or (by a wall) you stay where you are and it swings round in front of you, whichever fits
+function cartTurnRound(c,il,ix,iy,dt,pOk){if(t<=c.relT||il<.3||burnHeld||P.swordT>0||cartDist(P.x,P.y)>.6){c.shove=0;return false}
+  /* sliding along its side or round a corner while pushing at it still counts */const ax=c.x-P.x,ay=c.y-P.y,al=Math.hypot(ax,ay)||1;if((ix*ax+iy*ay)/(il*al)<.2){c.shove=Math.max(0,(c.shove||0)-dt*2);return false}
+  if(!(c.shove>0))c.pin=[P.x,P.y];c.shove=(c.shove||0)+dt;if(c.shove<.5){/* leaning into it: you hold where you are, no sliding off along its side */if(c.pin&&Math.hypot(P.x-c.pin[0],P.y-c.pin[1])<.6){P.x=c.pin[0];P.y=c.pin[1]}return true}c.shove=0;const d0=cartD8(Math.atan2(ay,ax));
+  const take=(d,f,cx,cy,gx,gy)=>{c.d=d;c.f=f;c.a=d*Math.PI/4;c.held=true;c.idleT=0;c.v=0;c.tx=cx;c.ty=cy;P.x=gx;P.y=gy;sfx('thud');return true};
+  for(const dd of[0,1,-1,2,-2,3,-3,4]){const d=((d0+dd)%8+8)%8,f=cartFof(d),[gx,gy]=cartHand({x:c.x,y:c.y,d});
+    if(cartFits(c.x,c.y,f)&&pOk(gx,gy))return take(d,f,c.x,c.y,gx,gy);
+    const o=cartStandOff(d),cx=P.x+o[0],cy=P.y+o[1];if(Math.hypot(cx-c.x,cy-c.y)<1.3&&cartFits(cx,cy,f))return take(d,f,cx,cy,P.x,P.y)}
   return true}
 // the player block calls this after he has moved (from px,py). Holding the cart he is locked to its handles, facing its way (8 facings, the cart's art).
 // It turns on you, not on its wheels: you stay put and the cart swings round in front of you (a set turn rate, slower standing still), backs up slowly
@@ -2919,7 +2930,7 @@ function cartFollow(px,py,dt,ix,iy){const c=CART;if(!c||c.state!=='ok')return;if
   if(!c.held){// take hold: walking into the handles from behind
     const[dx,dy]=cartHv(c.d),[hx,hy]=cartHand(c);
     if(t>c.relT&&il>.3&&(ix*dx+iy*dy)/il>.7&&Math.hypot(P.x-hx,P.y-hy)<.6&&!burnHeld&&!(P.swordT>0)){c.held=true;c.idleT=0;c.v=0;c.a=c.d*Math.PI/4;c.tx=null;sfx('step');if(pOk(hx,hy)){P.x=hx;P.y=hy}}
-    else if(cartTurnRound(c,il,ix,iy,dt,pOk)&&c.held){}// pressing in, still solid to you until it turns
+    else if(cartTurnRound(c,il,ix,iy,dt,pOk)&&c.held){P.vx=P.vy=0;return}// pressing in, still solid to you until it turns round to you
     else{// a parked cart is solid to you
       const[x0,y0,x1,y1]=cartBox(c.x,c.y,c.f),r=.28;if(P.x>x0-r&&P.x<x1+r&&P.y>y0-r&&P.y<y1+r){const o=[P.x-(x0-r),x1+r-P.x,P.y-(y0-r),y1+r-P.y],m=Math.min(...o);if(m===o[0])P.x=x0-r;else if(m===o[1])P.x=x1+r;else if(m===o[2])P.y=y0-r;else P.y=y1+r}
       return}}
@@ -2974,7 +2985,7 @@ function matSpots(){const rs=L1R.filter(r=>r.id!=='hub'&&r.id!=='great'&&r.kind=
 function cartAvail(){return{c:CART.bank.c+P.carry.c,s:CART.bank.s+P.carry.s}}
 function cartPay(c,s){const a=cartAvail();if(a.c<c||a.s<s)return false;for(const[k,v]of[['c',c],['s',s]]){let r=v;const b=Math.min(CART.bank[k],r);CART.bank[k]-=b;r-=b;P.carry[k]-=r}return true}
 function cartItems(){const it=[],a=cartAvail(),nf=UP.reach+UP.width+UP.dmg;
-  it.push({id:'bank',label:'Bank what you carry',sub:`${P.carry.c} chitin · ${P.carry.s} salvage`,ok:carryN()>0});
+  it.push({id:'bank',label:'Bank what you carry',sub:`${P.carry.c} bug parts · ${P.carry.s} salvage`,ok:carryN()>0});
   if(UP.armor<3){const[c,s]=CART_COST.armor[UP.armor];it.push({id:'armor',label:'Armor '+['I','II','III'][UP.armor],c,s})}
   for(const[k,l]of[['reach','Flame reach'],['width','Flame width'],['dmg','Flame heat']])if(!UP[k]&&nf<3){const[c,s]=CART_COST.flame[nf];it.push({id:k,label:l,c,s})}
   if(!UP.cart){const[c,s]=CART_COST.cart;it.push({id:'cart',label:'Cart armor',c,s})}
@@ -3062,10 +3073,10 @@ function cartMenu(on){on=!!on&&(!on||cartNear());if(on===cartMenuOn)return;cartM
 function cmPick(i){if(i<0||i>2)return;CM.sel=i;CM.row=Math.max(0,cmLane(CM_FIG[i]).findIndex(r=>r.it&&r.it.ok));cmLaneRender();sfx('place')}
 function cmBuy(id){if(!cartMenuOn||!id)return;if(!cartDo(id)){sfx('thud');return}const i=CM.sel,b=CM.box[i];CM.bump[i]=.22;
   if(b)for(let q=0;q<14;q++)CM.fx.push({x:b[0]+b[2]*(.3+Math.random()*.4),y:b[1]+b[3]*(.2+Math.random()*.4),vx:rnd(-90,90),vy:rnd(-220,-60),life:rnd(.25,.6)});cmLaneRender()}
-function cmLaneRender(){const m=document.getElementById('cartMenu');if(!m||!CART)return;const bk=document.getElementById('cmBank');if(bk)bk.textContent=`${CART.bank.c} chitin · ${CART.bank.s} salvage in the cart`;
+function cmLaneRender(){const m=document.getElementById('cartMenu');if(!m||!CART)return;const bk=document.getElementById('cmBank');if(bk)bk.textContent=`${CART.bank.c} bug parts · ${CART.bank.s} salvage in the cart`;
   const ln=document.getElementById('cmLane');if(!ln)return;if(CM.sel<0){ln.innerHTML='';m.classList.remove('lane');return}
   const f=CM_FIG[CM.sel],L=cmLane(f);CM.row=Math.min(CM.row,L.length-1);m.classList.add('lane');
-  ln.innerHTML=`<div class="lh"><button class="bk" data-k="back">‹</button><span>${CM_NAME[f]}</span></div>`+L.map((r,n)=>{const ok=r.it&&r.it.ok,cost=r.own?'fitted':[r.c?r.c+' chitin':'',r.s?r.s+' salvage':''].filter(Boolean).join(' · ');
+  ln.innerHTML=`<div class="lh"><button class="bk" data-k="back">‹</button><span>${CM_NAME[f]}</span></div>`+L.map((r,n)=>{const ok=r.it&&r.it.ok,cost=r.own?'fitted':[r.c?r.c+' bug parts':'',r.s?r.s+' salvage':''].filter(Boolean).join(' · ');
     return`<button data-c="${r.id||''}" data-n="${n}" class="${r.own?'own':''}${n===CM.row?' at':''}"${ok?'':' disabled'}><span>${r.label}<small>${r.sub||''}</small></span><em>${cost}</em></button>`}).join('')}
 function cmKey(k,e){e.preventDefault();if(k==='escape'){if(CM.sel>=0){CM.sel=-1;cmLaneRender()}else cartMenu(false);return}if(k==='e'){cartMenu(false);return}
   if(k==='arrowleft'||k==='a')return cmPick(CM.sel<0?0:(CM.sel+2)%3);if(k==='arrowright'||k==='d')return cmPick(CM.sel<0?0:(CM.sel+1)%3);
@@ -3226,7 +3237,7 @@ function drawMat(d){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y
         if(k>.8){const c=(a*.35).toFixed(2);R(ox,oy-2,1,1,`rgba(150,170,230,${c})`);R(ox-2,oy,1,1,`rgba(150,170,230,${c})`);R(ox+2,oy,1,1,`rgba(150,170,230,${c})`);R(ox,oy+2,1,1,`rgba(150,170,230,${c})`)}}ctx.restore()}
     else if(lv>.18){const g=(t*1.3+d.ph)%2.2;if(g<.18){ctx.save();ctx.globalCompositeOperation='lighter';R(1,-3,1,1,`rgba(255,240,215,${(.35+lv*.5).toFixed(2)})`);ctx.restore()}}}}
 // ---- HUD: two small dim numbers ----
-function cartHud(x,y){ctx.fillStyle='#8a8478';ctx.font='500 12px Inter,sans-serif';const n=carryN();ctx.fillText(`${P.carry.c} chitin · ${P.carry.s} salvage${n>CARRY?' · heavy':''}`,x,y)}
+function cartHud(x,y){ctx.fillStyle='#8a8478';ctx.font='500 12px Inter,sans-serif';const n=carryN();ctx.fillText(`${P.carry.c} bug parts · ${P.carry.s} salvage${n>CARRY?' · heavy':''}`,x,y)}
 // studio: the cart on the stage, facing the studio's angle (0 east, 90 south); Rolling turns the wheels, Wrecked shows the busted bed
 function cartStudio(x,y){CARTM=true;if(!P.carry)P.carry={c:0,s:0};CART={x,y,a:0,f:0,d:0,held:false,relT:1e9,idleT:0,state:'ok',bank:{c:0,s:0},roll:0,work:0,unatt:0,wreck:null,parts:[],studio:1}}
 function cartStudioPin(S){const c=CART;if(!c)return;const d=cartD8(S.ang*Math.PI/180);c.d=d;c.f=cartFof(d);c.a=d*Math.PI/4;c.x=S.cx;c.y=S.cy;c.relT=1e9;c.held=false;const b=S.anim==='bust';c.state=b?'busted':'ok';c.wreck=b?{x:S.cx,y:S.cy}:null;if(S.anim==='push'&&!S.pause)c.roll+=(S.dt||1/60)*2.4;c.studioArm=S.anim==='armor';if(S.anim==='alarm')c.alarmT=.5;c.tilt=S.anim==='push'?0:1}
@@ -3251,7 +3262,7 @@ const roomAt=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y);for(const r of L1R)
 function cartAttended(){const c=CART,vw=VW/TS/2+.5,vh=VH/TS/2+.5;if(Math.abs(c.x-camX)>vw||Math.abs(c.y-camY)>vh)return false;const a=roomAt(c.x,c.y),b=roomAt(P.x,P.y);return!a||!b||a===b||cartDist(P.x,P.y)<3}
 const bankN=()=>CART?CART.bank.c+CART.bank.s:0,CART_T1=()=>UP.cart?35:20,CART_GNAW=4,CART_WEAR=5;/* T1: unattended seconds (scaled by the spot's danger) before thieves come, cart armor holds them off longer; an empty cart: each thief pulls at it for CART_GNAW s, CART_WEAR of them and it's busted */
 /* how much trouble the cart is in, for the edge arrow and the minimap: 2 = thieves at it (the bird's alarm), 1 = about to be (most of the way to T1), 0 = fine */
-const cartAlert=()=>{const c=CART;if(!CARTM||!c||c.state!=='ok')return 0;if(c.alarm)return 2;return c.unatt>CART_T1()*.6&&(c.dng??1)>0?1:0};
+/* the cart's off-screen arrow: only while a bug is actually at it (gnawing, or has just taken something) */const cartAlert=()=>{const c=CART;if(!CARTM||!c||c.state!=='ok')return 0;return t-(c.hitT??-9)<3||mites.some(m=>m.thief&&!m.dead&&(m.thief.phase==='gnaw'||m.thief.phase==='go'&&cartDist(m.x,m.y)<1))?2:0};
 function cartHearth(){const c=CART;return hearths.some(h=>h.lit&&Math.hypot(h.x-c.x,h.y-c.y)<4.5)}
 // danger at a parking spot (design bible: The cart): the rate the unattended timers run at. 0 by a lit fireplace (fully safe, moths too);
 // light by a sconce or torch slows it, the dark speeds it, a crack or nest speeds it more, and next to a woken crack, a swarm or the boss lair it is almost at once
@@ -3352,9 +3363,9 @@ function tStep(m,f,sp,dt){const tx=Math.floor(m.x),ty=Math.floor(m.y),k=tx+ty*W;
   let gx=tx+.5+bx-m.x,gy=ty+.5+by-m.y;const l=Math.hypot(gx,gy)||1;m.vx=gx/l*sp;m.vy=gy/l*sp;m.x+=m.vx*dt;m.y+=m.vy*dt;m.h=Math.atan2(m.vy,m.vx);m.spd=sp;m.step=(m.step||0)+dt*sp*12;return f[k]}
 function thiefTick(m,dt){const T=m.thief,c=CART;
   if(T.phase==='go'){if(!c||c.state!=='ok'){T.phase='drag'}else{const f=tField(c.x,c.y);if(m.pin>0)m.pin-=dt;/* the hawk is on it */else tStep(m,f,m.fly?2.6:2.2,dt);
-    if(cartDist(m.x,m.y)<.5){const k=c.bank.c>=c.bank.s?'c':'s',n=Math.min(CART_STACK,c.bank[k]);if(n<=0){T.phase='gnaw';T.gt=CART_GNAW;c.alarmT=3;theftSound(m,'take')}else{c.bank[k]-=n;c.stolen+=n;c.alarmT=3;T.kind=k==='c'?'chitin':'salvage';T.n=n;T.phase='drag';theftSound(m,'take')}}}}
+    if(cartDist(m.x,m.y)<.5){const k=c.bank.c>=c.bank.s?'c':'s',n=Math.min(CART_STACK,c.bank[k]);if(n<=0){T.phase='gnaw';T.gt=CART_GNAW;c.alarmT=3;c.hitT=t;theftSound(m,'take');txt(c.x,c.y-1.4,'BUGS ARE TEARING AT THE CART','#ff7aa8',18)}else{c.bank[k]-=n;c.stolen+=n;c.alarmT=3;T.kind=k==='c'?'chitin':'salvage';T.n=n;T.phase='drag';c.hitT=t;theftSound(m,'take');txt(c.x,c.y-1.4,`BUGS STOLE ${n} ${T.kind==='chitin'?'BUG PARTS':'SALVAGE'} FROM THE CART`,'#ff7aa8',18)}}}}
   else if(T.phase==='gnaw'){/* nothing to carry off: it pulls at the cart's fittings for a while, then goes; enough of them and the cart comes apart */
-    if(!c||c.state!=='ok'){T.phase='drag'}else if(m.pin>0)m.pin-=dt;else{T.gt-=dt;m.x+=rnd(-.02,.02);m.y+=rnd(-.02,.02);if(Math.random()<dt*3)theftSound(m,'drag');if(T.gt<=0){c.wear=(c.wear||0)+1;c.alarmT=3;T.phase='drag';theftSound(m,'take')}}}
+    if(!c||c.state!=='ok'){T.phase='drag'}else if(m.pin>0)m.pin-=dt;else{T.gt-=dt;m.x+=rnd(-.02,.02);m.y+=rnd(-.02,.02);if(Math.random()<dt*3)theftSound(m,'drag');if(T.gt<=0){c.wear=(c.wear||0)+1;c.alarmT=3;c.hitT=t;T.phase='drag';theftSound(m,'take');txt(c.x,c.y-1.4,`THE CART IS COMING APART (${c.wear}/${CART_WEAR})`,'#ff7aa8',18)}}}
   else{const ne=T.nest&&T.nest.state!=='dead'?T.nest:(T.nest=thiefNest(m.x,m.y));if(!ne){m.dead=true;return true}const f=tField(ne.fx,ne.fy);const d=tStep(m,f,T.n?1.35:2.2,dt);
     if(T.n&&Math.random()<dt*2.5)theftSound(m,'drag');
     if(d<=1||Math.hypot(m.x-ne.fx,m.y-ne.fy)<1){if(T.n){ne.stash=ne.stash||{c:0,s:0};ne.stash[T.kind==='chitin'?'c':'s']+=T.n;T.n=0}m.dead=true}}
@@ -3934,7 +3945,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
       if(pv<1){ctx.globalAlpha=pv}ctx.drawImage(spr,Math.round((X(xx)-w/2)*dpr)/dpr,Math.round((Y(yy)-w/2)*dpr)/dpr,w,w);ctx.globalAlpha=1;(m._sg||(m._sg=[]))[q]=pv<1?null:[xx,yy,spr,aa]}m._sn=L+1};
   for(const m of mites)if(!m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)){if(m.kind==='milli')drawMilli(m);else{const pv=pitVis(m.x,m.y);if(pv>.02){if(pv<1)ctx.globalAlpha=pv;if(PO().bugs&&m.kind!=='flea'){const s=m.r*TS;ctx.fillStyle='rgba(0,0,4,.5)';ctx.beginPath();ctx.ellipse(X(m.x),Y(m.y)+s*.35,s*1.6,s*1.15,0,0,6.283);ctx.fill()}drawMite(m);ctx.globalAlpha=1}}}
   drawSupplyFloor();
-  {const x=X(EX),y=Y(EY);ctx.strokeStyle='rgba(159,230,224,.5)';ctx.setLineDash([6,6]);ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,TS*2.6,t*.3,t*.3+6.283);ctx.stroke();ctx.setLineDash([])}
+  
   for(const f of folk){if(f.state==='saved'||!vis(f.x,f.y)||!SEEN(f.x,f.y,f))continue;const x=X(f.x),y=Y(f.y),s=TS*.3;
     if(f.state==='webbed'){const bw=TS*.9,u=Math.max(1,Math.round(TS/16)),by=y-u*29;if(f.free>0){ctx.strokeStyle='#efe6d8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-u*12,u*16,-1.571,-1.571+6.283*Math.min(1,f.free/1.5));ctx.stroke()}ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,by,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,by,bw*Math.max(0,f.hp/10),4);continue}
     if(f.state==='dead'){ctx.fillStyle='rgba(120,20,20,.55)';ctx.beginPath();ctx.ellipse(x,y,TS*.5,TS*.3,0,0,6.283);ctx.fill();continue}
@@ -4328,11 +4339,11 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(STB(
   // off-screen markers for active nests
   for(const n of nests){if(n.state!=='active')continue;const sx=X(n.fx),sy=Y(n.fy);if(sx>20&&sx<VW-20&&sy>60&&sy<VH-20)continue;
     const a=Math.atan2(sy-VH/2,sx-VW/2),ex=clamp(VW/2+Math.cos(a)*VW,26,VW-26),ey=clamp(VH/2+Math.sin(a)*VH,66,VH-26);ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle=n.state==='active'?'#ff5a4a':'#ffcf5a';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-7,-8);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();ctx.restore()}
-  // off-screen marker for the cart while it's in trouble: amber when thieves are about to come, pulsing red while they're at it
+  // off-screen marker for the cart while a bug is at it: pulsing red, CART!
   {const al=state==='play'?cartAlert():0;if(al){const sx=X(CART.x),sy=Y(CART.y);if(!(sx>20&&sx<VW-20&&sy>60&&sy<VH-20)){
     const a=Math.atan2(sy-VH/2,sx-VW/2),ex=clamp(VW/2+Math.cos(a)*VW,30,VW-30),ey=clamp(VH/2+Math.sin(a)*VH,70,VH-30),r=al>1;ctx.save();ctx.translate(ex,ey);ctx.globalAlpha=r?.6+.4*Math.sin(t*9):.85;
-      ctx.rotate(a);ctx.fillStyle=r?'#ff5a4a':'#e0a060';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-10);ctx.lineTo(-8,10);ctx.closePath();ctx.fill();ctx.rotate(-a);
-      ctx.font='700 10px Inter,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#14110f';const lx=-Math.cos(a)*22,ly=-Math.sin(a)*22+3;ctx.strokeText('CART',lx,ly);ctx.fillText('CART',lx,ly);ctx.restore()}}}
+      ctx.rotate(a);ctx.fillStyle='#ff5a4a';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-10);ctx.lineTo(-8,10);ctx.closePath();ctx.fill();ctx.rotate(-a);
+      ctx.font='800 13px Inter,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#14110f';const lx=-Math.cos(a)*34,ly=-Math.sin(a)*24+4;ctx.fillStyle='#ff5a4a';ctx.strokeText('CART!',lx,ly);ctx.fillText('CART!',lx,ly);ctx.restore()}}}
   if(joy){ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.sx,joy.sy,50,0,6.283);ctx.stroke();const jx=joy.x-joy.sx,jy=joy.y-joy.sy,l=Math.hypot(jx,jy),k=l>50?50/l:1;ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(joy.sx+jx*k,joy.sy+jy*k,20,0,6.283);ctx.fill()}
   // HUD
   ctx.fillStyle='rgba(12,9,8,.55)';ctx.fillRect(0,0,VW,50);
@@ -5769,7 +5780,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   g=ctx.createRadialGradient(px,py,0,px,py,tr*TS*.8);g.addColorStop(0,'rgba(255,170,90,.065)');g.addColorStop(1,'rgba(255,170,90,0)');ctx.fillStyle=g;ctx.fillRect(px-tr*TS,py-tr*TS,tr*TS*2,tr*TS*2);
   for(const[x,y,r,i,c,cl]of Ls){const sx=X(x)+shx,sy=Y(y)+shy,rr=r*TS;if(cl){ctx.save();ctx.beginPath();ctx.rect(X(cl.x0)+shx,Y(cl.y0+1)+shy,(cl.x1-cl.x0)*TS,(cl.y1-cl.y0-1)*TS);ctx.clip()}g=ctx.createRadialGradient(sx,sy,0,sx,sy,rr);g.addColorStop(0,`rgba(${c},${i*(c[0]==='2'&&c[4]==='1'?(PO().flame&&r<4?.065:.23):.22)})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2);if(cl)ctx.restore()}ctx.restore()}
 function frame(now){if(state!=='play')try{updMusic(1/60)}catch(e){}let dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;if(hitstop>0){hitstop-=dt;dt*=.12}if(STUDIO&&state==='play')studioPre(dt);if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn)update(dt);if(STUDIO&&state==='play')studioPin();if(state!=='title')draw();if(CM.vis)cmDraw(Math.min(.05,dt));requestAnimationFrame(frame)}
-function start(fresh){unlockAudio();if(window.BOTWATCH&&!window.CYFORCE){let sd=0;try{sd=+localStorage.getItem('wx_botseed')||0}catch(e){}if(!sd||window.BOTNEW){sd=((Math.random()*4294967296)>>>0)||1;try{localStorage.setItem('wx_botseed',sd)}catch(e){}}window.BOTNEW=false;mapSeed=sd;window.BOTPREV=1}else if(window.BOTPREV){window.BOTPREV=0;mapSeed=0}else{if(state==='won'){job++;newSeed()}else if(fresh)newSeed()}reset();if(STUDIO)studioIsScene()?studioScene():studioStage();state='play';ov.classList.add('hide');updShBtn();window.BOT=null;if(window.BOTWATCH)window.startBot()}
+function start(fresh){unlockAudio();if(window.BOTWATCH&&!window.CYFORCE){let sd=0;try{sd=+localStorage.getItem('wx_botseed')||0}catch(e){}if(!sd||window.BOTNEW){sd=((Math.random()*4294967296)>>>0)||1;try{localStorage.setItem('wx_botseed',sd)}catch(e){}}window.BOTNEW=false;mapSeed=sd;window.BOTPREV=1}else if(window.BOTPREV){window.BOTPREV=0;mapSeed=0}else{if(state==='won'){job++;newSeed()}else if(fresh)newSeed()}reset();if(STUDIO)studioIsScene()?studioScene():studioStage();state='play';ov.classList.add('hide');updShBtn();if(!STUDIO&&!BOSSM&&nests.some(n=>n.state==='dormant')){showBanner('FIND THE INFESTATION ZONES','','#ff7aa8');banner.life=4.5}window.BOT=null;if(window.BOTWATCH)window.startBot()}
 
 function invoice(won){const order=['rescue','lost','flea','slick','big','sticky','slug','acid','moth','pill','beetle','centipede','spider','bomber','nest'];let rows='',d=0,total=0;
   for(const k of order){const e=tally[k];if(!e)continue;total+=e.p;rows+=`<div style="animation-delay:${(d++)*.12}s${e.p<0?';color:#ff8a7a':''}"><span>${LABEL[k]} ×${e.n}</span><span>${e.p.toLocaleString()}</span></div>`}
