@@ -131,6 +131,12 @@ function pushTo(x,y){const c=E.CART,P=E.P,cd=c.d??c.f*2,dir=[Math.cos(cd*Math.PI
     else{st.mode='cart-clear';st.pushing=false;if(c.held)E.cartLetGo();const fx=k%E.W+.5,fy=((k/E.W)|0)+.5,d=D(fx,fy,P.x,P.y);pk.bestT=E.t;
       if(d<1.3)return steer(P.x-fx,P.y-fy);if(d>E.flameR()*.8||!E.losClear(P.x,P.y,fx,fy))return goTo(fx,fy,Math.max(1.4,Math.min(2.2,E.flameR()*.6)));
       P.aim=Math.atan2(fy-P.y,fx-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}}
+  // webbing stops the cart: let go, stand off out of it, burn it, then take the handles again
+  if(pk.web){const k=pk.web.k;if(!(E.webT[k]>.3)||E.webB[k]>0||E.t>pk.web.until){if(E.t>pk.web.until&&E.webT[k]>.3)(pk.skip||(pk.skip=new Set)).add('w'+k);else log('burned the web off the cart\'s way');pk.web=null;pk.bestT=E.t;pk.stall=0}
+    else{st.mode='cart-web';st.pushing=false;if(c.held)E.cartLetGo();const fx=k%E.W+.5,fy=((k/E.W)|0)+.5,d=D(fx,fy,P.x,P.y);pk.bestT=E.t;
+      if(d<1.4)return steer(P.x-fx,P.y-fy);if(d>E.flameR()*.8||!E.losClear(P.x,P.y,fx,fy))return goTo(fx,fy,Math.max(1.6,Math.min(2.2,E.flameR()*.6)));
+      P.aim=Math.atan2(fy-P.y,fx-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}}
+  if(c.held){const wk=cartWebAhead(c);if(wk!=null&&!(pk.skip&&pk.skip.has('w'+wk))){pk.web={k:wk,until:E.t+12};log('cart stopped by webbing: burning it');return[0,0]}}
   if(!pk.f||E.t-pk.ft>20){pk.f=cartField(Math.floor(x),Math.floor(y));pk.ft=E.t}
   const dc=pk.f[Math.floor(c.x)+Math.floor(c.y)*E.W];if(dc<pk.best-.5){pk.best=dc;pk.bestT=E.t}
   if(E.t-pk.bestT>6&&!(pk.acc>90)){const fb=cartFurnBlock(c,pk);if(fb!=null){pk.clr={k:fb,until:E.t+10};log('cart hemmed in by furniture: burning it');return[0,0]}}
@@ -153,6 +159,9 @@ function pushTo(x,y){const c=E.CART,P=E.P,cd=c.d??c.f*2,dir=[Math.cos(cd*Math.PI
    if(tight){const cs=[[Math.sign(Math.round(v[0]*10)),0],[0,Math.sign(Math.round(v[1]*10))]].filter(q=>(q[0]||q[1])&&!E.isSolid(tx+q[0],ty+q[1]));
      if(cs.length){cs.sort((p,q)=>pk.f[tx+p[0]+(ty+p[1])*W]-pk.f[tx+q[0]+(ty+q[1])*W]);const q=cs[0],lat=q[0]?ty+.5-c.y:tx+.5-c.x,k=Math.max(-.6,Math.min(.6,lat*2.5));
        v=q[0]?[q[0],k]:[k,q[1]];const l=Math.hypot(v[0],v[1]);v=[v[0]/l,v[1]/l]}}}
+  // a ground bug just ahead: lean into it and run it down (no more than ~50 degrees off the way)
+  {let tg=null,ts=1e9;for(const m of E.mites){if(!crushable(m))continue;const dx=m.x-c.x,dy=m.y-c.y,d=Math.hypot(dx,dy);if(d>3||d<.2)continue;const cs=(dx*v[0]+dy*v[1])/d;if(cs<.65)continue;const sc=d-cs;if(sc<ts){ts=sc;tg=[dx/d,dy/d]}}
+   if(tg){const l=Math.hypot(v[0]+tg[0]*1.5,v[1]+tg[1]*1.5)||1;v=[(v[0]+tg[0]*1.5)/l,(v[1]+tg[1]*1.5)/l];if(st.mode!=='cart-crush'&&!(st.crushLogT>E.t)){st.crushLogT=E.t+10;log('running bugs down with the cart')}st.mode='cart-crush'}}
   // never ask it to turn back on itself: it can't pivot past ~150 degrees
   const a=c.a,w=Math.atan2(v[1],v[0]);let d=w-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;if(Math.abs(d)>2.3){const s=a+Math.sign(d)*1.2;v=[Math.cos(s),Math.sin(s)]}
   return v}
@@ -184,6 +193,21 @@ function rebuild(){const P=E.P,c=E.CART;if(P.part){st.mode='cart-rebuild';return
   const g=d.guard&&d.guard.filter(q=>!q.dead).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
   if(g){st.mode='cart-guards';const e=D(g.x,g.y,P.x,P.y);if(e<E.flameR()*.8&&E.losClear(P.x,P.y,g.x,g.y)){P.aim=Math.atan2(g.y-P.y,g.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return e<1.3?steer(P.x-g.x,P.y-g.y):[0,0]}return goTo(g.x,g.y,1)}
   st.mode='cart-part';return goTo(d.x,d.y,.25)}
+// guard the cart: thieves on their way to it (or at it) and swarms round it; it stays on until the cart is clear, so it doesn't flip back to the fight
+function cartDefend(){const P=E.P,c=E.CART,cd=(m)=>D(m.x,m.y,c.x,c.y);
+  const th=E.mites.filter(m=>m.thief&&!m.dead&&(m.thief.phase==='go'||m.thief.phase==='gnaw'||m.thief.n>0&&cd(m)<10)&&reach(m.x,m.y));
+  const sw=E.mites.filter(m=>!m.dead&&!m.thief&&cd(m)<4.5&&reach(m.x,m.y)),call=c.alarm||th.length||sw.length>=(st.def?2:5);
+  if(!call||P.fuel<3){if(st.def)log('cart clear: back to it');st.def=false;return null}
+  if(!st.def){st.def=true;log(`the hawk is calling (${th.length} thieves, ${sw.length} round the cart): back to the cart`)}
+  const all=th.concat(sw).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y)),m=all[0];st.mode='cart-defend';
+  if(!m)return goTo(c.x,c.y,2);const e=D(m.x,m.y,P.x,P.y);
+  if(e<E.flameR()*.8&&E.losClear(P.x,P.y,m.x,m.y)){P.aim=Math.atan2(m.y-P.y,m.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return e<1.1?steer(P.x-m.x,P.y-m.y):[0,0]}
+  return goTo(m.x,m.y,1)}
+// ground bugs the cart can run down: not flying, not mid-hop
+const crushable=m=>m&&!m.dead&&!m.fly&&!((m.z||0)>.2)&&E.mites.includes(m);
+// webbing across the cart's way: the first live web tile in its box one step ahead
+function cartWebAhead(c){const W=E.W,hx=Math.cos(c.a),hy=Math.sin(c.a),f=c.f;for(const s of[.35,.7]){const b=E.cartBox(c.x+hx*s,c.y+hy*s,f);
+  for(let yy=Math.floor(b[1]);yy<=Math.floor(b[3]);yy++)for(let xx=Math.floor(b[0]);xx<=Math.floor(b[2]);xx++){const k=xx+yy*W;if(E.webT[k]>.3&&!(E.webB[k]>0))return k}}return null}
 // between zones with the cart: get the pack back, shop, move the cart up, light its fire
 function cartBetween(){const P=E.P,c=E.CART;
   // something at the cart: go back and burn the thieves (their stacks drop where they die and get picked up on the way)
@@ -314,6 +338,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // still burn things on the way; flee bugs that are on top of you
       let vx=0,vy=0,n=0;for(const b of B){const e=D(b.x,b.y,P.x,P.y);if(e<1.2){vx+=(P.x-b.x)/e;vy+=(P.y-b.y)/e;n++}}
       const sx=supXY(),g=goTo(sx[0],sx[1],CM()?.3:.6);if(n>=3)return want(steer(g[0]+vx*.6,g[1]+vy*.6));return want(g)}}
+  // the hawk is calling (thieves going for the cart, or a swarm round it): drop the fight and go back to it
+  if(CM()&&E.CART.state==='ok'){const v=cartDefend();if(v)return want(v)}
   if(act.length)return want(fight(act[0],B));
   // watch the bomb do its work: stand back until the cover is gone
   if(st.watch){const w=st.watch,cv=w.cv;if(cv.gone||E.t>w.until){if(cv.gone&&cv.nest&&!st.watchLog){}st.watch=null}else{st.mode='watch';const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2,d=D(cx,cy,P.x,P.y);if(d<2.6){const g=steer(P.x-cx,P.y-cy+.4);return want(g)}return want([0,0])}}
@@ -324,9 +350,11 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // stray bugs while working the cart: the flame doesn't fire while you hold it, so let go and stand till they're burnt, then carry on.
   // Away from the cart the flame fires as you walk: keep going, and step off only from one right on us (fleeing further flipped us between the cart and the bugs).
   {const fr=E.flameR(),onCart=E.t-(st.cartT||-9)<2||st.strayT>E.t;let nb=null,nd=1e9;for(const b of B){const d=D(b.x,b.y,P.x,P.y);if(d<nd&&E.losClear(P.x,P.y,b.x,b.y)){nd=d;nb=b}}
-    if(onCart&&nb&&P.fuel>2&&(nd<1.6||st.strayT>E.t&&nd<fr*.85)){if(!(st.strayT>E.t))log(`strays by the cart: standing to burn them`);st.strayT=E.t+.8}/* stop once one is close; then burn all in reach before taking the handles again */
+    /* pushing the cart: ground bugs in the way get run down, not burned; stop only for fliers or one biting from behind or the side */
+    const c0=CM()&&E.CART,ahead=c0&&c0.held&&crushable(nb)&&(((nb.x-c0.x)*Math.cos(c0.a)+(nb.y-c0.y)*Math.sin(c0.a))>-.2||nd>1)&&!(st.strayT>E.t);
+    if(onCart&&nb&&P.fuel>2&&!ahead&&(nd<1.6||st.strayT>E.t&&nd<fr*.85)){if(!(st.strayT>E.t))log(`strays by the cart: standing to burn them`);st.strayT=E.t+.8}/* stop once one is close; then burn all in reach before taking the handles again */
     if(st.strayT>E.t){st.mode='stray';return want(nb&&nd<.8?steer(P.x-nb.x,P.y-nb.y):[0,0])}
-    if(nb&&nd<.7){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
+    if(nb&&nd<.7&&!ahead){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
   // pickups nearby: none past the carry limit; on the way somewhere with the cart, only what's right by us
   {const cartRun=CM()&&cartOK()&&st.park&&st.parkDone!==st.park,full=CM()&&E.carryN()>=CARRYL;
    let best=null,bd=cartRun?3:O.pickR??14;const take=d=>(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
