@@ -1843,7 +1843,7 @@ function reset(){introT=0;resize();CYM=!!window.CYFORCE||/(^|[#&])court\b/.test(
    for(let q=0,tr=0;q<5&&tr<200;tr++){const r=rs[Math.floor(Math.random()*rs.length)],[rx,ry,rw,rh]=r.rects[0];if(rw<8||rh<8)continue;const[x,y]=webSnap(rx+3+Math.random()*(rw-6),ry+3+Math.random()*(rh-6));if(!ok(x,y)||homes.some(h=>Math.hypot(h[0]-x,h[1]-y)<8))continue;fill(x,y,rnd(3,4.5));q++}
    for(const[hx,hy,hr]of homes){const n=hr>3.2?2:1;for(let q=0;q<n;q++){const a=Math.random()*6.283,x=hx+Math.cos(a)*hr*.5,y=hy+Math.sin(a)*hr*.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;foes.push({nest:null,home:{x:hx,y:hy},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:28,max:28,flash:0,shotT:rnd(1,3),aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28})}}}
   placeWebVictims();
-  rainbows=[];nextRainbow=BOSSM?1e9:rnd(50,80);
+  rainbows=[];nextRainbow=BOSSM?1e9:rnd(150,210);
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:0};/* the starting salt ring is gone */sipN=0;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
@@ -3072,12 +3072,13 @@ function figSprite(f,u,lit){const key=f+JSON.stringify(u)+lit.toFixed(2);if(FIGC
   g.putImageData(o,0,0);return FIGC[key]=a}
 function cmU(){return{armor:UP.armor||0,mask:UP.mask||0,cart:UP.cart||0,reach:UP.reach||0,width:UP.width||0,dmg:UP.dmg||0,bank:CART?bankN():0,bombs:charges}}
 // one lane per figure: every tier on its track, fitted ones marked, the next one buyable when the cart holds enough
+const CM_CARTD='thieves wait 35 s, not 20; it holds out half again as long';
 function cmLane(f){const it=cartItems(),by={};for(const i of it)by[i.id]=i;const L=[];
-  if(f==='ext'){for(let k=0;k<3;k++){const[c,s]=CART_COST.armor[k];L.push(UP.armor>k?{label:'Armor '+['I','II','III'][k],own:1}:{id:UP.armor===k?'armor':null,label:'Armor '+['I','II','III'][k],c,s,it:UP.armor===k?by.armor:null,sub:UP.armor===k?'':'after Armor '+['I','II'][k-1]})}
-    L.push(UP.mask?{label:'Mask filter',own:1}:{id:'mask',label:'Mask filter',sub:`${P.maskParts||0} of 4 parts found`,it:by.mask})}
-  else if(f==='cart'){const[c,s]=CART_COST.cart;L.push(UP.cart?{label:'Cart armor',own:1,sub:'thieves take longer to pry it open'}:{id:'cart',label:'Cart armor',c,s,it:by.cart,sub:'thieves take longer to pry it open'})}
-  else{for(const[k,l,sb]of[['reach','Reach','a longer barrel'],['width','Width','a flared nozzle'],['dmg','Heat','a hotter coil']]){const i=by[k];L.push(UP[k]?{label:l,own:1,sub:sb}:{id:k,label:l,sub:sb,c:i?i.c:0,s:i?i.s:0,it:i})}
-    L.push({id:'bomb',label:'Build a bomb',sub:`${charges} of ${MAXB} carried`,c:0,s:CART_COST.bomb,it:by.bomb})}
+  if(f==='ext'){for(let k=0;k<3;k++){const[c,s]=CART_COST.armor[k];const ad=`+2 armor: ${8+2*k} in all`;L.push(UP.armor>k?{label:'Armor '+['I','II','III'][k],own:1,sub:ad}:{id:UP.armor===k?'armor':null,label:'Armor '+['I','II','III'][k],c,s,it:UP.armor===k?by.armor:null,sub:UP.armor===k?ad:ad+' · after Armor '+['I','II'][k-1]})}
+    L.push(UP.mask?{label:'Mask filter',own:1,sub:'breathe in the spore air on the way to the boss'}:{id:'mask',label:'Mask filter',sub:`breathe in the spore air on the way to the boss · ${P.maskParts||0} of 4 parts found`,it:by.mask})}
+  else if(f==='cart'){const[c,s]=CART_COST.cart;L.push(UP.cart?{label:'Cart armor',own:1,sub:CM_CARTD}:{id:'cart',label:'Cart armor',c,s,it:by.cart,sub:CM_CARTD})}
+  else{for(const[k,l,sb]of[['reach','Reach','a longer barrel: the flame reaches half again as far'],['width','Width','a flared nozzle: a wider jet, a third more'],['dmg','Heat','a hotter coil: half again the burn, and the flame runs blue']]){const i=by[k];L.push(UP[k]?{label:l,own:1,sub:sb}:{id:k,label:l,sub:sb,c:i?i.c:0,s:i?i.s:0,it:i})}
+    L.push({id:'bomb',label:'Build a bomb',sub:`one more bomb: ${charges} of ${MAXB} carried`,c:0,s:CART_COST.bomb,it:by.bomb})}
   return L}
 function cartMenu(on){on=!!on&&(!on||cartNear());if(on===cartMenuOn)return;cartMenuOn=on;const m=document.getElementById('cartMenu');if(!m)return;
   if(on){CM.vis=true;CM.t=0;CM.out=0;CM.sel=-1;CM.row=0;CM.fx.length=0;m.hidden=false;m.classList.remove('lane');burnHeld=false;cartLetGo();
@@ -3524,7 +3525,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
         if(i===0&&(!BC(c)||sg.flesh))hurtCent(c,12,sg);else if(sg.flesh){hurtCent(c,9,sg);recoil(c)}else if(BC(c)){sfx('clang')}else{sg.armor--;burst(sg.x,sg.y,8,'#8a6a50',4);if(sg.armor<=0){sg.flesh=true;burst(sg.x,sg.y,14,'#e07a8a',5);txt(sg.x,sg.y-.7,'ARMOR OFF','#ffcf5a',16)}}});
       if(hit){sfx('clang');shake=Math.max(shake,.12);hitstop=Math.max(hitstop,.04);burst(P.x+Math.cos(A)*1,P.y+Math.sin(A)*1,10,'#fff6d8',5)}}}
   // rainbow bugs: rare, harmless, skittish; touching one heals you fully
-  if(t>=nextRainbow){nextRainbow=t+rnd(60,100);for(let k=0;k<30;k++){const a=Math.random()*6.283,d=rnd(8,13),x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(isSolid(Math.floor(x),Math.floor(y))||fieldP[Math.floor(x)+Math.floor(y)*W]>24)continue;rainbows.push({x,y,life:28,fa:Math.random()*6.283,ph:rnd(0,6)});break}}
+  if(t>=nextRainbow){nextRainbow=t+rnd(200,300);/* rare: a full heal */for(let k=0;k<30;k++){const a=Math.random()*6.283,d=rnd(8,13),x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(isSolid(Math.floor(x),Math.floor(y))||fieldP[Math.floor(x)+Math.floor(y)*W]>24)continue;rainbows.push({x,y,life:28,fa:Math.random()*6.283,ph:rnd(0,6)});break}}
   for(const r of rainbows){r.life-=dt;const d=Math.hypot(P.x-r.x,P.y-r.y),away=Math.atan2(r.y-P.y,r.x-P.x);let want=d<4?away+Math.sin(t*2+r.ph)*.8:r.fa+Math.sin(t*1.3+r.ph)*1.5;let da=want-r.fa;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;r.fa+=da*Math.min(1,dt*3);
     const sp=d<4?2.6:1.1;r.x+=Math.cos(r.fa)*sp*dt;r.y+=Math.sin(r.fa)*sp*dt;const ox=r.x,oy=r.y;pushSolid(r,.2);if(Math.hypot(r.x-ox,r.y-oy)>.001)r.fa+=Math.PI*.6;r.h=r.fa;
     if(Math.random()<dt*10)parts.push({x:r.x+rnd(-.2,.2),y:r.y+rnd(-.2,.2),vx:rnd(-.3,.3),vy:-rnd(.2,.6),life:.6,c:`hsl(${(t*200+Math.random()*120)%360},90%,70%)`,s:.06});
