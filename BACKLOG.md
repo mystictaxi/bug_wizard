@@ -99,7 +99,8 @@ Open
 - Boss test has no cart and no station now, so it has nowhere to refill.
 
 ## Kill streak and streak mods (`KS`, zone fights only)
-- Kills in a row during a zone fight build a streak (`KS.n`); a lull over 2.5 s drops it about a step every 1.5 s. Each step makes the flame reach further (+0.25 tiles, up to 9 steps). Step L needs 12+24+…+12L kills (12, 36, 72 … 540).
-- Every 3rd step, three mods rise from the floor as small floating flames (`MODART`, `drawMod`), each named as you near it; walk into one to take it, the others go out. One offer at a time (the next waits). Mods last until that zone is cleared: fork (two jets in a V), wide, white heat (×1.5 damage, hot palette), spread (fire jumps bug to bug), burst (burning bugs pop), feed (kills mend armor).
-- HUD: dim `×N` and the mods held, after the fuel bar. Zones are longer for it (`RAMP` beats 9/12/14/16).
-- To do: studio subject for the mods; bible entry; tune step sizes against real play.
+- Kills in a row during a zone fight build a streak (`KS.n`); a lull over 2.5 s drops it about a step every 1.5 s; dying resets it and the mods. Each step makes the flame reach further (+0.25 tiles, up to 9 steps). Step L needs 12+24+…+12L kills (12, 36, 72 … 540).
+- Every 3rd step, three mods appear as coloured orbs with a dark icon (no text, `MODICON`, `drawMod`) and drift among the bugs like a shooter's power-ups (`modDrift`); touch one to take it, the others go. One offer at a time. Mods last until the zone is cleared: fork (V flame), back jet (a second jet behind you), fire bombs (a pot lobbed ahead every 2.2 s, burst ring, no burning floor), flame wave (a ring of fire rolls out every 3.5 s and throws bugs back), fire trail (burning ground behind you; it doesn't hurt you).
+- HUD: dim `×N` and the mods held, after the fuel bar. Zones are long for it (`RAMP` beats 18/21/24/27: 3 to 4.5 min).
+- Over the carry limit: a small note low on the screen, "Over-encumbered: drop off or spend at the cart", when you go over and every 30 s after while away from the cart.
+- To do: studio subject for the mods; bible entry; tune zone length and step sizes against real play (the bot clears slower with the long zones).
