@@ -97,3 +97,9 @@ Open
 - The spore gate has no haze art beyond the mold/spore field. Give it the stairwell-style pink haze.
 - Phone frame rate through the fourth zone: see the latest bench notes in the commit log.
 - Boss test has no cart and no station now, so it has nowhere to refill.
+
+## Kill streak and streak mods (`KS`, zone fights only)
+- Kills in a row during a zone fight build a streak (`KS.n`); a lull over 2.5 s drops it about a step every 1.5 s. Each step makes the flame reach further (+0.25 tiles, up to 9 steps). Step L needs 12+24+…+12L kills (12, 36, 72 … 540).
+- Every 3rd step, three mods rise from the floor as small floating flames (`MODART`, `drawMod`), each named as you near it; walk into one to take it, the others go out. One offer at a time (the next waits). Mods last until that zone is cleared: fork (two jets in a V), wide, white heat (×1.5 damage, hot palette), spread (fire jumps bug to bug), burst (burning bugs pop), feed (kills mend armor).
+- HUD: dim `×N` and the mods held, after the fuel bar. Zones are longer for it (`RAMP` beats 9/12/14/16).
+- To do: studio subject for the mods; bible entry; tune step sizes against real play.
