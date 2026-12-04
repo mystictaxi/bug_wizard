@@ -68,7 +68,14 @@ function fight(n,B){const P=E.P,fr=E.flameR();
   if(P.shield>0)st.shLog=0;
   // bombs when swarmed
   if(near>=(O.bombAt??8)&&E.charges>2&&!E.bombs.length){E.dropBomb();st.bombT=E.t}
+  // a nest: keep the flame on it whenever nothing is right on top of us (it grows back if we ease off)
+  if(isNest(n)){const nd=D(n.fx,n.fy+.3,P.x,P.y);if(nd<fr*.95&&near<2&&P.fuel>4&&E.losClear(P.x,P.y,n.fx,n.fy+.3)){P.aim=Math.atan2(n.fy+.3-P.y,n.fx-P.x);window.BOTAIM=P.aim;E.setBurn(true);if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn';return steer(vx*.6,vy*.6)}}
   st.mode='kite';return steer(vx,vy)}
+const isNest=n=>n&&n.kind==='floor'&&!n.bossOnly&&!n.isQueen&&n.max===E.ev('NEST_LIFE')&&E.CARTM;
+// a dormant nest: walk up to it, burning a lane through its web, until the flame reaches it and it wakes
+function nestApproach(n){const P=E.P,fr=E.flameR(),d=D(n.fx,n.fy+.3,P.x,P.y);if(st.mode!=='nest-go')log(`going to burn a nest (${n.key})`);st.mode='nest-go';
+  if(d<8&&P.fuel>4){P.aim=Math.atan2(n.fy+.3-P.y,n.fx-P.x);window.BOTAIM=P.aim;E.setBurn(true)}
+  return d<fr*.7?[0,0]:goTo(n.fx,n.fy+2.6,fr*.6)}
 function dodge(){const P=E.P;for(const b of E.beetles){if(b.dead||!(b.state==='aim'||b.state==='charge'))continue;let dx=b.dx,dy=b.dy;if(b.state==='aim'||dx==null){dx=P.x-b.x;dy=P.y-b.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l}
     const rx=P.x-b.x,ry=P.y-b.y,along=rx*dx+ry*dy;if(along<-.5||along>14)continue;const perp=rx*dy-ry*dx;if(Math.abs(perp)>1.6*(b.big||1))continue;
     let sx=dy*(perp>=0?1:-1),sy=-dx*(perp>=0?1:-1);if(!walkable(P.x+sx*.8,P.y+sy*.8,P.x,P.y)){sx=-sx;sy=-sy}st.mode='dodge';return[sx,sy]}return null}
@@ -399,6 +406,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // next zone: nearest dormant crack (test harness knows where they are)
   if(E.nests.some(n=>n.state==='dormant')){
     // search: bomb big objects until a crack turns up; favour ones bugs were just seen crawling out of
+    {let nb=null,nd=1e9;for(const n of E.nests){if(n.state!=='dormant'||!isNest(n))continue;const d=D(n.fx,n.fy,P.x,P.y);if(d<nd){nd=d;nb=n}}if(nb){st.nbLog=0;return want(nestApproach(nb))}}
     if(O.cheat){let best=null,bd=1e9;for(const n of E.nests){if(n.state!=='dormant')continue;const d=D(n.fx,n.fy,P.x,P.y);if(d<bd){bd=d;best=n}}if(best&&best.covered){const cv=E.covers[best.cover];return want(bombCover(cv))}}
     let best=null,bs=1e9;for(const c of E.covers){if(c.gone||c.tiles.some(k=>E.fburn[k]>0)||!coverReach(c))continue;const d=D(c.x+c.w/2,c.y+c.h/2,P.x,P.y);let sc=d;if(E.t-c.emitT<35&&d<20)sc-=30;if(c.tried&&E.t-c.tried<20)sc+=60;if(sc<bs){bs=sc;best=c}}
     if(st.commit&&!st.commit.cv.gone&&E.t<st.commit.until&&!st.commit.cv.tiles.some(k=>E.fburn[k]>0))best=st.commit.cv;else if(st.commit&&E.t>=st.commit.until){st.commit.cv.tried=E.t;st.commit=null}
