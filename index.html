@@ -2893,7 +2893,7 @@ function cartLamp(R,x,y,d,sw,sy){// an iron hook post at the front of the lid; t
 function cartHandles(R,d,ox,oy,which,Lb,hw){const C=CARTC,[hx,hy]=cartHv(d),sx=-hy,sy=hx,GD=cartGD(d),sq=d&1?CART_SQ:1;
   for(const sg of[-1,1]){const near=sg*sy>.01;if(which==='near'&&!near||which==='far'&&near)continue;const far=sg*sy<-.01,b=[ox-hx*Lb+sx*sg*hw,oy+(-hy*Lb+sy*sg*hw)*sq-9],g=[ox-hx*GD+sx*sg*3.5,oy+(-hy*GD+sy*sg*3.5)*sq-11];
     cartLine(R,b,g,far?'#1d1e24':C.FR,1,2);cartLine(R,b,g,far?'#2e3038':C.TOPL,1,1);R(Math.round(g[0])-1,Math.round(g[1])-1,2,3,'#1e1f25')}}
-function cartArt(R,f,part,o){const C=CARTC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bust;
+function cartArt(R0,f,part,o){const R=cartArt.shOnly?R0:(a,b,w,h,c)=>{if(!cartIsSh(c))R0(a,b,w,h,c)};const C=CARTC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bust;
   const S=(dx,dy)=>(a,b,w,h,c)=>R(a+dx,b+dy,w,h,c);
   const grime=(a,b,w,h)=>{R(a,b+h-2,w,2,'rgba(8,6,4,.35)');R(a,b+h-1,w,1,'rgba(8,6,4,.3)');for(let q=a+2;q<a+w-1;q+=5)R(q,b+((q*7)%3),1,1,'rgba(0,0,0,.35)')};
   const wheel=(R2,cx,cy,r,side)=>{// a spoked wheel: iron tyre, wooden felloe, spokes turning with the distance pushed
@@ -2910,8 +2910,8 @@ function cartArt(R,f,part,o){const C=CARTC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bus
     const d=f,[hx,hy]=cartHv(d),sx=-hy,sy=hx,L=9,Wd=5.5,z0=5,z1=11,zf=6,SQ=CART_SQ,G=(a,b,z)=>[hx*a+sx*b,(hy*a+sy*b)*SQ-(z||0)],box=z=>[G(L,Wd,z),G(L,-Wd,z),G(-L,-Wd,z),G(-L,Wd,z)],sN=sy>0?1:-1,hN=hy<0;
     const wheel3=b=>{const r=5,ring=(rr,c)=>{const pts=[];for(let q=0;q<20;q++){const th=q/20*6.283;pts.push([sx*b+hx*rr*Math.cos(th),(sy*b+hy*rr*Math.cos(th))*SQ-z0-rr*Math.sin(th)])}cartPoly(R,pts,c)};ring(r+.5,'#1c1d24');ring(r-.5,C.FRD);ring(r-1.5,'#121318');
       const cx=sx*b,cy=sy*b*SQ-z0,sp=wh*3.2/r;for(let q=0;q<4;q++){const th=sp+q*Math.PI/4,ex=hx*(r-1.5)*Math.cos(th),ey=hy*SQ*(r-1.5)*Math.cos(th)-(r-1.5)*Math.sin(th);cartLine(R,[cx-ex,cy-ey],[cx+ex,cy+ey],C.FR)}R(Math.round(cx)-1,Math.round(cy)-1,2,2,C.IRON);R(Math.round(cx)-1,Math.round(cy)-1,1,1,C.IRONL)};
-    const leg=b=>{const[x,y]=G(-(L-1.5),b);R(Math.round(x),Math.round(y)-z0,1,z0,C.FRD);R(Math.round(x)-1,Math.round(y),3,1,'rgba(0,0,0,.35)')};
-    cartPoly(R,[G(L+1,Wd+1),G(L+1,-Wd-1),G(-L-1,-Wd-1),G(-L-1,Wd+1)],'rgba(0,0,0,.3)');// contact shadow
+    const leg=b=>{const[x,y]=G(-(L-1.5),b);R(Math.round(x),Math.round(y)-z0,1,z0,C.FRD);R(Math.round(x)-1,Math.round(y),3,1,'rgba(0,0,1,.35)')};
+    cartPoly(R,[G(L+1,Wd+1),G(L+1,-Wd-1),G(-L-1,-Wd-1),G(-L-1,Wd+1)],'rgba(0,0,1,.3)');// contact shadow
     if(!hN)cartHandles(R,d,0,0,'both',L,4);
     wheel3(-sN*(Wd+1.5));leg(-sN*(Wd-1));
     // the two near faces (their normals face us), then the rim along the far ones
@@ -2927,12 +2927,12 @@ function cartArt(R,f,part,o){const C=CARTC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bus
     {const p=G(L-2.5,0,z1);cartLamp(R,p[0],p[1],d,o.sw,o.sy)}
     if(hN)cartHandles(R,d,0,0,'both',L,4);return}
   if(bust){// wrecked: the bed on its side in the dirt, boards sprung, nothing left in it
-    R(-11,-1,22,2,'rgba(0,0,0,.4)');R(-10,-7,20,6,C.FR);R(-10,-7,20,1,C.BR);for(let q=-8;q<10;q+=4)R(q,-6,1,5,C.SEAM);R(-11,-9,4,8,C.FRD);R(6,-10,3,3,C.FR);R(-3,-9,2,2,C.FR);R(2,-2,7,1,C.SEAM);grime(-10,-7,20,6);return}
+    R(-11,-1,22,2,'rgba(0,0,1,.4)');R(-10,-7,20,6,C.FR);R(-10,-7,20,1,C.BR);for(let q=-8;q<10;q+=4)R(q,-6,1,5,C.SEAM);R(-11,-9,4,8,C.FRD);R(6,-10,3,3,C.FR);R(-3,-9,2,2,C.FR);R(2,-2,7,1,C.SEAM);grime(-10,-7,20,6);return}
   if(!(f&1)){// side on (pushed east; west is the mirror): bed 20 long, 10 deep, wheel in the middle, legs at the back, handles behind
     const m=f===2?-1:1,M=(a,b,w,h,c)=>R(m>0?a:-a-w,b,w,h,c),Mm=(dx,dy)=>(a,b,w,h,c)=>M(a+dx,b+dy,w,h,c);
     if(part==='back'){// far side, 10 px further north
       cartHandles(R,f*2,0,5,'far',10,4.5);// far handle
-      M(-9,-5,1,5,'#1d1e24');M(-10,-1,3,1,'rgba(0,0,0,.35)');// far leg
+      M(-9,-5,1,5,'#1d1e24');M(-10,-1,3,1,'rgba(0,0,1,.35)');// far leg
       wheel(Mm(0,0),1,-5,5,true);return}
     // the bed: inside, then the load, then the near side over them
     M(-10,-21,20,10,C.TOP);M(-10,-21,20,1,C.TOPL);for(const q of[-6,3]){M(q,-21,1,10,C.SEAM);M(q+1,-21,1,10,C.TOPL);M(q,-20,1,1,C.RIV);M(q,-13,1,1,C.RIV)}M(-4,-17,1,2,C.RUST);// the lid: a closed iron box, strapped
@@ -2942,12 +2942,12 @@ function cartArt(R,f,part,o){const C=CARTC,u=1,wh=o.roll||0,arm=o.arm,bust=o.bus
     // near handle: from the back of the bed up and out behind, grip at the end
     cartLamp(R,m*7,-16,f*2,o.sw,o.sy);
     cartHandles(R,f*2,0,-5,'near',10,4.5);
-    M(-9,-5,1,5,C.FRD);M(-10,-1,3,1,'rgba(0,0,0,.35)');// near leg, its shadow
-    R(-6,-1,13,2,'rgba(0,0,0,.4)');// contact shadow under the wheel and bed
+    M(-9,-5,1,5,C.FRD);M(-10,-1,3,1,'rgba(0,0,1,.35)');// near leg, its shadow
+    R(-6,-1,13,2,'rgba(0,0,1,.4)');// contact shadow under the wheel and bed
     wheel(Mm(0,0),1,-5,5,true);return}
   // end on: pushed south (handles north of the bed, toward you behind it) or north (handles south, toward you in front)
   const sN=f===3;// handles to the south
-  R(-7,-1,14,2,'rgba(0,0,0,.4)');
+  R(-7,-1,14,2,'rgba(0,0,1,.4)');
   wheel(R,-8,-10,5,false);wheel(R,6,-10,5,false);
   
   R(-6,-25,12,16,C.TOP);R(-6,-25,12,1,C.TOPL);for(const q of[-20,-14]){R(-6,q,12,1,C.SEAM);R(-6,q+1,12,1,C.TOPL);R(-5,q,1,1,C.RIV);R(4,q,1,1,C.RIV)}R(2,-18,2,1,C.RUST);// the lid, strapped
@@ -2964,7 +2964,9 @@ function cartPieces(){const c=CART;if(!c)return[];const L=[];if(c.state==='ok'&&
     for(const part of ns?['front']:['back','front']){const p=cartPiece(c.f,part,false),by=ns?c.y+(part==='back'?-.56:c.f===1?.44:.56):c.y+(part==='back'?-.3:.32);p.d=R=>{cartArt.lamp=null;cartArt(R,c.f,part,o);p.lampAt=cartArt.lamp};p.lamp=part==='front';L.push([p,c.x,by])}}
   else if(c.wreck){const p=cartPiece(0,'front',true);p.d=R=>cartArt(R,0,'front',{bust:1});L.push([p,c.wreck.x,c.wreck.y+.3])}
   return L}
-function drawCartRow(j){if(!CARTM)return;for(const[p,x,y]of cartPieces())if(Math.floor(y)===j){if(wallMain)ctx=wallMain;supDrawPiece(p,x,y-p.ty)}}
+const cartIsSh=c=>typeof c==='string'&&c.startsWith('rgba(0,0,1,');// the cart's floor shadows: drawn on the floor, not lit with the cart
+function cartShadow(p,x,y){const u=Math.max(1,Math.round(TS/16)),ax=Math.round(X(x+p.tx)),ay=Math.round(Y(y+p.ty)),lamp=cartArt.lamp,la=p.lampAt;cartArt.shOnly=1;try{p.d((a,b,w,h,c)=>{if(!cartIsSh(c))return;ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))})}finally{cartArt.shOnly=0;cartArt.lamp=lamp;p.lampAt=la}}
+function drawCartRow(j){if(!CARTM)return;for(const[p,x,y]of cartPieces())if(Math.floor(y)===j){if(wallMain)ctx=wallMain;cartShadow(p,x,y-p.ty);supDrawPiece(p,x,y-p.ty)}}
 function drawCartFront(){if(!CARTM)return;if(P.part){const sv=ctx.globalAlpha;drawMat({x:P.x,y:P.y-.55,kind:'part',part:P.part,ph:0});ctx.globalAlpha=sv}for(const[p,x,y]of cartPieces()){if(p.part==='back')continue;const ns=CART.f&1,hw=CART.f===4?1.3:ns?.9:1.6;if(y>P.y&&y-P.y<2.8&&Math.abs(x-P.x)<hw)supDrawPiece(p,x,y)}}
 // loot on the floor: dark until a light reaches it, then it glints
 function drawMat(d){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y=Math.round(Y(d.y)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,w*u,h*u)},lv=lightLv(d.x,d.y);
@@ -4021,8 +4023,8 @@ function lightVec(x,y){let vx=0,vy=0,I=0,r=0,g=0,b=0;const add=(lx,ly,q,c)=>{con
 // rimLight(cx,cy,z, x0,y0,wc,hc, paint, o): paint() draws the prop's shape (ctx is swapped to a buffer, same screen coords). Lays over the prop on ctx:
 //  cold blue (o.cold: wood/iron/cloth props, burnt off by flame warmth, as on the supply station), a dark silhouette when the light is behind it,
 //  and a one-pixel rim in the light's colour on the edges that face the light (strongest when backlit). Only where the player can see the prop.
-const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){o=o||{};if(x0>VW+TS||y0>VH+TS||x0+wc<-TS||y0+hc<-TS)return;if(!CYM&&lightLv(cx,cy)<.06)return;// in the dark it would not show
-  const[ux,uy,I,col,coh]=lightVec(cx,cy),w0=wallLight(cx,cy,z)[1]+Math.pow(Math.max(0,1-Math.hypot(LX-cx,LY-cy)/9.5),1.6)*.35,cold=o.cold?(o.cold===true?.6:o.cold)*Math.max(0,1-w0*4):0,back=Math.max(0,-uy),sil=o.flat?0:back*Math.min(1,I*2.2)*.85*(CYM?.3:1),rim=Math.min(1,I*1.3)*coh*(.55+.45*back)*(o.rk||1);
+const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){o=o||{};if(x0>VW+TS||y0>VH+TS||x0+wc<-TS||y0+hc<-TS)return;const lv=CYM?1:lightLv(cx,cy);if(lv<.06)return;const fade=Math.min(1,(lv-.06)/.12);// fade in past the cut-off so a flickering light can't pop it on and off// in the dark it would not show
+  const[ux,uy,I,col,coh]=lightVec(cx,cy),w0=wallLight(cx,cy,z)[1]+Math.pow(Math.max(0,1-Math.hypot(LX-cx,LY-cy)/9.5),1.6)*.35,cold=o.cold?(o.cold===true?.6:o.cold)*Math.max(0,1-w0*4)*fade:0,back=Math.max(0,-uy),sil=o.flat?0:back*Math.min(1,I*2.2)*.85*(CYM?.3:1)*fade,rim=Math.min(1,I*1.3)*coh*(.55+.45*back)*(o.rk||1)*fade;
   if(cold<.02&&sil<.02&&rim<.04)return;if(o.seen===false||(o.seen!==true&&!sightClr(P.x,P.y,cx,cy)))return;
   // scratch pair per size bucket (32px steps): copying a buffer drawn earlier in the frame costs its whole size, so keep it close to the prop's
   x0=Math.floor(x0);y0=Math.floor(y0);const w=Math.ceil((wc+2)*dpr),h=Math.ceil((hc+2)*dpr),bk=(Math.ceil(w/32)*32)+'x'+(Math.ceil(h/32)*32);let RB=RIMB[bk];if(!RB){RB=RIMB[bk]={};for(const n of'ab'){const c=RB[n]=document.createElement('canvas');c.width=Math.ceil(w/32)*32;c.height=Math.ceil(h/32)*32;RB[n+'x']=c.getContext('2d')}}
@@ -4119,7 +4121,8 @@ function supDrawPiece(p,ox,oy){ox=ox??SX;oy=oy??SY;const u=Math.max(1,Math.round
   const g=p.cx;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);g.imageSmoothingEnabled=false;
   const ax=Math.round(bx),ay=Math.round(by),R=(a,b,ww,hh,c)=>{g.fillStyle=c;g.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};p.d(R);
   // light it like a wall face: blue until a flame warms it, darkness and flame-warmth sampled across the piece and up its height
-  const wx=ox+p.tx,wy=oy+p.ty,hw=(p.bx[2]-p.bx[0])/32,seen=faceSeen(wx,Math.floor(wy));g.globalCompositeOperation='source-atop';
+  const wx=ox+p.tx,wy=oy+p.ty,hw=(p.bx[2]-p.bx[0])/32,seen=p.prop&&CART&&CART.state==='ok'&&!p.bust||faceSeen(wx,Math.floor(wy));// the cart carries its own lantern: never blacked out by line of sight
+  g.globalCompositeOperation='source-atop';
   for(let y1=y0+hc;y1>y0+.01;){const ya=Math.max(y0,y1-TS/2),z=Math.max(0,(by-(ya+y1)/2)/TS),L=wallLight(wx-hw,wy,z),M=wallLight(wx,wy,z),Rr=wallLight(wx+hw,wy,z);
     const tn=g.createLinearGradient(x0,0,x0+wc,0),bl=v=>`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`;tn.addColorStop(0,bl(L));tn.addColorStop(.5,bl(M));tn.addColorStop(1,bl(Rr));if(!p.prop){g.fillStyle=tn;g.fillRect(x0,ya,wc,y1-ya)}
     const gr=g.createLinearGradient(x0,0,x0+wc,0),dk=v=>`rgba(0,1,6,${(seen?(1-v[0])*.88:.9).toFixed(3)})`;gr.addColorStop(0,dk(L));gr.addColorStop(.5,dk(M));gr.addColorStop(1,dk(Rr));g.fillStyle=gr;g.fillRect(x0,ya,wc,y1-ya);
@@ -4130,7 +4133,7 @@ function supDrawPiece(p,ox,oy){ox=ox??SX;oy=oy??SY;const u=Math.max(1,Math.round
   {if(!p.mk){p.mk=document.createElement('canvas');p.mkx=p.mk.getContext('2d')}if(p.mk.width!==w||p.mk.height!==h){p.mk.width=w;p.mk.height=h}const m=p.mkx;m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,w,h);m.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);const sv=g;
     const RM=(a,b,ww,hh,c)=>{m.fillStyle=c;m.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))};p.d(RM);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(p.mk,0,0);g.globalCompositeOperation='source-over'}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.35)';if(!p.noSh)ctx.fillRect(Math.round(bx)+(p.bx[0]+1)*u,Math.round(by)-u,(p.bx[2]-p.bx[0]-2)*u,2*u);ctx.drawImage(p.cv,x0,y0,wc,hc);ctx.restore();
-  rimLight(wx,wy,.5,x0,y0,wc,hc,()=>p.d((a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))}),p.prop?{seen,cold:.6,rk:.3}:{seen});ctx.save();
+  rimLight(wx,wy,.5,x0,y0,wc,hc,()=>p.d((a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(ax+Math.round(a*u),ay+Math.round(b*u),Math.max(1,Math.round(ww*u)),Math.max(1,Math.round(hh*u)))}),p.prop?{seen,cold:.35,rk:.3}:{seen});ctx.save();
   if(p.lamp&&seen){// the lantern's fire lights itself
     const lo=p.lampAt?[p.lampAt[0],p.lampAt[1]+21]:[0,0],lx=ax+lo[0]*u,ly=ay+lo[1]*u;
     const fl=.75+.25*Math.sin(t*7)+.1*Math.sin(t*23),Rc=(a,b,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(lx+a*u,ly+b*u,ww*u,hh*u)};ctx.globalCompositeOperation='lighter';Rc(-2,-23,4,5,`rgba(255,120,40,${(.45*fl).toFixed(2)})`);Rc(-1,-22,2,3,`rgba(255,190,90,${(.85*fl).toFixed(2)})`);Rc(-1,-21+Math.round(Math.sin(t*13)),1,1,`rgba(255,245,200,${(.9*fl).toFixed(2)})`)}
