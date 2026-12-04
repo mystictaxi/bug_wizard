@@ -89,7 +89,9 @@ function nestApproach(n){const P=E.P,fr=E.flameR(),[qx,qy,d]=nestNear(n,P.x,P.y)
   return d<fr*.7?[0,0]:goTo(qx,qy,fr*.6)}
 function dodge(){const P=E.P;for(const b of E.beetles){if(b.dead||!(b.state==='aim'||b.state==='charge'))continue;let dx=b.dx,dy=b.dy;if(b.state==='aim'||dx==null){dx=P.x-b.x;dy=P.y-b.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l}
     const rx=P.x-b.x,ry=P.y-b.y,along=rx*dx+ry*dy;if(along<-.5||along>14)continue;const perp=rx*dy-ry*dx;if(Math.abs(perp)>1.6*(b.big||1))continue;
-    let sx=dy*(perp>=0?1:-1),sy=-dx*(perp>=0?1:-1);if(!walkable(P.x+sx*.8,P.y+sy*.8,P.x,P.y)){sx=-sx;sy=-sy}st.mode='dodge';return[sx,sy]}return null}
+    let sx=dy*(perp>=0?1:-1),sy=-dx*(perp>=0?1:-1);if(!walkable(P.x+sx*.8,P.y+sy*.8,P.x,P.y)){sx=-sx;sy=-sy}st.mode='dodge';return[sx,sy]}
+  for(const m of E.mites){if(m.dead||m.kind!=='ram'||!(m.rs==='wind'||m.rs==='dash'))continue;const dx=m.ux,dy=m.uy,rx=P.x-m.x,ry=P.y-m.y,along=rx*dx+ry*dy;if(along<-.3||along>8)continue;const perp=rx*dy-ry*dx;if(Math.abs(perp)>.9)continue;let sx=dy*(perp>=0?1:-1),sy=-dx*(perp>=0?1:-1);if(!walkable(P.x+sx*.8,P.y+sy*.8,P.x,P.y)){sx=-sx;sy=-sy}st.mode='dodge';return[sx,sy]}
+  return null}
 function coverReach(cv){for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(!E.isSolid(x,y)&&st.pf&&st.pf[x+y*E.W]<1e8)return true}reach(cv.x,cv.y);return false}
 function bombCover(cv){const P=E.P;st.mode='search';let tx=null,td=1e9;
   for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(E.isSolid(x,y)||!(st.pf&&st.pf[x+y*E.W]<1e8))continue;const d=D(x+.5,y+.5,P.x,P.y);if(d<td){td=d;tx=[x+.5,y+.5]}}

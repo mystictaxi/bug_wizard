@@ -201,6 +201,8 @@ Fifteen bug types are in the game. The sprite sheet lives on the Bug Wizard Best
 | Fume tick | Small | Knee-high (\~50 cm) | Bursts into fumes when it dies |
 | Pill bug | Small | Knee-high; a 60 cm ball rolled up | Curls when hit, rolls through everything |
 | Millipede | Small | Ankle-high, 1 m long | Climbs walls; immune until it drops back down |
+| Ram bug | Small | Thigh-high (\~80 cm long); squat dark back, a broad dull-bone shield over its head | Nest waves: closes in, rears for half a second (a pink lane shows its line), then butts straight through. Half a point of damage but knocks you about 3 tiles. Its shield shrugs off flame while it rears and charges; burn it while it stalks or rests |
+| Hopper | Small | Knee-high (\~60 cm); humped body, big jumping thighs | Nest waves: crouches, then leaps up to 4.4 tiles at you in one high arc, over anything (a ring of bugs included), and bites where it lands. A few come up outside each ring and leap in over it |
 | Ember moth | Small | Wingspan \~50 cm | Drawn to light; bursts into flame |
 | Locust | Event | \~40 cm | Swarms that sweep across the room |
 | Wasp | Event | \~40 cm, at head height | Ring that spirals in, then circles and dives |
