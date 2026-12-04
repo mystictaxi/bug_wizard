@@ -6,7 +6,7 @@ Nov 29, 2026 · @Gage
 
 ## Pitch & pillars
 
-Bug Wizard is a top-down survivors-like: a masked, mystical exterminator with a flamethrower clears giant, gross bugs out of an ancient castle keep overrun by an evil infestation.
+Bug Wizard is a top-down survivors-like: a masked wizard-exterminator with a flamethrower clears giant, gross bugs out of an ancient castle keep overrun by an evil infestation.
 
 - **Hook:** the big bugs look insane, and the game is beautiful and atmospheric for the genre, with quiet moments and real exploration.
 - **Detective work:** infestations hide under furniture. Reading clues and searching rooms is half the game.
@@ -29,38 +29,44 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 - **See-through:** walls in front of the player dither away in a soft circle; edges keep their color.
 - **One light model for everything that stands up** (walls, columns, banisters, furniture, the supply station): the same darkness veil and flame warmth from `wallLight` at the piece's own foot and height (`propTone` for direct draws). Materials that aren't the walls' blue stone (wood, iron, cloth) take a cold blue cast that flame warmth burns off.
 - **Rim light, like the player:** every prop goes through `rimLight`: a one-pixel rim in the light's colour on the edges that face the strongest light, and a dark silhouette when the light is behind it. A multi-tile piece is lit as one shape (no seams). New props must call it; don't hand-roll shading.
-- **Projection (every prop, every builder):** Link to the Past oblique. The camera faces due north, square on; ground and height both draw 1:1 (a tile of depth = a tile on screen, a tile of height = a tile up). So:
-    - A prop's top shows at its real depth, lifted by its height: a crate 11 deep and 9 high shows an 11-row lid above a 9-row front.
-    - Round things are round: a barrel head, a column's foot and tiers, a chandelier ring, a round shadow or puddle is a circle (`TOP_DEPTH = 1`), never a flat oval.
-    - You see tops and south faces; never north faces, and east/west faces only as edges. Nothing is tilted toward the light or the camera; light does the modelling.
-    - Things on a wall are seen straight on; what sticks out shows its top, at real depth, below where it leaves the wall. A window: its reveal floor shows inside the opening, narrowing back to the glass; its sill stone projects out below the opening with a lit top, a front face and a shadow on the wall.
-    - Characters (the player, bugs) are sprites with their own conventions and keep their flat contact shadows.
-- **Scale (people first):** the player is an average person, about 1.75 m, drawn 23 art px tall (1.45 tiles). So **1 tile ≈ 1.2 m and 1 art px ≈ 7.5 cm**. Every new prop is checked against this table before it ships:
-
-| Thing | Real size | Tiles | Art px (16 a tile) |
-| --- | --- | --- | --- |
-| Player | 1.75 m tall | 1.45 | 23 |
-| Chair (high-backed, drawn big to read beside the player): seat / back | 50 cm / 1.25 m | 0.45 / 1.05 | 7 / 17 |
-| Loot chest (supply / whip drops): wide x high | 1.8 m x 50 cm | 1.5 x 0.45 | 24 x 7 |
-| Table / altar top | 75 cm / 1 m | 0.6 / 0.8 | 10 / 13 |
-| Barrel | 90 cm tall, 75 cm across | 0.75 / 0.6 | 11 / 10 |
-| Crate | 70 cm | 0.6 | 9 |
-| Pew back, bed | 95 cm, 50 cm | 0.8, 0.4 | 12, 6 |
-| Fireplace mantel | 2.3 m | 1.8 | 29 |
-| Sconce, painting, window sill | 1.6–2 m up | 1.3–1.7 | 20–26 |
-| Doorways | 4–6.5 m: built for drama, two to four people tall | 3.2–5.2 | |
-| Walls: chamber / hall / arena / outer | 5.5 / 6.5 / 8 / 9 m | 4.4 / 5.4 / 6.4 / 7.2 | |
-| Columns | 0.75–1.1 m across | 0.6–0.9 | |
-
 - **Depth rule (3/4 view):** a thing on the ground is drawn in the wall pass at its own row, so walls behind it go under it and walls in front cover it. A point inside a wall tile stands on that wall's south face, in front of it. Queue things with `depthQueue`; don't add one-off "draw over the wall" patches.
 - **South walls (3/4 view):** a room's south wall is cut low (a curb you see over) unless it is also the north wall of floor directly south of it; only then does it stand full height (it's that room's back wall, with its windows and dressing). Door posts, corners and stubs follow their run (no lone tall stubs). While the player is anywhere in the room north of a full-height south wall, that whole wall (doorway arches included) thins to about 40%; the dithered hole still opens where the player stands right behind a wall.
 - **Furniture rule (every new piece):** furniture is solid-2 `furn` tiles drawn by `drawFurn` (one `FT` id, `fdir` facing), so it gets `propTone`/`rimLight`, contact shadow, burn/scorch/ash and the player-occlusion pass for free. Furniture in the two rows just south of the player (columns ±1) covers him via `withFrontFurn`; never hand-draw a piece outside that path. Pieces that can't burn (iron, stone) get guards in `heatUp`/`startBurn`. Burnable pieces burn as one piece (smoulder spreads, then a shared burn). Chairs are only placed with a table, facing it (`cdir`: a few knocked over or askew); no random scatter. Matching parts reuse existing art (railings use `drawRail`). Every new piece is added as a studio subject (`PROPK`/`FK`, `tools/studio/build.py`).
-- **Runner rule (long rugs):** the grand rooms each get one long runner (`RUNNERS`, laid by `layRunners`): the entrance hall, the great hall and the chapel. It starts at the threshold of the room's main door (entrance hall: the front door; great hall: its front doors; chapel: the west door), runs along the room's axis centred on that door, and stops a tile short of whatever stands in its way. Every runner is the great hall's width, 5 tiles (`RUNNER_W`); in the great hall and chapel that fills the aisle between the table lines and the pews. Its pattern scales to that width. Each room has its own pattern: entrance hall, faded madder field with an indigo border of heraldic shields; great hall, oxblood field with indigo-and-gold medallions sized to the field; chapel, dusk violet field with a wine border and crosses whose heads point to the altar. Old and trampled: faded dye, a worn lane down the middle, dirt tracked in at the door end, grime, stains with tide marks, damp creeping in (chapel and great hall), torn holes worn to the warp round their edges, bitten edges, a corner torn away, frayed fringe with threads missing. Flat on the floor: lit by the floor's light layer, with cloth's cold cast (burnt off by flame warmth), a contact-shadow ring and a flat `rimLight` (rim on the outer edges facing the light, no silhouette). Walkable and never a cover: flame scorches it (the char only builds up) but it never burns away. **A room with a runner has no small rugs**: no `Rg` rugs and no rug decoys there. Studio subjects: `runhub`, `rungreat`, `runnave`.
 - **Spill rule:** a sprite wider than its body (flame tongues) is hidden only by what stands in front of its body: a wall run across its column or a flight's masonry it is behind. Its tongues beside a pier or a flight's edge stay in front.
 - **Flame on a wall:** the stream splashes against the face it hits, spreading and climbing it.
 - **Furniture:** old, worn and muted, fitting the palette; nothing overly bright.
 - **Fire:** pixel-art flame sprites, the same style for the flamethrower and anything burning.
 - **Exterminator:** medieval protective suit, mask, tank on the back, flamethrower; animated like ALttP Link.
+
+**Projection (every prop, every builder)**
+
+Link to the Past oblique: the camera faces due north, square on, and ground and height both draw 1:1 (a tile of depth = a tile on screen, a tile of height = a tile up). One knob in code: `TOP_DEPTH = 1`.
+
+- **Tops at real depth:** a prop's top shows at its real depth, lifted by its height. A crate 11 deep and 9 high shows an 11-row lid above a 9-row front.
+- **Round things are round:** a barrel head, a column's foot and tiers, a chandelier ring, a round shadow or puddle is a circle, never a flat oval.
+- **Faces you see:** tops and south faces only; never north faces; east and west faces only as edges. Nothing is tilted toward the light or the camera; light does the modelling.
+- **On a wall:** seen straight on; what sticks out shows its top at real depth, below where it leaves the wall. A window shows its reveal floor inside the opening, narrowing back to the glass, and its sill stone projecting out below the opening (lit top, front face, shadow on the wall).
+- **Characters** (the wizard, bugs) are sprites with their own conventions and keep their flat contact shadows. Anything in flight (the cart's hawk) shows its plan view, as the tops-at-real-depth rule gives, turned to its heading: wings spread at their true span, lifted up the screen by their height on each beat, with its own silhouette as the floor shadow. Perched or standing, it is a side-on sprite at true scale.
+
+**Scale (people first)**
+
+The wizard is an average person, about 1.75 m, drawn 23 art px tall (1.45 tiles). So 1 tile is about 1.2 m and 1 art px about 7.5 cm. Every new prop is checked against this table before it ships.
+
+| Thing | Real size | Tiles | Art px (16 a tile) |
+| --- | --- | --- | --- |
+| Wizard | 1.75 m tall | 1.45 | 23 |
+| Chair: seat / back | 45 cm / 95 cm | 0.4 / 0.8 | 6 / 13 |
+| Table / altar top | 75 cm / 1 m | 0.6 / 0.8 | 10 / 13 |
+| Barrel | 90 cm tall, 75 cm across | 0.75 / 0.6 | 11 / 10 |
+| Crate | 70 cm | 0.6 | 9 |
+| Pew back / bed | 95 cm / 50 cm | 0.8 / 0.4 | 12 / 6 |
+| Fireplace mantel | 2.3 m | 1.8 | 29 |
+| Sconce, painting, window sill | 1.6–2 m up | 1.3–1.7 | 20–26 |
+| Doorways | 4–6.5 m: built for drama, two to four people tall | 3.2–5.2 |  |
+| Walls: chamber / hall / arena / outer | 5.5 / 6.5 / 8 / 9 m | 4.4 / 5.4 / 6.4 / 7.2 |  |
+| Columns | 0.75–1.1 m across | 0.6–0.9 |  |
+
+Bug sizes against the wizard are in the Bestiary.
 
 **Level 1 style checklist** (every new object or decoration in level 1 must pass all of it before it ships; review it before designing; each future level gets its own):
 
@@ -80,28 +86,6 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 - Combat music: six themes, one per zone.
 - Bugs squeal and chitter. Ceiling drips bloop quietly. Footsteps are audible.
 
-## The castle's story
-
-Vibe: dark fantasy in the spirit of Angel's Egg and Vampire Hunter D: ancient beauty in decay, silence, religious imagery, aristocratic decadence, a lone professional hired by people too poor to fix it themselves.
-
-- **The lord:** the castle belonged to one of the old Nobility, a lord who ruled the valley for centuries and stopped being human long ago. The villages paid him tithes in coin and in people. No one alive has seen him.
-- **Older than its stone:** each age built over the last. At the bottom, under the cisterns and catacombs, lies what was there before the castle: something vast and very powerful (a god, perhaps, or a beast), half sunk in black water and held asleep against its will. The first builders raised a chapel over its head; a later Noble built the great hall directly over its heart, its high table above it.
-- **The infestation:** the sleeper's dreams are corrupting the castle and the land around it, and the bugs are those dreams made flesh. The rot spreading outward from the great hall like roots is the dream seeping up through the stone.
-- **The goal:** make your way down (cellars, well, cisterns, catacombs) to the sleeper and wake it. Burning bugs only treats the symptom.
-- **The great hall:** the servants barricaded the doors on the lord, his court and his guests, mid-banquet.
-- **Survivors:** the lord's human servants, still keeping the castle out of habit and fear. Some hide; some have stopped making sense.
-- **The client:** the villages below pool coin to hire a hunter. Nobody is grateful; they want it gone. (The pay could be the lord's own tithe coins.)
-- **You:** a mystical exterminator, masked against the spores. Gruff and no-nonsense: not interested in anything but killing bugs and getting paid. Not a wizard.
-- **How it's told:** the game has little narrative. Now and then the player learns a nugget about the setup; the exterminator never goes looking for meaning.
-
-**What it means for layouts**
-
-- The plan is laid over the sleeper: the castle's main axis follows its spine, the great hall over the heart, the chapel over the head at the axis's other end; wings follow its limbs or ribs.
-- Each age builds differently: the oldest stone (round, massive) at the centre and deepest, Noble-era gothic outside it. Where ages meet, odd jogs are explained and shown.
-- Voids are deliberate: flooded courts, dry fountains, drops into the dark water, seen through arches.
-
-**Open (on purpose, for now):** whether the lord is gone or still inside (a later boss, or only a presence: portraits, an empty throne, a coffin upstairs); what the sleeper is (god, beast, something older); who or what holds it asleep, and why; what waking it does; how the story is told (only through rooms, paintings and remains, or survivors' lines too).
-
 ## Core loop & controls
 
 Each level is an authored layout, procedurally filled from a seed, with 4 hidden infestations (a per-level knob, roughly 3–5) and one boss. Find the cracks, clear their zones, then face the boss.
@@ -109,7 +93,7 @@ Each level is an authored layout, procedurally filled from a seed, with 4 hidden
 1. Explore rooms, follow stray bugs and drone cues.
 2. Burn or bomb big furniture to uncover the crack.
 3. Survive the zone's swarm script and kill what's left.
-4. Restock at the supply area by the exit, then move on.
+4. Bank loot and restock at the cart, then move on.
 5. Level boss. The last level holds the biggest, craziest boss.
 
 The seed stays until you beat or abandon the level.
@@ -130,11 +114,11 @@ The seed stays until you beat or abandon the level.
 
 **Covers and search**
 
-- Every crack starts hidden under a big bed, grand table or rug. Each room has 2–3 such objects; only one hides the crack.
+- Every crack starts hidden under something that belongs in its room and is big enough to cover a hole in the floor (at least 3 tiles by 3, a big rug's footprint): a prep or butcher's table in the kitchen, a trestle table in the servants' hall, the mess table, a weapon rack or a crate stack in the guardroom, a draped bier or a prayer rug in the chapel, a salting table in the larder, crate stacks in the stores, the captain's bed, table or chest. If a room lacks such things, give it some. Each room has 2–3 such objects; only one hides the crack.
 - Clues: a few bugs slip out now and then. Decoys leak strays too, and strays crawl under decoys.
 - Burning or bombing the cover is the only way to wake a zone. Fire can reveal one by accident.
 - A reveal only triggers once the crack is on screen.
-- About half the decoys hide loot: bombs, fuel, armor, rarely a siphon or shield rune.
+- About half the decoys hide loot: salvage, bombs, fuel, armor, rarely a siphon or shield rune.
 - Rugs are walkable; beds and tables block.
 
 **Infestation zones**
@@ -144,10 +128,53 @@ The seed stays until you beat or abandon the level.
 - Cleanup: kill what's left. Stragglers scatter when 4 or fewer remain for 14 s.
 - Planned: each zone debuts a new bug variety in its finale.
 
+**The cart (mobile camp)**
+
+- Your supplies live in a cart you push around. It replaces the fixed supply station. Let go of it to fight, and park it so you're never far from supplies.
+- It's your crafting bench: bank loot, buy permanent upgrades, build bombs, refill tanks. Cart menu: the exterminator opens the cart and we fade to black, where three figures stand lit out of the dark: the exterminator (armor, mask, satchel), the cart (its own upgrades) and weapons (the flamethrower and bombs). Pick one to open its upgrade lane. Every upgrade shows on its figure, so you see what it does; each tier is one clear, chunky visible change. Buying plays a quick, muted hammer strike with orange sparks over the figure, under a second: labour, not reward. Controls: walk into its handle from behind to grab it automatically; any action (Burn, Bomb, Siphon, a sword swing) or standing still a moment lets go; a cart button shows in the bottom bar only beside the cart and opens its menu (E on keyboard). Pushing is slower than walking; cart speed becomes an upgrade later. The cart can't climb stairs: find another route, or park it and go up without it. Some areas force you to leave it behind; in others you find a clever way to hoist it up. Cart upgrade: a spiked front, so you can ram bugs as you push.
+- Unattended means you've left the room or it's off-screen. Parked by a lit fireplace, the cart is fully safe (moths don't touch it). Elsewhere, the closer you park to danger, the sooner thieves come and the faster it busts: dark rooms, active cracks and nests are bad; next to a swarm or the boss lair they go for it almost immediately; sconces slow it. The cart's bird warns you when it is being robbed (see The bird). The cart is precious cargo. Later idea, rare encounters: human scavengers still living in the castle, which is why some candles and hearths are lit. You hear footsteps instead of skittering and someone is at your cart. You can't tell which kind they are until it's too late: some warily trade, some are just strange, some are very dangerous. Keep that tension; they never feel like rescue, and they never pull focus from the bugs. You randomly come across their camps and choose whether to loot them, with a terse in-world prompt (e.g. "Someone's been sleeping here. Take their things?") and no warning of consequences. Camps hold normal stuff, sometimes rare items or collectibles (what collectibles are is still open). Looting can have consequences: the scavenger comes after you, then or later, to hurt you or rob your cart. If it's busted and you die, you wake at the entrance hall: your pack lies where you fell and the cart pieces stay where they were dragged.
+- **The bird:** a pale hawk rides the cart's lantern post: the exterminator's only friend. It is the cart's warning, its guard and, when the cart is torn apart, your guide back to it.
+  - **Look:** buff back, cream streaked breast, a thin barred tail, yellow cere and feet, a hooked dark beak, dark eye. Light enough to read in the dark, but muted to sit in the palette. True to scale: about 60 cm, 8 art px perched (side-on sprite, like the wizard). Drawn as part of the cart (or as its own cart piece when off the post), so it takes the shared light model, rim and cold cast.
+  - **Perched:** it faces the nearest bug within about 7 tiles and keeps its eye on it; with none about it looks this way and that. Now and then it rouses, flicking its wings half open, then settles.
+  - **Warning:** when thieves are at the cart it mantles (wings thrown up and back) and lets out shrill chirps you hear from other rooms, louder near and panned toward the cart.
+  - **Guarding:** while you're away it drops on one thief at a time (coming for the cart or gnawing at it), pins it and strikes; three strikes and the bug turns back to its crack empty-handed. It can only fight one: with two or more at the cart it is overwhelmed, wheels in a tight circle over the cart and calls for you while they take what they came for.
+  - **Leading:** when the cart is busted it leaves the wreck, flies to you and keeps a few tiles ahead on the walkable path to the nearest part (back to the wreck while you carry one). It lands beside the part, on the far side from you, once you reach it, and gives a soft call every few seconds while you're far off. It returns to the post when the cart is rebuilt. Parts are only ever dragged where you can walk to and back.
+  - **In flight:** drawn by the Projection rule: tops at real depth, so a hawk on the wing is its own plan view (broad wings, wrist forward, fingered dark tips, fanned barred tail), turned to its heading; each wingbeat lifts the wings by their height and up the screen by as much. Its floor shadow is the same silhouette.
+  - **Menu:** it also sits on the cart figure in the cart menu, drawn chunkier to read at that scale.
+- Theft: after about 45 s unattended, thieves come out of the walls, each dragging one stack of banked loot toward the nearest crack. You hear skittering and clattering goods. Kill a thief before it reaches the crack and the loot drops where it dies. Cart armor slows the prying.
+- Busted: after about 3 min unattended, or once half the loot is gone, the swarm takes everything and tears the cart apart. Wheels and frame are dragged into nearby rooms, webbed or guarded; gather them to rebuild it. Not a game over.
+- Stolen loot piles up in a nest by its crack; clearing that zone returns it.
+- The timers don't pause during zone fights: park before you open a crack.
+
+**Materials and carrying**
+
+- Bug parts (chitin first) drop from kills. Salvage (nails, iron fittings, lamp oil, a little silver) comes two ways, kept simple: some lies hidden around the rooms in fixed spots (for now), and some sits under decoy covers and is left in the ashes when you burn them. Fire never destroys salvage.
+- Small bugs drop rarely (about 1 in 10), big bugs always drop a handful, finale waves drop more.
+- Walk over drops to take them (short pull, no screen-wide magnet). Drops stay put, but strays can carry them off.
+- Drops sit dark until light reaches them; any light (torch, flame, sconce, fireplace) makes them glint.
+- Carry limit: full speed up to the limit, slowed only past it. The satchel is upgradeable.
+- Dying drops what you carry where you fell (strays slowly pick it away); banked loot is safe.
+
+**Upgrades (permanent)**
+
+- Upgrades carry over; the game is a linear campaign. A one-off survivors mode may come later. Future hardcore campaign mode: dying ends the run; if the cart is destroyed the run goes on, but with no more upgrades or refills, and you hold out on what you have.
+- Everything can be upgraded (armor, weapons and tanks, cart, satchel, bomb cap), so by the end you are a bug-killing machine. The castle escalates with you (tougher bugs, immunities, heavier rot), so it's never safe.
+- Big upgrades happen only at the cart. In the field, fuels found in the castle give temporary boosts (longer or wider flame); about 3 fuels, each visibly distinct.
+- Weapons (from Level 2): flamethrower, acid thrower, fumigator, switched on the fly, each with its own tank. Fire refills slowly on its own; acid (from venom sacs) and fumigant (mixed at the cart) stay scarce. The fumigator is a utility: gas a crack or nest to lure or flush bugs out, then burn or melt them. Some later bugs are immune to fire.
+- Bombs are built at the cart from salvage. Start with 3; carry cap 8, upgradeable; no free refills.
+
+**Level 1 economy**
+
+- Fire only, two materials: chitin and salvage. Acid, fumigant and cart traps arrive in Level 2.
+- Seven upgrades before the centipede: armor ×3 (each about a third, so double by the boss), flamethrower ×3 (reach, width, damage, each visible on the flame), cart armor ×1. No satchel upgrade in Level 1.
+- Costs climb; the first is affordable after one wing. Chitin pays mostly for armor, salvage for the flamethrower and cart; top tiers need both. A careful player finds about 20% more than the seven cost.
+- Swarms ramp by zones cleared, not by wing: the first zone you open is about a third of today's swarm; the fourth totals about triple today's, spread over more and bigger waves (the on-screen cap rises only modestly). Each level restarts the ramp a notch higher.
+- Zone clears are the main payday: a big guaranteed haul of permanent-upgrade materials (never temporary boosts). Field pickups and salvage top it up. For now the haul is meant to push you over your carry limit, so the walk back to the cart after a clear is slow and tense.
+
 **Resources**
 
-- Fuel drives the flamethrower. 8 bombs. 2 siphons per run, returned when their zone clears.
-- The supply area refills fuel, armor and bombs without limit. Crates level the flamethrower and add bombs.
+- Each weapon has its own tank; fire refills slowly on its own. Bombs are built at the cart (start with 3). 2 siphons per run, returned when their zone clears.
+- The cart refills tanks and armor and builds bombs (see The cart). Crates hold materials and bombs.
 - Armor soaks every hit first, big or small; only what's left over reaches your health.
 - Armor upgrades are found on the way to the boss: by the centipede you should have about double the starting armor. The boss test starts you with double armor to match.
 
@@ -163,23 +190,23 @@ The seed stays until you beat or abandon the level.
 
 Fifteen bug types are in the game. The sprite sheet lives on the Bug Wizard Bestiary page.
 
-| Bug | Class | Size (against the player; approximate, from in-game sizes) | What it does |
+| Bug | Class | Size against the wizard (approximate) | What it does |
 | --- | --- | --- | --- |
-| Slick mite | Small | Knee-high, dog-sized (~60 cm long) | Common mite; leaves slick ice slime |
-| Big mite | Small | Thigh-high (~80 cm long) | Tougher mite; wide slick puddle, may drop fuel |
-| Sticky grub | Small | Shin-high (~60 cm) | Glue slime that slows and sticks you |
+| Slick mite | Small | Knee-high, dog-sized (\~60 cm long) | Common mite; leaves slick ice slime |
+| Big mite | Small | Thigh-high (\~80 cm long) | Tougher mite; wide slick puddle, may drop fuel |
+| Sticky grub | Small | Shin-high (\~60 cm) | Glue slime that slows and sticks you |
 | Slug | Small | Ankle-high, 1 m long | Slow; glue slime trail |
-| Fume tick | Small | Knee-high (~50 cm) | Bursts into fumes when it dies |
+| Fume tick | Small | Knee-high (\~50 cm) | Bursts into fumes when it dies |
 | Pill bug | Small | Knee-high; a 60 cm ball rolled up | Curls when hit, rolls through everything |
 | Millipede | Small | Ankle-high, 1 m long | Climbs walls; immune until it drops back down |
-| Ember moth | Small | Wingspan ~50 cm | Drawn to light; bursts into flame. Roams alone, never part of a zone swarm |
-| Locust | Event | ~40 cm | Swarms that sweep across the room |
-| Wasp | Event | ~40 cm, at head height | Ring that spirals in, then circles and dives |
-| Rhino beetle | Big | Waist-high, 1.2 m long (the big one ~2 m) | Charges in straight lines |
+| Ember moth | Small | Wingspan \~50 cm | Drawn to light; bursts into flame |
+| Locust | Event | \~40 cm | Swarms that sweep across the room |
+| Wasp | Event | \~40 cm, at head height | Ring that spirals in, then circles and dives |
+| Rhino beetle | Big | Waist-high, 1.2 m long (the big one \~2 m) | Charges in straight lines |
 | Centipede | Big | Body as wide as a person is tall; many people long | Cages you with its body, hunts survivors |
-| Daddy long legs | Big | Body chest-high; legs span ~3.5 m | Lives in webs, spits webs that freeze you |
-| Skull beetle | Big | Waist-high, ~1.3 m long | Telegraphs a line, then strikes along it |
-| Bombardier | Big | Waist-high, ~1 m long | Sprays a cone of toxic fumes |
+| Daddy long legs | Big | Body chest-high; legs span \~3.5 m | Lives in webs, spits webs that freeze you |
+| Skull beetle | Big | Waist-high, \~1.3 m long | Telegraphs a line, then strikes along it |
+| Bombardier | Big | Waist-high, \~1 m long | Sprays a cone of toxic fumes |
 
 ### Enemy readability
 
@@ -200,9 +227,9 @@ Fleas exist in the code but are switched off.
 
 A campaign through one castle with roguelite levels: permanent progress is the castle and your gear; everything inside a run resets.
 
-- **Permanent:** mask and suit upgrades, levels beaten, story and bestiary.
-- **Per run:** flamethrower level, bombs, upgrade picks, loot. Dying restarts only that level.
-- **Upgrade picks:** frequent choose-1-of-3 picks (crates, zone clears, big kills) for genre-style build-crafting.
+- **Permanent:** every cart upgrade (armor, weapons, cart, satchel, bomb cap), mask and suit, levels beaten, story and bestiary.
+- **Per run:** carried loot, bombs, temporary fuel boosts. Death: you wake at the cart (at the entrance hall if it's busted), with a quiet fade and no fanfare. Cleared zones stay cleared; banked loot and upgrades are kept; a zone you died in resets its script; the boss resets fully. What you carried drops where you died: go back for it, but strays slowly pick it away.
+- **No mid-fight level-ups:** big upgrades happen only at the cart; fuels give temporary boosts in the field.
 - **Research:** kills and samples feed research at the supply station, unlocking tools, starting loadouts and bestiary entries. Start small.
 - **Contracts:** beaten levels become repeatable jobs with modifiers (darker, wetter, new bug mix, time limit) that feed research.
 - **Later:** an optional full-castle expedition that chains every level with nothing persisting.
@@ -211,13 +238,13 @@ A campaign through one castle with roguelite levels: permanent progress is the c
 
 - The entrance hall is the castle's permanent hub (supply station, research). Each run ventures into an area and returns you to the entrance.
 - The castle is a wheel too: the hall on the rim, areas as spokes, the heart at the center.
-- Areas open other areas. Example: you can't reach the gardens from the ground floor at first; upstairs, a window lets you climb down into the gardens, where a door opens back onto the ground floor and loops you to the entrance.
+- Areas open other areas. Example: the courtyard is reachable only through the garden lobby's big doors, opened with the key the centipede spits up. From the courtyard a route climbs into the upper keep, and the grand stairwells bring you back down to the hub.
 - The hub must never feel like a safe home: strays, a faint drone, and more rot each time you return.
-- Areas (draft): entrance hall and ground floor, upper keep, the courtyard (the gardens area), the flooded cisterns, then the catacombs.
+- Areas (draft): Level 1 the entrance hall and ground floor, Level 2 the courtyard (the gardens area), then the upper keep, the flooded cisterns, then the catacombs.
 - The courtyard is quiet and eerily beautiful: a breather, never a celebration, and still not fully safe.
-- The courtyard well leads down into the flooded cisterns, which lead to the catacombs. From the catacombs, a stairwell climbs back up into the ground-floor chapel and loops you to the hub. That stairwell is sealed when you first visit the chapel from the ground floor.
-- The courtyard has its own door back to the ground floor (opened from the courtyard side).
-- The courtyard must also be cleared of an infestation, but breaks the recipe: no rooms to search. The courtyard starts quiet and eerily still; activating something transforms the gardens into chaos. The infestation has grown over the well, so the well stays hidden until the courtyard is cleared. A huge egg sac covers the well. Setting it on fire bursts the eggs open in waves of bugs, and eventually a boss bug climbs up out of the well and must be killed. Killing it reveals the well.
+- Pending, may change: the courtyard well leads down into the flooded cisterns, which lead to the catacombs. From the catacombs, a stairwell climbs back up into the ground-floor chapel and loops you to the hub. That stairwell is sealed when you first visit the chapel from the ground floor.
+- The courtyard's only link to the ground floor is the garden lobby's big doors.
+- Pending, may change (the well and its egg sac): the courtyard must also be cleared of an infestation, but breaks the recipe: no rooms to search. The courtyard starts quiet and eerily still; activating something transforms the gardens into chaos. The infestation has grown over the well, so the well stays hidden until the courtyard is cleared. A huge egg sac covers the well. Setting it on fire bursts the eggs open in waves of bugs, and eventually a boss bug climbs up out of the well and must be killed. Killing it reveals the well.
 
 ## Level design
 
@@ -270,26 +297,46 @@ Placed by one planner (`placeSupports` in `index.html`) that every level builder
 - **Style follows the room:** fluted round drums (great hall), ashlar piers (entrance hall), clustered shafts (chapel), timber posts (kitchen and household), rough masonry (guard wing), cobble rubble (yard), pilasters (halls).
 - **Look:** lit like the walls, per light and by direction (lit side and dark side); round drums darken at their edges and catch a highlight; tops fade out so the cap is never seen; contact shadows hug the foot. Round drums stand on a wide stepped base (plinth, tori, scotia, fillet) with curved courses and rounded flute ends, and look old: cracks, chipped rings, grime. All stone columns share the walls' muted grey-navy (not bright blue) and their age: texel speckle, chipped patches, damp grime rising from the floor, stains, hairline cracks, nicked edges. Columns built against a side wall sit flush on it.
 - **Ruin (off for now; `BROKEN_COLS`, was 0.2):** some columns snapped: a stump with a jagged, visible break. The fallen part lies beside it as a section of that same column (its own diameter), solid, on clear floor with a free tile round it and not behind a tall wall. Where it can't fit, only small chips lie round the stump, never a little piece beside a big column.
+- **Wall columns stand half a tile out:** hall pilasters are drawn half a tile deep and block only that half (their tile stays floor; you and the bugs slide off the half they fill, flames stop at it). Side-wall pilasters only stand against full-height wall: a low stretch breaks the run like an opening. On east–west runs they are centred on the run of wall itself (corner or doorway to corner or doorway).
+- **Gallery columns are engaged half-columns:** fluted round drums like the great hall's, half sunk in the wall, half a tile out, about 1.6 tiles wide, round to walk round. Other halls keep flat pilasters.
+- **Wall column tops:** a column against a wall stays solid up to that wall's top edge (its own wall's height), then fades out over one tile above it. No rim light on a faded top (it would read as a lit edge), so every column top fades dark.
+- **See-through circle:** the dithered circle round you only appears behind columns drawn wider than one tile, and only when you're right behind the shaft, not beside it.
 
 **Level layout rules (every builder)**
 
 Knobs live in `LAYOUT` in `index.html`; the authored map is checked and fixed by `fitLayout` before it's built, and wall pieces are placed by `placeDecor`.
 
 - **Hall length:** 10–30 tiles. A hall's length is the longest walk between two of its doorways through its own floor (arches over a drop don't count).
-- **Too short → stretch:** the builder cuts across the short hall and pushes everything on the far side outward (rooms, doors, stairs, piles, hand-placed furniture via `L1.map`). Halls crossing the cut along the push stretch with it; nothing else may stretch, and nothing that moves may land on or against something that stays. The map grows if it needs to.
+- **Too short → stretch:** the builder cuts across the short hall and pushes everything on the far side outward (rooms, doors, stairs, piles, hand-placed furniture via `L1.map`). Halls crossing the cut along the push stretch with it; nothing else may, and nothing that moves may land on or against something that stays. The map grows if it needs to.
 - **Too long → break it:** a straight run past 30 needs openings, a bend or a room along it; the builder flags runs that don't have them.
 - **Openings along a wall stay even:** after a stretch, arches along a hall wall are re-spaced, each centred in an equal share of the wall.
-- **Walls in front of a hall stay low:** a wall within a couple of rows south of a hall's floor is drawn low (you see its top), like the hall's own south wall, so it never stands over the hall in the 3/4 view.
-- **Wall dressing:** blank north walls (the faces you see) get one piece per 10–12 tiles of plain wall, centred exactly (off the tile grid if need be) in equal shares of each run. A run is measured between the edges you see: the room's corner, a fireplace's mantel (¼ tile past its tiles), a doorway's jamb sconces (about ½ tile out), a pilaster. E.g. a window beside a fireplace sits midway between the mantel's outer edge and the corner. Runs under 6 tiles get nothing; a piece needs a tile of wall either side in its share. Pieces the same distance from the room's axis are a pair: same kind, mirrored.
+- **Walls in front of a hall stay low:** a wall within a couple of rows south of a hall's floor is drawn low (you see its top), like the hall's own south wall.
+- **Wall dressing:** blank north walls get one piece per 10–12 tiles of plain wall, centred exactly (off the tile grid if need be) in equal shares of each run. A run is measured between the edges you see: the room's corner, a fireplace's mantel (¼ tile past its tiles), a doorway's jamb sconces (about ½ tile out), a pilaster. Runs under 6 tiles get nothing; a piece needs a tile of wall either side in its share. Pieces the same distance from the room's axis are a pair: same kind, mirrored.
 - **What goes where:** outer walls get tall gothic windows, 4 tiles wide (the walls' ashlar is 2 tiles a block): a tall pointed recess cut into the wall's own stone, seen square on; at its back two tall lights with cusped heads filling the recess up to its spring, a heavy mullion between them, a big quatrefoil in the head, a low transom. Dark smoked glass in large leaded panes catches the flame (glints pane by pane, broken up like old wavy glass, stronger while firing; lit sconces and fireplaces glint too). Moonlight comes in faintly: a cold sheen in the glass and a faint cold light on the floor in front. The recess floor shows from above inside; a sill stone projects below it, mossy with the rot. Inside walls get what the room would have had: niches, sconces and banners in halls; shields, niches, sconces and banners in the guard wing; tapestries, niches, icons and sconces in the chapel; paintings, niches and sconces in the house; tapestries, niches, banners and paintings in the entrance and great halls.
-- **Paintings:** dark images (portraits, a storm over the castle, gatherings of figures; icons in the chapel) in carved gilt frames (corner cartouches, a shell crest, beading). 3 tiles wide; huge (5 tiles) in the arena-grade rooms. Some hang crooked from their nail.
+- **Paintings:** dark images (portraits, a storm over the castle, gatherings of figures; icons in the chapel) in carved gilt frames (corner cartouches, a shell crest, beading). 3 tiles wide; huge (5 tiles) in arena-grade rooms. Some hang crooked.
 - **Stone ornament:** niches (a pointed recess with a shelf you look down onto, holding an urn, a worn saint, or cobwebs) are part of the rotation. After the main pieces, any 3.5+ tiles of bare wall left between a piece and the next piece or the run's end gets a gargoyle centred in it, so long walls and halls never run blank.
 - **Gargoyles:** carved out of the wall itself: drawn only as light and shade laid over the wall's own stone (its colour, joints and lighting show through; no cold cast, no rim light), shaded by slope toward the light with deep dark mouths and eyes, edges melting into the wall, a soft shadow cast away from the light, aged like the walls. The field inside the frame is chiselled deep: a solid dark hollow behind the figure (no wall showing through), its reveal lit on the side facing the light, the figure's shadow on its back. Its frame's peak sits on the wall's ornament line (`wallPeak`), level with the peaks of the niches on the same wall. Each sits in a carved pointed-arch frame in low relief (a fillet inside, leaf crockets, a trefoil finial, a sill, scrolls at the feet). Two kinds (`GARG`), always in pairs: taken outside in along a wall, the two outermost are a pair, then the next two, and so on; a pair is two faces or two figures of the same design, mirrored to face each other, and dripping or dry together; successive pairs alternate faces and figures: crouching figures on a corbel, hunched and bony, never round or cute (folded wings, long arms, clawed feet gripping the corbel's edge, the head sunk between the shoulders with a heavy scowling brow, deep sockets, a hooked nose, a gaping mouth; chisel marks on the stone): a horned screamer, one clutching its face, a beast with a streaming mane, a hooded one with its tongue out, one hiding its eyes, a crested maw and big menacing faces, the same height as the figures, each in an oval frame of its own instead of the arch, the same width and height as the arch (a ring with a fillet inside, leaves all round, a trefoil at the top and a leafy keystone hanging under it; no corbel), the face stretched tall to fill it (scowling brows slanting to the nose, sunken eyes, snarling fanged mouths): a screamer, a bat-eared demon, a horned demon, a fanged beast (hands do not read at this size). Figures never drip or stain. About two in three pairs of faces leak, stained prominently: a broad dark tide mark widening and fading down the wall below the mouth, a wet lip and chin, and a few irregular dribbles of different lengths running from the mouth over the stone and down the wall, each ending in a bead (never one straight stream); drops fall from the mouth at irregular intervals, now and then two close together (`dripSpots`), splashing on a damp patch.
 - **Banners and shields:** banners are woven like the runners (the runner weave, red palettes only, since dark fields vanish under the cold cast), 2 tiles wide, darker than a rug, aged and frayed, with a swallowtail hem. Shields are heater shields over two crossed spears, 2 tiles wide, domed by their shading, worn like the walls.
-- **Blend with the stone:** pieces sit in the walls' value and colour; nothing stands out. They follow the one light model: the darkness veil and flame warmth from `wallLight` at the piece's own height; cloth, wood, iron and paint take the cold blue cast that flame warmth burns off (so they read blue until firelight reaches them); every piece but the openings cut into the wall goes through `rimLight` as one shape.
-- **Aged:** every piece is painted once into a cached image and aged there: grime blotches, drip stains, dust, chips; with the rot, torn hems, holes, broken panes, slashed and peeling canvas, mould, beheaded saints.
+- **Blend with the stone:** pieces sit in the walls' value and colour and follow the one light model and rim light; cloth, wood, iron and paint read blue until firelight reaches them.
+- **Aged:** grime, drip stains, dust, chips; with the rot, torn hems, holes, broken panes, slashed and peeling canvas, mould, beheaded saints.
 - **Never hidden:** no piece on a wall a column stands in front of, above a stair or raised floor, or on a wall too low to read.
 - **Sconces:** most are burnt out; in the outer ring about half the pairs still burn low and give a small warm light.
+- **Wall rhythm (windows, wall pieces and wall columns together):** a wall's pieces are laid out against each other, never one at a time. Columns go first, centred on the run of wall; then the pieces in each stretch get the same gap between every neighbour and at the stretch's ends, measured between the edges you see (a window's recess, not its slot; a column's shaft).
+- **Galleries:** each stretch between columns (or corner and column) gets one set of three windows, a tile of wall between them, the set centred in the stretch.
+- **Chapel windows follow the walls, not the piers:** each run of chapel wall gets as many windows as fit with at least a tile between them, evenly spaced; a pier may stand in front of one (the one exception to "Never hidden").
+
+**Rooms and hallways (every builder)**
+
+- **Breathing room:** rooms are never scrunched together. Between groups of rooms it is always room, then hallway (10–30 tiles), then room, so every big room leads through a choke point. The hub sits at least one hallway away from every wing.
+- **Rooms that belong together** (a kitchen and its pantry, larder and scullery; a guardroom and its barracks and captain's room) may open straight into each other.
+- **Never in a row:** rooms attached to one room go on different sides of its perimeter, not lined up side by side along one wall.
+- **Satellites:** any other separate room is a satellite of a hallway, its door on the hallway. Not every small room needs its own passage.
+- **Centred on the passage:** a room that a passage leads straight into, or that sits on a main axis, is centred on that axis, doors included (e.g. the garden lobby and vestibule on the great hall's centre line). Side rooms and side doors don't need to be.
+- **Asymmetric:** the plan is never a mirror image. Wings differ in shape and reach, and routes wind round the centre with hallways of different lengths and bends.
+- **Long runs get a room:** a long corridor is broken by a room in its middle (the garden lobby splits the back corridor), not just by openings.
+
+* **Matching pieces match:** paired features (the two tower rooms off the entrance hall, a pair of stairs, twin doors) are the same size and shape. Nobody builds a castle with odd twins. A set piece built as a whole is symmetric as a whole: the entrance hall, the halls to its two tower rooms and the towers themselves mirror exactly about its axis (equal hall lengths too). The asymmetry lives beyond the set pieces, in the wings.
+* **Grand rooms hide the working castle:** a guest in the entrance hall never sees into a working room (guardroom, kitchen, stores). The way out of a grand room dog-legs through a transitional room (e.g. a tower room) that opens only onto the hallways either side of it; the wings' rooms open off the hallways beyond.
 
 **Room template**
 
@@ -322,13 +369,15 @@ Open: should a quiet room ever sit next to a crack room, or would that read as r
 - The grand-hall opening is Level 1 only; other levels open differently.
 - Levels are generally a spoked wheel with the lair at the center. You can find the lair early by heading the right way, but without the upgrades you won't last.
 - Ground floor only; bedchambers and upper floors are saved for later.
-- Rim (outer ranges): entrance hall with supply station (hub, front); kitchen wing (kitchen, pantry, larder, scullery); guard wing (guardroom, armory, barracks); household wing (servants' hall, laundry, storerooms); chapel (chapel, sacristy, side chapels). Each of the 4 wings beyond the hall holds one crack.
+- Rim (outer ranges): entrance hall with supply station (hub, front); kitchen wing (kitchen, pantry, larder, scullery); guard wing (guardroom, armory, barracks); household wing (servants' hall, laundry, storerooms); chapel (a single room: a long nave running east–west, apse to the east, stained glass along both long walls: the north wall seen from inside, the south wall seen from the balcony). Each of the 4 wings beyond the hall holds one crack.
 - Layout: kitchen wing (front left) and guard wing (front right) beside the entrance hall, with lighter rot; household wing behind the kitchens and chapel behind the guard wing, with heavier rot. A back corridor joins the household wing and chapel, so the rim loops all the way around. Two spokes reach the great hall: the kitchen service passage and a door off the back corridor. The great hall's front doors face the entrance hall, but the castle's people barricaded them with furniture and beams, so you must find another way in; you hear things behind them. When the boss dies in the great hall, it stumbles into the doors and knocks them open, strewing the furniture about. The opening becomes a permanent route back to the hub. Open: whether to nudge players toward the front wings first.
 - Center (lair): the great hall, the banquet hall at the heart of the ground floor, now the nest. Rot spreads from it into every wing.
-- Doors seen but not usable yet: the courtyard door (barred from the courtyard side) and the chapel crypt stair (sealed; opened later from the catacombs).
-- Entrance hall layout: the barricaded great hall entrance is on the north wall, flanked by two grand stairwells leading up to Level 2; side doors lead to the wings. The stairwells are open from the start, but the spores up there are too thick. Clearing Level 1's zones and boss earns the upgrade that lets you go upstairs.
+- Doors seen but not usable yet: the garden lobby's big doors to the courtyard (locked; the centipede swallowed the key) and the chapel crypt stair (sealed; opened later from the catacombs).
+- Entrance hall layout: the barricaded great hall entrance is on the north wall, flanked by two grand stairwells to the upper keep; side doors lead to the wings. The stairwells are open but choked with spores too thick to climb. You first reach the upper keep from the courtyard, and later find you can come back down the grand stairwells into the hub.
+- The ground floor is raised above the ground: you reach the front door by one big flight of front steps. Inside, a small balcony straight off the end of the guard post's passage is the one place you step outside and see the land below, with the chapel's south windows across the gap, before going back in.
+- The way off the entrance hall must impress on a first visit: each side door leads, by a short hall, into an octagonal tower room (a statue, braziers, banners) where the route turns into the wing.
 - The back corridor looks out over the courtyard through arches or windows on its north wall, but you can't get out to it: there's a long drop to the garden below.
-- Kitchen and household wings both have doors down to the courtyard, and both start blocked. The kitchen door is barricaded with a few things from the outside, so you can unbarricade it from the courtyard side; it becomes the courtyard's way back to the ground floor. From the ground-floor side it must read clearly as blocked from beyond, not just locked. The household door is barricaded with furniture and stays blocked forever.
+- The kitchen wing has no door to the courtyard. The household wing's courtyard door is barricaded with furniture and stays blocked forever. The garden lobby's big doors are the only way between the ground floor and the courtyard.
 
 ## Bosses & levels
 
@@ -336,7 +385,7 @@ Every level ends with its own authored boss. The final level has the biggest, cr
 
 - **Today:** one zone per level hides a "Big One" (giant rhino beetle or centipede) that must die to clear it.
 - **Direction:** bosses become set-piece encounters in their own arena, using the castle (traps, fire walls, chandeliers, barrels) instead of pure damage.
-- **Lineup:** Level 1 is the centipede. Later levels to decide: rhino beetle, one new boss, then the final boss.
+- **Lineup:** Level 1 is the centipede. Level 2 is the courtyard; its boss is pending. Later levels to decide: rhino beetle, one new boss, then the final boss.
 
 **Level 1 boss: the centipede in the great hall**
 
@@ -346,12 +395,12 @@ You walk into its dining room. Once it surfaces the centipede never lets up: it 
 - **Lanes:** the wooden banquet tables cut the hall into three lanes. The centipede ploughs straight through them; tables split, dishes and chairs fly, and the pieces burn. They give no cover: it can see you through them.
 - **Relentless:** it basically never loses sight of you. Only walls block its view, and even then it paths around them to reach you. Burning it doesn't make it back off; it squeals and roars in pain and keeps coming.
 - **Its mouth:** getting too close to its mouth hurts whether it's lunging or not. Linger there and it grabs you and flings you across the hall, toward the open middle. **Cornered:** push into its body (not the head) for a moment and you squeeze under it and out the other side. If it has you trapped in a corner for a moment, it grabs you and throws you over its body toward the middle of the hall.
-- **Chandeliers:** six, two over each lane. Each hangs from a rope tied to a wall bracket (the middle lane's to the table ends). Aim your flame at the rope by hand (autofire never burns it); it burns through in under a second and the chandelier drops on whatever is below. If it lands on you, you die.
-- **Hits:** a direct hit cracks off a piece of armor and stuns it (head longest and worth most, then middle, then tail). A miss just smashes on the floor; its candles gutter out after a moment (no spreading fire).
+- **Chandeliers:** six, two over each lane. Each hangs from a rope tied to a wall bracket (the middle lane's to the table ends). Aim your flame at the rope by hand (autofire never burns it); it burns through in about 1.3 seconds, the chandelier lurches down with a crack and hangs for half a second, then drops on whatever is below (about 2 seconds from rope to floor, so the body has time to come in under it after the head passes). If it lands on you, you die.
+- **Hits:** a hit on the body cracks off a piece of armor and stuns it (middle longer and worth more than the tail). The head is heavy plate and never cracks: a chandelier on it glances off, stuns it briefly and is wasted. The frame is wide, so a drop cracks the nearest armored body piece it lands across, even one a little off-centre. A miss just smashes on the floor; its candles gutter out after a moment (no spreading fire).
 - **Killing it:** flame and sword only hurt exposed flesh. Each cracked spot holds a third of its life: fresh flesh is bright pink, darkens as you burn it, and once that third is gone it turns charcoal grey and keeps smoking; it takes no more damage, so you have to crack open a fresh one. You know a spot is spent because the centipede writhes and shakes its head, screaming like it never has before, then rages round the hall (faster, lunging more often). After the third spot it collapses, stunned for good. Walk up to its head to finish it: it rears back, smashes through the front doors and dies (the eye-stab cutscene comes later). A chandelier that lands on an already-open spot cracks the nearest armoured piece under it instead. If all six chandeliers are down and it still lives, burnt spots take damage again, so the fight never dead-ends.
 - **Millipedes, nothing else:** waves of millipedes stalk you the whole fight. Every 40–60 seconds a small group breaks off and rushes to a spot on the wall to lay a new sac; only that group ignores you while laying (6–8 seconds), so you can burn them mid-lay to stop it. Once a sac is laid, all millipedes come for you.
 - **Egg sacs as tools:** burning a sac scatters the millipedes for about 15 seconds. Millipedes come out of the hall's walls around you.
-- **Ending:** the fight plays in the north two-thirds of the hall. Collapsed, it waits for you; at its head you stab it in the eye (cutscene to come) and in its death throes it crashes through the barricade into the front doors, opening the permanent route to the entrance hall. The lights stay out.
+- **Ending:** the fight plays in the north two-thirds of the hall. Collapsed, it waits for you; at its head you stab it in the eye (cutscene to come) and in its death throes it crashes through the barricade into the front doors, opening the permanent route to the entrance hall. Dying, it spits up the key it swallowed: the key to the garden lobby's big doors and the courtyard. The lights stay out.
 
 **Pacing targets**
 
@@ -392,7 +441,7 @@ From a Dec 1 audit: two bot runs (seeds 5 and 11) cleared all four wings in 9–
 - [ ] Level-complete flow after the boss: grim tally, then the next step (hub or an end card). Today Level 1 never ends.
 - [ ] Boss finish as written: it rears back, smashes through the front doors and dies (the throes code exists but never runs); eye-stab cutscene. Today walking up kills it instantly and the barricade vanishes.
 - [ ] Make the boss beatable: tune the fight and the bot's boss play.
-- [ ] Death and restart: decide whether a death restarts the level or the great hall.
+- [ ] Death and restart: respawn at the cart, keep clears and banked loot, carried loot drops and is slowly picked away (see Game structure).
 - [ ] Remove relief moments: gold ZONE CLEARED, CENTIPEDE DOWN and THE BIG ONE IS DEAD banners, points pops, Paid in full stamp, best payout, win sound, job/invoice framing.
 - [ ] Zone-part drops toward the mask/suit upgrade, upgrades at the supply station, new exterminator look.
 - [ ] Spore soft gate on the great hall, replacing the boss-test top-up on entry.
@@ -409,11 +458,21 @@ From a Dec 1 audit: two bot runs (seeds 5 and 11) cleared all four wings in 9–
 - [ ] Update the walk test (bot/l1walk.py) for the sealed great hall.
 - [ ] Remove dead code: tipped-table cover, B.lure, the if(false) millipede block.
 
+**Cart and upgrade economy**
+
+- [ ] Cart: push it, let go to fight, replaces the supply station; banking and crafting at the cart
+- [ ] Theft and busted cart: thieves, nest stash by the crack, scattered webbed pieces, rebuild
+- [ ] Materials: chitin drops, fixed salvage spots, drops revealed by light, carry limit with over-limit slow
+- [ ] Level 1 upgrades: armor ×3, flamethrower ×3, cart armor ×1; bombs built at the cart
+- [ ] Swarm ramp by zones cleared (first ≈ ⅓ of today, fourth ≈ 3× today over more waves); stress-test bug counts on phone
+- [ ] Remove survivors-style upgrade picks
+- [ ] Later levels: acid thrower, fumigator, per-weapon tanks, cart traps, fire-immune bugs
+
 **Next**
 
 - [ ] New bug debut in each zone's finale; start levels with a small base roster
 - [ ] Pick the boss lineup and design the first authored boss encounter
-- [ ] Mask and suit upgrade: zone-part drops, spore soft gate on the boss lair, upgrade at the supply station, per-level exterminator look
+- [x] Mask and suit upgrade: zone-part drops, spore soft gate on the boss lair, upgrade at the supply station, per-level exterminator look
 - [ ] Research meta-progression at the supply station (small first set of unlocks)
 - [ ] Contracts: replay beaten levels with modifiers
 - [x] Boss arena traps: chandelier pin, barrel lines, fire walls
@@ -421,7 +480,6 @@ From a Dec 1 audit: two bot runs (seeds 5 and 11) cleared all four wings in 9–
 
 **Later**
 
-- [ ] Upgrade picks (choose 1 of 3) after zones or crates
 - [ ] Rooms with a payoff and a cost (fuel caches, survivors, tougher nests)
 - [ ] New bug species: a bloated burster, a mantis that blocks flame
 - [ ] Candlelit mode balance (fewer bugs, cheaper candle hits)
@@ -433,5 +491,5 @@ From a Dec 1 audit: two bot runs (seeds 5 and 11) cleared all four wings in 9–
 **Known issues**
 
 - [x] A dotted circle shows around the player near the start area
-- [ ] Bot gets stuck now and then around closets, stairs and platforms
+- [x] Bot gets stuck now and then around closets, stairs and platforms
 - [ ] Wasp sprite reads very small
