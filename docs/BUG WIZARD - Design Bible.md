@@ -143,7 +143,7 @@ The seed stays until you beat or abandon the level.
   - **In flight:** drawn by the Projection rule: tops at real depth, so a hawk on the wing is its own plan view (broad wings, wrist forward, fingered dark tips, fanned barred tail), turned to its heading; each wingbeat lifts the wings by their height and up the screen by as much. Its floor shadow is the same silhouette.
   - **Menu:** it also sits on the cart figure in the cart menu, drawn chunkier to read at that scale.
 - Theft: after about 45 s unattended, thieves come out of the walls, each dragging one stack of banked loot toward the nearest crack. You hear skittering and clattering goods. Kill a thief before it reaches the crack and the loot drops where it dies. Cart armor slows the prying.
-- Busted: after about 3 min unattended, or once half the loot is gone, the swarm takes everything and tears the cart apart. Wheels and frame are dragged into nearby rooms (never a room with a live crack, nor the boss's), webbed or guarded; gather them to rebuild it. Not a game over.
+- Busted (off for now: rebuilding was a chore; thieves only steal and the hawk still warns): after about 3 min unattended, or once half the loot is gone, the swarm takes everything and tears the cart apart. Wheels and frame are dragged into nearby rooms (never a room with a live crack, nor the boss's), webbed or guarded; gather them to rebuild it. Not a game over.
 - Stolen loot piles up in a nest by its crack; clearing that zone returns it.
 - The timers don't pause during zone fights: park before you open a crack.
 
@@ -229,7 +229,7 @@ Fleas exist in the code but are switched off.
 A campaign through one castle with roguelite levels: permanent progress is the castle and your gear; everything inside a run resets.
 
 - **Permanent:** every cart upgrade (armor, weapons, cart, satchel, bomb cap), mask and suit, levels beaten, story and bestiary.
-- **Per run:** carried loot, bombs, temporary fuel boosts. Death: you wake at the cart (at the entrance hall if it's busted), with a quiet fade and no fanfare. Cleared zones stay cleared; banked loot and upgrades are kept; a zone you died in resets its script; the boss resets fully. What you carried drops where you died: go back for it, but strays slowly pick it away.
+- **Per run:** carried loot, bombs, temporary fuel boosts. Death: you wake at the cart, with a quiet fade and no fanfare. Dying in a swarm (an active zone's room) instead wakes you wrapped in that wing's cocoon room: the game holds still until you burn yourself free, then you find your way back. Your pack and everything banked in the cart go to that crack's nest; the cart stays where it was, intact and empty. The crack goes quiet until you step back within a few tiles of it, then the zone starts again from its first wave. Clear it and you get all of it back; die to it again first and it is gone for good. Cleared zones stay cleared; banked loot and upgrades are kept; a zone you died in resets its script; the boss resets fully. What you carried drops where you died: go back for it, but strays slowly pick it away.
 - **No mid-fight level-ups:** big upgrades happen only at the cart; fuels give temporary boosts in the field.
 - **Research:** kills and samples feed research at the supply station, unlocking tools, starting loadouts and bestiary entries. Start small.
 - **Contracts:** beaten levels become repeatable jobs with modifiers (darker, wetter, new bug mix, time limit) that feed research.

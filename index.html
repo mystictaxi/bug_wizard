@@ -2301,8 +2301,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(CM()){const v=cartBetween();if(v)return want(v)}
   // top up before waking the next zone
   if(P.fuel<55||P.armor<P.amax*.4||E.charges<1){st.mode='topup';if(!st.retreat){st.retreat=true;st.supT=null;log(`between zones: refill (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, bombs ${E.charges})`)}const sx=supXY();return want(goTo(sx[0],sx[1],CM()?.3:.6))}
-  // a crack sealed over after a swarm death: burn its silk to wake it again
-  {const sl=E.nests.find(n=>n.state==='dormant'&&n.sealed&&reach(n.fx,n.fy+1.8));if(sl){if(st.mode!=='unseal')log('burning the silk off a sealed crack');st.mode='unseal';const d=D(sl.fx,sl.fy,P.x,P.y);if(d<2.4&&P.fuel>5){P.aim=Math.atan2(sl.fy-P.y,sl.fx-P.x);E.setBurn(true);return want([0,0])}return want(goTo(sl.fx,sl.fy+1.8,1))}}
+  // a crack gone quiet after a swarm death: walk back up to it and it wakes again (the stash it holds comes back with the clear)
+  {const sl=E.nests.find(n=>n.state==='dormant'&&n.rearm&&reach(n.fx,n.fy+1.8));if(sl){if(st.mode!=='rearm')log('back to the crack that got me');st.mode='rearm';return want(goTo(sl.fx,sl.fy+1.8,.6))}}
   // next zone: nearest dormant crack (test harness knows where they are)
   if(E.nests.some(n=>n.state==='dormant')){
     // search: bomb big objects until a crack turns up; favour ones bugs were just seen crawling out of
@@ -2755,7 +2755,7 @@ updFurn(dt);updEvents(dt);updWallBugs(dt);updChasms(dt);updDust(dt);updScouts(dt
     for(const cv of covers){if(cv.gone||cv.nest||!cv.lair)continue;cv.lt=(cv.lt??rnd(4,24))-dt;if(cv.lt<=0){cv.lt=rnd(14,28);if(dn.length&&mites.length<90&&Math.hypot(cv.x+cv.w/2-P.x,cv.y+cv.h/2-P.y)<18){const e=coverEdge(cv),q=dn[Math.floor(Math.random()*dn.length)];spawnSmall(pickMix(q.th),e[0],e[1],q);cv.emitT=t}}}
     hideAcc+=dt;if(hideAcc>.3){hideAcc=0;for(const m of mites){if(m.dead||m.fly||m.climb>0||!m.nest||m.nest.state!=='dormant')continue;const k=Math.floor(m.x)+Math.floor(m.y)*W;let cv=-1;for(const dd of[1,-1,W,-W])if(coverOf[k+dd]>=0){cv=coverOf[k+dd];break}if(cv<0||Math.random()>.1||Math.hypot(m.x-P.x,m.y-P.y)<3)continue;m.dead=true;burst(m.x,m.y,4,'#5a4a3a',2)}}}
   for(const n of nests){if(n.state==='dead')continue;n.flash-=dt;const d=Math.hypot(P.x-n.fx,P.y-n.fy);
-    if(n.state==='dormant'){if(n.sealed){/* the silk over it: burn it (or cut it away) and the zone wakes again */let sw=0,brn=false;const tx=Math.floor(n.fx),ty=Math.floor(n.fy);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=tx+a+(ty+b)*W;if(solid[k]===1)continue;sw+=webT[k];if(webB[k]>0)brn=true}if(brn||sw<2){n.sealed=0;wake(n)}continue}if(n.pendingReveal){n.pendingReveal=false;clearCrackAsh(n);txt(n.fx,n.fy-1.4,'INFESTATION ZONE FOUND!','#ff7aa8',20);wake(n);continue}n.scoutT-=dt;if(n.covered){if(n.scoutT<=0){n.scoutT=rnd(10,18);const cv=covers[n.cover];if(cv&&mites.length<90&&d<18){const e=coverEdge(cv);spawnSmall(pickMix(n.th),e[0],e[1],n);cv.emitT=t}}continue}if(n.scoutT<=0){n.scoutT=rnd(6,11);if(mites.length<90)spawnSmall(pickMix(n.th),n.fx,n.fy,n)}if(d<WAKE_R)wake(n);continue}
+    if(n.state==='dormant'){if(n.rearm){/* gone quiet after a swarm death: step back within a few tiles of it and the zone starts again from its first wave */if(d<3.2&&state==='play'&&!P.cocoon){n.rearm=0;wake(n)}continue}if(n.pendingReveal){n.pendingReveal=false;clearCrackAsh(n);txt(n.fx,n.fy-1.4,'INFESTATION ZONE FOUND!','#ff7aa8',20);wake(n);continue}n.scoutT-=dt;if(n.covered){if(n.scoutT<=0){n.scoutT=rnd(10,18);const cv=covers[n.cover];if(cv&&mites.length<90&&d<18){const e=coverEdge(cv);spawnSmall(pickMix(n.th),e[0],e[1],n);cv.emitT=t}}continue}if(n.scoutT<=0){n.scoutT=rnd(6,11);if(mites.length<90)spawnSmall(pickMix(n.th),n.fx,n.fy,n)}if(d<WAKE_R)wake(n);continue}
     if(!n.isQueen&&n.waveN>=zoneW(n)){if(!n.cleanup)n.queue=0;n.cleanup=true;if(n.queue<=0){const left=mites.filter(m=>!m.dead&&m.nest===n).length+bossCount(n);if(left!==n.left){n.left=left;n.stallT=0}n.stallT=(n.stallT||0)+dt;if(left>0&&left<=4&&n.stallT>14){for(const m of mites)if(m.nest===n)m.dead=true;for(const f of foes)if(f.nest===n)f.dead=true;if(!CARTM)showBanner('THE STRAGGLERS SCATTER','zone cleared','#ffcf5a');killNest(n);continue}if(left===0){killNest(n);continue}}}
     else{
       // ===== zone timeline (Vampire Survivors style): authored beats every ~14s + a minimum swarm that refills =====
@@ -3477,7 +3477,7 @@ function theftTick(dt){const c=CART;if(!c||c.studio)return;
   if(cartAttended()){c.unatt=0;c.stolen=0;c.wear=0;c.bank0=bankN();c.warned=false;return}
   if(!c.unatt){c.bank0=bankN();c.stolen=0}c.unatt+=dt*(c.dng??1);const T1=CART_T1(),T2=UP.cart?200:100,fr=UP.cart?.7:.5;
   if(c.unatt>T1){c.thiefT-=dt;const live=mites.filter(m=>m.thief&&!m.dead&&(m.thief.phase==='go'||m.thief.phase==='gnaw')).length;if(c.thiefT<=0&&live<3&&c.dng>0){c.thiefT=rnd(4,7)/Math.max(1,Math.sqrt(c.dng));spawnThief()}}
-  if(c.unatt>T2||c.bank0>0&&c.stolen>=c.bank0*fr||(c.wear||0)>=CART_WEAR())cartBust()}/* they come whether or not it's loaded: loot first, and an empty cart gets taken apart */
+  /* busting is off for now (rebuilding was a chore): the thieves only steal, and the hawk warns. Was: if(c.unatt>T2||c.bank0>0&&c.stolen>=c.bank0*fr||(c.wear||0)>=CART_WEAR())cartBust() */}
 // busted: the swarm takes the lot and tears the cart apart; its wheels and frame end up in nearby rooms
 function cartBust(nest,quiet){const c=CART;if(c.state!=='ok')return;c.alarmT=2.5;for(let q=0;q<6;q++)parts.push({x:c.x+rnd(-.2,.2),y:c.y-1.3,vx:rnd(-3,3),vy:rnd(-3,-1),life:rnd(.4,.8),c:BIRDC.W,s:.05});const ne=nest||thiefNest(c.x,c.y);if(ne){ne.stash=ne.stash||{c:0,s:0};ne.stash.c+=c.bank.c;ne.stash.s+=c.bank.s}c.bank={c:0,s:0};
   c.state='busted';c.held=false;c.wreck={x:c.x,y:c.y};c.got={wheel:0,frame:0};cartMenu(false);for(const m of mites)if(m.thief&&!m.dead&&m.thief.phase==='go')m.thief.phase='drag';
@@ -3521,12 +3521,12 @@ function deathTick(dt){cocoonTick(dt);if(deathT<=0)return;deathT-=dt;const el=DI
     P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.armor=P.amax;P.fuel=100;P.inv=3;if(cw){P.cocoon={t:0,burn:0,ph:Math.random()*6};P.inv=99;P.d8=2}P.webbed=0;P.glue=0;P.glueT=0;P.stagger=0;P.grabbed=null;P.fly=null;P.slide=0;P.heat=0;P.shield=0;
     for(const m of mites)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<5&&!m.thief)m.dead=true;fieldDirty=true;updBtns()}
   if(deathT<=0){deathT=0;const f=document.getElementById('cartFade');if(f)f.style.opacity='0';if(P.sayDie){P.sayDie=0;txt(P.x,P.y-1.3,'I must have dropped my pack…','#a89a88',15)}}}
-// a swarm death: the swarm withdraws and the crack seals over (the zone's script resets); the cart is torn apart and your pack and all the banked loot go to that nest.
+// a swarm death: the swarm withdraws and the crack goes quiet (the zone's script resets) until you come back within a few tiles of it; your pack and everything
+// banked in the cart go to that nest (the cart stays where it is, intact and empty).
 // Win the zone without dying to get it back; die to it again first and what it took before is gone for good.
 function swarmLoss(sw){const n=sw.n;if(n.dlost)n.stash=null;n.dlost=1;n.stash=n.stash||{c:0,s:0};n.stash.c+=sw.pack.c;n.stash.s+=sw.pack.s;
-  if(CART&&CART.state==='ok')cartBust(n,true);sealNest(n)}
-function sealNest(n){n.state='dormant';n.sealed=1;n.covered=false;n.pendingReveal=false;n.wakeAt=null;n.burst=0;n.script=null;n.ev=[];n.waveN=0;n.bi=0;n.cleanup=false;n.scoutT=rnd(8,14);
-  const tx=Math.floor(n.fx),ty=Math.floor(n.fy);for(let b=-2;b<=2;b++)for(let a=-3;a<=3;a++){const x=tx+a,y=ty+b,d=Math.hypot(a*.8,b);if(d>2.2||solid[x+y*W]===1)continue;const k=x+y*W;webT[k]=Math.max(webT[k],Math.min(1,1.35-d/2.2));webB[k]=0;if(fire)fire[k]=0}}
+  if(CART&&CART.state==='ok'){n.stash.c+=CART.bank.c;n.stash.s+=CART.bank.s;CART.bank={c:0,s:0}}restNest(n)}
+function restNest(n){n.state='dormant';n.rearm=1;n.covered=false;n.pendingReveal=false;n.wakeAt=null;n.burst=0;n.script=null;n.ev=[];n.waveN=0;n.bi=0;n.cleanup=false;n.scoutT=rnd(8,14)}// quiet: no scouts; wakes when you step back near it
 // you wake wrapped in silk among the other cocoons: burn your way out
 function cocoonSpot(n){if(!L1R||!COCR)return null;const r=roomAt(n.fx,n.fy),c=r&&COCR[r.wing];if(c)return c.wake;let b=null,bd=1e9;for(const w in COCR){const q=COCR[w],d=Math.hypot(q.wake[0]-n.fx,q.wake[1]-n.fy);if(d<bd){bd=d;b=q.wake}}return b}
 function cocoonTick(dt){const c=P.cocoon;if(!c)return;c.t+=dt;P.vx=P.vy=0;if(introT>0)return;
@@ -3551,7 +3551,8 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
   // player
   let ix=0,iy=0;if(keys.has('a')||keys.has('arrowleft'))ix--;if(keys.has('d')||keys.has('arrowright'))ix++;if(keys.has('w')||keys.has('arrowup'))iy--;if(keys.has('s')||keys.has('arrowdown'))iy++;
   if(joy){const jx=joy.x-joy.sx,jy=joy.y-joy.sy,l=Math.hypot(jx,jy);if(l>6){const k=Math.min(1,l/50);ix=jx/l*k;iy=jy/l*k}}
-  if(window.BOT){const b=window.BOT(dt);if(b){ix=b[0];iy=b[1]}}if(introT>0){introT-=dt;ix=iy=0}if(P.cocoon)ix=iy=0;const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
+  if(window.BOT){const b=window.BOT(dt);if(b){ix=b[0];iy=b[1]}}if(introT>0){introT-=dt;ix=iy=0}if(P.cocoon)ix=iy=0;const il=Math.hypot(ix,iy);
+  if(P.cocoon&&deathT<=0&&state==='play'){/* wrapped: the world holds still (no bugs, no theft clock) until you burn yourself free */cocoonTick(dt);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);camX+=(P.x-camX)*Math.min(1,dt*8);camY+=(P.y-52/TS-.9-camY)*Math.min(1,dt*8);return}if(il>1){ix/=il;iy/=il}
   updateFloor(dt);updateSiphons(dt);updateNests(dt);updateFolk(dt);
   {const pi=fidx(P.x,P.y),sl=pi<0?0:Math.min(1,slick[pi]),st=pi<0?0:Math.min(1,sticky[pi]);
    if(sl>.12)P.slide=.55;else P.slide=Math.max(0,(P.slide||0)-dt);const ice=Math.max(sl,P.slide/.55*.8);P.st=st;

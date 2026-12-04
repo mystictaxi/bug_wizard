@@ -41,7 +41,7 @@ Done
   - more beats and bigger waves each zone
   - three steps now: the on-screen cap goes 120, 180, 250
 - Armor I–III, flame upgrades and cart armor cost 36/75/120, 15/30/60 and 30 chitin, plus salvage.
-- Busted cart: its parts are never dragged into a room with a live crack (a swarm room) or the boss's.
+- Busted cart: OFF for now (rebuilding was a chore): `theftTick` no longer calls `cartBust`; thieves only steal and the hawk still warns. The bust/rebuild code stays (its parts are never dragged into a room with a live crack or the boss's) for if it comes back.
 - Cracks: pure black, drawn after the light layer (no torch warmth or haze on them), with pairs of red eyes blinking in the dark.
 - Fliers (moths) indoors go in the wall pass at their own row, so a wall behind them no longer covers them.
 - Theft:
@@ -60,9 +60,9 @@ Done
   - He sinks to his knees, the bugs pile over him (`drawDeathPile`), fade to black. No fanfare.
   - Away from a swarm: you wake beside the cart (the entrance hall if it is busted) with "I must have dropped my pack…". The pack lies where you fell and strays pick it away a unit at a time.
   - In an active swarm (standing in a woken zone's room; `swarmAt`):
-    - the swarm withdraws and the crack seals over in silk (`sealNest`); only burning the silk wakes it again, its script from the start
-    - the cart is torn apart (`cartBust(nest)`), and your pack and the whole bank go to that nest's stash
-    - you wake wrapped in the wing's cocoon room (`P.cocoon`) and hold Burn to burn out; the hawk leads you to the cart parts
+    - the swarm withdraws and the crack goes quiet (`restNest`, `n.rearm`): no scouts; step back within 3.2 tiles of it and the zone wakes again, its script from the start
+    - your pack and the whole bank go to that nest's stash; the cart stays where it was, intact and empty
+    - you wake wrapped in the wing's cocoon room (`P.cocoon`) and hold Burn to burn out; while wrapped the world is paused (no bugs, no theft clock)
     - clear that zone without dying to get it all back; die to it again first and what it took before is gone for good (`n.dlost`)
     - dying to the boss is not a swarm death: the boss resets fully and you wake at the cart, so a retry costs time, not the bank (as a swarm death the bot lost every boss attempt's bank and bombs and never won in 45 min on seeds 5 and 7)
   - Upgrades, bombs and cleared zones always stay.
@@ -78,7 +78,7 @@ Done
   - shops in order: armor I, reach, armor II, width, cart armor, heat, armor III
   - builds bombs from spare salvage and banks a heavy load
   - builds the mask, rebuilds a busted cart, fetches the dropped pack
-  - after a swarm death: burns out of the cocoon, rebuilds the cart, burns the silk off the sealed crack to wake it again
+  - after a swarm death: burns out of the cocoon and walks back up to the quiet crack to wake it again
   - goes back for mask parts left at cleared cracks (it used to leave them past its 14-tile pickup range and never get the mask: a dead end before the boss)
   - refilling: only heads for a cart stand it can reach and that counts as at the cart; gives up on a stand after 20 s and tries another; ends the trip as soon as it's full, wherever it is
   - after a bust, with only the boss left and the next buy out of reach: burns strays for loot (up to 5 min) instead of idling

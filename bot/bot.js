@@ -394,8 +394,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(CM()){const v=cartBetween();if(v)return want(v)}
   // top up before waking the next zone
   if(P.fuel<55||P.armor<P.amax*.4||E.charges<1){st.mode='topup';if(!st.retreat){st.retreat=true;st.supT=null;log(`between zones: refill (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, bombs ${E.charges})`)}const sx=supXY();return want(goTo(sx[0],sx[1],CM()?.3:.6))}
-  // a crack sealed over after a swarm death: burn its silk to wake it again
-  {const sl=E.nests.find(n=>n.state==='dormant'&&n.sealed&&reach(n.fx,n.fy+1.8));if(sl){if(st.mode!=='unseal')log('burning the silk off a sealed crack');st.mode='unseal';const d=D(sl.fx,sl.fy,P.x,P.y);if(d<2.4&&P.fuel>5){P.aim=Math.atan2(sl.fy-P.y,sl.fx-P.x);E.setBurn(true);return want([0,0])}return want(goTo(sl.fx,sl.fy+1.8,1))}}
+  // a crack gone quiet after a swarm death: walk back up to it and it wakes again (the stash it holds comes back with the clear)
+  {const sl=E.nests.find(n=>n.state==='dormant'&&n.rearm&&reach(n.fx,n.fy+1.8));if(sl){if(st.mode!=='rearm')log('back to the crack that got me');st.mode='rearm';return want(goTo(sl.fx,sl.fy+1.8,.6))}}
   // next zone: nearest dormant crack (test harness knows where they are)
   if(E.nests.some(n=>n.state==='dormant')){
     // search: bomb big objects until a crack turns up; favour ones bugs were just seen crawling out of
