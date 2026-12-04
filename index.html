@@ -2857,7 +2857,7 @@ function cartSpdMul(){let m=1;if(CARTM){if(CART&&CART.held)m*=CART_SPEED;if(P.pa
 // at the cart: tanks and armor refill, free
 function cartRefill(dt){if(!cartNear())return;let any=false;if(P.fuel<100){P.fuel=Math.min(100,P.fuel+dt*40);any=true}if(P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+dt*4);any=true}
   if(any){P.refT=(P.refT||0)-dt;if(P.refT<=0){P.refT=.18;sfx('refill');parts.push({x:P.x+rnd(-.4,.4),y:P.y+.3,vx:0,vy:-1.2,life:.5,c:'#9fe6e0',s:.07})}}}
-function cartTick(dt){const c=CART;if(!c)return;if(c.work>0)c.work-=dt;cartRefill(dt);cartSwing(c,dt);
+function cartTick(dt){const c=CART;if(!c)return;if(c.work>0)c.work-=dt;c.dngT=(c.dngT||0)-dt;if(c.dngT<=0){c.dngT=.5;c.dng=c.state==='ok'&&!c.held?cartDanger(c.x,c.y):1}cartTells(c,dt);cartRefill(dt);cartSwing(c,dt);
   const nb=cartNear();if(nb!==cartTick.nb){cartTick.nb=nb;const b=document.getElementById('cartBtn');if(b)b.hidden=!nb;if(!nb)cartMenu(false)}
   if(cartMenuOn)cartMenuRender();theftTick(dt);strayTick(dt);deathTick(dt);gateTick(dt)}
 // ---- materials: chitin from kills, salvage from fixed spots and decoys. Walk over them; a short pull, no magnet. They stay put, but strays carry them off ----
@@ -3042,6 +3042,24 @@ const roomAt=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y);for(const r of L1R)
 function cartAttended(){const c=CART,vw=VW/TS/2+.5,vh=VH/TS/2+.5;if(Math.abs(c.x-camX)>vw||Math.abs(c.y-camY)>vh)return false;const a=roomAt(c.x,c.y),b=roomAt(P.x,P.y);return!a||!b||a===b||cartDist(P.x,P.y)<3}
 const bankN=()=>CART?CART.bank.c+CART.bank.s:0;
 function cartHearth(){const c=CART;return hearths.some(h=>h.lit&&Math.hypot(h.x-c.x,h.y-c.y)<4.5)}
+// danger at a parking spot (design bible: The cart): the rate the unattended timers run at. 0 by a lit fireplace (fully safe, moths too);
+// light by a sconce or torch slows it, the dark speeds it, a crack or nest speeds it more, and next to a woken crack, a swarm or the boss lair it is almost at once
+const DNG={light:.7,dark:1.4,crack:2.5,far:1.5,max:12};
+function cartDanger(x,y){if(hearths.some(h=>h.lit&&Math.hypot(h.x-x,h.y-y)<4.5))return 0;
+  const near=(a,b,R)=>Math.hypot(a-x,b-y)<R;let lit=false;
+  for(const d of decor)if(d.lit&&near(d.x+d.w/2,d.y+1.4,4.5)){lit=true;break}
+  if(!lit)for(const d of doors)if(d.horiz&&d.st!=='arch'){const ty=d.st==='front'?d.y-.4:d.y+1.2;if(near(d.x-.5,ty,4)||near(d.x+(d.w||4)+.5,ty,4)){lit=true;break}}
+  if(!lit)for(const a of altars)if(near(a.x,a.y,3.5)){lit=true;break}
+  let r=lit?DNG.light:DNG.dark;
+  for(const n of nests){if(n.state==='dead')continue;const d=Math.hypot(n.fx-x,n.fy-y);if(n.state==='active'&&d<11||n.bossOnly&&d<14)return DNG.max;if(d<8)r*=DNG.crack;else if(d<14)r*=DNG.far}
+  const rm=L1R.length?roomAt(x,y):null;if(rm&&rm.id==='great'&&!(BF&&BF.n&&BF.n.state==='dead'))return DNG.max;
+  let sw=0;for(const m of mites)if(!m.dead&&!m.thief&&Math.abs(m.x-x)<7&&Math.abs(m.y-y)<7&&++sw>=10)return DNG.max;
+  return Math.min(DNG.max,r)}
+// a bad spot reads: the floor twitches (specks flick at its edge, a faint skitter) and dust sifts down
+function cartTells(c,dt){if(c.held||c.state!=="ok"||!(c.dng>=2)||Math.abs(c.x-camX)>VW/TS/2+1||Math.abs(c.y-camY)>VH/TS/2+1)return;const k=Math.min(1,(c.dng-1)/6);
+  if(Math.random()<dt*(2+10*k))parts.push({x:c.x+rnd(-1.4,1.4),y:c.y+rnd(-.9,.9),vx:rnd(-4,4),vy:rnd(-1.5,1.5),life:rnd(.08,.16),c:'#1c1814',s:.05});
+  if(Math.random()<dt*(1.5+6*k))parts.push({x:c.x+rnd(-1.2,1.2),y:c.y+rnd(-.6,.6)-1.6,vx:rnd(-.2,.2),vy:rnd(2.5,4),life:rnd(.3,.5),c:'#5e564c',s:.035});
+  if(Math.random()<dt*(.3+1.5*k))skitter(.01+.03*k,clamp((c.x-P.x)/12,-1,1))}
 // nearest crack that's still open (thieves stash there); with every wing cleared, the great hall's
 function thiefNest(x,y){let b=null,bd=1e9;for(const n of nests)if(n.state!=='dead'&&!n.bossOnly){const d=Math.hypot(n.fx-x,n.fy-y);if(d<bd){bd=d;b=n}}return b||nests.find(n=>n.bossOnly&&n.state!=='dead')||null}
 // BFS distance fields toward a point (cached per target tile): thieves walk them
@@ -3065,8 +3083,8 @@ function spawnThief(){const c=CART,moth=cartHearth();let sx=-1,sy=-1;{const cand
 function theftTick(dt){const c=CART;if(!c||c.studio)return;
   if(c.state!=='ok'){rebuildTick(dt);return}
   if(cartAttended()||bankN()<=0&&!c.unatt){c.unatt=0;c.stolen=0;c.bank0=bankN();c.warned=false;return}
-  if(!c.unatt){c.bank0=bankN();c.stolen=0}c.unatt+=dt;const T1=UP.cart?70:45,T2=UP.cart?240:180,fr=UP.cart?.7:.5;
-  if(c.unatt>T1&&bankN()>0){c.thiefT-=dt;const live=mites.filter(m=>m.thief&&!m.dead&&m.thief.phase==='go').length;if(c.thiefT<=0&&live<3){c.thiefT=rnd(4,7);if(!cartHearth()||Math.random()<.5)spawnThief()}
+  if(!c.unatt){c.bank0=bankN();c.stolen=0}c.unatt+=dt*(c.dng??1);const T1=UP.cart?70:45,T2=UP.cart?240:180,fr=UP.cart?.7:.5;
+  if(c.unatt>T1&&bankN()>0){c.thiefT-=dt;const live=mites.filter(m=>m.thief&&!m.dead&&m.thief.phase==='go').length;if(c.thiefT<=0&&live<3&&c.dng>0){c.thiefT=rnd(4,7)/Math.max(1,Math.sqrt(c.dng));spawnThief()}
     if(!c.warned&&c.stolen>0){c.warned=true;txt(P.x,P.y-1,'something is at the cart','#a89a88',15)}}
   if(c.bank0>0&&(c.unatt>T2||c.stolen>=c.bank0*fr))cartBust()}/* an empty cart is left alone: they come for the loot */
 // busted: the swarm takes the lot and tears the cart apart; its wheels and frame end up in nearby rooms
