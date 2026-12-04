@@ -256,7 +256,7 @@ Each level's layout (castle map, areas, rooms and connections) is authored. The 
 - **Quiet areas:** every level has areas and rooms that are relatively safe and quiet. A random bug can still wander in.
 - **Bosses, not queens:** the "hidden queen" from early notes is now the level boss.
 - **Themes:** each level is its own theme (e.g. the keep, the gardens, the kitchen). One level-design template has to fit every theme, so rules stay theme-agnostic.
-- **Zone count:** 3 zones before the boss (level 1: kitchen, guardroom, chapel nave; the servants' hall has none), down from 4 and before that 6, with longer scripts (about 12 beats) that escalate through bug variety and hazards. Zone count is a per-level knob; tune with bot runs.
+- **Zone count:** 3 zones before the boss (level 1: picked at random each run from the kitchen, guardroom, chapel nave and servants' hall), down from 4 and before that 6, with longer scripts (about 12 beats) that escalate through bug variety and hazards. Zone count is a per-level knob; tune with bot runs.
 - **Design for the view:** in the 3/4 view the north walls face the camera, so most major entrances and set dressing go on north walls where players can see them.
 
 **Principles**

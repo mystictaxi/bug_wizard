@@ -35,7 +35,7 @@ Done
   - survivors-style picks and kill-count flame levels
   - periodic crates and free bomb refills
   - the gold zone-clear banner and burst
-- Three infestation zones before the boss (kitchen, guardroom, nave; the servants' hall lost its crack). The mask filter takes 3 parts, one per zone.
+- Three infestation zones before the boss, picked at random from kitchen, guardroom, nave and servants' hall. The mask filter takes 3 parts, one per zone.
 - A cleared zone pays a haul (27 chitin and 24 salvage in stacks, so three zones pay what four did), plus that nest's stash, plus a mask part.
 - Swarm ramp by zones cleared (`RAMP`):
   - more beats and bigger waves each zone
