@@ -2921,7 +2921,7 @@ function cartDo(id){if(!cartNear())return false;const it=cartItems().find(i=>i.i
 // light from behind (the exterminator, the cart, the flamethrower). Pick one to open its lane. Every tier shows on its figure as one chunky change.
 // Buying: a short muted hammer strike and orange sparks over the figure. The world is paused while it is open; carried loot banks itself as the lid opens.
 const CM={vis:false,t:0,out:0,sel:-1,row:0,fx:[],bump:[0,0,0],W:0,H:0,s:2,box:[],dpr:1};
-const CM_FIG=['ext','cart','gun'],CM_NAME={ext:'The exterminator',cart:'The cart',gun:'The flamethrower'};
+const CM_FIG=['ext','cart','gun'],CM_NAME={ext:'The exterminator',cart:'The cart',gun:'Weapons'};
 const FIG_W=40,FIG_H=56,FIG_I='#464b5c',FIG_IL='#6e7488',FIG_ID='#24272f';
 // placeholder art, one entry per figure and per tier (swap an entry to restyle it). R(x,y,w,h,colour) in art px on a 40x56 box, feet on the bottom row; u = the
 // upgrades to show ({armor,mask,cart,reach,width,dmg,bank,bombs}). Colours in FIG_EMIT give off their own light and stay bright in the dark.
@@ -3015,7 +3015,7 @@ function cmDraw(dt){const m=document.getElementById('cartMenu'),cv=document.getE
     g.save();g.translate(cx,fy);g.scale(1,.22);g.fillStyle=pg;g.beginPath();g.arc(0,0,fw*.7,0,6.283);g.fill();g.restore();
     g.fillStyle=`rgba(0,0,0,${.7*fi})`;g.beginPath();g.ellipse(cx,fy-s,fw*.36,s*2.2,0,0,6.283);g.fill();
     g.globalAlpha=fi;g.drawImage(figSprite(CM_FIG[i],u,lit),x,y,fw,fh);
-    g.font=`600 ${s>=5?16:13}px Cinzel,serif`;g.textAlign='center';g.fillStyle=sel?'#c8b898':'#6e6454';g.fillText(narrow?['Exterminator','Cart','Flamethrower'][i]:CM_NAME[CM_FIG[i]],cx,fy+22);g.globalAlpha=1}
+    g.font=`600 ${s>=5?16:13}px Cinzel,serif`;g.textAlign='center';g.fillStyle=sel?'#c8b898':'#6e6454';g.fillText(narrow?['Exterminator','Cart','Weapons'][i]:CM_NAME[CM_FIG[i]],cx,fy+22);g.globalAlpha=1}
   for(const p of CM.fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;p.life-=dt;g.fillStyle=p.life>.3?'#ffb060':'#c8783a';g.fillRect(p.x,p.y,Math.max(2,s*.6),Math.max(2,s*.6))}CM.fx=CM.fx.filter(p=>p.life>0);
   m.style.setProperty('--cmA',clamp((CM.t-.9)/.3,0,1).toFixed(2))}
 // ---- art: a two-wheeled handcart of old dark wood and iron, loaded with the same crates, fuel and sacks as the supply camp ----

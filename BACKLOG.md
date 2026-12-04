@@ -15,8 +15,8 @@ Done
   - Studio subject `cart`: parked, rolling, cart armor, wrecked.
 - Cart menu (E on keyboard, or the cart button in the bottom bar, which shows only beside the cart):
   - The exterminator turns to the cart, what he carries banks itself, tanks and armor top up, then a fade to black. The world is paused while it is open.
-  - Three figures stand lit out of the dark by a warm rim light from behind: the exterminator, the cart, the flamethrower. Tap one (or ←/→) to open its lane; ↑/↓ and Enter or 1–9 buy; Esc goes back, then closes.
-  - Lanes: exterminator (armor I–III, mask filter), cart (cart armor), flamethrower (reach, width, heat in any order; build a bomb from 3 salvage).
+  - Three figures stand lit out of the dark by a warm rim light from behind: the exterminator, the cart, weapons. Tap one (or ←/→) to open its lane; ↑/↓ and Enter or 1–9 buy; Esc goes back, then closes.
+  - Lanes: exterminator (armor I–III, mask filter), cart (cart armor), weapons (reach, width, heat in any order; build a bomb from 3 salvage).
   - Every tier shows on its figure: shoulder plates, breastplate, gorget/tassets/greaves; the filter drum on the mask; riveted plates on the cart and its load growing with the bank; a longer barrel, a flared bell, a hot coil and a bigger pilot flame; the bombs hang on a strap beside it.
   - Buying is a short muted hammer strike with sparks over the figure. No banners, numbers or win sounds.
   - Figure art is placeholder, one entry per tier in `FIG_ART`; rim lighting is done per pixel in `figSprite`. Phone: figures scale to the width, lane buttons are 52 px tall.
