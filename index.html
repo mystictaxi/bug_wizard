@@ -907,6 +907,17 @@ function fitLayout(L){const moves=[];L.map=(x,y)=>{for(const m of moves)[x,y]=m(
     for(const s of[1,-1])for(let c=(ax?hy:hx)+1;c<(ax?hy+hh:hx+hw);c++){const t=tryStretch(L,ri,ax,c,s,k);if(t&&(!done||t.moved<done.moved))done=t}
     if(!done){L.notes.push(`${R[0]}: ${len} tiles, under ${LAYOUT.HALL_MIN}; no clean way to stretch it`);continue}
     done.apply();moves.push(done.map);L.notes.push(`${R[0]}: ${len} -> ${hallLen(L,ri)} tiles`)}
+  // nest rooms (design bible: Nest rooms) get room for the swarm: each grows by GROW [dx,dy], by a stretch (pushing the castle apart) or, where the
+  // ground beyond a wall is empty, by moving that wall out (EDGE: [side,k]; any outer door on it goes with it)
+  for(const[id,dx,dy]of L.grow||[]){const ri=L.rooms.findIndex(R=>R[0]===id);if(ri<0)continue;
+    for(const[ax,k0]of[[0,dx],[1,dy]]){if(!k0)continue;const r=L.rooms[ri][7][0];let done=null;
+      for(const s of[1,-1])for(let c=(ax?r[1]:r[0])+2;c<(ax?r[1]+r[3]:r[0]+r[2])-1;c++){const t=tryStretch(L,ri,ax,c,s,k0);if(t&&(!done||t.moved<done.moved))done=t}
+      if(!done){L.notes.push(`${id}: can't grow ${ax?'south':'east'} by ${k0}`);continue}done.apply();moves.push(done.map);L.notes.push(`${id}: grown ${k0} ${ax?'tall':'wide'}`)}}
+  for(const[id,side,k]of L.edge||[]){const R=L.rooms.find(R=>R[0]===id);if(!R)continue;const r=R[7][0],x0=r[0],y0=r[1],x1=r[0]+r[2],y1=r[1]+r[3];
+    const onW=(x,y)=>side==='N'?y<y0&&x>=x0-1&&x<=x1:side==='S'?y>=y1&&x>=x0-1&&x<=x1:side==='W'?x<x0&&y>=y0-1&&y<=y1:x>=x1&&y>=y0-1&&y<=y1,
+      dv=side==='N'?[0,-k]:side==='S'?[0,k]:side==='W'?[-k,0]:[k,0],m=(x,y)=>onW(x,y)&&Math.abs(side==='N'||side==='S'?y-(side==='N'?y0:y1):x-(side==='W'?x0:x1))<=1?[x+dv[0],y+dv[1]]:[x,y];
+    for(const d of L.doors){const[x,y]=m(d[0],d[1]);d[0]=x;d[1]=y}for(const p of L.piles){const[x,y]=m(p[0],p[1]);if(x!==p[0]||y!==p[1]){for(const row of p[2]){row[0]+=dv[0];row[1]+=dv[1]}p[0]=x;p[1]=y}}
+    if(side==='N'){r[1]-=k;r[3]+=k}else if(side==='S')r[3]+=k;else if(side==='W'){r[0]-=k;r[2]+=k}else r[2]+=k;moves.push(m);L.notes.push(`${id}: ${side} wall out ${k}`)}
   // and the other end: a straight run past HALL_MAX needs something to break it (a bend, a room, or openings along it)
   for(const R of L.rooms){if(R[2]!=='hall')continue;for(const[x,y,w,h]of R[7]){const run=Math.max(w,h);if(run<=LAYOUT.HALL_MAX)continue;
     const op=L.doors.filter(([dx,dy,dw,hz])=>hz?dx>=x-1&&dx<x+w+1&&(dy===y-1||dy===y+h):dy>=y-1&&dy<y+h+1&&(dx===x-1||dx===x+w)).length;
@@ -914,7 +925,7 @@ function fitLayout(L){const moves=[];L.map=(x,y)=>{for(const m of moves)[x,y]=m(
   // openings along a hall wall (arches over a drop) stay evenly spaced after a stretch: each centred in an equal share of the wall
   for(const R of L.rooms){if(R[2]!=='hall')continue;for(const[x,y,w,h]of R[7]){const ar=L.doors.filter(d=>d[4]==='arch'&&d[3]&&d[1]===y-1&&d[0]>=x&&d[0]<x+w);if(ar.length<2)continue;
     ar.sort((a,b)=>a[0]-b[0]).forEach((d,i)=>{d[0]=Math.round(x+w*(i+.5)/ar.length-d[2]/2)})}}
-  let mx=0;for(const R of L.rooms)for(const[x,y,w,h]of R[7])mx=Math.max(mx,x+w);L.W=Math.max(L.W,mx+3)}
+  let mx=0,my=0;for(const R of L.rooms)for(const[x,y,w,h]of R[7]){mx=Math.max(mx,x+w);my=Math.max(my,y+h)}L.W=Math.max(L.W,mx+3);L.H=Math.max(L.H,my+3)}
 function tryStretch(L,hi,ax,c,s,k){// ax 0: cut is the vertical line x=c, 1: horizontal y=c. s>0 moves everything at >=c by +k, s<0 everything below c by -k.
   const P=(x,y)=>ax?y:x,lo=(r)=>ax?r[1]:r[0],sz=r=>ax?r[3]:r[2],inS=v=>s>0?v>=c:v<c,
     side=r=>{const a=lo(r),b=a+sz(r);return s>0?(a>=c?1:b<=c?0:2):(b<=c?1:a>=c?0:2)};// 1 moves, 0 stays, 2 straddles the cut
@@ -952,6 +963,8 @@ function tryStretch(L,hi,ax,c,s,k){// ax 0: cut is the vertical line x=c, 1: hor
   return{moved,map,apply}}
 const L1MAIN={
  W:152,H:150,start:[82.5,138.3],supply:[66.5,136.5],
+ // the nest-room candidates grow for the swarm: [id, wider, taller] by a stretch; [id, side, tiles] a wall moved out into empty ground
+ grow:[['guard',10,10],['nave',0,10],['kitchen',0,12]],edge:[['servants','N',14],['servants','W',3]],
  // id, name, kind (hall|room), wall grade, role (for the fill later), wing, rot ring (0 none .. 3 heart), rects [x,y,w,h]
  rooms:[
   // the set piece, mirrored about x=82: entrance hall, its two halls and tower rooms; the great hall behind; the garden lobby and vestibule on the same axis
