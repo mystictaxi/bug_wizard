@@ -122,5 +122,6 @@ Open
 - [x] Rhino beetle mini boss: big 2, hp 130+60/zone, climbs out beside the crack, `rhinoSprite` pixel sprite (16 facings, 4 frames), bar always shown, plough radius scales with size; 1 per zone at the end of forming, a second at the finale from zone 2.
 - [x] INFESTATION CLEARED banner on a zone clear (owner's exception to the no-relief rule).
 - [x] Swarm view: V or #schem (`drawSchem`), zoom -/=, O empties the zone room (`schOpen`).
+- [x] Swarm test mode (`SWARMFORCE`, `swarmDrop`): title buttons Swarm test / Watch · Swarm test drop you or the bot in a random live crack room, swarm starts at once; next room 5 s after a clear; death restarts. Replaces Watch · Level 1 and the courtyard buttons for now.
 - [ ] Bot: on some seeds it parks the cart in another wing and keeps leaving the zone (zone restarts after 25 s away).
 - [ ] Shrink common spiders (webs unchanged); big spider as a mini boss.
