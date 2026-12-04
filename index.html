@@ -2892,7 +2892,10 @@ function cartSpdMul(){let m=1;if(CARTM){if(CART&&CART.held)m*=CART_SPEED;if(P.pa
 // at the cart: tanks and armor refill, free
 function cartRefill(dt){if(!cartNear())return;let any=false;if(P.fuel<100){P.fuel=Math.min(100,P.fuel+dt*40);any=true}if(P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+dt*4);any=true}
   if(any){P.refT=(P.refT||0)-dt;if(P.refT<=0){P.refT=.18;sfx('refill');parts.push({x:P.x+rnd(-.4,.4),y:P.y+.3,vx:0,vy:-1.2,life:.5,c:'#9fe6e0',s:.07})}}}
-function cartTick(dt){const c=CART;if(!c)return;if(c.work>0)c.work-=dt;c.dngT=(c.dngT||0)-dt;if(c.dngT<=0){c.dngT=.5;c.dng=c.state==='ok'&&!c.held?cartDanger(c.x,c.y):1}birdTick(c,dt);cartRefill(dt);cartSwing(c,dt);
+// rolling over small bugs (anything smaller than a rhino beetle, on the ground) crushes them under the wheels and box
+function cartCrush(c){if(c.state!=='ok'||!c.held||Math.abs(c.v||0)<.4)return;const[x0,y0,x1,y1]=cartBox(c.x,c.y,c.f);
+  for(const m of mites){if(m.dead||m.hp<=0||m.fly||(m.z||0)>.2)continue;const e=(m.r||.2)*.5;if(m.x>x0-e&&m.x<x1+e&&m.y>y0-e&&m.y<y1+e){killMite(m);sfx('crack')}}}
+function cartTick(dt){const c=CART;if(!c)return;if(c.work>0)c.work-=dt;c.dngT=(c.dngT||0)-dt;if(c.dngT<=0){c.dngT=.5;c.dng=c.state==='ok'&&!c.held?cartDanger(c.x,c.y):1}birdTick(c,dt);cartCrush(c);cartRefill(dt);cartSwing(c,dt);
   const nb=cartNear();if(nb!==cartTick.nb){cartTick.nb=nb;const b=document.getElementById('cartBtn');if(b)b.hidden=!nb;if(!nb)cartMenu(false)}
   theftTick(dt);strayTick(dt);deathTick(dt);gateTick(dt)}
 // ---- materials: chitin from kills, salvage from fixed spots and decoys. Walk over them; a short pull, no magnet. They stay put, but strays carry them off ----
@@ -3225,19 +3228,28 @@ function birdFlyArt(R,x,y,o){const B=BIRDC,G=BIRDFLY,ca=Math.cos(o.ang||0),sa=Ma
   const M=new Map();for(let v=-7;v<=7;v++)for(let u=-5;u<=4;u++){const ch=G[v+7][u+5];if(!ch)continue;const pr=Math.abs(v)<=1?2:1;// body over wing
     for(const dv of[-.34,0,.34])for(const du of[-.34,0,.34]){const uu=u+du,vv=(v+dv)*span,z=Math.abs(vv)>1?lift*(Math.abs(vv)-1)/6:0,px=Math.round(uu*ca-vv*sa),py=Math.round(uu*sa+vv*ca-z),k=px*64+py,e=M.get(k);if(!e||e[0]<pr)M.set(k,[pr,ch,px,py])}}
   for(const[,ch,px,py]of M.values())R(x+px,y+py,1,1,o.sh||B[ch])}
-function birdChirp(vol,pan){if(!AC||muted)return;const n=2+Math.floor(Math.random()*2);for(let k=0;k<n;k++){const t0=AC.currentTime+k*rnd(.05,.08),o=AC.createOscillator(),g=AC.createGain(),f0=rnd(3000,3500);
-  o.type='triangle';o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f0*rnd(1.25,1.45),t0+.03);o.frequency.exponentialRampToValueAtTime(f0*.9,t0+.05);
-  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.006);g.gain.exponentialRampToValueAtTime(.001,t0+.055);o.connect(g);let out=g;
-  if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(pan,-1,1);g.connect(pn);out=pn}out.connect(master);o.start(t0);o.stop(t0+.07)}}
+// a hawk's call, not a songbird's: hoarse, sawtooth-edged notes through a narrow band, roughened by a fast wobble.
+// short: a run of sharp "kek"s (alarm); long: the drawn-out, falling "keee-arr" scream
+function birdChirp(vol,pan,long){if(!AC||muted)return;const now=AC.currentTime;let out=master;
+  if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(pan,-1,1);pn.connect(master);out=pn}
+  const note=(t0,dur,f0,f1,v)=>{const o=AC.createOscillator(),r=AC.createOscillator(),rg=AC.createGain(),bp=AC.createBiquadFilter(),g=AC.createGain();
+    o.type='sawtooth';o.frequency.setValueAtTime(f0,t0);o.frequency.linearRampToValueAtTime(f0*1.06,t0+dur*.15);o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+    r.type='square';r.frequency.value=rnd(55,75);rg.gain.value=f0*.07;r.connect(rg);rg.connect(o.frequency);// the rasp
+    bp.type='bandpass';bp.frequency.setValueAtTime(f0*1.1,t0);bp.frequency.exponentialRampToValueAtTime(f1*1.1,t0+dur);bp.Q.value=4;
+    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+Math.min(.02,dur*.2));g.gain.setValueAtTime(v,t0+dur*.55);g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+    o.connect(bp);bp.connect(g);g.connect(out);o.start(t0);r.start(t0);o.stop(t0+dur+.02);r.stop(t0+dur+.02)};
+  if(long){const d=rnd(.55,.8),f=rnd(2300,2600);note(now,d,f,f*rnd(.55,.62),vol*1.6);return}
+  const n=2+Math.floor(Math.random()*3),f=rnd(2200,2500);for(let k=0;k<n;k++)note(now+k*rnd(.1,.13),rnd(.07,.09),f*rnd(.97,1.03),f*.8,vol*1.4)}
+const BIRD_SWARM=6;/* this many bugs within 4 tiles of the cart and the hawk is in distress: mantling, flapping, calling */
 function birdTick(c,dt){// perched, it keeps its eye on the nearest bug (turning to face it); with none about it looks this way and that
-  c.lkT=(c.lkT||0)-dt;if(c.lkT<=0){c.lkT=.25;let bd=49,lx=null;for(const L of[mites,foes])for(const m of L){if(m.dead||m.hp<=0)continue;const dx=m.x-c.x,dy=m.y-c.y,d=dx*dx+dy*dy;if(d<bd){bd=d;lx=dx}}c.look=lx}
+  c.lkT=(c.lkT||0)-dt;if(c.lkT<=0){c.lkT=.25;let bd=49,lx=null;for(const L of[mites,foes])for(const m of L){if(m.dead||m.hp<=0)continue;const dx=m.x-c.x,dy=m.y-c.y,d=dx*dx+dy*dy;if(d<bd){bd=d;lx=dx}}c.look=lx;c.swarm=c.state==='ok'?mites.filter(m=>!m.dead&&m.hp>0&&Math.abs(m.x-c.x)<4&&Math.abs(m.y-c.y)<4).length:0}
   if(c.look!=null){if(Math.abs(c.look)>.3)c.bf=c.look<0}else{c.bt=(c.bt||0)-dt;if(c.bt<=0){c.bt=rnd(1.5,4.5);if(Math.random()<.5)c.bf=!c.bf}}
   // now and then it rouses: a quick flutter of the wings, then settles
   if(c.flut>0)c.flut-=dt;else{c.flT=(c.flT??rnd(3,7))-dt;if(c.flT<=0){c.flT=rnd(4,9);if(!c.alarm&&c.bx==null)c.flut=Math.random()<.5?.45:.75}}
   c.alarmT=Math.max(0,(c.alarmT||0)-dt);
-  c.alarm=c.alarmT>0||c.state==='ok'&&mites.some(m=>m.thief&&!m.dead&&Math.abs(m.x-c.x)<6&&Math.abs(m.y-c.y)<6);if(c.state!=='ok'&&c.wreck&&!c.studio)birdLead(c,dt);else if(c.state==='ok'&&!c.studio)birdGuard(c,dt);if(!c.alarm)return;
+  c.alarm=c.alarmT>0||(c.swarm||0)>=BIRD_SWARM||c.state==='ok'&&mites.some(m=>m.thief&&!m.dead&&Math.abs(m.x-c.x)<6&&Math.abs(m.y-c.y)<6);if(c.state!=='ok'&&c.wreck&&!c.studio)birdLead(c,dt);else if(c.state==='ok'&&!c.studio)birdGuard(c,dt);if(!c.alarm)return;
   c.aphT=(c.aphT||0)-dt;if(c.aphT<=0){c.aphT=.09;c.aph=(c.aph||0)+1}
-  c.chT=(c.chT||0)-dt;if(c.chT<=0){c.chT=Math.random()<.3?rnd(.6,1.1):rnd(.14,.3);if(!c.studio||STUDIO){const d=Math.hypot(P.x-c.x,P.y-c.y);birdChirp(.07*Math.max(.35,1-d/45),clamp((c.x-P.x)/12,-1,1))}}}
+  c.chT=(c.chT||0)-dt;if(c.chT<=0){const lg=Math.random()<.3;c.chT=lg?rnd(1.1,1.6):rnd(.5,.8);if(!c.studio||STUDIO){const d=Math.hypot(P.x-c.x,P.y-c.y);birdChirp(.07*Math.max(.35,1-d/45),clamp((c.x-P.x)/12,-1,1),lg)}}}
 // the cart torn apart: the bird leaves the wreck, flies to you and keeps a few tiles ahead on the way to the nearest piece
 // (back to the wreck while you carry one); it lands beside the piece once you're on it
 const BLF={f:null,k:-1,t:0};
@@ -3269,7 +3281,7 @@ function birdLead(c,dt){if(c.bx==null){c.bx=c.wreck.x-.56;c.by=c.wreck.y}if(c.bz
   else{[tx,ty]=birdStep(gf,P.x,P.y,Math.min(3,gd-2))}
   {const d0=Math.hypot(tx-c.bx,ty-c.by),d=birdFly(c,tx,ty,d0>.4?Math.max(tz,8):tz,dt,d0>6?8:5);if(d<=.4&&c.bz<.6){c.bfly=false;c.bfl=goal?goal.x<c.bx:c.bf}}
   // a soft call now and then while you're still far off, so it can be found by ear
-  c.bcT=(c.bcT||rnd(1,2))-dt;if(c.bcT<=0){c.bcT=rnd(2.2,3.6);if(goal&&gd>8&&!c.alarm){const dd=Math.hypot(P.x-c.bx,P.y-c.by);birdChirp(.035*Math.max(.35,1-dd/40),clamp((c.bx-P.x)/12,-1,1))}}}
+  c.bcT=(c.bcT||rnd(1,2))-dt;if(c.bcT<=0){c.bcT=rnd(2.2,3.6);if(goal&&gd>8&&!c.alarm){const dd=Math.hypot(P.x-c.bx,P.y-c.by);birdChirp(.035*Math.max(.35,1-dd/40),clamp((c.bx-P.x)/12,-1,1),true)}}}
 // nearest crack that's still open (thieves stash there); with every wing cleared, the great hall's
 function thiefNest(x,y){let b=null,bd=1e9;for(const n of nests)if(n.state!=='dead'&&!n.bossOnly){const d=Math.hypot(n.fx-x,n.fy-y);if(d<bd){bd=d;b=n}}return b||nests.find(n=>n.bossOnly&&n.state!=='dead')||null}
 // BFS distance fields toward a point (cached per target tile): thieves walk them
