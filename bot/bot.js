@@ -253,6 +253,8 @@ function cyTour(dt){const P=E.P,CY=window.__CY,G=CY.gard();if(!st.cy){const o=[]
 function bossReady(){if(E.BF.n&&E.BF.n.state==='dead')return false;if(!E.UP.mask||E.nests.some(n=>!n.bossOnly&&n.state!=='dead'))return false;if(E.BF.state!=='quiet'||E.BF.sealed)return true;return !wantShop()&&(!cartOK()||(st.parkDone&&st.parkDone.n===E.BF.n))}
 const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;
+  // woke wrapped in a cocoon room after a swarm death: burn out
+  if(P.cocoon){if(st.mode!=='cocoon')log('woke in a cocoon: burning out');st.mode='cocoon';E.setBurn(true);return[0,0]}
   if(window.__CY&&window.__CY.gard())return cyTour(dt);
   if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];
   const want=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;if(st.mode.startsWith('cart-'))st.cartT=E.t;if(CM()&&E.CART.held&&!st.pushing)E.cartLetGo();return v};st.pushing=false;
@@ -385,6 +387,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(CM()){const v=cartBetween();if(v)return want(v)}
   // top up before waking the next zone
   if(P.fuel<55||P.armor<P.amax*.4||E.charges<1){st.mode='topup';if(!st.retreat){st.retreat=true;st.supT=null;log(`between zones: refill (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, bombs ${E.charges})`)}const sx=supXY();return want(goTo(sx[0],sx[1],CM()?.3:.6))}
+  // a crack sealed over after a swarm death: burn its silk to wake it again
+  {const sl=E.nests.find(n=>n.state==='dormant'&&n.sealed&&reach(n.fx,n.fy+1.8));if(sl){if(st.mode!=='unseal')log('burning the silk off a sealed crack');st.mode='unseal';const d=D(sl.fx,sl.fy,P.x,P.y);if(d<2.4&&P.fuel>5){P.aim=Math.atan2(sl.fy-P.y,sl.fx-P.x);E.setBurn(true);return want([0,0])}return want(goTo(sl.fx,sl.fy+1.8,1))}}
   // next zone: nearest dormant crack (test harness knows where they are)
   if(E.nests.some(n=>n.state==='dormant')){
     // search: bomb big objects until a crack turns up; favour ones bugs were just seen crawling out of

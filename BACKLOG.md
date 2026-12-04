@@ -52,11 +52,17 @@ Done
   - At about 100 s (150 s with cart armor), or once half the bank is gone, the cart is busted. The loot goes to the nest's stash. Two wheels and the frame are dragged into nearby rooms: two are webbed, one is guarded.
   - A web burns off, or you can tear it off by hand in about 3 s. Carry each part back to the wreck to rebuild.
     - Clearing a zone returns its stash.
-- Death:
-  - a quiet fade, then you wake at the cart (the entrance hall if it is busted)
-  - The zone you died in resets, and the boss resets fully.
-  - What you carried drops as a pack, and strays pick it away a unit at a time.
-  - Bombs, banked loot and cleared zones stay.
+- Death (`cartDeath`, `deathTick`, `DIE_T`):
+  - He sinks to his knees, the bugs pile over him (`drawDeathPile`), fade to black. No fanfare.
+  - Away from a swarm: you wake beside the cart (the entrance hall if it is busted) with "I must have dropped my pack…". The pack lies where you fell and strays pick it away a unit at a time.
+  - In an active swarm (standing in a woken zone's room, or in the great hall with the centipede up; `swarmAt`):
+    - the swarm withdraws and the crack seals over in silk (`sealNest`); only burning the silk wakes it again, its script from the start
+    - the cart is torn apart (`cartBust(nest)`), and your pack and the whole bank go to that nest's stash
+    - you wake wrapped in the wing's cocoon room (`P.cocoon`) and hold Burn to burn out; the hawk leads you to the cart parts
+    - clear that zone without dying to get it all back; die to it again first and what it took before is gone for good (`n.dlost`)
+    - the boss resets fully instead of sealing; dying to it wakes you in the nearest cocoon room
+  - Upgrades, bombs and cleared zones always stay.
+- Cocoon rooms (`cocoonRooms`, `COCR`): one per wing, its quiet room: Scullery (kitchen), Laundry (household), Guard post (guard), and a new Sacristy off the chapel nave's north wall. Rot over the floor, silk in the corners, the dead wrapped in a row along the north wall and against the side walls (the web victims' art, drawn in the wall pass at their own row), a gap for you. Studio: `cocoonroom`, `sacristy`; Player actions Dying and Wrapped.
 - Great hall:
   - The spoke doors are open from the start.
   - Spores at the doors and through the hall drain armor and then HP until the mask filter is built (4 parts).
@@ -68,6 +74,7 @@ Done
   - shops in order: armor I, reach, armor II, width, cart armor, heat, armor III
   - builds bombs from spare salvage and banks a heavy load
   - builds the mask, rebuilds a busted cart, fetches the dropped pack
+  - after a swarm death: burns out of the cocoon, rebuilds the cart, burns the silk off the sealed crack to wake it again
   - goes back for mask parts left at cleared cracks (it used to leave them past its 14-tile pickup range and never get the mask: a dead end before the boss)
   - refilling: only heads for a cart stand it can reach and that counts as at the cart; gives up on a stand after 20 s and tries another; ends the trip as soon as it's full, wherever it is
   - after a bust, with only the boss left and the next buy out of reach: burns strays for loot (up to 5 min) instead of idling
