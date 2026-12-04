@@ -117,3 +117,4 @@ Open
 - HUD: dim `×N` and the mods held, after the fuel bar. Zones are long for it (`RAMP` beats 18/22/27: 3 to 4.5 min).
 - Over the carry limit: a small note low on the screen, "Over-encumbered: drop off or spend at the cart", when you go over and every 30 s after while away from the cart.
 - To do: studio subject for the mods; bible entry; tune zone length and step sizes against real play (the bot clears slower with the long zones).
+- [x] Territory (Dec 4): `buildTerr` BFS from the zone cracks gives every floor tile an owner (`TERR`/`TERRD`); strays (`updScouts`, no longer grow with clears), spiders (`f.terr`), chasm bugs, thieves (`spawnThief`, `cartDanger` 0 on cleared ground), lair covers and zone events (`EVNEST`) belong to a crack; `terrClear` on `killNest` kills its strays/spiders and repaints its minimap ground from red to blue.
