@@ -157,7 +157,8 @@ try{muted=localStorage.getItem('wx_mute')==='1'}catch(e){}
 let unlockEl=null;
 function unlockAudio(){audioInit();if(!AC)return;try{if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0)}catch(e){}
   try{if(!unlockEl){unlockEl=document.createElement('audio');unlockEl.setAttribute('playsinline','');unlockEl.loop=true;unlockEl.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';}const pr=unlockEl.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
-['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!AC||AC.state!=='running')unlockAudio()},true));
+/* every gesture until sound is truly on: iOS only lets a tap's END (touchend/click) start audio, and plays WebAudio through the silent switch only while the silent <audio> loop runs, so keep retrying both until both are going */
+['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!AC||AC.state!=='running'||!unlockEl||unlockEl.paused)unlockAudio()},true));
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new(globalThis.AudioContext||globalThis.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.55;master.connect(AC.destination);
   {const sr=AC.sampleRate,len=Math.floor(sr*2.4),ir=AC.createBuffer(2,len,sr);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++){const tt=i/len;d[i]=(Math.random()*2-1)*Math.pow(1-tt,3.2)*(i<sr*.012?0:1)}}
    const verb=AC.createConvolver();verb.buffer=ir;const pre=AC.createBiquadFilter();pre.type='lowpass';pre.frequency.value=3200;const wet=AC.createGain();wet.gain.value=.38;master.connect(pre);verbIn=pre;pre.connect(verb);verb.connect(wet);wet.connect(AC.destination)}
