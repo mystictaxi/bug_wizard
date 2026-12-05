@@ -130,7 +130,14 @@ The seed stays until you beat or abandon the level.
 - Cleanup: kill what's left. Stragglers scatter when 4 or fewer remain for 14 s.
 - Planned: each zone debuts a new bug variety in its finale.
 
-**The cart (mobile camp)**
+**Camp (Dec 5: the cart is off for now)**
+
+- The cart and the nest doors' rubble are switched off (`NOCART`, `CHOKES_ON=0`); the cart notes below are parked, not deleted. You camp by the entrance (the old supply station: crates, lamp, bedroll), which refills fuel, armor and bombs when you stand at it.
+- Death anywhere in the castle wakes you by your bedroll at the camp. Your pack lies where you fell: go back for it. A nest you died to heals fully and goes quiet.
+- Streak upgrades from a nest fight stay with you between fights, through every nest, until you die; death takes them all. The kill streak itself still resets after each fight, so each fight can offer more.
+- Open: with no cart there's no shop; whether armor upgrades or a shop come back at all is undecided.
+
+**The cart (mobile camp, parked)**
 
 - **Cart redesign (Dec 4):** the cart is where you make permanent armor upgrades between nest fights, your checkpoint (death wakes you beside it) and where you save and load. Thieves are off for now (`THIEVES=0`); the hawk is untouched (bird mechanics on hold). The theft and busted notes below are parked.
 - **Nest rooms: rubble chokes (Dec 4):** every doorway into a nest room is choked with fallen wall ashlar (`FT.RUBBLE`, stone-table palette, drawn as a height field at its row, lit and rimmed like other stone furniture). One tile is left as the way in: a squeeze gap (slow to pass, the cart never fits) or, in a north or south wall of 3+ tiles, a fallen lintel across the gap that you duck under. Wake the nest and the gaps fill with a rumble (anyone in a gap is shoved into the room): no way in or out. Kill the nest and, a beat later, the rubble falls away with a boom and the doorways stand open. Studio: `choke_gap`, `choke_duck`.
