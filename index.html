@@ -3574,8 +3574,19 @@ function arcBeat(n,A,lb,ph){const wk=n.wk||1,z=A.z,bigN=Math.max(.8,wk);
   if(NESTB(n)){/* a nest under fire keeps you moving: rings close on you from the first stage, pulses burst from the heap, lunges cut across; more of it as its life goes */
     if(ph===0)return;/* the flood: no shapes yet, just the swarm pouring in (nestFlood) */
     if(lb===0&&!n.regrouped){n.regrouped=1;nestRegroup(n)}
+    /* each nest has its own signature shapes: nest 1 rings and pulses (below), nest 2 spirals and sweeps, nest 3 lunges and the spiral dance with the rhino beetle */
+    if(z===1){const dir=Math.floor(lb/12)%2?1:-1;
+      if(ph===1){const c=lb%12;if(c===0){arcSpiral(n,3,.9*dir,6*A.per,A.per/2.5);fleaRing(n,2,A.per)}if(c===5)ramPack(n,1);if(c===3||c===9)formPulse(n,bigN,A);if(c===7)formSweep(n,bigN,1.1,0);if(c===10)formSweep(n,bigN,1.1,1)}
+      else if(ph===2){if(lb===0)rainbowNear(6,10);const c=lb%16;if(c===0||c===8){arcSpiral(n,4,.9*(c?-1:1),8*A.per,A.per/2.5)}if(c===4){formRing(n,bigN,A.per);fleaRing(n,3,A.per)}if(c===6)ramPack(n,2);if(c%4===2)formPulse(n,bigN,A);if(c===11)formSweep(n,bigN,0,0);if(c===13)formSweep(n,bigN,0,1);if(c===14)formLunge(n,2+z,A.per)}
+      else if(ph===3){if(lb===0){arcSpiral(n,2,.7,400*A.per,A.per/1.4)}const c=lb%8;if(c===0)formSweep(n,bigN,0,Math.floor(lb/8)%2);if(c===4){formRing(n,bigN,A.per);fleaRing(n,3,A.per)}if(c%4===2)formPulse(n,bigN,A);if(c===3)formLunge(n,2+z,A.per);if(lb%24===5)ramPack(n,1)}
+      return}
+    if(z>=2){
+      if(ph===1){const c=lb%12;if(c===0){formRing(n,bigN,A.per);fleaRing(n,2,A.per)}if(c===3||c===10)formLunge(n,2+z,A.per);if(c===6)formPulse(n,bigN,A);if(c===5)ramPack(n,1);if(c===8)formLunge(n,2,A.per)}
+      else if(ph===2){if(lb===0){rainbowNear(6,10);spawnBoss(n,'beetle');arcSpiral(n,2,.7,400*A.per,A.per/1.6)/* the dance starts early here, and the rhino beetle ploughs through it */}const c=lb%16;if(c===0||c===8){formRing(n,bigN,A.per);fleaRing(n,3,A.per)}if(c%4===3)formLunge(n,3,A.per);if(c%4===2)formPulse(n,bigN,A);if(c===6)ramPack(n,2)}
+      else if(ph===3){if(lb===0)arcSpiral(n,2,-.8,400*A.per,A.per/1.4);/* a second dance turning the other way */const c=lb%8;if(c===0){formRing(n,bigN,A.per);fleaRing(n,3,A.per)}if(c%4===2)formPulse(n,bigN,A);if(c===3||c===7)formLunge(n,3+z,A.per);if(lb%24===5)ramPack(n,1)}
+      return}
     if(ph===1){const c=lb%12;if(c===0){formRing(n,bigN,A.per);fleaRing(n,2,A.per)}if(c===5)ramPack(n,1);if(c===3||c===9)formPulse(n,bigN,A);if(c===6)formOrbit(n,bigN);if(c===10)formSweep(n,bigN,1.1,lb%24===10?1:0)}
-    else if(ph===2){if(lb===0){rainbowNear(6,10);if(n.rampZ===2)spawnBoss(n,'beetle')/* the rhino beetle: third nest only, after the flood and the first wave */}/* halfway through the waves: a rainbow bug (a full heal) to chase */const c=lb%16;if(c===0||c===8){formRing(n,bigN,A.per);fleaRing(n,3,A.per)}if(c===6)ramPack(n,2);if(c===4)arcSpiral(n,3,.9*(lb%32<16?1:-1),6*A.per,A.per/2.5);if(c%4===2)formPulse(n,bigN,A);if(c===12||c===14)formLunge(n,2+z,A.per);if(z>=1&&c===11)formSweep(n,bigN,0,Math.floor(lb/16)%2)}
+    else if(ph===2){if(lb===0)rainbowNear(6,10);/* halfway through the waves: a rainbow bug (a full heal) to chase */const c=lb%16;if(c===0||c===8){formRing(n,bigN,A.per);fleaRing(n,3,A.per)}if(c===6)ramPack(n,2);if(c===4)arcSpiral(n,3,.9*(lb%32<16?1:-1),6*A.per,A.per/2.5);if(c%4===2)formPulse(n,bigN,A);if(c===12||c===14)formLunge(n,2+z,A.per);if(z>=1&&c===11)formSweep(n,bigN,0,Math.floor(lb/16)%2)}
     else if(ph===3){if(lb===0){arcSpiral(n,2,.7,400*A.per,A.per/1.4)}const c=lb%8;if(c===0){formRing(n,bigN,A.per);fleaRing(n,3,A.per)}if(c%4===2)formPulse(n,bigN,A);if(c===3)formLunge(n,2+z,A.per);if(lb%24===5)ramPack(n,1)}
     return}
   if(ph===0){if(lb>0&&lb%6===0)for(let q=0;q<2+z;q++)spawnPack(n,Math.max(3,Math.round(5*wk)))}
