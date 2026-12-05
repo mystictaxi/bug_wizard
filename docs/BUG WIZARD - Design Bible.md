@@ -35,7 +35,7 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 - **Spill rule:** a sprite wider than its body (flame tongues) is hidden only by what stands in front of its body: a wall run across its column or a flight's masonry it is behind. Its tongues beside a pier or a flight's edge stay in front.
 - **Flame on a wall:** the stream splashes against the face it hits, spreading and climbing it.
 - **Furniture:** old, worn and muted, fitting the palette; nothing overly bright.
-- **Fire:** pixel-art flame sprites, the same style for the flamethrower and anything burning.
+- **Fire:** pixel-art flame sprites, the same style for the flamethrower and anything burning. Smoke is a cool grey (`ASH_SC`, the flame's `sc`), never brown, so it reads on the blue floor and against the brown nests (Dec 5).
 - **Exterminator:** medieval protective suit, mask, tank on the back, flamethrower; animated like ALttP Link.
 
 **Projection (every prop, every builder)**
