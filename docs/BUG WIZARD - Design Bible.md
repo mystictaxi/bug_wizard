@@ -135,7 +135,10 @@ The seed stays until you beat or abandon the level.
 - The cart and the nest doors' rubble are switched off (`NOCART`, `CHOKES_ON=0`); the cart notes below are parked, not deleted. You camp by the entrance (the old supply station: crates, lamp, bedroll), which refills fuel, armor and bombs when you stand at it.
 - Death anywhere in the castle wakes you by your bedroll at the camp. Your pack lies where you fell: go back for it. A nest you died to heals fully and goes quiet.
 - Streak upgrades from a nest fight stay with you between fights, through every nest, until you die; death takes them all. The kill streak itself still resets after each fight, so each fight can offer more.
-- Open: with no cart there's no shop; whether armor upgrades or a shop come back at all is undecided.
+- **Upgrades (Dec 5):** no shop and no permanent upgrades; every upgrade is a pickup and every one stacks (up to 5 levels each). Two offers a nest fight (streak levels 3 and 7), three orbs, take one. The run builds toward an absurd exterminator, and all of it is fragile.
+  - Fork: n+1 streams fanned out. Back jet: n jets fanned behind. Ember ring: 2+n embers, wider. Flame wave: faster and further each level. Fire trail: lasts longer, burns harder. Long stream: +.45 tiles of reach a level. Armor plate: +1 armor (max and current) a level.
+  - The HUD lists what you carry, with levels, so you always see what's at stake.
+  - Death drops every upgrade in a pack where you fell (plates come off); walk over it to get them all back. Die again before you do and that pack is gone for good. Bug parts and salvage are gone (no drops, no counter).
 
 **The cart (mobile camp, parked)**
 
