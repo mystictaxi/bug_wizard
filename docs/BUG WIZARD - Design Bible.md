@@ -541,6 +541,15 @@ From a Dec 1 audit: two bot runs (seeds 5 and 11) cleared all four wings in 9–
 - [x] Boss arena traps: chandelier pin, barrel lines, fire walls
 - [ ] Grim level-clear moment (silence, lingering presence, tally)
 
+**Exploration between fights (Dec 5)**
+
+Searching the castle between nest fights should pay: in power for the next fight, in lasting changes to the castle, in knowledge, and in dread.
+
+- [ ] **Hidden upgrade orbs:** one or two a run lie outside the nest fights, behind something you have to deal with: a webbed door (burn it, or tear it by hand), a cracked wall section (bomb it open) or a barricade (burn through). Each is one level of a streak upgrade, the same pool as the fight offers. Death takes it like any other upgrade. A careful search means you start the next nest a level up.
+- [ ] **Lighting the castle:** a cold fireplace, sconce or brazier can be lit with your flame. It stays lit for good, and no strays spawn in its light (they skirt it too). Over a run you carve out lit paths, and the walk back from a cocoon room after a death gets safer. Lit sources take the same light model as today's fires. No banner and no sound of reward: just a fire that's burning now.
+- [ ] **Specimens:** a pinned big bug, a jar or a dissected carcass in a study, larder or sacristy. Look at it (stand beside it a moment) and that bug goes in the bestiary, and that species takes more damage from you for good (about +15%). It's kept between runs, like the bestiary. One per big species per level, never in a nest room.
+- [ ] **Dread beats:** unrewarded moments between fights, rare and never repeated in a run. Something huge drags itself behind a wall (the plaster bulges, dust falls). You glimpse the centipede through a grate or under a door. Every candle in a room gutters at once. Scratching follows you down a hall and stops when you stop. No text and no pickup: they exist only to sell "dread before action".
+
 **Later**
 
 - [ ] Rooms with a payoff and a cost (fuel caches, survivors, tougher nests)
