@@ -2497,7 +2497,8 @@ const LINES={webbed:['Get it off me…','*muffled screaming*','It\'s still here�
   hide:['…hello? Is someone there?','*whimpering*','Please go away… please…'],saved:['I\'m out! Thank you!','Bless you, exterminator!']};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function say(f,kind){f.say=pick(LINES[kind]);f.sayT=2.6;sfx(kind==='scared'?'scream':'voice')}
-function placeFolk(){folk=[];if(BOSSM)return;if(L1M){const wings=shuffle(['kitchen','guard','household','chapel']).slice(0,3);
+const FOLK_ON=0;/* survivors off for now (Dec 5) */
+function placeFolk(){folk=[];if(BOSSM||!FOLK_ON)return;if(L1M){const wings=shuffle(['kitchen','guard','household','chapel']).slice(0,3);
    for(const wg of wings){const rs=L1R.filter(r=>r.wing===wg&&(r.role==='search'||r.role==='payoff')&&!nests.some(n=>n.cells&&n.cells.includes(r.i)));if(!rs.length)continue;
      for(let tr=0;tr<200;tr++){const r=rs[Math.floor(Math.random()*rs.length)],[rx,ry,rw,rh]=r.rects[Math.floor(Math.random()*r.rects.length)],x=rx+1+Math.floor(Math.random()*Math.max(1,rw-2)),y=ry+1+Math.floor(Math.random()*Math.max(1,rh-2));
        let ok=!isSolid(x,y)&&!lvl[x+y*W];for(const d of[1,-1,W,-W])if(solid[x+y*W+d])ok=false;if(!ok||nests.some(q=>Math.hypot(q.fx-x,q.fy-y)<5))continue;
