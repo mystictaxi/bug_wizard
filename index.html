@@ -2477,7 +2477,7 @@ function smash(x,y){const k=x+y*W,v=solid[k];if(v!==2&&v!==3)return;solid[k]=0;i
 const KS={n:0,t:9,L:0,top:0,mods:new Map(),offer:0,fb:[],wv:[],tr:[],flare:0},STK_STEP=12,STK_MAX=9,STK_GRACE=2.5;
 const MODS={fork:['Fork','#e0873a'],back:['Back jet','#c8452c'],orbit:['Ember ring','#d6b04a'],wave:['Flame wave','#6a9ad0'],trail:['Fire trail','#a058c0'],reach:['Long stream','#e8d070'],plate:['Armor plate','#9aa6b8']};/* every one stacks (design bible: Upgrades): take it again for the next level, up to MOD_MAX */const MOD_MAX=5;/* spree bonus pickups: small top-ups, not upgrades */const BONUS={hp:['Health','#d84a4a'],ar:['Armor','#9aa6b8'],bomb:['Bomb','#e09a40']},ORB=k=>MODS[k]||BONUS[k];/* name (for the HUD), orb colour */
 const stkAt=L=>STK_STEP*L*(L+1)/2,stkL=n=>{let L=0;while(L<STK_MAX&&n>=stkAt(L+1))L++;return L};/* step L needs 12+24+…+12L kills in a row: 12, 36, 72 … 540 */
-/* an upgrade offer at these streak levels: two a fight, so the build grows over the run */const STK_OFFER=[3,7];
+/* an upgrade offer at these streak levels: two a fight, so the build grows over the run. Later nests swarm thicker and build the streak faster, so their offers sit higher (nest 1, 2, 3) */const STK_OFFERS=[[3,7],[4,8],[5,9]],STK_OFFER_N=()=>STK_OFFERS[Math.min(STK_OFFERS.length-1,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length)];
 const MOD=k=>KS.mods.get(k)||0,stkR=()=>KS.L*.25+MOD('reach')*.45,EMBER_R=1.55,emberPos=()=>{const n=Math.min(7,2+MOD('orbit')),r=EMBER_R+.15*(MOD('orbit')-1);return[...Array(n)].map((_,i)=>{const a=(KS.oa||0)+i*6.283/n;return[P.x+Math.cos(a)*r,P.y+Math.sin(a)*r*.9]})};
 /* take one level of an upgrade (an armor plate adds a plate at once) */function modGive(k,n=1){for(let q=0;q<n;q++){if(MOD(k)>=MOD_MAX)return;KS.mods.set(k,MOD(k)+1);if(k==='plate'){P.amax+=1;P.armor=Math.min(P.amax,P.armor+1)}}}
 /* death takes them all (plates come off) */function modStrip(){const p=MOD('plate');if(p){P.amax-=p;P.armor=Math.min(P.armor,P.amax)}KS.mods.clear()}
@@ -2501,7 +2501,7 @@ function spreeHud(hy){/* total kills since you last died, small, under the job l
 function stkTick(dt){spreeTick(dt);if(!stkFight()){/* between fights the streak drops but the upgrades stay till you die (cartDeath clears them) */if(KS.top||KS.n){KS.n=0;KS.L=0;KS.top=0;KS.pend=0;if(drops)for(const d of drops)if(d.kind==='mod'&&!d.bonus&&!d.cache)d.life=0}if(KS.mods.size)modTick(dt);return}
   KS.t+=dt;if(KS.t>STK_GRACE)KS.n=Math.max(0,KS.n-dt*STK_STEP*Math.max(1,KS.L)/1.5);/* a lull drops about a step every 1.5 s */KS.flare=Math.max(0,KS.flare-dt);
   const L=stkL(KS.n);if(L>KS.L){KS.flare=.5;sfx('fuel')}KS.L=L;
-  if(L>KS.top){for(let q=KS.top+1;q<=L;q++)if(STK_OFFER.includes(q))KS.pend=(KS.pend||0)+1;KS.top=L}if(KS.pend>0&&!drops.some(d=>d.kind==='mod'&&!d.bonus&&!d.cache)){KS.pend--;stkOffer()}/* one offer at a time: the next waits till you take one */
+  if(L>KS.top){const OF=STK_OFFER_N();for(let q=KS.top+1;q<=L;q++)if(OF.includes(q))KS.pend=(KS.pend||0)+1;KS.top=L}if(KS.pend>0&&!drops.some(d=>d.kind==='mod'&&!d.bonus&&!d.cache)){KS.pend--;stkOffer()}/* one offer at a time: the next waits till you take one */
   modTick(dt)}
 // the active mods. Ember ring: three embers circle you and burn the bugs they touch (quiet: no blasts, no shake). Flame wave: every 3.5 s a ring of fire rolls out from you and throws bugs back. Fire trail: you leave burning ground behind you (it doesn't hurt you).
 function modTick(dt){
