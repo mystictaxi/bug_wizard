@@ -400,7 +400,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(nb&&nd<.7&&!ahead){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
   // pickups nearby: none past the carry limit; on the way somewhere with the cart, only what's right by us
   {const cartRun=CM()&&cartOK()&&(st.park&&st.parkDone!==st.park||E.t-(st.escCartT??-9)<2),full=CM()&&E.carryN()>=CARRYL;
-   let best=null,bd=cartRun?3:O.pickR??14;const take=d=>(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
+   let best=null,bd=cartRun?3:O.pickR??14;const take=d=>d.cache&&!sealOpen(d)?false:(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
     for(const d of E.drops){if(!take(d)||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
     if(best){st.mode='pickup';return want(goTo(best.x,best.y,.3))}}
   // survivors: pick them up, walk them home before the next zone
@@ -421,6 +421,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       if(b){if(st.mode!=='farm')log(`after the bust: earning it back on strays (have ${have}c ${haveS}s, ${nb} needs ${i.c}c ${i.s}s)`);st.mode='farm';
         if(bd<fr*.8&&E.losClear(P.x,P.y,b.x,b.y)){P.aim=Math.atan2(b.y-P.y,b.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want(bd<1.2?steer(P.x-b.x,P.y-b.y):[0,0])}return want(goTo(b.x,b.y,fr*.6))}}}
   if(CM()){const v=cartBetween();if(v)return want(v)}
+  // between fights: light cold wall torches near the way, open hidden rooms (burn the web, bomb the rubble) and take their orb
+  {const v=explore();if(v)return want(v)}
   // top up before waking the next zone
   if(P.fuel<55||P.armor<P.amax*.4||E.charges<1){st.mode='topup';if(!st.retreat){st.retreat=true;st.supT=null;log(`between zones: refill (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, bombs ${E.charges})`)}const sx=supXY();return want(goTo(sx[0],sx[1],CM()?.3:.6))}
   // a crack gone quiet after a swarm death: walk back up to it and it wakes again (the stash it holds comes back with the clear)
@@ -434,5 +436,28 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(st.commit&&!st.commit.cv.gone&&E.t<st.commit.until&&!st.commit.cv.tiles.some(k=>E.fburn[k]>0))best=st.commit.cv;else if(st.commit&&E.t>=st.commit.until){st.commit.cv.tried=E.t;st.commit=null}
     if(best)return want(bombCover(best))}
   st.mode='idle';return want([0,0])};
+function sealOpen(o){const s=o.seal;if(!s)return true;return s.kind==='web'?!s.ks.some(k=>E.webWall&&E.webWall[k]&&E.webT[k]>.05):!s.ks.some(k=>E.solid[k])}
+// the side of a seal away from its orb, two tiles out, that we can walk to; null if none
+function sealStand(o){const W=E.W,ks=o.seal.ks,k=ks[Math.floor(ks.length/2)],cx=k%W,cy=(k/W)|0;let best=null,bd=-1;
+  for(const[a,b]of[[0,2],[0,-2],[2,0],[-2,0]]){const x=cx+a,y=cy+b;if(E.isSolid(x,y)||!reach(x+.5,y+.5))continue;const d=D(x+.5,y+.5,o.x,o.y);if(d>bd){bd=d;best=[x+.5,y+.5,cx+.5,cy+.5]}}return best}
+function pathLen(x,y){reach(x,y);return st.pf[Math.floor(x)+Math.floor(y)*E.W]}
+function explore(){const P=E.P,tg=st.exTry||(st.exTry=new Map()),give=(key,what)=>{const g=tg.get(key);if(!g){tg.set(key,{t0:E.t,off:0,last:E.t});return false}if(g.off>E.t)return true;if(E.t-g.last>3)g.t0=E.t;g.last=E.t;if(E.t-g.t0>(what==='a wall torch'?20:60)){g.off=E.t+90;g.t0=E.t+90;log(`gave up on ${what} ${key}`);return true}return false};
+  // a torch seen lit
+  if(E.scons){st.litN=st.litN??-1;const n=E.scons().filter(s=>s.lit).length;if(st.litN>=0&&n>st.litN)log(`lit a wall torch (${n} lit)`);st.litN=n}
+  // a hidden orb seen taken
+  st.cSeen=st.cSeen||new Set();for(const d of st.cSeen)if(d.life<=0||!E.drops.includes(d)){st.cSeen.delete(d);log(`took a hidden orb (${d.mod}), mods ${[...E.KS.mods].map(([k,n])=>k+n).join('+')}`)}for(const d of E.drops)if(d.cache&&d.life>0)st.cSeen.add(d);
+  // hidden rooms
+  for(const o of E.drops){if(!o.cache||o.life<=0||sealOpen(o))continue;const sp=sealStand(o);if(!sp||pathLen(sp[0],sp[1])>(O.cacheR??160))continue;const key='c'+o.grp;
+    if(o.seal.kind==='rubble'&&E.charges<1){if(!st.noBombLog){st.noBombLog=1;log('hidden room behind rubble: no bombs')}continue}
+    if(give(key,'a hidden room'))continue;if(st.mode!=='cache')log(`opening a hidden room (${o.seal.kind})`);st.mode='cache';
+    const d=D(sp[0],sp[1],P.x,P.y);if(d>.5)return goTo(sp[0],sp[1],.35);
+    P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;
+    if(o.seal.kind==='web'){E.setBurn(true);return[0,0]}
+    if(!E.bombs.length&&E.t-st.bombT>1.5){E.dropBomb();st.bombT=E.t}return[0,0]}
+  // cold wall torches close to hand
+  if(E.scons){let best=null,bd=O.torchR??18;for(const s of E.scons()){if(s.lit)continue;let fy=s.y+1;while(fy<s.y+4&&E.isSolid(s.x,fy))fy++;const x=s.x+.5,y=fy+2.2;/* two tiles clear of the wall face, or of a heap below it */if(E.isSolid(Math.floor(x),Math.floor(y))||!reach(x,y))continue;const l=pathLen(x,y);if(l<bd&&!(tg.get('t'+s.x+','+s.y)?.off>E.t)){bd=l;best=[s,x,y]}}
+    if(best){const[s,x,y]=best;if(give('t'+s.x+','+s.y,'a wall torch'))return null;if(st.mode!=='torch')st.torchLog=s;st.mode='torch';if(D(x,y,P.x,P.y)>.4)return goTo(x,y,.3);
+      P.aim=Math.atan2(s.y+.5-P.y,x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}}
+  return null}
 window.BOTDBG={st,parkFor,cartBetween,pushTo,wantShop,nextBuy};
 window.BOTSTAT=()=>{const P=E.P;return{ks:E.KS?`${Math.floor(E.KS.n)}/L${E.KS.L}/top${E.KS.top}/${[...E.KS.mods].map(([k,n])=>k+n).join('+')}`:'',t:+E.t.toFixed(0),st:E.state,cl:E.cleared,of:E.nests.length,hp:+P.hp.toFixed(1),ar:+P.armor.toFixed(1),fu:+P.fuel.toFixed(0),bombs:E.charges,sip:E.sipN,lvl:P.flame,mode:st.mode,bugs:E.mites.length,act:E.nests.filter(n=>n.state==='active').length,pts:E.score,saved:E.folk.filter(f=>f.state==='saved').length,...(CM()?{cart:E.CART.state,cx:+E.CART.x.toFixed(0),cy:+E.CART.y.toFixed(0),bank:E.CART.bank.c+'/'+E.CART.bank.s,carry:E.P.carry.c+'/'+E.P.carry.s,up:Object.entries(E.UP).filter(e=>e[1]).map(e=>e[0]+(e[1]>1?e[1]:'')).join(','),mp:E.P.maskParts||0,key:!!E.P.key,deaths:E.P.deaths||0,loot:JSON.stringify(E.ev('LOOTT')),sp:E.nests.map(n=>n.spawnN||0).join('/')}:{})}}})()
