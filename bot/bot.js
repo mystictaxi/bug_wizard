@@ -400,7 +400,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(nb&&nd<.7&&!ahead){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
   // pickups nearby: none past the carry limit; on the way somewhere with the cart, only what's right by us
   {const cartRun=CM()&&cartOK()&&(st.park&&st.parkDone!==st.park||E.t-(st.escCartT??-9)<2),full=CM()&&E.carryN()>=CARRYL;
-   let best=null,bd=cartRun?3:O.pickR??14;const take=d=>d.cache&&(d.hid||!sealOpen(d))?false:(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
+   let best=null,bd=cartRun?3:O.pickR??14;const take=d=>d.hid||d.cache&&!sealOpen(d)?false:(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
     for(const d of E.drops){if(!take(d)||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
     if(best){st.mode='pickup';return want(goTo(best.x,best.y,.3))}}
   // survivors: pick them up, walk them home before the next zone
@@ -445,14 +445,14 @@ function explore(){const P=E.P,tg=st.exTry||(st.exTry=new Map()),give=(key,what)
   // a torch seen lit
   if(E.scons){st.litN=st.litN??-1;const n=E.scons().filter(s=>s.lit).length;if(st.litN>=0&&n>st.litN)log(`lit a wall torch (${n} lit)`);st.litN=n}
   // a hidden orb seen taken
-  st.cSeen=st.cSeen||new Set();for(const d of st.cSeen)if(d.life<=0||!E.drops.includes(d)){st.cSeen.delete(d);log(`took a hidden orb (${d.mod}), mods ${[...E.KS.mods].map(([k,n])=>k+n).join('+')}`)}for(const d of E.drops)if(d.cache&&d.life>0)st.cSeen.add(d);
+  st.cSeen=st.cSeen||new Set();for(const d of st.cSeen)if(d.kind!=='mod'){st.cSeen.delete(d);log('a hidden upgrade turned out to be bombs')}else if(d.none){st.cSeen.delete(d);log('a hidden upgrade turned out to be nothing')}else if(d.life<=0||!E.drops.includes(d)){st.cSeen.delete(d);log(`took a hidden orb (${d.mod}), mods ${[...E.KS.mods].map(([k,n])=>k+n).join('+')}`)}for(const d of E.drops)if(d.cache&&d.life>0)st.cSeen.add(d);
   // hidden rooms: burn the web over the door, then the piece of furniture the orb is hidden in
-  for(const o of E.drops){if(!o.cache||o.life<=0)continue;const key='c'+o.grp;
+  for(const o of E.drops){if(o.life<=0||!(o.cache||o.hid&&o.kind==='bombs'&&E.charges<(E.MAXB||8)-2))continue;const key=o.cache?'c'+o.grp:'b'+Math.round(o.x)+','+Math.round(o.y),far=o.cache?(O.cacheR??160):40;
     if(!sealOpen(o)){const sp=sealStand(o);if(!sp||pathLen(sp[0],sp[1])>(O.cacheR??160))continue;if(give(key,'a hidden room'))continue;if(st.mode!=='cache')log('opening a hidden room (web)');st.mode='cache';
       if(D(sp[0],sp[1],P.x,P.y)>.5)return goTo(sp[0],sp[1],.35);P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}
     if(o.hid&&o.hid.some(k=>E.solid[k])){if(o.hid.some(k=>E.fburn[k]>0))continue;/* already alight: wait for it */
       let sp=null,sd=1e9;for(const k of o.hid){const x=k%E.W,y=(k/E.W)|0;for(const[a,c]of[[0,2],[0,-2],[2,0],[-2,0],[0,3],[3,0],[-3,0],[0,-3]]){const nx=x+a,ny=y+c;if(E.isSolid(nx,ny)||!reach(nx+.5,ny+.5))continue;const l=pathLen(nx+.5,ny+.5);if(l<sd){sd=l;sp=[nx+.5,ny+.5,x+.5,y+.5]}}}
-      if(!sp||sd>(O.cacheR??160))continue;if(give(key+'f','a hidden orb\'s hiding place'))continue;if(st.mode!=='cache-burn')log('burning the furniture a hidden orb is in');st.mode='cache-burn';
+      if(!sp||sd>far)continue;if(give(key+'f',o.cache?'a hidden orb\'s hiding place':'hidden bombs'))continue;if(st.mode!=='cache-burn')log(o.cache?'burning the furniture a hidden orb is in':'burning the furniture bombs are in');st.mode='cache-burn';
       if(D(sp[0],sp[1],P.x,P.y)>.5)return goTo(sp[0],sp[1],.35);P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}}
   // cold wall torches close to hand
   if(E.scons){let best=null,bd=O.torchR??18;for(const s of E.scons()){if(s.lit)continue;let fy=s.y+1;while(fy<s.y+4&&E.isSolid(s.x,fy))fy++;const x=s.x+.5,y=fy+2.2;/* two tiles clear of the wall face, or of a heap below it */if(E.isSolid(Math.floor(x),Math.floor(y))||!reach(x,y))continue;const l=pathLen(x,y);if(l<bd&&!(tg.get('t'+s.x+','+s.y)?.off>E.t)){bd=l;best=[s,x,y]}}
