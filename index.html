@@ -2671,78 +2671,228 @@ function dogTick(dt){const D=DOG;D.show=DOGON();if(!D.show||STUDIO)return;if(!D.
 // Projection rule (1:1 oblique: a px of depth is a px up the screen, tops at real depth), so side on its far legs stand higher than its near ones and the
 // top of its back shows, and seen from in front or behind its body runs back up the screen. Eight facings, like Joryn. Each pose/facing is built once and cached.
 // Massive and shaggy: a heavy ruff, broad head, drop ears (a little cream), feathered legs, a long low plume tail hooked up at the tip. Muted old off-white.
-// Placeholder art, easy to swap: DOGC (palette) and dogModel (the parts).
+// The art: DOGC (palette) and the hand-drawn maps DOGV/DOGP.
 const DOGC={L:'#cdc7b8',W:'#b1ab9c',S:'#8c8678',D:'#615c52',E:'#b0a286',e:'#867a62',K:'#15110e',H:'#26282e',h:'#43464f',G:'#86c4d6',I:'#363842',i:'#5c5e6a',M:'#6e6448',P:'#4e5a72',p:'#76829c',R:'#5a2014'};
 const DOGGLOW={G:'134,196,214',O:'255,140,60',R:'170,50,24',P:'150,175,215',Y:'255,210,90'};
-const dogHash=(a,b,c)=>{let h=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)+Math.imul(c|0,1274126177)|0;h=Math.imul(h^(h>>>13),1103515245);return((h^(h>>>16))>>>0)/4294967295};
 // the parts, in the dog's own space: f forward, s to its left, z up (art px). pose: stand/walk/run/bite/sit/lie; fr: walk frame 0..3; ups: its upgrades
-function dogModel(pose,fr,U){const P=[],ell=(cf,cs,cz,a,b,c,m,o)=>P.push({k:'e',cf,cs,cz,a,b,c,m,fur:o&&o.fur||0,top:o&&o.top}),cap=(f0,s0,z0,f1,s1,z1,r,m,o)=>P.push({k:'c',f0,s0,z0,f1,s1,z1,r,m,fur:o&&o.fur||0});
-  const lie=pose==='lie',sit=pose==='sit',mv=pose==='walk'||pose==='run',amp=pose==='run'?.55:.32,ph=fr*Math.PI/2,bob=mv&&(fr&1)?.5:0,bite=pose==='bite'?1:0;
-  const dz=lie?-4.2:0,tilt=sit?.38:0;/* sitting, the body pitches up about the forelegs (rump down) */
-  const B=(f,z)=>{if(!tilt)return[f,z+dz+bob];const pf=4,pz=6,c=Math.cos(tilt),s=Math.sin(tilt),df=f-pf,dzz=z-pz;return[pf+df*c-dzz*s,pz+df*s+dzz*c]};
-  const E=(cf,cs,cz,a,b,c,m,o)=>{const[f,z]=B(cf,cz);ell(f,cs,z,a,b,c,m,o)};
-  // body: a deep, long barrel under a thick coat; belly fringe; the ruff (mane) over chest and shoulders
-  E(-.6,0,8.7,7,3.2,2.8,'W',{fur:.15});E(5.2,0,10.2,3.4,3.9,3.6,'W',{fur:.25});E(-1,0,6.3,5.2,2.4,.9,'W',{fur:.35});
-  // head: broad skull, short muzzle, black nose, dark eyes, drop ears hanging flat at the sides
-  const hf=9.2+bite*.8,hz=13.2-bite*.8-(lie?1:0);E(hf,0,hz,3,2.8,2.8,'W',{fur:.1});E(hf+2.7,0,hz-1.1,1.8,1.3,1.1,'W');E(hf+4.3,0,hz-.6,.7,.9,.7,'K');
-  for(const sd of[-1,1]){E(hf+2.4,sd*1.2,hz+.5,.55,.5,.55,'K');E(hf-.3,sd*2.8,hz-.8,1.4,.6,2.2,'E',{fur:.05})}
-  if(bite)E(hf+2.5,0,hz-2.1,1.2,.9,.4,'K');/* face anchors: the sprite stamps crisp eyes, nose and mouth here (voxels blur at this size) */{const[af,az]=[hf,hz];for(const sd of[-1,1])P.push({k:'a',n:'eye',f:af+1.3,s:sd*1.2,z:az+.9});P.push({k:'a',n:'nose',f:af+4.6,s:0,z:az-.5},{k:'a',n:'mouth',f:af+4,s:0,z:az-1.7},{k:'a',n:'head',f:af,s:0,z:az})}/* jaws open on the bite */
-  // legs: heavy columns, feathered at the back of the hind legs; a diagonal gait. Sitting, the hind legs fold under; lying, the forelegs stretch out in front
-  const leg=(f,s,hind,sw)=>{if(lie){if(hind){ell(f+.5,s*1.15,1.4+0,2.4,1.3,1.4,'W',{fur:.15})}else cap(f+.5,s*.9,.9,f+4.2,s*.9,.8,1.05,'W');return}
-    if(sit&&hind){ell(f+1.2,s*1.3,1.6,2.6,1.4,1.6,'W',{fur:.15});cap(f+2.4,s*1.1,.6,f+3.6,s*1.1,.6,.9,'W');return}
-    const a=mv?Math.sin(ph+sw)*amp:0,[hf0,hz0]=B(f,6.2),L=hz0-.6,ff=hf0+Math.sin(a)*L,fz=hz0-Math.cos(a)*L;cap(hf0,s,hz0,ff,s,Math.max(.6,fz),hind?1.2:1.05,'W',{fur:hind?.12:.05});if(hind)E(f-.3,s*1.05,6,2,1.35,2.4,'W',{fur:.2});cap(ff,s,Math.max(.5,fz)-.1,ff+.9,s,Math.max(.5,fz)-.1,.75,'W')};
-  leg(4.4,1.75,0,0);leg(4.4,-1.75,0,Math.PI);leg(-5.2,1.75,1,Math.PI);leg(-5.2,-1.75,1,0);
-  // tail: a long plume hanging low to the hocks, hooked up at the tip (carried up a little on the move)
-  {const up=mv?1.2:0,pts=lie?[[-7.8,6],[-9.5,4],[-11,2.5],[-12.4,1.6],[-13.4,1.6]]:sit?[[-7,4],[-8.3,2.5],[-9.6,1.4],[-10.8,1.2],[-11.6,1.8]]:[[-7.4,9.4],[-8.8,7.6+up],[-9.8,5.6+up],[-10.2,3.8+up],[-10,2.6+up],[-9.2,2.4+up],[-8.6,3+up]];
-   for(let q=0;q<pts.length-1;q++){const[a0,b0]=lie||sit?[pts[q][0],pts[q][1]]:B(pts[q][0],pts[q][1]),[a1,b1]=lie||sit?[pts[q+1][0],pts[q+1][1]]:B(pts[q+1][0],pts[q+1][1]);cap(a0,0,b0,a1,0,b1,q<2?1.2:1.4,'W',{fur:.3})}}
-  // the harness: a dark service saddle and straps with a pale blue core; each upgrade shows on it
-  const top=(f,s)=>{const[a,b]=B(f,8),k=1-((f+.6)/7.2)**2-(s/3.4)**2;return b+3.2*Math.sqrt(Math.max(0,k))+.4},SW=U('wide')?3.6:3;
-  for(let f=-2.5;f<=2.5;f+=.5)for(let s=-SW;s<=SW;s+=.5){const[a]=B(f,8);P.push({k:'v',f:a,s,z:top(f,s),m:Math.abs(f)>2.2||Math.abs(s)>SW-.6?'h':'H'})}
-  for(const[f,s]of[[0,0],[.5,0]]){const[a]=B(f,8);P.push({k:'v',f:a,s,z:top(f,s)+.6,m:'G'})}
-  {const[a,b]=B(3,8);P.push({k:'band',f:a,cz:b,a:7.2,b:3.4,c:3.2,cf:B(-.6,8)[0],w:.7,m:'H'})}/* girth behind the forelegs */
-  {const[a,b]=B(6.4,7.6);P.push({k:'band',f:a,cz:B(5,9.2)[1],a:3.2,b:3.7,c:3.6,cf:B(5,9.2)[0],w:.6,m:'H'})}/* chest strap */
-  if(U('trail')){const[a]=B(-2,8),z=top(-2,0);for(let q=0;q<3;q++)for(const s of[-.5,0,.5])P.push({k:'v',f:a,s,z:z+.5+q*.5,m:q===2?'i':'I'});P.push({k:'v',f:a-.6,s:0,z:z+1.2,m:'O'})}
-  if(U('smoulder')){const[a]=B(-2.6,8);P.push({k:'v',f:a,s:.9,z:top(-2.6,.9)+.5,m:'R'})}
-  if(U('wide'))for(const sd of[-1,1]){const[a,b]=B(0,8);for(let f=-1.5;f<=1.5;f+=.5)for(let z=b+.5;z<=b+2;z+=.5)P.push({k:'v',f:a+f,s:sd*3.9,z,m:'h'})}
-  if(U('shield')){const[a,b]=B(8.3,8.4);for(let s=-1.2;s<=1.2;s+=.4)for(let z=-1;z<=1;z+=.4)P.push({k:'v',f:a,s,z:b+z,m:z>.7?'p':'P'})}
-  if(U('spark')){const[a,b]=B(6.8,11.4);for(let q=0;q<24;q++){const t=q/24*6.283;P.push({k:'v',f:a,s:Math.cos(t)*2.6,z:b+Math.sin(t)*2.2,m:q%6===0?'Y':'H'})}}
-  if(U('howl')){const[a,b]=B(8.6,9.6);P.push({k:'v',f:a,s:0,z:b,m:'M'},{k:'v',f:a+.5,s:0,z:b,m:'M'})}
-  if(U('two')){const[a]=B(-1.6,8);P.push({k:'v',f:a,s:0,z:top(-1.6,0)+.6,m:'G'})}
-  return P}
-// project the model into a sprite: each sample lands on screen at (x, y - z); the nearest (largest y) wins each pixel. Shading is form only (tops lit, the
-// underside and the far side darker, fur speckle); the light model does the rest at draw time
 const DOGSP=new Map();
-// a character sprite, drawn like Joryn (bible: characters keep their own conventions): ALttP-style, height full and ground depth halved, so a dog
-// facing us shows its face over its chest and one going away its back and tail, never a tall column
-const DOGK=.38;
+// the dog is hand-drawn pixel art like Joryn: one map per facing (E, SE, S, NE, N; the west side mirrors), legs drawn on top so they can walk, the
+// harness and its upgrades laid on at each view's anchors. Letters: L lit top, W coat, S shade, D deep shade, E/e cream ears, K eyes and nose, m lips
+// (K and m are drawn after the light so the face always reads). Row 13 of a map is the ground.
+const DOGV={
+ E:{ax:10,m:[
+"..............LLLL....",
+".............LLLLLL...",
+"............EELLLKLL..",
+"............EeLLWWWWK.",
+"...LLLLLLLLLeeWWWWWm..",
+"..LLLLLLLLLLLeWWWS....",
+".LWWWWWWWWWWWWWWWS....",
+"LWWWWWWWWWWWWWWWWS....",
+"LWWWWWWWWWWWWWWWS.....",
+"SWSWWWWWWWWWWWWWS.....",
+"SWSSWSWSSSSSSWSWS.....",
+"SWS...................",
+".SWW..................",
+"..SS.................."],
+  legs:[[5,10,12,0,1,'B'],[15,10,12,0,0,'A'],[3,10,13,1,1,'A'],[13,10,13,1,0,'B']],sw:[1,0],
+  sad:[5,4,6,2],girth:[11,5,9],neck:[14,5],chest:[16,7],tail:[1,9]},
+ SE:{ax:9,m:[
+"............LLLL..",
+"...........LLLLLL.",
+"..........ELKLLKL.",
+"...LLLLLLLEeLLWWWe",
+".LLLLLLLLLEeLWWKKS",
+"LWWWWWWWWWLeWWmmS.",
+"LWWWWWWWWWWWWWWWS.",
+"SWWWWWWWWWWWWWWWS.",
+"SWWWWWWWWWWWWWWS..",
+".SWWWWWWWWWWWWWS..",
+".SSWSWSSWSWSWSS...",
+"SW................",
+"SWW...............",
+".SS..............."],
+  legs:[[6,10,11,0,1,'B'],[14,10,12,0,0,'A'],[3,10,12,1,1,'A'],[11,10,13,1,0,'B']],sw:[1,0],
+  sad:[4,3,5,2],girth:[9,4,9],neck:[12,6],chest:[13,7],tail:[0,8]},
+ S:{ax:7,m:[
+"....LLLLLL....",
+"...LLLLLLLL...",
+"..ELLKLLKLLE..",
+"..EeLLLLLLeE..",
+"..EeLWKKWLeE..",
+".LLeWWmmWWeLL.",
+"LLWWWWWWWWWWLL",
+"LWWWWWWWWWWWWS",
+"SWWWWWWWWWWWWS",
+".SWWWWWWWWWWS.",
+"..SWSWWWWSWS..",
+"..............",
+"..............",
+".............."],
+  legs:[[3,10,13,1,0,'A'],[9,10,13,1,0,'B']],sw:[0,0],
+  sad:null,girth:null,neck:[7,6],chest:[7,8],tail:null},
+ NE:{ax:8,m:[
+"...........LLLL...",
+"..........ELLLLL..",
+".........EeLLLLLWK",
+"........LLeLLLLW..",
+"....LLLLLLLLLLS...",
+"..LLLLLLLLLLLLS...",
+".LLLLLLLLLLLLS....",
+"LWWLLLLLLLLWWS....",
+"LWWWWLLLLLLWWS....",
+"SWWWWWWWWWWWS.....",
+"SWWWWWWWWWWS......",
+".SSWWWSSWWS.......",
+"..................",
+".................."],
+  legs:[[2,10,12,0,1,'B'],[9,9,11,0,0,'A'],[4,10,13,1,1,'A'],[11,9,12,1,0,'B']],sw:[1,-1],
+  sad:[4,5,5,2],girth:[9,4,8],neck:[11,4],chest:null,tail:[2,10],tailFront:1},
+ N:{ax:7,m:[
+"....LLLLLL....",
+"...ELLLLLLE...",
+"...eLLLLLLe...",
+"..LLLLLLLLLL..",
+".LLLLLLLLLLLL.",
+".LLLLLLLLLLLL.",
+".LWLLLLLLLLWL.",
+"LWWLLLLLLLLWWL",
+"SWWWWLLLLWWWWS",
+"SWWWWWLLWWWWWS",
+".SWWWWWWWWWWS.",
+"..SSSWWWWSSS..",
+"..............",
+".............."],
+  legs:[[2,10,13,1,1,'A'],[10,10,13,1,1,'B']],sw:[0,0],
+  sad:[5,4,4,3],girth:null,neck:[7,3],chest:null,tail:[6,9],tailFront:1}};
+// sitting and lying: whole maps (no walking), for the square-on views; the diagonals borrow the nearest
+const DOGP={
+ sitS:{ax:7,m:[
+"..............",
+"....LLLLLL....",
+"...LLLLLLLL...",
+"..ELLKLLKLLE..",
+"..EeLLLLLLeE..",
+"..EeLWKKWLeE..",
+".LLeWWmmWWeLL.",
+"LLWWWWWWWWWWLL",
+"LWWWWWWWWWWWWS",
+"LWSWWWWWWWWSWL",
+"WWSWWWWWWWWSWW",
+"WWSWWSWWSWWSWW",
+"SWSWWSWWSWWSWS",
+".SSLLS..SLLSS."],neck:[7,7],chest:[7,9]},
+ sitE:{ax:9,m:[
+"...........LLLL...",
+"..........LLLLLL..",
+".........EELLLKLL.",
+".........EeLLWWWWK",
+".........eeWWWWWm.",
+"......LLLLeWWWS...",
+"....LLLWWWWWWWS...",
+"...LWWWWWWWWWWS...",
+"..LWWWWWWWWWWS....",
+"..WWWWWWWWWWWS....",
+".LWWWWWWWSWWWS....",
+"SWWWWWWWSWWWS.....",
+"SWWWWWWWSWWWS.....",
+".SSLLSSSSLLSS....."],neck:[11,5],chest:[13,7]},
+ sitN:{ax:7,m:[
+"..............",
+"....LLLLLL....",
+"...ELLLLLLE...",
+"...eLLLLLLe...",
+"..LLLLLLLLLL..",
+".LLLLLLLLLLLL.",
+".LWLLLLLLLLWL.",
+"LWWLLLLLLLLWWL",
+"LWWWWLLLLWWWWL",
+"WWWWWWLLWWWWWW",
+"SWWWWWLLWWWWWS",
+"SWWWWWWWWWWWWS",
+"SSWWWSWWSWWWSS",
+".SSLLSWWSLLSS."],neck:[7,4]},
+ lieE:{ax:10,m:[
+"......................",
+"......................",
+"......................",
+"......................",
+"...............LLLL...",
+"..............LLLLLL..",
+".............EELLLKLL.",
+"....LLLLLLLLLEeLLWWWWK",
+"..LLLLLLLLLLLeeWWWWWm.",
+".LWWWWWWWWWWWWeWWWS...",
+"LWWWWWWWWWWWWWWWWWS...",
+"SWWWWWWWWWWWWWWWLLLLL.",
+"SWSWWWWWWSSWWWSWWWWWWS",
+".SSSSSSSSSSSSSSSSSSSS."],neck:[15,8],chest:[17,10]},
+ lieS:{ax:7,m:[
+"..............",
+"..............",
+"..............",
+"....LLLLLL....",
+"...LLLLLLLL...",
+"..ELLKLLKLLE..",
+"..EeLLLLLLeE..",
+"..EeLWKKWLeE..",
+".LLeWWmmWWeLL.",
+"LLWWWWWWWWWWLL",
+"LWWWWWWWWWWWWS",
+"SWLLLWWWWLLLWS",
+"SWWWWSWWSWWWWS",
+".SSSSSSSSSSSS."],neck:[7,9],chest:[7,11]},
+ lieN:{ax:7,m:[
+"..............",
+"..............",
+"..............",
+"..............",
+"....LLLLLL....",
+"...ELLLLLLE...",
+"..LeLLLLLLeL..",
+".LLLLLLLLLLLL.",
+"LLLLLLLLLLLLLL",
+"LWWLLLLLLLLWWL",
+"SWWWWLLLLWWWWS",
+"SWWWWWLLWWWWWS",
+"SSWWWWWWWWWWSS",
+".SSSSSSSSSSSS."],neck:[7,6]}};
 function dogSprite(d8,pose,fr,U,sig){const key=d8+'|'+pose+'|'+fr+'|'+sig;let sp=DOGSP.get(key);if(sp)return sp;if(DOGSP.size>400)DOGSP.clear();
-  const h=d8*Math.PI/4,ch=Math.cos(h),sh=Math.sin(h),Wd=48,Ht=50,OX=24,OY=38,dep=new Float32Array(Wd*Ht).fill(-1e9),col=new Array(Wd*Ht).fill(null),parts=dogModel(pose,fr,U);
-  const put=(f,s,z,m,nx,ny,nz,fur)=>{s*=1.4;/* a broad, heavy dog under its coat, chunky like Joryn */const x=f*ch+s*sh,y=f*sh-s*ch,X0=Math.floor(x+OX),Y0=Math.floor(y*DOGK-z+OY);if(X0<0||Y0<0||X0>=Wd||Y0>=Ht)return;const k=X0+Y0*Wd;if(y<=dep[k])return;dep[k]=y;
-    let c=m;if(m==='W'||m==='E'){const wx=nx*ch-ny*sh,wy=nx*sh+ny*ch,wyN=nx*sh-(-ny)*ch;/* world normal */const Nx=nx*ch+ny*sh,Ny=nx*sh-ny*ch,n=dogHash(Math.round(f*2),Math.round(s*2),Math.round(z*2));
-      const lit=nz>.72||(nz>.4&&Ny>.3),dark=nz<-.4||Ny<-.6||(fur>0&&nz<-.2),mid=Ny<-.15&&nz<.35||nz<-.1;c=m==='E'?(lit?'E':'e'):lit?(n<.06?'W':'L'):dark?(nz<-.6||n<.15?'D':'S'):mid?(n<.22?'S':'W'):'W'}/* clean white coat: a light top, a soft mid, shadow only underneath */
-    col[k]=c};
-  for(const q of parts){if(q.k==='v'){put(q.f,q.s,q.z,q.m,0,0,1,0);continue}
-    if(q.k==='band'){for(let t=0;t<6.283;t+=.12){const kk=1-((q.f-q.cf)/q.a)**2;if(kk<=0)continue;const r=Math.sqrt(kk);for(let w=-q.w/2;w<=q.w/2;w+=.5)put(q.f+w,Math.cos(t)*q.b*r*1.06,q.cz+Math.sin(t)*q.c*r*1.06,q.m,0,Math.cos(t),Math.sin(t),0)}continue}
-    if(q.k==='e'){const{cf,cs,cz,a,b,c,m,fur}=q,A=a*(1+fur),Bb=b*(1+fur),C=c*(1+fur);for(let f=-A;f<=A;f+=.5)for(let s=-Bb;s<=Bb;s+=.5)for(let z=-C;z<=C;z+=.5){const r2=(f/a)**2+(s/b)**2+(z/c)**2,lim=fur?1+fur*(dogHash(Math.round((f/a)*4),Math.round((s/b)*4),Math.round((z/c)*4))*2-.4):1;if(r2>lim*lim)continue;
-        const nx=f/(a*a),ny=s/(b*b),nz=z/(c*c),nl=Math.hypot(nx,ny,nz)||1;put(cf+f,cs+s,cz+z,m,nx/nl,ny/nl,nz/nl,fur)}continue}
-    if(q.k==='c'){const{f0,s0,z0,f1,s1,z1,r,m,fur}=q,L=Math.hypot(f1-f0,s1-s0,z1-z0),n=Math.max(1,Math.ceil(L/.5));for(let i=0;i<=n;i++){const u=i/n,cf=f0+(f1-f0)*u,cs=s0+(s1-s0)*u,cz=z0+(z1-z0)*u,R=r*(1+fur*.5);for(let f=-R;f<=R;f+=.5)for(let s=-R;s<=R;s+=.5)for(let z=-R;z<=R;z+=.5){const d=Math.hypot(f,s,z);if(d>R*(fur?(.85+dogHash(Math.round(cf*2+f*3),Math.round(s*3),Math.round(cz*2+z*3))*.3):1))continue;put(cf+f,cs+s,cz+z,m,f/(d||1),s/(d||1),z/(d||1),fur)}}}}
-  {/* where a nearer part stands in front of a farther one (the head against the back behind it, a near leg against the far one), the farther surface darkens along the edge, so the parts read apart */const DK={L:'S',W:'S',S:'D',D:'D',E:'e',e:'D'},o=col.slice();for(let k=0;k<Wd*Ht;k++){if(!o[k]||!DK[o[k]])continue;const x=k%Wd;for(const n of[k+Wd,k-1,k+1]){if(n<0||n>=Wd*Ht||(n===k-1&&x===0)||(n===k+1&&x===Wd-1)||!o[n])continue;if(dep[n]-dep[k]>2.5){col[k]=DK[o[k]];break}}}}
-  const FP=new Map();  {/* the face, pixel by pixel like Joryn's: two dark eyes under a soft brow, a black nose, a dark lip line; from the side the near eye and the nose tip */
-   const pj=q=>{const S=q.s*1.4;return[Math.floor(q.f*ch+S*sh+OX),Math.floor((q.f*sh-S*ch)*DOGK-q.z+OY),q.f*sh-S*ch]},at=(x,y,c)=>{if(x<0||y<0||x>=Wd||y>=Ht)return;const k=x+y*Wd;if(col[k]){col[k]=c;FP.set(k,c==='K'||c==='D'?c:null)}},A=parts.filter(q=>q.k==='a');
-   const front=sh>.3,away=sh<-.3,hd=A.find(q=>q.n==='head'),[hx,hy]=pj(hd);
-   if(front&&Math.abs(ch)<.3){/* square on: a clean pale face, cream drop ears framing it, eyes set wide, a broad black nose */const [mx0,my0]=pj(A.find(q=>q.n==='nose'));for(let dy=-3;dy<=my0-hy+1;dy++)for(let dx=-3;dx<=2;dx++)at(hx+dx,hy+dy,dy<0?'L':'W');
-     for(const ex of[hx-4,hx+3]){for(let dy=-2;dy<=3;dy++)at(ex,hy+dy,dy<0?'E':'e');at(ex,hy+4,'D')}at(hx-2,hy,'K');at(hx+1,hy,'K');at(hx-2,hy-1,'S');at(hx+1,hy-1,'S');at(hx-1,my0,'K');at(hx,my0,'K');at(hx-1,my0-1,'D');at(hx,my0-1,'D');at(hx-1,my0+1,'S');at(hx,my0+1,'S');A.length=0}
-   if(!away&&A.length){for(const q of A.filter(q=>q.n==='eye')){const[x,y,d]=pj(q);if(!front&&Math.sign(-q.s*ch)<0&&Math.abs(ch)>.5)continue;at(x,y,'K');at(x,y-1,'S');if(front)at(x+(x<hx?-1:1),y-1,'S')}
-     const[nx,ny]=pj(A.find(q=>q.n==='nose'));if(front){at(nx,ny,'K');at(nx-1,ny,'K');at(nx,ny-1,'D');const[mx,my]=pj(A.find(q=>q.n==='mouth'));at(mx,my,'D');at(mx-1,my,'D')}else{at(nx,ny,'K');at(nx-Math.sign(ch),ny,'K');at(nx-Math.sign(ch)*2,ny+1,'D')}}}
-  const cv=document.createElement('canvas');cv.width=Wd;cv.height=Ht;const g=cv.getContext('2d'),mk=document.createElement('canvas');mk.width=Wd;mk.height=Ht;const gm=mk.getContext('2d');gm.fillStyle='#fff';const glow=[];
-  for(let k=0;k<Wd*Ht;k++){const c=col[k];if(!c)continue;const x=k%Wd,y=(k/Wd)|0;g.fillStyle=DOGC[c]||(c==='O'?'#3a2016':c==='Y'?'#8a7a50':DOGC.G);g.fillRect(x,y,1,1);gm.fillRect(x,y,1,1);if(DOGGLOW[c])glow.push([x-OX,y-OY,DOGGLOW[c]])}
-  const face=[];for(const[k,c]of FP)if(c)face.push([k%Wd-OX,((k/Wd)|0)-OY,c==='K'?'#0e0b0c':'#3a3230']);sp={cv,mk,glow,face,OX,OY,Wd,Ht};DOGSP.set(key,sp);return sp}
+  const VN=['E','SE','S','SE','E','NE','N','NE'][d8],flip=d8>=3&&d8<=5,Wd=32,Ht=26,OX=16,OY=22,col=new Array(Wd*Ht).fill(null);
+  const sit=pose==='sit',lie=pose==='lie',mv=pose==='walk'||pose==='run',amp=pose==='run'?2:1,bite=pose==='bite';
+  let V,PM=null;if(sit||lie){const k=(sit?'sit':'lie')+(lie?(VN==='S'?'S':VN==='N'?'N':'E'):(VN==='E'?'E':VN==='N'||VN==='NE'?'N':'S'));PM=DOGP[k];V=PM}else V=DOGV[VN];
+  const bob=mv&&(fr&1)?1:0,lunge=bite?1:0,dir=V.sw?V.sw:[0,0],x0=OX-V.ax+(lunge*dir[0]),y0=OY-13-bob+(lunge*dir[1]);
+  const at=(x,y,c)=>{const X=x0+x,Y=y0+y;if(X<0||Y<0||X>=Wd||Y>=Ht)return;col[X+Y*Wd]=c},atA=(x,y,c)=>{const X=x0+x,Y=y0+y;if(X<0||Y<0||X>=Wd||Y>=Ht)return;if(col[X+Y*Wd])col[X+Y*Wd]=c};
+  // legs: near legs over the body, far ones behind it and a shade darker; a diagonal gait (A: near fore + far hind, B the others); a lifted foot shows its pad
+  const legs=PM?[]:V.legs,dx=[1,0,-1,0],lift=[0,1,0,0];
+  const leg=(l,front)=>{const[x,top,bot,near,hind,g]=l;if(!!near!==front)return;const ph=mv?(g==='A'?fr:(fr+2)%4):-1,ox=ph<0?0:dx[ph]*amp*dir[0],oy=ph<0?0:dx[ph]*amp*dir[1],up=ph<0?0:lift[ph],b=bot-up+bob+oy;
+    for(let y=top;y<=b;y++){const foot=y===b;at(x+ox,y,near?(foot?'W':'W'):(foot?'S':'S'));at(x+1+ox,y,near?(foot?'S':'S'):'D')}
+    if(hind&&near){at(x-1+ox,top,'W');at(x-1+ox,top+1,'S')}/* the feathered back of the hind leg */if(up&&near)at(x+ox,b,'L')};
+  for(const l of legs)leg(l,false);
+  const M=V.m;for(let y=0;y<M.length;y++)for(let x=0;x<M[y].length;x++){const c=M[y][x];if(c!=='.')at(x,y,c)}
+  for(const l of legs)leg(l,true);
+  // the tail: a long plume hanging to the hocks, hooked at the tip; behind the legs from the side, in front of them from behind
+  if(!PM&&V.tail){const[tx,ty]=V.tail,sw=mv?[0,1,0,-1][fr]:0,pts=V.tailFront?[[0,0],[0,1],[0,2],[sw,3],[sw,4]]:[[0,0],[-1,1],[-1,2],[-1+sw,3],[0+sw,4]];for(const[a,b]of pts){at(tx+a,ty+b,'W');at(tx+a+1,ty+b,'S')}const[la,lb]=pts[4];at(tx+la+(V.tailFront?0:1),ty+lb,'L')}
+  if(bite){const n=M.findIndex(r=>r.includes('m'));if(n>=0){const x=M[n].indexOf('m');at(x,n,'K');at(x,n+1,'m');at(x-1,n+1,'m')}}
+  // the harness: a dark service saddle with a pale core, a girth strap behind the forelegs; each upgrade shows on it
+  if(!PM&&V.sad){const[sx,sy,sw2,sh2]=V.sad,wide=U('wide')?1:0;for(let y=sy;y<sy+sh2;y++)for(let x=sx-wide;x<sx+sw2+wide;x++)atA(x,y,y===sy?'h':'H');at(sx+(sw2>>1),sy,'G');if(U('two'))at(sx+(sw2>>1)-2,sy,'G');
+    if(V.girth){const[gx,g0,g1]=V.girth;for(let y=g0;y<=g1;y++)atA(gx,y,'H')}
+    if(wide){atA(sx-1,sy+sh2,'h');atA(sx+sw2,sy+sh2,'h')}
+    if(U('trail')){const cx=sx+(flip?sw2-1:0);at(cx,sy-1,'I');at(cx+1,sy-1,'I');at(cx,sy-2,'i');at(cx+1,sy-2,'I');at(cx+(dir[0]<0?1:0),sy-3,'O')}
+    if(U('smoulder'))at(sx+sw2-1,sy+1,'R')}
+  if(!PM&&!V.sad&&(U('trail')||U('wide')||U('two')||U('smoulder'))){/* square on: the saddle shows as a line over the shoulders */const[nx,ny]=V.neck;for(let x=-2;x<=2;x++)atA(nx+x,ny+1,'H');if(U('trail'))at(nx+3,ny,'O')}
+  {const[nx,ny]=V.neck;if(U('spark')){const w=VN==='S'||VN==='N'?3:1;for(let x=-w;x<=w;x++)atA(nx+x,ny,(x+w)%2?'Y':'H')}}
+  if(V.chest){const[cx,cy]=V.chest;if(U('shield')){at(cx,cy,'P');at(cx-1,cy,'p');at(cx,cy+1,'P');at(cx-1,cy+1,'P')}if(U('howl'))at(cx,cy+2,'M')}
+  // out to canvases: colour, mask, glow points and the face (drawn after the light)
+  const cv=document.createElement('canvas');cv.width=Wd;cv.height=Ht;const g=cv.getContext('2d'),mk=document.createElement('canvas');mk.width=Wd;mk.height=Ht;const gm=mk.getContext('2d');gm.fillStyle='#fff';const glow=[],face=[];
+  for(let k=0;k<Wd*Ht;k++){const c=col[k];if(!c)continue;let x=k%Wd;const y=(k/Wd)|0;if(flip)x=Wd-1-x;g.fillStyle=DOGC[c]||(c==='O'?'#3a2016':c==='Y'?'#8a7a50':c==='m'?'#3a3230':DOGC.G);g.fillRect(x,y,1,1);gm.fillRect(x,y,1,1);if(DOGGLOW[c])glow.push([x-OX,y-OY,DOGGLOW[c]]);if(c==='K'||c==='m')face.push([x-OX,y-OY,c==='K'?'#0e0b0c':'#3a3230'])}
+  sp={cv,mk,glow,face,OX,OY,Wd,Ht};DOGSP.set(key,sp);return sp}
 // eight facings like Joryn's: a facing holds until the heading is well into the next one
 function dogD8(a){const D=DOG;let d=D.d8??2;if(Math.abs(angW(a-d*Math.PI/4))>Math.PI/8+.12)d=((Math.round(a/(Math.PI/4))%8)+8)%8;D.d8=d;return d}
 function dogCur(){const D=DOG,d8=dogD8(D.ang),pose=D.pose,fr=pose==='walk'||pose==='run'?Math.floor(D.wp*2)%4:0,sig=[...D.ups.keys()].sort().join(',');return dogSprite(d8,pose,fr,k=>D.ups.get(k)||0,sig)}
 // drawn in the wall pass at its row (depth rule), lit like the props: flat contact shadow (a character's), propTone with the cold cast (fur is not stone), rimLight, then its harness lights
 function dogDraw(){const D=DOG,u=Math.max(1,Math.round(TS/16)),ax=Math.round(X(D.x)),ay=Math.round(Y(D.y)+3*u),sp=dogCur(),x0=ax-sp.OX*u,y0=ay-sp.OY*u,w=sp.Wd*u,h=sp.Ht*u,a=(D.d8||0)*Math.PI/4;
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,1,.26)';ctx.beginPath();{const L=(D.pose==='lie'?9:7.5)*u,Wv=3.4*u,ca=Math.cos(a),sa=Math.sin(a)*DOGK;ctx.ellipse(ax,ay-u,Math.max(Wv,Math.hypot(L*ca,L*sa)),Math.max(2*u,Math.abs(L*sa)+Wv*.5),0,0,6.283)}ctx.fill();
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,1,.26)';ctx.beginPath();{const L=(D.pose==='lie'?9:7.5)*u,Wv=3.4*u,ca=Math.cos(a),sa=Math.sin(a)*.38;ctx.ellipse(ax,ay-u,Math.max(Wv,Math.hypot(L*ca,L*sa)),Math.max(2*u,Math.abs(L*sa)+Wv*.5),0,0,6.283)}ctx.fill();
   if(DU('shield')){/* the fire shield: a faint pale ward over the coat, stronger in the flame */ctx.globalAlpha=.16+(dogInStream(D.x,D.y,.2)?.3:0)+.05*Math.sin(t*6);ctx.fillStyle='#a8c0e8';ctx.beginPath();ctx.ellipse(ax,ay-8*u,10*u,9*u,0,0,6.283);ctx.fill();ctx.globalAlpha=1}
   ctx.drawImage(sp.cv,x0,y0,w,h);
   const tmp=dogDraw.t||(dogDraw.t=document.createElement('canvas'));if(tmp.width!==sp.Wd||tmp.height!==sp.Ht){tmp.width=sp.Wd;tmp.height=sp.Ht}const tg=tmp.getContext('2d');
