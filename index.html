@@ -2441,7 +2441,7 @@ function modDrift(d,dt){if(d.vx==null){const a=Math.random()*6.283;d.vx=Math.cos
   d.vx+=ax*dt;d.vy+=ay*dt;const sp=Math.hypot(d.vx,d.vy),mx=1.1;if(sp>mx){d.vx*=mx/sp;d.vy*=mx/sp}const nx=d.x+d.vx*dt,ny=d.y+d.vy*dt,bad=(x,y)=>isSolid(Math.floor(x),Math.floor(y))||(lvl&&lvl[Math.floor(x)+Math.floor(y)*W]);
   if(bad(nx,d.y))d.vx=-d.vx;else d.x=nx;if(bad(d.x,ny))d.vy=-d.vy;else d.y=ny}
 // the mods: small floating flames, each its own shape (fire's own palette, lit by itself), a round shadow under it; its name shows as you near it
-const MODICON={fork:['#.....#','#.....#','.#...#.','.#...#.','..#.#..','..#.#..','...#...'],
+const MODICON={reach:['.......','..#....','...#...','#######','...#...','..#....','.......'],plate:['.#####.','#######','#######','#######','.#####.','..###..','...#...'],fork:['#.....#','#.....#','.#...#.','.#...#.','..#.#..','..#.#..','...#...'],
   back:['.......','#.....#','##...##','###.###','##...##','#.....#','.......'],
   orbit:['..###..','.#...#.','#.....#','#..#..#','#.....#','.#...#.','..###..'],
   wave:['..###..','.#...#.','#..#..#','#.#.#.#','#..#..#','.#...#.','..###..'],
@@ -2451,7 +2451,7 @@ function drawMod(d){const ps=TS/16,k=Math.min(1,d.rise||0),cx=Math.round(X(d.x))
   ctx.fillStyle='#0b0a10';ctx.beginPath();ctx.arc(cx,cy,R+ps,0,6.283);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(cx+ps,cy+ps,R-ps,0,6.283);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx-ps*.5,cy-ps*.5,R-ps*1.5,0,6.283);ctx.fill();
   ctx.fillStyle='rgba(255,240,220,.55)';ctx.fillRect(cx-ps*3,cy-ps*4,ps*2,ps);ctx.fillRect(cx-ps*4,cy-ps*3,ps,ps*2);
-  const G=MODICON[d.mod];ctx.fillStyle='#1a1418';for(let j=0;j<7;j++)for(let i=0;i<7;i++)if(G[j][i]==='#')ctx.fillRect(cx+(i-3.5)*ps,cy+(j-3.5)*ps,ps,ps);
+  const G=MODICON[d.mod]||MODICON.orbit;ctx.fillStyle='#1a1418';for(let j=0;j<7;j++)for(let i=0;i<7;i++)if(G[j][i]==='#')ctx.fillRect(cx+(i-3.5)*ps,cy+(j-3.5)*ps,ps,ps);
   if(Math.sin(t*3+d.ph)>.6){ctx.globalAlpha=k*.25;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill()}ctx.globalAlpha=1}
 function killMite(m){if(m.dead)return;m.dead=true;cartOnKill(m);stkKill(m);if(m.kind!=='moth')splatter(m.x,m.y,m.r>.25?1:m.kind==='flea'?.3:.6,null);sfx('splat');sfx('squeal');kills++;award(m.kind==='slick'&&m.r>.25?'big':m.kind);if(!CARTM&&kills>=P.nextFlame&&P.flame<8){P.prevFlame=P.nextFlame;P.nextFlame+=FLAME_PER+P.flame*100;upFlame()}
   const col={moth:'#6ab8ff'}[m.kind]||'#5a6e98';burst(m.x,m.y,5,col,3);
