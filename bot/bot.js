@@ -370,7 +370,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // it flees once you're close: run at where it's heading, straight at it when there's a clear line
       const lx=r.x+Math.cos(r.fa)*Math.min(1.5,rd*.3),ly=r.y+Math.sin(r.fa)*Math.min(1.5,rd*.3);if(rd<4&&walkable(lx,ly,P.x,P.y))return want(steer(lx-P.x,ly-P.y));return want(goTo(lx,ly,.3))}}}
   // retreat to the supply area when broke
-  const broke=P.fuel<(act.length?6:30)||(P.armor<=0&&hpF<(act.length?.45:.75))||(!act.length&&E.charges<2&&P.fuel<70);
+  /* no camp to go back to (SUPOFF): never retreat */const broke=!E.ev('SUPOFF')&&(P.fuel<(act.length?6:30)||(P.armor<=0&&hpF<(act.length?.45:.75))||(!act.length&&E.charges<2&&P.fuel<70));
   // boss test: the hall is shut, there's no going back to restock
   // the swarm room has no supply to go back to (fuel never runs out there): never retreat to its empty corner
   if(E.BOSSM||(E.BF&&E.BF.sealed)||E.ev('SWR')||E.ev('(()=>{const w=swarmAt();return !!(w&&NESTB(w.n))})()')){st.retreat=false}/* sealed in a nest room: no way out, fight it out */else if(broke&&!st.retreat){st.retreat=true;st.supT=null;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
