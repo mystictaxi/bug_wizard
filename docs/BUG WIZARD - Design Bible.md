@@ -130,7 +130,7 @@ The seed stays until you beat or abandon the level.
 - Cleanup: kill what's left. Stragglers scatter when 4 or fewer remain for 14 s.
 - Planned: each zone debuts a new bug variety in its finale.
 
-**Nest found (Dec 5).** The first time a nest comes on screen the game holds: the camera pans to it, NEST FOUND shows, the camera pans back to you and play resumes (`nestSpot`/`nestCineTick`).
+**Nest found (Dec 5).** The first time a nest comes on screen the game holds: the camera pans to it, NEST FOUND shows in the middle of the screen with the nest just below it, the camera pans back to you and play resumes (`nestSpot`/`nestCineTick`). Until it wakes, a nest is never still: millipedes pour out of its base, run a short loop on the floor and slip back in (`scurSpawn`/`scurTick`; harmless, up to 9 at a time). When the nest wakes they join the fight.
 
 **On-screen text (Dec 5).** Text is for big events only. Floating text is whitelisted (`TXT_BIG`: out of fuel, pack lost/regained, boss downs, survivors, story lines). There is no chandelier hint, no swarm phase banners ("THEY ARE FORMING UP" etc.), no millipede gather/scatter text, and no "THE NEST STIRS".
 
