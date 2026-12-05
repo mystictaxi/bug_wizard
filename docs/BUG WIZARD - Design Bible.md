@@ -101,7 +101,7 @@ The seed stays until you beat or abandon the level.
 **Controls (phone first)**
 
 - Drag anywhere to move (WASD on keyboard). The flamethrower auto-aims at the nearest visible bug.
-- Bottom bar, left to right: Bomb (gold), Detonate (red), Siphon (teal), Burn (orange, hold to fire where you face).
+- Bottom bar, left to right: Bomb (gold), Burn (orange, hold to fire where you face). Bomb is one press: it goes off where you stand (Space on keyboard). No Detonate, no Siphon (Dec 5).
 - The sword swings automatically at close range and when you're out of fuel.
 
 **Modes**
@@ -155,6 +155,8 @@ The seed stays until you beat or abandon the level.
 **Nest found (Dec 5).** The first time a nest comes on screen the game holds: the camera pans to it, NEST FOUND shows in the middle of the screen with the nest just below it, the camera pans back to you and play resumes (`nestSpot`/`nestCineTick`). A nest can't be hurt or woken before its cutscene has played (or during it). Until it wakes, a nest is never still: millipedes pour out of its base, run a short loop on the floor and slip back in (`scurSpawn`/`scurTick`; harmless, up to 9 at a time). When the nest wakes they join the fight.
 
 **On-screen text (Dec 5).** Text is for big events only. **Rule:** big-event text (banners and the floating feed alike) always shows the same way: centred on screen, one line plus an optional sub-line, in the one event element (`updEvt`); never pinned to the player or the top of the screen. Floating text is whitelisted (`TXT_BIG`: boss downs, survivors, story lines). There is no chandelier hint, no swarm phase banners ("THEY ARE FORMING UP" etc.), no millipede gather/scatter text, and no "THE NEST STIRS".
+
+**One-button bombs, no siphons (Dec 5).** Placing bombs and then pressing Detonate broke the fight's flow, so Bomb is now one press: the bomb goes off at once where you stand, same blast as before (`BOMB_R` 2.05 tiles, burns furniture, kills small bugs, hurts big ones and nests). It can't hurt you, so the skill is timing: wait until the swarm is packed round you. A short 0.4 s lockout stops one tap spending two (`dropBomb`, `bombT`). No traps and no remote blasts: to bomb a nest or a big bug you stand beside it. Bombs stay a scarce find (hidden in furniture). The Detonate button and the E key are gone. Siphons are gone too: no button, no R key, no siphon pickups or spore-sucking. Older notes below that mention Detonate or siphons are out of date.
 
 **No fuel (Dec 5).** The flame never runs dry: no fuel meter, no fuel drops or refills (`P.fuel` stays full). Bombs are the resource to find instead: a bundle of two lies in about half the rooms away from the nests and the cart (`bombCaches`, `BOMB_ROOM`, `BOMB_MAX`), and decoys that hid fuel now hide bombs. The HUD's job line reads `Nest n/3` (the nest you're on; the boss nest isn't counted). The "I must have dropped my pack" line is gone. Older notes below that mention fuel are out of date.
 
@@ -488,7 +490,7 @@ The whole game is one self-contained HTML file: canvas 2D, WebAudio and no depen
 
 - **Live build:** the Wizard Exterminator Prototype artifact, now titled Bug Wizard.
 - **Debug hooks:** open the game with `#dbg` for the `DBG` helpers (gen seed, teleports, spawns).
-- **Test bot:** embedded in the game (`window.startBot`, reading `window.__ENV`). It plays full levels: searches covers, siphons, kites, bombs, resupplies, escorts survivors.
+- **Test bot:** embedded in the game (`window.startBot`, reading `window.__ENV`). It plays full levels: searches covers, kites, bombs, resupplies, escorts survivors.
 - **Harness:** `bot/mkbot.py` builds a headless copy and `bot/run.py <seed> <minutes>` runs a level fast in Chromium, logging clears, deaths and damage sources.
 - **Repo:** the code is packaged for GitHub; coding work moves to Claude Code on that repo.
 
@@ -520,11 +522,11 @@ From a Dec 1 audit: two bot runs (seeds 5 and 11) cleared all four wings in 9–
 - [ ] Dramatic front-door arrival.
 - [ ] Title and title card still say Wizard Exterminator; rename to Bug Wizard.
 - [ ] Remove test modes from the title card (Watch, Boss test, Explore).
-- [ ] Action bar order: Bomb, Detonate, Siphon, Burn.
+- [x] Action bar order: Bomb, Burn (Detonate and Siphon removed Dec 5).
 - [ ] HUD zone count shows x/5 (counts the boss); show the 4 cracks.
 - [ ] Missing rooms: kitchen pantry; real side chapels.
 - [ ] Zone scripts: about 12 escalating beats, a new bug debut in each finale, no Big One spawns in the wings.
-- [ ] Siphons as decoy loot.
+- [ ] ~~Siphons as decoy loot.~~ Siphons removed (Dec 5).
 - [ ] Sound behind the barricaded and sealed great-hall doors.
 - [ ] Update the walk test (bot/l1walk.py) for the sealed great hall.
 - [ ] Remove dead code: tipped-table cover, B.lure, the if(false) millipede block.
