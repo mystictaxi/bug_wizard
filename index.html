@@ -2529,8 +2529,8 @@ const MODICON={hp:['.......','.##.##.','#######','#######','.#####.','..###..','
   trail:['......#','.....##','...#.#.','..##...','.#.....','##.....','#......']};
 /* upgrades are round orbs with an icon; top-ups (health, armor, bombs) are drawn as the thing itself (drawTopUp) */function drawMod(d){if(MODS[d.mod])drawOrb(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph);else drawTopUp(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph)}
 /* top-ups are the thing itself: a heart, a shield, a bomb (# body, o darker face, c cap, f fuse, s spark) */const TOPUP={hp:['.##...##.','####.####','#########','#########','.#######.','..#####..','...###...','....#....'],
-ar:['#########','#ooo#ooo#','#ooo#ooo#','#ooo#ooo#','.#oo#oo#.','..#o#o#..','...###...','....#....'],
-bomb:['.......s.','......f..','.....f...','...ccc...','..#####..','.#######.','#########','#########','.#######.','..#####..']},TOPHL={hp:[[1,1],[2,1],[1,2]],ar:[[1,1],[2,1]],bomb:[[2,5],[1,6]]},TOPCOL={hp:'#d84a4a',ar:'#9aa6b8',bomb:'#3e3a4e'};
+ar:['#########','#ooooooo#','#ooooooo#','#ooooooo#','#ooooooo#','#ooooooo#','.#ooooo#.','..#ooo#..','...###...'],
+bomb:['.......s.','......f..','.....f...','...ccc...','..#####..','.#######.','#########','#########','.#######.','..#####..']},TOPHL={hp:[[1,1],[2,1],[1,2]],ar:[[1,1],[2,1],[1,2]],bomb:[[2,5],[1,6]]},TOPCOL={hp:'#d84a4a',ar:'#9aa6b8',bomb:'#3e3a4e'};
 function drawTopUp(ox,oy,key,k,ph){const ps=TS/16,G=TOPUP[key],h=G.length,w=G[0].length,cx=Math.round(X(ox)),gy=Math.round(Y(oy)),hov=Math.round((8+Math.sin(t*2.2+ph))*k),cy=gy-hov*ps,x0=cx-w/2*ps,y0=cy-h/2*ps,col=TOPCOL[key];
   const at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&G[j][i]!=='.'&&G[j][i]!=='s',px=(i,j)=>ctx.fillRect(x0+i*ps,y0+j*ps,ps,ps),sh=(c,f)=>{const n=parseInt(c.slice(1),16),m=v=>Math.round(f<0?v*(1+f):v+(255-v)*f);return`rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`};
   ctx.fillStyle=`rgba(0,0,1,${.4*k})`;ctx.beginPath();ctx.arc(cx,gy,ps*3,0,6.283);ctx.fill();ctx.globalAlpha=k;
