@@ -386,7 +386,7 @@ Knobs live in `LAYOUT` in `index.html`; the authored map is checked and fixed by
 - **Blend with the stone:** pieces sit in the walls' value and colour and follow the one light model and rim light; cloth, wood, iron and paint read blue until firelight reaches them.
 - **Aged:** grime, drip stains, dust, chips; with the rot, torn hems, holes, broken panes, slashed and peeling canvas, mould, beheaded saints.
 - **Never hidden:** no piece on a wall a column stands in front of, above a stair or raised floor, or on a wall too low to read.
-- **Sconces:** most are burnt out; in the outer ring about half the pairs still burn low and give a small warm light.
+- **Sconces:** the doors' wall torches start cold (bar the room you start in) and you light them with your flame, for good (see Lighting the castle in the Backlog); free-standing wall sconces are off.
 - **Wall rhythm (windows, wall pieces and wall columns together):** a wall's pieces are laid out against each other, never one at a time. Columns go first, centred on the run of wall; then the pieces in each stretch get the same gap between every neighbour and at the stretch's ends, measured between the edges you see (a window's recess, not its slot; a column's shaft).
 - **Galleries:** each stretch between columns (or corner and column) gets one set of three windows, a tile of wall between them, the set centred in the stretch.
 - **Chapel windows follow the walls, not the piers:** each run of chapel wall gets as many windows as fit with at least a tile between them, evenly spaced; a pier may stand in front of one (the one exception to "Never hidden").
