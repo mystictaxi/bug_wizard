@@ -130,7 +130,7 @@ The seed stays until you beat or abandon the level.
 - Cleanup: kill what's left. Stragglers scatter when 4 or fewer remain for 14 s.
 - Planned: each zone debuts a new bug variety in its finale.
 
-**Killing spree (Dec 5).** Every kill in a row counts on a big counter at the top centre of the screen (under the HUD band). Three seconds with no kill ends the spree; a small bar under the number shows the time left. Sprees of 100, 250, 500, 1000, then every 500 more, each drop a free bonus upgrade orb near you. Bonus orbs don't replace the streak's pick-one offers, and the offers don't sweep them away (`SP`, `spreeKill`, `spreeBonus`, `spreeHud`). Under the job line, a small total shows the bugs killed since you last died; death (and a new run) puts it back to 0.
+**Killing spree (Dec 5).** Every kill in a row counts on a big counter at the top centre of the screen (under the HUD band). Three seconds with no kill ends the spree; a small bar under the number shows the time left. Sprees of 100, 250, 500, 1000, then every 500 more, each drop a free bonus upgrade orb near you. Bonus orbs don't replace the streak's pick-one offers, and the offers don't sweep them away (`SP`, `spreeKill`, `spreeBonus`, `spreeHud`). Under the job line, a small total shows the bugs killed since you last died; death (and a new run) puts it back to 0. It is your score: when you die it shows centred on screen through the death fade (the number, then 'bugs killed'; `deathScore`).
 
 **Survivors off (Dec 5).** Survivors are switched off for now (`FOLK_ON=0`): one caused a glitch. The studio subject still works.
 
