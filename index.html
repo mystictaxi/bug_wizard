@@ -327,7 +327,7 @@ function genMap0(){daisLift=null;flOv=null;solid=new Uint8Array(N);L1C=[];decor=
       if(kind==='bed'){const bx=right?a+3:a;put(bx,y0,FT.BED,2);put(bx,y0+1,FT.BED,2);put(right?a:a+3,y0,FT.CRATE,2);
         loot.push({x:(right?a+1:a+2)+.5,y:y0+1.5,kind:Math.random()<.35?'shield':'armor',v:3});if(Math.random()<.4)bones.push({x:(right?a+1:a+2)+.5,y:y0+2.2,p:'curl',fx:Math.random()<.5?1:-1})}
       else{put(a,y0,FT.BARREL,3);put(a+3,y0,FT.BARREL,3);put(a,y0+1,FT.CRATE,2);put(a+3,y0+1,FT.CRATE,2);if(Math.random()<.5)put(a,y0+2,FT.BARREL,3);
-        loot.push({x:a+1.5,y:y0+.6,kind:'fuel',v:45});loot.push({x:a+2.5,y:y0+1.4,kind:Math.random()<.5?'armor':'fuel',v:Math.random()<.5?3:35})}}}
+        loot.push({x:a+1.5,y:y0+.6,kind:'bombs',v:2});loot.push({x:a+2.5,y:y0+1.4,kind:Math.random()<.5?'armor':'bombs',v:Math.random()<.5?3:2})}}}
 
   // castle heights: arenas are cathedral halls with colonnades; everything else is shorter
   const roomH=[];for(let c=0;c<G*G;c++)roomH.push(role[c]==='arena'?6.4:role[c]==='bridge'?5.4:4.4);
@@ -401,7 +401,7 @@ function genMap0(){daisLift=null;flOv=null;solid=new Uint8Array(N);L1C=[];decor=
    // ---- covers: every crack starts hidden under a big bed, grand table or rug; more of them stand around as decoys
    covers=[];coverOf=new Int16Array(N).fill(-1);runners=[];runAt=new Int16Array(N).fill(-1);
    const CK=[{f:FT.BIGBED,w:2,h:3},{f:FT.GTABLE,w:4,h:2},{f:FT.RUG,w:3,h:3}];
-   const LOOT=()=>{if(Math.random()<.5)return null;const r=Math.random();return r<.4?'bombs':r<.65?'fuel':r<.9?'armor':'shield'};
+   const LOOT=()=>{if(Math.random()<.5)return null;const r=Math.random();return r<.4?'bombs':r<.65?'bombs':r<.9?'armor':'shield'};
    const placeCover=(x,y,K,nest,margin)=>{for(let b=-margin;b<K.h+margin;b++)for(let a=-margin;a<K.w+margin;a++){const xx=x+a,yy=y+b;if(xx<1||yy<1||xx>=W-1||yy>=H-1)return null;const k=xx+yy*W,inside=a>=0&&b>=0&&a<K.w&&b<K.h;if(solid[k]||pit[k]||lvl[k]||stair[k]||water[k]||coverOf[k]>=0)return null;if(!inside&&!nest&&clr[k])return null;if(inside&&!nest&&clr[k])return null}
      const id=covers.length,rug=K.f===FT.RUG,c={id,x,y,w:K.w,h:K.h,f:K.f,nest:nest||null,tiles:[],left:0,loot:nest?null:LOOT(),lair:!nest&&Math.random()<.45,emitT:-99,gone:false};
      for(let b=0;b<K.h;b++)for(let a=0;a<K.w;a++){const k=x+a+(y+b)*W;solid[k]=rug?0:2;furn[k]=K.f;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
@@ -1604,7 +1604,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    if(BOSSL){const g=L1R.find(r=>r.id==='great');let best=null,bd=1e9;for(let y=g.y+2;y<g.y+g.h-2;y++)for(let x=g.x+2;x<g.x+g.w-2;x++){let ok=true;for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1;a++)if(!free(x+a,y+b)){ok=false;break}if(!ok)continue;const d=Math.hypot(x+.5-82.5,y+.5-96);if(d<bd){bd=d;best=[x,y]}}
     if(best){const[x,y]=best;nests.push({tx:x,ty:y,fx:x+.5,fy:y+.5,tier:1,cells:[g.i],key:'centi',th:THEMES.centi,kind:'floor',hp:CARTM?NEST_LIFE:NEST_HP,max:CARTM?NEST_LIFE:NEST_HP,state:'dormant',covered:true,seen:false,bossOnly:true,isQueen:true,script:[],bi:0,zt:0,qt:0,bigT:1e9,waveN:0,waveT:0,queue:0,qrate:0,qacc:0,flankBuf:0,bossN:0,burst:0,centWave:4,flash:0,ramId:-1,scoutT:1e9,mtheme:0})}}
    if(!BOSSM){const CK=[{f:FT.BIGBED,w:2,h:3},{f:FT.GTABLE,w:4,h:2},{f:FT.RUG,w:3,h:3}],rk=()=>CK[Math.floor(Math.random()*3)],ri=n=>Math.floor(Math.random()*n);
-    const LOOT=()=>{if(Math.random()<.5)return null;const r=Math.random();return r<.42?'bombs':r<.68?'fuel':r<.9?'armor':'shield'};
+    const LOOT=()=>{if(Math.random()<.5)return null;const r=Math.random();return r<.42?'bombs':r<.68?'bombs':r<.9?'armor':'shield'};
     const placeCover=(x,y,K,nest,margin,ro)=>{if(K.f===FT.RUG&&runners.some(q=>q.room===ro))return null;/* no small rugs in a room with a runner */for(let b=-margin;b<K.h+margin;b++)for(let a=-margin;a<K.w+margin;a++){const xx=x+a,yy=y+b;if(!free(xx,yy)||room[xx+yy*W]!==ro||coverOf[xx+yy*W]>=0)return null}
       const id=covers.length,rug=K.f===FT.RUG,c={id,x,y,w:K.w,h:K.h,f:K.f,nest:nest||null,tiles:[],left:0,loot:nest?null:LOOT(),lair:!nest&&Math.random()<.45,emitT:-99,gone:false};
       for(let b=0;b<K.h;b++)for(let a=0;a<K.w;a++){const k=x+a+(y+b)*W;solid[k]=rug?0:2;furn[k]=K.f;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
@@ -1896,6 +1896,7 @@ function reset(){introT=0;resize();CYM=!!window.CYFORCE||/(^|[#&])court\b/.test(
   if(!SWR)placeWebVictims();if(L1M&&!BOSSM&&!SWR)cocoonRooms();buildTerr();
   rainbows=[];nextRainbow=BOSSM?1e9:rnd(150,210);
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
+  if(L1M&&!BOSSM&&!SWR)bombCaches();
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:0};/* the starting salt ring is gone */sipN=0;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
   nextCentT=60;booms=[];burrows=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;ALLK=0;SP.n=0;SP.ms=0;SP.end=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM&&!CYM&&!SWR?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&!CYM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */SUPOFF=!(CARTM&&NOCART&&!SWR);if(CARTM&&(SWR||NOCART)){swarmRoomInit();if(!SWR){matSpots();gateInit();bossSnap()}}else if(CARTM)cartInit();else cartOff();updBtns()}
@@ -2475,7 +2476,6 @@ function killMite(m){if(m.dead)return;m.dead=true;cartOnKill(m);stkKill(m);if(m.
   else if(m.kind==='flea'){}
   else if(m.r>.25)paint(slick,m.x,m.y,.95,.35);else paint(slick,m.x,m.y,.16,0);
   if(m.r>.25&&Math.random()<.025)drops.push({x:m.x,y:m.y,v:1,life:14});
-  if(Math.random()<(m.r>.25?.008:0))drops.push({x:m.x-.15,y:m.y,kind:'fuel',v:m.r>.25?20:10,life:15});
   if(sipPending&&m.kind==='acid'){sipPending=false;fumeDebt-=SIP_COST;drops.push({x:m.x+.15,y:m.y,kind:'siphon',life:20});txt(m.x,m.y-.8,'siphon!','#9fe6e0',15)}}
 function curl(m,ax,ay){if(m.kind!=='pill'||m.ball>0||m.curlCd>0||(m.nest&&m.nest.cleanup))return false;const l=Math.hypot(ax,ay)||1;sfx('curl');m.ball=2.2;m.vx=ax/l*8.5;m.vy=ay/l*8.5;m.combo=0;return true}
 
@@ -3931,7 +3931,7 @@ function deathTick(dt){cocoonTick(dt);if(deathT<=0)return;deathT-=dt;const el=DI
     const c=CART;let x=SCX,y=SCY;if(!SUPOFF&&!isSolid(Math.floor(SX+2.5),Math.floor(SY+1.5))){x=SX+2.5;y=SY+1.5}/* camp mode: you wake by your bedroll */const cw=sw&&!NESTB(sw.n)&&cocoonSpot(sw.n);if(cw){x=cw[0];y=cw[1]}else if(c&&c.state==='ok'){const[dx,dy]=cartHv(c.d??c.f*2);x=c.x-dx*CART_DH*1.4;y=c.y-dy*CART_DH*1.4;if(isSolid(Math.floor(x),Math.floor(y))){const s=cartSpot(c.x,c.y+1.2,1);x=s[0];y=s[1]}}
     P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.armor=P.amax;P.fuel=100;P.inv=3;if(cw){P.cocoon={t:0,burn:0,ph:Math.random()*6};P.inv=99;P.d8=2}P.webbed=0;P.glue=0;P.glueT=0;P.stagger=0;P.grabbed=null;P.fly=null;P.slide=0;P.heat=0;P.shield=0;
     for(const m of mites)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<5&&!m.thief)m.dead=true;fieldDirty=true;updBtns()}
-  if(deathT<=0){deathT=0;const f=document.getElementById('cartFade');if(f)f.style.opacity='0';if(P.sayDie){P.sayDie=0;txt(P.x,P.y-1.3,'I must have dropped my pack…','#a89a88',15)}}}
+  if(deathT<=0){deathT=0;const f=document.getElementById('cartFade');if(f)f.style.opacity='0';P.sayDie=0;}}
 // a swarm death: the swarm withdraws and the crack goes quiet (the zone's script resets) until you come back within a few tiles of it; your pack and everything
 // banked in the cart go to that nest (the cart stays where it is, intact and empty).
 // Win the zone without dying to get it back; die to it again first and what it took before is gone for good.
@@ -4003,7 +4003,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   if(tg){const want=Math.atan2(tg.y-P.y,tg.x-P.x);let d=want-P.aim;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;P.aim+=d*Math.min(1,dt*14);
     if(P.webbed>0||P.grabbed||P.fly||P.swordT>0||P.swMode>0||introT>0||P.cocoon){P.jetT=0}
     else if(P.fuel<=0){P.jetT=0;if(!CANDLE()&&Math.random()<dt*3){sfx('sputter');parts.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(P.aim)*2,vy:Math.sin(P.aim)*2,life:.2,c:'#ff8a3a',s:.06})}}
-    else{P.fuel=BOSSM||bfOn()?100:Math.max(0,P.fuel-dt*.9);if(P.fuel<=0){txt(P.x,P.y-1.2,'OUT OF FUEL','#ff5a4a',20);showBanner('OUT OF FUEL','find a fuel canister','#ff8a3a')}else if(P.fuel<20&&P.fuelWarn<=0){P.fuelWarn=4;txt(P.x,P.y-1.2,'fuel low','#ffb040',15);sfx('lowfuel')}}
+    else{P.fuel=100;/* no fuel: the flame never runs dry (design bible) */if(P.fuel<=0){txt(P.x,P.y-1.2,'OUT OF FUEL','#ff5a4a',20);showBanner('OUT OF FUEL','find a fuel canister','#ff8a3a')}else if(P.fuel<20&&P.fuelWarn<=0){P.fuelWarn=4;txt(P.x,P.y-1.2,'fuel low','#ffb040',15);sfx('lowfuel')}}
     P.fuelWarn-=dt;if(P.fuel>0&&!(P.webbed>0||P.grabbed||P.fly||P.swordT>0||P.swMode>0||introT>0||P.cocoon))P.jetT-=dt;while(P.fuel>0&&!(P.webbed>0||P.grabbed||P.fly||P.swordT>0||P.swMode>0||introT>0||P.cocoon)&&P.jetT<=0){P.jetT+=.035;const a=P.aim+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man:tg.manual?1:0});FJ.on=.06}
     if(false)fog.push({x:P.x+Math.cos(P.aim)*.45,y:P.y+Math.sin(P.aim)*.45,vx:0,vy:0,life:.08,max:.08,r:.14,c:'255,150,40',fl:1})}
   else{P.jetT=0;if(il>.1)P.aim=Math.atan2(iy,ix)}
@@ -4052,7 +4052,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
     else if(near&&P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+d.v);d.life=0;sfx('pickup');txt(P.x,P.y-.8,'+ARMOR','#cfd6de',16)}}drops=drops.filter(d=>d.life>0);
   if(!CARTM&&t>=nextCrate){nextCrate=t+35;for(let k=0;k<40;k++){const x=Math.floor(P.x+rnd(-12,12)),y=Math.floor(P.y+rnd(-12,12));if(x<1||y<1||x>=W-1||y>=H-1||isSolid(x,y)||fieldP[x+y*W]>40)continue;const dd=Math.hypot(x-P.x,y-P.y);if(dd<5)continue;crates.push({x:x+.5,y:y+.5,kind:'supply',age:0});txt(x+.5,y,'SUPPLY CRATE','#ffcf5a',15);break}}
   for(const c of crates){c.age+=dt;if(Math.abs(c.x-P.x)<1.05&&Math.abs(c.y-P.y)<.65){/* a chest, wider than deep */c.got=true;sfx('pickup');burst(c.x,c.y,16,'#e8c35a',5);
-    if(c.kind==='supply'&&Math.random()<.2){drops.push({x:c.x+.8,y:c.y,kind:'shield',life:30})}if(c.kind==='supply'){P.fuel=Math.min(100,P.fuel+12);txt(c.x,c.y-2,'+FUEL','#ffb040',16)}
+    if(c.kind==='supply'&&Math.random()<.2){drops.push({x:c.x+.8,y:c.y,kind:'shield',life:30})}
     if(c.kind==='whip')grantWhip();
     else if(CARTM){matDrop(c.x,c.y,'salvage',3);lt('crateS',3)}else{P.armor=Math.min(P.amax,P.armor+1);charges=Math.min(MAXB,charges+2);updBtns();txt(P.x,P.y-.8,'ARMOR + BOMBS','#cfd6de',16)}}}crates=crates.filter(c=>!c.got);
   // flame stream
@@ -4933,8 +4933,8 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
   {const seg=(x,n,v,col,emp)=>{for(let i=0;i<n;i++){ctx.fillStyle=emp;ctx.fillRect(x+i*8,hy-10,6,12);const f=clamp(v-i,0,1);if(f>0){ctx.fillStyle=col;const h=Math.max(1,Math.round(12*f));ctx.fillRect(x+i*8,hy+2-h,6,h)}}return x+n*8};
    hx=seg(hx,Math.ceil(P.max),P.hp,'#ff5a4a','#3a2a26')+6;hx=seg(hx,Math.ceil(P.amax),P.armor,'#b9c2cc','#262a32')+4}
   if(CANDLE()){const fx=hx+10,low=P.candle<15&&Math.floor(t*4)%2;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5aa8':'#ffd27a';ctx.fillRect(fx,hy-8,52*P.candle/100,5);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffd9a0';ctx.fillText('CANDLE',fx+56,hy-3);if(SHLD()){const c=P.shield>0?P.shield/(P.shMax||2.6):(P.shCh??100)/100;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-2,52,3);ctx.fillStyle=P.shield>0?'#e8dcff':c>=1?'#b9a8ff':'#6a5a9a';ctx.fillRect(fx,hy-2,52*c,3);ctx.fillStyle='#c9b8ff';ctx.font='700 8px Inter,sans-serif';ctx.fillText('SHIELD',fx+56,hy+5)}ctx.font='700 14px Inter,sans-serif'}
-  else if(!BOSSM){const fx=hx+10,low=P.fuel<20&&Math.floor(t*4)%2;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,8);ctx.fillStyle=low?'#ff5a4a':'#ff9a3a';ctx.fillRect(fx,hy-8,52*P.fuel/100,8);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffb070';ctx.fillText('FUEL',fx+56,hy);if(KS.mods.size){ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#e8a860';ctx.fillText([...KS.mods].map(([k,n])=>MODS[k][0].toLowerCase()+(n>1?' '+n:'')).join(' · '),fx+90,hy)}ctx.font='700 14px Inter,sans-serif'}
-  if(!BOSSM){ctx.fillStyle='#ffcf5a';ctx.fillText(`Job ${job} · ${cleared}/${nests.length}`,10,hy+22)}spreeHud(hy);if(window.BOT&&window.BOTSTAT){const bs=window.BOTSTAT();ctx.font='700 11px Inter,sans-serif';ctx.fillStyle='#9fd0ff';ctx.fillText('BOT · seed '+mapSeed+' · '+bs.mode,10,hy+54);ctx.font='700 14px Inter,sans-serif'}
+  else if(!BOSSM){const fx=hx+10,low=P.fuel<20&&Math.floor(t*4)%2;if(KS.mods.size){ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#e8a860';ctx.fillText([...KS.mods].map(([k,n])=>MODS[k][0].toLowerCase()+(n>1?' '+n:'')).join(' · '),fx,hy)}ctx.font='700 14px Inter,sans-serif'}
+  if(!BOSSM){ctx.fillStyle='#ffcf5a';{const nn=nests.filter(q=>!q.bossOnly&&!q.isQueen),dn=nn.filter(q=>q.state==='dead').length;ctx.fillText(`Nest ${Math.min(nn.length,dn+1)}/${nn.length}`,10,hy+22)}}spreeHud(hy);if(window.BOT&&window.BOTSTAT){const bs=window.BOTSTAT();ctx.font='700 11px Inter,sans-serif';ctx.fillStyle='#9fd0ff';ctx.fillText('BOT · seed '+mapSeed+' · '+bs.mode,10,hy+54);ctx.font='700 14px Inter,sans-serif'}
   if(false){const q=nests.find(n=>n.isQueen&&n.state!=='dead');if(q){const qx=X(q.fx),qy=Y(q.fy),dd=Math.hypot(q.fx-P.x,q.fy-P.y);if(qx<20||qx>VW-20||qy<20||qy>VH-20){const a=Math.atan2(qy-VH/2,qx-VW/2),ex=clamp(VW/2+Math.cos(a)*(VW/2-30),30,VW-30),ey=clamp(VH/2+Math.sin(a)*(VH/2-30),30,VH-30);ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.globalAlpha=.6+.3*Math.sin(t*4);ctx.fillStyle='#ff9ad0';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-9);ctx.lineTo(-4,0);ctx.lineTo(-8,9);ctx.fill();ctx.restore();ctx.fillStyle='#ff9ad0';ctx.font='700 11px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(`BIG ONE ${Math.round(dd)}m`,ex,ey+(ey>VH/2?-16:24));ctx.textAlign='left';ctx.font='700 14px Inter,sans-serif'}}}{const sv=folk.filter(f=>f.state==='saved').length,fl=folk.filter(f=>f.state==='follow').length;if(sv||fl){ctx.fillStyle='#9fe6e0';ctx.font='700 12px Inter,sans-serif';ctx.fillText(`rescued ${sv}${fl?' · with you '+fl:''}`,10,hy+38);ctx.font='700 14px Inter,sans-serif'}}
   if(CARTM)cartHud(100,hy+22);else{const fc=FL_COL[P.flame-1],pr=P.flame>=8?1:clamp((kills-P.prevFlame)/(P.nextFlame-P.prevFlame),0,1);ctx.fillStyle=`rgb(${fc})`;ctx.font='700 13px Inter,sans-serif';const rx=BOSSM?10:100;ctx.fillText((CANDLE()?'BLADE ':'FLAME ')+P.flame,rx,hy+22);ctx.fillStyle='#2e2b2a';ctx.fillRect(rx+60,hy+13,60,8);ctx.fillStyle=`rgb(${fc})`;ctx.fillRect(rx+60,hy+13,60*pr,8);
    if(!BOSSM||P.whip){ctx.fillStyle='#f1eadf';ctx.font='500 13px Inter,sans-serif';ctx.fillText(BOSSM?'whip '+P.whip:`${P.whip?'whip '+P.whip+' · ':''}${score.toLocaleString()} pts`,rx+128,hy+22)}}
@@ -5452,6 +5452,11 @@ function pushWebWall(o,r){if(!webWall)return;const tx=Math.floor(o.x),ty=Math.fl
 // ---- cocoon rooms: one per wing (the wing's quiet room), where a swarm death wakes you. There from the start: rot over the floor,
 // silk along the walls, and a row of the castle's dead wrapped against the north wall (the web victims' art), with a gap where you'll lie.
 const COC_ROOM={kitchen:'scullery',household:'laundry',guard:'post',chapel:'sacr'};let COCR=null;
+/* bombs to find: a bundle of two lies in about half the rooms away from the nests and the cart, so you can stock up between fights (no fuel to find: the flame never runs dry) */
+const BOMB_ROOM=.5,BOMB_MAX=10;
+function bombCaches(){let n=0;const ns=(nests||[]).map(q=>[q.fx,q.fy]),rs=[...L1R].sort(()=>Math.random()-.5);
+  for(const r of rs){if(n>=BOMB_MAX)break;if(r.w<6||r.h<6||Math.random()>BOMB_ROOM)continue;if(r.has(Math.floor(L1SX),Math.floor(L1SY))||ns.some(([x,y])=>r.has(Math.floor(x),Math.floor(y))))continue;if(Object.values(COC_ROOM||{}).includes(r.id))continue;
+    for(let tr=0;tr<40;tr++){const[rx,ry,rw,rh]=r.rects[0],x=rx+2+Math.floor(Math.random()*Math.max(1,rw-4)),y=ry+2+Math.floor(Math.random()*Math.max(1,rh-4)),k=x+y*W;if(!r.has(x,y)||isSolid(x,y)||furn[k]||(lvl&&lvl[k])||(pit&&pit[k])||(water&&water[k])||ns.some(([a,b])=>Math.hypot(a-x,b-y)<9))continue;drops.push({x:x+.5,y:y+.5,kind:'bombs',v:2,life:1e9});n++;break}}}
 function cocoonRooms(){COCR={};for(const w in COC_ROOM){const r=L1R.find(q=>q.id===COC_ROOM[w]);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0],hs=(x,y)=>((((x*374761393)^(y*668265263))*1274126177)>>>24)/255,
     nearDoor=(x,y)=>doors.some(d=>{const dx=d.horiz?d.x+d.w/2:d.x+.5,dy=d.horiz?d.y+.5:d.y+d.w/2;return Math.hypot(dx-x-.5,dy-y-.5)<d.w/2+1.6}),
     ok=(x,y)=>r.has(x,y)&&!isSolid(x,y)&&!furn[x+y*W]&&!(lvl&&lvl[x+y*W])&&!nearDoor(x,y)&&!hearths.some(h=>Math.abs(h.x-x-.5)<2.5&&Math.abs(h.y-y-.5)<2.5);

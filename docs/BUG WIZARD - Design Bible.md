@@ -120,7 +120,7 @@ The seed stays until you beat or abandon the level.
 - Burning or bombing the cover is the only way to wake a zone. Fire can reveal one by accident.
 - A reveal only triggers once the crack is on screen.
 - The crack reads as a hole: pure black (drawn after the light layer, so no torch warmth or haze on it) with pairs of red eyes blinking in it.
-- About half the decoys hide loot: salvage, bombs, fuel, armor, rarely a siphon or shield rune.
+- About half the decoys hide loot: salvage, bombs, armor, rarely a siphon or shield rune.
 - Rugs are walkable; beds and tables block.
 
 **Infestation zones**
@@ -139,6 +139,8 @@ The seed stays until you beat or abandon the level.
 **Nest found (Dec 5).** The first time a nest comes on screen the game holds: the camera pans to it, NEST FOUND shows in the middle of the screen with the nest just below it, the camera pans back to you and play resumes (`nestSpot`/`nestCineTick`). A nest can't be hurt or woken before its cutscene has played (or during it). Until it wakes, a nest is never still: millipedes pour out of its base, run a short loop on the floor and slip back in (`scurSpawn`/`scurTick`; harmless, up to 9 at a time). When the nest wakes they join the fight.
 
 **On-screen text (Dec 5).** Text is for big events only. **Rule:** big-event text (banners and the floating feed alike) always shows the same way: centred on screen, one line plus an optional sub-line, in the one event element (`updEvt`); never pinned to the player or the top of the screen. Floating text is whitelisted (`TXT_BIG`: out of fuel, pack lost/regained, boss downs, survivors, story lines). There is no chandelier hint, no swarm phase banners ("THEY ARE FORMING UP" etc.), no millipede gather/scatter text, and no "THE NEST STIRS".
+
+**No fuel (Dec 5).** The flame never runs dry: no fuel meter, no fuel drops or refills (`P.fuel` stays full). Bombs are the resource to find instead: a bundle of two lies in about half the rooms away from the nests and the cart (`bombCaches`, `BOMB_ROOM`, `BOMB_MAX`), and decoys that hid fuel now hide bombs. The HUD's job line reads `Nest n/3` (the nest you're on; the boss nest isn't counted). The "I must have dropped my pack" line is gone. Older notes below that mention fuel are out of date.
 
 **Camp (Dec 5: the cart is off for now)**
 
