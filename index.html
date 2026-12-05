@@ -1282,7 +1282,7 @@ const SCT={T:3,H:6,W:[3,5,7,7,7,5,3]},SC_IRON={IRON:'#111116',FRD:'#0d0d11',SEAM
 function sconceZ(d){return Math.min(37,Math.floor(d.h*16)-6)}// a wall torch's top (its back spike), px up the wall: its cage about 2 m up
 /* lighting the castle (design bible: Lighting the castle): a cresset on each jamb of the north-wall doors. They start cold (bar the room you start in) and catch
    when your stream plays on them; once lit they burn for good, light the floor round the door, and no stray is born in their light or stays in it */
-const SC_R=4.5,SC_HEAT=12;
+const SC_R=4.5,SC_HEAT=12,NEST_AIM_NEAR=2;
 function scons(){if(scons.d!==doors){scons.d=doors;const L=scons.L=[];for(const d of doors){if(!d.horiz||d.st==='arch'||d.st==='front')continue;const DW=d.w||4,h=wallH[(d.x-1)+d.y*W]||3,cl=cellOf[d.x+(d.y+1)*W];
   d.jsc=[0,1].map(q=>{const x=q?d.x+DW:d.x-1;return{kind:'sconce',x,y:d.y,w:1,h:wallH[x+d.y*W]||h,rot:0,cl:[0,0,0],wing:'',v:0,lit:false,fl:!!q,room:-1,heat:0,lx:x+.5,ly:d.y+1.5,cell:cl}}).filter(s=>solid[s.x+(s.y+1)*W]!==1);L.push(...d.jsc)}}return scons.L}/* no torch on a jamb whose wall runs on south: it has no face to hang on */
 function scInit(){scons.d=null;const L=scons(),c0=cellOf[Math.floor(P.x)+Math.floor(P.y)*W];for(const s of L)s.lit=s.cell===c0}
@@ -2045,7 +2045,7 @@ function fight(n,B){const P=E.P,fr=E.flameR();
     /* the nest grows back once it has gone a while without flame (NEST_EASE): as that nears, or once it is growing, press in and burn it through more bugs */
     const ease=E.ev('NEST_EASE'),idle=E.t-(n.hitT||0),urg=n.state==='active'&&idle>ease*.6&&n.hp<n.max;if(urg&&!st.urgLog){st.urgLog=1;log(`nest about to regrow (${(n.hp/n.max*100).toFixed(0)}%): pressing in`)}if(!urg)st.urgLog=0;
     if(urg&&db>fr*.9){const g=goTo(qx,qy,fr*.7);vx+=g[0]*1.6;vy+=g[1]*1.6}
-    if(db<fr*.95&&near<(urg?7:3)&&P.fuel>4){const tx=qx+(qx-P.x)/(db||1)*.4,ty=qy+(qy-P.y)/(db||1)*.4;P.aim=Math.atan2(ty-P.y,tx-P.x);window.BOTAIM=P.aim;E.setBurn(true);if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn'}else st.mode='nest-kite';
+    /* no hand aiming at the heap: auto-aim takes the nest when no bug is within NEST_AIM_NEAR, as it does for a player; the bot just keeps the heap in reach */if(db<fr*.95&&near<(urg?7:3)){if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn'}else st.mode='nest-kite';
     if(db>R1+6){const g=goTo(qx,qy,R1);vx+=g[0]*1.5;vy+=g[1]*1.5}
     return steer(vx,vy)}
   if(D(P.x,P.y,ax,ay)>(O.R0??2.8)+4.5){st.mode='rejoin';const g=goTo(ax,ay,1);let vx=g[0]*1.5,vy=g[1]*1.5;for(const b of B){const ex=P.x-b.x,ey=P.y-b.y,e=Math.hypot(ex,ey);if(e<1.3&&e>.01){vx+=ex/e*b.w*.5;vy+=ey/e*b.w*.5}}return steer(vx,vy)}
@@ -2063,7 +2063,7 @@ function fight(n,B){const P=E.P,fr=E.flameR();
   // bombs when swarmed
   if(near>=(O.bombAt??8)&&E.charges>2){E.dropBomb();st.bombT=E.t}
   // a nest: keep the flame on it whenever nothing is right on top of us (it grows back if we ease off)
-  if(isNest(n)){const nd=D(n.fx,n.fy+.3,P.x,P.y);if(nd<fr*.95&&near<2&&P.fuel>4&&E.losClear(P.x,P.y,n.fx,n.fy+.3)){P.aim=Math.atan2(n.fy+.3-P.y,n.fx-P.x);window.BOTAIM=P.aim;E.setBurn(true);if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn';return steer(vx*.6,vy*.6)}}
+  if(isNest(n)){const nd=D(n.fx,n.fy+.3,P.x,P.y);if(nd<fr*.95&&near<2&&E.losClear(P.x,P.y,n.fx,n.fy+.3)){if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn';return steer(vx*.6,vy*.6)}}
   st.mode='kite';return steer(vx,vy)}
 // a nest's heap as a box (its footprint), the nearest point of it to (x,y), and how far that is
 const nestBox=n=>[n.tx-3,n.ty-2,n.tx+4,n.ty+1],nestNear=(n,x,y)=>{const[a,b,c,d]=nestBox(n),qx=Math.max(a+.2,Math.min(c-.2,x)),qy=Math.max(b+.2,Math.min(d-.2,y));return[qx,qy,Math.hypot(x-qx,y-qy)]};
@@ -4117,13 +4117,13 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   {let near=false;for(const m of mites){if(!m.dead&&Math.abs(m.x-P.x)<6.5&&Math.abs(m.y-P.y)<6.5){near=true;break}}if(!near)for(const f of foes)if(Math.hypot(f.x-P.x,f.y-P.y)<7){near=true;break}if(!near)for(const b of beetles)if(Math.hypot(b.x-P.x,b.y-P.y)<7){near=true;break}if(!near)for(const c of cents)if(!c.segs[0].hidden&&Math.hypot(c.segs[0].x-P.x,c.segs[0].y-P.y)<8){near=true;break}P.alertT=near?1.2:Math.max(0,(P.alertT||0)-dt);P.pose=jets.length?'fire':P.alertT>0?'aim':'carry'}
   // flamethrower: aim at the nearest thing in reach
   let tg=null,bd=flameR();const consider=(x,y)=>{const d=Math.hypot(x-P.x,y-P.y);if(d<bd&&losClear(P.x,P.y,x,y)){bd=d;tg={x,y}}};
-  for(const m of mites)if(!m.dead&&!(m.climb>0))consider(m.x,m.y);for(const b of beetles)consider(b.x,b.y);for(const f of foes)consider(f.x,f.y);
+  for(const m of mites)if(!m.dead&&!(m.climb>0))consider(m.x,m.y);for(const b of beetles)consider(b.x,b.y);for(const f of foes)consider(f.x,f.y);/* auto-aim takes the nest too: a bug closer than NEST_AIM_NEAR comes first (you defend yourself), otherwise the stream goes to the nearest bit of a found nest in reach */if(!tg||bd>NEST_AIM_NEAR){let nb=null,nd=flameR();for(const n of nests){if(n.state==='dead'||n.covered||(NESTB(n)&&!n.found))continue;for(const[a,b]of NESTB(n)?NEST_FOOT:[[0,0]]){const x=n.tx+a+.5,y=n.ty+b+.5,d=Math.hypot(x-P.x,y-P.y);if(d>=nd)continue;const u=(x-P.x)/(d||1),v=(y-P.y)/(d||1);if(losClear(P.x,P.y,x-u*.6,y-v*.6)){nd=d;nb={x,y}}}}if(nb){tg=nb;bd=nd}}
   for(const c of cents)c.segs.forEach((s,i)=>{if(!s.hidden&&(BC(c)?s.flesh&&(!s.burnt||BF.chand.every(q=>q.state==='down')):(i===0||s.flesh)))consider(s.x,s.y)});0;
   if(!tg&&webT){let wd=flameR()-.3;const x0=Math.floor(P.x),y0=Math.floor(P.y),R0=Math.ceil(wd);for(let b=-R0;b<=R0;b++)for(let a=-R0;a<=R0;a++){const x=x0+a,y=y0+b;if(isSolid(x,y))continue;const k=x+y*W;if(webT[k]<=.05||webB[k]>0)continue;if(folk.some(f=>f.state==='webbed'&&Math.hypot(f.x-x-.5,f.y-y-.5)<2.5))continue;const d=Math.hypot(x+.5-P.x,y+.5-P.y);if(d<wd&&d>.6){wd=d;tg={x:x+.5,y:y+.5}}}}
   if(!tg){let dd=flameR()+.6;for(const cl of closets){const k=cl.a+1+(cl.y0+3)*W;if(solid[k]!==8&&solid[k+1]!==8)continue;const x=cl.a+2,y=cl.y0+3.5,d=Math.hypot(x-P.x,y-P.y);if(d<dd&&P.y>cl.y0+3.5){dd=d;tg={x,y}}}}
   if(!tg){let hd=flameR()+.4;for(const hh of hearths){if(hh.lit||P.y<hh.ty+1.2)continue;const x=hh.tx+.5,y=hh.ty+.5,d=Math.hypot(x-P.x,y-P.y);if(d<hd){hd=d;tg={x,y}}}}
   if(CARTM&&CART&&CART.held){if(burnHeld)cartLetGo();else tg=null}
-  if(burnHeld&&!(P.webbed>0)&&!CANDLE()){const bA=window.BOTAIM;window.BOTAIM=null;const ma=(mouse&&mouse.held)||bA!=null;if(bA!=null)P.aim=bA;else if(mouse&&mouse.held)P.aim=Math.atan2(camY+(mouse.y-VH/2)/TS-(P.y-.3),camX+(mouse.x-VW/2)/TS-P.x);else if(il>.1)P.aim=Math.atan2(iy,ix);if(!tg||il>.1||ma)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
+  if(burnHeld&&!(P.webbed>0)&&!CANDLE()){const bA=window.BOTAIM;window.BOTAIM=null;const ma=(mouse&&mouse.held);/* the test bot aims like a phone player: held Burn fires the way it walks; an exact aim only while standing still or walking roughly that way */const bOK=bA!=null&&(il<=.1||Math.abs(((bA-Math.atan2(iy,ix))%6.283+9.425)%6.283-3.1416)<.8);if(bOK)P.aim=bA;else if(mouse&&mouse.held)P.aim=Math.atan2(camY+(mouse.y-VH/2)/TS-(P.y-.3),camX+(mouse.x-VW/2)/TS-P.x);else if(il>.1)P.aim=Math.atan2(iy,ix);if(!tg||il>.1||ma||bOK)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
   if(tg){const want=Math.atan2(tg.y-P.y,tg.x-P.x);let d=want-P.aim;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;P.aim+=d*Math.min(1,dt*14);
     if(P.webbed>0||P.grabbed||P.fly||P.swordT>0||P.swMode>0||introT>0||P.cocoon){P.jetT=0}
     else if(P.fuel<=0){P.jetT=0;if(!CANDLE()&&Math.random()<dt*3){sfx('sputter');parts.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(P.aim)*2,vy:Math.sin(P.aim)*2,life:.2,c:'#ff8a3a',s:.06})}}

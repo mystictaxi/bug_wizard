@@ -60,7 +60,7 @@ function fight(n,B){const P=E.P,fr=E.flameR();
     /* the nest grows back once it has gone a while without flame (NEST_EASE): as that nears, or once it is growing, press in and burn it through more bugs */
     const ease=E.ev('NEST_EASE'),idle=E.t-(n.hitT||0),urg=n.state==='active'&&idle>ease*.6&&n.hp<n.max;if(urg&&!st.urgLog){st.urgLog=1;log(`nest about to regrow (${(n.hp/n.max*100).toFixed(0)}%): pressing in`)}if(!urg)st.urgLog=0;
     if(urg&&db>fr*.9){const g=goTo(qx,qy,fr*.7);vx+=g[0]*1.6;vy+=g[1]*1.6}
-    if(db<fr*.95&&near<(urg?7:3)&&P.fuel>4){const tx=qx+(qx-P.x)/(db||1)*.4,ty=qy+(qy-P.y)/(db||1)*.4;P.aim=Math.atan2(ty-P.y,tx-P.x);window.BOTAIM=P.aim;E.setBurn(true);if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn'}else st.mode='nest-kite';
+    /* no hand aiming at the heap: auto-aim takes the nest when no bug is within NEST_AIM_NEAR, as it does for a player; the bot just keeps the heap in reach */if(db<fr*.95&&near<(urg?7:3)){if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn'}else st.mode='nest-kite';
     if(db>R1+6){const g=goTo(qx,qy,R1);vx+=g[0]*1.5;vy+=g[1]*1.5}
     return steer(vx,vy)}
   if(D(P.x,P.y,ax,ay)>(O.R0??2.8)+4.5){st.mode='rejoin';const g=goTo(ax,ay,1);let vx=g[0]*1.5,vy=g[1]*1.5;for(const b of B){const ex=P.x-b.x,ey=P.y-b.y,e=Math.hypot(ex,ey);if(e<1.3&&e>.01){vx+=ex/e*b.w*.5;vy+=ey/e*b.w*.5}}return steer(vx,vy)}
@@ -78,7 +78,7 @@ function fight(n,B){const P=E.P,fr=E.flameR();
   // bombs when swarmed
   if(near>=(O.bombAt??8)&&E.charges>2){E.dropBomb();st.bombT=E.t}
   // a nest: keep the flame on it whenever nothing is right on top of us (it grows back if we ease off)
-  if(isNest(n)){const nd=D(n.fx,n.fy+.3,P.x,P.y);if(nd<fr*.95&&near<2&&P.fuel>4&&E.losClear(P.x,P.y,n.fx,n.fy+.3)){P.aim=Math.atan2(n.fy+.3-P.y,n.fx-P.x);window.BOTAIM=P.aim;E.setBurn(true);if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn';return steer(vx*.6,vy*.6)}}
+  if(isNest(n)){const nd=D(n.fx,n.fy+.3,P.x,P.y);if(nd<fr*.95&&near<2&&E.losClear(P.x,P.y,n.fx,n.fy+.3)){if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn';return steer(vx*.6,vy*.6)}}
   st.mode='kite';return steer(vx,vy)}
 // a nest's heap as a box (its footprint), the nearest point of it to (x,y), and how far that is
 const nestBox=n=>[n.tx-3,n.ty-2,n.tx+4,n.ty+1],nestNear=(n,x,y)=>{const[a,b,c,d]=nestBox(n),qx=Math.max(a+.2,Math.min(c-.2,x)),qy=Math.max(b+.2,Math.min(d-.2,y));return[qx,qy,Math.hypot(x-qx,y-qy)]};
