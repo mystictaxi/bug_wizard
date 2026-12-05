@@ -3616,30 +3616,61 @@ function arcBeat(n,A,lb,ph){const wk=n.wk||1,z=A.z,bigN=Math.max(.8,wk);
     if(lb===0&&!n.regrouped){n.regrouped=1;nestRegroup(n)}
     /* each nest has its own signature shapes: nest 1 rings and pulses (below), nest 2 spirals and sweeps, nest 3 lunges and the spiral dance with the rhino beetle */
     /* each nest is half new: wave 1 is mostly the last nest's shapes with a little new, wave 2 half and half, the last wave all new. Nest 1 (below): rings, pulses, orbits, sweeps, spirals, lunges, no rammers or hoppers. Nest 2 adds rammers, hoppers, pincers, snakes, turnstiles and boxes. Nest 3 adds the clock hand, vortex, eruption grid, marching lines and the rhino beetle */
-    if(z===1){
-      if(ph===1){const c=lb%12,cy=Math.floor(lb/12);if(c===0)formRing(n,bigN,A.per);if(c===3||c===9)formPulse(n,bigN,A);if(c===6)formOrbit(n,bigN);if(c===10)formSweep(n,bigN,1.1,cy%2);if(c===5){if(cy%2)formSnake(n,bigN,A.per);else formPincer(n,bigN,A.per)}if(c===8&&cy%2)ramPack(n,1)}
-      else if(ph===2){if(lb===0)rainbowNear(6,10);const c=lb%16;if(c===0){formRing(n,bigN,A.per);fleaRing(n,2,A.per)}if(c===2||c===10)formPulse(n,bigN,A);if(c===4)formBox(n,bigN,A.per);if(c===6)ramPack(n,2);if(c===8)formTurn(n,bigN,A.per);if(c===12)formSnake(n,bigN,A.per);if(c===14)formLunge(n,2+z,A.per)}
-      else if(ph===3){if(lb===0)formTurn(n,bigN,A.per,400*A.per);const c=lb%8,cy=Math.floor(lb/8);if(c===0){if(cy%2)formBox(n,bigN,A.per);else formPincer(n,bigN,A.per)}if(c===2&&cy%2)fleaRing(n,3,A.per);if(c===4)formSnake(n,bigN,A.per);if(c===6&&cy%3===0)ramPack(n,1)}
-      return}
-    if(z>=2){/* nest 3 is one shape at a time (Dec 5): the next shape in the phase's list starts only once the last one has (nearly) played out, N3_GAP beats after it, or after N3_WAIT beats whatever; small packs (rammers, helms) ride along on every other shape */
-      if(ph===2&&lb===0){rainbowNear(6,10);spawnBoss(n,'beetle')}
-      const Q=N3_SEQ[ph];if(!Q)return;if(A.n3p!==ph){A.n3p=ph;A.n3i=0;A.n3b??=-99}/* a new phase still waits out the last shape */
-      const since=A.beat-A.n3b,live=mites.filter(m=>!m.dead&&m.form&&m.nest===n&&m.form.type!=='regroup').length;
-      if(since<(A.n3k==='erupt'?N3_GAP_ERUPT:N3_GAP)||(live>N3_LIVE&&since<N3_WAIT))return;
-      const k=Q[A.n3i%Q.length];A.n3i++;A.n3b=A.beat;A.n3k=k;/* an eruption's bugs come up late (holes first), so it gets a longer gap */
-      if(k==='pincer')formPincer(n,bigN,A.per);else if(k==='box')formBox(n,bigN,A.per,'helm');else if(k==='snake')formSnake(n,bigN,A.per);else if(k==='ring'){formRing(n,bigN,A.per);fleaRing(n,2,A.per)}else if(k==='erupt')formErupt(n,bigN,A.per);else if(k==='vortex')formVortex(n,bigN,A.per);else if(k==='turn')formTurn(n,bigN,A.per);else if(k==='march')formMarch(n,bigN,A.per,ph===3?4:3);else if(k==='clock')formClock(n,bigN,A.per);
-      if(A.n3i%2===0){if(ph===1)ramPack(n,1);else helmPack(n,ph===3?2:1)}
-      return}
-    if(ph===1){const c=lb%12;if(c===0){formRing(n,bigN,A.per);fleaRing(n,2,A.per)}if(c===5)ramPack(n,1);if(c===3||c===9)formPulse(n,bigN,A);if(c===6)formOrbit(n,bigN);if(c===10)formSweep(n,bigN,1.1,lb%24===10?1:0)}
-    else if(ph===2){if(lb===0)rainbowNear(6,10);/* halfway through the waves: a rainbow bug (a full heal) to chase */const c=lb%16;if(c===0||c===8){formRing(n,bigN,A.per);fleaRing(n,3,A.per)}if(c===6)ramPack(n,2);if(c===4)arcSpiral(n,3,.9*(lb%32<16?1:-1),6*A.per,A.per/2.5);if(c%4===2)formPulse(n,bigN,A);if(c===12||c===14)formLunge(n,2+z,A.per);if(z>=1&&c===11)formSweep(n,bigN,0,Math.floor(lb/16)%2)}
-    else if(ph===3){if(lb===0){arcSpiral(n,2,.7,400*A.per,A.per/1.4)}const c=lb%8;if(c===0){formRing(n,bigN,A.per);fleaRing(n,3,A.per)}if(c%4===2)formPulse(n,bigN,A);if(c===3)formLunge(n,2+z,A.per);if(lb%24===5)ramPack(n,1)}
+    nestProc(n,A,lb,ph,bigN);
     return}
   if(ph===0){if(lb>0&&lb%6===0)for(let q=0;q<2+z;q++)spawnPack(n,Math.max(3,Math.round(5*wk)))}
   else if(ph===1){const c=lb%12;if(c===0)formOrbit(n,bigN);if(c===6)formSweep(n,bigN,1.1,lb%24===6?1:0);if(lb===(NESTB(n)?10:A.L[1]-10))spawnBoss(n,'beetle')}
   else if(ph===2){const c=lb%20;if(c===0)formRing(n,bigN,A.per);if(c===10)arcSpiral(n,3,.9*(lb%40<20?1:-1),8*A.per,A.per/2.5);if(c===5||c===7||c===9||c===15||c===17)formPulse(n,bigN,A);if(z>=1&&c===13)formSweep(n,bigN,0,Math.floor(lb/20)%2)}
   else if(ph===3){if(lb===0){arcSpiral(n,2,.7,(NESTB(n)?400:A.L[3])*A.per,A.per/2);if(z>=1)spawnBoss(n,'beetle')}if(lb%4===0)formPulse(n,bigN,A);if(lb%4===2)formLunge(n,2+z,A.per)}}
+/* ---- procedural nests (Dec 5) ----
+   Each level has its own nest setup (NP_LEVELS: its shapes by tier, its nest-1 beat template, packs, wave-3 dances, rhino beetles); every level then runs the same formula over it. Within a level every nest runs one script: nest 1's, ramped. Nest 1's three waves are beat templates (NPL().tpl: cycle length, shape slots, pack slots) with nest 1's own shapes in the slots.
+   Nest z starts from nest z-1's slots and swaps a share of them (NP_NEW, per wave) for shapes of tier z, the tier it unlocks (NPL().shapes .t); past the last tier it draws from every tier.
+   Each new slot rotates through its tier's shapes from cycle to cycle, so a wave repeats its rhythm but not its exact shapes. The swap is seeded by the nest's number, so a nest plays the same each run.
+   Room-filling shapes (.area) never overlap: one due while another is out becomes a closing shape of the highest tier open instead.
+   Ramps with z: tempo (A.per in arcInit), pack sizes and kinds (NPL().packs), the wave-3 opening dance (NPL().dance), rhino beetles (.beetle). New nests just add a tier of shapes or bump these. */
+const NP_LEVELS={1:{/* level 1, the castle ground floor */
+ shapes:{
+  ring:{t:0,go:(n,k,A)=>{formRing(n,k,A.per);fleaRing(n,A.ph>1?3:2,A.per)}},
+  pulse:{t:0,go:(n,k,A)=>formPulse(n,k,A)},
+  orbit:{t:0,go:(n,k,A)=>formOrbit(n,k)},
+  sweep:{t:0,go:(n,k,A,cy)=>formSweep(n,k,A.ph===1?1.1:0,cy%2)},
+  spiral:{t:0,go:(n,k,A,cy)=>arcSpiral(n,3,.9*(cy%2?-1:1),6*A.per,A.per/2.5)},
+  lunge:{t:0,go:(n,k,A)=>formLunge(n,2,A.per)},/* aimed dashes: 2 bugs in every nest (more is a wall of hits) */
+  pincer:{t:1,go:(n,k,A)=>formPincer(n,k,A.per)},
+  snake:{t:1,go:(n,k,A)=>formSnake(n,k,A.per)},
+  box:{t:1,go:(n,k,A,cy)=>formBox(n,k,A.per,A.z>=2&&cy%2===0?'helm':undefined)},
+  turn:{t:1,go:(n,k,A)=>formTurn(n,k,A.per)},
+  vortex:{t:2,area:1,go:(n,k,A)=>formVortex(n,k,A.per)},
+  erupt:{t:2,area:1,go:(n,k,A)=>formErupt(n,k,A.per)},
+  march:{t:2,area:1,go:(n,k,A)=>formMarch(n,k,A.per,A.ph>=3?4:3)},
+  clock:{t:2,area:1,go:(n,k,A)=>formClock(n,k,A.per)}},
+tpl:{1:{L:12,s:{0:'ring',3:'pulse',6:'orbit',9:'pulse',10:'sweep'},p:{5:1}},
+          2:{L:16,s:{0:'ring',2:'pulse',4:'spiral',8:'ring',10:'pulse',12:'lunge',14:'lunge'},p:{6:2}},
+          3:{L:8,s:{0:'ring',2:'pulse',3:'lunge',6:'pulse'},p:{5:1},pEvery:3}},
+packs:[['ram'],['ram'],['ram','helm']],/* pack kinds by tier (nest 1's rammers come out as millipedes: spawnSmall) */
+ dance:[(n,A)=>arcSpiral(n,2,.7,400*A.per,A.per/1.4),(n,A)=>formTurn(n,1,A.per,400*A.per)],
+ beetle:z=>z>=2?(z>=4?2:1):0}},
+ NP_NEW=[0,.25,.5,.5],NP_LIVE=4,NP_HEAVY=z=>2+Math.ceil(z/2);/* the formula, the same for every level: share of each wave swapped for the new tier; a shape counts as out while NP_LIVE+ of its bugs are left; busy (tier 1+) shapes out at once: 3 in nests 2 and 3, 4 in 4 and 5 */
+const npLevel=()=>1,/* the level being played (only level 1 so far) */NPL=()=>NP_LEVELS[npLevel()],NP_TIERS=()=>1+Math.max(...Object.values(NPL().shapes).map(q=>q.t));
+function npRng(a){let x=(a*2654435761>>>0)||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+const NP_CACHE={};
+/* the slots of nest z, wave ph: {beat:{base,newTier}}; nest 1 is the template itself */
+function npSlots(z,ph){const key=npLevel()+'|'+z+'|'+ph;if(NP_CACHE[key])return NP_CACHE[key];const T=NPL().tpl[ph];let S;
+  if(z<=0){S={};for(const b in T.s)S[b]={k:T.s[b],tier:0}}
+  else{const P=npSlots(z-1,ph),r=npRng(z*97+ph*13+7),bs=Object.keys(P).map(Number),nNew=Math.max(1,Math.round(bs.length*NP_NEW[ph]));S={};for(const b of bs)S[b]=Object.assign({},P[b]);
+    const order=bs.slice().sort(()=>r()-.5);for(let q=0;q<nNew;q++)S[order[q]]={tier:Math.min(z,NP_TIERS()-1),rot:q,any:z>=NP_TIERS()}}
+  return NP_CACHE[key]=S}
+function npPick(sl,cy,z,ph){if(sl.k)return sl.k;let pool=Object.keys(NPL().shapes).filter(k=>sl.any?NPL().shapes[k].t<=Math.min(z,NP_TIERS()-1):NPL().shapes[k].t===sl.tier);/* new shapes come in in order: in the nest that unlocks them, wave w uses the first w/3 of them (rounded up) */if(!sl.any&&sl.tier===z)pool=pool.slice(0,Math.ceil(pool.length*ph/3));return pool[(sl.rot+cy)%pool.length]}
+function nestProc(n,A,lb,ph,k){const z=A.z,T=NPL().tpl[ph];if(!T)return;const c=lb%T.L,cy=Math.floor(lb/T.L);
+  if(ph===2&&lb===0){rainbowNear(6,10);for(let q=0;q<NPL().beetle(z);q++)spawnBoss(n,'beetle')}/* halfway through: a rainbow bug (a full heal) to chase; from nest 3 a rhino beetle */
+  if(ph===3&&lb===0){NPL().dance[Math.min(z,NPL().dance.length-1)](n,A);if(z>=4)for(let q=0;q<NPL().beetle(z)-1;q++)spawnBoss(n,'beetle')}
+  if(T.p[c]&&(!T.pEvery||cy%T.pEvery===0)){const ks=NPL().packs[Math.min(z,NPL().packs.length-1)],kd=ks[cy%ks.length],sz=T.p[c]+Math.floor(z/3);if(kd==='helm')helmPack(n,sz);else ramPack(n,sz)}
+  const sl=npSlots(z,ph)[c];if(!sl)return;let key=npPick(sl,cy,z,ph);const Sh=NPL().shapes[key];
+  if(Sh.t>0){/* what's out: room-filling shapes, busy shapes (tier 1+); one room-filler at a time and NP_HEAVY busy ones, anything past that is a rest beat (it doesn't come) */const F=new Map();for(const m of mites)if(!m.dead&&m.form&&m.nest===n&&m.form.np)F.set(m.form,(F.get(m.form)||0)+1);let area=0,heavy=0;for(const[f,v]of F)if(v>=NP_LIVE){if(f.np==='area')area++;else heavy++}
+    if(Sh.area&&area>0){/* a room-filler already out: a busy shape instead if there's room */const al=Object.keys(NPL().shapes).filter(q=>NPL().shapes[q].t>0&&!NPL().shapes[q].area&&NPL().shapes[q].t<=z);key=heavy<NP_HEAVY(z)&&al.length?al[(cy+c)%al.length]:null}
+    else if(!Sh.area&&heavy>=NP_HEAVY(z))key=null;else if(Sh.area&&heavy>=NP_HEAVY(z)+1)key=null;if(!key)return}
+  const before=mites.length;NPL().shapes[key].go(n,k,A,cy);const cls=NPL().shapes[key].area?'area':NPL().shapes[key].t>0?'heavy':0;if(cls)for(let q=before;q<mites.length;q++){const m=mites[q];if(m.form)m.form.np=cls}}
 /* the ram bug: closes in, rears for RAM_WIND s (a lane shows where it will go), then butts straight through: little damage, but it knocks you RAM_KNOCK/8 tiles; a short rest after */
-const N3_SEQ={1:['pincer','box','snake','ring','erupt'],2:['vortex','pincer','turn','march','erupt','snake'],3:['clock','vortex','march','erupt','box']},N3_GAP=8,N3_GAP_ERUPT=13,N3_LIVE=4,N3_WAIT=20;/* nest 3's shape lists per phase, and its one-at-a-time pacing (beats; live = formation bugs still out) */
 const RAM_MAX=2,RAM_R=5.5,RAM_WIND=.5,RAM_V=13,RAM_LEN=7.5,RAM_REST=1.1,RAM_KNOCK=28,RAM_DMG=.5;
 function ramClear(x,y,ux,uy,L){for(let d=.5;d<=L;d+=.5)if(isSolid(Math.floor(x+ux*d),Math.floor(y+uy*d)))return false;return true}
 /* the helm bug: a heavy iron-dark helm over its head and shoulders that flame can't get through. It turns to keep the helm on you (HELM_TURN rad/s), so you circle it and burn it from the side or behind */
