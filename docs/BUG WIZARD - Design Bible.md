@@ -130,6 +130,10 @@ The seed stays until you beat or abandon the level.
 - Cleanup: kill what's left. Stragglers scatter when 4 or fewer remain for 14 s.
 - Planned: each zone debuts a new bug variety in its finale.
 
+**Nest found (Dec 5).** The first time a nest comes on screen the game holds: the camera pans to it, NEST FOUND shows, the camera pans back to you and play resumes (`nestSpot`/`nestCineTick`).
+
+**On-screen text (Dec 5).** Text is for big events only. Floating text is whitelisted (`TXT_BIG`: out of fuel, pack lost/regained, boss downs, survivors, story lines). There is no chandelier hint, no swarm phase banners ("THEY ARE FORMING UP" etc.), no millipede gather/scatter text, and no "THE NEST STIRS".
+
 **Camp (Dec 5: the cart is off for now)**
 
 - The cart and the nest doors' rubble are switched off (`NOCART`, `CHOKES_ON=0`); the cart notes below are parked, not deleted. You camp by the entrance (the old supply station: crates, lamp, bedroll), which refills fuel, armor and bombs when you stand at it.

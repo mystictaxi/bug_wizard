@@ -146,7 +146,8 @@ function showBanner(s,sub,c){banner={s,sub,c:c||'#ffcf5a',life:2.4}}
 let feed=[],evtKey='';const evt=document.getElementById('evt'),evtMain=document.getElementById('evtMain'),evtSub=document.getElementById('evtSub');
 function updEvt(){let m='',sub='',c='#f1eadf',a=1;if(banner){m=banner.s;sub=banner.sub;c=banner.c;a=Math.min(1,banner.life*2)}else if(feed.length){const f=feed[feed.length-1];m=f.s+(f.n>1?' ×'+f.n:'');c=f.c;a=Math.min(1,f.life*1.5);const p=feed[feed.length-2];sub=p&&p.life>.5?p.s+(p.n>1?' ×'+p.n:''):''}
   const k=m+'|'+sub+'|'+c;if(k!==evtKey){evtKey=k;evtMain.textContent=m;evtSub.textContent=sub;evtMain.style.color=c}evtMain.style.opacity=evtSub.style.opacity=m?a:0;if(m&&P&&VH&&banner&&banner.center){const top=Math.round(VH/2-22);if(top!==updEvt.top){updEvt.top=top;evt.style.top=top+'px'}}else if(m&&P&&VH){const py=VH/2+(P.y-camY)*TS,bh=44,gap=TS*1.1+8;let top=Math.max(VH*.84,py+gap);if(top+bh>VH-8)top=Math.min(VH*.2,py-gap-bh);top=Math.round(Math.max(56,top));if(top!==updEvt.top){updEvt.top=top;evt.style.top=top+'px'}}}
-function txt(x,y,s,c,size){if((size||18)<=13||/^[-+]?\d/.test(s)||/^(crack|hiss|free!?)$/i.test(s))return;const top=feed[feed.length-1];if(top&&top.s===s&&top.life>1){top.n++;top.life=2.6;return}feed.push({s,c:c||'#fff',life:2.6,n:1});if(feed.length>4)feed.shift()}
+const TXT_BIG=/^(OUT OF FUEL|I must have dropped my pack…|Got my kit back|BEETLE DOWN|CENTIPEDE DOWN|BOSS WEAPON UNLOCKED|SURVIVOR FOUND|INFESTATION ZONE FOUND!|The )/;/* text only for big events */
+function txt(x,y,s,c,size){if(!TXT_BIG.test(s))return;const top=feed[feed.length-1];if(top&&top.s===s&&top.life>1){top.n++;top.life=2.6;return}feed.push({s,c:c||'#fff',life:2.6,n:1});if(feed.length>4)feed.shift()}
 function burst(x,y,n,c,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rnd(.5,1)*(sp||4);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.3,.7),c,s:rnd(.06,.14)})}}
 function target(){return bait?{x:bait.x,y:bait.y}:{x:P.x,y:P.y}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -559,6 +560,13 @@ function bfCine(dt){// the game holds: the camera drifts to the centre, the cent
   for(const p2 of parts){p2.x+=p2.vx*dt;p2.y+=p2.vy*dt;p2.life-=dt}parts=parts.filter(p2=>p2.life>0);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
   if(banner){banner.life-=dt;if(banner.life<=0)banner=null}shake=Math.max(0,shake-dt*.6);
   if(C.t>=PAN+RISE+BACK){B.cine=null;if(c){c.rear=0;c.bm='chase'}for(let q=0;q<22;q++){const a=Math.random()*6.283,r=rnd(1.5,4);const x=n.fx+Math.cos(a)*r,y=n.fy+Math.sin(a)*r;if(isSolid(Math.floor(x),Math.floor(y)))continue;for(const m of bfMilli(x,y,n))m.esc=Math.random()<.6}}}
+let nestCine=null;const NC={pan:.8,hold:1.4,back:.8};
+function nestSpot(){/* a nest comes on screen for the first time: the game holds, the camera goes to it, NEST FOUND, back to you */if(nestCine||state!=='play'||P.cocoon||deathT>0||introT>0)return;const hx=VW/2/TS-1.5,hy=VH/2/TS-1.5;
+  for(const n of nests){if(n.found||!NESTB(n)||n.state==='dead')continue;if(Math.abs(n.fx-camX)<hx&&Math.abs(n.fy-1-camY)<hy){n.found=1;nestCine={n,t:0,x0:camX,y0:camY};P.vx=P.vy=0;sfx('zone');return}}}
+function nestCineTick(dt){const C=nestCine,n=C.n,e=x=>x<0?0:x>1?1:x*x*(3-2*x),hudT=52/TS;C.t+=dt;const f=C.t<NC.pan?e(C.t/NC.pan):C.t<NC.pan+NC.hold?1:1-e((C.t-NC.pan-NC.hold)/NC.back);
+  camX=C.x0+(n.fx-C.x0)*f;camY=C.y0+(n.fy-1-hudT-C.y0)*f;if(!C.b&&C.t>=NC.pan*.8){C.b=1;showBanner('NEST FOUND','','#ff5a4a');banner.life=NC.hold+.4}
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);if(banner){banner.life-=dt;if(banner.life<=0)banner=null}shake=Math.max(0,shake-dt*.6);
+  if(C.t>=NC.pan+NC.hold+NC.back){camX=C.x0;camY=C.y0;nestCine=null}}
 function bfTailOff(c,i){const T=c.tail,n=c.segs.length;if(!T||i<n-2)return[0,0];const w=i===n-1?1:.45,ca=Math.cos(T.a),sa=Math.sin(T.a);let o=0;if(T.ph==='wind')o=-.35*w*Math.min(1,T.t/.45)+Math.sin(t*55)*.06;else if(T.ph==='strike')o=w*(-.35+1.6*Math.sin(Math.min(1,T.t/.2)*Math.PI*.5));else o=w*1.25*(1-Math.min(1,T.t/.4));return[ca*o,sa*o]}
 function bfOverPlayer(){const c=cents.find(q=>q.queen&&!q.dead);if(!c||!draw.ec)return;const rr=TS*SEGR*(c.sz||1)*1.05;let any=false,bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;ctx.save();ctx.beginPath();
   for(const s of c.segs){if(s.hidden||Math.hypot(s.x-P.x,s.y-P.y)>4.5||s.y<P.y-.15)continue;const tO=c.tail?bfTailOff(c,c.segs.indexOf(s)):[0,0],x=X(s.x+tO[0]),y=Y(s.y+tO[1]);ctx.moveTo(x+rr,y);ctx.ellipse(x,y,rr,rr,0,0,6.283);any=true;bx0=Math.min(bx0,x-rr);by0=Math.min(by0,y-rr);bx1=Math.max(bx1,x+rr);by1=Math.max(by1,y+rr)}
@@ -641,7 +649,7 @@ function bfMilli(x,y,n,k){const before=mites.length;for(let q=0;q<(k||1);q++)spa
 function bfPop(sc){const n=BF.n;sc.gone=true;sfx('splat');sfx('crack');shake=Math.max(shake,.25);burst(sc.x,sc.y,40,'#d8d0a0',6);burst(sc.x,sc.y,20,'#ff9040',5);
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const kk=Math.floor(sc.x)+a+(Math.floor(sc.y)+b)*W;if(!solid[kk]){fire[kk]=Math.max(fire[kk],1.2);fireKind[kk]=0}}
   if(BF.state==='quiet'){BF.state='build';BF.buildT=0;BF.rumT=0;showBanner('SOMETHING STIRS UNDER THE FLOOR','','#ff3a3a');sfx('rumble');return}
-  BF.scatterT=15;BF.mode='stalk';txt(sc.x,sc.y-1.2,'THE MILLIPEDES SCATTER','#e8dcc4',16)}
+  BF.scatterT=15;BF.mode='stalk';0}
 function bfDrop(ch,c){ch.state='down';ch.downT=t;sfx('boom');shake=Math.max(shake,.6);hitstop=.1;for(let q=0;q<26;q++){const a=Math.random()*6.283,sp=rnd(2,7);debris.push({x:ch.x,y:ch.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.3,vz:rnd(3,9),life:rnd(.8,1.5),s:rnd(.07,.16),c:Math.random()<.5?'#5a5048':'#ffcf6a',spin:rnd(0,6)})}
   if(Math.hypot(P.x-ch.x,P.y-ch.y)<1.5&&state==='play'){P.hp=0;P.armor=0;sfx('hurt');shake=Math.max(shake,.6);burst(P.x,P.y,18,'#ff5a4a',5);gameOver()}
   chandKill((x,y)=>Math.hypot(x-ch.x,y-ch.y)<2);
@@ -694,7 +702,7 @@ function bossBrain(dt){const B=BF;if(!B)return;if(B.openT&&t>=B.openT){B.openT=0
     if(spots.length){const sp=spots[Math.floor(Math.random()*spots.length)],L={x:sp.x,y:sp.y,t:0,ms:[],field:new Int16Array(N),end:false};buildField(L.field,Math.floor(sp.x),Math.floor(sp.y));
       const free=ms.filter(m=>!m.lay).sort((a,b)=>Math.hypot(a.x-sp.x,a.y-sp.y)-Math.hypot(b.x-sp.x,b.y-sp.y)).slice(0,5);for(const m of free){m.lay=L;L.ms.push(m)}
       while(L.ms.length<5){const e=B.edge.filter(q=>Math.hypot(q[0]-P.x,q[1]-P.y)>8).sort((a,b)=>Math.hypot(a[0]-sp.x,a[1]-sp.y)-Math.hypot(b[0]-sp.x,b[1]-sp.y))[Math.floor(Math.random()*4)];if(!e)break;for(const m of bfMilli(e[0],e[1],n)){m.lay=L;L.ms.push(m)}}
-      B.lays.push(L);txt(sp.x,sp.y-1,'MILLIPEDES GATHER','#c8b890',16);sfx('skit')}}
+      B.lays.push(L);sfx('skit')}}
   for(const L of B.lays){const alive=L.ms.filter(m=>!m.dead);if(alive.length<2){L.end=true;for(const m of alive)m.lay=null;continue}
     if(alive.filter(m=>Math.hypot(m.x-L.x,m.y-L.y)<1.4).length>=3){L.t+=dt;if(Math.random()<dt*2)sfx('skit')}
     if(L.t>=7){L.end=true;for(const m of alive)m.lay=null;B.sacs.push({x:L.x,y:L.y,burn:0,gone:false,grow:0});B.mode='attack';showBanner('A SAC IS LAID','the millipedes turn on you','#ff8a6a')}}
@@ -775,7 +783,7 @@ function bfBar(){if(!BF)return;{const c=cents.find(q=>q.queen&&!q.dead);if(c&&BF
     ctx.font='700 14px Cinzel,serif';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillText('THE CENTIPEDE',VW/2+1,by-7);ctx.fillStyle='#e8d8c8';ctx.fillText('THE CENTIPEDE',VW/2,by-8);ctx.restore()}}}
 // a chandelier's rope: hold the flame on its knot (or lose the table it's tied to) and it burns through, then the chandelier falls
 const CH_BURN=1.3,CH_SLIP=.55;// rope burn time, then the slip: a lurch and a hang before it falls (the body has time to come under it)
-function chandTick(list,dt,canHint,onDrop){for(const ch of list){ch.sw+=dt;if(ch.state==='up'&&!chandHinted&&canHint&&Math.hypot(P.x-ch.bx,P.y-ch.by)<2.2){chandHinted=true;showBanner('HOLD YOUR FLAME ON THE ROPE','it drops the chandelier','#ffcf6a')}if(ch.state==='up'){let hot=false;for(const j of jets)if(j.man&&Math.hypot(j.x-ch.bx,j.y-ch.by)<.85){hot=true;break}
+function chandTick(list,dt,canHint,onDrop){for(const ch of list){ch.sw+=dt;if(ch.state==='up'&&!chandHinted&&canHint&&Math.hypot(P.x-ch.bx,P.y-ch.by)<2.2){chandHinted=true}if(ch.state==='up'){let hot=false;for(const j of jets)if(j.man&&Math.hypot(j.x-ch.bx,j.y-ch.by)<.85){hot=true;break}
       ch.heat=hot?ch.heat+dt:Math.max(0,ch.heat-dt);if(ch.heat>.3||(ch.anchor>=0&&furn[ch.anchor]!==FT.TABLE)){ch.state='burn';ch.t=0;sfx('sizzle')}}
     else if(ch.state==='burn'){ch.t+=dt;if(Math.random()<dt*20)parts.push({x:ch.bx+rnd(-.1,.1),y:ch.by-.1,vx:rnd(-.3,.3),vy:-rnd(.3,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.08});if(ch.t>=CH_BURN){ch.state='slip';ch.t=0;ch.z0=ch.z;sfx('crack');shake=Math.max(shake,.12)}}
     else if(ch.state==='slip'){ch.t+=dt;ch.sw+=dt*5;ch.z=ch.z0-.45*Math.min(1,ch.t/.12);if(ch.t>=CH_SLIP){ch.state='fall';ch.vz=4}}
@@ -2623,7 +2631,7 @@ function nestBurn(n){const A=n.arc;if(A){A.done=1;A.emit=[]}n.queue=0;for(const 
   for(let q=0;q<4;q++)rings.push({x:n.fx,y:n.fy,r:.2+q*.3,life:.8+q*.2,c:'255,140,50'});burst(n.fx,n.fy-.6,50,'#ffb040',7);burst(n.fx,n.fy-.6,30,'#2a1c14',5);shake=Math.max(shake,.7);hitstop=Math.max(hitstop,.12);sfx('boom');killNest(n)}
 function nestGuard(n,d,dt){/* closer = faster, and more of them: a nest defends itself before it is lit */const own=mites.filter(m=>!m.dead&&m.nest===n).length,cap=Math.round(3+(NEST_GUARD_R-d)*1.2);n.gT=(n.gT??1)-dt;
   if(d<NEST_GUARD_R&&own<cap&&n.gT<=0&&mites.length<MAXM){n.gT=Math.max(.45,(d-1.5)*.32);const a=Math.atan2(P.y-n.fy,P.x-n.fx)+rnd(-1.2,1.2),x=n.fx+Math.cos(a)*1.3,y=n.fy+Math.sin(a)*.6;if(!isSolid(Math.floor(x),Math.floor(y))){spawnSmall(pickMix(n.th),x,y,n);const m=mites[mites.length-1];if(m&&m.nest===n){m.guard=1;m.vx=Math.cos(a)*3;m.vy=Math.sin(a)*3}burst(x,y,4,'#5a4532',2);if(Math.random()<.4)sfx('skit')}}}
-function wake(n){if(n.state!=='dormant')return;sfx('zone');const nb=NESTB(n);if(nb)chokeSeal(n);if(nb)nestWebsBurn(n);n.state='active';n.wakeAt=t+(nb?0:CRACK_CAM.pan);if(nb){shake=Math.max(shake,.9);rings.push({x:n.fx,y:n.fy,r:.3,life:.8,c:'255,90,74'});n.hitT=t;n.regrouped=0;sfx('rumble')}else{introT=CRACK_CAM.total;crackCam={n,t:0}}P.vx=P.vy=0;n.burst=Math.round(80*(nb?FLOOD_K:1)*(CARTM?RAMP[Math.min(RAMP.length-1,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length)].k:(1+cleared*.25)));n.seen=true;n.waveT=1.2+CRACK_CAM.pan;{const others=nests.filter(o=>o!==n&&o.state==='active').length;if(others)showBanner('INFESTATION ZONE FOUND!',`${others+1} zones active · twice the bugs`,'#ff5a4a');else if(NESTB(n))showBanner('THE NEST STIRS','they come to defend it · burn it down','#ff5a4a');else showBanner('INFESTATION ZONE FOUND!','kill everything that comes out of the crack','#ff5a4a')}/* the first bugs come out once the camera is on the crack: see crackCam */}
+function wake(n){if(n.state!=='dormant')return;sfx('zone');const nb=NESTB(n);if(nb)chokeSeal(n);if(nb)nestWebsBurn(n);n.state='active';n.wakeAt=t+(nb?0:CRACK_CAM.pan);if(nb){shake=Math.max(shake,.9);rings.push({x:n.fx,y:n.fy,r:.3,life:.8,c:'255,90,74'});n.hitT=t;n.regrouped=0;sfx('rumble')}else{introT=CRACK_CAM.total;crackCam={n,t:0}}P.vx=P.vy=0;n.burst=Math.round(80*(nb?FLOOD_K:1)*(CARTM?RAMP[Math.min(RAMP.length-1,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length)].k:(1+cleared*.25)));n.seen=true;n.waveT=1.2+CRACK_CAM.pan;{const others=nests.filter(o=>o!==n&&o.state==='active').length;if(others)showBanner('INFESTATION ZONE FOUND!',`${others+1} zones active · twice the bugs`,'#ff5a4a');else if(NESTB(n));else showBanner('INFESTATION ZONE FOUND!','kill everything that comes out of the crack','#ff5a4a')}/* the first bugs come out once the camera is on the crack: see crackCam */}
 function hurtNest(n,d){if(n.state==='dead'||n.covered)return;if(NESTB(n)){if(n.state==='dormant'){wake(n);return}if(introT>0)return;n.hp-=d;n.hitT=t;n.flash=.08;if(Math.random()<.25)burst(n.fx+rnd(-1,1),n.fy-rnd(.3,1.4),2,Math.random()<.5?'#ffb040':'#ff6a2a',2);if(n.hp<=0){n.hp=0;nestBurn(n)}return}wake(n);return;n.hp-=d;n.flash=.12;if(n.hp<=0)killNest(n)}
 function killNest(n){setTimeout(()=>{if(state==='play')recoverSiphons(n)},2600);if(n.isQueen&&!CARTM){setTimeout(()=>{if(state==='play')upSword()},1800);}n.state='dead';sfx('nestdie');chokeClear(n);cleared++;award('nest');terrClear(n);for(const[a,b]of NEST_FOOT)if(solid[n.tx+a+(n.ty+b)*W]===5){solid[n.tx+a+(n.ty+b)*W]=0;fieldDirty=true}
   burst(n.fx,n.fy,60,n.th.col,8);if(!CARTM){burst(n.fx,n.fy,30,'#ffcf5a',6);rings.push({x:n.fx,y:n.fy,r:0,life:1,c:'255,207,90',slow:1});
@@ -2929,7 +2937,7 @@ updFurn(dt);updEvents(dt);updWallBugs(dt);updChasms(dt);updDust(dt);updScouts(dt
   if(covers.length){const dn=nests.filter(q=>q.state==='dormant');
     for(const cv of covers){if(cv.gone||cv.nest||!cv.lair)continue;cv.lt=(cv.lt??rnd(4,24))-dt;if(cv.lt<=0){cv.lt=rnd(14,28);if(dn.length&&mites.length<90&&terrLive(cv.x+cv.w/2,cv.y+cv.h/2)&&Math.hypot(cv.x+cv.w/2-P.x,cv.y+cv.h/2-P.y)<18){const e=coverEdge(cv),q=dn[Math.floor(Math.random()*dn.length)];spawnSmall(pickMix(q.th),e[0],e[1],q);cv.emitT=t}}}
     hideAcc+=dt;if(hideAcc>.3){hideAcc=0;for(const m of mites){if(m.dead||m.fly||m.climb>0||!m.nest||m.nest.state!=='dormant')continue;const k=Math.floor(m.x)+Math.floor(m.y)*W;let cv=-1;for(const dd of[1,-1,W,-W])if(coverOf[k+dd]>=0){cv=coverOf[k+dd];break}if(cv<0||Math.random()>.1||Math.hypot(m.x-P.x,m.y-P.y)<3)continue;m.dead=true;burst(m.x,m.y,4,'#5a4a3a',2)}}}
-  for(const n of nests){if(n.state==='dead')continue;n.flash-=dt;const d=Math.hypot(P.x-n.fx,P.y-n.fy);if(NESTB(n)&&n.state==='dormant'&&!n.webbed&&webT&&webWall){n.webbed=1;nestWebs(n)}
+  nestSpot();for(const n of nests){if(n.state==='dead')continue;n.flash-=dt;const d=Math.hypot(P.x-n.fx,P.y-n.fy);if(NESTB(n)&&n.state==='dormant'&&!n.webbed&&webT&&webWall){n.webbed=1;nestWebs(n)}
     if(n.state==='dormant'&&NESTB(n)){n.rearm=0;n.pendingReveal=false;n.scoutT-=dt;if(n.scoutT<=0){n.scoutT=rnd(5,9);if(mites.length<90&&d>NEST_GUARD_R)spawnSmall(pickMix(n.th),n.fx+rnd(-1,1),n.fy+.9,n)}if(state==='play'&&!P.cocoon)nestGuard(n,d,dt);n.hp=Math.min(n.max,n.hp+n.max*NEST_REGEN*2*dt);continue}
     if(n.state==='dormant'){if(n.rearm){/* gone quiet after a swarm death: step back within a few tiles of it and the zone starts again from its first wave */if(d<3.2&&state==='play'&&!P.cocoon){n.rearm=0;wake(n)}continue}if(n.pendingReveal){n.pendingReveal=false;clearCrackAsh(n);txt(n.fx,n.fy-1.4,'INFESTATION ZONE FOUND!','#ff7aa8',20);wake(n);continue}n.scoutT-=dt;if(n.covered){if(n.scoutT<=0){n.scoutT=rnd(10,18);const cv=covers[n.cover];if(cv&&mites.length<90&&d<18){const e=coverEdge(cv);spawnSmall(pickMix(n.th),e[0],e[1],n);cv.emitT=t}}continue}if(n.scoutT<=0){n.scoutT=rnd(6,11);if(mites.length<90)spawnSmall(pickMix(n.th),n.fx,n.fy,n)}if(d<WAKE_R)wake(n);continue}
     if(NESTB(n)&&n.state==='active'&&t-(n.hitT||0)>NEST_EASE&&n.hp<n.max)n.hp=Math.min(n.max,n.hp+n.max*NEST_REGEN*dt);
@@ -3542,7 +3550,7 @@ function arcTick(n,dt){const A=n.arc;
 function arcBeat(n,A,lb,ph){const wk=n.wk||1,z=A.z,bigN=Math.max(.8,wk);
   // the drum: a slow heartbeat through the chaos, every other beat while they form up, every beat after; the dance adds an off-beat tick
   if(ph===0?lb%4===0||NESTB(n)&&lb%2===0:ph===1?lb%2===0||NESTB(n):true)sfx(lb%4===0?'drum':'drum2');if(ph===3&&lb%2===1)sfx('tick');
-  if(lb===0&&ph>0){showBanner(ARC_NAME[ph],ph===3?'slip into the gaps':'','#ff8a6a');if(ph===3)sfx('rumble')}
+  if(lb===0&&ph===3)sfx('rumble')
   if(NESTB(n)){/* a nest under fire keeps you moving: rings close on you from the first stage, pulses burst from the heap, lunges cut across; more of it as its life goes */
     if(ph===0)return;/* the flood: no shapes yet, just the swarm pouring in (nestFlood) */
     if(lb===0&&!n.regrouped){n.regrouped=1;nestRegroup(n)}
@@ -3859,7 +3867,7 @@ function bossReset(){if(!BSNAP||!BF)return;const{x0,y0,x1,y1,arr,ns}=BSNAP,A=BS_
   BF=bfInit();if(BF){BF.open=true;bfDoors(true,true)}debris=[];fieldDirty=true}
 
 // ---------- update ----------
-function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}
+function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}
   beatT+=dt;if(beatT>=BEAT){beatT-=BEAT;onBeat()}pulse=Math.max(0,pulse-dt*3);shake=Math.max(0,shake-dt);
 
   if(bait){bait.life-=dt;if(bait.life<=0){bait=null;baitCd=BAIT_CD;updBtns()}}else if(baitCd>0){const was=Math.ceil(baitCd);baitCd=Math.max(0,baitCd-dt);if(Math.ceil(baitCd)!==was)updBtns()}
