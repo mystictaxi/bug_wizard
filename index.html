@@ -3594,10 +3594,14 @@ function arcBeat(n,A,lb,ph){const wk=n.wk||1,z=A.z,bigN=Math.max(.8,wk);
       else if(ph===2){if(lb===0)rainbowNear(6,10);const c=lb%16;if(c===0){formRing(n,bigN,A.per);fleaRing(n,2,A.per)}if(c===2||c===10)formPulse(n,bigN,A);if(c===4)formBox(n,bigN,A.per);if(c===6)ramPack(n,2);if(c===8)formTurn(n,bigN,A.per);if(c===12)formSnake(n,bigN,A.per);if(c===14)formLunge(n,2+z,A.per)}
       else if(ph===3){if(lb===0)formTurn(n,bigN,A.per,400*A.per);const c=lb%8,cy=Math.floor(lb/8);if(c===0){if(cy%2)formBox(n,bigN,A.per);else formPincer(n,bigN,A.per)}if(c===2&&cy%2)fleaRing(n,3,A.per);if(c===4)formSnake(n,bigN,A.per);if(c===6&&cy%3===0)ramPack(n,1)}
       return}
-    if(z>=2){
-      if(ph===1){const c=lb%12,cy=Math.floor(lb/12);if(c===0)formPincer(n,bigN,A.per);if(c===3)formBox(n,bigN,A.per,'helm');if(c===6)formSnake(n,bigN,A.per);if(c===9){formRing(n,bigN,A.per);fleaRing(n,2,A.per)}if(c===5)ramPack(n,1);if(c===10){if(cy%2)formErupt(n,bigN,A.per);else helmPack(n,1)}}
-      else if(ph===2){if(lb===0){rainbowNear(6,10);spawnBoss(n,'beetle')}const c=lb%16;if(c===0)formVortex(n,bigN,A.per);if(c===4)formTurn(n,bigN,A.per);if(c===8)formMarch(n,bigN,A.per,3);if(c===2||c===10)formPincer(n,bigN,A.per);if(c===12)formErupt(n,bigN,A.per);if(c===6)helmPack(n,2);if(c===14)formSnake(n,bigN,A.per)}
-      else if(ph===3){if(lb===0)formClock(n,bigN,A.per);const c=lb%12;if(c===0)formVortex(n,bigN,A.per);if(c===4)formMarch(n,bigN,A.per,4);if(c===8)formErupt(n,bigN,A.per);if(c===6)helmPack(n,2);if(lb>0&&lb%26===0)formClock(n,bigN,A.per)}
+    if(z>=2){/* nest 3 is one shape at a time (Dec 5): the next shape in the phase's list starts only once the last one has (nearly) played out, N3_GAP beats after it, or after N3_WAIT beats whatever; small packs (rammers, helms) ride along on every other shape */
+      if(ph===2&&lb===0){rainbowNear(6,10);spawnBoss(n,'beetle')}
+      const Q=N3_SEQ[ph];if(!Q)return;if(A.n3p!==ph){A.n3p=ph;A.n3i=0;A.n3b??=-99}/* a new phase still waits out the last shape */
+      const since=A.beat-A.n3b,live=mites.filter(m=>!m.dead&&m.form&&m.nest===n&&m.form.type!=='regroup').length;
+      if(since<(A.n3k==='erupt'?N3_GAP_ERUPT:N3_GAP)||(live>N3_LIVE&&since<N3_WAIT))return;
+      const k=Q[A.n3i%Q.length];A.n3i++;A.n3b=A.beat;A.n3k=k;/* an eruption's bugs come up late (holes first), so it gets a longer gap */
+      if(k==='pincer')formPincer(n,bigN,A.per);else if(k==='box')formBox(n,bigN,A.per,'helm');else if(k==='snake')formSnake(n,bigN,A.per);else if(k==='ring'){formRing(n,bigN,A.per);fleaRing(n,2,A.per)}else if(k==='erupt')formErupt(n,bigN,A.per);else if(k==='vortex')formVortex(n,bigN,A.per);else if(k==='turn')formTurn(n,bigN,A.per);else if(k==='march')formMarch(n,bigN,A.per,ph===3?4:3);else if(k==='clock')formClock(n,bigN,A.per);
+      if(A.n3i%2===0){if(ph===1)ramPack(n,1);else helmPack(n,ph===3?2:1)}
       return}
     if(ph===1){const c=lb%12;if(c===0){formRing(n,bigN,A.per);fleaRing(n,2,A.per)}if(c===5)ramPack(n,1);if(c===3||c===9)formPulse(n,bigN,A);if(c===6)formOrbit(n,bigN);if(c===10)formSweep(n,bigN,1.1,lb%24===10?1:0)}
     else if(ph===2){if(lb===0)rainbowNear(6,10);/* halfway through the waves: a rainbow bug (a full heal) to chase */const c=lb%16;if(c===0||c===8){formRing(n,bigN,A.per);fleaRing(n,3,A.per)}if(c===6)ramPack(n,2);if(c===4)arcSpiral(n,3,.9*(lb%32<16?1:-1),6*A.per,A.per/2.5);if(c%4===2)formPulse(n,bigN,A);if(c===12||c===14)formLunge(n,2+z,A.per);if(z>=1&&c===11)formSweep(n,bigN,0,Math.floor(lb/16)%2)}
@@ -3608,6 +3612,7 @@ function arcBeat(n,A,lb,ph){const wk=n.wk||1,z=A.z,bigN=Math.max(.8,wk);
   else if(ph===2){const c=lb%20;if(c===0)formRing(n,bigN,A.per);if(c===10)arcSpiral(n,3,.9*(lb%40<20?1:-1),8*A.per,A.per/2.5);if(c===5||c===7||c===9||c===15||c===17)formPulse(n,bigN,A);if(z>=1&&c===13)formSweep(n,bigN,0,Math.floor(lb/20)%2)}
   else if(ph===3){if(lb===0){arcSpiral(n,2,.7,(NESTB(n)?400:A.L[3])*A.per,A.per/2);if(z>=1)spawnBoss(n,'beetle')}if(lb%4===0)formPulse(n,bigN,A);if(lb%4===2)formLunge(n,2+z,A.per)}}
 /* the ram bug: closes in, rears for RAM_WIND s (a lane shows where it will go), then butts straight through: little damage, but it knocks you RAM_KNOCK/8 tiles; a short rest after */
+const N3_SEQ={1:['pincer','box','snake','ring','erupt'],2:['vortex','pincer','turn','march','erupt','snake'],3:['clock','vortex','march','erupt','box']},N3_GAP=8,N3_GAP_ERUPT=13,N3_LIVE=4,N3_WAIT=20;/* nest 3's shape lists per phase, and its one-at-a-time pacing (beats; live = formation bugs still out) */
 const RAM_MAX=2,RAM_R=5.5,RAM_WIND=.5,RAM_V=13,RAM_LEN=7.5,RAM_REST=1.1,RAM_KNOCK=28,RAM_DMG=.5;
 function ramClear(x,y,ux,uy,L){for(let d=.5;d<=L;d+=.5)if(isSolid(Math.floor(x+ux*d),Math.floor(y+uy*d)))return false;return true}
 /* the helm bug: a heavy iron-dark helm over its head and shoulders that flame can't get through. It turns to keep the helm on you (HELM_TURN rad/s), so you circle it and burn it from the side or behind */
