@@ -3670,6 +3670,7 @@ function nestProc(n,A,lb,ph,k){const z=A.z,T=NPL().tpl[ph];if(!T)return;const c=
   if(Sh.t>0){/* what's out: room-filling shapes, busy shapes (tier 1+); one room-filler at a time and NP_HEAVY busy ones, anything past that is a rest beat (it doesn't come) */const F=new Map();for(const m of mites)if(!m.dead&&m.form&&m.nest===n&&m.form.np)F.set(m.form,(F.get(m.form)||0)+1);let area=0,heavy=0;for(const[f,v]of F)if(v>=NP_LIVE){if(f.np==='area')area++;else heavy++}
     if(Sh.area&&area>0){/* a room-filler already out: a busy shape instead if there's room */const al=Object.keys(NPL().shapes).filter(q=>NPL().shapes[q].t>0&&!NPL().shapes[q].area&&NPL().shapes[q].t<=z);key=heavy<NP_HEAVY(z)&&al.length?al[(cy+c)%al.length]:null}
     else if(!Sh.area&&heavy>=NP_HEAVY(z))key=null;else if(Sh.area&&heavy>=NP_HEAVY(z)+1)key=null;if(!key)return}
+  if(key==='box'&&mites.some(m=>!m.dead&&m.form&&m.nest===n&&m.form.type==='box'))return;/* one box at a time: a second box due while one is closing is a rest beat */
   const before=mites.length;NPL().shapes[key].go(n,k,A,cy);const cls=NPL().shapes[key].area?'area':NPL().shapes[key].t>0?'heavy':0;if(cls)for(let q=before;q<mites.length;q++){const m=mites[q];if(m.form)m.form.np=cls}}
 /* the ram bug: closes in, rears for RAM_WIND s (a lane shows where it will go), then butts straight through: little damage, but it knocks you RAM_KNOCK/8 tiles; a short rest after */
 const RAM_MAX=2,RAM_R=5.5,RAM_WIND=.5,RAM_V=13,RAM_LEN=7.5,RAM_REST=1.1,RAM_KNOCK=28,RAM_DMG=.5;
@@ -3786,8 +3787,8 @@ function formSnake(n,k,per){const p=flankPos(n);if(!p)return;const F={type:'snak
 function formTurn(n,k,per,dur){const[rx,ry,rw,rh]=zoneRect(n),L=Math.min(9,Math.max(rw,rh)/2),F={type:'turn',cx:n.fx,cy:n.fy,w:(Math.random()<.5?1:-1)*.5*nestK(n,NEST_SPD),dur:dur||per*14,t0:t+per,hold:per,kind:LINE_KIND},a0=Math.random()*6.283;
   for(let q=0;q<4;q++){const g=rnd(2.5,L-1);for(let r=1.3;r<=L;r+=LINE_GAP){if(Math.abs(r-g)<1.1)continue;const a=a0+q*Math.PI/2,x=F.cx+Math.cos(a)*r,y=F.cy+Math.sin(a)*r,m=formBug(n,'milli',F,x,y);if(m){m.fa0=a;m.fr=r;emerge(x,y,m)}}}rings.push({x:n.fx,y:n.fy,r:.2,life:.4,c:'255,90,74'})}
 // box: a square round you that shrinks; a gap in the middle of one side
-const HBOX_N=4,HBOX_GAP=.25;
-function formBox(n,k,per,kind){/* nest 3's box is a wall of helm bugs, shields turned in: get out through the gap and burn their backs */const H=kind==='helm',F={type:'box',cx:P.x,cy:P.y,S0:6,dur:per*(H?11:8),t0:t+per,hold:per,kind,Smin:H?1.8:.6},gs=Math.floor(Math.random()*4),N=H?HBOX_N:Math.round(10*Math.min(1.5,k)*nestK(n,NEST_CNT));
+const HBOX_N=4,HBOX_GAP=.25,BOX_T=3.2,HBOX_T=4.5;/* a box never closes faster than BOX_T s (helm box HBOX_T s), however fast the nest's beat */
+function formBox(n,k,per,kind){/* nest 3's box is a wall of helm bugs, shields turned in: get out through the gap and burn their backs */const H=kind==='helm',F={type:'box',cx:P.x,cy:P.y,S0:6,dur:Math.max(per*(H?11:8),H?HBOX_T:BOX_T),t0:t+per,hold:per,kind,Smin:H?1.8:.6},gs=Math.floor(Math.random()*4),N=H?HBOX_N:Math.round(10*Math.min(1.5,k)*nestK(n,NEST_CNT));
   /* the helm box is beatable: few bugs, two wide gaps on opposite sides, a slow close that stops short of crushing you: step out through a gap and burn their backs */
   for(let sd=0;sd<4;sd++)for(let i=0;i<N;i++){const f=(i+.5)/N;if(H?(sd%2===gs%2&&Math.abs(f-.5)<HBOX_GAP):(sd===gs&&Math.abs(f-.5)<.17))continue;const m0={fs:sd+f},[x,y]=boxPt(F,m0.fs,F.S0+(F.Smin??.6)),m=formBug(n,'milli',F,x,y);if(m){m.fs=m0.fs;emerge(x,y,m)}}sfx('skit')}
 const boxPt=(F,fs,s)=>{const sd=Math.floor(fs)%4,f=fs-Math.floor(fs);return sd===0?[F.cx-s+2*s*f,F.cy-s]:sd===1?[F.cx+s,F.cy-s+2*s*f]:sd===2?[F.cx+s-2*s*f,F.cy+s]:[F.cx-s,F.cy+s-2*s*f]};
