@@ -100,7 +100,7 @@ The seed stays until you beat or abandon the level.
 
 **Controls (phone first)**
 
-- Drag anywhere to move (WASD on keyboard). The flamethrower auto-aims at the nearest visible bug.
+- Drag anywhere to move (WASD on keyboard). The flamethrower auto-aims at the nearest visible bug. It takes the nest too, by the rule the test bot proved: the nearest bit of a found nest in reach once fewer than 3 of bug-weight are within 1.6 tiles of you (big bugs weigh more), or fewer than 7 when the nest is close to growing back (`NEST_AIM_NEAR`, `NEST_AIM_CROWD`, `NEST_AIM_URG`, Dec 5). Your job is to stay at reach and keep bugs off you. The test bot uses the same auto-aim (no hand-aiming at the heap), and when it holds Burn it fires the way it walks, like a phone player. A second mode without auto-aim is planned; the game is designed to auto-aim for now.
 - Bottom bar, left to right: Bomb (gold), Burn (orange, hold to fire where you face). Bomb is one press: it goes off where you stand (Space on keyboard). No Detonate, no Siphon (Dec 5).
 - The sword swings automatically at close range and when you're out of fuel.
 
