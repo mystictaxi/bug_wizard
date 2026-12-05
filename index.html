@@ -3584,7 +3584,7 @@ function arcBeat(n,A,lb,ph){const wk=n.wk||1,z=A.z,bigN=Math.max(.8,wk);
       else if(ph===3){if(lb===0)formTurn(n,bigN,A.per,400*A.per);const c=lb%8,cy=Math.floor(lb/8);if(c===0){if(cy%2)formBox(n,bigN,A.per);else formPincer(n,bigN,A.per)}if(c===2&&cy%2)fleaRing(n,3,A.per);if(c===4)formSnake(n,bigN,A.per);if(c===6&&cy%3===0)ramPack(n,1)}
       return}
     if(z>=2){
-      if(ph===1){const c=lb%12,cy=Math.floor(lb/12);if(c===0)formPincer(n,bigN,A.per);if(c===3)formBox(n,bigN,A.per);if(c===6)formSnake(n,bigN,A.per);if(c===9){formRing(n,bigN,A.per);fleaRing(n,2,A.per)}if(c===5)ramPack(n,1);if(c===10){if(cy%2)formErupt(n,bigN,A.per);else helmPack(n,1)}}
+      if(ph===1){const c=lb%12,cy=Math.floor(lb/12);if(c===0)formPincer(n,bigN,A.per);if(c===3)formBox(n,bigN,A.per,'helm');if(c===6)formSnake(n,bigN,A.per);if(c===9){formRing(n,bigN,A.per);fleaRing(n,2,A.per)}if(c===5)ramPack(n,1);if(c===10){if(cy%2)formErupt(n,bigN,A.per);else helmPack(n,1)}}
       else if(ph===2){if(lb===0){rainbowNear(6,10);spawnBoss(n,'beetle')}const c=lb%16;if(c===0)formVortex(n,bigN,A.per);if(c===4)formTurn(n,bigN,A.per);if(c===8)formMarch(n,bigN,A.per,3);if(c===2||c===10)formPincer(n,bigN,A.per);if(c===12)formErupt(n,bigN,A.per);if(c===6)helmPack(n,2);if(c===14)formSnake(n,bigN,A.per)}
       else if(ph===3){if(lb===0)formClock(n,bigN,A.per);const c=lb%12;if(c===0)formVortex(n,bigN,A.per);if(c===4)formMarch(n,bigN,A.per,4);if(c===8)formErupt(n,bigN,A.per);if(c===6)helmPack(n,2);if(lb>0&&lb%26===0)formClock(n,bigN,A.per)}
       return}
@@ -3651,7 +3651,7 @@ function nestRegroup(n){const F={type:'regroup',t0:t,hold:0};let k=0;for(const m
 function arcSpiral(n,arms,w,dur,every){n.arc.emit.push({arms,w,a0:Math.random()*6.283,t0:t,acc:0,every,left:Math.round(dur/every),v:3.4*nestK(n,NEST_SPD),kind:'slick'})}
 const FORM_KINDS=['slick','big','sticky'];
 /* nest rings mix their bugs (millipedes still the most); every other shape is millipedes */const RING_MIX=['milli','milli','milli','big','big','slick','slick','sticky'];
-function formBug(n,kind,F,x,y){if(mites.length>=MAXM||!inRoom(n,x,y))return null;if(NESTB(n))kind=F&&F.type==='ring'?RING_MIX[Math.floor(Math.random()*RING_MIX.length)]:'milli';const before=mites.length;spawnSmall(kind,x,y,n);const m=mites[before];if(!m)return null;m.x=x;m.y=y;m.form=F;m.born=t;m.orbit=0;if(m.tr){/* a millipede is drawn along its trail: give it a short straight tail now, so it shows while it holds still */m.h=Math.atan2(P.y-y,P.x-x);const k=(m.segN||7)*3;m.tr=[];for(let q=k;q>=1;q--)m.tr.push([x-Math.cos(m.h)*q*.05,y-Math.sin(m.h)*q*.05])}return m}
+function formBug(n,kind,F,x,y){if(mites.length>=MAXM||!inRoom(n,x,y))return null;if(NESTB(n))kind=F&&F.kind?F.kind:F&&F.type==='ring'?RING_MIX[Math.floor(Math.random()*RING_MIX.length)]:'milli';const before=mites.length;spawnSmall(kind,x,y,n);const m=mites[before];if(!m)return null;m.x=x;m.y=y;m.form=F;m.born=t;m.orbit=0;if(m.tr){/* a millipede is drawn along its trail: give it a short straight tail now, so it shows while it holds still */m.h=Math.atan2(P.y-y,P.x-x);const k=(m.segN||7)*3;m.tr=[];for(let q=k;q>=1;q--)m.tr.push([x-Math.cos(m.h)*q*.05,y-Math.sin(m.h)*q*.05])}return m}
 // formation movement lays the millipede's trail like walking does (its body is drawn along it)
 function trailStep(m){if(!m.tr)return;const lp=m.tr[m.tr.length-1];if(!lp||Math.hypot(lp[0]-m.x,lp[1]-m.y)>.04){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}}
 function burrow(m){m.dead=true;burst(m.x,m.y,4,'#5a4532',2)}
@@ -3705,7 +3705,7 @@ function formSnake(n,k,per){const p=flankPos(n);if(!p)return;const F={type:'snak
 function formTurn(n,k,per,dur){const[rx,ry,rw,rh]=zoneRect(n),L=Math.min(9,Math.max(rw,rh)/2),F={type:'turn',cx:n.fx,cy:n.fy,w:(Math.random()<.5?1:-1)*.5*nestK(n,NEST_SPD),dur:dur||per*14,t0:t+per,hold:per},a0=Math.random()*6.283;
   for(let q=0;q<4;q++){const g=rnd(2.5,L-1);for(let r=1.3;r<=L;r+=.7){if(Math.abs(r-g)<.75)continue;const a=a0+q*Math.PI/2,x=F.cx+Math.cos(a)*r,y=F.cy+Math.sin(a)*r,m=formBug(n,'milli',F,x,y);if(m){m.fa0=a;m.fr=r;emerge(x,y,m)}}}rings.push({x:n.fx,y:n.fy,r:.2,life:.4,c:'255,90,74'})}
 // box: a square round you that shrinks; a gap in the middle of one side
-function formBox(n,k,per){const F={type:'box',cx:P.x,cy:P.y,S0:6,dur:per*8,t0:t+per,hold:per},gs=Math.floor(Math.random()*4),N=Math.round(10*Math.min(1.5,k)*nestK(n,NEST_CNT));
+function formBox(n,k,per,kind){/* nest 3's box is a wall of helm bugs, shields turned in: get out through the gap and burn their backs */const F={type:'box',cx:P.x,cy:P.y,S0:6,dur:per*8,t0:t+per,hold:per,kind},gs=Math.floor(Math.random()*4),N=Math.round((kind==='helm'?6:10)*Math.min(1.5,k)*nestK(n,NEST_CNT));
   for(let sd=0;sd<4;sd++)for(let i=0;i<N;i++){const f=(i+.5)/N;if(sd===gs&&Math.abs(f-.5)<.17)continue;const m0={fs:sd+f},[x,y]=boxPt(F,m0.fs,F.S0),m=formBug(n,'milli',F,x,y);if(m){m.fs=m0.fs;emerge(x,y,m)}}sfx('skit')}
 const boxPt=(F,fs,s)=>{const sd=Math.floor(fs)%4,f=fs-Math.floor(fs);return sd===0?[F.cx-s+2*s*f,F.cy-s]:sd===1?[F.cx+s,F.cy-s+2*s*f]:sd===2?[F.cx+s-2*s*f,F.cy+s]:[F.cx-s,F.cy+s-2*s*f]};
 /* ---- nest 3's new shapes ---- */
@@ -3735,7 +3735,7 @@ function formStep(m,dt){const F=m.form,tau=t-F.t0;let tx,ty,bullet=true,done=fal
     if(idx===0){if(F.lt!==t){F.lt=t;const want=Math.atan2(P.y-F.hy,P.x-F.hx);let d=want-F.hh;d=Math.atan2(Math.sin(d),Math.cos(d));F.hh+=clamp(d,-2.4*dt,2.4*dt)+Math.sin(t*3)*.6*dt;let nx=F.hx+Math.cos(F.hh)*F.v*dt,ny=F.hy+Math.sin(F.hh)*F.v*dt;if(!inRoom(m.nest,nx,ny)||isSolid(Math.floor(nx),Math.floor(ny))){F.hh+=1.8*dt*8;nx=F.hx;ny=F.hy}F.hx=nx;F.hy=ny;const lp=F.path[F.path.length-1];if(Math.hypot(lp[0]-nx,lp[1]-ny)>.12){F.path.push([nx,ny]);if(F.path.length>400)F.path.shift()}}tx=F.hx;ty=F.hy}
     else{const p=F.path[Math.max(0,F.path.length-1-idx*3)];tx=p[0];ty=p[1]}}
   else if(F.type==='turn'){if(tau>F.dur){burrow(m);return true}const a=m.fa0+F.w*Math.max(0,tau);tx=F.cx+Math.cos(a)*m.fr;ty=F.cy+Math.sin(a)*m.fr;bullet=false}
-  else if(F.type==='box'){const k=Math.min(1,Math.max(0,tau)/F.dur);[tx,ty]=boxPt(F,m.fs,F.S0*(1-k)+.6);bullet=false;if(k>=1){m.form=null;return false}}
+  else if(F.type==='box'){const k=Math.min(1,Math.max(0,tau)/F.dur);[tx,ty]=boxPt(F,m.fs,F.S0*(1-k)+.6);bullet=false;if(k>=1){m.form=null;return false}if(m.kind==='helm'){/* the shield faces into the box */const H=[1.571,3.1416,-1.571,0][Math.floor(m.fs)%4];const ex=tx-m.x,ey=ty-m.y,e=Math.hypot(ex,ey),mv=Math.min(e,9*nestK(m.nest,NEST_SPD)*dt);if(e>.001){m.x+=ex/e*mv;m.y+=ey/e*mv}m.h=H;m.spd=mv/dt;m.step+=mv*10;m.vx=m.vy=0;return true}}
   else if(F.type==='clock'){if(tau>F.dur){burrow(m);return true}const a=F.a0+F.w*Math.max(0,tau);tx=F.cx+Math.cos(a)*m.fr;ty=F.cy+Math.sin(a)*m.fr;bullet=false}
   else if(F.type==='vortex'){const k=Math.min(1,Math.max(0,tau)/F.dur),r=m.fr*(1-.35*k),a=m.fa0+m.fw*Math.max(0,tau);tx=F.cx+Math.cos(a)*r;ty=F.cy+Math.sin(a)*r;bullet=false;if(k>=1){m.form=null;return false}}
   else if(F.type==='lunge'){if(tau<F.wait){m.spd=0;m.x+=Math.sin(t*40)*.01;return true}const d=(tau-F.wait)*F.v;tx=F.sx+F.ux*d;ty=F.sy+F.uy*d;done=d>F.R}
