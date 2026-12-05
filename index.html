@@ -2651,7 +2651,8 @@ function drawLintel(c){const u=Math.max(1,Math.round(TS/16)),k=c.gap,i=k%W,j=(k/
   /* lit like any stone prop (propTone: dark, then warm from the flames near it) */for(const c of propTone(i+.5,j+.5,.9,false))if(c){ctx.fillStyle=c;ctx.fillRect(x,y0-D*u,L*u,(D+5)*u)}}
 function chokeOver(){for(const c of chokes){if(c.kind!=='duck'||c.st!=='choke')continue;const k=c.gap,gx=k%W+.5,gy=((k/W)|0)+.5;if(Math.abs(P.x-gx)<1.4&&P.y>gy-1.6&&P.y<gy+.6)drawLintel(c)}}
 function nestWebsBurn(n){if(!webT)return;const ri=n.cells[0];for(let k=0;k<N;k++)if(webT[k]>.05&&cellOf[k]===ri&&webB[k]<=0){webB[k]=rnd(.25,.9);webH[k]=0;if(webN)webN[k]=0}sfx('whoosh')}
-let NESTR=[],NEST_KEEP=[],CHOKE=null,chokes=[];/* the ground a nest stands on, as tiles off its own (x, y): its whole heap, so you can't walk into it */const NEST_FOOT=[];for(let b=-2;b<=0;b++)for(let a=(b<-1?-2:-3);a<=(b<-1?2:3);a++)NEST_FOOT.push([a,b]);const NEST_CLEAR=7.5,NESTB=n=>!!(n&&CARTM&&n.kind==='floor'&&!n.bossOnly&&!n.isQueen),NEST_LIFE=210,NEST_REGEN=.003,NEST_EASE=3.5,NEST_GUARD_R=9;
+let NESTR=[],NEST_KEEP=[],CHOKE=null,chokes=[];/* the ground a nest stands on, as tiles off its own (x, y): its whole heap, so you can't walk into it */const NEST_FOOT=[];for(let b=-2;b<=0;b++)for(let a=(b<-1?-2:-3);a<=(b<-1?2:3);a++)NEST_FOOT.push([a,b]);const CHASE_NEAR=1.6,CHASE_LIFE=[9,15,18,24];/* chase life: secs [min,max] loose bugs, [min,max] helm/ram */
+const NEST_CLEAR=7.5,NESTB=n=>!!(n&&CARTM&&n.kind==='floor'&&!n.bossOnly&&!n.isQueen),NEST_LIFE=210,NEST_REGEN=.003,NEST_EASE=3.5,NEST_GUARD_R=9;
 const nestHpPh=n=>{const f=n.hp/n.max;return f>.75?0:f>.5?1:f>.25?2:3};
 function nestBurn(n){const A=n.arc;if(A){A.done=1;A.emit=[]}n.queue=0;for(const m of mites)if(!m.dead&&m.nest===n){m.dead=true;burst(m.x,m.y,5,'#ff8a3a',3)}for(const f of foes)if(!f.dead&&f.nest===n){f.dead=true;burst(f.x,f.y,10,'#ff8a3a',4)}
   for(let q=0;q<4;q++)rings.push({x:n.fx,y:n.fy,r:.2+q*.3,life:.8+q*.2,c:'255,140,50'});burst(n.fx,n.fy-.6,50,'#ffb040',7);burst(n.fx,n.fy-.6,30,'#2a1c14',5);shake=Math.max(shake,.7);hitstop=Math.max(hitstop,.12);sfx('boom');killNest(n)}
@@ -4087,6 +4088,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   // small bugs
   for(const m of mites)if(m.curlCd>0)m.curlCd-=dt;
   const litH=hearths.filter(h=>h.lit),HEARTH_R=6.5;
+  const NFIGHT=nests.some(n=>NESTB(n)&&n.state==='active');
   for(let i=0;i<mites.length;i++){const m=mites[i];if(m.dead)continue;if(m.thief){thiefTick(m,dt);continue}if(m.scur&&scurTick(m,dt))continue;m.scared=0;if(m.climb>0){const dx=m.ctx-m.x,dy=m.cty-m.y,d=Math.hypot(dx,dy);if(d<.06){m.climb=0}else{const st=Math.min(d,1.25*dt),w=Math.sin(t*9+m.ph)*.25;m.x+=dx/d*st-dy/d*w*dt;m.y+=dy/d*st+dx/d*w*dt;m.h=Math.atan2(dy,dx);m.spd=1.25;m.step+=dt*14;if(m.tr){const lp=m.tr[m.tr.length-1];if(!lp||Math.hypot(lp[0]-m.x,lp[1]-m.y)>.04){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}}if(Math.random()<dt*1.5)sfx('skit')}continue}
     if(m.hole&&(t>m.hole.t1+HOLE_SHUT||Math.hypot(m.x-m.hole.x,m.y-m.hole.y)>(m.tr?2.6:1)))m.hole=null;if(m.dig&&digStep(m,dt))continue;
     if(m.ball>0){m.ball-=dt;const ox=m.x,oy=m.y;let bnc=0;m.x+=m.vx*dt;if(isSolid(Math.floor(m.x),Math.floor(oy))){m.x=ox;m.vx*=-1;bnc=1}m.y+=m.vy*dt;if(isSolid(Math.floor(m.x),Math.floor(m.y))){m.y=oy;m.vy*=-1;bnc=1}
@@ -4097,6 +4099,10 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
         for(const n of nests)if(n.state!=='dead'&&Math.hypot(n.fx-m.x,n.fy-m.y)<.9){hurtNest(n,8);m.hitCd=.4;m.ball=Math.min(m.ball,.1);txt(n.fx,n.fy-.8,'-8','#ffcf5a',15)}}
       pushCent(m,m.r);if(Math.hypot(P.x-m.x,P.y-m.y)<m.r+.28)hurtPlayer(1);
       if(m.ball<=0){m.curlCd=3;m.vx*=.2;m.vy*=.2;if(m.combo>=2){txt(m.x,m.y-.7,'ROLL ×'+m.combo,'#cfd6de',18);best=Math.max(best,m.combo)}}continue}
+    /* chase life (Dec 5): in a nest fight, a loose bug that has followed you this long without reaching you digs back into the floor and is gone (no kill, no score). Keeps the screen to bugs that matter, not a writhing pile. */
+    if(NFIGHT&&!m.form&&!m.guard&&!m.scur&&!m.fly&&m.kind!=='moth'&&m.kind!=='locust'){if(Math.hypot(P.x-m.x,P.y-m.y)>CHASE_NEAR)m.cT=(m.cT||0)+dt;else m.cT=Math.max(0,(m.cT||0)-dt*2);
+      if(m.cL==null)m.cL=(m.kind==='helm'||m.kind==='ram')?rnd(CHASE_LIFE[2],CHASE_LIFE[3]):rnd(CHASE_LIFE[0],CHASE_LIFE[1]);
+      if(m.cT>m.cL){holeAt(m.x,m.y,.35);burrow(m);continue}}
     if(m.form&&formStep(m,dt))continue;
     if(m.kind==='ram'&&ramStep(m,dt))continue;if(m.kind==='helm'&&helmStep(m,dt))continue;if(m.kind==='flea'&&fleaStep(m,dt))continue;
     if(m.loc){m.life-=dt;{const ex=P.x-m.x,ey=P.y-m.y,e=Math.hypot(ex,ey);if(e<7&&e>.3){const dot=(m.vx*ex+m.vy*ey)/(m.sp*e);if(dot>.2){m.vx+=(ex/e*m.sp-m.vx)*dt*1.8;m.vy+=(ey/e*m.sp-m.vy)*dt*1.8}}}const wob=Math.sin(t*7+m.ph)*.9;m.x+=(m.vx-m.vy/m.sp*wob)*dt;m.y+=(m.vy+m.vx/m.sp*wob)*dt;m.step+=dt*30;const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){killMite(m);continue}if(m.life<=0){m.dead=true;continue}if(Math.hypot(P.x-m.x,P.y-m.y)<m.r+.34&&P.inv<=0&&introT<=0){hurtPlayer(1);P.vx+=m.vx*1.1;P.vy+=m.vy*1.1;shake=Math.max(shake,.2)}continue}
