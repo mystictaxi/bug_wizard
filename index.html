@@ -1740,14 +1740,14 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+((P.fW||P.flame)-1)
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;let f=0,fur=0;if(fire[k]>0&&!solid[k])f=Math.min(1,fire[k]*2.5);else if(fburn&&fburn[k]>0&&solid[k]){const ag=Math.max(0,(fheat[k]||fburn[k])-fburn[k]);f=Math.min(1.3,.1+ag*.7)*Math.min(1,fburn[k]/.45);fur=1}if(f<=0){FJ.ba[k]=0;continue}
       bt.push([i,j,fur,f]);const top=fur?.45:0,yb=j+(fur?.9:.4)-FJ_FOOT;let a=FJ.ba[k]+dt*44*(fur?.12+.88*Math.min(1,f):.35+.65*f);const fz=fur?Math.max(.15,f):1;/* furniture: a freshly caught tile throws low, small tongues that grow with the burn */
       while(a>=1){a--;Wp.push({x:i+(fur?rnd(-.05,1.05):rnd(.06,.94)),y:yb+(fur?rnd(-.85,.1):rnd(0,.5)),h:top+(fur?rnd(-3,2):rnd(-1.5,1.5))/16,vx:rnd(-4,4)/16,vy:0,vh:rnd(26,44)*(fur?.2+.75*fz:.6+.5*f)/16,age:0,life:rnd(.22,.38)*(fur?.35+.7*fz:.6+.5*f),r0:rnd(1.6,2.8)*(fur?.4+.7*fz:.7+.45*f),hh:1.05})}FJ.ba[k]=a;
-      if(Math.random()<dt*1.2*f)FJ.sm.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(6,12)/16,vx:rnd(-3,3)/16,vh:rnd(9,15)/16,age:0,life:rnd(1,1.5),r0:rnd(1.5,2.5)});
+      if(Math.random()<dt*2.6*f)FJ.sm.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(10,16)*(fur?.4+.6*Math.min(1,f):.7+.3*f)/16,vx:rnd(-3,3)/16,vh:rnd(10,16)/16,age:0,life:rnd(1.1,1.7),r0:rnd(1.8,2.8)});/* smoke leaves from above the flames' tops, so it shows over the fire */
       if(Math.random()<dt*2.5*f)FJ.sp.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(2,8)/16,vx:rnd(-8,8)/16,vy:0,vh:rnd(18,34)/16,age:0,life:rnd(.5,1),nb:1})}}
   // WALL SPLASHES (licks, made where the jets hit a wall): spray clumps that flatten out along the wall face and climb it as they burn out
   {const wm=.85+((P.fW||P.flame)-1)*.06;for(const l of licks){const a=1-l.life/l.max;l.em=(l.em||0)+dt*70;while(l.em>=1){l.em--;Wp.push({x:l.x+l.s*a*.45+rnd(-2,2)/16,y:l.y-FJ_FOOT,h:.3+a*.5+rnd(-1.5,1.5)/16,vx:(l.s*rnd(8,18)+rnd(-5,5))/16,vy:0,vh:rnd(24,46)/16,age:0,life:rnd(.18,.32),r0:(1.4+1.6*l.k)*rnd(.8,1.2)*wm,hh:.95})}}}
   for(const w of Wp){w.age+=dt;w.x+=w.vx*dt;w.y+=w.vy*dt;w.h+=w.vh*dt}FJ.W=Wp.filter(w=>w.age<w.life);
   if(on&&FJ.tip&&Math.random()<dt*22*(1+2.5*ch)){const f=(.3+Math.random()*.6)*Math.min(1,Math.hypot(FJ.tip.x-nx,FJ.tip.y-ny)/R),v=R*rnd(1.4,2.6);FJ.sp.push({x:nx+ca*R*f,y:ny+sa*R*f,h:z0*.8,vx:ca*v+rnd(-15,15)/16,vy:sa*v+rnd(-15,15)/16,vh:20/16,age:0,life:rnd(.3,.55)})}
   for(const s of FJ.sp){s.age+=dt;const f=Math.exp(-dt*2.5);s.vx*=f;s.vy*=f;s.vh=s.vh*f+40/16*dt;s.px=s.x;s.py=s.y;s.ph=s.h;s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=s.vh*dt;if(!s.nb&&isSolid(Math.floor(s.x),Math.floor(s.y)))s.age=s.life}FJ.sp=FJ.sp.filter(s=>s.age<s.life);
-  if(on&&FJ.tip){FJ.sacc+=dt*9*(1+ch);while(FJ.sacc>=1){FJ.sacc--;const f=rnd(-.25,.05);FJ.sm.push({x:FJ.tip.x+ca*R*f+rnd(-3,3)/16,y:FJ.tip.y+sa*R*f,h:rnd(4,9)/16,vx:ca*8/16+rnd(-4,4)/16,vh:rnd(9,16)/16,age:0,life:rnd(.9,1.4),r0:rnd(1.5,2.5)})}}
+  if(on&&FJ.tip){FJ.sacc+=dt*12*(1+ch);while(FJ.sacc>=1){FJ.sacc--;const f=rnd(-.25,.05);FJ.sm.push({x:FJ.tip.x+ca*R*f+rnd(-3,3)/16,y:FJ.tip.y+sa*R*f,h:rnd(13,19)/16,vx:ca*8/16+rnd(-4,4)/16,vh:rnd(14,22)/16,age:0,life:rnd(1.1,1.7),r0:rnd(2,3.2)})}}
   for(const m of FJ.sm){m.age+=dt;m.x+=m.vx*dt;m.h+=m.vh*dt}FJ.sm=FJ.sm.filter(m=>m.age<m.life);
   let fd=-1;FJ.tip=null;for(const p of FJ.P)if(p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
   FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
@@ -1763,7 +1763,8 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   for(const q of FJ.W){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),(q.hh||.62)*(1-u),rw)}
   for(const[i,j,fur,f]of FJ.bt){const yb=j+(fur?.9:.65)-FJ_FOOT,hh=fur?.45:0;for(const ox of[.3,.7]){const[sx,sy,rw]=scr(i+ox,yb,hh);stamp(H,sx,sy,4*(.6+.4*f),.7*f,rw)}}
   for(const q of FJ.pud){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u),rw)}
-  for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);const sv=.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3);stamp(S,sx,sy,m.r0+u*5,sv,rw,.3);if(m.g)stamp(G,sx,sy,m.r0+u*5,sv,rw,0)}
+  /* smoke over a nest heap rises in front of it: give it the row in front of the heap, or the heap (drawn at its base row) hides it */const smRow=(x,y,rw)=>{if(rw<0)return rw;for(const n of nests)if(NESTB(n)&&Math.abs(x-n.fx)<2.8&&y>n.ty-3.5&&y<n.ty+1)return Math.max(rw,n.ty+1);return rw};
+  for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw0]=scr(m.x,m.y,m.h),rw=smRow(m.x,m.y,rw0);const sv=.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3);stamp(S,sx,sy,m.r0+u*5,sv,rw,.3);if(m.g)stamp(G,sx,sy,m.r0+u*5,sv,rw,0)}
   const pt=[];for(const s of FJ.sc){const[sx,sy,rw]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0,rw])}
   for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
   for(const[a,b]of pt){if(a<0||b<0||a>=w||b>=h)continue;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
@@ -1775,7 +1776,7 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
     if(v>.01){const wx=x+cx,wy=y+cy+tv,n=fjN(wx*ns,wy*ns)*.65+fjN(wx*ns*2.3+9,(y+cy+tv*1.4)*ns*2.3)*.35;v*=1-na*.5+na*n;v=1-Math.exp(-v*gain*3)}else v=0;
     v+=bz*.1;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;// the darkest step (0) is left out: it read as a dark outline round every flame
     if(ci>=0){let c=pal[ci];if(blu){const b=B[i]+bz*.3;if(ci>=3&&b>.9)c=ci>=5?[225,240,255]:[170,210,255];else if(b>.4)c=ci>=4?[240,248,255]:ci>=3?[190,224,255]:ci>=2?[140,190,255]:[105,150,240]}put(lay(O[i]),x,y,c,255)}
-    else{const s=S[i]+bz*.25;if(s>.28)put(lay(O[i]),x,y,G[i]>S[i]*.5?ASH_SC:sc,s>.5?200:120)}}
+    else{const s=S[i]+bz*.25;if(s>.28)put(lay(O[i]),x,y,G[i]>S[i]*.5?ASH_SC:sc,s>.5?225:160)}}
   for(const[a,b,u,kind,rw]of pt){if(a<0||b<0||a>=w||b>=h)continue;const o=lay(rw),q=((b-y0)*bw+a-x0)*4,d=o.img.data;
     if(kind===0){if(H[b*w+a]>.01||d[q+3]>0)continue;if(u>.6)put(o,a,b,[230,90,30],Math.min(255,(u-.6)*2.2*255)|0);else put(o,a,b,[20,14,22],Math.min(1,u*1.6)*.7*255|0);continue}
     put(o,a,b,kind===2?pal[3]:pal[(u<.4?5:u<.75?4:3)-(P.flame>=7?1:0)],255)}
