@@ -359,6 +359,9 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   {const pk=E.drops.find(d=>d.kind==='pack'&&d.mods&&d.life>0&&reach(d.x,d.y));if(pk&&(!act.length||D(pk.x,pk.y,P.x,P.y)<6)){if(st.mode!=='pack')log(`back for my upgrades (${pk.mods.map(([k,n])=>k+n).join('+')})`);st.mode='pack';return want(goTo(pk.x,pk.y,.2))}}
   if(E.KS&&E.KS.top!==(st.ksTop||0)){if(E.KS.top>(st.ksTop||0))log(`streak step ${E.KS.top} (${Math.floor(E.KS.n)} kills)`);st.ksTop=E.KS.top}
   // streak mods: three float up mid-fight; take the nearest (any is fine)
+  {const gs=new Map();for(const d of E.drops)if(d.kind==='mod'&&d.life>0)gs.set(d.grp,d);st.offers=st.offers||new Map();
+    for(const[g,d]of gs)if(!st.offers.has(g)){st.offers.set(g,{t:E.t,n:E.ev('[...KS.mods.values()].reduce((a,b)=>a+b,0)')});log(`OFFER ${g} ${d.bonus?'bonus':'mods'} at ${D(d.x,d.y,P.x,P.y).toFixed(1)} (hp ${P.hp.toFixed(1)}, mode ${st.mode})`)}
+    for(const[g,o]of st.offers)if(!gs.has(g)){log(`OFFER ${g} gone after ${(E.t-o.t).toFixed(1)}s`);st.offers.delete(g)}}
   {const md=E.drops.filter(d=>d.kind==='mod'&&d.life>0&&(d.rise||0)>=1&&D(d.x,d.y,P.x,P.y)<14&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
     if(md&&hpF>.3){if(st.mode!=='mod')log(`taking the ${md.mod} mod`);st.mode='mod';return want(goTo(md.x,md.y,.2))}}
   // rainbow bugs: a full heal (hp and armor). Worth a detour whenever hurt at all, even mid-fight or on the way to restock
