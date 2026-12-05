@@ -136,6 +136,8 @@ The seed stays until you beat or abandon the level.
 
 **Spiders keep out of nest rooms (Dec 5).** No spider ever steps into a room that holds a nest, whether wandering, roaming to a new web or chasing you (`nestRoomSet`).
 
+**Swarm test picks a nest (Dec 5).** The title's Swarm test and Watch · Swarm test each offer Nest 1, Nest 2 and Nest 3: the bare room's nest runs that nest's script and bug mix (`SWARMZ`, read by `rampScript`). Every start (and every restart after a death) begins with no upgrades (`stkReset` in `swarmRoomInit`). Bot runs: `bot/run.py seed mins '{"swarm":N}'`.
+
 **Survivors off (Dec 5).** Survivors are switched off for now (`FOLK_ON=0`): one caused a glitch. The studio subject still works.
 
 **Nest found (Dec 5).** The first time a nest comes on screen the game holds: the camera pans to it, NEST FOUND shows in the middle of the screen with the nest just below it, the camera pans back to you and play resumes (`nestSpot`/`nestCineTick`). A nest can't be hurt or woken before its cutscene has played (or during it). Until it wakes, a nest is never still: millipedes pour out of its base, run a short loop on the floor and slip back in (`scurSpawn`/`scurTick`; harmless, up to 9 at a time). When the nest wakes they join the fight.
