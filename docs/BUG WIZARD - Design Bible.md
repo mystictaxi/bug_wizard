@@ -168,7 +168,7 @@ The seed stays until you beat or abandon the level.
 - **Upgrades (Dec 5):** no shop and no permanent upgrades; every upgrade is a pickup and every one stacks (up to 5 levels each). Two offers a nest fight, three orbs, take one: at streak levels 3 and 7 in the first nest, 4 and 8 in the second, 5 and 9 in the third (`STK_OFFERS`; later nests swarm thicker and build the streak faster, so this keeps the offers about as far apart). The run builds toward an absurd exterminator, and all of it is fragile.
   - Fork: n+1 streams fanned out. Back jet: n jets fanned behind. Ember ring: 2+n embers, wider. Flame wave: faster and further each level. Fire trail: lasts longer, burns harder. Long stream: +.45 tiles of reach a level. Armor plate: +1 armor (max and current) a level.
   - The HUD lists what you carry, with levels, so you always see what's at stake.
-  - Icons (Dec 5): upgrades are round orbs; top-ups (health, armor, bombs, from sprees or found in furniture) are square tiles in the same style, so you tell them apart at a glance (`drawOrb`, `MODICON`). Every future upgrade keeps the round orb.
+  - Icons (Dec 5): upgrades are round orbs; top-ups (health, armor, bombs, from sprees or found in furniture) are the thing itself: a heart, a shield, a bomb with a lit fuse, same outline and hover as the orbs, so you tell them apart at a glance (`drawOrb`, `drawTopUp`, `TOPUP`). Every future upgrade keeps the round orb.
   - Death takes every upgrade for good (plates come off); there is no pack to go back for (Dec 5). Bug parts and salvage are gone (no drops, no counter).
 
 **The cart (mobile camp, parked)**
