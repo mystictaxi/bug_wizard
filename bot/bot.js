@@ -202,7 +202,7 @@ function grab(c,hx,hy,dir){const P=E.P;let g=st.grab;if(!g||g.d!==c.d||D(g.hx,g.
 // where to keep the cart for zone n: by a fireplace near it if one has room, else 8-12 steps from the crack on the way in
 function openNear(x,y){let b=[Math.floor(x),Math.floor(y)],bd=1e9;for(let yy=Math.floor(y)-4;yy<=y+4;yy++)for(let xx=Math.floor(x)-4;xx<=x+4;xx++){if(E.isSolid(xx,yy))continue;const d=D(xx+.5,yy+.5,x,y);if(d<bd){bd=d;b=[xx,yy]}}return b}
 function parkFor(n){if(st.park&&st.park.n===n)return st.park;const W=E.W,o=openNear(n.fx,n.fy),f=bfs(o[0],o[1],40),c=E.CART;let best=null,bs=1e9;
-  const fits=(x,y)=>E.cartFits(x+.5,y+.5,0)||E.cartFits(x+.5,y+.5,1);
+  const cr=cartField(Math.floor(c.x),Math.floor(c.y)),fits=(x,y)=>cr[x+y*W]<1e8&&(E.cartFits(x+.5,y+.5,0)||E.cartFits(x+.5,y+.5,1));/* only spots the cart can be pushed to: never past a nest room's rubble */
   for(const h of E.hearths){const hk=Math.floor(h.x)+Math.floor(h.y+1)*W;if(!(f[hk]<34))continue;for(let b=1;b<=3;b++)for(let a=-2;a<=2;a++){const x=Math.floor(h.x)+a,y=h.ty+1+b;if(!fits(x,y)||f[x+y*W]>=1e8)continue;const s=f[hk]*.5+Math.abs(a)+b;if(s<bs){bs=s;best={x:x+.5,y:y+.5,h}}}}
   // no fireplace: the safest spot (cartDanger: light, away from cracks and nests) 11+ tiles from the crack so it stays out of the woken zone's reach, then the
   // shortest push. The lair is never safe (off-screen in the hall the cart goes almost at once), so for the boss it waits outside the great hall
