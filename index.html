@@ -3929,7 +3929,7 @@ function deathTick(dt){cocoonTick(dt);if(deathT<=0)return;deathT-=dt;const el=DI
       if(!pn&&!(n.script&&n.bi>0))continue;n.script=null;n.ev=[];n.waveN=0;n.qt=0;n.zt=0;n.queue=0;n.cleanup=false;n.bi=0;n.burst=0;for(const m of mites)if(m.nest===n)m.dead=true;for(const f2 of foes)if(f2.nest===n)f2.dead=true;for(const b of beetles)if(b.nest===n)b.dead=true;cents=cents.filter(c=>c.nest!==n)}
     if(BF&&BF.n&&BF.n.state!=='dead'&&(BF.state!=='quiet'||BF.sealed))bossReset();
     if(sw)swarmLoss(sw);
-    const c=CART;let x=SCX,y=SCY;if(!SUPOFF&&!isSolid(Math.floor(SX+2.5),Math.floor(SY+1.5))){x=SX+2.5;y=SY+1.5}/* camp mode: you wake by your bedroll */const cw=sw&&!NESTB(sw.n)&&cocoonSpot(sw.n);if(cw){x=cw[0];y=cw[1]}else if(c&&c.state==='ok'){const[dx,dy]=cartHv(c.d??c.f*2);x=c.x-dx*CART_DH*1.4;y=c.y-dy*CART_DH*1.4;if(isSolid(Math.floor(x),Math.floor(y))){const s=cartSpot(c.x,c.y+1.2,1);x=s[0];y=s[1]}}
+    const c=CART;let x=SCX,y=SCY;if(!SUPOFF&&!isSolid(Math.floor(SX+2.5),Math.floor(SY+1.5))){x=SX+2.5;y=SY+1.5}/* camp mode: you wake by your bedroll */const cw=!BOSSM&&!SWR&&cocoonSpot(P.x,P.y);if(cw){x=cw[0];y=cw[1]}else if(c&&c.state==='ok'){const[dx,dy]=cartHv(c.d??c.f*2);x=c.x-dx*CART_DH*1.4;y=c.y-dy*CART_DH*1.4;if(isSolid(Math.floor(x),Math.floor(y))){const s=cartSpot(c.x,c.y+1.2,1);x=s[0];y=s[1]}}
     P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.armor=P.amax;P.fuel=100;P.inv=3;if(cw){P.cocoon={t:0,burn:0,ph:Math.random()*6};P.inv=99;P.d8=2}P.webbed=0;P.glue=0;P.glueT=0;P.stagger=0;P.grabbed=null;P.fly=null;P.slide=0;P.heat=0;P.shield=0;
     for(const m of mites)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<5&&!m.thief)m.dead=true;fieldDirty=true;updBtns()}
   if(deathT<=0){deathT=0;const f=document.getElementById('cartFade');if(f)f.style.opacity='0';P.sayDie=0;}}
@@ -3940,7 +3940,7 @@ function swarmLoss(sw){const n=sw.n;if(NESTB(n)){restNest(n);return}if(n.dlost)n
   if(CART&&CART.state==='ok'){n.stash.c+=CART.bank.c;n.stash.s+=CART.bank.s;CART.bank={c:0,s:0}}restNest(n)}
 function restNest(n){n.state='dormant';if(NESTB(n)){n.hp=n.max;n.webbed=0;chokeOpen(n)}n.rearm=1;n.covered=false;n.pendingReveal=false;n.wakeAt=null;n.burst=0;n.script=null;n.ev=[];n.waveN=0;n.bi=0;n.cleanup=false;n.scoutT=rnd(8,14)}// quiet: no scouts; wakes when you step back near it
 // you wake wrapped in silk among the other cocoons: burn your way out
-function cocoonSpot(n){if(!L1R||!COCR)return null;const r=roomAt(n.fx,n.fy),c=r&&COCR[r.wing];if(c)return c.wake;let b=null,bd=1e9;for(const w in COCR){const q=COCR[w],d=Math.hypot(q.wake[0]-n.fx,q.wake[1]-n.fy);if(d<bd){bd=d;b=q.wake}}return b}
+/* death wakes you wrapped in a cocoon, in the cocoon room nearest where you fell (design bible: Death) */function cocoonSpot(x,y){if(!L1R||!COCR)return null;let b=null,bd=1e9;for(const w in COCR){const q=COCR[w],d=Math.hypot(q.wake[0]-x,q.wake[1]-y);if(d<bd){bd=d;b=q.wake}}return b}
 function cocoonTick(dt){const c=P.cocoon;if(!c)return;c.t+=dt;P.vx=P.vy=0;if(introT>0)return;
   if(burnHeld){if(c.burn===0)sfx('whoosh');c.burn+=dt;if(Math.random()<dt*40)parts.push({x:P.x+rnd(-.3,.3),y:P.y+rnd(-.1,.3),vx:rnd(-.6,.6),vy:rnd(-2.6,-1.2),life:rnd(.25,.5),c:Math.random()<.5?'#ff9a40':'#ffcf6a',s:rnd(.05,.09)})}
   else c.burn=Math.max(0,c.burn-dt*.5);

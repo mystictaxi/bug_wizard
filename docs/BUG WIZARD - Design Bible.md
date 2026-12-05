@@ -145,7 +145,7 @@ The seed stays until you beat or abandon the level.
 **Camp (Dec 5: the cart is off for now)**
 
 - The cart and the nest doors' rubble are switched off (`NOCART`, `CHOKES_ON=0`); the cart notes below are parked, not deleted. You camp by the entrance (the old supply station: crates, lamp, bedroll), which refills armor and bombs when you stand at it.
-- Death anywhere in the castle wakes you by your bedroll at the camp. A nest you died to heals fully and goes quiet.
+- Death anywhere in the castle wakes you wrapped in a cocoon, standing in the line of the dead in the cocoon room nearest where you fell (`cocoonSpot`, `COC_ROOM`: scullery, laundry, guard post, sacristy); hold Burn to burn your way out. A nest you died to heals fully and goes quiet.
 - Streak upgrades from a nest fight stay with you between fights, through every nest, until you die; death takes them all. The kill streak itself still resets after each fight, so each fight can offer more.
 - **Upgrades (Dec 5):** no shop and no permanent upgrades; every upgrade is a pickup and every one stacks (up to 5 levels each). Two offers a nest fight (streak levels 3 and 7), three orbs, take one. The run builds toward an absurd exterminator, and all of it is fragile.
   - Fork: n+1 streams fanned out. Back jet: n jets fanned behind. Ember ring: 2+n embers, wider. Flame wave: faster and further each level. Fire trail: lasts longer, burns harder. Long stream: +.45 tiles of reach a level. Armor plate: +1 armor (max and current) a level.
