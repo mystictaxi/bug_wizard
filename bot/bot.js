@@ -400,7 +400,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(nb&&nd<.7&&!ahead){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
   // pickups nearby: none past the carry limit; on the way somewhere with the cart, only what's right by us
   {const cartRun=CM()&&cartOK()&&(st.park&&st.parkDone!==st.park||E.t-(st.escCartT??-9)<2),full=CM()&&E.carryN()>=CARRYL;
-   let best=null,bd=cartRun?3:O.pickR??14;const take=d=>d.cache&&!sealOpen(d)?false:(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
+   let best=null,bd=cartRun?3:O.pickR??14;const take=d=>d.cache&&(d.hid||!sealOpen(d))?false:(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
     for(const d of E.drops){if(!take(d)||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
     if(best){st.mode='pickup';return want(goTo(best.x,best.y,.3))}}
   // survivors: pick them up, walk them home before the next zone
@@ -436,7 +436,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(st.commit&&!st.commit.cv.gone&&E.t<st.commit.until&&!st.commit.cv.tiles.some(k=>E.fburn[k]>0))best=st.commit.cv;else if(st.commit&&E.t>=st.commit.until){st.commit.cv.tried=E.t;st.commit=null}
     if(best)return want(bombCover(best))}
   st.mode='idle';return want([0,0])};
-function sealOpen(o){const s=o.seal;if(!s)return true;return s.kind==='web'?!s.ks.some(k=>E.webWall&&E.webWall[k]&&E.webT[k]>.05):!s.ks.some(k=>E.solid[k])}
+function sealOpen(o){const s=o.seal;if(!s)return true;return !s.ks.some(k=>E.webWall&&E.webWall[k]&&E.webT[k]>.05)}
 // the side of a seal away from its orb, two tiles out, that we can walk to; null if none
 function sealStand(o){const W=E.W,ks=o.seal.ks,k=ks[Math.floor(ks.length/2)],cx=k%W,cy=(k/W)|0;let best=null,bd=-1;
   for(const[a,b]of[[0,2],[0,-2],[2,0],[-2,0]]){const x=cx+a,y=cy+b;if(E.isSolid(x,y)||!reach(x+.5,y+.5))continue;const d=D(x+.5,y+.5,o.x,o.y);if(d>bd){bd=d;best=[x+.5,y+.5,cx+.5,cy+.5]}}return best}
@@ -446,14 +446,14 @@ function explore(){const P=E.P,tg=st.exTry||(st.exTry=new Map()),give=(key,what)
   if(E.scons){st.litN=st.litN??-1;const n=E.scons().filter(s=>s.lit).length;if(st.litN>=0&&n>st.litN)log(`lit a wall torch (${n} lit)`);st.litN=n}
   // a hidden orb seen taken
   st.cSeen=st.cSeen||new Set();for(const d of st.cSeen)if(d.life<=0||!E.drops.includes(d)){st.cSeen.delete(d);log(`took a hidden orb (${d.mod}), mods ${[...E.KS.mods].map(([k,n])=>k+n).join('+')}`)}for(const d of E.drops)if(d.cache&&d.life>0)st.cSeen.add(d);
-  // hidden rooms
-  for(const o of E.drops){if(!o.cache||o.life<=0||sealOpen(o))continue;const sp=sealStand(o);if(!sp||pathLen(sp[0],sp[1])>(O.cacheR??160))continue;const key='c'+o.grp;
-    if(o.seal.kind==='rubble'&&E.charges<1){if(!st.noBombLog){st.noBombLog=1;log('hidden room behind rubble: no bombs')}continue}
-    if(give(key,'a hidden room'))continue;if(st.mode!=='cache')log(`opening a hidden room (${o.seal.kind})`);st.mode='cache';
-    const d=D(sp[0],sp[1],P.x,P.y);if(d>.5)return goTo(sp[0],sp[1],.35);
-    P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;
-    if(o.seal.kind==='web'){E.setBurn(true);return[0,0]}
-    if(!E.bombs.length&&E.t-st.bombT>1.5){E.dropBomb();st.bombT=E.t}return[0,0]}
+  // hidden rooms: burn the web over the door, then the piece of furniture the orb is hidden in
+  for(const o of E.drops){if(!o.cache||o.life<=0)continue;const key='c'+o.grp;
+    if(!sealOpen(o)){const sp=sealStand(o);if(!sp||pathLen(sp[0],sp[1])>(O.cacheR??160))continue;if(give(key,'a hidden room'))continue;if(st.mode!=='cache')log('opening a hidden room (web)');st.mode='cache';
+      if(D(sp[0],sp[1],P.x,P.y)>.5)return goTo(sp[0],sp[1],.35);P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}
+    if(o.hid&&o.hid.some(k=>E.solid[k])){if(o.hid.some(k=>E.fburn[k]>0))continue;/* already alight: wait for it */
+      let sp=null,sd=1e9;for(const k of o.hid){const x=k%E.W,y=(k/E.W)|0;for(const[a,c]of[[0,2],[0,-2],[2,0],[-2,0],[0,3],[3,0],[-3,0],[0,-3]]){const nx=x+a,ny=y+c;if(E.isSolid(nx,ny)||!reach(nx+.5,ny+.5))continue;const l=pathLen(nx+.5,ny+.5);if(l<sd){sd=l;sp=[nx+.5,ny+.5,x+.5,y+.5]}}}
+      if(!sp||sd>(O.cacheR??160))continue;if(give(key+'f','a hidden orb\'s hiding place'))continue;if(st.mode!=='cache-burn')log('burning the furniture a hidden orb is in');st.mode='cache-burn';
+      if(D(sp[0],sp[1],P.x,P.y)>.5)return goTo(sp[0],sp[1],.35);P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}}
   // cold wall torches close to hand
   if(E.scons){let best=null,bd=O.torchR??18;for(const s of E.scons()){if(s.lit)continue;let fy=s.y+1;while(fy<s.y+4&&E.isSolid(s.x,fy))fy++;const x=s.x+.5,y=fy+2.2;/* two tiles clear of the wall face, or of a heap below it */if(E.isSolid(Math.floor(x),Math.floor(y))||!reach(x,y))continue;const l=pathLen(x,y);if(l<bd&&!(tg.get('t'+s.x+','+s.y)?.off>E.t)){bd=l;best=[s,x,y]}}
     if(best){const[s,x,y]=best;if(give('t'+s.x+','+s.y,'a wall torch'))return null;if(st.mode!=='torch')st.torchLog=s;st.mode='torch';if(D(x,y,P.x,P.y)>.4)return goTo(x,y,.3);

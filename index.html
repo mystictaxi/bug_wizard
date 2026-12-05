@@ -2388,7 +2388,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(nb&&nd<.7&&!ahead){st.mode='stray';return want(steer(P.x-nb.x,P.y-nb.y))}}
   // pickups nearby: none past the carry limit; on the way somewhere with the cart, only what's right by us
   {const cartRun=CM()&&cartOK()&&(st.park&&st.parkDone!==st.park||E.t-(st.escCartT??-9)<2),full=CM()&&E.carryN()>=CARRYL;
-   let best=null,bd=cartRun?3:O.pickR??14;const take=d=>d.cache&&!sealOpen(d)?false:(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
+   let best=null,bd=cartRun?3:O.pickR??14;const take=d=>d.cache&&(d.hid||!sealOpen(d))?false:(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
     for(const d of E.drops){if(!take(d)||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
     if(best){st.mode='pickup';return want(goTo(best.x,best.y,.3))}}
   // survivors: pick them up, walk them home before the next zone
@@ -2424,7 +2424,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     if(st.commit&&!st.commit.cv.gone&&E.t<st.commit.until&&!st.commit.cv.tiles.some(k=>E.fburn[k]>0))best=st.commit.cv;else if(st.commit&&E.t>=st.commit.until){st.commit.cv.tried=E.t;st.commit=null}
     if(best)return want(bombCover(best))}
   st.mode='idle';return want([0,0])};
-function sealOpen(o){const s=o.seal;if(!s)return true;return s.kind==='web'?!s.ks.some(k=>E.webWall&&E.webWall[k]&&E.webT[k]>.05):!s.ks.some(k=>E.solid[k])}
+function sealOpen(o){const s=o.seal;if(!s)return true;return !s.ks.some(k=>E.webWall&&E.webWall[k]&&E.webT[k]>.05)}
 // the side of a seal away from its orb, two tiles out, that we can walk to; null if none
 function sealStand(o){const W=E.W,ks=o.seal.ks,k=ks[Math.floor(ks.length/2)],cx=k%W,cy=(k/W)|0;let best=null,bd=-1;
   for(const[a,b]of[[0,2],[0,-2],[2,0],[-2,0]]){const x=cx+a,y=cy+b;if(E.isSolid(x,y)||!reach(x+.5,y+.5))continue;const d=D(x+.5,y+.5,o.x,o.y);if(d>bd){bd=d;best=[x+.5,y+.5,cx+.5,cy+.5]}}return best}
@@ -2434,14 +2434,14 @@ function explore(){const P=E.P,tg=st.exTry||(st.exTry=new Map()),give=(key,what)
   if(E.scons){st.litN=st.litN??-1;const n=E.scons().filter(s=>s.lit).length;if(st.litN>=0&&n>st.litN)log(`lit a wall torch (${n} lit)`);st.litN=n}
   // a hidden orb seen taken
   st.cSeen=st.cSeen||new Set();for(const d of st.cSeen)if(d.life<=0||!E.drops.includes(d)){st.cSeen.delete(d);log(`took a hidden orb (${d.mod}), mods ${[...E.KS.mods].map(([k,n])=>k+n).join('+')}`)}for(const d of E.drops)if(d.cache&&d.life>0)st.cSeen.add(d);
-  // hidden rooms
-  for(const o of E.drops){if(!o.cache||o.life<=0||sealOpen(o))continue;const sp=sealStand(o);if(!sp||pathLen(sp[0],sp[1])>(O.cacheR??160))continue;const key='c'+o.grp;
-    if(o.seal.kind==='rubble'&&E.charges<1){if(!st.noBombLog){st.noBombLog=1;log('hidden room behind rubble: no bombs')}continue}
-    if(give(key,'a hidden room'))continue;if(st.mode!=='cache')log(`opening a hidden room (${o.seal.kind})`);st.mode='cache';
-    const d=D(sp[0],sp[1],P.x,P.y);if(d>.5)return goTo(sp[0],sp[1],.35);
-    P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;
-    if(o.seal.kind==='web'){E.setBurn(true);return[0,0]}
-    if(!E.bombs.length&&E.t-st.bombT>1.5){E.dropBomb();st.bombT=E.t}return[0,0]}
+  // hidden rooms: burn the web over the door, then the piece of furniture the orb is hidden in
+  for(const o of E.drops){if(!o.cache||o.life<=0)continue;const key='c'+o.grp;
+    if(!sealOpen(o)){const sp=sealStand(o);if(!sp||pathLen(sp[0],sp[1])>(O.cacheR??160))continue;if(give(key,'a hidden room'))continue;if(st.mode!=='cache')log('opening a hidden room (web)');st.mode='cache';
+      if(D(sp[0],sp[1],P.x,P.y)>.5)return goTo(sp[0],sp[1],.35);P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}
+    if(o.hid&&o.hid.some(k=>E.solid[k])){if(o.hid.some(k=>E.fburn[k]>0))continue;/* already alight: wait for it */
+      let sp=null,sd=1e9;for(const k of o.hid){const x=k%E.W,y=(k/E.W)|0;for(const[a,c]of[[0,2],[0,-2],[2,0],[-2,0],[0,3],[3,0],[-3,0],[0,-3]]){const nx=x+a,ny=y+c;if(E.isSolid(nx,ny)||!reach(nx+.5,ny+.5))continue;const l=pathLen(nx+.5,ny+.5);if(l<sd){sd=l;sp=[nx+.5,ny+.5,x+.5,y+.5]}}}
+      if(!sp||sd>(O.cacheR??160))continue;if(give(key+'f','a hidden orb\'s hiding place'))continue;if(st.mode!=='cache-burn')log('burning the furniture a hidden orb is in');st.mode='cache-burn';
+      if(D(sp[0],sp[1],P.x,P.y)>.5)return goTo(sp[0],sp[1],.35);P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}}
   // cold wall torches close to hand
   if(E.scons){let best=null,bd=O.torchR??18;for(const s of E.scons()){if(s.lit)continue;let fy=s.y+1;while(fy<s.y+4&&E.isSolid(s.x,fy))fy++;const x=s.x+.5,y=fy+2.2;/* two tiles clear of the wall face, or of a heap below it */if(E.isSolid(Math.floor(x),Math.floor(y))||!reach(x,y))continue;const l=pathLen(x,y);if(l<bd&&!(tg.get('t'+s.x+','+s.y)?.off>E.t)){bd=l;best=[s,x,y]}}
     if(best){const[s,x,y]=best;if(give('t'+s.x+','+s.y,'a wall torch'))return null;if(st.mode!=='torch')st.torchLog=s;st.mode='torch';if(D(x,y,P.x,P.y)>.4)return goTo(x,y,.3);
@@ -3065,7 +3065,7 @@ function detonate(){if(state!=='play'||!bombs.length)return;detId++;sfx('boom');
 const nearSip=()=>siphons.find(q=>Math.hypot(q.x-P.x,q.y-P.y)<1.3);
 function dropSiphon(){if(state!=='play')return;cartLetGo();{const q=nearSip();if(q){siphons=siphons.filter(o=>o!==q);sipN++;updBtns();sfx('siphon');burst(q.x,q.y,12,'#9fe6e0',4);txt(q.x,q.y-.9,'SIPHON PICKED UP','#9fe6e0',15);return}}if(sipN<=0||siphons.some(q=>Math.hypot(q.x-P.x,q.y-P.y)<1.5))return;sipN--;siphons.push({x:P.x,y:P.y,life:SIP_LIFE,spin:0,sucked:0});updBtns();sfx('siphon');txt(P.x,P.y-.9,'SIPHON ON','#9fe6e0',15)}
 const BOMB_R=2.05;function inArea(x,y,tx,ty){return Math.hypot(x-tx-.5,y-ty-.5)<=BOMB_R}
-function explode(tx,ty){let n=0;const cx=tx+.5,cy=ty+.5;for(const c of chokes)if(c.cache&&c.st==='sealed'&&c.clearAt==null&&c.ks.some(k=>Math.hypot(k%W+.5-cx,((k/W)|0)+.5-cy)<BOMB_R+1))c.clearAt=t+.12;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const xx=tx+a,yy=ty+b;if(xx<0||yy<0||xx>=W||yy>=H||Math.hypot(a,b)>BOMB_R+.5)continue;const k=xx+yy*W,v=solid[k];if((v===2||v===8||(coverOf&&coverOf[k]>=0))&&furn&&furn[k]!==FT.ALTAR){fheat[k]=99;heatUp(k)}else if(v===3)setTimeout(()=>{if(state==='play')blowBarrel(xx,yy)},150)}for(const f of folk)if((f.state==='follow'||f.state==='hiding')&&inArea(f.x,f.y,tx,ty)){hurtFolk(f,3);f.sayT=0;f.say='Watch it!';f.sayT=2}
+function explode(tx,ty){let n=0;const cx=tx+.5,cy=ty+.5;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const xx=tx+a,yy=ty+b;if(xx<0||yy<0||xx>=W||yy>=H||Math.hypot(a,b)>BOMB_R+.5)continue;const k=xx+yy*W,v=solid[k];if((v===2||v===8||(coverOf&&coverOf[k]>=0))&&furn&&furn[k]!==FT.ALTAR){fheat[k]=99;heatUp(k)}else if(v===3)setTimeout(()=>{if(state==='play')blowBarrel(xx,yy)},150)}for(const f of folk)if((f.state==='follow'||f.state==='hiding')&&inArea(f.x,f.y,tx,ty)){hurtFolk(f,3);f.sayT=0;f.say='Watch it!';f.sayT=2}
   for(const m of mites){if(m.dead||!inArea(m.x,m.y,tx,ty))continue;if(m.kind==='pill'&&curl(m,m.x-cx,m.y-cy))continue;n++;killMite(m)}
   for(const b of beetles){if(inArea(b.x,b.y,tx,ty)){const d=b.state==='stun'||b.state==='rest'?16:8;hurtBeetle(b,d);txt(b.x,b.y-.8,(b.state==='stun'||b.state==='rest'?'CRIT ':'')+'-'+d,'#ff8a6a',20)}}
   if(mother&&Math.hypot(mother.x-cx,mother.y-cy)<2.2){mother.stun=3.5;txt(mother.x,mother.y-1,'STUNNED','#ffcf5a',20)}
@@ -4152,7 +4152,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   rainbows=rainbows.filter(r=>r.life>0);
   if(P.shield>0){P.shield-=dt;const RR=1.5;for(const m of mites){if(m.dead||m.fly)continue;const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy);if(d<RR&&d>.01){m.x=P.x+dx/d*RR;m.y=P.y+dy/d*RR;m.vx+=dx/d*3;m.vy+=dy/d*3;m.hp-=dt*3;if(m.hp<=0)killMite(m)}}if(P.shield<=0){P.shield=0;txt(P.x,P.y-1,'shield faded','#bfe0ff',14)}}
   // pickups and crates
-  for(const d of drops){d.life-=dt;const near=Math.hypot(d.x-P.x,d.y-P.y)<.65;
+  for(const d of drops){d.life-=dt;if(d.hid){if(d.hid.some(k=>solid[k]))continue;d.hid=null;d.rise=0;sfx('whoosh')}/* a hidden orb: rises once its piece has burnt away */const near=Math.hypot(d.x-P.x,d.y-P.y)<.65;
     if(d.mat)matPick(d,dt);else if(d.kind==='mod'){d.rise=(d.rise||0)+dt*1.5;if(!d.cache)modDrift(d,dt);if(Math.hypot(d.x-P.x,d.y-P.y)<.85&&d.rise>=1&&BONUS[d.mod]){d.life=0;if(d.mod==='hp')P.hp=Math.min(P.max,P.hp+1);else if(d.mod==='ar')P.armor=Math.min(P.amax,P.armor+1);else charges=Math.min(MAXB,charges+1);sfx('pickup');burst(d.x,d.y-.5,8,BONUS[d.mod][1],3)}else if(Math.hypot(d.x-P.x,d.y-P.y)<.85&&d.rise>=1){if(d.cache&&MOD(d.mod)>=MOD_MAX){const o=Object.keys(MODS).filter(k=>MOD(k)<MOD_MAX);if(o.length)d.mod=o[Math.floor(Math.random()*o.length)]}modGive(d.mod);for(const o of drops)if(o.kind==='mod'&&o.grp===d.grp)o.life=0;sfx('fuel');burst(d.x,d.y-.5,10,'#ffb040',3);txt(P.x,P.y-.8,MODS[d.mod][0]+(MOD(d.mod)>1?' '+MOD(d.mod):''),MODS[d.mod][1],16)}}else if(d.kind==='armorUp'){if(near){upArmor();d.life=0}}
     else if(d.kind==='shield'){if(near){P.shield=12;P.shMax=12;d.life=0;sfx('shield');showBanner('SHIELD','12 seconds of invulnerability','#bfe0ff')}}
     else if(d.kind==='fuel'){if(near&&P.fuel<100){P.fuel=Math.min(100,P.fuel+d.v);d.life=0;sfx('fuel');txt(P.x,P.y-.8,'+FUEL','#ffb040',16)}}
@@ -4575,7 +4575,7 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHE
     if(false){const bw=TS*1.5,bx=X(n.fx)-bw/2,by=Y(n.fy)-TS*1.1;ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(bx,by,bw,6);ctx.fillStyle=c;ctx.fillRect(bx,by,bw*Math.max(0,n.hp/n.max),6)}}
   modDraw();// the streak mods' fire: trail, waves, bombs in the air
   // pickups, crates, siphons
-  for(const d of drops){if(!vis(d.x,d.y)||!SEEN(d.x,d.y,d))continue;if(d.mat){drawMat(d);continue}if(d.kind==='mod'){drawMod(d);continue}const x=X(d.x),y=Y(d.y)+Math.sin(t*4+d.x)*2;ctx.globalAlpha=d.life<3?(Math.floor(t*8)%2?1:.3):1;
+  for(const d of drops){if(!vis(d.x,d.y)||!SEEN(d.x,d.y,d))continue;if(d.mat){drawMat(d);continue}if(d.kind==='mod'){if(!d.hid)drawMod(d);continue}const x=X(d.x),y=Y(d.y)+Math.sin(t*4+d.x)*2;ctx.globalAlpha=d.life<3?(Math.floor(t*8)%2?1:.3):1;
     if(d.kind==='shield'){const g=.5+.5*Math.sin(t*3+d.x);ctx.fillStyle=`rgba(170,210,255,${.18+g*.2})`;ctx.beginPath();ctx.arc(x,y,TS*.55,0,6.283);ctx.fill();ctx.strokeStyle='#cfe6ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,TS*.28,0,6.283);ctx.stroke();ctx.save();ctx.translate(x,y);ctx.rotate(t*1.5);for(let q=0;q<4;q++){ctx.rotate(1.571);ctx.fillStyle='#e8f2ff';ctx.fillRect(TS*.3,-TS*.03,TS*.1,TS*.06)}ctx.restore()}
     else if(d.kind==='fuel'){const g=.5+.5*Math.sin(t*4+d.x);ctx.fillStyle=`rgba(255,150,60,${.15+g*.15})`;ctx.beginPath();ctx.arc(x,y,TS*.45,0,6.283);ctx.fill();ctx.fillStyle='#8a2a1c';ctx.fillRect(x-TS*.16,y-TS*.26,TS*.32,TS*.5);ctx.fillStyle='#c9a14a';ctx.fillRect(x-TS*.16,y-TS*.1,TS*.32,TS*.07);ctx.fillRect(x-TS*.06,y-TS*.34,TS*.12,TS*.08);ctx.fillStyle='rgba(255,230,190,.35)';ctx.fillRect(x-TS*.12,y-TS*.22,TS*.06,TS*.4)}
     else if(d.kind==='bombs'){const g=.5+.5*Math.sin(t*4+d.y);ctx.fillStyle=`rgba(255,110,80,${.14+g*.14})`;ctx.beginPath();ctx.arc(x,y,TS*.45,0,6.283);ctx.fill();for(const o of[-.14,.14]){ctx.fillStyle='#2a2430';ctx.beginPath();ctx.arc(x+TS*o,y+TS*.06,TS*.16,0,6.283);ctx.fill();ctx.fillStyle='#5a5068';ctx.fillRect(x+TS*o-TS*.08,y-TS*.04,TS*.06,TS*.06);ctx.fillStyle='#c9a14a';ctx.fillRect(x+TS*o-TS*.02,y-TS*.2,TS*.04,TS*.1);ctx.fillStyle=Math.floor(t*10+o*9)%2?'#ffd060':'#ff7a30';ctx.fillRect(x+TS*o-TS*.03,y-TS*.26,TS*.06,TS*.06)}}
@@ -5567,21 +5567,22 @@ function pushWebWall(o,r){if(!webWall)return;const tx=Math.floor(o.x),ty=Math.fl
 const COC_ROOM={kitchen:'scullery',household:'laundry',guard:'post',chapel:'sacr'};let COCR=null;
 /* bombs to find: a bundle of two lies in about half the rooms away from the nests and the cart, so you can stock up between fights (no fuel to find: the flame never runs dry) */
 const BOMB_ROOM=.5,BOMB_MAX=10;
-/* hidden upgrade orbs (design bible: Exploration): one or two dead-end rooms are shut, the one doorway webbed over (burn it) or choked with fallen
-   stone (bomb it); inside, far from the door, a still upgrade orb: one level of a streak upgrade, kept till you die like the rest */
-const CACHE_ROOMS=['stores','pantry','larder','armory','barracks','captain'];
+/* hidden upgrade orbs (design bible: Exploration): one or two dead-end rooms each hide an upgrade orb inside a burnable piece of furniture (the one farthest
+   from the door); burn the piece away and the orb rises out of its ashes. A room off a north or south doorway may have that doorway webbed over too (burn it).
+   One level of a streak upgrade, kept till you die like the rest */
+const CACHE_ROOMS=['stores','pantry','larder','armory','barracks','captain'],CACHE_NOBURN=new Set([FT.RUBBLE,FT.CANDST,FT.STABLE,FT.TIPPED,FT.ALTAR,FT.FOUNT,FT.OVEN,FT.CAULD,FT.RUG,FT.DOOR]);
 function orbCaches(){for(const r of L1R)if(r)r.cache=0;const ns=(nests||[]).map(q=>[Math.floor(q.fx),Math.floor(q.fy)]),cs=[];
   for(const r of L1R){if(!r||!CACHE_ROOMS.includes(r.id)||Object.values(COC_ROOM||{}).includes(r.id)||r.has(Math.floor(L1SX),Math.floor(L1SY))||ns.some(([x,y])=>r.has(x,y)))continue;
     const ds=doors.filter(d=>{if(!d.w)return false;const k0=d.x+d.y*W,a=d.horiz?cellOf[k0-W]:cellOf[k0-1],b=d.horiz?cellOf[k0+W]:cellOf[k0+1];return a===r.i||b===r.i});
     if(ds.length!==1||ds[0].st)continue;cs.push([r,ds[0]])}
-  /* a web faces you only across a north or south doorway (in a side wall it stands edge-on, a line): webs take those, rubble either */
-  shuffle(cs);const n=Math.min(cs.length,Math.random()<.6?2:1),how=Math.random()<.5?['web','rubble']:['rubble','web'],pick=[];
-  for(const h of how.slice(0,n)){const i=cs.findIndex(([r,d])=>h==='rubble'||d.horiz);if(i>=0)pick.push([...cs.splice(i,1)[0],h])}
-  for(let q=0;q<pick.length;q++){const[r,d,hw]=pick[q],ks=[];for(let a=0;a<d.w;a++)ks.push(d.horiz?d.x+a+d.y*W:d.x+(d.y+a)*W);const dx=d.horiz?d.x+d.w/2:d.x+.5,dy=d.horiz?d.y+.5:d.y+d.w/2;
-    let best=null,bd=0;for(const[rx,ry,rw,rh]of r.rects)for(let y=ry+1;y<ry+rh-1;y++)for(let x=rx+1;x<rx+rw-1;x++){const k=x+y*W;if(!r.has(x,y)||isSolid(x,y)||furn[k]||(lvl&&lvl[k])||(pit&&pit[k])||(water&&water[k]))continue;const e=Math.hypot(x+.5-dx,y+.5-dy)+Math.random()*1.5;if(e>bd){bd=e;best=[x,y]}}
-    if(!best||bd<3)continue;r.cache=1;
-    if(hw==='web')makeWebWall(ks);else{for(const k of ks){furn[k]=FT.RUBBLE;solid[k]=2}chokes.push({n:null,d,ks,gap:-1,gi:-1,kind:'gap',st:'sealed',seed:(Math.random()*1e4)|0,cache:1});fieldDirty=true}
-    const pool=Object.keys(MODS);drops.push({x:best[0]+.5,y:best[1]+.5,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'c'+q,cache:1,seal:{kind:hw,ks},life:1e9,ph:Math.random()*6.283,rise:1})}}
+  shuffle(cs);const n=Math.random()<.6?2:1;let q=0;
+  for(const[r,d]of cs){if(q>=n)break;const dx=d.horiz?d.x+d.w/2:d.x+.5,dy=d.horiz?d.y+.5:d.y+d.w/2;
+    /* the piece: burnable furniture (wood, cloth), not a cover, the farthest from the door */
+    let best=null,bd=0;const seen=new Set();for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(seen.has(k)||!r.has(x,y)||!furn[k]||solid[k]!==2||CACHE_NOBURN.has(furn[k])||(coverOf&&coverOf[k]>=0))continue;
+      const pc=pieceOf(k);for(const t of pc)seen.add(t);if(pc.some(t=>!r.has(t%W,(t/W)|0)))continue;let cx=0,cy=0;for(const t of pc){cx+=t%W+.5;cy+=((t/W)|0)+.5}cx/=pc.length;cy/=pc.length;const e=Math.hypot(cx-dx,cy-dy)+Math.random()*1.5;if(e>bd){bd=e;best={pc,cx,cy}}}
+    if(!best||bd<3)continue;r.cache=1;let seal=null;
+    if(d.horiz&&Math.random()<.6){const ks=[];for(let a=0;a<d.w;a++)ks.push(d.x+a+d.y*W);makeWebWall(ks);seal={kind:'web',ks}}/* a web faces you only across a north or south doorway (in a side wall it stands edge-on, a line) */
+    const pool=Object.keys(MODS);drops.push({x:best.cx,y:best.cy+.2,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'c'+q,cache:1,hid:best.pc,seal,life:1e9,ph:Math.random()*6.283,rise:0});q++}}
 function bombCaches(){let n=0;const ns=(nests||[]).map(q=>[q.fx,q.fy]),rs=[...L1R].sort(()=>Math.random()-.5);
   for(const r of rs){if(n>=BOMB_MAX)break;if(r.w<6||r.h<6||Math.random()>BOMB_ROOM)continue;if(r.has(Math.floor(L1SX),Math.floor(L1SY))||ns.some(([x,y])=>r.has(Math.floor(x),Math.floor(y))))continue;if(Object.values(COC_ROOM||{}).includes(r.id)||r.cache)continue;
     for(let tr=0;tr<40;tr++){const[rx,ry,rw,rh]=r.rects[0],x=rx+2+Math.floor(Math.random()*Math.max(1,rw-4)),y=ry+2+Math.floor(Math.random()*Math.max(1,rh-4)),k=x+y*W;if(!r.has(x,y)||isSolid(x,y)||furn[k]||(lvl&&lvl[k])||(pit&&pit[k])||(water&&water[k])||ns.some(([a,b])=>Math.hypot(a-x,b-y)<9))continue;drops.push({x:x+.5,y:y+.5,kind:'bombs',v:2,life:1e9});n++;break}}}
@@ -6690,7 +6691,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');for(const s of scons())if(s.lit){const CR=cellRect(s.cell);add(s.lx,s.ly-.2,SC_R+Math.sin(t*9+s.x)*.2,.5,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:s.h})}// lit cressets light the floor round their door
   for(const hh of hearths)if(hh.lit){const c=cellOf[Math.floor(hh.x)+Math.floor(hh.y)*W],CR=cellRect(c),cx0=CR[0],cy0=CR[1],hN=wallH[Math.floor(hh.x)+cy0*W]||4;add(hh.x,hh.y,10.5+Math.sin(t*7+hh.tx)*.4+Math.sin(t*17)*.2,.9,'255,150,70',{x0:cx0,y0:cy0,x1:CR[2],y1:CR[3],hN})}
   for(const r of rainbows){const c=`${Math.round(200+55*Math.sin(t*3))},${Math.round(160+90*Math.sin(t*3+2))},${Math.round(200+55*Math.sin(t*3+4))}`;add(r.x,r.y,2.2,.6,c)}
-  for(const sp of siphons)add(sp.x,sp.y,1.6,.45,'150,230,220');if(P.shield>0)add(P.x,P.y,2.2,.4,'170,210,255');for(const d of drops)if(d.kind==='mod')add(d.x,d.y-.5,1.6,.45*Math.min(1,d.rise||0),(c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)).join(','))(ORB(d.mod)[1]));else add(d.x,d.y,d.kind==='shield'?1.6:1,.35,d.kind==='shield'?'170,210,255':d.kind==='fuel'?'255,150,60':d.kind==='siphon'?'150,230,220':'220,225,235');
+  for(const sp of siphons)add(sp.x,sp.y,1.6,.45,'150,230,220');if(P.shield>0)add(P.x,P.y,2.2,.4,'170,210,255');for(const d of drops)if(d.kind==='mod'&&!d.hid)add(d.x,d.y-.5,1.6,.45*Math.min(1,d.rise||0),(c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)).join(','))(ORB(d.mod)[1]));else add(d.x,d.y,d.kind==='shield'?1.6:1,.35,d.kind==='shield'?'170,210,255':d.kind==='fuel'?'255,150,60':d.kind==='siphon'?'150,230,220':'220,225,235');
   if(bait)add(bait.x,bait.y,2.2,.55,'255,210,100');for(const b of bombs)if(Math.floor(b.age*4)%2===0)add(b.tx+.5,b.ty+.5,1.1,.5,'255,80,60');
   for(const c of cents){const h=c.segs[0];if(!h.hidden)add(h.x,h.y,1.4,.35,'255,210,60')}for(const f of foes)if(f.kind==='spider')add(f.x,f.y,.9,.3,'255,70,60');
   if(salt.life>0)add(salt.x,salt.y,2.6,.3*Math.min(1,salt.life/2),'240,235,225');
