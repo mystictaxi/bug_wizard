@@ -1274,14 +1274,15 @@ function drawDeco(d,i,x,top,yb){if(d.lift)yb-=d.lift*TS;/* above a raised floor 
       ctx.fillStyle=`rgba(255,150,70,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+u,Y0,Math.round((pw-1)*u),Math.round((ph-1)*u));
       const sx=Math.max(1,Math.min(pw-2,Math.round(pw/2+gx*3)));ctx.fillStyle=`rgba(255,210,140,${A.toFixed(3)})`;ctx.fillRect(X0+sx*u,Y0+u,u,u);ctx.fillRect(X0+(sx-1)*u,Y0+2*u,u,u);ctx.fillStyle=`rgba(255,190,110,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+(sx-1)*u,Y0+3*u,u,u)});/* a short streak */
     ctx.globalCompositeOperation='source-over'}
-  if(d.kind==='sconce'&&d.lit){const x0=ox+4*u,B=sconceZ(d)-6,Cb=B+3,Ct=B+11,ga=.75+.25*Math.sin(t*7+d.x*3)+Math.random()*.08,G=(a,zz,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+a*u),Math.round(yb-(zz+h)*u),Math.round(w*u),Math.round(h*u))};
-    ctx.globalCompositeOperation='lighter';for(let zz=Cb-2;zz<=Ct+2;zz++){const dz=zz<Cb?Cb-zz:zz>Ct?zz-Ct:0,w=[7,7,5][Math.min(2,dz)]-2;G(8-(w>>1),zz,w,1,`rgba(255,${zz>Ct-3?150:110},50,${(.5*ga).toFixed(3)})`)}ctx.globalCompositeOperation='source-over';// the cage full of fire glows between its bars
-    torchFire(x0+8.5*u,yb-(Ct-2)*u,0,{s:1.1,k:d.x*.37+(d.fl?3:0)});// the fire burns in the cage and rises out of its crown
+  if(d.kind==='sconce'&&d.lit){const x0=ox+4*u,TZ=sconceZ(d),T=SCT.T,H=SCT.H,ga=.75+.25*Math.sin(t*7+d.x*3)+Math.random()*.08,G=(a,row,w,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+a*u),Math.round(yb-(TZ-row+1)*u),Math.round(w*u),Math.round(u))};
+    ctx.globalCompositeOperation='lighter';SCT.W.forEach((w,k)=>{if(k&&k<6)G(8-(w>>1)+1,T+k,w-2,`rgba(255,170,70,${(.55*ga).toFixed(3)})`)});for(let row=T+7;row<T+6+H;row++)G(6,row,5,`rgba(255,${row<T+10?130:100},45,${(.5*ga).toFixed(3)})`);ctx.globalCompositeOperation='source-over';// the cage full of fire glows in its mouth and between its bars
+    torchFire(x0+8.5*u,yb-(TZ-T-4)*u,0,{s:1.05,k:d.x*.37+(d.fl?3:0)});// the fire rises out of the mouth, in front of the back spikes
     if(c.fr){const F=drawDeco.f||(drawDeco.f=document.createElement('canvas'));if(F.width<c.width||F.height<c.height){F.width=Math.max(F.width,c.width);F.height=Math.max(F.height,c.height)}const f=F.getContext('2d');f.globalCompositeOperation='copy';f.drawImage(c.fr,0,0);f.globalCompositeOperation='source-atop';
       f.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*.6).toFixed(3)})`;f.fillRect(0,0,c.width,c.height);f.fillStyle=`rgba(0,1,6,${(hid?.9:1-B2).toFixed(3)})`;f.fillRect(0,0,c.width,c.height);if(Wm>.01){f.fillStyle=`rgba(255,150,70,${Wm.toFixed(3)})`;f.fillRect(0,0,c.width,c.height)}f.globalCompositeOperation='source-over';
-      ctx.drawImage(F,0,0,c.width,c.height,ox,oy,c.width,c.height)}}// its front bars and rings stand in front of the fire, toned like the rest of it
+      ctx.drawImage(F,0,0,c.width,c.height,ox,oy,c.width,c.height)}}// its front bars, spikes and rings stand in front of the fire, toned like the rest of it
   ctx.restore()}
-function sconceZ(d){return Math.max(18,Math.min(26,Math.floor(d.h*16)-30))}// a wall torch's height, px up the wall (its cage about 2 m up), lower on a low wall
+const SCT={T:3,H:8,W:[3,5,7,7,7,5,3]};// a wall torch's layout in rows from its top: the top ring's back row, the cage's height, the ring's row widths (a circle 7 across)
+function sconceZ(d){return Math.min(34,Math.floor(d.h*16)-6)}// a wall torch's top (its back spike), px up the wall: its cage about 2 m up
 /* lighting the castle (design bible: Lighting the castle): a cresset on each jamb of the north-wall doors. They start cold (bar the room you start in) and catch
    when your stream plays on them; once lit they burn for good, light the floor round the door, and no stray is born in their light or stays in it */
 const SC_R=4.5,SC_HEAT=12;
@@ -1410,26 +1411,26 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
       const n=3+Math.floor(hs(91)*3);for(let q=0;q<n;q++){let x=Math.round(mx-1.5+hs(q*13+5)*3);const L=q===0?Math.round(mz*(.6+hs(77)*.3)):Math.round(5+hs(q*17+3)*Math.min(22,mz*.45));
         for(let k=0;k<L;k++){const z=Math.round(mz)-2-k;if(z<1)break;if(k>2&&hs(q*31+k*7)<.12)x+=hs(q+k*3)<.5?-1:1;R(x,z,1,1,WET(.78*(1-.35*k/L)))}
         const ze=Math.max(1,Math.round(mz)-2-L);R(x,ze-1,1,2,WET(.85));R(x-1,ze,1,1,WET(.45));R(x+1,ze,1,1,WET(.45))}}}
-  else if(d.kind==='sconce'){// an iron wall torch (design bible: Lighting the castle): a twisted iron shaft held on a diamond plate riveted to the wall, topped by a round
-    // cage of bars that end in spikes. 1:1 oblique (Projection): the cage is a cylinder 7 px across, so its rings show as circles and its back bars stand higher than
-    // its front ones, the spikes making a crown. Iron in the cart's palette (CARTC). The front bars and rings are also kept on c.fr, so drawDeco can lay them over
-    // the fire when it's lit (the fire burns inside the cage). Its cage is about 2 m up the wall (sconceZ)
-    const z=sconceZ(d),C=CARTC,IN='#060508',B=z-6,Cb=B+3,Ct=B+11,r=3,cx=8.5,TH=[30,90,150,210,270,330].map(a=>a*Math.PI/180),
-      fr=document.createElement('canvas');fr.width=c.width;fr.height=c.height;c.fr=fr;const fg=fr.getContext('2d'),
-      RF=(a,zz,w,h,col)=>{R(a,zz,w,h,col);fg.fillStyle=col;fg.fillRect(Math.round(x0+a*u),Math.round(yb-(zz+h)*u),Math.round(w*u),Math.round(h*u))},
-      ring=(Cz,front,col,f)=>{for(let q=0;q<36;q++){const a=q*Math.PI/18,sn=Math.sin(a);if(front!==null&&(sn>=-.05)!==front)continue;(f?RF:R)(Math.min(11,Math.max(5,Math.floor(cx+r*Math.cos(a)))),Math.round(Cz-r*sn),1,1,col)}},
-      RW=[7,7,5,3];// the cylinder's rows by distance from a ring's centre row
-    for(let k=-5;k<=5;k++){const w=11-2*Math.abs(k);R(8-(w>>1),B-7+k,w,1,k<0?C.FRD:C.IRON);R(8-(w>>1),B-7+k,1,1,k<0?C.SEAM:C.BR);R(8+(w>>1),B-7+k,1,1,C.SEAM)}R(4,B-7,1,1,C.RIV);R(12,B-7,1,1,C.RIV);R(8,B-11,1,1,C.RIV);R(8,B-3,1,1,C.RIV);if(hs(5)<.6)R(10,B-13,1,2,C.RUST);// the diamond wall plate, rivets at its points, a rust run under it
-    R(7,B-15,3,15,C.IRON);for(let zz=B-15;zz<B;zz++)R(7+((zz-B+60)%3),zz,1,1,C.FR);R(7,B-15,1,15,C.FRD);R(8,B-17,1,2,C.IRON);R(7,B-16,3,1,C.IRON);// the shaft, its twist catching light, a knob at its foot
-    R(6,B-8,5,2,C.FR);R(6,B-8,5,1,C.FRD);// the collar where the arm holds it
-    R(7,B,3,1,C.IRON);// the shaft opens into the cage
-    for(let zz=Cb-3;zz<=Ct+3;zz++){const dz=zz<Cb?Cb-zz:zz>Ct?zz-Ct:0,w=RW[Math.min(3,dz)];R(8-(w>>1),zz,w,1,IN)}// inside the cage: dark
-    R(7,Ct,1,1,'#1c1618');R(9,Ct+1,1,1,'#2e2a30');R(8,Ct-1,1,1,'#2e2a30');R(10,Ct-1,1,1,'#1c1618');// a charred rag's end in it, ash
-    ring(Ct,false,C.FRD,0);// the back of the top ring
-    for(const a of TH){const sn=Math.sin(a);if(sn>0)continue;const x=Math.floor(cx+r*Math.cos(a)),dd=r*sn;R(x,Math.round(Cb-dd),1,Math.round(Ct-Cb),C.FRD);R(x,Math.round(Ct-dd),1,3,C.FRD);R(x,Math.round(Ct-dd)+3,1,1,C.SEAM)}// back bars and their spikes, standing higher
-    ring(Cb,true,C.IRON,1);ring(Cb+2,true,C.FR,1);ring(Ct-3,true,C.FR,1);ring(Ct,true,C.BR,1);// the bottom ring, two bands and the top ring's front
-    for(const a of TH){const sn=Math.sin(a);if(sn<0)continue;const x=Math.floor(cx+r*Math.cos(a)),dd=r*sn;RF(x,Math.round(Cb-dd),1,Math.round(Ct-Cb)+3,x===8?C.FR:C.IRON);RF(x,Math.round(Ct-dd)+3,1,1,C.FRD);if(x!==8)RF(x+(x<8?-1:1),Math.round(Ct-dd)+2,1,1,C.IRON)}// front bars and their spikes, the side ones flaring out
-    RF(8,Ct-3-3,1,1,C.RIV);RF(8,Cb+2-3,1,1,C.RIV);RF(6,Ct-1,1,1,C.IRONL)}// rivets on the bands, a glint on the top ring
+  else if(d.kind==='sconce'){// an iron wall torch (design bible: Lighting the castle; the owner's reference, a forged caged torch): a twisted shaft held on a diamond
+    // plate riveted to the wall, topped by a round cage of bars that end in spikes. Projection (1:1 oblique, seen straight on): the cage is a cylinder 7 px across, so
+    // its top ring is a circle 7 rows deep, its back bars and spikes stand higher than the front ones, and you look down into its mouth between them. Iron in the
+    // cart's palette (CARTC). The front layer (front bars, spikes and rings) is also kept on c.fr, so drawDeco lays it over the fire when it's lit. Rows from the top
+    const C=CARTC,TZ=sconceZ(d),T=SCT.T,H=SCT.H,W7=SCT.W,fr=document.createElement('canvas');fr.width=c.width;fr.height=c.height;c.fr=fr;const fg=fr.getContext('2d'),
+      Q=(a,row,col,f,h=1)=>{R(a,TZ-row-h+1,1,h,col);if(f){fg.fillStyle=col;fg.fillRect(Math.round(x0+a*u),Math.round(yb-(TZ-row+1)*u),Math.round(u),Math.round(h*u))}},
+      ringPx=(top,half)=>{const o=[];W7.forEach((w,k)=>{if(half==='back'?k>3:k<3)return;const L=8-(w>>1),Rr=8+(w>>1);if(k===0||k===6)for(let a=L;a<=Rr;a++)o.push([a,top+k]);else o.push([L,top+k],[Rr,top+k])});return o},
+      FRONT=[[8,6],[6,5],[10,5],[5,3],[11,3]],BACK=[[8,0],[6,1],[10,1]],IN='#060508',GI='#0b090e';
+    // the shaft and its plate, below the cage
+    const S0=T+H+8,PZ=S0+6;for(let k=-4;k<=4;k++){const w=9-2*Math.abs(k),L=8-(w>>1);for(let a=L;a<L+w;a++)Q(a,PZ+k,a===L||a===L+w-1||Math.abs(k)===4?C.SEAM:C.IRON)}Q(4,PZ,C.RIV);Q(12,PZ,C.RIV);Q(8,PZ-3,C.RIV);Q(8,PZ+3,C.RIV);if(hs(5)<.6)Q(11,PZ+3,C.RUST,0,3);// the diamond plate, flat on the wall, a rivet at each point, rust under it
+    for(let row=S0;row<S0+13;row++){Q(7,row,C.FRD);Q(8,row,C.IRON);Q(9,row,C.SEAM);Q(7+((row+1)%3),row,C.FR)}Q(8,S0+13,C.IRON);Q(8,S0+14,C.SEAM);Q(6,PZ-1,C.FR);Q(10,PZ-1,C.FR);Q(6,PZ,C.SEAM);Q(10,PZ,C.SEAM);// the twisted shaft in front of it, a collar where the arm holds it, a knob at its foot
+    Q(7,S0-1,C.IRON);Q(8,S0-1,C.IRON);Q(9,S0-1,C.SEAM);Q(8,S0-2,C.IRON);// it opens into the cage's foot
+    // inside: the mouth (the top ring's circle) and the body below it
+    W7.forEach((w,k)=>{if(k===0||k===6)return;for(let a=8-(w>>1)+1;a<8+(w>>1);a++)Q(a,T+k,IN)});for(let row=T+3;row<=T+6+H;row++){const dz=row-(T+H);const w=dz<=3?7:W7[dz+3];for(let a=8-(w>>1);a<=8+(w>>1);a++)Q(a,row,GI)}
+    Q(7,T+3,'#1c1618');Q(8,T+4,'#2e2a30');Q(9,T+2,'#1c1618');Q(9,T+4,'#2e2a30');// a charred rag's end in the mouth, ash
+    for(const[a,k]of BACK){Q(a,T+k,C.FRD,0,H+1);Q(a,T+k-3,C.FRD,0,3);Q(a,T+k-3,C.SEAM)}// back bars and spikes, standing higher
+    for(const[a,row]of ringPx(T,'back'))Q(a,row,C.BR);// the back of the top ring: its top face catches the light
+    for(const[a,row]of ringPx(T+H,'front'))Q(a,row,C.IRON,1);for(const[a,row]of ringPx(T+(H>>1),'front'))Q(a,row,C.FR,1);// the bottom ring and a band, their fronts
+    for(const[a,k]of FRONT){const side=a===5||a===11;Q(a,T+k,side?C.FRD:C.IRON,1,H+1);Q(a,T+k-3,C.IRON,1,3);Q(a,T+k-3,C.SEAM,1)}// front and side bars and their spikes
+    for(const[a,row]of ringPx(T,'front'))Q(a,row,C.BR,1);Q(7,T+6,C.IRONL,1);Q(8,T+(H>>1)+6,C.RIV,1);Q(8,T+H+6,C.SEAM,1)}// the top ring's front, a glint, a rivet on the band
   else if(d.kind==='banner'){// a woven banner on an iron rod, in the rugs' weave and palette (RUNPAL): a dark edge, a gold line, a band with a gold zigzag,
     // a field with a faint lattice and a gold-ringed lozenge medallion round a small device; swallowtail hem. Old: faded toward grey, hanging folds,
     // grime toward the hem, moth holes and bitten edges, frayed threads at the hem (more with the rot)
@@ -4912,7 +4913,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
       {const BM2=shadeAt(d.x+DW/2,d.y+1.3),al=Math.max(0,BM2-.3)*.45;if(al>.02){const g3=ctx.createLinearGradient(x0,0,x1,0),aL=Math.max(0,shadeAt(d.x,d.y+1.3)-.3)*.45,aR=Math.max(0,shadeAt(d.x+DW,d.y+1.3)-.3)*.45;g3.addColorStop(0,`rgba(90,140,230,${aL.toFixed(3)})`);g3.addColorStop(.5,`rgba(90,140,230,${al.toFixed(3)})`);g3.addColorStop(1,`rgba(90,140,230,${aR.toFixed(3)})`);ctx.fillStyle=g3;ctx.fillRect(x0,top,x1-x0,e);const g4=ctx.createLinearGradient(x0,0,x1,0);g4.addColorStop(0,`rgba(110,160,240,${(aL*.8).toFixed(3)})`);g4.addColorStop(.5,`rgba(110,160,240,${(al*.8).toFixed(3)})`);g4.addColorStop(1,`rgba(110,160,240,${(aR*.8).toFixed(3)})`);ctx.fillStyle=g4;ctx.fillRect(x0,top+TS-e,x1-x0,e)}}
       if(d.st)drawDoorSt(d,x0,x1,yb,fy,lh,ah,e);
       if(d.st!=='arch'){// cressets on the jambs, cold till you light them (design bible: Lighting the castle); a lit one warms the wall round it
-      {scons();const J=d.jsc||[],fl=.8+.2*Math.sin(t*13+d.x)+Math.random()*.08;if(J.some(s=>s.lit)){ctx.save();ctx.beginPath();ctx.rect(x0-TS*3,top,x1-x0+TS*6,yb-top);ctx.rect(x0,top,x1-x0,yb-top);ctx.clip('evenodd');ctx.globalCompositeOperation='lighter';for(const s of J){if(!s.lit||!faceSeen(s.lx,d.y+1))continue;const sx=X(s.lx),sy=yb-(sconceZ(s)+6)*TS/16,rr=TS*2.6,g=ctx.createRadialGradient(sx,sy,0,sx,sy,rr);g.addColorStop(0,`rgba(255,160,80,${(.3*fl).toFixed(3)})`);g.addColorStop(.45,`rgba(255,130,60,${(.1*fl).toFixed(3)})`);g.addColorStop(1,'rgba(255,120,50,0)');ctx.fillStyle=g;ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2)}ctx.restore()}
+      {scons();const J=d.jsc||[],fl=.8+.2*Math.sin(t*13+d.x)+Math.random()*.08;if(J.some(s=>s.lit)){ctx.save();ctx.beginPath();ctx.rect(x0-TS*3,top,x1-x0+TS*6,yb-top);ctx.rect(x0,top,x1-x0,yb-top);ctx.clip('evenodd');ctx.globalCompositeOperation='lighter';for(const s of J){if(!s.lit||!faceSeen(s.lx,d.y+1))continue;const sx=X(s.lx),sy=yb-(sconceZ(s)-SCT.T-2)*TS/16,rr=TS*2.6,g=ctx.createRadialGradient(sx,sy,0,sx,sy,rr);g.addColorStop(0,`rgba(255,160,80,${(.3*fl).toFixed(3)})`);g.addColorStop(.45,`rgba(255,130,60,${(.1*fl).toFixed(3)})`);g.addColorStop(1,'rgba(255,120,50,0)');ctx.fillStyle=g;ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2)}ctx.restore()}
       for(const sc of J)drawDeco(sc,sc.x,X(sc.x),top,yb)}}
       ctx.globalAlpha=1;
 }
