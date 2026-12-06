@@ -6008,15 +6008,24 @@ function imStep(){const I=inMist,dt=Math.max(0,Math.min(.1,t-I.lt)),rn=Math.rand
       tg=(.6+.35*g)*cl*(.4+.6*Math.max(0,Math.min(1,(nr-4.5)/3.5)))}/* thin everywhere, a little more toward a nest, only a light haze lingering right round it; cleared round a dead one */
     M.fa=M.fa<0?tg:M.fa+(tg-M.fa)*Math.min(1,dt*.8);const j=Math.floor(M.y);if(!I.rows.has(j))I.rows.set(j,[]);I.rows.get(j).push(M)}}
 function imDrawRow(j,i0,i1){if(!inMist||inMist.src!==nests||inMist.n!==nests.length||inMist.w!==W)imBuild();if(inMist.fn!==draw.fn){inMist.fn=draw.fn;imStep()}const R=inMist.rows.get(j);if(!R)return;
-  /* one look with the approach's mist (design bible: Consistency): the same soft round puffs, pixel scale, strength and flame warmth as gDrawMist; indoors there is no wind (a slow roll) and no moon (wallLight only) */
+  /* one look with the approach's mist (design bible: Consistency): the same soft round puffs, dither, strength and flame warmth as gDrawMist; indoors there is no wind (a slow roll) and no moon (wallLight only) */
   if(!inMist.puf){const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(.45,`rgba(${col},.6)`);g.addColorStop(.75,`rgba(${col},.2)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);return c};inMist.puf=mk('98,118,84');inMist.pufW=mk('255,170,96')}
-  const sv=ctx;if(wallMain)ctx=wallMain;ctx.save();ctx.imageSmoothingEnabled=false;
+  const sv=ctx;if(wallMain)ctx=wallMain;
   for(const M of R){if(M.x+M.w<i0-2||M.x-M.w>i1+2||M.fa<.02)continue;const sg=sightClr(P.x,P.y,M.x,M.y)?1:0;M.sv=M.sv==null?sg:M.sv+(sg-M.sv)*.12;if(M.sv<.02)continue;/* only where you can see the floor */
-    const A=M.fa,L=wallLight(M.x,M.y,.3),lit=(1-(1-L[0])*.88*.75)*M.sv,wm=L[1],ph=t*.25+M.ph,n=A>1?7:5,w=M.we;
+    const A=M.fa,Lt=wallLight(M.x,M.y,.3),lit=(1-(1-Lt[0])*.88*.75)*M.sv,wm=Lt[1],ph=t*.25+M.ph,n=A>1?7:5,w=M.we,L=[];let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;
     for(let q=0;q<n;q++){const fr=q/(n-1),sw=Math.sin(ph*.6+q*1.7),ox=(fr*2-1)*w*.55+Math.sin(ph*.4+q*2.3)*w*.05,oy=Math.sin(q*2.1+M.ph)*M.d*.22-M.d*.3+Math.sin(ph*.5+q)*.06,rx=w*(.36+.08*sw)*(1-Math.abs(fr*2-1)*.35),ry=rx*.48;
-      const cx=X(M.x+ox),cy=Y(M.y+oy),a=Math.min(.34,A*.29*lit*(1-Math.abs(fr*2-1)*.3));if(a<.005)continue;
-      ctx.globalAlpha=a;ctx.drawImage(inMist.puf,cx-rx*TS,cy-ry*TS,rx*TS*2,ry*TS*2);if(wm>.02){ctx.globalAlpha=a*Math.min(1,wm*1.2);ctx.drawImage(inMist.pufW,cx-rx*TS,cy-ry*TS,rx*TS*2,ry*TS*2)}}}
-  ctx.restore();ctx=sv}
+      const wx=M.x+ox,wy=M.y+oy,a=Math.min(.34,A*.29*lit*(1-Math.abs(fr*2-1)*.3));L.push([wx,wy,rx,ry,a]);bx0=Math.min(bx0,wx-rx);bx1=Math.max(bx1,wx+rx);by0=Math.min(by0,wy-ry);by1=Math.max(by1,wy+ry)}
+    mistDither(inMist,L,bx0,by0,bx1,by1,wm,M)}
+  ctx=sv}
+/* the approach's dither (gDrawMist): a bank's soft puffs summed in screen pixels, then each pixel mist at one faint strength or clear by a 4x4 ordered pattern locked to the camera's whole-pixel scroll */
+function mistDither(G,L,bx0,by0,bx1,by1,wm,M){const T=ctx.getTransform(),sk=T.a,cx=Math.round(camX*TS*sk),cy=Math.round(camY*TS*sk);
+  /* indoors a bank keeps its dithered pixels for 3 frames, placed by the world-locked pixel so the pattern holds still as the camera scrolls (perf) */
+  if(M&&M.dC&&M.dk===sk&&(draw.fn+M.ix)%3){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.drawImage(M.dC,M.dX-cx,M.dY-cy);ctx.restore();return}
+  const ix=Math.floor(sk*X(bx0)+T.e),iy=Math.floor(sk*Y(by0)+T.f),cw=Math.ceil(sk*X(bx1)+T.e)-ix+1,ch=Math.ceil(sk*Y(by1)+T.f)-iy+1,D=M?(M.dC||(M.dC=document.createElement('canvas'))):(G.mD||(G.mD=document.createElement('canvas'))),dx=M?(M.dx||(M.dx=D.getContext('2d',{willReadFrequently:true}))):(G.mDx||(G.mDx=D.getContext('2d',{willReadFrequently:true})));
+  if(cw<1||ch<1||cw>4096||ch>4096)return;if(M){if(D.width!==cw||D.height!==ch){D.width=cw;D.height=ch}M.dk=sk;M.dX=ix+cx;M.dY=iy+cy}else if(D.width<cw||D.height<ch){D.width=Math.max(D.width,cw);D.height=Math.max(D.height,ch)}dx.clearRect(0,0,cw,ch);
+  for(const[wx,wy,rx,ry,a]of L){if(a<.003)continue;const x0=sk*X(wx-rx)+T.e-ix,y0=sk*Y(wy-ry)+T.f-iy,sw=rx*2*TS*sk,sh=ry*2*TS*sk;dx.globalAlpha=a;dx.drawImage(G.puf,x0,y0,sw,sh);if(wm>.02){dx.globalAlpha=a*Math.min(1,wm*1.2);dx.drawImage(G.pufW,x0,y0,sw,sh)}}
+  const ox=ix+cx,oy=iy+cy,im=dx.getImageData(0,0,cw,ch),d=im.data,AO=.26,AB=Math.round(AO*255);for(let y=0;y<ch;y++){const br=((oy+y)&3)*4;for(let x=0,p=y*cw*4+3;x<cw;x++,p+=4){const v=d[p];if(v)d[p]=v/255/AO>(BAY[br+((ox+x)&3)]+.5)/16?AB:0}}
+  dx.putImageData(im,0,0);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.drawImage(D,0,0,cw,ch,ix,iy,cw,ch);ctx.restore()}
 function drawNestRow(j){for(const n of nests){if(!NESTB(n)||j<n.ty-3||j>n.ty)continue;if(Math.abs(n.fx-camX)>VW/TS/2+6)continue;if(n._fF!==nestFR){n._fF=nestFR;nestCache(n,NEST_F,1);supDrawPiece(NEST_F,n.fx,n.ty+1)}if(n.ty!==j)continue;cocShadow(n.fx,n.ty+.3,40,14,.5);nestCache(n,NEST_P);NEST_P.n=n;supDrawPiece(NEST_P,n.fx,n.ty+1)}}
 function drawCocoonRow(j,i0,i1){const rw=b=>Math.floor(b.y-.05)===j;drawBones((x,y,m)=>x>i0-m&&x<i1+1+m,true,b=>b.coc&&rw(b));
   if(COCR)for(const w in COCR){const c=COCR[w];for(const pl of c.piles||[])if(pl.y===j&&pl.x>i0-4&&pl.x<i1+5)drawCocoonPile(pl);for(const q of c.ups||[])if(Math.floor(q.y-.05)===j&&q.x>i0-2&&q.x<i1+3)drawCocoonUp(q.x,q.y,q.f,q.l,0)}
