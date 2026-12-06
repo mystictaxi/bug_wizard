@@ -3413,41 +3413,41 @@ const FIG_W=40,FIG_H=56,FIG_I='#464b5c',FIG_IL='#6e7488',FIG_ID='#24272f';
 // placeholder art, one entry per figure and per tier (swap an entry to restyle it). R(x,y,w,h,colour) in art px on a 40x56 box, feet on the bottom row; u = the
 // upgrades to show ({armor,mask,cart,reach,width,dmg,bank,bombs}). Colours in FIG_EMIT give off their own light and stay bright in the dark.
 const FIG_EMIT=new Set(['#e0a060','#ffd890','#fff0c0','#ffe14a','#e0a050']);
-const FIG_SZ={ext:[64,56,26],cart:[56,58,26]};
+const FIG_SZ={ext:[56,56,16],cart:[56,58,26]};
 const FIG_DK={cart:2.4};// the cart's grey iron is darker than his cloak: lifted so its wheel, plates and boards read as they do in play// [w,h,centre x] for a figure whose box isn't FIG_W x FIG_H
 const FIG_ART={
   // the exterminator: his in-game front view (drawPlayer, facing us, at rest) drawn at two figure px per art px; the box is wider than the others for the gun,
   // FIG_SZ.ext[2] is where his centre line sits. Same colours, same upgrades as in play (I shoulder plates, II breastplate, III tassets, the mask's filter).
-  ext:{base:(R0,u)=>{const OX=26,OY=54,R=(x,y,w,h,c)=>R0(OX+Math.round(x)*2,OY+Math.round(y)*2,w*2,h*2,c),
-      C={b:'#56685c',d:'#323f38',l:'#8a9c90',band:'#94783e',rv:'#c8a868',tank:'#4a4e5c',tankD:'#272a33',tankL:'#7c8292',port:'#0c1210',glow:'#ffe14a',pipe:'#5a3a2a',pipeL:'#9a6a4a'},
-      MK='#8e8e9c',MKL='#c8c8d4',MS='#5a5a68',FD='#24242c',DK='#06080a',I='#464b5c',IL='#6e7488',ID='#24272f',GL='#6a4a30',GLL='#9a7048',fy=0,by=-2,top=by-12,rows=8,hy=by-25,
+  ext:{base:(R0,u)=>{const OX=16,OY=54,R=(x,y,w,h,c)=>R0(OX+Math.round(x)*2,OY+Math.round(y)*2,w*2,h*2,c),
+      C={b:'#56685c',d:'#323f38',l:'#8a9c90',band:'#94783e',rv:'#c8a868',tank:'#8a5636',tankD:'#5a3420',tankL:'#c07a4a',port:'#0c1210',glow:'#ffe14a',pipe:'#5a3a2a',pipeL:'#9a6a4a'},
+      MK='#6c6c7a',MKL='#a4a4b2',DK='#06080a',I='#464b5c',IL='#6e7488',ID='#24272f',GL='#6a4a30',GLL='#9a7048',fy=0,by=-2,top=by-14,rows=10,hy=by-25,
       // a stroke in figure px (half an art px), butt ends, like the game's canvas lines
       line=(x0,y0,x1,y1,w,c)=>{const ax=OX+x0*2,ay=OY+y0*2,bx=OX+x1*2,by2=OY+y1*2,dx=bx-ax,dy=by2-ay,L=Math.hypot(dx,dy),hw=w;
         for(let y=Math.floor(Math.min(ay,by2)-hw);y<=Math.ceil(Math.max(ay,by2)+hw);y++)for(let x=Math.floor(Math.min(ax,bx)-hw);x<=Math.ceil(Math.max(ax,bx)+hw);x++){const px=x+.5-ax,py=y+.5-ay,t=(px*dx+py*dy)/L;if(t<0||t>L)continue;if(Math.abs(px*dy-py*dx)/L<=hw)R0(x,y,1,1,c)}};
     // the tank's top over his shoulders
-    R(-4,by-16,8,3,C.tankD);R(-3,by-16,6,1,C.tankL);
-    // stocky legs and boots
-    for(const[x,bx]of[[-6,-1],[2,0]]){const t0=by-5,bot=fy-1;R(x,t0,4,bot-t0,C.d);R(x,bot-3,4,3,'#1a2620');R(x,bot-3,4,1,'#2c3a32');R(x+bx,bot,5,1,'#2c3a32');R(x+bx,bot+1,5,1,'#1a2620');R(x,t0,4,1,C.band)}
-    // the short green cloak, wider than the hood and flaring to the hem, its open front, and the ragged hem curving toward us
-    for(let r=0;r<rows;r++){const y=top+r,k=r/(rows-1),hw=8+Math.round(k*k*4);R(-hw,y,hw*2,1,C.b);R(-hw,y,1,1,C.d);R(hw-1,y,1,1,C.d)}
-    R(-1,top+3,2,rows-3,C.d);R(-8,top,16,1,C.l);
-    {const TAT=[2,0,3,1,0,2,4,1,0,3,1,2,0,1,3,0,2,1],y=top+rows;for(let q=-12;q<12;q++){const e=(q+.5)/12,D=Math.round(1.6*(1-e*e))+TAT[(q%18+36)%18];if(D>1)R(q,y,1,D-1,C.b);if(D)R(q,y+D-1,1,1,C.d)}}
-    R(-10,top+5,20,1,C.band);R(-1,top+5,2,1,C.rv);// belt and buckle
-    [[-1,-11],[-2,-10],[-3,-10],[-4,-10],[-5,-10]].forEach(([x,y],i)=>R(x,by+y,2,2,i%2?'#62626c':'#34343c'));// the breathing hose
+    R(-4,by-18,8,3,C.tankD);R(-3,by-18,6,1,C.tankL);
+    // legs and boots
+    for(const[x,bx]of[[-4,-1],[1,0]]){const t0=by-5,bot=fy-1;R(x,t0,3,bot-t0,C.d);R(x,bot-3,3,3,'#1a2620');R(x,bot-3,3,1,'#2c3a32');R(x+bx,bot,4,1,'#2c3a32');R(x+bx,bot+1,4,1,'#1a2620');R(x,t0,3,1,C.band)}
+    // the short green cloak, its open front, and the ragged hem curving toward us
+    for(let r=0;r<rows;r++){const y=top+r,k=r/(rows-1),hw=5+Math.round(k*2);R(-hw,y,hw*2,1,C.b);R(-hw,y,1,1,C.d);R(hw-1,y,1,1,C.d)}
+    R(-1,top+3,2,rows-3,C.d);R(-5,top,10,1,C.l);
+    {const TAT=[2,0,3,1,0,2,4,1,0,3,1,2,0,1,3,0,2,1],y=top+rows;for(let q=-7;q<7;q++){const e=(q+.5)/7,D=Math.round(1.6*(1-e*e))+TAT[(q%18+36)%18];if(D>1)R(q,y,1,D-1,C.b);if(D)R(q,y+D-1,1,1,C.d)}}
+    R(-5,top+6,10,1,C.band);R(-1,top+6,2,1,C.rv);// belt and buckle
+    [[-1,-13],[-2,-12],[-3,-12],[-4,-12],[-5,-12]].forEach(([x,y],i)=>R(x,by+y,2,2,i%2?'#62626c':'#34343c'));// the breathing hose
     const HOLD=.45,c=Math.cos(HOLD),sn=Math.sin(HOLD)*.6;// the gun held out at a low ready, as he stands in play
-    for(const sx of[-10,7]){R(sx,by-11,3,5,C.b);R(sx,by-11,3,1,C.l);R(sx<0?sx:sx+2,by-10,1,4,C.d)}
-    const A=u.armor||0;if(A>=1)for(const sx of[-10,7]){R(sx,top,3,3,I);R(sx,top,3,1,IL);R(sx,top+2,3,1,ID)}
+    for(const sx of[-7,4]){R(sx,by-13,3,5,C.b);R(sx,by-13,3,1,C.l);R(sx<0?sx:sx+2,by-12,1,4,C.d)}
+    const A=u.armor||0;if(A>=1)for(const sx of[-7,4]){R(sx,top,3,3,I);R(sx,top,3,1,IL);R(sx,top+2,3,1,ID)}
     if(A>=2){R(-3,top+2,6,4,I);R(-3,top+2,6,1,IL);R(-3,top+5,6,1,ID);R(1,top+3,1,1,ID)}
-    if(A>=3)for(const sx of[-9,6]){R(sx,top+7,3,3,I);R(sx,top+7,3,1,IL);R(sx,top+9,3,1,ID)}
-    // the big round hood with its small point, and the gas mask in the oval dark of it
-    [1,2,4,5,6,7,7,7,7,7,7,7,6,6].forEach((w,r)=>{R(-w,hy+r,w*2,1,C.b);R(-w,hy+r,1,1,C.l);R(w-1,hy+r,1,1,C.d)});
-    [6,8,10,10,10,10,8,6].forEach((w,q)=>R(-w/2,hy+5+q,w,1,DK));R(-3,hy+4,6,1,C.l);R(-4,hy+5,1,1,C.l);R(3,hy+5,1,1,C.l);R(-5,hy+6,1,1,C.l);R(4,hy+6,1,1,C.l);
-    R(-2,hy+5,4,1,MKL);R(-4,hy+6,8,3,MK);R(-4,hy+6,8,1,MKL);R(-3,hy+9,6,1,MS);for(const x of[-4,1]){R(x,hy+6,3,3,C.port);R(x+2,hy+8,1,1,'#1c2622');R(x,hy+6,1,1,C.glow)}
-    R(-2,hy+10,4,3,FD);R(-2,hy+10,4,1,MKL);R(-1,hy+11,2,1,'#101016');
-    if(u.mask){R(-3,hy+13,6,3,'#4c5240');R(-3,hy+13,6,1,'#6a705a');R(-3,hy+15,6,1,'#2a2e22')}
+    if(A>=3)for(const sx of[-6,3]){R(sx,top+7,3,3,I);R(sx,top+7,3,1,IL);R(sx,top+9,3,1,ID)}
+    // hood up, pointed, and the gas mask in the dark of it
+    [1,1,2,3,4,4,5,5,5,5,5,5].forEach((w,r)=>{R(-w,hy+r,w*2,1,C.b);R(-w,hy+r,1,1,C.l);R(w-1,hy+r,1,1,C.d)});
+    [6,8,8,8,8,6].forEach((w,q)=>R(-w/2,hy+5+q,w,1,DK));R(-3,hy+4,6,1,C.l);
+    R(-3,hy+5,6,4,MK);R(-3,hy+5,6,1,MKL);R(-3,hy+8,6,1,'#4a4a56');for(const x of[-3,0]){R(x,hy+6,2,2,C.port);R(x,hy+6,1,1,C.glow)}
+    R(-1,hy+8,2,2,MK);R(-2,hy+10,4,2,MK);R(-2,hy+10,4,1,MKL);R(-2,hy+11,1,1,'#2a2a32');R(0,hy+11,1,1,'#2a2a32');
+    if(u.mask){R(-3,hy+12,6,3,'#4c5240');R(-3,hy+12,6,1,'#6a705a');R(-3,hy+14,6,1,'#2a2e22')}
     // gloves, then the gun: pipe, iron collar, the charred torch head, and its pilot flame
-    for(const gx of[-8,5])R(gx+c*3,by-7+sn*2,3,2,GL),R(gx+c*3,by-7+sn*2,3,1,GLL);
-    const hx=c*6,hy2=by-7+sn*3,P=(a)=>[hx+c*a,hy2+sn*a],seg=(a0,a1,w,col,oy)=>{const[x0,y0]=P(a0),[x1,y1]=P(a1);line(x0,y0+(oy||0),x1,y1+(oy||0),w,col)};
+    for(const gx of[-5,2])R(gx+c*3,by-9+sn*2,3,2,GL),R(gx+c*3,by-9+sn*2,3,1,GLL);
+    const hx=c*6,hy2=by-9+sn*3,P=(a)=>[hx+c*a,hy2+sn*a],seg=(a0,a1,w,col,oy)=>{const[x0,y0]=P(a0),[x1,y1]=P(a1);line(x0,y0+(oy||0),x1,y1+(oy||0),w,col)};
     seg(-3,9,2.2,C.pipe);seg(-3,9,1,C.pipeL,-.5);seg(-3,9,1,'#1e140e',.9);seg(7,8,2.8,C.band);
     seg(8.6,9.4,3,'#2a2a32');seg(9.4,12.2,3.6,'#5a4a34');seg(9.4,12.2,1,'#6a5a40');seg(10.2,10.7,3.8,'#2a2018');seg(11.3,11.8,3.8,'#2a2018');seg(11.9,12.4,3.2,'#3a1a10');
     R(hx-1.5,hy2-1.5,3,3,C.d);R(hx+c*4-1,hy2+sn*4-1,2,2,C.d);
