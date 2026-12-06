@@ -1054,7 +1054,7 @@ const L1CY={W:88,H:78,start:[44.5,67.5],supply:[12.5,67.5],
  doors:[],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0}};
 /* the approach (played once, before level 1): the last stretch of the road, up through the castle grounds, the front steps and the great doors.
    Built like the courtyard (outdoors, the garden builder); its north wall is the castle's front. Walk into the open doors and you are inside. */
-const L1AP={W:93,H:100,start:[46.5,86.5],supply:[20.5,86.5],
+const L1AP={W:93,H:100,start:[46.5,66.5],/* you start between the last pair of columns */supply:[20.5,86.5],
  rooms:[["approach","Castle approach",'room','outer','quiet','court',0,[[1,8,91,90]]]],
  /* the grounds run on past what you can reach: an invisible fence (bar) keeps you to the middle; the castle's front is the one wall, and it is tall */
  bar:{x0:14,x1:79,y1:89},frontH:12,
@@ -1143,7 +1143,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
           if(tryAll([[x,y,sz]],h,gal?'fluted':st,r.i)){const S=L1C[L1C.length-1];S.half='n';S.dep=1;if(gal){S.eng=1;S.ww=1.6;for(const xx of[x-1,x+1]){const k=xx+y*W;solid[k]=7;wallH[k]=h;colAt[k]=L1C.length-1}}for(let b=1;b<sz;b++)for(let a=0;a<sz;a++){const k=x+a+(y+b)*W;solid[k]=0;wallH[k]=0;colAt[k]=-1}}}}}}
   // outdoors: what's left of a ring of columns round the plaza, snapped at different heights, chips in the grass at their feet (mirrored about the axis)
   for(const r of rooms){if(r.wing!=='court'||!gard)continue;const G=gard,R=G.pr+8,n0=L1C.length;
-    if(APM){const[,ry0]=G.rect,S3=3,H7=7,xl=Math.round(G.cx-2.5)-1-S3,xr=Math.round(2*G.cx)-S3-xl;for(let y=ry0+21;y<G.ave;){if(tryAll([[xl,y,S3],[xr,y,S3]],H7,'fluted',r.i))y+=S3+H7+1;else y++}}
+    if(APM){const[,ry0]=G.rect,S3=3,H7=7,xl=Math.round(G.cx-2.5)-1-S3,xr=Math.round(2*G.cx)-S3-xl;for(let y=ry0+21;y<G.ave;){if(tryAll([[xl,y,S3],[xr,y,S3]],H7,'fluted',r.i))y+=S3+H7+8;/* a clear break of wall-height between pairs, so in 3/4 each reads as its own column, never one long line */else y++}}
     else for(const dy of[-1,1]){const y=Math.floor(G.cy+dy*(R+7.5)),xl=Math.floor(G.cx-4.5),xr=Math.round(2*G.cx)-2-xl;tryAll([[xl,y,2],[xr,y,2]],6.5,'fluted',r.i)}// an avenue: a pair either side of the north and south paths
     if(!APM)for(const a of[157.5,112.5,202.5,247.5]){const ar=a*Math.PI/180,x=Math.floor(G.cx+Math.cos(ar)*R),y=Math.floor(G.cy+Math.sin(ar)*R),xm=Math.round(2*G.cx)-2-x;tryAll(xm===x?[[x,y,2]]:[[x,y,2],[xm,y,2]],6.5,'fluted',r.i)}
     for(let n=n0;n<L1C.length;n++){const S=L1C[n],hs=ghs(S.y,Math.round(Math.abs(S.x+S.s/2-G.cx)),5);S.rub=[];if(APM||n-n0<4||hs<.88)continue;/* whole: fades out at the top like every column */S.hv=2.8+hs*2.6;for(let q=0;q<7+Math.floor(hs*6);q++){const a=Math.random()*6.283,rr=1.2+Math.random()*.7,x=S.x+1+Math.cos(a)*rr,y=S.y+1+Math.sin(a)*rr*.85,k=Math.floor(x)+Math.floor(y)*W;if(solid[k])continue;S.rub.push({x,y,l:.07+Math.random()*.12,r:.05+Math.random()*.06,a:Math.random()*3.14,chip:1})}}}
@@ -1243,7 +1243,7 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];s
         runs.push({a,b,t0,t1})}
       // pieces the same distance from the room's axis are a matching pair: same kind, same look
       const offs=[...new Set(cand.map(o=>Math.round(Math.abs(o.c-ax))))].sort((a,b)=>a-b);
-      for(const o of cand){const g=offs.indexOf(Math.round(Math.abs(o.c-ax)));let kind=o.orn?'gargoyle':o.outer?'window':null;
+      for(const o of cand){if(o.orn&&APM)continue;/* no gargoyles on the castle's front */const g=offs.indexOf(Math.round(Math.abs(o.c-ax)));let kind=o.orn?'gargoyle':o.outer?'window':null;
         // the room's kind for this pair, or the next one down that leaves a tile of wall either side in its share
         for(let q=0;q<ks.length&&!kind;q++){const kk=ks[(k0+g+q)%ks.length];if(KW[kk]+1<=o.share)kind=kk}if(!kind)continue;
         if(kind==='window'&&o.share<5)continue;const big=kind==='painting'&&r.g==='arena'&&o.share>=6.5,w=kind==='window'?4:big?5:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
