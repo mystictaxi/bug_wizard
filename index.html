@@ -7769,7 +7769,7 @@ function pubCanvas(){if(TKC)return TKC;const c=document.createElement('canvas');
 function pubSkip(){if(!PUB)return;PUB.hpOut=PUB.hpOut??P.hp;pubLeave()}
 const pubPhone=()=>VW<700;
 function pubTopH(){return 62}
-function pubBoxH(){return pubPhone()?196:168}
+function pubBoxH(){return pubPhone()?280:250}
 function pubBoxOn(){return PUB&&(PUB.lines||PUB.st==='port')}
 // the portrait screen: their portrait, waist up, lit by the candle in front of them and the hearth behind; his sword when he guards or strikes; the cards
 function pDrawPort(g,w,h,dp){const U=PUB,P_=TALK_PAL,bh=Math.round(pubBoxH()*dp),ah=h-bh;g.fillStyle='#000';g.fillRect(0,0,w,ah);
@@ -7799,7 +7799,7 @@ function pDrawBox(g,w,h,dp,U_,PU,ph,pad){const U=PUB,P_=TALK_PAL,bh=Math.round(p
     const lw=(lab.length*6-1)*U_;tText(g,lab,x+Math.round((bw-lw)/2),y+Math.round((bhh-7*U_)/2),U_,kind==='block'?P_.w:P_.r);U.btns.push([x/dp,y/dp,bw/dp,bhh/dp,kind])};
   let tr=w-pad;
   if(ph){const bw=Math.round(112*dp),bhh=Math.round(50*dp),by=h-pad-bhh;btn(TALK.ui.strike,'strike',w-pad-bw,by,bw,bhh,hotS);btn(TALK.ui.block,'block',w-pad*2-bw*2,by,bw,bhh,false)}
-  else{const lab=TALK.ui.strikeKey,bw=Math.round(Math.max(150,(lab.length*6+6)*3)*dp),bhh=11*U_;btn(lab,'strike',w-pad-bw,y0+pad,bw,bhh,hotS);btn(TALK.ui.blockKey,'block',w-pad-bw,y0+pad+bhh+3*U_,bw,bhh,false);tr=w-pad*2-bw}
+  else{const lab=TALK.ui.strikeKey,bw=Math.max(Math.round(150*dp),(lab.length*6+6)*U_),bhh=11*U_;btn(lab,'strike',w-pad-bw,y0+pad,bw,bhh,hotS);btn(TALK.ui.blockKey,'block',w-pad-bw,y0+pad+bhh+3*U_,bw,bhh,false);tr=w-pad*2-bw}
   const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((tr-tx)/(6*U_))),maxL=ph?3:4;
   if(U.ph==='choose'&&U.opts){tText(g,TALK.who.joryn.name,tx,y0+pad,U_,P_.T);U.opts.forEach(([k,lab],i)=>{const yy=y0+pad+12*U_*(i+1),on=i===U.sel,str=(on?'> ':'  ')+(ph?'':(i+1)+' ')+lab,lw=(str.length*6)*U_;
       tText(g,str,tx,yy,U_,on?P_.w:P_.P);U.btns.push([tx/dp,(yy-3*U_)/dp,Math.max(lw,60*U_)/dp,13*U_/dp,'c'+i])});return}
@@ -7807,7 +7807,7 @@ function pDrawBox(g,w,h,dp,U_,PU,ph,pad){const U=PUB,P_=TALK_PAL,bh=Math.round(p
     if(U.ph==='talk'&&U.tp>=ln.text.length&&(U.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*6-1)*U_;tText(g,pr,ph?tx:tr-lw,ph?h-pad-7*U_-Math.round(58*dp):h-pad-7*U_,U_,P_.P)}}}
 function pubDraw(){const c=TKC;if(!c)return;if(!PUBM||!PUB||state!=='play'){if(c.style.display!=='none')c.style.display='none';return}c.style.display='block';
   const dp=Math.max(1,devicePixelRatio||1),w=Math.round(VW*dp),h=Math.round(VH*dp);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false;
-  const ph=pubPhone(),U=Math.max(1,Math.round((ph?2:3)*dp)),PU=Math.max(1,Math.round((ph?2:3)*dp)),pad=4*U,P_=TALK_PAL,port=PUB.view==='port'&&PUB.st==='port';PUB.btns=[];
+  const ph=pubPhone(),U=Math.max(1,Math.round((ph?2:4)*dp)),PU=Math.max(1,Math.round((ph?4:6)*dp)),pad=4*U,P_=TALK_PAL,port=PUB.view==='port'&&PUB.st==='port';PUB.btns=[];
   if(port)pDrawPort(g,w,h,dp);
   // letterbox top (hides the HUD while the scene plays) and the skip control
   const th=Math.round(pubTopH()*dp);if(!port){g.fillStyle='#000';g.fillRect(0,0,w,th);g.fillStyle=P_.n;g.fillRect(0,th,w,1)}
