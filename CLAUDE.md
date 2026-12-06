@@ -34,3 +34,4 @@
 - Furniture: follow the design bible's "Furniture rule" (solid-2 `furn` via `drawFurn`, covered by `withFrontFurn` when just south of the player, burn guards for iron/stone, chairs only with a table and facing it, reuse matching art, add a studio subject).
 - On-screen text: big events only (`TXT_BIG`, `showBanner`), and it always shows centred on screen the same way (`updEvt`); no new text for small happenings.
 - Runners (long rugs): follow the design bible's "Runner rule" (`RUNNERS`/`layRunners`; one per grand room from its main door; a room with a runner has no small rugs; scorch, never burn away).
+- CRT look is the default (WebGL pass over the game canvas, `retroFx`; tap 'look' or L toggles, `#nocrt` opens without it). Judge art changes both with it and with `#nocrt`.
