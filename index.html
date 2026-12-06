@@ -7480,6 +7480,9 @@ function pWallPix(x,y,L,f,chk,out){const W_=PWALL,s=1.5;let c=null,e=0;
   // lit like the game's walls: warm by the flame, cold in the dark; then stepped to three levels with a checker between (the portraits' dither)
   const lv=Math.min(2.2,.55+f*.9+e*1.5),st=Math.floor(lv*2+(chk?.5:0))/2;out[0]=Math.min(255,r*st*(1+.35*Math.min(1,f+e)));out[1]=Math.min(255,g*st*(1+.1*Math.min(1,f+e)));out[2]=Math.min(255,b*st*(1-.15*Math.min(1,f+e)))}
 const PWO=[0,0,0];
+// the vignette on the wall: darker toward the edges and corners, in ordered-dither steps (half dark, then black), never on the figure
+function pVig(d,o,x,y){const dx=(x-PW/2)/(PW/2),dy=(y-PH*.42)/(PH*.62),r=Math.sqrt(dx*dx*.8+dy*dy),v=(r-.38)/.5;if(v<=0)return;const b=PBAY[(x&3)+(y&3)*4];
+  if(v>1+b*.6||v>.5&&v-.5>b*.9){d[o]=d[o+1]=d[o+2]=0;return}if(v>b){d[o]*=.5;d[o+1]*=.5;d[o+2]*=.55}}
 function pShade(L){const d=PIMG.data,hl=[.72,-.3,-.62],fl=[-.55,-.45,.7],fn=Math.hypot(fl[0],fl[1],fl[2]),cx=13*PA+PXO,cy=44*PA,cz=15*PA,dd=900*PA*PA,lv=pShade.lv||(pShade.lv=new Uint8Array(PW*PH));
   for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const i=x+y*PW,m=PMAT[i],o=i*4;d[o+3]=255;
     if(m>=14){const c=PERGB[m];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];continue}
@@ -7489,8 +7492,8 @@ function pShade(L){const d=PIMG.data,hl=[.72,-.3,-.62],fl=[-.55,-.45,.7],fn=Math
       key=att*.5;rim=L.hi*.36*Math.pow(Math.max(0,(x/PW-.55)/.45),1.4);const row=(y/9)|0,jx=(x+(row%2)*11)%22;mortar=y%9===8||jx===0;if(y%9===0||jx===1){key*=1.25}}
     const v=key*1.1+rim*.8+cold,f=Math.max(0,Math.min(2,v*2.3-.15)),b=Math.floor(f),fr=f-b,chk=(x+y)&1;
     let q=fr>.6?b+1:fr>.4?b+chk:b;q=q>2?2:q;if(mortar)q=0;lv[i]=q;
-    if(m===1&&PWALL&&PWALL.tex){pWallPix(x,y,L,f,chk,PWO);d[o]=PWO[0];d[o+1]=PWO[1];d[o+2]=PWO[2];continue}
-    const c=m>1&&f<.1?PRGB[11][0]:PRGB[m][q];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];
+    if(m===1&&PWALL&&PWALL.tex){pWallPix(x,y,L,f,chk,PWO);d[o]=PWO[0];d[o+1]=PWO[1];d[o+2]=PWO[2];pVig(d,o,x,y);continue}
+    const c=m>1&&f<.1?PRGB[11][0]:PRGB[m][q];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];if(m===1)pVig(d,o,x,y);
     if(m!==1&&rim>.42&&nz<.62&&L.hi>.6){d[o]=PERGB[14][0]*.82;d[o+1]=PERGB[14][1]*.62;d[o+2]=PERGB[14][2]*.4}// the hearth's rim on the edges that face it
     if(L.flash>0&&m!==1){const w=PPAL.w;d[o]+=(232-d[o])*L.flash;d[o+1]+=(228-d[o+1])*L.flash;d[o+2]+=(236-d[o+2])*L.flash}}
   // outlines: black round the figure against the wall, the darkest tone where two parts meet (not round the features)
