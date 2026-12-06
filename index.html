@@ -7369,7 +7369,7 @@ const FACEC={};function faceCan(k){if(FACEC[k])return FACEC[k];const c=document.
 
 // ---- the full-screen portrait: waist up, 80x60 art px. Each art pixel gets a material and a normal, then is lit every frame by the scene's
 // lights (the candles in front and to the left, the hearth behind to the right for the rim, a cold fill), dithered onto the material's ramp.
-const PA=1.5,PW=120,PH=90,PMAT=new Uint8Array(PW*PH),PNX=new Float32Array(PW*PH),PNY=new Float32Array(PW*PH),PNZ=new Float32Array(PW*PH);
+const PA=1.5,PH=90;let PW=120,PXO=0,PMAT=new Uint8Array(PW*PH),PNX=new Float32Array(PW*PH),PNY=new Float32Array(PW*PH),PNZ=new Float32Array(PW*PH);
 // one small fixed palette for every portrait (NES night: black, navy, dull purples, teal, warm browns, one skin, steel, blood); three tones a material, darkest first
 const PPAL={K:'#000000',n:'#0b0e26',v:'#2a1e3e',V:'#5a4a72',l:'#8a7aa8',t:'#16343c',T:'#3a6e70',e:'#5a9a90',u:'#2e160c',U:'#5e3a22',o:'#8a5a34',
   s:'#3e2624',S:'#7e5848',z:'#b08a70',g:'#3a4258',G:'#8a92a8',w:'#d8dce8',r:'#4a1424',R:'#a02848',p:'#d0507a',f:'#f0c070',y:'#fff0e0'};
@@ -7379,7 +7379,7 @@ const PEMIT={14:PPAL.f,15:PPAL.p,16:PPAL.y};// lit from within: 14 flame, 15 the
 const pHexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const PRGB=PRAMP.map(r=>r&&r.map(pHexRGB)),PERGB={};for(const k in PEMIT)PERGB[k]=pHexRGB(PEMIT[k]);
 const PBAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
-let PT={s:1,ox:0,oy:0};const ptx=x=>(40+(x-40)*PT.s+PT.ox)*PA,pty=y=>(60+(y-60)*PT.s+PT.oy)*PA;
+let PT={s:1,ox:0,oy:0};const ptx=x=>(40+(x-40)*PT.s+PT.ox)*PA+PXO,pty=y=>(60+(y-60)*PT.s+PT.oy)*PA;
 function pSet(i,m,nx,ny,nz){PMAT[i]=m;PNX[i]=nx;PNY[i]=ny;PNZ[i]=nz}
 // an ellipsoid (head, body, hand): normals over its dome; f<1 flattens it
 function pEll(cx,cy,rx,ry,m,f){f=f||1;cx=ptx(cx);cy=pty(cy);rx*=PT.s*PA;ry*=PT.s*PA;const x0=Math.max(0,Math.floor(cx-rx)),x1=Math.min(PW-1,Math.ceil(cx+rx)),y0=Math.max(0,Math.floor(cy-ry)),y1=Math.min(PH-1,Math.ceil(cy+ry));
@@ -7465,20 +7465,22 @@ function pBuild(S){for(let i=0;i<PW*PH;i++){PMAT[i]=1;PNX[i]=0;PNY[i]=0;PNZ[i]=1
   if(kn&&!S.disarmed)pBlade(hR[0],hR[1],kn.dx,kn.dy,kn.len,kn.w,kn.g&&S.glint);
   for(const h of[hL,hR]){const b=h===hR?big:0;if(open){pEll(h[0],h[1],2.8,3.2,2,.6);for(let q=0;q<4;q++)pDot(h[0]-2+q*1.3,h[1]-4.6,2,1,2)}else{pEll(h[0],h[1],2.8+b*4,2.4+b*4,2);pDot(h[0]-1.6-b*2,h[1]-.4,11,.6,1);pDot(h[0]-.4,h[1]-.4,11,.6,1)}}}
 // light it: L = {ci candle, hi hearth, flash}; returns the 80x60 canvas
-const PCAN=document.createElement('canvas');PCAN.width=PW;PCAN.height=PH;const PCX=PCAN.getContext('2d'),PIMG=PCX.createImageData(PW,PH);
+const PCAN=document.createElement('canvas');PCAN.width=PW;PCAN.height=PH;const PCX=PCAN.getContext('2d');let PIMG=PCX.createImageData(PW,PH);
+// the portrait is as wide as the screen asks (the wall runs edge to edge); the figure stays centred (PXO)
+function pSize(w){w=Math.max(96,w|0);if(w===PW)return;PW=w;PXO=Math.round((PW-120)/2);PMAT=new Uint8Array(PW*PH);PNX=new Float32Array(PW*PH);PNY=new Float32Array(PW*PH);PNZ=new Float32Array(PW*PH);PCAN.width=PW;PIMG=PCX.createImageData(PW,PH);pShade.lv=null}
 // the wall behind them: the room's own nearest wall (PWALL, set by pWallFor when the talk starts): its stone texture, and a window or fireplace on that stretch
 // (x, w in portrait px; null when there is none). Without a room (the studio) the plain blocks below stand in.
 let PWALL=null;
 function pWallPix(x,y,L,f,chk,out){const W_=PWALL,s=1.5;let c=null,e=0;
-  if(W_.hearth){const h=W_.hearth,dx=x-h.x;if(Math.abs(dx)<h.w/2&&y>PH*.38){const inn=Math.abs(dx)<h.w/2-5&&y>PH*.44;if(inn){const fz=(y-PH*.44)/(PH*.56),fl=(Math.sin(x*.7+L.t*9)+Math.sin(x*.31-L.t*5))*.5;
+  if(W_.hearth){const h=W_.hearth,dx=x-PW/2-h.x;if(Math.abs(dx)<h.w/2&&y>PH*.38){const inn=Math.abs(dx)<h.w/2-5&&y>PH*.44;if(inn){const fz=(y-PH*.44)/(PH*.56),fl=(Math.sin(x*.7+L.t*9)+Math.sin(x*.31-L.t*5))*.5;
       const k=fz*1.4+fl*.25*fz;c=k>1.05?PERGB[16]:k>.75?PERGB[14]:k>.5?PRGB[10][2]:k>.3?PRGB[10][0]:[0,0,0];if(k>.3&&k<.5&&chk)c=PRGB[10][1];out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
     e=.35}}
-  if(W_.win){const w=W_.win,dx=x-w.x;if(Math.abs(dx)<w.w/2&&y>w.y0&&y<w.y1){const lx=(dx+w.w/2)%9,ly=(y-w.y0)%11,lead=lx<1||ly<1||Math.abs(dx)>w.w/2-2;const g=lead?[6,8,16]:w.cl;const k=lead?1:.55+.25*((x+y)%5===0?1:0)*(chk?1:0);out[0]=g[0]*k;out[1]=g[1]*k;out[2]=g[2]*k;return}}
+  if(W_.win){const w=W_.win,dx=x-PW/2-w.x;if(Math.abs(dx)<w.w/2&&y>w.y0&&y<w.y1){const lx=(dx+w.w/2)%9,ly=(y-w.y0)%11,lead=lx<1||ly<1||Math.abs(dx)>w.w/2-2;const g=lead?[6,8,16]:w.cl;const k=lead?1:.55+.25*((x+y)%5===0?1:0)*(chk?1:0);out[0]=g[0]*k;out[1]=g[1]*k;out[2]=g[2]*k;return}}
   const tx=(((x/s+W_.ox)|0)%64+64)%64,ty=((y/s)|0)%64,o=(tx+ty*64)*4,T=W_.tex;let r=T[o],g=T[o+1],b=T[o+2];
   // lit like the game's walls: warm by the flame, cold in the dark; then stepped to three levels with a checker between (the portraits' dither)
   const lv=Math.min(2.2,.55+f*.9+e*1.5),st=Math.floor(lv*2+(chk?.5:0))/2;out[0]=Math.min(255,r*st*(1+.35*Math.min(1,f+e)));out[1]=Math.min(255,g*st*(1+.1*Math.min(1,f+e)));out[2]=Math.min(255,b*st*(1-.15*Math.min(1,f+e)))}
 const PWO=[0,0,0];
-function pShade(L){const d=PIMG.data,hl=[.72,-.3,-.62],fl=[-.55,-.45,.7],fn=Math.hypot(fl[0],fl[1],fl[2]),cx=13*PA,cy=44*PA,cz=15*PA,dd=900*PA*PA,lv=pShade.lv||(pShade.lv=new Uint8Array(PW*PH));
+function pShade(L){const d=PIMG.data,hl=[.72,-.3,-.62],fl=[-.55,-.45,.7],fn=Math.hypot(fl[0],fl[1],fl[2]),cx=13*PA+PXO,cy=44*PA,cz=15*PA,dd=900*PA*PA,lv=pShade.lv||(pShade.lv=new Uint8Array(PW*PH));
   for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const i=x+y*PW,m=PMAT[i],o=i*4;d[o+3]=255;
     if(m>=14){const c=PERGB[m];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];continue}
     const nx=PNX[i],ny=PNY[i],nz=PNZ[i];let lx=cx-x,ly=cy-y,lz=cz;const ld=Math.hypot(lx,ly,lz);lx/=ld;ly/=ld;lz/=ld;
@@ -7499,12 +7501,12 @@ function pShade(L){const d=PIMG.data,hl=[.72,-.3,-.62],fl=[-.55,-.45,.7],fn=Math
     const r2=nb[1],dn=nb[3];if((r2>1&&!soft(m,r2)&&m>r2)||(dn>1&&!soft(m,dn)&&m>dn)){const c=PRGB[m][0];d[o]=c[0]*.6;d[o+1]=c[1]*.6;d[o+2]=c[2]*.6}}
   PCX.putImageData(PIMG,0,0);return PCAN}
 // his sword, first person, over the portrait: raised to block, or a blow swept across at them (k 0..1)
-function pSword(g,mode,k,ci){const seg=(x0,y0,x1,y1,w,cols)=>{x0*=PA;y0*=PA;x1*=PA;y1*=PA;w=Math.round(w*PA);const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2),dx=(x1-x0)/n,dy=(y1-y0)/n,l=Math.hypot(dx,dy),px=-dy/l,py=dx/l;
+function pSword(g,mode,k,ci){const seg=(x0,y0,x1,y1,w,cols)=>{x0=x0*PA+PXO;y0*=PA;x1=x1*PA+PXO;y1*=PA;w=Math.round(w*PA);const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2),dx=(x1-x0)/n,dy=(y1-y0)/n,l=Math.hypot(dx,dy),px=-dy/l,py=dx/l;
     for(let i=0;i<=n;i++)for(let q=0;q<w;q++){g.fillStyle=cols[Math.min(cols.length-1,q)];g.fillRect(Math.round(x0+dx*i+px*(q-w/2)),Math.round(y0+dy*i+py*(q-w/2)),1,1)}};
   const steel=[PPAL.w,PPAL.G,PPAL.G,PPAL.g,PPAL.K];
   if(mode==='guard'){const r=Math.min(1,k);seg(82,62-r*4,18,46-r*6,3,steel);seg(78,58-r*4,80,66,4,[PPAL.U,PPAL.u,PPAL.K]);seg(76,55-r*4,84,62-r*4,2,[PPAL.o,PPAL.u])}
   else{const a=-2.1-1.5*k,hx=86-48*k,hy=72-6*k,len=58,tx=hx+Math.cos(a)*len,ty=hy+Math.sin(a)*len;
-    g.fillStyle=PPAL.l;for(let q=1;q<6;q++){const b=a+q*.12,L2=len-q;g.fillRect(Math.round((hx+Math.cos(b)*L2)*PA),Math.round((hy+Math.sin(b)*L2)*PA),2,2)}
+    g.fillStyle=PPAL.l;for(let q=1;q<6;q++){const b=a+q*.12,L2=len-q;g.fillRect(Math.round((hx+Math.cos(b)*L2)*PA+PXO),Math.round((hy+Math.sin(b)*L2)*PA),2,2)}
     seg(hx,hy,tx,ty,3,steel);seg(hx,hy,hx-Math.cos(a)*6,hy-Math.sin(a)*6,3,[PPAL.U,PPAL.u,PPAL.K])}}
 
 // ---- the pub's figures: art drawn at one art px per pixel, then lit like every prop (gProp: propTone at foot and top, cold cast, rim light)
@@ -7615,8 +7617,8 @@ function pWallFor(sx,sy){if(!WALLT)buildWallTex();const tex=WALLT.getContext('2d
   const along=(x,y)=>side===0?x-sx:side===2?sx-x:side===3?sy-y:y-sy,PX=70;// portrait px per tile, left to right as he sees it
   R.ox=Math.round(((side%2?sy:sx)*16)%64);
   const onWall=(x,y)=>side%2?Math.abs(x-(best.i+.5))<1.6:Math.abs(y-(best.j+.5))<1.6;
-  for(const h of hearths)if(onWall(h.x,h.y)){const a=along(h.x,h.y)*PX;if(Math.abs(a)<PW*.75){R.hearth={x:PW/2+a,w:(h.w||2)*PX*.55};break}}
-  for(const q of decor)if(q.kind==='window'&&onWall(q.x,q.y)){const a=along(q.x,q.y)*PX;if(Math.abs(a)<PW*.75){R.win={x:PW/2+a,w:Math.min(54,(q.w||2)*10),y0:4,y1:PH*.55,cl:(q.cl||[44,72,52]).map(v=>v*.7)};break}}
+  for(const h of hearths)if(onWall(h.x,h.y)){const a=along(h.x,h.y)*PX;if(Math.abs(a)<PW*.75){R.hearth={x:a,w:(h.w||2)*PX*.55};break}}
+  for(const q of decor)if(q.kind==='window'&&onWall(q.x,q.y)){const a=along(q.x,q.y)*PX;if(Math.abs(a)<PW*.75){R.win={x:a,w:Math.min(54,(q.w||2)*10),y0:4,y1:PH*.55,cl:(q.cl||[44,72,52]).map(v=>v*.7)};break}}
   return R}
 function pEnter(){const U=PUB;PWALL=pWallFor(U.local.x,U.local.y);U.st='port';U.view='port';U.fade=1;U.fadeTo=0;U.mood='calm';U.emood=null;U.moodT=0;U.lastMood='calm';U.jMood='calm';U.lp='rest';U.lpk=0;U.guardT=0;U.wounds=[];U.disarmed=false;U.fought=false;
   U.cards=null;U.sparks=[];U.blinkT=2.5;U.sched=0;U.anger=0;U.mainAt=0;U.jflash=0;U.pflash=0;U.rolledN=-1;U.threatDone=0;U.begging=0;U.opts=null;U.sel=0;
@@ -7770,18 +7772,19 @@ function pubTopH(){return 62}
 function pubBoxH(){return pubPhone()?196:168}
 function pubBoxOn(){return PUB&&(PUB.lines||PUB.st==='port')}
 // the portrait screen: their portrait, waist up, lit by the candle in front of them and the hearth behind; his sword when he guards or strikes; the cards
-function pDrawPort(g,w,h,dp){const U=PUB,P_=TALK_PAL,th=Math.round(pubTopH()*dp),bh=Math.round(pubBoxH()*dp),ah=h-th-bh;g.fillStyle='#000';g.fillRect(0,th,w,ah);
+function pDrawPort(g,w,h,dp){const U=PUB,P_=TALK_PAL,bh=Math.round(pubBoxH()*dp),ah=h-bh;g.fillStyle='#000';g.fillRect(0,0,w,ah);
+  // as big as fits, in whole pixels: the full height above the box, the wall running to both edges (narrow screens keep the figure whole and leave a band above)
+  const s=Math.max(1,Math.floor(Math.min(ah/PH,w/96)));pSize(Math.ceil(w/s));
   const ln=pubLine(),talking=ln&&ln.who==='local'&&U.tp<ln.text.length&&U.ph==='talk';
   pBuild({pose:U.lp,k:U.lpk,mood:pMood(),talk:talking&&Math.floor(U.tp/3)%2?1:0,blink:U.blinkT<0&&U.local.alive,disarmed:U.disarmed,wounds:U.wounds,glint:U.ph==='wind'||U.ph==='swing'?1:0});
   const fl=1+.06*Math.sin(t*9.1)+.04*Math.sin(t*23.7+1),cv=pShade({ci:1.05*fl,hi:.85+.05*Math.sin(t*3.3),flash:U.pflash,t}),sg=cv.getContext('2d');
   if(U.ph==='jswing')pSword(sg,'swing',Math.min(1,U.pt/.22));else if(U.guardT>0||U.ph==='parry'||U.ph==='counter')pSword(sg,'guard',U.ph==='parry'?1:Math.min(1,(ENC.talk.early-U.guardT)*8+.3));
-  const s=Math.max(1,Math.floor(Math.min(w*.94/PW,(ah-8*dp)/PH))),pw=PW*s,phh=PH*s;let px=Math.round((w-pw)/2),py=th+Math.round((ah-phh)/2);
+  const pw=PW*s,phh=PH*s;let px=Math.round((w-pw)/2),py=ah-phh;
   if(U.shake>0){px+=Math.round(rnd(-1,1)*U.shake*s*3);py+=Math.round(rnd(-1,1)*U.shake*s*3)}
-  const fu=Math.max(1,Math.round(dp)),fc=U.ph==='wind'&&U.pt<.09?P_.r:P_.P;g.fillStyle=fc;g.fillRect(px-2*fu,py-2*fu,pw+4*fu,phh+4*fu);g.fillStyle='#000';g.fillRect(px-fu,py-fu,pw+2*fu,phh+2*fu);
   g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,PW,PH,px,py,pw,phh);
-  if(U.jflash>0){g.fillStyle=`rgba(160,40,72,${(U.jflash*.45).toFixed(3)})`;g.fillRect(px,py,pw,phh)}
-  for(const q of U.sparks){g.fillStyle=q.c;g.fillRect(px+Math.round(q.x*PA)*s,py+Math.round(q.y*PA)*s,s,s)}
-  if(U.cards){const C=U.cards,n=C.deck.length;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(px,py,pw,phh);const cu=clamp(Math.floor(pw*.86/((n+1)*13)),1,s);pDrawCards(g,C,px+pw/2,py+phh*.5,cu,P_,U.ph)}}
+  if(U.jflash>0){g.fillStyle=`rgba(160,40,72,${(U.jflash*.45).toFixed(3)})`;g.fillRect(0,0,w,ah)}
+  for(const q of U.sparks){g.fillStyle=q.c;g.fillRect(px+Math.round(q.x*PA+PXO)*s,py+Math.round(q.y*PA)*s,s,s)}
+  if(U.cards){const C=U.cards,n=C.deck.length,cw=Math.min(pw,120*s);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,w,ah);const cu=clamp(Math.floor(cw*.86/((n+1)*13)),1,s);pDrawCards(g,C,w/2,py+phh*.5,cu,P_,U.ph)}}
 // Joryn, small in the box: his face by mood, the candle's flicker on it and the hearth's rim down one side; his health under it
 function pDrawJoryn(g,x,y,PU,dp){const U=PUB,P_=TALK_PAL,m=P.hp<=P.max/2&&U.jMood!=='hard'?'hurt':U.jMood||'calm',J=jFace(m),pw=32*PU;
   g.fillStyle=U.jflash>0?P_.r:P_.P;g.fillRect(x-PU,y-PU,pw+2*PU,pw+2*PU);g.drawImage(J.c,0,0,32,32,x,y,pw,pw);
@@ -7807,11 +7810,11 @@ function pubDraw(){const c=TKC;if(!c)return;if(!PUBM||!PUB||state!=='play'){if(c
   const ph=pubPhone(),U=Math.max(1,Math.round((ph?2:3)*dp)),PU=Math.max(1,Math.round((ph?2:3)*dp)),pad=4*U,P_=TALK_PAL,port=PUB.view==='port'&&PUB.st==='port';PUB.btns=[];
   if(port)pDrawPort(g,w,h,dp);
   // letterbox top (hides the HUD while the scene plays) and the skip control
-  const th=Math.round(pubTopH()*dp);g.fillStyle='#000';g.fillRect(0,0,w,th);g.fillStyle=P_.n;g.fillRect(0,th,w,1);
+  const th=Math.round(pubTopH()*dp);if(!port){g.fillStyle='#000';g.fillRect(0,0,w,th);g.fillStyle=P_.n;g.fillRect(0,th,w,1)}
   {const lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*6-1)*U,sx=w-pad-sw,sy=Math.round((th-7*U)/2);tText(g,lab,sx,sy,U,P_.P);PUB.skip=[(sx-pad)/dp,0,(sw+pad*2)/dp,th/dp]}
   if(PUBDBG){const od=Math.round(attackOdds(pubTemper())*100);tText(g,ph?`I${STATS.intim} R${STATS.ruth} C${STATS.comp} K${STATS.kills} O${od}${PUB.hot?' HOT':''}`:`INT ${STATS.intim}  RUTH ${STATS.ruth}  COMP ${STATS.comp}  KILLS ${STATS.kills}  ODDS ${od}  ${PUB.hot?'HOT':'R REPLAY H HOT'}`,pad,Math.round((th-7*U)/2),Math.max(1,Math.round(2*dp)),P_.T)}
   // the box
-  if(pubBoxOn()){const bh=Math.round(pubBoxH()*dp),y0=h-bh;g.fillStyle='#000';g.fillRect(0,y0,w,bh);g.fillStyle=P_.B;g.fillRect(0,y0,w,Math.max(1,Math.round(dp)));
+  if(pubBoxOn()){const bh=Math.round(pubBoxH()*dp),y0=h-bh;g.fillStyle='#000';g.fillRect(0,y0,w,bh);g.fillStyle=port&&PUB.ph==='wind'&&PUB.pt<.09?P_.r:P_.B;g.fillRect(0,y0,w,Math.max(1,Math.round(dp))*(port?2:1));
     if(port)pDrawBox(g,w,h,dp,U,PU,ph,pad);
     else{const ln=pubLine();if(ln){const sp=TALK.who[ln.who]||TALK.who.local,face=faceCan(sp.face),pw=32*PU,fx=pad+PU,fy=y0+pad+PU;g.fillStyle=P_.P;g.fillRect(fx-PU,fy-PU,pw+2*PU,pw+2*PU);g.drawImage(face,0,0,32,32,fx,fy,pw,pw);
       const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((w-tx-pad)/(6*U)));tText(g,sp.name,tx,y0+pad,U,P_.T);tWrap(ln.text.slice(0,Math.floor(PUB.tp)),cols).slice(0,ph?4:3).forEach((l,i)=>tText(g,l,tx,y0+pad+10*U*(i+1)+2*U,U,P_.w));
