@@ -6136,7 +6136,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
       if(hs(73)<.6){const cw3=Math.round((3+hs(74)*4)*u),xx=Math.round((ox-rA*.6+hs(75)*(rA*1.2-cw3))/u)*u;g.clearRect(xx,top,cw3,u*2);Rc(xx,top+u*2,cw3,u,'#2a2e62')}// a bite out of the back rim
       capB=y0c+u*4}
     // chips knocked out of the shaft's edges (every outdoor column: cracked and chipped)
-    if(CYM&&gard&&S.r===gard.r&&s>1){const yS=capB;for(let q=0;q<6;q++){const sd2=hs(q*11+81)<.5?-1:1,d=Math.round((1+hs(q*11+82)*2.5)*u),hh=Math.round((3+hs(q*11+83)*6)*u),y=Math.round((yS+hs(q*11+84)*(yPt-yS-hh))/u)*u;if(y<yS)continue;const xx=sd2<0?L:L+w-d;g.clearRect(xx,y,d,hh);Rc(sd2<0?L+d:L+w-d-u,y,u,hh,'#121434');Rc(xx,y+hh,d,u,'#2a2e62')}}
+    if(CYM&&gard&&S.r===gard.r&&s>1){const yS=capB;for(let q=0;q<4;q++){const sd2=hs(q*11+81)<.5?-1:1,d=hs(q*11+82)<.75?u:u*2,hh=Math.round((2+hs(q*11+83)*2)*u),/* small nicks off the edge, not bites */y=Math.round((yS+hs(q*11+84)*(yPt-yS-hh))/u)*u;if(y<yS)continue;const xx=sd2<0?L:L+w-d;g.clearRect(xx,y,d,hh);Rc(sd2<0?L+d:L+w-d-u,y,u,hh,'#121434');Rc(xx,y+hh,d,u,'#2a2e62')}}
     // a crack runs on into the base
     if(hs(77)<.7){let px=Math.round((ox+(hs(78)-.5)*w*.6)/u)*u,py=yPt+u;for(let q=0;q<6&&py<yB-u*2;q++){const nx2=px+Math.round((hs(80+q)-.5)*2)*u;Rc(Math.min(px,nx2),py,Math.abs(nx2-px)+u,u*2,'#0c0d24');px=nx2;py+=u*2}}}
   else{// pier / pilaster: built of the very blocks the walls are (the wall texture, same block size, lined up with the world), plinth and chamfers in the wall's colours
