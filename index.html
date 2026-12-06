@@ -4910,12 +4910,12 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHE
      if(F===0){R(px-u*10,top+u*5,u*20,u,C.band);R(px-u+Q*u*2,top+u*5,u*2,u,C.rv)}
      // the tank on his back
      if(F===1){const px0=px;{const px=px0-Q*u*2;if(Q)R(Q>0?px+u*5:px-u*6,by-u*17,u,u*13,C.tankD);R(px-u*5,by-u*17,u*10,u*13,C.tank);R(px-u*5,by-u*17,u*10,u,C.tankL);R(px-u*5,by-u*5,u*10,u,C.tankD);R(px-u*4,by-u*15,u,u*8,C.tankL);R(px,by-u*17,u,u*13,C.tankD);R(px-u*5,by-u*11,u*10,u,C.band);R(px-u*7,by-u*13,u*2,u*8,C.band);R(px+u*5,by-u*13,u*2,u*8,C.band);R(px-u,by-u*19,u*2,u*2,C.pipe)}}
-     if(fr){Rx(-10,by-u*17,6,12,C.tank);Rx(-10,by-u*17,6,1,C.tankL);Rx(-10,by-u*6,6,1,C.tankD);Rx(-10,by-u*11,6,1,C.band);Rx(-9,by-u*15,1,7,C.tankL);Rx(-4,by-u*15,2,1,C.band);Rx(-8,by-u*19,2,2,C.pipe)}}
+     if(fr){/* far enough back to stand clear of the big hood */Rx(-13,by-u*17,6,12,C.tank);Rx(-13,by-u*17,6,1,C.tankL);Rx(-13,by-u*6,6,1,C.tankD);Rx(-13,by-u*11,6,1,C.band);Rx(-12,by-u*15,1,7,C.tankL);Rx(-7,by-u*15,2,1,C.band);Rx(-11,by-u*19,2,2,C.pipe)}}
     // breathing hose from the mask's filter to the tank on his back: ribbed rubber, under the arms
     {const HO='#2c2e36',HL='#a8acb8',dir=F===3?1:-1,H=pts=>pts.forEach(([x,y],i)=>{const xx=F===0&&Q?(Q>0?x+2:-(x+4)):(F>=2&&dir<0?-(x+2):x)+(F===0?Q:F===1?-Q*2:0);R(px+xx*u,by+y*u,u*2,u*2,i%2?HL:HO)});
      if(F===0){}
      else if(F===1)H([[0,-19],[1,-20],[2,-20],[3,-19],[4,-18],[5,-17],[5,-15]]);
-     else H([[5,-11],[4,-10],[3,-9],[2,-9],[1,-9],[0,-9],[-1,-9],[-2,-10],[-3,-11],[-4,-12]])}
+     else H([[5,-11],[4,-10],[3,-9],[2,-9],[1,-9],[0,-9],[-1,-9],[-2,-10],[-3,-11],[-4,-12],[-6,-12]])}
     // arms swing opposite the legs
     if(GRIP){for(const g of GRIP)if(g.near)pushArm(g)}
     else if(F===0||F===1){const GL='#6a4a30',GLL='#9a7048',c=Math.cos(HOLD),sn=Math.sin(HOLD)*.6;for(const s0 of[-10,7]){const sx=s0<0?s0+AL:s0-AR;R(px+sx*u,by-u*11,u*3,u*5,C.b);R(px+sx*u,by-u*11,u*3,u,C.l);R(px+(sx<0?sx:sx+2)*u,by-u*10,u,u*4,C.d)}
@@ -4931,10 +4931,11 @@ function draw(){draw.fn=(draw.fn||0)+1;ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHE
       if(P.key){const y=top+u*9,x=fr?(dir>0?px-u*3:px+u*2):px+u*(F===0?-9:7);R(x,y,u*2,u*2,'#4a4236');R(x+u*.5,y+u*.5,u,u,'#14100c');R(x+u*.5,y+u*2,u,u*3,'#4a4236');R(x+u*1.5,y+u*4,u,u,'#3a3228')}}
     // hood up, pointed, the tip bending back in profile; its bottom hangs slack over the shoulders; a gas mask in the tall arched dark of it: two glass eyes and a filter snout, dark space below
     {const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,2,3,4,5,6,7,8,8,8,8,8,8,8,8,9],HC='#6a7e70',MK='#545866',MKL='#7a7f8e',MS='#33363f',RG='#aeb2bc',RGD='#6e727c',HO='#2c2e36',HOL='#a8acb8',DK='#06080a';
-     for(let r=0;r<16;r++){const hw=HW[r],cx=fr?px-dir*Math.max(0,4-r)*u:px-Q*Math.max(0,2-r)*u;R(cx-hw*u,hy+r*u,hw*2*u,u,C.b);R(cx-hw*u,hy+r*u,u,u,fr&&dir<0?C.d:HC);R(cx+(hw-1)*u,hy+r*u,u,u,fr&&dir<0?HC:C.d)}
+     /* side view: the cowl rounds back over his skull, then pinches in at the nape so the tank stands clear behind it */const BK=[5,7,9,9,8,7,6,6,6,6,6,6,6,6,7,8];
+     for(let r=0;r<16;r++){const hw=HW[r];let x0,w;if(fr){const fw=hw-Math.max(0,4-r),bk=BK[r];x0=dir>0?px-bk*u:px-fw*u;w=(bk+fw)*u}else{x0=px-Q*Math.max(0,2-r)*u-hw*u;w=hw*2*u}R(x0,hy+r*u,w,u,C.b);R(x0,hy+r*u,u,u,fr&&dir<0?C.d:HC);R(x0+w-u,hy+r*u,u,u,fr&&dir<0?HC:C.d)}
      // the slack: the hood's skirt sags in folds over his shoulders, its lower edge in shadow
-     if(!fr){for(const q of[-6,-4,3,5])R(px+q*u,hy+u*(q===-4||q===3?14:13),u,u*(q===-4||q===3?1:2),C.d);R(px-u*9,hy+u*15,u*18,u,C.d)}else{Rx0(-6,13,1,2);Rx0(-3,14,1,1);R(px-u*9,hy+u*15,u*18,u,C.d)}
-     if(fr)for(let r=7;r<16;r++){const hw=HW[r];R(dir>0?px-(hw+1)*u:px+hw*u,hy+r*u,u,u,'#07080b')}
+     if(!fr){for(const q of[-6,-4,3,5])R(px+q*u,hy+u*(q===-4||q===3?14:13),u,u*(q===-4||q===3?1:2),C.d);R(px-u*9,hy+u*15,u*18,u,C.d)}else{Rx0(-5,13,1,2);Rx0(-3,14,1,1);R(px-u*9,hy+u*15,u*18,u,C.d)}
+     if(fr)for(let r=6;r<16;r++){const bk=BK[r];R(dir>0?px-(bk+1)*u:px+bk*u,hy+r*u,u,u,'#07080b')}
      function Rx0(a,y,w,h){R(dir>0?px+a*u:px-(a+w)*u,hy+y*u,w*u,h*u,C.d)}
      const hoseDown=(x0,dc)=>{/* hangs from the chin, swings round to his free side, and goes in under the cloak's edge */[[0,14],[0,15],[0,16],[1,17],[2,17],[3,16]].forEach(([o,y],i)=>{const x=x0+o*dc*u,yy=hy+y*u;R(x-u,yy,u,u,'#101116');R(x+u*2,yy,u,u,'#101116');R(x,yy,u*2,u,i%2?HOL:HO)});R(x0+(dc>0?3:-2)*u,hy+u*18,u*2,u,'#101116');const ex=x0+(dc>0?5:-4)*u;R(ex,hy+u*15,u,u*3,C.d);R(x0+(dc>0?4:-3)*u,hy+u*15,u,u,C.b)},lens=(x,y)=>{R(x+u,y,u*3,u,RG);R(x,y+u,u,u*3,RGD);R(x+u*4,y+u,u,u*3,RGD);R(x+u,y+u*4,u*3,u,RGD);R(x+u,y+u,u*3,u*3,C.port);ctx.save();ctx.globalCompositeOperation='lighter';R(x+u*2,y+u*2,u,u,C.glow);ctx.restore()},/* the hood's dark: drawn black and recorded, so drawPlayerLit keeps light off it */HL=(x,y,w,h)=>{R(x,y,w,h,DK);P._holl.push([Math.round(x),Math.round(y),w,h])},/* the mask's outline, which still takes light inside it */MKO=(x,y,w,h)=>P._mk.push([Math.round(x),Math.round(y),w,h]);
      P._mask=F===0?{u,hy,px:px+Q*u,q:0}:null;/* turned three-quarters (SE, SW): the same face, both eyepieces round, slid a pixel the way he faces */P._hb=hy+u*14;
