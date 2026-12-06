@@ -4903,7 +4903,7 @@ function draw(){draw.fn=(draw.fn||0)+1;if(AMB.w&&state!=='play')ambOut(0);/* the
   if(P.webbed>0){ctx.strokeStyle=`rgba(239,230,216,${Math.min(.9,P.webbed)})`;ctx.lineWidth=1.3;ctx.beginPath();for(let k=0;k<7;k++){const a=k/7*6.283;ctx.moveTo(X(P.x)+Math.cos(a)*TS*.55,Y(P.y)+Math.sin(a)*TS*.55);ctx.quadraticCurveTo(X(P.x),Y(P.y),X(P.x)+Math.cos(a+2.4)*TS*.55,Y(P.y)+Math.sin(a+2.4)*TS*.55)}ctx.stroke()}
   if(P.st>.15||P.glue){const n=P.glue?6:3;ctx.strokeStyle=`rgba(230,170,70,${P.glue?.9:.6})`;ctx.lineWidth=1.5;ctx.beginPath();for(let k=0;k<n;k++){const a=k/n*6.283+t,bx=X(P.x)+Math.cos(a)*TS*.2,by=Y(P.y)+TS*.3,ex=bx-P.vx*TS*.06+Math.cos(a)*TS*(P.glue?.55:.3),ey=by+TS*(P.glue?.25:.15)+Math.sin(a*2)*TS*.1;ctx.moveTo(bx,by);ctx.quadraticCurveTo((bx+ex)/2,Math.max(by,ey)+TS*.12,ex,ey)}ctx.stroke()}
   const WIZ_SHORT=1;// 1: waist-length tattered cloak, legs and boots show; 0: floor-length cloak
-  const drawPlayer=()=>{P._pilot=null;P._holl=[];P._mk=[];P._gl=[];if(P.cocoon){P._mask=null;return}/* wrapped: drawn with the other cocoons */if(P.inv>0&&Math.floor(t*20)%2)return;
+  const PIG=1;const drawPlayer=()=>{P._pilot=null;P._holl=[];P._mk=[];P._gl=[];if(P.cocoon){P._mask=null;return}/* wrapped: drawn with the other cocoons */if(P.inv>0&&Math.floor(t*20)%2)return;
     const u=Math.max(1,Math.round(TS/16)),R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
     const sp=Math.hypot(P.vx,P.vy),moving=sp>.6&&!P.glue&&!(P.webbed>0),firing=jets.length>0||P.swordT>0;
     const fa=firing?P.aim:(moving?Math.atan2(P.vy,P.vx):null);// 8 facings (the cart's): the diagonals are the front or back view turned a little (Q); a facing holds until the heading is well into the next one
@@ -4987,7 +4987,26 @@ function draw(){draw.fn=(draw.fn||0)+1;if(AMB.w&&state!=='play')ambOut(0);/* the
       const cn=P.carry?carryN():0;if(cn>0){const big=cn>CARRY,w=big?5:3,h=big?5:3,y=top+u*(big?6:8);if(!fr){const x=px+u*(F===0?8-AR:-8-w+AL);R(x,y,u*w,u*h,'#3a3024');R(x,y,u*w,u,'#4e4232');R(x,y+u*(h-1),u*w,u,'#241c14')}else{Rx(-4-w,y,w,h,'#3a3024');Rx(-4-w,y,w,1,'#4e4232');Rx(-4-w,y+u*(h-1),w,1,'#241c14')}}
       if(P.key){const y=top+u*9,x=fr?(dir>0?px-u*3:px+u*2):px+u*(F===0?-9:7);R(x,y,u*2,u*2,'#4a4236');R(x+u*.5,y+u*.5,u,u,'#14100c');R(x+u*.5,y+u*2,u,u*3,'#4a4236');R(x+u*1.5,y+u*4,u,u,'#3a3228')}}
     // hood up, pointed, the tip bending back in profile; its bottom hangs slack over the shoulders; a gas mask in the tall arched dark of it: two glass eyes and a filter snout, dark space below
-    {const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,2,3,4,5,6,7,8,8,8,8,8,8,8,8,9],HC='#6a7e70',GLS='#060a12',MK='#545866',MKL='#7a7f8e',MS='#33363f',RG='#aeb2bc',RGD='#6e727c',HO='#2c2e36',HOL='#a8acb8',DK='#06080a';
+    // for fun: a pig's head, hood down; the hood lies bunched round his neck and over his shoulders
+    if(PIG){const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HC='#6a7e70',OL='#140709',PK='#a8606e',PKL='#c47f8c',PKD='#74404e',SN='#c07c8a',SNL='#dca0ac',NO='#1a080c',MO='#5a1e26';
+     P._mask=null;P._hb=null;
+     const cx=fr?px:px+Q*u,S=(x,r,w,h,c)=>R(fr&&dir<0?cx-(x+w)*u:cx+x*u,hy+r*u,w*u,h*u,c),
+       head=(rows,fill,lit,dk)=>{rows.forEach(([r,l,rt])=>{S(l,r,rt-l+1,1,OL);if(r>rows[0][0]&&r<rows[rows.length-1][0]){S(l+1,r,rt-l-1,1,fill)}});rows.forEach(([r,l,rt],i)=>{if(i>0&&i<rows.length-1){if(lit&&i<5)S(l+1,r,1,1,lit);if(dk&&i>=4)S(rt-1,r,1,1,dk);if(dk&&i===rows.length-2)S(l+1,r,rt-l-1,1,dk)}})},
+       ear=(px0,flip)=>{const E=[[0,0,1],[-1,1,3],[-1,2,4],[0,3,4]],I=[[0,1,1],[0,2,2],[1,3,2]];const m=(x,w)=>flip?-x-w+px0:x+px0;E.forEach(([x,r,w])=>S(m(x,w),r,w,1,OL));I.forEach(([x,r,w])=>S(m(x,w),r,w,1,PK));S(m(0,1),2,1,1,PKD)};
+     const FR=[[2,-3,2],[3,-5,4],[4,-6,5],[5,-7,6],[6,-7,6],[7,-7,6],[8,-7,6],[9,-7,6],[10,-6,5],[11,-5,4],[12,-3,2]];
+     if(!fr){/* the hood bunched behind his neck shows either side of the head */S(-8,10,16,3,C.b);S(-8,10,16,1,HC);S(-8,12,1,1,C.d);S(7,12,1,1,C.d);
+       head(FR,PK,F===1?null:PKL,PKD);ear(-7,false);ear(6,true);
+       if(F===0){const q=Q;S(-4+q,5,1,2,OL);S(3+q,5,1,2,OL);S(-4+q,5,1,1,'#3a2a30');S(3+q,5,1,1,'#3a2a30');/* the snout: a round pad, two dark nostrils */S(-2+q,7,4,1,OL);S(-3+q,8,1,2,OL);S(2+q,8,1,2,OL);S(-2+q,10,4,1,OL);S(-2+q,8,4,1,SNL);S(-2+q,9,4,1,SN);S(-2+q,9,1,1,NO);S(1+q,9,1,1,NO);S(-1+q,11,2,1,MO);S(-5+q,9,1,1,SN);S(4+q,9,1,1,SN)}
+       else{S(-6,7,12,4,'rgba(10,6,12,.35)')}
+       if(F===1){S(-7,12,14,3,C.b);S(-7,12,14,1,HC);for(const q of[-5,-2,1,4])S(q,13,1,2,C.d);S(-6,15,12,1,C.d)}
+       else{S(-8,13,16,2,C.b);S(-8,13,16,1,HC);for(const q of[-6,-3,2,5])S(q,14,1,1,C.d);S(-9,15,18,1,C.d)}}
+     else{/* side on: the snout juts forward, one ear flops over the brow, the hood heaped at the nape */S(-7,10,6,5,C.b);S(-7,10,6,1,HC);S(-7,11,1,4,C.d);
+       const SR=[[2,-3,2],[3,-5,4],[4,-6,5],[5,-6,5],[6,-6,5],[7,-6,5],[8,-6,5],[9,-6,5],[10,-5,4],[11,-4,3],[12,-2,1]];head(SR,PK,PKL,null);for(let r=6;r<12;r++)S(SR[r-2][1]+1,r,1,1,PKD);
+       S(5,7,3,1,OL);S(8,8,1,2,OL);S(5,10,3,1,OL);S(5,8,3,1,SNL);S(5,9,3,1,SN);S(7,9,1,1,NO);S(4,8,1,2,SN);
+       S(2,5,1,2,OL);S(3,11,2,1,MO);ear(-2,false);
+       S(-2,13,6,2,C.b);S(-2,13,6,1,HC);S(3,14,1,1,C.d);S(-8,15,11,1,C.d)}
+     if(F===1){const px0=px;{const px=px0-Q*u*2;if(Q)R(Q>0?px+u*5:px-u*6,by-u*17,u,u*6,C.tankD);R(px-u*5,by-u*17,u*10,u*6,C.tank);R(px-u*5,by-u*17,u*10,u,C.tankL);R(px-u*4,by-u*15,u,u*4,C.tankL);R(px,by-u*17,u,u*6,C.tankD);R(px-u*5,by-u*11,u*10,u,C.band);{const l=Q<0?-7:-6,r=Q>0?6:5,OL='#07080b';R(px+l*u,by-u*18,(r-l+1)*u,u,OL);R(px+l*u,by-u*18,u,u*7,OL);R(px+r*u,by-u*18,u,u*7,OL)}R(px-u,by-u*19,u*2,u*2,C.pipe);[[0,-19],[1,-20],[2,-20],[3,-19],[4,-18],[5,-17],[5,-15]].forEach(([x,y],i)=>R(px+x*u,by+y*u,u*2,u*2,i%2?'#62626c':'#34343c'))}}}
+    else{const hy=by-u*25,fr=F===2||F===3,dir=F===3?1:-1,HW=[1,2,3,4,5,6,7,8,8,8,8,8,8,8,8,9],HC='#6a7e70',GLS='#060a12',MK='#545866',MKL='#7a7f8e',MS='#33363f',RG='#aeb2bc',RGD='#6e727c',HO='#2c2e36',HOL='#a8acb8',DK='#06080a';
      /* side view: the cowl rounds back over his skull, then pinches in at the nape so the tank stands clear behind it */const BK=[5,7,9,9,8,7,6,6,6,6,6,6,6,6,7,8],FWp=[-3,-1,1,3,6,8,8,2,2,2,2,2,2,3,3,3];
      /* from behind it is a rounded cowl: the sides swell out from the point and curl back in at the shoulders */const HB=[1,2,4,5,6,7,8,8,9,9,9,9,8,8,7,6];for(let r=0;r<16;r++){const hw=(F===1?HB:HW)[r];let x0,w;if(fr){const fw=FWp[r],bk=BK[r];x0=dir>0?px-bk*u:px-fw*u;w=(bk+fw)*u}else{x0=px-Q*Math.max(0,2-r)*u-hw*u;w=hw*2*u}R(x0,hy+r*u,w,u,C.b);R(x0,hy+r*u,u,u,fr&&dir<0?C.d:HC);R(x0+w-u,hy+r*u,u,u,fr&&dir<0?HC:C.d)}
      // the slack: the hood's skirt sags in folds over his shoulders, its lower edge in shadow
