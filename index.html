@@ -7138,7 +7138,7 @@ float yb=(tp(q-vec2(d*.4,0.)).x+c0.x*6.+tp(q+vec2(d*.4,0.)).x)*.125;
 vec2 iq=vec2(0.);float ws=0.;for(int k=-4;k<=4;k++){float fk=float(k),w=exp(-fk*fk/6.);iq+=tp(q+vec2((fk*.35+.35)*d,0.)).yz*w;ws+=w;}iq/=ws;
 float ph=floor(q.x*src.x)*1.5708+row*3.1416,cs=cos(ph),sn=sin(ph);
 float hf=c0.x-(tp(q-vec2(d,0.)).x+tp(q+vec2(d,0.)).x)*.5;
-float y=yb+(c0.y*cs+c0.z*sn)*.12;iq+=vec2(cs,sn)*hf*.25;iq=mix(c0.yz,iq,.6)*smoothstep(0.,.18,y);
+float y=yb+(c0.y*cs+c0.z*sn)*.12;iq+=vec2(cs,sn)*hf*.25;vec3 r0=RGB*c0;iq=mix(c0.yz,iq,.6)*smoothstep(0.,.07,max(r0.r,max(r0.g,r0.b)));
 return clamp(RGB*vec3(y,iq),0.,1.);}
 vec3 lf(vec3 c,float k){float l=max(c.r,max(c.g,c.b));return l>0.?c*mix(l,pow(l,1./(1.+k)),smoothstep(.06,.3,l))/l:c;}
 void main(){float ry=uv.y*src.y,row=floor(ry),f=ry-row;vec2 q=vec2(uv.x,(row+.5)/src.y);
