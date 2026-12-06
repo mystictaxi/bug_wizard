@@ -7302,7 +7302,7 @@ const TALK={
     lose:[{who:'joryn',mood:'hurt',text:'[PH] HE WAKES. SOMETHING HAS BEEN TAKEN.'}]},
   taken:'[PH] ITEM',offer:'[PH] OFFERED ITEM',// what they take when he loses; what a beaten one hands over (no key items yet: placeholders, kept in the stats save)
   cards:{miss:'MISS',graze:'GRAZE',wound:'WOUND',fatal:'FATAL'},
-  ui:{press:'PRESS ANY KEY',tap:'TAP',strike:'STRIKE',strikeKey:'X STRIKE',block:'BLOCK',blockKey:'Z BLOCK',skip:'SKIP',
+  ui:{press:'PRESS ANY KEY',tap:'TAP',strike:'ATTACK',strikeKey:'X ATTACK',block:'BLOCK',blockKey:'Z BLOCK',skip:'SKIP',
     talk:'TALK',threaten:'THREATEN',leave:'LEAVE',take:'TAKE IT',spare:'LET THEM GO'}};
 
 // ---- ENC: the encounter's tunables and the stats', all in one place
@@ -7797,17 +7797,17 @@ function pDrawJoryn(g,x,y,PU,dp){const U=PUB,P_=TALK_PAL,m=P.hp<=P.max/2&&U.jMoo
   const pu=Math.max(2,PU*2),n=Math.ceil(P.max);for(let i=0;i<n;i++){g.fillStyle=i<P.hp?P_.r:P_.p;g.fillRect(x+i*(pu+PU),y+pw+3*PU,pu,pu)}}
 function pDrawBox(g,w,h,dp,U_,PU,ph,pad){const U=PUB,P_=TALK_PAL,bh=Math.round(pubBoxH()*dp),y0=h-bh,ln=pubLine(),pw=32*PU,fx=pad+PU,fy=y0+pad+PU;
   pDrawJoryn(g,fx,fy,PU,dp);
-  // the buttons: STRIKE and BLOCK, always there (X and Z on a keyboard)
-  const hotS=U.ph==='counter',btn=(lab,kind,x,y,bw,bhh,hot)=>{g.fillStyle=P_.r;g.fillRect(x,y,bw,bhh);g.fillStyle=hot&&Math.floor(t*8)%2?P_.p:'#000';g.fillRect(x+U_,y+U_,bw-2*U_,bhh-2*U_);
-    const lw=(lab.length*6-1)*U_;tText(g,lab,x+Math.round((bw-lw)/2),y+Math.round((bhh-7*U_)/2),U_,kind==='block'?P_.w:P_.r);U.btns.push([x/dp,y/dp,bw/dp,bhh/dp,kind])};
+  // the buttons: ATTACK and BLOCK, always there (X and Z on a keyboard), big
+  const Ub=U_+Math.max(1,Math.round(dp)),hotS=U.ph==='counter',btn=(lab,kind,x,y,bw,bhh,hot)=>{g.fillStyle=P_.r;g.fillRect(x,y,bw,bhh);g.fillStyle=hot&&Math.floor(t*8)%2?P_.p:'#000';g.fillRect(x+U_,y+U_,bw-2*U_,bhh-2*U_);
+    const lw=(lab.length*6-1)*Ub;tText(g,lab,x+Math.round((bw-lw)/2),y+Math.round((bhh-7*Ub)/2),Ub,kind==='block'?P_.w:P_.r);U.btns.push([x/dp,y/dp,bw/dp,bhh/dp,kind])};
   let tr=w-pad;
-  if(ph){const bw=Math.round(112*dp),bhh=Math.round(50*dp),by=h-pad-bhh;btn(TALK.ui.strike,'strike',w-pad-bw,by,bw,bhh,hotS);btn(TALK.ui.block,'block',w-pad*2-bw*2,by,bw,bhh,false)}
-  else{const lab=TALK.ui.strikeKey,bw=Math.max(Math.round(150*dp),(lab.length*6+6)*U_),bhh=11*U_;btn(lab,'strike',w-pad-bw,y0+pad,bw,bhh,hotS);btn(TALK.ui.blockKey,'block',w-pad-bw,y0+pad+bhh+3*U_,bw,bhh,false);tr=w-pad*2-bw}
+  if(ph){const bw=Math.round(150*dp),bhh=Math.round(64*dp),by=h-pad-bhh;btn(TALK.ui.strike,'strike',w-pad-bw,by,bw,bhh,hotS);btn(TALK.ui.block,'block',w-pad*2-bw*2,by,bw,bhh,false)}
+  else{const lab=TALK.ui.strikeKey,bw=(lab.length*6+9)*Ub,bhh=15*Ub;btn(lab,'strike',w-pad-bw,y0+pad,bw,bhh,hotS);btn(TALK.ui.blockKey,'block',w-pad-bw,y0+pad+bhh+3*U_,bw,bhh,false);tr=w-pad*2-bw}
   const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((tr-tx)/(6*U_))),maxL=ph?3:4;
   if(U.ph==='choose'&&U.opts){tText(g,TALK.who.joryn.name,tx,y0+pad,U_,P_.T);U.opts.forEach(([k,lab],i)=>{const yy=y0+pad+12*U_*(i+1),on=i===U.sel,str=(on?'> ':'  ')+(ph?'':(i+1)+' ')+lab,lw=(str.length*6)*U_;
       tText(g,str,tx,yy,U_,on?P_.w:P_.P);U.btns.push([tx/dp,(yy-3*U_)/dp,Math.max(lw,60*U_)/dp,13*U_/dp,'c'+i])});return}
   if(ln){const sp=TALK.who[ln.who]||TALK.who.local;tText(g,sp.name,tx,y0+pad,U_,P_.T);tWrap(ln.text.slice(0,Math.floor(U.tp)),cols).slice(0,maxL).forEach((l,i)=>tText(g,l,tx,y0+pad+10*U_*(i+1)+2*U_,U_,P_.w));
-    if(U.ph==='talk'&&U.tp>=ln.text.length&&(U.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*6-1)*U_;tText(g,pr,ph?tx:tr-lw,ph?h-pad-7*U_-Math.round(58*dp):h-pad-7*U_,U_,P_.P)}}}
+    if(U.ph==='talk'&&U.tp>=ln.text.length&&(U.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*6-1)*U_;tText(g,pr,ph?tx:tr-lw,ph?h-pad-7*U_-Math.round(72*dp):h-pad-7*U_,U_,P_.P)}}}
 function pubDraw(){const c=TKC;if(!c)return;if(!PUBM||!PUB||state!=='play'){if(c.style.display!=='none')c.style.display='none';return}c.style.display='block';
   const dp=Math.max(1,devicePixelRatio||1),w=Math.round(VW*dp),h=Math.round(VH*dp);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false;
   const ph=pubPhone(),U=Math.max(1,Math.round((ph?2:4)*dp)),PU=Math.max(1,Math.round((ph?4:6)*dp)),pad=4*U,P_=TALK_PAL,port=PUB.view==='port'&&PUB.st==='port';PUB.btns=[];
