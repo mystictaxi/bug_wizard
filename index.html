@@ -7130,7 +7130,7 @@ const RETRO={m:/(^|[#&])crt\b/.test(location.hash)?1:0,gl:null,cvs:null,bad:0};
 function retroInit(){const g=document.createElement('canvas');g.id='crt';g.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';cv.after(g);const gl=g.getContext('webgl',{alpha:false,antialias:false});if(!gl){RETRO.bad=1;g.style.display='none';return}
 const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o},p=gl.createProgram();
 gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0,1);}'));
-gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision mediump float;uniform sampler2D t;uniform vec2 src;varying vec2 uv;
+gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision mediump float;uniform sampler2D t;uniform vec2 src;uniform float lift;varying vec2 uv;
 const mat3 YIQ=mat3(.299,.596,.211,.587,-.274,-.523,.114,-.322,.312),RGB=mat3(1.,1.,1.,.956,-.272,-1.106,.621,-.647,1.703);
 vec3 tp(vec2 q){vec3 c=texture2D(t,q).rgb;c=(c-.5)*1.2+.5;float l=dot(c,vec3(.3,.59,.11));return YIQ*clamp(mix(vec3(l),c,1.45),0.,1.);}
 vec3 composite(vec2 q,float row){float d=1./src.x;vec3 c0=tp(q);
@@ -7141,7 +7141,7 @@ float hf=c0.x-(tp(q-vec2(d,0.)).x+tp(q+vec2(d,0.)).x)*.5;
 float y=yb+(c0.y*cs+c0.z*sn)*.22;iq+=vec2(cs,sn)*hf*.55;
 return clamp(RGB*vec3(y,iq),0.,1.);}
 void main(){float ry=uv.y*src.y,row=floor(ry),f=ry-row;vec2 q=vec2(uv.x,(row+.5)/src.y);
-vec3 c=composite(q,row);vec3 rn=composite(vec2(q.x,q.y+1./src.y),row+1.);
+vec3 c=pow(composite(q,row),vec3(1./(1.+lift)));vec3 rn=pow(composite(vec2(q.x,q.y+1./src.y),row+1.),vec3(1./(1.+lift)));
 float l=max(c.r,max(c.g,c.b)),w=mix(.32,.55,l),sc=exp(-(f-.5)*(f-.5)/(2.*w*w));c=mix(c,rn,smoothstep(.85,1.,f)*.12);
 vec2 d=1./src;vec3 gw=vec3(0.);for(int k=0;k<8;k++){float a=float(k)*.785;gw+=RGB*tp(uv+vec2(cos(a),sin(a))*d*1.6);}gw=max(gw/8.-.3,0.);
 float sx=fract(uv.x*src.x)*3.,cx=floor(sx),dx=fract(sx)-.5;float dt=exp(-dx*dx*7.)*exp(-(f-.5)*(f-.5)*5.);
@@ -7151,10 +7151,10 @@ vec3 o=(c*sc*m*2.1+gw*.6+c*.1)*vg;o=o/(1.+o*.55)*1.45;gl_FragColor=vec4(clamp(o,
 gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){RETRO.bad=1;g.style.display='none';return}gl.useProgram(p);
 const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
 const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
-RETRO.gl=gl;RETRO.cvs=g;RETRO.u=gl.getUniformLocation(p,'src')}
+RETRO.gl=gl;RETRO.cvs=g;RETRO.u=gl.getUniformLocation(p,'src');RETRO.ul=gl.getUniformLocation(p,'lift')}
 function retroFx(){if(!RETRO.m){if(RETRO.cvs)RETRO.cvs.style.display='none';return}if(RETRO.bad)return;if(!RETRO.gl){retroInit();if(RETRO.bad)return}
 const g=RETRO.cvs,gl=RETRO.gl,r=cv.getBoundingClientRect(),dp=Math.max(2,devicePixelRatio||1),w=Math.round(r.width*dp),h=Math.round(r.height*dp);g.style.display='block';if(g.width!==w||g.height!==h){g.width=w;g.height=h}
-gl.viewport(0,0,w,h);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);gl.uniform2f(RETRO.u,cv.width,cv.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+gl.viewport(0,0,w,h);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);gl.uniform2f(RETRO.u,cv.width,cv.height);gl.uniform1f(RETRO.ul,window.CRTLIFT!=null?window.CRTLIFT:.35);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 function frame(now){if(state!=='play')try{updMusic(1/60)}catch(e){}let dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;if(hitstop>0){hitstop-=dt;dt*=.12}if(BENCH&&state==='play')benchTick(now);if(SPD>1&&state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn)update(dt);/* 2x speed: an extra step a frame */if(STUDIO&&state==='play')studioPre(dt);if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn)update(dt);if(STUDIO&&state==='play')studioPin();if(state!=='title'){draw();retroFx()}if(CM.vis)cmDraw(Math.min(.05,dt));requestAnimationFrame(frame)}
 function start(fresh){FSPR.clear();FLC.c=null;unlockAudio();if(window.BOTWATCH&&!window.CYFORCE){let sd=0;try{sd=+localStorage.getItem('wx_botseed')||0}catch(e){}if(!sd||window.BOTNEW){sd=((Math.random()*4294967296)>>>0)||1;try{localStorage.setItem('wx_botseed',sd)}catch(e){}}window.BOTNEW=false;mapSeed=sd;window.BOTPREV=1}else if(window.BOTPREV){window.BOTPREV=0;mapSeed=0}else{if(state==='won'){job++;newSeed()}else if(fresh)newSeed()}reset();scInit();if(STUDIO)studioIsScene()?studioScene():studioStage();state='play';ov.classList.add('hide');updShBtn();for(const id of['viewBtn','openBtn'])document.getElementById(id).hidden=!SWARMM();if(SWARMM())swarmDrop();else if(!STUDIO&&!BOSSM&&nests.some(n=>n.state==='dormant')){showBanner(CARTM?'FIND THE NESTS':'FIND THE INFESTATION ZONES',CARTM?'set them alight':'','#ff7aa8');banner.life=2.6;banner.center=true;introT=2.6}/* centred, and you hold still until it goes */window.BOT=null;if(window.BOTWATCH)window.startBot()}
 
