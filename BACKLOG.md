@@ -2,6 +2,39 @@
 
 The design bible's Backlog section is the master list. This file tracks the work in the repo as it goes.
 
+## Pub opening and encounters (`#pub`)
+
+The game's first scene and first encounter, behind `#pub` while it settles. The bot, `#l1`, the swarm room and procedural mode never start it.
+
+Done
+- The pub (`L1PUB`): one plank-floored room with a low hearth, a counter, tables, two drinkers with their backs to us, and candles that light the room. The door leads out to the approach (then Level 1); hp carries over. Nothing crawls in here.
+- Joryn sits unmasked, smoking a pipe, with his respirator and tank on the table. A local walks over from the counter and talks to him. At the end he masks up, stands and walks out.
+- Talk box (`#talk` canvas):
+  - Black bar across the bottom, 5x7 all-caps bitmap font, one light colour, a 1-px rule, a framed low-res portrait.
+  - Text types out; a tap finishes the line, the next tap moves on. Shows PRESS ANY KEY (PC) or TAP (phone).
+  - The strike button is always there (X on PC). Skip with Esc or the SKIP control.
+- Dialogue: one data block (`TALK`) with a tense flag per line and a temper per speaker. Every line is a marked `[PH]` placeholder until it is written.
+- Encounter:
+  - A tense line can set off their attack. Odds are temper minus intimidation (`attackOdds`).
+  - A pink tell ring closes on Joryn; block in the window. Pressing early counts as a flinch.
+  - A good block opens a counter. The counter disarms them, and they kneel at his mercy (strike to kill, any key to let them go), or it kills them outright.
+  - A failed block takes a heavy hit, then trades blows until one falls or they run. Striking first opens the same exchange, with a surprise hit.
+  - Losing: he wakes slumped by the door, hurt, and something has been taken (placeholder entry in `bw_stats.taken`). No cocoon rooms.
+  - Killing the local is allowed; the scene then ends.
+- Stats: Intimidation, Ruthlessness, Composure, kills and masks. Earned by actions, saved in `bw_stats`, never reset on death; `#wipestats` clears them. Every tunable lives in `ENC`.
+- `#dbg`: stats and odds line, R replays the scene, H forces the local's temper high (`#hot` does the same). `PUBDBG` has start/hot/stats/state/act/step.
+- Studio subjects: `pubjoryn`, `pubslump`, `publocal`, `pubdrinker`, `pubkit`.
+
+To do
+- Write the real lines (every `[PH]`) and name the thing that gets taken.
+- Make the pub the real start once it is signed off (today it is `#pub` only).
+- Phone: check the block timing feels fair with touch latency.
+
+Flags for the bible
+- Text colour: the bible's NES night palette has no off-white that reads well on black at this size. The box uses `#b8c0d0` (the palette's lightest cool grey). Confirm or pick another.
+- Pixel scale: the portrait and the box text are drawn at screen pixels (crisp), not at the game's low-res pixel scale, so they look sharper than the world under the CRT pass.
+- The castle: the bible calls it a ruin. Joryn's placeholder line only says he is "going out to the castle nearby"; the real line should not call it intact.
+
 ## Supply cart and Level 1 economy (`#cart`)
 
 Level 1 and the Courtyard test are played with the cart (`CARTM`); Explore and Boss test have neither the cart nor a station. In the Courtyard (no nests) loot-carrying thieves just vanish, and a bust drops the parts beside the wreck (no other rooms). The fixed supply station is retired everywhere (`SUP_GONE`). `#wipe` / `window.WIPEUP` clears the saved upgrades.

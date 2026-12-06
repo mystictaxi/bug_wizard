@@ -4,7 +4,8 @@ s=open('index.html').read()
 def R(a,b):
     global s
     assert s.count(a)==1,a[:60];s=s.replace(a,b)
-R("if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn)update(dt);if(STUDIO&&state==='play')studioPin();if(state!=='title')draw();","if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!window.BOTRUN)update(dt);if(STUDIO&&state==='play')studioPin();if(state!=='title'&&!window.BOTRUN)draw();")
+R("if(state!=='title'){draw();retroFx()}","if(state!=='title'&&!window.BOTRUN){draw();retroFx()}")
+R("if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn)update(dt);","if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!window.BOTRUN)update(dt);")
 names=['P','nests','mites','beetles','foes','cents','hearths','solid','W','H','N','state','t','cleared','score','folk','winT','water','charges','drops','crates','rainbows','spore','acid','gas','sticky','slick','fire','SX','SY','EX','EY','webT','webB','kills','job','tally','lvl','mother','fungi','covers','coverOf','fburn','closets']
 g=','.join(f'get {n}(){{return typeof {n}==="undefined"?undefined:{n}}}' for n in names)
 fns='isSolid,canStep,useShield,dropBomb,dropBait,flameR,tileX,tileY'
