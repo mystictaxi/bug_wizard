@@ -5977,28 +5977,38 @@ function nestFloor(R,n){const dead=n.state==='dead',hsh=(x,y)=>((x*73856093^y*19
     else{R(x,y,3,1,'#3e3128');R(x+1,y-1,1,1,'#3e3128')}}}
 // you behind a nest: it is drawn again over you, a little see-through so you can still find yourself
 function drawNestFront(){nestFR++;if(P.grabbed||P.fly)return;for(const n of nests){if(!NESTB(n))continue;const fy=n.ty+1;if(!(fy>P.y&&fy-P.y<4.6&&Math.abs(n.fx-P.x)<3.2))continue;ctx.save();ctx.globalAlpha=.5;nestCache(n,NEST_P);NEST_P.n=n;supDrawPiece(NEST_P,n.fx,fy);ctx.restore()}}
-let nestFR=0;// mist indoors: the approach's miasma has crept in under the doors and lies in low banks on the castle's floors, thin in the far halls and
-// thickening toward each nest (more banks, wider, denser), as if breathed out by it; a burned nest's mist thins away. Same soft rolling puffs as
-// the courtyard's, drawn row by row in the depth pass; no wind indoors (a slow roll in place), no moon: lit and warmed only by the flames (wallLight)
-const IM_R=30;let inMist=null;
-function imBuild(){const M=inMist={src:nests,n:nests.length,w:W,rows:new Map()};if(CYM||!nests.length)return;const rn=Math.random,wl=(x,y)=>solid[Math.floor(x)+Math.floor(y)*W]===1;
-  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const k=x+y*W;if(solid[k]||lvl&&lvl[k]||stair&&stair[k])continue;
-    const nd=[];let f=0;nests.forEach((n,i)=>{const v=Math.max(0,1-Math.hypot(x+.5-n.fx,y+.5-n.fy)/IM_R);if(v>0){nd.push([i,v]);f=Math.max(f,v)}});
-    if(rn()>.035+.19*f*f)continue;const cx=x+rn(),cy=y+.3+rn()*.6;let w=1.8+rn()*1.8+f*3.2;
-    const fits=w=>{for(let q=cx-w*.6;q<=cx+w*.6;q+=.5)if(wl(q,cy)||wl(q,cy-1))return false;return true};while(w>1.3&&!fits(w))w*=.8;if(!fits(w))continue;/* never over a wall's face */
-    const B={x:cx,y:cy,w,d:1.2+rn()*1.2+f*.8,ph:rn()*9,nd,f0:f,fa:-1,ix:k&3};if(!M.rows.has(y))M.rows.set(y,[]);M.rows.get(y).push(B)}}
-function imDrawRow(j,i0,i1){if(!inMist||inMist.src!==nests||inMist.n!==nests.length||inMist.w!==W)imBuild();const R=inMist.rows.get(j);if(!R)return;
+let nestFR=0;// mist indoors: the approach's miasma has crept in under the doors. Thin, see-through banks float slowly all over the castle (each wanders on
+// its own, turning back at walls); in a nest's room it gathers thick in the corners, each bank drifting round its corner, and right round the
+// nest only a light haze lingers (the heap breathes it out and it rolls away). Clear a nest and its mist clears away. Same soft rolling puffs as the
+// courtyard's, drawn row by row in the depth pass; no moon: lit and warmed only by the flames (wallLight)
+const IM_R=45;let inMist=null;
+const imWall=(x,y)=>solid[Math.floor(x)+Math.floor(y)*W]===1,imFits=(cx,cy,w)=>{for(let q=cx-w*.6;q<=cx+w*.6;q+=.5)if(imWall(q,cy)||imWall(q,cy-1))return false;return true};/* never over a wall's face */
+function imBuild(){const M=inMist={src:nests,n:nests.length,w:W,all:[],rows:new Map(),lt:t,fn:-1,puf:inMist&&inMist.puf};if(CYM||!nests.length)return;const rn=Math.random,fl=k=>!solid[k]&&!(lvl&&lvl[k])&&!(stair&&stair[k]);
+  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const k=x+y*W;if(!fl(k)||rn()>.04)continue;const cx=x+rn(),cy=y+.3+rn()*.6;if(!imFits(cx,cy,1.3))continue;
+    M.all.push({x:cx,y:cy,w:2.2+rn()*2.4,we:-1,d:1.2+rn()*1.2,ph:rn()*9,hd:rn()*6.283,sp:.12+rn()*.18,ni:-1,fa:-1,ix:k&3})}
+  nests.forEach((n,ni)=>{const r=(L1R||[]).find(r=>r&&r.rects&&r.rects.some(([rx,ry,rw,rh])=>n.tx>=rx&&n.tx<rx+rw&&n.ty>=ry&&n.ty<ry+rh));if(!r)return;
+    const inR=(x,y)=>r.rects.some(([rx,ry,rw,rh])=>x>=rx&&x<rx+rw&&y>=ry&&y<ry+rh),wl=(x,y)=>solid[x+y*W]===1,cs=[];
+    for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){if(!inR(x,y)||solid[x+y*W]===1)continue;/* an inner corner: walls on two sides, running on along both */
+      for(const sx of[-1,1])for(const sy of[-1,1])if(wl(x+sx,y)&&wl(x,y+sy)&&wl(x+sx,y+sy)&&wl(x+sx,y-sy)&&wl(x-sx,y+sy)&&!cs.some(c=>Math.hypot(c[0]-x,c[1]-y)<5))cs.push([x,y,sx,sy])}
+    for(const[x,y,sx,sy]of cs)for(let q=0;q<4;q++){const hx=x+.5-sx*(1+rn()*2.4),hy=y+.5+(sy<0?1.6+rn()*1.6:-(.2+rn()*1.4));M.all.push({x:hx,y:hy,hx,hy,w:2.6+rn()*2.2,we:-1,d:1.3+rn(),ph:rn()*9,ni,fa:-1,ix:q&3,cr:1})}})}
+function imStep(){const I=inMist,dt=Math.max(0,Math.min(.1,t-I.lt)),rn=Math.random;I.lt=t;I.rows.clear();
+  for(const M of I.all){if(M.cr){const x=M.hx+Math.sin(t*.07+M.ph)*1.1+Math.sin(t*.031+M.ph*2)*.6,y=M.hy+Math.sin(t*.05+M.ph*1.3)*.5;if(imFits(x,y,1.3)){M.x=x;M.y=y}}
+    else if(dt>0){M.hd+=(rn()-.5)*dt*1.2;const x=M.x+Math.cos(M.hd)*M.sp*dt,y=M.y+Math.sin(M.hd)*M.sp*dt*.6,k=Math.floor(x)+Math.floor(y)*W;if(!solid[k]&&!(lvl&&lvl[k])&&imFits(x,y,1.3)){M.x=x;M.y=y}else M.hd+=Math.PI*(.6+rn()*.8)}
+    let tw=M.w;while(tw>1.3&&!imFits(M.x,M.y,tw))tw*=.85;tw=Math.max(1.3,tw);M.we=M.we<0?tw:M.we+(tw-M.we)*Math.min(1,dt*2);/* squeezes through a doorway, spreads out in a hall */
+    let tg;if(M.cr){const n=nests[M.ni];tg=n&&n.state!=='dead'?2:0}else{let g=0,cl=1,nr=1e9;for(const n of nests){const d=Math.hypot(M.x-n.fx,M.y-n.fy);if(n.state==='dead')cl=Math.min(cl,Math.max(0,1-Math.max(0,1-d/30)*2.5));else{g=Math.max(g,Math.max(0,1-d/IM_R));nr=Math.min(nr,d)}}
+      tg=(.95+.4*g)*cl*(.4+.6*Math.max(0,Math.min(1,(nr-4.5)/3.5)))}/* thin everywhere, a little more toward a nest, only a light haze lingering right round it; cleared round a dead one */
+    M.fa=M.fa<0?tg:M.fa+(tg-M.fa)*Math.min(1,dt*.8);const j=Math.floor(M.y);if(!I.rows.has(j))I.rows.set(j,[]);I.rows.get(j).push(M)}}
+function imDrawRow(j,i0,i1){if(!inMist||inMist.src!==nests||inMist.n!==nests.length||inMist.w!==W)imBuild();if(inMist.fn!==draw.fn){inMist.fn=draw.fn;imStep()}const R=inMist.rows.get(j);if(!R)return;
   if(!inMist.puf){const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(.45,`rgba(${col},.6)`);g.addColorStop(.75,`rgba(${col},.2)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);return c};
     inMist.puf=[0,1,2,3,4].map(q=>mk([98,118,84].map((c,i)=>Math.round(c+([255,170,96][i]-c)*q*.18)).join()))/* the approach's sickly grey-green miasma, and the same warmed by a flame (one draw per puff) */}
   const sv=ctx;if(wallMain)ctx=wallMain;ctx.save();ctx.imageSmoothingEnabled=true;const SC=8;/* each bank is rolled together at low resolution (soft anyway) and laid down in one draw: no overdraw between its puffs */
-  for(const M of R){if(M.x+M.w<i0-2||M.x-M.w>i1+2)continue;let f=0,c=0;for(const[i,v]of M.nd)if(nests[i]&&nests[i].state!=='dead')f=Math.max(f,v);else c=Math.max(c,v);
-    const tg=(.4+1.2*f)*Math.max(0,1-c*2.5);M.fa=M.fa<0?tg:M.fa+(tg-M.fa)*.012;if(M.fa<.02)continue;/* a nest cleared: the mist round it clears away over a few seconds, all of it near the nest, easing out to the halls' thin haze */const A=M.fa,L=wallLight(M.x,M.y,.3),lit=.18+.82*L[0],wm=L[1],ph=t*.22+M.ph,n=A>.9?5:4,ti=Math.min(4,Math.round(wm*9)),pf=inMist.puf[ti];
-    const hw=M.w*1.13+.4,top=M.d*.52+.12+M.w*.25,bot=.12+M.w*.25;if(!M.cv){M.cv=document.createElement('canvas');M.cv.width=Math.ceil(hw*2*SC);M.cv.height=Math.ceil((top+bot)*SC);M.g=M.cv.getContext('2d')}const g=M.g;/* the shape is re-rolled every few frames (it moves slowly), or at once when the flame's warmth on it changes; the light's strength is laid on at the draw */
-    if(M.ti!==ti||(draw.fn+M.ix)%4===0||M.A==null||Math.abs(M.A-A)>.05){M.ti=ti;M.A=A;g.clearRect(0,0,M.cv.width,M.cv.height);M.any=0;
-    for(let q=0;q<n;q++){const fr=q/(n-1),sw=Math.sin(ph*.6+q*1.7),ox=(fr*2-1)*M.w*.55+Math.sin(ph*.4+q*2.3)*M.w*.05+Math.sin(t*.05+M.ph)*.3,oy=Math.sin(q*2.1+M.ph)*M.d*.22-M.d*.3+Math.sin(ph*.5+q)*.06,rx=M.w*(.4+.08*sw)*(1-Math.abs(fr*2-1)*.3),ry=rx*.48;
-      const cx=(ox+hw)*SC,cy=(oy+top)*SC,a=Math.min(.5,A*.27*(1-Math.abs(fr*2-1)*.3));
+  for(const M of R){if(M.x+M.w<i0-2||M.x-M.w>i1+2||M.fa<.02)continue;const A=M.fa,L=wallLight(M.x,M.y,.3),lit=.45+.55*L[0],wm=L[1],ph=t*.22+M.ph,n=A>.9?5:4,ti=Math.min(4,Math.round(wm*9)),pf=inMist.puf[ti],w=M.we;
+    const hw=M.w*1.13+.4,top=M.d*.52+.12+M.w*.25,bot=.12+M.w*.25;if(!M.cv){M.cv=document.createElement('canvas');M.cv.width=Math.ceil(hw*2*SC);M.cv.height=Math.ceil((top+bot)*SC);M.g=M.cv.getContext('2d')}const g=M.g;
+    if(M.ti!==ti||(draw.fn+M.ix)%4===0||M.A==null||Math.abs(M.A-A)>.05||Math.abs(M.wC-w)>.08){M.ti=ti;M.A=A;M.wC=w;g.clearRect(0,0,M.cv.width,M.cv.height);M.any=0;/* re-rolled every few frames (it moves slowly), or at once when the light's warmth, its thickness or its width changes; the light's strength is laid on at the draw */
+    for(let q=0;q<n;q++){const fr=q/(n-1),sw=Math.sin(ph*.6+q*1.7),ox=(fr*2-1)*w*.55+Math.sin(ph*.4+q*2.3)*w*.05,oy=Math.sin(q*2.1+M.ph)*M.d*.22-M.d*.3+Math.sin(ph*.5+q)*.06,rx=w*(.4+.08*sw)*(1-Math.abs(fr*2-1)*.3),ry=rx*.48;
+      const cx=(ox+hw)*SC,cy=(oy+top)*SC,a=Math.min(.45,A*.24*(1-Math.abs(fr*2-1)*.3));
       g.globalAlpha=a;g.drawImage(pf,cx-rx*SC,cy-ry*SC,rx*SC*2,ry*SC*2);M.any=1}}
-    if(M.any&&lit>.03){ctx.globalAlpha=lit;ctx.drawImage(M.cv,X(M.x-hw),Y(M.y-top),M.cv.width/SC*TS,M.cv.height/SC*TS)}}
+    const sg=sightClr(P.x,P.y,M.x,M.y)?1:0;M.sv=M.sv==null?sg:M.sv+(sg-M.sv)*.12;/* only where you can see the floor; eases in and out */if(M.any&&lit*M.sv>.03){ctx.globalAlpha=lit*M.sv;ctx.drawImage(M.cv,X(M.x-hw),Y(M.y-top),M.cv.width/SC*TS,M.cv.height/SC*TS)}}
   ctx.restore();ctx=sv}
 function drawNestRow(j){for(const n of nests){if(!NESTB(n)||j<n.ty-3||j>n.ty)continue;if(Math.abs(n.fx-camX)>VW/TS/2+6)continue;if(n._fF!==nestFR){n._fF=nestFR;nestCache(n,NEST_F,1);supDrawPiece(NEST_F,n.fx,n.ty+1)}if(n.ty!==j)continue;cocShadow(n.fx,n.ty+.3,40,14,.5);nestCache(n,NEST_P);NEST_P.n=n;supDrawPiece(NEST_P,n.fx,n.ty+1)}}
 function drawCocoonRow(j,i0,i1){const rw=b=>Math.floor(b.y-.05)===j;drawBones((x,y,m)=>x>i0-m&&x<i1+1+m,true,b=>b.coc&&rw(b));
