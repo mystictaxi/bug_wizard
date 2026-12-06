@@ -7113,7 +7113,7 @@ const STK=t=>Object.fromEntries(Object.entries(STUDIO_SUBJECTS).filter(([,v])=>v
 const hexRGB=h=>{const n=parseInt(h.slice(1),16);return`${n>>16&255},${n>>8&255},${n&255}`};
 function studioFree(){return!!(STUDIO.ent&&(STUDIO.subj in BIGK))}
 function studioC(){const S=STUDIO,e=S.ent;if(studioFree()){const h=e.segs?e.segs[0]:e;return[h.x,h.y]}return[S.cx,S.cy]}
-function studioStage(){const S=STUDIO;
+function studioStage(){const S=STUDIO;gard=null;/* the approach's grounds (grass, trees, mist) outlive a level that doesn't rebuild them: the bare stage has none */
   for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;solid[k]=(x<1||y<1||x>=W-1||y>=H-1)?1:0}
   for(const n of['coverOf','decoOf','colAt'])try{const v=eval(n);if(v&&v.fill)v.fill(-1)}catch(e){}
   for(const n of['furn','lvl','stair','water','pit','fburn','fheat','railGap','fire','ign','webT','webB','webH','mold','spore','slick','sticky','acid','gas'])try{const v=eval(n);if(v&&v.fill)v.fill(0)}catch(e){}
