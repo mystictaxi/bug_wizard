@@ -14,14 +14,17 @@ Done
   - Text types out; a tap finishes the line, the next tap moves on. Shows PRESS ANY KEY (PC) or TAP (phone).
   - The strike button is always there (X on PC). Skip with Esc or the SKIP control.
 - Dialogue: one data block (`TALK`) with a tense flag per line and a temper per speaker. Every line is a marked `[PH]` placeholder until it is written.
-- Encounter:
-  - A tense line can set off their attack. Odds are temper minus intimidation (`attackOdds`).
-  - A pink tell ring closes on Joryn; block in the window. Pressing early counts as a flinch.
-  - A good block opens a counter. The counter disarms them, and they kneel at his mercy (strike to kill, any key to let them go), or it kills them outright.
-  - A failed block takes a heavy hit, then trades blows until one falls or they run. Striking first opens the same exchange, with a surprise hit.
+- Encounter (the talk is full screen: their portrait, standing, waist up, lit by the candles and the hearth's rim, against the room's nearest wall with a dithered vignette; Joryn small in the box):
+  - Their attack can come any time, mid-sentence too. It builds first (their pulse climbs), then the hand drifts to the knife (pulse flat), a pink glint, the swing: block in the window.
+  - A block at nothing (or too early) leaves him open: they may lunge at once, unblockable, from the harsh deck (`decks.opened`).
+  - Bluffs: a nervous hand that never strikes. Block at one = block at nothing; strike at one = he started it (they can block). Leaving it alone builds Intuition.
+  - A good block: sparks, maybe a disarm, then a counter (ATTACK flashes). Striking while the hand is still drifting (read it, got there first) draws the strong deck (`decks.caught`).
+  - ATTACK (X) any time: a first-person sword swing; they may block. Every landed blow is a card draw: MISS, GRAZE, WOUND, FATAL (decks in `ENC.decks`).
+  - After an exchange: TALK, THREATEN (with the upper hand: beg and bargain, turn helpful, or defy), LEAVE (they may go for him as he gets up).
+  - Their nameplate (top left of the portrait): name and their pulse. Intuition clears its noise and lag and tells a real build-up from a bluff.
   - Losing: he wakes slumped by the door, hurt, and something has been taken (placeholder entry in `bw_stats.taken`). No cocoon rooms.
   - Killing the local is allowed; the scene then ends.
-- Stats: Intimidation, Ruthlessness, Composure, kills and masks. Earned by actions, saved in `bw_stats`, never reset on death; `#wipestats` clears them. Every tunable lives in `ENC`.
+- Stats: Intimidation, Ruthlessness, Composure, Intuition (starts at 0), kills and masks. Earned by actions, saved in `bw_stats`, never reset on death; `#wipestats` clears them. Every tunable lives in `ENC`.
 - `#dbg`: stats and odds line, R replays the scene, H forces the local's temper high (`#hot` does the same). `PUBDBG` has start/hot/stats/state/act/step.
 - Studio subjects: `pubjoryn`, `pubslump`, `publocal`, `pubdrinker`, `pubkit`.
 
@@ -29,8 +32,12 @@ To do
 - Write the real lines (every `[PH]`) and name the thing that gets taken.
 - Make the pub the real start once it is signed off (today it is `#pub` only).
 - Phone: check the block timing feels fair with touch latency.
+- A setup screen before the Intro: the player places Joryn's starting stats (Intimidation, Ruthlessness, Composure, Intuition).
+- Call it out (CALL IT, C): right on a real tell, an insult otherwise. Outcome of a right call still to decide.
+- Phone: fill the black band above the portrait (extend the wall up).
 
 Flags for the bible
+- Dialogue look: the bible says a small low-res portrait in a thin frame; the talk is now a full-screen portrait with Joryn small in the box. Update the bible's section.
 - Text colour: the bible's NES night palette has no off-white that reads well on black at this size. The box uses `#b8c0d0` (the palette's lightest cool grey). Confirm or pick another.
 - Pixel scale: the portrait and the box text are drawn at screen pixels (crisp), not at the game's low-res pixel scale, so they look sharper than the world under the CRT pass.
 - The castle: the bible calls it a ruin. Joryn's placeholder line only says he is "going out to the castle nearby"; the real line should not call it intact.
