@@ -2002,7 +2002,7 @@ function reset(){introT=0;resize();APM=!!window.APFORCE||/(^|[#&])approach\b/.te
   if(L1M&&!BOSSM&&!SWR){orbCaches();bombCaches()}
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:0};/* the starting salt ring is gone */;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
-  nextCentT=60;booms=[];burrows=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;ALLK=0;SP.n=0;SP.ms=0;SP.end=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM&&!CYM&&!SWR?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&!CYM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */SUPOFF=true;/* no camp: nothing to resupply (no fuel; armor and bombs are found), death wakes you in a cocoon room */if(CARTM&&(SWR||NOCART)){swarmRoomInit();if(!SWR){matSpots();gateInit();bossSnap()}}else if(CARTM)cartInit();else cartOff();updBtns()}
+  nextCentT=60;booms=[];burrows=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;ALLK=0;SP.n=0;SP.ms=0;SP.end=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM&&!CYM&&!SWR?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&!CYM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */SUPOFF=true;/* no camp: nothing to resupply (no fuel; armor and bombs are found), death wakes you in a cocoon room */if(CARTM&&(SWR||NOCART)){swarmRoomInit();if(!SWR){gateInit();bossSnap()}/* no salvage on the floor (owner, Dec 6) */}else if(CARTM)cartInit();else cartOff();updBtns()}
 const swordR=()=>CANDLE()?(LONG()?2.25:1.3)+(P.sword-1)*.2+(P.flame-1)*.08+(P.swSweep?.4:0):1.45+(P.sword-1)*.2,whipR=()=>1.8+P.whip*.55,flameR=()=>2.1+.4*((P.fR||P.flame)-1)+stkR(),flameSafe=()=>flameR()*.4;
 function updBtns(){bombLbl.textContent='×'+charges;baitLbl.textContent=burnHeld?'burning':'hold'}
 
@@ -3430,7 +3430,7 @@ function cartFollow(px,py,dt,ix,iy){const c=CART;if(!c||c.state!=='ok')return;if
   P.vx=Math.cos(c.a)*c.v;P.vy=Math.sin(c.a)*c.v}
 // webbing across the cart's way stops it rolling forward (backing out still works): burn or cut it first
 function cartWebbed(x,y,f){const[x0,y0,x1,y1]=cartBox(x,y,f);for(let yy=Math.floor(y0);yy<=Math.floor(y1);yy++)for(let xx=Math.floor(x0);xx<=Math.floor(x1);xx++){const k=xx+yy*W;if(k>=0&&k<N&&webT[k]>.3&&!(webB[k]>0)){const c=CART;if(c&&!(c.webMsgT>t)){c.webMsgT=t+1.6;txt(x,y-1.2,'WEBBED','#efe6d8',16);sfx('stuck')}return true}}return false}
-function cartSpdMul(){let m=1;if(CARTM){if(CART&&CART.held)m*=CART_SPEED;if(P.part)m*=CART_SPEED;const o=carryN()-CARRY;if(o>0)m*=Math.max(.6,1-o*.015)}return m}
+function cartSpdMul(){let m=1;if(CARTM){if(CART&&CART.held)m*=CART_SPEED;if(P.part)m*=CART_SPEED;/* no over-carry slowdown (owner, Dec 6) */}return m}
 // at the cart: tanks and armor refill, free
 function cartRefill(dt){if(!cartNear())return;let any=false;if(P.fuel<100){P.fuel=Math.min(100,P.fuel+dt*40);any=true}if(P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+dt*4);any=true}
   if(any){P.refT=(P.refT||0)-dt;if(P.refT<=0){P.refT=.18;sfx('refill');parts.push({x:P.x+rnd(-.4,.4),y:P.y+.3,vx:0,vy:-1.2,life:.5,c:'#9fe6e0',s:.07})}}}
@@ -3450,7 +3450,7 @@ function cartSnd(c,dt){if(!AC||!(dt>0))return;const on=c.state==='ok'&&state==='
   const jn=Math.floor(r);if(jn!==c.sj){if(c.sj!=null&&!rug&&run>4&&Math.random()<.3){sfx.v=(.35+.65*m)*fall;sfx('cartknock');sfx.v=1}c.sj=jn}}// now and then a tyre drops over a flagstone joint (they're a tile across): irregular, never a tick-tock
 // ---- materials: chitin from kills, salvage from fixed spots and decoys. Walk over them; a short pull, no magnet. They stay put, but strays carry them off ----
 const MATC={chitin:'c',salvage:'s'};
-function matDrop(x,y,kind,v){if(!CARTM||v<=0)return;for(const d of drops)if(d.mat&&d.kind===kind&&!d.pull&&Math.hypot(d.x-x,d.y-y)<.45&&d.v<CART_STACK*2){d.v+=v;return}
+function matDrop(x,y,kind,v){if(!CARTM||v<=0||(NOCART&&(kind==='salvage'||kind==='chitin')))return;/* no salvage or chitin any more (owner, Dec 6) */for(const d of drops)if(d.mat&&d.kind===kind&&!d.pull&&Math.hypot(d.x-x,d.y-y)<.45&&d.v<CART_STACK*2){d.v+=v;return}
   const tx=Math.floor(x),ty=Math.floor(y);if(isSolid(tx,ty)){for(const[a,b]of[[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1]])if(!isSolid(tx+a,ty+b)){x=tx+a+.5;y=ty+b+.5;break}}
   drops.push({x:x+rnd(-.15,.15),y:y+rnd(-.12,.12),kind,v,life:1e9,mat:1,ph:Math.random()*6.283})}
 function matPick(d,dt){if(state!=='play'||deathT>0)return;const dd=Math.hypot(d.x-P.x,d.y-P.y);
