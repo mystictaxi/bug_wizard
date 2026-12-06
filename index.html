@@ -216,10 +216,10 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
     case'scream':tone(rnd(700,900),.5,'sawtooth',.1,rnd(400,500));noise(.4,2500,'bandpass',.12,3,1200);break;
     case'rescue':[659,784,988,1318].forEach((f,i)=>tone(f,.4,'sine',.18,null,i*.09));break;
     case'thud':noise(.16,180,'lowpass',.35,1,60);tone(70,.14,'sine',.25,40);break;
-    case'step':{const v=sfx.v??1,ft=sfx.ft=-(sfx.ft||1),k=ft>0?1:1.08;sfx.wet=.7;noise(.05,rnd(520,680)*k,'lowpass',.11*v,.7,300);tone(rnd(135,155)*k,.05,'sine',.045*v*v,95);noise(.06,rnd(700,900),'lowpass',.025*v,.5,400,.03);sfx.wet=0}break;/* a little guy's step: a soft padded pat (soft soles, no click, no heel) and a faint scuff after it, the two feet a touch apart in pitch; no weight in it. sfx.v: how hard the foot comes down (his stride builds up) */
+    case'step':{const v=sfx.v??1,ft=sfx.ft=-(sfx.ft||1),k=ft>0?1:1.07,t0=AC.currentTime,src=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;fl.type='lowpass';fl.frequency.setValueAtTime(rnd(380,460)*k,t0);fl.frequency.exponentialRampToValueAtTime(220,t0+.07);fl.Q.value=.5;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.07*v,t0+.012);g.gain.exponentialRampToValueAtTime(.001,t0+.08);src.connect(fl);fl.connect(g);g.connect(master);sfx.wet=.4;wetSend(g);sfx.wet=0;src.start(t0,Math.random()*.4);src.stop(t0+.12)}break;/* a little guy's step: a quiet, muffled pad, like soft cloth soles on stone: dark filtered noise that eases in (no click) and fades fast, no low thump (that made boots), the two feet a touch apart; barely any echo. sfx.v: how hard the foot comes down (his stride builds up) */
     case'cartknock':{const v=sfx.v??1;sfx.wet=1;noise(.09,rnd(220,300),'lowpass',.06*v,.8);tone(rnd(58,70),.09,'sine',.03*v,42);sfx.wet=0}break;// the cart's iron tyres dropping over a flagstone joint
     case'cartscuff':{const v=sfx.v??1;noise(.14,rnd(500,700),'bandpass',.06*v,1.4,280)}break;// wheels skidding round as it swings on you
-    case'stepwet':sfx.wet=1;noise(.07,rnd(900,1300),'lowpass',.12*(sfx.v??1),6,380);sfx.wet=0;break;/* a small wet pat */
+    case'stepwet':sfx.wet=.5;noise(.07,rnd(600,850),'lowpass',.06*(sfx.v??1),4,300);sfx.wet=0;break;/* a small wet pat */
     case'skit':noise(.018,rnd(3500,6500),'highpass',rnd(.02,.05),.8);break;
     case'sputter':noise(.06,900,'bandpass',.08,2);break;
     case'lowfuel':tone(880,.08,'square',.06);tone(660,.1,'square',.06,null,.1);break;
