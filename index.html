@@ -6460,14 +6460,14 @@ function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd
   const Z=new Float32Array(N).fill(-1e9),V=new Float32Array(N),U=new Float32Array(N),HZ=new Float32Array(N),K=new Uint8Array(N);
   const Lx=-.66,Ly=-.36,Lz=.66,put=(x,y,dep,v,up,z,k)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(dep<=Z[q])return;Z[q]=dep;V[q]=v;U[q]=up;HZ[q]=z;K[q]=k};
   // jag: 0 a water-worn round boulder, 1 a broken angular block with flat faces and sharp arrises (owner, Dec 6: a mix of both); a split face on some
-  const jag=rn()<.55?.9+rn()*.1:rn()*.3,nv=4+Math.floor(rn()*4),PV=[];for(let q=0;q<nv;q++){const a=(q+(rn()-.5)*.6)/nv*6.283,rv=.72+rn()*.4;PV.push([Math.cos(a)*rx0*rv,Math.sin(a)*ry0*rv,a])}
+  const jag=rn()<.55?.9+rn()*.1:rn()*.3,nv=5+Math.floor(rn()*3),PV=[];for(let q=0;q<nv;q++){const a=(q+(rn()-.5)*.6)/nv*6.283,rv=.72+rn()*.4;PV.push([Math.cos(a)*rx0*rv,Math.sin(a)*ry0*rv,a])}
   const polyR=a=>{a=((a%6.283)+6.283)%6.283;for(let q=0;q<nv;q++){const A=PV[q],B=PV[(q+1)%nv];let a0=((A[2]%6.283)+6.283)%6.283,a1=((B[2]%6.283)+6.283)%6.283;if(a1<a0)a1+=6.283;let aa=a;if(aa<a0)aa+=6.283;if(aa>=a0&&aa<=a1){const ex2=B[0]-A[0],ey2=B[1]-A[1],dx=Math.cos(a),dy=Math.sin(a),den=dx*ey2-dy*ex2;return den?Math.max(1,(A[0]*ey2-A[1]*ex2)/den):rx0}}return rx0};
-  const cut=jag>.5&&rn()<.6?{a:rn()*6.283,d:.55+rn()*.3,s:.4+rn()*.8}:null;// a sheared-off flank
-  const zt=th=>h*(1+ts*Math.cos(th)*.35*(1+jag*.8));
+  rn();rn();rn();rn();const cut=null;// (the sheared-off flank made odd shapes: off, owner Dec 6; draws kept so the other stones keep their looks)
+  const zt=th=>h*(1+ts*Math.cos(th)*.3);
   const rr=(th,z)=>{const a=th-rot,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),rs=1/Math.pow(Math.pow(ca/rx0,ex)+Math.pow(sa/ry0,ex),1/ex),rp=polyR(a);
     let r=(rs*(1-jag)+rp*jag)*(1-Math.max(.2,tp)*z/h)*(1+.22*Math.pow(Math.max(0,1-z/(h*.3)),2))/* always wider at the base: a taper up and a flare where it meets the ground */*(1+swell*(1-jag)*Math.sin(z/h*Math.PI))*(1+(gVN(th*2.2+ph,z*.06,Rk.sd)-.5)*(.2-jag*.17));
     if(cut){const c=Math.cos(a-cut.a);if(c>0){const lim=Math.max(rx0,ry0)*cut.d/Math.max(.2,c)+z*cut.s*.15;if(r>lim)r=lim}}
-    const t0=zt(th),z0=t0*(.72-jag*.12);if(z>z0){const k=(z-z0)/(t0-z0);r*=(1-jag)*Math.sqrt(Math.max(0,1-k*k))+jag*Math.max(0,1-k*.4)}return Math.max(0,r)};
+    const t0=zt(th),z0=t0*(.72-jag*.12);if(z>z0){const k=(z-z0)/(t0-z0);r*=(1-jag)*Math.sqrt(Math.max(0,1-k*k))+jag*Math.max(0,1-k*.25)}return Math.max(0,r)};
   const zmax=h*(1+Math.abs(ts)*.35)+1;
   for(let z=0;z<zmax;z+=.4){const ox=lx*z,oy=ly*z;for(let th=0;th<6.283;th+=.5/Math.max(6,rx0)){const r=rr(th,z);if(r<.3)continue;const e=.03,dr=(rr(th+e,z)-rr(th-e,z))/(2*e),dz=(rr(th,z+.5)-rr(th,z-.5));
       const ct=Math.cos(th),st=Math.sin(th);let nx=r*ct+dr*st,ny=r*st-dr*ct;const nh=Math.hypot(nx,ny)||1;nx/=nh;ny/=nh;let nz=-dz-lx*nx-ly*ny;const nl=Math.hypot(1,nz);nx/=nl;ny/=nl;nz/=nl;
@@ -6494,7 +6494,7 @@ function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd
   // edges: a lit lip against the sky, a dark line where a near stone stands before the slab, dark at the ground
   for(let y=1;y<H0-1;y++)for(let x=0;x<W0;x++){const k=x+y*W0;if(!K[k])continue;const q=k*4;if(!K[k-W0]){D[q]=Math.min(255,D[q]+16);D[q+1]=Math.min(255,D[q+1]+18);D[q+2]=Math.min(255,D[q+2]+26)}else if(K[k-W0]!==K[k]&&Z[k]-Z[k-W0]>2){D[q]=14;D[q+1]=16;D[q+2]=30}if(!K[k+W0]||HZ[k]<.8){D[q]=Math.round(D[q]*.55);D[q+1]=Math.round(D[q+1]*.55);D[q+2]=Math.round(D[q+2]*.6)}}
   for(let n=0;n<1+(rn()<.6?1:0);n++){let x=Math.round(cx+(rn()-.5)*rx0),y=Math.round(cy-h*(.35+rn()*.4));for(let q=0;q<h*.45;q++){const k=x+y*W0;if(k>=0&&k<N&&K[k]===1&&!M[k]){D[k*4]=16;D[k*4+1]=18;D[k*4+2]=34}y++;if(rn()<.35)x+=rn()<.5?-1:1}}// cracks
-  g.putImageData(id,0,0);ageStone(g,W0,H0,1,Rk.sd,cx,W0/2,true);return Rk.art={c,W0,H0,ay:cy,hz:h}}
+  g.putImageData(id,0,0);const msk=document.createElement('canvas');msk.width=W0;msk.height=H0;msk.getContext('2d').drawImage(c,0,0);ageStone(g,W0,H0,1,Rk.sd,cx,W0/2,true);g.globalCompositeOperation='destination-in';g.drawImage(msk,0,0);g.globalCompositeOperation='source-over';/* aging stays on the stone (no hairlines out in the air) */return Rk.art={c,W0,H0,ay:cy,hz:h}}
 // bushes: a low dense mass of small leaves on a few woody stems, baked in three rustle frames
 function gBushArt(Bu){if(Bu.art)return Bu.art;const rn=gRng(Bu.sd),W0=Bu.w*16+10,hb=Math.round(12+rn()*5+(Bu.w-1)*3),H0=hb+16+4;
   // a low dome a tile deep: its top shows at real depth above its height (round, never squashed), leafy tufts over a few woody stems
