@@ -4657,7 +4657,7 @@ function floorCached(i0,i1,j0,j1){const F=FLC,M=6,po=!!PO().floor,lq=F.lx?Math.r
     try{floorStatic(a0,a1,b0,b1)}finally{ctx=sc;camX=sx;camY=sy}
     Object.assign(F,{a0,a1,b0,b1,ts:TS,dpr,ft:FLOORT,sol:solid,po,h:floorHash(a0,a1,b0,b1),lq:F.lx?Math.round(LX*8)+','+Math.round(LY*8):''})}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(F.c,Math.round(X(F.a0)*dpr)/dpr,Math.round(Y(F.b0)*dpr)/dpr,F.c.width/dpr,F.c.height/dpr);ctx.restore()}
-function draw(){draw.fn=(draw.fn||0)+1;if(AMB.w&&state!=='play')ambOut(0);/* the wind dies away off the play screen */ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHEM&&state!=='title'){drawSchem();return}if(STB())ctx.clearRect(0,0,VW,VH);else{ctx.fillStyle='#04050d';ctx.fillRect(0,0,VW,VH)}
+function draw(){draw.fn=(draw.fn||0)+1;if(AMB.w&&state!=='play')ambOut(0);/* the wind dies away off the play screen */ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHEM&&state!=='title'){drawSchem();return}if(PUBM&&PUB&&PUB.st==='port'&&PUB.view==='port'&&PUB.fade<.6){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return}/* the portrait fills the screen: no room under it (nor its glow through the CRT) */if(STB())ctx.clearRect(0,0,VW,VH);else{ctx.fillStyle='#04050d';ctx.fillRect(0,0,VW,VH)}
   shx=shake>0?rnd(-1,1)*shake*14:0;shy=shake>0?rnd(-1,1)*shake*14:0;ctx.save();ctx.translate(shx,shy);
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
   const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y<j1+m;
@@ -7274,36 +7274,56 @@ if(/(^|[#&])bench\b/.test(location.hash)){const gpu=!/(^|[#&])cpu\b/.test(locati
 // ---- TALK: every line of dialogue, in one block. who = a key of TALK.who. tense:true = on this line the speaker may attack
 // (odds: their temper minus Joryn's intimidation, ENC.attack). [PH] marks a placeholder line: the owner writes the final ones. No lore in placeholders.
 const TALK={
-  who:{joryn:{name:'JORYN',face:'joryn'},local:{name:'LOCAL',face:'local',temper:3}},
+  who:{joryn:{name:'JORYN',face:'joryn'},local:{name:'LOCAL',face:'local',temper:3,guard:.35}},// temper: how ready to fight; guard: how well they block his blow
+  // mood: their face on the line (calm wary angry afraid pain plead sly; Joryn: calm hard hurt); tense: the line makes an attack likely
   pub:[
-    {who:'local',text:'[PH] THE LOCAL GREETS THE STRANGER.'},
+    {who:'local',mood:'calm',text:'[PH] THE LOCAL GREETS THE STRANGER.'},
     {who:'joryn',text:'[PH] A SHORT ANSWER.'},
-    {who:'local',text:'[PH] THE LOCAL ASKS WHO HE IS.',tense:true},
-    {who:'joryn',text:'[PH] HE DOES NOT SAY.'},
-    {who:'local',text:'[PH] THE LOCAL ASKS WHERE HE IS HEADED.'},
+    {who:'local',mood:'wary',text:'[PH] THE LOCAL ASKS WHO HE IS.',tense:true},
+    {who:'joryn',mood:'hard',text:'[PH] HE DOES NOT SAY.'},
+    {who:'local',mood:'sly',text:'[PH] THE LOCAL ASKS WHERE HE IS HEADED.'},
     {who:'joryn',text:'[PH] HE SAYS HE IS GOING OUT TO THE CASTLE NEARBY.'},
-    {who:'local',text:'[PH] THE LOCAL REACTS TO THAT.',tense:true},
+    {who:'local',mood:'wary',text:'[PH] THE LOCAL REACTS TO THAT.',tense:true},
     {who:'joryn',text:'[PH] HE ENDS THE CONVERSATION.'}],
-  after:{// after a fight: kill / spare (disarmed, let go) / run (they break and run) / lose (he wakes nearby)
-    kill:[{who:'joryn',text:'[PH] AFTER HE KILLS THE LOCAL.'}],
-    spare:[{who:'local',text:'[PH] THE LOCAL, DISARMED, BACKS AWAY.'}],
-    run:[{who:'local',text:'[PH] THE LOCAL BREAKS AND RUNS.'}],
-    lose:[{who:'joryn',text:'[PH] HE WAKES. SOMETHING HAS BEEN TAKEN.'}]},
-  mercy:{who:'local',text:'[PH] THE LOCAL IS DOWN AND UNARMED.'},
-  taken:'[PH] ITEM',// what they take when he loses (no key items yet: a placeholder, recorded in the stats save)
-  ui:{press:'PRESS ANY KEY',tap:'TAP',strike:'STRIKE',strikeKey:'X STRIKE',block:'BLOCK',blockNow:'>> BLOCK <<',strikeNow:'>> STRIKE <<',spare:'ANY KEY: LET THEM GO',spareTap:'TAP: LET GO',skip:'SKIP'}};
+  // after an exchange of blows, TALK picks up with one of these (by how things stand), then the rest of the conversation
+  resume:{ok:[{who:'local',mood:'angry',text:'[PH] THE LOCAL, UNHURT, SNARLS AT HIM.',tense:true}],
+    hurt:[{who:'local',mood:'pain',text:'[PH] THE LOCAL, HURT, CURSES HIM.',tense:true}],
+    disarmed:[{who:'local',mood:'afraid',text:'[PH] THE LOCAL, UNARMED, KEEPS THEIR DISTANCE.'}],
+    joryn:[{who:'local',mood:'sly',text:'[PH] THE LOCAL SEES HE IS HURT.',tense:true}]},
+  threaten:{say:[{who:'joryn',mood:'hard',text:'[PH] HE THREATENS THE LOCAL.'}],
+    beg:[{who:'local',mood:'plead',text:'[PH] THE LOCAL BEGS AND OFFERS HIM SOMETHING.'}],
+    help:[{who:'local',mood:'afraid',text:'[PH] THE LOCAL, SCARED, TELLS HIM SOMETHING USEFUL.'}],
+    defy:[{who:'local',mood:'angry',text:'[PH] THE LOCAL WILL NOT BE THREATENED.',tense:true}]},
+  take:[{who:'local',mood:'afraid',text:'[PH] THE LOCAL HANDS IT OVER AND BACKS OFF.'}],
+  spare:[{who:'local',mood:'afraid',text:'[PH] THE LOCAL BACKS AWAY.'}],
+  leave:[{who:'joryn',mood:'hard',text:'[PH] HE GETS UP TO GO.'}],
+  after:{kill:[{who:'joryn',mood:'hard',text:'[PH] AFTER HE KILLS THE LOCAL.'}],
+    run:[{who:'local',mood:'afraid',text:'[PH] THE LOCAL BREAKS AND RUNS.'}],
+    lose:[{who:'joryn',mood:'hurt',text:'[PH] HE WAKES. SOMETHING HAS BEEN TAKEN.'}]},
+  taken:'[PH] ITEM',offer:'[PH] OFFERED ITEM',// what they take when he loses; what a beaten one hands over (no key items yet: placeholders, kept in the stats save)
+  cards:{miss:'MISS',graze:'GRAZE',wound:'WOUND',fatal:'FATAL'},
+  ui:{press:'PRESS ANY KEY',tap:'TAP',strike:'STRIKE',strikeKey:'X STRIKE',block:'BLOCK',blockKey:'Z BLOCK',skip:'SKIP',
+    talk:'TALK',threaten:'THREATEN',leave:'LEAVE',take:'TAKE IT',spare:'LET THEM GO'}};
 
-// ---- ENC: strike-and-block and stats tunables, all in one place
+// ---- ENC: the encounter's tunables and the stats', all in one place
 const ENC={
   start:{intim:1,ruth:0,comp:0},// starting stats (intimidation starts at 1: his one mask)
-  gain:{mask:1,killIntim:1,killRuth:1,strikeFirst:.5,spare:-.5,block:.5},// Intimidation +mask +kill; Ruthlessness +kill +strike first, -spare; Composure +block
-  attack:{perPoint:.08,max:.85},// odds a tense line turns into an attack: (temper - intimidation) x perPoint, capped
-  tell:{base:.55,perComp:.04,max:.25},// seconds from the pink tell to the block window; Composure gives an earlier tell
-  win:{base:.22,touch:.06,perComp:.015,max:.12},// the block window (s); wider on touch, and with Composure
-  counterWin:.8,hisWin:1.3,// after a good block: time to counter; after a failed one: time for his strike
-  dmg:{strike:1,perRuth:.25,surprise:2,counter:2,heavy:2},// his strike x (1 + perRuth x Ruthlessness); first strike x surprise; counter x counter; their hit on him: heavy
-  hp:{local:3},flee:{hp:1,temper:6},// they run once at or below flee.hp if their temper is under flee.temper
-  zoom:1.5,typeCps:42};
+  gain:{mask:1,killIntim:1,killRuth:1,strikeFirst:.5,spare:-.5,block:.5,threaten:.25,take:.25},
+  attack:{perPoint:.08,max:.85},// odds a tense line sets off their attack: (temper - intimidation) x perPoint, capped
+  talk:{hazard:.05,angry:2.5,tense:4,hot:.5,early:.55,sched:[.3,2.6]},// besides tense lines, an attack can come at any moment: per second, odds x hazard (x angry, x tense while a tense line is up; hot: flat);
+    // a block with nothing coming keeps his sword up for early s (no second block till it drops); a tense line's attack comes sched s into it
+  swing:{drift:[.25,.95],perComp:.06,wind:.14},// the hand drifting to the knife (random, sometimes an instant; Composure lengthens it), the wind-up with its pink glint
+  win:{base:.24,touch:.06,perComp:.015,max:.12},// then the block window as the blade comes at him (s); wider on touch, and with Composure
+  counterT:.9,disarm:.45,riposte:.08,// after a good block: time to counter; odds it knocks the knife away; after they block his blow, odds per temper point they come straight back
+  guardOdds:{calm:-.25,wary:.1,angry:.15,max:.8},// their block against his blow: TALK.who guard + by mood
+  decks:{// cards, by count: his blow (normal, unawares, counter), theirs on him
+    jory:{miss:2,graze:3,wound:2,fatal:1},sneak:{miss:1,graze:2,wound:3,fatal:2},counter:{miss:0,graze:2,wound:3,fatal:2},them:{miss:2,graze:3,wound:2,fatal:1},
+    perRuthFatal:.5,perCompSafe:.5,maxBonus:2},// Ruthlessness adds fatal cards to his decks; Composure trades their wound and fatal cards for misses
+  hurt:{local:{graze:1,wound:2},joryn:{graze:1,wound:3}},hp:{local:3},
+  flee:{hp:1,temper:6,odds:.5},// at flee.hp or less, if their temper is under flee.temper, they may run
+  threat:{base:.25,perIntim:.12,hurt:.3,disarmed:.25,perTemper:.05,help:.4,lash:.5},// odds a threat works; when it does, odds they turn helpful (else they beg and bargain); when it fails, odds they go for him
+  leaveAtk:{base:.3,perTemper:.04},// odds they go for him as he gets up to leave after a fight
+  typeCps:42};
 const TALK_PAL={k:'#000000',n:'#0b0e26',b:'#1b2050',B:'#2e3a78',t:'#16343c',T:'#3a6e70',p:'#2a1e3e',P:'#5a4a72',s:'#9a8478',S:'#64544e',w:'#b8c0d0',o:'#c8783a',g:'#5a7a4a',r:'#d0507a'};
 
 // ---- stats: earned by actions, saved (bw_stats), never reset on death or a new run. The bot never loads or saves them.
@@ -7311,8 +7331,7 @@ let STATS=null;
 function statsLoad(){const z=()=>({...ENC.start,kills:0,masks:1,taken:[]});STATS=z();if(window.BOTWATCH||window.BOTRUN)return STATS;try{Object.assign(STATS,JSON.parse(localStorage.getItem('bw_stats')||'{}'))}catch(e){}if(/(^|[#&])wipestats\b/.test(location.hash)){STATS=z();statsSave()}return STATS}
 function statsSave(){if(window.BOTWATCH||window.BOTRUN||!STATS)return;try{localStorage.setItem('bw_stats',JSON.stringify(STATS))}catch(e){}}
 function statGain(k,v){if(!STATS)statsLoad();STATS[k]=Math.max(0,Math.round((STATS[k]+v)*100)/100);statsSave()}
-const attackOdds=temper=>clamp((temper-STATS.intim)*ENC.attack.perPoint,0,ENC.attack.max),ruthMul=()=>1+ENC.dmg.perRuth*STATS.ruth,
-  tellLead=()=>ENC.tell.base+Math.min(ENC.tell.max,STATS.comp*ENC.tell.perComp),
+const attackOdds=temper=>clamp((temper-STATS.intim)*ENC.attack.perPoint,0,ENC.attack.max),
   blockWin=()=>ENC.win.base+(document.body.classList.contains('kb')?0:ENC.win.touch)+Math.min(ENC.win.max,STATS.comp*ENC.win.perComp);
 
 // ---- the bitmap font: 5x7 capitals in a 6x8 cell, baked once per colour into a strip, drawn at whole device pixels
@@ -7347,6 +7366,146 @@ const FACES={
     R(12,11,3,1,'S');R(17,11,3,1,'S');R(13,12,1,1,'k');R(18,12,1,1,'k');R(15,13,2,3,'S');R(13,17,6,1,'S');R(12,18,8,3,'S');R(14,17,4,1,'p');R(9,21,14,3,'t');R(10,21,12,1,'T');
     R(3,24,26,8,'P');R(4,24,24,1,'p');R(14,24,1,8,'p');R(2,22,8,5,'B');R(3,22,6,1,'w');R(2,27,8,1,'b');R(5,24,1,1,'b');R(20,27,4,3,'p');R(21,28,2,1,'g')}};
 const FACEC={};function faceCan(k){if(FACEC[k])return FACEC[k];const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');(FACES[k]||FACES.local)((x,y,w,h,p)=>{g.fillStyle=TALK_PAL[p];g.fillRect(x,y,w,h)});return FACEC[k]=c}
+
+// ---- the full-screen portrait: waist up, 80x60 art px. Each art pixel gets a material and a normal, then is lit every frame by the scene's
+// lights (the candles in front and to the left, the hearth behind to the right for the rim, a cold fill), dithered onto the material's ramp.
+const PA=1.5,PW=120,PH=90,PMAT=new Uint8Array(PW*PH),PNX=new Float32Array(PW*PH),PNY=new Float32Array(PW*PH),PNZ=new Float32Array(PW*PH);
+// one small fixed palette for every portrait (NES night: black, navy, dull purples, teal, warm browns, one skin, steel, blood); three tones a material, darkest first
+const PPAL={K:'#000000',n:'#0b0e26',v:'#2a1e3e',V:'#5a4a72',l:'#8a7aa8',t:'#16343c',T:'#3a6e70',e:'#5a9a90',u:'#2e160c',U:'#5e3a22',o:'#8a5a34',
+  s:'#3e2624',S:'#7e5848',z:'#b08a70',g:'#3a4258',G:'#8a92a8',w:'#d8dce8',r:'#4a1424',R:'#a02848',p:'#d0507a',f:'#f0c070',y:'#fff0e0'};
+const PRAMP=[null,'nvV','sSz','Knv','uUo','ngG','tTe','KnU','gGw','KuU','rrR','KKK','gGG','uUo'].map(r=>r&&[...r].map(c=>PPAL[c]));
+// 1 wall, 2 skin, 3 hair, 4 coat, 5 shirt, 6 scarf/goggles, 7 leather, 8 steel, 9 wood, 10 blood, 11 dark (eyes, mouth), 12 whites/teeth, 13 clay/wax
+const PEMIT={14:PPAL.f,15:PPAL.p,16:PPAL.y};// lit from within: 14 flame, 15 the pink glint, 16 its hot core
+const pHexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const PRGB=PRAMP.map(r=>r&&r.map(pHexRGB)),PERGB={};for(const k in PEMIT)PERGB[k]=pHexRGB(PEMIT[k]);
+const PBAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+let PT={s:1,ox:0,oy:0};const ptx=x=>(40+(x-40)*PT.s+PT.ox)*PA,pty=y=>(60+(y-60)*PT.s+PT.oy)*PA;
+function pSet(i,m,nx,ny,nz){PMAT[i]=m;PNX[i]=nx;PNY[i]=ny;PNZ[i]=nz}
+// an ellipsoid (head, body, hand): normals over its dome; f<1 flattens it
+function pEll(cx,cy,rx,ry,m,f){f=f||1;cx=ptx(cx);cy=pty(cy);rx*=PT.s*PA;ry*=PT.s*PA;const x0=Math.max(0,Math.floor(cx-rx)),x1=Math.min(PW-1,Math.ceil(cx+rx)),y0=Math.max(0,Math.floor(cy-ry)),y1=Math.min(PH-1,Math.ceil(cy+ry));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const u=(x+.5-cx)/rx,v=(y+.5-cy)/ry,q=u*u+v*v;if(q>1)continue;const nx=u*f,ny=v*f,nz=Math.sqrt(1-q),l=Math.hypot(nx,ny,nz);pSet(x+y*PW,m,nx/l,ny/l,nz/l)}}
+// a limb: a capsule from a to b (radius r to r2), normals round its axis
+function pLimb(ax,ay,bx,by,r,r2,m){r2=(r2??r)*PT.s*PA;r*=PT.s*PA;ax=ptx(ax);ay=pty(ay);bx=ptx(bx);by=pty(by);const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1,R=Math.max(r,r2);
+  const x0=Math.max(0,Math.floor(Math.min(ax,bx)-R)),x1=Math.min(PW-1,Math.ceil(Math.max(ax,bx)+R)),y0=Math.max(0,Math.floor(Math.min(ay,by)-R)),y1=Math.min(PH-1,Math.ceil(Math.max(ay,by)+R));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=x+.5,py=y+.5;let k=((px-ax)*dx+(py-ay)*dy)/L2;k=k<0?0:k>1?1:k;const ox=px-(ax+dx*k),oy=py-(ay+dy*k),d=Math.hypot(ox,oy),rr=r+(r2-r)*k;if(d>rr)continue;
+    const u=d/rr;pSet(x+y*PW,m,d?ox/d*u:0,d?oy/d*u:0,Math.sqrt(Math.max(0,1-u*u)))}}
+// a flat mark over what's there (keeps its normal): features, blood, seams
+function pDot(x,y,m,w,h){w=w||1;h=h||1;const X0=Math.round(ptx(x)),Y0=Math.round(pty(y)),W2=Math.max(1,Math.round(w*PT.s*PA)),H2=Math.max(1,Math.round(h*PT.s*PA));
+  for(let b=0;b<H2;b++)for(let a=0;a<W2;a++){const X=X0+a,Y=Y0+b;if(X<0||Y<0||X>=PW||Y>=PH)continue;const i=X+Y*PW;if(PMAT[i]<=1){PNX[i]=0;PNY[i]=0;PNZ[i]=1}PMAT[i]=m}}
+function pNrm(x,y,nx,ny,nz){const X=Math.round(ptx(x)),Y=Math.round(pty(y));if(X<0||Y<0||X>=PW||Y>=PH)return;const i=X+Y*PW;PNX[i]=nx;PNY[i]=ny;PNZ[i]=nz}
+// a blade from (x0,y0) along (dx,dy): steel, glinting pink at the point when g
+function pBlade(x0,y0,dx,dy,len,w,g){let X=0,Y=0;for(let i=0;i<=len;i+=.33){const x=x0+dx*i,y=y0+dy*i;for(let q=0;q<w;q+=.66){X=Math.round(ptx(x-dy*q*.7));Y=Math.round(pty(y+dx*q*.7));if(X<0||Y<0||X>=PW||Y>=PH)continue;pSet(X+Y*PW,8,-dy*.35,dx*.35-.35,.87)}}
+  pLimb(x0,y0,x0-dx*3,y0-dy*3,1.1,1,9);if(g){X=Math.round(ptx(x0+dx*len));Y=Math.round(pty(y0+dy*len));for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const xx=X+a,yy=Y+b;if(xx>=0&&yy>=0&&xx<PW&&yy<PH)PMAT[xx+yy*PW]=a||b?15:16}}}
+// the face, by mood, drawn pixel by pixel at full size round the face's centre (bold shapes that read: brows, eyes, nose, mouth)
+function fpx(x,y,m,w,h){w=w||1;h=h||1;const X0=Math.round(ptx(40))+x,Y0=Math.round(pty(21.5))+y;for(let b=0;b<h;b++)for(let a=0;a<w;a++){const X=X0+a,Y=Y0+b;if(X<0||Y<0||X>=PW||Y>=PH)continue;const i=X+Y*PW;if(PMAT[i]<=1){PNX[i]=0;PNY[i]=0;PNZ[i]=1}PMAT[i]=m}}
+function pFace(mood,open,blink){const M=mood||'calm',H=3,D=11,Wt=12,line=(x0,y0,x1,y1,m)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let q=0;q<=n;q++)fpx(Math.round(x0+(x1-x0)*q/n),Math.round(y0+(y1-y0)*q/n),m)};
+  // brows: [inner y, outer y] for each side (left eye is screen-left)
+  const BR={calm:[-6,-6],wary:[-5,-6],angry:[-4,-7],afraid:[-8,-7],pain:[-8,-6],plead:[-9,-7],sly:[-6,-6],dead:[-5,-5]}[M]||[-6,-6];
+  line(-3,BR[0],-8,BR[1],H);line(-3,BR[0]+1,-7,BR[1]+1,H);line(3,BR[0],8,BR[1],H);line(3,BR[0]+1,7,BR[1]+1,H);if(M==='sly'){line(3,-8,8,-7,H);line(3,-7,7,-6,H)}
+  // eyes: sockets in shade, then the eye itself
+  const eye=(cx,side)=>{if(blink&&M!=='dead'){fpx(cx-2,-2,D,5,1);return}
+    if(M==='wary'||M==='angry'||M==='sly'){fpx(cx-2,-2,D,5,1);fpx(cx-2,-1,D,5,1);fpx(cx-side,-2,Wt)}
+    else if(M==='afraid'||M==='plead'){fpx(cx-2,-3,Wt,5,3);fpx(cx-1,M==='plead'?-3:-2,D,2,2)}
+    else if(M==='pain'){line(cx-2,-3,cx+2,-1,D);line(cx-2,-1,cx+2,-1,D)}
+    else if(M==='dead'){fpx(cx-2,-1,D,5,1)}
+    else{fpx(cx-2,-2,D,5,2);fpx(cx-side,-2,Wt)}};
+  eye(-5,1);eye(5,-1);
+  // the nose: its shaded side and nostrils
+  for(let y=1;y<7;y++)fpx(1,y,2);fpx(-2,7,D);fpx(1,7,D);fpx(-1,8,D,3,1);
+  // the mouth
+  const mo=open&&M!=='afraid'&&M!=='plead'&&M!=='dead'?'talk':{calm:'line',wary:'short',angry:'teeth',afraid:'o',pain:'grim',plead:'o',sly:'smirk',dead:'slack'}[M]||'line';
+  if(mo==='line'){fpx(-4,11,D,9,1);fpx(-3,12,2,7,1)}else if(mo==='short'){fpx(-3,11,D,7,1)}
+  else if(mo==='teeth'){fpx(-5,10,D,11,3);fpx(-4,11,Wt,9,1)}else if(mo==='grim'){fpx(-6,10,D,13,3);fpx(-5,11,Wt,11,1);fpx(-6,9,D);fpx(6,9,D)}
+  else if(mo==='o'){fpx(-2,10,D,5,4);fpx(-1,9,D,3,1)}else if(mo==='smirk'){fpx(-4,11,D,7,1);fpx(3,10,D,3,1)}else if(mo==='slack'){fpx(-3,10,D,7,3)}
+  else if(mo==='talk'){fpx(-4,10,D,9,3);fpx(-3,10,Wt,7,1)}
+  // the scar down the left cheek, stubble on the jaw
+  line(-9,1,-7,6,10);for(const[x,y]of[[-9,10],[-7,13],[-3,15],[2,15],[6,13],[8,10],[-5,14],[4,14],[0,16]])fpx(x,y,H)}
+// one frame of the local, standing, waist up. S: {pose, k (0..1 through the pose), mood, talk, blink, disarmed, wounds, glint}
+function pBuild(S){for(let i=0;i<PW*PH;i++){PMAT[i]=1;PNX[i]=0;PNY[i]=0;PNZ[i]=1}PT={s:1,ox:0,oy:0};
+  const ps=S.pose,k=S.k||0;
+  PT={s:1,ox:0,oy:-2};if(ps==='dead')PT={s:1,ox:k*5,oy:-2+k*k*50};else if(ps==='flee')PT={s:1-.2*k,ox:k*62,oy:-2+k*5};else if(ps==='back')PT={s:1-.4*k,ox:-k*3,oy:-2-k*9};
+  const hx=ps==='recoil'?2.5:ps==='hit'?-2:ps==='guard'?-1:0,hy=ps==='hit'?-1:ps==='dead'?k*4:0;
+  // the body: a narrow trunk under sloping shoulders, a ragged coat over a grey shirt
+  pEll(40,58,16.5,22,4,.85);pLimb(23,42,40,37,6.5,6,4);pLimb(40,37,57,42,6,6.5,4);
+  pEll(40,49,4.2,13,5,.6);for(let y=40;y<56;y+=4)pDot(40,y,11);
+  for(let q=0;q<9;q++){pDot(35+q*.6,38+q*2,11);pDot(45-q*.6,38+q*2,11)}// the lapels
+  for(const[x,y,h]of[[30,45,8],[50,44,9],[27,49,5]])pDot(x,y,11,1,h);// folds
+  pDot(46,45,6,4,4);for(const[x,y]of[[46,45],[49,45],[46,48],[49,48]])pDot(x,y,12);// a patch, stitched on
+  // a scrap of armour on the left shoulder, strapped on
+  pEll(24,40,6.8,5,8,.9);pDot(19,41,11,11,1);for(const x of[21,24,27])pDot(x,38,11);pLimb(28,43,34,48,.8,.8,7);
+  // the belt, and the knife's hilt at the right hip while it's sheathed
+  pDot(26,56,7,28,2);pDot(39,56,8,2,2);pDot(26,58,7,28,2);for(let x=30;x<50;x+=6)pDot(x,58,11,1,2);const inHand=/^(grip|wind|swing|recoil|guard)$/.test(ps)&&!S.disarmed;
+  if(!inHand&&!S.disarmed){pLimb(56,51,56,57,1.3,1.3,9);pDot(54.6,53,8,3,1);pEll(56,50.3,1.5,1.3,8)}
+  // the scarf, the neck, the head (pushed by a hit or the recoil): bony, sunken cheeks, a scar, messy hair, goggles pushed up
+  pLimb(44,36,46,44,1.8,1.4,6);pEll(40,35,9.5,3.4,6);
+  PT.ox+=hx;PT.oy+=hy;pLimb(40,28,40,33,4.2,4.6,2);
+  pEll(40,13,10.4,6.6,3);for(const[a,b,c,d]of[[32,13,30,18],[48,13,50,18],[36,8,33,6],[43,7.5,46,5.5],[39,7,38.5,4.6]])pLimb(a,b,c,d,1.6,.7,3);
+  pEll(30.2,21,1.8,2.8,2);pEll(49.8,21,1.8,2.8,2);pEll(40,21.5,9,10.8,2);pEll(40,30.6,5.4,2.6,2,.7);
+  for(let y=24;y<28;y+=.6){pNrm(34.5,y,-.35,.6,.72);pNrm(35.3,y,-.2,.55,.8);pNrm(45.5,y,.35,.6,.72);pNrm(44.7,y,.2,.55,.8)}// hollow cheeks
+  for(let x=33;x<36.5;x+=.6)pNrm(x,20.5,-.6,-.45,.66);// a cheekbone the candle catches
+    pDot(31,12.2,7,18,1.5);pEll(35.6,12,2.5,2,6);pEll(44.4,12,2.5,2,6);pDot(35.6,11.5,12);pDot(44.4,11.5,12);
+  pFace(S.mood,S.talk,S.blink);
+  for(const w of S.wounds||[])if(w.f){pEll(w.x,w.y,w.s,w.s*.8,10,.7);for(let q=0;q<w.s;q++)pDot(w.x-1+q*1.5,w.y+w.s*.6,10,1,1+((q*7+w.x)%3))}
+  PT.ox-=hx;PT.oy-=hy;
+  for(const w of S.wounds||[])if(!w.f){pEll(w.x,w.y,w.s,w.s*.8,10,.7);for(let q=0;q<w.s;q++)pDot(w.x-1+q*1.5,w.y+w.s*.6,10,1,2+((q*5+w.y)%4))}
+  // the upper arms: standing, arms hanging at the sides, the right hand never far from the knife
+  const shL=[24,42],shR=[56,42];let eL=[20,53],hL=[21,62],eR=[60,53],hR=[60,62],kn=null,open=false;
+  if(ps==='drift'){const q=Math.min(1,k);hR=[60-3*q,62-9.5*q];eR=[60+2*q,53]}
+  else if(ps==='grip'){hR=[57,52.5];eR=[62,54]}
+  else if(ps==='wind'){const q=Math.min(1,k);eR=[62+5*q,54-22*q];hR=[57+7*q,52-36*q];kn={dx:-.45,dy:-.9,len:9,w:1.5,g:1}}
+  else if(ps==='swing'){const q=Math.min(1,k);eR=[67-4*q,32+4*q];hR=[64-22*q,16+20*q];kn={dx:-.72,dy:.7,len:9+15*q,w:1.5+1.5*q,g:1,big:q}}
+  else if(ps==='recoil'){eR=[70,38];hR=[76,27];kn={dx:.4,dy:-.9,len:9,w:1.5}}
+  else if(ps==='guard'){eR=[65,44];hR=[58,29];kn={dx:-.97,dy:-.2,len:22,w:1.5}}
+  else if(ps==='hurt'){eR=[60,54];hR=[50,49]}
+  else if(ps==='beg'){eL=[22,52];hL=[31,36];eR=[58,52];hR=[49,36];open=true}
+  const big=kn&&kn.big?kn.big:0;
+  pLimb(shL[0],shL[1],eL[0],eL[1],4.2,3.6,4);pLimb(shR[0],shR[1],eR[0],eR[1],4.2,3.6,4);
+  // forearms and hands, the knife when it's out
+  pLimb(eL[0],eL[1],hL[0],hL[1],3.4,2.8,4);pLimb(eR[0],eR[1],hR[0],hR[1],3.4+big*3.5,2.8+big*3.5,4);
+  if(kn&&!S.disarmed)pBlade(hR[0],hR[1],kn.dx,kn.dy,kn.len,kn.w,kn.g&&S.glint);
+  for(const h of[hL,hR]){const b=h===hR?big:0;if(open){pEll(h[0],h[1],2.8,3.2,2,.6);for(let q=0;q<4;q++)pDot(h[0]-2+q*1.3,h[1]-4.6,2,1,2)}else{pEll(h[0],h[1],2.8+b*4,2.4+b*4,2);pDot(h[0]-1.6-b*2,h[1]-.4,11,.6,1);pDot(h[0]-.4,h[1]-.4,11,.6,1)}}}
+// light it: L = {ci candle, hi hearth, flash}; returns the 80x60 canvas
+const PCAN=document.createElement('canvas');PCAN.width=PW;PCAN.height=PH;const PCX=PCAN.getContext('2d'),PIMG=PCX.createImageData(PW,PH);
+// the wall behind them: the room's own nearest wall (PWALL, set by pWallFor when the talk starts): its stone texture, and a window or fireplace on that stretch
+// (x, w in portrait px; null when there is none). Without a room (the studio) the plain blocks below stand in.
+let PWALL=null;
+function pWallPix(x,y,L,f,chk,out){const W_=PWALL,s=1.5;let c=null,e=0;
+  if(W_.hearth){const h=W_.hearth,dx=x-h.x;if(Math.abs(dx)<h.w/2&&y>PH*.38){const inn=Math.abs(dx)<h.w/2-5&&y>PH*.44;if(inn){const fz=(y-PH*.44)/(PH*.56),fl=(Math.sin(x*.7+L.t*9)+Math.sin(x*.31-L.t*5))*.5;
+      const k=fz*1.4+fl*.25*fz;c=k>1.05?PERGB[16]:k>.75?PERGB[14]:k>.5?PRGB[10][2]:k>.3?PRGB[10][0]:[0,0,0];if(k>.3&&k<.5&&chk)c=PRGB[10][1];out[0]=c[0];out[1]=c[1];out[2]=c[2];return}
+    e=.35}}
+  if(W_.win){const w=W_.win,dx=x-w.x;if(Math.abs(dx)<w.w/2&&y>w.y0&&y<w.y1){const lx=(dx+w.w/2)%9,ly=(y-w.y0)%11,lead=lx<1||ly<1||Math.abs(dx)>w.w/2-2;const g=lead?[6,8,16]:w.cl;const k=lead?1:.55+.25*((x+y)%5===0?1:0)*(chk?1:0);out[0]=g[0]*k;out[1]=g[1]*k;out[2]=g[2]*k;return}}
+  const tx=(((x/s+W_.ox)|0)%64+64)%64,ty=((y/s)|0)%64,o=(tx+ty*64)*4,T=W_.tex;let r=T[o],g=T[o+1],b=T[o+2];
+  // lit like the game's walls: warm by the flame, cold in the dark; then stepped to three levels with a checker between (the portraits' dither)
+  const lv=Math.min(2.2,.55+f*.9+e*1.5),st=Math.floor(lv*2+(chk?.5:0))/2;out[0]=Math.min(255,r*st*(1+.35*Math.min(1,f+e)));out[1]=Math.min(255,g*st*(1+.1*Math.min(1,f+e)));out[2]=Math.min(255,b*st*(1-.15*Math.min(1,f+e)))}
+const PWO=[0,0,0];
+function pShade(L){const d=PIMG.data,hl=[.72,-.3,-.62],fl=[-.55,-.45,.7],fn=Math.hypot(fl[0],fl[1],fl[2]),cx=13*PA,cy=44*PA,cz=15*PA,dd=900*PA*PA,lv=pShade.lv||(pShade.lv=new Uint8Array(PW*PH));
+  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const i=x+y*PW,m=PMAT[i],o=i*4;d[o+3]=255;
+    if(m>=14){const c=PERGB[m];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];continue}
+    const nx=PNX[i],ny=PNY[i],nz=PNZ[i];let lx=cx-x,ly=cy-y,lz=cz;const ld=Math.hypot(lx,ly,lz);lx/=ld;ly/=ld;lz/=ld;
+    const att=L.ci/(1+ld*ld/dd);let key=Math.max(0,nx*lx+ny*ly+nz*lz)*att,rim=Math.max(0,nx*hl[0]+ny*hl[1]+nz*hl[2])*L.hi;const cold=(m===1?.05:.16)+.14*Math.max(0,(nx*fl[0]+ny*fl[1]+nz*fl[2])/fn);
+    let mortar=false;if(m===1){// the wall: blocks of stone, lit by the candle by distance and the hearth's glow from the right; dark joints
+      key=att*.5;rim=L.hi*.36*Math.pow(Math.max(0,(x/PW-.55)/.45),1.4);const row=(y/9)|0,jx=(x+(row%2)*11)%22;mortar=y%9===8||jx===0;if(y%9===0||jx===1){key*=1.25}}
+    const v=key*1.1+rim*.8+cold,f=Math.max(0,Math.min(2,v*2.3-.15)),b=Math.floor(f),fr=f-b,chk=(x+y)&1;
+    let q=fr>.6?b+1:fr>.4?b+chk:b;q=q>2?2:q;if(mortar)q=0;lv[i]=q;
+    if(m===1&&PWALL&&PWALL.tex){pWallPix(x,y,L,f,chk,PWO);d[o]=PWO[0];d[o+1]=PWO[1];d[o+2]=PWO[2];continue}
+    const c=m>1&&f<.1?PRGB[11][0]:PRGB[m][q];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];
+    if(m!==1&&rim>.42&&nz<.62&&L.hi>.6){d[o]=PERGB[14][0]*.82;d[o+1]=PERGB[14][1]*.62;d[o+2]=PERGB[14][2]*.4}// the hearth's rim on the edges that face it
+    if(L.flash>0&&m!==1){const w=PPAL.w;d[o]+=(232-d[o])*L.flash;d[o+1]+=(228-d[o+1])*L.flash;d[o+2]+=(236-d[o+2])*L.flash}}
+  // outlines: black round the figure against the wall, the darkest tone where two parts meet (not round the features)
+  const soft=(a,b)=>a===b||a>=10&&a<=12&&b===2||b>=10&&b<=12&&a===2||a>=14||b>=14;
+  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const i=x+y*PW,m=PMAT[i];if(m<=1||m>=14)continue;const o=i*4;
+    const nb=[x>0?PMAT[i-1]:1,x<PW-1?PMAT[i+1]:1,y>0?PMAT[i-PW]:1,y<PH-1?PMAT[i+PW]:1];
+    if(nb.some(q=>q===1)){d[o]=d[o+1]=d[o+2]=0;continue}
+    const r2=nb[1],dn=nb[3];if((r2>1&&!soft(m,r2)&&m>r2)||(dn>1&&!soft(m,dn)&&m>dn)){const c=PRGB[m][0];d[o]=c[0]*.6;d[o+1]=c[1]*.6;d[o+2]=c[2]*.6}}
+  PCX.putImageData(PIMG,0,0);return PCAN}
+// his sword, first person, over the portrait: raised to block, or a blow swept across at them (k 0..1)
+function pSword(g,mode,k,ci){const seg=(x0,y0,x1,y1,w,cols)=>{x0*=PA;y0*=PA;x1*=PA;y1*=PA;w=Math.round(w*PA);const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2),dx=(x1-x0)/n,dy=(y1-y0)/n,l=Math.hypot(dx,dy),px=-dy/l,py=dx/l;
+    for(let i=0;i<=n;i++)for(let q=0;q<w;q++){g.fillStyle=cols[Math.min(cols.length-1,q)];g.fillRect(Math.round(x0+dx*i+px*(q-w/2)),Math.round(y0+dy*i+py*(q-w/2)),1,1)}};
+  const steel=[PPAL.w,PPAL.G,PPAL.G,PPAL.g,PPAL.K];
+  if(mode==='guard'){const r=Math.min(1,k);seg(82,62-r*4,18,46-r*6,3,steel);seg(78,58-r*4,80,66,4,[PPAL.U,PPAL.u,PPAL.K]);seg(76,55-r*4,84,62-r*4,2,[PPAL.o,PPAL.u])}
+  else{const a=-2.1-1.5*k,hx=86-48*k,hy=72-6*k,len=58,tx=hx+Math.cos(a)*len,ty=hy+Math.sin(a)*len;
+    g.fillStyle=PPAL.l;for(let q=1;q<6;q++){const b=a+q*.12,L2=len-q;g.fillRect(Math.round((hx+Math.cos(b)*L2)*PA),Math.round((hy+Math.sin(b)*L2)*PA),2,2)}
+    seg(hx,hy,tx,ty,3,steel);seg(hx,hy,hx-Math.cos(a)*6,hy-Math.sin(a)*6,3,[PPAL.U,PPAL.u,PPAL.K])}}
 
 // ---- the pub's figures: art drawn at one art px per pixel, then lit like every prop (gProp: propTone at foot and top, cold cast, rim light)
 const PUBC={};function pubArt(key,w,h,flip,paint){const c=PUBC[key]||(PUBC[key]=document.createElement('canvas'));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.clearRect(0,0,w,h);
@@ -7440,38 +7599,126 @@ function pubInit(o){const[jx,jy]=PUBSPOT.chair;P.x=jx+.5;P.y=jy+.5;P.vx=P.vy=0;P
   camX=P.x;camY=P.y;document.body.classList.add('pub');resize();pubCanvas()}
 function pubLeave(){/* hand off into today's start: the approach, up to the castle doors */const hp=PUB?PUB.hpOut??P.hp:null;PUB=null;PUBM=false;document.body.classList.remove('pub');window.PUBFORCE=0;
   window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=false;window.L1FORCE=1;window.APFORCE=1;MODE='flame';start(true);if(hp!=null)P.hp=clamp(hp,1,P.max);resize();pubDraw()}
-function pubSay(lines,next){PUB.st='talk';PUB.lines=lines;PUB.line=0;PUB.tp=0;PUB.next=next;PUB.T=0;PUB.atk=0}
+function pubSay(lines,next){PUB.st='talk';PUB.lines=lines;PUB.line=0;PUB.tp=0;PUB.next=next;PUB.T=0;PUB.lineN=(PUB.lineN||0)+1}
 function pubLine(){return PUB.lines&&PUB.lines[PUB.line]}
-function pubAdvance(){const L=pubLine();if(!L)return;const full=L.text.length;if(PUB.tp<full){PUB.tp=full;return}if(PUB.atk)return;PUB.line++;PUB.tp=0;PUB.T=0;if(PUB.line>=PUB.lines.length){const n=PUB.next;PUB.lines=null;n&&n()}}
+function pubAdvance(){const L=pubLine();if(!L)return;if(PUB.tp<L.text.length){PUB.tp=L.text.length;return}PUB.line++;PUB.tp=0;PUB.T=0;PUB.lineN=(PUB.lineN||0)+1;if(PUB.line>=PUB.lines.length){const n=PUB.next;PUB.lines=null;n&&n()}}
 function pubSfx(k){try{if(AC&&!muted)sfx(k)}catch(e){}}
 function pubBlip(){try{if(AC&&!muted)tone(190+Math.random()*30,.022,'square',.035)}catch(e){}}
-// ---- the encounter: their attack (a pink tell, a ring closing on Joryn, a split-second window to block), a counter, his strike; until one falls or they run
-function fightStart(first){const F=PUB.fight={ph:'open',T:0,first};PUB.st='fight';PUB.zoom=ENC.zoom;resize();const L=PUB.local;L.flip=false;
-  if(first==='joryn'){statGain('ruth',ENC.gain.strikeFirst);jStrike(ENC.dmg.surprise)}else{F.ph='pause';F.T=-.15}}
-function fightPh(ph){const F=PUB.fight;F.ph=ph;F.T=0;if(ph==='tell'){F.lead=tellLead();F.win=blockWin();PUB.local.pose='windup';pubSfx('tink')}}
-function lHit(d){const L=PUB.local;L.hp-=d;L.flash=.25;PUB.shake=.25;pubSfx('slash');if(L.hp<=0){fightEnd('kill');return true}
-  if(L.hp<=ENC.flee.hp&&pubTemper()<ENC.flee.temper){fightEnd('run');return true}return false}
-function jStrike(mul){PUB.pose='strike';PUB.poseT=.3;if(!lHit(ENC.dmg.strike*mul*ruthMul())){PUB.fight.ph='pause';PUB.fight.T=0}}
-function fightInput(kind){const F=PUB.fight;if(!F)return;
-  if(F.ph==='tell'){blockFail('flinch');return}// pressing before the window opens fails: no mashing
-  if(F.ph==='win'){statGain('comp',ENC.gain.block);PUB.pose='guard';PUB.poseT=.45;PUB.local.pose='stand';PUB.local.flash=.12;PUB.shake=.15;pubSfx('clang');for(let q=0;q<10;q++)parts.push({x:P.x-1,y:P.y,vx:rnd(-3,3),vy:rnd(-3,1),life:rnd(.2,.4),c:'#e8d8b0',s:.06});fightPh('counter');return}
-  if(F.ph==='counter'){PUB.pose='strike';PUB.poseT=.3;if(lHit(ENC.dmg.strike*ENC.dmg.counter*ruthMul()))return;PUB.local.pose='kneel';fightPh('mercy');return}// disarmed, at his mercy
-  if(F.ph==='his'){jStrike(1);return}
-  if(F.ph==='mercy'){if(kind==='strike'){PUB.pose='strike';PUB.poseT=.3;PUB.local.hp=0;PUB.local.flash=.25;pubSfx('slash');fightEnd('kill')}else fightEnd('spare')}}
-function blockFail(why){const F=PUB.fight;PUB.local.pose='strike';PUB.local.poseT=.35;PUB.flash=.3;PUB.shake=.5;P.hp=Math.max(0,P.hp-ENC.dmg.heavy);pubSfx('hurt');F.why=why;
-  if(P.hp<=0){fightEnd('lose');return}fightPh('his')}
-function pubTemper(){return PUB.hot?10:TALK.who.local.temper}
-function fightEnd(kind){const L=PUB.local;PUB.fight=null;PUB.zoom=1;resize();PUB.st='after';
-  if(kind==='kill'){L.alive=false;L.pose='dead';statGain('ruth',ENC.gain.killRuth);statGain('intim',ENC.gain.killIntim);statGain('kills',1);pubSfx('thud');pubSay(TALK.after.kill,pubEnd);return}
-  if(kind==='spare'){statGain('ruth',ENC.gain.spare);L.pose='stand';pubSay(TALK.after.spare,pubEnd);L.wp=[[L.x,15.6],[23,15.6],PUBSPOT.door];L.leaving=1;return}
-  if(kind==='run'){L.pose='stand';L.wp=[[L.x,15.6],[23,15.6],PUBSPOT.door];L.leaving=1;pubSay(TALK.after.run,pubEnd);return}
-  if(kind==='lose'){PUB.st='lose';PUB.T=0;PUB.fadeTo=1;PUB.hpOut=1;STATS.taken=(STATS.taken||[]).concat([{what:TALK.taken,by:'local',at:'pub',t:Date.now()}]);statsSave()}}
+function pubTemper(){return PUB.hot?10:TALK.who.local.temper+(PUB.anger||0)}
+// ===== the conversation: once it starts the screen is theirs, waist up, lit by the candle; at any moment the hand may go for the knife.
+// Phases (PUB.ph): talk, choose (after an exchange), tell (the hand drifting to the knife), wind (the pink glint), swing (block now), parry, counter,
+// jswing (his blow), blocked (they caught it), cards (the draw that decides a blow), outcome, dying, flee, back (backing off), lose
+// the wall behind whoever he talks to: the nearest wall to them in the room, and what stands on that stretch (a window, a fireplace), placed by its offset along the wall
+function pWallFor(sx,sy){if(!WALLT)buildWallTex();const tex=WALLT.getContext('2d').getImageData(0,0,64,64).data,isW=k=>solid[k]===1||solid[k]===6;let best=null;
+  for(let j=Math.floor(sy)-9;j<=Math.floor(sy)+9;j++)for(let i=Math.floor(sx)-9;i<=Math.floor(sx)+9;i++){if(i<0||j<0||i>=W||j>=H||!isW(i+j*W))continue;const d=Math.hypot(i+.5-sx,j+.5-sy);if(!best||d<best.d)best={i,j,d}}
+  const R={tex,ox:0,win:null,hearth:null};if(!best)return R;const dx=best.i+.5-sx,dy=best.j+.5-sy,side=Math.abs(dy)>=Math.abs(dx)?(dy<0?0:2):(dx<0?3:1);// 0 north 1 east 2 south 3 west
+  const along=(x,y)=>side===0?x-sx:side===2?sx-x:side===3?sy-y:y-sy,PX=70;// portrait px per tile, left to right as he sees it
+  R.ox=Math.round(((side%2?sy:sx)*16)%64);
+  const onWall=(x,y)=>side%2?Math.abs(x-(best.i+.5))<1.6:Math.abs(y-(best.j+.5))<1.6;
+  for(const h of hearths)if(onWall(h.x,h.y)){const a=along(h.x,h.y)*PX;if(Math.abs(a)<PW*.75){R.hearth={x:PW/2+a,w:(h.w||2)*PX*.55};break}}
+  for(const q of decor)if(q.kind==='window'&&onWall(q.x,q.y)){const a=along(q.x,q.y)*PX;if(Math.abs(a)<PW*.75){R.win={x:PW/2+a,w:Math.min(54,(q.w||2)*10),y0:4,y1:PH*.55,cl:(q.cl||[44,72,52]).map(v=>v*.7)};break}}
+  return R}
+function pEnter(){const U=PUB;PWALL=pWallFor(U.local.x,U.local.y);U.st='port';U.view='port';U.fade=1;U.fadeTo=0;U.mood='calm';U.emood=null;U.moodT=0;U.lastMood='calm';U.jMood='calm';U.lp='rest';U.lpk=0;U.guardT=0;U.wounds=[];U.disarmed=false;U.fought=false;
+  U.cards=null;U.sparks=[];U.blinkT=2.5;U.sched=0;U.anger=0;U.mainAt=0;U.jflash=0;U.pflash=0;U.rolledN=-1;U.threatDone=0;U.begging=0;U.opts=null;U.sel=0;
+  pSay(TALK.pub.map((l,i)=>({...l,mi:i})),pPortEnd)}
+function pSay(lines,next){const U=PUB;U.ph='talk';U.pt=0;U.lines=lines;U.line=0;U.tp=0;U.next=next;U.T=0;U.lineN=(U.lineN||0)+1}
+function pPh(ph){PUB.ph=ph;PUB.pt=0}
+function pCanAtk(){const U=PUB,L=U.local;return U.view==='port'&&L.alive&&!U.disarmed&&!U.begging}
+function pMood(){const U=PUB,L=U.local;if(!L.alive)return'dead';if(U.moodT>0&&U.emood)return U.emood;const ln=pubLine();if(ln&&ln.who==='local'&&ln.mood)return ln.mood;
+  return U.disarmed?'afraid':L.hp<ENC.hp.local?'pain':U.lastMood||'calm'}
+function pRest(){const U=PUB;return U.begging?'beg':U.local.hp<ENC.hp.local&&!U.disarmed?'hurt':'rest'}
+function pAttack(lead){const U=PUB;U.lead=lead??rnd(ENC.swing.drift[0],ENC.swing.drift[1])*(1+STATS.comp*ENC.swing.perComp);U.sched=0;pPh('tell')}
+function pSparks(x,y,n){for(let q=0;q<n;q++)PUB.sparks.push({x,y,vx:rnd(-40,40),vy:rnd(-50,10),life:rnd(.15,.4),c:Math.random()<.5?'#fff0e0':'#d0507a'})}
+function pParry(){const U=PUB;statGain('comp',ENC.gain.block);pubSfx('clang');U.fought=true;U.shake=.2;pSparks(48,30,14);
+  if(Math.random()<ENC.disarm){U.disarmed=true;U.emood='afraid';pubSfx('tink')}else U.emood='angry';U.moodT=1.4;pPh('parry')}
+function pJSwing(deck,sure){const U=PUB;U.jdeck=deck;U.jsure=sure;U.fought=true;U.guardT=0;pubSfx('slash');pPh('jswing')}
+function pGuardOdds(){const m=pMood();return clamp(TALK.who.local.guard+(ENC.guardOdds[m]||0),0,ENC.guardOdds.max)}
+function pJResolve(){const U=PUB;if(!U.jsure&&!U.disarmed&&!U.begging&&Math.random()<pGuardOdds()){pubSfx('clang');pSparks(40,27,12);U.emood='angry';U.moodT=1.2;U.shake=.15;pPh('blocked');return}pCards(U.jdeck)}
+function pDeck(kind){const D=ENC.decks,b={...D[kind]};
+  if(kind==='them'){const s=Math.min(D.maxBonus,Math.floor(STATS.comp*D.perCompSafe));for(let q=0;q<s;q++){if(b.fatal>0){b.fatal--;b.miss++}else if(b.wound>1){b.wound--;b.miss++}}}
+  else b.fatal+=Math.min(D.maxBonus,Math.floor(STATS.ruth*D.perRuthFatal));
+  const out=[];for(const k of['miss','graze','wound','fatal'])for(let q=0;q<b[k];q++)out.push(k);return out}
+function pCards(kind){const U=PUB,deck=pDeck(kind);let pick=(Math.random()*deck.length)|0;if(window.PUBCARD&&deck.includes(window.PUBCARD))pick=deck.indexOf(window.PUBCARD);
+  U.cards={deck,pick,T:0,fast:0,at:kind==='them'?'joryn':'local'};pubSfx('tick');pPh('cards')}
+function pOutcome(){const U=PUB,C=U.cards,res=C.deck[C.pick],L=U.local;U.res=res;pPh('outcome');
+  if(C.at==='local'){if(res==='miss'){U.emood='angry';U.moodT=1.5;pubSfx('tink');U.lastHit=null}
+    else{L.hp=res==='fatal'?0:L.hp-ENC.hurt.local[res];U.pflash=1;U.shake=.3;pubSfx(res==='fatal'?'thud':'slash');U.lastHit='local';U.lp='hit';
+      if(res!=='fatal')U.wounds.push(res==='graze'&&Math.random()<.5?{x:rnd(34,44),y:rnd(18,22),s:1.1,f:1}:{x:rnd(34,47),y:rnd(38,46),s:res==='wound'?2.6:1.4});U.emood='pain';U.moodT=2}}
+  else{if(res==='miss'){pubSfx('tink');U.lastHit=null}else{P.hp=Math.max(0,P.hp-(res==='fatal'?99:ENC.hurt.joryn[res]));U.jflash=1;U.shake=.5;pubSfx('hurt');U.lastHit='joryn'}}}
+function pAfterOutcome(){const U=PUB,L=U.local;U.cards=null;if(L.hp<=0){L.alive=false;pPh('dying');return}if(P.hp<=0){U.fadeTo=1;pPh('lose');return}
+  if(L.hp<=ENC.flee.hp&&pubTemper()<ENC.flee.temper&&Math.random()<ENC.flee.odds){pPh('flee');return}pAfter()}
+// after an exchange: back to talk, with a choice
+function pAfter(calm){const U=PUB,L=U.local;U.lines=null;if(!calm)U.anger=(U.anger||0)+1;const up=L.hp<ENC.hp.local||U.disarmed||U.lastHit==='local';
+  U.opts=[['talk',TALK.ui.talk]];if(up&&!U.threatDone)U.opts.push(['threaten',TALK.ui.threaten]);U.opts.push(['leave',TALK.ui.leave]);U.sel=0;pPh('choose')}
+function pChoose(i){const U=PUB,L=U.local,o=U.opts&&U.opts[i];if(!o)return;U.opts=null;const k=o[0];
+  if(k==='talk'){const st=U.disarmed?'disarmed':L.hp<ENC.hp.local?'hurt':P.hp<P.max/2?'joryn':'ok';pSay(TALK.resume[st].concat(TALK.pub.slice(U.mainAt).map((l,j)=>({...l,mi:U.mainAt+j}))),pPortEnd)}
+  else if(k==='threaten'){U.jMood='hard';pSay(TALK.threaten.say,pThreat)}
+  else if(k==='leave')pSay(TALK.leave,()=>{if(U.fought&&pCanAtk()&&Math.random()<ENC.leaveAtk.base+pubTemper()*ENC.leaveAtk.perTemper)pAttack();else pPortEnd()});
+  else if(k==='take'){STATS.got=(STATS.got||[]).concat([{what:TALK.offer,from:'local',at:'pub',t:Date.now()}]);statGain('ruth',ENC.gain.take);pSay(TALK.take,()=>pPh('back'))}
+  else if(k==='spare'){statGain('ruth',ENC.gain.spare);pSay(TALK.spare,()=>pPh('back'))}}
+function pThreat(){const U=PUB,L=U.local,T=ENC.threat,hurt=L.hp<ENC.hp.local,p=T.base+STATS.intim*T.perIntim+(hurt?T.hurt:0)+(U.disarmed?T.disarmed:0)-pubTemper()*T.perTemper;U.threatDone=1;
+  if(Math.random()<p){statGain('intim',ENC.gain.threaten);if(Math.random()<T.help)pSay(TALK.threaten.help,()=>pAfter(true));
+    else{U.begging=1;pSay(TALK.threaten.beg,()=>{U.opts=[['take',TALK.ui.take],['spare',TALK.ui.spare]];U.sel=0;pPh('choose')})}}
+  else{U.anger=(U.anger||0)+2;pSay(TALK.threaten.defy,()=>{if(pCanAtk()&&Math.random()<T.lash)pAttack(.3);else pAfter()})}}
+function pPortEnd(){const U=PUB;U.view='room';U.fade=1;U.fadeTo=0;U.lines=null;pubEnd()}
+function pToRoom(kind){const U=PUB,L=U.local;U.view='room';U.fade=1;U.fadeTo=0;U.lines=null;U.st='after';
+  if(kind==='kill'){L.alive=false;L.pose='dead';statGain('ruth',ENC.gain.killRuth);statGain('intim',ENC.gain.killIntim);statGain('kills',1);pubSay(TALK.after.kill,pubEnd)}
+  else if(kind==='run'){L.pose='stand';L.wp=[[L.x,15.6],[23,15.6],PUBSPOT.door];L.leaving=1;pubSay(TALK.after.run,pubEnd)}
+  else if(kind==='back'){L.pose='stand';L.wp=[[L.x,15.6],[23,15.6],PUBSPOT.door];L.leaving=1;pubEnd()}
+  else if(kind==='lose'){U.st='lose';U.T=0;U.fade=1;U.fadeTo=1;U.hpOut=1;STATS.taken=(STATS.taken||[]).concat([{what:TALK.taken,by:'local',at:'pub',t:Date.now()}]);statsSave()}}
 function pubEnd(){PUB.st='end';PUB.T=0;const L=PUB.local;if(L.alive&&!L.leaving&&!L.gone){L.wp=[[15.2,13.9],[13.5,13.6],PUBSPOT.counter];L.back=1}}
-function pubAct(kind){if(!PUB)return;if(PUB.st==='talk'||PUB.st==='after'){const L=PUB.local;if(kind==='strike'&&L.alive&&!L.gone&&!L.leaving&&Math.hypot(L.x-P.x,L.y-P.y)<3.5){fightStart('joryn');return}if(PUB.st==='talk'||PUB.lines)pubAdvance();return}
-  if(PUB.st==='fight')fightInput(kind)}
+// input: 'any' (advance), 'enter', 'strike', 'block', 'up', 'down', 'c0'..'c2' (a choice)
+function pAct(kind){const U=PUB,ph=U.ph,L=U.local;
+  if(kind==='block'){if(U.guardT>0||!L.alive)return;U.guardT=ENC.talk.early;if(ph==='swing'){pParry();return}if(ph==='talk'||ph==='choose'){U.emood='wary';U.moodT=1.6}return}// guarding at nothing: they notice
+  if(kind==='strike'){if(!L.alive)return;
+    if(ph==='talk'||ph==='choose'){const sneak=!U.fought&&/^(calm|sly)$/.test(pMood());if(!U.fought)statGain('ruth',ENC.gain.strikeFirst);pJSwing(sneak?'sneak':'jory',U.begging);return}
+    if(ph==='tell'||ph==='wind'){pJSwing('jory',true);return}// he sees the hand go and gets there first: no time for them to block
+    if(ph==='counter'){pJSwing('counter',true);return}return}
+  if(ph==='choose'){const n=U.opts.length;if(kind==='up')U.sel=(U.sel+n-1)%n;else if(kind==='down')U.sel=(U.sel+1)%n;else if(kind==='enter')pChoose(U.sel);else if(/^c\d$/.test(kind))pChoose(+kind[1]);return}
+  if(ph==='talk')pubAdvance();else if(ph==='cards')U.cards.fast=1}
+function pubAct(kind){if(!PUB)return;if(PUB.st==='port'){pAct(kind);return}if((PUB.st==='talk'||PUB.st==='after')&&kind!=='strike'&&kind!=='block')pubAdvance()}
+function pTick(dt){const U=PUB;U.pt+=dt;U.guardT=Math.max(0,U.guardT-dt);U.moodT=Math.max(0,U.moodT-dt);U.jflash=Math.max(0,U.jflash-dt*2.5);U.pflash=Math.max(0,U.pflash-dt*3);
+  U.blinkT-=dt;if(U.blinkT<-.13)U.blinkT=rnd(2,5);for(const s of U.sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=90*dt;s.life-=dt}U.sparks=U.sparks.filter(s=>s.life>0);
+  const ph=U.ph,can=pCanAtk();
+  if(ph==='talk'||ph==='choose'){if(U.lp!=='hit'||U.pt>.4){U.lp=pRest();U.lpk=0}
+    const ln=pubLine();if(U.lines&&U.rolledN!==U.lineN){U.rolledN=U.lineN;if(ln){if(ln.mi!=null)U.mainAt=ln.mi+1;if(ln.who==='local'&&ln.mood)U.lastMood=ln.mood;if(ln.who==='joryn')U.jMood=ln.mood||'calm';
+      if(ln.tense&&ln.who!=='joryn'&&can&&Math.random()<(U.hot?1:attackOdds(pubTemper())))U.sched=rnd(ENC.talk.sched[0],ENC.talk.sched[1])}}
+    if(U.sched>0&&can){U.sched-=dt;if(U.sched<=0){pAttack();return}}
+    if(can){let r=U.hot?ENC.talk.hot:attackOdds(pubTemper())*ENC.talk.hazard;if(pMood()==='angry')r*=ENC.talk.angry;if(ln&&ln.tense)r*=ENC.talk.tense;if(Math.random()<r*dt)pAttack()}}
+  else if(ph==='tell'){U.lp='drift';U.lpk=Math.min(1,U.pt/U.lead);if(U.pt>=U.lead){pubSfx('tink');pPh('wind')}}
+  else if(ph==='wind'){U.lp='wind';U.lpk=Math.min(1,U.pt/ENC.swing.wind);if(U.pt>=ENC.swing.wind){U.win=blockWin();pPh('swing')}}
+  else if(ph==='swing'){U.lp='swing';U.lpk=Math.min(1,U.pt/U.win);if(U.pt>=U.win){U.fought=true;pubSfx('slash');pCards('them')}}
+  else if(ph==='parry'){U.lp='recoil';if(U.pt>=.35)pPh('counter')}
+  else if(ph==='counter'){U.lp='recoil';if(U.pt>=ENC.counterT)pAfter()}
+  else if(ph==='jswing'){if(U.pt>=.22)pJResolve()}
+  else if(ph==='blocked'){U.lp='guard';if(U.pt>=.45){if(pCanAtk()&&Math.random()<ENC.riposte*pubTemper())pAttack(.25);else pAfter()}}
+  else if(ph==='cards'){const C=U.cards;C.T+=dt*(C.fast?2.5:1);if(C.T>=2.05)pOutcome()}
+  else if(ph==='outcome'){if(U.pt>=.6)pAfterOutcome()}
+  else if(ph==='dying'){U.lp='dead';U.lpk=Math.min(1,U.pt/1.1);if(U.pt>=1.6)pToRoom('kill')}
+  else if(ph==='flee'){U.lp='flee';U.lpk=Math.min(1,U.pt/.8);if(U.pt>=1.1)pToRoom('run')}
+  else if(ph==='back'){U.lp='back';U.lpk=Math.min(1,U.pt);if(U.pt>=1.2)pToRoom('back')}
+  else if(ph==='lose'){if(U.pt>=.6)pToRoom('lose')}}
+// Joryn's small portrait in the box, by mood, lit like the big one: the hearth's rim down his right side, the candle's flicker
+const JFC={};function jFace(mood){if(JFC[mood])return JFC[mood];const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(faceCan('joryn'),0,0);const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  if(mood==='hard'){R(11,9,4,1,'#000');R(17,9,4,1,'#000');R(12,13,8,1,TALK_PAL.k)}
+  if(mood==='hurt'){R(12,10,3,1,TALK_PAL.S);R(17,10,3,1,TALK_PAL.S);R(13,17,6,1,'#7a6e62');R(20,7,1,5,'#7a2038');R(19,12,1,2,'#7a2038')}
+  const d=g.getImageData(0,0,32,32).data,bg=[11,14,38],rim=[];for(let y=0;y<32;y++)for(let x=0;x<31;x++){const i=(x+y*32)*4,j=i+4,isbg=o=>Math.abs(d[o]-bg[0])<3&&Math.abs(d[o+1]-bg[1])<3&&Math.abs(d[o+2]-bg[2])<3;if(!isbg(i)&&isbg(j))rim.push([x,y])}
+  return JFC[mood]={c,rim}}
+function pDrawCards(g,C,cx,cy,cu,P_,ph){const n=C.deck.length,T=C.T,cw=12*cu,chh=16*cu,gap=Math.min(cw+3*cu,Math.round(cw*.9)+cu*2),mid=(n-1)/2,them=C.at==='joryn';
+  const card=(x,y,sx,face,k,raise)=>{const w=Math.max(1,Math.round(cw*sx)),x0=Math.round(x-w/2),y0=Math.round(y-chh/2);g.fillStyle='#000';g.fillRect(x0-cu,y0-cu,w+2*cu,chh+2*cu);
+    if(!face){g.fillStyle=P_.b;g.fillRect(x0,y0,w,chh);g.fillStyle=P_.B;for(let b=2;b<16;b+=3)for(let a=(b%2)+1;a<12;a+=3)if(a*cu<w-cu)g.fillRect(x0+Math.round(a*cu*sx),y0+b*cu,cu,cu);g.fillStyle=them?P_.r:P_.P;g.fillRect(x0,y0,w,cu);g.fillRect(x0,y0+chh-cu,w,cu);return}
+    g.fillStyle=them?P_.r:P_.P;g.fillRect(x0,y0,w,chh);g.fillStyle='#0e0a14';g.fillRect(x0+cu,y0+cu,w-2*cu,chh-2*cu);if(sx<.5)return;const ix=x0+Math.round(w/2),iy=y0+Math.round(chh/2),R=(a,b,ww,hh,col)=>{g.fillStyle=col;g.fillRect(ix+a*cu,iy+b*cu,ww*cu,hh*cu)};
+    if(k==='miss'){R(-2,0,4,1,P_.P)}else if(k==='graze'){for(let q=-3;q<=3;q++)R(q,-q,1,1,P_.r)}else if(k==='wound'){R(-2,-2,4,4,P_.r);R(-1,-3,2,1,P_.r);R(-2,2,1,2,P_.r);R(1,2,1,3,P_.r)}
+    else{R(-3,-3,6,5,P_.w);R(-2,-1,1,2,'#000');R(1,-1,1,2,'#000');R(-2,2,4,1,P_.w);R(-2,3,1,1,P_.w);R(0,3,1,1,P_.w)}};
+  const pos=i=>[cx+(i-mid)*gap,cy+Math.abs(i-mid)*cu*1.3];
+  if(T<.6){for(let i=0;i<n;i++)if(T>i*.04){const[x,y]=pos(i);card(x,y,1,1,C.deck[i])}}
+  else if(T<.75){const q=(T-.6)/.15,sx=Math.abs(Math.cos(q*Math.PI));for(let i=0;i<n;i++){const[x,y]=pos(i);card(x,y,sx,q<.5,C.deck[i])}}
+  else if(T<1){const q=(T-.75)/.25,e=q*q*(3-2*q);const order=[...Array(n).keys()].filter(i=>i!==C.pick).concat([C.pick]);for(const i of order){const[x,y]=pos(i);card(x+(cx-x)*e,y+(cy-y)*e,1,0)}}
+  else{for(let i=0;i<Math.min(4,n-1);i++)card(cx+i*cu*.5,cy+i*cu*.5,1,0);const q=Math.min(1,(T-1)/.35),y=cy-q*18*cu,sx=T<1.35?Math.abs(Math.cos(q*Math.PI)):1,face=q>.5||T>=1.35;card(cx,y,sx,face,C.deck[C.pick]);
+    if(T>=1.35||ph==='outcome'){const k=C.deck[C.pick],lab=TALK.cards[k],U2=Math.max(1,Math.round(cu*.75)),lw=(lab.length*6-1)*U2;tText(g,lab,Math.round(cx-lw/2),Math.round(y-chh/2-5*cu-7*U2),U2,k==='miss'?P_.P:k==='graze'?P_.w:P_.r)}}}
 // ---- per frame
 function pubMove(dt){if(!PUB||PUB.hideP||!PUB.wp)return[0,0];const w=PUB.wp[0];if(!w)return[0,0];const dx=w[0]-P.x,dy=w[1]-P.y,d=Math.hypot(dx,dy);if(d<.15){PUB.wp.shift();return[0,0]}return[dx/d*.62,dy/d*.62]}
-function pubTick(dt){const U=PUB;if(!U)return;mites.length=0;wallBugs.length=0;/* nothing crawls in the pub */if(U.hideP){if(U.slump){P.x=PUBSPOT.slump[0];P.y=PUBSPOT.slump[1]}else{P.x=PUBSPOT.chair[0]+.5;P.y=PUBSPOT.chair[1]+.5}P.vx=P.vy=0}U.T+=dt;U.poseT-=dt;U.flash=Math.max(0,U.flash-dt*2);U.shake=Math.max(0,U.shake-dt*2);if(U.poseT<=0&&U.pose!=='idle'&&!/^mask/.test(U.pose))U.pose='idle';
+function pubTick(dt){const U=PUB;if(!U||window.PUBFREEZE&&!pubTick.man)return;mites.length=0;wallBugs.length=0;/* nothing crawls in the pub */if(U.hideP){if(U.slump){P.x=PUBSPOT.slump[0];P.y=PUBSPOT.slump[1]}else{P.x=PUBSPOT.chair[0]+.5;P.y=PUBSPOT.chair[1]+.5}P.vx=P.vy=0}U.T+=dt;U.poseT-=dt;U.flash=Math.max(0,U.flash-dt*2);U.shake=Math.max(0,U.shake-dt*2);if(U.poseT<=0&&U.pose!=='idle'&&!/^mask/.test(U.pose))U.pose='idle';
   U.fade+=(U.fadeTo-U.fade)*Math.min(1,dt*(U.fadeTo>U.fade?3:1.6));
   // the pipe: a slow pull every few seconds, the ember glows, then smoke drifts up and away
   if(U.hideP&&!U.masked&&!U.slump){U.puffT-=dt;if(U.puffT<=0){U.puffT=rnd(3.5,6);U.ember=1}U.ember=Math.max(0,U.ember-dt*.7);if(U.ember>.3&&Math.random()<dt*6)U.smoke.push({x:P.x+.32,y:P.y,z:1.25,vx:rnd(.05,.2),vz:rnd(.25,.4),life:rnd(1.6,2.6),l0:2.4})}
@@ -7481,16 +7728,10 @@ function pubTick(dt){const U=PUB;if(!U)return;mites.length=0;wallBugs.length=0;/
   if(L.wp&&L.wp.length&&L.alive&&!L.gone){const w=L.wp[0],dx=w[0]-L.x,dy=w[1]-L.y,d=Math.hypot(dx,dy),sp=L.leaving&&!U.lines?2.6:1.5;if(d<.06){L.wp.shift();if(!L.wp.length){if(L.leaving){L.gone=true}L.pose='stand';L.f8=0;L.flip=L.back?true:false}}
     else{const s=Math.min(d,sp*dt);L.x+=dx/d*s;L.y+=dy/d*s;if(Math.abs(dx)>.05)L.flip=dx<0;L.walk+=dt*sp*2.6;L.f8=Math.floor(L.walk*2)%8;if(L.f8%4===0&&L.lastStep!==Math.floor(L.walk*2)){L.lastStep=Math.floor(L.walk*2);pubSfx('step')}}}
   if(U.st==='intro'){U.fadeTo=0;if(U.T>2.4){U.st='walk';U.T=0}}
-  else if(U.st==='walk'){if(!L.wp.length){L.flip=false;pubSay(TALK.pub,pubEnd)}}
+  else if(U.st==='walk'){if(!L.wp.length){L.flip=false;pEnter()}}
   if(U.lines){const ln=pubLine();if(ln){const full=ln.text.length,was=Math.floor(U.tp);U.tp=Math.min(full,U.tp+dt*ENC.typeCps);if(Math.floor(U.tp)!==was&&Math.floor(U.tp)%2===0&&U.tp<full)pubBlip();
-    if(ln.tense&&!U.rolled[U.line]&&U.st==='talk'&&ln.who!=='joryn'&&L.alive){U.rolled[U.line]=1;if(Math.random()<(U.hot?1:attackOdds(pubTemper())))U.atk=1}
-    if(U.atk&&U.tp>=full){U.atk+=dt;if(U.atk>1.45){U.atk=0;U.lines=null;fightStart('them')}}}}
-  if(U.st==='fight'&&U.fight){const F=U.fight;F.T+=dt;
-    if(F.ph==='pause'&&F.T>.55)fightPh('tell');
-    else if(F.ph==='tell'&&F.T>=F.lead){F.ph='win';F.T=0}
-    else if(F.ph==='win'&&F.T>=F.win)blockFail('late');
-    else if(F.ph==='counter'&&F.T>=ENC.counterWin){U.local.pose='stand';fightPh('pause')}
-    else if(F.ph==='his'&&F.T>=ENC.hisWin)fightPh('pause')}
+}}
+  if(U.st==='port')pTick(dt);
   if(U.st==='lose'){if(U.T>1.1&&!U.slump){U.slump=true;U.kit=false;L.gone=true;const[sx,sy]=PUBSPOT.slump;P.x=sx;P.y=sy;camX=P.x;camY=P.y;U.fadeTo=0;U.hpOut=Math.max(1,P.hp=1)}if(U.slump&&U.T>2.6&&!U.lines){U.st='after';pubSay(TALK.after.lose,pubEnd)}}
   if(U.st==='end'){if(U.T>.4&&U.pose==='idle'&&!U.masked){U.pose='mask1';U.poseT=0;pubSfx('tick')}if(U.pose==='mask1'&&U.T>1.3){U.pose='masked';U.masked=true;pubSfx('cartscuff')}
     if(U.masked&&U.T>2.3&&U.hideP){U.hideP=false;U.kit=false;U.pose='idle';if(U.slump){P.x=PUBSPOT.slump[0];P.y=PUBSPOT.slump[1]-.3;U.wp=[[25.2,15],PUBSPOT.door]}else{P.y=PUBSPOT.chair[1]-.15;U.wp=[[21.5,12.8],[21.6,15.2],[24.5,15],PUBSPOT.door]}}
@@ -7505,7 +7746,7 @@ function pubStudioQueue(){const S=STUDIO,k=S.subj,an=S.anim,x=(S.cx|0)+.5,y=(S.c
   else if(k==='pubdrinker')f=()=>withFrontAt(x,y-.15,()=>pubBlit(drinkerArt(an==='b'?1:0),x,y-.15,8,17,{cold:.06}));
   else if(k==='pubkit')f=()=>pubBlit(jorynKitArt(),x,y,5,19,{cold:0});
   if(f)draw.dq.push([depthRow(x,y),f,x,y])}
-function pubQueue(){const U=PUB;if(!U)return;const L=U.local,F=U.fight;
+function pubQueue(){const U=PUB;if(!U)return;const L=U.local,F=null;
   if(U.hideP){const x=P.x,y=P.y;draw.dq.push([depthRow(x,y),()=>{if(U.slump){pubBlit(jorynSlumpArt(U.masked),x,y,11,13,{flash:U.flash,cold:0})}else withFrontAt(x,y,()=>pubBlit(jorynSeatArt(U.pose,U.ember),x,y,15,20,{flash:U.flash,cold:0}));
       if(!U.slump){const[tx,ty]=PUBSPOT.table;if(!U.masked&&U.pose!=='mask1')pubBlit(maskArt(),tx+1.15,ty+.55,4,3,{cold:.3,z:10});pubBlit(mugArt(),tx+2.05,ty+.75,1,3,{cold:.3,z:10})}
       pubSmoke()},x,y])}
@@ -7517,48 +7758,73 @@ function pubQueue(){const U=PUB;if(!U)return;const L=U.local,F=U.fight;
       if(tell&&L.pose==='windup'){/* the glint on the blade: the tell */const gx=dx+(flip?13-1:11)*u,gy=dy+3*u;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(208,80,122,${oa})`;for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]])ctx.fillRect(gx+a*u,gy+b*u,u,u);ctx.fillStyle=`rgba(240,216,224,${oa})`;ctx.fillRect(gx,gy,u,u);ctx.restore()}})},L.x,L.y])}}
 function pubSmoke(){const U=PUB,u=Math.max(1,Math.round(TS/16));ctx.save();for(const s of U.smoke){const a=Math.min(1,s.life/s.l0*1.6)*.32,sz=u*(1+Math.round((s.l0-s.life)*1.2));ctx.fillStyle=`rgba(${ASH_SC.join(',')},${a.toFixed(3)})`;ctx.fillRect(Math.round(X(s.x)/u)*u-sz/2,Math.round((Y(s.y)-s.z*TS)/u)*u,sz,sz)}ctx.restore()}
 
-// ---- the talk overlay: its own crisp canvas over the game (and its CRT pass): letterbox, the box, portrait, text, the strike button, the block ring
+// ---- the talk overlay: its own crisp canvas over the game (and its CRT pass): letterbox, the portrait screen, the box, the cards
 let TKC=null;
 function pubCanvas(){if(TKC)return TKC;const c=document.createElement('canvas');c.id='talk';c.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:6;touch-action:none;display:none;image-rendering:pixelated';
-  document.getElementById('stage').appendChild(c);c.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlockAudio();if(!PUB)return;const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,B=PUB.box,S=PUB.skip;
-    if(S&&x>=S[0]&&x<=S[0]+S[2]&&y>=S[1]&&y<=S[1]+S[3]){pubSkip();return}if(B&&B.sb&&x>=B.sb[0]-6&&x<=B.sb[0]+B.sb[2]+6&&y>=B.sb[1]-6&&y<=B.sb[1]+B.sb[3]+6){pubAct('strike');return}pubAct('any')});
+  document.getElementById('stage').appendChild(c);c.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlockAudio();if(!PUB)return;const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,S=PUB.skip,in_=(b,m)=>x>=b[0]-m&&x<=b[0]+b[2]+m&&y>=b[1]-m&&y<=b[1]+b[3]+m;
+    if(S&&in_(S,0)){pubSkip();return}for(const b of PUB.btns||[])if(in_(b,6)){pubAct(b[4]);return}pubAct('any')});
   return TKC=c}
 function pubSkip(){if(!PUB)return;PUB.hpOut=PUB.hpOut??P.hp;pubLeave()}
 const pubPhone=()=>VW<700;
-function pubTopH(){return PUB&&PUB.st==='fight'?Math.max(64,Math.round(VH*.1)):62}
+function pubTopH(){return 62}
 function pubBoxH(){return pubPhone()?196:168}
-function pubBoxOn(){return PUB&&(PUB.lines||PUB.st==='fight')}
+function pubBoxOn(){return PUB&&(PUB.lines||PUB.st==='port')}
+// the portrait screen: their portrait, waist up, lit by the candle in front of them and the hearth behind; his sword when he guards or strikes; the cards
+function pDrawPort(g,w,h,dp){const U=PUB,P_=TALK_PAL,th=Math.round(pubTopH()*dp),bh=Math.round(pubBoxH()*dp),ah=h-th-bh;g.fillStyle='#000';g.fillRect(0,th,w,ah);
+  const ln=pubLine(),talking=ln&&ln.who==='local'&&U.tp<ln.text.length&&U.ph==='talk';
+  pBuild({pose:U.lp,k:U.lpk,mood:pMood(),talk:talking&&Math.floor(U.tp/3)%2?1:0,blink:U.blinkT<0&&U.local.alive,disarmed:U.disarmed,wounds:U.wounds,glint:U.ph==='wind'||U.ph==='swing'?1:0});
+  const fl=1+.06*Math.sin(t*9.1)+.04*Math.sin(t*23.7+1),cv=pShade({ci:1.05*fl,hi:.85+.05*Math.sin(t*3.3),flash:U.pflash,t}),sg=cv.getContext('2d');
+  if(U.ph==='jswing')pSword(sg,'swing',Math.min(1,U.pt/.22));else if(U.guardT>0||U.ph==='parry'||U.ph==='counter')pSword(sg,'guard',U.ph==='parry'?1:Math.min(1,(ENC.talk.early-U.guardT)*8+.3));
+  const s=Math.max(1,Math.floor(Math.min(w*.94/PW,(ah-8*dp)/PH))),pw=PW*s,phh=PH*s;let px=Math.round((w-pw)/2),py=th+Math.round((ah-phh)/2);
+  if(U.shake>0){px+=Math.round(rnd(-1,1)*U.shake*s*3);py+=Math.round(rnd(-1,1)*U.shake*s*3)}
+  const fu=Math.max(1,Math.round(dp)),fc=U.ph==='wind'&&U.pt<.09?P_.r:P_.P;g.fillStyle=fc;g.fillRect(px-2*fu,py-2*fu,pw+4*fu,phh+4*fu);g.fillStyle='#000';g.fillRect(px-fu,py-fu,pw+2*fu,phh+2*fu);
+  g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,PW,PH,px,py,pw,phh);
+  if(U.jflash>0){g.fillStyle=`rgba(160,40,72,${(U.jflash*.45).toFixed(3)})`;g.fillRect(px,py,pw,phh)}
+  for(const q of U.sparks){g.fillStyle=q.c;g.fillRect(px+Math.round(q.x*PA)*s,py+Math.round(q.y*PA)*s,s,s)}
+  if(U.cards){const C=U.cards,n=C.deck.length;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(px,py,pw,phh);const cu=clamp(Math.floor(pw*.86/((n+1)*13)),1,s);pDrawCards(g,C,px+pw/2,py+phh*.5,cu,P_,U.ph)}}
+// Joryn, small in the box: his face by mood, the candle's flicker on it and the hearth's rim down one side; his health under it
+function pDrawJoryn(g,x,y,PU,dp){const U=PUB,P_=TALK_PAL,m=P.hp<=P.max/2&&U.jMood!=='hard'?'hurt':U.jMood||'calm',J=jFace(m),pw=32*PU;
+  g.fillStyle=U.jflash>0?P_.r:P_.P;g.fillRect(x-PU,y-PU,pw+2*PU,pw+2*PU);g.drawImage(J.c,0,0,32,32,x,y,pw,pw);
+  const fl=.5+.5*Math.sin(t*9.1)*Math.sin(t*3.7);g.fillStyle=`rgba(0,0,0,${(.12+.1*fl).toFixed(3)})`;g.fillRect(x,y,pw,pw);
+  g.fillStyle=`rgba(200,120,58,${(.45+.25*fl).toFixed(3)})`;for(const[a,b]of J.rim)g.fillRect(x+a*PU,y+b*PU,PU,PU);
+  if(U.jflash>0){g.fillStyle=`rgba(208,80,122,${(U.jflash*.6).toFixed(3)})`;g.fillRect(x,y,pw,pw)}
+  const pu=Math.max(2,PU*2),n=Math.ceil(P.max);for(let i=0;i<n;i++){g.fillStyle=i<P.hp?P_.r:P_.p;g.fillRect(x+i*(pu+PU),y+pw+3*PU,pu,pu)}}
+function pDrawBox(g,w,h,dp,U_,PU,ph,pad){const U=PUB,P_=TALK_PAL,bh=Math.round(pubBoxH()*dp),y0=h-bh,ln=pubLine(),pw=32*PU,fx=pad+PU,fy=y0+pad+PU;
+  pDrawJoryn(g,fx,fy,PU,dp);
+  // the buttons: STRIKE and BLOCK, always there (X and Z on a keyboard)
+  const hotS=U.ph==='counter',btn=(lab,kind,x,y,bw,bhh,hot)=>{g.fillStyle=P_.r;g.fillRect(x,y,bw,bhh);g.fillStyle=hot&&Math.floor(t*8)%2?P_.p:'#000';g.fillRect(x+U_,y+U_,bw-2*U_,bhh-2*U_);
+    const lw=(lab.length*6-1)*U_;tText(g,lab,x+Math.round((bw-lw)/2),y+Math.round((bhh-7*U_)/2),U_,kind==='block'?P_.w:P_.r);U.btns.push([x/dp,y/dp,bw/dp,bhh/dp,kind])};
+  let tr=w-pad;
+  if(ph){const bw=Math.round(112*dp),bhh=Math.round(50*dp),by=h-pad-bhh;btn(TALK.ui.strike,'strike',w-pad-bw,by,bw,bhh,hotS);btn(TALK.ui.block,'block',w-pad*2-bw*2,by,bw,bhh,false)}
+  else{const lab=TALK.ui.strikeKey,bw=Math.round(Math.max(150,(lab.length*6+6)*3)*dp),bhh=11*U_;btn(lab,'strike',w-pad-bw,y0+pad,bw,bhh,hotS);btn(TALK.ui.blockKey,'block',w-pad-bw,y0+pad+bhh+3*U_,bw,bhh,false);tr=w-pad*2-bw}
+  const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((tr-tx)/(6*U_))),maxL=ph?3:4;
+  if(U.ph==='choose'&&U.opts){tText(g,TALK.who.joryn.name,tx,y0+pad,U_,P_.T);U.opts.forEach(([k,lab],i)=>{const yy=y0+pad+12*U_*(i+1),on=i===U.sel,str=(on?'> ':'  ')+(ph?'':(i+1)+' ')+lab,lw=(str.length*6)*U_;
+      tText(g,str,tx,yy,U_,on?P_.w:P_.P);U.btns.push([tx/dp,(yy-3*U_)/dp,Math.max(lw,60*U_)/dp,13*U_/dp,'c'+i])});return}
+  if(ln){const sp=TALK.who[ln.who]||TALK.who.local;tText(g,sp.name,tx,y0+pad,U_,P_.T);tWrap(ln.text.slice(0,Math.floor(U.tp)),cols).slice(0,maxL).forEach((l,i)=>tText(g,l,tx,y0+pad+10*U_*(i+1)+2*U_,U_,P_.w));
+    if(U.ph==='talk'&&U.tp>=ln.text.length&&(U.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*6-1)*U_;tText(g,pr,ph?tx:tr-lw,ph?h-pad-7*U_-Math.round(58*dp):h-pad-7*U_,U_,P_.P)}}}
 function pubDraw(){const c=TKC;if(!c)return;if(!PUBM||!PUB||state!=='play'){if(c.style.display!=='none')c.style.display='none';return}c.style.display='block';
   const dp=Math.max(1,devicePixelRatio||1),w=Math.round(VW*dp),h=Math.round(VH*dp);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false;
-  const ph=pubPhone(),U=Math.max(1,Math.round((ph?2:3)*dp)),PU=Math.max(1,Math.round((ph?2:4)*dp)),pad=4*U,P_=TALK_PAL,F=PUB.fight;
-  // the ring on the floor round Joryn: the pink one closes in; when it meets the pale one, block (a circle: tops at real depth)
-  if(F&&(F.ph==='tell'||F.ph==='win')){const jx=X(P.x)*dp,jy=(Y(P.y)+TS*.25)*dp,r1=TS*1.05*dp,r0=TS*2.4*dp,k=F.ph==='win'?1:Math.min(1,F.T/F.lead),r=r0+(r1-r0)*k,dot=Math.max(2,Math.round(dp*Math.max(1,Math.round(TS/16))));
-    const ring=(R,col)=>{g.fillStyle=col;const n=Math.max(24,Math.round(R/dot*3));for(let q=0;q<n;q++){const a=q/n*6.283;g.fillRect(Math.round((jx+Math.cos(a)*R)/dot)*dot-dot/2,Math.round((jy+Math.sin(a)*R)/dot)*dot-dot/2,dot,dot)}};
-    ring(r1,F.ph==='win'?P_.r:P_.w);if(F.ph!=='win')ring(r,P_.r)}
+  const ph=pubPhone(),U=Math.max(1,Math.round((ph?2:3)*dp)),PU=Math.max(1,Math.round((ph?2:3)*dp)),pad=4*U,P_=TALK_PAL,port=PUB.view==='port'&&PUB.st==='port';PUB.btns=[];
+  if(port)pDrawPort(g,w,h,dp);
   // letterbox top (hides the HUD while the scene plays) and the skip control
   const th=Math.round(pubTopH()*dp);g.fillStyle='#000';g.fillRect(0,0,w,th);g.fillStyle=P_.n;g.fillRect(0,th,w,1);
   {const lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*6-1)*U,sx=w-pad-sw,sy=Math.round((th-7*U)/2);tText(g,lab,sx,sy,U,P_.P);PUB.skip=[(sx-pad)/dp,0,(sw+pad*2)/dp,th/dp]}
   if(PUBDBG){const od=Math.round(attackOdds(pubTemper())*100);tText(g,ph?`I${STATS.intim} R${STATS.ruth} C${STATS.comp} K${STATS.kills} O${od}${PUB.hot?' HOT':''}`:`INT ${STATS.intim}  RUTH ${STATS.ruth}  COMP ${STATS.comp}  KILLS ${STATS.kills}  ODDS ${od}  ${PUB.hot?'HOT':'R REPLAY H HOT'}`,pad,Math.round((th-7*U)/2),Math.max(1,Math.round(2*dp)),P_.T)}
   // the box
-  PUB.box=null;if(pubBoxOn()){const bh=Math.round(pubBoxH()*dp),y0=h-bh;g.fillStyle='#000';g.fillRect(0,y0,w,bh);g.fillStyle=P_.B;g.fillRect(0,y0,w,Math.max(1,Math.round(dp)));
-    let who='local',text='',col=P_.w,prompt=null,lab=ph?TALK.ui.strike:TALK.ui.strikeKey,hot=false;const ln=pubLine();
-    if(F){who='local';const k=F.ph;if(k==='tell'){text='';lab=TALK.ui.block}else if(k==='win'){text=TALK.ui.blockNow;col=P_.r;lab=TALK.ui.block;hot=true;prompt=ph?TALK.ui.tap:TALK.ui.press}else if(k==='counter'||k==='his'){text=TALK.ui.strikeNow;col=P_.r;hot=true;prompt=ph?TALK.ui.tap:TALK.ui.press}else if(k==='mercy'){text=TALK.mercy.text;prompt=ph?TALK.ui.spareTap:TALK.ui.spare;hot=true}}
-    else if(ln){who=ln.who;text=ln.text.slice(0,Math.floor(PUB.tp));if(PUB.tp>=ln.text.length&&!PUB.atk&&(PUB.T%1.2)<.85)prompt=ph?TALK.ui.tap:TALK.ui.press}
-    const sp=TALK.who[who]||TALK.who.local,face=faceCan(sp.face),pw=32*PU,fx=pad+PU,fy=y0+pad+PU,fc=F&&F.ph==='win'?P_.r:P_.P;
-    g.fillStyle=fc;g.fillRect(fx-PU,fy-PU,pw+2*PU,pw+2*PU);g.drawImage(face,0,0,32,32,fx,fy,pw,pw);
-    const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((w-tx-pad)/(6*U)));tText(g,sp.name,tx,y0+pad,U,P_.T);
-    tWrap(text,cols).slice(0,ph?4:3).forEach((l,i)=>tText(g,l,tx,y0+pad+10*U*(i+1)+2*U,U,col));
-    // the strike button: always there in a conversation (X on a keyboard)
-    const bw=ph?Math.round(120*dp):Math.round(Math.max(180,(lab.length*6+4)*3)*dp),bhh=ph?Math.round(52*dp):11*U,bx=w-pad-bw,by=ph?h-pad-bhh:y0+pad;
-    g.fillStyle=P_.r;g.fillRect(bx,by,bw,bhh);g.fillStyle=hot&&Math.floor(t*6)%2&&F?P_.p:'#000';g.fillRect(bx+U,by+U,bw-2*U,bhh-2*U);const lw=(lab.length*6-1)*U;tText(g,lab,bx+Math.round((bw-lw)/2),by+Math.round((bhh-7*U)/2),U,P_.r);
-    PUB.box={sb:[bx/dp,by/dp,bw/dp,bhh/dp]};
-    if(prompt){const lw2=(prompt.length*6-1)*U;tText(g,prompt,ph?bx-pad-lw2:w-pad-lw2,ph?by+Math.round((bhh-7*U)/2):h-pad-7*U,U,P_.P)}}
+  if(pubBoxOn()){const bh=Math.round(pubBoxH()*dp),y0=h-bh;g.fillStyle='#000';g.fillRect(0,y0,w,bh);g.fillStyle=P_.B;g.fillRect(0,y0,w,Math.max(1,Math.round(dp)));
+    if(port)pDrawBox(g,w,h,dp,U,PU,ph,pad);
+    else{const ln=pubLine();if(ln){const sp=TALK.who[ln.who]||TALK.who.local,face=faceCan(sp.face),pw=32*PU,fx=pad+PU,fy=y0+pad+PU;g.fillStyle=P_.P;g.fillRect(fx-PU,fy-PU,pw+2*PU,pw+2*PU);g.drawImage(face,0,0,32,32,fx,fy,pw,pw);
+      const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((w-tx-pad)/(6*U)));tText(g,sp.name,tx,y0+pad,U,P_.T);tWrap(ln.text.slice(0,Math.floor(PUB.tp)),cols).slice(0,ph?4:3).forEach((l,i)=>tText(g,l,tx,y0+pad+10*U*(i+1)+2*U,U,P_.w));
+      if(PUB.tp>=ln.text.length&&(PUB.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*6-1)*U;tText(g,pr,w-pad-lw,h-pad-7*U,U,P_.P)}}}}
   // fades (to black and back)
   if(PUB.fade>.003){g.fillStyle=`rgba(0,0,0,${Math.min(1,PUB.fade).toFixed(3)})`;g.fillRect(0,0,w,h)}}
-// keys while the scene plays: X strikes, Esc skips, anything else advances or blocks (M and L still mute and switch the look)
+// keys while the scene plays: X strikes, Z blocks, arrows/W/S and 1-3 pick, Esc skips, anything else advances (M and L still mute and switch the look)
+const PUBKEY={x:'strike',z:'block',arrowup:'up',w:'up',arrowdown:'down',s:'down',enter:'enter',' ':'enter','1':'c0','2':'c1','3':'c2'};
 addEventListener('keydown',e=>{if(!PUBM||!PUB||state!=='play')return;const k=e.key.toLowerCase();if(k==='m'||k==='l'||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;unlockAudio();
-  if(k==='escape'){pubSkip();return}if(PUBDBG&&k==='r'){pubStart({hot:PUB.hot});return}if(PUBDBG&&k==='h'){PUB.hot=!PUB.hot;return}if(['shift','control','alt','meta','tab'].includes(k))return;pubAct(k==='x'?'strike':'any')},true);
-window.PUBDBG={start:o=>pubStart(o),hot:v=>{window.PUBHOT=v===undefined?1:v;if(PUB)PUB.hot=!!window.PUBHOT},stats:()=>STATS||statsLoad(),state:()=>PUB&&{st:PUB.st,line:PUB.line,ph:PUB.fight&&PUB.fight.ph,local:{x:PUB.local.x,y:PUB.local.y,hp:PUB.local.hp,alive:PUB.local.alive,gone:PUB.local.gone},hp:P.hp,P:[P.x,P.y]},act:k=>pubAct(k||'any'),step:n=>{for(let i=0;i<n;i++){if(state!=='play')break;update(1/60);if(PUBM&&PUB)pubTick(1/60)}return state}};
+  if(k==='escape'){pubSkip();return}if(PUBDBG&&k==='r'){pubStart({hot:PUB.hot});return}if(PUBDBG&&k==='h'){PUB.hot=!PUB.hot;return}if(['shift','control','alt','meta','tab'].includes(k))return;pubAct(PUBKEY[k]||'any')},true);
+window.PUBDBG={start:o=>pubStart(o),hot:v=>{window.PUBHOT=v===undefined?1:v;if(PUB)PUB.hot=!!window.PUBHOT},stats:()=>STATS||statsLoad(),card:k=>{window.PUBCARD=k},
+  state:()=>PUB&&{st:PUB.st,view:PUB.view,ph:PUB.ph,pt:PUB.pt,line:PUB.line,lp:PUB.lp,sched:PUB.sched,opts:PUB.opts&&PUB.opts.map(o=>o[0]),res:PUB.res,local:{x:PUB.local.x,y:PUB.local.y,hp:PUB.local.hp,alive:PUB.local.alive,gone:PUB.local.gone},disarmed:PUB.disarmed,hp:P.hp,P:[P.x,P.y]},
+  act:k=>pubAct(k||'any'),step:n=>{window.PUBFREEZE=1;pubTick.man=1;for(let i=0;i<n;i++){if(state!=='play')break;update(1/60);if(PUBM&&PUB)pubTick(1/60)}pubTick.man=0;return state}};
 
 // ===== STUDIO =====
 // STUDIO_SUBJECTS: every studio subject, one per entry: key:[label, kind, opts]. kinds: char, small (spawnSmall), big (spawnBoss), furn (opts: ft = FT name, w/h footprint, ox/oy offset (default centred), solid (default 2), dir = fdir, cover = drawn as a cover: great table, big bed, rug), crate, col (col_<style>), runner, bones (opts: p = pose), scene (a real example framed in level 1: opts find = decor (kind, stained) / door (st or side) / hearth (kitchen)). tools/studio/build.py reads this line.
