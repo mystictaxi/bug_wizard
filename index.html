@@ -7115,7 +7115,7 @@ const STK=t=>Object.fromEntries(Object.entries(STUDIO_SUBJECTS).filter(([,v])=>v
 const hexRGB=h=>{const n=parseInt(h.slice(1),16);return`${n>>16&255},${n>>8&255},${n&255}`};
 function studioFree(){return!!(STUDIO.ent&&(STUDIO.subj in BIGK))}
 function studioC(){const S=STUDIO,e=S.ent;if(studioFree()){const h=e.segs?e.segs[0]:e;return[h.x,h.y]}return[S.cx,S.cy]}
-function studioStage(){const S=STUDIO;
+function studioStage(){const S=STUDIO;gard=null;/* the approach's grounds (grass, trees, mist) outlive a level that doesn't rebuild them: the bare stage has none */
   for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;solid[k]=(x<1||y<1||x>=W-1||y>=H-1)?1:0}
   for(const n of['coverOf','decoOf','colAt'])try{const v=eval(n);if(v&&v.fill)v.fill(-1)}catch(e){}
   for(const n of['furn','lvl','stair','water','pit','fburn','fheat','railGap','fire','ign','webT','webB','webH','mold','spore','slick','sticky','acid','gas'])try{const v=eval(n);if(v&&v.fill)v.fill(0)}catch(e){}
@@ -7158,7 +7158,7 @@ function studioPin(){if(STUDIO.subj==='cart')cartStudioPin(STUDIO);const S=STUDI
     if(S.subj==='chair'||S.subj==='chairdown'){const k=(S.cx|0)+(S.cy|0)*W,ea=ca>=0;fdir[k]=S.subj==='chairdown'?4|(ea?1:3):Math.abs(ca)>Math.abs(sa)?(ea?1:3):(sa>0?2:0)}// the chair faces the chosen way: its back on the far side
     for(const c of crates){c.x=S.cx;c.y=S.cy;if(!S.pause)c.age+=S.dt}}
   if(!S.torch){LX=-500;LY=-500}
-  const C=studioC();camX=C[0]-140/TS;camY=C[1]-.4}// centred in the space beside the panel
+  const C=studioC(),ph=innerWidth<=700,pu=document.getElementById('studioUI');/* beside the panel; on a phone, above it */camX=C[0]-(ph?0:140/TS);camY=C[1]-.4+(ph&&pu?pu.offsetHeight/2/TS:0)}// centred in the space beside the panel
 function studioLights(Ls){const S=STUDIO,C=studioC();if(S.amb>0)Ls.push([C[0],C[1],30,S.amb,'205,210,235',null]);
   for(const L of[S.key,S.back])if(L.on){const a=L.ang*Math.PI/180;Ls.push([C[0]+Math.cos(a)*L.dist,C[1]+Math.sin(a)*L.dist,L.r,L.i,hexRGB(L.col),null])}}
 function studioStart(){const sc=studioIsScene();window.L1FORCE=sc?1:0;window.APFORCE=sc&&(STUDIO_SUBJECTS[STUDIO.subj][2]||{}).ap?1:0;window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=false;mapSeed=1;start(true)}// a scene subject needs the real level 1 built; anything else the bare stage
@@ -7169,23 +7169,26 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   #studioUI label{display:flex;align-items:center;gap:6px;margin:3px 0}#studioUI label>span{width:72px;flex:none;color:#9aa0b6}#studioUI input[type=range]{flex:1;min-width:0}
   #studioUI select,#studioUI button{background:#1c1f2b;color:#dde;border:1px solid #333a50;border-radius:4px;padding:3px 6px;font:inherit}#studioUI .row{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
   #studioUI .val{width:34px;text-align:right;color:#cfd3e0;font-variant-numeric:tabular-nums}
-  body.studio #c.bg-clear{background:repeating-conic-gradient(#3a3d48 0 25%,#2a2c35 0 50%) 0 0/24px 24px}`;document.head.appendChild(st);
+  body.studio #c.bg-clear{background:repeating-conic-gradient(#3a3d48 0 25%,#2a2c35 0 50%) 0 0/24px 24px}
+  #studioUI #sMore{float:right;margin:-3px -4px 0 0}#studioUI.min .more{display:none}
+  @media (max-width:700px){#studioUI{left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:40vh;font-size:11px;padding:6px 8px}#studioUI h3{margin:6px 0 2px}#studioUI label{margin:1px 0}#studioUI label>span{width:58px}#studioUI .row{margin:2px 0}#studioUI select,#studioUI button{padding:2px 5px}}`;document.head.appendChild(st);
   const ui=document.createElement('div');ui.id='studioUI';document.body.appendChild(ui);
   const opts=Object.entries(STUDIO_SUBJECTS).map(([k,v])=>[k,v[0]]);if(!STUDIO_SUBJECTS[S.subj])S.subj='player';
   const animsFor=k=>k==='player'?[['idle','Idle'],['walk','Walk'],['fire','Fire'],['die','Dying (knees, pile)'],['cocoon','Wrapped (swarm death)']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:k==='sconce'?[['lit','Lit'],['cold','Cold']]:k==='cart'?[['idle','Parked'],['push','Rolling'],['armor','Cart armor'],['alarm','Robbed (the bird)'],['bust','Wrecked']]:k in PROPK?[['idle','Still']]:[['walk','Walk'],['idle','Still']];
   const sel=(o,cur)=>o.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('');
   const rng=(id,lab,min,max,step,v)=>`<label><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><b class="val" id="${id}V"></b></label>`;
   const light=(n,L,lab)=>`<h3>${lab}</h3><label><span>On</span><input type="checkbox" id="${n}On"${L.on?' checked':''}><input type="color" id="${n}Col" value="${L.col}"></label>${rng(n+'Ang','Direction',0,359,1,L.ang)}${rng(n+'Dist','Distance',.5,8,.1,L.dist)}${rng(n+'R','Reach',1,14,.5,L.r)}${rng(n+'I','Strength',0,1,.05,L.i)}`;
-  ui.innerHTML=`<h3>Subject</h3><label><span>Show</span><select id="sSubj">${sel(opts,S.subj)}</select></label><label><span>Action</span><select id="sAnim"></select></label>
+  ui.innerHTML=`<button id="sMore">More</button><h3>Subject</h3><label><span>Show</span><select id="sSubj">${sel(opts,S.subj)}</select></label><label><span>Action</span><select id="sAnim"></select></label>
    ${rng('sAng','Facing',0,359,1,S.ang)}<div class="row"><button data-a="90">Front</button><button data-a="270">Back</button><button data-a="180">Left</button><button data-a="0">Right</button><label style="margin:0"><input type="checkbox" id="sSpin">Spin</label></div>
    ${rng('sZoom','Zoom',2,8,1,S.zoom)}
-   <h3>Background</h3><div class="row"><select id="sBg">${sel([['stage','Castle floor'],['color','Colour'],['clear','Transparent']],S.bg)}</select><input type="color" id="sBgCol" value="${S.bgCol}"></div>
+   <div class="more"><h3>Background</h3><div class="row"><select id="sBg">${sel([['stage','Castle floor'],['color','Colour'],['clear','Transparent']],S.bg)}</select><input type="color" id="sBgCol" value="${S.bgCol}"></div>
    <h3>Room</h3>${rng('sAmb','Ambient',0,1,.02,S.amb)}<label><span>Own torch</span><input type="checkbox" id="sTorch"${S.torch?' checked':''}></label>
    ${light('k',S.key,'Key light')}${light('b',S.back,'Second light')}
    <div class="row" style="margin-top:10px"><button id="sPause">Pause</button><button id="sShot">Save PNG</button></div>
-   <div style="color:#6a7088;margin-top:6px">Direction 90 = in front of the subject (toward you), 270 = behind it. The player turns in eight facings (the diagonals are the front and back views turned).</div>`;
+   <div style="color:#6a7088;margin-top:6px">Direction 90 = in front of the subject (toward you), 270 = behind it. The player turns in eight facings (the diagonals are the front and back views turned).</div></div>`;
+  /* on a phone the panel sits along the bottom, folded to the subject controls: More opens the rest */const fold=on=>{ui.classList.toggle('min',on);$('sMore').textContent=on?'More':'Less'};
   const $=id=>ui.querySelector('#'+id),num=id=>+$(id).value;
-  const fillAnims=()=>{const a=animsFor(S.subj);if(!a.some(([v])=>v===S.anim))S.anim=a[0][0];$('sAnim').innerHTML=sel(a,S.anim)};fillAnims();
+  fold(innerWidth<=700);const fillAnims=()=>{const a=animsFor(S.subj);if(!a.some(([v])=>v===S.anim))S.anim=a[0][0];$('sAnim').innerHTML=sel(a,S.anim)};fillAnims();
   const applyBg=()=>{cv.classList.toggle('bg-clear',S.bg==='clear');cv.style.backgroundColor=S.bg==='color'?S.bgCol:'';$('sBgCol').style.display=S.bg==='color'?'':'none'};applyBg();
   const sync=()=>{S.ang=num('sAng');S.amb=num('sAmb');S.torch=$('sTorch').checked;S.spin=$('sSpin').checked;
     for(const[n,L]of[['k',S.key],['b',S.back]]){L.on=$(n+'On').checked;L.col=$(n+'Col').value;L.ang=num(n+'Ang');L.dist=num(n+'Dist');L.r=num(n+'R');L.i=num(n+'I')}
@@ -7193,7 +7196,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   ui.addEventListener('input',e=>{const id=e.target.id;
     if(id==='sZoom'){S.zoom=num('sZoom');resize()}else if(id==='sBgCol'){S.bgCol=$('sBgCol').value;applyBg()}sync()});
   ui.addEventListener('change',e=>{const id=e.target.id;if(id==='sSubj'){const was=studioIsScene();S.subj=$('sSubj').value;fillAnims();if(state==='play')was||studioIsScene()?studioStart():studioSubject()}else if(id==='sAnim'){S.anim=$('sAnim').value;if(S.subj in BIGK||S.subj in SMALLK)S.pause=S.anim==='idle',$('sPause').textContent=S.pause?'Play':'Pause'}else if(id==='sBg'){S.bg=$('sBg').value;applyBg()}sync()});
-  ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a){$('sAng').value=b.dataset.a;sync()}else if(b.id==='sPause'){S.pause=!S.pause;b.textContent=S.pause?'Play':'Pause'}else if(b.id==='sShot'){const k=Math.max(1,Math.round(1/dpr)),big=document.createElement('canvas');big.width=cv.width*k;big.height=cv.height*k;const g=big.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,big.width,big.height);big.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`studio-${S.subj}-${S.anim}-${S.ang}.png`;a.click()})}});
+  ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='sMore'){fold(!ui.classList.contains('min'));return}if(b.dataset.a){$('sAng').value=b.dataset.a;sync()}else if(b.id==='sPause'){S.pause=!S.pause;b.textContent=S.pause?'Play':'Pause'}else if(b.id==='sShot'){const k=Math.max(1,Math.round(1/dpr)),big=document.createElement('canvas');big.width=cv.width*k;big.height=cv.height*k;const g=big.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,big.width,big.height);big.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`studio-${S.subj}-${S.anim}-${S.ang}.png`;a.click()})}});
   window.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#studioUI'))return;e.stopImmediatePropagation()},true);// no game controls in the studio
   if(window.top!==window)$('sShot').hidden=true;// inside Claude's viewer a page can't start downloads
   sync();setTimeout(()=>{studioStart();resize()},60)}
