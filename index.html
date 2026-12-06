@@ -7274,7 +7274,12 @@ if(/(^|[#&])bench\b/.test(location.hash)){const gpu=!/(^|[#&])cpu\b/.test(locati
 // ---- TALK: every line of dialogue, in one block. who = a key of TALK.who. tense:true = on this line the speaker may attack
 // (odds: their temper minus Joryn's intimidation, ENC.attack). [PH] marks a placeholder line: the owner writes the final ones. No lore in placeholders.
 const TALK={
-  who:{joryn:{name:'JORYN',face:'joryn'},local:{name:'LOCAL',face:'local',temper:3,guard:.35}},// temper: how ready to fight; guard: how well they block his blow
+  who:{joryn:{name:'JORYN',face:'joryn'},local:{name:'LOCAL',face:'local',temper:3,guard:.35,
+    // their tells, their own (learn them like a boxer's): real = what they do before they truly strike; bluff = their nervous habits, which never do.
+    // hand: hilt (the hand goes for the knife at the hip; reach = how far, 1 = takes the grip) or scarf (the hand goes up to the scarf at the throat).
+    // face: lock (the eyes go narrow and fix on him, no blinking) or shift (the eyes slide away and blink, the mouth works). This one's tell is in the eyes:
+    // the hand goes to the knife either way, but only when it means it do the eyes lock on.
+    tells:{real:{hand:'hilt',face:'lock'},bluff:[{hand:'hilt',face:'shift',reach:.6},{hand:'scarf',face:'shift'}]}}},// temper: how ready to fight; guard: how well they block his blow
   // mood: their face on the line (calm wary angry afraid pain plead sly; Joryn: calm hard hurt); tense: the line makes an attack likely
   pub:[
     {who:'local',mood:'calm',text:'[PH] THE LOCAL GREETS THE STRANGER.'},
@@ -7404,7 +7409,7 @@ function pBlade(x0,y0,dx,dy,len,w,g){let X=0,Y=0;for(let i=0;i<=len;i+=.33){cons
 function fpx(x,y,m,w,h){w=w||1;h=h||1;const X0=Math.round(ptx(40))+x,Y0=Math.round(pty(21.5))+y;for(let b=0;b<h;b++)for(let a=0;a<w;a++){const X=X0+a,Y=Y0+b;if(X<0||Y<0||X>=PW||Y>=PH)continue;const i=X+Y*PW;if(PMAT[i]<=1){PNX[i]=0;PNY[i]=0;PNZ[i]=1}PMAT[i]=m}}
 function pFace(mood,open,blink){const M=mood||'calm',H=3,D=11,Wt=12,line=(x0,y0,x1,y1,m)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let q=0;q<=n;q++)fpx(Math.round(x0+(x1-x0)*q/n),Math.round(y0+(y1-y0)*q/n),m)};
   // brows: [inner y, outer y] for each side (left eye is screen-left)
-  const BR={calm:[-6,-6],wary:[-5,-6],angry:[-4,-7],afraid:[-8,-7],pain:[-8,-6],plead:[-9,-7],sly:[-6,-6],dead:[-5,-5]}[M]||[-6,-6];
+  const BR={calm:[-6,-6],wary:[-5,-6],angry:[-4,-7],afraid:[-8,-7],pain:[-8,-6],plead:[-9,-7],sly:[-6,-6],dead:[-5,-5],lock:[-4,-5],shift:[-7,-6]}[M]||[-6,-6];
   line(-3,BR[0],-8,BR[1],H);line(-3,BR[0]+1,-7,BR[1]+1,H);line(3,BR[0],8,BR[1],H);line(3,BR[0]+1,7,BR[1]+1,H);if(M==='sly'){line(3,-8,8,-7,H);line(3,-7,7,-6,H)}
   // eyes: sockets in shade, then the eye itself
   const eye=(cx,side)=>{if(blink&&M!=='dead'){fpx(cx-2,-2,D,5,1);return}
@@ -7412,16 +7417,18 @@ function pFace(mood,open,blink){const M=mood||'calm',H=3,D=11,Wt=12,line=(x0,y0,
     else if(M==='afraid'||M==='plead'){fpx(cx-2,-3,Wt,5,3);fpx(cx-1,M==='plead'?-3:-2,D,2,2)}
     else if(M==='pain'){line(cx-2,-3,cx+2,-1,D);line(cx-2,-1,cx+2,-1,D)}
     else if(M==='dead'){fpx(cx-2,-1,D,5,1)}
+    else if(M==='lock'){fpx(cx-2,-2,D,5,1);fpx(cx-2,-1,Wt,5,1);fpx(cx-1+(side<0?1:0),-1,D,2,1)}// a narrow slit under the brow, the pupil dead centre on him
+    else if(M==='shift'){fpx(cx-2,-3,Wt,5,2);fpx(cx-2,-3,D,2,2)}// open, the pupils slid off to one side
     else{fpx(cx-2,-2,D,5,2);fpx(cx-side,-2,Wt)}};
   eye(-5,1);eye(5,-1);
   // the nose: its shaded side and nostrils
   for(let y=1;y<7;y++)fpx(1,y,2);fpx(-2,7,D);fpx(1,7,D);fpx(-1,8,D,3,1);
   // the mouth
-  const mo=open&&M!=='afraid'&&M!=='plead'&&M!=='dead'?'talk':{calm:'line',wary:'short',angry:'teeth',afraid:'o',pain:'grim',plead:'o',sly:'smirk',dead:'slack'}[M]||'line';
+  const mo=open&&M!=='afraid'&&M!=='plead'&&M!=='dead'&&M!=='lock'?'talk':{calm:'line',wary:'short',angry:'teeth',afraid:'o',pain:'grim',plead:'o',sly:'smirk',dead:'slack',lock:'short',shift:'chew'}[M]||'line';
   if(mo==='line'){fpx(-4,11,D,9,1);fpx(-3,12,2,7,1)}else if(mo==='short'){fpx(-3,11,D,7,1)}
   else if(mo==='teeth'){fpx(-5,10,D,11,3);fpx(-4,11,Wt,9,1)}else if(mo==='grim'){fpx(-6,10,D,13,3);fpx(-5,11,Wt,11,1);fpx(-6,9,D);fpx(6,9,D)}
   else if(mo==='o'){fpx(-2,10,D,5,4);fpx(-1,9,D,3,1)}else if(mo==='smirk'){fpx(-4,11,D,7,1);fpx(3,10,D,3,1)}else if(mo==='slack'){fpx(-3,10,D,7,3)}
-  else if(mo==='talk'){fpx(-4,10,D,9,3);fpx(-3,10,Wt,7,1)}
+  else if(mo==='talk'){fpx(-4,10,D,9,3);fpx(-3,10,Wt,7,1)}else if(mo==='chew'){fpx(-4,11,D,6,1);fpx(2,12,D,2,1)}
   // the scar down the left cheek, stubble on the jaw
   line(-9,1,-7,6,10);for(const[x,y]of[[-9,10],[-7,13],[-3,15],[2,15],[6,13],[8,10],[-5,14],[4,14],[0,16]])fpx(x,y,H)}
 // one frame of the local, standing, waist up. S: {pose, k (0..1 through the pose), mood, talk, blink, disarmed, wounds, glint}
@@ -7461,6 +7468,7 @@ function pBuild(S){for(let i=0;i<PW*PH;i++){PMAT[i]=1;PNX[i]=0;PNY[i]=0;PNZ[i]=1
   else if(ps==='recoil'){eR=[70,38];hR=[76,27];kn={dx:.4,dy:-.9,len:9,w:1.5}}
   else if(ps==='guard'){eR=[65,44];hR=[58,29];kn={dx:-.97,dy:-.2,len:22,w:1.5}}
   else if(ps==='hurt'){eR=[60,54];hR=[50,49]}
+  else if(ps==="scarf"){const q=Math.min(1,k);eR=[60-2*q,53-3*q];hR=[60-16*q,62-22*q]}// a hand up to the scarf at the throat
   else if(ps==='beg'){eL=[22,52];hL=[31,36];eR=[58,52];hR=[49,36];open=true}
   const big=kn&&kn.big?kn.big:0;
   pLimb(shL[0],shL[1],eL[0],eL[1],4.2,3.6,4);pLimb(shR[0],shR[1],eR[0],eR[1],4.2,3.6,4);
@@ -7633,7 +7641,7 @@ function pEnter(){const U=PUB;PWALL=pWallFor(U.local.x,U.local.y);U.st='port';U.
 function pSay(lines,next){const U=PUB;U.ph='talk';U.pt=0;U.lines=lines;U.line=0;U.tp=0;U.next=next;U.T=0;U.lineN=(U.lineN||0)+1}
 function pPh(ph){PUB.ph=ph;PUB.pt=0}
 function pCanAtk(){const U=PUB,L=U.local;return U.view==='port'&&L.alive&&!U.disarmed&&!U.begging}
-function pMood(){const U=PUB,L=U.local;if(!L.alive)return'dead';if(U.moodT>0&&U.emood)return U.emood;const ln=pubLine();if(ln&&ln.who==='local'&&ln.mood)return ln.mood;
+function pMood(){const U=PUB,L=U.local;if(!L.alive)return'dead';if(U.ph==='tell'||U.ph==='wind')return TALK.who.local.tells.real.face;if(U.ph==='fidget')return(U.fidT&&U.fidT.face)||'shift';if(U.moodT>0&&U.emood)return U.emood;const ln=pubLine();if(ln&&ln.who==='local'&&ln.mood)return ln.mood;
   return U.disarmed?'afraid':L.hp<ENC.hp.local?'pain':U.lastMood||'calm'}
 function pRest(){const U=PUB;return U.begging?'beg':U.local.hp<ENC.hp.local&&!U.disarmed?'hurt':'rest'}
 function pAttack(lead,open){const U=PUB;U.punish=!!open;U.lead=lead??rnd(ENC.swing.drift[0],ENC.swing.drift[1])*(1+STATS.comp*ENC.swing.perComp);U.sched=0;pPh('tell')}
@@ -7713,8 +7721,8 @@ function pTick(dt){const U=PUB;pRead(dt);U.pt+=dt;U.guardT=Math.max(0,U.guardT-d
       if(ln.tense&&ln.who!=='joryn'&&can&&!U.sched&&Math.random()<(U.hot?1:attackOdds(pubTemper())))U.sched=U.schedT=rnd(ENC.talk.sched[0],ENC.talk.sched[1])+.6}}
     if(U.sched>0&&can){U.sched-=dt;if(U.sched<=0){U.sched=0;pAttack();return}}
     if(can&&!U.sched){let r=U.hot?ENC.talk.hot:attackOdds(pubTemper())*ENC.talk.hazard;if(pMood()==='angry')r*=ENC.talk.angry;if(ln&&ln.tense)r*=ENC.talk.tense;if(Math.random()<r*dt)U.sched=U.schedT=rnd(...ENC.read.build);
-      else if(Math.random()<Math.max(ENC.read.bluffMin,ENC.read.bluff*(U.hot?1:attackOdds(pubTemper())*4))*dt){U.fromPh=ph;U.fid=rnd(...ENC.read.fidget);pPh('fidget');return}}}
-  else if(ph==='fidget'){const q=U.pt/U.fid;U.lp='drift';U.lpk=Math.sin(Math.min(1,q)*Math.PI)*.55;if(q>=1){statGain('intu',ENC.gain.bluffRead);U.lp=pRest();U.lpk=0;pPh(U.fromPh||'talk')}}
+      else if(Math.random()<Math.max(ENC.read.bluffMin,ENC.read.bluff*(U.hot?1:attackOdds(pubTemper())*4))*dt){U.fromPh=ph;U.fid=rnd(...ENC.read.fidget);const B=TALK.who.local.tells.bluff;U.fidT=B[(Math.random()*B.length)|0];pPh('fidget');return}}}
+  else if(ph==='fidget'){const q=U.pt/U.fid,F=U.fidT||{hand:'hilt',reach:.6};U.lp=F.hand==='scarf'?'scarf':'drift';U.lpk=Math.sin(Math.min(1,q)*Math.PI)*(F.hand==='scarf'?1:F.reach??.6);if(q>=1){statGain('intu',ENC.gain.bluffRead);U.lp=pRest();U.lpk=0;pPh(U.fromPh||'talk')}}
   else if(ph==='tell'){U.lp='drift';U.lpk=Math.min(1,U.pt/U.lead);if(U.pt>=U.lead){pubSfx('tink');pPh('wind')}}
   else if(ph==='wind'){U.lp='wind';U.lpk=Math.min(1,U.pt/ENC.swing.wind);if(U.pt>=ENC.swing.wind){U.win=blockWin();pPh('swing')}}
   else if(ph==='swing'){U.lp='swing';U.lpk=Math.min(1,U.pt/U.win);if(U.pt>=U.win){U.fought=true;pubSfx('slash');pCards(U.punish?'opened':'them')}}
@@ -7804,7 +7812,7 @@ function pDrawPort(g,w,h,dp){const U=PUB,P_=TALK_PAL,bh=Math.round(pubBoxH()*dp)
   // as big as fits, in whole pixels: the full height above the box, the wall running to both edges (narrow screens keep the figure whole and leave a band above)
   const s=Math.max(1,Math.floor(Math.min(ah/PH,w/96)));pSize(Math.ceil(w/s));
   const ln=pubLine(),talking=ln&&ln.who==='local'&&U.tp<ln.text.length&&U.ph==='talk';
-  pBuild({pose:U.lp,k:U.lpk,mood:pMood(),talk:talking&&Math.floor(U.tp/3)%2?1:0,blink:U.blinkT<0&&U.local.alive,disarmed:U.disarmed,wounds:U.wounds,glint:U.ph==='wind'||U.ph==='swing'?1:0});
+  pBuild({pose:U.lp,k:U.lpk,mood:pMood(),talk:talking&&Math.floor(U.tp/3)%2?1:0,blink:U.local.alive&&(U.ph==='fidget'?(U.pt*3.5)%1<.18:U.ph!=='tell'&&U.ph!=='wind'&&U.blinkT<0),disarmed:U.disarmed,wounds:U.wounds,glint:U.ph==='wind'||U.ph==='swing'?1:0});
   const fl=1+.06*Math.sin(t*9.1)+.04*Math.sin(t*23.7+1),cv=pShade({ci:1.05*fl,hi:.85+.05*Math.sin(t*3.3),flash:U.pflash,t}),sg=cv.getContext('2d');
   if(U.ph==='jswing')pSword(sg,'swing',Math.min(1,U.pt/.22));else if(U.guardT>0||U.ph==='parry'||U.ph==='counter')pSword(sg,'guard',U.ph==='parry'?1:Math.min(1,(ENC.talk.early-U.guardT)*8+.3));
   const pw=PW*s,phh=PH*s;let px=Math.round((w-pw)/2),py=ah-phh;
