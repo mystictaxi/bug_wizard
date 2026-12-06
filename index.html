@@ -7317,12 +7317,13 @@ const ENC={
   counterT:.9,disarm:.45,riposte:.08,// after a good block: time to counter; odds it knocks the knife away; after they block his blow, odds per temper point they come straight back
   guardOdds:{calm:-.25,wary:.1,angry:.15,max:.8},// their block against his blow: TALK.who guard + by mood
   decks:{// cards, by count: his blow (normal, unawares, counter), theirs on him
-    jory:{miss:2,graze:3,wound:2,fatal:1},sneak:{miss:1,graze:2,wound:3,fatal:2},counter:{miss:0,graze:2,wound:3,fatal:2},them:{miss:2,graze:3,wound:2,fatal:1},
+    jory:{miss:2,graze:3,wound:2,fatal:1},sneak:{miss:1,graze:2,wound:3,fatal:2},counter:{miss:0,graze:2,wound:3,fatal:2},them:{miss:2,graze:3,wound:2,fatal:1},opened:{miss:0,graze:1,wound:3,fatal:2},
     perRuthFatal:.5,perCompSafe:.5,maxBonus:2},// Ruthlessness adds fatal cards to his decks; Composure trades their wound and fatal cards for misses
   hurt:{local:{graze:1,wound:2},joryn:{graze:1,wound:3}},hp:{local:3},
   flee:{hp:1,temper:6,odds:.5},// at flee.hp or less, if their temper is under flee.temper, they may run
   threat:{base:.25,perIntim:.12,hurt:.3,disarmed:.25,perTemper:.05,help:.4,lash:.5},// odds a threat works; when it does, odds they turn helpful (else they beg and bargain); when it fails, odds they go for him
   leaveAtk:{base:.3,perTemper:.04},// odds they go for him as he gets up to leave after a fight
+  open:{base:.45,perTemper:.06,lead:.06},// a block at nothing (or too early) leaves him open: odds they lunge at once, a lead too short to react to, and his block is still up and spent; that blow draws the opened deck
   typeCps:42};
 const TALK_PAL={k:'#000000',n:'#0b0e26',b:'#1b2050',B:'#2e3a78',t:'#16343c',T:'#3a6e70',p:'#2a1e3e',P:'#5a4a72',s:'#9a8478',S:'#64544e',w:'#b8c0d0',o:'#c8783a',g:'#5a7a4a',r:'#d0507a'};
 
@@ -7632,7 +7633,7 @@ function pCanAtk(){const U=PUB,L=U.local;return U.view==='port'&&L.alive&&!U.dis
 function pMood(){const U=PUB,L=U.local;if(!L.alive)return'dead';if(U.moodT>0&&U.emood)return U.emood;const ln=pubLine();if(ln&&ln.who==='local'&&ln.mood)return ln.mood;
   return U.disarmed?'afraid':L.hp<ENC.hp.local?'pain':U.lastMood||'calm'}
 function pRest(){const U=PUB;return U.begging?'beg':U.local.hp<ENC.hp.local&&!U.disarmed?'hurt':'rest'}
-function pAttack(lead){const U=PUB;U.lead=lead??rnd(ENC.swing.drift[0],ENC.swing.drift[1])*(1+STATS.comp*ENC.swing.perComp);U.sched=0;pPh('tell')}
+function pAttack(lead,open){const U=PUB;U.punish=!!open;U.lead=lead??rnd(ENC.swing.drift[0],ENC.swing.drift[1])*(1+STATS.comp*ENC.swing.perComp);U.sched=0;pPh('tell')}
 function pSparks(x,y,n){for(let q=0;q<n;q++)PUB.sparks.push({x,y,vx:rnd(-40,40),vy:rnd(-50,10),life:rnd(.15,.4),c:Math.random()<.5?'#fff0e0':'#d0507a'})}
 function pParry(){const U=PUB;statGain('comp',ENC.gain.block);pubSfx('clang');U.fought=true;U.shake=.2;pSparks(48,30,14);
   if(Math.random()<ENC.disarm){U.disarmed=true;U.emood='afraid';pubSfx('tink')}else U.emood='angry';U.moodT=1.4;pPh('parry')}
@@ -7640,11 +7641,11 @@ function pJSwing(deck,sure){const U=PUB;U.jdeck=deck;U.jsure=sure;U.fought=true;
 function pGuardOdds(){const m=pMood();return clamp(TALK.who.local.guard+(ENC.guardOdds[m]||0),0,ENC.guardOdds.max)}
 function pJResolve(){const U=PUB;if(!U.jsure&&!U.disarmed&&!U.begging&&Math.random()<pGuardOdds()){pubSfx('clang');pSparks(40,27,12);U.emood='angry';U.moodT=1.2;U.shake=.15;pPh('blocked');return}pCards(U.jdeck)}
 function pDeck(kind){const D=ENC.decks,b={...D[kind]};
-  if(kind==='them'){const s=Math.min(D.maxBonus,Math.floor(STATS.comp*D.perCompSafe));for(let q=0;q<s;q++){if(b.fatal>0){b.fatal--;b.miss++}else if(b.wound>1){b.wound--;b.miss++}}}
+  if(kind==='them'||kind==='opened'){const s=Math.min(D.maxBonus,Math.floor(STATS.comp*D.perCompSafe));for(let q=0;q<s;q++){if(b.fatal>0){b.fatal--;b.miss++}else if(b.wound>1){b.wound--;b.miss++}}}
   else b.fatal+=Math.min(D.maxBonus,Math.floor(STATS.ruth*D.perRuthFatal));
   const out=[];for(const k of['miss','graze','wound','fatal'])for(let q=0;q<b[k];q++)out.push(k);return out}
 function pCards(kind){const U=PUB,deck=pDeck(kind);let pick=(Math.random()*deck.length)|0;if(window.PUBCARD&&deck.includes(window.PUBCARD))pick=deck.indexOf(window.PUBCARD);
-  U.cards={deck,pick,T:0,fast:0,at:kind==='them'?'joryn':'local'};pubSfx('tick');pPh('cards')}
+  U.cards={deck,pick,T:0,fast:0,at:kind==='them'||kind==='opened'?'joryn':'local'};pubSfx('tick');pPh('cards')}
 function pOutcome(){const U=PUB,C=U.cards,res=C.deck[C.pick],L=U.local;U.res=res;pPh('outcome');
   if(C.at==='local'){if(res==='miss'){U.emood='angry';U.moodT=1.5;pubSfx('tink');U.lastHit=null}
     else{L.hp=res==='fatal'?0:L.hp-ENC.hurt.local[res];U.pflash=1;U.shake=.3;pubSfx(res==='fatal'?'thud':'slash');U.lastHit='local';U.lp='hit';
@@ -7674,7 +7675,9 @@ function pToRoom(kind){const U=PUB,L=U.local;U.view='room';U.fade=1;U.fadeTo=0;U
 function pubEnd(){PUB.st='end';PUB.T=0;const L=PUB.local;if(L.alive&&!L.leaving&&!L.gone){L.wp=[[15.2,13.9],[13.5,13.6],PUBSPOT.counter];L.back=1}}
 // input: 'any' (advance), 'enter', 'strike', 'block', 'up', 'down', 'c0'..'c2' (a choice)
 function pAct(kind){const U=PUB,ph=U.ph,L=U.local;
-  if(kind==='block'){if(U.guardT>0||!L.alive)return;U.guardT=ENC.talk.early;if(ph==='swing'){pParry();return}if(ph==='talk'||ph==='choose'){U.emood='wary';U.moodT=1.6}return}// guarding at nothing: they notice
+  if(kind==='block'){if(U.guardT>0||!L.alive)return;U.guardT=ENC.talk.early;if(ph==='swing'){pParry();return}
+    if(ph==='tell'||ph==='wind'){U.punish=true;U.guardT=(ph==='tell'?U.lead-U.pt+ENC.swing.wind:ENC.swing.wind-U.pt)+blockWin()+.1;return}// flinched too soon: the blow still comes, and it finds him open
+    if(ph==='talk'||ph==='choose'){U.emood='sly';U.moodT=1.2;const O=ENC.open;if(pCanAtk()&&Math.random()<O.base+pubTemper()*O.perTemper){pAttack(O.lead,true);U.guardT=Math.max(U.guardT,O.lead+ENC.swing.wind+.05)}else{U.emood='wary';U.moodT=1.6}}return}// guarding at nothing: they see the opening// guarding at nothing: they notice
   if(kind==='strike'){if(!L.alive)return;
     if(ph==='talk'||ph==='choose'){const sneak=!U.fought&&/^(calm|sly)$/.test(pMood());if(!U.fought)statGain('ruth',ENC.gain.strikeFirst);pJSwing(sneak?'sneak':'jory',U.begging);return}
     if(ph==='tell'||ph==='wind'){pJSwing('jory',true);return}// he sees the hand go and gets there first: no time for them to block
@@ -7692,7 +7695,7 @@ function pTick(dt){const U=PUB;U.pt+=dt;U.guardT=Math.max(0,U.guardT-dt);U.moodT
     if(can){let r=U.hot?ENC.talk.hot:attackOdds(pubTemper())*ENC.talk.hazard;if(pMood()==='angry')r*=ENC.talk.angry;if(ln&&ln.tense)r*=ENC.talk.tense;if(Math.random()<r*dt)pAttack()}}
   else if(ph==='tell'){U.lp='drift';U.lpk=Math.min(1,U.pt/U.lead);if(U.pt>=U.lead){pubSfx('tink');pPh('wind')}}
   else if(ph==='wind'){U.lp='wind';U.lpk=Math.min(1,U.pt/ENC.swing.wind);if(U.pt>=ENC.swing.wind){U.win=blockWin();pPh('swing')}}
-  else if(ph==='swing'){U.lp='swing';U.lpk=Math.min(1,U.pt/U.win);if(U.pt>=U.win){U.fought=true;pubSfx('slash');pCards('them')}}
+  else if(ph==='swing'){U.lp='swing';U.lpk=Math.min(1,U.pt/U.win);if(U.pt>=U.win){U.fought=true;pubSfx('slash');pCards(U.punish?'opened':'them')}}
   else if(ph==='parry'){U.lp='recoil';if(U.pt>=.35)pPh('counter')}
   else if(ph==='counter'){U.lp='recoil';if(U.pt>=ENC.counterT)pAfter()}
   else if(ph==='jswing'){if(U.pt>=.22)pJResolve()}
