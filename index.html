@@ -6246,7 +6246,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     for(let y=Math.floor(by-r-1);y<=by+r+1;y++)for(let x=Math.floor(bx-r-1);x<=bx+r+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.path[k]||solid[k])continue;const d=Math.hypot(x+.5-bx,y+.5-by)/r+(gVN((x+.5)*.6,(y+.5)*.6,B.sd)-.5)*.55;
       if(d<.95)G.grass[k]=0;else if(d<1.35&&G.grass[k])G.grass[k]=rn()<.65?0:1}G.beds.push(B);q++}
   // boulders sunk in the grass
-  for(let q=0,tr=0;q<(APM?22:16)&&tr<900;tr++){const ty=rn(),type=ty<.4?'low':ty<.62?'flat':ty<.8?'stout':'tall'/* no tall skinny or leaning stones (owner, Dec 6) */,sz=APM?rn():0,tl=type==='tall'||type==='lean',big=!APM&&(type==='low'||type==='flat')&&rn()<.4,w=APM?(tl?3:sz<.35?2:sz<.75?3:4):big?3:2,d=APM?(w===2?1:w===3?2:2+(rn()<.5?1:0)):big?2:1,/* the approach: small, medium and big stones (owner, Dec 6) */x=rx+1+Math.floor(rn()*(rw-2-w)),y=ry+3+Math.floor(rn()*(rh-4-d));if(APM&&(x<16||x+w>77||y>86||y<24))continue;if(!free(x,y,w,d,1,true))continue;solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type,sd:(rn()*1e9)>>>0});q++}
+  for(let q=0,tr=0;q<(APM?22:16)&&tr<900;tr++){const RD=ROCK_KEEP[Math.floor(rn()*ROCK_KEEP.length)],type=RD[0],w=RD[1],d=RD[2],x=rx+1+Math.floor(rn()*(rw-2-w)),y=ry+3+Math.floor(rn()*(rh-4-d));if(APM&&(x<16||x+w>77||y>86||y<24))continue;if(!free(x,y,w,d,1,true))continue;solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type,sd:RD[3]});q++}
   // bushes: low and dense, alone or in twos, mostly where the grass meets a wall or a stone
   /* ivy (approach): climbing the castle's foot here and there off the terrace, a few tiles apart, never up to the windows */G.ivy=[];if(APM){let lx=-99,ly=-1;for(let k=W;k<N-W;k++){const x=k%W,y=(k/W)|0;if(y!==ly){ly=y;lx=-99}if(solid[k-W]!==1||(wallH[k-W]||0)<4||solid[k]||lvl[k]||stair[k]||x-lx<4||x<17||x>74)continue;if(rn()<.3){const w=2+Math.floor(rn()*3);G.ivy.push({x:x+w,y,h:36+Math.floor(rn()*18),w,sd:(rn()*1e9)>>>0});lx=x+w*2}}}
   G.bushes=[];for(let q=0,tr=0;q<0&&tr<500;tr++){const w=rn()<.4?2:1,x=rx+1+Math.floor(rn()*(rw-1-w)),y=ry+3+Math.floor(rn()*(rh-4));if(!free(x,y,w,1,1,true))continue;solidify(x,y,w,1);mark(x,y,w,1,1);G.bushes.push({x,y,w,sd:(rn()*1e9)>>>0});q++}
@@ -6448,6 +6448,8 @@ function gStatueArt(S){if(S.art)return S.art;const big=S.big,pw=S.w*16,top=S.h*1
   gMoss(g,W0,H0,1,S.sd,.22);
   if(S.flip){const m=document.createElement('canvas');m.width=W0;m.height=H0;const mg=m.getContext('2d');mg.translate(W0,0);mg.scale(-1,1);mg.drawImage(c,0,0);return S.art={c:m,W0,H0}}
   return S.art={c,W0,H0}}
+// the only stones (owner's picks, Dec 6): [type, w, d, seed]; every stone in the grounds is one of these
+const ROCK_KEEP=[['tall',3,2,99],['low',3,2,3668340086],['stout',2,1,387277016],['flat',2,1,4055617003],['stout',2,1,774553933],['low',2,1,3428989694],['stout',2,1,147926624],['flat',2,1,3816266611]];
 function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd=Rk.d*16,type=Rk.type||'tall';
   // a standing stone: a thick slab with flat-ish faces and worn round edges, tapering a little, its top rounded or slanting, some leaning;
   // blue-grey stone spotted with round lichen rosettes, a few small stones at its foot
