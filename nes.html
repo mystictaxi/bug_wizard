@@ -103,6 +103,7 @@ body.kb #c{cursor:crosshair}
 </div>
 <script>
 {
+const NESA=1;/* nes.html: the authentic-NES fork. Its own art switches (outside first); the main game is index.html */
 // #studio: an empty stage to look at any character or creature from any angle, under any light, on any background (see studioInit at the end)
 const STQ=(()=>{const q=Object.fromEntries(location.hash.slice(1).split('&').map(p=>p.split('=')));return window.STUDIO_START||('studio'in q?q:null)})();// the studio's opening subject: set by the built studio page, or #studio&subj=chair&anim=idle&ang=90
 const STUDIO=STQ?{subj:STQ.subj||'player',ang:+(STQ.ang??90),anim:STQ.anim||'',spin:false,zoom:4,bg:'stage',bgCol:'#2a2d38',amb:.12,torch:true,pause:false,
@@ -473,8 +474,8 @@ function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.
     const n=rn();if(n<.05){r-=5;gg-=5;b-=9}else if(n>.97){r+=6;gg+=6;b+=10}
     const p=post&&post(x,y,o);if(p){r+=p[0];gg+=p[1];b+=p[2]}
     // every floor is cast in the castle's blue stone tones: keep the pattern's brightness, drop its hue
-    const L=Math.max(0,(r+gg+b)/3),q=(x+y*S)*4,tq=kind==='turf';D[q]=L*(tq?.5:.66);D[q+1]=L*(tq?.82:.75);D[q+2]=Math.min(255,L*(tq?1.25:1.59));D[q+3]=255}
-  if(!wood&&kind!=='dirt')chipTex(D,S,MK,h^0x5bd1);g.putImageData(id,0,0);return c}
+    const L=Math.max(0,(r+gg+b)/3),q=(x+y*S)*4,tq=kind==='turf';if(NESA&&(tq||kind==='path')){const c=nesTex(kind,x,y,o,eR||eB,eT||eL,S);D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255;continue}D[q]=L*(tq?.5:.66);D[q+1]=L*(tq?.82:.75);D[q+2]=Math.min(255,L*(tq?1.25:1.59));D[q+3]=255}
+  if(!wood&&kind!=='dirt'&&!(NESA&&(kind==='turf'||kind==='path')))chipTex(D,S,MK,h^0x5bd1);g.putImageData(id,0,0);return c}
 function drawFloorMarks(i0,i1,j0,j1,vis){const u=Math.max(1,Math.round(TS/16)),R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
   // the stairs end at their banister: outside it, the tile is plain hall floor (with the banister's shadow on it)
   if(L1M&&L1.grand&&FLOORT)for(const[bx,by,bw,bh]of L1.grand.banister)for(let j=by;j<by+bh;j++){const k=bx+j*W;if(!stair[k]||j<j0-1||j>j1+1)continue;const outerLeft=!!stair[k+1],x=X(bx),y=Y(j),hx=outerLeft?x:x+TS/2;
@@ -6739,7 +6740,15 @@ function gDrawBeds(i0,i1,j0,j1){const G=gard;if(!G.beds)return;const u=Math.max(
   ctx.restore()}
 // ---- grass clumps: 8 shapes x 9 bends, each with the silhouettes the light model lays over it (dark veil, cold cast, flame warmth)
 let GRS=null;
-function gGrassSpr(){if(GRS)return GRS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
+// NES grass: tight tufts of 1-px blades in three flat tones (dark root, body, pale tip); teal, blue or violet tufts like the shrine's
+function nesGrassSpr(){const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
+  const PAL=[['#04161c','#0c4650','#1a7480','#62b4c0'],['#060a28','#16207a','#2c48b8','#7c98f0'],['#0c0624','#2c1a6a','#5a3ab0','#a888ec']];
+  GRS=[];for(let v=0;v<14;v++){const rn=gRng(v*2654435761+977),C=PAL[v%3],n=5+Math.floor(rn()*4),bl=[];
+    for(let q=0;q<n;q++){const bx=Math.round((rn()-.5)*12);bl.push({x:bx,y:Math.floor(rn()*2),h:4+rn()*6*(1-Math.abs(bx)/8),l:(bx/6)*.5+(rn()-.5)*.3})}
+    const row=[];for(let b=-4;b<=4;b++){const a=b/4*1.1,c=document.createElement('canvas');c.width=48;c.height=18;const g=c.getContext('2d');
+      for(const B of bl){let x=24+B.x,y=17-B.y;const st=Math.max(3,Math.round(B.h));for(let s=0;s<st;s++){const f=s/(st-1),ang=B.l*f+a*f*f;g.fillStyle=s<1?C[0]:f>.8?C[3]:f>.45?C[2]:C[1];g.fillRect(Math.round(x),Math.round(y),1,1);x+=Math.sin(ang);y-=Math.cos(ang)}}
+      row.push({a:c,k:tint(c,'rgb(0,1,6)'),w:tint(c,'rgb(255,150,70)'),c:tint(c,'rgb(60,80,190)')})}GRS.push(row)}return GRS}
+function gGrassSpr(){if(GRS)return GRS;if(NESA)return nesGrassSpr();const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
   GRS=[];for(let v=0;v<14;v++){const rn=gRng(v*2654435761+977),tall=v<5,sprig=v===8,mead=v>=9&&v<12,lawn=v>=12,n=sprig?3:mead?13+Math.floor(rn()*4):lawn?20:tall?15+Math.floor(rn()*5):12,bl=[];
     // 9-11: seeding meadow grass (the hollows), long thin stems with a pale head; 12-13: close short turf (the rises), a little lighter
     for(let q=0;q<n;q++){const bx=Math.round((rn()-.5)*(sprig?4:24)),D0=sprig?2:mead?5:lawn?6:7;bl.push({x:bx,y:Math.floor(rn()*D0*Math.sqrt(Math.max(0,1-(bx/13)**2))),h:sprig?3+rn()*2:mead?9+rn()*6:lawn?2+rn()*2.5:tall?6+rn()*5:3+rn()*3,l:(rn()-.5)*(mead?.8:.6),c:rn(),sd:mead&&rn()<.55})}// rooted over an oval patch of ground, not along a line
@@ -6819,12 +6828,12 @@ function gBake(sp,cd,dk){const qc=cd>.02?Math.round(cd*12):0,qk=dk>.005?Math.rou
   c=B[key]=document.createElement('canvas');c.width=sp.a.width;c.height=sp.a.height;const g=c.getContext('2d');g.drawImage(sp.a,0,0);if(qc){g.globalAlpha=qc/12;g.drawImage(sp.c,0,0)}if(qk){g.globalAlpha=qk/20;g.drawImage(sp.k,0,0)}return c}
 function gDrawGrass(j,i0,i1){const G=gard,S=gGrassSpr(),u=Math.max(1,Math.round(TS/16));let HC=null;if(APM)for(const C of L1C)if(C.holeFn>=draw.fn-2&&j<C.y+C.s&&j>C.y-14){HC=C;break}const hw=HC?(SUPW[HC.st]||.62)*HC.s/2:0,hcx=HC?HC.x+HC.s/2:0,hid=HC?(gx,gy)=>Math.abs(gx-hcx)<hw&&gy<HC.y+HC.s&&Math.hypot(gx-P.x,(gy-P.y)*.8)<2.6:null;/* only tufts behind the drawn shaft, never the grass beside it *//* the see-through hole behind a column shows you, not the grass swaying round you */
 
-  const W5=gWeedSpr(),one=(sp,x,y,w,h,dk,wm,cd)=>{ctx.drawImage(gBake(sp,cd,dk),x,y,w,h);if(ctx===wallLay&&draw.pmx){const m=draw.pmx;m.globalCompositeOperation='destination-out';m.drawImage(sp.a,x,y,w,h);m.globalCompositeOperation='source-over'}/* grass over a tree or stone is never part of its see-through */if(wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,w,h);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}};
+  const W5=gWeedSpr(),one=(sp,x,y,w,h,dk,wm,cd)=>{ctx.drawImage(gBake(sp,NESA?0:cd,dk),x,y,w,h);if(ctx===wallLay&&draw.pmx){const m=draw.pmx;m.globalCompositeOperation='destination-out';m.drawImage(sp.a,x,y,w,h);m.globalCompositeOperation='source-over'}/* grass over a tree or stone is never part of its see-through */if(wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,w,h);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}};
   for(let i=i0-1;i<=i1+1;i++){if(i<0||i>=W)continue;const k=i+j*W,gv=G.grass[k],eg=G.path[k]?(G.grass[k-W]&&G.grass[k-W]<3?1:0)|(G.grass[k-1]&&G.grass[k-1]<3?2:0)|(G.grass[k+1]&&G.grass[k+1]<3?4:0):0;if(!gv&&!eg&&!(G.weed&&G.weed[k]))continue;const tk=gTone(i,j),dk=G.td[tk*3],wm=G.td[tk*3+1],cd=G.td[tk*3+2];
     // where grass meets the cobbles it spills over the edge in short ragged tufts, so the field never ends on a straight line
     for(let q=0;q<3;q++){if(!(eg&(1<<q)))continue;for(let r=0;r<2;r++){const h1=ghs(i,j,q*7+r+40);if(h1<.3)continue;const gx=q===0?i+h1:q===1?i+.05+h1*.25:i+.7+h1*.25,gy=q===0?j+.08+ghs(j,i,q+r+50)*.35:j+.2+ghs(j,i,q+r+50)*.75,b=gBend(gx,gy),sp=S[5+Math.floor(h1*3)][b+4];
       gTarget(gx-.8,gx+.8,gy-1,gy,undefined,[gx-1.5,gx+1.5]);one(sp,Math.round(X(gx)-24*u),Math.round(Y(gy)-17*u),48*u,18*u,dk,wm,cd)}}
-    if(gv){const nq=gv===3?1:2;for(let q=0;q<nq;q++){let gx=i+ghs(i,j,q);const gy=j+.05+(q+ghs(j,i,q+5))/nq*.94,hq=ghs(i,j,q+9),gcl=G.gc?G.gc[k]:0,[pp,ps]=beetles.length?gPart(gx,gy):[0,1];if(pp>.62)continue;gx+=ps*pp*.7;const v=pp>.2?5+Math.floor(hq*3):gv===3?8:gv===2?(gcl===1&&hq<.8?9+Math.floor(hq/.8*3):gcl===2?12+Math.floor(hq*2):Math.floor(hq*5)):(gcl===2&&hq<.5?12+Math.floor(hq*4):5+Math.floor(hq*3)),b=pp>.2?ps*4:gBend(gx,gy),sp=S[v][b+4];
+    if(gv&&(!NESA||gVN(i*.3,j*.3,41)>.52&&ghs(i,j,77)<.7)){const nq=NESA?1:gv===3?1:2;for(let q=0;q<nq;q++){let gx=i+ghs(i,j,q);const gy=j+.05+(q+ghs(j,i,q+5))/nq*.94,hq=ghs(i,j,q+9),gcl=G.gc?G.gc[k]:0,[pp,ps]=beetles.length?gPart(gx,gy):[0,1];if(pp>.62)continue;gx+=ps*pp*.7;const v=pp>.2?5+Math.floor(hq*3):gv===3?8:gv===2?(gcl===1&&hq<.8?9+Math.floor(hq/.8*3):gcl===2?12+Math.floor(hq*2):Math.floor(hq*5)):(gcl===2&&hq<.5?12+Math.floor(hq*4):5+Math.floor(hq*3)),b=pp>.2?ps*4:gBend(gx,gy),sp=S[v][b+4];
       if(hid&&hid(gx,gy))continue;gTarget(gx-.8,gx+.8,gy-1,gy,undefined,[gx-1.5,gx+1.5]);const x=Math.round(X(gx)-24*u),y=Math.round(Y(gy)-17*u);ctx.drawImage(gBake(sp,cd,dk),x,y,48*u,18*u);
       if(wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,48*u,18*u);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}}
     if(G.weed&&G.weed[k]){const PS=gPlantSpr(),pk=PS[G.weed[k]-1],gx=i+.25+ghs(i,j,61)*.5,gy=j+.55+ghs(i,j,62)*.4,[wp,ws]=beetles.length?gPart(gx,gy):[0,1],b=wp>.25?ws*4:Math.max(-4,Math.min(4,Math.round(gBend(gx,gy)*(pk.h>30?.9:.6)))),sp=pk.row[b+4];gTarget(gx-pk.w/32,gx+pk.w/32,gy-pk.h/16,gy);one(sp,Math.round(X(gx)-pk.ax*u),Math.round(Y(gy)-pk.ay*u),pk.w*u,pk.h*u,pk.big?dk*.8:dk,pk.big?wm*.35:wm,cd)/* a big leaf would read as a flat blot under a full silhouette tint */}}}
@@ -6844,7 +6853,7 @@ function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;
   for(const T of G.trees)if(vx(T.x-7,T.x+8)){if(T.y+1===j||(j===j0&&T.y+1<j&&T.y+6>j))gDrawTree(T);const A=gTreeArt(T);for(const S of A.sl)if(T.y+S.r===j||(j===j0&&T.y+S.r<j&&T.y+S.r>j-3))gDrawTree(T,S)}// roots run out south over several rows: each row's slice goes down just before that row's grass
   if(wallMain)ctx=wallMain;gDrawGrass(j,i0,i1);if(wallMain)ctx=wallMain;gDrawLeaves(j);if(wallMain)ctx=wallMain;gDrawMist(j,i0,i1);ctx.restore();ctx=sv}
 // mist: each bank is a few soft lobes that roll and swell with the wind (faster in a gust), moonlit pale blue, warmed where a flame lights it
-function gDrawMist(j,i0,i1,dr){const G=gard;if(!G.mist)return;for(const M of G.mist){if(!M.dr!==!dr||(!dr&&Math.floor(M.y)!==j)||M.x+M.w<i0-2||M.x-M.w>i1+2)continue;
+function gDrawMist(j,i0,i1,dr){const G=gard;if(NESA)return;if(!G.mist)return;for(const M of G.mist){if(!M.dr!==!dr||(!dr&&Math.floor(M.y)!==j)||M.x+M.w<i0-2||M.x-M.w>i1+2)continue;
   gTarget(M.x-M.w,M.x+M.w,M.y-M.d,M.y+.4);const w=windAt(M.x,M.y),ph=WIND.ph*.5+M.ph,ti=Math.max(0,Math.min(W-1,Math.floor(M.x))),k=gTone(ti,j),dk=gard.td[k*3],wm=gard.td[k*3+1],lit=1-dk*.75;
   if(!G.puf){const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(.45,`rgba(${col},.6)`);g.addColorStop(.75,`rgba(${col},.2)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);return c};
     G.puf=mk(APM?'98,118,84'/* the approach: a muted, sickly grey-green miasma */:'118,136,196');G.pufW=mk('255,170,96')}
@@ -6860,7 +6869,12 @@ function gDrawMist(j,i0,i1,dr){const G=gard;if(!G.mist)return;for(const M of G.m
   const ox=ix+Math.round(camX*TS*sk),oy=iy+Math.round(camY*TS*sk),im=dx.getImageData(0,0,cw,ch),d=im.data,AO=.26,AB=Math.round(AO*255);for(let y=0;y<ch;y++){const br=((oy+y)&3)*4;for(let x=0,p=y*cw*4+3;x<cw;x++,p+=4){const v=d[p];if(v)d[p]=v/255/AO>(BAY[br+((ox+x)&3)]+.5)/16?AB:0}}
   dx.putImageData(im,0,0);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.drawImage(D,0,0,cw,ch,ix,iy,cw,ch);ctx.restore()}}
 // on the ground, under the overlay: the moon's shadows (soft, baked once), contact shadows at every foot, leaves that have settled
-function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;
+// NES ground: black earth with a few low patches of speckle (short dashes, violet), and flat flagstones: one tone a stone, a lit top-left lip, black joints
+function nesTex(kind,x,y,o,eRB,eTL,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c);
+  if(kind==='turf'){const cx=x>>4,cy=y>>4;let v=[3,4,8];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X0=cx+dx,Y0=cy+dy;if(h(X0,Y0,5)>.42)continue;const px=X0*16+4+h(X0,Y0,6)*8,py=Y0*16+4+h(X0,Y0,7)*8,rx=4+h(X0,Y0,8)*5,ry=1.6+h(X0,Y0,9)*1.6,ex=(x-px)/rx,ey=(y-py)/ry,d=ex*ex+ey*ey;
+    if(d<1&&(y&1)===0&&h(x>>1,y,11)<.62-d*.35)v=d<.4&&h(x,y,12)<.5?[58,44,104]:[34,26,70]}return v}
+  if(eRB)return[2,2,6];const t=(o*7)%3,b=t===0?[36,36,38]:t===1?[29,29,31]:[44,44,46];if(eTL)return[b[0]+16,b[1]+16,b[2]+16];if(o%9===4&&((x+y)%5===0))return[b[0]-14,b[1]-14,b[2]-14];return b}
+function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;if(NESA&&!G.gnC){G.gnC=G.shC=document.createElement('canvas');G.gnC.width=G.gnC.height=1}/* no soft ground variation or moon shadows */
   // the ground's big variation, across the whole courtyard so the earth tile never shows its repeat: darker bare patches, lighter grassy ones
   if(!G.gnC){const S=4,c=G.gnC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data;
     for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const wx=x/S,wy=y/S,h=gHgt(wx,wy),hx=gHgt(wx+.25,wy)-gHgt(wx-.25,wy),hy=gHgt(wx,wy+.25)-gHgt(wx,wy-.25),n=(gVN(wx*.35,wy*.35,911)*.6+gVN(wx*1.1,wy*1.1,912)*.4-.5)*.6+(-hx*.38-hy*.58)*2.4+h*.12,q=(x+y*W*S)*4;/* the relief: slopes toward the moon lighter, the far sides and hollows darker */if(n<0){D[q]=0;D[q+1]=2;D[q+2]=6;D[q+3]=Math.round(Math.min(1,-n*2.2)*150)}else{D[q]=46;D[q+1]=76;D[q+2]=84;D[q+3]=Math.round(Math.min(1,n*2.2)*55)}}g.putImageData(id,0,0)}
@@ -7123,7 +7137,8 @@ function centSprite(r,type,st,ai,fr){const key=((((r*3+type)*4+st)*16+ai)*4+fr);
     else{plate(r*(tail?.78:.92),r*(tail?.86:1.0),tail?3:4);
       g.strokeStyle='#8a86a0';g.lineWidth=1;g.beginPath();if(st>=1){g.moveTo(-r*.4,-r*.6);g.lineTo(-r*.05,-r*.1);g.lineTo(-r*.25,r*.35)}if(st>=2){g.moveTo(r*.35,-r*.55);g.lineTo(r*.05,r*.05);g.lineTo(r*.3,r*.6)}g.stroke()}}
   const id=g.getImageData(0,0,S,S);if(id&&id.data){const d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>100?255:0;g.putImageData(id,0,0)}CTSPR.set(key,c);return c}
-function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y,Math.min(r+1,12)))Ls.push([x,y,r,i,c,cl])};
+function drawLights(a,b,c,d,e){if(!NESA)return drawLights0(a,b,c,d,e);const R=Math.random,T0=t,k=Math.floor(t*6);let sd=(k%100003)*7919+13;t=k/6;Math.random=()=>(sd=(sd*16807)%2147483647)/2147483647;try{drawLights0(a,b,c,d,e)}finally{Math.random=R;t=T0}}
+function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y,Math.min(r+1,12)))Ls.push([x,y,r,i,c,cl])};
   for(let j=j0;j<=j1&&Ls.length<70;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]>0&&(i+j)%2===0)add(i+.5,j+.5-(L1M?l1Lift(i+.5,j+.5):0),1.6,.6,'255,140,50');else if(acid[k]>.35&&(i+j)%2===0)add(i+.5,j+.5,1.2,.28,'240,210,60')}
   const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y-(L1M?l1Lift(jt.x,jt.y):0),2.3+Math.random()*.5,.5+Math.random()*.25,'255,150,60')});
   for(const d of doors){const fl=.75+.25*Math.sin(t*9+d.x*3)+Math.random()*.08;if(d.horiz){if(d.st==='gate')continue;/* nobody lit the outside */if(d.st==='front'){if(d.ajar>0)add(d.x+d.w/2,d.y-.6,1+d.ajar*3.4,.5*Math.min(1,d.ajar),'110,150,255');/* the night coming in while the doors close */add(d.x-.5,d.y-.4,2.6*fl,.55,'255,150,60');add(d.x+d.w+.5,d.y-.4,2.6*fl,.55,'255,150,60');continue}if(d.st==='arch'){add(d.x+d.w/2,d.y+1.5,3.2,.3,'110,150,255');continue}add(d.x-.5,d.y+1.2,2.6*fl,.55,'255,150,60');add(d.x+(d.w||4)+.5,d.y+1.2,2.6*fl,.55,'255,150,60')}}
@@ -7150,7 +7165,7 @@ function drawLights(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y
   if(salt.life>0)add(salt.x,salt.y,2.6,.3*Math.min(1,salt.life/2),'240,235,225');
   {const ca=Math.cos(P.aim),sa=Math.sin(P.aim);if(P.pose==='carry'){const sd=P.face===2?-1:1;LX=P.x+sd*.45+rnd(-.05,.05);LY=P.y-1.25+rnd(-.05,.05)}else{LX=P.x+ca*.75+rnd(-.05,.05);LY=P.y+sa*.75-.3+rnd(-.05,.05)}if(CARTM&&CART&&CART.held&&CART.state==='ok'){const q=cartLampW(CART),[hx,hy]=cartHv(CART.d);LX=q[0]+hx*.75+rnd(-.03,.03);LY=q[1]+hy*.75+.55+rnd(-.03,.03)}/* its pool falls on the floor just ahead: a light's brightest point burns out whatever sits on it *//* pushing, the flamethrower is put away: the cart's lantern is your light */if(P.cocoon){/* wrapped: the pilot light glows through the silk's foot, its pool on the floor in front */LX=P.x+rnd(-.03,.03);LY=P.y+1.6+rnd(-.03,.03)}if(isSolid(Math.floor(LX),Math.floor(LY))){LX=P.x;LY=P.y}}
   if(CARTM&&CART&&CART.state==='ok'&&!CART.held){const q=cartLampW(CART),fl=.9+.1*Math.sin(t*7);add(q[0],q[1],1.5*fl,.35,'255,150,60')}// parked, its lantern still burns low
-  const LYF=LY,PLIFT=L1M?l1Lift(P.x,P.y):0;LY-=PLIFT;
+  if(NESA){LX=Math.round(LX*16)/16;LY=Math.round(LY*16)/16}const LYF=LY,PLIFT=L1M?l1Lift(P.x,P.y):0;LY-=PLIFT;
   const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else if(PUBM&&PUB&&PUB.hideP){if(!PUB.masked&&!PUB.slump)add(P.x+.3,P.y-.9,.9,.1+PUB.ember*.2,'255,140,60')/* the pipe's ember, not the torch */}else add(LX,LY,(firing?3.6:2.4)+Math.random()*(firing?1:.4),firing?.85:.55,'255,140,50');if(!CANDLE()&&FJ.tip&&!isSolid(Math.floor(FJ.tip.x),Math.floor(FJ.tip.y)))add(FJ.tip.x,FJ.tip.y,2.2+Math.random()*.6,.5+.1*(P.flame-1)/7,'255,140,50');// small lights (torches, glows) only count when the player can see the source itself: a torch on the far face of a wall stays dark
   for(let q=Ls.length-1;q>=0;q--){const l=Ls[q];if(l[2]>=4)continue;const dx=P.x-l[0],dy=P.y-l[1],d=Math.hypot(dx,dy)||1,m=Math.min(.6,d)/d;if(!sightClr(P.x,P.y,l[0]+dx*m,l[1]+dy*m))Ls.splice(q,1)}
   if(STUDIO)studioLights(Ls);lastLs=Ls;const tr=PUBM&&PUB&&PUB.hideP?10.5:CANDLE()?candleR()+Math.sin(t*7)*.12+Math.sin(t*17)*.08+(Math.random()-.5)*.15:12.5+(firing?1.6+Math.random()*.6:0)+Math.sin(t*11)*.3+Math.sin(t*27)*.2+(Math.random()-.5)*.6,px=X(LX)+shx,py=Y(LY)+shy;lastTr=tr;
@@ -7222,14 +7237,13 @@ uniform vec2 off;
 vec3 at(vec2 g){return texture2D(t,vec2((g.x+.5)*apx+off.x,src.y-((g.y+.5)*apx+off.y))/src).rgb;}
 float lum(vec3 c){return max(c.r,max(c.g,c.b));}
 float stp(float l){return l<.2?l/.2:l<.3?1.+(l-.2)/.1:l<.42?2.+(l-.3)/.12:l<.56?3.+(l-.42)/.14:4.;}
-void main(){vec2 pp=vec2(uv.x*src.x,(1.-uv.y)*src.y)-off,g=floor(pp/apx),T=floor(g/8.)*8.;vec3 c=at(g),cb=vec3(0.);float lb=0.;
-/* NES-like: light and palette are chosen per 8x8 tile (like the console's attribute palettes); inside a tile a pixel only goes one step darker or lighter than the tile, by its own value; no dither */
-for(int j=0;j<4;j++)for(int i=0;i<4;i++){vec3 q=at(T+vec2(float(i)*2.+.5,float(j)*2.+.5));cb+=q;lb+=lum(q);}cb/=16.;lb/=16.;
+void main(){vec2 pp=vec2(uv.x*src.x,(1.-uv.y)*src.y)-off,g=floor(pp/apx);vec3 c=at(g);
+/* the art is flat now: each art pixel goes to its own family and light step; only where the light crosses from one step to the next is there a thin band of 50% checker, fixed to the world (it never crawls) */
 float l=lum(c);int fm=fam(c);
 if((fm==5||fm==4)&&l>.62&&(l-min(c.r,min(c.g,c.b)))/l>.45){gl_FragColor=vec4(l>.92&&c.g>.75?vec3(.988,.878,.659):c.g>.5*c.r?vec3(.973,.722,0.):vec3(.894,.361,.063),1.);return;}
-float s=floor(stp(lb)+.5),r=(l-lb)/max(lb,.06);if(r>amp)s+=1.;else if(r<-amp*1.3)s-=1.;
-int f2=fam(cb);if(l>.25&&fm!=f2&&(l-min(c.r,min(c.g,c.b)))/l>.5)f2=fm;/* a strongly coloured pixel keeps its own family (eyes, gems, blood) */
-gl_FragColor=vec4(rc(f2,int(clamp(s,0.,4.))),1.);}`));
+float v=stp(l),s=floor(v),fr=v-s;bool ck=mod(g.x+g.y,2.)<.5;
+if(fr>1.-amp)s+=1.;else if(fr>1.-amp*2.&&ck)s+=1.;
+gl_FragColor=vec4(rc(fm,int(clamp(s,0.,4.))),1.);}`));
 gl.linkProgram(q);if(gl.getProgramParameter(q,gl.LINK_STATUS)){const fb=gl.createFramebuffer(),tq=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tq);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindTexture(gl.TEXTURE_2D,tx);
   RETRO.np={p:q,fb,tq,tx,w:0,h:0,off:gl.getUniformLocation(q,'off'),a:gl.getAttribLocation(q,'a'),src:gl.getUniformLocation(q,'src'),apx:gl.getUniformLocation(q,'apx'),amp:gl.getUniformLocation(q,'amp'),t:gl.getUniformLocation(q,'t')}}}
 RETRO.p=p;RETRO.ucrt=gl.getUniformLocation(p,'crt');RETRO.unes=gl.getUniformLocation(p,'nesm');RETRO.gl=gl;RETRO.cvs=g;RETRO.t2=t2;RETRO.oc=document.createElement('canvas');RETRO.u=gl.getUniformLocation(p,'src');RETRO.uo=gl.getUniformLocation(p,'outd');RETRO.ul=gl.getUniformLocation(p,'lift')}
@@ -7240,7 +7254,7 @@ function retroFx(){if(!RETRO.m&&!RETRO.nes){if(RETRO.cvs)RETRO.cvs.style.display
 const g=RETRO.cvs,gl=RETRO.gl,r=cv.getBoundingClientRect(),dp=Math.max(2,devicePixelRatio||1),w=Math.round(r.width*dp),h=Math.round(r.height*dp);g.style.display='block';if(g.width!==w||g.height!==h){g.width=w;g.height=h}
 const N=RETRO.nes&&RETRO.np;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,N?N.tx:gl.getParameter(gl.TEXTURE_BINDING_2D));gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);
   if(N){/* the palette lock, into its own texture at the canvas's size */if(N.w!==cv.width||N.h!==cv.height){N.w=cv.width;N.h=cv.height;gl.bindTexture(gl.TEXTURE_2D,N.tq);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N.w,N.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,N.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,N.tq,0)}
-    gl.bindFramebuffer(gl.FRAMEBUFFER,N.fb);gl.viewport(0,0,N.w,N.h);gl.useProgram(N.p);gl.bindTexture(gl.TEXTURE_2D,N.tx);gl.uniform1i(N.t,0);gl.uniform2f(N.src,cv.width,cv.height);gl.uniform1f(N.apx,Math.max(1,Math.round(TS/16))*dpr);gl.uniform1f(N.amp,window.NESAMP!=null?window.NESAMP:.28);{const ap=Math.max(1,Math.round(TS/16))*dpr,m=v=>((v%ap)+ap)%ap;gl.uniform2f(N.off,m(X(0)*dpr),m(Y(0)*dpr))}gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,N.fb);gl.viewport(0,0,N.w,N.h);gl.useProgram(N.p);gl.bindTexture(gl.TEXTURE_2D,N.tx);gl.uniform1i(N.t,0);gl.uniform2f(N.src,cv.width,cv.height);gl.uniform1f(N.apx,Math.max(1,Math.round(TS/16))*dpr);gl.uniform1f(N.amp,window.NESAMP!=null?window.NESAMP:.22);{const ap=Math.max(1,Math.round(TS/16))*dpr,m=v=>((v%ap)+ap)%ap;gl.uniform2f(N.off,m(X(0)*dpr),m(Y(0)*dpr))}gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(RETRO.p);gl.bindTexture(gl.TEXTURE_2D,N.tq)}else gl.bindTexture(gl.TEXTURE_2D,RETRO.np?RETRO.np.tx:gl.getParameter(gl.TEXTURE_BINDING_2D));
   gl.viewport(0,0,w,h);gl.uniform1f(RETRO.ucrt,RETRO.m?1:0);gl.uniform1f(RETRO.unes,N?1:0);gl.uniform2f(RETRO.u,cv.width,cv.height);gl.uniform1f(RETRO.ul,window.CRTLIFT!=null?window.CRTLIFT:.35);gl.uniform1f(RETRO.uo,document.body.classList.contains('outdoor')?1:0);{const oc=RETRO.oc,ow=Math.round(r.width),oh=Math.round(r.height);if(oc.width!==ow||oc.height!==oh){oc.width=ow;oc.height=oh}const o=oc.getContext('2d');o.clearRect(0,0,ow,oh);o.imageSmoothingEnabled=true;
   if(typeof hud!=='undefined'&&hud&&!STUDIO)o.drawImage(hud,0,0,ow,oh);if(TKC&&TKC.style.display!=='none')o.drawImage(TKC,0,0,ow,oh);
