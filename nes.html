@@ -253,9 +253,9 @@ function buildWallTex(){// big ashlar blocks (2 tiles wide, 1 tall), staggered, 
     const eR=at(x+1,y)!==o,eB=at(x,y+1)!==o,eL=at(x-1,y)!==o,eT=at(x,y-1)!==o;
     if(eB||eR){r=7;gg=8;b=24;MK[x+y*S]=1}else if(eT){r+=14;gg+=18;b+=46}else if(eL){r+=8;gg+=10;b+=26}else if(at(x,y+2)!==o||at(x+2,y)!==o){r-=5;gg-=6;b-=14}
     const lx=((x-(at(x,y)%2?0:0))%32+32)%32;if(T.chip&&Math.abs(x%32-T.cx)<2&&Math.abs((y%16)-T.cy)<2){r-=6;gg-=7;b-=18}
-    const nz=rn();if(nz<.07){r-=5;gg-=5;b-=12}else if(nz>.96){r+=6;gg+=7;b+=16}
+    const nz=rn();if(!NESA){if(nz<.07){r-=5;gg-=5;b-=12}else if(nz>.96){r+=6;gg+=7;b+=16}}else if(MK[x+y*S]){r=2;gg=2;b=8}/* nes: clean blocks, black joints */
     const q=(x+y*S)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255}
-  chipTex(D,S,MK,4243);g.putImageData(id,0,0);WALLT=c}
+  if(!NESA)chipTex(D,S,MK,4243);g.putImageData(id,0,0);WALLT=c}
 function wallTexCol(i,wy0,wy1,x,yb,jb){// draw world-anchored wall texture for column i between world rows wy0..wy1 (tiles); yb = screen y of world row jb
   if(!WALLT)buildWallTex();let wy=wy0;while(wy<wy1-1e-6){const ty=((wy*16)%64+64)%64,take=Math.min(wy1-wy,(64-ty)/16);ctx.drawImage(WALLT,(i*16)%64,ty,16,take*16,x,Math.round(yb-(jb-wy)*TS),TS,Math.ceil(take*TS));wy+=take}}
 function buildFloor(){// tileable 4x4-tile castle flagstone texture (two tones: chambers / halls)
@@ -269,10 +269,10 @@ function buildFloor(){// tileable 4x4-tile castle flagstone texture (two tones: 
       if(edgeR||edgeB){r=10;gg=11;b=26;MK[x+y*S]=1}                       // mortar
       else if(edgeT||edgeL){r+=10;gg+=11;b+=22}               // worn top-left lip catches light
       else if(at(x+2,y)!==o||at(x,y+2)!==o){r-=5;gg-=5;b-=9}  // shadowed bottom-right
-      const n=rn();if(n<.06){r-=6;gg-=6;b-=10}else if(n>.97){r+=7;gg+=7;b+=12}
+      const n=rn();if(NESA){if(MK[x+y*S]){r=2;gg=2;b=8}}else if(n<.06){r-=6;gg-=6;b-=10}else if(n>.97){r+=7;gg+=7;b+=12}
       if(st.crack&&!edgeR&&!edgeB&&((x*7+y*3+o*11)%23===0||((x+y+o)%9===0&&(x*y+o)%5===0))){r=12;gg=13;b=30}
       const q=(x+y*S)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255}
-    chipTex(D,S,MK,th?5311:5303);g.putImageData(id,0,0);FLOORT.push(c)}for(const k of FLOORK)FLOORT.push(floorTex(k))}
+    if(!NESA)chipTex(D,S,MK,th?5311:5303);g.putImageData(id,0,0);FLOORT.push(c)}for(const k of FLOORK)FLOORT.push(floorTex(k))}
 let dripSpots=[],fallers=[],splashes=[];let ripples=[],drips=[],WATERF=null,wpools=[];let mapSeed=0,genTry=0,furn=null,fdir=null,fheat=null,fburn=null,fgen=null,fcaught=null,smoulder=[],igniteQ=[],water=null,burning=[],bones=[],loot=[],closets=[],altars=[],fountains=[];
 const FT={TABLE:1,CHAIR:2,BARREL:3,CRATE:4,PEW:5,BED:6,SHELF:7,ALTAR:8,RACK:9,DOOR:10,FOUNT:11,BIGBED:12,GTABLE:13,RUG:14,TIPPED:15,STABLE:16,OVEN:17,CAULD:18,BLOCK:19,SACK:20,BIER:21,HEAP:22,CANDST:23,STALL:24,RUBBLE:25};let covers=[],coverOf=null,runners=[],runAt=null;
 function seedRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -471,11 +471,11 @@ function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.
     const eR=at(x+1,y)!==o,eB=at(x,y+1)!==o,eL=at(x-1,y)!==o,eT=at(x,y-1)!==o;
     if(kind!=='dirt'){if(eR||eB){r=mort[0];gg=mort[1];b=mort[2];MK[x+y*S]=1}else if(eT||eL){r+=9;gg+=10;b+=18}else if(at(x+2,y)!==o||at(x,y+2)!==o){r-=4;gg-=4;b-=8}}
     if(wood&&!eR&&!eB&&((x*7+o*13)%11===0||(y+o)%3===0&&(x+o*5)%9<2)){r-=6;gg-=5;b-=6}
-    const n=rn();if(n<.05){r-=5;gg-=5;b-=9}else if(n>.97){r+=6;gg+=6;b+=10}
+    const n=rn();if(NESA){}else if(n<.05){r-=5;gg-=5;b-=9}else if(n>.97){r+=6;gg+=6;b+=10}
     const p=post&&post(x,y,o);if(p){r+=p[0];gg+=p[1];b+=p[2]}
     // every floor is cast in the castle's blue stone tones: keep the pattern's brightness, drop its hue
-    const L=Math.max(0,(r+gg+b)/3),q=(x+y*S)*4,tq=kind==='turf';if(NESA&&(tq||kind==='path')){const c=nesTex(kind,x,y,o,eR||eB,eT||eL,S);D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255;continue}D[q]=L*(tq?.5:.66);D[q+1]=L*(tq?.82:.75);D[q+2]=Math.min(255,L*(tq?1.25:1.59));D[q+3]=255}
-  if(!wood&&kind!=='dirt'&&!(NESA&&(kind==='turf'||kind==='path')))chipTex(D,S,MK,h^0x5bd1);g.putImageData(id,0,0);return c}
+    const L=Math.max(0,(r+gg+b)/3),q=(x+y*S)*4,tq=kind==='turf';if(NESA&&(tq||kind==='path')){const c=nesTex(kind,x,y,o,eR||eB,eT||eL,S);D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255;continue}D[q]=L*(tq?.5:.66);D[q+1]=L*(tq?.82:.75);D[q+2]=Math.min(255,L*(tq?1.25:1.59));D[q+3]=255;if(NESA&&MK[x+y*S]){D[q]=2;D[q+1]=2;D[q+2]=8}/* nes: black joints */}
+  if(!wood&&kind!=='dirt'&&!NESA)chipTex(D,S,MK,h^0x5bd1);g.putImageData(id,0,0);return c}
 function drawFloorMarks(i0,i1,j0,j1,vis){const u=Math.max(1,Math.round(TS/16)),R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
   // the stairs end at their banister: outside it, the tile is plain hall floor (with the banister's shadow on it)
   if(L1M&&L1.grand&&FLOORT)for(const[bx,by,bw,bh]of L1.grand.banister)for(let j=by;j<by+bh;j++){const k=bx+j*W;if(!stair[k]||j<j0-1||j>j1+1)continue;const outerLeft=!!stair[k+1],x=X(bx),y=Y(j),hx=outerLeft?x:x+TS/2;
@@ -7260,7 +7260,6 @@ void main(){vec2 pp=vec2(uv.x*src.x,(1.-uv.y)*src.y)-off,g=floor(pp/apx);vec3 c=
 float l=lum(c);int fm=fam(c);bool pl=false;{vec2 cp=(g+.5)*apx+off,mq=(cp-pr.xy)/max(pr.zw,vec2(1.));if(pr.z>0.&&mq.x>0.&&mq.y>0.&&mq.x<1.&&mq.y<1.)pl=texture2D(pm,vec2(mq.x,mq.y)).a>.5;}
 if((fm==5||fm==4)&&l>.7&&(l-min(c.r,min(c.g,c.b)))/l>.62){gl_FragColor=vec4(l>.92&&c.g>.75?vec3(0.9647,0.7451,0.7020):c.g>.5*c.r?vec3(0.8157,0.4157,0.3137):vec3(0.4863,0.3255,0.2431),1.);return;}/* flame in the shrine's own face colours */
 if(!pl){/* lit by a flame, a thing keeps its own colour: purple stays purple, teal teal, grey grey; the light only lifts it up its ramp */float k=.4*min(c.r,min(c.g/.55,c.b/.25));vec3 dw=c-k*vec3(1.,.55,.25);if(lum(dw)>.03)fm=fam(dw);}
-if(!pl&&l>.08){/* painted texture noise: a pixel's light step is read from its neighbourhood (3x3), so a speckled stone face settles into flat patches; edges against black keep their own value */float sm=0.,nk=0.,mx=0.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){float q=lum(at(g+vec2(float(i),float(j))));mx=max(mx,q);if(q>.08){sm+=q;nk+=1.;}}if(l<mx*.8&&l<sm/max(nk,1.)*.97)l=min(l,mx*.4);else if(nk>6.5){float m=sm/nk;l=mix(l,m,.75);}}/* a pixel well below its brightest neighbour is a joint, crack or edge: it stays a dark line, never smoothed away */
 float v=stp(l),s=floor(v),fr=v-s;bool ck=mod(g.x+g.y,2.)<.5;
 if(fr>1.-amp)s+=1.;else if(fr>1.-amp*2.&&ck)s+=1.;
 if(tl.z>0.&&!pl){/* outdoors the torchlight's rim breaks up in an ordered dither (fixed to the world), dropping step by step to black */vec2 cp=(g+.5)*apx+off;float e=clamp((length((cp-tl.xy)*vec2(1.,1.1))/tl.z-.68)/.32,0.,1.);if(e>0.&&e>=1.-b4(g)*.94-.03)s=0.;else if(e>.5&&s>1.)s-=1.;}
