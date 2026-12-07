@@ -31,6 +31,7 @@ A small story in a big ruined world: the exterminator finds what he came for, an
 - **Visions replace dreams.** A being reaches Joryn through visions tied to the sword. It stays unnamed and may come back through the game. Open: what triggers a vision.
 - **The mount.** Joryn rides a strange fantasy mount, a weird alien horse, across the wastes. It can't go all the way to the castle (the poison is too thick), so he lets it go and goes on foot.
 - **No dog.** The dog is cut.
+- **Upgrades and sword forms.** Upgrades still come out of combat, as now. What changes is the sword's form (flame and others), possibly granted by the visions; how is still open.
 
 * **Joryn:** the masked exterminator is named Joryn. He is both wizard and exterminator: in this world magic is a mix of old technology and the unknown, as in Gene Wolfe.
 * **Who he is to others:** like Vampire Hunter D, a quiet stranger and a bit of a fish out of water. The story may hint he has a reputation, but it doesn't matter much.
