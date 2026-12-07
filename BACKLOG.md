@@ -1,4 +1,4 @@
-# BUG WIZARD backlog (working copy)
+# POISON WORLD backlog (working copy)
 
 The design bible's Backlog section is the master list. This file tracks the work in the repo as it goes.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Wizard Exterminator Prototype</title>
+<title>Poison World</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -7257,7 +7257,7 @@ if(/(^|[#&])bench\b/.test(location.hash)){const gpu=!/(^|[#&])cpu\b/.test(locati
   if(!gpu){try{res=JSON.parse(sessionStorage.getItem('wx_bench')||'{}')}catch(e){}}
   const show=()=>{const d=document.createElement('pre');d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;background:#0b0c18;color:#e8e2d0;border:1px solid #6a70c0;padding:18px 22px;font:14px/1.6 monospace;white-space:pre;user-select:text';
     const row=(m,r)=>`${m.padEnd(8)}${r[0].padEnd(15)}${String(r[1]).padStart(4)} fps   ${String(r[2]).padStart(3)}% slow   worst-5% ${r[3]}ms   ~${r[4]} bugs`;
-    d.textContent='BUG WIZARD benchmark  ('+innerWidth+'x'+innerHeight+', '+devicePixelRatio+'x)\n\n'+[['gpu',res.gpu],['#cpu',res.cpu]].filter(x=>x[1]).map(([m,rs])=>rs.map(r=>row(m,r)).join('\n')).join('\n\n')+'\n\n"slow" = frames over 20ms (below 60fps). Send these numbers to Claude.';document.body.appendChild(d);window.BOT=null};
+    d.textContent='POISON WORLD benchmark  ('+innerWidth+'x'+innerHeight+', '+devicePixelRatio+'x)\n\n'+[['gpu',res.gpu],['#cpu',res.cpu]].filter(x=>x[1]).map(([m,rs])=>rs.map(r=>row(m,r)).join('\n')).join('\n\n')+'\n\n"slow" = frames over 20ms (below 60fps). Send these numbers to Claude.';document.body.appendChild(d);window.BOT=null};
   const run=n=>{if(n>=PH.length){res[gpu?'gpu':'cpu']=out;try{sessionStorage.setItem('wx_bench',JSON.stringify(res))}catch(e){}if(gpu){location.hash=location.hash.replace('#bench','#bench&cpu');location.reload();return}show();return}
     const[name,l1,bo]=PH[n];window.L1FORCE=l1;window.BOSSFORCE=bo;window.BOTRUN=1;window.DMG={};window.HZ={};window.BOTOPT={};MODE='flame';mapSeed=5;muted=true;Math.random=seedRng(4242);/* same dice each run so the swarms compare */start();window.startBot();
     let home=null;const NB=+((location.hash.match(/nb=(\d+)/)||[])[1])||130,keep=(hold)=>{P.hp=P.max;if(hold){/* the bot may move, but stays in the nest's room */if(home&&Math.hypot(P.x-home[0],P.y-home[1])>6){P.x=home[0];P.y=home[1];P.vx=P.vy=0}/* hold NB bugs around the player so both runs draw the same swarm: strays far behind are dropped and topped up close by */for(let q=mites.length-1;q>=0;q--)if(Math.hypot(mites[q].x-P.x,mites[q].y-P.y)>10)mites.splice(q,1);if(mites.length>NB)mites.length=NB;for(let q=0;mites.length<NB&&q<NB*3;q++){const a=Math.random()*6.283,r=2+Math.random()*4,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,k=Math.floor(x)+Math.floor(y)*W;if(x<1||y<1||x>=W-1||y>=H-1||solid[k]||furn[k]||(pit&&pit[k]))continue;const m=mites[(Math.random()*mites.length)|0];spawnSmall(m?m.kind:'slick',x,y,null)}}},t00=performance.now();

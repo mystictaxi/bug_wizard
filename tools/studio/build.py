@@ -27,7 +27,7 @@ markup=re.sub(r'<script>.*?</script>','',body,flags=re.S)
 engine=('// built by tools/studio/build.py from index.html; do not edit\n'
  f'document.head.insertAdjacentHTML("beforeend",{json.dumps(head)});document.body.insertAdjacentHTML("afterbegin",{json.dumps(markup)});\n'+script)
 page=('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
- '<title>Bug Wizard Studio</title><style>html,body{margin:0;background:#0b0c12}</style></head><body>\n'
+ '<title>Poison World Studio</title><style>html,body{margin:0;background:#0b0c12}</style></head><body>\n'
  f'<script>window.STUDIO_START={json.dumps({"subj":subj,"anim":anim,"ang":int(ang)})}</script>\n<script src="engine.js"></script>\n</body></html>\n')
 os.makedirs(out,exist_ok=True)
 open(os.path.join(out,'engine.js'),'w').write(engine);open(os.path.join(out,'studio.html'),'w').write(page)

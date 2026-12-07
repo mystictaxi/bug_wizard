@@ -1,4 +1,4 @@
-# BUG WIZARD
+# POISON WORLD
 
 Top-down survivors-like: a masked exterminator burns giant bugs out of a dark castle keep.
 The whole game is one self-contained file, `index.html` (canvas 2D + WebAudio, no dependencies). Open it in a browser.

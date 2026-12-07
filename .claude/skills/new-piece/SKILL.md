@@ -1,6 +1,6 @@
 ---
 name: new-piece
-description: Required procedure for creating or redesigning any object, prop, furniture, decoration, wall piece, creature, bug, enemy or boss in BUG WIZARD. Load before designing or drawing anything new, and before changing how an existing piece or creature looks.
+description: Required procedure for creating or redesigning any object, prop, furniture, decoration, wall piece, creature, bug, enemy or boss in POISON WORLD. Load before designing or drawing anything new, and before changing how an existing piece or creature looks.
 ---
 
 # New object or creature: build it by the design bible
@@ -9,7 +9,7 @@ Do every step, in order. Don't draw anything until steps 1 and 2 are done.
 
 ## 1. Read the rules (every time, not from memory)
 Read the live design bible (https://claude.ai/artifact/MEEKwCREYSZ6uGy1sLmz2U). If you can't reach it, read the mirror
-`docs/BUG WIZARD - Design Bible.md` and say it may be behind. Always read:
+`docs/POISON WORLD - Design Bible.md` and say it may be behind. Always read:
 - **Look & sound**, in full: light model, rim light, projection, scale table, depth rule, spill rule.
 - **Level 1 style checklist** (or the checklist for the level the piece is in).
 - Tone rules (no relief or celebration; creatures are menacing, never cute).

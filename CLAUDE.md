@@ -1,4 +1,4 @@
-# BUG WIZARD: notes for Claude
+# POISON WORLD: notes for Claude
 
 - Game = `index.html`, one big minified-style script. Edit with exact-string replacements; after edits run
   `node --check` on the extracted script: `python3 -c "import re;s=open('index.html').read();open('/tmp/g.js','w').write(re.findall(r'<script>(.*?)</script>',s,re.S)[-1])" && node --check /tmp/g.js`
@@ -15,12 +15,12 @@
 - Studio: `index.html#studio` (or `#studio&subj=chair&anim=idle&ang=90`): empty stage with a subject picker, facing, action, zoom, background, ambient, two movable lights, torch, pause, Save PNG. Use it to check any character, creature or object from every angle and under different light. Subjects are one table, `STUDIO_SUBJECTS` in `index.html` (`key:[label, kind, opts]`); a new piece of furniture is one entry (`furn` with its `FT` name and footprint), wall pieces, doors and fireplaces are `scene` subjects (the studio loads real level 1 and frames the first example); other kinds may need a branch in `studioSubject`. `python3 tools/studio/build.py --list` lists them.
 - **Studio review rule (every change to a character, creature or object):** run `python3 tools/studio/build.py <subject> [action] [facing]`. It writes a tiny `tools/studio/build/studio.html` (just the opening subject) and `engine.js` (the game), and says whether the engine changed since the last publish. Publish `studio.html` to the studio artifact, https://claude.ai/artifact/6Ge3iVYzsh9xZMaohkYaNe (as `url`; never a new artifact). Only if it says the engine CHANGED, also pass `files={"engine.js": "tools/studio/build/engine.js"}` (list the artifact's files first), then run `build.py --published` and commit `tools/studio/engine.sha`. Then `open` the artifact. The page is small, so reading it before a publish is cheap.
 - Bot source lives in `bot/bot.js`; always re-embed with `bot/embed.py` after changing it.
-- The design bible (tone, systems, bestiary, backlog) is the BUG WIZARD Design Bible doc. Tone rule: no relief/celebration moments.
+- The design bible (tone, systems, bestiary, backlog) is the POISON WORLD Design Bible doc. Tone rule: no relief/celebration moments.
 - The owner prefers brief replies.
 - **Auto-push rule (standing permission from the owner):** when a task is done and tests out OK (`node --check`, bot run for
   gameplay, screenshots for visuals), commit and push straight to `main` (as well as the session branch) without asking.
   Don't push if anything fails; say what failed instead. **Every push to main:** republish `index.html` to the game artifact
-  "Bug Wizard" (slug `dad93dfe-b15f-4b90-bc5d-e4849e2d3760`, https://claude.ai/artifact/U2Qwcmx2ggKgnEnJVDDgP9; never a new
+  "Bug Wizard", to be retitled Poison World at the next publish (slug `dad93dfe-b15f-4b90-bc5d-e4849e2d3760`, https://claude.ai/artifact/U2Qwcmx2ggKgnEnJVDDgP9; never a new
   artifact) and give the owner the game link in the reply.
 - Columns/supports: always placed by `placeSupports` (any builder, any room); follow the rules in the design bible's "Columns and supports" section (square footprints, sized to the room, centred on the room/fireplace axis or their wall gap, never overlapping in 3/4, lit per light, faded tops ; broken columns are off: `BROKEN_COLS=0`).
 - **Wall rhythm rule (every wall piece: windows, decor, pilasters):** lay a wall's pieces out against each other, never one at a time. Pilasters are

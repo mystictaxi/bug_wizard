@@ -1,12 +1,14 @@
 > Mirror of the live design bible: https://claude.ai/artifact/MEEKwCREYSZ6uGy1sLmz2U. Edit the live doc, not this file.
 
-# BUG WIZARD — Design Bible
+# POISON WORLD — Design Bible
+
+*The game was called Bug Wizard until December 2026; it is now Poison World.*
 
 Nov 29, 2026 · @Gage
 
 ## Pitch & pillars
 
-Bug Wizard is a top-down survivors-like: a masked wizard-exterminator with a flamethrower clears giant, gross bugs out of an ancient castle keep overrun by an evil infestation.
+Poison World is a top-down survivors-like: a masked wizard-exterminator with a flamethrower clears giant, gross bugs out of an ancient castle keep overrun by an evil infestation.
 
 - **Hook:** the big bugs look insane, and the game is beautiful and atmospheric for the genre, with quiet moments and real exploration.
 - **Detective work:** infestations hide under furniture. Reading clues and searching rooms is half the game.
@@ -489,7 +491,7 @@ For reference, a Vampire Survivors stage runs 30 minutes, scripted minute by min
 
 The whole game is one self-contained HTML file: canvas 2D, WebAudio and no dependencies.
 
-- **Live build:** the Wizard Exterminator Prototype artifact, now titled Bug Wizard.
+- **Live build:** the Wizard Exterminator Prototype artifact, later Bug Wizard; the game is now called Poison World.
 - **Debug hooks:** open the game with `#dbg` for the `DBG` helpers (gen seed, teleports, spawns).
 - **Test bot:** embedded in the game (`window.startBot`, reading `window.__ENV`). It plays full levels: searches covers, kites, bombs, resupplies, escorts survivors.
 - **Harness:** `bot/mkbot.py` builds a headless copy and `bot/run.py <seed> <minutes>` runs a level fast in Chromium, logging clears, deaths and damage sources.
@@ -523,7 +525,7 @@ From a Dec 1 audit: two bot runs (seeds 5 and 11) cleared all four wings in 9–
 - [ ] Spore soft gate on the great hall, replacing the boss-test top-up on entry.
 - [ ] Rot spreading from the lair: heavier spores, webs and sacs in the back wings.
 - [ ] Dramatic front-door arrival.
-- [ ] Title and title card still say Wizard Exterminator; rename to Bug Wizard.
+- [ ] Rename the game artifact (still titled Bug Wizard) to Poison World at the next publish.
 - [ ] Remove test modes from the title card (Watch, Boss test, Explore).
 - [x] Action bar order: Bomb, Burn (Detonate and Siphon removed Dec 5).
 - [ ] HUD zone count shows x/5 (counts the boss); show the 4 cracks.
