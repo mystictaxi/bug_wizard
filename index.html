@@ -3355,7 +3355,7 @@ function gateInit(){const g=GATE={k:new Set(),hall:L1R?L1R.find(r=>r.id==='great
 // ---- the way in (played once): walk into the open great doors on the approach, the screen goes dark, and you stand inside the entrance hall
 // with the front doors swinging shut behind you. From then on every new game starts inside (bw_inside); the front doors never open again.
 const INN={t:0,shut:0},INN_OPEN=1.1,INN_FADE=.9,INN_SHUT=1.6;
-function castleInside(){try{return localStorage.getItem('bw_inside')==='1'}catch(e){return false}}
+function castleInside(){return false/* owner, Dec 7: every new game starts outside on the approach again (bw_inside is still written, no longer read) */}
 /* outdoors (the approach, the courtyard): no hall reverb, the open air takes it away; a wind that rises and falls with the gusts bending the grass (WIND.g);
    and now and then a bug somewhere out in the grass, panned and never close: a dry rasping chirr (a run of short, tight ticks) or a skitter. Dry and uneasy, never sweet */
 const AMB={w:null,wf:null,wg:null,t:3};
