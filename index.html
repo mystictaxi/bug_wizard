@@ -7522,6 +7522,7 @@ const PUBC={};function pubArt(key,w,h,flip,paint){const c=PUBC[key]||(PUBC[key]=
 function pubTint(src,col){const c=PUBC['tint'+src.width+'x'+src.height]||(PUBC['tint'+src.width+'x'+src.height]=document.createElement('canvas'));c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';return c}
 // blit a figure with its feet (art row fr, column ax) on the floor point (wx,wy); o.outline: a 1-px outline in that colour (the pink tell); o.flash: a white hit flash
 function pubBlit(src,wx,wy,ax,fr,o){o=o||{};const u=Math.max(1,Math.round(TS/16)),sw=src.width,sh=src.height,dx=Math.round(X(wx))-ax*u,dy=Math.round(Y(wy)+u*6)-(fr+1+(o.z||0))*u;
+  if(o.shadow){ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(Math.round(X(wx)),Math.round(Y(wy)+u*6),u*o.shadow,u*2,0,0,6.283);ctx.fill()}// a figure's flat contact shadow, like the survivor's
   if(o.outline){const tc=pubTint(src,o.outline);ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=o.oa??1;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])ctx.drawImage(tc,0,0,sw,sh,dx+a*u,dy+b*u,sw*u,sh*u);ctx.restore()}
   gProp(src,sw,sh,dx,dy,wx,wy,(sh+(o.z||0))/16,o.cold??.12,.6);
   if(o.flash>0){const tc=pubTint(src,'#e8e4ec');ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(1,o.flash);ctx.drawImage(tc,0,0,sw,sh,dx,dy,sw*u,sh*u);ctx.restore()}
@@ -7560,25 +7561,44 @@ function maskArt(){return pubArt('ma',9,4,false,R=>{R(1,0,6,3,JC.mk);R(1,0,6,1,J
 function candleArt(){return pubArt('cd',3,7,false,R=>{const f=Math.random()<.5;R(0,6,3,1,'#3a3036');R(1,3,1,3,'#8a8070');R(1,3,1,1,'#a89880');R(1,1,1,2,'#ffb050');if(f)R(1,0,1,1,'#ffe0a0')})}/* a stub of candle on a dish: the flame stays bright (fire) */
 function mugArt(){return pubArt('mg',4,4,false,R=>{R(0,0,3,3,'#4a3a2a');R(0,0,3,1,'#2a1e16');R(3,1,1,1,'#3a2c20')})}
 // the local: a scavenger, mask off for the sanctuary: goggles pushed up, a scarf, a long patched coat, one dented scrap of plate on the shoulder.
-// Side view facing east (flip for west), 24x27, feet at row 26, column 10.
-const LC={hr:'#2a2230',sk:'#8e7a6c',sm:'#6a584e',gg:'#3a6e70',gd:'#16343c',sc:'#2e4e50',co:'#4a4038',cd:'#2e2822',cl:'#5e5246',be:'#22201a',pa:'#5a6070',pl:'#7a8290',lg:'#2e2a2a',bo:'#1a1614',bl:'#8a9098',bll:'#c0c4cc',ey:'#120c0c'};
-function localArt(pose,f8,flip){return pubArt('lc'+(flip?1:0),24,27,flip,R=>{const c=10;let oy=4;const kneel=pose==='kneel',dead=pose==='dead';
-  if(dead){R(c-11,24,5,2,LC.lg);R(c-12,24,2,2,LC.bo);R(c-6,23,10,3,LC.co);R(c-6,23,10,1,LC.cl);R(c-3,22,4,1,LC.pa);R(c+4,23,4,3,LC.sk);R(c+4,23,4,1,LC.hr);R(c+6,24,1,1,LC.ey);R(c+3,23,1,3,LC.sc);R(c-7,26,16,1,'rgba(40,10,18,.6)');return}
-  if(kneel)oy+=5;
-  const r=(x,y,w,h,col)=>R(c+x,y+oy,w,h,col);
+// Drawn like the survivor and the player (Link-style): front, back and side views (side faces east, flipped for west), 23 px tall,
+// about 12 wide, feet on row 26 at column 12 of a 28x27 frame; contact shadow drawn under it (pubBlit shadow). Lit by the shared model (gProp: wallLight, cold cast, rimLight).
+const LC={hr:'#2a2230',sk:'#8e7a6c',sm:'#6a584e',gg:'#3a6e70',gd:'#16343c',sc:'#2e4e50',co:'#4a4038',cd:'#2e2822',cl:'#5e5246',be:'#22201a',pa:'#5a6070',pl:'#7a8290',lg:'#2e2a2a',lb:'#242020',bo:'#1a1614',bl:'#8a9098',bll:'#c0c4cc',ey:'#120c0c',sh:'#26262c'};
+function localArt(pose,f8,flip,face){const side=face!=='front'&&face!=='back'||pose!=='stand';return pubArt('lc'+(flip&&side?1:0),28,27,flip&&side,R=>{const c=12,F=26;let oy=0;const kneel=pose==='kneel',dead=pose==='dead';
+  const r=(x,y,w,h,col)=>R(c+x,F+y+oy,w,h,col);
+  if(dead){// on his back along the floor, head to the east, in what he bled
+    r(-9,0,20,1,'rgba(40,10,18,.6)');r(-12,-2,1,2,LC.bo);r(-11,-2,6,2,LC.lg);r(-11,-2,6,1,LC.lb);r(-5,-3,10,3,LC.co);r(-5,-3,10,1,LC.cl);r(-5,-1,10,1,LC.cd);r(-5,-2,10,1,LC.be);r(-6,-2,1,2,LC.co);
+    r(-1,-4,3,1,LC.pa);r(-1,-4,3,1,LC.pl);r(5,-3,1,3,LC.sc);r(6,-3,4,3,LC.sk);r(6,-1,4,1,LC.sm);r(10,-3,1,3,LC.hr);r(9,-3,1,1,LC.gg);r(7,-2,1,1,LC.ey);return}
+  const ST=[0,1,2,1,0,-1,-2,-1],s=ST[f8||0];
+  if(!side){const lift=(f8||0)%8<4&&f8?1:0,lift2=(f8||0)%8>=4?1:0,back=face==='back';
+    // legs and boots (a step lifts one foot)
+    r(-3,-5-lift,2,4,LC.lg);r(1,-5-lift2,2,4,LC.lg);r(-4,-1-lift,3,1,LC.bo);r(1,-1-lift2,3,1,LC.bo);
+    // the long patched coat, belted, its hem flared and frayed
+    r(-5,-16,10,11,LC.co);r(-6,-8,12,3,LC.co);r(-5,-16,1,11,LC.cd);r(-6,-8,1,3,LC.cd);r(4,-16,1,8,LC.cl);r(-5,-11,10,1,LC.be);for(const x of[-5,-2,2,5])r(x,-6,1,1,LC.cd);
+    if(back){r(0,-16,1,5,LC.cd);r(1,-10,1,4,LC.cd);r(1,-14,2,3,LC.cd)}else{r(-1,-16,2,5,LC.sh);r(-4,-14,2,2,LC.cd)}
+    // arms hang at the sides
+    r(-7,-15,2,8,LC.cd);r(-6,-15,1,7,LC.co);r(5,-15,2,8,LC.cd);r(5,-15,1,7,LC.co);r(-7,-7,2,1,LC.sm);r(5,-7,2,1,LC.sm);
+    // the dented scrap of plate on his right shoulder
+    if(back){r(3,-17,4,2,LC.pa);r(3,-17,4,1,LC.pl)}else{r(-7,-17,4,2,LC.pa);r(-7,-17,4,1,LC.pl)}
+    // scarf, head, goggles pushed up on the brow
+    if(back){r(-4,-23,8,6,LC.hr);r(-4,-21,8,1,LC.gd);r(-2,-17,4,1,LC.sm);r(-3,-17,6,1,LC.sc);r(-1,-16,3,3,LC.sc)}
+    else{r(-3,-17,6,2,LC.sc);r(-1,-15,2,2,LC.sc);r(-3,-22,6,5,LC.sk);r(-3,-18,6,1,LC.sm);r(-3,-23,6,1,LC.hr);r(-4,-23,1,5,LC.hr);r(3,-23,1,5,LC.hr);r(-3,-22,6,1,LC.gd);r(-2,-22,2,1,LC.gg);r(1,-22,2,1,LC.gg);r(-2,-20,1,1,LC.ey);r(1,-20,1,1,LC.ey);r(-1,-18,2,1,LC.cd)}
+    return}
+  if(kneel)oy=5;
   // legs
-  if(kneel){r(-3,13,3,4,LC.lg);r(0,15,4,2,LC.lg);r(-3,17,3,1,LC.bo);r(3,16,2,1,LC.bo)}
-  else{const st=[[0,0],[1,-1],[2,-2],[1,-1],[0,0],[-1,1],[-2,2],[-1,1]][f8||0];r(-2+st[1],13,2,5,LC.lg);r(0+st[0],13,2,5,LC.lg);r(-3+st[1],18,3,1,LC.bo);r(0+st[0],18,3,1,LC.bo);r(-2+st[1],17,2,1,LC.bo);r(0+st[0],17,2,1,LC.bo)}
+  if(kneel){r(-5,-7,6,2,LC.lb);r(-6,-6,2,1,LC.bo);r(0,-10,3,4,LC.lg);r(1,-6,3,1,LC.bo)}
+  else{r(-2+s,-5,2,4,LC.lb);r(0-s,-5,2,4,LC.lg);r(-3+s,-1,3,1,LC.bo);r(-1-s,-1,4,1,LC.bo)}
   // coat
-  r(-3,5,6,9,LC.co);r(-3,5,1,9,LC.cd);r(2,5,1,9,LC.cl);r(-3,10,6,1,LC.be);r(-4,12,1,2,LC.co);for(const x of[-3,0,2])r(x,14,1,1,LC.cd);r(-1,7,2,2,LC.cd);// patched
-  // head: goggles pushed up on the brow, scarf
-  r(-2,-3,4,1,LC.hr);r(-3,-2,5,2,LC.hr);r(-1,-1,3,1,LC.gd);r(1,-1,1,1,LC.gg);r(-2,0,4,4,LC.sk);r(-3,0,1,3,LC.hr);r(2,1,1,1,LC.sk);r(1,1,1,1,LC.ey);r(-2,3,4,1,LC.sm);r(-1,4,3,1,LC.sm);r(-3,4,5,1,LC.sc);r(-2,5,4,1,LC.sc);
-  r(-3,5,4,2,LC.pa);r(-3,5,4,1,LC.pl);// the scrap pauldron
+  r(-4,-16,7,11,LC.co);r(-5,-8,8,3,LC.co);r(-4,-16,1,11,LC.cd);r(-5,-8,1,3,LC.cd);r(2,-15,1,9,LC.cl);r(-4,-11,7,1,LC.be);r(-3,-14,2,2,LC.cd);for(const x of[-5,-2,1])r(x,-6,1,1,LC.cd);
+  // scarf (its tail hangs behind), head, goggles pushed up on the brow
+  r(-3,-17,6,1,LC.sc);r(-2,-16,4,1,LC.sc);r(-4,-16,1,3,LC.sc);
+  r(-2,-22,5,5,LC.sk);r(-2,-18,4,1,LC.sm);r(3,-20,1,1,LC.sk);r(-3,-23,5,1,LC.hr);r(-3,-22,2,4,LC.hr);r(-3,-21,4,1,LC.gd);r(1,-22,2,1,LC.gg);r(2,-20,1,1,LC.ey);r(1,-18,2,1,LC.cd);
+  r(-2,-16,4,2,LC.pa);r(-2,-16,4,1,LC.pl);// the scrap pauldron
   // the near arm, and the knife when it comes out
-  if(pose==='windup'){r(0,0,2,6,LC.co);r(0,-1,2,1,LC.sm);r(1,-5,1,4,LC.bl);r(1,-6,1,1,LC.bll)}
-  else if(pose==='strike'){r(1,6,6,2,LC.co);r(7,6,1,2,LC.sm);r(8,6,4,1,LC.bl);r(12,6,1,1,LC.bll)}
-  else if(pose==='kneel'){r(1,7,3,2,LC.co);r(4,8,1,1,LC.sm)}
-  else{r(0,6,2,6,LC.cd);r(0,11,2,1,LC.sm)}})}
+  if(pose==='windup'){r(0,-21,2,6,LC.co);r(0,-22,2,1,LC.sm);r(1,-25,1,3,LC.bl);r(1,-26,1,1,LC.bll)}
+  else if(pose==='strike'){r(1,-15,6,2,LC.co);r(7,-15,1,2,LC.sm);r(8,-15,5,1,LC.bl);r(13,-15,1,1,LC.bll)}
+  else if(kneel){r(1,-12,3,2,LC.co);r(4,-11,1,1,LC.sm)}
+  else{r(0,-14,2,7,LC.cd);r(0,-7,2,1,LC.sm)}})}
 // the other drinkers: seated with their backs to the room, hunched over their cups; a hood, and a dented old helmet worn as scrap. 16x18, feet row 17, column 8
 function drinkerArt(v){return pubArt('dr'+v,16,18,false,R=>{const hd=v?'#3a3440':'#2a2430',co=v?'#3e3a36':'#34303a';R(3,7,10,7,co);R(2,9,1,4,co);R(13,9,1,4,co);R(3,7,10,1,v?'#4e4a44':'#403a46');R(5,14,6,4,'#26222a');
   if(v){R(5,1,6,6,'#4a505a');R(5,1,6,1,'#6a707a');R(4,5,1,2,'#3a4048');R(11,5,1,2,'#3a4048');R(7,3,1,1,'#2a3038')}else{R(5,1,6,7,hd);R(6,0,4,1,hd);R(4,4,1,4,hd);R(11,4,1,4,hd)}})}
@@ -7755,8 +7775,8 @@ function pubTick(dt){const U=PUB;if(!U||window.PUBFREEZE&&!pubTick.man)return;mi
   for(const s of U.smoke){s.x+=s.vx*dt;s.z+=s.vz*dt;s.vx+=Math.sin(t*1.3+s.z*3)*.04*dt;s.life-=dt}U.smoke=U.smoke.filter(s=>s.life>0);
   // the local walks his waypoints
   const L=U.local;L.flash=Math.max(0,L.flash-dt);L.poseT=(L.poseT||0)-dt;if(L.poseT<=0&&L.pose==='strike')L.pose='stand';
-  if(L.wp&&L.wp.length&&L.alive&&!L.gone){const w=L.wp[0],dx=w[0]-L.x,dy=w[1]-L.y,d=Math.hypot(dx,dy),sp=L.leaving&&!U.lines?2.6:1.5;if(d<.06){L.wp.shift();if(!L.wp.length){if(L.leaving){L.gone=true}L.pose='stand';L.f8=0;L.flip=L.back?true:false}}
-    else{const s=Math.min(d,sp*dt);L.x+=dx/d*s;L.y+=dy/d*s;if(Math.abs(dx)>.05)L.flip=dx<0;L.walk+=dt*sp*2.6;L.f8=Math.floor(L.walk*2)%8;if(L.f8%4===0&&L.lastStep!==Math.floor(L.walk*2)){L.lastStep=Math.floor(L.walk*2);pubSfx('step')}}}
+  if(L.wp&&L.wp.length&&L.alive&&!L.gone){const w=L.wp[0],dx=w[0]-L.x,dy=w[1]-L.y,d=Math.hypot(dx,dy),sp=L.leaving&&!U.lines?2.6:1.5;if(d<.06){L.wp.shift();if(!L.wp.length){if(L.leaving){L.gone=true}L.pose='stand';L.f8=0;L.flip=L.back?true:false;L.face='side'}}
+    else{const s=Math.min(d,sp*dt);L.x+=dx/d*s;L.y+=dy/d*s;if(Math.abs(dx)>.05)L.flip=dx<0;L.face=Math.abs(dx)>Math.abs(dy)*1.1?'side':dy<0?'back':'front';L.walk+=dt*sp*2.6;L.f8=Math.floor(L.walk*2)%8;if(L.f8%4===0&&L.lastStep!==Math.floor(L.walk*2)){L.lastStep=Math.floor(L.walk*2);pubSfx('step')}}}
   if(U.st==='intro'){U.fadeTo=0;if(U.T>2.4){U.st='walk';U.T=0}}
   else if(U.st==='walk'){if(!L.wp.length){L.flip=false;pEnter()}}
   if(U.lines){const ln=pubLine();if(ln){const full=ln.text.length,was=Math.floor(U.tp);U.tp=Math.min(full,U.tp+dt*ENC.typeCps);if(Math.floor(U.tp)!==was&&Math.floor(U.tp)%2===0&&U.tp<full)pubBlip();
@@ -7772,7 +7792,7 @@ function pubTick(dt){const U=PUB;if(!U||window.PUBFREEZE&&!pubTick.man)return;mi
 function pubStudioQueue(){const S=STUDIO,k=S.subj,an=S.anim,x=(S.cx|0)+.5,y=(S.cy|0)+.5,flip=Math.cos(S.ang*Math.PI/180)<-.01;let f;
   if(k==='pubjoryn')f=()=>withFrontAt(x,y,()=>pubBlit(jorynSeatArt(an,an==='idle'?.5+.5*Math.sin(t*2):0),x,y,15,20,{cold:0}));
   else if(k==='pubslump')f=()=>pubBlit(jorynSlumpArt(an==='masked'),x,y,11,13,{cold:0});
-  else if(k==='publocal'){const w=an==='walk';f=()=>pubBlit(localArt(w?'stand':an,w&&!S.pause?((t*8)|0)%8:0,flip),x,y,flip?13:10,26,{})}
+  else if(k==='publocal'){const w=an==='walk',ca=Math.cos(S.ang*Math.PI/180),sa=Math.sin(S.ang*Math.PI/180),fc=Math.abs(ca)>Math.abs(sa)*1.1?'side':sa<0?'back':'front',sd=fc==='side'||(w?'stand':an)!=='stand';f=()=>pubBlit(localArt(w?'stand':an,w&&!S.pause?((t*8)|0)%8:0,flip,fc),x,y,flip&&sd?15:12,26,{shadow:an==='dead'?0:6,cold:.04})}
   else if(k==='pubdrinker')f=()=>withFrontAt(x,y-.15,()=>pubBlit(drinkerArt(an==='b'?1:0),x,y-.15,8,17,{cold:.06}));
   else if(k==='pubkit')f=()=>pubBlit(jorynKitArt(),x,y,5,19,{cold:0});
   if(f)draw.dq.push([depthRow(x,y),f,x,y])}
@@ -7784,8 +7804,8 @@ function pubQueue(){const U=PUB;if(!U)return;const L=U.local,F=null;
   for(const[cx,cy]of PUBSPOT.candles)draw.dq.push([depthRow(cx,cy),()=>{pubBlit(candleArt(),cx,cy,1,6,{cold:.1,z:10})},cx,cy]);
   for(const[i,[dx,dy]]of PUBSPOT.drink.entries()){const x=dx+.5,y=dy+.35;draw.dq.push([depthRow(x,y),()=>withFrontAt(x,y,()=>pubBlit(drinkerArt(i),x,y,8,17,{cold:.06})),x,y])}
   if(!L.gone){const tell=F&&(F.ph==='tell'||F.ph==='win'),ol=tell?TALK_PAL.r:null,oa=tell?(F.ph==='win'?1:(F.T<.18?1:.55+.25*Math.sin(t*30))):0;
-    draw.dq.push([depthRow(L.x,L.y),()=>{const flip=L.flip;withFrontAt(L.x,L.y,()=>{const[dx,dy,u]=pubBlit(localArt(L.pose,L.wp&&L.wp.length?L.f8:0,flip),L.x,L.y,flip?13:10,26,{outline:ol,oa,flash:L.flash});
-      if(tell&&L.pose==='windup'){/* the glint on the blade: the tell */const gx=dx+(flip?13-1:11)*u,gy=dy+3*u;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(208,80,122,${oa})`;for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]])ctx.fillRect(gx+a*u,gy+b*u,u,u);ctx.fillStyle=`rgba(240,216,224,${oa})`;ctx.fillRect(gx,gy,u,u);ctx.restore()}})},L.x,L.y])}}
+    draw.dq.push([depthRow(L.x,L.y),()=>{const flip=L.flip;withFrontAt(L.x,L.y,()=>{const[dx,dy,u]=pubBlit(localArt(L.pose,L.wp&&L.wp.length?L.f8:0,flip,L.face),L.x,L.y,flip&&(L.pose!=='stand'||L.face==='side'||!L.face)?15:12,26,{outline:ol,oa,flash:L.flash,shadow:L.pose==='dead'?0:6,cold:.04});
+      if(tell&&L.pose==='windup'){/* the glint on the blade: the tell */const gx=dx+(flip?27-13:13)*u,gy=dy;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(208,80,122,${oa})`;for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]])ctx.fillRect(gx+a*u,gy+b*u,u,u);ctx.fillStyle=`rgba(240,216,224,${oa})`;ctx.fillRect(gx,gy,u,u);ctx.restore()}})},L.x,L.y])}}
 function pubSmoke(){const U=PUB,u=Math.max(1,Math.round(TS/16));ctx.save();for(const s of U.smoke){const a=Math.min(1,s.life/s.l0*1.6)*.32,sz=u*(1+Math.round((s.l0-s.life)*1.2));ctx.fillStyle=`rgba(${ASH_SC.join(',')},${a.toFixed(3)})`;ctx.fillRect(Math.round(X(s.x)/u)*u-sz/2,Math.round((Y(s.y)-s.z*TS)/u)*u,sz,sz)}ctx.restore()}
 
 // ---- the talk overlay: its own crisp canvas over the game (and its CRT pass): letterbox, the portrait screen, the box, the cards
