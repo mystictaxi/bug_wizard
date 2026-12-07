@@ -6812,10 +6812,10 @@ function gTreeFlame(T,A,dx,dy,u,lm){lm=lm||A.lm;if(!lm||LX<-100)return;const ddx
 // cleaned up by their neighbours, so a noisy painted stone becomes a few clean shapes. Alpha (the silhouette) is kept.
 const NESPAL=[0x4d3d80,0x806bb8,0x9582d1,0xa895de,0x1c4124,0x336b37,0x559942,0x80bd5e,0x000000,0x183165,0x362e72,0x3a5e83,0x482559,0x591a7b,0x714cb5,0x0a4239,0x186d88,0x3f263f,0x5a1841,0x7c533e,0xd06a50,0xf6beb3,0x193441];/* the fork's own palette: the colours the filter's ramps hold */
 /* nes: a sprite drawn freely (the masked exterminator) is locked to the console's palette, each colour to its nearest, and gets a one-pixel black outline round its silhouette, like the grid sprites */
-const NRAMP=[[0x3f263f,0x7c533e,0xd06a50,0xf6beb3],[0x1c4124,0x336b37,0x559942,0x80bd5e],[0x193441,0x3a5e83,0x806bb8,0xa895de]];
+const NRAMP=[[0x3f263f,0x7c533e,0xd06a50,0xf6beb3],[0x1c4124,0x3a5e83,0x559942,0x80bd5e],[0x193441,0x4d3d80,0x806bb8,0xa895de]];/* the owner's pick (Dec 7): a steel-blue cloak with green lights, a lilac tank and mask, brown leather */
 function nesMaskCol(r,g,b){/* his colours, each by its hue and lightness onto one ramp of the fork's palette (so every view of him matches): [ramp, step]; step -1 is black. Cloth on the greens, steel on the stone's cold blues, leather and brass on the warm ramp */
   const mx=Math.max(r,g,b)/255,mn=Math.min(r,g,b)/255,l=(mx+mn)/2,ch=mx-mn;if(l<.11)return[2,-1];let h=0;if(ch>.01){const R=r/255,G=g/255,B=b/255;h=mx===R?((G-B)/ch+6)%6:mx===G?(B-R)/ch+2:(R-G)/ch+4;h*=60}
-  if(ch>.04&&h>=10&&h<75)return[0,l<.25?0:l<.38?1:l<.62?2:3];
+  if(ch>.04&&h>=10&&h<75)return[0,l<.25?0:l<.45?1:l<.62?2:3];
   if(ch>.03&&h>=95&&h<175)return[1,l<.16?-1:l<.27?0:l<.42?1:l<.55?2:3];
   return[2,l<.16?-1:l<.27?0:l<.42?1:l<.6?2:3]}
 /* nes: a sprite drawn freely (the masked exterminator) is locked to the palette and lit in its steps: a step down on the side away from the light and at his feet, a dark silhouette when the light is behind him, a one-pixel rim in the light's colour on the edge toward it, and a black outline round it all */
@@ -6827,7 +6827,7 @@ function nesSprite(a,w,h,L){const im=a.getImageData(0,0,w,h),D=im.data,M=nesSpri
   /* a silhouette: his back to us (his torch is in front of him, beyond), or another flame behind him */const sil=L.face===1||(O&&O.y<-.55&&O.coh>.5&&O.I>.3)?1:0;
   const base=sil?-2:0,rx=Math.abs(lx)>.38?Math.sign(lx):0,ry=sil&&L.face===1?-1:Math.abs(ly)>.38?Math.sign(ly):0;
   for(let q=0;q<w*h;q++){if(RI[q]<0)continue;const x=q%w,y=(q/w)|0,o=q*4;let v=base;const dt=Math.hypot(x-L.tx,y-L.ty);
-    if(!sil){if(lit&&((x-cx)*lx+(y-cy)*ly)<-2.5)v-=1;/* the side away from the light */if(y>L.fy-6&&dt>8)v-=1;/* his feet, out of his torch's reach */if(dt<5)v+=1}
+    if(!sil){if(lit&&((x-cx)*lx+(y-cy)*ly)<-6)v-=1;/* only the far edge: his cloth keeps its steel blue *//* the side away from the light */if(y>L.fy-6&&dt>8)v-=1;/* his feet, out of his torch's reach */if(dt<5)v+=1}
     let s0=ST[q];s0=s0<0?-1:Math.max(-1,Math.min(3,s0+v));let c=s0<0?0:NRAMP[RI[q]][s0];
     if(lit&&(rx||ry)&&(sil||y<L.fy-5)){/* not along the tatters at his feet *//* the rim: an edge pixel whose neighbour toward the light is empty */const nx=x+rx,ny=y+ry,e=nx<0||ny<0||nx>=w||ny>=h||!A[nx+ny*w],e2=rx&&ry?(!A[(x+rx)+y*w]||!A[x+(y+ry)*w]):(rx?(y>0&&!A[x+rx+(y-1)*w]):(x>0&&!A[x-1+(y+ry)*w])&&false);
       if(e||(sil&&e2))c=L.warm?(dt<10||L.I>.6?0xf6beb3:0xd06a50):(L.I>.5?0xa895de:0x806bb8)}
