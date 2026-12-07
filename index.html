@@ -4947,8 +4947,8 @@ function draw(){draw.fn=(draw.fn||0)+1;if(AMB.w&&state!=='play')ambOut(0);/* the
       R(sx-u*3,sy-u*4,u*6,u*6,brk?'#3a3f58':'#3b4b9a');R(sx-u*2,sy+u*2,u*4,u*2,brk?'#3a3f58':'#3b4b9a');R(sx-u,sy+u*4,u*2,u,brk?'#3a3f58':'#3b4b9a');R(sx-u*3,sy-u*4,u*6,u,'#c9a14a');R(sx-u*3,sy-u*4,u,u*6,'#c9a14a');R(sx+u*2,sy-u*4,u,u*6,'#8a6a2a');R(sx-u,sy-u*2,u*2,u*2,'#e8d8a0');R(sx-u*2,sy-u*3,u,u*2,'#6a7ed8');ctx.globalAlpha=1;
       if(!(P.swordT>0)){const hx=px-c*u*5,hy=by-u*7-sn*u*2;R(hx,hy-u*9,u,u*8,'#d8dde4');R(hx+u,hy-u*9,u,u*8,'#9aa4b4');R(hx-u,hy-u,u*4,u,'#c9a14a');R(hx,hy,u*2,u*2,'#5a3a2a')}};
     if(HERO){P._tk=null;P._mask=null;P._hb=null}
-    /* Joryn the adventurer, NES-style: a chibi figure (big head under a tall mop of hair, big eyes, short body and legs) in a small fixed palette with a dark outline. 16 x 24 art px, feet on the floor line */
-    const HPAL={K:'#1a0e08',H:'#8a4a1c',h:'#552808',S:'#f0b080',s:'#c07048',W:'#f8f8f8',E:'#3c7cdc',T:'#2e8a4e',t:'#1a5a30',C:'#a8742c',c:'#6e4614',B:'#4a2a10',L:'#6e4614',b:'#3a2010',G:'#c88c28',M:'#fcfcff',m:'#bcc4d4',n:'#5c6470',O:'#e8702a',o:'#f8b848'};
+    /* Joryn the adventurer, in the style of NES fantasy sprites: flat fills in five colours, black doing the outlines, hair strands and dot eyes; spiky hair, green tunic, tan cloak, bare knees, boots. 16 x 24 art px, feet on the floor line */
+    const HPAL={K:'#0c0806',H:'#7c3c10',S:'#fcbc8c',T:'#38a048',C:'#b8843c',G:'#e0a030',M:'#fcfcfc',m:'#a8b0bc',n:'#5c6470',O:'#f87830',o:'#fcc048'};
     const hp=k=>W0&&k!=='K'?W0:HPAL[k];
     /* one art pixel on the sprite's grid: column 0..15 (8 is just right of centre), row 0..23 (23 sits on the floor) */
     const HX=col=>px+(col-8)*u,HY=r=>fy+(r-23)*u+(r<20?bob:0);
@@ -4959,22 +4959,22 @@ function draw(){draw.fn=(draw.fn||0)+1;if(AMB.w&&state!=='play')ambOut(0);/* the
       const pts=[];for(let k=-2.5;k<=BL;k+=.5)pts.push([k,...pt(k)]);const gd=[-2,-1,0,1,2].map(gp);
       /* the blade is two pixels thick across its run (side by side when it stands up, stacked when it lies flat), outlined; the hilt one pixel */const up=Math.abs(sn)>=Math.abs(c),ox=up?u:0,oy=up?0:u;
       for(const[k,x,y]of pts){if(k>=1.5)R(x-u,y-u,u*3+ox,u*3+oy,HPAL.K);else R(x-u,y-u,u*3,u*3,HPAL.K)}for(const[x,y]of gd)R(x-u,y-u,u*3,u*3,HPAL.K);
-      for(const[k,x,y]of pts){if(k<1.5){R(x,y,u,u,hp(k<-1.5?'G':'c'));continue}const hot=k>BL-2?'o':k>BL-4?'O':null;R(x,y,u,u,hp(hot||'M'));R(x+ox,y+oy,u,u,hp(hot?'O':'m'))}for(const[x,y]of gd)R(x,y,u,u,hp('G'));
-      R(hx-u,hy-u,u*2,u*2,hp('S'));R(hx-u,hy,u*2,u,hp('s'));
+      for(const[k,x,y]of pts){if(k<1.5){R(x,y,u,u,hp(k<-1.5?'G':'C'));continue}const hot=k>BL-2?'o':k>BL-4?'O':null;R(x,y,u,u,hp(hot||'M'));R(x+ox,y+oy,u,u,hp(hot?'O':'m'))}for(const[x,y]of gd)R(x,y,u,u,hp('G'));
+      R(hx-u,hy-u,u*2,u*2,hp('S'));
       if(jets.length){ctx.save();ctx.globalCompositeOperation='lighter';const[x,y]=pt(BL);R(x-u,y-u,u*3,u*3,'#ffb040');ctx.restore()}};
     /* the kite shield on the other arm, away from the sword: outlined iron, a beast on it */
     const heroShield=()=>{if(CANDLE())return;const fr=F===2||F===3,dir=F===3?1:-1,side=Math.cos(HOLD)>=0?-1:1,y0=HY(13);
       const kite=(cx,Wd,face)=>{Wd.forEach((w,r)=>{const x0=cx-Math.floor(w/2)*u;R(x0-u,y0+r*u,(w+2)*u,u,HPAL.K)});R(cx-Math.floor(Wd[0]/2)*u-u,y0-u,(Wd[0]+2)*u,u,HPAL.K);R(cx,y0+Wd.length*u,u,u,HPAL.K);
         Wd.forEach((w,r)=>{const x0=cx-Math.floor(w/2)*u,y=y0+r*u;R(x0,y,w*u,u,hp(face?'m':'n'));R(x0,y,u,u,hp(face?'M':'m'));R(x0+(w-1)*u,y,u,u,hp('n'))});R(cx-Math.floor(Wd[0]/2)*u,y0,Wd[0]*u,u,hp(face?'M':'m'));
-        if(face&&Wd[0]>=7){for(const[a,b]of[[0,2],[-1,2],[-1,3],[0,3],[1,3],[0,4],[1,5],[-1,5],[1,2]])R(cx+a*u,y0+b*u,u,u,hp('n'))}else if(!face)R(cx-Math.floor(Wd[0]/2)*u,y0+u*3,Wd[0]*u,u,hp('c'))};
+        if(face&&Wd[0]>=7){for(const[a,b]of[[0,2],[-1,2],[-1,3],[0,3],[1,3],[0,4],[1,5],[-1,5],[1,2]])R(cx+a*u,y0+b*u,u,u,HPAL.K)}else if(!face)R(cx-Math.floor(Wd[0]/2)*u,y0+u*3,Wd[0]*u,u,hp('C'))};
       if(F===0)kite(px+side*u*8+Q*u,[7,7,7,7,7,5,5,3,1],true);
       else if(F===1)kite(px+side*u*9-Q*u,[3,3,3,3,3,3,3,1],false);
       else kite(px+dir*u*2,[5,5,5,5,5,3,3,1],true)};
-    const heroSprite=()=>{const fr=F===2||F===3,dir=F===3?1:-1,G=(F===0?'.....KKKKKK.....|...KKHHHHHHKK...|..KHHHhHHHHHHK..|.KHHhHHHHhHHHHK.|.KHhHHHHHHHHhHK.|KHHHHSSHHSSHHHHK|KHhSSSSSSSSSShHK|KhSKKKSSSSKKKShK|KhSWEESSSSEEWShK|KhSWEKSSSSKEWShK|.KSSSSSssSSSSSK.|.KsSSSSKKSSSSsK.|..KsSSSSSSSSsK..|.KCCCKTTTTKCCCK.|KCCCCTTttTTCCCCK|KCCcCTTTTTTCcCCK|KCCcCBBBBBBCcCCK|KSSCCTTTTTTCCSSK|.KKCCTTttTTCCKK.|...KCKKKKKKCK...':F===1?'.....KKKKKK.....|...KKHHHHHHKK...|..KHHHhHHHHHHK..|.KHHhHHHHhHHHHK.|.KHhHHHHHHHHhHK.|KHHHHhHHHHhHHHHK|KHhHHHHhHHHHHhHK|KHHHhHHHHHhHHHHK|KhHHHHhHHhHHHHhK|KhHhHHHHHHHHhHhK|.KhHHhHHHHhHHhK.|.KhhHHhHHhHHhhK.|..KhhhHHHHhhhK..|.KCCCKhhhhKCCCK.|KCCCCCCCCCCCCCCK|KCCcCCCCCCCCcCCK|KCCcCCCcCCCCcCCK|KSSCcCCCCCcCCSSK|.KKCcCcCCcCcCKK.|...KCKcKKcKCK...':'....KKKKKK......|..KKHHHHHHKK....|.KHHhHHHHHHHK...|.KHHHHhHHHHHHK..|KHHhHHHHHHHHHK..|KHHHHhHHHHHHSSK.|KHhHHHHHhSSSSSK.|KHHHhHHHhSKKSSK.|KhHHHHHhSSWESSK.|KhHhHHHhSSWKSSSK|.KhHHHhSSSSSSsK.|.KhhHHhsSSSKSK..|..KhhhKsSSSSK...|...KCCCKTTK.....|..KCCCCCTTTK....|..KCCcCCTTTK....|..KCCcCCBBBK....|..KCCCCCTTTK....|.KCcCcCCTtTK....|KcKKcKKKKKK.....').split('|'),qx=fr?0:(F===0?Q:-Q);
+    const heroSprite=()=>{const fr=F===2||F===3,dir=F===3?1:-1,G=(F===0?'....K.K.K.K.....|...KHKHKHKHK....|..KHHHHHHHHHK...|..KHHKHHHHHHK...|..KHHHKHHHKHK...|..KHHSHHHSHHK...|..KHSSSSSSSHK...|..KHSKSSSKSHK...|..KHSKSSSKSHK...|...KSSSSSSSK....|....KSSSSSK.....|...KCKSSSKCK....|..KCCKTTTKCCK...|.KCCKTTTTTKCCK..|.KCKTTTKTTTKCK..|.KSKTTTKTTTKSK..|.KSKKKKKKKKKSK..|..KKTTTTTTTKK...|...KTKTTTKTK....|...KKSSKSSKK....':F===1?'....K.K.K.K.....|...KHKHKHKHK....|..KHHHHHHHHHK...|..KHHKHHHHHHK...|..KHHHKHHHKHK...|..KHHHHKHHHKK...|..KHHHHHHKHHK...|..KHHHHHHHKHK...|..KHHHHHHHHHK...|...KHHHHHHHK....|....KHHHHHK.....|...KCKCCCKCK....|..KCCCCCCCCCK...|.KCCCCCCCCCCCK..|.KCKCCCKCCCKCK..|.KSKCCCKCCCKSK..|.KSKCCCKCCCKSK..|..KKCCCCCCCKK...|...KCKCCCKCK....|...KKSSKSSKK....':'....K.K.K.......|...KHKHKHK......|..KHHHHHHHK.....|.KHHHHHHHHHK....|.KHHHKHHHHHHK...|.KHHHHKHHHSSK...|.KHHHHHKHSSSK...|.KHHHHHHSSKSK...|..KHHHHHSSKSSK..|..KHHHHHSSSSK...|...KHHKSSSKK....|....KCKSSK......|...KCCCKTTK.....|..KCCCCKTTTK....|..KCCCCKTTTK....|..KCCCCKTTTK....|..KCCCCKKKKK....|..KCCCCKTTTK....|.KCKCKKTKTK.....|................').split('|'),qx=fr?0:(F===0?Q:-Q);
       const put=(col,r,k,sh)=>{const c=hp(k);if(!c)return;const x=fr&&dir<0?px+(7-col)*u:HX(col)+(r<13?sh:0)*u;R(x,HY(r),u,u,c)};
       /* legs: two short outlined legs under the tunic; from the front each foot lifts in turn, side on they scissor */
-      const LEG=['KLLK.','KLLK.','KbbbK','KKKKK'],leg=(c0,lift,mir)=>LEG.forEach((row,j)=>{for(let i=0;i<5;i++){const k=row[mir?4-i:i];if(k!=='.')put(c0+i,20+j-lift,k,0)}});
-      if(!fr){leg(3,lf,true);leg(8,rf,false)}else{const sw=FIRE?1:Math.round(scis/2);leg(5-sw,0,false);leg(5+sw,0,false)}
+      const LEG=['KCCK.','KCCK.','KCCCK','KKKKK'],leg=(c0,lift,mir)=>LEG.forEach((row,j)=>{for(let i=0;i<5;i++){const k=row[mir?4-i:i];if(k!=='.')put(c0+i,20+j-lift,k,0)}});
+      if(!fr){leg(2,lf,true);leg(8,rf,false)}else{const sw=FIRE?1:Math.round(scis/2);leg(4-sw,0,false);leg(4+sw,0,false)}
       G.forEach((row,r)=>{for(let i=0;i<16;i++)if(row[i]!=='.')put(i,r,row[i],qx)})};
     // pushing: both hands on the cart's grips (the cart draws them where his hands are); an arm whose hand is beyond him is drawn behind his body
     const GRIP=PUSH?(()=>{const c=CART,[hx,hy]=cartHv(c.d),sx=-hy,sy=hx,GD=cartGD(c.d);return[-1,1].map(sg=>{const gx=c.x-(hx*GD-sx*sg*3.5)/16,gy=c.y-(hy*GD-sy*sg*3.5)*(c.d&1?CART_SQ:1)/16;return{x:X(gx),y:Y(gy)-11*u,near:gy>P.y+CART_FOOT+.02||(Math.abs(gy-P.y-CART_FOOT)<=.02&&F===0)}})})():null;
