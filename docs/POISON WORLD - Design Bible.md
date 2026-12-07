@@ -239,7 +239,7 @@ The seed stays until you beat or abandon the level.
 
 ## Bestiary
 
-Fifteen bug types are in the game. The sprite sheet lives on the Bug Wizard Bestiary page.
+Fifteen bug types are in the game. The sprite sheet lives on the Poison World Bestiary page.
 
 | Bug | Class | Size against the wizard (approximate) | What it does |
 | --- | --- | --- | --- |
