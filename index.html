@@ -7376,8 +7376,8 @@ const FACEC={};function faceCan(k){if(FACEC[k])return FACEC[k];const c=document.
 const PA=1.5,PH=90;let PW=120,PXO=0,PMAT=new Uint8Array(PW*PH),PNX=new Float32Array(PW*PH),PNY=new Float32Array(PW*PH),PNZ=new Float32Array(PW*PH);
 // one small fixed palette for every portrait (NES night: black, navy, dull purples, teal, warm browns, one skin, steel, blood); three tones a material, darkest first
 const PPAL={K:'#000000',n:'#0b0e26',v:'#2a1e3e',V:'#5a4a72',l:'#8a7aa8',t:'#16343c',T:'#3a6e70',e:'#5a9a90',u:'#2e160c',U:'#5e3a22',o:'#8a5a34',
-  s:'#3e2624',S:'#7e5848',z:'#b08a70',g:'#3a4258',G:'#8a92a8',w:'#d8dce8',r:'#4a1424',R:'#a02848',p:'#d0507a',f:'#f0c070',y:'#fff0e0',a:'#1c1820',A:'#3e3640',c:'#625a62',m:'#2a2430',M:'#4a4048'};// a/A/c: the coat, a dull worn purple-grey (the room sprite's coat in the dialogue palette); m/M: leather and wood, near-black purples
-const PRAMP=[null,'nvV','sSz','Knv','aAc','ngG','tTe','KmM','gGw','KmM','rrR','KKK','gGG','amM'].map(r=>r&&[...r].map(c=>PPAL[c]));
+  s:'#3e2624',S:'#7e5848',z:'#b08a70',g:'#3a4258',G:'#8a92a8',w:'#d8dce8',r:'#4a1424',R:'#a02848',p:'#d0507a',f:'#f0c070',y:'#fff0e0'};
+const PRAMP=[null,'nvV','sSz','Knv','uUo','ngG','tTe','KnU','gGw','KuU','rrR','KKK','gGG','uUo'].map(r=>r&&[...r].map(c=>PPAL[c]));
 // 1 wall, 2 skin, 3 hair, 4 coat, 5 shirt, 6 scarf/goggles, 7 leather, 8 steel, 9 wood, 10 blood, 11 dark (eyes, mouth), 12 whites/teeth, 13 clay/wax
 const PEMIT={14:PPAL.f,15:PPAL.p,16:PPAL.y};// lit from within: 14 flame, 15 the pink glint, 16 its hot core
 const pHexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
