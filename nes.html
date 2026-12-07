@@ -1902,7 +1902,7 @@ function drawGreatDoors(d,x0,x1,yb,oy,OH,ah,e,dk){const u=e,hw=(x1-x0)/2,cxs=(x0
   ctx.save();ctx.transform(cs,sn,0,1,ix1*(1-cs),-ix1*sn);leaf(mx,ix1,1,3);R(mx,iy,ix1-mx,yb-iy,'rgba(0,0,6,.38)');ctx.restore();
   {ctx.fillStyle='rgba(0,0,6,.55)';ctx.beginPath();ctx.moveTo(fx,yb-lift);ctx.lineTo(ix1,yb);ctx.lineTo(ix1,yb+u);ctx.lineTo(fx-u*3,yb-lift+u*2);ctx.closePath();ctx.fill()}/* its shadow at the foot */
   {const tw=Math.max(u*2,Math.round(u*3*sn));R(fx-tw,iy,tw,yb-lift-iy,'#4a3828');R(fx-tw,iy,u,yb-lift-iy,'#5e4a38');R(fx-u,iy,u,yb-lift-iy,'#120c08')}/* the thick free edge */
-  R(mx-u*2,iy,u*2,yb-iy,'#15171f');/* the west leaf's iron-capped meeting edge */
+  R(mx-u*2,iy,u*2,yb-iy,'#15171f');/* the west leaf's iron-capped meeting edge */if(NESA&&state==='play'){/* nes: the torch rims the leaves' edges at the gap (the side it is on), fading in pixel by pixel as it nears, like every prop's rim */const wxOf=sx=>camX+(sx-VW/2)/TS,fy0=d.y+1.6,lvp=x=>Math.max(lightLv(x,fy0),lightLv(x,fy0+.8));const ed=[];if(LX>wxOf(mx-u*2))ed.push([mx-u,iy,yb]);if(LX<wxOf(fx))ed.push([fx-Math.max(u*2,Math.round(u*3*sn)),iy,yb-lift]);for(const[ex,ey0,ey1]of ed){const lv=lvp(wxOf(ex)),f=Math.min(1,(lv-.55)/.3);if(f<=0)continue;const k=Math.round(f*16),Y0=VH/2-camY*TS,X0=VW/2-camX*TS,ax=Math.round((ex-X0)/u)&3;ctx.fillStyle='#d06a50';for(let py=ey0;py<ey1-u*2;py+=u){const ay=Math.round((py-Y0)/u)&3;if(BAY[ax+ay*4]<k)ctx.fillRect(Math.round(ex),Math.round(py),u,u)}}}
   {const g=ctx.createLinearGradient(0,iy,0,iy+(yb-iy)*.45);g.addColorStop(0,'rgba(0,0,6,.7)');g.addColorStop(1,'rgba(0,0,6,0)');ctx.fillStyle=g;ctx.fillRect(ix0,iy,ix1-ix0,(yb-iy)*.45);
    for(const[a,b]of[[ix0,ix0+u*10],[ix1,ix1-u*10]]){const h=ctx.createLinearGradient(a,0,b,0);h.addColorStop(0,'rgba(0,0,6,.6)');h.addColorStop(1,'rgba(0,0,6,0)');ctx.fillStyle=h;ctx.fillRect(Math.min(a,b),iy,u*10,yb-iy)}}/* the deep portal shades the doors: darkest under the arch and against the jambs */
   // the arch's iron band, and the cold cast on wood and iron (burnt off by flame warmth)
@@ -1941,7 +1941,7 @@ function drawDoorSt(d,x0,x1,yb,fy,lh,ah,e){// what fills a doorway that isn't op
       for(const yy of[.28,.72]){R(lx,oy+OH*yy,rx-lx,e*2,'#1e2230');for(let px=lx+e*2;px<rx-e;px+=e*6)R(px,oy+OH*yy,e,e,'#6a7090')}}
     if(st==='front'){R(cxs-e/2,oy,e,OH,'#120c08');R(x0,yb-e*2,x1-x0,e,'rgba(110,150,255,.3)')}
     R(x0,oy,x1-x0,OH,`rgba(0,1,6,${dk.toFixed(3)})`)}
-  else if(st==='gate'){drawGreatDoors(d,x0,x1,yb,oy,OH,ah,e,dk);if(NESA){const cx=d.x+d.w/2;rimLight(cx,d.y+1.05,1.2,x0-TS*.6,oy-TS*.8,x1-x0+TS*1.2,OH+TS*1.2,()=>drawGreatDoors(d,x0,x1,yb,oy,OH,ah,e,dk),{seen:true,lvp:[[cx,d.y+1.5],[cx-1,d.y+1.5],[cx+1,d.y+1.5]]})}/* nes: the great doors take the rim like any prop */}
+  else if(st==='gate'){drawGreatDoors(d,x0,x1,yb,oy,OH,ah,e,dk)}
   else if(st==='sealed'){R(x0,oy,x1-x0,OH,'#262a52');for(let row=0,yy=yb;yy>oy;row++,yy-=TS*.5){R(x0,yy-e,x1-x0,e,'#151834');for(let px=x0+(row%2)*TS*.5;px<x1;px+=TS)R(px,yy-TS*.5,e,TS*.5,'#151834')}
     for(const yy of[.35,.75]){R(x0,oy+OH*yy,x1-x0,e*3,'#14151e');for(const px of[x0+e*2,cxs-e*.5,x1-e*3])R(px,oy+OH*yy+e,e,e,'#5a6080')}R(cxs-e*1.5,oy,e*3,OH,'#14151e');
     R(x0,oy,x1-x0,OH,`rgba(0,1,6,${dk.toFixed(3)})`)}
