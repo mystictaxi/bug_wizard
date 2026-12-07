@@ -6741,6 +6741,7 @@ function gDrawBeds(i0,i1,j0,j1){const G=gard;if(!G.beds)return;const u=Math.max(
 // ---- grass clumps: 8 shapes x 9 bends, each with the silhouettes the light model lays over it (dark veil, cold cast, flame warmth)
 let GRS=null;
 // NES grass: tight tufts of 1-px blades in three flat tones (dark root, body, pale tip); teal, blue or violet tufts like the shrine's
+function nesBig(i){/* nes: no big-leafed plants (burdock, butterbur) */return(nesBig.s||(nesBig.s=new Set([...GPI('burdock'),...GPI('butterbur')]))).has(i)}
 function nesGrassSpr(){const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
   /* the shrine's grass: a dense mottled purple foot, and out of it long thin blades, most leaning right, some left, crossing; each blade runs teal and purple in short dashes; no pale tips, the tops just thin out */
   const PU='#5a2290',PD='#3a1660',TE='#1a8c8c',GW=48,GH=30;
@@ -6839,7 +6840,7 @@ function gDrawGrass(j,i0,i1){const G=gard,S=gGrassSpr(),u=Math.max(1,Math.round(
     if(gv&&(!NESA||gVN(i*.13,j*.32,41)>.4)){const nq=NESA?1:gv===3?1:2;for(let q=0;q<nq;q++){let gx=i+ghs(i,j,q);const gy=j+.05+(q+ghs(j,i,q+5))/nq*.94,hq=ghs(i,j,q+9),gcl=G.gc?G.gc[k]:0,[pp,ps]=beetles.length?gPart(gx,gy):[0,1];if(pp>.62)continue;gx+=ps*pp*.7;const v=pp>.2?5+Math.floor(hq*3):gv===3?8:gv===2?(gcl===1&&hq<.8?9+Math.floor(hq/.8*3):gcl===2?12+Math.floor(hq*2):Math.floor(hq*5)):(gcl===2&&hq<.5?12+Math.floor(hq*4):5+Math.floor(hq*3)),b=pp>.2?ps*4:gBend(gx,gy),sp=S[v][b+4];
       if(hid&&hid(gx,gy))continue;gTarget(gx-.8,gx+.8,gy-1,gy,undefined,[gx-1.5,gx+1.5]);const SH=sp.a.height,x=Math.round(X(gx)-24*u),y=Math.round(Y(gy)-(SH-1)*u);ctx.drawImage(gBake(sp,NESA?0:cd,dk),x,y,48*u,SH*u);
       if(wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,48*u,SH*u);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}}
-    if(G.weed&&G.weed[k]){const PS=gPlantSpr(),pk=PS[G.weed[k]-1],gx=i+.25+ghs(i,j,61)*.5,gy=j+.55+ghs(i,j,62)*.4,[wp,ws]=beetles.length?gPart(gx,gy):[0,1],b=wp>.25?ws*4:Math.max(-4,Math.min(4,Math.round(gBend(gx,gy)*(pk.h>30?.9:.6)))),sp=pk.row[b+4];gTarget(gx-pk.w/32,gx+pk.w/32,gy-pk.h/16,gy);one(sp,Math.round(X(gx)-pk.ax*u),Math.round(Y(gy)-pk.ay*u),pk.w*u,pk.h*u,pk.big?dk*.8:dk,pk.big?wm*.35:wm,cd)/* a big leaf would read as a flat blot under a full silhouette tint */}}}
+    if(G.weed&&G.weed[k]&&!(NESA&&nesBig(G.weed[k]-1))){const PS=gPlantSpr(),pk=PS[G.weed[k]-1],gx=i+.25+ghs(i,j,61)*.5,gy=j+.55+ghs(i,j,62)*.4,[wp,ws]=beetles.length?gPart(gx,gy):[0,1],b=wp>.25?ws*4:Math.max(-4,Math.min(4,Math.round(gBend(gx,gy)*(pk.h>30?.9:.6)))),sp=pk.row[b+4];gTarget(gx-pk.w/32,gx+pk.w/32,gy-pk.h/16,gy);one(sp,Math.round(X(gx)-pk.ax*u),Math.round(Y(gy)-pk.ay*u),pk.w*u,pk.h*u,pk.big?dk*.8:dk,pk.big?wm*.35:wm,cd)/* a big leaf would read as a flat blot under a full silhouette tint */}}}
 // falling leaves at their own row (lit like the grass under them)
 function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));
   for(const A of gard.air||[]){if(Math.floor(A.y)!==j)continue;const i=Math.floor(A.x);if(i<0||i>=W)continue;const tk=gTone(i,j),dk=gard.td[tk*3],wm=gard.td[tk*3+1],cd=gard.td[tk*3+2],m=Math.max(.55,1-dk*.7),tw=.55+.45*Math.sin(t*(2+A.s*3)+A.ph);/* a spore: a pale seed catching the moon, twinkling as it turns */
@@ -6876,7 +6877,7 @@ function gDrawMist(j,i0,i1,dr){const G=gard;if(NESA)return;if(!G.mist)return;for
 function nesTex(kind,x,y,o,eRB,eTL,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c);
   if(kind==='turf'){const cx=x>>4,cy=y>>4;let v=[2,2,4];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X0=cx+dx,Y0=cy+dy;if(h(X0,Y0,5)>.42)continue;const px=X0*16+4+h(X0,Y0,6)*8,py=Y0*16+4+h(X0,Y0,7)*8,rx=4+h(X0,Y0,8)*5,ry=1.6+h(X0,Y0,9)*1.6,ex=(x-px)/rx,ey=(y-py)/ry,d=ex*ex+ey*ey;
     if(d<1&&ey<.3&&h(X0,Y0,10)<.6)v=ey<-.55||(ey<-.2&&h(x,y,12)<.4)?[100,46,140]:((x+y)&1)?[70,30,108]:[50,20,82]}return v}
-  if(eRB)return[2,2,6];const t=(o*7)%3,b=t===0?[36,36,38]:t===1?[29,29,31]:[44,44,46];if(eTL)return[b[0]+16,b[1]+16,b[2]+16];if(o%9===4&&((x+y)%5===0))return[b[0]-14,b[1]-14,b[2]-14];return b}
+  if(eRB)return[2,2,6];const t=(o*7)%3,b=t===0?[46,22,62]:t===1?[38,18,52]:[54,26,72];if(eTL)return[b[0]+20,b[1]+10,b[2]+26];if(o%9===4&&((x+y)%5===0))return[b[0]-16,b[1]-8,b[2]-20];return b}/* the shrine's dusky purple */
 function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;if(NESA&&!G.gnC){G.gnC=G.shC=document.createElement('canvas');G.gnC.width=G.gnC.height=1}/* no soft ground variation or moon shadows */
   // the ground's big variation, across the whole courtyard so the earth tile never shows its repeat: darker bare patches, lighter grassy ones
   if(!G.gnC){const S=4,c=G.gnC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data;
