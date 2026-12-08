@@ -35,6 +35,7 @@
 - Bot source lives in `bot/bot.js`; the build pulls it in (`src/debug/bot-hook.js`), so just rebuild after changing it.
 - The design bible (tone, systems, bestiary, backlog) is the BUG WIZARD Design Bible doc. Tone rule: no relief/celebration moments.
 - The owner prefers brief replies.
+- **New maps:** every new map gets a button at the top of the title screen (`#modes` in `src/page.html`, handler in `src/ui/bestiary-ui.js`) so the owner can try it without typing a URL.
 - **Auto-push rule (standing permission from the owner):** when a task is done and tests out OK (`node --check`, bot run for
   gameplay, screenshots for visuals), commit and push straight to `main` (as well as the session branch) without asking.
   Don't push if anything fails; say what failed instead. **Every push to main:** republish `index.html` to the game artifact
