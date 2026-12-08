@@ -3,10 +3,10 @@
 // Same bark (GBARK) and leaves (GLEAF_F) as those, lit by the moon high in the north-west. An old trunk about 2.4 m through (2 tiles, 32 art px),
 // round (its foot a circle at real depth), bark furrows running up it with a slow twist, buttress roots flaring out over the footprint the
 // forest marks solid (5 tiles), no boughs (they got in the way: owner, Dec 8), moss on what faces the sky, grime rising from the ground.
-// The trunk fades out upward like the big trees (their crowns are above the view). No sway, no beards, no flame pass.
+// The trunk rises as tall as the tallest columns and fades out at the top (owner, Dec 8). No sway, no beards, no flame pass.
 const GTREE_S=new Map();
 function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
-  const rn=gRng(T.sd^0x5bd1),W0=16*8,tH=16*10,rD=16*2+4,H0=tH+rD,cx=W0/2,ay=tH,N=W0*H0,c=document.createElement('canvas');c.width=W0;c.height=H0;
+  const rn=gRng(T.sd^0x5bd1),W0=16*8,tH=16*9,rD=16*2+4,H0=tH+rD,cx=W0/2,ay=tH,N=W0*H0,c=document.createElement('canvas');c.width=W0;c.height=H0;
   const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,Z=new Float32Array(N).fill(-1e9),V=new Float32Array(N),K=new Uint8Array(N),MS=new Uint8Array(N);
   const put=(x,y,dep,v,k,ms)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(dep<=Z[q])return;Z[q]=dep;V[q]=v;K[q]=k;MS[q]=ms?1:0};
   const Lx=-.38,Lz=.72,r0=15+(T.sd%3),tw=(rn()<.5?-1:1)*(.6+rn()*.4),ph=rn()*6,lob=5+Math.floor(rn()*2),lph=rn()*6;
@@ -29,8 +29,8 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.
     D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=255}
   g.putImageData(id,0,0);
   // up the trunk it fades into the dark, like the big trees whose crowns are out of sight
-  {const fy=ay-44;/* the big trees' fade: solid to 2.75 tiles up, half gone by 3.75, nearly gone by 4.75, so you're seen standing behind one */g.globalCompositeOperation='destination-out';const gr=g.createLinearGradient(0,0,0,fy);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.65,'rgba(0,0,0,1)');gr.addColorStop(.72,'rgba(0,0,0,.9)');gr.addColorStop(.86,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W0,fy);g.globalCompositeOperation='source-over'}
+  {const fy=ay-88;/* as tall as the tallest columns (8.6 tiles): solid to 5.5 tiles up, then fading out by 8.6, like a column's faded top; standing behind one, a see-through circle opens round you (gDrawTree) */g.globalCompositeOperation='destination-out';const gr=g.createLinearGradient(0,0,0,fy);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.1,'rgba(0,0,0,1)');gr.addColorStop(.5,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W0,fy);g.globalCompositeOperation='source-over'}
   // where the rim may go: the solid trunk below the fade (a rim found in the fade's soft alpha filled it as a block)
-  const rc=document.createElement('canvas');rc.width=W0;rc.height=H0;{const m=new ImageData(W0,H0);for(let q=0;q<N;q++)if(K[q]&&((q/W0)|0)>=ay-40)m.data[q*4+3]=255;rc.getContext('2d').putImageData(m,0,0)}
+  const rc=document.createElement('canvas');rc.width=W0;rc.height=H0;{const m=new ImageData(W0,H0);for(let q=0;q<N;q++)if(K[q]&&((q/W0)|0)>=ay-86)m.data[q*4+3]=255;rc.getContext('2d').putImageData(m,0,0)}
   const A={c,rc,rcF:c,W0,H0,ax:cx,ay,tH,hm:[],lv:[],lm:null,sl:[],simple:1};GTREE_S.set(key,A);return T.art=A}
 piece('forest_tree',{kind:'prop',label:'Forest tree',studio:['forest_tree'],art:gTreeSimple,drawnBy:'gDrawTree (src/outdoors/grass.js): one lit pass; placed by the forest recipe (gardenProps)'})
