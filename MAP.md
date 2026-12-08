@@ -84,6 +84,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 |---|---|---|
 | `core/setup.js` | 50 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, TXT_BIG, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
+| `data/piece-files.js` | 2 | PIECE_FILES |
 | `audio/sfx.js` | 86 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, GAP, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 61 | FLOORK, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor |
@@ -107,6 +108,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
 | `debug/bot-hook.js` | 482 | st, log, D, field, bfs, goTo, reach, pd, canHit, pathLen, bugs, sporeAt, flameClear, walkable, steer, fight, nestBox, isNest, nestApproach, dodge, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, cyTour, bossReady, look, known, hallFound, frontier, exploreStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
+| `debug/inspect.js` | 71 | INSPECT, INSP, inspIdx, inspRoom, inspItems, inspPick, inspEl, inspCard, inspFrame, setInspect |
 | `combat/streak-mods-pickups.js` | 96 | smash, KS, MODS, stkAt, MOD, stkFight, stkReset, stkKill, SP, spreeKill, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, drawTopUp, PICK_GLOW, drawPicks, drawOrb |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
 | `combat/damage.js` | 26 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer |

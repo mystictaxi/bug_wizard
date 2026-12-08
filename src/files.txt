@@ -1,5 +1,6 @@
 core/setup.js
 pieces.js
+data/piece-files.js
 audio/sfx.js
 world/textures-mapgen.js
 world/floors-doors.js
@@ -23,6 +24,7 @@ world/floor-hazards.js
 creatures/small-bugs-spawn.js
 debug/bot-hook.js
 debug/dbg-helpers.js
+debug/inspect.js
 combat/streak-mods-pickups.js
 creatures/small-bugs-kill.js
 combat/damage.js
