@@ -25,6 +25,14 @@ for f,t in zip(files,parts):
     names=re.findall(r'^(?:async\s+)?(?:function\s+(\w+)|(?:const|let|var)\s+(\w+))',t,re.M)
     names=[a or b for a,b in names]
     rows.append(f'| `{f}` | {t.count(chr(10))} | {", ".join(names) or "—"} |')
+# pieces (src/pieces.js): id, kind, label, file, studio subjects
+prow=[]
+for f,t in zip(files,parts):
+    for m in re.finditer(r"^piece\('(\w+)',\{kind:'(\w+)',(?:ft:'(\w+)',)?label:(\"[^\"]*\"),studio:\[([^\]]*)\]",t,re.M):
+        st=', '.join(f'`{x.strip(chr(39))}`' for x in m.group(5).split(',') if x)
+        prow.append(f'| `{m.group(1)}` | {m.group(2)}{" FT."+m.group(3) if m.group(3) else ""} | {m.group(4)[1:-1]} | `{f}` | {st or "—"} |')
+if prow:rows[2:2]=['## Pieces\n','Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#studio&subj=<subject>`.\n',
+    '| id | kind | label | file | studio |','|---|---|---|---|---|',*prow,'','## Files\n']
 open('MAP.md','w').write('\n'.join(rows)+'\n')
 js=re.findall(r'<script>(.*?)</script>',out,re.S)[-1]
 with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as tf:tf.write(js)

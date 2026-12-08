@@ -1,3 +1,4 @@
 bot/headless.html
 __pycache__/
 tools/studio/build/
+tools/regress/out/

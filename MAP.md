@@ -2,9 +2,43 @@
 
 Where things live in `src/`. Search a name here, then open the file.
 
+## Pieces
+
+Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#studio&subj=<subject>`.
+
+| id | kind | label | file | studio |
+|---|---|---|---|---|
+| `small_table` | furn FT.STABLE | Small table | `props/furniture/small_table.js` | `stable` |
+| `table` | furn FT.TABLE | Table | `props/furniture/table.js` | `table` |
+| `table_tipped` | furn FT.TIPPED | Table (tipped over) | `props/furniture/table_tipped.js` | `tipped` |
+| `chair` | furn FT.CHAIR | Chair | `props/furniture/chair.js` | `chair`, `chairdown` |
+| `barrel` | furn FT.BARREL | Barrel | `props/furniture/barrel.js` | `barrel` |
+| `crate` | furn FT.CRATE | Crate | `props/furniture/crate.js` | `crate` |
+| `bier` | furn FT.BIER | Bier (chapel) | `props/furniture/bier.js` | `bier` |
+| `sheeted_heap` | furn FT.HEAP | Dust-sheeted heap | `props/furniture/sheeted_heap.js` | `heap` |
+| `bread_oven` | furn FT.OVEN | Bread oven | `props/furniture/bread_oven.js` | `oven` |
+| `cauldron` | furn FT.CAULD | Cauldron | `props/furniture/cauldron.js` | `cauldron` |
+| `chopping_block` | furn FT.BLOCK | Chopping block | `props/furniture/chopping_block.js` | `block` |
+| `flour_sacks` | furn FT.SACK | Flour sacks | `props/furniture/flour_sacks.js` | `sack` |
+| `choir_stall` | furn FT.STALL | Choir stall (chapel) | `props/furniture/choir_stall.js` | `stall` |
+| `candle_stand` | furn FT.CANDST | Candle stand (chapel) | `props/furniture/candle_stand.js` | `candlestand` |
+| `pew` | furn FT.PEW | Pew | `props/furniture/pew.js` | `pew` |
+| `bed` | furn FT.BED | Bed | `props/furniture/bed.js` | `bed` |
+| `shelf` | furn FT.SHELF | Shelf | `props/furniture/shelf.js` | `shelf` |
+| `weapon_rack` | furn FT.RACK | Weapon rack | `props/furniture/weapon_rack.js` | `rack` |
+| `altar` | furn FT.ALTAR | Altar (chapel) | `props/furniture/altar.js` | `altar` |
+| `door_wood` | furn FT.DOOR | Wooden door (burns) | `props/furniture/door_wood.js` | — |
+| `fountain` | furn FT.FOUNT | Fountain | `props/furniture/fountain.js` | `fount` |
+| `big_bed` | cover FT.BIGBED | Big bed | `props/furniture/big_bed.js` | `bigbed` |
+| `great_table` | cover FT.GTABLE | Great table | `props/furniture/great_table.js` | `gtable` |
+| `rug` | cover FT.RUG | Rug | `props/furniture/rug.js` | `rug` |
+
+## Files
+
 | file | lines | declares |
 |---|---|---|
 | `core/setup.js` | 50 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, TXT_BIG, txt, burst, target, shuffle |
+| `pieces.js` | 15 | PIECES, piece, FURN_ART, pieceArt |
 | `audio/sfx.js` | 86 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, GAP, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 61 | FLOORK, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor |
@@ -39,7 +73,7 @@ Where things live in `src/`. Search a name here, then open the file.
 | `render/sight.js` | 19 | lightLv, sightClr, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
-| `props/furniture-burning.js` | 75 | scorchRunner, runnerFire, RUNB, drawCover, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
+| `props/furniture-burning.js` | 64 | scorchRunner, runnerFire, RUNB, drawCover, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
 | `audio/music.js` | 92 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, updMusic, updateNests |
 | `player/actions.js` | 65 | dropBait, BOMB_R, explode, lightHearth, drawGlints, spinPush, useShield, updShBtn, candleR, candleTick, chopHits, chopTick, upFlame, upSword, upArmor, grantWhip |
 | `bosses/beetle.js` | 18 | lineClear, plan, CHARGE_TILES, MINI_STEP, chargeBand, lane |
@@ -68,7 +102,31 @@ Where things live in `src/`. Search a name here, then open the file.
 | `props/supply-camp.js` | 81 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/tables.js` | 47 | WD, tblTheme, tblFlies, TI, TBLIT, TBLCP |
 | `render/tint-cache.js` | 5 | HURT_RED, MUC |
-| `props/furniture-draw.js` | 196 | FRIM, furnG, furnRec, drawFurnBase, drawFurn, drawFurnBase0, drawBurn |
+| `props/furniture-draw.js` | 35 | FRIM, furnG, furnRec, drawFurnBase, drawFurn, drawFurnBase0, drawBurn |
+| `props/furniture/small_table.js` | 6 | — |
+| `props/furniture/table.js` | 33 | — |
+| `props/furniture/table_tipped.js` | 6 | — |
+| `props/furniture/chair.js` | 16 | — |
+| `props/furniture/barrel.js` | 7 | — |
+| `props/furniture/crate.js` | 7 | — |
+| `props/furniture/bier.js` | 10 | — |
+| `props/furniture/sheeted_heap.js` | 38 | — |
+| `props/furniture/bread_oven.js` | 11 | — |
+| `props/furniture/cauldron.js` | 7 | — |
+| `props/furniture/chopping_block.js` | 7 | — |
+| `props/furniture/flour_sacks.js` | 7 | — |
+| `props/furniture/choir_stall.js` | 8 | — |
+| `props/furniture/candle_stand.js` | 9 | — |
+| `props/furniture/pew.js` | 14 | — |
+| `props/furniture/bed.js` | 6 | — |
+| `props/furniture/shelf.js` | 5 | — |
+| `props/furniture/weapon_rack.js` | 5 | — |
+| `props/furniture/altar.js` | 14 | — |
+| `props/furniture/door_wood.js` | 5 | — |
+| `props/furniture/fountain.js` | 26 | — |
+| `props/furniture/big_bed.js` | 9 | — |
+| `props/furniture/great_table.js` | 8 | — |
+| `props/furniture/rug.js` | 7 | — |
 | `world/water.js` | 24 | WPAL, buildWater, bakePool, drawWater, wtmp |
 | `props/hearths.js` | 33 | drawPitDark, drawHearths |
 | `render/wall-layer.js` | 35 | wallMain, wallLay, beginWallLayer, silRing, endWallLayer, compositeWallLayer |

@@ -25,18 +25,7 @@ const RUNB={};function drawRunners(i0,i1,j0,j1){if(!runners.length)return;const 
       if(!NESA)rimLight(cx,cy,0,X0,Y0,WW,HH,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(R.rim,(ax0-R.x)*16,(ay0-R.y)*16,(ax1-ax0)*16+2,(ay1-ay0)*16+2,X0,Y0,WW,HH)},{flat:true,rk:.5});ctx.restore()}}}
 function drawCover(cv){const u=Math.max(1,Math.round(TS/16)),x=X(cv.x),y=Y(cv.y),R2=(a,b,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))};
   let bp=0;for(const k of cv.tiles)if(fburn[k]>0)bp=Math.max(bp,1-fburn[k]/3.6);
-  if(cv.f===FT.BIGBED){ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x+u,y+TS*3-u*2,TS*2,u*4);
-    R2(0,-8,32,10,'#1e1816');R2(2,-10,28,3,'#2e2622');R2(0,-10,3,14,'#262020');R2(29,-10,3,14,'#262020');R2(4,-6,24,1,'#3a3030');
-    R2(0,2,32,44,'#262020');R2(2,3,28,40,'#5a5c6c');R2(4,5,11,7,'#6c6e7e');R2(17,5,11,7,'#6c6e7e');R2(4,11,11,1,'#4a4c5a');R2(17,11,11,1,'#4a4c5a');
-    R2(1,15,30,30,'#2e2c44');R2(1,15,30,3,'#3c3a56');for(let q=21;q<44;q+=6)R2(1,q,30,1,'#24223a');R2(1,44,30,2,'#1c1a2e');R2(0,15,1,30,'#24223a');R2(31,15,1,30,'#24223a');
-    R2(0,44,32,4,'#2e2622');R2(0,48,32,2,'#141012');R2(0,48,3,3,'#18141a');R2(29,48,3,3,'#18141a')}
-  else if(cv.f===FT.GTABLE){ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x+u*2,y+TS*2,TS*4-u*4,u*4);
-    R2(2,30,4,6,'#141012');R2(58,30,4,6,'#141012');R2(0,0,64,26,'#2e2624');for(let q=7;q<26;q+=6)R2(0,q,64,1,'#24201e');R2(0,0,64,1,'#3e3430');R2(0,26,64,5,'#1e1a1a');R2(0,30,64,1,'#141012');
-    R2(0,9,64,8,'#33263a');R2(0,9,64,1,'#5e5240');R2(0,16,64,1,'#5e5240');R2(0,17,64,3,'#281e2e');
-    R2(10,3,3,5,'#5e5240');R2(9,2,5,1,'#6e6450');R2(50,3,3,5,'#5e5240');R2(49,2,5,1,'#6e6450');R2(27,10,10,6,'#4a4c58');R2(28,11,8,4,'#5a5c68');R2(40,19,6,4,'#3a3430')}
-  else{R2(0,-1,48,50,'#1c1622');R2(1,0,46,48,'#36263a');R2(4,3,40,42,'#222038');R2(6,5,36,38,'#2a2844');const GD=NESA?'#3a4058':GD,FR=NESA?'#3c4052':FR,RB=NESA?'#3a3050':RB;
-    for(let q=0;q<3;q++)for(let r=0;r<3;r++){const cx2=12+q*12,cy2=11+r*13;R2(cx2-1,cy2-3,2,6,RB);R2(cx2-3,cy2-1,6,2,RB);R2(cx2,cy2,1,1,GD)}
-    R2(4,3,40,1,RB);R2(4,44,40,1,RB);for(let q=1;q<48;q+=3){R2(q,-3,1,2,FR);R2(q,49,1,2,FR)}}
+  {const A=(COVER_ART||pieceArt(),COVER_ART)[cv.f];if(A)A(cv,u,x,y,R2,bp)}/* a cover's art is its piece's art (src/props/furniture/<id>.js) */
   {let h=cv.x*928371+cv.y*12345;const rr=()=>{h=(h*1103515245+12345)&0x7fffffff;return h/0x7fffffff};ctx.fillStyle='rgba(8,6,12,.45)';for(let q=0;q<14;q++){const a=rr()*cv.w*16,b=rr()*cv.h*16;R2(a,b,1+Math.floor(rr()*3),1,'rgba(8,6,12,.4)')}ctx.fillStyle='rgba(120,130,170,.07)';ctx.fillRect(x,y,TS*cv.w,TS*cv.h*.35)}
   if(bp>0){ctx.fillStyle=`rgba(12,6,4,${(bp*.85).toFixed(2)})`;ctx.fillRect(x,y-(cv.f===FT.BIGBED?TS*.6:0),TS*cv.w,TS*cv.h+(cv.f===FT.BIGBED?TS*.75:TS*.3))}}
 function growMold(n){for(let b=-9;b<=9;b++)for(let a=-9;a<=9;a++){const x=Math.floor(n.fx)+a,y=Math.floor(n.fy)+b;if(isSolid(x,y))continue;const h=((x*73856093^y*19349663)>>>0)%1000/1000,d=Math.hypot(a,b),v=1-d/8.5+(h-.5)*.55;if(v>.12){const k=x+y*W;mold[k]=Math.max(mold[k],Math.min(1,v));spore[k]=mold[k]*.6}}

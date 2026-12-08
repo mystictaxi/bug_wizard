@@ -152,6 +152,21 @@ function burst(x,y,n,c,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rn
 function target(){return bait?{x:bait.x,y:bait.y}:{x:P.x,y:P.y}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
+// PIECES: every placeable thing in the game, one entry per id. The id is the piece's one name everywhere:
+// its file (src/props/furniture/<id>.js ...), its studio subject(s) and the design bible.
+//   kind   furn: one furniture type in furn[] (FT name in ft), drawn tile by tile by drawFurnBase0
+//          cover: furniture several tiles big drawn as one piece by drawCover (big bed, great table, rug)
+//   label  what it's called on screen and in the studio
+//   studio the studio subjects that show it (keys of STUDIO_SUBJECTS)
+//   art    its look. For furn: art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF) draws one tile of it at screen (x,y),
+//          tile (i,j), index k, in art px of u screen px through R2(ax,ay,w,h,colour) (see drawFurnBase0 for the rest).
+//          For cover: art(cv,u,x,y,R2,bp) draws the whole cover cv (bp: how far it has burned, 0..1).
+// A sprite look can replace art later without the rest of the game knowing.
+const PIECES={};
+function piece(id,o){if(PIECES[id])throw Error('piece '+id+' twice');o.id=id;return PIECES[id]=o}
+// art by furniture type number, built on first use (FT is declared after this file)
+let FURN_ART=null,COVER_ART=null;
+function pieceArt(){FURN_ART=[];COVER_ART=[];for(const p of Object.values(PIECES))if(p.ft&&p.art)(p.kind==='cover'?COVER_ART:FURN_ART)[FT[p.ft]]=p.art;return FURN_ART}
 // ---------- sound (synthesized placeholders) ----------
 let AC=null,verbIn=null,verbWet=null,master=null,noiseBuf=null,flameG=null,flameBP=null,rollG=null,rollF=null,muted=false;const lastS={};
 try{muted=localStorage.getItem('wx_mute')==='1'}catch(e){}
@@ -3053,18 +3068,7 @@ const RUNB={};function drawRunners(i0,i1,j0,j1){if(!runners.length)return;const 
       if(!NESA)rimLight(cx,cy,0,X0,Y0,WW,HH,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(R.rim,(ax0-R.x)*16,(ay0-R.y)*16,(ax1-ax0)*16+2,(ay1-ay0)*16+2,X0,Y0,WW,HH)},{flat:true,rk:.5});ctx.restore()}}}
 function drawCover(cv){const u=Math.max(1,Math.round(TS/16)),x=X(cv.x),y=Y(cv.y),R2=(a,b,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))};
   let bp=0;for(const k of cv.tiles)if(fburn[k]>0)bp=Math.max(bp,1-fburn[k]/3.6);
-  if(cv.f===FT.BIGBED){ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x+u,y+TS*3-u*2,TS*2,u*4);
-    R2(0,-8,32,10,'#1e1816');R2(2,-10,28,3,'#2e2622');R2(0,-10,3,14,'#262020');R2(29,-10,3,14,'#262020');R2(4,-6,24,1,'#3a3030');
-    R2(0,2,32,44,'#262020');R2(2,3,28,40,'#5a5c6c');R2(4,5,11,7,'#6c6e7e');R2(17,5,11,7,'#6c6e7e');R2(4,11,11,1,'#4a4c5a');R2(17,11,11,1,'#4a4c5a');
-    R2(1,15,30,30,'#2e2c44');R2(1,15,30,3,'#3c3a56');for(let q=21;q<44;q+=6)R2(1,q,30,1,'#24223a');R2(1,44,30,2,'#1c1a2e');R2(0,15,1,30,'#24223a');R2(31,15,1,30,'#24223a');
-    R2(0,44,32,4,'#2e2622');R2(0,48,32,2,'#141012');R2(0,48,3,3,'#18141a');R2(29,48,3,3,'#18141a')}
-  else if(cv.f===FT.GTABLE){ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x+u*2,y+TS*2,TS*4-u*4,u*4);
-    R2(2,30,4,6,'#141012');R2(58,30,4,6,'#141012');R2(0,0,64,26,'#2e2624');for(let q=7;q<26;q+=6)R2(0,q,64,1,'#24201e');R2(0,0,64,1,'#3e3430');R2(0,26,64,5,'#1e1a1a');R2(0,30,64,1,'#141012');
-    R2(0,9,64,8,'#33263a');R2(0,9,64,1,'#5e5240');R2(0,16,64,1,'#5e5240');R2(0,17,64,3,'#281e2e');
-    R2(10,3,3,5,'#5e5240');R2(9,2,5,1,'#6e6450');R2(50,3,3,5,'#5e5240');R2(49,2,5,1,'#6e6450');R2(27,10,10,6,'#4a4c58');R2(28,11,8,4,'#5a5c68');R2(40,19,6,4,'#3a3430')}
-  else{R2(0,-1,48,50,'#1c1622');R2(1,0,46,48,'#36263a');R2(4,3,40,42,'#222038');R2(6,5,36,38,'#2a2844');const GD=NESA?'#3a4058':GD,FR=NESA?'#3c4052':FR,RB=NESA?'#3a3050':RB;
-    for(let q=0;q<3;q++)for(let r=0;r<3;r++){const cx2=12+q*12,cy2=11+r*13;R2(cx2-1,cy2-3,2,6,RB);R2(cx2-3,cy2-1,6,2,RB);R2(cx2,cy2,1,1,GD)}
-    R2(4,3,40,1,RB);R2(4,44,40,1,RB);for(let q=1;q<48;q+=3){R2(q,-3,1,2,FR);R2(q,49,1,2,FR)}}
+  {const A=(COVER_ART||pieceArt(),COVER_ART)[cv.f];if(A)A(cv,u,x,y,R2,bp)}/* a cover's art is its piece's art (src/props/furniture/<id>.js) */
   {let h=cv.x*928371+cv.y*12345;const rr=()=>{h=(h*1103515245+12345)&0x7fffffff;return h/0x7fffffff};ctx.fillStyle='rgba(8,6,12,.45)';for(let q=0;q<14;q++){const a=rr()*cv.w*16,b=rr()*cv.h*16;R2(a,b,1+Math.floor(rr()*3),1,'rgba(8,6,12,.4)')}ctx.fillStyle='rgba(120,130,170,.07)';ctx.fillRect(x,y,TS*cv.w,TS*cv.h*.35)}
   if(bp>0){ctx.fillStyle=`rgba(12,6,4,${(bp*.85).toFixed(2)})`;ctx.fillRect(x,y-(cv.f===FT.BIGBED?TS*.6:0),TS*cv.w,TS*cv.h+(cv.f===FT.BIGBED?TS*.75:TS*.3))}}
 function growMold(n){for(let b=-9;b<=9;b++)for(let a=-9;a<=9;a++){const x=Math.floor(n.fx)+a,y=Math.floor(n.fy)+b;if(isSolid(x,y))continue;const h=((x*73856093^y*19349663)>>>0)%1000/1000,d=Math.hypot(a,b),v=1-d/8.5+(h-.5)*.55;if(v>.12){const k=x+y*W;mold[k]=Math.max(mold[k],Math.min(1,v));spore[k]=mold[k]*.6}}
@@ -5587,11 +5591,20 @@ function drawFurnBase0(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(
     disc=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));if(hw>0)R2(cx-hw,cy+q,hw*2,1,c)}},
     arcF=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const dy=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));R2(cx+q,cy+dy-1,1,1,c)}};
   // tables stand 10 art px (75 cm) high, against the player's 23 (design bible: Scale): drawn 4 px up from their old 6 px, legs carried down to the floor
-  if(f===FT.TABLE||f===FT.STABLE){const TL=4,st=f===FT.STABLE,c=st?STD:WD;if(!same(W)){if(!w)R2(1,16-TL,st?3:2,TL,c);if(!e)R2(st?12:13,16-TL,st?3:2,TL,c)}y-=TL*u}
-  // stone banquet tables (the great hall): grey slabs with jointed tops and squat stone feet; they don't burn
-  if(f===FT.STABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,STT);ctx.fillStyle='rgba(0,0,0,.28)';if(((j%3)+3)%3===0)ctx.fillRect(x+xa*u,y+ya*u,(xb-xa)*u,u);ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(x+(xa+2)*u,y+(ya+2)*u,3*u,u);
+  if(f===FT.TABLE||f===FT.STABLE){const TL=4,st=f===FT.STABLE,c=st?STD:WD;if(!same(W)){if(!w)R2(1,16-TL,st?3:2,TL,c);if(!e)R2(st?12:13,16-TL,st?3:2,TL,c)}y-=TL*u} /* kept here: R2 above must see the lifted y */
+  // each furniture type's art is its piece's art (src/props/furniture/<id>.js, PIECES in src/pieces.js)
+  const A=(FURN_ART||pieceArt())[f];if(A)return A(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF)}
+function drawBurn(x,y,k){if(!fburn||fburn[k]<=0)return;const u=Math.max(1,Math.round(TS/16));ctx.fillStyle=`rgba(0,0,0,${Math.min(.7,(1-fburn[k]/6)*.8).toFixed(2)})`;ctx.fillRect(x,y,TS,TS)}
+// Small table: furniture type FT.STABLE.
+piece('small_table',{kind:'furn',ft:'STABLE',label:"Small table",studio:['stable'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+if(f===FT.STABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,STT);ctx.fillStyle='rgba(0,0,0,.28)';if(((j%3)+3)%3===0)ctx.fillRect(x+xa*u,y+ya*u,(xb-xa)*u,u);ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(x+(xa+2)*u,y+(ya+2)*u,3*u,u);
     if(!s2){R2(xa,10,xb-xa,3,STM);R2(xa,13,xb-xa,1,STD);if(!w)R2(1,13,3,3,STD);if(!e)R2(12,13,3,3,STD)}else if(j%4===0){if(!w)R2(1,12,3,4,STD);if(!e)R2(12,12,3,4,STD)}if(!n)R2(xa,ya,xb-xa,1,rim)}
-  else if(f===FT.TABLE&&feast&&feast[k]){const R2=(a,b,w,h,c)=>{const q=TS/16,x0=Math.round(x+a*q),y0=Math.round(y+b*q);ctx.fillStyle=TBLI&&FMK&&ctx===FMK.g?'#f00':MU(c);ctx.fillRect(x0,y0,Math.round(x+(a+w)*q)-x0,Math.round(y+(b+h)*q)-y0)};const n=same(-W),s2=same(W),ya=n?0:3,yb=s2?16:10,TOP='#4a3626',TOPL='#5a4430',SEAM='#2e2018',RUN='#4a1e28',RUNE='#8a6a34';
+}});
+// Table: furniture type FT.TABLE.
+piece('table',{kind:'furn',ft:'TABLE',label:"Table",studio:['table'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.TABLE&&feast&&feast[k]){const R2=(a,b,w,h,c)=>{const q=TS/16,x0=Math.round(x+a*q),y0=Math.round(y+b*q);ctx.fillStyle=TBLI&&FMK&&ctx===FMK.g?'#f00':MU(c);ctx.fillRect(x0,y0,Math.round(x+(a+w)*q)-x0,Math.round(y+(b+h)*q)-y0)};const n=same(-W),s2=same(W),ya=n?0:3,yb=s2?16:10,TOP='#4a3626',TOPL='#5a4430',SEAM='#2e2018',RUN='#4a1e28',RUNE='#8a6a34';
     // one long planked top across both tiles: dark rim on the outside edges, planks running the length, a cloth runner down the middle
     R2(0,ya,16,yb-ya,TOP);if(!w)R2(0,ya,1,yb-ya,SEAM);if(!e)R2(15,ya,1,yb-ya,SEAM);
     for(const px of(w?[4,9]:[5,10]))R2(px,ya,1,yb-ya,SEAM);if(((hs>>3)%5)===0)R2(w?1:2,ya+((hs>>6)%Math.max(1,yb-ya-1)),w?3:3,1,SEAM);
@@ -5620,9 +5633,17 @@ function drawFurnBase0(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(
   else if(f===FT.TABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,WT);ctx.fillStyle='rgba(0,0,0,.2)';for(let q=ya+3;q<(s2?16:10);q+=4)ctx.fillRect(x+xa*u,y+q*u,(xb-xa)*u,u);
     if(!s2){R2(xa,10,xb-xa,2,WM);if(!w)R2(1,12,2,4,WD);if(!e)R2(13,12,2,4,WD)}if(!n)R2(xa,ya,xb-xa,1,rim);
     const it=hs%11;if(it<2){R2(5,ya+3,5,3,'#3e4256');R2(6,ya+3,3,1,'#7e84a0')}else if(it===2){R2(9,ya+1,2,5,'#4a5068');R2(9,ya,2,1,'#9aa0ba')}else if(it===3){R2(4,ya+4,6,1,'#2a2e40')}}
-  else if(f===FT.TIPPED){const n=same(-W),s2=same(W),ea=fdir[k]===1,bx=ea?9:1,H2=13;R2(bx,-H2+(n?0:1),6,16-(n?0:1),STT);R2(bx,-H2+(n?0:1),6,1,rim);ctx.fillStyle='rgba(0,0,0,.22)';for(let q=-H2+4;q<3;q+=5)ctx.fillRect(x+bx*u,y+q*u,6*u,u);
+}});
+// Table (tipped over): furniture type FT.TIPPED.
+piece('table_tipped',{kind:'furn',ft:'TIPPED',label:"Table (tipped over)",studio:['tipped'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.TIPPED){const n=same(-W),s2=same(W),ea=fdir[k]===1,bx=ea?9:1,H2=13;R2(bx,-H2+(n?0:1),6,16-(n?0:1),STT);R2(bx,-H2+(n?0:1),6,1,rim);ctx.fillStyle='rgba(0,0,0,.22)';for(let q=-H2+4;q<3;q+=5)ctx.fillRect(x+bx*u,y+q*u,6*u,u);
     if(!s2){R2(bx,16-H2,6,H2,STM);R2(bx,16-H2,6,1,'rgba(0,0,0,.35)');R2(bx,15,6,1,STD)}if(!n||!s2){const lx=ea?bx+6:bx-5,ly=n?-H2+10:-H2+3;R2(lx,ly,5,2,STD);R2(lx,ly+5,5,2,STD)}}
-  else if(f===FT.CHAIR&&fdir[k]&4){const d=fdir[k]&3,R0=R2;(R2=>{R2(2,12,12,3,'rgba(0,0,0,.28)');// the upright chair's size
+}});
+// Chair: furniture type FT.CHAIR.
+piece('chair',{kind:'furn',ft:'CHAIR',label:"Chair",studio:['chair','chairdown'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.CHAIR&&fdir[k]&4){const d=fdir[k]&3,R0=R2;(R2=>{R2(2,12,12,3,'rgba(0,0,0,.28)');// the upright chair's size
     // knocked over onto its side: 1 fell east, 3 west (0/2 kept as a fallback)
     if(d===1||d===3){const M=(a,b,w,h,c)=>R2(d===3?a:16-a-w,b,w,h,c);M(1,9,8,4,WT);M(1,9,8,1,rim);M(3,9,1,4,WM);M(6,9,1,4,WM);M(1,13,8,1,WD);M(8,4,3,9,WT);M(8,4,3,1,rim);M(10,5,1,8,WM);M(8,12,3,1,WD);M(11,5,4,1,WM);M(11,7,4,1,WD);M(14,5,1,3,WD);M(11,11,4,1,WD);M(11,13,4,1,WD)}
     else if(d===0){R2(4,1,1,5,WD);R2(11,1,1,5,WD);R2(4,5,8,5,WM);R2(4,5,8,1,rim);R2(5,7,6,1,WD);R2(4,10,8,4,WT);R2(6,10,1,4,WM);R2(9,10,1,4,WM);R2(4,14,8,1,WD)}
@@ -5634,19 +5655,35 @@ function drawFurnBase0(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(
     R2(3,6,10,2,WM);R2(3,7,10,1,WD);R2(3,8,2,6,WD);R2(11,8,2,6,WD);R2(4,8,1,5,WM);R2(12,8,1,5,'#1c1622');R2(5,11,6,1,WD);// apron, legs, stretcher
     if(d===1||d===3){const bx=d===1?3:11;R2(bx,-12,2,8,WT);R2(bx,-12,2,1,rim);R2(bx,-4,2,10,WM);R2(bx,-4,2,1,WD);R2(bx+(d===1?1:0),-3,1,9,WD)}// a side back: its top edge runs the seat's depth, its south end shows as a stile
     if(d===0){R2(3,-4,10,2,WT);R2(3,-4,10,1,rim);R2(3,-2,10,10,WM);R2(3,-2,2,16,WM);R2(11,-2,2,16,WM);R2(3,-2,2,1,WT);R2(11,-2,2,1,WT);R2(6,0,1,7,WD);R2(9,0,1,7,WD);R2(3,6,10,2,WD);R2(5,-2,6,1,WD);R2(3,12,2,2,WD);R2(11,12,2,2,WD)}}
-  else if(f===FT.BARREL){// standing on a round footprint (r 5, centre row 9), 11 high: its head is a full circle; hoops follow the front of the round
+}});
+// Barrel: furniture type FT.BARREL.
+piece('barrel',{kind:'furn',ft:'BARREL',label:"Barrel",studio:['barrel'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.BARREL){// standing on a round footprint (r 5, centre row 9), 11 high: its head is a full circle; hoops follow the front of the round
     const cy=9,H=11;disc(8,cy,5,WM);R2(3,cy-H,10,H,WM);R2(11,cy-H,2,H,'rgba(0,0,0,.3)');R2(4,cy-H,1,H,'rgba(150,190,255,.08)');
     for(const z of[2,6,9])arcF(8,cy-z,5,WD);disc(8,cy-H,5,WT);disc(8,cy-H,4,WM);disc(8,cy-H,3,WT);arcF(8,cy-H,5,WD);R2(5,cy-H-5,6,1,rim)}
-  else if(f===FT.CRATE){// footprint 12x11 at rows 3..14, 9 high: its lid shows its full depth, its front its height
+}});
+// Crate: furniture type FT.CRATE.
+piece('crate',{kind:'furn',ft:'CRATE',label:"Crate",studio:['crate'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.CRATE){// footprint 12x11 at rows 3..14, 9 high: its lid shows its full depth, its front its height
     R2(2,-6,12,11,WT);R2(2,-6,12,1,rim);for(const py of[-2,2])R2(2,py,12,1,WD);R2(2,-6,1,11,WD);R2(13,-6,1,11,WD);
     R2(2,5,12,9,WM);R2(2,5,12,1,WD);R2(2,13,12,1,WD);R2(2,5,1,9,WD);R2(13,5,1,9,WD);for(let q=0;q<6;q++)R2(3+q*1.8,12-q*1.2,2,1,WD)}
-  else if(f===FT.BIER){if(furn[k-1]===FT.BIER||furn[k-W]===FT.BIER)return;// a bier (3x3 tiles): trestles under a board 75 cm up, a shrouded body on it under a dark pall that hangs over the sides; a guttered candle at its head and foot
+}});
+// Bier (chapel): furniture type FT.BIER.
+piece('bier',{kind:'furn',ft:'BIER',label:"Bier (chapel)",studio:['bier'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.BIER){if(furn[k-1]===FT.BIER||furn[k-W]===FT.BIER)return;// a bier (3x3 tiles): trestles under a board 75 cm up, a shrouded body on it under a dark pall that hangs over the sides; a guttered candle at its head and foot
     const PL='#2a1626',PLD='#1a0c18',PLT='#5a4630',SH='#383846',SHL='#464656',SHD='#22222e';R2(1,44,46,4,'rgba(0,0,0,.34)');
     for(const lx of[3,41]){R2(lx,32,3,14,WD);R2(lx,32,1,14,WM)}R2(3,36,41,2,WD);// trestles
     R2(1,4,46,34,PL);R2(1,4,46,1,rim);R2(1,30,46,8,PLD);for(let q=4;q<46;q+=7)R2(q,31,1,7,'#120810');R2(1,30,46,1,PLT);R2(1,37,46,1,PLT);// the pall, its fringe hanging down the south side
     R2(9,6,30,18,SH);R2(9,6,30,2,SHL);R2(8,9,1,12,SHD);R2(39,9,1,12,SHD);R2(11,7,8,7,SHL);R2(12,8,6,5,SH);R2(20,14,16,1,SHD);R2(22,10,1,12,SHD);R2(31,11,1,10,SHD);R2(36,17,3,4,SHD);// the shrouded body, head to the west
     for(const cx2 of[4,43]){R2(cx2,-2,1,6,'#8a8aa0');const fl=Math.sin(t*11+k+cx2)>.2?1:0;R2(cx2,-3-fl,1,1+fl,'#ffb060')}if(hs&4)R2(26,26,3,1,'#120810')}
-  else if(f===FT.HEAP){if(furn[k-1]===FT.HEAP||furn[k-W]===FT.HEAP)return;/* the heap's shape never changes: the first draw records every rect (in sheet units) and later frames replay them, with only the rim colour (it follows the light) taken fresh */const HC=drawFurnBase.hc||(drawFurnBase.hc=new Map()),hk=HC.get(k);if(hk&&hk.u===u&&hk.hs===hs&&hk.i===i&&hk.j===j){const o=hk.o,cs=hk.c;let last=null;for(let q=0;q<o.length;q+=5){const c=cs[o[q+4]],st=c===null?rim:c;if(st!==last){ctx.fillStyle=st;last=st}ctx.fillRect(Math.round(x+o[q]*u),Math.round(y+o[q+1]*u),Math.round(o[q+2]*u),Math.round(o[q+3]*u))}}else{const REC={u,hs,i,j,o:[],c:[],ci:new Map()};HC.set(k,REC);/* old things left under a dust sheet (3x3 tiles), drawn as a height field in the oblique projection (design bible: Projection): each ground point (x,row) at height h draws at (x,row-h), back rows first, so tops show at their real depth and round things are round. Four shapes, each mirrored by hash: 0 stacked stores with a barrel standing behind and a crate corner out front, 1 a long table under the sheet with things on it, 2 a tall cupboard with a low pile and a slumped sack, 3 a row of mounds with a barrel standing clear. The sheet spills onto the floor all round; moth holes, dust on the tops */
+}});
+// Dust-sheeted heap: furniture type FT.HEAP.
+piece('sheeted_heap',{kind:'furn',ft:'HEAP',label:"Dust-sheeted heap",studio:['heap'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.HEAP){if(furn[k-1]===FT.HEAP||furn[k-W]===FT.HEAP)return;/* the heap's shape never changes: the first draw records every rect (in sheet units) and later frames replay them, with only the rim colour (it follows the light) taken fresh */const HC=drawFurnBase.hc||(drawFurnBase.hc=new Map()),hk=HC.get(k);if(hk&&hk.u===u&&hk.hs===hs&&hk.i===i&&hk.j===j){const o=hk.o,cs=hk.c;let last=null;for(let q=0;q<o.length;q+=5){const c=cs[o[q+4]],st=c===null?rim:c;if(st!==last){ctx.fillStyle=st;last=st}ctx.fillRect(Math.round(x+o[q]*u),Math.round(y+o[q+1]*u),Math.round(o[q+2]*u),Math.round(o[q+3]*u))}}else{const REC={u,hs,i,j,o:[],c:[],ci:new Map()};HC.set(k,REC);/* old things left under a dust sheet (3x3 tiles), drawn as a height field in the oblique projection (design bible: Projection): each ground point (x,row) at height h draws at (x,row-h), back rows first, so tops show at their real depth and round things are round. Four shapes, each mirrored by hash: 0 stacked stores with a barrel standing behind and a crate corner out front, 1 a long table under the sheet with things on it, 2 a tall cupboard with a low pile and a slumped sack, 3 a row of mounds with a barrel standing clear. The sheet spills onto the floor all round; moth holes, dust on the tops */
     /* the sheet takes the castle's blue (not dulled by MU): it has sat in the cold so long it's the colour of the stone */
     const SH='#1f2242',SHL='#282c52',SHT='#31365c',SHD='#151730',HOLE='#07080f',DU='#3a3d58',SHE='#0e1022',GR={'#1f2242':'#1b1a30','#282c52':'#222238','#31365c':'#2a2a40','#151730':'#121222'},ST={'#1f2242':'#191b34','#282c52':'#1f2240','#31365c':'#262a48','#151730':'#101126'},CL='#3a3142',CF='#1d1723',CS='#0f0c14',RAW=new Set([SH,SHL,SHT,SHD,HOLE,DU,SHE,CL,CF,CS,...Object.values(GR),...Object.values(ST),'#141325']),V=(((i+2*j)%4)+4)%4/* neighbours in a room never share a shape */,fl=(hs>>>3)&1,j1=(hs>>>5)%5,j2=(hs>>>9)%5,
       M=(a,b,w,h,c)=>{const ax=fl?48-a-w:a,cc=c===rim?null:RAW.has(c)?c:MU(c);let ix=REC.ci.get(cc);if(ix===undefined){ix=REC.c.length;REC.c.push(cc);REC.ci.set(cc,ix)}REC.o.push(ax,b,w,h,ix);ctx.fillStyle=cc===null?rim:cc;ctx.fillRect(Math.round(x+ax*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))},
@@ -5680,45 +5717,90 @@ function drawFurnBase0(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(
       else{M(px,yy,1,len,lv>.8?'#5a5042':lv>.5?'#4a4036':'#2e2820')}}
     /* edges catch the light: the rim on the top edge of each thing */
     for(let px=0;px<48;px+=1){let best=99;for(let r=2;r<48;r++){const[h,m]=at(px,r);if(m&&m!=='p')best=Math.min(best,Math.round(r-h))}if(best<99)M(px,best,1,1,rim)}}}
-  else if(f===FT.OVEN){if(furn[k-1]===FT.OVEN)return;// a domed bread oven built against the wall (2 tiles, 1.5 m, 20 px): stone and brick, soot over its arched mouth, embers inside
+}});
+// Bread oven: furniture type FT.OVEN.
+piece('bread_oven',{kind:'furn',ft:'OVEN',label:"Bread oven",studio:['oven'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.OVEN){if(furn[k-1]===FT.OVEN)return;// a domed bread oven built against the wall (2 tiles, 1.5 m, 20 px): stone and brick, soot over its arched mouth, embers inside
     const BR='#1f2250',BRL='#2a3066',BRD='#10122e',SOOT='#0e0e1c';R2(0,13,32,3,'rgba(0,0,0,.34)');
     for(let r=-20;r<14;r++){const k2=(r+20)/34,hw=r<-6?Math.round(15*Math.sqrt(Math.max(0,1-((r+6)/14)**2))):15;if(hw>0)R2(16-hw,r,hw*2,1,r<-6?BRL:BR)}
     for(let r=-4;r<13;r+=4)R2(1,r,30,1,BRD);for(let r=-2;r<13;r+=4)for(let c=4+((r/2)&1)*4;c<30;c+=8)R2(c,r,1,2,BRD);R2(14,-21,4,2,BRD);R2(15,-23,2,2,BRD);// courses, a flue
     R2(1,-6,1,19,BRL);R2(30,-6,1,19,BRD);for(let q=0;q<5;q++)R2(9+q*3,-10+(q%2),2,6-(q%2)*2,SOOT);// soot licks above the mouth
     R2(10,3,12,10,'#050308');R2(11,1,10,2,'#050308');R2(13,0,6,1,'#050308');R2(9,13,14,2,BRD);R2(9,12,14,1,'#3a3e78');
     const ash=hearths.some(q=>q.kitchen&&q.lit);for(let q=0;q<4;q++){const on=Math.sin(t*1.7+q*2.3+k)>.3;R2(12+q*2.5,11,1,1,ash&&on?'#d05020':'#3a2a2a')}if(hs&2)R2(6,6,2,1,BRD)}
-  else if(f===FT.CAULD){// an iron cauldron on three short legs (1 tile, 60 cm): its rim a full circle, black broth in it, a ladle hooked over the edge
+}});
+// Cauldron: furniture type FT.CAULD.
+piece('cauldron',{kind:'furn',ft:'CAULD',label:"Cauldron",studio:['cauldron'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.CAULD){// an iron cauldron on three short legs (1 tile, 60 cm): its rim a full circle, black broth in it, a ladle hooked over the edge
     R2(2,12,12,3,'rgba(0,0,0,.34)');R2(3,4,10,8,'#1a1a22');R2(3,4,1,8,'#2a2a34');R2(12,4,1,8,'#0c0c12');R2(4,12,1,2,'#1a1a22');R2(11,12,1,2,'#1a1a22');R2(7,12,2,2,'#1a1a22');
     disc(8,4,5,'#2e2e3a');disc(8,4,4,'#0a0a10');disc(8,5,3,'#1c2418');R2(6,4,2,1,'#2a3424');R2(11,-1,1,6,'#4a3e30');R2(10,-2,3,1,'#5a4a38');R2(3,0,10,1,rim)}
-  else if(f===FT.BLOCK){// a butcher's chopping block: a hacked stump (70 cm), a cleaver bitten into its top, old stains
+}});
+// Chopping block: furniture type FT.BLOCK.
+piece('chopping_block',{kind:'furn',ft:'BLOCK',label:"Chopping block",studio:['block'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.BLOCK){// a butcher's chopping block: a hacked stump (70 cm), a cleaver bitten into its top, old stains
     R2(2,12,12,3,'rgba(0,0,0,.32)');R2(3,3,10,9,WM);R2(3,3,1,9,WT);R2(12,3,1,9,WD);for(const py of[5,8])R2(4,py,8,1,WD);
     disc(8,3,5,'#4a3828');disc(8,3,3,'#3e2e20');R2(7,2,2,1,'#2e2018');R2(5,1,3,1,'#2e1418');R2(9,4,2,1,'#2e1418');R2(9,-2,4,3,'#5a5e6a');R2(9,-2,4,1,'#7a7e8a');R2(12,-5,1,4,WD);R2(3,-2,10,1,rim)}
-  else if(f===FT.SACK){// flour sacks slumped against each other, one split, its flour spilt on the floor
+}});
+// Flour sacks: furniture type FT.SACK.
+piece('flour_sacks',{kind:'furn',ft:'SACK',label:"Flour sacks",studio:['sack'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.SACK){// flour sacks slumped against each other, one split, its flour spilt on the floor
     R2(1,12,14,3,'rgba(0,0,0,.3)');R2(1,3,7,10,'#3e3628');R2(2,1,5,2,'#3e3628');R2(3,0,3,1,'#2a2418');R2(1,3,1,10,'#4a4230');R2(8,5,7,8,'#463e2e');R2(9,3,5,2,'#463e2e');R2(10,2,3,1,'#2a2418');R2(14,5,1,8,'#2e2820');
     R2(4,6,1,4,'#2a2418');R2(10,8,3,1,'#2e2820');R2(11,13,4,1,'#5a5648');R2(13,14,2,1,'#4e4a3e');R2(2,0,6,1,rim)}
-  else if(f===FT.STALL){// a choir stall facing south, across the chancel: its high back (95 cm, 12 px) along the north edge with a carved panel, the seat's top in front of it, the seat front; carved ends
+}});
+// Choir stall (chapel): furniture type FT.STALL.
+piece('choir_stall',{kind:'furn',ft:'STALL',label:"Choir stall (chapel)",studio:['stall'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.STALL){// a choir stall facing south, across the chancel: its high back (95 cm, 12 px) along the north edge with a carved panel, the seat's top in front of it, the seat front; carved ends
     const WL='#3e3446';R2(xa,13,xb-xa,2,'rgba(0,0,0,.32)');R2(xa,-10,xb-xa,2,WT);R2(xa,-10,xb-xa,1,rim);R2(xa,-8,xb-xa,7,WM);for(let sx=xa+3;sx<xb-1;sx+=4)R2(sx,-7,1,5,WD);R2(xa,-2,xb-xa,1,'rgba(0,0,0,.3)');
     R2(xa,-1,xb-xa,8,WT);R2(xa,-1,xb-xa,1,WL);for(const py of[2,5])R2(xa,py,xb-xa,1,'rgba(0,0,0,.18)');R2(xa,7,xb-xa,6,WM);R2(xa,7,xb-xa,1,'rgba(0,0,0,.32)');R2(xa,12,xb-xa,1,WD);
     if(!w){R2(1,-12,2,25,WD);R2(1,-12,2,1,rim);R2(1,-13,2,1,WL)}if(!e){R2(13,-12,2,25,WD);R2(13,-12,2,1,rim);R2(13,-13,2,1,WL)}if(hs&8)R2(4+(hs>>5)%8,1+((hs>>7)%4),2,1,WD);if((hs>>9)%4===0)R2(5+((hs>>11)%6),-6,1,3,'#0c0a10')}
-  else if(f===FT.CANDST){// a tall wrought-iron candle stand (1.6 m to its pan): three splayed feet, a slender shaft with knops, a round drip pan seen from above, two tall candles burning and one guttered out; dark old iron
+}});
+// Candle stand (chapel): furniture type FT.CANDST.
+piece('candle_stand',{kind:'furn',ft:'CANDST',label:"Candle stand (chapel)",studio:['candlestand'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.CANDST){// a tall wrought-iron candle stand (1.6 m to its pan): three splayed feet, a slender shaft with knops, a round drip pan seen from above, two tall candles burning and one guttered out; dark old iron
     const IR='#2a2c38',IL='#4a4e64',ID='#14151c',WX='#8a8aa0',WXL='#a8a8bc';R2(3,13,10,2,'rgba(0,0,0,.34)');R2(3,12,3,1,ID);R2(10,12,3,1,ID);R2(4,11,2,1,IR);R2(10,11,2,1,IR);R2(7,11,2,2,IR);R2(6,10,4,1,IR);
     R2(7,-11,2,21,IR);R2(7,-11,1,21,IL);R2(6,-3,4,2,IR);R2(6,-3,4,1,IL);R2(6,5,4,1,IR);R2(6,5,4,1,IL);disc(8,-13,4,IR);R2(4,-15,8,1,IL);R2(5,-12,6,1,ID);R2(4,-13,1,1,rim);
     for(const[cx,hh,lit]of[[5,6,1],[8,8,1],[10,3,0]]){R2(cx,-14-hh,2,hh,WX);R2(cx,-14-hh,1,hh,WXL);R2(cx,-12,1,1,WXL);if(lit){const fl=Math.sin(t*13+k*3+cx)>0?1:0;R2(cx,-15-hh-fl,2,1+fl,'#ffc070');R2(cx,-15-hh-fl,1,1,'#fff0c0')}else R2(cx,-15-hh,1,1,'#0c0a10')}
     if(hs&4)R2(7,-6+((hs>>6)%8),1,1,ID)}
-  else if(f===FT.PEW&&(fdir[k]&1)){// faces east, toward the altar in the apse: a bench running north-south. The back (95 cm, 12 px) stands along its west edge, the seat (45 cm, 6 px up, 8 px deep) east of it; you see their tops, and the carved bench end at the south
+}});
+// Pew: furniture type FT.PEW.
+piece('pew',{kind:'furn',ft:'PEW',label:"Pew",studio:['pew'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.PEW&&(fdir[k]&1)){// faces east, toward the altar in the apse: a bench running north-south. The back (95 cm, 12 px) stands along its west edge, the seat (45 cm, 6 px up, 8 px deep) east of it; you see their tops, and the carved bench end at the south
     const n=same(-W),s2=same(W),WL='#3e3446';
     R2(13,-4,2,16,'rgba(0,0,0,.26)');// the seat's shadow on the floor beside it
     R2(5,-6,8,16,WT);R2(12,-6,1,16,WL);R2(5,-6,1,16,WD);for(const py of[-2,2,6])R2(6,py,6,1,WM);if(!n)R2(5,-7,8,1,rim);// the seat: planks across, its east edge catching the light, in shadow under the back
     R2(3,-12,2,16,WM);R2(3,-12,1,16,WL);if(!n){R2(2,-15,4,3,WM);R2(2,-15,4,1,rim);R2(3,-16,2,1,WL)}// the back, a finial on its north end
     if(hs&8)R2(7+(hs>>5)%4,-5+((hs>>7)%12),2,1,WD);if((hs>>9)%5===0)R2(3,-9+((hs>>11)%8),1,2,'#0c0a10');// worn: a nick in the seat, a split in the back
-    if(!s2){R2(2,15,13,2,'rgba(0,0,0,.34)');R2(2,1,4,15,WM);R2(2,1,4,1,WL);R2(2,-2,4,3,WM);R2(2,-2,4,1,rim);R2(5,10,8,6,WM);R2(5,10,8,1,WL);R2(3,5,2,8,WD);R2(7,12,4,3,WD);R2(8,12,2,1,WM);R2(2,15,11,1,WD)}}// the bench end: a finial, a carved arch
+    if(!s2){R2(2,15,13,2,'rgba(0,0,0,.34)');R2(2,1,4,15,WM);R2(2,1,4,1,WL);R2(2,-2,4,3,WM);R2(2,-2,4,1,rim);R2(5,10,8,6,WM);R2(5,10,8,1,WL);R2(3,5,2,8,WD);R2(7,12,4,3,WD);R2(8,12,2,1,WM);R2(2,15,11,1,WD)}}
+// the bench end: a finial, a carved arch
   else if(f===FT.PEW){// faces the altar (north): the seat (rows 4..12, 5 high) shows only as a strip above the backrest along its south edge, 12 high to the floor
     R2(xa,-1,xb-xa,2,WT);R2(xa,-1,xb-xa,1,rim);R2(xa,1,xb-xa,12,WM);R2(xa,1,xb-xa,1,rim);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+xa*u,y+6*u,(xb-xa)*u,u);ctx.fillRect(x+xa*u,y+12*u,(xb-xa)*u,u);if(!w)R2(1,-2,2,15,WD);if(!e)R2(13,-2,2,15,WD)}
-  else if(f===FT.BED){const n=same(-W),s2=same(W);if(!n){R2(2,-3,12,5,WD);R2(2,-3,12,1,rim);R2(2,2,1,14,WM);R2(13,2,1,14,WM);R2(4,3,8,3,'#555b7a');R2(4,3,8,1,'#7a80a0');R2(3,7,10,9,'#1d2440');R2(3,7,10,1,'#2c3558')}
+}});
+// Bed: furniture type FT.BED.
+piece('bed',{kind:'furn',ft:'BED',label:"Bed",studio:['bed'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.BED){const n=same(-W),s2=same(W);if(!n){R2(2,-3,12,5,WD);R2(2,-3,12,1,rim);R2(2,2,1,14,WM);R2(13,2,1,14,WM);R2(4,3,8,3,'#555b7a');R2(4,3,8,1,'#7a80a0');R2(3,7,10,9,'#1d2440');R2(3,7,10,1,'#2c3558')}
     else{R2(2,0,1,10,WM);R2(13,0,1,10,WM);R2(3,0,10,9,'#1d2440');R2(3,6,10,1,'#151a30');if(!s2){R2(2,9,12,4,WM);R2(2,9,12,1,rim);R2(2,13,2,2,WD);R2(12,13,2,2,WD)}}}
-  else if(f===FT.SHELF){R2(xa,-10,xb-xa,24,WD);R2(xa,-11,xb-xa,2,WT);R2(xa,-11,xb-xa,1,rim);for(const sy of[-9,-3,3]){R2(xa,sy+5,xb-xa,1,WM);let bx=xa+1,h=hs;while(bx<xb-1){h=(Math.imul(h,1103515245)+12345)>>>0;const bw=1+((h>>>8)&1),bh=3+((h>>>12)%3);if((h>>>20)%6)R2(bx,sy+5-bh,bw,bh,BK[(h>>>16)%BK.length]);bx+=bw}}R2(xa,13,xb-xa,2,WM)}
-  else if(f===FT.RACK){R2(xa,-6,xb-xa,1,WM);R2(xa,7,xb-xa,2,WM);if(!w)R2(1,-8,2,22,WM);if(!e)R2(13,-8,2,22,WM);for(const sx of[4,8,11]){if((hs>>>sx)%4===0)continue;R2(sx,-9,1,21,'#3e445a');R2(sx-.5,-11,2,2,'#8a90aa');R2(sx-.5,-11,2,1,rim)}R2(xa,13,xb-xa,2,WD)}
-  else if(f===FT.ALTAR&&(fdir[k]&1)){// the chapel altar, laid lengthwise before the apse (2 tiles, 2.4 m): a stone block 1 m (13 px) high, its slab top at full depth under a worn cloth, a cross and candles on it; its carved south end faces you
+}});
+// Shelf: furniture type FT.SHELF.
+piece('shelf',{kind:'furn',ft:'SHELF',label:"Shelf",studio:['shelf'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.SHELF){R2(xa,-10,xb-xa,24,WD);R2(xa,-11,xb-xa,2,WT);R2(xa,-11,xb-xa,1,rim);for(const sy of[-9,-3,3]){R2(xa,sy+5,xb-xa,1,WM);let bx=xa+1,h=hs;while(bx<xb-1){h=(Math.imul(h,1103515245)+12345)>>>0;const bw=1+((h>>>8)&1),bh=3+((h>>>12)%3);if((h>>>20)%6)R2(bx,sy+5-bh,bw,bh,BK[(h>>>16)%BK.length]);bx+=bw}}R2(xa,13,xb-xa,2,WM)}
+}});
+// Weapon rack: furniture type FT.RACK.
+piece('weapon_rack',{kind:'furn',ft:'RACK',label:"Weapon rack",studio:['rack'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.RACK){R2(xa,-6,xb-xa,1,WM);R2(xa,7,xb-xa,2,WM);if(!w)R2(1,-8,2,22,WM);if(!e)R2(13,-8,2,22,WM);for(const sx of[4,8,11]){if((hs>>>sx)%4===0)continue;R2(sx,-9,1,21,'#3e445a');R2(sx-.5,-11,2,2,'#8a90aa');R2(sx-.5,-11,2,1,rim)}R2(xa,13,xb-xa,2,WD)}
+}});
+// Altar (chapel): furniture type FT.ALTAR.
+piece('altar',{kind:'furn',ft:'ALTAR',label:"Altar (chapel)",studio:['altar'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.ALTAR&&(fdir[k]&1)){// the chapel altar, laid lengthwise before the apse (2 tiles, 2.4 m): a stone block 1 m (13 px) high, its slab top at full depth under a worn cloth, a cross and candles on it; its carved south end faces you
     const n=same(-W),s2=same(W),ST='#2a3068',SL='#3a4290',SD='#0b0e26',SF='#1b2050',CL='#4a2234',CLD='#2e1420',TR='#7a6438';
     R2(1,-13,14,16,ST);R2(1,-13,1,16,SL);R2(14,-13,1,16,SD);R2(3,-13,10,16,CL);R2(3,-13,1,16,TR);R2(12,-13,1,16,TR);R2(4,-13,8,16,'rgba(0,0,0,.12)');
     if(!n){R2(1,-14,14,1,rim);R2(1,-13,14,1,SL);R2(6,-21,2,9,'#6a5a3a');R2(4,-18,6,2,'#6a5a3a');R2(6,-21,2,1,'#9a8858');R2(4,-18,1,1,'#9a8858')}// the cross stands at its north end
@@ -5728,8 +5810,16 @@ function drawFurnBase0(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(
   else if(f===FT.ALTAR){// a stone block, footprint rows 4..13, 13 high (1 m): its slab top at full depth, a cloth over it, candles standing on it
     R2(xa,-9,xb-xa,9,'#3e4260');R2(xa,-9,xb-xa,1,rim);R2(xa,0,xb-xa,13,'#262940');R2(xa,0,xb-xa,1,'#1a1c2c');R2(xa,4,xb-xa,1,'#1a1c2c');R2(xa,12,xb-xa,1,'#1a1c2c');
     if(w&&e){R2(4,-8,8,8,'#2c2440');R2(4,0,8,4,'#241c36');R2(7,-10,2,5,'#9a9ab0');const fl=Math.sin(t*13+k)>0?1:0;R2(7,-11-fl,2,1+fl,'#ffc070')}else{R2(w?3:10,-9,2,4,'#8a8aa0');R2(w?3:10,-10,2,1,'#ffb060')}}
-  else if(f===FT.DOOR){const ch=fburn[k]>0?1-fburn[k]/3.2:0;R2(xa,-24,xb-xa,40,'#2a2030');for(let q=xa+2;q<xb;q+=4)R2(q,-23,1,38,WD);R2(xa,-24,xb-xa,1,rim);R2(xa,-18,xb-xa,2,'#3a3e52');R2(xa,-2,xb-xa,2,'#3a3e52');R2(xa,10,xb-xa,2,'#3a3e52');if(!e)R2(14,-24,2,40,WD);if(!w)R2(0,-24,2,40,WD);if(e)R2(13,-4,2,2,'#7a80a0');if(ch)R2(0,-24,16,40,`rgba(0,0,0,${(ch*.8).toFixed(2)})`)}
-  else if(f===FT.FOUNT){if(furn[k-1]===FT.FOUNT||furn[k-W]===FT.FOUNT)return;const S=(a,b,w2,h2,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.max(1,Math.round(w2*u)),Math.max(1,Math.round(h2*u)))},
+}});
+// Wooden door (burns): furniture type FT.DOOR.
+piece('door_wood',{kind:'furn',ft:'DOOR',label:"Wooden door (burns)",studio:[],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.DOOR){const ch=fburn[k]>0?1-fburn[k]/3.2:0;R2(xa,-24,xb-xa,40,'#2a2030');for(let q=xa+2;q<xb;q+=4)R2(q,-23,1,38,WD);R2(xa,-24,xb-xa,1,rim);R2(xa,-18,xb-xa,2,'#3a3e52');R2(xa,-2,xb-xa,2,'#3a3e52');R2(xa,10,xb-xa,2,'#3a3e52');if(!e)R2(14,-24,2,40,WD);if(!w)R2(0,-24,2,40,WD);if(e)R2(13,-4,2,2,'#7a80a0');if(ch)R2(0,-24,16,40,`rgba(0,0,0,${(ch*.8).toFixed(2)})`)}
+}});
+// Fountain: furniture type FT.FOUNT.
+piece('fountain',{kind:'furn',ft:'FOUNT',label:"Fountain",studio:['fount'],
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
+  if(f===FT.FOUNT){if(furn[k-1]===FT.FOUNT||furn[k-W]===FT.FOUNT)return;const S=(a,b,w2,h2,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.max(1,Math.round(w2*u)),Math.max(1,Math.round(h2*u)))},
       lerp=(a,b,q)=>a+(b-a)*q,span=(y0,y1,a0,a1,b0,b1,c)=>{for(let yy=y0;yy<y1;yy++){const q=(yy-y0)/Math.max(1,y1-y0-1),A=Math.round(lerp(a0,a1,q)),B=Math.round(lerp(b0,b1,q));if(B>A)S(A,yy,B-A,1,c)}},
       D='#272b45',M='#3f4670',L='#5a6398',H='#7c86bd',K='#0b0c16';
     // pedestal
@@ -5750,8 +5840,32 @@ function drawFurnBase0(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(
     span(-8,-2,20,22,24,24,M);span(-8,-2,40,40,44,42,M);S(24,-5,16,2,D);S(27,-3,3,2,K);S(34,-3,3,2,K);S(28,-3,1,1,'rgba(255,90,170,.8)');S(35,-3,1,1,'rgba(255,90,170,.8)');
     S(27,1,10,5,K);S(28,1,1,2,H);S(31,1,1,2,H);S(33,1,1,2,H);S(36,1,1,2,H);S(29,5,1,1,H);S(34,5,1,1,H);
     for(let q=0;q<10;q++){const hx=(k*7+q*13)%44+10,hy=(k*3+q*11)%44+-4;S(hx,hy,1,1,'rgba(30,60,45,.55)')}
-    return}}
-function drawBurn(x,y,k){if(!fburn||fburn[k]<=0)return;const u=Math.max(1,Math.round(TS/16));ctx.fillStyle=`rgba(0,0,0,${Math.min(.7,(1-fburn[k]/6)*.8).toFixed(2)})`;ctx.fillRect(x,y,TS,TS)}
+    return}
+}});
+// Big bed: furniture type FT.BIGBED (a cover: several tiles drawn as one piece, from the cover's north-west corner).
+piece('big_bed',{kind:'cover',ft:'BIGBED',label:"Big bed",studio:['bigbed'],
+art(cv,u,x,y,R2,bp){
+if(cv.f===FT.BIGBED){ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x+u,y+TS*3-u*2,TS*2,u*4);
+    R2(0,-8,32,10,'#1e1816');R2(2,-10,28,3,'#2e2622');R2(0,-10,3,14,'#262020');R2(29,-10,3,14,'#262020');R2(4,-6,24,1,'#3a3030');
+    R2(0,2,32,44,'#262020');R2(2,3,28,40,'#5a5c6c');R2(4,5,11,7,'#6c6e7e');R2(17,5,11,7,'#6c6e7e');R2(4,11,11,1,'#4a4c5a');R2(17,11,11,1,'#4a4c5a');
+    R2(1,15,30,30,'#2e2c44');R2(1,15,30,3,'#3c3a56');for(let q=21;q<44;q+=6)R2(1,q,30,1,'#24223a');R2(1,44,30,2,'#1c1a2e');R2(0,15,1,30,'#24223a');R2(31,15,1,30,'#24223a');
+    R2(0,44,32,4,'#2e2622');R2(0,48,32,2,'#141012');R2(0,48,3,3,'#18141a');R2(29,48,3,3,'#18141a')}
+}});
+// Great table: furniture type FT.GTABLE (a cover: several tiles drawn as one piece, from the cover's north-west corner).
+piece('great_table',{kind:'cover',ft:'GTABLE',label:"Great table",studio:['gtable'],
+art(cv,u,x,y,R2,bp){
+  if(cv.f===FT.GTABLE){ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x+u*2,y+TS*2,TS*4-u*4,u*4);
+    R2(2,30,4,6,'#141012');R2(58,30,4,6,'#141012');R2(0,0,64,26,'#2e2624');for(let q=7;q<26;q+=6)R2(0,q,64,1,'#24201e');R2(0,0,64,1,'#3e3430');R2(0,26,64,5,'#1e1a1a');R2(0,30,64,1,'#141012');
+    R2(0,9,64,8,'#33263a');R2(0,9,64,1,'#5e5240');R2(0,16,64,1,'#5e5240');R2(0,17,64,3,'#281e2e');
+    R2(10,3,3,5,'#5e5240');R2(9,2,5,1,'#6e6450');R2(50,3,3,5,'#5e5240');R2(49,2,5,1,'#6e6450');R2(27,10,10,6,'#4a4c58');R2(28,11,8,4,'#5a5c68');R2(40,19,6,4,'#3a3430')}
+}});
+// Rug: furniture type FT.RUG (a cover: several tiles drawn as one piece, from the cover's north-west corner).
+piece('rug',{kind:'cover',ft:'RUG',label:"Rug",studio:['rug'],
+art(cv,u,x,y,R2,bp){
+  {R2(0,-1,48,50,'#1c1622');R2(1,0,46,48,'#36263a');R2(4,3,40,42,'#222038');R2(6,5,36,38,'#2a2844');const GD=NESA?'#3a4058':GD,FR=NESA?'#3c4052':FR,RB=NESA?'#3a3050':RB;
+    for(let q=0;q<3;q++)for(let r=0;r<3;r++){const cx2=12+q*12,cy2=11+r*13;R2(cx2-1,cy2-3,2,6,RB);R2(cx2-3,cy2-1,6,2,RB);R2(cx2,cy2,1,1,GD)}
+    R2(4,3,40,1,RB);R2(4,44,40,1,RB);for(let q=1;q<48;q+=3){R2(q,-3,1,2,FR);R2(q,49,1,2,FR)}}
+}});
 const WPAL=["#58a5ed","#4374ea","#b4eff5","#7dcdf2","#f1f7f7","#3446e8","#232196","#1f1c83","#121250"],WFR=["0010023000020000000003230032000000000342232300000003243032200000032300103230000034201111032230004430111111034442340010001110343003200000001002300230000000003200320000000003230022303222300233223032444332334422010034300344430011110201103230010011020011020011","0000032300320000000003422323000000000342222000000003243032200000003230010323000000323001103223000342011110103444244301111110344403400100011103430230000000100230320000000000320022303222300233220324443323344223111020103444300001102001102300110010023000020000","0011020011020011000003300002000000000342203200000003243032200000032300103230000044301111032230003400100011034442032000000010023002300000000032000230000000032300320000000002332222303222300233223032444332334422303244400344430001003430033230011111020110323001","1151120111121111111110201102111111111042202011111110240102211111102011510201111104215555102201114401555555104442041151115551040110211111115112011201111111110211021111111110201122010222011200220102444002004422151104011044401155551215510201151155121155121155","1111102011021111111110422020111111111042222111111110240102211111110201151020111111020115510220111042155551510444244015555551044410411511155510401201111111511201021111111111021122010222011200221024440020044220555121510444011115512115512011551151120111121111","1155121155121155111110011112111111111042210211111110240102211111102011510201111144015555102201110411511155104442102111111151120112011111111102111201111111102011021111111112002222010222011200220102444002004422010244411044401115110401100201155555121551020115","5565531555535555555551315513555555555143313155555551341513355555513155651315555514356666513315554415666666514443145565556665141551355555556553155315555555551355135555555551315533151333155311331513444113114433565514155144415566665356651315565566535566535566","5555513155135555555551433131555555555143333555555551341513355555551315565131555555131556651331555143566665651444344156666665144451455655566651415315555555655315135555555555135533151333155311335134441131144331666535651444155556653556653155665565531555535555","5566535566535566555551155553555555555143351355555551341513355555513155651315555544156666513315551455655566514443513555555565531553155555555513555315555555513155135555555553113333151333155311331513444113114433151344455144415556551415511315566666535665131556","7787715777717777777775157751777777777531151577777775135751177777751577875157777753178888751157773357888888753331537787778887535775177777778771577157777777775177517777777775157711575111577155115751333551553311787753577533357788887178875157787788717788717788","7777751577517777777775311515777777777531111777777775135751177777775157787515777777515778875115777531788887875333133578888887533375377877788875357157777777877157517777777777517711575111577155117513335515533115888717875333577778871778871577887787715777717777","7788717788717788777775577771777777777531175177777775135751177777751577875157777733578888751157775377877788753331751777777787715771577777777751777157777777751577517777777771551111575111577155115751333551553311575133377533357778775357755157788888717887515778"];
 function buildWater(){// the reference water tile: 4 depths x 3 frames, 16x16
   WATERF=[];const AL='0123456789abcdefghijklmnopqrstuvwxyz',rgb=WPAL.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
