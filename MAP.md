@@ -58,6 +58,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `column_timber` | column timber | Column (timber post) | `props/columns.js` | `column_timber` |
 | `column_cobble` | column cobble | Column (cobble) | `props/columns.js` | — |
 | `fallen_log` | prop | Fallen log | `outdoors/props/fallen_log.js` | `fallen_log` |
+| `forest_tree` | prop | Forest tree | `outdoors/props/forest_tree.js` | `forest_tree` |
 | `helm_bug` | bug helm | Helm bug | `creatures/bugs/helm_bug.js` | `helm` |
 | `ram_bug` | bug ram | Ram bug | `creatures/bugs/ram_bug.js` | `ram` |
 | `hopper` | bug flea | Hopper | `creatures/bugs/hopper.js` | `flea` |
@@ -206,10 +207,11 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
 | `outdoors/garden-setup.js` | 108 | gard, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
 | `outdoors/garden-art.js` | 313 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, gPlantSpr, GPI, gBedArt, gDrawBeds |
-| `outdoors/grass.js` | 86 | GRS, nesBig, NGR, nesTuftDraw, nesLv, nesBake, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
+| `outdoors/grass.js` | 87 | GRS, nesBig, NGR, nesTuftDraw, nesLv, nesBake, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 84 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock |
 | `outdoors/garden-draw.js` | 99 | IVC, gIvyArt, gDrawIvy, gDrawBush, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, drawGardenRow, gDrawMist, nesTex, drawGardenFloor, gardenOcc, gardenDrips |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
+| `outdoors/props/forest_tree.js` | 42 | GTREE_S, gTreeSimple |
 | `outdoors/deer.js` | 58 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gardenTick |
 | `render/walls.js` | 52 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
 | `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |
