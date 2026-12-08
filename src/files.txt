@@ -122,6 +122,17 @@ outdoors/garden-draw.js
 outdoors/deer.js
 render/walls.js
 creatures/bug-sprites.js
+creatures/bugs/helm_bug.js
+creatures/bugs/ram_bug.js
+creatures/bugs/hopper.js
+creatures/bugs/pill_bug.js
+creatures/bugs/slime_slug.js
+creatures/bugs/locust.js
+creatures/bugs/ant.js
+creatures/bugs/ember_moth.js
+creatures/bugs/millipede.js
+creatures/bosses/rhino_beetle.js
+creatures/shared.js
 creatures/centipede-sprite.js
 render/lights.js
 modes/speed-test.js

@@ -10,8 +10,11 @@
 //          wall: a wall piece (placeDecor), decor = its d.kind; art(d,u,lx,c,ctx,...) paints it into its cached image (see decoArt).
 //          door: what fills a doorway, door = the doorway states it draws; art(d,x0,x1,yb,...) draws it inside the arch (see drawDoorSt).
 //          column, hearth: drawn by shared code for every style (drawnBy names the function); no art of their own yet.
+//          bug, boss, char: creatures; bug = the game's own kind name (m.kind, bestiary save key). A bug with its own file has
+//          art(...) (and art2... for later stages), called from drawMite at the point its code used to be: it returns CONT to
+//          let drawMite go on, anything else ends drawMite as the old code's return did.
 // A sprite look can replace art later without the rest of the game knowing.
-const PIECES={};
+const PIECES={},CONT={};
 function piece(id,o){if(PIECES[id])throw Error('piece '+id+' twice');o.id=id;return PIECES[id]=o}
 // art by furniture type number, built on first use (FT is declared after this file)
 let FURN_ART=null,COVER_ART=null,WALL_ART=null,DOOR_ART=null;

@@ -10,6 +10,9 @@
   `src/pieces.js`, listed in `MAP.md`. Furniture lives in `src/props/furniture/<id>.js` as `piece('<id>',{kind,ft,label,studio,art})`;
   a new furniture type = an `FT` entry, one such file (added to `src/files.txt`) and a studio subject named after the id.
   The piece's `art` is its look (code-drawn today; a sprite can take its place later).
+  Wall pieces: `src/props/wall/`, doorway fills: `src/props/doors/`, bugs: `src/creatures/bugs/`. Pieces still drawn by shared code
+  (columns, hearths, rubble, the crawler mites, bosses, player) say where in `drawnBy`. Creatures keep the game's own kind names
+  (`bug:'slick'`: `m.kind`, studio subject, bestiary save key); don't rename those.
 - **Refactor check:** a change meant to look and play the same is checked pixel for pixel: `HTML='git show HEAD:index.html' node tools/regress/shoot.js before`,
   `node tools/regress/shoot.js after`, `node tools/regress/compare.js before after` (`diffimg.js` shows where), plus a bot run.
 - Verify visual changes with a Playwright screenshot at a desktop viewport (1280x800; desktop is the preferred target, not phone), and gameplay changes with the bot (`bot/run.py`).

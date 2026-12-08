@@ -56,13 +56,34 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `column_masonry` | column masonry | Column (masonry) | `props/columns.js` | `column_masonry` |
 | `column_timber` | column timber | Column (timber post) | `props/columns.js` | `column_timber` |
 | `column_cobble` | column cobble | Column (cobble) | `props/columns.js` | — |
+| `helm_bug` | bug helm | Helm bug | `creatures/bugs/helm_bug.js` | `helm` |
+| `ram_bug` | bug ram | Ram bug | `creatures/bugs/ram_bug.js` | `ram` |
+| `hopper` | bug flea | Hopper | `creatures/bugs/hopper.js` | `flea` |
+| `pill_bug` | bug pill | Pill bug | `creatures/bugs/pill_bug.js` | `pill` |
+| `slime_slug` | bug slug | Slime slug | `creatures/bugs/slime_slug.js` | `slug` |
+| `locust` | bug locust | Locust | `creatures/bugs/locust.js` | `locust` |
+| `ant` | bug ant | Ant | `creatures/bugs/ant.js` | — |
+| `ember_moth` | bug moth | Ember moth | `creatures/bugs/ember_moth.js` | `moth` |
+| `millipede` | bug milli | Millipede | `creatures/bugs/millipede.js` | `milli` |
+| `rhino_beetle` | boss beetle | Rhino beetle | `creatures/bosses/rhino_beetle.js` | `beetle` |
+| `mite` | bug slick | Mite | `creatures/shared.js` | `slick` |
+| `big_mite` | bug big | Big mite | `creatures/shared.js` | `big` |
+| `sticky_grub` | bug sticky | Sticky grub | `creatures/shared.js` | `sticky` |
+| `fume_tick` | bug acid | Fume tick | `creatures/shared.js` | `acid` |
+| `wasp` | bug wasp | Wasp | `creatures/shared.js` | `wasp` |
+| `spider` | boss spider | Spider | `creatures/shared.js` | `spider` |
+| `bombardier` | boss bomber | Bombardier | `creatures/shared.js` | `bomber` |
+| `skull_crab` | boss skull | Skull crab | `creatures/shared.js` | `skull` |
+| `centipede` | boss centipede | Centipede | `creatures/shared.js` | `centipede` |
+| `player` | char | Player (the exterminator) | `creatures/shared.js` | `player`, `pigplayer` |
+| `survivor` | char | Survivor | `creatures/shared.js` | `survivor` |
 
 ## Files
 
 | file | lines | declares |
 |---|---|---|
 | `core/setup.js` | 50 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, TXT_BIG, txt, burst, target, shuffle |
-| `pieces.js` | 23 | PIECES, piece, FURN_ART, pieceArt |
+| `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
 | `audio/sfx.js` | 86 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, GAP, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 61 | FLOORK, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor |
@@ -121,7 +142,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-texture.js` | 19 | drawChancel, drawFloorTex |
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
 | `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
-| `render/draw.js` | 686 | draw, crack |
+| `render/draw.js` | 685 | draw, crack |
 | `render/light-model.js` | 72 | visPoly, isWall, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 81 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/tables.js` | 47 | WD, tblTheme, tblFlies, TI, TBLIT, TBLCP |
@@ -184,7 +205,18 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/garden-draw.js` | 99 | IVC, gIvyArt, gDrawIvy, gDrawBush, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, drawGardenRow, gDrawMist, nesTex, drawGardenFloor, gardenOcc, gardenDrips |
 | `outdoors/deer.js` | 58 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gardenTick |
 | `render/walls.js` | 52 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
-| `creatures/bug-sprites.js` | 99 | VSPR, crisp, pitVis, CSPR, carSprite, RMSPR, ramSprite, HMSPR, helmSprite, FLSPR, fleaSprite, RSPR, rhinoSprite, MSPR, milliSprite |
+| `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |
+| `creatures/bugs/helm_bug.js` | 25 | Rr, HMSPR, helmSprite |
+| `creatures/bugs/ram_bug.js` | 18 | Rr, RMSPR, ramSprite |
+| `creatures/bugs/hopper.js` | 19 | Rr, FLSPR, fleaSprite |
+| `creatures/bugs/pill_bug.js` | 6 | — |
+| `creatures/bugs/slime_slug.js` | 5 | pu |
+| `creatures/bugs/locust.js` | 5 | fl |
+| `creatures/bugs/ant.js` | 5 | hov |
+| `creatures/bugs/ember_moth.js` | 5 | — |
+| `creatures/bugs/millipede.js` | 11 | MSPR, milliSprite |
+| `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
+| `creatures/shared.js` | 13 | — |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
 | `render/lights.js` | 42 | drawLights, drawLights0 |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
