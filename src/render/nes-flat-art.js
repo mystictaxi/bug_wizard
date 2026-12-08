@@ -32,14 +32,31 @@ function nesTall(fn,footY){if(!NESA||!TLM)return;const sv=ctx,T=ctx.getTransform
 function nesCMClear(){if(!CMK){CMK=document.createElement('canvas');CMK.g=CMK.getContext('2d')}if(CMK.width!==cv.width||CMK.height!==cv.height){CMK.width=cv.width;CMK.height=cv.height}else if(CMK.any)CMK.g.clearRect(0,0,CMK.width,CMK.height);CMK.any=0;if(!TLM){TLM=document.createElement('canvas');TLM.g=TLM.getContext('2d')}if(TLM.width!==cv.width||TLM.height!==cv.height){TLM.width=cv.width;TLM.height=cv.height}else if(TLM.any)TLM.g.clearRect(0,0,TLM.width,TLM.height);TLM.any=0;if(!FMK){FMK=document.createElement('canvas');FMK.g=FMK.getContext('2d')}if(FMK.width!==cv.width||FMK.height!==cv.height){FMK.width=cv.width;FMK.height=cv.height}else if(FMK.any)FMK.g.clearRect(0,0,FMK.width,FMK.height);FMK.any=0}
 function nesCrit(e,fn,rad,o){o=o||{};if(NCIN||(typeof vecSpr!=='undefined'&&vecSpr.on)||!CMK)return fn();const T=ctx.getTransform(),cxp=X(e.x)*T.a+T.e,cyp=Y(e.y)*T.d+T.f,Rr=Math.ceil(rad*T.a)+2,px0=Math.floor(cxp-Rr),py0=Math.floor(cyp-Rr*(o.up||1)),w=Rr*2,h=Math.ceil(Rr*(1+(o.up||1)));
   if(px0>cv.width||py0>cv.height||px0+w<0||py0+h<0)return;
+  if(o.flash==null&&e.hp!=null){if(e._hp!=null&&e.hp<e._hp)e._nf=t;e._hp=e.hp}const fl=o.flash!=null?o.flash:(e._nf!=null&&t-e._nf<.07);
+  const[ux,uy,I]=lightVec(e.x,e.y,null,true),lit=lightLv(e.x,e.y),back=!o.soft&&uy<-.4&&I>.15,sdx=Math.abs(ux)>.38?Math.sign(ux):0,sdy=Math.abs(uy)>.38?Math.sign(uy):0,rimOn=lit>.22&&I>.12,warm=I>.6||lit>.75;
+  const P={sdx,sdy,rimOn,lit,back,fl};
+  /* most bugs are one cached sprite copied to the screen: their recoloured look is kept per sprite, light side, rim and hit flash, so a swarm costs a copy per bug, not a pixel pass per bug (perf, Dec 8) */
+  if(!o.soft){const R=nesCrit.R||(nesCrit.R={l:[],bad:0,T:null,px:null});R.l.length=0;R.bad=0;R.T=T;if(!R.px)R.px=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>{R.l.push(a)}:k==='getTransform'?()=>R.T:(R.bad=1,()=>{}),set:()=>{R.bad=1;return true}});
+    const sv=ctx;ctx=R.px;NCIN=1;try{fn()}finally{ctx=sv;NCIN=0}
+    if(R.bad||R.l.length>1)return nesCritPass(e,fn,o,T,px0,py0,w,h,P);if(!R.l.length)return;
+    const a=R.l[0],src=a[0];let sx=0,sy=0,sw=src.width,sh=src.height,dx,dy,dw,dh;if(a.length===9){[,sx,sy,sw,sh,dx,dy,dw,dh]=a}else if(a.length===5){[,dx,dy,dw,dh]=a}else{dx=a[1];dy=a[2];dw=sw;dh=sh}
+    if(!(src instanceof HTMLCanvasElement)||T.b||T.c||Math.abs(dw*T.a-sw)>.01||Math.abs(dh*T.d-sh)>.01)return nesCritPass(e,fn,o,T,px0,py0,w,h,P);
+    const X0=Math.round(dx*T.a+T.e),Y0=Math.round(dy*T.d+T.f),key=sx+','+sy+','+sw+','+sh+'|'+sdx+','+sdy+'|'+(rimOn?1:0)+(fl?1:0),WM=nesCrit.wm||(nesCrit.wm=new WeakMap());let mp=WM.get(src);if(!mp){mp=new Map();WM.set(src,mp)}let c=mp.get(key);
+    if(!c){const cw=sw+2,ch=sh+2;c=document.createElement('canvas');c.width=cw;c.height=ch;const cg=c.getContext('2d');cg.imageSmoothingEnabled=false;cg.drawImage(src,sx,sy,sw,sh,1,1,sw,sh);const im=cg.getImageData(0,0,cw,ch);nesCritPx(im.data,cw,ch,o,P);cg.putImageData(im,0,0);mp.set(key,c)}
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;ctx.drawImage(c,X0-1,Y0-1);ctx.restore();return}
+  nesCritPass(e,fn,o,T,px0,py0,w,h,P)}
+function nesCritPass(e,fn,o,T,px0,py0,w,h,P){
   const C=nesCrit.c||(nesCrit.c=document.createElement('canvas')),M=nesCrit.m||(nesCrit.m=document.createElement('canvas'));for(const c of[C,M])if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
   const g=C.getContext('2d',{willReadFrequently:true});g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.setTransform(T.a,T.b,T.c,T.d,T.e-px0,T.f-py0);g.imageSmoothingEnabled=false;
   const sv=ctx;ctx=g;NCIN=1;try{fn()}finally{ctx=sv;NCIN=0}g.setTransform(1,0,0,1,0,0);
-  const im=g.getImageData(0,0,w,h),D=im.data,N=w*h,K=new Int8Array(N).fill(-1);let mx=0;
+  const im=g.getImageData(0,0,w,h);nesCritPx(im.data,w,h,o,P);
+  g.putImageData(im,0,0);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;ctx.drawImage(C,0,0,w,h,px0,py0,w,h);ctx.restore()}
+/* the NES look of a creature, per pixel: black body, green eyes, a black outline, the flame's rim on its lit edge, the hit flash */
+function nesCritPx(D,w,h,o,P){const{sdx,sdy,rimOn,lit,back,fl}=P;
+  const N=w*h,K=new Int8Array(N).fill(-1);let mx=0;
   /* kinds: -1 empty or see-through (shadow: left as drawn), 6 eye, 0..3 body by its own shading */
   for(let i=0;i<N;i++){const q=i*4,a=D[q+3];if(a<30)continue;const r=D[q],gg=D[q+1],b=D[q+2];if(gg>r*1.5&&gg>b*1.5&&gg*a/255>60){K[i]=a>=170?6:-2;continue}/* an eye: only its solid pixels; its soft glow is dropped (it blurred the eye) */if(a<(o.soft?170:60)||(a<170&&Math.max(r,gg,b)<48))continue;/* a bug: its soft-edged parts (thin legs, a millipede's segments) are body too, so they go black; a soft dark shadow is not */const l=Math.max(r,gg,b);K[i]=0;if(l>mx)mx=l}
-  if(o.flash==null&&e.hp!=null){if(e._hp!=null&&e.hp<e._hp)e._nf=t;e._hp=e.hp}const fl=o.flash!=null?o.flash:(e._nf!=null&&t-e._nf<.07);
-  const[ux,uy,I]=lightVec(e.x,e.y,null,true),lit=lightLv(e.x,e.y),back=!o.soft&&uy<-.4&&I>.15,sdx=Math.abs(ux)>.38?Math.sign(ux):0,sdy=Math.abs(uy)>.38?Math.sign(uy):0,rimOn=lit>.22&&I>.12,warm=I>.6||lit>.75;
   /* (no per-pixel arrays: written straight into the image, every allocation here ran per pixel, per bug, per frame) */
   const out=D,soft=!!o.soft;let by0=h,by1=0;if(soft)for(let i=0;i<N;i++)if(K[i]>=0){const yy=(i/w)|0;if(yy<by0)by0=yy;if(yy>by1)by1=yy}const fy62=by0+(by1-by0)*.62;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=K[i],q=i*4;
@@ -51,8 +68,7 @@ function nesCrit(e,fn,rad,o){o=o||{};if(NCIN||(typeof vecSpr!=='undefined'&&vecS
     if(!soft){r=0;gg=0;b=0}/* a bug: solid black, only the torch's rim on its lit edge (owner, Dec 8) */else if(away&&lit>.15){r=r*.55|0;gg=gg*.55|0;b=b*.55|0}else if(back){r=r*.75|0;gg=gg*.75|0;b=b*.75|0}
     if(rimOn){const ex=x+sdx,ey=y+sdy,e2x=x+sdx*2,e2y=y+sdy*2,edge=(sdx||sdy)&&(ex<0||ey<0||ex>=w||ey>=h||K[ey*w+ex]<0)&&!away&&(soft||e2x<0||e2y<0||e2x>=w||e2y>=h||K[e2y*w+e2x]<0)&&!(soft&&(y>fy62||(y<h-1&&K[i+w]<0))),bk=soft&&back&&y<h-1&&K[i+w]>=0&&((y>0&&K[i-w]<0)||(x>0&&x<w-1&&K[i-1]<0&&K[i+1]>=0)||(x<w-1&&x>0&&K[i+1]<0&&K[i-1]>=0));/* only on parts at least two pixels thick: a leg lit on both sides would read as bone */if(edge||bk){r=208;gg=106;b=80}}/* a bug: the rim only on the edge facing the flame, never round a backlit outline (thin parts lit on both sides read pale) */
     if(fl){r=255;gg=254;b=246}/* the hit: one frame of the flame's white */out[q]=r;out[q+1]=gg;out[q+2]=b;out[q+3]=255}
-  g.putImageData(im,0,0);
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;ctx.drawImage(C,0,0,w,h,px0,py0,w,h);ctx.restore()}
+}
 function nesMoths(vis){/* nes: the moths glow, so they are drawn over the dark as small sprites: pale blue wings that beat, a white body, a black outline */
   const u=Math.max(1,Math.round(TS/16)),x0=X(0),y0=Y(0),SN=v=>Math.round(v*dpr)/dpr/* whole canvas pixels: a part-covered pixel would blend and lose its colour */,OPEN=['.WW.WW.','WWWBWWW','.WWBWW.','..W.W..'],SHUT=['.......','..WBW..','.WWBWW.','..W.W..'];
   ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.shadowBlur=0;ctx.translate(shx,shy);for(const m of mites){if(m.dead||m.kind!=='moth'||!vis(m.x,m.y)||!SEEN(m.x,m.y,m))continue;const G=Math.sin(t*34+m.ph)>0?OPEN:SHUT,px=SN(X(m.x))-3*u,py=SN(Y(m.y)-TS*.3)-2*u;
