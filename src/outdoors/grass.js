@@ -41,30 +41,46 @@ function gTarget(x0,x1,ytop,yb,prop,dr){/* dr: the sprite's real x span when it 
   /* and grass behind a stone that stays down stays down with it, or it would pop out over the stone as you pass */
   if(up&&front&&!solidP&&gard&&gard.rocks){for(const R of gard.rocks){const wy=R.y+R.d;if(r>=wy-1||x0>=R.x+R.w||x1<=R.x)continue;const th=wy-gRockArt(R).H0/16;if(ytop>=wy||yb<=th)continue;if(!(wy>P.y&&R.x+R.w>P.x-.75&&R.x<P.x+.75&&th<P.y+.1&&wy>P.y-1.8)){up=0;break}}}
   ctx=up?wallLay:wallMain;draw.pmOn=front&&!!prop;if(up){(draw.gLay||(draw.gLay=[])).push(dr?[X(dr[0]),Y(ytop)-TS*.1,(dr[1]-dr[0])*TS,(yb-ytop+.3)*TS,r,0]:[X(x0),Y(ytop),(x1-x0)*TS,(yb-ytop)*TS,r,solidP?1:0]);/* registered so a column in front is drawn over it again */if(front&&prop){const hx0=prop.length?prop[0]:x0,hx1=prop.length?prop[1]:x1;(draw.pLay||(draw.pLay=[])).push([X(hx0),Y(ytop),(hx1-hx0)*TS,(yb-ytop)*TS])}}}
-function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold,noWarm){// an art-px sprite at u px per art px, lit like every prop: propTone at its foot and at its top
-  const u=Math.max(1,Math.round(TS/16));let b=gBlit.b,bw=gBlit.bw;if(!b){b=gBlit.b=document.createElement('canvas');bw=gBlit.bw=document.createElement('canvas')}if(b.width<sw||b.height<sh){b.width=bw.width=Math.max(b.width,sw);b.height=bw.height=Math.max(b.height,sh)}
-  const g=b.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,b.width,b.height);g.drawImage(src,0,0);
+/* the box of a sprite's opaque pixels, edges on 4-art-px steps (so a rim's dither, fixed to the piece, doesn't move); once per canvas: only for art that never changes */
+function gBB(c){if(c._bb!==undefined)return c._bb;const W0=c.width,H0=c.height,d=c.getContext('2d').getImageData(0,0,W0,H0).data;let x0=W0,y0=H0,x1=-1,y1=-1;
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++)if(d[(x+y*W0)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return c._bb=null;x0&=~3;y0&=~3;x1=Math.min(W0,(x1+4)&~3);y1=Math.min(H0,(y1+4)&~3);return c._bb=[x0,y0,x1-x0,y1-y0]}
+function bbJoin(a,b){if(!a)return b;if(!b)return a;const x0=Math.min(a[0],b[0]),y0=Math.min(a[1],b[1]);return[x0,y0,Math.max(a[0]+a[2],b[0]+b[2])-x0,Math.max(a[1]+a[3],b[1]+b[3])-y0]}
+function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold,noWarm,bb){// an art-px sprite at u px per art px, lit like every prop: propTone at its foot and at its top
+  /* bb [x,y,w,h]: only that part of the sprite (the rest is empty): the same picture, a fraction of the pixels */
+  const u=Math.max(1,Math.round(TS/16)),bx=bb?bb[0]:0,by=bb?bb[1]:0,cw=bb?bb[2]:sw,ch=bb?bb[3]:sh;/* worked at its own place in the scratch canvas, so the gradients' pixels (and their dither) are exactly as for the whole sprite */let b=gBlit.b,bw=gBlit.bw;if(!b){b=gBlit.b=document.createElement('canvas');bw=gBlit.bw=document.createElement('canvas')}if(b.width<sw||b.height<sh){b.width=bw.width=Math.max(b.width,sw);b.height=bw.height=Math.max(b.height,sh)}
+  const g=b.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';if(bb){g.clearRect(bx,by,cw,ch);g.drawImage(src,bx,by,cw,ch,bx,by,cw,ch)}else{g.clearRect(0,0,b.width,b.height);g.drawImage(src,0,0)}
   const seen=faceSeen(wx,Math.floor(wy)),A=propTone(wx,wy,z0,cold,seen),Bt=propTone(wx,wy,z1,cold,seen),grad=(i,a0)=>{const gr=g.createLinearGradient(0,sh,0,0);gr.addColorStop(0,A[i]||a0);gr.addColorStop(1,Bt[i]||a0);return gr};
-  g.globalCompositeOperation='source-atop';if(A[0]||Bt[0]){g.fillStyle=grad(0,'rgba(60,80,190,0)');g.fillRect(0,0,sw,sh)}g.fillStyle=grad(1,'rgba(0,1,6,0)');g.fillRect(0,0,sw,sh);
+  g.globalCompositeOperation='source-atop';if(A[0]||Bt[0]){g.fillStyle=grad(0,'rgba(60,80,190,0)');g.fillRect(bx,by,cw,ch)}g.fillStyle=grad(1,'rgba(0,1,6,0)');g.fillRect(bx,by,cw,ch);
   if(!NESA&&noWarm!==true&&(A[2]||Bt[2])){const w=bw.getContext('2d');w.setTransform(1,0,0,1,0,0);w.globalCompositeOperation='source-over';w.clearRect(0,0,bw.width,bw.height);w.drawImage(src,0,0);w.globalCompositeOperation='source-in';const gr=w.createLinearGradient(0,sh,0,0);gr.addColorStop(0,A[2]||'rgba(255,150,70,0)');gr.addColorStop(1,Bt[2]||'rgba(255,150,70,0)');w.fillStyle=gr;w.fillRect(0,0,sw,sh);g.globalCompositeOperation='lighter';if(typeof noWarm==='number')g.globalAlpha=noWarm;g.drawImage(bw,0,0);g.globalAlpha=1}
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u);if(ctx===wallLay&&draw.pmx){const m=draw.pmx;m.globalCompositeOperation=draw.pmOn?'source-over':'destination-out';m.drawImage(src,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u);m.globalCompositeOperation='source-over'}}
-function gProp(src,sw,sh,dx,dy,wx,wy,z1,cold,rimZ,rs,noWarm,mk){const u=Math.max(1,Math.round(TS/16));gBlit(src,sw,sh,dx,dy,wx,wy,0,z1,cold,noWarm);
-  rimLight(wx,wy+.3,rimZ,dx,dy,sw*u,sh*u,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(rs||src,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)},{seen:faceSeen(wx,Math.floor(wy)),mask:mk&&(()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(mk,0,0,sw,sh,Math.round(dx),Math.round(dy),sw*u,sh*u)})})}
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(b,bx,by,cw,ch,Math.round(dx)+bx*u,Math.round(dy)+by*u,cw*u,ch*u);if(ctx===wallLay&&draw.pmx){const m=draw.pmx;m.globalCompositeOperation=draw.pmOn?'source-over':'destination-out';m.drawImage(src,bx,by,cw,ch,Math.round(dx)+bx*u,Math.round(dy)+by*u,cw*u,ch*u);m.globalCompositeOperation='source-over'}}
+function gProp(src,sw,sh,dx,dy,wx,wy,z1,cold,rimZ,rs,noWarm,mk,bb){const u=Math.max(1,Math.round(TS/16));gBlit(src,sw,sh,dx,dy,wx,wy,0,z1,cold,noWarm,bb);
+  const bx=bb?bb[0]:0,by=bb?bb[1]:0,cw=bb?bb[2]:sw,ch=bb?bb[3]:sh,X0=dx+bx*u,Y0=dy+by*u,piece=c=>()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(c,bx,by,cw,ch,Math.round(dx)+bx*u,Math.round(dy)+by*u,cw*u,ch*u)};
+  rimLight(wx,wy+.3,rimZ,X0,Y0,cw*u,ch*u,piece(rs||src),{seen:faceSeen(wx,Math.floor(wy)),mask:mk&&piece(mk)})}
 // the moss beards on a tree's low boughs: drawn each frame so they stream with the wind (leaning downwind, a slow sway, a flutter at the tips)
 const GHM=['#101b22','#192a33','#243b45','#314b55','#3f5c66'];// one green family: grass, moss, leaves, beards
-function gDrawBeards(T,A,dx,dy,wx){const hm=A.hm||[];if(!hm.length&&!(A.lv&&A.lv.length))return;let mc=T.mc;if(!mc){mc=T.mc=document.createElement('canvas');mc.width=A.W0;mc.height=A.H0}const g=mc.getContext('2d');g.clearRect(0,0,A.W0,A.H0);
-  const w=windAt(wx,T.y+1);for(const L of A.lv||[]){const off=Math.round(w*1.2*L.k+Math.sin(t*1.9+L.ph)*(.5+w*.45)*L.k);g.drawImage(L.c,L.x+off,L.y+Math.round(Math.sin(t*2.3+L.ph)*.45))}
+/* written straight into a pixel buffer (the leaves are solid or clear, every position a whole pixel): the same picture as ~70 leaf blits and ~1500 one-pixel rects per tree */
+const GHM32=GHM.map(h=>{const v=parseInt(h.slice(1),16);return(255<<24|(v&255)<<16|(v>>8&255)<<8|v>>16)>>>0});
+function gLeafPx(L){if(L.px)return L.px;const c=L.c,d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,o=[];for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const q=(x+y*c.width)*4;if(d[q+3])o.push(x,y,(d[q+3]<<24|d[q+2]<<16|d[q+1]<<8|d[q])>>>0)}return L.px=o}
+function gDrawBeards(T,A,dx,dy,wx){const hm=A.hm||[];if(!hm.length&&!(A.lv&&A.lv.length))return;const bb=gBeardBB(A);if(!bb)return;const[bx,by,bw,bh]=bb;let mc=T.mc;if(!mc){mc=T.mc=document.createElement('canvas');mc.width=A.W0;mc.height=A.H0}
+  let im=T.mcI;if(!im){im=T.mcI=new ImageData(bw,bh);T.mcU=new Uint32Array(im.data.buffer)}const U=T.mcU;U.fill(0);const put=(x,y,v)=>{x-=bx;y-=by;if(x>=0&&y>=0&&x<bw&&y<bh)U[x+y*bw]=v};
+  const w=windAt(wx,T.y+1);for(const L of A.lv||[]){const off=Math.round(w*1.2*L.k+Math.sin(t*1.9+L.ph)*(.5+w*.45)*L.k),ox=L.x+off,oy=L.y+Math.round(Math.sin(t*2.3+L.ph)*.45),px=gLeafPx(L);for(let q=0;q<px.length;q+=3)put(ox+px[q],oy+px[q+1],px[q+2])}
   for(const h of hm){const L=h.L,sw=Math.sin(t*1.3+h.ph)*.5+Math.sin(t*3.1+h.ph*2)*.25;for(let s=0;s<L;s++){const f=s/L;if(f>.75&&((s+h.ph*3|0)&1))continue;
       const off=(w*5.5+sw*(1.5+w*1.5))*Math.pow(f,1.5)+Math.sin(t*5+h.ph+s*.4)*(.3+w*.4)*f,x=Math.round(h.x+off),ci=Math.max(0,Math.min(4,Math.round((s<3?.3:f<.5?.55+h.c*.3:.75+h.c*.25)*4)));
-      g.fillStyle=GHM[ci];g.fillRect(x,h.y+s,h.w===2&&f<.5?2:1,1);if(h.w===2&&f<.5){g.fillStyle=GHM[Math.max(0,ci-1)];g.fillRect(x+1,h.y+s,1,1)}}}
-  gBlit(mc,A.W0,A.H0,dx,dy,wx,T.y+1.6,0,A.tH/16,false)}
+      put(x,h.y+s,GHM32[ci]);if(h.w===2&&f<.5)put(x+1,h.y+s,GHM32[Math.max(0,ci-1)])}}
+  mc.getContext('2d').putImageData(im,bx,by);
+  gBlit(mc,A.W0,A.H0,dx,dy,wx,T.y+1.6,0,A.tH/16,false,undefined,bb)}
+/* where the beards and leaves can reach, swaying included (they move each frame, so not read from the pixels) */
+function gBeardBB(A){if(A.bbb!==undefined)return A.bbb;const M=24;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L of A.lv||[]){x0=Math.min(x0,L.x-M);x1=Math.max(x1,L.x+L.c.width+M);y0=Math.min(y0,L.y-2);y1=Math.max(y1,L.y+L.c.height+2)}
+  for(const h of A.hm||[]){x0=Math.min(x0,h.x-M);x1=Math.max(x1,h.x+2+M);y0=Math.min(y0,h.y-1);y1=Math.max(y1,h.y+h.L+1)}
+  if(x1<0)return A.bbb=null;x0=Math.max(0,Math.floor(x0))&~3;y0=Math.max(0,Math.floor(y0))&~3;x1=Math.min(A.W0,(Math.ceil(x1)+4)&~3);y1=Math.min(A.H0,(Math.ceil(y1)+4)&~3);return A.bbb=x1>x0&&y1>y0?[x0,y0,x1-x0,y1-y0]:null}
 function gDrawTree(T,S){const A=gTreeArt(T),u=Math.max(1,Math.round(TS/16)),wx=T.x+.5,wy=T.y+.5,dx=X(wx)-A.ax*u,dy=Y(wy)-A.ay*u;
-  if(S){gTarget(T.x-5,T.x+6,T.y+S.r-2,T.y+S.r+1,1);gProp(S.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,S.rc);gTreeFlame(T,A,dx,dy,u,S.lm);return}
-  gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2,[T.x-1.4,T.x+2.4]);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc);gTreeFlame(T,A,dx,dy,u);gDrawBeards(T,A,dx,dy,wx)}
+  if(S){const bb=gBB(S.c);if(!bb)return;gTarget(T.x-5,T.x+6,T.y+S.r-2,T.y+S.r+1,1);gProp(S.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,S.rc,bb);gTreeFlame(T,A,dx,dy,u,S.lm);return}
+  gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2,[T.x-1.4,T.x+2.4]);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gTreeFlame(T,A,dx,dy,u);gDrawBeards(T,A,dx,dy,wx)}
 // the torch lights the side of the trunk that faces it (west face, east face, the face toward you), falling off with distance
 function gTreeFlame(T,A,dx,dy,u,lm){lm=lm||A.lm;if(!lm||LX<-100)return;const ddx=LX-(T.x+.5),ddy=LY-(T.y+.5),d=Math.hypot(ddx,ddy)||1;if(d>6)return;
   // only what the flame can reach: the facing side of the trunk, the roots and boughs near it, fading over a few tiles round the flame
   let b=gTreeFlame.b;if(!b)b=gTreeFlame.b=document.createElement('canvas');if(b.width!==A.W0||b.height!==A.H0){b.width=A.W0;b.height=A.H0}const g=b.getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,A.W0,A.H0);
   const Wt=[Math.max(0,-ddx/d),Math.max(0,ddx/d),Math.max(0,ddy/d)];for(let i=0;i<3;i++)if(Wt[i]>.03){g.globalAlpha=Math.min(1,.15+Wt[i]);g.drawImage(lm[i],0,0)}
   g.globalAlpha=1;g.globalCompositeOperation='destination-in';const fx=(X(LX)-dx)/u,fy=(Y(LY)-dy)/u-14,gr=g.createRadialGradient(fx,fy,0,fx,fy,36);const fl=(.9+Math.random()*.1)*Math.max(0,1-d/6);gr.addColorStop(0,`rgba(0,0,0,${(.32*fl).toFixed(3)})`);gr.addColorStop(.45,`rgba(0,0,0,${(.12*fl).toFixed(3)})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,A.W0,A.H0);
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,A.W0,A.H0,Math.round(dx),Math.round(dy),A.W0*u,A.H0*u);ctx.restore()}/* bark already cold-toned: the outdoor cold cast would flood it flat */
+  const fb=lm.fbb!==undefined?lm.fbb:(lm.fbb=lm.reduce((q,m)=>bbJoin(q,gBB(m)),null));if(!fb)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=false;ctx.drawImage(b,fb[0],fb[1],fb[2],fb[3],Math.round(dx)+fb[0]*u,Math.round(dy)+fb[1]*u,fb[2]*u,fb[3]*u);ctx.restore()}/* bark already cold-toned: the outdoor cold cast would flood it flat */
