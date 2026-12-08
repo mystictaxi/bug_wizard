@@ -62,6 +62,7 @@ function drawRubble(x,y,i,j,k,u){const c=chokes.find(q=>q.ks.includes(k)),B=rubb
   return 0}
 /* the way through: loose stones on the floor of the gap; under a duck lintel, the floor sits in its shadow. After the fall, the spill lies round the open doorway */
 function drawRubbleFloor(vis){const u=Math.max(1,Math.round(TS/16));for(const c of chokes){const k0=c.ks[0];if(!vis(k0%W+.5,((k0/W)|0)+.5,6))continue;const ks=c.st==='choke'?[c.gap]:c.st==='clear'?c.ks:[];
+piece('rubble',{kind:'furn',ft:'RUBBLE',label:"Rubble (choke)",studio:['choke_gap','choke_duck'],drawnBy:'drawRubble'});/* drawn by drawRubble above, from drawFurnBase0 */
     for(const k of ks){const x=X(k%W),y=Y((k/W)|0),r=q=>(((k*2654435761)^(q*7919))>>>0)%1000/1000;if(c.st==='choke'&&c.kind==='duck'){ctx.fillStyle='rgba(0,0,6,.45)';ctx.fillRect(x,y,TS,TS)}
       for(let q=0;q<(c.st==='clear'?7:4);q++){const a=Math.round(r(q)*13),b=Math.round(r(q+20)*13),w=1+Math.round(r(q+40)*2);ctx.fillStyle='rgba(0,0,6,.35)';ctx.fillRect(x+a*u,y+(b+1)*u,w*u,u);ctx.fillStyle=q%2?'#1d2254':'#2c3374';ctx.fillRect(x+a*u,y+b*u,w*u,u)}}}}
 /* the duck lintel: a long fallen block resting on the two heaps across the gap, at chest height. Drawn after the player too while he stands in the gap or just behind it, so he passes under it */

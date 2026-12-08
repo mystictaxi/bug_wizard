@@ -47,34 +47,7 @@ function drawDoorSt(d,x0,x1,yb,fy,lh,ah,e){// what fills a doorway that isn't op
   const st=d.st,cxs=(x0+x1)/2,hw=(x1-x0)/2,oy=fy+lh,OH=yb-oy,B=shadeAt(d.x+d.w/2,d.y+1.3),dk=(1-B)*.82,hs=d.x*131+d.y*17,rn=q=>(((hs+q*7919)*2654435761)>>>0)%1000/1000;
   const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
   ctx.save();ctx.beginPath();ctx.moveTo(x0,yb);ctx.lineTo(x0,oy+ah);for(let q=0;q<=24;q++){const f=-1+q/12;ctx.lineTo(cxs+f*hw,oy+ah*(1-Math.sqrt(Math.max(0,1-f*f))))}ctx.lineTo(x1,yb);ctx.closePath();ctx.clip();
-  if(st==='arch'){const g=ctx.createLinearGradient(0,oy,0,yb);g.addColorStop(0,'#0b1236');g.addColorStop(1,'#02040c');ctx.fillStyle=g;ctx.fillRect(x0,oy,x1-x0,OH);
-    // the courtyard far below: treetops catching moonlight
-    for(let q=0;q<6;q++){const fx=rn(q),fy2=.6+rn(q+20)*.28,r=TS*(.22+rn(q+40)*.28),px=x0+fx*(x1-x0),py=oy+fy2*OH;ctx.fillStyle='rgba(12,30,44,.95)';ctx.beginPath();ctx.arc(px,py,r,0,6.283);ctx.fill();ctx.fillStyle='rgba(90,140,210,.22)';ctx.beginPath();ctx.arc(px-r*.25,py-r*.3,r*.45,0,6.283);ctx.fill()}
-    const ph=TS*.7;R(x0,yb-ph,x1-x0,ph,'#1b2050');R(x0,yb-ph,x1-x0,e,'#4a5ab0');for(let px=x0+e*2;px<x1-e*2;px+=e*4)R(px,yb-ph+e*2,e*2,ph-e*3,'#0e1236');
-    R(x0,oy,x1-x0,OH,`rgba(0,1,6,${(dk*.45).toFixed(3)})`)}
-  else if(st==='barricade'){R(x0,oy,x1-x0,OH,'#05060f');
-    // junk stacked from the floor up (crates, an upended table, a cabinet), then beams nailed across
-    let y=yb,n=0;for(let row=0;row<5&&y>oy+TS*.4;row++){const hg=TS*(.55+rn(row)*.35);let x=x0-rn(row+9)*TS*.6;while(x<x1){const w=TS*(.6+rn(n+3)*.7),kd=Math.floor(rn(n+11)*3);n++;
-        if(kd===0){R(x,y-hg,w-e,hg,'#4a3624');R(x,y-hg,w-e,e,'#6e5236');R(x+e,y-hg*.55,w-e*3,e,'#2e2016')}
-        else if(kd===1){R(x,y-hg*.4,w-e,hg*.4,'#3e2c1e');R(x+e,y-hg,e*2,hg*.6,'#2e2016');R(x+w-e*4,y-hg,e*2,hg*.6,'#2e2016')}
-        else{R(x,y-hg*.85,w-e,hg*.85,'#33261a');R(x,y-hg*.85,w-e,e,'#5a4430');for(let q=1;q<3;q++)R(x,y-hg*.85+q*hg*.28,w-e,e,'#1e160e')}
-        x+=w}y-=hg*.8}
-    ctx.lineCap='butt';for(const[a0,a1]of[[.2,.92],[.9,.15]]){ctx.strokeStyle='#2a1e14';ctx.lineWidth=TS*.42;ctx.beginPath();ctx.moveTo(x0-TS*.3,oy+OH*a0);ctx.lineTo(x1+TS*.3,oy+OH*a1);ctx.stroke();ctx.strokeStyle='#5e4632';ctx.lineWidth=e;ctx.beginPath();ctx.moveTo(x0-TS*.3,oy+OH*a0-TS*.19);ctx.lineTo(x1+TS*.3,oy+OH*a1-TS*.19);ctx.stroke()}
-    ctx.strokeStyle='#22180f';ctx.lineWidth=TS*.36;ctx.beginPath();ctx.moveTo(x0,oy+OH*.55);ctx.lineTo(x1,oy+OH*.5);ctx.stroke();
-    R(x0,oy,x1-x0,OH,`rgba(0,1,6,${dk.toFixed(3)})`)}
-  else if(st==='barred'||st==='front'){const aj=st==='barred'?Math.min(1,d.ajar*3)*Math.min(1,d.ajar):0,gap=aj*TS*.6;R(x0,oy,x1-x0,OH,'#04050c');
-    if(gap>0){// through the crack: a crate shoved against it and a beam braced across, in cold light
-      const gx=cxs-gap/2;R(gx,oy,gap,OH,'#0d1634');R(gx,yb-TS*1.2,gap,TS*1.2,'#4a3624');R(gx,yb-TS*1.2,gap,e,'#7a5a3a');ctx.save();ctx.beginPath();ctx.rect(gx,oy,gap,OH);ctx.clip();ctx.strokeStyle='#3a2a1c';ctx.lineWidth=TS*.34;ctx.beginPath();ctx.moveTo(gx-TS,oy+OH*.3);ctx.lineTo(gx+gap+TS,oy+OH*.58);ctx.stroke();ctx.restore()}
-    for(const side of[-1,1]){const lx=side<0?x0:cxs+gap/2,rx=side<0?cxs-gap/2:x1;for(let px=lx,q=0;px<rx;px+=e*4,q++)R(px,oy,Math.min(e*4,rx-px)-e,OH,q%2?'#3a2a1c':'#31231a');
-      for(const yy of[.28,.72]){R(lx,oy+OH*yy,rx-lx,e*2,'#1e2230');for(let px=lx+e*2;px<rx-e;px+=e*6)R(px,oy+OH*yy,e,e,'#6a7090')}}
-    if(st==='front'){R(cxs-e/2,oy,e,OH,'#120c08');R(x0,yb-e*2,x1-x0,e,'rgba(110,150,255,.3)')}
-    R(x0,oy,x1-x0,OH,`rgba(0,1,6,${dk.toFixed(3)})`)}
-  else if(st==='gate'){drawGreatDoors(d,x0,x1,yb,oy,OH,ah,e,dk)}
-  else if(st==='sealed'){R(x0,oy,x1-x0,OH,'#262a52');for(let row=0,yy=yb;yy>oy;row++,yy-=TS*.5){R(x0,yy-e,x1-x0,e,'#151834');for(let px=x0+(row%2)*TS*.5;px<x1;px+=TS)R(px,yy-TS*.5,e,TS*.5,'#151834')}
-    for(const yy of[.35,.75]){R(x0,oy+OH*yy,x1-x0,e*3,'#14151e');for(const px of[x0+e*2,cxs-e*.5,x1-e*3])R(px,oy+OH*yy+e,e,e,'#5a6080')}R(cxs-e*1.5,oy,e*3,OH,'#14151e');
-    R(x0,oy,x1-x0,OH,`rgba(0,1,6,${dk.toFixed(3)})`)}
-  else if(st==='spores'){R(x0,oy,x1-x0,OH,'#05040a');for(let q=0;q<6;q++)R(x0,yb-q*OH/7-e,x1-x0,e,`rgba(80,110,220,${(.25-q*.035).toFixed(3)})`);// steps climbing away into the haze (grey-green, like the mist on the floors)
-    for(let q=0;q<9;q++){const ph=t*.35+q*1.7,px=cxs+Math.sin(ph)*hw*.7,py=oy+OH*(.12+.55*((q*.37)%1))+Math.cos(ph*.8)*TS*.3,rr=TS*(.9+.5*Math.sin(q+t*.5)),g=ctx.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,'rgba(98,118,84,.27)');g.addColorStop(1,'rgba(98,118,84,0)');ctx.fillStyle=g;ctx.fillRect(px-rr,py-rr,rr*2,rr*2)}ctx.globalCompositeOperation='source-over'}
+  {const A=(DOOR_ART||pieceArt(),DOOR_ART)[st];if(A)A(d,x0,x1,yb,fy,lh,ah,e,st,cxs,hw,oy,OH,B,dk,hs,rn,R)}/* a doorway's fill is its piece's art (src/props/doors/<id>.js) */
   {const wm=warmAt(d.x+d.w/2,d.y+1.2);if(wm>.02&&st!=='arch'){ctx.globalCompositeOperation='lighter';R(x0,oy,x1-x0,OH,`rgba(255,160,90,${Math.min(.14,wm*.09).toFixed(3)})`)}}
   if(NESA&&st!=='arch'){/* nes: the doors' dark oak and iron sit under the palette's black; added to itself once, it reads in the torch's reach */const T=ctx.getTransform(),X0=Math.max(0,Math.floor(T.a*x0+T.e)),Y0=Math.max(0,Math.floor(T.d*oy+T.f)),X1=Math.min(ctx.canvas.width,Math.ceil(T.a*x1+T.e)),Y1=Math.min(ctx.canvas.height,Math.ceil(T.d*yb+T.f));if(X1>X0&&Y1>Y0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.drawImage(ctx.canvas,X0,Y0,X1-X0,Y1-Y0,X0,Y0,X1-X0,Y1-Y0);ctx.restore()}}
   ctx.restore()}

@@ -8,37 +8,61 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 
 | id | kind | label | file | studio |
 |---|---|---|---|---|
-| `small_table` | furn FT.STABLE | Small table | `props/furniture/small_table.js` | `small_table` |
-| `table` | furn FT.TABLE | Table | `props/furniture/table.js` | `table` |
-| `table_tipped` | furn FT.TIPPED | Table (tipped over) | `props/furniture/table_tipped.js` | `table_tipped` |
-| `chair` | furn FT.CHAIR | Chair | `props/furniture/chair.js` | `chair`, `chair_down` |
-| `barrel` | furn FT.BARREL | Barrel | `props/furniture/barrel.js` | `barrel` |
-| `crate` | furn FT.CRATE | Crate | `props/furniture/crate.js` | `crate` |
-| `bier` | furn FT.BIER | Bier (chapel) | `props/furniture/bier.js` | `bier` |
-| `sheeted_heap` | furn FT.HEAP | Dust-sheeted heap | `props/furniture/sheeted_heap.js` | `sheeted_heap` |
-| `bread_oven` | furn FT.OVEN | Bread oven | `props/furniture/bread_oven.js` | `bread_oven` |
-| `cauldron` | furn FT.CAULD | Cauldron | `props/furniture/cauldron.js` | `cauldron` |
-| `chopping_block` | furn FT.BLOCK | Chopping block | `props/furniture/chopping_block.js` | `chopping_block` |
-| `flour_sacks` | furn FT.SACK | Flour sacks | `props/furniture/flour_sacks.js` | `flour_sacks` |
-| `choir_stall` | furn FT.STALL | Choir stall (chapel) | `props/furniture/choir_stall.js` | `choir_stall` |
-| `candle_stand` | furn FT.CANDST | Candle stand (chapel) | `props/furniture/candle_stand.js` | `candle_stand` |
-| `pew` | furn FT.PEW | Pew | `props/furniture/pew.js` | `pew` |
-| `bed` | furn FT.BED | Bed | `props/furniture/bed.js` | `bed` |
-| `shelf` | furn FT.SHELF | Shelf | `props/furniture/shelf.js` | `shelf` |
-| `weapon_rack` | furn FT.RACK | Weapon rack | `props/furniture/weapon_rack.js` | `weapon_rack` |
-| `altar` | furn FT.ALTAR | Altar (chapel) | `props/furniture/altar.js` | `altar` |
-| `door_wood` | furn FT.DOOR | Wooden door (burns) | `props/furniture/door_wood.js` | — |
-| `fountain` | furn FT.FOUNT | Fountain | `props/furniture/fountain.js` | `fountain` |
-| `big_bed` | cover FT.BIGBED | Big bed | `props/furniture/big_bed.js` | `big_bed` |
-| `great_table` | cover FT.GTABLE | Great table | `props/furniture/great_table.js` | `great_table` |
-| `rug` | cover FT.RUG | Rug | `props/furniture/rug.js` | `rug` |
+| `rubble` | furn RUBBLE | Rubble (choke) | `zones/nests.js` | `choke_gap`, `choke_duck` |
+| `small_table` | furn STABLE | Small table | `props/furniture/small_table.js` | `small_table` |
+| `table` | furn TABLE | Table | `props/furniture/table.js` | `table` |
+| `table_tipped` | furn TIPPED | Table (tipped over) | `props/furniture/table_tipped.js` | `table_tipped` |
+| `chair` | furn CHAIR | Chair | `props/furniture/chair.js` | `chair`, `chair_down` |
+| `barrel` | furn BARREL | Barrel | `props/furniture/barrel.js` | `barrel` |
+| `crate` | furn CRATE | Crate | `props/furniture/crate.js` | `crate` |
+| `bier` | furn BIER | Bier (chapel) | `props/furniture/bier.js` | `bier` |
+| `sheeted_heap` | furn HEAP | Dust-sheeted heap | `props/furniture/sheeted_heap.js` | `sheeted_heap` |
+| `bread_oven` | furn OVEN | Bread oven | `props/furniture/bread_oven.js` | `bread_oven` |
+| `cauldron` | furn CAULD | Cauldron | `props/furniture/cauldron.js` | `cauldron` |
+| `chopping_block` | furn BLOCK | Chopping block | `props/furniture/chopping_block.js` | `chopping_block` |
+| `flour_sacks` | furn SACK | Flour sacks | `props/furniture/flour_sacks.js` | `flour_sacks` |
+| `choir_stall` | furn STALL | Choir stall (chapel) | `props/furniture/choir_stall.js` | `choir_stall` |
+| `candle_stand` | furn CANDST | Candle stand (chapel) | `props/furniture/candle_stand.js` | `candle_stand` |
+| `pew` | furn PEW | Pew | `props/furniture/pew.js` | `pew` |
+| `bed` | furn BED | Bed | `props/furniture/bed.js` | `bed` |
+| `shelf` | furn SHELF | Shelf | `props/furniture/shelf.js` | `shelf` |
+| `weapon_rack` | furn RACK | Weapon rack | `props/furniture/weapon_rack.js` | `weapon_rack` |
+| `altar` | furn ALTAR | Altar (chapel) | `props/furniture/altar.js` | `altar` |
+| `door_wood` | furn DOOR | Wooden door (burns) | `props/furniture/door_wood.js` | — |
+| `fountain` | furn FOUNT | Fountain | `props/furniture/fountain.js` | `fountain` |
+| `big_bed` | cover BIGBED | Big bed | `props/furniture/big_bed.js` | `big_bed` |
+| `great_table` | cover GTABLE | Great table | `props/furniture/great_table.js` | `great_table` |
+| `rug` | cover RUG | Rug | `props/furniture/rug.js` | `rug` |
+| `window` | wall window | Window | `props/wall/window.js` | `win_clear`, `win_stained` |
+| `niche` | wall niche | Niche | `props/wall/niche.js` | `niche` |
+| `gargoyle` | wall gargoyle | Gargoyle | `props/wall/gargoyle.js` | — |
+| `sconce` | wall sconce | Wall torch | `props/wall/sconce.js` | `sconce` |
+| `banner` | wall banner | Banner | `props/wall/banner.js` | `banner` |
+| `tapestry` | wall tapestry | Tapestry | `props/wall/tapestry.js` | — |
+| `painting` | wall painting | Painting | `props/wall/painting.js` | `painting` |
+| `shield` | wall shield | Shield (wall) | `props/wall/shield.js` | — |
+| `door_arch` | door [arch] | Doorway (arch) | `props/doors/door_arch.js` | — |
+| `door_barricade` | door [barricade] | Door (barricaded) | `props/doors/door_barricade.js` | `door_barricade` |
+| `door_barred` | door [barred,front] | Door (barred / front door) | `props/doors/door_barred.js` | `door_barred`, `door_front` |
+| `door_gate` | door [gate] | Great doors | `props/doors/door_gate.js` | `door_gate` |
+| `door_sealed` | door [sealed] | Door (sealed) | `props/doors/door_sealed.js` | `door_sealed` |
+| `door_spores` | door [spores] | Door (spore gate) | `props/doors/door_spores.js` | — |
+| `hearth` | hearth | Fireplace | `props/hearths.js` | `hearth` |
+| `hearth_kitchen` | hearth | Walk-in hearth (kitchen) | `props/hearths.js` | `hearth_kitchen` |
+| `column_fluted` | column fluted | Column (fluted) | `props/columns.js` | `column_fluted`, `col_gallery` |
+| `column_clustered` | column clustered | Column (clustered) | `props/columns.js` | `column_clustered` |
+| `column_pier` | column pier | Column (pier) | `props/columns.js` | `column_pier` |
+| `column_pilaster` | column pilaster | Column (pilaster) | `props/columns.js` | `column_pilaster`, `col_wall`, `col_side` |
+| `column_masonry` | column masonry | Column (masonry) | `props/columns.js` | `column_masonry` |
+| `column_timber` | column timber | Column (timber post) | `props/columns.js` | `column_timber` |
+| `column_cobble` | column cobble | Column (cobble) | `props/columns.js` | — |
 
 ## Files
 
 | file | lines | declares |
 |---|---|---|
 | `core/setup.js` | 50 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, TXT_BIG, txt, burst, target, shuffle |
-| `pieces.js` | 15 | PIECES, piece, FURN_ART, pieceArt |
+| `pieces.js` | 23 | PIECES, piece, FURN_ART, pieceArt |
 | `audio/sfx.js` | 86 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, GAP, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 61 | FLOORK, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor |
@@ -49,13 +73,13 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/l1-layout-data.js` | 25 | L1CY, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1, apIn, L1FLOOR, cellRect |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 136 | wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
-| `props/sconces-decor-art.js` | 229 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
+| `props/sconces-decor-art.js` | 31 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 168 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 39 | FLIGHT_RISE, l1Lift, drawRail, drawRail0, drawL1Flights |
 | `fx/flame-stream.js` | 93 | FJ, FJ_PAL, fjHash, fjN, fjReset, fjStep, fjRender, torchFire, fjDraw, fjQueue |
 | `render/depth-pass.js` | 26 | depthRow, depthQueue, occl, depthSpill, depthDrawRows |
 | `levels/l1-draw-extras.js` | 16 | drawL1RaisedFire, l1Contact, drawL1Haze, drawFrontTile |
-| `props/great-doors.js` | 81 | gateGap, drawGreatDoors, drawDoorSt |
+| `props/great-doors.js` | 54 | gateGap, drawGreatDoors, drawDoorSt |
 | `world/movement-fields.js` | 24 | canStep, heightBlock, buildFieldH, steerH, buildField, steer, pushRect, pushHalf, pushSolidM, pushWater, pushSolid |
 | `core/reset.js` | 37 | reset, swordR, updBtns |
 | `world/floor-hazards.js` | 34 | SLICK_ONLY, BURST_RATE, POPD, puff, paint, flow, boil, ignite, webCount, burnWeb, updateFloor, hazard |
@@ -68,7 +92,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/survivors.js` | 32 | LINES, pick, say, FOLK_ON, placeFolk, hurtFolk, killFolk, updateFolk |
 | `creatures/daddy-long-legs.js` | 16 | LEGA, legFoot, initLegs, updLegs |
 | `zones/spawning.js` | 24 | zoneRoom, inZone, flankPos, HUG_T, wallsBy, cornerTick, rainbowNear, wallSpawn, spawnPack, NEST_SINK, nestAtTile |
-| `zones/nests.js` | 113 | nestClear, webN, nestWebs, nestChokes, chokeSeal, chokeClear, chokeOpen, chokeTick, rubbleBlocks, RUBC, drawRubble, drawRubbleFloor, drawLintel, chokeOver, nestWebsBurn, NESTR, NEST_CLEAR, nestHpPh, nestBurn, nestGuard, wake, hurtNest, SEAR_DT, nestSear, killNest, HIVE_T, swarmLocusts, antRing, updEvents |
+| `zones/nests.js` | 114 | nestClear, webN, nestWebs, nestChokes, chokeSeal, chokeClear, chokeOpen, chokeTick, rubbleBlocks, RUBC, drawRubble, drawRubbleFloor, drawLintel, chokeOver, nestWebsBurn, NESTR, NEST_CLEAR, nestHpPh, nestBurn, nestGuard, wake, hurtNest, SEAR_DT, nestSear, killNest, HIVE_T, swarmLocusts, antRing, updEvents |
 | `world/dust-scouts.js` | 51 | DUST_N, dustSpot, updDust, SCOUT_MAX, TERR, buildTerr, terrN, terrLive, terrClear, cyKind, apCentT, apScatter, cyBeetles, updScouts, updChasms, updWallBugs |
 | `render/sight.js` | 19 | lightLv, sightClr, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
@@ -127,8 +151,22 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture/big_bed.js` | 9 | — |
 | `props/furniture/great_table.js` | 8 | — |
 | `props/furniture/rug.js` | 7 | — |
+| `props/wall/window.js` | 42 | — |
+| `props/wall/niche.js` | 14 | — |
+| `props/wall/gargoyle.js` | 68 | — |
+| `props/wall/sconce.js` | 24 | — |
+| `props/wall/banner.js` | 23 | — |
+| `props/wall/tapestry.js` | 10 | — |
+| `props/wall/painting.js` | 35 | — |
+| `props/wall/shield.js` | 18 | — |
+| `props/doors/door_arch.js` | 9 | — |
+| `props/doors/door_barricade.js` | 14 | — |
+| `props/doors/door_barred.js` | 11 | — |
+| `props/doors/door_gate.js` | 5 | — |
+| `props/doors/door_sealed.js` | 7 | — |
+| `props/doors/door_spores.js` | 6 | — |
 | `world/water.js` | 24 | WPAL, buildWater, bakePool, drawWater, wtmp |
-| `props/hearths.js` | 33 | drawPitDark, drawHearths |
+| `props/hearths.js` | 36 | drawPitDark, drawHearths |
 | `render/wall-layer.js` | 35 | wallMain, wallLay, beginWallLayer, silRing, endWallLayer, compositeWallLayer |
 | `fx/water-glint-drips.js` | 23 | drawWaterGlint, dripSnd, drawDamp, drawSpray |
 | `fx/web-walls.js` | 9 | webCross, makeWebWall, webWallAt, pushWebWall |
@@ -138,7 +176,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `fx/indoor-mist.js` | 43 | nestFR, IM_R, imWall, imBuild, imStep, imDrawRow, mistStir, mistDither |
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 49 | BSPR, boneSpr, drawBones, boneSprite |
-| `props/columns.js` | 196 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
+| `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
 | `outdoors/garden-setup.js` | 89 | gard, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
 | `outdoors/garden-art.js` | 311 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, gTreeArt, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 70 | GRS, nesBig, NGR, nesTuftDraw, nesLv, nesBake, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBlit, gProp, GHM, gDrawBeards, gDrawTree, gTreeFlame |

@@ -28,9 +28,11 @@ for f,t in zip(files,parts):
 # pieces (src/pieces.js): id, kind, label, file, studio subjects
 prow=[]
 for f,t in zip(files,parts):
-    for m in re.finditer(r"^piece\('(\w+)',\{kind:'(\w+)',(?:ft:'(\w+)',)?label:(\"[^\"]*\"),studio:\[([^\]]*)\]",t,re.M):
-        st=', '.join(f'`{x.strip(chr(39))}`' for x in m.group(5).split(',') if x)
-        prow.append(f'| `{m.group(1)}` | {m.group(2)}{" FT."+m.group(3) if m.group(3) else ""} | {m.group(4)[1:-1]} | `{f}` | {st or "—"} |')
+    for m in re.finditer(r"^piece\('(\w+)',\{(.*)$",t,re.M):
+        o=m.group(2);g=lambda k,d='':(re.search(k+r":('[^']*'|\"[^\"]*\"|\[[^\]]*\])",o) or [0,d])[1]
+        kind=g('kind').strip("'");key=g('ft') or g('decor') or g('door') or g('style')
+        st=', '.join(f'`{x.strip()[1:-1]}`' for x in g('studio','[]')[1:-1].split(',') if x.strip())
+        prow.append(f'| `{m.group(1)}` | {kind}{" "+key.replace(chr(39),"").replace(chr(34),"") if key else ""} | {g("label")[1:-1]} | `{f}` | {st or "—"} |')
 if prow:rows[2:2]=['## Pieces\n','Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#studio&subj=<subject>`.\n',
     '| id | kind | label | file | studio |','|---|---|---|---|---|',*prow,'','## Files\n']
 open('MAP.md','w').write('\n'.join(rows)+'\n')

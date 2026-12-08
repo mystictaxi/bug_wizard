@@ -31,3 +31,6 @@ function drawHearths(i0,i1,j0,j1,only){// stone fireplaces set into the north wa
       const kx=7,ky=-FB+3;R2(kx,ky,1,FB-6,IR);R2(kx,ky,10,1,IR);R2(kx+1,ky+1,3,1,IR);R2(kx+8,ky+1,1,6,'#3a3844');// the crane and its chain
       R2(kx+4,ky+7,9,6,'#1c1c24');R2(kx+4,ky+7,9,1,'#3a3a46');R2(kx+5,ky+8,7,1,'#0c0c12');R2(kx+5,ky+12,7,1,'#101016');R2(kx+3,ky+8,1,2,'#2a2a34');R2(kx+13,ky+8,1,2,'#2a2a34');// the cauldron
       if(hh.lit&&Math.sin(t*1.3)>0){ctx.fillStyle='rgba(160,150,140,.18)';ctx.fillRect(Math.round(x+(kx+6+Math.sin(t*2))*u),Math.round(b+(ky+3-((t*3)%4))*u),2*u,2*u)}}}}
+// the fireplace pieces, both drawn by drawHearths above
+piece('hearth',{kind:'hearth',label:"Fireplace",studio:['hearth'],drawnBy:'drawHearths'});
+piece('hearth_kitchen',{kind:'hearth',label:"Walk-in hearth (kitchen)",studio:['hearth_kitchen'],drawnBy:'drawHearths'});

@@ -194,3 +194,11 @@ function wallNicks(i,j,k,x,top,yb,face,h){const u=Math.max(1,Math.round(TS/16)),
     const y1=face?yb:top+TS,n0=Math.ceil((yb-y1)/u),n1=Math.floor((yb-y0)/u)-1,ex=s<0?x:x+TS-u;
     for(let n=n0+1;n<n1;n++){const r=hs(i*7919+j*104729+n*31+(s>0?17:0)+(face?0:5003));if(r<.12){const t2=r<.04;(out||(out=[])).push([ex,yb-(n+(t2?2:1))*u,u,t2?u*2:u]);n+=t2?2:1}}}
   return out}
+// the column pieces: one per style, all drawn by drawSupport0 above (placed by placeSupports)
+piece('column_fluted',{kind:'column',style:'fluted',label:"Column (fluted)",studio:['column_fluted','col_gallery'],drawnBy:'drawSupport0'});
+piece('column_clustered',{kind:'column',style:'clustered',label:"Column (clustered)",studio:['column_clustered'],drawnBy:'drawSupport0'});
+piece('column_pier',{kind:'column',style:'pier',label:"Column (pier)",studio:['column_pier'],drawnBy:'drawSupport0'});
+piece('column_pilaster',{kind:'column',style:'pilaster',label:"Column (pilaster)",studio:['column_pilaster','col_wall','col_side'],drawnBy:'drawSupport0'});
+piece('column_masonry',{kind:'column',style:'masonry',label:"Column (masonry)",studio:['column_masonry'],drawnBy:'drawSupport0'});
+piece('column_timber',{kind:'column',style:'timber',label:"Column (timber post)",studio:['column_timber'],drawnBy:'drawSupport0'});
+piece('column_cobble',{kind:'column',style:'cobble',label:"Column (cobble)",studio:[],drawnBy:'drawSupport0'});
