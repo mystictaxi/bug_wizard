@@ -43,7 +43,9 @@ function gFoliage(W0,H0,sp,sd,pal,dens,frames){const rn=gRng(sd),Lx=-.38,Ly=-.62
 // Drawn per pixel with a depth buffer (ground y: larger = nearer you): the trunk a leaning, twisting cylinder flaring at its foot; each root a
 // chain of spheres lying on the ground, arching up here and there. Lit by the moon (high, north-west).
 const GBARK=[[22,22,40],[32,32,55],[44,44,72],[57,57,90],[72,72,108],[90,88,128]];
-function gTreeArt(T){if(T.art)return T.art;const rn=gRng(T.sd),R=T.R*.78,sd=T.sd,W0=16*17,tH=16*16,rD=16*4,H0=tH+rD,cx=W0/2,ay=tH,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,N=W0*H0;
+// trees sharing a look (T.ck: the forest's trees come from a few seeds) bake it once
+const GTREE_C=new Map();function gTreeArt(T){if(T.art)return T.art;if(T.ck){const c=GTREE_C.get(T.ck);if(c)return T.art=c;const a=gTreeArt0(T);GTREE_C.set(T.ck,a);return a}return gTreeArt0(T)}
+function gTreeArt0(T){const rn=gRng(T.sd),R=T.R*.78,sd=T.sd,W0=16*17,tH=16*16,rD=16*4,H0=tH+rD,cx=W0/2,ay=tH,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,N=W0*H0;
   // an old, wind-twisted tree: a trunk wrung like rope (strands spiralling up it, dark cracks between), flaring into gnarled buttress roots,
   // a knot hole, crooked limbs that split again and again down to bare twigs. Bits of moss on what faces up, tufts of grass at the foot and
   // in the crotches. Depth buffer, then coloured.

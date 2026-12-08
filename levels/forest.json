@@ -1,0 +1,19 @@
+{
+  "_notes": [
+    "the forest test: one stretch of old forest under the moon, ringed by a treeline you can't pass",
+    "role forest: the builder fills it with trees, bushes, boulders and a dirt trail (gardenLayout's forest recipe)"
+  ],
+  "W": 84,
+  "H": 74,
+  "start": [42.5, 64.5],
+  "supply": [14.5, 64.5],
+  "regions": [
+    {"id": "forest", "name": "Forest", "kind": "room", "grade": "outer", "role": "forest", "wing": "forest", "rot": 0, "out": 1, "floor": "turf", "rects": [[6, 6, 72, 64]]}
+  ],
+  "ground": [],
+  "doors": [],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {"plat": [], "ledge": [], "up": [], "side": [], "front": [], "mass": [], "banister": [], "wells": [], "drop": 0, "foot": 0}
+}

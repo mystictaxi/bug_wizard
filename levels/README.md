@@ -9,6 +9,7 @@ This is the format the level editor will read and write (`levelIn` in `src/level
 | `level1.json` | Level 1, the castle ground floor (the main game) | `L1MAIN` |
 | `level1-approach.json` | outside the castle up to the great doors (played once) | `L1AP` |
 | `level1-courtyard.json` | the courtyard test: one walled garden | `L1CY` |
+| `forest.json` | the forest test: old trees under the moon, ringed by a treeline (`#forest`) | `L1FO` |
 | `level1-swarm.json` | the swarm test room | `L1SW` |
 | `pub.json` | the pub, the opening scene (`#pub`) | `L1PUB` |
 | `edges.json` | what stands at a floor's edge (wall, later treeline, bank) and how tall, by what it touches; any level | `EDGES` |

@@ -14,11 +14,11 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   pit=new Uint8Array(N);chasms=[];for(const[dx,dy,dw,dh]of L1.drop){const gi=L1R.findIndex(r=>r.kind==='hall'&&r.rects.some(([x,y,w])=>dx<x+w&&x<dx+dw&&y===dy+dh+1));for(let y=dy;y<dy+dh;y++)for(let x=dx;x<dx+dw;x++){const k=x+y*W;pit[k]=1;solid[k]=9;cellOf[k]=Math.max(0,gi)}}
   // the edges: each wall tile takes the first rule in levels/edges.json whose touches it has (an indoor region, an outdoor one, the outside), and from it its piece and height.
   // Then the view rule: walls with nothing but black below them, and the south walls of halls, stay low (you see their top) so they never hide the space behind.
-  wallH=new Float32Array(N);edgeOf=new Uint8Array(N).fill(255);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(solid[k]!==1)continue;let h=0,out=false,tIn=false,tOut=false;
-    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H){out=true;continue}const j=xx+yy*W;if(room[j]>=0){const R=L1R[room[j]];h=Math.max(h,R.H);if(R.out)tOut=true;else tIn=true;if(!cellOf[k])cellOf[k]=room[j]}if(ext[j]&&(!a||!b))out=true}
-    const ei=edgeRule(tIn,tOut,out),E=ei>=0?EDGES.rules[ei]:null;edgeOf[k]=ei>=0?ei:255;const eh=!E?(h||GRADE.chamber):E.height==='outer'?GRADE.outer:E.height==='grade'?(h||GRADE.chamber):+E.height;
+  wallH=new Float32Array(N);edgeOf=new Uint8Array(N).fill(255);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(solid[k]!==1)continue;let h=0,out=false,tIn=false,tOut=false;const wg=new Set();
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H){out=true;continue}const j=xx+yy*W;if(room[j]>=0){const R=L1R[room[j]];h=Math.max(h,R.H);if(R.out)tOut=true;else tIn=true;wg.add(R.wing);if(!cellOf[k])cellOf[k]=room[j]}if(ext[j]&&(!a||!b))out=true}
+    const ei=edgeRule(tIn,tOut,out,wg),E=ei>=0?EDGES.rules[ei]:null;edgeOf[k]=ei>=0?ei:255;const eh=!E?(h||GRADE.chamber):E.height==='outer'?GRADE.outer:E.height==='grade'?(h||GRADE.chamber):+E.height;
     // (looking up past a thin gap too: a wall a couple of rows below a hall would still stand over its floor)
-    let up=-1;for(let q=1;q<=3&&y-q>=0;q++){const j=k-q*W;if(room[j]>=0){up=room[j];break}}const low=(y+1<H&&solid[k+W]===12)||(up>=0&&L1R[up].kind==='hall');wallH[k]=low?.6:eh}
+    let up=-1;for(let q=1;q<=3&&y-q>=0;q++){const j=k-q*W;if(room[j]>=0){up=room[j];break}}const low=(y+1<H&&solid[k+W]===12)||(up>=0&&L1R[up].kind==='hall');wallH[k]=low?.6:eh;if(E&&E.edge==='treeline'){solid[k]=11;wallH[k]=0}/* a treeline is no wall: an invisible blocker, the trunks along it are the forest's own (gardenLayout) */}
   for(let k=0;k<N;k++)if(solid[k]===12)wallH[k]=99;
   balRail=new Uint8Array(N);{const bi=L1R.findIndex(r=>r.id==='balcony');if(bi>=0)for(let k=W;k<N-W;k++){if(solid[k]!==1)continue;let mine=false,other=false;for(const d of[1,-1,W,-W,W+1,W-1,1-W,-1-W]){const j=k+d;if(room[j]===bi)mine=true;else if(room[j]>=0)other=true}if(mine&&!other){wallH[k]=.25;balRail[k]=1}}}
   doors=[];blockers=[];blockOf=new Int16Array(N).fill(-1);
@@ -113,7 +113,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    if(L1.ground&&L1.ground.length){if(!flOv)flOv=new Int16Array(N).fill(-1);for(const[f,x,y,w,h]of L1.ground){const v=2+FLOORK.indexOf(f);if(v<2)continue;for(let yy=Math.max(0,y);yy<Math.min(H,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(W,x+w);xx++)flOv[xx+yy*W]=v}}
    /* nests: three of the four rooms that can hold one, picked now so no column stands in a nest's clearing */
    NESTR=SWR?['arena']:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:Math.max(NEST_CLEAR,Math.min(rw,rh)/2-3)/* furniture goes back to the walls: the floor is the swarm's */})}
-   if(!SWR&&!PUBM)placeSupports(L1R,room,[[SCX,SCY],[L1SX,L1SY]]);
+   if(!SWR&&!PUBM)placeSupports(L1R.filter(r=>r.role!=='forest')/* no columns in a forest */,room,[[SCX,SCY],[L1SX,L1SY]]);
    if(gard)gardenProps();
    // the boss hall's four columns stand in the table lines (laid with the furniture); the middle chandeliers' ropes come down the west pair
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great');for(const[x,y]of GREATCOLS){const n=L1C.length,h=wallH[x+y*W];L1C.push({x,y,s:2,h,st:'fluted',r:gi,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<2;b++)for(let a=0;a<2;a++)colAt[x+a+(y+b)*W]=n}}
