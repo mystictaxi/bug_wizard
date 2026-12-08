@@ -44,7 +44,7 @@ function loadSeed(){try{const v=localStorage.getItem('wx_seed'),j=localStorage.g
 function zigCols(){const sh=k=>Math.ceil(wallH[k]||4)+1,inLine=(k,skip)=>{const x=k%W,y=k/W|0;for(let d=-8;d<=8;d++){const kk=k+d*W;if(!d||kk===skip||y+d<0||y+d>=H||solid[kk]!==7)continue;if(d>0?d<=sh(kk):-d<=sh(k))return true}return false},ok=(nk,from)=>{const x=nk%W,y=nk/W|0;if(x<2||y<2||x>W-3||y>H-3||water[nk]||pit[nk]||lvl[nk]||stair[nk]||furn[nk])return false;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=nk+a+b*W;if(q!==from&&solid[q])return false}return !inLine(nk,from)};
   for(let it=0;it<4;it++){let ch=0;for(let k=0;k<N;k++){if(solid[k]!==7)continue;const y=k/W|0;for(let d=1;d<=sh(k)&&y+d<H;d++){const k2=k+d*W;if(solid[k2]!==7)continue;ch++;const h2=wallH[k2];solid[k2]=0;wallH[k2]=0;for(const dx of[1,-1,2,-2])if(ok(k2+dx,k2)){solid[k2+dx]=7;wallH[k2+dx]=h2;break}}}if(!ch)break}}
 function genMap(){if(!mapSeed)loadSeed();const mr=Math.random;Math.random=seedRng(mapSeed);genTry=0;try{genMap0();zigCols()}finally{Math.random=mr}}
-function genMap0(){daisLift=null;flOv=null;solid=new Uint8Array(N);L1C=[];decor=[];decoOf=null;colAt=null;cellOf=new Uint8Array(N);ftheme=[];
+function genMap0(){daisLift=null;flOv=null;OUTM=null;solid=new Uint8Array(N);L1C=[];decor=[];decoOf=null;colAt=null;cellOf=new Uint8Array(N);ftheme=[];
   // ===== level layout =====
   // the gatehouse can sit anywhere (edge, corner, centre); arenas are 2-room halls; bridges (chasm halls) connect;
   // dead-end connectors become side chambers; the lair is the arena farthest from the gate by path.

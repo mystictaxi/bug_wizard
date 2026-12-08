@@ -39,7 +39,9 @@ window.__step=n=>{for(let i=0;i<n;i++){T+=1000/60;const r=rq.splice(0);for(const
   for(const k of Object.keys(subs)){if(only&&!only.test(k))continue;
     jobs.push([`studio-${k}-90.png`,`#studio&subj=${k}&ang=90&nocrt`,40,[0,270].map(a=>[`studio-${k}-${a}.png`,`STUDIO.ang=${a}`])]);
   }
-  if(!only)for(const [i,h] of ['#l1&nocrt','#nocrt'].entries())jobs.push([`level-${i}.png`,h,120]);
+  if(!only||only.test('level'))for(const [i,h] of [['0','#l1&nocrt'],['1','#nocrt']])jobs.push([`level-${i}.png`,h,120]);
+  // the outdoor levels, started by hand (their hashes open on the title): the courtyard and the approach
+  if(!only||only.test('level'))for(const [n,f] of [['court','CYFORCE'],['approach','APFORCE']])jobs.push([`level-${n}.png`,'#nocrt',30,[[`level-${n}.png`,`window.${f}=1;MODE='flame';start();window.__step(240)`]]]);// 'level' as the regex: only these
   const W=+(process.env.J||4);await Promise.all([...Array(W)].map(async()=>{while(jobs.length)await shot(...jobs.shift())}));
   await b.close();console.log('shot',n,'views into',out);
 })();

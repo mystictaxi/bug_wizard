@@ -19,12 +19,13 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
 
 - `W`, `H`: the map's size in tiles.
 - `start`: where the player starts `[x, y]`; `supply`: where the supply camp stands.
-- `regions`: one entry per room (indoors) or area (outdoors): `{id, name, kind, grade, role, wing, rot, floor, rects}`
+- `regions`: one entry per room (indoors) or area (outdoors): `{id, name, kind, grade, role, wing, rot, out, floor, rects}`
   - `id` a short name used everywhere (messages, the inspect card); `name` what it's called on screen
   - `kind` `room` or `hall`; `grade` the wall height (`chamber`, `bridge`, `arena`, `outer`)
   - `role` what the builder fills it with (`entry`, `arena`, `connector`, `quiet`, `search`, `approach`, ...)
   - `wing` which wing it belongs to (`hub`, `center`, `kitchen`, `household`, `guard`, `chapel`, `rim`, ...)
   - `rot` how far the infestation has rotted it: 0 none to 3 the heart
+  - `out` 1 for outdoors (the moon lights it; walls and void nearest to it count as outside too); left out, indoors. One map can mix both
   - `floor` its floor pattern: `flag`, `run`, `brick`, `dirt`, `plank`, `drain`, `checker`, `tile`, `cobble`, `inlaid`, `nave`, `turf`,
     `path` (`FLOORK`); left out, chambers get flagstones and the rest laid stone. Each pattern picks its own tile variants (cracks, wear), so painting it is enough
   - `rects` the floor, as one or more rectangles (overlapping ones make L-shapes and octagons)

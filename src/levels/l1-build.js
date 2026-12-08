@@ -1,9 +1,10 @@
 function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{genL10()}finally{Math.random=mr}}
 function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
-  L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects,floor],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
-    return{i,id,name,kind,g,role,wing,rot,rects,floor,x:x0,y:y0,w:x1-x0,h:y1-y0,H:GRADE[g]}});
+  L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects,floor,out],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
+    return{i,id,name,kind,g,role,wing,rot,rects,floor,out,x:x0,y:y0,w:x1-x0,h:y1-y0,H:GRADE[g]}});
   const room=new Int16Array(N).fill(-1);
   for(const r of L1R){{const f=r.floor;ftheme.push(f?2+FLOORK.indexOf(f):r.g==='chamber'?0:1)}for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){room[x+y*W]=r.i;cellOf[x+y*W]=r.i}}
+  outMask(room,L1R);
   const inRoom=(r,x,y)=>r.rects.some(([rx,ry,rw,rh])=>x>=rx&&x<rx+rw&&y>=ry&&y<ry+rh);L1R.forEach(r=>r.has=(x,y)=>inRoom(r,x,y));
   // walls hug the floor; everything else is void (black). Exterior void is whatever the map edge reaches.
   const near=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<W&&yy<H&&room[xx+yy*W]>=0)return true}return false};

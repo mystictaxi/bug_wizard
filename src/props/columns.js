@@ -43,13 +43,13 @@ function supLift(f){if(f>=1)return 0;for(let q=1;q<6;q++)if(f<=SUP_LF[q]){const 
 function supFace(nx,ny,dx,dy,dz){const e=dy+1;return .3+.7*Math.max(0,(nx*dx+ny*e)/(Math.sqrt(dx*dx+e*e+dz*dz)||1))}
 // a round shaft: light by the real curved surface (little front bias), so the side toward a light is lit to its edge and the far side turns into shadow
 function supFaceR(nx,ny,dx,dy,dz){const e=dy+.3,d=(nx*dx+ny*e)/(Math.sqrt(dx*dx+e*e+dz*dz)||1);return .08+.92*Math.pow(Math.max(0,(d+.12)/1.12),1.25)}
-function supCells(ch,rs,cw,cs,yB,ox,hw,pw,round,u,sx0,Sy,s,tr,LA,nL,VU,WU,BW){
+function supCells(ch,rs,cw,cs,yB,ox,hw,pw,round,u,sx0,Sy,s,tr,LA,nL,VU,WU,BW){const OUT=outAt(sx0,Sy);/* outdoors: this column's own spot */
   for(let yc=0,cy=0;yc<ch;yc+=rs,cy++){const z=Math.max(0,(yB-(yc+rs/2))/TS);
     for(let xc=0,cx2=0;xc<cw;xc+=cs,cx2++){const lx=xc+cs/2-ox,inShaft=Math.abs(lx)<=hw,sxn=Math.max(-1,Math.min(1,lx/(inShaft?hw:pw/2)));let nx,ny;
       if(round){nx=sxn;ny=Math.sqrt(Math.max(0,1-sxn*sxn))}else if(Math.abs(lx)>(inShaft?hw:pw/2)-u*1.5){nx=Math.sign(lx)*.7;ny=.7}else{nx=0;ny=1}
       const px=sx0+lx/TS,py=round?Sy+s/2+ny*(inShaft?hw:pw/2)/TS:Sy+s,rnd2=round&&inShaft,limb=rnd2?.45+.55*Math.pow(ny,.6):1;
       let keep=1,ar=0,ag=0,ab=0,sp=0;
-      {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.sqrt(dx*dx+dy*dy+dz*dz);let fc=round?supFaceR(nx,ny,dx,dy,dz):supFace(nx,ny,dx,dy,dz);if(CYM&&round)fc=Math.round(Math.min(1,fc*1.15)*4)/4;/* outdoors: crisp stepped bands like the props round it */keep*=1-supLift(d/tr)*fc;if(d<1.6)keep*=1-.8*(1-d/1.6)*fc;const wa=Math.max(0,1-d/(tr*.8))*(CYM&&round?.17:.1)*fc;ar+=255*wa;ag+=170*wa;ab+=90*wa;
+      {const dx=LX-px,dy=LY-py,dz=.9-z,d=Math.sqrt(dx*dx+dy*dy+dz*dz);let fc=round?supFaceR(nx,ny,dx,dy,dz):supFace(nx,ny,dx,dy,dz);if(OUT&&round)fc=Math.round(Math.min(1,fc*1.15)*4)/4;/* outdoors: crisp stepped bands like the props round it */keep*=1-supLift(d/tr)*fc;if(d<1.6)keep*=1-.8*(1-d/1.6)*fc;const wa=Math.max(0,1-d/(tr*.8))*(OUT&&round?.17:.1)*fc;ar+=255*wa;ag+=170*wa;ab+=90*wa;
         if(rnd2){const e=dy+1,l=Math.sqrt(dx*dx+e*e)||1,hx=dx/l,hy=e/l+1,hl=Math.sqrt(hx*hx+hy*hy)||1;sp+=Math.max(0,1-d/tr)*Math.pow(Math.max(0,(nx*hx+ny*hy)/hl),14)}}
       for(let q=0,b=0;q<nL;q++,b+=13){if(LA[b+8]&&(px<LA[b+9]||px>LA[b+10]||py<LA[b+11]||py>LA[b+12]))continue;const dx=LA[b]-px,dy=LA[b+1]-py,dz=.5-z,r=LA[b+2],d2=dx*dx+dy*dy+dz*dz;if(d2>=r*r)continue;const d=Math.sqrt(d2),fc=round?supFaceR(nx,ny,dx,dy,dz):supFace(nx,ny,dx,dy,dz),f=1-d/r,i=LA[b+3];
         keep*=1-i*f*fc;const wa=i*LA[b+7]*f*fc;ar+=LA[b+4]*wa;ag+=LA[b+5]*wa;ab+=LA[b+6]*wa}
