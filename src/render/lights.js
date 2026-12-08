@@ -1,4 +1,4 @@
-function drawLights(a,b,c,d,e){if(!NESA)return drawLights0(a,b,c,d,e);const R=Math.random,T0=t,k=Math.floor(t*6);let sd=(k%100003)*7919+13;t=k/6;Math.random=()=>(sd=(sd*16807)%2147483647)/2147483647;try{drawLights0(a,b,c,d,e)}finally{Math.random=R;t=T0}}
+function drawLights(a,b,c,d,e){if(UNLIT)return;if(!NESA)return drawLights0(a,b,c,d,e);const R=Math.random,T0=t,k=Math.floor(t*6);let sd=(k%100003)*7919+13;t=k/6;Math.random=()=>(sd=(sd*16807)%2147483647)/2147483647;try{drawLights0(a,b,c,d,e)}finally{Math.random=R;t=T0}}
 function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl)=>{if(vis(x,y,Math.min(r+1,12)))Ls.push([x,y,r,i,c,cl])};
   for(let j=j0;j<=j1&&Ls.length<70;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]>0&&(i+j)%2===0)add(i+.5,j+.5-(L1M?l1Lift(i+.5,j+.5):0),1.6,.6,'255,140,50');else if(acid[k]>.35&&(i+j)%2===0)add(i+.5,j+.5,1.2,.28,'240,210,60')}
   const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y-(L1M?l1Lift(jt.x,jt.y):0),2.3+Math.random()*.5,.5+Math.random()*.25,'255,150,60')});

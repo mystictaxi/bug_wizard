@@ -1,6 +1,6 @@
 // INSPECT (I) and LABELS (K): debug tools for naming what's on screen by its piece id, so it can be pointed at in words.
 //   I  inspect: the game pauses and the mouse only points. Hover outlines a thing and names it; click pins a card (id, file,
-//      tile, room, studio link). I or Esc again resumes.
+//      tile, room, studio link). U (while inspecting) turns unlit on/off: no darkness or light effects. I or Esc again resumes.
 //   K  labels (or #labels in the link): every piece on screen gets its id written over it; the game keeps running.
 // Drawn as page elements over the canvas (crisp, outside the CRT pass). Off, they change nothing.
 let INSPECT=0,LABELS=/(^|[#&])labels\b/.test(location.hash),INSPM=null,INSPIN=null;
@@ -57,12 +57,14 @@ function inspFrame(){const on=(INSPECT||LABELS)&&state==='play'&&!SCHEM&&!STUDIO
     if(it){const[a,b,c,d]=it.box;h+=`<div class=ib style="left:${a}px;top:${b}px;width:${c-a}px;height:${d-b}px"></div>`;
       if(INSPIN){const cx=Math.min(Math.max(8,c+8),VW-260),cy=Math.max(8,Math.min(b,VH-140));h+=`<div class=ic style="left:${cx}px;top:${cy}px">${inspCard(it)}</div>`}
       else h+=`<div class=il style="left:${(a+c)/2}px;top:${b}px">${it.id}</div>`}
-    h+=`<div class=hint style="left:8px;top:${VH-30}px">INSPECT · hover to name · click to pin · I or Esc to resume</div>`}
+    h+=`<div class=hint style="left:8px;top:${VH-30}px">INSPECT · hover to name · click to pin · U unlit ${UNLIT?'ON':'off'} · I or Esc to resume</div>`}
   if(h!==INSP.h){INSP.h=h;r.innerHTML=h}}
-function setInspect(on){INSPECT=on?1:0;INSPIN=null;INSPM=null;if(!on)mouse=null}
+function setUnlit(on){if(!!UNLIT===!!on)return;UNLIT=on?1:0;FSPR.clear();FLC.c=null;if(shadeWall.fc)shadeWall.fc.clear()}// lit sprites and floor are cached: drop them
+function setInspect(on){INSPECT=on?1:0;INSPIN=null;INSPM=null;if(!on){mouse=null;setUnlit(0)}}
 addEventListener('keydown',e=>{if(state!=='play'||STUDIO||(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))return;const k=e.key.toLowerCase();
   if(k==='i'){setInspect(!INSPECT);e.stopImmediatePropagation();e.preventDefault()}
   else if(k==='k'){LABELS=!LABELS;e.stopImmediatePropagation();e.preventDefault()}
+  else if(INSPECT&&k==='u'){setUnlit(!UNLIT);e.stopImmediatePropagation();e.preventDefault()}
   else if(INSPECT&&k==='escape'){setInspect(0);e.stopImmediatePropagation();e.preventDefault()}},true);
 // while inspecting, the mouse belongs to the tool: the game never sees it (cards keep their links)
 for(const ev of['pointerdown','pointermove','pointerup','click','contextmenu'])addEventListener(ev,e=>{if(!INSPECT)return;if(e.target&&e.target.closest&&e.target.closest('#insp .ic'))return;

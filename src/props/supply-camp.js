@@ -49,7 +49,7 @@ function supDrawPiece(p,ox,oy){ox=ox??SX;oy=oy??SY;const u=Math.max(1,Math.round
   const wx=ox+p.tx,wy=oy+p.ty,hw=(p.bx[2]-p.bx[0])/32,seen=p.prop&&CART&&CART.state==='ok'&&!p.bust||faceSeen(wx,Math.floor(wy));// the cart carries its own lantern: never blacked out by line of sight
   g.globalCompositeOperation='source-atop';
   for(let y1=y0+hc;y1>y0+.01;){const ya=Math.max(y0,y1-TS/2),z=Math.max(0,(by-(ya+y1)/2)/TS),L=wallLight(wx-hw,wy,z),M=wallLight(wx,wy,z),Rr=wallLight(wx+hw,wy,z);
-    const tn=g.createLinearGradient(x0,0,x0+wc,0),bl=v=>`rgba(60,80,190,${((seen?Math.max(0,1-v[1]*4)*.6:.6)*(p.coldK??1)).toFixed(3)})`;tn.addColorStop(0,bl(L));tn.addColorStop(.5,bl(M));tn.addColorStop(1,bl(Rr));if(!p.prop){g.fillStyle=tn;g.fillRect(x0,ya,wc,y1-ya)}
+    const tn=g.createLinearGradient(x0,0,x0+wc,0),bl=v=>`rgba(60,80,190,${((seen?Math.max(0,1-v[1]*4)*.6:.6)*(p.coldK??1)).toFixed(3)})`;tn.addColorStop(0,bl(L));tn.addColorStop(.5,bl(M));tn.addColorStop(1,bl(Rr));if(!p.prop&&!UNLIT){g.fillStyle=tn;g.fillRect(x0,ya,wc,y1-ya)}
     const gr=g.createLinearGradient(x0,0,x0+wc,0),dk=v=>`rgba(0,1,6,${(seen?(1-v[0])*DK88:.9).toFixed(3)})`;gr.addColorStop(0,dk(L));gr.addColorStop(.5,dk(M));gr.addColorStop(1,dk(Rr));g.fillStyle=gr;g.fillRect(x0,ya,wc,y1-ya);
     if(seen&&(L[1]>.01||M[1]>.01||Rr[1]>.01)){g.globalCompositeOperation='lighter';const g2=g.createLinearGradient(x0,0,x0+wc,0),a=v=>Math.min(p.prop?.16:.42,v[1]*(p.prop?.5:1)).toFixed(3);g2.addColorStop(0,`rgba(255,150,70,${a(L)})`);g2.addColorStop(.5,`rgba(255,150,70,${a(M)})`);g2.addColorStop(1,`rgba(255,150,70,${a(Rr)})`);g.fillStyle=g2;g.fillRect(x0,ya,wc,y1-ya);
       // only where the piece is: clip the warm light back to its pixels

@@ -131,7 +131,7 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
     g.clearRect(0,0,cw,u)}
   // ---- light, the same way the floor and walls get it (drawLights): a dark veil the torch and each light lift by distance (same falloff),
   // then their warm colour added on top (lighter) — but per strip and by facing, so the side toward a light is lit and the far side falls dark
-  {const lights=[],bx0=S.x+(cx-X(S.x))/TS-cw/2/TS-.5,bx1=bx0+cw/TS+1,by0=S.y-1,by1=S.y+s+1;for(const[lx,ly,r,i,c,cl]of lastLs){{const ddx=lx<bx0?bx0-lx:lx>bx1?lx-bx1:0,ddy=ly<by0?by0-ly:ly>by1?ly-by1:0;if(ddx*ddx+ddy*ddy>=r*r)continue}// can't reach the column (exact: those lights add nothing anyway)
+  if(!UNLIT){const lights=[],bx0=S.x+(cx-X(S.x))/TS-cw/2/TS-.5,bx1=bx0+cw/TS+1,by0=S.y-1,by1=S.y+s+1;for(const[lx,ly,r,i,c,cl]of lastLs){{const ddx=lx<bx0?bx0-lx:lx>bx1?lx-bx1:0,ddy=ly<by0?by0-ly:ly>by1?ly-by1:0;if(ddx*ddx+ddy*ddy>=r*r)continue}// can't reach the column (exact: those lights add nothing anyway)
     const p=(c||'0,0,0').split(',');lights.push([lx,ly,r,i,[+p[0],+p[1],+p[2]],cl,c&&c[0]==='2'&&c[4]==='1'?.34:.22])}
    const tr=lastTr||12.5,LF=[0,.18,.38,.6,.8,1],LV=[1,.95,.6,.25,.08,0],lift=f=>{if(f>=1)return 0;for(let q=1;q<6;q++)if(f<=LF[q]){const t2=(f-LF[q-1])/(LF[q]-LF[q-1]);return LV[q-1]+(LV[q]-LV[q-1])*t2}return 0};
    const sx0=S.x+(cx-X(S.x))/TS,hw=w/2,cs=u*2,rs=u*2;if(!draw.supL)draw.supL=document.createElement('canvas');const lt=draw.supL;if(lt.width<oc.width||lt.height<oc.height){lt.width=oc.width;lt.height=oc.height}

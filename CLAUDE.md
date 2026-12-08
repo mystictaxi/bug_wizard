@@ -16,7 +16,7 @@
   (columns, hearths, rubble, the crawler mites, bosses, player) say where in `drawnBy`. Creatures keep the game's own kind names
   (`bug:'slick'`: `m.kind`, studio subject, bestiary save key); don't rename those.
 - **Inspect / labels (debug):** in play, `I` pauses and lets the mouse point: hover names a thing, click pins a card (id, file, tile, room,
-  studio link); `K` (or `#labels`) writes every piece's id over it. The owner may refer to things this way ("`pew` @ 34,12 in chapel").
+  studio link); `U` while inspecting turns unlit on/off (full light: no darkness, flame warmth, cold cast, rim or column shading); `K` (or `#labels`) writes every piece's id over it. The owner may refer to things this way ("`pew` @ 34,12 in chapel").
   Code: `src/debug/inspect.js` (`inspItems` lists what's nameable; a new kind of thing on screen gets a line there).
 - **Refactor check:** a change meant to look and play the same is checked pixel for pixel: `HTML='git show HEAD:index.html' node tools/regress/shoot.js before`,
   `node tools/regress/shoot.js after`, `node tools/regress/compare.js before after` (`diffimg.js` shows where), plus a bot run.
