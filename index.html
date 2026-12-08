@@ -6065,7 +6065,7 @@ let nestFR=0;// mist indoors: the approach's miasma has crept in under the doors
 // courtyard's, drawn row by row in the depth pass; no moon: lit and warmed only by the flames (wallLight)
 const IM_R=45;let inMist=null;
 const imWall=(x,y)=>solid[Math.floor(x)+Math.floor(y)*W]===1,imFits=(cx,cy,w)=>{for(let q=cx-w*.6;q<=cx+w*.6;q+=.5)if(imWall(q,cy)||imWall(q,cy-1))return false;return true};/* never over a wall's face */
-function imBuild(){const M=inMist={src:nests,n:nests.length,w:W,all:[],rows:new Map(),lt:t,fn:-1,puf:inMist&&inMist.puf};if(CYM||!nests.length)return;const rn=Math.random,fl=k=>!solid[k]&&!(lvl&&lvl[k])&&!(stair&&stair[k]);
+function imBuild(){const M=inMist={src:nests,n:nests.length,w:W,all:[],rows:new Map(),lt:t,fn:-1,puf:inMist&&inMist.puf,pufW:inMist&&inMist.pufW};/* keep both puffs: dropping the warm one froze the game on death (drawImage of undefined kills the frame loop) */if(CYM||!nests.length)return;const rn=Math.random,fl=k=>!solid[k]&&!(lvl&&lvl[k])&&!(stair&&stair[k]);
   for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const k=x+y*W;if(!fl(k)||rn()>.04)continue;const cx=x+rn(),cy=y+.3+rn()*.6;if(!imFits(cx,cy,1.3))continue;
     M.all.push({x:cx,y:cy,w:3+rn()*3,we:-1,d:1.2+rn()*1.2,ph:rn()*9,hd:rn()*6.283,sp:.12+rn()*.18,ni:-1,fa:-1,ix:k&3})}
   nests.forEach((n,ni)=>{const r=(L1R||[]).find(r=>r&&r.rects&&r.rects.some(([rx,ry,rw,rh])=>n.tx>=rx&&n.tx<rx+rw&&n.ty>=ry&&n.ty<ry+rh));if(!r)return;
@@ -6082,7 +6082,7 @@ function imStep(){const I=inMist,dt=Math.max(0,Math.min(.1,t-I.lt)),rn=Math.rand
     M.fa=M.fa<0?tg:M.fa+(tg-M.fa)*Math.min(1,dt*(tg<M.fa?.09:.8));/* thins slowly (a burned nest's mist fades out over about half a minute, owner Dec 6), thickens at the old pace */const j=Math.floor(M.y);if(!I.rows.has(j))I.rows.set(j,[]);I.rows.get(j).push(M)}}
 function imDrawRow(j,i0,i1){if(!inMist||inMist.src!==nests||inMist.n!==nests.length||inMist.w!==W)imBuild();if(inMist.fn!==draw.fn){inMist.fn=draw.fn;imStep()}const R=inMist.rows.get(j);if(!R)return;
   /* one look with the approach's mist (design bible: Consistency): the same soft round puffs, dither, strength and flame warmth as gDrawMist; indoors there is no wind (a slow roll) and no moon (wallLight only) */
-  if(!inMist.puf){const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(.45,`rgba(${col},.6)`);g.addColorStop(.75,`rgba(${col},.2)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);return c};inMist.puf=mk(NESA?'36,84,40':'98,118,84');inMist.pufW=mk('255,170,96')}
+  if(!inMist.puf||!inMist.pufW){const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(.45,`rgba(${col},.6)`);g.addColorStop(.75,`rgba(${col},.2)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);return c};inMist.puf=mk(NESA?'36,84,40':'98,118,84');inMist.pufW=mk('255,170,96')}
   const sv=ctx;if(wallMain)ctx=wallMain;
   for(const M of R){if(M.x+M.w<i0-2||M.x-M.w>i1+2||M.fa<.02)continue;const sg=sightClr(P.x,P.y,M.x,M.y)?1:0;M.sv=M.sv==null?sg:M.sv+(sg-M.sv)*.12;if(M.sv<.02)continue;/* only where you can see the floor */
     const A=M.fa,Lt=wallLight(M.x,M.y,.3),lit=(1-(1-Lt[0])*DK88*.75)*M.sv,wm=Lt[1],ph=t*.25+M.ph,n=A>1?7:5,w=M.we,L=[];let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;
