@@ -148,6 +148,26 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 - **Fire:** pixel-art flame sprites, the same style for the flamethrower and anything burning. Smoke is a cool grey (ASH\_SC, the flame's sc), never brown, so it reads on the blue floor and against the brown nests. It leaves from above the flames' tops (burning pieces and the stream's tip), and over a nest it is drawn in front of the heap (Dec 5).
 - **Exterminator:** ragged cloak, mask, the magic sword (Dec 6; was a protective suit, tank and flamethrower); animated like ALttP Link.
 
+**NES look (`nes.html`, Dec 7–8)**
+
+The NES build is a fork of the game; `index.html` is untouched. These rules hold for every piece drawn in it.
+
+- **Palette:** every art pixel is mapped to a colour family and a light step in the palette shader (`RETRO.np`). Fire keeps its own full orange spectrum, and bugs' eyes keep their own green.
+- **Exempt from the palette:** upgrades, top-ups and rainbow bugs keep their own colours (keep-mask, `nesKeep`).
+- **Chandeliers:** off in the NES build (`chandInit` places none). They don't suit the palette.
+- **Black joints:** the lines between stones, bricks and floor slabs, and the cracks in them, stay black whatever the light. Flame light never fills them.
+- **Torchlight edge:** the torch's light breaks up in an ordered dither fixed to the world, stepping down to black. It never ends in a hard edge.
+- **Rim light:** colour `#d06a50`. It fades in and out with the light through a world-fixed dither and never switches on or off. It only shows when the light is near the piece, and only on the side facing the light. This holds for every object, not only columns. Outdoor pieces test the light at floor points round their foot (`o.lvp`).
+- **Columns:** an unlit column stays black. A column with the torch near its foot gets a gentler light ramp, so its flutes and mouldings read, and the lift falls off with distance from the torch, so it never glows (`nesTall`, tall-thing mask). Its rim never floats beside black stone. Half and short supports get the same treatment.
+- **Railings and doors:** a railing is rim-lit as one piece, with no rim at the joints between its tiles. The great doors get a dithered rim on the meeting edge of their leaves.
+- **Player:** the goggles are always black.
+- **Webs:** a strand is drawn solid where it is opaque and dithered only where it is faint, so webs stay easy to see.
+- **Mist:** drawn with a Bayer dither fixed to the world, thinning toward the edge of the torchlight. It fades out in a soft circle about 3.6 tiles across round the player, indoors and outdoors (`mistStir`). It doesn't swirl or move aside.
+- **Furniture outline:** every piece of furniture has a one-pixel black outline against the floor (furniture mask, `FMK`).
+- **Wood:** wooden furniture has its own four-step dark walnut ramp: `#241814`, `#3f2b23`, `#51392d` and `#674b3b`, plus black. It brightens only gently near the torch. Iron and stone pieces stay grey, and rugs are unchanged.
+- **Things on tables:** each object on a table is marked apart in the furniture mask and has its own one-pixel black outline against the wood. Warm objects (bread, mugs, coins, candles) use a gold ramp (`#54331a`, `#8b5625`, `#c48d44`, `#e7c478`). Plates, tankards and other metal use pewter (`#343548`, `#5f6278`, `#8f93a8`, `#c8ccdc`). Green things stay green. All of them still shade down away from the torch.
+- **Floors (`L1FLOOR`):** halls keep their laid stone. The kitchen and its side rooms (pantry, larder, scullery) are checkerboard. The big rooms are cobblestone: entrance hall, great hall, garden lobby, servants' hall, chapel, guardroom and guard post. Smaller rooms keep their own floors.
+
 **Projection (every prop, every builder)**
 
 Link to the Past oblique: the camera faces due north, square on, and ground and height both draw 1:1 (a tile of depth = a tile on screen, a tile of height = a tile up). One knob in code: `TOP_DEPTH = 1`.
