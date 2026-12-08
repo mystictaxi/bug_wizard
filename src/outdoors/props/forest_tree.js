@@ -2,7 +2,7 @@
 // forty trees stays fast. The courtyard keeps its big wrung trees (gTreeArt0: swaying leaf clumps, moss beards, root slices, flame-lit bark).
 // Same bark (GBARK) and leaves (GLEAF_F) as those, lit by the moon high in the north-west. An old trunk about 2.4 m through (2 tiles, 32 art px),
 // round (its foot a circle at real depth), bark furrows running up it with a slow twist, buttress roots flaring out over the footprint the
-// forest marks solid (5 tiles), two broken low boughs with a few ragged leaf clumps, moss on what faces the sky, grime rising from the ground.
+// forest marks solid (5 tiles), no boughs (they got in the way: owner, Dec 8), moss on what faces the sky, grime rising from the ground.
 // The trunk fades out upward like the big trees (their crowns are above the view). No sway, no beards, no flame pass.
 const GTREE_S=new Map();
 function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
@@ -20,12 +20,6 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.
   for(let q=0;q<lob;q++){const a=-.4+q/(lob-1)*(Math.PI+.8)+(rn()-.5)*.35,L=r0*(.9+rn()*.8),ca=Math.cos(a),sa=Math.sin(a);
     for(let s=0;s<L;s+=.5){const f=s/L,rr=r0*.95+s,px=cx+ca*rr,py=ay+sa*rr,h=(1-f)*(1-f)*r0*.75+1,w=(1-f)*5+1.5;
       for(let o=-w;o<=w;o+=.5){const ox=-sa*o,oy=ca*o,nn=o/w;for(let z=0;z<=h;z+=1){const up=z/h,v=Math.max(0,Lx*(-sa*nn)+Lz*(1-Math.abs(nn))*.7+up*.3)*.85+.1;put(px+ox,py+oy-z,py+oy+z*.01,v,1,up>.7&&rn()<.25)}}}}
-  // two broken low boughs, a few leaf clumps hung on them (ragged, lit on top: the same leaves as the big trees, but still)
-  const LVS=[];for(const sd of[-1,1]){const by=ay-24-rn()*14,L=18+rn()*14,lift=8+rn()*10;let ex=cx,ey=by;
-    for(let s=0;s<L;s++){const f=s/L;ex=cx+sd*(r0*.7+s);ey=by-lift*f*f;const rr=Math.max(1.5,4*(1-f));for(let o=-rr;o<=rr;o+=.5){const nn=o/rr;put(ex,ey+o,ay+r0*2+s*.1,Math.max(0,.6-nn*.7)*.9+.1,1,nn<-.5&&rn()<.3)}}
-    const n=2+Math.floor(rn()*2);for(let k=0;k<n;k++)LVS.push([ex+sd*(rn()*6-2),ey+(k?-4-rn()*8:2)+rn()*3,5+rn()*3])}
-  for(const[lx,ly,lr]of LVS){const R=Math.ceil(lr)+1;for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const ex=i/lr,ey=j/(lr*.8),dd=ex*ex+ey*ey+(rn()-.5)*.55;if(dd>1)continue;
-      const ci=Math.max(0,Math.min(6,Math.round(4-ey*2.2+(rn()-.5)*1.6-(dd>.75?1.2:0))));put(lx+i,ly+j,ay+r0*3,ci,2)}}
   // colour: bark by light (stepped, a few specks of wear), moss in the green family, leaves straight from their ramp; grime near the ground
   for(let q=0;q<N;q++){if(!K[q])continue;const y=(q/W0)|0,o=q*4;let col;
     if(K[q]===2)col=GLEAF_F[V[q]|0].match(/\w\w/g).map(h=>parseInt(h,16));
