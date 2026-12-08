@@ -6092,15 +6092,15 @@ function imDrawRow(j,i0,i1){if(!inMist||inMist.src!==nests||inMist.n!==nests.len
   ctx=sv}
 /* the approach's dither (gDrawMist): a bank's soft puffs summed in screen pixels, then each pixel mist at one faint strength or clear by a 4x4 ordered pattern locked to the camera's whole-pixel scroll */
 /* the mist stirs round the player: a soft hole is cleared where he walks and along his wake (it closes again over a second and a half), and the mist he pushes aside curls up as a pair of small eddies either side of his path, turning outward as they drift and thin */
-const MWK={p:[],fn:-1,lx:0,ly:0};
-function mistWake(){if(MWK.fn===draw.fn)return;MWK.fn=draw.fn;const W2=MWK.p,dd=Math.hypot(P.x-MWK.lx,P.y-MWK.ly);if(dd>.22&&dd<3){W2.push({x:P.x,y:P.y,vx:(P.x-MWK.lx)/dd,vy:(P.y-MWK.ly)/dd,t});MWK.lx=P.x;MWK.ly=P.y}else if(dd>=3){MWK.lx=P.x;MWK.ly=P.y}while(W2.length&&(t-W2[0].t>1.6||t<W2[0].t))W2.shift()}
+const MWL=.75;/* how long the wake lasts (s): quick, the mist snaps back */const MWK={p:[],fn:-1,lx:0,ly:0};
+function mistWake(){if(MWK.fn===draw.fn)return;MWK.fn=draw.fn;const W2=MWK.p,dd=Math.hypot(P.x-MWK.lx,P.y-MWK.ly);if(dd>.22&&dd<3){W2.push({x:P.x,y:P.y,vx:(P.x-MWK.lx)/dd,vy:(P.y-MWK.ly)/dd,t});MWK.lx=P.x;MWK.ly=P.y}else if(dd>=3){MWK.lx=P.x;MWK.ly=P.y}while(W2.length&&(t-W2[0].t>MWL||t<W2[0].t))W2.shift()}
 function mistStir(dx,T,sk,ix,iy,cw,ch,L,G){if(state!=='play')return;mistWake();const R0=1.15,pts=[{x:P.x,y:P.y,vx:0,vy:0,t,cur:1},...MWK.p];let am=0,n=0;for(const q of L){am+=q[4];n++}am=n?am/n:0;if(am<.004)return;
   const S=TS*sk,sx=wx=>sk*X(wx)+T.e-ix,sy=wy=>sk*Y(wy)+T.f-iy;if(sx(P.x)<-4*S||sx(P.x)>cw+4*S||sy(P.y)<-4*S||sy(P.y)>ch+4*S)return;
   dx.save();dx.globalAlpha=1;dx.globalCompositeOperation='destination-out';
-  for(const q of pts){const g=t-q.t,f=q.cur?1:Math.max(0,1-g/1.6);if(f<=0)continue;const r=(R0+(q.cur?0:.45*(1-f)))*S,x=sx(q.x),y=sy(q.y-.25);if(x<-r||y<-r||x>cw+r||y>ch+r)continue;const gr=dx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${(.9*Math.pow(f,1.3)).toFixed(3)})`);gr.addColorStop(.55,`rgba(0,0,0,${(.6*Math.pow(f,1.3)).toFixed(3)})`);gr.addColorStop(1,'rgba(0,0,0,0)');dx.fillStyle=gr;dx.fillRect(x-r,y-r,r*2,r*2)}
+  for(const q of pts){const g=t-q.t,f=q.cur?1:Math.max(0,1-g/MWL);if(f<=0)continue;const r=(R0+(q.cur?0:.45*(1-f)))*S,x=sx(q.x),y=sy(q.y-.25);if(x<-r||y<-r||x>cw+r||y>ch+r)continue;const gr=dx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${(.9*Math.pow(f,1.3)).toFixed(3)})`);gr.addColorStop(.55,`rgba(0,0,0,${(.6*Math.pow(f,1.3)).toFixed(3)})`);gr.addColorStop(1,'rgba(0,0,0,0)');dx.fillStyle=gr;dx.fillRect(x-r,y-r,r*2,r*2)}
   dx.globalCompositeOperation='source-over';
-  for(let qi=0;qi<MWK.p.length;qi+=3){const q=MWK.p[qi],g=t-q.t,f=Math.max(0,1-g/1.6);if(f<=0||g<.08)continue;const nx=-q.vy,ny=q.vx,ga=am*.75*Math.sin(Math.PI*Math.min(1,g/1.6));/* a few faint eddies, never a line of them */if(ga<.01)continue;
-    for(const s of[-1,1]){const th=s*(g*2.4+qi*.9),d0=R0*(.9+g*.9),cs=Math.cos(th),sn=Math.sin(th),ox=(nx*s*cs-q.vx*sn*s*.6)*d0,oy=(ny*s*cs-q.vy*sn*s*.6)*d0,rr=(.45+g*.4)*S,x=sx(q.x+ox),y=sy(q.y-.25+oy*.85);if(x<-rr||y<-rr||x>cw+rr||y>ch+rr)continue;dx.globalAlpha=ga;dx.drawImage(G.puf,x-rr,y-rr*.6,rr*2,rr*1.2)}}
+  for(let qi=0;qi<MWK.p.length;qi+=3){const q=MWK.p[qi],g=t-q.t,f=Math.max(0,1-g/MWL);if(f<=0||g<.08)continue;const nx=-q.vy,ny=q.vx,ga=am*.75*Math.sin(Math.PI*Math.min(1,g/MWL));/* a few faint eddies, never a line of them */if(ga<.01)continue;
+    for(const s of[-1,1]){const th=s*(g*5.5+qi*.9),d0=R0*(.9+g*1.9),cs=Math.cos(th),sn=Math.sin(th),ox=(nx*s*cs-q.vx*sn*s*.6)*d0,oy=(ny*s*cs-q.vy*sn*s*.6)*d0,rr=(.45+g*.85)*S,x=sx(q.x+ox),y=sy(q.y-.25+oy*.85);if(x<-rr||y<-rr||x>cw+rr||y>ch+rr)continue;dx.globalAlpha=ga;dx.drawImage(G.puf,x-rr,y-rr*.6,rr*2,rr*1.2)}}
   dx.restore()}
 function mistDither(G,L,bx0,by0,bx1,by1,wm,M){const T=ctx.getTransform(),sk=T.a,cx=Math.round(camX*TS*sk),cy=Math.round(camY*TS*sk);
   /* indoors a bank keeps its dithered pixels for 3 frames, placed by the world-locked pixel so the pattern holds still as the camera scrolls (perf) */
