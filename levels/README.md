@@ -29,7 +29,7 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
   - `rot` how far the infestation has rotted it: 0 none to 3 the heart
   - `out` 1 for outdoors (the moon lights it; walls and void nearest to it count as outside too); left out, indoors. One map can mix both
   - `floor` its floor pattern: `flag`, `run`, `brick`, `dirt`, `plank`, `drain`, `checker`, `tile`, `cobble`, `inlaid`, `nave`, `turf`,
-    `path` (`FLOORK`); left out, chambers get flagstones and the rest laid stone. Each pattern picks its own tile variants (cracks, wear), so painting it is enough
+    `path`, and the forest's `litter` (fallen leaves), `mud`, `water` (shallow) (`FLOORK`); the forest's grounds meet others raggedly, never on a tile's straight edge; left out, chambers get flagstones and the rest laid stone. Each pattern picks its own tile variants (cracks, wear), so painting it is enough
   - `rects` the floor, as one or more rectangles (overlapping ones make L-shapes and octagons)
 - `ground`: floor painted over the regions, `[floor, x, y, w, h]`, applied in order (the last on top): a path across a lawn, a checker patch in a hall
 - `doors`: `[x, y, width, horizontal, state, message]`. `horizontal` is 1 for a door in a north/south wall. `state`: `open`, `arch`,

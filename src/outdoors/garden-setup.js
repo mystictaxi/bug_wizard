@@ -51,7 +51,15 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       ok=(x,y)=>!occ[x+y*W]&&!G.path[x+y*W]&&!G.path[x+(y+1)*W];
     for(const[x0,y0,dx,dy,n]of[[rx+2,ry+1,1,0,rw-4],[rx+2,ry+rh-2,1,0,rw-4],[rx+1,ry+3,0,1,rh-6],[rx+rw-2,ry+3,0,1,rh-6]])for(let s=0;s<n;s+=4+Math.floor(rn()*3)){const x=x0+dx*s+(dy?Math.floor(rn()*2):0),y=y0+dy*s+(dx?(y0>ry+2?-Math.floor(rn()*2):Math.floor(rn()*2)):0);if(ok(x,y))tree(x,y)}
     G.bushes=[];for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const e=Math.min(x-rx,y-ry,rx+rw-1-x,ry+rh-1-y);if(e>1||occ[k]||solid[k]||G.path[k])continue;if(rn()<.55){solid[k]=11;G.grass[k]=0;G.bushes.push({x,y,w:1,sd:(rn()*1e9)>>>0})}}
-    for(let q=0,tr=0;q<Math.round(rw*rh/170)&&tr<3000;tr++){const x=rx+5+Math.floor(rn()*(rw-10)),y=ry+5+Math.floor(rn()*(rh-10));if(!free(x-1,y-1,3,3,1,true)||!free(x-3,y-2,7,6,0,false))continue;tree(x,y);q++}}
+    for(let q=0,tr=0;q<Math.round(rw*rh/170)&&tr<3000;tr++){const x=rx+5+Math.floor(rn()*(rw-10)),y=ry+5+Math.floor(rn()*(rh-10));if(!free(x-1,y-1,3,3,1,true)||!free(x-3,y-2,7,6,0,false))continue;tree(x,y);q++}
+    // the ground: leaf litter drifted round every trunk (ragged, thinning out), mud where the trail dips, a couple of still pools with muddy rims.
+    // Painted ground in the level file goes over all of this (genL10)
+    const FIK=f=>2+FLOORK.indexOf(f),blob=(bx,by,r,f,sd,only)=>{for(let y=Math.floor(by-r-1);y<=by+r+1;y++)for(let x=Math.floor(bx-r-1);x<=bx+r+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(only&&!only(k))continue;
+      const d=Math.hypot(x+.5-bx,(y+.5-by)*1.15)/r+(gVN((x+.5)*.7,(y+.5)*.7,sd)-.5)*.7;if(d<1){flOv[k]=FIK(f);if(!solid[k]||f!=='litter')G.grass[k]=0}}};
+    for(const T of G.trees)blob(T.x+.5,T.y+1,2.6+rn()*1.4,'litter',T.sd&1023,k=>!G.path[k]);
+    for(let q=0,tr=0;q<4&&tr<400;tr++){const k=Math.floor(rn()*N);if(G.path[k]!==1)continue;blob(k%W+.5,(k/W|0)+.5,1.4+rn()*1.2,'mud',q*97+5);q++}
+    G.pools=[];for(let q=0,tr=0;q<2&&tr<600;tr++){const r=1.8+rn()*1.4,x=rx+8+rn()*(rw-16),y=ry+8+rn()*(rh-16),ix=Math.floor(x),iy=Math.floor(y);if(!free(ix-3,iy-3,7,6,0,true))continue;
+      blob(x,y,r+1.3,'mud',q*31+11,k=>!solid[k]);blob(x,y,r,'water',q*31+12,k=>!solid[k]);mark(ix-3,iy-3,7,6,0);G.pools.push({x,y,r});q++}}
   // a couple of old trees, off the paths, with room for their crowns
   const quads=APM||G.forest?[]/* no trees on the approach (owner, Dec 6); the forest placed its own */:[[.18,.3],[.82,.7],[.8,.25],[.22,.74],[.36,.18]],tj=APM?2.5:6;/* outside: they crowd in on the path, between the columns */for(const[fx,fy]of quads)for(let tr=0;tr<80;tr++){const x=Math.floor(rx+rw*fx+(rn()-.5)*tj),y=Math.floor(ry+rh*fy+(rn()-.5)*tj);if(!free(x-1,y-1,3,3,1,true)||!free(x-3,y-2,7,6,0,false))continue;
     for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<=5){const k=x+a+(y+b)*W;solid[k]=11;G.grass[k]=0}/* the trunk's foot, flutes and all */mark(x-4,y-3,9,8,0);G.trees.push({x,y,R:20+rn()*6,sd:(rn()*1e9)>>>0});break}
