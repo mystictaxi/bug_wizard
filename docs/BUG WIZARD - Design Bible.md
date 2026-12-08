@@ -150,7 +150,7 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 
 **NES look (`nes.html`, Dec 7–8)**
 
-The NES build is a fork of the game; `index.html` is untouched. These rules hold for every piece drawn in it.
+The NES look is the game's default look (Dec 8): `index.html` opens in it (NES with CRT), and the look button still cycles CRT, NES with CRT, NES and normal. These rules hold for every piece drawn in it.
 
 - **Palette:** every art pixel is mapped to a colour family and a light step in the palette shader (`RETRO.np`). Fire keeps its own full orange spectrum, and bugs' eyes keep their own green.
 - **Exempt from the palette:** upgrades, top-ups and rainbow bugs keep their own colours (keep-mask, `nesKeep`).
