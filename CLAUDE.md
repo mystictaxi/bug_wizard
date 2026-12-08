@@ -7,7 +7,7 @@
 - **Finding things:** look the name up in `MAP.md` (every file and what it declares), then open that file. Files share one scope,
   so order in `src/files.txt` matters for `const`/`let`; a new file goes in the list next to what it uses.
 - **Levels are data:** each layout (rooms, doors, stairs, start) is a JSON file in `levels/` (`levels/README.md` has the format);
-  the build puts it in where the code says `/*@JSON levels/<file>@*/`. Change a level by editing its JSON, not the code. Keep notes in `_notes`.
+  the build puts it in where the code says `/*@JSON levels/<file>@*/`. Change a level by editing its JSON, not the code. Keep notes in `_notes`. Regions carry their floor and `out` (outdoors); walls come from `levels/edges.json`.
 - **Pieces:** every placeable thing is a piece with one id, used everywhere (file name, studio subject, design bible): `PIECES` in
   `src/pieces.js`, listed in `MAP.md`. Furniture lives in `src/props/furniture/<id>.js` as `piece('<id>',{kind,ft,label,studio,art})`;
   a new furniture type = an `FT` entry, one such file (added to `src/files.txt`) and a studio subject named after the id.

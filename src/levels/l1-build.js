@@ -12,12 +12,13 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    while(st.length){const k=st.pop();if(ext[k])continue;const x=k%W,y=(k/W)|0;if(room[k]>=0||near(x,y))continue;ext[k]=1;if(x>0)st.push(k-1);if(x<W-1)st.push(k+1);if(y>0)st.push(k-W);if(y<H-1)st.push(k+W)}}
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;solid[k]=room[k]>=0?0:near(x,y)?1:12}
   pit=new Uint8Array(N);chasms=[];for(const[dx,dy,dw,dh]of L1.drop){const gi=L1R.findIndex(r=>r.kind==='hall'&&r.rects.some(([x,y,w])=>dx<x+w&&x<dx+dw&&y===dy+dh+1));for(let y=dy;y<dy+dh;y++)for(let x=dx;x<dx+dw;x++){const k=x+y*W;pit[k]=1;solid[k]=9;cellOf[k]=Math.max(0,gi)}}
-  // wall heights: the tallest room a wall touches; walls facing the outside are the tall outer grade.
-  // Walls with nothing but black below them, and the south walls of halls, stay low (you see their top) so they never hide the space behind.
-  wallH=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(solid[k]!==1)continue;let h=0,out=false;
-    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H){out=true;continue}const j=xx+yy*W;if(room[j]>=0){h=Math.max(h,L1R[room[j]].H);if(!cellOf[k])cellOf[k]=room[j]}if(ext[j]&&(!a||!b))out=true}
+  // the edges: each wall tile takes the first rule in levels/edges.json whose touches it has (an indoor region, an outdoor one, the outside), and from it its piece and height.
+  // Then the view rule: walls with nothing but black below them, and the south walls of halls, stay low (you see their top) so they never hide the space behind.
+  wallH=new Float32Array(N);edgeOf=new Uint8Array(N).fill(255);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(solid[k]!==1)continue;let h=0,out=false,tIn=false,tOut=false;
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H){out=true;continue}const j=xx+yy*W;if(room[j]>=0){const R=L1R[room[j]];h=Math.max(h,R.H);if(R.out)tOut=true;else tIn=true;if(!cellOf[k])cellOf[k]=room[j]}if(ext[j]&&(!a||!b))out=true}
+    const ei=edgeRule(tIn,tOut,out),E=ei>=0?EDGES.rules[ei]:null;edgeOf[k]=ei>=0?ei:255;const eh=!E?(h||GRADE.chamber):E.height==='outer'?GRADE.outer:E.height==='grade'?(h||GRADE.chamber):+E.height;
     // (looking up past a thin gap too: a wall a couple of rows below a hall would still stand over its floor)
-    let up=-1;for(let q=1;q<=3&&y-q>=0;q++){const j=k-q*W;if(room[j]>=0){up=room[j];break}}const low=(y+1<H&&solid[k+W]===12)||(up>=0&&L1R[up].kind==='hall');wallH[k]=low?.6:out?GRADE.outer:(h||GRADE.chamber)}
+    let up=-1;for(let q=1;q<=3&&y-q>=0;q++){const j=k-q*W;if(room[j]>=0){up=room[j];break}}const low=(y+1<H&&solid[k+W]===12)||(up>=0&&L1R[up].kind==='hall');wallH[k]=low?.6:eh}
   for(let k=0;k<N;k++)if(solid[k]===12)wallH[k]=99;
   balRail=new Uint8Array(N);{const bi=L1R.findIndex(r=>r.id==='balcony');if(bi>=0)for(let k=W;k<N-W;k++){if(solid[k]!==1)continue;let mine=false,other=false;for(const d of[1,-1,W,-W,W+1,W-1,1-W,-1-W]){const j=k+d;if(room[j]===bi)mine=true;else if(room[j]>=0)other=true}if(mine&&!other){wallH[k]=.25;balRail[k]=1}}}
   doors=[];blockers=[];blockOf=new Int16Array(N).fill(-1);

@@ -12,9 +12,9 @@ files=[l.strip() for l in open('src/files.txt') if l.strip() and not l.startswit
 def inc(m):
     p=m.group(1);t=open(p).read()
     return t.replace('DBG.env()','window.__ENV()') if p=='bot/bot.js' else t
-def lvl(m):# /*@JSON levels/x.json@*/ -> the file's data, compact, without its _notes (keys starting with _)
-    v=json.load(open(m.group(1)))
-    if isinstance(v,dict):v={k:x for k,x in v.items() if not k.startswith('_')}
+def lvl(m):# /*@JSON levels/x.json@*/ -> the file's data, compact, without its _notes (keys starting with _, at any depth)
+    def strip(v):return {k:strip(x) for k,x in v.items() if not k.startswith('_')} if isinstance(v,dict) else [strip(x) for x in v] if isinstance(v,list) else v
+    v=strip(json.load(open(m.group(1))))
     return json.dumps(v,separators=(',',':'),ensure_ascii=False)
 parts=[re.sub(r'/\*@JSON (\S+)@\*/',lvl,re.sub(r'/\*@INCLUDE (\S+)@\*/',inc,open('src/'+f).read())) for f in files]
 # src/data/piece-files.js (generated): which file each piece is registered in, for the inspect card
@@ -40,7 +40,7 @@ prow=[]
 for f,t in zip(files,parts):
     for m in re.finditer(r"^piece\('(\w+)',\{(.*)$",t,re.M):
         o=m.group(2);g=lambda k,d='':(re.search(k+r":('[^']*'|\"[^\"]*\"|\[[^\]]*\])",o) or [0,d])[1]
-        kind=g('kind').strip("'");key=g('ft') or g('decor') or g('door') or g('style') or g('bug')
+        kind=g('kind').strip("'");key=g('ft') or g('decor') or g('door') or g('style') or g('bug') or g('edge')
         st=', '.join(f'`{x.strip()[1:-1]}`' for x in g('studio','[]')[1:-1].split(',') if x.strip())
         prow.append(f'| `{m.group(1)}` | {kind}{" "+key.replace(chr(39),"").replace(chr(34),"") if key else ""} | {g("label")[1:-1]} | `{f}` | {st or "—"} |')
 if prow:rows[2:2]=['## Pieces\n','Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#studio&subj=<subject>`.\n',

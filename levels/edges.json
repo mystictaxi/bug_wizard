@@ -1,0 +1,16 @@
+{
+  "_notes": [
+    "EDGES: what stands where a region's floor meets something else. Every tile next to a region's floor is an edge tile;",
+    "the builder looks at what it touches and takes the first rule whose touches are all there.",
+    "touches: 'in' an indoor region, 'out' an outdoor region, 'ext' the outside of the map (the black past the outermost walls, or the map's edge).",
+    "edge: the piece standing there (its id in PIECES). height: 'grade' the tallest region it touches (GRADE), 'outer' the tall outer grade, or tiles.",
+    "After the rules, two view rules keep the 3/4 view readable (in the builder): a wall with only black south of it, or a hall's south wall, stays low;",
+    "a wall round the balcony is a low rail.",
+    "A new kind of ground (forest) adds its rules here: forest|ext -> treeline."
+  ],
+  "rules": [
+    {"touches": ["ext"], "edge": "castle_wall", "height": "outer"},
+    {"touches": ["in"], "edge": "castle_wall", "height": "grade"},
+    {"touches": ["out"], "edge": "castle_wall", "height": "grade"}
+  ]
+}

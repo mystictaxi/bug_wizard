@@ -11,6 +11,7 @@ This is the format the level editor will read and write (`levelIn` in `src/level
 | `level1-courtyard.json` | the courtyard test: one walled garden | `L1CY` |
 | `level1-swarm.json` | the swarm test room | `L1SW` |
 | `pub.json` | the pub, the opening scene (`#pub`) | `L1PUB` |
+| `edges.json` | what stands at a floor's edge (wall, later treeline, bank) and how tall, by what it touches; any level | `EDGES` |
 | `layout-rules.json` | hall lengths and wall dressing for every builder (design bible: Level layout rules) | `LAYOUT` |
 
 ## A level file
@@ -38,6 +39,8 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
 - `drop`: drops to a floor far below (none today).
 - `grow`, `edge` (level 1): how nest-room candidates grow for the swarm: `[id, wider, taller]`, or `[id, side, tiles]` for a wall moved out.
 - `bar`, `frontH` (approach): an invisible fence keeping you to the middle, and the height of the castle's front wall.
+
+Walls aren't listed either: every tile next to a region's floor is an edge, and `edges.json` says what stands there.
 
 Furniture, decorations, columns and nests aren't listed: the builder lays them out by the room's `role` and the design bible's rules
 (`placeSupports`, `placeDecor`, `layRunners`). Moving a room or a door is enough; they follow.

@@ -105,6 +105,7 @@ props/doors/door_barred.js
 props/doors/door_gate.js
 props/doors/door_sealed.js
 props/doors/door_spores.js
+props/edges/castle_wall.js
 world/water.js
 props/hearths.js
 render/wall-layer.js
