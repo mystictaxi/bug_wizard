@@ -1,0 +1,31 @@
+{
+  "_notes": [
+    "the pub (the opening scene, #pub)"
+  ],
+  "W": 34,
+  "H": 30,
+  "start": [18.5,13.5],
+  "supply": [29.5,15.5],
+  "rooms": [
+    ["pub","The pub","room","chamber","quiet","household",0,[[6,8,20,12]]],
+    ["out","Outside","room","chamber","quiet","rim",0,[[27,13,4,4]]]
+  ],
+  "doors": [
+    [26,14,2,0,"open"]
+  ],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {
+    "plat": [],
+    "ledge": [],
+    "up": [],
+    "side": [],
+    "front": [],
+    "mass": [],
+    "banister": [],
+    "wells": [],
+    "drop": 0,
+    "foot": 0
+  }
+}

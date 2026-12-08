@@ -941,7 +941,7 @@ const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let balRail=null,swins=[],swi
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
 // ---- level layout rules (every builder): hall lengths and wall dressing. See the design bible's "Level layout rules".
-const LAYOUT={HALL_MIN:10,HALL_MAX:30,DECO_MIN:10,DECO_MAX:12,DECO_RUN:6};
+const LAYOUT={"HALL_MIN":10,"HALL_MAX":30,"DECO_MIN":10,"DECO_MAX":12,"DECO_RUN":6};
 // a hall's length: the longest walk (in tiles) between two of its doorways, through its own floor. Arches over a drop don't count as doorways.
 function hallLen(L,ri){const r=L.rooms[ri],rs=r[7],inH=(x,y)=>rs.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h),ends=[];
   for(const[x,y,w,hz,st]of L.doors){if(st==='arch')continue;const t=[];for(let q=0;q<w;q++){const dx=hz?x+q:x,dy=hz?y:y+q;for(const[ax,ay]of hz?[[dx,dy-1],[dx,dy+1]]:[[dx-1,dy],[dx+1,dy]])if(inH(ax,ay))t.push([ax,ay])}if(t.length)ends.push(t)}
@@ -1016,93 +1016,23 @@ function tryStretch(L,hi,ax,c,s,k){// ax 0: cut is the vertical line x=c, 1: hor
     for(const key of['start','supply']){const[x,y]=map(Math.floor(L[key][0]),Math.floor(L[key][1]));L[key]=[x+L[key][0]%1,y+L[key][1]%1]}
     for(const o of mv)mr(o.r);for(const o of el)grow(o.r)};
   return{moved,map,apply}}
-const L1MAIN={
- W:152,H:150,start:[82.5,138.3],supply:[66.5,136.5],
- // the nest-room candidates grow for the swarm: [id, wider, taller] by a stretch; [id, side, tiles] a wall moved out into empty ground
- grow:[['guard',10,10],['nave',0,10],['kitchen',10,12]],edge:[['servants','N',14],['servants','W',3]],
- // id, name, kind (hall|room), wall grade, role (for the fill later), wing, rot ring (0 none .. 3 heart), rects [x,y,w,h]
- rooms:[
-  // the set piece, mirrored about x=82: entrance hall, its two halls and tower rooms; the great hall behind; the garden lobby and vestibule on the same axis
-  ["hub","Entrance hall",'room','arena','entry','hub',0,[[57, 120, 51, 21], [57, 104, 13, 16], [95, 104, 13, 16]]],
-  ["great","Great hall",'room','arena','arena','center',3,[[71, 74, 23, 45]]],
-  ["hallW","West hall",'hall','chamber','connector','hub',0,[[44, 128, 12, 4]]],
-  ["hallE","East hall",'hall','chamber','connector','hub',0,[[109, 128, 12, 4]]],
-  // octagonal tower rooms: they hide the working castle; each opens only onto its two halls
-  ["towerW","West tower",'room','bridge','quiet','hub',0,[[35, 125, 6, 10], [34, 126, 8, 8], [33, 127, 10, 6]]],
-  ["towerE","East tower",'room','bridge','quiet','hub',0,[[124, 125, 6, 10], [123, 126, 8, 8], [122, 127, 10, 6]]],
-  ["vest","Vestibule",'hall','chamber','approach','center',3,[[80, 62, 5, 11]]],
-  ["lobby","Garden lobby",'room','arena','approach','center',2,[[66, 45, 33, 16]]],
-  ["galW","West gallery",'hall','bridge','connector','rim',2,[[36, 56, 29, 5]]],
-  ["galE","East gallery",'hall','bridge','connector','rim',2,[[100, 56, 29, 5]]],
-  // west: the service side. One spine (household hall, servants' stair, service hall) behind the west tower
-  ["hhall","Household hall",'hall','chamber','connector','household',2,[[36, 62, 4, 27]]],
-  ["sstair","Servants' stair",'room','chamber','quiet','household',2,[[32, 90, 12, 8]]],
-  ["serv","Service hall",'hall','chamber','connector','kitchen',1,[[36, 99, 4, 25]]],
-  ["passage","Service passage",'hall','chamber','approach','kitchen',2,[[41, 99, 29, 4]]],
-  ["servants","Servants' hall",'room','bridge','search','household',2,[[5, 57, 30, 21]]],
-  ["laundry","Laundry",'room','chamber','quiet','household',2,[[21, 80, 14, 8]]],
-  ["stores","Storerooms",'room','chamber','search','household',2,[[41, 66, 12, 14]]],
-  ["kitchen","Kitchen",'room','bridge','search','kitchen',1,[[11, 99, 24, 22]]],
-  ["pantry","Pantry",'room','chamber','search','kitchen',1,[[9, 89, 10, 9]]],
-  ["larder","Larder",'room','chamber','search','kitchen',1,[[3, 105, 7, 11]]],
-  ["scullery","Scullery",'room','chamber','quiet','kitchen',1,[[18, 122, 11, 9]]],
-  // east: the guard side behind the east tower, and the chapel at the end of the east gallery
-  ["ghall","Guard hall",'hall','chamber','connector','guard',1,[[125, 95, 4, 29]]],
-  ["armory","Armory",'room','chamber','search','guard',1,[[111, 104, 13, 12]]],
-  ["guard","Guardroom",'room','bridge','search','guard',1,[[130, 96, 28, 22]]],
-  ["barracks","Barracks",'room','chamber','search','guard',1,[[159, 98, 11, 18]]],
-  ["captain","Captain's room",'room','chamber','payoff','guard',1,[[142, 119, 12, 10]]],
-  ["post","Guard post",'room','chamber','quiet','guard',1,[[122, 81, 10, 13]]],
-  ["lpass","Chapel passage",'hall','chamber','connector','chapel',2,[[133, 84, 11, 4], [140, 71, 4, 13]]],
-  ["balcony","Balcony",'room','chamber','quiet','guard',1,[[145, 82, 12, 8]]],
-  ["nave","Chapel",'room','arena','search','chapel',2,[[130, 47, 46, 23], [176, 50, 3, 17], [179, 52, 3, 13], [182, 55, 2, 7]]],
-  // the chapel's sacristy, off the nave's north wall by the choir: the chapel wing's cocoon room
-  ["sacr","Sacristy",'room','chamber','quiet','chapel',3,[[157, 37, 9, 9]]]],
- // x, y, width, horizontal?, state ('spores' = an archway up the grand stairs, choked shut), message override
- doors:[[79,119,7,1,'barricade'],[79,141,7,1,'front'],
-  [56,128,4,0,'open'],[43,128,4,0,'open'],[108,128,4,0,'open'],[121,128,4,0,'open'],
-  [36,124,4,1,'open'],[125,124,4,1,'open'],
-  [80,73,5,1,'open'],[80,61,5,1,'open'],[80,44,5,1,'barred',"The garden doors. Braced from the far side."],
-  [65,56,5,0,'open'],[99,56,5,0,'open'],[36,61,4,1,'open'],[129,56,5,0,'open'],
-  [36,89,4,1,'open'],[36,98,4,1,'open'],[35,64,4,0,'open'],[35,82,4,0,'open'],[40,70,4,0,'open'],[12,56,4,1,'barricade',"Barricaded with furniture. Solid."],
-  [35,109,4,0,'open'],[12,98,3,1,'open'],[10,109,4,0,'open'],[21,121,3,1,'open'],[10,100,3,0,'barred',"The kitchen's courtyard door. Braced from outside."],
-  [40,99,4,0,'open'],[70,99,4,0,'open'],
-  [124,108,4,0,'open'],[129,104,4,0,'open'],[158,105,4,0,'open'],[146,118,4,1,'open'],[125,94,4,1,'open'],[132,84,4,0,'open'],[140,70,4,1,'open'],[144,84,4,0,'open'],[184,57,3,0,'sealed'],[160,46,3,1,'open']],
- // grand stairs, one each side of the great hall's doors: a south-facing flight up to a landing, then a flight turning outward to a corner landing under the archway
- grand:{plat:[[65,104,5,7],[95,104,5,7]],ledge:[],up:[[65,111,5,9],[95,111,5,9]],
-   // the upper flight climbs west (left) or east (right) right under the hall's north wall, on into the dark; stone banisters a tile thick
-   side:[[57,104,8,4,1],[100,104,8,4,2]],front:[[57,108,8,1],[100,108,8,1]],mass:[[57,109,7,6],[101,109,7,6]],drop:6,banister:[[64,109,1,11],[100,109,1,11]],foot:119.9,
-   wells:[[57,104,8,4,61,-1],[100,104,8,4,104,1]]},
- // other stairs: x, y, w, h, direction, state (the crypt stair in the chapel's apse; the servants' stair up, choked with spores)
- stairs:[[178,57,3,3,'down','sealed'],[32,91,2,3,'up','spores']],
- // drops to the courtyard far below (none now: the galleries have glass windows)
- drop:[],
- // furniture piled against a door: door x, door y, rows of [x,y,len]
- piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[12,56,[[10,57,8],[11,58,6]]]]};
+const L1MAIN={"W":152,"H":150,"start":[82.5,138.3],"supply":[66.5,136.5],"grow":[["guard",10,10],["nave",0,10],["kitchen",10,12]],"edge":[["servants","N",14],["servants","W",3]],"rooms":[["hub","Entrance hall","room","arena","entry","hub",0,[[57,120,51,21],[57,104,13,16],[95,104,13,16]]],["great","Great hall","room","arena","arena","center",3,[[71,74,23,45]]],["hallW","West hall","hall","chamber","connector","hub",0,[[44,128,12,4]]],["hallE","East hall","hall","chamber","connector","hub",0,[[109,128,12,4]]],["towerW","West tower","room","bridge","quiet","hub",0,[[35,125,6,10],[34,126,8,8],[33,127,10,6]]],["towerE","East tower","room","bridge","quiet","hub",0,[[124,125,6,10],[123,126,8,8],[122,127,10,6]]],["vest","Vestibule","hall","chamber","approach","center",3,[[80,62,5,11]]],["lobby","Garden lobby","room","arena","approach","center",2,[[66,45,33,16]]],["galW","West gallery","hall","bridge","connector","rim",2,[[36,56,29,5]]],["galE","East gallery","hall","bridge","connector","rim",2,[[100,56,29,5]]],["hhall","Household hall","hall","chamber","connector","household",2,[[36,62,4,27]]],["sstair","Servants' stair","room","chamber","quiet","household",2,[[32,90,12,8]]],["serv","Service hall","hall","chamber","connector","kitchen",1,[[36,99,4,25]]],["passage","Service passage","hall","chamber","approach","kitchen",2,[[41,99,29,4]]],["servants","Servants' hall","room","bridge","search","household",2,[[5,57,30,21]]],["laundry","Laundry","room","chamber","quiet","household",2,[[21,80,14,8]]],["stores","Storerooms","room","chamber","search","household",2,[[41,66,12,14]]],["kitchen","Kitchen","room","bridge","search","kitchen",1,[[11,99,24,22]]],["pantry","Pantry","room","chamber","search","kitchen",1,[[9,89,10,9]]],["larder","Larder","room","chamber","search","kitchen",1,[[3,105,7,11]]],["scullery","Scullery","room","chamber","quiet","kitchen",1,[[18,122,11,9]]],["ghall","Guard hall","hall","chamber","connector","guard",1,[[125,95,4,29]]],["armory","Armory","room","chamber","search","guard",1,[[111,104,13,12]]],["guard","Guardroom","room","bridge","search","guard",1,[[130,96,28,22]]],["barracks","Barracks","room","chamber","search","guard",1,[[159,98,11,18]]],["captain","Captain's room","room","chamber","payoff","guard",1,[[142,119,12,10]]],["post","Guard post","room","chamber","quiet","guard",1,[[122,81,10,13]]],["lpass","Chapel passage","hall","chamber","connector","chapel",2,[[133,84,11,4],[140,71,4,13]]],["balcony","Balcony","room","chamber","quiet","guard",1,[[145,82,12,8]]],["nave","Chapel","room","arena","search","chapel",2,[[130,47,46,23],[176,50,3,17],[179,52,3,13],[182,55,2,7]]],["sacr","Sacristy","room","chamber","quiet","chapel",3,[[157,37,9,9]]]],"doors":[[79,119,7,1,"barricade"],[79,141,7,1,"front"],[56,128,4,0,"open"],[43,128,4,0,"open"],[108,128,4,0,"open"],[121,128,4,0,"open"],[36,124,4,1,"open"],[125,124,4,1,"open"],[80,73,5,1,"open"],[80,61,5,1,"open"],[80,44,5,1,"barred","The garden doors. Braced from the far side."],[65,56,5,0,"open"],[99,56,5,0,"open"],[36,61,4,1,"open"],[129,56,5,0,"open"],[36,89,4,1,"open"],[36,98,4,1,"open"],[35,64,4,0,"open"],[35,82,4,0,"open"],[40,70,4,0,"open"],[12,56,4,1,"barricade","Barricaded with furniture. Solid."],[35,109,4,0,"open"],[12,98,3,1,"open"],[10,109,4,0,"open"],[21,121,3,1,"open"],[10,100,3,0,"barred","The kitchen's courtyard door. Braced from outside."],[40,99,4,0,"open"],[70,99,4,0,"open"],[124,108,4,0,"open"],[129,104,4,0,"open"],[158,105,4,0,"open"],[146,118,4,1,"open"],[125,94,4,1,"open"],[132,84,4,0,"open"],[140,70,4,1,"open"],[144,84,4,0,"open"],[184,57,3,0,"sealed"],[160,46,3,1,"open"]],"grand":{"plat":[[65,104,5,7],[95,104,5,7]],"ledge":[],"up":[[65,111,5,9],[95,111,5,9]],"side":[[57,104,8,4,1],[100,104,8,4,2]],"front":[[57,108,8,1],[100,108,8,1]],"mass":[[57,109,7,6],[101,109,7,6]],"drop":6,"banister":[[64,109,1,11],[100,109,1,11]],"foot":119.9,"wells":[[57,104,8,4,61,-1],[100,104,8,4,104,1]]},"stairs":[[178,57,3,3,"down","sealed"],[32,91,2,3,"up","spores"]],"drop":[],"piles":[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[12,56,[[10,57,8],[11,58,6]]]]};
 fitLayout(L1MAIN);
 // the courtyard test: one walled garden, open to the night sky, run through the same builder as level 1
-const L1CY={W:88,H:78,start:[44.5,67.5],supply:[12.5,67.5],
- rooms:[["court","Courtyard",'room','outer','quiet','court',0,[[8,10,72,60]]]],
- doors:[],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0}};
+const L1CY={"W":88,"H":78,"start":[44.5,67.5],"supply":[12.5,67.5],"rooms":[["court","Courtyard","room","outer","quiet","court",0,[[8,10,72,60]]]],"doors":[],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}};
 /* the approach (played once, before level 1): the last stretch of the road, up through the castle grounds, the front steps and the great doors.
    Built like the courtyard (outdoors, the garden builder); its north wall is the castle's front. Walk into the open doors and you are inside. */
-const L1AP={W:93,H:100,start:[46.5,66.5],/* you start between the last pair of columns */supply:[20.5,86.5],
- rooms:[["approach","Castle approach",'room','outer','quiet','court',0,[[1,8,91,90]]]],
- /* the grounds run on past what you can reach: an invisible fence (bar) keeps you to the middle; the castle's front is the one wall, and it is tall */
- bar:{x0:14,x1:79,y1:89},frontH:12,
- doors:[[43,7,7,1,'gate']],stairs:[],drop:[],piles:[],grand:{plat:[[34,8,25,4]],ledge:[],up:[[39,12,15,9]],side:[],front:[],mass:[],banister:[[33,8,1,5],[34,12,4,1],[38,12,1,9],[59,8,1,5],[55,12,4,1],[54,12,1,9]],wells:[],drop:0,foot:0}};/* the front steps: a broad terrace at the doors, a wide flight of eighteen steps below it, stone balustrades round both */
+const L1AP={"W":93,"H":100,"start":[46.5,66.5],"supply":[20.5,86.5],"rooms":[["approach","Castle approach","room","outer","quiet","court",0,[[1,8,91,90]]]],"bar":{"x0":14,"x1":79,"y1":89},"frontH":12,"doors":[[43,7,7,1,"gate"]],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[[34,8,25,4]],"ledge":[],"up":[[39,12,15,9]],"side":[],"front":[],"mass":[],"banister":[[33,8,1,5],[34,12,4,1],[38,12,1,9],[59,8,1,5],[55,12,4,1],[54,12,1,9]],"wells":[],"drop":0,"foot":0}};/* the front steps: a broad terrace at the doors, a wide flight of eighteen steps below it, stone balustrades round both */
 /* the front steps, long abandoned: the balustrades have broken in places and their stone (and some fallen from the facade) lies in heaps, filling the breaks (stone furniture, FT.RUBBLE) */
 const AP_FALLEN=[[53,30],[53,31],[54,31],[54,32],[39,66],[38,67],[39,67],[38,68],[41,10],[52,10],[38,15],[38,16],[39,16],[37,16],[36,16],[37,17],[38,20],[37,21],[38,21],[58,8],[58,9],[57,8],[34,8],[34,9],[54,18],[53,18]];
 /* the balustrade lines, tile by tile from the front wall down to the foot of the flight (west; the east is its mirror about the doors) */
 const AP_RAILS=(()=>{const w=[];for(let y=8;y<=12;y++)w.push([33,y]);for(let x=34;x<=37;x++)w.push([x,12]);/* the terrace runs three tiles past the statues: room to walk round them */for(let y=12;y<=20;y++)w.push([38,y]);return[w,w.map(([x,y])=>[92-x,y])]})();
 /* the swarm test room: one bare hall, a nest in the middle, nothing else */
-const L1SW={W:78,H:72,start:[39.5,60.5],supply:[10.5,60.5],/* the swarm room: 66 x 56 (was 52 x 46), room to move */
- rooms:[["arena","Swarm room",'room','arena','quiet','center',1,[[6,8,66,56]]]],
- doors:[],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0}};
+const L1SW={"W":78,"H":72,"start":[39.5,60.5],"supply":[10.5,60.5],"rooms":[["arena","Swarm room","room","arena","quiet","center",1,[[6,8,66,56]]]],"doors":[],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}};
 let L1=L1MAIN,SWR=false,APM=false,apBar=null;
 const apIn=(x,y)=>!APM||!L1.bar||(x>L1.bar.x0+.5&&x<L1.bar.x1-.5&&y<L1.bar.y1-.5);// inside the approach's fence
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
-const L1FLOOR={pub:'plank',out:'cobble',court:'turf',approach:'turf',great:'cobble',lobby:'cobble',hub:'cobble',towerW:'flag',towerE:'flag',vest:'run',galW:'run',galE:'run',hallW:'run',hallE:'run',hhall:'run',serv:'run',passage:'run',ghall:'run',lpass:'run',sstair:'flag',scullery:'checker',larder:'checker',pantry:'checker',kitchen:'checker',servants:'cobble',laundry:'drain',stores:'plank',post:'cobble',guard:'cobble',armory:'flag',captain:'plank',barracks:'plank',nave:'cobble',balcony:'flag'};
+const L1FLOOR={"pub":"plank","out":"cobble","court":"turf","approach":"turf","great":"cobble","lobby":"cobble","hub":"cobble","towerW":"flag","towerE":"flag","vest":"run","galW":"run","galE":"run","hallW":"run","hallE":"run","hhall":"run","serv":"run","passage":"run","ghall":"run","lpass":"run","sstair":"flag","scullery":"checker","larder":"checker","pantry":"checker","kitchen":"checker","servants":"cobble","laundry":"drain","stores":"plank","post":"cobble","guard":"cobble","armory":"flag","captain":"plank","barracks":"plank","nave":"cobble","balcony":"flag"};
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
 window.__CH=()=>chands;window.__CY={go:(x,y)=>{P.x=x;P.y=y;camX=x;camY=y},P:()=>P,gard:()=>gard,cols:()=>L1C,wind:()=>WIND,set:(k,v)=>{window[k]=v},bugs:()=>({beetles,mites,cents}),dbg:()=>({occA:draw.occA,occW:draw.occW,pi:Math.floor(P.x),pj:Math.floor(P.y),sol:[...Array(10)].map((_,d)=>[-1,0,1].map(o=>solid[Math.floor(P.x)+o+(Math.floor(P.y)+d)*W]).join(','))})};window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
 // ---------- columns & floor supports: the room-aware planner every builder uses (Level 1 now, the general builder later) ----------
@@ -8127,9 +8057,7 @@ function drinkerArt(v){return pubArt('dr'+v,16,18,false,R=>{const hd=v?'#3a3440'
   if(v){R(5,1,6,6,'#4a505a');R(5,1,6,1,'#6a707a');R(4,5,1,2,'#3a4048');R(11,5,1,2,'#3a4048');R(7,3,1,1,'#2a3038')}else{R(5,1,6,7,hd);R(6,0,4,1,hd);R(4,4,1,4,hd);R(11,4,1,4,hd)}})}
 
 // ---- the room (level 1 builder format): one small tavern room, a door east to the dark, a stub of street outside
-const L1PUB={W:34,H:30,start:[18.5,13.5],supply:[29.5,15.5],
- rooms:[["pub","The pub",'room','chamber','quiet','household',0,[[6,8,20,12]]],["out","Outside",'room','chamber','quiet','rim',0,[[27,13,4,4]]]],
- doors:[[26,14,2,0,'open']],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0}};
+const L1PUB={"W":34,"H":30,"start":[18.5,13.5],"supply":[29.5,15.5],"rooms":[["pub","The pub","room","chamber","quiet","household",0,[[6,8,20,12]]],["out","Outside","room","chamber","quiet","rim",0,[[27,13,4,4]]]],"doors":[[26,14,2,0,"open"]],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}};
 const PUBSPOT={chair:[18,13],table:[17,14,3,2],stand:[16.35,14.75],counter:[9.5,13.6],slump:[25.2,17.5],door:[28.6,14.95],drink:[[9,16],[11,16]],kit:[20.55,14.55],candles:[[8.4,11.45],[11.2,14.45],[17.35,14.4]]};
 // the room's fixed kit (called from the level 1 builder's furniture pass): the counter and its shelf, Joryn's table, the drinkers' table, barrels and crates
 function pubKit(put,block,run){const[jx,jy]=PUBSPOT.chair,[tx,ty,tw,th]=PUBSPOT.table;

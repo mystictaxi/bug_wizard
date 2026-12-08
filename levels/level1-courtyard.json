@@ -1,0 +1,28 @@
+{
+  "_notes": [
+    "the courtyard test: one walled garden"
+  ],
+  "W": 88,
+  "H": 78,
+  "start": [44.5,67.5],
+  "supply": [12.5,67.5],
+  "rooms": [
+    ["court","Courtyard","room","outer","quiet","court",0,[[8,10,72,60]]]
+  ],
+  "doors": [],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {
+    "plat": [],
+    "ledge": [],
+    "up": [],
+    "side": [],
+    "front": [],
+    "mass": [],
+    "banister": [],
+    "wells": [],
+    "drop": 0,
+    "foot": 0
+  }
+}

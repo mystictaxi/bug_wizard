@@ -2,7 +2,7 @@ const CRACK_CAM={pan:.55,hold:1.6,total:.55*2+1.6};let balRail=null,swins=[],swi
 const GRADE={chamber:4.4,bridge:5.4,arena:6.4,outer:7.2};
 const L1MSG={barricade:'Barricaded. Something moves behind.',barred:'Braced from outside: crates, a beam.',sealed:'Sealed. Stone and iron.',front:'The front doors. Shut behind you.',spores:'The spores are too thick up there.',arch:'A long drop to the courtyard.'};
 // ---- level layout rules (every builder): hall lengths and wall dressing. See the design bible's "Level layout rules".
-const LAYOUT={HALL_MIN:10,HALL_MAX:30,DECO_MIN:10,DECO_MAX:12,DECO_RUN:6};
+const LAYOUT=/*@JSON levels/layout-rules.json@*/;
 // a hall's length: the longest walk (in tiles) between two of its doorways, through its own floor. Arches over a drop don't count as doorways.
 function hallLen(L,ri){const r=L.rooms[ri],rs=r[7],inH=(x,y)=>rs.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h),ends=[];
   for(const[x,y,w,hz,st]of L.doors){if(st==='arch')continue;const t=[];for(let q=0;q<w;q++){const dx=hz?x+q:x,dy=hz?y:y+q;for(const[ax,ay]of hz?[[dx,dy-1],[dx,dy+1]]:[[dx-1,dy],[dx+1,dy]])if(inH(ax,ay))t.push([ax,ay])}if(t.length)ends.push(t)}
@@ -77,67 +77,5 @@ function tryStretch(L,hi,ax,c,s,k){// ax 0: cut is the vertical line x=c, 1: hor
     for(const key of['start','supply']){const[x,y]=map(Math.floor(L[key][0]),Math.floor(L[key][1]));L[key]=[x+L[key][0]%1,y+L[key][1]%1]}
     for(const o of mv)mr(o.r);for(const o of el)grow(o.r)};
   return{moved,map,apply}}
-const L1MAIN={
- W:152,H:150,start:[82.5,138.3],supply:[66.5,136.5],
- // the nest-room candidates grow for the swarm: [id, wider, taller] by a stretch; [id, side, tiles] a wall moved out into empty ground
- grow:[['guard',10,10],['nave',0,10],['kitchen',10,12]],edge:[['servants','N',14],['servants','W',3]],
- // id, name, kind (hall|room), wall grade, role (for the fill later), wing, rot ring (0 none .. 3 heart), rects [x,y,w,h]
- rooms:[
-  // the set piece, mirrored about x=82: entrance hall, its two halls and tower rooms; the great hall behind; the garden lobby and vestibule on the same axis
-  ["hub","Entrance hall",'room','arena','entry','hub',0,[[57, 120, 51, 21], [57, 104, 13, 16], [95, 104, 13, 16]]],
-  ["great","Great hall",'room','arena','arena','center',3,[[71, 74, 23, 45]]],
-  ["hallW","West hall",'hall','chamber','connector','hub',0,[[44, 128, 12, 4]]],
-  ["hallE","East hall",'hall','chamber','connector','hub',0,[[109, 128, 12, 4]]],
-  // octagonal tower rooms: they hide the working castle; each opens only onto its two halls
-  ["towerW","West tower",'room','bridge','quiet','hub',0,[[35, 125, 6, 10], [34, 126, 8, 8], [33, 127, 10, 6]]],
-  ["towerE","East tower",'room','bridge','quiet','hub',0,[[124, 125, 6, 10], [123, 126, 8, 8], [122, 127, 10, 6]]],
-  ["vest","Vestibule",'hall','chamber','approach','center',3,[[80, 62, 5, 11]]],
-  ["lobby","Garden lobby",'room','arena','approach','center',2,[[66, 45, 33, 16]]],
-  ["galW","West gallery",'hall','bridge','connector','rim',2,[[36, 56, 29, 5]]],
-  ["galE","East gallery",'hall','bridge','connector','rim',2,[[100, 56, 29, 5]]],
-  // west: the service side. One spine (household hall, servants' stair, service hall) behind the west tower
-  ["hhall","Household hall",'hall','chamber','connector','household',2,[[36, 62, 4, 27]]],
-  ["sstair","Servants' stair",'room','chamber','quiet','household',2,[[32, 90, 12, 8]]],
-  ["serv","Service hall",'hall','chamber','connector','kitchen',1,[[36, 99, 4, 25]]],
-  ["passage","Service passage",'hall','chamber','approach','kitchen',2,[[41, 99, 29, 4]]],
-  ["servants","Servants' hall",'room','bridge','search','household',2,[[5, 57, 30, 21]]],
-  ["laundry","Laundry",'room','chamber','quiet','household',2,[[21, 80, 14, 8]]],
-  ["stores","Storerooms",'room','chamber','search','household',2,[[41, 66, 12, 14]]],
-  ["kitchen","Kitchen",'room','bridge','search','kitchen',1,[[11, 99, 24, 22]]],
-  ["pantry","Pantry",'room','chamber','search','kitchen',1,[[9, 89, 10, 9]]],
-  ["larder","Larder",'room','chamber','search','kitchen',1,[[3, 105, 7, 11]]],
-  ["scullery","Scullery",'room','chamber','quiet','kitchen',1,[[18, 122, 11, 9]]],
-  // east: the guard side behind the east tower, and the chapel at the end of the east gallery
-  ["ghall","Guard hall",'hall','chamber','connector','guard',1,[[125, 95, 4, 29]]],
-  ["armory","Armory",'room','chamber','search','guard',1,[[111, 104, 13, 12]]],
-  ["guard","Guardroom",'room','bridge','search','guard',1,[[130, 96, 28, 22]]],
-  ["barracks","Barracks",'room','chamber','search','guard',1,[[159, 98, 11, 18]]],
-  ["captain","Captain's room",'room','chamber','payoff','guard',1,[[142, 119, 12, 10]]],
-  ["post","Guard post",'room','chamber','quiet','guard',1,[[122, 81, 10, 13]]],
-  ["lpass","Chapel passage",'hall','chamber','connector','chapel',2,[[133, 84, 11, 4], [140, 71, 4, 13]]],
-  ["balcony","Balcony",'room','chamber','quiet','guard',1,[[145, 82, 12, 8]]],
-  ["nave","Chapel",'room','arena','search','chapel',2,[[130, 47, 46, 23], [176, 50, 3, 17], [179, 52, 3, 13], [182, 55, 2, 7]]],
-  // the chapel's sacristy, off the nave's north wall by the choir: the chapel wing's cocoon room
-  ["sacr","Sacristy",'room','chamber','quiet','chapel',3,[[157, 37, 9, 9]]]],
- // x, y, width, horizontal?, state ('spores' = an archway up the grand stairs, choked shut), message override
- doors:[[79,119,7,1,'barricade'],[79,141,7,1,'front'],
-  [56,128,4,0,'open'],[43,128,4,0,'open'],[108,128,4,0,'open'],[121,128,4,0,'open'],
-  [36,124,4,1,'open'],[125,124,4,1,'open'],
-  [80,73,5,1,'open'],[80,61,5,1,'open'],[80,44,5,1,'barred',"The garden doors. Braced from the far side."],
-  [65,56,5,0,'open'],[99,56,5,0,'open'],[36,61,4,1,'open'],[129,56,5,0,'open'],
-  [36,89,4,1,'open'],[36,98,4,1,'open'],[35,64,4,0,'open'],[35,82,4,0,'open'],[40,70,4,0,'open'],[12,56,4,1,'barricade',"Barricaded with furniture. Solid."],
-  [35,109,4,0,'open'],[12,98,3,1,'open'],[10,109,4,0,'open'],[21,121,3,1,'open'],[10,100,3,0,'barred',"The kitchen's courtyard door. Braced from outside."],
-  [40,99,4,0,'open'],[70,99,4,0,'open'],
-  [124,108,4,0,'open'],[129,104,4,0,'open'],[158,105,4,0,'open'],[146,118,4,1,'open'],[125,94,4,1,'open'],[132,84,4,0,'open'],[140,70,4,1,'open'],[144,84,4,0,'open'],[184,57,3,0,'sealed'],[160,46,3,1,'open']],
- // grand stairs, one each side of the great hall's doors: a south-facing flight up to a landing, then a flight turning outward to a corner landing under the archway
- grand:{plat:[[65,104,5,7],[95,104,5,7]],ledge:[],up:[[65,111,5,9],[95,111,5,9]],
-   // the upper flight climbs west (left) or east (right) right under the hall's north wall, on into the dark; stone banisters a tile thick
-   side:[[57,104,8,4,1],[100,104,8,4,2]],front:[[57,108,8,1],[100,108,8,1]],mass:[[57,109,7,6],[101,109,7,6]],drop:6,banister:[[64,109,1,11],[100,109,1,11]],foot:119.9,
-   wells:[[57,104,8,4,61,-1],[100,104,8,4,104,1]]},
- // other stairs: x, y, w, h, direction, state (the crypt stair in the chapel's apse; the servants' stair up, choked with spores)
- stairs:[[178,57,3,3,'down','sealed'],[32,91,2,3,'up','spores']],
- // drops to the courtyard far below (none now: the galleries have glass windows)
- drop:[],
- // furniture piled against a door: door x, door y, rows of [x,y,len]
- piles:[[79,119,[[77,120,11],[78,121,9],[80,122,5]]],[12,56,[[10,57,8],[11,58,6]]]]};
+const L1MAIN=/*@JSON levels/level1.json@*/;
 fitLayout(L1MAIN);

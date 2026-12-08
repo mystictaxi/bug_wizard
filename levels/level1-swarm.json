@@ -1,0 +1,29 @@
+{
+  "_notes": [
+    "the swarm test room",
+    "the swarm room: 66 x 56 (was 52 x 46), room to move"
+  ],
+  "W": 78,
+  "H": 72,
+  "start": [39.5,60.5],
+  "supply": [10.5,60.5],
+  "rooms": [
+    ["arena","Swarm room","room","arena","quiet","center",1,[[6,8,66,56]]]
+  ],
+  "doors": [],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {
+    "plat": [],
+    "ledge": [],
+    "up": [],
+    "side": [],
+    "front": [],
+    "mass": [],
+    "banister": [],
+    "wells": [],
+    "drop": 0,
+    "foot": 0
+  }
+}

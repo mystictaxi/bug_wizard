@@ -6,6 +6,8 @@
   blocks it); edit `src/` and build. `src/page.html` holds the markup and styles.
 - **Finding things:** look the name up in `MAP.md` (every file and what it declares), then open that file. Files share one scope,
   so order in `src/files.txt` matters for `const`/`let`; a new file goes in the list next to what it uses.
+- **Levels are data:** each layout (rooms, doors, stairs, start) is a JSON file in `levels/` (`levels/README.md` has the format);
+  the build puts it in where the code says `/*@JSON levels/<file>@*/`. Change a level by editing its JSON, not the code. Keep notes in `_notes`.
 - **Pieces:** every placeable thing is a piece with one id, used everywhere (file name, studio subject, design bible): `PIECES` in
   `src/pieces.js`, listed in `MAP.md`. Furniture lives in `src/props/furniture/<id>.js` as `piece('<id>',{kind,ft,label,studio,art})`;
   a new furniture type = an `FT` entry, one such file (added to `src/files.txt`) and a studio subject named after the id.
@@ -45,7 +47,7 @@
   follow its walls and ignore the piers (a pier may stand in front of a window). Galleries only: each stretch between pilasters (or corner and
   pilaster) gets one set of three windows, a tile of visible wall between them, the set centred in the stretch. Gallery columns are engaged
   half-columns (fluted, round, half sunk in the wall, half a tile out, `S.eng`/`S.ww`), not flat pilasters.
-- Layout rules (hall lengths, wall dressing): `LAYOUT`, `fitLayout`, `placeDecor`; follow the design bible's "Level layout rules". Hand-placed L1 coordinates go through `L1.map` so they follow a stretch.
+- Layout rules (hall lengths, wall dressing): `LAYOUT` (`levels/layout-rules.json`), `fitLayout`, `placeDecor`; follow the design bible's "Level layout rules". Hand-placed L1 coordinates go through `L1.map` so they follow a stretch.
 - Projection: every prop follows the design bible's "Projection" rule (1:1 oblique, tops at real depth, round things round: `TOP_DEPTH`).
 - Furniture: follow the design bible's "Furniture rule" (solid-2 `furn` via `drawFurn`, covered by `withFrontFurn` when just south of the player, burn guards for iron/stone, chairs only with a table and facing it, reuse matching art, add a studio subject).
 - On-screen text: big events only (`TXT_BIG`, `showBanner`), and it always shows centred on screen the same way (`updEvt`); no new text for small happenings.

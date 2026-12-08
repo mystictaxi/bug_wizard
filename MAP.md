@@ -1,6 +1,6 @@
 # Code map (written by build.py; do not edit)
 
-Where things live in `src/`. Search a name here, then open the file.
+Where things live in `src/`. Search a name here, then open the file. Level layouts are data in `levels/` (`levels/README.md`).
 
 ## Pieces
 
@@ -91,8 +91,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
 | `bosses/centipede-fight.js` | 309 | BF, BC, bfDoors, bfGate, bfSealIn, bfInit, bfCine, nestCine, nestSpot, nestCineTick, scurSpawn, scurTick, bfTailOff, bfOverPlayer, bfLight, bfLip, bfOff, drawBossBody, bfSees, crashTable, bfFling, bfWreck, bfMilli, bfPop, bfDrop, l1Explore, bfOpenFront, bfBreakOut, bossBrain, bfAgony, bfDown, bfToss, bfLanding, bfMouthPt, bfGrabTick, bfFlyTick, bfHoleOpen, bfHoleIn, bfHolePush, pxOval, bfDish, drawBossFloor, bfBar, CH_BURN, chandTick, drawChandFloor, chandHz, chandPulleys, drawChandAir, drawBossAir |
 | `props/chairs-balcony.js` | 64 | chairMv, chairOpen, bumpChair, balcR, drawBalcFloor, drawBalcView, withFrontFurn, chairTick |
-| `levels/layout-rules.js` | 143 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
-| `levels/l1-layout-data.js` | 25 | L1CY, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1, apIn, L1FLOOR, cellRect |
+| `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
+| `levels/l1-layout-data.js` | 17 | L1CY, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1, apIn, L1FLOOR, cellRect |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 136 | wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
 | `props/sconces-decor-art.js` | 31 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
@@ -235,7 +235,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ui/bitmap-font.js` | 19 | TFONT, TCH, tFontStrip, tText, tWrap |
 | `pub/portraits.js` | 154 | FACES, FACEC, PA, PPAL, PRAMP, PEMIT, pHexRGB, PRGB, PBAY, PT, pSet, pEll, pLimb, pDot, pNrm, pBlade, fpx, pFace, pBuild, PCAN, PWALL, pWallPix, PWO, pShade, pSword |
 | `pub/figures.js` | 67 | PUBC, pubTint, pubBlit, withFrontAt, JC, jorynSeatArt, jorynSlumpArt, jorynKitArt, maskArt, candleArt, mugArt, LC, localArt, drinkerArt |
-| `pub/room-scene.js` | 31 | L1PUB, PUBSPOT, pubKit, PUBM, PUBDBG, pubStart, pubInit, pubLeave, pubSay, pubLine, pubAdvance, pubSfx, pubBlip, pubTemper |
+| `pub/room-scene.js` | 29 | L1PUB, PUBSPOT, pubKit, PUBM, PUBDBG, pubStart, pubInit, pubLeave, pubSay, pubLine, pubAdvance, pubSfx, pubBlip, pubTemper |
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
 | `studio/studio.js` | 92 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
