@@ -1,9 +1,9 @@
 function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{genL10()}finally{Math.random=mr}}
 function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
-  L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
-    return{i,id,name,kind,g,role,wing,rot,rects,x:x0,y:y0,w:x1-x0,h:y1-y0,H:GRADE[g]}});
+  L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects,floor],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
+    return{i,id,name,kind,g,role,wing,rot,rects,floor,x:x0,y:y0,w:x1-x0,h:y1-y0,H:GRADE[g]}});
   const room=new Int16Array(N).fill(-1);
-  for(const r of L1R){{const f=L1FLOOR[r.id];ftheme.push(f?2+FLOORK.indexOf(f):r.g==='chamber'?0:1)}for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){room[x+y*W]=r.i;cellOf[x+y*W]=r.i}}
+  for(const r of L1R){{const f=r.floor;ftheme.push(f?2+FLOORK.indexOf(f):r.g==='chamber'?0:1)}for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){room[x+y*W]=r.i;cellOf[x+y*W]=r.i}}
   const inRoom=(r,x,y)=>r.rects.some(([rx,ry,rw,rh])=>x>=rx&&x<rx+rw&&y>=ry&&y<ry+rh);L1R.forEach(r=>r.has=(x,y)=>inRoom(r,x,y));
   // walls hug the floor; everything else is void (black). Exterior void is whatever the map edge reaches.
   const near=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<W&&yy<H&&room[xx+yy*W]>=0)return true}return false};
@@ -107,6 +107,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    kit('barracks',(x,y,w,h)=>{for(let by=y+1;by<y+h-2;by+=3){block(x+1,by,1,2,FT.BED,2);block(x+w-2,by,1,2,FT.BED,2)}Rg('barracks',x+4,y+3);C('barracks',x+4,y+h-5,3,3,FT.HEAP,2);Rg('barracks',x+4,y+8)});
    if(PUBM)pubKit(put,block,run);
    if(CYM)gardenLayout(L1R);else gard=null;
+   /* ground painted in the level file (an editor's floor brush): its floor pattern over the region's, patch by patch, last one on top */
+   if(L1.ground&&L1.ground.length){if(!flOv)flOv=new Int16Array(N).fill(-1);for(const[f,x,y,w,h]of L1.ground){const v=2+FLOORK.indexOf(f);if(v<2)continue;for(let yy=Math.max(0,y);yy<Math.min(H,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(W,x+w);xx++)flOv[xx+yy*W]=v}}
    /* nests: three of the four rooms that can hold one, picked now so no column stands in a nest's clearing */
    NESTR=SWR?['arena']:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:Math.max(NEST_CLEAR,Math.min(rw,rh)/2-3)/* furniture goes back to the walls: the floor is the swarm's */})}
    if(!SWR&&!PUBM)placeSupports(L1R,room,[[SCX,SCY],[L1SX,L1SY]]);

@@ -77,5 +77,5 @@ function tryStretch(L,hi,ax,c,s,k){// ax 0: cut is the vertical line x=c, 1: hor
     for(const key of['start','supply']){const[x,y]=map(Math.floor(L[key][0]),Math.floor(L[key][1]));L[key]=[x+L[key][0]%1,y+L[key][1]%1]}
     for(const o of mv)mr(o.r);for(const o of el)grow(o.r)};
   return{moved,map,apply}}
-const L1MAIN=/*@JSON levels/level1.json@*/;
+const L1MAIN=levelIn(/*@JSON levels/level1.json@*/);
 fitLayout(L1MAIN);

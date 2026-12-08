@@ -4,25 +4,15 @@
   ],
   "W": 88,
   "H": 78,
-  "start": [44.5,67.5],
-  "supply": [12.5,67.5],
-  "rooms": [
-    ["court","Courtyard","room","outer","quiet","court",0,[[8,10,72,60]]]
+  "start": [44.5, 67.5],
+  "supply": [12.5, 67.5],
+  "regions": [
+    {"id": "court", "name": "Courtyard", "kind": "room", "grade": "outer", "role": "quiet", "wing": "court", "rot": 0, "floor": "turf", "rects": [[8, 10, 72, 60]]}
   ],
+  "ground": [],
   "doors": [],
   "stairs": [],
   "drop": [],
   "piles": [],
-  "grand": {
-    "plat": [],
-    "ledge": [],
-    "up": [],
-    "side": [],
-    "front": [],
-    "mass": [],
-    "banister": [],
-    "wells": [],
-    "drop": 0,
-    "foot": 0
-  }
+  "grand": {"plat": [], "ledge": [], "up": [], "side": [], "front": [], "mass": [], "banister": [], "wells": [], "drop": 0, "foot": 0}
 }

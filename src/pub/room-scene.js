@@ -1,5 +1,5 @@
 // ---- the room (level 1 builder format): one small tavern room, a door east to the dark, a stub of street outside
-const L1PUB=/*@JSON levels/pub.json@*/;
+const L1PUB=levelIn(/*@JSON levels/pub.json@*/);
 const PUBSPOT={chair:[18,13],table:[17,14,3,2],stand:[16.35,14.75],counter:[9.5,13.6],slump:[25.2,17.5],door:[28.6,14.95],drink:[[9,16],[11,16]],kit:[20.55,14.55],candles:[[8.4,11.45],[11.2,14.45],[17.35,14.4]]};
 // the room's fixed kit (called from the level 1 builder's furniture pass): the counter and its shelf, Joryn's table, the drinkers' table, barrels and crates
 function pubKit(put,block,run){const[jx,jy]=PUBSPOT.chair,[tx,ty,tw,th]=PUBSPOT.table;
