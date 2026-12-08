@@ -57,6 +57,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `column_masonry` | column masonry | Column (masonry) | `props/columns.js` | `column_masonry` |
 | `column_timber` | column timber | Column (timber post) | `props/columns.js` | `column_timber` |
 | `column_cobble` | column cobble | Column (cobble) | `props/columns.js` | — |
+| `fallen_log` | prop | Fallen log | `outdoors/props/fallen_log.js` | `fallen_log` |
 | `helm_bug` | bug helm | Helm bug | `creatures/bugs/helm_bug.js` | `helm` |
 | `ram_bug` | bug ram | Ram bug | `creatures/bugs/ram_bug.js` | `ram` |
 | `hopper` | bug flea | Hopper | `creatures/bugs/hopper.js` | `flea` |
@@ -203,11 +204,12 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 49 | BSPR, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/garden-setup.js` | 105 | gard, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
+| `outdoors/garden-setup.js` | 108 | gard, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
 | `outdoors/garden-art.js` | 313 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 70 | GRS, nesBig, NGR, nesTuftDraw, nesLv, nesBake, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBlit, gProp, GHM, gDrawBeards, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 84 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock |
 | `outdoors/garden-draw.js` | 99 | IVC, gIvyArt, gDrawIvy, gDrawBush, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, drawGardenRow, gDrawMist, nesTex, drawGardenFloor, gardenOcc, gardenDrips |
+| `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/deer.js` | 58 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gardenTick |
 | `render/walls.js` | 52 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
 | `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |
@@ -241,5 +243,5 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/room-scene.js` | 29 | L1PUB, PUBSPOT, pubKit, PUBM, PUBDBG, pubStart, pubInit, pubLeave, pubSay, pubLine, pubAdvance, pubSfx, pubBlip, pubTemper |
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
-| `studio/studio.js` | 92 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
+| `studio/studio.js` | 93 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `core/boot.js` | 4 | — |

@@ -49,7 +49,7 @@ function gDrawLeaves(j){if(NESA)return;const u=Math.max(1,Math.round(TS/16));
     if(fr===0){px(0,0,C1);px(1,0,C1);px(2,0,C2);px(1,1,C2)}else if(fr===1){px(1,0,C2);px(1,1,C1)}else if(fr===2){px(0,1,C2);px(1,1,C1);px(2,1,C1);px(1,0,C1)}else{px(0,0,C1);px(1,1,C1);px(2,1,C2)}}}
 // the depth pass, row by row: props whose foot is on this row, then this row's grass over their feet
 function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;ctx.save();ctx.imageSmoothingEnabled=false;
-  for(const R of G.rocks)if(R.y+R.d-1===j&&vx(R.x,R.x+R.w))gDrawRock(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);for(const I of G.ivy||[])if(I.y===j&&vx(I.x-8,I.x+9))gDrawIvy(I);
+  for(const R of G.rocks)if(R.y+R.d-1===j&&vx(R.x,R.x+R.w))gDrawRock(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);for(const Lg of G.logs||[])if(Lg.y===j&&vx(Lg.x,Lg.x+Lg.w))gDrawLog(Lg);for(const I of G.ivy||[])if(I.y===j&&vx(I.x-8,I.x+9))gDrawIvy(I);
   for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);for(const D of G.deer||[])if(Math.floor(D.y)===j&&vx(D.x-2,D.x+2))gDrawDeer(D);
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&Math.floor(b.y)===j&&vx(b.x-2,b.x+2)){gTarget(b.x-.9,b.x+.9,b.y-.9,b.y+.5);draw.beetlesFn(1,b)}
   for(const T of G.trees)if(vx(T.x-7,T.x+8)){if(T.y+1===j||(j===j0&&T.y+1<j&&T.y+6>j))gDrawTree(T);const A=gTreeArt(T);for(const S of A.sl)if(T.y+S.r===j||(j===j0&&T.y+S.r<j&&T.y+S.r>j-3))gDrawTree(T,S)}// roots run out south over several rows: each row's slice goes down just before that row's grass
@@ -88,7 +88,7 @@ function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;if(NESA&&!G.gnC){G.gnC=G.
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(G.shC,i0*4,j0*4,(i1-i0+1)*4,(j1-j0+1)*4,X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS);ctx.restore();
   const sh=(x,y,rx,ry,a)=>{if(!vis(x,y,4))return;const g=ctx.createRadialGradient(X(x),Y(y),0,X(x),Y(y),rx*TS);g.addColorStop(0,`rgba(0,0,6,${a})`);g.addColorStop(.6,`rgba(0,0,6,${a*.6})`);g.addColorStop(1,'rgba(0,0,6,0)');ctx.save();ctx.translate(X(x),Y(y));ctx.scale(1,ry/rx);ctx.translate(-X(x),-Y(y));ctx.fillStyle=g;ctx.fillRect(X(x)-rx*TS,Y(y)-rx*TS,rx*TS*2,rx*TS*2);ctx.restore()};
   // contact shadows follow the footprints at real depth (round things round): a trunk's circle, the plinth's square, a boulder's own w x d
-  for(const T of G.trees)sh(T.x+.5,T.y+.5,2.1,2.1,.75);for(const S of G.statues)sh(S.x+S.w/2,S.y+S.h/2,S.w*.72,S.h*.72,.65);for(const R of G.rocks)sh(R.x+R.w/2,R.y+R.d/2,R.w*.62,R.d*.62,.65);for(const Bu of G.bushes)sh(Bu.x+Bu.w/2,Bu.y+.5,Bu.w*.62,.62,.6);
+  for(const T of G.trees)sh(T.x+.5,T.y+.5,2.1,2.1,.75);for(const S of G.statues)sh(S.x+S.w/2,S.y+S.h/2,S.w*.72,S.h*.72,.65);for(const R of G.rocks)sh(R.x+R.w/2,R.y+R.d/2,R.w*.62,R.d*.62,.65);for(const Bu of G.bushes)sh(Bu.x+Bu.w/2,Bu.y+.5,Bu.w*.62,.62,.6);for(const Lg of G.logs||[])sh(Lg.x+Lg.w/2,Lg.y+.55,Lg.w*.5,.55,.7);
   const u=Math.max(1,Math.round(TS/16));if(!NESA)for(const L of G.leaves){if(L.z>0||!vis(L.x,L.y))continue;ctx.globalAlpha=Math.min(1,L.life/2);ctx.fillStyle=L.ph%2<1?'#1e3e48':'#24464c';ctx.fillRect(Math.round(X(L.x)),Math.round(Y(L.y)),u*2,u)}ctx.globalAlpha=1}
 // standing behind a tree or a statue: see through it like a wall
 function gardenOcc(){const G=gard;for(const T of G.trees){if(P.y<T.y+1.2&&P.y>T.y-7&&Math.abs(P.x-(T.x+.5))<2.6)return 1}

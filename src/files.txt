@@ -123,6 +123,7 @@ outdoors/garden-art.js
 outdoors/grass.js
 render/nes-flat-art.js
 outdoors/garden-draw.js
+outdoors/props/fallen_log.js
 outdoors/deer.js
 render/walls.js
 creatures/bug-sprites.js

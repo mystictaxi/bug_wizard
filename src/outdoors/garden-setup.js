@@ -59,7 +59,9 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     for(const T of G.trees)blob(T.x+.5,T.y+1,2.6+rn()*1.4,'litter',T.sd&1023,k=>!G.path[k]);
     for(let q=0,tr=0;q<4&&tr<400;tr++){const k=Math.floor(rn()*N);if(G.path[k]!==1)continue;blob(k%W+.5,(k/W|0)+.5,1.4+rn()*1.2,'mud',q*97+5);q++}
     G.pools=[];for(let q=0,tr=0;q<2&&tr<600;tr++){const r=1.8+rn()*1.4,x=rx+8+rn()*(rw-16),y=ry+8+rn()*(rh-16),ix=Math.floor(x),iy=Math.floor(y);if(!free(ix-3,iy-3,7,6,0,true))continue;
-      blob(x,y,r+1.3,'mud',q*31+11,k=>!solid[k]);blob(x,y,r,'water',q*31+12,k=>!solid[k]);mark(ix-3,iy-3,7,6,0);G.pools.push({x,y,r});q++}}
+      blob(x,y,r+1.3,'mud',q*31+11,k=>!solid[k]);blob(x,y,r,'water',q*31+12,k=>!solid[k]);mark(ix-3,iy-3,7,6,0);G.pools.push({x,y,r});q++}
+    // fallen logs (src/outdoors/props/fallen_log.js): old trunks lying east-west off the trail, three or four tiles long
+    G.logs=[];for(let q=0,tr=0;q<Math.round(rw*rh/700)&&tr<800;tr++){const w=3+(rn()<.5?1:0),x=rx+3+Math.floor(rn()*(rw-6-w)),y=ry+4+Math.floor(rn()*(rh-8));if(!free(x,y,w,1,1,true))continue;solidify(x,y,w,1);mark(x,y,w,1,1);for(let b=-1;b<=2;b++)for(let a=-1;a<=w;a++){const k=x+a+(y+b)*W;if(!solid[k]&&G.grass[k])G.grass[k]=1}/* short turf round it, so the tall grass doesn't bury it */G.logs.push({x,y,w,sd:(rn()*1e9)>>>0});q++}}
   // a couple of old trees, off the paths, with room for their crowns
   const quads=APM||G.forest?[]/* no trees on the approach (owner, Dec 6); the forest placed its own */:[[.18,.3],[.82,.7],[.8,.25],[.22,.74],[.36,.18]],tj=APM?2.5:6;/* outside: they crowd in on the path, between the columns */for(const[fx,fy]of quads)for(let tr=0;tr<80;tr++){const x=Math.floor(rx+rw*fx+(rn()-.5)*tj),y=Math.floor(ry+rh*fy+(rn()-.5)*tj);if(!free(x-1,y-1,3,3,1,true)||!free(x-3,y-2,7,6,0,false))continue;
     for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a*a+b*b<=5){const k=x+a+(y+b)*W;solid[k]=11;G.grass[k]=0}/* the trunk's foot, flutes and all */mark(x-4,y-3,9,8,0);G.trees.push({x,y,R:20+rn()*6,sd:(rn()*1e9)>>>0});break}
@@ -89,6 +91,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!G.grass[k]||G.weed[k])continue;const c=G.gc[k];// by the ground: cow parsley and bells down in the hollows, clover on the rises
       if(c===1&&rn()<.07)put(k,rn()<.6?GPI('umbel'):GPI('bell'));else if(c===2&&rn()<.09)put(k,GPI('clover'));else if(rn()<.05)put(k,ALL)}}
   {const BLF=[...GPI('burdock'),...GPI('butterbur')];for(let q=0;q<30;q++){const px=rx+1+rn()*(rw-2),py=ry+3+rn()*(rh-4),pr=1+rn()*1.6;for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.grass[k]&&!G.path[k]&&!solid[k]&&Math.hypot(x+.5-px,y+.5-py)<pr&&rn()<.5)G.weed[k]=1+BLF[Math.floor(rn()*BLF.length)]}}}// broad-leaf drifts breaking up the grass
+  for(const Lg of G.logs||[])for(let b=-1;b<=2;b++)for(let a=-1;a<=Lg.w;a++){const k=Lg.x+a+(Lg.y+b)*W;if(k>=0&&k<N)G.weed[k]=0}// nothing tall round a log
   if(APM){const OG=[...GPI('weed'),...GPI('dock'),...GPI('thistle'),...GPI('fern'),...GPI('burdock'),...GPI('butterbur'),...GPI('umbel')];for(let y=ry;y<ry+5;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]||G.path[k]||lvl[k])continue;G.grass[k]=2;if(rn()<.92-(y-ry)*.17)G.weed[k]=1+OG[Math.floor(rn()*OG.length)]}
     /* weeds up through the cracks of the front steps: thickest at the sides and round the fallen stone, thin where the way was trodden */
     const SW=[...GPI('sprig'),...GPI('fern'),...GPI('dock')];/* no tall seed-stalk weeds on the terrace and steps (owner, Dec 6) */if(grandMask)for(let k=W;k<N-W;k++){if(!grandMask[k]||!lvl[k]||solid[k])continue;const dm=Math.min(1,Math.abs(k%W+.5-G.cx)/7),nr=[1,-1,W,-W].some(d=>furn[k+d]===FT.RUBBLE);if(!stair[k]&&dm<.85&&!nr)continue;/* the terrace stays bare in the middle, before the doors */if(rn()<.03+.14*dm+(nr?.35:0))G.weed[k]=1+SW[Math.floor(rn()*SW.length)]}
@@ -101,5 +104,5 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const dN=y-ry+.5,dW=x-rx+.5;G.sh[x+y*W]=Math.max(dN<4?Math.pow(1-dN/4,.7):0,dW<1.8?1-dW/1.8:0)*.9}
   for(const T of G.trees)stamp(T.x+.5,T.y+1.8,7.2,6.2,.7);
   for(const S of G.statues)stamp(S.x+S.w/2+.25,S.y+S.h+.6,1.1,.9+(S.big?.5:0),.75);
-  for(const R of G.rocks)stamp(R.x+R.w/2+.2,R.y+R.d+.4,R.w*.55+.2,.6+R.d*.2,.65);for(const Bu of G.bushes)stamp(Bu.x+Bu.w/2+.15,Bu.y+1.3,Bu.w*.5+.3,.5,.55);
+  for(const R of G.rocks)stamp(R.x+R.w/2+.2,R.y+R.d+.4,R.w*.55+.2,.6+R.d*.2,.65);for(const Bu of G.bushes)stamp(Bu.x+Bu.w/2+.15,Bu.y+1.3,Bu.w*.5+.3,.5,.55);for(const Lg of G.logs||[])stamp(Lg.x+Lg.w/2+.2,Lg.y+1.3,Lg.w*.55,.55,.6);
   for(const S of L1C)if(S.r===G.r)stamp(S.x+S.s/2+.2,S.y+S.s+.2+(S.hv||S.h)*.3,S.s*.5+.1,(S.hv||S.h)*.35+.2,.65)}
