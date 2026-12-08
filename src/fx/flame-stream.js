@@ -1,0 +1,93 @@
+// FLAMETHROWER STREAM (visual only: the `jets` still do every hit, ignite and burn). Particles pour heat into a game-pixel buffer, a scrolling noise eats the edges so tongues
+// lick upward, and heat maps onto a warm palette. The jet leaves the nozzle on a shallow arc, sheds ragged clumps from a third of the way out, and where it comes down leaves
+// short-lived burning patches that throw up clumps and scorch the floor. Higher flame levels get wilder (surges, whip, more shedding, flares at the tip); at 7-8 the core
+// leaves the nozzle blue-white and turns warm as it breaks up. Positions are tiles: x,y the floor spot (P's convention), h the height above the floor.
+const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,key:-1,empty:true,tip:null,lift:0,rows:[],bb:null,ba:null,bt:[]};
+const FJ_PAL=[[80,18,12],[160,36,16],[230,88,28],[255,165,40],[255,228,92],[255,250,222]],FJ_HOT=[[120,26,14],[215,70,22],[255,160,45],[255,226,110],[255,244,196],[255,254,246]],
+  FJ_FP=new Float32Array([...FJ_PAL,...FJ_HOT,[225,240,255],[170,210,255],[240,248,255],[190,224,255],[140,190,255],[105,150,240],[230,90,30],[230,90,30],[255,208,96],[255,154,48],[255,176,64],[255,240,176]].flat().map(v=>v/255)),FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16,FJ_PUD=0;// FJ_PUD: burning patches where the stream lands (off: too much clutter; the stream should be gone right after you stop)
+function fjHash(x,y){let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
+function fjN(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=fjHash(xi,yi),b=fjHash(xi+1,yi),c=fjHash(xi,yi+1),d=fjHash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.acc=FJ.sacc=FJ.on=0;FJ.tip=null;FJ.empty=true;FJ.key=-1;FJ.ba=null;FJ.bt=[]}
+function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+((P.fW||P.flame)-1)*.06,T=.3,z0=FJ_Z0,vz0=22/16,gz=2*(z0+vz0*T)/(T*T),a=P.aim,ca=Math.cos(a),sa=Math.sin(a),nx=P.x+ca*13/16,ny=P.y+sa*11/16,Pp=FJ.P,Wp=FJ.W;
+  FJ.on-=dt;const on=FJ.on>0;
+  if(on){const whip=(fjN(7.7,t*4)-.5)*.4*ch;FJ.acc+=dt*240*(1+.4*MOD('fork'))*(1+.6*Math.min(1,MOD('back'))+.25*Math.max(0,MOD('back')-1))*(1+KS.flare)*Math.max(.6,1+ch*(fjN(5.1,t*6)-.4)*.9);
+    if(FJ.tip&&Math.random()<dt*1.6*ch)for(let b=0;b<6;b++)Wp.push({x:FJ.tip.x+rnd(-5,5)/16,y:FJ.tip.y,h:FJ.tip.h+rnd(-3,3)/16,vx:rnd(-12,12)/16,vy:0,vh:rnd(25,55)/16,age:0,life:rnd(.22,.4),r0:rnd(1.6,2.6)*wm});
+    while(FJ.acc>=1){FJ.acc--;const v=R/T*(1.04-(.34+.22*ch)*Math.random()**2),aa=a+whip+rnd(-.05,.05)*(1+1.5*ch)+(MOD('fork')?(()=>{const n=MOD('fork')+1,w=Math.min(.9,.3*MOD('fork'));FJ.fk=((FJ.fk||0)+1)%n;return-w+2*w*FJ.fk/(n-1)})():0)/* fork n: n+1 streams fanned out */+(MOD('back')&&(FJ.bk=!FJ.bk)?Math.PI+(MOD('back')>1?(FJ.bs=((FJ.bs||0)+1)%MOD('back'),(FJ.bs-(MOD('back')-1)/2)*.45):0):0)/* back jet n: n jets fanned behind */,bkj=Math.cos(aa-a)<0;Pp.push({x:bkj?P.x-ca*.4:nx,y:bkj?P.y-sa*.3:ny,z:z0,vz:vz0*(1+rnd(-.1,.1)*(1+2*ch)),vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,age:0,d:0,id:Math.random()*100,o:0,land:-1,rl:.09,em:0})}}
+  else FJ.acc=0;
+  for(const p of Pp){p.age+=dt;const k=Math.min(1.3,p.d/R);
+    if(p.land<0){const sp=Math.hypot(p.vx,p.vy);p.x+=p.vx*dt;p.y+=p.vy*dt;p.d+=sp*dt;p.vz-=gz*dt;p.z+=p.vz*dt;
+      if(isSolid(Math.floor(p.x),Math.floor(p.y))&&!(NB_SINK(Math.floor(p.x),Math.floor(p.y))&&(p.nin=(p.nin||0)+sp*dt)<NEST_SINK-.45*Math.abs(p.vy)/(sp||1))){/* the drawn stream runs into a nest's footprint as far as the hit does (NEST_SINK), so it reaches the heap */p.dead=1;{const tx=Math.floor(p.x),ty=Math.floor(p.y),hk=tx+ty*W,sv=solid[hk];if(sv===2||sv===3||sv===8||(furn&&furn[hk]&&sv!==1)){const sp=Math.hypot(p.vx,p.vy)||1,ux=p.vx/sp,uy=p.vy/sp,kk=Math.min(1,k);for(let b=0;b<4;b++){const sd=rnd(-1,1);Wp.push({x:Math.min(tx+1.1,Math.max(tx-.1,p.x-ux*.15)),y:ty+rnd(.45,.8),h:.35+rnd(0,5)/16,vx:(-uy*sd*rnd(14,32)-ux*rnd(-4,8))/16,vy:0,vh:rnd(20,40)/16,age:0,life:rnd(.26,.44),r0:(1.6+1.4*kk)*rnd(.85,1.2)*wm,hh:1.05})}if(Math.random()<.3)FJ.sp.push({x:p.x-ux*.2,y:ty+.7,h:.5,vx:(-uy*rnd(-14,14)-ux*rnd(2,10))/16,vy:0,vh:rnd(14,28)/16,age:0,life:rnd(.3,.6),nb:1});continue}}for(let b=0;b<2;b++)Wp.push({x:p.x-p.vx*dt,y:p.y-p.vy*dt,h:Math.max(0,p.z),vx:rnd(-4,4)/16,vy:0,vh:rnd(20,36)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*wm});continue}
+      p.em+=dt*40*(1+.6*ch)*Math.pow(Math.max(0,k-.3),1.3);while(p.em>=1){p.em--;Wp.push({x:p.x+rnd(-1.5,1.5)*(1+ch)/16,y:p.y,h:p.z+rnd(-1,1)/16,vx:p.vx*.3+rnd(-4,4)*(1+2*ch)/16,vy:p.vy*.3,vh:rnd(20,36)*(1+.5*ch)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*rnd(.8,1.2)*(1+.1*ch)*wm})}
+      if(p.z<=0){p.z=0;p.land=p.age;p.vx*=.3;p.vy*=.3;if(runners.length&&Math.random()<.3)scorchRunner(p.x+rnd(-3,3)/16,p.y+rnd(-3,3)/16,.1,2.6);if(FJ_PUD&&!isSolid(Math.floor(p.x),Math.floor(p.y))&&!FJ.pud.some(q=>Math.abs(q.x-p.x)<3.5/16&&Math.abs(q.y-p.y)<2.5/16&&q.age<q.life*.6))FJ.pud.push({x:p.x,y:p.y,age:0,life:rnd(1,1.6),em:0})}}
+    else{const f=Math.exp(-dt*5);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt}
+    p.o=(fjN(p.id,t*7*(1+ch))-.5)*2*k*k*6*(1+1.2*ch)}
+  FJ.P=Pp.filter(p=>!p.dead&&(p.land<0||p.age-p.land<p.rl));
+  for(const q of FJ.pud){q.age+=dt;const u=q.age/q.life;q.em+=dt*36*(1+.4*ch)*(1-u);while(q.em>=1){q.em--;Wp.push({x:q.x+rnd(-3,3)/16,y:q.y+rnd(-1,1)/16,h:0,vx:rnd(-4,4)/16,vy:0,vh:rnd(26,44)/16,age:0,life:rnd(.2,.36)*(1-u*.5),r0:rnd(1.3,2.4)*wm})}
+    if(Math.random()<dt*6){const o={x:q.x+rnd(-3,3)/16,y:q.y+rnd(-1.5,1.5)/16,age:0,life:rnd(1.5,3)};FJ.sc.push(o);scorchRunner(o.x,o.y,.3,2.4)}}
+  FJ.pud=FJ.pud.filter(q=>q.age<q.life);for(const s of FJ.sc)s.age+=dt;FJ.sc=FJ.sc.filter(s=>s.age<s.life).slice(-260);
+  // BURNING THINGS share this fire: every burning floor tile (fire[]) and furniture tile (fburn[]) on screen keeps throwing up ragged clumps from a glowing bed,
+  // which merge with their neighbours (and the stream) into one sheet; the burn catches small, grows, then shrinks and reddens as it runs out
+  {if(!FJ.ba||FJ.ba.length!==N)FJ.ba=new Float32Array(N);const bt=FJ.bt;bt.length=0;const i0=Math.max(0,Math.floor(camX-VW/2/TS)-2),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+2),j0=Math.max(0,Math.floor(camY-VH/2/TS)-2),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+3);
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;let f=0,fur=0;if(fire[k]>0&&!solid[k])f=Math.min(1,fire[k]*2.5);else if(fburn&&fburn[k]>0&&solid[k]){const ag=Math.max(0,(fheat[k]||fburn[k])-fburn[k]);f=Math.min(1.3,.1+ag*.7)*Math.min(1,fburn[k]/.45);fur=1}if(f<=0){FJ.ba[k]=0;continue}
+      bt.push([i,j,fur,f]);const top=fur?.45:0,yb=j+(fur?.9:.4)-FJ_FOOT;let a=FJ.ba[k]+dt*44*(fur?.12+.88*Math.min(1,f):.35+.65*f);const fz=fur?Math.max(.15,f):1;/* furniture: a freshly caught tile throws low, small tongues that grow with the burn */
+      while(a>=1){a--;Wp.push({x:i+(fur?rnd(-.05,1.05):rnd(.06,.94)),y:yb+(fur?rnd(-.85,.1):rnd(0,.5)),h:top+(fur?rnd(-3,2):rnd(-1.5,1.5))/16,vx:rnd(-4,4)/16,vy:0,vh:rnd(26,44)*(fur?.2+.75*fz:.6+.5*f)/16,age:0,life:rnd(.22,.38)*(fur?.35+.7*fz:.6+.5*f),r0:rnd(1.6,2.8)*(fur?.4+.7*fz:.7+.45*f),hh:1.05})}FJ.ba[k]=a;
+      if(Math.random()<dt*2.6*f)FJ.sm.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(10,16)*(fur?.4+.6*Math.min(1,f):.7+.3*f)/16,vx:rnd(-3,3)/16,vh:rnd(10,16)/16,age:0,life:rnd(1.1,1.7),r0:rnd(1.8,2.8)});/* smoke leaves from above the flames' tops, so it shows over the fire */
+      if(Math.random()<dt*2.5*f)FJ.sp.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(2,8)/16,vx:rnd(-8,8)/16,vy:0,vh:rnd(18,34)/16,age:0,life:rnd(.5,1),nb:1})}}
+  // WALL SPLASHES (licks, made where the jets hit a wall): spray clumps that flatten out along the wall face and climb it as they burn out
+  {const wm=.85+((P.fW||P.flame)-1)*.06;for(const l of licks){const a=1-l.life/l.max;l.em=(l.em||0)+dt*70;while(l.em>=1){l.em--;Wp.push({x:l.x+l.s*a*.45+rnd(-2,2)/16,y:l.y-FJ_FOOT,h:.3+a*.5+rnd(-1.5,1.5)/16,vx:(l.s*rnd(8,18)+rnd(-5,5))/16,vy:0,vh:rnd(24,46)/16,age:0,life:rnd(.18,.32),r0:(1.4+1.6*l.k)*rnd(.8,1.2)*wm,hh:.95})}}}
+  for(const w of Wp){w.age+=dt;w.x+=w.vx*dt;w.y+=w.vy*dt;w.h+=w.vh*dt}FJ.W=Wp.filter(w=>w.age<w.life);
+  if(on&&FJ.tip&&Math.random()<dt*22*(1+2.5*ch)){const f=(.3+Math.random()*.6)*Math.min(1,Math.hypot(FJ.tip.x-nx,FJ.tip.y-ny)/R),v=R*rnd(1.4,2.6);FJ.sp.push({x:nx+ca*R*f,y:ny+sa*R*f,h:z0*.8,vx:ca*v+rnd(-15,15)/16,vy:sa*v+rnd(-15,15)/16,vh:20/16,age:0,life:rnd(.3,.55)})}
+  for(const s of FJ.sp){s.age+=dt;const f=Math.exp(-dt*2.5);s.vx*=f;s.vy*=f;s.vh=s.vh*f+40/16*dt;s.px=s.x;s.py=s.y;s.ph=s.h;s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=s.vh*dt;if(!s.nb&&isSolid(Math.floor(s.x),Math.floor(s.y)))s.age=s.life}FJ.sp=FJ.sp.filter(s=>s.age<s.life);
+  if(on&&FJ.tip){FJ.sacc+=dt*12*(1+ch);while(FJ.sacc>=1){FJ.sacc--;const f=rnd(-.25,.05);FJ.sm.push({x:FJ.tip.x+ca*R*f+rnd(-3,3)/16,y:FJ.tip.y+sa*R*f,h:rnd(13,19)/16,vx:ca*8/16+rnd(-4,4)/16,vh:rnd(14,22)/16,age:0,life:rnd(1.1,1.7),r0:rnd(2,3.2)})}}
+  for(const m of FJ.sm){m.age+=dt;m.x+=m.vx*dt;m.h+=m.vh*dt}FJ.sm=FJ.sm.filter(m=>m.age<m.life);
+  let fd=-1;FJ.tip=null;for(const p of FJ.P)if(p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
+  FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
+function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
+  if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.M=new Float32Array(w*h);FJ.O=new Int32Array(w*h);FJ.G=new Float32Array(w*h)}
+  const H=FJ.H,S=FJ.S,B=FJ.B,M=FJ.M,O=FJ.O,G=FJ.G;H.fill(0);S.fill(0);B.fill(0);M.fill(0);G.fill(0);const ch=(P.flame-1)/7,blu=Math.max(0,(P.flame-6)/2),R=flameR(),wm=.85+((P.fW||P.flame)-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
+  let x0=w,y0=h,x1=-1,y1=-1;FJ.lift=0;FJ.rows=[];
+  /* fire, sparks and smoke on or in a nest heap are drawn in front of it (the heap is drawn at its base row and would hide them) */const NB=nests.filter(n=>NESTB(n)&&n.state!=='dead'&&Math.abs(n.fx-camX)<VW/TS/2+6),nRow=(x,y,r)=>{for(const n of NB)if(x>n.tx-3.2&&x<n.tx+4.2&&y>n.ty-2.8&&y<n.ty+1.1)return Math.max(r,n.ty+1);return r};
+  const scr=(x,y,hh)=>{const lf=L1M?l1Lift(x,y):0;if(lf>0)FJ.lift=1;return[X(x)*dpr,(Y(y)+(FJ_FOOT-hh-lf)*TS)*dpr,lf>0?-1:nRow(x,y,depthRow(x,y))]};
+  const stamp=(A,x,y,r,v,row,ow=1)=>{r*=gp;if(r<.5)r=.5;const a0=Math.max(0,Math.floor(x-r)),a1=Math.min(w-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(h-1,Math.ceil(y+r)),r2=r*r;if(a0>a1||b0>b1)return;
+    if(a0<x0)x0=a0;if(a1>x1)x1=a1;if(b0<y0)y0=b0;if(b1>y1)y1=b1;for(let yy=b0;yy<=b1;yy++)for(let xx=a0;xx<=a1;xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2){const i=yy*w+xx,c=v*(1-d2/r2);A[i]+=c;if(c*ow>M[i]){M[i]=c*ow;O[i]=row}}}};
+  for(const p of FJ.P){const k=Math.min(1.3,p.d/R),sp=Math.hypot(p.vx,p.vy)||1,[sx,sy,rw]=scr(p.x,p.y,p.z),ox=-p.vy/sp*p.o*gp,oy=p.vx/sp*p.o*gp;let r=(.7+5.2*Math.pow(k,1.05))*wm,v=(1.25-.75*Math.min(1,k))*(1+ch*2.2*Math.max(0,1-k*2.2));
+    {const e=Math.max(0,Math.min(1,(k-.55)/.4)),sm=e*e*(3-2*e);v*=1-.72*sm;r*=1-.3*sm}if(p.land>=0)v*=1-(p.age-p.land)/p.rl;stamp(H,sx+ox,sy+oy,r,v*.55,rw);if(blu&&p.land<0&&k<.7)stamp(B,sx+ox,sy+oy,r*.95,blu*.85*(1-k/.7),rw,0)}
+  for(const q of FJ.W){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),(q.hh||.62)*(1-u),rw)}
+  for(const[i,j,fur,f]of FJ.bt){const yb=j+(fur?.9:.65)-FJ_FOOT,hh=fur?.45:0;for(const ox of[.3,.7]){const[sx,sy,rw]=scr(i+ox,yb,hh);stamp(H,sx,sy,4*(.6+.4*f),.7*f,rw)}}
+  for(const q of FJ.pud){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u),rw)}
+    for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);const sv=.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3);stamp(S,sx,sy,m.r0+u*5,sv,rw,.3);if(m.g)stamp(G,sx,sy,m.r0+u*5,sv,rw,0)}
+  const pt=[];for(const s of FJ.sc){const[sx,sy,rw]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0,rw])}
+  for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
+  for(const[a,b]of pt){if(a<0||b<0||a>=w||b>=h)continue;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
+  if(x1<x0){FJ.bb=null;return}
+  // each pixel belongs to the floor row of whatever put the most heat there: one layer per row, so the walls' depth pass can slot each between the right walls
+  const bw=x1-x0+1,bh=y1-y0+1,L=new Map(),lay=r=>{let o=L.get(r);if(!o){o={r,img:new ImageData(bw,bh),a:1e9,b:-1}; L.set(r,o)}return o};
+  const gain=.36*(1-.38*ch),ns=.21/gp,nv=66*(1+.5*ch)*gp,na=1+.35*ch,cx=camX*TS*dpr,cy=camY*TS*dpr,tv=t*nv,sc=[98,96,110],/* smoke: a cool grey that reads on the blue floor and against the brown nests */put=(o,x,y,c,al)=>{const q=((y-y0)*bw+x-x0)*4,d=o.img.data;d[q]=c[0];d[q+1]=c[1];d[q+2]=c[2];d[q+3]=al;if(x<o.a)o.a=x;if(x>o.b)o.b=x};
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*w+x,bz=FJ_B4[(y&3)*4+(x&3)];if(M[i]<=0)continue;let v=H[i];
+    if(v>.01){const wx=x+cx,wy=y+cy+tv,n=fjN(wx*ns,wy*ns)*.65+fjN(wx*ns*2.3+9,(y+cy+tv*1.4)*ns*2.3)*.35;v*=1-na*.5+na*n;v=1-Math.exp(-v*gain*3)}else v=0;
+    v+=bz*.1;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;// the darkest step (0) is left out: it read as a dark outline round every flame
+    if(ci>=0){let c=pal[ci];if(blu){const b=B[i]+bz*.3;if(ci>=3&&b>.9)c=ci>=5?[225,240,255]:[170,210,255];else if(b>.4)c=ci>=4?[240,248,255]:ci>=3?[190,224,255]:ci>=2?[140,190,255]:[105,150,240]}put(lay(O[i]),x,y,c,255)}
+    else{const s=S[i]+bz*.25;if(s>.28)put(lay(O[i]),x,y,G[i]>S[i]*.5?ASH_SC:sc,s>.5?225:160)}}
+  for(const[a,b,u,kind,rw]of pt){if(a<0||b<0||a>=w||b>=h)continue;const o=lay(rw),q=((b-y0)*bw+a-x0)*4,d=o.img.data;
+    if(kind===0){if(H[b*w+a]>.01||d[q+3]>0)continue;if(u>.6)put(o,a,b,[230,90,30],Math.min(255,(u-.6)*2.2*255)|0);else put(o,a,b,[20,14,22],Math.min(1,u*1.6)*.7*255|0);continue}
+    put(o,a,b,kind===2?pal[3]:pal[(u<.4?5:u<.75?4:3)-(P.flame>=7?1:0)],255)}
+  const pool=FJ.pool||(FJ.pool=[]);let n=0;
+  for(const o of L.values()){if(o.b<0)continue;const c=pool[n]||(pool[n]=document.createElement('canvas'));n++;if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}c.getContext('2d').putImageData(o.img,0,0);
+    FJ.rows.push({r:o.r,cv:c,c0:Math.floor(camX+(o.a/dpr-VW/2)/TS),c1:Math.floor(camX+((o.b+1)/dpr-VW/2)/TS)})}
+  FJ.bb=[x0,y0,bw,bh]}
+// the torch on the end of the flamethrower burns with the stream's own look: a small heat field of rising blobs, the same scrolling noise,
+// ordered dither and palette (no darkest step), at the stream's pixel size. base = the top of the wrapping, in screen px.
+function torchFire(bx,by,lean,o){const gp=TS*dpr/16*(o&&o.s||1),Wd=Math.ceil(16*gp),Hd=Math.ceil(24*gp),cc=torchFire.cs||(torchFire.cs={}),ce=cc[Wd+'x'+Hd]||(cc[Wd+'x'+Hd]={c:document.createElement('canvas'),H:new Float32Array(Wd*Hd)}),c=ce.c;if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd}/* one canvas per size: the pilot light and the cressets */
+  const H=ce.H,ok=o?o.k:0;H.fill(0);const ox=Math.round(bx*dpr-Wd/2),oy=Math.round(by*dpr-Hd+3*gp),cx=Wd/2,cy=Hd-3*gp;
+  const st=(x,y,r,v)=>{r*=gp;const r2=r*r,a0=Math.max(0,Math.floor(x-r)),a1=Math.min(Wd-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(Hd-1,Math.ceil(y+r));for(let yy=b0;yy<=b1;yy++)for(let xx=a0;xx<=a1;xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2)H[yy*Wd+xx]+=v*(1-d2/r2)}};
+  st(cx,cy,2.6,1.7);for(let k=0;k<7;k++){const p=(t*1.7+k/7+ok*.13)%1,x=cx+(fjN(k*7.3+ok,t*2.4)-.5)*3*gp*p+lean*p*p*4*gp,y=cy-p*14*gp;st(x,y,2.6*(1-p)+.7,1.35*(1-p*.75))}
+  const ch=o?0:(P.flame-1)/7,pal=o||P.flame<7?FJ_PAL:FJ_HOT,gain=.36*(1-.38*ch),ns=.21/gp,tv=t*66*gp,g=c.getContext('2d'),img=g.createImageData(Wd,Hd),d=img.data;
+  for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){let v=H[y*Wd+x];if(v<=.01)continue;const ax=x+ox,ay=y+oy,bz=FJ_B4[(ay&3)*4+(ax&3)],n=fjN(ax*ns,(ay+tv)*ns)*.65+fjN(ax*ns*2.3+9,(ay+tv*1.4)*ns*2.3)*.35;
+    v*=.5+n;v=1-Math.exp(-v*gain*3)+bz*.1;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;if(ci<0)continue;const q=(y*Wd+x)*4,cc=pal[ci];d[q]=cc[0];d[q+1]=cc[1];d[q+2]=cc[2];d[q+3]=255}
+  g.putImageData(img,0,0);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,ox/dpr,oy/dpr,Wd/dpr,Hd/dpr);ctx.restore()}
+// draw the stream's row layers (all, or one row; the raised L1 flights are row -1) with the current transform
+function fjDraw(row){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const[x0,y0,bw,bh]=FJ.bb;ctx.save();ctx.imageSmoothingEnabled=false;
+  for(const o of FJ.rows)if(row===undefined?o.r>=0:o.r===row)ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);ctx.restore()}
+// queue the stream into the depth pass: one entry per row and column, each laying that row's layer within its column (no overlaps, so smoke isn't doubled)
+function fjQueue(){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const q=draw.dq,[x0,y0,bw,bh]=FJ.bb;
+  for(const o of FJ.rows){if(o.r<0)continue;for(let c=o.c0;c<=o.c1;c++)q.push([o.r,()=>{ctx.beginPath();ctx.rect(X(c),-1e5,TS,2e5);ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr)},c+.5,o.r+.5])}}

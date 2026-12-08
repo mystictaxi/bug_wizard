@@ -1,0 +1,24 @@
+// ---------- elevation: 0 floor, 1 cliff face / stairs row, 2 raised platform ----------
+const canStep=(a,b)=>a===b||!lvl||stair[a]||stair[b]||(lvl[b]===lvl[a])||(lvl[b]<lvl[a]&&(lvl[a]!==2||(railGap&&railGap[a])));
+function heightBlock(o,ox,oy){if(!lvl)return false;const a=Math.floor(ox)+Math.floor(oy)*W,b=Math.floor(o.x)+Math.floor(o.y)*W;if(a===b||canStep(a,b))return false;const bx=Math.floor(o.x)+Math.floor(oy)*W,by=Math.floor(ox)+Math.floor(o.y)*W;if(bx!==a&&canStep(a,bx)){o.y=oy}else if(by!==a&&canStep(a,by)){o.x=ox}else{o.x=ox;o.y=oy}return true}
+function buildFieldH(f,tx,ty){f.fill(9999);if(isSolid(tx,ty))return;const q=new Int32Array(N);let h=0,tl=0;q[tl++]=tx+ty*W;f[tx+ty*W]=0;
+  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0,d=f[k]+1;for(const[a,b]of DIRS){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(solid[j]||f[j]<=d||!canStep(j,k))continue;f[j]=d;q[tl++]=j}}}
+function steerH(x,y,gx,gy){const tx=Math.floor(x),ty=Math.floor(y),k0=tx+ty*W,f=fieldPH;const d0=f[k0];if(d0>=9999)return dirTo(x,y,gx,gy);if(d0<=1&&canStep(k0,Math.floor(gx)+Math.floor(gy)*W))return dirTo(x,y,gx,gy);
+  let best=d0,bx=-1,by=-1;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const nx=tx+a,ny=ty+b;if(isSolid(nx,ny))continue;if(a&&b&&(isSolid(tx+a,ty)||isSolid(tx,ty+b)))continue;const j=nx+ny*W;if(!canStep(k0,j))continue;if(a&&b&&(!canStep(k0,tx+a+ty*W)||!canStep(k0,tx+(ty+b)*W)))continue;const v=f[j]+(a&&b?.4:0);if(v<best){best=v;bx=nx;by=ny}}
+  return bx<0?dirTo(x,y,gx,gy):dirTo(x,y,bx+.5,by+.5)}
+// ---------- flow fields ----------
+function buildField(f,tx,ty){f.fill(9999);if(isSolid(tx,ty))return;const q=new Int32Array(N);let h=0,tl=0;q[tl++]=tx+ty*W;f[tx+ty*W]=0;
+  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0,d=f[k]+1;for(const[a,b]of DIRS){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W,sv=solid[j];if((sv&&sv!==2&&sv!==3)||f[j]<=d)continue;if(water&&water[j]&&!water[k])continue;f[j]=d;q[tl++]=j}}}
+function steer(x,y,f,gx,gy){const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H)return dirTo(x,y,gx,gy);const d0=f[tx+ty*W];if(d0<=1||d0>=9999)return dirTo(x,y,gx,gy);
+  const bl=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const k=x+y*W,v=solid[k];return(v&&v!==2&&v!==3)||(water&&water[k])};let best=d0,bx=-1,by=-1;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const nx=tx+a,ny=ty+b;if(bl(nx,ny))continue;if(a&&b&&(bl(tx+a,ty)||bl(tx,ty+b)))continue;const v=f[nx+ny*W]+(a&&b?.4:0);if(v<best){best=v;bx=nx;by=ny}}
+  return bx<0?dirTo(x,y,gx,gy):dirTo(x,y,bx+.5,by+.5)}
+function pushRect(o,r,x,y,x1=x+1,y1=y+1){const qx=clamp(o.x,x,x1),qy=clamp(o.y,y,y1),dx=o.x-qx,dy=o.y-qy,d=Math.hypot(dx,dy);
+  if(d<1e-4){const l=o.x-x,rr=x1-o.x,u=o.y-y,dd=y1-o.y,m=Math.min(l,rr,u,dd);if(m===l)o.x=x-r;else if(m===rr)o.x=x1+r;else if(m===u)o.y=y-r;else o.y=y1+r;return}
+  if(d<r){o.x+=dx/d*(r-d);o.y+=dy/d*(r-d)}}
+function pushHalf(o,r,x,y){const S=x>=0&&y>=0&&x<W&&y<H?halfAt(x+y*W):null;if(!S)return;
+  if(S.eng){const cx=S.x+S.s/2,a=S.ww*.65+r,b=HALF_D+r,dx=o.x-cx,dy=Math.max(0,o.y-S.y),q=(dx/a)**2+(dy/b)**2;if(q<1){const f=1/Math.sqrt(Math.max(q,1e-6));o.x=cx+dx*f;o.y=S.y+dy*f}return}
+  const b=halfBox(S);pushRect(o,r,b[0],b[1],b[2],b[3])}
+function pushSolidM(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x<0||y<0||x>=W||y>=H){pushRect(o,r,x,y);continue}const k=x+y*W,v=solid[k];if((v&&v!==2&&v!==3)||(water&&water[k]))pushRect(o,r,x,y);else pushHalf(o,r,x,y)}}
+function pushWater(o,r){if(!water)return;const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x>=0&&y>=0&&x<W&&y<H&&water[x+y*W])pushRect(o,r,x,y)}}
+function pushSolid(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(isSolid(tx+a,ty+b))pushRect(o,r,tx+a,ty+b);else pushHalf(o,r,tx+a,ty+b)}
+

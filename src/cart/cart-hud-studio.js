@@ -1,0 +1,7 @@
+// ---- HUD: two small dim numbers ----
+function cartHud(x,y){if(NOCART)return;const n=carryN(),ov=n>CARRY,E=cartHud;if(ov&&!E.ov||ov&&t-(E.at||0)>30&&!cartNear()){E.at=t}E.ov=ov;if(!ov)E.at=-99;
+  {const a=clamp(Math.min(t-E.at,E.at+5-t),0,1)*.9;if(a>0){ctx.save();ctx.textAlign='center';ctx.font='500 13px Inter,sans-serif';const msg='Over-encumbered: drop off or spend at the cart',w=ctx.measureText(msg).width;ctx.globalAlpha=a*.55;ctx.fillStyle='#000';ctx.fillRect(VW/2-w/2-10,VH-46,w+20,22);ctx.globalAlpha=a;ctx.fillStyle='#c9b8a0';ctx.fillText(msg,VW/2,VH-30);ctx.restore()}}
+  ctx.fillStyle='#8a8478';ctx.font='500 12px Inter,sans-serif';ctx.fillText(`${P.carry.c} bug parts · ${P.carry.s} salvage${n>CARRY?' · heavy':''}`,x,y)}
+// studio: the cart on the stage, facing the studio's angle (0 east, 90 south); Rolling turns the wheels, Wrecked shows the busted bed
+function cartStudio(x,y){CARTM=true;if(!P.carry)P.carry={c:0,s:0};CART={x,y,a:0,f:0,d:0,held:false,relT:1e9,idleT:0,state:'ok',bank:{c:0,s:0},roll:0,work:0,unatt:0,wreck:null,parts:[],studio:1}}
+function cartStudioPin(S){const c=CART;if(!c)return;const d=cartD8(S.ang*Math.PI/180);c.d=d;c.f=cartFof(d);c.a=d*Math.PI/4;c.x=S.cx;c.y=S.cy;c.relT=1e9;c.held=false;const b=S.anim==='bust';c.state=b?'busted':'ok';c.wreck=b?{x:S.cx,y:S.cy}:null;if(S.anim==='push'&&!S.pause)c.roll+=(S.dt||1/60)*2.4;c.studioArm=S.anim==='armor';if(S.anim==='alarm')c.alarmT=.5;c.tilt=S.anim==='push'?0:1}

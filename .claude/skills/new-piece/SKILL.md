@@ -20,7 +20,7 @@ Then read the sections for the kind of piece:
 - **Creatures:** Bestiary (size against the player, class, behaviour), Enemy readability, and Bosses & levels for bosses.
 
 ## 2. Study what is already there
-Find the closest existing pieces in `index.html` (for objects: walls, columns, furniture, fireplace; for creatures: one of the
+Find the closest existing pieces in `src/` (look them up in `MAP.md`) (for objects: walls, columns, furniture, fireplace; for creatures: one of the
 same class) and match their palette, pixel scale, outline weight, `wallLight`/`propTone`, `rimLight`, aging and contact shadow.
 Reuse matching art. Never hand-roll shading.
 

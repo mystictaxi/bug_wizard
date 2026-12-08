@@ -1,0 +1,86 @@
+// ---------- sound (synthesized placeholders) ----------
+let AC=null,verbIn=null,verbWet=null,master=null,noiseBuf=null,flameG=null,flameBP=null,rollG=null,rollF=null,muted=false;const lastS={};
+try{muted=localStorage.getItem('wx_mute')==='1'}catch(e){}
+let unlockEl=null;
+function unlockAudio(){audioInit();if(!AC)return;try{if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0)}catch(e){}
+  try{if(!unlockEl){unlockEl=document.createElement('audio');unlockEl.setAttribute('playsinline','');unlockEl.loop=true;unlockEl.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';}const pr=unlockEl.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
+/* every gesture until sound is truly on: iOS only lets a tap's END (touchend/click) start audio, and plays WebAudio through the silent switch only while the silent <audio> loop runs, so keep retrying both until both are going */
+['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!AC||AC.state!=='running'||!unlockEl||unlockEl.paused)unlockAudio()},true));
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new(globalThis.AudioContext||globalThis.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.55;master.connect(AC.destination);
+  {const sr=AC.sampleRate,len=Math.floor(sr*2.4),ir=AC.createBuffer(2,len,sr);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++){const tt=i/len;d[i]=(Math.random()*2-1)*Math.pow(1-tt,3.2)*(i<sr*.012?0:1)}}
+   const verb=AC.createConvolver();verb.buffer=ir;const pre=AC.createBiquadFilter();pre.type='lowpass';pre.frequency.value=3200;const wet=AC.createGain();wet.gain.value=.38;verbWet=wet;master.connect(pre);verbIn=pre;pre.connect(verb);verb.connect(wet);wet.connect(AC.destination)}
+  const len=AC.sampleRate;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;flameBP=AC.createBiquadFilter();flameBP.type='bandpass';flameBP.frequency.value=800;flameBP.Q.value=.7;flameG=AC.createGain();flameG.gain.value=0;src.connect(flameBP);flameBP.connect(flameG);flameG.connect(master);src.start()}catch(e){AC=null}}
+// sfx.wet: an extra send into the hall reverb for the sound being played (footsteps ring out in the stone rooms)
+function wetSend(g){if(!(sfx.wet>0)||!verbIn)return;const w=AC.createGain();w.gain.value=sfx.wet;g.connect(w);w.connect(verbIn)}
+function setMute(m){muted=m;try{localStorage.setItem('wx_mute',m?'1':'0')}catch(e){}if(master)master.gain.value=m?0:.55}
+function noise(dur,f,type,vol,q,f2,delay=0){const t0=AC.currentTime+delay,s=AC.createBufferSource();s.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t0);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t0+dur);fl.Q.value=q||1;
+  const g=AC.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);s.connect(fl);fl.connect(g);g.connect(master);wetSend(g);s.start(t0,Math.random()*.4);s.stop(t0+dur+.05)}
+/* skitter: a burst of 2 to 4 tiny bandpassed ticks. Baked once into 8 short clips (same ticks, same filter, same 20 ms fall) and played as one source, a gain and a pan: building 8 to 16 audio nodes per call, up to 40 calls a second in a nest fight, stalled the game (Dec 5) */
+function skitterBake(){const sr=AC.sampleRate,B=[];for(let v=0;v<8;v++){const len=Math.ceil(sr*.15),buf=AC.createBuffer(1,len,sr),a=buf.getChannelData(0),n=2+Math.floor(Math.random()*3);
+    for(let k=0;k<n;k++){const o=Math.floor(sr*k*rnd(.012,.03)),f=rnd(2800,6000),w0=6.2832*f/sr,al=Math.sin(w0)/(2*1.4),a0=1+al,b0=al/a0,b2=-al/a0,a1=-2*Math.cos(w0)/a0,a2=(1-al)/a0,g0=rnd(.6,1),m=Math.min(len-o,Math.floor(sr*.05));let x1=0,x2=0,y1=0,y2=0;
+      for(let q=0;q<m;q++){const x=Math.random()*2-1,y=b0*x+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;const tt=q/sr,env=tt<.02?g0*Math.pow(.001/g0,tt/.02):.001;a[o+q]+=y*env}}B.push(buf)}return B}
+function skitter(vol,pan){if(!AC||muted)return;const now=AC.currentTime;if(now-(skitter.t||0)<1/30)return;skitter.t=now;if(!skitter.B)skitter.B=skitterBake();
+  const s=AC.createBufferSource();s.buffer=skitter.B[Math.floor(Math.random()*8)];const g=AC.createGain();g.gain.value=vol;s.connect(g);let out=g;if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(pan+rnd(-.15,.15),-1,1);g.connect(pn);out=pn}out.connect(master);s.start(now);s.stop(now+.16)}
+function tone(f,dur,type,vol,f2,delay=0){const t0=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g);g.connect(master);wetSend(g);o.start(t0);o.stop(t0+dur+.05)}
+const GAP={tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
+function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
+  try{switch(name){
+    case'tink':tone(rnd(1500,1900),.05,'square',.05,600);noise(.04,4000,'highpass',.08);break;
+    case'boom':noise(1,1600,'lowpass',.9,.7,110);tone(95,.6,'sine',.7,34);tone(55,1,'triangle',.4,28);noise(.25,5000,'highpass',.25);break;
+    case'hammer':tone(rnd(140,165),.07,'square',.035,85);noise(.06,1100,'lowpass',.16);break;
+     case'place':tone(440,.05,'square',.1);tone(300,.07,'square',.08,null,.05);break;
+    case'whoosh':noise(.16,500,'bandpass',.22,1.2,2600);break;
+    case'crack':noise(.07,3200,'highpass',.55,.7);tone(1900,.05,'square',.12,500);break;
+    case'webhiss':noise(.32,5200,'highpass',.16,.7,2600);noise(.22,3400,'bandpass',.1,2.5,6200,.02);noise(.08,1200,'bandpass',.05,3,700);break;
+    case'squeal':{if(!sfx.sq){sfx.sq=[];const sr=AC.sampleRate;for(let v=0;v<4;v++){const d=.1+v*.025,n=Math.floor(sr*d),buf=AC.createBuffer(1,n,sr),a=buf.getChannelData(0),f0=2000+v*350;let ph=0;for(let q=0;q<n;q++){const k=q/n,f=f0*(1-.5*k)*(1+.08*Math.sin(q/sr*90)),env=Math.min(1,q/(sr*.006))*Math.pow(1-k,1.6);ph+=f/sr;const saw=2*(ph%1)-1;a[q]=(saw*.6+(Math.random()*2-1)*.35)*env*.035}sfx.sq.push(buf)}}
+      const src=AC.createBufferSource();src.buffer=sfx.sq[Math.floor(Math.random()*4)];src.playbackRate.value=rnd(.85,1.25);src.connect(master);src.start();break}
+    case'squish':{noise(.16,rnd(500,800),'lowpass',.38,5,110);noise(.05,2400,'bandpass',.14,2,700);tone(rnd(85,100),.09,'sine',.22,45);if(sfx.sq){const src=AC.createBufferSource(),g=AC.createGain();g.gain.value=2.2;src.buffer=sfx.sq[Math.floor(Math.random()*4)];src.playbackRate.value=rnd(.95,1.3);src.connect(g);g.connect(master);src.start(AC.currentTime+.03)}break}
+    case'splat':noise(.11,rnd(450,950),'lowpass',.2,5,140);break;
+    case'eat':noise(.07,500,'lowpass',.14,6,180);break;
+    case'hurt':tone(330,.18,'square',.16,110);break;
+    case'pickup':tone(660,.08,'sine',.2);tone(880,.08,'sine',.2,null,.07);tone(1320,.12,'sine',.18,null,.14);break;
+    case'up':[392,494,587,784,988].forEach((f,i)=>tone(f,.4,'triangle',.18,null,i*.07));noise(.5,2000,'bandpass',.12,1,6000);break;
+    case'zone':tone(72,1.8,'sawtooth',.16,44);noise(1.5,320,'lowpass',.35,.7,70);tone(146,.6,'square',.07,73,.1);break;
+    case'agony':tone(1300,1.9,'sawtooth',.26,320);tone(1950,1.5,'square',.09,600,.05);noise(2,2600,'bandpass',.45,1.4,700);tone(90,2.2,'sawtooth',.35,34);noise(1.6,900,'bandpass',.5,1,180,.5);tone(1100,1.2,'sawtooth',.18,420,1.1);break;
+    case'bsqueal':tone(900,.75,'sawtooth',.2,360);tone(1380,.6,'square',.07,540,.04);noise(.75,2400,'bandpass',.32,1,900);tone(120,.9,'sawtooth',.22,52);break;
+    case'roar':noise(1.6,900,'bandpass',.9,1.2,140);tone(70,1.5,'sawtooth',.35,28);tone(104,1.1,'square',.12,40,.05);noise(.5,3000,'highpass',.25,.7,800);break;
+    case'buzz':{for(let q=0;q<3;q++)tone(rnd(170,230),.9,'sawtooth',.018,rnd(150,240));noise(.8,1800,'bandpass',.03,3);break}
+    case'rumble':noise(2.4,220,'lowpass',.7,.7,50);tone(42,2.2,'sine',.55,26);tone(63,1.6,'sawtooth',.08,40,.3);break;
+    case'charge':tone(110,.55,'sawtooth',.14,340);break;
+    case'thud':tone(70,.25,'sine',.5,38);noise(.2,420,'lowpass',.35);break;
+    case'drum':tone(62,.32,'sine',.55,34);noise(.12,260,'lowpass',.4);break;
+    case'drum2':tone(58,.2,'sine',.32,36);noise(.08,220,'lowpass',.22);break;
+    case'tick':noise(.04,5200,'highpass',.12);tone(1400,.03,'square',.03);break;
+    case'gulp':tone(190,.22,'sine',.35,60);tone(120,.22,'sine',.28,48,.16);break;
+    case'grow':tone(80,.5,'sawtooth',.2,160);noise(.4,600,'lowpass',.3,2,200);break;
+    case'stuck':noise(.4,420,'lowpass',.4,9,140);tone(90,.3,'triangle',.18,60);break;
+    case'free':noise(.14,800,'bandpass',.3,3,2200);break;
+    case'siphon':noise(1.3,280,'bandpass',.22,1.5,1900);break;
+    case'nestdie':noise(1.3,1300,'lowpass',.8,.7,80);[523,659,784,1046].forEach((f,i)=>tone(f,.5,'triangle',.17,null,.25+i*.1));break;
+    case'trapped':tone(220,.45,'sawtooth',.14,110);tone(233,.45,'sawtooth',.1,116);break;
+    case'cresset':noise(.6,500,'lowpass',.3,.6,1400);noise(.3,2200,'bandpass',.08,1,700,.05);tone(150,.4,'triangle',.06,240);break;
+    case'hearth':noise(1.2,300,'lowpass',.5,.8,1800);noise(.6,2500,'bandpass',.2,1,600,.2);tone(110,.8,'triangle',.15,220);break;
+    case'voice':{const b=rnd(260,360);tone(b,.12,'triangle',.1,b*1.25);tone(b*1.2,.14,'triangle',.08,b*.9,.12)}break;
+    case'scream':tone(rnd(700,900),.5,'sawtooth',.1,rnd(400,500));noise(.4,2500,'bandpass',.12,3,1200);break;
+    case'rescue':[659,784,988,1318].forEach((f,i)=>tone(f,.4,'sine',.18,null,i*.09));break;
+    case'thud':noise(.16,180,'lowpass',.35,1,60);tone(70,.14,'sine',.25,40);break;
+    case'step':{const v=sfx.v??1,ft=sfx.ft=-(sfx.ft||1),k=ft>0?1:1.07,t0=AC.currentTime,src=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;fl.type='lowpass';fl.frequency.setValueAtTime(rnd(380,460)*k,t0);fl.frequency.exponentialRampToValueAtTime(220,t0+.07);fl.Q.value=.5;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.07*v,t0+.012);g.gain.exponentialRampToValueAtTime(.001,t0+.08);src.connect(fl);fl.connect(g);g.connect(master);sfx.wet=.4;wetSend(g);sfx.wet=0;src.start(t0,Math.random()*.4);src.stop(t0+.12)}break;/* a little guy's step: a quiet, muffled pad, like soft cloth soles on stone: dark filtered noise that eases in (no click) and fades fast, no low thump (that made boots), the two feet a touch apart; barely any echo. sfx.v: how hard the foot comes down (his stride builds up) */
+    case'cartknock':{const v=sfx.v??1;sfx.wet=1;noise(.09,rnd(220,300),'lowpass',.06*v,.8);tone(rnd(58,70),.09,'sine',.03*v,42);sfx.wet=0}break;// the cart's iron tyres dropping over a flagstone joint
+    case'cartscuff':{const v=sfx.v??1;noise(.14,rnd(500,700),'bandpass',.06*v,1.4,280)}break;// wheels skidding round as it swings on you
+    case'stepwet':sfx.wet=.5;noise(.07,rnd(600,850),'lowpass',.06*(sfx.v??1),4,300);sfx.wet=0;break;/* a small wet pat */
+    case'skit':noise(.018,rnd(3500,6500),'highpass',rnd(.02,.05),.8);break;
+    case'sputter':noise(.06,900,'bandpass',.08,2);break;
+    case'lowfuel':tone(880,.08,'square',.06);tone(660,.1,'square',.06,null,.1);break;
+    case'fuel':noise(.35,600,'bandpass',.18,2,2200);tone(330,.15,'sine',.12,660,.05);break;
+    case'refill':tone(rnd(520,620),.05,'sine',.05,700);break;
+    case'slash':noise(.12,1800,'bandpass',.18,1.5,4500);break;
+    case'clang':tone(rnd(900,1100),.12,'square',.07,rnd(500,600));noise(.06,3500,'highpass',.12);break;
+    case'rainbow':[523,659,784,988,1175,1568].forEach((f,i)=>tone(f,.5,'sine',.14,null,i*.06));noise(.8,6000,'highpass',.06);break;
+    case'shield':tone(220,.6,'sine',.18,440);tone(330,.6,'sine',.12,660,.08);noise(.5,3000,'bandpass',.08,2);break;
+    case'curl':tone(520,.07,'square',.09,260);break;
+    case'sizzle':noise(.22,4200,'highpass',.08);break;
+    case'win':[523,659,784,1046,1318].forEach((f,i)=>tone(f,.7,'triangle',.22,null,i*.12));break;
+    case'lose':[392,330,262,196].forEach((f,i)=>tone(f,.55,'sawtooth',.11,null,i*.2));break}}catch(e){}}
+

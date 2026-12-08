@@ -1,5 +1,5 @@
 // Bakes the bestiary portraits: each bug drawn by the studio (its real in-game art) on a clear stage, cropped to its pixels at art scale.
-// usage: node tools/bestiary/portraits.js   then   python3 tools/bestiary/embed.py   (writes BEST_ART into index.html)
+// usage: node tools/bestiary/portraits.js   then   python3 tools/bestiary/embed.py   (writes BEST_ART into src/data/bestiary-art.js and rebuilds)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../..');
 const KEYS={slick:'slick',big:'big',sticky:'sticky',acid:'acid',moth:'moth',slug:'slug',milli:'milli',pill:'pill',ram:'ram',helm:'helm',flea:'flea',locust:'locust',wasp:'wasp',beetle:'beetle',centipede:'centipede',spider:'spider',bomber:'bomber',skull:'skull'};

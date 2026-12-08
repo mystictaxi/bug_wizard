@@ -1,7 +1,11 @@
 # BUG WIZARD: notes for Claude
 
-- Game = `index.html`, one big minified-style script. Edit with exact-string replacements; after edits run
-  `node --check` on the extracted script: `python3 -c "import re;s=open('index.html').read();open('/tmp/g.js','w').write(re.findall(r'<script>(.*?)</script>',s,re.S)[-1])" && node --check /tmp/g.js`
+- **Code layout:** the game's source is `src/` (about 100 files by subject: `core/`, `render/`, `props/`, `creatures/`, `bosses/`,
+  `levels/`, `zones/`, `cart/`, `outdoors/`, `pub/`, `studio/` ...). `python3 build.py` joins them in `src/files.txt` order into
+  `index.html` (and its copy `nes.html`), runs `node --check`, and rewrites `MAP.md`. **Never edit `index.html` by hand** (a hook
+  blocks it); edit `src/` and build. `src/page.html` holds the markup and styles.
+- **Finding things:** look the name up in `MAP.md` (every file and what it declares), then open that file. Files share one scope,
+  so order in `src/files.txt` matters for `const`/`let`; a new file goes in the list next to what it uses.
 - Verify visual changes with a Playwright screenshot at a desktop viewport (1280x800; desktop is the preferred target, not phone), and gameplay changes with the bot (`bot/run.py`).
 - Before showing a visual change, check that it makes physical sense in the 3/4 view: walk the spot from several angles (approach, standing on it, beside it, below it), and look for floating pieces, gaps, overlaps, things drawn on the wrong side of something, and heights that don't match neighbouring walls. Also check how it layers with the player and the flames (in front of / behind, nothing clipping through), that it takes light from nearby flames and torches like the walls do, that its colours sit in the existing palette, and that matching parts (e.g. two flights of the same stair) share one look. Change only what was asked; ask if the request is unclear.
 - **New objects and creatures:** always load the `new-piece` skill (`.claude/skills/new-piece/SKILL.md`) before designing or drawing any new or changed object, prop, furniture, wall piece, creature, bug or boss. A `UserPromptSubmit` hook (`.claude/hooks/new-piece-reminder.py`) reminds you when a request sounds like one.
@@ -14,7 +18,7 @@
   Only level 1 exists today; each future level gets its own checklist.
 - Studio: `index.html#studio` (or `#studio&subj=chair&anim=idle&ang=90`): empty stage with a subject picker, facing, action, zoom, background, ambient, two movable lights, torch, pause, Save PNG. Use it to check any character, creature or object from every angle and under different light. Subjects are one table, `STUDIO_SUBJECTS` in `index.html` (`key:[label, kind, opts]`); a new piece of furniture is one entry (`furn` with its `FT` name and footprint), wall pieces, doors and fireplaces are `scene` subjects (the studio loads real level 1 and frames the first example); other kinds may need a branch in `studioSubject`. `python3 tools/studio/build.py --list` lists them.
 - **Studio review rule (every change to a character, creature or object):** run `python3 tools/studio/build.py <subject> [action] [facing]`. It writes a tiny `tools/studio/build/studio.html` (just the opening subject) and `engine.js` (the game), and says whether the engine changed since the last publish. Publish `studio.html` to the studio artifact, https://claude.ai/artifact/6Ge3iVYzsh9xZMaohkYaNe (as `url`; never a new artifact). Only if it says the engine CHANGED, also pass `files={"engine.js": "tools/studio/build/engine.js"}` (list the artifact's files first), then run `build.py --published` and commit `tools/studio/engine.sha`. Then `open` the artifact. The page is small, so reading it before a publish is cheap.
-- Bot source lives in `bot/bot.js`; always re-embed with `bot/embed.py` after changing it.
+- Bot source lives in `bot/bot.js`; the build pulls it in (`src/debug/bot-hook.js`), so just rebuild after changing it.
 - The design bible (tone, systems, bestiary, backlog) is the BUG WIZARD Design Bible doc. Tone rule: no relief/celebration moments.
 - The owner prefers brief replies.
 - **Auto-push rule (standing permission from the owner):** when a task is done and tests out OK (`node --check`, bot run for
