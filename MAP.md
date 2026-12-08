@@ -8,29 +8,29 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 
 | id | kind | label | file | studio |
 |---|---|---|---|---|
-| `small_table` | furn FT.STABLE | Small table | `props/furniture/small_table.js` | `stable` |
+| `small_table` | furn FT.STABLE | Small table | `props/furniture/small_table.js` | `small_table` |
 | `table` | furn FT.TABLE | Table | `props/furniture/table.js` | `table` |
-| `table_tipped` | furn FT.TIPPED | Table (tipped over) | `props/furniture/table_tipped.js` | `tipped` |
-| `chair` | furn FT.CHAIR | Chair | `props/furniture/chair.js` | `chair`, `chairdown` |
+| `table_tipped` | furn FT.TIPPED | Table (tipped over) | `props/furniture/table_tipped.js` | `table_tipped` |
+| `chair` | furn FT.CHAIR | Chair | `props/furniture/chair.js` | `chair`, `chair_down` |
 | `barrel` | furn FT.BARREL | Barrel | `props/furniture/barrel.js` | `barrel` |
 | `crate` | furn FT.CRATE | Crate | `props/furniture/crate.js` | `crate` |
 | `bier` | furn FT.BIER | Bier (chapel) | `props/furniture/bier.js` | `bier` |
-| `sheeted_heap` | furn FT.HEAP | Dust-sheeted heap | `props/furniture/sheeted_heap.js` | `heap` |
-| `bread_oven` | furn FT.OVEN | Bread oven | `props/furniture/bread_oven.js` | `oven` |
+| `sheeted_heap` | furn FT.HEAP | Dust-sheeted heap | `props/furniture/sheeted_heap.js` | `sheeted_heap` |
+| `bread_oven` | furn FT.OVEN | Bread oven | `props/furniture/bread_oven.js` | `bread_oven` |
 | `cauldron` | furn FT.CAULD | Cauldron | `props/furniture/cauldron.js` | `cauldron` |
-| `chopping_block` | furn FT.BLOCK | Chopping block | `props/furniture/chopping_block.js` | `block` |
-| `flour_sacks` | furn FT.SACK | Flour sacks | `props/furniture/flour_sacks.js` | `sack` |
-| `choir_stall` | furn FT.STALL | Choir stall (chapel) | `props/furniture/choir_stall.js` | `stall` |
-| `candle_stand` | furn FT.CANDST | Candle stand (chapel) | `props/furniture/candle_stand.js` | `candlestand` |
+| `chopping_block` | furn FT.BLOCK | Chopping block | `props/furniture/chopping_block.js` | `chopping_block` |
+| `flour_sacks` | furn FT.SACK | Flour sacks | `props/furniture/flour_sacks.js` | `flour_sacks` |
+| `choir_stall` | furn FT.STALL | Choir stall (chapel) | `props/furniture/choir_stall.js` | `choir_stall` |
+| `candle_stand` | furn FT.CANDST | Candle stand (chapel) | `props/furniture/candle_stand.js` | `candle_stand` |
 | `pew` | furn FT.PEW | Pew | `props/furniture/pew.js` | `pew` |
 | `bed` | furn FT.BED | Bed | `props/furniture/bed.js` | `bed` |
 | `shelf` | furn FT.SHELF | Shelf | `props/furniture/shelf.js` | `shelf` |
-| `weapon_rack` | furn FT.RACK | Weapon rack | `props/furniture/weapon_rack.js` | `rack` |
+| `weapon_rack` | furn FT.RACK | Weapon rack | `props/furniture/weapon_rack.js` | `weapon_rack` |
 | `altar` | furn FT.ALTAR | Altar (chapel) | `props/furniture/altar.js` | `altar` |
 | `door_wood` | furn FT.DOOR | Wooden door (burns) | `props/furniture/door_wood.js` | — |
-| `fountain` | furn FT.FOUNT | Fountain | `props/furniture/fountain.js` | `fount` |
-| `big_bed` | cover FT.BIGBED | Big bed | `props/furniture/big_bed.js` | `bigbed` |
-| `great_table` | cover FT.GTABLE | Great table | `props/furniture/great_table.js` | `gtable` |
+| `fountain` | furn FT.FOUNT | Fountain | `props/furniture/fountain.js` | `fountain` |
+| `big_bed` | cover FT.BIGBED | Big bed | `props/furniture/big_bed.js` | `big_bed` |
+| `great_table` | cover FT.GTABLE | Great table | `props/furniture/great_table.js` | `great_table` |
 | `rug` | cover FT.RUG | Rug | `props/furniture/rug.js` | `rug` |
 
 ## Files

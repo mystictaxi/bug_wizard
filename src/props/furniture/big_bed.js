@@ -1,5 +1,5 @@
 // Big bed: furniture type FT.BIGBED (a cover: several tiles drawn as one piece, from the cover's north-west corner).
-piece('big_bed',{kind:'cover',ft:'BIGBED',label:"Big bed",studio:['bigbed'],
+piece('big_bed',{kind:'cover',ft:'BIGBED',label:"Big bed",studio:['big_bed'],
 art(cv,u,x,y,R2,bp){
 if(cv.f===FT.BIGBED){ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x+u,y+TS*3-u*2,TS*2,u*4);
     R2(0,-8,32,10,'#1e1816');R2(2,-10,28,3,'#2e2622');R2(0,-10,3,14,'#262020');R2(29,-10,3,14,'#262020');R2(4,-6,24,1,'#3a3030');

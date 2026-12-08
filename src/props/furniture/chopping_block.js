@@ -1,5 +1,5 @@
 // Chopping block: furniture type FT.BLOCK.
-piece('chopping_block',{kind:'furn',ft:'BLOCK',label:"Chopping block",studio:['block'],
+piece('chopping_block',{kind:'furn',ft:'BLOCK',label:"Chopping block",studio:['chopping_block'],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.BLOCK){// a butcher's chopping block: a hacked stump (70 cm), a cleaver bitten into its top, old stains
     R2(2,12,12,3,'rgba(0,0,0,.32)');R2(3,3,10,9,WM);R2(3,3,1,9,WT);R2(12,3,1,9,WD);for(const py of[5,8])R2(4,py,8,1,WD);

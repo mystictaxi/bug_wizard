@@ -1,5 +1,5 @@
 // Chair: furniture type FT.CHAIR.
-piece('chair',{kind:'furn',ft:'CHAIR',label:"Chair",studio:['chair','chairdown'],
+piece('chair',{kind:'furn',ft:'CHAIR',label:"Chair",studio:['chair','chair_down'],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.CHAIR&&fdir[k]&4){const d=fdir[k]&3,R0=R2;(R2=>{R2(2,12,12,3,'rgba(0,0,0,.28)');// the upright chair's size
     // knocked over onto its side: 1 fell east, 3 west (0/2 kept as a fallback)

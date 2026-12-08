@@ -1,5 +1,5 @@
 // Choir stall (chapel): furniture type FT.STALL.
-piece('choir_stall',{kind:'furn',ft:'STALL',label:"Choir stall (chapel)",studio:['stall'],
+piece('choir_stall',{kind:'furn',ft:'STALL',label:"Choir stall (chapel)",studio:['choir_stall'],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.STALL){// a choir stall facing south, across the chancel: its high back (95 cm, 12 px) along the north edge with a carved panel, the seat's top in front of it, the seat front; carved ends
     const WL='#3e3446';R2(xa,13,xb-xa,2,'rgba(0,0,0,.32)');R2(xa,-10,xb-xa,2,WT);R2(xa,-10,xb-xa,1,rim);R2(xa,-8,xb-xa,7,WM);for(let sx=xa+3;sx<xb-1;sx+=4)R2(sx,-7,1,5,WD);R2(xa,-2,xb-xa,1,'rgba(0,0,0,.3)');

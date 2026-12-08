@@ -1,5 +1,5 @@
 // Bread oven: furniture type FT.OVEN.
-piece('bread_oven',{kind:'furn',ft:'OVEN',label:"Bread oven",studio:['oven'],
+piece('bread_oven',{kind:'furn',ft:'OVEN',label:"Bread oven",studio:['bread_oven'],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.OVEN){if(furn[k-1]===FT.OVEN)return;// a domed bread oven built against the wall (2 tiles, 1.5 m, 20 px): stone and brick, soot over its arched mouth, embers inside
     const BR='#1f2250',BRL='#2a3066',BRD='#10122e',SOOT='#0e0e1c';R2(0,13,32,3,'rgba(0,0,0,.34)');
