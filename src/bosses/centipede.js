@@ -53,6 +53,6 @@ function recoil(c){if(BC(c))return;if(c.recoil<=0)txt(c.segs[0].x,c.segs[0].y-1.
 function onBeat(){pulse=1;
   for(const b of beetles)if(!b.mini)beetleStep(b)}
 function beetleStep(b){{
-    if(b.state==='walk'){const p=plan(b);if(p.aim){b.state='aim';b.dx=p.dx;b.dy=p.dy;b.aimT=b.mini?MINI_AIM:AIM_T;b.face=Math.atan2(p.dy,p.dx)}else if(!onCent(p.tx,p.ty)&&(!LDG||ldgOk(b.tx+b.ty*W,p.tx+p.ty*W)>0)/* beetles can't climb a ledge */){if(p.tx!==b.tx||p.ty!==b.ty)b.face=Math.atan2(p.ty-b.ty,p.tx-b.tx);b.tx=p.tx;b.ty=p.ty}}
+    if(b.state==='walk'){const p=plan(b);if(p.aim){b.state='aim';b.dx=p.dx;b.dy=p.dy;b.aimT=b.mini?MINI_AIM:AIM_T;b.face=Math.atan2(p.dy,p.dx)}else if(!onCent(p.tx,p.ty)&&(!LDG||ldgOk(b.tx+b.ty*W,p.tx+p.ty*W)>0)&&!(gard&&gard.wet&&gard.wet[p.tx+p.ty*W])/* beetles can't climb a ledge */){if(p.tx!==b.tx||p.ty!==b.ty)b.face=Math.atan2(p.ty-b.ty,p.tx-b.tx);b.tx=p.tx;b.ty=p.ty}}
     else if(b.state==='stun'){b.cnt--;if(b.cnt<=0){b.state='walk';b.tx=tileX(b.x);b.ty=tileY(b.y)}}}}
 

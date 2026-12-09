@@ -87,16 +87,17 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   // the moon's rim along the top, kept per column (each column is drawn in its own row)
   R.rim=[];for(let ci=0;ci<n;ci++){const pts=[];for(let x=ci*16;x<ci*16+16;x++)for(let y=0;y<H0;y++)if(op(x,y)){pts.push(x,y);break}R.rim.push({_pts:Int16Array.from(pts)})}
   // the hanging clumps (drawn live, blowing in the wind): one to three a column on the turfed stretches of the top, each a fan of blades
-  R.cl=[];for(let ci=0;ci<n;ci++){const L2=[];if(!R.rp[ci])for(let q=0,m=2+Math.floor(hs(ci,31,14)*3);q<m;q++){const x=ci*16+1+Math.floor(hs(ci,32+q,14)*14);if(top[x]<line[x]-7||rag(x,top[x]+1))continue;const bl=[];for(let b=0,nb=7+Math.floor(hs(x,33,14)*6);b<nb;b++){const r=hs(x,40+b,14);bl.push({a:(r-.5)*2.2,len:4+Math.floor(hs(x,50+b,14)*(hs(x,60+b,14)<.35?12:6)),ph:hs(x,70+b,14)*6.3,dx:Math.round((hs(x,80+b,14)-.5)*3)})}L2.push({x,y:top[x]+1,bl})}R.cl.push(L2)}
+  R.cl=[];for(let ci=0;ci<n;ci++){const L2=[];if(!R.rp[ci])for(let q=0,m=2+Math.floor(hs(ci,31,14)*3);q<m;q++){const x=ci*16+1+Math.floor(hs(ci,32+q,14)*14);if(top[x]<line[x]-7||rag(x,top[x]+1))continue;const bl=[];for(let b=0,nb=4+Math.floor(hs(x,33,14)*3);b<nb;b++){const r=hs(x,40+b,14);bl.push({a:(r-.5)*2.6,len:7+Math.floor(hs(x,50+b,14)*(hs(x,60+b,14)<.4?11:6)),ph:hs(x,70+b,14)*6.3,dx:Math.round((hs(x,80+b,14)-.5)*5)})/* few long strands, like the field's tufts */}L2.push({x,y:top[x]+1,bl})}R.cl.push(L2)}
   R.y0=y0;return R.c=c}
 // a column's hanging clumps: each blade springs up and out from the lip, then droops over the edge under its own weight and hangs down the face,
 // bent downwind and fluttering (windAt, the forest's gusts); lit by the flames reaching the lip (lightLv), black out of the light
 const LDG_GC=['#000000','#162430','#243b45','#314b55','#4a6a72'];
 function ldgGrass(R,ci,dx,dy,u,wx,wy){const C=R.cl&&R.cl[ci];if(!C||!C.length)return;const Lv=UNLIT?5:Math.max(0,Math.min(5,Math.round(Math.min(1,lightLv(wx,wy)*1.25)*5)));if(Lv<=0)return;
-  const PAL=NESA?NGR:LDG_GC,st=f=>Math.max(0,Math.min(4,Math.round(Lv*.6+f*2.4-2.1))),w=windAt(wx,wy),X0=Math.round(dx),Y0=Math.round(dy);
-  for(const K of C)for(const B of K.bl){let x=K.x+B.dx+.5,y=K.y,ang=B.a*.9;const fl=Math.sin(t*(4.5+w*2)+B.ph+K.x*.3)*(.25+w*.2),n=B.len;
-    for(let q=0;q<n;q++){const f=q/n;ctx.fillStyle=PAL[st(.15+f*.85)];ctx.fillRect(X0+Math.floor(x)*u,Y0+Math.round(y)*u,u,u);
-      ang+=(ang>0?.32:-.32)*(.4+f)+(w*.09+fl*.12)*Math.cos(ang)/* droop away from upright, then the wind */;ang=clamp(ang,-3,3);x+=Math.sin(ang);y-=Math.cos(ang)*.9}}}
+  const PAL=NESA?NGR:LDG_GC,st=f=>Math.max(0,Math.min(4,Math.round(Lv*.6+f*2.4-2.8)/* the field's shade (its light comes from nesLv, a little lower) */)),w=windAt(wx,wy),X0=Math.round(dx),Y0=Math.round(dy);
+  const px=[];for(const K of C)for(const B of K.bl){let x=K.x+B.dx+.5,y=K.y,ang=B.a*.9;const fl=Math.sin(t*(4.5+w*2)+B.ph+K.x*.3)*(.25+w*.2),n=B.len;
+    for(let q=0;q<n;q++){const f=q/n;px.push(Math.floor(x),Math.round(y),st(.15+f*.85));
+      ang+=(ang>0?.22:-.22)*(.4+f)+(w*.09+fl*.12)*Math.cos(ang)/* droop away from upright, then the wind */;ang=clamp(ang,-3,3);x+=Math.sin(ang);y-=Math.cos(ang)*.9}}
+  /* the same black line over the top and sides as the field's tufts (gOutline), then the blades */ctx.fillStyle='#000';for(let i=0;i<px.length;i+=3){const x=X0+px[i]*u,y=Y0+px[i+1]*u;ctx.fillRect(x-u,y,u*3,u);ctx.fillRect(x,y-u,u,u)}for(let i=0;i<px.length;i+=3){ctx.fillStyle=PAL[px[i+2]];ctx.fillRect(X0+px[i]*u,Y0+px[i+1]*u,u,u)}}
 // a ramp: the turf goes down the slope (the floor under it); over it, the slope's steps (roots across it, or stones and ruts for the trail) and the rock's broken ends at its sides
 function ldgRampArt(Q){if(Q.c)return Q.c;const w=(Q.x1-Q.x0+1)*16,fh=Q.h*16,T=LDG_TOP,H0=T+fh+2,{c,g,id,D}=ldgPix(w,H0),sd=Q.sd%9973,ST=LDG_ST,
     hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+sd+(s||0)*3.7)*43758.5453;return v-Math.floor(v)},
