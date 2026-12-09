@@ -44,6 +44,17 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
   for(const Pl of G.pl){if(Pl.x0>i1+1||Pl.x0+Pl.W0/16<i0-1||Pl.y0>j1+1||Pl.y0+Pl.H0/16<j0-1)continue;const X0=Math.round(X(Pl.x0)),Y0=Math.round(Y(Pl.y0)),w=Math.min(1.6,Math.abs(windAt(Pl.cx,Pl.cy))),g=Pl.sc.getContext('2d');
     ctx.drawImage(Pl.base,X0,Y0,Pl.W0*u,Pl.H0*u);
     g.clearRect(0,0,Pl.W0,Pl.H0);g.imageSmoothingEnabled=false;
+    /* dark green algae drifting in the water; wading through stirs it up, it swirls off your feet and slowly settles back (owner, Dec 9) */
+    {if(!Pl.alg){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0],A=Pl.alg=[];let s=(Pl.x0*131+Pl.y0*977)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647;
+        /* scum: a patchy fringe hugging the shore, thick at the edge, thinning out a few pixels in (owner, Dec 9) */
+        const DR=[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5)continue;let d=11;for(const[ux,uy]of DR)for(let st=1;st<d;st++)if(at(Math.round(x+ux*st),Math.round(y+uy*st*.6))<=.5){d=st;break}if(d>10)continue;
+          const ag=Math.atan2(y-H0/2,x-W0/2),pt=Math.sin(ag*5+Pl.ph)*.5+Math.sin(ag*11+Pl.ph*2.3)*.35+Math.sin(ag*23+x*.1)*.25,lim=4+Math.max(0,pt+.3)*9;if(d>lim)continue;if(r()>(d<=3?.9:.7)*(1-d/(lim+1)*.55))continue;A.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:d<lim*.5?0:1})}}
+
+      const A=Pl.alg;if(state==='play'&&!STUDIO&&Pl.alF!==draw.fn){Pl.alF=draw.fn;const wd=G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W],px=(P.x-Pl.x0)*16,py=(P.y+.2-Pl.y0)*16,pvx=P.vx||0,pvy=P.vy||0,mv=Math.min(1,Math.hypot(pvx,pvy));
+        /* caught in your wake the scum breaks into bits and is dragged along your path, then drifts slowly back into its fringe (owner, Dec 9) */
+        const tvx=pvx*16/60*.85,tvy=pvy*16/60*.85;for(const a of A){if(wd){const ex=a.x+a.dx-px,ey=(a.y+a.dy-py)*2.2,d=Math.hypot(ex,ey)+.01;if(d<14){const f=(14-d)/14;a.vx+=(tvx-a.vx)*f*.3*mv+ex/d*f*(.05+mv*.12)+(Math.random()-.5)*f*.25*mv;a.vy+=(tvy-a.vy)*f*.3*mv+ey/d*f*(.03+mv*.06)+(Math.random()-.5)*f*.12*mv;a.s=Math.min(1,a.s+f*(.05+mv*.25))}}
+          const k=.0012*(1-a.s)*(1-a.s);a.vx=(a.vx-a.dx*k)*.95;a.vy=(a.vy-a.dy*k)*.95;const nx=Math.round(a.x+a.dx+a.vx),ny=Math.round(a.y+a.dy+a.vy);if(nx<0||ny<0||nx>=Pl.W0||ny>=Pl.H0||Pl.F[nx+ny*Pl.W0]<=.5){a.vx*=-.3;a.vy*=-.3}else{a.dx+=a.vx;a.dy+=a.vy}a.s*=.993}}
+      for(const a of A){const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<0||y<0||x>=Pl.W0||y>=Pl.H0||Pl.F[x+y*Pl.W0]<=.5)continue;g.fillStyle=a.s>.35?'#3e7a34':a.c?'#1e4a1e':'#2a5a26';g.fillRect(x,y,1,1);if(a.s>.5&&(a.x&1))g.fillRect(x+(a.vx>0?-1:1),y,1,1)/* a stirred wisp trails */}}
     // the reflections waver: each two-pixel band slides a pixel or two side to side, more in a gust
     for(let y=0;y<Pl.H0;y+=2){const off=Math.round(Math.sin(t*1.7+y*.31+Pl.ph)*(.35+w*.9)+Math.sin(t*.9+y*.11)*w*.6);g.drawImage(Pl.R,0,y,Pl.W0,2,off,y,Pl.W0,2)}
     for(const L of Pl.gl){const s=Math.sin(t*(L.lone?2.3:1.4)+L.ph);if(L.lone&&s<.55)continue;/* lone glints come and go */const len=Math.max(1,Math.round(L.L*(.6+.4*s)*(1+w*.3))),x=Math.round(L.x+Math.sin(t*1.1+L.ph+L.y*.2)*(1+w*1.5));
