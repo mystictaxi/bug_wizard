@@ -8,7 +8,8 @@ function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;const wi=2+FLOORK.ind
   for(let k=0;k<W*H;k++){if(seen[k]||flOv[k]!==wi)continue;const st=[k],T=[];seen[k]=1;
     while(st.length){const q=st.pop();T.push(q);const x=q%W,y=(q/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(!seen[n]&&flOv[n]===wi){seen[n]=1;st.push(n)}}}
     let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const q of T){const x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
-    G.pl.push(gPoolBake(T,x0-1,y0-1,x1+2,y1+2))}}
+    G.pl.push(gPoolBake(T,x0-1,y0-1,x1+2,y1+2))}
+  {let b=null,bd=1e9;for(const Pl of G.pl){const d=Math.hypot(Pl.cx-P.x,Pl.cy-P.y);if(d<bd){bd=d;b=Pl}}if(b)b.full=1}/* the pond nearest the start is scummed over from shore to shore: a test for a swamp to come (owner, Dec 9) */}
 // a pond's outline: distance from its middle over its radius in that direction (1 on the shore); an oval, a little wider than deep, wobbling softly
 function gPondD(Q,x,y){const dx=x-Q.x,dy=(y-Q.y)*1.15,a=Math.atan2(dy,dx),R=Q.r*(1+.12*Math.sin(2*a+Q.x*1.7)+.07*Math.sin(3*a+Q.y*2.3));return Math.hypot(dx,dy)/R}
 function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new Set(T),sd=T[0],isW=(x,y)=>set.has(x+y*W);
@@ -47,8 +48,9 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
     /* dark green algae drifting in the water; wading through stirs it up, it swirls off your feet and slowly settles back (owner, Dec 9) */
     {if(!Pl.alg){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0],A=Pl.alg=[];let s=(Pl.x0*131+Pl.y0*977)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647;
         /* scum: a patchy fringe hugging the shore, thick at the edge, thinning out a few pixels in (owner, Dec 9) */
-        const DR=[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5)continue;let d=19;for(const[ux,uy]of DR)for(let st=1;st<d;st++)if(at(Math.round(x+ux*st),Math.round(y+uy*st*.6))<=.5){d=st;break}if(d>18)continue;
-          const ag=Math.atan2(y-H0/2,x-W0/2),pt=Math.sin(ag*5+Pl.ph)*.5+Math.sin(ag*11+Pl.ph*2.3)*.35+Math.sin(ag*23+x*.1)*.25,lim=8+Math.max(0,pt+.3)*9;if(d>lim)continue;if(r()>(d<=5?.92:.75)*(1-d/(lim+1)*.5))continue;/* a thick ring (owner, Dec 9) */A.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:d<lim*.5?0:1})}}
+        if(Pl.full){for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5||r()>.82)continue;const n=Math.sin(x*.21+y*.37)+Math.sin(x*.07-y*.13+Pl.ph);A.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:n>.3?1:0})}}else{
+        const DR=[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5)continue;let d=37;for(const[ux,uy]of DR)for(let st=1;st<d;st++)if(at(Math.round(x+ux*st),Math.round(y+uy*st*.6))<=.5){d=st;break}if(d>36)continue;
+          const ag=Math.atan2(y-H0/2,x-W0/2),pt=Math.sin(ag*5+Pl.ph)*.5+Math.sin(ag*11+Pl.ph*2.3)*.35+Math.sin(ag*23+x*.1)*.25,lim=16+Math.max(0,pt+.3)*18;if(d>lim)continue;if(r()>(d<=10?.92:.75)*(1-d/(lim+1)*.5))continue;/* a thick ring (owner, Dec 9) */A.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:d<lim*.5?0:1})}}}
 
       const A=Pl.alg;if(state==='play'&&!STUDIO&&Pl.alF!==draw.fn){Pl.alF=draw.fn;const wd=G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W],px=(P.x-Pl.x0)*16,py=(P.y+.2-Pl.y0)*16,pvx=P.vx||0,pvy=P.vy||0,mv=Math.min(1,Math.hypot(pvx,pvy));
         /* caught in your wake the scum breaks into bits and is dragged along your path, then drifts slowly back into its fringe (owner, Dec 9) */
