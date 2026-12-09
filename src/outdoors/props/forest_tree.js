@@ -67,5 +67,7 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.
   {const fy=ay-88;/* as tall as the tallest columns (8.6 tiles): solid to 5.5 tiles up, then fading out by 8.6, like a column's faded top; standing behind one, a see-through circle opens round you (gDrawTree) */g.globalCompositeOperation='destination-out';const gr=g.createLinearGradient(0,0,0,fy);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.1,'rgba(0,0,0,1)');gr.addColorStop(.5,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W0,fy);g.globalCompositeOperation='source-over'}
   // where the rim may go: the solid trunk below the fade (a rim found in the fade's soft alpha filled it as a block)
   const rc=document.createElement('canvas');rc.width=W0;rc.height=H0;{const m=new ImageData(W0,H0);for(let q=0;q<N;q++)if(K[q]&&((q/W0)|0)>=ay-86)m.data[q*4+3]=255;rc.getContext('2d').putImageData(m,0,0)}
-  const A={c,rc,rcF:c,W0,H0,ax:cx,ay,tH,hm:[],lv:[],lm:null,sl:[],simple:1};GTREE_S.set(key,A);return T.art=A}
+  // what you can see of it (the fade's last wisps left out), for the forest to keep trees from overlapping (garden-setup)
+  let vb=[W0,H0,0,0];{const d=g.getImageData(0,0,W0,H0).data;for(let q=0;q<N;q++)if(d[q*4+3]>60){const x=q%W0,y=(q/W0)|0;vb=[Math.min(vb[0],x),Math.min(vb[1],y),Math.max(vb[2],x+1),Math.max(vb[3],y+1)]}}
+  const A={c,rc,rcF:c,W0,H0,ax:cx,ay,tH,hm:[],lv:[],lm:null,sl:[],simple:1,vb};GTREE_S.set(key,A);return T.art=A}
 piece('forest_tree',{kind:'prop',label:'Forest tree',studio:['forest_tree'],art:gTreeSimple,drawnBy:'gDrawTree (src/outdoors/grass.js): one lit pass; placed by the forest recipe (gardenProps)'})
