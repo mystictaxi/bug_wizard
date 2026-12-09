@@ -49,6 +49,7 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
     case'buzz':{for(let q=0;q<3;q++)tone(rnd(170,230),.9,'sawtooth',.018,rnd(150,240));noise(.8,1800,'bandpass',.03,3);break}
     case'rumble':noise(2.4,220,'lowpass',.7,.7,50);tone(42,2.2,'sine',.55,26);tone(63,1.6,'sawtooth',.08,40,.3);break;
     case'charge':tone(110,.55,'sawtooth',.14,340);break;
+    case'bchirp':{/* the rhino beetle about to charge: a dry insect chirp, two quick trains of rasping clicks (owner, Dec 9: it was a synth rise) */for(let b=0;b<2;b++)for(let i=0;i<6;i++){const d=b*.19+i*.024+rnd(0,.004);noise(.018,rnd(2300,2900),'bandpass',.1,7,1700,d);tone(rnd(1700,2000),.012,'square',.018,1300,d)}break}
     case'thud':tone(70,.25,'sine',.5,38);noise(.2,420,'lowpass',.35);break;
     case'drum':tone(62,.32,'sine',.55,34);noise(.12,260,'lowpass',.4);break;
     case'drum2':tone(58,.2,'sine',.32,36);noise(.08,220,'lowpass',.22);break;

@@ -90,7 +90,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/setup.js` | 50 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, TXT_BIG, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 91 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, GAP, sfx |
+| `audio/sfx.js` | 92 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, GAP, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 77 | FLOORK, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |

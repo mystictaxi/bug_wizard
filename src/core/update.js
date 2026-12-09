@@ -205,7 +205,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   for(const w of webs){w.x+=w.vx*dt;w.y+=w.vy*dt;w.life-=dt;if(Math.hypot(w.x-P.x,w.y-P.y)<.45&&state==='play'){w.life=0;P.webbed=1.3;P.vx=P.vy=0;txt(P.x,P.y-1.1,'WEBBED!','#efe6d8',20);sfx('stuck');burst(P.x,P.y,14,'#efe6d8',3);continue}if(w.life<=0||isSolid(Math.floor(w.x),Math.floor(w.y))){w.life=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)paint(sticky,w.x+dx,w.y+dy,.35);burst(w.x,w.y,8,'#efe6d8',3)}}webs=webs.filter(w=>w.life>0);
   // beetles
   for(const b of beetles){b.flash-=dt;{const fi=fidx(b.x,b.y);if(fi>=0&&fire[fi]>0)hurtBeetle(b,3*dt)}if(b.mini&&!b.dead){b.stepT=(b.stepT||0)-dt;if(b.stepT<=0){b.stepT+=MINI_STEP;beetleStep(b)}}
-    if(b.state==='aim'){b.aimT-=dt;if(b.aimT<=0){b.state='charge';b.plow=0;sfx('charge');b.cid=++chargeId;b.sx=b.tx+.5;b.sy=b.ty+.5;b.left=lane(b,b.dx,b.dy).length}}
+    if(b.state==='aim'){b.aimT-=dt;if(b.aimT<=0){b.state='charge';b.plow=0;sfx('bchirp');b.cid=++chargeId;b.sx=b.tx+.5;b.sy=b.ty+.5;b.left=lane(b,b.dx,b.dy).length}}
     else if(b.state==='rest'){b.restT-=dt;if(b.restT<=0){b.state='walk';b.tx=tileX(b.x);b.ty=tileY(b.y)}}
     if(b.state==='walk'||b.state==='aim'){b.x+=(b.tx+.5-b.x)*Math.min(1,dt*12);b.y+=(b.ty+.5-b.y)*Math.min(1,dt*12)}
     else if(b.state==='charge'){const cv=b.mini?MINI_V:16;b.x+=b.dx*cv*dt;b.y+=b.dy*cv*dt;

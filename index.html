@@ -231,6 +231,7 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
     case'buzz':{for(let q=0;q<3;q++)tone(rnd(170,230),.9,'sawtooth',.018,rnd(150,240));noise(.8,1800,'bandpass',.03,3);break}
     case'rumble':noise(2.4,220,'lowpass',.7,.7,50);tone(42,2.2,'sine',.55,26);tone(63,1.6,'sawtooth',.08,40,.3);break;
     case'charge':tone(110,.55,'sawtooth',.14,340);break;
+    case'bchirp':{/* the rhino beetle about to charge: a dry insect chirp, two quick trains of rasping clicks (owner, Dec 9: it was a synth rise) */for(let b=0;b<2;b++)for(let i=0;i<6;i++){const d=b*.19+i*.024+rnd(0,.004);noise(.018,rnd(2300,2900),'bandpass',.1,7,1700,d);tone(rnd(1700,2000),.012,'square',.018,1300,d)}break}
     case'thud':tone(70,.25,'sine',.5,38);noise(.2,420,'lowpass',.35);break;
     case'drum':tone(62,.32,'sine',.55,34);noise(.12,260,'lowpass',.4);break;
     case'drum2':tone(58,.2,'sine',.32,36);noise(.08,220,'lowpass',.22);break;
@@ -4284,7 +4285,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   for(const w of webs){w.x+=w.vx*dt;w.y+=w.vy*dt;w.life-=dt;if(Math.hypot(w.x-P.x,w.y-P.y)<.45&&state==='play'){w.life=0;P.webbed=1.3;P.vx=P.vy=0;txt(P.x,P.y-1.1,'WEBBED!','#efe6d8',20);sfx('stuck');burst(P.x,P.y,14,'#efe6d8',3);continue}if(w.life<=0||isSolid(Math.floor(w.x),Math.floor(w.y))){w.life=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)paint(sticky,w.x+dx,w.y+dy,.35);burst(w.x,w.y,8,'#efe6d8',3)}}webs=webs.filter(w=>w.life>0);
   // beetles
   for(const b of beetles){b.flash-=dt;{const fi=fidx(b.x,b.y);if(fi>=0&&fire[fi]>0)hurtBeetle(b,3*dt)}if(b.mini&&!b.dead){b.stepT=(b.stepT||0)-dt;if(b.stepT<=0){b.stepT+=MINI_STEP;beetleStep(b)}}
-    if(b.state==='aim'){b.aimT-=dt;if(b.aimT<=0){b.state='charge';b.plow=0;sfx('charge');b.cid=++chargeId;b.sx=b.tx+.5;b.sy=b.ty+.5;b.left=lane(b,b.dx,b.dy).length}}
+    if(b.state==='aim'){b.aimT-=dt;if(b.aimT<=0){b.state='charge';b.plow=0;sfx('bchirp');b.cid=++chargeId;b.sx=b.tx+.5;b.sy=b.ty+.5;b.left=lane(b,b.dx,b.dy).length}}
     else if(b.state==='rest'){b.restT-=dt;if(b.restT<=0){b.state='walk';b.tx=tileX(b.x);b.ty=tileY(b.y)}}
     if(b.state==='walk'||b.state==='aim'){b.x+=(b.tx+.5-b.x)*Math.min(1,dt*12);b.y+=(b.ty+.5-b.y)*Math.min(1,dt*12)}
     else if(b.state==='charge'){const cv=b.mini?MINI_V:16;b.x+=b.dx*cv*dt;b.y+=b.dy*cv*dt;
@@ -4983,7 +4984,7 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
     if(CANDLE()){const hy=by-u*23,fl=P.candle>0;R(px-u,hy-u*5,u*3,u*3,'#e8dcc0');R(px-u,hy-u*5,u,u*3,'#fff4dc');R(px-u*2,hy-u*2,u*5,u,'#8a6a2a');if(fl){ctx.save();ctx.globalCompositeOperation='lighter';const f2=Math.random();R(px,hy-u*(7+(f2>.6?1:0)),u,u*2,'#ffb040');R(px,hy-u*6,u,u,'#fff0b0');ctx.restore()}else{R(px,hy-u*6,u,u,'#3a3030')}}
     if(!back&&!PUSH)gun()};
   // death: he sinks to his knees, the shins folding under at the floor line (the whole sprite drops, cut at his feet)
-  const drawPlayerK=()=>{if(P.dieA==null){drawPlayer();return}const uk=Math.max(1,Math.round(TS/16)),kd=Math.round(Math.min(1,P.dieA/.45)*6)*uk;ctx.save();ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,Y(P.y)+uk*6+1e5);ctx.clip();ctx.translate(0,kd);drawPlayer();ctx.restore();if(P._mask)P._mask.hy+=kd;if(P._hb!=null)P._hb+=kd;if(P._holl)for(const r of P._holl.concat(P._mk||[],P._gl||[]))r[1]+=kd;if(P._pilot)P._pilot=[P._pilot[0],P._pilot[1]+kd]};if(!(L1M&&l1Lift(P.x,P.y)>0))withFrontFurn(drawPlayerK);// lifted (a stair, the chancel): only the lit copy draws, at its height
+  const drawPlayerK=()=>{if(P.dieA==null){drawPlayer();return}const uk=Math.max(1,Math.round(TS/16)),kd=Math.round(Math.min(1,P.dieA/.45)*6)*uk;ctx.save();ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,Y(P.y)+uk*6+1e5);ctx.clip();ctx.translate(0,kd);drawPlayer();ctx.restore();if(P._mask)P._mask.hy+=kd;if(P._hb!=null)P._hb+=kd;if(P._holl)for(const r of P._holl.concat(P._mk||[],P._gl||[]))r[1]+=kd;if(P._pilot)P._pilot=[P._pilot[0],P._pilot[1]+kd]};if(!(L1M&&l1Lift(P.x,P.y)>0)){if(gard&&P.wd>.08){/* wading: this plain copy is cut at the waterline too, or his legs show through under the lit one (owner, Dec 9) */const ua=Math.max(1,Math.round(TS/16)),wl=Y(P.y)+ua*(6-4.5*Math.min(1,P.wd*1.15));ctx.save();ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,wl+1e5);ctx.clip();withFrontFurn(drawPlayerK);ctx.restore()}else withFrontFurn(drawPlayerK)}// lifted (a stair, the chancel): only the lit copy draws, at its height
   for(const d of debris){if(!vis(d.x,d.y)||!SEEN(d.x,d.y))continue;ctx.save();ctx.translate(X(d.x),Y(d.y)-d.z*TS*.35);ctx.rotate(d.spin);ctx.fillStyle=d.c;ctx.fillRect(-d.s*TS/2,-d.s*TS/2,d.s*TS,d.s*TS);ctx.restore()}
   for(const w of rings){ctx.strokeStyle=`rgba(${w.c||'255,176,112'},${Math.min(1,w.life*1.4)})`;ctx.lineWidth=w.slow?6:3;ctx.beginPath();ctx.arc(X(w.x),Y(w.y),w.r*TS,0,6.283);ctx.stroke()}
   for(const p of parts){if(!vis(p.x,p.y)||!SEEN(p.x,p.y))continue;ctx.globalAlpha=Math.min(1,p.life*2.5);ctx.fillStyle=p.c;ctx.fillRect(X(p.x)-p.s*TS/2,Y(p.y)-p.s*TS/2,p.s*TS,p.s*TS)}ctx.globalAlpha=1;
