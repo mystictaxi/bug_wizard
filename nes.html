@@ -6703,7 +6703,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     // ponds first, so the trees keep clear of them: two or three, big enough to read as little ponds (5-8 tiles across), off the trail
     G.pools=[];
     // the swamp (owner, Dec 9): one really big pond, a long oval as near the forest's middle as the ledges and the trail allow, scummed over from shore to shore, a couple of trees standing in it
-    {const sx=2;let best=null;for(let pass=0;pass<2&&!best;pass++)for(let r=6.5;r>=4&&!best;r-=.5){/* the biggest that sits near the middle; failing that, the nearest anywhere */const Rx=Math.ceil(r*sx*1.2+2),Ry=Math.ceil(r/1.15*1.2+2);let bd=pass?1e9:7;for(let y=ry+Ry+2;y<ry+rh-Ry-2;y++)for(let x=rx+Rx+2;x<rx+rw-Rx-2;x++){const d=Math.hypot(x-cx,(y-cy)*1.6);if(d>=bd||!free(x-Rx,y-Ry,2*Rx+1,2*Ry+1,0,false))continue;/* the trail may run into it: it drowns there and comes out the far side */bd=d;best={x:x+.5,y:y+.5,r,sx,sw:1,Rx,Ry}}}
+    {const sx=2;let best=null;for(let pass=0;pass<2&&!best;pass++)for(let r=7.5;r>=4&&!best;r-=.5){/* the biggest that sits near the middle; failing that, the nearest anywhere */const Rx=Math.ceil(r*sx*1.2+2),Ry=Math.ceil(r/1.15*1.2+2);let bd=pass?1e9:7;for(let y=ry+Ry+2;y<ry+rh-Ry-2;y++)for(let x=rx+Rx+2;x<rx+rw-Rx-2;x++){const d=Math.hypot(x-cx,(y-cy)*1.6);if(d>=bd||!free(x-Rx,y-Ry,2*Rx+1,2*Ry+1,0,false))continue;/* the trail may run into it: it drowns there and comes out the far side */bd=d;best={x:x+.5,y:y+.5,r,sx,sw:1,Rx,Ry}}}
       if(best){const Q=best;mark(Math.floor(Q.x)-Q.Rx,Math.floor(Q.y)-Q.Ry,2*Q.Rx+1,2*Q.Ry+1,0);G.pools.push(Q)}}
     for(let q=0,tr=0,nq=2+(rn()<.5?1:0);q<nq&&tr<4000;tr++){const r=(tr>1500?3.6:4.5)+rn()*2.5,R=Math.ceil(r+2)/* bigger ponds (owner, Dec 9) */,x=rx+R+2+rn()*(rw-2*R-4),y=ry+R+3+rn()*(rh-2*R-6),ix=Math.floor(x),iy=Math.floor(y);
       if(!free(ix-R,iy-R,2*R+1,2*R+1,0,true)||G.pools.some(Q=>Math.hypot((Q.x-x)/(Q.sx||1),Q.y-y)<Q.r+r+6))continue;mark(ix-R,iy-R,2*R+1,2*R+1,0);G.pools.push({x,y,r});q++}
@@ -7547,7 +7547,7 @@ let LDG=null;
 const LDG_HURT=2;
 function ldgGen(G,rx,ry,rw,rh,rn,mark){
   const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[];
-  for(const D of[{yb:ry+rh*.71,h:1},{yb:ry+rh*.25,h:2}]/* spread apart to hold the swamp between them (owner, Dec 9) */){const ph=rn()*6.283,L=[];/* jagged: round the broad curve the lip jogs a row up or down every few tiles */let jg=0,nx=0;for(let x=rx;x<rx+rw;x++){const c=D.yb+Math.sin(x*.06+ph)*2.6+Math.sin(x*.15+ph*1.7)*.9;if(x>=nx){jg=clamp(jg+(rn()<.5?-1:1)-(jg>1?1:jg<-1?-1:0),-2,2);nx=x+2+Math.floor(rn()*3)}L.push(Math.round(c+jg))}
+  for(const D of[{yb:ry+rh*.8,h:1},{yb:ry+rh*.18,h:2}]/* spread apart to hold the swamp between them (owner, Dec 9) */){const ph=rn()*6.283,L=[];/* jagged: round the broad curve the lip jogs a row up or down every few tiles */let jg=0,nx=0;for(let x=rx;x<rx+rw;x++){const c=D.yb+Math.sin(x*.06+ph)*2.6+Math.sin(x*.15+ph*1.7)*.9;if(x>=nx){jg=clamp(jg+(rn()<.5?-1:1)-(jg>1?1:jg<-1?-1:0),-2,2);nx=x+2+Math.floor(rn()*3)}L.push(Math.round(c+jg))}
     const lip=x=>L[x-rx];
     // where the trail crosses: a ramp its width and a tile either side, the curve held to one lip row under it
     const tx=[];for(let x=rx;x<rx+rw;x++)for(let y=lip(x)-1;y<=lip(x)+D.h+1;y++)if(G.path[x+y*W]){tx.push(x);break}

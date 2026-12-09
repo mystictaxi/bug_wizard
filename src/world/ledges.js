@@ -7,7 +7,7 @@ let LDG=null;
 const LDG_HURT=2;
 function ldgGen(G,rx,ry,rw,rh,rn,mark){
   const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[];
-  for(const D of[{yb:ry+rh*.71,h:1},{yb:ry+rh*.25,h:2}]/* spread apart to hold the swamp between them (owner, Dec 9) */){const ph=rn()*6.283,L=[];/* jagged: round the broad curve the lip jogs a row up or down every few tiles */let jg=0,nx=0;for(let x=rx;x<rx+rw;x++){const c=D.yb+Math.sin(x*.06+ph)*2.6+Math.sin(x*.15+ph*1.7)*.9;if(x>=nx){jg=clamp(jg+(rn()<.5?-1:1)-(jg>1?1:jg<-1?-1:0),-2,2);nx=x+2+Math.floor(rn()*3)}L.push(Math.round(c+jg))}
+  for(const D of[{yb:ry+rh*.8,h:1},{yb:ry+rh*.18,h:2}]/* spread apart to hold the swamp between them (owner, Dec 9) */){const ph=rn()*6.283,L=[];/* jagged: round the broad curve the lip jogs a row up or down every few tiles */let jg=0,nx=0;for(let x=rx;x<rx+rw;x++){const c=D.yb+Math.sin(x*.06+ph)*2.6+Math.sin(x*.15+ph*1.7)*.9;if(x>=nx){jg=clamp(jg+(rn()<.5?-1:1)-(jg>1?1:jg<-1?-1:0),-2,2);nx=x+2+Math.floor(rn()*3)}L.push(Math.round(c+jg))}
     const lip=x=>L[x-rx];
     // where the trail crosses: a ramp its width and a tile either side, the curve held to one lip row under it
     const tx=[];for(let x=rx;x<rx+rw;x++)for(let y=lip(x)-1;y<=lip(x)+D.h+1;y++)if(G.path[x+y*W]){tx.push(x);break}
