@@ -7439,7 +7439,8 @@ const SPECK_R=3.4;function gSpecks(){if(!FOM||state!=='play'&&state!=='dead')ret
   for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){const r=hh(x,y,21);if(r>=.022||hh(x>>2,y>>2,22)>=.7)continue;
     const tx=x>>4,ty=y>>4;if(solid[tx+ty*W]||gard.wet&&gard.wet[tx+ty*W])continue;
     const d=Math.hypot(x-cx,y-cy)/16,edge=SPECK_R+(gVN(x/40,y/40,77)-.5)*1.6;if(d>edge||r>.022*Math.min(1,(edge-d)/1.2+.15))continue;
-    ctx.fillStyle=r<.004?'#3a5e83':'#183165';ctx.fillRect(Math.round(X(x/16)),Math.round(Y(y/16)),u,u)}}
+    const sx=Math.round(X(tx)*dpr)/dpr+(x&15)*u,sy=Math.round(Y(ty)*dpr)/dpr+(y&15)*u;/* on the art-pixel grid, the same as the ground tiles: off it, the screen filter caught a speck on one frame and missed it the next as the view moved (owner, Dec 9: they flicker) */
+    ctx.fillStyle=r<.004?'#3a5e83':'#183165';ctx.fillRect(sx,sy,u,u)}}
 // standing behind a tree or a statue: see through it like a wall
 function gardenOcc(){const G=gard;for(const T of G.trees){if(P.y<T.y+1.2&&P.y>T.y-7&&Math.abs(P.x-(T.x+.5))<2.6)return 1}
   for(const R of G.rocks){const A=R.art;if(!A)continue;const wy=R.y+R.d;if(P.y<R.y+.2&&P.y>wy-A.hz/16-.4&&P.x>R.x-.4&&P.x<R.x+R.w+.4)return 1}
