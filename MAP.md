@@ -213,7 +213,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/nes-flat-art.js` | 85 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock |
 | `outdoors/garden-draw.js` | 108 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, drawGardenRow, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, gardenOcc, gardenDrips |
 | `outdoors/pools.js` | 95 | gPoolsInit, algB, gPondD, gPoolBake, gDrawPools |
-| `creatures/bugs/water_strider.js` | 44 | striders, stridHurt |
+| `creatures/bugs/water_strider.js` | 47 | striders, stridHurt |
 | `world/ledges.js` | 128 | LDG, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgPlayer, ldgMite, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgDrawRow, ldgTopY |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 73 | GTREE_S, gTreeSimple |

@@ -22,7 +22,10 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
       const nx=S.x+S.vx*dt,ny=S.y+S.vy*dt;if(ok(nx,ny)){S.x=nx;S.y=ny}else{/* the shore or a trunk ahead: it stops and soon looks for another way */S.vx=S.vy=0;S.T=Math.min(S.T,.12+Math.random()*.15);if(S.st===2)S.st=3}
       if(Pl.alg&&Math.hypot(S.vx,S.vy)>1.2){/* at rest it sits on the scum (black on green reads); darting, it parts it and drags a short wake (the bits drift back: gDrawPools) */const AB=algB(Pl),AC=Pl.act||(Pl.act=[]);
         const sx=(S.x-Pl.x0)*16,sy=(S.y-Pl.y0)*16,sv=Math.hypot(S.vx,S.vy),R=4;for(let cy=(sy-R)>>3;cy<=(sy+R)>>3;cy++)for(let cx=(sx-R)>>3;cx<=(sx+R)>>3;cx++){const L=AB.get(cx+cy*4096);if(L)for(const a of L){const ex=a.x+a.dx-sx,ey=(a.y+a.dy-sy)*1.25,d=Math.hypot(ex,ey)+.01;if(d>=R)continue;const f=(R-d)/R;a.vx+=ex/d*f*.25+S.vx*16/60*f*.12;a.vy+=ey/d*f*.2+S.vy*16/60*f*.12;a.s=Math.max(a.s,f*(.15+Math.min(.2,sv*.05)));if(!a.on){a.on=1;AC.push(a)}}}}
-      const k=Math.exp(-2.6*dt);S.vx*=k;S.vy*=k;if(S.rg)for(let q=S.rg.length-1;q>=0;q--)if(t-S.rg[q].b>1)S.rg.splice(q,1)}}
+      const k=Math.exp(-2.6*dt);S.vx*=k;S.vy*=k;if(S.rg)for(let q=S.rg.length-1;q>=0;q--)if(t-S.rg[q].b>1)S.rg.splice(q,1)}
+    /* no two striders share the water: legs never cross another's (owner, Dec 9); one that runs into another stops and soon looks again */
+    const L=G.striders;for(let i=0;i<L.length;i++){const A=L[i];if(A.dead)continue;for(let j=i+1;j<L.length;j++){const B=L[j];if(B.dead)continue;const R=(A.big?1:.6)+(B.big?1:.6),dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);if(d>=R)continue;const ux=d>1e-4?dx/d:1,uy=d>1e-4?dy/d:0,o=(R-d)/2;
+      if(ok(A.x-ux*o,A.y-uy*o)){A.x-=ux*o;A.y-=uy*o}if(ok(B.x+ux*o,B.y+uy*o)){B.x+=ux*o;B.y+=uy*o}for(const[S,sg]of[[A,-1],[B,1]]){const vn=(S.vx*ux+S.vy*uy)*sg;if(vn<0){S.vx-=vn*ux*sg;S.vy-=vn*uy*sg;if(S.st!==2)S.T=Math.min(S.T,.15+Math.random()*.2)}}}}}
   const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;g.fillStyle=c;g.fillRect(x,y,1,1)},
     line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)};
   for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;

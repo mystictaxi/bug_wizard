@@ -11,12 +11,12 @@ function ldgGen(G,rx,ry,rw,rh,rn,mark){
     const lip=x=>L[x-rx];
     // where the trail crosses: a ramp its width and a tile either side, the curve held to one lip row under it
     const tx=[];for(let x=rx;x<rx+rw;x++)for(let y=lip(x)-1;y<=lip(x)+D.h+1;y++)if(G.path[x+y*W]){tx.push(x);break}
-    let ta=-1,tb=-1,tc=rx+rw/2;if(tx.length){ta=Math.max(rx+1,Math.min(...tx)-1);tb=Math.min(rx+rw-2,Math.max(...tx)+1);while(tb-ta<2){if(ta>rx+1)ta--;else if(tb<rx+rw-2)tb++;else break}/* every way up at least three tiles wide, so you can't miss it (owner, Dec 9) */const l=lip(Math.round((ta+tb)/2));for(let x=ta;x<=tb;x++)L[x-rx]=l;tc=(ta+tb)/2}
+    let ta=-1,tb=-1,tc=rx+rw/2;if(tx.length){ta=Math.max(rx+1,Math.min(...tx)-1);tb=Math.min(rx+rw-2,Math.max(...tx)+1);while(tb-ta<3){if(ta>rx+1)ta--;else if(tb<rx+rw-2)tb++;else break}/* every way up four tiles wide in the tiles, so it reads at least three clear once the cliff's taper and rubble close in (owner, Dec 9) */const l=lip(Math.round((ta+tb)/2));for(let x=ta;x<=tb;x++)L[x-rx]=l;tc=(ta+tb)/2}
     for(let x=rx;x<rx+rw;x++){const l=lip(x);for(let y=ry;y<=l;y++)E[x+y*W]+=D.h;for(let r=1;r<=D.h;r++){const k=x+(l+r)*W;F[k]=r;FH[k]=D.h}}
     const addRamp=(a,b,kind)=>{for(let x=a;x<=b;x++)for(let r=1;r<=D.h;r++)RP[x+(lip(x)+r)*W]=kind;ramps.push({x0:a,x1:b,h:D.h,kind,y:lip(a),sd:(rn()*1e9)>>>0})};
     if(ta>=0)addRamp(ta,tb,1);
     // root steps somewhere well off the trail
-    for(let tr=0;tr<60;tr++){const x=rx+5+Math.floor(rn()*(rw-11));if(Math.abs(x+1-tc)<14||lip(x)!==lip(x+1)||lip(x)!==lip(x+2))continue;addRamp(x,x+2,2);break}/* three tiles wide (owner, Dec 9) */
+    for(let tr=0;tr<60;tr++){const x=rx+5+Math.floor(rn()*(rw-11));if(Math.abs(x+1-tc)<14||lip(x)!==lip(x+1)||lip(x)!==lip(x+2)||lip(x)!==lip(x+3))continue;addRamp(x,x+3,2);break}/* four tiles, three clear to the eye (owner, Dec 9) */
     // the face: one piece the width of the forest, its columns stepping with the lip; none where a ramp is
     {const rp=new Uint8Array(rw);for(let x=rx;x<rx+rw;x++)rp[x-rx]=RP[x+(lip(x)+1)*W]?1:0;runs.push({x0:rx,x1:rx+rw-1,L:L.slice(),h:D.h,rp,sd:(rn()*1e9)>>>0})}
     // nothing else straddles an edge: no tree, pond, stone or log on the lip, the face or its foot; no tall grass on the rock
@@ -86,7 +86,7 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   // cracks: a dark line down the face here and there, a lit edge on its west side
   for(let k=Math.round(w/16*1.3),i=0;i<k;i++){let x=3+Math.floor(hs(i,7,2)*(w-6)),y=Math.round(line[x]+2+hs(i,9,2)*fh*.4);const len=4+hs(i,3,2)*fh*.7;for(let s=0;s<len;s++,y++){if(hs(x,y,4)<.3)x+=hs(x,y,5)<.5?-1:1;if(x<0||x>=w||y>=line[x]+fh-1||!op(x,y))break;put(x,y,ST[0]);if(op(x-1,y))put(x-1,y,ST[3])}}
   // rubble along the foot, half in the ground in front
-  for(let k=Math.round(w/16*3),i=0;i<k;i++){const bx0=1+hs(i,11,3)*(w-2),r=1.2+hs(i,13,3)*1.8;if(gap(Math.floor(bx0)))continue;const by=line[Math.floor(bx0)]+fh-.5+hs(i,17,3)*1.5;for(let yy=Math.floor(by-r);yy<=by+r;yy++)for(let xx=Math.floor(bx0-r);xx<=bx0+r;xx++){const ex=(xx+.5-bx0)/r,ey=(yy+.5-by)/r;if(ex*ex+ey*ey>1)continue;put(xx,yy,ST[Math.max(0,Math.min(5,Math.round(2.6-ex*1.3-ey*1.5+hs(xx,yy,6)*.6)))])}}
+  for(let k=Math.round(w/16*3),i=0;i<k;i++){const bx0=1+hs(i,11,3)*(w-2),r=1.2+hs(i,13,3)*1.8;if(gap(Math.floor(bx0-r))||gap(Math.floor(bx0))||gap(Math.min(w-1,Math.floor(bx0+r))))continue;/* no rubble spilling into a gap */const by=line[Math.floor(bx0)]+fh-.5+hs(i,17,3)*1.5;for(let yy=Math.floor(by-r);yy<=by+r;yy++)for(let xx=Math.floor(bx0-r);xx<=bx0+r;xx++){const ex=(xx+.5-bx0)/r,ey=(yy+.5-by)/r;if(ex*ex+ey*ey>1)continue;put(xx,yy,ST[Math.max(0,Math.min(5,Math.round(2.6-ex*1.3-ey*1.5+hs(xx,yy,6)*.6)))])}}
   // turf on the low parts of the top: grass hanging over the edge, its shadow under it (the crags stand bare)
   for(let x=0;x<w;x++){const t0=tE[x];if(t0>=H0||t0<line[x]-2||!op(x,t0))continue;const up=Math.floor(hs(x,1,7)*3),dn=Math.floor(Math.pow(hs(x,2,7),1.5)*2.5)/* a short turf edge: the hanging clumps are drawn live (ldgGrass) */;for(let y=t0+dn+1;y<=t0+dn+2;y++)if(op(x,y))put(x,y,ST[0]);for(let y=t0-up;y<=t0+dn;y++)put(x,y,MS[y===t0-up?3:y>t0+dn-1?1:2])}
   // roots out of the lip: thin, wandering down, a lit side now and then
