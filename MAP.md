@@ -121,7 +121,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/daddy-long-legs.js` | 16 | LEGA, legFoot, initLegs, updLegs |
 | `zones/spawning.js` | 24 | zoneRoom, inZone, flankPos, HUG_T, wallsBy, cornerTick, rainbowNear, wallSpawn, spawnPack, NEST_SINK, nestAtTile |
 | `zones/nests.js` | 114 | nestClear, webN, nestWebs, nestChokes, chokeSeal, chokeClear, chokeOpen, chokeTick, rubbleBlocks, RUBC, drawRubble, drawRubbleFloor, drawLintel, chokeOver, nestWebsBurn, NESTR, NEST_CLEAR, nestHpPh, nestBurn, nestGuard, wake, hurtNest, SEAR_DT, nestSear, killNest, HIVE_T, swarmLocusts, antRing, updEvents |
-| `world/dust-scouts.js` | 51 | DUST_N, dustSpot, updDust, SCOUT_MAX, TERR, buildTerr, terrN, terrLive, terrClear, cyKind, apCentT, apScatter, cyBeetles, updScouts, updChasms, updWallBugs |
+| `world/dust-scouts.js` | 53 | DUST_N, dustSpot, updDust, SCOUT_MAX, TERR, buildTerr, wetTile, terrN, terrLive, terrClear, cyKind, apCentT, apScatter, cyBeetles, updScouts, updChasms, updWallBugs |
 | `render/sight.js` | 19 | lightLv, sightClr, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
