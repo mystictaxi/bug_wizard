@@ -26,9 +26,9 @@ function ldgGen(G,rx,ry,rw,rh,rn,mark){
 function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F,rn=Math.random;for(let k=0;k<N;k++)if(F[k]){G.weed[k]=0;G.grass[k]=0}
   for(let k=W;k<N-5*W;k++){if(!F[k]||F[k+W]||LDG.RP[k])continue;
     // the foot lies in the ledge's moon shadow (the moon is behind, in the north): the grass thins toward the rock, bare in patches right under it
-    for(let r=1;r<=4;r++){const q=k+r*W;if(F[q]||solid[q]||G.path[q])break;const p=[.18,.4,.65,.85][r-1];if(r<3)G.weed[q]=0;if(rn()>p)G.grass[q]=0;else if(G.grass[q]>1&&r<3)G.grass[q]=1;else if(!G.grass[q]&&r>2&&rn()<.5)G.grass[q]=1}}
-  // the top: grass right to the edge (it hangs over in the face's art), no tall weeds hiding the crags
-  for(let k=2*W;k<N;k++)if(F[k]===1&&!LDG.RP[k]){const q=k-W;if(F[q]||solid[q]||G.path[q])continue;G.weed[q]=0;G.grass[q]=rn()<.6?2:1}}
+    for(let r=1;r<=4;r++){const q=k+r*W;if(F[q]||solid[q]||G.path[q])break;if(r<4)G.weed[q]=0;if(r<3){/* bare right under the rock, a tile either side too: no blade ever stands in front of the face (owner, Dec 9) */for(const d of[-1,0,1])if(!F[q+d]){G.grass[q+d]=0;G.weed[q+d]=0}continue}const p=r===3?.5:.85;if(rn()>p)G.grass[q]=0;else if(G.grass[q]>1&&r===3)G.grass[q]=1;else if(!G.grass[q]&&rn()<.5)G.grass[q]=1}}
+  // the top: short grass right to the edge, ending at the crag line; no tall weeds hiding the crags
+  for(let k=2*W;k<N;k++)if(F[k]===1&&!LDG.RP[k]){const q=k-W;if(F[q]||solid[q]||G.path[q])continue;G.weed[q]=0;G.grass[q]=1/* short turf only on the top row: nothing tall stands up over the rock's edge (owner, Dec 9) */}}
 // does a box (in tiles) cover any of a face?
 function ldgHits(x0,y0,x1,y1){for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(W-1,Math.floor(x1));x++){const k=x+y*W;if(LDG.F[k]&&!LDG.RP[k])return true}return false}
 // may a walker go from tile a to the next tile b? 0 no, 1 yes, 2 yes: off a lip (a drop)
