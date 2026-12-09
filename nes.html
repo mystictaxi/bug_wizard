@@ -7405,7 +7405,7 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
     // your flame in the water: standing at the edge (or wading in) its reflection hangs upside down below you, broken into wavering orange dashes
     if(state==='play'&&!STUDIO){const fx=(P.x+.3-Pl.x0)*16,fy=(P.y+.35-Pl.y0)*16;
       /* the flame's mirror image: straight below the torch's spot on the ground, as far below it as the flame stands above it (owner, Dec 9: it was centred on him) */
-      if(LX>-100&&P._pilot){const tu=Math.max(1,TS/16),gy=P.y+.3/* the hand is at his depth */,gx=P.x+(P._pilot[0]-X(P.x))/TS,hf=Math.max(4,(Y(gy)-P._pilot[1])/tu),rx=(gx-Pl.x0)*16,ry=(gy-Pl.y0)*16+hf+9/* kept clear of the rings round his feet (owner, Dec 9) */;
+      if(LX>-100&&P._pilot){const tu=Math.max(1,TS/16),sa=Math.sin(P._hold??P.aim),gy=P.y+.3+sa*.6/* the torch's own depth: out in front of him, or behind him when he faces away */,gx=P.x+(P._pilot[0]-X(P.x))/TS,hf=clamp((Y(gy)-P._pilot[1])/tu,4,sa<-.2?7:12)/* raised over his shoulder (facing away) it stays close under the flame (owner, Dec 9) */,rx=(gx-Pl.x0)*16,ry=(gy-Pl.y0)*16+hf+Math.max(0,sa)*9/* kept clear of the rings round his feet (owner, Dec 9) */;
         for(let i=0;i<5;i++){/* five dashes, not seven (owner, Dec 9: too long) */const y=Math.round(ry-1+i*2),wd=Math.max(1,Math.round((4.5-i*.6)*(.75+.25*Math.sin(t*9+i*1.7)))),x=Math.round(rx-wd/2+Math.sin(t*3.1+i*.9)*(.6+w*.8+i*.15));
           if(x+wd<0||y<0||x>=Pl.W0||y>=Pl.H0)continue;g.fillStyle=i<2?'#f0a050':i<3?'#d06a30':'#7a3418';for(let xx=Math.max(0,x);xx<Math.min(Pl.W0,x+wd);xx++)if(Pl.F[xx+y*Pl.W0]>.5)g.fillRect(xx,y,1,1)}}
       /* reeds standing in the water: small slow rings round each stem, so they read as in it, not on it (owner, Dec 9) */
