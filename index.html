@@ -7957,12 +7957,12 @@ function gardenTick(dt){const G=gard;if(!G)return;windTick(dt);gDeerTick(dt);G.t
   // the bugs' wakes through the grass
   if(!G.btr)G.btr=[];G.btT=(G.btT||0)-dt;if(G.btT<=0){G.btT=.12;for(const m of mites){if(m.dead||m.fly||Math.abs(m.x-P.x)>18||Math.abs(m.y-P.y)>13)continue;const lx=m.lx??m.x,ly=m.ly??m.y;if(Math.hypot(m.x-lx,m.y-ly)>.05)G.btr.push({x:m.x,y:m.y,a:0});m.lx=m.x;m.ly=m.y}}for(const q of G.btr)q.a+=dt;while(G.btr.length&&(G.btr[0].a>1||G.btr.length>160))G.btr.shift();
   // leaves come down out of the unseen crowns at random: now one, now none for a while, a flurry when a gust shakes the branches
-  for(const T of G.trees){if(Math.abs(T.x-P.x)>30||Math.abs(T.y-P.y)>24)continue;T.lt=(T.lt??Math.random()*2)-dt;if(T.lt>0)continue;const n=WIND.g>.6&&Math.random()<.5?2+Math.floor(Math.random()*4):1;
-    for(let q=0;q<n;q++){const a=Math.random()*6.283,d=Math.sqrt(Math.random());G.leaves.push({x:T.x+.5+Math.cos(a)*d*7,y:T.y+1.8+Math.sin(a)*d*6,z:4+Math.random()*5,ph:Math.random()*6,sp:Math.random(),life:9})}T.lt=(.2+Math.random()*Math.random()*3)/(1+WIND.g*1.8)}
+  for(const T of G.trees){if(Math.abs(T.x-P.x)>30||Math.abs(T.y-P.y)>24)continue;T.lt=(T.lt??Math.random()*2)-dt;if(T.lt>0)continue;const n=WIND.g>.6&&Math.random()<.5?(NESA?2:2+Math.floor(Math.random()*4)):1;
+    for(let q=0;q<n;q++){const a=Math.random()*6.283,d=Math.sqrt(Math.random());G.leaves.push({x:T.x+.5+Math.cos(a)*d*7,y:T.y+1.8+Math.sin(a)*d*6,z:4+Math.random()*5,ph:Math.random()*6,sp:Math.random(),life:9})}T.lt=(.2+Math.random()*Math.random()*3)/(1+WIND.g*1.8)*(NESA?22:1)}/* nes: only now and then (owner, Dec 9: too many leaves) */
   {/* things on the air: leaves and pale spores come in on the wind from the west and cross the view, racing when a gust hits */
     const hw=VW/TS/2+2,hh=VH/TS/2+3,gx0=camX-hw,gx1=camX+hw,R0=G.rect,inG=(x,y)=>x>R0[0]&&x<R0[0]+R0[2]&&y>R0[1]&&y<R0[1]+R0[3],gu=WIND.g;
     G.air=G.air||[];const pick=()=>({x:gx0-Math.random()*2,y:camY-hh+Math.random()*hh*2});
-    G.dlt=(G.dlt||0)-dt*(1+gu*3.5);if(G.dlt<=0){G.dlt=.55+Math.random()*.6;const p=pick();if(inG(p.x+3,p.y))G.leaves.push({x:p.x,y:p.y,z:1.5+Math.random()*4,ph:Math.random()*6,sp:Math.random(),life:9,dr:1})}
+    G.dlt=(G.dlt||0)-dt*(1+gu*3.5);if(G.dlt<=0){G.dlt=(.55+Math.random()*.6)*(NESA?9:1);const p=pick();if(inG(p.x+3,p.y))G.leaves.push({x:p.x,y:p.y,z:1.5+Math.random()*4,ph:Math.random()*6,sp:Math.random(),life:9,dr:1})}
     while(G.air.length<35){const p=Math.random()<.85&&G.air.length?pick():{x:gx0+Math.random()*hw*2,y:camY-hh+Math.random()*hh*2};G.air.push({x:p.x,y:p.y,z:1+Math.random()*3.2,ph:Math.random()*6.283,sp:.6+Math.random()*.8,s:Math.random()})}
     for(let q=G.air.length-1;q>=0;q--){const A=G.air[q],w=windAt(A.x,A.y);A.x+=(w*1.25*(1+gu*1.5)*A.sp+Math.sin(t*.9+A.ph)*.2)*dt;A.y+=(Math.sin(t*.7+A.ph*1.7)*.22+Math.sin(t*2.3+A.ph)*.08)*dt;A.z=Math.max(.2,A.z+(Math.sin(t*1.1+A.ph)*.25+gu*.12-.08)*dt);if(A.z>4.5)A.z=4.5;
       if(A.x>gx1||A.x<gx0-4||Math.abs(A.y-camY)>hh+1||!inG(A.x,A.y))G.air.splice(q,1)}}
