@@ -7753,7 +7753,7 @@ function ldgRampArt(Q){if(Q.c)return Q.c;const w=(Q.x1-Q.x0+1)*16,fh=Q.h*16,T=LD
   g.putImageData(id,0,0);return Q.c=c}
 // drawn in the garden's row pass, a row ahead (drawGardenRow(j) draws the faces under lip row j+1): what stands on the lip and everything below goes over it
 function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j===j0?y<=j+1:y===j+1;
-  for(const R of LDG.runs){let src=null,dx=0,dy=0;for(let x=Math.max(R.x0,i0-1);x<=Math.min(R.x1,i1+1);x++){const ci=x-R.x0,l=R.L[ci];if(!hit(l)||l+R.h<j0-1)continue;
+  for(const R of LDG.runs){let src=null,dx=0,dy=0;for(let x=Math.max(R.x0,i0-1);x<=Math.min(R.x1,i1+1);x++){const ci=x-R.x0,l=R.L[ci];if(!hit(l)||l+R.h<j0-1)continue;if(gard.creep&&(gard.creep[x+l*W]||gard.creep[x+(l+1)*W]))continue;/* nothing past the wood's edge: the rock stops at the wall (owner, Dec 9) */
       if(!src){const c=ldgArt(R);src=NESA?nesFlat(c):c;dx=X(R.x0);dy=Y(R.y0/16)}gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,[ci*16,0,16,src.height]);if(gard.forest)gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
   if(LDG_STEPS)for(const Q of LDG.ramps){if(!hit(Q.y)||Q.y+Q.h<j0-1||Q.x1<i0-1||Q.x0>i1+1)continue;const c=ldgRampArt(Q),s=NESA?nesFlat(c):c,dx=X(Q.x0),dy=Y(Q.y+1)-LDG_TOP*u;for(let x=Math.max(Q.x0,i0-1);x<=Math.min(Q.x1,i1+1);x++)gBlit(s,c.width,c.height,dx,dy,x+.5,Q.y+1+Q.h,0,0,false,.5,[(x-Q.x0)*16,0,16,c.height])}}
 /* the crag's top line under world x0..x1 (its highest point there), so grass on the top row roots above the rock, never on it (owner, Dec 9) */
