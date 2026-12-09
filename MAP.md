@@ -144,7 +144,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `cart/hawk.js` | 76 | BIRDC, birdArt, BIRDFLY, birdFlyArt, birdChirp, BIRD_SWARM, birdTick, BLF, birdField, birdStep, birdFly, birdGuard, birdLead |
 | `cart/thieves.js` | 50 | thiefNest, TF, tStep, thiefTick, theftSound, THIEVES, spawnThief, theftTick, cartBust, rebuildTick, strayTick |
 | `player/death.js` | 46 | deathT, DIE_T, swarmAt, cartDeath, deathTick, swarmLoss, restNest, cocoonSpot, cocoonTick, BSNAP, bossSnap, bossReset |
-| `core/update.js` | 255 | update |
+| `core/update.js` | 257 | update |
 | `render/draw-helpers.js` | 10 | X, legs, drawFireOverWalls |
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
 | `render/floor-texture.js` | 26 | drawChancel, drawFloorTex |
@@ -213,7 +213,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/nes-flat-art.js` | 85 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock |
 | `outdoors/garden-draw.js` | 108 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, drawGardenRow, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, gardenOcc, gardenDrips |
 | `outdoors/pools.js` | 95 | gPoolsInit, algB, gPondD, gPoolBake, gDrawPools |
-| `creatures/bugs/water_strider.js` | 33 | striders |
+| `creatures/bugs/water_strider.js` | 44 | striders, stridHurt |
 | `world/ledges.js` | 127 | LDG, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgPlayer, ldgMite, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgDrawRow, ldgTopY |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 73 | GTREE_S, gTreeSimple |
