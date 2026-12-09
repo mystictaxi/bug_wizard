@@ -7574,7 +7574,7 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
     l=-1e9;for(let x=0;x<w;x++){if(!gap(x))l=x;dN[x]=x-l}l=1e9;for(let x=w-1;x>=0;x--){if(!gap(x))l=x;dN[x]=Math.min(dN[x],l-x)}
     for(let x=0;x<w;x++){if(gap(x)){let a0=x,a1=x;while(a0>0&&gap(a0-1))a0--;while(a1<w-1&&gap(a1+1))a1++;gw[x]=a1-a0+1}}
     for(let x=0;x<w;x++){let near=0;for(let e=0;e<60&&!near;e++){if(x-e>=0&&gap(x-e))near=gw[x-e];else if(x+e<w&&gap(x+e))near=gw[x+e]}
-      if(!near){tE[x]=top[x];continue}const TI=Math.max(6,Math.min(TP*1.6,near*.45)),TO=TP*1.5,sd2=gap(x)?-dN[x]:dG[x]-1;/* signed: inside the gap negative, out on the face positive */
+      if(!near){tE[x]=top[x];continue}const TI=Math.max(0,Math.min(TP*1.6,(near-48)/2))/* only into what the gap has beyond three clear tiles (owner, Dec 9) */,TO=TP*1.5+(TP*1.6-TI)*.6/* the rest of the slope on the face side, so it stays gradual */,sd2=gap(x)?-dN[x]:dG[x]-1;/* signed: inside the gap negative, out on the face positive */
       if(sd2>=TO){tE[x]=top[x];continue}const u=Math.max(0,Math.min(1,(sd2+TI)/(TI+TO))),hf=u*u*(3-2*u),f=1-hf;tE[x]=f>=.999?32767:Math.round(line[x]+fh*f+(top[x]-line[x])*(1-f))}}
   const rag=(x,y)=>y<tE[x];
   // the rock: blocks split by vertical joints, each with its strata stepped a little off its neighbour's; every band's top juts out and takes the moon
