@@ -13,7 +13,7 @@ const GTREE_S=new Map();
 function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
   const rn=gRng(T.sd^0x5bd1),W0=16*8,tH=16*9,rD=16*2+4,H0=tH+rD,cx=W0/2,ay=tH,N=W0*H0,c=document.createElement('canvas');c.width=W0;c.height=H0;
   const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,Z=new Float32Array(N).fill(-1e9),V=new Float32Array(N),K=new Uint8Array(N),MS=new Uint8Array(N);
-  const put=(x,y,dep,v,k,ms)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(dep<=Z[q])return;Z[q]=dep;V[q]=v;K[q]=k;MS[q]=ms?1:0};
+  const RT=new Uint8Array(N);let inRoot=0;/* which pixels are root: no torch rim on them (owner, Dec 9) */const put=(x,y,dep,v,k,ms)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(dep<=Z[q])return;Z[q]=dep;V[q]=v;K[q]=k;MS[q]=ms?1:0;RT[q]=inRoot};
   const vi=(T.v!=null?T.v:Math.floor(rn()*16))&15,kind=vi%8===3?'snag':vi%8===6?'fork':'tree',dead=kind==='snag';
   const Lx=-.38,Lz=.72,r0=[18,10,14,13,20,8,15,12][vi%8]+rn()*2,tw=(rn()<.5?-1:1)*(.6+rn()*.4),ph=rn()*6,lob=5+Math.floor(rn()*2);
   const ln=(rn()<.5?-1:1)*(3+rn()*(r0<12?10:7)),bend=(rn()-.5)*7,pL=rn()*6,pR=rn()*6;
@@ -53,9 +53,9 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.
   else for(const S of stems.slice(kind==='fork'?1:0)){const n=kind==='fork'?2:r0<11?2:3+Math.floor(rn()*2);let s=S.d||(rn()<.5?-1:1);
     for(let i=0;i<n;i++,s=-s){const h=Math.max(S.h0+16,ay*(.42+.36*(i+rn()*.6)/n)),rw=s<0?S.rl(h):S.rr(h);limb(S.c(h)+s*rw*.3,h,(rn()-.5)*rw*1.4,s*(.5+rn()*.45),22+rn()*18,Math.min(4.5,1.5+rw*.3),true)}}
   // buttress roots: tapering ridges running out over the ground, the front ones toward you, each lit on its top and the moon's side
-  for(let q=0;q<lob;q++){const a=-.4+q/(lob-1)*(Math.PI+.8)+(rn()-.5)*.35,L=r0*(.9+rn()*.8),ca=Math.cos(a),sa=Math.sin(a);
+  inRoot=1;for(let q=0;q<lob;q++){const a=-.4+q/(lob-1)*(Math.PI+.8)+(rn()-.5)*.35,L=r0*(.9+rn()*.8),ca=Math.cos(a),sa=Math.sin(a);
     for(let s=0;s<L;s+=.5){const f=s/L,rr=r0*.95+s,px=cx+ca*rr,py=ay+sa*rr,h=(1-f)*(1-f)*r0*.75+1,w=(1-f)*5+1.5;
-      for(let o=-w;o<=w;o+=.5){const ox=-sa*o,oy=ca*o,nn=o/w;for(let z=0;z<=h;z+=1){const up=z/h,v=Math.max(0,Lx*(-sa*nn)+Lz*(1-Math.abs(nn))*.7+up*.3)*.85+.1+(dead?.06:0);put(px+ox,py+oy-z,py+oy+z*.01,v,1,!dead&&up>.7&&rn()<.25)}}}}
+      for(let o=-w;o<=w;o+=.5){const ox=-sa*o,oy=ca*o,nn=o/w;for(let z=0;z<=h;z+=1){const up=z/h,v=Math.max(0,Lx*(-sa*nn)+Lz*(1-Math.abs(nn))*.7+up*.3)*.85+.1+(dead?.06:0);put(px+ox,py+oy-z,py+oy+z*.01,v,1,!dead&&up>.7&&rn()<.25)}}}}inRoot=0;
   // colour: bark by light (stepped, a few specks of wear), exposed wood a step paler, moss in the green family; grime near the ground
   for(let q=0;q<N;q++){if(!K[q])continue;const y=(q/W0)|0,o=q*4;let col;
     let v=V[q];if(y>ay-14)v-=(y-(ay-14))/14*.18;const n=((q*2654435761)>>>0)%97/97;v+=(n-.5)*.08;
@@ -66,7 +66,7 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.
   // up the trunk it fades into the dark, like the big trees whose crowns are out of sight
   {const fy=ay-88;/* as tall as the tallest columns (8.6 tiles): solid to 5.5 tiles up, then fading out by 8.6, like a column's faded top; no see-through circle (owner, Dec 9) */g.globalCompositeOperation='destination-out';const gr=g.createLinearGradient(0,0,0,fy);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.1,'rgba(0,0,0,1)');gr.addColorStop(.5,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W0,fy);g.globalCompositeOperation='source-over'}
   // where the rim may go: the solid trunk below the fade (a rim found in the fade's soft alpha filled it as a block)
-  const rc=document.createElement('canvas');rc.width=W0;rc.height=H0;{const m=new ImageData(W0,H0);for(let q=0;q<N;q++)if(K[q]&&((q/W0)|0)>=ay-86)m.data[q*4+3]=255;rc.getContext('2d').putImageData(m,0,0)}
+  const rc=document.createElement('canvas');rc.width=W0;rc.height=H0;{const m=new ImageData(W0,H0);for(let q=0;q<N;q++)if(K[q]&&!RT[q]&&((q/W0)|0)>=ay-86)m.data[q*4+3]=255;rc.getContext('2d').putImageData(m,0,0)}
   // what you can see of it (the fade's last wisps left out), for the forest to keep trees from overlapping (garden-setup)
   let vb=[W0,H0,0,0];{const d=g.getImageData(0,0,W0,H0).data;for(let q=0;q<N;q++)if(d[q*4+3]>60){const x=q%W0,y=(q/W0)|0;vb=[Math.min(vb[0],x),Math.min(vb[1],y),Math.max(vb[2],x+1),Math.max(vb[3],y+1)]}}
   const A={c,rc,rcF:c,W0,H0,ax:cx,ay,tH,hm:[],lv:[],lm:null,sl:[],simple:1,vb};GTREE_S.set(key,A);return T.art=A}
