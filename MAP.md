@@ -214,7 +214,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/garden-draw.js` | 108 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, drawGardenRow, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, gardenOcc, gardenDrips |
 | `outdoors/pools.js` | 95 | gPoolsInit, algB, gPondD, gPoolBake, gDrawPools |
 | `creatures/bugs/water_strider.js` | 44 | striders, stridHurt |
-| `world/ledges.js` | 127 | LDG, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgPlayer, ldgMite, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgDrawRow, ldgTopY |
+| `world/ledges.js` | 128 | LDG, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgPlayer, ldgMite, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgDrawRow, ldgTopY |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 73 | GTREE_S, gTreeSimple |
 | `outdoors/deer.js` | 58 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gardenTick |
