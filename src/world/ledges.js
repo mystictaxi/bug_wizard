@@ -93,10 +93,10 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
 // bent downwind and fluttering (windAt, the forest's gusts); lit by the flames reaching the lip (lightLv), black out of the light
 const LDG_GC=['#000000','#162430','#243b45','#314b55','#4a6a72'];
 function ldgGrass(R,ci,dx,dy,u,wx,wy){const C=R.cl&&R.cl[ci];if(!C||!C.length)return;const Lv=UNLIT?5:Math.max(0,Math.min(5,Math.round(Math.min(1,lightLv(wx,wy)*1.25)*5)));if(Lv<=0)return;
-  const PAL=NESA?NGR:LDG_GC,st=f=>Math.max(0,Math.min(4,Math.round(Lv*.6+f*2.4-2.8)/* the field's shade (its light comes from nesLv, a little lower) */)),w=windAt(wx,wy),X0=Math.round(dx),Y0=Math.round(dy);
-  const px=[];for(const K of C)for(const B of K.bl){let x=K.x+B.dx+.5,y=K.y,ang=B.a*.9;const fl=Math.sin(t*(4.5+w*2)+B.ph+K.x*.3)*(.25+w*.2),n=B.len;
+  const PAL=NESA?NGR:LDG_GC,st=f=>Math.max(0,Math.min(4,Math.round(Lv*.6+f*2.4-2.8)/* the field's shade (its light comes from nesLv, a little lower) */)),X0=Math.round(dx),Y0=Math.round(dy);
+  const px=[];for(const K of C){/* the field's wind: the same gusts and the same nine bend steps as the tufts beside it (gBend) */const bd=Math.round(clamp(gBend(wx-.5+(K.x%16)/16,wy),-4,4))/4*1.3;for(const B of K.bl){let x=K.x+B.dx+.5,y=K.y,d=B.a*.9;const n=B.len,cc=.7+B.ph/6.3*.6;
     for(let q=0;q<n;q++){const f=q/n;px.push(Math.floor(x),Math.round(y),st(.15+f*.85));
-      ang+=(ang>0?.22:-.22)*(.4+f)+(w*.09+fl*.12)*Math.cos(ang)/* droop away from upright, then the wind */;ang=clamp(ang,-3,3);x+=Math.sin(ang);y-=Math.cos(ang)*.9}}
+      d+=(d>0?.22:-.22)*(.4+f)/* droop away from upright */;d=clamp(d,-3,3);const ang=d+bd*Math.pow(f,1.3)*cc*Math.cos(d);x+=Math.sin(ang);y-=Math.cos(ang)*.9}}}
   /* the same black line over the top and sides as the field's tufts (gOutline), then the blades */ctx.fillStyle='#000';for(let i=0;i<px.length;i+=3){const x=X0+px[i]*u,y=Y0+px[i+1]*u;ctx.fillRect(x-u,y,u*3,u);ctx.fillRect(x,y-u,u,u)}for(let i=0;i<px.length;i+=3){ctx.fillStyle=PAL[px[i+2]];ctx.fillRect(X0+px[i]*u,Y0+px[i+1]*u,u,u)}}
 // a ramp: the turf goes down the slope (the floor under it); over it, the slope's steps (roots across it, or stones and ruts for the trail) and the rock's broken ends at its sides
 function ldgRampArt(Q){if(Q.c)return Q.c;const w=(Q.x1-Q.x0+1)*16,fh=Q.h*16,T=LDG_TOP,H0=T+fh+2,{c,g,id,D}=ldgPix(w,H0),sd=Q.sd%9973,ST=LDG_ST,
