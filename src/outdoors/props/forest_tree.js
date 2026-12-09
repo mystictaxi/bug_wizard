@@ -10,11 +10,11 @@ const GTREE_S=new Map();
 // Sizes mixed, young (about 1 tile through) to old (2.5); two in each eight are odd: a dead snag broken off 3-5 tiles up (splintered, its top a
 // ring-marked disc at real depth round a rotten hollow, a stub or two of limb) and a trunk forking in two. Bare limbs only from 3.5 tiles up,
 // well above the wizard, forking once and fading out with the trunk.
-function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
+function gTreeSimple(T){const key='s'+(T.ck||T.sd)+(T.lo?'l'+T.lo:'');if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
   const rn=gRng(T.sd^0x5bd1),W0=16*8,tH=16*9,rD=16*2+4,H0=tH+rD,cx=W0/2,ay=tH,N=W0*H0,c=document.createElement('canvas');c.width=W0;c.height=H0;
   const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,Z=new Float32Array(N).fill(-1e9),V=new Float32Array(N),K=new Uint8Array(N),MS=new Uint8Array(N);
   const RT=new Uint8Array(N);let inRoot=0;/* which pixels are root: no torch rim on them (owner, Dec 9) */const put=(x,y,dep,v,k,ms)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(dep<=Z[q])return;Z[q]=dep;V[q]=v;K[q]=k;MS[q]=ms?1:0;RT[q]=inRoot};
-  const vi=(T.v!=null?T.v:Math.floor(rn()*16))&15,kind=vi%8===3?'snag':vi%8===6?'fork':'tree',dead=kind==='snag';
+  const vi=(T.v!=null?T.v:Math.floor(rn()*16))&15,kind=T.lo?'snag':vi%8===3?'snag':vi%8===6?'fork':'tree',dead=kind==='snag';
   const Lx=-.38,Lz=.72,r0=[18,10,14,13,20,8,15,12][vi%8]+rn()*2,tw=(rn()<.5?-1:1)*(.6+rn()*.4),ph=rn()*6,lob=5+Math.floor(rn()*2);
   const ln=(rn()<.5?-1:1)*(3+rn()*(r0<12?10:7)),bend=(rn()-.5)*7,pL=rn()*6,pR=rn()*6;
   const burls=[];for(let i=0,n=1+Math.floor(rn()*3);i<n;i++)burls.push({h:12+rn()*70,s:rn()<.5?-1:1,a:2+rn()*(r0>12?4:2)});
@@ -24,7 +24,7 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.
   const mainC=h=>ln*Math.pow(Math.max(0,h)/ay,1.4)+bend*Math.sin(Math.min(1,Math.max(0,h)/ay)*Math.PI);
   const marks=()=>{const kn=[],sc=[];for(let i=0,n=2+Math.floor(rn()*3);i<n;i++)kn.push({u:(rn()-.5)*2.4,h:14+rn()*80,s:1.4+rn()*1.4});
     if(rn()<.6||dead)sc.push({u:(rn()-.5)*1.6,h1:6+rn()*20,h2:34+rn()*40,w:.18+rn()*.12});return{kn,sc}};
-  const stems=[],Hs=52+rn()*28,hf=26+rn()*16;
+  const stems=[],Hs=T.lo?T.lo+rn()*6:52+rn()*28,/* T.lo: a stump broken off low, the forest's south wall (owner, Dec 9) */hf=26+rn()*16;
   stems.push({h0:0,top:kind==='snag'?(u=>Hs+Math.pow(Math.max(0,Math.sin(u*2.6+ph)),3)*14+Math.max(0,Math.sin(u*7+pL))*4):kind==='fork'?()=>hf+8:()=>1e9,
     c:mainC,rl:h=>mainR(h)*(1+wob(h,pL))+burl(h,-1),rr:h=>mainR(h)*(1+wob(h,pR))+burl(h,1),zd:0,...marks()});
   if(kind==='fork'){const c0=mainC(hf),rf=mainR(hf)*.7;for(const d of[-1,1]){const sp=13+rn()*7,ld=ln*.5+(rn()-.5)*4;

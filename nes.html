@@ -6709,6 +6709,14 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     for(const[x0,y0,dx,dy,n]of[[rx+2,ry+1,1,0,rw-4],[rx+2,ry+rh-2,1,0,rw-4],[rx+1,ry+3,0,1,rh-6],[rx+rw-2,ry+3,0,1,rh-6]])for(let s=0;s<n;s+=4+Math.floor(rn()*3)){
       const inw=y0>ry+2?-1:1,o0=Math.floor(rn()*6);for(let k=0;k<6;k++){const o=(o0+k)%6,x=x0+dx*s+(dy?Math.floor(rn()*2):0),y=dx?y0+inw*o:y0+dy*s;if(ok(x,y)){const c=pick(x,y);if(!clash(c)){tree(x,y,1,c);break}}}}
     for(const t of G.trees)mark(t.x-4,t.y-3,9,8,0);
+    // the forest's wall (owner, Dec 9: "intuitive that you can't go any further"): outside the edge, trunks packed shoulder to shoulder two deep on the
+    // north, west and east, a dark wood you can't get through; on the south (in front of you in the 3/4 view) stumps broken off waist high, so the wall
+    // never hides you. Drawn like the forest's trees (G.edgeT), in the solid margin; blocks nothing itself (the margin is already solid)
+    G.edgeT=[];{const TK=[1,2,5,9,13],put=(x,y,lo)=>{const s=TS0[TK[Math.floor(rn()*TK.length)]];G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo,lx:Math.min(rx+rw-.5,Math.max(rx+.5,x+.5)),ly:Math.min(ry+rh-.5,Math.max(ry+.5,y+1.6))})};
+      for(let d=0;d<2;d++){const st=()=>2+Math.floor(rn()*2),j=()=>Math.floor(rn()*2);
+        for(let x=rx-5+d;x<rx+rw+5;x+=st())put(x,ry-1-2*d-j(),0);/* north */
+        for(let y=ry+d;y<ry+rh+1;y+=st()){put(rx-2-2*d-j(),y,0);put(rx+rw+1+2*d+j(),y,0)}/* west, east */
+        for(let x=rx-5+d;x<rx+rw+5;x+=st())put(x,Math.min(H-1,ry+rh+2+d),d?18+Math.floor(rn()*8):12+Math.floor(rn()*6))/* south: stumps, two rows out and knee high in front (their tops no higher than your legs when you stand at the edge), taller behind */}}
     G.bushes=[];for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const e=Math.min(x-rx,y-ry,rx+rw-1-x,ry+rh-1-y);if(e>1||occ[k]||solid[k]||G.path[k])continue;if(rn()<.55){/* no bushes in the forest (owner, Dec 9): the rim stays plain grass, the wall behind it stops you */}}
     for(let q=0,tr=0;q<Math.round(rw*rh/170)&&tr<3000;tr++){const x=rx+5+Math.floor(rn()*(rw-10)),y=ry+5+Math.floor(rn()*(rh-10));if(!free(x-1,y-1,3,3,1,true)||!free(x-3,y-2,7,6,0,false))continue;const c=pick(x,y);if(clash(c))continue;tree(x,y,0,c);q++}
     /* trees and ponds (owner, Dec 9): a tree by a pond stands right on its shore, its trunk breaking the line of the edge, never just inside it;
@@ -7185,7 +7193,7 @@ function gBeardBB(A){if(A.bbb!==undefined)return A.bbb;const M=24;let x0=1e9,y0=
   if(x1<0)return A.bbb=null;x0=Math.max(0,Math.floor(x0))&~3;y0=Math.max(0,Math.floor(y0))&~3;x1=Math.min(A.W0,(Math.ceil(x1)+4)&~3);y1=Math.min(A.H0,(Math.ceil(y1)+4)&~3);return A.bbb=x1>x0&&y1>y0?[x0,y0,x1-x0,y1-y0]:null}
 function gDrawTree(T,S){const A=gTreeArt(T),u=Math.max(1,Math.round(TS/16)),wx=T.x+.5,wy=T.y+.5,dx=X(wx)-A.ax*u,dy=Y(wy)-A.ay*u;
   if(A.simple){gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+1/* its foot: stand on its roots in front of the trunk and you are in front of it (owner, Dec 9) */,[T.x-1.4,T.x+2.4]);
-    gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gMoonDraw(gMoonRim(A.c,{y0:A.ay-86,y1:A.ay-12,f:10}),dx,dy,u,wx-A.ax/16,wy-A.ay/16,wy);return}/* the forest's simple tree: one lit pass (src/outdoors/props/forest_tree.js) */
+    gProp(A.c,A.W0,A.H0,dx,dy,T.lx??wx,T.ly??T.y+1.6/* the forest's wall stands in the solid margin: lit as at the edge it faces */,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gMoonDraw(gMoonRim(A.c,{y0:A.ay-86,y1:A.ay-12,f:10}),dx,dy,u,wx-A.ax/16,wy-A.ay/16,wy);return}/* the forest's simple tree: one lit pass (src/outdoors/props/forest_tree.js) */
   if(S){const bb=gBB(S.c);if(!bb)return;gTarget(T.x-5,T.x+6,T.y+S.r-2,T.y+S.r+1,1);gProp(S.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,S.rc,bb);gTreeFlame(T,A,dx,dy,u,S.lm);return}
   gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2,[T.x-1.4,T.x+2.4]);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gTreeFlame(T,A,dx,dy,u);gDrawBeards(T,A,dx,dy,wx)}
 // the torch lights the side of the trunk that faces it (west face, east face, the face toward you), falling off with distance
@@ -7339,7 +7347,7 @@ function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;
   for(const R of G.rocks)if(R.y+R.d-1===j&&vx(R.x,R.x+R.w))gDrawRock(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);for(const Lg of G.logs||[])if(Lg.y===j&&vx(Lg.x,Lg.x+Lg.w))gDrawLog(Lg);for(const I of G.ivy||[])if(I.y===j&&vx(I.x-8,I.x+9))gDrawIvy(I);
   for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);for(const D of G.deer||[])if(Math.floor(D.y)===j&&vx(D.x-2,D.x+2))gDrawDeer(D);
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&Math.floor(b.y)===j&&vx(b.x-2,b.x+2)){gTarget(b.x-.9,b.x+.9,b.y-.9,b.y+.5);draw.beetlesFn(1,b)}
-  for(const T of G.trees)if(vx(T.x-7,T.x+8)){if(T.y+1===j||(j===j0&&T.y+1<j&&T.y+6>j))gDrawTree(T);const A=gTreeArt(T);for(const S of A.sl)if(T.y+S.r===j||(j===j0&&T.y+S.r<j&&T.y+S.r>j-3))gDrawTree(T,S)}// roots run out south over several rows: each row's slice goes down just before that row's grass
+  for(const T of G.edgeT||[])if(T.y+1===j&&vx(T.x-7,T.x+8))gDrawTree(T);for(const T of G.trees)if(vx(T.x-7,T.x+8)){if(T.y+1===j||(j===j0&&T.y+1<j&&T.y+6>j))gDrawTree(T);const A=gTreeArt(T);for(const S of A.sl)if(T.y+S.r===j||(j===j0&&T.y+S.r<j&&T.y+S.r>j-3))gDrawTree(T,S)}// roots run out south over several rows: each row's slice goes down just before that row's grass
   if(wallMain)ctx=wallMain;gDrawGrass(j,i0,i1);if(wallMain)ctx=wallMain;gDrawLeaves(j);if(wallMain)ctx=wallMain;gDrawMist(j,i0,i1);ctx.restore();ctx=sv}
 // mist: each bank is a few soft lobes that roll and swell with the wind (faster in a gust), moonlit pale blue, warmed where a flame lights it
 function gDrawMist(j,i0,i1,dr){const G=gard;if(!G.mist)return;for(const M of G.mist){if(!M.dr!==!dr||(!dr&&Math.floor(M.y)!==j)||M.x+M.w<i0-2||M.x-M.w>i1+2)continue;
@@ -7707,11 +7715,11 @@ const GTREE_S=new Map();
 // Sizes mixed, young (about 1 tile through) to old (2.5); two in each eight are odd: a dead snag broken off 3-5 tiles up (splintered, its top a
 // ring-marked disc at real depth round a rotten hollow, a stub or two of limb) and a trunk forking in two. Bare limbs only from 3.5 tiles up,
 // well above the wizard, forking once and fading out with the trunk.
-function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
+function gTreeSimple(T){const key='s'+(T.ck||T.sd)+(T.lo?'l'+T.lo:'');if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
   const rn=gRng(T.sd^0x5bd1),W0=16*8,tH=16*9,rD=16*2+4,H0=tH+rD,cx=W0/2,ay=tH,N=W0*H0,c=document.createElement('canvas');c.width=W0;c.height=H0;
   const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,Z=new Float32Array(N).fill(-1e9),V=new Float32Array(N),K=new Uint8Array(N),MS=new Uint8Array(N);
   const RT=new Uint8Array(N);let inRoot=0;/* which pixels are root: no torch rim on them (owner, Dec 9) */const put=(x,y,dep,v,k,ms)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(dep<=Z[q])return;Z[q]=dep;V[q]=v;K[q]=k;MS[q]=ms?1:0;RT[q]=inRoot};
-  const vi=(T.v!=null?T.v:Math.floor(rn()*16))&15,kind=vi%8===3?'snag':vi%8===6?'fork':'tree',dead=kind==='snag';
+  const vi=(T.v!=null?T.v:Math.floor(rn()*16))&15,kind=T.lo?'snag':vi%8===3?'snag':vi%8===6?'fork':'tree',dead=kind==='snag';
   const Lx=-.38,Lz=.72,r0=[18,10,14,13,20,8,15,12][vi%8]+rn()*2,tw=(rn()<.5?-1:1)*(.6+rn()*.4),ph=rn()*6,lob=5+Math.floor(rn()*2);
   const ln=(rn()<.5?-1:1)*(3+rn()*(r0<12?10:7)),bend=(rn()-.5)*7,pL=rn()*6,pR=rn()*6;
   const burls=[];for(let i=0,n=1+Math.floor(rn()*3);i<n;i++)burls.push({h:12+rn()*70,s:rn()<.5?-1:1,a:2+rn()*(r0>12?4:2)});
@@ -7721,7 +7729,7 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd);if(GTREE_S.has(key))return T.
   const mainC=h=>ln*Math.pow(Math.max(0,h)/ay,1.4)+bend*Math.sin(Math.min(1,Math.max(0,h)/ay)*Math.PI);
   const marks=()=>{const kn=[],sc=[];for(let i=0,n=2+Math.floor(rn()*3);i<n;i++)kn.push({u:(rn()-.5)*2.4,h:14+rn()*80,s:1.4+rn()*1.4});
     if(rn()<.6||dead)sc.push({u:(rn()-.5)*1.6,h1:6+rn()*20,h2:34+rn()*40,w:.18+rn()*.12});return{kn,sc}};
-  const stems=[],Hs=52+rn()*28,hf=26+rn()*16;
+  const stems=[],Hs=T.lo?T.lo+rn()*6:52+rn()*28,/* T.lo: a stump broken off low, the forest's south wall (owner, Dec 9) */hf=26+rn()*16;
   stems.push({h0:0,top:kind==='snag'?(u=>Hs+Math.pow(Math.max(0,Math.sin(u*2.6+ph)),3)*14+Math.max(0,Math.sin(u*7+pL))*4):kind==='fork'?()=>hf+8:()=>1e9,
     c:mainC,rl:h=>mainR(h)*(1+wob(h,pL))+burl(h,-1),rr:h=>mainR(h)*(1+wob(h,pR))+burl(h,1),zd:0,...marks()});
   if(kind==='fork'){const c0=mainC(hf),rf=mainR(hf)*.7;for(const d of[-1,1]){const sp=13+rn()*7,ld=ln*.5+(rn()-.5)*4;

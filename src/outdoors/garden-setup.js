@@ -66,6 +66,14 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     for(const[x0,y0,dx,dy,n]of[[rx+2,ry+1,1,0,rw-4],[rx+2,ry+rh-2,1,0,rw-4],[rx+1,ry+3,0,1,rh-6],[rx+rw-2,ry+3,0,1,rh-6]])for(let s=0;s<n;s+=4+Math.floor(rn()*3)){
       const inw=y0>ry+2?-1:1,o0=Math.floor(rn()*6);for(let k=0;k<6;k++){const o=(o0+k)%6,x=x0+dx*s+(dy?Math.floor(rn()*2):0),y=dx?y0+inw*o:y0+dy*s;if(ok(x,y)){const c=pick(x,y);if(!clash(c)){tree(x,y,1,c);break}}}}
     for(const t of G.trees)mark(t.x-4,t.y-3,9,8,0);
+    // the forest's wall (owner, Dec 9: "intuitive that you can't go any further"): outside the edge, trunks packed shoulder to shoulder two deep on the
+    // north, west and east, a dark wood you can't get through; on the south (in front of you in the 3/4 view) stumps broken off waist high, so the wall
+    // never hides you. Drawn like the forest's trees (G.edgeT), in the solid margin; blocks nothing itself (the margin is already solid)
+    G.edgeT=[];{const TK=[1,2,5,9,13],put=(x,y,lo)=>{const s=TS0[TK[Math.floor(rn()*TK.length)]];G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo,lx:Math.min(rx+rw-.5,Math.max(rx+.5,x+.5)),ly:Math.min(ry+rh-.5,Math.max(ry+.5,y+1.6))})};
+      for(let d=0;d<2;d++){const st=()=>2+Math.floor(rn()*2),j=()=>Math.floor(rn()*2);
+        for(let x=rx-5+d;x<rx+rw+5;x+=st())put(x,ry-1-2*d-j(),0);/* north */
+        for(let y=ry+d;y<ry+rh+1;y+=st()){put(rx-2-2*d-j(),y,0);put(rx+rw+1+2*d+j(),y,0)}/* west, east */
+        for(let x=rx-5+d;x<rx+rw+5;x+=st())put(x,Math.min(H-1,ry+rh+2+d),d?18+Math.floor(rn()*8):12+Math.floor(rn()*6))/* south: stumps, two rows out and knee high in front (their tops no higher than your legs when you stand at the edge), taller behind */}}
     G.bushes=[];for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const e=Math.min(x-rx,y-ry,rx+rw-1-x,ry+rh-1-y);if(e>1||occ[k]||solid[k]||G.path[k])continue;if(rn()<.55){/* no bushes in the forest (owner, Dec 9): the rim stays plain grass, the wall behind it stops you */}}
     for(let q=0,tr=0;q<Math.round(rw*rh/170)&&tr<3000;tr++){const x=rx+5+Math.floor(rn()*(rw-10)),y=ry+5+Math.floor(rn()*(rh-10));if(!free(x-1,y-1,3,3,1,true)||!free(x-3,y-2,7,6,0,false))continue;const c=pick(x,y);if(clash(c))continue;tree(x,y,0,c);q++}
     /* trees and ponds (owner, Dec 9): a tree by a pond stands right on its shore, its trunk breaking the line of the edge, never just inside it;
