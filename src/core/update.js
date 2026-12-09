@@ -219,7 +219,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
         else if(i===c.segs.length-1&&c.barbs){c.barbHits++;burst(s.x,s.y,10,'#e8d0a0',5);if(c.barbHits>=3){c.barbs=false;txt(s.x,s.y-.8,'BARBS BROKEN','#ffcf5a',18)}else txt(s.x,s.y-.8,`barbs ${c.barbHits}/3`,'#e8d0a0',15)}
         b.x-=b.dx*.5;b.y-=b.dy*.5;b.state='stun';b.cnt=6;shake=.4;txt(b.x,b.y-.2,'BOUNCED','#ffffff',15);break}}}
       if(b.state==='charge'&&Math.hypot(P.x-b.x,P.y-b.y)<.8*(b.big||1))hurtPlayer(b.mini?1:b.big>1?4:3);/* the nest's beetle comes often, so each hit is lighter */
-      if(b.state==='charge'){const gone=Math.abs(b.x-b.sx)+Math.abs(b.y-b.sy),ax=Math.floor(b.x+b.dx*.55),ay=Math.floor(b.y+b.dy*.55);if(gone>=b.left||isSolid(ax,ay)){
+      if(b.state==='charge'){const gone=Math.abs(b.x-b.sx)+Math.abs(b.y-b.sy),ax=Math.floor(b.x+b.dx*.55),ay=Math.floor(b.y+b.dy*.55);if(gone>=b.left||isSolid(ax,ay)||(ax!==Math.floor(b.x)||ay!==Math.floor(b.y))&&(o=>o&&Math.hypot(ax+.5-o.x,ay+.5-o.y)<Math.hypot(b.x-o.x,b.y-o.y))(beetleAt(ax,ay,b))/* another beetle: stop short, one bug to a tile */){
         if(gone>=b.left){b.x=b.sx+b.dx*b.left;b.y=b.sy+b.dy*b.left}else{b.x=Math.floor(b.x)+.5;b.y=Math.floor(b.y)+.5}
         {const nx=Math.floor(b.x+b.dx),ny=Math.floor(b.y+b.dy),ne=isSolid(nx,ny)&&nestAtTile(nx,ny);if(ne){hurtNest(ne,20);txt(ne.fx,ne.fy-.9,'RAMMED','#ffcf5a',20)}}
         b.tx=tileX(b.x);b.ty=tileY(b.y);b.state='rest';b.restT=b.mini?MINI_REST:REST_T;burst(b.x+b.dx*.4,b.y+b.dy*.4,8,'#cbbba8',3);
