@@ -5,7 +5,7 @@ function nesBig(i){/* nes: no big-leafed plants (burdock, butterbur) */return(ne
 // NES grass (owner, Dec 7): black unless a flame lights it; lit, each blade goes from shadow at its foot through purple to teal at its tip,
 // the higher up and the nearer the flame, the lighter. Light per tile from the shared model (gTone's flame warmth: every flame, line of sight),
 // stepped into 6 levels, each a baked sprite: no soft tint over it.
-const NGR=['#000000','#2a1458','#5a2290','#1a8c8c','#62c8c8'];
+const NGR=['#000000','#141e40','#1a3a1e','#2a6030','#3e8a40'];/* black at the root, dark blue, then dark green to the tips (owner, Dec 9) */
 function nesTuftDraw(g,T,bi,L){const GW=48,GH=30,a=(bi-4)/4*.6;
   const st=(f)=>L<=0?0:Math.max(0,Math.min(4,Math.round(L*.6+f*2.4-1.6)));/* unlit: all black */
   for(const B of T.bl){let x=GW/2+B.x+.5,y=GH-1-B.y0;const n=Math.round(B.h);for(let q=0;q<n;q++){const f=q/n;if(f>.7&&((q+B.r0)%3===0))continue;const ang=B.l+a*f*f;g.fillStyle=NGR[st(Math.min(1,f+B.y0*.04))];g.fillRect(Math.floor(x),Math.round(y),1,1);x+=Math.sin(ang);y-=Math.cos(ang)*.9}}
