@@ -51,8 +51,12 @@ function gMoonRim(c,o){const key='_mr'+(o.top?1:0);if(c[key])return c[key];const
   m=document.createElement('canvas');m.width=W0;m.height=H0;const id=new ImageData(W0,H0),D=id.data,op=(x,y)=>x>=0&&y>=0&&x<W0&&y<H0&&d[(x+y*W0)*4+3]>160;
   for(let y=Math.max(1,y0);y<Math.min(H0,y1);y++)for(let x=0;x<W0;x++){if(!op(x,y))continue;const side=!op(x-1,y)||!op(x+1,y),top=o.top&&!op(x,y-1);if(!side&&!top)continue;
     if(f){const k=Math.min((y-y0)/f,(y1-y)/f);if(k<1&&k*16<=BAY[(x&3)+(y&3)*4])continue}const q=(x+y*W0)*4;D[q]=96;D[q+1]=124;D[q+2]=214;D[q+3]=255}
-  m.getContext('2d').putImageData(id,0,0);return c[key]=m}
-function gMoonDraw(m,dx,dy,u){if(UNLIT)return;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(m,Math.round(dx),Math.round(dy),m.width*u,m.height*u);ctx.restore()}
+  m.getContext('2d').putImageData(id,0,0);const pts=[];for(let x=0;x<W0;x++)for(let y=0;y<H0;y++)if(D[(x+y*W0)*4+3])pts.push(x,y);m._pts=Int16Array.from(pts);return c[key]=m}
+// drawn only where the torch (or a flame) lights the ground below it, breaking up in a world-fixed dither as the light dies, black beyond (owner, Dec 9).
+// (ox,oy): the world point of the sprite's art pixel (0,0); fy: the floor row its light is read on (its foot)
+function gMoonDraw(m,dx,dy,u,ox,oy,fy){if(UNLIT)return;const L=m._pts,n=L.length;if(!n)return;const x0=ox+L[0]/16,x1=ox+L[n-2]/16;if(Math.max(lightLv(x0,fy),lightLv((x0+x1)/2,fy),lightLv(x1,fy))<.01)return;/* out of every light: black */
+  const gx0=Math.floor(ox*16),gy0=Math.floor(oy*16),X0=Math.round(dx),Y0=Math.round(dy);ctx.fillStyle='rgb(96,124,214)';let cx=-1,th=0;
+  for(let i=0;i<n;i+=2){const x=L[i],y=L[i+1];if(x!==cx){cx=x;th=lightLv(ox+(x+.5)/16,fy)*1.7}if(th<=0)continue;if(th*16<=BAY[((gx0+x)&3)+((gy0+y)&3)*4]+.5)continue;ctx.fillRect(X0+x*u,Y0+y*u,u,u)}}
 function bbJoin(a,b){if(!a)return b;if(!b)return a;const x0=Math.min(a[0],b[0]),y0=Math.min(a[1],b[1]);return[x0,y0,Math.max(a[0]+a[2],b[0]+b[2])-x0,Math.max(a[1]+a[3],b[1]+b[3])-y0]}
 function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold,noWarm,bb){// an art-px sprite at u px per art px, lit like every prop: propTone at its foot and at its top
   /* bb [x,y,w,h]: only that part of the sprite (the rest is empty): the same picture, a fraction of the pixels */
@@ -84,7 +88,7 @@ function gBeardBB(A){if(A.bbb!==undefined)return A.bbb;const M=24;let x0=1e9,y0=
   if(x1<0)return A.bbb=null;x0=Math.max(0,Math.floor(x0))&~3;y0=Math.max(0,Math.floor(y0))&~3;x1=Math.min(A.W0,(Math.ceil(x1)+4)&~3);y1=Math.min(A.H0,(Math.ceil(y1)+4)&~3);return A.bbb=x1>x0&&y1>y0?[x0,y0,x1-x0,y1-y0]:null}
 function gDrawTree(T,S){const A=gTreeArt(T),u=Math.max(1,Math.round(TS/16)),wx=T.x+.5,wy=T.y+.5,dx=X(wx)-A.ax*u,dy=Y(wy)-A.ay*u;
   if(A.simple){gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2,[T.x-1.4,T.x+2.4]);
-    gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gMoonDraw(gMoonRim(A.c,{y0:A.ay-86,y1:A.ay-12,f:10}),dx,dy,u);return}/* the forest's simple tree: one lit pass (src/outdoors/props/forest_tree.js) */
+    gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gMoonDraw(gMoonRim(A.c,{y0:A.ay-86,y1:A.ay-12,f:10}),dx,dy,u,wx-A.ax/16,wy-A.ay/16,wy);return}/* the forest's simple tree: one lit pass (src/outdoors/props/forest_tree.js) */
   if(S){const bb=gBB(S.c);if(!bb)return;gTarget(T.x-5,T.x+6,T.y+S.r-2,T.y+S.r+1,1);gProp(S.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,S.rc,bb);gTreeFlame(T,A,dx,dy,u,S.lm);return}
   gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2,[T.x-1.4,T.x+2.4]);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gTreeFlame(T,A,dx,dy,u);gDrawBeards(T,A,dx,dy,wx)}
 // the torch lights the side of the trunk that faces it (west face, east face, the face toward you), falling off with distance

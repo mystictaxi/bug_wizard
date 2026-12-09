@@ -270,6 +270,31 @@ function cyTour(dt){const P=E.P,CY=window.__CY,G=CY.gard();if(!st.cy){const o=[]
   st.mode=`walk · ${ob.k} ${T.i%T.ord.length+1}/${T.ord.length}`;
   if(D(ob.at[0],ob.at[1],P.x,P.y)<.45||E.t-T.goT>25){T.dwell=2.2+Math.random()*1.3;return want0([0,0])}
   const v=goTo(ob.at[0],ob.at[1],.4);return want0([v[0]*.55,v[1]*.55])}
+// ---- the forest (watch mode): wander the whole wood, stopping to look at what's there, burning what comes at you.
+// Things worth a look: trees, rocks, logs, ponds (from the shore). The wood is cut into 8-tile cells; the bot keeps count of the time it spends in
+// each and heads for things in the cells it knows least, not too far off, so over a few minutes it covers the whole forest rather than one corner.
+function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;return v};
+  if(!st.fw){const o=[],add=(k,cx,cy,r)=>o.push({k,cx,cy,r,seen:-1e9});
+    for(const t of G.trees)add('tree',t.x+.5,t.y+.5,2.4);for(const q of G.rocks)add('rock',q.x+q.w/2,q.y+(q.d||1)/2,Math.max(q.w,q.d||1)/2+.3);
+    for(const q of G.logs||[])add('log',q.x+q.w/2,q.y+.5,q.w/2);for(const q of G.pools||[])add('pond',q.x,q.y,q.r+1.4);
+    const pf=bfs(Math.floor(P.x),Math.floor(P.y),2000);
+    for(const ob of o){let best=null,bs=1e9;for(let y=Math.floor(ob.cy-ob.r-3);y<=ob.cy+ob.r+3;y++)for(let x=Math.floor(ob.cx-ob.r-3);x<=ob.cx+ob.r+3;x++){if(x<0||y<0||x>=W||y>=E.H||E.isSolid(x,y)||pf[x+y*W]>=1e8)continue;
+        const dx=x+.5-ob.cx,dy=y+.5-ob.cy,d=Math.hypot(dx,dy),sc=Math.abs(d-ob.r-.9)+(dy<0?1.5:0)+Math.random()*.6;/* stand a step off it, mostly in front (south), where you can see it */if(sc<bs){bs=sc;best=[x+.5,y+.5]}}ob.at=best}
+    const R=G.rect||[0,0,W,E.H];st.fw={o:o.filter(q=>q.at),cell:new Float32Array(Math.ceil(W/8)*Math.ceil(E.H/8)),cw:Math.ceil(W/8),cur:null,dwell:0,goT:E.t,R};log(`forest wander: ${st.fw.o.length} things to look at`)}
+  const F=st.fw,ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*F.cw;F.cell[ck(P.x,P.y)]+=dt;
+  // pick the next thing: in a little-visited cell, not just looked at, not across the whole map
+  if(!F.cur){let best=null,bs=1e9;for(const ob of F.o){if(E.t-ob.seen<240)continue;const d=D(ob.at[0],ob.at[1],P.x,P.y);if(d<3)continue;const sc=F.cell[ck(ob.cx,ob.cy)]*2.2+Math.abs(d-14)*.8+Math.random()*10;if(sc<bs){bs=sc;best=ob}}
+    if(!best){for(const ob of F.o)ob.seen=-1e9;return go([0,0])}F.cur=best;F.goT=E.t;log(`wandering to a ${best.k} at (${best.cx.toFixed(0)},${best.cy.toFixed(0)})`)}
+  // bugs: anything close gets burnt; one that keeps coming gets chased down a little way, then back to wandering
+  const fr=E.flameR(),inR=(x,y,d)=>d<fr*.9&&flameClear(P.x,P.y,x,y),ok=(x,y,d)=>E.losClear(P.x,P.y,x,y)&&(inR(x,y,d)||(d<4.5&&reach(x,y)));let bug=null,bd=5.5;for(const m of E.mites){if(m.dead||m.climb>0)continue;const d=D(m.x,m.y,P.x,P.y);if(d<bd&&ok(m.x,m.y,d)){bd=d;bug=m}}for(const b of E.beetles){if(b.dead)continue;const d=D(b.x,b.y,P.x,P.y);if(d<bd&&ok(b.x,b.y,d)){bd=d;bug=b}}
+  let fight=false;if(bug){const dg=dodge();if(dg)return go(dg);if(!st.fwF)log(`burning a ${bug.kind||'beetle'} ${bd.toFixed(1)} off`);fight=true;P.aim=Math.atan2(bug.y-P.y,bug.x-P.x);window.BOTAIM=P.aim;
+    if(inR(bug.x,bug.y,bd)){E.setBurn(true);if(bd<1.4){st.mode='fight';st.fwF=1;return go(steer(P.x-bug.x,P.y-bug.y))}}/* burning as it walks: the wander goes on */
+    else if(!F.cur||F.dwell>0){st.mode='fight';st.fwF=1;return go(goTo(bug.x,bug.y,fr*.6))}}st.fwF=fight?1:0;
+  const ob=F.cur;
+  if(F.dwell>0){st.mode=`look · ${ob.k}`;if(!fight){P.aim=Math.atan2(ob.cy-P.y,ob.cx-P.x);window.BOTAIM=P.aim}F.dwell-=dt;if(F.dwell<=0){ob.seen=E.t;F.cur=null}return go([0,0])}
+  st.mode=`wander · ${ob.k}`;
+  if(D(ob.at[0],ob.at[1],P.x,P.y)<.5||E.t-F.goT>30){F.dwell=1.6+Math.random()*2.4;return go([0,0])}
+  const v=goTo(ob.at[0],ob.at[1],.4),sp=.62+.12*Math.sin(E.t*.4);return go([v[0]*sp,v[1]*sp])}
 function bossReady(){if(E.BF.n&&E.BF.n.state==='dead')return false;if((!E.ev('NOCART')&&!E.UP.mask)||E.nests.some(n=>!n.bossOnly&&n.state!=='dead'))return false;if(!hallFound())return false;if(E.BF.state!=='quiet'||E.BF.sealed)return true;return !wantShop()&&(!cartOK()||(st.parkDone&&st.parkDone.n===E.BF.n))}
 // ---- what the bot knows: only what it has seen (line of sight, about 10 tiles). It knows there are three nests to find, then the boss; it explores to find them
 function look(){if(!st.seen||st.seen.length!==E.W*E.H){st.seen=new Uint8Array(E.W*E.H);st.kn=new Set()}if(E.t-(st.lookT??-9)<.25)return;st.lookT=E.t;const P=E.P,W=E.W,R=O.seeR??10,px=Math.floor(P.x),py=Math.floor(P.y);
@@ -287,6 +312,7 @@ const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;
   // woke wrapped in a cocoon room after a swarm death: wriggle out (waggle the stick)
   if(P.cocoon){if(st.mode!=='cocoon')log('woke in a cocoon: wriggling out');st.mode='cocoon';st.wg=(st.wg||0)+dt;return[Math.floor(st.wg*4)%2?1:-1,0]}
+  if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}return forestWander(dt)}
   if(window.__CY&&window.__CY.gard())return cyTour(dt);
   if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];
   const want=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;if(st.mode.startsWith('cart-'))st.cartT=E.t;if(CM()&&E.CART.held&&!st.pushing)E.cartLetGo();return v};st.pushing=false;

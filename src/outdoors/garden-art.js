@@ -241,15 +241,15 @@ function gWeedSpr(){if(GWS)return GWS;const tint=(c,col)=>{const d=document.crea
       row.push({a:c,k:tint(c,'rgb(0,1,6)'),w:tint(c,'rgb(255,150,70)'),c:tint(c,'rgb(60,80,190)')})}GWS.push(row)}return GWS}
 // ---- plants of every height among the grass: the old weeds, ferns, reeds by the puddles, foxglove spikes, thistles, broad docks, little sprigs.
 // Each baked per bend (like the grass) with the silhouettes the light model lays over it. GPK lists them: kind, w, h, anchor
-let GPS=null;const GPK=['weed','weed','weed','weed','weed','fern','fern','reed','reed','fox','fox','thistle','dock','dock','sprig','sprig','umbel','umbel','bell','bell','clover','clover','burdock','burdock','burdock','butterbur','butterbur'];
+let GPS=null;const GPK=['weed','weed','weed','weed','weed','fern','fern','reed','reed','fox','fox','thistle','dock','dock','sprig','sprig','umbel','umbel','bell','bell','clover','clover','burdock','burdock','burdock','butterbur','butterbur','reed','reed','reed','reed'];/* new variants go on the end (indices are stored per tile) */
 function gPlantSpr(){if(GPS)return GPS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
   const W5=gWeedSpr();GPS=[];
   const ST='#132620',SB='#1a2e27',LF='#1c3a30',LT='#28503e',DK='#0b1814';
   for(let v=0;v<GPK.length;v++){const kind=GPK[v];if(kind==='weed'){GPS.push({row:W5[v],w:40,h:30,ax:20,ay:29});continue}
-    const rn=gRng(v*104729+17),dim={fern:[40,20],reed:[30,48],fox:[26,42],thistle:[26,28],dock:[34,22],sprig:[16,10],umbel:[34,54],bell:[30,36],clover:[26,10],burdock:[56,34],butterbur:[56,40]}[kind],w=dim[0],h=dim[1],ax=w>>1,ay=h-1-({burdock:12,dock:8,fox:3,umbel:3,bell:2,butterbur:3}[kind]||0);// room below the root for what lies toward you
+    const rn=gRng(v*104729+17),dim={fern:[40,20],reed:[30,48],fox:[26,42],thistle:[26,28],dock:[34,22],sprig:[16,10],umbel:[34,54],bell:[30,36],clover:[26,10],burdock:[56,34],butterbur:[56,40]}[kind],rsc=kind==='reed'&&v>=27?[.72,.48,1.32,.6][GPK.slice(27,v).filter(k=>k==='reed').length]||1:1/* reeds: young shoots to tall old stands (owner, Dec 9: more heights) */,w=dim[0],h=Math.round(dim[1]*(rsc>1?rsc:1)),ax=w>>1,ay=h-1-({burdock:12,dock:8,fox:3,umbel:3,bell:2,butterbur:3}[kind]||0);// room below the root for what lies toward you
     // the plant's parts, fixed per variant; the bend only leans them
     const parts=[];if(kind==='fern')for(let q=0;q<6+Math.floor(rn()*3);q++)parts.push({a:-1.35+q/(5.5)*2.7+(rn()-.5)*.2,l:9+rn()*6,dr:.5+rn()*.4});
-    else if(kind==='reed')for(let q=0;q<7+Math.floor(rn()*4);q++)parts.push({x:Math.round((rn()-.5)*12),l:26+rn()*20,lean:(rn()-.5)*.25,head:q<2&&rn()<.8});
+    else if(kind==='reed')for(let q=0;q<7+Math.floor(rn()*4);q++)parts.push(v<27?{x:Math.round((rn()-.5)*12),l:26+rn()*20,lean:(rn()-.5)*.25,head:q<2&&rn()<.8}:{x:Math.round((rn()-.5)*12),l:(26+rn()*20)*rsc*(.7+rn()*.3),lean:(rn()-.5)*.25,head:q<2&&rn()<(rsc<.6?.2:.8)});
     else if(kind==='fox')for(let q=0;q<1+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:26+rn()*12,lean:(rn()-.5)*.15});
     else if(kind==='thistle')parts.push({x:0,l:16+rn()*7,lean:(rn()-.5)*.2});
     else if(kind==='dock')for(let q=0;q<5+Math.floor(rn()*2);q++)parts.push({a:q/5.5*6.283+rn()*.6,l:8+rn()*5,w:2.5+rn()*1});
