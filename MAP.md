@@ -210,7 +210,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/garden-setup.js` | 139 | gard, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
 | `outdoors/garden-art.js` | 313 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 102 | GRS, nesBig, NGR, nesTuftDraw, nesLv, nesBake, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
-| `render/nes-flat-art.js` | 85 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock |
+| `render/nes-flat-art.js` | 88 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, BAR_RED |
 | `outdoors/garden-draw.js` | 108 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, drawGardenRow, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, gardenOcc, gardenDrips |
 | `outdoors/pools.js` | 95 | gPoolsInit, algB, gPondD, gPoolBake, gDrawPools |
 | `creatures/bugs/water_strider.js` | 53 | striders, stridDodge, stridHurt |

@@ -152,7 +152,7 @@ Link to the Past 3/4 oblique pixel art lit like Animal Well: deep blacks, a most
 
 The NES look is the game's default look (Dec 8): `index.html` opens in it (NES with CRT), and the look button still cycles CRT, NES with CRT, NES and normal. These rules hold for every piece drawn in it.
 
-- **Palette:** every art pixel is mapped to a colour family and a light step in the palette shader (`RETRO.np`). Fire keeps its own full orange spectrum, and every bug's eyes are exempt: one really bright neon green (#39ff14), whatever the light, dark or torch (Dec 9).
+- **Palette:** every art pixel is mapped to a colour family and a light step in the palette shader (`RETRO.np`). Fire keeps its own full orange spectrum, and every bug's eyes are exempt: one really bright neon green (#39ff14), whatever the light, dark or torch (Dec 9); water striders' eyes are bright red (#ff1430) so they stand out on the green scum. Life bars (HUD hearts, boss and bug bars) are the same bright red, also exempt from the palette.
 - **Exempt from the palette:** upgrades, top-ups and rainbow bugs keep their own colours (keep-mask, `nesKeep`).
 - **Chandeliers:** off in the NES build (`chandInit` places none). They don't suit the palette.
 - **Black joints:** the lines between stones, bricks and floor slabs, and the cracks in them, stay black whatever the light. Flame light never fills them.

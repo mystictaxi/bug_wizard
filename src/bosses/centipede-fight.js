@@ -256,7 +256,7 @@ function drawBossFloor(vis){const B=BF,u=Math.max(1,Math.round(TS/16));
     if(lit&&Math.random()<.6)parts.push({x:sc.x+rnd(-.5,.5),y:sc.y-.2,vx:rnd(-.3,.3),vy:-rnd(.5,1.2),life:.4,c:'#ffb040',s:.09})}
   for(const L of B.lays){if(L.t<=0)continue;const x=X(L.x),y=Y(L.y)-TS*.2,k=Math.min(1,L.t/7);ctx.fillStyle=`rgba(200,192,160,${(.25+.5*k).toFixed(2)})`;ctx.beginPath();ctx.ellipse(x,y,TS*.55*k,TS*.45*k,0,0,6.283);ctx.fill()}}
 function bfBar(){if(!BF)return;{const c=cents.find(q=>q.queen&&!q.dead);if(c&&BF.state==='fight'&&!BF.cine){ctx.save();const bw=Math.min(VW*.62,520),bh=Math.max(8,Math.round(VH*.012)),bx=Math.round((VW-bw)/2),by=Math.round(VH-bh-Math.max(26,VH*.05)),f=Math.max(0,c.hp/c.max);
-    ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(bx-3,by-3,bw+6,bh+6);ctx.fillStyle='#3a0e0a';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#e0402e';ctx.fillRect(bx,by,Math.round(bw*f),bh);ctx.fillStyle='rgba(255,160,140,.35)';ctx.fillRect(bx,by,Math.round(bw*f),Math.max(1,bh/3|0));
+    ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(bx-3,by-3,bw+6,bh+6);ctx.fillStyle='#3a0e0a';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=BAR_RED;ctx.fillRect(bx,by,Math.round(bw*f),bh);ctx.fillStyle='rgba(255,160,140,.35)';ctx.fillRect(bx,by,Math.round(bw*f),Math.max(1,bh/3|0));
     ctx.fillStyle='#000';for(let q=1;q<3;q++)ctx.fillRect(Math.round(bx+bw*q/3)-1,by,2,bh);
     ctx.font='700 14px Cinzel,serif';ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillText('THE CENTIPEDE',VW/2+1,by-7);ctx.fillStyle='#e8d8c8';ctx.fillText('THE CENTIPEDE',VW/2,by-8);ctx.restore()}}}
 // a chandelier's rope: hold the flame on its knot (or lose the table it's tied to) and it burns through, then the chandelier falls

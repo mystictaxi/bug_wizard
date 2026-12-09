@@ -201,14 +201,14 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
       const lift=c.rear>0?c.rear*TS*2.2*Math.max(0,1-i/3.2):0;if(lift>0){ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(X(s.x),Y(s.y),TS*.8*(c.sz||1),TS*.35*(c.sz||1),0,0,6.283);ctx.fill()}const tO2=c.tail?bfTailOff(c,i):[0,0],spr=centSprite(Rr,type,st,ai,fr),w=spr.width/dpr*k,x=Math.round((X(s.x+tO2[0])+rnd(-sh,sh)-w/2)*dpr)/dpr,y=Math.round((Y(s.y+tO2[1])-lift+rnd(-sh,sh)-w/2)*dpr)/dpr;
       ctx.drawImage(spr,x,y,w,w);if(F){ctx.save();ctx.globalAlpha=.35;ctx.drawImage(redTint(spr),x,y,w,w);ctx.restore()}
 }
-    if(c.rear>0||BC(c)||!(c.queen||c.hp<c.max))continue;/* a normal enemy's bar shows once it's hurt */const h=c.segs[0],bw=TS*2.4,by=Y(h.y)-TS*1.7*(c.sz||1);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(h.x)-bw/2,by,bw,10);ctx.fillStyle='#ff5a4a';ctx.fillRect(X(h.x)-bw/2,by,bw*Math.max(0,c.hp/c.max),6);
+    if(c.rear>0||BC(c)||!(c.queen||c.hp<c.max))continue;/* a normal enemy's bar shows once it's hurt */const h=c.segs[0],bw=TS*2.4,by=Y(h.y)-TS*1.7*(c.sz||1);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(h.x)-bw/2,by,bw,10);barFill(X(h.x)-bw/2,by,bw*Math.max(0,c.hp/c.max),6);
     ctx.fillStyle=c.food>=FOOD_PER-2&&Math.floor(t*8)%2?'#f4ff8a':'#6a86b0';ctx.fillRect(X(h.x)-bw/2,by+7,bw*Math.min(1,c.food/FOOD_PER),3)}
   // beetles
   /* outdoors each beetle is drawn in its own row of the grass (drawGardenRow), like the player: the grass parts around it */const drawBeetles=(fade,only)=>{
   for(const b of only?[only]:beetles){if(!vis(b.x,b.y,3)||!SEEN(b.x,b.y,b))continue;if(fade)ctx.globalAlpha=Math.min(1,Math.max(.55,lightLv(b.x,b.y)*1.4));const s=TS*.62*(b.big||1);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X(b.x)+3,Y(b.y)+5,s*1.15,s*.8,0,0,6.283);ctx.fill();
     {const Rr=Math.max(4,Math.round(s*.82*dpr)),ai=((Math.round(b.face/6.283*16)%16)+16)%16,fr=b.state==='charge'?Math.floor(t*22)%4:b.state==='walk'?Math.floor(t*7)%4:0,sp=rhinoSprite(Rr,ai,fr),w=sp.width/dpr,x0=Math.round((X(b.x)-w/2)*dpr)/dpr,y0=Math.round((Y(b.y)-w/2)*dpr)/dpr;if(NESA){nesCrit(b,()=>ctx.drawImage(sp,x0,y0,w,w),w*.75,{flash:b.flash>0&&Math.floor(t*14)%2===0});}else ctx.drawImage(sp,x0,y0,w,w);if(NESA){}else if(b.flash>0){ctx.save();ctx.globalAlpha=.7;ctx.drawImage(redTint(sp),x0,y0,w,w);ctx.restore()}else if(b.state==='stun'){ctx.save();ctx.globalAlpha=.25+.15*Math.sin(t*10);ctx.drawImage(redTint(sp),x0,y0,w,w);ctx.restore()}}
     if(b.state==='stun'){for(let k=0;k<3;k++){const a=t*4+k*2.09;ctx.fillStyle='#ffcf5a';ctx.beginPath();ctx.arc(X(b.x)+Math.cos(a)*TS*.55,Y(b.y)-TS*.75+Math.sin(a)*TS*.18,TS*.09,0,6.283);ctx.fill()}}
-    if(!window.NOBAR&&(b.queen||b.mini||b.hp<b.max)){const bw=TS*1.3*Math.max(1,(b.big||1)*.75),by=Y(b.y)-TS*(.45+.6*(b.big||1));ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(b.x)-bw/2,by,bw,5);ctx.fillStyle='#ff5a4a';ctx.fillRect(X(b.x)-bw/2,by,bw*Math.max(0,b.hp/b.max),5)}}
+    if(!window.NOBAR&&(b.queen||b.mini||b.hp<b.max)){const bw=TS*1.3*Math.max(1,(b.big||1)*.75),by=Y(b.y)-TS*(.45+.6*(b.big||1));ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(b.x)-bw/2,by,bw,5);barFill(X(b.x)-bw/2,by,bw*Math.max(0,b.hp/b.max),5)}}
   ctx.globalAlpha=1};if(!CYM)drawBeetles(0);draw.beetlesFn=drawBeetles;
   // spiders + bombardiers
   for(const f of foes){if(f.kind!=='spider'||!f.legs||!vis(f.x,f.y,3)||!SEEN(f.x,f.y,f))continue;const bx=X(f.x),by=Y(f.y)-TS*(.55+Math.sin(f.bob||0)*.05);
@@ -637,8 +637,8 @@ let wd=0;if(gard&&gard.wet&&!P.fly){/* how deep he stands: the share of water ro
   // foe health bars are read-outs, not part of the body: drawn after the walls so a wall never hides them
   for(const b of beetles){if(!vis(b.x,b.y,12))continue;/* the rhino's charge line, over the grass so it always reads (owner, Dec 9); no dotted square on its next step */
     if(b.state==='aim')chargeBand(b,b.dx,b.dy,1);else if(b.state==='walk'){const p=plan(b);if(p.aim)chargeBand(b,p.dx,p.dy,1)}}
-  if(draw.fbars){const bw=TS*1.2;for(const[x,y,k]of draw.fbars){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);ctx.fillStyle='#ff5a4a';ctx.fillRect(x-bw/2,y,bw*k,5)}draw.fbars.length=0}
-  if(gard&&gard.striders&&!window.NOBAR)for(const S of gard.striders)if(S.big&&!S.dead&&S.hp<S.max){/* the big strider's bar: half a normal enemy's, once it's hurt (owner, Dec 9) */const bw=TS*.6,x=X(S.x),y=Y(S.y)-TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);ctx.fillStyle='#ff5a4a';ctx.fillRect(x-bw/2,y,bw*Math.max(0,S.hp/S.max),5)}
+  if(draw.fbars){const bw=TS*1.2;for(const[x,y,k]of draw.fbars){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);barFill(x-bw/2,y,bw*k,5)}draw.fbars.length=0}
+  if(gard&&gard.striders&&!window.NOBAR)for(const S of gard.striders)if(S.big&&!S.dead&&S.hp<S.max){/* the big strider's bar: half a normal enemy's, once it's hurt (owner, Dec 9) */const bw=TS*.6,x=X(S.x),y=Y(S.y)-TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);barFill(x-bw/2,y,bw*Math.max(0,S.hp/S.max),5)}
   ctx.restore();
   {const ex0=X(0)+shx,ex1=X(W)+shx;ctx.fillStyle='#000';if(ex0>0)ctx.fillRect(0,0,ex0,VH);if(ex1<VW)ctx.fillRect(ex1,0,VW-ex1,VH)}
   if(flashA>0){ctx.fillStyle=`rgba(255,245,225,${flashA})`;ctx.fillRect(0,0,VW,VH)}
@@ -665,8 +665,8 @@ let wd=0;if(gard&&gard.wet&&!P.fly){/* how deep he stands: the share of water ro
   // HUD
   ctx.fillStyle='rgba(12,9,8,.55)';ctx.fillRect(0,0,VW,50);
   ctx.textAlign='left';ctx.font='700 14px Inter,sans-serif';let hx=10;const hy=20;
-  {const seg=(x,n,v,col,emp)=>{for(let i=0;i<n;i++){ctx.fillStyle=emp;ctx.fillRect(x+i*8,hy-10,6,12);const f=clamp(v-i,0,1);if(f>0){ctx.fillStyle=col;const h=Math.max(1,Math.round(12*f));ctx.fillRect(x+i*8,hy+2-h,6,h)}}return x+n*8};
-   hx=seg(hx,Math.ceil(P.max),P.hp,'#ff5a4a','#3a2a26')+6;hx=seg(hx,Math.ceil(P.amax),P.armor,'#b9c2cc','#262a32')+4}
+  {const seg=(x,n,v,col,emp)=>{for(let i=0;i<n;i++){ctx.fillStyle=emp;ctx.fillRect(x+i*8,hy-10,6,12);const f=clamp(v-i,0,1);if(f>0){ctx.fillStyle=col;const h=Math.max(1,Math.round(12*f));ctx.fillRect(x+i*8,hy+2-h,6,h)}/* the HUD is on its own layer, past the palette: just the colour */}return x+n*8};
+   hx=seg(hx,Math.ceil(P.max),P.hp,BAR_RED,'#3a2a26')+6;hx=seg(hx,Math.ceil(P.amax),P.armor,'#b9c2cc','#262a32')+4}
   if(CANDLE()){const fx=hx+10,low=P.candle<15&&Math.floor(t*4)%2;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5aa8':'#ffd27a';ctx.fillRect(fx,hy-8,52*P.candle/100,5);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffd9a0';ctx.fillText('CANDLE',fx+56,hy-3);if(SHLD()){const c=P.shield>0?P.shield/(P.shMax||2.6):(P.shCh??100)/100;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-2,52,3);ctx.fillStyle=P.shield>0?'#e8dcff':c>=1?'#b9a8ff':'#6a5a9a';ctx.fillRect(fx,hy-2,52*c,3);ctx.fillStyle='#c9b8ff';ctx.font='700 8px Inter,sans-serif';ctx.fillText('SHIELD',fx+56,hy+5)}ctx.font='700 14px Inter,sans-serif'}
   else if(!BOSSM){const fx=hx+10,low=P.fuel<20&&Math.floor(t*4)%2;if(KS.mods.size){ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#e8a860';ctx.fillText([...KS.mods].map(([k,n])=>MODS[k][0].toLowerCase()+(n>1?' '+n:'')).join(' · '),fx,hy)}ctx.font='700 14px Inter,sans-serif'}
   if(!BOSSM&&!APM){ctx.fillStyle='#ffcf5a';{const nn=nests.filter(q=>!q.bossOnly&&!q.isQueen),dn=nn.filter(q=>q.state==='dead').length;ctx.fillText(`Nest ${Math.min(nn.length,dn+1)}/${nn.length}`,10,hy+22)}}spreeHud(hy);if(window.BOT&&window.BOTSTAT){const bs=window.BOTSTAT();ctx.font='700 11px Inter,sans-serif';ctx.fillStyle='#9fd0ff';ctx.fillText('BOT · seed '+mapSeed+' · '+bs.mode,10,hy+54);ctx.font='700 14px Inter,sans-serif'}
