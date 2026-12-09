@@ -32,7 +32,7 @@ function gardenLayout(rooms){gard=null;const r=rooms.find(q=>q.wing==='court'||q
     for(const[sd,yy]of[['N',ry],['S',ry+rh-1]])for(let x=0;x<W;x++){let nr=0;for(let a=-4;a<=4;a++)if(G.path[x+a+yy*W])nr=1;if(nr)for(let a=-1;a<=1;a++)ED[sd][x]=0}
     for(let x=rx;x<rx+rw;x++){let pn=0,ps=0;for(let a=-4;a<=4;a++){if(G.path[x+a+ry*W])pn=1;if(G.path[x+a+(ry+rh-1)*W])ps=1}if(pn)ED.N[x]=0;if(ps)ED.S[x]=0}
     {const sm=a=>{const b=Float32Array.from(a);for(let i=1;i<a.length-1;i++)b[i]=Math.min(a[i],(a[i-1]+a[i]+a[i+1])/3);return b};ED.N=sm(ED.N);ED.S=sm(ED.S)}
-    for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){if(y-ry<ED.N[x]-.5||ry+rh-1-y<ED.S[x]-.5||x-rx<ED.W[y]-.5||rx+rw-1-x<ED.E[y]-.5){const k=x+y*W;if(G.path[k])continue;solid[k]=11;G.grass[k]=0}}}
+    for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){if(y-ry<ED.N[x]-.5||ry+rh-1-y<ED.S[x]-.5||x-rx<ED.W[y]-.5||rx+rw-1-x<ED.E[y]-.5){const k=x+y*W;if(G.path[k])continue;solid[k]=11;G.grass[k]=0;(G.creep||(G.creep=new Uint8Array(N)))[k]=1}}}/* G.creep: these tiles are solid to everything, but you collide with the smooth line, not their steps (pushForestEdge) */
   else{
   // the plaza: a round of cobbles, its rim worn ragged
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<G.pr-.6||(d<G.pr+.5&&rn()<.55))lay(x,y)}

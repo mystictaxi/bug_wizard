@@ -20,5 +20,13 @@ function pushHalf(o,r,x,y){const S=x>=0&&y>=0&&x<W&&y<H?halfAt(x+y*W):null;if(!S
   const b=halfBox(S);pushRect(o,r,b[0],b[1],b[2],b[3])}
 function pushSolidM(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x<0||y<0||x>=W||y>=H){pushRect(o,r,x,y);continue}const k=x+y*W,v=solid[k];if((v&&v!==2&&v!==3)||(water&&water[k]))pushRect(o,r,x,y);else pushHalf(o,r,x,y)}}
 function pushWater(o,r){const wt=gard&&gard.wet;if(!water&&!wt)return;const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x>=0&&y>=0&&x<W&&y<H&&(water&&water[x+y*W]||wt&&wt[x+y*W]))pushRect(o,r,x,y)}}/* gard.wet: the forest's ponds, which bugs keep out of (you can wade in) */
-function pushSolid(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(isSolid(tx+a,ty+b))pushRect(o,r,tx+a,ty+b);else pushHalf(o,r,tx+a,ty+b)}
+function pushSolid(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y),cr=gard&&gard.creep;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(cr&&x>=0&&y>=0&&x<W&&y<H&&cr[x+y*W])continue;if(isSolid(x,y))pushRect(o,r,x,y);else pushHalf(o,r,x,y)}if(cr)pushForestEdge(o,r)}
+// the forest's creeping edge (owner, Dec 9: "smoother... you get stuck where the tile collision changes"): you slide along the smooth line the creep
+// was cut from (G.edgeD, interpolated), pushed out along its normal, never caught on the tiles' steps
+function pushForestEdge(o,r){const G=gard,ED=G.edgeD;if(!ED)return;const[rx,ry,rw,rh]=G.rect,li=(A,t)=>{const i=Math.max(0,Math.min(A.length-1,Math.floor(t))),j=Math.min(A.length-1,i+1),f=Math.max(0,Math.min(1,t-i));return A[i]*(1-f)+A[j]*f},
+    side=(A,t,s,along,sign)=>{/* boundary at s+sign*d(t); along: the moving coordinate */const d=Math.max(0,li(A,t-.5)),dp=(Math.max(0,li(A,t+.1-.5))-Math.max(0,li(A,t-.1-.5)))/.2;return[s+sign*d,sign*dp]};
+  {const[b,sl]=side(ED.N,o.x,ry,0,1),pv=b+r-o.y;if(pv>0&&b>ry){const l=1+sl*sl;o.y+=pv/l;o.x-=sl*pv/l}}
+  {const[b,sl]=side(ED.S,o.x,ry+rh,0,-1),pv=o.y+r-b;if(pv>0&&b<ry+rh){const l=1+sl*sl;o.y-=pv/l;o.x+=sl*pv/l}}
+  {const[b,sl]=side(ED.W,o.y,rx,0,1),pv=b+r-o.x;if(pv>0&&b>rx){const l=1+sl*sl;o.x+=pv/l;o.y-=sl*pv/l}}
+  {const[b,sl]=side(ED.E,o.y,rx+rw,0,-1),pv=o.x+r-b;if(pv>0&&b<rx+rw){const l=1+sl*sl;o.x-=pv/l;o.y+=sl*pv/l}}}
 
