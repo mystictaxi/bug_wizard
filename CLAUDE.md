@@ -55,4 +55,4 @@
 - Runners (long rugs): follow the design bible's "Runner rule" (`RUNNERS`/`layRunners`; one per grand room from its main door; a room with a runner has no small rugs; scorch, never burn away).
 - CRT look is the default (WebGL pass over the game canvas, `retroFx`; tap 'look' or L toggles, `#nocrt` opens without it). Judge art changes both with it and with `#nocrt`.
 - **Trees: no holes in the tops, ever** (owner, repeated). A broken tree ends in a jagged splintered top with a crack down the trunk and a branch or two; never a cut disc, ring or hollow seen from above.
-- **Ledges: every stretch of cliff is at least 10 tiles long** (owner); a lip never jogs more rows than its face is tall (no invisible walls).
+- **Ledges: every stretch of cliff is at least 10 tiles long** (owner); a lip never jogs more rows than its face is tall (no invisible walls). At least 4 clear tiles between one ledge's foot and the next ledge's lip; a lip holds each row at least 3 tiles before stepping again (no notches the player can't fit in).
