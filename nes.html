@@ -7204,7 +7204,7 @@ function gBeardBB(A){if(A.bbb!==undefined)return A.bbb;const M=24;let x0=1e9,y0=
   if(x1<0)return A.bbb=null;x0=Math.max(0,Math.floor(x0))&~3;y0=Math.max(0,Math.floor(y0))&~3;x1=Math.min(A.W0,(Math.ceil(x1)+4)&~3);y1=Math.min(A.H0,(Math.ceil(y1)+4)&~3);return A.bbb=x1>x0&&y1>y0?[x0,y0,x1-x0,y1-y0]:null}
 function gDrawTree(T,S){const A=gTreeArt(T),u=Math.max(1,Math.round(TS/16)),wx=T.x+.5,wy=T.y+.5,dx=X(wx)-A.ax*u,dy=Y(wy)-A.ay*u;
   if(A.simple){gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+1/* its foot: stand on its roots in front of the trunk and you are in front of it (owner, Dec 9) */,[T.x-1.4,T.x+2.4]);
-    gProp(A.c,A.W0,A.H0,dx,dy,T.lx??wx,T.ly??T.y+1.6/* the forest's wall stands in the solid margin: lit as at the edge it faces */,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gMoonDraw(gMoonRim(A.c,{y0:A.ay-86,y1:A.ay-12,f:10}),dx,dy,u,wx-A.ax/16,wy-A.ay/16,wy);return}/* the forest's simple tree: one lit pass (src/outdoors/props/forest_tree.js) */
+    gProp(A.c,A.W0,A.H0,dx,dy,T.lx??wx,T.ly??T.y+1.6/* the forest's wall stands in the solid margin: lit as at the edge it faces */,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gMoonDraw(gMoonRim(A.c,A.dt?{y0:0,y1:A.ay-12,f:10,top:1}/* dead tops: moonlit right up to the broken top and along the limbs (owner, Dec 9) */:{y0:A.ay-86,y1:A.ay-12,f:10}),dx,dy,u,wx-A.ax/16,wy-A.ay/16,wy);return}/* the forest's simple tree: one lit pass (src/outdoors/props/forest_tree.js) */
   if(S){const bb=gBB(S.c);if(!bb)return;gTarget(T.x-5,T.x+6,T.y+S.r-2,T.y+S.r+1,1);gProp(S.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,S.rc,bb);gTreeFlame(T,A,dx,dy,u,S.lm);return}
   gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2,[T.x-1.4,T.x+2.4]);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gTreeFlame(T,A,dx,dy,u);gDrawBeards(T,A,dx,dy,wx)}
 // the torch lights the side of the trunk that faces it (west face, east face, the face toward you), falling off with distance
@@ -7832,7 +7832,7 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd)+(T.lo?'l'+T.lo:'')+(T.dt?'d':
   const rc=document.createElement('canvas');rc.width=W0;rc.height=H0;{const m=new ImageData(W0,H0);for(let q=0;q<N;q++)if(K[q]&&!RT[q]&&((q/W0)|0)>=ay-(T.dt?(kind==='dtop'?Ht*.62:Hs-6):86))m.data[q*4+3]=255;/* dead tops: no torch rim on the thin point and limbs (a pixel or two wide, the rim turned them pink) */rc.getContext('2d').putImageData(m,0,0)}
   // what you can see of it (the fade's last wisps left out), for the forest to keep trees from overlapping (garden-setup)
   let vb=[W0,H0,0,0];{const d=g.getImageData(0,0,W0,H0).data;for(let q=0;q<N;q++)if(d[q*4+3]>60){const x=q%W0,y=(q/W0)|0;vb=[Math.min(vb[0],x),Math.min(vb[1],y),Math.max(vb[2],x+1),Math.max(vb[3],y+1)]}}
-  const A={c,rc,rcF:c,W0,H0,ax:cx,ay,tH,hm:[],lv:[],lm:null,sl:[],simple:1,vb};GTREE_S.set(key,A);return T.art=A}
+  const A={c,rc,rcF:c,W0,H0,ax:cx,ay,tH,hm:[],lv:[],lm:null,sl:[],simple:1,vb,dt:!!T.dt};GTREE_S.set(key,A);return T.art=A}
 piece('forest_tree',{kind:'prop',label:'Forest tree',studio:['forest_tree'],art:gTreeSimple,drawnBy:'gDrawTree (src/outdoors/grass.js): one lit pass; placed by the forest recipe (gardenProps)'})
 // ---- deer: a few does grazing in the long grass. Harmless: they lift their heads when you come near and bound off if you come closer.
 // Frames baked once (34x30 art px, facing east; west is the mirror), lit like a prop (cold cast: fur, not stone)

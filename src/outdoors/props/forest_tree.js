@@ -72,5 +72,5 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd)+(T.lo?'l'+T.lo:'')+(T.dt?'d':
   const rc=document.createElement('canvas');rc.width=W0;rc.height=H0;{const m=new ImageData(W0,H0);for(let q=0;q<N;q++)if(K[q]&&!RT[q]&&((q/W0)|0)>=ay-(T.dt?(kind==='dtop'?Ht*.62:Hs-6):86))m.data[q*4+3]=255;/* dead tops: no torch rim on the thin point and limbs (a pixel or two wide, the rim turned them pink) */rc.getContext('2d').putImageData(m,0,0)}
   // what you can see of it (the fade's last wisps left out), for the forest to keep trees from overlapping (garden-setup)
   let vb=[W0,H0,0,0];{const d=g.getImageData(0,0,W0,H0).data;for(let q=0;q<N;q++)if(d[q*4+3]>60){const x=q%W0,y=(q/W0)|0;vb=[Math.min(vb[0],x),Math.min(vb[1],y),Math.max(vb[2],x+1),Math.max(vb[3],y+1)]}}
-  const A={c,rc,rcF:c,W0,H0,ax:cx,ay,tH,hm:[],lv:[],lm:null,sl:[],simple:1,vb};GTREE_S.set(key,A);return T.art=A}
+  const A={c,rc,rcF:c,W0,H0,ax:cx,ay,tH,hm:[],lv:[],lm:null,sl:[],simple:1,vb,dt:!!T.dt};GTREE_S.set(key,A);return T.art=A}
 piece('forest_tree',{kind:'prop',label:'Forest tree',studio:['forest_tree'],art:gTreeSimple,drawnBy:'gDrawTree (src/outdoors/grass.js): one lit pass; placed by the forest recipe (gardenProps)'})
