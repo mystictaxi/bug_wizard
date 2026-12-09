@@ -7664,7 +7664,7 @@ function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F,rn=Math.random;for(let k=
 function ldgHits(x0,y0,x1,y1){for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(W-1,Math.floor(x1));x++){const k=x+y*W;if(LDG.F[k]&&!LDG.RP[k])return true}return false}
 // may a walker go from tile a to the next tile b? 0 no, 1 yes, 2 yes: off a lip (a drop)
 function ldgOk(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(RP[a]||RP[b])return F[b]&&!RP[b]?0:1;
-  if(F[b]){if(F[a])return 1;const d=b-a;return d>=W-1&&d<=W+1&&E[a]>E[b]?2:0}
+  if(F[b]){if(F[a])return 1;const d=b-a;return(d>=W-1&&d<=W+1||d===1||d===-1)/* sideways too: where the lip jogs a row, its face stands beside the upper ground (owner, Dec 9: "can't jump off diagonal ledges") */&&E[a]>E[b]?2:0}
   if(F[a])return E[b]<=E[a]?1:0;return E[b]>E[a]?0:E[b]<E[a]?2:1}
 // the player: walking (or knocked) off a lip is a hop out and down to the foot
 function ldgPlayer(a,b,dt){if(!LDG)return;
