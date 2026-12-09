@@ -39,7 +39,11 @@ function gDrawDeer(D){const A=gDeerArt(),u=Math.max(1,Math.round(TS/16));let fr,
   const cv=D.f<0?fr.L:fr.R,dx=Math.round(X(D.x)-17*u),dy=Math.round(Y(D.y)-28*u-z*TS);
   ctx.save();ctx.fillStyle=`rgba(0,0,10,${(.45*(1-z)).toFixed(3)})`;ctx.beginPath();ctx.ellipse(X(D.x),Y(D.y),TS*.55*(1-z*.4),TS*.18,0,0,6.283);ctx.fill();ctx.restore();
   gTarget(D.x-1.1,D.x+1.1,D.y-2,D.y);gProp(cv,34,30,dx,dy,D.x,D.y,1.5,true,.8)}
-function gardenTick(dt){const G=gard;if(!G)return;windTick(dt);gDeerTick(dt);G.trT-=dt;if(G.trT<=0&&(Math.abs(P.vx)+Math.abs(P.vy)>.3)){G.trT=.08;G.trail.push({x:P.x,y:P.y,a:0})}for(const q of G.trail)q.a+=dt;while(G.trail.length&&G.trail[0].a>1.6)G.trail.shift();
+/* the forest's fungus breathes spores (owner, Dec 9): the castle's spore map (spore[], the drifting motes of updDust) is held up round every trunk
+   that carries shelf fungus, thickest at the trunk and gone by 3.5 tiles; kept under the cough line */
+function gSporeHold(G){if(!G.forest)return;if(!G.spK){G.spK=[];for(const T of G.trees){if(!gShroomy(T))continue;const cx=T.x+.5,cy=T.y+.5;for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++){const x=Math.floor(cx)+a,y=Math.floor(cy)+b,d=Math.hypot(x+.5-cx,y+.5-cy);if(d>3.5||x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(solid[k]===1)continue;G.spK.push(k,.26*(1-d/3.5)+.04)}}}
+  const L=G.spK;for(let i=0;i<L.length;i+=2)if(spore[L[i]]<L[i+1])spore[L[i]]=L[i+1]}
+function gardenTick(dt){const G=gard;if(!G)return;windTick(dt);gSporeHold(G);gDeerTick(dt);G.trT-=dt;if(G.trT<=0&&(Math.abs(P.vx)+Math.abs(P.vy)>.3)){G.trT=.08;G.trail.push({x:P.x,y:P.y,a:0})}for(const q of G.trail)q.a+=dt;while(G.trail.length&&G.trail[0].a>1.6)G.trail.shift();
   // the bugs' wakes through the grass
   if(!G.btr)G.btr=[];G.btT=(G.btT||0)-dt;if(G.btT<=0){G.btT=.12;for(const m of mites){if(m.dead||m.fly||Math.abs(m.x-P.x)>18||Math.abs(m.y-P.y)>13)continue;const lx=m.lx??m.x,ly=m.ly??m.y;if(Math.hypot(m.x-lx,m.y-ly)>.05)G.btr.push({x:m.x,y:m.y,a:0});m.lx=m.x;m.ly=m.y}}for(const q of G.btr)q.a+=dt;while(G.btr.length&&(G.btr[0].a>1||G.btr.length>160))G.btr.shift();
   // leaves come down out of the unseen crowns at random: now one, now none for a while, a flurry when a gust shakes the branches

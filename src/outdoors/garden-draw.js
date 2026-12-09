@@ -52,7 +52,11 @@ function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));if(NESA){gDrawLeav
 /* nes: leaves on the wind (owner, Dec 9): they drop out of the unseen crowns here and there and ride the gusts the way the grass leans (windAt, the same
    field gBend bends the grass with). Two sprites only, flipping as it tumbles; it lands, lies flat a few seconds and fades out in a dither: face on (a 4-px blade) and turned over; the border canopy's dull greens (owner, Dec 9) */
 const NLEAF=[[[1,0,1],[2,0,1],[3,0,0],[0,1,0],[1,1,1],[2,1,0]],[[0,0,1],[1,0,0],[1,1,1],[2,1,1],[3,1,0]]];/* face on: a 4-px blade with its dark underside; turned over: thin, edge on */
-function gDrawLeavesN(j,u){for(const L of gard.leaves){if(Math.floor(L.y)!==j)continue;const gr=L.z<=0,fd=gr?Math.min(1,L.life/1.6):1;/* landed: lies flat, then fades out in an ordered dither over its last 1.6 s */const i=Math.floor(L.x);if(i<0||i>=W)continue;
+function gDrawLeavesN(j,u){/* the fungus's spores (the castle's drifting motes, updDust, where the spore map holds up round a fungus trunk): whole art pixels on the
+  ground's grid, pale blue-lilac, never green (bright green is the bugs' eyes), the big ones two wide; row by row so the grass doesn't bury them */
+  {const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr;for(const d of dust){if(d.x===-99||Math.floor(d.y)!==j)continue;const k=Math.floor(d.x)+j*W;if(k<0||k>=N||spore[k]<.05)continue;
+    ctx.fillStyle=d.big?'#9582d1':'#3a5e83';const x=ox+Math.round((X(d.x)-ox)/u)*u,y=oy+Math.round((Y(d.y)-d.z*TS-oy)/u)*u;ctx.fillRect(x,y,u,u);if(d.big&&d.a>.3)ctx.fillRect(x+u,y,u,u)}}
+for(const L of gard.leaves){if(Math.floor(L.y)!==j)continue;const gr=L.z<=0,fd=gr?Math.min(1,L.life/1.6):1;/* landed: lies flat, then fades out in an ordered dither over its last 1.6 s */const i=Math.floor(L.x);if(i<0||i>=W)continue;
   const lv=nesLv(L.x,L.y,i+j*W),C=['#1c4124','#336b37'],S=NLEAF[gr?0:Math.floor(t*(2.5+L.sp*2.5)+L.ph*3)&1];
   const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr,x=ox+Math.round((X(L.x)-ox)/u)*u,y=oy+Math.round((Y(L.y)-L.z*TS-oy)/u)*u;/* on the ground's art-pixel grid, so the screen filter never drops a pixel */for(const[a,b,c]of S){if(fd<1&&BAY4[(((x/u+a)&3)+((y/u+b)&3)*4)&15]>=fd*16)continue;ctx.fillStyle=C[c];ctx.fillRect(x+a*u,y+b*u,u,u)}}}
 const BAY4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
