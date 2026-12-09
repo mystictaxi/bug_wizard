@@ -47,11 +47,14 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
     for(const L of Pl.gl){const s=Math.sin(t*(L.lone?2.3:1.4)+L.ph);if(L.lone&&s<.55)continue;/* lone glints come and go */const len=Math.max(1,Math.round(L.L*(.6+.4*s)*(1+w*.3))),x=Math.round(L.x+Math.sin(t*1.1+L.ph+L.y*.2)*(1+w*1.5));
       g.fillStyle=L.b&&s>.2?'#6a74c0':L.lone?'#2c3678':'#424c98';g.fillRect(x,L.y,len,1)}
     // your flame in the water: standing at the edge (or wading in) its reflection hangs upside down below you, broken into wavering orange dashes
-    if(state==='play'&&!STUDIO){const fx=(P.x+.3-Pl.x0)*16,fy=(P.y+.35-Pl.y0)*16;if(fx>-8&&fx<Pl.W0+8&&fy>-30&&fy<Pl.H0){for(let i=0;i<7;i++){const y=Math.round(fy+2+i*2),wd=Math.max(1,Math.round((4.5-i*.45)*(.75+.25*Math.sin(t*9+i*1.7)))),x=Math.round(fx-wd/2+Math.sin(t*3.1+i*.9)*(.6+w*.8+i*.15));
-      g.fillStyle=i<2?'#f0a050':i<4?'#d06a30':'#7a3418';g.fillRect(x,y,wd,1)}}
+    if(state==='play'&&!STUDIO){const fx=(P.x+.3-Pl.x0)*16,fy=(P.y+.35-Pl.y0)*16;
+      /* the flame's mirror image: straight below the torch's spot on the ground, as far below it as the flame stands above it (owner, Dec 9: it was centred on him) */
+      if(LX>-100&&P._pilot){const tu=Math.max(1,TS/16),gy=P.y+.3/* the hand is at his depth */,gx=P.x+(P._pilot[0]-X(P.x))/TS,hf=Math.max(4,(Y(gy)-P._pilot[1])/tu),rx=(gx-Pl.x0)*16,ry=(gy-Pl.y0)*16+hf;
+        for(let i=0;i<7;i++){const y=Math.round(ry-1+i*2),wd=Math.max(1,Math.round((4.5-i*.45)*(.75+.25*Math.sin(t*9+i*1.7)))),x=Math.round(rx-wd/2+Math.sin(t*3.1+i*.9)*(.6+w*.8+i*.15));
+          if(x+wd<0||y<0||x>=Pl.W0||y>=Pl.H0)continue;g.fillStyle=i<2?'#f0a050':i<4?'#d06a30':'#7a3418';for(let xx=Math.max(0,x);xx<Math.min(Pl.W0,x+wd);xx++)if(Pl.F[xx+y*Pl.W0]>.5)g.fillRect(xx,y,1,1)}}
       // wading: rings spread from your feet, quicker while you move; ovals, flattened (owner, Dec 9: perfect circles looked wrong on the water)
       {const px=Math.round(fx-.3*16),py=Math.round(fy-.15*16);if(px>=0&&py>=0&&px<Pl.W0&&py<Pl.H0&&Pl.F[px+py*Pl.W0]>.5){const mv=Math.min(1,Math.hypot(P.vx||0,P.vy||0)),sp=3+mv*5;g.fillStyle='#2c3678';
-        for(let k=0;k<2;k++){const r=2+((t*sp+k*5)%10);for(let a=0;a<6.283;a+=.9/r)g.fillRect(Math.round(px+Math.cos(a)*r),Math.round(py+Math.sin(a)*r*.42),1,1)}}}}
+        for(let k=0;k<3;k++){const r=2+((t*sp+k*6)%18);/* they spread farther (owner, Dec 9) */if(r>15&&(Math.floor(t*20)+k)%2)continue;for(let a=0;a<6.283;a+=.9/r){const qx=Math.round(px+Math.cos(a)*r),qy=Math.round(py+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}/* only on the water */}}}}
     g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,0,0);g.globalCompositeOperation='source-over';
     ctx.drawImage(Pl.sc,X0,Y0,Pl.W0*u,Pl.H0*u)}
   ctx.restore()}
