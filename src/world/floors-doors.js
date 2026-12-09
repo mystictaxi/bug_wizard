@@ -64,8 +64,8 @@ function drawLowDoor(d,e){// a doorway in a low wall: just the posts either side
 // the forest's ground (levels/README.md: floor kinds), in the grass's own NES colours so it sits with it: black earth, violet growth, the moon's pale blue
 //  litter: fallen leaves drifted over black earth, each a 3-5 px blade at its own slant, darker underneath, a few curled and pale-edged
 //  mud: wet black earth, rutted, with flat puddles that hold a sliver of moonlight along their far (north) rim
-//  water: shallow, still and dark blue, a few ripple dashes and the pale glint of the moon on them; never bright
-function wildTex(kind,D,S,rn){const px=(x,y,c)=>{x=((x%S)+S)%S;y=((y%S)+S)%S;const q=(x+y*S)*4;D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255};
+//  water: the tile is mud; the pool is drawn over it, round and dark, by gDrawPools (src/outdoors/pools.js)
+function wildTex(kind,D,S,rn){if(kind==='water')kind='mud';/* under a pool: mud; the water itself is drawn over it as one round pool (gDrawPools) */const px=(x,y,c)=>{x=((x%S)+S)%S;y=((y%S)+S)%S;const q=(x+y*S)*4;D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255};
   const fill=c=>{for(let y=0;y<S;y++)for(let x=0;x<S;x++)px(x,y,c)};
   if(kind==='litter'){fill([2,2,4]);for(let y=0;y<S;y+=2)for(let x=0;x<S;x+=2)if(rn()<.08)px(x+(rn()*2|0),y,[14,8,22]);/* crumbs of earth */
     const LV=[[50,20,82],[70,30,108],[38,16,62],[100,46,140]];for(let q=0;q<150;q++){const x=rn()*S,y=rn()*S,a=rn()*Math.PI,L=3+rn()*2.5,ca=Math.cos(a),sa=Math.sin(a)*.6/* lying flat: foreshortened */,c=LV[rn()<.12?3:rn()<.3?2:rn()<.55?1:0];

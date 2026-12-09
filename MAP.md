@@ -210,6 +210,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/grass.js` | 88 | GRS, nesBig, NGR, nesTuftDraw, nesLv, nesBake, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 84 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock |
 | `outdoors/garden-draw.js` | 99 | IVC, gIvyArt, gDrawIvy, gDrawBush, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, drawGardenRow, gDrawMist, nesTex, drawGardenFloor, gardenOcc, gardenDrips |
+| `outdoors/pools.js` | 57 | gPoolsInit, gPoolBake, gDrawPools |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 73 | GTREE_S, gTreeSimple |
 | `outdoors/deer.js` | 58 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gardenTick |

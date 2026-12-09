@@ -538,8 +538,8 @@ function drawLowDoor(d,e){// a doorway in a low wall: just the posts either side
 // the forest's ground (levels/README.md: floor kinds), in the grass's own NES colours so it sits with it: black earth, violet growth, the moon's pale blue
 //  litter: fallen leaves drifted over black earth, each a 3-5 px blade at its own slant, darker underneath, a few curled and pale-edged
 //  mud: wet black earth, rutted, with flat puddles that hold a sliver of moonlight along their far (north) rim
-//  water: shallow, still and dark blue, a few ripple dashes and the pale glint of the moon on them; never bright
-function wildTex(kind,D,S,rn){const px=(x,y,c)=>{x=((x%S)+S)%S;y=((y%S)+S)%S;const q=(x+y*S)*4;D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255};
+//  water: the tile is mud; the pool is drawn over it, round and dark, by gDrawPools (src/outdoors/pools.js)
+function wildTex(kind,D,S,rn){if(kind==='water')kind='mud';/* under a pool: mud; the water itself is drawn over it as one round pool (gDrawPools) */const px=(x,y,c)=>{x=((x%S)+S)%S;y=((y%S)+S)%S;const q=(x+y*S)*4;D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255};
   const fill=c=>{for(let y=0;y<S;y++)for(let x=0;x<S;x++)px(x,y,c)};
   if(kind==='litter'){fill([2,2,4]);for(let y=0;y<S;y+=2)for(let x=0;x<S;x+=2)if(rn()<.08)px(x+(rn()*2|0),y,[14,8,22]);/* crumbs of earth */
     const LV=[[50,20,82],[70,30,108],[38,16,62],[100,46,140]];for(let q=0;q<150;q++){const x=rn()*S,y=rn()*S,a=rn()*Math.PI,L=3+rn()*2.5,ca=Math.cos(a),sa=Math.sin(a)*.6/* lying flat: foreshortened */,c=LV[rn()<.12?3:rn()<.3?2:rn()<.55?1:0];
@@ -7283,7 +7283,7 @@ function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;if(NESA&&!G.gnC){G.gnC=G.
   if(!G.gnC){const S=4,c=G.gnC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data;
     for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const wx=x/S,wy=y/S,h=gHgt(wx,wy),hx=gHgt(wx+.25,wy)-gHgt(wx-.25,wy),hy=gHgt(wx,wy+.25)-gHgt(wx,wy-.25),n=(gVN(wx*.35,wy*.35,911)*.6+gVN(wx*1.1,wy*1.1,912)*.4-.5)*.6+(-hx*.38-hy*.58)*2.4+h*.12,q=(x+y*W*S)*4;/* the relief: slopes toward the moon lighter, the far sides and hollows darker */if(n<0){D[q]=0;D[q+1]=2;D[q+2]=6;D[q+3]=Math.round(Math.min(1,-n*2.2)*150)}else{D[q]=46;D[q+1]=76;D[q+2]=84;D[q+3]=Math.round(Math.min(1,n*2.2)*55)}}g.putImageData(id,0,0)}
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(G.gnC,i0*4,j0*4,(i1-i0+1)*4,(j1-j0+1)*4,X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS);ctx.restore();
-  gDrawBeds(i0,i1,j0,j1);
+  gDrawBeds(i0,i1,j0,j1);gDrawPools(i0,i1,j0,j1);/* the forest's pools, round and dark (src/outdoors/pools.js) */
   if(!G.shC){const S=4,c=G.shC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data,at=(x,y)=>{x=Math.max(0,Math.min(W-1,x));y=Math.max(0,Math.min(H-1,y));return G.sh[x+y*W]};
     for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const fx=(x+.5)/S-.5,fy=(y+.5)/S-.5,ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy,v=(at(ix,iy)*(1-ax)+at(ix+1,iy)*ax)*(1-ay)+(at(ix,iy+1)*(1-ax)+at(ix+1,iy+1)*ax)*ay,q=(x+y*W*S)*4;let cv=0;for(const T of G.trees){const d=Math.hypot((fx+.5-T.x-.5)/7.6,(fy+.5-T.y-1.8)/6.6)+(gVN(fx*.7,fy*.7,T.sd)-.5)*.3;if(d<1){const dap=gVN(fx*1.6,fy*1.6,T.sd+5)*.65+gVN(fx*4,fy*4,T.sd+6)*.35;cv=Math.max(cv,Math.pow(1-d*d,.5)*(dap>.64?.3:.95))}}
       D[q]=0;D[q+1]=1;D[q+2]=8;D[q+3]=Math.round(Math.max(v*.45,cv*.62)*255)}g.putImageData(id,0,0)}
@@ -7299,6 +7299,63 @@ function gardenOcc(){const G=gard;for(const T of G.trees){if(P.y<T.y+1.2&&P.y>T.
 // wind: leaves torn off the crowns drift and settle; the grass remembers where you walked for a moment
 // outdoors nothing drips from the sky: drops gather on the leaves and fall from the crowns, from the height of the clump they left
 function gardenDrips(){dripSpots.length=0;for(const T of gard.trees)for(let q=0;q<10;q++){const a=Math.random()*6.283,d=Math.sqrt(Math.random()),x=T.x+.5+Math.cos(a)*d*6.5,y=T.y+1.8+Math.sin(a)*d*5.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;dripSpots.push({x,y,z:6+Math.random()*3,t:Math.random()*6,per:rnd(4,10),wet:0})}}
+// FOREST POOLS (Dec 9, owner: "doesn't really read as water ... dark, with the suggestion of reflections ... round instead of hard-edged like tiles").
+// Water is painted per tile ('water' in the floor overlay, flOv); the tile itself shows mud (wildTex) and each connected patch of water tiles is
+// drawn here as one pool: its shore a smooth line through the tiles (a soft sum over them, with a little noise so it is round but not a circle),
+// a wet black lip, still dark water holding the night sky (a touch paler toward you, black under the far bank where the bank and trees reflect),
+// a faint pale line where the far edge meets the water, the trunks standing beyond it reflected upside down as black shapes, and a few pale glints
+// of the moon. The reflections and glints waver with the wind, harder in a gust (windAt). Static parts are baked once; only the waver is per frame.
+function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;const wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(W*H);
+  for(let k=0;k<W*H;k++){if(seen[k]||flOv[k]!==wi)continue;const st=[k],T=[];seen[k]=1;
+    while(st.length){const q=st.pop();T.push(q);const x=q%W,y=(q/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(!seen[n]&&flOv[n]===wi){seen[n]=1;st.push(n)}}}
+    let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const q of T){const x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+    G.pl.push(gPoolBake(T,x0-1,y0-1,x1+2,y1+2))}}
+function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new Set(T),sd=T[0],isW=(x,y)=>set.has(x+y*W);
+  // the shore: each water tile's centre pulls with a soft round weight; the line is where the pull reaches half
+  const fv=(wx,wy)=>{let s=0,n=0;const ix=Math.floor(wx),iy=Math.floor(wy);for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const d=Math.hypot(wx-(ix+a+.5),wy-(iy+b+.5))/2.4;if(d>=1)continue;const w=(1-d*d)*(1-d*d);n+=w;if(isW(ix+a,iy+b))s+=w}
+    return s/n+(gVN(wx*.9,wy*.9,sd)-.5)*.3+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.08};
+  const F=new Float32Array(W0*H0);let cy0=1e9,cy1=-1e9;for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const v=fv(x0+(x+.5)/S,y0+(y+.5)/S);F[x+y*W0]=v;if(v>.5){cy0=Math.min(cy0,y);cy1=Math.max(cy1,y)}}
+  const at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0];
+  const base=document.createElement('canvas');base.width=W0;base.height=H0;const mask=document.createElement('canvas');mask.width=W0;mask.height=H0;
+  const bg=base.getContext('2d'),bi=bg.createImageData(W0,H0),B=bi.data,mi=new ImageData(W0,H0),M=mi.data;
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0,o=q*4,v=F[q];let C=null;
+    if(v<=.5){if(v>.43||(v>.4&&BAY[(x&3)+(y&3)*4]<8))C=[4,4,10]/* the wet black lip of the bank */}
+    else{M[o+3]=255;const ny=(y-cy0)/Math.max(1,cy1-cy0);
+      {const b=BAY[(x&3)+(y&3)*4]/16;C=ny*1.25-.15>b?(ny>.72&&b<(ny-.72)*1.1?[12,18,52]:[8,12,38]):[4,6,20]}/* black under the far bank, the sky's sheen thickening toward you in an ordered dither, its palest specks at the near edge */;
+      let up=0;for(let d=1;d<=22;d++)if(at(x,y-d)<=.5){up=d;break}/* how far to the far bank, straight up */
+      if(up&&up<=2&&v<.62)C=[30,36,80]/* where the far edge meets the water, a faint pale line */;else if(up&&(up<5||(up<9&&BAY[(x&3)+(y&3)*4]<(9-up)*3)))C=[3,4,12]/* the far bank's reflection: black, ragged into the sky */
+      let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}if(dn&&dn<=1)C=[3,3,9]/* the near lip, a dark edge under you */}
+    if(C){B[o]=C[0];B[o+1]=C[1];B[o+2]=C[2];B[o+3]=255}}
+  bg.putImageData(bi,0,0);mask.getContext('2d').putImageData(mi,0,0);
+  // the trunks beyond the far bank, mirrored about their feet: black, a hint of their bark; the reflection fades with the trunk's own fade
+  const R=document.createElement('canvas');R.width=W0;R.height=H0;const rg=R.getContext('2d');rg.imageSmoothingEnabled=false;
+  for(const Tr of gard.trees){if(Tr.x+5<x0||Tr.x-5>x1||Tr.y>y1||Tr.y<y0-12)continue;const A=gTreeArt(Tr),fy=(Tr.y+.5-y0)*S,fx=(Tr.x+.5-x0)*S-A.ax;
+    rg.save();rg.translate(0,2*fy);rg.scale(1,-1);rg.drawImage(A.c,Math.round(fx),Math.round(fy-A.ay));rg.restore()}
+  for(const Bu of gard.bushes||[]){if(Bu.x+2<x0||Bu.x-2>x1||Bu.y>y1||Bu.y<y0-3)continue;const A=gBushArt(Bu),c=A.fr[0],fy=(Bu.y+.95-y0)*S,fx=(Bu.x+Bu.w/2-x0)*S-A.W0/2;rg.save();rg.translate(0,2*fy);rg.scale(1,-1);rg.drawImage(c,Math.round(fx),Math.round(fy-A.H0+2));rg.restore()}
+  rg.globalCompositeOperation='source-atop';rg.fillStyle='rgba(2,3,9,.86)';rg.fillRect(0,0,W0,H0);rg.globalCompositeOperation='destination-in';rg.drawImage(mask,0,0);rg.globalCompositeOperation='source-over';
+  // the moon's glints: short dashes in a loose patch on the pool's far side, and a few lone ones
+  const rn=gRng(sd*7+3),gl=[],mx=W0*.38+(rn()-.5)*W0*.15,my=cy0+(cy1-cy0)*.4;
+  for(let q=0;q<9;q++){const x=mx+(rn()-.5)*W0*.22,y=Math.round(my+(rn()-.5)*(cy1-cy0)*.28);if(at(Math.round(x),y)>.58)gl.push({x,y,L:2+rn()*5,ph:rn()*6,b:rn()<.35})}
+  for(let q=0;q<14;q++){const x=rn()*W0,y=Math.round(cy0+rn()*(cy1-cy0));if(at(Math.round(x),y)>.6)gl.push({x,y,L:1+rn()*3,ph:rn()*6,b:false,lone:1})}
+  const sc=document.createElement('canvas');sc.width=W0;sc.height=H0;
+  return{x0,y0,W0,H0,F,base,mask,R,sc,gl,ph:rn()*6,cx:x0+W0/S/2,cy:y0+H0/S/2}}
+function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.length)return;const u=Math.max(1,Math.round(TS/16));ctx.save();ctx.imageSmoothingEnabled=false;
+  for(const Pl of G.pl){if(Pl.x0>i1+1||Pl.x0+Pl.W0/16<i0-1||Pl.y0>j1+1||Pl.y0+Pl.H0/16<j0-1)continue;const X0=Math.round(X(Pl.x0)),Y0=Math.round(Y(Pl.y0)),w=Math.min(1.6,Math.abs(windAt(Pl.cx,Pl.cy))),g=Pl.sc.getContext('2d');
+    ctx.drawImage(Pl.base,X0,Y0,Pl.W0*u,Pl.H0*u);
+    g.clearRect(0,0,Pl.W0,Pl.H0);g.imageSmoothingEnabled=false;
+    // the reflections waver: each two-pixel band slides a pixel or two side to side, more in a gust
+    for(let y=0;y<Pl.H0;y+=2){const off=Math.round(Math.sin(t*1.7+y*.31+Pl.ph)*(.35+w*.9)+Math.sin(t*.9+y*.11)*w*.6);g.drawImage(Pl.R,0,y,Pl.W0,2,off,y,Pl.W0,2)}
+    for(const L of Pl.gl){const s=Math.sin(t*(L.lone?2.3:1.4)+L.ph);if(L.lone&&s<.55)continue;/* lone glints come and go */const len=Math.max(1,Math.round(L.L*(.6+.4*s)*(1+w*.3))),x=Math.round(L.x+Math.sin(t*1.1+L.ph+L.y*.2)*(1+w*1.5));
+      g.fillStyle=L.b&&s>.2?'#6a74c0':L.lone?'#2c3678':'#424c98';g.fillRect(x,L.y,len,1)}
+    // your flame in the water: standing at the edge (or wading in) its reflection hangs upside down below you, broken into wavering orange dashes
+    if(state==='play'&&!STUDIO){const fx=(P.x+.3-Pl.x0)*16,fy=(P.y+.35-Pl.y0)*16;if(fx>-8&&fx<Pl.W0+8&&fy>-30&&fy<Pl.H0){for(let i=0;i<7;i++){const y=Math.round(fy+2+i*2),wd=Math.max(1,Math.round((4.5-i*.45)*(.75+.25*Math.sin(t*9+i*1.7)))),x=Math.round(fx-wd/2+Math.sin(t*3.1+i*.9)*(.6+w*.8+i*.15));
+      g.fillStyle=i<2?'#f0a050':i<4?'#d06a30':'#7a3418';g.fillRect(x,y,wd,1)}}
+      // wading: rings spread from your feet (round, at real depth), quicker while you move
+      {const px=Math.round(fx-.3*16),py=Math.round(fy-.15*16);if(px>=0&&py>=0&&px<Pl.W0&&py<Pl.H0&&Pl.F[px+py*Pl.W0]>.5){const mv=Math.min(1,Math.hypot(P.vx||0,P.vy||0)),sp=3+mv*5;g.fillStyle='#2c3678';
+        for(let k=0;k<2;k++){const r=2+((t*sp+k*5)%10);for(let a=0;a<6.283;a+=.9/r)g.fillRect(Math.round(px+Math.cos(a)*r),Math.round(py+Math.sin(a)*r),1,1)}}}}
+    g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,0,0);g.globalCompositeOperation='source-over';
+    ctx.drawImage(Pl.sc,X0,Y0,Pl.W0*u,Pl.H0*u)}
+  ctx.restore()}
 // FALLEN LOG (forest): an old trunk lying east-west, gone soft. Same bark as the standing trees (GBARK, the moon high in the north-west lights its top
 // and north-west), drawn per pixel with a depth buffer like the boulders: the cylinder at real depth (Projection: round things round: its cross-section
 // is a circle, so it shows a top as deep as it is high), bark ridges running along it, the west end broken off ragged, the east end split into splinters,
