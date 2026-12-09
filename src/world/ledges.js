@@ -92,7 +92,8 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
 // a column's hanging clumps: each blade springs up and out from the lip, then droops over the edge under its own weight and hangs down the face,
 // bent downwind and fluttering (windAt, the forest's gusts); lit by the flames reaching the lip (lightLv), black out of the light
 const LDG_GC=['#000000','#162430','#243b45','#314b55','#4a6a72'];
-function ldgGrass(R,ci,dx,dy,u,wx,wy){const C=R.cl&&R.cl[ci];if(!C||!C.length)return;const Lv=UNLIT?5:Math.max(0,Math.min(5,Math.round(Math.min(1,lightLv(wx,wy)*1.25)*5)));if(Lv<=0)return;
+const LDG_GRASS=0;/* the hanging clumps off the lip: off for now (owner, Dec 9: messy) */
+function ldgGrass(R,ci,dx,dy,u,wx,wy){if(!LDG_GRASS)return;const C=R.cl&&R.cl[ci];if(!C||!C.length)return;const Lv=UNLIT?5:Math.max(0,Math.min(5,Math.round(Math.min(1,lightLv(wx,wy)*1.25)*5)));if(Lv<=0)return;
   const PAL=NESA?NGR:LDG_GC,st=f=>Math.max(0,Math.min(4,Math.round(Lv*.6+f*2.4-2.8)/* the field's shade (its light comes from nesLv, a little lower) */)),X0=Math.round(dx),Y0=Math.round(dy);
   const px=[];for(const K of C){/* the field's wind: the same gusts and the same nine bend steps as the tufts beside it (gBend) */const bd=Math.round(clamp(gBend(wx-.5+(K.x%16)/16,wy),-4,4))/4*1.3;for(const B of K.bl){let x=K.x+B.dx+.5,y=K.y,d=B.a*.9;const n=B.len,cc=.7+B.ph/6.3*.6;
     for(let q=0;q<n;q++){const f=q/n;px.push(Math.floor(x),Math.round(y),st(.15+f*.85));
