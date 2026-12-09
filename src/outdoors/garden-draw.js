@@ -73,13 +73,14 @@ function gDrawMist(j,i0,i1,dr){const G=gard;if(!G.mist)return;for(const M of G.m
 // on the ground, under the overlay: the moon's shadows (soft, baked once), contact shadows at every foot, leaves that have settled
 // NES ground: black earth with a few low patches of speckle (short dashes, violet), and flat flagstones: one tone a stone, a lit top-left lip, black joints
 // the forest floor: clods of earth in the trees' blue, black between; it repeats every 32 px on purpose, so the ground reads as ground. Only your light lifts it out of the black (owner, Dec 9)
+const NES_EARTH=0;
 function nesPebble(x,y){/* soft clods of earth, not stones: a looping noise thresholded into rounded lumps, black between, the lumps' edges broken in a checker */const P=32,px=((x%P)+P)%P,py=((y%P)+P)%P,
   hh=(a,b,c)=>{a=((a%P)+P)%P;b=((b%P)+P)%P;const v=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return v-Math.floor(v)},
   vn=(fx,fy,c,g)=>{const ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),q=(a,b)=>hh(a*g,b*g,c);return(q(ix,iy)*(1-sx)+q(ix+1,iy)*sx)*(1-sy)+(q(ix,iy+1)*(1-sx)+q(ix+1,iy+1)*sx)*sy},
   n=vn(px/4,py/4,1,4)*.75+vn(px/2,py/2,2,2)*.25;/* cells that divide 32, so the loop has no seam */
   if(n<.57)return[2,2,4];if(n<.62&&((x+y)&1))return[2,2,4];return[18,28,56]/* the trees' steel blue, dim: only your light brings it up (owner, Dec 9) */}
 function nesTex(kind,x,y,o,eRB,eTL,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c);
-  if(kind==='turf'){const cx=x>>4,cy=y>>4;let v=[2,2,4];if(FOM)return nesPebble(x,y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X0=cx+dx,Y0=cy+dy;if(FOM||h(X0,Y0,5)>.42)continue;/* the forest: none (owner, Dec 9: they read as stray flat marks on the tile grid) *//* the forest: few, or the tile's repeat shows as a grid of dashes (owner, Dec 9: noisy) */const px=X0*16+4+h(X0,Y0,6)*8,py=Y0*16+4+h(X0,Y0,7)*8,rx=4+h(X0,Y0,8)*5,ry=1.6+h(X0,Y0,9)*1.6,ex=(x-px)/rx,ey=(y-py)/ry,d=ex*ex+ey*ey;
+  if(kind==='turf'){const cx=x>>4,cy=y>>4;let v=[2,2,4];if(FOM)return NES_EARTH?nesPebble(x,y):v;/* the earth texture is off for now (owner, Dec 9): plain black ground */for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X0=cx+dx,Y0=cy+dy;if(FOM||h(X0,Y0,5)>.42)continue;/* the forest: none (owner, Dec 9: they read as stray flat marks on the tile grid) *//* the forest: few, or the tile's repeat shows as a grid of dashes (owner, Dec 9: noisy) */const px=X0*16+4+h(X0,Y0,6)*8,py=Y0*16+4+h(X0,Y0,7)*8,rx=4+h(X0,Y0,8)*5,ry=1.6+h(X0,Y0,9)*1.6,ex=(x-px)/rx,ey=(y-py)/ry,d=ex*ex+ey*ey;
     if(d<1&&ey<.3&&h(X0,Y0,10)<.6)v=ey<-.55||(ey<-.2&&h(x,y,12)<.4)?[100,46,140]:((x+y)&1)?[70,30,108]:[50,20,82]}return v}
   if(eRB)return[2,2,6];const t=(o*7)%3,b=t===0?[46,22,62]:t===1?[38,18,52]:[54,26,72];if(eTL)return[b[0]+20,b[1]+10,b[2]+26];if(o%9===4&&((x+y)%5===0))return[b[0]-16,b[1]-8,b[2]-20];return b}/* the shrine's dusky purple */
 function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;if(NESA&&!G.gnC){G.gnC=G.shC=document.createElement('canvas');G.gnC.width=G.gnC.height=1}/* no soft ground variation or moon shadows */
