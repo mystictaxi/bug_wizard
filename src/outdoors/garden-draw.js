@@ -42,13 +42,21 @@ function gDrawGrass(j,i0,i1){const G=gard,S=gGrassSpr(),u=Math.max(1,Math.round(
       if(!NESA&&wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,48*u,SH*u);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}}
     if(G.weed&&G.weed[k]&&!(NESA&&nesBig(G.weed[k]-1))){const PS=gPlantSpr(),pk=PS[G.weed[k]-1],gx=i+.25+ghs(i,j,61)*.5,gy=j+.55+ghs(i,j,62)*.4,[wp,ws]=beetles.length?gPart(gx,gy):[0,1],b=wp>.25?ws*4:Math.max(-4,Math.min(4,Math.round(gBend(gx,gy)*(pk.h>30?.9:.6)))),sp=pk.row[gB5(b)];gTarget(gx-pk.w/32,gx+pk.w/32,gy-pk.h/16,gy);one(sp,Math.round(X(gx)-pk.ax*u),Math.round(Y(gy)-pk.ay*u),pk.w*u,pk.h*u,pk.big?dk*.8:dk,pk.big?wm*.35:wm,cd,gx,gy,k)/* a big leaf would read as a flat blot under a full silhouette tint */}}}
 // falling leaves at their own row (lit like the grass under them)
-function gDrawLeaves(j){if(NESA)return;const u=Math.max(1,Math.round(TS/16));
+function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));if(NESA){gDrawLeavesN(j,u);return}
   for(const A of gard.air||[]){if(Math.floor(A.y)!==j)continue;const i=Math.floor(A.x);if(i<0||i>=W)continue;const tk=gTone(i,j),dk=gard.td[tk*3],wm=gard.td[tk*3+1],cd=gard.td[tk*3+2],m=Math.max(.55,1-dk*.7),tw=.55+.45*Math.sin(t*(2+A.s*3)+A.ph);/* a spore: a pale seed catching the moon, twinkling as it turns */
     ctx.globalAlpha=.3+tw*.35;ctx.fillStyle=`rgb(${Math.round(175*m+wm*200)},${Math.round(190*m+wm*110+cd*30)},${Math.round(205*m+cd*50)})`;const x=Math.round(X(A.x)/u)*u,y=Math.round((Y(A.y)-A.z*TS)/u)*u;ctx.fillRect(x,y,u,u);if(A.s>.85){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.15*tw;ctx.fillRect(x-u,y,u,u);ctx.fillRect(x+u,y,u,u);ctx.fillRect(x,y-u,u,u);ctx.fillRect(x,y+u,u,u);ctx.globalCompositeOperation='source-over'}}ctx.globalAlpha=1;for(const L of gard.leaves){if(L.z<=0||Math.floor(L.y)!==j)continue;const i=Math.floor(L.x);if(i<0||i>=W)continue;const tk=gTone(i,j),dk=gard.td[tk*3],wm=gard.td[tk*3+1],m=Math.max(.5,1-dk*.8);
     // a leaf tumbling as it falls: face on, edge on, turned over
     const C1=`rgb(${Math.round(44*m+wm*120)},${Math.round(72*m+wm*50)},${Math.round(84*m)})`,C2=`rgb(${Math.round(20*m+wm*60)},${Math.round(38*m+wm*25)},${Math.round(48*m)})`,x=Math.round(X(L.x)/u)*u,y=Math.round((Y(L.y)-L.z*TS)/u)*u,fr=Math.floor(t*(3+L.sp*3)+L.ph*3)%4;
     const px=(a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,u,u)};
     if(fr===0){px(0,0,C1);px(1,0,C1);px(2,0,C2);px(1,1,C2)}else if(fr===1){px(1,0,C2);px(1,1,C1)}else if(fr===2){px(0,1,C2);px(1,1,C1);px(2,1,C1);px(1,0,C1)}else{px(0,0,C1);px(1,1,C1);px(2,1,C2)}}}
+/* nes: leaves on the wind (owner, Dec 9): they drop out of the unseen crowns here and there and ride the gusts the way the grass leans (windAt, the same
+   field gBend bends the grass with). Two sprites only, flipping as it tumbles; it lands, lies flat a few seconds and fades out in a dither: face on (a 4-px blade) and turned over; the grass's palette, a step
+   lighter in the flame's reach, dim blue in the moonlight */
+const NLEAF=[[[1,0,1],[2,0,1],[3,0,0],[0,1,0],[1,1,1],[2,1,0]],[[0,0,1],[1,0,0],[1,1,1],[2,1,1],[3,1,0]]];/* face on: a 4-px blade with its dark underside; turned over: thin, edge on */
+function gDrawLeavesN(j,u){for(const L of gard.leaves){if(Math.floor(L.y)!==j)continue;const gr=L.z<=0,fd=gr?Math.min(1,L.life/1.6):1;/* landed: lies flat, then fades out in an ordered dither over its last 1.6 s */const i=Math.floor(L.x);if(i<0||i>=W)continue;
+  const lv=nesLv(L.x,L.y,i+j*W),C=lv>=3?['#3a5e83','#186d88']:['#183165','#3a5e83'],S=NLEAF[gr?0:Math.floor(t*(2.5+L.sp*2.5)+L.ph*3)&1];
+  const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr,x=ox+Math.round((X(L.x)-ox)/u)*u,y=oy+Math.round((Y(L.y)-L.z*TS-oy)/u)*u;/* on the ground's art-pixel grid, so the screen filter never drops a pixel */for(const[a,b,c]of S){if(fd<1&&BAY4[(((x/u+a)&3)+((y/u+b)&3)*4)&15]>=fd*16)continue;ctx.fillStyle=C[c];ctx.fillRect(x+a*u,y+b*u,u,u)}}}
+const BAY4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 // a skeleton in the forest (owner, Dec 9): the castle's bones (boneSprite) baked once to an art-px sprite, then lit like the rocks (propTone, rim)
 function gDrawSkel(S){if(!S.art){const px=boneSprite(S),C=[0,'#767b93','#a2a7bf','#2c2f42','rgba(4,4,12,.5)','#5c6079'],W0=40,H0=36,ox=20,oy=20,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
     for(const[x,y,k]of px){g.fillStyle=C[k];g.fillRect(ox+(S.fx>0?x:-x-1),oy+y,1,1)}S.art={c,W0,H0,ox,oy}}
