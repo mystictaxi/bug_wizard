@@ -53,7 +53,10 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       // and never overlapping (owner, Dec 9): what you see of each (its art's visible box, in tiles round its foot) keeps clear of every other's
       pick=(x,y)=>{let s=TS0[Math.floor(rn()*TS0.length)];/* snags are small and would win every gap: at most one tree in eight */if(TS0.indexOf(s)%8===3&&G.trees.filter(t=>t.v%8===3).length*8>=G.trees.length)s=TS0[(TS0.indexOf(s)+1)%16];return{x,y,R:20+(s%7),sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1}},
       vbox=t=>{if(!t._vb){const A=gTreeSimple(t),b=A.vb,wx=t.x+.5,wy=t.y+.5;t._vb=[wx+(b[0]-A.ax)/16,wy+(b[1]-A.ay)/16,wx+(b[2]-A.ax)/16,wy+(b[3]-A.ay)/16];delete t.art}return t._vb},
-      clash=c=>{const a=vbox(c);return G.trees.some(t=>{const dx=Math.abs(t.x-c.x),dy=Math.abs(t.y-c.y),b=vbox(t);return(dy===0&&dx<20)||(dy<2&&dx<8)||(a[0]<b[2]+.3&&b[0]<a[2]+.3&&a[1]<b[3]+.3&&b[1]<a[3]+.3)})};
+      clash=c=>{const a=vbox(c);/* nor over a pond, its reeds or its muddy rim (owner, Dec 9) */if(G.pools.some(Q=>a[0]<Q.x+Q.r+2.2&&Q.x-Q.r-2.2<a[2]&&a[1]<Q.y+Q.r+2&&Q.y-Q.r-2.4<a[3]))return true;return G.trees.some(t=>{const dx=Math.abs(t.x-c.x),dy=Math.abs(t.y-c.y),b=vbox(t);return(dy===0&&dx<20)||(dy<2&&dx<8)||(a[0]<b[2]+.3&&b[0]<a[2]+.3&&a[1]<b[3]+.3&&b[1]<a[3]+.3)})};
+    // ponds first, so the trees keep clear of them: two or three, big enough to read as little ponds (5-8 tiles across), off the trail
+    G.pools=[];for(let q=0,tr=0,nq=2+(rn()<.5?1:0);q<nq&&tr<900;tr++){const r=2.6+rn()*1.4,R=Math.ceil(r+2),x=rx+R+2+rn()*(rw-2*R-4),y=ry+R+3+rn()*(rh-2*R-6),ix=Math.floor(x),iy=Math.floor(y);
+      if(!free(ix-R,iy-R,2*R+1,2*R+1,0,true)||G.pools.some(Q=>Math.hypot(Q.x-x,Q.y-y)<Q.r+r+8))continue;mark(ix-R,iy-R,2*R+1,2*R+1,0);G.pools.push({x,y,r});q++}
     // the treeline: along the north and south edges each trunk steps in or out a few rows from its neighbours, so the edge is ragged, not a row
     for(const[x0,y0,dx,dy,n]of[[rx+2,ry+1,1,0,rw-4],[rx+2,ry+rh-2,1,0,rw-4],[rx+1,ry+3,0,1,rh-6],[rx+rw-2,ry+3,0,1,rh-6]])for(let s=0;s<n;s+=4+Math.floor(rn()*3)){
       const inw=y0>ry+2?-1:1,o0=Math.floor(rn()*6);for(let k=0;k<6;k++){const o=(o0+k)%6,x=x0+dx*s+(dy?Math.floor(rn()*2):0),y=dx?y0+inw*o:y0+dy*s;if(ok(x,y)){const c=pick(x,y);if(!clash(c)){tree(x,y,1,c);break}}}}
@@ -66,8 +69,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       const d=Math.hypot(x+.5-bx,(y+.5-by)*1.15)/r+(gVN((x+.5)*.7,(y+.5)*.7,sd)-.5)*.7;if(d<1){flOv[k]=FIK(f);if(!solid[k]||f!=='litter')G.grass[k]=0}}};
     for(const T of G.trees)blob(T.x+.5,T.y+1,2.6+rn()*1.4,'litter',T.sd&1023,k=>!G.path[k]);
     for(let q=0,tr=0;q<4&&tr<400;tr++){const k=Math.floor(rn()*N);if(G.path[k]!==1)continue;blob(k%W+.5,(k/W|0)+.5,1.4+rn()*1.2,'mud',q*97+5);q++}
-    G.pools=[];for(let q=0,tr=0;q<2&&tr<600;tr++){const r=1.8+rn()*1.4,x=rx+8+rn()*(rw-16),y=ry+8+rn()*(rh-16),ix=Math.floor(x),iy=Math.floor(y);if(!free(ix-3,iy-3,7,6,0,true))continue;
-      blob(x,y,r+1.3,'mud',q*31+11,k=>!solid[k]);blob(x,y,r,'water',q*31+12,k=>!solid[k]);mark(ix-3,iy-3,7,6,0);G.pools.push({x,y,r});q++}
+    G.pools.forEach((Q,q)=>{blob(Q.x,Q.y,Q.r+1.3,'mud',q*31+11,k=>!solid[k]);blob(Q.x,Q.y,Q.r,'water',q*31+12,k=>!solid[k])});
     // fallen logs (src/outdoors/props/fallen_log.js): old trunks lying east-west off the trail, three or four tiles long
     G.logs=[];for(let q=0,tr=0;q<Math.round(rw*rh/700)&&tr<800;tr++){const w=3+(rn()<.5?1:0),x=rx+3+Math.floor(rn()*(rw-6-w)),y=ry+4+Math.floor(rn()*(rh-8));if(!free(x,y,w,1,1,true))continue;solidify(x,y,w,1);mark(x,y,w,1,1);for(let b=-1;b<=2;b++)for(let a=-1;a<=w;a++){const k=x+a+(y+b)*W;if(!solid[k]&&G.grass[k])G.grass[k]=1}/* short turf round it, so the tall grass doesn't bury it */G.logs.push({x,y,w,sd:(rn()*1e9)>>>0});q++}}
   // a couple of old trees, off the paths, with room for their crowns
@@ -96,6 +98,9 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     for(const R of G.rocks)for(let y=R.y-1;y<=R.y+R.d;y++)for(let x=R.x-1;x<=R.x+R.w;x++)if(x>=rx&&y>=ry&&x<rx+rw&&y<ry+rh&&rn()<.35)put(x+y*W,rn()<.6?GPI('fern'):GPI('dock'));
     for(const B of G.beds)for(let y=Math.floor(B.y-B.r-1);y<=B.y+B.r+1;y++)for(let x=Math.floor(B.x-B.r-1);x<=B.x+B.r+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W,pd=Math.min(...B.pud.map(p=>Math.hypot(x+.5-p.x,y+.5-p.y)-p.r)),d=Math.hypot(x+.5-B.x,y+.5-B.y)/B.r;
       if(pd>0&&pd<1.1&&rn()<.45)put(k,GPI('reed'));else if(pd>0&&d>.6&&d<1.2&&rn()<.35)put(k,GPI('sprig'))}
+    // round a pond (owner, Dec 9: so we know it's a pond): reeds and bulrushes thick along the shore and a few standing out in the shallows, sprigs, ferns and dock behind them
+    for(const Q of G.pools||[])for(let y=Math.floor(Q.y-Q.r-3);y<=Q.y+Q.r+3;y++)for(let x=Math.floor(Q.x-Q.r-3);x<=Q.x+Q.r+3;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W,d=Math.hypot(x+.5-Q.x,y+.5-Q.y)-Q.r;
+      const sn=(y+.5-Q.y)/(Q.r+1);if(d>1&&d<3.6&&G.grass[k]>1)G.grass[k]=1;/* short turf round the pond, so the tall grass doesn't bury it *//* the near (south) shore stays open so you see the water over it: low sprigs there, few reeds */if(d>-.7&&d<1.3){if(sn>.35){if(rn()<.5)put(k,rn()<.18?GPI('reed'):GPI('sprig'))}else if(rn()<(d<0?.4:.78))put(k,GPI('reed'))}else if(d>-1.6&&d<=-.7){if(sn<.2&&rn()<.12)put(k,GPI('reed'))}else if(d>=1.3&&d<2.6&&rn()<.45)put(k,rn()<.4?GPI('fern'):rn()<.5?GPI('dock'):GPI('sprig'))}
     for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!G.grass[k]||G.weed[k])continue;const c=G.gc[k];// by the ground: cow parsley and bells down in the hollows, clover on the rises
       if(c===1&&rn()<.07)put(k,rn()<.6?GPI('umbel'):GPI('bell'));else if(c===2&&rn()<.09)put(k,GPI('clover'));else if(rn()<.05)put(k,ALL)}}
   {const BLF=[...GPI('burdock'),...GPI('butterbur')];for(let q=0;q<30;q++){const px=rx+1+rn()*(rw-2),py=ry+3+rn()*(rh-4),pr=1+rn()*1.6;for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.grass[k]&&!G.path[k]&&!solid[k]&&Math.hypot(x+.5-px,y+.5-py)<pr&&rn()<.5)G.weed[k]=1+BLF[Math.floor(rn()*BLF.length)]}}}// broad-leaf drifts breaking up the grass
