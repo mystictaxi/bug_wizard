@@ -13,7 +13,7 @@ function ldgGen(G,rx,ry,rw,rh,rn,mark){
     /* the lip never jogs more rows than the face is tall: a bigger jump leaves a step with no rock to show it, an invisible wall (owner, Dec 9) */
     /* and it holds each row for at least 3 tiles before it steps again: quicker zigzags leave little notches the player doesn't fit in (owner, Dec 9) */
     /* and it keeps 4 clear tiles from the wood's edge below it: a face out past the edge can't be reached, its foot is under the wall (owner, Dec 9) */
-    {const ES=G.edgeD&&G.edgeD.S;for(let i=0;i<L.length;i++){const x=X0+i;let d=0;if(ES)for(let q=Math.max(0,x-3);q<=Math.min(W-1,x+3);q++)d=Math.max(d,Math.ceil(ES[q]||0));L[i]=Math.min(L[i],ry+rh-1-d-D.h-4)}}
+    {const ES=G.edgeD&&G.edgeD.S;for(let i=0;i<L.length;i++){const x=X0+i;let d=0;if(ES)for(let q=Math.max(0,x-3);q<=Math.min(W-1,x+3);q++)d=Math.max(d,Math.ceil(ES[q]||0));L[i]=Math.min(L[i],ry+rh-1-d-D.h-9/* and well clear of where you start, five rows up from the bottom: a ledge through the start had you on its lip from the first step (owner, Dec 9) */)}}
     const RW=L.slice(),stp=(i0,d,v,n)=>{for(let i=i0;i>=0&&i<L.length;i+=d){n++;const t=RW[i];if(n>(D.xa!=null?4:3)/* the tall cliff holds 4, so its root steps always find a flat stretch */&&t!==v){v+=clamp(t-v,-D.h,D.h);n=1}L[i]=v}};
     stp(0,1,RW[0],9);const cl=(i0,v)=>stp(i0,1,v,9),cb=(i0,v)=>stp(i0,-1,v,9);
     const lip=D.lip=x=>L[x-X0];
