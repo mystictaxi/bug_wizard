@@ -9,9 +9,11 @@ function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;const wi=2+FLOORK.ind
     while(st.length){const q=st.pop();T.push(q);const x=q%W,y=(q/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(!seen[n]&&flOv[n]===wi){seen[n]=1;st.push(n)}}}
     let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const q of T){const x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
     G.pl.push(gPoolBake(T,x0-1,y0-1,x1+2,y1+2))}
-  {let b=null,bd=1e9;for(const Pl of G.pl){const d=Math.hypot(Pl.cx-P.x,Pl.cy-P.y);if(d<bd){bd=d;b=Pl}}if(b)b.full=1}/* the pond nearest the start is scummed over from shore to shore: a test for a swamp to come (owner, Dec 9) */}
+  for(const Pl of G.pl)if(Pl.Q&&Pl.Q.sw)Pl.full=1/* the swamp is scummed over from shore to shore (owner, Dec 9) */}
 // a pond's outline: distance from its middle over its radius in that direction (1 on the shore); an oval, a little wider than deep, wobbling softly
-function gPondD(Q,x,y){const dx=x-Q.x,dy=(y-Q.y)*1.15,a=Math.atan2(dy,dx),R=Q.r*(1+.12*Math.sin(2*a+Q.x*1.7)+.07*Math.sin(3*a+Q.y*2.3));return Math.hypot(dx,dy)/R}
+// the scum's bits by 8 px cell of where they rest, so whatever stirs them finds them without walking them all
+function algB(Pl){if(!Pl.ab){Pl.ab=new Map();for(const a of Pl.alg){const c=(a.x>>3)+(a.y>>3)*4096;let L=Pl.ab.get(c);if(!L)Pl.ab.set(c,L=[]);L.push(a)}}return Pl.ab}
+function gPondD(Q,x,y){const dx=(x-Q.x)/(Q.sx||1)/* the swamp is a long oval */,dy=(y-Q.y)*1.15,a=Math.atan2(dy,dx),R=Q.r*(1+.12*Math.sin(2*a+Q.x*1.7)+.07*Math.sin(3*a+Q.y*2.3));return Math.hypot(dx,dy)/R}
 function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new Set(T),sd=T[0],isW=(x,y)=>set.has(x+y*W);
   // the shore: each water tile's centre pulls with a soft round weight; the line is where the pull reaches half
   const PQ=gard&&gard.pools?gard.pools.find(Q=>Q.x>=x0&&Q.x<=x1&&Q.y>=y0&&Q.y<=y1):null;/* a round pond: its own outline, a hair ragged at the pixel */const fv=PQ?(wx,wy)=>.5+(1-gPondD(PQ,wx,wy))*PQ.r*.22+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.05:(wx,wy)=>{let s=0,n=0;const ix=Math.floor(wx),iy=Math.floor(wy);for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const d=Math.hypot(wx-(ix+a+.5),wy-(iy+b+.5))/2.4;if(d>=1)continue;const w=(1-d*d)*(1-d*d);n+=w;if(isW(ix+a,iy+b))s+=w}
@@ -40,11 +42,13 @@ function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new S
   for(let q=0;q<9;q++){const x=mx+(rn()-.5)*W0*.22,y=Math.round(my+(rn()-.5)*(cy1-cy0)*.28);if(at(Math.round(x),y)>.58)gl.push({x,y,L:2+rn()*5,ph:rn()*6,b:rn()<.35})}
   for(let q=0;q<14;q++){const x=rn()*W0,y=Math.round(cy0+rn()*(cy1-cy0));if(at(Math.round(x),y)>.6)gl.push({x,y,L:1+rn()*3,ph:rn()*6,b:false,lone:1})}
   const sc=document.createElement('canvas');sc.width=W0;sc.height=H0;
-  return{x0,y0,W0,H0,F,base,mask,R,sc,gl,ph:rn()*6,cx:x0+W0/S/2,cy:y0+H0/S/2}}
+  return{x0,y0,W0,H0,F,base,mask,R,sc,gl,Q:PQ,ph:rn()*6,cx:x0+W0/S/2,cy:y0+H0/S/2}}
 function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.length)return;const u=Math.max(1,Math.round(TS/16));ctx.save();ctx.imageSmoothingEnabled=false;
   for(const Pl of G.pl){if(Pl.x0>i1+1||Pl.x0+Pl.W0/16<i0-1||Pl.y0>j1+1||Pl.y0+Pl.H0/16<j0-1)continue;const X0=Math.round(X(Pl.x0)),Y0=Math.round(Y(Pl.y0)),w=Math.min(1.6,Math.abs(windAt(Pl.cx,Pl.cy))),g=Pl.sc.getContext('2d');
     ctx.drawImage(Pl.base,X0,Y0,Pl.W0*u,Pl.H0*u);
     g.clearRect(0,0,Pl.W0,Pl.H0);g.imageSmoothingEnabled=false;
+    // the reflections waver (under the scum): each two-pixel band slides a pixel or two side to side, more in a gust
+    for(let y=0;y<Pl.H0;y+=2){const off=Math.round(Math.sin(t*1.7+y*.31+Pl.ph)*(.35+w*.9)+Math.sin(t*.9+y*.11)*w*.6);g.drawImage(Pl.R,0,y,Pl.W0,2,off,y,Pl.W0,2)}
     /* dark green algae drifting in the water; wading through stirs it up, it swirls off your feet and slowly settles back (owner, Dec 9) */
     {if(!Pl.alg){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0],A=Pl.alg=[];let s=(Pl.x0*131+Pl.y0*977)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647;
         /* scum: a patchy fringe hugging the shore, thick at the edge, thinning out a few pixels in (owner, Dec 9) */
@@ -54,11 +58,14 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
 
       const A=Pl.alg;if(state==='play'&&!STUDIO&&Pl.alF!==draw.fn){Pl.alF=draw.fn;const wd=G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W],px=(P.x-Pl.x0)*16,py=(P.y+.2-Pl.y0)*16,pvx=P.vx||0,pvy=P.vy||0,mv=Math.min(1,Math.hypot(pvx,pvy));
         /* caught in your wake the scum breaks into bits and is dragged along your path, then drifts slowly back into its fringe (owner, Dec 9) */
-        const tvx=pvx*16/60*.85,tvy=pvy*16/60*.85;for(const a of A){if(wd){const ex=a.x+a.dx-px,ey=(a.y+a.dy-py)*2.2,d=Math.hypot(ex,ey)+.01;if(d<14){const f=(14-d)/14;a.vx+=(tvx-a.vx)*f*.3*mv+ex/d*f*(.05+mv*.12)+(Math.random()-.5)*f*.25*mv;a.vy+=(tvy-a.vy)*f*.3*mv+ey/d*f*(.03+mv*.06)+(Math.random()-.5)*f*.12*mv;a.s=Math.min(1,a.s+f*(.05+mv*.25))}}
+        /* only the bits that are moving are stepped (the swamp holds tens of thousands): your wake finds the resting ones near you through algB's grid */
+        const tvx=pvx*16/60*.85,tvy=pvy*16/60*.85,AC=Pl.act||(Pl.act=[]),fn=draw.fn,wake=a=>{if(a.wf===fn)return;a.wf=fn;const ex=a.x+a.dx-px,ey=(a.y+a.dy-py)*2.2;if(ex<14&&ex>-14&&ey<14&&ey>-14){const d=Math.hypot(ex,ey)+.01;if(d<14){const f=(14-d)/14;a.vx+=(tvx-a.vx)*f*.3*mv+ex/d*f*(.05+mv*.12)+(Math.random()-.5)*f*.25*mv;a.vy+=(tvy-a.vy)*f*.3*mv+ey/d*f*(.03+mv*.06)+(Math.random()-.5)*f*.12*mv;a.s=Math.min(1,a.s+f*(.05+mv*.25));if(!a.on){a.on=1;AC.push(a)}}}};
+        if(wd){const B=algB(Pl);for(let cy=(py-8)>>3;cy<=(py+8)>>3;cy++)for(let cx=(px-15)>>3;cx<=(px+15)>>3;cx++){const L=B.get(cx+cy*4096);if(L)for(const a of L)wake(a)}for(const a of AC)wake(a)}
+        for(let i=AC.length-1;i>=0;i--){const a=AC[i];if(a.s<.003&&a.vx<.002&&a.vx>-.002&&a.vy<.002&&a.vy>-.002&&a.dx<.05&&a.dx>-.05&&a.dy<.05&&a.dy>-.05){a.vx=a.vy=a.s=0;a.on=0;AC[i]=AC[AC.length-1];AC.pop();continue}/* at rest again */
           const k=.0012*(1-a.s)*(1-a.s);a.vx=(a.vx-a.dx*k)*.95;a.vy=(a.vy-a.dy*k)*.95;const nx=Math.round(a.x+a.dx+a.vx),ny=Math.round(a.y+a.dy+a.vy);if(nx<0||ny<0||nx>=Pl.W0||ny>=Pl.H0||Pl.F[nx+ny*Pl.W0]<=.5){a.vx*=-.3;a.vy*=-.3}else{a.dx+=a.vx;a.dy+=a.vy}a.s*=.993}}
-      for(const a of A){const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<0||y<0||x>=Pl.W0||y>=Pl.H0||Pl.F[x+y*Pl.W0]<=.5)continue;g.fillStyle=a.s>.35?'#1e4a1e':a.c?'#0c260e':'#103010';g.fillRect(x,y,1,1);if(a.s>.5&&(a.x&1))g.fillRect(x+(a.vx>0?-1:1),y,1,1)/* a stirred wisp trails */}}
-    // the reflections waver: each two-pixel band slides a pixel or two side to side, more in a gust
-    for(let y=0;y<Pl.H0;y+=2){const off=Math.round(Math.sin(t*1.7+y*.31+Pl.ph)*(.35+w*.9)+Math.sin(t*.9+y*.11)*w*.6);g.drawImage(Pl.R,0,y,Pl.W0,2,off,y,Pl.W0,2)}
+      if(!Pl.aI){Pl.aI=new ImageData(Pl.W0,Pl.H0);Pl.aU=new Uint32Array(Pl.aI.data.buffer);Pl.ac=document.createElement('canvas');Pl.ac.width=Pl.W0;Pl.ac.height=Pl.H0}
+      {const U=Pl.aU,W0=Pl.W0,H0=Pl.H0,F=Pl.F,CS=0xff1e4a1e,CA=0xff0e260c,CB=0xff103010/* #1e4a1e, #0c260e, #103010 as ABGR */;U.fill(0);for(const a of A){const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<0||y<0||x>=W0||y>=H0)continue;const q=x+y*W0;if(F[q]<=.5)continue;const c=a.s>.35?CS:a.c?CA:CB;U[q]=c;if(a.s>.5&&(a.x&1)){const x2=x+(a.vx>0?-1:1);if(x2>=0&&x2<W0)U[x2+y*W0]=c}/* a stirred wisp trails */}
+        Pl.ac.getContext('2d').putImageData(Pl.aI,0,0);g.drawImage(Pl.ac,0,0)}}
     for(const L of Pl.gl){const s=Math.sin(t*(L.lone?2.3:1.4)+L.ph);if(L.lone&&s<.55)continue;/* lone glints come and go */const len=Math.max(1,Math.round(L.L*(.6+.4*s)*(1+w*.3))),x=Math.round(L.x+Math.sin(t*1.1+L.ph+L.y*.2)*(1+w*1.5));
       g.fillStyle=L.b&&s>.2?'#6a74c0':L.lone?'#2c3678':'#424c98';g.fillRect(x,L.y,len,1)}
     /* the near and side shores: a thin rippling line just inside the water, so the whole edge of the pond reads, not just the far bank (owner, Dec 9) */
@@ -73,12 +80,16 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
       /* reeds standing in the water: small slow rings round each stem, so they read as in it, not on it (owner, Dec 9) */
       if(G.weed){g.fillStyle='#2c3678';const x0=Math.floor(Pl.x0),y0=Math.floor(Pl.y0);for(let j=y0;j<y0+Pl.H0/16+1;j++)for(let i=x0;i<x0+Pl.W0/16+1;i++){const k=i+j*W;if(k<0||k>=N||!G.wet[k]||!G.weed[k])continue;const cx=(i+.25+ghs(i,j,61)*.5-Pl.x0)*16,cy=(j+.55+ghs(i,j,62)*.4-Pl.y0)*16,ph=ghs(i,j,63)*9;
         for(let q=0;q<2;q++){const r=2.5+((t*1.6+ph+q*3.5)%7);const fd=1-Math.max(0,r-3.5)/6;g.fillStyle=fd>.6?'#2c3678':'#1e2860';for(let a=0,ai=0;a<6.283;a+=1/r,ai++){if(((ai*7919+q*31)%97)/97>fd*1.1)continue;const qx=Math.round(cx+Math.cos(a)*r),qy=Math.round(cy+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}}}}
+      /* trees standing in the swamp: slow rings spreading from round their trunks (owner, Dec 9) */
+      for(const T of G.trees){if(!T.sw||T.x<Pl.x0||T.y<Pl.y0||T.x>Pl.x0+Pl.W0/16||T.y>Pl.y0+Pl.H0/16)continue;const r0=26+[18,10,14,13,20,8,15,12][(T.v??0)%8]*.4/* clear of the buttress roots */,cx=(T.x+.5-Pl.x0)*16,cy=(T.y+.5-Pl.y0)*16,ph=(T.sd%97)/97*9;
+        for(let q=0;q<3;q++){const e=(t*.9+ph+q*3)%9,r=r0+e*2.4,fd=1-e/9;for(let a=0,ai=0;a<6.283;a+=.8/r,ai++){if(((ai*7919+q*31)%97)/97>fd*1.05)continue;const qx=Math.round(cx+Math.cos(a)*r),qy=Math.round(cy+Math.sin(a)*r*.5);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5){g.fillStyle=fd>.6?'#424c98':fd>.3?'#2c3678':'#1e2860';g.fillRect(qx,qy,1,1)}}}}
       // wading: rings spread from your feet, quicker while you move; ovals, flattened (owner, Dec 9: perfect circles looked wrong on the water)
       {/* each ring is dropped where your feet were and spreads from there at its own pace: moving or stopping never restarts them (owner, Dec 9) */
         if(G.wrF!==draw.fn){G.wrF=draw.fn;const R=G.wr||(G.wr=[]),k0=Math.floor(P.x)+Math.floor(P.y)*W,mv=Math.min(1,Math.hypot(P.vx||0,P.vy||0)),dt=Math.min(.1,t-(G.wrT??t));G.wrT=t;
           if(G.wet&&G.wet[k0]){G.wrC=(G.wrC||0)+dt*(1.2+mv*2);if(G.wrC>=1||!R.length){G.wrC=G.wrC>=1?G.wrC-1:0;R.push({x:P.x,y:P.y+.2,b:t})}}for(let q=R.length-1;q>=0;q--)if((t-R[q].b)*7>18)R.splice(q,1)}
         for(const Q of G.wr||[]){const r=2+(t-Q.b)*7,px=Math.round((Q.x-Pl.x0)*16),py=Math.round((Q.y-Pl.y0)*16);if(px+r<0||py+r<0||px-r>Pl.W0||py-r>Pl.H0)continue;const fd=1-Math.max(0,r-5)/15,sd=Math.round(Q.b*997)%97;g.fillStyle=fd>.6?'#424c98':fd>.3?'#2c3678':'#1e2860';
           for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;/* fading slowly as it spreads, dot by dot */const qx=Math.round(px+Math.cos(a)*r),qy=Math.round(py+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}/* only on the water */}}}
+    if(Pl.full&&G.striders)striders(Pl,g);/* water striders skating on the scum (src/creatures/bugs/water_strider.js) */
     g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,0,0);g.globalCompositeOperation='source-over';
     ctx.drawImage(Pl.sc,X0,Y0,Pl.W0*u,Pl.H0*u)}
   ctx.restore()}
