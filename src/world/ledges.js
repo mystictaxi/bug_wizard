@@ -62,15 +62,17 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   // its top: crags and notches, angular (straight runs between points a few px apart), up to 8 px over the lip line and a few into the face
   const top=new Int16Array(w);{let x0=0,h0=-Math.round(hs(0,5,13)*6);while(x0<w){const x1=Math.min(w,x0+2+Math.floor(hs(x0,6,13)*5)),h1=2-Math.round(Math.pow(hs(x1,7,13),1.4)*10);for(let x=x0;x<x1;x++)top[x]=Math.round(line[x]+h0+(h1-h0)*(x-x0)/(x1-x0));x0=x1;h0=h1}}
   // beside a ramp the rock is broken off rough
-  const gap=x=>R.rp[x>>4],rag=(x,y)=>{if(gap(x))return true;let e=9;for(let d=1;d<4;d++){if(x-d>=0&&gap(x-d)||x+d<w&&gap(x+d)){e=d;break}}return e<4&&hs(x,y>>1,1)*4>e};
+  // beside a ramp the face tapers down to the ground (owner, Dec 9: it just ended): over TP px into the ramp its top slopes down to its foot, still craggy
+  const gap=x=>R.rp[x>>4],TP=Math.round(12+fh*.4),tE=new Int16Array(w);for(let x=0;x<w;x++){if(!gap(x)){tE[x]=top[x];continue}let a0=x,a1=x;while(a0>0&&gap(a0-1))a0--;while(a1<w-1&&gap(a1+1))a1++;const tp=Math.max(4,Math.min(TP,Math.round((a1-a0+1)*.3)))/* a narrow ramp: short tapers, so its steps show */;let d=99;for(let e=1;e<tp&&d===99;e++)if(x-e>=0&&!gap(x-e)||x+e<w&&!gap(x+e))d=e;const f=d/tp;tE[x]=d===99?32767:Math.round(line[x]+fh*f+(top[x]-line[x])*(1-f))}
+  const rag=(x,y)=>y<tE[x];
   // the rock: blocks split by vertical joints, each with its strata stepped a little off its neighbour's; every band's top juts out and takes the moon
   // (a bright edge, then the body darkening down to a shadow line under the next band), lumps over it all, darker patches, grime at the foot
   const bx=[];for(let x=0;x<w;){const k=12+Math.floor(hs(x,1,11)*16);bx.push([x,x+k,Math.floor(hs(x,2,11)*6),4.5+hs(x,3,11)*3]);x+=k}
   const blk=x=>{for(const B of bx)if(x<B[1])return B;return bx[bx.length-1]};
-  for(let x=0;x<w;x++){const B=blk(x),ln=line[x],bt=Math.round(ln+fh);for(let y=top[x];y<bt;y++){if(rag(x,y))continue;const r=y-ln,yy=r+B[2]+(x-B[0])*.14*(hs(B[0],4,11)-.5)+gVN(x*.07,y*.05,sd+2)*4+gVN(x*.2,y*.3,sd+7)*1.4,bi=Math.floor(yy/B[3]),bp=yy/B[3]-bi,yb=r/fh,jt=hs(B[0],bi,12)<.5;
+  for(let x=0;x<w;x++){const B=blk(x),ln=line[x],bt=Math.round(ln+fh);for(let y=Math.max(0,tE[x]);y<bt;y++){const r=y-ln,yy=r+B[2]+(x-B[0])*.14*(hs(B[0],4,11)-.5)+gVN(x*.07,y*.05,sd+2)*4+gVN(x*.2,y*.3,sd+7)*1.4,bi=Math.floor(yy/B[3]),bp=yy/B[3]-bi,yb=r/fh,jt=hs(B[0],bi,12)<.5;
     let v=bp<.16?.66:bp<.3?.48:bp>.86?.14:.36-(bp-.3)*.25;v+=(gVN(x*.3,y*.3,sd+9)-.5)*.16+(hs(x,y)-.5)*.06;if(gVN(x*.15,y*.1,sd+14)>.72)v-=.08;
     if(jt){if(x===B[0]&&x>0)v=.08;else if(x===B[0]+1)v+=.1;else if(x===B[1]-1)v-=.06}/* the joint: a dark split, the block's west edge catching light */
-    if(y>bt-4)v-=.12*(y-(bt-4))/4;if(y===top[x])v=Math.max(v,.62);else if(y===top[x]+1)v=Math.max(v,.44);/* a crag's top takes the moon */
+    if(y>bt-4)v-=.12*(y-(bt-4))/4;if(y===tE[x])v=Math.max(v,.62);else if(y===tE[x]+1)v=Math.max(v,.44);/* a crag's top takes the moon */
     const moss=(bp<.3||yb<.3)&&gVN(x*.13,y*.16,sd+5)>.6;
     put(x,y,moss?MS[Math.max(0,Math.min(4,Math.round(v*5+.6)))]:ST[Math.max(0,Math.min(6,Math.round(v*6+.3)))])}}
   // cracks: a dark line down the face here and there, a lit edge on its west side
@@ -78,13 +80,23 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   // rubble along the foot, half in the ground in front
   for(let k=Math.round(w/16*3),i=0;i<k;i++){const bx0=1+hs(i,11,3)*(w-2),r=1.2+hs(i,13,3)*1.8;if(gap(Math.floor(bx0)))continue;const by=line[Math.floor(bx0)]+fh-.5+hs(i,17,3)*1.5;for(let yy=Math.floor(by-r);yy<=by+r;yy++)for(let xx=Math.floor(bx0-r);xx<=bx0+r;xx++){const ex=(xx+.5-bx0)/r,ey=(yy+.5-by)/r;if(ex*ex+ey*ey>1)continue;put(xx,yy,ST[Math.max(0,Math.min(5,Math.round(2.6-ex*1.3-ey*1.5+hs(xx,yy,6)*.6)))])}}
   // turf on the low parts of the top: grass hanging over the edge, its shadow under it (the crags stand bare)
-  for(let x=0;x<w;x++){const t0=top[x];if(t0<line[x]-2||!op(x,t0))continue;const up=Math.floor(hs(x,1,7)*3),dn=Math.floor(Math.pow(hs(x,2,7),1.2)*5.5)+(hs(x,3,7)<.18?3+Math.floor(hs(x,4,7)*5):0)/* tufts, and now and then a long strand hanging down */;for(let y=t0+dn+1;y<=t0+dn+2;y++)if(op(x,y))put(x,y,ST[0]);for(let y=t0-up;y<=t0+dn;y++)put(x,y,MS[y===t0-up?3:y>t0+dn-1?1:2])}
+  for(let x=0;x<w;x++){const t0=tE[x];if(t0>=H0||t0<line[x]-2||!op(x,t0))continue;const up=Math.floor(hs(x,1,7)*3),dn=Math.floor(Math.pow(hs(x,2,7),1.5)*2.5)/* a short turf edge: the hanging clumps are drawn live (ldgGrass) */;for(let y=t0+dn+1;y<=t0+dn+2;y++)if(op(x,y))put(x,y,ST[0]);for(let y=t0-up;y<=t0+dn;y++)put(x,y,MS[y===t0-up?3:y>t0+dn-1?1:2])}
   // roots out of the lip: thin, wandering down, a lit side now and then
   for(let k=Math.round(w/16*1.6),i=0;i<k;i++){let x=2+hs(i,21,8)*(w-4),dx=(hs(i,23,8)-.5)*.5;const x0=Math.round(x),len=5+hs(i,25,8)*Math.min(fh*.7,18);for(let s=0,y=Math.round(Math.max(line[x0],top[x0]))+1;s<len;s++,y++){dx+=(hs(i,s,9)-.5)*.35;x+=dx*.6;const xi=Math.round(x);if(!op(xi,y))break;put(xi,y,GBARK[0]);if(s<len*.5&&hs(i,s,10)<.3)put(xi-1,y,GBARK[2])}}
   g.putImageData(id,0,0);
   // the moon's rim along the top, kept per column (each column is drawn in its own row)
   R.rim=[];for(let ci=0;ci<n;ci++){const pts=[];for(let x=ci*16;x<ci*16+16;x++)for(let y=0;y<H0;y++)if(op(x,y)){pts.push(x,y);break}R.rim.push({_pts:Int16Array.from(pts)})}
+  // the hanging clumps (drawn live, blowing in the wind): one to three a column on the turfed stretches of the top, each a fan of blades
+  R.cl=[];for(let ci=0;ci<n;ci++){const L2=[];if(!R.rp[ci])for(let q=0,m=2+Math.floor(hs(ci,31,14)*3);q<m;q++){const x=ci*16+1+Math.floor(hs(ci,32+q,14)*14);if(top[x]<line[x]-7||rag(x,top[x]+1))continue;const bl=[];for(let b=0,nb=7+Math.floor(hs(x,33,14)*6);b<nb;b++){const r=hs(x,40+b,14);bl.push({a:(r-.5)*2.2,len:4+Math.floor(hs(x,50+b,14)*(hs(x,60+b,14)<.35?12:6)),ph:hs(x,70+b,14)*6.3,dx:Math.round((hs(x,80+b,14)-.5)*3)})}L2.push({x,y:top[x]+1,bl})}R.cl.push(L2)}
   R.y0=y0;return R.c=c}
+// a column's hanging clumps: each blade springs up and out from the lip, then droops over the edge under its own weight and hangs down the face,
+// bent downwind and fluttering (windAt, the forest's gusts); lit by the flames reaching the lip (lightLv), black out of the light
+const LDG_GC=['#000000','#162430','#243b45','#314b55','#4a6a72'];
+function ldgGrass(R,ci,dx,dy,u,wx,wy){const C=R.cl&&R.cl[ci];if(!C||!C.length)return;const Lv=UNLIT?5:Math.max(0,Math.min(5,Math.round(Math.min(1,lightLv(wx,wy)*1.25)*5)));if(Lv<=0)return;
+  const PAL=NESA?NGR:LDG_GC,st=f=>Math.max(0,Math.min(4,Math.round(Lv*.6+f*2.4-2.1))),w=windAt(wx,wy),X0=Math.round(dx),Y0=Math.round(dy);
+  for(const K of C)for(const B of K.bl){let x=K.x+B.dx+.5,y=K.y,ang=B.a*.9;const fl=Math.sin(t*(4.5+w*2)+B.ph+K.x*.3)*(.25+w*.2),n=B.len;
+    for(let q=0;q<n;q++){const f=q/n;ctx.fillStyle=PAL[st(.15+f*.85)];ctx.fillRect(X0+Math.floor(x)*u,Y0+Math.round(y)*u,u,u);
+      ang+=(ang>0?.32:-.32)*(.4+f)+(w*.09+fl*.12)*Math.cos(ang)/* droop away from upright, then the wind */;ang=clamp(ang,-3,3);x+=Math.sin(ang);y-=Math.cos(ang)*.9}}}
 // a ramp: the turf goes down the slope (the floor under it); over it, the slope's steps (roots across it, or stones and ruts for the trail) and the rock's broken ends at its sides
 function ldgRampArt(Q){if(Q.c)return Q.c;const w=(Q.x1-Q.x0+1)*16,fh=Q.h*16,T=LDG_TOP,H0=T+fh+2,{c,g,id,D}=ldgPix(w,H0),sd=Q.sd%9973,ST=LDG_ST,
     hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+sd+(s||0)*3.7)*43758.5453;return v-Math.floor(v)},
@@ -93,12 +105,11 @@ function ldgRampArt(Q){if(Q.c)return Q.c;const w=(Q.x1-Q.x0+1)*16,fh=Q.h*16,T=LD
   const n=Q.kind===2?Q.h*2+1:Q.h*2;for(let i=0;i<n;i++){const y0=T+Math.round((i+.6)*fh/n);for(let x=0;x<w;x++){const y=y0+Math.round(Math.sin(x*.21+i*2+sd)*.8);
       if(Q.kind===2){put(x,y-1,GBARK[3]);put(x,y,GBARK[2]);put(x,y+1,GBARK[1]);put(x,y+2,[8,9,20],160)}else if(hs(x,i,1)<.55)put(x,y,[10,11,24],170)}}
   if(Q.kind===1)for(let i=0,k=Math.round(w/16*4);i<k;i++){const bx=2+hs(i,3,2)*(w-4),by=T+2+hs(i,5,2)*(fh-2),r=.8+hs(i,7,2)*1.2;for(let yy=Math.floor(by-r);yy<=by+r;yy++)for(let xx=Math.floor(bx-r);xx<=bx+r;xx++){const ex=(xx+.5-bx)/r,ey=(yy+.5-by)/r;if(ex*ex+ey*ey<=1)put(xx,yy,ST[Math.max(1,Math.min(4,Math.round(2.6-ex-ey*1.2)))])}}
-  // the face's broken ends either side of the slope
-  for(let y=T;y<T+fh;y++)for(const sgn of[0,1]){const e=1+Math.floor(hs(y>>1,sgn,4)*2.5);for(let i=0;i<e;i++){const x=sgn?w-1-i:i;put(x,y,ST[i===e-1?(sgn?1:3):1])}}
+  // (the face tapers down into the slope's sides: drawn with the face, ldgArt)
   g.putImageData(id,0,0);return Q.c=c}
 // drawn in the garden's row pass, a row ahead (drawGardenRow(j) draws the faces under lip row j+1): what stands on the lip and everything below goes over it
 function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j===j0?y<=j+1:y===j+1;
-  for(const R of LDG.runs){let src=null,dx=0,dy=0;for(let x=Math.max(R.x0,i0-1);x<=Math.min(R.x1,i1+1);x++){const ci=x-R.x0,l=R.L[ci];if(R.rp[ci]||!hit(l)||l+R.h<j0-1)continue;
-      if(!src){const c=ldgArt(R);src=NESA?nesFlat(c):c;dx=X(R.x0);dy=Y(R.y0/16)}gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,[ci*16,0,16,src.height]);if(gard.forest)gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1)}}
+  for(const R of LDG.runs){let src=null,dx=0,dy=0;for(let x=Math.max(R.x0,i0-1);x<=Math.min(R.x1,i1+1);x++){const ci=x-R.x0,l=R.L[ci];if(!hit(l)||l+R.h<j0-1)continue;
+      if(!src){const c=ldgArt(R);src=NESA?nesFlat(c):c;dx=X(R.x0);dy=Y(R.y0/16)}gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,[ci*16,0,16,src.height]);if(gard.forest)gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
   for(const Q of LDG.ramps){if(!hit(Q.y)||Q.y+Q.h<j0-1||Q.x1<i0-1||Q.x0>i1+1)continue;const c=ldgRampArt(Q),s=NESA?nesFlat(c):c,dx=X(Q.x0),dy=Y(Q.y+1)-LDG_TOP*u;for(let x=Math.max(Q.x0,i0-1);x<=Math.min(Q.x1,i1+1);x++)gBlit(s,c.width,c.height,dx,dy,x+.5,Q.y+1+Q.h,0,0,false,.5,[(x-Q.x0)*16,0,16,c.height])}}
 piece('ledge',{kind:'terrain',label:'Ledge',studio:[],drawnBy:'ldgDrawRow (src/world/ledges.js), laid out by ldgGen from the forest recipe (gardenProps)'});
