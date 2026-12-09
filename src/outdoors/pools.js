@@ -46,10 +46,13 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
     for(let y=0;y<Pl.H0;y+=2){const off=Math.round(Math.sin(t*1.7+y*.31+Pl.ph)*(.35+w*.9)+Math.sin(t*.9+y*.11)*w*.6);g.drawImage(Pl.R,0,y,Pl.W0,2,off,y,Pl.W0,2)}
     for(const L of Pl.gl){const s=Math.sin(t*(L.lone?2.3:1.4)+L.ph);if(L.lone&&s<.55)continue;/* lone glints come and go */const len=Math.max(1,Math.round(L.L*(.6+.4*s)*(1+w*.3))),x=Math.round(L.x+Math.sin(t*1.1+L.ph+L.y*.2)*(1+w*1.5));
       g.fillStyle=L.b&&s>.2?'#6a74c0':L.lone?'#2c3678':'#424c98';g.fillRect(x,L.y,len,1)}
+    /* the near and side shores: a thin rippling line just inside the water, so the whole edge of the pond reads, not just the far bank (owner, Dec 9) */
+    {if(!Pl.rim){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0];Pl.rim=[];for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5||at(x,y-1)<=.5&&at(x,y-2)<=.5)continue;let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}const sd=at(x-1,y)<=.5||at(x+1,y)<=.5||at(x-2,y)<=.5||at(x+2,y)<=.5;if(dn===2||(!dn&&sd&&at(x,y-3)>.5))Pl.rim.push(x,y,dn?0:1);else if(dn===3&&(x&1))Pl.rim.push(x,y,2)}}
+      const R=Pl.rim;for(let i=0;i<R.length;i+=3){const x=R[i],y=R[i+1],k=R[i+2],s=Math.sin(x*.42+y*.9-t*(1.8+w)+Pl.ph)+Math.sin(x*.17-t*.7)*.5;if(k===2?s<.6:s<-.35)continue;g.fillStyle=k===2?'#2c3678':s>.75?'#5a64b0':'#424c98';g.fillRect(x+(k===1?Math.round(Math.sin(t*1.3+y*.4)*.6):0),y,1,1)}}
     // your flame in the water: standing at the edge (or wading in) its reflection hangs upside down below you, broken into wavering orange dashes
     if(state==='play'&&!STUDIO){const fx=(P.x+.3-Pl.x0)*16,fy=(P.y+.35-Pl.y0)*16;
       /* the flame's mirror image: straight below the torch's spot on the ground, as far below it as the flame stands above it (owner, Dec 9: it was centred on him) */
-      if(LX>-100&&P._pilot){const tu=Math.max(1,TS/16),gy=P.y+.3/* the hand is at his depth */,gx=P.x+(P._pilot[0]-X(P.x))/TS,hf=Math.max(4,(Y(gy)-P._pilot[1])/tu),rx=(gx-Pl.x0)*16,ry=(gy-Pl.y0)*16+hf;
+      if(LX>-100&&P._pilot){const tu=Math.max(1,TS/16),gy=P.y+.3/* the hand is at his depth */,gx=P.x+(P._pilot[0]-X(P.x))/TS,hf=Math.max(4,(Y(gy)-P._pilot[1])/tu),rx=(gx-Pl.x0)*16,ry=(gy-Pl.y0)*16+hf+9/* kept clear of the rings round his feet (owner, Dec 9) */;
         for(let i=0;i<7;i++){const y=Math.round(ry-1+i*2),wd=Math.max(1,Math.round((4.5-i*.45)*(.75+.25*Math.sin(t*9+i*1.7)))),x=Math.round(rx-wd/2+Math.sin(t*3.1+i*.9)*(.6+w*.8+i*.15));
           if(x+wd<0||y<0||x>=Pl.W0||y>=Pl.H0)continue;g.fillStyle=i<2?'#f0a050':i<4?'#d06a30':'#7a3418';for(let xx=Math.max(0,x);xx<Math.min(Pl.W0,x+wd);xx++)if(Pl.F[xx+y*Pl.W0]>.5)g.fillRect(xx,y,1,1)}}
       /* reeds standing in the water: small slow rings round each stem, so they read as in it, not on it (owner, Dec 9) */
