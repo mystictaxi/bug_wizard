@@ -231,7 +231,7 @@ function gBushArt(Bu){if(Bu.art)return Bu.art;const rn=gRng(Bu.sd),W0=Bu.w*16+10
 // tall weeds: a few long stalks standing out of the grass, seed heads and ragged leaves; one sprite per bend, like the grass
 let GWS=null;
 function gWeedSpr(){if(GWS)return GWS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
-  GWS=[];for(let v=0;v<5;v++){const rn=gRng(v*7919+31),n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++){const sx=Math.round((rn()-.5)*10);st.push({x:sx,dy:Math.round(rn()*4*(1-Math.abs(sx)/6)),h:15+rn()*10,l:(rn()-.5)*.4,c:rn(),head:v<3?(rn()<.7?1:2):0,lf:1+Math.floor(rn()*3)})}
+  GWS=[];for(let v=0;v<5;v++){const rn=gRng(v*7919+31),n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++){const sx=Math.round((rn()-.5)*10);st.push({x:sx,dy:Math.round(rn()*4*(1-Math.abs(sx)/6)),h:(15+rn()*10)*.62,l:(rn()-.5)*.4,c:rn(),head:v<3?(rn()<.7?1:2):0,lf:1+Math.floor(rn()*3)})}
     const row=[];for(let b=-4;b<=4;b++){const a=b/4*.9,c=document.createElement('canvas');c.width=40;c.height=30;const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),1,1)};
       for(const S of st){let x=20+S.x,y=29-S.dy;const L=Math.round(S.h);for(let s=0;s<L;s++){const f=s/L,ang=S.l*f+a*Math.pow(f,1.6)*(.8+S.c*.4);P(x,y,s<3?'#0a1410':f>.85?'#2a4434':'#1a2c26');
           if(s>3&&s<L-4&&s%Math.round(L/(S.lf+1))===0){const sd=(s>>2)%2?1:-1;P(x+sd,y,'#1e3a2e');P(x+sd*2,y+1,'#1e3a2e');P(x+sd*3,y+2,'#163026')}// a ragged leaf
@@ -249,11 +249,11 @@ function gPlantSpr(){if(GPS)return GPS;const tint=(c,col)=>{const d=document.cre
     const rn=gRng(v*104729+17),dim={fern:[40,20],reed:[30,48],fox:[26,42],thistle:[26,28],dock:[34,22],sprig:[16,10],umbel:[34,54],bell:[30,36],clover:[26,10],burdock:[56,34],butterbur:[56,40]}[kind],rsc=kind==='reed'&&v>=27?[.72,.48,1.32,.6][GPK.slice(27,v).filter(k=>k==='reed').length]||1:1/* reeds: young shoots to tall old stands (owner, Dec 9: more heights) */,w=dim[0],h=Math.round(dim[1]*(rsc>1?rsc:1)),ax=w>>1,ay=h-1-({burdock:12,dock:8,fox:3,umbel:3,bell:2,butterbur:3}[kind]||0);// room below the root for what lies toward you
     // the plant's parts, fixed per variant; the bend only leans them
     const parts=[];if(kind==='fern')for(let q=0;q<6+Math.floor(rn()*3);q++)parts.push({a:-1.35+q/(5.5)*2.7+(rn()-.5)*.2,l:9+rn()*6,dr:.5+rn()*.4});
-    else if(kind==='reed')for(let q=0;q<7+Math.floor(rn()*4);q++)parts.push(v<27?{x:Math.round((rn()-.5)*12),l:26+rn()*20,lean:(rn()-.5)*.25,head:q<2&&rn()<.8}:{x:Math.round((rn()-.5)*12),l:(26+rn()*20)*rsc*(.7+rn()*.3),lean:(rn()-.5)*.25,head:q<2&&rn()<(rsc<.6?.2:.8)});
-    else if(kind==='fox')for(let q=0;q<1+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:26+rn()*12,lean:(rn()-.5)*.15});
+    else if(kind==='reed')for(let q=0;q<7+Math.floor(rn()*4);q++)parts.push(v<27?{x:Math.round((rn()-.5)*12),l:(26+rn()*20)*.6,lean:(rn()-.5)*.25,head:q<2&&rn()<.8}:{x:Math.round((rn()-.5)*12),l:(26+rn()*20)*.6*rsc*(.7+rn()*.3),lean:(rn()-.5)*.25,head:q<2&&rn()<(rsc<.6?.2:.8)});
+    else if(kind==='fox')for(let q=0;q<1+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:(26+rn()*12)*.65,lean:(rn()-.5)*.15});
     else if(kind==='thistle')parts.push({x:0,l:16+rn()*7,lean:(rn()-.5)*.2});
     else if(kind==='dock')for(let q=0;q<5+Math.floor(rn()*2);q++)parts.push({a:q/5.5*6.283+rn()*.6,l:8+rn()*5,w:2.5+rn()*1});
-    else if(kind==='umbel')for(let q=0;q<1+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:30+rn()*16,lean:(rn()-.5)*.2,r:4+rn()*3});// cow parsley: a tall hollow stalk, a flat head of tiny pale flowers
+    else if(kind==='umbel')for(let q=0;q<1+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:(30+rn()*16)*.6,lean:(rn()-.5)*.2,r:4+rn()*3});// cow parsley: a tall hollow stalk, a flat head of tiny pale flowers
     else if(kind==='bell')for(let q=0;q<2+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*10),l:18+rn()*10,lean:(q%2?1:-1)*(.5+rn()*.4)});// harebell: thin stalks arching over, bells hanging off them
     else if(kind==='burdock')for(let q=0;q<6+Math.floor(rn()*3);q++)parts.push({a:q/6.5*6.283+rn()*.5,l:13+rn()*7,w:5+rn()*2.5});// burdock: big heart-shaped leaves fanning from the root
     else if(kind==='butterbur')for(let q=0;q<2+Math.floor(rn()*2);q++)parts.push({x:Math.round((q-.8)*14+(rn()-.5)*6),l:6+q*5+rn()*5,r:6+rn()*2.5,lean:(rn()-.5)*.4,tx:(rn()-.5)*.9,ty:-.2+rn()*.7,nt:rn()*6.283});// butterbur: round umbrella leaves on short stalks
