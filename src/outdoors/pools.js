@@ -9,9 +9,11 @@ function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;const wi=2+FLOORK.ind
     while(st.length){const q=st.pop();T.push(q);const x=q%W,y=(q/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(!seen[n]&&flOv[n]===wi){seen[n]=1;st.push(n)}}}
     let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const q of T){const x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
     G.pl.push(gPoolBake(T,x0-1,y0-1,x1+2,y1+2))}}
+// a pond's outline: distance from its middle over its radius in that direction (1 on the shore); an oval, a little wider than deep, wobbling softly
+function gPondD(Q,x,y){const dx=x-Q.x,dy=(y-Q.y)*1.15,a=Math.atan2(dy,dx),R=Q.r*(1+.12*Math.sin(2*a+Q.x*1.7)+.07*Math.sin(3*a+Q.y*2.3));return Math.hypot(dx,dy)/R}
 function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new Set(T),sd=T[0],isW=(x,y)=>set.has(x+y*W);
   // the shore: each water tile's centre pulls with a soft round weight; the line is where the pull reaches half
-  const fv=(wx,wy)=>{let s=0,n=0;const ix=Math.floor(wx),iy=Math.floor(wy);for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const d=Math.hypot(wx-(ix+a+.5),wy-(iy+b+.5))/2.4;if(d>=1)continue;const w=(1-d*d)*(1-d*d);n+=w;if(isW(ix+a,iy+b))s+=w}
+  const PQ=gard&&gard.pools?gard.pools.find(Q=>Q.x>=x0&&Q.x<=x1&&Q.y>=y0&&Q.y<=y1):null;/* a round pond: its own outline, a hair ragged at the pixel */const fv=PQ?(wx,wy)=>.5+(1-gPondD(PQ,wx,wy))*PQ.r*.22+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.05:(wx,wy)=>{let s=0,n=0;const ix=Math.floor(wx),iy=Math.floor(wy);for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const d=Math.hypot(wx-(ix+a+.5),wy-(iy+b+.5))/2.4;if(d>=1)continue;const w=(1-d*d)*(1-d*d);n+=w;if(isW(ix+a,iy+b))s+=w}
     return s/n+(gVN(wx*.9,wy*.9,sd)-.5)*.3+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.08};
   const F=new Float32Array(W0*H0);let cy0=1e9,cy1=-1e9;for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const v=fv(x0+(x+.5)/S,y0+(y+.5)/S);F[x+y*W0]=v;if(v>.5){cy0=Math.min(cy0,y);cy1=Math.max(cy1,y)}}
   const at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0];
