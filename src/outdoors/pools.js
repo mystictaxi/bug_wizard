@@ -53,8 +53,8 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
     if(state==='play'&&!STUDIO){const fx=(P.x+.3-Pl.x0)*16,fy=(P.y+.35-Pl.y0)*16;
       /* the flame's mirror image: straight below the torch's spot on the ground, as far below it as the flame stands above it (owner, Dec 9: it was centred on him) */
       if(LX>-100&&P._pilot){const tu=Math.max(1,TS/16),gy=P.y+.3/* the hand is at his depth */,gx=P.x+(P._pilot[0]-X(P.x))/TS,hf=Math.max(4,(Y(gy)-P._pilot[1])/tu),rx=(gx-Pl.x0)*16,ry=(gy-Pl.y0)*16+hf+9/* kept clear of the rings round his feet (owner, Dec 9) */;
-        for(let i=0;i<7;i++){const y=Math.round(ry-1+i*2),wd=Math.max(1,Math.round((4.5-i*.45)*(.75+.25*Math.sin(t*9+i*1.7)))),x=Math.round(rx-wd/2+Math.sin(t*3.1+i*.9)*(.6+w*.8+i*.15));
-          if(x+wd<0||y<0||x>=Pl.W0||y>=Pl.H0)continue;g.fillStyle=i<2?'#f0a050':i<4?'#d06a30':'#7a3418';for(let xx=Math.max(0,x);xx<Math.min(Pl.W0,x+wd);xx++)if(Pl.F[xx+y*Pl.W0]>.5)g.fillRect(xx,y,1,1)}}
+        for(let i=0;i<5;i++){/* five dashes, not seven (owner, Dec 9: too long) */const y=Math.round(ry-1+i*2),wd=Math.max(1,Math.round((4.5-i*.6)*(.75+.25*Math.sin(t*9+i*1.7)))),x=Math.round(rx-wd/2+Math.sin(t*3.1+i*.9)*(.6+w*.8+i*.15));
+          if(x+wd<0||y<0||x>=Pl.W0||y>=Pl.H0)continue;g.fillStyle=i<2?'#f0a050':i<3?'#d06a30':'#7a3418';for(let xx=Math.max(0,x);xx<Math.min(Pl.W0,x+wd);xx++)if(Pl.F[xx+y*Pl.W0]>.5)g.fillRect(xx,y,1,1)}}
       /* reeds standing in the water: small slow rings round each stem, so they read as in it, not on it (owner, Dec 9) */
       if(G.weed){g.fillStyle='#2c3678';const x0=Math.floor(Pl.x0),y0=Math.floor(Pl.y0);for(let j=y0;j<y0+Pl.H0/16+1;j++)for(let i=x0;i<x0+Pl.W0/16+1;i++){const k=i+j*W;if(k<0||k>=N||!G.wet[k]||!G.weed[k])continue;const cx=(i+.25+ghs(i,j,61)*.5-Pl.x0)*16,cy=(j+.55+ghs(i,j,62)*.4-Pl.y0)*16,ph=ghs(i,j,63)*9;
         for(let q=0;q<2;q++){const r=2.5+((t*1.6+ph+q*3.5)%7);if(r>8.5&&(Math.floor(t*12)+q)%2)continue;for(let a=0;a<6.283;a+=1/r){const qx=Math.round(cx+Math.cos(a)*r),qy=Math.round(cy+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}}}}
