@@ -49,12 +49,17 @@ function gDrawLeaves(j){if(NESA)return;const u=Math.max(1,Math.round(TS/16));
     const C1=`rgb(${Math.round(44*m+wm*120)},${Math.round(72*m+wm*50)},${Math.round(84*m)})`,C2=`rgb(${Math.round(20*m+wm*60)},${Math.round(38*m+wm*25)},${Math.round(48*m)})`,x=Math.round(X(L.x)/u)*u,y=Math.round((Y(L.y)-L.z*TS)/u)*u,fr=Math.floor(t*(3+L.sp*3)+L.ph*3)%4;
     const px=(a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,u,u)};
     if(fr===0){px(0,0,C1);px(1,0,C1);px(2,0,C2);px(1,1,C2)}else if(fr===1){px(1,0,C2);px(1,1,C1)}else if(fr===2){px(0,1,C2);px(1,1,C1);px(2,1,C1);px(1,0,C1)}else{px(0,0,C1);px(1,1,C1);px(2,1,C2)}}}
+// a skeleton in the forest (owner, Dec 9): the castle's bones (boneSprite) baked once to an art-px sprite, then lit like the rocks (propTone, rim)
+function gDrawSkel(S){if(!S.art){const px=boneSprite(S),C=[0,'#767b93','#a2a7bf','#2c2f42','rgba(4,4,12,.5)','#5c6079'],W0=40,H0=36,ox=20,oy=20,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
+    for(const[x,y,k]of px){g.fillStyle=C[k];g.fillRect(ox+(S.fx>0?x:-x-1),oy+y,1,1)}S.art={c,W0,H0,ox,oy}}
+  const A=S.art,u=Math.max(1,Math.round(TS/16)),dx=Math.round(X(S.x))-A.ox*u,dy=Math.round(Y(S.y))-A.oy*u;gTarget(S.x-1,S.x+1,S.y-1,S.y+.5,0);/* lower than you: no see-through */
+  const d=Math.hypot(S.x-P.x,S.y-P.y),sa=ctx.globalAlpha;ctx.imageSmoothingEnabled=false;ctx.globalAlpha=d<4?1:Math.max(.3,1-(d-4)/6);ctx.drawImage(A.c,dx,dy,A.W0*u,A.H0*u);ctx.globalAlpha=sa/* the castle's bone colours as they are (lit by prop shading or the rim they drown: a pixel thin), pale in the torchlight, fading out past it */}
 // the depth pass, row by row: props whose foot is on this row, then this row's grass over their feet
 function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;ctx.save();ctx.imageSmoothingEnabled=false;if(LDG)ldgDrawRow(j,i0,i1,j0);
   for(const R of G.rocks)if(R.y+R.d-1===j&&vx(R.x,R.x+R.w))gDrawRock(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);for(const Lg of G.logs||[])if(Lg.y===j&&vx(Lg.x,Lg.x+Lg.w))gDrawLog(Lg);for(const I of G.ivy||[])if(I.y===j&&vx(I.x-8,I.x+9))gDrawIvy(I);
   for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);for(const D of G.deer||[])if(Math.floor(D.y)===j&&vx(D.x-2,D.x+2))gDrawDeer(D);
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&Math.floor(b.y)===j&&vx(b.x-2,b.x+2)){gTarget(b.x-.9,b.x+.9,b.y-.9,b.y+.5);draw.beetlesFn(1,b)}
-  for(const T of G.edgeT||[])if(T.y+1===j&&vx(T.x-7,T.x+8))gDrawTree(T);for(const T of G.trees)if(vx(T.x-7,T.x+8)){if(T.y+1===j||(j===j0&&T.y+1<j&&T.y+6>j))gDrawTree(T);const A=gTreeArt(T);for(const S of A.sl)if(T.y+S.r===j||(j===j0&&T.y+S.r<j&&T.y+S.r>j-3))gDrawTree(T,S)}// roots run out south over several rows: each row's slice goes down just before that row's grass
+  for(const S of G.skel||[])if(Math.floor(S.y)===j&&vx(S.x-1,S.x+1))gDrawSkel(S);for(const T of G.edgeT||[])if(T.y+1===j&&vx(T.x-7,T.x+8))gDrawTree(T);for(const T of G.trees)if(vx(T.x-7,T.x+8)){if(T.y+1===j||(j===j0&&T.y+1<j&&T.y+6>j))gDrawTree(T);const A=gTreeArt(T);for(const S of A.sl)if(T.y+S.r===j||(j===j0&&T.y+S.r<j&&T.y+S.r>j-3))gDrawTree(T,S)}// roots run out south over several rows: each row's slice goes down just before that row's grass
   if(wallMain)ctx=wallMain;gDrawGrass(j,i0,i1);if(wallMain)ctx=wallMain;gDrawLeaves(j);if(wallMain)ctx=wallMain;gDrawMist(j,i0,i1);ctx.restore();ctx=sv}
 // mist: each bank is a few soft lobes that roll and swell with the wind (faster in a gust), moonlit pale blue, warmed where a flame lights it
 function gDrawMist(j,i0,i1,dr){const G=gard;if(!G.mist)return;for(const M of G.mist){if(!M.dr!==!dr||(!dr&&Math.floor(M.y)!==j)||M.x+M.w<i0-2||M.x-M.w>i1+2)continue;
