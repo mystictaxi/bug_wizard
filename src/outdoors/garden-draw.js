@@ -50,11 +50,10 @@ function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));if(NESA){gDrawLeav
     const px=(a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,u,u)};
     if(fr===0){px(0,0,C1);px(1,0,C1);px(2,0,C2);px(1,1,C2)}else if(fr===1){px(1,0,C2);px(1,1,C1)}else if(fr===2){px(0,1,C2);px(1,1,C1);px(2,1,C1);px(1,0,C1)}else{px(0,0,C1);px(1,1,C1);px(2,1,C2)}}}
 /* nes: leaves on the wind (owner, Dec 9): they drop out of the unseen crowns here and there and ride the gusts the way the grass leans (windAt, the same
-   field gBend bends the grass with). Two sprites only, flipping as it tumbles; it lands, lies flat a few seconds and fades out in a dither: face on (a 4-px blade) and turned over; the grass's palette, a step
-   lighter in the flame's reach, dim blue in the moonlight */
+   field gBend bends the grass with). Two sprites only, flipping as it tumbles; it lands, lies flat a few seconds and fades out in a dither: face on (a 4-px blade) and turned over; the border canopy's dull greens (owner, Dec 9) */
 const NLEAF=[[[1,0,1],[2,0,1],[3,0,0],[0,1,0],[1,1,1],[2,1,0]],[[0,0,1],[1,0,0],[1,1,1],[2,1,1],[3,1,0]]];/* face on: a 4-px blade with its dark underside; turned over: thin, edge on */
 function gDrawLeavesN(j,u){for(const L of gard.leaves){if(Math.floor(L.y)!==j)continue;const gr=L.z<=0,fd=gr?Math.min(1,L.life/1.6):1;/* landed: lies flat, then fades out in an ordered dither over its last 1.6 s */const i=Math.floor(L.x);if(i<0||i>=W)continue;
-  const lv=nesLv(L.x,L.y,i+j*W),C=lv>=3?['#3a5e83','#186d88']:['#183165','#3a5e83'],S=NLEAF[gr?0:Math.floor(t*(2.5+L.sp*2.5)+L.ph*3)&1];
+  const lv=nesLv(L.x,L.y,i+j*W),C=['#1c4124','#336b37'],S=NLEAF[gr?0:Math.floor(t*(2.5+L.sp*2.5)+L.ph*3)&1];
   const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr,x=ox+Math.round((X(L.x)-ox)/u)*u,y=oy+Math.round((Y(L.y)-L.z*TS-oy)/u)*u;/* on the ground's art-pixel grid, so the screen filter never drops a pixel */for(const[a,b,c]of S){if(fd<1&&BAY4[(((x/u+a)&3)+((y/u+b)&3)*4)&15]>=fd*16)continue;ctx.fillStyle=C[c];ctx.fillRect(x+a*u,y+b*u,u,u)}}}
 const BAY4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 // a skeleton in the forest (owner, Dec 9): the castle's bones (boneSprite) baked once to an art-px sprite, then lit like the rocks (propTone, rim)
