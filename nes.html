@@ -7803,9 +7803,12 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd)+(T.lo?'l'+T.lo:'')+(T.dt?'d':
         for(const Sc of S.sc){const du=(u-Sc.u)/Sc.w,t=(hgt-Sc.h1)/(Sc.h2-Sc.h1);if(t<0||t>1)continue;const e=Math.abs(du)/Math.sin(t*Math.PI);
           if(e<.8){k=3;v=Math.max(0,Lx*nx+Lz*nz*.9)*.6+.3-(((u*rE*.9)%2+2)%2<.6?.15:0)}else if(e<1.15)v=-1}/* bark torn away: pale grained wood inside a dark rolled lip */
         for(const Kn of S.kn){const d=Math.hypot((u-Kn.u)*rE,(hgt-Kn.h)*1.2)/Kn.s;if(d<.7)v=-1;else if(d<1.25)v+=hgt<Kn.h?.22:-.2}
+        if(kind==='snag'&&!T.lo){const tp=S.top(u);if(hgt>tp-4){k=3;v=Math.max(v,.35)+(hgt>tp-1.5?.1:0)}/* splintered: pale torn wood at the break */
+          const cu=Math.sin(hgt*.23+ph)*.12+(hgt%7<3.5?.05:-.05);if(hgt>Hs-34&&hgt<tp-1&&Math.abs(u-.15-cu)<.07)v=Math.min(v,.02)/* a crack down from the break, zigzagging */}
         put(px,y,fy+S.zd,v,k,!dead&&k===1&&nz>.35&&nx<.1&&Math.sin(hgt*.21+u*4+ph)>.82&&hgt>12)}}}
-  // a snag's broken top: the cut seen from above at real depth (round), rings round a rotten black hollow
-  if(kind==='snag'){const rs=mainR(Hs),ccx=cx+mainC(Hs),cy=ay-Hs;for(let dy=-rs;dy<=rs;dy+=.5)for(let dx=-rs;dx<=rs;dx+=.5){const d=Math.hypot(dx,dy)/rs;if(d>1)continue;
+  // a snag's broken top: NO cut disc, NO hollow (owner, Dec 9: "I don't want holes in the tops of trees"): the jagged splintered silhouette alone,
+  // pale torn wood along it, and a crack running down the trunk from the break (in the trunk loop above)
+  if(0){const rs=mainR(Hs),ccx=cx+mainC(Hs),cy=ay-Hs;for(let dy=-rs;dy<=rs;dy+=.5)for(let dx=-rs;dx<=rs;dx+=.5){const d=Math.hypot(dx,dy)/rs;if(d>1)continue;
     const v=d<.42?-1:.58-((d*4.5)%1<.28?.2:0)-(1-d)*.08+(dx<0&&dy<0?.06:0);put(ccx+dx,cy+dy,ay+dy,v,3,0)}}
   // limbs: bare, from the top third only (snags: a stub or two, lower), reaching up and out, tapering, forking once
   const limb=(x,h,zd,a,len,w0,fk)=>{const steps=Math.ceil(len*2),fi=fk?Math.floor(steps*(.4+rn()*.25)):-1,fa=a+(rn()<.5?-1:1)*(.45+rn()*.35);
@@ -7813,7 +7816,7 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd)+(T.lo?'l'+T.lo:'')+(T.dt?'d':
       for(let oy=-w;oy<=w;oy+=.5)for(let ox=-w;ox<=w;ox+=.5){const d2=(ox*ox+oy*oy)/(w*w);if(d2>1)continue;const nz=Math.sqrt(1-d2),v=Math.max(0,Lx*ox/w+Lz*nz*.9-.35*oy/w)*.9+.08+(dead?.06:0);put(cx+x+ox,ay-h+oy,ay+zd+nz*w,v,1,0)}
       if(i===fi)limb(x,h,zd,fa,len*(1-t)*.75,w*.8,false);x+=Math.sin(a)*.5;h+=Math.cos(a)*.5;a*=.993}};
   if(kind==='dtop'){/* a few bare limbs high up, reaching out and up; one or two snapped short */const n=3+Math.floor(rn()*2);let s=rn()<.5?-1:1;for(let i=0;i<n;i++,s=-s){const h=Ht*(.5+.4*(i+rn()*.5)/n),sn=rn()<.35;limb(mainC(h)+s*mainR(h)*.4,h,(rn()-.5)*r0,s*(.45+rn()*.5),sn?4+rn()*4:16+rn()*14,Math.min(3.5,1.2+mainR(h)*.3),!sn)}}
-  else if(dead){for(let i=0,n=1+Math.floor(rn()*2);i<n;i++){const h=26+rn()*(Hs-36),s=i%2?-1:1;limb(mainC(h)+s*mainR(h)*.5,h,(rn()-.5)*r0,s*(.9+rn()*.4),4+rn()*5,2.2+rn()*1.2,false)}}
+  else if(dead){for(let i=0,n=T.dt?2:1+Math.floor(rn()*2);i<n;i++){const h=T.dt?Hs*(.55+.3*i)-rn()*8:26+rn()*(Hs-36),s=i%2?-1:1,lg=T.dt&&i===0;limb(mainC(h)+s*mainR(h)*.5,h,(rn()-.5)*r0,s*(lg?.6+rn()*.4:.9+rn()*.4),lg?12+rn()*8:4+rn()*5,2.2+rn()*1.2,lg)}}/* broken dead trees (T.dt): one real limb, forking, and a snapped stub */
   else for(const S of stems.slice(kind==='fork'?1:0)){const n=kind==='fork'?2:r0<11?2:3+Math.floor(rn()*2);let s=S.d||(rn()<.5?-1:1);
     for(let i=0;i<n;i++,s=-s){const h=Math.max(S.h0+16,ay*(.42+.36*(i+rn()*.6)/n)),rw=s<0?S.rl(h):S.rr(h);limb(S.c(h)+s*rw*.3,h,(rn()-.5)*rw*1.4,s*(.5+rn()*.45),22+rn()*18,Math.min(4.5,1.5+rw*.3),true)}}
   // buttress roots: tapering ridges running out over the ground, the front ones toward you, each lit on its top and the moon's side
