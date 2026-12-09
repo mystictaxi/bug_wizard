@@ -7634,7 +7634,7 @@ function stridHurt(S,d,fl){if(S.dead)return;if(S.big&&fl&&S.st===2)return;/* mid
 // knocked off) and up only by a ramp (the trail's slope, or root steps). Small bugs climb the faces, slowly, nose up, scrabbling; rams and the bigger beasts can't.
 // LDG: E elevation (tiles), F face row (1 under the lip .. h, 0 none), FH the face's height, RP ramp (1 the trail's slope, 2 root steps), runs (face art), ramps.
 let LDG=null;
-const LDG_PUSH=.4;/* seconds of pushing into a lip before you go over it */
+const LDG_PUSH=.4,LDG_LEAN=[.3,.5];/* seconds of pushing into a lip before you go over it */
 const LDG_HURT=5;/* only the tall cliff hurts: it takes all your armour (owner, Dec 9: a test) */
 function ldgGen(G,rx,ry,rw,rh,rn,mark){
   const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[];
@@ -7684,12 +7684,19 @@ function ldgPlayer(a,b,dt){if(!LDG)return;
   if(P.drop){const D=P.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);P.x=D.x0+D.dx*s;P.y=D.y0+(D.y1-D.y0)*s*s;P.vx=P.vy=0;
     if(s>=1){P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:'#55536a',s:rnd(.06,.12)});/* a puff of dust */
       shake=Math.max(shake,.1+.08*D.h);if(D.h>=LDG_HURT){P.armor=0;P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
-  if(a===b||P.fly||P.grabbed||ldgOk(a,b)!==2){if(a===b)P.lipT=Math.max(0,(P.lipT||0)-dt*3);return}
-  /* the lip holds you: walk into it and you stop at the edge; keep pushing (LDG_PUSH s) to go over, so nobody falls off by accident (owner, Dec 9).
-     A knock (stagger) still throws you straight off. Pebbles trickle over the lip while you lean on it. */
-  if(!(P.stagger>0)&&(P.lipT=(P.lipT||0)+dt)<LDG_PUSH){const ox=P.x-P.vx*dt,oy=P.y-P.vy*dt;
+  if(P.fly||P.grabbed)return;
+  /* the lip holds you: walk at it and you stop with your feet on its edge (a probe LDG_LEAN ahead of you, half a tile toward a face below, the
+     body's half-width sideways); keep pushing (LDG_PUSH s) to go over, so nobody falls off by accident (owner, Dec 9). A knock (stagger) still
+     throws you straight off. Pebbles trickle over the lip while you lean on it. */
+  const knock=P.stagger>0,peb=(dx,dy)=>{if(Math.random()<dt*9)parts.push({x:P.x+dx*.4+rnd(-.25,.25),y:P.y+(dy>0?.5:.2),vx:rnd(-.3,.3),vy:rnd(.6,1.4),life:rnd(.3,.5),c:'#55536a',s:rnd(.04,.08)})};
+  if(a===b||ldgOk(a,b)!==2){if(knock)return;const sx=Math.sign(P.vx),sy=Math.sign(P.vy),cx=Math.floor(P.x),cy=Math.floor(P.y);let held=0;
+    const qx=sx?Math.floor(P.x+sx*LDG_LEAN[0])+cy*W:b,qy=sy?cx+Math.floor(P.y+sy*LDG_LEAN[1])*W:b;
+    const ex=qx!==b&&ldgOk(b,qx)===2,ey=qy!==b&&ldgOk(b,qy)===2;
+    if(ex||ey){P.lipT=(P.lipT||0)+dt;if(P.lipT<LDG_PUSH){if(ex){P.x-=P.vx*dt;P.vx=0}if(ey){P.y-=P.vy*dt;P.vy=0}peb(ex?sx:0,ey?sy:0)}held=1}
+    if(!held)P.lipT=Math.max(0,(P.lipT||0)-dt*3);return}
+  if(!knock&&(P.lipT=(P.lipT||0)+dt)<LDG_PUSH){const ox=P.x-P.vx*dt,oy=P.y-P.vy*dt;
     if(Math.floor(ox)+Math.floor(P.y)*W===a){P.x=ox;P.vx=0}else if(Math.floor(P.x)+Math.floor(oy)*W===a){P.y=oy;P.vy=0}else{P.x=ox;P.y=oy;P.vx=P.vy=0}
-    if(Math.random()<dt*9)parts.push({x:P.x+((b%W)-(a%W))*.4+rnd(-.25,.25),y:P.y+(b>=a+W-1?.5:.2),vx:rnd(-.3,.3),vy:rnd(.6,1.4),life:rnd(.3,.5),c:'#55536a',s:rnd(.04,.08)});return}
+    peb((b%W)-(a%W),b>=a+W-1?1:0);return}
   P.lipT=0;
   let k=b;while(LDG.F[k]&&!LDG.RP[k])k+=W;const h=LDG.F[b]?LDG.FH[b]:LDG.E[a]-LDG.E[b],T=.2+.11*h;
   P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1:LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
