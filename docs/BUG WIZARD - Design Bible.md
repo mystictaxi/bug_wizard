@@ -342,7 +342,7 @@ Seventeen bug types are in the game. The sprite sheet lives on the Poison World 
 | Daddy long legs | Big | Body chest-high; legs span \~3.5 m | Lives in webs, spits webs that freeze you; 14 life (Dec 6: half what it was) |
 | Skull beetle | Big | Waist-high, \~1.3 m long | Telegraphs a line, then strikes along it |
 | Bombardier | Big | Waist-high, \~1 m long | Sprays a cone of toxic fumes |
-| Big water strider | Big | Body \~90 cm long with a long stabbing beak, legs spanning \~2 m, two pixels thick | One for every 3 small striders (the swamp: 7 small, 2 big; a bigger pond gets more of both). Hunts you while you wade within \~6 tiles: rows in, stops and rears with its forelegs up while a pink lane on the water shows its line, then lunges and stabs for 1 and backs off. 6 hp; flame and sword hurt it (flashes pink), it splats when it dies |
+| Big water strider | Big | Body \~90 cm long with a long stabbing beak, legs spanning \~2 m, two pixels thick | One for every 3 small striders (the swamp: 7 small, 2 big; a bigger pond gets more of both). Hunts you while you wade within \~6 tiles: rows in, stops and rears with its forelegs up while a pink lane on the water shows its line, then lunges and stabs for 1 and backs off. 24 hp, with a health bar half a normal enemy's once it's hurt. A good dodger: as your blade or flame reaches it, it darts off sideways and takes nothing (about a third of a second before it can dodge again). It can't dodge mid-lunge or for a moment after it stabs you: hit it then. Flame and sword hurt it (flashes pink); it splats when it dies. The big ones are placed first, so the swamp always has them |
 
 ### Enemy readability
 

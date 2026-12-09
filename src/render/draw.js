@@ -639,6 +639,7 @@ let wd=0;if(gard&&gard.wet&&!P.fly){/* how deep he stands: the share of water ro
   drawPicks();// upgrades and top-ups glow and sit in front of everything (owner, Dec 6)
   // foe health bars are read-outs, not part of the body: drawn after the walls so a wall never hides them
   if(draw.fbars){const bw=TS*1.2;for(const[x,y,k]of draw.fbars){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);ctx.fillStyle='#ff5a4a';ctx.fillRect(x-bw/2,y,bw*k,5)}draw.fbars.length=0}
+  if(gard&&gard.striders&&!window.NOBAR)for(const S of gard.striders)if(S.big&&!S.dead&&S.hp<S.max){/* the big strider's bar: half a normal enemy's, once it's hurt (owner, Dec 9) */const bw=TS*.6,x=X(S.x),y=Y(S.y)-TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);ctx.fillStyle='#ff5a4a';ctx.fillRect(x-bw/2,y,bw*Math.max(0,S.hp/S.max),5)}
   ctx.restore();
   {const ex0=X(0)+shx,ex1=X(W)+shx;ctx.fillStyle='#000';if(ex0>0)ctx.fillRect(0,0,ex0,VH);if(ex1<VW)ctx.fillRect(ex1,0,VW-ex1,VH)}
   if(flashA>0){ctx.fillStyle=`rgba(255,245,225,${flashA})`;ctx.fillRect(0,0,VW,VH)}

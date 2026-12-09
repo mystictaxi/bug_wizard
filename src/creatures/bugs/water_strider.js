@@ -6,12 +6,12 @@
 // Bug rules (design bible, Look & sound): solid black body, bright green eye pixels, a little torch rim on the edge facing the flame.
 piece('water_strider',{kind:'bug',bug:'strider',label:'Water strider',studio:['strider'],drawnBy:'striders (src/creatures/bugs/water_strider.js), from gDrawPools'});
 function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.round((x-Pl.x0)*16),py=Math.round((y-Pl.y0)*16);if(px<0||py<0||px>=S0||py>=Pl.H0||F[px+py*S0]<=.66)return false;return!solid[Math.floor(x)+Math.floor(y)*W]};
-  if(G.stF!==draw.fn){G.stF=draw.fn;const dt=Math.min(.05,Math.max(0,t-(G.stT??t)));G.stT=t;const wd=state==='play'&&G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W];
-    for(const S of G.striders){if(S.dead)continue;const dp=Math.hypot(S.x-P.x,S.y-P.y);S.T-=dt;S.ph+=dt;S.cd-=dt;S.fl=(S.fl||0)-dt;if(!S.big&&wd&&dp<2.6&&S.T>.12&&S.ph>.35)S.T=0;/* you wade close: it bolts */
+  G.stPl=Pl;if(G.stF!==draw.fn){G.stF=draw.fn;const dt=Math.min(.05,Math.max(0,t-(G.stT??t)));G.stT=t;const wd=state==='play'&&G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W];
+    for(const S of G.striders){if(S.dead)continue;const dp=Math.hypot(S.x-P.x,S.y-P.y);S.T-=dt;S.ph+=dt;S.cd-=dt;S.dc=(S.dc||0)-dt;S.ex=(S.ex||0)-dt;S.fl=(S.fl||0)-dt;if(!S.big&&wd&&dp<2.6&&S.T>.12&&S.ph>.35)S.T=0;/* you wade close: it bolts */
       if(S.big){/* the big one hunts you while you wade: it rows in, stops and rears (a pink lane on the water shows its line), then shoots at you and stabs with its beak, then backs off (owner, Dec 9) */
         const hn=wd&&dp<6.5&&!(P.hp<=0);if(!hn&&S.st)S.st=0;
         if(S.st===1){S.vx*=.8;S.vy*=.8;S.h=Math.atan2(P.y-S.y,P.x-S.x);S.lh=S.h;if(S.T<=0){S.st=2;S.T=.5;S.ph=0;S.vx=Math.cos(S.h)*8;S.vy=Math.sin(S.h)*8;S.rg=S.rg||[];for(const sg of[-1,1])S.rg.push({x:S.x-Math.sin(S.h)*sg*.5,y:S.y+Math.cos(S.h)*sg*.5,b:t})}}
-        else if(S.st===2){if(dp<.8&&S.cd<=0){hurtPlayer(1);S.cd=1.6;sfx('splat');S.st=3;S.T=0}if(S.T<=0||Math.hypot(S.vx,S.vy)<1){S.st=3;S.T=0}}
+        else if(S.st===2){if(dp<.8&&S.cd<=0){hurtPlayer(1);S.cd=1.6;S.ex=.7;/* winded after its stab: open to a hit */sfx('splat');S.st=3;S.T=0}if(S.T<=0||Math.hypot(S.vx,S.vy)<1){S.st=3;S.T=0}}
         else if(S.st===3){if(S.T<=0){S.st=4;S.T=.7+Math.random()*.4;const h=Math.atan2(S.y-P.y,S.x-P.x)+(Math.random()-.5)*1.2;S.h=h;S.vx=Math.cos(h)*3.5;S.vy=Math.sin(h)*3.5;S.ph=0}}
         else if(S.st===4){if(S.T<=0)S.st=0}
         else if(hn&&S.T<=0){if(dp<3.2&&S.cd<=0){S.st=1;S.T=.55;S.vx*=.3;S.vy*=.3}else{const want=Math.atan2(P.y-S.y,P.x-S.x),room=h=>{let d=0;while(d<3&&ok(S.x+Math.cos(h)*(d+.25),S.y+Math.sin(h)*(d+.25)))d+=.25;return d};let h=want,bs=-1e9;for(let i=0;i<12;i++){const hh=want+(i/12-.5)*3+(Math.random()-.5)*.3,rm=room(hh),sc=Math.min(rm,Math.min(dp,2.5))*1.4+Math.cos(hh-want)*2-(rm<.6?6:0);if(sc>bs){bs=sc;h=hh}}const v=3.5+Math.random()*1.5;S.h=h;S.vx=Math.cos(h)*v;S.vy=Math.sin(h)*v;S.T=.35+Math.random()*.3;S.ph=0;S.rg=S.rg||[];for(const sg of[-1,1])S.rg.push({x:S.x-Math.sin(h)*sg*.5,y:S.y+Math.cos(h)*sg*.5,b:t})}}}
@@ -44,4 +44,10 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
     // a little torch rim on the side facing your flame, close in
     if(LX>-100){const d=Math.hypot(LX-S.x,LY-S.y);if(d<5.5&&lightLv(S.x,S.y)>.05){const a=Math.atan2(LY-S.y,LX-S.x)-S.h,v=Math.sin(a)>0?1:-1,c=d<3?'#f0a050':'#d06a30';for(const u of[-1.6,-.8,0]){const[x,y]=L(u,v*(u>-1.2?.7:.3));px(x,y,c)}/* on the body's own edge pixels */}}}}
 // the big strider takes flame and the sword (update.js); it bursts on the water when it dies
-function stridHurt(S,d){if(S.dead)return;S.hp-=d;S.fl=.1;if(S.hp<=0){S.dead=1;splatter(S.x,S.y,1.2,null);sfx('splat');sfx('squeal')}}
+/* big striders are good at dodging (owner, Dec 9): as your blade or flame reaches one, it darts off sideways and takes nothing, then needs a moment
+// before it can dodge again (S.dc). It can't dodge mid-lunge or for a moment right after it stabs you (S.ex): those are the times to hit it */
+function stridDodge(S){if(!S.big||S.dc>0||S.ex>0||S.st===2)return false;const Pl=gard.stPl;if(!Pl)return false;
+  const ok=(x,y)=>{const px=Math.round((x-Pl.x0)*16),py=Math.round((y-Pl.y0)*16);if(px<0||py<0||px>=Pl.W0||py>=Pl.H0||Pl.F[px+py*Pl.W0]<=.66)return false;return!solid[Math.floor(x)+Math.floor(y)*W]};
+  const a=Math.atan2(S.y-P.y,S.x-P.x);let best=null;for(const da of[1.4,-1.4,.8,-.8,0,2.2,-2.2]){const h=a+(Math.random()<.5?da:-da),x=S.x+Math.cos(h)*.9,y=S.y+Math.sin(h)*.9;if(ok(x,y)&&ok(S.x+Math.cos(h)*.45,S.y+Math.sin(h)*.45)){best=h;S.x=x;S.y=y;break}}if(best==null)return false;
+  S.h=best;S.vx=Math.cos(best)*7;S.vy=Math.sin(best)*7;S.ph=0;if(S.st===1){S.T=Math.max(S.T,.25)}else{S.st=4;S.T=.35}/* dodging while it rears, it keeps its aim and still lunges */S.dc=.3+Math.random()*.15;S.rg=S.rg||[];for(const sg of[-1,1])S.rg.push({x:S.x-Math.sin(best)*sg*.5,y:S.y+Math.cos(best)*sg*.5,b:t});return true}
+function stridHurt(S,d){if(S.dead||stridDodge(S))return;S.hp-=d;S.fl=.1;if(S.hp<=0){S.dead=1;splatter(S.x,S.y,1.2,null);sfx('splat');sfx('squeal')}}
