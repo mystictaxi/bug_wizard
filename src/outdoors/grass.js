@@ -89,7 +89,7 @@ function gBeardBB(A){if(A.bbb!==undefined)return A.bbb;const M=24;let x0=1e9,y0=
   for(const h of A.hm||[]){x0=Math.min(x0,h.x-M);x1=Math.max(x1,h.x+2+M);y0=Math.min(y0,h.y-1);y1=Math.max(y1,h.y+h.L+1)}
   if(x1<0)return A.bbb=null;x0=Math.max(0,Math.floor(x0))&~3;y0=Math.max(0,Math.floor(y0))&~3;x1=Math.min(A.W0,(Math.ceil(x1)+4)&~3);y1=Math.min(A.H0,(Math.ceil(y1)+4)&~3);return A.bbb=x1>x0&&y1>y0?[x0,y0,x1-x0,y1-y0]:null}
 function gDrawTree(T,S){const A=gTreeArt(T),u=Math.max(1,Math.round(TS/16)),wx=T.x+.5,wy=T.y+.5,dx=X(wx)-A.ax*u,dy=Y(wy)-A.ay*u;
-  if(A.simple){gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2,[T.x-1.4,T.x+2.4]);
+  if(A.simple){gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+1/* its foot: stand on its roots in front of the trunk and you are in front of it (owner, Dec 9) */,[T.x-1.4,T.x+2.4]);
     gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gMoonDraw(gMoonRim(A.c,{y0:A.ay-86,y1:A.ay-12,f:10}),dx,dy,u,wx-A.ax/16,wy-A.ay/16,wy);return}/* the forest's simple tree: one lit pass (src/outdoors/props/forest_tree.js) */
   if(S){const bb=gBB(S.c);if(!bb)return;gTarget(T.x-5,T.x+6,T.y+S.r-2,T.y+S.r+1,1);gProp(S.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,S.rc,bb);gTreeFlame(T,A,dx,dy,u,S.lm);return}
   gTarget(T.x-5,T.x+6,wy-A.tH/16,T.y+2,[T.x-1.4,T.x+2.4]);gProp(A.c,A.W0,A.H0,dx,dy,wx,T.y+1.6,A.tH/16,false,1.5,A.rcF,true,A.rc,gBB(A.c));gTreeFlame(T,A,dx,dy,u);gDrawBeards(T,A,dx,dy,wx)}
