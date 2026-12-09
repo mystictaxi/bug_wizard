@@ -1,26 +1,27 @@
 // LEDGES (the forest): raised ground in terraces. A ledge runs the width of the forest on a broad curve; the ground north of it stands 1 or 2 tiles
 // higher, and its south face (rough rock, roots hanging from the turf lip, moss) fills the tile rows below the lip: a face h tiles high covers h rows
-// (the 3/4 view: east, west and north faces don't show). You go down by walking off the lip (a hop to the foot; LDG_HURT tiles or more hurts, also when
+// (the 3/4 view: east, west and north faces don't show). You go down by walking off the lip (a hop to the foot; off the tall cliff (LDG_HURT) your armour is gone, also when
 // knocked off) and up only by a ramp (the trail's slope, or root steps). Small bugs climb the faces, slowly, nose up, scrabbling; rams and the bigger beasts can't.
 // LDG: E elevation (tiles), F face row (1 under the lip .. h, 0 none), FH the face's height, RP ramp (1 the trail's slope, 2 root steps), runs (face art), ramps.
 let LDG=null;
-const LDG_HURT=2;
+const LDG_HURT=5;/* only the tall cliff hurts: it takes all your armour (owner, Dec 9: a test) */
 function ldgGen(G,rx,ry,rw,rh,rn,mark){
   const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[];
-  for(const D of[{yb:ry+rh*.8,h:1},{yb:ry+rh*.18,h:2}]/* spread apart to hold the swamp between them (owner, Dec 9) */){const ph=rn()*6.283,L=[];/* jagged: round the broad curve the lip jogs a row up or down every few tiles */let jg=0,nx=0;for(let x=rx;x<rx+rw;x++){const c=D.yb+Math.sin(x*.06+ph)*2.6+Math.sin(x*.15+ph*1.7)*.9;if(x>=nx){jg=clamp(jg+(rn()<.5?-1:1)-(jg>1?1:jg<-1?-1:0),-2,2);nx=x+2+Math.floor(rn()*3)}L.push(Math.round(c+jg))}
-    const lip=x=>L[x-rx];
+  const DS=[{yb:ry+rh*.8,h:1},{yb:ry+rh*.22,h:2},/* the tall cliff (owner, Dec 9: "one 5 tile tall cliff on the right side"): the north-east corner stands 5 more on the upper terrace; its west end climbs diagonally to the north edge, so every step of it has a face */{h:5,xa:Math.round(rx+rw*.58)}];
+  for(const D of DS/* the two terraces spread apart to hold the swamp between them (owner, Dec 9) */){const ph=rn()*6.283,L=[],X0=D.xa??rx,NW=rx+rw-X0;/* jagged: round the broad curve the lip jogs a row up or down every few tiles */let jg=0,nx=0;if(D.xa!=null){const U=DS[1];for(let x=X0;x<rx+rw;x++)L.push(Math.min(ry+(x-X0),U.lip(x)-D.h-3/* a ledge of the upper terrace before its own face */))}else for(let x=rx;x<rx+rw;x++){const c=D.yb+Math.sin(x*.06+ph)*2.6+Math.sin(x*.15+ph*1.7)*.9;if(x>=nx){jg=clamp(jg+(rn()<.5?-1:1)-(jg>1?1:jg<-1?-1:0),-2,2);nx=x+2+Math.floor(rn()*3)}L.push(Math.round(c+jg))}
+    const lip=D.lip=x=>L[x-X0];
     // where the trail crosses: a ramp its width and a tile either side, the curve held to one lip row under it
-    const tx=[];for(let x=rx;x<rx+rw;x++)for(let y=lip(x)-1;y<=lip(x)+D.h+1;y++)if(G.path[x+y*W]){tx.push(x);break}
-    let ta=-1,tb=-1,tc=rx+rw/2;if(tx.length){ta=Math.max(rx+1,Math.min(...tx)-1);tb=Math.min(rx+rw-2,Math.max(...tx)+1);while(tb-ta<3){if(ta>rx+1)ta--;else if(tb<rx+rw-2)tb++;else break}/* every way up four tiles wide in the tiles, so it reads at least three clear once the cliff's taper and rubble close in (owner, Dec 9) */const l=lip(Math.round((ta+tb)/2));for(let x=ta;x<=tb;x++)L[x-rx]=l;tc=(ta+tb)/2}
-    for(let x=rx;x<rx+rw;x++){const l=lip(x);for(let y=ry;y<=l;y++)E[x+y*W]+=D.h;for(let r=1;r<=D.h;r++){const k=x+(l+r)*W;F[k]=r;FH[k]=D.h}}
+    const tx=[];for(let x=X0;x<rx+rw;x++)for(let y=lip(x)-1;y<=lip(x)+D.h+1;y++)if(G.path[x+y*W]){tx.push(x);break}
+    let ta=-1,tb=-1,tc=X0+NW/2;if(tx.length){ta=Math.max(X0+1,Math.min(...tx)-1);tb=Math.min(rx+rw-2,Math.max(...tx)+1);while(tb-ta<3){if(ta>rx+1)ta--;else if(tb<rx+rw-2)tb++;else break}/* every way up four tiles wide in the tiles, so it reads at least three clear once the cliff's taper and rubble close in (owner, Dec 9) */const l=lip(Math.round((ta+tb)/2));for(let x=ta;x<=tb;x++)L[x-X0]=l;tc=(ta+tb)/2}
+    for(let x=X0;x<rx+rw;x++){const l=lip(x);for(let y=ry;y<=l;y++)E[x+y*W]+=D.h;for(let r=1;r<=D.h;r++){const k=x+(l+r)*W;F[k]=r;FH[k]=D.h}}
     const addRamp=(a,b,kind)=>{for(let x=a;x<=b;x++)for(let r=1;r<=D.h;r++)RP[x+(lip(x)+r)*W]=kind;ramps.push({x0:a,x1:b,h:D.h,kind,y:lip(a),sd:(rn()*1e9)>>>0})};
     if(ta>=0)addRamp(ta,tb,1);
     // root steps somewhere well off the trail
-    for(let tr=0;tr<60;tr++){const x=rx+5+Math.floor(rn()*(rw-11));if(Math.abs(x+1-tc)<14||lip(x)!==lip(x+1)||lip(x)!==lip(x+2)||lip(x)!==lip(x+3))continue;addRamp(x,x+3,2);break}/* four tiles, three clear to the eye (owner, Dec 9) */
+    {let ok=0;for(let tr=0;tr<60;tr++){const x=X0+5+Math.floor(rn()*(NW-11));if((D.xa==null&&Math.abs(x+1-tc)<14)||lip(x)!==lip(x+1)||lip(x)!==lip(x+2)||lip(x)!==lip(x+3))continue;addRamp(x,x+3,2);ok=1;break}if(!ok&&D.xa!=null){/* the tall cliff always has its way up: a flat stretch in its middle */const x=X0+Math.floor(NW/2),l=Math.max(lip(x),lip(x+1),lip(x+2),lip(x+3));for(let i=0;i<4;i++){const xi=x+i,o=lip(xi);for(let y=o+1;y<=l;y++)E[xi+y*W]+=D.h;for(let y=o+1;y<=o+D.h;y++){F[xi+y*W]=0;FH[xi+y*W]=0}L[xi-X0]=l;for(let q=1;q<=D.h;q++){F[xi+(l+q)*W]=q;FH[xi+(l+q)*W]=D.h}}addRamp(x,x+3,2)}}/* four tiles, three clear to the eye (owner, Dec 9) */
     // the face: one piece the width of the forest, its columns stepping with the lip; none where a ramp is
-    {const rp=new Uint8Array(rw);for(let x=rx;x<rx+rw;x++)rp[x-rx]=RP[x+(lip(x)+1)*W]?1:0;runs.push({x0:rx,x1:rx+rw-1,L:L.slice(),h:D.h,rp,sd:(rn()*1e9)>>>0})}
+    {const rp=new Uint8Array(NW);for(let x=X0;x<rx+rw;x++)rp[x-X0]=RP[x+(lip(x)+1)*W]?1:0;runs.push({x0:X0,x1:rx+rw-1,L:L.slice(),h:D.h,rp,sd:(rn()*1e9)>>>0})}
     // nothing else straddles an edge: no tree, pond, stone or log on the lip, the face or its foot; no tall grass on the rock
-    for(let x=rx;x<rx+rw;x++){mark(x,lip(x)-1,1,D.h+3,0);for(let r=1;r<=D.h;r++){const k=x+(lip(x)+r)*W;G.grass[k]=0}}}
+    for(let x=X0;x<rx+rw;x++){mark(x,lip(x)-1,1,D.h+3,0);for(let r=1;r<=D.h;r++){const k=x+(lip(x)+r)*W;G.grass[k]=0}}}
   LDG={E,F,FH,RP,runs,ramps}}
 // after the weeds: nothing tall on a face or at its foot (short turf three rows out), so the grass in front doesn't bury the rock
 function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F,rn=Math.random;for(let k=0;k<N;k++)if(F[k]){G.weed[k]=0;G.grass[k]=0}
@@ -40,7 +41,7 @@ function ldgOk(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(RP[a]||RP[b])return F[b]&
 function ldgPlayer(a,b,dt){if(!LDG)return;
   if(P.drop){const D=P.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);P.x=D.x0+D.dx*s;P.y=D.y0+(D.y1-D.y0)*s*s;P.vx=P.vy=0;
     if(s>=1){P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:'#55536a',s:rnd(.06,.12)});/* a puff of dust */
-      shake=Math.max(shake,.1+.08*D.h);if(D.h>=LDG_HURT){hurtPlayer(1);P.stagger=Math.max(P.stagger||0,.35)}}return}
+      shake=Math.max(shake,.1+.08*D.h);if(D.h>=LDG_HURT){P.armor=0;P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
   if(a===b||P.fly||P.grabbed||ldgOk(a,b)!==2)return;
   let k=b;while(LDG.F[k]&&!LDG.RP[k])k+=W;const h=LDG.F[b]?LDG.FH[b]:LDG.E[a]-LDG.E[b],T=.2+.11*h;
   P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1:LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
