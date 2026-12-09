@@ -7165,14 +7165,15 @@ function gBB(c){if(c._bb!==undefined)return c._bb;const W0=c.width,H0=c.height,d
 // o.y0..o.y1 (art px) is where it may go, dithered in and out over o.f px at each end (a tree: its solid trunk only, not the faded top, not the roots)
 function gMoonRim(c,o){const key='_mr'+(o.top?1:0);if(c[key])return c[key];const W0=c.width,H0=c.height,d=c.getContext('2d').getImageData(0,0,W0,H0).data,y0=o.y0??0,y1=o.y1??H0,f=o.f||0,
   m=document.createElement('canvas');m.width=W0;m.height=H0;const id=new ImageData(W0,H0),D=id.data,op=(x,y)=>x>=0&&y>=0&&x<W0&&y<H0&&d[(x+y*W0)*4+3]>160;
-  for(let y=Math.max(1,y0);y<Math.min(H0,y1);y++)for(let x=0;x<W0;x++){if(!op(x,y))continue;const side=!op(x-1,y)||!op(x+1,y),top=o.top&&!op(x,y-1);if(!side&&!top)continue;
-    if(f){const k=Math.min((y-y0)/f,(y1-y)/f);if(k<1&&k*16<=BAY[(x&3)+(y&3)*4])continue}const q=(x+y*W0)*4;D[q]=96;D[q+1]=124;D[q+2]=214;D[q+3]=255}
-  m.getContext('2d').putImageData(id,0,0);const pts=[];for(let x=0;x<W0;x++)for(let y=0;y<H0;y++)if(D[(x+y*W0)*4+3])pts.push(x,y);m._pts=Int16Array.from(pts);return c[key]=m}
+  for(let y=Math.max(1,y0);y<Math.min(H0,y1);y++)for(let x=0;x<W0;x++){if(!op(x,y))continue;const sL=!op(x-1,y),sR=!op(x+1,y),side=sL||sR,top=o.top&&!op(x,y-1);if(!side&&!top)continue;
+    if(f){const k=Math.min((y-y0)/f,(y1-y)/f);if(k<1&&k*16<=BAY[(x&3)+(y&3)*4])continue}const q=(x+y*W0)*4;D[q]=96;D[q+1]=124;D[q+2]=214;D[q+3]=top?253:sL&&!sR?254:sR&&!sL?252:255}/* alpha marks which side the rim faces: 254 left, 252 right, 253 top */
+  m.getContext('2d').putImageData(id,0,0);const pts=[],sd=[];for(let x=0;x<W0;x++)for(let y=0;y<H0;y++){const a=D[(x+y*W0)*4+3];if(a){pts.push(x,y);sd.push(a===254?-1:a===252?1:0)}}m._pts=Int16Array.from(pts);m._sd=Int8Array.from(sd);return c[key]=m}
 // drawn only where the torch (or a flame) lights the ground below it, breaking up in a world-fixed dither as the light dies, black beyond (owner, Dec 9).
 // (ox,oy): the world point of the sprite's art pixel (0,0); fy: the floor row its light is read on (its foot)
 function gMoonDraw(m,dx,dy,u,ox,oy,fy){if(UNLIT)return;const L=m._pts,n=L.length;if(!n)return;const x0=ox+L[0]/16,x1=ox+L[n-2]/16;if(Math.max(lightLv(x0,fy),lightLv((x0+x1)/2,fy),lightLv(x1,fy))<.01)return;/* out of every light: black */
-  const gx0=Math.floor(ox*16),gy0=Math.floor(oy*16),X0=Math.round(dx),Y0=Math.round(dy);ctx.fillStyle='rgb(96,124,214)';let cx=-1,th=0;
-  for(let i=0;i<n;i+=2){const x=L[i],y=L[i+1];if(x!==cx){cx=x;th=lightLv(ox+(x+.5)/16,fy)*1.7}if(th<=0)continue;if(th*16<=BAY[((gx0+x)&3)+((gy0+y)&3)*4]+.5)continue;ctx.fillRect(X0+x*u,Y0+y*u,u,u)}}
+  const gx0=Math.floor(ox*16),gy0=Math.floor(oy*16),ts=ctx.getTransform(),sx=ts.a||1,sy=ts.d||1,X0=(Math.round(dx*sx+ts.e)-ts.e)/sx,Y0=(Math.round(dy*sy+ts.f)-ts.f)/sy;/* on whole canvas pixels, where the sprite's own pixels land: the canvas is lower-res than the page, and a rim square on a fraction of one blurs over two (owner, Dec 9: "2 pixels thick") */ctx.fillStyle='rgb(96,124,214)';let cx=-1,th=0;
+  const SD=m._sd,rl=NESA?.55:.06;/* the torch's own rim (rimLight) lies a pixel inside on the side facing it: no moon rim there too, or the edge reads two pixels thick (owner, Dec 9) */let tf=0;
+  for(let i=0;i<n;i+=2){const x=L[i],y=L[i+1];if(x!==cx){cx=x;const lv=lightLv(ox+(x+.5)/16,fy);th=lv*1.7;tf=lv>=rl&&LX>-100?(LX<ox+(x+.5)/16?-1:1):0}if(th<=0)continue;if(tf&&SD&&SD[i>>1]===tf)continue;if(th*16<=BAY[((gx0+x)&3)+((gy0+y)&3)*4]+.5)continue;ctx.fillRect(X0+x*u,Y0+y*u,u,u)}}
 function bbJoin(a,b){if(!a)return b;if(!b)return a;const x0=Math.min(a[0],b[0]),y0=Math.min(a[1],b[1]);return[x0,y0,Math.max(a[0]+a[2],b[0]+b[2])-x0,Math.max(a[1]+a[3],b[1]+b[3])-y0]}
 function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold,noWarm,bb){// an art-px sprite at u px per art px, lit like every prop: propTone at its foot and at its top
   /* bb [x,y,w,h]: only that part of the sprite (the rest is empty): the same picture, a fraction of the pixels */
