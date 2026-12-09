@@ -19,6 +19,8 @@ function buildTerr(){TERR=null;if(!L1M||BOSSM||CYM)return;const zs=nests.filter(
   for(let h=0;h<q.length;h++){const k=q[h];for(const dk of[1,-1,W,-W]){const j=k+dk;if(j<0||j>=N||TERR[j]>=0)continue;const v=solid[j];if(v===1||v===6||v===12||v===9)continue;TERR[j]=TERR[k];TERRD[j]=TERRD[k]+1;q.push(j)}}
   for(const f of foes)if(!f.nest&&f.home)f.terr=terrN(f.home.x,f.home.y)}
 /* no bug is ever born in a pond (owner, Dec 9) */
+/* a tile of laid stone (a stone floor, a raised level): footsteps ring like stone there, not grass */
+function stoneStep(k){if(lvl[k]||stair[k])return true;const f=flOv&&flOv[k]>=2?FLOORK[flOv[k]-2]:null;return!!f&&!WILDG.has(f)}
 function wetTile(tx,ty){const k=Math.floor(tx)+Math.floor(ty)*W;return!!(typeof gard!=='undefined'&&gard&&gard.wet&&gard.wet[k])||!!(flOv&&flOv[k]===2+FLOORK.indexOf('water'))}
 const terrN=(x,y)=>{if(!TERR)return null;const i=TERR[Math.floor(x)+Math.floor(y)*W];return i>=0?nests[i]:null};
 const terrLive=(x,y)=>{if(!TERR)return true;const n=terrN(x,y);return!!n&&n.state!=='dead'};
