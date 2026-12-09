@@ -63,8 +63,8 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
       // wading: rings spread from your feet, quicker while you move; ovals, flattened (owner, Dec 9: perfect circles looked wrong on the water)
       {/* each ring is dropped where your feet were and spreads from there at its own pace: moving or stopping never restarts them (owner, Dec 9) */
         if(G.wrF!==draw.fn){G.wrF=draw.fn;const R=G.wr||(G.wr=[]),k0=Math.floor(P.x)+Math.floor(P.y)*W,mv=Math.min(1,Math.hypot(P.vx||0,P.vy||0)),dt=Math.min(.1,t-(G.wrT??t));G.wrT=t;
-          if(G.wet&&G.wet[k0]){G.wrC=(G.wrC||0)+dt*(.9+mv*1.6);if(G.wrC>=1||!R.length){G.wrC=G.wrC>=1?G.wrC-1:0;R.push({x:P.x,y:P.y+.2,b:t})}}for(let q=R.length-1;q>=0;q--)if((t-R[q].b)*4.2>18)R.splice(q,1)}
-        for(const Q of G.wr||[]){const r=2+(t-Q.b)*4.2,px=Math.round((Q.x-Pl.x0)*16),py=Math.round((Q.y-Pl.y0)*16);if(px+r<0||py+r<0||px-r>Pl.W0||py-r>Pl.H0)continue;const fd=1-Math.max(0,r-5)/15,sd=Math.round(Q.b*997)%97;g.fillStyle=fd>.6?'#424c98':fd>.3?'#2c3678':'#1e2860';
+          if(G.wet&&G.wet[k0]){G.wrC=(G.wrC||0)+dt*(1.2+mv*2);if(G.wrC>=1||!R.length){G.wrC=G.wrC>=1?G.wrC-1:0;R.push({x:P.x,y:P.y+.2,b:t})}}for(let q=R.length-1;q>=0;q--)if((t-R[q].b)*7>18)R.splice(q,1)}
+        for(const Q of G.wr||[]){const r=2+(t-Q.b)*7,px=Math.round((Q.x-Pl.x0)*16),py=Math.round((Q.y-Pl.y0)*16);if(px+r<0||py+r<0||px-r>Pl.W0||py-r>Pl.H0)continue;const fd=1-Math.max(0,r-5)/15,sd=Math.round(Q.b*997)%97;g.fillStyle=fd>.6?'#424c98':fd>.3?'#2c3678':'#1e2860';
           for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;/* fading slowly as it spreads, dot by dot */const qx=Math.round(px+Math.cos(a)*r),qy=Math.round(py+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}/* only on the water */}}}
     g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,0,0);g.globalCompositeOperation='source-over';
     ctx.drawImage(Pl.sc,X0,Y0,Pl.W0*u,Pl.H0*u)}
