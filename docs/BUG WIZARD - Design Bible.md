@@ -347,7 +347,7 @@ Seventeen bug types are in the game. The sprite sheet lives on the Poison World 
 ### Enemy readability
 
 - **Health bars:** a normal enemy (rhino beetle, centipede, spider, bombardier) shows no bar until it has taken damage. Queens and bosses always show theirs.
-- **Charge warning (rhino beetle):** a red lane over every tile of the charge, solid along the run. It thins out in an ordered dither across the last tile it will reach, so you can read where the charge stops, and its long edges dither out too.
+- **Charge warning (rhino beetle):** a pink dotted line on the ground, like the big strider's lane: 2x2-pixel dashes from its horn to the last tile the charge will reach, thinning to single pixels where it stops, drawn over the grass so it always reads. No dotted square on its next step (Dec 9).
 - **Bugs in grass:** an enemy in tall grass is drawn in depth like the player, never pasted on top of the grass. The grass on and just in front of it lies down and leans away, and tall plants bend aside, so its back shows.
 - **Courtyard lineup:** only bugs that read outdoors: moths in the air and roaming rhino beetles (up to 2 near you). Small crawlers stay indoors; they vanish in the grass.
 

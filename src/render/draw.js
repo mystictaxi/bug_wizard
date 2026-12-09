@@ -110,9 +110,6 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
   if(salt.life>0){const r=salt.r*Math.min(1,salt.life/2.5);ctx.save();ctx.globalAlpha=Math.min(1,salt.life/2);ctx.fillStyle='rgba(243,239,230,.06)';ctx.beginPath();ctx.arc(X(salt.x),Y(salt.y),r*TS,0,6.283);ctx.fill();ctx.setLineDash([4,5]);ctx.strokeStyle='#f3efe6';ctx.lineWidth=3;ctx.stroke();ctx.restore()}
   if(bait){const bx=X(bait.x),by=Y(bait.y),pr=(t*2)%1;ctx.strokeStyle=`rgba(255,207,90,${.5*(1-pr)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,TS*(.4+pr*2.5),0,6.283);ctx.stroke();ctx.fillStyle='#c9a14a';ctx.fillRect(bx-TS*.16,by-TS*.26,TS*.32,TS*.5);ctx.fillStyle='#ffe08a';ctx.fillRect(bx-TS*.16,by-TS*.06,TS*.32,TS*.1)}
   // telegraphs
-  for(const b of beetles){if(!vis(b.x,b.y,12))continue;
-    if(b.state==='aim'){const q=Math.min(1,1-b.aimT/AIM_T),f=Math.max(0,Math.cos(6.283*3*q*q));chargeBand(b,b.dx,b.dy,.12+.4*f*f)}
-    else if(b.state==='walk'){const p=plan(b);if(p.aim){chargeBand(b,p.dx,p.dy,.1)}else if(!window.NOBAR&&(p.tx!==b.tx||p.ty!==b.ty)){ctx.strokeStyle='rgba(127,162,255,.55)';ctx.setLineDash([3,3]);ctx.lineWidth=2;ctx.strokeRect(X(p.tx)+3,Y(p.ty)+3,TS-6,TS-6);ctx.setLineDash([])}}}
   for(const c of cents){if(c.region){ctx.fillStyle=`rgba(255,60,40,${.14+Math.sin(t*8)*.07})`;for(const[i,j]of c.region)ctx.fillRect(X(i),Y(j),TS,TS)}
     const h=c.segs[0];if(!vis(h.x,h.y,3)||c.gulp||!SEEN(h.x,h.y,h))continue;ctx.strokeStyle=c.trapped?'rgba(255,80,60,.8)':'rgba(230,110,80,.35)';ctx.setLineDash([4,5]);ctx.lineWidth=c.trapped?4:2;ctx.beginPath();ctx.moveTo(X(h.x+Math.cos(c.heading)*1.2),Y(h.y+Math.sin(c.heading)*1.2));ctx.lineTo(X(h.x+Math.cos(c.heading)*3.6),Y(h.y+Math.sin(c.heading)*3.6));ctx.stroke();ctx.setLineDash([])}
   for(const m of mites)if(m.kind==='ram'&&m.rs==='wind'&&!m.dead){const L=Math.min(RAM_LEN,(()=>{let d=.5;for(;d<=RAM_LEN;d+=.5)if(isSolid(Math.floor(m.x+m.ux*d),Math.floor(m.y+m.uy*d)))break;return d-.5})()),a=.18+.22*(1-m.rT/RAM_WIND);ctx.strokeStyle=`rgba(255,90,110,${a.toFixed(2)})`;ctx.lineWidth=TS*.5;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(X(m.x+m.ux*.4),Y(m.y+m.uy*.4));ctx.lineTo(X(m.x+m.ux*L),Y(m.y+m.uy*L));ctx.stroke()}
@@ -638,6 +635,8 @@ let wd=0;if(gard&&gard.wet&&!P.fly){/* how deep he stands: the share of water ro
   drawFireOverWalls(i0,i1,j0,j1);
   drawPicks();// upgrades and top-ups glow and sit in front of everything (owner, Dec 6)
   // foe health bars are read-outs, not part of the body: drawn after the walls so a wall never hides them
+  for(const b of beetles){if(!vis(b.x,b.y,12))continue;/* the rhino's charge line, over the grass so it always reads (owner, Dec 9); no dotted square on its next step */
+    if(b.state==='aim')chargeBand(b,b.dx,b.dy,1);else if(b.state==='walk'){const p=plan(b);if(p.aim)chargeBand(b,p.dx,p.dy,1)}}
   if(draw.fbars){const bw=TS*1.2;for(const[x,y,k]of draw.fbars){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);ctx.fillStyle='#ff5a4a';ctx.fillRect(x-bw/2,y,bw*k,5)}draw.fbars.length=0}
   if(gard&&gard.striders&&!window.NOBAR)for(const S of gard.striders)if(S.big&&!S.dead&&S.hp<S.max){/* the big strider's bar: half a normal enemy's, once it's hurt (owner, Dec 9) */const bw=TS*.6,x=X(S.x),y=Y(S.y)-TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);ctx.fillStyle='#ff5a4a';ctx.fillRect(x-bw/2,y,bw*Math.max(0,S.hp/S.max),5)}
   ctx.restore();
