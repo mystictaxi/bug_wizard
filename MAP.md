@@ -212,7 +212,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/nes-flat-art.js` | 84 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock |
 | `outdoors/garden-draw.js` | 99 | IVC, gIvyArt, gDrawIvy, gDrawBush, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, drawGardenRow, gDrawMist, nesTex, drawGardenFloor, gardenOcc, gardenDrips |
 | `outdoors/pools.js` | 57 | gPoolsInit, gPoolBake, gDrawPools |
-| `world/ledges.js` | 99 | LDG, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgPlayer, ldgMite, LDG_TOP, ldgPix, ldgArt, ldgRampArt, ldgDrawRow |
+| `world/ledges.js` | 104 | LDG, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgPlayer, ldgMite, LDG_TOP, ldgPix, ldgArt, ldgRampArt, ldgDrawRow |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 73 | GTREE_S, gTreeSimple |
 | `outdoors/deer.js` | 58 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gardenTick |
