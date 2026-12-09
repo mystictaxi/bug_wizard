@@ -3129,7 +3129,7 @@ function chargeBand(b,dx,dy,a){const L=lane(b,dx,dy);if(!L.length)return;const[i
   const rx=X(x0)+m,ry=Y(y0)+m,rw=w*TS-2*m,rh=h*TS-2*m,hz=Math.abs(dx)>=Math.abs(dy),ln=hz?rw:rh,wd=hz?rh:rw,f0=(n-1)/n,ew=wd*.32;ctx.fillStyle=`rgba(255,90,74,${Math.min(1,a*1.25).toFixed(3)})`;
   const gx0=Math.floor(rx/u),gy0=Math.floor(ry/u),gx1=Math.ceil((rx+rw)/u),gy1=Math.ceil((ry+rh)/u);
   for(let gy=gy0;gy<gy1;gy++)for(let gx=gx0;gx<gx1;gx++){const px=gx*u+u/2-rx,py=gy*u+u/2-ry;let al=hz?px:py,ac=hz?py:px;if((hz?dx:dy)<0)al=ln-al;const tt=al/ln,fa=tt<f0?1:Math.max(0,1-(tt-f0)*n),fe=Math.min(1,Math.min(ac,wd-ac)/ew),d=fa*fe;if(d<=0)continue;if(BAY[(((gx%4)+4)%4)+(((gy%4)+4)%4)*4]+.5>=d*16)continue;ctx.fillRect(gx*u,gy*u,u,u)}}
-function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&L.length<chargeN(b)){L.push([x,y]);x+=dx;y+=dy}return L}
+function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&(!LDG||ldgOk(x-dx+(y-dy)*W,x+y*W)>0)/* a charge stops at the foot of a ledge (src/world/ledges.js) */&&L.length<chargeN(b)){L.push([x,y]);x+=dx;y+=dy}return L}
 
 // ---------- centipede ----------
 let barC=[],recruitT=0;const ZONE_HUSH=60,ZONE_WAVES=5,BREW=3.5,WAKE_R=3.4,key=(x,y)=>x+y*128,SEGR=.95,SPACE=1.5,CENT_START=12,ZONE_R=7;
@@ -3186,7 +3186,7 @@ function recoil(c){if(BC(c))return;if(c.recoil<=0)txt(c.segs[0].x,c.segs[0].y-1.
 function onBeat(){pulse=1;
   for(const b of beetles)if(!b.mini)beetleStep(b)}
 function beetleStep(b){{
-    if(b.state==='walk'){const p=plan(b);if(p.aim){b.state='aim';b.dx=p.dx;b.dy=p.dy;b.aimT=b.mini?MINI_AIM:AIM_T;b.face=Math.atan2(p.dy,p.dx)}else if(!onCent(p.tx,p.ty)){if(p.tx!==b.tx||p.ty!==b.ty)b.face=Math.atan2(p.ty-b.ty,p.tx-b.tx);b.tx=p.tx;b.ty=p.ty}}
+    if(b.state==='walk'){const p=plan(b);if(p.aim){b.state='aim';b.dx=p.dx;b.dy=p.dy;b.aimT=b.mini?MINI_AIM:AIM_T;b.face=Math.atan2(p.dy,p.dx)}else if(!onCent(p.tx,p.ty)&&(!LDG||ldgOk(b.tx+b.ty*W,p.tx+p.ty*W)>0)/* beetles can't climb a ledge */){if(p.tx!==b.tx||p.ty!==b.ty)b.face=Math.atan2(p.ty-b.ty,p.tx-b.tx);b.tx=p.tx;b.ty=p.ty}}
     else if(b.state==='stun'){b.cnt--;if(b.cnt<=0){b.state='walk';b.tx=tileX(b.x);b.ty=tileY(b.y)}}}}
 
 // ---------- the cart (#cart): your supplies ride in a handcart you push. Bank loot, buy upgrades, build bombs, refill at it ----------
@@ -6663,7 +6663,7 @@ function gardenLayout(rooms){gard=null;const r=rooms.find(q=>q.wing==='court'||q
   for(let k=W;k<N-W;k++)if(G.path[k]===1){const e=!G.path[k-1]||!G.path[k+1]||!G.path[k-W]||!G.path[k+W];if(rn()<(e?.18:.035))G.path[k]=2}
   for(let k=0;k<N;k++){if(G.path[k]===1){flOv[k]=FI(FO?'dirt':'path');if(rn()<.22)G.grass[k]=3}else if(G.path[k]===2)G.path[k]=0}// 3: a sprig in the joints
   // grass everywhere else: tall, with short patches and short by the path edges (trodden)
-  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(lvl[k]&&!solid[k])flOv[k]=FI('flag');if((solid[k]&&!(apBar&&apBar[k]))||G.path[k]||lvl[k])continue;const n=.5+.5*Math.sin(x*.31+y*.17)*Math.sin(x*.11-y*.23+1.7);let np=false;for(const d of[1,-1,W,-W])if(G.path[k+d])np=true;G.grass[k]=np||n<.2?1:2}}
+  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(lvl[k]&&!solid[k])flOv[k]=FI('flag');if((solid[k]&&!(apBar&&apBar[k]))||G.path[k]||lvl[k])continue;const n=.5+.5*Math.sin(x*.31+y*.17)*Math.sin(x*.11-y*.23+1.7);let np=false;for(const d of[1,-1,W,-W])if(G.path[k+d])np=true;G.grass[k]=np||n<.2?1:2;if(FO)G.grass[k]=np?1:gVN(x*.17,y*.17,77)>.6?2:gVN(x*.4,y*.4,78)>.45?1:0/* the forest: tall grass in clumps, short turf in patches, bare between (owner, Dec 9: it was noisy) */}}
 // ---- statues, trees, boulders; then the moon's shadows
 function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.cx,cy=G.cy,rn=Math.random,occ=new Uint8Array(N);
   const mark=(x,y,w,h,m)=>{for(let b=-m;b<h+m;b++)for(let a=-m;a<w+m;a++){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<W&&yy<H)occ[xx+yy*W]=1}};
@@ -6678,9 +6678,9 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       ok=(x,y)=>!occ[x+y*W]&&!G.path[x+y*W]&&!G.path[x+(y+1)*W],
       // never two trees on one tile row within sight of each other, nor side by side (owner, Dec 9): rows of trunks read as colonnades
       // and never overlapping (owner, Dec 9): what you see of each (its art's visible box, in tiles round its foot) keeps clear of every other's
-      pick=(x,y)=>{let s=TS0[Math.floor(rn()*TS0.length)];/* snags are small and would win every gap: at most one tree in eight */if(TS0.indexOf(s)%8===3&&G.trees.filter(t=>t.v%8===3).length*8>=G.trees.length)s=TS0[(TS0.indexOf(s)+1)%16];return{x,y,R:20+(s%7),sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1}},
+      pick=(x,y)=>{let s=TS0[Math.floor(rn()*TS0.length)];/* no snags: their broken, hollow tops looked wrong in the view (owner, Dec 9) */if(TS0.indexOf(s)%8===3)s=TS0[(TS0.indexOf(s)+1)%16];return{x,y,R:20+(s%7),sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1}},
       vbox=t=>{if(!t._vb){const A=gTreeSimple(t),b=A.vb,wx=t.x+.5,wy=t.y+.5;t._vb=[wx+(b[0]-A.ax)/16,wy+(b[1]-A.ay)/16,wx+(b[2]-A.ax)/16,wy+(b[3]-A.ay)/16];delete t.art}return t._vb},
-      clash=c=>{const a=vbox(c);/* nor over a pond, its reeds or its muddy rim (owner, Dec 9) */if(G.pools.some(Q=>a[0]<Q.x+Q.r+2.2&&Q.x-Q.r-2.2<a[2]&&a[1]<Q.y+Q.r+2&&Q.y-Q.r-2.4<a[3]))return true;return G.trees.some(t=>{const dx=Math.abs(t.x-c.x),dy=Math.abs(t.y-c.y),b=vbox(t);return(dy===0&&dx<20)||(dy<2&&dx<8)||(a[0]<b[2]+.3&&b[0]<a[2]+.3&&a[1]<b[3]+.3&&b[1]<a[3]+.3)})};
+      clash=c=>{const a=vbox(c);/* nor in front of a ledge's face (owner, Dec 9: trees hid the rock) */if(LDG&&ldgHits(a[0],a[1],a[2],a[3]))return true;/* nor over a pond, its reeds or its muddy rim (owner, Dec 9) */if(G.pools.some(Q=>a[0]<Q.x+Q.r+2.2&&Q.x-Q.r-2.2<a[2]&&a[1]<Q.y+Q.r+2&&Q.y-Q.r-2.4<a[3]))return true;return G.trees.some(t=>{const dx=Math.abs(t.x-c.x),dy=Math.abs(t.y-c.y),b=vbox(t);return(dy===0&&dx<20)||(dy<2&&dx<8)||(a[0]<b[2]+.3&&b[0]<a[2]+.3&&a[1]<b[3]+.3&&b[1]<a[3]+.3)})};
     ldgGen(G,rx,ry,rw,rh,rn,mark);/* the ledges before anything else: nothing straddles an edge (src/world/ledges.js) */
     // ponds first, so the trees keep clear of them: two or three, big enough to read as little ponds (5-8 tiles across), off the trail
     G.pools=[];for(let q=0,tr=0,nq=2+(rn()<.5?1:0);q<nq&&tr<900;tr++){const r=2.6+rn()*1.4,R=Math.ceil(r+2),x=rx+R+2+rn()*(rw-2*R-4),y=ry+R+3+rn()*(rh-2*R-6),ix=Math.floor(x),iy=Math.floor(y);
@@ -7320,7 +7320,7 @@ function gDrawMist(j,i0,i1,dr){const G=gard;if(!G.mist)return;for(const M of G.m
 // on the ground, under the overlay: the moon's shadows (soft, baked once), contact shadows at every foot, leaves that have settled
 // NES ground: black earth with a few low patches of speckle (short dashes, violet), and flat flagstones: one tone a stone, a lit top-left lip, black joints
 function nesTex(kind,x,y,o,eRB,eTL,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c);
-  if(kind==='turf'){const cx=x>>4,cy=y>>4;let v=[2,2,4];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X0=cx+dx,Y0=cy+dy;if(h(X0,Y0,5)>.42)continue;const px=X0*16+4+h(X0,Y0,6)*8,py=Y0*16+4+h(X0,Y0,7)*8,rx=4+h(X0,Y0,8)*5,ry=1.6+h(X0,Y0,9)*1.6,ex=(x-px)/rx,ey=(y-py)/ry,d=ex*ex+ey*ey;
+  if(kind==='turf'){const cx=x>>4,cy=y>>4;let v=[2,2,4];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X0=cx+dx,Y0=cy+dy;if(h(X0,Y0,5)>(FOM?.12:.42))continue;/* the forest: few, or the tile's repeat shows as a grid of dashes (owner, Dec 9: noisy) */const px=X0*16+4+h(X0,Y0,6)*8,py=Y0*16+4+h(X0,Y0,7)*8,rx=4+h(X0,Y0,8)*5,ry=1.6+h(X0,Y0,9)*1.6,ex=(x-px)/rx,ey=(y-py)/ry,d=ex*ex+ey*ey;
     if(d<1&&ey<.3&&h(X0,Y0,10)<.6)v=ey<-.55||(ey<-.2&&h(x,y,12)<.4)?[100,46,140]:((x+y)&1)?[70,30,108]:[50,20,82]}return v}
   if(eRB)return[2,2,6];const t=(o*7)%3,b=t===0?[46,22,62]:t===1?[38,18,52]:[54,26,72];if(eTL)return[b[0]+20,b[1]+10,b[2]+26];if(o%9===4&&((x+y)%5===0))return[b[0]-16,b[1]-8,b[2]-20];return b}/* the shrine's dusky purple */
 function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;if(NESA&&!G.gnC){G.gnC=G.shC=document.createElement('canvas');G.gnC.width=G.gnC.height=1}/* no soft ground variation or moon shadows */
@@ -7395,9 +7395,9 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
     // your flame in the water: standing at the edge (or wading in) its reflection hangs upside down below you, broken into wavering orange dashes
     if(state==='play'&&!STUDIO){const fx=(P.x+.3-Pl.x0)*16,fy=(P.y+.35-Pl.y0)*16;if(fx>-8&&fx<Pl.W0+8&&fy>-30&&fy<Pl.H0){for(let i=0;i<7;i++){const y=Math.round(fy+2+i*2),wd=Math.max(1,Math.round((4.5-i*.45)*(.75+.25*Math.sin(t*9+i*1.7)))),x=Math.round(fx-wd/2+Math.sin(t*3.1+i*.9)*(.6+w*.8+i*.15));
       g.fillStyle=i<2?'#f0a050':i<4?'#d06a30':'#7a3418';g.fillRect(x,y,wd,1)}}
-      // wading: rings spread from your feet (round, at real depth), quicker while you move
+      // wading: rings spread from your feet, quicker while you move; ovals, flattened (owner, Dec 9: perfect circles looked wrong on the water)
       {const px=Math.round(fx-.3*16),py=Math.round(fy-.15*16);if(px>=0&&py>=0&&px<Pl.W0&&py<Pl.H0&&Pl.F[px+py*Pl.W0]>.5){const mv=Math.min(1,Math.hypot(P.vx||0,P.vy||0)),sp=3+mv*5;g.fillStyle='#2c3678';
-        for(let k=0;k<2;k++){const r=2+((t*sp+k*5)%10);for(let a=0;a<6.283;a+=.9/r)g.fillRect(Math.round(px+Math.cos(a)*r),Math.round(py+Math.sin(a)*r),1,1)}}}}
+        for(let k=0;k<2;k++){const r=2+((t*sp+k*5)%10);for(let a=0;a<6.283;a+=.9/r)g.fillRect(Math.round(px+Math.cos(a)*r),Math.round(py+Math.sin(a)*r*.42),1,1)}}}}
     g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,0,0);g.globalCompositeOperation='source-over';
     ctx.drawImage(Pl.sc,X0,Y0,Pl.W0*u,Pl.H0*u)}
   ctx.restore()}
@@ -7426,7 +7426,9 @@ function ldgGen(G,rx,ry,rw,rh,rn,mark){
     for(let x=rx;x<rx+rw;x++){mark(x,lip(x)-1,1,D.h+3,0);for(let r=1;r<=D.h;r++){const k=x+(lip(x)+r)*W;G.grass[k]=0}}}
   LDG={E,F,FH,RP,runs,ramps}}
 // after the weeds: nothing tall on a face or at its foot (short turf three rows out), so the grass in front doesn't bury the rock
-function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F;for(let k=W;k<N-4*W;k++){if(!F[k]||F[k+W])continue;G.weed[k]=0;for(let r=1;r<=3;r++){const q=k+r*W;if(F[q])break;if(r<3)G.weed[q]=0;if(G.grass[q]>1)G.grass[q]=1}}for(let k=0;k<N;k++)if(F[k])G.weed[k]=0;/* and short on the lip, so tall blades don't hide its crags */for(let k=2*W;k<N;k++)if(F[k]===1)for(const q of[k-W,k-2*W])if(!F[q]){G.weed[q]=0;if(G.grass[q]>1)G.grass[q]=1}}
+function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F;for(let k=W;k<N-4*W;k++){if(!F[k]||F[k+W])continue;G.weed[k]=0;for(let r=1;r<=3;r++){const q=k+r*W;if(F[q])break;if(r<3){G.weed[q]=0;G.grass[q]=0}else if(G.grass[q]>1)G.grass[q]=1}}/* bare ground two rows out from the foot */for(let k=0;k<N;k++)if(F[k])G.weed[k]=0;/* and short on the lip, so tall blades don't hide its crags */for(let k=2*W;k<N;k++)if(F[k]===1)for(const q of[k-W,k-2*W])if(!F[q]){G.weed[q]=0;G.grass[q]=q===k-W?0:Math.min(1,G.grass[q])}}
+// does a box (in tiles) cover any of a face?
+function ldgHits(x0,y0,x1,y1){for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(W-1,Math.floor(x1));x++){const k=x+y*W;if(LDG.F[k]&&!LDG.RP[k])return true}return false}
 // may a walker go from tile a to the next tile b? 0 no, 1 yes, 2 yes: off a lip (a drop)
 function ldgOk(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(RP[a]||RP[b])return F[b]&&!RP[b]?0:1;
   if(F[b]){if(F[a])return 1;const d=b-a;return d>=W-1&&d<=W+1&&E[a]>E[b]?2:0}

@@ -36,7 +36,7 @@ function gardenLayout(rooms){gard=null;const r=rooms.find(q=>q.wing==='court'||q
   for(let k=W;k<N-W;k++)if(G.path[k]===1){const e=!G.path[k-1]||!G.path[k+1]||!G.path[k-W]||!G.path[k+W];if(rn()<(e?.18:.035))G.path[k]=2}
   for(let k=0;k<N;k++){if(G.path[k]===1){flOv[k]=FI(FO?'dirt':'path');if(rn()<.22)G.grass[k]=3}else if(G.path[k]===2)G.path[k]=0}// 3: a sprig in the joints
   // grass everywhere else: tall, with short patches and short by the path edges (trodden)
-  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(lvl[k]&&!solid[k])flOv[k]=FI('flag');if((solid[k]&&!(apBar&&apBar[k]))||G.path[k]||lvl[k])continue;const n=.5+.5*Math.sin(x*.31+y*.17)*Math.sin(x*.11-y*.23+1.7);let np=false;for(const d of[1,-1,W,-W])if(G.path[k+d])np=true;G.grass[k]=np||n<.2?1:2}}
+  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(lvl[k]&&!solid[k])flOv[k]=FI('flag');if((solid[k]&&!(apBar&&apBar[k]))||G.path[k]||lvl[k])continue;const n=.5+.5*Math.sin(x*.31+y*.17)*Math.sin(x*.11-y*.23+1.7);let np=false;for(const d of[1,-1,W,-W])if(G.path[k+d])np=true;G.grass[k]=np||n<.2?1:2;if(FO)G.grass[k]=np?1:gVN(x*.17,y*.17,77)>.6?2:gVN(x*.4,y*.4,78)>.45?1:0/* the forest: tall grass in clumps, short turf in patches, bare between (owner, Dec 9: it was noisy) */}}
 // ---- statues, trees, boulders; then the moon's shadows
 function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.cx,cy=G.cy,rn=Math.random,occ=new Uint8Array(N);
   const mark=(x,y,w,h,m)=>{for(let b=-m;b<h+m;b++)for(let a=-m;a<w+m;a++){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<W&&yy<H)occ[xx+yy*W]=1}};
@@ -51,9 +51,9 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       ok=(x,y)=>!occ[x+y*W]&&!G.path[x+y*W]&&!G.path[x+(y+1)*W],
       // never two trees on one tile row within sight of each other, nor side by side (owner, Dec 9): rows of trunks read as colonnades
       // and never overlapping (owner, Dec 9): what you see of each (its art's visible box, in tiles round its foot) keeps clear of every other's
-      pick=(x,y)=>{let s=TS0[Math.floor(rn()*TS0.length)];/* snags are small and would win every gap: at most one tree in eight */if(TS0.indexOf(s)%8===3&&G.trees.filter(t=>t.v%8===3).length*8>=G.trees.length)s=TS0[(TS0.indexOf(s)+1)%16];return{x,y,R:20+(s%7),sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1}},
+      pick=(x,y)=>{let s=TS0[Math.floor(rn()*TS0.length)];/* no snags: their broken, hollow tops looked wrong in the view (owner, Dec 9) */if(TS0.indexOf(s)%8===3)s=TS0[(TS0.indexOf(s)+1)%16];return{x,y,R:20+(s%7),sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1}},
       vbox=t=>{if(!t._vb){const A=gTreeSimple(t),b=A.vb,wx=t.x+.5,wy=t.y+.5;t._vb=[wx+(b[0]-A.ax)/16,wy+(b[1]-A.ay)/16,wx+(b[2]-A.ax)/16,wy+(b[3]-A.ay)/16];delete t.art}return t._vb},
-      clash=c=>{const a=vbox(c);/* nor over a pond, its reeds or its muddy rim (owner, Dec 9) */if(G.pools.some(Q=>a[0]<Q.x+Q.r+2.2&&Q.x-Q.r-2.2<a[2]&&a[1]<Q.y+Q.r+2&&Q.y-Q.r-2.4<a[3]))return true;return G.trees.some(t=>{const dx=Math.abs(t.x-c.x),dy=Math.abs(t.y-c.y),b=vbox(t);return(dy===0&&dx<20)||(dy<2&&dx<8)||(a[0]<b[2]+.3&&b[0]<a[2]+.3&&a[1]<b[3]+.3&&b[1]<a[3]+.3)})};
+      clash=c=>{const a=vbox(c);/* nor in front of a ledge's face (owner, Dec 9: trees hid the rock) */if(LDG&&ldgHits(a[0],a[1],a[2],a[3]))return true;/* nor over a pond, its reeds or its muddy rim (owner, Dec 9) */if(G.pools.some(Q=>a[0]<Q.x+Q.r+2.2&&Q.x-Q.r-2.2<a[2]&&a[1]<Q.y+Q.r+2&&Q.y-Q.r-2.4<a[3]))return true;return G.trees.some(t=>{const dx=Math.abs(t.x-c.x),dy=Math.abs(t.y-c.y),b=vbox(t);return(dy===0&&dx<20)||(dy<2&&dx<8)||(a[0]<b[2]+.3&&b[0]<a[2]+.3&&a[1]<b[3]+.3&&b[1]<a[3]+.3)})};
     ldgGen(G,rx,ry,rw,rh,rn,mark);/* the ledges before anything else: nothing straddles an edge (src/world/ledges.js) */
     // ponds first, so the trees keep clear of them: two or three, big enough to read as little ponds (5-8 tiles across), off the trail
     G.pools=[];for(let q=0,tr=0,nq=2+(rn()<.5?1:0);q<nq&&tr<900;tr++){const r=2.6+rn()*1.4,R=Math.ceil(r+2),x=rx+R+2+rn()*(rw-2*R-4),y=ry+R+3+rn()*(rh-2*R-6),ix=Math.floor(x),iy=Math.floor(y);

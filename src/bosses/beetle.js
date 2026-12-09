@@ -14,5 +14,5 @@ function chargeBand(b,dx,dy,a){const L=lane(b,dx,dy);if(!L.length)return;const[i
   const rx=X(x0)+m,ry=Y(y0)+m,rw=w*TS-2*m,rh=h*TS-2*m,hz=Math.abs(dx)>=Math.abs(dy),ln=hz?rw:rh,wd=hz?rh:rw,f0=(n-1)/n,ew=wd*.32;ctx.fillStyle=`rgba(255,90,74,${Math.min(1,a*1.25).toFixed(3)})`;
   const gx0=Math.floor(rx/u),gy0=Math.floor(ry/u),gx1=Math.ceil((rx+rw)/u),gy1=Math.ceil((ry+rh)/u);
   for(let gy=gy0;gy<gy1;gy++)for(let gx=gx0;gx<gx1;gx++){const px=gx*u+u/2-rx,py=gy*u+u/2-ry;let al=hz?px:py,ac=hz?py:px;if((hz?dx:dy)<0)al=ln-al;const tt=al/ln,fa=tt<f0?1:Math.max(0,1-(tt-f0)*n),fe=Math.min(1,Math.min(ac,wd-ac)/ew),d=fa*fe;if(d<=0)continue;if(BAY[(((gx%4)+4)%4)+(((gy%4)+4)%4)*4]+.5>=d*16)continue;ctx.fillRect(gx*u,gy*u,u,u)}}
-function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&L.length<chargeN(b)){L.push([x,y]);x+=dx;y+=dy}return L}
+function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&(!LDG||ldgOk(x-dx+(y-dy)*W,x+y*W)>0)/* a charge stops at the foot of a ledge (src/world/ledges.js) */&&L.length<chargeN(b)){L.push([x,y]);x+=dx;y+=dy}return L}
 

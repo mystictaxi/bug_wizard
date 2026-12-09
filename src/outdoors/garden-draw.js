@@ -73,7 +73,7 @@ function gDrawMist(j,i0,i1,dr){const G=gard;if(!G.mist)return;for(const M of G.m
 // on the ground, under the overlay: the moon's shadows (soft, baked once), contact shadows at every foot, leaves that have settled
 // NES ground: black earth with a few low patches of speckle (short dashes, violet), and flat flagstones: one tone a stone, a lit top-left lip, black joints
 function nesTex(kind,x,y,o,eRB,eTL,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c);
-  if(kind==='turf'){const cx=x>>4,cy=y>>4;let v=[2,2,4];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X0=cx+dx,Y0=cy+dy;if(h(X0,Y0,5)>.42)continue;const px=X0*16+4+h(X0,Y0,6)*8,py=Y0*16+4+h(X0,Y0,7)*8,rx=4+h(X0,Y0,8)*5,ry=1.6+h(X0,Y0,9)*1.6,ex=(x-px)/rx,ey=(y-py)/ry,d=ex*ex+ey*ey;
+  if(kind==='turf'){const cx=x>>4,cy=y>>4;let v=[2,2,4];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X0=cx+dx,Y0=cy+dy;if(h(X0,Y0,5)>(FOM?.12:.42))continue;/* the forest: few, or the tile's repeat shows as a grid of dashes (owner, Dec 9: noisy) */const px=X0*16+4+h(X0,Y0,6)*8,py=Y0*16+4+h(X0,Y0,7)*8,rx=4+h(X0,Y0,8)*5,ry=1.6+h(X0,Y0,9)*1.6,ex=(x-px)/rx,ey=(y-py)/ry,d=ex*ex+ey*ey;
     if(d<1&&ey<.3&&h(X0,Y0,10)<.6)v=ey<-.55||(ey<-.2&&h(x,y,12)<.4)?[100,46,140]:((x+y)&1)?[70,30,108]:[50,20,82]}return v}
   if(eRB)return[2,2,6];const t=(o*7)%3,b=t===0?[46,22,62]:t===1?[38,18,52]:[54,26,72];if(eTL)return[b[0]+20,b[1]+10,b[2]+26];if(o%9===4&&((x+y)%5===0))return[b[0]-16,b[1]-8,b[2]-20];return b}/* the shrine's dusky purple */
 function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;if(NESA&&!G.gnC){G.gnC=G.shC=document.createElement('canvas');G.gnC.width=G.gnC.height=1}/* no soft ground variation or moon shadows */

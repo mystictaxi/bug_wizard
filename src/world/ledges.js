@@ -23,7 +23,9 @@ function ldgGen(G,rx,ry,rw,rh,rn,mark){
     for(let x=rx;x<rx+rw;x++){mark(x,lip(x)-1,1,D.h+3,0);for(let r=1;r<=D.h;r++){const k=x+(lip(x)+r)*W;G.grass[k]=0}}}
   LDG={E,F,FH,RP,runs,ramps}}
 // after the weeds: nothing tall on a face or at its foot (short turf three rows out), so the grass in front doesn't bury the rock
-function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F;for(let k=W;k<N-4*W;k++){if(!F[k]||F[k+W])continue;G.weed[k]=0;for(let r=1;r<=3;r++){const q=k+r*W;if(F[q])break;if(r<3)G.weed[q]=0;if(G.grass[q]>1)G.grass[q]=1}}for(let k=0;k<N;k++)if(F[k])G.weed[k]=0;/* and short on the lip, so tall blades don't hide its crags */for(let k=2*W;k<N;k++)if(F[k]===1)for(const q of[k-W,k-2*W])if(!F[q]){G.weed[q]=0;if(G.grass[q]>1)G.grass[q]=1}}
+function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F;for(let k=W;k<N-4*W;k++){if(!F[k]||F[k+W])continue;G.weed[k]=0;for(let r=1;r<=3;r++){const q=k+r*W;if(F[q])break;if(r<3){G.weed[q]=0;G.grass[q]=0}else if(G.grass[q]>1)G.grass[q]=1}}/* bare ground two rows out from the foot */for(let k=0;k<N;k++)if(F[k])G.weed[k]=0;/* and short on the lip, so tall blades don't hide its crags */for(let k=2*W;k<N;k++)if(F[k]===1)for(const q of[k-W,k-2*W])if(!F[q]){G.weed[q]=0;G.grass[q]=q===k-W?0:Math.min(1,G.grass[q])}}
+// does a box (in tiles) cover any of a face?
+function ldgHits(x0,y0,x1,y1){for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(W-1,Math.floor(x1));x++){const k=x+y*W;if(LDG.F[k]&&!LDG.RP[k])return true}return false}
 // may a walker go from tile a to the next tile b? 0 no, 1 yes, 2 yes: off a lip (a drop)
 function ldgOk(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(RP[a]||RP[b])return F[b]&&!RP[b]?0:1;
   if(F[b]){if(F[a])return 1;const d=b-a;return d>=W-1&&d<=W+1&&E[a]>E[b]?2:0}
