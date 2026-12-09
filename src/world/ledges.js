@@ -51,7 +51,7 @@ function ldgMite(m,dt){const F=LDG.F,RP=LDG.RP,a=Math.floor(m.pbx)+Math.floor(m.
   const th=m.clb===1?-1.5708:1.5708;let dh=th-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*10);m.vx*=1-Math.min(1,dt*5);
   if(m.clb===1&&Math.random()<dt*7)parts.push({x:m.x+rnd(-.12,.12),y:m.y+.15,vx:rnd(-.2,.2),vy:rnd(1.2,2.4),life:rnd(.25,.5),c:'#4a4a5e',s:.05})}
 // ---- the art: per run, one canvas in art px (16 per tile), TOP px of turf lip above the lip line, the face, BOT px of rubble below its foot ----
-const LDG_TOP=10,LDG_BOT=4,LDG_ST=[[16,19,42],[24,28,58],[33,38,76],[43,49,94],[55,61,110],[68,74,124],[82,88,138]]/* the boulders' blue-grey stone (gRockArt) */;
+const LDG_STEPS=0/* no stair art in the gaps: they read as more cliff; a way up is just an open break in the face (owner, Dec 9) */,LDG_TOP=10,LDG_BOT=4,LDG_ST=[[16,19,42],[24,28,58],[33,38,76],[43,49,94],[55,61,110],[68,74,124],[82,88,138]]/* the boulders' blue-grey stone (gRockArt) */;
 function ldgPix(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),id=g.createImageData(w,h);return{c,g,id,D:id.data}}
 function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_TOP,L=R.L,mn=Math.min(...L),mx=Math.max(...L),y0=(mn+1)*16-T,H0=(mx+1)*16+fh+LDG_BOT-y0,{c,g,id,D}=ldgPix(w,H0),sd=R.sd%9973,ST=LDG_ST,
     hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+sd+(s||0)*3.7)*43758.5453;return v-Math.floor(v)},
@@ -113,7 +113,7 @@ function ldgRampArt(Q){if(Q.c)return Q.c;const w=(Q.x1-Q.x0+1)*16,fh=Q.h*16,T=LD
 function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j===j0?y<=j+1:y===j+1;
   for(const R of LDG.runs){let src=null,dx=0,dy=0;for(let x=Math.max(R.x0,i0-1);x<=Math.min(R.x1,i1+1);x++){const ci=x-R.x0,l=R.L[ci];if(!hit(l)||l+R.h<j0-1)continue;
       if(!src){const c=ldgArt(R);src=NESA?nesFlat(c):c;dx=X(R.x0);dy=Y(R.y0/16)}gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,[ci*16,0,16,src.height]);if(gard.forest)gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
-  for(const Q of LDG.ramps){if(!hit(Q.y)||Q.y+Q.h<j0-1||Q.x1<i0-1||Q.x0>i1+1)continue;const c=ldgRampArt(Q),s=NESA?nesFlat(c):c,dx=X(Q.x0),dy=Y(Q.y+1)-LDG_TOP*u;for(let x=Math.max(Q.x0,i0-1);x<=Math.min(Q.x1,i1+1);x++)gBlit(s,c.width,c.height,dx,dy,x+.5,Q.y+1+Q.h,0,0,false,.5,[(x-Q.x0)*16,0,16,c.height])}}
+  if(LDG_STEPS)for(const Q of LDG.ramps){if(!hit(Q.y)||Q.y+Q.h<j0-1||Q.x1<i0-1||Q.x0>i1+1)continue;const c=ldgRampArt(Q),s=NESA?nesFlat(c):c,dx=X(Q.x0),dy=Y(Q.y+1)-LDG_TOP*u;for(let x=Math.max(Q.x0,i0-1);x<=Math.min(Q.x1,i1+1);x++)gBlit(s,c.width,c.height,dx,dy,x+.5,Q.y+1+Q.h,0,0,false,.5,[(x-Q.x0)*16,0,16,c.height])}}
 /* the crag's top line under world x0..x1 (its highest point there), so grass on the top row roots above the rock, never on it (owner, Dec 9) */
 function ldgTopY(x0,x1){let m=1e9;for(const R of LDG.runs){if(x1<R.x0||x0>=R.x1+1)continue;const c=ldgArt(R);if(!R.tp){const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data;R.tp=new Int16Array(w).fill(h);for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(D[(x+y*w)*4+3]>0){R.tp[x]=y;break}}
   for(let p=Math.max(0,Math.floor((x0-R.x0)*16));p<=Math.min(R.tp.length-1,Math.floor((x1-R.x0)*16));p++)m=Math.min(m,(R.y0+R.tp[p])/16)}return m}
