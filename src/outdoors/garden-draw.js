@@ -48,7 +48,7 @@ function gDrawLeaves(j){if(NESA)return;const u=Math.max(1,Math.round(TS/16));
     const px=(a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,u,u)};
     if(fr===0){px(0,0,C1);px(1,0,C1);px(2,0,C2);px(1,1,C2)}else if(fr===1){px(1,0,C2);px(1,1,C1)}else if(fr===2){px(0,1,C2);px(1,1,C1);px(2,1,C1);px(1,0,C1)}else{px(0,0,C1);px(1,1,C1);px(2,1,C2)}}}
 // the depth pass, row by row: props whose foot is on this row, then this row's grass over their feet
-function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;ctx.save();ctx.imageSmoothingEnabled=false;
+function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;ctx.save();ctx.imageSmoothingEnabled=false;if(LDG)ldgDrawRow(j,i0,i1,j0);
   for(const R of G.rocks)if(R.y+R.d-1===j&&vx(R.x,R.x+R.w))gDrawRock(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);for(const Lg of G.logs||[])if(Lg.y===j&&vx(Lg.x,Lg.x+Lg.w))gDrawLog(Lg);for(const I of G.ivy||[])if(I.y===j&&vx(I.x-8,I.x+9))gDrawIvy(I);
   for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);for(const D of G.deer||[])if(Math.floor(D.y)===j&&vx(D.x-2,D.x+2))gDrawDeer(D);
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&Math.floor(b.y)===j&&vx(b.x-2,b.x+2)){gTarget(b.x-.9,b.x+.9,b.y-.9,b.y+.5);draw.beetlesFn(1,b)}

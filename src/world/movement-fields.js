@@ -1,5 +1,5 @@
 // ---------- elevation: 0 floor, 1 cliff face / stairs row, 2 raised platform ----------
-const canStep=(a,b)=>a===b||!lvl||stair[a]||stair[b]||(lvl[b]===lvl[a])||(lvl[b]<lvl[a]&&(lvl[a]!==2||(railGap&&railGap[a])));
+const canStep=(a,b)=>(a===b||!lvl||stair[a]||stair[b]||(lvl[b]===lvl[a])||(lvl[b]<lvl[a]&&(lvl[a]!==2||(railGap&&railGap[a]))))&&(!LDG||a===b||ldgOk(a,b)>0)/* the forest's ledges (src/world/ledges.js) */;
 function heightBlock(o,ox,oy){if(!lvl)return false;const a=Math.floor(ox)+Math.floor(oy)*W,b=Math.floor(o.x)+Math.floor(o.y)*W;if(a===b||canStep(a,b))return false;const bx=Math.floor(o.x)+Math.floor(oy)*W,by=Math.floor(ox)+Math.floor(o.y)*W;if(bx!==a&&canStep(a,bx)){o.y=oy}else if(by!==a&&canStep(a,by)){o.x=ox}else{o.x=ox;o.y=oy}return true}
 function buildFieldH(f,tx,ty){f.fill(9999);if(isSolid(tx,ty))return;const q=new Int32Array(N);let h=0,tl=0;q[tl++]=tx+ty*W;f[tx+ty*W]=0;
   while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0,d=f[k]+1;for(const[a,b]of DIRS){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(solid[j]||f[j]<=d||!canStep(j,k))continue;f[j]=d;q[tl++]=j}}}
@@ -19,6 +19,6 @@ function pushHalf(o,r,x,y){const S=x>=0&&y>=0&&x<W&&y<H?halfAt(x+y*W):null;if(!S
   if(S.eng){const cx=S.x+S.s/2,a=S.ww*.65+r,b=HALF_D+r,dx=o.x-cx,dy=Math.max(0,o.y-S.y),q=(dx/a)**2+(dy/b)**2;if(q<1){const f=1/Math.sqrt(Math.max(q,1e-6));o.x=cx+dx*f;o.y=S.y+dy*f}return}
   const b=halfBox(S);pushRect(o,r,b[0],b[1],b[2],b[3])}
 function pushSolidM(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x<0||y<0||x>=W||y>=H){pushRect(o,r,x,y);continue}const k=x+y*W,v=solid[k];if((v&&v!==2&&v!==3)||(water&&water[k]))pushRect(o,r,x,y);else pushHalf(o,r,x,y)}}
-function pushWater(o,r){if(!water)return;const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x>=0&&y>=0&&x<W&&y<H&&water[x+y*W])pushRect(o,r,x,y)}}
+function pushWater(o,r){const wt=gard&&gard.wet;if(!water&&!wt)return;const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x>=0&&y>=0&&x<W&&y<H&&(water&&water[x+y*W]||wt&&wt[x+y*W]))pushRect(o,r,x,y)}}/* gard.wet: the forest's ponds, which bugs keep out of (you can wade in) */
 function pushSolid(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(isSolid(tx+a,ty+b))pushRect(o,r,tx+a,ty+b);else pushHalf(o,r,tx+a,ty+b)}
 

@@ -98,7 +98,7 @@ function genMap0(){daisLift=null;flOv=null;OUTM=null;solid=new Uint8Array(N);L1C
   // castle heights: arenas are cathedral halls with colonnades; everything else is shorter
   const roomH=[];for(let c=0;c<G*G;c++)roomH.push(role[c]==='arena'?6.4:role[c]==='bridge'?5.4:4.4);
   for(let c=0;c<G*G;c++){if(role[c]!=='arena')continue;const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1;for(const cx0 of[x0+4,x0+C-6])for(let y=y0+5;y<=y0+C-6;y+=6){const cx=cx0+((y-y0-5)/6&1?(cx0<x0+C/2?2:-2):0);let ok=true;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(solid[(cx+a)+(y+b)*W])ok=false;if(ok)solid[cx+y*W]=7}}
-  lvl=new Uint8Array(N);stair=new Uint8Array(N);railGap=new Uint8Array(N);
+  lvl=new Uint8Array(N);stair=new Uint8Array(N);railGap=new Uint8Array(N);LDG=null;
   for(let c=0;c<G*G;c++){if(role[c]!=='arena'||Math.random()<.5)continue;const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1;
     for(let k=0;k<40;k++){const w=Math.floor(rnd(6,11)),h=Math.floor(rnd(4,7)),px=x0+3+Math.floor(Math.random()*(C-7-w)),py=y0+3+Math.floor(Math.random()*(C-8-h));let ok=true;
       for(let y=py-1;y<=py+h+2&&ok;y++)for(let x=px-1;x<=px+w;x++){const v=solid[x+y*W];if(v===1||v===6||v===5||v===9||lvl[x+y*W])ok=false;if(y>=py+h&&y<=py+h+1&&x>=px&&x<px+w&&v)ok=false}

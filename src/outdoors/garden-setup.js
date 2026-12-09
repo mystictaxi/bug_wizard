@@ -54,6 +54,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       pick=(x,y)=>{let s=TS0[Math.floor(rn()*TS0.length)];/* snags are small and would win every gap: at most one tree in eight */if(TS0.indexOf(s)%8===3&&G.trees.filter(t=>t.v%8===3).length*8>=G.trees.length)s=TS0[(TS0.indexOf(s)+1)%16];return{x,y,R:20+(s%7),sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1}},
       vbox=t=>{if(!t._vb){const A=gTreeSimple(t),b=A.vb,wx=t.x+.5,wy=t.y+.5;t._vb=[wx+(b[0]-A.ax)/16,wy+(b[1]-A.ay)/16,wx+(b[2]-A.ax)/16,wy+(b[3]-A.ay)/16];delete t.art}return t._vb},
       clash=c=>{const a=vbox(c);/* nor over a pond, its reeds or its muddy rim (owner, Dec 9) */if(G.pools.some(Q=>a[0]<Q.x+Q.r+2.2&&Q.x-Q.r-2.2<a[2]&&a[1]<Q.y+Q.r+2&&Q.y-Q.r-2.4<a[3]))return true;return G.trees.some(t=>{const dx=Math.abs(t.x-c.x),dy=Math.abs(t.y-c.y),b=vbox(t);return(dy===0&&dx<20)||(dy<2&&dx<8)||(a[0]<b[2]+.3&&b[0]<a[2]+.3&&a[1]<b[3]+.3&&b[1]<a[3]+.3)})};
+    ldgGen(G,rx,ry,rw,rh,rn,mark);/* the ledges before anything else: nothing straddles an edge (src/world/ledges.js) */
     // ponds first, so the trees keep clear of them: two or three, big enough to read as little ponds (5-8 tiles across), off the trail
     G.pools=[];for(let q=0,tr=0,nq=2+(rn()<.5?1:0);q<nq&&tr<900;tr++){const r=2.6+rn()*1.4,R=Math.ceil(r+2),x=rx+R+2+rn()*(rw-2*R-4),y=ry+R+3+rn()*(rh-2*R-6),ix=Math.floor(x),iy=Math.floor(y);
       if(!free(ix-R,iy-R,2*R+1,2*R+1,0,true)||G.pools.some(Q=>Math.hypot(Q.x-x,Q.y-y)<Q.r+r+8))continue;mark(ix-R,iy-R,2*R+1,2*R+1,0);G.pools.push({x,y,r});q++}
@@ -69,7 +70,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       const d=Math.hypot(x+.5-bx,(y+.5-by)*1.15)/r+(gVN((x+.5)*.7,(y+.5)*.7,sd)-.5)*.7;if(d<1){flOv[k]=FIK(f);if(!solid[k]||f!=='litter')G.grass[k]=0}}};
     for(const T of G.trees)blob(T.x+.5,T.y+1,2.6+rn()*1.4,'litter',T.sd&1023,k=>!G.path[k]);
     for(let q=0,tr=0;q<4&&tr<400;tr++){const k=Math.floor(rn()*N);if(G.path[k]!==1)continue;blob(k%W+.5,(k/W|0)+.5,1.4+rn()*1.2,'mud',q*97+5);q++}
-    G.pools.forEach((Q,q)=>{blob(Q.x,Q.y,Q.r+1.3,'mud',q*31+11,k=>!solid[k]);blob(Q.x,Q.y,Q.r,'water',q*31+12,k=>!solid[k])});
+    G.pools.forEach((Q,q)=>{blob(Q.x,Q.y,Q.r+1.3,'mud',q*31+11,k=>!solid[k]);blob(Q.x,Q.y,Q.r,'water',q*31+12,k=>!solid[k])});{const wi=FIK('water');G.wet=new Uint8Array(N);for(let k=0;k<N;k++)if(flOv[k]===wi)G.wet[k]=1}/* bugs keep out of the ponds (pushWater) */
     // fallen logs (src/outdoors/props/fallen_log.js): old trunks lying east-west off the trail, three or four tiles long
     G.logs=[];for(let q=0,tr=0;q<Math.round(rw*rh/700)&&tr<800;tr++){const w=3+(rn()<.5?1:0),x=rx+3+Math.floor(rn()*(rw-6-w)),y=ry+4+Math.floor(rn()*(rh-8));if(!free(x,y,w,1,1,true))continue;solidify(x,y,w,1);mark(x,y,w,1,1);for(let b=-1;b<=2;b++)for(let a=-1;a<=w;a++){const k=x+a+(y+b)*W;if(!solid[k]&&G.grass[k])G.grass[k]=1}/* short turf round it, so the tall grass doesn't bury it */G.logs.push({x,y,w,sd:(rn()*1e9)>>>0});q++}}
   // a couple of old trees, off the paths, with room for their crowns
@@ -105,6 +106,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       if(c===1&&rn()<.07)put(k,rn()<.6?GPI('umbel'):GPI('bell'));else if(c===2&&rn()<.09)put(k,GPI('clover'));else if(rn()<.05)put(k,ALL)}}
   {const BLF=[...GPI('burdock'),...GPI('butterbur')];for(let q=0;q<30;q++){const px=rx+1+rn()*(rw-2),py=ry+3+rn()*(rh-4),pr=1+rn()*1.6;for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.grass[k]&&!G.path[k]&&!solid[k]&&Math.hypot(x+.5-px,y+.5-py)<pr&&rn()<.5)G.weed[k]=1+BLF[Math.floor(rn()*BLF.length)]}}}// broad-leaf drifts breaking up the grass
   for(const Lg of G.logs||[])for(let b=-1;b<=2;b++)for(let a=-1;a<=Lg.w;a++){const k=Lg.x+a+(Lg.y+b)*W;if(k>=0&&k<N)G.weed[k]=0}// nothing tall round a log
+  ldgClearWeeds(G);
   if(APM){const OG=[...GPI('weed'),...GPI('dock'),...GPI('thistle'),...GPI('fern'),...GPI('burdock'),...GPI('butterbur'),...GPI('umbel')];for(let y=ry;y<ry+5;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]||G.path[k]||lvl[k])continue;G.grass[k]=2;if(rn()<.92-(y-ry)*.17)G.weed[k]=1+OG[Math.floor(rn()*OG.length)]}
     /* weeds up through the cracks of the front steps: thickest at the sides and round the fallen stone, thin where the way was trodden */
     const SW=[...GPI('sprig'),...GPI('fern'),...GPI('dock')];/* no tall seed-stalk weeds on the terrace and steps (owner, Dec 6) */if(grandMask)for(let k=W;k<N-W;k++){if(!grandMask[k]||!lvl[k]||solid[k])continue;const dm=Math.min(1,Math.abs(k%W+.5-G.cx)/7),nr=[1,-1,W,-W].some(d=>furn[k+d]===FT.RUBBLE);if(!stair[k]&&dm<.85&&!nr)continue;/* the terrace stays bare in the middle, before the doors */if(rn()<.03+.14*dm+(nr?.35:0))G.weed[k]=1+SW[Math.floor(rn()*SW.length)]}

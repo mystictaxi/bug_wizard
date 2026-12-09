@@ -31,7 +31,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
      door posts, corners and stubs with wall below are cut low like the rest of the run */
   {const fl=k=>solid[k]===0||solid[k]===11,sw=k=>solid[k]===1&&fl(k-W)&&wallH[k]>.61&&wallH[k]<50,just=k=>sw(k)&&fl(k+W),cut=[];
    for(let k=W;k<N-W;k++)if(sw(k)&&!just(k)&&!just(k-1)&&!just(k+1))cut.push(k);for(const k of cut)wallH[k]=.6}
-  lvl=new Uint8Array(N);stair=new Uint8Array(N);railGap=new Uint8Array(N);sporeWells=[];
+  lvl=new Uint8Array(N);stair=new Uint8Array(N);railGap=new Uint8Array(N);LDG=null;sporeWells=[];
   for(const[x,y,w,h,dir,st]of L1.stairs){for(let b=0;b<h;b++)for(let a=0;a<w;a++){const k=x+a+(y+b)*W;stair[k]=1;lvl[k]=dir==='up'?2:1}
     if(st==='spores')sporeWells.push({x0:x,x1:x+w,y0:y,h,stopY:y+h-1.6,bi:blk('spores')})}
   {sdir=new Uint8Array(N);const G2=L1.grand,fill=(rs,f)=>{for(const[x,y,w,h]of rs)for(let b=0;b<h;b++)for(let a=0;a<w;a++)f(x+a+(y+b)*W)};

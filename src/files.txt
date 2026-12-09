@@ -124,6 +124,7 @@ outdoors/grass.js
 render/nes-flat-art.js
 outdoors/garden-draw.js
 outdoors/pools.js
+world/ledges.js
 outdoors/props/fallen_log.js
 outdoors/props/forest_tree.js
 outdoors/deer.js
