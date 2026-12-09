@@ -24,7 +24,15 @@ function gardenLayout(rooms){gard=null;const r=rooms.find(q=>q.wing==='court'||q
     const fy=ry+13,ph=rn()*6.283,ys=ry+58;G.ave=ys;for(let y=fy;y<ry+rh;y++){const e=Math.min(1,Math.max(0,y-ys)/12),ax=cx+e*(Math.sin(y*.11+ph)*2.6+Math.sin(y*.29+ph*2)*.8);for(let q=-2.2;q<=2.2;q+=.5){if(Math.abs(q)>1.7&&rn()<.45)continue;lay(Math.floor(ax+q),y)}}
     for(let y=fy;y<fy+3;y++)for(let x=Math.floor(cx-7);x<cx+7;x++){if((x<cx-7||x>cx+6||y===fy+2)&&rn()<.4)continue;lay(x,y)}}
   else if(FO){// a dirt trail wandering up through the trees from the south edge to the north, two to three tiles wide
-    const ph=rn()*6.283;for(let y=ry;y<ry+rh;y++){const ax=cx+Math.sin(y*.09+ph)*rw*.16+Math.sin(y*.23+ph*1.7)*2.2;for(let q=-1.5;q<=1.5;q+=.5){if(Math.abs(q)>1&&rn()<.5)continue;lay(Math.floor(ax+q),y)}}}
+    const ph=rn()*6.283;for(let y=ry;y<ry+rh;y++){const ax=cx+Math.sin(y*.09+ph)*rw*.16+Math.sin(y*.23+ph*1.7)*2.2;for(let q=-1.5;q<=1.5;q+=.5){if(Math.abs(q)>1&&rn()<.5)continue;lay(Math.floor(ax+q),y)}}
+    /* the edge not a box (owner, Dec 9: "walls look too straight"): on each side the wood creeps in by 0-3 tiles, a slow wander with the odd bulge,
+       never where the trail meets the edge; the creep is solid like the margin and the canopy follows it (G.edgeD, forest-canopy.js) */
+    const wav=n=>{const a=new Float32Array(n),p1=rn()*6.283,p2=rn()*6.283,p3=rn()*6.283,f1=.09+rn()*.05,f2=.21+rn()*.08,b0=rn()*n,bw=4+rn()*5;for(let i=0;i<n;i++)a[i]=Math.max(0,1.2+Math.sin(i*f1+p1)*1+Math.sin(i*f2+p2)*.6+Math.sin(i*.47+p3)*.3+1.6*Math.exp(-(((i-b0)/bw)**2)));return a};
+    const ED=G.edgeD={N:wav(W),S:wav(W),W:wav(H),E:wav(H)};
+    for(const[sd,yy]of[['N',ry],['S',ry+rh-1]])for(let x=0;x<W;x++){let nr=0;for(let a=-4;a<=4;a++)if(G.path[x+a+yy*W])nr=1;if(nr)for(let a=-1;a<=1;a++)ED[sd][x]=0}
+    for(let x=rx;x<rx+rw;x++){let pn=0,ps=0;for(let a=-4;a<=4;a++){if(G.path[x+a+ry*W])pn=1;if(G.path[x+a+(ry+rh-1)*W])ps=1}if(pn)ED.N[x]=0;if(ps)ED.S[x]=0}
+    {const sm=a=>{const b=Float32Array.from(a);for(let i=1;i<a.length-1;i++)b[i]=Math.min(a[i],(a[i-1]+a[i]+a[i+1])/3);return b};ED.N=sm(ED.N);ED.S=sm(ED.S)}
+    for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){if(y-ry<ED.N[x]-.5||ry+rh-1-y<ED.S[x]-.5||x-rx<ED.W[y]-.5||rx+rw-1-x<ED.E[y]-.5){const k=x+y*W;if(G.path[k])continue;solid[k]=11;G.grass[k]=0}}}
   else{
   // the plaza: a round of cobbles, its rim worn ragged
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<G.pr-.6||(d<G.pr+.5&&rn()<.55))lay(x,y)}
