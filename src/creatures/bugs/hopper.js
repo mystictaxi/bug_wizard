@@ -15,5 +15,5 @@ function fleaSprite(Rr,ai,air){const key=Rr*64+ai*2+(air?1:0);let c=FLSPR.get(ke
   // body: a high narrow hump, a seam down the back, small head
   g.fillStyle='#0c1019';g.beginPath();g.ellipse(-r*.2,0,r*1.0,r*.52,0,0,6.283);g.fill();g.fillStyle='#151c2e';g.beginPath();g.ellipse(-r*.15,0,r*.75,r*.34,0,0,6.283);g.fill();
   g.fillStyle='#2c3854';g.fillRect(Math.round(-r*.65),0,Math.max(1,Math.round(r*1)),1);g.fillStyle='#05070c';for(const x of[-r*.6,-r*.15])g.fillRect(Math.round(x),Math.round(-r*.42),1,Math.round(r*.84));
-  g.fillStyle='#07090f';g.beginPath();g.ellipse(r*.85,0,r*.28,r*.26,0,0,6.283);g.fill();g.fillStyle=NESA?'#6dff4a':'#8a9cc8'/* nes: every bug's eyes the bright green */;g.fillRect(Math.round(r*.92),Math.round(-r*.2),1,1);g.fillRect(Math.round(r*.92),Math.round(r*.12),1,1);
+  g.fillStyle='#07090f';g.beginPath();g.ellipse(r*.85,0,r*.28,r*.26,0,0,6.283);g.fill();g.fillStyle=NESA?'#39ff14':'#8a9cc8'/* nes: every bug's eyes the bright green */;g.fillRect(Math.round(r*.92),Math.round(-r*.2),1,1);g.fillRect(Math.round(r*.92),Math.round(r*.12),1,1);
   const id=g.getImageData(0,0,S,S);if(id&&id.data){const d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>90?255:0;g.putImageData(id,0,0)}FLSPR.set(key,c);return c}

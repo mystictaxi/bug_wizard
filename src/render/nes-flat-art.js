@@ -61,7 +61,7 @@ function nesCritPx(D,w,h,o,P){const{sdx,sdy,rimOn,lit,back,fl}=P;
   const out=D,soft=!!o.soft;let by0=h,by1=0;if(soft)for(let i=0;i<N;i++)if(K[i]>=0){const yy=(i/w)|0;if(yy<by0)by0=yy;if(yy>by1)by1=yy}const fy62=by0+(by1-by0)*.62;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=K[i],q=i*4;
     if(k<0){if(k===-2)out[q+3]=0;if(soft&&((y>0&&K[i-w]>=0)||y>fy62))continue;/* a nest: no outline along its foot or low flanks, so it grows out of the floor */if((x>0&&K[i-1]>=0)||(x<w-1&&K[i+1]>=0)||(y>0&&K[i-w]>=0)||(y<h-1&&K[i+w]>=0)){out[q]=0;out[q+1]=0;out[q+2]=0;out[q+3]=255}continue}
-    if(k===6){out[q]=109;out[q+1]=255;out[q+2]=74;out[q+3]=255;continue}/* eyes: always the bright green */
+    if(k===6){out[q]=57;out[q+1]=255;out[q+2]=20;out[q+3]=255;continue}/* eyes: always the bright green */
     let r=D[q],gg=D[q+1],b=D[q+2];
     /* shading for form, in its own colours: the edge turned from the light falls a step darker (all of it when backlit), the edge facing it takes the flame's rim */
     const fx=x-sdx,fy=y-sdy,away=(sdx||sdy)&&(fx<0||fy<0||fx>=w||fy>=h||K[fy*w+fx]<0);

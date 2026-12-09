@@ -21,5 +21,5 @@ function helmSprite(Rr,ai,fr,hot){const key=((Rr*64+ai*4+fr)*2)+hot;let c=HMSPR.
   g.fillStyle=hot?'#d8c090':'#767e92';g.fillRect(Math.round(r*.05),-1,Math.round(r*.9),1);/* the ridge */
   g.fillStyle='#07080c';g.fillRect(Math.round(r*.4),Math.round(r*1.05),1,1);g.fillRect(Math.round(r*.3),Math.round(-r*1.1),1,1);/* nicks in the rim */
   // eyes in the slit under the front edge
-  g.fillStyle=NESA?'#6dff4a':'#ff5a7a';for(const sd of[-1,1])g.fillRect(Math.round(r*.92),Math.round(sd*r*.32-(sd<0?1:0)),1,1);
+  g.fillStyle=NESA?'#39ff14':'#ff5a7a';for(const sd of[-1,1])g.fillRect(Math.round(r*.92),Math.round(sd*r*.32-(sd<0?1:0)),1,1);
   const id=g.getImageData(0,0,S,S);if(id&&id.data){const d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>90?255:0;g.putImageData(id,0,0)}HMSPR.set(key,c);return c}

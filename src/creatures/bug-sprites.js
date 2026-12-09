@@ -15,6 +15,6 @@ function carSprite(Rr,ai,fr){const key=Rr*64+ai*4+fr;let c=CSPR.get(key);if(c)re
   g.fillStyle='#2e3a5a';for(const x of[-r*1.2,-r*.7,-r*.15,r*.4])g.fillRect(Math.round(x),0,1,1);
   // head, mandibles, antennae
   g.fillStyle='#07090f';g.beginPath();g.ellipse(r*1.05,0,r*.42,r*.45,0,0,6.283);g.fill();g.strokeStyle='#04050a';g.beginPath();g.moveTo(r*1.35,-r*.3);g.lineTo(r*1.8,-r*.2);g.lineTo(r*1.75,0);g.moveTo(r*1.35,r*.3);g.lineTo(r*1.8,r*.2);g.lineTo(r*1.75,0);const aw=(fr%2?1:-1)*r*.25;g.moveTo(r*1.2,-r*.25);g.lineTo(r*2.1,-r*.9+aw);g.lineTo(r*3,-r*1.1+aw);g.moveTo(r*1.2,r*.25);g.lineTo(r*2.1,r*.9-aw);g.lineTo(r*3,r*1.1-aw);g.stroke();
-  g.fillStyle=NESA?'#6dff4a':'#8a9cc8'/* nes: every bug's eyes the bright green */;g.fillRect(Math.round(r*1.15),Math.round(-r*.3),1,1);g.fillRect(Math.round(r*1.15),Math.round(r*.2),1,1);
+  g.fillStyle=NESA?'#39ff14':'#8a9cc8'/* nes: every bug's eyes the bright green */;g.fillRect(Math.round(r*1.15),Math.round(-r*.3),1,1);g.fillRect(Math.round(r*1.15),Math.round(r*.2),1,1);
   // hard pixel edges
   const id=g.getImageData(0,0,S,S);if(id&&id.data){const d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>90?255:0;g.putImageData(id,0,0)}CSPR.set(key,c);return c}

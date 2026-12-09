@@ -28,7 +28,7 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
       if(ok(A.x-ux*o,A.y-uy*o)){A.x-=ux*o;A.y-=uy*o}if(ok(B.x+ux*o,B.y+uy*o)){B.x+=ux*o;B.y+=uy*o}for(const[S,sg]of[[A,-1],[B,1]]){const vn=(S.vx*ux+S.vy*uy)*sg;if(vn<0){S.vx-=vn*ux*sg;S.vy-=vn*uy*sg;if(S.st!==2)S.T=Math.min(S.T,.15+Math.random()*.2)}}}}}
   const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;g.fillStyle=c;g.fillRect(x,y,1,1)},
     line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)};
-  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
+  G.stE=[];  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
     // its rings: small, flat, fading as they spread from where the oars bit
     for(const R of S.rg||[]){const e=t-R.b,r=1+e*5,fd=1-e,x=(R.x-Pl.x0)*16,y=(R.y-Pl.y0)*16;for(let a=0;a<6.283;a+=.9/r)px(x+Math.cos(a)*r,y+Math.sin(a)*r*.45,fd>.55?'#424c98':'#2c3678')}
     if(S.st===1){/* the lunge's lane: pink dashes on the water from its beak toward you, filling in as it rears */const f=Math.min(1,(.55-S.T)/.4+.3),n=Math.round(3.4*16*f);for(let i=10;i<n;i+=4){const x=Math.round(cx+Math.cos(S.h)*i),y=Math.round(cy+Math.sin(S.h)*i*.8);px(x,y,'#e0407a');px(x+1,y,'#e0407a');if(i<n-8){px(x,y+1,'#e0407a');px(x+1,y+1,'#e0407a')}}/* solid blocks, the last few thinning to single pixels where it stops */}
@@ -40,7 +40,7 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
       const[hx,hy]=L(-.6,sg*.7),[hk,hky]=L(-2.4,sg*2.6),[ht,hty]=L(-5.2,sg*3.6);line(hx,hy,hk,hky,K);line(hk,hky,ht,hty,K);/* hind legs, trailing */
       for(const[tx,ty]of[[mt,mty],[ht,hty]]){px(tx-1,ty,'#2c3678');px(tx+1,ty,'#2c3678')}/* each foot in its dimple */}
     for(let u=BG?-2.6:-2.2;u<=1.5;u+=BG?.15:.25){const hw=BG?(u>-1.4&&u<.8?1.05:u>-2.1?.6:.25):u>-1.3&&u<.7?.65:u>-1.9?.35:0;for(let v=-hw;v<=hw+.01;v+=BG?.2:.3){const[x,y]=L(u,v);px(x,y,K2)}}/* the body: a black spindle, thick through the middle */
-    for(const u of BG?[1.6,1.8,2,2.2,2.6,3,3.3]:[1.7,2.1]){const[hx,hy]=L(u,0);px(hx,hy,K)}/* the big one carries a long stabbing beak */for(const sg of[-1,1]){const[x,y]=L(1.9,sg*.75);px(x,y,'#40ff50')}/* the head, its two eyes bulging either side */
+    for(const u of BG?[1.6,1.8,2,2.2,2.6,3,3.3]:[1.7,2.1]){const[hx,hy]=L(u,0);px(hx,hy,K)}/* the big one carries a long stabbing beak */for(const sg of[-1,1]){const[x,y]=L(1.9,sg*.75);px(x,y,'#39ff14');(G.stE||(G.stE=[])).push(Math.round(x),Math.round(y))}/* eyes: neon, and kept out of the palette (pools.js marks them in the keep mask) *//* the head, its two eyes bulging either side */
     // a little torch rim on the side facing your flame, close in
     if(LX>-100){const d=Math.hypot(LX-S.x,LY-S.y);if(d<5.5&&lightLv(S.x,S.y)>.05){const a=Math.atan2(LY-S.y,LX-S.x)-S.h,v=Math.sin(a)>0?1:-1,c=d<3?'#f0a050':'#d06a30';for(const u of[-1.6,-.8,0]){const[x,y]=L(u,v*(u>-1.2?.7:.3));px(x,y,c)}/* on the body's own edge pixels */}}}}
 // the big strider takes flame and the sword (update.js); it bursts on the water when it dies

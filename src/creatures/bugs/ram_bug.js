@@ -14,5 +14,5 @@ function ramSprite(Rr,ai,fr){const key=Rr*64+ai*4+fr;let c=RMSPR.get(key);if(c)r
   // the shield: a wide bone plate over the head, worn and dark at its back edge, two blunt knobs at the front
   g.fillStyle='#2a261e';g.beginPath();g.ellipse(r*.55,0,r*.42,r*1.02,0,0,6.283);g.fill();g.fillStyle='#5a5446';g.beginPath();g.ellipse(r*.65,0,r*.36,r*.92,0,0,6.283);g.fill();
   g.fillStyle='#7a725e';g.fillRect(Math.round(r*.9),Math.round(-r*.5),1,Math.max(1,Math.round(r*1)));for(const sd of[-1,1]){g.fillRect(Math.round(r*.98),Math.round(sd*r*.55-(sd<0?1:0)),Math.max(1,Math.round(r*.18)),1)}
-  g.fillStyle='#2a261e';g.fillRect(Math.round(r*.5),Math.round(-r*.3),1,1);g.fillRect(Math.round(r*.62),Math.round(r*.25),1,1);if(NESA){g.fillStyle='#6dff4a';for(const sd of[-1,1])g.fillRect(Math.round(r*1.0),Math.round(sd*r*.3-(sd<0?1:0)),1,1)}/* nes: eyes under the shield's front edge */
+  g.fillStyle='#2a261e';g.fillRect(Math.round(r*.5),Math.round(-r*.3),1,1);g.fillRect(Math.round(r*.62),Math.round(r*.25),1,1);if(NESA){g.fillStyle='#39ff14';for(const sd of[-1,1])g.fillRect(Math.round(r*1.0),Math.round(sd*r*.3-(sd<0?1:0)),1,1)}/* nes: eyes under the shield's front edge */
   const id=g.getImageData(0,0,S,S);if(id&&id.data){const d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>90?255:0;g.putImageData(id,0,0)}RMSPR.set(key,c);return c}

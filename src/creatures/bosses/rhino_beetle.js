@@ -22,7 +22,7 @@ function rhinoSprite(Rr,ai,fr){const key=(Rr*16+ai)*4+fr;let c=RSPR.get(key);if(
   g.fillStyle='#5a5446';g.beginPath();g.moveTo(r*1.12,-r*.11);g.quadraticCurveTo(r*1.58,-r*.13,r*1.88,-r*.34);g.lineTo(r*1.84,-r*.16);g.quadraticCurveTo(r*1.56,r*.08,r*1.12,r*.11);g.closePath();g.fill();
   g.fillStyle='#7a725e';g.fillRect(Math.round(r*1.2),Math.round(-r*.1),Math.round(r*.4),1);g.fillStyle='#2a261e';g.fillRect(Math.round(r*1.75),Math.round(-r*.3),Math.max(1,Math.round(r*.1)),Math.max(1,Math.round(r*.12)));
   // eyes
-  g.fillStyle=NESA?'#6dff4a':'#8a9cc8'/* nes: every bug's eyes the bright green */;g.fillRect(Math.round(r*1.05),Math.round(-r*.24),1,1);g.fillRect(Math.round(r*1.05),Math.round(r*.2),1,1);
+  g.fillStyle=NESA?'#39ff14':'#8a9cc8'/* nes: every bug's eyes the bright green */;g.fillRect(Math.round(r*1.05),Math.round(-r*.24),1,1);g.fillRect(Math.round(r*1.05),Math.round(r*.2),1,1);
   // nicks and scratches on the wing cases: old, not glossy
   g.fillStyle='#04050a';for(const[x,y]of[[-.9,-.45],[-.2,-.55],[-.6,.4],[.05,.5],[-1.1,.15]])g.fillRect(Math.round(x*r),Math.round(y*r),1,1);
   const id=g.getImageData(0,0,S,S);if(id&&id.data){const d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>90?255:0;g.putImageData(id,0,0)}RSPR.set(key,c);return c}

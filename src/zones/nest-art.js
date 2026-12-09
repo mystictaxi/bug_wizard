@@ -46,7 +46,7 @@ function nestArt(R,n,EY){const dead=n.state==='dead',f=dead?0:n.hp/n.max,act=n.s
   // embers in the cracks while flame is on it; a dead husk smoulders a while
   EY.L=L;EY.top=top;EY.bot=bot}
 // the moving bits over the cached nest: eyes blinking in its mouths, embers while flame is on it
-function nestLive(R,n,EY){const dead=n.state==='dead',act=n.state==='active',burn=!dead&&t-(n.hitT||-9)<.8;if(!dead){const ec=act?'#6dff4a':'#2f8a2a';/* green, like the bugs' */for(const[x,y,ph]of EY)if(Math.sin(t*(act?3:1.2)+ph)<.93)R(x,y,1,1,ec)}
+function nestLive(R,n,EY){const dead=n.state==='dead',act=n.state==='active',burn=!dead&&t-(n.hitT||-9)<.8;if(!dead){const ec=act?'#39ff14':'#2f8a2a';/* green, like the bugs' */for(const[x,y,ph]of EY)if(Math.sin(t*(act?3:1.2)+ph)<.93)R(x,y,1,1,ec)}
   const L=EY.L,top=EY.top,bot=EY.bot;if(burn||(dead&&t-(n.clearT||0)<6))for(let q=0;q<14;q++){const o=L[Math.floor(Math.random()*L.length)],x=Math.floor(o.cx+rnd(-o.rx*.7,o.rx*.7)),tt=top(o,x);if(tt==null)continue;R(x,Math.floor(rnd(tt+2,bot(o,x)-1)),1,1,Math.random()<.5?'#ff8a2a':'#ffc050')}}
 // the nest and its floor are drawn once into small images (redrawn only when it changes state or its char moves on a step), then lit each frame
 /* the nest takes light sac by sac, so it reads as a heap of round sacs, not a flat cut-out: each sac turns its lit side to the light that reaches it (lightVec at the sac, the nest's own glow left out), warm on that side and falling to shadow on the far one. Same lights as everything else; it only adds the turn of the form */
