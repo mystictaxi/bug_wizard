@@ -104,7 +104,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/sconces-decor-art.js` | 31 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 173 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 39 | FLIGHT_RISE, l1Lift, drawRail, drawRail0, drawL1Flights |
-| `fx/flame-stream.js` | 93 | FJ, FJ_PAL, fjHash, fjN, fjReset, fjStep, fjRender, torchFire, fjDraw, fjQueue |
+| `fx/flame-stream.js` | 94 | FJ, FJ_PAL, fjHash, fjN, fjReset, fjStep, fjRender, torchFire, fjDraw, fjQueue |
 | `render/depth-pass.js` | 26 | depthRow, depthQueue, occl, depthSpill, depthDrawRows |
 | `levels/l1-draw-extras.js` | 16 | drawL1RaisedFire, l1Contact, drawL1Haze, drawFrontTile |
 | `props/great-doors.js` | 54 | gateGap, drawGreatDoors, drawDoorSt |
