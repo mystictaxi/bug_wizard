@@ -7513,7 +7513,14 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   const top=new Int16Array(w);{let x0=0,h0=-Math.round(hs(0,5,13)*6);while(x0<w){const x1=Math.min(w,x0+2+Math.floor(hs(x0,6,13)*5)),h1=2-Math.round(Math.pow(hs(x1,7,13),1.4)*10);for(let x=x0;x<x1;x++)top[x]=Math.round(line[x]+h0+(h1-h0)*(x-x0)/(x1-x0));x0=x1;h0=h1}}
   // beside a ramp the rock is broken off rough
   // beside a ramp the face tapers down to the ground (owner, Dec 9: it just ended): over TP px into the ramp its top slopes down to its foot, still craggy
-  const gap=x=>R.rp[x>>4],TP=Math.round(12+fh*.4),tE=new Int16Array(w);for(let x=0;x<w;x++){if(!gap(x)){tE[x]=top[x];continue}let a0=x,a1=x;while(a0>0&&gap(a0-1))a0--;while(a1<w-1&&gap(a1+1))a1++;const tp=Math.max(4,Math.min(TP,Math.round((a1-a0+1)*.3)))/* a narrow ramp: short tapers, so its steps show */;let d=99;for(let e=1;e<tp&&d===99;e++)if(x-e>=0&&!gap(x-e)||x+e<w&&!gap(x+e))d=e;const f=d/tp;tE[x]=d===99?32767:Math.round(line[x]+fh*f+(top[x]-line[x])*(1-f))}
+  const gap=x=>R.rp[x>>4],TP=Math.round(12+fh*.4),tE=new Int16Array(w);
+  /* the cliff tapers into each gap wide and gradual (owner, Dec 9): it starts sinking a tile and more before the gap and eases down into it, an S-curve, not a short ramp */
+  {const dG=new Float32Array(w).fill(1e9),dN=new Float32Array(w).fill(1e9),gw=new Float32Array(w);let l=-1e9;for(let x=0;x<w;x++){if(gap(x))l=x;dG[x]=x-l}l=1e9;for(let x=w-1;x>=0;x--){if(gap(x))l=x;dG[x]=Math.min(dG[x],l-x)}
+    l=-1e9;for(let x=0;x<w;x++){if(!gap(x))l=x;dN[x]=x-l}l=1e9;for(let x=w-1;x>=0;x--){if(!gap(x))l=x;dN[x]=Math.min(dN[x],l-x)}
+    for(let x=0;x<w;x++){if(gap(x)){let a0=x,a1=x;while(a0>0&&gap(a0-1))a0--;while(a1<w-1&&gap(a1+1))a1++;gw[x]=a1-a0+1}}
+    for(let x=0;x<w;x++){let near=0;for(let e=0;e<60&&!near;e++){if(x-e>=0&&gap(x-e))near=gw[x-e];else if(x+e<w&&gap(x+e))near=gw[x+e]}
+      if(!near){tE[x]=top[x];continue}const TI=Math.max(6,Math.min(TP*1.6,near*.45)),TO=TP*1.5,sd2=gap(x)?-dN[x]:dG[x]-1;/* signed: inside the gap negative, out on the face positive */
+      if(sd2>=TO){tE[x]=top[x];continue}const u=Math.max(0,Math.min(1,(sd2+TI)/(TI+TO))),hf=u*u*(3-2*u),f=1-hf;tE[x]=f>=.999?32767:Math.round(line[x]+fh*f+(top[x]-line[x])*(1-f))}}
   const rag=(x,y)=>y<tE[x];
   // the rock: blocks split by vertical joints, each with its strata stepped a little off its neighbour's; every band's top juts out and takes the moon
   // (a bright edge, then the body darkening down to a shadow line under the next band), lumps over it all, darker patches, grime at the foot
