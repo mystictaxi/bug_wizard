@@ -319,7 +319,7 @@ The seed stays until you beat or abandon the level.
 
 ## Bestiary
 
-Fifteen bug types are in the game. The sprite sheet lives on the Poison World Bestiary page.
+Seventeen bug types are in the game. The sprite sheet lives on the Poison World Bestiary page.
 
 | Bug | Class | Size against the exterminator (approximate) | What it does |
 | --- | --- | --- | --- |
@@ -334,13 +334,15 @@ Fifteen bug types are in the game. The sprite sheet lives on the Poison World Be
 | Helm bug | Small | Knee-high (\~70 cm); a flared grey-steel shield over head and fore half, a soft ribbed dull-brown back | Nest 3 only: turns slowly toward you (HELM\_TURN) and walks in; flame on the shield glances off in sparks (tink), no damage. Burn its back: circle it, or make it turn. 7 hp, bites for 1. Nest 3's box formation is a wall of them, shields turned in. |
 | Hopper | Small | Knee-high (\~60 cm); humped body, big jumping thighs | Nest waves: crouches, then leaps up to 4.4 tiles at you in one high arc, over anything (a ring of bugs included), and bites where it lands. A few come up outside each ring and leap in over it |
 | Ember moth | Small | Wingspan \~50 cm | Drawn to light; bursts into flame |
+| Water strider | Small | Body \~50 cm long, legs spanning \~1.2 m; flat on the water | Forest swamp only. Skates on the scum: rests, then rows off (a small ring from each oar) and glides to a stop. Darts away when you wade close, picking open water along the bank, never bumping into the shore. Harmless. Black body, green eyes, torch rim on the side facing the flame |
 | Locust | Event | \~40 cm | Swarms that sweep across the room |
 | Wasp | Event | \~40 cm, at head height | Ring that spirals in, then circles and dives |
-| Rhino beetle | Big | Mini boss (Dec 4): twice its old size, about 2.4 m long (the big one about 3 m); a top-down pixel sprite like the mites, ridged wing cases, a dull bone horn; always shows its health bar | Charges in straight lines |
+| Rhino beetle | Big | Mini boss (Dec 4): twice its old size, about 2.4 m long (the big one about 3 m); a top-down pixel sprite like the mites, ridged wing cases, a dull bone horn; always shows its health bar | Charges in straight lines; an insect chirp (two quick trains of clicks) warns as each charge starts |
 | Centipede | Big | Body as wide as a person is tall; many people long | Cages you with its body, hunts survivors |
 | Daddy long legs | Big | Body chest-high; legs span \~3.5 m | Lives in webs, spits webs that freeze you; 14 life (Dec 6: half what it was) |
 | Skull beetle | Big | Waist-high, \~1.3 m long | Telegraphs a line, then strikes along it |
 | Bombardier | Big | Waist-high, \~1 m long | Sprays a cone of toxic fumes |
+| Big water strider | Big | Body \~90 cm long with a long stabbing beak, legs spanning \~2 m, two pixels thick | One for every 3 small striders (the swamp: 7 small, 2 big; a bigger pond gets more of both). Hunts you while you wade within \~6 tiles: rows in, stops and rears with its forelegs up while a pink lane on the water shows its line, then lunges and stabs for 1 and backs off. 6 hp; flame and sword hurt it (flashes pink), it splats when it dies |
 
 ### Enemy readability
 
@@ -527,6 +529,22 @@ Open: should a quiet room ever sit next to a nest room, or would that read as re
 - The way off the entrance hall must impress on a first visit: each side door leads, by a short hall, into an octagonal tower room (a statue, braziers, banners) where the route turns into the wing.
 - The back corridor looks out over the courtyard through arches or windows on its north wall, but you can't get out to it: there's a long drop to the garden below.
 - The kitchen wing has no door to the courtyard. The household wing's courtyard door is barricaded with furniture and stays blocked forever. The garden lobby's big doors are the only way between the ground floor and the courtyard.
+
+**Forest (outdoor map, Dec 9)**
+
+A dark poisoned wood under the moon: tall bare trunks, rock terraces, ponds and one big central swamp. Code: `src/outdoors/` (garden-setup, pools, grass), `src/world/ledges.js`, `src/creatures/bugs/water_strider.js`; bot: `bot/run.py 9 1 '{"forest":1}'`.
+
+- **Trees:** trunks only, no boughs or bushes, as tall as the tallest columns (8.6 tiles) and fading out at the top. Each leans, bends and tapers, with burls, knots and bark scars, in mixed sizes. Trees never overlap (their visible boxes keep clear), no two share a tile row within sight, and the treeline staggers. No see-through circle behind a tree.
+- **Tree light and collision:** a moon rim from behind on the trunk's sides, shown only inside the torchlight; no torch rim on the roots. Collision is the trunk's width only (its foot row and the row behind), not the roots; standing on the roots in front, you draw in front of the tree.
+- **Ledges:** jagged rock terraces 1 or 2 tiles high. You drop off with a hop (2 tiles hurts) and go up only through a gap. Small bugs climb slowly; ram bugs and rhino beetles can't.
+- **Gaps in a ledge:** every way up is an open break at least 3 tiles wide, with no stair art. The cliff tapers into it in a wide, gradual S-curve that never eats into those 3 clear tiles. No grass or weeds grow in a gap or in the two rows either side of it, so the break reads clear.
+- **Ledge grass:** tops grassed right to the crag edge, short turf only on the top row so nothing tall stands over the rock. The foot is bare right under the face, then short tufts fade back in over about 7 rows (the ledge's moon shadow). Nothing straddles an edge: no tree, pond, rock or log on the lip, face or foot, and no tree in front of a face.
+- **Ground:** grass in clumps, each blade its own column with a gap (black root, dark blue, dark green tips), five wind poses; grass covers the player only when rooted below his feet. No ferns, bushes or fallen logs. Four boulders with green lichen. A chartreuse poison mist with a faint glow. Footsteps: a soft grass sound off stone; a soft slosh in water.
+- **Ponds:** round, wobbly ovals, never straight shores. Dark water with the torch reflected under the torch, mirrored trunks, and wading rings dropped where you step that spread and fade. A ring of green scum along the shore parts in your wake and drifts back. Nothing grows in the water but a few reeds at the edge. No bug spawns in a pond.
+- **Pond banks:** the far bank is thick with grass and weeds; the side banks get turf, sprigs and reeds; the near bank gets short turf only, so nothing blocks the view of the water.
+- **Trees at ponds:** a pond under about 30 tiles of water is a pool and has no trees. A bigger pond gets about 3 trees for the swamp's size, scaled by area, standing only on its far (north) shore and breaking its edge. Never on the near shore, never out in the water, no trunk ripples, no drip spots on the water.
+- **The swamp:** one really big pond, a long oval twice as wide as deep, as near the forest's middle as the ledges and trail allow, scummed over from shore to shore. Water striders live on it (Bestiary): 7 small and one big for every 3 small; a bigger pond gets more of both. The scum only parts while a strider darts.
+- **Wading:** the player sinks gradually as he walks into a pond and rises as he leaves. Everything below the waterline is hidden, both copies of the sprite, and the cut edge gets no outline or torch rim.
 
 ## Bosses & levels
 
