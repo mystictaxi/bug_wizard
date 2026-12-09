@@ -11,12 +11,12 @@ function ldgGen(G,rx,ry,rw,rh,rn,mark){
     const lip=x=>L[x-rx];
     // where the trail crosses: a ramp its width and a tile either side, the curve held to one lip row under it
     const tx=[];for(let x=rx;x<rx+rw;x++)for(let y=lip(x)-1;y<=lip(x)+D.h+1;y++)if(G.path[x+y*W]){tx.push(x);break}
-    let ta=-1,tb=-1,tc=rx+rw/2;if(tx.length){ta=Math.max(rx+1,Math.min(...tx)-1);tb=Math.min(rx+rw-2,Math.max(...tx)+1);const l=lip(Math.round((ta+tb)/2));for(let x=ta;x<=tb;x++)L[x-rx]=l;tc=(ta+tb)/2}
+    let ta=-1,tb=-1,tc=rx+rw/2;if(tx.length){ta=Math.max(rx+1,Math.min(...tx)-1);tb=Math.min(rx+rw-2,Math.max(...tx)+1);while(tb-ta<2){if(ta>rx+1)ta--;else if(tb<rx+rw-2)tb++;else break}/* every way up at least three tiles wide, so you can't miss it (owner, Dec 9) */const l=lip(Math.round((ta+tb)/2));for(let x=ta;x<=tb;x++)L[x-rx]=l;tc=(ta+tb)/2}
     for(let x=rx;x<rx+rw;x++){const l=lip(x);for(let y=ry;y<=l;y++)E[x+y*W]+=D.h;for(let r=1;r<=D.h;r++){const k=x+(l+r)*W;F[k]=r;FH[k]=D.h}}
     const addRamp=(a,b,kind)=>{for(let x=a;x<=b;x++)for(let r=1;r<=D.h;r++)RP[x+(lip(x)+r)*W]=kind;ramps.push({x0:a,x1:b,h:D.h,kind,y:lip(a),sd:(rn()*1e9)>>>0})};
     if(ta>=0)addRamp(ta,tb,1);
     // root steps somewhere well off the trail
-    for(let tr=0;tr<60;tr++){const x=rx+5+Math.floor(rn()*(rw-11));if(Math.abs(x+1-tc)<14||lip(x)!==lip(x+1))continue;addRamp(x,x+1,2);break}
+    for(let tr=0;tr<60;tr++){const x=rx+5+Math.floor(rn()*(rw-11));if(Math.abs(x+1-tc)<14||lip(x)!==lip(x+1)||lip(x)!==lip(x+2))continue;addRamp(x,x+2,2);break}/* three tiles wide (owner, Dec 9) */
     // the face: one piece the width of the forest, its columns stepping with the lip; none where a ramp is
     {const rp=new Uint8Array(rw);for(let x=rx;x<rx+rw;x++)rp[x-rx]=RP[x+(lip(x)+1)*W]?1:0;runs.push({x0:rx,x1:rx+rw-1,L:L.slice(),h:D.h,rp,sd:(rn()*1e9)>>>0})}
     // nothing else straddles an edge: no tree, pond, stone or log on the lip, the face or its foot; no tall grass on the rock
