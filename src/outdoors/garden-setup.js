@@ -79,7 +79,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     // Drawn like the forest's trees (G.edgeT), in the solid margin; blocks nothing itself (the margin is already solid)
     G.edgeT=[];{const TK=[1,2,5,9,13],put=(x,y,lo)=>{const s=TS0[TK[Math.floor(rn()*TK.length)]];G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo,lx:Math.min(rx+rw-.5,Math.max(rx+.5,x+.5)),ly:Math.min(ry+rh-.5,Math.max(ry+.5,y+1.6))})};
       for(let d=0;d<2;d++){const st=()=>2+Math.floor(rn()*2),j=()=>Math.floor(rn()*2);
-        for(let x=rx-5+d;x<rx+rw+5;x+=st())put(x,ry-1-2*d-j(),0);/* north */
+        if(!d)for(let x=rx-5;x<rx+rw+5;x+=st())put(x,ry-1-j()+Math.floor(G.edgeD.N[Math.max(0,Math.min(W-1,x))]||0),0);/* north: one row, on the creeping edge, black behind (owner, Dec 9) */
         for(let y=ry+d;y<ry+rh+1;y+=st()){put(rx-2-2*d-j(),y,0);put(rx+rw+1+2*d+j(),y,0)}/* west, east */
         /* south: no trunks, the canopy's treetops (src/outdoors/forest-canopy.js) */}}
     G.bushes=[];for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const e=Math.min(x-rx,y-ry,rx+rw-1-x,ry+rh-1-y);if(e>1||occ[k]||solid[k]||G.path[k])continue;if(rn()<.55){/* no bushes in the forest (owner, Dec 9): the rim stays plain grass, the wall behind it stops you */}}
