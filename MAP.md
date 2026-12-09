@@ -150,7 +150,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-texture.js` | 26 | drawChancel, drawFloorTex |
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
 | `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
-| `render/draw.js` | 690 | draw, crack, wd |
+| `render/draw.js` | 691 | draw, crack, wd |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 81 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/tables.js` | 47 | WD, tblTheme, tblFlies, TI, TBLIT, TBLCP |
@@ -205,13 +205,14 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `zones/nest-art.js` | 80 | NEST_P, NEST_LOBES, NEST_GUYS, nestArt, nestLive, nestForm, nestCache, nestFloor, nestOverP |
 | `fx/indoor-mist.js` | 43 | nestFR, IM_R, imWall, imBuild, imStep, imDrawRow, mistStir, mistDither |
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
-| `props/bones.js` | 49 | BSPR, boneSpr, drawBones, boneSprite |
+| `props/bones.js` | 51 | BSPR, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
 | `outdoors/garden-setup.js` | 155 | gard, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
 | `outdoors/garden-art.js` | 313 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 102 | GRS, nesBig, NGR, nesTuftDraw, nesLv, nesBake, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 88 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, BAR_RED |
 | `outdoors/garden-draw.js` | 113 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, gDrawSkel, drawGardenRow, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, gardenOcc, gardenDrips |
+| `outdoors/forest-canopy.js` | 39 | FCAN_PAD, fCanopyBake, fCanopy |
 | `outdoors/pools.js` | 95 | gPoolsInit, algB, gPondD, gPoolBake, gDrawPools |
 | `creatures/bugs/water_strider.js` | 53 | striders, stridDodge, stridHurt |
 | `world/ledges.js` | 128 | LDG, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgPlayer, ldgMite, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgDrawRow, ldgTopY |

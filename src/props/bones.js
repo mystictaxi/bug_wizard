@@ -28,15 +28,17 @@ function boneSprite(b){const S=new Map(),R=(a,c)=>a+Math.random()*(c-a),pk=a=>a[
   seg=(x0,y0,x1,y1)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)put(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,1)},
   lim=(x,y,a1,l1,a2,l2,kn)=>{const x1=x+Math.cos(a1)*l1,y1=y+Math.sin(a1)*l1,x2=x1+Math.cos(a2)*l2,y2=y1+Math.sin(a2)*l2;seg(x,y,x1,y1);seg(x1,y1,x2,y2);if(kn)put(x2+Math.cos(a2),y2+Math.sin(a2),1)},
   long=(x,y,a,l)=>{const dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;seg(x,y,x+dx*l,y+dy*l);for(const e of[0,l]){put(x+dx*e+px,y+dy*e+py,1);put(x+dx*e-px,y+dy*e-py,1)}},
-  skull=(x,y,v)=>{x=Math.round(x)-2;y=Math.round(y)-2;for(let j=0;j<4;j++)for(let i=0;i<5;i++)if(!(j===3&&(i===0||i===4)))put(x+i,y+j,j===0?2:1,1);
+  skull=(x,y,v)=>{if(b.ch){/* big skull (the wizard's proportions): 7 wide, 6 high, jaw narrower, two round eye holes, nose */x=Math.round(x)-3;y=Math.round(y)-3;for(let j=0;j<6;j++)for(let i=0;i<7;i++)if(!((j===0||j===5)&&(i===0||i===6))&&!(j===5&&(i===1||i===5)))put(x+i,y+j,j<2?2:1,1);
+      if(v==='b'){put(x+2,y+2,1,1);put(x+4,y+3,3,1)}else{const o=v==='s'?1:0;put(x+1+o,y+2,3,1);put(x+2+o,y+2,3,1);put(x+1+o,y+3,3,1);put(x+4+o,y+2,3,1);put(x+5+o>6?6:x+5+o,y+2,3,1);put(x+4+o,y+3,3,1);put(x+3+o,y+4,3,1);put(x+2,y+5,3,1);put(x+4,y+5,3,1)}return}
+    x=Math.round(x)-2;y=Math.round(y)-2;for(let j=0;j<4;j++)for(let i=0;i<5;i++)if(!(j===3&&(i===0||i===4)))put(x+i,y+j,j===0?2:1,1);
     if(v==='f'){put(x+1,y+1,3,1);put(x+3,y+1,3,1);put(x+2,y+3,3,1)}else if(v==='s'){put(x+3,y+1,3,1);put(x+4,y+2,1,1);put(x+1,y+3,3,1)}else{put(x+1,y+1,1,1);put(x+3,y+2,3,1)}},
-  body=(A,o)=>{const dx=Math.cos(A),dy=Math.sin(A),s0=o.s0||0,at=(s,t)=>[dx*(s+s0)-dy*t,dy*(s+s0)+dx*t],c=o.cv||0,N=at(-6,0),M=at(-1.5,c),P=at(o.half?0:3,c*.4);
+  body=(A,o)=>{const K=b.ch?.6:1/* the forest's: short body and limbs under the big skull */,dx=Math.cos(A),dy=Math.sin(A),s0=o.s0||0,at=(s,t)=>[(dx*(s+s0)-dy*t)*K,(dy*(s+s0)+dx*t)*K],c=o.cv||0,N=at(-6,0),M=at(-1.5,c),P=at(o.half?0:3,c*.4);
     seg(...N,...M);seg(...M,...P);
     for(const[s,w]of[[-5,2.6],[-3.4,3],[-1.8,2.4]]){const q=c*(s+6)/4.5;for(const sd of[-1,1]){if(o.one&&sd!==o.one)continue;const a=at(s,q),m=at(s+.6,q+sd*w*.6),e=at(s+1.4,q+sd*w);seg(...a,...m);seg(...m,...e)}}
     if(!o.half){const a=at(3,c*.4-2),e=at(3,c*.4+2);seg(...a,...e);seg(...a,...at(4.5,c*.4-1.4));seg(...e,...at(4.5,c*.4+1.4))}
-    for(const[i,sd]of[[0,1],[1,-1]]){const r=o.arms&&o.arms[i];if(r){const h=at(-5.4,sd*2.6);lim(h[0],h[1],A+r[0],4,A+r[0]+r[1],3.5,1)}
-      const g=!o.half&&o.legs&&o.legs[i];if(g){const h=at(4.5,c*.4+sd*1.4);lim(h[0],h[1],A+g[0],g[2]||5,A+g[0]+g[1],g[3]||5,1)}}
-    const k=at(-8.5+(o.sk?o.sk[0]:0),o.sk?o.sk[1]:0);skull(k[0],k[1],o.v||'f')};
+    for(const[i,sd]of[[0,1],[1,-1]]){const r=o.arms&&o.arms[i];if(r){const h=at(-5.4,sd*2.6);lim(h[0],h[1],A+r[0],4*K,A+r[0]+r[1],3.5*K,1)}
+      const g=!o.half&&o.legs&&o.legs[i];if(g){const h=at(4.5,c*.4+sd*1.4);lim(h[0],h[1],A+g[0],(g[2]||5)*K,A+g[0]+g[1],(g[3]||5)*K,1)}}
+    const k=at(-8.5-(b.ch?2:0)+(o.sk?o.sk[0]:0),o.sk?o.sk[1]:0);skull(k[0],k[1],o.v||'f')};
   const p=b.p,A=1.5708+R(.7,5.58);
   if(p==='slump'){const A2=1.5708+R(-.22,.22),out=Math.random()<.5,dr=pk([[0,0,'f'],[1.5,2.4,'s'],[1.5,-2.4,'s'],[3,0,'b']]);
     body(A2,{s0:-1.5,cv:R(-.8,.8),sk:dr,v:dr[2],arms:[[R(.3,.9),R(-.2,.7)],[-R(.3,.9),-R(-.2,.7)]],legs:[[R(1,1.45),out?-R(.5,.9):-R(1.4,1.9),4,out?5:4],[-R(1,1.45),Math.random()<.5?R(.5,.9):R(1.4,1.9),4,4]]})}

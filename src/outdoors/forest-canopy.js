@@ -1,0 +1,39 @@
+// FOREST CANOPY (owner, Dec 9: "leaves and branches that halo around the map so we suggest the canopy is overhead"; the bottom "just tree leaves
+// bordering as if we are seeing over the tops of trees"; then "more like gnarly branches with leaves, not so lush"). One sprite for the whole map,
+// baked when the forest is laid out, drawn on the wall layer over the trees. Past the edge the margin goes to black; out of it gnarled limbs reach in
+// over the edge (hanging down from the north, across from the sides, up from the south's treetops), twisting, tapering, forking, moonlit along
+// their upper side (GBARK), with sparse clusters of small leaves toward their ends and a thin straggle of leaves along the margin's edge, gaps
+// between. Never more than about half a tile of leaves over the walkable ground (only bare twigs reach further), so it never hides you.
+const FCAN_PAD=10;
+function fCanopyBake(G){const[rx,ry,rw,rh]=G.rect,S=16,PD=FCAN_PAD*S/* headroom above the map: the north crowns stand over row 0 */,CW=W*S,CH=H*S+PD,rn=gRng(((rx*7919)^(rw*104729)^(Math.random()*1e9))>>>0);
+  const LF=[[8,16,12],[12,26,18],[18,38,24],[26,52,30],[36,68,38],[50,88,50]],BK=GBARK;
+  const x0=rx*S,x1=(rx+rw)*S,yN=(ry-2)*S+PD,yS=(ry+rh)*S+PD;
+  const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d'),id=g.createImageData(CW,CH),D=id.data,HS=(x,y)=>((((x*374761393)^(y*668265263))*1274126177)>>>0)/4294967296;
+  const set=(x,y,r,gg,b)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=CW||y>=CH)return;const q=(x+y*CW)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255};
+  // inward distance past the edge (px; >0 inside the margin): the margin goes to black past ~2 tiles
+  const out=(x,y)=>Math.max(x0-x,x-x1,yN-y,y-yS);
+  for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const o=out(x,y);if(o>30)set(x,y,3,5,6)}
+  const leaf=(x,y,v)=>{const i=Math.max(0,Math.min(LF.length-1,Math.floor(v*LF.length))),C=LF[i];set(x,y,C[0],C[1],C[2]);if(HS(x,y*3)<.6)set(x+1,y,C[0]*.8,C[1]*.8,C[2]*.8)};
+  const cluster=(cx,cy,r,dim)=>{const n=Math.round(r*r*.9);for(let q=0;q<n;q++){const a=rn()*6.283,d=Math.sqrt(rn())*r,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*.8,nx=(x-cx)/r,ny=(y-cy)/r;
+    leaf(x,y,.55-nx*.35-ny*.45+(rn()-.5)*.3-dim)}};
+  const tips=[];
+  // a gnarled limb: wanders, tapers from w, kinks, forks; lit along the side facing the moon (north-west)
+  const limb=(x,y,a,L,w,dep)=>{const ph=rn()*6.283,cv=(rn()<.5?-1:1)*(.04+rn()*.05);for(let s=0;s<L;s++){a+=(rn()-.5)*.3+Math.sin(s*.17+ph)*cv*2.2;/* twisting: it bends one way, then back */x+=Math.cos(a);y+=Math.sin(a);const ww=Math.max(1,w*(1-s/L*.75)),nx=-Math.sin(a),ny=Math.cos(a);
+      for(let t=-ww/2;t<ww/2;t+=.5){const px=x+nx*t,py=y+ny*t,lit=(nx*t*-.45+ny*t*-.55)>ww*.2;set(px,py,...(lit?BK[2]:t>ww*.3?BK[0]:BK[1]))}
+      if(s>L*.3&&rn()<.05&&dep<3)limb(x,y,a+(rn()<.5?-1:1)*(.5+rn()*.6),(L-s)*(.5+rn()*.3),ww*.7,dep+1);if(s>L*.5&&rn()<.07)tips.push([x,y,dep])}tips.push([x,y,dep])};
+  // the margin's edge: a thin straggle of leaf clusters hiding the trunks' tops
+  for(let x=-10;x<CW+10;x+=7+rn()*9){cluster(x,yN-6-rn()*14,4+rn()*4,.15);cluster(x,yS+6+rn()*12,4+rn()*5,.05)}
+  for(let y=yN;y<yS+20;y+=7+rn()*9){cluster(x0-6-rn()*14,y,4+rn()*4,.15);cluster(x1+6+rn()*14,y,4+rn()*4,.15)}
+  // limbs reaching in
+  for(let x=x0-10;x<x1+10;x+=26+rn()*30)limb(x,yN-24-rn()*10,1.5708+(rn()-.5)*1.1,34+rn()*26,3.5+rn()*2,0);
+  for(let x=x0-10;x<x1+10;x+=26+rn()*30)limb(x,yS+26+rn()*10,-1.5708+(rn()-.5)*1.1,24+rn()*16,3.5+rn()*2,0);
+  for(let y=yN-10;y<yS+10;y+=26+rn()*30){limb(x0-26-rn()*10,y,(rn()-.5)*1.6,30+rn()*22,3.5+rn()*2,0);limb(x1+26+rn()*10,y,Math.PI+(rn()-.5)*1.6,30+rn()*22,3.5+rn()*2,0)}
+  // sparse leaves at the limbs' ends, kept out of the walkable ground past half a tile
+  for(const[x,y,dep]of tips){if(out(x,y)<-8||rn()<.35)continue;cluster(x,y,3+rn()*3.5-dep*.5,0)}
+  g.putImageData(id,0,0);G.cnv=c}
+// drawn through a scratch canvas: the slice on screen, darkened toward black away from your torch (stays opaque, so what's under it stays hidden)
+function fCanopy(j0,j1){const G=gard;if(!G||!G.forest)return;if(!G.cnv)fCanopyBake(G);const u=Math.max(1,Math.round(TS/16)),S=16,PD=FCAN_PAD*S,sy0=Math.max(0,(Math.floor(camY-VH/2/TS)-2)*S+PD)/* j0 stops at row 0; the crowns go on above it */,sy1=Math.min(H*S+PD,(j1+3)*S+PD);if(sy1<=sy0)return;
+  const cw=W*S,ch=sy1-sy0;let b=fCanopy.b;if(!b)b=fCanopy.b=document.createElement('canvas');if(b.width<cw||b.height<ch){b.width=cw;b.height=Math.max(b.height,ch)}const g=b.getContext('2d');
+  g.globalCompositeOperation='copy';g.drawImage(G.cnv,0,sy0,cw,ch,0,0,cw,ch);g.globalCompositeOperation='source-atop';
+  const px=P.x*S,py=P.y*S+PD-sy0-8,gr=g.createRadialGradient(px,py,3*S,px,py,12*S);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=gr;g.fillRect(0,0,cw,ch);g.globalCompositeOperation='source-over';
+  const sv=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,cw,ch,Math.round(X(0)),Math.round(Y((sy0-PD)/S)),cw*u,ch*u);ctx.imageSmoothingEnabled=sv}

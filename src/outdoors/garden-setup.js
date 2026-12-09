@@ -67,13 +67,13 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       const inw=y0>ry+2?-1:1,o0=Math.floor(rn()*6);for(let k=0;k<6;k++){const o=(o0+k)%6,x=x0+dx*s+(dy?Math.floor(rn()*2):0),y=dx?y0+inw*o:y0+dy*s;if(ok(x,y)){const c=pick(x,y);if(!clash(c)){tree(x,y,1,c);break}}}}
     for(const t of G.trees)mark(t.x-4,t.y-3,9,8,0);
     // the forest's wall (owner, Dec 9: "intuitive that you can't go any further"): outside the edge, trunks packed shoulder to shoulder two deep on the
-    // north, west and east, a dark wood you can't get through; on the south (in front of you in the 3/4 view) stumps broken off waist high, so the wall
-    // never hides you. Drawn like the forest's trees (G.edgeT), in the solid margin; blocks nothing itself (the margin is already solid)
+    // north, west and east, a dark wood you can't get through, under the canopy (forest-canopy.js); on the south only the canopy's treetops.
+    // Drawn like the forest's trees (G.edgeT), in the solid margin; blocks nothing itself (the margin is already solid)
     G.edgeT=[];{const TK=[1,2,5,9,13],put=(x,y,lo)=>{const s=TS0[TK[Math.floor(rn()*TK.length)]];G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo,lx:Math.min(rx+rw-.5,Math.max(rx+.5,x+.5)),ly:Math.min(ry+rh-.5,Math.max(ry+.5,y+1.6))})};
       for(let d=0;d<2;d++){const st=()=>2+Math.floor(rn()*2),j=()=>Math.floor(rn()*2);
         for(let x=rx-5+d;x<rx+rw+5;x+=st())put(x,ry-1-2*d-j(),0);/* north */
         for(let y=ry+d;y<ry+rh+1;y+=st()){put(rx-2-2*d-j(),y,0);put(rx+rw+1+2*d+j(),y,0)}/* west, east */
-        for(let x=rx-5+d;x<rx+rw+5;x+=st())put(x,Math.min(H-1,ry+rh+2+d),d?18+Math.floor(rn()*8):12+Math.floor(rn()*6))/* south: stumps, two rows out and knee high in front (their tops no higher than your legs when you stand at the edge), taller behind */}}
+        /* south: no trunks, the canopy's treetops (src/outdoors/forest-canopy.js) */}}
     G.bushes=[];for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const e=Math.min(x-rx,y-ry,rx+rw-1-x,ry+rh-1-y);if(e>1||occ[k]||solid[k]||G.path[k])continue;if(rn()<.55){/* no bushes in the forest (owner, Dec 9): the rim stays plain grass, the wall behind it stops you */}}
     for(let q=0,tr=0;q<Math.round(rw*rh/170)&&tr<3000;tr++){const x=rx+5+Math.floor(rn()*(rw-10)),y=ry+5+Math.floor(rn()*(rh-10));if(!free(x-1,y-1,3,3,1,true)||!free(x-3,y-2,7,6,0,false))continue;const c=pick(x,y);if(clash(c))continue;tree(x,y,0,c);q++}
     /* trees and ponds (owner, Dec 9): a tree by a pond stands right on its shore, its trunk breaking the line of the edge, never just inside it;
@@ -144,8 +144,8 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   G.skel=[];if(G.forest){const clr=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-2;a<=2;a++){const k=x+a+(y+b)*W;if(k<0||k>=N||solid[k])continue;G.grass[k]=Math.abs(a)<2&&b===0?0:Math.min(G.grass[k],1);if(G.weed)G.weed[k]=0}},
       near=(x,y)=>G.skel.some(b=>Math.hypot(b.x-x,b.y-y)<10),bad=k=>solid[k]||G.path[k]||(G.wet&&G.wet[k])||(LDG&&LDG.F[k]),
       fine=(x,y,b0)=>{for(let b=b0;b<=1;b++)for(let a=-1;a<=1;a++)if(bad(x+a+(y+b)*W))return false;return y<ry+rh-8/* not at the start, by the south edge */};
-    const RK=G.rocks.slice().sort(()=>rn()-.5);let nr=0;for(const R of RK){if(nr>=2)break;const x=R.x+Math.floor(R.w/2),y=R.y+R.d;if(x<rx+1||!fine(x,y,0)||near(x+.5,y))continue;G.skel.push({x:x+.5,y:y+.3,p:'slump',fx:rn()<.5?1:-1});clr(x,y);nr++}
-    const PS=['sprawl','prone','curl'];for(let q=0,tr=0;q<Math.max(3,Math.round(rw*rh/900))&&tr<2000;tr++){const x=rx+3+Math.floor(rn()*(rw-6)),y=ry+3+Math.floor(rn()*(rh-6));if(!fine(x,y,-1)||near(x+.5,y+.5))continue;G.skel.push({x:x+.5,y:y+.5,p:PS[q%3],fx:rn()<.5?1:-1});clr(x,y);q++}}
+    const RK=G.rocks.slice().sort(()=>rn()-.5);let nr=0;for(const R of RK){if(nr>=2)break;const x=R.x+Math.floor(R.w/2),y=R.y+R.d;if(x<rx+1||!fine(x,y,0)||near(x+.5,y))continue;G.skel.push({x:x+.5,y:y+.3,p:'slump',ch:1,fx:rn()<.5?1:-1});clr(x,y);nr++}
+    const PS=['sprawl','prone','curl'];for(let q=0,tr=0;q<Math.max(3,Math.round(rw*rh/900))&&tr<2000;tr++){const x=rx+3+Math.floor(rn()*(rw-6)),y=ry+3+Math.floor(rn()*(rh-6));if(!fine(x,y,-1)||near(x+.5,y+.5))continue;G.skel.push({x:x+.5,y:y+.5,p:PS[q%3],ch:1,fx:rn()<.5?1:-1});clr(x,y);q++}}
   // moon shadows: the high north wall throws a long band, the west wall a narrow one; trees, statues and columns throw theirs toward you
   const stamp=(x0,y0,ax,ay,a)=>{for(let y=Math.floor(y0-ay);y<=y0+ay;y++)for(let x=Math.floor(x0-ax);x<=x0+ax;x++){if(x<0||y<0||x>=W||y>=H)continue;const d=Math.hypot((x+.5-x0)/ax,(y+.5-y0)/ay);if(d<1){const k=x+y*W;G.sh[k]=Math.max(G.sh[k],a*Math.min(1,(1-d)*1.6))}}};
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const dN=y-ry+.5,dW=x-rx+.5;G.sh[x+y*W]=Math.max(dN<4?Math.pow(1-dN/4,.7):0,dW<1.8?1-dW/1.8:0)*.9}
