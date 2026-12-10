@@ -1,12 +1,12 @@
 > Mirror of the live design bible: https://claude.ai/artifact/MEEKwCREYSZ6uGy1sLmz2U. Edit the live doc, not this file.
 
-# POISON WORLD — Design Bible
+# POISON POND — Design Bible
 
 Nov 29, 2026 · @Gage
 
 ## Pitch & pillars
 
-Poison World (title chosen Dec 5; formerly Cursed Nest and Bug Wizard) is a top-down survivors-like: Joryn, a masked wizard-exterminator with a magic sword crosses a poisoned world to an ancient castle keep overrun by giant, gross bugs.
+Scope change (Dec 10): the game is now POISON POND, a small, finishable experience, the owner's first completed game. It is mysterious, with minimal narrative. Joryn and Zwen are out, saved for a bigger adventure later. Everything below is the larger plan this grew from; it stays for reference until the smaller plan replaces it. Before that: Poison World (title chosen Dec 5; formerly Cursed Nest and Bug Wizard) was a top-down survivors-like: Joryn, a masked wizard-exterminator with a magic sword crosses a poisoned world to an ancient castle keep overrun by giant, gross bugs.
 
 - **Hook:** the big bugs look insane, and the game is beautiful and atmospheric for the genre, with quiet moments and real exploration.
 - **Detective work:** infestations hide under furniture. Reading clues and searching rooms is half the game.
