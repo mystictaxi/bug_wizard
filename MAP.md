@@ -82,6 +82,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `centipede` | boss centipede | Centipede | `creatures/shared.js` | `centipede` |
 | `player` | char | Player (the exterminator) | `creatures/shared.js` | `player`, `pigplayer` |
 | `survivor` | char | Survivor | `creatures/shared.js` | `survivor` |
+| `worb` | char | Worb the wizard | `creatures/npcs/worb.js` | `worb` |
 
 ## Files
 
@@ -114,7 +115,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
 | `debug/bot-hook.js` | 508 | st, log, D, field, bfs, goTo, reach, pd, canHit, pathLen, bugs, sporeAt, flameClear, walkable, steer, fight, nestBox, isNest, nestApproach, dodge, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, cyTour, forestWander, bossReady, look, known, hallFound, frontier, exploreStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
-| `debug/inspect.js` | 73 | INSPECT, INSP, inspIdx, inspRoom, inspItems, inspPick, inspEl, inspCard, inspFrame, setUnlit, setInspect |
+| `debug/inspect.js` | 74 | INSPECT, INSP, inspIdx, inspRoom, inspItems, inspPick, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `combat/streak-mods-pickups.js` | 96 | smash, KS, MODS, stkAt, MOD, stkFight, stkReset, stkKill, SP, spreeKill, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, drawTopUp, PICK_GLOW, drawPicks, drawOrb |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
 | `combat/damage.js` | 26 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer |
@@ -150,7 +151,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-texture.js` | 26 | drawChancel, drawFloorTex |
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
 | `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
-| `render/draw.js` | 691 | draw, crack, wd |
+| `render/draw.js` | 692 | draw, crack, wd |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 81 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/tables.js` | 47 | WD, tblTheme, tblFlies, TI, TBLIT, TBLCP |
@@ -232,6 +233,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bugs/millipede.js` | 11 | MSPR, milliSprite |
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
+| `creatures/npcs/worb.js` | 24 | npcs, WORB, worbArt, drawWorb, drawNpcs |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
 | `render/lights.js` | 47 | drawLights, dodgeOp, drawLights0 |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |

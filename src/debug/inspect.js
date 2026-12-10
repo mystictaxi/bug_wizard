@@ -32,6 +32,7 @@ function inspItems(){const I=inspIdx(),out=[],T=TS;
   for(const b of beetles||[])cre(I.bug.beetle,'beetle',b.x,b.y,1.2);
   for(const c of cents||[])if(c.segs&&c.segs[0])cre(I.bug.centipede,'centipede',c.segs[0].x,c.segs[0].y,1);else if(c.x!==undefined)cre(I.bug.centipede,'centipede',c.x,c.y,1);
   for(const f of folk||[])if(f.state!=='saved')cre(PIECES.survivor,'survivor',f.x,f.y,.45,.8);
+  for(const o of npcs||[])cre(PIECES[o.kind],o.kind,o.x,o.y,.6,.9);
   if(P)cre(PIECES.player,'player',P.x,P.y,.45,.8);
   return out}
 // the front-most thing under (x,y): creatures first, then the one whose foot is nearest the viewer, then the smallest

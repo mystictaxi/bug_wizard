@@ -143,6 +143,7 @@ creatures/bugs/ember_moth.js
 creatures/bugs/millipede.js
 creatures/bosses/rhino_beetle.js
 creatures/shared.js
+creatures/npcs/worb.js
 creatures/centipede-sprite.js
 render/lights.js
 modes/speed-test.js

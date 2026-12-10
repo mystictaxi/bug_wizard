@@ -153,6 +153,7 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
   for(const m of mites)if(!m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)){const hc=m.hole&&holeClip(m.hole);if(m.kind==='milli'&&!m.skin)drawMilli(m);else{const pv=pitVis(m.x,m.y);if(pv>.02){if(pv<1)ctx.globalAlpha=pv;if(PO().bugs&&m.kind!=='flea'&&(m.hole||pv<1)){const s=(m.skin?SKIN_R[m.skin]:m.r)*TS;ctx.fillStyle='rgba(0,0,4,.5)';ctx.beginPath();ctx.ellipse(X(m.x),Y(m.y)+s*.35,s*1.6,s*1.15,0,0,6.283);ctx.fill()}drawMite(m.skin?skinView(m):m);ctx.globalAlpha=1}}if(hc)ctx.restore()}
   drawSupplyFloor();
   
+  drawNpcs(vis);
   for(const f of folk){if(f.state==='saved'||!vis(f.x,f.y)||!SEEN(f.x,f.y,f))continue;const x=X(f.x),y=Y(f.y),s=TS*.3;
     if(f.state==='webbed'){const bw=TS*.9,u=Math.max(1,Math.round(TS/16)),by=y-u*29;if(f.free>0){ctx.strokeStyle='#efe6d8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-u*12,u*16,-1.571,-1.571+6.283*Math.min(1,f.free/1.5));ctx.stroke()}ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,by,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,by,bw*Math.max(0,f.hp/10),4);continue}
     if(f.state==='dead'){ctx.fillStyle='rgba(120,20,20,.55)';ctx.beginPath();ctx.ellipse(x,y,TS*.5,TS*.3,0,0,6.283);ctx.fill();continue}
