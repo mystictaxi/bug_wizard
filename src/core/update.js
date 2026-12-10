@@ -12,7 +12,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   updateFloor(dt);updateNests(dt);updateFolk(dt);
   {const pi=fidx(P.x,P.y),sl=pi<0?0:Math.min(1,slick[pi]),st=pi<0?0:Math.min(1,sticky[pi]);
    if(sl>.12)P.slide=.55;else P.slide=Math.max(0,(P.slide||0)-dt);const ice=Math.max(sl,P.slide/.55*.8);P.st=st;
-   const maxSp=5.2/* a bit quicker (owner, Dec 6; was 4.6) */*(1-st*.65)*cartSpdMul()*(CHOKE&&CHOKE[Math.floor(P.x)+Math.floor(P.y)*W]?.45:1)/* squeezing through a choked doorway */,grip=14-ice*13.3;
+   const maxSp=(WORBP?4.4/* Worb is old: a little slower (owner, Dec 10) */:5.2/* a bit quicker (owner, Dec 6; was 4.6) */)*(1-st*.65)*cartSpdMul()*(CHOKE&&CHOKE[Math.floor(P.x)+Math.floor(P.y)*W]?.45:1)/* squeezing through a choked doorway */,grip=14-ice*13.3;
    if(!P.glue){if(st>.3&&Math.hypot(P.vx,P.vy)<.7){P.glueT=(P.glueT||0)+dt;if(P.glueT>.9){P.glue=1;P.vx=P.vy=0;sfx('stuck');txt(P.x,P.y-1,'STUCK!','#ffb040',20);shake=Math.max(shake,.15)}}else P.glueT=0}
    if(P.webbed>0){P.vx=P.vy=0;P.webbed-=dt*(il>.3?1.6:1);if(P.webbed<=0){P.webbed=0;txt(P.x,P.y-1,'free!','#f1eadf',14);sfx('free')}}
    else if(P.glue){P.vx=P.vy=0;if(il>.3){P.glue-=dt*1.4;if(Math.random()<.5)burst(P.x+ix*.3,P.y+iy*.3,1,'#d89a40',2)}if(P.glue<=0||st<.08){P.glue=0;P.glueT=0;sfx('free');txt(P.x,P.y-1,'free!','#f1eadf',14);P.vx=ix*4;P.vy=iy*4}}
