@@ -75,6 +75,16 @@ function drawGhoul(g){if(NESA&&!drawGhoul.k){drawGhoul.k=1;try{nesKeep(()=>drawG
   ctx.restore();
   if(g.hp<g.max&&g.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,y0-u*2,Math.max(0,g.hp/g.max)])}
 function ghoulQueue(vis){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&vis(g.x,g.y)&&SEEN(g.x,g.y,g))draw.dq.push([depthRow(g.x,g.y),()=>drawGhoul(g),g.x,g.y])}/* in the depth pass at its own row */
+// your flame reads over a ghoul (owner, Dec 10): the stream's rows north of a ghoul's row went down before it in the depth pass and it hid them;
+// lay those rows again, cut to the ghoul's own shape (drawn into a mask), so the flame crosses its body but nothing beside it (a pillar, the player)
+function ghoulFlameOver(){if(FJ.empty||!ghouls.length)return;fjRender();if(!FJ.bb)return;const u=Math.max(1,Math.round(TS/16)),[x0,y0,bw,bh]=FJ.bb,cv=ctx.canvas,T=ctx.getTransform();
+  let M=ghoulFlameOver.m;if(!M){M=ghoulFlameOver.m=document.createElement('canvas');M.g=M.getContext('2d')}if(M.width!==cv.width||M.height!==cv.height){M.width=cv.width;M.height=cv.height}const g2=M.g;
+  for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='gone')continue;const r=depthRow(g.x,g.y),rows=FJ.rows.filter(o=>o.r>=0&&o.r<r);if(!rows.length)continue;
+    const px=X(g.x),fy=Y(g.y)+u*6,bx=px-u*13,by=fy-u*(GHOUL.H+3),bW=u*26,bH=u*(GHOUL.H+4);if(bx+bW<x0/dpr||bx>(x0+bw)/dpr||by+bH<y0/dpr||by>(y0+bh)/dpr)continue;
+    g2.setTransform(1,0,0,1,0,0);g2.globalCompositeOperation='source-over';g2.clearRect(0,0,M.width,M.height);g2.setTransform(T);g2.imageSmoothingEnabled=false;
+    const sv=ctx;ctx=g2;drawGhoul.k=1;try{drawGhoul(g)}finally{drawGhoul.k=0;ctx=sv}
+    g2.globalCompositeOperation='source-in';g2.globalAlpha=1;for(const o of rows)g2.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);g2.globalCompositeOperation='source-over';
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;const dx=Math.floor(T.a*bx+T.e),dy=Math.floor(T.d*by+T.f),dw=Math.ceil(T.a*bW),dh=Math.ceil(T.d*bH);ctx.drawImage(M,dx,dy,dw,dh,dx,dy,dw,dh);ctx.restore()}}
 function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6)drawGhoul(g)}/* one standing just south of the player is drawn again over him */
 const GH_RISE=1.7,GH_DIE=1.4,GH_SLOW=.4/* real slow until close (owner) */,GH_LUNGE=5.2,GH_REACH=2.4,GH_HP=30,GH_WAKE=3.4,GH_SHAKE=6;
 /* where they lie: in ambushes (owner: "they rise in groups... always multiple, from different directions"): a spot in the water well away from the start,
