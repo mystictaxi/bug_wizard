@@ -7488,10 +7488,9 @@ function fCanopyBake(G){const[rx,ry,rw,rh]=G.rect,S=16,PD=FCAN_PAD*S/* headroom 
       for(let t=-ww/2;t<ww/2;t+=.5){const px=x+nx*t,py=y+ny*t,lit=(nx*t*-.45+ny*t*-.55)>ww*.2;set(px,py,...(lit?BK[2]:t>ww*.3?BK[0]:BK[1]));const qx=Math.round(px),qy=Math.round(py);if(qx>=0&&qy>=0&&qx<CW&&qy<CH)BKm[qx+qy*CW]=1}
       if(s>L*.3&&rn()<.05&&dep<3)limb(x,y,a+(rn()<.5?-1:1)*(.5+rn()*.6),(L-s)*(.5+rn()*.3),ww*.7,dep+1);if(s>L*.5&&rn()<.07)tips.push([x,y,dep])}tips.push([x,y,dep])};
   // the margin's edge: a thin straggle of leaf clusters hiding the trunks' tops
-  for(let x=-10;x<CW+10;x+=7+rn()*9){cluster(x,yN+eN(x)-6-rn()*14,4+rn()*4,.15);cluster(x,yS-eS(x)+6+rn()*12,4+rn()*5,.05)}
+  /* none along the north: its wall is the bare trunks (owner, Dec 10: messy) */for(let x=-10;x<CW+10;x+=7+rn()*9){cluster(x,yS-eS(x)+6+rn()*12,4+rn()*5,.05)}
   for(let y=yN;y<yS+20;y+=7+rn()*9){cluster(x0+eW(y)-6-rn()*14,y,4+rn()*4,.15);cluster(x1-eE(y)+6+rn()*14,y,4+rn()*4,.15)}
   // limbs reaching in
-  for(let x=x0-10;x<x1+10;x+=26+rn()*30)limb(x,yN+eN(x)-24-rn()*10,1.5708+(rn()-.5)*1.1,34+rn()*26,3.5+rn()*2,0);
   for(let x=x0-10;x<x1+10;x+=26+rn()*30)limb(x,yS-eS(x)+26+rn()*10,-1.5708+(rn()-.5)*1.1,24+rn()*16,3.5+rn()*2,0);
   for(let y=yN-10;y<yS+10;y+=26+rn()*30){limb(x0+eW(y)-26-rn()*10,y,(rn()-.5)*1.6,30+rn()*22,3.5+rn()*2,0);limb(x1-eE(y)+26+rn()*10,y,Math.PI+(rn()-.5)*1.6,30+rn()*22,3.5+rn()*2,0)}
   // sparse leaves at the limbs' ends, kept out of the walkable ground past half a tile
