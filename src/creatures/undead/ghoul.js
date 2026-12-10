@@ -55,7 +55,7 @@ function ghoulJet(j){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st
 function ghoulFree(x,y){const r=.3;return!isSolid(Math.floor(x-r),Math.floor(y-r))&&!isSolid(Math.floor(x+r),Math.floor(y-r))&&!isSolid(Math.floor(x-r),Math.floor(y+r))&&!isSolid(Math.floor(x+r),Math.floor(y+r))}
 /* held: the ghoul has you and bites; shake the stick back and forth to tear free (each sharp swing of the stick the other way counts) */
 function ghoulHeld(dt){const g=P.gheld;if(!g)return;if(state!=='play'||g.st!=='hold'){P.gheld=null;return}P.vx=P.vy=0;
-  const ix=P.inx||0,iy=P.iny||0,l=Math.hypot(ix,iy);if(l>.5){const a=Math.atan2(iy,ix);if(P.ghA==null)P.ghA=a;else{let d=Math.abs(a-P.ghA);if(d>Math.PI)d=6.283-d;if(d>2){P.ghA=a;P.ghN=(P.ghN||0)+1;shake=Math.max(shake,.12);burst(P.x,P.y-.3,3,'#22501f',2)}}}
+  const ix=P.inx||0,iy=P.iny||0,l=Math.hypot(ix,iy);if(l>.5){const a=Math.atan2(iy,ix);if(P.ghA==null)P.ghA=a;else{let d=Math.abs(a-P.ghA);if(d>Math.PI)d=6.283-d;if(d>2){P.ghA=a;P.ghN=(P.ghN||0)+1;shake=Math.max(shake,.12);burst(P.x,P.y-.3,3,'#22501f',2)}else if(d>1.2)P.ghA=a/* a new way to shake from (he was holding down when grabbed, then shakes left-right): count from there */}}
   if((P.ghN||0)>=GH_SHAKE){/* torn free: it stumbles back */const d=Math.hypot(g.x-P.x,g.y-P.y)||1,nx=g.x+(g.x-P.x)/d,ny=g.y+(g.y-P.y)/d;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}g.st='rec';g.k=0;g.cd=2.2;ghoulLetGo(g);sfx('free');return}
   g.bite=(g.bite||0)-dt;if(g.bite<=0){g.bite=1.1;g.bk=t;sfx('squish');P.inv=0;hurtPlayer(1);shake=Math.max(shake,.2)}}
 function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;return}

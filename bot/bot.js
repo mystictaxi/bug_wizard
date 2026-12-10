@@ -309,7 +309,7 @@ function frontier(){const P=E.P,W=E.W;if(st.fr&&E.t-st.frT<4&&!st.seen[Math.floo
   st.fr=best;st.frT=E.t;return best}
 function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.mode!=='explore'||st.exWhy!==why){st.exWhy=why;log(`exploring: ${why}`)}st.mode='explore';return goTo(fr[0],fr[1],.6)}
 const want0=v=>{window.BOTMODE=st.mode;return v};
-window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(P.gheld){st.ghs=(st.ghs||0)+1;return st.ghs%6<3?[1,0]:[-1,0]}/* held by a ghoul: shake free */
+window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(!P.gheld&&st.wasHeld){st.wasHeld=0;log(`tore free (hp ${P.hp.toFixed(1)})`)}if(P.gheld){if(!st.wasHeld){st.wasHeld=1;log(`grabbed by a ghoul (hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.ghs=(st.ghs||0)+1;return st.ghs%6<3?[1,0]:[-1,0]}/* held by a ghoul: shake free */
   // woke wrapped in a cocoon room after a swarm death: wriggle out (waggle the stick)
   if(P.cocoon){if(st.mode!=='cocoon')log('woke in a cocoon: wriggling out');st.mode='cocoon';st.wg=(st.wg||0)+dt;return[Math.floor(st.wg*4)%2?1:-1,0]}
   if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}return forestWander(dt)}
@@ -323,6 +323,13 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}
   look();
   {const dg=dodge();if(dg)return want(dg)}
+  // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
+  if(E.ev('CRM')){const fr=E.flameR(),G=(E.ev('ghouls')||[]).filter(g=>g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&!(g.hp<=0));let tg=null,td=1e9;
+    for(const g of G){const d=D(g.x,g.y,P.x,P.y);if(d<td&&d<9&&E.losClear(P.x,P.y,g.x,g.y)){td=d;tg=g}}
+    if(!tg)for(const b of bugs()){const d=D(b.x,b.y,P.x,P.y);if(d<td&&d<7&&E.losClear(P.x,P.y,b.x,b.y)){td=d;tg=b}}
+    if(tg){const gh=G.includes(tg);if(st.mode!=='crypt-fight')log(gh?'a ghoul: burning it':'bugs: burning them');st.mode='crypt-fight';
+      if(td<fr*.9){P.aim=Math.atan2(tg.y-P.y,tg.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want(td<(gh?2.2:1.2)?steer(P.x-tg.x,P.y-tg.y):[0,0])}return want(goTo(tg.x,tg.y,fr*.6))}
+    const v=exploreStep('wading the crypt');if(v)return want(v);if(st.seen){st.seen.fill(0);st.fr=null;log('seen it all: round again')}st.mode='idle';return want([0,0])}
   // ---- boss test: wake it with a sac, wait at a chandelier's bracket, drop it on the body, finish the bare flesh, burn sacs when the millipedes turn
   // in Level 1 this takes over once the four wings are clear and the hall doors have opened
   if(E.BF&&(E.BOSSM||(E.CARTM?bossReady():(E.BF.open&&!E.BF.openT)))){const BF=E.BF,sacs=BF.sacs.filter(q=>!q.gone),c=E.cents.find(q=>q.queen&&!q.dead);

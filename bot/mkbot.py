@@ -4,7 +4,7 @@ s=open('index.html').read()
 def R(a,b):
     global s
     assert s.count(a)==1,a[:60];s=s.replace(a,b)
-R("if(state!=='title'){draw();pubDraw();retroFx();inspFrame()}","if(state!=='title'&&!window.BOTRUN){draw();pubDraw();retroFx();inspFrame()}")
+R("if(state!=='title'){draw();pubDraw();","if(state!=='title'&&!window.BOTRUN){draw();pubDraw();")
 R("if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT)update(dt);","if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT&&!window.BOTRUN)update(dt);")
 names=['P','nests','mites','beetles','foes','cents','hearths','solid','W','H','N','state','t','cleared','score','folk','winT','water','charges','drops','crates','rainbows','spore','acid','gas','sticky','slick','fire','SX','SY','EX','EY','webT','webB','kills','job','tally','lvl','mother','fungi','covers','coverOf','fburn','closets']
 g=','.join(f'get {n}(){{return typeof {n}==="undefined"?undefined:{n}}}' for n in names)
