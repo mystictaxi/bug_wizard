@@ -1,5 +1,5 @@
 // ---------- sound (synthesized placeholders) ----------
-let AC=null,verbIn=null,verbWet=null,master=null,noiseBuf=null,flameG=null,flameBP=null,rollG=null,rollF=null,muted=false;const lastS={};
+let AC=null,verbIn=null,verbWet=null,verbWetC=null,master=null,noiseBuf=null,flameG=null,flameBP=null,rollG=null,rollF=null,muted=false;const lastS={};
 try{muted=localStorage.getItem('wx_mute')==='1'}catch(e){}
 let unlockEl=null;
 function unlockAudio(){audioInit();if(!AC)return;try{if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0)}catch(e){}
@@ -9,6 +9,8 @@ function unlockAudio(){audioInit();if(!AC)return;try{if(AC.state!=='running')AC.
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new(globalThis.AudioContext||globalThis.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.55;master.connect(AC.destination);
   {const sr=AC.sampleRate,len=Math.floor(sr*2.4),ir=AC.createBuffer(2,len,sr);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++){const tt=i/len;d[i]=(Math.random()*2-1)*Math.pow(1-tt,3.2)*(i<sr*.012?0:1)}}
    const verb=AC.createConvolver();verb.buffer=ir;const pre=AC.createBiquadFilter();pre.type='lowpass';pre.frequency.value=3200;const wet=AC.createGain();wet.gain.value=.38;verbWet=wet;master.connect(pre);verbIn=pre;pre.connect(verb);verb.connect(wet);wet.connect(AC.destination)}
+  {/* the crypt: a long, heavy vault reverb on every sound (owner, Dec 10); off until ambOut turns it up */const sr=AC.sampleRate,len=Math.floor(sr*5),ir=AC.createBuffer(2,len,sr);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++){const tt=i/len;d[i]=(Math.random()*2-1)*Math.pow(1-tt,2.4)*(i<sr*.03?0:1)}}
+   const v2=AC.createConvolver();v2.buffer=ir;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;const w2=AC.createGain();w2.gain.value=0;verbWetC=w2;verbIn.connect(lp);lp.connect(v2);v2.connect(w2);w2.connect(AC.destination)}
   const len=AC.sampleRate;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
   const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;flameBP=AC.createBiquadFilter();flameBP.type='bandpass';flameBP.frequency.value=800;flameBP.Q.value=.7;flameG=AC.createGain();flameG.gain.value=0;src.connect(flameBP);flameBP.connect(flameG);flameG.connect(master);src.start()}catch(e){AC=null}}
 // sfx.wet: an extra send into the hall reverb for the sound being played (footsteps ring out in the stone rooms)
