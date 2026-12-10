@@ -232,7 +232,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
 | `outdoors/deer.js` | 62 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gSporeHold, gardenTick |
-| `render/walls.js` | 52 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
+| `render/walls.js` | 53 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
 | `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |
 | `creatures/bugs/helm_bug.js` | 25 | Rr, HMSPR, helmSprite |
 | `creatures/bugs/ram_bug.js` | 18 | Rr, RMSPR, ramSprite |
