@@ -65,7 +65,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `weeds` | prop | Wild plants (weeds, foxgloves, thistles) | `outdoors/garden-draw.js` | `weeds` |
 | `skeleton` | prop | Skeleton (forest) | `outdoors/garden-draw.js` | `skeleton` |
 | `pool` | terrain | Pool (water and algae) | `outdoors/pools.js` | `pool` |
-| `crypt_water` | terrain | Crypt water (ankle deep, knee-deep sinks; algae scum or fringe) | `render/crypt-water.js` | `crypt_water`, `crypt_sink` |
+| `crypt_water` | terrain | Crypt water (ankle deep; algae scum or fringe) | `render/crypt-water.js` | `crypt_water` |
 | `water_strider` | bug strider | Water strider | `creatures/bugs/water_strider.js` | `strider` |
 | `ledge` | terrain | Ledge | `world/ledges.js` | `ledge` |
 | `fallen_log` | prop | Fallen log | `outdoors/props/fallen_log.js` | — |
@@ -110,7 +110,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 17 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1, apIn, cellRect |
-| `levels/crypt.js` | 48 | L1CR, CRY_G, cryptLayout, cryptWater, wetD |
+| `levels/crypt.js` | 46 | L1CR, CRY_G, cryptLayout, cryptWater, wetD |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 136 | wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
 | `props/sconces-decor-art.js` | 31 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |

@@ -57,4 +57,4 @@ function cryptWaterDraw(i0,i1,j0,j1){if(!CRY)return;const nxc=Math.ceil(W/CRY_CH
       for(let a=0,ai=0;a<6.283;a+=1/r,ai++){if(((ai*7919)%97)/97>fd*1.2)continue;const qx=Math.round(qx0+Math.cos(a)*r),qy=Math.round(qy0+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<W0&&qy<H0&&F[qx+qy*W0])U[qx+qy*W0]=c}}
     C.sc.getContext('2d').putImageData(C.img,0,0);ctx.drawImage(C.sc,X0,Y0,W0*u,H0*u)}
   ctx.restore()}
-piece('crypt_water',{kind:'terrain',label:'Crypt water (ankle deep, knee-deep sinks; algae scum or fringe)',studio:['crypt_water','crypt_sink'],drawnBy:'cryptWaterDraw (src/render/crypt-water.js) from CRY (cryptWater, src/levels/crypt.js): per tile depth and algae'});
+piece('crypt_water',{kind:'terrain',label:'Crypt water (ankle deep; algae scum or fringe)',studio:['crypt_water'],drawnBy:'cryptWaterDraw (src/render/crypt-water.js) from CRY (cryptWater, src/levels/crypt.js): per tile depth and algae'});

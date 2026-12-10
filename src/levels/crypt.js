@@ -28,10 +28,8 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
     const r=hz?[cx(ia)+cw,cy(ja)+off,px-cw,w]:[cx(ia)+off,cy(ja)+cw,w,py-cw];R.push(Object.assign({id:'p'+ia+'_'+ja+(hz?'e':'s'),name:'Passage',kind:'hall',rects:[r],algae:ag},base));
     for(const c of[a,b])if(ag==='full'&&rn()<.7)cAlg[c]='full'}
   for(let c=0;c<NC;c++){if(tomb[c]>=0)continue;const i=c%nx,j=(c/nx)|0;R.push(Object.assign({id:'c'+i+'_'+j,name:'Passage',kind:'hall',rects:[[cx(i),cy(j),cw,cw]],algae:cAlg[c]||'edge'},base))}
-  // knee-deep sinks: in the dead ends and the middle of some chambers, never near the start
-  const deep=[],far=c=>(c%nx)+((c/nx)|0)>3;for(let c=0;c<NC;c++)if(tomb[c]<0&&deg(c)===1&&far(c)&&rn()<.7)deep.push([cx(c%nx),cy((c/nx)|0),cw,cw]);
-  tombs.forEach(T=>{if(rn()<.75)deep.push([cx(T.i)+5,cy(T.j)+5,4,4])});
-  J.regions=R;J.deep=deep;J.start=[cx(0)+1.5,cy(0)+1.5];J.supply=J.start.slice();levelIn(J);return J}
+  /* no knee-deep sinks (owner, Dec 10: get rid of the deeper squares); the code still reads J.deep if a level lists some */
+  J.regions=R;J.deep=[];J.start=[cx(0)+1.5,cy(0)+1.5];J.supply=J.start.slice();levelIn(J);return J}
 // the water, per tile, from the regions just built (L1R follows J.regions' order)
 function cryptWater(){const d=new Uint8Array(N),alg=new Uint8Array(N);
   L1R.forEach((r,i)=>{const a=(L1.regions[i]||{}).algae==='full'?2:1;for(const[x,y,w,h]of r.rects)for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(solid[k]===1||solid[k]===12)continue;d[k]=1;alg[k]=a}});

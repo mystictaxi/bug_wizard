@@ -33,7 +33,7 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
     `path`, and the forest's `litter` (fallen leaves), `mud`, `water` (shallow) (`FLOORK`); the forest's grounds meet others raggedly, never on a tile's straight edge; left out, chambers get flagstones and the rest laid stone. Each pattern picks its own tile variants (cracks, wear), so painting it is enough
   - `rects` the floor, as one or more rectangles (overlapping ones make L-shapes and octagons)
   - `algae` (the crypt) `full`: scummed over from wall to wall; `edge`: a ragged fringe along the walls. The crypt's whole floor is ankle-deep water
-- `deep` (the crypt): knee-deep sinks, `[[x, y, w, h], ...]`; wading in is slower to the eye, and the dead will rise from them (later)
+- `deep` (the crypt): knee-deep sinks, `[[x, y, w, h], ...]`; none placed today (owner took them out, Dec 10), still read if listed
 - `ground`: floor painted over the regions, `[floor, x, y, w, h]`, applied in order (the last on top): a path across a lawn, a checker patch in a hall
 - `doors`: `[x, y, width, horizontal, state, message]`. `horizontal` is 1 for a door in a north/south wall. `state`: `open`, `arch`,
   `barred`, `barricade`, `sealed`, `spores`, `front`, `gate`; `message` optionally replaces the line shown when you bump into it.
