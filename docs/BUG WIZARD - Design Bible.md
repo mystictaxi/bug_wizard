@@ -218,7 +218,8 @@ Bug sizes against the exterminator are in the Bestiary.
 
 - A proximity drone builds as you near an infested room, holds steady inside it until the crack is found, and shifts slowly so it never repeats.
 - Combat music: six themes, one per zone.
-- Bugs squeal and chitter. Ceiling drips bloop quietly. Footsteps are audible: the wizard's own are quiet, muffled pads, like soft soles on stone, with no thump, no click and barely any echo (Dec 6).
+- Bugs squeal and chitter. Ceiling drips bloop quietly. Footsteps are audible: the wizard's own are quiet, muffled pads, like soft soles on stone, with no thump, no click and barely any echo (Dec 6). In shallow water a step is a soft slosh and two or three low, round swamp bloops, an octave down and clearly audible (Dec 10).
+- No flicker (Dec 10): the light a character sprite takes from fluttering flames is eased over time, and each shade step and the warm/cold rim only change once clearly past their line, so the sprite never jumps between steps frame to frame.
 
 ## Core loop & controls
 
