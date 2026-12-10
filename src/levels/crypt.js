@@ -30,13 +30,14 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   for(let c=0;c<NC;c++){if(tomb[c]>=0)continue;const i=c%nx,j=(c/nx)|0;R.push(Object.assign({id:'c'+i+'_'+j,name:'Passage',kind:'hall',rects:[[cx(i),cy(j),cw,cw]],algae:cAlg[c]||'edge'},base))}
   /* no knee-deep sinks (owner, Dec 10: get rid of the deeper squares); the code still reads J.deep if a level lists some */
   J.regions=R;J.deep=[];J.start=[cx(0)+1.5,cy(0)+1.5];J.supply=J.start.slice();levelIn(J);return J}
-// the burial chambers' dead: stone sarcophagi laid in two rows of two, heads to the north, on the chamber's axes (a lane 4 tiles wide
-// down the middle and round the walls); most stand open, their lids shoved aside or broken, and bones lie about in the water
-function cryptDress(){L1.regions.forEach((r,ri)=>{if(!/^tomb/.test(r.id))return;const[x,y,w,h]=r.rects[0],cx=[x+Math.floor(w/2)-3,x+Math.ceil(w/2)+2],cy=[y+3,y+h-5],put=[];
+// the burial chambers' dead: stone sarcophagi (2x2 tiles, sized to the player's proportions) laid in two rows of two, heads to the
+// north, on the chamber's axes (a lane 4 tiles wide down the middle, 3 round the walls); most stand open, their lids shoved aside or
+// broken, and the dead lie about in the water as skeletons in the player's proportions (big skull, short body: ch, as the forest's)
+function cryptDress(){L1.regions.forEach((r,ri)=>{if(!/^tomb/.test(r.id))return;const[x,y,w,h]=r.rects[0],cx=[x+Math.floor(w/2)-4,x+Math.ceil(w/2)+2],cy=[y+3,y+h-5],put=[];
     for(const a of cx)for(const b of cy)if(Math.random()<.85)put.push([a,b]);while(put.length<2){const a=cx[put.length],b=cy[put.length];put.push([a,b])}
-    for(const[a,b]of put){if(solid[a+b*W]||solid[a+(b+1)*W])continue;for(let q=0;q<2;q++){const k=a+(b+q)*W;solid[k]=2;furn[k]=FT.SARC;fdir[k]=1}}
+    for(const[a,b]of put){const ks=[a+b*W,a+1+b*W,a+(b+1)*W,a+1+(b+1)*W];if(ks.some(k=>solid[k]))continue;for(const k of ks){solid[k]=2;furn[k]=FT.SARC;fdir[k]=1}}
     const fl=(i,j)=>i>x&&j>y&&i<x+w-1&&j<y+h-1&&!solid[i+j*W],P=['scatter','skull','skull','half','sprawl','prone','curl'];
-    for(let q=0,tr=0;q<4+Math.floor(Math.random()*3)&&tr<60;tr++){const bx=x+1+Math.random()*(w-2),by=y+1+Math.random()*(h-2);if(!fl(Math.floor(bx),Math.floor(by))||bones.some(o=>Math.hypot(o.x-bx,o.y-by)<2.5))continue;bones.push({x:bx,y:by,p:P[Math.random()*P.length|0],fx:Math.random()<.5?1:-1});q++}})}
+    for(let q=0,tr=0;q<4+Math.floor(Math.random()*3)&&tr<60;tr++){const bx=x+1+Math.random()*(w-2),by=y+1+Math.random()*(h-2);if(!fl(Math.floor(bx),Math.floor(by))||bones.some(o=>Math.hypot(o.x-bx,o.y-by)<2.5))continue;bones.push({x:bx,y:by,p:P[Math.random()*P.length|0],fx:Math.random()<.5?1:-1,ch:1});q++}})}
 // the water, per tile, from the regions just built (L1R follows J.regions' order)
 function cryptWater(){const d=new Uint8Array(N),alg=new Uint8Array(N);
   L1R.forEach((r,i)=>{const a=(L1.regions[i]||{}).algae==='full'?2:1;for(const[x,y,w,h]of r.rects)for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(solid[k]===1||solid[k]===12)continue;d[k]=1;alg[k]=a}});

@@ -112,7 +112,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 17 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1, apIn, cellRect |
-| `levels/crypt.js` | 53 | L1CR, CRY_G, cryptLayout, cryptDress, cryptWater, wetD |
+| `levels/crypt.js` | 54 | L1CR, CRY_G, cryptLayout, cryptDress, cryptWater, wetD |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 136 | wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
 | `props/sconces-decor-art.js` | 31 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
@@ -177,7 +177,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture/barrel.js` | 7 | — |
 | `props/furniture/crate.js` | 7 | — |
 | `props/furniture/bier.js` | 10 | — |
-| `props/furniture/sarcophagus.js` | 29 | — |
+| `props/furniture/sarcophagus.js` | 35 | — |
 | `props/furniture/sheeted_heap.js` | 38 | — |
 | `props/furniture/bread_oven.js` | 11 | — |
 | `props/furniture/cauldron.js` | 7 | — |
