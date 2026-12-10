@@ -52,10 +52,10 @@ function cryptWater(){const d=new Uint8Array(N),alg=new Uint8Array(N);
   // drips (as the castle's, l1-build): many more here, the vault weeping everywhere; every one lands in the water (a ring and a little crown)
   for(const s of dripSpots)s.wet=1;{let n=0;for(let k=0;k<N;k++)if(d[k])n++;const want=Math.round(n/10);for(let q=0,tr=0;q<want&&tr<want*20;tr++){const k=Math.floor(Math.random()*N);if(!d[k]||solid[k])continue;dripSpots.push({x:k%W+.2+Math.random()*.6,y:((k/W)|0)+.2+Math.random()*.6,t:Math.random()*8,per:rnd(3,9),wet:1,z:rnd(3.4,4.2)});q++}}}
 // columns inset at the maze's wall ends (owner, Dec 10): every outside corner of the rock, where a wall ends at an opening, is a square
-// ashlar pier set into the wall's end, framing the way through like door posts. As tall as its wall, fading out above it as every wall
-// column does (bible: Columns and supports); the column takes the corner tile's place, so no passage gets narrower
+// ashlar pier set into the wall's end, framing the way through like door posts. Never taller than its wall (owner, Dec 10): its top
+// is the wall's top; the column takes the corner tile's place, so no passage gets narrower
 function cryptCols(){const fl=q=>q>=0&&q<N&&(solid[q]===0||solid[q]===11),out=[];
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W;if(solid[k]!==1)continue;for(const dx of[-1,1])for(const dy of[-1,1])if(fl(k+dx)&&fl(k+dy*W)&&fl(k+dx+dy*W)){out.push(k);break}}
-  for(const k of new Set(out)){const x=k%W,y=(k/W)|0,n=L1C.length,h=Math.max(wallH[k]||0,3);L1C.push({x,y,s:1,h,st:'pier',r:Math.max(0,L1R.findIndex(r=>r.rects.some(([rx,ry,rw,rh])=>x>=rx-1&&x<=rx+rw&&y>=ry-1&&y<=ry+rh))),ew:0,crypt:1,sd:(x*73856093^y*19349663)>>>0});solid[k]=7;colAt[k]=n}}
+  for(const k of new Set(out)){const x=k%W,y=(k/W)|0,n=L1C.length,h=wallH[k]||.6;L1C.push({x,y,s:1,h,st:'pier',r:Math.max(0,L1R.findIndex(r=>r.rects.some(([rx,ry,rw,rh])=>x>=rx-1&&x<=rx+rw&&y>=ry-1&&y<=ry+rh))),ew:0,crypt:1,sd:(x*73856093^y*19349663)>>>0});solid[k]=7;colAt[k]=n}}
 // how deep the water is at tile k: 0 dry, 1 over the boots (the forest's ponds, the crypt's ankle-deep floor), 1.6 to the knee (the crypt's sinks)
 function wetD(k){if(gard&&gard.wet)return gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1.6:CRY.d[k]?1:0;return 0}
