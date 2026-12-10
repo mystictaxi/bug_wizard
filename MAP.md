@@ -93,6 +93,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player` | char | Player (the exterminator) | `creatures/shared.js` | `player`, `pigplayer` |
 | `survivor` | char | Survivor | `creatures/shared.js` | `survivor` |
 | `worb` | char | Worb the wizard | `creatures/npcs/worb.js` | `worb` |
+| `ghoul` | creature ghoul | Ghoul (crypt undead) | `creatures/undead/ghoul.js` | `ghoul` |
 
 ## Files
 
@@ -101,7 +102,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/setup.js` | 50 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, TXT_BIG, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 94 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, GAP, sfx |
+| `audio/sfx.js` | 98 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, GAP, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 77 | FLOORK, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
@@ -121,12 +122,12 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/l1-draw-extras.js` | 16 | drawL1RaisedFire, l1Contact, drawL1Haze, drawFrontTile |
 | `props/great-doors.js` | 54 | gateGap, drawGreatDoors, drawDoorSt |
 | `world/movement-fields.js` | 33 | canStep, heightBlock, buildFieldH, steerH, buildField, steer, pushRect, pushHalf, pushSolidM, pushWater, pushSolid, pushForestEdge |
-| `core/reset.js` | 37 | reset, swordR, updBtns |
+| `core/reset.js` | 38 | reset, swordR, updBtns |
 | `world/floor-hazards.js` | 34 | SLICK_ONLY, BURST_RATE, POPD, puff, paint, flow, boil, ignite, webCount, burnWeb, updateFloor, hazard |
 | `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
 | `debug/bot-hook.js` | 508 | st, log, D, field, bfs, goTo, reach, pd, canHit, pathLen, bugs, sporeAt, flameClear, walkable, steer, fight, nestBox, isNest, nestApproach, dodge, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, cyTour, forestWander, bossReady, look, known, hallFound, frontier, exploreStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
-| `debug/inspect.js` | 103 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
+| `debug/inspect.js` | 104 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `combat/streak-mods-pickups.js` | 96 | smash, KS, MODS, stkAt, MOD, stkFight, stkReset, stkKill, SP, spreeKill, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, drawTopUp, PICK_GLOW, drawPicks, drawOrb |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
 | `combat/damage.js` | 26 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer |
@@ -156,7 +157,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `cart/hawk.js` | 76 | BIRDC, birdArt, BIRDFLY, birdFlyArt, birdChirp, BIRD_SWARM, birdTick, BLF, birdField, birdStep, birdFly, birdGuard, birdLead |
 | `cart/thieves.js` | 50 | thiefNest, TF, tStep, thiefTick, theftSound, THIEVES, spawnThief, theftTick, cartBust, rebuildTick, strayTick |
 | `player/death.js` | 46 | deathT, DIE_T, swarmAt, cartDeath, deathTick, swarmLoss, restNest, cocoonSpot, cocoonTick, BSNAP, bossSnap, bossReset |
-| `core/update.js` | 257 | update |
+| `core/update.js` | 258 | update |
 | `render/draw-helpers.js` | 10 | X, legs, drawFireOverWalls |
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
 | `render/floor-texture.js` | 26 | drawChancel, drawFloorTex |
@@ -246,6 +247,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
+| `creatures/undead/ghoul.js` | 70 | ghouls, GHOUL, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFront, GH_RISE, ghoulPlace, ghoulRing, hurtGhoul, ghoulJet, ghoulFree, ghoulUpdate, ghoulStudio |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
 | `render/lights.js` | 47 | drawLights, dodgeOp, drawLights0 |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
@@ -265,5 +267,5 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/room-scene.js` | 29 | L1PUB, PUBSPOT, pubKit, PUBM, PUBDBG, pubStart, pubInit, pubLeave, pubSay, pubLine, pubAdvance, pubSfx, pubBlip, pubTemper |
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
-| `studio/studio.js` | 98 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
+| `studio/studio.js` | 99 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `core/boot.js` | 4 | — |

@@ -52,6 +52,10 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
     case'rumble':noise(2.4,220,'lowpass',.7,.7,50);tone(42,2.2,'sine',.55,26);tone(63,1.6,'sawtooth',.08,40,.3);break;
     case'charge':tone(110,.55,'sawtooth',.14,340);break;
     case'bchirp':{/* the rhino beetle about to charge: a dry insect chirp, two quick trains of rasping clicks (owner, Dec 9: it was a synth rise) */for(let b=0;b<2;b++)for(let i=0;i<6;i++){const d=b*.19+i*.024+rnd(0,.004);noise(.018,rnd(2300,2900),'bandpass',.1,7,1700,d);tone(rnd(1700,2000),.012,'square',.018,1300,d)}break}
+    case'grise':noise(1.4,700,'lowpass',.5,.8,140);noise(.5,1800,'bandpass',.18,2,500,.1);tone(58,1.2,'sine',.3,40);break;/* a ghoul heaving up out of the water */
+    case'groan':{const f=rnd(70,92);tone(f,1.3,'sawtooth',.07,f*.7);tone(f*1.5,1.1,'square',.025,f*.9,.08);noise(1.2,420,'bandpass',.12,3,240);break}/* a wet, low moan */
+    case'gswipe':noise(.22,900,'bandpass',.3,1.4,2600);noise(.12,400,'lowpass',.2,4,120,.08);break;
+    case'gdie':noise(1.3,500,'lowpass',.5,.9,90);tone(80,1.2,'sawtooth',.1,36);noise(.4,1400,'bandpass',.15,2,300,.2);break;/* sinking back, the water closing over it */
     case'thud':tone(70,.25,'sine',.5,38);noise(.2,420,'lowpass',.35);break;
     case'drum':tone(62,.32,'sine',.55,34);noise(.12,260,'lowpass',.4);break;
     case'drum2':tone(58,.2,'sine',.32,36);noise(.08,220,'lowpass',.22);break;

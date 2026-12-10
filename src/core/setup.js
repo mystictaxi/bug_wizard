@@ -34,7 +34,7 @@ const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.2
 const isSolid=(x,y)=>x<0||y<0||x>=W||y>=H||solid[x+y*W]>0,isSolidG=isSolid;
 const fidx=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y);return tx<0||tx>=W||ty<0||ty>=H?-1:tx+ty*W};
 const dirTo=(x,y,gx,gy)=>{const dx=gx-x,dy=gy-y,d=Math.hypot(dx,dy)||1;return[dx/d,dy/d]};
-const PTS={rescue:1500,lost:-2000,flea:15,ram:40,helm:45,slug:25,slick:10,big:25,sticky:20,acid:20,moth:15,pill:30,milli:8,ant:6,locust:6,beetle:600,centipede:1000,spider:450,bomber:450,skull:500,nest:2500};
+const PTS={rescue:1500,lost:-2000,flea:15,ram:40,helm:45,slug:25,slick:10,big:25,sticky:20,acid:20,moth:15,pill:30,milli:8,ant:6,locust:6,beetle:600,centipede:1000,spider:450,bomber:450,skull:500,ghoul:150,nest:2500};
 const LABEL={rescue:'Survivors rescued',lost:'Survivors lost',flea:'Fleas',slug:'Slime slugs',slick:'Mites',big:'Big mites',sticky:'Sticky grubs',acid:'Fume ticks',moth:'Ember moths',pill:'Pill bugs',milli:'Millipedes',ram:'Ram bugs',helm:'Helm bugs',flea:'Hoppers',ant:'Army ants',locust:'Locusts',beetle:'Rhino beetles',centipede:'Centipedes',spider:'Spiders',bomber:'Bombardiers',skull:'Skull crabs',nest:'Infestations cleared'};
 let MODE='flame';try{MODE=localStorage.getItem('wx_mode')||'flame'}catch(e){}const CANDLE=()=>MODE==='candle';let LOAD='shield';try{LOAD=localStorage.getItem('wx_load')||'shield'}catch(e){}const LONG=()=>CANDLE()&&LOAD==='long',SHLD=()=>CANDLE()&&LOAD!=='long';
 function award(kind,extra){const p=(PTS[kind]+(extra||0))*(CANDLE()?2:1);tally[kind]=tally[kind]||{n:0,p:0};tally[kind].n++;tally[kind].p+=p;score+=p;return p}
