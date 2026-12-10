@@ -42,7 +42,21 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
 // the burial chambers' dead: stone sarcophagi (2x2 tiles, sized to the player's proportions) laid in two rows of two, heads to the
 // north, on the chamber's axes (a lane 4 tiles wide down the middle, 3 round the walls); most stand open, their lids shoved aside or
 // broken, and the dead lie about in the water as skeletons in the player's proportions (big skull, short body: ch, as the forest's)
-function cryptDress(){L1.regions.forEach((r,ri)=>{if(!/^tomb/.test(r.id))return;const[x,y,w,h]=r.rects[0],cx=[x+Math.floor(w/2)-4,x+Math.ceil(w/2)+2],cy=[y+3,y+h-5],put=[];
+// chests round the maze (owner, Dec 10; stone, since it's a crypt): up to five, each at the back of a dead end (else in a quiet junction),
+// against its far wall, away from the start; each hides an upgrade orb (cryptChestOrbs, at reset). Walk into one and you shove its lid
+// aside (cryptChestTick): the orb rises
+function cryptChests(){const out=[],fl=(x,y)=>!solid[x+y*W],cand=[];L1.chests=out;
+  for(const r of L1.regions){if(!/^c\d/.test(r.id))continue;const[x,y,w,h]=r.rects[0],mx=x+(w>>1),my=y+(h>>1);if(Math.hypot(mx-L1SX,my-L1SY)<14)continue;
+    const op={n:fl(mx,y-1),s:fl(mx,y+h),w:fl(x-1,my),e:fl(x+w,my)},no=Object.values(op).filter(Boolean).length,
+      spot=!op.n?[mx-1,y]:!op.s?[mx-1,y+h-1]:!op.w?[x,my]:!op.e?[x+w-2,my]:null;/* two tiles across, against the closed side */
+    if(spot)cand.push([no===1?0:1+Math.random(),spot])}
+  cand.sort((a,b)=>a[0]-b[0]);for(const[,[cx,cy]]of cand){if(out.length>=5)break;const ks=[cx+cy*W,cx+1+cy*W];if(ks.some(k=>solid[k])||out.some(c=>Math.hypot(c.x-cx,c.y-cy)<14))continue;
+    for(const k of ks){solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}out.push({x:cx,y:cy,ks,t:0})}}
+function cryptChestOrbs(){const pool=Object.keys(MODS);(L1.chests||[]).forEach((c,q)=>{c.t=0;if(furn[c.ks[0]]!==FT.CHEST)return;drops.push({x:c.x+1,y:c.y+.75,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'ch'+q,cache:1,hid:c.ks.slice(),life:1e9,ph:Math.random()*6.283,rise:0})})}
+// shove a chest open: lean on it (pressed against any side of it) for a moment; the lid scrapes off and the orb inside rises
+function cryptChestTick(dt){if(state!=='play')return;for(const c of L1.chests||[]){if(furn[c.ks[0]]!==FT.CHEST)continue;const dx=Math.max(c.x-P.x,0,P.x-(c.x+2)),dy=Math.max(c.y-P.y,0,P.y-(c.y+1));
+    if(Math.hypot(dx,dy)<.62&&Math.hypot(P.inx||0,P.iny||0)>.3){c.t+=dt;if(c.t>.35){for(const k of c.ks)furn[k]=FT.CHESTO;sfx('crack');shake=Math.max(shake,.12);burst(c.x+1.6,c.y+.6,10,'#2c367a',3);for(const d of drops)if(d.hid&&d.hid.some(k=>c.ks.includes(k))){const cx=Math.min(c.x+1.6,Math.max(c.x+.4,P.x)),cy=Math.min(c.y+.6,Math.max(c.y+.4,P.y)),dx=P.x-cx,dy=P.y-cy,l=Math.hypot(dx,dy)||1;d.hid=null;d.rise=0;d.x=cx+dx/l*.9;d.y=cy+dy/l*.9}/* it comes out on his side, never into the wall behind */}}else c.t=Math.max(0,c.t-dt*2)}}
+function cryptDress(){cryptChests();L1.regions.forEach((r,ri)=>{if(!/^tomb/.test(r.id))return;const[x,y,w,h]=r.rects[0],cx=[x+Math.floor(w/2)-4,x+Math.ceil(w/2)+2],cy=[y+3,y+h-5],put=[];
     for(const a of cx)for(const b of cy)if(Math.random()<.85)put.push([a,b]);while(put.length<2){const a=cx[put.length],b=cy[put.length];put.push([a,b])}
     for(const[a,b]of put){const ks=[a+b*W,a+1+b*W,a+(b+1)*W,a+1+(b+1)*W];if(ks.some(k=>solid[k]))continue;for(const k of ks){solid[k]=2;furn[k]=FT.SARC;fdir[k]=1}}
     const fl=(i,j)=>i>x&&j>y&&i<x+w-1&&j<y+h-1&&!solid[i+j*W],P=['scatter','skull','skull','half','sprawl','prone','curl'];

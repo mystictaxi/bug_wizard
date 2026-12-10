@@ -74,6 +74,7 @@ props/furniture/table_tipped.js
 props/furniture/chair.js
 props/furniture/barrel.js
 props/furniture/crate.js
+props/furniture/chest.js
 props/furniture/bier.js
 props/furniture/sarcophagus.js
 props/furniture/sheeted_heap.js

@@ -6,7 +6,7 @@ const BOMB_ROOM=.5,BOMB_MAX=10;
 /* hidden upgrade orbs (design bible: Exploration): one or two dead-end rooms each hide an upgrade orb inside a burnable piece of furniture (the one farthest
    from the door); burn the piece away and the orb rises out of its ashes. A room off a north or south doorway may have that doorway webbed over too (burn it).
    One level of a streak upgrade, kept till you die like the rest */
-const CACHE_ROOMS=['stores','pantry','larder','armory','barracks','captain'],CACHE_NOBURN=new Set([FT.RUBBLE,FT.CANDST,FT.STABLE,FT.TIPPED,FT.ALTAR,FT.FOUNT,FT.OVEN,FT.CAULD,FT.RUG,FT.DOOR,FT.SARC]);
+const CACHE_ROOMS=['stores','pantry','larder','armory','barracks','captain'],CACHE_NOBURN=new Set([FT.RUBBLE,FT.CANDST,FT.STABLE,FT.TIPPED,FT.ALTAR,FT.FOUNT,FT.OVEN,FT.CAULD,FT.RUG,FT.DOOR,FT.SARC,FT.CHEST,FT.CHESTO]);
 /* the burnable pieces of a room (wood, cloth; not stone, iron, a rug or a cover) that hide nothing yet; the one scoring highest */
 function hidePiece(r,score){let best=null;const seen=new Set(),used=new Set();for(const d of drops)if(d.hid)for(const k of d.hid)used.add(k);
   for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(seen.has(k)||used.has(k)||!r.has(x,y)||!furn[k]||solid[k]!==2||CACHE_NOBURN.has(furn[k])||(coverOf&&coverOf[k]>=0))continue;

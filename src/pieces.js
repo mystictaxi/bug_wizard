@@ -20,7 +20,7 @@ function piece(id,o){if(PIECES[id])throw Error('piece '+id+' twice');o.id=id;ret
 let FURN_ART=null,COVER_ART=null,WALL_ART=null,DOOR_ART=null;
 function pieceArt(){FURN_ART=[];COVER_ART=[];WALL_ART={};DOOR_ART={};
   for(const p of Object.values(PIECES)){if(!p.art)continue;
-    if(p.kind==='furn'||p.kind==='cover')(p.kind==='cover'?COVER_ART:FURN_ART)[FT[p.ft]]=p.art;
+    if(p.kind==='furn'||p.kind==='cover'){(p.kind==='cover'?COVER_ART:FURN_ART)[FT[p.ft]]=p.art;if(p.ft2)FURN_ART[FT[p.ft2]]=p.art}
     else if(p.kind==='wall')WALL_ART[p.decor]=p.art;
     else if(p.kind==='door')for(const st of p.door)DOOR_ART[st]=p.art}
   return FURN_ART}

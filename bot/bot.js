@@ -344,7 +344,10 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       if(st.band==='out')return want(steer(P.x-tg.x,P.y-tg.y));if(st.band==='in')return want(goTo(tg.x,tg.y,2.6));aimAt(tg.x,tg.y);return want([0,0])}
     st.ctg=null;{let bt=null,bd=1e9;for(const b of bugs()){const d=D(b.x,b.y,P.x,P.y);if(d<bd&&d<7&&E.losClear(P.x,P.y,b.x,b.y)){bd=d;bt=b}}
       if(bt){if(st.mode!=='crypt-bugs')log('bugs: burning them');st.mode='crypt-bugs';if(bd<fr*.9){aimAt(bt.x,bt.y);E.setBurn(true);return want(bd<1.2?steer(P.x-bt.x,P.y-bt.y):[0,0])}return want(goTo(bt.x,bt.y,fr*.6))}}
-    {const md=E.drops.filter(d=>d.kind==='mod'&&d.life>0&&(d.rise||0)>=1&&D(d.x,d.y,P.x,P.y)<16).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(md){if(st.mode!=='crypt-mod')log(`a flooded hall cleared: taking the ${md.mod} orb`);st.mode='crypt-mod';return want(goTo(md.x,md.y,.2))}}/* the orbs a flooded hall leaves */
+    {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&D(c.x+1,c.y+.5,P.x,P.y)<18).sort((a,b)=>D(a.x+1,a.y+.5,P.x,P.y)-D(b.x+1,b.y+.5,P.x,P.y))[0];
+      if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]);const sd=sides.sort((a,b)=>D(a[0],a[1],P.x,P.y)-D(b[0],b[1],P.x,P.y))[0];
+        if(sd){if(st.mode!=='crypt-chest')log('a stone chest: shoving its lid off');st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */
+    {const md=E.drops.filter(d=>d.kind==='mod'&&!d.hid&&d.life>0&&(d.rise||0)>=1&&D(d.x,d.y,P.x,P.y)<16).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(md){if(st.mode!=='crypt-mod')log(`taking the ${md.mod} orb`);st.mode='crypt-mod';return want(goTo(md.x,md.y,.2))}}/* the orbs a flooded hall leaves */
     const v=exploreStep('wading the crypt');if(v)return want(v);if(st.seen){st.seen.fill(0);st.fr=null;log('seen it all: round again')}st.mode='idle';return want([0,0])}
   // ---- boss test: wake it with a sac, wait at a chandelier's bracket, drop it on the body, finish the bare flesh, burn sacs when the millipedes turn
   // in Level 1 this takes over once the four wings are clear and the hall doors have opened
@@ -420,7 +423,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   {const gs=new Map();for(const d of E.drops)if(d.kind==='mod'&&d.life>0)gs.set(d.grp,d);st.offers=st.offers||new Map();
     for(const[g,d]of gs)if(!st.offers.has(g)){st.offers.set(g,{t:E.t,n:E.ev('[...KS.mods.values()].reduce((a,b)=>a+b,0)')});log(`OFFER ${g} ${d.bonus?'bonus':'mods'} at ${D(d.x,d.y,P.x,P.y).toFixed(1)} (hp ${P.hp.toFixed(1)}, mode ${st.mode})`)}
     for(const[g,o]of st.offers)if(!gs.has(g)){log(`OFFER ${g} gone after ${(E.t-o.t).toFixed(1)}s`);st.offers.delete(g)}}
-  {const md=E.drops.filter(d=>d.kind==='mod'&&d.life>0&&(d.rise||0)>=1&&D(d.x,d.y,P.x,P.y)<14&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
+  {const md=E.drops.filter(d=>d.kind==='mod'&&!d.hid&&d.life>0&&(d.rise||0)>=1&&D(d.x,d.y,P.x,P.y)<14&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
     if(md&&hpF>.3){if(st.mode!=='mod')log(`taking the ${md.mod} mod`);st.mode='mod';return want(goTo(md.x,md.y,.2))}}
   // rainbow bugs: a full heal (hp and armor). Worth a detour whenever hurt at all, even mid-fight or on the way to restock
   {const hurt=hpF<.999||P.armor<P.amax*.9;if(E.rainbows&&E.rainbows.length){let r=null,rd=1e9;for(const q of E.rainbows){const d=D(q.x,q.y,P.x,P.y);if(d<rd){rd=d;r=q}}
