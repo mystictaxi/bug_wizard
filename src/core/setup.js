@@ -2,7 +2,7 @@
 const NESA=1,DK88=NESA?1:.88,NTR=11/* nes torch reach, tiles */;/* nes.html: the authentic-NES fork. Its own art switches (outside first); the main game is index.html */
 // #studio: an empty stage to look at any character or creature from any angle, under any light, on any background (see studioInit at the end)
 const STQ=(()=>{const q=Object.fromEntries(location.hash.slice(1).split('&').map(p=>p.split('=')));return window.STUDIO_START||('studio'in q?q:null)})();// the studio's opening subject: set by the built studio page, or #studio&subj=chair&anim=idle&ang=90
-const STUDIO=STQ?{subj:STQ.subj||'player',ang:+(STQ.ang??90),anim:STQ.anim||'',spin:false,zoom:4,bg:'stage',bgCol:'#2a2d38',amb:.12,torch:true,pause:false,
+const STUDIO=STQ?{subj:STQ.subj||'player',ang:+(STQ.ang??90),anim:STQ.anim||'',spin:false,zoom:4,bg:'color'/* a plain colour by default (owner: "each object on a blank coloured background by default, with lighting"); the castle floor is a choice */,bgCol:'#362e72',amb:.12,torch:true,pause:false,
   key:{on:true,ang:135,dist:3,r:7,i:.9,col:'#ff9646'},back:{on:false,ang:300,dist:2.5,r:5,i:.7,col:'#6e96ff'},cx:0,cy:0,ent:null,dt:0}:null,STB=()=>!!STUDIO&&STUDIO.bg!=='stage';
 /* every 2D canvas draws on the CPU (perf): the art is small (pixel scale 2) and the NES pass works per pixel on scratch canvases (bugs, mist), so a GPU canvas paid a texture upload for each bug and bank on a real graphics card; only the CRT pass is WebGL. #gpu restores GPU canvases */
 if(!/(^|[#&])gpu\b/.test(location.hash)){const gc0=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return gc0.call(this,t,t==='2d'?Object.assign({willReadFrequently:true},o):o)}}

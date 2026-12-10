@@ -78,7 +78,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   ui.innerHTML=`<button id="sMore">More</button><h3>Subject</h3><label><span>Show</span><select id="sSubj">${sel(opts,S.subj)}</select></label><label><span>Action</span><select id="sAnim"></select></label>
    ${rng('sAng','Facing',0,359,1,S.ang)}<div class="row"><button data-a="90">Front</button><button data-a="270">Back</button><button data-a="180">Left</button><button data-a="0">Right</button><label style="margin:0"><input type="checkbox" id="sSpin">Spin</label></div>
    ${rng('sZoom','Zoom',2,8,1,S.zoom)}
-   <div class="more"><h3>Background</h3><div class="row"><select id="sBg">${sel([['stage','Castle floor'],['color','Colour'],['clear','Transparent']],S.bg)}</select><input type="color" id="sBgCol" value="${S.bgCol}"></div>
+   <div class="more"><h3>Background</h3><div class="row"><select id="sBg">${sel([['color','Colour'],['stage','Castle floor']],S.bg)}</select><input type="color" id="sBgCol" value="${S.bgCol}"></div>
    <h3>Room</h3>${rng('sAmb','Ambient',0,1,.02,S.amb)}<label><span>Own torch</span><input type="checkbox" id="sTorch"${S.torch?' checked':''}></label>
    ${light('k',S.key,'Key light')}${light('b',S.back,'Second light')}
    <div class="row" style="margin-top:10px"><button id="sPause">Pause</button><button id="sShot">Save PNG</button></div>
