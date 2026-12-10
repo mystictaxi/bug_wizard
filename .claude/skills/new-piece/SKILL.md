@@ -30,6 +30,8 @@ Reuse matching art. Never hand-roll shading.
 - Things on the ground go in `depthQueue` at their own row.
 - Size it against the scale table (1 tile ≈ 1.2 m, 1 art px ≈ 7.5 cm, player is 23 px). Round tops are round (`TOP_DEPTH`).
 - Add a `STUDIO_SUBJECTS` entry (and a `studioSubject` branch if the kind needs one).
+- Register it as a piece (`piece('<id>',{...})`) and give its list an `INSP_SRC` line in `src/debug/inspect.js` so `I`/`K` name it.
+  `python3 build.py` fails (pieces audit) until both are done; run `node tools/audit/pieces.js --studio` after adding the studio subject.
 - Run the `node --check` step from CLAUDE.md.
 
 ## 4. Check before showing

@@ -30,6 +30,7 @@ function supTank(R,a){const h=13,I=SUPC.IRON;R(a,-h,6,h,'#8a5636');R(a,-h,1,h,'#
   R(a+1,-h-6,4,1,'#8a5636');R(a,-h-5,6,4,'#8a5636');R(a+1,-h-1,4,1,'#8a5636');R(a+1,-h-5,2,1,'#c07a4a');R(a+1,-h-1,4,1,'#5a3420');
   R(a,-h+3,6,1,'#7a6438');R(a,-4,6,1,'#7a6438');R(a+2,-h-5,2,2,I);R(a+1,-h-5,4,1,SUPC.IRONL);R(a,-1,6,1,'#3a2214')}
 function supSack(R,a,w,h,c,cd){pxOval(R,a,-h,w,h,c);R(a+1,-2,w-2,2,cd);R(a+Math.floor(w/2)-1,-h-2,2,3,cd);R(a+Math.floor(w/2)-2,-h-3,4,1,'#8a7350')}
+piece('supply_camp',{kind:'prop',label:'Supply camp (crates, tanks, sacks)',studio:[],nostudio:'the camp is off with the cart (SUPOFF, NOCART)',drawnBy:'supDrawPiece (src/props/supply-camp.js), SUPP round the station SX,SY'});
 const SUPP=[// tx,ty: base point from the station centre (tiles); bx: local pixel box [x0,y0,x1,y1] around the base; d: the drawing
   {tx:-1.2,ty:-1.4,bx:[-8,-28,8,2],d:R=>{supCrate(R,-7,14,12,7,0);supCrate(R,-5,10,8,5,14)}},
   {tx:-.1,ty:-1.6,bx:[-8,-30,7,2],lamp:1,d:R=>{supCrate(R,-7,13,10,6,0);const I=SUPC.IRON;R(-3,-25,6,1,I);R(-3,-24,1,7,I);R(2,-24,1,7,I);R(-2,-24,4,7,'#2a1c12');R(-3,-17,6,1,I);R(-2,-26,4,1,SUPC.IRONL);R(-1,-28,2,2,I)}},

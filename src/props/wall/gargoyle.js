@@ -1,5 +1,5 @@
 // Gargoyle: a wall piece (placeDecor), painted once into its cached image by decoArt, which ages and lights it.
-piece('gargoyle',{kind:'wall',decor:"gargoyle",label:"Gargoyle",studio:[],
+piece('gargoyle',{kind:'wall',decor:"gargoyle",label:"Gargoyle",studio:['gargoyle'],
 art(d,u,lx,c,ctx,x0,yb,sc,R,hs,topZ,IRON,STONE2,GILT,rot,wallPat,cloth){
 // cobweb
   if(d.kind==='gargoyle'){// a gargoyle crouched on a corbel, carved from the walls' own stone and seen square on (design bible: Gargoyles). Each face is a

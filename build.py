@@ -1,5 +1,6 @@
 # Builds the game from src/ into index.html (and its copy nes.html), and writes MAP.md.
 #   python3 build.py            build, then node --check the script
+#   python3 build.py --noaudit  skip the pieces audit (tools/audit/pieces.js: every placed thing named by inspect, every piece in the studio)
 #   python3 build.py --verify   only check that index.html matches src/ (exit 1 if not)
 # src/page.html is the page (markup + styles) with /*@SCRIPTS@*/ where the script goes.
 # src/files.txt lists the script's files in order; they are joined as they are (one script, shared scope).
@@ -52,3 +53,7 @@ r=subprocess.run(['node','--check',tf.name],capture_output=True,text=True);os.un
 print(('unchanged' if old==out else 'rebuilt')+f' index.html ({len(files)} files, {len(out)//1024} KB)')
 if r.returncode:print('node --check FAILED:\n'+r.stderr);sys.exit(1)
 print('node --check ok')
+# the pieces audit: everything the maps place has a piece, a studio subject and a line in inspect (tools/audit/pieces.js)
+if '--noaudit' not in sys.argv:
+    r=subprocess.run(['node','tools/audit/pieces.js'],capture_output=True,text=True);print((r.stdout+r.stderr).strip())
+    if r.returncode:sys.exit(1)

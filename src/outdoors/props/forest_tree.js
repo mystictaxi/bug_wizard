@@ -108,3 +108,4 @@ function gTreeSimple(T){const key='s'+(T.ck||T.sd)+(T.lo?'l'+T.lo:'')+(T.dt?'d':
   let vb=[W0,H0,0,0];{const d=g.getImageData(0,0,W0,H0).data;for(let q=0;q<N;q++)if(d[q*4+3]>60){const x=q%W0,y=(q/W0)|0;vb=[Math.min(vb[0],x),Math.min(vb[1],y),Math.max(vb[2],x+1),Math.max(vb[3],y+1)]}}
   const A={c,rc,rcF:c,W0,H0,ax:cx,ay,tH,hm:[],lv:[],lm:null,sl:[],simple:1,vb,dt:!!T.dt};GTREE_S.set(key,A);return T.art=A}
 piece('forest_tree',{kind:'prop',label:'Forest tree',studio:['forest_tree'],art:gTreeSimple,drawnBy:'gDrawTree (src/outdoors/grass.js): one lit pass; placed by the forest recipe (gardenProps)'})
+piece('treeline',{kind:'edge',edge:'treeline',label:'Treeline (forest edge)',studio:['treeline'],art:gTreeSimple,drawnBy:'gDrawTree (src/outdoors/grass.js), the forest_tree look; trunks of the forest wall, gard.edgeT'});

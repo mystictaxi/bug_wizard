@@ -173,6 +173,9 @@ function gStatueArt(S){if(S.art)return S.art;const big=S.big,pw=S.w*16,top=S.h*1
   return S.art={c,W0,H0}}
 // the only stones (owner's picks, Dec 6): [type, w, d, seed]; every stone in the grounds is one of these
 const ROCK_KEEP=[['tall',3,2,99],['low',3,2,3668340086],['stout',2,1,387277016],['flat',2,1,4055617003],['stout',2,1,774553933],['low',2,1,3428989694],['stout',2,1,147926624],['flat',2,1,3816266611]];
+piece('boulder',{kind:'prop',label:'Boulder',studio:['boulder'],art:gRockArt,drawnBy:'gDrawRock (src/render/nes-flat-art.js); placed by the forest/grounds recipe (gardenProps), gard.rocks'});
+piece('bush',{kind:'prop',label:'Bush',studio:[],nostudio:'no map places bushes right now',art:gBushArt,drawnBy:'gDrawBush (src/outdoors/garden-draw.js), gard.bushes'});
+piece('statue',{kind:'prop',label:'Statue (grounds)',studio:['statue'],art:gStatueArt,drawnBy:'gDrawStatue (src/render/nes-flat-art.js), gard.statues'});
 function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd=Rk.d*16,type=Rk.type||'tall';
   // a standing stone: a thick slab with flat-ish faces and worn round edges, tapering a little, its top rounded or slanting, some leaning;
   // blue-grey stone spotted with round lichen rosettes, a few small stones at its foot

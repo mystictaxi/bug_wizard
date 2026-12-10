@@ -93,3 +93,4 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
     g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,0,0);g.globalCompositeOperation='source-over';
     ctx.drawImage(Pl.sc,X0,Y0,Pl.W0*u,Pl.H0*u);if(NESA&&CMK&&Pl.full&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());g2.fillStyle='#ff1430';for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
   ctx.restore()}
+piece('pool',{kind:'terrain',label:'Pool (water and algae)',studio:['pool'],drawnBy:'gDrawPools (src/outdoors/pools.js): water, algae (full scum or a fringe), baked by gPoolBake; gard.pools'});

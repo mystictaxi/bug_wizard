@@ -1,5 +1,5 @@
 // Shield (wall): a wall piece (placeDecor), painted once into its cached image by decoArt, which ages and lights it.
-piece('shield',{kind:'wall',decor:"shield",label:"Shield (wall)",studio:[],
+piece('shield',{kind:'wall',decor:"shield",label:"Shield (wall)",studio:['shield'],
 art(d,u,lx,c,ctx,x0,yb,sc,R,hs,topZ,IRON,STONE2,GILT,rot,wallPat,cloth){
   if(d.kind==='shield'){// a heater shield hung on the wall, two spears crossed behind it. Domed: lit from the upper left, darker to the lower right;
     // an iron rim and a boss; painted per pale in the wing's colour and a dull cream, faded and flaking to the wood, scratched; a soft shadow on the wall below

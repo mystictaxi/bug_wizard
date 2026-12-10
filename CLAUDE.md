@@ -17,7 +17,10 @@
   (`bug:'slick'`: `m.kind`, studio subject, bestiary save key); don't rename those.
 - **Inspect / labels (debug):** in play, `I` pauses and lets the mouse point: hover names a thing, click pins a card (id, file, tile, room,
   studio link); `U` while inspecting turns unlit on/off (full light: no darkness, flame warmth, cold cast, rim or column shading); `K` (or `#labels`) writes every piece's id over it. The owner may refer to things this way ("`pew` @ 34,12 in chapel").
-  Code: `src/debug/inspect.js` (`inspItems` lists what's nameable; a new kind of thing on screen gets a line there).
+  Code: `src/debug/inspect.js` (`inspItems` lists what's nameable; a new list of world objects gets an `INSP_SRC` line, or `INSP_FX` if it is an effect).
+- **Pieces audit (enforced by the build):** `build.py` runs `tools/audit/pieces.js` on L1, the approach, the courtyard and the forest, and fails if a map
+  places a list of objects inspect can't name, or a piece has no studio subject (`nostudio:'why'` only when no map places it). After adding or changing a
+  studio subject run `node tools/audit/pieces.js --studio` (slow: checks every scene subject finds its example). A new map is added to its `MAPS`.
 - **Refactor check:** a change meant to look and play the same is checked pixel for pixel: `HTML='git show HEAD:index.html' node tools/regress/shoot.js before`,
   `node tools/regress/shoot.js after`, `node tools/regress/compare.js before after` (`diffimg.js` shows where), plus a bot run.
 - Verify visual changes with a Playwright screenshot at a desktop viewport (1280x800; desktop is the preferred target, not phone), and gameplay changes with the bot (`bot/run.py`).

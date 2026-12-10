@@ -159,4 +159,4 @@ function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j==
 /* the crag's top line under world x0..x1 (its highest point there), so grass on the top row roots above the rock, never on it (owner, Dec 9) */
 function ldgTopY(x0,x1){let m=1e9;for(const R of LDG.runs){if(x1<R.x0||x0>=R.x1+1)continue;const c=ldgArt(R);if(!R.tp){const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data;R.tp=new Int16Array(w).fill(h);for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(D[(x+y*w)*4+3]>0){R.tp[x]=y;break}}
   for(let p=Math.max(0,Math.floor((x0-R.x0)*16));p<=Math.min(R.tp.length-1,Math.floor((x1-R.x0)*16));p++)m=Math.min(m,(R.y0+R.tp[p])/16)}return m}
-piece('ledge',{kind:'terrain',label:'Ledge',studio:[],drawnBy:'ldgDrawRow (src/world/ledges.js), laid out by ldgGen from the forest recipe (gardenProps)'});
+piece('ledge',{kind:'terrain',label:'Ledge',studio:['ledge'],drawnBy:'ldgDrawRow (src/world/ledges.js), laid out by ldgGen from the forest recipe (gardenProps)'});

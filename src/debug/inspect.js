@@ -4,6 +4,32 @@
 //   K  labels (or #labels in the link): every piece on screen gets its id written over it; the game keeps running.
 // Drawn as page elements over the canvas (crisp, outside the CRT pass). Off, they change nothing.
 let INSPECT=0,LABELS=/(^|[#&])labels\b/.test(location.hash),INSPM=null,INSPIN=null;
+// INSP_SRC: every list of world objects a map fills, and how inspect names it. The build's pieces audit (tools/audit/pieces.js)
+// fails when a map fills a list that is in neither INSP_SRC nor INSP_FX, so a new kind of object can't go unnamed.
+//   src  the list, as code can reach it ('gard.rocks', 'LDG.runs', or a top-level name)
+//   id   its piece; box(o,u) its outline in canvas px [x0,y0,x1,y1] and foot row (depth): [x0,y0,x1,y1,depth,i,j]
+//   (no box: named by inspItems' own code above, as the castle's lists are)
+const inspArtBox=(A,wx,wy,ax,ay,u)=>[X(wx)-ax*u,Y(wy)-ay*u,X(wx)-ax*u+A.W0*u,Y(wy)-ay*u+A.H0*u];
+const inspTree=(T,u)=>{if(T._vb){const b=T._vb;return[X(b[0]),Y(b[1]),X(b[2]),Y(b[3]),T.y+1,T.x,T.y]}const A=T.simple?gTreeSimple(T):gTreeArt(T),b=A.vb||[0,0,A.W0,A.H0],wx=T.x+.5,wy=T.y+.5;return[X(wx)+(b[0]-A.ax)*u,Y(wy)+(b[1]-A.ay)*u,X(wx)+(b[2]-A.ax)*u,Y(wy)+(b[3]-A.ay)*u,T.y+1,T.x,T.y]};
+const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','cents','folk','npcs'].map(src=>({src})),
+  {src:'gard.trees',id:'forest_tree',box:inspTree},
+  {src:'gard.edgeT',id:'treeline',box:(T,u)=>T.lx!=null?[X(T.lx)-1.2*TS,Y(T.ly)-5*TS,X(T.lx)+1.2*TS,Y(T.ly)+.6*TS,T.ly+.6,T.lx,T.ly]:inspTree(T,u)},
+  {src:'gard.rocks',id:'boulder',box:(R,u)=>{const A=gRockArt(R),b=inspArtBox(A,R.x+R.w/2,R.y+R.d/2,A.W0/2,A.ay,u);return[...b,R.y+R.d,R.x,R.y]}},
+  {src:'gard.bushes',id:'bush',box:(B,u)=>{const A=gBushArt(B),wy=B.y+.95;return[...inspArtBox(A,B.x+B.w/2,wy,A.W0/2,A.H0-1,u),wy,B.x,B.y]}},
+  {src:'gard.statues',id:'statue',box:(S,u)=>{const A=gStatueArt(S),wy=S.y+S.h;return[...inspArtBox(A,S.x+S.w/2,wy,A.W0/2,A.H0,u),wy,S.x,S.y]}},
+  {src:'gard.ivy',id:'ivy',box:(I,u)=>{const A=gIvyArt(I);return[...inspArtBox(A,I.x+.5,I.y,A.W0/2,A.H0-2,u),I.y,I.x,I.y]}},
+  {src:'gard.logs',id:'fallen_log',box:L=>[X(L.x),Y(L.y)-.6*TS,X(L.x+L.w),Y(L.y+1),L.y+1,L.x,L.y]},
+  {src:'gard.skel',id:'skeleton',box:S=>[X(S.x)-1.1*TS,Y(S.y)-.8*TS,X(S.x)+1.1*TS,Y(S.y)+.5*TS,S.y+.4,S.x,S.y]},
+  {src:'gard.pools',id:'pool',hit:(i,j)=>gard.wet&&gard.wet[i+j*W],box:Q=>{const rx=Q.Rx||Q.r*(Q.sx||1),ry=Q.Ry||Q.r;return[X(Q.x-rx),Y(Q.y-ry),X(Q.x+rx),Y(Q.y+ry),Q.y-ry,Q.x,Q.y]}},
+  {src:'gard.striders',id:'water_strider',cre:1,box:S=>{const r=S.big?.9:.5;return[X(S.x-r),Y(S.y-r),X(S.x+r),Y(S.y+r*.7),1e6+S.y,S.x,S.y]}},
+  {src:'LDG.runs',id:'ledge',box:R=>{const a=Math.min(...R.L),b=Math.max(...R.L)+R.h+1;return[X(R.x0),Y(a)-.5*TS,X(R.x1+1),Y(b),a+.5,(R.x0+R.x1)/2,a]}},
+  {src:'LDG.ramps',id:'ledge',box:R=>[X(R.x0),Y(R.y),X(R.x1+1),Y(R.y+R.h+1),R.y+.6,R.x0,R.y]},
+  {src:'SUPP',id:'supply_camp',box:(p,u)=>{const bx=X(SX+p.tx),by=Y(SY+p.ty);return[bx+p.bx[0]*u,by+p.bx[1]*u,bx+p.bx[2]*u,by+p.bx[3]*u,SY+p.ty,SX+p.tx,SY+p.ty]}}];
+// effects and markers: lists a map fills that are not things you'd point at
+const INSP_FX={dripSpots:'ceiling drips (water falling from the vault)','gard.mist':'ground mist','gard.leaves':'falling leaves','gard.air':'motes in the air',
+  'gard.trail':'your trail through the grass','gard.btr':'bugs\' trails through the grass','gard.edgeCs':'the forest edge\'s rounded corners (layout)','gard.pl':'pool bakes (drawing cache)',
+  'gard.beds':'moss beds (ground)','gard.rect':'the grounds\' bounds','gard.deer':'deer (off)'};
+const inspList=n=>{try{return n.split('.').reduce((v,k)=>v&&v[k],{gard:typeof gard!=='undefined'?gard:null,LDG:typeof LDG!=='undefined'?LDG:null,SUPP:typeof SUPP!=='undefined'&&CARTM&&!SUPOFF?SUPP:null})}catch(e){return null}};
 const INSP={root:null,box:null,card:null,tags:[],idx:null};
 // piece lookups by the game's own keys (built on first use: FT is declared later than pieces.js)
 function inspIdx(){if(INSP.idx)return INSP.idx;const I={ft:{},decor:{},door:{},style:{},bug:{},char:{}};
@@ -25,6 +51,8 @@ function inspItems(){const I=inspIdx(),out=[],T=TS;
   if(typeof L1C!=='undefined')for(const C of L1C){const p=I.style[C.st];add(p,'column '+C.st,X(C.x),Y(C.y+C.s)-(C.h||5)*T,X(C.x+C.s),Y(C.y+C.s),C.y+C.s,C.x,C.y)}
   for(const h of hearths||[]){const p=PIECES[h.kitchen?'hearth_kitchen':'hearth'];add(p,'hearth',X(h.tx),Y(h.ty+1)-2.5*T,X(h.tx+(h.wide||2)),Y(h.ty+1),h.ty+.5,h.tx,h.ty)}
   for(const d of doors||[])if(d.st&&d.horiz){const p=I.door[d.st];add(p,'door '+d.st,X(d.x),Y(d.y+1)-3*T,X(d.x+(d.w||4)),Y(d.y+1),d.y+.6,d.x,d.y)}
+  // the forest and grounds, ledges, the supply camp (INSP_SRC)
+  {const u=Math.max(1,Math.round(TS/16));for(const S of INSP_SRC)if(S.box)for(const o of inspList(S.src)||[]){let b;try{b=S.box(o,u)}catch(e){continue}if(!b||b[2]<0||b[0]>VW||b[3]<0||b[1]>VH)continue;const n0=out.length;add(PIECES[S.id],S.id,b[0],b[1],b[2],b[3],b[4],b[5],b[6],S.cre);if(S.hit&&out.length>n0)out[n0].hit=S.hit}}
   // creatures: on top of everything else
   const cre=(p,id,x,y,r,h)=>add(p,id,X(x)-r*T,Y(y)-r*T-(h||0)*T,X(x)+r*T,Y(y)+r*T,1e6+y,x,y,1);
   for(const m of mites||[])if(!m.dead)cre(I.bug[m.kind],m.kind,m.x,m.y,Math.max(.35,m.r*1.6));
@@ -36,8 +64,9 @@ function inspItems(){const I=inspIdx(),out=[],T=TS;
   if(P)cre(PIECES.player,'player',P.x,P.y,.45,.8);
   return out}
 // the front-most thing under (x,y): creatures first, then the one whose foot is nearest the viewer, then the smallest
-function inspPick(x,y){let best=null;for(const it of inspItems()){const[a,b,c,d]=it.box;if(x<a||x>c||y<b||y>d)continue;
-  const area=(c-a)*(d-b);if(!best||it.depth>best.depth+1e-6||(Math.abs(it.depth-best.depth)<1e-6&&area<best.area))best=Object.assign(it,{area})}return best}
+function inspPick(x,y){const b0=inspPick0(x,y);if(b0&&!(b0.p&&b0.p.kind==='terrain'))return b0;/* plants stand on the pools and ledges: they win over the ground they grow on */if(typeof gard!=='undefined'&&gard&&gard.weed){const i=Math.floor(camX+(x-VW/2)/TS),j=Math.floor(camY+(y-VH/2)/TS+.3);if(i>=0&&j>=0&&i<W&&j<H&&gard.weed[i+j*W])return{p:PIECES.weeds,id:'weeds',box:[X(i),Y(j)-TS,X(i+1),Y(j+1)],depth:j+1,at:[i,j]}}return b0}
+function inspPick0(x,y){let best=null;for(const it of inspItems()){const[a,b,c,d]=it.box;if(x<a||x>c||y<b||y>d)continue;
+  if(it.hit&&!it.hit(Math.floor(camX+(x-VW/2)/TS),Math.floor(camY+(y-VH/2)/TS)))continue;const area=(c-a)*(d-b);if(!best||it.depth>best.depth+1e-6||(Math.abs(it.depth-best.depth)<1e-6&&area<best.area))best=Object.assign(it,{area})}return best}
 function inspEl(){if(INSP.root)return INSP.root;const r=INSP.root=document.createElement('div');r.id='insp';
   r.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:60;pointer-events:none;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace';
   const st=document.createElement('style');st.textContent='#insp .ib{position:absolute;border:1px solid #ffd24a;box-shadow:0 0 0 1px #000}#insp .il{position:absolute;transform:translate(-50%,-100%);background:rgba(8,8,14,.82);color:#ffd24a;padding:0 4px;border-radius:3px;white-space:nowrap}#insp .il.n{color:#9aa}#insp .ic{position:absolute;white-space:nowrap;background:rgba(10,11,18,.95);color:#e8e2d4;border:1px solid #ffd24a;border-radius:6px;padding:8px 10px;pointer-events:auto;user-select:text;min-width:220px}#insp .ic b{color:#ffd24a}#insp .ic a{color:#8ac4ff}#insp .ic .k{color:#8a8f9e}#insp .hint{position:absolute;white-space:nowrap;background:rgba(10,11,18,.9);color:#ffd24a;padding:3px 8px;border-radius:4px}';
@@ -53,7 +82,7 @@ function inspCard(it){if(!it)return '';const p=it.p,f=p&&PIECE_FILES[p.id],room=
 // once a frame, after draw()
 function inspFrame(){const on=(INSPECT||LABELS)&&state==='play'&&!SCHEM&&!STUDIO;if(!on){if(INSP.root&&INSP.root.childNodes.length)INSP.root.innerHTML='';return}
   const r=inspEl(),cr=cv.getBoundingClientRect();r.style.left=cr.left+'px';r.style.top=cr.top+'px';let h='';
-  if(LABELS){const its=inspItems().filter(q=>!q.cre||q.id!=='player').slice(0,160);for(const q of its){const[a,b,c]=q.box;h+=`<div class="il${q.p?'':' n'}" style="left:${(a+c)/2}px;top:${b}px">${q.id}</div>`}}
+  if(LABELS){const its=inspItems().filter(q=>!q.cre||q.id!=='player').slice(0,160);for(const q of its){const[a,b,c]=q.box;h+=`<div class="il${q.p?'':' n'}" style="left:${Math.max(40,Math.min(VW-40,(a+c)/2))}px;top:${Math.max(62,Math.min(VH-40,b))}px">${q.id}</div>`/* kept on screen, below the HUD */}}
   if(INSPECT){const it=INSPIN||(INSPM&&inspPick(INSPM.x,INSPM.y));
     if(it){const[a,b,c,d]=it.box;h+=`<div class=ib style="left:${a}px;top:${b}px;width:${c-a}px;height:${d-b}px"></div>`;
       if(INSPIN){const cx=Math.min(Math.max(8,c+8),VW-260),cy=Math.max(8,Math.min(b,VH-140));h+=`<div class=ic style="left:${cx}px;top:${cy}px">${inspCard(it)}</div>`}

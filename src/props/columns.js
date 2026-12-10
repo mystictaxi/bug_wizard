@@ -201,4 +201,4 @@ piece('column_pier',{kind:'column',style:'pier',label:"Column (pier)",studio:['c
 piece('column_pilaster',{kind:'column',style:'pilaster',label:"Column (pilaster)",studio:['column_pilaster','col_wall','col_side'],drawnBy:'drawSupport0'});
 piece('column_masonry',{kind:'column',style:'masonry',label:"Column (masonry)",studio:['column_masonry'],drawnBy:'drawSupport0'});
 piece('column_timber',{kind:'column',style:'timber',label:"Column (timber post)",studio:['column_timber'],drawnBy:'drawSupport0'});
-piece('column_cobble',{kind:'column',style:'cobble',label:"Column (cobble)",studio:[],drawnBy:'drawSupport0'});
+piece('column_cobble',{kind:'column',style:'cobble',label:"Column (cobble)",studio:['column_cobble'],drawnBy:'drawSupport0'});

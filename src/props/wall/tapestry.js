@@ -1,5 +1,5 @@
 // Tapestry: a wall piece (placeDecor), painted once into its cached image by decoArt, which ages and lights it.
-piece('tapestry',{kind:'wall',decor:"tapestry",label:"Tapestry",studio:[],
+piece('tapestry',{kind:'wall',decor:"tapestry",label:"Tapestry",studio:['tapestry'],
 art(d,u,lx,c,ctx,x0,yb,sc,R,hs,topZ,IRON,STONE2,GILT,rot,wallPat,cloth){
 // frayed threads
   if(d.kind==='tapestry'){// a wide tapestry: border, a dim scene of trees and figures, frayed hem; holes eaten through it with the rot

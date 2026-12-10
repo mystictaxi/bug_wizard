@@ -25,4 +25,4 @@ function gLogArt(Lg){if(Lg.art)return Lg.art;const rn=gRng(Lg.sd),L=Lg.w*16-3,R=
   return Lg.art={c,W0,H0,ay:cy,ax:x0,hz:R*2+2}}
 function gDrawLog(Lg){const A=gLogArt(Lg),u=Math.max(1,Math.round(TS/16)),wx=Lg.x+Lg.w/2,wy=Lg.y+1,dx=X(Lg.x)+1.5*u-A.ax*u,dy=Y(Lg.y+.5)-A.ay*u;gTarget(Lg.x,Lg.x+Lg.w,wy-A.hz/16,wy,0);/* lower than you: no see-through */
   gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,true,.6)}/* wood: the cold cast the flame burns off; like the standing trees, never flattened (nesFlat is for stone) */
-piece('fallen_log',{kind:'prop',label:'Fallen log',studio:['fallen_log'],art:gLogArt,drawnBy:'gDrawLog (src/outdoors/props/fallen_log.js), placed by the forest recipe (gardenProps)'});
+piece('fallen_log',{kind:'prop',label:'Fallen log',studio:[],nostudio:'no map places fallen logs right now (owner, Dec 9: too short to read)',art:gLogArt,drawnBy:'gDrawLog (src/outdoors/props/fallen_log.js), placed by the forest recipe (gardenProps)'});
