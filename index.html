@@ -8539,7 +8539,7 @@ function ghoulUpdate(dt){if(!ghouls.length)return;
     if(g.studio){ghoulStudio(g,dt);continue}
     const d=Math.hypot(P.x-g.x,P.y-g.y),fi=fidx(g.x,g.y);
     if(g.st==='sunk'){/* a bubble now and then breaks the surface over it: the only sign */if(d<11&&(g.bt-=dt)<=0){g.bt=rnd(2.5,5);ghoulRing(g)}
-      if(state==='play'&&d<GH_WAKE&&sightClr(P.x,P.y,g.x,g.y)){g.st='rise';g.k=0;sfx('grise');ghoulRing(g);burst(g.x,g.y,14,'#3a5a44',3)}continue}
+      if(state==='play'&&d<GH_WAKE&&sightClr(P.x,P.y,g.x,g.y)){g.st='rise';g.k=0;ghoulRing(g);burst(g.x,g.y,14,'#3a5a44',3)}continue}
     if(fi>=0&&fire[fi]>0)hurtGhoul(g,3*dt);
     g.k+=dt;
     if(g.st==='die'){if(g.k>=GH_DIE)g.gone=1;continue}
