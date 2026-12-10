@@ -1,0 +1,41 @@
+// THE FLOODED CRYPT (#crypt, title button "Crypt"): narrow stone passages under the castle, the floor flooded throughout.
+// levels/crypt.json gives the area and the look; cryptLayout carves it into a maze for this seed and writes the result back as an ordinary
+// level (regions, start), so the builder (genL1) and the editor see what any other level file holds. Each region carries:
+//   algae  'full' (scummed over from wall to wall) or 'edge' (a fringe along the walls)
+// and the level a list of knee-deep sinks, deep: [[x,y,w,h],...] (where the dead will rise, later). Everywhere else is ankle deep.
+// CRY (built after the level, cryptWater): per tile d (0 dry, 1 ankle, 2 knee) and alg (0 none, 1 edge, 2 full); drawn by cryptWaterDraw.
+const L1CR=levelIn(/*@JSON levels/crypt.json@*/);let CRM=false,CRY=null;
+// the maze: square junctions (cw tiles) on a grid px apart across and py apart down; the walls between are thick enough that a wall's
+// face (4.4 tiles tall in the 3/4 view) stands over its own solid rock, never over the passage beyond it
+const CRY_G={px:7,py:8,cw:3};
+function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.rects[0],rn=seedRng(((mapSeed||7)*7919+13)|0),ri=n=>Math.floor(rn()*n);
+  const{px,py,cw}=CRY_G,nx=Math.floor((aw-cw)/px)+1,ny=Math.floor((ah-cw)/py)+1,NC=nx*ny,cx=i=>ax+i*px,cy=j=>ay+j*py;
+  // a spanning maze (depth first), then loops: most dead ends joined on, and a few extra links, so it is a warren rather than a tree
+  const link=new Set(),key=(a,b)=>a<b?a+','+b:b+','+a,nb=c=>{const i=c%nx,j=(c/nx)|0,o=[];if(i>0)o.push(c-1);if(i<nx-1)o.push(c+1);if(j>0)o.push(c-nx);if(j<ny-1)o.push(c+nx);return o};
+  {const seen=new Uint8Array(NC),st=[0];seen[0]=1;while(st.length){const c=st[st.length-1],o=nb(c).filter(n=>!seen[n]);if(!o.length){st.pop();continue}const n=o[ri(o.length)];seen[n]=1;link.add(key(c,n));st.push(n)}}
+  const deg=c=>nb(c).filter(n=>link.has(key(c,n))).length;
+  for(let c=0;c<NC;c++)if(deg(c)===1&&rn()<.6){const o=nb(c).filter(n=>!link.has(key(c,n)));if(o.length)link.add(key(c,o[ri(o.length)]))}
+  for(let q=0;q<Math.round(NC*.06);q++){const c=ri(NC),o=nb(c).filter(n=>!link.has(key(c,n)));if(o.length)link.add(key(c,o[ri(o.length)]))}
+  // burial chambers: a few 2x2 blocks of junctions opened into one room, never at the start
+  const tomb=new Int16Array(NC).fill(-1),tombs=[];for(let tr=0;tr<200&&tombs.length<4;tr++){const i=ri(nx-1),j=ri(ny-1),cs=[i+j*nx,i+1+j*nx,i+(j+1)*nx,i+1+(j+1)*nx];
+    if(cs.some(c=>tomb[c]>=0||c===0||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=tombs.length;for(const c of cs)tomb[c]=t;tombs.push({i,j});
+    link.add(key(cs[0],cs[1]));link.add(key(cs[2],cs[3]));link.add(key(cs[0],cs[2]));link.add(key(cs[1],cs[3]))}
+  // regions: the burial chambers, each junction, each passage between two junctions (2 or 3 tiles wide)
+  const R=[],alg=()=>rn()<.38?'full':'edge',base={grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'};
+  tombs.forEach((T,t)=>R.push(Object.assign({id:'tomb'+(t+1),name:'Burial chamber',kind:'room',rects:[[cx(T.i),cy(T.j),px+cw,py+cw]],algae:'edge'},base)));
+  const cAlg=new Array(NC).fill(null);
+  for(const s of link){const[a,b]=s.split(',').map(Number);if(tomb[a]>=0&&tomb[a]===tomb[b])continue;const ia=a%nx,ja=(a/nx)|0,hz=b===a+1,w=2+ri(2),off=ri(cw-w+1),ag=alg();
+    const r=hz?[cx(ia)+cw,cy(ja)+off,px-cw,w]:[cx(ia)+off,cy(ja)+cw,w,py-cw];R.push(Object.assign({id:'p'+ia+'_'+ja+(hz?'e':'s'),name:'Passage',kind:'hall',rects:[r],algae:ag},base));
+    for(const c of[a,b])if(ag==='full'&&rn()<.7)cAlg[c]='full'}
+  for(let c=0;c<NC;c++){if(tomb[c]>=0)continue;const i=c%nx,j=(c/nx)|0;R.push(Object.assign({id:'c'+i+'_'+j,name:'Passage',kind:'hall',rects:[[cx(i),cy(j),cw,cw]],algae:cAlg[c]||'edge'},base))}
+  // knee-deep sinks: in the dead ends and the middle of some chambers, never near the start
+  const deep=[],far=c=>(c%nx)+((c/nx)|0)>3;for(let c=0;c<NC;c++)if(tomb[c]<0&&deg(c)===1&&far(c)&&rn()<.7)deep.push([cx(c%nx),cy((c/nx)|0),cw,cw]);
+  tombs.forEach(T=>{if(rn()<.75)deep.push([cx(T.i)+3,cy(T.j)+4,4,3])});
+  J.regions=R;J.deep=deep;J.start=[cx(0)+1.5,cy(0)+1.5];J.supply=J.start.slice();levelIn(J);return J}
+// the water, per tile, from the regions just built (L1R follows J.regions' order)
+function cryptWater(){const d=new Uint8Array(N),alg=new Uint8Array(N);
+  L1R.forEach((r,i)=>{const a=(L1.regions[i]||{}).algae==='full'?2:1;for(const[x,y,w,h]of r.rects)for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(solid[k]===1||solid[k]===12)continue;d[k]=1;alg[k]=a}});
+  for(const[x,y,w,h]of L1.deep||[])for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(d[k])d[k]=2}
+  CRY={d,alg,ch:null}}
+// how deep the water is at tile k, 0 (dry) to 1 (as deep as the forest's ponds; the crypt's knee-deep sinks): wading, splashing, footsteps
+function wetD(k){if(gard&&gard.wet)return gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1:CRY.d[k]?.5:0;return 0}

@@ -564,6 +564,14 @@ A dark poisoned wood under the moon: tall bare trunks, rock terraces, ponds and 
 - **The swamp:** one really big pond (up to radius 7.5: about 41 tiles across and 17 deep), a long oval twice as wide as deep, as near the forest's middle as the ledges and trail allow; the two cliff lines stand far apart (about a fifth of the way in from the top and bottom) to leave it room, scummed over from shore to shore. Water striders live on it (Bestiary): 7 small and one big for every 3 small; a bigger pond gets more of both. The scum only parts while a strider darts. No two striders ever overlap; one that runs into another stops and looks for another way.
 - **Wading:** the player sinks gradually as he walks into a pond and rises as he leaves. Everything below the waterline is hidden, both copies of the sprite, and the cut edge gets no outline or torch rim.
 
+### The flooded crypt (Dec 10, test map: title button "Crypt", `#crypt`)
+
+- Narrow stone passages under the castle, not open ground: a maze new for each seed (passages 2 to 3 tiles wide, square junctions, a few burial chambers), with loops so it is a warren, not a tree. Walls between passages are thick enough that a wall's face never hides the passage beyond it.
+- The whole floor is flooded, ankle deep: a dark sheen over the flagstones, a wet line at every wall's foot, a faint ripple just inside it, rings from your feet, and your torch glinting on the ripples with its reflection below you (the forest pond's techniques).
+- Algae: some passages are scummed over from wall to wall, the rest only fringed along the walls. Wading stirs it; it drifts back.
+- Knee-deep sinks in dead ends and in some chambers: black water with a dark lip. You sink to the knee there. Later the undead rise out of these and grab you (held; mash to break).
+- First pass is the environment only: no bugs, no undead yet. Pieces: `crypt_water` (studio: scummed passage, knee-deep sink); the level file keeps `algae` per region and the `deep` sinks, so an editor reads it like any other level.
+
 ## Bosses & levels
 
 Every level ends with its own authored boss. The final level has the biggest, craziest one.

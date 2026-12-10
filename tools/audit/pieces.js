@@ -10,12 +10,12 @@ const js=html.match(/<script>([\s\S]*?)<\/script>/g).pop();
 const names=[...new Set([...js.matchAll(/^(?:const|let|var)\s+([\w$,\s=]+?)(?:=|;)/gm)].flatMap(m=>m[1].split(',').map(s=>s.split('=')[0].trim()).filter(s=>/^[A-Za-z_$][\w$]*$/.test(s))))];
 html=html.replace('resize();requestAnimationFrame(frame);','window.EV=s=>eval(s);resize();requestAnimationFrame(frame);');
 const tmp=path.join(os.tmpdir(),'audit-'+process.pid+'.html');fs.writeFileSync(tmp,html);
-const MAPS={l1:'window.L1FORCE=1;window.APFORCE=0;',approach:'window.L1FORCE=1;window.APFORCE=1;',courtyard:'window.L1FORCE=1;window.CYFORCE=1;',forest:'window.L1FORCE=1;window.EXPLOREFORCE=1;window.FORESTFORCE=1;'};
+const MAPS={l1:'window.L1FORCE=1;window.APFORCE=0;',approach:'window.L1FORCE=1;window.APFORCE=1;',courtyard:'window.L1FORCE=1;window.CYFORCE=1;',forest:'window.L1FORCE=1;window.EXPLOREFORCE=1;window.FORESTFORCE=1;',crypt:'window.L1FORCE=1;window.EXPLOREFORCE=1;window.CRYPTFORCE=1;'};
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:800}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
   await p.goto('file://'+tmp+'#nocrt');await p.waitForFunction(()=>window.EV);const bad=[];
   const pc=await p.evaluate(()=>EV(`Object.values(PIECES).filter(p=>!(p.studio&&p.studio.length)&&!p.nostudio).map(p=>p.id).concat(Object.values(PIECES).flatMap(p=>(p.studio||[]).filter(s=>!STUDIO_SUBJECTS[s]).map(s=>p.id+' -> unknown studio subject '+s)))`));
   for(const id of pc)bad.push('piece '+id+(id.includes('->')?'':': no studio subject (add one, or nostudio:\'why\')'));
-  for(const[m,fl]of Object.entries(MAPS)){await p.evaluate(s=>EV("window.L1FORCE=window.APFORCE=window.CYFORCE=window.FORESTFORCE=window.EXPLOREFORCE=window.BOSSFORCE=window.CARTFORCE=window.SWARMFORCE=0;"+s+"mapSeed=7919;MODE='flame';start();introT=0"),fl);await p.waitForTimeout(400);
+  for(const[m,fl]of Object.entries(MAPS)){await p.evaluate(s=>EV("window.L1FORCE=window.APFORCE=window.CYFORCE=window.FORESTFORCE=window.EXPLOREFORCE=window.BOSSFORCE=window.CARTFORCE=window.SWARMFORCE=window.CRYPTFORCE=0;"+s+"mapSeed=7919;MODE='flame';start();introT=0"),fl);await p.waitForTimeout(400);
     const r=await p.evaluate(ns=>EV(`(()=>{const ok=new Set([...INSP_SRC.map(s=>s.src),...Object.keys(INSP_FX)]),out=[];
       const obj=v=>Array.isArray(v)&&v.length&&v.length<1e5&&v.some(o=>o&&typeof o==='object'&&['x','tx','fx','x0','cx','i'].some(a=>typeof o[a]==='number')&&['y','ty','fy','y0','cy','j'].some(a=>typeof o[a]==='number'));
       for(const n of ${JSON.stringify(ns)}){let v;try{v=eval(n)}catch(e){continue}if(obj(v)&&!ok.has(n))out.push(n+' ('+v.length+')')}

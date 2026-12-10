@@ -10,6 +10,7 @@ This is the format the level editor will read and write (`levelIn` in `src/level
 | `level1-approach.json` | outside the castle up to the great doors (played once) | `L1AP` |
 | `level1-courtyard.json` | the courtyard test: one walled garden | `L1CY` |
 | `forest.json` | the forest test: old trees under the moon, ringed by a treeline (`#forest`) | `L1FO` |
+| `crypt.json` | the flooded crypt test: a maze of narrow flooded passages, new for each seed (`#crypt`; `cryptLayout` carves its area and writes the regions back) | `L1CR` |
 | `level1-swarm.json` | the swarm test room | `L1SW` |
 | `pub.json` | the pub, the opening scene (`#pub`) | `L1PUB` |
 | `edges.json` | what stands at a floor's edge (wall, later treeline, bank) and how tall, by what it touches; any level | `EDGES` |
@@ -31,6 +32,8 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
   - `floor` its floor pattern: `flag`, `run`, `brick`, `dirt`, `plank`, `drain`, `checker`, `tile`, `cobble`, `inlaid`, `nave`, `turf`,
     `path`, and the forest's `litter` (fallen leaves), `mud`, `water` (shallow) (`FLOORK`); the forest's grounds meet others raggedly, never on a tile's straight edge; left out, chambers get flagstones and the rest laid stone. Each pattern picks its own tile variants (cracks, wear), so painting it is enough
   - `rects` the floor, as one or more rectangles (overlapping ones make L-shapes and octagons)
+  - `algae` (the crypt) `full`: scummed over from wall to wall; `edge`: a ragged fringe along the walls. The crypt's whole floor is ankle-deep water
+- `deep` (the crypt): knee-deep sinks, `[[x, y, w, h], ...]`; wading in is slower to the eye, and the dead will rise from them (later)
 - `ground`: floor painted over the regions, `[floor, x, y, w, h]`, applied in order (the last on top): a path across a lawn, a checker patch in a hall
 - `doors`: `[x, y, width, horizontal, state, message]`. `horizontal` is 1 for a door in a north/south wall. `state`: `open`, `arch`,
   `barred`, `barricade`, `sealed`, `spores`, `front`, `gate`; `message` optionally replaces the line shown when you bump into it.

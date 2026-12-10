@@ -10,6 +10,7 @@ props/chairs-balcony.js
 levels/level-format.js
 levels/layout-rules.js
 levels/l1-layout-data.js
+levels/crypt.js
 world/supports-planner.js
 props/wall-decor.js
 props/sconces-decor-art.js
@@ -125,6 +126,7 @@ render/nes-flat-art.js
 outdoors/garden-draw.js
 outdoors/forest-canopy.js
 outdoors/pools.js
+render/crypt-water.js
 creatures/bugs/water_strider.js
 world/ledges.js
 outdoors/props/fallen_log.js

@@ -10,7 +10,7 @@ with sync_playwright() as p:
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto('file://'+os.path.abspath('bot/headless.html')+'#dbg',wait_until='commit');pg.wait_for_timeout(600)
     pg.evaluate("()=>{localStorage.setItem('wx_mode','flame')}");pg.reload(wait_until='commit');pg.wait_for_timeout(600)
-    pg.evaluate("()=>{window.BOTRUN=1;window.DMG={};window.HZ={}}");o=json.loads(opt);fl=('window.L1FORCE=1;' if o.get('l1') or o.get('cart') else '')+('window.L1FORCE=1;window.EXPLOREFORCE=1;window.FORESTFORCE=1;' if o.get('forest') else '')+('window.CARTFORCE=1;window.WIPEUP=1;' if o.get('cart') or o.get('swarm') else '')+('window.L1FORCE=1;window.SWARMFORCE=1;window.SWARMZ=%d;'%(int(o.get('swarm'))-1) if o.get('swarm') else '')
+    pg.evaluate("()=>{window.BOTRUN=1;window.DMG={};window.HZ={}}");o=json.loads(opt);fl=('window.L1FORCE=1;' if o.get('l1') or o.get('cart') else '')+('window.L1FORCE=1;window.EXPLOREFORCE=1;window.FORESTFORCE=1;' if o.get('forest') else '')+('window.L1FORCE=1;window.EXPLOREFORCE=1;window.CRYPTFORCE=1;' if o.get('crypt') else '')+('window.CARTFORCE=1;window.WIPEUP=1;' if o.get('cart') or o.get('swarm') else '')+('window.L1FORCE=1;window.SWARMFORCE=1;window.SWARMZ=%d;'%(int(o.get('swarm'))-1) if o.get('swarm') else '')
     pg.evaluate(f"()=>{{window.BOTOPT={opt};{fl}DBG.gen({seed})}}")
     pg.add_script_tag(path=os.path.abspath('bot/bot.js'))
     t0=time.time();last=-1;n=0

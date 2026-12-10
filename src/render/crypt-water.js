@@ -1,0 +1,56 @@
+// THE CRYPT'S WATER (src/levels/crypt.js builds CRY): the whole floor under still, black water. Ankle deep the flagstones show through
+// a dark sheen; the knee-deep sinks are black, with a dark lip where the floor drops away. Algae as in the forest's swamp (pools.js):
+// passages scummed over wall to wall, or a ragged fringe along the walls; wading stirs it, it drifts back. A thin wet line at every wall's
+// foot and a faint ripple just inside it; rings spread from your feet. Baked in chunks of 16x16 tiles; only the moving parts are per frame.
+const CRY_CH=16;
+function cryChunk(cxk,cyk){const S=16,x0=cxk*CRY_CH,y0=cyk*CRY_CH,W0=CRY_CH*S,H0=W0,pad=16,PW=W0+pad*2,PH=H0+pad*2,D=CRY.d,AL=CRY.alg;
+  const dAt=(gx,gy)=>{const i=Math.floor(gx/S),j=Math.floor(gy/S);return i<0||j<0||i>=W||j>=H?0:D[i+j*W]};
+  // distance (px) to the nearest dry pixel, in the padded box (two-pass chamfer)
+  const E=new Float32Array(PW*PH);for(let y=0;y<PH;y++)for(let x=0;x<PW;x++)E[x+y*PW]=dAt(x0*S+x-pad,y0*S+y-pad)?1e4:0;
+  for(let y=1;y<PH;y++)for(let x=1;x<PW-1;x++){const q=x+y*PW;if(E[q])E[q]=Math.min(E[q],E[q-1]+1,E[q-PW]+1,E[q-PW-1]+1.4,E[q-PW+1]+1.4)}
+  for(let y=PH-2;y>=0;y--)for(let x=PW-2;x>0;x--){const q=x+y*PW;if(E[q])E[q]=Math.min(E[q],E[q+1]+1,E[q+PW]+1,E[q+PW+1]+1.4,E[q+PW-1]+1.4)}
+  const F=new Uint8Array(W0*H0),ed=new Float32Array(W0*H0);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;F[q]=dAt(x0*S+x,y0*S+y);ed[q]=E[x+pad+(y+pad)*PW]}
+  if(!F.some(v=>v))return{x0,y0,W0,H0,empty:1};
+  const base=document.createElement('canvas');base.width=W0;base.height=H0;const bg=base.getContext('2d'),bi=bg.createImageData(W0,H0),B=bi.data;
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0,o=q*4,v=F[q];if(!v)continue;const b=BAY[(x&3)+(y&3)*4],e=ed[q],gx=x0*S+x,gy=y0*S+y;let C,a;
+    if(v===2){const lip=dAt(gx,gy-3)===1||dAt(gx-2,gy)===1||dAt(gx+2,gy)===1;C=lip?[2,2,6]:b<2?[8,12,30]:[3,5,14];a=lip?.95:.92}/* the sink: black, a dark lip where the floor drops away */
+    else{const n=Math.sin(gx*.045+gy*.02)+Math.sin(gx*.013-gy*.05+1.7),sh=b<(n>.6?5:n>0?3:1);C=sh?[14,22,56]:[5,8,22];a=sh?.78:.84}/* ankle deep: a dark sheen over the stone, broad faint bands of the vault's dark in it */
+    if(e<=1.5){C=[2,3,8];a=.9}/* the wet foot of the wall */
+    B[o]=C[0];B[o+1]=C[1];B[o+2]=C[2];B[o+3]=Math.round(a*255)}
+  bg.putImageData(bi,0,0);
+  // algae: full passages scummed over (the share eased across a tile so the scum's edge is ragged, not a tile's), every wall fringed
+  const alg=[];let s=(x0*131+y0*977+7)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647,fullAt=(gx,gy)=>{let f=0,n=0;for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const i=Math.floor(gx/S+c*.6),j=Math.floor(gy/S+b*.6);if(i<0||j<0||i>=W||j>=H)continue;n++;if(AL[i+j*W]===2)f++}return n?f/n:0};
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!F[q])continue;const gx=x0*S+x,gy=y0*S+y,e=ed[q],pt=Math.sin(gx*.07+gy*.03)*.5+Math.sin(gx*.19-gy*.11)*.35+Math.sin(gy*.23+gx*.05)*.25,lim=5+Math.max(0,pt+.3)*9;
+    const fu=F[q]===2?0:fullAt(gx,gy),pf=fu>.5?.8:fu>.2?(fu-.2)*2.2*.8*(r()<.6?1:0):0,pe=e<=lim?(e<=4?.85:.6)*(1-e/(lim+1)*.5):0,p=Math.max(pf,pe);if(r()>p)continue;
+    const n=Math.sin(gx*.21+gy*.37)+Math.sin(gx*.07-gy*.13);alg.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:pe>pf?(e<lim*.5?0:1):n>.3?1:0})}
+  // ripple just inside the walls: the near shore and the sides (pools.js's rim)
+  const rim=[];for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(F[q]!==1)continue;const e=ed[q];if(e>2.2&&e<3.3&&(x&1))rim.push(x,y)}
+  const sc=document.createElement('canvas');sc.width=W0;sc.height=H0;const img=new ImageData(W0,H0);
+  return{x0,y0,W0,H0,F,base,alg,rim,sc,img,U:new Uint32Array(img.data.buffer),act:[],ab:null,ph:r()*6}}
+function cryAlgB(C){if(!C.ab){C.ab=new Map();for(const a of C.alg){const c=(a.x>>3)+(a.y>>3)*4096;let L=C.ab.get(c);if(!L)C.ab.set(c,L=[]);L.push(a)}}return C.ab}
+function cryptWaterDraw(i0,i1,j0,j1){if(!CRY)return;const nxc=Math.ceil(W/CRY_CH),nyc=Math.ceil(H/CRY_CH);if(!CRY.ch)CRY.ch=new Array(nxc*nyc).fill(null);const u=Math.max(1,Math.round(TS/16));
+  // rings from your feet: dropped where you wade, each spreading at its own pace (pools.js)
+  if(CRY.wrF!==draw.fn){CRY.wrF=draw.fn;const R=CRY.wr||(CRY.wr=[]),k0=Math.floor(P.x)+Math.floor(P.y)*W,mv=Math.min(1,Math.hypot(P.vx||0,P.vy||0)),dt=Math.min(.1,t-(CRY.wrT??t));CRY.wrT=t;
+    if(state==='play'&&!STUDIO&&CRY.d[k0]&&!P.fly){CRY.wrC=(CRY.wrC||0)+dt*(1.2+mv*2);if(CRY.wrC>=1||!R.length){CRY.wrC=CRY.wrC>=1?CRY.wrC-1:0;R.push({x:P.x,y:P.y+.2,b:t})}}for(let q=R.length-1;q>=0;q--)if((t-R[q].b)*7>18)R.splice(q,1)}
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  for(let cyk=Math.max(0,Math.floor(j0/CRY_CH));cyk<=Math.min(nyc-1,Math.floor((j1+1)/CRY_CH));cyk++)for(let cxk=Math.max(0,Math.floor(i0/CRY_CH));cxk<=Math.min(nxc-1,Math.floor(i1/CRY_CH));cxk++){
+    const ci=cxk+cyk*nxc,C=CRY.ch[ci]||(CRY.ch[ci]=cryChunk(cxk,cyk));if(C.empty)continue;const X0=Math.round(X(C.x0)),Y0=Math.round(Y(C.y0));
+    ctx.drawImage(C.base,X0,Y0,C.W0*u,C.H0*u);
+    // your wake stirs the scum near you; the stirred bits drift back
+    const px=(P.x-C.x0)*16,py=(P.y+.2-C.y0)*16;if(state==='play'&&!STUDIO&&C.alF!==draw.fn){C.alF=draw.fn;const pvx=P.vx||0,pvy=P.vy||0,mv=Math.min(1,Math.hypot(pvx,pvy)),wd=CRY.d[Math.floor(P.x)+Math.floor(P.y)*W],tvx=pvx*16/60*.85,tvy=pvy*16/60*.85,AC=C.act,fn=draw.fn;
+      const wake=a=>{if(a.wf===fn)return;a.wf=fn;const ex=a.x+a.dx-px,ey=(a.y+a.dy-py)*2.2;if(ex<14&&ex>-14&&ey<14&&ey>-14){const d=Math.hypot(ex,ey)+.01;if(d<14){const f=(14-d)/14;a.vx+=(tvx-a.vx)*f*.3*mv+ex/d*f*(.05+mv*.12)+(Math.random()-.5)*f*.25*mv;a.vy+=(tvy-a.vy)*f*.3*mv+ey/d*f*(.03+mv*.06)+(Math.random()-.5)*f*.12*mv;a.s=Math.min(1,a.s+f*(.05+mv*.25));if(!a.on){a.on=1;AC.push(a)}}}};
+      if(wd&&px>-16&&py>-16&&px<C.W0+16&&py<C.H0+16){const Bm=cryAlgB(C);for(let cy=(py-8)>>3;cy<=(py+8)>>3;cy++)for(let cx=(px-15)>>3;cx<=(px+15)>>3;cx++){const L=Bm.get(cx+cy*4096);if(L)for(const a of L)wake(a)}for(const a of AC)wake(a)}
+      for(let i=AC.length-1;i>=0;i--){const a=AC[i];if(a.s<.003&&Math.abs(a.vx)<.002&&Math.abs(a.vy)<.002&&Math.abs(a.dx)<.05&&Math.abs(a.dy)<.05){a.vx=a.vy=a.s=0;a.on=0;AC[i]=AC[AC.length-1];AC.pop();continue}
+        const k=.0012*(1-a.s)*(1-a.s);a.vx=(a.vx-a.dx*k)*.95;a.vy=(a.vy-a.dy*k)*.95;const nx=Math.round(a.x+a.dx+a.vx),ny=Math.round(a.y+a.dy+a.vy);if(nx<0||ny<0||nx>=C.W0||ny>=C.H0||!C.F[nx+ny*C.W0]){a.vx*=-.3;a.vy*=-.3}else{a.dx+=a.vx;a.dy+=a.vy}a.s*=.993}}
+    const U=C.U,W0=C.W0,H0=C.H0,F=C.F,CS=0xff1e4a1e,CA=0xff0e260c,CB=0xff103010,RL=0xff98584a/* #4a5898 */,RD=0xff78362c/* #2c3678 */,RF=0xff60281e/* #1e2860 */;U.fill(0);
+    for(let i=0;i<C.rim.length;i+=2){const x=C.rim[i],y=C.rim[i+1],gx=C.x0*16+x,gy=C.y0*16+y,s=Math.sin(gx*.42+gy*.9-t*1.8)+Math.sin(gx*.17-t*.7)*.5;if(s>.6)U[x+y*W0]=s>1.1?RL:RD}
+    for(const a of C.alg){const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<0||y<0||x>=W0||y>=H0)continue;const q=x+y*W0;if(!F[q])continue;const c=a.s>.35?CS:a.c?CA:CB;U[q]=c;if(a.s>.5&&(a.x&1)){const x2=x+(a.vx>0?-1:1);if(x2>=0&&x2<W0)U[x2+y*W0]=c}}
+    for(const Q of CRY.wr||[]){const r=2+(t-Q.b)*7,qx0=Math.round((Q.x-C.x0)*16),qy0=Math.round((Q.y-C.y0)*16);if(qx0+r<0||qy0+r<0||qx0-r>W0||qy0-r>H0)continue;const fd=1-Math.max(0,r-5)/15,sd=Math.round(Q.b*997)%97,c=fd>.6?RL:fd>.3?RD:RF;
+      for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;const qx=Math.round(qx0+Math.cos(a)*r),qy=Math.round(qy0+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<W0&&qy<H0&&F[qx+qy*W0])U[qx+qy*W0]=c}}
+    // your flame on the water: warm glints on the ripples round you, and its mirror image hanging upside down below the torch (pools.js)
+    if(state==='play'&&LX>-100&&P._pilot){const tu=Math.max(1,TS/16),sa=Math.sin(P._hold??P.aim),gy=P.y+.3+(P.pose==='carry'?Math.min(0,sa)*.4:sa*.6),gx=P.x+(P._pilot[0]-X(P.x))/TS,hf=clamp((Y(gy)-P._pilot[1])/tu,4,sa<-.2?7:8),rx=(gx-C.x0)*16,ry=(gy-C.y0)*16+hf+Math.max(0,.5-Math.abs(sa))*6,GR=56;
+      if(rx>-GR&&ry>-GR&&rx<W0+GR&&ry<H0+GR){const WL=[0xff50a0f0,0xff306ad0,0xff18347a];for(let y=Math.max(0,Math.round(ry-GR*.6));y<Math.min(H0,ry+GR*.6);y++)for(let x=Math.max(0,Math.round(rx-GR));x<Math.min(W0,rx+GR);x++){const q=x+y*W0;if(F[q]!==1||U[q])continue;const d=Math.hypot(x-rx,(y-ry)*1.7)/GR;if(d>=1)continue;const gx2=C.x0*16+x,gy2=C.y0*16+y,w=Math.sin(gx2*.35+gy2*1.1-t*2.1)+Math.sin(gx2*.12-gy2*.47+t*1.4)*.8;if(w<1.15+d*.5)continue;U[q]=WL[d<.35?0:d<.7?1:2]}
+        for(let i=0;i<5;i++){const y=Math.round(ry-1+i*2),wd=Math.max(1,Math.round((4.5-i*.6)*(.75+.25*Math.sin(t*9+i*1.7)))),x=Math.round(rx-wd/2+Math.sin(t*3.1+i*.9)*(.6+i*.15));if(y<0||y>=H0)continue;const c=i<2?0xff50a0f0:i<3?0xff306ad0:0xff18347a;for(let xx=Math.max(0,x);xx<Math.min(W0,x+wd);xx++)if(F[xx+y*W0]===1)U[xx+y*W0]=c}}}
+    C.sc.getContext('2d').putImageData(C.img,0,0);ctx.drawImage(C.sc,X0,Y0,W0*u,H0*u)}
+  ctx.restore()}
+piece('crypt_water',{kind:'terrain',label:'Crypt water (ankle deep, knee-deep sinks; algae scum or fringe)',studio:['crypt_water','crypt_sink'],drawnBy:'cryptWaterDraw (src/render/crypt-water.js) from CRY (cryptWater, src/levels/crypt.js): per tile depth and algae'});
