@@ -7612,7 +7612,8 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
 piece('water_strider',{kind:'bug',bug:'strider',label:'Water strider',studio:['strider'],drawnBy:'striders (src/creatures/bugs/water_strider.js), from gDrawPools'});
 function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.round((x-Pl.x0)*16),py=Math.round((y-Pl.y0)*16);if(px<0||py<0||px>=S0||py>=Pl.H0||F[px+py*S0]<=.66)return false;return!solid[Math.floor(x)+Math.floor(y)*W]};
   G.stPl=Pl;if(G.stF!==draw.fn){G.stF=draw.fn;const dt=Math.min(.05,Math.max(0,t-(G.stT??t)));G.stT=t;const wd=state==='play'&&G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W];
-    for(const S of G.striders){if(S.dead)continue;const dp=Math.hypot(S.x-P.x,S.y-P.y);S.T-=dt;S.ph+=dt;S.cd-=dt;S.dc=(S.dc||0)-dt;S.ex=(S.ex||0)-dt;S.fl=(S.fl||0)-dt;if(!S.big&&wd&&dp<2.6&&S.T>.12&&S.ph>.35)S.T=0;/* you wade close: it bolts */
+    /* they lie completely still on the water until you set foot in their pond; then they wake and move for good (owner, Dec 10) */if(wd&&P.x>=Pl.x0&&P.y>=Pl.y0&&P.x<Pl.x0+S0/16&&P.y<Pl.y0+Pl.H0/16)Pl.awake=1;
+    if(Pl.awake)for(const S of G.striders){if(S.dead)continue;const dp=Math.hypot(S.x-P.x,S.y-P.y);S.T-=dt;S.ph+=dt;S.cd-=dt;S.dc=(S.dc||0)-dt;S.ex=(S.ex||0)-dt;S.fl=(S.fl||0)-dt;if(!S.big&&wd&&dp<2.6&&S.T>.12&&S.ph>.35)S.T=0;/* you wade close: it bolts */
       if(S.big){/* the big one hunts you while you wade: it rows in, stops and rears (a pink lane on the water shows its line), then shoots at you and stabs with its beak, then backs off (owner, Dec 9) */
         const hn=wd&&dp<6.5&&!(P.hp<=0);if(!hn&&S.st)S.st=0;
         if(S.st===1){S.vx*=.8;S.vy*=.8;S.h=Math.atan2(P.y-S.y,P.x-S.x);S.lh=S.h;if(S.T<=0){S.st=2;S.T=.5;S.ph=0;S.vx=Math.cos(S.h)*8;S.vy=Math.sin(S.h)*8;S.rg=S.rg||[];for(const sg of[-1,1])S.rg.push({x:S.x-Math.sin(S.h)*sg*.5,y:S.y+Math.cos(S.h)*sg*.5,b:t})}}
@@ -7651,7 +7652,7 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
 // the big strider takes flame and the sword (update.js); it bursts on the water when it dies
 /* big striders are good at dodging (owner, Dec 9): as your blade or flame reaches one, it darts off sideways and takes nothing, then needs a moment
 // before it can dodge again (S.dc). It can't dodge mid-lunge or for a moment right after it stabs you (S.ex): those are the times to hit it */
-function stridDodge(S){if(!S.big||S.dc>0||S.ex>0||S.st===2)return false;const Pl=gard.stPl;if(!Pl)return false;
+function stridDodge(S){if(!S.big||S.dc>0||S.ex>0||S.st===2)return false;const Pl=gard.stPl;if(!Pl||!Pl.awake)return false;
   const ok=(x,y)=>{const px=Math.round((x-Pl.x0)*16),py=Math.round((y-Pl.y0)*16);if(px<0||py<0||px>=Pl.W0||py>=Pl.H0||Pl.F[px+py*Pl.W0]<=.66)return false;return!solid[Math.floor(x)+Math.floor(y)*W]};
   const a=Math.atan2(S.y-P.y,S.x-P.x);let best=null;for(const da of[1.4,-1.4,.8,-.8,0,2.2,-2.2]){const h=a+(Math.random()<.5?da:-da),x=S.x+Math.cos(h)*.9,y=S.y+Math.sin(h)*.9;if(ok(x,y)&&ok(S.x+Math.cos(h)*.45,S.y+Math.sin(h)*.45)){best=h;S.x=x;S.y=y;break}}if(best==null)return false;
   S.h=best;S.vx=Math.cos(best)*7;S.vy=Math.sin(best)*7;S.ph=0;if(S.st===1){S.T=Math.max(S.T,.25)}else{S.st=4;S.T=.35}/* dodging while it rears, it keeps its aim and still lunges */S.dc=S.dm=.45+Math.random()*.15;S.rg=S.rg||[];for(const sg of[-1,1])S.rg.push({x:S.x-Math.sin(best)*sg*.5,y:S.y+Math.cos(best)*sg*.5,b:t});return true}
