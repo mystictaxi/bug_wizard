@@ -1,8 +1,8 @@
 // ---------- room floors: each a tileable 64x64-texel (4x4 tile) pattern, kept dark and cold so the lighting stays in charge ----------
-const FLOORK=['flag','run','brick','dirt','plank','drain','checker','tile','cobble','inlaid','nave','turf','path','litter','mud','water'];/* new kinds go on the end: indices are stored per tile */
-const WILDG=new Set(['litter','mud','water']),WILDI=new Set([...WILDG].map(f=>2+FLOORK.indexOf(f)));/* the forest grounds: no grass grows through them */
+const FLOORK=['flag','run','brick','dirt','plank','drain','checker','tile','cobble','inlaid','nave','turf','path','litter','mud','water','litter1','litter2','litter3'];/* new kinds go on the end: indices are stored per tile */
+const WILDG=new Set(['litter','mud','water','litter1','litter2','litter3']),WILDI=new Set([...WILDG].map(f=>2+FLOORK.indexOf(f)));/* the forest grounds: no grass grows through them */
 function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data,MK=new Uint8Array(S*S);let h=7;for(const ch of kind)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
-  if(kind==='litter'||kind==='mud'||kind==='water'){wildTex(kind,D,S,rn);g.putImageData(id,0,0);return c}
+  if(kind.startsWith('litter')||kind==='mud'||kind==='water'){if(kind!=='litter'){h=7;for(const ch of'litter')h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0}/* the thinning litter: the same leaves, fewer of them (a subset, so neighbours match) */wildTex(kind,D,S,rn);g.putImageData(id,0,0);return c}
   const wrap=v=>((v%S)+S)%S,grid=(w,hh,off)=>(x,y)=>{const r=Math.floor(wrap(y)/hh);return r*100+Math.floor(wrap(x+(r%2)*off)/w)%(S/w)};
   let own,base=[28,32,68],mort=[10,11,26],tv=10,alt=null,post=null,wood=false;
   if(kind==='flag')own=grid(16,16,8);
@@ -65,10 +65,10 @@ function drawLowDoor(d,e){// a doorway in a low wall: just the posts either side
 //  litter: fallen leaves drifted over black earth, each a 3-5 px blade at its own slant, darker underneath, a few curled and pale-edged
 //  mud: wet black earth, rutted, with flat puddles that hold a sliver of moonlight along their far (north) rim
 //  water: the tile is mud; the pool is drawn over it, round and dark, by gDrawPools (src/outdoors/pools.js)
-function wildTex(kind,D,S,rn){if(kind==='water')kind='mud';/* under a pool: mud; the water itself is drawn over it as one round pool (gDrawPools) */const px=(x,y,c)=>{x=((x%S)+S)%S;y=((y%S)+S)%S;const q=(x+y*S)*4;D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255};
+function wildTex(kind,D,S,rn){if(kind==='water')kind='mud';const LDN={litter1:.55,litter2:.3,litter3:.12}[kind]||1;if(LDN<1)kind='litter';/* under a pool: mud; the water itself is drawn over it as one round pool (gDrawPools) */const px=(x,y,c)=>{x=((x%S)+S)%S;y=((y%S)+S)%S;const q=(x+y*S)*4;D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255};
   const fill=c=>{for(let y=0;y<S;y++)for(let x=0;x<S;x++)px(x,y,c)};
   if(kind==='litter'){fill([2,2,4]);for(let y=0;y<S;y+=2)for(let x=0;x<S;x+=2)if(rn()<.08)px(x+(rn()*2|0),y,[14,8,22]);/* crumbs of earth */
-    const LV=[[50,20,82],[70,30,108],[38,16,62],[100,46,140]];for(let q=0;q<150;q++){const x=rn()*S,y=rn()*S,a=rn()*Math.PI,L=3+rn()*2.5,ca=Math.cos(a),sa=Math.sin(a)*.6/* lying flat: foreshortened */,c=LV[rn()<.12?3:rn()<.3?2:rn()<.55?1:0];
+    const LV=[[50,20,82],[70,30,108],[38,16,62],[100,46,140]];for(let q=0;q<150;q++){const x=rn()*S,y=rn()*S,a=rn()*Math.PI,L=3+rn()*2.5,ca=Math.cos(a),sa=Math.sin(a)*.6/* lying flat: foreshortened */,c=LV[rn()<.12?3:rn()<.3?2:rn()<.55?1:0];if(LDN<1&&((Math.imul(q+1,2654435761)>>>0)/4294967296)>LDN)continue;
       for(let s=-L/2;s<=L/2;s+=.5){const wd=Math.max(0,1-Math.abs(s)/(L/2))*1.2;for(let o=-wd;o<=wd;o+=.5){const X0=Math.round(x+ca*s-sa*o),Y0=Math.round(y+sa*s+ca*o*.6);px(X0,Y0,c)}}px(Math.round(x+ca*L/2),Math.round(y+sa*L/2),[2,2,4])/* the stalk's dark tip */}return}
   if(kind==='mud'){fill([8,8,18]);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=rn();if(n<.06)px(x,y,[2,2,6]);else if(n>.97)px(x,y,[18,18,36])}
     for(let r=0;r<3;r++){const y0=6+r*20+rn()*8;for(let x=0;x<S;x++){const y=Math.round(y0+Math.sin(x*.12+r)*2);px(x,y,[2,2,6]);if(rn()<.5)px(x,y-1,[22,22,44])}}/* ruts: a dark groove, its far lip catching a little light */
