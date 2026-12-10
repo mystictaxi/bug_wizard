@@ -1,0 +1,24 @@
+{
+  "_notes": [
+    "the approach: outside the castle up to the great doors (played once)",
+    "you start between the last pair of columns",
+    "the grounds run on past what you can reach: an invisible fence (bar) keeps you to the middle; the castle's front is the one wall, and it is tall"
+  ],
+  "W": 93,
+  "H": 100,
+  "start": [46.5, 66.5],
+  "supply": [20.5, 86.5],
+  "regions": [
+    {"id": "approach", "name": "Castle approach", "kind": "room", "grade": "outer", "role": "quiet", "wing": "court", "rot": 0, "out": 1, "floor": "turf", "rects": [[1, 8, 91, 90]]}
+  ],
+  "ground": [],
+  "bar": {"x0": 14, "x1": 79, "y1": 89},
+  "frontH": 12,
+  "doors": [
+    [43, 7, 7, 1, "gate"]
+  ],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {"plat": [[34, 8, 25, 4]], "ledge": [], "up": [[39, 12, 15, 9]], "side": [], "front": [], "mass": [], "banister": [[33, 8, 1, 5], [34, 12, 4, 1], [38, 12, 1, 9], [59, 8, 1, 5], [55, 12, 4, 1], [54, 12, 1, 9]], "wells": [], "drop": 0, "foot": 0}
+}

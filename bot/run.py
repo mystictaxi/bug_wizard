@@ -1,5 +1,5 @@
 # usage: run.py seed [minutes] [opts-json]  — headless full-level run in flamethrower mode
-#   opts: {"l1":1} plays Level 1; {"cart":1} plays Level 1 with the supply cart (upgrades wiped first)
+#   opts: {"l1":1} plays Level 1; {"cart":1} plays Level 1 with the supply cart (upgrades wiped first); {"swarm":N} the swarm test against nest N (1-3); {"forest":1} wanders the forest
 from playwright.sync_api import sync_playwright
 import sys,json,time,os
 seed=int(sys.argv[1]);mins=float(sys.argv[2]) if len(sys.argv)>2 else 20;opt=sys.argv[3] if len(sys.argv)>3 else '{}'
@@ -10,7 +10,7 @@ with sync_playwright() as p:
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto('file://'+os.path.abspath('bot/headless.html')+'#dbg',wait_until='commit');pg.wait_for_timeout(600)
     pg.evaluate("()=>{localStorage.setItem('wx_mode','flame')}");pg.reload(wait_until='commit');pg.wait_for_timeout(600)
-    pg.evaluate("()=>{window.BOTRUN=1;window.DMG={};window.HZ={}}");o=json.loads(opt);fl=('window.L1FORCE=1;' if o.get('l1') or o.get('cart') else '')+('window.CARTFORCE=1;window.WIPEUP=1;' if o.get('cart') else '')
+    pg.evaluate("()=>{window.BOTRUN=1;window.DMG={};window.HZ={}}");o=json.loads(opt);fl=('window.L1FORCE=1;' if o.get('l1') or o.get('cart') else '')+('window.L1FORCE=1;window.EXPLOREFORCE=1;window.FORESTFORCE=1;' if o.get('forest') else '')+('window.CARTFORCE=1;window.WIPEUP=1;' if o.get('cart') or o.get('swarm') else '')+('window.L1FORCE=1;window.SWARMFORCE=1;window.SWARMZ=%d;'%(int(o.get('swarm'))-1) if o.get('swarm') else '')
     pg.evaluate(f"()=>{{window.BOTOPT={opt};{fl}DBG.gen({seed})}}")
     pg.add_script_tag(path=os.path.abspath('bot/bot.js'))
     t0=time.time();last=-1;n=0
@@ -18,5 +18,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>DBG.step(900,1/60)");st=pg.evaluate("()=>BOTSTAT()");n+=1
         if n%4==0 or st['cl']!=last or st['st']!='play':print(json.dumps(st),flush=True);last=st['cl']
         if st['st']!='play' or st['t']>mins*60:break
-    print('LOG:');print('\n'.join(pg.evaluate("()=>BOTLOG")[-40:]))
+    L=pg.evaluate("()=>BOTLOG");print('CART LOG:');print('\n'.join(l for l in L if any(w in l for w in ('cart','bought','built','bank','thie','bust','park','died','key','mask'))))
+    print('UPGRADE LOG:');print('\n'.join(l for l in L if any(w in l for w in ('OFFER','taking the','zone woke','retreat'))))
+    print('LOG:');print('\n'.join(L if os.environ.get('FULLLOG') else L[-40:]))
     print("DMG:",json.dumps(pg.evaluate("()=>DMG")));print("HZ:",json.dumps(pg.evaluate("()=>HZ")));print("errors",errs[:3],'wall',round(time.time()-t0),'s');b.close()

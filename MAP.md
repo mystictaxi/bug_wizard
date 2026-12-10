@@ -1,0 +1,255 @@
+# Code map (written by build.py; do not edit)
+
+Where things live in `src/`. Search a name here, then open the file. Level layouts are data in `levels/` (`levels/README.md`).
+
+## Pieces
+
+Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#studio&subj=<subject>`.
+
+| id | kind | label | file | studio |
+|---|---|---|---|---|
+| `rubble` | furn RUBBLE | Rubble (choke) | `zones/nests.js` | `choke_gap`, `choke_duck` |
+| `small_table` | furn STABLE | Small table | `props/furniture/small_table.js` | `small_table` |
+| `table` | furn TABLE | Table | `props/furniture/table.js` | `table` |
+| `table_tipped` | furn TIPPED | Table (tipped over) | `props/furniture/table_tipped.js` | `table_tipped` |
+| `chair` | furn CHAIR | Chair | `props/furniture/chair.js` | `chair`, `chair_down` |
+| `barrel` | furn BARREL | Barrel | `props/furniture/barrel.js` | `barrel` |
+| `crate` | furn CRATE | Crate | `props/furniture/crate.js` | `crate` |
+| `bier` | furn BIER | Bier (chapel) | `props/furniture/bier.js` | `bier` |
+| `sheeted_heap` | furn HEAP | Dust-sheeted heap | `props/furniture/sheeted_heap.js` | `sheeted_heap` |
+| `bread_oven` | furn OVEN | Bread oven | `props/furniture/bread_oven.js` | `bread_oven` |
+| `cauldron` | furn CAULD | Cauldron | `props/furniture/cauldron.js` | `cauldron` |
+| `chopping_block` | furn BLOCK | Chopping block | `props/furniture/chopping_block.js` | `chopping_block` |
+| `flour_sacks` | furn SACK | Flour sacks | `props/furniture/flour_sacks.js` | `flour_sacks` |
+| `choir_stall` | furn STALL | Choir stall (chapel) | `props/furniture/choir_stall.js` | `choir_stall` |
+| `candle_stand` | furn CANDST | Candle stand (chapel) | `props/furniture/candle_stand.js` | `candle_stand` |
+| `pew` | furn PEW | Pew | `props/furniture/pew.js` | `pew` |
+| `bed` | furn BED | Bed | `props/furniture/bed.js` | `bed` |
+| `shelf` | furn SHELF | Shelf | `props/furniture/shelf.js` | `shelf` |
+| `weapon_rack` | furn RACK | Weapon rack | `props/furniture/weapon_rack.js` | `weapon_rack` |
+| `altar` | furn ALTAR | Altar (chapel) | `props/furniture/altar.js` | `altar` |
+| `door_wood` | furn DOOR | Wooden door (burns) | `props/furniture/door_wood.js` | — |
+| `fountain` | furn FOUNT | Fountain | `props/furniture/fountain.js` | `fountain` |
+| `big_bed` | cover BIGBED | Big bed | `props/furniture/big_bed.js` | `big_bed` |
+| `great_table` | cover GTABLE | Great table | `props/furniture/great_table.js` | `great_table` |
+| `rug` | cover RUG | Rug | `props/furniture/rug.js` | `rug` |
+| `window` | wall window | Window | `props/wall/window.js` | `win_clear`, `win_stained` |
+| `niche` | wall niche | Niche | `props/wall/niche.js` | `niche` |
+| `gargoyle` | wall gargoyle | Gargoyle | `props/wall/gargoyle.js` | — |
+| `sconce` | wall sconce | Wall torch | `props/wall/sconce.js` | `sconce` |
+| `banner` | wall banner | Banner | `props/wall/banner.js` | `banner` |
+| `tapestry` | wall tapestry | Tapestry | `props/wall/tapestry.js` | — |
+| `painting` | wall painting | Painting | `props/wall/painting.js` | `painting` |
+| `shield` | wall shield | Shield (wall) | `props/wall/shield.js` | — |
+| `door_arch` | door [arch] | Doorway (arch) | `props/doors/door_arch.js` | — |
+| `door_barricade` | door [barricade] | Door (barricaded) | `props/doors/door_barricade.js` | `door_barricade` |
+| `door_barred` | door [barred,front] | Door (barred / front door) | `props/doors/door_barred.js` | `door_barred`, `door_front` |
+| `door_gate` | door [gate] | Great doors | `props/doors/door_gate.js` | `door_gate` |
+| `door_sealed` | door [sealed] | Door (sealed) | `props/doors/door_sealed.js` | `door_sealed` |
+| `door_spores` | door [spores] | Door (spore gate) | `props/doors/door_spores.js` | — |
+| `castle_wall` | edge castle_wall | Castle wall | `props/edges/castle_wall.js` | — |
+| `hearth` | hearth | Fireplace | `props/hearths.js` | `hearth` |
+| `hearth_kitchen` | hearth | Walk-in hearth (kitchen) | `props/hearths.js` | `hearth_kitchen` |
+| `column_fluted` | column fluted | Column (fluted) | `props/columns.js` | `column_fluted`, `col_gallery` |
+| `column_clustered` | column clustered | Column (clustered) | `props/columns.js` | `column_clustered` |
+| `column_pier` | column pier | Column (pier) | `props/columns.js` | `column_pier` |
+| `column_pilaster` | column pilaster | Column (pilaster) | `props/columns.js` | `column_pilaster`, `col_wall`, `col_side` |
+| `column_masonry` | column masonry | Column (masonry) | `props/columns.js` | `column_masonry` |
+| `column_timber` | column timber | Column (timber post) | `props/columns.js` | `column_timber` |
+| `column_cobble` | column cobble | Column (cobble) | `props/columns.js` | — |
+| `water_strider` | bug strider | Water strider | `creatures/bugs/water_strider.js` | `strider` |
+| `ledge` | terrain | Ledge | `world/ledges.js` | — |
+| `fallen_log` | prop | Fallen log | `outdoors/props/fallen_log.js` | `fallen_log` |
+| `forest_tree` | prop | Forest tree | `outdoors/props/forest_tree.js` | `forest_tree` |
+| `helm_bug` | bug helm | Helm bug | `creatures/bugs/helm_bug.js` | `helm` |
+| `ram_bug` | bug ram | Ram bug | `creatures/bugs/ram_bug.js` | `ram` |
+| `hopper` | bug flea | Hopper | `creatures/bugs/hopper.js` | `flea` |
+| `pill_bug` | bug pill | Pill bug | `creatures/bugs/pill_bug.js` | `pill` |
+| `slime_slug` | bug slug | Slime slug | `creatures/bugs/slime_slug.js` | `slug` |
+| `locust` | bug locust | Locust | `creatures/bugs/locust.js` | `locust` |
+| `ant` | bug ant | Ant | `creatures/bugs/ant.js` | — |
+| `ember_moth` | bug moth | Ember moth | `creatures/bugs/ember_moth.js` | `moth` |
+| `millipede` | bug milli | Millipede | `creatures/bugs/millipede.js` | `milli` |
+| `rhino_beetle` | boss beetle | Rhino beetle | `creatures/bosses/rhino_beetle.js` | `beetle` |
+| `mite` | bug slick | Mite | `creatures/shared.js` | `slick` |
+| `big_mite` | bug big | Big mite | `creatures/shared.js` | `big` |
+| `sticky_grub` | bug sticky | Sticky grub | `creatures/shared.js` | `sticky` |
+| `fume_tick` | bug acid | Fume tick | `creatures/shared.js` | `acid` |
+| `wasp` | bug wasp | Wasp | `creatures/shared.js` | `wasp` |
+| `spider` | boss spider | Spider | `creatures/shared.js` | `spider` |
+| `bombardier` | boss bomber | Bombardier | `creatures/shared.js` | `bomber` |
+| `skull_crab` | boss skull | Skull crab | `creatures/shared.js` | `skull` |
+| `centipede` | boss centipede | Centipede | `creatures/shared.js` | `centipede` |
+| `player` | char | Player (the exterminator) | `creatures/shared.js` | `player`, `pigplayer` |
+| `survivor` | char | Survivor | `creatures/shared.js` | `survivor` |
+
+## Files
+
+| file | lines | declares |
+|---|---|---|
+| `core/setup.js` | 50 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, TXT_BIG, txt, burst, target, shuffle |
+| `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
+| `data/piece-files.js` | 2 | PIECE_FILES |
+| `audio/sfx.js` | 92 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, GAP, sfx |
+| `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
+| `world/floors-doors.js` | 77 | FLOORK, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
+| `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
+| `bosses/centipede-fight.js` | 309 | BF, BC, bfDoors, bfGate, bfSealIn, bfInit, bfCine, nestCine, nestSpot, nestCineTick, scurSpawn, scurTick, bfTailOff, bfOverPlayer, bfLight, bfLip, bfOff, drawBossBody, bfSees, crashTable, bfFling, bfWreck, bfMilli, bfPop, bfDrop, l1Explore, bfOpenFront, bfBreakOut, bossBrain, bfAgony, bfDown, bfToss, bfLanding, bfMouthPt, bfGrabTick, bfFlyTick, bfHoleOpen, bfHoleIn, bfHolePush, pxOval, bfDish, drawBossFloor, bfBar, CH_BURN, chandTick, drawChandFloor, chandHz, chandPulleys, drawChandAir, drawBossAir |
+| `props/chairs-balcony.js` | 64 | chairMv, chairOpen, bumpChair, balcR, drawBalcFloor, drawBalcView, withFrontFurn, chairTick |
+| `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
+| `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
+| `levels/l1-layout-data.js` | 17 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1, apIn, cellRect |
+| `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
+| `props/wall-decor.js` | 136 | wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
+| `props/sconces-decor-art.js` | 31 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
+| `levels/l1-build.js` | 173 | genL1, genL10, l1Spores, l1Tick |
+| `world/stairs-rails.js` | 39 | FLIGHT_RISE, l1Lift, drawRail, drawRail0, drawL1Flights |
+| `fx/flame-stream.js` | 94 | FJ, FJ_PAL, fjHash, fjN, fjReset, fjStep, fjRender, torchFire, fjDraw, fjQueue |
+| `render/depth-pass.js` | 26 | depthRow, depthQueue, occl, depthSpill, depthDrawRows |
+| `levels/l1-draw-extras.js` | 16 | drawL1RaisedFire, l1Contact, drawL1Haze, drawFrontTile |
+| `props/great-doors.js` | 54 | gateGap, drawGreatDoors, drawDoorSt |
+| `world/movement-fields.js` | 33 | canStep, heightBlock, buildFieldH, steerH, buildField, steer, pushRect, pushHalf, pushSolidM, pushWater, pushSolid, pushForestEdge |
+| `core/reset.js` | 37 | reset, swordR, updBtns |
+| `world/floor-hazards.js` | 34 | SLICK_ONLY, BURST_RATE, POPD, puff, paint, flow, boil, ignite, webCount, burnWeb, updateFloor, hazard |
+| `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
+| `debug/bot-hook.js` | 508 | st, log, D, field, bfs, goTo, reach, pd, canHit, pathLen, bugs, sporeAt, flameClear, walkable, steer, fight, nestBox, isNest, nestApproach, dodge, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, cyTour, forestWander, bossReady, look, known, hallFound, frontier, exploreStep, want0, sealOpen, sealStand, pathLen, explore |
+| `debug/dbg-helpers.js` | 1 | — |
+| `debug/inspect.js` | 73 | INSPECT, INSP, inspIdx, inspRoom, inspItems, inspPick, inspEl, inspCard, inspFrame, setUnlit, setInspect |
+| `combat/streak-mods-pickups.js` | 96 | smash, KS, MODS, stkAt, MOD, stkFight, stkReset, stkKill, SP, spreeKill, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, drawTopUp, PICK_GLOW, drawPicks, drawOrb |
+| `creatures/small-bugs-kill.js` | 9 | killMite, curl |
+| `combat/damage.js` | 26 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer |
+| `creatures/survivors.js` | 32 | LINES, pick, say, FOLK_ON, placeFolk, hurtFolk, killFolk, updateFolk |
+| `creatures/daddy-long-legs.js` | 16 | LEGA, legFoot, initLegs, updLegs |
+| `zones/spawning.js` | 24 | zoneRoom, inZone, flankPos, HUG_T, wallsBy, cornerTick, rainbowNear, wallSpawn, spawnPack, NEST_SINK, nestAtTile |
+| `zones/nests.js` | 114 | nestClear, webN, nestWebs, nestChokes, chokeSeal, chokeClear, chokeOpen, chokeTick, rubbleBlocks, RUBC, drawRubble, drawRubbleFloor, drawLintel, chokeOver, nestWebsBurn, NESTR, NEST_CLEAR, nestHpPh, nestBurn, nestGuard, wake, hurtNest, SEAR_DT, nestSear, killNest, HIVE_T, swarmLocusts, antRing, updEvents |
+| `world/dust-scouts.js` | 57 | DUST_N, dustSpot, updDust, SCOUT_MAX, TERR, buildTerr, stoneStep, wetTile, terrN, terrLive, terrClear, cyKind, apCentT, apScatter, FOREST_GAP, cyBeetles, updScouts, updChasms, updWallBugs |
+| `render/sight.js` | 19 | lightLv, sightClr, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
+| `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
+| `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
+| `props/furniture-burning.js` | 64 | scorchRunner, runnerFire, RUNB, drawCover, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
+| `audio/music.js` | 92 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, updMusic, updateNests |
+| `player/actions.js` | 65 | dropBait, BOMB_R, explode, lightHearth, drawGlints, spinPush, useShield, updShBtn, candleR, candleTick, chopHits, chopTick, upFlame, upSword, upArmor, grantWhip |
+| `bosses/beetle.js` | 22 | bSpan, beetleAt, lineClear, plan, CHARGE_TILES, MINI_STEP, chargeBand, lane |
+| `bosses/centipede.js` | 58 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, bandShade, litSprite, drawSwordFx, recoil, onBeat, beetleStep |
+| `cart/cart.js` | 20 | NOCART, CART_SPEED, CART_COST, CDIR, upLoad, upSave, upApply, cartF, cartBox, cartFits, cartDist, cartNear, cartSpot |
+| `levels/great-hall-gate.js` | 6 | GATE, gateInit |
+| `levels/intro-approach.js` | 37 | INN, castleInside, AMB, ambOut, chirr, enterCastle, entryTick, gateTick, endCard, cartInit |
+| `cart/cart-handling.js` | 62 | swarmRoomInit, cartLetGo, cartTurnRound, angW, cartFollow, cartWebbed, cartSpdMul, cartRefill, cartCrush, cartTick, cartSnd |
+| `cart/materials.js` | 22 | MATC, matDrop, matPick, cartOnKill, bigDrop, matSpots |
+| `cart/cart-menu.js` | 141 | cartAvail, cartPay, cartItems, cartDo, CM, CM_FIG, FIG_W, FIG_EMIT, FIG_SZ, FIG_DK, FIG_ART, figDraw, FIGC, figSprite, cmU, CM_CARTD, cmLane, cartMenu, cmPick, cmBuy, cmLaneRender, cmKey, cmDraw |
+| `cart/cart-art.js` | 136 | cartPoly, cartLine, cartLampW, CART_TH, cartLamp, cartHandles, cartArt, CARTP, cartPieces, BIRDP, cartIsSh, cartShadow, cartRowOf, drawCartRow, drawCartFront, CHITS, chitShard, drawMat |
+| `cart/cart-hud-studio.js` | 7 | cartHud, cartStudio, cartStudioPin |
+| `zones/zone-arc.js` | 249 | RAMP_, NEST_PER, ARC_PER, arcInit, arcPhase, arcWantK, arcTick, arcBeat, NP_LEVELS, npLevel, npRng, NP_CACHE, npSlots, npPick, nestProc, RAM_MAX, ramClear, HELM_TURN, helmPack, helmBlock, helmStep, ramStep, ramHit, FLEA_JUMP, fleaStep, fleaRing, ramPack, FLOOD_T, nestFlood, nestRegroup, arcSpiral, FORM_KINDS, SKIN_P, skinView, RING_MIX, trailStep, burrow, formDone, DIG_OPEN, holeAt, digOut, digFrom, digStep, holeR, holeClip, HSPR, drawHole, emerge, formRing, formPulse, zoneRect, formSweep, formOrbit, formLunge, formPincer, LINE_KIND, formSnake, formTurn, BEETLE_HP_DROP, formBox, boxPt, formClock, formVortex, formErupt, formMarch, inRoom, formStep, RAMP, rampScript, zoneW, cartOff, FHEAT, keyDrop |
+| `zones/payout-theft.js` | 27 | zoneHaul, roomAt, cartAttended, bankN, cartHearth, DNG, cartDanger |
+| `cart/hawk.js` | 76 | BIRDC, birdArt, BIRDFLY, birdFlyArt, birdChirp, BIRD_SWARM, birdTick, BLF, birdField, birdStep, birdFly, birdGuard, birdLead |
+| `cart/thieves.js` | 50 | thiefNest, TF, tStep, thiefTick, theftSound, THIEVES, spawnThief, theftTick, cartBust, rebuildTick, strayTick |
+| `player/death.js` | 46 | deathT, DIE_T, swarmAt, cartDeath, deathTick, swarmLoss, restNest, cocoonSpot, cocoonTick, BSNAP, bossSnap, bossReset |
+| `core/update.js` | 257 | update |
+| `render/draw-helpers.js` | 10 | X, legs, drawFireOverWalls |
+| `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
+| `render/floor-texture.js` | 26 | drawChancel, drawFloorTex |
+| `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
+| `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
+| `render/draw.js` | 691 | draw, crack, wd |
+| `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
+| `props/supply-camp.js` | 81 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
+| `props/tables.js` | 47 | WD, tblTheme, tblFlies, TI, TBLIT, TBLCP |
+| `render/tint-cache.js` | 5 | HURT_RED, MUC |
+| `props/furniture-draw.js` | 35 | FRIM, furnG, furnRec, drawFurnBase, drawFurn, drawFurnBase0, drawBurn |
+| `props/furniture/small_table.js` | 6 | — |
+| `props/furniture/table.js` | 33 | — |
+| `props/furniture/table_tipped.js` | 6 | — |
+| `props/furniture/chair.js` | 16 | — |
+| `props/furniture/barrel.js` | 7 | — |
+| `props/furniture/crate.js` | 7 | — |
+| `props/furniture/bier.js` | 10 | — |
+| `props/furniture/sheeted_heap.js` | 38 | — |
+| `props/furniture/bread_oven.js` | 11 | — |
+| `props/furniture/cauldron.js` | 7 | — |
+| `props/furniture/chopping_block.js` | 7 | — |
+| `props/furniture/flour_sacks.js` | 7 | — |
+| `props/furniture/choir_stall.js` | 8 | — |
+| `props/furniture/candle_stand.js` | 9 | — |
+| `props/furniture/pew.js` | 14 | — |
+| `props/furniture/bed.js` | 6 | — |
+| `props/furniture/shelf.js` | 5 | — |
+| `props/furniture/weapon_rack.js` | 5 | — |
+| `props/furniture/altar.js` | 14 | — |
+| `props/furniture/door_wood.js` | 5 | — |
+| `props/furniture/fountain.js` | 26 | — |
+| `props/furniture/big_bed.js` | 9 | — |
+| `props/furniture/great_table.js` | 8 | — |
+| `props/furniture/rug.js` | 7 | — |
+| `props/wall/window.js` | 42 | — |
+| `props/wall/niche.js` | 14 | — |
+| `props/wall/gargoyle.js` | 68 | — |
+| `props/wall/sconce.js` | 24 | — |
+| `props/wall/banner.js` | 23 | — |
+| `props/wall/tapestry.js` | 10 | — |
+| `props/wall/painting.js` | 35 | — |
+| `props/wall/shield.js` | 18 | — |
+| `props/doors/door_arch.js` | 9 | — |
+| `props/doors/door_barricade.js` | 14 | — |
+| `props/doors/door_barred.js` | 11 | — |
+| `props/doors/door_gate.js` | 5 | — |
+| `props/doors/door_sealed.js` | 7 | — |
+| `props/doors/door_spores.js` | 6 | — |
+| `props/edges/castle_wall.js` | 2 | — |
+| `world/water.js` | 24 | WPAL, buildWater, bakePool, drawWater, wtmp |
+| `props/hearths.js` | 36 | drawPitDark, drawHearths |
+| `render/wall-layer.js` | 35 | wallMain, wallLay, beginWallLayer, silRing, endWallLayer, compositeWallLayer |
+| `fx/water-glint-drips.js` | 23 | drawWaterGlint, dripSnd, drawDamp, drawSpray |
+| `fx/web-walls.js` | 9 | webCross, makeWebWall, webWallAt, pushWebWall |
+| `levels/cocoon-rooms-caches.js` | 66 | COC_ROOM, BOMB_ROOM, CACHE_ROOMS, hidePiece, cacheOdds, orbCaches, bombCaches, cocoonRooms, placeWebVictims, webVics, COC_ROWS |
+| `creatures/death-pile-cocoons.js` | 39 | drawDeathPile, drawCocoon, COC_HEAP, cocUpArt, cocLieArt, COC_PILE_P, cocShadow, drawCocoonPile, drawCocoonUp |
+| `zones/nest-art.js` | 80 | NEST_P, NEST_LOBES, NEST_GUYS, nestArt, nestLive, nestForm, nestCache, nestFloor, nestOverP |
+| `fx/indoor-mist.js` | 43 | nestFR, IM_R, imWall, imBuild, imStep, imDrawRow, mistStir, mistDither |
+| `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
+| `props/bones.js` | 51 | BSPR, boneSpr, drawBones, boneSprite |
+| `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
+| `outdoors/garden-setup.js` | 169 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
+| `outdoors/garden-art.js` | 313 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, gPlantSpr, GPI, gBedArt, gDrawBeds |
+| `outdoors/grass.js` | 103 | GRS, nesBig, NGR, nesTuftDraw, nesLv, nesBake, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
+| `render/nes-flat-art.js` | 88 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, BAR_RED |
+| `outdoors/garden-draw.js` | 133 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, NLEAF, gDrawLeavesN, BAY4, gDrawSkel, drawGardenRow, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, SPECK_R, gardenOcc, gardenDrips |
+| `outdoors/forest-canopy.js` | 47 | FCAN_PAD, fCanopyBake, fCanopy |
+| `outdoors/pools.js` | 95 | gPoolsInit, algB, gPondD, gPoolBake, gDrawPools |
+| `creatures/bugs/water_strider.js` | 54 | striders, stridDodge, stridHurt |
+| `world/ledges.js` | 162 | LDG, LDG_PUSH, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgPlayer, ldgMite, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |
+| `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
+| `outdoors/props/forest_tree.js` | 110 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
+| `outdoors/deer.js` | 62 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gSporeHold, gardenTick |
+| `render/walls.js` | 52 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
+| `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |
+| `creatures/bugs/helm_bug.js` | 25 | Rr, HMSPR, helmSprite |
+| `creatures/bugs/ram_bug.js` | 18 | Rr, RMSPR, ramSprite |
+| `creatures/bugs/hopper.js` | 19 | Rr, FLSPR, fleaSprite |
+| `creatures/bugs/pill_bug.js` | 6 | — |
+| `creatures/bugs/slime_slug.js` | 5 | pu |
+| `creatures/bugs/locust.js` | 5 | fl |
+| `creatures/bugs/ant.js` | 5 | hov |
+| `creatures/bugs/ember_moth.js` | 5 | — |
+| `creatures/bugs/millipede.js` | 11 | MSPR, milliSprite |
+| `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
+| `creatures/shared.js` | 13 | — |
+| `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
+| `render/lights.js` | 47 | drawLights, dodgeOp, drawLights0 |
+| `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
+| `render/crt-shader.js` | 75 | RETRO, retroInit, sh, mat3, b, tx, t2, vec3, retroOv, retroFx, g, N |
+| `core/main-loop.js` | 8 | frame, start, invoice |
+| `modes/swarm-test.js` | 15 | SWARMM, swarmDrop, gameOver, win, clock |
+| `ui/bestiary.js` | 19 | BEST |
+| `data/bestiary-art.js` | 1 | BEST_ART |
+| `ui/bestiary-ui.js` | 45 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, toTitle, endJoy, SPD, setSchem |
+| `modes/bench.js` | 15 | — |
+| `pub/opening.js` | 4 | — |
+| `pub/talk-lines.js` | 34 | TALK |
+| `pub/encounter-stats.js` | 29 | ENC, TALK_PAL, STATS, statsLoad, statsSave, statGain, attackOdds |
+| `ui/bitmap-font.js` | 19 | TFONT, TCH, tFontStrip, tText, tWrap |
+| `pub/portraits.js` | 154 | FACES, FACEC, PA, PPAL, PRAMP, PEMIT, pHexRGB, PRGB, PBAY, PT, pSet, pEll, pLimb, pDot, pNrm, pBlade, fpx, pFace, pBuild, PCAN, PWALL, pWallPix, PWO, pShade, pSword |
+| `pub/figures.js` | 67 | PUBC, pubTint, pubBlit, withFrontAt, JC, jorynSeatArt, jorynSlumpArt, jorynKitArt, maskArt, candleArt, mugArt, LC, localArt, drinkerArt |
+| `pub/room-scene.js` | 29 | L1PUB, PUBSPOT, pubKit, PUBM, PUBDBG, pubStart, pubInit, pubLeave, pubSay, pubLine, pubAdvance, pubSfx, pubBlip, pubTemper |
+| `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
+| `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
+| `studio/studio.js` | 93 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
+| `core/boot.js` | 4 | — |

@@ -1,0 +1,49 @@
+# Levels
+
+Each level's layout is a JSON file here. `python3 build.py` puts each one into the game where the code says `/*@JSON levels/<file>@*/`,
+so editing a file and rebuilding changes the level. Keys starting with `_` (like `_notes`) are notes for people and never reach the game.
+This is the format the level editor will read and write (`levelIn` in `src/levels/level-format.js` hands it to the builder).
+
+| file | what | in the code |
+|---|---|---|
+| `level1.json` | Level 1, the castle ground floor (the main game) | `L1MAIN` |
+| `level1-approach.json` | outside the castle up to the great doors (played once) | `L1AP` |
+| `level1-courtyard.json` | the courtyard test: one walled garden | `L1CY` |
+| `forest.json` | the forest test: old trees under the moon, ringed by a treeline (`#forest`) | `L1FO` |
+| `level1-swarm.json` | the swarm test room | `L1SW` |
+| `pub.json` | the pub, the opening scene (`#pub`) | `L1PUB` |
+| `edges.json` | what stands at a floor's edge (wall, later treeline, bank) and how tall, by what it touches; any level | `EDGES` |
+| `layout-rules.json` | hall lengths and wall dressing for every builder (design bible: Level layout rules) | `LAYOUT` |
+
+## A level file
+
+Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. Rectangles are `[x, y, w, h]`.
+
+- `W`, `H`: the map's size in tiles.
+- `start`: where the player starts `[x, y]`; `supply`: where the supply camp stands.
+- `regions`: one entry per room (indoors) or area (outdoors): `{id, name, kind, grade, role, wing, rot, out, floor, rects}`
+  - `id` a short name used everywhere (messages, the inspect card); `name` what it's called on screen
+  - `kind` `room` or `hall`; `grade` the wall height (`chamber`, `bridge`, `arena`, `outer`)
+  - `role` what the builder fills it with (`entry`, `arena`, `connector`, `quiet`, `search`, `approach`, ...)
+  - `wing` which wing it belongs to (`hub`, `center`, `kitchen`, `household`, `guard`, `chapel`, `rim`, ...)
+  - `rot` how far the infestation has rotted it: 0 none to 3 the heart
+  - `out` 1 for outdoors (the moon lights it; walls and void nearest to it count as outside too); left out, indoors. One map can mix both
+  - `floor` its floor pattern: `flag`, `run`, `brick`, `dirt`, `plank`, `drain`, `checker`, `tile`, `cobble`, `inlaid`, `nave`, `turf`,
+    `path`, and the forest's `litter` (fallen leaves), `mud`, `water` (shallow) (`FLOORK`); the forest's grounds meet others raggedly, never on a tile's straight edge; left out, chambers get flagstones and the rest laid stone. Each pattern picks its own tile variants (cracks, wear), so painting it is enough
+  - `rects` the floor, as one or more rectangles (overlapping ones make L-shapes and octagons)
+- `ground`: floor painted over the regions, `[floor, x, y, w, h]`, applied in order (the last on top): a path across a lawn, a checker patch in a hall
+- `doors`: `[x, y, width, horizontal, state, message]`. `horizontal` is 1 for a door in a north/south wall. `state`: `open`, `arch`,
+  `barred`, `barricade`, `sealed`, `spores`, `front`, `gate`; `message` optionally replaces the line shown when you bump into it.
+- `stairs`: `[x, y, w, h, direction, state]` (`up`/`down`; `sealed`, `spores`).
+- `grand`: the grand stairs beside the great hall (platforms, flights, banisters, landings); see `_notes`.
+- `piles`: furniture piled against a door: `[door x, door y, [[x, y, length], ...]]`.
+- `drop`: drops to a floor far below (none today).
+- `grow`, `edge` (level 1): how nest-room candidates grow for the swarm: `[id, wider, taller]`, or `[id, side, tiles]` for a wall moved out.
+- `bar`, `frontH` (approach): an invisible fence keeping you to the middle, and the height of the castle's front wall.
+
+Walls aren't listed either: every tile next to a region's floor is an edge, and `edges.json` says what stands there.
+
+Furniture, decorations, columns and nests aren't listed: the builder lays them out by the room's `role` and the design bible's rules
+(`placeSupports`, `placeDecor`, `layRunners`). Moving a room or a door is enough; they follow.
+
+After editing a level, rebuild, then check it plays: `python3 bot/l1walk.py` (walks every wing and blocker) and a bot run.

@@ -1,0 +1,10 @@
+{
+  "_notes": [
+    "hall lengths and wall dressing for every builder (design bible: Level layout rules)"
+  ],
+  "HALL_MIN": 10,
+  "HALL_MAX": 30,
+  "DECO_MIN": 10,
+  "DECO_MAX": 12,
+  "DECO_RUN": 6
+}

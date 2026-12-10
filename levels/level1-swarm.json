@@ -1,0 +1,19 @@
+{
+  "_notes": [
+    "the swarm test room",
+    "the swarm room: 66 x 56 (was 52 x 46), room to move"
+  ],
+  "W": 78,
+  "H": 72,
+  "start": [39.5, 60.5],
+  "supply": [10.5, 60.5],
+  "regions": [
+    {"id": "arena", "name": "Swarm room", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 8, 66, 56]]}
+  ],
+  "ground": [],
+  "doors": [],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {"plat": [], "ledge": [], "up": [], "side": [], "front": [], "mass": [], "banister": [], "wells": [], "drop": 0, "foot": 0}
+}

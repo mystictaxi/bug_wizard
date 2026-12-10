@@ -1,9 +1,28 @@
 # BUG WIZARD: notes for Claude
 
-- Game = `index.html`, one big minified-style script. Edit with exact-string replacements; after edits run
-  `node --check` on the extracted script: `python3 -c "import re;s=open('index.html').read();open('/tmp/g.js','w').write(re.findall(r'<script>(.*?)</script>',s,re.S)[-1])" && node --check /tmp/g.js`
+- **Code layout:** the game's source is `src/` (about 100 files by subject: `core/`, `render/`, `props/`, `creatures/`, `bosses/`,
+  `levels/`, `zones/`, `cart/`, `outdoors/`, `pub/`, `studio/` ...). `python3 build.py` joins them in `src/files.txt` order into
+  `index.html` (and its copy `nes.html`), runs `node --check`, and rewrites `MAP.md`. **Never edit `index.html` by hand** (a hook
+  blocks it); edit `src/` and build. `src/page.html` holds the markup and styles.
+- **Finding things:** look the name up in `MAP.md` (every file and what it declares), then open that file. Files share one scope,
+  so order in `src/files.txt` matters for `const`/`let`; a new file goes in the list next to what it uses.
+- **Levels are data:** each layout (rooms, doors, stairs, start) is a JSON file in `levels/` (`levels/README.md` has the format);
+  the build puts it in where the code says `/*@JSON levels/<file>@*/`. Change a level by editing its JSON, not the code. Keep notes in `_notes`. Regions carry their floor and `out` (outdoors); walls come from `levels/edges.json`.
+- **Pieces:** every placeable thing is a piece with one id, used everywhere (file name, studio subject, design bible): `PIECES` in
+  `src/pieces.js`, listed in `MAP.md`. Furniture lives in `src/props/furniture/<id>.js` as `piece('<id>',{kind,ft,label,studio,art})`;
+  a new furniture type = an `FT` entry, one such file (added to `src/files.txt`) and a studio subject named after the id.
+  The piece's `art` is its look (code-drawn today; a sprite can take its place later).
+  Wall pieces: `src/props/wall/`, doorway fills: `src/props/doors/`, bugs: `src/creatures/bugs/`. Pieces still drawn by shared code
+  (columns, hearths, rubble, the crawler mites, bosses, player) say where in `drawnBy`. Creatures keep the game's own kind names
+  (`bug:'slick'`: `m.kind`, studio subject, bestiary save key); don't rename those.
+- **Inspect / labels (debug):** in play, `I` pauses and lets the mouse point: hover names a thing, click pins a card (id, file, tile, room,
+  studio link); `U` while inspecting turns unlit on/off (full light: no darkness, flame warmth, cold cast, rim or column shading); `K` (or `#labels`) writes every piece's id over it. The owner may refer to things this way ("`pew` @ 34,12 in chapel").
+  Code: `src/debug/inspect.js` (`inspItems` lists what's nameable; a new kind of thing on screen gets a line there).
+- **Refactor check:** a change meant to look and play the same is checked pixel for pixel: `HTML='git show HEAD:index.html' node tools/regress/shoot.js before`,
+  `node tools/regress/shoot.js after`, `node tools/regress/compare.js before after` (`diffimg.js` shows where), plus a bot run.
 - Verify visual changes with a Playwright screenshot at a desktop viewport (1280x800; desktop is the preferred target, not phone), and gameplay changes with the bot (`bot/run.py`).
 - Before showing a visual change, check that it makes physical sense in the 3/4 view: walk the spot from several angles (approach, standing on it, beside it, below it), and look for floating pieces, gaps, overlaps, things drawn on the wrong side of something, and heights that don't match neighbouring walls. Also check how it layers with the player and the flames (in front of / behind, nothing clipping through), that it takes light from nearby flames and torches like the walls do, that its colours sit in the existing palette, and that matching parts (e.g. two flights of the same stair) share one look. Change only what was asked; ask if the request is unclear.
+- **New objects and creatures:** always load the `new-piece` skill (`.claude/skills/new-piece/SKILL.md`) before designing or drawing any new or changed object, prop, furniture, wall piece, creature, bug or boss. A `UserPromptSubmit` hook (`.claude/hooks/new-piece-reminder.py`) reminds you when a request sounds like one.
 - **Level style rule (mandatory, every new object/decoration):** before designing or drawing anything new, re-read the
   design bible's "Look & sound" section and its "Level 1 style checklist", and look at how existing pieces in the same level
   are drawn in `index.html` (walls, columns, furniture, fireplace). The new piece must match that level's palette, light
@@ -13,9 +32,15 @@
   Only level 1 exists today; each future level gets its own checklist.
 - Studio: `index.html#studio` (or `#studio&subj=chair&anim=idle&ang=90`): empty stage with a subject picker, facing, action, zoom, background, ambient, two movable lights, torch, pause, Save PNG. Use it to check any character, creature or object from every angle and under different light. Subjects are one table, `STUDIO_SUBJECTS` in `index.html` (`key:[label, kind, opts]`); a new piece of furniture is one entry (`furn` with its `FT` name and footprint), wall pieces, doors and fireplaces are `scene` subjects (the studio loads real level 1 and frames the first example); other kinds may need a branch in `studioSubject`. `python3 tools/studio/build.py --list` lists them.
 - **Studio review rule (every change to a character, creature or object):** run `python3 tools/studio/build.py <subject> [action] [facing]`. It writes a tiny `tools/studio/build/studio.html` (just the opening subject) and `engine.js` (the game), and says whether the engine changed since the last publish. Publish `studio.html` to the studio artifact, https://claude.ai/artifact/6Ge3iVYzsh9xZMaohkYaNe (as `url`; never a new artifact). Only if it says the engine CHANGED, also pass `files={"engine.js": "tools/studio/build/engine.js"}` (list the artifact's files first), then run `build.py --published` and commit `tools/studio/engine.sha`. Then `open` the artifact. The page is small, so reading it before a publish is cheap.
-- Bot source lives in `bot/bot.js`; always re-embed with `bot/embed.py` after changing it.
+- Bot source lives in `bot/bot.js`; the build pulls it in (`src/debug/bot-hook.js`), so just rebuild after changing it.
 - The design bible (tone, systems, bestiary, backlog) is the BUG WIZARD Design Bible doc. Tone rule: no relief/celebration moments.
 - The owner prefers brief replies.
+- **New maps:** every new map gets a button at the top of the title screen (`#modes` in `src/page.html`, handler in `src/ui/bestiary-ui.js`) so the owner can try it without typing a URL.
+- **Auto-push rule (standing permission from the owner):** when a task is done and tests out OK (`node --check`, bot run for
+  gameplay, screenshots for visuals), commit and push straight to `main` (as well as the session branch) without asking.
+  Don't push if anything fails; say what failed instead. **Every push to main:** republish `index.html` to the game artifact
+  "Bug Wizard" (slug `dad93dfe-b15f-4b90-bc5d-e4849e2d3760`, https://claude.ai/artifact/U2Qwcmx2ggKgnEnJVDDgP9; never a new
+  artifact) and give the owner the game link in the reply.
 - Columns/supports: always placed by `placeSupports` (any builder, any room); follow the rules in the design bible's "Columns and supports" section (square footprints, sized to the room, centred on the room/fireplace axis or their wall gap, never overlapping in 3/4, lit per light, faded tops ; broken columns are off: `BROKEN_COLS=0`).
 - **Wall rhythm rule (every wall piece: windows, decor, pilasters):** lay a wall's pieces out against each other, never one at a time. Pilasters are
   centred on the run of wall itself (corner/doorway to corner/doorway), then the windows/decor in each stretch get the same gap between every
@@ -23,7 +48,12 @@
   follow its walls and ignore the piers (a pier may stand in front of a window). Galleries only: each stretch between pilasters (or corner and
   pilaster) gets one set of three windows, a tile of visible wall between them, the set centred in the stretch. Gallery columns are engaged
   half-columns (fluted, round, half sunk in the wall, half a tile out, `S.eng`/`S.ww`), not flat pilasters.
-- Layout rules (hall lengths, wall dressing): `LAYOUT`, `fitLayout`, `placeDecor`; follow the design bible's "Level layout rules". Hand-placed L1 coordinates go through `L1.map` so they follow a stretch.
+- Layout rules (hall lengths, wall dressing): `LAYOUT` (`levels/layout-rules.json`), `fitLayout`, `placeDecor`; follow the design bible's "Level layout rules". Hand-placed L1 coordinates go through `L1.map` so they follow a stretch.
 - Projection: every prop follows the design bible's "Projection" rule (1:1 oblique, tops at real depth, round things round: `TOP_DEPTH`).
 - Furniture: follow the design bible's "Furniture rule" (solid-2 `furn` via `drawFurn`, covered by `withFrontFurn` when just south of the player, burn guards for iron/stone, chairs only with a table and facing it, reuse matching art, add a studio subject).
+- On-screen text: big events only (`TXT_BIG`, `showBanner`), and it always shows centred on screen the same way (`updEvt`); no new text for small happenings.
 - Runners (long rugs): follow the design bible's "Runner rule" (`RUNNERS`/`layRunners`; one per grand room from its main door; a room with a runner has no small rugs; scorch, never burn away).
+- CRT look is the default (WebGL pass over the game canvas, `retroFx`; tap 'look' or L toggles, `#nocrt` opens without it). Judge art changes both with it and with `#nocrt`.
+- **Trees: no holes in the tops, ever** (owner, repeated). A broken tree ends in a jagged splintered top with a crack down the trunk and a branch or two; never a cut disc, ring or hollow seen from above.
+- **Forest (owner):** corners always rounded (`FOR_CR`/`G.edgeC`); no two boulders within 14 tiles (no columns of rocks); leaf litter thins out gradually, never a hard edge; nothing that blocks may be undrawn (no invisible colliders); the north wall is bare trunks (no canopy leaves/limbs); no deer; striders stay still until you step in their pond.
+- **Ledges: every stretch of cliff is at least 10 tiles long** (owner); a lip never jogs more rows than its face is tall (no invisible walls). At least 4 clear tiles between one ledge's foot and the next ledge's lip; a lip holds each row at least 3 tiles before stepping again (no notches the player can't fit in). Ledges keep well clear of the forest's south edge and the start (a ledge's foot at least 8 rows above the edge); no face is drawn where its lip, face or foot is under the edge.

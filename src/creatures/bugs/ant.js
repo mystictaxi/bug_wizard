@@ -1,0 +1,5 @@
+// Ant: a small bug, drawn by drawMite in draw().
+piece('ant',{kind:'bug',bug:'ant',label:"Ant",studio:[],
+art(s,m){// drawn from drawMite in draw() when m.kind==='ant'; returns CONT to let it go on
+const hov=-s*1.6-Math.sin(t*9+m.ph)*s*.25;ctx.fillStyle='rgba(0,0,8,.35)';ctx.beginPath();ctx.ellipse(0,0,s*.9,s*.45,0,0,6.283);ctx.fill();{const T=ctx.getTransform(),hh2=m.h||0;ctx.rotate(-hh2);ctx.translate(0,hov);ctx.rotate(hh2)}ctx.fillStyle='#8a6a28';ctx.beginPath();ctx.ellipse(-s*.95,0,s*.75,s*.5,0,0,6.283);ctx.fill();ctx.fillStyle='#1c140e';for(const q of[-1.25,-.85])ctx.fillRect(q*s,-s*.48,s*.18,s*.96);ctx.beginPath();ctx.moveTo(-s*1.7,0);ctx.lineTo(-s*2.05,0);ctx.lineWidth=1;ctx.strokeStyle='#1c140e';ctx.stroke();ctx.fillStyle='#2a2018';ctx.beginPath();ctx.ellipse(0,0,s*.42,s*.32,0,0,6.283);ctx.fill();ctx.fillStyle='#6a5222';ctx.beginPath();ctx.arc(s*.62,0,s*.34,0,6.283);ctx.fill();const fl=Math.abs(Math.sin(t*48+m.ph));ctx.fillStyle=`rgba(190,200,230,${(.22+fl*.25).toFixed(2)})`;for(const sg of[-1,1]){ctx.beginPath();ctx.ellipse(-s*.3,sg*s*(.45+fl*.3),s*.85,s*.3,sg*.35,0,6.283);ctx.fill()}ctx.restore();return
+return CONT}});

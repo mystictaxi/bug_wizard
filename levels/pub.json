@@ -1,0 +1,21 @@
+{
+  "_notes": [
+    "the pub (the opening scene, #pub)"
+  ],
+  "W": 34,
+  "H": 30,
+  "start": [18.5, 13.5],
+  "supply": [29.5, 15.5],
+  "regions": [
+    {"id": "pub", "name": "The pub", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "household", "rot": 0, "floor": "plank", "rects": [[6, 8, 20, 12]]},
+    {"id": "out", "name": "Outside", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "rim", "rot": 0, "floor": "cobble", "rects": [[27, 13, 4, 4]]}
+  ],
+  "ground": [],
+  "doors": [
+    [26, 14, 2, 0, "open"]
+  ],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {"plat": [], "ledge": [], "up": [], "side": [], "front": [], "mass": [], "banister": [], "wells": [], "drop": 0, "foot": 0}
+}

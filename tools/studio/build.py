@@ -8,6 +8,7 @@
 import hashlib,json,os,re,sys
 root=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 here=os.path.join(root,'tools','studio');out=os.path.join(here,'build');shaf=os.path.join(here,'engine.sha')
+import subprocess;subprocess.run([sys.executable,os.path.join(root,'build.py')],check=True,stdout=subprocess.DEVNULL)
 s=open(os.path.join(root,'index.html')).read()
 subs=json.loads(re.search(r'^const STUDIO_SUBJECTS=(\{.*?\});$',s,re.M).group(1))
 args=sys.argv[1:]

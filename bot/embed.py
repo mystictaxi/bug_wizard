@@ -1,6 +1,5 @@
-# re-embeds bot/bot.js into the game's startBot()
-p='index.html';s=open(p).read()
-a="window.startBot=()=>{";b="\n};\nif(location.hash==='#dbg')window."
-i=s.find(a)+len(a);j=s.find(b,i);assert i>len(a) and j>i
-bot=open('bot/bot.js').read().replace('DBG.env()','window.__ENV()')
-s=s[:i]+bot+s[j:];open(p,'w').write(s);print('embedded',len(bot))
+# The bot is now pulled into the game by the build (src/debug/bot-hook.js includes bot/bot.js).
+# Kept so the old command still works: it just rebuilds index.html.
+import os,subprocess,sys
+root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.exit(subprocess.call([sys.executable,os.path.join(root,'build.py')]))
