@@ -8281,8 +8281,14 @@ function worbArt(base,rx,ry,warm,vi=0,fr=-1){const k=vi+'|'+base+'|'+rx+'|'+ry+'
     g.fillStyle=c;g.fillRect(x,y,1,1)}
   WORB.c.set(k,cv);return cv}
 /* how the lights round a spot fall on him: a base step (dark: black), the side the light comes from (for the rim), warm or cold */
-function worbLight(ox,oy){let vx=0,vy=0,I=0,wr=0;for(const l of lastLs){if(l[3]<=.05)continue;const cl=l[5];if(cl&&(ox<cl.x0||ox>cl.x1||oy<cl.y0||oy>cl.y1))continue;const d=Math.hypot(l[0]-ox,l[1]-oy)||1;if(d>=l[2])continue;const q=l[3]*(1-d/l[2]),pc=(l[4]||'255,200,140').split(',');vx+=(l[0]-ox)/d*q;vy+=(l[1]-oy)/d*q;I+=q;wr+=(pc[0]-pc[2])*q}
-  if(UNLIT)I=1;const base=I>.45?0:I>.22?-1:I>.08?-2:-9,m=Math.hypot(vx,vy),coh=I?m/I:0;return{base,rx:base>-9&&coh>.3&&Math.abs(vx/m)>.38?Math.sign(vx):0,ry:base>-9&&coh>.3&&Math.abs(vy/m)>.38?Math.sign(vy):0,warm:wr>40*I?1:0}}
+function worbLight(ox,oy,S){let vx=0,vy=0,I=0,wr=0;for(const l of lastLs){if(l[3]<=.05)continue;const cl=l[5];if(cl&&(ox<cl.x0||ox>cl.x1||oy<cl.y0||oy>cl.y1))continue;const d=Math.hypot(l[0]-ox,l[1]-oy)||1;if(d>=l[2])continue;const q=l[3]*(1-d/l[2]),pc=(l[4]||'255,200,140').split(',');vx+=(l[0]-ox)/d*q;vy+=(l[1]-oy)/d*q;I+=q;wr+=(pc[0]-pc[2])*q}
+  if(UNLIT)I=1;
+  if(S){/* steadied (owner: "Worb flickers"): the flames flutter, so what reaches him is eased over time and each step only changes once it is clearly past its line, else his whole sprite and its rim would jump between steps every frame */
+    const k=S.wl?.12:1,w=S.wl||(S.wl={I,vx,vy,wr,base:0,warm:0,rx:0,ry:0});w.I+=(I-w.I)*k;w.vx+=(vx-w.vx)*k;w.vy+=(vy-w.vy)*k;w.wr+=(wr-w.wr)*k;I=w.I;vx=w.vx;vy=w.vy;wr=w.wr;
+    const T=[.45,.22,.08],B=[0,-1,-2,-9],h=.03;let b=I>T[0]?0:I>T[1]?-1:I>T[2]?-2:-9;const bi=B.indexOf(w.base),ni=B.indexOf(b);if(ni>bi&&bi<3&&I>T[bi]-h)b=w.base;else if(ni<bi&&I<T[ni]+h)b=w.base;w.base=b;
+    w.warm=wr>(w.warm?25:55)*I?1:0;const m=Math.hypot(vx,vy),coh=I?m/I:0,ax=(c,ok)=>ok?Math.sign(c):0;
+    w.rx=ax(vx,b>-9&&coh>.25&&Math.abs(vx/m)>(w.rx?.3:.45));w.ry=ax(vy,b>-9&&coh>.25&&Math.abs(vy/m)>(w.ry?.3:.45));return{base:b,rx:w.rx,ry:w.ry,warm:w.warm}}
+  const base=I>.45?0:I>.22?-1:I>.08?-2:-9,m=Math.hypot(vx,vy),coh=I?m/I:0;return{base,rx:base>-9&&coh>.3&&Math.abs(vx/m)>.38?Math.sign(vx):0,ry:base>-9&&coh>.3&&Math.abs(vy/m)>.38?Math.sign(vy):0,warm:wr>40*I?1:0}}
 /* one view of him (0 front, 1 back, 2 side facing right; mir: the side view turned to face left), feet on the floor line fy, centred on px */
 function worbBlit(vi,mir,px,fy,L,A){const u=Math.max(1,Math.round(TS/16)),V=WORB.v[vi],H=V.g.length,cv=worbArt(L.base,mir?-L.rx:L.rx,L.ry,L.warm,vi,A&&A.fr!=null?A.fr:-1),W2=cv.width,x0=px-V.cx*u,y0=fy-(H-(V.dr||0))*u;/* dr: rows of robe that drag on the floor toward us, below his feet (the back view) */
   ctx.save();ctx.imageSmoothingEnabled=false;if(mir){ctx.translate(px*2,0);ctx.scale(-1,1)}
@@ -8300,7 +8306,7 @@ function worbBlit(vi,mir,px,fy,L,A){const u=Math.max(1,Math.round(TS/16)),V=WORB
 function drawWorb(o){if(NESA&&!drawWorb.k){drawWorb.k=1;try{nesKeep(()=>drawWorb(o))}finally{drawWorb.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(o.x)-gx0)/u)*u,fy=gy0+Math.round((Y(o.y)+u*6-gy0)/u)*u;
   ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(px,fy,u*10,u*2.2,0,0,6.283);ctx.fill();/* flat contact shadow under the robe's hem */
-  worbBlit(0,0,px,fy,worbLight(o.x,o.y))}
+  worbBlit(0,0,px,fy,worbLight(o.x,o.y,o))}
 /* Worb as the player (owner, Dec 10): front, back and side views (the side turned for the left); the fire leaves the orb at the top of his staff (P._pilot) */
 const WORBP=!/(^|[#&])(masked|grape|knight|oldman|oldhero)\b/.test(location.hash);
 /* his feet under the robe as he walks (owner): from the front each shoe in turn pokes out under the hem as it steps toward us; side on the leading shoe steps out
@@ -8317,7 +8323,7 @@ function worbPlayer(px,fy,F,mv,f8,fire){const u=Math.max(1,Math.round(TS/16)),vi
   else{/* standing: he breathes, his shoulders and head rising a pixel */if(Math.sin(t*2.4)>.6){A.bob=-1;A.cut=21}}
   if(fire){/* casting: he holds the staff out, away from his body and up */A.sy=-3;A.sx=vi===0?-3:3}
   let tx=V.tip[0]-V.cx+.5+A.sx;if(mir)tx=-tx;
-  P._pilot=[px+tx*u,fy-(H-(V.dr||0)-V.tip[1]-.5-A.sy)*u];P._tk=null;P._mask=null;P._hb=null;let L=worbLight(P.x,P.y);if(vi===1&&L.base>-9)L={base:Math.min(L.base,-2),rx:L.rx,ry:-1,warm:1}/* from behind, nearly a silhouette against his own glow beyond him, rimmed along the top (as the old player was) */;if(mv)worbFeet(vi,mir,px,fy,f8,L)/* behind the robe: only the toe that steps out past the hem shows, the hem stays on the ground */;worbBlit(vi,mir,px,fy,L,A)}
+  P._pilot=[px+tx*u,fy-(H-(V.dr||0)-V.tip[1]-.5-A.sy)*u];P._tk=null;P._mask=null;P._hb=null;let L=worbLight(P.x,P.y,P);if(vi===1&&L.base>-9)L={base:Math.min(L.base,-2),rx:L.rx,ry:-1,warm:1}/* from behind, nearly a silhouette against his own glow beyond him, rimmed along the top (as the old player was) */;if(mv)worbFeet(vi,mir,px,fy,f8,L)/* behind the robe: only the toe that steps out past the hem shows, the hem stays on the ground */;worbBlit(vi,mir,px,fy,L,A)}
 function npcQueue(vis){for(const o of npcs)if(vis(o.x,o.y)&&o.kind==='worb')draw.dq.push([depthRow(o.x,o.y),()=>drawWorb(o),o.x,o.y])}/* in the depth pass at his own row, so the player and trees layer round him */
 function npcFront(){if(P.grabbed||P.fly)return;for(const o of npcs)if(o.kind==='worb'&&o.y>P.y&&o.y-P.y<3&&Math.abs(o.x-P.x)<2.6)drawWorb(o)}/* the player is drawn after the depth pass: a character standing south of him is drawn again over him */
 /* Worb stands near the start of the forest (owner, Dec 10): the nearest clear spot 2 to 4 tiles from the player, north-east first, never behind a trunk,
