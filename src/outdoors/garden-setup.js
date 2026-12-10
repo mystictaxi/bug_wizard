@@ -7,6 +7,7 @@
 let gard=null;const MOON_B=NESA?0:.4,MOONC='130,160,235';
 // the wind: always a breeze, never quite steady (its strength wanders), and now and then a gust picks up, holds, and dies away.
 // WIND.g is the gust (0 breeze .. ~1.5 strong), WIND.ph the waves' phase (they roll faster in a gust)
+const FOR_CR=6;/* the forest's rounded corners: radius in tiles */
 const WIND={g:0,ph:0,wob:0,next:8,up:0,hold:0,peak:0};
 function windTick(dt){const W2=WIND;W2.wob=.5+.5*Math.sin(t*.13+1.3)*Math.sin(t*.071+.4);if(!W2.up)W2.next-=dt;
   if(W2.next<=0&&!W2.up){/* (hold ends a hair below zero: never gate the next gust on it, or there is only ever one) */W2.up=1;W2.peak=1.5+Math.random()*.8;W2.hold=2.5+Math.random()*4.5;W2.next=4+Math.random()*8}
@@ -32,7 +33,11 @@ function gardenLayout(rooms){gard=null;const r=rooms.find(q=>q.wing==='court'||q
     for(const[sd,yy]of[['N',ry],['S',ry+rh-1]])for(let x=0;x<W;x++){let nr=0;for(let a=-4;a<=4;a++)if(G.path[x+a+yy*W])nr=1;if(nr)for(let a=-1;a<=1;a++)ED[sd][x]=0}
     for(let x=rx;x<rx+rw;x++){let pn=0,ps=0;for(let a=-4;a<=4;a++){if(G.path[x+a+ry*W])pn=1;if(G.path[x+a+(ry+rh-1)*W])ps=1}if(pn)ED.N[x]=0;if(ps)ED.S[x]=0}
     {const sm=a=>{const b=Float32Array.from(a);for(let i=1;i<a.length-1;i++)b[i]=Math.min(a[i],(a[i-1]+a[i]+a[i+1])/3);return b};ED.N=sm(ED.N);ED.S=sm(ED.S)}
-    for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){if(y-ry<ED.N[x]-.5||ry+rh-1-y<ED.S[x]-.5||x-rx<ED.W[y]-.5||rx+rw-1-x<ED.E[y]-.5){const k=x+y*W;if(G.path[k])continue;solid[k]=11;G.grass[k]=0;(G.creep||(G.creep=new Uint8Array(N)))[k]=1}}}/* G.creep: these tiles are solid to everything, but you collide with the smooth line, not their steps (pushForestEdge) */
+    /* the corners always rounded (owner, Dec 10): a quarter circle of radius FOR_CR inside where the two creeping edges meet; past it is wood like the creep (G.edgeC: tiles past the arc, >0 outside) */
+    {const R=FOR_CR,C=[];for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const dx=ED[sx<0?'W':'E'][sy<0?ry+R:ry+rh-1-R]||0,dy=ED[sy<0?'N':'S'][sx<0?rx+R:rx+rw-1-R]||0,cx=sx<0?rx+dx+R:rx+rw-dx-R,cy=sy<0?ry+dy+R:ry+rh-dy-R;
+      let tr=0;for(let y=Math.floor(cy)-R-1;y<=cy+R+1;y++)for(let x=Math.floor(cx)-R-1;x<=cx+R+1;x++){if(x<0||y<0||x>=W||y>=H)continue;if((x+.5-cx)*sx>0&&(y+.5-cy)*sy>0&&Math.hypot(x+.5-cx,y+.5-cy)>R-1&&G.path[x+y*W])tr=1}/* the trail runs through it: that corner stays as it was */if(!tr)C.push({cx,cy,sx,sy,R})}
+      G.edgeC=(x,y)=>{let o=-1e9,nx=0,ny=0;for(const c of C){const ex=x-c.cx,ey=y-c.cy;if(ex*c.sx<=0||ey*c.sy<=0)continue;const d=Math.hypot(ex,ey),v=d-c.R;if(v>o){o=v;nx=ex/(d||1);ny=ey/(d||1)}}return[o,nx,ny]}}
+    for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){if(G.edgeC(x+.5,y+.5)[0]>0||y-ry<ED.N[x]-.5||ry+rh-1-y<ED.S[x]-.5||x-rx<ED.W[y]-.5||rx+rw-1-x<ED.E[y]-.5){const k=x+y*W;if(G.path[k])continue;solid[k]=11;G.grass[k]=0;(G.creep||(G.creep=new Uint8Array(N)))[k]=1}}}/* G.creep: these tiles are solid to everything, but you collide with the smooth line, not their steps (pushForestEdge) */
   else{
   // the plaza: a round of cobbles, its rim worn ragged
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<G.pr-.6||(d<G.pr+.5&&rn()<.55))lay(x,y)}

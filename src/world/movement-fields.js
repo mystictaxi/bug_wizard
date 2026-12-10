@@ -25,6 +25,7 @@ function pushSolid(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y),cr=gard&&gar
 // was cut from (G.edgeD, interpolated), pushed out along its normal, never caught on the tiles' steps
 function pushForestEdge(o,r){const G=gard,ED=G.edgeD;if(!ED)return;const[rx,ry,rw,rh]=G.rect,li=(A,t)=>{const i=Math.max(0,Math.min(A.length-1,Math.floor(t))),j=Math.min(A.length-1,i+1),f=Math.max(0,Math.min(1,t-i));return A[i]*(1-f)+A[j]*f},
     side=(A,t,s,along,sign)=>{/* boundary at s+sign*d(t); along: the moving coordinate */const d=Math.max(0,li(A,t-.5)),dp=(Math.max(0,li(A,t+.1-.5))-Math.max(0,li(A,t-.1-.5)))/.2;return[s+sign*d,sign*dp]};
+  if(G.edgeC){const[v,nx,ny]=G.edgeC(o.x,o.y);if(v+r>0){o.x-=nx*(v+r);o.y-=ny*(v+r)}}/* the rounded corners: pushed back inside the arc */
   {const[b,sl]=side(ED.N,o.x,ry,0,1),pv=b+r-o.y;if(pv>0&&b>ry){const l=1+sl*sl;o.y+=pv/l;o.x-=sl*pv/l}}
   {const[b,sl]=side(ED.S,o.x,ry+rh,0,-1),pv=o.y+r-b;if(pv>0&&b<ry+rh){const l=1+sl*sl;o.y-=pv/l;o.x+=sl*pv/l}}
   {const[b,sl]=side(ED.W,o.y,rx,0,1),pv=b+r-o.x;if(pv>0&&b>rx){const l=1+sl*sl;o.x+=pv/l;o.y-=sl*pv/l}}

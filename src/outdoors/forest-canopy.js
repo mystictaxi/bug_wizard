@@ -14,7 +14,7 @@ function fCanopyBake(G){const[rx,ry,rw,rh]=G.rect,S=16,PD=FCAN_PAD*S/* headroom 
   // inward distance past the edge (px; >0 inside the margin): the margin goes to black past ~2 tiles
   const ED=G.edgeD,ev=(a,i)=>a?a[Math.max(0,Math.min(a.length-1,Math.floor(i)))]*S:0,eN=x=>ev(ED&&ED.N,x/S),eS=x=>ev(ED&&ED.S,x/S),eW=y=>ev(ED&&ED.W,(y-PD)/S),eE=y=>ev(ED&&ED.E,(y-PD)/S);
   /* the edge follows the wood's creep (G.edgeD): x0+eW, x1-eE, yN+eN, yS-eS */
-  const out=(x,y)=>Math.max(x0+eW(y)-x,x-x1+eE(y),yN+eN(x)-y,y-yS+eS(x));
+  const out=(x,y)=>Math.max(x0+eW(y)-x,x-x1+eE(y),yN+eN(x)-y,y-yS+eS(x),G.edgeC?G.edgeC(x/S,(y-PD)/S)[0]*S:-1e9);/* and round the corners (G.edgeC) */
   /* whatever runs past the edge (cliffs, ledges, water, roots, the wall's trunks) goes out in the same ordered black dither, never a hard cut (owner, Dec 9) */
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const o=out(x,y);if(o>40||(o>4&&(o-4)/36*16>BAY[(x&3)+(y&3)*4]))set(x,y,3,5,6)}
   const leaf=(x,y,v)=>{{const qx=Math.round(x),qy=Math.round(y);if(qx>=0&&qy>=0&&qx<CW&&qy<CH)BKm[qx+qy*CW]=2}const i=Math.max(0,Math.min(LF.length-1,Math.floor(v*LF.length))),C=LF[i];set(x,y,C[0],C[1],C[2]);if(HS(x,y*3)<.6)set(x+1,y,C[0]*.8,C[1]*.8,C[2]*.8)};
