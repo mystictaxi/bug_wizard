@@ -23,3 +23,8 @@ function drawWorb(o){if(NESA&&!drawWorb.k){drawWorb.k=1;try{nesKeep(()=>drawWorb
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,px-WORB.cx*u,fy-H*u,cv.width*u,H*u);ctx.restore()}
 function npcQueue(vis){for(const o of npcs)if(vis(o.x,o.y)&&o.kind==='worb')draw.dq.push([depthRow(o.x,o.y),()=>drawWorb(o),o.x,o.y])}/* in the depth pass at his own row, so the player and trees layer round him */
 function npcFront(){if(P.grabbed||P.fly)return;for(const o of npcs)if(o.kind==='worb'&&o.y>P.y&&o.y-P.y<3&&Math.abs(o.x-P.x)<2.6)drawWorb(o)}/* the player is drawn after the depth pass: a character standing south of him is drawn again over him */
+/* Worb stands near the start of the forest (owner, Dec 10): the nearest clear spot 2 to 4 tiles from the player, north-east first, never behind a trunk,
+   boulder, bush or log (nothing within reach in front of him to hide him), never on water or over a blocking tile */
+function worbPlace(){const G=gard,cand=[];for(let b=-4;b<=3;b++)for(let a=-5;a<=5;a++){const d=Math.hypot(a,b);if(d<2||d>4.5)continue;cand.push([a,b,d+(a<0?.6:0)+(b>0?.8:0)])}cand.sort((p,q)=>p[2]-q[2]);
+  const hides=(x,y)=>G.trees.some(t=>Math.abs(t.x+.5-x)<3&&t.y>=y-1.5&&t.y<y+6)||(G.rocks||[]).some(r=>x>r.x-1.5&&x<r.x+r.w+1.5&&r.y+r.d>=y-1&&r.y<y+3)||(G.bushes||[]).some(r=>x>r.x-1.5&&x<r.x+r.w+1.5&&r.y>=y-1&&r.y<y+3)||(G.logs||[]).some(r=>x>r.x-1.5&&x<r.x+r.w+1.5&&r.y>=y-1&&r.y<y+3);
+  for(const[a,b]of cand){const tx=Math.floor(P.x+a),ty=Math.floor(P.y+b),x=tx+.5,y=ty+.5;let ok=true;for(let yy=ty-1;yy<=ty;yy++)for(let xx=tx-1;xx<=tx+1;xx++){const k=xx+yy*W;if(solid[k]||(G.wet&&G.wet[k]))ok=false}if(!ok||hides(x,y))continue;npcs.push({kind:'worb',x,y});return}}
