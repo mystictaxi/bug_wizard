@@ -233,7 +233,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bugs/millipede.js` | 11 | MSPR, milliSprite |
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
-| `creatures/npcs/worb.js` | 30 | npcs, WORB, worbArt, drawWorb, npcQueue, npcFront, worbPlace |
+| `creatures/npcs/worb.js` | 38 | npcs, WORB, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbPlayer, npcQueue, npcFront, worbPlace |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
 | `render/lights.js` | 47 | drawLights, dodgeOp, drawLights0 |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
