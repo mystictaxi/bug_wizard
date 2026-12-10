@@ -19,7 +19,7 @@ function buildWallTex(){// big ashlar blocks (2 tiles wide, 1 tall), staggered, 
     const q=(x+y*S)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255}
   if(!NESA)chipTex(D,S,MK,4243);g.putImageData(id,0,0);WALLT=c}
 function wallTexCol(i,wy0,wy1,x,yb,jb){// draw world-anchored wall texture for column i between world rows wy0..wy1 (tiles); yb = screen y of world row jb
-  if(!WALLT)buildWallTex();let wy=wy0;while(wy<wy1-1e-6){const ty=((wy*16)%64+64)%64,take=Math.min(wy1-wy,(64-ty)/16);ctx.drawImage(WALLT,(i*16)%64,ty,16,take*16,x,Math.round(yb-(jb-wy)*TS),TS,Math.ceil(take*TS));wy+=take}}
+  if(!WALLT)buildWallTex();const WT=CRM?cryWallTex():WALLT/* the crypt's own older stone (props/wall/crypt_wall.js) */;let wy=wy0;while(wy<wy1-1e-6){const ty=((wy*16)%64+64)%64,take=Math.min(wy1-wy,(64-ty)/16);ctx.drawImage(WT,(i*16)%64,ty,16,take*16,x,Math.round(yb-(jb-wy)*TS),TS,Math.ceil(take*TS));wy+=take}}
 function buildFloor(){// tileable 4x4-tile castle flagstone texture (two tones: chambers / halls)
   FLOORT=[];for(const th of[0,1]){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data,MK=new Uint8Array(S*S);let h=th?987654:123457;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
     const base=th?[30,34,74]:[26,29,60],own=new Int16Array(S*S).fill(-1),stones=[];

@@ -12,7 +12,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);draw.hjE=jE;{const p
     const nk=wallNicks(i,j,k,x,top,yb,face,h);if(nk){ctx.save();ctx.beginPath();ctx.rect(x-TS*3,top-TS*2,TS*7,yb-top+TS*4);for(const[a2,b2,c2,d2]of nk)ctx.rect(a2,b2,c2,d2);ctx.clip('evenodd')}
     if(face){const fy=top+TS,fh=yb-fy;ctx.imageSmoothingEnabled=false;wallTexCol(i,j+1-h,j+1-hsS,x,yb,j+1);
       if(!(pit&&pit[k+W])){const g=ctx.createLinearGradient(0,yb-TS*.8,0,yb);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.55)');ctx.fillStyle=g;ctx.fillRect(x,yb-TS*.8,TS,TS*.8)}
-      if(APM&&h>=4&&!(pit&&pit[k+W]))apFoot(i,j,k,x,yb);
+      if(APM&&h>=4&&!(pit&&pit[k+W]))apFoot(i,j,k,x,yb);if(CRM&&CRY&&CRY.d[k+W])cryptFoot(i,j,k,x,yb,fh);/* the crypt: algae up from the water */
       if(v===6){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh){const ow=TS*1.4,oh=Math.min(fh-TS*.2,TS*1.05),ox=x+TS-ow/2,oy=yb-oh;ctx.fillStyle='#3a4aa0';ctx.fillRect(ox-TS*.15,oy-TS*.2,ow+TS*.3,TS*.2);ctx.fillStyle='#04030a';ctx.fillRect(ox,oy,ow,oh)}}}
     {const e1=Math.max(1,Math.round(TS/16));ctx.fillStyle='#1b2050';ctx.fillRect(x,top,TS,TS);ctx.fillStyle='#262d68';if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e1);if(face){ctx.fillStyle='#0b0e26';ctx.fillRect(x,top+TS-e1,TS,e1)}}
     if(CRM&&NESA&&CMK){/* the crypt: the wall tops take no light (owner, Dec 10): marked in the keep mask, which the palette pass leaves dark; a face drawn later clears its own part of it */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());g2.fillStyle='#0000ff';g2.fillRect(x,top,TS,TS);if(face)g2.clearRect(x,top+TS,TS,yb-top-TS);g2.restore();CMK.any=1}

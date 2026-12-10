@@ -43,6 +43,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `tapestry` | wall tapestry | Tapestry | `props/wall/tapestry.js` | `tapestry` |
 | `painting` | wall painting | Painting | `props/wall/painting.js` | `painting` |
 | `shield` | wall shield | Shield (wall) | `props/wall/shield.js` | `shield` |
+| `crypt_wall` | terrain | Crypt wall (aged; algae up from the water) | `props/wall/crypt_wall.js` | `crypt_wall` |
 | `door_arch` | door [arch] | Doorway (arch) | `props/doors/door_arch.js` | — |
 | `door_barricade` | door [barricade] | Door (barricaded) | `props/doors/door_barricade.js` | `door_barricade` |
 | `door_barred` | door [barred,front] | Door (barred / front door) | `props/doors/door_barred.js` | `door_barred`, `door_front` |
@@ -203,6 +204,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/wall/tapestry.js` | 10 | — |
 | `props/wall/painting.js` | 35 | — |
 | `props/wall/shield.js` | 18 | — |
+| `props/wall/crypt_wall.js` | 45 | CRYWT, buildCryptWallTex, cryWallTex, CRY_ALG, cryAlgaeRun, cryptFoot |
 | `props/doors/door_arch.js` | 9 | — |
 | `props/doors/door_barricade.js` | 14 | — |
 | `props/doors/door_barred.js` | 11 | — |

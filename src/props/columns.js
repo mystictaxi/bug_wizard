@@ -117,9 +117,9 @@ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlp
     // a crack runs on into the base
     if(hs(77)<.7){let px=Math.round((ox+(hs(78)-.5)*w*.6)/u)*u,py=yPt+u;for(let q=0;q<6&&py<yB-u*2;q++){const nx2=px+Math.round((hs(80+q)-.5)*2)*u;Rc(Math.min(px,nx2),py,Math.abs(nx2-px)+u,u*2,'#0c0d24');px=nx2;py+=u*2}}}
   else{// pier / pilaster: built of the very blocks the walls are (the wall texture, same block size, lined up with the world), plinth and chamfers in the wall's colours
-    if(!WALLT)buildWallTex();const pat=g.createPattern(WALLT,'repeat'),sc=TS/16,per=64*sc,tx=(((X(0)-x0)%per)+per)%per,ty=((yB-ph)%TS+TS)%TS;try{pat.setTransform(new DOMMatrix([sc,0,0,sc,tx,ty]))}catch(e){}
+    if(!WALLT)buildWallTex();const pat=g.createPattern(S.crypt?cryWallTex():WALLT,'repeat'),sc=TS/16,per=64*sc,tx=(((X(0)-x0)%per)+per)%per,ty=((yB-ph)%TS+TS)%TS;try{pat.setTransform(new DOMMatrix([sc,0,0,sc,tx,ty]))}catch(e){}
     g.fillStyle=pat;g.fillRect(L,top,w,yB-ph);Rc(L,top,u,yB-ph,'#1f2768');Rc(L+w-u,top,u,yB-ph,'#07081a');
-    Rc(ox-pw/2,yB-ph,pw,ph,'#151a48');Rc(ox-pw/2,yB-ph,pw,u,'#2a3488');Rc(ox-pw/2,yB-u,pw,u,'#07081a');Rc(ox-pw/2+u,yB-ph+u*2,pw-u*2,u,'#0c0f2c')}
+    Rc(ox-pw/2,yB-ph,pw,ph,'#151a48');Rc(ox-pw/2,yB-ph,pw,u,'#2a3488');Rc(ox-pw/2,yB-u,pw,u,'#07081a');Rc(ox-pw/2+u,yB-ph+u*2,pw-u*2,u,'#0c0f2c');if(S.crypt)cryAlgaeRun((a,b,w2,h2,c)=>Rc(L+a*u,yB+b*u,w2*u,h2*u,c),S.x*16,Math.round(w/u),Math.max(2,Math.round((yB-top)/u)-2),31)/* algae up from the water, as on the walls */}
   if(round&&st==='fluted'){const id=g.getImageData(0,0,cwp,chp),d=id.data,m=document.createElement('canvas');m.width=cwp;m.height=chp;const mx=m.getContext('2d'),od=mx.createImageData(cwp,chp),o=od.data;for(let p=0;p<d.length;p+=4){if(d[p+3]<128)continue;if(d[p]<33&&d[p+2]<92){o[p]=5;o[p+1]=6;o[p+2]=18;o[p+3]=255}}mx.putImageData(od,0,0);S.gm=m}else S.gm=null;/* the flutes, ring lines and cracks, picked out before the stone is aged: cut in, so no light reaches them */
   if(st!=='timber')ageStone(g,cwp,chp,Math.max(1,Math.round(u*k)),S.sd,ox*k,(w/2)*k,st==='pier'||st==='pilaster');if(CYM&&gard&&S.r===gard.r)gMoss(g,cwp,chp,Math.max(1,Math.round(u*k)),S.sd,.16);g=g0}
   g.setTransform(1,0,0,1,0,0);g.drawImage(S.ac,0,0);g.setTransform(k,0,0,k,0,0);

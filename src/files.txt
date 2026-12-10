@@ -101,6 +101,7 @@ props/wall/banner.js
 props/wall/tapestry.js
 props/wall/painting.js
 props/wall/shield.js
+props/wall/crypt_wall.js
 props/doors/door_arch.js
 props/doors/door_barricade.js
 props/doors/door_barred.js
