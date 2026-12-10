@@ -8653,10 +8653,33 @@ const GHOUL={v:['.......................|.......KKKKKKKK........|......Khbbbhbbb
   /* two tones a material, shadow and lit (as Worb); the shroud is the crypt's own algae greens */
   ramp:{n:['#2c2a22','#4a4738','#928c70','#928c70'],r:['#140c0e','#28181c','#462a2e','#462a2e'],c:['#0e1c10','#1a321e','#2c4a2a','#2c4a2a'],a:['#081808','#103010','#22501f','#22501f'],h:['#08090a','#101214','#282e30','#282e30'],f:['#1a201c','#202622','#343c38','#343c38']},
   key:{n:['n',1],b:['n',2],r:['r',1],R:['r',2],c:['c',1],C:['c',2],a:['a',1],A:['a',2],h:['h',1],H:['h',2],f:['f',2]},c:new Map(),H:31,cx:11};
-function ghoulArt(vi,base,rx,ry,warm){const k=vi+'|'+base+'|'+rx+'|'+ry+'|'+warm;let cv=GHOUL.c.get(k);if(cv)return cv;const G=GHOUL.v[vi],H=G.length,W2=G[0].length;cv=document.createElement('canvas');cv.width=W2;cv.height=H;const g=cv.getContext('2d'),at=(x,y)=>x<0||y<0||x>=W2||y>=H?'.':G[y][x];
+/* the posed parts, lit as the body is (ghoulArt): 3 the left arm raised, claws spread (4 the same, right); 5 an arm thrust out side on, claws open */
+{const armUp=['K...K...K','nK..n..Kn','KnK.n.KnK','.KnKnKnK.','..KnbnK..','...KnK...','...KnK...','..KbK....','..KnK....','.KnK.....','.KcCK....','KcCaCK...','KCcK.a...','.a.a.....'];
+  GHOUL.v.push(armUp,armUp.map(r=>[...r].reverse().join('')),['.............K.K','............KnKn','..........KKKnnK','.......KKKnnbnK.','KKKK.KKnnbKKKnnK','KcCcKnnbKK...KnKn','KCcKbnKK......K.K','.KcKKK..........','..a.a...........'].map(r=>r.padEnd(17,'.')))}
+/* the rise comes in heaves: a lurch up, a hold, another lurch */
+function ghoulHeave(q){const n=4,i=Math.min(n-1,Math.floor(q*n)),f=q*n-i;return Math.min(1,(i+Math.sqrt(Math.min(1,f*1.7)))/n)}
+/* the pose, in art pixels: torso (tx,ty), the upper body's stoop (lx), the head on its slack neck (hx,hy), the jaw dropped (jo), the arms (hang with a swing aL/aR, or 'up'
+   raised and moved by ax,ay), the feet (leg: lift left, lift right, stride front, stride back). A dead thing: the neck lolls, the jaw hangs, a twitch now and then */
+function ghoulPose(g,vi){const side=vi===2,T=t+(g.ph??(g.ph=Math.random()*6.283)),st=g.st,Q={tx:0,ty:0,lx:side?1:0,hx:0,hy:0,jo:0,arms:'hang',ax:0,ay:0,aL:[0,0],aR:[0,0],leg:[0,0,0,0]},
+    tw=Math.sin(T*.63)>.95?(Math.floor(T*30)&1?1:-1):0,shk=()=>Math.floor(t*24+g.ph*9)&1?1:-1,R=Math.round,sn=Math.sin;
+  Q.hx=side?(tw>0?1:0):R(sn(T*1.1)*1.2)+tw;Q.hy=sn(T*2.2)>.75?1:0;Q.jo=sn(T*1.3)>.1?1:0;Q.aL[1]=sn(T*1.1+1)>.7?-1:0;Q.aR[1]=sn(T*1.1+2.6)>.7?-1:0;
+  if(st==='walk'&&t-(g.mvT||-9)<.25){const c=(g.fr||0)*Math.PI/2,s=sn(c);/* a limping shuffle: lists onto the good leg, drags the other, the head lagging, the arms swinging dead */
+    if(side){Q.hx=s>.3?1:0;Q.hy=R(sn(2*c)*.8);Q.leg=[sn(c)>.5?-1:0,0,R(s*1.6),-R(s*1.6)];Q.aL=[R(-s*1.6),0];Q.tx=R(sn(2*c)*.6)}
+    else{Q.tx=R(s);Q.ty=Math.abs(s)<.35?1:0;Q.hx=R(sn(c-1.3)*1.6)+tw;Q.leg=[s>.7?-2:s>.25?-1:0,s<-.6?-1:0,0,0];Q.aL=[0,s>.4?-1:0];Q.aR=[0,s<-.4?-1:0]}}
+  else if(st==='wind'){/* rears up, arms high, jaw wide, shaking */Q.arms='up';Q.jo=2;Q.ty=-2;Q.hy=-1;Q.tx=shk()*(t*40&1);if(side){Q.lx=-2;Q.hx=-1;Q.ay=-5;Q.ax=-3}else{Q.ay=-1}}
+  else if(st==='lunge'){/* thrown at you, claws out */Q.arms='up';Q.jo=2;if(side){Q.lx=3;Q.hx=2;Q.ax=2;Q.leg=[0,-1,2,-1]}else{Q.ty=1;Q.hy=1;Q.ay=3;Q.ax=1;Q.leg=[-1,0,0,0]}}
+  else if(st==='hold'){/* clutching, worrying at you; the bite a sharp snap down */const b=t-(g.bk||-9);Q.arms='up';Q.jo=Math.floor(t*11)&1?2:1;Q.hx=side?1:Math.floor(t*7)&1?1:-1;
+    if(side){Q.lx=2;Q.ax=0;Q.ay=0}else{Q.ay=4;Q.ax=-1}
+    if(b<.3){Q.jo=b<.12?2:0;if(side){Q.hx=3;Q.hy=1}else{Q.hy=2;Q.hx=0;Q.ty=1}}}
+  else if(st==='rec'){/* torn off you: staggers, head hanging, wobbling to a stop */const w=Math.max(0,1-g.k/.9);Q.tx=R(sn(g.k*15)*w*1.6);Q.hy=1;Q.jo=1;Q.hx=side?-1:R(sn(g.k*9)*w*2);if(side)Q.lx=w>.5?-1:0;Q.aL=[R(sn(g.k*12)*w*2),0];Q.aR=[0,R(sn(g.k*12+2)*w)]}
+  else if(st==='rise'){const q=g.k/GH_RISE;Q.jo=2;if(q<.75){/* the claws break the water first */Q.arms='up';Q.ay=side?-6:-1;Q.ax=side?-2:0;Q.hx=side?0:1;Q.hy=1}else if(q<.9){Q.hx=side?0:-1;Q.hy=1}}
+  else if(st==='die'){/* reaching up, jaw wide, shuddering as it goes down */Q.arms='up';Q.jo=2;Q.hy=-1;Q.tx=shk();Q.ay=side?-6:-2;Q.ax=side?-3:-1;if(side){Q.lx=-2;Q.hx=-1}}
+  if(g.flash>0&&st!=='die'){/* stung by the flame: the head snaps back */Q.jo=2;if(side)Q.hx-=2;else Q.hy-=1}
+  return Q}
+function ghoulArt(vi,base,rx,ry,warm,ox=0){const k=vi+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+ox;let cv=GHOUL.c.get(k);if(cv)return cv;const G=GHOUL.v[vi],H=G.length,W2=G[0].length;cv=document.createElement('canvas');cv.width=W2;cv.height=H;const g=cv.getContext('2d'),at=(x,y)=>x<0||y<0||x>=W2||y>=H?'.':G[y][x];
   for(let y=0;y<H;y++)for(let x=0;x<W2;x++){const ch=G[y][x];if(ch==='.')continue;let c;
     if(ch==='K'){c='#000000';if(base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'/* the rim: the outline toward the light */}
-    else{const[m,st]=GHOUL.key[ch];let s=st+base;if(rx&&(x-GHOUL.cx)*rx<-3)s-=1;/* the side away from the light */c=s<0?'#000000':GHOUL.ramp[m][Math.min(3,s)]}
+    else{const[m,st]=GHOUL.key[ch];let s=st+base;if(rx&&(x+ox-GHOUL.cx)*rx<-3)s-=1;/* the side away from the light */c=s<0?'#000000':GHOUL.ramp[m][Math.min(3,s)]}
     g.fillStyle=c;g.fillRect(x,y,1,1)}
   GHOUL.c.set(k,cv);return cv}
 /* which view: toward us (0), away (1), side on (2, the grid faces right; mir for left) */
@@ -8669,14 +8692,27 @@ function drawGhoul(g){if(NESA&&!drawGhoul.k){drawGhoul.k=1;try{nesKeep(()=>drawG
     if(b!==L.base){const tw=tc>=(g.wl?g.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-g.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-g.y)):L.ry,warm:tw?1:L.warm}}}if(g.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:1}/* caught by the fire: lit from it, rimmed warm */;
   const cv=ghoulArt(vi,L.base,mir?-L.rx:L.rx,L.ry,L.warm),W2=cv.width;
   /* how far down in the water: rising out of it, sinking back when it dies */
-  const sink=g.st==='rise'?Math.round((1-Math.min(1,g.k/GH_RISE))*(H-3)):g.st==='die'?Math.round(Math.min(1,g.k/GH_DIE)*(H-3)):0;
-  const f4=g.st==='walk'||g.st==='lunge'?Math.floor(g.fr||0)&3:0,bite=g.st==='hold'&&t-(g.bk||-9)<.25,bob=g.st==='wind'?-1:g.st==='lunge'||bite?1:f4&1?-1:0,lean=g.st==='lunge'||bite?2:g.st==='wind'?-1:0,x0=px-GHOUL.cx*u,y0=fy-H*u+sink*u;
+  const sink=g.st==='rise'?Math.round((1-ghoulHeave(Math.min(1,g.k/GH_RISE)))*(H-3)):g.st==='die'?Math.round(Math.min(1,g.k/GH_DIE)*(H-3)):0;
+  const Q=ghoulPose(g,vi),x0=px-GHOUL.cx*u,y0=fy-H*u+sink*u,bl=(c,sx,sy,w,h,dx,dy)=>{if(w>0&&h>0)ctx.drawImage(c,sx,sy,w,h,x0+(sx+dx)*u,y0+(sy+dy)*u,w*u,h*u)},
+    part=(i,ox,oy,dk)=>{const c=ghoulArt(i,L.base-(dk||0),mir?-L.rx:L.rx,L.ry,L.warm,ox);ctx.drawImage(c,x0+ox*u,y0+oy*u,c.width*u,c.height*u)},hole=(c0,r0,w,h,dx,dy)=>{ctx.fillStyle='#000';ctx.fillRect(x0+(c0+dx)*u,y0+(r0+dy)*u,w*u,h*u)};
   ctx.save();ctx.imageSmoothingEnabled=false;if(wet||sink){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy-(wet?4:0)*u+1e4);ctx.clip()}/* cut at the waterline: his feet are under it, as the player's are */
   if(mir){ctx.translate(px*2,0);ctx.scale(-1,1)}
-  const seg=(r,c0,c1,dx,dy)=>{if(c1>c0)ctx.drawImage(cv,c0,r,c1-c0,1,x0+(c0+dx)*u,y0+(r+dy)*u,(c1-c0)*u,u)},mid=vi<2?12:W2;
-  for(let r=0;r<H;r++){if(r<23){const k=r<15?1:0;seg(r,0,W2,vi===2?lean*k:0,bob+(vi===0&&lean>0&&r<15?1:0))}
-    else if(vi<2){seg(r,0,mid,0,f4===1&&r<28?-1:0);seg(r,mid,W2,0,f4===3&&r<28?-1:0)}/* the feet shuffle, one then the other */
-    else seg(r,0,W2,0,0)}
+  const{tx,ty,lx,hx,hy,jo,arms,ax,ay,aL,aR,leg}=Q,up=arms!=='hang';
+  if(vi<2){/* toward us or away: legs, torso, the arms hanging at its sides (or raised), the head on its slack neck, the jaw dropping */
+    bl(cv,0,23,12,8,0,leg[0]);bl(cv,12,23,W2-12,8,0,leg[1]);
+    if(ty<0)bl(cv,5,20,14,3,tx,0);bl(cv,0,9,W2,3,tx+lx,ty);bl(cv,5,12,14,11,tx,ty);
+    if(!up){bl(cv,0,12,5,11,tx+aL[0],ty+aL[1]);bl(cv,19,12,W2-19,11,tx+aR[0],ty+aR[1])}
+    const HX=tx+lx+hx,HY=ty+hy,armsUp=()=>{if(up){part(3,-2-ax+tx,ay+ty,vi);part(4,W2-7+ax+tx,ay+ty,vi)}};
+    if(vi===1)armsUp();/* seen from behind his raised arms are beyond the head */
+    if(vi===0){bl(cv,5,0,13,12,HX,HY);bl(cv,5,12,4,3,HX,HY);bl(cv,16,12,2,3,HX,HY);if(jo)hole(10,12,5,jo,HX,HY);bl(cv,9,12,7,3,HX,HY+jo)}
+    else bl(cv,5,0,13,15,HX,HY);
+    if(vi===0)armsUp()}
+  else{/* side on (facing right): the far arm, legs striding, the stooped body, the head thrust out, the near arm */
+    if(up)part(5,4+ax+tx+lx,10+ay+ty,1);
+    bl(cv,0,23,8,8,leg[2],leg[0]);bl(cv,8,23,W2-8,8,leg[3],leg[1]);
+    if(ty<0)bl(cv,0,20,9,3,tx,0);bl(cv,0,0,10,15,tx+lx,ty);bl(cv,0,15,9,8,tx,ty);bl(cv,9,15,W2-9,3,tx,ty);if(!up)bl(cv,9,18,W2-9,5,tx+aL[0],ty+aL[1]);
+    const HX=tx+lx+hx,HY=ty+hy;bl(cv,10,0,W2-10,13,HX,HY);bl(cv,10,13,3,2,HX,HY);if(jo)hole(14,13,5,jo,HX,HY);bl(cv,13,13,7,2,HX,HY+jo);
+    if(up)part(5,5+ax+tx+lx,12+ay+ty,0)}
   ctx.restore();
   if(g.hp<g.max&&g.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,y0-u*2,Math.max(0,g.hp/g.max)])}
 function ghoulQueue(vis){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&vis(g.x,g.y)&&SEEN(g.x,g.y,g))draw.dq.push([depthRow(g.x,g.y),()=>drawGhoul(g),g.x,g.y])}/* in the depth pass at its own row */
@@ -8715,7 +8751,7 @@ function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;return}
     if((g.gr-=dt)<=0){g.gr=rnd(3,6);if(d<12)sfx('groan')}
     g.cd-=dt;
     if(d<.75&&d>0){/* never inside you: one that isn't holding you stands off */const p=.75-d,nx=g.x-(P.x-g.x)/d*p,ny=g.y-(P.y-g.y)/d*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}
-    if(g.st==='walk'){const[sx,sy]=steerH(g.x,g.y,P.x,P.y);g.fx=sx;g.fy=sy;if(d>.8){const s=GH_SLOW*dt,nx=g.x+sx*s,ny=g.y+sy*s;if(ghoulFree(nx,g.y))g.x=nx;if(ghoulFree(g.x,ny))g.y=ny;g.fr=(g.fr||0)+dt*2}/* its rings and the stirred scum come from the water's own pass (cryWaders) */
+    if(g.st==='walk'){const[sx,sy]=steerH(g.x,g.y,P.x,P.y);g.fx=sx;g.fy=sy;if(d>.8){const s=GH_SLOW*dt,nx=g.x+sx*s,ny=g.y+sy*s;if(ghoulFree(nx,g.y))g.x=nx;if(ghoulFree(g.x,ny))g.y=ny;g.fr=(g.fr||0)+dt*2;g.mvT=t}/* its rings and the stirred scum come from the water's own pass (cryWaders) */
       for(const o of ghouls)if(o!==g&&o.st!=='sunk'&&o.st!=='die'&&o.st!=='wait'){const dx=g.x-o.x,dy=g.y-o.y,dd=Math.hypot(dx,dy);if(dd<.85&&dd>0){const p=(.85-dd)*.5,nx=g.x+dx/dd*p,ny=g.y+dy/dd*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}}
       if(d<GH_REACH&&g.cd<=0&&!P.gheld&&sightClr(g.x,g.y,P.x,P.y)){g.st='wind';g.k=0;g.fx=P.x-g.x;g.fy=P.y-g.y}}
     else if(g.st==='wind'){g.fx=P.x-g.x;g.fy=P.y-g.y;if(g.k>=.28){g.st='lunge';g.k=0;sfx('gswipe');const l=Math.hypot(g.fx,g.fy)||1;g.lx=g.fx/l;g.ly=g.fy/l}}
@@ -8726,8 +8762,8 @@ function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;return}
   ghoulHeld(dt);ghouls=ghouls.filter(g=>!g.gone)}
 /* the studio's ghoul: pinned, turned toward the player, the chosen action looped */
 function ghoulStudio(g,dt){const S=STUDIO;if(S.pause)return;const a=S.anim||'idle';g.k+=dt;
-  if(a==='walk'){g.st='walk';g.fr=(g.fr||0)+dt*4}else if(a==='rise'){if(g.st!=='rise'||g.k>GH_RISE+.8){g.st='rise';g.k=0}}
-  else if(a==='grab'){if(g.k>1.4)g.k=0;g.st=g.k<.28?'wind':g.k<.7?'lunge':'rec'}else if(a==='bite'){if(g.k>1.1){g.k=0;g.bk=t}g.st='hold'}else{g.st='walk';g.fr=0}}
+  if(a==='walk'){g.st='walk';g.fr=(g.fr||0)+dt*2;g.mvT=t}else if(a==='rise'){if(g.st!=='rise'||g.k>GH_RISE+.8){g.st='rise';g.k=0}}
+  else if(a==='grab'){if(g.k>1.4)g.k=0;g.st=g.k<.28?'wind':g.k<.7?'lunge':'rec'}else if(a==='bite'){if(g.k>1.1){g.k=0;g.bk=t}g.st='hold'}else if(a==='die'){if(g.st!=='die'||g.k>GH_DIE+.8){g.st='die';g.k=0}}else{g.st='walk';g.fr=0}}
 // pixel-art flame tongues: layered teardrops with ragged, flickering edges, rasterized once per size/frame/lean
 // giant centipede sprites: chitin plates with hard black outlines, bone highlights, pink joint flesh, hooked legs
 const CTSPR=new Map();
@@ -9645,7 +9681,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   @media (max-width:700px){#studioUI{left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:40vh;font-size:11px;padding:6px 8px}#studioUI h3{margin:6px 0 2px}#studioUI label{margin:1px 0}#studioUI label>span{width:58px}#studioUI .row{margin:2px 0}#studioUI select,#studioUI button{padding:2px 5px}}`;document.head.appendChild(st);
   const ui=document.createElement('div');ui.id='studioUI';document.body.appendChild(ui);
   const opts=Object.entries(STUDIO_SUBJECTS).map(([k,v])=>[k,v[0]]);if(!STUDIO_SUBJECTS[S.subj])S.subj='player';
-  const animsFor=k=>k==='player'||k==='pigplayer'?[['idle','Idle'],['walk','Walk'],['fire','Fire'],['die','Dying (knees, pile)'],['cocoon','Wrapped (swarm death)']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:k==='worb'?[['idle','Idle']]:k==='ghoul'?[['idle','Idle'],['walk','Walk'],['rise','Rise from the water'],['grab','Lunge and grab'],['bite','Holding you, biting']]:k==='sconce'?[['lit','Lit'],['cold','Cold']]:k==='sarcophagus'?[['sealed','Sealed'],['shoved','Lid shoved aside'],['broken','Lid broken']]:k==='cart'?[['idle','Parked'],['push','Rolling'],['armor','Cart armor'],['alarm','Robbed (the bird)'],['bust','Wrecked']]:k==='pubjoryn'?[['idle','Idle (pipe)'],['guard','Guard'],['strike','Strike'],['mask1','Masking up'],['masked','Masked']]:k==='pubslump'?[['idle','Unmasked'],['masked','Masked']]:k==='publocal'?[['stand','Stand'],['walk','Walk'],['windup','Wind-up (tell)'],['strike','Strike'],['kneel','Kneel (disarmed)'],['dead','Dead']]:k==='pubdrinker'?[['a','First'],['b','Second']]:k in PROPK?[['idle','Still']]:[['walk','Walk'],['idle','Still']];
+  const animsFor=k=>k==='player'||k==='pigplayer'?[['idle','Idle'],['walk','Walk'],['fire','Fire'],['die','Dying (knees, pile)'],['cocoon','Wrapped (swarm death)']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:k==='worb'?[['idle','Idle']]:k==='ghoul'?[['idle','Idle'],['walk','Walk'],['rise','Rise from the water'],['grab','Lunge and grab'],['bite','Holding you, biting'],['die','Dying (sinks back)']]:k==='sconce'?[['lit','Lit'],['cold','Cold']]:k==='sarcophagus'?[['sealed','Sealed'],['shoved','Lid shoved aside'],['broken','Lid broken']]:k==='cart'?[['idle','Parked'],['push','Rolling'],['armor','Cart armor'],['alarm','Robbed (the bird)'],['bust','Wrecked']]:k==='pubjoryn'?[['idle','Idle (pipe)'],['guard','Guard'],['strike','Strike'],['mask1','Masking up'],['masked','Masked']]:k==='pubslump'?[['idle','Unmasked'],['masked','Masked']]:k==='publocal'?[['stand','Stand'],['walk','Walk'],['windup','Wind-up (tell)'],['strike','Strike'],['kneel','Kneel (disarmed)'],['dead','Dead']]:k==='pubdrinker'?[['a','First'],['b','Second']]:k in PROPK?[['idle','Still']]:[['walk','Walk'],['idle','Still']];
   const sel=(o,cur)=>o.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('');
   const rng=(id,lab,min,max,step,v)=>`<label><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><b class="val" id="${id}V"></b></label>`;
   const light=(n,L,lab)=>`<h3>${lab}</h3><label><span>On</span><input type="checkbox" id="${n}On"${L.on?' checked':''}><input type="color" id="${n}Col" value="${L.col}"></label>${rng(n+'Ang','Direction',0,359,1,L.ang)}${rng(n+'Dist','Distance',.5,8,.1,L.dist)}${rng(n+'R','Reach',1,14,.5,L.r)}${rng(n+'I','Strength',0,1,.05,L.i)}`;
