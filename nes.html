@@ -8252,7 +8252,7 @@ const WORB={v:[{g:'..KKKKKK................................|.KBbBBBbKK..........
 function worbArt(base,rx,ry,warm,vi=0){const k=vi+'|'+base+'|'+rx+'|'+ry+'|'+warm;let cv=WORB.c.get(k);if(cv)return cv;const V=WORB.v[vi],G=V.g,H=G.length,W2=G[0].length;cv=document.createElement('canvas');cv.width=W2;cv.height=H;const g=cv.getContext('2d'),at=(x,y)=>x<0||y<0||x>=W2||y>=H?'.':G[y][x];
   for(let y=0;y<H;y++)for(let x=0;x<W2;x++){const ch=G[y][x];if(ch==='.')continue;let c;
     if(WORB.fix[ch]){c=WORB.fix[ch];if(ch==='K'&&base>-9&&(rx||ry)&&y<H-3&&at(x+rx,y+ry)==='.'&&(at(x-rx,y-ry)!=='.'))c=warm?'#d06a50':'#806bb8'/* the rim: the outline toward the light (none along the pooled hem on the floor) */}
-    else{const[rp,st]=WORB.key[ch];let s=st+base;if((rx&&(x-V.cx)*rx<-3)||(ry<0&&y>H-9))s-=1;/* the side away from the light; his hem when it is behind him */c=s<0?'#000000':WORB.ramp[rp][Math.min(3,s)]}
+    else{const[rp,st]=WORB.key[ch];let s=st+base;if((rx&&(x-V.cx)*rx<-3)||(ry<0&&y>H-9&&vi!==1))s-=1;/* the side away from the light; his hem when it is behind him */if(vi===1&&base>-9)s=Math.max(0,s)/* from behind: a near-silhouette, everything in its darkest step but never cut to black (the dragging robe and the hair kept) */;c=s<0?'#000000':WORB.ramp[rp][Math.min(3,s)]}
     g.fillStyle=c;g.fillRect(x,y,1,1)}
   WORB.c.set(k,cv);return cv}
 /* how the lights round a spot fall on him: a base step (dark: black), the side the light comes from (for the rim), warm or cold */
