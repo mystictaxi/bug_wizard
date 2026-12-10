@@ -1,4 +1,4 @@
-function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{if(CRM)cryptLayout(L1);/* the crypt: a maze for this seed, written into the level (src/levels/crypt.js) */genL10();if(CRM)cryptWater()}finally{Math.random=mr}}
+function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{if(CRM)cryptLayout(L1);/* the crypt: a maze for this seed, written into the level (src/levels/crypt.js) */genL10();if(CRM){cryptDress();cryptWater()}}finally{Math.random=mr}}
 function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects,floor,out],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
     return{i,id,name,kind,g,role,wing,rot,rects,floor,out,x:x0,y:y0,w:x1-x0,h:y1-y0,H:GRADE[g]}});

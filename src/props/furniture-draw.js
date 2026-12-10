@@ -6,7 +6,7 @@ function furnG(){if(furnG.fn===draw.fn&&furnG.f===furn)return furnG.g;let h=0;fo
   if(feast)for(let k=0;k<N;k++)if(feast[k])h=(Math.imul(h,31)+k+feast[k]*131)|0;for(const q of hearths)h=(h*3+(q.lit?1:0))|0;furnG.fn=draw.fn;furnG.f=furn;return furnG.g=h}
 function furnRec(i,j,k,dt){const sc=ctx,st=t;FREC.ops=[];FREC.fillStyle='';ctx=FREC;FRIM='rim';t+=dt;try{drawFurnBase0(0,0,i,j,k)}finally{ctx=sc;t=st;FRIM=null}return FREC.ops}
 function drawFurnBase(x,y,i,j,k){if((chairMv.size&&chairMv.has(k))||(fburn&&fburn[k]>0))return drawFurnBase0(x,y,i,j,k);
-  const key=TS+'|'+dpr+'|'+furnG()+'|'+solid[k];let e=FSPR.get(k);
+  const key=TS+'|'+dpr+'|'+furnG()+'|'+solid[k]+(STUDIO?'|'+STUDIO.anim:'');let e=FSPR.get(k);
   if(!e||e.key!==key){e={key};FSPR.set(k,e);const A=furnRec(i,j,k,0),A2=furnRec(i,j,k,1.37);
     if(A.length!==A2.length||A.some((v,q)=>v!==A2[q]))e.anim=1;
     else{const S=1/dpr;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let q=0;q<A.length;q+=5){const a=A[q],b=A[q+1],w=A[q+2],h=A[q+3];if(!w||!h)continue;

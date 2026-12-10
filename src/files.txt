@@ -75,6 +75,7 @@ props/furniture/chair.js
 props/furniture/barrel.js
 props/furniture/crate.js
 props/furniture/bier.js
+props/furniture/sarcophagus.js
 props/furniture/sheeted_heap.js
 props/furniture/bread_oven.js
 props/furniture/cauldron.js
