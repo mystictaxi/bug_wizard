@@ -309,7 +309,7 @@ function frontier(){const P=E.P,W=E.W;if(st.fr&&E.t-st.frT<4&&!st.seen[Math.floo
   st.fr=best;st.frT=E.t;return best}
 function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.mode!=='explore'||st.exWhy!==why){st.exWhy=why;log(`exploring: ${why}`)}st.mode='explore';return goTo(fr[0],fr[1],.6)}
 const want0=v=>{window.BOTMODE=st.mode;return v};
-window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(!P.gheld&&st.wasHeld){st.wasHeld=0;log(`tore free (hp ${P.hp.toFixed(1)})`)}if(P.gheld){if(!st.wasHeld){st.wasHeld=1;log(`grabbed by a ghoul (hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.ghs=(st.ghs||0)+1;return st.ghs%6<3?[1,0]:[-1,0]}/* held by a ghoul: shake free */
+window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(!P.gheld&&st.wasHeld){st.wasHeld=0;log(`tore free (hp ${P.hp.toFixed(1)})`)}if(P.gheld){if(!st.wasHeld){st.wasHeld=1;log(`grabbed by a ghoul (hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}/* held by a ghoul: shake free */
   // woke wrapped in a cocoon room after a swarm death: wriggle out (waggle the stick)
   if(P.cocoon){if(st.mode!=='cocoon')log('woke in a cocoon: wriggling out');st.mode='cocoon';st.wg=(st.wg||0)+dt;return[Math.floor(st.wg*4)%2?1:-1,0]}
   if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}return forestWander(dt)}
@@ -324,11 +324,26 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   look();
   {const dg=dodge();if(dg)return want(dg)}
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
-  if(E.ev('CRM')){const fr=E.flameR(),G=(E.ev('ghouls')||[]).filter(g=>g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&!(g.hp<=0));let tg=null,td=1e9;
-    for(const g of G){const d=D(g.x,g.y,P.x,P.y);if(d<td&&d<9&&E.losClear(P.x,P.y,g.x,g.y)){td=d;tg=g}}
-    if(!tg)for(const b of bugs()){const d=D(b.x,b.y,P.x,P.y);if(d<td&&d<7&&E.losClear(P.x,P.y,b.x,b.y)){td=d;tg=b}}
-    if(tg){const gh=G.includes(tg);if(st.mode!=='crypt-fight')log(gh?'a ghoul: burning it':'bugs: burning them');st.mode='crypt-fight';
-      if(td<fr*.9){P.aim=Math.atan2(tg.y-P.y,tg.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want(td<(gh?2.2:1.2)?steer(P.x-tg.x,P.y-tg.y):[0,0])}return want(goTo(tg.x,tg.y,fr*.6))}
+  if(E.ev('CRM')){const fr=E.flameR(),G=(E.ev('ghouls')||[]).filter(g=>g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&!(g.hp<=0)),now=E.t;
+    /* a ghoul's lunge reaches further than the flame at first, so: keep out of its reach while it can lunge, sidestep the lunge it
+       winds up, and walk in to burn it while it recovers (about 2.5 s after a lunge). One target held until it dies or another is much
+       nearer, and every switch (in, out, dodge) held a moment, so it never flips about from frame to frame */
+    const aimAt=(x,y)=>{const a=Math.atan2(y-P.y,x-P.x);let d=a-(st.cAim??a);d=Math.atan2(Math.sin(d),Math.cos(d));st.cAim=(st.cAim??a)+Math.max(-.35,Math.min(.35,d));P.aim=st.cAim;window.BOTAIM=P.aim};
+    const thr=G.find(g=>(g.st==='wind'||g.st==='lunge')&&D(g.x,g.y,P.x,P.y)<3.4);
+    if(thr&&!(st.dodgeT>now)){const lx=thr.st==='lunge'?thr.lx:P.x-thr.x,ly=thr.st==='lunge'?thr.ly:P.y-thr.y,l=Math.hypot(lx,ly)||1,sd=((P.x-thr.x)*-ly/l+(P.y-thr.y)*lx/l)>=0?1:-1;st.dodge=[-ly/l*sd*.8+(P.x-thr.x)/l*.6,lx/l*sd*.8+(P.y-thr.y)/l*.6];st.dodgeT=now+.55}
+    if(st.dodgeT>now){st.mode='crypt-dodge';const tg=st.ctg;if(tg&&D(tg.x,tg.y,P.x,P.y)<fr){aimAt(tg.x,tg.y);E.setBurn(true)}return want(steer(st.dodge[0],st.dodge[1]))}
+    let tg=st.ctg&&G.includes(st.ctg)&&D(st.ctg.x,st.ctg.y,P.x,P.y)<11&&E.losClear(P.x,P.y,st.ctg.x,st.ctg.y)?st.ctg:null,td=tg?D(tg.x,tg.y,P.x,P.y):1e9;
+    for(const g of G){const d=D(g.x,g.y,P.x,P.y);if(d<Math.min(9,td*.6)&&E.losClear(P.x,P.y,g.x,g.y)){td=d;tg=g}}
+    if(tg!==st.ctg){st.ctg=tg;st.band=null}
+    if(tg){if(!st.mode.startsWith('crypt-'))log('a ghoul: burning it');
+      const open=tg.st==='rec'||tg.st==='rise'||(tg.st==='walk'&&tg.cd>.5)/* it can't lunge for a while: go in */;
+      if(td<fr*.95){aimAt(tg.x,tg.y);E.setBurn(true)}
+      if(open){st.mode='crypt-press';st.band=null;return want(td>1.3?goTo(tg.x,tg.y,1.1):[0,0])}
+      // it can lunge: stand turned to it and let it come, so it winds up its lunge (then the dodge above); step back only if it is right on you, in if it hangs back
+      st.mode='crypt-hold';if(td<1.7)st.band='out';else if(st.band==='out'&&td>2.4)st.band=null;else if(td>3.8)st.band='in';else if(st.band==='in'&&td<2.8)st.band=null;
+      if(st.band==='out')return want(steer(P.x-tg.x,P.y-tg.y));if(st.band==='in')return want(goTo(tg.x,tg.y,2.6));aimAt(tg.x,tg.y);return want([0,0])}
+    st.ctg=null;{let bt=null,bd=1e9;for(const b of bugs()){const d=D(b.x,b.y,P.x,P.y);if(d<bd&&d<7&&E.losClear(P.x,P.y,b.x,b.y)){bd=d;bt=b}}
+      if(bt){if(st.mode!=='crypt-bugs')log('bugs: burning them');st.mode='crypt-bugs';if(bd<fr*.9){aimAt(bt.x,bt.y);E.setBurn(true);return want(bd<1.2?steer(P.x-bt.x,P.y-bt.y):[0,0])}return want(goTo(bt.x,bt.y,fr*.6))}}
     const v=exploreStep('wading the crypt');if(v)return want(v);if(st.seen){st.seen.fill(0);st.fr=null;log('seen it all: round again')}st.mode='idle';return want([0,0])}
   // ---- boss test: wake it with a sac, wait at a chandelier's bracket, drop it on the body, finish the bare flesh, burn sacs when the millipedes turn
   // in Level 1 this takes over once the four wings are clear and the hall doors have opened
