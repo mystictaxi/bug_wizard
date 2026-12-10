@@ -545,7 +545,7 @@ function drawLowDoor(d,e){// a doorway in a low wall: just the posts either side
 //  litter: fallen leaves drifted over black earth, each a 3-5 px blade at its own slant, darker underneath, a few curled and pale-edged
 //  mud: wet black earth, rutted, with flat puddles that hold a sliver of moonlight along their far (north) rim
 //  water: the tile is mud; the pool is drawn over it, round and dark, by gDrawPools (src/outdoors/pools.js)
-function wildTex(kind,D,S,rn){if(kind==='water')kind='mud';const LDN={litter1:.55,litter2:.3,litter3:.12}[kind]||1;if(LDN<1)kind='litter';/* under a pool: mud; the water itself is drawn over it as one round pool (gDrawPools) */const px=(x,y,c)=>{x=((x%S)+S)%S;y=((y%S)+S)%S;const q=(x+y*S)*4;D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255};
+function wildTex(kind,D,S,rn){if(kind==='water')kind='mud';const LDN={litter:.55,litter1:.32,litter2:.17,litter3:.07}[kind]||1;/* thinner near the trunks too (owner, Dec 10) */if(LDN<1&&kind.startsWith('litter'))kind='litter';/* under a pool: mud; the water itself is drawn over it as one round pool (gDrawPools) */const px=(x,y,c)=>{x=((x%S)+S)%S;y=((y%S)+S)%S;const q=(x+y*S)*4;D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255};
   const fill=c=>{for(let y=0;y<S;y++)for(let x=0;x<S;x++)px(x,y,c)};
   if(kind==='litter'){fill([2,2,4]);for(let y=0;y<S;y+=2)for(let x=0;x<S;x+=2)if(rn()<.08)px(x+(rn()*2|0),y,[14,8,22]);/* crumbs of earth */
     const LV=[[50,20,82],[70,30,108],[38,16,62],[100,46,140]];for(let q=0;q<150;q++){const x=rn()*S,y=rn()*S,a=rn()*Math.PI,L=3+rn()*2.5,ca=Math.cos(a),sa=Math.sin(a)*.6/* lying flat: foreshortened */,c=LV[rn()<.12?3:rn()<.3?2:rn()<.55?1:0];if(LDN<1&&((Math.imul(q+1,2654435761)>>>0)/4294967296)>LDN)continue;
