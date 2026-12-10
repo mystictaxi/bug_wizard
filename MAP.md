@@ -110,7 +110,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 17 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1, apIn, cellRect |
-| `levels/crypt.js` | 41 | L1CR, CRY_G, cryptLayout, cryptWater, wetD |
+| `levels/crypt.js` | 48 | L1CR, CRY_G, cryptLayout, cryptWater, wetD |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 136 | wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
 | `props/sconces-decor-art.js` | 31 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
@@ -226,7 +226,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/garden-draw.js` | 136 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, NLEAF, gDrawLeavesN, BAY4, gDrawSkel, drawGardenRow, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, SPECK_R, gardenOcc, gardenDrips |
 | `outdoors/forest-canopy.js` | 47 | FCAN_PAD, fCanopyBake, fCanopy |
 | `outdoors/pools.js` | 96 | gPoolsInit, algB, gPondD, gPoolBake, gDrawPools |
-| `render/crypt-water.js` | 56 | CRY_CH, cryChunk, cryAlgB, cryptWaterDraw |
+| `render/crypt-water.js` | 60 | CRY_CH, cryChunk, cryAlgB, cryptWaterDraw |
 | `creatures/bugs/water_strider.js` | 54 | striders, stridDodge, stridHurt |
 | `world/ledges.js` | 162 | LDG, LDG_PUSH, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgPlayer, ldgMite, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |

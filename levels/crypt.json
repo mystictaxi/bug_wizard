@@ -1,21 +1,55 @@
 {
   "_notes": [
     "the flooded crypt test (#crypt): narrow stone passages under the castle, the floor flooded throughout",
-    "role crypt: the builder carves this region into a maze of passages (2-3 tiles wide) with a few small burial chambers, new for each seed (cryptLayout, src/levels/crypt.js)",
+    "role crypt: the builder carves this region into a maze of passages (4-5 tiles wide (owner, Dec 10: at least 4)) with a few small burial chambers, new for each seed (cryptLayout, src/levels/crypt.js)",
     "the water is ankle deep almost everywhere; a few knee-deep sinks (where the dead will rise, later); some passages are scummed over with algae from wall to wall, the rest only along their edges",
     "start is moved to the maze's first cell by the builder"
   ],
-  "W": 76,
-  "H": 66,
-  "start": [8.5, 8.5],
-  "supply": [8.5, 8.5],
+  "W": 94,
+  "H": 82,
+  "start": [
+    8.5,
+    8.5
+  ],
+  "supply": [
+    8.5,
+    8.5
+  ],
   "regions": [
-    {"id": "crypt", "name": "Flooded crypt", "kind": "hall", "grade": "chamber", "role": "crypt", "wing": "crypt", "rot": 0, "floor": "flag", "rects": [[4, 4, 68, 58]]}
+    {
+      "id": "crypt",
+      "name": "Flooded crypt",
+      "kind": "hall",
+      "grade": "chamber",
+      "role": "crypt",
+      "wing": "crypt",
+      "rot": 0,
+      "floor": "flag",
+      "rects": [
+        [
+          4,
+          4,
+          86,
+          74
+        ]
+      ]
+    }
   ],
   "ground": [],
   "doors": [],
   "stairs": [],
   "drop": [],
   "piles": [],
-  "grand": {"plat": [], "ledge": [], "up": [], "side": [], "front": [], "mass": [], "banister": [], "wells": [], "drop": 0, "foot": 0}
+  "grand": {
+    "plat": [],
+    "ledge": [],
+    "up": [],
+    "side": [],
+    "front": [],
+    "mass": [],
+    "banister": [],
+    "wells": [],
+    "drop": 0,
+    "foot": 0
+  }
 }

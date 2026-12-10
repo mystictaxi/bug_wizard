@@ -1069,16 +1069,16 @@ const apIn=(x,y)=>!APM||!L1.bar||(x>L1.bar.x0+.5&&x<L1.bar.x1-.5&&y<L1.bar.y1-.5
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};
 window.__CH=()=>chands;window.__CY={go:(x,y)=>{P.x=x;P.y=y;camX=x;camY=y},P:()=>P,gard:()=>gard,cols:()=>L1C,wind:()=>WIND,set:(k,v)=>{window[k]=v},bugs:()=>({beetles,mites,cents}),dbg:()=>({occA:draw.occA,occW:draw.occW,pi:Math.floor(P.x),pj:Math.floor(P.y),sol:[...Array(10)].map((_,d)=>[-1,0,1].map(o=>solid[Math.floor(P.x)+o+(Math.floor(P.y)+d)*W]).join(','))})};window.__L1=()=>({map:L1.map,notes:L1.notes,decor,cols:L1C,rooms:L1R,blockers,sporeWells,doors,on:L1M,lvl,stair,railGap});
-// THE FLOODED CRYPT (#crypt, title button "Crypt"): narrow stone passages under the castle, the floor flooded throughout.
+// THE FLOODED CRYPT (#crypt, title button "Crypt"): narrow stone passages (4 to 5 tiles wide) under the castle, the floor flooded throughout.
 // levels/crypt.json gives the area and the look; cryptLayout carves it into a maze for this seed and writes the result back as an ordinary
 // level (regions, start), so the builder (genL1) and the editor see what any other level file holds. Each region carries:
 //   algae  'full' (scummed over from wall to wall) or 'edge' (a fringe along the walls)
 // and the level a list of knee-deep sinks, deep: [[x,y,w,h],...] (where the dead will rise, later). Everywhere else is ankle deep.
 // CRY (built after the level, cryptWater): per tile d (0 dry, 1 ankle, 2 knee) and alg (0 none, 1 edge, 2 full); drawn by cryptWaterDraw.
-const L1CR=levelIn({"W":76,"H":66,"start":[8.5,8.5],"supply":[8.5,8.5],"regions":[{"id":"crypt","name":"Flooded crypt","kind":"hall","grade":"chamber","role":"crypt","wing":"crypt","rot":0,"floor":"flag","rects":[[4,4,68,58]]}],"ground":[],"doors":[],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}});let CRM=false,CRY=null;
+const L1CR=levelIn({"W":94,"H":82,"start":[8.5,8.5],"supply":[8.5,8.5],"regions":[{"id":"crypt","name":"Flooded crypt","kind":"hall","grade":"chamber","role":"crypt","wing":"crypt","rot":0,"floor":"flag","rects":[[4,4,86,74]]}],"ground":[],"doors":[],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}});let CRM=false,CRY=null;
 // the maze: square junctions (cw tiles) on a grid px apart across and py apart down; the walls between are thick enough that a wall's
 // face (4.4 tiles tall in the 3/4 view) stands over its own solid rock, never over the passage beyond it
-const CRY_G={px:7,py:8,cw:3};
+const CRY_G={px:9,py:10,cw:5};/* passages at least 4 tiles wide (owner, Dec 10) */
 function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.rects[0],rn=seedRng(((mapSeed||7)*7919+13)|0),ri=n=>Math.floor(rn()*n);
   const{px,py,cw}=CRY_G,nx=Math.floor((aw-cw)/px)+1,ny=Math.floor((ah-cw)/py)+1,NC=nx*ny,cx=i=>ax+i*px,cy=j=>ay+j*py;
   // a spanning maze (depth first), then loops: most dead ends joined on, and a few extra links, so it is a warren rather than a tree
@@ -1091,25 +1091,32 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   const tomb=new Int16Array(NC).fill(-1),tombs=[];for(let tr=0;tr<200&&tombs.length<4;tr++){const i=ri(nx-1),j=ri(ny-1),cs=[i+j*nx,i+1+j*nx,i+(j+1)*nx,i+1+(j+1)*nx];
     if(cs.some(c=>tomb[c]>=0||c===0||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=tombs.length;for(const c of cs)tomb[c]=t;tombs.push({i,j});
     link.add(key(cs[0],cs[1]));link.add(key(cs[2],cs[3]));link.add(key(cs[0],cs[2]));link.add(key(cs[1],cs[3]))}
-  // regions: the burial chambers, each junction, each passage between two junctions (2 or 3 tiles wide)
+  // regions: the burial chambers, each junction, each passage between two junctions (4 or 5 tiles wide)
   const R=[],alg=()=>rn()<.38?'full':'edge',base={grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'};
   tombs.forEach((T,t)=>R.push(Object.assign({id:'tomb'+(t+1),name:'Burial chamber',kind:'room',rects:[[cx(T.i),cy(T.j),px+cw,py+cw]],algae:'edge'},base)));
   const cAlg=new Array(NC).fill(null);
-  for(const s of link){const[a,b]=s.split(',').map(Number);if(tomb[a]>=0&&tomb[a]===tomb[b])continue;const ia=a%nx,ja=(a/nx)|0,hz=b===a+1,w=2+ri(2),off=ri(cw-w+1),ag=alg();
+  for(const s of link){const[a,b]=s.split(',').map(Number);if(tomb[a]>=0&&tomb[a]===tomb[b])continue;const ia=a%nx,ja=(a/nx)|0,hz=b===a+1,w=4+ri(2),off=ri(cw-w+1),ag=alg();
     const r=hz?[cx(ia)+cw,cy(ja)+off,px-cw,w]:[cx(ia)+off,cy(ja)+cw,w,py-cw];R.push(Object.assign({id:'p'+ia+'_'+ja+(hz?'e':'s'),name:'Passage',kind:'hall',rects:[r],algae:ag},base));
     for(const c of[a,b])if(ag==='full'&&rn()<.7)cAlg[c]='full'}
   for(let c=0;c<NC;c++){if(tomb[c]>=0)continue;const i=c%nx,j=(c/nx)|0;R.push(Object.assign({id:'c'+i+'_'+j,name:'Passage',kind:'hall',rects:[[cx(i),cy(j),cw,cw]],algae:cAlg[c]||'edge'},base))}
   // knee-deep sinks: in the dead ends and the middle of some chambers, never near the start
   const deep=[],far=c=>(c%nx)+((c/nx)|0)>3;for(let c=0;c<NC;c++)if(tomb[c]<0&&deg(c)===1&&far(c)&&rn()<.7)deep.push([cx(c%nx),cy((c/nx)|0),cw,cw]);
-  tombs.forEach(T=>{if(rn()<.75)deep.push([cx(T.i)+3,cy(T.j)+4,4,3])});
+  tombs.forEach(T=>{if(rn()<.75)deep.push([cx(T.i)+5,cy(T.j)+5,4,4])});
   J.regions=R;J.deep=deep;J.start=[cx(0)+1.5,cy(0)+1.5];J.supply=J.start.slice();levelIn(J);return J}
 // the water, per tile, from the regions just built (L1R follows J.regions' order)
 function cryptWater(){const d=new Uint8Array(N),alg=new Uint8Array(N);
   L1R.forEach((r,i)=>{const a=(L1.regions[i]||{}).algae==='full'?2:1;for(const[x,y,w,h]of r.rects)for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(solid[k]===1||solid[k]===12)continue;d[k]=1;alg[k]=a}});
   for(const[x,y,w,h]of L1.deep||[])for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(d[k])d[k]=2}
-  CRY={d,alg,ch:null}}
-// how deep the water is at tile k, 0 (dry) to 1 (as deep as the forest's ponds; the crypt's knee-deep sinks): wading, splashing, footsteps
-function wetD(k){if(gard&&gard.wet)return gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1:CRY.d[k]?.5:0;return 0}
+  // the walls, as the castle keeps them in its 3/4 view: only a passage's north wall stands its full height (its face over the rock behind it);
+  // every other wall (south walls, the sides of the north-south passages, the rock between) stays low, so it never hides you or the way on
+  for(let k=W;k<N-W;k++)if(solid[k]===1&&wallH[k]<50){const s=solid[k+W];if(!(s===0||s===11))wallH[k]=.6}
+  // how scummed each tile is, eased over the tiles round it (5x5, water only), so a scummed passage fades into a fringed one over a few tiles
+  const fu=new Float32Array(N);for(let k=0;k<N;k++){if(!d[k])continue;const x=k%W,y=(k/W)|0;let f=0,n=0;for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const xx=x+c,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=xx+yy*W;if(!d[j])continue;n++;if(alg[j]===2)f++}fu[k]=n?f/n:0}
+  CRY={d,alg,fu,ch:null,dr:[]};
+  // drips (as the castle's, l1-build): many more here, the vault weeping everywhere; every one lands in the water (a ring and a little crown)
+  for(const s of dripSpots)s.wet=1;{let n=0;for(let k=0;k<N;k++)if(d[k])n++;const want=Math.round(n/10);for(let q=0,tr=0;q<want&&tr<want*20;tr++){const k=Math.floor(Math.random()*N);if(!d[k]||solid[k])continue;dripSpots.push({x:k%W+.2+Math.random()*.6,y:((k/W)|0)+.2+Math.random()*.6,t:Math.random()*8,per:rnd(3,9),wet:1,z:rnd(3.4,4.2)});q++}}}
+// how deep the water is at tile k: 0 dry, 1 over the boots (the forest's ponds, the crypt's ankle-deep floor), 1.6 to the knee (the crypt's sinks)
+function wetD(k){if(gard&&gard.wet)return gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1.6:CRY.d[k]?1:0;return 0}
 // ---------- columns & floor supports: the room-aware planner every builder uses (Level 1 now, the general builder later) ----------
 // rooms: [{i,id,kind:'room'|'hall',g:grade,wing,rects,H}], room: Int16Array tile->room index, keep: [[x,y]] spots to leave clear (start, supply).
 // Needs solid/wallH/lvl/stair/doors/hearths built and the fixed furniture placed. Fills L1C/colAt and marks the tiles solid 7.
@@ -3040,7 +3047,7 @@ function updFurn(dt){for(let q=igniteQ.length-1;q>=0;q--){const e=igniteQ[q];if(
     if(fburn[k]<=0){burning.splice(q,1);fburn[k]=0;solid[k]=0;furn[k]=0;fieldDirty=true;if(coverOf[k]>=0){const cv=covers[coverOf[k]];coverOf[k]=-1;if(--cv.left<=0)revealCover(cv)}fire[k]=.5;fireKind[k]=0;bones.push({x:x+.5,y:y+.5,p:'ash',fx:1,t});burst(x+.5,y+.5,10,'#2a2230',3)}}
   // the keep is damp: drops fall from the vaults, plink, and spread
   for(const d of dripSpots){const dd=Math.hypot(d.x-P.x,d.y-P.y);if(dd>15)continue;d.t-=dt;if(d.t<=0){d.t=d.garg?(Math.random()<.25?rnd(.25,.6):d.per*rnd(.4,1.8)):d.per*rnd(.7,1.35);fallers.push({x:d.x+(d.garg?rnd(-.04,.04):0),y:d.y,z:d.z||3.6,vz:0,wet:d.wet,garg:d.garg})}/* a gargoyle's: irregular, now and then two close together */}
-  for(const f of fallers){f.vz-=22*dt;f.z+=f.vz*dt;if(f.z<=0){f.dead=1;const dd=Math.hypot(f.x-P.x,f.y-P.y);if(t-(dripSnd.last||-9)>1.4&&dd<10){dripSnd.last=t;dripSnd(Math.pow(Math.max(0,1-dd/10),1.5)*.03,f.wet)};if(f.wet&&ripples)ripples.push({x:f.x,y:f.y,t:0,d:.9});else splashes.push({x:f.x,y:f.y,t:0})}}fallers=fallers.filter(f=>!f.dead);
+  for(const f of fallers){f.vz-=22*dt;f.z+=f.vz*dt;if(f.z<=0){f.dead=1;const dd=Math.hypot(f.x-P.x,f.y-P.y);if(t-(dripSnd.last||-9)>(CRY?.45:1.4)&&dd<10){dripSnd.last=t;/* the crypt drips all round you */dripSnd(Math.pow(Math.max(0,1-dd/10),1.5)*.03,f.wet)};if(CRY&&f.wet){CRY.dr.push({x:f.x,y:f.y,b:t});splashes.push({x:f.x,y:f.y,t:0})}else if(f.wet&&ripples)ripples.push({x:f.x,y:f.y,t:0,d:.9});else splashes.push({x:f.x,y:f.y,t:0})}}fallers=fallers.filter(f=>!f.dead);
   for(const sp of splashes)sp.t+=dt;splashes=splashes.filter(sp=>sp.t<.5);
   // wading leaves ripples; fountains spray
   if(water&&P){const wi=fidx(P.x,P.y),mv=Math.hypot(P.x-(updFurn.px??P.x),P.y-(updFurn.py??P.y))/Math.max(dt,1e-4);updFurn.px=P.x;updFurn.py=P.y;updFurn.rt=(updFurn.rt||0)-dt;
@@ -5192,8 +5199,8 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
   if(wallMain)ctx=wallMain;endWallLayer();if(!STB())drawBalcView();depthSpill();
   const drawPlayerLit=()=>{if(P.cocoon||(PUBM&&PUB&&PUB.hideP))return;/* the pub: seated or slumped, he is drawn by the scene *//* wrapped: drawn with the other cocoons */if(!draw.pa){draw.pa=document.createElement('canvas');draw.pb=document.createElement('canvas');draw.pax=draw.pa.getContext('2d');draw.pbx=draw.pb.getContext('2d')}const pa=draw.pa,pb=draw.pb,a=draw.pax,b=draw.pbx,wc=Math.ceil(TS*3.4*dpr)/dpr,hc=Math.ceil(TS*(OLDMAN||NESA?4.6:3.4)*dpr)/dpr,w=Math.round(wc*dpr),h=Math.round(hc*dpr);/* whole pixels, so the layer is never squeezed when it is drawn back */if(pa.width!==w||pa.height!==h){pa.width=pb.width=w;pa.height=pb.height=h}
     const ua=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),ox=NESA?gx0+Math.round((X(P.x)-wc/2-gx0)/ua)*ua:X(P.x)-wc/2,oy=NESA?gy0+Math.round((Y(P.y)-hc*(OLDMAN||NESA?.74:.62)-gy0)/ua)*ua:Y(P.y)-hc*(OLDMAN||NESA?.74:.62);/* nes: his layer sits on the world's art-pixel grid too */a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);const sv=ctx;ctx=a;P._tk=null;drawPlayerK();ctx=sv;a.setTransform(1,0,0,1,0,0);
-let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of water round his feet, eased, so he sinks gradually as he walks in and rises as he walks out (owner, Dec 9) */let n=0,c=0;for(let b2=-1;b2<=1;b2++)for(let a2=-1;a2<=1;a2++){const k2=Math.floor(P.x+a2*.7)+Math.floor(P.y+.2+b2*.6)*W;n++;c+=wetD(k2)}/* ankle deep counts half (the crypt) */const tg=c/n;if(draw.wdF!==draw.fn){draw.wdF=draw.fn;P.wd=(P.wd??tg)+(tg-(P.wd??tg))*Math.min(1,.12)}wd=P.wd||0}else P.wd=0
-    const wade=wd>.08;if(wade){/* wading: his boots, shins and the cloak's hem go under the water, cut off at a level waterline, deeper the further in he is (owner, Dec 9) */const wl=Math.round((Y(P.y)+ua*(6-4.5*Math.min(1,wd*1.15))-oy)*dpr);if(NESA&&!HERO)draw.pwl=wl/* nes: cut after his sprite pass instead, so the cut edge gets no outline or torch rim (owner, Dec 9) */;else a.clearRect(0,wl,w,h-wl)/* cut before his lights and rims are made from this layer, so none of them shows under the water either */}
+let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of water round his feet, eased, so he sinks gradually as he walks in and rises as he walks out (owner, Dec 9) */let n=0,c=0;for(let b2=-1;b2<=1;b2++)for(let a2=-1;a2<=1;a2++){const k2=Math.floor(P.x+a2*.7)+Math.floor(P.y+.2+b2*.6)*W;n++;c+=wetD(k2)}/* knee deep counts more (the crypt's sinks) */const tg=c/n;if(draw.wdF!==draw.fn){draw.wdF=draw.fn;P.wd=(P.wd??tg)+(tg-(P.wd??tg))*Math.min(1,.12)}wd=P.wd||0}else P.wd=0
+    const wade=wd>.08;if(wade){/* wading: his boots, shins and the cloak's hem go under the water, cut off at a level waterline, deeper the further in he is (owner, Dec 9) */const wl=Math.round((Y(P.y)+ua*(6-4.5*Math.min(1,wd*1.15)-4.5*Math.max(0,wd-1))/* past 1 (knee deep) the line climbs on up his shins */-oy)*dpr);if(NESA&&!HERO)draw.pwl=wl/* nes: cut after his sprite pass instead, so the cut edge gets no outline or torch rim (owner, Dec 9) */;else a.clearRect(0,wl,w,h-wl)/* cut before his lights and rims are made from this layer, so none of them shows under the water either */}
 
     const ca=Math.cos(P._hold??P.aim),sa=Math.sin(P._hold??P.aim),dx=Math.abs(ca)>.2?Math.sign(ca):0,dy=sa<-.6?-1:0;/* the torch rim only on the edge toward the flame, never down his legs */b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);b.drawImage(pa,0,0);b.globalCompositeOperation='destination-out';b.drawImage(pa,-dx,-dy);b.globalCompositeOperation='source-in';{const fl=.8+Math.random()*.2,u0=Math.max(1,Math.round(TS/16)),pp=P._pilot,gx=pp?(pp[0]-ox)*dpr:w/2,gy=pp?(pp[1]-oy)*dpr:h/2,g=b.createRadialGradient(gx,gy,0,gx,gy,u0*13*dpr),gc=170+Math.random()*30|0;g.addColorStop(0,`rgba(255,${gc},90,${(.55*fl).toFixed(3)})`);g.addColorStop(.6,`rgba(255,${gc},90,${(.18*fl).toFixed(3)})`);g.addColorStop(1,'rgba(255,170,90,0)');b.fillStyle=pp?g:'rgba(0,0,0,0)';b.fillRect(0,0,w,h)}
     // the room's lights on him, the way walls and props take them (his own torch is added below): how dark he is, a lit side and a dark side, a backlit silhouette, a rim in that light's colour
@@ -5356,7 +5363,7 @@ function wallLight(x,y,z){if(UNLIT)return[1,0];// light on a wall face: (x,y) th
 function shadeWall(xa,xb,wy,sx0,sx1,top,ybot,yb){if(UNLIT)return;// darken + warm a wall face (and its cap) in strips up from the foot yb; xa..xb world x, wy world y of the foot
   // Same strips and 3-stop gradients as shadeWallG, but rasterized here in JS (pixel coverage x gradient, composited like the fillRects were) into a small buffer drawn with one drawImage per face: thousands of createLinearGradient calls a frame were the main cost of draw()
   const T=ctx.getTransform();if(T.b||T.c||T.a<=0||T.d<=0)return shadeWallG(xa,xb,wy,sx0,sx1,top,ybot,yb);
-  yb=yb||ybot;const xm=(xa+xb)/2,e2=Math.min(.3,(xb-xa)*.25),vL=faceSeen(xa+e2,wy),vM=faceSeen(xm,wy),vR=faceSeen(xb-e2,wy),hid=!vL||!vM||!vR,warm=vL&&vM&&vR;
+  yb=yb||ybot;const xm=(xa+xb)/2,e2=Math.min(.3,(xb-xa)*.25),vL=faceSeen(xa+e2,wy),vM=faceSeen(xm,wy),vR=faceSeen(xb-e2,wy),hid=!vL||!vM||!vR,warm=vL&&vM&&vR&&!CRM/* the crypt: no warm cast on the walls (owner, Dec 10) */;
   const X0=sx0*T.a+T.e,X1=sx1*T.a+T.e,CVW=ctx.canvas.width,CVH=ctx.canvas.height,ST=[];let anyW=false;
   /* each face keeps its own buffer; half the faces are re-lit each frame (alternating) and the other half reuse last frame's light, moved with the face: the light on walls updates 30 times a second, at half the cost (Dec 5) */
   const FC=shadeWall.fc||(shadeWall.fc=new Map()),fk=xa+','+xb+','+wy+','+Math.round((ybot-top)/TS*16)+','+Math.round((yb-ybot)/TS*16),rcx0=Math.max(0,Math.floor(X0)),rcx1=Math.min(CVW,Math.ceil(X1)),rcy0=Math.max(0,Math.floor(top*T.d+T.f)),rcy1=Math.min(CVH,Math.ceil(ybot*T.d+T.f)),rw=rcx1-rcx0,rh=rcy1-rcy0;
@@ -5386,7 +5393,7 @@ function shadeWall(xa,xb,wy,sx0,sx1,top,ybot,yb){if(UNLIT)return;// darken + war
 function shadeWallG(xa,xb,wy,sx0,sx1,top,ybot,yb){if(UNLIT)return;// darken + warm a wall face (and its cap) in strips up from the foot yb; xa..xb world x, wy world y of the foot
   yb=yb||ybot;const xm=(xa+xb)/2,e2=Math.min(.3,(xb-xa)*.25),vL=faceSeen(xa+e2,wy),vM=faceSeen(xm,wy),vR=faceSeen(xb-e2,wy),hid=!vL||!vM||!vR;for(let y1=ybot;y1>top+.01;){const y0=Math.max(top,y1-TS/2),z=Math.max(0,(yb-(y0+y1)/2)/TS),L=wallLight(xa,wy,z),M=wallLight(xm,wy,z),Rr=wallLight(xb,wy,z);
     const g=ctx.createLinearGradient(sx0,0,sx1,0);g.addColorStop(0,`rgba(0,1,6,${((1-L[0])*DK88).toFixed(3)})`);g.addColorStop(.5,`rgba(0,1,6,${((1-M[0])*DK88).toFixed(3)})`);g.addColorStop(1,`rgba(0,1,6,${((1-Rr[0])*DK88).toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(sx0,y0,sx1-sx0,y1-y0);
-    if(vL&&vM&&vR&&(L[1]>.01||M[1]>.01||Rr[1]>.01)){ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(sx0,0,sx1,0),a=v=>Math.min(.42,v).toFixed(3);g2.addColorStop(0,`rgba(255,150,70,${a(L[1])})`);g2.addColorStop(.5,`rgba(255,150,70,${a(M[1])})`);g2.addColorStop(1,`rgba(255,150,70,${a(Rr[1])})`);ctx.fillStyle=g2;ctx.fillRect(sx0,y0,sx1-sx0,y1-y0);ctx.restore()}
+    if(!CRM&&vL&&vM&&vR&&(L[1]>.01||M[1]>.01||Rr[1]>.01)){ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(sx0,0,sx1,0),a=v=>Math.min(.42,v).toFixed(3);g2.addColorStop(0,`rgba(255,150,70,${a(L[1])})`);g2.addColorStop(.5,`rgba(255,150,70,${a(M[1])})`);g2.addColorStop(1,`rgba(255,150,70,${a(Rr[1])})`);ctx.fillStyle=g2;ctx.fillRect(sx0,y0,sx1-sx0,y1-y0);ctx.restore()}
     y1=y0}
   if(hid&&ybot>top+TS){const g=ctx.createLinearGradient(sx0,0,sx1,0),a=v=>`rgba(0,1,6,${v?0:.9})`;g.addColorStop(0,a(vL));g.addColorStop(.5,a(vM));g.addColorStop(1,a(vR));ctx.fillStyle=g;ctx.fillRect(sx0,top+TS,sx1-sx0,ybot-top-TS)}}
 function warmAt(x,y){let w=0;for(const[lx2,ly2,r,i,c,cl]of lastLs){if(!c||c[0]!=='2'||c[4]!=='1')continue;if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0||y>cl.y1))continue;const d=Math.hypot(lx2-x,ly2-y);if(d<r*1.6)w+=i*(1-d/(r*1.6))}return w}
@@ -7710,9 +7717,10 @@ function cryChunk(cxk,cyk){const S=16,x0=cxk*CRY_CH,y0=cyk*CRY_CH,W0=CRY_CH*S,H0
     B[o]=C[0];B[o+1]=C[1];B[o+2]=C[2];B[o+3]=Math.round(a*255)}
   bg.putImageData(bi,0,0);
   // algae: full passages scummed over (the share eased across a tile so the scum's edge is ragged, not a tile's), every wall fringed
-  const alg=[];let s=(x0*131+y0*977+7)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647,fullAt=(gx,gy)=>{let f=0,n=0;for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const i=Math.floor(gx/S+c*.6),j=Math.floor(gy/S+b*.6);if(i<0||j<0||i>=W||j>=H)continue;n++;if(AL[i+j*W]===2)f++}return n?f/n:0};
+  const alg=[];let s=(x0*131+y0*977+7)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647,FU=CRY.fu,fuT=(i,j)=>i<0||j<0||i>=W||j>=H?0:FU[i+j*W],fullAt=(gx,gy)=>{/* the eased scum share, read smoothly between tile centres */const fx=gx/S-.5,fy=gy/S-.5,i=Math.floor(fx),j=Math.floor(fy),a=fx-i,b=fy-j;return(fuT(i,j)*(1-a)+fuT(i+1,j)*a)*(1-b)+(fuT(i,j+1)*(1-a)+fuT(i+1,j+1)*a)*b};
+
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!F[q])continue;const gx=x0*S+x,gy=y0*S+y,e=ed[q],pt=Math.sin(gx*.07+gy*.03)*.5+Math.sin(gx*.19-gy*.11)*.35+Math.sin(gy*.23+gx*.05)*.25,lim=5+Math.max(0,pt+.3)*9;
-    const fu=F[q]===2?0:fullAt(gx,gy),pf=fu>.5?.8:fu>.2?(fu-.2)*2.2*.8*(r()<.6?1:0):0,pe=e<=lim?(e<=4?.85:.6)*(1-e/(lim+1)*.5):0,p=Math.max(pf,pe);if(r()>p)continue;
+    const fu=F[q]===2?0:fullAt(gx,gy),ramp=Math.max(0,Math.min(1,(fu-.12)/.6)),pf=ramp>=1?.8:ramp>0&&(BAY[(x&3)+(y&3)*4]+.5)/16<ramp?.8:0/* the scum thins out through an ordered dither, never a hard line (owner, Dec 10) */,pe=e<=lim?(e<=4?.85:.6)*(1-e/(lim+1)*.5):0,p=Math.max(pf,pe);if(r()>p)continue;
     const n=Math.sin(gx*.21+gy*.37)+Math.sin(gx*.07-gy*.13);alg.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:pe>pf?(e<lim*.5?0:1):n>.3?1:0})}
   // ripple just inside the walls: the near shore and the sides (pools.js's rim)
   const rim=[];for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(F[q]!==1)continue;const e=ed[q];if(e>2.2&&e<3.3&&(x&1))rim.push(x,y)}
@@ -7723,6 +7731,7 @@ function cryptWaterDraw(i0,i1,j0,j1){if(!CRY)return;const nxc=Math.ceil(W/CRY_CH
   // rings from your feet: dropped where you wade, each spreading at its own pace (pools.js)
   if(CRY.wrF!==draw.fn){CRY.wrF=draw.fn;const R=CRY.wr||(CRY.wr=[]),k0=Math.floor(P.x)+Math.floor(P.y)*W,mv=Math.min(1,Math.hypot(P.vx||0,P.vy||0)),dt=Math.min(.1,t-(CRY.wrT??t));CRY.wrT=t;
     if(state==='play'&&!STUDIO&&CRY.d[k0]&&!P.fly){CRY.wrC=(CRY.wrC||0)+dt*(1.2+mv*2);if(CRY.wrC>=1||!R.length){CRY.wrC=CRY.wrC>=1?CRY.wrC-1:0;R.push({x:P.x,y:P.y+.2,b:t})}}for(let q=R.length-1;q>=0;q--)if((t-R[q].b)*7>18)R.splice(q,1)}
+  {const D=CRY.dr;for(let q=D.length-1;q>=0;q--)if(1+(t-D[q].b)*6>9)D.splice(q,1)}
   ctx.save();ctx.imageSmoothingEnabled=false;
   for(let cyk=Math.max(0,Math.floor(j0/CRY_CH));cyk<=Math.min(nyc-1,Math.floor((j1+1)/CRY_CH));cyk++)for(let cxk=Math.max(0,Math.floor(i0/CRY_CH));cxk<=Math.min(nxc-1,Math.floor(i1/CRY_CH));cxk++){
     const ci=cxk+cyk*nxc,C=CRY.ch[ci]||(CRY.ch[ci]=cryChunk(cxk,cyk));if(C.empty)continue;const X0=Math.round(X(C.x0)),Y0=Math.round(Y(C.y0));
@@ -7738,10 +7747,12 @@ function cryptWaterDraw(i0,i1,j0,j1){if(!CRY)return;const nxc=Math.ceil(W/CRY_CH
     for(const a of C.alg){const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<0||y<0||x>=W0||y>=H0)continue;const q=x+y*W0;if(!F[q])continue;const c=a.s>.35?CS:a.c?CA:CB;U[q]=c;if(a.s>.5&&(a.x&1)){const x2=x+(a.vx>0?-1:1);if(x2>=0&&x2<W0)U[x2+y*W0]=c}}
     for(const Q of CRY.wr||[]){const r=2+(t-Q.b)*7,qx0=Math.round((Q.x-C.x0)*16),qy0=Math.round((Q.y-C.y0)*16);if(qx0+r<0||qy0+r<0||qx0-r>W0||qy0-r>H0)continue;const fd=1-Math.max(0,r-5)/15,sd=Math.round(Q.b*997)%97,c=fd>.6?RL:fd>.3?RD:RF;
       for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;const qx=Math.round(qx0+Math.cos(a)*r),qy=Math.round(qy0+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<W0&&qy<H0&&F[qx+qy*W0])U[qx+qy*W0]=c}}
-    // your flame on the water: warm glints on the ripples round you, and its mirror image hanging upside down below the torch (pools.js)
-    if(state==='play'&&LX>-100&&P._pilot){const tu=Math.max(1,TS/16),sa=Math.sin(P._hold??P.aim),gy=P.y+.3+(P.pose==='carry'?Math.min(0,sa)*.4:sa*.6),gx=P.x+(P._pilot[0]-X(P.x))/TS,hf=clamp((Y(gy)-P._pilot[1])/tu,4,sa<-.2?7:8),rx=(gx-C.x0)*16,ry=(gy-C.y0)*16+hf+Math.max(0,.5-Math.abs(sa))*6,GR=56;
-      if(rx>-GR&&ry>-GR&&rx<W0+GR&&ry<H0+GR){const WL=[0xff50a0f0,0xff306ad0,0xff18347a];for(let y=Math.max(0,Math.round(ry-GR*.6));y<Math.min(H0,ry+GR*.6);y++)for(let x=Math.max(0,Math.round(rx-GR));x<Math.min(W0,rx+GR);x++){const q=x+y*W0;if(F[q]!==1||U[q])continue;const d=Math.hypot(x-rx,(y-ry)*1.7)/GR;if(d>=1)continue;const gx2=C.x0*16+x,gy2=C.y0*16+y,w=Math.sin(gx2*.35+gy2*1.1-t*2.1)+Math.sin(gx2*.12-gy2*.47+t*1.4)*.8;if(w<1.15+d*.5)continue;U[q]=WL[d<.35?0:d<.7?1:2]}
+    // your flame on the water: its mirror image hanging upside down below the torch, once (pools.js)
+    if(state==='play'&&LX>-100&&P._pilot){const tu=Math.max(1,TS/16),sa=Math.sin(P._hold??P.aim),gy=P.y+.3+(P.pose==='carry'?Math.min(0,sa)*.4:sa*.6),gx=P.x+(P._pilot[0]-X(P.x))/TS,hf=clamp((Y(gy)-P._pilot[1])/tu,4,sa<-.2?7:8),rx=(gx-C.x0)*16,ry=(gy-C.y0)*16+hf+Math.max(0,.5-Math.abs(sa))*6;
+      if(rx>-8&&ry>-12&&rx<W0+8&&ry<H0+12){
         for(let i=0;i<5;i++){const y=Math.round(ry-1+i*2),wd=Math.max(1,Math.round((4.5-i*.6)*(.75+.25*Math.sin(t*9+i*1.7)))),x=Math.round(rx-wd/2+Math.sin(t*3.1+i*.9)*(.6+i*.15));if(y<0||y>=H0)continue;const c=i<2?0xff50a0f0:i<3?0xff306ad0:0xff18347a;for(let xx=Math.max(0,x);xx<Math.min(W0,x+wd);xx++)if(F[xx+y*W0]===1)U[xx+y*W0]=c}}}
+    for(const Q of CRY.dr){const r=1+(t-Q.b)*6,qx0=Math.round((Q.x-C.x0)*16),qy0=Math.round((Q.y-C.y0)*16);if(qx0+r<0||qy0+r<0||qx0-r>W0||qy0-r>H0)continue;const fd=1-r/9,c=fd>.55?RL:fd>.25?RD:RF;/* a drip's ring: small, quick, gone */
+      for(let a=0,ai=0;a<6.283;a+=1/r,ai++){if(((ai*7919)%97)/97>fd*1.2)continue;const qx=Math.round(qx0+Math.cos(a)*r),qy=Math.round(qy0+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<W0&&qy<H0&&F[qx+qy*W0])U[qx+qy*W0]=c}}
     C.sc.getContext('2d').putImageData(C.img,0,0);ctx.drawImage(C.sc,X0,Y0,W0*u,H0*u)}
   ctx.restore()}
 piece('crypt_water',{kind:'terrain',label:'Crypt water (ankle deep, knee-deep sinks; algae scum or fringe)',studio:['crypt_water','crypt_sink'],drawnBy:'cryptWaterDraw (src/render/crypt-water.js) from CRY (cryptWater, src/levels/crypt.js): per tile depth and algae'});

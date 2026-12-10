@@ -1,4 +1,4 @@
-// THE FLOODED CRYPT (#crypt, title button "Crypt"): narrow stone passages under the castle, the floor flooded throughout.
+// THE FLOODED CRYPT (#crypt, title button "Crypt"): narrow stone passages (4 to 5 tiles wide) under the castle, the floor flooded throughout.
 // levels/crypt.json gives the area and the look; cryptLayout carves it into a maze for this seed and writes the result back as an ordinary
 // level (regions, start), so the builder (genL1) and the editor see what any other level file holds. Each region carries:
 //   algae  'full' (scummed over from wall to wall) or 'edge' (a fringe along the walls)
@@ -7,7 +7,7 @@
 const L1CR=levelIn(/*@JSON levels/crypt.json@*/);let CRM=false,CRY=null;
 // the maze: square junctions (cw tiles) on a grid px apart across and py apart down; the walls between are thick enough that a wall's
 // face (4.4 tiles tall in the 3/4 view) stands over its own solid rock, never over the passage beyond it
-const CRY_G={px:7,py:8,cw:3};
+const CRY_G={px:9,py:10,cw:5};/* passages at least 4 tiles wide (owner, Dec 10) */
 function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.rects[0],rn=seedRng(((mapSeed||7)*7919+13)|0),ri=n=>Math.floor(rn()*n);
   const{px,py,cw}=CRY_G,nx=Math.floor((aw-cw)/px)+1,ny=Math.floor((ah-cw)/py)+1,NC=nx*ny,cx=i=>ax+i*px,cy=j=>ay+j*py;
   // a spanning maze (depth first), then loops: most dead ends joined on, and a few extra links, so it is a warren rather than a tree
@@ -20,22 +20,29 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   const tomb=new Int16Array(NC).fill(-1),tombs=[];for(let tr=0;tr<200&&tombs.length<4;tr++){const i=ri(nx-1),j=ri(ny-1),cs=[i+j*nx,i+1+j*nx,i+(j+1)*nx,i+1+(j+1)*nx];
     if(cs.some(c=>tomb[c]>=0||c===0||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=tombs.length;for(const c of cs)tomb[c]=t;tombs.push({i,j});
     link.add(key(cs[0],cs[1]));link.add(key(cs[2],cs[3]));link.add(key(cs[0],cs[2]));link.add(key(cs[1],cs[3]))}
-  // regions: the burial chambers, each junction, each passage between two junctions (2 or 3 tiles wide)
+  // regions: the burial chambers, each junction, each passage between two junctions (4 or 5 tiles wide)
   const R=[],alg=()=>rn()<.38?'full':'edge',base={grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'};
   tombs.forEach((T,t)=>R.push(Object.assign({id:'tomb'+(t+1),name:'Burial chamber',kind:'room',rects:[[cx(T.i),cy(T.j),px+cw,py+cw]],algae:'edge'},base)));
   const cAlg=new Array(NC).fill(null);
-  for(const s of link){const[a,b]=s.split(',').map(Number);if(tomb[a]>=0&&tomb[a]===tomb[b])continue;const ia=a%nx,ja=(a/nx)|0,hz=b===a+1,w=2+ri(2),off=ri(cw-w+1),ag=alg();
+  for(const s of link){const[a,b]=s.split(',').map(Number);if(tomb[a]>=0&&tomb[a]===tomb[b])continue;const ia=a%nx,ja=(a/nx)|0,hz=b===a+1,w=4+ri(2),off=ri(cw-w+1),ag=alg();
     const r=hz?[cx(ia)+cw,cy(ja)+off,px-cw,w]:[cx(ia)+off,cy(ja)+cw,w,py-cw];R.push(Object.assign({id:'p'+ia+'_'+ja+(hz?'e':'s'),name:'Passage',kind:'hall',rects:[r],algae:ag},base));
     for(const c of[a,b])if(ag==='full'&&rn()<.7)cAlg[c]='full'}
   for(let c=0;c<NC;c++){if(tomb[c]>=0)continue;const i=c%nx,j=(c/nx)|0;R.push(Object.assign({id:'c'+i+'_'+j,name:'Passage',kind:'hall',rects:[[cx(i),cy(j),cw,cw]],algae:cAlg[c]||'edge'},base))}
   // knee-deep sinks: in the dead ends and the middle of some chambers, never near the start
   const deep=[],far=c=>(c%nx)+((c/nx)|0)>3;for(let c=0;c<NC;c++)if(tomb[c]<0&&deg(c)===1&&far(c)&&rn()<.7)deep.push([cx(c%nx),cy((c/nx)|0),cw,cw]);
-  tombs.forEach(T=>{if(rn()<.75)deep.push([cx(T.i)+3,cy(T.j)+4,4,3])});
+  tombs.forEach(T=>{if(rn()<.75)deep.push([cx(T.i)+5,cy(T.j)+5,4,4])});
   J.regions=R;J.deep=deep;J.start=[cx(0)+1.5,cy(0)+1.5];J.supply=J.start.slice();levelIn(J);return J}
 // the water, per tile, from the regions just built (L1R follows J.regions' order)
 function cryptWater(){const d=new Uint8Array(N),alg=new Uint8Array(N);
   L1R.forEach((r,i)=>{const a=(L1.regions[i]||{}).algae==='full'?2:1;for(const[x,y,w,h]of r.rects)for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(solid[k]===1||solid[k]===12)continue;d[k]=1;alg[k]=a}});
   for(const[x,y,w,h]of L1.deep||[])for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(d[k])d[k]=2}
-  CRY={d,alg,ch:null}}
-// how deep the water is at tile k, 0 (dry) to 1 (as deep as the forest's ponds; the crypt's knee-deep sinks): wading, splashing, footsteps
-function wetD(k){if(gard&&gard.wet)return gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1:CRY.d[k]?.5:0;return 0}
+  // the walls, as the castle keeps them in its 3/4 view: only a passage's north wall stands its full height (its face over the rock behind it);
+  // every other wall (south walls, the sides of the north-south passages, the rock between) stays low, so it never hides you or the way on
+  for(let k=W;k<N-W;k++)if(solid[k]===1&&wallH[k]<50){const s=solid[k+W];if(!(s===0||s===11))wallH[k]=.6}
+  // how scummed each tile is, eased over the tiles round it (5x5, water only), so a scummed passage fades into a fringed one over a few tiles
+  const fu=new Float32Array(N);for(let k=0;k<N;k++){if(!d[k])continue;const x=k%W,y=(k/W)|0;let f=0,n=0;for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const xx=x+c,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=xx+yy*W;if(!d[j])continue;n++;if(alg[j]===2)f++}fu[k]=n?f/n:0}
+  CRY={d,alg,fu,ch:null,dr:[]};
+  // drips (as the castle's, l1-build): many more here, the vault weeping everywhere; every one lands in the water (a ring and a little crown)
+  for(const s of dripSpots)s.wet=1;{let n=0;for(let k=0;k<N;k++)if(d[k])n++;const want=Math.round(n/10);for(let q=0,tr=0;q<want&&tr<want*20;tr++){const k=Math.floor(Math.random()*N);if(!d[k]||solid[k])continue;dripSpots.push({x:k%W+.2+Math.random()*.6,y:((k/W)|0)+.2+Math.random()*.6,t:Math.random()*8,per:rnd(3,9),wet:1,z:rnd(3.4,4.2)});q++}}}
+// how deep the water is at tile k: 0 dry, 1 over the boots (the forest's ponds, the crypt's ankle-deep floor), 1.6 to the knee (the crypt's sinks)
+function wetD(k){if(gard&&gard.wet)return gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1.6:CRY.d[k]?1:0;return 0}

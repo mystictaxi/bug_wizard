@@ -566,9 +566,11 @@ A dark poisoned wood under the moon: tall bare trunks, rock terraces, ponds and 
 
 ### The flooded crypt (Dec 10, test map: title button "Crypt", `#crypt`)
 
-- Narrow stone passages under the castle, not open ground: a maze new for each seed (passages 2 to 3 tiles wide, square junctions, a few burial chambers), with loops so it is a warren, not a tree. Walls between passages are thick enough that a wall's face never hides the passage beyond it.
+- Narrow stone passages under the castle, not open ground: a maze new for each seed (passages 4 to 5 tiles wide (owner: at least 4), square junctions, a few burial chambers), with loops so it is a warren, not a tree. Walls between passages are thick enough that a wall's face never hides the passage beyond it.
 - The whole floor is flooded, ankle deep: a dark sheen over the flagstones, a wet line at every wall's foot, a faint ripple just inside it, rings from your feet, and your torch glinting on the ripples with its reflection below you (the forest pond's techniques).
-- Algae: some passages are scummed over from wall to wall, the rest only fringed along the walls. Wading stirs it; it drifts back.
+- Algae: some passages are scummed over from wall to wall, the rest only fringed along the walls. Wading stirs it; it drifts back. Where a scummed passage meets a fringed one the scum thins out through a dither over a few tiles, never a hard line.
+- The vault weeps everywhere: drips (as the castle's) about one per ten tiles of floor, each landing as a small ring and crown on the water, their plinks often.
+- Ankle deep already covers the boots (the waterline as the forest's ponds); the sinks take you to the knee. No warm red cast from the torch on the crypt's walls. Only a passage's north wall stands full height; every other wall stays low so it never hides you (the castle's 3/4 rule).
 - Knee-deep sinks in dead ends and in some chambers: black water with a dark lip. You sink to the knee there. Later the undead rise out of these and grab you (held; mash to break).
 - First pass is the environment only: no bugs, no undead yet. Pieces: `crypt_water` (studio: scummed passage, knee-deep sink); the level file keeps `algae` per region and the `deep` sinks, so an editor reads it like any other level.
 
