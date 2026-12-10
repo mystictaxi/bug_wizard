@@ -16,20 +16,29 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   const deg=c=>nb(c).filter(n=>link.has(key(c,n))).length;
   for(let c=0;c<NC;c++)if(deg(c)===1&&rn()<.6){const o=nb(c).filter(n=>!link.has(key(c,n)));if(o.length)link.add(key(c,o[ri(o.length)]))}
   for(let q=0;q<Math.round(NC*.06);q++){const c=ri(NC),o=nb(c).filter(n=>!link.has(key(c,n)));if(o.length)link.add(key(c,o[ri(o.length)]))}
-  // burial chambers: a few 2x2 blocks of junctions opened into one room, never at the start
-  const tomb=new Int16Array(NC).fill(-1),tombs=[];for(let tr=0;tr<200&&tombs.length<4;tr++){const i=ri(nx-1),j=ri(ny-1),cs=[i+j*nx,i+1+j*nx,i+(j+1)*nx,i+1+(j+1)*nx];
-    if(cs.some(c=>tomb[c]>=0||c===0||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=tombs.length;for(const c of cs)tomb[c]=t;tombs.push({i,j});
-    link.add(key(cs[0],cs[1]));link.add(key(cs[2],cs[3]));link.add(key(cs[0],cs[2]));link.add(key(cs[1],cs[3]))}
-  // regions: the burial chambers, each junction, each passage between two junctions (4 or 5 tiles wide)
-  const R=[],alg=()=>rn()<.38?'full':'edge',base={grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'};
-  tombs.forEach((T,t)=>R.push(Object.assign({id:'tomb'+(t+1),name:'Burial chamber',kind:'room',rects:[[cx(T.i),cy(T.j),px+cw,py+cw]],algae:'edge'},base)));
+  // rooms: blocks of junctions opened into one room, never at the start. First the flooded halls (owner, Dec 10: bigger rooms in the maze,
+  // ghoul swarms in them, small columns to weave round): two blocks of 3x2 or 2x3 junctions (23 x 15 or 14 x 25 tiles), away from the
+  // start; then the burial chambers, 2x2 (14 x 15). A room never touches another
+  const tomb=new Int16Array(NC).fill(-1),blk=[],put=(iw,jh,kind,far)=>{for(let tr=0;tr<300;tr++){const i=ri(nx-iw+1),j=ri(ny-jh+1),cs=[];for(let b=0;b<jh;b++)for(let a=0;a<iw;a++)cs.push(i+a+(j+b)*nx);
+      if(i+j<far||cs.some(c=>tomb[c]>=0||c===0||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=blk.length;for(const c of cs)tomb[c]=t;blk.push({i,j,iw,jh,kind});
+      for(const c of cs)for(const n of nb(c))if(cs.includes(n))link.add(key(c,n));return true}return false};
+  for(let q=0;q<2;q++){const wide=rn()<.5;put(wide?3:2,wide?2:3,'swarm',4)}
+  for(let q=0;q<3;q++)put(2,2,'tomb',0);
+  // regions: the rooms, each junction, each passage between two junctions (4 or 5 tiles wide)
+  const R=[],alg=()=>rn()<.38?'full':'edge',base={grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'},cols=[];let nT=0,nS=0;
+  blk.forEach(B=>{const rect=[cx(B.i),cy(B.j),(B.iw-1)*px+cw,(B.jh-1)*py+cw];if(B.kind==='tomb'){R.push(Object.assign({id:'tomb'+(++nT),name:'Burial chamber',kind:'room',rects:[rect],algae:'edge'},base));return}
+    R.push(Object.assign({id:'swarm'+(++nS),name:'Flooded hall',kind:'room',rects:[rect],algae:'full'/* scummed over from wall to wall (owner) */},base));
+    // columns to weave round (owner: as tall as the walls, and few): two lines along the hall's length, 6 tiles apart, centred, 4 clear
+    // of the walls (cryptCols places them)
+    const[x,y,w,h]=rect,line=(L,n0)=>{const n=Math.floor((L-9)/6)+1,o=Math.floor((L-1-(n-1)*6)/2);return[...Array(n)].map((_,q)=>n0+o+q*6)};
+    if(w>=h){for(const yy of[y+4,y+h-5])for(const xx of line(w,x))cols.push([xx,yy,1,4.4,'pier'])}else for(const xx of[x+4,x+w-5])for(const yy of line(h,y))cols.push([xx,yy,1,4.4,'pier'])});
   const cAlg=new Array(NC).fill(null);
   for(const s of link){const[a,b]=s.split(',').map(Number);if(tomb[a]>=0&&tomb[a]===tomb[b])continue;const ia=a%nx,ja=(a/nx)|0,hz=b===a+1,w=4+ri(2),off=ri(cw-w+1),ag=alg();
     const r=hz?[cx(ia)+cw,cy(ja)+off,px-cw,w]:[cx(ia)+off,cy(ja)+cw,w,py-cw];R.push(Object.assign({id:'p'+ia+'_'+ja+(hz?'e':'s'),name:'Passage',kind:'hall',rects:[r],algae:ag},base));
     for(const c of[a,b])if(ag==='full'&&rn()<.7)cAlg[c]='full'}
   for(let c=0;c<NC;c++){if(tomb[c]>=0)continue;const i=c%nx,j=(c/nx)|0;R.push(Object.assign({id:'c'+i+'_'+j,name:'Passage',kind:'hall',rects:[[cx(i),cy(j),cw,cw]],algae:cAlg[c]||'edge'},base))}
   /* no knee-deep sinks (owner, Dec 10: get rid of the deeper squares); the code still reads J.deep if a level lists some */
-  J.regions=R;J.deep=[];J.start=[cx(0)+1.5,cy(0)+1.5];J.supply=J.start.slice();levelIn(J);return J}
+  J.regions=R;J.deep=[];J.cols=cols;J.start=[cx(0)+1.5,cy(0)+1.5];J.supply=J.start.slice();levelIn(J);return J}
 // the burial chambers' dead: stone sarcophagi (2x2 tiles, sized to the player's proportions) laid in two rows of two, heads to the
 // north, on the chamber's axes (a lane 4 tiles wide down the middle, 3 round the walls); most stand open, their lids shoved aside or
 // broken, and the dead lie about in the water as skeletons in the player's proportions (big skull, short body: ch, as the forest's)
@@ -48,7 +57,7 @@ function cryptWater(){const d=new Uint8Array(N),alg=new Uint8Array(N);
   // how scummed each tile is, eased over the tiles round it (5x5, water only), so a scummed passage fades into a fringed one over a few tiles
   const fu=new Float32Array(N);for(let k=0;k<N;k++){if(!d[k])continue;const x=k%W,y=(k/W)|0;let f=0,n=0;for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const xx=x+c,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=xx+yy*W;if(!d[j])continue;n++;if(alg[j]===2)f++}fu[k]=n?f/n:0}
   cryptCols();
-  CRY={d,alg,fu,ch:null,dr:[]};
+  CRY={d,alg,fu,ch:null,dr:[],sw:cryptHalls()};
   // drips (as the castle's, l1-build): many more here, the vault weeping everywhere; every one lands in the water (a ring and a little crown)
   for(const s of dripSpots)s.wet=1;{let n=0;for(let k=0;k<N;k++)if(d[k])n++;const want=Math.round(n/10);for(let q=0,tr=0;q<want&&tr<want*20;tr++){const k=Math.floor(Math.random()*N);if(!d[k]||solid[k])continue;dripSpots.push({x:k%W+.2+Math.random()*.6,y:((k/W)|0)+.2+Math.random()*.6,t:Math.random()*8,per:rnd(3,9),wet:1,z:rnd(3.4,4.2)});q++}}}
 // columns inset at the maze's wall ends (owner, Dec 10): every outside corner of the rock, where a wall ends at an opening, is a square
@@ -56,6 +65,20 @@ function cryptWater(){const d=new Uint8Array(N),alg=new Uint8Array(N);
 // is the wall's top; the column takes the corner tile's place, so no passage gets narrower
 function cryptCols(){const fl=q=>q>=0&&q<N&&(solid[q]===0||solid[q]===11),out=[];
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W;if(solid[k]!==1)continue;for(const dx of[-1,1])for(const dy of[-1,1])if(fl(k+dx)&&fl(k+dy*W)&&fl(k+dx+dy*W)){out.push(k);break}}
-  for(const k of new Set(out)){const x=k%W,y=(k/W)|0,n=L1C.length,h=wallH[k]||.6;if([k,k-1,k+1].some(q=>solid[q]===1&&wallH[q]>1))continue;/* no column at a tall face's corner: it stood short and boxy in front of the face (owner, Dec 10) */L1C.push({x,y,s:1,h,st:'pier',r:Math.max(0,L1R.findIndex(r=>r.rects.some(([rx,ry,rw,rh])=>x>=rx-1&&x<=rx+rw&&y>=ry-1&&y<=ry+rh))),ew:0,crypt:1,sd:(x*73856093^y*19349663)>>>0});solid[k]=7;colAt[k]=n}}
+  for(const k of new Set(out)){const x=k%W,y=(k/W)|0,n=L1C.length,h=wallH[k]||.6;if([k,k-1,k+1].some(q=>solid[q]===1&&wallH[q]>1))continue;/* no column at a tall face's corner: it stood short and boxy in front of the face (owner, Dec 10) */L1C.push({x,y,s:1,h,st:'pier',r:Math.max(0,L1R.findIndex(r=>r.rects.some(([rx,ry,rw,rh])=>x>=rx-1&&x<=rx+rw&&y>=ry-1&&y<=ry+rh))),ew:0,crypt:1,sd:(x*73856093^y*19349663)>>>0});solid[k]=7;colAt[k]=n}
+  // the flooded halls' small columns (cryptLayout's cols): free-standing square piers of the crypt's stone, as tall as the room's tall north wall (owner: not short), tops fading
+  for(const[x,y,sz,h,st]of L1.cols||[]){const k=x+y*W;if(solid[k]!==0&&solid[k]!==11)continue;const n=L1C.length;L1C.push({x,y,s:sz,h,st,r:Math.max(0,L1R.findIndex(r=>r.rects.some(([rx,ry,rw,rh])=>x>=rx&&x<rx+rw&&y>=ry&&y<ry+rh))),ew:0,crypt:1,sd:(x*73856093^y*19349663)>>>0});solid[k]=7;wallH[k]=h;colAt[k]=n}}
+// the flooded halls' swarms (owner, Dec 10): walk into one and the dead rise round you in three waves, more each time; clear the hall and
+// three upgrade orbs rise from the water (take one, as after a nest fight). Ambushes keep out of the halls (ghoulPlace)
+function cryptHalls(){return L1.regions.map((r,i)=>/^swarm/.test(r.id)?{rect:r.rects[0],st:'idle',wave:0,next:0}:null).filter(Boolean)}
+const CRY_WAVES=[5,7,9];
+function crySwarmTick(dt){if(!CRY||!CRY.sw||state!=='play')return;for(const S of CRY.sw){const[x,y,w,h]=S.rect,inside=P.x>x+.8&&P.x<x+w-.8&&P.y>y+.8&&P.y<y+h-.8;
+    if(S.st==='idle'){if(inside){S.st='on';S.wave=0;S.next=.6;sfx('groan')}continue}if(S.st!=='on')continue;
+    const live=ghouls.filter(g=>g.sw===S&&g.st!=='die'&&!g.gone).length;if(live)continue;
+    if(S.wave>=CRY_WAVES.length){S.st='done';stkOffer();continue}/* cleared: three orbs, take one */
+    if((S.next-=dt)>0)continue;const n=CRY_WAVES[S.wave++];S.next=1.6;
+    for(let q=0,tr=0;q<n&&tr<400;tr++){const gx=x+1+Math.random()*(w-2),gy=y+1+Math.random()*(h-2),d=Math.hypot(gx-P.x,gy-P.y),k=Math.floor(gx)+Math.floor(gy)*W;
+      if(d<3.2||d>9||!CRY.d[k]||solid[k]||!ghoulFree(gx,gy)||ghouls.some(o=>o.st!=='die'&&Math.hypot(o.x-gx,o.y-gy)<1.4))continue;
+      ghouls.push({x:gx,y:gy,sw:S,st:'wait',k:-(q*rnd(.15,.35)),hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});q++}}}
 // how deep the water is at tile k: 0 dry, 1 over the boots (the forest's ponds, the crypt's ankle-deep floor), 1.6 to the knee (the crypt's sinks)
 function wetD(k){if(gard&&gard.wet)return gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1.6:CRY.d[k]?1:0;return 0}

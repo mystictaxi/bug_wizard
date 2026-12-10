@@ -113,7 +113,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 17 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1, apIn, cellRect |
-| `levels/crypt.js` | 61 | L1CR, CRY_G, cryptLayout, cryptDress, cryptWater, cryptCols, wetD |
+| `levels/crypt.js` | 84 | L1CR, CRY_G, cryptLayout, cryptDress, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 136 | wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
 | `props/sconces-decor-art.js` | 31 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
@@ -127,7 +127,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/reset.js` | 38 | reset, swordR, updBtns |
 | `world/floor-hazards.js` | 34 | SLICK_ONLY, BURST_RATE, POPD, puff, paint, flow, boil, ignite, webCount, burnWeb, updateFloor, hazard |
 | `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
-| `debug/bot-hook.js` | 530 | st, log, D, field, bfs, goTo, reach, pd, canHit, pathLen, bugs, sporeAt, flameClear, walkable, steer, fight, nestBox, isNest, nestApproach, dodge, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, cyTour, forestWander, bossReady, look, known, hallFound, frontier, exploreStep, want0, sealOpen, sealStand, pathLen, explore |
+| `debug/bot-hook.js` | 531 | st, log, D, field, bfs, goTo, reach, pd, canHit, pathLen, bugs, sporeAt, flameClear, walkable, steer, fight, nestBox, isNest, nestApproach, dodge, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, cyTour, forestWander, bossReady, look, known, hallFound, frontier, exploreStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
 | `debug/inspect.js` | 104 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `combat/streak-mods-pickups.js` | 96 | smash, KS, MODS, stkAt, MOD, stkFight, stkReset, stkKill, SP, spreeKill, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, drawTopUp, PICK_GLOW, drawPicks, drawOrb |

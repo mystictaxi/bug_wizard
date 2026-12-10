@@ -344,6 +344,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       if(st.band==='out')return want(steer(P.x-tg.x,P.y-tg.y));if(st.band==='in')return want(goTo(tg.x,tg.y,2.6));aimAt(tg.x,tg.y);return want([0,0])}
     st.ctg=null;{let bt=null,bd=1e9;for(const b of bugs()){const d=D(b.x,b.y,P.x,P.y);if(d<bd&&d<7&&E.losClear(P.x,P.y,b.x,b.y)){bd=d;bt=b}}
       if(bt){if(st.mode!=='crypt-bugs')log('bugs: burning them');st.mode='crypt-bugs';if(bd<fr*.9){aimAt(bt.x,bt.y);E.setBurn(true);return want(bd<1.2?steer(P.x-bt.x,P.y-bt.y):[0,0])}return want(goTo(bt.x,bt.y,fr*.6))}}
+    {const md=E.drops.filter(d=>d.kind==='mod'&&d.life>0&&(d.rise||0)>=1&&D(d.x,d.y,P.x,P.y)<16).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(md){if(st.mode!=='crypt-mod')log(`a flooded hall cleared: taking the ${md.mod} orb`);st.mode='crypt-mod';return want(goTo(md.x,md.y,.2))}}/* the orbs a flooded hall leaves */
     const v=exploreStep('wading the crypt');if(v)return want(v);if(st.seen){st.seen.fill(0);st.fr=null;log('seen it all: round again')}st.mode='idle';return want([0,0])}
   // ---- boss test: wake it with a sac, wait at a chandelier's bracket, drop it on the body, finish the bare flesh, burn sacs when the millipedes turn
   // in Level 1 this takes over once the four wings are clear and the hall doors have opened

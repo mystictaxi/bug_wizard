@@ -32,7 +32,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
         for(let n=Math.max(1,Math.floor(L/step));n>=1&&!pick;n--)for(const sz of sizes){if(sz>L)continue;const ps=[];let ex=true;for(let i=0;i<n;i++){const st=s0+L*(i+.5)/n-sz/2;if(Math.abs(st-Math.round(st))>1e-6)ex=false;ps.push([Math.round(st),sz])}if(ex){pick=ps;break}}
         if(!pick){const n=Math.max(1,Math.floor(L/step));pick=[];for(let i=0;i<n;i++)pick.push([Math.floor(s0+L*(i+.5)/n-.5),1])}out.push(...pick);s0=-1}}return out};
     const spread=(ok,a0,a1,step)=>{const out=[];let s0=-1;for(let p=a0;p<=a1+1;p++){const g=p<=a1&&ok(p);if(g&&s0<0)s0=p;if(!g&&s0>=0){const L=p-s0,n=Math.floor((L-1)/step)+1,sp=n>1?Math.floor((L-1)/(n-1)):0,o=s0+Math.floor((L-1-(n-1)*sp)/2);for(let q=0;q<n;q++)out.push(o+q*sp);s0=-1}}return out};
-    const big=rooms.filter(r=>r.kind==='room'&&r.g==='arena'&&!(BOSSL&&r.id==='great')),mid=rooms.filter(r=>r.kind==='room'&&r.g!=='arena'&&r.wing!=='court'),halls=rooms.filter(r=>r.kind==='hall');
+    const big=rooms.filter(r=>r.kind==='room'&&r.g==='arena'&&!(BOSSL&&r.id==='great')),mid=rooms.filter(r=>r.kind==='room'&&r.g!=='arena'&&r.wing!=='court'&&r.wing!=='crypt'/* the crypt lays its own (cryptCols) */),halls=rooms.filter(r=>r.kind==='hall');
     for(const r of[...big,...mid]){const[rx,ry,rw,rh]=r.rects.reduce((a,b)=>a[2]*a[3]>=b[2]*b[3]?a:b),area=rw*rh,h=r.H,st=STY(r),stepY=Math.ceil(h+1);
       // the room's axis: the fireplace's centre when it has one near the middle (a 2-wide hearth can't always sit dead centre), else the floor's centre
       const hh=hearths.find(q=>q.ty===ry-1&&q.tx>=rx&&q.tx<rx+rw),ax2=hh&&Math.abs(hh.x-(rx+rw/2))<=1?2*hh.x:2*rx+rw,mir=(x,s)=>ax2-s-x,mirW=(x,s)=>rx+rw-s-(x-rx);
