@@ -29,7 +29,12 @@ function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new S
       let up=0;for(let d=1;d<=22;d++)if(at(x,y-d)<=.5){up=d;break}/* how far to the far bank, straight up */
       if(up&&up<=2&&v<.62)C=[30,36,80]/* where the far edge meets the water, a faint pale line */;else if(up&&(up<5||(up<9&&BAY[(x&3)+(y&3)*4]<(9-up)*3)))C=[3,4,12]/* the far bank's reflection: black, ragged into the sky */
       let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}if(dn&&dn<=1)C=[3,3,9]/* the near lip, a dark edge under you */}
-    if(C&&gard.crag){const m=Math.max(C[0],C[1],C[2]);C=[Math.round(m*.35),Math.round(m*.9+4),Math.round(m*.3)]}/* the crags' water is toxic: a sick green where the swamp's is the night sky's blue */
+    if(gard.crag&&v>.5){/* the crags: the paths stand up out of the water on low banks */
+      const wx=x0+(x+.5)/S,wy=y0+(y+.5)/S;let up=0;for(let d=1;d<=6;d++)if(at(x,y-d)<=.5){up=d;break}const fh=4+(ghs(x>>2,7,71)>.5?1:0);
+      let sd2=0;for(let d=1;d<=2;d++)if(at(x-d,y)<=.5||at(x+d,y)<=.5){sd2=d;break}
+      if(up&&up<=fh){const q=up/fh;C=q<=.25?[150,144,136]:q<=.5?[96,92,88]:q<.9?[60,58,56]:[10,10,12];if(ghs(x,y,72)<.12)C=[45,43,41]}/* the bank's face */
+      else if(up&&up<=fh+2||sd2)C=[3,3,8]/* its shadow on the water, and down the sides */
+}
     if(C){B[o]=C[0];B[o+1]=C[1];B[o+2]=C[2];B[o+3]=255}}
   bg.putImageData(bi,0,0);mask.getContext('2d').putImageData(mi,0,0);
   // the trunks beyond the far bank, mirrored about their feet: black, a hint of their bark; the reflection fades with the trunk's own fade
@@ -71,6 +76,7 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
       if(!Pl.aI){Pl.aI=new ImageData(Pl.W0,Pl.H0);Pl.aU=new Uint32Array(Pl.aI.data.buffer)}const AK=gDrawPools.ac||(gDrawPools.ac=document.createElement('canvas'));if(AK.width<vw||AK.height<vh){AK.width=Math.max(AK.width,vw);AK.height=Math.max(AK.height,vh)}
       {const U=Pl.aU,W0=Pl.W0,H0=Pl.H0,F=Pl.F,CS=0xff1e4a1e,CA=0xff0e260c,CB=0xff103010/* #1e4a1e, #0c260e, #103010 as ABGR */;for(let y=vy0;y<vy1;y++)U.fill(0,y*W0+vx0,y*W0+vx1);const AB=algB(Pl);for(let cy=(vy0-24)>>3;cy<=(vy1+24)>>3;cy++)for(let cx=(vx0-24)>>3;cx<=(vx1+24)>>3;cx++){const AL=AB.get(cx+cy*4096);if(AL)for(const a of AL){/* only the bits near the view, found by their resting cell */const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<vx0||y<vy0||x>=vx1||y>=vy1)continue;const q=x+y*W0;if(F[q]<=.5)continue;const c=a.s>.35?CS:a.c?CA:CB;U[q]=c;if(a.s>.5&&(a.x&1)){const x2=x+(a.vx>0?-1:1);if(x2>=0&&x2<W0)U[x2+y*W0]=c}/* a stirred wisp trails */}}
         AK.getContext('2d').putImageData(Pl.aI,-vx0,-vy0,vx0,vy0,vw,vh);g.drawImage(AK,0,0,vw,vh,vx0,vy0,vw,vh)}}
+    if(gard.crag){if(!Pl.stn)Pl.stn=crgShoreStones(Pl);g.drawImage(Pl.stn,vx0,vy0,vw,vh,vx0,vy0,vw,vh)}/* the crags: stones sunk along the shores, over the ripples (src/outdoors/crags.js) */
     for(const L of Pl.gl){const s=Math.sin(t*(L.lone?2.3:1.4)+L.ph);if(L.lone&&s<.55)continue;/* lone glints come and go */const len=Math.max(1,Math.round(L.L*(.6+.4*s)*(1+w*.3))),x=Math.round(L.x+Math.sin(t*1.1+L.ph+L.y*.2)*(1+w*1.5));
       g.fillStyle=L.b&&s>.2?'#6a74c0':L.lone?'#2c3678':'#424c98';g.fillRect(x,L.y,len,1)}
     /* the near and side shores: a thin rippling line just inside the water, so the whole edge of the pond reads, not just the far bank (owner, Dec 9) */
