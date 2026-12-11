@@ -58,10 +58,10 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
     if(g.st==='wind'||g.st==='lunge'){const[dx,dy]=g.st==='lunge'?[g.lx,g.ly]:tw(P.x-g.x,P.y-g.y);q.lane={dx,dy,len:3.4,wid:1.4,hold:.55,back:.6}}o.push(q)}
   /* the crypt's great head: it outreaches the flame (its slap, its lash), so it is held off just outside reach until it attacks, dodged, then
      pressed while its tongue is going back in. The flame goes for its weak points: the tongue while it's out, else an eye it still has */
-  const SK=E.ev('typeof skulls!=="undefined"?skulls:[]');for(const e of SK){if(e.studio||e.st==='dead'||!e.seen)continue;const open=e.st==='retract'||e.st==='rec'||e.st==='roar'||e.st==='eat'&&e.food==='ghoul'||e.st==='stalk'&&e.cd>.9;
-    const q={x:e.x,y:e.y,w:8,big:1,reach:open?2.6:E.ev('SK_SLAPL')+.4,open,ref:e,bomb:1,kind:'the head',body:E.ev('SK_BODY')};
+  const SK=E.ev('typeof skulls!=="undefined"?skulls:[]');for(const e of SK){if(e.studio||e.st==='dead'||!e.seen)continue;const open=e.st==='stun'||e.st==='retract'||e.st==='rec'||e.st==='roar'||e.st==='eat'&&e.food==='ghoul'||e.st==='stalk'&&e.cd>.9;
+    const q={x:e.x,y:e.y,w:8,big:1,reach:open?2.6:3.6/* close enough that the flame reaches its face: its slap reaches further anyway, so there is no standing off it */,open,ref:e,bomb:1,kind:'the head',body:E.ev('SK_BODY')};
     const sg=E.ev('skullTongueSeg')(e);if(sg){q.ax=(sg[0]+sg[2])/2;q.ay=(sg[1]+sg[3])/2}else{const ey=E.ev('skullEyes')(e),bl=e.blind|0;let bi=-1,bd=1e9;for(let i=0;i<2;i++)if(!(bl>>i&1)){const d=D(ey[i][0],ey[i][1],P.x,P.y);if(d<bd){bd=d;bi=i}}if(bi>=0){q.ax=ey[bi][0];q.ay=ey[bi][1]}}
-    const[tx,ty]=tw(P.x-e.x,P.y-e.y);if(e.st==='wind'||e.st==='lash')q.lane={dx:tx,dy:ty,len:E.ev('SK_REACH')+1,wid:1.2,hold:.35};else if(e.st==='swind'||e.st==='slap')q.lane={dx:tx,dy:ty,len:E.ev('SK_SLAPL')+1.6,wid:6,hold:.45,back:1.6};o.push(q)}
+    const[tx,ty]=tw(P.x-e.x,P.y-e.y);if(e.st==='wind'||e.st==='lash')q.lane={dx:tx,dy:ty,len:E.ev('SK_REACH')+1,wid:1.2,hold:.35};else if(e.st==='swind')q.lane={dx:tx,dy:ty,len:E.ev('SK_SLAPL')+2,wid:6,hold:.25,back:.8}/* a step back from the wind-up; the swing itself can't be outrun */;o.push(q)}
   const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q});
   return o}
 const bugs=threats;
