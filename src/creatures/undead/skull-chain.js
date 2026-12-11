@@ -137,6 +137,9 @@ function skullFlameOver(){if(FJ.empty||!skulls.length)return;fjRender();if(!FJ.b
     const sv=ctx,cm=typeof CMK!=='undefined'?CMK:null;ctx=g2;drawSkullHead.k=1;if(cm)CMK=null;try{drawSkullHead(e)}finally{drawSkullHead.k=0;ctx=sv;if(cm)CMK=cm}
     g2.globalCompositeOperation='source-in';g2.globalAlpha=1;for(const o of rows)g2.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);g2.globalCompositeOperation='source-over';
     ctx.save();ghoulCut(ctx,e);ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;const dx=Math.floor(T.a*bx+T.e),dy=Math.floor(T.d*by+T.f),dw=Math.ceil(T.a*bW),dh=Math.ceil(T.d*bH);ctx.drawImage(M,dx,dy,dw,dh,dx,dy,dw,dh);ctx.restore()}}
+/* the depth row a strip of flame is drawn at: where it splashes on the great head's near half (you in front of it or beside it), it goes
+   after the head, so the flame shows on it instead of behind it */
+function skullFlameRow(r,c){for(const e of skulls){if(e.studio||e.st==='dead'||skullGone(e)||P.y<e.y-.5)continue;const hr=depthRow(e.x,e.y);if(r<hr&&r>=hr-3&&Math.abs(c+.5-e.x)<SK_BODY+1.5)return hr+.01}return r}
 /* a flame particle at p reaching its body */
 /* under the water (sinking, gone, rising): nothing reaches it */
 function skullGone(e){return e.st==='under'||(e.sk||0)>.5}

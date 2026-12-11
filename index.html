@@ -1768,7 +1768,7 @@ function fjDraw(row){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const[x0,y0,
   for(const o of FJ.rows)if(row===undefined?o.r>=0:o.r===row)ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);ctx.restore()}
 // queue the stream into the depth pass: one entry per row and column, each laying that row's layer within its column (no overlaps, so smoke isn't doubled)
 function fjQueue(){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const q=draw.dq,[x0,y0,bw,bh]=FJ.bb;
-  for(const o of FJ.rows){if(o.r<0)continue;for(let c=o.c0;c<=o.c1;c++)q.push([o.r,()=>{ctx.beginPath();{const xa=Math.round(X(c)*dpr)/dpr;ctx.rect(xa,-1e5,Math.round(X(c+1)*dpr)/dpr-xa,2e5)}/* whole device pixels: a soft clip edge left a seam down the flame at every tile line */ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr)},c+.5,o.r+.5])}}
+  for(const o of FJ.rows){if(o.r<0)continue;for(let c=o.c0;c<=o.c1;c++)q.push([skullFlameRow(o.r,c),()=>{ctx.beginPath();{const xa=Math.round(X(c)*dpr)/dpr;ctx.rect(xa,-1e5,Math.round(X(c+1)*dpr)/dpr-xa,2e5)}/* whole device pixels: a soft clip edge left a seam down the flame at every tile line */ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr)},c+.5,o.r+.5])}}
 // FLAME HIT FLASH (owner, Dec 11: "make all enemies flash orange when they're being hit with the flame so there's some image recognition of
 // damage"). The jet stamps what it touches (e._fh = t, update.js); while it holds, the enemy is drawn as usual and then again, cut to its own
 // solid pixels (no shadow, no faint edge), washed in the flame's orange, strong and weak by turns so it flickers like the fire on it.
@@ -9482,6 +9482,9 @@ function skullFlameOver(){if(FJ.empty||!skulls.length)return;fjRender();if(!FJ.b
     const sv=ctx,cm=typeof CMK!=='undefined'?CMK:null;ctx=g2;drawSkullHead.k=1;if(cm)CMK=null;try{drawSkullHead(e)}finally{drawSkullHead.k=0;ctx=sv;if(cm)CMK=cm}
     g2.globalCompositeOperation='source-in';g2.globalAlpha=1;for(const o of rows)g2.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);g2.globalCompositeOperation='source-over';
     ctx.save();ghoulCut(ctx,e);ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;const dx=Math.floor(T.a*bx+T.e),dy=Math.floor(T.d*by+T.f),dw=Math.ceil(T.a*bW),dh=Math.ceil(T.d*bH);ctx.drawImage(M,dx,dy,dw,dh,dx,dy,dw,dh);ctx.restore()}}
+/* the depth row a strip of flame is drawn at: where it splashes on the great head's near half (you in front of it or beside it), it goes
+   after the head, so the flame shows on it instead of behind it */
+function skullFlameRow(r,c){for(const e of skulls){if(e.studio||e.st==='dead'||skullGone(e)||P.y<e.y-.5)continue;const hr=depthRow(e.x,e.y);if(r<hr&&r>=hr-3&&Math.abs(c+.5-e.x)<SK_BODY+1.5)return hr+.01}return r}
 /* a flame particle at p reaching its body */
 /* under the water (sinking, gone, rising): nothing reaches it */
 function skullGone(e){return e.st==='under'||(e.sk||0)>.5}
