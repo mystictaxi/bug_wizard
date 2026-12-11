@@ -106,13 +106,12 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   // (a bright edge, then the body darkening down to a shadow line under the next band), lumps over it all, darker patches, grime at the foot
   const bx=[];for(let x=0;x<w;){const k=12+Math.floor(hs(x,1,11)*16);bx.push([x,x+k,Math.floor(hs(x,2,11)*6),4.5+hs(x,3,11)*3]);x+=k}
   const blk=x=>{for(const B of bx)if(x<B[1])return B;return bx[bx.length-1]};
-  if(CR)crgCliffFill(w,H0,line,fh,tE,put,sd);/* the crags: mossy rounded rock (src/outdoors/crags.js) */else
   for(let x=0;x<w;x++){const B=blk(x),ln=line[x],bt=Math.round(ln+fh);for(let y=Math.max(0,tE[x]);y<bt;y++){const r=y-ln,yy=r+B[2]+(x-B[0])*.14*(hs(B[0],4,11)-.5)+gVN(x*.07,y*.05,sd+2)*4+gVN(x*.2,y*.3,sd+7)*1.4,bi=Math.floor(yy/B[3]),bp=yy/B[3]-bi,yb=r/fh,jt=hs(B[0],bi,12)<.5;
     let v=bp<.16?.66:bp<.3?.48:bp>.86?.14:.36-(bp-.3)*.25;v+=(gVN(x*.3,y*.3,sd+9)-.5)*.16+(hs(x,y)-.5)*.06;if(gVN(x*.15,y*.1,sd+14)>.72)v-=.08;
     if(jt){if(x===B[0]&&x>0)v=.08;else if(x===B[0]+1)v+=.1;else if(x===B[1]-1)v-=.06}/* the joint: a dark split, the block's west edge catching light */
     if(y>bt-4)v-=.12*(y-(bt-4))/4;if(y===tE[x])v=Math.max(v,.62);else if(y===tE[x]+1)v=Math.max(v,.44);/* a crag's top takes the moon */
     const moss=(bp<.3||yb<.3)&&gVN(x*.13,y*.16,sd+5)>.6;
-    if(CR&&gVN(x*.16,y*.2,sd+5)>.6&&(bp<.4||yb<.5)){put(x,y,CRG_LCH[v>.4?1:0]);continue}/* lichen: orange crusts, thickest on the bands' tops */put(x,y,!CR&&moss?MS[Math.max(0,Math.min(4,Math.round(v*5+.6)))]:ST[Math.max(0,Math.min(6,Math.round(v*6+.3)))])}}
+    if(CR&&gVN(x*.16,y*.2,sd+5)>.78&&(bp<.4||yb<.5)){put(x,y,CRG_LCH[v>.4?1:0]);continue}/* lichen: orange crusts, thickest on the bands' tops */put(x,y,!CR&&moss?MS[Math.max(0,Math.min(4,Math.round(v*5+.6)))]:ST[Math.max(0,Math.min(6,Math.round(v*6+.3)))])}}
   // cracks: a dark line down the face here and there, a lit edge on its west side
   if(!CR)for(let k=Math.round(w/16*1.3),i=0;i<k;i++){let x=3+Math.floor(hs(i,7,2)*(w-6)),y=Math.round(line[x]+2+hs(i,9,2)*fh*.4);const len=4+hs(i,3,2)*fh*.7;for(let s=0;s<len;s++,y++){if(hs(x,y,4)<.3)x+=hs(x,y,5)<.5?-1:1;if(x<0||x>=w||y>=line[x]+fh-1||!op(x,y))break;put(x,y,ST[0]);if(op(x-1,y))put(x-1,y,ST[3])}}
   // rubble along the foot, half in the ground in front
