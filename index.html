@@ -9312,12 +9312,12 @@ function skullGrid(v,lift,sw,gz=[0,0]){const{W:Wd,H:Hd,cx,G}=SKH,R=Math.round,g=
      sides), not a ball. The face takes up the front of it, wider at the jaw so the teeth run back along the sides; behind it the same skin runs
      round the cheeks and temples, and only from behind the ears does the thin hair hang over it. The nose and brow jut, the sockets and every hole
      sink in, so side on the nose stands out in front of the eye. Hair strands are stripes fixed to the surface, so they turn with it */
-  const um=new Uint8Array(Wd*Hd),lip=new Int16Array(Wd).fill(-1)/* where the upper teeth end, per column */,head=Array.from({length:Hd},()=>Array(Wd).fill('.')),zb=Array.from({length:Hd},()=>new Float32Array(Wd).fill(-1e9)),hs=i=>((i*2654435761)>>>0)%97/97,
+  const um=new Uint8Array(Wd*Hd),sm=new Uint8Array(Wd*Hd)/* which socket a pixel shows, so an eye only shows in its own */,lip=new Int16Array(Wd).fill(-1)/* where the upper teeth end, per column */,head=Array.from({length:Hd},()=>Array(Wd).fill('.')),zb=Array.from({length:Hd},()=>new Float32Array(Wd).fill(-1e9)),hs=i=>((i*2654435761)>>>0)%97/97,
     SE=2.2,sr=f=>1/Math.pow(Math.abs(Math.cos(f))**SE+Math.abs(Math.sin(f))**SE,1/SE),x0=f=>sr(f)*Math.sin(f);
   for(let y=0;y<FH;y++){const lr=SKH.lr[y];if(!lr)continue;const dn=y/FH,c0=(lr[0]+lr[1])/2,Rr=((lr[1]-lr[0])/2+.5)*1.06,up=y<SKYM?SKYM-y:0,N=R(Rr*10);
     const A=dn<.5?1.3:dn<.62?1.3+(dn-.5)/.12*.45:1.75/* how far round the face reaches: well round the cheekbones up top, back to the hinge at the jaw */;
-    for(let i=0;i<N;i++){const ph=-Math.PI+(i+.5)/N*2*Math.PI,ap=Math.abs(ph);let c,bu=0;
-      if(ap<=A){const sx=Math.max(lr[0],Math.min(lr[1],Math.floor(c0+(Rr/1.06)*(.55*ph/A+.45*Math.sin(ph/A*1.2)/Math.sin(1.2)))));c=SKREF[y][sx];if(c==='.')c='p';
+    for(let i=0;i<N;i++){const ph=-Math.PI+(i+.5)/N*2*Math.PI,ap=Math.abs(ph);let c,bu=0,so=0;
+      if(ap<=A){const sx=Math.max(lr[0],Math.min(lr[1],Math.floor(c0+(Rr/1.06)*(.55*ph/A+.45*Math.sin(ph/A*1.2)/Math.sin(1.2)))));c=SKREF[y][sx];if(c==='.')c='p';so=y>=31&&y<=45?(sx>=10&&sx<=36?1:sx>=42&&sx<=68?2:0):0;
         bu=c==='K'||c==='M'||c==='m'||c==='g'?-.04/* sunk: sockets, the nose's hole, the gaps in the teeth */:c==='t'||c==='T'?-.02:.02;
         if(dn>.46&&dn<.6&&ap<.3)bu+=.09*(1-ap/.3)*(c==='K'?.6:1)/* the nose juts */;
         if(dn>.3&&dn<.44)bu+=.06*Math.cos(ph)/* the brow */}
@@ -9327,15 +9327,15 @@ function skullGrid(v,lift,sw,gz=[0,0]){const{W:Wd,H:Hd,cx,G}=SKH,R=Math.round,g=
       const ob=dn<.45?.8+.35*Math.sin(dn/.45*Math.PI/2):dn<.72?1.15-(dn-.45)/.27*.3:.85-(dn-.72)*.9/* the back of the skull, side on: a rounded bulge, tucking in to the neck */,
         r=Rr*sr(ph)*(1+bu)*(Math.cos(ph)<0?1+(ob-1)*-Math.cos(ph):1),ps=ph+th,l=r*Math.sin(ph),[f2,h2]=up?rot(r*Math.cos(ph),up,Rr):[r*Math.cos(ph),0],z=f2*Math.cos(th)-l*Math.sin(th),X=ox+R(c0+l*Math.cos(th)+f2*Math.sin(th)-.5),Y=up?oy+SKYM-R(h2):oy+y;if(Y<0||Y>=Hd)continue;if(up&&up<=4&&Math.cos(ps)>0&&X>=0&&X<Wd&&Y>lip[X])lip[X]=Y/* the upper teeth's edge, facing us */;
       if((c==='h'||c==='H')&&Math.cos(ps)<.3&&y>FH*.2&&hs(y*31+Math.floor(ph*9))<.5)c='Z'/* ragged where it curves away: see-through, but hides what is behind */;
-      if(X>=0&&X<Wd&&z>zb[Y][X]){zb[Y][X]=z;head[Y][X]=c;um[Y*Wd+X]=up?1:0;if(up&&Y+1<Hd&&head[Y+1][X]==='.'&&zb[Y+1][X]<-1e8){head[Y+1][X]=c;um[(Y+1)*Wd+X]=1}/* fill the seams the tilt opens */}}}
+      if(X>=0&&X<Wd&&z>zb[Y][X]){zb[Y][X]=z;head[Y][X]=c;um[Y*Wd+X]=up?1:0;sm[Y*Wd+X]=so;if(up&&Y+1<Hd&&head[Y+1][X]==='.'&&zb[Y+1][X]<-1e8){head[Y+1][X]=c;um[(Y+1)*Wd+X]=1}/* fill the seams the tilt opens */}}}
   /* the eyes: two big milky balls sunk in the sockets, drawn as spheres (lit from above and in front, a dull glint, the underside in shadow); the
      clouded pupil sits on the ball where it looks: the way the head faces, turned toward the player (gz: steps across, and down or up) */
   {const U=u=>{let lo=-3,hi=3;for(let i=0;i<30;i++){const m=(lo+hi)/2,A=1.3,v=.55*m/A+.45*Math.sin(m/A*1.2)/Math.sin(1.2);if(v<u)lo=m;else hi=m}return(lo+hi)/2},
     ER=8.6,gx=th+gz[0]*.3,gy=.22+gz[1]*.25,gl=[Math.sin(gx)*Math.cos(gy),Math.sin(gy),Math.cos(gx)*Math.cos(gy)];
-    for(const ex of SKEYE){const y=SKEYE.y,lr=SKH.lr[y],c0=(lr[0]+lr[1])/2,Rh=(lr[1]-lr[0])/2+.5,ph=U((ex-c0)/Rh),Rr=Rh*1.06,rc=Rr*sr(ph)-ER*.6,ps=ph+th,
+    for(const[ei,ex]of SKEYE.entries()){const y=SKEYE.y,lr=SKH.lr[y],c0=(lr[0]+lr[1])/2,Rh=(lr[1]-lr[0])/2+.5,ph=U((ex-c0)/Rh),Rr=Rh*1.06,rc=Rr*sr(ph)-ER*.6,ps=ph+th,
       up=SKYM-y,[ef,eh]=rot(rc*Math.cos(ph),up,Rr),el=rc*Math.sin(ph),cx2=ox+c0+el*Math.cos(th)+ef*Math.sin(th),cz=ef*Math.cos(th)-el*Math.sin(th),cy2=oy+SKYM-eh;
       for(let dy=-Math.ceil(ER);dy<=Math.ceil(ER);dy++)for(let dx=-Math.ceil(ER);dx<=Math.ceil(ER);dx++){const q=dx*dx+dy*dy*1.05;if(q>ER*ER)continue;
-        const X=R(cx2+dx),Y=R(cy2+dy);if(X<0||Y<0||X>=Wd||Y>=Hd)continue;const dz=Math.sqrt(ER*ER-q),zz=cz+dz;if(zz<=zb[Y][X]-1.5)continue;
+        const X=R(cx2+dx),Y=R(cy2+dy);if(X<0||Y<0||X>=Wd||Y>=Hd)continue;const dz=Math.sqrt(ER*ER-q),zz=cz+dz;if(sm[Y*Wd+X]!==ei+1||zz<=zb[Y][X]-3)continue;
         const n=[dx/ER,dy/ER,dz/ER],lt=-.35*n[0]-.55*n[1]+.75*n[2],pv=n[0]*gl[0]+n[1]*gl[1]+n[2]*gl[2];
         let c=lt>.78?'g':lt>.25?'M':'m';if(pv>.965)c='q';else if(pv>.94)c=(X+Y)&1?'q':c==='g'?'M':c/* the pupil's edge, clouded */;
         if(dy<-ER*.55)c='p'/* the lid over its top */;zb[Y][X]=zz;head[Y][X]=c}}}
