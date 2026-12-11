@@ -9451,14 +9451,14 @@ function skullArt(k,lift,sw,base,rx,ry,warm,gz=[0,0],lt=null,bl=0){const key=k+'
   SKH.c.set(key,cv);return cv}
 function drawSkullHead(e){/* no flame-hit tint on it: its hurt shows on the life bar */if(NESA&&!drawSkullHead.k){drawSkullHead.k=1;try{nesKeep(()=>drawSkullHead(e))}finally{drawSkullHead.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*6-gy0)/u)*u;
-  let L=worbLight(e.x,e.y,e);{/* the torch reaches it a good way out, as it does a ghoul */const dT=Math.hypot(LX-e.x,LY-e.y),tc=Math.max(skCine&&skCine.e===e?.3:0/* lit for its reveal, however far */,sightClr(P.x,P.y,e.x,e.y)?Math.max(0,1-dT/9.5)*.5:0),I=Math.max(e.wl?e.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
+  let L=worbLight(e.x,e.y,e);{/* the torch reaches it a good way out, as it does a ghoul */const dT=Math.hypot(LX-e.x,LY-e.y),tc=sightClr(P.x,P.y,e.x,e.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(e.wl?e.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
     if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?1:L.warm}}}
     /* the pupils follow the player: how far round from where the head faces, in steps, and down when he is close below */
   const da=skWrap(Math.atan2(P.x-e.x,P.y-e.y)-(e.dir|0)*Math.PI/4),gz=[Math.max(-2,Math.min(2,Math.round(da/.3))),P.y-e.y>1.5?1:P.y<e.y-.5?-1:0];
   if(e.st==='stun')gz[0]=0,gz[1]=-4/* stunned, its eyes roll up under the lids: only a sliver of the pupils shows */;
   /* the lights that reach it, rounded so the art is redrawn only when they move a little */const lt=[],qz=v=>Math.round(v*2)/2;
   if(!STUDIO)for(const l of lastLs){if(l[3]<=.05)continue;const cl=l[5];if(cl&&(e.x<cl.x0||e.x>cl.x1||e.y<cl.y0||e.y>cl.y1))continue;if(Math.hypot(l[0]-e.x,l[1]-e.y)<l[2]+3)lt.push([qz(l[0]-e.x),qz(l[1]-e.y),Math.round(l[2]),Math.round(l[3]*20)/20])}
-  if(!STUDIO&&sightClr(P.x,P.y,e.x,e.y))lt.push([qz(LX-e.x),qz(LY-e.y),9.5,.5]);if(skCine&&skCine.e===e)lt.push([0,4,9,.35])/* its reveal: a light on its face */;
+  if(!STUDIO&&sightClr(P.x,P.y,e.x,e.y))lt.push([qz(LX-e.x),qz(LY-e.y),9.5,.5]);
   const cv=skullArt(e.dir|0,e.lift|0,e.sw|0,L.base,L.rx,L.ry,L.warm,gz,STUDIO?null:lt,e.blind|0);
   ctx.save();ctx.imageSmoothingEnabled=false;
   /* its contact shadow, under the jaw */ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(px,fy-u*2,u*40,u*6,0,0,6.283);ctx.fill();
@@ -9512,7 +9512,7 @@ function skCineTick(dt){updMusic(dt);const C=skCine,e=C.e,es=x=>x<0?0:x>1?1:x*x*
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
   if(C.t>=SKC.pan+SKC.hold+SKC.back){camX=C.x0;camY=C.y0;skCine=null;e.seen=1;e.cd=1;e.lift=0}}
 /* it lies still in the middle room until you come into that room (owner, Dec 11) */
-function skullWakes(e,d){const r=e.room;if(!r)return d<11&&sightClr(e.x,e.y,P.x,P.y);const sx=X(e.x),sy=Y(e.y);return sx>-TS*2&&sx<VW+TS*2&&sy>0&&sy<VH+TS*.5&&sightClr(e.x,e.y,P.x,P.y)/* as soon as it is on screen, in your line of sight */}
+function skullWakes(e,d){const r=e.room;if(!r)return d<11&&sightClr(e.x,e.y,P.x,P.y);return d<7.5&&sightClr(e.x,e.y,P.x,P.y)/* close enough that your torch lights it */}
 function skullFree(x,y){const r=SK_BODY;for(let b=Math.floor(y-r);b<=Math.floor(y+r);b++)for(let a=Math.floor(x-r);a<=Math.floor(x+r);a++)if(isSolid(a,b)&&Math.hypot(x-clamp(x,a,a+1),y-clamp(y,b,b+1))<r)return false;return true}
 /* a ghoul in its way: nothing walks through anything else, so a ghoul standing where it would move blocks it */
 function skullBlocker(e,x,y){for(const g of ghouls)if(!g.eaten&&g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&g.st!=='hold'&&Math.hypot(g.x-x,g.y-y)<SK_BODY+.4&&Math.hypot(g.x-x,g.y-y)<Math.hypot(g.x-e.x,g.y-e.y))return g;return null}
