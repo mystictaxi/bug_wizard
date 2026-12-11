@@ -48,14 +48,14 @@ function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F,rn=Math.random;for(let k=
 // does a box (in tiles) cover any of a face?
 function ldgHits(x0,y0,x1,y1){for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(W-1,Math.floor(x1));x++){const k=x+y*W;if(LDG.F[k]&&!LDG.RP[k])return true}return false}
 // may a walker go from tile a to the next tile b? 0 no, 1 yes, 2 yes: off a lip (a drop)
-function ldgOk(a,b){const r=ldgOk0(a,b);return r===2&&LDG.nd?0:r}/* LDG.nd (the crags): sheer lips, no hopping down; the only ways are the breaks */
+function ldgOk(a,b){const r=ldgOk0(a,b);if(!r&&LDG.cl&&!LDG.F[a]&&!LDG.F[b]&&LDG.E[b]-LDG.E[a]===1)return 1;/* LDG.cl (the crags): a bank one step high you can climb back up */return r}
 function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(RP[a]||RP[b])return F[b]&&!RP[b]?0:1;
   if(F[b]){if(F[a])return 1;const d=b-a;return(d>=W-1&&d<=W+1||d===1||d===-1)/* sideways too: where the lip jogs a row, its face stands beside the upper ground (owner, Dec 9: "can't jump off diagonal ledges") */&&E[a]>E[b]?2:0}
   if(F[a])return E[b]<=E[a]?1:0;return E[b]>E[a]?0:E[b]<E[a]?2:1}
 // the player: walking (or knocked) off a lip is a hop out and down to the foot
 function ldgPlayer(a,b,dt){if(!LDG)return;
   if(P.drop){const D=P.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);P.x=D.x0+D.dx*s;P.y=D.y0+(D.y1-D.y0)*s*s;P.vx=P.vy=0;
-    if(s>=1){P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:'#55536a',s:rnd(.06,.12)});/* a puff of dust */
+    if(s>=1){P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]?'#424c98':'#55536a',s:rnd(.06,.12)});/* a puff of dust, or a splash landing in water */
       shake=Math.max(shake,.1+.08*D.h);if(D.h>=LDG_HURT){P.armor=0;P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
   if(P.fly||P.grabbed)return;
   /* the lip holds you: walk at it and you stop with your feet on its edge (a probe LDG_LEAN ahead of you, half a tile toward a face below, the

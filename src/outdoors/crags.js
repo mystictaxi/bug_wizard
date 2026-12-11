@@ -57,27 +57,34 @@ function crgIsles(G,rx,ry,rw,rh,rn,mark){
     if(!vert){if(A.x0>B.x0)[A,B]=[B,A];const R=A.C?B:A,yb=R.yb,h=R.h;for(let y=yb-2;y<=yb;y++)for(let x=A.x1-1;x<=B.x0+1;x++)land(x,y,h);cws.push([A.x1-3,yb-3,B.x0-A.x1+7,4]);continue}
     if(A.y0>B.y0)[A,B]=[B,A];/* A north, B south */let lo=Math.max(A.x0,B.x0)+2,hi=Math.min(A.x1,B.x1)-5;if(A.C){lo=Math.max(lo,A.x0+7);hi=Math.min(hi,A.x1-10)}/* clear of the clearing's rounded corners */const x=lo+ri(Math.max(1,hi-lo+1));
     for(let c=x;c<=x+3;c++)for(let y=A.yb+1;y<=B.yb&&(y<B.y0+2||!M[c+y*W]);y++)land(c,y,0);cws.push([x-1,A.yb,6,B.y0-A.yb+3]);brk.push({x0:x,x1:x+3,y:A.yb,h:A.h})}
-  // the lips jog: along each terrace's south edge the bottom row steps back a tile for a stretch now and then (3-6 tiles each), clear of the
-  // terrace's ends, its breaks and causeways, so no cliff runs dead straight
-  for(const K in I){const S=I[K];if(S.C)continue;let x=S.x0+4,up=0;while(x<=S.x1-4){const n=3+ri(4);for(let c=x;c<Math.min(x+n,S.x1-3);c++){if(!up)continue;if(brk.some(B=>c>=B.x0-2&&c<=B.x1+2)||cws.some(C=>c>=C[0]&&c<C[0]+C[2]&&S.yb>=C[1]&&S.yb<C[1]+C[3]))continue;const k=c+S.yb*W;M[k]=0;HT[k]=0}x+=n;up=up?0:rn()<.6?1:0}}
+  // streams: on a few of the taller terraces a channel two tiles wide cuts across the top, from the water behind (north of) it to its south face,
+  // where it spills over as a waterfall (run.wf), so the water steps down from terrace to terrace and never comes out of the path itself
+  const chn=[];{const TS=Object.values(I).filter(S=>!S.C&&S.h>=2&&S.x1-S.x0>=12).sort(()=>rn()-.5);for(const S of TS){if(chn.length>=6)break;const lo=S.x0+4,hi=S.x1-6;let c=-1;
+      for(let t=0;t<8&&c<0;t++){const x=lo+ri(Math.max(1,hi-lo));if(brk.some(B=>x+1>=B.x0-3&&x<=B.x1+3)||cws.some(C=>x+1>=C[0]-1&&x<=C[0]+C[2]&&S.yb>=C[1]-2&&S.y0<=C[1]+C[3]))continue;c=x}if(c<0)continue;
+      let open=1;for(let x=c;x<=c+1;x++)if(M[x+(S.y0-1)*W])open=0;if(!open)continue;/* water must lie behind it */
+      for(let y=S.y0-1;y<=S.yb;y++)for(let x=c;x<=c+1;x++){const k=x+y*W;M[k]=0;HT[k]=0}chn.push({x0:c,x1:c+1,y:S.yb,h:S.h})}}
+  // the lips jog: along each row of terraces the bottom row steps back a tile for a stretch now and then (3-6 tiles each, a whole stretch or
+  // none), clear of the breaks and the streams, so no cliff runs dead straight
+  {const ybs=[...new Set(Object.values(I).filter(S=>!S.C).map(S=>S.yb))];for(const yb of ybs){let x=rx,up=0;while(x<rx+rw){const n=3+ri(4);
+      if(up){let ok=1;for(let c=x-1;c<=x+n;c++){const k=c+yb*W;if(!M[k]||!HT[k]||!M[k-W]||M[k+W]||chn.some(C=>c>=C.x0-3&&c<=C.x1+3)||brk.some(B=>c>=B.x0-2&&c<=B.x1+2))ok=0}/* the whole stretch, a tile either side, on one face */
+        if(ok)for(let c=x;c<x+n;c++){const k=c+yb*W;M[k]=0;HT[k]=0}}x+=n;up=up?0:rn()<.7?1:0}}}
   // the pond in the clearing, and the little island in it with Worb's hut
   const C=I.C;C.hz=hz;const pcx=Math.round((C.x0+C.x1)/2),pcy=Math.round((C.y0+C.yb)/2)+1,PW=8,py0=pcy-6,py1=pcy+5,hutI={x0:pcx-4,x1:pcx+3,y0:py0+3,yb:py0+6};
   for(let y=py0;y<=py1;y++)for(let x=pcx-PW;x<=pcx+PW-1;x++){const e=Math.min(x-(pcx-PW),pcx+PW-1-x),dy=Math.min(y-py0,py1-y);if(e<3&&y<py0+1)continue;/* its north bank's corners a row lower: 3 tiles each */if(y>=py1-1&&e+(py1-y)<2)continue;/* the south corners rounded */const k=x+y*W;M[k]=0;HT[k]=0}
   for(let y=hutI.y0;y<=hutI.yb;y++)for(let x=hutI.x0;x<=hutI.x1;x++){if(y===hutI.y0&&(x===hutI.x0||x===hutI.x1))continue;land(x,y,C.h)}
   G.isle={x:pcx,y:hutI.y0+1,x0:hutI.x0,x1:hutI.x1,y0:hutI.y0,yb:hutI.yb};G.toxic=[{x:pcx-6,y:py1-2,w:1}];/* a spot of the toxic water (the studio's subject) */
   // the lips: wherever land meets lower ground to its south; then gathered into runs column by column (a run's lip jogs no more than its face is tall)
-  const lp=[];for(let x=rx;x<rx+rw;x++){const L2=[];for(let y=ry;y<ry+rh-1;y++){const k=x+y*W;if(M[k]&&HT[k]&&!M[k+W])L2.push({y,h:HT[k]})}for(const B of brk)if(x>=B.x0&&x<=B.x1)L2.push({y:B.y,h:B.h,rp:1});lp.push(L2)}
-  {let open=[];for(let x=rx;x<rx+rw;x++){const nx=[];for(const p of lp[x-rx]){let R=null;for(const O of open)if(O.h===p.h&&Math.abs(O.L[O.L.length-1]-p.y)<=Math.min(1,p.h)&&!nx.includes(O)){R=O;break}if(!R){R={x0:x,L:[],rp:[],h:p.h,sd:(rn()*1e9)>>>0};runs.push(R)}R.L.push(p.y);R.rp.push(p.rp?1:0);R.x1=x;nx.push(R)}open=nx}}
+  const lp=[];for(let x=rx;x<rx+rw;x++){const L2=[];for(let y=ry;y<ry+rh-1;y++){const k=x+y*W;if(M[k]&&HT[k]&&!M[k+W])L2.push({y,h:HT[k]})}for(const B of brk)if(x>=B.x0&&x<=B.x1)L2.push({y:B.y,h:B.h,rp:1});for(const C of chn)if(x>=C.x0&&x<=C.x1)L2.push({y:C.y,h:C.h,wf:1});lp.push(L2)}
+  {let open=[];for(let x=rx;x<rx+rw;x++){const nx=[];for(const p of lp[x-rx]){let R=null;for(const O of open)if(O.h===p.h&&Math.abs(O.L[O.L.length-1]-p.y)<=Math.min(1,p.h)&&!nx.includes(O)){R=O;break}if(!R){R={x0:x,L:[],rp:[],wf:new Set(),h:p.h,sd:(rn()*1e9)>>>0};runs.push(R)}if(p.wf)R.wf.add(R.L.length);R.L.push(p.y);R.rp.push(p.rp?1:0);R.x1=x;nx.push(R)}open=nx}}
   for(const R of runs){R.rp=Uint8Array.from(R.rp);for(let c=0;c<R.L.length;c++){const x=R.x0+c,l=R.L[c];for(let r=1;r<=R.h;r++){const k=x+(l+r)*W;if(k>=N)continue;F[k]=r;FH[k]=R.h;if(R.rp[c])RP[k]=1}}
     /* the face tapers into a break (ldgArt): where it shows less than half its height the way is open there too */
     const NW=R.L.length,rp=R.rp,fh=R.h*16,TP=Math.round(12+fh*.4);if(rp.some(v=>v))for(let c=0;c<NW;c++){if(rp[c])continue;let best=1e9,gw=0;for(let g=0;g<NW;g++){if(!rp[g])continue;const d=g<c?(c*16+8)-(g*16+15):(g*16)-(c*16+8);if(d<best){best=d;let a0=g,a1=g;while(a0>0&&rp[a0-1])a0--;while(a1<NW-1&&rp[a1+1])a1++;gw=(a1-a0+1)*16}}
       const TI=Math.max(0,Math.min(TP*1.6,(gw-48)/2)),TO=TP*1.5+(TP*1.6-TI)*.6,u=Math.max(0,Math.min(1,(best-1+TI)/(TI+TO))),hf=u*u*(3-2*u);if(hf<.5)for(let r=1;r<=R.h;r++)RP[R.x0+c+(R.L[c]+r)*W]=3}
     if(G.creep)for(let c=0;c<NW;c++){const x=R.x0+c,l=R.L[c];let cv=0;for(let y=l;y<=l+R.h+1;y++)if(G.creep[x+y*W])cv=1;if(cv)for(let r=1;r<=R.h;r++)RP[x+(l+r)*W]=RP[x+(l+r)*W]||3}
     for(let c=0;c<NW;c++){const x=R.x0+c;mark(x,R.L[c]-1,1,R.h+2,0);for(let r=1;r<=R.h;r++)G.grass[x+(R.L[c]+r)*W]=0}}
-  // springs: on about every other stretch of face, water wells out of a crack under the lip and falls over the rock into the water below
-  for(const R of runs){R.wf=new Set();const NW=R.L.length;if(NW<10||rn()<.4)continue;for(let k=0;k<6;k++){const c=3+ri(NW-7),l=R.L[c];if(R.rp[c]||R.rp[c+1]||R.L[c+1]!==l)continue;if(M[R.x0+c+(l+R.h+1)*W]||M[R.x0+c+1+(l+R.h+1)*W])continue;/* only over water */R.wf.add(c);if(rn()<.4)R.wf.add(c+1);break}}
   for(const B of brk)ramps.push({x0:B.x0,x1:B.x1,h:B.h,kind:1,y:B.y,sd:(rn()*1e9)>>>0});
-  LDG={E,F,FH,RP,runs,ramps,nd:1};
+  for(let k=0;k<N;k++)if(M[k])E[k]=1;/* the paths stand a low bank above the water: step off and you hop down into it, climb back out anywhere a face isn't in the way */
+  LDG={E,F,FH,RP,runs,ramps,cl:1};
   // everything else is the toxic water (the forest's pool art draws it as one body); nothing is placed in it
   const wi=2+FLOORK.indexOf('water');for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(M[k]||F[k]||(G.creep&&G.creep[k]))continue;flOv[k]=wi;G.grass[k]=0;mark(x,y,1,1,0)}
   // keep the ways clear: each break, the causeways' ends, the hut's island
@@ -216,7 +223,6 @@ piece('worb_hut',{kind:'prop',label:"Worb's hut",studio:['worb_hut'],art:gHutArt
 // a hit a moment after you step in, then one every CRG_TOX seconds you stay in, a sickly green fizz round your feet
 const CRG_TOX=1.1;
 function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=.35;return}
-  if(a!=null&&a!==k&&!G.wet[a]&&!(P.hop>0)){P.hop=.26;sfx('whoosh');for(let i=0;i<12;i++)parts.push({x:P.x+rnd(-.4,.4),y:P.y+.2,vx:rnd(-1.8,1.8),vy:rnd(-2.2,-.6),life:rnd(.35,.7),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.06,.12)})}/* off the bank: a short hop down into the water, a splash */
   if(Math.random()<dt*14)parts.push({x:P.x+rnd(-.4,.4),y:P.y+rnd(-.05,.3),vx:rnd(-.2,.2),vy:rnd(-.9,-.4),life:rnd(.3,.6),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.05,.1)});
   P.toxT=(P.toxT??.35)-dt;if(P.toxT<=0){P.toxT=CRG_TOX;hurtPlayer(1)}}
 piece('toxic_water',{kind:'terrain',label:'Toxic water (hurts)',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
