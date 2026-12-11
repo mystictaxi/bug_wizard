@@ -13,7 +13,7 @@ let skulls=[];/* {x,y,yaw,dir,lift,studio} */
 const skE=q=>Math.sqrt(Math.max(0,1-q*q)),
   skW=dy=>dy<-4?21*skE((dy+4)/14.5):dy<2?19.5:dy<7?20.5:dy<12?20.5-(dy-7)*1.1:15-(dy-12)*.3,
   skF=dy=>dy<-4?19*skE((dy+4)/14.5):dy<-1?19.5:dy<3?17.5:dy<9?19.5+(dy-3)*.25:dy<11?18:19.5;
-const SKH={W:170,H:172,cx:85,G:115/* the floor row under the jaw */,S:1.35/* the views are laid out in units 1.35 px: 5 tiles across with the hair (owner, Dec 11: "5 tiles to get full detail... like it can eat the player whole") */,c:new Map(),
+const SKH={W:170,H:180,cx:85,G:125/* the floor row under the jaw */,S:1.35/* the views are laid out in units 1.35 px: 5 tiles across with the hair (owner, Dec 11: "5 tiles to get full detail... like it can eat the player whole") */,c:new Map(),
   ramp:{n:GHOUL.ramp.n,r:GHOUL.ramp.r,h:GHOUL.ramp.h,f:['#1a0d0a','#3e2119','#6a3c2c','#86523c']/* raw, rotting flesh (owner, Dec 11: "more fleshy... more gross") */,m:['#2e3440','#5a6474','#8a94a6','#a8b2c2']/* milky eyes, never white */,q:['#14171e','#262c3a','#3a4458','#4a5670']/* their clouded pupils */},
   key:{n:['n',1],b:['n',2],r:['r',1],R:['r',2],h:['h',1],H:['h',2],p:['f',0],f:['f',1],F:['f',2],L:['f',3],M:['m',1],m:['m',2],g:['m',3],q:['q',1],Q:['q',2]},
   /* the five drawn views. f: the face's middle (px right of the cranium's), rx: the cranium's half width; sock: eye sockets [x,y,half w,half h];
@@ -21,11 +21,11 @@ const SKH={W:170,H:172,cx:85,G:115/* the floor row under the jaw */,S:1.35/* the
      (screen x,y: the floor's north is up the screen); roots: the hairline, as [from angle, to angle, layer] round the cranium (0 = top, + clockwise) */
   /* the skull's outline, not a ball (owner, Dec 11): a dome, the temples drawn in, the cheekbones out, the upper jaw narrowing to the teeth;
      side on, a round back, the brow jutting, the socket's notch, the nasal bone out, the upper jaw forward. sil(dy) gives [left, right] at a row, in view units */
-  V:[{sil:dy=>{const w=skW(dy);return[-w,w]},f:0,rx:21,sock:[[-9,-1,5.5,6.5],[9,-1,5.5,6.5]],nose:[0,4],teeth:[-13,13],jaw:[0,15],hair:(x,y)=>false,T:[0,-1],roots:[[-105,-40,0],[40,105,0]]},
-     {sil:dy=>[-(dy<-4?20*skE((dy+4)/14.5):dy<8?20:20-(dy-8)*.9),skW(dy)*.55+skF(dy)*.45],f:7,rx:20,sock:[[-1,-1,5,6.5],[13,-1,3,6]],nose:[8,3],teeth:[-8,19],jaw:[6,13],hair:(x,y)=>x<-9+y*.25,T:[-.7,-.7],roots:[[-130,-20,1],[20,60,0]]},
-     {sil:dy=>[dy>11?-3:-19*skE((dy+2)/16),skF(dy)],f:13,rx:19,sock:[[12,-1,3.5,6]],nose:[18,1.6],teeth:[6,20],jaw:[10,9],hair:(x,y)=>x<(y>6?-5:1),T:[-1,0],roots:[[-160,-5,1],[5,35,0]]},
-     {sil:dy=>[-20*skE((dy+2)/16.5),dy>10?12:20*skE((dy+3)/15.5)],f:22,rx:20,sock:[],nose:null,teeth:null,jaw:[9,7],hair:(x,y)=>x<14-(y>4?4:0),T:[-.7,.7],roots:[[-170,110,1]]},
-     {sil:dy=>{const w=dy>8?Math.max(0,20-(dy-8)*1.4):21*skE((dy+1)/17.5);return[-w,w]},f:0,rx:21,sock:[],nose:null,teeth:null,jaw:null,hair:()=>true,T:[0,1],roots:[[-125,125,1]]}]};
+  V:[{sil:dy=>{const w=skW(dy);return[-w,w]},f:0,rx:21,sock:[[-9,-1,5.5,6.5],[9,-1,5.5,6.5]],nose:[0,4],teeth:[-13,13],jaw:[0,14,0,0],tilt:[0,0,.12,11],neck:[0,8],hair:(x,y)=>false,T:[0,-1],roots:[[-105,-40,0],[40,105,0]]},
+     {sil:dy=>[-(dy<-4?20*skE((dy+4)/14.5):dy<8?20:20-(dy-8)*.9),skW(dy)*.55+skF(dy)*.45],f:7,rx:20,sock:[[-1,-1,5,6.5],[13,-1,3,6]],nose:[8,3],teeth:[-8,19],jaw:[5,12,0,3],tilt:[-6,.55,.1,5],neck:[-2,8],hair:(x,y)=>x<-9+y*.25,T:[-.7,-.7],roots:[[-130,-20,1],[20,60,0]]},
+     {sil:dy=>[dy>11?-3:-19*skE((dy+2)/16),skF(dy)],f:13,rx:19,sock:[[12,-1,3.5,6]],nose:[18,1.6],teeth:[6,20],jaw:[8,11,1],tilt:[-5,1,0,2],neck:[-5,7.5],hair:(x,y)=>x<(y>6?-5:1),T:[-1,0],roots:[[-160,-5,1],[5,35,0]]},
+     {sil:dy=>[-20*skE((dy+2)/16.5),dy>10?12:20*skE((dy+3)/15.5)],f:22,rx:20,sock:[],nose:null,teeth:null,jaw:[5,9,1],tilt:[4,.6,0,3],neck:[0,8.5],hair:(x,y)=>x<14-(y>4?4:0),T:[-.7,.7],roots:[[-170,110,1]]},
+     {sil:dy=>{const w=dy>8?Math.max(0,20-(dy-8)*1.4):21*skE((dy+1)/17.5);return[-w,w]},f:0,rx:21,sock:[],nose:null,teeth:null,jaw:[0,12,0,0],tilt:[0,0,0,6],neck:[0,9],hair:()=>true,T:[0,1],roots:[[-125,125,1]]}]};
 /* the strands: each its own root, length and wave; seeded once */
 SKH.str=(()=>{const o=[];let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<40;i++)o.push({a:R(),rr:.55+R()*.45,ph:R()*6.28,wf:.3+R()*.5,L:10+R()*26,sp:(R()-.5),lt:R()<.25,cut:R()<.3});return o})();
 /* the flesh (owner, Dec 11: not cheese): mottled in soft patches, lumps catching the light, wrinkles as thin dark creases along the lines of a slow noise */
@@ -35,36 +35,62 @@ const skPit=(x,y)=>{const n=skN(x/6,y/5),w=skN(x/9+40,y/3.5+40);if(Math.abs(w-.5
 /* broken teeth: each 3 px tooth its own length, some snapped off or gone */
 const skTooth=(i,up)=>{const h=((i*2654435761)^(up?977:0))>>>0;return h%7===0?0:h%5===1?2:4+h%3};
 const skWrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a};
-/* one view as a grid of materials: v 0..4 (S, SE, E, NE, N), lift (px the cranium is raised off the jaw), sw (the hair's sway frame) */
-function skullGrid(v,lift,sw,po=[0,0]){const{W:Wd,H:Hd,cx,G}=SKH,V=SKH.V[v],g=Array.from({length:Hd},()=>Array(Wd).fill('.')),B=Array.from({length:Hd},()=>Array(Wd).fill('.'));let tg=g;
-  const S=SKH.S,set=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<Wd&&y<Hd)tg[y][x]=c},cy=G-Math.round(27*S)-lift,ry=Math.round(18*S),rx=Math.round(V.rx*S),inC=(x,y)=>{const dy=(y-cy)/S;if(dy<-18||dy>18)return false;const[l,r]=V.sil(dy),dx=(x-cx)/S;return dx>=l&&dx<=r};
-  /* a strand: from its root on the hairline, out and down the cranium's side, straight down to the floor, then dragged out behind */
-  const strand=(h,a0,a1,layer)=>{const A=(a0+(a1-a0)*h.a)*Math.PI/180,c=h.lt?'H':'h';let x=cx+Math.sin(A)*rx*h.rr,y=cy-Math.cos(A)*ry*h.rr;const out=Math.sign(Math.sin(A))||1;
-    for(let i=0;y<G-2;i++){const k=Math.max(0,1-(y-cy+ry)/(ry*1.7));x+=out*k*.7+Math.sin(i*.4+h.ph+sw*.9)*.35;y+=1;if(layer||!inC(x,y))set(x,y,c)}
+/* one view as a grid of materials: v 0..4 (S, SE, E, NE, N), lift (the gape, 0..14), sw (the hair's sway frame), po (where the pupils look)
+   (owner, Dec 11) a severed head gliding on the stump of its neck: the neck's raw cut on the floor in a smear of blood, the jaw and chin on the neck,
+   the skull above. To gape, the skull tilts back on the jaw's hinge (side on it turns; face on it rises and shortens); the jaw stays. */
+function skullGrid(v,lift,sw,po=[0,0]){const{W:Wd,H:Hd,cx,G}=SKH,V=SKH.V[v],S=SKH.S,mk=()=>Array.from({length:Hd},()=>Array(Wd).fill('.')),g=mk(),B=mk(),C=mk();let tg=g;
+  const set=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<Wd&&y<Hd)tg[y][x]=c},a=Math.min(1,lift/14),R=Math.round;
+  const J1=G-R(7*S)/* the chin's foot */,J0=G-R(21*S)/* the top of the lower teeth */,cy=J0-R(15*S),ry=R(18*S),rx=R(V.rx*S),
+    inC=(x,y)=>{const dy=(y-cy)/S;if(dy<-18||dy>18)return false;const[l,r]=V.sil(dy),dx=(x-cx)/S;return dx>=l&&dx<=r};
+  /* the tilt: about the jaw's hinge (under the ear) */
+  const T=V.tilt,hx=cx+R(T[0]*S),hy=J0-R(2*S),ph=-a*.5*T[1],cs=Math.cos(ph),sn=Math.sin(ph),sq=1-T[2]*a,up=a*T[3]*S,
+    fwd=(x,y)=>{const dx=x-hx,dy=y-hy;return[hx+dx*cs-dy*sn,hy+(dx*sn+dy*cs)*sq-up]},inv=(x,y)=>{const X=x-hx,Y=(y-hy+up)/sq;return[hx+X*cs+Y*sn,hy-X*sn+Y*cs]},
+    inCT=(x,y)=>{const[u,w]=inv(x,y);return inC(R(u),R(w))};
+  /* a strand: from its root on the hairline (tilted with the skull), out and down the side, straight down to the floor, then dragged out behind */
+  const strand=(h,a0,a1,layer)=>{const A=(a0+(a1-a0)*h.a)*Math.PI/180,c=h.lt?'H':'h';let[x,y]=fwd(cx+Math.sin(A)*rx*h.rr,cy-Math.cos(A)*ry*h.rr);const out=Math.sign(Math.sin(A))||1,y0=y;
+    for(let i=0;y<G-2;i++){const k=Math.max(0,1-(y-y0)/(ry*1.4));x+=out*k*.7+Math.sin(i*.4+h.ph+sw*.9)*.35;y+=1;if(layer||!inCT(x,y))set(x,y,c)}
     if(h.cut&&v!==4)return;/* some end short of the floor */
     const[tx,tz]=V.T,px=-tz,pz=tx;let fx=x,fy=G-1;for(let i=0;i<h.L*S;i++){const w=Math.sin(i*h.wf+h.ph+sw*.6)*.5,f=h.sp*.45;fx+=tx+px*(f+w);fy+=tz+pz*(f+w);if(i%9===8&&h.sp>.3)continue/* frayed */;set(fx,fy,c)}};
-  /* behind the cranium */
-  tg=B;SKH.str.forEach((h,i)=>{const r=V.roots[i%V.roots.length];if(!r[2])strand(h,r[0],r[1],0)});tg=g;
-  /* the jaw: on the floor, under the face; lower teeth along its top; the hair over its back */
-  if(V.jaw){const jx=cx+Math.round(V.jaw[0]*S),hw=V.jaw[1]*S,J0=G-Math.round(11*S),TB=Math.round(5*S);
-    if(lift>0)for(let y=cy+Math.round(10*S);y<J0;y++)for(let x=jx-hw+2;x<=jx+hw-2;x++)set(x,y,'K')/* the dark of the open mouth */;
-    for(let y=J0;y<=G;y++){const f=(y-J0)/(G-J0),w=hw*(1-f*.3)-(f>.7?((f-.7)/.3)**2*4*S:0);for(let x=Math.ceil(jx-w);x<=jx+w;x++){const d=x-cx;
-      const ti=Math.floor((x-jx+60)/4),tl=Math.round(skTooth(ti,1)*S*.8);set(x,y,v===3||V.hair(d/S,10)&&d/S<V.f-12?'h':y<J0+TB?((x-jx+60)%4===3||y<J0+TB-tl?'K':(y===J0+TB-tl?'b':'n')):skPit(x,y)||(y>G-2||Math.abs(x-cx-V.f*S)>11*S?'f':'F'))}}}
-  if(V.jaw&&v<3){const jx=cx+Math.round(V.jaw[0]*S),hw=V.jaw[1]*S,J0=G-Math.round(11*S),top=cy+Math.round(6*S),w=Math.round(3.5*S);
-    for(const sd of v===0?[-1,1]:[-1]){const x0=Math.round(jx+sd*(hw-w*.6));for(let y=top;y<=J0+Math.round(5*S);y++)for(let i=0;i<w;i++){const x=x0+sd*(i-w+1);
-      set(x,y,i===0&&lift>4?'p'/* a tendon pulled tight */:i===w-1?'f':skPit(x,y)||'F')}}}
-  /* the cranium: a bare dome, the scalp at its back */
-  for(let y=cy-ry;y<=cy+ry;y++)for(let x=cx-Math.round(23*S);x<=cx+Math.round(23*S);x++){if(!inC(x,y))continue;const dx=(x-cx)/S,dy=(y-cy)/S;/* in the view's own units */let c=skPit(x,y)||(Math.abs(dx-V.f)>14&&v<3||v<2&&Math.abs(dx-V.f)>12&&(dy>-7&&dy<1||dy>7&&dy<11)?'f':'F');/* the temples and under the cheekbones sunk in shadow */
+  /* on the floor, under everything: a smear of blood dragged out behind the stump */
+  tg=B;{const[nx0,nw]=V.neck,nx=cx+R(nx0*S),[tx,tz]=V.T;for(let k=-3;k<=3;k++){let x=nx+k*nw*S/4,y=G;const L=(14+((k*37+9)%7)*2)*S;for(let i=0;i<L;i++){x+=tx+Math.sin(i*.3+k)*.25;y+=tz;if(i%7!==6)set(x,y,i<L*.4?'R':'r')}}
+    for(let y=G-1;y<=G+2;y++)for(let x=nx-R((nw+5)*S);x<=nx+R((nw+5)*S);x++)if(((x-nx)/((nw+5)*S))**2+((y-G)/3)**2<=1)set(x,y,'r')/* the pool it sits in */}
+  SKH.str.forEach((h,i)=>{const r=V.roots[i%V.roots.length];if(!r[2])strand(h,r[0],r[1],0)});tg=g;
+  /* the neck: a stump of raw flesh under the jaw, cords down it, its cut a ragged red rim on the floor */
+  {const[nx0,nw]=V.neck,nx=cx+R(nx0*S);for(let y=J0+R(3*S);y<=G;y++){const f=(y-J0)/(G-J0),w=nw*S*(.9+.15*f);for(let x=Math.ceil(nx-w);x<=nx+w;x++){const h=((x*2654435761)>>>0)%5,rim=G-1-h*.6*S/2;
+    set(x,y,y>=rim?(y>=G-1?'r':'R')/* the cut */:Math.abs(x-nx)>w-2?'p':(x-nx+40)%R(5*S)===0&&skN(x/3,y/6)>.4?'p'/* a cord */:skPit(x,y)||(x<nx-w*.3?'f':'F'))}}}
+  /* the chin's shadow on the neck under it */
+  if(v<4)for(let y=J1+1;y<=J1+R(2*S);y++)for(let x=Math.ceil(cx+V.jaw[0]*S-V.jaw[1]*S*.7);x<=cx+V.jaw[0]*S+V.jaw[1]*S*(V.jaw[2]?1:.7);x++)if(g[y]&&g[y][x]!=='.')set(x,y,'p');
+  /* the dark of the open mouth: the wedge between the lower teeth and the tilted upper ones */
+  const jw=V.jaw,jx=cx+R(jw[0]*S),hw=jw[1]*S,TB=R(5*S),side=jw[2];
+  if(a>0&&v<4)for(let x=Math.ceil(jx-hw+1);x<=jx+hw-1;x++){const tp=fwd(x,cy+R(12*S))[1];for(let y=Math.floor(tp);y<=J0+1;y++)set(x,y,'K')}
+  /* the jaw and its chin (owner, Dec 11: "the chin doesn't look like a chin"): face on, a U narrowing to a square chin under the lower lip;
+     side on, the jawline sloping down from the hinge to the chin jutting at the front; broken lower teeth along its top */
+  if(v<4){const xb=Math.ceil(jx-hw),xf=Math.floor(jx+hw);
+    for(let x=xb;x<=xf;x++){const t=(x-xb)/Math.max(1,xf-xb);
+      for(let y=J0;y<=J1;y++){const f=(y-J0)/(J1-J0);let inJ,edge=false,chin=false;
+        if(!side){const c=jx+f*f*jw[3]*S,w=hw*(1-.42*f*f)*(f>.88?.8:1);inJ=Math.abs(x-c)<=w;edge=Math.abs(x-c)>w-1.5;chin=f>.72&&Math.abs(x-c)<w*.55}
+        else{const bot=J0+(J1-J0)*(.4+.6*t)+(t>.85?1:0);inJ=y<=bot&&(t>.12||y<J0+(J1-J0)*.7);edge=y>bot-1.5;chin=t>.75&&y>bot-4*S}
+        if(!inJ)continue;const ti=Math.floor((x-jx+60)/4),tl=R(skTooth(ti,1)*S*.8),front=!side||t>.35;
+        set(x,y,v===3?(skPit(x,y)||'f'):(side?y>J0+(J1-J0)*(.4+.6*t)-1:f>.9)?'p'/* the jaw's underside */:front&&y<J0+TB?((x-jx+60)%4===3||y<J0+TB-tl?'K':(y===J0+TB-tl?'b':'n')):front&&y===J0+TB?'p'/* the lower lip */:edge?'f':chin&&skN(x/4,y/3)>.6?'L':skPit(x,y)||(side&&t<.3?'f':'F'))}}}
+  /* the hinges: bands of flesh from the back of the jaw up into the skull's side, pulled into tendons as it gapes */
+  if(v<3)for(const sd of side?[-1]:v===0?[-1,1]:[-1]){const x0=side?jx-hw+2*S:jx+sd*(hw-2*S),y0=J0+R(4*S),[x1,y1]=fwd(cx+sd*R((V.rx-4)*S)+(side?R(-2*S):0),cy+R(8*S)),n=Math.ceil(Math.hypot(x1-x0,y1-y0)),w=R(3*S);
+    for(let i=0;i<=n;i++){const q=i/n,x=x0+(x1-x0)*q,y=y0+(y1-y0)*q;for(let k=0;k<w;k++)set(x-sd*k,y,k===0&&a>.3?'p':k===w-1?'f':'F')}}
+  /* the skull, drawn upright, then tilted into place */
+  tg=C;for(let y=cy-ry;y<=cy+ry;y++)for(let x=cx-R(23*S);x<=cx+R(23*S);x++){if(!inC(x,y))continue;const dx=(x-cx)/S,dy=(y-cy)/S;let c=skPit(x,y)||(Math.abs(dx-V.f)>14&&v<3||v<2&&Math.abs(dx-V.f)>12&&(dy>-7&&dy<1||dy>7&&dy<11)?'f':'F');/* the temples and under the cheekbones sunk in shadow */
     if(V.hair(dx,dy))c=((x-cx)*3+(y-cy)*2+400)%7===0?'H':'h';
-    else{for(const[sx,sy,sw2,sh]of V.sock){const q=((dx-sx)/sw2)**2+((dy-sy)/sh)**2;if(q<=1){/* a milky eye sunk in the socket, its clouded pupil turned on you */const ex=dx-sx,ey=dy-sy,px=po[0]*sw2*.42,py=po[1]*sh*.3,d=Math.hypot((ex-px)*1.1,ey-py);
-        c=q>.66?'K':d<2.4?'q':d<3.1?'Q':ey<-sh*.35&&ex<0?'g':ey>sh*.3?'M':'m'}else if(q<1.6&&dy<sy-2)c='f'/* the brow */}
+    else{for(const[sx,sy,sw2,sh]of V.sock){const q=((dx-sx)/sw2)**2+((dy-sy)/sh)**2;
+        if(q<=1){/* deep in the dark socket, a dead milky eye half under a heavy lid; its pupil a paler cloud that drifts toward you (owner, Dec 11: not googly) */
+          const ew=sw2*.66,eh=sh*.5,ex=dx-sx,ey=dy-sy-sh*.22,e=(ex/ew)**2+(ey/eh)**2;c='K';
+          if(e<=1){const pd=Math.hypot(ex-po[0]*ew*.4,(ey-po[1]*eh*.25)*1.2);c=ey<-eh*.25?'f'/* the lid */:ey<-eh*.05?'p'/* its rim */:pd<1.8*S/1.35?'M':ey>eh*.55?'M':'m'}}
+        else if(q<1.6&&dy<sy-2)c='f'/* the brow */}
       if(V.nose&&dy>=2&&dy<=10.5&&Math.abs(dx-V.nose[0])<=V.nose[1]*(.3+.7*Math.min(1,(dy-2)/6))-(dy>9?(dy-9)*1.2:0)&&!(dy>8&&Math.abs(dx-V.nose[0])<.8))c='K';/* the nasal hole, pear-shaped, a nub of septum at its foot */
-      if(V.teeth&&dy>=11&&dx>=V.teeth[0]&&dx<=V.teeth[1]){const tl=Math.round(skTooth(Math.floor((x-cx+60)/4),0)*S),k=y-cy-Math.round(11*S);c=(x-cx+60)%4===3||k>=tl?'K':k===tl-1||(x-cx+60)%4===0?'n':'b'}/* broken teeth hanging from the gum */
-      if(v<2&&((x-cx===Math.round((V.f-6+dy*.4)*S)&&dy>-17&&dy<-9)||(x-cx===Math.round((V.f+7-dy*.5)*S)&&dy>-15&&dy<-10)))c='K'/* cracks in the dome */}
+      if(V.teeth&&dy>=11&&dx>=V.teeth[0]&&dx<=V.teeth[1]){const tl=R(skTooth(Math.floor((x-cx+60)/4),0)*S),k=y-cy-R(11*S);c=(x-cx+60)%4===3||k>=tl?'K':k===tl-1||(x-cx+60)%4===0?'n':'b'}/* broken teeth hanging from the gum */
+      if(v<2&&((x-cx===R((V.f-6+dy*.4)*S)&&dy>-17&&dy<-9)||(x-cx===R((V.f+7-dy*.5)*S)&&dy>-15&&dy<-10)))c='K'/* cracks in the dome */}
     set(x,y,c)}
-  /* a one-pixel black outline round the bone and the scalp; the loose strands go without, or they'd turn to a black mass */
+  for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const[u,w]=inv(x,y),su=R(u),sv=R(w);if(sv>=0&&sv<Hd&&su>=0&&su<Wd&&C[sv][su]!=='.')g[y][x]=C[sv][su]}
+  /* a one-pixel black outline round the flesh and the scalp; the loose strands and the blood on the floor go without */
   const o=g.map(rw=>rw.slice());for(let y=1;y<Hd-1;y++)for(let x=1;x<Wd-1;x++)if(g[y][x]==='.'&&(g[y][x+1]!=='.'||g[y][x-1]!=='.'||g[y+1][x]!=='.'||g[y-1][x]!=='.'))o[y][x]='K';
-  for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++)if(o[y][x]==='.')o[y][x]=B[y][x];
+  for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++)if(o[y][x]==='.'||(B[y][x]==='r'||B[y][x]==='R')&&o[y][x]==='K'&&y>=G-1&&g[y][x]==='.')o[y][x]=B[y][x];
   /* over the scalp */
   tg=o;SKH.str.forEach((h,i)=>{const r=V.roots[i%V.roots.length];if(r[2])strand(h,r[0],r[1],1)});
   return o.map(rw=>rw.join(''))}
@@ -87,7 +113,7 @@ function drawSkullHead(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawSku
   const ddx=P.x-e.x,ddy=P.y-e.y,dl=Math.hypot(ddx,ddy)||1,po=[Math.abs(ddx/dl)>.38?Math.sign(ddx):0,ddy/dl>.5?1:ddy/dl<-.5?-1:0];
   const cv=skullArt(e.dir|0,e.lift|0,e.sw|0,L.base,L.rx,L.ry,L.warm,po);
   ctx.save();ctx.imageSmoothingEnabled=false;
-  /* its contact shadow, under the jaw */ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(px,fy-u*2,u*23,u*4,0,0,6.283);ctx.fill();
+  /* its contact shadow, under the jaw */ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(px,fy-u*2,u*19,u*4,0,0,6.283);ctx.fill();
   ctx.drawImage(cv,px-SKH.cx*u,fy-(SKH.G+2)*u,cv.width*u,cv.height*u);ctx.restore()}
 function skullQueue(vis){for(const e of skulls)if(vis(e.x,e.y))draw.dq.push([depthRow(e.x,e.y),()=>drawSkullHead(e),e.x,e.y])}
 /* the head's own motion: it turns round and round, a facing at a time; the cranium lifts off the jaw and slams down; the hair sways */
