@@ -1,4 +1,4 @@
-# Builds the studio for Claude's Artifact viewer as two files in tools/studio/build/:
+# Builds the studio for the embedded web viewer as two files in tools/studio/build/
 #   studio.html  a tiny page: which subject to open on, then <script src="engine.js">
 #   engine.js    the whole game (index.html's markup, styles and script) in studio mode
 # usage: python3 tools/studio/build.py [subject] [action] [facing]     e.g.  python3 tools/studio/build.py spider walk 90
