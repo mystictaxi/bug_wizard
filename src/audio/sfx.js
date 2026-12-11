@@ -35,7 +35,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={hchomp:.25,hglide:.4,hgroan:2.5,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
 function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
   try{switch(name){
     case'tink':tone(rnd(1500,1900),.05,'square',.05,600);noise(.04,4000,'highpass',.08);break;
@@ -69,6 +69,14 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
     case'drum':tone(62,.32,'sine',.55,34);noise(.12,260,'lowpass',.4);break;
     case'drum2':tone(58,.2,'sine',.32,36);noise(.08,220,'lowpass',.22);break;
     case'tick':noise(.04,5200,'highpass',.12);tone(1400,.03,'square',.03);break;
+    /* the crypt's great head: a huge dead throat, and the wet weight of it */
+    case'hwake':gvox(48,38,2.4,.8,[300,560],[420,760],.6);noise(1.8,260,'lowpass',.5,.8,70);tone(38,2,'sine',.45,26);break;
+    case'hgroan':gvox(rnd(52,62),42,rnd(1.2,1.6),.55,[320,600],[450,800],.6);break;
+    case'hchomp':noise(.09,700,'lowpass',.55,1,200);tone(rnd(62,74),.14,'square',.18,36);noise(.04,2600,'bandpass',.2,3,900,.02);break;
+    case'hglide':noise(.55,rnd(300,380),'lowpass',.16,1,110);noise(.3,900,'bandpass',.05,2,500,.12);break;
+    case'hlash':noise(.2,2200,'bandpass',.32,2.5,500);noise(.14,600,'lowpass',.3,4,120,.05);tone(160,.12,'sine',.12,60);break;
+    case'hslap':noise(.14,1400,'lowpass',.85,.7,180);tone(105,.12,'sine',.45,45);noise(.05,3800,'highpass',.2,.7);break;
+    case'hspit':gvox(110,70,.3,.5,[500,900],[400,700],1);noise(.25,1100,'bandpass',.35,1.2,300,.05);break;
     case'gulp':tone(190,.22,'sine',.35,60);tone(120,.22,'sine',.28,48,.16);break;
     case'grow':tone(80,.5,'sawtooth',.2,160);noise(.4,600,'lowpass',.3,2,200);break;
     case'stuck':noise(.4,420,'lowpass',.4,9,140);tone(90,.3,'triangle',.18,60);break;

@@ -19,10 +19,10 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   // rooms: blocks of junctions opened into one room, never at the start. First the flooded halls (owner, Dec 10: bigger rooms in the maze,
   // ghoul swarms in them, small columns to weave round): two blocks of 3x2 or 2x3 junctions (23 x 15 or 14 x 25 tiles), away from the
   // start; then the burial chambers, 2x2 (14 x 15). A room never touches another
-  const tomb=new Int16Array(NC).fill(-1),blk=[],put=(iw,jh,kind,far)=>{for(let tr=0;tr<300;tr++){const i=ri(nx-iw+1),j=ri(ny-jh+1),cs=[];for(let b=0;b<jh;b++)for(let a=0;a<iw;a++)cs.push(i+a+(j+b)*nx);
+  const tomb=new Int16Array(NC).fill(-1),blk=[],put=(iw,jh,kind,far,mid)=>{for(let tr=0;tr<300;tr++){const i=mid&&!tr?Math.round((nx-iw)/2):ri(nx-iw+1),j=mid&&!tr?Math.round((ny-jh)/2):ri(ny-jh+1),cs=[];for(let b=0;b<jh;b++)for(let a=0;a<iw;a++)cs.push(i+a+(j+b)*nx);
       if(i+j<far||cs.some(c=>tomb[c]>=0||c===0||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=blk.length;for(const c of cs)tomb[c]=t;blk.push({i,j,iw,jh,kind});
       for(const c of cs)for(const n of nb(c))if(cs.includes(n))link.add(key(c,n));return true}return false};
-  for(let q=0;q<2;q++){const wide=rn()<.5;put(wide?3:2,wide?2:3,'swarm',4)}
+  for(let q=0;q<2;q++){const wide=rn()<.5;put(wide?3:2,wide?2:3,'swarm',q?4:0,!q)/* the first in the middle of the crypt: the great head's room */}
   for(let q=0;q<3;q++)put(2,2,'tomb',0);
   // regions: the rooms, each junction, each passage between two junctions (4 or 5 tiles wide)
   const R=[],alg=()=>rn()<.38?'full':'edge',base={grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'},cols=[];let nT=0,nS=0;

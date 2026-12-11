@@ -665,6 +665,9 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   for(const b of beetles){if(!vis(b.x,b.y,12))continue;/* the rhino's charge line, over the grass so it always reads (owner, Dec 9); no dotted square on its next step */
     if(b.state==='aim')chargeBand(b,b.dx,b.dy,1);else if(b.state==='walk'){const p=plan(b);if(p.aim)chargeBand(b,p.dx,p.dy,1)}}
   if(draw.fbars){const bw=TS*1.2;for(const[x,y,k]of draw.fbars){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);barFill(x-bw/2,y,bw*k,5)}draw.fbars.length=0}
+  /* the crypt head's life bar: a boss's, across the bottom of the screen, once it has seen you */
+  for(const e of skulls)if(e.seen&&!e.studio&&e.st!=='dead'&&!window.NOBAR){ctx.save();ctx.setTransform(1,0,0,1,0,0);const cw=ctx.canvas.width,ch=ctx.canvas.height,s=Math.max(2,Math.round(ch/200)),bw=Math.round(cw*.5),bh=3*s,x=Math.round((cw-bw)/2),y=ch-bh-8*s;
+    ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-s,y-s,bw+2*s,bh+2*s);barFill(x,y,Math.round(bw*Math.max(0,e.hp/e.max)),bh);ctx.restore()}
   if(gard&&gard.striders&&!window.NOBAR)for(const S of gard.striders)if(S.big&&!S.dead&&S.hp<S.max){/* the big strider's bar: half a normal enemy's, once it's hurt (owner, Dec 9) */const bw=TS*.6,x=X(S.x),y=Y(S.y)-TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);barFill(x-bw/2,y,bw*Math.max(0,S.hp/S.max),5)}
   ctx.restore();
   {const ex0=X(0)+shx,ex1=X(W)+shx;ctx.fillStyle='#000';if(ex0>0)ctx.fillRect(0,0,ex0,VH);if(ex1<VW)ctx.fillRect(ex1,0,VW-ex1,VH)}
