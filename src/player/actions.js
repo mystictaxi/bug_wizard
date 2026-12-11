@@ -62,10 +62,11 @@ function upFlame(){if(P.flame>=8)return;sfx('up');P.flame++;const c=FL_COL[P.fla
 function upSword(){if(P.sword>=8)return;P.sword++;sfx('up');showBanner('SWORD LEVEL '+P.sword,`reach ${swordR().toFixed(1)} tiles · harder blows`,'#d8dde4')}
 /* one blow of the sword: an arc of half-width arc (radians) round angle A, reach SR, D the damage a big foe takes (nests, heads and the stunned take more) */
 /* the held sword's two-handed swing (owner, Dec 11): SW_DUR s long; it is raised overhead for the first SW_UP of it, then cuts down and across the aim, and the blow lands as the cut passes SW_LAND */
-const SW_DUR=.34,SW_UP=.38,SW_LAND=.6;
+const SW_DUR=.34,SW_UP=.38,SW_LAND=.4;
 /* the swing's pose at p (0..1): the overhead angle, the cut's angle once it has begun (null while raising), and how far raised (1 overhead). Forehand and backhand by turns (P.swId) */
-function swingPose(p){const s=(P.swId&1)?1:-1,A=P.swA,aUp=-Math.PI/2+s*.45,aEnd=A+s*.7;let d=((aEnd-aUp+Math.PI)%6.283+6.283)%6.283-Math.PI;if(s>0&&d<0)d+=6.283;if(s<0&&d>0)d-=6.283;
-  if(p<SW_UP){const k=p/SW_UP;return{s,aUp,d,a:null,raise:k*k*(3-2*k),cut:0}}const k=(p-SW_UP)/(1-SW_UP),e=1-(1-k)*(1-k)*(1-k);return{s,aUp,d,a:aUp+d*e,raise:1-e,cut:e}}
+function swingPose(p){const A=P.swA,dA=((A+Math.PI/2+Math.PI)%6.283+6.283)%6.283-Math.PI/* from overhead to the aim */,s=Math.abs(dA)>.5&&Math.abs(dA)<2.6?Math.sign(dA):(P.swId&1)?1:-1/* a side cut comes over the top toward the aim; toward or away from us, forehand and backhand by turns */,aUp=-Math.PI/2-s*.45/* wound up leaning back, away from the cut */,aEnd=A+s*.7;let d=((aEnd-aUp+Math.PI)%6.283+6.283)%6.283-Math.PI;if(s>0&&d<0)d+=6.283;if(s<0&&d>0)d-=6.283;
+  /* held pixel frames, not a smooth sweep (owner: smooth read as wooden): a half-lift, the wind-up held overhead, one fast smear frame mid-cut (the blow lands), then the follow-through held at the end */
+  if(p<SW_UP)return{s,aUp,d,a:null,raise:p<.1?.5:1,cut:0};const e=p<.52?.55:1;return{s,aUp,d,a:aUp+d*e,raise:1-e,cut:e}}
 /* start a two-handed swing: the blow itself waits for the cut (swordTick) */function swordSwing(A,SR,arc,D){P.swordT=SW_DUR;P.swDur=SW_DUR;P.swMode=SW_DUR+.3;jets.length=0;FJ.on=0;P.swA=A;P.aim=A;P.swId++;P.swPend={A,SR,arc,D}}
 function swordTick(){const q=P.swPend;if(!q)return;if(!(P.swordT>0)||1-P.swordT/(P.swDur||SW_DUR)>=SW_LAND){P.swPend=null;sfx('slash');swordBlow(q.A,q.SR,q.arc,q.D)}}
 function swordHit(A,SR,arc,D){P.swordT=.24;P.swDur=.24;P.swMode=.75;P.swA=A;P.aim=A;P.swId++;sfx('slash');swordBlow(A,SR,arc,D)}
