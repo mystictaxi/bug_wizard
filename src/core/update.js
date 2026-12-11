@@ -248,7 +248,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.8);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;d.spin+=dt*12;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
   runnerFire(dt);for(const c of scorch)c.life-=dt;scorch=scorch.filter(c=>c.life>0);for(const c of cracks)c.life-=dt;cracks=cracks.filter(c=>c.life>0);burrows=burrows.filter(h=>t<h.t1+HOLE_SHUT);flashA=Math.max(0,flashA-dt*2.5);redA=Math.max(0,redA-dt*1.2);
   for(const hh of hearths)if(hh.lit&&Math.random()<.5)parts.push({x:hh.x+rnd(-.5,.5),y:hh.y+rnd(-.2,.2),vx:rnd(-.3,.3),vy:-rnd(.4,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.09});
-  ghoulUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt)}mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
+  ghoulUpdate(dt);skullUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt)}mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);
   for(const f of fog){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92;f.r+=dt*(f.smoke?.7:1.3);f.life-=dt}fog=fog.filter(f=>f.life>0);
   for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);

@@ -152,6 +152,7 @@ creatures/bosses/rhino_beetle.js
 creatures/shared.js
 creatures/npcs/worb.js
 creatures/undead/ghoul.js
+creatures/undead/skull-chain.js
 creatures/centipede-sprite.js
 render/lights.js
 modes/speed-test.js
