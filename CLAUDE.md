@@ -66,4 +66,9 @@
 - CRT look is the default (WebGL pass over the game canvas, `retroFx`; tap 'look' or L toggles, `#nocrt` opens without it). Judge art changes both with it and with `#nocrt`.
 - **Trees: no holes in the tops, ever** (owner, repeated). A broken tree ends in a jagged splintered top with a crack down the trunk and a branch or two; never a cut disc, ring or hollow seen from above.
 - **Forest (owner):** corners always rounded (`FOR_CR`/`G.edgeC`); no two boulders within 14 tiles (no columns of rocks); leaf litter thins out gradually, never a hard edge; nothing that blocks may be undrawn (no invisible colliders); the north wall is bare trunks (no canopy leaves/limbs); no deer; striders stay still until you step in their pond.
+- **Level building rules (owner, every level):** the forest's rules are the base for every new level; read the bible's "Level building rules" and
+  check a level against it before showing it. Reuse the game's water, algae, mist, ledge rock (`ldgArt`), boulders and ground (recolour, don't
+  remake). Ledges jog (never straight) and can be hopped off; a low bank one step above water can be climbed back up. A face stands on the edge
+  of its path with the water starting at its foot. Falls only where water above reaches the lip, never out of a path. Shores get stones sunk
+  in the water. Nothing glows in the dark unless meant to. Push visual changes straight away with previews attached.
 - **Ledges: every stretch of cliff is at least 10 tiles long** (owner); a lip never jogs more rows than its face is tall (no invisible walls). At least 4 clear tiles between one ledge's foot and the next ledge's lip; a lip holds each row at least 3 tiles before stepping again (no notches the player can't fit in). Ledges keep well clear of the forest's south edge and the start (a ledge's foot at least 8 rows above the edge); no face is drawn where its lip, face or foot is under the edge.
