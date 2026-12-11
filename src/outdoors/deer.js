@@ -53,7 +53,7 @@ function gardenTick(dt){const G=gard;if(!G)return;windTick(dt);gSporeHold(G);gDe
     const hw=VW/TS/2+2,hh=VH/TS/2+3,gx0=camX-hw,gx1=camX+hw,R0=G.rect,inG=(x,y)=>x>R0[0]&&x<R0[0]+R0[2]&&y>R0[1]&&y<R0[1]+R0[3],gu=WIND.g;
     G.air=G.air||[];const pick=()=>({x:gx0-Math.random()*2,y:camY-hh+Math.random()*hh*2});
     G.dlt=(G.dlt||0)-dt*(1+gu*3.5);if(G.dlt<=0){G.dlt=(.55+Math.random()*.6)*(NESA?9:1);const p=pick();if(inG(p.x+3,p.y))G.leaves.push({x:p.x,y:p.y,z:1.5+Math.random()*4,ph:Math.random()*6,sp:Math.random(),life:9,dr:1})}
-    while(G.air.length<35){const p=Math.random()<.85&&G.air.length?pick():{x:gx0+Math.random()*hw*2,y:camY-hh+Math.random()*hh*2};G.air.push({x:p.x,y:p.y,z:1+Math.random()*3.2,ph:Math.random()*6.283,sp:.6+Math.random()*.8,s:Math.random()})}
+    while(G.air.length<(G.crag?110:35)){const p=Math.random()<.85&&G.air.length?pick():{x:gx0+Math.random()*hw*2,y:camY-hh+Math.random()*hh*2};G.air.push({x:p.x,y:p.y,z:1+Math.random()*3.2,ph:Math.random()*6.283,sp:.6+Math.random()*.8,s:Math.random()})}
     for(let q=G.air.length-1;q>=0;q--){const A=G.air[q],w=windAt(A.x,A.y);A.x+=(w*1.25*(1+gu*1.5)*A.sp+Math.sin(t*.9+A.ph)*.2)*dt;A.y+=(Math.sin(t*.7+A.ph*1.7)*.22+Math.sin(t*2.3+A.ph)*.08)*dt;A.z=Math.max(.2,A.z+(Math.sin(t*1.1+A.ph)*.25+gu*.12-.08)*dt);if(A.z>4.5)A.z=4.5;
       if(A.x>gx1||A.x<gx0-4||Math.abs(A.y-camY)>hh+1||!inG(A.x,A.y))G.air.splice(q,1)}}
   for(let q=G.leaves.length-1;q>=0;q--){const L=G.leaves[q];if(L.z<=0&&WIND.g>.7&&L.life>1&&Math.random()<dt*.5*(WIND.g-.6)){L.z=.2+Math.random()*.6;L.life=Math.max(L.life,6)}/* a gust picks the fallen leaves up again */
