@@ -45,9 +45,13 @@ function crgIsles(G,rx,ry,rw,rh,rn,mark){
   // the clearing joins the maze at the ring cell beside it that lies deepest
   {let best=null;for(let j=1;j<=4;j++)for(let i=1;i<=4;i++){if(isC(i,j))continue;if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isC(i+a,j+b)))continue;if((i===1||i===4)&&(j===1||j===4))continue;const d=dep[key(i,j)];if(!best||d>best.d)best={k:key(i,j),d}}links.push([best.k,'C'])}
   const hz=new Set();for(const[a,b]of links){const A=I[a],B=I[b];if(A.C||B.C){const R=A.C?B:A;if(R.j>=2&&R.j<=3){hz.add('C'+(R.i<2?'W':'E'))}}}
-  // fill the islands: wobbly sides and rounded north corners; the bottom two rows full width (the lip runs straight)
+  // fill the islands: wobbly sides, every corner rounded (no path meets the water in a square corner): a quarter circle at the north
+  // corners, at the south ones the lip steps back a row for its last 3 tiles (a lip holds each row 3+ tiles), unless a causeway leaves that side
   /* the sides only ever widen going down (each row's indent at least the one below it), so no land overhangs water except at the bottom lip */
-  for(const K in I){const S=I[K];if(S.C)continue;let il=0,ir=0;for(let y=S.yb;y>=S.y0;y--){const r=y-S.y0,low=y>=S.yb-1;if(!low){il=Math.max(il,(r===0?1:0)+(gVN(y*.5,S.x0,7)>.6?1:0));ir=Math.max(ir,(r===0?1:0)+(gVN(y*.5,S.x1,8)>.6?1:0))}for(let x=S.x0+il;x<=S.x1-ir;x++)land(x,y,S.h)}}
+  const sid=new Set();for(const[a,b]of links){const A=I[a],B=I[b];if(A.C||B.C){const R=A.C?B:A;if(R.j>=2&&R.j<=3)sid.add((A.C?b:a)+(R.i<2?'E':'W'));continue}if(A.i===B.i)continue;const[L,R]=A.x0<B.x0?[a,b]:[b,a];sid.add(L+'E');sid.add(R+'W')}
+  for(const K in I){const S=I[K];if(S.C)continue;const CR=4+Math.floor(ghs(S.x0,S.y0,73)*2),cN=r=>r<CR?Math.round(CR-Math.sqrt(CR*CR-(CR-r-.5)**2)):0;let il=0,ir=0;
+    for(let y=S.yb;y>=S.y0;y--){const r=y-S.y0,low=y>=S.yb-1;if(!low){il=Math.max(il,cN(r)+(gVN(y*.5,S.x0,7)>.6?1:0));ir=Math.max(ir,cN(r)+(gVN(y*.5,S.x1,8)>.6?1:0))}
+      const sl=y===S.yb&&!sid.has(K+'W')?3:0,sr=y===S.yb&&!sid.has(K+'E')?3:0;for(let x=S.x0+Math.max(il,sl);x<=S.x1-Math.max(ir,sr);x++)land(x,y,S.h)}}
   {const S=I.C,cut=[4,3,2,1,1];let il=0,ir=0;for(let y=S.yb;y>=S.y0;y--){const r=y-S.y0;il=Math.max(il,(cut[r]||0)+(gVN(y*.4,3,9)>.62?1:0));ir=Math.max(ir,(cut[r]||0)+(gVN(y*.4,5,9)>.62?1:0));const xl=S.x0+il,xr=S.x1-ir;
       /* the bottom corners round off in 3-tile steps (a lip holds each row 3+ tiles and never jogs more than its face), unless a causeway comes in there */
       for(let x=xl;x<=xr;x++){const e=Math.min(hz.has('CW')?9:x-S.x0,hz.has('CE')?9:S.x1-x),up=e<3?2:e<6?1:0;if(y>S.yb-up)continue;land(x,y,S.h)}}}
@@ -55,29 +59,40 @@ function crgIsles(G,rx,ry,rw,rh,rn,mark){
   const brk=[],cws=[];for(const[a,b]of links){let A=I[a],B=I[b];
     const vert=A.C||B.C?(()=>{const R=A.C?B:A;return!(R.j>=2&&R.j<=3)})():A.i===B.i;
     if(!vert){if(A.x0>B.x0)[A,B]=[B,A];const R=A.C?B:A,yb=R.yb,h=R.h;for(let y=yb-2;y<=yb;y++)for(let x=A.x1-1;x<=B.x0+1;x++)land(x,y,h);cws.push([A.x1-3,yb-3,B.x0-A.x1+7,4]);continue}
-    if(A.y0>B.y0)[A,B]=[B,A];/* A north, B south */let lo=Math.max(A.x0,B.x0)+2,hi=Math.min(A.x1,B.x1)-5;if(A.C){lo=Math.max(lo,A.x0+7);hi=Math.min(hi,A.x1-10)}/* clear of the clearing's rounded corners */const x=lo+ri(Math.max(1,hi-lo+1));
+    if(A.y0>B.y0)[A,B]=[B,A];/* A north, B south */let lo=Math.max(A.x0,B.x0)+4,hi=Math.min(A.x1,B.x1)-7;if(A.C){lo=Math.max(lo,A.x0+7);hi=Math.min(hi,A.x1-10)}/* clear of the clearing's rounded corners */const x=lo+ri(Math.max(1,hi-lo+1));
     for(let c=x;c<=x+3;c++)for(let y=A.yb+1;y<=B.yb&&(y<B.y0+2||!M[c+y*W]);y++)land(c,y,0);cws.push([x-1,A.yb,6,B.y0-A.yb+3]);brk.push({x0:x,x1:x+3,y:A.yb,h:A.h})}
-  // the lips jog: along each terrace's south edge the bottom row steps back a tile for a stretch now and then (3-6 tiles each), clear of the
-  // terrace's ends, its breaks and causeways, so no cliff runs dead straight
-  for(const K in I){const S=I[K];if(S.C)continue;let x=S.x0+4,up=0;while(x<=S.x1-4){const n=3+ri(4);for(let c=x;c<Math.min(x+n,S.x1-3);c++){if(!up)continue;if(brk.some(B=>c>=B.x0-2&&c<=B.x1+2)||cws.some(C=>c>=C[0]&&c<C[0]+C[2]&&S.yb>=C[1]&&S.yb<C[1]+C[3]))continue;const k=c+S.yb*W;M[k]=0;HT[k]=0}x+=n;up=up?0:rn()<.6?1:0}}
+  // streams: on a few of the taller terraces a channel two tiles wide cuts across the top, from the water behind (north of) it to its south face,
+  // where it spills over as a waterfall (run.wf), so the water steps down from terrace to terrace and never comes out of the path itself
+  const chn=[];{const TS=Object.values(I).filter(S=>!S.C&&S.h>=2&&S.x1-S.x0>=12).sort(()=>rn()-.5);for(const S of TS){if(chn.length>=6)break;const lo=S.x0+4,hi=S.x1-6;let c=-1;
+      for(let t=0;t<8&&c<0;t++){const x=lo+ri(Math.max(1,hi-lo));if(brk.some(B=>x+1>=B.x0-3&&x<=B.x1+3)||cws.some(C=>x+1>=C[0]-1&&x<=C[0]+C[2]&&S.yb>=C[1]-2&&S.y0<=C[1]+C[3]))continue;c=x}if(c<0)continue;
+      let open=1;for(let x=c;x<=c+1;x++)if(M[x+(S.y0-1)*W])open=0;if(!open)continue;/* water must lie behind it */
+      for(let y=S.y0-1;y<=S.yb;y++)for(let x=c;x<=c+1;x++){const k=x+y*W;M[k]=0;HT[k]=0}chn.push({x0:c,x1:c+1,y:S.yb,h:S.h})}}
+  // the lips jog: along each row of terraces the bottom row steps back a tile for a stretch now and then (3-6 tiles each, a whole stretch or
+  // none), clear of the breaks and the streams, so no cliff runs dead straight
+  {const ybs=[...new Set(Object.values(I).filter(S=>!S.C).map(S=>S.yb))];for(const yb of ybs){let x=rx,up=0;while(x<rx+rw){const n=3+ri(4);
+      if(up){let ok=1;for(let c=x-1;c<=x+n;c++){const k=c+yb*W;if(!M[k]||!HT[k]||!M[k-W]||M[k+W]||chn.some(C=>c>=C.x0-3&&c<=C.x1+3)||brk.some(B=>c>=B.x0-2&&c<=B.x1+2))ok=0}/* the whole stretch, a tile either side, on one face */
+        if(ok)for(let c=x;c<x+n;c++){const k=c+yb*W;M[k]=0;HT[k]=0}}x+=n;up=up?0:rn()<.7?1:0}}}
+  // inner corners, where a causeway meets a terrace, filled in a little so they round off too (never under a face: only where water lies north)
+  {const M0=M.slice(),m=(x,y)=>x<rx||y<ry||x>=rx+rw||y>=ry+rh?0:M0[x+y*W],busy=x=>chn.some(C=>x>=C.x0-3&&x<=C.x1+3);
+    for(let y=ry+5;y<ry+rh-1;y++)for(let x=rx+1;x<rx+rw-1;x++){if(m(x,y)||!m(x,y+1))continue;for(const sx of[-1,1]){let ok=1;for(let j=0;j<3&&ok;j++)if(!m(x-sx,y-j)||!m(x+sx*j,y+1))ok=0;if(!ok||busy(x))continue;const h=HT[x-sx+y*W];
+      for(const[a,b]of[[0,0],[1,0],[0,1]]){const tx=x+sx*a,ty=y-b;let cl=1;for(let j=1;j<=4;j++)if(m(tx,ty-j))cl=0;if(cl&&!m(tx,ty))land(tx,ty,h)}}}}
   // the pond in the clearing, and the little island in it with Worb's hut
   const C=I.C;C.hz=hz;const pcx=Math.round((C.x0+C.x1)/2),pcy=Math.round((C.y0+C.yb)/2)+1,PW=8,py0=pcy-6,py1=pcy+5,hutI={x0:pcx-4,x1:pcx+3,y0:py0+3,yb:py0+6};
   for(let y=py0;y<=py1;y++)for(let x=pcx-PW;x<=pcx+PW-1;x++){const e=Math.min(x-(pcx-PW),pcx+PW-1-x),dy=Math.min(y-py0,py1-y);if(e<3&&y<py0+1)continue;/* its north bank's corners a row lower: 3 tiles each */if(y>=py1-1&&e+(py1-y)<2)continue;/* the south corners rounded */const k=x+y*W;M[k]=0;HT[k]=0}
   for(let y=hutI.y0;y<=hutI.yb;y++)for(let x=hutI.x0;x<=hutI.x1;x++){if(y===hutI.y0&&(x===hutI.x0||x===hutI.x1))continue;land(x,y,C.h)}
   G.isle={x:pcx,y:hutI.y0+1,x0:hutI.x0,x1:hutI.x1,y0:hutI.y0,yb:hutI.yb};G.toxic=[{x:pcx-6,y:py1-2,w:1}];/* a spot of the toxic water (the studio's subject) */
   // the lips: wherever land meets lower ground to its south; then gathered into runs column by column (a run's lip jogs no more than its face is tall)
-  const lp=[];for(let x=rx;x<rx+rw;x++){const L2=[];for(let y=ry;y<ry+rh-1;y++){const k=x+y*W;if(M[k]&&HT[k]&&!M[k+W])L2.push({y,h:HT[k]})}for(const B of brk)if(x>=B.x0&&x<=B.x1)L2.push({y:B.y,h:B.h,rp:1});lp.push(L2)}
-  {let open=[];for(let x=rx;x<rx+rw;x++){const nx=[];for(const p of lp[x-rx]){let R=null;for(const O of open)if(O.h===p.h&&Math.abs(O.L[O.L.length-1]-p.y)<=Math.min(1,p.h)&&!nx.includes(O)){R=O;break}if(!R){R={x0:x,L:[],rp:[],h:p.h,sd:(rn()*1e9)>>>0};runs.push(R)}R.L.push(p.y);R.rp.push(p.rp?1:0);R.x1=x;nx.push(R)}open=nx}}
+  const lp=[];for(let x=rx;x<rx+rw;x++){const L2=[];for(let y=ry;y<ry+rh-1;y++){const k=x+y*W;if(M[k]&&HT[k]&&!M[k+W])L2.push({y,h:HT[k]})}for(const B of brk)if(x>=B.x0&&x<=B.x1)L2.push({y:B.y,h:B.h,rp:1});for(const C of chn)if(x>=C.x0&&x<=C.x1)L2.push({y:C.y,h:C.h,wf:1});lp.push(L2)}
+  {let open=[];for(let x=rx;x<rx+rw;x++){const nx=[];for(const p of lp[x-rx]){let R=null;for(const O of open)if(O.h===p.h&&Math.abs(O.L[O.L.length-1]-p.y)<=Math.min(1,p.h)&&!nx.includes(O)){R=O;break}if(!R){R={x0:x,L:[],rp:[],wf:new Set(),h:p.h,sd:(rn()*1e9)>>>0};runs.push(R)}if(p.wf)R.wf.add(R.L.length);R.L.push(p.y);R.rp.push(p.rp?1:0);R.x1=x;nx.push(R)}open=nx}}
   for(const R of runs){R.rp=Uint8Array.from(R.rp);for(let c=0;c<R.L.length;c++){const x=R.x0+c,l=R.L[c];for(let r=1;r<=R.h;r++){const k=x+(l+r)*W;if(k>=N)continue;F[k]=r;FH[k]=R.h;if(R.rp[c])RP[k]=1}}
     /* the face tapers into a break (ldgArt): where it shows less than half its height the way is open there too */
     const NW=R.L.length,rp=R.rp,fh=R.h*16,TP=Math.round(12+fh*.4);if(rp.some(v=>v))for(let c=0;c<NW;c++){if(rp[c])continue;let best=1e9,gw=0;for(let g=0;g<NW;g++){if(!rp[g])continue;const d=g<c?(c*16+8)-(g*16+15):(g*16)-(c*16+8);if(d<best){best=d;let a0=g,a1=g;while(a0>0&&rp[a0-1])a0--;while(a1<NW-1&&rp[a1+1])a1++;gw=(a1-a0+1)*16}}
       const TI=Math.max(0,Math.min(TP*1.6,(gw-48)/2)),TO=TP*1.5+(TP*1.6-TI)*.6,u=Math.max(0,Math.min(1,(best-1+TI)/(TI+TO))),hf=u*u*(3-2*u);if(hf<.5)for(let r=1;r<=R.h;r++)RP[R.x0+c+(R.L[c]+r)*W]=3}
     if(G.creep)for(let c=0;c<NW;c++){const x=R.x0+c,l=R.L[c];let cv=0;for(let y=l;y<=l+R.h+1;y++)if(G.creep[x+y*W])cv=1;if(cv)for(let r=1;r<=R.h;r++)RP[x+(l+r)*W]=RP[x+(l+r)*W]||3}
     for(let c=0;c<NW;c++){const x=R.x0+c;mark(x,R.L[c]-1,1,R.h+2,0);for(let r=1;r<=R.h;r++)G.grass[x+(R.L[c]+r)*W]=0}}
-  // springs: on about every other stretch of face, water wells out of a crack under the lip and falls over the rock into the water below
-  for(const R of runs){R.wf=new Set();const NW=R.L.length;if(NW<10||rn()<.4)continue;for(let k=0;k<6;k++){const c=3+ri(NW-7),l=R.L[c];if(R.rp[c]||R.rp[c+1]||R.L[c+1]!==l)continue;if(M[R.x0+c+(l+R.h+1)*W]||M[R.x0+c+1+(l+R.h+1)*W])continue;/* only over water */R.wf.add(c);if(rn()<.4)R.wf.add(c+1);break}}
   for(const B of brk)ramps.push({x0:B.x0,x1:B.x1,h:B.h,kind:1,y:B.y,sd:(rn()*1e9)>>>0});
-  LDG={E,F,FH,RP,runs,ramps,nd:1};
+  for(let k=0;k<N;k++)if(M[k])E[k]=1;/* the paths stand a low bank above the water: step off and you hop down into it, climb back out anywhere a face isn't in the way */
+  LDG={E,F,FH,RP,runs,ramps,cl:1};
   // everything else is the toxic water (the forest's pool art draws it as one body); nothing is placed in it
   const wi=2+FLOORK.indexOf('water');for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(M[k]||F[k]||(G.creep&&G.creep[k]))continue;flOv[k]=wi;G.grass[k]=0;mark(x,y,1,1,0)}
   // keep the ways clear: each break, the causeways' ends, the hut's island
@@ -216,15 +231,13 @@ piece('worb_hut',{kind:'prop',label:"Worb's hut",studio:['worb_hut'],art:gHutArt
 // a hit a moment after you step in, then one every CRG_TOX seconds you stay in, a sickly green fizz round your feet
 const CRG_TOX=1.1;
 function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=.35;return}
-  if(a!=null&&a!==k&&!G.wet[a]&&!(P.hop>0)){P.hop=.26;sfx('whoosh');for(let i=0;i<12;i++)parts.push({x:P.x+rnd(-.4,.4),y:P.y+.2,vx:rnd(-1.8,1.8),vy:rnd(-2.2,-.6),life:rnd(.35,.7),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.06,.12)})}/* off the bank: a short hop down into the water, a splash */
   if(Math.random()<dt*14)parts.push({x:P.x+rnd(-.4,.4),y:P.y+rnd(-.05,.3),vx:rnd(-.2,.2),vy:rnd(-.9,-.4),life:rnd(.3,.6),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.05,.1)});
   P.toxT=(P.toxT??.35)-dt;if(P.toxT<=0){P.toxT=CRG_TOX;hurtPlayer(1)}}
 piece('toxic_water',{kind:'terrain',label:'Toxic water (hurts)',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
 // ---- the crags' crag clusters and stumps (in the boulders' place in gardenProps): never in a break or before it, never within 4 of the start
 function crgRocks(G,free,mark,solidify,rn){const[rx,ry,rw,rh]=G.rect,near=(x,y,r)=>Math.hypot(x-L1.start[0],y-L1.start[1])<r;
   if(G.isle){const S=G.isle,x=S.x-2,y=S.y0+1;solidify(x,y,4,2);G.rocks.push({x,y,w:4,d:2,hut:1,sd:(rn()*1e9)>>>0})}/* Worb's hut on the island in the clearing */
-  for(let q=0,tr=0;q<12&&tr<1500;tr++){const RD=ROCK_KEEP[Math.floor(rn()*ROCK_KEEP.length)],w=RD[1],d=RD[2],x=rx+2+Math.floor(rn()*(rw-4-w)),y=ry+2+Math.floor(rn()*(rh-4-d));if(near(x+w/2,y+d/2,5)||!free(x,y,w,d,1,true))continue;
-    if(G.rocks.some(R=>!R.edge&&Math.hypot(R.x+R.w/2-x-w/2,R.y+R.d/2-y-d/2)<7))continue;solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type:RD[0],sd:RD[3]});q++}/* plain boulders on the paths, drawn like the forest's */
+  /* no boulders on the paths: they didn't read and you got stuck on them */
 }
 // ---- the edge: crags packed along the solid creep all round (nothing that blocks is undrawn): tall along the north, middling at the sides,
 // low along the south so they never hide you
