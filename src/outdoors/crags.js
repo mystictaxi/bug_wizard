@@ -260,5 +260,5 @@ piece('bane',{kind:'plant',label:'Bane (toxic yellow-green bells)',studio:['bane
 // (16 px a tile, wrapping every 64: cells of 8 that divide it)
 function crgGroundTex(x,y,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c),cx=Math.floor(x/8),cy=Math.floor(y/8);/* the first crags ground, back (owner, Dec 11): grit with stones lying in it */
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const X0=cx+a,Y0=cy+b;if(h(X0,Y0,51)>.42)continue;const px=X0*8+1+h(X0,Y0,52)*6,py=Y0*8+1+h(X0,Y0,53)*6,r=1.2+h(X0,Y0,54)*1.8,ex=(x+.5-px)/(r*1.3),ey=(y+.5-py)/r,d=ex*ex+ey*ey;
-    if(d<1){return ey<-.45||(ex<-.6&&ey<0)?[120,112,104]:ey>.55?[40,37,36]:[84,78,74]}if(d<1.6&&ey>.6)return[18,16,16]}/* a stone: lit top, dark foot, its shadow on the grit */
-  const f=h(x,y,56);if(f<.06)return[26,24,24];if(f>.94)return[78,72,68];return[52,48,46]}/* lighter than the water, so the paths read as solid ground */
+    if(d<1){return ey<-.45||(ex<-.6&&ey<0)?[120,112,104]:ey>.55?[40,37,36]:[84,78,74]}if(d<1.6&&ey>.6)return[4,4,4]}/* a stone: lit top, dark foot, its shadow on the grit */
+  const f=h(x,y,56);if(f<.05)return[6,6,6];if(f>.95)return[34,32,30];return[14,13,13]}/* black ground, the stones lying in it */
