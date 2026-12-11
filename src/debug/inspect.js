@@ -15,7 +15,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'gard.trees',id:'forest_tree',box:inspTree},
   {src:'gard.edgeT',id:'treeline',box:(T,u)=>T.lx!=null?[X(T.lx)-1.2*TS,Y(T.ly)-5*TS,X(T.lx)+1.2*TS,Y(T.ly)+.6*TS,T.ly+.6,T.lx,T.ly]:inspTree(T,u)},
   {src:'gard.crags',id:'crag',box:(R,u)=>{const A=gCragArt(R),b=inspArtBox(A,R.x+R.w/2,R.y+R.d/2,A.W0/2,A.ay,u);return[...b,R.y+R.d,R.x,R.y]}},
-  {src:'gard.stumps',id:'dead_stump',box:(R,u)=>{const A=gCragArt(R),b=inspArtBox(A,R.x+R.w/2,R.y+R.d/2,A.W0/2,A.ay,u);return[...b,R.y+R.d,R.x,R.y]}},
+  {src:'gard.stumps',id:'gnarled_tree',box:(R,u)=>{const A=gCragArt(R),b=inspArtBox(A,R.x+R.w/2,R.y+R.d/2,A.W0/2,A.ay,u);return[...b,R.y+R.d,R.x,R.y]}},
   {src:'gard.rocks',id:'boulder',box:(R,u)=>{if(R.crag||R.stump)return null;const A=gRockArt(R),b=inspArtBox(A,R.x+R.w/2,R.y+R.d/2,A.W0/2,A.ay,u);return[...b,R.y+R.d,R.x,R.y]}},
   {src:'gard.bushes',id:'bush',box:(B,u)=>{const A=gBushArt(B),wy=B.y+.95;return[...inspArtBox(A,B.x+B.w/2,wy,A.W0/2,A.H0-1,u),wy,B.x,B.y]}},
   {src:'gard.statues',id:'statue',box:(S,u)=>{const A=gStatueArt(S),wy=S.y+S.h;return[...inspArtBox(A,S.x+S.w/2,wy,A.W0/2,A.H0,u),wy,S.x,S.y]}},
