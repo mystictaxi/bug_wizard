@@ -104,6 +104,10 @@ function ghoulRing(g){if(CRY)(CRY.wr||(CRY.wr=[])).push({x:g.x,y:g.y+.2,b:t})}
 function ghoulLetGo(g){if(P.gheld===g){P.gheld=null;P.inv=Math.max(P.inv,1)}}
 function hurtGhoul(g,d){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='rise'&&g.k<.4)return;g.hp-=d;g.flash=.1;if(g.hp<=0){ghoulLetGo(g);g.st='die';g.k=0;bigKills++;sfx('gdie');ghoulRing(g);txt(g.x,g.y-1,'+'+award('ghoul'),'#ffcf5a',18);burst(g.x,g.y-.6,26,'#22501f',5);burst(g.x,g.y-.6,12,'#928c70',4)}}
 function ghoulJet(j){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&Math.hypot(g.x-j.x,g.y-.3-j.y)<.6&&(g._fh=t))hurtGhoul(g,.25*FHEAT())}
+/* a bomb (owner, Dec 11: bombs hurt ghouls): 8 of its 15, thrown back up to a tile and staggered; one holding you lets go */
+function ghoulBomb(cx,cy,tx,ty){for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||!inArea(g.x,g.y,tx,ty))continue;
+  if(P.gheld===g)P.gheld=null;hurtGhoul(g,8);if(g.st==='die')continue;g.st='rec';g.k=0;g.cd=Math.max(g.cd||0,1.6);
+  const dx=g.x-cx,dy=g.y-cy,l=Math.hypot(dx,dy)||1;for(let s=1;s>0;s-=.25){const nx=g.x+dx/l*s,ny=g.y+dy/l*s;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny;break}}}}
 function ghoulFree(x,y){const r=.3;return!isSolid(Math.floor(x-r),Math.floor(y-r))&&!isSolid(Math.floor(x+r),Math.floor(y-r))&&!isSolid(Math.floor(x-r),Math.floor(y+r))&&!isSolid(Math.floor(x+r),Math.floor(y+r))}
 /* held: the ghoul has you and bites; shake the stick back and forth to tear free (each sharp swing of the stick the other way counts) */
 function ghoulHeld(dt){const g=P.gheld;if(!g)return;if(state!=='play'||g.st!=='hold'){P.gheld=null;return}P.vx=P.vy=0;

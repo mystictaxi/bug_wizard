@@ -1,5 +1,8 @@
 // Wizard Exterminator test bot (flamethrower mode). Plays a whole level: seeks zones, kites, bombs,
 // grabs pickups, refills at the supply area, catches rainbow bugs, escorts survivors.
+// One bot for every place (owner, Dec 11): a shared core does the fighting the same way everywhere (threats(): every hostile with its traits;
+// dodge(): out of any attack's lane; bombRule(): when to bomb; engage(): the skirmish), and each place adds only its goals (Level 1: zones, nests,
+// the cart, the boss; the crypt: chests and orbs; the forest and courtyard: things to look at). A new creature is one threats() entry, not new behaviour.
 (()=>{const E=DBG.env(),O=window.BOTOPT||{};
 const st={mode:'',goal:null,field:null,fkey:'',fT:-9,stuckT:0,last:[0,0],odir:1,evt:[],retreat:false,lastAct:null,bombT:0,nudge:0,nudgeV:[0,0]};
 const log=m=>{st.evt.push(`${E.t.toFixed(0)}s ${m}`)};window.BOTLOG=st.evt;
@@ -33,7 +36,25 @@ const pd=(x,y)=>{reach(x,y);const v=st.pf[Math.floor(x)+Math.floor(y)*E.W];retur
 const canHit=(x,y)=>D(x,y,E.P.x,E.P.y)<=E.flameR()*.75&&E.losClear(E.P.x,E.P.y,x,y);
 function pathLen(x,y){const P=E.P;const f=bfs(Math.floor(x),Math.floor(y),400);return f[Math.floor(P.x)+Math.floor(P.y)*E.W]}
 // ---- world reading ----
-function bugs(){const o=[];for(const m of E.mites)if(!m.dead&&!(m.climb>0))o.push({x:m.x,y:m.y,w:m.r>.25?2:m.fly?.6:1,n:m.nest});for(const b of E.beetles)if(!b.dead)o.push({x:b.x,y:b.y,w:4,big:1,n:b.nest});for(const f of E.foes)if(!f.dead)o.push({x:f.x,y:f.y,w:2.5,big:1,n:f.nest});for(const c of E.cents)if(!c.dead)c.segs.forEach((s,i)=>{if(!s.hidden&&(i===0||i%3===0))o.push({x:s.x,y:s.y,w:i===0?4:2,big:1,n:c.nest})});if(E.mother&&!E.mother.dead)o.push({x:E.mother.x,y:E.mother.y,w:5,big:1});return o}
+// ==== the shared core (owner, Dec 11: one bot that acts the same everywhere) ====
+// Every hostile in any level, as one shape. A new creature is one entry here; the fighting below reads only these traits:
+//   w: how much of a threat it is (crowding, when to bomb)   reach: how far its attack lands   big: worth stopping for
+//   lane: an attack wound up or under way, as a strip to step out of ({dx,dy,len,wid}, hold: keep stepping that long)
+//   open: it can't attack for a while (walk in and burn it)   bomb: a bomb hurts it   ref: the game's own object
+function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]};
+  for(const m of E.mites){if(m.dead||m.climb>0||m.kind==='moth')continue;const q={x:m.x,y:m.y,w:m.r>.25?2:m.fly?.6:1,reach:.7,n:m.nest,ref:m,bomb:1};
+    if(m.kind==='ram'&&(m.rs==='wind'||m.rs==='dash'))q.lane={dx:m.ux,dy:m.uy,len:8,wid:.9};o.push(q)}
+  for(const b of E.beetles){if(b.dead)continue;const q={x:b.x,y:b.y,w:4,big:1,reach:1.2,n:b.nest,ref:b,bomb:1};
+    if(b.state==='aim'||b.state==='charge'){let[dx,dy]=b.state==='charge'&&b.dx!=null?[b.dx,b.dy]:tw(P.x-b.x,P.y-b.y);q.lane={dx,dy,len:14,wid:1.6*(b.big||1)}}o.push(q)}
+  for(const f of E.foes)if(!f.dead)o.push({x:f.x,y:f.y,w:2.5,big:1,reach:1.1,n:f.nest,ref:f,bomb:1});
+  for(const c of E.cents)if(!c.dead)c.segs.forEach((s,i)=>{if(!s.hidden&&(i===0||i%3===0))o.push({x:s.x,y:s.y,w:i===0?4:2,big:1,reach:i===0?1.5:.8,n:c.nest,ref:s,bomb:1})});
+  if(E.mother&&!E.mother.dead)o.push({x:E.mother.x,y:E.mother.y,w:5,big:1,reach:1.5,ref:E.mother,bomb:1});
+  const G=E.ev('typeof ghouls!=="undefined"?ghouls:[]'),GR=G.length?E.ev('GH_REACH'):0;
+  for(const g of G){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.hp<=0)continue;const open=g.st==='rec'||g.st==='rise'||(g.st==='walk'&&g.cd>.5),q={x:g.x,y:g.y,w:4,big:1,reach:open?.9:GR,open,ref:g,bomb:1,kind:'ghoul'};
+    if(g.st==='wind'||g.st==='lunge'){const[dx,dy]=g.st==='lunge'?[g.lx,g.ly]:tw(P.x-g.x,P.y-g.y);q.lane={dx,dy,len:3.4,wid:1.4,hold:.55,back:.6}}o.push(q)}
+  const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q});
+  return o}
+const bugs=threats;
 const sporeAt=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*E.W;return(E.spore&&E.spore[k]>.25?E.spore[k]:0)+(E.gas&&E.gas[k]>0?1.5:0)+(E.acid&&E.acid[k]>.1?E.acid[k]*2+.5:0)+(E.fire&&E.fire[k]>0&&(E.P.heat||0)>2.5?2:0)};
 function flameClear(x0,y0,x1,y1){const d=D(x0,y0,x1,y1),n=Math.ceil(d*4);for(let q=1;q<n;q++){const f=q/n;if(d*(1-f)<.9)break;const x=x0+(x1-x0)*f,y=y0+(y1-y0)*f;if(E.isSolid(Math.floor(x),Math.floor(y)))return false}return true}
 function walkable(x,y,fx,fy){if(E.isSolid(Math.floor(x),Math.floor(y)))return false;if(typeof bfHoleIn==='function'&&bfHoleIn(x,y,.35))return false;if(E.lvl&&!E.canStep(Math.floor(fx)+Math.floor(fy)*E.W,Math.floor(x)+Math.floor(y)*E.W))return false;return true}
@@ -56,7 +77,7 @@ function fight(n,B){const P=E.P,fr=E.flameR();
     if(st.ndirT==null||E.t>st.ndirT){st.ndirT=E.t+6+Math.random()*6;st.odir=Math.random()<.5?1:-1}
     vx+=-oy/od*.75*st.odir;vy+=ox/od*.75*st.odir;const ux=(P.x-qx)/(db||1),uy=(P.y-qy)/(db||1);vx+=ux*(R1-db)*.6;vy+=uy*(R1-db)*.6;
     const keep=fr*(O.keep??.6);let near=0;for(const b of B){const ex=P.x-b.x,ey=P.y-b.y,e=Math.hypot(ex,ey);if(e>fr+2.5||e<.01)continue;if(e<1.6)near+=b.w;const w=b.w*(e<keep?2.4/(e*e+.2):e<fr?.15/(e*e):0);vx+=ex/e*w;vy+=ey/e*w}
-    if(near>=(O.bombAt??8)&&E.charges>2){E.dropBomb();st.bombT=E.t}
+    bombRule(B);
     /* the nest grows back once it has gone a while without flame (NEST_EASE): as that nears, or once it is growing, press in and burn it through more bugs */
     const ease=E.ev('NEST_EASE'),idle=E.t-(n.hitT||0),urg=n.state==='active'&&idle>ease*.6&&n.hp<n.max;if(urg&&!st.urgLog){st.urgLog=1;log(`nest about to regrow (${(n.hp/n.max*100).toFixed(0)}%): pressing in`)}if(!urg)st.urgLog=0;
     if(urg&&db>fr*.9){const g=goTo(qx,qy,fr*.7);vx+=g[0]*1.6;vy+=g[1]*1.6}
@@ -76,7 +97,7 @@ function fight(n,B){const P=E.P,fr=E.flameR();
   if(!(P.shield>0)&&(near>=4||P.armor<P.amax*.5||P.hp<P.max*.75)){let sd=null,sdd=O.shieldR??14;for(const q of E.drops){if(q.kind!=='shield')continue;const e=D(q.x,q.y,P.x,P.y);if(e<sdd){sdd=e;sd=q}}if(sd){st.mode='shield';if(!st.shLog){st.shLog=1;log('going for a shield rune')}const g=goTo(sd.x,sd.y,.3);return steer(g[0]*2+vx*.3,g[1]*2+vy*.3)}}
   if(P.shield>0)st.shLog=0;
   // bombs when swarmed
-  if(near>=(O.bombAt??8)&&E.charges>2){E.dropBomb();st.bombT=E.t}
+  bombRule(B);
   // a nest: keep the flame on it whenever nothing is right on top of us (it grows back if we ease off)
   if(isNest(n)){const nd=D(n.fx,n.fy+.3,P.x,P.y);if(nd<fr*.95&&near<2&&E.losClear(P.x,P.y,n.fx,n.fy+.3)){if(st.mode!=='nest-burn'&&!st.nbLog){st.nbLog=1;log('burning the nest')}st.mode='nest-burn';return steer(vx*.6,vy*.6)}}
   st.mode='kite';return steer(vx,vy)}
@@ -87,11 +108,35 @@ const isNest=n=>n&&n.kind==='floor'&&!n.bossOnly&&!n.isQueen&&n.max===E.ev('NEST
 function nestApproach(n){const P=E.P,fr=E.flameR(),[qx,qy,d]=nestNear(n,P.x,P.y);if(st.mode!=='nest-go')log(`going to burn a nest (${n.key})`);st.mode='nest-go';
   if(d<8&&P.fuel>4){P.aim=Math.atan2(qy-P.y,qx-P.x);window.BOTAIM=P.aim;E.setBurn(true)}
   return d<fr*.7?[0,0]:goTo(qx,qy,fr*.6)}
-function dodge(){const P=E.P;for(const b of E.beetles){if(b.dead||!(b.state==='aim'||b.state==='charge'))continue;let dx=b.dx,dy=b.dy;if(b.state==='aim'||dx==null){dx=P.x-b.x;dy=P.y-b.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l}
-    const rx=P.x-b.x,ry=P.y-b.y,along=rx*dx+ry*dy;if(along<-.5||along>14)continue;const perp=rx*dy-ry*dx;if(Math.abs(perp)>1.6*(b.big||1))continue;
-    let sx=dy*(perp>=0?1:-1),sy=-dx*(perp>=0?1:-1);if(!walkable(P.x+sx*.8,P.y+sy*.8,P.x,P.y)){sx=-sx;sy=-sy}st.mode='dodge';return[sx,sy]}
-  for(const m of E.mites){if(m.dead||m.kind!=='ram'||!(m.rs==='wind'||m.rs==='dash'))continue;const dx=m.ux,dy=m.uy,rx=P.x-m.x,ry=P.y-m.y,along=rx*dx+ry*dy;if(along<-.3||along>8)continue;const perp=rx*dy-ry*dx;if(Math.abs(perp)>.9)continue;let sx=dy*(perp>=0?1:-1),sy=-dx*(perp>=0?1:-1);if(!walkable(P.x+sx*.8,P.y+sy*.8,P.x,P.y)){sx=-sx;sy=-sy}st.mode='dodge';return[sx,sy]}
+// step out of any attack's lane (a beetle's charge, a ram's dash, a ghoul's lunge): sideways, away from the side it comes from; some are held a moment
+function dodge(T){const P=E.P;if(st.dodgeT>E.t){st.mode='dodge';burnNear(T);return st.dodgeV}
+  for(const q of T){const L=q.lane;if(!L)continue;const rx=P.x-q.x,ry=P.y-q.y,along=rx*L.dx+ry*L.dy;if(along<-.5||along>L.len)continue;const perp=rx*L.dy-ry*L.dx;if(Math.abs(perp)>L.wid)continue;
+    let sx=L.dy*(perp>=0?1:-1),sy=-L.dx*(perp>=0?1:-1);if(!walkable(P.x+sx*.8,P.y+sy*.8,P.x,P.y)){sx=-sx;sy=-sy}
+    if(L.back){const l=Math.hypot(rx,ry)||1;sx=sx*.8+rx/l*L.back;sy=sy*.8+ry/l*L.back}
+    st.mode='dodge';if(L.hold){st.dodgeT=E.t+L.hold;st.dodgeV=[sx,sy]}burnNear(T);return[sx,sy]}
   return null}
+// keep the flame on the nearest threat in reach (aim turns smoothly), whatever else the feet are doing
+function aimAt(x,y){const P=E.P,a=Math.atan2(y-P.y,x-P.x);let d=a-(st.cAim??P.aim??a);d=Math.atan2(Math.sin(d),Math.cos(d));st.cAim=(st.cAim??P.aim??a)+Math.max(-.35,Math.min(.35,d));P.aim=st.cAim;window.BOTAIM=P.aim}
+function burnNear(T,R){const P=E.P,fr=R||E.flameR()*.95;let b=null,bd=fr;for(const q of T){const d=D(q.x,q.y,P.x,P.y);if(d<bd&&flameClear(P.x,P.y,q.x,q.y)){bd=d;b=q}}if(b&&P.fuel>1){aimAt(b.x,b.y);E.setBurn(true)}return b}
+// bombs, the same rule everywhere: enough threat packed round you (counted by weight, inside the blast) with bombs to spare, or held by something a bomb hurts
+function bombRule(T){const P=E.P;if(!(E.charges>0)||E.t-(st.bombT||-9)<1.5)return false;let near=0,n=0;for(const q of T)if(q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')-.2){near+=q.w;n++}/* inside the blast */
+  const held=P.gheld&&(n>=2||P.hp<P.max*.6),crowd=near>=(O.bombAt??8)&&E.charges>2/* two kept back for when held or cornered */;
+  if(held||crowd){E.dropBomb();st.bombT=E.t;log(held?`held: bombing it off (hp ${P.hp.toFixed(1)})`:`bombing a crowd (weight ${near.toFixed(0)}, ${E.charges} left)`);return true}return false}
+// a skirmish, the same everywhere: hold one target (switch only to one much nearer), burn whatever is in reach, and keep the distance its reach asks for:
+// short-reach things (bugs, beetles, foes) are kept at the flame's edge; ones that outreach the flame (a ghoul's lunge) are faced just outside their reach
+// so they wind up (and get sidestepped), then walked in on while they recover. Anything else close pushes us off a little. null: nothing to fight within R
+function engage(T,R=9,why){const P=E.P,fr=E.flameR();
+  let tg=st.etg&&T.find(q=>q.ref===st.etg)||null;if(tg&&!(D(tg.x,tg.y,P.x,P.y)<R+2&&E.losClear(P.x,P.y,tg.x,tg.y)))tg=null;let td=tg?D(tg.x,tg.y,P.x,P.y):1e9;
+  for(const q of T){const d=D(q.x,q.y,P.x,P.y);if(d<Math.min(R,td*.6)&&E.losClear(P.x,P.y,q.x,q.y)&&reach(q.x,q.y)){td=d;tg=q}}
+  if(tg&&st.eOff&&st.eOff.has(tg.ref)&&E.t<st.eOff.get(tg.ref))tg=null;
+  if(!tg){st.etg=null;return null}if(tg.ref!==st.etg){st.eT=E.t;st.eHp=tg.ref.hp;st.etg=tg.ref;st.band=null;if(!st.mode.startsWith('fight'))log(`${why||'fighting'}: ${tg.kind||(tg.big?'a big one':'bugs')} ${td.toFixed(1)} off`)}
+  /* twenty seconds on one target without hurting it (out of reach of the flame round a corner, or it keeps away): leave it a while */
+  if(tg.ref.hp==null||tg.ref.hp<(st.eHp??1e9)-.01){st.eHp=tg.ref.hp;st.eT=E.t}if(E.t-st.eT>20){(st.eOff||(st.eOff=new Map())).set(tg.ref,E.t+12);st.etg=null;log('not getting anywhere with it: leaving it a while');return null}
+  burnNear(T);let vx=0,vy=0;const push=()=>{for(const q of T){if(q===tg)continue;const ex=P.x-q.x,ey=P.y-q.y,e=Math.hypot(ex,ey);if(e<1.3&&e>.01){vx+=ex/e*q.w*.35;vy+=ey/e*q.w*.35}}};
+  if(tg.reach<fr*.8){st.mode='fight-kite';const keep=fr*.7;if(td>fr*.85){const g=goTo(tg.x,tg.y,keep);vx=g[0]*1.5;vy=g[1]*1.5}else if(td<keep*.75){vx=(P.x-tg.x)/td;vy=(P.y-tg.y)/td}push();return steer(vx,vy)}
+  if(tg.open){st.mode='fight-press';st.band=null;if(td>1.3){const g=goTo(tg.x,tg.y,1.1);vx=g[0]*1.5;vy=g[1]*1.5}push();return(vx||vy)?steer(vx,vy):[0,0]}
+  st.mode='fight-hold';const r=tg.reach;if(td<r-.9)st.band='out';else if(st.band==='out'&&td>r-.4)st.band=null;else if(td>r+.3)st.band='in';else if(st.band==='in'&&td<r-.3)st.band=null;/* just inside its reach, so it winds up now (and is sidestepped) rather than following us about */
+  if(st.band==='out'){vx=P.x-tg.x;vy=P.y-tg.y}else if(st.band==='in'){const g=goTo(tg.x,tg.y,r-.4);vx=g[0];vy=g[1]}else aimAt(tg.x,tg.y);push();return(vx||vy)?steer(vx,vy):[0,0]}
 function coverReach(cv){for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(!E.isSolid(x,y)&&st.pf&&st.pf[x+y*E.W]<1e8)return true}reach(cv.x,cv.y);return false}
 function bombCover(cv){const P=E.P;st.mode='search';let tx=null,td=1e9;
   for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(E.isSolid(x,y)||!(st.pf&&st.pf[x+y*E.W]<1e8))continue;const d=D(x+.5,y+.5,P.x,P.y);if(d<td){td=d;tx=[x+.5,y+.5]}}
@@ -262,9 +307,8 @@ function cyTour(dt){const P=E.P,CY=window.__CY,G=CY.gard();if(!st.cy){const o=[]
     let left=o.filter(q=>q.at),cx=P.x,cy=P.y;const ord=[];while(left.length){left.sort((a,b)=>D(a.at[0],a.at[1],cx,cy)-D(b.at[0],b.at[1],cx,cy));const n=left.shift();ord.push(n);[cx,cy]=n.at}
     st.cy={ord,i:0,dwell:0,goT:E.t};log(`courtyard tour: ${ord.length} objects`)}
   const T=st.cy,ob=T.ord[T.i%T.ord.length];if(!ob)return want0([0,0]);
-  // bugs that come close get a quick burn so the tour keeps going
-  let bug=null,bd=3.2;for(const m of E.mites){const d=D(m.x,m.y,P.x,P.y);if(d<bd){bd=d;bug=m}}
-  if(bug&&flameClear(P.x,P.y,bug.x,bug.y)){P.aim=Math.atan2(bug.y-P.y,bug.x-P.x);window.BOTAIM=P.aim;E.setBurn(true)}
+  // anything that comes close: the shared dodge, bomb rule and skirmish, then the tour goes on
+  const TH=threats();{const dg=dodge(TH);if(dg)return want0(dg)}bombRule(TH);{const v=engage(TH,3.2);if(v)return want0(v)}const bug=null;
   if(T.dwell>0){st.mode=`look · ${ob.k} ${T.i%T.ord.length+1}/${T.ord.length}`;if(!bug){P.aim=Math.atan2(ob.cy-P.y,ob.cx-P.x);window.BOTAIM=P.aim}
     T.dwell-=dt;if(T.dwell<=0){T.i++;T.goT=E.t}return want0([0,0])}
   st.mode=`walk · ${ob.k} ${T.i%T.ord.length+1}/${T.ord.length}`;
@@ -285,13 +329,10 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
   // pick the next thing: in a little-visited cell, not just looked at, not across the whole map
   if(!F.cur){let best=null,bs=1e9;for(const ob of F.o){if(E.t-ob.seen<240)continue;const d=D(ob.at[0],ob.at[1],P.x,P.y);if(d<3)continue;const sc=F.cell[ck(ob.cx,ob.cy)]*2.2+Math.abs(d-14)*.8+Math.random()*10;if(sc<bs){bs=sc;best=ob}}
     if(!best){for(const ob of F.o)ob.seen=-1e9;return go([0,0])}F.cur=best;F.goT=E.t;log(`wandering to a ${best.k} at (${best.cx.toFixed(0)},${best.cy.toFixed(0)})`)}
-  // bugs: anything close gets burnt; one that keeps coming gets chased down a little way, then back to wandering
-  const fr=E.flameR(),inR=(x,y,d)=>d<fr*.9&&flameClear(P.x,P.y,x,y),ok=(x,y,d)=>E.losClear(P.x,P.y,x,y)&&(inR(x,y,d)||(d<4.5&&reach(x,y)));let bug=null,bd=5.5;for(const m of E.mites){if(m.dead||m.climb>0)continue;const d=D(m.x,m.y,P.x,P.y);if(d<bd&&ok(m.x,m.y,d)){bd=d;bug=m}}for(const b of E.beetles){if(b.dead)continue;const d=D(b.x,b.y,P.x,P.y);if(d<bd&&ok(b.x,b.y,d)){bd=d;bug=b}}
-  let fight=false;if(bug){const dg=dodge();if(dg)return go(dg);if(!st.fwF)log(`burning a ${bug.kind||'beetle'} ${bd.toFixed(1)} off`);fight=true;P.aim=Math.atan2(bug.y-P.y,bug.x-P.x);window.BOTAIM=P.aim;
-    if(inR(bug.x,bug.y,bd)){E.setBurn(true);if(bd<1.4){st.mode='fight';st.fwF=1;return go(steer(P.x-bug.x,P.y-bug.y))}}/* burning as it walks: the wander goes on */
-    else if(!F.cur||F.dwell>0){st.mode='fight';st.fwF=1;return go(goTo(bug.x,bug.y,fr*.6))}}st.fwF=fight?1:0;
+  // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with)
+  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);const fight=(()=>{const v=engage(T,5.5);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
   const ob=F.cur;
-  if(F.dwell>0){st.mode=`look · ${ob.k}`;if(!fight){P.aim=Math.atan2(ob.cy-P.y,ob.cx-P.x);window.BOTAIM=P.aim}F.dwell-=dt;if(F.dwell<=0){ob.seen=E.t;F.cur=null}return go([0,0])}
+  if(F.dwell>0){st.mode=`look · ${ob.k}`;{P.aim=Math.atan2(ob.cy-P.y,ob.cx-P.x);window.BOTAIM=P.aim}F.dwell-=dt;if(F.dwell<=0){ob.seen=E.t;F.cur=null}return go([0,0])}
   st.mode=`wander · ${ob.k}`;
   if(D(ob.at[0],ob.at[1],P.x,P.y)<.5||E.t-F.goT>30){F.dwell=1.6+Math.random()*2.4;return go([0,0])}
   const v=goTo(ob.at[0],ob.at[1],.4),sp=.62+.12*Math.sin(E.t*.4);return go([v[0]*sp,v[1]*sp])}
@@ -309,7 +350,7 @@ function frontier(){const P=E.P,W=E.W;if(st.fr&&E.t-st.frT<4&&!st.seen[Math.floo
   st.fr=best;st.frT=E.t;return best}
 function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.mode!=='explore'||st.exWhy!==why){st.exWhy=why;log(`exploring: ${why}`)}st.mode='explore';return goTo(fr[0],fr[1],.6)}
 const want0=v=>{window.BOTMODE=st.mode;return v};
-window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(!P.gheld&&st.wasHeld){st.wasHeld=0;log(`tore free (hp ${P.hp.toFixed(1)})`)}if(P.gheld){if(!st.wasHeld){st.wasHeld=1;log(`grabbed by a ghoul (hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}/* held by a ghoul: shake free */
+window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(!P.gheld&&st.wasHeld){st.wasHeld=0;log(`tore free (hp ${P.hp.toFixed(1)})`)}if(P.gheld){if(!st.wasHeld){st.wasHeld=1;log(`grabbed by a ghoul (hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}if(bombRule(threats()))return[0,0];st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}/* held by a ghoul: shake free */
   // woke wrapped in a cocoon room after a swarm death: wriggle out (waggle the stick)
   if(P.cocoon){if(st.mode!=='cocoon')log('woke in a cocoon: wriggling out');st.mode='cocoon';st.wg=(st.wg||0)+dt;return[Math.floor(st.wg*4)%2?1:-1,0]}
   if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}return forestWander(dt)}
@@ -321,32 +362,15 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(!st.win||E.t-st.win.t>2.5){if(st.win&&st.wantN>.7&&D(P.x,P.y,st.win.x,st.win.y)<.6){st.stuckN=(st.stuckN||0)+1;const a=Math.random()*6.283;st.nudge=.6+st.stuckN*.2;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;return st.nudgeV}if(st.win&&D(P.x,P.y,st.win.x,st.win.y)>=.6)st.stuckN=0;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;st.wantC=0}
   st.wantC=(st.wantC||0)+1;st.wantN=((st.wantN||0)*(st.wantC-1)+(st.want?1:0))/st.wantC;
   if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}
-  look();
-  {const dg=dodge();if(dg)return want(dg)}
+  look();const T=threats();
+  {const dg=dodge(T);if(dg)return want(dg)}
+  bombRule(T);
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
-  if(E.ev('CRM')){const fr=E.flameR(),G=(E.ev('ghouls')||[]).filter(g=>g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&!(g.hp<=0)),now=E.t;
-    /* a ghoul's lunge reaches further than the flame at first, so: keep out of its reach while it can lunge, sidestep the lunge it
-       winds up, and walk in to burn it while it recovers (about 2.5 s after a lunge). One target held until it dies or another is much
-       nearer, and every switch (in, out, dodge) held a moment, so it never flips about from frame to frame */
-    const aimAt=(x,y)=>{const a=Math.atan2(y-P.y,x-P.x);let d=a-(st.cAim??a);d=Math.atan2(Math.sin(d),Math.cos(d));st.cAim=(st.cAim??a)+Math.max(-.35,Math.min(.35,d));P.aim=st.cAim;window.BOTAIM=P.aim};
-    const thr=G.find(g=>(g.st==='wind'||g.st==='lunge')&&D(g.x,g.y,P.x,P.y)<3.4);
-    if(thr&&!(st.dodgeT>now)){const lx=thr.st==='lunge'?thr.lx:P.x-thr.x,ly=thr.st==='lunge'?thr.ly:P.y-thr.y,l=Math.hypot(lx,ly)||1,sd=((P.x-thr.x)*-ly/l+(P.y-thr.y)*lx/l)>=0?1:-1;st.dodge=[-ly/l*sd*.8+(P.x-thr.x)/l*.6,lx/l*sd*.8+(P.y-thr.y)/l*.6];st.dodgeT=now+.55}
-    if(st.dodgeT>now){st.mode='crypt-dodge';const tg=st.ctg;if(tg&&D(tg.x,tg.y,P.x,P.y)<fr){aimAt(tg.x,tg.y);E.setBurn(true)}return want(steer(st.dodge[0],st.dodge[1]))}
-    let tg=st.ctg&&G.includes(st.ctg)&&D(st.ctg.x,st.ctg.y,P.x,P.y)<11&&E.losClear(P.x,P.y,st.ctg.x,st.ctg.y)?st.ctg:null,td=tg?D(tg.x,tg.y,P.x,P.y):1e9;
-    for(const g of G){const d=D(g.x,g.y,P.x,P.y);if(d<Math.min(9,td*.6)&&E.losClear(P.x,P.y,g.x,g.y)){td=d;tg=g}}
-    if(tg!==st.ctg){st.ctg=tg;st.band=null}
-    if(tg){if(!st.mode.startsWith('crypt-'))log('a ghoul: burning it');
-      const open=tg.st==='rec'||tg.st==='rise'||(tg.st==='walk'&&tg.cd>.5)/* it can't lunge for a while: go in */;
-      if(td<fr*.95){aimAt(tg.x,tg.y);E.setBurn(true)}
-      if(open){st.mode='crypt-press';st.band=null;return want(td>1.3?goTo(tg.x,tg.y,1.1):[0,0])}
-      // it can lunge: stand turned to it and let it come, so it winds up its lunge (then the dodge above); step back only if it is right on you, in if it hangs back
-      st.mode='crypt-hold';if(td<1.7)st.band='out';else if(st.band==='out'&&td>2.4)st.band=null;else if(td>3.8)st.band='in';else if(st.band==='in'&&td<2.8)st.band=null;
-      if(st.band==='out')return want(steer(P.x-tg.x,P.y-tg.y));if(st.band==='in')return want(goTo(tg.x,tg.y,2.6));aimAt(tg.x,tg.y);return want([0,0])}
-    st.ctg=null;{let bt=null,bd=1e9;for(const b of bugs()){const d=D(b.x,b.y,P.x,P.y);if(d<bd&&d<7&&E.losClear(P.x,P.y,b.x,b.y)){bd=d;bt=b}}
-      if(bt){if(st.mode!=='crypt-bugs')log('bugs: burning them');st.mode='crypt-bugs';if(bd<fr*.9){aimAt(bt.x,bt.y);E.setBurn(true);return want(bd<1.2?steer(P.x-bt.x,P.y-bt.y):[0,0])}return want(goTo(bt.x,bt.y,fr*.6))}}
-    {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&D(c.x+1,c.y+.5,P.x,P.y)<18).sort((a,b)=>D(a.x+1,a.y+.5,P.x,P.y)-D(b.x+1,b.y+.5,P.x,P.y))[0];
-      if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]);const sd=sides.sort((a,b)=>D(a[0],a[1],P.x,P.y)-D(b[0],b[1],P.x,P.y))[0];
-        if(sd){if(st.mode!=='crypt-chest')log('a stone chest: shoving its lid off');st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */
+  // ---- the crypt: the shared fight, then its own goals (the stone chests, the orbs they and the flooded halls leave), then wade every passage
+  if(E.ev('CRM')){{const v=engage(T,9);if(v)return want(v)}
+    {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&D(c.x+1,c.y+.5,P.x,P.y)<18&&!(c.botOff>E.t)).sort((a,b)=>D(a.x+1,a.y+.5,P.x,P.y)-D(b.x+1,b.y+.5,P.x,P.y))[0];
+      if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
+        if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */
     {const md=E.drops.filter(d=>d.kind==='mod'&&!d.hid&&d.life>0&&(d.rise||0)>=1&&D(d.x,d.y,P.x,P.y)<16).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(md){if(st.mode!=='crypt-mod')log(`taking the ${md.mod} orb`);st.mode='crypt-mod';return want(goTo(md.x,md.y,.2))}}/* the orbs a flooded hall leaves */
     const v=exploreStep('wading the crypt');if(v)return want(v);if(st.seen){st.seen.fill(0);st.fr=null;log('seen it all: round again')}st.mode='idle';return want([0,0])}
   // ---- boss test: wake it with a sac, wait at a chandelier's bracket, drop it on the body, finish the bare flesh, burn sacs when the millipedes turn
@@ -436,12 +460,13 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // the swarm room has no supply to go back to (fuel never runs out there): never retreat to its empty corner
   if(E.BOSSM||(E.BF&&E.BF.sealed)||E.ev('SWR')||E.ev('(()=>{const w=swarmAt();return !!(w&&NESTB(w.n))})()')){st.retreat=false}/* sealed in a nest room: no way out, fight it out */else if(broke&&!st.retreat){st.retreat=true;st.supT=null;log(`retreat to supply (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, hp ${P.hp.toFixed(1)})`)}
   if(st.retreat&&CM()&&E.CART.state==='busted'){const v=rebuild();if(v)return want(v)}
-  if(st.retreat){const full=P.fuel>=99&&P.armor>=P.amax-.01;if(full){st.retreat=false;st.supT=null;log(atSup()?'refilled':'already full: carrying on')}else{st.mode='supply';
+  if(st.retreat){const full=P.fuel>=99&&P.armor>=P.amax-.01;if(full){st.retreat=false;st.supT=null;if(E.charges<1)st.bombDry=E.t+120/* the camp gives no bombs back: don't come back for them */;log(atSup()?'refilled':'already full: carrying on')}else{st.mode='supply';
       if(st.supT==null)st.supT=E.t;if(E.t-st.supT>20&&CM()&&cartOK()){const sx=cartStand();if(sx){(st.standBad||(st.standBad={}))[sx[0].toFixed(1)+','+sx[1].toFixed(1)]=E.t;log(`refill: not at the cart after 20 s, stand (${sx[0].toFixed(1)},${sx[1].toFixed(1)}) from (${P.x.toFixed(1)},${P.y.toFixed(1)}): trying another`)}st.supT=E.t}
       // still burn things on the way; flee bugs that are on top of you
       let vx=0,vy=0,n=0;for(const b of B){const e=D(b.x,b.y,P.x,P.y);if(e<1.2){vx+=(P.x-b.x)/e;vy+=(P.y-b.y)/e;n++}}
       const sx=supXY(),g=goTo(sx[0],sx[1],CM()?.3:.6);if(n>=3)return want(steer(g[0]+vx*.6,g[1]+vy*.6));return want(g)}}
   if(act.length)return want(fight(act[0],B));
+  /* between zones, away from the cart: the shared skirmish for anything close (the cart has its own stray rule below) */if(!(E.t-(st.cartT||-9)<2)&&!(CM()&&E.CART.held)){const v=engage(T,4,'strays');if(v)return want(v)}
   // watch the bomb do its work: stand back until the cover is gone
   if(st.watch){const w=st.watch,cv=w.cv;if(cv.gone||E.t>w.until){if(cv.gone&&cv.nest&&!st.watchLog){}st.watch=null}else{st.mode='watch';const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2,d=D(cx,cy,P.x,P.y);if(d<2.6){const g=steer(P.x-cx,P.y-cy+.4);return want(g)}return want([0,0])}}
   // a chandelier hanging over a crowd: burn its rope and flatten them (never from under it)
@@ -485,7 +510,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // between fights: light cold wall torches near the way, open hidden rooms (burn the web, bomb the rubble) and take their orb
   {const v=explore();if(v)return want(v)}
   // top up before waking the next zone
-  if(P.fuel<55||P.armor<P.amax*.4||E.charges<1){st.mode='topup';if(!st.retreat){st.retreat=true;st.supT=null;log(`between zones: refill (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, bombs ${E.charges})`)}const sx=supXY();return want(goTo(sx[0],sx[1],CM()?.3:.6))}
+  if(P.fuel<55||P.armor<P.amax*.4||E.charges<1&&!(st.bombDry>E.t)){st.mode='topup';if(!st.retreat){st.retreat=true;st.supT=null;log(`between zones: refill (fuel ${P.fuel.toFixed(0)}, armor ${P.armor.toFixed(1)}, bombs ${E.charges})`)}const sx=supXY();return want(goTo(sx[0],sx[1],CM()?.3:.6))}
   // a crack gone quiet after a swarm death: walk back up to it and it wakes again (the stash it holds comes back with the clear)
   {const sl=E.nests.find(n=>n.state==='dormant'&&n.rearm&&reach(n.fx,n.fy+1.8));if(sl){if(st.mode!=='rearm')log('back to the crack that got me');st.mode='rearm';return want(goTo(sl.fx,sl.fy+1.8,.6))}}
   // next zone: nearest dormant crack (test harness knows where they are)

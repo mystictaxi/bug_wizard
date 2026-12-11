@@ -7,6 +7,7 @@ function explode(tx,ty){let n=0;const cx=tx+.5,cy=ty+.5;for(let b=-3;b<=3;b++)fo
   for(const b of beetles){if(inArea(b.x,b.y,tx,ty)){const d=b.state==='stun'||b.state==='rest'?16:8;hurtBeetle(b,d);txt(b.x,b.y-.8,(b.state==='stun'||b.state==='rest'?'CRIT ':'')+'-'+d,'#ff8a6a',20)}}
   if(mother&&Math.hypot(mother.x-cx,mother.y-cy)<2.2){mother.stun=3.5;txt(mother.x,mother.y-1,'STUNNED','#ffcf5a',20)}
   for(const f of foes)if(inArea(f.x,f.y,tx,ty)){hurtFoe(f,12);txt(f.x,f.y-.8,'-12','#ff8a6a',18)}
+  if(typeof ghoulBomb==='function')ghoulBomb(cx,cy,tx,ty);
   for(const ne of nests)if(ne.state!=='dead'&&inArea(ne.fx,ne.fy,tx,ty)){hurtNest(ne,30);txt(ne.fx,ne.fy-.9,'-30','#ffcf5a',18)}
   for(const c of cents)c.segs.forEach((s,i)=>{if(c.dead||s.hidden||s.det===detId||Math.hypot(s.x-cx,s.y-cy)>BOMB_R+(SEGR*(c.sz||1))*.6)return;s.det=detId;
     if(i===0&&(!BC(c)||s.flesh)){hurtCent(c,10,s);txt(s.x,s.y-.9,'HEAD -10','#ff8a6a',18)}
