@@ -18,7 +18,7 @@ function deathTick(dt){cocoonTick(dt);if(deathT<=0)return;deathT-=dt;const el=DI
     if(BF&&BF.n&&BF.n.state!=='dead'&&(BF.state!=='quiet'||BF.sealed))bossReset();
     if(sw)swarmLoss(sw);
     const c=CART;let x=SCX,y=SCY;if(!SUPOFF&&!isSolid(Math.floor(SX+2.5),Math.floor(SY+1.5))){x=SX+2.5;y=SY+1.5}/* camp mode: you wake by your bedroll */const cw=!BOSSM&&!SWR&&cocoonSpot(P.x,P.y);if(cw){x=cw[0];y=cw[1]}else if(c&&c.state==='ok'){const[dx,dy]=cartHv(c.d??c.f*2);x=c.x-dx*CART_DH*1.4;y=c.y-dy*CART_DH*1.4;if(isSolid(Math.floor(x),Math.floor(y))){const s=cartSpot(c.x,c.y+1.2,1);x=s[0];y=s[1]}}
-    P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.armor=P.amax;P.fuel=100;P.inv=3;if(cw){P.cocoon={t:0,burn:0,ph:Math.random()*6};P.inv=99;P.d8=2}P.webbed=0;P.glue=0;P.glueT=0;P.stagger=0;P.grabbed=null;P.fly=null;P.slide=0;P.heat=0;P.shield=0;
+    P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.armor=P.amax;P.fuel=100;P.inv=3;if(cw){P.cocoon={t:0,burn:0,ph:Math.random()*6};P.inv=99;P.d8=2}P.webbed=0;P.snare=0;P.glue=0;P.glueT=0;P.stagger=0;P.grabbed=null;P.fly=null;P.slide=0;P.heat=0;P.shield=0;
     for(const m of mites)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<5&&!m.thief)m.dead=true;fieldDirty=true;updBtns()}
   if(deathT<=0){deathT=0;const f=document.getElementById('cartFade');if(f)f.style.opacity='0';P.sayDie=0;}}
 // a swarm death: the swarm withdraws and the crack goes quiet (the zone's script resets) until you come back within a few tiles of it; your pack and everything
