@@ -13,7 +13,7 @@ function bogDeep(o){const G=gard,Q=G&&G.lake;if(!Q)return;const ex=o.x-Q.x,ey=o.
 function bogWetD(k){const G=gard,Q=G.lake;if(!G.wet[k])return 0;if(!Q)return 1;const x=k%W+.5,y=(k/W|0)+.5,D=gPondD(Q,x,y);if(D>=1.05)return 1;const L=Math.hypot(x-Q.x,y-Q.y)/Math.max(D,1e-3);return(1-D)*L>BOG_WADE-1.5?1.6:1}
 // ---- peat in the NES look: what was just drawn from src is marked like a nest in the furniture mask (green, under half alpha), so the palette
 // pass gives it the nests' seven-step umber ramp, following the art's own light (no outline, no rim along its foot, black stays black)
-function nesUmber(src,sx,sy,sw,sh,dx,dy,dw,dh){if(!NESA||!FMK)return;let m=src._um;if(!m){m=src._um=document.createElement('canvas');m.width=src.width;m.height=src.height;const g=m.getContext('2d');g.drawImage(src,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0f0';g.fillRect(0,0,m.width,m.height)}
+function nesUmber(src,sx,sy,sw,sh,dx,dy,dw,dh){if(!NESA||!FMK||gard&&gard.bog)return;/* the bog's ground mask already covers it (marking twice would push the mask past half alpha: furniture) */let m=src._um;if(!m){m=src._um=document.createElement('canvas');m.width=src.width;m.height=src.height;const g=m.getContext('2d');g.drawImage(src,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0f0';g.fillRect(0,0,m.width,m.height)}
   const f=FMK.g;f.save();f.setTransform(ctx.getTransform());f.globalAlpha=.4;f.imageSmoothingEnabled=false;f.drawImage(m,sx,sy,sw,sh,dx,dy,dw,dh);f.restore();FMK.any=1}
 // ---- the peat hag: a raised, eroded lump of old peat left standing on the flat (where the forest has a boulder). A mossy, tussocky top
 // at real depth, a steep crumbling face of dark layered peat under a lip of moss that overhangs it, fibres and crumbs at its foot. About shoulder
@@ -86,3 +86,11 @@ function bogEdge(G){const[rx,ry,rw,rh]=G.rect,RD=GPI('reed'),T=RD.filter(i=>i>=2
 // tussocks, sprigs and reeds; nothing broad-leafed, no flowers of the meadow
 function bogPlants(G){const OK=new Set([...GPI('reed'),...GPI('sprig'),...GPI('cotton'),...GPI('heather')]),CT=GPI('cotton'),HT=GPI('heather'),SP=GPI('sprig');
   for(let k=0;k<N;k++){const v=G.weed[k];if(!v||OK.has(v-1))continue;const h=ghs(k%W,(k/W)|0,91);G.weed[k]=1+(h<.4?CT[Math.floor(h*10)%CT.length]:h<.75?HT[Math.floor(h*10)%HT.length]:SP[Math.floor(h*10)%SP.length])}}
+// ---- the brown peat ground (owner, Dec 11: "looks too similar to the other regions"; chose brown peat ground): the turf is wet black-brown
+// peat (bogPeatTex, 16 px a tile, wrapping every 64), and the whole ground is marked like a nest in the furniture mask so the palette pass gives
+// it, the straw sedge on it, the hags and the cuttings the nests' umber ramp. Green (moss, sedge, scum) and blue (water) keep their own families.
+function bogPeatTex(x,y,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c),vn=(fx,fy,c,g)=>{const ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),q=(a,b)=>h(a*g,b*g,c);return(q(ix,iy)*(1-sx)+q(ix+1,iy)*sx)*(1-sy)+(q(ix,iy+1)*(1-sx)+q(ix+1,iy+1)*sx)*sy};
+  const n=vn(x/8,y/8,31,8)*.6+vn(x/4,y/4,32,4)*.4,f=h(x,y,33);/* clods: cells that divide 64, so the repeat has no seam */
+  if(n<.34)return f<.5?[6,4,4]:[14,10,8];/* wet hollows: near black */if(f<.06)return[6,4,4];/* pits */if(f>.97)return[78,52,36];/* a pale fibre */
+  if(n>.66&&(x+y)%3)return[51,34,26];/* drier tops of the clods */return((x>>1)+(y>>1))&1?[30,20,16]:[34,23,18]}
+function bogGroundMask(i0,i1,j0,j1){if(!NESA||!FMK)return;const f=FMK.g;f.save();f.setTransform(ctx.getTransform());f.globalAlpha=.4;f.fillStyle='#0f0';f.fillRect(Math.floor(X(i0-1)),Math.floor(Y(j0-1)),Math.ceil((i1-i0+3)*TS),Math.ceil((j1-j0+8)*TS));f.restore();FMK.any=1}

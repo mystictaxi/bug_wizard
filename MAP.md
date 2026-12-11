@@ -244,7 +244,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/ledges.js` | 162 | LDG, LDG_PUSH, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgPlayer, ldgMite, LDG_PEAT, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
-| `outdoors/bog.js` | 88 | BOG_WADE, BOG_PEAT, bogDeep, bogWetD, nesUmber, gHagArt, BOG_HAGS, gDrawHag, bogBoardArt, gDrawBoard, bogEdge, bogPlants |
+| `outdoors/bog.js` | 96 | BOG_WADE, BOG_PEAT, bogDeep, bogWetD, nesUmber, gHagArt, BOG_HAGS, gDrawHag, bogBoardArt, gDrawBoard, bogEdge, bogPlants, bogPeatTex, bogGroundMask |
 | `outdoors/deer.js` | 62 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gSporeHold, gardenTick |
 | `render/walls.js` | 53 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
 | `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |
