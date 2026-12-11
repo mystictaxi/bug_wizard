@@ -53,7 +53,7 @@ function chopTick(){// candlelit: the sword hacks through closet doors and webs,
     else if(webT&&webT[k]>.3&&!(webB[k]>0)&&(d<bd||(P.webbed>0&&d<1.1))){bd=d;tg={k,web:1,x:x+.5,y:y+.5}}}
   if(!tg&&P.webbed>0)tg={k:-1,web:1,x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5};
   if(!tg)return;
-  P.swordCd=.3;P.swordT=.24;P.swMode=.75;jets.length=0;FJ.on=0;P.swSweep=0;P.swA=Math.atan2(tg.y-P.y,tg.x-P.x);P.aim=P.swA;P.swId++;sfx('slash');
+  P.swordCd=.3;P.swordT=.24;P.swDur=.24;P.swMode=.75;jets.length=0;FJ.on=0;P.swSweep=0;P.swA=Math.atan2(tg.y-P.y,tg.x-P.x);P.aim=P.swA;P.swId++;sfx('slash');
   if(P.webbed>0)P.webbed=Math.max(0,P.webbed-.4);
   const n=(chopHits.get(tg.k)||0)+1;
   if(tg.door){burst(tg.x,tg.y,8,'#8a5a32',4);shake=Math.max(shake,.1);if(n>=3){chopHits.delete(tg.k);for(const kk of[tg.k,tg.k+1])if(solid[kk]===8){solid[kk]=0;furn[kk]=0}fieldDirty=true;sfx('crack');burst(tg.x+.5,tg.y,22,'#a8743e',6);txt(tg.x+.5,tg.y-1,'SMASHED','#e8c890',15)}else{chopHits.set(tg.k,n);txt(tg.x,tg.y-.8,'×'.repeat(n),'#e8c890',12)}}
@@ -61,7 +61,15 @@ function chopTick(){// candlelit: the sword hacks through closet doors and webs,
 function upFlame(){if(P.flame>=8)return;sfx('up');P.flame++;const c=FL_COL[P.flame-1];showBanner(CANDLE()?'BLADE LEVEL '+P.flame:'FLAME LEVEL '+P.flame,CANDLE()?`reach ${swordR().toFixed(1)} tiles · faster swings`:`reach ${flameR().toFixed(1)} tiles · hotter, wider stream`,`rgb(${c})`);burst(P.x,P.y,24,`rgb(${c})`,5);hitstop=.15;shake=.35}
 function upSword(){if(P.sword>=8)return;P.sword++;sfx('up');showBanner('SWORD LEVEL '+P.sword,`reach ${swordR().toFixed(1)} tiles · harder blows`,'#d8dde4')}
 /* one blow of the sword: an arc of half-width arc (radians) round angle A, reach SR, D the damage a big foe takes (nests, heads and the stunned take more) */
-function swordHit(A,SR,arc,D){P.swordT=.24;P.swMode=.75;jets.length=0;FJ.on=0;P.swA=A;P.aim=A;P.swId++;sfx('slash');const inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
+/* the held sword's two-handed swing (owner, Dec 11): SW_DUR s long; it is raised overhead for the first SW_UP of it, then cuts down and across the aim, and the blow lands as the cut passes SW_LAND */
+const SW_DUR=.34,SW_UP=.38,SW_LAND=.6;
+/* the swing's pose at p (0..1): the overhead angle, the cut's angle once it has begun (null while raising), and how far raised (1 overhead). Forehand and backhand by turns (P.swId) */
+function swingPose(p){const s=(P.swId&1)?1:-1,A=P.swA,aUp=-Math.PI/2+s*.45,aEnd=A+s*.7;let d=((aEnd-aUp+Math.PI)%6.283+6.283)%6.283-Math.PI;if(s>0&&d<0)d+=6.283;if(s<0&&d>0)d-=6.283;
+  if(p<SW_UP){const k=p/SW_UP;return{s,aUp,d,a:null,raise:k*k*(3-2*k),cut:0}}const k=(p-SW_UP)/(1-SW_UP),e=1-(1-k)*(1-k)*(1-k);return{s,aUp,d,a:aUp+d*e,raise:1-e,cut:e}}
+/* start a two-handed swing: the blow itself waits for the cut (swordTick) */function swordSwing(A,SR,arc,D){P.swordT=SW_DUR;P.swDur=SW_DUR;P.swMode=SW_DUR+.3;jets.length=0;FJ.on=0;P.swA=A;P.aim=A;P.swId++;P.swPend={A,SR,arc,D}}
+function swordTick(){const q=P.swPend;if(!q)return;if(!(P.swordT>0)||1-P.swordT/(P.swDur||SW_DUR)>=SW_LAND){P.swPend=null;sfx('slash');swordBlow(q.A,q.SR,q.arc,q.D)}}
+function swordHit(A,SR,arc,D){P.swordT=.24;P.swDur=.24;P.swMode=.75;P.swA=A;P.aim=A;P.swId++;sfx('slash');swordBlow(A,SR,arc,D)}
+function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;killMite(m)}
   for(const b of beetles)if(!b.dead&&inArc(b.x,b.y,.55)){hurtBeetle(b,b.state==='stun'||b.state==='rest'?D*2:D);hit=true}
   for(const f of foes)if(!f.dead&&inArc(f.x,f.y,.35)){hurtFoe(f,D);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,D);hit=true}

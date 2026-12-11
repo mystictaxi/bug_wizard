@@ -275,8 +275,10 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
     // his floor shadow is drawn under him by drawPlayerLit, not into the sprite (the rim light would outline it)
     // the gun is always held like a rifle, out and ready: at rest it points the way he faces at a low-ready tilt; firing, it follows the aim
     /* the sword in hand (owner, Dec 11): SWP runs 0..1 through a swing, which sweeps the blade across the aim (forehand and backhand by turns); at rest it rides low and ready like the gun */
-    const SWB=SWD()&&!HERO,SWP=SWB&&P.swordT>0?1-P.swordT/.24:-1,SWE=SWP<0?0:1-(1-SWP)*(1-SWP),SWS=(P.swId&1)?1:-1;
-    const HOLD=SWP>=0?P.swA+SWS*(1.3-2.6*SWE):pose==='carry'?[.3,.75,.45,Math.PI-.75,Math.PI-.3,Math.PI+.75,-.45,-.75][D8]:P.aim;P._hold=SWB?-Math.PI/2:HOLD;/* sword out: his torch rides up on his back */
+    /* the sword in hand (owner, Dec 11): a longsword in both hands, held point down in front of him; a swing raises it overhead, then cuts down and across the aim (swingPose) */
+    const SWB=SWD()&&!HERO,SWP=SWB&&P.swordT>0?1-P.swordT/(P.swDur||SW_DUR):-1,SWQ=SWP>=0?swingPose(SWP):null,SFX=[1,.7,0,-.7,-1,-.7,0,.7][D8],SAR=Math.PI/2-SFX*.35;
+    const SWA=!SWB?0:!SWQ?SAR:SWQ.a!=null?SWQ.a:(()=>{let d=((SWQ.aUp-SAR+Math.PI)%6.283+6.283)%6.283-Math.PI;return SAR+d*SWQ.raise})(),SWR=SWQ?SWQ.raise:0;
+    const HOLD=SWB?SWA:pose==='carry'?[.3,.75,.45,Math.PI-.75,Math.PI-.3,Math.PI+.75,-.45,-.75][D8]:P.aim;P._hold=SWB?-Math.PI/2:HOLD;/* sword out: his torch rides up on his back */
     const flap=moving?Math.round(Math.sin(P.walkPh*Math.PI)*1):0;
     const gun=()=>{if(CANDLE()){kit();return}if(HERO&&!PIG()){sword();return}if(SWB){blade();return}const carry=pose==='carry',a=HOLD+(carry?Math.sin(t*2)*.03:0),c=Math.cos(a),sn=Math.sin(a)*.6,rec=FIRE?rnd(-.6,.6)*u:0,hx=px+c*u*6+rec,hy=by-u*7+sn*u*3+rec+(carry?bob*.5:0);// 3/4 view: pointing toward or away from us, it foreshortens// held out from the body so it reads apart from the cloak// held out from the body so it reads apart from the cloak
       P._pilot=[hx+c*u*11,hy+sn*u*11];thrower(hx,hy,c,sn);R(hx-u*1.5,hy-u*1.5,u*3,u*3,C.d);R(hx+c*u*4-u,hy+sn*u*4-u,u*2,u*2,C.d);
@@ -291,12 +293,15 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
       const hx=tx-c*u*11,hy=ty-sn*u*11;P._pilot=[tx,ty];P._slung=F!==1;thrower(hx,hy,c,sn);if(F===1){const mx=hx+c*u*3,my=hy+sn*u*3;R(mx-u*2,my-u,u*4,u*2,C.band);R(mx-u*2,my-u,u*4,u,C.rv)}};
     /* the sword: a plain worn shortsword, its blade about as long as he is from waist to shoulder; dull steel with a dark edge, iron guard, leather grip, his glove on it.
        The hand rides round him like the gun's grip; the blade runs out from it along the swing (3/4 view: up and down the screen it foreshortens) */
-    const blade=()=>{const a=HOLD,c=Math.cos(a),sn=Math.sin(a)*.6,hx=px+c*u*6,hy=by-u*7+sn*u*3+(SWP<0?bob*.5:0),BL=10,pt=k=>[px+Math.round((hx-px+c*u*k)/u)*u,fy+Math.round((hy-fy+sn*u*k)/u)*u];
-      const nl=Math.hypot(sn,c)||1,nx=-sn/nl,ny=c/nl,gp=q=>[px+Math.round((hx-px+c*u*1.5+nx*u*q)/u)*u,fy+Math.round((hy-fy+sn*u*1.5+ny*u*q)/u)*u];
-      const pts=[];for(let k=-2;k<=BL;k+=.5)pts.push([k,...pt(k)]);const gd=[-2,-1,0,1,2].map(gp),up=Math.abs(sn)>=Math.abs(c)*.6,ox=up?u:0,oy=up?0:u,OL='#101116';
-      for(const[k,x,y]of pts)R(x-u,y-u,(k>=2?u*3+ox:u*3),(k>=2?u*3+oy:u*3),OL);for(const[x,y]of gd)R(x-u,y-u,u*3,u*3,OL);
-      for(const[k,x,y]of pts){if(k<2){R(x,y,u,u,k<-1.5?'#787878':'#503000');continue}R(x,y,u,u,k>BL-.6?'#7c7c7c':'#bcbcbc');R(x+ox,y+oy,u,u,'#787878')}for(const[x,y]of gd)R(x,y,u,u,'#5c5a58');
-      R(hx-u,hy-u,u*3,u*2,'#6a4a30');R(hx-u,hy-u,u*3,u,'#9a7048')};
+    const blade=()=>{/* the hands (H, the lower one just under the guard): low in front at rest, overhead when raised, sweeping round him through the cut */
+      const a=SWA,c=Math.cos(a),f=SWQ&&SWQ.a!=null?.6+.4*SWR:.9+.1*SWR/* held point down or raised it stands near upright (little foreshortening); cutting through it swings out level */,sn=Math.sin(a)*f,hx=!SWQ?px+SFX*u*2:SWQ.a==null?px+SFX*u*2*(1-SWR)+Math.cos(SWQ.aUp)*u*2*SWR:px+c*u*4,
+        hy=!SWQ?by-u*9+bob*.5:SWQ.a==null?by-u*(9+7*SWR):by-u*(7+9*SWR)+Math.sin(a)*u*2.5,BL=15,pt=k=>[px+Math.round((hx-px+c*u*k)/u)*u,fy+Math.round((hy-fy+sn*u*k)/u)*u];
+      const nl=Math.hypot(sn,c)||1,nx=-sn/nl,ny=c/nl,gp=q=>[px+Math.round((hx-px+c*u*.5+nx*u*q)/u)*u,fy+Math.round((hy-fy+sn*u*.5+ny*u*q)/u)*u];
+      /* pommel, a two-hand leather grip, a crossguard three each side, then the blade: two pixels wide with a fuller's dark line, narrowing to a one-pixel point */
+      const pts=[];for(let k=-5;k<=BL;k+=.5)pts.push([k,...pt(k)]);const gd=[-3,-2,-1,0,1,2,3].map(gp),up=Math.abs(sn)>=Math.abs(c)*.6,ox=up?u:0,oy=up?0:u,OL='#101116',wide=k=>k>=1&&k<BL-1.5;
+      for(const[k,x,y]of pts)R(x-u,y-u,wide(k)?u*3+ox:u*3,wide(k)?u*3+oy:u*3,OL);for(const[x,y]of gd)R(x-u,y-u,u*3,u*3,OL);
+      for(const[k,x,y]of pts){if(k<1){R(x,y,u,u,k<-4.5?'#787878':'#503000');continue}if(!wide(k)){R(x,y,u,u,k>BL-.6?'#7c7c7c':'#bcbcbc');continue}R(x,y,u,u,'#bcbcbc');R(x+ox,y+oy,u,u,k<BL-4?'#787878':'#bcbcbc')}for(const[x,y]of gd)R(x,y,u,u,'#5c5a58');
+      for(const k of[-1,-3.5]){const[x,y]=pt(k);R(x-u,y-u,u*3,u*2,'#6a4a30');R(x-u,y-u,u*3,u,'#9a7048')}};
     const kit=()=>{const a=P.aim,c=Math.cos(a),sn=Math.sin(a),sx=px+c*u*6,sy=by-u*7+sn*u*3,brk=(P.shCh??100)<100&&!(P.shield>0);if(LONG()){if(!(P.swordT>0)){const hx=px-c*u*5,hy=by-u*7-sn*u*2;R(hx,hy-u*14,u,u*13,'#e4e8f0');R(hx+u,hy-u*14,u,u*13,'#9aa4b4');R(hx,hy-u*15,u,u,'#ffffff');R(hx-u*2,hy-u,u*6,u,'#c9a14a');R(hx,hy,u*2,u*3,'#5a3a2a');R(hx,hy+u*3,u*2,u,'#c9a14a')}return}ctx.globalAlpha=brk?.55:1;
       R(sx-u*3,sy-u*4,u*6,u*6,brk?'#3a3f58':'#3b4b9a');R(sx-u*2,sy+u*2,u*4,u*2,brk?'#3a3f58':'#3b4b9a');R(sx-u,sy+u*4,u*2,u,brk?'#3a3f58':'#3b4b9a');R(sx-u*3,sy-u*4,u*6,u,'#c9a14a');R(sx-u*3,sy-u*4,u,u*6,'#c9a14a');R(sx+u*2,sy-u*4,u,u*6,'#8a6a2a');R(sx-u,sy-u*2,u*2,u*2,'#e8d8a0');R(sx-u*2,sy-u*3,u,u*2,'#6a7ed8');ctx.globalAlpha=1;
       if(!(P.swordT>0)){const hx=px-c*u*5,hy=by-u*7-sn*u*2;R(hx,hy-u*9,u,u*8,'#d8dde4');R(hx+u,hy-u*9,u,u*8,'#9aa4b4');R(hx-u,hy-u,u*4,u,'#c9a14a');R(hx,hy,u*2,u*2,'#5a3a2a')}};
@@ -362,7 +367,7 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
     const GRIP=PUSH?(()=>{const c=CART,[hx,hy]=cartHv(c.d),sx=-hy,sy=hx,GD=cartGD(c.d);return[-1,1].map(sg=>{const gx=c.x-(hx*GD-sx*sg*3.5)/16,gy=c.y-(hy*GD-sy*sg*3.5)*(c.d&1?CART_SQ:1)/16;return{x:X(gx),y:Y(gy)-11*u,near:gy>P.y+CART_FOOT+.02||(Math.abs(gy-P.y-CART_FOOT)<=.02&&F===0)}})})():null;
     const pushArm=g=>{const GL='#6a4a30',GLL='#9a7048',sx0=F>=2?px:px+((g.x<px)?-6:5)*u+Q*u,sy0=by-u*10,n=Math.max(1,Math.ceil(Math.hypot(g.x-sx0,g.y-sy0)/u));for(let i=0;i<=n;i++){const x=sx0+(g.x-sx0)*i/n,y=sy0+(g.y-sy0)*i/n;R(x-u*1.5,y-u,u*3,u*2,C.b);R(x-u*1.5,y+u,u*3,u,C.d)}R(g.x-u*1.5,g.y-u,u*3,u*2,GL);R(g.x-u*1.5,g.y-u,u*3,u,GLL)};
     if(GRIP)for(const g of GRIP)if(!g.near)pushArm(g);
-    if(SWB&&F!==1)slung();const back=Math.sin(HOLD)<-.2;if(back&&!PUSH)gun();
+    if(SWB&&F!==1)slung();const back=SWB&&F===1?SWR<.5&&Math.sin(HOLD)>-.3/* from behind, the lowered blade is on his far side */:Math.sin(HOLD)<-.2;if(back&&!PUSH)gun();
     if(HERO&&!PIG()){if(OLDMAN){P._pilot=null;if(WORBP){worbPlayer(px,fy,F,moving&&!FIRE,f8,FIRE);return}oldHand();oldSprite();return}heroSprite();if(!PUSH)heroShield();if(CANDLE()&&!back&&!PUSH)kit();else if(!back&&!PUSH)gun();return}
     // from the front the top of the tank peeks over his shoulders
     if(F===0){R(px-u*4-Q*u*2,by-u*16,u*8,u*3,C.tankD);R(px-u*3-Q*u*2,by-u*16,u*6,u,C.tankL);if(Q){const x=Q>0?px-u*8:px+u*6;R(x,by-u*16,u*2,u*11,C.tankD);R(Q>0?x:x+u,by-u*16,u,u*11,C.tank)}}
