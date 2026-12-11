@@ -19,6 +19,8 @@ const SKH={W:200,H:170,cx:100,G:140/* the floor row under the jaw */,c:new Map()
 SKH.lr=SKREF.map(r=>{const a=r.search(/[^.]/);if(a<0)return null;let b=r.length-1;while(r[b]==='.')b--;return[a,b]});
 /* the strands that hang off it and drag on the floor: each its own root, length and wave; seeded once */
 SKH.str=(()=>{const o=[];let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<46;i++)o.push({a:(R()<.5?-1:1)*(1.05+R()*2.1)/* round the head from the face */,y:.08+R()*.4/* how far down it grows */,ph:R()*6.28,L:8+R()*30,sp:R()-.5,lt:R()<.3,cut:R()<.2});return o})();
+const skN=(x,y)=>{const h=(i,j)=>(((i*73856093)^(j*19349663))>>>0)%1000/1000,i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+  return h(i,j)*(1-sx)*(1-sy)+h(i+1,j)*sx*(1-sy)+h(i,j+1)*(1-sx)*sy+h(i+1,j+1)*sx*sy};
 const skWrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a};
 /* one facing as a grid of materials: v 0..4 (S, SE, E, NE, N: the face turned v*45 degrees to the right), lift (the gape, 0..14), sw (the hair's sway frame).
    The reference is wrapped round a cylinder and turned; what turns away round the back is hair. To gape, everything above the teeth rises (the
@@ -44,11 +46,12 @@ function skullGrid(v,lift,sw){const{W:Wd,H:Hd,cx,G}=SKH,R=Math.round,g=Array.fro
     for(let i=0;i<N;i++){const ph=-Math.PI+(i+.5)/N*2*Math.PI,front=Math.abs(ph)<=Math.PI/2;let c,bu=0;
       if(front&&!(Math.abs(ph)>1.05&&y>FH*.1)/* hair falls from the temples down the sides */){const sx=Math.max(lr[0],Math.min(lr[1],Math.floor(c0+Rr*Math.sin(ph))));c=SKREF[y][sx];if(c==='.')c='h'}else c='h';
       const isH=c==='h'||c==='H';
-      if(isH){const st=Math.floor((ph*Rr+Math.sin(y*.15+ph*3)*1.2)/1.3),hv=hs(st+999);c=hv<.22?'H':'h';
-        if(hv>.85&&y>FH*.25)c='K'/* the dark between strands */}
+      if(isH){/* the back and sides: the same rotten skin as the face, wisps of thin black hair hanging down over it */
+        const ax=ph*Rr,st=Math.floor(ax+Math.sin(y*.13+ph*2)*1.6),hv=hs(st+999),dn=y/FH,n=skN(ax/4,y/3.5),pit=skN(ax/1.6+50,y/1.6+50);
+        c=hv<.24&&dn>.04+hs(st+5)*.25?(hv<.05?'H':'h')/* a strand, from its root down */:pit<.16?'K':n<.35?'p':n>.66?'F':'f'}
       else bu=.1*Math.cos(ph)*(y>FH*.3?1:.4);
       const r=Rr*(1+bu),ps=ph+th,z=r*Math.cos(ps),X=ox+R(c0+r*Math.sin(ps)-.5);
-      if(isH&&Math.cos(ps)<.3&&hs(Math.floor(ph*Rr/1.3)+7)<.45&&y>FH*.2)c='Z'/* ragged where it curves away: see-through, but hides what is behind */;
+      if((c==='h'||c==='H')&&Math.cos(ps)<.3&&y>FH*.2&&hs(y*31+Math.floor(ph*9))<.5)c='Z'/* ragged where it curves away: see-through, but hides what is behind */;
       if(X>=0&&X<Wd&&z>zb[Y][X]){zb[Y][X]=z;head[Y][X]=c}}}
   for(const rw of head)for(let x=0;x<Wd;x++)if(rw[x]==='Z')rw[x]='.';
   /* the open mouth: black between the risen teeth and the jaw's */
