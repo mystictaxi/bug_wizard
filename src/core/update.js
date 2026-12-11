@@ -78,9 +78,9 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
     const man=burnHeld&&!(introT>0)&&!(CARTM&&CART&&CART.held);/* aimed by hand: swing where you aim, whether or not anything is there */
     if(man||best){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);swordSwing(man?swingAim():Math.atan2(best.y-P.y,best.x-P.x),SR,1.15,swordDmg())}}
   swordTick();
-  /* a swing by hand goes the way you push (owner): the direction keys or stick first, else the mouse while held, else the way he faces; never the flame's old aim */
-  function swingAim(){if(window.BOT)return P.aim;if(il>.1)return Math.atan2(iy,ix);if(mouse&&mouse.held)return Math.atan2(camY+(mouse.y-VH/2)/TS-(P.y-.3),camX+(mouse.x-VW/2)/TS-P.x);return(P.d8??2)*Math.PI/4}
-  if(SWD()&&state==='play'&&!(P.swordT>0))chopTick();/* between fights the blade hacks webs and closet doors (3 blows each) */
+  /* a swing by hand goes the way you push (owner): the direction keys or stick, else the way he faces; never the flame's old aim */
+  function swingAim(){if(window.BOT)return P.aim;if(il>.1)return Math.atan2(iy,ix);return(P.d8??2)*Math.PI/4}/* never the mouse: a click to swing turned him toward the pointer (owner) */
+  if(SWD()&&state==='play'&&!(P.swordT>0)&&!burnHeld)chopTick();/* not while you swing by hand: it would turn him toward the web *//* between fights the blade hacks webs and closet doors (3 blows each) */
   stkTick(dt);
   // rainbow bugs: rare, harmless, skittish; touching one heals you fully
   if(t>=nextRainbow&&nests.some(n=>NESTB(n)&&n.state==='active'))nextRainbow=t+rnd(40,80);/* never at random in a nest fight: there they come only at set moments (halfway through, a rhino beetle down, the nest burned) */
