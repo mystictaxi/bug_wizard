@@ -9508,7 +9508,7 @@ function skullPlace(){skulls.length=0;if(!CRY)return;const st=L1.start||[P.x,P.y
   if(best)skulls.push({x:best[0],y:best[1],yaw:0,hp:SK_HP,max:SK_HP,st:'stalk',k:0,cd:1.5,tl:0,flash:0,room:null})}
 /* its body is a circle SK_BODY across its middle: free if no wall cell comes within it */
 const SK_BODY=2.3;
-const SK_CONE=.5/* the tongue only leaves its mouth this far (radians) either side of where it faces */,SK_TURN=1.7,SK_CHG=12/* tiles/s, charging */,SK_RAM=1,SK_PUKE=26/* millipedes it brings up at half health */;
+const SK_CONE=.5/* the tongue only leaves its mouth this far (radians) either side of where it faces */,SK_TURN=1.7,SK_CHG=12/* tiles/s, charging */,SK_RAM=1,SK_PUKE=70/* larvae it sprays each time, more each time */;
 /* is (x, y) in front of its face, within a radians? */
 function skullInCone(e,x,y,a=SK_CONE){return Math.abs(skWrap(Math.atan2(x-e.x,y-e.y)-e.yaw))<a}
 /* the tongue's angle (atan2(dy, dx)) held inside the cone in front of its face */
@@ -9587,7 +9587,7 @@ function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.p
     if(!meal&&e.hp<e.max*.85&&Math.random()<dt*.025)for(const g of ghouls)if(g.st==='walk'&&!g.eaten&&Math.hypot(g.x-e.x,g.y-e.y)<SK_REACH&&sightClr(e.x,e.y,g.x,g.y)){meal=g;break}
     /* it lost you for a while and has you in sight again: it roars */const sees=sightClr(e.x,e.y,P.x,P.y);let back=false;if(!sees)e.lostT=(e.lostT||0)+dt;else{back=(e.lostT||0)>3;e.lostT=0}
     if(!meal&&(back||e.cd>.4&&Math.random()<dt*.08)){/* now and then it rears back and roars */e.st='roar';e.k=0;sfx('roar');sfx('hgroan');shake=Math.max(shake,.4)}
-    else if(e.puke&&!P.tongued){e.puke=0;e.puked=(e.puked|0)+1;e.st='puke';e.k=0;e.pn=0;e.pN=SK_PUKE+(e.puked-1)*6;sfx('roar');sfx('hgroan')}
+    else if(e.puke&&!P.tongued){e.puke=0;e.puked=(e.puked|0)+1;e.st='puke';e.k=0;e.pn=0;e.pN=SK_PUKE+(e.puked-1)*15;sfx('roar');sfx('hgroan')}
     else if(meal){e.st='wind';e.k=0;e.tgt=meal}
     else if(e.first&&e.cd<=0&&sees&&state==='play'&&!P.fly){e.first=0;e.st='cwind';e.k=0;sfx('hgroan')}
     else if(e.cd<=0&&d>3.5&&d<12&&sees&&!P.tongued&&!P.fly&&state==='play'&&skullInCone(e,P.x,P.y,.3)&&Math.random()<dt*(d>SK_REACH?2.6:1.1)){/* it charges you down */e.st='cwind';e.k=0;sfx('hgroan')}
@@ -9631,8 +9631,8 @@ function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.p
     if(moved<st*.5){/* into a wall: it reels, the crypt shakes and rubble drops from the vault into the water (for show: it hurts nothing) */sfx('thud');sfx('crack');sfx('rumble');shake=Math.max(shake,1);skullRubble(e);burst(e.x+e.cdx*SK_BODY,e.y+e.cdy*SK_BODY-.5,16,'#6a6082',4);e.st='rec';e.k=-.6;e.cd=rnd(1,1.6)}
     else if(e.k>=1.1){e.st='rec';e.k=0;e.cd=rnd(.8,1.3)}}
   else if(e.st==='puke'){/* at half health it heaves up a swarm of millipedes that spill out over the water */face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=e.k<.5?Math.round(e.k/.5*14):14-(Math.floor(e.k*14)&1)*3;shake=Math.max(shake,.15);
-    if(e.k>=.5&&e.pn<e.pN&&e.k>.5+e.pn*.04){const[mx,my]=skullMouth(e);/* sprayed out in a wide fan, two at a time */for(let q=0;q<2;q++){const a=Math.atan2(Math.cos(e.yaw),Math.sin(e.yaw))+rnd(-1.1,1.1),r=rnd(2.5,6.5);let x1=mx+Math.cos(a)*r,y1=my+Math.sin(a)*r;for(let k=0;k<12&&isSolid(Math.floor(x1),Math.floor(y1));k++){x1=mx+(x1-mx)*.8;y1=my+(y1-my)*.8}skullSpawnLarva(mx,my,x1,y1);e.pn++}if(e.pn%6<2)sfx('hspit');burst(mx,my-.6,6,'#9a90b4',3)}
-    if(e.k>=.5+e.pN*.04+.5){/* then it sinks under the water, to come up somewhere else in the crypt */e.st='sink';e.k=0;sfx('hgroan');sfx('hglide')}}
+    if(e.k>=.5&&e.pn<e.pN&&e.k>.5+e.pn*.012){const[mx,my]=skullMouth(e);/* sprayed out all round it in a huge spray, several at a time */for(let q=0;q<6;q++){const a=Math.random()*6.283,r=rnd(2.5,8.5);let x1=mx+Math.cos(a)*r,y1=my+Math.sin(a)*r;for(let k=0;k<12&&isSolid(Math.floor(x1),Math.floor(y1));k++){x1=mx+(x1-mx)*.8;y1=my+(y1-my)*.8}skullSpawnLarva(mx,my,x1,y1);e.pn++}if(e.pn%6<2)sfx('hspit');burst(mx,my-.6,6,'#9a90b4',3)}
+    if(e.k>=.5+e.pN*.012+.6){/* then it sinks under the water, to come up somewhere else in the crypt */e.st='sink';e.k=0;sfx('hgroan');sfx('hglide')}}
   else if(e.st==='sink'){e.lift=Math.max(0,e.lift-1);e.sk=Math.min(1,e.k/1.1);if(Math.random()<dt*14)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',3);if(e.k>=1.1){e.st='under';e.k=0;e.sk=1;e.tl=0;skullLetGo(e);e.st='under';e.to=skullSurfaceSpot(e);if(e.to){e.x=e.to[0];e.y=e.to[1]}/* gone: it comes up somewhere else in the crypt */}}
   else if(e.st==='under'){/* it glides under the water to where it will come up: only its wake shows */const to=e.to;if(to){const dx=to[0]-e.x,dy=to[1]-e.y,l=Math.hypot(dx,dy),st=Math.min(l,SK_GLIDE*2.2*dt);if(l>.05){e.x+=dx/l*st;e.y+=dy/l*st;e.mv=st/Math.max(dt,1e-3)}}if(e.k>=2.2){e.st='rise';e.k=0;e.yaw=0;e.dir=0;if(d<14){sfx('roar');shake=Math.max(shake,.5)}}}
   else if(e.st==='rise'){e.sk=Math.max(0,1-e.k/.8);e.lift=e.k<.8?0:Math.min(14,Math.round((e.k-.8)/.2*14));if(Math.random()<dt*20)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',4);if(e.k>=1.3){e.st='lurk';e.k=0;e.sk=0;e.cd=.6;e.lift=0}}
@@ -9693,7 +9693,7 @@ function skullRubble(e){for(let q=0;q<16;q++){const x=e.x+rnd(-6,6),y=e.y+rnd(-4
   skRubQ.push({at:t+dl,x,y,z,T});}}
 function skullRubbleTick(){if(!skRubQ.length)return;for(const r of skRubQ){if(!r.go&&t>=r.at){r.go=1;debris.push({x:r.x,y:r.y,vx:0,vy:0,z:r.z,vz:0,life:r.T+.05,s:rnd(.12,.3),c:Math.random()<.5?'#4a4458':'#2a2634',spin:rnd(0,6)})}
   if(r.go&&!r.done&&t>=r.at+r.T){r.done=1;if(CRY&&CRY.dr)CRY.dr.push({x:r.x,y:r.y,b:t});burst(r.x,r.y,5,'#5a8a8a',2.5);if(Math.random()<.4)sfx('squish')}}skRubQ=skRubQ.filter(r=>!r.done)}
-/* its larvae: fat pale grubs the colour of the ghouls, sprayed out of its mouth in a fan; they land in the water, swim at you in a swarm and bite.
+/* its larvae: fat white grubs, sprayed out of its mouth in a fan; they land in the water, swim at you in a swarm and bite.
    They live in the bug list (as a millipede's stats and hunting, so the flame, the sword and the bot treat them as any bug) and are drawn by drawLarva */
 piece('larva',{kind:'bug',bug:'milli',label:'Larva',studio:[],nostudio:'only the crypt head brings them up, mid-fight',drawnBy:'drawLarva (src/creatures/undead/skull-chain.js)'});
 function skullSpawnLarva(x0,y0,x1,y1){spawnSmall.wetOk=1;const b=mites.length;spawnSmall('milli',x0,y0,null);spawnSmall.wetOk=0;const m=mites[b];if(!m)return;m.brood=1;m.larva=1;m.scout=false;m.sp*=1.6;m.hp=3;m.r=.16;
@@ -9703,7 +9703,7 @@ function skullLarvaTick(dt){for(const m of mites){if(!m.larva||m.dead||!m.spr)co
   if(f>=1){m.spr=null;m.z=0;if(CRY&&CRY.dr)CRY.dr.push({x:m.x,y:m.y,b:t});if(Math.random()<.3)sfx('squish')}}}
 /* a larva: a segmented grub, its head end fattest, wriggling as it swims; lit like the ghouls (dark past your torch) */
 function drawLarva(m){if(NESA&&!drawLarva.k){drawLarva.k=1;try{nesKeep(()=>drawLarva(m))}finally{drawLarva.k=0}return}/* nes: kept as drawn, the ghouls' lavender, like the head */const u=Math.max(1,Math.round(TS/16)),S=v=>Math.round(v/u)*u,dT=Math.hypot(LX-m.x,LY-m.y),tc=sightClr(P.x,P.y,m.x,m.y)?Math.max(0,1-dT/9.5)*.5:0,lw=(typeof worbLight==='function'?worbLight(m.x,m.y,m):null),I=Math.max(tc,lw&&lw.base>-9?.1:0),
-    b=UNLIT?0:I>.22?0:I>.09?-1:I>.025?-2:-9,RP=GHOUL.ramp.n,col=st=>{const s=st+b;return s<0||b<=-9?'#000000':RP[Math.min(3,s)]},a=m.h||0,ca=Math.cos(a),sa=Math.sin(a),z=(m.z||0)*TS,ph=t*14+(m.ph||0),x0=X(m.x),y0=Y(m.y)-z;
+    b=UNLIT?0:I>.22?0:I>.09?-1:I>.025?-2:-9,RP=['#4a4a52','#b4b4bc','#f4f4f8','#ffffff']/* white grubs: they read against the dark water */,col=st=>{const s=st+b;return s<0||b<=-9?'#000000':RP[Math.min(3,s)]},a=m.h||0,ca=Math.cos(a),sa=Math.sin(a),z=(m.z||0)*TS,ph=t*14+(m.ph||0),x0=X(m.x),y0=Y(m.y)-z;
   if(!m.spr){/* a ring on the water where it swims */ctx.fillStyle='rgba(150,170,190,.18)';ctx.fillRect(S(x0-5*u),S(y0+2*u),S(10*u),u)}else{ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(S(X(m.x)-3*u),S(Y(m.y)+u),S(6*u),u)}
   const seg=[[0,3.4],[3.4,3.1],[6.4,2.6],[8.9,2],[10.7,1.3]];/* about half his width, a third of his height long *//* along the body from the head (px back), radius */
   /* each segment a round bump: rows of pixels, an outline, the top lit, the underside dark, a crease between bumps */
