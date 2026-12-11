@@ -1,0 +1,55 @@
+{
+  "_notes": [
+    "the peat bog test: flat black peat under the moon round one big, deep, scummed-over bog lake; a reed bed you can't pass rings it",
+    "role forest with bog:1: the forest's builder and rules (gardenLayout/gardenProps) with the bog's art: peat hags for boulders, peat cuttings for ledges, a few stunted dead snags, a boardwalk for the trail"
+  ],
+  "W": 100,
+  "H": 96,
+  "start": [
+    50.5,
+    86.5
+  ],
+  "supply": [
+    16.5,
+    86.5
+  ],
+  "regions": [
+    {
+      "id": "bog",
+      "name": "Peat Bog",
+      "kind": "room",
+      "grade": "outer",
+      "role": "forest",
+      "wing": "forest",
+      "rot": 0,
+      "out": 1,
+      "floor": "turf",
+      "rects": [
+        [
+          6,
+          6,
+          88,
+          86
+        ]
+      ],
+      "bog": 1
+    }
+  ],
+  "ground": [],
+  "doors": [],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {
+    "plat": [],
+    "ledge": [],
+    "up": [],
+    "side": [],
+    "front": [],
+    "mass": [],
+    "banister": [],
+    "wells": [],
+    "drop": 0,
+    "foot": 0
+  }
+}

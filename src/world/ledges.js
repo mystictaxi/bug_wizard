@@ -80,16 +80,16 @@ function ldgMite(m,dt){const F=LDG.F,RP=LDG.RP,a=Math.floor(m.pbx)+Math.floor(m.
   const th=m.clb===1?-1.5708:1.5708;let dh=th-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*10);m.vx*=1-Math.min(1,dt*5);
   if(m.clb===1&&Math.random()<dt*7)parts.push({x:m.x+rnd(-.12,.12),y:m.y+.15,vx:rnd(-.2,.2),vy:rnd(1.2,2.4),life:rnd(.25,.5),c:'#4a4a5e',s:.05})}
 // ---- the art: per run, one canvas in art px (16 per tile), TOP px of turf lip above the lip line, the face, BOT px of rubble below its foot ----
-const LDG_STEPS=0/* no stair art in the gaps: they read as more cliff; a way up is just an open break in the face (owner, Dec 9) */,LDG_TOP=10,LDG_BOT=4,LDG_ST=[[16,19,42],[24,28,58],[33,38,76],[43,49,94],[55,61,110],[68,74,124],[82,88,138]]/* the boulders' blue-grey stone (gRockArt) */;
+const LDG_PEAT=[[20,13,10],[30,20,16],[51,34,26],[78,52,36],[110,74,46],[139,88,50],[188,118,60]]/* the peat cuttings (bog): the nests' umber ramp */;const LDG_STEPS=0/* no stair art in the gaps: they read as more cliff; a way up is just an open break in the face (owner, Dec 9) */,LDG_TOP=10,LDG_BOT=4,LDG_ST=[[16,19,42],[24,28,58],[33,38,76],[43,49,94],[55,61,110],[68,74,124],[82,88,138]]/* the boulders' blue-grey stone (gRockArt) */;
 function ldgPix(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),id=g.createImageData(w,h);return{c,g,id,D:id.data}}
-function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_TOP,L=R.L,mn=Math.min(...L),mx=Math.max(...L),y0=(mn+1)*16-T,H0=(mx+1)*16+fh+LDG_BOT-y0,{c,g,id,D}=ldgPix(w,H0),sd=R.sd%9973,ST=LDG_ST,
+function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_TOP,L=R.L,mn=Math.min(...L),mx=Math.max(...L),y0=(mn+1)*16-T,H0=(mx+1)*16+fh+LDG_BOT-y0,{c,g,id,D}=ldgPix(w,H0),sd=R.sd%9973,BG=!!(gard&&gard.bog)/* a peat cutting (src/outdoors/bog.js): the nests' umber, a straighter cut edge, thin level layers */,ST=BG?LDG_PEAT:LDG_ST,
     hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+sd+(s||0)*3.7)*43758.5453;return v-Math.floor(v)},
     MS=GHM.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]),
     put=(x,y,C)=>{if(x<0||y<0||x>=w||y>=H0)return;const q=(x+y*w)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255},op=(x,y)=>x>=0&&y>=0&&x<w&&y<H0&&D[(x+y*w)*4+3]>0;
   // the lip line, px down the canvas: a column's lip row, slanting over the last few px into a neighbour that steps up or down (no square jogs)
   const line=new Float32Array(w);for(let x=0;x<w;x++){const ci=x>>4,f=x&15;let l=L[ci];if(f<5&&ci>0&&L[ci-1]!==l)l+=(L[ci-1]-l)*(5-f)/10;else if(f>10&&ci<n-1&&L[ci+1]!==l)l+=(L[ci+1]-l)*(f-10)/10;line[x]=(l+1)*16-y0}
   // its top: crags and notches, angular (straight runs between points a few px apart), up to 8 px over the lip line and a few into the face
-  const top=new Int16Array(w);{let x0=0,h0=-Math.round(hs(0,5,13)*6);while(x0<w){const x1=Math.min(w,x0+2+Math.floor(hs(x0,6,13)*5)),h1=2-Math.round(Math.pow(hs(x1,7,13),1.4)*10);for(let x=x0;x<x1;x++)top[x]=Math.round(line[x]+h0+(h1-h0)*(x-x0)/(x1-x0));x0=x1;h0=h1}}
+  const top=new Int16Array(w);{let x0=0,h0=-Math.round(hs(0,5,13)*6);while(x0<w){const x1=Math.min(w,x0+2+Math.floor(hs(x0,6,13)*5)),h1=BG?1-Math.round(Math.pow(hs(x1,7,13),2)*3):2-Math.round(Math.pow(hs(x1,7,13),1.4)*10);for(let x=x0;x<x1;x++)top[x]=Math.round(line[x]+h0+(h1-h0)*(x-x0)/(x1-x0));x0=x1;h0=h1}}
   // beside a ramp the rock is broken off rough
   // beside a ramp the face tapers down to the ground (owner, Dec 9: it just ended): over TP px into the ramp its top slopes down to its foot, still craggy
   const gap=x=>R.rp[x>>4],TP=Math.round(12+fh*.4),tE=new Int16Array(w);
@@ -103,13 +103,13 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   const rag=(x,y)=>y<tE[x];
   // the rock: blocks split by vertical joints, each with its strata stepped a little off its neighbour's; every band's top juts out and takes the moon
   // (a bright edge, then the body darkening down to a shadow line under the next band), lumps over it all, darker patches, grime at the foot
-  const bx=[];for(let x=0;x<w;){const k=12+Math.floor(hs(x,1,11)*16);bx.push([x,x+k,Math.floor(hs(x,2,11)*6),4.5+hs(x,3,11)*3]);x+=k}
+  const bx=[];for(let x=0;x<w;){const k=12+Math.floor(hs(x,1,11)*16);bx.push(BG?[x,x+k,Math.floor(hs(x,2,11)*2),2.6+hs(x,3,11)*1.2]/* peat: thin level layers, each spade-cut block (a turf) only a hair off its neighbour */:[x,x+k,Math.floor(hs(x,2,11)*6),4.5+hs(x,3,11)*3]);x+=k}
   const blk=x=>{for(const B of bx)if(x<B[1])return B;return bx[bx.length-1]};
   for(let x=0;x<w;x++){const B=blk(x),ln=line[x],bt=Math.round(ln+fh);for(let y=Math.max(0,tE[x]);y<bt;y++){const r=y-ln,yy=r+B[2]+(x-B[0])*.14*(hs(B[0],4,11)-.5)+gVN(x*.07,y*.05,sd+2)*4+gVN(x*.2,y*.3,sd+7)*1.4,bi=Math.floor(yy/B[3]),bp=yy/B[3]-bi,yb=r/fh,jt=hs(B[0],bi,12)<.5;
     let v=bp<.16?.66:bp<.3?.48:bp>.86?.14:.36-(bp-.3)*.25;v+=(gVN(x*.3,y*.3,sd+9)-.5)*.16+(hs(x,y)-.5)*.06;if(gVN(x*.15,y*.1,sd+14)>.72)v-=.08;
     if(jt){if(x===B[0]&&x>0)v=.08;else if(x===B[0]+1)v+=.1;else if(x===B[1]-1)v-=.06}/* the joint: a dark split, the block's west edge catching light */
     if(y>bt-4)v-=.12*(y-(bt-4))/4;if(y===tE[x])v=Math.max(v,.62);else if(y===tE[x]+1)v=Math.max(v,.44);/* a crag's top takes the moon */
-    const moss=(bp<.3||yb<.3)&&gVN(x*.13,y*.16,sd+5)>.6;
+    const moss=BG?yb<.14&&gVN(x*.13,y*.16,sd+5)>.45:(bp<.3||yb<.3)&&gVN(x*.13,y*.16,sd+5)>.6;
     put(x,y,moss?MS[Math.max(0,Math.min(4,Math.round(v*5+.6)))]:ST[Math.max(0,Math.min(6,Math.round(v*6+.3)))])}}
   // cracks: a dark line down the face here and there, a lit edge on its west side
   for(let k=Math.round(w/16*1.3),i=0;i<k;i++){let x=3+Math.floor(hs(i,7,2)*(w-6)),y=Math.round(line[x]+2+hs(i,9,2)*fh*.4);const len=4+hs(i,3,2)*fh*.7;for(let s=0;s<len;s++,y++){if(hs(x,y,4)<.3)x+=hs(x,y,5)<.5?-1:1;if(x<0||x>=w||y>=line[x]+fh-1||!op(x,y))break;put(x,y,ST[0]);if(op(x-1,y))put(x-1,y,ST[3])}}
@@ -154,7 +154,7 @@ function ldgFadeArt(R){if(R.cf)return R.cf;const c=ldgArt(R),n=R.x1-R.x0+1,cov=[
   for(let px=0;px<w;px++){const a=Math.max(0,Math.min(1,(dp[px]+24)/56));if(a>=1)continue;for(let y=0;y<h;y++)if(!(a*16>BAY[(px&3)+(y&3)*4]))D[(px+y*w)*4+3]=0}g.putImageData(id,0,0);return R.cf=o}
 function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j===j0?y<=j+1:y===j+1;
   for(const R of LDG.runs){let src=null,dx=0,dy=0;for(let x=Math.max(R.x0,i0-1);x<=Math.min(R.x1,i1+1);x++){const ci=x-R.x0,l=R.L[ci];if(!hit(l)||l+R.h<j0-1)continue;ldgFadeArt(R);if(R.cd&&R.cd[ci]<-32)continue;/* gone by 1.5 tiles under the creep *//* the lip, the face or its foot under the creep *//* nothing past the wood's edge: the rock stops at the wall (owner, Dec 9) */
-      if(!src){const c=ldgFadeArt(R);src=NESA?nesFlat(c):c;dx=X(R.x0);dy=Y(R.y0/16)}gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,[ci*16,0,16,src.height]);if(gard.forest&&!(R.cd&&R.cd[ci]<32))gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
+      if(!src){const c=ldgFadeArt(R);src=NESA&&!gard.bog?nesFlat(c):c;dx=X(R.x0);dy=Y(R.y0/16)}gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,[ci*16,0,16,src.height]);if(gard.bog)nesUmber(src,ci*16,0,16,src.height,Math.round(dx)+ci*16*u,Math.round(dy),16*u,src.height*u)/* peat: the nests' umber ramp */;if(gard.forest&&!(R.cd&&R.cd[ci]<32))gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
   if(LDG_STEPS)for(const Q of LDG.ramps){if(!hit(Q.y)||Q.y+Q.h<j0-1||Q.x1<i0-1||Q.x0>i1+1)continue;const c=ldgRampArt(Q),s=NESA?nesFlat(c):c,dx=X(Q.x0),dy=Y(Q.y+1)-LDG_TOP*u;for(let x=Math.max(Q.x0,i0-1);x<=Math.min(Q.x1,i1+1);x++)gBlit(s,c.width,c.height,dx,dy,x+.5,Q.y+1+Q.h,0,0,false,.5,[(x-Q.x0)*16,0,16,c.height])}}
 /* the crag's top line under world x0..x1 (its highest point there), so grass on the top row roots above the rock, never on it (owner, Dec 9) */
 function ldgTopY(x0,x1){let m=1e9;for(const R of LDG.runs){if(x1<R.x0||x0>=R.x1+1)continue;const c=ldgArt(R);if(!R.tp){const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data;R.tp=new Int16Array(w).fill(h);for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(D[(x+y*w)*4+3]>0){R.tp[x]=y;break}}

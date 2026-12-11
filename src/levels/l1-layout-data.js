@@ -1,6 +1,6 @@
 // the courtyard test: one walled garden, open to the night sky, run through the same builder as level 1
 const L1CY=levelIn(/*@JSON levels/level1-courtyard.json@*/);
-const L1FO=levelIn(/*@JSON levels/forest.json@*/);let FOM=false;/* the forest test (#forest) */
+const L1FO=levelIn(/*@JSON levels/forest.json@*/);let FOM=false;/* the forest test (#forest) */const L1BG=levelIn(/*@JSON levels/bog.json@*/);let BGM=false;/* the peat bog test (#bog): runs as the forest (FOM) with the bog's own art (gard.bog) */
 /* the approach (played once, before level 1): the last stretch of the road, up through the castle grounds, the front steps and the great doors.
    Built like the courtyard (outdoors, the garden builder); its north wall is the castle's front. Walk into the open doors and you are inside. */
 const L1AP=levelIn(/*@JSON levels/level1-approach.json@*/);/* the front steps: a broad terrace at the doors, a wide flight of eighteen steps below it, stone balustrades round both */
