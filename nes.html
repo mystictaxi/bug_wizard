@@ -2063,6 +2063,12 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
   const G=E.ev('typeof ghouls!=="undefined"?ghouls:[]'),GR=G.length?E.ev('GH_REACH'):0;
   for(const g of G){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.hp<=0)continue;const open=g.st==='rec'||g.st==='rise'||(g.st==='walk'&&g.cd>.5),q={x:g.x,y:g.y,w:4,big:1,reach:open?.9:GR,open,ref:g,bomb:1,kind:'ghoul'};
     if(g.st==='wind'||g.st==='lunge'){const[dx,dy]=g.st==='lunge'?[g.lx,g.ly]:tw(P.x-g.x,P.y-g.y);q.lane={dx,dy,len:3.4,wid:1.4,hold:.55,back:.6}}o.push(q)}
+  /* the crypt's great head: it outreaches the flame (its slap, its lash), so it is held off just outside reach until it attacks, dodged, then
+     pressed while its tongue is going back in. The flame goes for its weak points: the tongue while it's out, else an eye it still has */
+  const SK=E.ev('typeof skulls!=="undefined"?skulls:[]');for(const e of SK){if(e.studio||e.st==='dead'||!e.seen)continue;const open=e.st==='retract'||e.st==='rec'||e.st==='roar'||e.st==='eat'&&e.food==='ghoul'||e.st==='stalk'&&e.cd>.9;
+    const q={x:e.x,y:e.y,w:8,big:1,reach:open?2.6:E.ev('SK_SLAPL')+.4,open,ref:e,bomb:1,kind:'the head',body:E.ev('SK_BODY')};
+    const sg=E.ev('skullTongueSeg')(e);if(sg){q.ax=(sg[0]+sg[2])/2;q.ay=(sg[1]+sg[3])/2}else{const ey=E.ev('skullEyes')(e),bl=e.blind|0;let bi=-1,bd=1e9;for(let i=0;i<2;i++)if(!(bl>>i&1)){const d=D(ey[i][0],ey[i][1],P.x,P.y);if(d<bd){bd=d;bi=i}}if(bi>=0){q.ax=ey[bi][0];q.ay=ey[bi][1]}}
+    const[tx,ty]=tw(P.x-e.x,P.y-e.y);if(e.st==='wind'||e.st==='lash')q.lane={dx:tx,dy:ty,len:E.ev('SK_REACH')+1,wid:1.2,hold:.35};else if(e.st==='swind'||e.st==='slap')q.lane={dx:tx,dy:ty,len:E.ev('SK_SLAPL')+1.6,wid:6,hold:.45,back:1.6};o.push(q)}
   const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q});
   return o}
 const bugs=threats;
@@ -2128,7 +2134,7 @@ function dodge(T){const P=E.P;if(st.dodgeT>E.t){st.mode='dodge';burnNear(T);retu
   return null}
 // keep the flame on the nearest threat in reach (aim turns smoothly), whatever else the feet are doing
 function aimAt(x,y){const P=E.P,a=Math.atan2(y-P.y,x-P.x);let d=a-(st.cAim??P.aim??a);d=Math.atan2(Math.sin(d),Math.cos(d));st.cAim=(st.cAim??P.aim??a)+Math.max(-.35,Math.min(.35,d));P.aim=st.cAim;window.BOTAIM=P.aim}
-function burnNear(T,R){const P=E.P,fr=R||E.flameR()*.95;let b=null,bd=fr;for(const q of T){const d=D(q.x,q.y,P.x,P.y);if(d<bd&&flameClear(P.x,P.y,q.x,q.y)){bd=d;b=q}}if(b&&P.fuel>1){aimAt(b.x,b.y);E.setBurn(true)}return b}
+function burnNear(T,R){const P=E.P,fr=R||E.flameR()*.95;let b=null,bd=fr;for(const q of T){const x=q.ax??q.x,y=q.ay??q.y,d=Math.min(D(x,y,P.x,P.y),D(q.x,q.y,P.x,P.y)-(q.body||0));if(d<bd&&flameClear(P.x,P.y,x,y)){bd=d;b=q}}if(b&&P.fuel>1){aimAt(b.ax??b.x,b.ay??b.y);E.setBurn(true)}return b}
 // bombs, the same rule everywhere: enough threat packed round you (counted by weight, inside the blast) with bombs to spare, or held by something a bomb hurts
 function bombRule(T){const P=E.P;if(!(E.charges>0)||E.t-(st.bombT||-9)<1.5)return false;let near=0,n=0;for(const q of T)if(q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')-.2){near+=q.w;n++}/* inside the blast */
   const held=P.gheld&&(n>=2||P.hp<P.max*.6),crowd=near>=(O.bombAt??8)&&E.charges>2/* two kept back for when held or cornered */;
@@ -2147,7 +2153,7 @@ function engage(T,R=9,why){const P=E.P,fr=E.flameR();
   if(tg.reach<fr*.8){st.mode='fight-kite';const keep=fr*.7;if(td>fr*.85){const g=goTo(tg.x,tg.y,keep);vx=g[0]*1.5;vy=g[1]*1.5}else if(td<keep*.75){vx=(P.x-tg.x)/td;vy=(P.y-tg.y)/td}push();return steer(vx,vy)}
   if(tg.open){st.mode='fight-press';st.band=null;if(td>1.3){const g=goTo(tg.x,tg.y,1.1);vx=g[0]*1.5;vy=g[1]*1.5}push();return(vx||vy)?steer(vx,vy):[0,0]}
   st.mode='fight-hold';const r=tg.reach;if(td<r-.9)st.band='out';else if(st.band==='out'&&td>r-.4)st.band=null;else if(td>r+.3)st.band='in';else if(st.band==='in'&&td<r-.3)st.band=null;/* just inside its reach, so it winds up now (and is sidestepped) rather than following us about */
-  if(st.band==='out'){vx=P.x-tg.x;vy=P.y-tg.y}else if(st.band==='in'){const g=goTo(tg.x,tg.y,r-.4);vx=g[0];vy=g[1]}else aimAt(tg.x,tg.y);push();return(vx||vy)?steer(vx,vy):[0,0]}
+  if(st.band==='out'){vx=P.x-tg.x;vy=P.y-tg.y}else if(st.band==='in'){const g=goTo(tg.x,tg.y,r-.4);vx=g[0];vy=g[1]}else aimAt(tg.ax??tg.x,tg.ay??tg.y);push();return(vx||vy)?steer(vx,vy):[0,0]}
 function coverReach(cv){for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(!E.isSolid(x,y)&&st.pf&&st.pf[x+y*E.W]<1e8)return true}reach(cv.x,cv.y);return false}
 function bombCover(cv){const P=E.P;st.mode='search';let tx=null,td=1e9;
   for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(E.isSolid(x,y)||!(st.pf&&st.pf[x+y*E.W]<1e8))continue;const d=D(x+.5,y+.5,P.x,P.y);if(d<td){td=d;tx=[x+.5,y+.5]}}
@@ -2362,6 +2368,7 @@ function frontier(){const P=E.P,W=E.W;if(st.fr&&E.t-st.frT<4&&!st.seen[Math.floo
 function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.mode!=='explore'||st.exWhy!==why){st.exWhy=why;log(`exploring: ${why}`)}st.mode='explore';return goTo(fr[0],fr[1],.6)}
 const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(!P.gheld&&st.wasHeld){st.wasHeld=0;log(`tore free (hp ${P.hp.toFixed(1)})`)}if(P.gheld){if(!st.wasHeld){st.wasHeld=1;log(`grabbed by a ghoul (hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}if(bombRule(threats()))return[0,0];st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}/* held by a ghoul: shake free */
+  if(P.tongued){if(!st.wasTg){st.wasTg=1;log(`tongued by the head (hp ${P.hp.toFixed(1)}): shaking free`)}st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}if(st.wasTg&&!P.tongued){st.wasTg=0;log(`off the tongue (hp ${P.hp.toFixed(1)})`)}
   // woke wrapped in a cocoon room after a swarm death: wriggle out (waggle the stick)
   if(P.cocoon){if(st.mode!=='cocoon')log('woke in a cocoon: wriggling out');st.mode='cocoon';st.wg=(st.wg||0)+dt;return[Math.floor(st.wg*4)%2?1:-1,0]}
   if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}return forestWander(dt)}
@@ -2379,6 +2386,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
   // ---- the crypt: the shared fight, then its own goals (the stone chests, the orbs they and the flooded halls leave), then wade every passage
   if(E.ev('CRM')){{const v=engage(T,9);if(v)return want(v)}
+    /* the great head guards the better wading boots: go and fight it (it sleeps in the middle hall until you walk in) */
+    {const e=(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).find(e=>!e.studio&&e.st!=='dead');if(e&&!O.noHead){if(st.mode!=='crypt-head')log(e.seen?'after the head':'going to wake the head');st.mode='crypt-head';return want(goTo(e.x,e.y,e.seen?4.5:6))}}
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&D(c.x+1,c.y+.5,P.x,P.y)<18&&!(c.botOff>E.t)).sort((a,b)=>D(a.x+1,a.y+.5,P.x,P.y)-D(b.x+1,b.y+.5,P.x,P.y))[0];
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
         if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */
@@ -3252,7 +3261,9 @@ function mKick(t0,v){const o=AC.createOscillator(),g=AC.createGain();o.type='sin
 function mHit(t0,v,f,d){const s2=AC.createBufferSource();s2.buffer=noiseBuf;const fl=AC.createBiquadFilter(),g=AC.createGain();fl.type=f>3000?'highpass':'bandpass';fl.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s2.connect(fl);fl.connect(g);g.connect(MUS.cg);s2.start(t0,Math.random()*.5);s2.stop(t0+d+.02)}
 function updMusic(dt){if(!AC||!master||AC.state!=='running')return;musInit();if(!MUS.on)return;const now=AC.currentTime,play=state==='play'&&P;
   let near=1e9,comb=0,nn=null;if(play)for(const n of nests){if(n.state==='dead')continue;let d=Math.hypot(n.fx-P.x,n.fy-P.y);if((n.covered||n.pendingReveal)&&n.cells){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of n.cells){const[cx,cy,cx1,cy1]=cellRect(c);x0=Math.min(x0,cx);y0=Math.min(y0,cy);x1=Math.max(x1,cx1);y1=Math.max(y1,cy1)}const dx=Math.max(x0-P.x,0,P.x-x1),dy=Math.max(y0-P.y,0,P.y-y1);d=10+Math.hypot(dx,dy)}if(d<near){near=d;nn=n}if(n.state==='active'&&(n.cells?n.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):d<ZONE_R+4)){comb=1;nn=n;near=Math.min(near,d)}}
-  const ti=nn?(nn.mtheme??0):MUS.cur;if(ti>=0&&ti!==MUS.cur){MUS.cur=ti;MUS.bp.frequency.setTargetAtTime(MTHEMES[ti].nz,now,1)}
+  /* the crypt's great head: once it has seen you, the deep 'abyss' drone and its gong swell up while it lives (creepy, no drums) */
+  let hd=0;if(play&&typeof skulls!=='undefined')for(const e of skulls)if((e.seen||skCine&&skCine.e===e)&&e.st!=='dead'&&!e.studio){hd=1;near=Math.min(near,Math.max(2,Math.hypot(e.x-P.x,e.y-P.y)*.4));nn=null}
+  const ti=hd?5:nn?(nn.mtheme??0):MUS.cur;if(ti>=0&&ti!==MUS.cur){MUS.cur=ti;MUS.bp.frequency.setTargetAtTime(MTHEMES[ti].nz,now,1)}
   const prox=play?clamp(1-(near-6)/22,0,1):0;MUS.prox+=(prox-MUS.prox)*Math.min(1,dt*.35);MUS.combat+=(comb-MUS.combat)*Math.min(1,dt*(comb?1.6:.45));const pr=MUS.prox,cb=MUS.combat;
   const hid=nn&&(nn.covered||nn.pendingReveal),dv=hid?.14:.27;MUS.dg.gain.setTargetAtTime(play?dv*Math.pow(pr,1.7)*(1-cb*.45)*(hid?.75+.25*Math.sin(now*.11):1):0,now,.8);MUS.sg.gain.setTargetAtTime(play?Math.pow(pr,2.2)*(hid?.3:.55)*(1-cb*.6):0,now,.5);if(hid&&MUS.cur>=0&&MUS.ch[MUS.cur]){MUS.shT=(MUS.shT??8)-dt;if(MUS.shT<=0){MUS.shT=rnd(9,18);const c=MUS.ch[MUS.cur],T2=MTHEMES[MUS.cur],iv=[0,0,3,5,7,-2,-5,10],nv=T2.v.length;for(let vi=1;vi<nv;vi++)if(Math.random()<.6){const o=c.nodes[vi];if(o&&o.frequency)o.frequency.setTargetAtTime(T2.v[vi][0]*Math.pow(2,iv[Math.floor(Math.random()*iv.length)]/12),now,2.5)}MUS.lpOff=rnd(-.4,.6)}}else if(MUS.cur>=0&&MUS.ch[MUS.cur]&&MUS.shT!=null){const c=MUS.ch[MUS.cur],T2=MTHEMES[MUS.cur];for(let vi=1;vi<T2.v.length;vi++){const o=c.nodes[vi];if(o&&o.frequency)o.frequency.setTargetAtTime(T2.v[vi][0],now,1.5)}MUS.shT=null;MUS.lpOff=0}MUS.ng.gain.setTargetAtTime(play?.05*Math.pow(pr,2.4):0,now,.8);
   MUS.cg.gain.setTargetAtTime(play?cb*.85:0,now,.25);
@@ -3395,7 +3406,7 @@ function swordHit(A,SR,arc,D){P.swordT=.24;P.swDur=.24;P.swMode=.75;P.swA=A;P.ai
 function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;killMite(m)}
   for(const b of beetles)if(!b.dead&&inArc(b.x,b.y,.55)){hurtBeetle(b,b.state==='stun'||b.state==='rest'?D*2:D);hit=true}
-  for(const f of foes)if(!f.dead&&inArc(f.x,f.y,.35)){hurtFoe(f,D);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,D);hit=true}for(const e of skulls)if(SK_FIGHT&&e.st!=='dead'&&inArc(e.x,e.y,1.5)){hurtSkull(e,D);hit=true}
+  for(const f of foes)if(!f.dead&&inArc(f.x,f.y,.35)){hurtFoe(f,D);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,D);hit=true}for(const e of skulls){let wk=false;for(let q=0;q<=6&&!wk;q++){/* the sword's arc over the tongue and eyes first */const sg=skullTongueSeg(e),E=skullEyes(e),pts=[...(sg?[[sg[0]+(sg[2]-sg[0])*q/6,sg[1]+(sg[3]-sg[1])*q/6]]:[]),...(q<2?[E[q]]:[])];for(const[x,y]of pts)if(!wk&&inArc(x,y,.3))wk=skullWeakHit(e,x,y,.2,D)}if(wk){hit=true;continue}if(SK_FIGHT&&e.st!=='dead'&&inArc(e.x,e.y,1.5)){hurtSkull(e,D);hit=true}}
   if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&inArc(S.x,S.y,.45)){stridHurt(S,Math.round(D/4));hit=true}
   for(const n of nests)if(n.state==='active'&&inArc(n.fx,n.fy,.4)){hurtNest(n,D*1.2);hit=true}
   for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||sg.sw===P.swId||!inArc(sg.x,sg.y,(SEGR*(c.sz||1))))return;sg.sw=P.swId;hit=true;
@@ -4434,7 +4445,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
       if(!w.hit&&w.t>=.17){w.hit=true;const ca=Math.cos(w.a),sa=Math.sin(w.a);let tipHit=false;
         const ht=(x,y,pad)=>{const dx=x-P.x,dy=y-P.y,al=dx*ca+dy*sa,pe=Math.abs(-dx*sa+dy*ca);if(al<=0||al>WR+pad||pe>.6+pad)return 0;if(al>WR*.7){tipHit=true;return 1.5}return 1};
         for(const m of mites){if(m.dead)continue;const k=ht(m.x,m.y,0);if(!k)continue;if(m.kind==='pill'&&curl(m,ca,sa))continue;killMite(m)}
-        for(const b of beetles){const k=ht(b.x,b.y,.4);if(k)hurtBeetle(b,4*k)}for(const f of foes){const k=ht(f.x,f.y,.4);if(k)hurtFoe(f,4*k)}for(const g of ghouls){const k=ht(g.x,g.y,.4);if(k)hurtGhoul(g,4*k)}for(const e of skulls){const k=ht(e.x,e.y,1.4);if(k)hurtSkull(e,4*k)}
+        for(const b of beetles){const k=ht(b.x,b.y,.4);if(k)hurtBeetle(b,4*k)}for(const f of foes){const k=ht(f.x,f.y,.4);if(k)hurtFoe(f,4*k)}for(const g of ghouls){const k=ht(g.x,g.y,.4);if(k)hurtGhoul(g,4*k)}for(const e of skulls){let wk=false;const sg=skullTongueSeg(e),E=skullEyes(e);for(let q=0;q<=6&&!wk;q++)for(const pt of[...(sg?[[sg[0]+(sg[2]-sg[0])*q/6,sg[1]+(sg[3]-sg[1])*q/6]]:[]),...(q<2?[E[q]]:[])]){const k=ht(pt[0],pt[1],.2);if(k&&skullWeakHit(e,pt[0],pt[1],.2,4*k)){wk=true;break}}if(!wk){const k=ht(e.x,e.y,1.4);if(k)hurtSkull(e,4*k)}}
         for(const n of nests)if(n.state==='active'){const k=ht(n.fx,n.fy,.3);if(k)hurtNest(n,5*k)}
         for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden)return;const k=ht(sg.x,sg.y,.8);if(!k)return;c._fh=t;if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,5*k,sg)}else if(sg.flesh){hurtCent(c,4*k,sg);recoil(c)}});
         const tx=P.x+ca*WR,ty=P.y+sa*WR;cracks.push({x:tx,y:ty,life:.22});sfx('crack');burst(tx,ty,14,'#fff6d8',6);rings.push({x:tx,y:ty,r:.1,life:.3,c:'255,246,216'});shake=Math.max(shake,tipHit?.3:.15);if(tipHit){txt(tx,ty-.6,'CRACK!','#fff6d8',16);hitstop=Math.max(hitstop,.06)}}
@@ -4490,7 +4501,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
     for(const m of mites){if(m.dead||m.climb>0||Math.hypot(m.x-j.x,m.y-j.y)>m.r+.16+.03*(P.fW||P.flame))continue;if(m.kind==='pill'&&(m.ball>0||curl(m,j.vx,j.vy)))continue;if(m.kind==='helm'&&helmBlock(m,j))continue;m._fh=t;if(oneHit(m)){killMite(m);continue}m.hp-=(.7+.1*(P.flame-1))*(m.kind==='ram'&&(m.rs==='wind'||m.rs==='dash')?.1:1)/* a ram bug's bone shield takes the flame while it rears and charges */;if(m.hp<=0)killMite(m)}
     for(const b of beetles)if(Math.hypot(b.x-j.x,b.y-j.y)<.6&&(b._fh=t))hurtBeetle(b,(b.state==='stun'||b.state==='rest'?.24:.1)*FHEAT());
     for(const f of foes)if(Math.hypot(f.x-j.x,f.y-j.y)<.55&&(f._fh=t))hurtFoe(f,.25*FHEAT());
-    ghoulJet(j);for(const e of skulls)if(Math.hypot(e.x-j.x,e.y-.6-j.y)<1.7&&(e._fh=t))hurtSkull(e,.25*FHEAT());
+    ghoulJet(j);for(const e of skulls)if(skullWeakHit(e,j.x,j.y,.1,.25*FHEAT()))e._fh=t;else if(Math.hypot(e.x-j.x,e.y-.6-j.y)<1.7&&(e._fh=t))hurtSkull(e,.25*FHEAT());
     if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&Math.hypot(S.x-j.x,S.y-j.y)<.6)stridHurt(S,.12*FHEAT(),1);/* its hard, quick body takes the flame half as well as other foes */
     for(const n of nests)if(n.state!=='dead'&&n.kind==='floor'&&Math.hypot(n.fx-j.x,n.fy-j.y)<.5)hurtNest(n,.08);
     for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,.04*FHEAT(),sg)}else if(sg.flesh){hurtCent(c,.12*FHEAT(),sg);recoil(c)}if(BC(c)&&sg.flesh&&!sg.burnt&&t>(BF.painT||0)){BF.painT=t+rnd(1.4,2.4);BF.painN=(BF.painN||0)+1;sfx(BF.painN%2?'bsqueal':'roar')}if(BC(c)&&sg.flesh&&Math.random()<.35&&BF.smoke.length<160){BF.smoke.push({x:sg.x+rnd(-.5,.5),y:sg.y+rnd(-.3,.3),z:rnd(.2,.6),vx:rnd(-.25,.25),vz:rnd(.7,1.4),life:rnd(.8,1.4),max:1.4,s:rnd(.14,.26),c:Math.random()<.5?'90,84,88':'60,54,58'});if(Math.random()<.05)sfx('sizzle')}});
@@ -9265,8 +9276,8 @@ const GH_RISE=1.7,GH_DIE=1.4,GH_SLOW=.4/* real slow until close (owner) */,GH_LU
    and three or four round it, 3 to 4.5 tiles out, spread round the circle; each ambush at least 16 tiles from the next */
 function ghoulPlace(){ghouls=[];if(!CRY)return;const cand=[],wet=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&CRY.d[k]&&!solid[k]};
   for(let k=0;k<N;k++){if(!CRY.d[k]||solid[k])continue;const x=k%W+.5,y=((k/W)|0)+.5;if(Math.hypot(x-SX,y-SY)<16)continue;if((CRY.sw||[]).some(S=>{const[rx,ry,rw,rh]=S.rect;return x>rx-3&&x<rx+rw+3&&y>ry-3&&y<ry+rh+3}))continue;/* the flooded halls raise their own (crySwarmTick) */cand.push([x,y])}
-  const amb=[];for(let tr=0;tr<3000&&amb.length<6&&cand.length;tr++){const[cx,cy]=cand[Math.floor(Math.random()*cand.length)];if(amb.some(a=>Math.hypot(a.x-cx,a.y-cy)<16))continue;
-    const n=Math.random()<.5?3:4,a0=Math.random()*6.283,mem=[];for(let i=0;i<n;i++){for(let q=0;q<12;q++){const a=a0+i*6.283/n+rnd(-.4,.4),r=rnd(3,4.5),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(wet(x,y)&&ghoulFree(x,y)&&sightClr(cx,cy,x,y)&&!mem.some(m=>Math.hypot(m.x-x,m.y-y)<1.6)){mem.push({x,y});break}}}
+  const amb=[];for(let tr=0;tr<3000&&amb.length<13&&cand.length;tr++){const[cx,cy]=cand[Math.floor(Math.random()*cand.length)];if(amb.some(a=>Math.hypot(a.x-cx,a.y-cy)<11))continue;/* packs all through the crypt (owner, Dec 11: more ghouls) */
+    const n=Math.random()<.5?4:5,a0=Math.random()*6.283,mem=[];for(let i=0;i<n;i++){for(let q=0;q<12;q++){const a=a0+i*6.283/n+rnd(-.4,.4),r=rnd(3,4.5),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(wet(x,y)&&ghoulFree(x,y)&&sightClr(cx,cy,x,y)&&!mem.some(m=>Math.hypot(m.x-x,m.y-y)<1.6)){mem.push({x,y});break}}}
     if(mem.length<3)continue;const A={x:cx,y:cy,sprung:0};amb.push(A);for(const m of mem)ghouls.push({x:m.x,y:m.y,amb:A,st:'sunk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}}
 function ghoulRing(g){if(CRY)(CRY.wr||(CRY.wr=[])).push({x:g.x,y:g.y+.2,b:t})}
 function ghoulLetGo(g){if(P.gheld===g){P.gheld=null;P.inv=Math.max(P.inv,1)}}
@@ -9339,7 +9350,7 @@ const skWrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.P
 /* one facing as a grid of materials: v 0..4 (S, SE, E, NE, N: the face turned v*45 degrees to the right), lift (the gape, 0..14), sw (the hair's sway frame).
    The reference is wrapped round a cylinder and turned; what turns away round the back is hair. To gape, everything above the teeth rises (the
    skull tips back off the jaw) and the mouth opens black between them; the jaw stays on the floor. */
-function skullGrid(v,lift,sw,gz=[0,0]){const{W:Wd,H:Hd,cx,G}=SKH,R=Math.round,g=Array.from({length:Hd},()=>Array(Wd).fill('.')),FH=SKREF.length,FW=SKREF[0].length,
+function skullGrid(v,lift,sw,gz=[0,0],bl=0){const{W:Wd,H:Hd,cx,G}=SKH,R=Math.round,g=Array.from({length:Hd},()=>Array(Wd).fill('.')),FH=SKREF.length,FW=SKREF[0].length,
   th=v*Math.PI/4,ga=Math.min(1,lift/14),rot=(f,h,Rr)=>{const a=ga*.52,fh=-.55*Rr,c=Math.cos(a),s=Math.sin(a);return[fh+(f-fh)*c-h*s,(f-fh)*s+h*c]}/* the skull tipped back on the jaw's hinge (low, behind): f forward, h up from the teeth */,oy=G+1-FH,ox=cx-R(FW/2),d=R(lift*2.1)/* wide open it gapes ~30 px: room for the player */,set=(x,y,c)=>{x=R(x);y=R(y);if(x>=0&&y>=0&&x<Wd&&y<Hd)g[y][x]=c},
   hair=(x,y)=>((x*7+y*3+((y*13)>>2))%5===0?'H':'h'),pts=[];
   /* the blood it leaves: a pool under the stump and a smear dragged out behind */
@@ -9382,7 +9393,7 @@ function skullGrid(v,lift,sw,gz=[0,0]){const{W:Wd,H:Hd,cx,G}=SKH,R=Math.round,g=
       for(let dy=-Math.ceil(ER);dy<=Math.ceil(ER);dy++)for(let dx=-Math.ceil(ER);dx<=Math.ceil(ER);dx++){const q=dx*dx+dy*dy*1.05;if(q>ER*ER)continue;
         const X=R(cx2+dx),Y=R(cy2+dy);if(X<0||Y<0||X>=Wd||Y>=Hd)continue;const dz=Math.sqrt(ER*ER-q),zz=cz+dz;if(sm[Y*Wd+X]!==ei+1||zz<=zb[Y][X]-3)continue;
         const n=[dx/ER,dy/ER,dz/ER],lt=-.35*n[0]-.55*n[1]+.75*n[2],pv=n[0]*gl[0]+n[1]*gl[1]+n[2]*gl[2];
-        let c=lt>.78?'g':lt>.25?'M':'m';if(pv>.965)c='q';else if(pv>.94)c=(X+Y)&1?'q':c==='g'?'M':c/* the pupil's edge, clouded */;
+        let c=lt>.78?'g':lt>.25?'M':'m';if(pv>.965)c='q';else if(pv>.94)c=(X+Y)&1?'q':c==='g'?'M':c/* the pupil's edge, clouded */;if(bl>>ei&1)c=lt>.7&&(X*7+Y*3)%5===0?'R':lt>.45&&(X+Y)%3===0?'r':'K'/* burnt out: a charred hole */;
         if(dy<-ER*.55)c='p'/* the lid over its top */;zb[Y][X]=zz;head[Y][X]=c}}}
   for(const rw of head)for(let x=0;x<Wd;x++)if(rw[x]==='Z')rw[x]='.';
   /* the open mouth: from the front, black between the risen teeth and the jaw's, the tongue slumped on its floor; side on it is open, see-through */
@@ -9413,8 +9424,8 @@ function skullOoze(G,sw){const Hd=G.length,Wd=G[0].length,g=G.map(r=>[...r]),hs=
     const cl=Math.floor(x/3),h=hs(cl+.5);if(h>.5)continue;const run=h<.18?yb-y0:Math.round(3+hs(cl*3.1)*10+sw);/* some strings reach the water, others hang part way */
     for(let y=y0+1;y<=Math.min(yb,y0+run);y++)if(g[y][x]!=='.')g[y][x]=(y+x)%4===0?'A':'a';if(run<yb-y0&&y0+run+1<Hd)g[y0+run+1][x]=g[y0+run+1][x]==='.'?'a':g[y0+run+1][x]/* a bead at its end */}
   return g.map(r=>r.join(''))}
-function skullArt(k,lift,sw,base,rx,ry,warm,gz=[0,0],lt=null){const key=k+'|'+lift+'|'+sw+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+gz+'|'+(lt?lt.join(';'):'');let cv=SKH.c.get(key);if(cv)return cv;if(SKH.c.size>600)SKH.c.clear();
-  let G=skullGrid(Math.abs(k),lift,sw,k<0?[-gz[0],gz[1]]:gz);if(k<0)G=G.map(r=>[...r].reverse().join(''));G=skullOoze(G,sw);const Hd=G.length,Wd=G[0].length,at=(x,y)=>x<0||y<0||x>=Wd||y>=Hd?'.':G[y][x];
+function skullArt(k,lift,sw,base,rx,ry,warm,gz=[0,0],lt=null,bl=0){const key=k+'|'+lift+'|'+sw+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+gz+'|'+(lt?lt.join(';'):'')+'|'+bl;let cv=SKH.c.get(key);if(cv)return cv;if(SKH.c.size>600)SKH.c.clear();
+  let G=skullGrid(Math.abs(k),lift,sw,k<0?[-gz[0],gz[1]]:gz,k<0?((bl&1)<<1|(bl>>1&1)):bl/* mirrored, its eyes swap sides */);if(k<0)G=G.map(r=>[...r].reverse().join(''));G=skullOoze(G,sw);const Hd=G.length,Wd=G[0].length,at=(x,y)=>x<0||y<0||x>=Wd||y>=Hd?'.':G[y][x];
   cv=document.createElement('canvas');cv.width=Wd;cv.height=Hd;const g=cv.getContext('2d');
   for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const ch=G[y][x];if(ch==='.')continue;let c;
     if(ch==='K'){c='#000000';if(base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'}
@@ -9430,12 +9441,12 @@ function drawSkullHead(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawSku
   /* the lights that reach it, rounded so the art is redrawn only when they move a little */const lt=[],qz=v=>Math.round(v*2)/2;
   if(!STUDIO)for(const l of lastLs){if(l[3]<=.05)continue;const cl=l[5];if(cl&&(e.x<cl.x0||e.x>cl.x1||e.y<cl.y0||e.y>cl.y1))continue;if(Math.hypot(l[0]-e.x,l[1]-e.y)<l[2]+3)lt.push([qz(l[0]-e.x),qz(l[1]-e.y),Math.round(l[2]),Math.round(l[3]*20)/20])}
   if(!STUDIO&&sightClr(P.x,P.y,e.x,e.y))lt.push([qz(LX-e.x),qz(LY-e.y),9.5,.5]);
-  const cv=skullArt(e.dir|0,e.lift|0,e.sw|0,L.base,L.rx,L.ry,L.warm,gz,STUDIO?null:lt);
+  const cv=skullArt(e.dir|0,e.lift|0,e.sw|0,L.base,L.rx,L.ry,L.warm,gz,STUDIO?null:lt,e.blind|0);
   ctx.save();ctx.imageSmoothingEnabled=false;
   /* its contact shadow, under the jaw */ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(px,fy-u*2,u*40,u*6,0,0,6.283);ctx.fill();
   ctx.drawImage(cv,px-SKH.cx*u,fy-(SKH.G+2)*u,cv.width*u,cv.height*u);ctx.restore()}
 /* the player is drawn after the depth pass: its tongue goes over him, and a skull standing south of him, close enough to overlap, is drawn again over him (as ghoulFront) */
-function skullFront(){for(const e of skulls){skullTongueDraw(e);/* facing away, its tongue leaves from behind the head: the head goes back over its root */if(e.tl>0&&Math.cos(e.yaw)<-.15&&!P.fly)drawSkullHead(e)}if(P.grabbed||P.fly)return;for(const e of skulls)if(e.y>P.y&&e.y-P.y<6&&Math.abs(e.x-P.x)<4.5){ctx.save();ghoulCut(ctx,e);drawSkullHead(e);ctx.restore();skullTongueDraw(e)}}
+function skullFront(){for(const e of skulls){skullTongueDraw(e);/* facing away, its tongue leaves from behind the head: the head goes back over its root */if(e.tl>0&&Math.cos(e.yaw)<-.15&&!P.fly)drawSkullHead(e)}if(P.grabbed||P.fly)return;for(const e of skulls)if(e.y>P.y&&e.y-P.y<6&&Math.abs(e.x-P.x)<4.5){ctx.save();ghoulCut(ctx,e);drawSkullHead(e);ctx.restore();if(!(Math.cos(e.yaw)<-.15))skullTongueDraw(e)/* facing away, the tongue stays behind it */}}
 function skullQueue(vis){for(const e of skulls)if(vis(e.x,e.y))draw.dq.push([depthRow(e.x,e.y),()=>drawSkullHead(e),e.x,e.y])}
 /* ---- the fight ----
    It glides after you on its stump, turning to face you, chomping. Now and then it opens wide and its tongue lashes out at you (SK_REACH tiles).
@@ -9444,7 +9455,7 @@ function skullQueue(vis){for(const e of skulls)if(vis(e.x,e.y))draw.dq.push([dep
    ghoul, swallowing it to win back some health. Hurt by the flame and the sword like anything else; the head is the only target. */
 /* the fight (tongue, bites, damage); off, it only follows you once it has seen you */
 const SK_FIGHT=true;
-const SK_HP=260,SK_REACH=7.5,SK_LASH=30/* tiles/s out */,SK_SLAP=1,SK_SLAPL=4.6/* the slap's reach */,SK_REEL=1.7/* tiles/s in, with you on it */,SK_SHAKE=8,SK_CHOMPS=3,SK_BITE=1,SK_SPIT=2,SK_GLIDE=3,SK_R=2.3/* its body, for pushing you out */;
+const SK_HP=260,SK_REACH=7.5,SK_LASH=30/* tiles/s out */,SK_SLAP=1,SK_SLAPL=4.6/* the slap's reach */,SK_REEL=1.7/* tiles/s in, with you on it */,SK_SHAKE=8,SK_CHOMPS=3,SK_BITE=1,SK_SPIT=1,SK_GLIDE=3,SK_R=2.3/* its body, for pushing you out */;
 function skullPlace(){skulls.length=0;if(!CRY)return;let best=null,bd=-1e9;
   /* its room: the flooded hall in the middle of the crypt (else whatever lies nearest the middle) */const rm=(L1.regions.find(r=>r.id==='swarm1')||{}).rects,room=rm?rm[0]:null,mx=room?room[0]+room[2]/2:W/2,my=room?room[1]+room[3]/2:H/2;
   for(let y=4;y<H-4;y++)for(let x=4;x<W-4;x++){const k=x+y*W;if(!CRY.d[k]||solid[k])continue;let ok=true;for(let b=-3;b<=3&&ok;b++)for(let a=-3;a<=3;a++)if(a*a+b*b<=9&&isSolid(x+a,y+b)){ok=false;break}
@@ -9454,7 +9465,7 @@ function skullPlace(){skulls.length=0;if(!CRY)return;let best=null,bd=-1e9;
 const SK_BODY=2.3;
 /* you walk into its room: the game holds, the camera goes down to it, it rears open and roars, then back to you and the fight is on */
 let skCine=null;const SKC={pan:.9,hold:1.9,back:.8};
-function skCineTick(dt){const C=skCine,e=C.e,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<SKC.pan?es(C.t/SKC.pan):C.t<SKC.pan+SKC.hold?1:1-es((C.t-SKC.pan-SKC.hold)/SKC.back);
+function skCineTick(dt){updMusic(dt);const C=skCine,e=C.e,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<SKC.pan?es(C.t/SKC.pan):C.t<SKC.pan+SKC.hold?1:1-es((C.t-SKC.pan-SKC.hold)/SKC.back);
   camX=C.x0+(e.x-C.x0)*f;camY=C.y0+(e.y-2.2-C.y0)*f;const h=C.t-SKC.pan;
   if(C.t>SKC.pan*.6){/* it turns its face to you as the camera arrives */let da=skWrap(Math.atan2(P.x-e.x,P.y-e.y)-e.yaw);e.yaw+=Math.sign(da)*Math.min(Math.abs(da),dt*3);e.dir=skullDir(e.yaw)}
   if(h>=0&&!C.r){C.r=1;sfx('roar');sfx('hwake');shake=Math.max(shake,.8)}
@@ -9472,13 +9483,27 @@ function skullStep(e,gx,gy,s){let[dx,dy]=sightClr(e.x,e.y,gx,gy)?dirTo(e.x,e.y,g
   return Math.hypot(e.x-ox,e.y-oy)}
 /* where its mouth is, in the world (x, y on the floor; z, tiles up) */
 function skullMouth(e){const fx=Math.sin(e.yaw),fy=Math.cos(e.yaw);return[e.x+fx*1.9,e.y+fy*.55,.8+(e.lift||0)*.07]}
-function hurtSkull(e,d){if(!SK_FIGHT||e.studio||e.st==='dead')return;e.hp-=d;if(Math.random()<.08)sfx('hgroan');e.flash=.1;e.hurtR=(e.hurtR||0)+d;
+/* its weak points (owner, Dec 11): the tongue (hit it while it's out and the head takes extra and recoils, letting go of whatever it holds), and
+   the eyes (burn or cut one out and it is blind on that side: it turns slowly toward you there and its tongue goes wide) */
+const SK_EYEHP=12,SK_TONGUEX=2.5,SK_TOUGH=.2/* its hide: what of a hit gets through (the flame lands many times a second) */;
+function skullEyes(e){const fx=Math.sin(e.yaw),fy=Math.cos(e.yaw),lx=-fy,ly=fx;return[0,1].map(i=>{const s=i?1:-1;return[e.x+fx*1.5+lx*.95*s*-1,e.y+fy*.45+ly*.95*s*-1]})}
+function skullTongueSeg(e){if(!(e.tl>0)||!/^(lash|retract|slap|reel)$/.test(e.st))return null;const[mx,my]=skullMouth(e);return[mx,my,mx+Math.cos(e.la)*e.tl,my+Math.sin(e.la)*e.tl]}
+/* a hit at (x, y), reach r: lands on the tongue or an eye first, if it can; true when it did */
+function skullWeakHit(e,x,y,r,d){if(!SK_FIGHT||e.studio||e.st==='dead'||e.st==='eat')return false;const sg=skullTongueSeg(e);
+  if(sg&&e.st!=='reel'||sg&&P.tongued!==e){const[ax,ay,bx,by]=sg,vx=bx-ax,vy=by-ay,L2=vx*vx+vy*vy||1,q=clamp(((x-ax)*vx+(y-ay)*vy)/L2,.15,1);if(Math.hypot(x-(ax+vx*q),y-(ay+vy*q))<.55+r){hurtSkull(e,d*SK_TONGUEX);if(!e.tRec){e.tRec=1;sfx('hgroan');burst(ax+vx*q,ay+vy*q-.4,8,'#8a3a3e',3);if(e.meal){e.meal.eaten=null;e.meal.st='rec';e.meal=null}e.st='retract';e.k=0;e.cd=1.8}return true}}
+  if(P.tongued===e&&sg){const[ax,ay,bx,by]=sg,vx=bx-ax,vy=by-ay,L2=vx*vx+vy*vy||1,q=clamp(((x-ax)*vx+(y-ay)*vy)/L2,.1,.85);if(Math.hypot(x-(ax+vx*q),y-(ay+vy*q))<.55+r){hurtSkull(e,d*SK_TONGUEX);e.hurtR=(e.hurtR||0)+d*4/* cut at the tongue holding you, it lets go sooner */;return true}}
+  const tp=Math.atan2(x-e.x,y-e.y);if(Math.cos(skWrap(tp-e.yaw))<.2)return false;/* the eyes are on its face: only from in front */
+  e.eyeHp=e.eyeHp||[SK_EYEHP,SK_EYEHP];const E=skullEyes(e);for(let i=0;i<2;i++){if(e.blind>>i&1)continue;if(Math.hypot(x-E[i][0],y-E[i][1])<.7+r){e.eyeHp[i]-=d*SK_TOUGH;hurtSkull(e,d);if(e.eyeHp[i]<=0){e.blind=(e.blind|0)|1<<i;sfx('hgroan');sfx('sizzle');shake=Math.max(shake,.35);burst(E[i][0],E[i][1]-2,14,'#b8c0cc',4)}return true}}
+  return false}
+/* blind on the side you're on: is the eye on that side gone? */
+function skullBlindTo(e,x,y){if(!e.blind)return false;const fx=Math.sin(e.yaw),fy=Math.cos(e.yaw),s=(x-e.x)*-fy+(y-e.y)*fx/* + toward eye 0's side */;return s>.4?!!(e.blind&1):s<-.4?!!(e.blind&2):e.blind===3}
+function hurtSkull(e,d){if(!SK_FIGHT||e.studio||e.st==='dead')return;d*=SK_TOUGH;e.hp-=d;if(Math.random()<.08)sfx('hgroan');e.flash=.1;e.hurtR=(e.hurtR||0)+d;
   if(e.hp<=0){e.st='dead';e.k=0;skullLetGo(e);sfx('gdie');bigKills++;showBanner('THE HEAD IS DEAD','','#e8dcc4');sfx('hwake');burst(e.x,e.y-1,40,'#6a6082',6);burst(e.x,e.y-1,20,'#b0a684',5)}}
 function skullLetGo(e){if(P.tongued===e){P.tongued=null;P.grabbed=false;P.eaten=null;P.z=0;P.inv=Math.max(P.inv,.8)}if(e.meal){e.meal.eaten=null;e.meal=null}if(e.st!=='dead'){e.st='retract';e.k=0;e.cd=3}}
 function skullUpdate(dt){for(const e of skulls){const T=t+(e.ph??(e.ph=Math.random()*6));
   if(e.studio){if(STUDIO&&STUDIO.pause)continue;skullStudio(e,dt,T);continue}
   e.flash-=dt;e.k+=dt;e.sw=Math.floor(T*2.5)&1;if(e.st==='dead'){e.lift=14;if(e.k>2.5)e.gone=1;continue}
-  const d=Math.hypot(P.x-e.x,P.y-e.y),face=a=>{let da=skWrap(a-e.yaw);e.yaw+=Math.sign(da)*Math.min(Math.abs(da),dt*2.4)},chomp=()=>{const c=(T*1.1)%1,was=e.lift;e.lift=c<.1?3:c<.2?7:c<.3?11:c<.45?14:c<.49?6:0;if(was>0&&!e.lift&&d<14)sfx('hchomp')};
+  const d=Math.hypot(P.x-e.x,P.y-e.y),face=a=>{let da=skWrap(a-e.yaw);e.yaw+=Math.sign(da)*Math.min(Math.abs(da),dt*(skullBlindTo(e,P.x,P.y)?.9:2.4))},chomp=()=>{const c=(T*1.1)%1,was=e.lift;e.lift=c<.1?3:c<.2?7:c<.3?11:c<.45?14:c<.49?6:0;if(was>0&&!e.lift&&d<14)sfx('hchomp')};
   e.dir=skullDir(e.yaw);if(CRY&&CRY.dr&&state==='play'&&Math.random()<dt*3){const fx=Math.sin(e.yaw),fy=Math.cos(e.yaw);CRY.dr.push({x:e.x+fx*1.6+rnd(-.9,.9),y:e.y+fy*.5+.3,b:t})}/* its slime dripping into the water */
   /* never inside it: it shoves you out of its way */if(!P.tongued&&d<SK_R+.3&&d>0){const p=SK_R+.3-d;P.x+=(P.x-e.x)/d*p;P.y+=(P.y-e.y)/d*p}
   for(const g of ghouls){if(g.eaten||g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='hold')continue;const gd=Math.hypot(g.x-e.x,g.y-e.y),r=SK_BODY+.35;if(gd<r&&gd>0){const nx=e.x+(g.x-e.x)/gd*r,ny=e.y+(g.y-e.y)/gd*r;if(!isSolid(Math.floor(nx),Math.floor(ny))){g.x=nx;g.y=ny}}}
@@ -9487,7 +9512,7 @@ function skullUpdate(dt){for(const e of skulls){const T=t+(e.ph??(e.ph=Math.rand
   if(!SK_FIGHT){face(Math.atan2(P.x-e.x,P.y-e.y));chomp();e.mv=0;
     if(d>3.6&&state==='play')e.mv=skullStep(e,P.x,P.y,SK_GLIDE*dt)/Math.max(dt,1e-3);continue}
   if(e.st==='stalk'){face(Math.atan2(P.x-e.x,P.y-e.y));chomp();e.cd-=dt;
-    e.mv=0;if(d>4.5&&state==='play')e.mv=skullStep(e,P.x,P.y,SK_GLIDE*dt)/Math.max(dt,1e-3);if(e.mv>.5)sfx('hglide');
+    e.mv=0;if(d>4.5&&state==='play')e.mv=skullStep(e,P.x,P.y,SK_GLIDE*(d>7?1.8:1)*dt/* far off, it surges after you: no outrunning it */)/Math.max(dt,1e-3);if(e.mv>.5)sfx('hglide');
     /* rarely, hurt, it feeds on one of its own */
     /* a ghoul in its way, or between it and you, it eats (and heals on it) */
     let meal=null;if(e.cd<=1.5)for(const g of ghouls){if(!/^(walk|wind|lunge|rec)$/.test(g.st)||g.eaten||g.gone)continue;const gd=Math.hypot(g.x-e.x,g.y-e.y);if(gd>SK_REACH||!sightClr(e.x,e.y,g.x,g.y))continue;
@@ -9495,16 +9520,18 @@ function skullUpdate(dt){for(const e of skulls){const T=t+(e.ph??(e.ph=Math.rand
       if(blk||along>0&&along<d&&off<1.1){meal=g;break}}
     /* and, rarely, when hurt, it goes after one of its own anyway */
     if(!meal&&e.hp<e.max*.85&&Math.random()<dt*.025)for(const g of ghouls)if(g.st==='walk'&&!g.eaten&&Math.hypot(g.x-e.x,g.y-e.y)<SK_REACH&&sightClr(e.x,e.y,g.x,g.y)){meal=g;break}
-    if(meal){e.st='wind';e.k=0;e.tgt=meal}
+    /* it lost you for a while and has you in sight again: it roars */const sees=sightClr(e.x,e.y,P.x,P.y);let back=false;if(!sees)e.lostT=(e.lostT||0)+dt;else{back=(e.lostT||0)>3;e.lostT=0}
+    if(!meal&&(back||e.cd>.4&&Math.random()<dt*.08)){/* now and then it rears back and roars */e.st='roar';e.k=0;sfx('roar');sfx('hgroan');shake=Math.max(shake,.4)}
+    else if(meal){e.st='wind';e.k=0;e.tgt=meal}
     else if(e.cd<=0&&d<SK_REACH&&!P.tongued&&!P.gheld&&!P.fly&&state==='play'&&sightClr(e.x,e.y,P.x,P.y)){
       /* up close it mostly slaps you away with the tongue; further off it lashes to grab */if(d<SK_SLAPL+.6&&Math.random()<.65){e.st='swind';e.k=0;e.side=Math.random()<.5?1:-1}else{e.st='wind';e.k=0;e.tgt=null}}}
-  else if(e.st==='swind'){face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=Math.min(14,Math.round(e.k/.25*14));if(e.k>=.28){const[mx,my]=skullMouth(e);e.a0=Math.atan2(P.y-my,P.x-mx)-e.side*1.4;e.la=e.a0;e.tl=SK_SLAPL*.5;e.st='slap';e.k=0;e.hitP=0;sfx('hlash')}}
+  else if(e.st==='swind'){face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=Math.min(14,Math.round(e.k/.25*14));if(e.k>=.28){const[mx,my]=skullMouth(e);e.a0=Math.atan2(P.y-my,P.x-mx)-e.side*1.4;e.la=e.a0;e.tl=SK_SLAPL*.5;e.st='slap';e.tRec=0;e.k=0;e.hitP=0;sfx('hlash')}}
   else if(e.st==='slap'){/* the tongue swung flat across the water through where you stand */e.lift=14;const f=Math.min(1,e.k/.32);e.la=e.a0+e.side*2.8*f;e.tl=Math.min(SK_SLAPL,SK_SLAPL*(.5+f*1.5));const[mx,my]=skullMouth(e);
     if(!e.hitP&&state==='play'&&P.inv<=0&&!P.fly&&!P.tongued){const ex=Math.cos(e.la),ey=Math.sin(e.la),q=clamp((P.x-mx)*ex+(P.y-my)*ey,0,e.tl),cx=mx+ex*q,cy=my+ey*q;
       if(Math.hypot(P.x-cx,P.y-cy)<.8){e.hitP=1;/* flung the way the tongue swings, and away from it */const room=(x,y)=>{const l=Math.hypot(x,y)||1;x/=l;y/=l;let L=0;for(let s=.25;s<=4.5;s+=.25){if(isSolid(Math.floor(P.x+x*s),Math.floor(P.y+y*s)))break;L=s}return[x,y,L]},ax=(P.x-e.x)/(d||1),ay=(P.y-e.y)/(d||1);let fx,fy,L=-1;for(const[cx2,cy2]of[[-ey*e.side+ax*.6,ex*e.side+ay*.6],[-ey*e.side+ax*1.5,ex*e.side+ay*1.5],[ax,ay],[-ey*e.side,ex*e.side]]){const r=room(cx2,cy2);if(r[2]>L+.5){[fx,fy,L]=r}if(L>=3)break}
         if(P.gheld)ghoulLetGo(P.gheld);P.fly={x0:P.x,y0:P.y,x1:P.x+fx*Math.max(.3,L-.4),y1:P.y+fy*Math.max(.3,L-.4),t:0,T:.25+L*.04,h:.8+L*.08,z0:.2,dmg:SK_SLAP};sfx('hslap');shake=Math.max(shake,.4);hitstop=.05;burst(P.x,P.y-.4,8,'#8a3a3e',3)}}
     if(e.k>=.34){e.st='retract';e.k=0;e.cd=rnd(.6,1.2)}}
-  else if(e.st==='wind'){const tg=e.tgt||P;face(Math.atan2(tg.x-e.x,tg.y-e.y));e.lift=Math.min(14,Math.round(e.k/.28*14));if(e.k>=.3){e.st='lash';e.k=0;e.tl=0;const[mx,my]=skullMouth(e);e.la=Math.atan2(tg.y-my,tg.x-mx);sfx('hlash')}}
+  else if(e.st==='wind'){const tg=e.tgt||P;face(Math.atan2(tg.x-e.x,tg.y-e.y));e.lift=Math.min(14,Math.round(e.k/.28*14));if(e.k>=.3){e.st='lash';e.k=0;e.tl=0;const[mx,my]=skullMouth(e);e.la=Math.atan2(tg.y-my,tg.x-mx)+(skullBlindTo(e,tg.x,tg.y)?(Math.random()<.5?-1:1)*rnd(.35,.7):0)/* blind that side, it lashes wide */;e.tRec=0;sfx('hlash')}}
   else if(e.st==='lash'){e.lift=14;e.tl+=SK_LASH*dt;const[mx,my]=skullMouth(e),tx=mx+Math.cos(e.la)*e.tl,ty=my+Math.sin(e.la)*e.tl;
     if(e.tgt){const g=e.tgt;if(g.st==='die'||g.gone){e.st='retract';e.k=0}else if(Math.hypot(g.x-tx,g.y-ty)<.9){if(P.gheld===g)ghoulLetGo(g);g.eaten=e;e.meal=g;e.st='reel';e.k=0;sfx('squish')}}
     else if(Math.hypot(P.x-tx,P.y-ty)<.7&&P.inv<=0&&!P.fly&&!P.gheld&&state==='play'){P.tongued=e;P.grabbed=true;P.vx=P.vy=0;P.ghN=0;P.ghA=null;e.st='reel';e.k=0;e.hurtR=0;sfx('squish');shake=Math.max(shake,.35);
@@ -9512,10 +9539,10 @@ function skullUpdate(dt){for(const e of skulls){const T=t+(e.ph??(e.ph=Math.rand
     if(e.st==='lash'&&(e.tl>=SK_REACH||isSolid(Math.floor(tx),Math.floor(ty)))){e.st='retract';e.k=0;e.cd=rnd(.8,1.5)}}
   else if(e.st==='retract'){e.tl=Math.max(0,e.tl-SK_LASH*1.3*dt);e.lift=e.tl>0?14:0;if(e.tl<=0){e.st='stalk';e.k=0;e.cd=Math.max(e.cd||0,rnd(.8,1.5))}}
   else if(e.st==='reel'){e.lift=14;const[mx,my]=skullMouth(e);e.tl=Math.max(0,e.tl-SK_REEL*dt);const tx=mx+Math.cos(e.la)*e.tl,ty=my+Math.sin(e.la)*e.tl;
-    if(e.meal){const g=e.meal;g.x=tx;g.y=ty;g.st='hold';if(e.tl<=.4){g.gone=1;g.eaten=null;e.meal=null;e.hp=Math.min(e.max,e.hp+e.max*.15);e.st='eat';e.k=0;e.food='ghoul';sfx('gulp');sfx('hchomp')}}
+    if(e.meal){const g=e.meal;g.x=tx;g.y=ty;g.st='hold';if(e.tl<=.4){g.gone=1;g.eaten=null;e.meal=null;e.hp=Math.min(e.max,e.hp+e.max*.08);e.st='eat';e.k=0;e.food='ghoul';sfx('gulp');sfx('hchomp')}}
     else if(P.tongued===e){P.x=tx;P.y=ty;P.vx=P.vy=0;P.z=Math.min(.6,e.k*1.5);
       /* shake the stick to tear free, as from a ghoul's grab */const ix=P.inx||0,iy=P.iny||0,l=Math.hypot(ix,iy);if(l>.5){const a=Math.atan2(iy,ix);if(P.ghA==null)P.ghA=a;else{let dd=Math.abs(a-P.ghA);if(dd>Math.PI)dd=6.283-dd;if(dd>2){P.ghA=a;P.ghN=(P.ghN||0)+1;shake=Math.max(shake,.12);burst(P.x,P.y-.3,3,'#8a3a3e',2)}else if(dd>1.2)P.ghA=a}}
-      if((P.ghN||0)>=SK_SHAKE||e.hurtR>=40/* burnt or cut hard enough, it lets go */){skullLetGo(e);sfx('free');burst(tx,ty-.4,10,'#8a3a3e',3)}
+      if((P.ghN||0)>=SK_SHAKE||e.hurtR>=4/* burnt or cut hard enough, it lets go */){skullLetGo(e);sfx('free');burst(tx,ty-.4,10,'#8a3a3e',3)}
       else if(e.tl<=.4){P.eaten=e;e.st='eat';e.k=0;e.food='you';sfx('gulp');shake=Math.max(shake,.4)}}
     else{e.st='retract';e.k=0}}
   else if(e.st==='eat'){/* shut on its mouthful: SK_CHOMPS chomps, then it spits you out */const n=Math.floor(e.k/.6),c=(e.k%.6)/.6;e.lift=c<.5?Math.round(c*2*9):Math.round((1-c)*2*9);
@@ -9526,6 +9553,7 @@ function skullUpdate(dt){for(const e of skulls){const T=t+(e.ph??(e.ph=Math.rand
         const to=[mx+fx*Math.max(1,L-.6),my+fy*Math.max(1,L-.6)],dd=Math.hypot(to[0]-mx,to[1]-my);P.eaten=null;P.tongued=null;P.grabbed=false;P.fly={x0:mx,y0:my,x1:to[0],y1:to[1],t:0,T:.3+dd*.035,h:1.2+dd*.06,z0:1,dmg:SK_SPIT};P.inv=0;
         e.st='rec';e.k=0;e.lastBite=null;e.cd=2;e.tl=0;sfx('hspit');sfx('whoosh');shake=Math.max(shake,.3);burst(mx,my-.8,14,'#8a3a3e',4)}}
     else if(e.k>=SK_CHOMPS*.6){e.st='rec';e.k=0;e.cd=1}}
+  else if(e.st==='roar'){face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=e.k<.2?Math.round(e.k/.2*14):e.k<1.1?14-(Math.floor(t*18)&1):Math.max(0,Math.round((1.4-e.k)/.3*14));if(e.k>=1.4){e.st='stalk';e.k=0}}
   else if(e.st==='rec'){chomp();if(e.k>=.6){e.st='stalk';e.k=0}}}
   skulls=skulls.filter(e=>!e.gone)}
 /* the studio's head: pinned, the chosen action looped (turning round and snapping, or facing you and snapping, or lashing its tongue at you) */
@@ -9535,7 +9563,7 @@ function skullStudio(e,dt,T){const S=STUDIO,a=S.anim||'idle';e.sw=Math.floor(T*2
   e.st='stalk';e.tl=0;if(!e.face)e.yaw=(e.yaw||0)+dt*2.2;else e.yaw=Math.atan2(P.x-e.x,P.y-e.y);e.dir=skullDir(e.yaw);
   const c=(T*1.1)%1;e.lift=c<.1?3:c<.2?7:c<.3?11:c<.45?14:c<.49?6:0}
 /* the tongue: a thick wet rope of raw flesh from its mouth to the tip, rippling as it goes; holding someone, it is wound twice round them */
-function skullTongueDraw(e){if(!(e.tl>0)||(e.st!=='lash'&&e.st!=='reel'&&e.st!=='retract'&&e.st!=='slap'))return;if(NESA&&!skullTongueDraw.k){skullTongueDraw.k=1;try{nesKeep(()=>skullTongueDraw(e))}finally{skullTongueDraw.k=0}return}const u=Math.max(1,Math.round(TS/16)),[mx,my,mz]=skullMouth(e),tx=mx+Math.cos(e.la)*e.tl,ty=my+Math.sin(e.la)*e.tl,
+function skullTongueDraw(e){if(!(e.tl>0)||(e.st!=='lash'&&e.st!=='reel'&&e.st!=='retract'&&e.st!=='slap'))return;if(NESA&&!skullTongueDraw.k&&!(Math.cos(e.yaw)<-.15)/* facing away the head is drawn back over it, so it can't sit in the keep mask (that shows on top of everything) */){skullTongueDraw.k=1;try{nesKeep(()=>skullTongueDraw(e))}finally{skullTongueDraw.k=0}return}const u=Math.max(1,Math.round(TS/16)),[mx,my,mz]=skullMouth(e),tx=mx+Math.cos(e.la)*e.tl,ty=my+Math.sin(e.la)*e.tl,
     held=e.st==='reel'&&(P.tongued===e||e.studioWrap),tz=held?.45+(P.z||0):.35,S=v=>Math.round(v/u)*u,n=Math.max(4,Math.ceil(e.tl*TS/(u*2))),px=-(Y(ty)-Y(my)),py=X(tx)-X(mx),pl=Math.hypot(px,py)||1;
   /* it starts back inside the mouth, darkening into the black of the throat, so it runs into the mouth rather than ending */
   const n0=Math.ceil(n*.18),pts=[];for(let i=-n0;i<=n;i++){const f=i/n,fc=Math.max(0,f),w=Math.sin(fc*Math.PI)*(held?1.5:3)*u*Math.sin(f*9-t*14),x=X(mx+(tx-mx)*f)+px/pl*w,y=Y(my+(ty-my)*f)-((mz*(1-fc)+tz*fc)+Math.sin(fc*Math.PI)*.25+(f<0?f*.6:0))*TS+py/pl*w;pts.push([x,y,(7-fc*3)*u*(f<0?1+f*1.5:1),i,f])}

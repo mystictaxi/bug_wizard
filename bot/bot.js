@@ -56,6 +56,12 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
   const G=E.ev('typeof ghouls!=="undefined"?ghouls:[]'),GR=G.length?E.ev('GH_REACH'):0;
   for(const g of G){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.hp<=0)continue;const open=g.st==='rec'||g.st==='rise'||(g.st==='walk'&&g.cd>.5),q={x:g.x,y:g.y,w:4,big:1,reach:open?.9:GR,open,ref:g,bomb:1,kind:'ghoul'};
     if(g.st==='wind'||g.st==='lunge'){const[dx,dy]=g.st==='lunge'?[g.lx,g.ly]:tw(P.x-g.x,P.y-g.y);q.lane={dx,dy,len:3.4,wid:1.4,hold:.55,back:.6}}o.push(q)}
+  /* the crypt's great head: it outreaches the flame (its slap, its lash), so it is held off just outside reach until it attacks, dodged, then
+     pressed while its tongue is going back in. The flame goes for its weak points: the tongue while it's out, else an eye it still has */
+  const SK=E.ev('typeof skulls!=="undefined"?skulls:[]');for(const e of SK){if(e.studio||e.st==='dead'||!e.seen)continue;const open=e.st==='retract'||e.st==='rec'||e.st==='roar'||e.st==='eat'&&e.food==='ghoul'||e.st==='stalk'&&e.cd>.9;
+    const q={x:e.x,y:e.y,w:8,big:1,reach:open?2.6:E.ev('SK_SLAPL')+.4,open,ref:e,bomb:1,kind:'the head',body:E.ev('SK_BODY')};
+    const sg=E.ev('skullTongueSeg')(e);if(sg){q.ax=(sg[0]+sg[2])/2;q.ay=(sg[1]+sg[3])/2}else{const ey=E.ev('skullEyes')(e),bl=e.blind|0;let bi=-1,bd=1e9;for(let i=0;i<2;i++)if(!(bl>>i&1)){const d=D(ey[i][0],ey[i][1],P.x,P.y);if(d<bd){bd=d;bi=i}}if(bi>=0){q.ax=ey[bi][0];q.ay=ey[bi][1]}}
+    const[tx,ty]=tw(P.x-e.x,P.y-e.y);if(e.st==='wind'||e.st==='lash')q.lane={dx:tx,dy:ty,len:E.ev('SK_REACH')+1,wid:1.2,hold:.35};else if(e.st==='swind'||e.st==='slap')q.lane={dx:tx,dy:ty,len:E.ev('SK_SLAPL')+1.6,wid:6,hold:.45,back:1.6};o.push(q)}
   const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q});
   return o}
 const bugs=threats;
@@ -121,7 +127,7 @@ function dodge(T){const P=E.P;if(st.dodgeT>E.t){st.mode='dodge';burnNear(T);retu
   return null}
 // keep the flame on the nearest threat in reach (aim turns smoothly), whatever else the feet are doing
 function aimAt(x,y){const P=E.P,a=Math.atan2(y-P.y,x-P.x);let d=a-(st.cAim??P.aim??a);d=Math.atan2(Math.sin(d),Math.cos(d));st.cAim=(st.cAim??P.aim??a)+Math.max(-.35,Math.min(.35,d));P.aim=st.cAim;window.BOTAIM=P.aim}
-function burnNear(T,R){const P=E.P,fr=R||E.flameR()*.95;let b=null,bd=fr;for(const q of T){const d=D(q.x,q.y,P.x,P.y);if(d<bd&&flameClear(P.x,P.y,q.x,q.y)){bd=d;b=q}}if(b&&P.fuel>1){aimAt(b.x,b.y);E.setBurn(true)}return b}
+function burnNear(T,R){const P=E.P,fr=R||E.flameR()*.95;let b=null,bd=fr;for(const q of T){const x=q.ax??q.x,y=q.ay??q.y,d=Math.min(D(x,y,P.x,P.y),D(q.x,q.y,P.x,P.y)-(q.body||0));if(d<bd&&flameClear(P.x,P.y,x,y)){bd=d;b=q}}if(b&&P.fuel>1){aimAt(b.ax??b.x,b.ay??b.y);E.setBurn(true)}return b}
 // bombs, the same rule everywhere: enough threat packed round you (counted by weight, inside the blast) with bombs to spare, or held by something a bomb hurts
 function bombRule(T){const P=E.P;if(!(E.charges>0)||E.t-(st.bombT||-9)<1.5)return false;let near=0,n=0;for(const q of T)if(q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')-.2){near+=q.w;n++}/* inside the blast */
   const held=P.gheld&&(n>=2||P.hp<P.max*.6),crowd=near>=(O.bombAt??8)&&E.charges>2/* two kept back for when held or cornered */;
@@ -140,7 +146,7 @@ function engage(T,R=9,why){const P=E.P,fr=E.flameR();
   if(tg.reach<fr*.8){st.mode='fight-kite';const keep=fr*.7;if(td>fr*.85){const g=goTo(tg.x,tg.y,keep);vx=g[0]*1.5;vy=g[1]*1.5}else if(td<keep*.75){vx=(P.x-tg.x)/td;vy=(P.y-tg.y)/td}push();return steer(vx,vy)}
   if(tg.open){st.mode='fight-press';st.band=null;if(td>1.3){const g=goTo(tg.x,tg.y,1.1);vx=g[0]*1.5;vy=g[1]*1.5}push();return(vx||vy)?steer(vx,vy):[0,0]}
   st.mode='fight-hold';const r=tg.reach;if(td<r-.9)st.band='out';else if(st.band==='out'&&td>r-.4)st.band=null;else if(td>r+.3)st.band='in';else if(st.band==='in'&&td<r-.3)st.band=null;/* just inside its reach, so it winds up now (and is sidestepped) rather than following us about */
-  if(st.band==='out'){vx=P.x-tg.x;vy=P.y-tg.y}else if(st.band==='in'){const g=goTo(tg.x,tg.y,r-.4);vx=g[0];vy=g[1]}else aimAt(tg.x,tg.y);push();return(vx||vy)?steer(vx,vy):[0,0]}
+  if(st.band==='out'){vx=P.x-tg.x;vy=P.y-tg.y}else if(st.band==='in'){const g=goTo(tg.x,tg.y,r-.4);vx=g[0];vy=g[1]}else aimAt(tg.ax??tg.x,tg.ay??tg.y);push();return(vx||vy)?steer(vx,vy):[0,0]}
 function coverReach(cv){for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(!E.isSolid(x,y)&&st.pf&&st.pf[x+y*E.W]<1e8)return true}reach(cv.x,cv.y);return false}
 function bombCover(cv){const P=E.P;st.mode='search';let tx=null,td=1e9;
   for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(E.isSolid(x,y)||!(st.pf&&st.pf[x+y*E.W]<1e8))continue;const d=D(x+.5,y+.5,P.x,P.y);if(d<td){td=d;tx=[x+.5,y+.5]}}
@@ -355,6 +361,7 @@ function frontier(){const P=E.P,W=E.W;if(st.fr&&E.t-st.frT<4&&!st.seen[Math.floo
 function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.mode!=='explore'||st.exWhy!==why){st.exWhy=why;log(`exploring: ${why}`)}st.mode='explore';return goTo(fr[0],fr[1],.6)}
 const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(!P.gheld&&st.wasHeld){st.wasHeld=0;log(`tore free (hp ${P.hp.toFixed(1)})`)}if(P.gheld){if(!st.wasHeld){st.wasHeld=1;log(`grabbed by a ghoul (hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}if(bombRule(threats()))return[0,0];st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}/* held by a ghoul: shake free */
+  if(P.tongued){if(!st.wasTg){st.wasTg=1;log(`tongued by the head (hp ${P.hp.toFixed(1)}): shaking free`)}st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}if(st.wasTg&&!P.tongued){st.wasTg=0;log(`off the tongue (hp ${P.hp.toFixed(1)})`)}
   // woke wrapped in a cocoon room after a swarm death: wriggle out (waggle the stick)
   if(P.cocoon){if(st.mode!=='cocoon')log('woke in a cocoon: wriggling out');st.mode='cocoon';st.wg=(st.wg||0)+dt;return[Math.floor(st.wg*4)%2?1:-1,0]}
   if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}return forestWander(dt)}
@@ -372,6 +379,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
   // ---- the crypt: the shared fight, then its own goals (the stone chests, the orbs they and the flooded halls leave), then wade every passage
   if(E.ev('CRM')){{const v=engage(T,9);if(v)return want(v)}
+    /* the great head guards the better wading boots: go and fight it (it sleeps in the middle hall until you walk in) */
+    {const e=(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).find(e=>!e.studio&&e.st!=='dead');if(e&&!O.noHead){if(st.mode!=='crypt-head')log(e.seen?'after the head':'going to wake the head');st.mode='crypt-head';return want(goTo(e.x,e.y,e.seen?4.5:6))}}
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&D(c.x+1,c.y+.5,P.x,P.y)<18&&!(c.botOff>E.t)).sort((a,b)=>D(a.x+1,a.y+.5,P.x,P.y)-D(b.x+1,b.y+.5,P.x,P.y))[0];
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
         if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */
