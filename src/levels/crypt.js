@@ -96,3 +96,24 @@ function crySwarmTick(dt){if(!CRY||!CRY.sw||state!=='play')return;for(const S of
       ghouls.push({x:gx,y:gy,sw:S,st:'wait',k:-(q*rnd(.15,.35)),hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});q++}}}
 // how deep the water is at tile k: 0 dry, 1 over the boots (the forest's ponds, the crypt's ankle-deep floor), 1.6 to the knee (the crypt's sinks)
 function wetD(k){if(gard&&gard.wet)return gard.crag?crgWetD(k):gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1.6:CRY.d[k]?1:0;return 0}
+// cobwebs: the crypt is thick with old web. Small webs hang in its north corners first, then along its north and side walls, one every
+// few tiles all through the maze; no spiders (nothing spun them lately). Each is a fan tied to the stone beside it (WEB.cob: a hub that
+// needs no anchors all round). Like every web they hold you until burnt or cut. Never by the start or in a swarm room, never over
+// knee-deep water, and a web that wouldn't draw is taken out again: nothing sticky stays unseen.
+const COB={gap:6,keep:.8,rmin:1.5,rmax:2.1};
+function cryptCobwebs(){WEB.cob=[];if(!webT)return;const sw=new Set(L1R.filter(r=>/^swarm/.test(r.id)).map(r=>r.i)),wl=k=>solid[k]===1,cs=[];
+  const bad=k=>sw.has(cellOf[k])||(CRY&&CRY.d[k]>1);
+  for(let k=W+1;k<N-W-1;k++){if(solid[k])continue;const i=k%W,j=(k/W)|0;if(Math.hypot(i-SX,j-SY)<9||bad(k))continue;
+    const n=wl(k-W),e=wl(k+1),w=wl(k-1),sth=solid[k+W];if(sth)continue;/* not against a south wall: its top hides the floor there */
+    if(n&&e!==w)cs.push([i,j,w?1:-1,1,0]);/* a north corner: hub off both walls */
+    else if(n&&!e&&!w)cs.push([i,j,0,1,1]);/* along a north wall */
+    else if(!n&&e!==w)cs.push([i,j,w?1:-1,0,1])}/* along a side wall */
+  for(let q=cs.length-1;q>0;q--){const r=Math.floor(Math.random()*(q+1));[cs[q],cs[r]]=[cs[r],cs[q]]}cs.sort((a,b)=>a[4]-b[4]);/* corners first */
+  const put=[];for(const[i,j,dx,dy]of cs){if(Math.random()>COB.keep||put.some(p=>Math.hypot(p.i-i,p.j-j)<COB.gap))continue;
+    const cx=i+.5+dx*(.3+Math.random()*.3),cy=j+.5-dy*.5+dy*(.3+Math.random()*.3)+(dy?0:Math.random()-.5),r=COB.rmin+Math.random()*(COB.rmax-COB.rmin),ks=[];
+    if(isSolid(Math.floor(cx),Math.floor(cy)))continue;
+    for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const x=Math.floor(cx)+a,y=Math.floor(cy)+b,d=Math.hypot(x+.5-cx,y+.5-cy);if(d>r||isSolid(x,y))continue;const kk=x+y*W;if(bad(kk))continue;ks.push([kk,webT[kk]]);webT[kk]=Math.max(webT[kk],Math.min(1,1.25-d/r))}
+    const p={i,j,cx,cy,ks,k:Math.floor(cx)+Math.floor(cy)*W};put.push(p);WEB.cob.push({x:cx,y:cy,k:p.k})}
+  const str=webBuild(),hub=new Set();for(const L of str)if(L)for(const s of L)if(s.hub!=null)hub.add(s.hub);
+  for(const p of put)if(!hub.has(p.k)){for(const[kk,v]of p.ks)webT[kk]=v;WEB.cob=WEB.cob.filter(c=>c.k!==p.k)}
+  WEB.str=null;WEB.had=null}
