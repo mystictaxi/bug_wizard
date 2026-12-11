@@ -227,7 +227,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/hearths.js` | 36 | drawPitDark, drawHearths |
 | `render/wall-layer.js` | 35 | wallMain, wallLay, beginWallLayer, silRing, endWallLayer, compositeWallLayer |
 | `fx/water-glint-drips.js` | 23 | drawWaterGlint, dripSnd, drawDamp, drawSpray |
-| `fx/web-walls.js` | 20 | webCross, makeWebWall, webWallAt, pushWebWall, WEB_STICK, webHeld, snareTick |
+| `fx/web-walls.js` | 36 | webCross, makeWebWall, webWallAt, pushWebWall, WEB_STICK, webHeld, snareTick, webSpan |
 | `levels/cocoon-rooms-caches.js` | 66 | COC_ROOM, BOMB_ROOM, CACHE_ROOMS, hidePiece, cacheOdds, orbCaches, bombCaches, cocoonRooms, placeWebVictims, webVics, COC_ROWS |
 | `creatures/death-pile-cocoons.js` | 39 | drawDeathPile, drawCocoon, COC_HEAP, cocUpArt, cocLieArt, COC_PILE_P, cocShadow, drawCocoonPile, drawCocoonUp |
 | `zones/nest-art.js` | 80 | NEST_P, NEST_LOBES, NEST_GUYS, nestArt, nestLive, nestForm, nestCache, nestFloor, nestOverP |
@@ -244,10 +244,10 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/pools.js` | 118 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools |
 | `render/crypt-water.js` | 75 | CRY_CH, cryChunk, cryAlgB, cryWaders, cryptWaterDraw |
 | `creatures/bugs/water_strider.js` | 54 | striders, stridDodge, stridHurt |
-| `world/ledges.js` | 167 | LDG, LDG_PUSH, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |
+| `world/ledges.js` | 171 | LDG, LDG_PUSH, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
-| `outdoors/crags.js` | 257 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, CRG_MSF, crgFlat, CRG_HS, crgIsles, CRG_FALL, crgFallDraw, crgShoreStones, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |
+| `outdoors/crags.js` | 264 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, CRG_MSF, crgFlat, CRG_HS, crgIsles, CRG_FALL, crgFallDraw, crgShoreStones, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |
 | `outdoors/deer.js` | 62 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gSporeHold, gardenTick |
 | `render/walls.js` | 53 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
 | `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |

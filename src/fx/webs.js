@@ -13,13 +13,13 @@ function webBuild(){// orbs hang from solid supports: a centre is only chosen wh
   const post=(qx,qy)=>{if(!webPost)return false;const q=tk(qx,qy);return webPost[q]&&webT[q]>.05&&Math.hypot(qx-Math.floor(qx)-.5,qy-Math.floor(qy)-.5)<.3},cast=(x,y,a)=>{const dx=Math.cos(a),dy=Math.sin(a);for(let d=.35;d<=MAXR;d+=.06){const qx=x+dx*d,qy=y+dy*d;if(isSolid(Math.floor(qx),Math.floor(qy))||slab(qx,qy)||post(qx,qy))return d-.02}return 0};
   const anchors=(x,y)=>{const o=[];for(let q=0;q<NA;q++){const a=q*6.283/NA,d=cast(x,y,a);if(d)o.push([a,d])}return o};
   const maxGap=as=>{let m=0;for(let q=0;q<as.length;q++){const a1=as[q][0],a2=q+1<as.length?as[q+1][0]:as[0][0]+6.283;m=Math.max(m,a2-a1)}return as.length?m:7};
-  const cand=[],VK=new Map();for(const w of WEB.walls)if(webT[w.k]>.05)cand.push({k:w.k,x:w.x,y:w.y,sc:1e8,D:1});for(const v of webVics()){if(webT[v.k]<=.05)continue;VK.set(v.k,v);cand.push({k:v.k,x:v.x,y:v.y-.5,sc:1e9,V:v})}
+  const cand=[],VK=new Map();for(const w of WEB.walls)if(webT[w.k]>.05)cand.push({k:w.k,x:w.x,y:w.y,sc:1e8,D:1,SP:w.t?w:null});for(const v of webVics()){if(webT[v.k]<=.05)continue;VK.set(v.k,v);cand.push({k:v.k,x:v.x,y:v.y-.5,sc:1e9,V:v})}
   for(let k=0;k<N;k++){if(webT[k]<=.3||VK.has(k))continue;const i=k%W,j=(k/W)|0,h=webHash(i,j),x=i+.3+R(h,3)*.4,y=j+.3+R(h,13)*.4,as=anchors(x,y);if(as.length<4||maxGap(as)>3.6)continue;
     let md=0;for(const q of as)md+=q[1];md/=as.length;cand.push({k,x,y,sc:as.length*.5+webT[k]*3-md*1.2+R(h,20)*.5})}
   cand.sort((a,b)=>b.sc-a.sc);const hubs=[];for(const c of cand){if(hubs.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<(c.V||q.V?2.4:2.9)))continue;hubs.push(c)}
   // patches still bare: settle for a web off one wall (spiral closed by a chord thread), as long as it has 3+ anchors
   for(let k=0;k<N;k++){if(webT[k]<=.3)continue;const i=k%W,j=(k/W)|0;if(hubs.some(q=>Math.hypot(q.x-i-.5,q.y-j-.5)<2.6))continue;const h=webHash(i,j),x=i+.3+R(h,3)*.4,y=j+.3+R(h,13)*.4,as=anchors(x,y);if(as.length>=3&&maxGap(as)<=4.4)hubs.push({k,x,y,sc:0})}
-  for(const H0 of hubs){const{k,x:cx,y:cy,V}=H0,h=webHash(k,7),kt=(x,y)=>{const q=tk(x,y);return q>=0&&q<N&&webT[q]>.05?q:k};
+  for(const H0 of hubs){if(H0.SP){webSpan(H0.SP,push);continue}/* a web wall hangs upright across its gap (web-walls.js) */const{k,x:cx,y:cy,V}=H0,h=webHash(k,7),kt=(x,y)=>{const q=tk(x,y);return q>=0&&q<N&&webT[q]>.05?q:k};
     // pick well-spread anchors (at least ~30° apart)
     const all=anchors(cx,cy);if(all.length<2)continue;const pick=[];const sepA=H0.D?.3:.5;for(const q of all)if(!pick.length||q[0]-pick[pick.length-1][0]>=sepA)pick.push(q);if(pick.length>1&&pick[0][0]+6.283-pick[pick.length-1][0]<sepA)pick.pop();
     const sp=[];for(let q=0;q<pick.length;q++){const[a1,d1]=pick[q],[a2r,d2]=pick[(q+1)%pick.length],a2=q+1<pick.length?a2r:a2r+6.283,g=a2-a1,fr=g<=4.4&&pick.length>1;
@@ -58,7 +58,7 @@ function drawWebs(i0,i1,j0,j1){if(!webT)return;if(t-WEB.chk>.3||t<WEB.chk){WEB.c
   const prog=k=>webB[k]>0?1-webB[k]/.6:0,seen=new Set();
   for(let j=j0-3;j<=j1+3;j++)for(let i=i0-3;i<=i1+3;i++){if(i<0||j<0||i>=W||j>=H)continue;const L=str[i+j*W];if(!L)continue;
     for(const s of L){const wa=webT[s.ka],wb=webT[s.kb];if(wa<=.05||wb<=.05||(s.hub!=null&&webT[s.hub]<=.05)||(s.km!=null&&webT[s.km]<=.05)||(s.k2!=null&&webT[s.k2]<=.05))continue;const w=s.hub!=null?webT[s.hub]:Math.min(wa,wb);if(w<s.th)continue;
-      const fade=Math.min(1,(w-s.th)/.15),mx=(s.ax+(s.bx||s.ax))/2,my=(s.ay+(s.by||s.ay))/2,mk=Math.floor(mx)+Math.floor(my)*W,hh=webH[mk]||0;
+      const fade=Math.min(1,(w-s.th)/.15),mx=(s.ax+(s.bx||s.ax))/2,my=(s.ay+(s.by||s.ay))/2+(s.lz||0)/* an upright web is lit where it stands, not where it is drawn */,mk=Math.floor(mx)+Math.floor(my)*W,hh=webH[mk]||0;
       const dT=Math.hypot(LX-mx,LY-my);let lit=Math.pow(Math.max(0,1-dT/3.6),1.6)+Math.max(0,shadeAt(mx,my)-.22-Math.pow(Math.max(0,1-dT/9.5),1.8));const al=(.02+.02*w+Math.min(1,lit*1.4)*.5)*fade;let r=232,g=228,b=218;if(hh>.05){g=Math.max(110,230-hh*120)|0;b=Math.max(30,200-hh*170)|0;r=255}
       if(s.dot){plot(px(s.ax),py(s.ay),r,g,b,al*.6);continue}
       const pa=prog(s.ka),pb=prog(s.kb),burning=pa>0||pb>0,fromA=pa>=pb,p=Math.max(pa,pb);if(burning){r=255;g=150;b=70}
@@ -71,7 +71,7 @@ function drawWebs(i0,i1,j0,j1){if(!webT)return;if(t-WEB.chk>.3||t<WEB.chk){WEB.c
       let prev=P2(q0);for(let n=1;n<=nseg;n++){const c=P2(q0+(q1-q0)*n/nseg);line(prev[0],prev[1],c[0],c[1],r,g,b,Math.min(.6,al));prev=c}
       if(burning){const e=P2(fromA?q0:q1);plot(e[0],e[1],255,240,170,1);plot(e[0]+(fromA?1:-1)*Math.sign(vx||1),e[1],255,190,80,.8)}
       else for(const l of lights){// glint: where the strand passes nearest the light it faces it square-on
-        const ux=s.bx-s.ax,uy=s.by-s.ay,qq=clamp(((l[0]-s.ax)*ux+(l[1]-s.ay)*uy)/(ux*ux+uy*uy||1),0,1),gx=s.ax+ux*qq,gy=s.ay+uy*qq,d=Math.hypot(l[0]-gx,l[1]-gy);if(d>=l[2])continue;
+        const ux=s.bx-s.ax,uy=s.by-s.ay,qq=clamp(((l[0]-s.ax)*ux+(l[1]-s.ay)*uy)/(ux*ux+uy*uy||1),0,1),gx=s.ax+ux*qq,gy=s.ay+uy*qq+(s.lz||0),d=Math.hypot(l[0]-gx,l[1]-gy);if(d>=l[2])continue;
         const gl=Math.pow(1-d/l[2],1.5)*Math.min(1,l[3]+.3)*fade;if(gl<.12)continue;if(l[4]===1&&!losClear(l[0],l[1],gx,gy))continue;
         const c=P2(qq),c1=P2(Math.min(1,qq+1.5/ln)),c0=P2(Math.max(0,qq-1.5/ln)),wr=l[4]===2;plot(c[0],c[1],255,wr?215:250,wr?150:235,.45+gl*.55);plot(c1[0],c1[1],255,wr?200:240,wr?130:220,gl*.6);plot(c0[0],c0[1],255,wr?200:240,wr?130:220,gl*.6)}}}
   drawBones((x,y,m)=>x>i0-m&&x<i1+1+m&&y>j0-m&&y<j1+1+m,true);{const u=Math.max(1,Math.round(TS/16));for(const f of folk)if(f.state==='webbed'&&f.x>i0-2&&f.x<i1+3&&f.y>j0-2&&f.y<j1+3)drawCocoon(Math.round(X(f.x)),Math.round(Y(f.y)),u,-f.sd,true,f.ph)}

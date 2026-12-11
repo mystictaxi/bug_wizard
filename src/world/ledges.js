@@ -83,14 +83,14 @@ function ldgMite(m,dt){const F=LDG.F,RP=LDG.RP,a=Math.floor(m.pbx)+Math.floor(m.
 // ---- the art: per run, one canvas in art px (16 per tile), TOP px of turf lip above the lip line, the face, BOT px of rubble below its foot ----
 const LDG_STEPS=0/* no stair art in the gaps: they read as more cliff; a way up is just an open break in the face (owner, Dec 9) */,LDG_TOP=10,LDG_BOT=4,LDG_ST=[[16,19,42],[24,28,58],[33,38,76],[43,49,94],[55,61,110],[68,74,124],[82,88,138]]/* the boulders' blue-grey stone (gRockArt) */;
 function ldgPix(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),id=g.createImageData(w,h);return{c,g,id,D:id.data}}
-function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_TOP,L=R.L,mn=Math.min(...L),mx=Math.max(...L),y0=(mn+1)*16-T,H0=(mx+1)*16+fh+LDG_BOT-y0,{c,g,id,D}=ldgPix(w,H0),sd=R.sd%9973,CR=!!(gard&&gard.crag)/* the crags (src/outdoors/crags.js): grey rock crusted with orange lichen, a tall broken crest, no turf */,ST=CR?CRG_LST:LDG_ST,
+function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_TOP,L=R.L,mn=Math.min(...L),mx=Math.max(...L),y0=(mn+1)*16-T,H0=(mx+1)*16+fh+(gard&&gard.crag?10:LDG_BOT)-y0,{c,g,id,D}=ldgPix(w,H0),sd=R.sd%9973,CR=!!(gard&&gard.crag)/* the crags (src/outdoors/crags.js): grey rock crusted with orange lichen, a tall broken crest, no turf */,ST=CR?CRG_LST:LDG_ST,
     hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+sd+(s||0)*3.7)*43758.5453;return v-Math.floor(v)},
     MS=GHM.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]),
     put=(x,y,C)=>{if(x<0||y<0||x>=w||y>=H0)return;const q=(x+y*w)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255},op=(x,y)=>x>=0&&y>=0&&x<w&&y<H0&&D[(x+y*w)*4+3]>0;
   // the lip line, px down the canvas: a column's lip row, slanting over the last few px into a neighbour that steps up or down (no square jogs)
   const line=new Float32Array(w);for(let x=0;x<w;x++){const ci=x>>4,f=x&15;let l=L[ci];if(f<5&&ci>0&&L[ci-1]!==l)l+=(L[ci-1]-l)*(5-f)/10;else if(f>10&&ci<n-1&&L[ci+1]!==l)l+=(L[ci+1]-l)*(f-10)/10;line[x]=(l+1)*16-y0}
   // its top: crags and notches, angular (straight runs between points a few px apart), up to 8 px over the lip line and a few into the face
-  const top=new Int16Array(w);{let x0=0,h0=-Math.round(hs(0,5,13)*6);while(x0<w){const x1=Math.min(w,x0+2+Math.floor(hs(x0,6,13)*5)),h1=CR?3-Math.round(Math.pow(hs(x1,7,13),1.1)*15):2-Math.round(Math.pow(hs(x1,7,13),1.4)*10);for(let x=x0;x<x1;x++)top[x]=Math.round(line[x]+h0+(h1-h0)*(x-x0)/(x1-x0));x0=x1;h0=h1}}
+  const top=new Int16Array(w);{let x0=0,h0=-Math.round(hs(0,5,13)*6);while(x0<w){const x1=Math.min(w,x0+(CR?5+Math.floor(hs(x0,6,13)*8):2+Math.floor(hs(x0,6,13)*5))),h1=CR?1-Math.round(Math.pow(hs(x1,7,13),1.6)*5):2-Math.round(Math.pow(hs(x1,7,13),1.4)*10);for(let x=x0;x<x1;x++)top[x]=Math.round(line[x]+h0+(h1-h0)*(x-x0)/(x1-x0));x0=x1;h0=h1}}
   // beside a ramp the rock is broken off rough
   // beside a ramp the face tapers down to the ground (owner, Dec 9: it just ended): over TP px into the ramp its top slopes down to its foot, still craggy
   const gap=x=>R.rp[x>>4],TP=Math.round(12+fh*.4),tE=new Int16Array(w);
@@ -116,6 +116,10 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   if(!CR)for(let k=Math.round(w/16*1.3),i=0;i<k;i++){let x=3+Math.floor(hs(i,7,2)*(w-6)),y=Math.round(line[x]+2+hs(i,9,2)*fh*.4);const len=4+hs(i,3,2)*fh*.7;for(let s=0;s<len;s++,y++){if(hs(x,y,4)<.3)x+=hs(x,y,5)<.5?-1:1;if(x<0||x>=w||y>=line[x]+fh-1||!op(x,y))break;put(x,y,ST[0]);if(op(x-1,y))put(x-1,y,ST[3])}}
   // rubble along the foot, half in the ground in front
   for(let k=Math.round(w/16*3),i=0;i<k;i++){const bx0=1+hs(i,11,3)*(w-2),r=1.2+hs(i,13,3)*1.8;if(gap(Math.floor(bx0-r))||gap(Math.floor(bx0))||gap(Math.min(w-1,Math.floor(bx0+r))))continue;/* no rubble spilling into a gap */const by=line[Math.floor(bx0)]+fh-.5+hs(i,17,3)*1.5;for(let yy=Math.floor(by-r);yy<=by+r;yy++)for(let xx=Math.floor(bx0-r);xx<=bx0+r;xx++){const ex=(xx+.5-bx0)/r,ey=(yy+.5-by)/r;if(ex*ex+ey*ey>1)continue;put(xx,yy,ST[Math.max(0,Math.min(5,Math.round(2.6-ex*1.3-ey*1.5+hs(xx,yy,6)*.6)))])}}
+  // the crags: the foot isn't a ruler line: rounded blocks fallen from the face sit along it, half in the water, some taller than others
+  if(CR)for(let x=-4,i=0;x<w+4;i++){const r=3+Math.pow(hs(i,31,3),1.5)*7,cx=x+r,b0=Math.floor(Math.max(0,Math.min(w-1,cx)));if(!gap(b0)&&tE[b0]<line[b0]+fh-4){const by=line[b0]+fh+1+hs(i,32,3)*4-r*.25;
+      for(let yy=Math.floor(by-r);yy<=by+r*.6;yy++)for(let xx=Math.floor(cx-r);xx<=cx+r;xx++){if(xx<0||xx>=w||yy>=H0||yy<tE[Math.max(0,Math.min(w-1,xx))])continue;const ex=(xx+.5-cx)/r,ey=(yy+.5-by)/r;if(ex*ex+ey*ey>1)continue;
+        put(xx,yy,ex*ex+ey*ey>.8?ST[0]:ST[Math.max(1,Math.min(5,Math.round(3.4-ex*1.2-ey*2.2+hs(xx,yy,33)*.5)))])}}x+=r*(1.2+hs(i,34,3)*1.6)}
   if(CR)for(let x=0;x<w;x++){const t0=tE[x],bt=Math.round(line[x]+fh);if(t0>=H0)continue;/* the crags (owner, Dec 11: hard to see where the ledges are): a pale lit crest along the top, a black shadow at the foot */
     for(let y=bt;y<Math.min(H0,bt+3);y++)if(!op(x,y)&&tE[x]<bt-4)put(x,y,[1,1,1])}
   if(!CR){// turf on the low parts of the top: grass hanging over the edge, its shadow under it (the crags stand bare)
