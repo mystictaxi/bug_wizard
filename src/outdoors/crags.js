@@ -16,58 +16,69 @@ function crgDeep(o){const G=gard,Q=G&&G.lake;if(!Q)return;const ex=o.x-Q.x,ey=o.
 // how deep the water is at tile k: over the boots at the shore, to the knee the last tile and a half before the hold line
 function crgWetD(k){const G=gard,Q=G.lake;if(!G.wet[k])return 0;if(!Q)return 1;const x=k%W+.5,y=(k/W|0)+.5,D=gPondD(Q,x,y);if(D>=1.05)return 1;const L=Math.hypot(x-Q.x,y-Q.y)/Math.max(D,1e-3);return(1-D)*L>CRG_WADE-1.5?1.6:1}
 // ---- the NES flattening for the crags' ledge faces: nesFlat's three steps and outline, in the crags' grey, the lichen kept orange
+const CRG_MSF=[[30,58,26],[62,104,40],[110,156,64]];/* moss, flat */
 function crgFlat(c){if(!c||c._cf)return c&&c._cf;const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data,o=document.createElement('canvas');o.width=w;o.height=h;const og=o.getContext('2d'),oi=og.createImageData(w,h),O=oi.data;
   const L=new Float32Array(w*h).fill(-1),ls=[];for(let q=0;q<w*h;q++){if(D[q*4+3]<128)continue;L[q]=Math.max(D[q*4],D[q*4+1],D[q*4+2]);ls.push(L[q])}if(!ls.length)return c._cf=o;ls.sort((a,b)=>a-b);const t1=ls[Math.floor(ls.length*.3)],t2=ls[Math.floor(ls.length*.82)];
-  for(let q=0;q<w*h;q++){if(L[q]<0)continue;const x=q%w,y=(q/w)|0,edge=x===0||y===0||x===w-1||y===h-1||L[q-1]<0||L[q+1]<0||L[q-w]<0||L[q+w]<0,r=D[q*4],g=D[q*4+1],b=D[q*4+2],lc=r>g*1.25&&r>b*2;
-    const C=L[q]<=2?[4,4,5]/* the foot's shadow */:L[q]>=230?CRG_R[3]/* the lit crest */:edge?CRG_K:lc?CRG_LCH[L[q]>150?1:0]:CRG_R[L[q]<t1?0:L[q]<t2?1:2];O[q*4]=C[0];O[q*4+1]=C[1];O[q*4+2]=C[2];O[q*4+3]=255}og.putImageData(oi,0,0);return c._cf=o}
+  for(let q=0;q<w*h;q++){if(L[q]<0)continue;const x=q%w,y=(q/w)|0,edge=x===0||y===0||x===w-1||y===h-1||L[q-1]<0||L[q+1]<0||L[q-w]<0||L[q+w]<0,r=D[q*4],g=D[q*4+1],b=D[q*4+2],lc=r>g*1.25&&r>b*2,ms=g>r*1.25&&g>b*1.2;
+    const C=L[q]<=2?[4,4,5]/* the foot's shadow */:L[q]>=230?CRG_R[3]/* the lit crest */:edge?CRG_K:lc?CRG_LCH[L[q]>150?1:0]:ms?CRG_MSF[L[q]>120?2:L[q]>80?1:0]:CRG_R[L[q]<t1?0:L[q]<t2?1:2];O[q*4]=C[0];O[q*4+1]=C[1];O[q*4+2]=C[2];O[q*4+3]=255}og.putImageData(oi,0,0);return c._cf=o}
 // ---- the layout (owner, Dec 11: most of the region surrounded by very toxic water, a maze of terraced stones to Worb's hut on a little island in a
-// big clearing at the centre; then "I have no sense of elevation change... there are no water falls", "the water should flow from elevation to
-// elevation through little waterways. it should feel like there is some kind of logic to the way the land meets the water").
-//  - five levels stepping down from north to south, each a band of the map, a cliff the full width between one and the next (the forest's ledge
-//    code: its south face; CRG_BH tiles high); the middle level (grid rows 2-3) holds the clearing
-//  - each level is cut into terraces of stone by little waterways running north to south: springs under the north edge, the water running down
-//    each level and pouring over every cliff in a waterfall into the waterway below, gathering in a wide pool along the south
-//  - the terraces joined as a maze (a spanning tree from the start): stone causeways over the waterways, breaks in the cliffs for the ways up;
-//    most ways end in dead ends, the clearing joins at the deepest one; wading a waterway is a shortcut, and it hurts (crgToxic)
+// big clearing at the centre; "the water should flow from elevation to elevation through little waterways... some kind of logic to the way the
+// land meets the water"; "the walkable areas are too broad... they need to be narrow strips of land with various ways to go"):
+//  - five levels stepping down from north to south, a cliff the full width between one and the next (the forest's ledge code: its south face,
+//    CRG_BH tiles high); the middle level holds the clearing
+//  - each level a toxic pool held back by a rocky rim along its cliff's top; the pool spills through notches in the rim, each a thin stream
+//    breaking over the rocks of the cliff into the pool below (crgFallDraw); the last level drains into a wide pool along the south
+//  - the stone you walk on: the rims, and narrow ridges (two tiles) crossing the pools between one cliff and the next, with a few strips across;
+//    the ways up are breaks in the cliffs, where a ridge meets one; ridges that reach a cliff with no break are dead ends
+//  - every strip on a level is joined to the rest (a path round), the notches split the rims (wade them, or go round); wading hurts (crgToxic)
 //  - the clearing: a pond in its middle with a little rock island, Worb's hut on it; the only way over is wading
 const CRG_BH=[3,3,2,2];/* the cliffs' heights, north to south: between levels 0/1, 1/2, 2/3, 3/4 */
 function crgIsles(G,rx,ry,rw,rh,rn,mark){
-  const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],M=new Uint8Array(N),HT=new Uint8Array(N);
-  const NC=6,NR=6,ix0=rx+2,cw=(rw-4)/NC,ch=(rh-4)/NR,CX=i=>Math.round(ix0+i*cw),CY=j=>Math.round(ry+2+j*ch),isC=(i,j)=>i>=2&&i<=3&&j>=2&&j<=3,ri=n=>Math.floor(rn()*n);
-  const lvl=j=>j<2?j:j<4?2:j-1,LV=5;/* grid row -> level */const inR=(x,y)=>x>=rx&&y>=ry&&x<rx+rw&&y<ry+rh;
-  const land=(x,y,h)=>{if(!inR(x,y))return;const k=x+y*W;M[k]=1;HT[k]=h||0},wet=(x,y)=>{if(!inR(x,y))return;const k=x+y*W;M[k]=0;HT[k]=0};
-  // the cliffs: one lip line the width of the map below each level but the last, jogging a row now and then (held 5+ tiles, never more than a row)
-  const LP=[];for(let b=0;b<LV-1;b++){const base=CY([1,2,4,5][b])-CRG_BH[b]-1,L=[];let v=0,nx=rx+5+ri(6);for(let x=rx;x<rx+rw;x++){if(x>=nx){v=clamp(v+(rn()<.5?-1:1),-1,1);nx=x+5+ri(7)}L.push(base+v)}LP.push(L)}
-  const top=(l,x)=>l===0?ry:LP[l-1][x-rx]+CRG_BH[l-1]+1,bot=(l,x)=>l<LV-1?LP[l][x-rx]:ry+rh-1;
-  // the terraces: each cell's stone from its level's top to its bottom (the middle level's ring cells split by a waterway across), wobbly sides
-  const I={};for(let j=0;j<NR;j++)for(let i=0;i<NC;i++){if(isC(i,j))continue;const S=I[i+','+j]={i,j,l:lvl(j),x0:CX(i)+1+ri(2),x1:CX(i+1)-2-ri(2)};if(j===NR-1){S.x0++;S.x1--}/* the bottom: wider water, the pool the streams gather in */}
-  I.C={C:1,l:2,x0:CX(2)+2,x1:CX(4)-3};const midY=CY(3);/* the waterway across the middle level, between its north and south ring cells */
-  for(const K in I){const S=I[K];for(let x=S.x0-1;x<=S.x1+1;x++){if(x<rx||x>=rx+rw)continue;let y0=top(S.l,x),y1=bot(S.l,x);if(!S.C&&S.l===2){if(S.j===2)y1=midY-2;else y0=midY+1}if(S.j===NR-1)y1=Math.min(y1,ry+rh-7);
-      for(let y=y0;y<=y1;y++){const wb=g=>gVN(y*.35,x*.1+g,S.i*7+(S.j||0)*3)>.62?1:0;if(x<S.x0+wb(1)||x>S.x1-wb(2))continue;if(S.j===NR-1&&y>y1-1&&(x===S.x0||x===S.x1))continue;land(x,y)}}}
-  // the maze: a depth-first spanning tree from the start's cell over the ring cells; the clearing joins at the deepest ring cell beside it
-  const sI=clamp(Math.floor((L1.start[0]-ix0)/cw),0,NC-1),sJ=NR-1,key=(i,j)=>isC(i,j)?'C':i+','+j,dep={},links=[];
-  {const st=[[sI,sJ]];dep[key(sI,sJ)]=0;while(st.length){const[i,j]=st[st.length-1],nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[i+a,j+b]).filter(([a,b])=>a>=0&&b>=0&&a<NC&&b<NR&&!isC(a,b)&&dep[key(a,b)]==null);
-    if(!nb.length){st.pop();continue}const[a,b]=nb[ri(nb.length)];dep[key(a,b)]=dep[key(i,j)]+1;links.push([key(i,j),key(a,b)]);st.push([a,b])}}
-  {let best=null;for(let j=1;j<=4;j++)for(let i=1;i<=4;i++){if(isC(i,j)||![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isC(i+a,j+b)))continue;const d=dep[key(i,j)];if(!best||d>best.d)best={k:key(i,j),d}}links.push([best.k,'C'])}
-  // the links: a causeway over the waterway between two terraces on one level, a break in the cliff between levels
-  const brk=[],cws=[];for(const[a,b]of links){let A=I[a],B=I[b];const ja=A.C?null:A.j,jb=B.C?null:B.j;
-    if(A.l===B.l&&!(ja!=null&&jb!=null&&ja!==jb)&&!(A.C||B.C?(()=>{const R=A.C?B:A;return R.j<2||R.j>3})():false)){/* side by side: a causeway east-west, three rows, its own lip drawn as nothing (level with the stone) */
-      if(A.x0>B.x0)[A,B]=[B,A];const R=A.C?B:A,xm=Math.round((A.x1+B.x0)/2);let y0=top(R.l,xm)+3,y1=bot(R.l,xm)-3;if(!R.C&&R.l===2){if(R.j===2)y1=midY-4;else y0=midY+3}const y=y0+ri(Math.max(1,y1-y0-2));
-      for(let yy=y;yy<=y+2;yy++)for(let x=A.x1-1;x<=B.x0+1;x++)land(x,yy);cws.push([A.x1-2,y-1,B.x0-A.x1+5,5]);continue}
-    if(A.l===B.l){/* the middle level's ring cells, north and south of its waterway: a causeway north-south over it */if((A.j||0)>(B.j||0))[A,B]=[B,A];const lo=Math.max(A.x0,B.x0)+2,hi=Math.min(A.x1,B.x1)-5,x=lo+ri(Math.max(1,hi-lo+1));for(let c=x;c<=x+3;c++)for(let y=midY-3;y<=midY+2;y++)land(c,y);cws.push([x-1,midY-4,6,8]);continue}
-    if(A.l>B.l)[A,B]=[B,A];/* A above (north), B below */let lo=Math.max(A.x0,B.x0)+2,hi=Math.min(A.x1,B.x1)-5;if(A.C||B.C){const C=A.C?A:B;lo=Math.max(lo,C.x0+3);hi=Math.min(hi,C.x1-6)}const x=lo+ri(Math.max(1,hi-lo+1));
-    const bi=A.l,L=LP[bi];const l=L[x-rx];for(let c=x;c<=x+3;c++){L[c-rx]=l;for(let y=top(B.l,c)-CRG_BH[bi]-1;y<=top(B.l,c)+1;y++)land(c,y)}/* level under the break, stone right through it */brk.push({b:bi,x0:x,x1:x+3})}
-  // the pond in the clearing and the little rock island in it, raised (its own face) with Worb's hut on it
-  const C=I.C,pcx=Math.round((C.x0+C.x1)/2),cy0=top(2,pcx),cy1=bot(2,pcx),pcy=Math.round((cy0+cy1)/2)+1,PW=8,py0=pcy-6,py1=pcy+5,hutI={x0:pcx-4,x1:pcx+3,y0:py0+3,yb:py0+6};
-  for(let y=py0;y<=py1;y++)for(let x=pcx-PW;x<=pcx+PW-1;x++){const e=Math.min(x-(pcx-PW),pcx+PW-1-x);if(e<3&&y<py0+1)continue;if(y>=py1-1&&e+(py1-y)<2)continue;wet(x,y)}
+  const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],M=new Uint8Array(N),HT=new Uint8Array(N),NO=new Uint8Array(N)/* kept water: notches, the pond */;
+  const LV=5,ri=n=>Math.floor(rn()*n),inR=(x,y)=>x>=rx&&y>=ry&&x<rx+rw&&y<ry+rh,cr=(x,y)=>G.creep&&G.creep[x+y*W];
+  const land=(x,y,h)=>{if(!inR(x,y)||NO[x+y*W])return;const k=x+y*W;M[k]=1;HT[k]=h||0},wet=(x,y)=>{if(!inR(x,y))return;const k=x+y*W;M[k]=0;HT[k]=0};
+  // the cliffs: a lip line the width of the map below each level but the last, jogging a row now and then (held 5+ tiles, never more than a row)
+  const ch=(rh-4)/6,CYr=j=>Math.round(ry+2+j*ch),LP=[];for(let b=0;b<LV-1;b++){const base=CYr([1,2,4,5][b])-CRG_BH[b]-1,L=[];let v=0,nx=rx+5+ri(6);for(let x=rx;x<rx+rw;x++){if(x>=nx){v=clamp(v+(rn()<.5?-1:1),-1,1);nx=x+5+ri(7)}L.push(base+v)}LP.push(L)}
+  const top=(l,x)=>l===0?ry:LP[l-1][x-rx]+CRG_BH[l-1]+1,bot=(l,x)=>l<LV-1?LP[l][x-rx]:ry+rh-1,X0=rx+3,X1=rx+rw-4;
+  // the breaks: two or three in each cliff, apart, the lip held level under each
+  const brk=[];for(let b=0;b<LV-1;b++){const n=2+(rn()<.5?1:0),xs=[];for(let tr=0;tr<400&&xs.length<n;tr++){const x=X0+4+ri(X1-X0-12);if(xs.some(q=>Math.abs(q-x)<16))continue;xs.push(x)}
+    for(const x of xs){const L=LP[b],l=L[x-rx];for(let c=x-1;c<=x+4;c++)L[c-rx]=l;brk.push({b,x0:x,x1:x+3})}}
+  const nearBrk=(b,x,d)=>brk.some(B=>B.b===b&&x>=B.x0-d&&x<=B.x1+d);
+  // a ridge: two tiles wide, wandering a little, from row y0 to y1 at about column x
+  const ridge=(x,y0,y1)=>{let cx=x;for(let y=y0;y<=y1;y++){if(y%3===0&&rn()<.45)cx=clamp(cx+(rn()<.5?-1:1),x-2,x+2);land(cx,y);land(cx+1,y)}return cx};
+  for(let l=0;l<LV;l++){const mid=x=>(top(l,x)+bot(l,x))>>1;
+    // the rim along its cliff's top: two rows, a third here and there
+    if(l<LV-1)for(let x=rx;x<rx+rw;x++){const b=bot(l,x);if(cr(x,b))continue;land(x,b);land(x,b-1);if(gVN(x*.3,l*7,41)>.55)land(x,b-2)}
+    // ridges: up from every break in the cliff below (they land on this rim) and down from every break above, and a few more (some stop short)
+    const xs=[];for(const B of brk){if(B.b===l-1)xs.push([B.x0+1,'up']);}for(let tr=0;tr<200&&xs.length<6;tr++){const x=X0+2+ri(X1-X0-4);if(xs.some(([q])=>Math.abs(q-x)<10))continue;xs.push([x,'any'])}
+    for(const[x,k]of xs){const t0=top(l,x),b0=l<LV-1?bot(l,x)-1:ry+rh-9;let y0=t0,y1=b0;if(k==='any'){const r=rn();if(r<.25)y1=mid(x)+ri(4);else if(r<.45)y0=mid(x)-ri(4)}if(cr(x,y0))while(y0<y1&&cr(x,y0))y0++;ridge(x,y0,y1)}
+    // strips across between neighbouring ridges, partway down
+    {const s=xs.map(q=>q[0]).sort((a,b)=>a-b);for(let i=0;i+1<s.length;i++){if(rn()<.45)continue;const xm=(s[i]+s[i+1])>>1,y=mid(xm)+ri(5)-2;for(let x=s[i];x<=s[i+1]+1;x++){land(x,y);land(x,y+1)}}}}
+  // the bottom level: a strip along the south pool's shore, the start's ledge on it
+  {const y=Math.round(L1.start[1]);for(let x=X0+2;x<=X1-2;x++){if(gVN(x*.2,5,43)>.72)continue;land(x,y);land(x,y+1)}for(let y2=y-2;y2<=y+2;y2++)for(let x=Math.floor(L1.start[0])-4;x<=L1.start[0]+4;x++)land(x,y2)}
+  // under each break the stone runs on through it, down onto the level below
+  for(const B of brk)for(let c=B.x0;c<=B.x1;c++)for(let y=LP[B.b][c-rx]-1;y<=top(B.b+1,c)+2;y++)land(c,y);
+  // the clearing on the middle level: a broad terrace, its corners rounded, the pond and the hut's island in it
+  const cx0=Math.round(rx+rw*.36),cx1=Math.round(rx+rw*.64),pcx=(cx0+cx1)>>1,cy0=top(2,pcx)+4,cy1=bot(2,pcx)-5;
+  for(let y=cy0;y<=cy1;y++)for(let x=cx0;x<=cx1;x++){const e=Math.min(x-cx0,cx1-x),f=Math.min(y-cy0,cy1-y);if(e+f<3)continue;land(x,y)}
+  const pcy=Math.round((cy0+cy1)/2),PW=7,py0=pcy-5,py1=pcy+5,hutI={x0:pcx-4,x1:pcx+3,y0:py0+3,yb:py0+6};
+  for(let y=py0;y<=py1;y++)for(let x=pcx-PW;x<=pcx+PW-1;x++){const e=Math.min(x-(pcx-PW),pcx+PW-1-x);if(e<3&&y<py0+1)continue;if(y>=py1-1&&e+(py1-y)<2)continue;wet(x,y);NO[x+y*W]=1}
   for(let y=py0;y<pcy;y++)for(let x=pcx-PW;x<=pcx+PW-1;x++){const k=x+(y-1)*W;if(M[k]&&!M[k+W])HT[k]=2}/* the pond's north bank stands two rows over it */
-  for(let y=hutI.y0;y<=hutI.yb;y++)for(let x=hutI.x0;x<=hutI.x1;x++){if(y===hutI.y0&&(x===hutI.x0||x===hutI.x1))continue;land(x,y,2)}
+  for(let y=hutI.y0;y<=hutI.yb;y++)for(let x=hutI.x0;x<=hutI.x1;x++){if(y===hutI.y0&&(x===hutI.x0||x===hutI.x1))continue;NO[x+y*W]=0;land(x,y,2);NO[x+y*W]=2}
   G.isle={x:pcx,y:hutI.y0+1,x0:hutI.x0,x1:hutI.x1,y0:hutI.y0,yb:hutI.yb};
-  // where the stone ends at a cliff's foot and water runs on below, the water's spill: a waterway may not stop dead on a terrace's top
-  for(let b=0;b<LV-1;b++)for(let x=rx;x<rx+rw;x++){const l=LP[b][x-rx];if(!M[x+l*W]){const y0=l+CRG_BH[b]+1;for(let y=y0;y<y0+2;y++)if(!brk.some(B=>B.b===b&&x>=B.x0-1&&x<=B.x1+1))wet(x,y)}}
-  // the runs: each cliff the full width (its breaks open, waterfalls where water meets its lip), then the pond's bank and the island
-  for(let b=0;b<LV-1;b++){const L=LP[b],h=CRG_BH[b],rp=new Uint8Array(rw),wf=new Set();for(const B of brk)if(B.b===b)for(let x=B.x0;x<=B.x1;x++)rp[x-rx]=1;for(let x=rx;x<rx+rw;x++)if(!M[x+L[x-rx]*W])wf.add(x-rx);
-    runs.push({x0:rx,x1:rx+rw-1,L:L.slice(),h,rp,wf:wf.size?wf:null,sd:(rn()*1e9)>>>0,cliff:1});for(let x=rx;x<rx+rw;x++)for(let y=L[x-rx]+1;y<=L[x-rx]+h;y++)M[x+y*W]=M[x+y*W]&&rp[x-rx]?1:0}
+  // each level's stone all one piece (the hut's island apart): any strip left on its own gets a way to the rest, up from it, across the pool, down
+  const lvOf=(x,y)=>{for(let l=0;l<LV;l++)if(y>=top(l,x)&&y<=bot(l,x))return l;return -1};
+  for(let l=0;l<LV;l++){for(let pass=0;pass<12;pass++){const cm=new Int32Array(N).fill(-1),C=[];for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!M[k]||cm[k]>=0||NO[k]===2||lvOf(x,y)!==l)continue;const T=[k];cm[k]=C.length;for(let i=0;i<T.length;i++){const q=T[i],qx=q%W,qy=(q/W)|0;for(const[a,b2]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=q+a+b2*W,nx=qx+a,ny=qy+b2;if(!inR(nx,ny)||!M[n]||cm[n]>=0||NO[n]===2||lvOf(nx,ny)!==l)continue;cm[n]=C.length;T.push(n)}}C.push(T)}
+      if(C.length<2)break;C.sort((a,b)=>b.length-a.length);const A=C[0],B=C[C.length-1];let best=null,bd=1e9;for(let i=0;i<A.length;i+=2)for(let j=0;j<B.length;j+=2){const a=A[i],b=B[j],d=Math.abs(a%W-b%W)+Math.abs(((a/W)|0)-((b/W)|0));if(d<bd){bd=d;best=[a,b]}}
+      const ax=best[0]%W,ay=(best[0]/W)|0,bx=best[1]%W,by=(best[1]/W)|0,ym=Math.max(top(l,ax)+1,Math.min(Math.min(ay,by),bot(l,ax)-4))-(ay===by&&l<LV-1&&ay>=bot(l,ax)-2?3:0);
+      for(let y=Math.min(ay,ym);y<=Math.max(ay,ym);y++){land(ax,y);land(ax+1,y)}for(let x=Math.min(ax,bx);x<=Math.max(ax,bx)+1;x++){land(x,ym);land(x,ym+1)}for(let y=Math.min(by,ym);y<=Math.max(by,ym);y++){land(bx,y);land(bx+1,y)}}}
+  // the notches: each stretch of a rim holding back pool water spills somewhere: a gap one or two tiles wide, through the rim, over the cliff
+  for(let b=0;b<LV-1;b++){let last=-99;for(let tr=0,n=0;tr<300&&n<5+ri(2);tr++){const x=X0+2+ri(X1-X0-6),w=1+(rn()<.5?1:0);if(nearBrk(b,x,5)||Math.abs(x-last)<6)continue;
+      const l=LP[b][x-rx];if(LP[b][x+w-1-rx]!==l)continue;let ok=1;for(let c=x;c<x+w;c++){if(M[c+(l-3)*W]&&M[c+(l-4)*W]){ok=0}/* a ridge comes down here: no pool behind it */}if(!ok)continue;
+      for(let c=x;c<x+w;c++)for(let y=l-2;y<=l;y++){wet(c,y);NO[c+y*W]=1}last=x;n++}}
+  // the runs: each cliff the full width (its breaks open, a stream wherever water reaches its lip), then the pond's bank and the island
+  for(let b=0;b<LV-1;b++){const L=LP[b],h=CRG_BH[b],rp=new Uint8Array(rw),wf=new Set();for(const B of brk)if(B.b===b)for(let x=B.x0;x<=B.x1;x++)rp[x-rx]=1;for(let x=rx;x<rx+rw;x++)if(!M[x+L[x-rx]*W]&&!cr(x,L[x-rx]))wf.add(x-rx);
+    runs.push({x0:rx,x1:rx+rw-1,L:L.slice(),h,rp,wf:wf.size?wf:null,sd:(rn()*1e9)>>>0,cliff:1});for(let x=rx;x<rx+rw;x++)for(let y=L[x-rx]+1;y<=L[x-rx]+h;y++)if(!rp[x-rx])M[x+y*W]=0}
   {const lp=[];for(let x=rx;x<rx+rw;x++){const L2=[];for(let y=ry;y<ry+rh-1;y++){const k=x+y*W;if(M[k]&&HT[k]&&!M[k+W])L2.push({y,h:HT[k]})}lp.push(L2)}
     let open=[];for(let x=rx;x<rx+rw;x++){const nx=[];for(const p of lp[x-rx]){let R=null;for(const O of open)if(O.h===p.h&&Math.abs(O.L[O.L.length-1]-p.y)<=1&&!nx.includes(O)){R=O;break}if(!R){R={x0:x,L:[],rp:[],h:p.h,sd:(rn()*1e9)>>>0};runs.push(R)}R.L.push(p.y);R.rp.push(0);R.x1=x;nx.push(R)}open=nx}}
   for(const R of runs){R.rp=Uint8Array.from(R.rp);const NW=R.L.length;for(let c=0;c<NW;c++){const x=R.x0+c,l=R.L[c];for(let r=1;r<=R.h;r++){const k=x+(l+r)*W;if(k>=N)continue;F[k]=r;FH[k]=R.h;if(R.rp[c])RP[k]=1}}
@@ -79,18 +90,45 @@ function crgIsles(G,rx,ry,rw,rh,rn,mark){
   for(const B of brk)ramps.push({x0:B.x0,x1:B.x1,h:CRG_BH[B.b],kind:1,y:LP[B.b][B.x0-rx],sd:(rn()*1e9)>>>0});
   LDG={E,F,FH,RP,runs,ramps,nd:1};
   // the rest is the toxic water (each level's its own pool, the cliffs between); nothing is placed in it
-  const wi=2+FLOORK.indexOf('water');for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(M[k]||F[k]||(G.creep&&G.creep[k]))continue;flOv[k]=wi;G.grass[k]=0;mark(x,y,1,1,0)}
-  G.toxic=[{x:pcx-6,y:py1-2,w:1}];/* a spot of the toxic water (the studio's subject) */
-  for(const Q of ramps)mark(Q.x0-1,Q.y-3,Q.x1-Q.x0+3,Q.h+8,0);for(const c of cws)mark(c[0],c[1],c[2],c[3],0);mark(hutI.x0-1,hutI.y0-1,hutI.x1-hutI.x0+3,hutI.yb-hutI.y0+3,0);
-  G.cells=I;G.links=links}
-// a waterfall over one column of a cliff (owner, Dec 11: the references, white water sheeting down mossy rock): the toxic water pours over the lip
-// in pale streaks sliding down, a foaming foot where it lands. Eight frames, 16 px wide, the face's height and a little more
-const CRG_FALL={};function crgFall(h){if(CRG_FALL[h])return CRG_FALL[h];const H0=h*16+12,fr=[];for(let f=0;f<8;f++){const c=document.createElement('canvas');c.width=16;c.height=H0;const g=c.getContext('2d');
-    /* strands: each column of the sheet its own shade, pale ones pouring fast (bright dashes sliding down), the dark between; the lip curls over pale; foam at the foot */
-    for(let y=0;y<H0;y++)for(let x=0;x<16;x++){const sv=ghs(x,0,61),sp=sv>.55?2:1,ph=((y-f*4*sp+Math.floor(ghs(x,1,62)*40))%14+14)%14,foot=y>H0-9;
-      let C=sv>.55?(ph<6?'#e6f6c8':'#9ccc6c'):sv>.25?(ph<3?'#9ccc6c':'#5a9640'):(ph<2?'#5a9640':'#24461c');if(y<3)C=y===0?'#24461c':'#e6f6c8';
-      if(foot){const q=(x*5+y*3+f*7)%9;C=q<4?'#f4fce6':q<7?'#b8e094':'#6aa046';if(y>H0-3&&(x*7+f)%4<2)continue}g.fillStyle=C;g.fillRect(x,y,1,1)}fr.push(c)}return CRG_FALL[h]=fr}
-function crgFallDraw(R,ci,l,dx,u){const fr=crgFall(R.h),c=fr[(Math.floor(t*12)+ci*3)%8],x=Math.round(dx)+ci*16*u,y=Math.round(Y(l+1))-2*u;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,16,c.height,x,y,16*u,c.height*u);ctx.restore()}
+  const wi=2+FLOORK.indexOf('water');for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(M[k]||F[k]||cr(x,y))continue;flOv[k]=wi;G.grass[k]=0;mark(x,y,1,1,0)}
+  G.toxic=[{x:pcx-5,y:py1-2,w:1}];/* a spot of the toxic water (the studio's subject) */
+  for(const Q of ramps)mark(Q.x0-1,Q.y-3,Q.x1-Q.x0+3,Q.h+8,0);mark(hutI.x0-1,hutI.y0-1,hutI.x1-hutI.x0+3,hutI.yb-hutI.y0+3,0);
+  /* the strips are narrow: nothing placed on them but the edge's crags and the hut (crgRocks keeps to the clearing and the wider stone) */
+  G.crgM=M}
+// ---- the cliffs' rock (owner, Dec 11: "the craggy walls dont really read as anything"; the references: mossy rounded rock): the face built of
+// rounded lumps of rock crowding together, back ones behind, each lit from above, moss thick on its top, black crevices between; a little lichen
+function crgCliffFill(w,H0,line,fh,tE,put,sd){const hs=(a,b,c)=>{const v=Math.sin(a*12.9898+b*78.233+sd+c*3.7)*43758.5453;return v-Math.floor(v)},LU=[];
+  for(let x=-6,i=0;x<w+6;i++){const r=6+hs(i,1,21)*6;for(let k=0,n=Math.max(2,Math.round(fh/12));k<n;k++){const f=(k+.5)/n;LU.push({x:x+(hs(i,k,22)-.5)*5,f:f+(hs(i,k,23)-.5)*.15,r:r*(.85+hs(i,k,24)*.35),z:f+hs(i,k,25)*.2,i})}x+=r*1.3}
+  LU.sort((a,b)=>a.z-b.z);const ST=[[14,14,20],[40,42,58],[66,68,88],[100,102,124]],MS=[[34,62,26],[60,100,38],[104,146,58]];
+  /* the dark between the lumps first */for(let x=0;x<w;x++){const bt=line[x]+fh;for(let y=Math.max(0,tE[x]);y<bt&&y<H0;y++)put(x,y,ST[0])}
+  for(const L of LU){const R=L.r;for(let x=Math.floor(L.x-R);x<=L.x+R;x++){if(x<0||x>=w)continue;const cy=line[x]+L.f*fh,t0=tE[x],bt=line[x]+fh;
+      for(let y=Math.floor(cy-R*.9);y<=cy+R*.9;y++){if(y<t0||y>=bt||y<0||y>=H0)continue;const nx=(x+.5-L.x)/R,ny=(y+.5-cy)/(R*.9),d=nx*nx+ny*ny;if(d>1)continue;
+        const nz=Math.sqrt(1-d),v=.42-.3*nx-.5*ny+.25*nz+(hs(x,y,26)-.5)*.12;if(d>.82){put(x,y,ST[0]);continue}/* the crevice round it */
+        const moss=ny<-.05+(gVN(x*.2,y*.2,(sd&63)+30)-.5)*.6;if(moss){put(x,y,MS[v>.62?2:v>.36?1:0]);continue}
+        if(gVN(x*.18,y*.22,(sd&63)+33)>.74){put(x,y,CRG_LCH[v>.45?1:0]);continue}put(x,y,ST[v>.6?3:v>.35?2:1])}}}
+}
+// a stream over the cliff where a pool spills through a notch in the rim (owner, Dec 11: "they should be streams that break over rocks before turning
+// into the pools"): two or three thin threads of white water falling from the notch, each striking a mossy rock jutting from the face, bursting into
+// spray and running on off its shoulder, then into a patch of foam on the pool below. Eight frames; one canvas per notch
+const CRG_FALL={};function crgFall(n,h,sd){const key=n+','+h+','+sd;if(CRG_FALL[key])return CRG_FALL[key];const W0=n*16+20,H0=h*16+20,ox=10,oy=4,fh=h*16,rn=gRng(sd),fr=[];
+  // the streams (one per tile of notch, at most two), each 4-5 px wide, striking one or two wet rocks jutting from the face: it bursts into spray on
+  // the rock's top and runs on, a little thinner, off its far shoulder, a thin trickle spilling off the near one
+  const RK=[],SG=[],SP=[];const nT=Math.min(2,n);for(let i=0;i<nT;i++){let w=4+Math.floor(rn()*2),x=Math.round(ox+(i+.5)/nT*n*16-w/2+(rn()-.5)*3),y=oy+1;SG.push([x,oy,oy+2,w,1]);
+    for(let k=0;k<2;k++){const r=4+rn()*2.5,ry=y+6+r+rn()*fh*.3;if(ry+r>oy+fh-3)break;const sd2=rn()<.5?-1:1,rx=x+w/2+sd2*r*.35;RK.push({x:rx,y:ry,r});SG.push([x,y,ry-r*.75,w]);SP.push([x+w/2,ry-r*.75,w]);
+      const w2=Math.max(3,w-1),nx=Math.round(sd2>0?rx-r-w2+1.5:rx+r-1.5);SG.push([Math.round(sd2>0?rx+r-1:rx-r),ry-r*.2,oy+fh+2,1]);x=nx;w=w2;y=ry-r*.2}
+    SG.push([x,y,oy+fh+2,w]);SP.push([x+w/2,oy+fh+3,w+4,1])}
+  const ST=(x,y,f)=>{const sv=ghs(x,0,61),sp=sv>.5?2:1,ph=((y-f*3*sp+Math.floor(ghs(x,1,62)*40))%12+12)%12;return sv>.45?(ph<4?'#80bd5e':'#559942'):(ph<2?'#80bd5e':ph<7?'#559942':'#3a5e83')};/* in the palette's own colours, kept as drawn (nesKeep) */
+  for(let f=0;f<8;f++){const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),P=(x,y,C)=>{g.fillStyle=C;g.fillRect(Math.round(x),Math.round(y),1,1)},fr2=gRng(sd+f*31);
+    // the rocks: round, wet and dark (no moss: the water keeps them bare), a pale wet sheen up top, a black outline under
+    for(const K of RK)for(let y=Math.floor(K.y-K.r-1);y<=K.y+K.r+1;y++)for(let x=Math.floor(K.x-K.r-1);x<=K.x+K.r+1;x++){const nx=(x+.5-K.x)/K.r,ny=(y+.5-K.y)/(K.r*.85),d=nx*nx+ny*ny;if(d>1.3)continue;
+      P(x,y,d>1?'#000000':ny<-.55&&nx<.2?'#186d88':ny<-.1?'#3a5e83':ny<.4?'#183165':'#193441')}/* the cliff's own blues, wet */
+    // the water: strands of pale and mid green, each column its own speed, dark at the edges
+    for(const[x,y0,y1,w,lip]of SG){for(let y=Math.floor(y0);y<y1;y++){const wb=w>2&&ghs(x,y>>2,63)>.7?1:0,xx=x+(ghs(x,y>>3,64)>.75?1:0);if(w>1){P(xx-1,y,'#1c4124');P(xx+w+wb,y,'#1c4124')}for(let k=0;k<w+wb;k++)P(xx+k,y,lip?(y===y0?'#1c4124':'#80bd5e'):w===1?((y+f*2)%4<2?'#80bd5e':'#336b37'):ST(xx+k,y,f))}}
+    // spray where it strikes, foam where it lands: pale flecks thrown up and out, new each frame
+    for(const[x,y,w,ft]of SP)for(let q=0;q<(ft?w*5:w*5);q++){const a=fr2()*Math.PI,rr=fr2()*(ft?w*.9+1:w+2);P(x+Math.cos(a)*rr*(ft?1.3:1),y+(ft?fr2()*4-1:-Math.sin(a)*rr*.7),q%3?'#80bd5e':'#559942')}
+    fr.push(c)}return CRG_FALL[key]={fr,W0,H0,ox,oy}}
+function crgFallDraw(R,ci,l,dx,u){let n=1;while(R.wf.has(ci+n))n++;const A=crgFall(n,R.h,(R.sd+ci*977)%100000),c=A.fr[(Math.floor(t*10)+ci)%8],x=Math.round(dx)+(ci*16-A.ox)*u,y=Math.round(Y(l+1))-(A.oy+2)*u;
+  nesKeep(()=>{ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,A.W0,A.H0,x,y,A.W0*u,A.H0*u);ctx.restore()})/* kept in its own colours: the palette pass turns pale water blue */}
 piece('waterfall',{kind:'terrain',label:'Waterfall (toxic, crags)',studio:['crag_ledge'],drawnBy:'crgFallDraw (src/outdoors/crags.js) over the cliff faces where a waterway meets the lip (run.wf), from ldgDrawRow'});
 // ---- a crag: a cluster of jagged slabs and spires leaning together over its footprint (back ones first, so the front ones overlap them), each
 // split by a ridge into a lit west face and a shadowed east face, banded by the rock's layers (a dark crack, a pale edge under it), notched

@@ -39,6 +39,11 @@
   fighting is the shared core (`threats()` traits, `dodge`, `bombRule`, `engage`); a new creature gets a `threats()` entry, a new map only its goals. Never a separate fighting branch per map.
 - The design bible (tone, systems, bestiary, backlog) is the BUG WIZARD Design Bible doc. Tone rule: no relief/celebration moments.
 - The owner prefers brief replies.
+- **No AI traces (owner):** the game and repo must not show AI involvement. No co-author, session or "Generated with" lines in commits or PRs; no mention of Claude/AI in code, comments, file names, in-game text or commit messages. Write new comments and commit messages plainly, as the developer would (no "(owner)" / "owner, Dec 11" attributions).
+- **Launch checklist (going public):** keep this repo private and publish from a fresh repo with one squashed commit (no history,
+  signed as mystictaxi); leave out `CLAUDE.md`, `.claude/` and any notes or tooling meant only for development; ship `release/index.html`
+  from `python3 tools/release/build.py` (comments stripped; checks nothing says Claude/Anthropic) rather than `index.html`; host the game
+  on our own site or itch.io, not claude.ai links; check the store's AI disclosure rules (Steam asks) before submitting.
 - **New maps:** every new map gets a button at the top of the title screen (`#modes` in `src/page.html`, handler in `src/ui/bestiary-ui.js`) so the owner can try it without typing a URL.
 - **Auto-push rule (standing permission from the owner):** when a task is done and tests out OK (`node --check`, bot run for
   gameplay, screenshots for visuals), commit and push straight to `main` (as well as the session branch) without asking.
