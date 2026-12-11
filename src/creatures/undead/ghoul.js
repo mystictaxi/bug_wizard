@@ -115,7 +115,7 @@ function ghoulHeld(dt){const g=P.gheld;if(!g)return;if(state!=='play'||g.st!=='h
   if((P.ghN||0)>=GH_SHAKE){/* torn free: it stumbles back */const d=Math.hypot(g.x-P.x,g.y-P.y)||1,nx=g.x+(g.x-P.x)/d,ny=g.y+(g.y-P.y)/d;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}g.st='rec';g.k=0;g.cd=2.2;ghoulLetGo(g);sfx('free');return}
   g.bite=(g.bite||0)-dt;if(g.bite<=0){g.bite=1.1;g.bk=t;sfx('squish');P.inv=0;hurtPlayer(1);shake=Math.max(shake,.2)}}
 function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;return}
-  for(const g of ghouls){g.flash-=dt;
+  for(const g of ghouls){g.flash-=dt;if(g.eaten)continue;/* on the head's tongue */
     if(g.studio){ghoulStudio(g,dt);continue}
     const d=Math.hypot(P.x-g.x,P.y-g.y),fi=fidx(g.x,g.y);
     if(g.st==='sunk'){/* a bubble now and then breaks the surface over it: the only sign */if(d<11&&(g.bt-=dt)<=0){g.bt=rnd(2.5,5);ghoulRing(g)}
