@@ -5083,7 +5083,7 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
     // the gun is always held like a rifle, out and ready: at rest it points the way he faces at a low-ready tilt; firing, it follows the aim
     /* the sword in hand (owner, Dec 11): SWP runs 0..1 through a swing, which sweeps the blade across the aim (forehand and backhand by turns); at rest it rides low and ready like the gun */
     /* the sword in hand (owner, Dec 11): a longsword in both hands, held point down in front of him; a swing raises it overhead, then cuts down and across the aim (swingPose) */
-    const SWB=SWD()&&!HERO,SWP=SWB&&P.swordT>0?1-P.swordT/(P.swDur||SW_DUR):-1,SWQ=SWP>=0?swingPose(SWP):null,SFX=[1,.7,0,-.7,-1,-.7,0,.7][D8],SSD=SFX?Math.sign(SFX):F===1?-1:1,SSI=F===2||F===3,SAR=-Math.PI/2+SSD*(SSI?.9:.5)/* at rest (owner, Dec 11): held up in front of him, angled out, never straight up; side on it leans well forward, held out from the chest, so it clears his face */;
+    const SWB=SWD()&&!HERO,SWP=SWB&&P.swordT>0?1-P.swordT/(P.swDur||SW_DUR):-1,SWQ=SWP>=0?swingPose(SWP):null,SFX=[1,.7,0,-.7,-1,-.7,0,.7][D8],SSD=SFX?Math.sign(SFX):F===1?-1:1,SSI=F===2||F===3,SAR=-Math.PI/2+SSD*(SSI?.6:.5)/* at rest (owner, Dec 11): held up in front of him, angled out, never straight up; side on it leans well forward, held out from the chest, so it clears his face */;
     const SWA=!SWB?0:!SWQ?SAR:SWQ.a!=null?SWQ.a:(()=>{let d=((SWQ.aUp-SAR+Math.PI)%6.283+6.283)%6.283-Math.PI;return SAR+d*SWQ.raise})(),SWR=SWQ?SWQ.raise:0;
     const HOLD=SWB?SWA:pose==='carry'?[.3,.75,.45,Math.PI-.75,Math.PI-.3,Math.PI+.75,-.45,-.75][D8]:P.aim;P._hold=SWB?-Math.PI/2:HOLD;/* sword out: his torch rides up on his back */
     const flap=moving?Math.round(Math.sin(P.walkPh*Math.PI)*1):0;
@@ -5101,8 +5101,8 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
     /* the sword: a plain worn shortsword, its blade about as long as he is from waist to shoulder; dull steel with a dark edge, iron guard, leather grip, his glove on it.
        The hand rides round him like the gun's grip; the blade runs out from it along the swing (3/4 view: up and down the screen it foreshortens) */
     const blade=()=>{/* the hands (H, the lower one just under the guard): low in front at rest, overhead when raised, sweeping round him through the cut */
-      const a=SWA,c=Math.cos(a),f=SWQ&&SWQ.a!=null?.6+.4*SWR:.9+.1*SWR/* held point down or raised it stands near upright (little foreshortening); cutting through it swings out level */,sn=Math.sin(a)*f,hx=!SWQ?px+SSD*u*(SSI?6:SFX?2:4):SWQ.a==null?px+SSD*u*(SSI?6:SFX?2:4)*(1-SWR)+Math.cos(SWQ.aUp)*u*2*SWR:px+c*u*4,
-        hy=!SWQ?by-u*9+bob*.5:SWQ.a==null?by-u*(9+7*SWR):by-u*(7+9*SWR)+Math.sin(a)*u*2.5,BL=15,pt=k=>[px+Math.round((hx-px+c*u*k)/u)*u,fy+Math.round((hy-fy+sn*u*k)/u)*u];
+      const a=SWA,c=Math.cos(a),f=SWQ&&SWQ.a!=null?.6+.4*SWR:.9+.1*SWR/* held point down or raised it stands near upright (little foreshortening); cutting through it swings out level */,sn=Math.sin(a)*f,hx=!SWQ?px+SSD*u*(SSI?7:SFX?2:4):SWQ.a==null?px+SSD*u*(SSI?7:SFX?2:4)*(1-SWR)+Math.cos(SWQ.aUp)*u*2*SWR:px+c*u*4,
+        hy=!SWQ?by-u*(SSI?7:9)+bob*.5:SWQ.a==null?by-u*(9+7*SWR):by-u*(7+9*SWR)+Math.sin(a)*u*2.5,BL=15,pt=k=>[px+Math.round((hx-px+c*u*k)/u)*u,fy+Math.round((hy-fy+sn*u*k)/u)*u];
       const nl=Math.hypot(sn,c)||1,nx=-sn/nl,ny=c/nl,gp=q=>[px+Math.round((hx-px+c*u*.5+nx*u*q)/u)*u,fy+Math.round((hy-fy+sn*u*.5+ny*u*q)/u)*u];
       /* pommel, a two-hand leather grip, a crossguard three each side, then the blade: two pixels wide with a fuller's dark line, narrowing to a one-pixel point */
       const pts=[];for(let k=-5;k<=BL;k+=.5)pts.push([k,...pt(k)]);const gd=[-3,-2,-1,0,1,2,3].map(gp),up=Math.abs(sn)>=Math.abs(c)*.6,ox=up?u:0,oy=up?0:u,OL='#101116',wide=k=>k>=1&&k<BL-1.5;
