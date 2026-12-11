@@ -10,7 +10,7 @@ This is the format the level editor will read and write (`levelIn` in `src/level
 | `level1-approach.json` | outside the castle up to the great doors (played once) | `L1AP` |
 | `level1-courtyard.json` | the courtyard test: one walled garden | `L1CY` |
 | `forest.json` | the forest test: old trees under the moon, ringed by a treeline (`#forest`) | `L1FO` |
-| `bog.json` | the peat bog test: the forest's rules round a big, deep bog lake, with the bog's own art (`#bog`) | `L1BG` |
+| `crags.json` | the crags test: the forest's rules on rocky terraces that wind down to a deep pond, with their own art (`#crags`) | `L1CG` |
 | `crypt.json` | the flooded crypt test: a maze of narrow flooded passages, new for each seed (`#crypt`; `cryptLayout` carves its area and writes the regions back) | `L1CR` |
 | `level1-swarm.json` | the swarm test room | `L1SW` |
 | `pub.json` | the pub, the opening scene (`#pub`) | `L1PUB` |
