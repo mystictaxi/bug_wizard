@@ -28,7 +28,7 @@ function tone(f,dur,type,vol,f2,delay=0){const t0=AC.currentTime+delay,o=AC.crea
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g);g.connect(master);wetSend(g);o.start(t0);o.stop(t0+dur+.05)}
 /* gvox: a throat, not a synth (owner, Dec 11: the ghoul sounds were weird). A buzzy glottal source (sawtooth, slow wobble and a shaky vibrato)
    plus breath, both through two vowel formants that slide from F to F2 (e.g. an "oh" closing to "uh"), so it reads as a voice. */
-function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){const t0=AC.currentTime+d,o=AC.createOscillator(),lf=AC.createOscillator(),lg=AC.createGain(),sh=AC.createOscillator(),sg=AC.createGain(),src=AC.createBufferSource(),bg=AC.createGain(),mix=AC.createGain(),out=AC.createGain(),lp=AC.createBiquadFilter();
+function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a little quieter */const t0=AC.currentTime+d,o=AC.createOscillator(),lf=AC.createOscillator(),lg=AC.createGain(),sh=AC.createOscillator(),sg=AC.createGain(),src=AC.createBufferSource(),bg=AC.createGain(),mix=AC.createGain(),out=AC.createGain(),lp=AC.createBiquadFilter();
   o.type='sawtooth';o.frequency.setValueAtTime(f0,t0);o.frequency.linearRampToValueAtTime(f0*1.06,t0+dur*.25);o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
   lf.frequency.value=rnd(4.5,6.5);lg.gain.value=f0*.035;lf.connect(lg);lg.connect(o.frequency);sh.type='square';sh.frequency.value=rnd(17,23);sg.gain.value=f0*.05;sh.connect(sg);sg.connect(o.frequency);
   src.buffer=noiseBuf;bg.gain.value=breath;src.connect(bg);o.connect(mix);bg.connect(mix);lp.type='lowpass';lp.frequency.value=2200;
