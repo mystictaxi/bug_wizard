@@ -135,7 +135,7 @@ creatures/bugs/water_strider.js
 world/ledges.js
 outdoors/props/fallen_log.js
 outdoors/props/forest_tree.js
-outdoors/bog.js
+outdoors/crags.js
 outdoors/deer.js
 render/walls.js
 creatures/bug-sprites.js

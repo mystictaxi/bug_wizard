@@ -5,17 +5,17 @@ function nesBig(i){/* nes: no big-leafed plants (burdock, butterbur) */return(ne
 // NES grass (owner, Dec 7): black unless a flame lights it; lit, each blade goes from shadow at its foot through purple to teal at its tip,
 // the higher up and the nearer the flame, the lighter. Light per tile from the shared model (gTone's flame warmth: every flame, line of sight),
 // stepped into 6 levels, each a baked sprite: no soft tint over it.
-const NGR=['#000000','#141e40','#1a3a1e','#2a6030','#3e8a40'];const NGR_BOG=['#000000','#1e1410','#4e3424','#8b5832','#bc763c'];/* the bog's sedge and reeds: dead straw in the nests' umber, black at the root (owner, Dec 11: brown peat ground) *//* black at the root, dark blue, then dark green to the tips (owner, Dec 9) */
+const NGR=['#000000','#141e40','#1a3a1e','#2a6030','#3e8a40'];/* black at the root, dark blue, then dark green to the tips (owner, Dec 9) */
 function nesTuftDraw(g,T,bi,L){const GW=48,GH=30,a=(bi-4)/4*.6;
   const st=(f)=>L<=0?0:Math.max(0,Math.min(4,Math.round(L*.6+f*2.4-1.6)));/* unlit: all black */
   for(const B of T.bl){let x=GW/2+B.x+.5,y=GH-1-B.y0;const n=Math.round(B.h);for(let q=0;q<n;q++){const f=q/n;if(f>.7&&((q+B.r0)%3===0))continue;const ang=B.l+a*f*f;g.fillStyle=NGR[st(Math.min(1,f+B.y0*.04))];g.fillRect(Math.floor(x),Math.round(y),1,1);x+=Math.sin(ang);y-=Math.cos(ang)*.9}}
   for(const[px,py]of T.ft){g.fillStyle=NGR[st(0)];g.fillRect(px,py,1,1)}}
 function nesLv(x,y,k){return Math.max(0,Math.min(5,Math.round(Math.min(1,nesLit(x,y,k)*1.25)*5)))}
 /* nes: any plant sprite (the old grass, the weeds) in the grass's own ramp: black at its foot, lighter up the blades and with the flame's light; the art's own light and dark nudge it so a leaf keeps its veins */
-function nesBake(c,L,alt){const C=c._nb||(c._nb=[]),ci=L+(alt?8:0);if(C[ci])return C[ci];/* alt: the bog's straw sedge (NGR_BOG); the rest keep the green */const w=c.width,h=c.height;let D=c._nd;if(!D){D=c._nd=c.getContext('2d').getImageData(0,0,w,h).data;let t0=h,b0=0;for(let q=0;q<w*h;q++)if(D[q*4+3]>100){const y=(q/w)|0;if(y<t0)t0=y;if(y>b0)b0=y}c._nt=t0;c._nbm=b0}
-  const t0=c._nt,b0=c._nbm,o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d'),im=g.createImageData(w,h),O=im.data,R=(alt?NGR_BOG:NGR).map(x=>[parseInt(x.substr(1,2),16),parseInt(x.substr(3,2),16),parseInt(x.substr(5,2),16)]);
-  for(let q=0;q<w*h;q++){const p=q*4;if(D[p+3]<100)continue;const y=(q/w)|0,f=(b0-y)/Math.max(1,b0-t0),lm=Math.max(D[p],D[p+1],D[p+2])/255,st=L<=0?0:Math.max(0,Math.min(4,Math.round(L*.6+f*2.4-2.1+(lm>.75?1:0)))),c2=R[st];O[p]=c2[0];O[p+1]=c2[1];O[p+2]=c2[2];O[p+3]=255}/* a shade darker overall (owner, Dec 9) */
-  gOutline(D,O,w,h);g.putImageData(im,0,0);C[ci]=o;return o}
+function nesBake(c,L){const C=c._nb||(c._nb=[]);if(C[L])return C[L];const w=c.width,h=c.height;let D=c._nd;if(!D){D=c._nd=c.getContext('2d').getImageData(0,0,w,h).data;let t0=h,b0=0;for(let q=0;q<w*h;q++)if(D[q*4+3]>100){const y=(q/w)|0;if(y<t0)t0=y;if(y>b0)b0=y}c._nt=t0;c._nbm=b0}
+  const t0=c._nt,b0=c._nbm,o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d'),im=g.createImageData(w,h),O=im.data,R=NGR.map(x=>[parseInt(x.substr(1,2),16),parseInt(x.substr(3,2),16),parseInt(x.substr(5,2),16)]);
+  for(let q=0;q<w*h;q++){const p=q*4;if(D[p+3]<100)continue;const y=(q/w)|0,f=(b0-y)/Math.max(1,b0-t0),lm=Math.max(D[p],D[p+1],D[p+2])/255,st=L<=0?0:Math.max(0,Math.min(4,Math.round(L*.6+f*2.4-2.1+(lm>.75?1:0)))),c2=R[st];if(D[p+3]>250&&D[p+3]<255){/* a flower (alpha 254, the crags' thrift and bane): its own colour, black out of the light, dimmer in a weak one */const k=[0,.4,.6,.8,1][Math.max(0,Math.min(4,Math.round(L*.8)))];O[p]=D[p]*k;O[p+1]=D[p+1]*k;O[p+2]=D[p+2]*k;O[p+3]=255;continue}O[p]=c2[0];O[p+1]=c2[1];O[p+2]=c2[2];O[p+3]=255}/* a shade darker overall (owner, Dec 9) */
+  gOutline(D,O,w,h);g.putImageData(im,0,0);C[L]=o;return o}
 // a black line over the top and sides of every blade: tufts part from each other and from whatever stands in them (owner, Dec 9)
 function gOutline(D,O,w,h){for(let q=0;q<w*h;q++){if(D[q*4+3]>=100)continue;const x=q%w,y=(q/w)|0;if((y<h-1&&D[(q+w)*4+3]>=100)||(x>0&&D[(q-1)*4+3]>=100)||(x<w-1&&D[(q+1)*4+3]>=100)){const p=q*4;O[p]=O[p+1]=O[p+2]=0;O[p+3]=255}}}
 function nesGrassSpr(){GRS=[];for(let v=0;v<14;v++){const rn=gRng(v*2654435761+977),n=13+Math.floor(rn()*4),bl=[];
@@ -41,7 +41,7 @@ function gTarget(x0,x1,ytop,yb,prop,dr){/* dr: the sprite's real x span when it 
   /* whatever overlaps a stone, bush, statue or tree already lifted onto the see-through layer, on its row or in front, goes up with it, or the stone would cover it (grass popping at a stone's foot) */
   if(!up&&draw.gLay&&draw.gLay.length){const ax=X(x0),bx=X(x1),ay=Y(ytop),by=Y(yb);for(const g of draw.gLay)if(g[5]&&g[4]<=r&&ax<g[0]+g[2]&&bx>g[0]&&ay<g[1]+g[3]&&by>g[1]){up=1;break}}
   /* and grass behind a stone that stays down stays down with it, or it would pop out over the stone as you pass */
-  if(up&&front&&!solidP&&gard&&gard.rocks){for(const R of gard.rocks){const wy=R.y+R.d;if(r>=wy-1||x0>=R.x+R.w||x1<=R.x)continue;const th=wy-(R.hag?gHagArt:gRockArt)(R).H0/16;if(ytop>=wy||yb<=th)continue;if(!(wy>P.y&&R.x+R.w>P.x-.75&&R.x<P.x+.75&&th<P.y+.1&&wy>P.y-1.8)){up=0;break}}}
+  if(up&&front&&!solidP&&gard&&gard.rocks){for(const R of gard.rocks){const wy=R.y+R.d;if(r>=wy-1||x0>=R.x+R.w||x1<=R.x)continue;const th=wy-(R.crag||R.stump?gCragArt:gRockArt)(R).H0/16;if(ytop>=wy||yb<=th)continue;if(!(wy>P.y&&R.x+R.w>P.x-.75&&R.x<P.x+.75&&th<P.y+.1&&wy>P.y-1.8)){up=0;break}}}
   ctx=up?wallLay:wallMain;draw.pmOn=front&&!!prop;if(up){(draw.gLay||(draw.gLay=[])).push(dr?[X(dr[0]),Y(ytop)-TS*.1,(dr[1]-dr[0])*TS,(yb-ytop+.3)*TS,r,0]:[X(x0),Y(ytop),(x1-x0)*TS,(yb-ytop)*TS,r,solidP?1:0]);/* registered so a column in front is drawn over it again */if(front&&prop){const hx0=prop.length?prop[0]:x0,hx1=prop.length?prop[1]:x1;(draw.pLay||(draw.pLay=[])).push([X(hx0),Y(ytop),(hx1-hx0)*TS,(yb-ytop)*TS])}}}
 /* the box of a sprite's opaque pixels, edges on 4-art-px steps (so a rim's dither, fixed to the piece, doesn't move); once per canvas: only for art that never changes */
 function gBB(c){if(c._bb!==undefined)return c._bb;const W0=c.width,H0=c.height,d=c.getContext('2d').getImageData(0,0,W0,H0).data;let x0=W0,y0=H0,x1=-1,y1=-1;
