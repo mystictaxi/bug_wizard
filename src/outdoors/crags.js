@@ -217,7 +217,7 @@ piece('worb_hut',{kind:'prop',label:"Worb's hut",studio:['worb_hut'],art:gHutArt
 // a hit a moment after you step in, then one every CRG_TOX seconds you stay in, a sickly green fizz round your feet
 const CRG_TOX=1.1;
 function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=.35;return}
-  if(a!=null&&a!==k&&!G.wet[a]&&!(P.hop>0)){P.hop=.26;sfx('whoosh');for(let i=0;i<12;i++)parts.push({x:P.x+rnd(-.4,.4),y:P.y+.2,vx:rnd(-1.8,1.8),vy:rnd(-2.2,-.6),life:rnd(.35,.7),c:Math.random()<.5?'#c8b030':'#4e7a1e',s:rnd(.06,.12)})}/* off the bank: a short hop down into the water, a splash of scum */
+  if(a!=null&&a!==k&&!G.wet[a]&&!(P.hop>0)){P.hop=.26;sfx('whoosh');for(let i=0;i<12;i++)parts.push({x:P.x+rnd(-.4,.4),y:P.y+.2,vx:rnd(-1.8,1.8),vy:rnd(-2.2,-.6),life:rnd(.35,.7),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.06,.12)})}/* off the bank: a short hop down into the water, a splash */
   if(Math.random()<dt*14)parts.push({x:P.x+rnd(-.4,.4),y:P.y+rnd(-.05,.3),vx:rnd(-.2,.2),vy:rnd(-.9,-.4),life:rnd(.3,.6),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.05,.1)});
   P.toxT=(P.toxT??.35)-dt;if(P.toxT<=0){P.toxT=CRG_TOX;hurtPlayer(1)}}
 piece('toxic_water',{kind:'terrain',label:'Toxic water (hurts)',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
