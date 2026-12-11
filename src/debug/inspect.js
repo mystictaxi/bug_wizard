@@ -105,6 +105,6 @@ addEventListener('keydown',e=>{if(state!=='play'||STUDIO||(e.target&&e.target.cl
   else if(INSPECT&&k==='escape'){setInspect(0);e.stopImmediatePropagation();e.preventDefault()}},true);
 // while inspecting, the mouse belongs to the tool: the game never sees it (cards keep their links)
 for(const ev of['pointerdown','pointermove','pointerup','click','contextmenu'])addEventListener(ev,e=>{if(!INSPECT)return;if(e.target&&e.target.closest&&e.target.closest('#insp .ic'))return;
-  const cr=cv.getBoundingClientRect(),x=e.clientX-cr.left,y=e.clientY-cr.top;
+  const cr=cv.getBoundingClientRect(),[x,y]=zoomPt(e.clientX-cr.left,e.clientY-cr.top);
   if(ev==='pointermove')INSPM={x,y};else if(ev==='pointerdown'&&e.button===0){INSPM={x,y};INSPIN=inspPick(x,y)}
   e.stopImmediatePropagation();if(ev!=='pointermove')e.preventDefault()},true);
