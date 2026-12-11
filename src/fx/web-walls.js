@@ -21,16 +21,16 @@ function snareTick(dt,il,firing){// call after he moves: catch, hold, free
 
 // a web wall's strands: an orb hung upright across the gap, in the plane of the span (s along it, z up from the floor), so it reads as a
 // web in the 3/4 view rather than a line on the floor. Tied at uneven heights to the stone at each end and to the floor in a place or two;
-// the top thread sags between the walls, so no two hang alike and none is a box. A span running north-south is seen edge-on, skewed a little.
+// open at the top (no thread across it), so none reads as a box. A span running north-south is seen edge-on, skewed a little.
 function webSpan(w,push){const t=w.t,n=t.length,R=(q)=>((webHash(t[0],q+91)>>>3)&1023)/1023,hz=t.every(k=>((k/W)|0)===((t[0]/W)|0)),x0=t[0]%W,y0=(t[0]/W)|0,sd=R(0)<.5?-1:1;
   const M=(s,z)=>hz?[x0+s,y0+.55-z]:[x0+.5+z*.65*sd,y0+s-z*.5],key=s=>t[Math.max(0,Math.min(n-1,Math.floor(s)))],hub=t[Math.floor(n/2)],L=n,Hm=2.2+R(1)*.9;
   const A=[];for(const end of[0,L]){const m=3+Math.floor(R(end+2)*2);for(let q=0;q<m;q++)A.push([end,.15+(q+.2+R(end*7+q+3)*.6)/m*Hm])}
   const nf=1+Math.floor(R(4)*2);for(let q=0;q<nf;q++)A.push([L*(.2+(q+R(q+5))/nf*.6),0]);
   const hs=L/2+(R(6)-.5)*L*.3,hzz=Hm*(.38+R(7)*.18),ang=a=>Math.atan2(a[1]-hzz,a[0]-hs);A.sort((a,b)=>ang(a)-ang(b));
-  const sp=A.map(a=>({a:ang(a),L:Math.hypot(a[0]-hs,a[1]-hzz),p:a})),ns=sp.length,P=(s,z)=>M(s,z);
+  const sp=A.map(a=>({a:ang(a),L:Math.hypot(a[0]-hs,a[1]-hzz),p:a})),ns=sp.length,P=(s,z)=>M(s,z);for(let q=0;q<sp.length;q++){const o=sp[q],o2=sp[(q+1)%sp.length];o.top=o.p[1]>0&&o2.p[1]>0&&o.p[0]!==o2.p[0]}/* the sector over the hub, wall to wall */
   for(let q=0;q<ns;q++){const o=sp[q],[ax,ay]=P(hs,hzz),[bx,by]=P(o.p[0],o.p[1]);push(hub,{lz:(hzz+o.p[1])/2*(hz?1:.5),ax,ay,bx,by,sg:.01,ka:key(hs),kb:key(o.p[0]),km:key((hs+o.p[0])/2),hub,th:.05,ph:R(q+10)*6.283});
-    const o2=sp[(q+1)%ns],[cx,cy]=P(o2.p[0],o2.p[1]),top=o.p[1]>0&&o2.p[1]>0&&o.p[0]!==o2.p[0];/* the thread across the top, wall to wall */
-    push(hub,{lz:(o.p[1]+o2.p[1])/2*(hz?1:.5),ax:bx,ay:by,bx:cx,by:cy,sg:top?.2+R(q+20)*.25:.02+R(q+20)*.05,ka:key(o.p[0]),kb:key(o2.p[0]),hub,th:.08,ph:R(q+30)*6.283})}
-  const rs=.3+R(8)*.1;for(let r=0;r<10;r++)for(let q=0;q<ns;q++){const o=sp[q],o2=sp[(q+1)%ns],r1=.2+(r+q/ns)*rs,r2=.2+(r+(q+1)/ns)*rs;if(r1>o.L*.84||r2>o2.L*.84)continue;
+    const o2=sp[(q+1)%ns],[cx,cy]=P(o2.p[0],o2.p[1]);if(o.top)continue;/* no thread across the top: it hangs open between the walls */
+    push(hub,{lz:(o.p[1]+o2.p[1])/2*(hz?1:.5),ax:bx,ay:by,bx:cx,by:cy,sg:.02+R(q+20)*.05,ka:key(o.p[0]),kb:key(o2.p[0]),hub,th:.08,ph:R(q+30)*6.283})}
+  const rs=.3+R(8)*.1;for(let r=0;r<10;r++)for(let q=0;q<ns;q++){const o=sp[q],o2=sp[(q+1)%ns],r1=.2+(r+q/ns)*rs,r2=.2+(r+(q+1)/ns)*rs;if(o.top||r1>o.L*.84||r2>o2.L*.84)continue;
     const s1=hs+Math.cos(o.a)*r1,z1=hzz+Math.sin(o.a)*r1,s2=hs+Math.cos(o2.a)*r2,z2=hzz+Math.sin(o2.a)*r2,[ax,ay]=P(s1,z1),[bx,by]=P(s2,z2);
     push(hub,{lz:(z1+z2)/2*(hz?1:.5),ax,ay,bx,by,sg:.02,ka:key(s1),kb:key(s2),hub,th:.05+r*.012,ph:R(r+q+40)*6.283,ring:1})}}
