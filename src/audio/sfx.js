@@ -26,6 +26,15 @@ function skitter(vol,pan){if(!AC||muted)return;const now=AC.currentTime;if(now-(
   const s=AC.createBufferSource();s.buffer=skitter.B[Math.floor(Math.random()*8)];const g=AC.createGain();g.gain.value=vol;s.connect(g);let out=g;if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(pan+rnd(-.15,.15),-1,1);g.connect(pn);out=pn}out.connect(master);s.start(now);s.stop(now+.16)}
 function tone(f,dur,type,vol,f2,delay=0){const t0=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g);g.connect(master);wetSend(g);o.start(t0);o.stop(t0+dur+.05)}
+/* gvox: a throat, not a synth (owner, Dec 11: the ghoul sounds were weird). A buzzy glottal source (sawtooth, slow wobble and a shaky vibrato)
+   plus breath, both through two vowel formants that slide from F to F2 (e.g. an "oh" closing to "uh"), so it reads as a voice. */
+function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){const t0=AC.currentTime+d,o=AC.createOscillator(),lf=AC.createOscillator(),lg=AC.createGain(),sh=AC.createOscillator(),sg=AC.createGain(),src=AC.createBufferSource(),bg=AC.createGain(),mix=AC.createGain(),out=AC.createGain(),lp=AC.createBiquadFilter();
+  o.type='sawtooth';o.frequency.setValueAtTime(f0,t0);o.frequency.linearRampToValueAtTime(f0*1.06,t0+dur*.25);o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+  lf.frequency.value=rnd(4.5,6.5);lg.gain.value=f0*.035;lf.connect(lg);lg.connect(o.frequency);sh.type='square';sh.frequency.value=rnd(17,23);sg.gain.value=f0*.05;sh.connect(sg);sg.connect(o.frequency);
+  src.buffer=noiseBuf;bg.gain.value=breath;src.connect(bg);o.connect(mix);bg.connect(mix);lp.type='lowpass';lp.frequency.value=2200;
+  for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
+  lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
+  for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
 const GAP={tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
 function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
   try{switch(name){
@@ -52,10 +61,10 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
     case'rumble':noise(2.4,220,'lowpass',.7,.7,50);tone(42,2.2,'sine',.55,26);tone(63,1.6,'sawtooth',.08,40,.3);break;
     case'charge':tone(110,.55,'sawtooth',.14,340);break;
     case'bchirp':{/* the rhino beetle about to charge: a dry insect chirp, two quick trains of rasping clicks (owner, Dec 9: it was a synth rise) */for(let b=0;b<2;b++)for(let i=0;i<6;i++){const d=b*.19+i*.024+rnd(0,.004);noise(.018,rnd(2300,2900),'bandpass',.1,7,1700,d);tone(rnd(1700,2000),.012,'square',.018,1300,d)}break}
-    case'grise':noise(1.4,700,'lowpass',.5,.8,140);noise(.5,1800,'bandpass',.18,2,500,.1);tone(58,1.2,'sine',.3,40);break;/* a ghoul heaving up out of the water */
-    case'groan':{const f=rnd(70,92);tone(f,1.3,'sawtooth',.07,f*.7);tone(f*1.5,1.1,'square',.025,f*.9,.08);noise(1.2,420,'bandpass',.12,3,240);break}/* a wet, low moan */
-    case'gswipe':noise(.22,900,'bandpass',.3,1.4,2600);noise(.12,400,'lowpass',.2,4,120,.08);break;
-    case'gdie':noise(1.3,500,'lowpass',.5,.9,90);tone(80,1.2,'sawtooth',.1,36);noise(.4,1400,'bandpass',.15,2,300,.2);break;/* sinking back, the water closing over it */
+    case'grise':{/* clawing up out of the ground: wet earth, then a long rattling inhale-moan */noise(1.2,600,'lowpass',.35,.8,160);gvox(60,52,1.6,.5,[380,700],[560,1000],.7,.35);break}
+    case'groan':{/* a dead throat moaning: low, breathy, "ohh" closing to "uhh", pitch sagging at the end */const f=rnd(78,98);gvox(f,f*.78,rnd(1.2,1.7),.45,[420,780],[600,1050],.55);noise(.5,300,'lowpass',.08,1,120,.6);break}
+    case'gswipe':{/* the lunge: a short snarl with a rasping hiss and the swish of the arm */gvox(130,90,.35,.5,[650,1150],[500,900],.9);noise(.22,900,'bandpass',.22,1.4,2600,.08);break}
+    case'gdie':{/* collapse: a gurgling death rattle falling away, then the body slumping */gvox(85,40,1.4,.5,[520,900],[300,600],.8);for(let i=0;i<5;i++)noise(.06,rnd(300,600),'bandpass',.12,6,200,.2+i*.12);noise(.5,260,'lowpass',.4,.8,70,.9);break}
     case'thud':tone(70,.25,'sine',.5,38);noise(.2,420,'lowpass',.35);break;
     case'drum':tone(62,.32,'sine',.55,34);noise(.12,260,'lowpass',.4);break;
     case'drum2':tone(58,.2,'sine',.32,36);noise(.08,220,'lowpass',.22);break;
