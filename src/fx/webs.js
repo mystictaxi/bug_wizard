@@ -53,7 +53,7 @@ function drawWebs(i0,i1,j0,j1){if(!webT)return;if(t-WEB.chk>.3||t<WEB.chk){WEB.c
   const wcx=Math.round(camX*TS/u),wcy=Math.round(camY*TS/u);const plot=(x,y,r,g,b,a)=>{x|=0;y|=0;if(x<0||y<0||x>=bw||y>=bh)return;const i=x+y*bw,A=NESA?(a>.07||a*2.4*16>BAY[((x+wcx)&3)+((y+wcy)&3)*4]+.5?255:0)/* nes: a strand is solid (only the faintest thin out in a world-fixed dither), never a faint wash the palette would swallow */:Math.min(255,a*255)|0;if(!A)return;if(A>(buf[i]>>>24))buf[i]=(A<<24|b<<16|g<<8|r)>>>0};
   const line=(x0,y0,x1,y1,r,g,b,a)=>{x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy,n=0;
     for(;n<200;n++){plot(x0,y0,r,g,b,a);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}};
-  const shakers=[];for(const f of foes)if(f.kind==='spider'&&!f.dead&&webOn(f.x,f.y))shakers.push([f.x,f.y,2.6,1.3]);if(P.webbed>0)shakers.push([P.x,P.y,2.2,1.6*Math.min(1,P.webbed)]);
+  const shakers=[];for(const f of foes)if(f.kind==='spider'&&!f.dead&&webOn(f.x,f.y))shakers.push([f.x,f.y,2.6,1.3]);if(P.webbed>0||P.snare)shakers.push([P.x,P.y,2.2,P.snare?(Math.hypot(P.inx||0,P.iny||0)>.3?1.6:.6):1.6*Math.min(1,P.webbed)]);
   const lights=[[LX,LY,3.6,1,1]];for(const l of lastLs){if(l[3]>.25&&Math.abs(l[0]-LX)+Math.abs(l[1]-LY)>.8&&l[0]>i0-4&&l[0]<i1+4&&l[1]>j0-4&&l[1]<j1+4)lights.push([l[0],l[1],Math.min(4,l[2]*.6),l[3],l[4]&&l[4][0]==='2'?2:0]);if(lights.length>8)break}
   const prog=k=>webB[k]>0?1-webB[k]/.6:0,seen=new Set();
   for(let j=j0-3;j<=j1+3;j++)for(let i=i0-3;i<=i1+3;i++){if(i<0||j<0||i>=W||j>=H)continue;const L=str[i+j*W];if(!L)continue;

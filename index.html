@@ -977,7 +977,7 @@ function withFrontFurn(fn){const pj=Math.floor(P.y),pi=Math.floor(P.x),ks=[];if(
   ctx=a;try{fn()}finally{ctx=b}try{for(const k of ks)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k)}finally{ctx=sv}
   a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='destination-out';a.drawImage(B,0,0);a.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(A,0,0);ctx.restore()}
 function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delete(k)}
-  const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
+  const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.snare||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
   const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
 // A level file (levels/*.json, format in levels/README.md) as the builder reads it.
@@ -3343,11 +3343,12 @@ function candleTick(dt){// candle burns down; fireplaces relight it; the flame l
 const chopHits=new Map();
 function chopTick(){// candlelit: the sword hacks through closet doors and webs, 3 hits each
   if(P.swordCd>0||introT>0)return;
-  for(const m of mites)if(!m.dead&&!(m.climb>0)&&Math.hypot(m.x-P.x,m.y-P.y)<1.7)return;for(const b of beetles)if(Math.hypot(b.x-P.x,b.y-P.y)<1.9)return;for(const f of foes)if(Math.hypot(f.x-P.x,f.y-P.y)<1.9)return;
+  if(!P.snare){/* caught in a web: cutting free comes first (a bug in reach still gets the swing, above) */for(const m of mites)if(!m.dead&&!(m.climb>0)&&Math.hypot(m.x-P.x,m.y-P.y)<1.7)return;for(const b of beetles)if(Math.hypot(b.x-P.x,b.y-P.y)<1.9)return;for(const f of foes)if(Math.hypot(f.x-P.x,f.y-P.y)<1.9)return}
   let tg=null,bd=1.45;const x0=Math.floor(P.x),y0=Math.floor(P.y);
-  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=x0+a,y=y0+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W,d=Math.hypot(x+.5-P.x,y+.5-P.y);
+  if(P.snare){let hd=9;for(const k of webHeld(P.x,P.y)){const x=k%W+.5,y=((k/W)|0)+.5,d=Math.hypot(x-P.x,y-P.y);if(d<hd){hd=d;tg={k,web:1,x,y}}}}
+  if(!tg)  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=x0+a,y=y0+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W,d=Math.hypot(x+.5-P.x,y+.5-P.y);
     if(solid[k]===8&&d<bd+.2&&P.y>y){bd=d;tg={k:solid[k-1]===8?k-1:k,door:1,x:x+.5,y:y+.5}}
-    else if(webT&&webT[k]>.3&&!(webB[k]>0)&&(d<bd||(P.webbed>0&&d<1.1))){bd=d;tg={k,web:1,x:x+.5,y:y+.5}}}
+    else if(webT&&webT[k]>WEB_STICK&&!(webB[k]>0)&&(d<bd||(P.webbed>0&&d<1.1))){bd=d;tg={k,web:1,x:x+.5,y:y+.5}}}
   if(!tg&&P.webbed>0)tg={k:-1,web:1,x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5};
   if(!tg)return;
   P.swordCd=.3;P.swordT=.24;P.swDur=.24;P.swMode=.75;jets.length=0;FJ.on=0;P.swSweep=0;P.swA=Math.atan2(tg.y-P.y,tg.x-P.x);P.aim=P.swA;P.swId++;sfx('slash');
@@ -4323,7 +4324,7 @@ function deathTick(dt){cocoonTick(dt);if(deathT<=0)return;deathT-=dt;const el=DI
     if(BF&&BF.n&&BF.n.state!=='dead'&&(BF.state!=='quiet'||BF.sealed))bossReset();
     if(sw)swarmLoss(sw);
     const c=CART;let x=SCX,y=SCY;if(!SUPOFF&&!isSolid(Math.floor(SX+2.5),Math.floor(SY+1.5))){x=SX+2.5;y=SY+1.5}/* camp mode: you wake by your bedroll */const cw=!BOSSM&&!SWR&&cocoonSpot(P.x,P.y);if(cw){x=cw[0];y=cw[1]}else if(c&&c.state==='ok'){const[dx,dy]=cartHv(c.d??c.f*2);x=c.x-dx*CART_DH*1.4;y=c.y-dy*CART_DH*1.4;if(isSolid(Math.floor(x),Math.floor(y))){const s=cartSpot(c.x,c.y+1.2,1);x=s[0];y=s[1]}}
-    P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.armor=P.amax;P.fuel=100;P.inv=3;if(cw){P.cocoon={t:0,burn:0,ph:Math.random()*6};P.inv=99;P.d8=2}P.webbed=0;P.glue=0;P.glueT=0;P.stagger=0;P.grabbed=null;P.fly=null;P.slide=0;P.heat=0;P.shield=0;
+    P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.armor=P.amax;P.fuel=100;P.inv=3;if(cw){P.cocoon={t:0,burn:0,ph:Math.random()*6};P.inv=99;P.d8=2}P.webbed=0;P.snare=0;P.glue=0;P.glueT=0;P.stagger=0;P.grabbed=null;P.fly=null;P.slide=0;P.heat=0;P.shield=0;
     for(const m of mites)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<5&&!m.thief)m.dead=true;fieldDirty=true;updBtns()}
   if(deathT<=0){deathT=0;const f=document.getElementById('cartFade');if(f)f.style.opacity='0';P.sayDie=0;}}
 // a swarm death: the swarm withdraws and the crack goes quiet (the zone's script resets) until you come back within a few tiles of it; your pack and everything
@@ -4365,12 +4366,13 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
    if(sl>.12)P.slide=.55;else P.slide=Math.max(0,(P.slide||0)-dt);const ice=Math.max(sl,P.slide/.55*.8);P.st=st;
    const maxSp=(WORBP?4.4/* Worb is old: a little slower (owner, Dec 10) */:5.2/* a bit quicker (owner, Dec 6; was 4.6) */)*(1-st*.65)*cartSpdMul()*(CHOKE&&CHOKE[Math.floor(P.x)+Math.floor(P.y)*W]?.45:1)/* squeezing through a choked doorway */,grip=14-ice*13.3;
    if(!P.glue){if(st>.3&&Math.hypot(P.vx,P.vy)<.7){P.glueT=(P.glueT||0)+dt;if(P.glueT>.9){P.glue=1;P.vx=P.vy=0;sfx('stuck');txt(P.x,P.y-1,'STUCK!','#ffb040',20);shake=Math.max(shake,.15)}}else P.glueT=0}
+   if(P.snare){P.vx=P.vy=0}
    if(P.webbed>0){P.vx=P.vy=0;P.webbed-=dt*(il>.3?1.6:1);if(P.webbed<=0){P.webbed=0;txt(P.x,P.y-1,'free!','#f1eadf',14);sfx('free')}}
    else if(P.glue){P.vx=P.vy=0;if(il>.3){P.glue-=dt*1.4;if(Math.random()<.5)burst(P.x+ix*.3,P.y+iy*.3,1,'#d89a40',2)}if(P.glue<=0||st<.08){P.glue=0;P.glueT=0;sfx('free');txt(P.x,P.y-1,'free!','#f1eadf',14);P.vx=ix*4;P.vy=iy*4}}
    P.inx=il>.1?ix:0;P.iny=il>.1?iy:0;if(BF){if(P.pressing){P.pressT=(P.pressT||0)+dt;if(P.pressT>.35){P.squeeze=.6;P.pressT=0}}else P.pressT=Math.max(0,(P.pressT||0)-dt*2);P.pressing=false;if(P.squeeze>0)P.squeeze-=dt}
-   if(P.webbed>0||P.glue){}else if(P.grabbed||P.gheld){P.vx=P.vy=0}else if(P.fly){bfFlyTick(dt)}else if(P.stagger>0){P.stagger-=dt;P.vx*=1-dt*8;P.vy*=1-dt*8}
+   if(P.webbed>0||P.glue||P.snare){}else if(P.grabbed||P.gheld){P.vx=P.vy=0}else if(P.fly){bfFlyTick(dt)}else if(P.stagger>0){P.stagger-=dt;P.vx*=1-dt*8;P.vy*=1-dt*8}
    else{P.vx+=(ix*maxSp-P.vx)*Math.min(1,grip*dt);P.vy+=(iy*maxSp-P.vy)*Math.min(1,grip*dt)}const cpx=P.x,cpy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;
-   {const a=Math.floor(P.x-P.vx*dt)+Math.floor(P.y-P.vy*dt)*W;heightBlock(P,P.x-P.vx*dt,P.y-P.vy*dt);const b=Math.floor(P.x)+Math.floor(P.y)*W;ldgPlayer(a,b,dt);crgToxic(dt);if(a!==b&&lvl&&lvl[b]<lvl[a]&&!stair[b]&&!stair[a]){P.hop=.3;sfx('whoosh')}if(lvl&&lvl[b]===1&&!stair[b]){P.vy=Math.max(P.vy,6);P.hop=Math.max(P.hop||0,.2)}if(P.hop>0){P.hop-=dt;if(P.hop<=0){sfx('thud');shake=Math.max(shake,.12);burst(P.x,P.y+.3,6,'#5a6aa0',2)}}}
+   {const a=Math.floor(P.x-P.vx*dt)+Math.floor(P.y-P.vy*dt)*W;heightBlock(P,P.x-P.vx*dt,P.y-P.vy*dt);const b=Math.floor(P.x)+Math.floor(P.y)*W;ldgPlayer(a,b,dt);crgToxic(dt,a);if(a!==b&&lvl&&lvl[b]<lvl[a]&&!stair[b]&&!stair[a]){P.hop=.3;sfx('whoosh')}if(lvl&&lvl[b]===1&&!stair[b]){P.vy=Math.max(P.vy,6);P.hop=Math.max(P.hop||0,.2)}if(P.hop>0){P.hop-=dt;if(P.hop<=0){sfx('thud');shake=Math.max(shake,.12);burst(P.x,P.y+.3,6,'#5a6aa0',2)}}}
    const ox=P.x,oy=P.y;P.knockCd=Math.max(0,(P.knockCd||0)-dt);if(!P.grabbed&&!P.fly){chairTick(dt);pushCent(P,.3,true);pushSolid(P,.3);if(APM)pushRoundCols(P,.3);pushWebWall(P,.3);bfHolePush(P,.3)}const nx=P.x-ox,ny=P.y-oy,nl=Math.hypot(nx,ny);if(nl>1e-5){const ux=nx/nl,uy=ny/nl,dot=P.vx*ux+P.vy*uy;if(dot<0){P.vx-=dot*ux*1.3;P.vy-=dot*uy*1.3}}if(L1M)l1Tick(dt,nl);if(CARTM)cartFollow(cpx,cpy,dt,ix,iy);
    P.skate=(sl>.12||P.slide>0)&&Math.hypot(P.vx,P.vy)>3;if(P.skate){parts.push({x:P.x-P.vx*.05+rnd(-.1,.1),y:P.y+.22,vx:-P.vx*.1,vy:-P.vy*.1,life:.5,c:'#c8fff0',s:.07});if(Math.random()<.3)parts.push({x:P.x,y:P.y+.2,vx:rnd(-1,1),vy:rnd(-1,1),life:.3,c:'#7fe0c8',s:.1})}
    const qi=fidx(P.x,P.y);if(qi>=0){if(acid[qi]>.1)hazard(acid[qi]*1.6,dt,'acid');if(fire[qi]>0){P.heat=Math.min(4.6,(P.heat||0)+dt);if(P.heat>=4)hazard(3,dt,'fire')}else P.heat=Math.max(0,(P.heat||0)-dt*4/3);if(gas[qi]>0)hazard(2,dt,'gas');if(spore[qi]>.3){if(Math.random()<dt*.6)txt(P.x,P.y-1,'*cough*','#c8d8c0',13)}}}
@@ -4382,7 +4384,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
    {let bn=null,bd=1e9;for(const n of nests)if(n.state!=='dead'){const d=Math.hypot(n.fx-P.x,n.fy-P.y);if(d<bd){bd=d;bn=n}}const NR=32;if(bn&&bd<NR){const k=1-bd/NR,k2=k*k;P.nestSk=(P.nestSk||0)+dt*(1.5+k2*22);while(P.nestSk>=1){P.nestSk--;skitter(.012+k2*.11,clamp((bn.fx-P.x)/9,-1,1))}}}}
   {const inS=!SUPOFF&&Math.abs(P.x-SX)<1.6&&Math.abs(P.y-SY)<1.6;if(inS){let any=false;if(P.fuel<100){P.fuel=Math.min(100,P.fuel+dt*40);any=true}if(P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+dt*4);any=true}if(charges<MAXB){charges=MAXB;updBtns();any=true}
      if(any){P.refT=(P.refT||0)-dt;if(P.refT<=0){P.refT=.18;sfx('refill');parts.push({x:P.x+rnd(-.4,.4),y:P.y+.3,vx:0,vy:-1.2,life:.5,c:'#9fe6e0',s:.07})}}if(!P.inSupply){P.inSupply=true;txt(SX,SY-1.8,'RESUPPLYING','#9fe6e0',15)}}else P.inSupply=false}
-  if(CARTM)cartTick(dt);else ambOut(dt);/* outdoors without the cart too (the forest): the wind, and no hall reverb */chokeTick();if(SWR||CARTM&&(()=>{const w=swarmAt();return w&&NESTB(w.n)})())P.fuel=100/* no fuel worries in a nest fight */;/* the swarm room has no cart to refill at: fuel never runs out */P.webCd=Math.max(0,(P.webCd||0)-dt);{const k=fidx(P.x,P.y);if(k>=0&&webT[k]>.3&&webB[k]<=0&&P.webCd<=0&&!(P.webbed>0||P.swordT>0)){P.webbed=1.1;P.webCd=2.4;P.vx=P.vy=0;webT[k]=Math.max(0,webT[k]-.25);txt(P.x,P.y-1,'STUCK IN THE WEB','#efe6d8',18);sfx('stuck')}}
+  if(CARTM)cartTick(dt);else ambOut(dt);/* outdoors without the cart too (the forest): the wind, and no hall reverb */chokeTick();if(SWR||CARTM&&(()=>{const w=swarmAt();return w&&NESTB(w.n)})())P.fuel=100/* no fuel worries in a nest fight */;/* the swarm room has no cart to refill at: fuel never runs out */P.webCd=Math.max(0,(P.webCd||0)-dt);snareTick(dt,il,P.fired?{manual:P.fired===2}:null);P.fired=0;/* webs hold him until burnt or cut (src/fx/web-walls.js) */
   P.inv-=dt;P.reachFx=Math.max(0,P.reachFx-dt);if(banner){banner.life-=dt;if(banner.life<=0)banner=null}
   {let near=false;for(const m of mites){if(!m.dead&&m.kind!=='moth'&&Math.abs(m.x-P.x)<6.5&&Math.abs(m.y-P.y)<6.5){near=true;break}}if(!near)for(const f of foes)if(Math.hypot(f.x-P.x,f.y-P.y)<7){near=true;break}if(!near)for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&Math.hypot(g.x-P.x,g.y-P.y)<7){near=true;break}if(!near)for(const b of beetles)if(Math.hypot(b.x-P.x,b.y-P.y)<7){near=true;break}if(!near&&gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&Math.hypot(S.x-P.x,S.y-P.y)<7){near=true;break}if(!near)for(const c of cents)if(!c.segs[0].hidden&&Math.hypot(c.segs[0].x-P.x,c.segs[0].y-P.y)<8){near=true;break}P.alertT=near?1.2:Math.max(0,(P.alertT||0)-dt);P.pose=jets.length?'fire':P.alertT>0?'aim':'carry'}
   // flamethrower: aim at the nearest thing in reach
@@ -4394,13 +4396,14 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   if(!tg&&webT){let wd=flameR()-.3;const x0=Math.floor(P.x),y0=Math.floor(P.y),R0=Math.ceil(wd);for(let b=-R0;b<=R0;b++)for(let a=-R0;a<=R0;a++){const x=x0+a,y=y0+b;if(isSolid(x,y))continue;const k=x+y*W;if(webT[k]<=.05||webB[k]>0)continue;if(folk.some(f=>f.state==='webbed'&&Math.hypot(f.x-x-.5,f.y-y-.5)<2.5))continue;const d=Math.hypot(x+.5-P.x,y+.5-P.y);if(d<wd&&d>.6){wd=d;tg={x:x+.5,y:y+.5}}}}
   if(!tg){let dd=flameR()+.6;for(const cl of closets){const k=cl.a+1+(cl.y0+3)*W;if(solid[k]!==8&&solid[k+1]!==8)continue;const x=cl.a+2,y=cl.y0+3.5,d=Math.hypot(x-P.x,y-P.y);if(d<dd&&P.y>cl.y0+3.5){dd=d;tg={x,y}}}}
   if(!tg){let hd=flameR()+.4;for(const hh of hearths){if(hh.lit||P.y<hh.ty+1.2)continue;const x=hh.tx+.5,y=hh.ty+.5,d=Math.hypot(x-P.x,y-P.y);if(d<hd){hd=d;tg={x,y}}}}
+  if(!tg&&P.snare&&!SWD()&&!folk.some(f=>f.state!=='dead'&&f.state!=='saved'&&Math.hypot(f.x-P.x,f.y-P.y)<3.5))tg={x:P.x+Math.cos(P.aim)*2,y:P.y+Math.sin(P.aim)*2};/* caught in a web with the flame in hand: it fires by itself and burns him loose */
   if(CARTM&&CART&&CART.held){if(burnHeld)cartLetGo();else tg=null}
   if(burnHeld&&!(P.webbed>0)&&!CANDLE()){const bA=window.BOTAIM;window.BOTAIM=null;const ma=(mouse&&mouse.held);/* the test bot aims like a phone player: held Burn fires the way it walks; an exact aim only while standing still or walking roughly that way */const bOK=bA!=null&&(il<=.1||Math.abs(((bA-Math.atan2(iy,ix))%6.283+9.425)%6.283-3.1416)<.8);if(bOK)P.aim=bA;else if(mouse&&mouse.held)P.aim=Math.atan2(camY+(mouse.y-VH/2)/TS-(P.y-.3),camX+(mouse.x-VW/2)/TS-P.x);else if(il>.1)P.aim=Math.atan2(iy,ix);if(!tg||il>.1||ma||bOK)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
   if(tg){const want=Math.atan2(tg.y-P.y,tg.x-P.x);let d=want-P.aim;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;P.aim+=d*Math.min(1,dt*14);
     if(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||SWD()||introT>0||P.cocoon){P.jetT=0}
     else if(P.fuel<=0){P.jetT=0;if(!CANDLE()&&Math.random()<dt*3){sfx('sputter');parts.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(P.aim)*2,vy:Math.sin(P.aim)*2,life:.2,c:'#ff8a3a',s:.06})}}
     else{P.fuel=100;/* no fuel: the flame never runs dry (design bible) */if(P.fuel<=0){txt(P.x,P.y-1.2,'OUT OF FUEL','#ff5a4a',20);showBanner('OUT OF FUEL','find a fuel canister','#ff8a3a')}else if(P.fuel<20&&P.fuelWarn<=0){P.fuelWarn=4;txt(P.x,P.y-1.2,'fuel low','#ffb040',15);sfx('lowfuel')}}
-    P.fuelWarn-=dt;if(P.fuel>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||SWD()||introT>0||P.cocoon))P.jetT-=dt;while(P.fuel>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||SWD()||introT>0||P.cocoon)&&P.jetT<=0){P.jetT+=.035;const a=P.aim+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man:tg.manual?1:0});FJ.on=.06}
+    P.fuelWarn-=dt;if(P.fuel>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||SWD()||introT>0||P.cocoon))P.jetT-=dt;while(P.fuel>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||SWD()||introT>0||P.cocoon)&&P.jetT<=0){P.jetT+=.035;const a=P.aim+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man:tg.manual?1:0});FJ.on=.06;P.fired=tg.manual?2:1}
     if(false)fog.push({x:P.x+Math.cos(P.aim)*.45,y:P.y+Math.sin(P.aim)*.45,vx:0,vy:0,life:.08,max:.08,r:.14,c:'255,150,40',fl:1})}
   else{P.jetT=0;if(il>.1)P.aim=Math.atan2(iy,ix)}
   if(AC&&flameG){flameG.gain.setTargetAtTime(tg&&P.fuel>0&&!(P.webbed>0||P.swordT>0||SWD())&&!muted&&state==='play'?.035+P.flame*.003:0,AC.currentTime,.06);flameBP.frequency.setTargetAtTime(650+P.flame*110,AC.currentTime,.1)}
@@ -4427,11 +4430,11 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
     for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig)cand(m.x,m.y,m.r);for(const b of beetles)if(!b.dead)cand(b.x,b.y,.55);for(const f of foes)if(!f.dead)cand(f.x,f.y,.35);for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')cand(g.x,g.y,.35);
     if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)cand(S.x,S.y,.45);for(const n of nests)if(n.state==='active')cand(n.fx,n.fy,.4);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
     const man=burnHeld&&!(introT>0)&&!(CARTM&&CART&&CART.held);/* aimed by hand: swing where you aim, whether or not anything is there */
-    if(man||best){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);swordSwing(man?swingAim():Math.atan2(best.y-P.y,best.x-P.x),SR,1.15,swordDmg())}}
+    if(best||man&&!P.snare/* caught: a hand swing cuts the web (chopTick) */){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);swordSwing(man?swingAim():Math.atan2(best.y-P.y,best.x-P.x),SR,1.15,swordDmg())}}
   swordTick();
   /* a swing by hand goes the way you push (owner): the direction keys or stick, else the way he faces; never the flame's old aim */
   function swingAim(){if(window.BOT)return P.aim;if(il>.1)return Math.atan2(iy,ix);return(P.d8??2)*Math.PI/4}/* never the mouse: a click to swing turned him toward the pointer (owner) */
-  if(SWD()&&state==='play'&&!(P.swordT>0)&&!burnHeld)chopTick();/* not while you swing by hand: it would turn him toward the web *//* between fights the blade hacks webs and closet doors (3 blows each) */
+  if(SWD()&&state==='play'&&!(P.swordT>0)&&(!burnHeld||P.snare))chopTick();/* not while you swing by hand: it would turn him toward the web *//* between fights the blade hacks webs and closet doors (3 blows each) */
   stkTick(dt);
   // rainbow bugs: rare, harmless, skittish; touching one heals you fully
   if(t>=nextRainbow&&nests.some(n=>NESTB(n)&&n.state==='active'))nextRainbow=t+rnd(40,80);/* never at random in a nest fight: there they come only at set moments (halfway through, a rhino beetle down, the nest burned) */
@@ -4678,7 +4681,7 @@ function drawWebs(i0,i1,j0,j1){if(!webT)return;if(t-WEB.chk>.3||t<WEB.chk){WEB.c
   const wcx=Math.round(camX*TS/u),wcy=Math.round(camY*TS/u);const plot=(x,y,r,g,b,a)=>{x|=0;y|=0;if(x<0||y<0||x>=bw||y>=bh)return;const i=x+y*bw,A=NESA?(a>.07||a*2.4*16>BAY[((x+wcx)&3)+((y+wcy)&3)*4]+.5?255:0)/* nes: a strand is solid (only the faintest thin out in a world-fixed dither), never a faint wash the palette would swallow */:Math.min(255,a*255)|0;if(!A)return;if(A>(buf[i]>>>24))buf[i]=(A<<24|b<<16|g<<8|r)>>>0};
   const line=(x0,y0,x1,y1,r,g,b,a)=>{x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy,n=0;
     for(;n<200;n++){plot(x0,y0,r,g,b,a);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}};
-  const shakers=[];for(const f of foes)if(f.kind==='spider'&&!f.dead&&webOn(f.x,f.y))shakers.push([f.x,f.y,2.6,1.3]);if(P.webbed>0)shakers.push([P.x,P.y,2.2,1.6*Math.min(1,P.webbed)]);
+  const shakers=[];for(const f of foes)if(f.kind==='spider'&&!f.dead&&webOn(f.x,f.y))shakers.push([f.x,f.y,2.6,1.3]);if(P.webbed>0||P.snare)shakers.push([P.x,P.y,2.2,P.snare?(Math.hypot(P.inx||0,P.iny||0)>.3?1.6:.6):1.6*Math.min(1,P.webbed)]);
   const lights=[[LX,LY,3.6,1,1]];for(const l of lastLs){if(l[3]>.25&&Math.abs(l[0]-LX)+Math.abs(l[1]-LY)>.8&&l[0]>i0-4&&l[0]<i1+4&&l[1]>j0-4&&l[1]<j1+4)lights.push([l[0],l[1],Math.min(4,l[2]*.6),l[3],l[4]&&l[4][0]==='2'?2:0]);if(lights.length>8)break}
   const prog=k=>webB[k]>0?1-webB[k]/.6:0,seen=new Set();
   for(let j=j0-3;j<=j1+3;j++)for(let i=i0-3;i<=i1+3;i++){if(i<0||j<0||i>=W||j>=H)continue;const L=str[i+j*W];if(!L)continue;
@@ -5075,13 +5078,13 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
       else{ctx.fillStyle='#5a3e2c';ctx.beginPath();ctx.ellipse(0,0,r*1.1,r,0,0,6.283);ctx.fill();ctx.fillStyle='rgba(255,220,180,.25)';ctx.beginPath();ctx.ellipse(-r*.2,-r*.4,r*.5,r*.2,0,0,6.283);ctx.fill()}ctx.restore()}}
   for(const f of fog){if(!vis(f.x,f.y)||!SEEN(f.x,f.y))continue;ctx.fillStyle=`rgba(${f.c},${(f.fl?.6:f.smoke?.5:.28)*f.life/f.max})`;ctx.beginPath();ctx.arc(X(f.x),Y(f.y),f.r*TS,0,6.283);ctx.fill()}
   // player
-  if(P.webbed>0){ctx.strokeStyle=`rgba(239,230,216,${Math.min(.9,P.webbed)})`;ctx.lineWidth=1.3;ctx.beginPath();for(let k=0;k<7;k++){const a=k/7*6.283;ctx.moveTo(X(P.x)+Math.cos(a)*TS*.55,Y(P.y)+Math.sin(a)*TS*.55);ctx.quadraticCurveTo(X(P.x),Y(P.y),X(P.x)+Math.cos(a+2.4)*TS*.55,Y(P.y)+Math.sin(a+2.4)*TS*.55)}ctx.stroke()}
+  if(P.webbed>0||P.snare){ctx.strokeStyle=`rgba(239,230,216,${P.snare?.85:Math.min(.9,P.webbed)})`;ctx.lineWidth=1.3;ctx.beginPath();for(let k=0;k<7;k++){const a=k/7*6.283;ctx.moveTo(X(P.x)+Math.cos(a)*TS*.55,Y(P.y)+Math.sin(a)*TS*.55);ctx.quadraticCurveTo(X(P.x),Y(P.y),X(P.x)+Math.cos(a+2.4)*TS*.55,Y(P.y)+Math.sin(a+2.4)*TS*.55)}ctx.stroke()}
   if(P.st>.15||P.glue){const n=P.glue?6:3;ctx.strokeStyle=`rgba(230,170,70,${P.glue?.9:.6})`;ctx.lineWidth=1.5;ctx.beginPath();for(let k=0;k<n;k++){const a=k/n*6.283+t,bx=X(P.x)+Math.cos(a)*TS*.2,by=Y(P.y)+TS*.3,ex=bx-P.vx*TS*.06+Math.cos(a)*TS*(P.glue?.55:.3),ey=by+TS*(P.glue?.25:.15)+Math.sin(a*2)*TS*.1;ctx.moveTo(bx,by);ctx.quadraticCurveTo((bx+ex)/2,Math.max(by,ey)+TS*.12,ex,ey)}ctx.stroke()}
   const WIZ_SHORT=1;
   const HERO=WORBP?1:(NESA?!/(^|[#&])(grape|knight|oldman|oldhero)\b/.test(location.hash):/(^|[#&])masked\b/.test(location.hash))?0:1,OLDMAN=HERO&&!/(^|[#&])oldhero\b/.test(location.hash);/* OLDMAN: pixel-grid trial players (the NES knight by default, #oldman the old wanderer); #oldhero brings the drawn sword-and-shield hero back, #masked the masked exterminator */// 1: Joryn the adventurer (bare head, shaggy hair, tunic and cloth kilt, sword and kite shield; the fire leaves the sword's tip); 0: the masked exterminator with tank and flamethrower// 1: waist-length tattered cloak, legs and boots show; 0: floor-length cloak
   /* the pig player: a studio subject of his own; he never replaces the normal player in the game */const PIG=()=>!!STUDIO&&STUDIO.subj==='pigplayer';const drawPlayer=()=>{P._pilot=null;P._slung=null;P._swd=null;P._holl=[];P._mk=[];P._gl=[];if(P.cocoon){P._mask=null;return}/* wrapped: drawn with the other cocoons */
     const u=Math.max(1,Math.round(TS/16)),SNx=v=>{if(!NESA)return Math.round(v);const o=X(0);return o+Math.round((v-o)/u)*u},SNy=v=>{if(!NESA)return Math.round(v);const o=Y(0);return o+Math.round((v-o)/u)*u}/* nes: on the world's own art-pixel grid, the one the filter reads, so none of his pixels is split */,R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(SNx(x),SNy(y),w,h)};
-    const sp=Math.hypot(P.vx,P.vy),moving=sp>.6&&!P.glue&&!(P.webbed>0),firing=jets.length>0||P.swordT>0;
+    const sp=Math.hypot(P.vx,P.vy),moving=sp>.6&&!P.glue&&!(P.webbed>0)&&!P.snare,firing=jets.length>0||P.swordT>0;
     const fa=P.swordT>0&&SWD()?P.swA/* a swing faces its own cut, whatever the mouse is doing (owner) */:firing?P.aim:(moving?Math.atan2(P.vy,P.vx):null);// 8 facings (the cart's): the diagonals are the front or back view turned a little (Q); a facing holds until the heading is well into the next one
     if(fa!=null){let d=P.d8??2;if(Math.abs(angW(fa-d*Math.PI/4))>Math.PI/8+.12)d=((Math.round(fa/(Math.PI/4))%8)+8)%8;P.d8=d}
     const PUSH=CARTM&&CART&&CART.held&&CART.state==='ok'&&!firing;if(PUSH)P.d8=CART.d;const D8=P.d8??2;P.face=[3,0,0,0,2,1,1,1][D8];const F=P.face,SWK=SWD()&&!HERO&&P.swordT>0?swingPose(1-P.swordT/(P.swDur||SW_DUR)):null/* the body in a swing (owner: the sword alone moving read stiff): he rises and leans back into the wind-up, then drops and lunges into the cut; from the front or back his body twists with it */,Q=SWK&&F<2&&(D8===2||D8===6)?(SWK.cut>0?SWK.s:-SWK.s):[0,1,0,-1,0,-1,0,1][D8],AL=Q>0?1:0,AR=Q<0?1:0;
@@ -6568,6 +6571,17 @@ function makeWebWall(t){// a wall of web across a hallway: blocks the player and
   WEB.walls.push({x:cx,y:cy,k:Math.floor(cx)+Math.floor(cy)*W});WEB.had=null}
 function webWallAt(x,y){if(!webWall)return;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const t=webCross(Math.floor(x)+a,Math.floor(y)+b);if(t&&!t.some(k=>webWall[k])&&!WEB.walls.some(w=>Math.hypot(w.x-x,w.y-y)<4)){makeWebWall(t);return}}}
 function pushWebWall(o,r){if(!webWall)return;const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(webWall[k]&&webT[k]>.05)pushRect(o,r,x,y)}}
+// SNARE: web is sticky everywhere. Any part of him touching web (WEB_STICK or thicker, not already burning) holds him fast:
+// no walking out, no wearing off. Only the web itself going frees him: burn it (firing while caught heats the strands that hold him) or cut it (the sword hacks the web he's in first).
+const WEB_STICK=.2,SNARE_R=.33;
+function webHeld(x,y,r=SNARE_R){const o=[];if(!webT)return o;for(let j=Math.floor(y-r);j<=Math.floor(y+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++){if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(webT[k]<=WEB_STICK||webB[k]>0||solid[k])continue;if(Math.hypot(x-clamp(x,i,i+1),y-clamp(y,j,j+1))<r)o.push(k)}return o}
+function snareTick(dt,il,firing){// call after he moves: catch, hold, free
+  if(state!=='play'||P.cocoon||P.fly||P.grabbed){P.snare=0;return}
+  const h=webHeld(P.x,P.y);
+  if(!P.snare){if(h.length){P.snare=1;P.snT=0;P.vx=P.vy=0;txt(P.x,P.y-1,'STUCK IN THE WEB','#efe6d8',18);sfx('stuck');burst(P.x,P.y,10,'#efe6d8',2)}return}
+  if(!h.length){P.snare=0;txt(P.x,P.y-1,'free!','#f1eadf',14);sfx('free');return}
+  P.snT+=dt;P.vx=P.vy=0;if(il>.3&&Math.random()<dt*6)burst(P.x,P.y-.3,1,'#efe6d8',2);/* struggling only shakes the strands */
+  if(firing)for(const k of h){const x=k%W+.5,y=((k/W)|0)+.5;if(!firing.manual&&folk.some(f=>f.state==='webbed'&&Math.hypot(f.x-x,f.y-y)<2.5))continue;webH[k]+=dt*1.5;if(webH[k]>=1)burnWeb(k)}}
 // ---- cocoon rooms: one per wing (the wing's quiet room), where a swarm death wakes you. There from the start: rot over the floor,
 // silk along the walls, and a row of the castle's dead wrapped against the north wall (the web victims' art), with a gap where you'll lie.
 const COC_ROOM={kitchen:'scullery',household:'laundry',guard:'post',chapel:'sacr'};let COCR=null;
@@ -7207,7 +7221,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     const SW=[...GPI('sprig'),...GPI('fern'),...GPI('dock')];/* no tall seed-stalk weeds on the terrace and steps (owner, Dec 6) */if(grandMask)for(let k=W;k<N-W;k++){if(!grandMask[k]||!lvl[k]||solid[k])continue;const dm=Math.min(1,Math.abs(k%W+.5-G.cx)/7),nr=[1,-1,W,-W].some(d=>furn[k+d]===FT.RUBBLE);if(!stair[k]&&dm<.85&&!nr)continue;/* the terrace stays bare in the middle, before the doors */if(rn()<.03+.14*dm+(nr?.35:0))G.weed[k]=1+SW[Math.floor(rn()*SW.length)]}
     /* the wall's foot: weeds bunched against the castle, tall grass between them, so the ground meets the stone raggedly */for(let k=W;k<N-W;k++){if(solid[k-W]!==1||solid[k]||lvl[k]||stair[k]||G.path[k]||(wallH[k-W]||0)<4)continue;G.grass[k]=2;if(rn()<.55)G.weed[k]=1+SW[Math.floor(rn()*SW.length)]}}
   // mist: a few low banks lying in the grass, drifting with the wind
-  G.mist=[];for(let q=0,tr=0,mq=APM?210:20/* the approach: thick, toxic, spread over the whole ground */;q<mq&&tr<mq*20;tr++){const sl=(tr*37)%140/* approach: walk a 10x14 grid of slots, skipping ones on stone */,x=APM?rx+((sl%10)+rn())*rw/10:rx+rn()*rw,y=APM?ry+3+((sl/10|0)+rn())*(rh-5)/14:ry+3+rn()*(rh-5);if(!APM&&gHgt(x,y)>-.1&&tr<mq*15)continue;if(APM){const mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk]||lvl[mk]||stair[mk])continue}const bk=gHgt(x,y)<-.45&&rn()<.6;const ms=APM?1.35:1;G.mist.push({x,y,w:(bk?6+rn()*3.5:3.5+rn()*4)*ms,d:bk?2.6+rn()*1.6:1.6+rn()*1.8,ph:rn()*9,a:bk?1.25+rn()*.5:.5+rn()*.45,sd:rn()<.5?1:-1});q++}// mist pools in the hollows, thickest in the deepest
+  G.mist=[];for(let q=0,tr=0,mq=APM?210:G.crag?90:20/* the crags: thick over the water; the approach: thick, toxic, spread over the whole ground */;q<mq&&tr<mq*20;tr++){const sl=(tr*37)%140/* approach: walk a 10x14 grid of slots, skipping ones on stone */,x=APM?rx+((sl%10)+rn())*rw/10:rx+rn()*rw,y=APM?ry+3+((sl/10|0)+rn())*(rh-5)/14:ry+3+rn()*(rh-5);if(!APM&&!G.crag&&gHgt(x,y)>-.1&&tr<mq*15)continue;if(APM){const mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk]||lvl[mk]||stair[mk])continue}const bk=gHgt(x,y)<-.45&&rn()<.6;const ms=APM?1.35:1;G.mist.push({x,y,w:(bk?6+rn()*3.5:3.5+rn()*4)*ms,d:bk?2.6+rn()*1.6:1.6+rn()*1.8,ph:rn()*9,a:bk?1.25+rn()*.5:.5+rn()*.45,sd:rn()<.5?1:-1});q++}// mist pools in the hollows, thickest in the deepest
   if(APM){let fy=ry+3,ty=-1;for(let y=ry;y<ry+rh;y++){const k=Math.round(G.cx)+y*W;if(stair[k]||lvl[k]){fy=y+1;if(ty<0&&!solid[k])ty=y}}G.mistTop=ty>=0?ty:null;/* from the doors down the steps to their foot */let sw=1;while(sw<14&&(stair[Math.round(G.cx+sw)+(fy-1)*W]||lvl[Math.round(G.cx+sw)+(fy-1)*W]))sw++;sw=Math.max(4,sw-1);G.mdz=[G.cx-sw-2,G.cx+sw+2,ty+.6,fy+5];/* no wider than the steps: drawn after the doors, it must not cross the columns and bushes beside them */for(let q=0,tr=0;q<7&&tr<900;tr++){const x=G.cx+(rn()*2-1)*sw,y=ty+.6+rn()*rn()*(fy+5-ty),mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk])continue;G.mist.push({x,y,hx:x,dr:1,w:(5+rn()*4)*1.35,d:2.2+rn()*1.6,ph:rn()*9,a:.6+rn()*.3,sd:rn()<.5?1:-1});q++}}/* thickest before the great doors: a drift banked at the foot of the steps, thinning out down the path */
   // skeletons (owner, Dec 9): the castle's bones (boneSprite, src/props/bones.js) in four poses, lying in the grass (sprawled, face down, curled)
   // or slumped against a boulder's foot; the turf round each cut short and the weeds cleared so the grass doesn't bury them. Drawn in the row pass
@@ -7818,7 +7832,7 @@ function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;
 function gDrawMist(j,i0,i1,dr){const G=gard;if(!G.mist)return;for(const M of G.mist){if(!M.dr!==!dr||(!dr&&Math.floor(M.y)!==j)||M.x+M.w<i0-2||M.x-M.w>i1+2)continue;
   gTarget(M.x-M.w,M.x+M.w,M.y-M.d,M.y+.4);const w=NESA?Math.round(windAt(M.x,M.y)*4)/4:windAt(M.x,M.y),ph=NESA?Math.floor((WIND.ph*.5+M.ph)*3)/3/* nes: the bank shifts in small steps, so its dither holds still between them */:WIND.ph*.5+M.ph,ti=Math.max(0,Math.min(W-1,Math.floor(M.x))),k=gTone(ti,j),dk=gard.td[k*3],wm=gard.td[k*3+1],lit=1-dk*.75;
   if(!G.puf){const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(.45,`rgba(${col},.6)`);g.addColorStop(.75,`rgba(${col},.2)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);return c};
-    G.puf=mk(NESA&&G.forest?'110,140,8'/* nes forest: the poison mist's own yellow-green, recoloured chartreuse by the palette pass (owner, Dec 9) */:NESA?'36,84,40'/* nes: a plain green */:APM?'98,118,84'/* the approach: a muted, sickly grey-green miasma */:'118,136,196');G.pufW=mk('255,170,96')}
+    G.puf=mk(NESA&&G.crag?'85,153,66'/* the crags: a plain sick green over the scum */:NESA&&G.forest?'110,140,8'/* nes forest: the poison mist's own yellow-green, recoloured chartreuse by the palette pass (owner, Dec 9) */:NESA?'36,84,40'/* nes: a plain green */:APM?'98,118,84'/* the approach: a muted, sickly grey-green miasma */:'118,136,196');G.pufW=mk('255,170,96')}
   const n=M.a>1?7:5,L=[];let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;/* soft round puffs side by side along the bank, each slowly swelling and bobbing; the bank as a whole drifts with the wind (no spinning, no smearing) */
   for(let q=0;q<n;q++){const fr=n===1?.5:q/(n-1),sw=Math.sin(ph*.6+q*1.7),ox=(fr*2-1)*M.w*.55+Math.sin(ph*.4+q*2.3)*M.w*.05,oy=Math.sin(q*2.1+M.ph)*M.d*.22-M.d*.3+Math.sin(ph*.5+q)*.06,rx=M.w*(.36+.08*sw)*(1-Math.abs(fr*2-1)*.35),ry=rx*.48;
     const wx=M.x+ox,wy=M.y+oy,a=Math.min(APM?.36:.34,M.a*(.13+.05*Math.min(1.4,Math.abs(w)))*lit*(1-Math.abs(fr*2-1)*.3)*(APM?1.15:1)*1.6)*(M.dr?.7*Math.max(0,Math.min(1,(M.x-G.mdz[0])/5,(G.mdz[1]-M.x)/5)):1);/* the door's banks thinner: dithered, they read denser (owner, Dec 6) *//* thicker outside (owner, Dec 6) */
@@ -7952,6 +7966,12 @@ function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new S
       if(up&&up<=2&&v<.62)C=[30,36,80]/* where the far edge meets the water, a faint pale line */;else if(up&&(up<5||(up<9&&BAY[(x&3)+(y&3)*4]<(9-up)*3)))C=[3,4,12]/* the far bank's reflection: black, ragged into the sky */
       let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}if(dn&&dn<=1)C=[3,3,9]/* the near lip, a dark edge under you */}
     if(C&&gard.crag){const m=Math.max(C[0],C[1],C[2]);C=[Math.round(m*.35),Math.round(m*.9+4),Math.round(m*.3)]}/* the crags' water is toxic: a sick green where the swamp's is the night sky's blue */
+    if(gard.crag&&v>.5){/* the crags: the paths stand up out of the water on low banks, and the water is thick with yellow scum */
+      const wx=x0+(x+.5)/S,wy=y0+(y+.5)/S;let up=0;for(let d=1;d<=6;d++)if(at(x,y-d)<=.5){up=d;break}const fh=4+(ghs(x>>2,7,71)>.5?1:0);
+      let sd2=0;for(let d=1;d<=2;d++)if(at(x-d,y)<=.5||at(x+d,y)<=.5){sd2=d;break}
+      if(up&&up<=fh){const q=up/fh;C=q<=.25?[150,144,136]:q<=.5?[96,92,88]:q<.9?[60,58,56]:[10,10,12];if(ghs(x,y,72)<.12)C=[45,43,41]}/* the bank's face */
+      else if(up&&up<=fh+2||sd2)C=[3,3,8]/* its shadow on the water, and down the sides */
+      else{const n=gVN(wx*1.1,wy*1.1,sd+11)*.75+gVN(wx*3.2,wy*3.2,sd+12)*.25,b=BAY[(x&3)+(y&3)*4]/16;if(n>.5+b*.1)C=n>.68&&ghs(x,y,73)<.25?[224,208,64]:n<.56?[192,144,40]:[200,176,48];else if(n>.42&&ghs(x,y,74)<.18)C=[200,176,48]/* flecks drifting off the mats */}}
     if(C){B[o]=C[0];B[o+1]=C[1];B[o+2]=C[2];B[o+3]=255}}
   bg.putImageData(bi,0,0);mask.getContext('2d').putImageData(mi,0,0);
   // the trunks beyond the far bank, mirrored about their feet: black, a hint of their bark; the reflection fades with the trunk's own fade
@@ -8255,6 +8275,7 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   // (a bright edge, then the body darkening down to a shadow line under the next band), lumps over it all, darker patches, grime at the foot
   const bx=[];for(let x=0;x<w;){const k=12+Math.floor(hs(x,1,11)*16);bx.push([x,x+k,Math.floor(hs(x,2,11)*6),4.5+hs(x,3,11)*3]);x+=k}
   const blk=x=>{for(const B of bx)if(x<B[1])return B;return bx[bx.length-1]};
+  if(CR)crgCliffFill(w,H0,line,fh,tE,put,sd);/* the crags: mossy rounded rock (src/outdoors/crags.js) */else
   for(let x=0;x<w;x++){const B=blk(x),ln=line[x],bt=Math.round(ln+fh);for(let y=Math.max(0,tE[x]);y<bt;y++){const r=y-ln,yy=r+B[2]+(x-B[0])*.14*(hs(B[0],4,11)-.5)+gVN(x*.07,y*.05,sd+2)*4+gVN(x*.2,y*.3,sd+7)*1.4,bi=Math.floor(yy/B[3]),bp=yy/B[3]-bi,yb=r/fh,jt=hs(B[0],bi,12)<.5;
     let v=bp<.16?.66:bp<.3?.48:bp>.86?.14:.36-(bp-.3)*.25;v+=(gVN(x*.3,y*.3,sd+9)-.5)*.16+(hs(x,y)-.5)*.06;if(gVN(x*.15,y*.1,sd+14)>.72)v-=.08;
     if(jt){if(x===B[0]&&x>0)v=.08;else if(x===B[0]+1)v+=.1;else if(x===B[1]-1)v-=.06}/* the joint: a dark split, the block's west edge catching light */
@@ -8262,11 +8283,11 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
     const moss=(bp<.3||yb<.3)&&gVN(x*.13,y*.16,sd+5)>.6;
     if(CR&&gVN(x*.16,y*.2,sd+5)>.6&&(bp<.4||yb<.5)){put(x,y,CRG_LCH[v>.4?1:0]);continue}/* lichen: orange crusts, thickest on the bands' tops */put(x,y,!CR&&moss?MS[Math.max(0,Math.min(4,Math.round(v*5+.6)))]:ST[Math.max(0,Math.min(6,Math.round(v*6+.3)))])}}
   // cracks: a dark line down the face here and there, a lit edge on its west side
-  for(let k=Math.round(w/16*1.3),i=0;i<k;i++){let x=3+Math.floor(hs(i,7,2)*(w-6)),y=Math.round(line[x]+2+hs(i,9,2)*fh*.4);const len=4+hs(i,3,2)*fh*.7;for(let s=0;s<len;s++,y++){if(hs(x,y,4)<.3)x+=hs(x,y,5)<.5?-1:1;if(x<0||x>=w||y>=line[x]+fh-1||!op(x,y))break;put(x,y,ST[0]);if(op(x-1,y))put(x-1,y,ST[3])}}
+  if(!CR)for(let k=Math.round(w/16*1.3),i=0;i<k;i++){let x=3+Math.floor(hs(i,7,2)*(w-6)),y=Math.round(line[x]+2+hs(i,9,2)*fh*.4);const len=4+hs(i,3,2)*fh*.7;for(let s=0;s<len;s++,y++){if(hs(x,y,4)<.3)x+=hs(x,y,5)<.5?-1:1;if(x<0||x>=w||y>=line[x]+fh-1||!op(x,y))break;put(x,y,ST[0]);if(op(x-1,y))put(x-1,y,ST[3])}}
   // rubble along the foot, half in the ground in front
   for(let k=Math.round(w/16*3),i=0;i<k;i++){const bx0=1+hs(i,11,3)*(w-2),r=1.2+hs(i,13,3)*1.8;if(gap(Math.floor(bx0-r))||gap(Math.floor(bx0))||gap(Math.min(w-1,Math.floor(bx0+r))))continue;/* no rubble spilling into a gap */const by=line[Math.floor(bx0)]+fh-.5+hs(i,17,3)*1.5;for(let yy=Math.floor(by-r);yy<=by+r;yy++)for(let xx=Math.floor(bx0-r);xx<=bx0+r;xx++){const ex=(xx+.5-bx0)/r,ey=(yy+.5-by)/r;if(ex*ex+ey*ey>1)continue;put(xx,yy,ST[Math.max(0,Math.min(5,Math.round(2.6-ex*1.3-ey*1.5+hs(xx,yy,6)*.6)))])}}
   if(CR)for(let x=0;x<w;x++){const t0=tE[x],bt=Math.round(line[x]+fh);if(t0>=H0)continue;/* the crags (owner, Dec 11: hard to see where the ledges are): a pale lit crest along the top, a black shadow at the foot */
-    for(let y=t0;y<=t0+1;y++)if(op(x,y))put(x,y,[240,236,224]);for(let y=bt;y<Math.min(H0,bt+3);y++)if(!op(x,y)&&tE[x]<bt-4)put(x,y,[1,1,1])}
+    for(let y=bt;y<Math.min(H0,bt+3);y++)if(!op(x,y)&&tE[x]<bt-4)put(x,y,[1,1,1])}
   if(!CR){// turf on the low parts of the top: grass hanging over the edge, its shadow under it (the crags stand bare)
   for(let x=0;x<w;x++){const t0=tE[x];if(t0>=H0||t0<line[x]-2||!op(x,t0))continue;const up=Math.floor(hs(x,1,7)*3),dn=Math.floor(Math.pow(hs(x,2,7),1.5)*2.5)/* a short turf edge: the hanging clumps are drawn live (ldgGrass) */;for(let y=t0+dn+1;y<=t0+dn+2;y++)if(op(x,y))put(x,y,ST[0]);for(let y=t0-up;y<=t0+dn;y++)put(x,y,MS[y===t0-up?3:y>t0+dn-1?1:2])}
   // roots out of the lip: thin, wandering down, a lit side now and then
@@ -8305,9 +8326,10 @@ function ldgFadeArt(R){if(R.cf)return R.cf;const c=ldgArt(R),n=R.x1-R.x0+1,cov=[
   if(!cov.some(v=>v)){R.cd=null;return R.cf=c}const w=c.width,h=c.height,dp=new Float32Array(w);for(let px=0;px<w;px++){const ci=px>>4,me=cov[ci];let best=1e9;for(let q=0;q<n;q++){if(cov[q]===me)continue;const a=q*16,b=q*16+16,d=px+.5<a?a-(px+.5):px+.5>b?(px+.5)-b:0;if(d<best)best=d}dp[px]=me?-best:best}
   R.cd=Array.from({length:n},(_,ci)=>dp[ci*16+8]);const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.drawImage(c,0,0);const id=g.getImageData(0,0,w,h),D=id.data;
   for(let px=0;px<w;px++){const a=Math.max(0,Math.min(1,(dp[px]+24)/56));if(a>=1)continue;for(let y=0;y<h;y++)if(!(a*16>BAY[(px&3)+(y&3)*4]))D[(px+y*w)*4+3]=0}g.putImageData(id,0,0);return R.cf=o}
-function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j===j0?y<=j+1:y===j+1;
+function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j===j0?y<=j+1:y===j+1;const FL=[];
   for(const R of LDG.runs){let src=null,dx=0,dy=0;for(let x=Math.max(R.x0,i0-1);x<=Math.min(R.x1,i1+1);x++){const ci=x-R.x0,l=R.L[ci];if(!hit(l)||l+R.h<j0-1)continue;ldgFadeArt(R);if(R.cd&&R.cd[ci]<-32)continue;/* gone by 1.5 tiles under the creep *//* the lip, the face or its foot under the creep *//* nothing past the wood's edge: the rock stops at the wall (owner, Dec 9) */
-      if(!src){const c=ldgFadeArt(R);src=NESA?(gard.crag?crgFlat(c):nesFlat(c)):c;dx=X(R.x0);dy=Y(R.y0/16)}gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,[ci*16,0,16,src.height]);if(gard.forest&&!(R.cd&&R.cd[ci]<32))gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);if(R.wf&&R.wf.has(ci))crgFallDraw(R,ci,l,dx,u)/* the crags' waterfalls over it */;ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
+      if(!src){const c=ldgFadeArt(R);src=NESA?(gard.crag?crgFlat(c):nesFlat(c)):c;dx=X(R.x0);dy=Y(R.y0/16)}gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,[ci*16,0,16,src.height]);if(gard.forest&&!(R.cd&&R.cd[ci]<32))gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);if(R.wf&&R.wf.has(ci)&&!R.wf.has(ci-1))FL.push([R,ci,l,dx])/* a stream over it: drawn once the row's rock is down, so its spray goes over the rock beside it */;ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
+  for(const[R,ci,l,dx]of FL)crgFallDraw(R,ci,l,dx,u);
   if(LDG_STEPS)for(const Q of LDG.ramps){if(!hit(Q.y)||Q.y+Q.h<j0-1||Q.x1<i0-1||Q.x0>i1+1)continue;const c=ldgRampArt(Q),s=NESA?nesFlat(c):c,dx=X(Q.x0),dy=Y(Q.y+1)-LDG_TOP*u;for(let x=Math.max(Q.x0,i0-1);x<=Math.min(Q.x1,i1+1);x++)gBlit(s,c.width,c.height,dx,dy,x+.5,Q.y+1+Q.h,0,0,false,.5,[(x-Q.x0)*16,0,16,c.height])}}
 /* the crag's top line under world x0..x1 (its highest point there), so grass on the top row roots above the rock, never on it (owner, Dec 9) */
 function ldgTopY(x0,x1){let m=1e9;for(const R of LDG.runs){if(x1<R.x0||x0>=R.x1+1)continue;const c=ldgArt(R);if(!R.tp){const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data;R.tp=new Int16Array(w).fill(h);for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(D[(x+y*w)*4+3]>0){R.tp[x]=y;break}}
@@ -8340,7 +8362,7 @@ function gLogArt(Lg){if(Lg.art)return Lg.art;const rn=gRng(Lg.sd),L=Lg.w*16-3,R=
   return Lg.art={c,W0,H0,ay:cy,ax:x0,hz:R*2+2}}
 function gDrawLog(Lg){const A=gLogArt(Lg),u=Math.max(1,Math.round(TS/16)),wx=Lg.x+Lg.w/2,wy=Lg.y+1,dx=X(Lg.x)+1.5*u-A.ax*u,dy=Y(Lg.y+.5)-A.ay*u;gTarget(Lg.x,Lg.x+Lg.w,wy-A.hz/16,wy,0);/* lower than you: no see-through */
   gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,true,.6)}/* wood: the cold cast the flame burns off; like the standing trees, never flattened (nesFlat is for stone) */
-piece('fallen_log',{kind:'prop',label:'Fallen log',studio:[],nostudio:'no map places fallen logs right now (owner, Dec 9: too short to read)',art:gLogArt,drawnBy:'gDrawLog (src/outdoors/props/fallen_log.js), placed by the forest recipe (gardenProps)'});
+piece('fallen_log',{kind:'prop',label:'Fallen log',studio:[],nostudio:'no map places fallen logs right now (too short to read)',art:gLogArt,drawnBy:'gDrawLog (src/outdoors/props/fallen_log.js), placed by the forest recipe (gardenProps)'});
 // FOREST TREE (simple, Dec 8): the forest's trees as one baked sprite each, drawn in a single lit pass (gProp: propTone + rimLight) so a wood of
 // forty trees stays fast. The courtyard keeps its big wrung trees (gTreeArt0: swaying leaf clumps, moss beards, root slices, flame-lit bark).
 // Same bark (GBARK) and leaves (GLEAF_F) as those, lit by the moon high in the north-west. An old trunk about 2.4 m through (2 tiles, 32 art px),
@@ -8470,81 +8492,111 @@ function crgDeep(o){const G=gard,Q=G&&G.lake;if(!Q)return;const ex=o.x-Q.x,ey=o.
 // how deep the water is at tile k: over the boots at the shore, to the knee the last tile and a half before the hold line
 function crgWetD(k){const G=gard,Q=G.lake;if(!G.wet[k])return 0;if(!Q)return 1;const x=k%W+.5,y=(k/W|0)+.5,D=gPondD(Q,x,y);if(D>=1.05)return 1;const L=Math.hypot(x-Q.x,y-Q.y)/Math.max(D,1e-3);return(1-D)*L>CRG_WADE-1.5?1.6:1}
 // ---- the NES flattening for the crags' ledge faces: nesFlat's three steps and outline, in the crags' grey, the lichen kept orange
+const CRG_MSF=[[30,58,26],[62,104,40],[110,156,64]];/* moss, flat */
 function crgFlat(c){if(!c||c._cf)return c&&c._cf;const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data,o=document.createElement('canvas');o.width=w;o.height=h;const og=o.getContext('2d'),oi=og.createImageData(w,h),O=oi.data;
   const L=new Float32Array(w*h).fill(-1),ls=[];for(let q=0;q<w*h;q++){if(D[q*4+3]<128)continue;L[q]=Math.max(D[q*4],D[q*4+1],D[q*4+2]);ls.push(L[q])}if(!ls.length)return c._cf=o;ls.sort((a,b)=>a-b);const t1=ls[Math.floor(ls.length*.3)],t2=ls[Math.floor(ls.length*.82)];
-  for(let q=0;q<w*h;q++){if(L[q]<0)continue;const x=q%w,y=(q/w)|0,edge=x===0||y===0||x===w-1||y===h-1||L[q-1]<0||L[q+1]<0||L[q-w]<0||L[q+w]<0,r=D[q*4],g=D[q*4+1],b=D[q*4+2],lc=r>g*1.25&&r>b*2;
-    const C=L[q]<=2?[4,4,5]/* the foot's shadow */:L[q]>=230?CRG_R[3]/* the lit crest */:edge?CRG_K:lc?CRG_LCH[L[q]>150?1:0]:CRG_R[L[q]<t1?0:L[q]<t2?1:2];O[q*4]=C[0];O[q*4+1]=C[1];O[q*4+2]=C[2];O[q*4+3]=255}og.putImageData(oi,0,0);return c._cf=o}
-// ---- the layout (owner, Dec 11: most of the region surrounded by very toxic water, a maze of terraced stones to Worb's hut on a little island in a
-// big clearing at the centre; then "I have no sense of elevation change... there are no water falls", "the water should flow from elevation to
-// elevation through little waterways. it should feel like there is some kind of logic to the way the land meets the water").
-//  - five levels stepping down from north to south, each a band of the map, a cliff the full width between one and the next (the forest's ledge
-//    code: its south face; CRG_BH tiles high); the middle level (grid rows 2-3) holds the clearing
-//  - each level is cut into terraces of stone by little waterways running north to south: springs under the north edge, the water running down
-//    each level and pouring over every cliff in a waterfall into the waterway below, gathering in a wide pool along the south
-//  - the terraces joined as a maze (a spanning tree from the start): stone causeways over the waterways, breaks in the cliffs for the ways up;
-//    most ways end in dead ends, the clearing joins at the deepest one; wading a waterway is a shortcut, and it hurts (crgToxic)
-//  - the clearing: a pond in its middle with a little rock island, Worb's hut on it; the only way over is wading
-const CRG_BH=[3,3,2,2];/* the cliffs' heights, north to south: between levels 0/1, 1/2, 2/3, 3/4 */
+  for(let q=0;q<w*h;q++){if(L[q]<0)continue;const x=q%w,y=(q/w)|0,edge=x===0||y===0||x===w-1||y===h-1||L[q-1]<0||L[q+1]<0||L[q-w]<0||L[q+w]<0,r=D[q*4],g=D[q*4+1],b=D[q*4+2],lc=r>g*1.25&&r>b*2,ms=g>r*1.25&&g>b*1.2;
+    const C=L[q]<=2?[4,4,5]/* the foot's shadow */:L[q]>=230?CRG_R[3]/* the lit crest */:edge?CRG_K:lc?CRG_LCH[L[q]>150?1:0]:ms?CRG_MSF[L[q]>120?2:L[q]>80?1:0]:CRG_R[L[q]<t1?0:L[q]<t2?1:2];O[q*4]=C[0];O[q*4+1]=C[1];O[q*4+2]=C[2];O[q*4+3]=255}og.putImageData(oi,0,0);return c._cf=o}
+// ---- the layout ("most of this region is totally surrounded with very toxic water so you have to navigate a sort of maze
+// of terraced stones to get to worb's hut ... worb's hut at the center"; "there is still a big clearing at the center and worb's hut is on a little
+// island"; "you have to walk through the toxic water and take damage in order to get to his hut"). Everything is toxic water except the stone:
+//  - a 6x6 grid of cells, the middle four one big clearing; every other cell a terrace of stone standing out of the water, higher to the north
+//    (CRG_HS rows of sheer south face, the forest's ledge code), the other sides meeting the water at its level (only south faces show in 3/4)
+//  - a maze: the terraces joined by a spanning tree from the start (south) - causeways east-west, breaks in the face with a causeway down to the
+//    next terrace north-south - so every terrace is reachable dry, most ways end in dead ends, and the clearing joins at the deepest one
+//  - the clearing: a pond of toxic water in its middle with a little island, Worb's hut on it; the only way over is wading (crgToxic hurts you)
+// You can walk into the water anywhere (it hurts); a face stops you like a wall. E stays 0 everywhere: no drops, faces are walls, breaks are open.
+const CRG_HS=[3,3,2,2,1,1];/* each grid row's face height, north to south: the terraces step down toward the start */
 function crgIsles(G,rx,ry,rw,rh,rn,mark){
   const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],M=new Uint8Array(N),HT=new Uint8Array(N);
-  const NC=6,NR=6,ix0=rx+2,cw=(rw-4)/NC,ch=(rh-4)/NR,CX=i=>Math.round(ix0+i*cw),CY=j=>Math.round(ry+2+j*ch),isC=(i,j)=>i>=2&&i<=3&&j>=2&&j<=3,ri=n=>Math.floor(rn()*n);
-  const lvl=j=>j<2?j:j<4?2:j-1,LV=5;/* grid row -> level */const inR=(x,y)=>x>=rx&&y>=ry&&x<rx+rw&&y<ry+rh;
-  const land=(x,y,h)=>{if(!inR(x,y))return;const k=x+y*W;M[k]=1;HT[k]=h||0},wet=(x,y)=>{if(!inR(x,y))return;const k=x+y*W;M[k]=0;HT[k]=0};
-  // the cliffs: one lip line the width of the map below each level but the last, jogging a row now and then (held 5+ tiles, never more than a row)
-  const LP=[];for(let b=0;b<LV-1;b++){const base=CY([1,2,4,5][b])-CRG_BH[b]-1,L=[];let v=0,nx=rx+5+ri(6);for(let x=rx;x<rx+rw;x++){if(x>=nx){v=clamp(v+(rn()<.5?-1:1),-1,1);nx=x+5+ri(7)}L.push(base+v)}LP.push(L)}
-  const top=(l,x)=>l===0?ry:LP[l-1][x-rx]+CRG_BH[l-1]+1,bot=(l,x)=>l<LV-1?LP[l][x-rx]:ry+rh-1;
-  // the terraces: each cell's stone from its level's top to its bottom (the middle level's ring cells split by a waterway across), wobbly sides
-  const I={};for(let j=0;j<NR;j++)for(let i=0;i<NC;i++){if(isC(i,j))continue;const S=I[i+','+j]={i,j,l:lvl(j),x0:CX(i)+1+ri(2),x1:CX(i+1)-2-ri(2)};if(j===NR-1){S.x0++;S.x1--}/* the bottom: wider water, the pool the streams gather in */}
-  I.C={C:1,l:2,x0:CX(2)+2,x1:CX(4)-3};const midY=CY(3);/* the waterway across the middle level, between its north and south ring cells */
-  for(const K in I){const S=I[K];for(let x=S.x0-1;x<=S.x1+1;x++){if(x<rx||x>=rx+rw)continue;let y0=top(S.l,x),y1=bot(S.l,x);if(!S.C&&S.l===2){if(S.j===2)y1=midY-2;else y0=midY+1}if(S.j===NR-1)y1=Math.min(y1,ry+rh-7);
-      for(let y=y0;y<=y1;y++){const wb=g=>gVN(y*.35,x*.1+g,S.i*7+(S.j||0)*3)>.62?1:0;if(x<S.x0+wb(1)||x>S.x1-wb(2))continue;if(S.j===NR-1&&y>y1-1&&(x===S.x0||x===S.x1))continue;land(x,y)}}}
-  // the maze: a depth-first spanning tree from the start's cell over the ring cells; the clearing joins at the deepest ring cell beside it
+  const NC=6,NR=6,ix0=rx+3,iy0=ry+3,cw=(rw-6)/NC,ch=(rh-6)/NR,CX=i=>Math.round(ix0+i*cw),CY=j=>Math.round(iy0+j*ch),isC=(i,j)=>i>=2&&i<=3&&j>=2&&j<=3,ri=n=>Math.floor(rn()*n);
+  const land=(x,y,h)=>{if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)return;const k=x+y*W;M[k]=1;HT[k]=h};
+  // the cells' islands
+  const I={};for(let j=0;j<NR;j++)for(let i=0;i<NC;i++){if(isC(i,j))continue;const h=CRG_HS[j],x0=CX(i)+2+ri(2),x1=CX(i+1)-3-ri(2),y0=CY(j)+1+ri(2),yb=CY(j+1)-h-2;I[i+','+j]={i,j,x0,x1,y0,yb,h}}
+  {const x0=CX(2)+2,x1=CX(4)-3,y0=CY(2)+1,yb=CY(4)-CRG_HS[3]-2;I.C={C:1,x0,x1,y0,yb,h:CRG_HS[3]}}
+  // the maze: a depth-first spanning tree from the start's cell over the ring cells
   const sI=clamp(Math.floor((L1.start[0]-ix0)/cw),0,NC-1),sJ=NR-1,key=(i,j)=>isC(i,j)?'C':i+','+j,dep={},links=[];
   {const st=[[sI,sJ]];dep[key(sI,sJ)]=0;while(st.length){const[i,j]=st[st.length-1],nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[i+a,j+b]).filter(([a,b])=>a>=0&&b>=0&&a<NC&&b<NR&&!isC(a,b)&&dep[key(a,b)]==null);
     if(!nb.length){st.pop();continue}const[a,b]=nb[ri(nb.length)];dep[key(a,b)]=dep[key(i,j)]+1;links.push([key(i,j),key(a,b)]);st.push([a,b])}}
-  {let best=null;for(let j=1;j<=4;j++)for(let i=1;i<=4;i++){if(isC(i,j)||![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isC(i+a,j+b)))continue;const d=dep[key(i,j)];if(!best||d>best.d)best={k:key(i,j),d}}links.push([best.k,'C'])}
-  // the links: a causeway over the waterway between two terraces on one level, a break in the cliff between levels
-  const brk=[],cws=[];for(const[a,b]of links){let A=I[a],B=I[b];const ja=A.C?null:A.j,jb=B.C?null:B.j;
-    if(A.l===B.l&&!(ja!=null&&jb!=null&&ja!==jb)&&!(A.C||B.C?(()=>{const R=A.C?B:A;return R.j<2||R.j>3})():false)){/* side by side: a causeway east-west, three rows, its own lip drawn as nothing (level with the stone) */
-      if(A.x0>B.x0)[A,B]=[B,A];const R=A.C?B:A,xm=Math.round((A.x1+B.x0)/2);let y0=top(R.l,xm)+3,y1=bot(R.l,xm)-3;if(!R.C&&R.l===2){if(R.j===2)y1=midY-4;else y0=midY+3}const y=y0+ri(Math.max(1,y1-y0-2));
-      for(let yy=y;yy<=y+2;yy++)for(let x=A.x1-1;x<=B.x0+1;x++)land(x,yy);cws.push([A.x1-2,y-1,B.x0-A.x1+5,5]);continue}
-    if(A.l===B.l){/* the middle level's ring cells, north and south of its waterway: a causeway north-south over it */if((A.j||0)>(B.j||0))[A,B]=[B,A];const lo=Math.max(A.x0,B.x0)+2,hi=Math.min(A.x1,B.x1)-5,x=lo+ri(Math.max(1,hi-lo+1));for(let c=x;c<=x+3;c++)for(let y=midY-3;y<=midY+2;y++)land(c,y);cws.push([x-1,midY-4,6,8]);continue}
-    if(A.l>B.l)[A,B]=[B,A];/* A above (north), B below */let lo=Math.max(A.x0,B.x0)+2,hi=Math.min(A.x1,B.x1)-5;if(A.C||B.C){const C=A.C?A:B;lo=Math.max(lo,C.x0+3);hi=Math.min(hi,C.x1-6)}const x=lo+ri(Math.max(1,hi-lo+1));
-    const bi=A.l,L=LP[bi];const l=L[x-rx];for(let c=x;c<=x+3;c++){L[c-rx]=l;for(let y=top(B.l,c)-CRG_BH[bi]-1;y<=top(B.l,c)+1;y++)land(c,y)}/* level under the break, stone right through it */brk.push({b:bi,x0:x,x1:x+3})}
-  // the pond in the clearing and the little rock island in it, raised (its own face) with Worb's hut on it
-  const C=I.C,pcx=Math.round((C.x0+C.x1)/2),cy0=top(2,pcx),cy1=bot(2,pcx),pcy=Math.round((cy0+cy1)/2)+1,PW=8,py0=pcy-6,py1=pcy+5,hutI={x0:pcx-4,x1:pcx+3,y0:py0+3,yb:py0+6};
-  for(let y=py0;y<=py1;y++)for(let x=pcx-PW;x<=pcx+PW-1;x++){const e=Math.min(x-(pcx-PW),pcx+PW-1-x);if(e<3&&y<py0+1)continue;if(y>=py1-1&&e+(py1-y)<2)continue;wet(x,y)}
-  for(let y=py0;y<pcy;y++)for(let x=pcx-PW;x<=pcx+PW-1;x++){const k=x+(y-1)*W;if(M[k]&&!M[k+W])HT[k]=2}/* the pond's north bank stands two rows over it */
-  for(let y=hutI.y0;y<=hutI.yb;y++)for(let x=hutI.x0;x<=hutI.x1;x++){if(y===hutI.y0&&(x===hutI.x0||x===hutI.x1))continue;land(x,y,2)}
-  G.isle={x:pcx,y:hutI.y0+1,x0:hutI.x0,x1:hutI.x1,y0:hutI.y0,yb:hutI.yb};
-  // where the stone ends at a cliff's foot and water runs on below, the water's spill: a waterway may not stop dead on a terrace's top
-  for(let b=0;b<LV-1;b++)for(let x=rx;x<rx+rw;x++){const l=LP[b][x-rx];if(!M[x+l*W]){const y0=l+CRG_BH[b]+1;for(let y=y0;y<y0+2;y++)if(!brk.some(B=>B.b===b&&x>=B.x0-1&&x<=B.x1+1))wet(x,y)}}
-  // the runs: each cliff the full width (its breaks open, waterfalls where water meets its lip), then the pond's bank and the island
-  for(let b=0;b<LV-1;b++){const L=LP[b],h=CRG_BH[b],rp=new Uint8Array(rw),wf=new Set();for(const B of brk)if(B.b===b)for(let x=B.x0;x<=B.x1;x++)rp[x-rx]=1;for(let x=rx;x<rx+rw;x++)if(!M[x+L[x-rx]*W])wf.add(x-rx);
-    runs.push({x0:rx,x1:rx+rw-1,L:L.slice(),h,rp,wf:wf.size?wf:null,sd:(rn()*1e9)>>>0,cliff:1});for(let x=rx;x<rx+rw;x++)for(let y=L[x-rx]+1;y<=L[x-rx]+h;y++)M[x+y*W]=M[x+y*W]&&rp[x-rx]?1:0}
-  {const lp=[];for(let x=rx;x<rx+rw;x++){const L2=[];for(let y=ry;y<ry+rh-1;y++){const k=x+y*W;if(M[k]&&HT[k]&&!M[k+W])L2.push({y,h:HT[k]})}lp.push(L2)}
-    let open=[];for(let x=rx;x<rx+rw;x++){const nx=[];for(const p of lp[x-rx]){let R=null;for(const O of open)if(O.h===p.h&&Math.abs(O.L[O.L.length-1]-p.y)<=1&&!nx.includes(O)){R=O;break}if(!R){R={x0:x,L:[],rp:[],h:p.h,sd:(rn()*1e9)>>>0};runs.push(R)}R.L.push(p.y);R.rp.push(0);R.x1=x;nx.push(R)}open=nx}}
-  for(const R of runs){R.rp=Uint8Array.from(R.rp);const NW=R.L.length;for(let c=0;c<NW;c++){const x=R.x0+c,l=R.L[c];for(let r=1;r<=R.h;r++){const k=x+(l+r)*W;if(k>=N)continue;F[k]=r;FH[k]=R.h;if(R.rp[c])RP[k]=1}}
+  // the clearing joins the maze at the ring cell beside it that lies deepest
+  {let best=null;for(let j=1;j<=4;j++)for(let i=1;i<=4;i++){if(isC(i,j))continue;if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isC(i+a,j+b)))continue;if((i===1||i===4)&&(j===1||j===4))continue;const d=dep[key(i,j)];if(!best||d>best.d)best={k:key(i,j),d}}links.push([best.k,'C'])}
+  const hz=new Set();for(const[a,b]of links){const A=I[a],B=I[b];if(A.C||B.C){const R=A.C?B:A;if(R.j>=2&&R.j<=3){hz.add('C'+(R.i<2?'W':'E'))}}}
+  // fill the islands: wobbly sides and rounded north corners; the bottom two rows full width (the lip runs straight)
+  /* the sides only ever widen going down (each row's indent at least the one below it), so no land overhangs water except at the bottom lip */
+  for(const K in I){const S=I[K];if(S.C)continue;let il=0,ir=0;for(let y=S.yb;y>=S.y0;y--){const r=y-S.y0,low=y>=S.yb-1;if(!low){il=Math.max(il,(r===0?1:0)+(gVN(y*.5,S.x0,7)>.6?1:0));ir=Math.max(ir,(r===0?1:0)+(gVN(y*.5,S.x1,8)>.6?1:0))}for(let x=S.x0+il;x<=S.x1-ir;x++)land(x,y,S.h)}}
+  {const S=I.C,cut=[4,3,2,1,1];let il=0,ir=0;for(let y=S.yb;y>=S.y0;y--){const r=y-S.y0;il=Math.max(il,(cut[r]||0)+(gVN(y*.4,3,9)>.62?1:0));ir=Math.max(ir,(cut[r]||0)+(gVN(y*.4,5,9)>.62?1:0));const xl=S.x0+il,xr=S.x1-ir;
+      /* the bottom corners round off in 3-tile steps (a lip holds each row 3+ tiles and never jogs more than its face), unless a causeway comes in there */
+      for(let x=xl;x<=xr;x++){const e=Math.min(hz.has('CW')?9:x-S.x0,hz.has('CE')?9:S.x1-x),up=e<3?2:e<6?1:0;if(y>S.yb-up)continue;land(x,y,S.h)}}}
+  // the links: causeways east-west (three rows, the lip running straight through), and north-south a break in the face, a causeway down from it
+  const brk=[],cws=[];for(const[a,b]of links){let A=I[a],B=I[b];
+    const vert=A.C||B.C?(()=>{const R=A.C?B:A;return!(R.j>=2&&R.j<=3)})():A.i===B.i;
+    if(!vert){if(A.x0>B.x0)[A,B]=[B,A];const R=A.C?B:A,yb=R.yb,h=R.h;for(let y=yb-2;y<=yb;y++)for(let x=A.x1-1;x<=B.x0+1;x++)land(x,y,h);cws.push([A.x1-3,yb-3,B.x0-A.x1+7,4]);continue}
+    if(A.y0>B.y0)[A,B]=[B,A];/* A north, B south */let lo=Math.max(A.x0,B.x0)+2,hi=Math.min(A.x1,B.x1)-5;if(A.C){lo=Math.max(lo,A.x0+7);hi=Math.min(hi,A.x1-10)}/* clear of the clearing's rounded corners */const x=lo+ri(Math.max(1,hi-lo+1));
+    for(let c=x;c<=x+3;c++)for(let y=A.yb+1;y<=B.yb&&(y<B.y0+2||!M[c+y*W]);y++)land(c,y,0);cws.push([x-1,A.yb,6,B.y0-A.yb+3]);brk.push({x0:x,x1:x+3,y:A.yb,h:A.h})}
+  // the pond in the clearing, and the little island in it with Worb's hut
+  const C=I.C;C.hz=hz;const pcx=Math.round((C.x0+C.x1)/2),pcy=Math.round((C.y0+C.yb)/2)+1,PW=8,py0=pcy-6,py1=pcy+5,hutI={x0:pcx-4,x1:pcx+3,y0:py0+3,yb:py0+6};
+  for(let y=py0;y<=py1;y++)for(let x=pcx-PW;x<=pcx+PW-1;x++){const e=Math.min(x-(pcx-PW),pcx+PW-1-x),dy=Math.min(y-py0,py1-y);if(e<3&&y<py0+1)continue;/* its north bank's corners a row lower: 3 tiles each */if(y>=py1-1&&e+(py1-y)<2)continue;/* the south corners rounded */const k=x+y*W;M[k]=0;HT[k]=0}
+  for(let y=hutI.y0;y<=hutI.yb;y++)for(let x=hutI.x0;x<=hutI.x1;x++){if(y===hutI.y0&&(x===hutI.x0||x===hutI.x1))continue;land(x,y,C.h)}
+  G.isle={x:pcx,y:hutI.y0+1,x0:hutI.x0,x1:hutI.x1,y0:hutI.y0,yb:hutI.yb};G.toxic=[{x:pcx-6,y:py1-2,w:1}];/* a spot of the toxic water (the studio's subject) */
+  // the lips: wherever land meets lower ground to its south; then gathered into runs column by column (a run's lip jogs no more than its face is tall)
+  const lp=[];for(let x=rx;x<rx+rw;x++){const L2=[];for(let y=ry;y<ry+rh-1;y++){const k=x+y*W;if(M[k]&&HT[k]&&!M[k+W])L2.push({y,h:HT[k]})}for(const B of brk)if(x>=B.x0&&x<=B.x1)L2.push({y:B.y,h:B.h,rp:1});lp.push(L2)}
+  {let open=[];for(let x=rx;x<rx+rw;x++){const nx=[];for(const p of lp[x-rx]){let R=null;for(const O of open)if(O.h===p.h&&Math.abs(O.L[O.L.length-1]-p.y)<=Math.min(1,p.h)&&!nx.includes(O)){R=O;break}if(!R){R={x0:x,L:[],rp:[],h:p.h,sd:(rn()*1e9)>>>0};runs.push(R)}R.L.push(p.y);R.rp.push(p.rp?1:0);R.x1=x;nx.push(R)}open=nx}}
+  for(const R of runs){R.rp=Uint8Array.from(R.rp);for(let c=0;c<R.L.length;c++){const x=R.x0+c,l=R.L[c];for(let r=1;r<=R.h;r++){const k=x+(l+r)*W;if(k>=N)continue;F[k]=r;FH[k]=R.h;if(R.rp[c])RP[k]=1}}
     /* the face tapers into a break (ldgArt): where it shows less than half its height the way is open there too */
-    const rp=R.rp,fh=R.h*16,TP=Math.round(12+fh*.4);if(rp.some(v=>v))for(let c=0;c<NW;c++){if(rp[c])continue;let best=1e9,gw=0;for(let g=Math.max(0,c-12);g<Math.min(NW,c+13);g++){if(!rp[g])continue;const d=g<c?(c*16+8)-(g*16+15):(g*16)-(c*16+8);if(d<best){best=d;let a0=g,a1=g;while(a0>0&&rp[a0-1])a0--;while(a1<NW-1&&rp[a1+1])a1++;gw=(a1-a0+1)*16}}if(best>=1e9)continue;
+    const NW=R.L.length,rp=R.rp,fh=R.h*16,TP=Math.round(12+fh*.4);if(rp.some(v=>v))for(let c=0;c<NW;c++){if(rp[c])continue;let best=1e9,gw=0;for(let g=0;g<NW;g++){if(!rp[g])continue;const d=g<c?(c*16+8)-(g*16+15):(g*16)-(c*16+8);if(d<best){best=d;let a0=g,a1=g;while(a0>0&&rp[a0-1])a0--;while(a1<NW-1&&rp[a1+1])a1++;gw=(a1-a0+1)*16}}
       const TI=Math.max(0,Math.min(TP*1.6,(gw-48)/2)),TO=TP*1.5+(TP*1.6-TI)*.6,u=Math.max(0,Math.min(1,(best-1+TI)/(TI+TO))),hf=u*u*(3-2*u);if(hf<.5)for(let r=1;r<=R.h;r++)RP[R.x0+c+(R.L[c]+r)*W]=3}
     if(G.creep)for(let c=0;c<NW;c++){const x=R.x0+c,l=R.L[c];let cv=0;for(let y=l;y<=l+R.h+1;y++)if(G.creep[x+y*W])cv=1;if(cv)for(let r=1;r<=R.h;r++)RP[x+(l+r)*W]=RP[x+(l+r)*W]||3}
     for(let c=0;c<NW;c++){const x=R.x0+c;mark(x,R.L[c]-1,1,R.h+2,0);for(let r=1;r<=R.h;r++)G.grass[x+(R.L[c]+r)*W]=0}}
-  for(const B of brk)ramps.push({x0:B.x0,x1:B.x1,h:CRG_BH[B.b],kind:1,y:LP[B.b][B.x0-rx],sd:(rn()*1e9)>>>0});
+  // springs: on about every other stretch of face, water wells out of a crack under the lip and falls over the rock into the water below
+  for(const R of runs){R.wf=new Set();const NW=R.L.length;if(NW<10||rn()<.4)continue;for(let k=0;k<6;k++){const c=3+ri(NW-7),l=R.L[c];if(R.rp[c]||R.rp[c+1]||R.L[c+1]!==l)continue;if(M[R.x0+c+(l+R.h+1)*W]||M[R.x0+c+1+(l+R.h+1)*W])continue;/* only over water */R.wf.add(c);if(rn()<.4)R.wf.add(c+1);break}}
+  for(const B of brk)ramps.push({x0:B.x0,x1:B.x1,h:B.h,kind:1,y:B.y,sd:(rn()*1e9)>>>0});
   LDG={E,F,FH,RP,runs,ramps,nd:1};
-  // the rest is the toxic water (each level's its own pool, the cliffs between); nothing is placed in it
-  const wi=2+FLOORK.indexOf('water');for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(M[k]||F[k]||(G.creep&&G.creep[k]))continue;flOv[k]=wi;G.grass[k]=0;mark(x,y,1,1,0)}
-  G.toxic=[{x:pcx-6,y:py1-2,w:1}];/* a spot of the toxic water (the studio's subject) */
-  for(const Q of ramps)mark(Q.x0-1,Q.y-3,Q.x1-Q.x0+3,Q.h+8,0);for(const c of cws)mark(c[0],c[1],c[2],c[3],0);mark(hutI.x0-1,hutI.y0-1,hutI.x1-hutI.x0+3,hutI.yb-hutI.y0+3,0);
-  G.cells=I;G.links=links}
-// a waterfall over one column of a cliff (owner, Dec 11: the references, white water sheeting down mossy rock): the toxic water pours over the lip
-// in pale streaks sliding down, a foaming foot where it lands. Eight frames, 16 px wide, the face's height and a little more
-const CRG_FALL={};function crgFall(h){if(CRG_FALL[h])return CRG_FALL[h];const H0=h*16+12,fr=[];for(let f=0;f<8;f++){const c=document.createElement('canvas');c.width=16;c.height=H0;const g=c.getContext('2d');
-    /* strands: each column of the sheet its own shade, pale ones pouring fast (bright dashes sliding down), the dark between; the lip curls over pale; foam at the foot */
-    for(let y=0;y<H0;y++)for(let x=0;x<16;x++){const sv=ghs(x,0,61),sp=sv>.55?2:1,ph=((y-f*4*sp+Math.floor(ghs(x,1,62)*40))%14+14)%14,foot=y>H0-9;
-      let C=sv>.55?(ph<6?'#e6f6c8':'#9ccc6c'):sv>.25?(ph<3?'#9ccc6c':'#5a9640'):(ph<2?'#5a9640':'#24461c');if(y<3)C=y===0?'#24461c':'#e6f6c8';
-      if(foot){const q=(x*5+y*3+f*7)%9;C=q<4?'#f4fce6':q<7?'#b8e094':'#6aa046';if(y>H0-3&&(x*7+f)%4<2)continue}g.fillStyle=C;g.fillRect(x,y,1,1)}fr.push(c)}return CRG_FALL[h]=fr}
-function crgFallDraw(R,ci,l,dx,u){const fr=crgFall(R.h),c=fr[(Math.floor(t*12)+ci*3)%8],x=Math.round(dx)+ci*16*u,y=Math.round(Y(l+1))-2*u;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,16,c.height,x,y,16*u,c.height*u);ctx.restore()}
+  // everything else is the toxic water (the forest's pool art draws it as one body); nothing is placed in it
+  const wi=2+FLOORK.indexOf('water');for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(M[k]||(G.creep&&G.creep[k]))continue;flOv[k]=wi;G.grass[k]=0;mark(x,y,1,1,0)}
+  // keep the ways clear: each break, the causeways' ends, the hut's island
+  for(const Q of ramps)mark(Q.x0-1,Q.y-3,Q.x1-Q.x0+3,Q.h+8,0);for(const c of cws)mark(c[0],c[1],c[2],c[3],0);
+  mark(hutI.x0-1,hutI.y0-1,hutI.x1-hutI.x0+3,hutI.yb-hutI.y0+3,0);
+  G.cells=I;G.links=links;G.crgM=M}
+// ---- the cliffs' rock (owner, Dec 11: "the craggy walls dont really read as anything"; the references: mossy rounded rock): the face built of
+// rounded lumps of rock crowding together, back ones behind, each lit from above, moss thick on its top, black crevices between; a little lichen
+function crgCliffFill(w,H0,line,fh,tE,put,sd){const hs=(a,b,c)=>{const v=Math.sin(a*12.9898+b*78.233+sd+c*3.7)*43758.5453;return v-Math.floor(v)};
+  // bare rock: the face broken into upright slabs along vertical joints, each slab split by a ridge into a lit west facet and a shadowed east one,
+  // cut across by a few slanting fractures (a dark split, the lip under it catching light), flecked with orange lichen on the lit facets
+  const SL=[];for(let x=-3,i=0;x<w+3;i++){const k=12+Math.floor(hs(i,1,31)*14);SL.push({x0:x,x1:x+k,rf:.3+hs(i,2,31)*.35,rt:(hs(i,3,31)-.5)*.5,fr:[],sh:(hs(i,4,31)-.5)*.16});
+    for(let y=2+hs(i,5,31)*4;y<fh-3;y+=4+hs(i,y,32)*6)SL[i].fr.push({y,sl:(hs(i,y,33)-.5)*.5,c0:hs(i,y,34)*.2-.2,c1:.8+hs(i,y,35)*.5});x+=k}
+  const G=v=>{const q=Math.max(0,Math.min(1,v));return[20+q*190,20+q*186,24+q*180]};
+  for(const S of SL){const sw=S.x1-S.x0;for(let x=Math.max(0,S.x0);x<Math.min(w,S.x1);x++){const ln=line[x],bt=Math.round(ln+fh),u=(x+.5-S.x0)/sw;
+    for(let y=Math.max(0,tE[x]);y<bt&&y<H0;y++){const r=y-ln,rx=S.rf+S.rt*(r/fh)+(gVN(x*.1,y*.12,(sd&63)+40)-.5)*.12;
+      let v=u<rx?.62-(rx-u)*.25:.3-(u-rx)*.12;v+=S.sh;
+      if(Math.abs(u-rx)<.5/sw)v+=.12;/* the ridge */
+      if(x===S.x0&&hs(S.x0,r>>2,45)<.7)v=.08;/* the joint, broken here and there */
+      for(const F of S.fr){if(u<F.c0||u>F.c1)continue;const fy=F.y+F.sl*(x-S.x0);if(r>=fy&&r<fy+1){v=.06;break}if(r>=fy+1&&r<fy+2){v+=.18;break}if(r>=fy-3&&r<fy)v-=.08}
+      v+=(gVN(x*.25,y*.25,(sd&63)+41)-.5)*.14+(hs(x,y,42)-.5)*.08;if(y>bt-5)v-=.05*(y-(bt-5));if(y===tE[x])v=Math.max(v,.7);
+      if(u<rx&&v>.4&&gVN(x*.2,y*.24,(sd&63)+43)>.74&&hs(x,y,44)<.6){put(x,y,CRG_LCH[v>.55?1:0]);continue}
+      put(x,y,G(v))}}}
+}
+// a stream over the cliff where a pool spills through a notch in the rim (owner, Dec 11: "they should be streams that break over rocks before turning
+// into the pools"): two or three thin threads of white water falling from the notch, each striking a mossy rock jutting from the face, bursting into
+// spray and running on off its shoulder, then into a patch of foam on the pool below. Eight frames; one canvas per notch
+const CRG_FALL={};function crgFall(n,h,sd){const key=n+','+h+','+sd;if(CRG_FALL[key])return CRG_FALL[key];const W0=n*16+20,H0=h*16+20,ox=10,oy=4,fh=h*16,rn=gRng(sd),fr=[];
+  // the streams (one per tile of notch, at most two), each 4-5 px wide, striking one or two wet rocks jutting from the face: it bursts into spray on
+  // the rock's top and runs on, a little thinner, off its far shoulder, a thin trickle spilling off the near one
+  const RK=[],SG=[],SP=[];const nT=Math.min(2,n);for(let i=0;i<nT;i++){let w=4+Math.floor(rn()*2),x=Math.round(ox+(i+.5)/nT*n*16-w/2+(rn()-.5)*3),y=oy+1;SG.push([x,oy,oy+2,w,1]);
+    for(let k=0;k<2;k++){const r=4+rn()*2.5,ry=y+6+r+rn()*fh*.3;if(ry+r>oy+fh-3)break;const sd2=rn()<.5?-1:1,rx=x+w/2+sd2*r*.35;RK.push({x:rx,y:ry,r});SG.push([x,y,ry-r*.75,w]);SP.push([x+w/2,ry-r*.75,w]);
+      const w2=Math.max(3,w-1),nx=Math.round(sd2>0?rx-r-w2+1.5:rx+r-1.5);SG.push([Math.round(sd2>0?rx+r-1:rx-r),ry-r*.2,oy+fh+2,1]);x=nx;w=w2;y=ry-r*.2}
+    SG.push([x,y,oy+fh+2,w]);SP.push([x+w/2,oy+fh+3,w+4,1])}
+  const ST=(x,y,f)=>{const sv=ghs(x,0,61),sp=sv>.5?2:1,ph=((y-f*3*sp+Math.floor(ghs(x,1,62)*40))%12+12)%12;return sv>.45?(ph<3?'#80bd5e':'#559942'):(ph<2?'#80bd5e':ph<8?'#559942':'#336b37')};
+  for(let f=0;f<8;f++){const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),P=(x,y,C)=>{g.fillStyle=C;g.fillRect(Math.round(x),Math.round(y),1,1)},fr2=gRng(sd+f*31);
+    // the rocks: round, wet and dark (no moss: the water keeps them bare), a pale wet sheen up top, a black outline under
+    for(const K of RK)for(let y=Math.floor(K.y-K.r-1);y<=K.y+K.r+1;y++)for(let x=Math.floor(K.x-K.r-1);x<=K.x+K.r+1;x++){const nx=(x+.5-K.x)/K.r,ny=(y+.5-K.y)/(K.r*.85),d=nx*nx+ny*ny;if(d>1.3)continue;
+      P(x,y,d>1?'#000000':ny<-.55&&nx<.2?'#9ca0b0':ny<-.1?'#6a6a78':ny<.4?'#3c3c48':'#202028')}/* wet rock, like the face */
+    // the water: strands of pale and mid green, each column its own speed, dark at the edges
+    for(const[x,y0,y1,w,lip]of SG){for(let y=Math.floor(y0);y<y1;y++){const wb=w>2&&ghs(x,y>>2,63)>.7?1:0,xx=x+(ghs(x,y>>3,64)>.75?1:0);if(w>1){P(xx-1,y,'#1c4124');P(xx+w+wb,y,'#1c4124')}for(let k=0;k<w+wb;k++)P(xx+k,y,lip?(y===y0?'#1c4124':'#80bd5e'):w===1?((y+f*2)%4<2?'#80bd5e':'#336b37'):ST(xx+k,y,f))}}
+    // spray where it strikes, foam where it lands: pale flecks thrown up and out, new each frame
+    for(const[x,y,w,ft]of SP)for(let q=0;q<(ft?w*5:w*5);q++){const a=fr2()*Math.PI,rr=fr2()*(ft?w*.9+1:w+2);P(x+Math.cos(a)*rr*(ft?1.3:1),y+(ft?fr2()*4-1:-Math.sin(a)*rr*.7),q%3?'#80bd5e':'#559942')}
+    fr.push(c)}return CRG_FALL[key]={fr,W0,H0,ox,oy}}
+function crgFallDraw(R,ci,l,dx,u){let n=1;while(R.wf.has(ci+n))n++;const A=crgFall(n,R.h,(R.sd+ci*977)%100000),c=A.fr[(Math.floor(t*10)+ci)%8],x=Math.round(dx)+(ci*16-A.ox)*u,y=Math.round(Y(l+1))-(A.oy+2)*u;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,A.W0,A.H0,x,y,A.W0*u,A.H0*u);ctx.restore()}
 piece('waterfall',{kind:'terrain',label:'Waterfall (toxic, crags)',studio:['crag_ledge'],drawnBy:'crgFallDraw (src/outdoors/crags.js) over the cliff faces where a waterway meets the lip (run.wf), from ldgDrawRow'});
 // ---- a crag: a cluster of jagged slabs and spires leaning together over its footprint (back ones first, so the front ones overlap them), each
 // split by a ridge into a lit west face and a shadowed east face, banded by the rock's layers (a dark crack, a pale edge under it), notched
@@ -8640,15 +8692,16 @@ piece('worb_hut',{kind:'prop',label:"Worb's hut",studio:['worb_hut'],art:gHutArt
 // ---- the toxic water: wade into it anywhere, but it eats at you (owner, Dec 11: "you have to walk through the toxic water and take damage"):
 // a hit a moment after you step in, then one every CRG_TOX seconds you stay in, a sickly green fizz round your feet
 const CRG_TOX=1.1;
-function crgToxic(dt){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=.35;return}
+function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=.35;return}
+  if(a!=null&&a!==k&&!G.wet[a]&&!(P.hop>0)){P.hop=.26;sfx('whoosh');for(let i=0;i<12;i++)parts.push({x:P.x+rnd(-.4,.4),y:P.y+.2,vx:rnd(-1.8,1.8),vy:rnd(-2.2,-.6),life:rnd(.35,.7),c:Math.random()<.5?'#c8b030':'#4e7a1e',s:rnd(.06,.12)})}/* off the bank: a short hop down into the water, a splash of scum */
   if(Math.random()<dt*14)parts.push({x:P.x+rnd(-.4,.4),y:P.y+rnd(-.05,.3),vx:rnd(-.2,.2),vy:rnd(-.9,-.4),life:rnd(.3,.6),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.05,.1)});
   P.toxT=(P.toxT??.35)-dt;if(P.toxT<=0){P.toxT=CRG_TOX;hurtPlayer(1)}}
 piece('toxic_water',{kind:'terrain',label:'Toxic water (hurts)',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
 // ---- the crags' crag clusters and stumps (in the boulders' place in gardenProps): never in a break or before it, never within 4 of the start
 function crgRocks(G,free,mark,solidify,rn){const[rx,ry,rw,rh]=G.rect,near=(x,y,r)=>Math.hypot(x-L1.start[0],y-L1.start[1])<r;
   if(G.isle){const S=G.isle,x=S.x-2,y=S.y0+1;solidify(x,y,4,2);G.rocks.push({x,y,w:4,d:2,hut:1,sd:(rn()*1e9)>>>0})}/* Worb's hut on the island in the clearing */
-  for(let q=0,tr=0;q<18&&tr<1500;tr++){const S=CRG_SIZES[Math.floor(rn()*CRG_SIZES.length)],w=S[0],d=S[1],x=rx+2+Math.floor(rn()*(rw-4-w)),y=ry+2+Math.floor(rn()*(rh-4-d));if(near(x+w/2,y+d/2,5)||!free(x,y,w,d,1,true))continue;
-    if(G.rocks.some(R=>!R.edge&&Math.hypot(R.x+R.w/2-x-w/2,R.y+R.d/2-y-d/2)<7))continue;solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,crag:1,ht:16+Math.floor(rn()*(d>1?26:14)),sd:(rn()*1e9)>>>0});q++}
+  for(let q=0,tr=0;q<12&&tr<1500;tr++){const RD=ROCK_KEEP[Math.floor(rn()*ROCK_KEEP.length)],w=RD[1],d=RD[2],x=rx+2+Math.floor(rn()*(rw-4-w)),y=ry+2+Math.floor(rn()*(rh-4-d));if(near(x+w/2,y+d/2,5)||!free(x,y,w,d,1,true))continue;
+    if(G.rocks.some(R=>!R.edge&&Math.hypot(R.x+R.w/2-x-w/2,R.y+R.d/2-y-d/2)<7))continue;solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type:RD[0],sd:RD[3]});q++}/* plain boulders on the paths, drawn like the forest's */
   for(let q=0,tr=0;q<4&&tr<3000;tr++){const x=rx+6+Math.floor(rn()*(rw-14)),y=ry+6+Math.floor(rn()*(rh-12));if(near(x,y,8)||!free(x-2,y-1,8,4,0,true))continue;if(G.rocks.some(R=>R.stump&&Math.hypot(R.x-x,R.y-y)<22))continue;/* only a few, far apart: set pieces */
     solidify(x,y,4,2);mark(x-2,y-2,8,5,1);G.rocks.push({x,y,w:4,d:2,stump:1,big:q%2,sd:(rn()*1e9)>>>0});q++}}
 // ---- the edge: crags packed along the solid creep all round (nothing that blocks is undrawn): tall along the north, middling at the sides,
@@ -8672,8 +8725,8 @@ piece('bane',{kind:'plant',label:'Bane (toxic yellow-green bells)',studio:['bane
 // (16 px a tile, wrapping every 64: cells of 8 that divide it)
 function crgGroundTex(x,y,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c),cx=Math.floor(x/8),cy=Math.floor(y/8);/* the first crags ground, back (owner, Dec 11): grit with stones lying in it */
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const X0=cx+a,Y0=cy+b;if(h(X0,Y0,51)>.42)continue;const px=X0*8+1+h(X0,Y0,52)*6,py=Y0*8+1+h(X0,Y0,53)*6,r=1.2+h(X0,Y0,54)*1.8,ex=(x+.5-px)/(r*1.3),ey=(y+.5-py)/r,d=ex*ex+ey*ey;
-    if(d<1){return ey<-.45||(ex<-.6&&ey<0)?[52,49,56]:ey>.55?[16,15,18]:[30,28,33]}if(d<1.6&&ey>.6)return[3,3,4]}/* a stone: lit top, dark foot, its shadow on the grit */
-  const f=h(x,y,56);if(f<.05)return[3,3,4];if(f>.95)return[22,21,24];return[10,10,12]}
+    if(d<1){return ey<-.45||(ex<-.6&&ey<0)?[120,112,104]:ey>.55?[40,37,36]:[84,78,74]}if(d<1.6&&ey>.6)return[18,16,16]}/* a stone: lit top, dark foot, its shadow on the grit */
+  const f=h(x,y,56);if(f<.06)return[26,24,24];if(f>.94)return[78,72,68];return[52,48,46]}/* lighter than the water, so the paths read as solid ground */
 // ---- deer: a few does grazing in the long grass. Harmless: they lift their heads when you come near and bound off if you come closer.
 // Frames baked once (34x30 art px, facing east; west is the mirror), lit like a prop (cold cast: fur, not stone)
 let GDA=null;
