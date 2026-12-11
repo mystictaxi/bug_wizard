@@ -8784,7 +8784,7 @@ function ghoulFlameOver(){if(FJ.empty||!ghouls.length)return;fjRender();if(!FJ.b
     g2.globalCompositeOperation='source-in';g2.globalAlpha=1;for(const o of rows)g2.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);g2.globalCompositeOperation='source-over';
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;const dx=Math.floor(T.a*bx+T.e),dy=Math.floor(T.d*by+T.f),dw=Math.ceil(T.a*bW),dh=Math.ceil(T.d*bH);ctx.drawImage(M,dx,dy,dw,dh,dx,dy,dw,dh);ctx.restore()}}
 function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6)drawGhoul(g)}/* one standing just south of the player is drawn again over him */
-const GH_RISE=1.7,GH_DIE=1.4,GH_SLOW=.4/* real slow until close (owner) */,GH_LUNGE=5.2,GH_REACH=2.4,GH_HP=30,GH_WAKE=3.4,GH_SHAKE=6;
+const GH_RISE=1.7,GH_DIE=1.4,GH_SLOW=.4/* real slow until close (owner) */,GH_LUNGE=5.2,GH_REACH=2.4,GH_HP=15/* half (owner, Dec 11) */,GH_WAKE=3.4,GH_SHAKE=6;
 /* where they lie: in ambushes (owner: "they rise in groups... always multiple, from different directions"): a spot in the water well away from the start,
    and three or four round it, 3 to 4.5 tiles out, spread round the circle; each ambush at least 16 tiles from the next */
 function ghoulPlace(){ghouls=[];if(!CRY)return;const cand=[],wet=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&CRY.d[k]&&!solid[k]};
