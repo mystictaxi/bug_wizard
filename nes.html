@@ -6571,7 +6571,7 @@ function makeWebWall(t){// a wall of web across a hallway: blocks the player and
   WEB.walls.push({x:cx,y:cy,k:Math.floor(cx)+Math.floor(cy)*W});WEB.had=null}
 function webWallAt(x,y){if(!webWall)return;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const t=webCross(Math.floor(x)+a,Math.floor(y)+b);if(t&&!t.some(k=>webWall[k])&&!WEB.walls.some(w=>Math.hypot(w.x-x,w.y-y)<4)){makeWebWall(t);return}}}
 function pushWebWall(o,r){if(!webWall)return;const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(webWall[k]&&webT[k]>.05)pushRect(o,r,x,y)}}
-// SNARE (owner, Dec 11): web is sticky everywhere. Any part of him touching web (WEB_STICK or thicker, not already burning) holds him fast:
+// SNARE: web is sticky everywhere. Any part of him touching web (WEB_STICK or thicker, not already burning) holds him fast:
 // no walking out, no wearing off. Only the web itself going frees him: burn it (firing while caught heats the strands that hold him) or cut it (the sword hacks the web he's in first).
 const WEB_STICK=.2,SNARE_R=.33;
 function webHeld(x,y,r=SNARE_R){const o=[];if(!webT)return o;for(let j=Math.floor(y-r);j<=Math.floor(y+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++){if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(webT[k]<=WEB_STICK||webB[k]>0||solid[k])continue;if(Math.hypot(x-clamp(x,i,i+1),y-clamp(y,j,j+1))<r)o.push(k)}return o}
