@@ -75,10 +75,12 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   if(SWD()&&P.swordCd<=0&&!(P.webbed>0)&&!(introT>0)&&!P.cocoon&&!P.grabbed&&!P.gheld&&!P.fly&&state==='play'){const SR=swordR();let best=null,bd=SR-.2;const cand=(x,y,rad)=>{const d=Math.hypot(x-P.x,y-P.y)-rad;if(d<bd){bd=d;best={x,y}}};
     for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig)cand(m.x,m.y,m.r);for(const b of beetles)if(!b.dead)cand(b.x,b.y,.55);for(const f of foes)if(!f.dead)cand(f.x,f.y,.35);for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')cand(g.x,g.y,.35);
     if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)cand(S.x,S.y,.45);for(const n of nests)if(n.state==='active')cand(n.fx,n.fy,.4);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
-    const man=burnHeld&&!(CARTM&&CART&&CART.held);/* aimed by hand: swing where you aim, whether or not anything is there */
-    if(man||best){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);swordSwing(man?P.aim:Math.atan2(best.y-P.y,best.x-P.x),SR,1.15,swordDmg())}}
+    const man=burnHeld&&!(introT>0)&&!(CARTM&&CART&&CART.held);/* aimed by hand: swing where you aim, whether or not anything is there */
+    if(man||best){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);swordSwing(man?swingAim():Math.atan2(best.y-P.y,best.x-P.x),SR,1.15,swordDmg())}}
   swordTick();
-  if(SWD()&&state==='play'&&!(P.swordT>0))chopTick();/* between fights the blade hacks webs and closet doors (3 blows each) */
+  /* a swing by hand goes the way you push (owner): the direction keys or stick, else the way he faces; never the flame's old aim */
+  function swingAim(){if(window.BOT)return P.aim;if(il>.1)return Math.atan2(iy,ix);return(P.d8??2)*Math.PI/4}/* never the mouse: a click to swing turned him toward the pointer (owner) */
+  if(SWD()&&state==='play'&&!(P.swordT>0)&&!burnHeld)chopTick();/* not while you swing by hand: it would turn him toward the web *//* between fights the blade hacks webs and closet doors (3 blows each) */
   stkTick(dt);
   // rainbow bugs: rare, harmless, skittish; touching one heals you fully
   if(t>=nextRainbow&&nests.some(n=>NESTB(n)&&n.state==='active'))nextRainbow=t+rnd(40,80);/* never at random in a nest fight: there they come only at set moments (halfway through, a rhino beetle down, the nest burned) */
