@@ -1188,6 +1188,17 @@ function crySwarmTick(dt){if(!CRY||!CRY.sw||state!=='play')return;for(const S of
       ghouls.push({x:gx,y:gy,sw:S,st:'wait',k:-(q*rnd(.15,.35)),hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});q++}}}
 // how deep the water is at tile k: 0 dry, 1 over the boots (the forest's ponds, the crypt's ankle-deep floor), 1.6 to the knee (the crypt's sinks)
 function wetD(k){if(gard&&gard.wet)return gard.crag?crgWetD(k):gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1.6:CRY.d[k]?1:0;return 0}
+// cobwebs: old webs strung wall to wall (or wall to sarcophagus) across the crypt's passages, so they close the way: you burn or cut through (they hold you like
+// any web). A span runs across a passage (4-5 tiles, open on both sides of it), never in a junction, by the start, in a swarm room or over
+// knee-deep water; spans keep COB.gap tiles apart. No spiders: nothing spun them lately. Each is a web wall (makeWebWall), drawn from its middle.
+const COB={gap:12,keep:.7,maxW:5};
+function cryptCobwebs(){if(!webT||!webWall)return;const sw=new Set(L1R.filter(r=>/^swarm/.test(r.id)).map(r=>r.i)),wl=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&(solid[x+y*W]===1||furn[x+y*W]===FT.SARC)/* a wall, or a sarcophagus to tie to */,cs=[];
+  for(let k=W+1;k<N-W-1;k++){if(solid[k])continue;const i=k%W,j=(k/W)|0;
+    for(const[dx,dy]of[[1,0],[0,1]]){if(!wl(i-dx,j-dy))continue;/* starts at a wall */let n=0;while(n<=COB.maxW&&!isSolid(i+dx*n,j+dy*n))n++;if(n<3||n>COB.maxW||!wl(i+dx*n,j+dy*n))continue;
+      const t=[];let ok=true;for(let q=0;q<n;q++){const x=i+dx*q,y=j+dy*q,kk=x+y*W;if(isSolid(x+dy,y+dx)||isSolid(x-dy,y-dx)||isSolid(x+dy*2,y+dx*2)||isSolid(x-dy*2,y-dx*2)||sw.has(cellOf[kk])||(CRY&&CRY.d[kk]>1)){ok=false;break}t.push(kk)}
+      const mx=i+dx*n/2,my=j+dy*n/2;if(ok&&Math.hypot(mx-SX,my-SY)>10)cs.push({t,x:mx,y:my})}}
+  for(let q=cs.length-1;q>0;q--){const r=Math.floor(Math.random()*(q+1));[cs[q],cs[r]]=[cs[r],cs[q]]}
+  for(const c of cs){if(Math.random()>COB.keep||WEB.walls.some(w=>Math.hypot(w.x-c.x,w.y-c.y)<COB.gap))continue;makeWebWall(c.t)}}
 // ---------- columns & floor supports: the room-aware planner every builder uses (Level 1 now, the general builder later) ----------
 // rooms: [{i,id,kind:'room'|'hall',g:grade,wing,rects,H}], room: Int16Array tile->room index, keep: [[x,y]] spots to leave clear (start, supply).
 // Needs solid/wallH/lvl/stair/doors/hearths built and the fixed furniture placed. Fills L1C/colAt and marks the tiles solid 7.
@@ -1920,7 +1931,7 @@ function reset(){introT=0;FLOORT=null;/* floor textures depend on the map (the f
    const rs=L1R.filter(r=>r.role==='search'||r.role==='payoff');
    for(let q=0,tr=0;q<5&&tr<200;tr++){const r=rs[Math.floor(Math.random()*rs.length)],[rx,ry,rw,rh]=r.rects[0];if(rw<8||rh<8)continue;const[x,y]=webSnap(rx+3+Math.random()*(rw-6),ry+3+Math.random()*(rh-6));if(!ok(x,y)||homes.some(h=>Math.hypot(h[0]-x,h[1]-y)<8))continue;fill(x,y,rnd(3,4.5));q++}
    for(const[hx,hy,hr]of homes){const n=hr>3.2?2:1;for(let q=0;q<n;q++){const a=Math.random()*6.283,x=hx+Math.cos(a)*hr*.5,y=hy+Math.sin(a)*hr*.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;L1SPI.push(/* level 1: the webs are up from the start, their spiders come out once the first nest burns (owner, Dec 6) */{nest:null,home:{x:hx,y:hy},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:14,max:14,flash:0,shotT:rnd(1,3),aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28})}}}
-  if(!SWR&&!PUBM)placeWebVictims();if(L1M&&!BOSSM&&!SWR&&!PUBM)cocoonRooms();buildTerr();
+  if(!SWR&&!PUBM)placeWebVictims();if(CRM&&!STUDIO)cryptCobwebs();if(L1M&&!BOSSM&&!SWR&&!PUBM)cocoonRooms();buildTerr();
   rainbows=[];nextRainbow=BOSSM?1e9:rnd(150,210);
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
   if(CRM&&!STUDIO)cryptChestOrbs();/* the crypt's chests each hold an upgrade (before the bombs take any) */
@@ -9196,7 +9207,7 @@ function ghoulFlameOver(){if(FJ.empty||!ghouls.length)return;fjRender();if(!FJ.b
     const sv=ctx;ctx=g2;drawGhoul.k=1;try{drawGhoul(g)}finally{drawGhoul.k=0;ctx=sv}
     g2.globalCompositeOperation='source-in';g2.globalAlpha=1;for(const o of rows)g2.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);g2.globalCompositeOperation='source-over';
     ctx.save();ghoulCut(ctx,g);ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;const dx=Math.floor(T.a*bx+T.e),dy=Math.floor(T.d*by+T.f),dw=Math.ceil(T.a*bW),dh=Math.ceil(T.d*bH);ctx.drawImage(M,dx,dy,dw,dh,dx,dy,dw,dh);ctx.restore()}}
-function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6){ctx.save();ghoulCut(ctx,g);drawGhoul(g);ctx.restore()}}
+/* drawn over him: ghouls just south of him, and one biting him from beside or in front (from behind it stays behind him) */function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&(P.gheld===g&&!P.cocoon&&g.y>P.y-.2||g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6)){ctx.save();ghoulCut(ctx,g);drawGhoul(g);ctx.restore()}}
 /* the redraws over the player and the flame (ghoulFront, ghoulFlameOver) come after the depth pass: cut out every column standing south of the
    ghoul, or it is painted over the pillar that hides it (owner, Dec 11: ghouls clipped through the columns) */
 function ghoulCut(c,g){const u=Math.max(1,Math.round(TS/16));let any=0;c.beginPath();c.rect(-1e4,-1e4,3e4,3e4);

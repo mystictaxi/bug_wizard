@@ -96,3 +96,14 @@ function crySwarmTick(dt){if(!CRY||!CRY.sw||state!=='play')return;for(const S of
       ghouls.push({x:gx,y:gy,sw:S,st:'wait',k:-(q*rnd(.15,.35)),hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});q++}}}
 // how deep the water is at tile k: 0 dry, 1 over the boots (the forest's ponds, the crypt's ankle-deep floor), 1.6 to the knee (the crypt's sinks)
 function wetD(k){if(gard&&gard.wet)return gard.crag?crgWetD(k):gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1.6:CRY.d[k]?1:0;return 0}
+// cobwebs: old webs strung wall to wall (or wall to sarcophagus) across the crypt's passages, so they close the way: you burn or cut through (they hold you like
+// any web). A span runs across a passage (4-5 tiles, open on both sides of it), never in a junction, by the start, in a swarm room or over
+// knee-deep water; spans keep COB.gap tiles apart. No spiders: nothing spun them lately. Each is a web wall (makeWebWall), drawn from its middle.
+const COB={gap:12,keep:.7,maxW:5};
+function cryptCobwebs(){if(!webT||!webWall)return;const sw=new Set(L1R.filter(r=>/^swarm/.test(r.id)).map(r=>r.i)),wl=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&(solid[x+y*W]===1||furn[x+y*W]===FT.SARC)/* a wall, or a sarcophagus to tie to */,cs=[];
+  for(let k=W+1;k<N-W-1;k++){if(solid[k])continue;const i=k%W,j=(k/W)|0;
+    for(const[dx,dy]of[[1,0],[0,1]]){if(!wl(i-dx,j-dy))continue;/* starts at a wall */let n=0;while(n<=COB.maxW&&!isSolid(i+dx*n,j+dy*n))n++;if(n<3||n>COB.maxW||!wl(i+dx*n,j+dy*n))continue;
+      const t=[];let ok=true;for(let q=0;q<n;q++){const x=i+dx*q,y=j+dy*q,kk=x+y*W;if(isSolid(x+dy,y+dx)||isSolid(x-dy,y-dx)||isSolid(x+dy*2,y+dx*2)||isSolid(x-dy*2,y-dx*2)||sw.has(cellOf[kk])||(CRY&&CRY.d[kk]>1)){ok=false;break}t.push(kk)}
+      const mx=i+dx*n/2,my=j+dy*n/2;if(ok&&Math.hypot(mx-SX,my-SY)>10)cs.push({t,x:mx,y:my})}}
+  for(let q=cs.length-1;q>0;q--){const r=Math.floor(Math.random()*(q+1));[cs[q],cs[r]]=[cs[r],cs[q]]}
+  for(const c of cs){if(Math.random()>COB.keep||WEB.walls.some(w=>Math.hypot(w.x-c.x,w.y-c.y)<COB.gap))continue;makeWebWall(c.t)}}
