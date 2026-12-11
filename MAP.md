@@ -264,7 +264,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
 | `creatures/undead/ghoul.js` | 145 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, ghoulPlace, ghoulRing, ghoulLetGo, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulHeld, ghoulUpdate, ghoulStudio |
-| `creatures/undead/skull-chain.js` | 185 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, skullArt, drawSkullHead, skullFront, skullQueue, SK_FIGHT, SK_HP, skullPlace, SK_BODY, skullFree, skullStep, skullMouth, hurtSkull, skullLetGo, skullUpdate, skullStudio, skullTongueDraw |
+| `creatures/undead/skull-chain.js` | 203 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullArt, drawSkullHead, skullFront, skullQueue, SK_FIGHT, SK_HP, skullPlace, SK_BODY, skullFree, skullBlocker, skullStep, skullMouth, hurtSkull, skullLetGo, skullUpdate, skullStudio, skullTongueDraw |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
 | `render/lights.js` | 47 | drawLights, dodgeOp, drawLights0 |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
