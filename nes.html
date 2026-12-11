@@ -9682,7 +9682,7 @@ function skBugDraw(S){const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),px=(
 
 /* where it comes up: open water a few passages away, out of your sight if it can be, so it bursts out of a side passage */
 function skullSurfaceSpot(e){let best=null,bs=-1e9;for(let q=0;q<800;q++){const x=Math.floor(rnd(4,W-4))+.5,y=Math.floor(rnd(4,H-4))+.5,d=Math.hypot(x-P.x,y-P.y);if(!CRY.d[Math.floor(x)+Math.floor(y)*W]||!skullFree(x,y))continue;
-  const sc=Math.min(d,30)+Math.random()*12/* far off, somewhere you'll have to go and find it */;if(sc>bs){bs=sc;best=[x,y]}}return best}
+  const sc=d+Math.random()*6/* as far from you as the water goes: you have to hunt for it */;if(sc>bs){bs=sc;best=[x,y]}}return best}
 /* charging, it smashes any free-standing column in its way: the pier is gone, a burst of stone and a crack, the water open where it stood */
 function skullSmash(x,y){const r=SK_BODY+.1;for(let b=Math.floor(y-r);b<=Math.floor(y+r);b++)for(let a=Math.floor(x-r);a<=Math.floor(x+r);a++){const k=a+b*W;if(k<0||k>=N||solid[k]!==7||!colAt||colAt[k]<0)continue;const S=L1C[colAt[k]];if(!S||!S.hall)continue;
   if(Math.hypot(x-clamp(x,a,a+1),y-clamp(y,b,b+1))>=r)continue;solid[k]=0;wallH[k]=0;colAt[k]=-1;const cx=a+.5,cy=b+.5;S.x=-99;S.y=-99;
