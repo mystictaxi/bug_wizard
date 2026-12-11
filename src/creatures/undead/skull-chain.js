@@ -165,7 +165,7 @@ function skullBrood(){return mites.filter(m=>m.brood&&!m.dead)}
 let skCine=null;const SKC={pan:.9,hold:1.9,back:.8};
 function skCineTick(dt){updMusic(dt);const C=skCine,e=C.e,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<SKC.pan?es(C.t/SKC.pan):C.t<SKC.pan+SKC.hold?1:1-es((C.t-SKC.pan-SKC.hold)/SKC.back);
   camX=C.x0+(e.x-C.x0)*f;camY=C.y0+(e.y-2.2-C.y0)*f;const h=C.t-SKC.pan;
-  if(C.t>SKC.pan*.6){/* it turns its face to you as the camera arrives */let da=skWrap(Math.atan2(P.x-e.x,P.y-e.y)-e.yaw);e.yaw+=Math.sign(da)*Math.min(Math.abs(da),dt*3);e.dir=skullDir(e.yaw)}
+  /* it keeps facing the way it lay until the camera is back with you; only then does it turn */
   if(h>=0&&!C.r){C.r=1;sfx('roar');sfx('hwake');shake=Math.max(shake,.8)}
   e.lift=h<0?0:h<.25?Math.round(h/.25*14):h<SKC.hold-.3?14-(Math.floor(t*18)&1):Math.max(0,Math.round((SKC.hold-h)/.3*14));e.sw=Math.floor(t*6)&1;
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
