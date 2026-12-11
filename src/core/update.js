@@ -76,7 +76,8 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
     for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig)cand(m.x,m.y,m.r);for(const b of beetles)if(!b.dead)cand(b.x,b.y,.55);for(const f of foes)if(!f.dead)cand(f.x,f.y,.35);for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')cand(g.x,g.y,.35);
     if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)cand(S.x,S.y,.45);for(const n of nests)if(n.state==='active')cand(n.fx,n.fy,.4);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
     const man=burnHeld&&!(CARTM&&CART&&CART.held);/* aimed by hand: swing where you aim, whether or not anything is there */
-    if(man||best){cartLetGo();P.swordCd=Math.max(.3,.42-(P.sword-1)*.015);swordHit(man?P.aim:Math.atan2(best.y-P.y,best.x-P.x),SR,1.15,swordDmg())}}
+    if(man||best){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);swordSwing(man?P.aim:Math.atan2(best.y-P.y,best.x-P.x),SR,1.15,swordDmg())}}
+  swordTick();
   if(SWD()&&state==='play'&&!(P.swordT>0))chopTick();/* between fights the blade hacks webs and closet doors (3 blows each) */
   stkTick(dt);
   // rainbow bugs: rare, harmless, skittish; touching one heals you fully
