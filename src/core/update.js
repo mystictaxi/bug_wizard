@@ -1,5 +1,5 @@
 // ---------- update ----------
-function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}
+function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}if(skCine){skCineTick(dt);return}
   beatT+=dt;if(beatT>=BEAT){beatT-=BEAT;onBeat()}pulse=Math.max(0,pulse-dt*3);shake=Math.max(0,shake-dt);
 
   if(bait){bait.life-=dt;if(bait.life<=0){bait=null;baitCd=BAIT_CD;updBtns()}}else if(baitCd>0){const was=Math.ceil(baitCd);baitCd=Math.max(0,baitCd-dt);if(Math.ceil(baitCd)!==was)updBtns()}
@@ -61,7 +61,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
       if(!w.hit&&w.t>=.17){w.hit=true;const ca=Math.cos(w.a),sa=Math.sin(w.a);let tipHit=false;
         const ht=(x,y,pad)=>{const dx=x-P.x,dy=y-P.y,al=dx*ca+dy*sa,pe=Math.abs(-dx*sa+dy*ca);if(al<=0||al>WR+pad||pe>.6+pad)return 0;if(al>WR*.7){tipHit=true;return 1.5}return 1};
         for(const m of mites){if(m.dead)continue;const k=ht(m.x,m.y,0);if(!k)continue;if(m.kind==='pill'&&curl(m,ca,sa))continue;killMite(m)}
-        for(const b of beetles){const k=ht(b.x,b.y,.4);if(k)hurtBeetle(b,4*k)}for(const f of foes){const k=ht(f.x,f.y,.4);if(k)hurtFoe(f,4*k)}for(const g of ghouls){const k=ht(g.x,g.y,.4);if(k)hurtGhoul(g,4*k)}
+        for(const b of beetles){const k=ht(b.x,b.y,.4);if(k)hurtBeetle(b,4*k)}for(const f of foes){const k=ht(f.x,f.y,.4);if(k)hurtFoe(f,4*k)}for(const g of ghouls){const k=ht(g.x,g.y,.4);if(k)hurtGhoul(g,4*k)}for(const e of skulls){const k=ht(e.x,e.y,1.4);if(k)hurtSkull(e,4*k)}
         for(const n of nests)if(n.state==='active'){const k=ht(n.fx,n.fy,.3);if(k)hurtNest(n,5*k)}
         for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden)return;const k=ht(sg.x,sg.y,.8);if(!k)return;c._fh=t;if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,5*k,sg)}else if(sg.flesh){hurtCent(c,4*k,sg);recoil(c)}});
         const tx=P.x+ca*WR,ty=P.y+sa*WR;cracks.push({x:tx,y:ty,life:.22});sfx('crack');burst(tx,ty,14,'#fff6d8',6);rings.push({x:tx,y:ty,r:.1,life:.3,c:'255,246,216'});shake=Math.max(shake,tipHit?.3:.15);if(tipHit){txt(tx,ty-.6,'CRACK!','#fff6d8',16);hitstop=Math.max(hitstop,.06)}}
@@ -75,7 +75,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
     for(const b of beetles)cand(b.x,b.y,.55);for(const f of foes)cand(f.x,f.y,.35);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
     if(best){let arc=1.15;if(LONG()){P.combo=(P.combo+1)%3;P.swSweep=P.combo===0?1:0;arc=1.35}else P.swSweep=0;const SR2=swordR();if(P.swSweep){arc=3.2;spinPush(SR2)}P.swordCd=LONG()?Math.max(.22,(P.swSweep?.5:.34)-(P.flame-1)*.015):Math.max(.15,.24-(P.flame-1)*.012);swordHit(Math.atan2(best.y-P.y,best.x-P.x),SR2,arc,10)}}
   if(SWD()&&P.swordCd<=0&&!(P.webbed>0)&&!(introT>0)&&!P.cocoon&&!P.grabbed&&!P.gheld&&!P.fly&&state==='play'){const SR=swordR();let best=null,bd=SR-.2;const cand=(x,y,rad)=>{const d=Math.hypot(x-P.x,y-P.y)-rad;if(d<bd){bd=d;best={x,y}}};
-    for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig)cand(m.x,m.y,m.r);for(const b of beetles)if(!b.dead)cand(b.x,b.y,.55);for(const f of foes)if(!f.dead)cand(f.x,f.y,.35);for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')cand(g.x,g.y,.35);
+    for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig)cand(m.x,m.y,m.r);for(const b of beetles)if(!b.dead)cand(b.x,b.y,.55);for(const f of foes)if(!f.dead)cand(f.x,f.y,.35);for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')cand(g.x,g.y,.35);for(const e of skulls)if(SK_FIGHT&&e.st!=='dead'&&!e.studio)cand(e.x,e.y,1.5);
     if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)cand(S.x,S.y,.45);for(const n of nests)if(n.state==='active')cand(n.fx,n.fy,.4);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
     const man=burnHeld&&!(introT>0)&&!(CARTM&&CART&&CART.held);/* aimed by hand: swing where you aim, whether or not anything is there */
     if(best||man&&!P.snare/* caught: a hand swing cuts the web (chopTick) */){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);swordSwing(man?swingAim():Math.atan2(best.y-P.y,best.x-P.x),SR,1.15,swordDmg())}}
@@ -117,7 +117,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
     for(const m of mites){if(m.dead||m.climb>0||Math.hypot(m.x-j.x,m.y-j.y)>m.r+.16+.03*(P.fW||P.flame))continue;if(m.kind==='pill'&&(m.ball>0||curl(m,j.vx,j.vy)))continue;if(m.kind==='helm'&&helmBlock(m,j))continue;m._fh=t;if(oneHit(m)){killMite(m);continue}m.hp-=(.7+.1*(P.flame-1))*(m.kind==='ram'&&(m.rs==='wind'||m.rs==='dash')?.1:1)/* a ram bug's bone shield takes the flame while it rears and charges */;if(m.hp<=0)killMite(m)}
     for(const b of beetles)if(Math.hypot(b.x-j.x,b.y-j.y)<.6&&(b._fh=t))hurtBeetle(b,(b.state==='stun'||b.state==='rest'?.24:.1)*FHEAT());
     for(const f of foes)if(Math.hypot(f.x-j.x,f.y-j.y)<.55&&(f._fh=t))hurtFoe(f,.25*FHEAT());
-    ghoulJet(j);
+    ghoulJet(j);for(const e of skulls)if(Math.hypot(e.x-j.x,e.y-.6-j.y)<1.7&&(e._fh=t))hurtSkull(e,.25*FHEAT());
     if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&Math.hypot(S.x-j.x,S.y-j.y)<.6)stridHurt(S,.12*FHEAT(),1);/* its hard, quick body takes the flame half as well as other foes */
     for(const n of nests)if(n.state!=='dead'&&n.kind==='floor'&&Math.hypot(n.fx-j.x,n.fy-j.y)<.5)hurtNest(n,.08);
     for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,.04*FHEAT(),sg)}else if(sg.flesh){hurtCent(c,.12*FHEAT(),sg);recoil(c)}if(BC(c)&&sg.flesh&&!sg.burnt&&t>(BF.painT||0)){BF.painT=t+rnd(1.4,2.4);BF.painN=(BF.painN||0)+1;sfx(BF.painN%2?'bsqueal':'roar')}if(BC(c)&&sg.flesh&&Math.random()<.35&&BF.smoke.length<160){BF.smoke.push({x:sg.x+rnd(-.5,.5),y:sg.y+rnd(-.3,.3),z:rnd(.2,.6),vx:rnd(-.25,.25),vz:rnd(.7,1.4),life:rnd(.8,1.4),max:1.4,s:rnd(.14,.26),c:Math.random()<.5?'90,84,88':'60,54,58'});if(Math.random()<.05)sfx('sizzle')}});
@@ -252,7 +252,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.8);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;d.spin+=dt*12;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
   runnerFire(dt);for(const c of scorch)c.life-=dt;scorch=scorch.filter(c=>c.life>0);for(const c of cracks)c.life-=dt;cracks=cracks.filter(c=>c.life>0);burrows=burrows.filter(h=>t<h.t1+HOLE_SHUT);flashA=Math.max(0,flashA-dt*2.5);redA=Math.max(0,redA-dt*1.2);
   for(const hh of hearths)if(hh.lit&&Math.random()<.5)parts.push({x:hh.x+rnd(-.5,.5),y:hh.y+rnd(-.2,.2),vx:rnd(-.3,.3),vy:-rnd(.4,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.09});
-  ghoulUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt)}mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
+  ghoulUpdate(dt);skullUpdate(dt);skBugUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt)}mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);
   for(const f of fog){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92;f.r+=dt*(f.smoke?.7:1.3);f.life-=dt}fog=fog.filter(f=>f.life>0);
   for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);

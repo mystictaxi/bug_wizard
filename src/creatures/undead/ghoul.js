@@ -10,7 +10,7 @@ const GHOUL={v:['.......................|.......KKKKKKKK........|......Khbbbhbbb
   '.......................|.......KKKKKKKK........|......KbhhbbhbbK.......|.....KhbbbHbbhhbK......|.....KhbbbHbbhhbK......|.....KbhbbbbHbbbK......|....KKhbHHbbbhhbbK.....|...KKcKbhhbbHbbbhKK....|...KcCcKhKhbbhKbhKcCK..|..KcCaKcKh.Kh.KhKcKaCcK|..KcAKcCKH.h..h.KCcKAcK|.KcAaKcCKh.h.KhKhKcKaK.|.KaKKCcCKh.h..h.KcKKaK.|.KaKnKcCcKh.hK.hKCcKnKa|.a.KbKCcCKKcKCcKcCcKbK.|.a.KnKcCcCaKcCaKCcCKnK.|...KbKcCaCcKcCaKcCKKbK.|.a.KnKCcaCcCnCaCcCKKnK.|...KbKcCaKcCnCcaCcKKbK.|..KnbKCcKcCcKcCKcKKbnK.|..KbKKcKcCKcCKCcKcKKbK.|..K.KKCKaKKCKKaKKCK.K..|..a.a.KcK.KaK.KcK.K.a..|..a...K.a.KnK.Ka...a...|.......a.KnbK.KnbK.a...|.........KnK...KnK.....|........KnaK...KanK....|........KfK.....KfK....|........KnK.....KnK....|.......KnnbK...KbnnK...|.......KKKKK...KKKKK...'.split('|'),
   '.......................|.......................|.......................|...........KKKKKK......|.....KKKK.KhhbbbbKK....|...KKcCcCchhHbbbbbbK...|..KcCaKcCchhbbbbbbbbK..|..KcAKcCbchhhbbbbbbbK..|..KCaKcCKcchhbbbKKKbK..|..KcAKcCKccChbbKKKKbK..|..KaKcCcKccChKfKbbbbK..|..KaKcCcKccChRbKbKbK...|..Ka.KcCcccCKhrKKKKK...|..a..KcCcccChKbKbKbK...|..a..KCcCccKhKnbnnK....|....KcCcacKaKhKKKK.....|....KcCaCc.a.h.........|....KCcaCcCK.h.........|....KcCaKbKK...........|....KCcKKnK............|...KcCcKKbnK...........|...KcKcCKKnbK..........|...KCKCcCKaKK..........|...a.KcKCKa............|...a.KnKKnK.a..........|.....KnK.KnK...........|....KnK...KnK..........|....KaK....KnK.........|....KnK....KfK.........|...KnnbK..KbnnK........|...KKKKK..KKKKK........'.split('|')],
   /* two tones a material, shadow and lit (as Worb); the shroud is the crypt's own algae greens */
-  ramp:{n:['#2c2a22','#4a4738','#928c70','#928c70'],r:['#140c0e','#28181c','#462a2e','#462a2e'],c:['#0e1c10','#1a321e','#2c4a2a','#2c4a2a'],a:['#081808','#103010','#22501f','#22501f'],h:['#08090a','#101214','#282e30','#282e30'],f:['#1a201c','#202622','#343c38','#343c38']},
+  ramp:{n:['#24202e','#4e4662','#9a90b4','#9a90b4']/* pale, sick lavender skin */,r:['#140c0e','#28181c','#462a2e','#462a2e'],c:['#0e1c10','#1a321e','#2c4a2a','#2c4a2a'],a:['#081808','#103010','#22501f','#22501f'],h:['#08090a','#101214','#282e30','#282e30'],f:['#1a201c','#202622','#343c38','#343c38']},
   key:{n:['n',1],b:['n',2],r:['r',1],R:['r',2],c:['c',1],C:['c',2],a:['a',1],A:['a',2],h:['h',1],H:['h',2],f:['f',2]},c:new Map(),H:31,cx:11};
 /* the posed parts, lit as the body is (ghoulArt): 3 the left arm raised, claws spread (4 the same, right); 5 an arm thrust out side on, claws open */
 {const armUp=['K...K...K','nK..n..Kn','KnK.n.KnK','.KnKnKnK.','..KnbnK..','...KnK...','...KnK...','..KbK....','..KnK....','.KnK.....','.KcCK....','KcCaCK...','KCcK.a...','.a.a.....'];
@@ -102,7 +102,7 @@ function ghoulPlace(){ghouls=[];if(!CRY)return;const cand=[],wet=(x,y)=>{const k
     if(mem.length<3)continue;const A={x:cx,y:cy,sprung:0};amb.push(A);for(const m of mem)ghouls.push({x:m.x,y:m.y,amb:A,st:'sunk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}}
 function ghoulRing(g){if(CRY)(CRY.wr||(CRY.wr=[])).push({x:g.x,y:g.y+.2,b:t})}
 function ghoulLetGo(g){if(P.gheld===g){P.gheld=null;P.inv=Math.max(P.inv,1)}}
-function hurtGhoul(g,d){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='rise'&&g.k<.4)return;g.hp-=d;g.flash=.1;if(g.hp<=0){ghoulLetGo(g);g.st='die';g.k=0;bigKills++;sfx('gdie');ghoulRing(g);txt(g.x,g.y-1,'+'+award('ghoul'),'#ffcf5a',18);burst(g.x,g.y-.6,26,'#22501f',5);burst(g.x,g.y-.6,12,'#928c70',4)}}
+function hurtGhoul(g,d){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='rise'&&g.k<.4)return;g.hp-=d;g.flash=.1;if(g.hp<=0){ghoulLetGo(g);g.st='die';g.k=0;bigKills++;sfx('gdie');ghoulRing(g);txt(g.x,g.y-1,'+'+award('ghoul'),'#ffcf5a',18);burst(g.x,g.y-.6,26,'#22501f',5);burst(g.x,g.y-.6,12,'#9a90b4',4)}}
 function ghoulJet(j){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&Math.hypot(g.x-j.x,g.y-.3-j.y)<.6&&(g._fh=t))hurtGhoul(g,.25*FHEAT())}
 /* a bomb (owner, Dec 11: bombs hurt ghouls): 12 of its 15, thrown back up to a tile and staggered; one holding you lets go */
 function ghoulBomb(cx,cy,tx,ty){for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||!inArea(g.x,g.y,tx,ty))continue;
@@ -115,7 +115,7 @@ function ghoulHeld(dt){const g=P.gheld;if(!g)return;if(state!=='play'||g.st!=='h
   if((P.ghN||0)>=GH_SHAKE){/* torn free: it stumbles back */const d=Math.hypot(g.x-P.x,g.y-P.y)||1,nx=g.x+(g.x-P.x)/d,ny=g.y+(g.y-P.y)/d;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}g.st='rec';g.k=0;g.cd=2.2;ghoulLetGo(g);sfx('free');return}
   g.bite=(g.bite||0)-dt;if(g.bite<=0){g.bite=1.1;g.bk=t;sfx('squish');P.inv=0;hurtPlayer(1);shake=Math.max(shake,.2)}}
 function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;return}
-  for(const g of ghouls){g.flash-=dt;
+  for(const g of ghouls){g.flash-=dt;if(g.eaten)continue;/* on the head's tongue */
     if(g.studio){ghoulStudio(g,dt);continue}
     const d=Math.hypot(P.x-g.x,P.y-g.y),fi=fidx(g.x,g.y);
     if(g.st==='sunk'){/* a bubble now and then breaks the surface over it: the only sign */if(d<11&&(g.bt-=dt)<=0){g.bt=rnd(2.5,5);ghoulRing(g)}

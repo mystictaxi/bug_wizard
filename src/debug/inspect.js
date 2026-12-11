@@ -26,6 +26,8 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'gard.toxic',id:'toxic_water',hit:(i,j)=>gard.crag&&gard.wet&&gard.wet[i+j*W],box:Q=>[X(Q.x-1),Y(Q.y-1),X(Q.x+1),Y(Q.y+1),Q.y,Q.x,Q.y]},
   {src:'gard.pools',id:'pool',hit:(i,j)=>gard.wet&&gard.wet[i+j*W],box:Q=>{const rx=Q.Rx||Q.r*(Q.sx||1),ry=Q.Ry||Q.r;return[X(Q.x-rx),Y(Q.y-ry),X(Q.x+rx),Y(Q.y+ry),Q.y-ry,Q.x,Q.y]}},
   {src:'ghouls',id:'ghoul',cre:1,box:g=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(g.y)+u*6;return[X(g.x)-11*u,fy-31*u,X(g.x)+12*u,fy,g.y,g.x,g.y]}},
+  {src:'skulls',id:'skull_chain',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*6;return[X(e.x)-30*u,fy-90*u,X(e.x)+30*u,fy,e.y,e.x,e.y]}},
+  {src:'skBugs',id:'water_strider',cre:1,box:S=>{const r=.5;return[X(S.x-r),Y(S.y-r),X(S.x+r),Y(S.y+r*.7),S.y,S.x,S.y]}},
   {src:'gard.striders',id:'water_strider',cre:1,box:S=>{const r=S.big?.9:.5;return[X(S.x-r),Y(S.y-r),X(S.x+r),Y(S.y+r*.7),1e6+S.y,S.x,S.y]}},
   {src:'LDG.runs',id:'ledge',box:R=>{const a=Math.min(...R.L),b=Math.max(...R.L)+R.h+1;return[X(R.x0),Y(a)-.5*TS,X(R.x1+1),Y(b),a+.5,(R.x0+R.x1)/2,a]}},
   {src:'LDG.ramps',id:'ledge',box:R=>[X(R.x0),Y(R.y),X(R.x1+1),Y(R.y+R.h+1),R.y+.6,R.x0,R.y]},

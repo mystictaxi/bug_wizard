@@ -1,4 +1,4 @@
-// THE FLOODED CRYPT (#crypt, title button "Crypt"): narrow stone passages (4 to 5 tiles wide) under the castle, the floor flooded throughout.
+// THE FLOODED CRYPT (#crypt, title button "Crypt"): stone passages (7 tiles wide, room for the great head) under the castle, the floor flooded throughout.
 // levels/crypt.json gives the area and the look; cryptLayout carves it into a maze for this seed and writes the result back as an ordinary
 // level (regions, start), so the builder (genL1) and the editor see what any other level file holds. Each region carries:
 //   algae  'full' (scummed over from wall to wall) or 'edge' (a fringe along the walls)
@@ -7,7 +7,7 @@
 const L1CR=levelIn(/*@JSON levels/crypt.json@*/);let CRM=false,CRY=null;
 // the maze: square junctions (cw tiles) on a grid px apart across and py apart down; the walls between are thick enough that a wall's
 // face (4.4 tiles tall in the 3/4 view) stands over its own solid rock, never over the passage beyond it
-const CRY_G={px:9,py:10,cw:5};/* passages at least 4 tiles wide (owner, Dec 10) */
+const CRY_G={px:11,py:12,cw:7};/* passages 7 tiles wide, so the great head fits down every one */
 function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.rects[0],rn=seedRng(((mapSeed||7)*7919+13)|0),ri=n=>Math.floor(rn()*n);
   const{px,py,cw}=CRY_G,nx=Math.floor((aw-cw)/px)+1,ny=Math.floor((ah-cw)/py)+1,NC=nx*ny,cx=i=>ax+i*px,cy=j=>ay+j*py;
   // a spanning maze (depth first), then loops: most dead ends joined on, and a few extra links, so it is a warren rather than a tree
@@ -19,10 +19,10 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   // rooms: blocks of junctions opened into one room, never at the start. First the flooded halls (owner, Dec 10: bigger rooms in the maze,
   // ghoul swarms in them, small columns to weave round): two blocks of 3x2 or 2x3 junctions (23 x 15 or 14 x 25 tiles), away from the
   // start; then the burial chambers, 2x2 (14 x 15). A room never touches another
-  const tomb=new Int16Array(NC).fill(-1),blk=[],put=(iw,jh,kind,far)=>{for(let tr=0;tr<300;tr++){const i=ri(nx-iw+1),j=ri(ny-jh+1),cs=[];for(let b=0;b<jh;b++)for(let a=0;a<iw;a++)cs.push(i+a+(j+b)*nx);
+  const tomb=new Int16Array(NC).fill(-1),blk=[],put=(iw,jh,kind,far,mid)=>{for(let tr=0;tr<300;tr++){const i=mid&&!tr?Math.round((nx-iw)/2):ri(nx-iw+1),j=mid&&!tr?Math.round((ny-jh)/2):ri(ny-jh+1),cs=[];for(let b=0;b<jh;b++)for(let a=0;a<iw;a++)cs.push(i+a+(j+b)*nx);
       if(i+j<far||cs.some(c=>tomb[c]>=0||c===0||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=blk.length;for(const c of cs)tomb[c]=t;blk.push({i,j,iw,jh,kind});
       for(const c of cs)for(const n of nb(c))if(cs.includes(n))link.add(key(c,n));return true}return false};
-  for(let q=0;q<2;q++){const wide=rn()<.5;put(wide?3:2,wide?2:3,'swarm',4)}
+  for(let q=0;q<2;q++){const wide=rn()<.5;put(wide?3:2,wide?2:3,'swarm',q?4:0,!q)/* the first in the middle of the crypt: the great head's room */}
   for(let q=0;q<3;q++)put(2,2,'tomb',0);
   // regions: the rooms, each junction, each passage between two junctions (4 or 5 tiles wide)
   const R=[],alg=()=>rn()<.38?'full':'edge',base={grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'},cols=[];let nT=0,nS=0;
@@ -33,7 +33,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
     const[x,y,w,h]=rect,line=(L,n0)=>{const n=Math.floor((L-9)/6)+1,o=Math.floor((L-1-(n-1)*6)/2);return[...Array(n)].map((_,q)=>n0+o+q*6)};
     if(w>=h){for(const yy of[y+4,y+h-5])for(const xx of line(w,x))cols.push([xx,yy,1,4.4,'pier'])}else for(const xx of[x+4,x+w-5])for(const yy of line(h,y))cols.push([xx,yy,1,4.4,'pier'])});
   const cAlg=new Array(NC).fill(null);
-  for(const s of link){const[a,b]=s.split(',').map(Number);if(tomb[a]>=0&&tomb[a]===tomb[b])continue;const ia=a%nx,ja=(a/nx)|0,hz=b===a+1,w=4+ri(2),off=ri(cw-w+1),ag=alg();
+  for(const s of link){const[a,b]=s.split(',').map(Number);if(tomb[a]>=0&&tomb[a]===tomb[b])continue;const ia=a%nx,ja=(a/nx)|0,hz=b===a+1,w=cw,off=0,ag=alg();
     const r=hz?[cx(ia)+cw,cy(ja)+off,px-cw,w]:[cx(ia)+off,cy(ja)+cw,w,py-cw];R.push(Object.assign({id:'p'+ia+'_'+ja+(hz?'e':'s'),name:'Passage',kind:'hall',rects:[r],algae:ag},base));
     for(const c of[a,b])if(ag==='full'&&rn()<.7)cAlg[c]='full'}
   for(let c=0;c<NC;c++){if(tomb[c]>=0)continue;const i=c%nx,j=(c/nx)|0;R.push(Object.assign({id:'c'+i+'_'+j,name:'Passage',kind:'hall',rects:[[cx(i),cy(j),cw,cw]],algae:cAlg[c]||'edge'},base))}
