@@ -226,7 +226,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/hearths.js` | 36 | drawPitDark, drawHearths |
 | `render/wall-layer.js` | 35 | wallMain, wallLay, beginWallLayer, silRing, endWallLayer, compositeWallLayer |
 | `fx/water-glint-drips.js` | 23 | drawWaterGlint, dripSnd, drawDamp, drawSpray |
-| `fx/web-walls.js` | 20 | webCross, makeWebWall, webWallAt, pushWebWall, WEB_STICK, webHeld, snareTick |
+| `fx/web-walls.js` | 36 | webCross, makeWebWall, webWallAt, pushWebWall, WEB_STICK, webHeld, snareTick, webSpan |
 | `levels/cocoon-rooms-caches.js` | 66 | COC_ROOM, BOMB_ROOM, CACHE_ROOMS, hidePiece, cacheOdds, orbCaches, bombCaches, cocoonRooms, placeWebVictims, webVics, COC_ROWS |
 | `creatures/death-pile-cocoons.js` | 39 | drawDeathPile, drawCocoon, COC_HEAP, cocUpArt, cocLieArt, COC_PILE_P, cocShadow, drawCocoonPile, drawCocoonUp |
 | `zones/nest-art.js` | 80 | NEST_P, NEST_LOBES, NEST_GUYS, nestArt, nestLive, nestForm, nestCache, nestFloor, nestOverP |
