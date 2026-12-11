@@ -299,7 +299,7 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
       const nl=Math.hypot(sn,c)||1,nx=-sn/nl,ny=c/nl,gp=q=>[px+Math.round((hx-px+c*u*.5+nx*u*q)/u)*u,fy+Math.round((hy-fy+sn*u*.5+ny*u*q)/u)*u];
       /* pommel, a two-hand leather grip, a crossguard three each side, then the blade: two pixels wide with a fuller's dark line, narrowing to a one-pixel point */
       const pts=[];for(let k=-5;k<=BL;k+=.5)pts.push([k,...pt(k)]);const gd=[-3,-2,-1,0,1,2,3].map(gp),up=Math.abs(sn)>=Math.abs(c)*.6,ox=up?u:0,oy=up?0:u,OL='#101116',wide=k=>k>=1&&k<BL-1.5;
-      for(const[k,x,y]of pts)R(x-u,y-u,wide(k)?u*3+ox:u*3,wide(k)?u*3+oy:u*3,OL);for(const[x,y]of gd)R(x-u,y-u,u*3,u*3,OL);
+      /* no outline of its own: the sprite pass outlines his whole silhouette, sword included (one drawn here doubled it) */
       for(const[k,x,y]of pts){if(k<1){R(x,y,u,u,k<-4.5?'#787878':'#503000');continue}if(!wide(k)){R(x,y,u,u,k>BL-.6?'#7c7c7c':'#bcbcbc');continue}R(x,y,u,u,'#bcbcbc');R(x+ox,y+oy,u,u,k<BL-4?'#787878':'#bcbcbc')}for(const[x,y]of gd)R(x,y,u,u,'#5c5a58');
       for(const k of[-1,-3.5]){const[x,y]=pt(k);R(x-u,y-u,u*3,u*2,'#6a4a30');R(x-u,y-u,u*3,u,'#9a7048')}};
     const kit=()=>{const a=P.aim,c=Math.cos(a),sn=Math.sin(a),sx=px+c*u*6,sy=by-u*7+sn*u*3,brk=(P.shCh??100)<100&&!(P.shield>0);if(LONG()){if(!(P.swordT>0)){const hx=px-c*u*5,hy=by-u*7-sn*u*2;R(hx,hy-u*14,u,u*13,'#e4e8f0');R(hx+u,hy-u*14,u,u*13,'#9aa4b4');R(hx,hy-u*15,u,u,'#ffffff');R(hx-u*2,hy-u,u*6,u,'#c9a14a');R(hx,hy,u*2,u*3,'#5a3a2a');R(hx,hy+u*3,u*2,u,'#c9a14a')}return}ctx.globalAlpha=brk?.55:1;
