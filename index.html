@@ -9200,7 +9200,7 @@ function ghoulFlameOver(){if(FJ.empty||!ghouls.length)return;fjRender();if(!FJ.b
     const sv=ctx;ctx=g2;drawGhoul.k=1;try{drawGhoul(g)}finally{drawGhoul.k=0;ctx=sv}
     g2.globalCompositeOperation='source-in';g2.globalAlpha=1;for(const o of rows)g2.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);g2.globalCompositeOperation='source-over';
     ctx.save();ghoulCut(ctx,g);ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;const dx=Math.floor(T.a*bx+T.e),dy=Math.floor(T.d*by+T.f),dw=Math.ceil(T.a*bW),dh=Math.ceil(T.d*bH);ctx.drawImage(M,dx,dy,dw,dh,dx,dy,dw,dh);ctx.restore()}}
-/* drawn over him: ghouls just south of him, and one biting him from any side */function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&(P.gheld===g&&!P.cocoon||g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6)){ctx.save();ghoulCut(ctx,g);drawGhoul(g);ctx.restore()}}
+/* drawn over him: ghouls just south of him, and one biting him from beside or in front (from behind it stays behind him) */function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&(P.gheld===g&&!P.cocoon&&g.y>P.y-.2||g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6)){ctx.save();ghoulCut(ctx,g);drawGhoul(g);ctx.restore()}}
 /* the redraws over the player and the flame (ghoulFront, ghoulFlameOver) come after the depth pass: cut out every column standing south of the
    ghoul, or it is painted over the pillar that hides it (owner, Dec 11: ghouls clipped through the columns) */
 function ghoulCut(c,g){const u=Math.max(1,Math.round(TS/16));let any=0;c.beginPath();c.rect(-1e4,-1e4,3e4,3e4);
