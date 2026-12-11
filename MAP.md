@@ -150,9 +150,9 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
 | `props/furniture-burning.js` | 64 | scorchRunner, runnerFire, RUNB, drawCover, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
 | `audio/music.js` | 92 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, updMusic, updateNests |
-| `player/actions.js` | 66 | dropBait, BOMB_R, explode, lightHearth, drawGlints, spinPush, useShield, updShBtn, candleR, candleTick, chopHits, chopTick, upFlame, upSword, upArmor, grantWhip |
+| `player/actions.js` | 79 | dropBait, BOMB_R, explode, lightHearth, drawGlints, spinPush, useShield, updShBtn, candleR, candleTick, chopHits, chopTick, upFlame, upSword, swordHit, swapWeapon, upArmor, grantWhip |
 | `bosses/beetle.js` | 22 | bSpan, beetleAt, lineClear, plan, CHARGE_TILES, MINI_STEP, chargeBand, lane |
-| `bosses/centipede.js` | 58 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, bandShade, litSprite, drawSwordFx, recoil, onBeat, beetleStep |
+| `bosses/centipede.js` | 61 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, bandShade, litSprite, drawSwordFx, recoil, onBeat, beetleStep |
 | `cart/cart.js` | 20 | NOCART, CART_SPEED, CART_COST, CDIR, upLoad, upSave, upApply, cartF, cartBox, cartFits, cartDist, cartNear, cartSpot |
 | `levels/great-hall-gate.js` | 6 | GATE, gateInit |
 | `levels/intro-approach.js` | 37 | INN, castleInside, AMB, ambOut, chirr, enterCastle, entryTick, gateTick, endCard, cartInit |
@@ -166,13 +166,13 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `cart/hawk.js` | 76 | BIRDC, birdArt, BIRDFLY, birdFlyArt, birdChirp, BIRD_SWARM, birdTick, BLF, birdField, birdStep, birdFly, birdGuard, birdLead |
 | `cart/thieves.js` | 50 | thiefNest, TF, tStep, thiefTick, theftSound, THIEVES, spawnThief, theftTick, cartBust, rebuildTick, strayTick |
 | `player/death.js` | 46 | deathT, DIE_T, swarmAt, cartDeath, deathTick, swarmLoss, restNest, cocoonSpot, cocoonTick, BSNAP, bossSnap, bossReset |
-| `core/update.js` | 258 | update |
+| `core/update.js` | 257 | update |
 | `render/draw-helpers.js` | 14 | X, legs, drawFireOverWalls, pWaterY |
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
 | `render/floor-texture.js` | 26 | drawChancel, drawFloorTex |
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
 | `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
-| `render/draw.js` | 693 | draw, crack, wd |
+| `render/draw.js` | 710 | draw, crack, wd |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/tables.js` | 47 | WD, tblTheme, tblFlies, TI, TBLIT, TBLCP |
@@ -269,7 +269,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `modes/swarm-test.js` | 15 | SWARMM, swarmDrop, gameOver, win, clock |
 | `ui/bestiary.js` | 19 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
-| `ui/bestiary-ui.js` | 47 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, toTitle, endJoy, SPD, setSchem |
+| `ui/bestiary-ui.js` | 48 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, toTitle, endJoy, SPD, setSchem |
 | `modes/bench.js` | 15 | — |
 | `pub/opening.js` | 4 | — |
 | `pub/talk-lines.js` | 34 | TALK |
@@ -280,5 +280,5 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/room-scene.js` | 29 | L1PUB, PUBSPOT, pubKit, PUBM, PUBDBG, pubStart, pubInit, pubLeave, pubSay, pubLine, pubAdvance, pubSfx, pubBlip, pubTemper |
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
-| `studio/studio.js` | 101 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
+| `studio/studio.js` | 102 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `core/boot.js` | 4 | — |
