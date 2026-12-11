@@ -59,6 +59,7 @@ cart/thieves.js
 player/death.js
 core/update.js
 render/draw-helpers.js
+render/cam-zoom.js
 fx/webs.js
 render/floor-texture.js
 debug/swarm-view.js
