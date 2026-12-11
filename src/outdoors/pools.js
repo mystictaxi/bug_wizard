@@ -29,6 +29,7 @@ function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new S
       let up=0;for(let d=1;d<=22;d++)if(at(x,y-d)<=.5){up=d;break}/* how far to the far bank, straight up */
       if(up&&up<=2&&v<.62)C=[30,36,80]/* where the far edge meets the water, a faint pale line */;else if(up&&(up<5||(up<9&&BAY[(x&3)+(y&3)*4]<(9-up)*3)))C=[3,4,12]/* the far bank's reflection: black, ragged into the sky */
       let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}if(dn&&dn<=1)C=[3,3,9]/* the near lip, a dark edge under you */}
+    if(C&&gard.crag){const m=Math.max(C[0],C[1],C[2]);C=[Math.round(m*.35),Math.round(m*.9+4),Math.round(m*.3)]}/* the crags' water is toxic: a sick green where the swamp's is the night sky's blue */
     if(C){B[o]=C[0];B[o+1]=C[1];B[o+2]=C[2];B[o+3]=255}}
   bg.putImageData(bi,0,0);mask.getContext('2d').putImageData(mi,0,0);
   // the trunks beyond the far bank, mirrored about their feet: black, a hint of their bark; the reflection fades with the trunk's own fade
