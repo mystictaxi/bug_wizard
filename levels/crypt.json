@@ -3,7 +3,7 @@
     "the flooded crypt test (#crypt): narrow stone passages under the castle, the floor flooded throughout",
     "role crypt: the builder carves this region into a maze of passages 7 tiles wide (wide enough for the great head) with a few small burial chambers, new for each seed (cryptLayout, src/levels/crypt.js)",
     "the water is ankle deep everywhere (the knee-deep sinks were taken out, owner Dec 10); some passages are scummed over with algae from wall to wall, the rest only along their edges",
-    "start is moved to the maze's first cell by the builder"
+    "start is moved by the builder to the middle of the maze's bottom row, below the great head's hall"
   ],
   "W": 94,
   "H": 82,

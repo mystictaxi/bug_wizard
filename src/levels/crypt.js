@@ -19,8 +19,8 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   // rooms: blocks of junctions opened into one room, never at the start. First the flooded halls (owner, Dec 10: bigger rooms in the maze,
   // ghoul swarms in them, small columns to weave round): two blocks of 3x2 or 2x3 junctions (23 x 15 or 14 x 25 tiles), away from the
   // start; then the burial chambers, 2x2 (14 x 15). A room never touches another
-  const tomb=new Int16Array(NC).fill(-1),blk=[],put=(iw,jh,kind,far,mid)=>{for(let tr=0;tr<300;tr++){const i=mid&&!tr?Math.round((nx-iw)/2):ri(nx-iw+1),j=mid&&!tr?Math.round((ny-jh)/2):ri(ny-jh+1),cs=[];for(let b=0;b<jh;b++)for(let a=0;a<iw;a++)cs.push(i+a+(j+b)*nx);
-      if(i+j<far||cs.some(c=>tomb[c]>=0||c===0||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=blk.length;for(const c of cs)tomb[c]=t;blk.push({i,j,iw,jh,kind});
+  const S0=Math.floor(nx/2)+(ny-1)*nx/* the start: the middle of the bottom row, so you come on the head's hall from below */,sd=c=>Math.abs(c%nx-S0%nx)+Math.abs(((c/nx)|0)-(ny-1)),tomb=new Int16Array(NC).fill(-1),blk=[],put=(iw,jh,kind,far,mid)=>{for(let tr=0;tr<300;tr++){const i=mid&&!tr?Math.round((nx-iw)/2):ri(nx-iw+1),j=mid&&!tr?Math.floor((ny-jh)/2):ri(ny-jh+1),cs=[];for(let b=0;b<jh;b++)for(let a=0;a<iw;a++)cs.push(i+a+(j+b)*nx);
+      if(cs.some(c=>sd(c)<far)||cs.some(c=>tomb[c]>=0||c===S0||nb(c).includes(S0)||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=blk.length;for(const c of cs)tomb[c]=t;blk.push({i,j,iw,jh,kind});
       for(const c of cs)for(const n of nb(c))if(cs.includes(n))link.add(key(c,n));return true}return false};
   for(let q=0;q<2;q++){const wide=rn()<.5;put(wide?3:2,wide?2:3,'swarm',q?4:0,!q)/* the first in the middle of the crypt: the great head's room */}
   for(let q=0;q<3;q++)put(2,2,'tomb',0);
@@ -38,7 +38,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
     for(const c of[a,b])if(ag==='full'&&rn()<.7)cAlg[c]='full'}
   for(let c=0;c<NC;c++){if(tomb[c]>=0)continue;const i=c%nx,j=(c/nx)|0;R.push(Object.assign({id:'c'+i+'_'+j,name:'Passage',kind:'hall',rects:[[cx(i),cy(j),cw,cw]],algae:cAlg[c]||'edge'},base))}
   /* no knee-deep sinks (owner, Dec 10: get rid of the deeper squares); the code still reads J.deep if a level lists some */
-  J.regions=R;J.deep=[];J.cols=cols;J.start=[cx(0)+1.5,cy(0)+1.5];J.supply=J.start.slice();levelIn(J);return J}
+  J.regions=R;J.deep=[];J.cols=cols;J.start=[cx(S0%nx)+cw/2,cy(ny-1)+cw-1.5];J.supply=J.start.slice();levelIn(J);return J}
 // the burial chambers' dead: stone sarcophagi (2x2 tiles, sized to the player's proportions) laid in two rows of two, heads to the
 // north, on the chamber's axes (a lane 4 tiles wide down the middle, 3 round the walls); most stand open, their lids shoved aside or
 // broken, and the dead lie about in the water as skeletons in the player's proportions (big skull, short body: ch, as the forest's)

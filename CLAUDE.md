@@ -61,7 +61,7 @@
 - **Proportions (owner):** every prop is sized to the player as drawn (chibi: 31 px tall, 22 across; knee 4, waist 8-9, shoulder 12, eyes 19), not in metres: the bible's "Proportion rule". Body-sized things (beds, coffins, biers, the dead) as long as he is tall and as wide as he is; skeletons in his proportions (`ch`); broader and lower when in doubt. Check with him standing beside it.
 - Projection: every prop follows the design bible's "Projection" rule (1:1 oblique, tops at real depth, round things round: `TOP_DEPTH`).
 - Furniture: follow the design bible's "Furniture rule" (solid-2 `furn` via `drawFurn`, covered by `withFrontFurn` when just south of the player, burn guards for iron/stone, chairs only with a table and facing it, reuse matching art, add a studio subject).
-- On-screen text: big events only (`TXT_BIG`, `showBanner`), and it always shows centred on screen the same way (`updEvt`); no new text for small happenings.
+- On-screen text: big events only (`TXT_BIG`, `showBanner`), and it always shows the same way, below the player and never over the action (`updEvt`); no new text for small happenings.
 - Runners (long rugs): follow the design bible's "Runner rule" (`RUNNERS`/`layRunners`; one per grand room from its main door; a room with a runner has no small rugs; scorch, never burn away).
 - CRT look is the default (WebGL pass over the game canvas, `retroFx`; tap 'look' or L toggles, `#nocrt` opens without it). Judge art changes both with it and with `#nocrt`.
 - **Trees: no holes in the tops, ever** (owner, repeated). A broken tree ends in a jagged splintered top with a crack down the trunk and a branch or two; never a cut disc, ring or hollow seen from above.
