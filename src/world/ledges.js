@@ -106,6 +106,7 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   // (a bright edge, then the body darkening down to a shadow line under the next band), lumps over it all, darker patches, grime at the foot
   const bx=[];for(let x=0;x<w;){const k=12+Math.floor(hs(x,1,11)*16);bx.push([x,x+k,Math.floor(hs(x,2,11)*6),4.5+hs(x,3,11)*3]);x+=k}
   const blk=x=>{for(const B of bx)if(x<B[1])return B;return bx[bx.length-1]};
+  if(CR)crgCliffFill(w,H0,line,fh,tE,put,sd);/* the crags: mossy rounded rock (src/outdoors/crags.js) */else
   for(let x=0;x<w;x++){const B=blk(x),ln=line[x],bt=Math.round(ln+fh);for(let y=Math.max(0,tE[x]);y<bt;y++){const r=y-ln,yy=r+B[2]+(x-B[0])*.14*(hs(B[0],4,11)-.5)+gVN(x*.07,y*.05,sd+2)*4+gVN(x*.2,y*.3,sd+7)*1.4,bi=Math.floor(yy/B[3]),bp=yy/B[3]-bi,yb=r/fh,jt=hs(B[0],bi,12)<.5;
     let v=bp<.16?.66:bp<.3?.48:bp>.86?.14:.36-(bp-.3)*.25;v+=(gVN(x*.3,y*.3,sd+9)-.5)*.16+(hs(x,y)-.5)*.06;if(gVN(x*.15,y*.1,sd+14)>.72)v-=.08;
     if(jt){if(x===B[0]&&x>0)v=.08;else if(x===B[0]+1)v+=.1;else if(x===B[1]-1)v-=.06}/* the joint: a dark split, the block's west edge catching light */
@@ -113,11 +114,11 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
     const moss=(bp<.3||yb<.3)&&gVN(x*.13,y*.16,sd+5)>.6;
     if(CR&&gVN(x*.16,y*.2,sd+5)>.6&&(bp<.4||yb<.5)){put(x,y,CRG_LCH[v>.4?1:0]);continue}/* lichen: orange crusts, thickest on the bands' tops */put(x,y,!CR&&moss?MS[Math.max(0,Math.min(4,Math.round(v*5+.6)))]:ST[Math.max(0,Math.min(6,Math.round(v*6+.3)))])}}
   // cracks: a dark line down the face here and there, a lit edge on its west side
-  for(let k=Math.round(w/16*1.3),i=0;i<k;i++){let x=3+Math.floor(hs(i,7,2)*(w-6)),y=Math.round(line[x]+2+hs(i,9,2)*fh*.4);const len=4+hs(i,3,2)*fh*.7;for(let s=0;s<len;s++,y++){if(hs(x,y,4)<.3)x+=hs(x,y,5)<.5?-1:1;if(x<0||x>=w||y>=line[x]+fh-1||!op(x,y))break;put(x,y,ST[0]);if(op(x-1,y))put(x-1,y,ST[3])}}
+  if(!CR)for(let k=Math.round(w/16*1.3),i=0;i<k;i++){let x=3+Math.floor(hs(i,7,2)*(w-6)),y=Math.round(line[x]+2+hs(i,9,2)*fh*.4);const len=4+hs(i,3,2)*fh*.7;for(let s=0;s<len;s++,y++){if(hs(x,y,4)<.3)x+=hs(x,y,5)<.5?-1:1;if(x<0||x>=w||y>=line[x]+fh-1||!op(x,y))break;put(x,y,ST[0]);if(op(x-1,y))put(x-1,y,ST[3])}}
   // rubble along the foot, half in the ground in front
   for(let k=Math.round(w/16*3),i=0;i<k;i++){const bx0=1+hs(i,11,3)*(w-2),r=1.2+hs(i,13,3)*1.8;if(gap(Math.floor(bx0-r))||gap(Math.floor(bx0))||gap(Math.min(w-1,Math.floor(bx0+r))))continue;/* no rubble spilling into a gap */const by=line[Math.floor(bx0)]+fh-.5+hs(i,17,3)*1.5;for(let yy=Math.floor(by-r);yy<=by+r;yy++)for(let xx=Math.floor(bx0-r);xx<=bx0+r;xx++){const ex=(xx+.5-bx0)/r,ey=(yy+.5-by)/r;if(ex*ex+ey*ey>1)continue;put(xx,yy,ST[Math.max(0,Math.min(5,Math.round(2.6-ex*1.3-ey*1.5+hs(xx,yy,6)*.6)))])}}
   if(CR)for(let x=0;x<w;x++){const t0=tE[x],bt=Math.round(line[x]+fh);if(t0>=H0)continue;/* the crags (owner, Dec 11: hard to see where the ledges are): a pale lit crest along the top, a black shadow at the foot */
-    for(let y=t0;y<=t0+1;y++)if(op(x,y))put(x,y,[240,236,224]);for(let y=bt;y<Math.min(H0,bt+3);y++)if(!op(x,y)&&tE[x]<bt-4)put(x,y,[1,1,1])}
+    for(let y=bt;y<Math.min(H0,bt+3);y++)if(!op(x,y)&&tE[x]<bt-4)put(x,y,[1,1,1])}
   if(!CR){// turf on the low parts of the top: grass hanging over the edge, its shadow under it (the crags stand bare)
   for(let x=0;x<w;x++){const t0=tE[x];if(t0>=H0||t0<line[x]-2||!op(x,t0))continue;const up=Math.floor(hs(x,1,7)*3),dn=Math.floor(Math.pow(hs(x,2,7),1.5)*2.5)/* a short turf edge: the hanging clumps are drawn live (ldgGrass) */;for(let y=t0+dn+1;y<=t0+dn+2;y++)if(op(x,y))put(x,y,ST[0]);for(let y=t0-up;y<=t0+dn;y++)put(x,y,MS[y===t0-up?3:y>t0+dn-1?1:2])}
   // roots out of the lip: thin, wandering down, a lit side now and then
@@ -156,9 +157,10 @@ function ldgFadeArt(R){if(R.cf)return R.cf;const c=ldgArt(R),n=R.x1-R.x0+1,cov=[
   if(!cov.some(v=>v)){R.cd=null;return R.cf=c}const w=c.width,h=c.height,dp=new Float32Array(w);for(let px=0;px<w;px++){const ci=px>>4,me=cov[ci];let best=1e9;for(let q=0;q<n;q++){if(cov[q]===me)continue;const a=q*16,b=q*16+16,d=px+.5<a?a-(px+.5):px+.5>b?(px+.5)-b:0;if(d<best)best=d}dp[px]=me?-best:best}
   R.cd=Array.from({length:n},(_,ci)=>dp[ci*16+8]);const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.drawImage(c,0,0);const id=g.getImageData(0,0,w,h),D=id.data;
   for(let px=0;px<w;px++){const a=Math.max(0,Math.min(1,(dp[px]+24)/56));if(a>=1)continue;for(let y=0;y<h;y++)if(!(a*16>BAY[(px&3)+(y&3)*4]))D[(px+y*w)*4+3]=0}g.putImageData(id,0,0);return R.cf=o}
-function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j===j0?y<=j+1:y===j+1;
+function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j===j0?y<=j+1:y===j+1;const FL=[];
   for(const R of LDG.runs){let src=null,dx=0,dy=0;for(let x=Math.max(R.x0,i0-1);x<=Math.min(R.x1,i1+1);x++){const ci=x-R.x0,l=R.L[ci];if(!hit(l)||l+R.h<j0-1)continue;ldgFadeArt(R);if(R.cd&&R.cd[ci]<-32)continue;/* gone by 1.5 tiles under the creep *//* the lip, the face or its foot under the creep *//* nothing past the wood's edge: the rock stops at the wall (owner, Dec 9) */
-      if(!src){const c=ldgFadeArt(R);src=NESA?(gard.crag?crgFlat(c):nesFlat(c)):c;dx=X(R.x0);dy=Y(R.y0/16)}gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,[ci*16,0,16,src.height]);if(gard.forest&&!(R.cd&&R.cd[ci]<32))gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);if(R.wf&&R.wf.has(ci))crgFallDraw(R,ci,l,dx,u)/* the crags' waterfalls over it */;ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
+      if(!src){const c=ldgFadeArt(R);src=NESA?(gard.crag?crgFlat(c):nesFlat(c)):c;dx=X(R.x0);dy=Y(R.y0/16)}gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,[ci*16,0,16,src.height]);if(gard.forest&&!(R.cd&&R.cd[ci]<32))gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);if(R.wf&&R.wf.has(ci)&&!R.wf.has(ci-1))FL.push([R,ci,l,dx])/* a stream over it: drawn once the row's rock is down, so its spray goes over the rock beside it */;ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
+  for(const[R,ci,l,dx]of FL)crgFallDraw(R,ci,l,dx,u);
   if(LDG_STEPS)for(const Q of LDG.ramps){if(!hit(Q.y)||Q.y+Q.h<j0-1||Q.x1<i0-1||Q.x0>i1+1)continue;const c=ldgRampArt(Q),s=NESA?nesFlat(c):c,dx=X(Q.x0),dy=Y(Q.y+1)-LDG_TOP*u;for(let x=Math.max(Q.x0,i0-1);x<=Math.min(Q.x1,i1+1);x++)gBlit(s,c.width,c.height,dx,dy,x+.5,Q.y+1+Q.h,0,0,false,.5,[(x-Q.x0)*16,0,16,c.height])}}
 /* the crag's top line under world x0..x1 (its highest point there), so grass on the top row roots above the rock, never on it (owner, Dec 9) */
 function ldgTopY(x0,x1){let m=1e9;for(const R of LDG.runs){if(x1<R.x0||x0>=R.x1+1)continue;const c=ldgArt(R);if(!R.tp){const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data;R.tp=new Int16Array(w).fill(h);for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(D[(x+y*w)*4+3]>0){R.tp[x]=y;break}}
