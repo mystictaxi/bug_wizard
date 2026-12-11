@@ -46,13 +46,13 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   if(CARTM&&CART&&CART.held){if(burnHeld)cartLetGo();else tg=null}
   if(burnHeld&&!(P.webbed>0)&&!CANDLE()){const bA=window.BOTAIM;window.BOTAIM=null;const ma=(mouse&&mouse.held);/* the test bot aims like a phone player: held Burn fires the way it walks; an exact aim only while standing still or walking roughly that way */const bOK=bA!=null&&(il<=.1||Math.abs(((bA-Math.atan2(iy,ix))%6.283+9.425)%6.283-3.1416)<.8);if(bOK)P.aim=bA;else if(mouse&&mouse.held)P.aim=Math.atan2(camY+(mouse.y-VH/2)/TS-(P.y-.3),camX+(mouse.x-VW/2)/TS-P.x);else if(il>.1)P.aim=Math.atan2(iy,ix);if(!tg||il>.1||ma||bOK)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
   if(tg){const want=Math.atan2(tg.y-P.y,tg.x-P.x);let d=want-P.aim;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;P.aim+=d*Math.min(1,dt*14);
-    if(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||introT>0||P.cocoon){P.jetT=0}
+    if(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||SWD()||introT>0||P.cocoon){P.jetT=0}
     else if(P.fuel<=0){P.jetT=0;if(!CANDLE()&&Math.random()<dt*3){sfx('sputter');parts.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(P.aim)*2,vy:Math.sin(P.aim)*2,life:.2,c:'#ff8a3a',s:.06})}}
     else{P.fuel=100;/* no fuel: the flame never runs dry (design bible) */if(P.fuel<=0){txt(P.x,P.y-1.2,'OUT OF FUEL','#ff5a4a',20);showBanner('OUT OF FUEL','find a fuel canister','#ff8a3a')}else if(P.fuel<20&&P.fuelWarn<=0){P.fuelWarn=4;txt(P.x,P.y-1.2,'fuel low','#ffb040',15);sfx('lowfuel')}}
-    P.fuelWarn-=dt;if(P.fuel>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||introT>0||P.cocoon))P.jetT-=dt;while(P.fuel>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||introT>0||P.cocoon)&&P.jetT<=0){P.jetT+=.035;const a=P.aim+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man:tg.manual?1:0});FJ.on=.06}
+    P.fuelWarn-=dt;if(P.fuel>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||SWD()||introT>0||P.cocoon))P.jetT-=dt;while(P.fuel>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||SWD()||introT>0||P.cocoon)&&P.jetT<=0){P.jetT+=.035;const a=P.aim+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man:tg.manual?1:0});FJ.on=.06}
     if(false)fog.push({x:P.x+Math.cos(P.aim)*.45,y:P.y+Math.sin(P.aim)*.45,vx:0,vy:0,life:.08,max:.08,r:.14,c:'255,150,40',fl:1})}
   else{P.jetT=0;if(il>.1)P.aim=Math.atan2(iy,ix)}
-  if(AC&&flameG){flameG.gain.setTargetAtTime(tg&&P.fuel>0&&!(P.webbed>0||P.swordT>0)&&!muted&&state==='play'?.035+P.flame*.003:0,AC.currentTime,.06);flameBP.frequency.setTargetAtTime(650+P.flame*110,AC.currentTime,.1)}
+  if(AC&&flameG){flameG.gain.setTargetAtTime(tg&&P.fuel>0&&!(P.webbed>0||P.swordT>0||SWD())&&!muted&&state==='play'?.035+P.flame*.003:0,AC.currentTime,.06);flameBP.frequency.setTargetAtTime(650+P.flame*110,AC.currentTime,.1)}
   // segment whip
   if(P.whip){P.whipT-=dt;const WR=whipR();
     if(P.wh){const w=P.wh;w.t+=dt;
@@ -66,19 +66,18 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
       if(w.t>=.42)P.wh=null}
     else if(P.whipT<=0&&tg&&!(P.webbed>0||P.swordT>0)&&Math.hypot(tg.x-P.x,tg.y-P.y)<WR+1){sfx('whoosh');P.whipT=1.3;P.wh={t:0,a:Math.atan2(tg.y-P.y,tg.x-P.x),hit:false}}}
   if(CANDLE()&&state==='play')candleTick(dt);
-  // sword: automatic, only when a tough target is right next to you; pauses the flamethrower
+  // sword: one of the two weapons (owner, Dec 11; Tab switches). In hand, it swings by itself at anything that comes within reach (the flame stays off);
+  // holding Burn (Q, the mouse, the phone's button) swings it the way you aim instead, so you pick what you hit (a skull chain's head, not a link)
   P.swordCd=Math.max(0,P.swordCd-dt);P.swordT=Math.max(0,P.swordT-dt);P.swMode=Math.max(0,(P.swMode||0)-dt);
-  if(P.swordCd<=0&&!(P.webbed>0)&&!(introT>0)&&!P.cocoon&&state==='play'){const SR=swordR();let best=null,bd=.8+(P.sword-1)*.1;const cand=(x,y,rad)=>{const d=Math.hypot(x-P.x,y-P.y)-rad;if(d<bd){bd=d;best={x,y}}};
-    for(const b of beetles)cand(b.x,b.y,.55);for(const f of foes)cand(f.x,f.y,.35);if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)cand(S.x,S.y,.45);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});const dry=P.fuel<=.5;if(dry){bd=Math.max(bd,CANDLE()?(LONG()?1.95:1.15)+(P.flame-1)*.07:1.05);for(const m of mites)if(!m.dead&&!(m.climb>0))cand(m.x,m.y,m.r)}
-    if(best){cartLetGo();let SR2=SR,arc=1.15;if(CANDLE()){if(LONG()){P.combo=(P.combo+1)%3;P.swSweep=P.combo===0?1:0;arc=1.35}else P.swSweep=0;SR2=swordR();if(P.swSweep){arc=3.2;spinPush(SR2)}}P.swordCd=CANDLE()?(LONG()?Math.max(.22,(P.swSweep?.5:.34)-(P.flame-1)*.015):Math.max(.15,.24-(P.flame-1)*.012)):dry?.36:.55;P.swordT=.24;P.swMode=.75;jets.length=0;FJ.on=0;P.swA=Math.atan2(best.y-P.y,best.x-P.x);P.swId++;sfx('slash');const A=P.swA,inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR2&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
-      for(const m of mites)if(!m.dead&&(!m.fly||dry)&&!(m.climb>0)&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;killMite(m)}
-      for(const b of beetles)if(inArc(b.x,b.y,.55)){hurtBeetle(b,b.state==='stun'||b.state==='rest'?20:10);hit=true}
-      for(const f of foes)if(inArc(f.x,f.y,.35)){hurtFoe(f,10);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,10);hit=true}
-      if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&inArc(S.x,S.y,.45)){stridHurt(S,3);hit=true}
-      for(const n of nests)if(n.state==='active'&&inArc(n.fx,n.fy,.4)){hurtNest(n,14);hit=true}
-      for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||sg.sw===P.swId||!inArc(sg.x,sg.y,(SEGR*(c.sz||1))))return;sg.sw=P.swId;hit=true;
-        if(i===0&&(!BC(c)||sg.flesh))hurtCent(c,12,sg);else if(sg.flesh){hurtCent(c,9,sg);recoil(c)}else if(BC(c)){sfx('clang')}else{sg.armor--;burst(sg.x,sg.y,8,'#8a6a50',4);if(sg.armor<=0){sg.flesh=true;burst(sg.x,sg.y,14,'#e07a8a',5);txt(sg.x,sg.y-.7,'ARMOR OFF','#ffcf5a',16)}}});
-      if(hit){sfx('clang');shake=Math.max(shake,.12);hitstop=Math.max(hitstop,.04);burst(P.x+Math.cos(A)*1,P.y+Math.sin(A)*1,10,'#fff6d8',5)}}}
+  if(!SWD()&&CANDLE()&&P.swordCd<=0&&!(P.webbed>0)&&!(introT>0)&&!P.cocoon&&state==='play'){/* candlelit (on hold): its own blade, the old way */const SR=swordR();let best=null,bd=.8+(P.sword-1)*.1;const cand=(x,y,rad)=>{const d=Math.hypot(x-P.x,y-P.y)-rad;if(d<bd){bd=d;best={x,y}}};
+    for(const b of beetles)cand(b.x,b.y,.55);for(const f of foes)cand(f.x,f.y,.35);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
+    if(best){let arc=1.15;if(LONG()){P.combo=(P.combo+1)%3;P.swSweep=P.combo===0?1:0;arc=1.35}else P.swSweep=0;const SR2=swordR();if(P.swSweep){arc=3.2;spinPush(SR2)}P.swordCd=LONG()?Math.max(.22,(P.swSweep?.5:.34)-(P.flame-1)*.015):Math.max(.15,.24-(P.flame-1)*.012);swordHit(Math.atan2(best.y-P.y,best.x-P.x),SR2,arc,10)}}
+  if(SWD()&&P.swordCd<=0&&!(P.webbed>0)&&!(introT>0)&&!P.cocoon&&!P.grabbed&&!P.gheld&&!P.fly&&state==='play'){const SR=swordR();let best=null,bd=SR-.2;const cand=(x,y,rad)=>{const d=Math.hypot(x-P.x,y-P.y)-rad;if(d<bd){bd=d;best={x,y}}};
+    for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig)cand(m.x,m.y,m.r);for(const b of beetles)if(!b.dead)cand(b.x,b.y,.55);for(const f of foes)if(!f.dead)cand(f.x,f.y,.35);for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')cand(g.x,g.y,.35);
+    if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)cand(S.x,S.y,.45);for(const n of nests)if(n.state==='active')cand(n.fx,n.fy,.4);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
+    const man=burnHeld&&!(CARTM&&CART&&CART.held);/* aimed by hand: swing where you aim, whether or not anything is there */
+    if(man||best){cartLetGo();P.swordCd=Math.max(.3,.42-(P.sword-1)*.015);swordHit(man?P.aim:Math.atan2(best.y-P.y,best.x-P.x),SR,1.15,swordDmg())}}
+  if(SWD()&&state==='play'&&!(P.swordT>0))chopTick();/* between fights the blade hacks webs and closet doors (3 blows each) */
   stkTick(dt);
   // rainbow bugs: rare, harmless, skittish; touching one heals you fully
   if(t>=nextRainbow&&nests.some(n=>NESTB(n)&&n.state==='active'))nextRainbow=t+rnd(40,80);/* never at random in a nest fight: there they come only at set moments (halfway through, a rhino beetle down, the nest burned) */

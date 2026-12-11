@@ -1,5 +1,5 @@
 # usage: run.py seed [minutes] [opts-json]  — headless full-level run in flamethrower mode
-#   opts: {"l1":1} plays Level 1; {"cart":1} plays Level 1 with the supply cart (upgrades wiped first); {"swarm":N} the swarm test against nest N (1-3); {"forest":1} wanders the forest; {"crag":1} finds its way down the crags
+#   opts: {"l1":1} plays Level 1; {"cart":1} plays Level 1 with the supply cart (upgrades wiped first); {"swarm":N} the swarm test against nest N (1-3); {"forest":1} wanders the forest; {"crag":1} finds its way down the crags; add "sword":1 to start with the sword out
 from playwright.sync_api import sync_playwright
 import sys,json,time,os
 seed=int(sys.argv[1]);mins=float(sys.argv[2]) if len(sys.argv)>2 else 20;opt=sys.argv[3] if len(sys.argv)>3 else '{}'
@@ -12,6 +12,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{localStorage.setItem('wx_mode','flame')}");pg.reload(wait_until='commit');pg.wait_for_timeout(600)
     pg.evaluate("()=>{window.BOTRUN=1;window.DMG={};window.HZ={}}");o=json.loads(opt);fl=('window.L1FORCE=1;' if o.get('l1') or o.get('cart') else '')+('window.L1FORCE=1;window.EXPLOREFORCE=1;window.FORESTFORCE=1;' if o.get('forest') else '')+('window.L1FORCE=1;window.EXPLOREFORCE=1;window.CRAGFORCE=1;' if o.get('crag') else '')+('window.L1FORCE=1;window.EXPLOREFORCE=1;window.CRYPTFORCE=1;' if o.get('crypt') else '')+('window.CARTFORCE=1;window.WIPEUP=1;' if o.get('cart') or o.get('swarm') else '')+('window.L1FORCE=1;window.SWARMFORCE=1;window.SWARMZ=%d;'%(int(o.get('swarm'))-1) if o.get('swarm') else '')
     pg.evaluate(f"()=>{{window.BOTOPT={opt};{fl}DBG.gen({seed})}}")
+    if o.get('sword'):pg.evaluate("()=>{__ENV().P.weapon='sword'}")  # {"sword":1}: start with the sword in hand (Dec 11)
     pg.add_script_tag(path=os.path.abspath('bot/bot.js'))
     t0=time.time();last=-1;n=0
     while True:
