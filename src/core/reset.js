@@ -26,7 +26,7 @@ function reset(){introT=0;FLOORT=null;/* floor textures depend on the map (the f
    const rs=L1R.filter(r=>r.role==='search'||r.role==='payoff');
    for(let q=0,tr=0;q<5&&tr<200;tr++){const r=rs[Math.floor(Math.random()*rs.length)],[rx,ry,rw,rh]=r.rects[0];if(rw<8||rh<8)continue;const[x,y]=webSnap(rx+3+Math.random()*(rw-6),ry+3+Math.random()*(rh-6));if(!ok(x,y)||homes.some(h=>Math.hypot(h[0]-x,h[1]-y)<8))continue;fill(x,y,rnd(3,4.5));q++}
    for(const[hx,hy,hr]of homes){const n=hr>3.2?2:1;for(let q=0;q<n;q++){const a=Math.random()*6.283,x=hx+Math.cos(a)*hr*.5,y=hy+Math.sin(a)*hr*.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;L1SPI.push(/* level 1: the webs are up from the start, their spiders come out once the first nest burns (owner, Dec 6) */{nest:null,home:{x:hx,y:hy},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:14,max:14,flash:0,shotT:rnd(1,3),aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28})}}}
-  if(!SWR&&!PUBM)placeWebVictims();if(L1M&&!BOSSM&&!SWR&&!PUBM)cocoonRooms();buildTerr();
+  WEB.cob=[];if(!SWR&&!PUBM)placeWebVictims();if(CRM&&!STUDIO)cryptCobwebs();if(L1M&&!BOSSM&&!SWR&&!PUBM)cocoonRooms();buildTerr();
   rainbows=[];nextRainbow=BOSSM?1e9:rnd(150,210);
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
   if(CRM&&!STUDIO)cryptChestOrbs();/* the crypt's chests each hold an upgrade (before the bombs take any) */

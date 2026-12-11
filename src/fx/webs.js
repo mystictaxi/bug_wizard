@@ -13,7 +13,7 @@ function webBuild(){// orbs hang from solid supports: a centre is only chosen wh
   const post=(qx,qy)=>{if(!webPost)return false;const q=tk(qx,qy);return webPost[q]&&webT[q]>.05&&Math.hypot(qx-Math.floor(qx)-.5,qy-Math.floor(qy)-.5)<.3},cast=(x,y,a)=>{const dx=Math.cos(a),dy=Math.sin(a);for(let d=.35;d<=MAXR;d+=.06){const qx=x+dx*d,qy=y+dy*d;if(isSolid(Math.floor(qx),Math.floor(qy))||slab(qx,qy)||post(qx,qy))return d-.02}return 0};
   const anchors=(x,y)=>{const o=[];for(let q=0;q<NA;q++){const a=q*6.283/NA,d=cast(x,y,a);if(d)o.push([a,d])}return o};
   const maxGap=as=>{let m=0;for(let q=0;q<as.length;q++){const a1=as[q][0],a2=q+1<as.length?as[q+1][0]:as[0][0]+6.283;m=Math.max(m,a2-a1)}return as.length?m:7};
-  const cand=[],VK=new Map();for(const w of WEB.walls)if(webT[w.k]>.05)cand.push({k:w.k,x:w.x,y:w.y,sc:1e8,D:1});for(const v of webVics()){if(webT[v.k]<=.05)continue;VK.set(v.k,v);cand.push({k:v.k,x:v.x,y:v.y-.5,sc:1e9,V:v})}
+  const cand=[],VK=new Map();for(const w of WEB.walls)if(webT[w.k]>.05)cand.push({k:w.k,x:w.x,y:w.y,sc:1e8,D:1});for(const w of WEB.cob||[])if(webT[w.k]>.05)cand.push({k:w.k,x:w.x,y:w.y,sc:1e8});for(const v of webVics()){if(webT[v.k]<=.05)continue;VK.set(v.k,v);cand.push({k:v.k,x:v.x,y:v.y-.5,sc:1e9,V:v})}
   for(let k=0;k<N;k++){if(webT[k]<=.3||VK.has(k))continue;const i=k%W,j=(k/W)|0,h=webHash(i,j),x=i+.3+R(h,3)*.4,y=j+.3+R(h,13)*.4,as=anchors(x,y);if(as.length<4||maxGap(as)>3.6)continue;
     let md=0;for(const q of as)md+=q[1];md/=as.length;cand.push({k,x,y,sc:as.length*.5+webT[k]*3-md*1.2+R(h,20)*.5})}
   cand.sort((a,b)=>b.sc-a.sc);const hubs=[];for(const c of cand){if(hubs.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<(c.V||q.V?2.4:2.9)))continue;hubs.push(c)}
