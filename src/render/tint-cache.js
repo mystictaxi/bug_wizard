@@ -3,3 +3,4 @@ const MUC=new Map();function MU(c){if(typeof c!=='string'||c[0]!=='#')return c;l
   if(r>200&&r-b>70)v=c;else{const L=.3*r+.59*g+.11*b,m=(x,d)=>Math.round(((L+(x-L)*.42)*.84+d*.16)*.9);v='#'+[m(r,92),m(g,86),m(b,96)].map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,'0')).join('')}
   MUC.set(c,v);return v}
 /* a smouldering tile (caught, not yet burning): scorched patches and pulsing embers on it */
+/* the flame's orange, for an enemy the jet is on (flame-hit.js) */const FH_ORG='#ff8028',ORG_TINT=new WeakMap();function orgTint(spr){let c=ORG_TINT.get(spr);if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=FH_ORG;g.fillRect(0,0,c.width,c.height);ORG_TINT.set(spr,c);return c}

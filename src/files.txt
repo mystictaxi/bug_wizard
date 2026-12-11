@@ -17,6 +17,7 @@ props/sconces-decor-art.js
 levels/l1-build.js
 world/stairs-rails.js
 fx/flame-stream.js
+fx/flame-hit.js
 render/depth-pass.js
 levels/l1-draw-extras.js
 props/great-doors.js
