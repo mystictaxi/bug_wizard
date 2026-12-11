@@ -73,7 +73,7 @@ function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g
     const HX=tx+lx+hx,HY=ty+hy;bl(cv,10,0,W2-10,13,HX,HY);bl(cv,10,13,3,2,HX,HY);if(jo)hole(14,13,5,jo,HX,HY);bl(cv,13,13,7,2,HX,HY+jo);
     if(up)part(5,5+ax+tx+lx,12+ay+ty,0)}
   ctx.restore();
-  if(g.hp<g.max&&g.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,y0-u*2,Math.max(0,g.hp/g.max)])}
+  if(g.hp<g.max&&g.st!=='die'&&!skulls.some(e=>!e.studio&&g.y<e.y+.3&&e.y-g.y<7&&Math.abs(g.x-e.x)<3.6)/* hidden behind the great head: no bar over it */)(draw.fbars||(draw.fbars=[])).push([px,y0-u*2,Math.max(0,g.hp/g.max)])}
 function ghoulQueue(vis){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&vis(g.x,g.y)&&SEEN(g.x,g.y,g))draw.dq.push([depthRow(g.x,g.y),()=>drawGhoul(g),g.x,g.y])}/* in the depth pass at its own row */
 // your flame reads over a ghoul (owner, Dec 10): the stream's rows north of a ghoul's row went down before it in the depth pass and it hid them;
 // lay those rows again, cut to the ghoul's own shape (drawn into a mask), so the flame crosses its body but nothing beside it (a pillar, the player)

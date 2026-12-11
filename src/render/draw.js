@@ -636,7 +636,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   if(BF)drawBossBody(0);
   {let clipY=null;if(lvl){const pk=Math.floor(P.x)+Math.floor(P.y)*W;if(lvl[pk]!==2&&!stair[pk]){const pj=Math.floor(P.y);for(let i=Math.floor(P.x)-1;i<=Math.floor(P.x)+1;i++){const kk=i+(pj+1)*W;if(lvl[kk]===2&&!stair[kk]&&Math.abs(i+.5-P.x)<1.1)clipY=Y(pj+1)+Math.max(1,Math.round(TS/16))}}}
    const pwY=(P.grabbed||P.fly||!(P.wd>.08))?null:pWaterY(P.wd),drawPW=()=>{if(pwY==null)return drawPlayerLit();ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,pwY+1e4);ctx.clip();try{drawPlayerLit()}finally{ctx.restore()}}/* the waterline cuts all of him (arms, cloak, their light), not one layer: waist deep, the rest showed through as a pale patch */;
-   if(P.grabbed||P.fly){}else if(clipY!==null){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,clipY+1e4);ctx.clip();withFrontFurn(drawPW);ctx.restore()}else withFrontFurn(drawPW);npcFront();ghoulFront();skullFront();ghoulFlameOver();chokeOver()}
+   if(P.grabbed||P.fly){}else if(clipY!==null){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,clipY+1e4);ctx.clip();withFrontFurn(drawPW);ctx.restore()}else withFrontFurn(drawPW);npcFront();ghoulFront();skullFront();ghoulFlameOver();skullFlameOver();chokeOver()}
   drawSupplyFront();
   if(BF)drawBossBody(1);
   if(P.grabbed||P.fly){const z=(P.z||0)*TS,px=X(P.x),py=Y(P.y);ctx.fillStyle=`rgba(0,0,0,${(.45/(1+(P.z||0))).toFixed(2)})`;ctx.beginPath();ctx.ellipse(px,py,TS*.35,TS*.14,0,0,6.283);ctx.fill();ctx.save();ctx.translate(px,py-z-TS*.3);ctx.rotate(P.fly?P.spin:Math.sin(t*20)*.15);ctx.translate(-px,-py+TS*.3);drawPlayerLit();ctx.restore()}

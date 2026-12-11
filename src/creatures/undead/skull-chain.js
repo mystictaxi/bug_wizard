@@ -125,6 +125,16 @@ function drawSkullHead(e){/* no flame-hit tint on it: its hurt shows on the life
 /* the player is drawn after the depth pass: its tongue goes over him, and a skull standing south of him, close enough to overlap, is drawn again over him (as ghoulFront) */
 function skullFront(){for(const e of skulls){skullTongueDraw(e);/* facing away, its tongue leaves from behind the head: the head goes back over its root */if(e.tl>0&&Math.cos(e.yaw)<-.15&&!P.fly)drawSkullHead(e)}if(P.grabbed||P.fly)return;for(const e of skulls)if(e.y>P.y&&e.y-P.y<6&&Math.abs(e.x-P.x)<4.5){ctx.save();ghoulCut(ctx,e);drawSkullHead(e);ctx.restore();if(!(Math.cos(e.yaw)<-.15))skullTongueDraw(e)/* facing away, the tongue stays behind it */
     /* the ghouls standing in front of it go back over it */for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&!g.eaten&&g.y>e.y&&g.y-e.y<5&&Math.abs(g.x-e.x)<4){ctx.save();ghoulCut(ctx,g);drawGhoul(g);ctx.restore()}}}
+/* the flame that reaches it is drawn again over it, cut to its shape (as ghoulFlameOver does for a ghoul), so the jet splashes on its face
+   instead of going under it */
+function skullFlameOver(){if(FJ.empty||!skulls.length)return;fjRender();if(!FJ.bb)return;const u=Math.max(1,Math.round(TS/16)),[x0,y0,bw,bh]=FJ.bb,cv=ctx.canvas,T=ctx.getTransform();
+  let M=skullFlameOver.m;if(!M){M=skullFlameOver.m=document.createElement('canvas');M.g=M.getContext('2d')}if(M.width!==cv.width||M.height!==cv.height){M.width=cv.width;M.height=cv.height}const g2=M.g;
+  for(const e of skulls){if(e.studio)continue;const r=depthRow(e.x,e.y),rows=FJ.rows.filter(o=>o.r>=0&&o.r<r);if(!rows.length)continue;
+    const px=X(e.x),fy=Y(e.y)+u*6,bx=px-u*60,by=fy-u*96,bW=u*120,bH=u*104;if(bx+bW<x0/dpr||bx>(x0+bw)/dpr||by+bH<y0/dpr||by>(y0+bh)/dpr)continue;
+    g2.setTransform(1,0,0,1,0,0);g2.globalCompositeOperation='source-over';g2.clearRect(0,0,M.width,M.height);g2.setTransform(T);g2.imageSmoothingEnabled=false;
+    const sv=ctx,cm=typeof CMK!=='undefined'?CMK:null;ctx=g2;drawSkullHead.k=1;if(cm)CMK=null;try{drawSkullHead(e)}finally{drawSkullHead.k=0;ctx=sv;if(cm)CMK=cm}
+    g2.globalCompositeOperation='source-in';g2.globalAlpha=1;for(const o of rows)g2.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);g2.globalCompositeOperation='source-over';
+    ctx.save();ghoulCut(ctx,e);ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;const dx=Math.floor(T.a*bx+T.e),dy=Math.floor(T.d*by+T.f),dw=Math.ceil(T.a*bW),dh=Math.ceil(T.d*bH);ctx.drawImage(M,dx,dy,dw,dh,dx,dy,dw,dh);ctx.restore()}}
 function skullQueue(vis){for(const e of skulls)if(vis(e.x,e.y))draw.dq.push([depthRow(e.x,e.y),()=>drawSkullHead(e),e.x,e.y])}
 /* ---- the fight ----
    It glides after you on its stump, turning to face you, chomping. Now and then it opens wide and its tongue lashes out at you (SK_REACH tiles).
