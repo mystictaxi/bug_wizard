@@ -1,18 +1,18 @@
 {
   "_notes": [
-    "the crags test (Dec 11; owner: a rocky, mountainous region with the pond nestled in it): grey rock crusted with orange lichen, bleached dead stumps on gnarly roots, toxic flowers, a few tufts of grass",
-    "role forest with crag:1: the forest's builder and rules (gardenLayout/gardenProps) with its own terrain (crgGen: terraces stepping down north to south, sheer lips, crag ridges making a maze) and art (src/outdoors/crags.js)",
-    "you start at the top (north) and wind down to the pond at the bottom, where Worb works"
+    "the crags test (Dec 11; owner: rocky, mountainous; most of it surrounded by toxic water, a maze of terraced stones to Worb's hut on a little island in a big clearing at the centre): grey rock crusted with orange lichen, a few huge gnarled dead trees, toxic flowers, a few tufts of grass",
+    "role forest with crag:1: the forest's builder and rules (gardenLayout/gardenProps) with its own terrain (crgIsles: a 6x6 grid of stone terraces in toxic water joined as a maze, the middle four cells the clearing) and art (src/outdoors/crags.js)",
+    "you start on the south terrace; the water hurts (crgToxic)"
   ],
-  "W": 100,
-  "H": 96,
+  "W": 120,
+  "H": 118,
   "start": [
-    50.5,
-    13.5
+    67.5,
+    100.5
   ],
   "supply": [
-    36.5,
-    12.5
+    64.5,
+    100.5
   ],
   "regions": [
     {
@@ -29,8 +29,8 @@
         [
           6,
           6,
-          88,
-          86
+          108,
+          106
         ]
       ],
       "crag": 1

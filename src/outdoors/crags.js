@@ -1,14 +1,11 @@
-// CRAGS (test map, Dec 11; owner: "a more rocky mountainous region with a pond nestled in it. Craggy formations with dead trees and gnarly
-// roots. Toxic looking flowers and lichen. Very little grass just tufts here and there. Different elevations made into a maze that lead us down
-// to the pond where Worb is."). It replaces the peat bog test, which read as the forest with its colours swapped (owner, Dec 11).
+// CRAGS (test map, Dec 11). The owner: a rocky, mountainous region, craggy formations crusted with lichen, a few huge gnarled dead trees,
+// toxic flowers, very little grass; then (10:20 AM) most of it surrounded by very toxic water, a maze of terraced stones leading to Worb's hut
+// on a little island in a big clearing at the centre; you wade the toxic water to reach him, and it hurts.
 // The forest's builder and rules (gardenLayout/gardenProps with gard.crag), with its own ground and art:
-//  - terraces stepping down from north to south (crgGen; the forest's ledge code, LDG). The lips are sheer, so you can't hop down (LDG.nd).
-//    The only way between terraces is a break in the rock. Each lip has two breaks: one leads on down, the other into a dead-end pocket
-//    walled off by a crag ridge. So the way down to the pond winds side to side like a maze.
-//  - crags: jagged grey slabs and spires crusted with orange lichen (gCragArt), in ridges, in clusters, and packed round the edge
-//  - dead stumps: bleached grey-white, splintered stems fanning up out of a spread of gnarly roots (gStumpArt)
-//  - thrift (pink pompom heads) and bane (sickly yellow-green bells) at the rocks' feet, a few short tufts of grass, bare stony ground
-//  - the pond at the bottom: deep, scummed over except the open patch where Worb works. You wade CRG_WADE tiles in, then it's too deep
+//  - the terraces and the water (crgIsles; the forest's ledge code, LDG, for their south faces), the toxic water's sting (crgToxic)
+//  - crags: jagged grey slabs and spires crusted with orange lichen (gCragArt), in clusters and packed round the edge
+//  - a few gnarled dead trees: huge bleached set pieces, thick splintered trunks fanning up out of heaving gnarly roots (gStumpArt)
+//  - Worb's hut (gHutArt), thrift and bane at the rocks' feet, a few short tufts of grass, worn flagstones (crgGroundTex)
 const CRG_WADE=3;/* tiles you can wade into the pond before it is too deep (owner, Dec 10: "a few tiles") */
 // the flat NES tones: rock (the boulders' three steps in a warm grey), orange lichen, bleached wood; K the outline
 const CRG_K=[14,13,12],CRG_R=[[45,43,41],[96,92,88],[150,144,136],[196,190,178]],CRG_LCH=[[150,80,14],[220,146,36]],CRG_BN=[[70,68,62],[128,124,114],[184,180,166],[226,222,208]];
@@ -22,41 +19,70 @@ function crgWetD(k){const G=gard,Q=G.lake;if(!G.wet[k])return 0;if(!Q)return 1;c
 function crgFlat(c){if(!c||c._cf)return c&&c._cf;const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data,o=document.createElement('canvas');o.width=w;o.height=h;const og=o.getContext('2d'),oi=og.createImageData(w,h),O=oi.data;
   const L=new Float32Array(w*h).fill(-1),ls=[];for(let q=0;q<w*h;q++){if(D[q*4+3]<128)continue;L[q]=Math.max(D[q*4],D[q*4+1],D[q*4+2]);ls.push(L[q])}if(!ls.length)return c._cf=o;ls.sort((a,b)=>a-b);const t1=ls[Math.floor(ls.length*.3)],t2=ls[Math.floor(ls.length*.82)];
   for(let q=0;q<w*h;q++){if(L[q]<0)continue;const x=q%w,y=(q/w)|0,edge=x===0||y===0||x===w-1||y===h-1||L[q-1]<0||L[q+1]<0||L[q-w]<0||L[q+w]<0,r=D[q*4],g=D[q*4+1],b=D[q*4+2],lc=r>g*1.25&&r>b*2;
-    const C=edge?CRG_K:lc?CRG_LCH[L[q]>150?1:0]:CRG_R[L[q]<t1?0:L[q]<t2?1:2];O[q*4]=C[0];O[q*4+1]=C[1];O[q*4+2]=C[2];O[q*4+3]=255}og.putImageData(oi,0,0);return c._cf=o}
-// ---- the terraces (the forest's ledges, laid out for the crags): four lips across the whole width, stepping down to the south, each 2-3 tiles
-// of sheer rock. On each, a break four tiles wide on alternate sides leads on down; a second break at the far end of the other side drops into
-// a pocket on the terrace below, which a crag ridge closes off. Same rules as the forest's: every stretch of cliff 10+ tiles, a lip holds each
-// row 3+ tiles and never jogs more rows than its face is tall, 4+ clear rows between one ledge's foot and the next lip.
-function crgGen(G,rx,ry,rw,rh,rn,mark){
-  const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],HS=[3,2,3,2],n=HS.length,top=ry+14,bot=ry+rh-34;
-  const tX=sd=>sd?rx+rw-32+Math.floor(rn()*8):rx+20+Math.floor(rn()*8)/* the way on down */,dX=sd=>sd?rx+rw-15+Math.floor(rn()*2):rx+8+Math.floor(rn()*2)/* the dead end */,rdX=sd=>sd?rx+rw-19:rx+15/* the ridge that closes the pocket off */;
-  let s=rn()<.5?0:1;const LS=[],SD=[];
-  for(let i=0;i<n;i++){const h=HS[i],base=Math.round(top+(bot-top)*i/(n-1)),L=[];let v=base,nx=rx+3+Math.floor(rn()*5);
-    for(let x=rx;x<rx+rw;x++){if(x>=nx){v=clamp(v+(rn()<.5?-1:1),base-2,base+2);nx=x+4+Math.floor(rn()*6)}L.push(v)}
-    const lip=x=>L[x-rx],ways=[[tX(s),1],[dX(1-s),0]];
-    for(const[a]of ways){const l=lip(a);for(let x=a;x<=a+3;x++)L[x-rx]=l}/* level under each break */
-    {const isW=i=>ways.some(([a])=>i>=a-rx&&i<=a+3-rx);for(let i0=0;i0<L.length;){let i1=i0;while(i1+1<L.length&&L[i1+1]===L[i0])i1++;if(i1-i0<2&&i0>0&&i1<L.length-1&&!isW(i0)){for(let q=i0;q<=i1;q++)L[q]=L[i0-1];i0=0;continue}i0=i1+1}}/* no row held under 3 tiles */
-    for(let x=rx;x<rx+rw;x++){const l=lip(x);for(let y=ry;y<=l;y++)E[x+y*W]+=h;for(let r=1;r<=h;r++){const k=x+(l+r)*W;F[k]=r;FH[k]=h}}
-    for(const[a,t]of ways){for(let x=a;x<=a+3;x++)for(let r=1;r<=h;r++)RP[x+(lip(x)+r)*W]=1;ramps.push({x0:a,x1:a+3,h,kind:1,y:lip(a),sd:(rn()*1e9)>>>0,way:t})}
-    // the face: one piece the width of the map (as the forest's ldgGen), the art tapering into each break; where it shows less than half its height the way is open there too
-    const NW=rw,X0=rx;{const rp=new Uint8Array(NW);for(let x=X0;x<rx+rw;x++)rp[x-X0]=RP[x+(lip(x)+1)*W]?1:0;runs.push({x0:X0,x1:rx+rw-1,L:L.slice(),h,rp,sd:(rn()*1e9)>>>0})}
-    {const rp=runs[runs.length-1].rp,fh=h*16,TP=Math.round(12+fh*.4);for(let c=0;c<NW;c++){if(rp[c])continue;let best=1e9,gw=0;for(let g=0;g<NW;g++){if(!rp[g])continue;const d=g<c?(c*16+8)-(g*16+15):(g*16)-(c*16+8);if(d<best){best=d;let a0=g,a1=g;while(a0>0&&rp[a0-1])a0--;while(a1<NW-1&&rp[a1+1])a1++;gw=(a1-a0+1)*16}}if(best>=1e9)continue;
-      const TI=Math.max(0,Math.min(TP*1.6,(gw-48)/2)),TO=TP*1.5+(TP*1.6-TI)*.6,u=Math.max(0,Math.min(1,(best-1+TI)/(TI+TO))),hf=u*u*(3-2*u);if(hf<.5){const x=X0+c;for(let r=1;r<=h;r++)RP[x+(lip(x)+r)*W]=3}}}
-    if(G.creep)for(let x=X0;x<rx+rw;x++){const l=lip(x);let cv=0;for(let y=l;y<=l+h+1;y++)if(G.creep[x+y*W])cv=1;if(cv)for(let r=1;r<=h;r++)RP[x+(l+r)*W]=RP[x+(l+r)*W]||3}
-    for(let x=X0;x<rx+rw;x++){mark(x,lip(x)-1,1,h+3,0);for(let r=1;r<=h;r++)G.grass[x+(lip(x)+r)*W]=0}
-    LS.push(L);SD.push(s);s=1-s}
+    const C=L[q]<=2?[4,4,5]/* the foot's shadow */:L[q]>=230?CRG_R[3]/* the lit crest */:edge?CRG_K:lc?CRG_LCH[L[q]>150?1:0]:CRG_R[L[q]<t1?0:L[q]<t2?1:2];O[q*4]=C[0];O[q*4+1]=C[1];O[q*4+2]=C[2];O[q*4+3]=255}og.putImageData(oi,0,0);return c._cf=o}
+// ---- the layout (owner, Dec 11, 10:20 AM: "most of this region is totally surrounded with very toxic water so you have to navigate a sort of maze
+// of terraced stones to get to worb's hut ... worb's hut at the center"; "there is still a big clearing at the center and worb's hut is on a little
+// island"; "you have to walk through the toxic water and take damage in order to get to his hut"). Everything is toxic water except the stone:
+//  - a 6x6 grid of cells, the middle four one big clearing; every other cell a terrace of stone standing out of the water, higher to the north
+//    (CRG_HS rows of sheer south face, the forest's ledge code), the other sides meeting the water at its level (only south faces show in 3/4)
+//  - a maze: the terraces joined by a spanning tree from the start (south) - causeways east-west, breaks in the face with a causeway down to the
+//    next terrace north-south - so every terrace is reachable dry, most ways end in dead ends, and the clearing joins at the deepest one
+//  - the clearing: a pond of toxic water in its middle with a little island, Worb's hut on it; the only way over is wading (crgToxic hurts you)
+// You can walk into the water anywhere (it hurts); a face stops you like a wall. E stays 0 everywhere: no drops, faces are walls, breaks are open.
+const CRG_HS=[3,3,2,2,1,1];/* each grid row's face height, north to south: the terraces step down toward the start */
+function crgIsles(G,rx,ry,rw,rh,rn,mark){
+  const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],M=new Uint8Array(N),HT=new Uint8Array(N);
+  const NC=6,NR=6,ix0=rx+3,iy0=ry+3,cw=(rw-6)/NC,ch=(rh-6)/NR,CX=i=>Math.round(ix0+i*cw),CY=j=>Math.round(iy0+j*ch),isC=(i,j)=>i>=2&&i<=3&&j>=2&&j<=3,ri=n=>Math.floor(rn()*n);
+  const land=(x,y,h)=>{if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)return;const k=x+y*W;M[k]=1;HT[k]=h};
+  // the cells' islands
+  const I={};for(let j=0;j<NR;j++)for(let i=0;i<NC;i++){if(isC(i,j))continue;const h=CRG_HS[j],x0=CX(i)+2+ri(2),x1=CX(i+1)-3-ri(2),y0=CY(j)+1+ri(2),yb=CY(j+1)-h-2;I[i+','+j]={i,j,x0,x1,y0,yb,h}}
+  {const x0=CX(2)+2,x1=CX(4)-3,y0=CY(2)+1,yb=CY(4)-CRG_HS[3]-2;I.C={C:1,x0,x1,y0,yb,h:CRG_HS[3]}}
+  // the maze: a depth-first spanning tree from the start's cell over the ring cells
+  const sI=clamp(Math.floor((L1.start[0]-ix0)/cw),0,NC-1),sJ=NR-1,key=(i,j)=>isC(i,j)?'C':i+','+j,dep={},links=[];
+  {const st=[[sI,sJ]];dep[key(sI,sJ)]=0;while(st.length){const[i,j]=st[st.length-1],nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[i+a,j+b]).filter(([a,b])=>a>=0&&b>=0&&a<NC&&b<NR&&!isC(a,b)&&dep[key(a,b)]==null);
+    if(!nb.length){st.pop();continue}const[a,b]=nb[ri(nb.length)];dep[key(a,b)]=dep[key(i,j)]+1;links.push([key(i,j),key(a,b)]);st.push([a,b])}}
+  // the clearing joins the maze at the ring cell beside it that lies deepest
+  {let best=null;for(let j=1;j<=4;j++)for(let i=1;i<=4;i++){if(isC(i,j))continue;if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>isC(i+a,j+b)))continue;if((i===1||i===4)&&(j===1||j===4))continue;const d=dep[key(i,j)];if(!best||d>best.d)best={k:key(i,j),d}}links.push([best.k,'C'])}
+  const hz=new Set();for(const[a,b]of links){const A=I[a],B=I[b];if(A.C||B.C){const R=A.C?B:A;if(R.j>=2&&R.j<=3){hz.add('C'+(R.i<2?'W':'E'))}}}
+  // fill the islands: wobbly sides and rounded north corners; the bottom two rows full width (the lip runs straight)
+  /* the sides only ever widen going down (each row's indent at least the one below it), so no land overhangs water except at the bottom lip */
+  for(const K in I){const S=I[K];if(S.C)continue;let il=0,ir=0;for(let y=S.yb;y>=S.y0;y--){const r=y-S.y0,low=y>=S.yb-1;if(!low){il=Math.max(il,(r===0?1:0)+(gVN(y*.5,S.x0,7)>.6?1:0));ir=Math.max(ir,(r===0?1:0)+(gVN(y*.5,S.x1,8)>.6?1:0))}for(let x=S.x0+il;x<=S.x1-ir;x++)land(x,y,S.h)}}
+  {const S=I.C,cut=[4,3,2,1,1];let il=0,ir=0;for(let y=S.yb;y>=S.y0;y--){const r=y-S.y0;il=Math.max(il,(cut[r]||0)+(gVN(y*.4,3,9)>.62?1:0));ir=Math.max(ir,(cut[r]||0)+(gVN(y*.4,5,9)>.62?1:0));const xl=S.x0+il,xr=S.x1-ir;
+      /* the bottom corners round off in 3-tile steps (a lip holds each row 3+ tiles and never jogs more than its face), unless a causeway comes in there */
+      for(let x=xl;x<=xr;x++){const e=Math.min(hz.has('CW')?9:x-S.x0,hz.has('CE')?9:S.x1-x),up=e<3?2:e<6?1:0;if(y>S.yb-up)continue;land(x,y,S.h)}}}
+  // the links: causeways east-west (three rows, the lip running straight through), and north-south a break in the face, a causeway down from it
+  const brk=[],cws=[];for(const[a,b]of links){let A=I[a],B=I[b];
+    const vert=A.C||B.C?(()=>{const R=A.C?B:A;return!(R.j>=2&&R.j<=3)})():A.i===B.i;
+    if(!vert){if(A.x0>B.x0)[A,B]=[B,A];const R=A.C?B:A,yb=R.yb,h=R.h;for(let y=yb-2;y<=yb;y++)for(let x=A.x1-1;x<=B.x0+1;x++)land(x,y,h);cws.push([A.x1-3,yb-3,B.x0-A.x1+7,4]);continue}
+    if(A.y0>B.y0)[A,B]=[B,A];/* A north, B south */let lo=Math.max(A.x0,B.x0)+2,hi=Math.min(A.x1,B.x1)-5;if(A.C){lo=Math.max(lo,A.x0+7);hi=Math.min(hi,A.x1-10)}/* clear of the clearing's rounded corners */const x=lo+ri(Math.max(1,hi-lo+1));
+    for(let c=x;c<=x+3;c++)for(let y=A.yb+1;y<=B.yb&&(y<B.y0+2||!M[c+y*W]);y++)land(c,y,0);cws.push([x-1,A.yb,6,B.y0-A.yb+3]);brk.push({x0:x,x1:x+3,y:A.yb,h:A.h})}
+  // the pond in the clearing, and the little island in it with Worb's hut
+  const C=I.C;C.hz=hz;const pcx=Math.round((C.x0+C.x1)/2),pcy=Math.round((C.y0+C.yb)/2)+1,PW=8,py0=pcy-6,py1=pcy+5,hutI={x0:pcx-4,x1:pcx+3,y0:py0+3,yb:py0+6};
+  for(let y=py0;y<=py1;y++)for(let x=pcx-PW;x<=pcx+PW-1;x++){const e=Math.min(x-(pcx-PW),pcx+PW-1-x),dy=Math.min(y-py0,py1-y);if(e<3&&y<py0+1)continue;/* its north bank's corners a row lower: 3 tiles each */if(y>=py1-1&&e+(py1-y)<2)continue;/* the south corners rounded */const k=x+y*W;M[k]=0;HT[k]=0}
+  for(let y=hutI.y0;y<=hutI.yb;y++)for(let x=hutI.x0;x<=hutI.x1;x++){if(y===hutI.y0&&(x===hutI.x0||x===hutI.x1))continue;land(x,y,C.h)}
+  G.isle={x:pcx,y:hutI.y0+1,x0:hutI.x0,x1:hutI.x1,y0:hutI.y0,yb:hutI.yb};G.toxic=[{x:pcx-6,y:py1-2,w:1}];/* a spot of the toxic water (the studio's subject) */
+  // the lips: wherever land meets lower ground to its south; then gathered into runs column by column (a run's lip jogs no more than its face is tall)
+  const lp=[];for(let x=rx;x<rx+rw;x++){const L2=[];for(let y=ry;y<ry+rh-1;y++){const k=x+y*W;if(M[k]&&HT[k]&&!M[k+W])L2.push({y,h:HT[k]})}for(const B of brk)if(x>=B.x0&&x<=B.x1)L2.push({y:B.y,h:B.h,rp:1});lp.push(L2)}
+  {let open=[];for(let x=rx;x<rx+rw;x++){const nx=[];for(const p of lp[x-rx]){let R=null;for(const O of open)if(O.h===p.h&&Math.abs(O.L[O.L.length-1]-p.y)<=Math.min(1,p.h)&&!nx.includes(O)){R=O;break}if(!R){R={x0:x,L:[],rp:[],h:p.h,sd:(rn()*1e9)>>>0};runs.push(R)}R.L.push(p.y);R.rp.push(p.rp?1:0);R.x1=x;nx.push(R)}open=nx}}
+  for(const R of runs){R.rp=Uint8Array.from(R.rp);for(let c=0;c<R.L.length;c++){const x=R.x0+c,l=R.L[c];for(let r=1;r<=R.h;r++){const k=x+(l+r)*W;if(k>=N)continue;F[k]=r;FH[k]=R.h;if(R.rp[c])RP[k]=1}}
+    /* the face tapers into a break (ldgArt): where it shows less than half its height the way is open there too */
+    const NW=R.L.length,rp=R.rp,fh=R.h*16,TP=Math.round(12+fh*.4);if(rp.some(v=>v))for(let c=0;c<NW;c++){if(rp[c])continue;let best=1e9,gw=0;for(let g=0;g<NW;g++){if(!rp[g])continue;const d=g<c?(c*16+8)-(g*16+15):(g*16)-(c*16+8);if(d<best){best=d;let a0=g,a1=g;while(a0>0&&rp[a0-1])a0--;while(a1<NW-1&&rp[a1+1])a1++;gw=(a1-a0+1)*16}}
+      const TI=Math.max(0,Math.min(TP*1.6,(gw-48)/2)),TO=TP*1.5+(TP*1.6-TI)*.6,u=Math.max(0,Math.min(1,(best-1+TI)/(TI+TO))),hf=u*u*(3-2*u);if(hf<.5)for(let r=1;r<=R.h;r++)RP[R.x0+c+(R.L[c]+r)*W]=3}
+    if(G.creep)for(let c=0;c<NW;c++){const x=R.x0+c,l=R.L[c];let cv=0;for(let y=l;y<=l+R.h+1;y++)if(G.creep[x+y*W])cv=1;if(cv)for(let r=1;r<=R.h;r++)RP[x+(l+r)*W]=RP[x+(l+r)*W]||3}
+    for(let c=0;c<NW;c++){const x=R.x0+c;mark(x,R.L[c]-1,1,R.h+2,0);for(let r=1;r<=R.h;r++)G.grass[x+(R.L[c]+r)*W]=0}}
+  for(const B of brk)ramps.push({x0:B.x0,x1:B.x1,h:B.h,kind:1,y:B.y,sd:(rn()*1e9)>>>0});
   LDG={E,F,FH,RP,runs,ramps,nd:1};
-  // the ridges: under each lip's dead end, a wall of crags from the foot of that lip down to the next lip (the last: to the south edge)
-  for(let i=0;i<n;i++){const sd=1-SD[i],x0=rdX(sd);for(let c=0;c<2;c++){const x=x0+c,y0=LS[i][x-rx]+HS[i]+1,y1=i+1<n?LS[i+1][x-rx]:ry+rh-1;for(let y=y0;y<=y1;y++){const k=x+y*W;if(solid[k])continue;solid[k]=11;G.grass[k]=0}}
-    const ya=Math.min(LS[i][x0-rx],LS[i][x0+1-rx])+HS[i]+1,yb=i+1<n?Math.max(LS[i+1][x0-rx],LS[i+1][x0+1-rx]):ry+rh-1;mark(x0,ya,2,yb-ya+1,1);
-    for(let y=yb-1;y>=ya-1;y-=2){if(G.creep&&G.creep[x0+(y+1)*W]&&G.creep[x0+y*W])continue;G.rocks.push({x:x0,y,w:2,d:2,crag:1,ht:26+Math.floor(rn()*16),sd:(rn()*1e9)>>>0})}}
-  // keep each break and the ground before and after it clear
-  for(const Q of ramps)mark(Q.x0-1,Q.y-3,Q.x1-Q.x0+3,Q.h+7,0)}
+  // everything else is the toxic water (the forest's pool art draws it as one body); nothing is placed in it
+  const wi=2+FLOORK.indexOf('water');for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(M[k]||(G.creep&&G.creep[k]))continue;flOv[k]=wi;G.grass[k]=0;mark(x,y,1,1,0)}
+  // keep the ways clear: each break, the causeways' ends, the hut's island
+  for(const Q of ramps)mark(Q.x0-1,Q.y-3,Q.x1-Q.x0+3,Q.h+8,0);for(const c of cws)mark(c[0],c[1],c[2],c[3],0);
+  mark(hutI.x0-1,hutI.y0-1,hutI.x1-hutI.x0+3,hutI.yb-hutI.y0+3,0);
+  G.cells=I;G.links=links}
 // ---- a crag: a cluster of jagged slabs and spires leaning together over its footprint (back ones first, so the front ones overlap them), each
 // split by a ridge into a lit west face and a shadowed east face, banded by the rock's layers (a dark crack, a pale edge under it), notched
 // along its sides, crusted with orange lichen in patches, thickest on the lit faces. Drawn flat in the NES tones with a black outline, so it
 // needs no flattening; lit like the boulders (gProp: propTone and rimLight, half the flame warmth, the forest's moon rim on top).
-function gCragArt(R){if(R.stump)return gStumpArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
+function gCragArt(R){if(R.stump)return gStumpArt(R);if(R.hut)return gHutArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,O=new Uint8Array(W0*H0),T=new Int8Array(W0*H0).fill(-1);
   const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)};
   // the slabs: spread across the footprint, back rows first, the tallest toward the middle and back
@@ -81,36 +107,82 @@ function gCragArt(R){if(R.stump)return gStumpArt(R);if(R.cart)return R.cart;cons
 const CRG_SIZES=[[2,2],[3,2],[2,1],[3,1],[4,2]];
 function gDrawCrag(Rk){const A=gCragArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy,1);
   gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,!!Rk.stump/* bleached wood takes the cold cast, stone doesn't */,.6,undefined,Rk.stump?undefined:.5);gMoonDraw(gMoonRim(A.c,{top:1}),dx,dy,u,wx-A.W0/32,wc-A.ay/16,wy-.3)}
-piece('crag',{kind:'prop',label:'Crag',studio:['crag'],art:gCragArt,drawnBy:'gDrawCrag (src/outdoors/crags.js); laid out by crgGen (ridges), crgRocks (clusters) and crgEdge (the edge), gard.crags lists them'});
-// ---- a dead stump (owner's reference: a bleached stump with gnarly roots): a crown of roots swelling out of the ground, splintered stems fanning
-// up out of it, each with its grain and a jagged broken top (never a cut disc), the roots twisting out over the ground all round, the back ones
-// first. Bleached grey-white wood, a speck of lichen. As tall as the player or a head taller; a few are the size of a small dead tree.
-function gStumpArt(R){if(R.sart)return R.sart;const rn=gRng(R.sd),big=!!R.big,W0=56,H0=big?64:50,cx=W0/2,by=H0-8;
+piece('crag',{kind:'prop',label:'Crag',studio:['crag'],art:gCragArt,drawnBy:'gDrawCrag (src/outdoors/crags.js); laid out by crgRocks (clusters) and crgEdge (the edge), gard.crags lists them'});
+// ---- a gnarled dead tree (owner, Dec 11: "the gnarly trees should be huge big obstacle set pieces, we only need a few"; reference: a bleached
+// stump on gnarly roots). A landmark four times the player's height: a mass of thick roots heaving up out of the ground and twisting off over it
+// all round (the back ones first), a swollen crown, and four to six thick dead trunks fanning up out of it, each with its grain, knots and a
+// jagged splintered top (never a cut disc), a broken-off limb or two. Bleached wood (grey-white), black outline, a few lichen crusts.
+// Solid over its crown (4x2 tiles); the roots lie on the ground round it.
+function gStumpArt(R){if(R.sart)return R.sart;const rn=gRng(R.sd),W0=176,H0=176,cx=W0/2,by=H0-22;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int8Array(W0*H0).fill(-1),Z=new Float32Array(W0*H0).fill(-1e9);
   const put=(x,y,k,z)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(z<Z[q])return;Z[q]=z;T[q]=k};
   const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)};
-  // a root: out from the crown over the ground (lifting off it near the crown), wandering, tapering, forking once
-  const root=(a,len,th,z0)=>{let x=cx+Math.cos(a)*5,y=by-2+Math.sin(a)*2,an=a;for(let s=0;s<len;s++){const f=s/len,w=Math.max(.6,th*(1-f*.8)),lift=Math.max(0,3*(1-f*2.2));an+=(hs(s,a*9,1)-.5)*.5;x+=Math.cos(an);y+=Math.sin(an)*.5;
-      const zz=z0+Math.sin(an)*10;for(let e=-w;e<=w;e+=.5){const k=e<-w*.3?3:e>w*.4?1:2;put(x,y-lift+e*.6,s>len-3?1:k,zz)}if(s===Math.floor(len*.5)&&hs(a*7,1,2)<.6){const b=an+(hs(a,2,3)<.5?-.7:.7);let x2=x,y2=y,a2=b;for(let q=0;q<len*.4;q++){a2+=(hs(q,a,4)-.5)*.5;x2+=Math.cos(a2);y2+=Math.sin(a2)*.5;put(x2,y2,q%3?2:1,zz)}}}};
-  const nR=7+Math.floor(rn()*4);for(let i=0;i<nR;i++){const a=i/nR*6.283+rn()*.4;root(a,(big?11:8)+rn()*9,1.6+rn()*1.2,Math.sin(a)*5)}
-  // the crown: a knotted swelling where the stems meet the roots
-  for(let y=-7;y<=1;y++)for(let x=-10;x<=10;x++){const e=Math.pow(Math.abs(x)/10,2)+Math.pow((y+3)/5,2);if(e>1+(gVN(x*.4,y*.4,R.sd&63)-.5)*.5)continue;put(cx+x,by+y-1,x<-3?3:x>4?1:(hs(x,y,5)<.15?1:2),y)}
-  // the stems: fanning up and out, splintered at the top
-  const nS=3+Math.floor(rn()*3);for(let i=0;i<nS;i++){const f=nS>1?i/(nS-1)-.5:0,x0=cx+f*12+(rn()-.5)*3,lean=f*(.35+rn()*.25)+(rn()-.5)*.12,hh=(big?34:20)+rn()*(big?18:12)-Math.abs(f)*8,w=2.2+rn()*1.4,z=1+Math.abs(f)*-2+rn();
-    for(let s=0;s<hh;s++){const t=s/hh,xc=x0+lean*s+Math.sin(s*.3+i)*.4,ww=w*(1-t*.25);const sp=t>.8?Math.floor(hs(i,Math.floor(xc),6)*3):0;/* the splintered top: ragged spikes */
-      for(let e=-ww;e<=ww;e+=.5){if(t>.86&&hs(Math.round(e*2),i,7)>(1-t)*5)continue;const k=e<-ww*.35?3:e>ww*.45?1:((Math.round(xc+e)+i)%3===0&&hs(s>>1,i,8)<.6?1:2)/* the grain */;put(xc+e,by-6-s-sp*(e>0?1:0),k,5+z)}}}
-  // lichen specks
-  for(let q=0;q<W0*H0;q++)if(T[q]>=2&&hs(q%W0,(q/W0)|0,9)<.025)T[q]=10;
+  // a tube along a path: lit on its west side, the grain running along it in dark streaks, knots here and there
+  const tube=(pts,w0,w1,z,seed)=>{for(let i=0;i<pts.length;i++){const[x,y,an]=pts[i],f=i/Math.max(1,pts.length-1),w=w0+(w1-w0)*f,nx=Math.cos(an),ny=Math.sin(an),zz=typeof z==='function'?z(f):z;
+      for(let e=-w;e<=w;e+=.5){const u=e/w,lit=-nx*u*0+(u*(nx<0?1:-1)),k=Math.abs(u)>.82?(u*nx<0?3:0):u*Math.sign(-ny||1)<-.35?3:u*Math.sign(-ny||1)>.45?1:2;
+        const gr=((Math.round((u+1)*w*.6)+seed)%3===0)&&hs(Math.floor(i/4),Math.round(u*4),seed)<.7;put(x-ny*e,y+nx*e,gr&&k>1?k-1:k,zz)}
+      if(hs(i,seed,4)<.03&&w>3){for(let a=0;a<6.28;a+=.4)put(x+Math.cos(a)*2,y+Math.sin(a)*1.5,a<3.1?3:1,zz+.1);put(x,y,0,zz+.2);put(x+1,y,0,zz+.2)}}};
+  // the roots: out from the crown over the ground, arching up near it, wandering, tapering, the odd fork
+  const nR=9+Math.floor(rn()*4);for(let i=0;i<nR;i++){const a=i/nR*6.283+rn()*.35,len=34+rn()*30,pts=[];let x=cx+Math.cos(a)*18,y=by-4+Math.sin(a)*7,an=a;
+    for(let s2=0;s2<len;s2++){const f=s2/len,lift=Math.max(0,10*Math.sin(Math.min(1,f*2.2)*Math.PI)*(1-f))+(f<.15?(1-f/.15)*6:0);an+=(hs(s2>>2,i,1)-.5)*.35;x+=Math.cos(an);y+=Math.sin(an)*.45;pts.push([x,y-lift,an])}
+    tube(pts,5+rn()*2,1,Math.sin(a)*20,i*7);if(rn()<.6){const p=pts[Math.floor(len*.45)],b=p[2]+(rn()<.5?-.8:.8),p2=[];let x2=p[0],y2=p[1],a2=b;for(let q=0;q<len*.45;q++){a2+=(hs(q>>2,i,3)-.5)*.4;x2+=Math.cos(a2);y2+=Math.sin(a2)*.45;p2.push([x2,y2,a2])}tube(p2,2.5,.8,Math.sin(a)*20-.5,i*7+3)}}
+  // the crown: a knotted swelling where trunks meet roots
+  for(let y=-22;y<=2;y++)for(let x=-24;x<=24;x++){const e=Math.pow(Math.abs(x)/24,2)+Math.pow((y+10)/12,2);if(e>1+(gVN(x*.15,y*.15,R.sd&63)-.5)*.6)continue;const k=x<-9?3:x>11?1:((x+Math.round(y*.3))%4===0?1:2);put(cx+x,by-4+y,k,y*.5)}
+  // the trunks: fanning up and out, bending, thick, each splintered at the top; a broken limb now and then
+  const nS=4+Math.floor(rn()*3);for(let i=0;i<nS;i++){const f=i/(nS-1)-.5,x0=cx+f*30+(rn()-.5)*6,y0=by-14,lean=f*(.55+rn()*.3)+(rn()-.5)*.15,hh=(R.big?100:80)+rn()*30-Math.abs(f)*30,w=6+rn()*3,pts=[];let x=x0,y=y0,an=-Math.PI/2+lean;
+    for(let s2=0;s2<hh;s2++){an+=(hs(s2>>3,i,5)-.5)*.06;x+=Math.cos(an);y+=Math.sin(an);pts.push([x,y,an])}
+    const top=pts.length;tube(pts.slice(0,top-4),w,w*.7,ff=>20+Math.abs(f)*-8+ff,i*11);
+    // the splintered top: ragged spikes of the last few px
+    {const[px,py,pa]=pts[top-5],ww=w*.7;for(let e=-ww;e<=ww;e+=.5){const sp=3+Math.floor(hs(Math.round(e*2),i,6)*10);for(let q=0;q<sp;q++)put(px+Math.cos(pa)*q-Math.sin(pa)*e*0,py+Math.sin(pa)*q+e*0+(Math.cos(pa)*e),e<-ww*.3?3:e>ww*.4?1:2,22)}}
+    if(rn()<.55){const p=pts[Math.floor(top*(.45+rn()*.25))],sd2=f<0?-1:1,bp=[];let x2=p[0],y2=p[1],a2=-Math.PI/2+sd2*(1+rn()*.4);for(let q=0;q<14+rn()*12;q++){x2+=Math.cos(a2);y2+=Math.sin(a2);bp.push([x2,y2,a2])}tube(bp,3,2,21,i*11+5)}}
+  // lichen crusts
+  for(let q=0;q<W0*H0;q++)if(T[q]>=2&&gVN((q%W0)*.25,((q/W0)|0)*.25,(R.sd&127)+9)>.8)T[q]=10;
   for(let q=0;q<W0*H0;q++){if(T[q]<0){const x=q%W0,y=(q/W0)|0;if((x>0&&T[q-1]>=0)||(x<W0-1&&T[q+1]>=0)||(y>0&&T[q-W0]>=0)||(y<H0-1&&T[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
     const C=T[q]===10?CRG_LCH[0]:CRG_BN[T[q]],p=q*4;D[p]=C[0];D[p+1]=C[1];D[p+2]=C[2];D[p+3]=255}
-  g.putImageData(id,0,0);let ty=H0;for(let q=0;q<W0*H0;q++)if(D[q*4+3]){ty=(q/W0)|0;break}return R.sart={c,W0,H0,ay:by-3,hz:H0-ty-8}}
-piece('dead_stump',{kind:'prop',label:'Dead stump (bleached, gnarly roots)',studio:['dead_stump'],art:gStumpArt,drawnBy:'gDrawCrag (src/outdoors/crags.js) with stump:1; placed by crgRocks, gard.stumps lists them'});
+  g.putImageData(id,0,0);let ty=H0;for(let q=0;q<W0*H0;q++)if(D[q*4+3]){ty=(q/W0)|0;break}return R.sart={c,W0,H0,ay:by-12,hz:by-ty}}
+piece('gnarled_tree',{kind:'prop',label:'Gnarled dead tree (bleached, huge roots)',studio:['gnarled_tree'],art:gStumpArt,drawnBy:'gDrawCrag (src/outdoors/crags.js) with stump:1; a few placed by crgRocks, gard.stumps lists them'});
+// ---- Worb's hut (owner, Dec 11: "worb's hut is on a little island" in the clearing at the centre). A squat round hut of stacked stone, crusted
+// with lichen like the crags round it, under a shaggy mound of old reed thatch hanging over the eaves, moss growing in it; a low arched door
+// to the south (you come to it over the water), a small window glowing a dim sick green. Sized to the player (Proportion rule): the door a head
+// taller than him, the wall to his eyes, the roof's top about twice his height. Solid over its footprint (4x2), drawn like the crags (gProp).
+const CRG_TH=[[58,34,30],[100,64,46],[124,83,62],[160,104,72]],CRG_MS=[[38,62,26],[66,98,40]];
+function gHutArt(R){if(R.hart)return R.hart;const fw=R.w*16,fd=R.d*16,W0=fw+24,H0=fd+78,cx=W0/2,yB=H0-5,yT=yB-20,eave=yT+3,hw=fw/2-4,rw=hw+6;
+  const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int16Array(W0*H0).fill(-1);
+  const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)},put=(x,y,k)=>{if(x>=0&&y>=0&&x<W0&&y<H0)T[x+y*W0]=k};
+  // the wall: stacked stones in staggered courses, each with a lit top edge, dark joints between; the round wall's ends turn away (darker)
+  for(let y=yT;y<=yB;y++){const cr=Math.floor((yB-y)/5),cy=(yB-y)%5,off=(cr%2)*4;for(let x=Math.round(cx-hw);x<=Math.round(cx+hw);x++){const ex=(x-cx)/hw,bw=7+Math.floor(hs(cr,Math.floor((x+off)/8),1)*3),bx=(x+off)%bw;
+    let k=cy===4?0:bx===0?0:cy===3?3:2;if(Math.abs(ex)>.78&&k>1)k--;if(ex>.45&&k>1&&cy<3)k--;if(hs(x>>1,y>>1,2)<.06)k=Math.max(0,k-1);
+    if(k>=2&&gVN(x*.2,y*.25,(R.sd&63)+3)>.68)k=10+(k>2?1:0);/* lichen */put(x,y,k)}}
+  // the door: a low arch, a worn wooden frame, black inside; a flat stone at the sill
+  const dx0=Math.round(cx-7),dx1=Math.round(cx+5),dy0=yB-17;for(let y=dy0;y<=yB;y++)for(let x=dx0;x<=dx1;x++){const ax=(x-(dx0+dx1)/2)/((dx1-dx0)/2+.5),ar=y<dy0+5?(y-dy0)/5:1;if(ax*ax>ar*1.1)continue;const edge=ax*ax>ar*.62||y===dy0;put(x,y,edge?21:20)}
+  for(let x=dx0-2;x<=dx1+2;x++){put(x,yB,1);put(x,yB+1,0)}
+  // the window: a small square, the dim green glow of Worb's work inside
+  {const wx=Math.round(cx+hw*.55),wy=yT+5;for(let y=wy;y<wy+5;y++)for(let x=wx-2;x<=wx+2;x++)put(x,y,(y===wy||x===wx-2)?20:22)}
+  // the roof: a shaggy mound of reed thatch, its eaves hanging ragged over the wall, the reeds in streaks, moss in patches, the ridge darker with age
+  const top=x=>eave-Math.round(38*Math.sqrt(Math.max(0,1-Math.pow((x-cx)/(rw+1),2)))*(1+(gVN(x*.3,1,R.sd&31)-.5)*.08));
+  for(let x=Math.round(cx-rw);x<=Math.round(cx+rw);x++){const t0=top(x),hang=2+Math.floor(hs(x,3,4)*4)+(Math.abs(x-cx)<rw-4?1:0);for(let y=t0;y<=eave+hang;y++){const st=Math.floor(hs(x,Math.floor((y-t0)/5),5)*4),ex=(x-cx)/rw;
+      let k=y>eave+hang-2?0:st===0?1:st===3?3:2;if(ex>.35&&k>1)k--;if(ex<-.5&&k<3&&y<eave-6)k++;if(y<t0+2)k=Math.min(k,2);
+      if(gVN(x*.14,y*.18,(R.sd&63)+11)>.7&&y<eave-2)k=30+(k>1?1:0);/* moss */put(x,y,k===0?100:k+100)}}
+  // a crooked pipe out of the roof's east side
+  {const px=Math.round(cx+rw*.45);for(let y=top(px)-9;y<=top(px)+2;y++){const sx=px+(y<top(px)-5?1:0);put(sx,y,1);put(sx+1,y,2);put(sx+2,y,0)}}
+  for(let q=0;q<W0*H0;q++){const v=T[q];if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&T[q-1]>=0)||(x<W0-1&&T[q+1]>=0)||(y>0&&T[q-W0]>=0)||(y<H0-1&&T[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
+    const C=v>=130?CRG_MS[v-130]:v>=100?CRG_TH[v-100]:v===22?[96,132,44]:v===21?[70,48,26]:v===20?[5,5,7]:v>=10?CRG_LCH[v-10]:CRG_R[v],p=q*4;D[p]=C[0];D[p+1]=C[1];D[p+2]=C[2];D[p+3]=255}
+  g.putImageData(id,0,0);let ty=H0;for(let q=0;q<W0*H0;q++)if(D[q*4+3]){ty=(q/W0)|0;break}return R.hart={c,W0,H0,ay:yB-fd/2,hz:yB-ty}}
+piece('worb_hut',{kind:'prop',label:"Worb's hut",studio:['worb_hut'],art:gHutArt,drawnBy:'gDrawCrag (src/outdoors/crags.js) with hut:1; placed on the clearing\'s island by crgRocks, gard.huts lists it'});
+// ---- the toxic water: wade into it anywhere, but it eats at you (owner, Dec 11: "you have to walk through the toxic water and take damage"):
+// a hit a moment after you step in, then one every CRG_TOX seconds you stay in, a sickly green fizz round your feet
+const CRG_TOX=1.1;
+function crgToxic(dt){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=.35;return}
+  if(Math.random()<dt*14)parts.push({x:P.x+rnd(-.4,.4),y:P.y+rnd(-.05,.3),vx:rnd(-.2,.2),vy:rnd(-.9,-.4),life:rnd(.3,.6),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.05,.1)});
+  P.toxT=(P.toxT??.35)-dt;if(P.toxT<=0){P.toxT=CRG_TOX;hurtPlayer(1)}}
+piece('toxic_water',{kind:'terrain',label:'Toxic water (hurts)',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
 // ---- the crags' crag clusters and stumps (in the boulders' place in gardenProps): never in a break or before it, never within 4 of the start
 function crgRocks(G,free,mark,solidify,rn){const[rx,ry,rw,rh]=G.rect,near=(x,y,r)=>Math.hypot(x-L1.start[0],y-L1.start[1])<r;
+  if(G.isle){const S=G.isle,x=S.x-2,y=S.y0+1;solidify(x,y,4,2);G.rocks.push({x,y,w:4,d:2,hut:1,sd:(rn()*1e9)>>>0})}/* Worb's hut on the island in the clearing */
   for(let q=0,tr=0;q<18&&tr<1500;tr++){const S=CRG_SIZES[Math.floor(rn()*CRG_SIZES.length)],w=S[0],d=S[1],x=rx+2+Math.floor(rn()*(rw-4-w)),y=ry+2+Math.floor(rn()*(rh-4-d));if(near(x+w/2,y+d/2,5)||!free(x,y,w,d,1,true))continue;
     if(G.rocks.some(R=>!R.edge&&Math.hypot(R.x+R.w/2-x-w/2,R.y+R.d/2-y-d/2)<7))continue;solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,crag:1,ht:16+Math.floor(rn()*(d>1?26:14)),sd:(rn()*1e9)>>>0});q++}
-  for(let q=0,tr=0;q<9&&tr<1500;tr++){const x=rx+3+Math.floor(rn()*(rw-6)),y=ry+3+Math.floor(rn()*(rh-6));if(near(x,y,4)||!free(x-1,y-1,4,3,0,true))continue;if(G.rocks.some(R=>R.stump&&Math.hypot(R.x-x,R.y-y)<12))continue;
-    solidify(x,y,2,1);mark(x-1,y-1,4,3,1);G.rocks.push({x,y,w:2,d:1,stump:1,big:rn()<.35?1:0,sd:(rn()*1e9)>>>0});q++}}
+  for(let q=0,tr=0;q<4&&tr<3000;tr++){const x=rx+6+Math.floor(rn()*(rw-14)),y=ry+6+Math.floor(rn()*(rh-12));if(near(x,y,8)||!free(x-2,y-1,8,4,0,true))continue;if(G.rocks.some(R=>R.stump&&Math.hypot(R.x-x,R.y-y)<22))continue;/* only a few, far apart: set pieces */
+    solidify(x,y,4,2);mark(x-2,y-2,8,5,1);G.rocks.push({x,y,w:4,d:2,stump:1,big:q%2,sd:(rn()*1e9)>>>0});q++}}
 // ---- the edge: crags packed along the solid creep all round (nothing that blocks is undrawn): tall along the north, middling at the sides,
 // low along the south so they never hide you
 function crgEdge(G,rn){const[rx,ry,rw,rh]=G.rect,C=G.creep;if(!C)return;const cr=(x,y)=>x<rx||y<ry||x>=rx+rw||y>=ry+rh||C[x+y*W],cov=new Uint8Array(N);
@@ -130,7 +202,9 @@ piece('thrift',{kind:'plant',label:'Thrift (toxic pink flowers)',studio:['thrift
 piece('bane',{kind:'plant',label:'Bane (toxic yellow-green bells)',studio:['bane'],drawnBy:'gDrawGrass (src/outdoors/garden-draw.js): a weed kind (GPK bane), laid by crgPlants'});
 // ---- the ground: bare grit, stones lying in it (each with a lit top edge and a shadow under it), 
 // (16 px a tile, wrapping every 64: cells of 8 that divide it)
-function crgGroundTex(x,y,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c),cx=Math.floor(x/8),cy=Math.floor(y/8);
-  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const X0=cx+a,Y0=cy+b;if(h(X0,Y0,51)>.42)continue;const px=X0*8+1+h(X0,Y0,52)*6,py=Y0*8+1+h(X0,Y0,53)*6,r=1.2+h(X0,Y0,54)*1.8,ex=(x+.5-px)/(r*1.3),ey=(y+.5-py)/r,d=ex*ex+ey*ey;
-    if(d<1){return ey<-.45||(ex<-.6&&ey<0)?[52,49,56]:ey>.55?[16,15,18]:[30,28,33]}if(d<1.6&&ey>.6)return[3,3,4]}/* a stone: lit top, dark foot, its shadow on the grit */
-  const f=h(x,y,56);if(f<.05)return[3,3,4];if(f>.95)return[22,21,24];return[10,10,12]}
+function crgGroundTex(x,y,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c);/* the terraces' tops: worn flat stone in slabs (owner, Dec 11: "terraced stones"), lighter than the toxic water round it so you see where the stone ends */
+  /* irregular slabs: the nearest of a jittered point per 13 px cell; a joint where two cells' points are nearly as near, its lit edge just inside */
+  const G0=13,gx=Math.floor(x/G0),gy=Math.floor(y/G0);let d1=1e9,d2=1e9,cx=0,cy=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const X0=gx+a,Y0=gy+b,px=X0*G0+2+h(X0,Y0,55)*(G0-4),py=Y0*G0+2+h(X0,Y0,56)*(G0-4),d=Math.hypot(x+.5-px,(y+.5-py)*1.15);if(d<d1){d2=d1;d1=d;cx=X0;cy=Y0}else if(d<d2)d2=d}
+  const e=d2-d1,ct=h(cx,cy,57);if(e<1.3)return h(x>>1,y>>1,58)<.12?[30,28,48]:[10,10,16];/* the joint, dark, a bit broken */if(e<2.4&&y%2===0)return[42,38,64];/* the slab's worn edge */
+  {const px=cx*G0+G0/2,py=cy*G0+G0/2,ex=(x-px)/2.2,ey=(y-py)/1.4,d=ex*ex+ey*ey;if(ct<.2&&d<1)return ey<-.3?[50,46,74]:[18,18,28]}/* a pebble now and then */
+  return ct<.33?[26,24,42]:ct<.66?[30,28,48]:[34,31,54]}

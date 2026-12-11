@@ -16,8 +16,8 @@ function algB(Pl){if(!Pl.ab){Pl.ab=new Map();for(const a of Pl.alg){const c=(a.x
 function gPondD(Q,x,y){const dx=(x-Q.x)/(Q.sx||1)/* the swamp is a long oval */,dy=(y-Q.y)*1.15,a=Math.atan2(dy,dx),R=Q.r*(1+.12*Math.sin(2*a+Q.x*1.7)+.07*Math.sin(3*a+Q.y*2.3));return Math.hypot(dx,dy)/R}
 function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new Set(T),sd=T[0],isW=(x,y)=>set.has(x+y*W);
   // the shore: each water tile's centre pulls with a soft round weight; the line is where the pull reaches half
-  const PQ=gard&&gard.pools?gard.pools.find(Q=>Q.x>=x0&&Q.x<=x1&&Q.y>=y0&&Q.y<=y1):null;/* a round pond: its own outline, a hair ragged at the pixel */const fv=PQ?(wx,wy)=>.5+(1-gPondD(PQ,wx,wy))*PQ.r*.22+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.05:(wx,wy)=>{let s=0,n=0;const ix=Math.floor(wx),iy=Math.floor(wy);for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const d=Math.hypot(wx-(ix+a+.5),wy-(iy+b+.5))/2.4;if(d>=1)continue;const w=(1-d*d)*(1-d*d);n+=w;if(isW(ix+a,iy+b))s+=w}
-    return s/n+(gVN(wx*.9,wy*.9,sd)-.5)*.3+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.08};
+  const PQ=gard&&gard.pools?gard.pools.find(Q=>Q.x>=x0&&Q.x<=x1&&Q.y>=y0&&Q.y<=y1):null;/* a round pond: its own outline, a hair ragged at the pixel */const sv=(wx,wy)=>{let s=0,n=0;const ix=Math.floor(wx),iy=Math.floor(wy);for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const d=Math.hypot(wx-(ix+a+.5),wy-(iy+b+.5))/2.4;if(d>=1)continue;const w=(1-d*d)*(1-d*d);n+=w;if(isW(ix+a,iy+b))s+=w}
+    return s/n+(gVN(wx*.9,wy*.9,sd)-.5)*.3+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.08},pf=PQ?(wx,wy)=>.5+(1-gPondD(PQ,wx,wy))*PQ.r*.22+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.05:null,fv=PQ?(gard.crag?(wx,wy)=>Math.max(pf(wx,wy),sv(wx,wy))/* the crags: the streams run into the pond, one body of water */:pf):sv;
   const F=new Float32Array(W0*H0);let cy0=1e9,cy1=-1e9;for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const v=fv(x0+(x+.5)/S,y0+(y+.5)/S);F[x+y*W0]=v;if(v>.5){cy0=Math.min(cy0,y);cy1=Math.max(cy1,y)}}
   const at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0];
   const base=document.createElement('canvas');base.width=W0;base.height=H0;const mask=document.createElement('canvas');mask.width=W0;mask.height=H0;
@@ -29,6 +29,7 @@ function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new S
       let up=0;for(let d=1;d<=22;d++)if(at(x,y-d)<=.5){up=d;break}/* how far to the far bank, straight up */
       if(up&&up<=2&&v<.62)C=[30,36,80]/* where the far edge meets the water, a faint pale line */;else if(up&&(up<5||(up<9&&BAY[(x&3)+(y&3)*4]<(9-up)*3)))C=[3,4,12]/* the far bank's reflection: black, ragged into the sky */
       let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}if(dn&&dn<=1)C=[3,3,9]/* the near lip, a dark edge under you */}
+    if(C&&gard.crag){const m=Math.max(C[0],C[1],C[2]);C=[Math.round(m*.35),Math.round(m*.9+4),Math.round(m*.3)]}/* the crags' water is toxic: a sick green where the swamp's is the night sky's blue */
     if(C){B[o]=C[0];B[o+1]=C[1];B[o+2]=C[2];B[o+3]=255}}
   bg.putImageData(bi,0,0);mask.getContext('2d').putImageData(mi,0,0);
   // the trunks beyond the far bank, mirrored about their feet: black, a hint of their bark; the reflection fades with the trunk's own fade
@@ -52,7 +53,7 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
     /* dark green algae drifting in the water; wading through stirs it up, it swirls off your feet and slowly settles back (owner, Dec 9) */
     {if(!Pl.alg){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0],A=Pl.alg=[];let s=(Pl.x0*131+Pl.y0*977)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647;
         /* scum: a patchy fringe hugging the shore, thick at the edge, thinning out a few pixels in (owner, Dec 9) */
-        if(Pl.full){const OP=Pl.Q&&Pl.Q.open;for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5||r()>.82)continue;if(OP){/* the crags' pond's open water, where Worb works (owner, Dec 10): no scum, its edge ragged */const wx=Pl.x0+x/16-OP.x,wy=Pl.y0+y/16-OP.y,an=Math.atan2(wy,wx),d=Math.hypot(wx/1.5,wy)/(OP.r*(1+.14*Math.sin(3*an+1.3)+.08*Math.sin(5*an)));if(d<1||d<1.35&&r()<(1.35-d)/.35)continue}const n=Math.sin(x*.21+y*.37)+Math.sin(x*.07-y*.13+Pl.ph);A.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:n>.3?1:0})}}else{
+        if(Pl.full){const OP=Pl.Q&&Pl.Q.open;for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5||r()>.82)continue;if(gard.crag&&gPondD(Pl.Q,Pl.x0+x/16,Pl.y0+y/16)>1)continue;/* the crags' streams run clear: scum on the pond only */if(OP){/* the crags' pond's open water, where Worb works (owner, Dec 10): no scum, its edge ragged */const wx=Pl.x0+x/16-OP.x,wy=Pl.y0+y/16-OP.y,an=Math.atan2(wy,wx),d=Math.hypot(wx/1.5,wy)/(OP.r*(1+.14*Math.sin(3*an+1.3)+.08*Math.sin(5*an)));if(d<1||d<1.35&&r()<(1.35-d)/.35)continue}const n=Math.sin(x*.21+y*.37)+Math.sin(x*.07-y*.13+Pl.ph);A.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:n>.3?1:0})}}else{
         const DR=[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5)continue;let d=37;for(const[ux,uy]of DR)for(let st=1;st<d;st++)if(at(Math.round(x+ux*st),Math.round(y+uy*st*.6))<=.5){d=st;break}if(d>36)continue;
           const ag=Math.atan2(y-H0/2,x-W0/2),pt=Math.sin(ag*5+Pl.ph)*.5+Math.sin(ag*11+Pl.ph*2.3)*.35+Math.sin(ag*23+x*.1)*.25,lim=16+Math.max(0,pt+.3)*18;if(d>lim)continue;if(r()>(d<=10?.92:.75)*(1-d/(lim+1)*.5))continue;/* a thick ring (owner, Dec 9) */A.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:d<lim*.5?0:1})}}}
 
