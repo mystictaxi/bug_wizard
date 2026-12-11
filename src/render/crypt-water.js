@@ -2,7 +2,7 @@
 // a dark sheen; the knee-deep sinks are black, with a dark lip where the floor drops away. Algae as in the forest's swamp (pools.js):
 // passages scummed over wall to wall, or a ragged fringe along the walls; wading stirs it, it drifts back. A thin wet line at every wall's
 // foot and a faint ripple just inside it; rings spread from your feet. Baked in chunks of 16x16 tiles; only the moving parts are per frame.
-const CRY_CH=16;
+const CRY_CH=16,CRY_WL=8/16/* waist deep (owner, Dec 11): the surface 8 art px up his body (draw.js cuts him there; ghouls too) */;
 function cryChunk(cxk,cyk){const S=16,x0=cxk*CRY_CH,y0=cyk*CRY_CH,W0=CRY_CH*S,H0=W0,pad=16,PW=W0+pad*2,PH=H0+pad*2,D=CRY.d,AL=CRY.alg;
   const dAt=(gx,gy)=>{const i=Math.floor(gx/S),j=Math.floor(gy/S);return i<0||j<0||i>=W||j>=H?0:D[i+j*W]};
   // distance (px) to the nearest dry pixel, in the padded box (two-pass chamfer)
@@ -32,7 +32,7 @@ function cryAlgB(C){if(!C.ab){C.ab=new Map();for(const a of C.alg){const c=(a.x>
 /* everything wading this frame: you, and every living creature on its feet in the water (ghouls, bugs, folk), with how fast it moves (tiles/s) */
 function cryWaders(dt){const L=[],wet=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&!!CRY.d[k]};
   const add=(o,x,y,vx,vy)=>{if(vx==null){const ok=o._wt===draw.fn-1||o._wt===draw.fn;vx=ok&&dt>0?(x-o._wx)/dt:0;vy=ok&&dt>0?(y-o._wy)/dt:0;o._wx=x;o._wy=y;o._wt=draw.fn;o._wvx=(o._wvx||0)*.6+vx*.4;o._wvy=(o._wvy||0)*.6+vy*.4;vx=o._wvx;vy=o._wvy}
-    L.push({o,x,y,vx,vy,mv:Math.min(1,Math.hypot(vx,vy)),wet:wet(x,y)})};
+    L.push({o,x,y,vx,vy,mv:Math.min(1,Math.hypot(vx,vy)),wet:wet(x,y),dz:o===P?(Y(P.y)+Math.max(1,Math.round(TS/16))*6-pWaterY(P.wd||0))/TS:o.st!=null&&ghouls.includes(o)?CRY_WL:0})};/* dz: how far up its body the surface sits (tiles): its rings and the scum it parts are drawn there, at the waterline, not at its feet */
   if(!P.fly)add(P,P.x,P.y,P.vx||0,P.vy||0);L[0]&&(L[0].mv=Math.min(1,Math.hypot(P.vx||0,P.vy||0)));
   for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&!g.studio)add(g,g.x,g.y);
   for(const m of mites)if(!m.dead&&!m.fly&&!(m.climb>0))add(m,m.x,m.y);for(const b of beetles)if(!b.dead)add(b,b.x,b.y);for(const f of foes)if(!f.dead)add(f,f.x,f.y);
@@ -42,7 +42,7 @@ function cryptWaterDraw(i0,i1,j0,j1){if(!CRY)return;const nxc=Math.ceil(W/CRY_CH
   // rings from your feet: dropped where you wade, each spreading at its own pace (pools.js)
   if(CRY.wrF!==draw.fn){CRY.wrF=draw.fn;const R=CRY.wr||(CRY.wr=[]),dt=Math.min(.1,t-(CRY.wrT??t));CRY.wrT=t;CRY.wad=cryWaders(dt);
     /* every living thing wading (owner: "any living moving creature should leave trails and ripples in algae"): rings from its feet, more as it moves; you leave them standing too */
-    if(state==='play'&&!STUDIO)for(const w of CRY.wad){if(!w.wet)continue;const o=w.o;o._wrC=(o._wrC||0)+dt*(o===P?1.2+w.mv*2:w.mv>.05?.5+w.mv*1.8:0);if(o._wrC>=1||(o===P&&!R.length)){o._wrC=o._wrC>=1?o._wrC-1:0;R.push({x:w.x,y:w.y+.2,b:t})}}
+    if(state==='play'&&!STUDIO)for(const w of CRY.wad){if(!w.wet)continue;const o=w.o;o._wrC=(o._wrC||0)+dt*(o===P?1.2+w.mv*2:w.mv>.05?.5+w.mv*1.8:0);if(o._wrC>=1||(o===P&&!R.length)){o._wrC=o._wrC>=1?o._wrC-1:0;R.push({x:w.x,y:w.y+.2-w.dz,b:t})}}
     for(let q=R.length-1;q>=0;q--)if((t-R[q].b)*6>13)R.splice(q,1)}
   {const D=CRY.dr;for(let q=D.length-1;q>=0;q--)if(1+(t-D[q].b)*6>9)D.splice(q,1)}
   ctx.save();ctx.imageSmoothingEnabled=false;
@@ -51,7 +51,7 @@ function cryptWaterDraw(i0,i1,j0,j1){if(!CRY)return;const nxc=Math.ceil(W/CRY_CH
     ctx.drawImage(C.base,X0,Y0,C.W0*u,C.H0*u);
     // your wake stirs the scum near you; the stirred bits drift back
     if(state==='play'&&!STUDIO&&C.alF!==draw.fn){C.alF=draw.fn;const AC=C.act,fn=draw.fn;
-      (CRY.wad||[]).forEach((w,wi)=>{const px=(w.x-C.x0)*16,py=(w.y+.2-C.y0)*16;if(!w.wet||px<-16||py<-16||px>C.W0+16||py>C.H0+16)return;const mv=w.mv,tvx=w.vx*16/60*.85,tvy=w.vy*16/60*.85,stamp=fn*64+wi;
+      (CRY.wad||[]).forEach((w,wi)=>{const px=(w.x-C.x0)*16,py=(w.y+.2-w.dz-C.y0)*16;if(!w.wet||px<-16||py<-16||px>C.W0+16||py>C.H0+16)return;const mv=w.mv,tvx=w.vx*16/60*.85,tvy=w.vy*16/60*.85,stamp=fn*64+wi;
         const wake=a=>{if(a.wf===stamp)return;a.wf=stamp;const ex=a.x+a.dx-px,ey=(a.y+a.dy-py)*2.2;if(ex<14&&ex>-14&&ey<14&&ey>-14){const d=Math.hypot(ex,ey)+.01;if(d<14){const f=(14-d)/14;a.vx+=(tvx-a.vx)*f*.3*mv+ex/d*f*(.05+mv*.12)+(Math.random()-.5)*f*.25*mv;a.vy+=(tvy-a.vy)*f*.3*mv+ey/d*f*(.03+mv*.06)+(Math.random()-.5)*f*.12*mv;a.s=Math.min(1,a.s+f*(.05+mv*.25));if(!a.on){a.on=1;AC.push(a)}}}};
         const Bm=cryAlgB(C);for(let cy=(py-8)>>3;cy<=(py+8)>>3;cy++)for(let cx=(px-15)>>3;cx<=(px+15)>>3;cx++){const L=Bm.get(cx+cy*4096);if(L)for(const a of L)wake(a)}for(const a of AC)wake(a)});
       for(let i=AC.length-1;i>=0;i--){const a=AC[i];if(a.s<.003&&Math.abs(a.vx)<.002&&Math.abs(a.vy)<.002&&Math.abs(a.dx)<.05&&Math.abs(a.dy)<.05){a.vx=a.vy=a.s=0;a.on=0;AC[i]=AC[AC.length-1];AC.pop();continue}

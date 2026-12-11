@@ -54,7 +54,7 @@ function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g
   const sink=g.st==='rise'?Math.round((1-ghoulHeave(Math.min(1,g.k/GH_RISE)))*(H-3)):g.st==='die'?Math.round(Math.min(1,g.k/GH_DIE)*(H-3)):0;
   const Q=ghoulPose(g,vi),x0=px-GHOUL.cx*u,y0=fy-H*u+sink*u,bl=(c,sx,sy,w,h,dx,dy)=>{if(w>0&&h>0)ctx.drawImage(c,sx,sy,w,h,x0+(sx+dx)*u,y0+(sy+dy)*u,w*u,h*u)},
     part=(i,ox,oy,dk)=>{const c=ghoulArt(i,L.base-(dk||0),mir?-L.rx:L.rx,L.ry,L.warm,ox);ctx.drawImage(c,x0+ox*u,y0+oy*u,c.width*u,c.height*u)},hole=(c0,r0,w,h,dx,dy)=>{ctx.fillStyle='#000';ctx.fillRect(x0+(c0+dx)*u,y0+(r0+dy)*u,w*u,h*u)};
-  ctx.save();ctx.imageSmoothingEnabled=false;if(wet||sink){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy-(wet?4:0)*u+1e4);ctx.clip()}/* cut at the waterline: his feet are under it, as the player's are */
+  ctx.save();ctx.imageSmoothingEnabled=false;if(wet||sink){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy-(wet?8:0)*u+1e4/* waist deep, with the player's (Dec 11) */);ctx.clip()}/* cut at the waterline: his feet are under it, as the player's are */
   if(mir){ctx.translate(px*2,0);ctx.scale(-1,1)}
   const{tx,ty,lx,hx,hy,jo,arms,ax,ay,aL,aR,leg}=Q,up=arms!=='hang';
   if(vi<2){/* toward us or away: legs, torso, the arms hanging at its sides (or raised), the head on its slack neck, the jaw dropping */
