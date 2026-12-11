@@ -139,7 +139,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
 | `debug/bot-hook.js` | 563 | st, log, D, field, bfs, BFS_TOX, goTo, reach, pd, canHit, pathLen, threats, bugs, sporeAt, flameClear, walkable, steer, fight, nestBox, isNest, nestApproach, dodge, aimAt, burnNear, bombRule, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, cyTour, forestWander, bossReady, look, known, hallFound, frontier, exploreStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
-| `debug/inspect.js` | 109 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
+| `debug/inspect.js` | 110 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `combat/streak-mods-pickups.js` | 96 | smash, KS, MODS, stkAt, MOD, stkFight, stkReset, stkKill, SP, spreeKill, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, drawTopUp, PICK_GLOW, drawPicks, drawOrb |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
 | `combat/damage.js` | 26 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer |
@@ -243,7 +243,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/forest-canopy.js` | 47 | FCAN_PAD, fCanopyBake, fCanopy |
 | `outdoors/pools.js` | 118 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools |
 | `render/crypt-water.js` | 75 | CRY_CH, cryChunk, cryAlgB, cryWaders, cryptWaterDraw |
-| `creatures/bugs/water_strider.js` | 54 | striders, stridDodge, stridHurt |
+| `creatures/bugs/water_strider.js` | 57 | striders, stridDraw, stridDodge, stridHurt |
 | `world/ledges.js` | 171 | LDG, LDG_PUSH, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
@@ -264,7 +264,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
 | `creatures/undead/ghoul.js` | 145 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, ghoulPlace, ghoulRing, ghoulLetGo, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulHeld, ghoulUpdate, ghoulStudio |
-| `creatures/undead/skull-chain.js` | 203 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullArt, drawSkullHead, skullFront, skullQueue, SK_FIGHT, SK_HP, skullPlace, SK_BODY, skullFree, skullBlocker, skullStep, skullMouth, hurtSkull, skullLetGo, skullUpdate, skullStudio, skullTongueDraw |
+| `creatures/undead/skull-chain.js` | 229 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullArt, drawSkullHead, skullFront, skullQueue, SK_FIGHT, SK_HP, skullPlace, SK_BODY, skullFree, skullBlocker, skullStep, skullMouth, hurtSkull, skullLetGo, skullUpdate, skullStudio, skullTongueDraw, skBugs, skullSpawnBugs, skBugUpdate, hurtSkBug, skBugQueue, skBugDraw |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
 | `render/lights.js` | 47 | drawLights, dodgeOp, drawLights0 |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |

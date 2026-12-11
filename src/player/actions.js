@@ -77,7 +77,7 @@ function swordHit(A,SR,arc,D){P.swordT=.24;P.swDur=.24;P.swMode=.75;P.swA=A;P.ai
 function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;killMite(m)}
   for(const b of beetles)if(!b.dead&&inArc(b.x,b.y,.55)){hurtBeetle(b,b.state==='stun'||b.state==='rest'?D*2:D);hit=true}
-  for(const f of foes)if(!f.dead&&inArc(f.x,f.y,.35)){hurtFoe(f,D);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,D);hit=true}for(const e of skulls)if(SK_FIGHT&&e.st!=='dead'&&inArc(e.x,e.y,1.5)){hurtSkull(e,D);hit=true}
+  for(const f of foes)if(!f.dead&&inArc(f.x,f.y,.35)){hurtFoe(f,D);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,D);hit=true}for(const e of skulls)if(SK_FIGHT&&e.st!=='dead'&&inArc(e.x,e.y,1.5)){hurtSkull(e,D);hit=true}for(const b of skBugs)if(!b.dead&&inArc(b.x,b.y,.3)){hurtSkBug(b);hit=true}
   if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&inArc(S.x,S.y,.45)){stridHurt(S,Math.round(D/4));hit=true}
   for(const n of nests)if(n.state==='active'&&inArc(n.fx,n.fy,.4)){hurtNest(n,D*1.2);hit=true}
   for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||sg.sw===P.swId||!inArc(sg.x,sg.y,(SEGR*(c.sz||1))))return;sg.sw=P.swId;hit=true;

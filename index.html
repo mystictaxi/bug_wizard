@@ -1921,7 +1921,7 @@ function reset(){introT=0;FLOORT=null;/* floor textures depend on the map (the f
    for(let q=0,tr=0;q<6&&tr<200;tr++){const d=doors[Math.floor(Math.random()*doors.length)];if(!ok(d[0],d[1]))continue;fill(d[0]+.5,d[1]+.5,rnd(2.2,3));q++}
    for(let q=0,tr=0;q<5&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],[x,y]=webSnap((c%G)*C+4+Math.random()*(C-7),Math.floor(c/G)*C+4+Math.random()*(C-7));if(!ok(x,y))continue;fill(x,y,rnd(3,4.5));q++}
    for(const[hx,hy,hr]of homes){const n=hr>3.2?2:1;for(let q=0;q<n;q++){const a=Math.random()*6.283,x=hx+Math.cos(a)*hr*.5,y=hy+Math.sin(a)*hr*.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;foes.push({nest:null,home:{x:hx,y:hy},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:14,max:14,flash:0,shotT:rnd(1,3),aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28})}}}
-  ghouls=[];if(CRM&&!STUDIO)ghoulPlace();skulls=[];if(CRM&&!STUDIO)skullPlace();/* the crypt's boss: one huge head *//* the drowned dead under the crypt's water */
+  ghouls=[];if(CRM&&!STUDIO)ghoulPlace();skulls=[];skBugs=[];if(CRM&&!STUDIO)skullPlace();/* the crypt's boss: one huge head *//* the drowned dead under the crypt's water */
   L1SPI=[];if(L1M&&!BOSSM&&!CYM&&!SWR&&!PUBM&&!CRM){/* no webs or web spiders in the crypt */const rid=id=>(L1R.find(r=>r.id===id)||{}).i,hub=rid('hub'),hall=rid('great'),homes=[];
    const fill=(cx,cy,r)=>{homes.push([cx,cy,r]);for(let b=-Math.ceil(r);b<=Math.ceil(r);b++)for(let a=-Math.ceil(r);a<=Math.ceil(r);a++){const x=Math.floor(cx)+a,y=Math.floor(cy)+b,d=Math.hypot(a,b);if(d>r||isSolid(x,y))continue;const k=x+y*W;if(cellOf[k]===hub||lvl[k])continue;webT[k]=Math.max(webT[k],Math.min(1,1.25-d/r))}};
    const ok=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y),k=tx+ty*W;return!isSolid(tx,ty)&&!lvl[k]&&!stair[k]&&Math.hypot(x-EX,y-EY)>9&&!nests.some(n=>Math.hypot(n.fx-x,n.fy-y)<5||n.cells&&n.cells.includes(cellOf[k]))};/* no web spiders in a nest room */
@@ -2589,6 +2589,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'gard.pools',id:'pool',hit:(i,j)=>gard.wet&&gard.wet[i+j*W],box:Q=>{const rx=Q.Rx||Q.r*(Q.sx||1),ry=Q.Ry||Q.r;return[X(Q.x-rx),Y(Q.y-ry),X(Q.x+rx),Y(Q.y+ry),Q.y-ry,Q.x,Q.y]}},
   {src:'ghouls',id:'ghoul',cre:1,box:g=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(g.y)+u*6;return[X(g.x)-11*u,fy-31*u,X(g.x)+12*u,fy,g.y,g.x,g.y]}},
   {src:'skulls',id:'skull_chain',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*6;return[X(e.x)-30*u,fy-90*u,X(e.x)+30*u,fy,e.y,e.x,e.y]}},
+  {src:'skBugs',id:'water_strider',cre:1,box:S=>{const r=.5;return[X(S.x-r),Y(S.y-r),X(S.x+r),Y(S.y+r*.7),S.y,S.x,S.y]}},
   {src:'gard.striders',id:'water_strider',cre:1,box:S=>{const r=S.big?.9:.5;return[X(S.x-r),Y(S.y-r),X(S.x+r),Y(S.y+r*.7),1e6+S.y,S.x,S.y]}},
   {src:'LDG.runs',id:'ledge',box:R=>{const a=Math.min(...R.L),b=Math.max(...R.L)+R.h+1;return[X(R.x0),Y(a)-.5*TS,X(R.x1+1),Y(b),a+.5,(R.x0+R.x1)/2,a]}},
   {src:'LDG.ramps',id:'ledge',box:R=>[X(R.x0),Y(R.y),X(R.x1+1),Y(R.y+R.h+1),R.y+.6,R.x0,R.y]},
@@ -3386,7 +3387,7 @@ function swordHit(A,SR,arc,D){P.swordT=.24;P.swDur=.24;P.swMode=.75;P.swA=A;P.ai
 function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;killMite(m)}
   for(const b of beetles)if(!b.dead&&inArc(b.x,b.y,.55)){hurtBeetle(b,b.state==='stun'||b.state==='rest'?D*2:D);hit=true}
-  for(const f of foes)if(!f.dead&&inArc(f.x,f.y,.35)){hurtFoe(f,D);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,D);hit=true}for(const e of skulls)if(SK_FIGHT&&e.st!=='dead'&&inArc(e.x,e.y,1.5)){hurtSkull(e,D);hit=true}
+  for(const f of foes)if(!f.dead&&inArc(f.x,f.y,.35)){hurtFoe(f,D);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,D);hit=true}for(const e of skulls)if(SK_FIGHT&&e.st!=='dead'&&inArc(e.x,e.y,1.5)){hurtSkull(e,D);hit=true}for(const b of skBugs)if(!b.dead&&inArc(b.x,b.y,.3)){hurtSkBug(b);hit=true}
   if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&inArc(S.x,S.y,.45)){stridHurt(S,Math.round(D/4));hit=true}
   for(const n of nests)if(n.state==='active'&&inArc(n.fx,n.fy,.4)){hurtNest(n,D*1.2);hit=true}
   for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||sg.sw===P.swId||!inArc(sg.x,sg.y,(SEGR*(c.sz||1))))return;sg.sw=P.swId;hit=true;
@@ -4425,7 +4426,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
       if(!w.hit&&w.t>=.17){w.hit=true;const ca=Math.cos(w.a),sa=Math.sin(w.a);let tipHit=false;
         const ht=(x,y,pad)=>{const dx=x-P.x,dy=y-P.y,al=dx*ca+dy*sa,pe=Math.abs(-dx*sa+dy*ca);if(al<=0||al>WR+pad||pe>.6+pad)return 0;if(al>WR*.7){tipHit=true;return 1.5}return 1};
         for(const m of mites){if(m.dead)continue;const k=ht(m.x,m.y,0);if(!k)continue;if(m.kind==='pill'&&curl(m,ca,sa))continue;killMite(m)}
-        for(const b of beetles){const k=ht(b.x,b.y,.4);if(k)hurtBeetle(b,4*k)}for(const f of foes){const k=ht(f.x,f.y,.4);if(k)hurtFoe(f,4*k)}for(const g of ghouls){const k=ht(g.x,g.y,.4);if(k)hurtGhoul(g,4*k)}for(const e of skulls){const k=ht(e.x,e.y,1.4);if(k)hurtSkull(e,4*k)}
+        for(const b of beetles){const k=ht(b.x,b.y,.4);if(k)hurtBeetle(b,4*k)}for(const f of foes){const k=ht(f.x,f.y,.4);if(k)hurtFoe(f,4*k)}for(const g of ghouls){const k=ht(g.x,g.y,.4);if(k)hurtGhoul(g,4*k)}for(const e of skulls){const k=ht(e.x,e.y,1.4);if(k)hurtSkull(e,4*k)}for(const b of skBugs)if(!b.dead&&ht(b.x,b.y,.3))hurtSkBug(b,1);
         for(const n of nests)if(n.state==='active'){const k=ht(n.fx,n.fy,.3);if(k)hurtNest(n,5*k)}
         for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden)return;const k=ht(sg.x,sg.y,.8);if(!k)return;c._fh=t;if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,5*k,sg)}else if(sg.flesh){hurtCent(c,4*k,sg);recoil(c)}});
         const tx=P.x+ca*WR,ty=P.y+sa*WR;cracks.push({x:tx,y:ty,life:.22});sfx('crack');burst(tx,ty,14,'#fff6d8',6);rings.push({x:tx,y:ty,r:.1,life:.3,c:'255,246,216'});shake=Math.max(shake,tipHit?.3:.15);if(tipHit){txt(tx,ty-.6,'CRACK!','#fff6d8',16);hitstop=Math.max(hitstop,.06)}}
@@ -4439,7 +4440,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
     for(const b of beetles)cand(b.x,b.y,.55);for(const f of foes)cand(f.x,f.y,.35);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
     if(best){let arc=1.15;if(LONG()){P.combo=(P.combo+1)%3;P.swSweep=P.combo===0?1:0;arc=1.35}else P.swSweep=0;const SR2=swordR();if(P.swSweep){arc=3.2;spinPush(SR2)}P.swordCd=LONG()?Math.max(.22,(P.swSweep?.5:.34)-(P.flame-1)*.015):Math.max(.15,.24-(P.flame-1)*.012);swordHit(Math.atan2(best.y-P.y,best.x-P.x),SR2,arc,10)}}
   if(SWD()&&P.swordCd<=0&&!(P.webbed>0)&&!(introT>0)&&!P.cocoon&&!P.grabbed&&!P.gheld&&!P.fly&&state==='play'){const SR=swordR();let best=null,bd=SR-.2;const cand=(x,y,rad)=>{const d=Math.hypot(x-P.x,y-P.y)-rad;if(d<bd){bd=d;best={x,y}}};
-    for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig)cand(m.x,m.y,m.r);for(const b of beetles)if(!b.dead)cand(b.x,b.y,.55);for(const f of foes)if(!f.dead)cand(f.x,f.y,.35);for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')cand(g.x,g.y,.35);for(const e of skulls)if(SK_FIGHT&&e.st!=='dead'&&!e.studio)cand(e.x,e.y,1.5);
+    for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig)cand(m.x,m.y,m.r);for(const b of beetles)if(!b.dead)cand(b.x,b.y,.55);for(const f of foes)if(!f.dead)cand(f.x,f.y,.35);for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')cand(g.x,g.y,.35);for(const e of skulls)if(SK_FIGHT&&e.st!=='dead'&&!e.studio)cand(e.x,e.y,1.5);for(const b of skBugs)if(!b.dead)cand(b.x,b.y,.3);
     if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)cand(S.x,S.y,.45);for(const n of nests)if(n.state==='active')cand(n.fx,n.fy,.4);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
     const man=burnHeld&&!(introT>0)&&!(CARTM&&CART&&CART.held);/* aimed by hand: swing where you aim, whether or not anything is there */
     if(best||man&&!P.snare/* caught: a hand swing cuts the web (chopTick) */){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);swordSwing(man?swingAim():Math.atan2(best.y-P.y,best.x-P.x),SR,1.15,swordDmg())}}
@@ -4481,7 +4482,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
     for(const m of mites){if(m.dead||m.climb>0||Math.hypot(m.x-j.x,m.y-j.y)>m.r+.16+.03*(P.fW||P.flame))continue;if(m.kind==='pill'&&(m.ball>0||curl(m,j.vx,j.vy)))continue;if(m.kind==='helm'&&helmBlock(m,j))continue;m._fh=t;if(oneHit(m)){killMite(m);continue}m.hp-=(.7+.1*(P.flame-1))*(m.kind==='ram'&&(m.rs==='wind'||m.rs==='dash')?.1:1)/* a ram bug's bone shield takes the flame while it rears and charges */;if(m.hp<=0)killMite(m)}
     for(const b of beetles)if(Math.hypot(b.x-j.x,b.y-j.y)<.6&&(b._fh=t))hurtBeetle(b,(b.state==='stun'||b.state==='rest'?.24:.1)*FHEAT());
     for(const f of foes)if(Math.hypot(f.x-j.x,f.y-j.y)<.55&&(f._fh=t))hurtFoe(f,.25*FHEAT());
-    ghoulJet(j);for(const e of skulls)if(Math.hypot(e.x-j.x,e.y-.6-j.y)<1.7&&(e._fh=t))hurtSkull(e,.25*FHEAT());
+    ghoulJet(j);for(const e of skulls)if(Math.hypot(e.x-j.x,e.y-.6-j.y)<1.7&&(e._fh=t))hurtSkull(e,.25*FHEAT());for(const b of skBugs)if(!b.dead&&Math.hypot(b.x-j.x,b.y-j.y)<.6)hurtSkBug(b,1);
     if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&Math.hypot(S.x-j.x,S.y-j.y)<.6)stridHurt(S,.12*FHEAT(),1);/* its hard, quick body takes the flame half as well as other foes */
     for(const n of nests)if(n.state!=='dead'&&n.kind==='floor'&&Math.hypot(n.fx-j.x,n.fy-j.y)<.5)hurtNest(n,.08);
     for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,.04*FHEAT(),sg)}else if(sg.flesh){hurtCent(c,.12*FHEAT(),sg);recoil(c)}if(BC(c)&&sg.flesh&&!sg.burnt&&t>(BF.painT||0)){BF.painT=t+rnd(1.4,2.4);BF.painN=(BF.painN||0)+1;sfx(BF.painN%2?'bsqueal':'roar')}if(BC(c)&&sg.flesh&&Math.random()<.35&&BF.smoke.length<160){BF.smoke.push({x:sg.x+rnd(-.5,.5),y:sg.y+rnd(-.3,.3),z:rnd(.2,.6),vx:rnd(-.25,.25),vz:rnd(.7,1.4),life:rnd(.8,1.4),max:1.4,s:rnd(.14,.26),c:Math.random()<.5?'90,84,88':'60,54,58'});if(Math.random()<.05)sfx('sizzle')}});
@@ -4616,7 +4617,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
   for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.8);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;d.spin+=dt*12;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
   runnerFire(dt);for(const c of scorch)c.life-=dt;scorch=scorch.filter(c=>c.life>0);for(const c of cracks)c.life-=dt;cracks=cracks.filter(c=>c.life>0);burrows=burrows.filter(h=>t<h.t1+HOLE_SHUT);flashA=Math.max(0,flashA-dt*2.5);redA=Math.max(0,redA-dt*1.2);
   for(const hh of hearths)if(hh.lit&&Math.random()<.5)parts.push({x:hh.x+rnd(-.5,.5),y:hh.y+rnd(-.2,.2),vx:rnd(-.3,.3),vy:-rnd(.4,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.09});
-  ghoulUpdate(dt);skullUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt)}mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
+  ghoulUpdate(dt);skullUpdate(dt);skBugUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt)}mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);
   for(const f of fog){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92;f.r+=dt*(f.smoke?.7:1.3);f.life-=dt}fog=fog.filter(f=>f.life>0);
   for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);
@@ -5320,7 +5321,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
         if(n.kind==='wall'){ctx.fillStyle=c;ctx.globalAlpha=.5;ctx.fillRect(X(n.fx)-TS*.08,Y(n.fy)-TS*.5,TS*.16,TS*.3*(1+Math.sin(t*2)*.3));ctx.globalAlpha=1}}ctx.restore()}
     ctx.restore()}
   // flame stream
-  depthQueue([]);fjQueue();npcQueue(vis);ghoulQueue(vis);skullQueue(vis);if(PUBM&&PUB)pubQueue();else if(STUDIO&&(STUDIO_SUBJECTS[STUDIO.subj]||[])[1]==='pub')pubStudioQueue();if(APM)apRailQueue(vis);for(const c of chokes)if(c.kind==='duck'&&c.st==='choke'){const k=c.gap;draw.dq.push([((k/W)|0)+1,()=>drawLintel(c),k%W+.5,((k/W)|0)+.9])}
+  depthQueue([]);fjQueue();npcQueue(vis);ghoulQueue(vis);skullQueue(vis);skBugQueue(vis);if(PUBM&&PUB)pubQueue();else if(STUDIO&&(STUDIO_SUBJECTS[STUDIO.subj]||[])[1]==='pub')pubStudioQueue();if(APM)apRailQueue(vis);for(const c of chokes)if(c.kind==='duck'&&c.st==='choke'){const k=c.gap;draw.dq.push([((k/W)|0)+1,()=>drawLintel(c),k%W+.5,((k/W)|0)+.9])}
   if(!CYM)for(const r of rainbows)if(vis(r.x,r.y)){let row=depthRow(r.x,r.y);for(const n of nests)if(NESTB(n)&&r.x>n.tx-3.2&&r.x<n.tx+4.2&&r.y>n.ty-2.8&&r.y<n.ty+1.1)row=Math.max(row,n.ty+1);draw.dq.push([row,()=>drawRainbow(r),r.x,r.y])}   /* indoors the fliers go in the wall pass at their own row (depth rule): over the wall behind them, under a wall in front of them */if(!CYM)for(const m of mites)if(m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)){const lv=Math.min(1,lightLv(m.x,m.y)*1.4);if(lv<.04)continue;draw.dq.push([depthRow(m.x,m.y),()=>{ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1},m.x,m.y])}
   for(const b of booms){const p=b.t/.8,r=TS*(.5+2.3*(1-Math.pow(1-Math.min(1,b.t/.35),3))),x=X(b.x),y=Y(b.y);if(NESA){/* nes: the blast in the flame's own colours, hard pixels on the art grid, a hot core cooling outward and thinning in the ordered dither */const ap=1/dpr,R0=Math.ceil(r*dpr),cx=Math.round(x*dpr),cy=Math.round(y*dpr);ctx.save();for(let yy=-R0;yy<=R0;yy++)for(let xx=-R0;xx<=R0;xx++){const d=Math.hypot(xx,yy)/R0;if(d>1)continue;const v=(1-d)*(1.3-p*1.6)+.25*(1-p)+FJ_B4[((cy+yy)&3)*4+((cx+xx)&3)]*.35;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;if(ci<0)continue;ctx.fillStyle=`rgb(${FJ_PAL[ci].join(',')})`;ctx.fillRect((cx+xx)*ap,(cy+yy)*ap,ap,ap)}ctx.restore();continue}ctx.save();ctx.globalCompositeOperation='lighter';
     const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,255,235,${Math.max(0,1-p*2.2)})`);g.addColorStop(.35,`rgba(255,200,80,${Math.max(0,.9-p*1.4)})`);g.addColorStop(.7,`rgba(255,90,20,${Math.max(0,.6-p)})`);g.addColorStop(1,'rgba(120,20,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.restore()}
@@ -8187,8 +8188,11 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
   const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;g.fillStyle=c;g.fillRect(x,y,1,1)},
     line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)};
   G.stE=[];  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
+    stridDraw(S,cx,cy,px,line,(x,y)=>G.stE.push(x,y))}}
+/* one strider drawn at (cx, cy) in art pixels (16 a tile) through px/line: the pond's canvas, or the screen (the crypt's head spawns them) */
+function stridDraw(S,cx,cy,px,line,eye){
     // its rings: small, flat, fading as they spread from where the oars bit
-    for(const R of S.rg||[]){const e=t-R.b,r=1+e*5,fd=1-e,x=(R.x-Pl.x0)*16,y=(R.y-Pl.y0)*16;for(let a=0;a<6.283;a+=.9/r)px(x+Math.cos(a)*r,y+Math.sin(a)*r*.45,fd>.55?'#424c98':'#2c3678')}
+    for(const R of S.rg||[]){const e=t-R.b,r=1+e*5,fd=1-e,x=cx+(R.x-S.x)*16,y=cy+(R.y-S.y)*16;for(let a=0;a<6.283;a+=.9/r)px(x+Math.cos(a)*r,y+Math.sin(a)*r*.45,fd>.55?'#424c98':'#2c3678')}
     if(S.st===1){/* the lunge's lane: pink dashes on the water from its beak toward you, filling in as it rears */const f=Math.min(1,(.55-S.T)/.4+.3),n=Math.round(3.4*16*f);for(let i=10;i<n;i+=4){const x=Math.round(cx+Math.cos(S.h)*i),y=Math.round(cy+Math.sin(S.h)*i*.8);px(x,y,'#e0407a');px(x+1,y,'#e0407a');if(i<n-8){px(x,y+1,'#e0407a');px(x+1,y+1,'#e0407a')}}/* solid blocks, the last few thinning to single pixels where it stops */}
     const BG=S.big?1:0,ch=Math.cos(S.h),sh=Math.sin(S.h),Z=BG?2.8:1.6,L=(u,v)=>[cx+(ch*u-sh*v)*Z,cy+(sh*u+ch*v)*.8*Z]/* body space to the water: forward u, sideways v (the water plane a touch foreshortened) */;
     const e=S.ph,sw=e<.16?1.6-e/.16*3.8:Math.min(1.6,-2.2+(e-.16)/.35*3.8)/* the oars: swept back as it rows, then reaching forward again */,K=flameLit(S)?(Math.floor(t*16)%2?'#ff8028':'#c85a24'):'#000000'/* the flame on it: orange, flickering (flame-hit.js) */;
@@ -8198,9 +8202,9 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
       const[hx,hy]=L(-.6,sg*.7),[hk,hky]=L(-2.4,sg*2.6),[ht,hty]=L(-5.2,sg*3.6);line(hx,hy,hk,hky,K);line(hk,hky,ht,hty,K);/* hind legs, trailing */
       for(const[tx,ty]of[[mt,mty],[ht,hty]]){px(tx-1,ty,'#2c3678');px(tx+1,ty,'#2c3678')}/* each foot in its dimple */}
     for(let u=BG?-2.6:-2.2;u<=1.5;u+=BG?.15:.25){const hw=BG?(u>-1.4&&u<.8?1.05:u>-2.1?.6:.25):u>-1.3&&u<.7?.65:u>-1.9?.35:0;for(let v=-hw;v<=hw+.01;v+=BG?.2:.3){const[x,y]=L(u,v);px(x,y,K2)}}/* the body: a black spindle, thick through the middle */
-    for(const u of BG?[1.6,1.8,2,2.2,2.6,3,3.3]:[1.7,2.1]){const[hx,hy]=L(u,0);px(hx,hy,K)}/* the big one carries a long stabbing beak */for(const sg of[-1,1]){const[x,y]=L(1.9,sg*.75);px(x,y,'#ff1430');(G.stE||(G.stE=[])).push(Math.round(x),Math.round(y))}/* eyes: bright red, so they stand out on the green scum (owner, Dec 9), kept out of the palette (pools.js marks them in the keep mask) *//* the head, its two eyes bulging either side */
+    for(const u of BG?[1.6,1.8,2,2.2,2.6,3,3.3]:[1.7,2.1]){const[hx,hy]=L(u,0);px(hx,hy,K)}/* the big one carries a long stabbing beak */for(const sg of[-1,1]){const[x,y]=L(1.9,sg*.75);px(x,y,'#ff1430');eye&&eye(Math.round(x),Math.round(y))}/* eyes: bright red, so they stand out on the green scum (owner, Dec 9), kept out of the palette (pools.js marks them in the keep mask) *//* the head, its two eyes bulging either side */
     // a little torch rim on the side facing your flame, close in
-    if(LX>-100){const d=Math.hypot(LX-S.x,LY-S.y);if(d<5.5&&lightLv(S.x,S.y)>.05){const a=Math.atan2(LY-S.y,LX-S.x)-S.h,v=Math.sin(a)>0?1:-1,c=d<3?'#f0a050':'#d06a30';for(const u of[-1.6,-.8,0]){const[x,y]=L(u,v*(u>-1.2?.7:.3));px(x,y,c)}/* on the body's own edge pixels */}}}}
+    if(LX>-100){const d=Math.hypot(LX-S.x,LY-S.y);if(d<5.5&&lightLv(S.x,S.y)>.05){const a=Math.atan2(LY-S.y,LX-S.x)-S.h,v=Math.sin(a)>0?1:-1,c=d<3?'#f0a050':'#d06a30';for(const u of[-1.6,-.8,0]){const[x,y]=L(u,v*(u>-1.2?.7:.3));px(x,y,c)}/* on the body's own edge pixels */}}}
 // the big strider takes flame and the sword (update.js); it bursts on the water when it dies
 /* big striders are good at dodging (owner, Dec 9): as your blade or flame reaches one, it darts off sideways and takes nothing, then needs a moment
 // before it can dodge again (S.dc). It can't dodge mid-lunge or for a moment right after it stabs you (S.ex): those are the times to hit it */
@@ -9411,7 +9415,7 @@ function drawSkullHead(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawSku
   /* its contact shadow, under the jaw */ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(px,fy-u*2,u*40,u*6,0,0,6.283);ctx.fill();
   ctx.drawImage(cv,px-SKH.cx*u,fy-(SKH.G+2)*u,cv.width*u,cv.height*u);ctx.restore()}
 /* the player is drawn after the depth pass: its tongue goes over him, and a skull standing south of him, close enough to overlap, is drawn again over him (as ghoulFront) */
-function skullFront(){for(const e of skulls)skullTongueDraw(e);if(P.grabbed||P.fly)return;for(const e of skulls)if(e.y>P.y&&e.y-P.y<6&&Math.abs(e.x-P.x)<4.5){ctx.save();ghoulCut(ctx,e);drawSkullHead(e);ctx.restore();skullTongueDraw(e)}}
+function skullFront(){for(const e of skulls){skullTongueDraw(e);/* facing away, its tongue leaves from behind the head: the head goes back over its root */if(e.tl>0&&Math.cos(e.yaw)<-.15&&!P.fly)drawSkullHead(e)}if(P.grabbed||P.fly)return;for(const e of skulls)if(e.y>P.y&&e.y-P.y<6&&Math.abs(e.x-P.x)<4.5){ctx.save();ghoulCut(ctx,e);drawSkullHead(e);ctx.restore();skullTongueDraw(e)}}
 function skullQueue(vis){for(const e of skulls)if(vis(e.x,e.y))draw.dq.push([depthRow(e.x,e.y),()=>drawSkullHead(e),e.x,e.y])}
 /* ---- the fight ----
    It glides after you on its stump, turning to face you, chomping. Now and then it opens wide and its tongue lashes out at you (SK_REACH tiles).
@@ -9420,11 +9424,11 @@ function skullQueue(vis){for(const e of skulls)if(vis(e.x,e.y))draw.dq.push([dep
    ghoul, swallowing it to win back some health. Hurt by the flame and the sword like anything else; the head is the only target. */
 /* the fight (tongue, bites, damage); off, it only follows you once it has seen you */
 const SK_FIGHT=true;
-const SK_HP=260,SK_REACH=7.5,SK_LASH=20/* tiles/s out */,SK_REEL=1.7/* tiles/s in, with you on it */,SK_SHAKE=8,SK_CHOMPS=3,SK_BITE=1,SK_SPIT=2,SK_GLIDE=3,SK_R=2.3/* its body, for pushing you out */;
-function skullPlace(){skulls.length=0;if(!CRY)return;const st=[P.x,P.y];let best=null,bd=-1;
+const SK_HP=260,SK_REACH=7.5,SK_LASH=30/* tiles/s out */,SK_SLAP=1,SK_SLAPL=4.6/* the slap's reach */,SK_BUGS=6/* striders out of its mouth at once */,SK_REEL=1.7/* tiles/s in, with you on it */,SK_SHAKE=8,SK_CHOMPS=3,SK_BITE=1,SK_SPIT=2,SK_GLIDE=3,SK_R=2.3/* its body, for pushing you out */;
+function skullPlace(){skulls.length=0;if(!CRY)return;const st=[P.x,P.y];let best=null,bd=-1e9;
   for(let y=4;y<H-4;y++)for(let x=4;x<W-4;x++){const k=x+y*W;if(!CRY.d[k]||solid[k])continue;let ok=true;for(let b=-3;b<=3&&ok;b++)for(let a=-3;a<=3;a++)if(a*a+b*b<=9&&isSolid(x+a,y+b)){ok=false;break}
-    if(!ok)continue;const d=Math.hypot(x-st[0],y-st[1]);if(d>bd){bd=d;best=[x+.5,y+.5]}}
-  if(best)skulls.push({x:best[0],y:best[1],yaw:0,hp:SK_HP,max:SK_HP,st:'stalk',k:0,cd:4,tl:0,flash:0})}
+    if(!ok)continue;const d=-Math.hypot(x-W/2,y-H/2);/* as near the crypt's middle as it fits */if(d>bd){bd=d;best=[x+.5,y+.5]}}
+  if(best)skulls.push({x:best[0],y:best[1],yaw:0,hp:SK_HP,max:SK_HP,st:'stalk',k:0,cd:1.5,tl:0,flash:0,spawnT:1})}
 /* its body is a circle SK_BODY across its middle: free if no wall cell comes within it */
 const SK_BODY=2.3;
 function skullFree(x,y){const r=SK_BODY;for(let b=Math.floor(y-r);b<=Math.floor(y+r);b++)for(let a=Math.floor(x-r);a<=Math.floor(x+r);a++)if(isSolid(a,b)&&Math.hypot(x-clamp(x,a,a+1),y-clamp(y,b,b+1))<r)return false;return true}
@@ -9460,14 +9464,21 @@ function skullUpdate(dt){for(const e of skulls){const T=t+(e.ph??(e.ph=Math.rand
     /* and, rarely, when hurt, it goes after one of its own anyway */
     if(!meal&&e.hp<e.max*.85&&Math.random()<dt*.025)for(const g of ghouls)if(g.st==='walk'&&!g.eaten&&Math.hypot(g.x-e.x,g.y-e.y)<SK_REACH&&sightClr(e.x,e.y,g.x,g.y)){meal=g;break}
     if(meal){e.st='wind';e.k=0;e.tgt=meal}
-    else if(e.cd<=0&&d<SK_REACH&&!P.tongued&&!P.gheld&&!P.fly&&state==='play'&&sightClr(e.x,e.y,P.x,P.y)){e.st='wind';e.k=0;e.tgt=null}}
-  else if(e.st==='wind'){const tg=e.tgt||P;face(Math.atan2(tg.x-e.x,tg.y-e.y));e.lift=Math.min(14,Math.round(e.k/.5*14));if(e.k>=.55){e.st='lash';e.k=0;e.tl=0;const[mx,my]=skullMouth(e);e.la=Math.atan2(tg.y-my,tg.x-mx);sfx('gswipe')}}
+    else if(e.cd<=0&&d<SK_REACH&&!P.tongued&&!P.gheld&&!P.fly&&state==='play'&&sightClr(e.x,e.y,P.x,P.y)){
+      /* up close it mostly slaps you away with the tongue; further off it lashes to grab */if(d<SK_SLAPL+.6&&Math.random()<.65){e.st='swind';e.k=0;e.side=Math.random()<.5?1:-1}else{e.st='wind';e.k=0;e.tgt=null}}}
+  else if(e.st==='swind'){face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=Math.min(14,Math.round(e.k/.25*14));if(e.k>=.28){const[mx,my]=skullMouth(e);e.a0=Math.atan2(P.y-my,P.x-mx)-e.side*1.4;e.la=e.a0;e.tl=SK_SLAPL*.5;e.st='slap';e.k=0;e.hitP=0;sfx('gswipe')}}
+  else if(e.st==='slap'){/* the tongue swung flat across the water through where you stand */e.lift=14;const f=Math.min(1,e.k/.32);e.la=e.a0+e.side*2.8*f;e.tl=Math.min(SK_SLAPL,SK_SLAPL*(.5+f*1.5));const[mx,my]=skullMouth(e);
+    if(!e.hitP&&state==='play'&&P.inv<=0&&!P.fly&&!P.tongued){const ex=Math.cos(e.la),ey=Math.sin(e.la),q=clamp((P.x-mx)*ex+(P.y-my)*ey,0,e.tl),cx=mx+ex*q,cy=my+ey*q;
+      if(Math.hypot(P.x-cx,P.y-cy)<.8){e.hitP=1;/* flung the way the tongue swings, and away from it */const room=(x,y)=>{const l=Math.hypot(x,y)||1;x/=l;y/=l;let L=0;for(let s=.25;s<=4.5;s+=.25){if(isSolid(Math.floor(P.x+x*s),Math.floor(P.y+y*s)))break;L=s}return[x,y,L]},ax=(P.x-e.x)/(d||1),ay=(P.y-e.y)/(d||1);let fx,fy,L=-1;for(const[cx2,cy2]of[[-ey*e.side+ax*.6,ex*e.side+ay*.6],[-ey*e.side+ax*1.5,ex*e.side+ay*1.5],[ax,ay],[-ey*e.side,ex*e.side]]){const r=room(cx2,cy2);if(r[2]>L+.5){[fx,fy,L]=r}if(L>=3)break}
+        if(P.gheld)ghoulLetGo(P.gheld);P.fly={x0:P.x,y0:P.y,x1:P.x+fx*Math.max(.3,L-.4),y1:P.y+fy*Math.max(.3,L-.4),t:0,T:.25+L*.04,h:.8+L*.08,z0:.2,dmg:SK_SLAP};sfx('crack');shake=Math.max(shake,.4);hitstop=.05;burst(P.x,P.y-.4,8,'#8a3a3e',3)}}
+    if(e.k>=.34){e.st='retract';e.k=0;e.cd=rnd(.6,1.2)}}
+  else if(e.st==='wind'){const tg=e.tgt||P;face(Math.atan2(tg.x-e.x,tg.y-e.y));e.lift=Math.min(14,Math.round(e.k/.28*14));if(e.k>=.3){e.st='lash';e.k=0;e.tl=0;const[mx,my]=skullMouth(e);e.la=Math.atan2(tg.y-my,tg.x-mx);sfx('gswipe')}}
   else if(e.st==='lash'){e.lift=14;e.tl+=SK_LASH*dt;const[mx,my]=skullMouth(e),tx=mx+Math.cos(e.la)*e.tl,ty=my+Math.sin(e.la)*e.tl;
     if(e.tgt){const g=e.tgt;if(g.st==='die'||g.gone){e.st='retract';e.k=0}else if(Math.hypot(g.x-tx,g.y-ty)<.9){if(P.gheld===g)ghoulLetGo(g);g.eaten=e;e.meal=g;e.st='reel';e.k=0;sfx('squish')}}
     else if(Math.hypot(P.x-tx,P.y-ty)<.7&&P.inv<=0&&!P.fly&&!P.gheld&&state==='play'){P.tongued=e;P.grabbed=true;P.vx=P.vy=0;P.ghN=0;P.ghA=null;e.st='reel';e.k=0;e.hurtR=0;sfx('squish');shake=Math.max(shake,.35);
       if(!skullUpdate.told){skullUpdate.told=1;showBanner('TONGUED','shake the stick to tear free','#c8d0a0')}}
-    if(e.st==='lash'&&(e.tl>=SK_REACH||isSolid(Math.floor(tx),Math.floor(ty)))){e.st='retract';e.k=0;e.cd=rnd(2.5,4)}}
-  else if(e.st==='retract'){e.tl=Math.max(0,e.tl-SK_LASH*1.3*dt);e.lift=e.tl>0?14:0;if(e.tl<=0){e.st='stalk';e.k=0;e.cd=Math.max(e.cd||0,rnd(2.5,4))}}
+    if(e.st==='lash'&&(e.tl>=SK_REACH||isSolid(Math.floor(tx),Math.floor(ty)))){e.st='retract';e.k=0;e.cd=rnd(.8,1.5)}}
+  else if(e.st==='retract'){e.tl=Math.max(0,e.tl-SK_LASH*1.3*dt);e.lift=e.tl>0?14:0;if(e.tl<=0){e.st='stalk';e.k=0;e.cd=Math.max(e.cd||0,rnd(.8,1.5))}}
   else if(e.st==='reel'){e.lift=14;const[mx,my]=skullMouth(e);e.tl=Math.max(0,e.tl-SK_REEL*dt);const tx=mx+Math.cos(e.la)*e.tl,ty=my+Math.sin(e.la)*e.tl;
     if(e.meal){const g=e.meal;g.x=tx;g.y=ty;g.st='hold';if(e.tl<=.4){g.gone=1;g.eaten=null;e.meal=null;e.hp=Math.min(e.max,e.hp+e.max*.15);e.st='eat';e.k=0;e.food='ghoul';sfx('gulp')}}
     else if(P.tongued===e){P.x=tx;P.y=ty;P.vx=P.vy=0;P.z=Math.min(.6,e.k*1.5);
@@ -9481,9 +9492,10 @@ function skullUpdate(dt){for(const e of skulls){const T=t+(e.ph??(e.ph=Math.rand
       if(c<.08&&n!==e.lastBite&&n>0&&n<=SK_CHOMPS){e.lastBite=n;P.inv=0;P.shield=0;hurtPlayer(SK_BITE);sfx('crack');shake=Math.max(shake,.45);hitstop=.06;burst(mx,my-.6,8,'#6a1a1e',3)}
       if(e.k>=SK_CHOMPS*.6+.3){/* spat out across the room, the way it faces, as far as there is floor */const fx=Math.sin(e.yaw),fy=Math.cos(e.yaw);let L=0;for(let s=1;s<=9;s+=.5){if(isSolid(Math.floor(mx+fx*s),Math.floor(my+fy*s)))break;L=s}
         const to=[mx+fx*Math.max(1,L-.6),my+fy*Math.max(1,L-.6)],dd=Math.hypot(to[0]-mx,to[1]-my);P.eaten=null;P.tongued=null;P.grabbed=false;P.fly={x0:mx,y0:my,x1:to[0],y1:to[1],t:0,T:.3+dd*.035,h:1.2+dd*.06,z0:1,dmg:SK_SPIT};P.inv=0;
-        e.st='rec';e.k=0;e.lastBite=null;e.cd=4.5;e.tl=0;sfx('whoosh');shake=Math.max(shake,.3);burst(mx,my-.8,14,'#8a3a3e',4)}}
-    else if(e.k>=SK_CHOMPS*.6){e.st='rec';e.k=0;e.cd=2}}
-  else if(e.st==='rec'){chomp();if(e.k>=1.2){e.st='stalk';e.k=0}}}
+        e.st='rec';e.k=0;e.lastBite=null;e.cd=2;e.tl=0;sfx('whoosh');shake=Math.max(shake,.3);burst(mx,my-.8,14,'#8a3a3e',4)}}
+    else if(e.k>=SK_CHOMPS*.6){e.st='rec';e.k=0;e.cd=1}}
+  else if(e.st==='rec'){chomp();if(e.k>=.6){e.st='stalk';e.k=0}}
+  skullSpawnBugs(e,dt)}
   skulls=skulls.filter(e=>!e.gone)}
 /* the studio's head: pinned, the chosen action looped (turning round and snapping, or facing you and snapping, or lashing its tongue at you) */
 function skullStudio(e,dt,T){const S=STUDIO,a=S.anim||'idle';e.sw=Math.floor(T*2.5)&1;
@@ -9492,13 +9504,31 @@ function skullStudio(e,dt,T){const S=STUDIO,a=S.anim||'idle';e.sw=Math.floor(T*2
   e.st='stalk';e.tl=0;if(!e.face)e.yaw=(e.yaw||0)+dt*2.2;else e.yaw=Math.atan2(P.x-e.x,P.y-e.y);e.dir=skullDir(e.yaw);
   const c=(T*1.1)%1;e.lift=c<.1?3:c<.2?7:c<.3?11:c<.45?14:c<.49?6:0}
 /* the tongue: a thick wet rope of raw flesh from its mouth to the tip, rippling as it goes; holding someone, it is wound twice round them */
-function skullTongueDraw(e){if(!(e.tl>0)||(e.st!=='lash'&&e.st!=='reel'&&e.st!=='retract'))return;if(NESA&&!skullTongueDraw.k){skullTongueDraw.k=1;try{nesKeep(()=>skullTongueDraw(e))}finally{skullTongueDraw.k=0}return}const u=Math.max(1,Math.round(TS/16)),[mx,my,mz]=skullMouth(e),tx=mx+Math.cos(e.la)*e.tl,ty=my+Math.sin(e.la)*e.tl,
+function skullTongueDraw(e){if(!(e.tl>0)||(e.st!=='lash'&&e.st!=='reel'&&e.st!=='retract'&&e.st!=='slap'))return;if(NESA&&!skullTongueDraw.k){skullTongueDraw.k=1;try{nesKeep(()=>skullTongueDraw(e))}finally{skullTongueDraw.k=0}return}const u=Math.max(1,Math.round(TS/16)),[mx,my,mz]=skullMouth(e),tx=mx+Math.cos(e.la)*e.tl,ty=my+Math.sin(e.la)*e.tl,
     held=e.st==='reel'&&(P.tongued===e||e.studioWrap),tz=held?.45+(P.z||0):.35,S=v=>Math.round(v/u)*u,n=Math.max(4,Math.ceil(e.tl*TS/(u*2))),px=-(Y(ty)-Y(my)),py=X(tx)-X(mx),pl=Math.hypot(px,py)||1;
   const pts=[];for(let i=0;i<=n;i++){const f=i/n,w=Math.sin(f*Math.PI)*(held?1.5:3)*u*Math.sin(f*9-t*14),x=X(mx+(tx-mx)*f)+px/pl*w,y=Y(my+(ty-my)*f)-((mz*(1-f)+tz*f)+Math.sin(f*Math.PI)*.25)*TS+py/pl*w;pts.push([x,y,(7-f*3)*u,i])}
   ctx.save();const dot=(x,y,r,c)=>{ctx.fillStyle=c;ctx.fillRect(S(x-r),S(y-r),S(2*r)||u,S(2*r)||u)};
   for(const[x,y,r]of pts)dot(x,y,r+u,'#140c0e');for(const[x,y,r]of pts)dot(x,y,r,'#46202a');for(const[x,y,r]of pts)dot(x-u,y-r*.35,Math.max(u,r*.55),'#6a2a30');for(const[x,y,r,i]of pts)if(i%3===1)dot(x+r*.3,y-r*.5,u*.6,'#8a3a3e')/* a wet glint */;else if(i%4===2)dot(x-r*.2,y+r*.3,u*.6,'#1a0d0a')/* a pit in it */;
   if(held){/* wound round him: two coils across his body, and the tip tucked in */const cx=X(tx),cy=Y(ty)-(P.z||0)*TS;for(const[h,ww]of[[8,9],[15,8]]){const yy=cy-h*u;ctx.fillStyle='#140c0e';ctx.fillRect(S(cx-ww*u-u),S(yy-2*u),S(2*ww*u+2*u),S(5*u));ctx.fillStyle='#46202a';ctx.fillRect(S(cx-ww*u),S(yy-u),S(2*ww*u),S(3*u));ctx.fillStyle='#6a2a30';ctx.fillRect(S(cx-ww*u+u),S(yy-2*u),S(2*ww*u-2*u),u)}}
   ctx.restore()}
+
+/* striders crawl out of its mouth all through the fight (owner, Dec 11): small black ones, the forest's water striders (stridDraw), that row
+   at you in bursts and stab when they reach you; any hit kills one. At most SK_BUGS out at once */
+let skBugs=[];
+function skullSpawnBugs(e,dt){if(!SK_FIGHT||e.st==='dead'||e.st==='eat'||state!=='play')return;e.spawnT=(e.spawnT??1)-dt;
+  if(e.spawnT<=0&&skBugs.filter(b=>!b.dead).length<SK_BUGS){e.spawnT=rnd(1.6,2.6);const[mx,my]=skullMouth(e),h=Math.atan2(Math.cos(e.yaw),Math.sin(e.yaw));
+    skBugs.push({x:mx,y:my+.2,h,vx:Math.cos(h)*2.5,vy:Math.sin(h)*2.5,T:.5,ph:0,cd:.8,hp:1,rg:[],out:.45});burst(mx,my-.4,4,'#46262e',2)}}
+function skBugUpdate(dt){if(!skBugs.length)return;const ok=(x,y)=>!isSolid(Math.floor(x),Math.floor(y))&&(!CRY||CRY.d[Math.floor(x)+Math.floor(y)*W]);
+  for(const S of skBugs){if(S.dead){S.dt=(S.dt||0)+dt;continue}S.T-=dt;S.ph+=dt;S.cd-=dt;S.out-=dt;const dp=Math.hypot(S.x-P.x,S.y-P.y);
+    if(S.out<=0&&S.T<=0&&state==='play'){/* a burst of rowing toward you, a little off line each time */const h=Math.atan2(P.y-S.y,P.x-S.x)+(Math.random()-.5)*(dp<2?.3:.9),v=3.2+Math.random()*1.8;S.h=h;S.vx=Math.cos(h)*v;S.vy=Math.sin(h)*v;S.T=.35+Math.random()*.35;S.ph=0;for(const sg of[-1,1])S.rg.push({x:S.x-Math.sin(h)*sg*.3,y:S.y+Math.cos(h)*sg*.3,b:t})}
+    if(dp<.6&&S.cd<=0&&P.inv<=0&&!P.fly&&!P.tongued&&state==='play'){hurtPlayer(1);S.cd=1.4;sfx('splat');const h=Math.atan2(S.y-P.y,S.x-P.x);S.h=h;S.vx=Math.cos(h)*3;S.vy=Math.sin(h)*3;S.T=.5}
+    const nx=S.x+S.vx*dt,ny=S.y+S.vy*dt;if(ok(nx,ny)){S.x=nx;S.y=ny}else{S.vx=S.vy=0;S.T=Math.min(S.T,.15)}const k=Math.exp(-2.6*dt);S.vx*=k;S.vy*=k;for(let q=S.rg.length-1;q>=0;q--)if(t-S.rg[q].b>1)S.rg.splice(q,1)}
+  skBugs=skBugs.filter(b=>!b.dead||b.dt<.05)}
+function hurtSkBug(S,fl){if(S.dead)return;S.dead=1;if(fl)S._fh=t;splatter(S.x,S.y,.8,null);sfx('splat')}
+function skBugQueue(vis){for(const S of skBugs)if(!S.dead&&vis(S.x,S.y))draw.dq.push([depthRow(S.x,S.y)-.3,()=>skBugDraw(S),S.x,S.y])}
+function skBugDraw(S){const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),px=(x,y,c)=>{ctx.fillStyle=c;ctx.fillRect(gx+Math.round(x)*u,gy+Math.round(y)*u,u,u)},
+    line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)};
+  ctx.save();ctx.imageSmoothingEnabled=false;stridDraw(S,S.x*16,S.y*16,px,line,null);ctx.restore()}
 // pixel-art flame tongues: layered teardrops with ragged, flickering edges, rasterized once per size/frame/lean
 // giant centipede sprites: chitin plates with hard black outlines, bone highlights, pink joint flesh, hooked legs
 const CTSPR=new Map();
