@@ -114,7 +114,7 @@ function update(dt){t+=dt;if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCin
     for(const b of beetles)if(Math.hypot(b.x-j.x,b.y-j.y)<.6&&(b._fh=t))hurtBeetle(b,(b.state==='stun'||b.state==='rest'?.24:.1)*FHEAT());
     for(const f of foes)if(Math.hypot(f.x-j.x,f.y-j.y)<.55&&(f._fh=t))hurtFoe(f,.25*FHEAT());
     ghoulJet(j);
-    if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&Math.hypot(S.x-j.x,S.y-j.y)<.6&&(S._fh=t))stridHurt(S,.12*FHEAT(),1);/* its hard, quick body takes the flame half as well as other foes */
+    if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&Math.hypot(S.x-j.x,S.y-j.y)<.6)stridHurt(S,.12*FHEAT(),1);/* its hard, quick body takes the flame half as well as other foes */
     for(const n of nests)if(n.state!=='dead'&&n.kind==='floor'&&Math.hypot(n.fx-j.x,n.fy-j.y)<.5)hurtNest(n,.08);
     for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,.04*FHEAT(),sg)}else if(sg.flesh){hurtCent(c,.12*FHEAT(),sg);recoil(c)}if(BC(c)&&sg.flesh&&!sg.burnt&&t>(BF.painT||0)){BF.painT=t+rnd(1.4,2.4);BF.painN=(BF.painN||0)+1;sfx(BF.painN%2?'bsqueal':'roar')}if(BC(c)&&sg.flesh&&Math.random()<.35&&BF.smoke.length<160){BF.smoke.push({x:sg.x+rnd(-.5,.5),y:sg.y+rnd(-.3,.3),z:rnd(.2,.6),vx:rnd(-.25,.25),vz:rnd(.7,1.4),life:rnd(.8,1.4),max:1.4,s:rnd(.14,.26),c:Math.random()<.5?'90,84,88':'60,54,58'});if(Math.random()<.05)sfx('sizzle')}});
     const fi=tx+ty*W;if(j.life<=0){if(Math.random()<.25)fog.push({x:j.x,y:j.y,vx:j.vx*.08+rnd(-.3,.3),vy:j.vy*.08-.4,life:.7,max:.7,r:.22,c:'92,90,104',smoke:1});if(j.d>flameSafe())ignite(fi,'jet');continue}
