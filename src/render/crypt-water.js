@@ -14,7 +14,7 @@ function cryChunk(cxk,cyk){const S=16,x0=cxk*CRY_CH,y0=cyk*CRY_CH,W0=CRY_CH*S,H0
   const base=document.createElement('canvas');base.width=W0;base.height=H0;const bg=base.getContext('2d'),bi=bg.createImageData(W0,H0),B=bi.data;
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0,o=q*4,v=F[q];if(!v)continue;const b=BAY[(x&3)+(y&3)*4],e=ed[q],gx=x0*S+x,gy=y0*S+y;let C,a;
     if(v===2){const lip=dAt(gx,gy-3)===1||dAt(gx-2,gy)===1||dAt(gx+2,gy)===1;C=lip?[2,2,6]:b<2?[8,12,30]:[3,5,14];a=lip?.95:.92}/* the sink: black, a dark lip where the floor drops away */
-    else{const n=Math.sin(gx*.045+gy*.02)+Math.sin(gx*.013-gy*.05+1.7),sh=b<(n>.6?5:n>0?3:1);C=sh?[14,22,56]:[5,8,22];a=sh?.78:.84}/* ankle deep: a dark sheen over the stone, broad faint bands of the vault's dark in it */
+    else{C=[5,8,22];a=.86}/* ankle deep: a flat dark sheen over the stone, no dither of its own (owner, Dec 11: it read dithery and flickery; the palette pass dithers it once, like the forest's pools) */
     if(e<=1.5){C=[2,3,8];a=.9}/* the wet foot of the wall */
     B[o]=C[0];B[o+1]=C[1];B[o+2]=C[2];B[o+3]=Math.round(a*255)}
   bg.putImageData(bi,0,0);
