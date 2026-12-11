@@ -35,7 +35,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={hchomp:.25,hglide:.4,hgroan:2.5,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
 function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
   try{switch(name){
     case'tink':tone(rnd(1500,1900),.05,'square',.05,600);noise(.04,4000,'highpass',.08);break;
@@ -71,6 +71,8 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
     case'tick':noise(.04,5200,'highpass',.12);tone(1400,.03,'square',.03);break;
     /* the crypt's great head: a huge dead throat, and the wet weight of it */
     case'hwake':gvox(48,38,2.4,.8,[300,560],[420,760],.6);noise(1.8,260,'lowpass',.5,.8,70);tone(38,2,'sine',.45,26);break;
+    case'hpuke':/* the head throwing up: a deep wet retch, then a long gurgling gush with splatters */gvox(rnd(40,46),28,1.1,.6,[260,420],[200,380],.9);noise(1.6,380,'lowpass',.7,6,140,.15);noise(1.3,900,'bandpass',.3,3,300,.2);
+      for(let q=0;q<7;q++){tone(rnd(60,90),.07,'sine',.25,35,.2+q*.17);noise(.07,rnd(1400,2400),'bandpass',.2,2,600,.22+q*.17+rnd(0,.06))}break;
     case'hgroan':gvox(rnd(52,62),42,rnd(1.2,1.6),.55,[320,600],[450,800],.6);break;
     case'hchomp':noise(.09,700,'lowpass',.55,1,200);tone(rnd(62,74),.14,'square',.18,36);noise(.04,2600,'bandpass',.2,3,900,.02);break;
     case'hglide':noise(.55,rnd(300,380),'lowpass',.16,1,110);noise(.3,900,'bandpass',.05,2,500,.12);break;

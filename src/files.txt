@@ -18,6 +18,7 @@ levels/l1-build.js
 world/stairs-rails.js
 fx/flame-stream.js
 fx/flame-hit.js
+fx/flame-splash.js
 render/depth-pass.js
 levels/l1-draw-extras.js
 props/great-doors.js
