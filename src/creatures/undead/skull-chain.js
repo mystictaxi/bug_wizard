@@ -219,7 +219,7 @@ function hurtSkull(e,d){if(!SK_FIGHT||e.studio||e.st==='dead'||skullGone(e))retu
   if((e.puked|0)<3&&e.hp>0&&e.hp<=e.max*(.75-.25*(e.puked|0)))e.puke=1/* at every quarter it lost */;
   if(e.hp<=0){e.st='dead';e.k=0;skullLetGo(e);sfx('gdie');bigKills++;showBanner('THE HEAD IS DEAD','','#e8dcc4');sfx('hwake');burst(e.x,e.y-1,40,'#6a6082',6);burst(e.x,e.y-1,20,'#b0a684',5)}}
 function skullLetGo(e){if(P.tongued===e){P.tongued=null;P.grabbed=false;P.eaten=null;P.z=0;P.inv=Math.max(P.inv,.8)}if(e.meal){e.meal.eaten=null;e.meal=null}if(e.st!=='dead'){e.st='retract';e.k=0;e.cd=3}}
-function skullUpdate(dt){for(const e of skulls){const T=t+(e.ph??(e.ph=Math.random()*6));
+function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.ph??(e.ph=Math.random()*6));
   if(e.studio){if(STUDIO&&STUDIO.pause)continue;skullStudio(e,dt,T);continue}
   e.flash-=dt;e.k+=dt;if(e.lag==null||e.lag<e.hp)e.lag=e.hp;else if(e.lag>e.hp){e.lagT=(e.lagT||0)-dt;if(e.lagT<=0)e.lag=Math.max(e.hp,e.lag-e.max*.3*dt)}/* the bar's drained chunk, behind its health */e.sw=Math.floor(T*2.5)&1;if(e.st==='dead'){e.lift=14;if(e.k>2.5)e.gone=1;continue}
   const d=Math.hypot(P.x-e.x,P.y-e.y),face=a=>{let da=skWrap(a-e.yaw);e.yaw+=Math.sign(da)*Math.min(Math.abs(da),dt*(skullBlindTo(e,P.x,P.y)?.9:SK_TURN))},chomp=()=>{const c=(T*1.1)%1,was=e.lift;e.lift=c<.1?3:c<.2?7:c<.3?11:c<.45?14:c<.49?6:0;if(was>0&&!e.lift&&d<14)sfx('hchomp')};
@@ -228,6 +228,7 @@ function skullUpdate(dt){for(const e of skulls){const T=t+(e.ph??(e.ph=Math.rand
   for(const g of ghouls){if(g.eaten||g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='hold')continue;const gd=Math.hypot(g.x-e.x,g.y-e.y),r=SK_BODY+.35;if(gd<r&&gd>0){const nx=e.x+(g.x-e.x)/gd*r,ny=e.y+(g.y-e.y)/gd*r;if(!isSolid(Math.floor(nx),Math.floor(ny))){g.x=nx;g.y=ny}}}
   if(!e.seen&&state==='play'&&!skCine&&deathT<=0&&skullWakes(e,d)){skCine={e,t:0,x0:camX,y0:camY};P.vx=P.vy=0;continue}
   if(!e.seen){e.lift=0;e.mv=0;e.yaw=0;e.dir=0;continue}/* asleep, it faces down the screen */
+  if(e.st==='lurk'){/* come up far off, it waits there until your torch finds it again; then it roars and comes for you, charging first */e.mv=0;e.lift=0;if(state==='play'&&skullWakes(e,d)){e.st='roar';e.k=0;e.first=1;sfx('roar');sfx('hwake');shake=Math.max(shake,.6)}continue}
   if(!SK_FIGHT){face(Math.atan2(P.x-e.x,P.y-e.y));chomp();e.mv=0;
     if(d>3.6&&state==='play')e.mv=skullStep(e,P.x,P.y,SK_GLIDE*dt)/Math.max(dt,1e-3);continue}
   if(e.st==='stalk'){face(Math.atan2(P.x-e.x,P.y-e.y));chomp();e.cd-=dt;
@@ -278,18 +279,18 @@ function skullUpdate(dt){for(const e of skulls){const T=t+(e.ph??(e.ph=Math.rand
         e.st='rec';e.k=0;e.lastBite=null;e.cd=2;e.tl=0;sfx('hspit');sfx('whoosh');shake=Math.max(shake,.3);burst(mx,my-.8,14,'#8a3a3e',4)}}
     else if(e.k>=SK_CHOMPS*.6){e.st='rec';e.k=0;e.cd=1}}
   else if(e.st==='cwind'){/* rears back, jaw low, then comes */face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=e.k<.5?3:0;if(e.k>=.55&&(skullInCone(e,P.x,P.y,.25)||e.k>2)){e.st='charge';e.k=0;e.cdx=Math.sin(e.yaw);e.cdy=Math.cos(e.yaw);e.hitP=0;sfx('roar');sfx('whoosh')}}
-  else if(e.st==='charge'){e.lift=14-(Math.floor(e.k*16)&1)*2;let moved=0;const st=SK_CHG*dt,n=Math.ceil(st/.25);for(let i=0;i<n;i++){const nx=e.x+e.cdx*st/n,ny=e.y+e.cdy*st/n;if(!skullFree(nx,ny))break;e.x=nx;e.y=ny;moved+=st/n}
+  else if(e.st==='charge'){e.lift=14-(Math.floor(e.k*16)&1)*2;let moved=0;const st=SK_CHG*dt,n=Math.ceil(st/.25);for(let i=0;i<n;i++){const nx=e.x+e.cdx*st/n,ny=e.y+e.cdy*st/n;skullSmash(nx,ny);if(!skullFree(nx,ny))break;e.x=nx;e.y=ny;moved+=st/n}
     e.mv=moved/Math.max(dt,1e-3);sfx('hglide');
     if(!e.hitP&&state==='play'&&P.inv<=0&&!P.fly&&!P.tongued&&Math.hypot(P.x-e.x,P.y-e.y)<SK_BODY+.6){e.hitP=1;const sx=-e.cdy,sy=e.cdx,sd=(P.x-e.x)*sx+(P.y-e.y)*sy>=0?1:-1;
       skullFling([[e.cdx+sx*sd*.5,e.cdy+sy*sd*.5],[e.cdx,e.cdy],[sx*sd,sy*sd],[e.cdx-sx*sd*.5,e.cdy-sy*sd*.5],[-sx*sd,-sy*sd]],5,SK_RAM);sfx('thud');sfx('hslap');shake=Math.max(shake,.6);hitstop=.07;burst(P.x,P.y-.4,10,'#8a3a3e',3)}
-    if(moved<st*.5){/* into a wall: it reels */sfx('thud');sfx('crack');shake=Math.max(shake,.5);burst(e.x+e.cdx*SK_BODY,e.y+e.cdy*SK_BODY-.5,16,'#6a6082',4);e.st='rec';e.k=-.6;e.cd=rnd(1,1.6)}
+    if(moved<st*.5){/* into a wall: it reels, the crypt shakes and rubble drops from the vault into the water (for show: it hurts nothing) */sfx('thud');sfx('crack');sfx('rumble');shake=Math.max(shake,1);skullRubble(e);burst(e.x+e.cdx*SK_BODY,e.y+e.cdy*SK_BODY-.5,16,'#6a6082',4);e.st='rec';e.k=-.6;e.cd=rnd(1,1.6)}
     else if(e.k>=1.1){e.st='rec';e.k=0;e.cd=rnd(.8,1.3)}}
   else if(e.st==='puke'){/* at half health it heaves up a swarm of millipedes that spill out over the water */face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=e.k<.5?Math.round(e.k/.5*14):14-(Math.floor(e.k*14)&1)*3;shake=Math.max(shake,.15);
     if(e.k>=.5&&e.pn<e.pN&&e.k>.5+e.pn*.04){const[mx,my]=skullMouth(e);/* sprayed out in a wide fan, two at a time */for(let q=0;q<2;q++){const a=Math.atan2(Math.cos(e.yaw),Math.sin(e.yaw))+rnd(-1.1,1.1),r=rnd(2.5,6.5);let x1=mx+Math.cos(a)*r,y1=my+Math.sin(a)*r;for(let k=0;k<12&&isSolid(Math.floor(x1),Math.floor(y1));k++){x1=mx+(x1-mx)*.8;y1=my+(y1-my)*.8}skullSpawnLarva(mx,my,x1,y1);e.pn++}if(e.pn%6<2)sfx('hspit');burst(mx,my-.6,6,'#9a90b4',3)}
     if(e.k>=.5+e.pN*.04+.5){/* then it sinks under the water, to come up somewhere else in the crypt */e.st='sink';e.k=0;sfx('hgroan');sfx('hglide')}}
-  else if(e.st==='sink'){e.lift=Math.max(0,e.lift-1);e.sk=Math.min(1,e.k/1.1);if(Math.random()<dt*14)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',3);if(e.k>=1.1){e.st='under';e.k=0;e.sk=1;e.tl=0;skullLetGo(e);e.st='under';e.to=skullSurfaceSpot(e)}}
-  else if(e.st==='under'){/* it glides under the water to where it will come up: only its wake shows */const to=e.to;if(to){const dx=to[0]-e.x,dy=to[1]-e.y,l=Math.hypot(dx,dy),st=Math.min(l,SK_GLIDE*2.2*dt);if(l>.05){e.x+=dx/l*st;e.y+=dy/l*st;e.mv=st/Math.max(dt,1e-3)}}if(e.k>=2.2&&(!to||Math.hypot(to[0]-e.x,to[1]-e.y)<.2)){e.st='rise';e.k=0;e.yaw=Math.atan2(P.x-e.x,P.y-e.y);e.dir=skullDir(e.yaw);sfx('roar');sfx('hwake');shake=Math.max(shake,.5)}}
-  else if(e.st==='rise'){e.sk=Math.max(0,1-e.k/.8);e.lift=e.k<.8?0:Math.min(14,Math.round((e.k-.8)/.2*14));if(Math.random()<dt*20)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',4);if(e.k>=1.3){e.st='stalk';e.k=0;e.sk=0;e.cd=.6;e.lift=0}}
+  else if(e.st==='sink'){e.lift=Math.max(0,e.lift-1);e.sk=Math.min(1,e.k/1.1);if(Math.random()<dt*14)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',3);if(e.k>=1.1){e.st='under';e.k=0;e.sk=1;e.tl=0;skullLetGo(e);e.st='under';e.to=skullSurfaceSpot(e);if(e.to){e.x=e.to[0];e.y=e.to[1]}/* gone: it comes up somewhere else in the crypt */}}
+  else if(e.st==='under'){/* it glides under the water to where it will come up: only its wake shows */const to=e.to;if(to){const dx=to[0]-e.x,dy=to[1]-e.y,l=Math.hypot(dx,dy),st=Math.min(l,SK_GLIDE*2.2*dt);if(l>.05){e.x+=dx/l*st;e.y+=dy/l*st;e.mv=st/Math.max(dt,1e-3)}}if(e.k>=2.2){e.st='rise';e.k=0;e.yaw=0;e.dir=0;if(d<14){sfx('roar');shake=Math.max(shake,.5)}}}
+  else if(e.st==='rise'){e.sk=Math.max(0,1-e.k/.8);e.lift=e.k<.8?0:Math.min(14,Math.round((e.k-.8)/.2*14));if(Math.random()<dt*20)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',4);if(e.k>=1.3){e.st='lurk';e.k=0;e.sk=0;e.cd=.6;e.lift=0}}
   else if(e.st==='stun'){/* slumped, jaw hanging, tongue out on the water; a groggy sway */e.lift=6+(Math.floor(e.k*2)&1);e.tl=2.4+Math.sin(e.k*3)*.15;e.la=Math.atan2(Math.cos(e.yaw),Math.sin(e.yaw))+Math.sin(e.k*1.3)*.2;if(Math.random()<dt*.6)sfx('hgroan');if(e.k>=SK_STUNT){e.st='retract';e.k=0;e.cd=1;sfx('roar')}}
   else if(e.st==='roar'){face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=e.k<.2?Math.round(e.k/.2*14):e.k<1.1?14-(Math.floor(t*18)&1):Math.max(0,Math.round((1.4-e.k)/.3*14));if(e.k>=1.4){e.st='stalk';e.k=0}}
   else if(e.st==='rec'){chomp();if(e.k>=.6){e.st='stalk';e.k=0}}}
@@ -335,8 +336,18 @@ function skBugDraw(S){const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),px=(
   ctx.save();ctx.imageSmoothingEnabled=false;stridDraw(S,S.x*16,S.y*16,px,line,null);ctx.restore()}
 
 /* where it comes up: open water a few passages away, out of your sight if it can be, so it bursts out of a side passage */
-function skullSurfaceSpot(e){let best=null,bs=-1e9;for(let q=0;q<500;q++){const x=Math.floor(rnd(4,W-4))+.5,y=Math.floor(rnd(4,H-4))+.5,d=Math.hypot(x-P.x,y-P.y);if(d<8||d>17||!CRY.d[Math.floor(x)+Math.floor(y)*W]||!skullFree(x,y))continue;
-  const sc=(sightClr(x,y,P.x,P.y)?0:5)-Math.abs(d-11)*.3+Math.random();if(sc>bs){bs=sc;best=[x,y]}}return best}
+function skullSurfaceSpot(e){let best=null,bs=-1e9;for(let q=0;q<800;q++){const x=Math.floor(rnd(4,W-4))+.5,y=Math.floor(rnd(4,H-4))+.5,d=Math.hypot(x-P.x,y-P.y);if(!CRY.d[Math.floor(x)+Math.floor(y)*W]||!skullFree(x,y))continue;
+  const sc=Math.min(d,30)+Math.random()*12/* far off, somewhere you'll have to go and find it */;if(sc>bs){bs=sc;best=[x,y]}}return best}
+/* charging, it smashes any free-standing column in its way: the pier is gone, a burst of stone and a crack, the water open where it stood */
+function skullSmash(x,y){const r=SK_BODY+.1;for(let b=Math.floor(y-r);b<=Math.floor(y+r);b++)for(let a=Math.floor(x-r);a<=Math.floor(x+r);a++){const k=a+b*W;if(k<0||k>=N||solid[k]!==7||!colAt||colAt[k]<0)continue;const S=L1C[colAt[k]];if(!S||!S.hall)continue;
+  if(Math.hypot(x-clamp(x,a,a+1),y-clamp(y,b,b+1))>=r)continue;solid[k]=0;wallH[k]=0;colAt[k]=-1;const cx=a+.5,cy=b+.5;S.x=-99;S.y=-99;
+  sfx('crack');sfx('thud');shake=Math.max(shake,.7);hitstop=Math.max(hitstop,.05);burst(cx,cy-1,30,'#6a6082',6);burst(cx,cy-.4,18,'#3a3448',5);
+  for(let q=0;q<14;q++){const an=Math.random()*6.283,sp=rnd(3,8);debris.push({x:cx,y:cy,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,z:rnd(.5,3),vz:rnd(4,9),life:rnd(.8,1.4),s:rnd(.1,.25),c:Math.random()<.5?'#4a4458':'#2a2634',spin:rnd(0,6)})}}}
+let skRubQ=[];
+function skullRubble(e){for(let q=0;q<16;q++){const x=e.x+rnd(-6,6),y=e.y+rnd(-4,5);if(isSolid(Math.floor(x),Math.floor(y)))continue;const z=rnd(9,16),T=Math.sqrt(2*z/20),dl=rnd(0,.7);
+  skRubQ.push({at:t+dl,x,y,z,T});}}
+function skullRubbleTick(){if(!skRubQ.length)return;for(const r of skRubQ){if(!r.go&&t>=r.at){r.go=1;debris.push({x:r.x,y:r.y,vx:0,vy:0,z:r.z,vz:0,life:r.T+.05,s:rnd(.12,.3),c:Math.random()<.5?'#4a4458':'#2a2634',spin:rnd(0,6)})}
+  if(r.go&&!r.done&&t>=r.at+r.T){r.done=1;if(CRY&&CRY.dr)CRY.dr.push({x:r.x,y:r.y,b:t});burst(r.x,r.y,5,'#5a8a8a',2.5);if(Math.random()<.4)sfx('squish')}}skRubQ=skRubQ.filter(r=>!r.done)}
 /* its larvae: fat pale grubs the colour of the ghouls, sprayed out of its mouth in a fan; they land in the water, swim at you in a swarm and bite.
    They live in the bug list (as a millipede's stats and hunting, so the flame, the sword and the bot treat them as any bug) and are drawn by drawLarva */
 piece('larva',{kind:'bug',bug:'milli',label:'Larva',studio:[],nostudio:'only the crypt head brings them up, mid-fight',drawnBy:'drawLarva (src/creatures/undead/skull-chain.js)'});
@@ -346,12 +357,13 @@ function skullSpawnLarva(x0,y0,x1,y1){spawnSmall.wetOk=1;const b=mites.length;sp
 function skullLarvaTick(dt){for(const m of mites){if(!m.larva||m.dead||!m.spr)continue;const S=m.spr;S.t+=dt;const f=Math.min(1,S.t/S.T);m.x=S.x0+(S.x1-S.x0)*f;m.y=S.y0+(S.y1-S.y0)*f;m.z=Math.sin(f*Math.PI)*S.H;m.vx=m.vy=0;
   if(f>=1){m.spr=null;m.z=0;if(CRY&&CRY.dr)CRY.dr.push({x:m.x,y:m.y,b:t});if(Math.random()<.3)sfx('squish')}}}
 /* a larva: a segmented grub, its head end fattest, wriggling as it swims; lit like the ghouls (dark past your torch) */
-function drawLarva(m){const u=Math.max(1,Math.round(TS/16)),S=v=>Math.round(v/u)*u,dT=Math.hypot(LX-m.x,LY-m.y),tc=sightClr(P.x,P.y,m.x,m.y)?Math.max(0,1-dT/9.5)*.5:0,lw=(typeof worbLight==='function'?worbLight(m.x,m.y,m):null),I=Math.max(tc,lw&&lw.base>-9?.1:0),
+function drawLarva(m){if(NESA&&!drawLarva.k){drawLarva.k=1;try{nesKeep(()=>drawLarva(m))}finally{drawLarva.k=0}return}/* nes: kept as drawn, the ghouls' lavender, like the head */const u=Math.max(1,Math.round(TS/16)),S=v=>Math.round(v/u)*u,dT=Math.hypot(LX-m.x,LY-m.y),tc=sightClr(P.x,P.y,m.x,m.y)?Math.max(0,1-dT/9.5)*.5:0,lw=(typeof worbLight==='function'?worbLight(m.x,m.y,m):null),I=Math.max(tc,lw&&lw.base>-9?.1:0),
     b=UNLIT?0:I>.22?0:I>.09?-1:I>.025?-2:-9,RP=GHOUL.ramp.n,col=st=>{const s=st+b;return s<0||b<=-9?'#000000':RP[Math.min(3,s)]},a=m.h||0,ca=Math.cos(a),sa=Math.sin(a),z=(m.z||0)*TS,ph=t*14+(m.ph||0),x0=X(m.x),y0=Y(m.y)-z;
   if(!m.spr){/* a ring on the water where it swims */ctx.fillStyle='rgba(150,170,190,.18)';ctx.fillRect(S(x0-5*u),S(y0+2*u),S(10*u),u)}else{ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(S(X(m.x)-3*u),S(Y(m.y)+u),S(6*u),u)}
   const seg=[[0,3.4],[3.4,3.1],[6.4,2.6],[8.9,2],[10.7,1.3]];/* about half his width, a third of his height long *//* along the body from the head (px back), radius */
-  for(const pass of[0,1,2])for(let i=seg.length-1;i>=0;i--){const[d,r]=seg[i],w=Math.sin(ph-i*1.1)*1.2*(i/4),px=x0-ca*d*u-sa*w*u,py=y0-sa*d*u*.7+ca*w*u*.7,R=r*u;
-    if(pass===0){ctx.fillStyle='#000000';ctx.fillRect(S(px-R-u),S(py-R*.8-u),S(2*R+2*u),S(1.6*R+2*u))}
-    else if(pass===1){ctx.fillStyle=col(1);ctx.fillRect(S(px-R),S(py-R*.8),S(2*R),S(1.6*R))}
-    else if(b>-9){ctx.fillStyle=col(2);ctx.fillRect(S(px-R*.6),S(py-R*.8),S(R*1.2),u);if(i>0&&i<4){ctx.fillStyle=col(0);ctx.fillRect(S(px-ca*R),S(py-R*.6),u,S(R*1.2))}/* the ring between segments */}}
-  if(b>-9){/* its mouth: a dark pinch at the head */ctx.fillStyle='#000000';ctx.fillRect(S(x0+ca*2*u),S(y0+sa*1.4*u-u),u,u)}}
+  /* each segment a round bump: rows of pixels, an outline, the top lit, the underside dark, a crease between bumps */
+  const blob=(px,py,R,c,inset)=>{const n=Math.max(1,Math.round(R/u));for(let k=-n;k<=n;k++){const hw=Math.sqrt(Math.max(0,n*n-k*k))*u-inset;if(hw<=0)continue;ctx.fillStyle=typeof c==='function'?c(k/n):c;ctx.fillRect(S(px-hw),S(py+k*u*.8),S(2*hw)||u,Math.max(u,Math.ceil(u*.8)))}};
+  const P2=seg.map(([d,r],i)=>{const w=Math.sin(ph-i*1.1)*1.2*(i/4);return[x0-ca*d*u-sa*w*u,y0-sa*d*u*.7+ca*w*u*.7,r*u]});
+  for(let i=P2.length-1;i>=0;i--){const[px,py,R]=P2[i];blob(px,py,R+u,'#000000',0)}
+  for(let i=P2.length-1;i>=0;i--){const[px,py,R]=P2[i];blob(px,py,R,b<=-9?'#000000':f=>f<-.45?col(2):f>.4?col(0):col(1),0);if(b>-9&&i<P2.length-1){/* the crease to the next */ctx.fillStyle=col(0);const[qx,qy]=P2[i+1],mx2=(px+qx)/2,my2=(py+qy)/2;ctx.fillRect(S(mx2),S(my2-R*.5),u,S(R))}}
+  if(b>-9){/* its head end: a darker cap and two pinching mouthparts */const[hx,hy,HR]=P2[0];ctx.fillStyle=col(0);ctx.fillRect(S(hx+ca*HR*.55-u),S(hy-u),S(2*u),S(2*u));ctx.fillStyle='#000000';ctx.fillRect(S(hx+ca*(HR+u)),S(hy-u*1.5),u,u);ctx.fillRect(S(hx+ca*(HR+u)),S(hy+u*.5),u,u)}}

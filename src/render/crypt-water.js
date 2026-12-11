@@ -37,7 +37,7 @@ function cryWaders(dt){const L=[],wet=(x,y)=>{const k=Math.floor(x)+Math.floor(y
   for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&!g.studio)add(g,g.x,g.y);
   for(const m of mites)if(!m.dead&&!m.fly&&!(m.climb>0))add(m,m.x,m.y);for(const b of beetles)if(!b.dead)add(b,b.x,b.y);for(const f of foes)if(!f.dead)add(f,f.x,f.y);
   for(const c of cents)if(!c.dead&&c.segs[0]&&!c.segs[0].hidden)add(c,c.segs[0].x,c.segs[0].y);for(const f of folk)if(f.state!=='dead'&&f.state!=='saved')add(f,f.x,f.y);
-  for(const e of skulls)if(!e.studio&&e.st!=='dead'){add(e,e.x,e.y);L[L.length-1].big=1}
+  for(const e of skulls)if(!e.studio&&e.st!=='dead'&&e.st!=='under'){add(e,e.x,e.y);L[L.length-1].big=1}
   return L}
 function cryptWaterDraw(i0,i1,j0,j1){if(!CRY)return;const nxc=Math.ceil(W/CRY_CH),nyc=Math.ceil(H/CRY_CH);if(!CRY.ch)CRY.ch=new Array(nxc*nyc).fill(null);const u=Math.max(1,Math.round(TS/16));
   // rings from your feet: dropped where you wade, each spreading at its own pace (pools.js)
