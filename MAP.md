@@ -74,6 +74,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `fallen_log` | prop | Fallen log | `outdoors/props/fallen_log.js` | — |
 | `forest_tree` | prop | Forest tree | `outdoors/props/forest_tree.js` | `forest_tree` |
 | `treeline` | edge treeline | Treeline (forest edge) | `outdoors/props/forest_tree.js` | `treeline` |
+| `waterfall` | terrain | Waterfall (toxic, crags) | `outdoors/crags.js` | `crag_ledge` |
 | `crag` | prop | Crag | `outdoors/crags.js` | `crag` |
 | `gnarled_tree` | prop | Gnarled dead tree (bleached, huge roots) | `outdoors/crags.js` | `gnarled_tree` |
 | `worb_hut` | prop | Worb's hut | `outdoors/crags.js` | `worb_hut` |
@@ -245,7 +246,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/ledges.js` | 166 | LDG, LDG_PUSH, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
-| `outdoors/crags.js` | 210 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, crgFlat, CRG_HS, crgIsles, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |
+| `outdoors/crags.js` | 222 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, crgFlat, CRG_BH, crgIsles, CRG_FALL, crgFallDraw, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |
 | `outdoors/deer.js` | 62 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gSporeHold, gardenTick |
 | `render/walls.js` | 53 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
 | `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |
