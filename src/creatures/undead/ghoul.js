@@ -84,8 +84,14 @@ function ghoulFlameOver(){if(FJ.empty||!ghouls.length)return;fjRender();if(!FJ.b
     g2.setTransform(1,0,0,1,0,0);g2.globalCompositeOperation='source-over';g2.clearRect(0,0,M.width,M.height);g2.setTransform(T);g2.imageSmoothingEnabled=false;
     const sv=ctx;ctx=g2;drawGhoul.k=1;try{drawGhoul(g)}finally{drawGhoul.k=0;ctx=sv}
     g2.globalCompositeOperation='source-in';g2.globalAlpha=1;for(const o of rows)g2.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);g2.globalCompositeOperation='source-over';
-    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;const dx=Math.floor(T.a*bx+T.e),dy=Math.floor(T.d*by+T.f),dw=Math.ceil(T.a*bW),dh=Math.ceil(T.d*bH);ctx.drawImage(M,dx,dy,dw,dh,dx,dy,dw,dh);ctx.restore()}}
-function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6)drawGhoul(g)}/* one standing just south of the player is drawn again over him */
+    ctx.save();ghoulCut(ctx,g);ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;const dx=Math.floor(T.a*bx+T.e),dy=Math.floor(T.d*by+T.f),dw=Math.ceil(T.a*bW),dh=Math.ceil(T.d*bH);ctx.drawImage(M,dx,dy,dw,dh,dx,dy,dw,dh);ctx.restore()}}
+function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6){ctx.save();ghoulCut(ctx,g);drawGhoul(g);ctx.restore()}}
+/* the redraws over the player and the flame (ghoulFront, ghoulFlameOver) come after the depth pass: cut out every column standing south of the
+   ghoul, or it is painted over the pillar that hides it (owner, Dec 11: ghouls clipped through the columns) */
+function ghoulCut(c,g){const u=Math.max(1,Math.round(TS/16));let any=0;c.beginPath();c.rect(-1e4,-1e4,3e4,3e4);
+  for(const S of L1C){const f=supFront(S);if(f<=g.y+.05||f-g.y>6)continue;const sp=supSpan(S),cx=X(S.x+sp/2),hw=sp*TS*.6+u*2;if(Math.abs(X(g.x)-cx)>hw+u*14)continue;
+    const base=Y(f)+u*2,top=base-(S.hv||S.h)*TS-u*6;c.rect(cx-hw,top,hw*2,base-top);any=1}
+  if(any)c.clip('evenodd');return any}/* one standing just south of the player is drawn again over him */
 const GH_RISE=1.7,GH_DIE=1.4,GH_SLOW=.4/* real slow until close (owner) */,GH_LUNGE=5.2,GH_REACH=2.4,GH_HP=15/* half (owner, Dec 11) */,GH_WAKE=3.4,GH_SHAKE=6;
 /* where they lie: in ambushes (owner: "they rise in groups... always multiple, from different directions"): a spot in the water well away from the start,
    and three or four round it, 3 to 4.5 tiles out, spread round the circle; each ambush at least 16 tiles from the next */
@@ -116,7 +122,7 @@ function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;return}
     g.k+=dt;
     if(g.st==='die'){if(g.k>=GH_DIE)g.gone=1;continue}
     if(g.st==='rise'){g.fx=P.x-g.x;g.fy=P.y-g.y;if(g.k>=GH_RISE){g.st='walk';g.k=0;g.gr=rnd(1,3);g.cd=rnd(0,.8)}if(Math.random()<dt*3)ghoulRing(g);continue}
-    if(g.st==='hold'){if(P.gheld!==g){g.st='rec';g.k=0;g.cd=2;continue}const a=Math.atan2(g.y-P.y,g.x-P.x);g.x=P.x+Math.cos(a)*.55;g.y=P.y+Math.sin(a)*.55;g.fx=P.x-g.x;g.fy=P.y-g.y;continue}
+    if(g.st==='hold'){if(P.gheld!==g){g.st='rec';g.k=0;g.cd=2;continue}const a=Math.atan2(g.y-P.y,g.x-P.x);{const hx=P.x+Math.cos(a)*.55,hy=P.y+Math.sin(a)*.55;/* clinging on, it never steps into a pillar or wall */if(ghoulFree(hx,hy)){g.x=hx;g.y=hy}else{if(ghoulFree(hx,g.y))g.x=hx;if(ghoulFree(g.x,hy))g.y=hy}}g.fx=P.x-g.x;g.fy=P.y-g.y;continue}
     if((g.gr-=dt)<=0){g.gr=rnd(3,6);if(d<12)sfx('groan')}
     g.cd-=dt;
     if(d<.75&&d>0){/* never inside you: one that isn't holding you stands off */const p=.75-d,nx=g.x-(P.x-g.x)/d*p,ny=g.y-(P.y-g.y)/d*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}
