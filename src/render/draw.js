@@ -1,5 +1,5 @@
 function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='play')ambOut(0);/* the wind dies away off the play screen */ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHEM&&state!=='title'){drawSchem();return}if(PUBM&&PUB&&PUB.st==='port'&&PUB.view==='port'&&PUB.fade<.6){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return}/* the portrait fills the screen: no room under it (nor its glow through the CRT) */if(STB())ctx.clearRect(0,0,VW,VH);else{ctx.fillStyle='#04050d';ctx.fillRect(0,0,VW,VH)}
-  {const ap=TS/16;/* a shake moves the view by whole art pixels too */shx=shake>0?Math.round(rnd(-1,1)*shake*14/ap)*ap:0;shy=shake>0?Math.round(rnd(-1,1)*shake*14/ap)*ap:0}ctx.save();ctx.translate(shx,shy);
+  shx=shake>0?rnd(-1,1)*shake*14:0;shy=shake>0?rnd(-1,1)*shake*14:0;ctx.save();ctx.translate(shx,shy);
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
   const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y<j1+m;
   // floor (the studio's plain backgrounds leave it out): the still parts come from one cached layer (floorCached); balcony leaves, grid and garden stay live
