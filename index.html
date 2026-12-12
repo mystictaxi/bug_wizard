@@ -9715,7 +9715,10 @@ function skBugUpdate(dt){if(!skBugs.length||state!=='play')return;const ok=(x,y)
       const v=away?4+Math.random()*2:2+Math.random()*2.2;S.h=h;S.vx=Math.cos(h)*v;S.vy=Math.sin(h)*v;S.T=away?.35+Math.random()*.5:.8+Math.random()*2.4;S.ph=0;for(const sg of[-1,1])S.rg.push({x:S.x-Math.sin(h)*sg*.3,y:S.y+Math.cos(h)*sg*.3,b:t})}
     const nx=S.x+S.vx*dt,ny=S.y+S.vy*dt;if(ok(nx,ny)&&!skulls.some(e=>Math.hypot(e.x-nx,e.y-ny)<SK_BODY)){S.x=nx;S.y=ny}else{S.vx=S.vy=0;S.T=Math.min(S.T,.12+Math.random()*.15)}const k=Math.exp(-2.6*dt);S.vx*=k;S.vy*=k;for(let q=S.rg.length-1;q>=0;q--)if(t-S.rg[q].b>1)S.rg.splice(q,1)}}
 function skBugQueue(vis){for(const S of skBugs)if(vis(S.x,S.y))draw.dq.push([depthRow(S.x,S.y)-.3,()=>skBugDraw(S),S.x,S.y])}
-function skBugDraw(S){const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),px=(x,y,c)=>{ctx.fillStyle=c==='#000000'?'#4e4e56':c/* dark grey, not black: they have to show on the black water */;ctx.fillRect(gx+Math.round(x)*u,gy+Math.round(y)*u,u,u)},
+function skBugDraw(S){const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),dT=Math.hypot(LX-S.x,LY-S.y),tc=sightClr(P.x,P.y,S.x,S.y)?Math.max(0,1-dT/9.5)*.5:0,lw=(typeof worbLight==='function'?worbLight(S.x,S.y,S):null),I=Math.max(tc,lw&&lw.base>-9?.1:0),
+    b=UNLIT?0:I>.22?0:I>.09?-1:I>.025?-2:-9/* lit like the larvae: dark grey in your light, black past it (nothing glows) */;if(b<=-9)return;
+  const dim=c=>{if(!b)return c;const v=parseInt(c.slice(1),16),f=b===-1?.65:.38;return'#'+[16,8,0].map(sh=>Math.round(((v>>sh)&255)*f).toString(16).padStart(2,'0')).join('')},
+    px=(x,y,c)=>{ctx.fillStyle=dim(c==='#000000'?'#4e4e56':c)/* dark grey, not black: they have to show on the black water */;ctx.fillRect(gx+Math.round(x)*u,gy+Math.round(y)*u,u,u)},
     line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)};
   const go=()=>{ctx.save();ctx.imageSmoothingEnabled=false;stridDraw(S,S.x*16,S.y*16,px,line,null);ctx.restore()};if(NESA)nesKeep(go);else go()/* nes: kept as drawn, so the grey stays grey */}
 
