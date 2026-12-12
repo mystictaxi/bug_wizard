@@ -66,6 +66,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 4. Capture sheet for visual changes; every case tested by hand for gameplay; a bot run when fighting logic changed.
 5. Push to main and the session branch when the checks pass, republish the game page, give the link.
 6. No AI traces (see below). Update the bible when a new rule is agreed, dated by the owner's local date.
+7. The bot keeps up in the same push: a new enemy gets its `threats()` entry; a new hazard, obstacle or terrain rule in a map gets priced into the bot's paths (`field`/`bfs` costs) or a goal for it (burn it, cross it, avoid it), only once seen; then a short bot run on that map (`bot/run.py`).
 
 - **Code layout:** the game's source is `src/` (about 100 files by subject: `core/`, `render/`, `props/`, `creatures/`, `bosses/`,
   `levels/`, `zones/`, `cart/`, `outdoors/`, `pub/`, `studio/` ...). `python3 build.py` joins them in `src/files.txt` order into

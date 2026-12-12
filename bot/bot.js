@@ -78,6 +78,12 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
     const open=e.st==='rec'||e.st==='rise'||e.st==='flee',q={x:e.x,y:e.y,w:4,big:1,reach:open?1.6:2.6,open,ref:e,bomb:1,kind:'salamander'};
     if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:2.6,wid:1.6,hold:.45,back:.6};else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:3,wid:5.5,hold:.4,back:.8};o.push(q)}
   const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q,kind:'strider'});
+  /* the bog's dragonflies: weak, quick; hang still facing you (aim), then dive straight in */
+  for(const e of E.ev('typeof dflies!=="undefined"?dflies:[]')){if(!E.ev('dflyLive')(e)||e.studio)continue;const q={x:e.x,y:e.y,w:.8,reach:.7,ref:e,bomb:1,kind:'dragonfly',open:e.st==='back'};
+    if(e.st==='aim'||e.st==='dive'){const[dx,dy]=e.st==='dive'?[e.ux,e.uy]:tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:6.5,wid:.9,hold:.3}}o.push(q)}
+  /* the giant salamanders: tough; a lunging bite ahead (bwind, bite), a tail whip beside or behind that throws you (twind, whip); open while it recovers */
+  for(const e of E.ev('typeof salas!=="undefined"?salas:[]')){if(e.studio||!E.ev('salaLive')(e)||e.st==='flee')continue;const q={x:e.x,y:e.y,w:4,big:1,reach:2.6,ref:e,bomb:1,kind:'salamander',open:e.st==='rec'};
+    if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:3,wid:1.1,hold:.35};else if(e.st==='twind'||e.st==='whip'){const[dx,dy]=tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:3.6,wid:3,hold:.4,back:1}}o.push(q)}
   /* only what is in sight (or close enough to hear): nothing round a corner or out in the dark is known */
   return o.filter(q=>spot(q.x,q.y)||q.body&&D(q.x,q.y,P.x,P.y)<q.body+2.5)}
 const bugs=threats;
@@ -344,8 +350,16 @@ function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();i
   const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);
   if((P.sink||0)>.05){/* sinking: no stopping to fight, keep on for the boards */burnNear(T)}else{/* a strider out on its pool stays put until you step in: let it be */const f=engage(T.filter(q=>q.kind!=='strider'||D(q.x,q.y,P.x,P.y)<2.5),5.5);if(f)return go(f)}
   /* in the mud and off a crossing's line: make for the nearest boards or firm peat it knows */
-  const MF=mudFn(),k0=Math.floor(P.x)+Math.floor(P.y+.2)*E.W;if(MF&&MF(k0)&&(P.sink||0)>.25){reach(P.x,P.y);const W=E.W,px=Math.floor(P.x),py=Math.floor(P.y);let b=null,bd=1e9;for(let y=py-8;y<=py+8;y++)for(let x=px-8;x<=px+8;x++){const k=x+y*W;if(x<0||y<0||x>=W||y>=E.H||!st.seen[k]||E.isSolid(x,y)||MF(k)||G.wet&&G.wet[k])continue;const d=D(x+.5,y+.5,P.x,P.y);if(d<bd){bd=d;b=[x+.5,y+.5]}}
-    if(b){if(st.mode!=='bog-out')log(`sinking (${(P.sink*100).toFixed(0)}%): out to firm footing ${bd.toFixed(1)} off`);st.mode='bog-out';return go(steer(b[0]-P.x,b[1]-P.y))}}
+  const MF=mudFn(),k0=Math.floor(P.x)+Math.floor(P.y+.2)*E.W;if(MF&&MF(k0)&&((P.sink||0)>.25||st.mode==='bog-out'&&(P.sink||0)>.02)){reach(P.x,P.y);const W=E.W,px=Math.floor(P.x),py=Math.floor(P.y);let b=null,bd=1e9;for(let y=py-8;y<=py+8;y++)for(let x=px-8;x<=px+8;x++){const k=x+y*W;if(x<0||y<0||x>=W||y>=E.H||!st.seen[k]||E.isSolid(x,y)||MF(k)||G.wet&&G.wet[k])continue;if(st.pf[k]>=1e8)continue;const d=st.pf[k];if(d<bd){bd=d;b=[x+.5,y+.5]}}/* the nearest by the way there (round a pool, not across it) */
+    if(b){if(st.mode!=='bog-out')log(`sinking (${(P.sink*100).toFixed(0)}%): out to firm footing ${bd.toFixed(1)} off`);st.mode='bog-out';return go(goTo(b[0],b[1],.3))}}
+  /* thorn bushes it has seen across the way: from the boards (or firm peat), a flame's length off, burn the nearest one it can reach that way; fire runs on through the rest */
+  {const fr=E.flameR(),W=E.W,spotFor=bu=>{let sp=null,sd=1e9;for(let y=Math.floor(bu.y-bu.r-fr);y<=bu.y+bu.r+fr;y++)for(let x=Math.floor(bu.x-bu.r-fr);x<=bu.x+bu.r+fr;x++){if(x<0||y<0||x>=W||y>=E.H)continue;const k=x+y*W,cx=x+.5,cy=y+.5,d=D(cx,cy,bu.x,bu.y);
+        if(d<bu.r+.6||d>bu.r+fr*.8||E.isSolid(x,y)||G.wet[k]&&!G.path[k]||MF&&MF(k)||!st.seen[k]||!reach(cx,cy)||!flameClear(cx,cy,bu.x,bu.y))continue;const c=pd(cx,cy);if(c<sd){sd=c;sp=[cx,cy]}}return sp};
+    let bu=null,sp=null;if(st.bush&&!st.bush.b&&!st.bush.gone&&!(st.bush.botOff>E.t)&&st.bushSp){bu=st.bush;sp=st.bushSp}
+    else for(const C of(G.bush||[]).filter(C=>!C.b&&!C.gone&&C.tiles.some(k=>st.seen[k])&&!(C.botOff>E.t)&&D(C.x,C.y,P.x,P.y)<18).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))){const q=spotFor(C);if(q){bu=C;sp=q;break}}
+    if(bu){if(st.bush!==bu){st.bush=bu;st.bushSp=sp;st.bushT=E.t;log('thorn bushes across the way: burning them')}if(E.t-st.bushT>30){bu.botOff=E.t+60;st.bush=null;log('can\'t get at the thorn bushes: leaving them')}
+      if(P.weapon==='sword'&&!(P.swordT>0))E.ev('swapWeapon()');st.mode='bog-bush';const bd=D(bu.x,bu.y,P.x,P.y)-bu.r;if(bd<fr*.75&&flameClear(P.x,P.y,bu.x,bu.y)){aimAt(bu.x,bu.y);if(P.fuel>1)E.setBurn(true);/* too close and the stream starts inside it: a step back */if(bd<1.1){const ax=P.x-bu.x,ay=P.y-bu.y,l=Math.hypot(ax,ay)||1;if(walkable(P.x+ax/l*.6,P.y+ay/l*.6,P.x,P.y)&&!(MF&&MF(Math.floor(P.x+ax/l*.6)+Math.floor(P.y+ay/l*.6+.2)*W)))return go([ax/l*.6,ay/l*.6])}return go([0,0])}
+      return go(goTo(sp[0],sp[1],.3))}}
   const H=G.isle,hx=H.x,hy=H.yb+1.2;
   if(sawT(hx,H.yb)||sawT(hx,hy)){if(!st.hutLog){st.hutLog=1;log('saw Worb\'s hut')}if(reach(hx,hy)){st.mode=(P.sink||0)>.05?'bog-wade':'bog-hut';return go(goTo(hx,hy,.8))}}
   /* all of the boards seen and no hut: look on across the mud */
