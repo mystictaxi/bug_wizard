@@ -62,7 +62,7 @@ function bogPlants(G,rn){const[rx,ry,rw,rh]=G.rect,RD=GPI('reed'),mi=2+FLOORK.in
   /* how far each tile is from open water (up to 4), for the grass that rings every pool */
   const dw=new Uint8Array(N).fill(9);for(let k=0;k<N;k++)if(G.wet[k])dw[k]=0;for(let it=0;it<4;it++)for(let k=W;k<N-W;k++)if(dw[k]>it+1&&(dw[k-1]===it||dw[k+1]===it||dw[k-W]===it||dw[k+W]===it))dw[k]=it+1;
   const HV=[...GPI('dock'),...GPI('sprig'),...GPI('butterbur')],pk=L=>1+L[Math.floor(rn()*L.length)],H=G.isle;
-  for(let k=0;k<N;k++)if(dw[k]<=2&&flOv[k]===mi&&!(bogMudLay.flat&&bogMudLay.flat[k]))flOv[k]=0;/* the pools' banks are sedge, not the forest's mud rim */
+  for(let k=0;k<N;k++)if(dw[k]<=2&&flOv[k]===mi&&!(bogMudLay.flat&&bogMudLay.flat[k]))flOv[k]=-1;/* the pools' banks are sedge, not the forest's mud rim */
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]||G.path[k]||G.wet[k]||flOv[k]===mi)continue;const d=dw[k],t=gVN(x*.25,y*.25,311);
     if(d<=2&&rn()<.95||d===3&&rn()<.8||d===4&&rn()<.5){G.grass[k]=d<=3&&rn()<.85?2:1;if(d<=3)(G.thick||(G.thick=new Uint8Array(N)))[k]=1}/* the pools ringed thick with sedge, thinning away from the water */
     else if(t>.4&&rn()<.55)G.grass[k]=t>.6&&rn()<.4?2:1;/* tufts over the open peat */
@@ -102,13 +102,20 @@ function bogGroundMask(i0,i1,j0,j1){if(!NESA||!FMK||bogGroundMask.f===draw.fn)re
 
 // ---- rain, off and on: a shower comes over every so often and passes; streaks fall round you (whole art pixels, lit by your torch, dim
 // out of it), each drop a ring where it lands in a pool (the wading rings, small) or a splash of two pixels on the peat
-function bogRain(dt){const G=gard;if(!G||!G.crag||state!=='play')return;const R=G.rain||(G.rain={k:0,on:0,sw:t+15+Math.random()*20,d:[],s:[]});
-  if(t>R.sw){R.on^=1;R.sw=t+(R.on?30+Math.random()*35:35+Math.random()*45)}R.k+=((R.on?1:0)-R.k)*Math.min(1,dt*.35);
-  const n=Math.round(320*R.k);while(R.d.length<n)R.d.push({x:P.x+(Math.random()-.5)*20,y:P.y+(Math.random()-.5)*20,z:Math.random()*4});if(R.d.length>n)R.d.length=n;
+function bogRain(dt){const G=gard;if(!G||!G.crag||state!=='play'){if(bogRain.lit){bogRain.lit=0;setUnlit(0)}return}const R=G.rain||(G.rain={k:1,on:1,sw:t+50+Math.random()*20,d:[],s:[],first:1});/* raining hard when you arrive, then it eases off into showers */
+  if(t>R.sw){R.on^=1;R.first=0;R.sw=t+(R.on?30+Math.random()*35:35+Math.random()*45)}R.k+=((R.on?(R.first?1.4:.8):0)-R.k)*Math.min(1,dt*.35);
+  const n=Math.round(300*R.k);while(R.d.length<n)R.d.push({x:P.x+(Math.random()-.5)*20,y:P.y+(Math.random()-.5)*20,z:Math.random()*4});if(R.d.length>n)R.d.length=n;
   for(const D of R.d){D.z-=dt*16;D.x+=dt*2.4;if(D.z<=0){const k=Math.floor(D.x)+Math.floor(D.y)*W;if(k>=0&&k<N){if(G.wet[k])(G.wr||(G.wr=[])).push({x:D.x,y:D.y,b:t,s:1});else if(!solid[k])R.s.push({x:D.x,y:D.y,b:t})}
       D.x=P.x+(Math.random()-.5)*20-1.5;D.y=P.y+(Math.random()-.5)*20;D.z=3+Math.random()*1.5}}
-  for(let q=R.s.length-1;q>=0;q--)if(t-R.s[q].b>.14)R.s.splice(q,1)}
+  for(let q=R.s.length-1;q>=0;q--)if(t-R.s[q].b>.14)R.s.splice(q,1)
+  /* lightning now and then while it pours: two quick flashes that light the whole bog, the thunder rolling in a second or few after */
+  if(R.ln==null)R.ln=t+6+Math.random()*8;if(t>R.ln){if(R.k>.6){R.f0=t;const d=1+Math.random()*2.5;R.th=t+d;R.thv=1.3-d*.3}R.ln=t+18+Math.random()*30}
+  const a=t-(R.f0??-9),on=a>=0&&a<.08||a>=.16&&a<.3;if(on!==!!R.lit){R.lit=on;bogRain.lit=on;setUnlit(on)}if(R.th&&t>R.th){R.th=0;sfx.v=R.thv;sfx('thunder');sfx.v=1}}
 function bogRainDraw(j,u){const R=gard.rain;if(!R||R.k<.01)return;const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr,px=(x,y,z)=>[ox+Math.round((X(x)-ox)/u)*u,oy+Math.round((Y(y)-z*TS-oy)/u)*u];
   for(const D of R.d){if(Math.floor(D.y)!==j)continue;const k=Math.max(0,Math.min(N-1,Math.floor(D.x)+j*W)),l=nesLit(D.x,D.y,k,1);if(l<.05&&(Math.floor(D.x*7+D.y*13)&3))continue;/* out of the light only the odd streak shows, faint */
     ctx.fillStyle=l>.3?'#8c9cc4':l>.08?'#56628c':'#2a3050';const[x,y]=px(D.x,D.y,D.z);for(let q=0;q<5;q++)ctx.fillRect(x-Math.floor(q/2)*u,y-q*u,u,u)}
   for(const S of R.s){if(Math.floor(S.y)!==j)continue;const k=Math.max(0,Math.min(N-1,Math.floor(S.x)+j*W)),l=nesLit(S.x,S.y,k,1);if(l<.1)continue;ctx.fillStyle=l>.35?'#7888b0':'#46527a';const[x,y]=px(S.x,S.y,0);ctx.fillRect(x-u,y-u,u,u);ctx.fillRect(x+u,y-u,u,u)}}
+
+// the rain's hiss: a soft band of noise that swells and fades with the shower (gard.rain.k), silent off the bog
+function bogRainSnd(){if(!AC||!noiseBuf)return;let S=bogRainSnd.s;if(!S){const src=AC.createBufferSource(),f=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.5;f2.type='lowpass';f2.frequency.value=5200;g.gain.value=0;src.connect(f);f.connect(f2);f2.connect(g);g.connect(master);src.start();S=bogRainSnd.s={g}}
+  const R=gard&&gard.crag&&state==='play'&&gard.rain,k=R?Math.min(1.4,R.k):0;S.g.gain.setTargetAtTime(muted?0:.09*k,AC.currentTime,.4)}

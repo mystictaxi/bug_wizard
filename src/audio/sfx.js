@@ -94,6 +94,17 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
     case'scream':tone(rnd(700,900),.5,'sawtooth',.1,rnd(400,500));noise(.4,2500,'bandpass',.12,3,1200);break;
     case'rescue':[659,784,988,1318].forEach((f,i)=>tone(f,.4,'sine',.18,null,i*.09));break;
     case'thud':noise(.16,180,'lowpass',.35,1,60);tone(70,.14,'sine',.25,40);break;
+    case'thunder':{const v=sfx.v??1,t0=AC.currentTime,nz=(f0,f1,ty,Q,at,dur,vol,d=0)=>{const src=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.loop=true;fl.type=ty;fl.frequency.setValueAtTime(f0,t0+d);fl.frequency.exponentialRampToValueAtTime(f1,t0+d+dur);fl.Q.value=Q;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(vol*v,t0+d+at);g.gain.exponentialRampToValueAtTime(.001,t0+d+dur);src.connect(fl);fl.connect(g);g.connect(master);wetSend(g);src.start(t0+d,Math.random()*.4);src.stop(t0+d+dur+.05)};
+      /* thunder over the bog: a crack (only when it is close), then a long low roll that swells and grumbles away; v is how near */
+      if(v>.6)nz(rnd(900,1200),rnd(200,300),'bandpass',1.2,.005,.35,.35*v);
+      nz(rnd(140,180),rnd(45,60),'lowpass',1.5,.25,rnd(3,4.5),.7,.05);nz(rnd(90,110),rnd(40,50),'lowpass',2,.6,rnd(2.5,3.5),.5,rnd(.4,.9));break}
+    case'stepmud':{const v=sfx.v??1,t0=AC.currentTime,nz=(f0,f1,ty,Q,at,dur,vol,d=0)=>{const src=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;fl.type=ty;fl.frequency.setValueAtTime(f0,t0+d);fl.frequency.exponentialRampToValueAtTime(f1,t0+d+dur);fl.Q.value=Q;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(vol*v,t0+d+at);g.gain.exponentialRampToValueAtTime(.001,t0+d+dur);src.connect(fl);fl.connect(g);g.connect(master);wetSend(g);src.start(t0+d,Math.random()*.4);src.stop(t0+d+dur+.05)};
+      /* a step in the bog's mud: the boot pressed into thick ooze (a dull low squash, no splash), then the suck as it pulls free, the
+         mud's grip letting go in a short rising squelch; the two feet differ a little so a walk doesn't drum */
+      const ft=sfx.wt=-(sfx.wt||1),k=ft>0?1:.88;
+      nz(rnd(260,320)*k,rnd(110,140),'lowpass',3,.015,.16,.09);/* the squash */
+      nz(rnd(320,380)*k,rnd(900,1100)*k,'bandpass',7,.02,.11,.06,.13);/* the suck as it comes free */
+      nz(rnd(600,800),rnd(300,400),'bandpass',3,.005,.05,.025,.2);/* the last of it, a wet smack */break}
     case'stepwater':{const v=sfx.v??1,t0=AC.currentTime,nz=(f0,f1,ty,Q,at,dur,vol,d=0)=>{const src=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;fl.type=ty;fl.frequency.setValueAtTime(f0,t0+d);fl.frequency.exponentialRampToValueAtTime(f1,t0+d+dur);fl.Q.value=Q;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(vol*v,t0+d+at);g.gain.exponentialRampToValueAtTime(.001,t0+d+dur);src.connect(fl);fl.connect(g);g.connect(master);wetSend(g);src.start(t0+d,Math.random()*.4);src.stop(t0+d+dur+.05)};
       /* a step in the shallows. No bubbles (owner, Dec 11: "they don't really sound like sound effects"): water, not tones. The boot goes in
          with a low wet slap, the water it shoves aside washes off (a darker swish falling in pitch), and a thin trickle runs off as the foot
