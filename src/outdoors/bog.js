@@ -118,4 +118,4 @@ function bogRainDraw(j,u){const R=gard.rain;if(!R||R.k<.01)return;const ox=Math.
 
 // the rain's hiss: a soft band of noise that swells and fades with the shower (gard.rain.k), silent off the bog
 function bogRainSnd(){if(!AC||!noiseBuf)return;let S=bogRainSnd.s;if(!S){const src=AC.createBufferSource(),f=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.5;f2.type='lowpass';f2.frequency.value=5200;g.gain.value=0;src.connect(f);f.connect(f2);f2.connect(g);g.connect(master);src.start();S=bogRainSnd.s={g}}
-  const R=gard&&gard.crag&&state==='play'&&gard.rain,k=R?Math.min(1.4,R.k):0;S.g.gain.setTargetAtTime(muted?0:.09*k,AC.currentTime,.4)}
+  const R=gard&&gard.crag&&state==='play'&&gard.rain,k=R?Math.min(1.4,R.k):0;S.g.gain.setTargetAtTime(muted?0:.03*k,AC.currentTime,.4)}
