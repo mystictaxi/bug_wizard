@@ -75,7 +75,7 @@ function swingPose(p){const A=P.swA,Wr=a=>((a+Math.PI)%6.283+6.283)%6.283-Math.P
 /* wide cut: the arc's half-width grows each level until at 5 it hits all round him */const swArc=()=>MOD('wide')>=MOD_MAX?3.3:1.15+(Math.PI-1.15)*MOD('wide')/MOD_MAX,
   /* back cut: every swing also cuts behind him, a little shorter and lighter, longer and harder each level */bcutR=SR=>SR*(.7+.06*MOD('bcut')),bcutD=D=>Math.round(D*(.4+.12*MOD('bcut')));
 function swordTick(){const q=P.swPend;if(!q)return;if(!(P.swordT>0)||1-P.swordT/(P.swDur||SW_DUR)>=SW_LAND){P.swPend=null;sfx('slash');swordBlow(q.A,q.SR,q.arc,q.D);const bk=MOD('bcut')&&q.arc<Math.PI;
-  if(bk)swordBlow(q.A+Math.PI,bcutR(q.SR),Math.min(1.15,Math.PI-q.arc),bcutD(q.D));if(MOD('wide')||MOD('blade')||bk)P.cutFx={A:q.A,hw:q.arc,R:q.SR,main:!!(MOD('wide')||MOD('blade')),bk:bk?{hw:Math.min(1.15,Math.PI-q.arc),R:bcutR(q.SR)}:null,t:.2,T:.2}/* drawCutFx */}}
+  if(bk)swordBlow(q.A+Math.PI,bcutR(q.SR),Math.min(1.15,Math.PI-q.arc),bcutD(q.D));if(MOD('wide')||MOD('blade')||bk)P.cutFx={A:q.A,hw:q.arc,R:q.SR,w:MOD('wide'),l:MOD('blade'),bk:bk?{hw:Math.min(1.15,Math.PI-q.arc),R:bcutR(q.SR)}:null,t:.2,T:.2}/* drawCutFx */}}
 function swordHit(A,SR,arc,D){P.swordT=.24;P.swDur=.24;P.swMode=.75;P.swA=A;P.aim=A;P.swId++;sfx('slash');swordBlow(A,SR,arc,D)}
 function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;killMite(m)}

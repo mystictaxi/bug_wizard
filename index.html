@@ -3509,7 +3509,7 @@ function swingPose(p){const A=P.swA,Wr=a=>((a+Math.PI)%6.283+6.283)%6.283-Math.P
 /* wide cut: the arc's half-width grows each level until at 5 it hits all round him */const swArc=()=>MOD('wide')>=MOD_MAX?3.3:1.15+(Math.PI-1.15)*MOD('wide')/MOD_MAX,
   /* back cut: every swing also cuts behind him, a little shorter and lighter, longer and harder each level */bcutR=SR=>SR*(.7+.06*MOD('bcut')),bcutD=D=>Math.round(D*(.4+.12*MOD('bcut')));
 function swordTick(){const q=P.swPend;if(!q)return;if(!(P.swordT>0)||1-P.swordT/(P.swDur||SW_DUR)>=SW_LAND){P.swPend=null;sfx('slash');swordBlow(q.A,q.SR,q.arc,q.D);const bk=MOD('bcut')&&q.arc<Math.PI;
-  if(bk)swordBlow(q.A+Math.PI,bcutR(q.SR),Math.min(1.15,Math.PI-q.arc),bcutD(q.D));if(MOD('wide')||MOD('blade')||bk)P.cutFx={A:q.A,hw:q.arc,R:q.SR,main:!!(MOD('wide')||MOD('blade')),bk:bk?{hw:Math.min(1.15,Math.PI-q.arc),R:bcutR(q.SR)}:null,t:.2,T:.2}/* drawCutFx */}}
+  if(bk)swordBlow(q.A+Math.PI,bcutR(q.SR),Math.min(1.15,Math.PI-q.arc),bcutD(q.D));if(MOD('wide')||MOD('blade')||bk)P.cutFx={A:q.A,hw:q.arc,R:q.SR,w:MOD('wide'),l:MOD('blade'),bk:bk?{hw:Math.min(1.15,Math.PI-q.arc),R:bcutR(q.SR)}:null,t:.2,T:.2}/* drawCutFx */}}
 function swordHit(A,SR,arc,D){P.swordT=.24;P.swDur=.24;P.swMode=.75;P.swA=A;P.aim=A;P.swId++;sfx('slash');swordBlow(A,SR,arc,D)}
 function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;killMite(m)}
@@ -3595,13 +3595,22 @@ function litSprite(ox,oy,wc,hc,fn,ldx,ldy,rimA,dark,lv){if(!draw.sa){draw.sa=doc
   b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);const rim=rimA>.02&&(ldx||ldy);if(rim){b.drawImage(pa,0,0);b.globalCompositeOperation='destination-out';b.drawImage(pa,-ldx,-ldy);b.globalCompositeOperation='source-in';b.fillStyle=`rgba(255,${180+Math.random()*30|0},100,${rimA.toFixed(2)})`;b.fillRect(0,0,w,h)}
   a.globalCompositeOperation='source-atop';if(lv&&lv[2]>.02){/* lit from one side (the player's torch): the near side lighter, the far side darker, in hard bands */const k=lv[2],cx=w/2,cy=h*.7,L=w*.14;bandShade(a,w,h,cx+lv[0]*L,cy+lv[1]*L*.5,cx-lv[0]*L,cy-lv[1]*L*.5,Math.max(0,dark-.3*k),Math.min(.95,dark+.1*k))}else{a.fillStyle=`rgba(3,4,10,${dark.toFixed(2)})`;a.fillRect(0,0,w,h)}a.globalCompositeOperation='source-over';
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(pa,ox,oy,wc,hc);if(rim)ctx.drawImage(pb,ox,oy,wc,hc);ctx.restore()}
-/* the sword upgrades' cut (wide cut, back cut, long blade): a thick crescent of hard pixels over the ground the blow covers, at its real reach,
-   flashed bright as it lands and stepping down to dark (P.cutFx, set by swordTick), so you see the wider arc, the cut behind and the longer reach */
+/* the sword upgrades' cut, each in its orb's colour and its own shape, flashed as the blow lands and stepping down to dark (P.cutFx, set by
+   swordTick): wide cut an orange fan over the whole arc it covers (a full ring at 5), back cut a red slash cross behind him, long blade a
+   green rim at its longer reach */
+const CUT_PAL={wide:['#ffe0b0','#ff8a10','#a04800'],bcut:['#ffc0b0','#ff2a2a','#901818'],blade:['#d0ffd8','#2cff6a','#14803c']};
 function drawCutFx(){const F=P.cutFx;if(!F||!(F.t>0))return;const u=Math.max(1,Math.round(TS/16)),e=1-F.t/F.T,st=e<.34?0:e<.67?1:2,px=X(P.x),py=Y(P.y)-u*2,
-    C=[['#ffffff','#fcfcfc','#bcbcbc'],['#bcbcbc','#bcbcbc','#787878'],['#787878','#484850','#484850']][st],rows=st===2?2:3;
-  const arc=(a,hw,R)=>{const Rp=R*TS,n=Math.max(6,Math.ceil(hw*2*Rp/u));for(let q=0;q<=n;q++){const ag=a-hw+2*hw*q/n,ed=Math.abs(q/n-.5)*2;if(ed>.85&&q%2)continue;
-      for(let r=0;r<rows;r++){const rr=Rp-r*u*1.2;if(Math.sin(ag)<0&&Math.abs(Math.cos(ag)*rr)<u*9)continue/* behind his body */;const x=Math.round((px+Math.cos(ag)*rr)/u)*u,y=Math.round((py+Math.sin(ag)*rr*.62)/u)*u;ctx.fillStyle=C[Math.min(2,r+(ed>.7?1:0))];ctx.fillRect(x,y,u,u)}}};
-  ctx.save();if(F.main)arc(F.A,F.hw,F.R);if(F.bk)arc(F.A+Math.PI,F.bk.hw,F.bk.R);ctx.restore()}
+    dot=(x,y,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x/u)*u,Math.round(y/u)*u,u,u)},hid=(ag,rr)=>Math.sin(ag)<0&&Math.abs(Math.cos(ag)*rr)<u*9/* behind his body */,
+    col=(k,r)=>CUT_PAL[k][Math.min(2,st+r)];
+  ctx.save();
+  if(F.w){/* the fan: rings from the reach in toward him, solid at the rim and thinning to a checker inside */const Rp=F.R*TS,rings=Math.max(3,Math.round(Rp*.5/u));
+    for(let r=0;r<rings;r++){const rr=Rp-r*u,n=Math.max(6,Math.ceil(F.hw*2*rr/u));for(let q=0;q<=n;q++){const ag=F.A-F.hw+2*F.hw*q/n;if(hid(ag,rr))continue;if(r>1&&((q+r)&1))continue;if(r>rings*.6&&(q+r)%4)continue;
+      dot(px+Math.cos(ag)*rr,py+Math.sin(ag)*rr*.62,col('wide',r>1?1:0))}}}
+  if(F.l){/* the long blade's rim */const Rp=F.R*TS,hw=F.hw,n=Math.max(6,Math.ceil(hw*2*Rp/u));for(let q=0;q<=n;q++){const ag=F.A-hw+2*hw*q/n,ed=Math.abs(q/n-.5)*2;for(let r=0;r<2;r++){const rr=Rp+u-r*u;if(hid(ag,rr)||ed>.85&&q%2)continue;dot(px+Math.cos(ag)*rr,py+Math.sin(ag)*rr*.62,col('blade',r+(ed>.7?1:0)))}}}
+  if(F.bk){/* the cut behind: two crossed slashes, as long as its reach, centred behind him */const B=F.A+Math.PI,Rp=F.bk.R*TS,cx=px+Math.cos(B)*Rp*.75,cy=py+Math.sin(B)*Rp*(Math.sin(B)<0?1.15:.62)*.62-(Math.sin(B)<0?u*6:0)/* above his head when it's behind him up the screen */,L=Rp*.55;
+    for(const s of[1,-1]){const a=B+s*.9,dx=Math.cos(a),dy=Math.sin(a)*.62,n=Math.ceil(L*2/u);for(let q=0;q<=n;q++){const f=q/n*2-1,tp=1-Math.abs(f);for(let w=-1;w<=1;w++){if(w&&tp<.4)continue;
+      const x=cx+dx*f*L-dy*w*u,y=cy+dy*f*L+dx*w*u*.62;dot(x,y,col('bcut',w?1:0))}}}}
+  ctx.restore()}
 function drawSwordFx(){drawCutFx();if(!(P.swordT>0))return;if(SWD()){/* the held sword's swoosh: hard pixels on the art grid in a pale arc just past the blade's tip, round his hand height and foreshortened like the blade, the newest brightest; it sweeps the way the blade does */
     const p=1-P.swordT/(P.swDur||SW_DUR),Q=swingPose(p),u=Math.max(1,Math.round(TS/16)),LB=3*MOD('blade')/* long blade: drawn 3 px longer a level */;
     if(!(Q.cut>0))return;const px=X(P.x),py=Y(P.y)-u*(3+9*Q.raise),n=Math.max(2,Math.ceil(Math.abs(Q.d*Q.cut)*20));
