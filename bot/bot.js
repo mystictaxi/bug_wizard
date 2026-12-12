@@ -74,9 +74,17 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
   /* the bog: dragonflies (small, quick, they dive along a line from where they hang still) and salamanders (a bite ahead along a short lane, a tail
      whip all round its back half; open while it recovers) */
   const BF=E.ev('typeof bogFoes!=="undefined"?bogFoes():[]'),BL=BF.length?E.ev('bogFoeLive'):null;for(const e of BF){if(!BL(e))continue;
+    if(e.kind==='hatch'){o.push({x:e.x,y:e.y,w:1,reach:.7,ref:e,bomb:0,kind:'hatchling'});continue}
+    if(e.kind==='turt'){/* the snapper: only its head can be hurt; its neck shoots out along a line, so it is fought from beside that line,
+       pressed while the neck is out after a snap */const[hx,hy]=E.ev('turtHead')(e),open=e.st==='out'||e.st==='rec',q={x:hx,y:hy,w:8,big:1,reach:open?1.4:2.2,open,ref:e,bomb:1,kind:'snapping turtle',body:E.ev('TT.SR')};
+      if(e.st==='swind'||e.st==='snap')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:E.ev('TT.REACH')+2.6,wid:1.8,hold:.5,back:.6};else if(e.st==='burst'){const[bx,by]=tw(P.x-e.x,P.y-e.y);q.lane={dx:bx,dy:by,len:3,wid:5,hold:.4,back:1}}o.push(q);continue}
     if(e.kind==='dfly'){const q={x:e.x,y:e.y-e.z/16,w:1,reach:.8,ref:e,bomb:0,kind:'dragonfly'};if(e.st==='aim'||e.st==='dive'){const[dx,dy]=e.st==='dive'?[e.ux,e.uy]:tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:5,wid:.9,hold:.3}}o.push(q);continue}
     const open=e.st==='rec'||e.st==='rise'||e.st==='flee',q={x:e.x,y:e.y,w:4,big:1,reach:open?1.6:2.6,open,ref:e,bomb:1,kind:'salamander'};
     if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:2.6,wid:1.6,hold:.45,back:.6};else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:3,wid:5.5,hold:.4,back:.8};o.push(q)}
+  /* the snapper when it can't be hurt: drawn in (keep off; climbing it is the player's choice, not the bot's), rocking or going down (get
+     clear of it), or a heave under the mud coming for you (keep moving away from it) */
+  for(const e of E.ev('typeof turts!=="undefined"?turts:[]')){if(e.studio||e.pin||!e.awake||e.st==='dead'||e.st==='die'||E.ev('turtLive')(e))continue;const[tx,ty]=tw(P.x-e.x,P.y-e.y),q={x:e.x,y:e.y,w:5,big:1,reach:2.6,ref:e,bomb:0,kind:'snapping turtle',body:E.ev('TT.SR')};
+    if(e.st==='under'||e.st==='rock'||e.st==='sink')q.lane={dx:tx,dy:ty,len:3.2,wid:4.5,hold:.6,back:1.2};o.push(q)}
   const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q,kind:'strider'});
   /* the bog's dragonflies: weak, quick; hang still facing you (aim), then dive straight in */
   for(const e of E.ev('typeof dflies!=="undefined"?dflies:[]')){if(!E.ev('dflyLive')(e)||e.studio)continue;const q={x:e.x,y:e.y,w:.8,reach:.7,ref:e,bomb:1,kind:'dragonfly',open:e.st==='back'};
