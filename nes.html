@@ -9445,19 +9445,6 @@ function skullGrid(v,lift,sw,gz=[0,0],bl=0){const{W:Wd,H:Hd,cx,G}=SKH,R=Math.rou
   if(mp[0]&&mp[1]){const lp=[mp[0][0]*.4+mp[1][0]*.6,mp[0][1]*.4+mp[1][1]*.6];(SKH.mo||(SKH.mo=new Map())).set(v+'|'+lift,lp);
     /* the back of its throat: from the front, the middle of the open mouth's black; turned, back from the lips toward the middle of the head */
     (SKH.th||(SKH.th=new Map())).set(v+'|'+lift,thS[2]>4?[thS[0]/thS[2],thS[1]/thS[2]+3]:[lp[0]+(ox+FW/2-lp[0])*.5,lp[1]+1.5])}
-  /* its normals, from the depth of every pixel: the depth smoothed (holes filled, then blurred so the rows of the model don't show as bands),
-     and its slope across and down gives which way each pixel faces (the lights use them) */
-  {const n=Wd*Hd,Z=new Float32Array(n),M=new Uint8Array(n),NX=new Float32Array(n),NY=new Float32Array(n),NZ=new Float32Array(n).fill(1);
-    for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const i=y*Wd+x;if(g[y][x]==='.')continue;M[i]=zb[y][x]>-1e8?1:2;if(M[i]===1)Z[i]=zb[y][x]}
-    for(let pass=0;pass<6;pass++){let any=0;for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const i=y*Wd+x;if(M[i]!==2)continue;let a=0,c=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X2=x+dx,Y2=y+dy;if(X2<0||Y2<0||X2>=Wd||Y2>=Hd)continue;const j=Y2*Wd+X2;if(M[j]===1){a+=Z[j];c++}}if(c){Z[i]=a/c;M[i]=3;any=1}}for(let i=0;i<n;i++)if(M[i]===3)M[i]=1;if(!any)break}
-    const blur=(rx,ry)=>{const T=new Float32Array(n);for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const i=y*Wd+x;if(M[i]!==1)continue;let a=0,c=0;for(let q=-2;q<=2;q++){const X2=x+q*rx,Y2=y+q*ry;if(X2<0||Y2<0||X2>=Wd||Y2>=Hd)continue;const j=Y2*Wd+X2;if(M[j]===1){a+=Z[j];c++}}T[i]=a/c}Z.set(T)};
-    blur(1,0);blur(0,1);blur(1,0);blur(0,1);
-    const ok=(x,y)=>x>=0&&y>=0&&x<Wd&&y<Hd&&M[y*Wd+x]===1;
-    for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const i=y*Wd+x;if(M[i]!==1)continue;const z0=Z[i];
-      const sl=(dx,dy)=>{const A=ok(x+dx,y+dy),B=ok(x-dx,y-dy);return A&&B?(Z[i+dx+dy*Wd]-Z[i-dx-dy*Wd])/2:A?Z[i+dx+dy*Wd]-z0:B?z0-Z[i-dx-dy*Wd]:0};
-      let gx=sl(1,0),gy=sl(0,1);/* at the outline the surface turns away: lean the normal out */if(!ok(x+1,y))gx-=1.5;if(!ok(x-1,y))gx+=1.5;if(!ok(x,y-1))gy+=1.2;
-      const l=Math.hypot(gx,gy,1);NX[i]=-gx/l;NY[i]=gy/l;NZ[i]=1/l}
-    for(let i=0;i<n;i++)if(M[i]!==1)Z[i]=-1e9;SKH.nrm={W:Wd,H:Hd,NX,NY,NZ,ZZ:Z}}
   return g.map(rw=>rw.join(''))}
 /* which of the 8 facings: 0 S, 1 SE, 2 E, 3 NE, 4 N, and -1..-3 the mirrored SW, W, NW */
 function skullDir(yaw){let k=Math.round(skWrap(yaw)/(Math.PI/4));if(k===-4)k=4;return k}
@@ -9465,12 +9452,8 @@ function skullDir(yaw){let k=Math.round(skWrap(yaw)/(Math.PI/4));if(k===-4)k=4;r
 /* light across its face, pixel by pixel: lt is the lights round it ([x, y relative to its base in tiles, reach, strength]); each pixel sums
    what reaches it (taken at its height off the water) and steps down the ramp with a dither between steps, so the side towards a flame is
    lit and the far side falls off into the dark, rather than the whole head flipping between lit and black */
-let SKH_NRM=1/* light the head by its normals */;const SK_LT=[.4,.2,.08,.02],SK_BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function skullShade(lt,x,y,NM,mir){const dx=(x-SKH.cx)/16,h=(SKH.G+2-6-y)/16;let I=0,nx=0,ny=0,nz=1,pz=0;
-  if(NM&&SKH_NRM){const xs=mir?NM.W-1-x:x,i=y*NM.W+xs;nx=mir?-NM.NX[i]:NM.NX[i];ny=NM.NY[i];nz=NM.NZ[i];pz=NM.ZZ[i]>-1e8?NM.ZZ[i]/16:0}
-  for(const[lx,ly,R,q]of lt){const d=Math.hypot(lx-dx,ly,(1-h)*.6);if(d>=R)continue;let k=1;
-    if(NM&&SKH_NRM){/* normal mapped: the side of each bump, socket and fold turned to the light takes it full, the side turned away falls into shadow */const vx=lx-dx,vy=1-h,vz=ly-pz,vl=Math.hypot(vx,vy,vz)||1,nd=(nx*vx+ny*vy+nz*vz)/vl;k=nd>0?.18+1.7*nd:.06}
-    I+=q*(1-d/R)*k}
+const SK_LT=[.4,.2,.08,.02],SK_BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function skullShade(lt,x,y){const dx=(x-SKH.cx)/16,h=(SKH.G+2-6-y)/16;let I=0;for(const[lx,ly,R,q]of lt){const d=Math.hypot(lx-dx,ly,(1-h)*.6);if(d<R)I+=q*(1-d/R)}
   if(UNLIT)return 0;const T=SK_LT;let i=0;while(i<4&&I<T[i])i++;if(i===0)return 0;if(i===4)return -9;
   const f=(I-T[i])/(T[i-1]-T[i])/* 0 at the step below, 1 at the step above */,b=(SK_BY[(x&3)+(y&3)*4]+.5)/16;return(f>b?-(i-1):-i)||0}
 /* green algae slime oozing out of its mouth (owner, Dec 11): it pools along the top of the lower teeth and runs in strings down over the teeth
@@ -9483,11 +9466,11 @@ function skullOoze(G,sw){const Hd=G.length,Wd=G[0].length,g=G.map(r=>[...r]),hs=
     for(let y=y0+1;y<=Math.min(yb,y0+run);y++)if(g[y][x]!=='.')g[y][x]=(y+x)%4===0?'A':'a';if(run<yb-y0&&y0+run+1<Hd)g[y0+run+1][x]=g[y0+run+1][x]==='.'?'a':g[y0+run+1][x]/* a bead at its end */}
   return g.map(r=>r.join(''))}
 function skullArt(k,lift,sw,base,rx,ry,warm,gz=[0,0],lt=null,bl=0){const key=k+'|'+lift+'|'+sw+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+gz+'|'+(lt?lt.join(';'):'')+'|'+bl;let cv=SKH.c.get(key);if(cv)return cv;if(SKH.c.size>600)SKH.c.clear();
-  let G=skullGrid(Math.abs(k),lift,sw,k<0?[-gz[0],gz[1]]:gz,k<0?((bl&1)<<1|(bl>>1&1)|(bl&4)):bl/* mirrored, its eyes swap sides */);const NM=SKH.nrm,mir=k<0;if(k<0)G=G.map(r=>[...r].reverse().join(''));G=skullOoze(G,sw);const Hd=G.length,Wd=G[0].length,at=(x,y)=>x<0||y<0||x>=Wd||y>=Hd?'.':G[y][x];
+  let G=skullGrid(Math.abs(k),lift,sw,k<0?[-gz[0],gz[1]]:gz,k<0?((bl&1)<<1|(bl>>1&1)|(bl&4)):bl/* mirrored, its eyes swap sides */);if(k<0)G=G.map(r=>[...r].reverse().join(''));G=skullOoze(G,sw);const Hd=G.length,Wd=G[0].length,at=(x,y)=>x<0||y<0||x>=Wd||y>=Hd?'.':G[y][x];
   cv=document.createElement('canvas');cv.width=Wd;cv.height=Hd;const g=cv.getContext('2d');
   for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const ch=G[y][x];if(ch==='.')continue;let c;
     if(ch==='K'){c='#000000';if(base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'}
-    else{const[m,st]=SKH.key[ch];const bp=lt?skullShade(lt,x,y,NM,mir):base,s=st+bp;c=s<0||bp<=-9?'#000000':SKH.ramp[m][Math.min(3,s)]}
+    else{const[m,st]=SKH.key[ch];const bp=lt?skullShade(lt,x,y):base,s=st+bp;c=s<0||bp<=-9?'#000000':SKH.ramp[m][Math.min(3,s)]}
     g.fillStyle=c;g.fillRect(x,y,1,1)}
   SKH.c.set(key,cv);return cv}
 function drawSkullHead(e){/* no flame-hit tint on it: its hurt shows on the life bar */if(e.st==='under')return;if(NESA&&!drawSkullHead.k){drawSkullHead.k=1;try{nesKeep(()=>drawSkullHead(e))}finally{drawSkullHead.k=0}return}
