@@ -9817,11 +9817,24 @@ function skullTongueDraw(e){if(!(e.tl>0)||(e.st!=='lash'&&e.st!=='reel'&&e.st!==
   const TR=['#000000','#0a0608','#140a0e','#2a1018','#4a1e2a','#7a2c36','#a84a54','#c88a90','#f0c8c8'],TRi={};TR.forEach((c,i)=>TRi[c]=i);const sees=sightClr(P.x,P.y,e.x,e.y),wl=typeof worbLight==='function'?worbLight(e.x,e.y,e):null,wb=wl&&wl.base>-9?wl.base:-9;
   const lvAt=f=>{if(UNLIT)return 0;const x=mx+(tx-mx)*Math.max(0,f),y=my+(ty-my)*Math.max(0,f),I=sees?Math.max(0,1-Math.hypot(LX-x,LY-y)/9.5)*.5:0;return Math.max(wb,I>.22?0:I>.09?-1:I>.025?-2:-9)},LV=[];for(let q=0;q<=8;q++)LV.push(lvAt(q/8));
   const lc=(c,f)=>{const b=LV[Math.max(0,Math.min(8,Math.round(Math.max(0,f)*8)))];if(b<=-9)return'#000000';const i=TRi[c];return i==null?c:TR[Math.max(0,i+b*2)]};
-  ctx.save();const dot0=(x,y,r,c)=>{ctx.fillStyle=c;ctx.fillRect(S(x-r),S(y-r),S(2*r)||u,S(2*r)||u)},sh=(f,c,d)=>f<(n0?.12:0)?d:c/* in the throat: dark (from the front only) */;let cf=0;const dot=(x,y,r,c)=>dot0(x,y,r,lc(c,cf));
-  for(const[x,y,r]of pts)dot0(x,y,r+u,'#000000');for(const[x,y,r,,f]of pts){cf=f;dot(x,y,r,sh(f,'#4a1e2a',f<0?'#0a0608':'#2a1018'))}for(const[x,y,r,,f]of pts)if(f>.06){cf=f;dot(x-u,y-r*.35,Math.max(u,r*.55),sh(f,'#7a2c36','#2a1018'))}
-  /* wet and slimy: a glossy streak down its top, bright glints sliding along it, and strings of slime hanging from its underside */
-  for(const[x,y,r,i,f]of pts)if(f>.12){cf=f;dot(x-u*.5,y-r*.62,u*.5,'#a84a54');if((i+Math.floor(t*12))%7===0)dot(x+r*.2,y-r*.55,u*.6,'#f0c8c8')}
-  for(const[x,y,r,i,f]of pts)if(f>.15&&i%5===2){const L=Math.round((2+((i*37+Math.floor(t*3))%5))*u),hx=S(x+((i*13)%3-1)*u),hy=S(y+r);ctx.fillStyle=lc('#7a2c36',f);ctx.fillRect(hx,hy,u,L);ctx.fillStyle=lc('#c88a90',f);ctx.fillRect(hx,hy+L,u,u)}
+  /* drawn as one smooth body, pixel by pixel: the centreline is a spline through the points, sampled finely; every pixel takes the
+     nearest point of it and is shaded by where it sits across the tongue (lit along the top, a groove down the middle, dark along the
+     underside), with a one-pixel black outline. It tapers from a fat root at the lips to a rounded tip. */
+  ctx.save();const CR=(p0,p1,p2,p3,q)=>.5*((2*p1)+(-p0+p2)*q+(2*p0-5*p1+4*p2-p3)*q*q+(-p0+3*p1-3*p2+p3)*q*q*q),C=[],N=pts.length;
+  for(let i=0;i<N-1;i++){const P0=pts[Math.max(0,i-1)],P1=pts[i],P2=pts[i+1],P3=pts[Math.min(N-1,i+2)],L=Math.hypot(P2[0]-P1[0],P2[1]-P1[1]),m=Math.max(1,Math.ceil(L/(u*.5)));
+    for(let k=0;k<m;k++){const q=k/m;C.push([CR(P0[0],P1[0],P2[0],P3[0],q),CR(P0[1],P1[1],P2[1],P3[1],q),P1[4]+(P2[4]-P1[4])*q])}}
+  {const Z=pts[N-1];C.push([Z[0],Z[1],Z[4]])}
+  const rad=f=>f<0?u*(4.5-(-f/.2)*1.8):u*Math.max(1.4,4.6-2.6*Math.pow(f,1.2)-(f>.93?(f-.93)/.07*1.6:0))/* fat at the lips, tapering, rounded off at the tip */;
+  const G=new Map();for(let i=0;i<C.length;i++){const[cx,cy,f]=C[i],A=C[Math.max(0,i-1)],B=C[Math.min(C.length-1,i+1)];let tx2=B[0]-A[0],ty2=B[1]-A[1];const tl2=Math.hypot(tx2,ty2)||1;tx2/=tl2;ty2/=tl2;
+    let nx=-ty2,ny=tx2;if(ny>0||(ny===0&&nx>0)){nx=-nx;ny=-ny}/* the normal that points up the screen: the lit side */const r=rad(f),R2=r+u,ix0=Math.floor((cx-R2)/u),ix1=Math.ceil((cx+R2)/u),iy0=Math.floor((cy-R2)/u),iy1=Math.ceil((cy+R2)/u);
+    for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const qx=(ix+.5)*u-cx,qy=(iy+.5)*u-cy,d=Math.hypot(qx,qy);if(d>R2)continue;const k=ix+','+iy,o=G.get(k),dr=d/r;if(o&&o.dr<=dr)continue;G.set(k,{ix,iy,dr,o:(qx*nx+qy*ny)/r,f,i})}}
+  for(const g of G.values()){let c;if(g.dr>1)c='#000000';else{const o=g.o,f=g.f;
+      c=o>.62?'#a84a54':o>.18?'#7a2c36':o>-.12?(f>.08&&f<.9?'#2a1018':'#4a1e2a')/* the groove down its middle */:o>-.6?'#4a1e2a':'#2a1018';
+      if(o>.45&&o<.75&&f>.1&&((g.i+Math.floor(t*20))%23===0))c='#f0c8c8'/* a wet glint sliding along it */;
+      if(f<.1){const i2=TRi[c];c=TR[Math.max(1,i2-(f<0?3:1))]}/* back in the mouth: into the dark of the throat */c=lc(c,f)}
+    ctx.fillStyle=c;ctx.fillRect(g.ix*u,g.iy*u,u,u)}
+  /* strings of slime hanging from its underside */
+  for(const[x,y,r,i,f]of pts)if(f>.15&&f<.9&&i%5===2){const L=Math.round((2+((i*37+Math.floor(t*3))%5))*u),hx=S(x+((i*13)%3-1)*u),hy=S(y+rad(f));ctx.fillStyle=lc('#4a1e2a',f);ctx.fillRect(hx,hy,u,L);ctx.fillStyle=lc('#7a2c36',f);ctx.fillRect(hx,hy+L,u,u)}
   /* slime dripping off it into the water */if(CRY&&CRY.dr&&state==='play'&&Math.random()<.25){const f=.2+Math.random()*.8;CRY.dr.push({x:mx+(tx-mx)*f,y:my+(ty-my)*f+.2,b:t})}
   if(held){/* wound round him: two coils across his body, and the tip tucked in */const cx=X(tx),cy=Y(ty)-(P.z||0)*TS;for(const[h,ww]of[[8,9],[15,8]]){const yy=cy-h*u;ctx.fillStyle='#140c0e';ctx.fillRect(S(cx-ww*u-u),S(yy-2*u),S(2*ww*u+2*u),S(5*u));ctx.fillStyle='#46202a';ctx.fillRect(S(cx-ww*u),S(yy-u),S(2*ww*u),S(3*u));ctx.fillStyle='#6a2a30';ctx.fillRect(S(cx-ww*u+u),S(yy-2*u),S(2*ww*u-2*u),u)}}
   ctx.restore()}
