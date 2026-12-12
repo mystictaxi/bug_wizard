@@ -2063,18 +2063,21 @@ function field(tx,ty,noCart){const W=E.W,H=E.H,N=W*H,f=new Float64Array(N).fill(
   /* a step beside a wall costs more, so paths keep to the middle of a passage instead of scraping along its side */
   const wallBy=k=>{if(nw[k]<0){const x=k%W,y=(k/W)|0;let n=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if((a||b)&&E.isSolid(x+a,y+b))n+=Math.abs(a)<2&&Math.abs(b)<2?3:1;nw[k]=Math.min(n,40)}return nw[k]};/* walls beside a tile count 3, walls two off count 1 */
   const G0=window.__CY&&window.__CY.gard&&window.__CY.gard(),TW=G0&&G0.crag&&G0.wet;/* the crags' toxic water: costly, as in bfsTox */
-  const cost=k=>1+(wallBy(k)?Math.min(2.5,.4+wallBy(k)*.12):0)+(TW&&TW[k]?BFS_TOX-1:0)+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0);
+  const MF=mudFn(),BG=isBog(),cost=k=>1+(MF&&MF(k)?BOG_MUD-1:0)+(wallBy(k)?Math.min(2.5,.4+wallBy(k)*.12):0)+(TW&&TW[k]?BFS_TOX-1:0)+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0);
   /* a binary heap of [cost, tile]; costs kept in doubles (fractional costs rounded to floats would queue tiles again and again) */const hp=(d,k)=>{q.push([d,k]);let i=q.length-1;while(i>0){const u=(i-1)>>1;if(q[u][0]<=q[i][0])break;[q[u],q[i]]=[q[i],q[u]];i=u}},
     hpop=()=>{const top=q[0],l=q.pop();if(q.length){q[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<q.length&&q[a][0]<q[m][0])m=a;if(b<q.length&&q[b][0]<q[m][0])m=b;if(m===i)break;[q[m],q[i]]=[q[i],q[m]];i=m}}return top};
   while(q.length){const[d,k]=hpop();if(d>f[k])continue;const x=k%W,y=(k/W)|0;
-    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||E.isSolid(nx,ny))continue;if(cb&&nx+.5>cb[0]&&nx+.5<cb[2]&&ny+.5>cb[1]&&ny+.5<cb[3]&&(nx!==Math.floor(E.P.x)||ny!==Math.floor(E.P.y)))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;hp(nd,j)}}}
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||E.isSolid(nx,ny)||BG&&TW&&TW[j])continue;if(cb&&nx+.5>cb[0]&&nx+.5<cb[2]&&ny+.5>cb[1]&&ny+.5<cb[3]&&(nx!==Math.floor(E.P.x)||ny!==Math.floor(E.P.y)))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;hp(nd,j)}}}
   return f}
 // cheaper BFS for big queries (distance only)
 function bfs(tx,ty,maxD){const G0=window.__CY&&window.__CY.gard&&window.__CY.gard();if(G0&&G0.crag&&G0.wet)return bfsTox(tx,ty,maxD,G0.wet);const K=kmap(),W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),q=new Int32Array(W*H);let h=0,tl=0;const s=tx+ty*W;f[s]=0;q[tl++]=s;
   while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0;if(f[k]>=maxD)continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(f[j]<1e9||K&&!K[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;f[j]=f[k]+1;q[tl++]=j}}return f}
 // the crags: the toxic water hurts, so a step in it costs as much as BFS_TOX steps on stone (a bucket queue); the bot keeps to the terraces and wades only where it must
-const BFS_TOX=30;function bfsTox(tx,ty,maxD,wet){const K=kmap(),W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),B=[];const s=tx+ty*W;f[s]=0;B[0]=[s];
-  for(let d=0;d<B.length;d++){const L=B[d];if(!L)continue;for(let i=0;i<L.length;i++){const k=L[i];if(f[k]!==d||d>=maxD)continue;const x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;const nd=d+(wet[j]?BFS_TOX:1);if(nd>=f[j])continue;f[j]=nd;(B[nd]||(B[nd]=[])).push(j)}}B[d]=null}return f}
+const BFS_TOX=30;
+// the bog: off the boards the mud sinks you (bogSoft), so a step in it costs as much as BOG_MUD steps on the planks; with the wading boots it is plain ground
+const BOG_MUD=25,isBog=()=>E.ev('typeof bogSoft')==='function'&&!!(window.__CY&&window.__CY.gard()&&window.__CY.gard().crag),mudFn=()=>E.ev('typeof bogSoft==="function"&&typeof gard!=="undefined"&&gard&&gard.crag&&!BOOTS?bogSoft:null');
+function bfsTox(tx,ty,maxD,wet){const K=kmap(),MF=mudFn(),BG=isBog()/* the bog's pools are too deep to wade past their rim: kept off */,W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),B=[];const s=tx+ty*W;f[s]=0;B[0]=[s];
+  for(let d=0;d<B.length;d++){const L=B[d];if(!L)continue;for(let i=0;i<L.length;i++){const k=L[i];if(f[k]!==d||d>=maxD)continue;const x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;if(BG&&wet[j]&&j!==s)continue;const nd=d+(wet[j]?BFS_TOX:MF&&MF(j)?BOG_MUD:1);if(nd>=f[j])continue;f[j]=nd;(B[nd]||(B[nd]=[])).push(j)}}B[d]=null}return f}
 function goTo(x,y,tol=.5){const P=E.P,W=E.W,key=Math.floor(x)+','+Math.floor(y);
   if(key!==st.fkey||E.t-st.fT>2.5){st.fkey=key;st.fT=E.t;st.fNC=0;st.field=field(Math.floor(x),Math.floor(y))}
   if(D(x,y,P.x,P.y)<tol)return[0,0];const f=st.field,px=Math.floor(P.x),py=Math.floor(P.y),k0=px+py*W;
@@ -2084,8 +2087,8 @@ function goTo(x,y,tol=.5){const P=E.P,W=E.W,key=Math.floor(x)+','+Math.floor(y);
     if(nb){const dx=nb[0]-P.x,dy=nb[1]-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}}
   if(f[k0]>=1e8){st.mode+='?';const bd=st.bad||(st.bad={});if(!(bd[key]>E.t-15))log(`no path: ${st.mode} to (${x.toFixed(1)},${y.toFixed(1)}) from (${P.x.toFixed(1)},${P.y.toFixed(1)})`);bd[key]=E.t;return[0,0]}
   if(f[k0]<=1.5){const dx=x-P.x,dy=y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
-  let best=null,bv=f[k0];
-  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=px+a,ny=py+b,n=nx+ny*W,v=f[n]+(a&&b?.4:0);if(E.lvl&&!E.canStep(k0,n))continue;if(a&&b&&E.lvl&&(!E.canStep(k0,px+a+py*W)||!E.canStep(k0,px+(py+b)*W)))continue;if(v<bv&&!(a&&b&&(E.isSolid(px+a,py)||E.isSolid(px,py+b)))){bv=v;best=[nx+.5,ny+.5]}}
+  let best=null,bv=f[k0];const WT=isBog()&&window.__CY.gard().wet;
+  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=px+a,ny=py+b,n=nx+ny*W,v=f[n]+(a&&b?.4:0);if(E.lvl&&!E.canStep(k0,n))continue;if(a&&b&&E.lvl&&(!E.canStep(k0,px+a+py*W)||!E.canStep(k0,px+(py+b)*W)))continue;if(v<bv&&!(a&&b&&(E.isSolid(px+a,py)||E.isSolid(px,py+b)||WT&&(WT[px+a+py*W]||WT[px+(py+b)*W])))){bv=v;best=[nx+.5,ny+.5]}}/* no cutting a corner over the bog's water */
   if(!best){const dx=x-P.x,dy=y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
   const dx=best[0]-P.x,dy=best[1]-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
 function reach(x,y){if(st.bad){const b=st.bad[Math.floor(x)+','+Math.floor(y)];if(b&&E.t-b<15)return false}const P=E.P,k0=Math.floor(P.x)+Math.floor(P.y)*E.W;if(st.pk!==k0||E.t-st.pT>1.5){st.pk=k0;st.pT=E.t;st.pf=bfs(Math.floor(P.x),Math.floor(P.y),600)}const tx=Math.floor(x),ty=Math.floor(y);if(st.pf[tx+ty*E.W]<1e8)return true;
@@ -2119,13 +2122,13 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
     const q={x:e.x,y:e.y,w:8,big:1,reach:open?2.6:3.6/* close enough that the flame reaches its face: its slap reaches further anyway, so there is no standing off it */,open,ref:e,bomb:1,kind:'the head',body:E.ev('SK_BODY')};
     const sg=E.ev('skullTongueSeg')(e);if(sg){q.ax=(sg[0]+sg[2])/2;q.ay=(sg[1]+sg[3])/2}
     const[tx,ty]=tw(P.x-e.x,P.y-e.y);if(e.st==='wind'||e.st==='lash')q.lane={dx:tx,dy:ty,len:E.ev('SK_REACH')+1,wid:1.2,hold:.35};else if(e.st==='swind')q.lane={dx:tx,dy:ty,len:E.ev('SK_SLAPL')+2,wid:6,hold:.25,back:.8}/* a step back from the wind-up; the swing itself can't be outrun */;else if(e.st==='cwind'||e.st==='charge'){const cx=e.st==='charge'?e.cdx:Math.sin(e.yaw),cy=e.st==='charge'?e.cdy:Math.cos(e.yaw);q.lane={dx:cx,dy:cy,len:14,wid:E.ev('SK_BODY')+1.2,hold:.6}/* its charge: get out of its line */}o.push(q)}
-  const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q});
+  const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q,kind:'strider'});
   /* only what is in sight (or close enough to hear): nothing round a corner or out in the dark is known */
   return o.filter(q=>spot(q.x,q.y)||q.body&&D(q.x,q.y,P.x,P.y)<q.body+2.5)}
 const bugs=threats;
 const sporeAt=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*E.W;return(E.spore&&E.spore[k]>.25?E.spore[k]:0)+(E.gas&&E.gas[k]>0?1.5:0)+(E.acid&&E.acid[k]>.1?E.acid[k]*2+.5:0)+(E.fire&&E.fire[k]>0&&(E.P.heat||0)>2.5?2:0)};
 function flameClear(x0,y0,x1,y1){const d=D(x0,y0,x1,y1),n=Math.ceil(d*4);for(let q=1;q<n;q++){const f=q/n;if(d*(1-f)<.9)break;const x=x0+(x1-x0)*f,y=y0+(y1-y0)*f;if(E.isSolid(Math.floor(x),Math.floor(y)))return false}return true}
-function walkable(x,y,fx,fy){if(E.isSolid(Math.floor(x),Math.floor(y)))return false;if(typeof bfHoleIn==='function'&&bfHoleIn(x,y,.35))return false;if(E.lvl&&!E.canStep(Math.floor(fx)+Math.floor(fy)*E.W,Math.floor(x)+Math.floor(y)*E.W))return false;return true}
+function walkable(x,y,fx,fy){if(E.isSolid(Math.floor(x),Math.floor(y)))return false;{const G=window.__CY&&window.__CY.gard&&window.__CY.gard();if(G&&G.crag&&G.wet&&G.wet[Math.floor(x)+Math.floor(y)*E.W]&&!G.wet[Math.floor(fx)+Math.floor(fy)*E.W])return false}/* the bog's pools hurt: no stepping in to dodge or kite */if(typeof bfHoleIn==='function'&&bfHoleIn(x,y,.35))return false;if(E.lvl&&!E.canStep(Math.floor(fx)+Math.floor(fy)*E.W,Math.floor(x)+Math.floor(y)*E.W))return false;return true}
 // how close (x,y) is to the nearest wall, up to 1
 function wallGap(x,y){const tx=Math.floor(x),ty=Math.floor(y);let g=1;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!E.isSolid(tx+a,ty+b))continue;const dx=Math.max(tx+a-x,0,x-(tx+a+1)),dy=Math.max(ty+b-y,0,y-(ty+b+1));g=Math.min(g,Math.hypot(dx,dy))}return g}
 function steer(vx,vy){const P=E.P;let l=Math.hypot(vx,vy);if(l<1e-3)return[0,0];vx/=l;vy/=l;let best=null,bs=1e9,br=0;
@@ -2182,6 +2185,9 @@ function nestApproach(n){const P=E.P,fr=E.flameR(),[qx,qy,d]=nestNear(n,P.x,P.y)
 function dodge(T){const P=E.P;if(st.dodgeT>E.t){st.mode='dodge';burnNear(T);return st.dodgeV}
   for(const q of T){const L=q.lane;if(!L)continue;const rx=P.x-q.x,ry=P.y-q.y,along=rx*L.dx+ry*L.dy;if(along<-.5||along>L.len)continue;const perp=rx*L.dy-ry*L.dx;if(Math.abs(perp)>L.wid)continue;
     let sx=L.dy*(perp>=0?1:-1),sy=-L.dx*(perp>=0?1:-1);if(!walkable(P.x+sx*.8,P.y+sy*.8,P.x,P.y)){sx=-sx;sy=-sy}
+    /* the bog: out of the lane onto the boards if either side has them (the mud slows the step); held in the mud, a bomb instead if it is close */
+    {const MF=mudFn();if(MF){const soft=(x,y)=>MF(Math.floor(x)+Math.floor(y+.2)*E.W);if(soft(P.x+sx*1.2,P.y+sy*1.2)&&!soft(P.x-sx*1.2,P.y-sy*1.2)&&walkable(P.x-sx*.8,P.y-sy*.8,P.x,P.y)){sx=-sx;sy=-sy}
+      if((P.sink||0)>.3&&q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')+1.5&&E.charges>0&&E.t-(st.bombT||-9)>1.5){E.dropBomb();st.bombT=E.t;log('sunk in the mud with a charge coming: bomb')}}}
     if(L.back){const l=Math.hypot(rx,ry)||1;sx=sx*.8+rx/l*L.back;sy=sy*.8+ry/l*L.back}
     st.mode='dodge';if(L.hold){st.dodgeT=E.t+L.hold;st.dodgeV=[sx,sy]}burnNear(T);return[sx,sy]}
   return null}
@@ -2372,6 +2378,24 @@ function litStep(pk){const h=pk.h;if(h.lit){st.lit=pk;return null}if(st.litFor!=
 // ---- main decision ----
 // ---- courtyard tour: walk to each prop (trees, statues, rocks, bushes, columns), look at it a moment, move on ----
 // where to stand to look at a thing: a known tile a step off it (mostly in front), that can be walked to; null if none yet
+// ---- the bog: stuck in the mud, wiggle free; then find Worb's hut (only once it has been seen; till then look round, keeping to the boards)
+// and walk up to it for the wading boots. Gaps in the boardwalk are crossed through the mud without stopping. With the boots: the wander
+function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();if(!(G&&G.crag&&G.isle&&E.ev('typeof bogSoft')==='function'))return null;const P=E.P,go=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;return v};
+  if((P.sink||0)>.55){if(st.mode!=='bog-wiggle')log(`stuck in the mud (${(P.sink*100).toFixed(0)}% under): wiggling`);st.mode='bog-wiggle';st.wg=(st.wg||0)+1;const v=go([Math.floor(st.wg/4)%2?1:-1,0]);st.want=false/* held fast on purpose: no stuck nudge */;return v}
+  /* in a pool (knocked or dodged in): straight out to the nearest dry footing, before anything else; the water burns */
+  {const W=E.W,wt=G.wet,px=Math.floor(P.x),py=Math.floor(P.y);if(wt&&wt[px+py*W]){let b=null,bd=1e9;for(let y=py-6;y<=py+6;y++)for(let x=px-6;x<=px+6;x++){if(x<0||y<0||x>=W||y>=E.H)continue;const k=x+y*W;if(wt[k]||E.isSolid(x,y))continue;const d=D(x+.5,y+.5,P.x,P.y)+(G.path[k]?0:.8);if(d<bd){bd=d;b=[x+.5,y+.5]}}
+    if(b){if(st.mode!=='bog-dry')log('in the water: out to dry footing');st.mode='bog-dry';const dx=b[0]-P.x,dy=b[1]-P.y,l=Math.hypot(dx,dy)||1;return go([dx/l,dy/l])}}}
+  if(E.ev('BOOTS'))return null;
+  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);
+  if((P.sink||0)>.05){/* sinking: no stopping to fight, keep on for the boards */burnNear(T)}else{/* a strider out on its pool stays put until you step in: let it be */const f=engage(T.filter(q=>q.kind!=='strider'||D(q.x,q.y,P.x,P.y)<2.5),5.5);if(f)return go(f)}
+  /* in the mud and off a crossing's line: make for the nearest boards or firm peat it knows */
+  const MF=mudFn(),k0=Math.floor(P.x)+Math.floor(P.y+.2)*E.W;if(MF&&MF(k0)&&(P.sink||0)>.25){reach(P.x,P.y);const W=E.W,px=Math.floor(P.x),py=Math.floor(P.y);let b=null,bd=1e9;for(let y=py-8;y<=py+8;y++)for(let x=px-8;x<=px+8;x++){const k=x+y*W;if(x<0||y<0||x>=W||y>=E.H||!st.seen[k]||E.isSolid(x,y)||MF(k)||G.wet&&G.wet[k])continue;const d=D(x+.5,y+.5,P.x,P.y);if(d<bd){bd=d;b=[x+.5,y+.5]}}
+    if(b){if(st.mode!=='bog-out')log(`sinking (${(P.sink*100).toFixed(0)}%): out to firm footing ${bd.toFixed(1)} off`);st.mode='bog-out';return go(steer(b[0]-P.x,b[1]-P.y))}}
+  const H=G.isle,hx=H.x,hy=H.yb+1.2;
+  if(sawT(hx,H.yb)||sawT(hx,hy)){if(!st.hutLog){st.hutLog=1;log('saw Worb\'s hut')}if(reach(hx,hy)){st.mode=(P.sink||0)>.05?'bog-wade':'bog-hut';return go(goTo(hx,hy,.8))}}
+  /* all of the boards seen and no hut: look on across the mud */
+  let v=exploreStep('looking round the bog');if(!v&&!st.mudOK){st.mudOK=1;st.fr=null;log('the boards are all seen: looking on across the mud');v=exploreStep('across the mud')}
+  if(v){if((P.sink||0)>.05)st.mode='bog-wade';return go(v)}return null}
 function lookSpot(ob,want,wetBad){const P=E.P,W=E.W,G=window.__CY.gard();reach(P.x,P.y);const pf=st.pf;let best=null,bs=1e9;const r=Math.ceil(want+2);
   for(let y=Math.floor(ob.cy-r);y<=ob.cy+r;y++)for(let x=Math.floor(ob.cx-r);x<=ob.cx+r;x++){if(x<0||y<0||x>=W||y>=E.H||E.isSolid(x,y)||pf[x+y*W]>=1e8)continue;
     const dx=x+.5-ob.cx,dy=y+.5-ob.cy,d=Math.hypot(dx,dy),sc=Math.abs(d-want)+(dy<0?1.5:0)+Math.abs(dx)*.1+(wetBad&&G.crag&&G.wet&&G.wet[x+y*W]?20:0);if(sc<bs){bs=sc;best=[x+.5,y+.5]}}return best}
@@ -2394,7 +2418,7 @@ function cyTour(dt){const P=E.P,CY=window.__CY,G=CY.gard();if(!st.cy){const o=[]
 // ---- the forest (watch mode): wander the whole wood, stopping to look at what's there, burning what comes at you.
 // Things worth a look: trees, rocks, logs, ponds (from the shore). The wood is cut into 8-tile cells; the bot keeps count of the time it spends in
 // each and heads for things in the cells it knows least, not too far off, so over a few minutes it covers the whole forest rather than one corner.
-function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;return v};
+function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;return v};{const v=bogStep(dt);if(v)return v}
   if(!st.fw){const o=[],add=(k,cx,cy,r)=>o.push({k,cx,cy,r,seen:-1e9});
     for(const t of G.trees)add('tree',t.x+.5,t.y+.5,2.4);for(const q of G.rocks)if(!q.edge/* the crags' edge rocks stand in the toxic water */)add(q.hut?'hut':'rock',q.x+q.w/2,q.y+(q.d||1)/2,Math.max(q.w,q.d||1)/2+.3);
     for(const q of G.logs||[])add('log',q.x+q.w/2,q.y+.5,q.w/2);for(const q of G.pools||[])add('pond',q.x,q.y,q.r+1.4);
@@ -2437,7 +2461,7 @@ function known(n){return !!(st.kn&&st.kn.has(n))}
 function hallFound(){const g=E.BF&&E.BF.g;if(!g||!st.seen)return true;if(st.hall)return true;for(let y=g.y;y<g.y+(g.h||20);y++)for(let x=g.x;x<g.x+g.w;x++)if(st.seen[x+y*E.W]){st.hall=1;log('found the great hall');return true}return false}
 // the nearest edge of the known map that can be walked to: a seen open tile next to one not seen yet
 function frontier(){const P=E.P,W=E.W,H=E.H,S=st.seen;
-  const edge=k=>{const x=k%W,y=(k/W)|0;if(!S[k]||E.isSolid(x,y))return false;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(!S[nx+ny*W])return true}return false};
+  const MF=null,edge=k=>{const x=k%W,y=(k/W)|0;if(!S[k]||E.isSolid(x,y)||MF&&MF(k))return false;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(!S[nx+ny*W])return true}return false};
   const fk=st.fr&&Math.floor(st.fr[0])+Math.floor(st.fr[1])*W;
   if(st.fr&&D(st.fr[0],st.fr[1],P.x,P.y)<=1.2){const x=fk%W,y=(fk/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(x+a>=0&&y+b>=0&&x+a<W&&y+b<H)S[x+a+(y+b)*W]=1}/* stood on it: what is beside it is known now */
   if(st.fr&&E.t-st.frT<4&&edge(fk)&&D(st.fr[0],st.fr[1],P.x,P.y)>1.2)return st.fr;
@@ -5333,7 +5357,7 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
     // the gun is always held like a rifle, out and ready: at rest it points the way he faces at a low-ready tilt; firing, it follows the aim
     /* the sword in hand (owner, Dec 11): SWP runs 0..1 through a swing, which sweeps the blade across the aim (forehand and backhand by turns); at rest it rides low and ready like the gun */
     /* the sword in hand (owner, Dec 11): a longsword in both hands, held point down in front of him; a swing raises it overhead, then cuts down and across the aim (swingPose) */
-    const SWB=SWD()&&!HERO,SWP=SWB&&P.swordT>0?1-P.swordT/(P.swDur||SW_DUR):-1,SWQ=SWP>=0?swingPose(SWP):null,SFX=[1,.7,0,-.7,-1,-.7,0,.7][D8],SSD=SFX?Math.sign(SFX):F===1?-1:1,SSI=F===2||F===3,SAR=-Math.PI/2+SSD*(F===3?-.22/* facing right (far side): a little steeper, so its top shows over his hood (owner) */:SSI?-.5:F===0?.85/* from the front it leans well out to his side, clear of his face (owner, Dec 12) */:.5)/* at rest (owner, Dec 11): held up in front of him, angled out, never straight up; side on the hands are low at his chest and the blade leans back past the back of the mask, its top almost behind his head */;
+    const SWB=SWD()&&!HERO,SWP=SWB&&P.swordT>0?1-P.swordT/(P.swDur||SW_DUR):-1,SWQ=SWP>=0?swingPose(SWP):null,SFX=[1,.7,0,-.7,-1,-.7,0,.7][D8],SSD=SFX?Math.sign(SFX):F===1?-1:1,SSI=F===2||F===3,SSR=D8===3?1:SSD/* down-left holds it like down-right, leaning out to his right, so it never flips across his face */,SAR=-Math.PI/2+SSR*(F===3?-.22/* facing right (far side): a little steeper, so its top shows over his hood (owner) */:SSI?-.5:.5)/* at rest (owner, Dec 11): held up in front of him, angled out, never straight up; side on the hands are low at his chest and the blade leans back past the back of the mask, its top almost behind his head */;
     const SWA=!SWB?0:!SWQ?SAR:SWQ.a!=null?SWQ.a:(()=>{let d=((SWQ.aUp-SAR+Math.PI)%6.283+6.283)%6.283-Math.PI;return SAR+d*SWQ.raise})(),SWR=SWQ?SWQ.raise:0;
     const HOLD=SWB?SWA:pose==='carry'?[.3,.75,.45,Math.PI-.75,Math.PI-.3,Math.PI+.75,-.45,-.75][D8]:P.aim;P._hold=SWB?-Math.PI/2:HOLD;/* sword out: his torch rides up on his back */
     const flap=moving?Math.round(Math.sin(P.walkPh*Math.PI)*1):0;
@@ -5351,8 +5375,8 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
     /* the sword: a plain worn shortsword, its blade about as long as he is from waist to shoulder; dull steel with a dark edge, iron guard, leather grip, his glove on it.
        The hand rides round him like the gun's grip; the blade runs out from it along the swing (3/4 view: up and down the screen it foreshortens) */
     const blade=()=>{/* the hands (H, the lower one just under the guard): low in front at rest, overhead when raised, sweeping round him through the cut */
-      const a=SWA,c=Math.cos(a),f=SWQ&&SWQ.a!=null?.6+.4*SWR:.9+.1*SWR/* held up or raised it stands near upright (little foreshortening); cutting through it swings out level */,sn=Math.sin(a)*f,hx=!SWQ?px+SSD*u*(SSI?5:F===0?7:SFX?2:4):SWQ.a==null?px+SSD*u*(SSI?5:F===0?7:SFX?2:4)*(1-SWR)+Math.cos(SWQ.aUp)*u*(SWQ.sweep||SWQ.low?5:2)*SWR:px+c*u*4,
-        hy=!SWQ?by-u*(F===3?15/* far side, held higher: the cheat that keeps the blade's top in view over his head (owner) */:SSI?6:F===0?7:9)+bob*.5:SWQ.a==null?by-u*(9+(SWQ.low?-3:SWQ.sweep?3:7)*SWR)/* a sweep is drawn back at shoulder height, a chop overhead */:by-u*(7+9*SWR)+Math.sin(a)*u*2.5,BL=17+3*MOD('blade')/* long blade */,pt=k=>[px+Math.round((hx-px+c*u*k)/u)*u,fy+Math.round((hy-fy+sn*u*k)/u)*u];
+      const a=SWA,c=Math.cos(a),f=SWQ&&SWQ.a!=null?.6+.4*SWR:.9+.1*SWR/* held up or raised it stands near upright (little foreshortening); cutting through it swings out level */,sn=Math.sin(a)*f,hx=!SWQ?px+SSR*u*(SSI?5:SFX?2:4):SWQ.a==null?px+SSR*u*(SSI?5:SFX?2:4)*(1-SWR)+Math.cos(SWQ.aUp)*u*(SWQ.sweep||SWQ.low?5:2)*SWR:px+c*u*4,
+        hy=!SWQ?by-u*(F===3?15/* far side, held higher: the cheat that keeps the blade's top in view over his head (owner) */:SSI?6:9)+bob*.5:SWQ.a==null?by-u*(9+(SWQ.low?-3:SWQ.sweep?3:7)*SWR)/* a sweep is drawn back at shoulder height, a chop overhead */:by-u*(7+9*SWR)+Math.sin(a)*u*2.5,BL=17+3*MOD('blade')/* long blade */,pt=k=>[px+Math.round((hx-px+c*u*k)/u)*u,fy+Math.round((hy-fy+sn*u*k)/u)*u];
       const nl=Math.hypot(sn,c)||1,nx=-sn/nl,ny=c/nl,gp=q=>[px+Math.round((hx-px+c*u*.5+nx*u*q)/u)*u,fy+Math.round((hy-fy+sn*u*.5+ny*u*q)/u)*u];
       /* pommel, a two-hand leather grip, a crossguard three each side, then the blade: two pixels wide with a dark fuller, narrowing to a one-pixel point; plain greys only, never fire-lit */
       const up=Math.abs(sn)>=Math.abs(c)*.6,ox=up?u:0,oy=up?0:u,wide=k=>k>=1&&k<BL-1.5,PX=[];
@@ -5425,7 +5449,7 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
     const GRIP=PUSH?(()=>{const c=CART,[hx,hy]=cartHv(c.d),sx=-hy,sy=hx,GD=cartGD(c.d);return[-1,1].map(sg=>{const gx=c.x-(hx*GD-sx*sg*3.5)/16,gy=c.y-(hy*GD-sy*sg*3.5)*(c.d&1?CART_SQ:1)/16;return{x:X(gx),y:Y(gy)-11*u,near:gy>P.y+CART_FOOT+.02||(Math.abs(gy-P.y-CART_FOOT)<=.02&&F===0)}})})():null;
     const pushArm=g=>{const GL='#6a4a30',GLL='#9a7048',sx0=F>=2?px:px+((g.x<px)?-6:5)*u+Q*u,sy0=by-u*10,n=Math.max(1,Math.ceil(Math.hypot(g.x-sx0,g.y-sy0)/u));for(let i=0;i<=n;i++){const x=sx0+(g.x-sx0)*i/n,y=sy0+(g.y-sy0)*i/n;R(x-u*1.5,y-u,u*3,u*2,C.b);R(x-u*1.5,y+u,u*3,u,C.d)}R(g.x-u*1.5,g.y-u,u*3,u*2,GL);R(g.x-u*1.5,g.y-u,u*3,u,GLL)};
     if(GRIP)for(const g of GRIP)if(!g.near)pushArm(g);
-    if(SWB&&F!==1)slung();const SWBK=SWB&&(F===3?!(SWQ&&SWQ.cut>0)/* facing right the sword is on his far side: behind him at rest and wound up behind his back; only the cut comes round in front (owner) */:F===2?false/* facing left it is on the near side, in front all the way: the two sides never look the same (owner) */:F===1?SWR<.5:F===0?SWQ&&SWQ.a==null&&SWR>.3&&Math.sin(SWA)<.2/* from the front, raised up past his head it goes behind it, never across his face (owner, Dec 12) */:false/* from the front it is drawn back out at his side, in front of him, never behind (owner) */),back=SWB?(F===1?SWR<.5/* from behind, the blade held before him is on his far side */:SWR>=.5/* raised overhead it is behind his head */):Math.sin(HOLD)<-.2;if(back&&!PUSH)gun();
+    if(SWB&&F!==1)slung();const SWBK=SWB&&(F===3?!(SWQ&&SWQ.cut>0)/* facing right the sword is on his far side: behind him at rest and wound up behind his back; only the cut comes round in front (owner) */:F===2?false/* facing left it is on the near side, in front all the way: the two sides never look the same (owner) */:F===1?SWR<.5:false/* from the front it is drawn back out at his side, in front of him, never behind (owner) */),back=SWB?(F===1?SWR<.5/* from behind, the blade held before him is on his far side */:SWR>=.5/* raised overhead it is behind his head */):Math.sin(HOLD)<-.2;if(back&&!PUSH)gun();
     if(HERO&&!PIG()){if(OLDMAN){P._pilot=null;if(WORBP){worbPlayer(px,fy,F,moving&&!FIRE,f8,FIRE);return}oldHand();oldSprite();return}heroSprite();if(!PUSH)heroShield();if(CANDLE()&&!back&&!PUSH)kit();else if(!back&&!PUSH)gun();return}
     // from the front the top of the tank peeks over his shoulders
     if(F===0){R(px-u*4-Q*u*2,by-u*16,u*8,u*3,C.tankD);R(px-u*3-Q*u*2,by-u*16,u*6,u,C.tankL);if(Q){const x=Q>0?px-u*8:px+u*6;R(x,by-u*16,u*2,u*11,C.tankD);R(Q>0?x:x+u,by-u*16,u,u*11,C.tank)}}
