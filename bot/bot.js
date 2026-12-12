@@ -355,6 +355,8 @@ function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();i
   /* in the mud and off a crossing's line: make for the nearest boards or firm peat it knows */
   const MF=mudFn(),k0=Math.floor(P.x)+Math.floor(P.y+.2)*E.W;if(MF&&MF(k0)&&((P.sink||0)>.25||st.mode==='bog-out'&&(P.sink||0)>.02)){reach(P.x,P.y);const W=E.W,px=Math.floor(P.x),py=Math.floor(P.y);let b=null,bd=1e9;for(let y=py-8;y<=py+8;y++)for(let x=px-8;x<=px+8;x++){const k=x+y*W;if(x<0||y<0||x>=W||y>=E.H||!st.seen[k]||E.isSolid(x,y)||MF(k)||G.wet&&G.wet[k])continue;if(st.pf[k]>=1e8)continue;const d=st.pf[k];if(d<bd){bd=d;b=[x+.5,y+.5]}}/* the nearest by the way there (round a pool, not across it) */
     if(b){if(st.mode!=='bog-out')log(`sinking (${(P.sink*100).toFixed(0)}%): out to firm footing ${bd.toFixed(1)} off`);st.mode='bog-out';return go(goTo(b[0],b[1],.3))}}
+  /* boosts and fuel cans it has seen (the huts hold both): the shared pickup rule, as anywhere else */
+  {const v=pickStep(T,0)||pickStep(T,1);if(v)return go(v)}
   /* thorn bushes it has seen across the way: from the boards (or firm peat), a flame's length off, burn the nearest one it can reach that way; fire runs on through the rest */
   {const fr=E.flameR(),W=E.W,spotFor=bu=>{let sp=null,sd=1e9;for(let y=Math.floor(bu.y-bu.r-fr);y<=bu.y+bu.r+fr;y++)for(let x=Math.floor(bu.x-bu.r-fr);x<=bu.x+bu.r+fr;x++){if(x<0||y<0||x>=W||y>=E.H)continue;const k=x+y*W,cx=x+.5,cy=y+.5,d=D(cx,cy,bu.x,bu.y);
         if(d<bu.r+.6||d>bu.r+fr*.8||E.isSolid(x,y)||G.wet[k]&&!G.path[k]||MF&&MF(k)||!st.seen[k]||!reach(cx,cy)||!flameClear(cx,cy,bu.x,bu.y))continue;const c=pd(cx,cy);if(c<sd){sd=c;sp=[cx,cy]}}return sp};

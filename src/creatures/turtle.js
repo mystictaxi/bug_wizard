@@ -105,6 +105,8 @@ function turtPlace(){turts=[];hatches=[];P.onShell=null;const G=gard;if(!G||!G.c
       const de=ends.length?Math.min(...ends.map(q=>Math.hypot(q[0]-cx,q[1]-cy))):6;if(!relax&&(de<4.5||de>10))continue;const s=ds-(relax?de:0);if(s>bs){bs=s;best=[cx,cy]}}if(best)break}
   if(!best)return;const[x,y]=best;turts.push({kind:'turt',x,y,hx:x,hy:y,h:Math.atan2(L1.start[1]-y,L1.start[0]-x),st:'lurk',k:0,hp:TT.HP,max:TT.HP,flash:0,cd:0,fr:0,heat:0,dv:rnd(TT.DIVE[0],TT.DIVE[1]),wv:0});
   salas=salas.filter(s=>Math.hypot(s.x-x,s.y-y)>14);dflies=dflies.filter(s=>Math.hypot(s.x-x,s.y-y)>10)}
+/* the title's Turtle button (or #turtle): the bog with the boots on, set down a little way off the snapper, facing it */
+function turtNear(){if(!(window.TURTFORCE||/(^|[#&])turtle\b/.test(location.hash)))return;const e=turts[0];if(!e)return;BOOTS=1;for(const r of[7.6,8.2,9,10])for(let q=0;q<16;q++){const a=q*.3927,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r,k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||solid[k]||gard.wet&&gard.wet[k])continue;P.x=x;P.y=y;P.vx=P.vy=0;P.aim=Math.atan2(e.y-y,e.x-x);camX=P.x;camY=P.y;return}}
 /* a wave of hatchlings clawing up out of the mud round you (never on the boards or in a pool, never right on top of you) */
 function hatchWave(e,n){for(let i=0,tr=0;i<n&&tr<60&&hatches.filter(hatchLive).length<TT.MAXH+(e.p2?4:0);tr++){const a=Math.random()*6.283,r=rnd(3.5,6.5),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,k=Math.floor(x)+Math.floor(y)*W;
   if(k<0||k>=N||solid[k]||gard.wet&&gard.wet[k]||gard.bwT&&gard.bwT[k]||Math.hypot(x-e.x,y-e.y)<TT.SR+.6||Math.hypot(x-e.hx,y-e.hy)>TT.LEASH+6)continue;
