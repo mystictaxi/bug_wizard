@@ -2,7 +2,7 @@
 // usage: node tools/bestiary/portraits.js   then   python3 tools/bestiary/embed.py   (writes BEST_ART into src/data/bestiary-art.js and rebuilds)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../..');
-const KEYS={slick:'slick',big:'big',sticky:'sticky',acid:'acid',moth:'moth',slug:'slug',milli:'milli',pill:'pill',ram:'ram',helm:'helm',flea:'flea',locust:'locust',wasp:'wasp',beetle:'beetle',centipede:'centipede',spider:'spider',bomber:'bomber',skull:'skull'};
+const KEYS={dfly:'dfly',sala:'sala',slick:'slick',big:'big',sticky:'sticky',acid:'acid',moth:'moth',slug:'slug',milli:'milli',pill:'pill',ram:'ram',helm:'helm',flea:'flea',locust:'locust',wasp:'wasp',beetle:'beetle',centipede:'centipede',spider:'spider',bomber:'bomber',skull:'skull'};
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1100,height:800}});p.on('pageerror',e=>console.log('ERR',e.message));
   let html=fs.readFileSync(path.join(root,'index.html'),'utf8');const tail='resize();requestAnimationFrame(frame);';const i=html.lastIndexOf(tail);html=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i);
   await p.route('http://game.local/**',r=>r.fulfill({contentType:'text/html',body:html}));const out={};

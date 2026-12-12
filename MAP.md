@@ -105,6 +105,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `survivor` | char | Survivor | `creatures/shared.js` | `survivor` |
 | `worb` | char | Worb the wizard | `creatures/npcs/worb.js` | `worb` |
 | `ghoul` | creature ghoul | Ghoul (crypt undead) | `creatures/undead/ghoul.js` | `ghoul` |
+| `dragonfly` | bug dfly | Dragonfly | `creatures/bugs/dragonfly.js` | `dfly` |
+| `salamander` | creature sala | Giant salamander | `creatures/salamander.js` | `sala` |
 | `skull_chain` | creature skull_chain | Skull chain (crypt boss), one head | `creatures/undead/skull-chain.js` | `skull_chain` |
 | `larva` | bug milli | Larva | `creatures/undead/skull-chain.js` | — |
 | `snail_cart` | prop | Snail cart (the ride in) | `pub/cart-ride.js` | — |
@@ -141,9 +143,9 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/reset.js` | 39 | reset, swordR, updBtns |
 | `world/floor-hazards.js` | 34 | SLICK_ONLY, BURST_RATE, POPD, puff, paint, flow, boil, ignite, webCount, burnWeb, updateFloor, hazard |
 | `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
-| `debug/bot-hook.js` | 656 | st, log, D, field, bfs, BFS_TOX, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, sporeAt, flameClear, walkable, wallGap, steer, fight, nestBox, isNest, nestApproach, dodge, aimAt, burnNear, bombRule, pickWeapon, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, bogStep, lookSpot, cyTour, forestWander, bossReady, kmap, look, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, want0, sealOpen, sealStand, pathLen, explore |
+| `debug/bot-hook.js` | 662 | st, log, D, field, bfs, BFS_TOX, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, sporeAt, flameClear, walkable, wallGap, steer, fight, nestBox, isNest, nestApproach, dodge, aimAt, burnNear, bombRule, pickWeapon, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, bogStep, lookSpot, cyTour, forestWander, bossReady, kmap, look, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
-| `debug/inspect.js` | 111 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
+| `debug/inspect.js` | 113 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `combat/streak-mods-pickups.js` | 112 | smash, KS, MODS, stkAt, MOD, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeKill, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
 | `combat/fuel.js` | 18 | FUEL, fuelOn, fuelBurn, fuelKillDrop, fuelFloor, fuelCans |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
@@ -272,6 +274,9 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
 | `creatures/undead/ghoul.js` | 145 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, ghoulPlace, ghoulRing, ghoulLetGo, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulHeld, ghoulUpdate, ghoulStudio |
+| `creatures/pixel-model.js` | 35 | pmGrid, pmBlot, pmLit, pmFacing, PM_ANG, pmLight |
+| `creatures/bugs/dragonfly.js` | 65 | dflies, DF, DF_RAMP, dflyParts, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, dflyUpdate, dflyStudio |
+| `creatures/salamander.js` | 103 | salas, SL, SL_RAMP, salParts, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
 | `creatures/undead/skull-chain.js` | 428 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
 | `render/lights.js` | 47 | drawLights, dodgeOp, drawLights0 |
@@ -280,7 +285,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/main-loop.js` | 8 | frame, start, invoice |
 | `modes/swarm-test.js` | 15 | SWARMM, swarmDrop, gameOver, win, clock |
 | `modes/upgrade-room.js` | 15 | UPG_BUGS, upgRect, upgSpots, upgOrb, upgStart, upgTick, upgLights |
-| `ui/bestiary.js` | 19 | BEST |
+| `ui/bestiary.js` | 21 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
 | `ui/bestiary-ui.js` | 58 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, ovAct, ovMenu, endJoy, SPD, setSchem |
 | `modes/bench.js` | 15 | — |
@@ -294,5 +299,5 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
 | `pub/cart-ride.js` | 151 | RIDE_TALK, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideSkip, rideEnd, rideClop, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw |
-| `studio/studio.js` | 102 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
+| `studio/studio.js` | 103 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `core/boot.js` | 5 | — |

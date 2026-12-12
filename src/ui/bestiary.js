@@ -16,4 +16,6 @@ const BEST=[['slick','Mite','Knee-high, about the size of a dog. The common one.
  ['centipede','Centipede','Its body as wide as you are tall, many people long.',['Its head is heavy plate: fire never hurts it','Flame only hurts exposed flesh: crack its armour open first','Each cracked spot holds a third of its life; a spent spot takes no more','Too close to its mouth hurts, and it can throw you']],
  ['spider','Daddy long legs','Body chest-high; legs span about 3.5 m.',['Lives in webs','Spits web that holds you fast','Never goes into a nest room']],
  ['bomber','Bombardier','Waist-high, about a metre long.',['Sprays a cone of toxic fumes']],
- ['skull','Skull beetle','Waist-high, about 1.3 m long.',['Shows a line, then strikes along it']]];
+ ['skull','Skull beetle','Waist-high, about 1.3 m long.',['Shows a line, then strikes along it']],
+ ['dfly','Dragonfly','Flies at your shoulder; wings wider than you.',['Swarms over the pools, but flies anywhere','Hangs still, jaws open, then dives to bite','A few hits bring it down']],
+ ['sala','Giant salamander','Low and long: half again your height, nose to tail.',['Lies in the pools with only its eyes up','Bites ahead of it; beside or behind it, whips its tail','Badly hurt, it flees into the water and mends; it comes back once']]];

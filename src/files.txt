@@ -157,6 +157,9 @@ creatures/bosses/rhino_beetle.js
 creatures/shared.js
 creatures/npcs/worb.js
 creatures/undead/ghoul.js
+creatures/pixel-model.js
+creatures/bugs/dragonfly.js
+creatures/salamander.js
 creatures/undead/skull-chain.js
 creatures/centipede-sprite.js
 render/lights.js

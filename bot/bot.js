@@ -71,6 +71,12 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
     const q={x:e.x,y:e.y,w:8,big:1,reach:open?2.6:3.6/* close enough that the flame reaches its face: its slap reaches further anyway, so there is no standing off it */,open,ref:e,bomb:1,kind:'the head',body:E.ev('SK_BODY')};
     const sg=E.ev('skullTongueSeg')(e);if(sg){q.ax=(sg[0]+sg[2])/2;q.ay=(sg[1]+sg[3])/2}
     const[tx,ty]=tw(P.x-e.x,P.y-e.y);if(e.st==='wind'||e.st==='lash')q.lane={dx:tx,dy:ty,len:E.ev('SK_REACH')+1,wid:1.2,hold:.35};else if(e.st==='swind')q.lane={dx:tx,dy:ty,len:E.ev('SK_SLAPL')+2,wid:6,hold:.25,back:.8}/* a step back from the wind-up; the swing itself can't be outrun */;else if(e.st==='cwind'||e.st==='charge'){const cx=e.st==='charge'?e.cdx:Math.sin(e.yaw),cy=e.st==='charge'?e.cdy:Math.cos(e.yaw);q.lane={dx:cx,dy:cy,len:14,wid:E.ev('SK_BODY')+1.2,hold:.6}/* its charge: get out of its line */}o.push(q)}
+  /* the bog: dragonflies (small, quick, they dive along a line from where they hang still) and salamanders (a bite ahead along a short lane, a tail
+     whip all round its back half; open while it recovers) */
+  const BF=E.ev('typeof bogFoes!=="undefined"?bogFoes():[]'),BL=BF.length?E.ev('bogFoeLive'):null;for(const e of BF){if(!BL(e))continue;
+    if(e.kind==='dfly'){const q={x:e.x,y:e.y-e.z/16,w:1,reach:.8,ref:e,bomb:0,kind:'dragonfly'};if(e.st==='aim'||e.st==='dive'){const[dx,dy]=e.st==='dive'?[e.ux,e.uy]:tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:5,wid:.9,hold:.3}}o.push(q);continue}
+    const open=e.st==='rec'||e.st==='rise'||e.st==='flee',q={x:e.x,y:e.y,w:4,big:1,reach:open?1.6:2.6,open,ref:e,bomb:1,kind:'salamander'};
+    if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:2.6,wid:1.6,hold:.45,back:.6};else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:3,wid:5.5,hold:.4,back:.8};o.push(q)}
   const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q,kind:'strider'});
   /* only what is in sight (or close enough to hear): nothing round a corner or out in the dark is known */
   return o.filter(q=>spot(q.x,q.y)||q.body&&D(q.x,q.y,P.x,P.y)<q.body+2.5)}

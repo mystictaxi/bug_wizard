@@ -7,7 +7,7 @@ function explode(tx,ty){let n=0;const cx=tx+.5,cy=ty+.5;for(let b=-3;b<=3;b++)fo
   for(const b of beetles){if(inArea(b.x,b.y,tx,ty)){const d=b.state==='stun'||b.state==='rest'?16:8;hurtBeetle(b,d);txt(b.x,b.y-.8,(b.state==='stun'||b.state==='rest'?'CRIT ':'')+'-'+d,'#ff8a6a',20)}}
   if(mother&&Math.hypot(mother.x-cx,mother.y-cy)<2.2){mother.stun=3.5;txt(mother.x,mother.y-1,'STUNNED','#ffcf5a',20)}
   for(const f of foes)if(inArea(f.x,f.y,tx,ty)){hurtFoe(f,12);txt(f.x,f.y-.8,'-12','#ff8a6a',18)}
-  if(typeof ghoulBomb==='function')ghoulBomb(cx,cy,tx,ty);
+  if(typeof ghoulBomb==='function')ghoulBomb(cx,cy,tx,ty);bogFoeBomb(tx,ty);
   for(const ne of nests)if(ne.state!=='dead'&&inArea(ne.fx,ne.fy,tx,ty)){hurtNest(ne,30);txt(ne.fx,ne.fy-.9,'-30','#ffcf5a',18)}
   for(const c of cents)c.segs.forEach((s,i)=>{if(c.dead||s.hidden||s.det===detId||Math.hypot(s.x-cx,s.y-cy)>BOMB_R+(SEGR*(c.sz||1))*.6)return;s.det=detId;
     if(i===0&&(!BC(c)||s.flesh)){hurtCent(c,10,s);txt(s.x,s.y-.9,'HEAD -10','#ff8a6a',18)}
@@ -80,7 +80,7 @@ function swordHit(A,SR,arc,D){P.swordT=.24;P.swDur=.24;P.swMode=.75;P.swA=A;P.ai
 function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;killMite(m)}
   for(const b of beetles)if(!b.dead&&inArc(b.x,b.y,.55)){hurtBeetle(b,b.state==='stun'||b.state==='rest'?D*2:D);hit=true}
-  for(const f of foes)if(!f.dead&&inArc(f.x,f.y,.35)){hurtFoe(f,D);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,D);hit=true}for(const e of skulls){let wk=false;for(let q=0;q<=6&&!wk;q++){/* the sword's arc over the tongue and eyes first */const sg=skullTongueSeg(e),E=skullEyes(e),pts=[...(sg?[[sg[0]+(sg[2]-sg[0])*q/6,sg[1]+(sg[3]-sg[1])*q/6]]:[]),...(q<2?[E[q]]:[])];for(const[x,y]of pts)if(!wk&&inArc(x,y,.3))wk=skullWeakHit(e,x,y,.2,D)}if(wk){hit=true;continue}if(SK_FIGHT&&e.st!=='dead'&&inArc(e.x,e.y,1.5)){hurtSkull(e,D);hit=true}}
+  for(const f of foes)if(!f.dead&&inArc(f.x,f.y,.35)){hurtFoe(f,D);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,D);hit=true}for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=bogFoeAt(e);if(inArc(x,y,bogFoeR(e))){hurtBogFoe(e,D);hit=true}}for(const e of skulls){let wk=false;for(let q=0;q<=6&&!wk;q++){/* the sword's arc over the tongue and eyes first */const sg=skullTongueSeg(e),E=skullEyes(e),pts=[...(sg?[[sg[0]+(sg[2]-sg[0])*q/6,sg[1]+(sg[3]-sg[1])*q/6]]:[]),...(q<2?[E[q]]:[])];for(const[x,y]of pts)if(!wk&&inArc(x,y,.3))wk=skullWeakHit(e,x,y,.2,D)}if(wk){hit=true;continue}if(SK_FIGHT&&e.st!=='dead'&&inArc(e.x,e.y,1.5)){hurtSkull(e,D);hit=true}}
   if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&inArc(S.x,S.y,.45)){stridHurt(S,Math.round(D/4));hit=true}
   for(const n of nests)if(n.state==='active'&&inArc(n.fx,n.fy,.4)){hurtNest(n,D*1.2);hit=true}
   for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||sg.sw===P.swId||!inArc(sg.x,sg.y,(SEGR*(c.sz||1))))return;sg.sw=P.swId;hit=true;

@@ -1,0 +1,24 @@
+{
+  "title": "Dragonfly beside the player",
+  "note": "The bog's dragonfly at five drawn facings and a mirrored one, hovering at his shoulder; the player front, side and back.",
+  "map": "crags",
+  "look": "nes",
+  "view": [6, 4],
+  "zoom": 3,
+  "each": "dflies.length=0;salas.length=0;dflies.push({kind:'dfly',x:P.x+1.6,y:P.y+.05,z:DF.Z,h:Math.PI/2,vx:0,vy:0,st:'hover',k:0,T:1e9,hp:DF.HP,max:DF.HP,flash:0,cd:1e9,ph:0,pin:1})",
+  "rows": [
+    {"label": "S", "js": "dflies[0].h=Math.PI/2"},
+    {"label": "SE", "js": "dflies[0].h=Math.PI/4"},
+    {"label": "E", "js": "dflies[0].h=0"},
+    {"label": "NE", "js": "dflies[0].h=-Math.PI/4"},
+    {"label": "N", "js": "dflies[0].h=-Math.PI/2"},
+    {"label": "W (mirrored)", "js": "dflies[0].h=Math.PI"},
+    {"label": "Biting", "js": "dflies[0].h=Math.PI;dflies[0].st='aim'"}
+  ],
+  "cols": [
+    {"label": "Player front", "js": "P.d8=2"},
+    {"label": "Player side", "js": "P.d8=0"},
+    {"label": "Player back", "js": "P.d8=6"}
+  ],
+  "settle": 10
+}

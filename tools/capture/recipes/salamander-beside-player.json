@@ -1,0 +1,65 @@
+{
+  "title": "Giant salamander beside the player",
+  "note": "The bog's giant salamander at five drawn facings and a mirrored one, then biting and whipping its tail; the player front, side and back.",
+  "map": "crags",
+  "look": "nes",
+  "view": [
+    8,
+    5
+  ],
+  "zoom": 3,
+  "each": "dflies.length=0;salas.length=0;salas.push({kind:'sala',x:P.x+2.8,y:P.y+.05,h:Math.PI/2,st:'crawl',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:1e9,fr:0,sd:1,bt:1e9,pin:1})",
+  "rows": [
+    {
+      "label": "S",
+      "js": "salas[0].h=Math.PI/2"
+    },
+    {
+      "label": "SE",
+      "js": "salas[0].h=Math.PI/4"
+    },
+    {
+      "label": "E",
+      "js": "salas[0].h=0"
+    },
+    {
+      "label": "NE",
+      "js": "salas[0].h=-Math.PI/4"
+    },
+    {
+      "label": "N",
+      "js": "salas[0].h=-Math.PI/2"
+    },
+    {
+      "label": "W (mirrored)",
+      "js": "salas[0].h=Math.PI"
+    },
+    {
+      "label": "Biting (wind-up)",
+      "js": "salas[0].h=Math.PI;salas[0].st='bwind'"
+    },
+    {
+      "label": "Tail whip",
+      "js": "salas[0].h=Math.PI/2;salas[0].st='whip';salas[0].sd=1"
+    },
+    {
+      "label": "In its pool",
+      "js": "const Q=gard.pools.filter(q=>q.r>3).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];P.x=Q.x-Q.r-1.2;P.y=Q.y;salas[0].x=Q.x-Q.r+2;salas[0].y=Q.y;salas[0].h=Math.PI"
+    }
+  ],
+  "cols": [
+    {
+      "label": "Player front",
+      "js": "P.d8=2"
+    },
+    {
+      "label": "Player side",
+      "js": "P.d8=0"
+    },
+    {
+      "label": "Player back",
+      "js": "P.d8=6"
+    }
+  ],
+  "settle": 10
+}
