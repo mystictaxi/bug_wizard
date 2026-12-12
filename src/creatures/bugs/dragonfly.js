@@ -9,7 +9,7 @@ let dflies=[];
 const DF={HP:4,Z:13/* flying at his shoulder, art px */,AGGRO:6.5,LEASH:12,DIVE:12,REACH:.62,AIM:.38,MAX_AT:2,c:new Map(),g:new Map()};
 const DF_RAMP={b:['#0e1a3a','#183165','#2c55a0','#3a6cc0']/* the body: blue, lighter than the other bugs so it shows on the black and brown bog */,c:['#0a1228','#122650','#1e3e78','#2c55a0']/* the tail's darker rings */,w:['#241c40','#806bb8','#9582d1','#a895de']/* pale lavender wings */,m:['#000000','#1a0c10','#3f263f','#3f263f']/* the mouth */};
 /* the dragonfly in its own space (x forward, art px), wing beat fr 0..2 (up, level, down), bite: the mouth open */
-function dflyParts(fr,bite){const P=[],S=.85;
+function dflyParts(fr,bite){const P=[],S=.6;
   P.push({x:9*S,y:0,z:0,a:1.8,b:1.9,c:1.8,m:'b'});/* the head */
   for(const sd of[-1,1])P.push({x:9.6*S,y:sd*1.5,z:1,a:1,b:1,c:1.1,m:'E'});/* the eyes: two great red domes */
   if(bite){for(const sd of[-1,1])P.push({x:12.4*S,y:sd*1.3,z:-1.6,a:1.6,b:.7,c:.7,yaw:sd*.5,m:'m'});P.push({x:11.6*S,y:0,z:-1.4,a:1.3,b:1.2,c:.9,m:'m'})}/* the jaws spread */
@@ -38,7 +38,7 @@ function hurtDfly(e,d){if(e.st==='fall')return;e.hp-=d;e.flash=.1;if(e.st!=='div
   if(e.hp<=0){e.st='fall';e.k=0;sfx('squeal');bestNote('dfly');award('dfly');burst(e.x,e.y-e.z/16,8,'#1c2438',3)}}
 /* a swarm over every pool: two over a small one, up to five over a big one (none right where you come in) */
 function dflyPlace(){dflies=[];const G=gard;if(!G||!G.crag||!G.pools)return;
-  for(const q of G.pools){if(Math.hypot(q.x-L1.start[0],q.y-L1.start[1])<9)continue;const n=Math.max(2,Math.min(5,Math.round(q.r*.7)+Math.floor(Math.random()*2)));for(let i=0;i<n;i++){const a=Math.random()*6.283,r=q.r*rnd(.3,.9);dflies.push({kind:'dfly',x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:q,st:'hover',k:rnd(0,1),T:rnd(.2,1.2),hp:DF.HP,max:DF.HP,flash:0,cd:rnd(0,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
+  for(const q of G.pools){if(Math.hypot(q.x-L1.start[0],q.y-L1.start[1])<9)continue;const n=q.r>5&&Math.random()<.5?2:1;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=q.r*rnd(.3,.9);dflies.push({kind:'dfly',x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:q,st:'hover',k:rnd(0,1),T:rnd(.2,1.2),hp:DF.HP,max:DF.HP,flash:0,cd:rnd(0,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
 function dflyUpdate(dt){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&G.rect||[0,0,W,H],atk=dflies.filter(e=>e.st==='aim'||e.st==='dive').length;
   for(const e of dflies){e.flash-=dt;e.k+=dt;e.cd-=dt;if(e.studio){dflyStudio(e,dt);continue}if(e.st==='hover'&&Math.abs(e.x-P.x)+Math.abs(e.y-P.y)>30&&!e.pin)continue;/* far off they hang where they are */if(e.pin)continue;/* held still for a picture */
     if(e.st==='fall'){e.z=Math.max(0,e.z-dt*40);e.h+=dt*14;if(e.z<=0&&!e.gone){e.gone=1;splatter(e.x,e.y,.6,null);sfx('splat')}continue}
@@ -57,7 +57,7 @@ function dflyUpdate(dt){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&G
     /* it moves like a dragonfly: dead still, then a snap to the next spot at full speed, then dead still again; no easing in or out */
     if(sp&&e.tx!=null){const dx=e.tx-e.x,dy=e.ty-e.y,l=Math.hypot(dx,dy);if(l>sp*dt){e.vx=dx/l*sp;e.vy=dy/l*sp}else{e.x=e.tx;e.y=e.ty;e.vx=e.vy=0;e.tx=null}}
     else if(e.st!=='dive'&&e.st!=='aim'){e.vx=e.vy=0;if(Math.random()<dt*3){e.x+=rnd(-.04,.04);e.y+=rnd(-.03,.03)}/* a twitch where it hangs */}
-    /* the others keep a wingspan off */for(const o of dflies)if(o!==e&&o.st!=='fall'&&Math.abs(o.x-e.x)<1&&Math.abs(o.y-e.y)<1){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<.9&&dd>1e-3){e.x+=dx/dd*(.9-dd)*.5;e.y+=dy/dd*(.9-dd)*.5}}
+    /* the others keep a wingspan off */for(const o of dflies)if(o!==e&&o.st!=='fall'&&Math.abs(o.x-e.x)<1&&Math.abs(o.y-e.y)<1){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<.7&&dd>1e-3){e.x+=dx/dd*(.7-dd)*.5;e.y+=dy/dd*(.7-dd)*.5}}
     e.x=Math.max(rx+1,Math.min(rx+rw-1,e.x+e.vx*dt));e.y=Math.max(ry+1,Math.min(ry+rh-1,e.y+e.vy*dt));/* it flies over anything, but never off the map */
     const v=Math.hypot(e.vx,e.vy);if(e.st!=='aim'){if(v>1.2)e.h=Math.atan2(e.vy,e.vx);else if(e.st==='stalk'&&Math.random()<dt*4)e.h=Math.atan2(P.y-e.y,P.x-e.x)/* it snaps round to you now and then */}}
   dflies=dflies.filter(e=>!e.gone)}
