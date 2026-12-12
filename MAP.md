@@ -277,7 +277,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `modes/swarm-test.js` | 15 | SWARMM, swarmDrop, gameOver, win, clock |
 | `ui/bestiary.js` | 19 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
-| `ui/bestiary-ui.js` | 49 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, toTitle, endJoy, SPD, setSchem |
+| `ui/bestiary-ui.js` | 51 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, endJoy, SPD, setSchem |
 | `modes/bench.js` | 15 | — |
 | `pub/opening.js` | 4 | — |
 | `pub/talk-lines.js` | 34 | TALK |
