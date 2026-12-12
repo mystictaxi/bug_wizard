@@ -2,7 +2,7 @@
 
 ## Checklists (check before building and before pushing)
 
-Mirrors the bible's Checklists tab (its first tab). Which applies: any character, creature, prop, building or tile → Art.
+Mirrors the bible's Checklists tab (its first tab). Which apply: any character, creature, prop, building or tile → Art; a map, region, room or terrain → Level + Art; an enemy or boss → Enemies + Art + Combat; weapons, boosts, gear, pickups, fuel → Combat (+ UI if it shows in the HUD); HUD, menus, title, banners → UI; story, lines, any in-game words → Story; every change → Code and push.
 
 **Art** (characters, creatures, props, buildings, tiles)
 1. Size to the player, not to metres: 31 art px tall (hood tip to boot sole, about 2 tiles; 16 art px a tile), 22 across the body (about 32 with the flamethrower); knee 4, waist 8-9, shoulder 12, eyes 19. Chibi: big head, short body. People and creatures use his proportions; body-sized things are as long as he is tall.
@@ -15,6 +15,54 @@ Mirrors the bible's Checklists tab (its first tab). Which applies: any character
 8. Organic shapes: rounded path and forest corners, wandering edges, jogging ledges; no holes in tree tops.
 9. Reuse first: the game's water, algae, mist, ledge rock, boulders, ground and furniture art; recolour, don't remake.
 10. Review beside the player: every new character, creature or building gets a `tools/capture` sheet with it standing next to him (copy `tools/capture/recipes/beside-player.json`): front, side, back, dark and near a flame, CRT on and off. Push with the sheet attached.
+
+**Level and map**
+1. The forest's rules are the base for every level (bible: Level building rules).
+2. Reuse the game's water, algae, mist, ledge rock (`ldgArt`), boulders and ground; recolour.
+3. No boxes: edges wander 0-3 tiles, corners rounded (6-tile quarter circle), shores with sunk stones, anything past an edge dithers to black.
+4. Ledges: see the Ledges rule below (10-tile stretches, 3-tile holds, jog ≤ face height, 4 clear tiles, 8 rows off the south edge); hop off any lip, low banks climbable.
+5. A face stands on its path's edge with water starting at its foot; falls only where water above reaches the lip.
+6. No two boulders within 14 tiles; trees never overlap; leaf litter thins out gradually.
+7. No invisible walls: anything that blocks is drawn. Nothing glows in the dark unless meant to.
+8. Spaces have a point: dread before action, rooms that tell you something, something to exploit in every fight space.
+9. Layouts are JSON in `levels/`; a new map gets a title-screen button, a `MAPS` line in the pieces audit, and bot goals. Push straight away with a capture sheet.
+
+**Enemies and bosses**
+1. Gross, scary, a little goofy; bosses needn't be animals; fresh ideas over genre staples.
+2. Flat 2D, 8 facings (5 drawn, 3 mirrored), sized to the player, reviewed beside him (Art 10).
+3. Bugs: solid black bodies, black outline, small torch rim only; eyes solid #39ff14 pixels, no glow (striders red). Other creatures lit in palette steps like Worb and the ghouls.
+4. No life bar on a normal enemy until hurt; queens and bosses always (bright red). Warnings draw over grass; enemies in grass are drawn in depth.
+5. One bug to a tile; enemies never pass through each other. Big enemies show a fire splash where the flame connects. Grabs are escaped by wiggling the stick, never by waiting.
+6. One bot: a `threats()` entry, no per-map fighting branch; the bot only knows what it has seen.
+7. Keep the kind name (bestiary save key); add a studio subject, an inspect source, and a Bestiary entry in the bible.
+
+**Combat, weapons and pickups**
+1. Two weapons, one in hand (Tab / Weapon button); auto-attack follows it; bombs are the only other tool.
+2. Boosts (orbs): 30 s each (`BOOST_T`), retaking refills and adds a level up to 5, death ends all; from offers, sprees, chests.
+3. Gear: permanent, survives death, one upgrade per thing found once, at most one per dungeon, a visible change found with a big moment.
+4. Fuel: flame drains it, sword uses none; refills drop in fights, canisters at random spots; no gimmick loops.
+5. Pickups don't glow (toned like props); no currency, salvage or junk; webs always trap until burnt or cut.
+6. Simple over clever. Test every case yourself (every facing, keys and mouse, each weapon) before handing back.
+
+**UI and HUD**
+1. Square view: 16×16 tiles at 3x on desktop, HUD in side panels; phone: full-width square, HUD above/below.
+2. No score, no weapon-progress bar.
+3. Text for big events only (`TXT_BIG`, `showBanner`), below the player, never over the action.
+4. Never white (light blue, purple, teal or pale gold). Life bars bright red; boost bars drain in their colour.
+5. Every new map gets a title-screen button. Check at 1280×800 and on a phone, CRT on and off, in a capture sheet.
+
+**Story and text**
+1. Grim and quiet; no relief or celebration (only exception: the INFESTATION CLEARED banner).
+2. Mysterious, minimal narrative. Never name the region, Earth or the year; hints only, never confirm.
+3. Few words on screen; fresh ideas over tropes; nothing in game text about how it was made.
+
+**Code and push**
+1. Edit `src/` and build; never `index.html`. Levels are JSON.
+2. Pull the latest main right before building, pushing or republishing.
+3. The pieces audit passes; refactors are checked pixel for pixel (`tools/regress`).
+4. Capture sheet for visual changes; every case tested by hand for gameplay; a bot run when fighting logic changed.
+5. Push to main and the session branch when the checks pass, republish the game page, give the link.
+6. No AI traces (see below). Update the bible when a new rule is agreed, dated by the owner's local date.
 
 - **Code layout:** the game's source is `src/` (about 100 files by subject: `core/`, `render/`, `props/`, `creatures/`, `bosses/`,
   `levels/`, `zones/`, `cart/`, `outdoors/`, `pub/`, `studio/` ...). `python3 build.py` joins them in `src/files.txt` order into
