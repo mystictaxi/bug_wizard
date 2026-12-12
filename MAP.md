@@ -106,7 +106,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ghoul` | creature ghoul | Ghoul (crypt undead) | `creatures/undead/ghoul.js` | `ghoul` |
 | `skull_chain` | creature skull_chain | Skull chain (crypt boss), one head | `creatures/undead/skull-chain.js` | `skull_chain` |
 | `larva` | bug milli | Larva | `creatures/undead/skull-chain.js` | — |
-| `mule_cart` | prop | Mule cart (the ride in) | `pub/cart-ride.js` | — |
+| `snail_cart` | prop | Snail cart (the ride in) | `pub/cart-ride.js` | — |
 
 ## Files
 
@@ -292,6 +292,6 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/room-scene.js` | 29 | L1PUB, PUBSPOT, pubKit, PUBM, PUBDBG, pubStart, pubInit, pubLeave, pubSay, pubLine, pubAdvance, pubSfx, pubBlip, pubTemper |
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
-| `pub/cart-ride.js` | 147 | RIDE_TALK, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideSkip, rideEnd, rideClop, rideTick, RIDEP, rideArt, rideOutline, rideBack, rideDriver, rideMule, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw |
+| `pub/cart-ride.js` | 150 | RIDE_TALK, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideSkip, rideEnd, rideClop, rideTick, RIDEP, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw |
 | `studio/studio.js` | 102 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `core/boot.js` | 5 | — |
