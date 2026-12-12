@@ -1,5 +1,21 @@
 # BUG WIZARD: notes for Claude
 
+## Checklists (check before building and before pushing)
+
+Mirrors the bible's Checklists tab (its first tab). Which applies: any character, creature, prop, building or tile → Art.
+
+**Art** (characters, creatures, props, buildings, tiles)
+1. Size to the player, not to metres: 31 art px tall (hood tip to boot sole, about 2 tiles; 16 art px a tile), 22 across the body (about 32 with the flamethrower); knee 4, waist 8-9, shoulder 12, eyes 19. Chibi: big head, short body. People and creatures use his proportions; body-sized things are as long as he is tall.
+2. Buildings at true scale to him: doors he walks through with head room, rooms he could move in (Worb's hut came out too small).
+3. NES palette: every pixel on a palette colour and light step; muted, pulled toward grey; nothing white (light blue, purple, teal or pale gold); black detail never lit. Only fire, bug eyes (#39ff14), strider eyes, life bars and upgrades keep their own colours.
+4. Two tones a material plus a black outline, on a pixel grid at the player's scale, in hard steps; no smooth gradients, no hand-rolled shading.
+5. Flat 2D sprites in 8 facings (5 drawn, 3 mirrored), animated frame by frame; never a smooth 3D-looking turn.
+6. Light like the walls: `wallLight`/`propTone` (cold cast off stone), warm `rimLight` from flames only, contact shadow. No object glows (no halos on pickups or props); only real flames and glow fungi give light.
+7. 3/4 view: 1:1 oblique, tops at real depth (`TOP_DEPTH`), round things round; layered with the player by depth, nothing floating or clipping.
+8. Organic shapes: rounded path and forest corners, wandering edges, jogging ledges; no holes in tree tops.
+9. Reuse first: the game's water, algae, mist, ledge rock, boulders, ground and furniture art; recolour, don't remake.
+10. Review beside the player: every new character, creature or building gets a `tools/capture` sheet with it standing next to him (copy `tools/capture/recipes/beside-player.json`): front, side, back, dark and near a flame, CRT on and off. Push with the sheet attached.
+
 - **Code layout:** the game's source is `src/` (about 100 files by subject: `core/`, `render/`, `props/`, `creatures/`, `bosses/`,
   `levels/`, `zones/`, `cart/`, `outdoors/`, `pub/`, `studio/` ...). `python3 build.py` joins them in `src/files.txt` order into
   `index.html` (and its copy `nes.html`), runs `node --check`, and rewrites `MAP.md`. **Never edit `index.html` by hand** (a hook

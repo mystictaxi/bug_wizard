@@ -1,0 +1,15 @@
+{
+  "title": "Beside the player (scale check)",
+  "note": "Any new character, creature or building stands next to the player before it is pushed. Copy this file, put the new thing in 'each' (Worb here), keep the player in every cell.",
+  "map": "forest",
+  "look": "nes",
+  "view": [6, 4],
+  "zoom": 3,
+  "each": "npcs.length=0;npcs.push({kind:'worb',x:P.x+1.5,y:P.y+.05})",
+  "cols": [
+    {"label": "Player front", "js": "P.d8=2"},
+    {"label": "Player side", "js": "P.d8=0"},
+    {"label": "Player back", "js": "P.d8=6"}
+  ],
+  "settle": 10
+}
