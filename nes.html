@@ -9201,16 +9201,20 @@ function bogPlants(G,rn){const[rx,ry,rw,rh]=G.rect,RD=GPI('reed'),mi=2+FLOORK.in
     if(H){const e=Math.hypot((x+.5-H.x)/1.2,y+.5-(H.yb-1));/* Worb's hut sits in a thicket: tall sedge, dock and butterbur close round it, a gap at the door */
       if(e<8.5&&!(Math.abs(x+.5-H.x)<2&&y>=H.yb)){G.grass[k]=2;(G.thick||(G.thick=new Uint8Array(N)))[k]=1;if(e>4.5&&rn()<(e<6.5?.55:.3))G.weed[k]=pk(HV)}}}
   /* nothing grows on the boards, nor stands up over them from the row below; beside them only short turf */
-  if(G.bwT)for(let k=W;k<N-W;k++)if(G.bwT[k]){for(const q of[k,k+W]){if(G.bwT[q]&&q!==k)continue;G.grass[q]=0;G.weed[q]=0;if(G.thick)G.thick[q]=0}for(const q of[k-1,k+1,k-W]){if(G.bwT[q])continue;G.weed[q]=0;if(G.grass[q]>1)G.grass[q]=1;if(G.thick)G.thick[q]=0}};bogBrushLay(G)}
+  if(G.bwT)for(let k=W;k<N-W;k++)if(G.bwT[k]){for(const q of[k,k+W]){if(G.bwT[q]&&q!==k)continue;G.grass[q]=0;G.weed[q]=0;if(G.thick)G.thick[q]=0}for(const q of[k-1,k+1,k-W]){if(G.bwT[q])continue;G.weed[q]=0;if(G.grass[q]>1)G.grass[q]=1;if(G.thick)G.thick[q]=0}};bogRuinFloor(G);bogBrushLay(G)}
 // Worb's hut: walk up to it and you get the wading boots (for now: Worb himself isn't built)
 function bogHut(){const G=gard;if(!G||!G.crag||BOOTS||!G.isle||state!=='play')return;if(Math.hypot(P.x-G.isle.x,P.y-(G.isle.yb+1.2))<2.2){BOOTS=1;P.sink=0;showBanner('WADING BOOTS','the mud no longer takes you')}}
 // ---- the boardwalk: old planks laid along the trail on posts over the wet peat, sagging, some missing (where the forest has its dirt trail).
 // Baked once for the whole map at 16 px a tile, drawn with the ground, marked as wood in the furniture mask so it takes the walnut ramp.
 function bogBoardArt(){const G=gard;if(G.bwA!==undefined)return G.bwA;const S=16,B=G.bw||[],GM=G.bwGap;if(!B.length)return G.bwA=null;let x0=W,y0=H,x1=-1,y1=-1;
   for(const[a,b,c,d]of B){x0=Math.min(x0,Math.floor(Math.min(a,c))-1);y0=Math.min(y0,Math.floor(Math.min(b,d))-1);x1=Math.max(x1,Math.floor(Math.max(a,c))+1);y1=Math.max(y1,Math.floor(Math.max(b,d))+1)}
+  for(const R of G.ruins||[]){x0=Math.min(x0,R.x-1);y0=Math.min(y0,R.y-1);x1=Math.max(x1,R.x+R.w);y1=Math.max(y1,R.y+R.d)}/* the huts' floors are on it too */
   x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(W-1,x1);y1=Math.min(H-1,y1);const W0=(x1-x0+1)*S,H0=(y1-y0+1)*S,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
   const WD=[[24,18,14],[36,24,18],[63,43,35],[81,57,45],[103,75,59]]/* the walnut ramp, darkest first */,put=(x,y,C)=>{if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255},
     gap=(x,y)=>{const tx=Math.floor(x/S),ty=Math.floor(y/S),k=tx+ty*W;return tx<0||ty<0||tx>=W||ty>=H||GM&&GM[k]||G.brush&&G.brush.has(k)&&!G.brush.get(k).gone/* hidden under a thorn bush */},hs=(a,b,s)=>{const v=Math.sin(a*12.9898+b*78.233+s*7.13)*43758.5453;return v-Math.floor(v)};
+  // the huts' floors: old boards laid east-west, seams dark, butt joints staggered, a board missing here and there
+  for(const R of G.ruins||[])for(let y=R.y*S;y<(R.y+R.d)*S;y++){const row=Math.floor(y/5),cy=y%5;for(let x=R.x*S;x<(R.x+R.w)*S;x++){const len=22+Math.floor(hs(row,R.v,21)*18),off=Math.floor(hs(row,R.v,22)*len),sx=(x+off)%len,seg=Math.floor((x+off)/len);
+    if(hs(row,seg+R.v*9,23)<.07)continue;/* a missing board: the peat shows through */let v=cy===4?0:cy===0?3:2;if(sx===0)v=0;if(sx===1)v=3;if(hs(row*3+seg,R.v,24)<.3&&v===2)v=1;if(hs(x>>1,y,25)<.05)v=Math.max(0,v-1);put(x-x0*S,y-y0*S,WD[v])}}
   // the boardwalk as in the reference: two long narrow planks side by side, in straight runs that meet at an angle (each run reaches a little
   // past its ends so the corners close); a cross-board under them every so often, its ends showing on both sides; butt joints staggered,
   // the odd plank missing or cracked. The plank on the north or west side catches the light
@@ -9330,7 +9334,9 @@ piece('thorn_bush',{kind:'prop',label:'Thorn bush (bog: blocks the way, burns)',
 // drawn at its own row ('h' runs east-west, 'v' a side wall tile), so the player stands inside between them in depth
 function bogRuinWalls(G,solidify){for(const R of G.ruins||[]){const rn=gRng(9137+R.v*311),door=x=>x>=R.x+2&&x<=R.x+4,add=(x,y,w,ruin,ht,o)=>{solidify(x,y,w,1);G.rocks.push(Object.assign({x,y,w,d:1,ruin,ht,sd:(rn()*1e9)>>>0,ruinOf:R},o||{}))};
   for(const[row,tall,dr]of[[R.y,1,R.north],[R.y+R.d-1,0,!R.north]]){let x0=null;for(let x=R.x;x<=R.x+R.w;x++){const gap=x===R.x+R.w||dr&&door(x)||!tall&&x===R.x+5&&rn()<.5;if(!gap&&x0==null)x0=x;if(gap&&x0!=null){add(x0,row,x-x0,'h',tall?30:9,{back:tall});x0=null}}}
-  for(let y=R.y+1;y<R.y+R.d-1;y++)for(const sd of[-1,1])add(sd<0?R.x:R.x+R.w-1,y,1,'v',Math.round(26-(y-R.y)*5+rn()*4),{side:sd})}}
+  for(let y=R.y+1;y<R.y+R.d-1;y++)for(const sd of[-1,1])add(sd<0?R.x:R.x+R.w-1,y,1,'v',Math.round(26-(y-R.y)*5+rn()*4),{side:sd})
+  /* what's left inside: a few crates, a barrel and sacks against the walls (one hides the boost: burn them to find it) */
+  R.stash=[];for(const[a,b,f]of[[1,1,FT.CRATE],[2,1,FT.BARREL],[5,1,FT.CRATE],[5,2,FT.SACK],[1,3,FT.CRATE]]){const k=R.x+a+(R.y+b)*W;if(solid[k])continue;solid[k]=2;furn[k]=f;fdir[k]=0;G.grass[k]=0;R.stash.push(k)}}}
 function gRuinArt(R){if(R.art)return R.art;const rn=gRng(R.sd),fw=R.w*16,mh=R.ht+14,W0=fw+4,H0=mh+16+6,yB=H0-2,c=document.createElement('canvas');c.width=W0;c.height=H0;
   const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int16Array(W0*H0).fill(-1),put=(x,y,k)=>{if(x>=0&&y>=0&&x<W0&&y<H0)T[x+y*W0]=k},TH=6;
   const stone=(x,y,base,cr)=>{const off=(cr%2)*4,bw=7+Math.floor(gVN(cr,Math.floor((x+off)/8),R.sd&63)*3),bx=(x+off)%bw,cy=(base-y)%5;let k=cy===4?0:bx===0?0:cy===3?3:2;if(k>=2&&gVN(x*.2,y*.25,(R.sd&63)+3)>.7)k=10+(k>2?1:0);return k};
@@ -9342,8 +9348,10 @@ function gRuinArt(R){if(R.art)return R.art;const rn=gRng(R.sd),fw=R.w*16,mh=R.ht
   for(let q=0;q<W0*H0;q++){const v=T[q];if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&T[q-1]>=0)||(x<W0-1&&T[q+1]>=0)||(y>0&&T[q-W0]>=0)||(y<H0-1&&T[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
     const C=v>=100?(v===100?[22,14,12]:CRG_TH[v-100]):v>=10?CRG_LCH[v-10]:CRG_R[v],p=q*4;D[p]=C[0];D[p+1]=C[1];D[p+2]=C[2];D[p+3]=255}
   g.putImageData(id,0,0);return R.art={c,W0,H0,ay:yB-8,hz:R.ht+TH}}
-/* what each hut holds, set out at every start: a fuel can and a boost (the spare planks wait for the loose planks) */
-function bogRuinLoot(){const G=gard;if(!G||!G.ruins)return;const pool=Object.keys(MODS);for(const R of G.ruins){drops.push({x:R.x+1.6,y:R.y+1.7,kind:'fuel',v:FUEL.canV,life:1e9,can:1});drops.push({x:R.x+R.w-1.8,y:R.y+1.8,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'ruin'+R.v,life:1e9,ph:Math.random()*6.283,rise:0})}}
+/* what each hut holds, set out at every start: a fuel can in the open and a boost hidden in one of its crates (the spare planks wait for the loose planks) */
+/* the huts' floors (drawn with the boards, bogBoardArt): dry, no grass or weeds inside */
+function bogRuinFloor(G){for(const R of G.ruins||[])for(let y=R.y;y<R.y+R.d;y++)for(let x=R.x;x<R.x+R.w;x++){const k=x+y*W;G.path[k]=1;G.grass[k]=0;G.weed[k]=0;if(G.thick)G.thick[k]=0;if(G.wet)G.wet[k]=0}}
+function bogRuinLoot(){const G=gard;if(!G||!G.ruins)return;const pool=Object.keys(MODS);for(const R of G.ruins){drops.push({x:R.x+5.5,y:R.y+3.5,kind:'fuel',v:FUEL.canV,life:1e9,can:1});const st=(R.stash||[]).filter(k=>solid[k]===2&&furn[k]);if(!st.length)continue;const k=st[Math.floor(Math.random()*st.length)];drops.push({x:k%W+.5,y:(k/W|0)+.7,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'ruin'+R.v,hid:[k],life:1e9,ph:Math.random()*6.283,rise:0})}}/* the boost hidden in one of the hut's crates, barrels or sacks: burn it to find it */
 piece('ruined_hut',{kind:'prop',label:'Abandoned hut (bog: half fallen in, fuel and a boost inside)',studio:['ruined_hut'],art:gRuinArt,drawnBy:'gDrawCrag (src/outdoors/crags.js) with ruin:h/v; laid by bogLayout, walls by bogRuinWalls, gard.ruins lists the huts'});
 // ---- deer: a few does grazing in the long grass. Harmless: they lift their heads when you come near and bound off if you come closer.
 // Frames baked once (34x30 art px, facing east; west is the mirror), lit like a prop (cold cast: fur, not stone)
