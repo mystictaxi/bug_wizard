@@ -6,7 +6,7 @@
 // pale lavender wings and red eyes (as the striders') that stand out against the algae; black outline, a small torch rim.
 piece('dragonfly',{kind:'bug',bug:'dfly',label:'Dragonfly',studio:['dfly'],drawnBy:'drawDfly via bogFoeQueue (creatures/bugs/dragonfly.js)'});
 let dflies=[];
-const DF={HP:4,Z:13/* flying at his shoulder, art px */,AGGRO:6.5,LEASH:12,DIVE:12,REACH:.62,AIM:.38,MAX_AT:2,c:new Map(),g:new Map()};
+const DF={HP:1.5,Z:13/* flying at his shoulder, art px */,AGGRO:6.5,LEASH:12,DIVE:12,REACH:.62,AIM:.38,MAX_AT:2,c:new Map(),g:new Map()};
 const DF_RAMP={b:['#0e1a3a','#183165','#2c55a0','#3a6cc0']/* the body: blue, lighter than the other bugs so it shows on the black and brown bog */,c:['#0a1228','#122650','#1e3e78','#2c55a0']/* the tail's darker rings */,w:['#241c40','#806bb8','#9582d1','#a895de']/* pale lavender wings */,m:['#000000','#1a0c10','#3f263f','#3f263f']/* the mouth */};
 /* the dragonfly in its own space (x forward, art px), wing beat fr 0..2 (up, level, down), bite: the mouth open */
 function dflyParts(fr,bite){const P=[],S=.6;
@@ -30,7 +30,7 @@ function drawDfly(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDfly(e),
   /* its shadow on the ground under it, smaller and fainter the higher it flies */
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000000';const sw=Math.max(3,Math.round(9-z*.25));for(let a=-sw;a<=sw;a++)for(let b=-1;b<=1;b++){if((a*a)/(sw*sw)+(b*b)/2>1||(a+b)&1)continue;ctx.fillRect(px+a*u,fy+b*u,u,u)}
   const L=pmLight(e),c=dflyArt(v,mir,fr,bite,L);ctx.drawImage(c,px-20*u,fy-(24+z)*u,c.width*u,c.height*u);ctx.restore();
-  if(e.hp<e.max&&e.st!=='fall')(draw.fbars||(draw.fbars=[])).push([px,fy-(z+16)*u,Math.max(0,e.hp/e.max)])}
+}/* no life bar: one touch of flame or a cut finishes it */
 function dflyLive(e){return e.st!=='fall'}
 /* where it is to aim at, burn or cut: its body, up in the air */
 function dflyAt(e){return[e.x,e.y-e.z/16]}

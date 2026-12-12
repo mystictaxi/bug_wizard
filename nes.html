@@ -2951,18 +2951,19 @@ function boostHud(x,y,side){if(!KS.mods.size)return;ctx.save();ctx.font='700 10p
     ctx.fillStyle=c;ctx.fillText(nm.toLowerCase()+(n>1?' '+n:''),bx,by);ctx.fillStyle='rgba(20,14,12,.85)';ctx.fillRect(bx,by+3,w,3);ctx.fillStyle=low?'#fff':c;ctx.fillRect(bx,by+3,Math.round(w*f),3);i++}
   ctx.restore()}
 // fuel (design bible, Combat pickups, Dec 11): the flamethrower burns fuel while it fires; the sword uses none. Refills drop in fights
-// (a dead ghoul, beetle or big bug may leave a can) and canisters lie at random spots round the map. The crypt and the forest run on fuel;
+// (a dead ghoul, beetle or big bug may leave a can) and canisters lie at random spots round the map. The crypt, the forest and the bog run on fuel;
 // everywhere else the tank stays full (fuelOn).
 //   burn   tank used per second of fire (100 = full)      drop  chance a kill leaves a can, rising as the tank runs low (low)
 //   dropV  fuel in a dropped can                          cans  canisters on the map per 1000 floor tiles, each canV, gap tiles apart
 const FUEL={burn:5,drop:.14,low:.2,dropV:20,cans:2.5,canV:35,gap:16,start:12};
-function fuelOn(){return(CRM||FOM&&!CGM&&!RDM)&&!STUDIO}
+function fuelOn(){return(CRM||FOM&&!RDM)&&!STUDIO}
 function fuelBurn(dt){if(!fuelOn()){P.fuel=100;return}P.fuel=Math.max(0,P.fuel-dt*FUEL.burn);if(window.FUELST)FUELST.fire+=dt}
 // a kill in a fight: the drier the tank, the likelier a can (drop at full, drop+low when empty)
 function fuelKillDrop(x,y){if(!fuelOn())return;const ch=FUEL.drop+FUEL.low*(1-P.fuel/100);if(Math.random()>=ch)return;
   drops.push({x:x+rnd(-.3,.3),y:y+rnd(-.2,.2),kind:'fuel',v:FUEL.dropV,life:1e9});if(window.FUELST)FUELST.dropped++}
 // canisters on open floor, spread over the map, none by the start: the crypt's wading floor, or (the forest) dry ground walkable from the start
 function fuelFloor(){const f=new Uint8Array(N);if(CRM){for(let k=0;k<N;k++)if(!solid[k]&&CRY.d[k])f[k]=1;return f}
+  if(CGM){const G=gard;for(let k=0;k<N;k++)if(!solid[k]&&!bogSoft(k)&&(!G.wet||!G.wet[k]||G.bwT&&G.bwT[k]))f[k]=1;return f}/* the bog: cans lie on the planks and the firm ground, never out in the mud */
   const q=[Math.floor(SX)+Math.floor(SY)*W];f[q[0]]=1;while(q.length){const k=q.pop(),x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b,nk=nx+ny*W;if(nx<1||ny<1||nx>=W-1||ny>=H-1||f[nk]||isSolid(nx,ny)||wetTile(nx,ny))continue;f[nk]=1;q.push(nk)}}return f}
 function fuelCans(){if(!fuelOn())return;const fm=fuelFloor();let fl=0;for(let k=0;k<N;k++)if(fm[k])fl++;const n=Math.round(fl/1000*FUEL.cans),got=[];
   for(let q=0,tr=0;q<n&&tr<n*200;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;
@@ -8264,7 +8265,7 @@ function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;const wi=2+FLOORK.ind
 // a pond's outline: distance from its middle over its radius in that direction (1 on the shore); an oval, a little wider than deep, wobbling softly
 // the scum's bits by 8 px cell of where they rest, so whatever stirs them finds them without walking them all
 function algCell(Pl,cx,cy){const B=algB(Pl),c=cx+cy*4096;let L=B.get(c);if(L||!Pl.lz)return L;L=[];B.set(c,L);const F=Pl.F,W0=Pl.W0,H0=Pl.H0;
-  for(let y=cy*8;y<cy*8+8;y++)for(let x=cx*8;x<cx*8+8;x++){if(x<0||y<0||x>=W0||y>=H0||F[x+y*W0]<=(gard.crag?.02:.5)||!gard.crag&&ghs(x+Pl.x0*16,y+Pl.y0*16,91)>.82)continue;const n=Math.sin(x*.21+y*.37)+Math.sin(x*.07-y*.13+Pl.ph);L.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:n>.3?1:0})}return L}/* a cell's scum, made the first time it is wanted (the crags' water is too big to make all at once) */
+  for(let y=cy*8;y<cy*8+8;y++)for(let x=cx*8;x<cx*8+8;x++){if(x<0||y<0||x>=W0||y>=H0||F[x+y*W0]<=(gard.crag?.02:.5)||!gard.crag&&ghs(x+Pl.x0*16,y+Pl.y0*16,91)>.82)continue;L.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:ghs(x+Pl.x0*16,y+Pl.y0*16,57)>.12?1:0})/* one even colour with a fine speck of the darker one: broad patches of two colours turned into big blotches where the torchlight steps them apart */}return L}/* a cell's scum, made the first time it is wanted (the crags' water is too big to make all at once) */
 function algB(Pl){if(!Pl.ab){Pl.ab=new Map();for(const a of Pl.alg){const c=(a.x>>3)+(a.y>>3)*4096;let L=Pl.ab.get(c);if(!L)Pl.ab.set(c,L=[]);L.push(a)}}return Pl.ab}
 function gPondD(Q,x,y){const dx=(x-Q.x)/(Q.sx||1)/* the swamp is a long oval */,dy=(y-Q.y)*1.15,a=Math.atan2(dy,dx),R=Q.r*(1+.12*Math.sin(2*a+Q.x*1.7)+.07*Math.sin(3*a+Q.y*2.3));return Math.hypot(dx,dy)/R}
 function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new Set(T),sd=T[0],isW=(x,y)=>set.has(x+y*W);
@@ -9041,7 +9042,7 @@ piece('worb_hut',{kind:'prop',label:"Worb's hut",studio:['worb_hut'],art:gHutArt
 // ---- the toxic water: wade into it anywhere, but it eats at you (owner, Dec 11: "you have to walk through the toxic water and take damage"):
 // a hit a moment after you step in, then one every CRG_TOX seconds you stay in, a sickly green fizz round your feet
 const CRG_TOX=1.1;
-function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=.35;return}
+function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=Math.min(.35,(P.toxT??.35)+dt*.25);return}/* the grace comes back slowly on dry ground, so dipping in and out still burns */
   if(Math.random()<dt*14)parts.push({x:P.x+rnd(-.4,.4),y:P.y+rnd(-.05,.3),vx:rnd(-.2,.2),vy:rnd(-.9,-.4),life:rnd(.3,.6),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.05,.1)});
   P.toxT=(P.toxT??.35)-dt;if(P.toxT<=0){P.toxT=CRG_TOX;hurtPlayer(1)}}
 piece('toxic_water',{kind:'terrain',label:'Toxic water (hurts)',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
@@ -9865,7 +9866,7 @@ function pmLight(e){let L=worbLight(e.x,e.y,e);const dT=Math.hypot(LX-e.x,LY-e.y
 // pale lavender wings and red eyes (as the striders') that stand out against the algae; black outline, a small torch rim.
 piece('dragonfly',{kind:'bug',bug:'dfly',label:'Dragonfly',studio:['dfly'],drawnBy:'drawDfly via bogFoeQueue (creatures/bugs/dragonfly.js)'});
 let dflies=[];
-const DF={HP:4,Z:13/* flying at his shoulder, art px */,AGGRO:6.5,LEASH:12,DIVE:12,REACH:.62,AIM:.38,MAX_AT:2,c:new Map(),g:new Map()};
+const DF={HP:1.5,Z:13/* flying at his shoulder, art px */,AGGRO:6.5,LEASH:12,DIVE:12,REACH:.62,AIM:.38,MAX_AT:2,c:new Map(),g:new Map()};
 const DF_RAMP={b:['#0e1a3a','#183165','#2c55a0','#3a6cc0']/* the body: blue, lighter than the other bugs so it shows on the black and brown bog */,c:['#0a1228','#122650','#1e3e78','#2c55a0']/* the tail's darker rings */,w:['#241c40','#806bb8','#9582d1','#a895de']/* pale lavender wings */,m:['#000000','#1a0c10','#3f263f','#3f263f']/* the mouth */};
 /* the dragonfly in its own space (x forward, art px), wing beat fr 0..2 (up, level, down), bite: the mouth open */
 function dflyParts(fr,bite){const P=[],S=.6;
@@ -9889,7 +9890,7 @@ function drawDfly(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDfly(e),
   /* its shadow on the ground under it, smaller and fainter the higher it flies */
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000000';const sw=Math.max(3,Math.round(9-z*.25));for(let a=-sw;a<=sw;a++)for(let b=-1;b<=1;b++){if((a*a)/(sw*sw)+(b*b)/2>1||(a+b)&1)continue;ctx.fillRect(px+a*u,fy+b*u,u,u)}
   const L=pmLight(e),c=dflyArt(v,mir,fr,bite,L);ctx.drawImage(c,px-20*u,fy-(24+z)*u,c.width*u,c.height*u);ctx.restore();
-  if(e.hp<e.max&&e.st!=='fall')(draw.fbars||(draw.fbars=[])).push([px,fy-(z+16)*u,Math.max(0,e.hp/e.max)])}
+}/* no life bar: one touch of flame or a cut finishes it */
 function dflyLive(e){return e.st!=='fall'}
 /* where it is to aim at, burn or cut: its body, up in the air */
 function dflyAt(e){return[e.x,e.y-e.z/16]}
@@ -9932,8 +9933,8 @@ function dflyStudio(e,dt){const a=STUDIO.anim||'idle';if(a==='bite'){if(e.k>1.2)
 piece('salamander',{kind:'creature',bug:'sala',label:'Giant salamander',studio:['sala'],drawnBy:'drawSala via bogFoeQueue (creatures/salamander.js)'});
 let salas=[];
 const SL={SC:.7/* about as long as he is tall, tail and all, plus a bit */,HP:90/* tough: a few seconds in the flame */,V:2.7/* it lies dead still until it spots you, then hurries at you */,FLEE:2.9,TURN:2.6,WAKE:6,BITE:1.4,WHIP:2,c:new Map(),g:new Map()};
-const SL_RAMP={s:['#0a0706','#3a2418','#6a4634','#7c533e']/* the skin: mud brown, close to the peat: it lies camouflaged */,d:['#050403','#1e130d','#3a2418','#4a3024']/* its blotches, a step darker */,
-  f:['#0a0706','#4a3024','#8a6446','#9a7452']/* the skin folds along its flanks, catching the light */,l:['#060406','#1a0e14','#2e1a22','#2e1a22']/* the lip line */,
+const SL_RAMP={s:['#040508','#0c0e18','#181c2e','#20263c']/* the skin: blue-black */,d:['#0a1228','#183165','#2c55a0','#3a6cc0']/* its blotches: blue, the dragonflies' blue */,
+  f:['#040508','#122650','#1e3e78','#2c55a0']/* the skin folds along its flanks, blue where they catch the light */,l:['#020204','#0a0a12','#14141e','#14141e']/* the lip line */,
   r:['#12040a','#3a1020','#5a1841','#5a1841']/* inside the mouth */};
 /* the salamander in its own space (x forward, y to its right, art px). pose: '' walking/idle, 'bwind' head up mouth open, 'bite' lunging,
    'twind' the tail curled away from you (sd: the side you're on, +1 its right), 'whip' the tail swung round at you; fr: the walk's step 0..3 */
