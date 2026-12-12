@@ -10,7 +10,8 @@ const AP_FALLEN=[[53,30],[53,31],[54,31],[54,32],[39,66],[38,67],[39,67],[38,68]
 const AP_RAILS=(()=>{const w=[];for(let y=8;y<=12;y++)w.push([33,y]);for(let x=34;x<=37;x++)w.push([x,12]);/* the terrace runs three tiles past the statues: room to walk round them */for(let y=12;y<=20;y++)w.push([38,y]);return[w,w.map(([x,y])=>[92-x,y])]})();
 /* the swarm test room: one bare hall, a nest in the middle, nothing else */
 const L1SW=levelIn(/*@JSON levels/level1-swarm.json@*/);
-let L1=L1MAIN,SWR=false,APM=false,apBar=null;
+const L1UP=levelIn(/*@JSON levels/upgrades.json@*/);/* the upgrade test room (src/modes/upgrade-room.js) */
+let L1=L1MAIN,SWR=false,UPGM=false,APM=false,apBar=null;
 const apIn=(x,y)=>!APM||!L1.bar||(x>L1.bar.x0+.5&&x<L1.bar.x1-.5&&y<L1.bar.y1-.5);// inside the approach's fence
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
 const cellRect=c=>{if(L1M&&L1R[c]){const r=L1R[c];return[r.x-1,r.y-1,r.x+r.w+1,r.y+r.h+1]}const x=(c%G)*C,y=Math.floor(c/G)*C;return[x,y,x+C+1,y+C+1]};

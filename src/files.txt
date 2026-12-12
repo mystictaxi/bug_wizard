@@ -163,6 +163,7 @@ modes/speed-test.js
 render/crt-shader.js
 core/main-loop.js
 modes/swarm-test.js
+modes/upgrade-room.js
 ui/bestiary.js
 data/bestiary-art.js
 ui/bestiary-ui.js

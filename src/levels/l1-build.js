@@ -110,8 +110,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    if(PUBM)pubKit(put,block,run);
    if(CYM)gardenLayout(L1R);else gard=null;
    /* nests: three of the four rooms that can hold one, picked now so no column stands in a nest's clearing */
-   NESTR=SWR?['arena']:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:Math.max(NEST_CLEAR,Math.min(rw,rh)/2-3)/* furniture goes back to the walls: the floor is the swarm's */})}
-   if(!SWR&&!PUBM)placeSupports(L1R.filter(r=>r.role!=='forest')/* no columns in a forest */,room,[[SCX,SCY],[L1SX,L1SY]]);
+   NESTR=SWR?['arena']:UPGM?[]:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:Math.max(NEST_CLEAR,Math.min(rw,rh)/2-3)/* furniture goes back to the walls: the floor is the swarm's */})}
+   if(!SWR&&!PUBM&&!UPGM)placeSupports(L1R.filter(r=>r.role!=='forest')/* no columns in a forest */,room,[[SCX,SCY],[L1SX,L1SY]]);
    if(gard)gardenProps();
    /* ground painted in the level file (an editor's floor brush): its floor pattern over the region's, patch by patch, last one on top, after the auto-dress so what you paint wins; nothing grows through litter, mud or water */
    if(L1.ground&&L1.ground.length){if(!flOv)flOv=new Int16Array(N).fill(-1);for(const[f,x,y,w,h]of L1.ground){const v=2+FLOORK.indexOf(f);if(v<2)continue;for(let yy=Math.max(0,y);yy<Math.min(H,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(W,x+w);xx++){const k=xx+yy*W;flOv[k]=v;if(gard&&WILDG.has(f)){gard.grass[k]=0;if(gard.weed)gard.weed[k]=0}}}}

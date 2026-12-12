@@ -1,0 +1,19 @@
+{
+  "_notes": [
+    "the upgrade test room (#upgrades, the title's Upgrade room button): one plain castle hall for trying every upgrade on both weapons",
+    "every upgrade orb stands in a row along the north wall and comes back after it's taken; bugs keep coming (src/modes/upgrade-room.js)"
+  ],
+  "W": 46,
+  "H": 38,
+  "start": [23, 32.5],
+  "supply": [23, 32.5],
+  "regions": [
+    {"id": "upgrades", "name": "Upgrade room", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 8, 34, 26]]}
+  ],
+  "ground": [],
+  "doors": [],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {"plat": [], "ledge": [], "up": [], "side": [], "front": [], "mass": [], "banister": [], "wells": [], "drop": 0, "foot": 0}
+}
