@@ -355,7 +355,7 @@ function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();i
     if(end>=0){let j=end,nx=j;while(pr.get(j)!==k0&&pr.get(j)>=0){nx=j;j=pr.get(j)}const tk=pr.get(j)===k0?j:nx,ax=end%W+.5,ay=(end/W|0)+.5,tx=tk%W+.5,ty=(tk/W|0)+.5;
       if(st.mode!=='bog-dry')log(`in the water (after ${st.mode}): wading out to the shore`);st.mode='bog-dry';const gx=D(ax,ay,P.x,P.y)<2?ax:tx,gy=D(ax,ay,P.x,P.y)<2?ay:ty,dx=gx-P.x,dy=gy-P.y,l=Math.hypot(dx,dy)||1;return go([dx/l,dy/l])}}}
   if(E.ev('BOOTS'))return null;
-  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);
+  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=turtStep(T);if(v)return go(v)}
   if((P.sink||0)>.05){/* sinking: no stopping to fight, keep on for the boards */burnNear(T)}else{/* a strider out on its pool stays put until you step in: let it be */const f=engage(T.filter(q=>q.kind!=='strider'||D(q.x,q.y,P.x,P.y)<2.5),5.5);if(f)return go(f)}
   /* in the mud and off a crossing's line: make for the nearest boards or firm peat it knows */
   const MF=mudFn(),k0=Math.floor(P.x)+Math.floor(P.y+.2)*E.W;if(MF&&MF(k0)&&((P.sink||0)>.25||st.mode==='bog-out'&&(P.sink||0)>.02)){reach(P.x,P.y);const W=E.W,px=Math.floor(P.x),py=Math.floor(P.y);let b=null,bd=1e9;for(let y=py-8;y<=py+8;y++)for(let x=px-8;x<=px+8;x++){const k=x+y*W;if(x<0||y<0||x>=W||y>=E.H||!st.seen[k]||E.isSolid(x,y)||MF(k)||G.wet&&G.wet[k])continue;if(st.pf[k]>=1e8)continue;const d=st.pf[k];if(d<bd){bd=d;b=[x+.5,y+.5]}}/* the nearest by the way there (round a pool, not across it) */
@@ -414,7 +414,7 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
     const R=G.rect||[0,0,W,E.H];st.fw={o,cell:new Float32Array(Math.ceil(W/8)*Math.ceil(E.H/8)),cw:Math.ceil(W/8),cur:null,dwell:0,goT:E.t,R};log(`forest wander: looking round`)}
   const F=st.fw,ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*F.cw;F.cell[ck(P.x,P.y)]+=dt;
   // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with), then orbs and fuel it has seen
-  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
+  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=turtStep(T);if(v)return go(v)}{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
   {const v=pickStep(T,1);if(v){F.cur=null;F.dwell=0;return go(v)}}
   // pick the next thing: in a little-visited cell, not just looked at, not across the whole map
   /* only things it has seen; the stand spot a step off it, mostly in front (south), never in the toxic water. Nothing seen to go to: look round for more */
@@ -442,6 +442,14 @@ function look(){const W=E.W,H=E.H,N=W*H;if(!st.seen||st.seen.length!==N){st.seen
   for(const d of E.drops)if(!st.ko.has(d)&&vis(d.x,d.y))st.ko.add(d);for(const c of E.crates||[])if(!st.ko.has(c)&&vis(c.x,c.y))st.ko.add(c);for(const f of E.folk||[])if(!st.ko.has(f)&&vis(f.x,f.y))st.ko.add(f);
   for(const e of (E.ev('typeof skulls!=="undefined"?skulls:[]')||[]))if(!e.studio&&e.st!=='dead'&&!(e.st==='under'||(e.sk||0)>.5)&&vis(e.x,e.y)){if(!st.headAt)log('saw the head');st.headAt=[e.x,e.y];st.ko.add(e)}
   for(const n of E.nests){if(st.kn.has(n)||n.bossOnly||n.isQueen)continue;if(D(n.fx,n.fy,P.x,P.y)<R+2&&(E.losClear(P.x,P.y,n.fx,n.fy+1)||E.losClear(P.x,P.y,n.fx,n.fy))){st.kn.add(n);log(`found a nest (${n.key}) — ${st.kn.size} of ${E.nests.filter(q=>!q.bossOnly&&!q.isQueen).length} found`)}}}
+/* the snapper's ground (once seen): off its back when it rocks, and onto one of the ring's stones while it is under the mud (it smashes the planks under you) */
+function turtStep(T){const e=(E.ev('typeof turts!=="undefined"?turts:[]')||[]).find(q=>q.awake&&!q.studio&&q.st!=='dead'&&q.st!=='die');if(!e)return null;const P=E.P,A=E.ev('gard&&gard.arena');
+  if(P.onShell&&(e.st==='rock'||e.st==='sink')){st.mode='turt-hop';const a=Math.atan2(P.y-e.y,P.x-e.x);return[Math.cos(a),Math.sin(a)]}
+  if(T.some(q=>q.ref===e)||[[e.x,e.y]].concat([0,1,2,3,4,5].map(i=>[e.x+Math.cos(i*1.05)*2,e.y+Math.sin(i*1.05)*2])).some(([x,y])=>vis(x,y)))st.turtSeen=1;
+  if(st.turtSeen&&!O.noTurt&&(e.st==='walk'||e.st==='rec'||e.st==='rise')&&D(e.x,e.y,P.x,P.y)>6.5){/* it's the boss: once seen, go back and fight it rather than wander off */if(st.mode!=='turt-go')log('back to the snapper');st.mode='turt-go';return goTo(e.x,e.y,6)}
+  if(!A||!(e.st==='under'||e.st==='rock'||e.st==='sink'))return null;st.stones=st.stones||new Set();A.stones.forEach((q,i)=>{if(vis(q[0],q[1]))st.stones.add(i)});
+  const s=[...st.stones].map(i=>A.stones[i]).sort((a,b)=>D(a[0],a[1],P.x,P.y)-D(b[0],b[1],P.x,P.y))[0];if(!s||D(s[0],s[1],P.x,P.y)>A.r)return null;
+  if(st.mode!=='turt-stone')log('it went under: to a stone');st.mode='turt-stone';return D(s[0],s[1],P.x,P.y)<.4?[0,0]:goTo(s[0],s[1],.3)}
 function vis(x,y){if(!st.vis)return true;const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=E.W||ty>=E.H)return false;return st.vis[tx+ty*E.W]===st.vg}
 const sawT=(x,y)=>!st.seen||!!st.seen[Math.floor(x)+Math.floor(y)*E.W];// a spot it has seen
 const kd=o=>!st.ko||st.ko.has(o);// a thing it has seen

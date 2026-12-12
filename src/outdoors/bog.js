@@ -3,7 +3,7 @@
 // flats off the boardwalk. Stand in the soft mud and you sink: slower, then stuck, then under. Wiggle (left, right, left...) to pull free.
 // The wading boots stop the sinking (BOOTS: Worb gives them at his hut; #boots starts with them). The mud keeps your foot tracks.
 let BOOTS=/(^|[#&])boots\b/.test(location.hash)?1:0;
-const BOG_SEED=20261212;/* the bog's fixed layout */const BOG_WADE=1.2;const BOG_WIG_T=12;/* seconds of wiggling you have in you before the mud wins *//* tiles you can wade into a pool before it is too deep (the big pond: CRG_WADE) */
+const BOG_ARENA=9;/* the snapping turtle's ring of boards, its radius in tiles */const BOG_SEED=20261212;/* the bog's fixed layout */const BOG_WADE=1.2;const BOG_WIG_T=12;/* seconds of wiggling you have in you before the mud wins *//* tiles you can wade into a pool before it is too deep (the big pond: CRG_WADE) */
 // ---- the layout, before the ponds: no ledges; Worb's hut on firm peat beside the boardwalk at the middle; a few gaps in the boardwalk
 // where you cross the mud on foot
 function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Array(N),FH:new Uint8Array(N),RP:new Uint8Array(N),runs:[],ramps:[]};
@@ -27,17 +27,28 @@ function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Ar
   for(const f of[.12,.38,.5,.75,.88]){const P0=main[Math.round(f*(main.length-1))],sd=P0[0]<rx+rw/2?1:-1,ex=sd>0?rx+rw-5:rx+5;if(Math.abs(ex-P0[0])<14)continue;let[x,y]=P0,a=0;const y0=y;
     for(let n=0;n<8;n++){const L=5+Math.floor(rn()*4);a=Math.max(-.55,Math.min(.55,a*.3+(rn()-.5)*1.2));let x2=x+sd*L*Math.cos(a),y2=Math.max(Math.max(ry+5,y0-5),Math.min(Math.min(ry+rh-6,y0+5),y+L*Math.sin(a)));
       const end=sd>0?x2>=ex:x2<=ex;if(end)x2=ex;x2=sn(x2);y2=sn(y2);if(Math.hypot(x2-H.x,y2-hy)<9)break;if(G.ruins.some(R=>{for(let q=0;q<=10;q++){const px=x+(x2-x)*q/10,py=y+(y2-y)*q/10;if(px>R.x-2.5&&px<R.x+R.w+2.5&&py>R.y-2.5&&py<R.y+R.d+2.5)return true}return false}))break;/* never through a hut */bw.push([x,y,x2,y2,1]);x=x2;y=y2;if(end)break}}
+  /* the snapping turtle's ground: a flat of mud with a ring of boards right round it (somewhere to run to, always) and a short walk in from the
+     nearest point of the main walk; far from the way in, Worb and the huts. Nothing else is set down inside it */
+  {const R=BOG_ARENA,cand=[];for(let tr=0;tr<400;tr++){const x=rx+R+5+rn()*(rw-2*R-10),y=ry+R+6+rn()*(rh-2*R-12);if(Math.hypot(x-L1.start[0],y-L1.start[1])<R+22||Math.hypot(x-H.x,y-hy)<R+24||G.ruins.some(Q=>Math.hypot(Q.x+3.5-x,Q.y+2.5-y)<R+8))continue;
+      if(bw.some(([a,b,c,d])=>{for(let q=0;q<=8;q++){if(Math.hypot(a+(c-a)*q/8-x,b+(d-b)*q/8-y)<R+3)return true}return false}))continue;
+      let m=null,md=1e9;for(const P0 of main){const dd=Math.hypot(P0[0]-x,P0[1]-y)-R;if(dd<md){md=dd;m=P0}}if(md>14)continue;cand.push([x,y,m,md])}
+    cand.sort((a,b)=>Math.hypot(b[0]-L1.start[0],b[1]-L1.start[1])-Math.hypot(a[0]-L1.start[0],a[1]-L1.start[1]));const A=cand[0];
+    if(A){/* four arcs of boards, a flat stone set in the ring between them at north, east, south and west (the boards can be broken; the stones can't) */
+      const[x,y,m]=A,n=16,V=[],ST=[],ga=1.25/R;for(let i=0;i<n;i++){const a=6.283*i/n;if(i%4===0){V.push([x+Math.cos(a-ga)*R,y+Math.sin(a-ga)*R,1],[x+Math.cos(a+ga)*R,y+Math.sin(a+ga)*R,0]);ST.push([x+Math.cos(a)*R,y+Math.sin(a)*R])}else{const r=R+(rn()-.5)*.6;V.push([x+Math.cos(a)*r,y+Math.sin(a)*r,0])}}
+      for(let i=0;i<V.length;i++){const P0=V[i],P1=V[(i+1)%V.length];if(P0[2])continue;/* the gap where a stone sits */bw.push([P0[0],P0[1],P1[0],P1[1],3])}
+      let vi=1,vd=1e9;V.forEach((v,i)=>{const d=Math.hypot(v[0]-m[0],v[1]-m[1]);if(d<vd&&i%5!==0&&!v[2]&&!(V[(i+V.length-1)%V.length][2])){vd=d;vi=i}});bw.push([m[0],m[1],V[vi][0],V[vi][1],3]);
+      G.arena={x,y,r:R,stones:ST};mark(Math.floor(x-R-2),Math.floor(y-R-2),Math.ceil(2*R+4),Math.ceil(2*R+4),0)}}
   /* the tiles the boards cover: walkable, over the water too (bogDeep lets you stand there) */
   const BT=G.bwT=new Uint8Array(N);for(const[a,b,c,d]of bw){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1;for(let y=Math.floor(Math.min(b,d))-1;y<=Math.max(b,d)+1;y++)for(let x=Math.floor(Math.min(a,c))-1;x<=Math.max(a,c)+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;
     const k=x+y*W,t=Math.max(0,Math.min(1,((x+.5-a)*dx+(y+.5-b)*dy)/L2));if(GM[k]||Math.hypot(x+.5-a-dx*t,y+.5-b-dy*t)>1.05)continue;BT[k]=1;G.path[k]=1}}}
 // pools set down on the boardwalk's line, so it runs out over the water (after the other pools; kept a narrow strip apart from them)
-function bogBoardPools(G,rn){const[rx,ry,rw,rh]=G.rect,S=(G.bw||[]).filter(s=>s[4]!==2);let made=0;if(!S.length)return;
+function bogBoardPools(G,rn){const[rx,ry,rw,rh]=G.rect,S=(G.bw||[]).filter(s=>s[4]!==2&&s[4]!==3);let made=0;if(!S.length)return;
   for(let tr=0;tr<600&&made<11;tr++){const s=S[Math.floor(rn()*S.length)],L=Math.hypot(s[2]-s[0],s[3]-s[1])||1,f=.25+rn()*.5,r=3+rn()*2.2,o=(rn()-.5)*r*.9,x=s[0]+(s[2]-s[0])*f-(s[3]-s[1])/L*o,y=s[1]+(s[3]-s[1])*f+(s[2]-s[0])/L*o;
     if(x-r-2<rx||x+r+2>rx+rw||y-r-3<ry||y+r+4>ry+rh)continue;
     if(G.isle&&Math.hypot(x-G.isle.x,y-G.isle.yb)<r+7||Math.hypot(x-L1.start[0],y-L1.start[1])<r+6||(bogMudLay.gaps||[]).some(g=>Math.hypot(g.x-x,g.y-y)<r+3))continue;
     if(G.pools.some(Q=>Math.hypot((Q.x-x)/(Q.sx||1),Q.y-y)<.9*(Q.r*(Q.sx||1)+r)+1.2))continue;G.pools.push({x,y,r,bw:1});made++}}
 // soft mud: the boardwalk's gaps, and wide flats off it (too wide to cross without the boots: the shortcuts). Painted before the water
-function bogMudLay(G,rn,blob){const[rx,ry,rw,rh]=G.rect;for(const g of bogMudLay.gaps||[])blob(g.x,g.y,(g.r||1.5)+1,'mud',(rn()*999)|0,k=>!G.path[k]);
+function bogMudLay(G,rn,blob){const[rx,ry,rw,rh]=G.rect;if(G.arena){const A=G.arena;blob(A.x,A.y,A.r+.6,'mud',(rn()*999)|0,k=>!G.path[k])}/* the turtle's flat, up to its ring of boards */for(const g of bogMudLay.gaps||[])blob(g.x,g.y,(g.r||1.5)+1,'mud',(rn()*999)|0,k=>!G.path[k]);
   for(let q=0,tr=0;q<9&&tr<900;tr++){const r=4+rn()*4,x=rx+r+3+rn()*(rw-2*r-6),y=ry+r+3+rn()*(rh-2*r-8);let ok=1;
     for(let b=-r-2;b<=r+2&&ok;b++)for(let a=-r-2;a<=r+2;a++){const k=Math.floor(x+a)+Math.floor(y+b)*W;if(G.path[k]||solid[k])ok=0}if(!ok||G.isle&&Math.hypot(x-G.isle.x,y-G.isle.y0)<r+7||Math.hypot(x-L1.start[0],y-L1.start[1])<r+6)continue;
     blob(x,y,r,'mud',(rn()*999)|0,k=>!solid[k]&&!G.path[k]);q++}
@@ -64,6 +75,10 @@ function bogDeep(o,dt){const G=gard;if(!G||!G.crag)return;const ox=o.bdX,oy=o.bd
   if(o.hopOK&&!bogOnBoard(o.x,o.y))o.hopOK=0;
   const Q=bogDeepQ(o.x,o.y);if(Q){/* dropped into the deep: carried out toward the wade line, not set down there */const D=gPondD(Q,o.x,o.y),ex=o.x-Q.x,ey=o.y-Q.y,L=Math.hypot(ex,ey)/D,lim=1-(Q===G.lake?CRG_WADE:BOG_WADE)/L;if(D<lim){const s=lim/D,tx=Q.x+ex*s,ty=Q.y+ey*s,d=Math.hypot(tx-o.x,ty-o.y),st=Math.min(d,2.6*(dt||1/60));if(d>1e-6){o.x+=(tx-o.x)/d*st;o.y+=(ty-o.y)/d*st}}}
   o.bdX=o.x;o.bdY=o.y}
+// the turtle coming up under the ring: the boards round (x,y) smashed (only the ring's: the stones and the rest of the walk hold)
+function bogBreakBoards(x,y,r){const G=gard;if(!G||!G.bw||!G.arena)return 0;const A=G.arena;let n=0;for(let b=-Math.ceil(r);b<=r;b++)for(let a=-Math.ceil(r);a<=r;a++){const tx=Math.floor(x)+a,ty=Math.floor(y)+b,k=tx+ty*W;if(k<0||k>=N||Math.hypot(tx+.5-x,ty+.5-y)>r)continue;
+    if(Math.abs(Math.hypot(tx+.5-A.x,ty+.5-A.y)-A.r)>1.6||A.stones.some(q=>Math.hypot(tx+.5-q[0],ty+.5-q[1])<1.6)||G.bwGap[k])continue;G.bwGap[k]=1;if(G.bwT)G.bwT[k]=0;G.path[k]=0;n++}
+  if(n){G.bwA=undefined;for(let q=0;q<26;q++)debris.push({x:x+rnd(-1.5,1.5),y:y+rnd(-1,1),z:rnd(0,1),vx:rnd(-3,3),vy:rnd(-3,1),vz:rnd(2,6),spin:rnd(0,6),vs:rnd(-9,9),s:rnd(.06,.16),c:['#3f2b23','#513929','#24120e'][q%3],life:rnd(1,2)})}return n}
 // soft ground: in the bog everything off the boards sinks you, but the few firm spots (G.firm) and the water
 function bogSoft(k){const G=gard;return!!(G&&G.crag&&k>=0&&k<N&&!G.path[k]&&!(G.wet&&G.wet[k])&&!(G.firm&&G.firm[k])&&!solid[k])}
 // ---- sinking: in the soft mud you sink, slowing as you go; past halfway you're stuck and only wiggling pulls you up; all the
@@ -113,7 +128,7 @@ function bogPlants(G,rn){const[rx,ry,rw,rh]=G.rect,RD=GPI('reed'),mi=2+FLOORK.in
   /* firm ground: only round Worb's hut, the way in, and where a branch of the boardwalk ends; everywhere else off the boards you sink */
   {const FM=G.firm=new Uint8Array(N),H=G.isle;
     const ends=[];for(const s of G.bw||[])if(s[4]===1&&!(G.bw||[]).some(t=>t[4]===1&&t[0]===s[2]&&t[1]===s[3]))ends.push([s[2],s[3]]);G.bwEnd=ends;
-    for(let k=0;k<N;k++){const x=k%W+.5,y=(k/W|0)+.5,n=gVN(x*.4,y*.4,733)*.8;if(H&&Math.hypot((x-H.x)/1.25,y-H.yb+.5)<6.5+n||Math.hypot(x-L1.start[0],y-L1.start[1])<4.5+n||ends.some(e=>Math.hypot(x-e[0],y-e[1])<2.6+n))FM[k]=1;for(const R of G.ruins||[])for(let y=R.y-1;y<=R.y+R.d;y++)for(let x=R.x-1;x<=R.x+R.w;x++){const k=x+y*W;FM[k]=1;if(y>R.y&&y<R.y+R.d&&x>=R.x&&x<R.x+R.w){G.weed[k]=0;if(G.thick)G.thick[k]=0}}/* the huts stand on a firm patch, bare inside */}}for(let k=0;k<N;k++){G.grass[k]=0;const v=G.weed[k];if(v&&!RD.includes(v-1))G.weed[k]=0;if(flOv[k]===mi)G.weed[k]=0}
+    for(let k=0;k<N;k++){const x=k%W+.5,y=(k/W|0)+.5,n=gVN(x*.4,y*.4,733)*.8;if(G.arena&&G.arena.stones.some(q=>Math.hypot(x-q[0],y-q[1])<1.25)||H&&Math.hypot((x-H.x)/1.25,y-H.yb+.5)<6.5+n||Math.hypot(x-L1.start[0],y-L1.start[1])<4.5+n||ends.some(e=>Math.hypot(x-e[0],y-e[1])<2.6+n))FM[k]=1;for(const R of G.ruins||[])for(let y=R.y-1;y<=R.y+R.d;y++)for(let x=R.x-1;x<=R.x+R.w;x++){const k=x+y*W;FM[k]=1;if(y>R.y&&y<R.y+R.d&&x>=R.x&&x<R.x+R.w){G.weed[k]=0;if(G.thick)G.thick[k]=0}}/* the huts stand on a firm patch, bare inside */}}for(let k=0;k<N;k++){G.grass[k]=0;const v=G.weed[k];if(v&&!RD.includes(v-1))G.weed[k]=0;if(flOv[k]===mi)G.weed[k]=0}
   /* how far each tile is from open water (up to 4), for the grass that rings every pool */
   const dw=new Uint8Array(N).fill(9);for(let k=0;k<N;k++)if(G.wet[k])dw[k]=0;for(let it=0;it<4;it++)for(let k=W;k<N-W;k++)if(dw[k]>it+1&&(dw[k-1]===it||dw[k+1]===it||dw[k-W]===it||dw[k+W]===it))dw[k]=it+1;
   const HV=[...GPI('dock'),...GPI('sprig'),...GPI('butterbur')],pk=L=>1+L[Math.floor(rn()*L.length)],H=G.isle;
@@ -151,6 +166,9 @@ function bogBoardArt(){const G=gard;if(G.bwA!==undefined)return G.bwA;const S=16
     let v=cc===0?3:cc===PW-1?1:2;if(sy0===0)v=3;if(sy0===len-1)v=0;/* the joint: lit end, dark butt */
     if(hs(cc+n*7,si>>2,6+R.i)<.08)v--;if(hs(seg,cc,7)<.1&&hs(cc,si>>3,7)<.5)v=Math.max(0,v-1)/* grain and stains */;if(cr&&cc===2&&sy0>4&&sy0<len-6)v=0;put(x-x0*S,y-y0*S,WD[Math.max(0,Math.min(4,v))]);
     if(hs(x,y,8)<.02)put(x-x0*S,y-y0*S,GHC)/* moss in the grain */});
+  /* the turtle's stones in its ring: flat, sunk level with the peat: a dull top, a darker lip and a black outline (the crags' shore stones) */
+  for(const[sx,sy]of G.arena&&G.arena.stones||[]){const cx=sx*S,cy=sy*S,r=18,ry=10;for(let y=Math.floor(cy-ry-2);y<=cy+ry+2;y++)for(let x=Math.floor(cx-r-2);x<=cx+r+2;x++){const nx=(x+.5-cx)/r,ny=(y+.5-cy)/ry,q=nx*nx+ny*ny,j=(hs(x>>2,y>>2,31)-.5)*.18;
+    if(q<=1+j)put(x-x0*S,y-y0*S,ny<.25?(hs(x,y,32)<.1?[58,54,48]:[88,82,72]):[58,54,48]);else if(q<=1.35+j)put(x-x0*S,y-y0*S,[3,3,8])}}
   g.putImageData(id,0,0);return G.bwA={c,x0,y0,W0,H0}}
 function gDrawBoard(i0,i1,j0,j1,A0,noWood){const A=A0||bogBoardArt();if(!A)return;const u=Math.max(1,Math.round(TS/16)),sx=Math.max(0,(i0-1-A.x0)*16),sy=Math.max(0,(j0-1-A.y0)*16),ex=Math.min(A.W0,(i1+2-A.x0)*16),ey=Math.min(A.H0,(j1+2-A.y0)*16),w=ex-sx,h=ey-sy;if(w<=0||h<=0)return;
   /* lit like the ground under it: the light at each tile corner, eased across the tile and stepped in a world-fixed dither, black out of the light */

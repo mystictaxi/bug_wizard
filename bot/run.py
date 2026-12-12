@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{localStorage.setItem('wx_mode','flame')}");pg.reload(wait_until='commit');pg.wait_for_timeout(600)
     pg.evaluate("()=>{window.BOTRUN=1;window.DMG={};window.HZ={}}");o=json.loads(opt);fl=('window.L1FORCE=1;' if o.get('l1') or o.get('cart') else '')+('window.L1FORCE=1;window.EXPLOREFORCE=1;window.FORESTFORCE=1;' if o.get('forest') else '')+('window.L1FORCE=1;window.EXPLOREFORCE=1;window.CRAGFORCE=1;' if o.get('crag') else '')+('window.L1FORCE=1;window.EXPLOREFORCE=1;window.CRYPTFORCE=1;' if o.get('crypt') else '')+('window.CARTFORCE=1;window.WIPEUP=1;' if o.get('cart') or o.get('swarm') else '')+('window.L1FORCE=1;window.SWARMFORCE=1;window.SWARMZ=%d;'%(int(o.get('swarm'))-1) if o.get('swarm') else '')
     pg.evaluate(f"()=>{{window.BOTOPT={opt};{fl}DBG.gen({seed})}}")
-    if o.get('turt'):pg.evaluate("()=>__ENV().ev('BOOTS=1;{const e=turts[0];if(e){P.x=e.x-6.5;P.y=e.y;P.vx=P.vy=0}}')")  # {"crag":1,"turt":1}: with the boots, set down near the bog's snapping turtle
+    if o.get('turt'):pg.evaluate("()=>__ENV().ev('BOOTS=1;window.TURTFORCE=1;turtNear();{const e=turts[0];if(e){P.x=e.x;P.y=e.y+6.5;P.vx=P.vy=0}}')")  # {"crag":1,"turt":1}: with the boots, set down near the bog's snapping turtle
     if o.get('sword'):pg.evaluate("()=>{__ENV().P.weapon='sword'}")  # {"sword":1}: start with the sword in hand (Dec 11)
     pg.add_script_tag(path=os.path.abspath('bot/bot.js'))
     t0=time.time();last=-1;n=0

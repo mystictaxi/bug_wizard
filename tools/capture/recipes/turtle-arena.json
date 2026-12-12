@@ -1,0 +1,39 @@
+{
+ "title": "Snapping turtle: its ring of boards",
+ "note": "The turtle's mud flat inside a ring of boards (four flat stones in it at N, E, S, W: the boards can be smashed, the stones can't). Waiting half sunk; drawn in with you on its shell and hatchlings climbing; gone under the mud while you stand on the boards. Last: it came up where you stood on the boards and smashed them (the stones hold). A boost orb lies where a killed hatchling fell off. Shown unlit.",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "each": "{dflies.length=0;drops.length=0;salas.length=0;hatches.length=0;P.onShell=null;BOOTS=1;turtPlace();const A=gard.arena,e=turts[0];e.pin=1;P.x=A.x;P.y=A.y+A.r;P.vx=P.vy=0;camX=A.x;camY=A.y;}",
+ "rows": [
+  {
+   "label": "Waiting",
+   "js": "{turts[0].h=Math.PI/2}"
+  },
+  {
+   "label": "Climbed on: hatchlings climbing, a boost dropped",
+   "js": "{const e=turts[0],A=gard.arena;e.st='tuck';e.h=Math.PI/3;P.x=e.x;P.y=e.y-.4;P.onShell=e;for(const[a,f,up]of[[2.2,0,0],[1.4,.5,0],[.4,1,1],[-1,1,1],[3.3,0,0],[4.2,0,0],[5.2,0,0]]){const r=up?TT.TOP-.8:f?TT.SR+.3-(TT.SR+.3-(TT.TOP-.3))*f:TT.SR+.6;hatches.push({kind:'hatch',x:e.x+Math.cos(a)*r,y:e.y+Math.sin(a)*r,h:a+Math.PI,st:f&&!up?'climb':'run',k:f*1.6,ca:a,up,z:up?turtTopZ(e):f?turtTopZ(e)*f:0,hp:TT.HHP,max:TT.HHP,flash:0,cd:1e9,fr:0,orb:1,pin:1})}drops.push({x:e.x+TT.SR+1.2,y:e.y+1.5,kind:'mod',mod:'fork',grp:'th5',cache:1,life:1e9,ph:0,rise:1});}"
+  },
+  {
+   "label": "Under the mud, you on the boards",
+   "js": "{const e=turts[0],A=gard.arena;e.st='under';e.x=A.x+1;e.y=A.y+3.2}"
+  },
+  {
+   "label": "Burst up under the boards: smashed",
+   "js": "{const e=turts[0],A=gard.arena;e.st='burst';e.k=.5;e.hit=1;e.x=A.x;e.y=A.y+A.r-.6;bogBreakBoards(A.x+.3,A.y+A.r,2.4);P.x=A.x+6.5;P.y=A.y+A.r+1.2}"
+  }
+ ],
+ "cols": [
+  {
+   "label": "",
+   "js": "P.d8=2"
+  }
+ ],
+ "settle": 1,
+ "setup": "VIEW.tiles=26;TS=32;pixS=2;viewRect();setUnlit(1)",
+ "anchor": [
+  72.9,
+  81.6
+ ],
+ "zoom": 1
+}
