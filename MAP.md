@@ -147,7 +147,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/dbg-helpers.js` | 1 | — |
 | `debug/inspect.js` | 113 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `combat/streak-mods-pickups.js` | 112 | smash, KS, MODS, stkAt, MOD, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeKill, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
-| `combat/fuel.js` | 18 | FUEL, fuelOn, fuelBurn, fuelKillDrop, fuelFloor, fuelCans |
+| `combat/fuel.js` | 19 | FUEL, fuelOn, fuelBurn, fuelKillDrop, fuelFloor, fuelCans |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
 | `combat/damage.js` | 26 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer |
 | `creatures/survivors.js` | 32 | LINES, pick, say, FOLK_ON, placeFolk, hurtFolk, killFolk, updateFolk |

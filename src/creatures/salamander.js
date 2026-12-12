@@ -8,8 +8,8 @@
 piece('salamander',{kind:'creature',bug:'sala',label:'Giant salamander',studio:['sala'],drawnBy:'drawSala via bogFoeQueue (creatures/salamander.js)'});
 let salas=[];
 const SL={SC:.7/* about as long as he is tall, tail and all, plus a bit */,HP:90/* tough: a few seconds in the flame */,V:2.7/* it lies dead still until it spots you, then hurries at you */,FLEE:2.9,TURN:2.6,WAKE:6,BITE:1.4,WHIP:2,c:new Map(),g:new Map()};
-const SL_RAMP={s:['#0a0706','#3a2418','#6a4634','#7c533e']/* the skin: mud brown, close to the peat: it lies camouflaged */,d:['#050403','#1e130d','#3a2418','#4a3024']/* its blotches, a step darker */,
-  f:['#0a0706','#4a3024','#8a6446','#9a7452']/* the skin folds along its flanks, catching the light */,l:['#060406','#1a0e14','#2e1a22','#2e1a22']/* the lip line */,
+const SL_RAMP={s:['#040508','#0c0e18','#181c2e','#20263c']/* the skin: blue-black */,d:['#0a1228','#183165','#2c55a0','#3a6cc0']/* its blotches: blue, the dragonflies' blue */,
+  f:['#040508','#122650','#1e3e78','#2c55a0']/* the skin folds along its flanks, blue where they catch the light */,l:['#020204','#0a0a12','#14141e','#14141e']/* the lip line */,
   r:['#12040a','#3a1020','#5a1841','#5a1841']/* inside the mouth */};
 /* the salamander in its own space (x forward, y to its right, art px). pose: '' walking/idle, 'bwind' head up mouth open, 'bite' lunging,
    'twind' the tail curled away from you (sd: the side you're on, +1 its right), 'whip' the tail swung round at you; fr: the walk's step 0..3 */
