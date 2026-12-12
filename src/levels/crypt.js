@@ -7,7 +7,7 @@
 const L1CR=levelIn(/*@JSON levels/crypt.json@*/);let CRM=false,CRY=null;
 // the maze: square junctions (cw tiles) on a grid px apart across and py apart down; the walls between are thick enough that a wall's
 // face (4.4 tiles tall in the 3/4 view) stands over its own solid rock, never over the passage beyond it
-const CRY_G={px:11,py:12,cw:7};/* passages 7 tiles wide, so the great head fits down every one */
+const CRY_G={px:11,py:13,cw:7};/* py: 6 rows of rock between two passages, so a north wall stands its full chamber height and still leaves the passage behind it in sight *//* passages 7 tiles wide, so the great head fits down every one */
 function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.rects[0],rn=seedRng(((mapSeed||7)*7919+13)|0),ri=n=>Math.floor(rn()*n);
   const{px,py,cw}=CRY_G,nx=Math.floor((aw-cw)/px)+1,ny=Math.floor((ah-cw)/py)+1,NC=nx*ny,cx=i=>ax+i*px,cy=j=>ay+j*py;
   // a spanning maze (depth first), then loops: most dead ends joined on, and a few extra links, so it is a warren rather than a tree
@@ -61,13 +61,20 @@ function cryptDress(){cryptChests();L1.regions.forEach((r,ri)=>{if(!/^tomb/.test
     for(const[a,b]of put){const ks=[a+b*W,a+1+b*W,a+(b+1)*W,a+1+(b+1)*W];if(ks.some(k=>solid[k]))continue;for(const k of ks){solid[k]=2;furn[k]=FT.SARC;fdir[k]=1}}
     const fl=(i,j)=>i>x&&j>y&&i<x+w-1&&j<y+h-1&&!solid[i+j*W],P=['scatter','skull','skull','half','sprawl','prone','curl'];
     for(let q=0,tr=0;q<4+Math.floor(Math.random()*3)&&tr<60;tr++){const bx=x+1+Math.random()*(w-2),by=y+1+Math.random()*(h-2);if(!fl(Math.floor(bx),Math.floor(by))||bones.some(o=>Math.hypot(o.x-bx,o.y-by)<2.5))continue;bones.push({x:bx,y:by,p:P[Math.random()*P.length|0],fx:Math.random()<.5?1:-1,ch:1});q++}})}
+// the walls, as the castle keeps them in its 3/4 view: only a passage's north wall stands tall (its face over the rock behind it); every other
+// wall (south walls, the sides of the north-south passages) stays low, so it never hides you or the way on. A north wall with a passage
+// behind it is chamber height: the maze's rows are spaced (CRY_G.py) so it never reaches over that passage. Run before placeDecor, so the
+// windows are hung on the walls' real heights
+function cryptWalls(){const fl=q=>q>=0&&(solid[q]===0||solid[q]===11||solid[q]===2);
+  for(let k=W;k<N-W;k++){if(solid[k]!==1||wallH[k]>=50)continue;if(!fl(k+W)){wallH[k]=.6;continue}let bh=0;for(let q=1;q<=Math.ceil(wallH[k])+1;q++)if(fl(k-q*W)){bh=q;break}
+    if(bh)wallH[k]=Math.max(.6,Math.min(wallH[k],GRADE.chamber,bh-1))/* its top edge no further up the screen than the floor behind it */}}
 // the water, per tile, from the regions just built (L1R follows J.regions' order)
 function cryptWater(){const d=new Uint8Array(N),alg=new Uint8Array(N);
   L1R.forEach((r,i)=>{const a=(L1.regions[i]||{}).algae==='full'?2:1;for(const[x,y,w,h]of r.rects)for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(solid[k]===1||solid[k]===12)continue;d[k]=1;alg[k]=a}});
   for(const[x,y,w,h]of L1.deep||[])for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(d[k])d[k]=2}
   // the walls, as the castle keeps them in its 3/4 view: only a passage's north wall stands its full height (its face over the rock behind it);
   // every other wall (south walls, the sides of the north-south passages, the rock between) stays low, so it never hides you or the way on
-  for(let k=W;k<N-W;k++)if(solid[k]===1&&wallH[k]<50){const fl=q=>q>=0&&(solid[q]===0||solid[q]===11),s=k+W;/* tall only on a passage's north side, and only where no floor lies behind it as far back as it is tall, or it would hide him there (owner, Dec 10) */let bh=0;for(let q=1;q<=Math.ceil(wallH[k])+1;q++)if(fl(k-q*W)){bh=q;break}if(!fl(s))wallH[k]=.6;else if(bh)wallH[k]=Math.max(.6,Math.min(wallH[k],bh-2))/* floor behind it: as tall as it can be and still leave the passage behind in sight */}
+  /* the walls' heights: cryptWalls, before the walls are dressed */
   // how scummed each tile is, eased over the tiles round it (5x5, water only), so a scummed passage fades into a fringed one over a few tiles
   const fu=new Float32Array(N);for(let k=0;k<N;k++){if(!d[k])continue;const x=k%W,y=(k/W)|0;let f=0,n=0;for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const xx=x+c,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=xx+yy*W;if(!d[j])continue;n++;if(alg[j]===2)f++}fu[k]=n?f/n:0}
   cryptCols();
