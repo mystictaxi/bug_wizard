@@ -24,7 +24,7 @@ function bfs(tx,ty,maxD){const G0=window.__CY&&window.__CY.gard&&window.__CY.gar
 // the crags: the toxic water hurts, so a step in it costs as much as BFS_TOX steps on stone (a bucket queue); the bot keeps to the terraces and wades only where it must
 const BFS_TOX=30;
 // the bog: off the boards the mud sinks you (bogSoft), so a step in it costs as much as BOG_MUD steps on the planks; with the wading boots it is plain ground
-const BOG_MUD=25,isBog=()=>E.ev('typeof bogSoft')==='function'&&!!(window.__CY&&window.__CY.gard()&&window.__CY.gard().crag),mudFn=()=>E.ev('typeof bogSoft==="function"&&typeof gard!=="undefined"&&gard&&gard.crag&&!BOOTS?bogSoft:null');
+const BOG_MUD=40,isBog=()=>E.ev('typeof bogSoft')==='function'&&!!(window.__CY&&window.__CY.gard()&&window.__CY.gard().crag),mudFn=()=>E.ev('typeof bogSoft==="function"&&typeof gard!=="undefined"&&gard&&gard.crag&&!BOOTS?bogSoft:null');
 function bfsTox(tx,ty,maxD,wet){const K=kmap(),MF=mudFn(),BG=isBog()/* the bog's pools are too deep to wade past their rim: kept off */,W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),B=[];const s=tx+ty*W;f[s]=0;B[0]=[s];
   for(let d=0;d<B.length;d++){const L=B[d];if(!L)continue;for(let i=0;i<L.length;i++){const k=L[i];if(f[k]!==d||d>=maxD)continue;const x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;if(BG&&wet[j]&&j!==s)continue;const nd=d+(wet[j]?BFS_TOX:MF&&MF(j)?BOG_MUD:1);if(nd>=f[j])continue;f[j]=nd;(B[nd]||(B[nd]=[])).push(j)}}B[d]=null}return f}
 function goTo(x,y,tol=.5){const P=E.P,W=E.W,key=Math.floor(x)+','+Math.floor(y);
@@ -350,7 +350,7 @@ function litStep(pk){const h=pk.h;if(h.lit){st.lit=pk;return null}if(st.litFor!=
 // ---- the bog: stuck in the mud, wiggle free; then find Worb's hut (only once it has been seen; till then look round, keeping to the boards)
 // and walk up to it for the wading boots. Gaps in the boardwalk are crossed through the mud without stopping. With the boots: the wander
 function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();if(!(G&&G.crag&&G.isle&&E.ev('typeof bogSoft')==='function'))return null;const P=E.P,go=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;return v};
-  if((P.sink||0)>.55){if(st.mode!=='bog-wiggle')log(`stuck in the mud (${(P.sink*100).toFixed(0)}% under): wiggling`);st.mode='bog-wiggle';st.wg=(st.wg||0)+1;const v=go([Math.floor(st.wg/4)%2?1:-1,0]);st.want=false/* held fast on purpose: no stuck nudge */;return v}
+  if(P.stk||(P.sink||0)>.55){/* stuck: wiggle (about five a second, as a player can) until it lets go */if(st.mode!=='bog-wiggle')log(`stuck in the mud (${(P.sink*100).toFixed(0)}% under): wiggling`);st.mode='bog-wiggle';st.wg=(st.wg||0)+1;const v=go([Math.floor(st.wg/6)%2?1:-1,0]);st.want=false/* held fast on purpose: no stuck nudge */;return v}
   /* in a pool (knocked or dodged in): straight out to the nearest dry footing, before anything else; the water burns */
   {const W=E.W,wt=G.wet,px=Math.floor(P.x),py=Math.floor(P.y);if(wt&&wt[px+py*W]){let b=null,bd=1e9;for(let y=py-6;y<=py+6;y++)for(let x=px-6;x<=px+6;x++){if(x<0||y<0||x>=W||y>=E.H)continue;const k=x+y*W;if(wt[k]||E.isSolid(x,y))continue;const d=D(x+.5,y+.5,P.x,P.y)+(G.path[k]?0:.8);if(d<bd){bd=d;b=[x+.5,y+.5]}}
     if(b){if(st.mode!=='bog-dry')log('in the water: out to dry footing');st.mode='bog-dry';const dx=b[0]-P.x,dy=b[1]-P.y,l=Math.hypot(dx,dy)||1;return go([dx/l,dy/l])}}}

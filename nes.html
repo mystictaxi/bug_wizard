@@ -2075,7 +2075,7 @@ function bfs(tx,ty,maxD){const G0=window.__CY&&window.__CY.gard&&window.__CY.gar
 // the crags: the toxic water hurts, so a step in it costs as much as BFS_TOX steps on stone (a bucket queue); the bot keeps to the terraces and wades only where it must
 const BFS_TOX=30;
 // the bog: off the boards the mud sinks you (bogSoft), so a step in it costs as much as BOG_MUD steps on the planks; with the wading boots it is plain ground
-const BOG_MUD=25,isBog=()=>E.ev('typeof bogSoft')==='function'&&!!(window.__CY&&window.__CY.gard()&&window.__CY.gard().crag),mudFn=()=>E.ev('typeof bogSoft==="function"&&typeof gard!=="undefined"&&gard&&gard.crag&&!BOOTS?bogSoft:null');
+const BOG_MUD=40,isBog=()=>E.ev('typeof bogSoft')==='function'&&!!(window.__CY&&window.__CY.gard()&&window.__CY.gard().crag),mudFn=()=>E.ev('typeof bogSoft==="function"&&typeof gard!=="undefined"&&gard&&gard.crag&&!BOOTS?bogSoft:null');
 function bfsTox(tx,ty,maxD,wet){const K=kmap(),MF=mudFn(),BG=isBog()/* the bog's pools are too deep to wade past their rim: kept off */,W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),B=[];const s=tx+ty*W;f[s]=0;B[0]=[s];
   for(let d=0;d<B.length;d++){const L=B[d];if(!L)continue;for(let i=0;i<L.length;i++){const k=L[i];if(f[k]!==d||d>=maxD)continue;const x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;if(BG&&wet[j]&&j!==s)continue;const nd=d+(wet[j]?BFS_TOX:MF&&MF(j)?BOG_MUD:1);if(nd>=f[j])continue;f[j]=nd;(B[nd]||(B[nd]=[])).push(j)}}B[d]=null}return f}
 function goTo(x,y,tol=.5){const P=E.P,W=E.W,key=Math.floor(x)+','+Math.floor(y);
@@ -2401,7 +2401,7 @@ function litStep(pk){const h=pk.h;if(h.lit){st.lit=pk;return null}if(st.litFor!=
 // ---- the bog: stuck in the mud, wiggle free; then find Worb's hut (only once it has been seen; till then look round, keeping to the boards)
 // and walk up to it for the wading boots. Gaps in the boardwalk are crossed through the mud without stopping. With the boots: the wander
 function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();if(!(G&&G.crag&&G.isle&&E.ev('typeof bogSoft')==='function'))return null;const P=E.P,go=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;return v};
-  if((P.sink||0)>.55){if(st.mode!=='bog-wiggle')log(`stuck in the mud (${(P.sink*100).toFixed(0)}% under): wiggling`);st.mode='bog-wiggle';st.wg=(st.wg||0)+1;const v=go([Math.floor(st.wg/4)%2?1:-1,0]);st.want=false/* held fast on purpose: no stuck nudge */;return v}
+  if(P.stk||(P.sink||0)>.55){/* stuck: wiggle (about five a second, as a player can) until it lets go */if(st.mode!=='bog-wiggle')log(`stuck in the mud (${(P.sink*100).toFixed(0)}% under): wiggling`);st.mode='bog-wiggle';st.wg=(st.wg||0)+1;const v=go([Math.floor(st.wg/6)%2?1:-1,0]);st.want=false/* held fast on purpose: no stuck nudge */;return v}
   /* in a pool (knocked or dodged in): straight out to the nearest dry footing, before anything else; the water burns */
   {const W=E.W,wt=G.wet,px=Math.floor(P.x),py=Math.floor(P.y);if(wt&&wt[px+py*W]){let b=null,bd=1e9;for(let y=py-6;y<=py+6;y++)for(let x=px-6;x<=px+6;x++){if(x<0||y<0||x>=W||y>=E.H)continue;const k=x+y*W;if(wt[k]||E.isSolid(x,y))continue;const d=D(x+.5,y+.5,P.x,P.y)+(G.path[k]?0:.8);if(d<bd){bd=d;b=[x+.5,y+.5]}}
     if(b){if(st.mode!=='bog-dry')log('in the water: out to dry footing');st.mode='bog-dry';const dx=b[0]-P.x,dy=b[1]-P.y,l=Math.hypot(dx,dy)||1;return go([dx/l,dy/l])}}}
@@ -2961,18 +2961,19 @@ function boostHud(x,y,side){if(!KS.mods.size)return;ctx.save();ctx.font='700 10p
     ctx.fillStyle=c;ctx.fillText(nm.toLowerCase()+(n>1?' '+n:''),bx,by);ctx.fillStyle='rgba(20,14,12,.85)';ctx.fillRect(bx,by+3,w,3);ctx.fillStyle=low?'#fff':c;ctx.fillRect(bx,by+3,Math.round(w*f),3);i++}
   ctx.restore()}
 // fuel (design bible, Combat pickups, Dec 11): the flamethrower burns fuel while it fires; the sword uses none. Refills drop in fights
-// (a dead ghoul, beetle or big bug may leave a can) and canisters lie at random spots round the map. The crypt and the forest run on fuel;
+// (a dead ghoul, beetle or big bug may leave a can) and canisters lie at random spots round the map. The crypt, the forest and the bog run on fuel;
 // everywhere else the tank stays full (fuelOn).
 //   burn   tank used per second of fire (100 = full)      drop  chance a kill leaves a can, rising as the tank runs low (low)
 //   dropV  fuel in a dropped can                          cans  canisters on the map per 1000 floor tiles, each canV, gap tiles apart
 const FUEL={burn:5,drop:.14,low:.2,dropV:20,cans:2.5,canV:35,gap:16,start:12};
-function fuelOn(){return(CRM||FOM&&!CGM&&!RDM)&&!STUDIO}
+function fuelOn(){return(CRM||FOM&&!RDM)&&!STUDIO}
 function fuelBurn(dt){if(!fuelOn()){P.fuel=100;return}P.fuel=Math.max(0,P.fuel-dt*FUEL.burn);if(window.FUELST)FUELST.fire+=dt}
 // a kill in a fight: the drier the tank, the likelier a can (drop at full, drop+low when empty)
 function fuelKillDrop(x,y){if(!fuelOn())return;const ch=FUEL.drop+FUEL.low*(1-P.fuel/100);if(Math.random()>=ch)return;
   drops.push({x:x+rnd(-.3,.3),y:y+rnd(-.2,.2),kind:'fuel',v:FUEL.dropV,life:1e9});if(window.FUELST)FUELST.dropped++}
 // canisters on open floor, spread over the map, none by the start: the crypt's wading floor, or (the forest) dry ground walkable from the start
 function fuelFloor(){const f=new Uint8Array(N);if(CRM){for(let k=0;k<N;k++)if(!solid[k]&&CRY.d[k])f[k]=1;return f}
+  if(CGM){const G=gard;for(let k=0;k<N;k++)if(!solid[k]&&!bogSoft(k)&&(!G.wet||!G.wet[k]||G.bwT&&G.bwT[k]))f[k]=1;return f}/* the bog: cans lie on the planks and the firm ground, never out in the mud */
   const q=[Math.floor(SX)+Math.floor(SY)*W];f[q[0]]=1;while(q.length){const k=q.pop(),x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b,nk=nx+ny*W;if(nx<1||ny<1||nx>=W-1||ny>=H-1||f[nk]||isSolid(nx,ny)||wetTile(nx,ny))continue;f[nk]=1;q.push(nk)}}return f}
 function fuelCans(){if(!fuelOn())return;const fm=fuelFloor();let fl=0;for(let k=0;k<N;k++)if(fm[k])fl++;const n=Math.round(fl/1000*FUEL.cans),got=[];
   for(let q=0,tr=0;q<n&&tr<n*200;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;
@@ -5820,7 +5821,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   if(CARTM)cartHud(100,hy+22);else{const sw=SWD(),lv=wpLv(),fc=sw?'216,221,228':FL_COL[P.flame-1];ctx.fillStyle=`rgb(${fc})`;ctx.font='700 13px Inter,sans-serif';const rx=BOSSM||APM||!nests.some(q=>!q.bossOnly&&!q.isQueen)?10:100/* beside the nest count, or in its place */,ry=hy+22;ctx.fillText((sw?'SWORD ':CANDLE()?'BLADE ':'FLAME ')+lv,rx,ry);/* no progress bar and no score: the weapon's level alone */
    if(P.whip){ctx.fillStyle='#f1eadf';ctx.font='500 13px Inter,sans-serif';ctx.fillText('whip '+P.whip,rx+68,ry)}}
   {const ry1=NSD?VH-28:hy+4,ry2=NSD?VH-10:hy+22;/* a side panel: these sit in the bottom-right corner */ctx.textAlign='right';ctx.font='700 12px Inter,sans-serif';ctx.fillStyle=muted?'#8a7d70':'#9fe6e0';ctx.fillText(muted?'sound off':'sound on',VW-10,ry1);ctx.fillStyle=RETRO.m?'#ffc070':'#8a7d70';ctx.fillText('look: '+(RETRO.nes?(RETRO.m?'nes+crt':'nes'):(RETRO.m?'crt':'normal')),VW-76,ry1);/* experiment: tap to toggle CRT look */ctx.fillStyle='#c9b8a0';ctx.fillText('menu',VW-10,ry2);ctx.fillStyle=SPD>1?'#ffc070':'#8a7d70';ctx.fillText('speed ×'+SPD,VW-58,ry2);}ctx.textAlign='left';
-  if(mm&&mmv&&seenMap){seenT-=1/60;if(seenT<=0){seenT=.15;const v2=mmv.getContext('2d');for(let j=Math.max(0,j0);j<=Math.min(H-1,j1+6);j++)for(let i=Math.max(0,i0);i<=Math.min(W-1,i1);i++){const k=i+j*W;if(seenMap[k])continue;seenMap[k]=1;if(solid[k]){v2.clearRect(i*2,j*2,2,2);v2.drawImage(mm,i*2,j*2,2,2,i*2,j*2,2,2)}else{v2.fillStyle=TERR&&terrLive(i,j)?'#36182a':'#161a3a';v2.fillRect(i*2,j*2,2,2)}}}}
+  if(mm&&mmv&&seenMap){seenT-=1/60;if(seenT<=0){seenT=.15;const v2=mmv.getContext('2d');for(let j=Math.max(0,j0);j<=Math.min(H-1,j1+6);j++)for(let i=Math.max(0,i0);i<=Math.min(W-1,i1);i++){const k=i+j*W;if(seenMap[k])continue;seenMap[k]=1;if(solid[k]){v2.clearRect(i*2,j*2,2,2);v2.drawImage(mm,i*2,j*2,2,2,i*2,j*2,2,2)}else{v2.fillStyle=TERR&&terrLive(i,j)?'#36182a':CGM&&gard&&gard.bwT&&gard.bwT[k]?'#7a5434'/* the bog's planks */:CGM&&gard&&gard.wet&&gard.wet[k]?'#5c6418'/* its pools */:'#161a3a';v2.fillRect(i*2,j*2,2,2)}}}}
   if(state==='play'&&CARTM)nestBar();
   if(mm&&!BOSSM&&!SCHEM&&!PUBM){const MS=mmS(),mx=VW-W*MS-(VIEW.on&&VIEW.side?16:8),my=VIEW.on&&!VIEW.side?VIEW.y+VIEW.s+8:VIEW.on?16:56;ctx.globalAlpha=.9;const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=MS<1.5&&sm;/* scaled up, its tiles stay sharp squares */ctx.drawImage(mmv||mm,mx,my,W*MS,H*MS);ctx.imageSmoothingEnabled=sm;ctx.globalAlpha=1;if(!VIEW.on){ctx.strokeStyle='#5a4c40';ctx.lineWidth=1;ctx.strokeRect(mx-.5,my-.5,W*MS+1,H*MS+1)}
     for(const n of nests){if(!n.seen)continue;ctx.fillStyle=n.state==='dead'?'#5a5550':n.state==='active'?'#ff5a4a':'#ffcf5a';ctx.fillRect(mx+n.fx*MS-2,my+n.fy*MS-2,4,4)}
@@ -8274,7 +8275,7 @@ function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;const wi=2+FLOORK.ind
 // a pond's outline: distance from its middle over its radius in that direction (1 on the shore); an oval, a little wider than deep, wobbling softly
 // the scum's bits by 8 px cell of where they rest, so whatever stirs them finds them without walking them all
 function algCell(Pl,cx,cy){const B=algB(Pl),c=cx+cy*4096;let L=B.get(c);if(L||!Pl.lz)return L;L=[];B.set(c,L);const F=Pl.F,W0=Pl.W0,H0=Pl.H0;
-  for(let y=cy*8;y<cy*8+8;y++)for(let x=cx*8;x<cx*8+8;x++){if(x<0||y<0||x>=W0||y>=H0||F[x+y*W0]<=(gard.crag?.02:.5)||!gard.crag&&ghs(x+Pl.x0*16,y+Pl.y0*16,91)>.82)continue;const n=Math.sin(x*.21+y*.37)+Math.sin(x*.07-y*.13+Pl.ph);L.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:n>.3?1:0})}return L}/* a cell's scum, made the first time it is wanted (the crags' water is too big to make all at once) */
+  for(let y=cy*8;y<cy*8+8;y++)for(let x=cx*8;x<cx*8+8;x++){if(x<0||y<0||x>=W0||y>=H0||F[x+y*W0]<=(gard.crag?.02:.5)||!gard.crag&&ghs(x+Pl.x0*16,y+Pl.y0*16,91)>.82)continue;L.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:ghs(x+Pl.x0*16,y+Pl.y0*16,57)>.12?1:0})/* one even colour with a fine speck of the darker one: broad patches of two colours turned into big blotches where the torchlight steps them apart */}return L}/* a cell's scum, made the first time it is wanted (the crags' water is too big to make all at once) */
 function algB(Pl){if(!Pl.ab){Pl.ab=new Map();for(const a of Pl.alg){const c=(a.x>>3)+(a.y>>3)*4096;let L=Pl.ab.get(c);if(!L)Pl.ab.set(c,L=[]);L.push(a)}}return Pl.ab}
 function gPondD(Q,x,y){const dx=(x-Q.x)/(Q.sx||1)/* the swamp is a long oval */,dy=(y-Q.y)*1.15,a=Math.atan2(dy,dx),R=Q.r*(1+.12*Math.sin(2*a+Q.x*1.7)+.07*Math.sin(3*a+Q.y*2.3));return Math.hypot(dx,dy)/R}
 function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new Set(T),sd=T[0],isW=(x,y)=>set.has(x+y*W);
@@ -9051,7 +9052,7 @@ piece('worb_hut',{kind:'prop',label:"Worb's hut",studio:['worb_hut'],art:gHutArt
 // ---- the toxic water: wade into it anywhere, but it eats at you (owner, Dec 11: "you have to walk through the toxic water and take damage"):
 // a hit a moment after you step in, then one every CRG_TOX seconds you stay in, a sickly green fizz round your feet
 const CRG_TOX=1.1;
-function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=.35;return}
+function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=Math.min(.35,(P.toxT??.35)+dt*.25);return}/* the grace comes back slowly on dry ground, so dipping in and out still burns */
   if(Math.random()<dt*14)parts.push({x:P.x+rnd(-.4,.4),y:P.y+rnd(-.05,.3),vx:rnd(-.2,.2),vy:rnd(-.9,-.4),life:rnd(.3,.6),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.05,.1)});
   P.toxT=(P.toxT??.35)-dt;if(P.toxT<=0){P.toxT=CRG_TOX;hurtPlayer(1)}}
 piece('toxic_water',{kind:'terrain',label:'Toxic water (hurts)',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
@@ -9088,7 +9089,7 @@ function crgGroundTex(x,y,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c),cx=
 // flats off the boardwalk. Stand in the soft mud and you sink: slower, then stuck, then under. Wiggle (left, right, left...) to pull free.
 // The wading boots stop the sinking (BOOTS: Worb gives them at his hut; #boots starts with them). The mud keeps your foot tracks.
 let BOOTS=/(^|[#&])boots\b/.test(location.hash)?1:0;
-const BOG_SEED=20261212;/* the bog's fixed layout */const BOG_WADE=1.2;/* tiles you can wade into a pool before it is too deep (the big pond: CRG_WADE) */
+const BOG_SEED=20261212;/* the bog's fixed layout */const BOG_WADE=1.2;const BOG_WIG_T=12;/* seconds of wiggling you have in you before the mud wins *//* tiles you can wade into a pool before it is too deep (the big pond: CRG_WADE) */
 // ---- the layout, before the ponds: no ledges; Worb's hut on firm peat beside the boardwalk at the middle; a few gaps in the boardwalk
 // where you cross the mud on foot
 function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Array(N),FH:new Uint8Array(N),RP:new Uint8Array(N),runs:[],ramps:[]};
@@ -9143,12 +9144,12 @@ function bogSoft(k){const G=gard;return!!(G&&G.crag&&k>=0&&k<N&&!G.path[k]&&!(G.
 function bogMud(dt){const G=gard;if(!G||!G.crag||P.fly||P.drop||state!=='play')return;bogPrints(0);bogDeep(P);
   const k=Math.floor(P.x)+Math.floor(P.y+.2)*W,inM=bogSoft(k)&&!P.onShell/* up on the snapper's shell */,mv=Math.hypot(P.vx,P.vy);
   if(G.wet&&!G.wet[k]&&!G.path[k]&&mv>.5){P.fpD=(P.fpD||0)+mv*dt;if(P.fpD>.42){P.fpD=0;P.fpS=-(P.fpS||1);const a=Math.atan2(P.vy,P.vx);bogStep(P.x-Math.sin(a)*.1*P.fpS,P.y+.2+Math.cos(a)*.08*P.fpS,Math.abs(P.vx)>Math.abs(P.vy),inM)}}
-  if(BOOTS||!inM){P.stk=0;if(P.sink){P.sink=Math.max(0,P.sink-dt*.7);if(!P.sink)P.wgS=0}return}
+  if(BOOTS||!inM){P.stk=0;P.wgE=0;if(P.sink){P.sink=Math.max(0,P.sink-dt*.7);if(!P.sink)P.wgS=0}return}
   const was=P.sink||0;P.sink=Math.min(1,was+dt*(was>.7?.45/* up to the neck: it takes you fast */:P.stk?.12:mv>.5?.14:.22));
   /* stuck once you're past halfway, and you stay stuck until wiggling (left, right, left ...) has pulled you well up again (below .25);
      each wiggle only gains a little against the pull, so crossing the mud is slow and you have to keep at it */
   if(P.sink>.55&&!P.stk){P.stk=1;sfx('stuck');shake=Math.max(shake,.12)}if(P.stk&&P.sink<.25)P.stk=0;
-  if(P.stk){P.x-=P.vx*dt;P.y-=P.vy*dt;const s=Math.abs(P.inx)>.5?Math.sign(P.inx):0;if(s&&s!==P.wgS){if(P.wgS)P.sink=Math.max(.1,P.sink-.045);P.wgS=s;burst(P.x+s*.3,P.y+.2,2,'#2a1c14',2)}}
+  if(P.stk){P.wgE=(P.wgE||0)+dt;/* wiggling tires you: each wiggle pulls less, and after BOG_WIG_T s stuck in this stretch of mud nothing helps */P.x-=P.vx*dt;P.y-=P.vy*dt;const s=Math.abs(P.inx)>.5?Math.sign(P.inx):0;if(s&&s!==P.wgS){if(P.wgS)P.sink=Math.max(.1,P.sink-.045*Math.max(0,1-P.wgE/BOG_WIG_T));P.wgS=s;burst(P.x+s*.3,P.y+.2,2,'#2a1c14',2)}}
   else{const sl=Math.min(.85,.35+P.sink*1.1);P.x-=P.vx*dt*sl;P.y-=P.vy*dt*sl}/* wading the mud: slow from the first step, slower as you go down */
   if(P.sink>=1&&P.hp>0){P.hp=0;gameOver()}}
 // the ground pass: foot tracks, the boardwalk, and the peat's umber mask
@@ -9875,10 +9876,10 @@ function pmLight(e){let L=worbLight(e.x,e.y,e);const dT=Math.hypot(LX-e.x,LY-e.y
 // pale lavender wings and red eyes (as the striders') that stand out against the algae; black outline, a small torch rim.
 piece('dragonfly',{kind:'bug',bug:'dfly',label:'Dragonfly',studio:['dfly'],drawnBy:'drawDfly via bogFoeQueue (creatures/bugs/dragonfly.js)'});
 let dflies=[];
-const DF={HP:4,Z:13/* flying at his shoulder, art px */,AGGRO:6.5,LEASH:12,DIVE:12,REACH:.62,AIM:.38,MAX_AT:2,c:new Map(),g:new Map()};
+const DF={HP:1.5,Z:13/* flying at his shoulder, art px */,AGGRO:6.5,LEASH:12,DIVE:12,REACH:.62,AIM:.38,MAX_AT:2,c:new Map(),g:new Map()};
 const DF_RAMP={b:['#0e1a3a','#183165','#2c55a0','#3a6cc0']/* the body: blue, lighter than the other bugs so it shows on the black and brown bog */,c:['#0a1228','#122650','#1e3e78','#2c55a0']/* the tail's darker rings */,w:['#241c40','#806bb8','#9582d1','#a895de']/* pale lavender wings */,m:['#000000','#1a0c10','#3f263f','#3f263f']/* the mouth */};
 /* the dragonfly in its own space (x forward, art px), wing beat fr 0..2 (up, level, down), bite: the mouth open */
-function dflyParts(fr,bite){const P=[],S=.85;
+function dflyParts(fr,bite){const P=[],S=.6;
   P.push({x:9*S,y:0,z:0,a:1.8,b:1.9,c:1.8,m:'b'});/* the head */
   for(const sd of[-1,1])P.push({x:9.6*S,y:sd*1.5,z:1,a:1,b:1,c:1.1,m:'E'});/* the eyes: two great red domes */
   if(bite){for(const sd of[-1,1])P.push({x:12.4*S,y:sd*1.3,z:-1.6,a:1.6,b:.7,c:.7,yaw:sd*.5,m:'m'});P.push({x:11.6*S,y:0,z:-1.4,a:1.3,b:1.2,c:.9,m:'m'})}/* the jaws spread */
@@ -9899,7 +9900,7 @@ function drawDfly(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDfly(e),
   /* its shadow on the ground under it, smaller and fainter the higher it flies */
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000000';const sw=Math.max(3,Math.round(9-z*.25));for(let a=-sw;a<=sw;a++)for(let b=-1;b<=1;b++){if((a*a)/(sw*sw)+(b*b)/2>1||(a+b)&1)continue;ctx.fillRect(px+a*u,fy+b*u,u,u)}
   const L=pmLight(e),c=dflyArt(v,mir,fr,bite,L);ctx.drawImage(c,px-20*u,fy-(24+z)*u,c.width*u,c.height*u);ctx.restore();
-  if(e.hp<e.max&&e.st!=='fall')(draw.fbars||(draw.fbars=[])).push([px,fy-(z+16)*u,Math.max(0,e.hp/e.max)])}
+}/* no life bar: one touch of flame or a cut finishes it */
 function dflyLive(e){return e.st!=='fall'}
 /* where it is to aim at, burn or cut: its body, up in the air */
 function dflyAt(e){return[e.x,e.y-e.z/16]}
@@ -9907,7 +9908,7 @@ function hurtDfly(e,d){if(e.st==='fall')return;e.hp-=d;e.flash=.1;if(e.st!=='div
   if(e.hp<=0){e.st='fall';e.k=0;sfx('squeal');bestNote('dfly');award('dfly');burst(e.x,e.y-e.z/16,8,'#1c2438',3)}}
 /* a swarm over every pool: two over a small one, up to five over a big one (none right where you come in) */
 function dflyPlace(){dflies=[];const G=gard;if(!G||!G.crag||!G.pools)return;
-  for(const q of G.pools){if(Math.hypot(q.x-L1.start[0],q.y-L1.start[1])<9)continue;const n=Math.max(2,Math.min(5,Math.round(q.r*.7)+Math.floor(Math.random()*2)));for(let i=0;i<n;i++){const a=Math.random()*6.283,r=q.r*rnd(.3,.9);dflies.push({kind:'dfly',x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:q,st:'hover',k:rnd(0,1),T:rnd(.2,1.2),hp:DF.HP,max:DF.HP,flash:0,cd:rnd(0,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
+  for(const q of G.pools){if(Math.hypot(q.x-L1.start[0],q.y-L1.start[1])<9)continue;const n=q.r>5&&Math.random()<.5?2:1;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=q.r*rnd(.3,.9);dflies.push({kind:'dfly',x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:q,st:'hover',k:rnd(0,1),T:rnd(.2,1.2),hp:DF.HP,max:DF.HP,flash:0,cd:rnd(0,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
 function dflyUpdate(dt){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&G.rect||[0,0,W,H],atk=dflies.filter(e=>e.st==='aim'||e.st==='dive').length;
   for(const e of dflies){e.flash-=dt;e.k+=dt;e.cd-=dt;if(e.studio){dflyStudio(e,dt);continue}if(e.st==='hover'&&Math.abs(e.x-P.x)+Math.abs(e.y-P.y)>30&&!e.pin)continue;/* far off they hang where they are */if(e.pin)continue;/* held still for a picture */
     if(e.st==='fall'){e.z=Math.max(0,e.z-dt*40);e.h+=dt*14;if(e.z<=0&&!e.gone){e.gone=1;splatter(e.x,e.y,.6,null);sfx('splat')}continue}
@@ -9926,7 +9927,7 @@ function dflyUpdate(dt){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&G
     /* it moves like a dragonfly: dead still, then a snap to the next spot at full speed, then dead still again; no easing in or out */
     if(sp&&e.tx!=null){const dx=e.tx-e.x,dy=e.ty-e.y,l=Math.hypot(dx,dy);if(l>sp*dt){e.vx=dx/l*sp;e.vy=dy/l*sp}else{e.x=e.tx;e.y=e.ty;e.vx=e.vy=0;e.tx=null}}
     else if(e.st!=='dive'&&e.st!=='aim'){e.vx=e.vy=0;if(Math.random()<dt*3){e.x+=rnd(-.04,.04);e.y+=rnd(-.03,.03)}/* a twitch where it hangs */}
-    /* the others keep a wingspan off */for(const o of dflies)if(o!==e&&o.st!=='fall'&&Math.abs(o.x-e.x)<1&&Math.abs(o.y-e.y)<1){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<.9&&dd>1e-3){e.x+=dx/dd*(.9-dd)*.5;e.y+=dy/dd*(.9-dd)*.5}}
+    /* the others keep a wingspan off */for(const o of dflies)if(o!==e&&o.st!=='fall'&&Math.abs(o.x-e.x)<1&&Math.abs(o.y-e.y)<1){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<.7&&dd>1e-3){e.x+=dx/dd*(.7-dd)*.5;e.y+=dy/dd*(.7-dd)*.5}}
     e.x=Math.max(rx+1,Math.min(rx+rw-1,e.x+e.vx*dt));e.y=Math.max(ry+1,Math.min(ry+rh-1,e.y+e.vy*dt));/* it flies over anything, but never off the map */
     const v=Math.hypot(e.vx,e.vy);if(e.st!=='aim'){if(v>1.2)e.h=Math.atan2(e.vy,e.vx);else if(e.st==='stalk'&&Math.random()<dt*4)e.h=Math.atan2(P.y-e.y,P.x-e.x)/* it snaps round to you now and then */}}
   dflies=dflies.filter(e=>!e.gone)}
@@ -9942,8 +9943,8 @@ function dflyStudio(e,dt){const a=STUDIO.anim||'idle';if(a==='bite'){if(e.k>1.2)
 piece('salamander',{kind:'creature',bug:'sala',label:'Giant salamander',studio:['sala'],drawnBy:'drawSala via bogFoeQueue (creatures/salamander.js)'});
 let salas=[];
 const SL={SC:.7/* about as long as he is tall, tail and all, plus a bit */,HP:90/* tough: a few seconds in the flame */,V:2.7/* it lies dead still until it spots you, then hurries at you */,FLEE:2.9,TURN:2.6,WAKE:6,BITE:1.4,WHIP:2,c:new Map(),g:new Map()};
-const SL_RAMP={s:['#0a0706','#3a2418','#6a4634','#7c533e']/* the skin: mud brown, close to the peat: it lies camouflaged */,d:['#050403','#1e130d','#3a2418','#4a3024']/* its blotches, a step darker */,
-  f:['#0a0706','#4a3024','#8a6446','#9a7452']/* the skin folds along its flanks, catching the light */,l:['#060406','#1a0e14','#2e1a22','#2e1a22']/* the lip line */,
+const SL_RAMP={s:['#040508','#0c0e18','#181c2e','#20263c']/* the skin: blue-black */,d:['#0a1228','#183165','#2c55a0','#3a6cc0']/* its blotches: blue, the dragonflies' blue */,
+  f:['#040508','#122650','#1e3e78','#2c55a0']/* the skin folds along its flanks, blue where they catch the light */,l:['#020204','#0a0a12','#14141e','#14141e']/* the lip line */,
   r:['#12040a','#3a1020','#5a1841','#5a1841']/* inside the mouth */};
 /* the salamander in its own space (x forward, y to its right, art px). pose: '' walking/idle, 'bwind' head up mouth open, 'bite' lunging,
    'twind' the tail curled away from you (sd: the side you're on, +1 its right), 'whip' the tail swung round at you; fr: the walk's step 0..3 */
