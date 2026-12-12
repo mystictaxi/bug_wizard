@@ -257,6 +257,6 @@ function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCi
   for(const f of fog){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92;f.r+=dt*(f.smoke?.7:1.3);f.life-=dt}fog=fog.filter(f=>f.life>0);
   for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);
   // camera
-  camX+=(P.x+ZOOM.ox-camX)*Math.min(1,dt*8);const hudT=52/TS,tY=P.y-hudT-.9+ZOOM.oy;camY+=(tY-camY)*Math.min(1,dt*8);
+  camX+=(P.x+ZOOM.ox-camX)*Math.min(1,dt*8);const hudT=VIEW.on?0:52/TS,tY=P.y-hudT-.9+ZOOM.oy;camY+=(tY-camY)*Math.min(1,dt*8);
   if(crackCam){const C=CRACK_CAM,q=crackCam.t+=dt,n=crackCam.n,ss=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},w=q<C.pan?ss(q/C.pan):q<C.pan+C.hold?1:1-ss((q-C.pan-C.hold)/C.pan),cc=crackCam;if(cc.bx==null){cc.bx=camX;cc.by=camY}cc.bx+=(P.x-cc.bx)*Math.min(1,dt*8);cc.by+=(tY-cc.by)*Math.min(1,dt*8);camX=cc.bx+(n.fx-cc.bx)*w;camY=cc.by+(n.fy-hudT-.4-cc.by)*w;if(!cc.out&&q>=C.pan+.35){cc.out=1;for(let k=0;k<3;k++)spawnPack(n,5);shake=Math.max(shake,.45);hitstop=.08;rings.push({x:n.fx,y:n.fy,r:.3,life:.8,c:'255,90,74'})}if(q>=C.total)crackCam=null}const hw=VW/2/TS,hh=VH/2/TS;camY=H>hh*2?clamp(camY,hh-8.6-hudT*2,H-hh+1):H/2}
 

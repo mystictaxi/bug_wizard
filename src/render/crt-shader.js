@@ -19,7 +19,7 @@ vec3 lf(vec3 c,float k){float l=max(c.r,max(c.g,c.b));return l>0.?c*mix(l,pow(l,
 void main(){vec2 uz=.5+(uv-.5)/zm;/* a scene's zoom glide: the game (never the HUD) scaled about the middle, scanlines and mask with it */if(crt<.5){vec4 O0=texture2D(ovl,uv);gl_FragColor=vec4(mix(texture2D(t,nesm>.5?shp(uz):uz).rgb,O0.rgb,O0.a),1.);return;}float ry=uz.y*src.y,row=floor(ry),f=ry-row;vec2 q=vec2(uz.x,(row+.5)/src.y);
 vec3 c=lf(composite(q,row),lift);vec3 rn=lf(composite(vec2(q.x,q.y+1./src.y),row+1.),lift);vec4 O=texture2D(ovl,uv);c=mix(c,O.rgb,O.a);rn=mix(rn,O.rgb,O.a);/* the HUD and the talk box: full resolution, under the same beam */
 c=clamp(mix(vec3(dot(c,vec3(.3,.59,.11))),c,nesm>.5?1.:1.25),0.,1.);float l=max(c.r,max(c.g,c.b)),w=mix(.32,.55,l),sc=exp(-(f-.5)*(f-.5)/(2.*w*w));c=mix(c,rn,smoothstep(.85,1.,f)*.12);
-vec2 d=1./src;vec3 gw=vec3(0.);for(int k=0;k<8;k++){float a=float(k)*.785;gw+=RGB*tp(uz+vec2(cos(a),sin(a))*d*1.6);}gw=max(gw/8.-.3,0.);
+vec2 d=1./src;vec3 gw=vec3(0.);for(int k=0;k<8;k++){float a=float(k)*.785;gw+=RGB*tp(uz+vec2(cos(a),sin(a))*d*1.6);}gw=max(gw/8.-.3,0.)*(1.-texture2D(ovl,uv).a);/* no glow from the game through the HUD's panels */
 float sx=fract(uz.x*src.x)*3.,cx=floor(sx),dx=fract(sx)-.5;float dt=exp(-dx*dx*7.)*exp(-(f-.5)*(f-.5)*5.);
 vec3 m=(cx<1.?vec3(1.,.3,.3):cx<2.?vec3(.3,1.,.3):vec3(.3,.3,1.))*mix(.35,1.15,dt);
 vec2 v=uv-.5;float vg=nesm>.5?1.:1.-dot(v,v)*.5;

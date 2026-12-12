@@ -16,3 +16,13 @@ function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;if(!ZOOM.scenes){zoomSet(0);return
   zoomSet(f)}
 /* a point on screen to where it lands in the drawn (unscaled) frame: aiming and inspect go through it */
 function zoomPt(x,y){const s=ZOOM.s||1;return[VW/2+(x-VW/2)/s,VH/2+(y-VH/2)/s]}
+/* the game view is a square (the torch only lights a circle anyway): VIEW tiles across on a desktop, with the HUD in panels at the sides;
+   on a phone the square spans the width and the HUD sits above and below it. VIEW is in screen (CSS) pixels. */
+const VIEW={on:0,x:0,y:0,s:0,side:0,tiles:14};
+function viewRect(){const V=VIEW;V.on=!STUDIO&&!PUBM&&!(typeof SCHEM!=='undefined'&&SCHEM)?1:0;if(!V.on){V.x=V.y=0;V.s=Math.max(VW,VH);return}
+  const td=TS*(ZOOM.fix||1);if(VW>=VH){V.side=1;V.s=Math.round(Math.min(V.tiles*td,VH,VW-2*180));V.x=Math.round((VW-V.s)/2);V.y=Math.round((VH-V.s)/2)}
+  else{V.side=0;V.s=Math.round(Math.min(VW,VH-2*72));V.x=Math.round((VW-V.s)/2);V.y=Math.round((VH-V.s)/2)}}
+/* the panels round the square: drawn first on the HUD layer, everything after sits on them */
+function viewPanels(c){const V=VIEW;if(!V.on)return;c.fillStyle='#0d0b0a';c.fillRect(0,0,VW,V.y);c.fillRect(0,V.y+V.s,VW,VH-V.y-V.s);c.fillRect(0,V.y,V.x,V.s);c.fillRect(V.x+V.s,V.y,VW-V.x-V.s,V.s);c.strokeStyle='#2c2620';c.lineWidth=1;c.strokeRect(V.x-.5,V.y-.5,V.s+1,V.s+1)}
+/* a point in the drawn frame (X(), Y()) to where it shows on screen, through the zoom */
+function zoomOut(x,y){const s=ZOOM.s||1;return[VW/2+(x-VW/2)*s,VH/2+(y-VH/2)*s]}
