@@ -11,4 +11,4 @@ function drawFireOverWalls(i0,i1,j0,j1){const wl=v=>v===1||v===6||v===4||v===7||
 
 /* where the water meets the player (screen y): wd is how deep he stands (P.wd: ~1 in the shallows, more in a sink). The crypt is waist deep
    (owner, Dec 11: just under the torch hand, deep enough for an eel), a sink a little more; the forest's ponds stay at his shins */
-function pWaterY(wd){const ua=Math.max(1,Math.round(TS/16)),D=CRM?8:4.5,X2=CRM?1:4.5;return Y(P.y)+ua*(6-D*Math.min(1,wd*1.15)-Math.min(X2,4.5*Math.max(0,wd-1)))}
+function pWaterY(wd){if(P.sink>.02)return Y(P.y)+Math.max(1,Math.round(TS/16))*(5-P.sink*24);/* sinking in the bog's mud (bogMud) */const ua=Math.max(1,Math.round(TS/16)),D=CRM?8:4.5,X2=CRM?1:4.5;return Y(P.y)+ua*(6-D*Math.min(1,wd*1.15)-Math.min(X2,4.5*Math.max(0,wd-1)))}

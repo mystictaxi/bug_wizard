@@ -35,7 +35,7 @@ function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new S
       let up=0;for(let d=1;d<=22;d++)if(at(x,y-d)<=.5){up=d;break}/* how far to the far bank, straight up */
       if(up&&up<=2&&v<.62)C=[30,36,80]/* where the far edge meets the water, a faint pale line */;else if(up&&(up<5||(up<9&&BAY[(x&3)+(y&3)*4]<(9-up)*3)))C=[3,4,12]/* the far bank's reflection: black, ragged into the sky */
       let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}if(dn&&dn<=1)C=[3,3,9]/* the near lip, a dark edge under you */}
-    if(gard.crag&&v>.5){/* the crags: the paths stand up out of the water on low banks */
+    if(0&&v>.5){/* the crags (gone): the paths stand up out of the water on low banks */
       const wx=x0+(x+.5)/S,wy=y0+(y+.5)/S;let up=0;for(let d=1;d<=6;d++)if(at(x,y-d)<=.5){up=d;break}const fh=4+(ghs(x>>2,7,71)>.5?1:0);
       let sd2=0;for(let d=1;d<=2;d++)if(at(x-d,y)<=.5||at(x+d,y)<=.5){sd2=d;break}
       if(up&&up<=fh){const q=up/fh;C=q<=.25?[150,144,136]:q<=.5?[96,92,88]:q<.9?[60,58,56]:[10,10,12];if(ghs(x,y,72)<.12)C=[45,43,41]}/* the bank's face */
