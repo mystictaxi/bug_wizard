@@ -9078,7 +9078,7 @@ function crgGroundTex(x,y,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c),cx=
 // flats off the boardwalk. Stand in the soft mud and you sink: slower, then stuck, then under. Wiggle (left, right, left...) to pull free.
 // The wading boots stop the sinking (BOOTS: Worb gives them at his hut; #boots starts with them). The mud keeps your foot tracks.
 let BOOTS=/(^|[#&])boots\b/.test(location.hash)?1:0;
-const BOG_SEED=20261212;/* the bog's fixed layout */const BOG_WADE=1.2;/* tiles you can wade into a pool before it is too deep (the big pond: CRG_WADE) */
+const BOG_SEED=20261212;/* the bog's fixed layout */const BOG_WADE=1.2;const BOG_WIG_T=12;/* seconds of wiggling you have in you before the mud wins *//* tiles you can wade into a pool before it is too deep (the big pond: CRG_WADE) */
 // ---- the layout, before the ponds: no ledges; Worb's hut on firm peat beside the boardwalk at the middle; a few gaps in the boardwalk
 // where you cross the mud on foot
 function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Array(N),FH:new Uint8Array(N),RP:new Uint8Array(N),runs:[],ramps:[]};
@@ -9133,12 +9133,12 @@ function bogSoft(k){const G=gard;return!!(G&&G.crag&&k>=0&&k<N&&!G.path[k]&&!(G.
 function bogMud(dt){const G=gard;if(!G||!G.crag||P.fly||P.drop||state!=='play')return;bogPrints(0);bogDeep(P);
   const k=Math.floor(P.x)+Math.floor(P.y+.2)*W,inM=bogSoft(k),mv=Math.hypot(P.vx,P.vy);
   if(G.wet&&!G.wet[k]&&!G.path[k]&&mv>.5){P.fpD=(P.fpD||0)+mv*dt;if(P.fpD>.42){P.fpD=0;P.fpS=-(P.fpS||1);const a=Math.atan2(P.vy,P.vx);bogStep(P.x-Math.sin(a)*.1*P.fpS,P.y+.2+Math.cos(a)*.08*P.fpS,Math.abs(P.vx)>Math.abs(P.vy),inM)}}
-  if(BOOTS||!inM){P.stk=0;if(P.sink){P.sink=Math.max(0,P.sink-dt*.7);if(!P.sink)P.wgS=0}return}
+  if(BOOTS||!inM){P.stk=0;P.wgE=0;if(P.sink){P.sink=Math.max(0,P.sink-dt*.7);if(!P.sink)P.wgS=0}return}
   const was=P.sink||0;P.sink=Math.min(1,was+dt*(was>.7?.45/* up to the neck: it takes you fast */:P.stk?.12:mv>.5?.14:.22));
   /* stuck once you're past halfway, and you stay stuck until wiggling (left, right, left ...) has pulled you well up again (below .25);
      each wiggle only gains a little against the pull, so crossing the mud is slow and you have to keep at it */
   if(P.sink>.55&&!P.stk){P.stk=1;sfx('stuck');shake=Math.max(shake,.12)}if(P.stk&&P.sink<.25)P.stk=0;
-  if(P.stk){P.x-=P.vx*dt;P.y-=P.vy*dt;const s=Math.abs(P.inx)>.5?Math.sign(P.inx):0;if(s&&s!==P.wgS){if(P.wgS)P.sink=Math.max(.1,P.sink-.045);P.wgS=s;burst(P.x+s*.3,P.y+.2,2,'#2a1c14',2)}}
+  if(P.stk){P.wgE=(P.wgE||0)+dt;/* wiggling tires you: each wiggle pulls less, and after BOG_WIG_T s stuck in this stretch of mud nothing helps */P.x-=P.vx*dt;P.y-=P.vy*dt;const s=Math.abs(P.inx)>.5?Math.sign(P.inx):0;if(s&&s!==P.wgS){if(P.wgS)P.sink=Math.max(.1,P.sink-.045*Math.max(0,1-P.wgE/BOG_WIG_T));P.wgS=s;burst(P.x+s*.3,P.y+.2,2,'#2a1c14',2)}}
   else{const sl=Math.min(.85,.35+P.sink*1.1);P.x-=P.vx*dt*sl;P.y-=P.vy*dt*sl}/* wading the mud: slow from the first step, slower as you go down */
   if(P.sink>=1&&P.hp>0){P.hp=0;gameOver()}}
 // the ground pass: foot tracks, the boardwalk, and the peat's umber mask
