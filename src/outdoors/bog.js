@@ -3,7 +3,7 @@
 // flats off the boardwalk. Stand in the soft mud and you sink: slower, then stuck, then under. Wiggle (left, right, left...) to pull free.
 // The wading boots stop the sinking (BOOTS: Worb gives them at his hut; #boots starts with them). The mud keeps your foot tracks.
 let BOOTS=/(^|[#&])boots\b/.test(location.hash)?1:0;
-const BOG_WADE=1.2;/* tiles you can wade into a pool before it is too deep (the big pond: CRG_WADE) */
+const BOG_SEED=20261212;/* the bog's fixed layout */const BOG_WADE=1.2;/* tiles you can wade into a pool before it is too deep (the big pond: CRG_WADE) */
 // ---- the layout, before the ponds: no ledges; Worb's hut on firm peat beside the boardwalk at the middle; a few gaps in the boardwalk
 // where you cross the mud on foot
 function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Array(N),FH:new Uint8Array(N),RP:new Uint8Array(N),runs:[],ramps:[]};
