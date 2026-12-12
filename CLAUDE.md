@@ -41,7 +41,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 1. Two weapons, one in hand (Tab / Weapon button); auto-attack follows it; bombs are the only other tool.
 2. Boosts (orbs): 30 s each (`BOOST_T`), retaking refills and adds a level up to 5, death ends all; from offers, sprees, chests.
 3. Gear: permanent, survives death, one upgrade per thing found once, at most one per dungeon, a visible change found with a big moment.
-4. Incense is the only checkpoint: carry one stick, place it on safe ground (no mud, water, webs or enemies near), pick it back up; three respawns a stick (three notches), then spent; restock at the witch who makes it, or find sticks in the wild; death returns you to it, gear kept, boosts lost.
+4. Incense is the only checkpoint: carry one stick, place it on safe ground (no mud, water, webs or enemies near), pick it back up; three respawns a stick (three notches), then spent; restock at Urnala the witch, who makes it, or find sticks in the wild; death returns you to it, gear kept, boosts lost.
 5. Fuel: flame drains it, sword uses none; refills drop in fights, canisters at random spots; no gimmick loops.
 6. Pickups don't glow (toned like props); no currency, salvage or junk; webs always trap until burnt or cut.
 7. Simple over clever. Test every case yourself (every facing, keys and mouse, each weapon) before handing back.
