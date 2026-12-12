@@ -357,6 +357,16 @@ function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();i
     if(b){if(st.mode!=='bog-out')log(`sinking (${(P.sink*100).toFixed(0)}%): out to firm footing ${bd.toFixed(1)} off`);st.mode='bog-out';return go(goTo(b[0],b[1],.3))}}
   /* boosts and fuel cans it has seen (the huts hold both): the shared pickup rule, as anywhere else */
   {const v=pickStep(T,0)||pickStep(T,1);if(v)return go(v)}
+  /* an abandoned hut it has seen: one of the crates, barrels and sacks inside hides a boost, so burn them one by one until it shows (then the pickup rule takes it) */
+  {const W=E.W,fr=E.flameR();st.hutD=st.hutD||new Set();
+    for(const R of G.ruins||[]){if(st.hutD.has(R))continue;if(E.drops.some(d=>d.kind==='mod'&&!d.hid&&d.x>=R.x&&d.x<=R.x+R.w&&d.y>=R.y&&d.y<=R.y+R.d+1&&kd(d))||!(R.stash||[]).some(k=>E.solid[k]===2&&E.furn[k])){st.hutD.add(R);log(`hut ${R.v}: searched`)}}
+    const left=R=>(R.stash||[]).filter(k=>E.solid[k]===2&&E.furn[k]&&!(E.fburn[k]>0)&&st.seen[k]);
+    let R=st.hut&&!st.hutD.has(st.hut)&&left(st.hut).length?st.hut:null;
+    if(!R)R=(G.ruins||[]).filter(R=>!st.hutD.has(R)&&!(R.botOff>E.t)&&left(R).length&&D(R.x+R.w/2,R.y+R.d/2,P.x,P.y)<30).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0]||null;
+    if(R&&(E.fburn&&(R.stash||[]).some(k=>E.fburn[k]>0&&E.solid[k])))R=null/* one is burning: wait for it before the next */;
+    if(R){if(st.hut!==R){st.hut=R;st.hutT=E.t;log(`hut ${R.v}: burning what's inside for the boost`)}if(E.t-st.hutT>45){R.botOff=E.t+90;st.hut=null;log(`hut ${R.v}: can't get at it, leaving it`)}else{
+      let best=null,bd=1e9;for(const k of left(R)){const tx=k%W+.5,ty=(k/W|0)+.5;for(let y=R.y;y<=R.y+R.d+2;y++)for(let x=R.x-1;x<=R.x+R.w;x++){if(x<0||y<0||x>=W||y>=E.H||E.isSolid(x,y)||!st.seen[x+y*W])continue;const cx=x+.5,cy=y+.5,d=D(cx,cy,tx,ty);if(d<1.2||d>fr*.7||!reach(cx,cy)||!flameClear(cx,cy,tx,ty))continue;const c=pd(cx,cy);if(c<bd){bd=c;best=[cx,cy,tx,ty]}}}
+      if(best){if(P.weapon==='sword'&&!(P.swordT>0))E.ev('swapWeapon()');st.mode='bog-stash';if(D(best[0],best[1],P.x,P.y)>.4)return go(goTo(best[0],best[1],.3));P.aim=Math.atan2(best[3]-P.y,best[2]-P.x);window.BOTAIM=P.aim;if(P.fuel>1)E.setBurn(true);return go([0,0])}}}}
   /* thorn bushes it has seen across the way: from the boards (or firm peat), a flame's length off, burn the nearest one it can reach that way; fire runs on through the rest */
   {const fr=E.flameR(),W=E.W,spotFor=bu=>{let sp=null,sd=1e9;for(let y=Math.floor(bu.y-bu.r-fr);y<=bu.y+bu.r+fr;y++)for(let x=Math.floor(bu.x-bu.r-fr);x<=bu.x+bu.r+fr;x++){if(x<0||y<0||x>=W||y>=E.H)continue;const k=x+y*W,cx=x+.5,cy=y+.5,d=D(cx,cy,bu.x,bu.y);
         if(d<bu.r+.6||d>bu.r+fr*.8||E.isSolid(x,y)||G.wet[k]&&!G.path[k]||MF&&MF(k)||!st.seen[k]||!reach(cx,cy)||!flameClear(cx,cy,bu.x,bu.y))continue;const c=pd(cx,cy);if(c<sd){sd=c;sp=[cx,cy]}}return sp};
