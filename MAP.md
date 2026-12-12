@@ -106,6 +106,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ghoul` | creature ghoul | Ghoul (crypt undead) | `creatures/undead/ghoul.js` | `ghoul` |
 | `skull_chain` | creature skull_chain | Skull chain (crypt boss), one head | `creatures/undead/skull-chain.js` | `skull_chain` |
 | `larva` | bug milli | Larva | `creatures/undead/skull-chain.js` | — |
+| `mule_cart` | prop | Mule cart (the ride in) | `pub/cart-ride.js` | — |
 
 ## Files
 
@@ -240,7 +241,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 51 | BSPR, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/garden-setup.js` | 171 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
+| `outdoors/garden-setup.js` | 172 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
 | `outdoors/garden-art.js` | 321 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 103 | GRS, nesBig, NGR, nesTuftDraw, nesLv, nesBake, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 88 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, BAR_RED |
@@ -280,7 +281,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `modes/upgrade-room.js` | 15 | UPG_BUGS, upgRect, upgSpots, upgOrb, upgStart, upgTick, upgLights |
 | `ui/bestiary.js` | 19 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
-| `ui/bestiary-ui.js` | 52 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, endJoy, SPD, setSchem |
+| `ui/bestiary-ui.js` | 53 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, endJoy, SPD, setSchem |
 | `modes/bench.js` | 15 | — |
 | `pub/opening.js` | 4 | — |
 | `pub/talk-lines.js` | 34 | TALK |
@@ -291,5 +292,6 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/room-scene.js` | 29 | L1PUB, PUBSPOT, pubKit, PUBM, PUBDBG, pubStart, pubInit, pubLeave, pubSay, pubLine, pubAdvance, pubSfx, pubBlip, pubTemper |
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
+| `pub/cart-ride.js` | 135 | RIDE_TALK, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideSkip, rideEnd, rideClop, rideTick, RIDEP, rideArt, rideBack, rideDriver, rideMule, rideFrontArt, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw |
 | `studio/studio.js` | 102 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
-| `core/boot.js` | 4 | — |
+| `core/boot.js` | 5 | — |

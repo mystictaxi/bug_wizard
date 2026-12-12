@@ -1,0 +1,50 @@
+{
+  "title": "The cart ride (opening)",
+  "note": "#ride: the road east through the woods, the talk, the stop, the hop down, the cart going back west, alone with the torch",
+  "map": "forest",
+  "look": "nes",
+  "view": [
+    11,
+    6
+  ],
+  "scale": 2,
+  "zoom": 1,
+  "settle": 1,
+  "clean": false,
+  "rows": [
+    {
+      "label": "",
+      "js": ""
+    }
+  ],
+  "cols": [
+    {
+      "label": "Riding",
+      "js": "rideStart();__step(30)"
+    },
+    {
+      "label": "He glances back",
+      "js": "rideStart();RIDE.T=2.55;__step(100)"
+    },
+    {
+      "label": "He stops",
+      "js": "rideStart();RIDE.talked=1;RIDE.ph='stop';RIDE.v=0;__step(80)"
+    },
+    {
+      "label": "You hop off",
+      "js": "rideStart();RIDE.talked=1;RIDE.said=1;RIDE.v=0;RIDE.ph='hop';RIDE.T=0;RIDE.hop={x0:P.x,y0:P.y,x1:P.x-.2,y1:RIDE.y+.95};RIDEFADE=0;__step(14)"
+    },
+    {
+      "label": "He turns back",
+      "js": "rideStart();RIDE.talked=1;RIDE.said=1;RIDE.v=0;P.x=RIDE.x-.8;P.y=RIDE.y+.95;P.face=0;P.d8=2;P.weapon='flame';RIDE.dir=-1;RIDE.ph='leave';RIDE.T=0;RIDEFADE=0;__step(80)"
+    },
+    {
+      "label": "The lantern fades",
+      "js": "rideStart();RIDE.talked=1;RIDE.said=1;RIDE.v=0;P.x=RIDE.x-.8;P.y=RIDE.y+.95;P.face=0;P.d8=2;P.weapon='flame';RIDE.dir=-1;RIDE.ph='leave';RIDE.T=0;RIDEFADE=0;__step(330)"
+    },
+    {
+      "label": "Plain look (no palette)",
+      "js": "RETRO.nes=0;rideStart();RIDE.T=2.55;__step(100)"
+    }
+  ]
+}

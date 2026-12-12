@@ -178,5 +178,6 @@ pub/figures.js
 pub/room-scene.js
 pub/conversation.js
 pub/talk-overlay.js
+pub/cart-ride.js
 studio/studio.js
 core/boot.js

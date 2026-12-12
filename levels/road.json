@@ -1,0 +1,20 @@
+{
+  "_notes": [
+    "the road in (the cart ride, the game's opening: src/pub/cart-ride.js; #ride, the title's Intro button): a dark road east through old woods",
+    "built by the forest recipe (role forest) with its road variant (gard.road): the trail runs east-west near the south edge, no ponds, ledges or bodies, trees only north of the road",
+    "the cart comes in from the west, stops near the east end (start), turns and goes back west"
+  ],
+  "W": 92,
+  "H": 36,
+  "start": [74.5, 25.5],
+  "supply": [74.5, 25.5],
+  "regions": [
+    {"id": "road", "name": "The road", "kind": "room", "grade": "outer", "role": "forest", "wing": "forest", "rot": 0, "out": 1, "floor": "turf", "rects": [[6, 6, 80, 24]]}
+  ],
+  "ground": [],
+  "doors": [],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {"plat": [], "ledge": [], "up": [], "side": [], "front": [], "mass": [], "banister": [], "wells": [], "drop": 0, "foot": 0}
+}
