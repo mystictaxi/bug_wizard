@@ -7,17 +7,19 @@ const BOG_WADE=1.2;/* tiles you can wade into a pool before it is too deep (the 
 // ---- the layout, before the ponds: no ledges; Worb's hut on firm peat beside the boardwalk at the middle; a few gaps in the boardwalk
 // where you cross the mud on foot
 function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Array(N),FH:new Uint8Array(N),RP:new Uint8Array(N),runs:[],ramps:[]};
-  const rowX=y=>{let a=-1,b=-1;for(let x=rx;x<rx+rw;x++)if(G.path[x+y*W]){if(a<0)a=x;b=x}return[a,b]};
-  const hy=Math.round(ry+rh*.5),[,hb]=rowX(hy),hx=hb+6;G.isle={x:hx+3,y0:hy-3,x0:hx,x1:hx+6,yb:hy};mark(hx-3,hy-9,14,14,0);
-  const gp=bogMudLay.gaps=[],GM=G.bwGap=new Uint8Array(N);for(const f of[.82,.66,.38]){const y=Math.round(ry+rh*f),[a,b]=rowX(y);if(a<0)continue;for(let yy=y-1;yy<=y+1;yy++)for(let x=a-2;x<=b+2;x++){G.path[x+yy*W]=0;GM[x+yy*W]=1}gp.push({x:(a+b+1)/2,y:y+.5})}
-  /* the boardwalk as straight runs of boards (G.bw: [x0,y0,x1,y1,kind] in tiles, ends on tile middles; kind 0 the trail, 1 a branch, 2 the
-     spur to Worb's door): up the trail, a spur to the hut, and branches out over the pools to the bog's far sides */
-  const bw=G.bw=[],sn=v=>Math.floor(v)+.5,tx=y=>sn(G.trailX(y));
-  {let pv=null;for(let y=Math.floor((ry-1)/7)*7;y<=ry+rh+7;y+=7){const q=[tx(y),y+.5];if(pv)bw.push([...pv,...q,0]);pv=q}}
-  {const H=G.isle,y=hy+2,x0=tx(y),xm=sn((x0+H.x)/2);bw.push([x0,y+.5,xm,y+1.5,2],[xm,y+1.5,H.x,y+.5,2],[H.x,y+.5,H.x,hy+1.4,2])}
-  for(const[f,sd]of[[.17,1],[.29,-1],[.54,-1],[.74,1]]){const y0=Math.round(ry+rh*f),ex=sd>0?rx+rw-5:rx+5;let x=tx(y0),y=y0+.5,a=0;
-    for(let n=0;n<8;n++){const L=5+Math.floor(rn()*4);a=Math.max(-.55,Math.min(.55,a*.3+(rn()-.5)*1.2));let x2=x+sd*L*Math.cos(a),y2=Math.max(y0-5,Math.min(y0+5,y+L*Math.sin(a)));
-      const end=sd>0?x2>=ex:x2<=ex;if(end)x2=ex;x2=sn(x2);y2=sn(y2);bw.push([x,y,x2,y2,1]);x=x2;y=y2;if(end)break}}
+  /* you come in at the top; Worb's hut stands in the bottom right corner, the boardwalk winding down to it */
+  const hx=rx+rw-16,hy=ry+rh-14;G.isle={x:hx+3,y0:hy-3,x0:hx,x1:hx+6,yb:hy};mark(hx-3,hy-9,14,14,0);const H=G.isle;
+  const bw=G.bw=[],sn=v=>Math.floor(v)+.5,GM=G.bwGap=new Uint8Array(N),gp=bogMudLay.gaps=[],j=d=>(rn()-.5)*2*d;
+  /* the main walk: through a few turning points, each leg cut into straight runs of 6-8 tiles that meet at an angle */
+  const WP=[[L1.start[0],L1.start[1]+1],[rx+rw*.2+j(4),ry+rh*.25+j(3)],[rx+rw*.5+j(5),ry+rh*.4+j(3)],[rx+rw*.28+j(4),ry+rh*.6+j(3)],[rx+rw*.55+j(4),ry+rh*.78+j(3)],[H.x-7,hy+2.5],[H.x,hy+2.5]];
+  const main=[[sn(WP[0][0]),sn(WP[0][1])]];for(let i=1;i<WP.length;i++){const[a,b]=WP[i-1],[c,d]=WP[i],L=Math.hypot(c-a,d-b),n=Math.max(1,Math.round(L/7));for(let q=1;q<=n;q++){const f=q/n,e=q<n?1.4:0;main.push([sn(a+(c-a)*f+j(e)),sn(b+(d-b)*f+j(e))])}}
+  for(let i=1;i<main.length;i++)bw.push([...main[i-1],...main[i],0]);bw.push([H.x,hy+2.5,H.x,hy+1.4,2]);/* up to the door */
+  /* a few breaks in the walk, crossed on foot through the mud */
+  for(const[f,R]of[[.22,1.6],[.45,3.2],[.68,2.4],[.86,3.6]]){/* some short, some long enough that you're sinking before you reach the next plank */const P0=main[Math.round(f*(main.length-1))];for(let y=Math.floor(P0[1]-R);y<=P0[1]+R;y++)for(let x=Math.floor(P0[0]-R);x<=P0[0]+R;x++)if(Math.hypot(x+.5-P0[0],y+.5-P0[1])<=R+.3)GM[x+y*W]=1;gp.push({x:P0[0],y:P0[1],r:R});const M=Math.ceil(R)+2;mark(Math.floor(P0[0])-M,Math.floor(P0[1])-M,2*M+1,2*M+1,0)/* no pool in a break */}
+  /* branches off the walk, out over the pools to the bog's far sides */
+  for(const f of[.12,.38,.5,.75,.88]){const P0=main[Math.round(f*(main.length-1))],sd=P0[0]<rx+rw/2?1:-1,ex=sd>0?rx+rw-5:rx+5;if(Math.abs(ex-P0[0])<14)continue;let[x,y]=P0,a=0;const y0=y;
+    for(let n=0;n<8;n++){const L=5+Math.floor(rn()*4);a=Math.max(-.55,Math.min(.55,a*.3+(rn()-.5)*1.2));let x2=x+sd*L*Math.cos(a),y2=Math.max(Math.max(ry+5,y0-5),Math.min(Math.min(ry+rh-6,y0+5),y+L*Math.sin(a)));
+      const end=sd>0?x2>=ex:x2<=ex;if(end)x2=ex;x2=sn(x2);y2=sn(y2);if(Math.hypot(x2-H.x,y2-hy)<9)break;bw.push([x,y,x2,y2,1]);x=x2;y=y2;if(end)break}}
   /* the tiles the boards cover: walkable, over the water too (bogDeep lets you stand there) */
   const BT=G.bwT=new Uint8Array(N);for(const[a,b,c,d]of bw){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1;for(let y=Math.floor(Math.min(b,d))-1;y<=Math.max(b,d)+1;y++)for(let x=Math.floor(Math.min(a,c))-1;x<=Math.max(a,c)+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;
     const k=x+y*W,t=Math.max(0,Math.min(1,((x+.5-a)*dx+(y+.5-b)*dy)/L2));if(GM[k]||Math.hypot(x+.5-a-dx*t,y+.5-b-dy*t)>.72)continue;BT[k]=1;G.path[k]=1}}}
@@ -28,7 +30,7 @@ function bogBoardPools(G,rn){const[rx,ry,rw,rh]=G.rect,S=(G.bw||[]).filter(s=>s[
     if(G.isle&&Math.hypot(x-G.isle.x,y-G.isle.yb)<r+7||Math.hypot(x-L1.start[0],y-L1.start[1])<r+6||(bogMudLay.gaps||[]).some(g=>Math.hypot(g.x-x,g.y-y)<r+3))continue;
     if(G.pools.some(Q=>Math.hypot((Q.x-x)/(Q.sx||1),Q.y-y)<.9*(Q.r*(Q.sx||1)+r)+1.2))continue;G.pools.push({x,y,r,bw:1});made++}}
 // soft mud: the boardwalk's gaps, and wide flats off it (too wide to cross without the boots: the shortcuts). Painted before the water
-function bogMudLay(G,rn,blob){const[rx,ry,rw,rh]=G.rect;for(const g of bogMudLay.gaps||[])blob(g.x,g.y,2.3,'mud',(rn()*999)|0,k=>!G.path[k]);
+function bogMudLay(G,rn,blob){const[rx,ry,rw,rh]=G.rect;for(const g of bogMudLay.gaps||[])blob(g.x,g.y,(g.r||1.5)+1,'mud',(rn()*999)|0,k=>!G.path[k]);
   for(let q=0,tr=0;q<9&&tr<900;tr++){const r=4+rn()*4,x=rx+r+3+rn()*(rw-2*r-6),y=ry+r+3+rn()*(rh-2*r-8);let ok=1;
     for(let b=-r-2;b<=r+2&&ok;b++)for(let a=-r-2;a<=r+2;a++){const k=Math.floor(x+a)+Math.floor(y+b)*W;if(G.path[k]||solid[k])ok=0}if(!ok||G.isle&&Math.hypot(x-G.isle.x,y-G.isle.y0)<r+7||Math.hypot(x-L1.start[0],y-L1.start[1])<r+6)continue;
     blob(x,y,r,'mud',(rn()*999)|0,k=>!solid[k]&&!G.path[k]);q++}
@@ -94,7 +96,9 @@ function bogPlants(G,rn){const[rx,ry,rw,rh]=G.rect,RD=GPI('reed'),mi=2+FLOORK.in
     if(d<=2&&rn()<.95||d===3&&rn()<.8||d===4&&rn()<.5){G.grass[k]=d<=3&&rn()<.85?2:1;if(d<=3)(G.thick||(G.thick=new Uint8Array(N)))[k]=1}/* the pools ringed thick with sedge, thinning away from the water */
     else if(t>.4&&rn()<.55)G.grass[k]=t>.6&&rn()<.4?2:1;/* tufts over the open peat */
     if(H){const e=Math.hypot((x+.5-H.x)/1.2,y+.5-(H.yb-1));/* Worb's hut sits in a thicket: tall sedge, dock and butterbur close round it, a gap at the door */
-      if(e<8.5&&!(Math.abs(x+.5-H.x)<2&&y>=H.yb)){G.grass[k]=2;(G.thick||(G.thick=new Uint8Array(N)))[k]=1;if(e>4.5&&rn()<(e<6.5?.55:.3))G.weed[k]=pk(HV)}}}}
+      if(e<8.5&&!(Math.abs(x+.5-H.x)<2&&y>=H.yb)){G.grass[k]=2;(G.thick||(G.thick=new Uint8Array(N)))[k]=1;if(e>4.5&&rn()<(e<6.5?.55:.3))G.weed[k]=pk(HV)}}}
+  /* nothing grows on the boards, nor stands up over them from the row below; beside them only short turf */
+  if(G.bwT)for(let k=W;k<N-W;k++)if(G.bwT[k]){for(const q of[k,k+W]){if(G.bwT[q]&&q!==k)continue;G.grass[q]=0;G.weed[q]=0;if(G.thick)G.thick[q]=0}for(const q of[k-1,k+1,k-W]){if(G.bwT[q])continue;G.weed[q]=0;if(G.grass[q]>1)G.grass[q]=1;if(G.thick)G.thick[q]=0}}}
 // Worb's hut: walk up to it and you get the wading boots (for now: Worb himself isn't built)
 function bogHut(){const G=gard;if(!G||!G.crag||BOOTS||!G.isle||state!=='play')return;if(Math.hypot(P.x-G.isle.x,P.y-(G.isle.yb+1.2))<2.2){BOOTS=1;P.sink=0;showBanner('WADING BOOTS','the mud no longer takes you')}}
 // ---- the boardwalk: old planks laid along the trail on posts over the wet peat, sagging, some missing (where the forest has its dirt trail).

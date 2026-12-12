@@ -2,17 +2,17 @@
   "_notes": [
     "the crags test (Dec 11; owner: rocky, mountainous; most of it surrounded by toxic water, a maze of terraced stones to Worb's hut on a little island in a big clearing at the centre): grey rock crusted with orange lichen, a few huge gnarled dead trees, toxic flowers, a few tufts of grass",
     "role forest with crag:1: the forest's builder and rules (gardenLayout/gardenProps) with its own terrain (crgIsles: a 6x6 grid of stone terraces in toxic water joined as a maze, the middle four cells the clearing) and art (src/outdoors/crags.js)",
-    "you start on the south terrace; the water hurts (crgToxic)"
+    "the bog: you start at the top; Worb's hut is in the bottom right corner (bogLayout)"
   ],
   "W": 120,
   "H": 118,
   "start": [
-    67.5,
-    100.5
+    36.5,
+    15.5
   ],
   "supply": [
-    64.5,
-    100.5
+    32.5,
+    15.5
   ],
   "regions": [
     {
