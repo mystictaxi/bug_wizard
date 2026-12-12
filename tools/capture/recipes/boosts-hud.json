@@ -1,0 +1,29 @@
+{
+  "title": "Boosts in the HUD",
+  "note": "Upgrade room, the HUD's bottom-left corner; three boosts running (Fire trail 3, Fork 1, Ember ring 2)",
+  "map": "upgrades",
+  "look": "nes",
+  "zoom": 1.5,
+  "each": "P.x=23;P.y=22;modStrip();modGive('orbit',2);modGive('fork');modGive('trail',3)",
+  "cols": [
+    {
+      "label": "Just taken (30 s)",
+      "js": ""
+    },
+    {
+      "label": "15 s left",
+      "js": "for(const k of KS.bt.keys())KS.bt.set(k,15)"
+    },
+    {
+      "label": "4 s left (bar flashes white)",
+      "js": "for(const k of KS.bt.keys())KS.bt.set(k,4)"
+    }
+  ],
+  "settle": 6,
+  "region": [
+    0,
+    -120,
+    260,
+    90
+  ]
+}
