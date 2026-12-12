@@ -10943,7 +10943,7 @@ function rideInit(){const G=gard,x=RIDE_K.x0;RIDE={ph:'ride',T:0,x,y:G.roadY(x),
 // where things are: the cart's middle (x, y) is the road under its axle; you sit just behind the near board, at the back
 function rideSeat(){const R=RIDE;P.weapon='sword';/* riding, the flamethrower is slung on his back, its torch up over his shoulder (the driver's "gadget") */P.x=R.x-R.dir*.5;P.y=R.y-.75}
 function rideBars(){const s=VIEW.on?VIEW.s:Math.min(VW,VH),ph=VW<700;return{top:Math.round(s*.09),bot:Math.round(Math.max(ph?92:118,s*.16))}}
-function rideCamX(){const R=RIDE;return R.ph==='leave'||R.ph==='alone'||R.ph==='out'?P.x-R.cam:R.x+R.dir*.9}/* the middle of the cart and snail together */
+function rideCamX(){const R=RIDE;return R.ph==='leave'||R.ph==='alone'||R.ph==='out'?P.x-R.cam:R.x+R.dir*(.9+RIDE_GAP/32)}/* the middle of the cart and snail together */
 function rideCamY(){const R=RIDE,B=rideBars(),y=R.ph==='leave'||R.ph==='alone'||R.ph==='out'||R.ph==='hop'?P.y-.9:R.y-1.25;return y-(B.top-B.bot)/2/TS}
 function rideSay(lines,next){const R=RIDE;R.lines=lines;R.line=0;R.tp=0;R.lT=0;R.next=next;pubBlip()}
 function rideLine(){const R=RIDE;return R&&R.lines&&R.lines[R.line]}
@@ -10971,7 +10971,7 @@ function rideTick(dt){if(!RIDE){if(RIDEFADE>0&&state==='play')RIDEFADE=Math.max(
     if(R.v>.15){R.clop-=dt*R.v/K.v;if(R.clop<=0){R.clop=.62;rideClop(R.ph==='leave'?Math.max(0,1-Math.abs(R.x-P.x)/K.gone):1)}}}
   if(R.ph==='ride'||R.ph==='stop')rideSeat();
   camX=rideCamX();camY=rideCamY()}
-// ---- the art, side on, facing east (flipped going west): one frame 96 wide, the near ground line on row 63, the axle at column 44.
+// ---- the art, side on, facing east (flipped going west): one frame RIDE_W wide, the near ground line on row 63, the axle at column 44.
 // Drawn to the player's chibi scale (31 px to the hood's point): the driver is a chibi like him (a big round head under a hat, a short
 // body), the snail long and low under a spiral shell nearly as tall as he is, the cart chunky. Heights are art px over the near ground; what stands
 // deeper (north) shows that much higher (1:1 oblique): the bed floor is 10 up, the boards 10 tall, the cart 10 deep. Every part gets
@@ -10980,7 +10980,8 @@ const RIDEP={w:'#51392d',wd:'#3f2b23',wk:'#241814',wl:'#674b3b',ir:'#3a3a44',il:
   m:'#5e5c52',md:'#3e3c36',ml:'#7a786a',mz:'#8e8c80',mn:'#2a2824',mk:'#1c1a18',sh:'#5e4a34',shl:'#7a6246',shd:'#2e2218',
   co:'#4e4438',cd:'#332c24',cl:'#665a4a',ht:'#2e2824',hl:'#443a32',hb:'#1e1a18',sk:'#9a8070',sd:'#6e5a4e',bd:'#8a8a96',bdd:'#62626e',ey:'#0a0808',
   rn:'#3a2a1e',lp:'#26242a',lg:'#d8a050',lc:'#ffe0a0',ol:'#0a0a0e'};
-function rideArt(key,dir,paint){const c=pubArt(key,96,64,dir<0,R=>{const F=(x,h,w,hh,c)=>R(x,63-h-hh+1,w,hh,RIDEP[c]||c);
+const RIDE_W=112,RIDE_GAP=14;/* RIDE_GAP: how far the snail walks out ahead of the cart, on longer shafts */
+function rideArt(key,dir,paint){const c=pubArt(key,RIDE_W,64,dir<0,R=>{const F=(x,h,w,hh,c)=>R(x,63-h-hh+1,w,hh,RIDEP[c]||c);
     // E: a filled ellipse centred (cx,ch), radii rx,ry; S: one pixel
     F.E=(cx,ch,rx,ry,c)=>{for(let dy=-Math.ceil(ry);dy<=Math.ceil(ry);dy++){const k=1-(dy*dy)/((ry+.35)*(ry+.35));if(k<0)continue;const hw=Math.round(rx*Math.sqrt(k)-.15);F(Math.round(cx-hw),Math.round(ch+dy),2*hw+1,1,c)}};
     F.S=(x,h,c)=>F(x,h,1,1,c);paint(F)});return rideOutline(c)}
@@ -10994,7 +10995,7 @@ function rideBack(dir,bob){return rideArt('rdB',dir,F=>{const b=bob;
   F(22,10+b,42,20,'wd');for(const h of[13,16,19,22,25])F(23,h+b,40,1,'wk');// the bed floor (seen from above, the far board's foot at h20)
   F(22,20+b,42,10,'w');F(22,29+b,42,1,'wl');F(22,24+b,42,1,'wk');F(22,20+b,42,1,'wk');for(const x of[34,50])F(x,21+b,1,8,'wk');// the far board, inside face, two planks
   F(22,10+b,3,20,'wl');F(22,10+b,1,20,'wk');F(61,10+b,3,20,'wl');F(63,10+b,1,20,'wk');// the end boards' tops, running back
-  F(64,21+b,20,2,'wl');F(64,21+b,20,1,'wd');// the far shaft to the collar
+  F(64,21+b,20+RIDE_GAP,2,'wl');F(64,21+b,20+RIDE_GAP,1,'wd');// the far shaft to the collar
   F(52,24+b,8,3,'wl');F(52,24+b,8,1,'wd')})}// the driver's bench at the front
 // the driver on his bench: a chibi like the player (a big round head, a short body), a wide hat, a grey beard; glancing back (look) he turns to you
 function rideDriver(dir,bob,look){return rideArt('rdD',dir,F=>{const b=bob;
@@ -11007,7 +11008,7 @@ function rideDriver(dir,bob,look){return rideArt('rdD',dir,F=>{const b=bob;
   F(47,43+b,19,2,'ht');F(47,43+b,19,1,'hb');F.E(56,47+b,6,3,'ht');F(50,45+b,12,1,'hb');F(53,48+b,4,1,'hl')})}// the hat: a wide brim, a round crown, a band
 // the snail between the shafts: a big draught snail, low and long, its spiral shell nearly as tall as you; the foot ripples as it
 // pulls, the eye stalks sway; a harness strap round its neck
-function rideSnail(dir,leg,bob){return rideArt('rdM',dir,F=>{const ph=leg*1.6,sw=Math.round(Math.sin(ph));
+function rideSnail(dir,leg,bob){return rideArt('rdM',dir,F0=>{const g=RIDE_GAP,F=(x,h,w,hh,c)=>F0(x+g,h,w,hh,c);F.E=(x,h,rx,ry,c)=>F0.E(x+g,h,rx,ry,c);F.S=(x,h,c)=>F0.S(x+g,h,c);const ph=leg*1.6,sw=Math.round(Math.sin(ph));
   F(66,7,22,3,'md');F(60,5,4,2,'md');F(63,5,3,3,'md');// the far side of the foot, a step deeper, in shadow
   F(61,3,30,5,'m');F(58,3,4,2,'m');F(61,3,30,1,'mk');for(let q=0;q<6;q++){const x=61+((q*5+Math.floor(ph*2))%30);F(x,4,2,2,'md')}// the long foot, the tail end tapering, ripples running along it
   F.E(87,9,5.5,5.5,'m');F.E(89,15,5.5,5.5,'m');F.E(91,13,3.5,2,'ml');F(92,8,3,2,'md');F.S(94,9,'mk');// the neck rising, the head, the mouth
@@ -11025,16 +11026,16 @@ function rideFrontArt(dir,wh,bob){return rideArt('rdF',dir,F=>{const b=bob;
   {const cx=44,cy=8,r=8,a0=wh*2.4/r;F.E(cx,cy,r,r,'ir');F.E(cx,cy,r-2,r-2,'ol');// the iron tyre, the felloe and spokes on black
     F.E(cx,cy,r-2,r-2,'w');F.E(cx,cy,r-4,r-4,'ol');for(let q=0;q<4;q++){const a=a0+q*Math.PI/2;for(let s=1;s<r-2;s+=.5)F(Math.round(cx+Math.cos(a)*s)-1,Math.round(cy+Math.sin(a)*s)-1,2,2,'w')}// four thick spokes
     F(cx-2,cy-2,4,4,'ir');F(cx-1,cy,1,1,'il');F(cx-5,cy+5,4,1,'il')}// the hub, a glint on the tyre
-  F(64,11+b,20,3,'w');F(64,13+b,20,1,'wl');F(83,10+b,2,5,'ir');// the near shaft to the collar
-  for(let x=65;x<84;x++)F(x,Math.round(26+b-(x-65)*.5-Math.sin((x-65)/19*Math.PI)*1.5),1,1,'rn');// the reins, slack
+  F(64,11+b,20+RIDE_GAP,3,'w');F(64,13+b,20+RIDE_GAP,1,'wl');F(83+RIDE_GAP,10+b,2,5,'ir');// the near shaft to the collar
+  {const L=19+RIDE_GAP;for(let x=65;x<65+L;x++)F(x,Math.round(26+b-(x-65)*9.5/L-Math.sin((x-65)/L*Math.PI)*2),1,1,'rn')}// the reins, slack
   F(63,20+b,2,18,'wd');F(63,37+b,5,1,'wd');F(66,34+b,1,3,'lp');F(64,28+b,5,6,'lp');F(65,29+b,3,4,'lg');F(64,28+b,5,1,'ik');F(65,34+b,3,1,'ik')})}// the lantern's pole and hook, the lantern
 // the lantern's flame, drawn bright over everything (it is the one real light on the road)
 const RIDE_LAMP={x:66,h:30};
-function rideLampDraw(R){if(R.lamp<=0)return;const u=Math.max(1,Math.round(TS/16)),fx=R.dir<0?95-RIDE_LAMP.x:RIDE_LAMP.x,wx=R.x+(fx-(R.dir<0?95-44:44))/16,dx=Math.round(X(wx)),dy=Math.round(Y(R.y)+u*6)-(RIDE_LAMP.h+R.bob+1)*u,f=Math.random()<.2?1:0;
+function rideLampDraw(R){if(R.lamp<=0)return;const u=Math.max(1,Math.round(TS/16)),fx=R.dir<0?RIDE_W-1-RIDE_LAMP.x:RIDE_LAMP.x,wx=R.x+(fx-(R.dir<0?RIDE_W-1-44:44))/16,dx=Math.round(X(wx)),dy=Math.round(Y(R.y)+u*6)-(RIDE_LAMP.h+R.bob+1)*u,f=Math.random()<.2?1:0;
   ctx.save();ctx.globalAlpha=R.lamp;ctx.fillStyle=RIDEP.lg;ctx.fillRect(dx-u,dy-u,u*3,u*3);ctx.fillStyle=RIDEP.lc;ctx.fillRect(dx,dy-f*u,u,u*(2+f));ctx.restore()}
 function rideLights(add){const R=RIDE;if(!R||R.lamp<=0)return;const fl=.88+.12*Math.sin(t*8.3)+.05*Math.sin(t*21);add(R.x+R.dir*1.4,R.y-.3,(4.2+R.lamp*.8)*fl*Math.max(.35,R.lamp),.7*R.lamp,'255,165,80',null,NESA)}
-function rideBlit(src,wx,wy,ax,rim){const u=Math.max(1,Math.round(TS/16)),dx=Math.round(X(wx))-ax*u,dy=Math.round(Y(wy)+u*6)-64*u;gProp(src,96,64,dx,dy,wx,wy,64/16,.12,rim)}
-function rideDraw1(R,front){const dir=R.dir,ax=dir<0?95-44:44,b=R.bob;
+function rideBlit(src,wx,wy,ax,rim){const u=Math.max(1,Math.round(TS/16)),dx=Math.round(X(wx))-ax*u,dy=Math.round(Y(wy)+u*6)-64*u;gProp(src,RIDE_W,64,dx,dy,wx,wy,64/16,.12,rim)}
+function rideDraw1(R,front){const dir=R.dir,ax=dir<0?RIDE_W-1-44:44,b=R.bob;
   if(!front){rideBlit(rideBack(dir,b),R.x,R.y,ax,null);rideBlit(rideSnail(dir,R.leg,b),R.x,R.y,ax,null);rideBlit(rideDriver(dir,b,R.look&&R.ph!=='leave'),R.x,R.y,ax,null)}
   rideBlit(rideFrontArt(dir,R.wh,b),R.x,R.y,ax,null);rideLampDraw(R)}
 // in the depth pass at the cart's row; drawn again over you while you sit in it (the player is drawn after the depth pass)
