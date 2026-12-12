@@ -1,0 +1,51 @@
+// Systematic captures: one recipe (JSON) -> one labelled contact sheet, the same pixels every run.
+//   node tools/capture/capture.js tools/capture/recipes/sword-upgrades.json [out.png]
+// The game runs with seeded randomness, a frozen clock and hand-stepped frames (as tools/regress/shoot.js), so a capture never
+// catches a half-drawn frame or a camera still gliding. Each cell of the sheet: reset the scene (clean), run the row's code, then the
+// column's, step `settle` frames, and crop a fixed window of tiles round the anchor at a whole-number scale. Labels go round the grid.
+// Recipe keys (all optional but map):
+//   title     heading over the sheet
+//   map       upgrades | crypt | crags | forest | l1 | studio:<subject>   (the title-screen buttons, or the studio)
+//   look      nes (default) | nes+crt | crt | plain   (the look button's four looks)
+//   view      [tiles wide, tiles high] of the window (default [7,5]);  anchor: "player" (default) or [x,y] in tiles
+//   scale     device pixel ratio of the capture (default 2);  zoom  size on the sheet, 1 = as big as in the game (default 1)
+//   clean     true (default): every cell starts with no bugs, effects, floating text or shake, full health, camera on the anchor
+//   setup     code run once after the map opens;  each     code run at the start of every cell (after the clean)
+//   rows/cols [{label, js}]  the grid (either may be left out);  settle  frames stepped before the capture (default 10)
+//   note      a line under the title
+// Code runs in the game's scope (P, KS, MOD, mites, drops, swordSwing ...). Output: PNG (default tools/capture/out/<recipe>.png).
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'..','..'),rp=process.argv[2];if(!rp){console.log('usage: node tools/capture/capture.js <recipe.json> [out.png]');process.exit(1)}
+const R=JSON.parse(fs.readFileSync(rp,'utf8')),out=process.argv[3]||path.join(__dirname,'out',path.basename(rp,'.json')+'.png');fs.mkdirSync(path.dirname(out),{recursive:true});
+let html=fs.readFileSync(path.join(root,'index.html'),'utf8');{const tail='resize();requestAnimationFrame(frame);',i=html.lastIndexOf(tail);html=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i)}
+const INIT=`(()=>{let s=12345;Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+let T=1000;performance.now=()=>T;Date.now=()=>1.7e12+T;let q=[];window.requestAnimationFrame=f=>{q.push(f);return q.length};window.cancelAnimationFrame=()=>{};
+const rq=[];window.setTimeout=(f,ms,...a)=>{const due=T+(ms||0);const tick=()=>{if(T>=due)f(...a);else rq.push(tick)};rq.push(tick);return 0};window.setInterval=()=>0;
+window.__step=n=>{for(let i=0;i<n;i++){T+=1000/60;const r=rq.splice(0);for(const f of r)f();const a=q;q=[];for(const f of a)f(T)}}})();`;
+const BTN={upgrades:'[data-upg]',crypt:'[data-crypt]',crags:'[data-crag]',forest:'[data-forest]',l1:'[data-level]'};
+const LOOK={nes:[0,1],'nes+crt':[1,1],crt:[1,0],plain:[0,0]};
+const CLEAN=`mites.length=0;beetles.length=0;parts.length=0;debris.length=0;feed.length=0;shake=0;hitstop=0;P.hp=P.max;P.swordT=0;P.swPend=null;P.cutFx=null;P.swordCd=99;burnHeld=false;jets.length=0;`;
+(async()=>{
+  const b=await chromium.launch(),sc=R.scale||2,[vw,vh]=R.view||[7,5],settle=R.settle??10;
+  const p=await b.newPage({viewport:{width:1280,height:800},deviceScaleFactor:sc});p.on('pageerror',e=>console.log('ERR',e.message));
+  await p.addInitScript(INIT);await p.route('http://game.local/**',r=>r.fulfill({contentType:'text/html',body:html}));
+  const ev=s=>p.evaluate(s=>window.EV(s),s),step=n=>p.evaluate(n=>window.__step(n),n);
+  const st=/^studio:(.+)/.exec(R.map||'');await p.goto('http://game.local/'+(st?`#studio&subj=${st[1]}&nocrt`:'#nocrt'));await step(30);
+  if(!st){const sel=BTN[R.map];if(!sel)throw new Error('unknown map '+R.map);await p.click(sel);await step(60);await ev('introT=0;banner=null')}
+  const[lm,ln]=LOOK[R.look||'nes'];await ev(`RETRO.m=${lm};RETRO.nes=${ln}`);
+  if(R.setup)await ev(R.setup);await step(5);
+  const rows=R.rows&&R.rows.length?R.rows:[{label:'',js:''}],cols=R.cols&&R.cols.length?R.cols:[{label:'',js:''}],cells=[];
+  for(const r of rows){const line=[];for(const c of cols){
+    await ev(`${R.clean===false?'':CLEAN}${R.each||''};${r.js||''};${c.js||''}`);
+    await ev(`{const A=${JSON.stringify(R.anchor||'player')};const[ax,ay]=A==='player'?[P.x,P.y]:A;camX=ax;camY=ay}`);await step(settle);
+    const box=await ev(`(()=>{const A=${JSON.stringify(R.anchor||'player')};const[ax,ay]=A==='player'?[P.x,P.y]:A,r=cv.getBoundingClientRect(),k=r.width/VW;return{x:r.x+X(ax)*k,y:r.y+Y(ay)*k,ts:TS*k}})()`);
+    const w=Math.round(vw*box.ts),h=Math.round(vh*box.ts),clip={x:Math.round(box.x-w/2),y:Math.round(box.y-h*.62),width:w,height:h};
+    line.push([(await p.screenshot({clip})).toString('base64'),Math.round(w*(R.zoom||1))])}cells.push(line)}
+  // the sheet: a plain dark page, labels in one type, cells at their own pixels (no smoothing)
+  const esc=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]),hasR=rows.some(r=>r.label),hasC=cols.some(c=>c.label);
+  const sheet=`<html><body style="margin:0;background:#141218;color:#e8e2d8;font:600 14px Inter,Arial,sans-serif"><div id=s style="display:inline-block;padding:16px">
+    ${R.title?`<div style="font-size:20px;margin-bottom:4px">${esc(R.title)}</div>`:''}${R.note?`<div style="color:#a89f94;margin-bottom:10px">${esc(R.note)}</div>`:''}
+    <table style="border-spacing:6px">${hasC?`<tr>${hasR?'<td></td>':''}${cols.map(c=>`<td style="text-align:center;padding-bottom:2px">${esc(c.label)}</td>`).join('')}</tr>`:''}
+    ${cells.map((l,i)=>`<tr>${hasR?`<td style="text-align:right;padding-right:6px;white-space:nowrap">${esc(rows[i].label)}</td>`:''}${l.map(([d,cw])=>`<td><img style="display:block;image-rendering:pixelated;width:${cw}px" src="data:image/png;base64,${d}"></td>`).join('')}</tr>`).join('')}</table></div></body></html>`;
+  const q=await b.newPage({deviceScaleFactor:1,viewport:{width:400,height:300}});await q.setContent(sheet);await q.waitForTimeout(100);
+  await (await q.$('#s')).screenshot({path:out});await b.close();console.log('wrote',out,`(${rows.length}x${cols.length})`)})();
