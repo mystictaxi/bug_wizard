@@ -3,9 +3,9 @@
   "note": "The bog's boss at five drawn facings and a mirrored one, lying in wait, snapping, drawn into its shell and with the player on its shell; then its hatchlings. The player front, side and back.",
   "map": "crags",
   "look": "nes",
-  "view": [13, 8],
+  "view": [16, 11],
   "zoom": 2,
-  "each": "dflies.length=0;salas.length=0;hatches.length=0;turts.length=0;P.onShell=null;turts.push({kind:'turt',x:P.x+3.4,y:P.y+.05,hx:P.x+3.4,hy:P.y,h:Math.PI/2,st:'walk',k:0,hp:TT.HP,max:TT.HP,flash:0,cd:1e9,fr:0,heat:0,dv:1e9,wv:1e9,pin:1})",
+  "each": "dflies.length=0;salas.length=0;hatches.length=0;turts.length=0;P.onShell=null;turts.push({kind:'turt',x:P.x+4.6,y:P.y+.05,hx:P.x+4.6,hy:P.y,h:Math.PI/2,st:'walk',k:0,hp:TT.HP,max:TT.HP,flash:0,cd:1e9,fr:0,heat:0,dv:1e9,wv:1e9,pin:1})",
   "rows": [
     {"label": "S", "js": "turts[0].h=Math.PI/2"},
     {"label": "SE", "js": "turts[0].h=Math.PI/4"},
@@ -14,9 +14,9 @@
     {"label": "N", "js": "turts[0].h=-Math.PI/2"},
     {"label": "W (mirrored)", "js": "turts[0].h=Math.PI"},
     {"label": "Waiting, half sunk", "js": "turts[0].h=Math.PI;turts[0].st='lurk'"},
-    {"label": "Snap, neck out", "js": "const e=turts[0];e.x=P.x+1.2;e.y=P.y-2.6;e.h=Math.PI*.85;e.st='out';e.k=.1"},
+    {"label": "Snap, neck out", "js": "const e=turts[0];e.x=P.x+1.8;e.y=P.y-3.8;e.h=Math.PI*.85;e.st='out';e.k=.1"},
     {"label": "In its shell", "js": "turts[0].h=Math.PI/4;turts[0].st='tuck'"},
-    {"label": "Standing on it", "js": "const e=turts[0];e.st='tuck';e.h=Math.PI/4;e.x=P.x;e.y=P.y;P.onShell=e;P.y-=.3"},
+    {"label": "Standing on it", "js": "const e=turts[0];e.st='tuck';e.h=Math.PI/4;e.x=P.x;e.y=P.y;P.onShell=e;P.y-=.6"},
     {"label": "Hatchlings", "js": "turts.length=0;for(const[a,b,h]of[[1.2,.1,Math.PI],[1.6,1,-2.4],[-1.4,.6,0],[2.6,-.6,Math.PI*.8]])hatches.push({kind:'hatch',x:P.x+a,y:P.y+b,h,st:'run',k:0,hp:TT.HHP,max:TT.HHP,flash:0,cd:1e9,fr:0,orb:1,pin:1})"}
   ],
   "cols": [
