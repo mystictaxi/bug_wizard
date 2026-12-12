@@ -80,7 +80,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   const light=(n,L,lab)=>`<h3>${lab}</h3><label><span>On</span><input type="checkbox" id="${n}On"${L.on?' checked':''}><input type="color" id="${n}Col" value="${L.col}"></label>${rng(n+'Ang','Direction',0,359,1,L.ang)}${rng(n+'Dist','Distance',.5,8,.1,L.dist)}${rng(n+'R','Reach',1,14,.5,L.r)}${rng(n+'I','Strength',0,1,.05,L.i)}`;
   ui.innerHTML=`<button id="sMore">More</button><h3>Subject</h3><label><span>Show</span><select id="sSubj">${sel(opts,S.subj)}</select></label><label><span>Action</span><select id="sAnim"></select></label>
    ${rng('sAng','Facing',0,359,1,S.ang)}<div class="row"><button data-a="90">Front</button><button data-a="270">Back</button><button data-a="180">Left</button><button data-a="0">Right</button><label style="margin:0"><input type="checkbox" id="sSpin">Spin</label></div>
-   ${rng('sZoom','Zoom',2,8,1,S.zoom)}
+   ${rng('sZoom','Zoom',1,8,1,S.zoom)}
    <div class="more"><h3>Background</h3><div class="row"><select id="sBg">${sel([['color','Colour'],['stage','Castle floor']],S.bg)}</select><input type="color" id="sBgCol" value="${S.bgCol}"></div>
    <h3>Room</h3>${rng('sAmb','Ambient',0,1,.02,S.amb)}<label><span>Own torch</span><input type="checkbox" id="sTorch"${S.torch?' checked':''}></label>
    ${light('k',S.key,'Key light')}${light('b',S.back,'Second light')}
@@ -92,7 +92,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   const applyBg=()=>{cv.classList.toggle('bg-clear',S.bg==='clear');cv.style.backgroundColor=S.bg==='color'?S.bgCol:'';$('sBgCol').style.display=S.bg==='color'?'':'none'};applyBg();
   const sync=()=>{S.ang=num('sAng');S.amb=num('sAmb');S.torch=$('sTorch').checked;S.spin=$('sSpin').checked;
     for(const[n,L]of[['k',S.key],['b',S.back]]){L.on=$(n+'On').checked;L.col=$(n+'Col').value;L.ang=num(n+'Ang');L.dist=num(n+'Dist');L.r=num(n+'R');L.i=num(n+'I')}
-    for(const el of ui.querySelectorAll('input[type=range]'))$(el.id+'V').textContent=el.value};
+    for(const el of ui.querySelectorAll('input[type=range]'))$(el.id+'V').textContent=el.id==='sZoom'&&+el.value<=1?'game':el.value};
   ui.addEventListener('input',e=>{const id=e.target.id;
     if(id==='sZoom'){S.zoom=num('sZoom');resize()}else if(id==='sBgCol'){S.bgCol=$('sBgCol').value;applyBg()}sync()});
   ui.addEventListener('change',e=>{const id=e.target.id;if(id==='sSubj'){const was=studioIsScene();S.subj=$('sSubj').value;fillAnims();if(state==='play')was||studioIsScene()?studioStart():studioSubject()}else if(id==='sAnim'){S.anim=$('sAnim').value;if(S.subj in BIGK||S.subj in SMALLK)S.pause=S.anim==='idle',$('sPause').textContent=S.pause?'Play':'Pause'}else if(id==='sBg'){S.bg=$('sBg').value;applyBg()}sync()});
