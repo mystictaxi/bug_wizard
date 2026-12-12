@@ -9142,22 +9142,28 @@ function bogMudLay(G,rn,blob){const[rx,ry,rw,rh]=G.rect;for(const g of bogMudLay
 function bogOnBoard(x,y){const G=gard,B=G&&G.bw;if(!B)return false;const k=Math.floor(x)+Math.floor(y)*W;if(G.bwGap&&G.bwGap[k])return false;if(G.bwT&&G.bwT[k])return true;
   for(const[a,b,c,d]of B){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/L2));if(Math.hypot(x-a-dx*t,y-b-dy*t)<1)return true}return false}
 function bogDeepQ(x,y){const G=gard;if(bogOnBoard(x,y))return null/* on the boards */;for(const Q of G.pools){const D=gPondD(Q,x,y);if(D>=1||D<1e-4)continue;const L=Math.hypot(x-Q.x,y-Q.y)/D;if(D<1-(Q===G.lake?CRG_WADE:BOG_WADE)/L)return Q}return null}
-/* how far (x,y) is from the nearest stretch of boards (not a break); the deep water within BOG_REACH of the boards can be crossed
-   toward them, so a shallow pocket beside a crossing never traps you */
-const BOG_REACH=2.6;
-function bogBoardD(x,y){const G=gard;let m=1e9;for(const[a,b,c,d]of G.bw){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/L2)),px=a+dx*t,py=b+dy*t,h=Math.hypot(x-px,y-py);if(h<m&&!(G.bwGap&&G.bwGap[Math.floor(px)+Math.floor(py)*W]))m=h}return m}
-function bogDeep(o){const G=gard;if(!G||!G.crag)return;const dp=bogDeepQ;
-  const ox=o.bdX,oy=o.bdY;let Q=dp(o.x,o.y);
-  /* a step that ends in the deep is fine only when it heads for the boards from close by (never away from them) */
-  const ok=(x,y)=>{if(!dp(x,y))return true;const n=bogBoardD(x,y);return n<BOG_REACH&&n<=bogBoardD(ox,oy)+1e-3};
-  if(Q&&ox!=null&&Math.hypot(o.x-ox,o.y-oy)<1.5){if(ok(o.x,o.y))Q=null;else{/* held back, sliding along */if(ok(o.x,oy))o.y=oy;else if(ok(ox,o.y))o.x=ox;else{o.x=ox;o.y=oy}Q=null}}
-  if(Q&&bogBoardD(o.x,o.y)>=BOG_REACH){/* put down in the deep: out to the wade line */const D=gPondD(Q,o.x,o.y),ex=o.x-Q.x,ey=o.y-Q.y,L=Math.hypot(ex,ey)/D,lim=1-(Q===G.lake?CRG_WADE:BOG_WADE)/L;if(D<lim){const s=lim/D;o.x=Q.x+ex*s;o.y=Q.y+ey*s}}
+/* over a pool the boards are raised like a ledge: you only drop off them by pushing against the edge a moment (BOG_HOP s), and from the
+   water you can't climb back up; wade to the shore and get on where the walk meets land. Wading from the shallows into the deep is held back */
+const BOG_HOP=.28;
+function bogOverW(x,y){const G=gard;for(const Q of G.pools)if(gPondD(Q,x,y)<1)return true;return false}
+function bogDeep(o,dt){const G=gard;if(!G||!G.crag)return;const ox=o.bdX,oy=o.bdY;let edge=0;
+  const ok=(x,y)=>{const nb=bogOnBoard(x,y),ob=bogOnBoard(ox,oy);
+    if(ob&&!nb&&bogOverW(x,y)){if(o.hopOK)return true;edge=1;return false}/* off the raised boards: only with a push */
+    if(!ob&&nb&&bogOverW(ox,oy))return false;/* up onto them out of the water: no */
+    if(!nb&&bogDeepQ(x,y)&&!bogDeepQ(ox,oy)&&!ob)return false;/* from the shallows into the deep */
+    {const Q1=!nb&&bogDeepQ(x,y),Q0=!ob&&bogDeepQ(ox,oy);if(Q1&&Q0&&Q1===Q0&&gPondD(Q1,x,y)<gPondD(Q0,ox,oy)-1e-4)return false}/* in the deep: never further in */
+    return true};
+  if(ox!=null&&Math.hypot(o.x-ox,o.y-oy)<1.5&&!ok(o.x,o.y)){const tx=o.x,ty=o.y;if(ok(tx,oy))o.y=oy;else if(ok(ox,ty))o.x=ox;else{o.x=ox;o.y=oy}
+    if(edge&&o===P&&Math.hypot(P.inx||0,P.iny||0)>.4){P.hopT=(P.hopT||0)+(dt||1/60);if(P.hopT>=BOG_HOP){/* over the edge and down into the water */o.hopOK=1;o.x=tx;o.y=ty;P.hopT=0;sfx('stepmud');burst(tx,ty+.2,10,'#6a7a2a',3);shake=Math.max(shake,.08)}}}
+  else if(o===P&&!edge)P.hopT=Math.max(0,(P.hopT||0)-(dt||1/60)*2);
+  if(o.hopOK&&!bogOnBoard(o.x,o.y))o.hopOK=0;
+  const Q=bogDeepQ(o.x,o.y);if(Q){/* dropped into the deep: carried out toward the wade line, not set down there */const D=gPondD(Q,o.x,o.y),ex=o.x-Q.x,ey=o.y-Q.y,L=Math.hypot(ex,ey)/D,lim=1-(Q===G.lake?CRG_WADE:BOG_WADE)/L;if(D<lim){const s=lim/D,tx=Q.x+ex*s,ty=Q.y+ey*s,d=Math.hypot(tx-o.x,ty-o.y),st=Math.min(d,2.6*(dt||1/60));if(d>1e-6){o.x+=(tx-o.x)/d*st;o.y+=(ty-o.y)/d*st}}}
   o.bdX=o.x;o.bdY=o.y}
 // soft ground: in the bog everything off the boards sinks you, but the few firm spots (G.firm) and the water
 function bogSoft(k){const G=gard;return!!(G&&G.crag&&k>=0&&k<N&&!G.path[k]&&!(G.wet&&G.wet[k])&&!(G.firm&&G.firm[k])&&!solid[k])}
 // ---- sinking: in the soft mud you sink, slowing as you go; past halfway you're stuck and only wiggling pulls you up; all the
 // way under and you die. Back on firm ground (or the boards) you rise out. The boots stop it.
-function bogMud(dt){const G=gard;if(!G||!G.crag||P.fly||P.drop||state!=='play')return;bogPrints(0);bogDeep(P);
+function bogMud(dt){const G=gard;if(!G||!G.crag||P.fly||P.drop||state!=='play')return;bogPrints(0);bogDeep(P,dt);
   const k=Math.floor(P.x)+Math.floor(P.y+.2)*W,inM=bogSoft(k)&&!P.onShell/* up on the snapper's shell */,mv=Math.hypot(P.vx,P.vy);
   if(G.wet&&!G.wet[k]&&!G.path[k]&&mv>.5){P.fpD=(P.fpD||0)+mv*dt;if(P.fpD>.42){P.fpD=0;P.fpS=-(P.fpS||1);const a=Math.atan2(P.vy,P.vx);bogStep(P.x-Math.sin(a)*.1*P.fpS,P.y+.2+Math.cos(a)*.08*P.fpS,Math.abs(P.vx)>Math.abs(P.vy),inM)}}
   if(BOOTS||!inM){P.stk=0;P.wgE=0;if(P.sink){P.sink=Math.max(0,P.sink-dt*.7);if(!P.sink)P.wgS=0}return}
