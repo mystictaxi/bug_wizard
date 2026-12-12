@@ -8,18 +8,22 @@ const st={mode:'',goal:null,field:null,fkey:'',fT:-9,stuckT:0,last:[0,0],odir:1,
 const log=m=>{st.evt.push(`${E.t.toFixed(0)}s ${m}`)};window.BOTLOG=st.evt;
 const D=(a,b,c,d)=>Math.hypot(a-c,b-d);
 // ---- path field (Dijkstra with tile costs; respects level steps) ----
-function field(tx,ty,noCart){const W=E.W,H=E.H,N=W*H,f=new Float32Array(N).fill(1e9),q=[[0,tx+ty*W]];f[tx+ty*W]=0;const cb=!noCart&&typeof cartBlock==='function'?cartBlock():null;
+function field(tx,ty,noCart){const W=E.W,H=E.H,N=W*H,f=new Float64Array(N).fill(1e9),q=[[0,tx+ty*W]];f[tx+ty*W]=0;const cb=!noCart&&typeof cartBlock==='function'?cartBlock():null,K=kmap(),nw=new Int8Array(N).fill(-1);
+  /* a step beside a wall costs more, so paths keep to the middle of a passage instead of scraping along its side */
+  const wallBy=k=>{if(nw[k]<0){const x=k%W,y=(k/W)|0;let n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if((a||b)&&E.isSolid(x+a,y+b))n++;nw[k]=n}return nw[k]};
   const G0=window.__CY&&window.__CY.gard&&window.__CY.gard(),TW=G0&&G0.crag&&G0.wet;/* the crags' toxic water: costly, as in bfsTox */
-  const cost=k=>1+(TW&&TW[k]?BFS_TOX-1:0)+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0);
-  while(q.length){let bi=0;for(let i=1;i<q.length;i++)if(q[i][0]<q[bi][0])bi=i;const[d,k]=q[bi];q[bi]=q[q.length-1];q.pop();if(d>f[k])continue;const x=k%W,y=(k/W)|0;
-    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(E.isSolid(nx,ny))continue;if(cb&&nx+.5>cb[0]&&nx+.5<cb[2]&&ny+.5>cb[1]&&ny+.5<cb[3]&&(nx!==Math.floor(E.P.x)||ny!==Math.floor(E.P.y)))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;q.push([nd,j])}}}
+  const cost=k=>1+(wallBy(k)?.8+wallBy(k)*.15:0)+(TW&&TW[k]?BFS_TOX-1:0)+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0);
+  /* a binary heap of [cost, tile]; costs kept in doubles (fractional costs rounded to floats would queue tiles again and again) */const hp=(d,k)=>{q.push([d,k]);let i=q.length-1;while(i>0){const u=(i-1)>>1;if(q[u][0]<=q[i][0])break;[q[u],q[i]]=[q[i],q[u]];i=u}},
+    hpop=()=>{const top=q[0],l=q.pop();if(q.length){q[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<q.length&&q[a][0]<q[m][0])m=a;if(b<q.length&&q[b][0]<q[m][0])m=b;if(m===i)break;[q[m],q[i]]=[q[i],q[m]];i=m}}return top};
+  while(q.length){const[d,k]=hpop();if(d>f[k])continue;const x=k%W,y=(k/W)|0;
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||E.isSolid(nx,ny))continue;if(cb&&nx+.5>cb[0]&&nx+.5<cb[2]&&ny+.5>cb[1]&&ny+.5<cb[3]&&(nx!==Math.floor(E.P.x)||ny!==Math.floor(E.P.y)))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;hp(nd,j)}}}
   return f}
 // cheaper BFS for big queries (distance only)
-function bfs(tx,ty,maxD){const G0=window.__CY&&window.__CY.gard&&window.__CY.gard();if(G0&&G0.crag&&G0.wet)return bfsTox(tx,ty,maxD,G0.wet);const W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),q=new Int32Array(W*H);let h=0,tl=0;const s=tx+ty*W;f[s]=0;q[tl++]=s;
-  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0;if(f[k]>=maxD)continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(f[j]<1e9||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;f[j]=f[k]+1;q[tl++]=j}}return f}
+function bfs(tx,ty,maxD){const G0=window.__CY&&window.__CY.gard&&window.__CY.gard();if(G0&&G0.crag&&G0.wet)return bfsTox(tx,ty,maxD,G0.wet);const K=kmap(),W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),q=new Int32Array(W*H);let h=0,tl=0;const s=tx+ty*W;f[s]=0;q[tl++]=s;
+  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0;if(f[k]>=maxD)continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(f[j]<1e9||K&&!K[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;f[j]=f[k]+1;q[tl++]=j}}return f}
 // the crags: the toxic water hurts, so a step in it costs as much as BFS_TOX steps on stone (a bucket queue); the bot keeps to the terraces and wades only where it must
-const BFS_TOX=30;function bfsTox(tx,ty,maxD,wet){const W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),B=[];const s=tx+ty*W;f[s]=0;B[0]=[s];
-  for(let d=0;d<B.length;d++){const L=B[d];if(!L)continue;for(let i=0;i<L.length;i++){const k=L[i];if(f[k]!==d||d>=maxD)continue;const x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;const nd=d+(wet[j]?BFS_TOX:1);if(nd>=f[j])continue;f[j]=nd;(B[nd]||(B[nd]=[])).push(j)}}B[d]=null}return f}
+const BFS_TOX=30;function bfsTox(tx,ty,maxD,wet){const K=kmap(),W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),B=[];const s=tx+ty*W;f[s]=0;B[0]=[s];
+  for(let d=0;d<B.length;d++){const L=B[d];if(!L)continue;for(let i=0;i<L.length;i++){const k=L[i];if(f[k]!==d||d>=maxD)continue;const x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;const nd=d+(wet[j]?BFS_TOX:1);if(nd>=f[j])continue;f[j]=nd;(B[nd]||(B[nd]=[])).push(j)}}B[d]=null}return f}
 function goTo(x,y,tol=.5){const P=E.P,W=E.W,key=Math.floor(x)+','+Math.floor(y);
   if(key!==st.fkey||E.t-st.fT>2.5){st.fkey=key;st.fT=E.t;st.fNC=0;st.field=field(Math.floor(x),Math.floor(y))}
   if(D(x,y,P.x,P.y)<tol)return[0,0];const f=st.field,px=Math.floor(P.x),py=Math.floor(P.y),k0=px+py*W;
@@ -63,14 +67,17 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
     const sg=E.ev('skullTongueSeg')(e);if(sg){q.ax=(sg[0]+sg[2])/2;q.ay=(sg[1]+sg[3])/2}
     const[tx,ty]=tw(P.x-e.x,P.y-e.y);if(e.st==='wind'||e.st==='lash')q.lane={dx:tx,dy:ty,len:E.ev('SK_REACH')+1,wid:1.2,hold:.35};else if(e.st==='swind')q.lane={dx:tx,dy:ty,len:E.ev('SK_SLAPL')+2,wid:6,hold:.25,back:.8}/* a step back from the wind-up; the swing itself can't be outrun */;else if(e.st==='cwind'||e.st==='charge'){const cx=e.st==='charge'?e.cdx:Math.sin(e.yaw),cy=e.st==='charge'?e.cdy:Math.cos(e.yaw);q.lane={dx:cx,dy:cy,len:14,wid:E.ev('SK_BODY')+1.2,hold:.6}/* its charge: get out of its line */}o.push(q)}
   const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q});
-  return o}
+  /* only what is in sight (or close enough to hear): nothing round a corner or out in the dark is known */
+  return o.filter(q=>spot(q.x,q.y)||q.body&&D(q.x,q.y,P.x,P.y)<q.body+2.5)}
 const bugs=threats;
 const sporeAt=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*E.W;return(E.spore&&E.spore[k]>.25?E.spore[k]:0)+(E.gas&&E.gas[k]>0?1.5:0)+(E.acid&&E.acid[k]>.1?E.acid[k]*2+.5:0)+(E.fire&&E.fire[k]>0&&(E.P.heat||0)>2.5?2:0)};
 function flameClear(x0,y0,x1,y1){const d=D(x0,y0,x1,y1),n=Math.ceil(d*4);for(let q=1;q<n;q++){const f=q/n;if(d*(1-f)<.9)break;const x=x0+(x1-x0)*f,y=y0+(y1-y0)*f;if(E.isSolid(Math.floor(x),Math.floor(y)))return false}return true}
 function walkable(x,y,fx,fy){if(E.isSolid(Math.floor(x),Math.floor(y)))return false;if(typeof bfHoleIn==='function'&&bfHoleIn(x,y,.35))return false;if(E.lvl&&!E.canStep(Math.floor(fx)+Math.floor(fy)*E.W,Math.floor(x)+Math.floor(y)*E.W))return false;return true}
+// how close (x,y) is to the nearest wall, up to 1
+function wallGap(x,y){const tx=Math.floor(x),ty=Math.floor(y);let g=1;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!E.isSolid(tx+a,ty+b))continue;const dx=Math.max(tx+a-x,0,x-(tx+a+1)),dy=Math.max(ty+b-y,0,y-(ty+b+1));g=Math.min(g,Math.hypot(dx,dy))}return g}
 function steer(vx,vy){const P=E.P;let l=Math.hypot(vx,vy);if(l<1e-3)return[0,0];vx/=l;vy/=l;let best=null,bs=1e9,br=0;
   for(const rot of[0,.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6,2.1,-2.1,2.6,-2.6,3.14]){const c=Math.cos(rot),s=Math.sin(rot),rx=vx*c-vy*s,ry=vx*s+vy*c;
-    if(!(walkable(P.x+rx*.75,P.y+ry*.75,P.x,P.y)&&walkable(P.x+rx*.4,P.y+ry*.4,P.x,P.y)))continue;const sc=Math.abs(rot)*.6+sporeAt(P.x+rx*.8,P.y+ry*.8)*2.5+sporeAt(P.x+rx*1.6,P.y+ry*1.6);if(sc<bs){bs=sc;best=[rx,ry];br=rot}}
+    if(!(walkable(P.x+rx*.75,P.y+ry*.75,P.x,P.y)&&walkable(P.x+rx*.4,P.y+ry*.4,P.x,P.y)))continue;const sc=Math.abs(rot)*.6+sporeAt(P.x+rx*.8,P.y+ry*.8)*2.5+sporeAt(P.x+rx*1.6,P.y+ry*1.6)+Math.max(0,.55-wallGap(P.x+rx*.6,P.y+ry*.6))*1.6/* off the walls */;if(sc<bs){bs=sc;best=[rx,ry];br=rot}}
   if(!best)return[vx,vy];if(Math.abs(br)>1.4)st.odir=-st.odir;return best}
 // ---- fight inside an active zone ----
 function fight(n,B){const P=E.P,fr=E.flameR();
@@ -180,7 +187,7 @@ function shop(){if(window.BOTWATCH&&!window.BOTRUN){if(st.menu)return true;if(!s
   if(E.carryN()>0&&E.cartDo('bank'))log(`banked (bank ${E.CART.bank.c}c ${E.CART.bank.s}s)`);const id=shopPick();if(id&&E.cartDo(id)){bought(id);return true}return false}
 // a field the cart itself can follow: tiles where it fits, walls kept at arm's length
 function cartField(tx,ty){const W=E.W,H=E.H,N=W*H,f=new Float32Array(N).fill(1e9),ok=new Int8Array(N).fill(-1);
-  const pass=k=>{if(ok[k]<0){const x=k%W,y=(k/W)|0;ok[k]=E.cartFits(x+.5,y+.5,0)||E.cartFits(x+.5,y+.5,1)?1:0}return ok[k]};
+  const K=kmap(),pass=k=>{if(ok[k]<0){const x=k%W,y=(k/W)|0;ok[k]=K&&!K[k]?0:E.cartFits(x+.5,y+.5,0)||E.cartFits(x+.5,y+.5,1)?1:0}return ok[k]};
   const pen=k=>{const x=k%W,y=(k/W)|0;let n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(E.isSolid(x+a,y+b))n++;return n?2.5:0};
   const bk=[];const push=(d,k)=>{const i=Math.floor(d*2);(bk[i]||(bk[i]=[])).push(k)};const s=tx+ty*W;f[s]=0;push(0,s);
   for(let i=0;i<bk.length;i++){const B=bk[i];if(!B)continue;for(let j=0;j<B.length;j++){const k=B[j];if(Math.floor(f[k]*2)!==i)continue;const x=k%W,y=(k/W)|0;
@@ -305,23 +312,24 @@ function cartBetween(){const P=E.P,c=E.CART;
 function litStep(pk){const h=pk.h;if(h.lit){st.lit=pk;return null}if(st.litFor!==pk){st.litFor=pk;st.litT=E.t+12;log('lighting the fireplace by the cart')}if(E.t>st.litT){st.lit=pk;return null}st.mode='light';return lightAt(h)}
 // ---- main decision ----
 // ---- courtyard tour: walk to each prop (trees, statues, rocks, bushes, columns), look at it a moment, move on ----
-function cyTour(dt){const P=E.P,CY=window.__CY,G=CY.gard();if(!st.cy){const o=[],add=(k,x,y,w,d)=>o.push({k,cx:x+w/2,cy:y+d/2,r:Math.max(w,d)/2});
+// where to stand to look at a thing: a known tile a step off it (mostly in front), that can be walked to; null if none yet
+function lookSpot(ob,want,wetBad){const P=E.P,W=E.W,G=window.__CY.gard();reach(P.x,P.y);const pf=st.pf;let best=null,bs=1e9;const r=Math.ceil(want+2);
+  for(let y=Math.floor(ob.cy-r);y<=ob.cy+r;y++)for(let x=Math.floor(ob.cx-r);x<=ob.cx+r;x++){if(x<0||y<0||x>=W||y>=E.H||E.isSolid(x,y)||pf[x+y*W]>=1e8)continue;
+    const dx=x+.5-ob.cx,dy=y+.5-ob.cy,d=Math.hypot(dx,dy),sc=Math.abs(d-want)+(dy<0?1.5:0)+Math.abs(dx)*.1+(wetBad&&G.crag&&G.wet&&G.wet[x+y*W]?20:0);if(sc<bs){bs=sc;best=[x+.5,y+.5]}}return best}
+function cyTour(dt){const P=E.P,CY=window.__CY,G=CY.gard();if(!st.cy){const o=[],add=(k,x,y,w,d)=>o.push({k,cx:x+w/2,cy:y+d/2,r:Math.max(w,d)/2,seen:-1e9});
     for(const t of G.trees)add('tree',t.x-2,t.y-2,5,5);for(const q of G.statues)add('statue',q.x,q.y,2,2);
     for(const q of G.rocks)add('rock',q.x,q.y,q.w,q.d||1);for(const q of(G.bushes||[]))add('bush',q.x,q.y,q.w||1,q.d||1);
     for(const c of CY.cols()||[])if(c.x>=G.rect[0]-1&&c.y>=G.rect[1]-1)add('column',c.x,c.y,c.s||1,c.s||1);
-    const pf=bfs(Math.floor(P.x),Math.floor(P.y),900);
-    for(const ob of o){let best=null,bs=1e9;for(let y=Math.floor(ob.cy-5);y<=ob.cy+5;y++)for(let x=Math.floor(ob.cx-5);x<=ob.cx+5;x++){if(x<0||y<0||x>=E.W||y>=E.H||E.isSolid(x,y)||pf[x+y*E.W]>=1e8)continue;
-        const dx=x+.5-ob.cx,dy=y+.5-ob.cy,d=Math.hypot(dx,dy),want=ob.r+1.6,sc=Math.abs(d-want)+(dy<.3?2.5:0)+Math.abs(dx)*.15;if(sc<bs){bs=sc;best=[x+.5,y+.5]}}
-      ob.at=best}
-    // nearest-neighbour order from the start
-    let left=o.filter(q=>q.at),cx=P.x,cy=P.y;const ord=[];while(left.length){left.sort((a,b)=>D(a.at[0],a.at[1],cx,cy)-D(b.at[0],b.at[1],cx,cy));const n=left.shift();ord.push(n);[cx,cy]=n.at}
-    st.cy={ord,i:0,dwell:0,goT:E.t};log(`courtyard tour: ${ord.length} objects`)}
-  const T=st.cy,ob=T.ord[T.i%T.ord.length];if(!ob)return want0([0,0]);
+    st.cy={o,cur:null,dwell:0,goT:E.t,n:0};log(`courtyard tour: looking round`)}
+  const T=st.cy;
   // anything that comes close: the shared dodge, bomb rule and skirmish, then the tour goes on
-  const TH=threats();{const dg=dodge(TH);if(dg)return want0(dg)}bombRule(TH);{const v=engage(TH,3.2);if(v)return want0(v)}const bug=null;
-  if(T.dwell>0){st.mode=`look · ${ob.k} ${T.i%T.ord.length+1}/${T.ord.length}`;if(!bug){P.aim=Math.atan2(ob.cy-P.y,ob.cx-P.x);window.BOTAIM=P.aim}
-    T.dwell-=dt;if(T.dwell<=0){T.i++;T.goT=E.t}return want0([0,0])}
-  st.mode=`walk · ${ob.k} ${T.i%T.ord.length+1}/${T.ord.length}`;
+  const TH=threats();{const dg=dodge(TH);if(dg)return want0(dg)}bombRule(TH);{const v=engage(TH,3.2);if(v)return want0(v)}
+  /* the next thing: the nearest one seen and not yet looked at; none: look round for more; all looked at: start over */
+  if(!T.cur){let best=null,bd=1e9;for(const ob of T.o){if(ob.seen>0||!sawT(ob.cx,ob.cy))continue;const d=D(ob.cx,ob.cy,P.x,P.y);if(d>=bd)continue;const at=lookSpot(ob,ob.r+1.6);if(!at){continue}ob.at=at;bd=d;best=ob}
+    if(!best){const v=exploreStep('looking round the courtyard');if(v)return want0([v[0]*.55,v[1]*.55]);for(const ob of T.o)ob.seen=-1e9;return want0([0,0])}T.cur=best;T.goT=E.t;T.n++}
+  const ob=T.cur;
+  if(T.dwell>0){st.mode=`look · ${ob.k} ${T.n}`;P.aim=Math.atan2(ob.cy-P.y,ob.cx-P.x);window.BOTAIM=P.aim;T.dwell-=dt;if(T.dwell<=0){ob.seen=E.t;T.cur=null}return want0([0,0])}
+  st.mode=`walk · ${ob.k} ${T.n}`;
   if(D(ob.at[0],ob.at[1],P.x,P.y)<.45||E.t-T.goT>25){T.dwell=2.2+Math.random()*1.3;return want0([0,0])}
   const v=goTo(ob.at[0],ob.at[1],.4);return want0([v[0]*.55,v[1]*.55])}
 // ---- the forest (watch mode): wander the whole wood, stopping to look at what's there, burning what comes at you.
@@ -331,14 +339,12 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
   if(!st.fw){const o=[],add=(k,cx,cy,r)=>o.push({k,cx,cy,r,seen:-1e9});
     for(const t of G.trees)add('tree',t.x+.5,t.y+.5,2.4);for(const q of G.rocks)if(!q.edge/* the crags' edge rocks stand in the toxic water */)add(q.hut?'hut':'rock',q.x+q.w/2,q.y+(q.d||1)/2,Math.max(q.w,q.d||1)/2+.3);
     for(const q of G.logs||[])add('log',q.x+q.w/2,q.y+.5,q.w/2);for(const q of G.pools||[])add('pond',q.x,q.y,q.r+1.4);
-    const pf=bfs(Math.floor(P.x),Math.floor(P.y),2000);
-    for(const ob of o){let best=null,bs=1e9;for(let y=Math.floor(ob.cy-ob.r-3);y<=ob.cy+ob.r+3;y++)for(let x=Math.floor(ob.cx-ob.r-3);x<=ob.cx+ob.r+3;x++){if(x<0||y<0||x>=W||y>=E.H||E.isSolid(x,y)||pf[x+y*W]>=1e8)continue;
-        const dx=x+.5-ob.cx,dy=y+.5-ob.cy,d=Math.hypot(dx,dy),sc=Math.abs(d-ob.r-.9)+(dy<0?1.5:0)+Math.random()*.6+(G.crag&&G.wet&&G.wet[x+y*W]?20:0)/* never stand looking from the toxic water */;/* stand a step off it, mostly in front (south), where you can see it */if(sc<bs){bs=sc;best=[x+.5,y+.5]}}ob.at=best}
-    const R=G.rect||[0,0,W,E.H];st.fw={o:o.filter(q=>q.at),cell:new Float32Array(Math.ceil(W/8)*Math.ceil(E.H/8)),cw:Math.ceil(W/8),cur:null,dwell:0,goT:E.t,R};log(`forest wander: ${st.fw.o.length} things to look at`)}
+    const R=G.rect||[0,0,W,E.H];st.fw={o,cell:new Float32Array(Math.ceil(W/8)*Math.ceil(E.H/8)),cw:Math.ceil(W/8),cur:null,dwell:0,goT:E.t,R};log(`forest wander: looking round`)}
   const F=st.fw,ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*F.cw;F.cell[ck(P.x,P.y)]+=dt;
   // pick the next thing: in a little-visited cell, not just looked at, not across the whole map
-  if(!F.cur){let best=null,bs=1e9;for(const ob of F.o){if(E.t-ob.seen<240)continue;const d=D(ob.at[0],ob.at[1],P.x,P.y);if(d<3)continue;const sc=F.cell[ck(ob.cx,ob.cy)]*2.2+Math.abs(d-14)*.8+Math.random()*10;if(sc<bs){bs=sc;best=ob}}
-    if(!best){for(const ob of F.o)ob.seen=-1e9;return go([0,0])}F.cur=best;F.goT=E.t;log(`wandering to a ${best.k} at (${best.cx.toFixed(0)},${best.cy.toFixed(0)})`)}
+  /* only things it has seen; the stand spot a step off it, mostly in front (south), never in the toxic water. Nothing seen to go to: look round for more */
+  if(!F.cur){let best=null,bs=1e9;for(const ob of F.o){if(E.t-ob.seen<240||!sawT(ob.cx,ob.cy))continue;const d=D(ob.cx,ob.cy,P.x,P.y);if(d<3+ob.r)continue;const sc=F.cell[ck(ob.cx,ob.cy)]*2.2+Math.abs(d-14)*.8+Math.random()*10;if(sc<bs&&(ob.at=lookSpot(ob,ob.r+.9,1))){bs=sc;best=ob}}
+    if(!best){const v=exploreStep('looking round the wood');if(v){const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const f=engage(T,5.5);if(f)return go(f)}return go(v)}for(const ob of F.o)ob.seen=-1e9;return go([0,0])}F.cur=best;F.goT=E.t;log(`wandering to a ${best.k} at (${best.cx.toFixed(0)},${best.cy.toFixed(0)})`)}
   // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with)
   const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);const fight=(()=>{const v=engage(T,5.5);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
   const ob=F.cur;
@@ -347,24 +353,54 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
   if(D(ob.at[0],ob.at[1],P.x,P.y)<.5||E.t-F.goT>30){F.dwell=1.6+Math.random()*2.4;return go([0,0])}
   const v=goTo(ob.at[0],ob.at[1],.4),sp=.62+.12*Math.sin(E.t*.4);return go([v[0]*sp,v[1]*sp])}
 function bossReady(){if(E.BF.n&&E.BF.n.state==='dead')return false;if((!E.ev('NOCART')&&!E.UP.mask)||E.nests.some(n=>!n.bossOnly&&n.state!=='dead'))return false;if(!hallFound())return false;if(E.BF.state!=='quiet'||E.BF.sealed)return true;return !wantShop()&&(!cartOK()||(st.parkDone&&st.parkDone.n===E.BF.n))}
-// ---- what the bot knows: only what it has seen (line of sight, about 10 tiles). It knows there are three nests to find, then the boss; it explores to find them
-function look(){if(!st.seen||st.seen.length!==E.W*E.H){st.seen=new Uint8Array(E.W*E.H);st.kn=new Set()}if(E.t-(st.lookT??-9)<.25)return;st.lookT=E.t;const P=E.P,W=E.W,R=O.seeR??10,px=Math.floor(P.x),py=Math.floor(P.y);
-  for(let y=py-R;y<=py+R;y++)for(let x=px-R;x<=px+R;x++){if(x<0||y<0||x>=W||y>=E.H)continue;const k=x+y*W;if(st.seen[k]||D(x+.5,y+.5,P.x,P.y)>R)continue;if(E.losClear(P.x,P.y,x+.5,y+.5))st.seen[k]=1}
+// ---- what the bot knows: only what it has seen, as a player would. Nothing about the map, the creatures, the pickups or the boss is known
+// until it comes into sight: in line of sight within the torch's reach (seeR, about 10 tiles), or lit by a burning wall torch or hearth further off.
+// st.seen is the map as far as it has been seen (paths are planned over it alone); st.vis marks what is in sight right now.
+function kmap(){return O.allSeen?null:st.seen||null}
+function look(){const W=E.W,H=E.H,N=W*H;if(!st.seen||st.seen.length!==N){st.seen=new Uint8Array(N);st.vis=new Uint32Array(N);st.vg=1;st.kn=new Set();st.ko=new WeakSet()}
+  if(E.t-(st.lookT??-9)<.2)return;st.lookT=E.t;st.vg++;const P=E.P,R=O.seeR??10,px=Math.floor(P.x),py=Math.floor(P.y),vg=st.vg,V=st.vis,S=st.seen;
+  const tryT=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return;const k=x+y*W;if(V[k]===vg)return;if(E.losClear(P.x,P.y,x+.5,y+.5)){V[k]=vg;S[k]=1}};
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=px+a,y=py+b;if(x>=0&&y>=0&&x<W&&y<H){V[x+y*W]=vg;S[x+y*W]=1}}/* what it stands among */
+  for(let y=py-R;y<=py+R;y++)for(let x=px-R;x<=px+R;x++)if(D(x+.5,y+.5,P.x,P.y)<=R)tryT(x,y);
+  /* lit flames show what is round them, further off than the torch reaches */
+  const Ls=[];try{if(E.scons)for(const s of E.scons())if(s.lit)Ls.push([s.x+.5,s.y+1.5,5]);for(const h of E.hearths||[])if(h.lit)Ls.push([h.x,h.y+1,6])}catch(e){}
+  for(const[lx,ly,lr]of Ls){if(D(lx,ly,P.x,P.y)>R*2.5+lr)continue;for(let y=Math.floor(ly-lr);y<=ly+lr;y++)for(let x=Math.floor(lx-lr);x<=lx+lr;x++)if(D(x+.5,y+.5,lx,ly)<=lr&&D(x+.5,y+.5,P.x,P.y)<=R*2.5)tryT(x,y)}
+  /* things that come into sight are remembered (a pickup dropped somewhere already seen is not known until it is seen) */
+  for(const d of E.drops)if(!st.ko.has(d)&&vis(d.x,d.y))st.ko.add(d);for(const c of E.crates||[])if(!st.ko.has(c)&&vis(c.x,c.y))st.ko.add(c);for(const f of E.folk||[])if(!st.ko.has(f)&&vis(f.x,f.y))st.ko.add(f);
+  for(const e of (E.ev('typeof skulls!=="undefined"?skulls:[]')||[]))if(!e.studio&&e.st!=='dead'&&!(e.st==='under'||(e.sk||0)>.5)&&vis(e.x,e.y)){if(!st.headAt)log('saw the head');st.headAt=[e.x,e.y];st.ko.add(e)}
   for(const n of E.nests){if(st.kn.has(n)||n.bossOnly||n.isQueen)continue;if(D(n.fx,n.fy,P.x,P.y)<R+2&&(E.losClear(P.x,P.y,n.fx,n.fy+1)||E.losClear(P.x,P.y,n.fx,n.fy))){st.kn.add(n);log(`found a nest (${n.key}) — ${st.kn.size} of ${E.nests.filter(q=>!q.bossOnly&&!q.isQueen).length} found`)}}}
+function vis(x,y){if(!st.vis)return true;const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=E.W||ty>=E.H)return false;return st.vis[tx+ty*E.W]===st.vg}
+const sawT=(x,y)=>!st.seen||!!st.seen[Math.floor(x)+Math.floor(y)*E.W];// a spot it has seen
+const kd=o=>!st.ko||st.ko.has(o);// a thing it has seen
+const spot=(x,y)=>vis(x,y)||D(x,y,E.P.x,E.P.y)<2.5;// in sight now, or close enough to hear and feel
 function known(n){return !!(st.kn&&st.kn.has(n))}
 function hallFound(){const g=E.BF&&E.BF.g;if(!g||!st.seen)return true;if(st.hall)return true;for(let y=g.y;y<g.y+(g.h||20);y++)for(let x=g.x;x<g.x+g.w;x++)if(st.seen[x+y*E.W]){st.hall=1;log('found the great hall');return true}return false}
-// the nearest place not seen yet that can be walked to
-function frontier(){const P=E.P,W=E.W;if(st.fr&&E.t-st.frT<4&&!st.seen[Math.floor(st.fr[0])+Math.floor(st.fr[1])*W]&&D(st.fr[0],st.fr[1],P.x,P.y)>1)return st.fr;
-  if(st.fr&&D(st.fr[0],st.fr[1],P.x,P.y)<=1.2){const k=Math.floor(st.fr[0])+Math.floor(st.fr[1])*W;st.seen[k]=1}
-  reach(P.x,P.y);const f=bfs(Math.floor(P.x),Math.floor(P.y),2000);let best=null,bd=1e9;for(let k=0;k<f.length;k++){if(f[k]>=bd||st.seen[k])continue;const x=k%W,y=(k/W)|0;if(E.isSolid(x,y))continue;if(st.bad&&st.bad[x+','+y]>E.t-15)continue;bd=f[k];best=[x+.5,y+.5]}
+// the nearest edge of the known map that can be walked to: a seen open tile next to one not seen yet
+function frontier(){const P=E.P,W=E.W,H=E.H,S=st.seen;
+  const edge=k=>{const x=k%W,y=(k/W)|0;if(!S[k]||E.isSolid(x,y))return false;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(!S[nx+ny*W])return true}return false};
+  const fk=st.fr&&Math.floor(st.fr[0])+Math.floor(st.fr[1])*W;
+  if(st.fr&&D(st.fr[0],st.fr[1],P.x,P.y)<=1.2){const x=fk%W,y=(fk/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(x+a>=0&&y+b>=0&&x+a<W&&y+b<H)S[x+a+(y+b)*W]=1}/* stood on it: what is beside it is known now */
+  if(st.fr&&E.t-st.frT<4&&edge(fk)&&D(st.fr[0],st.fr[1],P.x,P.y)>1.2)return st.fr;
+  const f=bfs(Math.floor(P.x),Math.floor(P.y),4000);let best=null,bd=1e9;for(let k=0;k<f.length;k++){if(f[k]>=bd||!edge(k))continue;const x=k%W,y=(k/W)|0;if(st.bad&&st.bad[x+','+y]>E.t-15)continue;bd=f[k];best=[x+.5,y+.5]}
   st.fr=best;st.frT=E.t;return best}
 function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.mode!=='explore'||st.exWhy!==why){st.exWhy=why;log(`exploring: ${why}`)}st.mode='explore';return goTo(fr[0],fr[1],.6)}
+// all of it seen: walk the known map again, to the part visited longest ago (8-tile cells), looking for anything new
+function patrolStep(why){const P=E.P,W=E.W,CW=Math.ceil(W/8);st.cellT=st.cellT||new Float32Array(CW*Math.ceil(E.H/8)).fill(-1e9);const ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*CW;st.cellT[ck(P.x,P.y)]=E.t;
+  if(st.pat&&(D(st.pat[0],st.pat[1],P.x,P.y)<1.5||E.t-st.patT>40))st.pat=null;
+  if(!st.pat){reach(P.x,P.y);const f=st.pf;let best=null,bs=1e9;for(let k=0;k<f.length;k++){if(f[k]>=1e8||f[k]<10)continue;const x=k%W,y=(k/W)|0;if(x%2||y%2)continue;const sc=st.cellT[ck(x,y)]*4+f[k]*.3+Math.random()*20;if(sc<bs){bs=sc;best=[x+.5,y+.5]}}
+    if(!best)return null;st.pat=best;st.patT=E.t;log(`${why}: walking back to (${best[0].toFixed(0)},${best[1].toFixed(0)})`)}
+  st.mode='patrol';return goTo(st.pat[0],st.pat[1],.8)}
+// rainbow bugs: a full heal (hp and armor), once seen. Worth a long detour, hurt or not, even mid-fight (a shorter one then); once it is being chased it is followed out of sight
+function rainbowStep(busy){const P=E.P,hpF=P.hp/P.max,hurt=hpF<.999||P.armor<P.amax*.9;if(!(E.rainbows&&E.rainbows.length))return null;let r=null,rd=1e9;for(const q of E.rainbows){if(!vis(q.x,q.y)&&q!==st.rbw)continue;const d=D(q.x,q.y,P.x,P.y);if(d<rd){rd=d;r=q}}
+  const fuelRun=st.retreat&&P.fuel<(busy?6:30);if(!(r&&!fuelRun&&rd<(hurt?(busy?22:45):(busy?14:35))&&r.life>rd/7&&reach(r.x,r.y)))return null;if(st.rbw!==r){st.rbw=r;log(`chasing a rainbow bug (${rd.toFixed(0)} away, hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.mode='rainbow';burnNear(threats());
+  // it flees once you're close: run at where it's heading, straight at it when there's a clear line
+  const lx=r.x+Math.cos(r.fa)*Math.min(1.5,rd*.3),ly=r.y+Math.sin(r.fa)*Math.min(1.5,rd*.3);if(rd<4&&walkable(lx,ly,P.x,P.y))return steer(lx-P.x,ly-P.y);return goTo(lx,ly,.3)}
 const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(!P.gheld&&st.wasHeld){st.wasHeld=0;log(`tore free (hp ${P.hp.toFixed(1)})`)}if(P.gheld){if(!st.wasHeld){st.wasHeld=1;log(`grabbed by a ghoul (hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}if(bombRule(threats()))return[0,0];st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}/* held by a ghoul: shake free */
   if(P.tongued){if(!st.wasTg){st.wasTg=1;log(`tongued by the head (hp ${P.hp.toFixed(1)}): shaking free`)}st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}if(st.wasTg&&!P.tongued){st.wasTg=0;log(`off the tongue (hp ${P.hp.toFixed(1)})`)}
   // woke wrapped in a cocoon room after a swarm death: wriggle out (waggle the stick)
   if(P.cocoon){if(st.mode!=='cocoon')log('woke in a cocoon: wriggling out');st.mode='cocoon';st.wg=(st.wg||0)+dt;return[Math.floor(st.wg*4)%2?1:-1,0]}
-  if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}return forestWander(dt)}
+  look();if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}return forestWander(dt)}
   if(window.__CY&&window.__CY.gard())return cyTour(dt);
   if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];
   const want=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;if(st.mode.startsWith('cart-'))st.cartT=E.t;if(CM()&&E.CART.held&&!st.pushing)E.cartLetGo();return v};st.pushing=false;
@@ -373,19 +409,26 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(!st.win||E.t-st.win.t>2.5){if(st.win&&st.wantN>.7&&D(P.x,P.y,st.win.x,st.win.y)<.6){st.stuckN=(st.stuckN||0)+1;const a=Math.random()*6.283;st.nudge=.6+st.stuckN*.2;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;return st.nudgeV}if(st.win&&D(P.x,P.y,st.win.x,st.win.y)>=.6)st.stuckN=0;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;st.wantC=0}
   st.wantC=(st.wantC||0)+1;st.wantN=((st.wantN||0)*(st.wantC-1)+(st.want?1:0))/st.wantC;
   if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}
-  look();const T=threats();
+  look();st.hT=(st.hT||0)+1;if(wallGap(P.x,P.y)<.3)st.hN=(st.hN||0)+1;/* time spent scraping a wall */const T=threats();
   {const dg=dodge(T);if(dg)return want(dg)}
   bombRule(T);
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
   // ---- the crypt: the shared fight, then its own goals (the stone chests, the orbs they and the flooded halls leave), then wade every passage
-  if(E.ev('CRM')){{const v=engage(T,9);if(v)return want(v)}
-    /* the great head guards the better wading boots: go and fight it (it sleeps in the middle hall until you walk in) */
-    {const e=(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).find(e=>!e.studio&&e.st!=='dead');if(e&&!O.noHead){if(st.mode!=='crypt-head')log(e.seen?'after the head':'going to wake the head');st.mode='crypt-head';return want(goTo(e.x,e.y,e.seen?4.5:3.5))}}
-    {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&D(c.x+1,c.y+.5,P.x,P.y)<18&&!(c.botOff>E.t)).sort((a,b)=>D(a.x+1,a.y+.5,P.x,P.y)-D(b.x+1,b.y+.5,P.x,P.y))[0];
+  if(E.ev('CRM')){
+    /* upgrade orbs it has seen (a spree bonus mid-fight, a chest's, a flooded hall's): a close one is taken even mid-fight, burning what is near on the way */
+    const md=E.drops.filter(d=>d.kind==='mod'&&!d.hid&&d.life>0&&(d.rise||0)>=1&&kd(d)&&reach(d.x,d.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0],mdD=md?pd(md.x,md.y):1e9;
+    const takeMod=()=>{if(st.mode!=='crypt-mod')log(`taking the ${md.mod} orb (${mdD.toFixed(0)} off)`);st.mode='crypt-mod';burnNear(T);return want(goTo(md.x,md.y,.2))};
+    if(md&&mdD<8&&P.hp>P.max*.25)return takeMod();
+    {const v=rainbowStep(T.some(q=>D(q.x,q.y,P.x,P.y)<9));if(v)return want(v)}
+    {const v=engage(T,9);if(v)return want(v)}
+    if(md&&mdD<40)return takeMod();
+    {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)).sort((a,b)=>pd(a.x+1,a.y+.5)-pd(b.x+1,b.y+.5))[0];/* the chests it has seen */
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
         if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */
-    {const md=E.drops.filter(d=>d.kind==='mod'&&!d.hid&&d.life>0&&(d.rise||0)>=1&&D(d.x,d.y,P.x,P.y)<16).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];if(md){if(st.mode!=='crypt-mod')log(`taking the ${md.mod} orb`);st.mode='crypt-mod';return want(goTo(md.x,md.y,.2))}}/* the orbs a flooded hall leaves */
-    const v=exploreStep('wading the crypt');if(v)return want(v);if(st.seen){st.seen.fill(0);st.fr=null;log('seen it all: round again')}st.mode='idle';return want([0,0])}
+    /* the great head guards the better wading boots: once it has been seen, go and fight it (asleep, it wakes when you walk up); out of sight, go to where it was last seen */
+    {const e=(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).find(e=>!e.studio&&e.st!=='dead');if(e&&!O.noHead&&st.headAt){const sn=st.ko.has(e)&&vis(e.x,e.y)&&!(e.st==='under'||(e.sk||0)>.5),[hx,hy]=sn?[e.x,e.y]:st.headAt;
+      if(!sn&&(D(hx,hy,P.x,P.y)<1.5||!reach(hx,hy))){st.headAt=null;log('the head is gone from where it was: looking for it')}else if(reach(hx,hy)){if(st.mode!=='crypt-head')log(e.seen?'after the head':'going to wake the head');st.mode='crypt-head';return want(goTo(hx,hy,sn?(e.seen?4.5:3.5):1))}}}
+    {const v=exploreStep('wading the crypt')||patrolStep('seen it all');if(v)return want(v)}st.mode='idle';return want([0,0])}
   // ---- boss test: wake it with a sac, wait at a chandelier's bracket, drop it on the body, finish the bare flesh, burn sacs when the millipedes turn
   // in Level 1 this takes over once the four wings are clear and the hall doors have opened
   if(E.BF&&(E.BOSSM||(E.CARTM?bossReady():(E.BF.open&&!E.BF.openT)))){const BF=E.BF,sacs=BF.sacs.filter(q=>!q.gone),c=E.cents.find(q=>q.queen&&!q.dead);
@@ -447,7 +490,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       if(!goal){const a=Math.atan2(P.y-h.y,P.x-h.x);goal=[P.x+Math.cos(a)*3,P.y+Math.sin(a)*3]}
       st.mode=danger(P.x,P.y)>20?'boss-evade':'boss-wait';return want(safeMove(goal[0],goal[1],1.2))}
     else if(BF.state==='fight'&&sacs.length&&BF.mode==='attack'){const sc=near(sacs);if(sc){st.mode='boss-sac';return want(burnAt(sc.x,sc.y))}}}
-  if(CM()){const k=E.drops.find(d=>d.kind==='key'&&d.life>0);if(k){if(st.mode!=='key')log('the key: picking it up');st.mode='key';return want(goTo(k.x,k.y,.2))}
+  if(CM()){const k=E.drops.find(d=>d.kind==='key'&&d.life>0&&kd(d));if(k){if(st.mode!=='key')log('the key: picking it up');st.mode='key';return want(goTo(k.x,k.y,.2))}
     if(P.key&&E.GATE&&E.GATE.gd){const d=E.GATE.gd,x=d.horiz?d.x+d.w/2:d.x+.5,y=d.horiz?d.y+1.3:d.y+d.w/2;if(st.mode!=='garden')log('taking the key to the garden doors');st.mode='garden';return want(goTo(x,y,.3))}}
   const B=bugs(),act=E.nests.filter(n=>n.state==='active'),hpF=P.hp/P.max;
   if(act[0]!==st.lastAct){if(act[0])log(`zone woke (${act[0].key}${act[0].isQueen?', big one':''})`);st.lastAct=act[0]}
@@ -460,13 +503,9 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   {const gs=new Map();for(const d of E.drops)if(d.kind==='mod'&&d.life>0)gs.set(d.grp,d);st.offers=st.offers||new Map();
     for(const[g,d]of gs)if(!st.offers.has(g)){st.offers.set(g,{t:E.t,n:E.ev('[...KS.mods.values()].reduce((a,b)=>a+b,0)')});log(`OFFER ${g} ${d.bonus?'bonus':'mods'} at ${D(d.x,d.y,P.x,P.y).toFixed(1)} (hp ${P.hp.toFixed(1)}, mode ${st.mode})`)}
     for(const[g,o]of st.offers)if(!gs.has(g)){log(`OFFER ${g} gone after ${(E.t-o.t).toFixed(1)}s`);st.offers.delete(g)}}
-  {const md=E.drops.filter(d=>d.kind==='mod'&&!d.hid&&d.life>0&&(d.rise||0)>=1&&D(d.x,d.y,P.x,P.y)<14&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
+  {const md=E.drops.filter(d=>d.kind==='mod'&&!d.hid&&d.life>0&&(d.rise||0)>=1&&kd(d)&&D(d.x,d.y,P.x,P.y)<14&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
     if(md&&hpF>.3){if(st.mode!=='mod')log(`taking the ${md.mod} mod`);st.mode='mod';return want(goTo(md.x,md.y,.2))}}
-  // rainbow bugs: a full heal (hp and armor). Worth a detour whenever hurt at all, even mid-fight or on the way to restock
-  {const hurt=hpF<.999||P.armor<P.amax*.9;if(E.rainbows&&E.rainbows.length){let r=null,rd=1e9;for(const q of E.rainbows){const d=D(q.x,q.y,P.x,P.y);if(d<rd){rd=d;r=q}}
-    const fuelRun=st.retreat&&P.fuel<(act.length?6:30);if(r&&!fuelRun&&rd<(hurt?(act.length?16:26):(act.length?10:18))&&r.life>rd/4&&reach(r.x,r.y)){if(st.rbw!==r){st.rbw=r;log(`chasing a rainbow bug (${rd.toFixed(0)} away, hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.mode='rainbow';
-      // it flees once you're close: run at where it's heading, straight at it when there's a clear line
-      const lx=r.x+Math.cos(r.fa)*Math.min(1.5,rd*.3),ly=r.y+Math.sin(r.fa)*Math.min(1.5,rd*.3);if(rd<4&&walkable(lx,ly,P.x,P.y))return want(steer(lx-P.x,ly-P.y));return want(goTo(lx,ly,.3))}}}
+  {const v=rainbowStep(act.length>0);if(v)return want(v)}
   // retreat to the supply area when broke
   /* no camp to go back to (SUPOFF): never retreat */const broke=!E.ev('SUPOFF')&&(P.fuel<(act.length?6:30)||(P.armor<=0&&hpF<(act.length?.45:.75))||(!act.length&&E.charges<2&&P.fuel<70));
   // boss test: the hall is shut, there's no going back to restock
@@ -483,7 +522,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // watch the bomb do its work: stand back until the cover is gone
   if(st.watch){const w=st.watch,cv=w.cv;if(cv.gone||E.t>w.until){if(cv.gone&&cv.nest&&!st.watchLog){}st.watch=null}else{st.mode='watch';const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2,d=D(cx,cy,P.x,P.y);if(d<2.6){const g=steer(P.x-cx,P.y-cy+.4);return want(g)}return want([0,0])}}
   // a chandelier hanging over a crowd: burn its rope and flatten them (never from under it)
-  if(E.chands&&E.chands.length){let best=null,bs=0;for(const ch of E.chands){if(ch.state!=='up')continue;let n=0,big=0;for(const m of E.mites)if(!m.dead&&D(m.x,m.y,ch.x,ch.y)<2.2)n++;for(const f of E.foes)if(!f.dead&&D(f.x,f.y,ch.x,ch.y)<2)big++;for(const q of E.beetles)if(!q.dead&&D(q.x,q.y,ch.x,ch.y)<2)big++;
+  if(E.chands&&E.chands.length){let best=null,bs=0;for(const ch of E.chands){if(ch.state!=='up'||!vis(ch.x,ch.y))continue;let n=0,big=0;for(const m of E.mites)if(!m.dead&&D(m.x,m.y,ch.x,ch.y)<2.2)n++;for(const f of E.foes)if(!f.dead&&D(f.x,f.y,ch.x,ch.y)<2)big++;for(const q of E.beetles)if(!q.dead&&D(q.x,q.y,ch.x,ch.y)<2)big++;
       const val=n+big*4,dk=D(ch.bx,ch.by,P.x,P.y);if(val>=4&&dk<9&&reach(ch.bx,ch.by)&&val-dk*.3>bs){bs=val-dk*.3;best=ch}}
     if(best){if(st.mode!=='chand')log('dropping a chandelier on a crowd');st.mode='chand';if(D(best.bx,best.by,P.x,P.y)<2.2&&D(P.x,P.y,best.x,best.y)>2.6){P.aim=Math.atan2(best.by-P.y,best.bx-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want([0,0])}return want(goTo(best.bx,best.by,1.6))}}
   // stray bugs while working the cart: the flame doesn't fire while you hold it, so let go and stand till they're burnt, then carry on.
@@ -500,10 +539,10 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // pickups nearby: none past the carry limit; on the way somewhere with the cart, only what's right by us
   {const cartRun=CM()&&cartOK()&&(st.park&&st.parkDone!==st.park||E.t-(st.escCartT??-9)<2),full=CM()&&E.carryN()>=CARRYL;
    let best=null,bd=cartRun?3:O.pickR??14;const take=d=>d.hid||d.cache&&!sealOpen(d)?false:(full&&(d.kind==='chitin'||d.kind==='salvage'))?false:d.kind==='part'||d.kind==='pack'||d.kind==='key'?false:d.kind==='fuel'?P.fuel<100:d.kind==='bombs'?E.charges<(E.MAXB||8):d.kind==='armor'||d.kind==null?P.armor<P.amax:true;// a full pickup isn't taken, so don't stand on it waiting
-    for(const d of E.drops){if(!take(d)||!st.seen[Math.floor(d.x)+Math.floor(d.y)*E.W]||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
+    for(const d of E.drops){if(!take(d)||!kd(d)||!reach(d.x,d.y))continue;const e=D(d.x,d.y,P.x,P.y);if(e<bd){bd=e;best=d}}for(const c of E.crates){if(!kd(c)||!reach(c.x,c.y))continue;const e=D(c.x,c.y,P.x,P.y);if(e<bd){bd=e;best=c}}
     if(best){st.mode='pickup';return want(goTo(best.x,best.y,.3))}}
   // survivors: pick them up, walk them home before the next zone
-  if(O.folk!==false){const fol=E.folk.filter(f=>f.state==='follow');let h=null,hd=O.folkR??16;for(const f of E.folk){if((f.state!=='hiding'&&f.state!=='webbed')||!st.seen[Math.floor(f.x)+Math.floor(f.y)*E.W]||!reach(f.x,f.y))continue;const d=D(f.x,f.y,P.x,P.y)*(f.state==='webbed'?.7:1);if(d<hd){hd=d;h=f}}
+  if(O.folk!==false){const fol=E.folk.filter(f=>f.state==='follow');let h=null,hd=O.folkR??16;for(const f of E.folk){if((f.state!=='hiding'&&f.state!=='webbed')||!kd(f)||!st.seen[Math.floor(f.x)+Math.floor(f.y)*E.W]||!reach(f.x,f.y))continue;const d=D(f.x,f.y,P.x,P.y)*(f.state==='webbed'?.7:1);if(d<hd){hd=d;h=f}}
     if(h&&h.state==='webbed'){if(st.mode!=='survivor-web')log('freeing a webbed survivor');st.mode='survivor-web';if(D(h.x,h.y,P.x,P.y)<1.1)return want([0,0]);return want(goTo(h.x,h.y,.9))}
     if(h){st.mode='survivor';return want(goTo(h.x,h.y,1))}
     if(fol.length&&!(st.escNo>E.t)){const d=D(P.x,P.y,E.EX,E.EY);if(st.escBest==null||d<st.escBest-1){st.escBest=d;st.escT=E.t}if(E.t-st.escT>45){st.escNo=E.t+90;st.escBest=null;log('escort stuck, moving on')}else{st.mode='escort';
@@ -511,12 +550,12 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       const c=CM()&&E.CART;if(c&&c.state==='ok'&&!(st.escCartNo>E.t)&&D(c.x,c.y,P.x,P.y)<14){const pd0=st.parkDone,pp=st.park,v=pushTo(E.EX,E.EY);st.parkDone=pd0;st.park=pp;
         if(v){st.escCartT=E.t;if(st.mode.startsWith('cart-'))st.mode='cart-escort';return want(v)}st.escCartNo=E.t+30}
       return want(goTo(E.EX,E.EY,1))}}else st.escBest=null}
-  {const pr=E.nests.find(n=>n.pendingReveal);if(pr&&reach(pr.fx,pr.fy)){st.mode='reveal';return want(goTo(pr.fx,pr.fy+2,1.5))}}
-  if(CM()&&!E.UP.mask){const mk=E.drops.filter(d=>d.kind==='mask'&&d.life>0&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
+  {const pr=E.nests.find(n=>n.pendingReveal&&known(n));if(pr&&reach(pr.fx,pr.fy)){st.mode='reveal';return want(goTo(pr.fx,pr.fy+2,1.5))}}
+  if(CM()&&!E.UP.mask){const mk=E.drops.filter(d=>d.kind==='mask'&&d.life>0&&kd(d)&&reach(d.x,d.y)).sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];
     if(mk){if(st.mode!=='mask-part')log(`fetching a mask part (${E.P.maskParts||0} of 3)`);st.mode='mask-part';return want(goTo(mk.x,mk.y,.3))}}
   if(CM()&&cartOK()&&st.bustAt!=null&&!act.length){const it=E.cartItems(),nb=nextBuy(),i=nb&&it.find(q=>q.id===nb),have=E.CART.bank.c+E.P.carry.c,haveS=E.CART.bank.s+E.P.carry.s,
       poor=i&&(have<i.c||haveS<i.s),left=E.nests.some(n=>n.state==='dormant'&&!n.bossOnly);
-    if(poor&&!left&&E.t-st.bustAt<300&&E.carryN()<CARRYL*.8){const fr=E.flameR();let b=null,bd=30;for(const m of E.mites){if(m.dead||m.thief)continue;const d=D(m.x,m.y,P.x,P.y);if(d<bd&&reach(m.x,m.y)){bd=d;b=m}}
+    if(poor&&!left&&E.t-st.bustAt<300&&E.carryN()<CARRYL*.8){const fr=E.flameR();let b=null,bd=30;for(const m of E.mites){if(m.dead||m.thief||!vis(m.x,m.y))continue;const d=D(m.x,m.y,P.x,P.y);if(d<bd&&reach(m.x,m.y)){bd=d;b=m}}
       if(b){if(st.mode!=='farm')log(`after the bust: earning it back on strays (have ${have}c ${haveS}s, ${nb} needs ${i.c}c ${i.s}s)`);st.mode='farm';
         if(bd<fr*.8&&E.losClear(P.x,P.y,b.x,b.y)){P.aim=Math.atan2(b.y-P.y,b.x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return want(bd<1.2?steer(P.x-b.x,P.y-b.y):[0,0])}return want(goTo(b.x,b.y,fr*.6))}}}
   if(CM()){const v=cartBetween();if(v)return want(v)}
@@ -532,7 +571,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     {let nb=null,nd=1e9;for(const n of E.nests){if(n.state!=='dormant'||!isNest(n)||!known(n))continue;const d=D(n.fx,n.fy,P.x,P.y);if(d<nd){nd=d;nb=n}}if(nb){st.nbLog=0;return want(nestApproach(nb))}}
     {const left=E.nests.filter(n=>n.state==='dormant'&&isNest(n)).length;if(left){const v=exploreStep(`looking for the nests (${left} left)`);if(v)return want(v)}}
     if(O.cheat){let best=null,bd=1e9;for(const n of E.nests){if(n.state!=='dormant')continue;const d=D(n.fx,n.fy,P.x,P.y);if(d<bd){bd=d;best=n}}if(best&&best.covered){const cv=E.covers[best.cover];return want(bombCover(cv))}}
-    let best=null,bs=1e9;for(const c of E.covers){if(c.gone||c.tiles.some(k=>E.fburn[k]>0)||!coverReach(c))continue;const d=D(c.x+c.w/2,c.y+c.h/2,P.x,P.y);let sc=d;if(E.t-c.emitT<35&&d<20)sc-=30;if(c.tried&&E.t-c.tried<20)sc+=60;if(sc<bs){bs=sc;best=c}}
+    let best=null,bs=1e9;for(const c of E.covers){if(c.gone||!c.tiles.some(k=>st.seen[k])||c.tiles.some(k=>E.fburn[k]>0)||!coverReach(c))continue;const d=D(c.x+c.w/2,c.y+c.h/2,P.x,P.y);let sc=d;if(E.t-c.emitT<35&&d<20)sc-=30;if(c.tried&&E.t-c.tried<20)sc+=60;if(sc<bs){bs=sc;best=c}}
     if(st.commit&&!st.commit.cv.gone&&E.t<st.commit.until&&!st.commit.cv.tiles.some(k=>E.fburn[k]>0))best=st.commit.cv;else if(st.commit&&E.t>=st.commit.until){st.commit.cv.tried=E.t;st.commit=null}
     if(best)return want(bombCover(best))}
   {const v=!hallFound()||E.nests.some(n=>n.state==='dormant')?exploreStep(E.nests.some(n=>n.state==='dormant'&&isNest(n))?'looking for the nests':'looking for the boss'):null;if(v)return want(v)}
@@ -561,9 +600,9 @@ function explore(){const P=E.P,tg=st.exTry||(st.exTry=new Map()),give=(key,what)
     if(best){const{g,sp}=best;if(!give(g.key,g.what)){if(st.mode!=='search-burn'||st.sbKey!==g.key){st.sbKey=g.key;st.sbN=(st.sbN||0)+1;if(st.sbN<=30||st.sbN%10===0)log(`searching: burning ${g.what} (${st.sbN})`)}st.mode='search-burn';
       if(D(sp[0],sp[1],P.x,P.y)>.5)return goTo(sp[0],sp[1],.35);P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}}}
   // cold wall torches close to hand
-  if(E.scons){let best=null,bd=O.torchR??18;for(const s of E.scons()){if(s.lit)continue;let fy=s.y+1;while(fy<s.y+4&&E.isSolid(s.x,fy))fy++;const x=s.x+.5,y=fy+2.2;/* two tiles clear of the wall face, or of a heap below it */if(E.isSolid(Math.floor(x),Math.floor(y))||!reach(x,y))continue;const l=pathLen(x,y);if(l<bd&&!(tg.get('t'+s.x+','+s.y)?.off>E.t)){bd=l;best=[s,x,y]}}
+  if(E.scons){let best=null,bd=O.torchR??18;for(const s of E.scons()){if(s.lit||!sawT(s.x+.5,s.y+.5)&&!sawT(s.x+.5,s.y+1.5))continue;let fy=s.y+1;while(fy<s.y+4&&E.isSolid(s.x,fy))fy++;const x=s.x+.5,y=fy+2.2;/* two tiles clear of the wall face, or of a heap below it */if(E.isSolid(Math.floor(x),Math.floor(y))||!reach(x,y))continue;const l=pathLen(x,y);if(l<bd&&!(tg.get('t'+s.x+','+s.y)?.off>E.t)){bd=l;best=[s,x,y]}}
     if(best){const[s,x,y]=best;if(give('t'+s.x+','+s.y,'a wall torch'))return null;if(st.mode!=='torch')st.torchLog=s;st.mode='torch';if(D(x,y,P.x,P.y)>.4)return goTo(x,y,.3);
       P.aim=Math.atan2(s.y+.5-P.y,x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}}
   return null}
 window.BOTDBG={st,parkFor,cartBetween,pushTo,wantShop,nextBuy};
-window.BOTSTAT=()=>{const P=E.P;return{ks:E.KS?`${Math.floor(E.KS.n)}/L${E.KS.L}/top${E.KS.top}/${[...E.KS.mods].map(([k,n])=>k+n).join('+')}`:'',t:+E.t.toFixed(0),st:E.state,cl:E.cleared,of:E.nests.length,hp:+P.hp.toFixed(1),ar:+P.armor.toFixed(1),fu:+P.fuel.toFixed(0),bombs:E.charges,lvl:P.flame,mode:st.mode,bugs:E.mites.length,act:E.nests.filter(n=>n.state==='active').length,pts:E.score,saved:E.folk.filter(f=>f.state==='saved').length,...(CM()?{cart:E.CART.state,cx:+E.CART.x.toFixed(0),cy:+E.CART.y.toFixed(0),bank:E.CART.bank.c+'/'+E.CART.bank.s,carry:E.P.carry.c+'/'+E.P.carry.s,up:Object.entries(E.UP).filter(e=>e[1]).map(e=>e[0]+(e[1]>1?e[1]:'')).join(','),mp:E.P.maskParts||0,key:!!E.P.key,deaths:E.P.deaths||0,loot:JSON.stringify(E.ev('LOOTT')),sp:E.nests.map(n=>n.spawnN||0).join('/')}:{})}}})()
+window.BOTSTAT=()=>{const P=E.P;return{ks:E.KS?`${Math.floor(E.KS.n)}/L${E.KS.L}/top${E.KS.top}/${[...E.KS.mods].map(([k,n])=>k+n).join('+')}`:'',t:+E.t.toFixed(0),st:E.state,cl:E.cleared,of:E.nests.length,hp:+P.hp.toFixed(1),ar:+P.armor.toFixed(1),fu:+P.fuel.toFixed(0),bombs:E.charges,lvl:P.flame,mode:st.mode,hug:st.hT?+(100*(st.hN||0)/st.hT).toFixed(0):0,bugs:E.mites.length,act:E.nests.filter(n=>n.state==='active').length,pts:E.score,saved:E.folk.filter(f=>f.state==='saved').length,...(CM()?{cart:E.CART.state,cx:+E.CART.x.toFixed(0),cy:+E.CART.y.toFixed(0),bank:E.CART.bank.c+'/'+E.CART.bank.s,carry:E.P.carry.c+'/'+E.P.carry.s,up:Object.entries(E.UP).filter(e=>e[1]).map(e=>e[0]+(e[1]>1?e[1]:'')).join(','),mp:E.P.maskParts||0,key:!!E.P.key,deaths:E.P.deaths||0,loot:JSON.stringify(E.ev('LOOTT')),sp:E.nests.map(n=>n.spawnN||0).join('/')}:{})}}})()
