@@ -25,7 +25,8 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 6. No two boulders within 14 tiles; trees never overlap; leaf litter thins out gradually.
 7. No invisible walls: anything that blocks is drawn. Nothing glows in the dark unless meant to.
 8. Spaces have a point: dread before action, rooms that tell you something, something to exploit in every fight space.
-9. Layouts are JSON in `levels/`; a new map gets a title-screen button, a `MAPS` line in the pieces audit, and bot goals. Push straight away with a capture sheet.
+9. Regions blend: where one region meets the next (forest into bog), ground, plants, water and light change gradually, never a sudden shift.
+10. Layouts are JSON in `levels/`; a new map gets a title-screen button, a `MAPS` line in the pieces audit, and bot goals. Push straight away with a capture sheet.
 
 **Enemies and bosses**
 1. Gross, scary, a little goofy; bosses needn't be animals; fresh ideas over genre staples.
