@@ -1,0 +1,22 @@
+{
+  "title": "The bog's abandoned huts, beside the player",
+  "note": "Three half-fallen huts on the way to Worb: a tall broken back wall with rags of thatch, side walls stepping down, a low front wall with a doorway. Fuel and a boost inside each. Enemies cleared for the sheet.",
+  "map": "crags",
+  "look": "nes",
+  "view": [12, 10],
+  "zoom": 1,
+  "clean": false,
+  "setup": "BOOTS=1;crgToxic=()=>{};dflies.length=0;salas.length=0",
+  "rows": [
+    {"label": "Hut 1", "js": "dflies.length=0;salas.length=0;window.CAP_R=gard.ruins[0]"},
+    {"label": "Hut 2 (spare planks)", "js": "dflies.length=0;salas.length=0;window.CAP_R=gard.ruins[1]"},
+    {"label": "Hut 3", "js": "dflies.length=0;salas.length=0;window.CAP_R=gard.ruins[2]"}
+  ],
+  "cols": [
+    {"label": "Outside, at the door", "js": "const R=CAP_R;P.x=R.x+3.5;P.y=R.north?R.y-1:R.y+R.d+.8;P.hp=P.max"},
+    {"label": "Inside, at the back", "js": "const R=CAP_R;P.x=R.x+3.5;P.y=R.y+1.6;P.hp=P.max"},
+    {"label": "Beside the side wall", "js": "const R=CAP_R;P.x=R.x+1.5;P.y=R.y+2.6;P.hp=P.max"},
+    {"label": "Torch only", "js": "const R=CAP_R;P.x=R.x+3.5;P.y=R.y+2.4;P.hp=P.max;UNLIT=0"}
+  ],
+  "settle": 40
+}

@@ -140,7 +140,7 @@ piece('waterfall',{kind:'terrain',label:'Waterfall (toxic, crags)',studio:['crag
 // split by a ridge into a lit west face and a shadowed east face, banded by the rock's layers (a dark crack, a pale edge under it), notched
 // along its sides, crusted with orange lichen in patches, thickest on the lit faces. Drawn flat in the NES tones with a black outline, so it
 // needs no flattening; lit like the boulders (gProp: propTone and rimLight, half the flame warmth, the forest's moon rim on top).
-function gCragArt(R){if(R.stump)return gStumpArt(R);if(R.hut)return gHutArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
+function gCragArt(R){if(R.stump)return gStumpArt(R);if(R.hut)return gHutArt(R);if(R.ruin)return gRuinArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,O=new Uint8Array(W0*H0),T=new Int8Array(W0*H0).fill(-1);
   const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)};
   // the slabs: spread across the footprint, back rows first, the tallest toward the middle and back
@@ -237,6 +237,7 @@ piece('toxic_water',{kind:'terrain',label:'Toxic water (hurts)',studio:['toxic_w
 // ---- the crags' crag clusters and stumps (in the boulders' place in gardenProps): never in a break or before it, never within 4 of the start
 function crgRocks(G,free,mark,solidify,rn){const[rx,ry,rw,rh]=G.rect,near=(x,y,r)=>Math.hypot(x-L1.start[0],y-L1.start[1])<r;
   if(G.isle){const S=G.isle,x=S.x-3,y=S.y0+1;solidify(x,y,6,3);G.rocks.push({x,y,w:6,d:3,hut:1,sd:(rn()*1e9)>>>0})}/* Worb's hut on the island in the clearing */
+  if(G.bw)bogRuinWalls(G,solidify);/* the bog's abandoned huts */
   /* no boulders on the paths: they didn't read and you got stuck on them */
 }
 // ---- the edge: crags packed along the solid creep all round (nothing that blocks is undrawn): tall along the north, middling at the sides,
