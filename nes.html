@@ -1972,7 +1972,7 @@ function reset(){introT=0;FLOORT=null;/* floor textures depend on the map (the f
   if(!SWR&&!PUBM&&!UPGM)placeWebVictims();if(CRM&&!STUDIO)cryptCobwebs();if(L1M&&!BOSSM&&!SWR&&!PUBM&&!UPGM)cocoonRooms();buildTerr();
   rainbows=[];nextRainbow=BOSSM?1e9:rnd(150,210);
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
-  if(CRM&&!STUDIO){cryptChestOrbs();fuelCans()}upgStart();/* the crypt's chests each hold an upgrade (before the bombs take any) */
+  if(CRM&&!STUDIO)cryptChestOrbs();fuelCans();/* the crypt and the forest (fuelOn) */upgStart();/* the crypt's chests each hold an upgrade (before the bombs take any) */
   if(L1M&&!BOSSM&&!SWR&&!PUBM&&!UPGM){orbCaches();bombCaches()}
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:0};npcs.length=0/* Worb is the player now (owner, Dec 10); worbPlace() set him beside the start */;/* the starting salt ring is gone */;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
@@ -2386,12 +2386,13 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
     for(const q of G.logs||[])add('log',q.x+q.w/2,q.y+.5,q.w/2);for(const q of G.pools||[])add('pond',q.x,q.y,q.r+1.4);
     const R=G.rect||[0,0,W,E.H];st.fw={o,cell:new Float32Array(Math.ceil(W/8)*Math.ceil(E.H/8)),cw:Math.ceil(W/8),cur:null,dwell:0,goT:E.t,R};log(`forest wander: looking round`)}
   const F=st.fw,ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*F.cw;F.cell[ck(P.x,P.y)]+=dt;
+  // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with), then orbs and fuel it has seen
+  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
+  {const v=pickStep(T,1);if(v){F.cur=null;F.dwell=0;return go(v)}}
   // pick the next thing: in a little-visited cell, not just looked at, not across the whole map
   /* only things it has seen; the stand spot a step off it, mostly in front (south), never in the toxic water. Nothing seen to go to: look round for more */
   if(!F.cur){let best=null,bs=1e9;for(const ob of F.o){if(E.t-ob.seen<240||!sawT(ob.cx,ob.cy))continue;const d=D(ob.cx,ob.cy,P.x,P.y);if(d<3+ob.r)continue;const sc=F.cell[ck(ob.cx,ob.cy)]*2.2+Math.abs(d-14)*.8+Math.random()*10;if(sc<bs&&(ob.at=lookSpot(ob,ob.r+.9,1))){bs=sc;best=ob}}
-    if(!best){const v=exploreStep('looking round the wood');if(v){const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const f=engage(T,5.5);if(f)return go(f)}return go(v)}for(const ob of F.o)ob.seen=-1e9;return go([0,0])}F.cur=best;F.goT=E.t;log(`wandering to a ${best.k} at (${best.cx.toFixed(0)},${best.cy.toFixed(0)})`)}
-  // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with)
-  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);const fight=(()=>{const v=engage(T,5.5);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
+    if(!best){const v=exploreStep('looking round the wood');if(v)return go(v);for(const ob of F.o)ob.seen=-1e9;return go([0,0])}F.cur=best;F.goT=E.t;log(`wandering to a ${best.k} at (${best.cx.toFixed(0)},${best.cy.toFixed(0)})`)}
   const ob=F.cur;
   if(F.dwell>0){st.mode=`look · ${ob.k}`;{P.aim=Math.atan2(ob.cy-P.y,ob.cx-P.x);window.BOTAIM=P.aim}F.dwell-=dt;if(F.dwell<=0){ob.seen=E.t;F.cur=null}return go([0,0])}
   st.mode=`wander · ${ob.k}`;
@@ -2428,7 +2429,7 @@ function frontier(){const P=E.P,W=E.W,H=E.H,S=st.seen;
   if(st.fr&&E.t-st.frT<4&&edge(fk)&&D(st.fr[0],st.fr[1],P.x,P.y)>1.2)return st.fr;
   const f=bfs(Math.floor(P.x),Math.floor(P.y),4000);let best=null,bd=1e9;for(let k=0;k<f.length;k++){if(f[k]>=bd||!edge(k))continue;const x=k%W,y=(k/W)|0;if(st.bad&&st.bad[x+','+y]>E.t-15)continue;bd=f[k];best=[x+.5,y+.5]}
   st.fr=best;st.frT=E.t;return best}
-function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.mode!=='explore'||st.exWhy!==why){st.exWhy=why;log(`exploring: ${why}`)}st.mode='explore';return goTo(fr[0],fr[1],.6)}
+function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.exWhy!==why||st.mode!=='explore'&&E.t-(st.exLogT??-99)>20){st.exWhy=why;st.exLogT=E.t;log(`exploring: ${why}`)}st.mode='explore';return goTo(fr[0],fr[1],.6)}
 // all of it seen: walk the known map again, to the part visited longest ago (8-tile cells), looking for anything new
 function patrolStep(why){const P=E.P,W=E.W,CW=Math.ceil(W/8);st.cellT=st.cellT||new Float32Array(CW*Math.ceil(E.H/8)).fill(-1e9);const ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*CW;st.cellT[ck(P.x,P.y)]=E.t;
   if(st.pat&&(D(st.pat[0],st.pat[1],P.x,P.y)<1.5||E.t-st.patT>40))st.pat=null;
@@ -2440,6 +2441,21 @@ function rainbowStep(busy){const P=E.P,hpF=P.hp/P.max,hurt=hpF<.999||P.armor<P.a
   const fuelRun=st.retreat&&P.fuel<(busy?6:30);if(!(r&&!fuelRun&&rd<(hurt?(busy?22:45):(busy?14:35))&&r.life>rd/7&&reach(r.x,r.y)))return null;if(st.rbw!==r){st.rbw=r;log(`chasing a rainbow bug (${rd.toFixed(0)} away, hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.mode='rainbow';burnNear(threats());
   // it flees once you're close: run at where it's heading, straight at it when there's a clear line
   const lx=r.x+Math.cos(r.fa)*Math.min(1.5,rd*.3),ly=r.y+Math.sin(r.fa)*Math.min(1.5,rd*.3);if(rd<4&&walkable(lx,ly,P.x,P.y))return steer(lx-P.x,ly-P.y);return goTo(lx,ly,.3)}
+// orbs and fuel, the same rule on every map that runs on fuel (the crypt, the forest): phase 0 before the fight (a close orb, a can when the
+// tank is low or can take most of one), phase 1 once nothing is at it (orbs and top-ups further off). Only things it has seen.
+function pickStep(T,phase){const P=E.P;
+  /* upgrade orbs it has seen (a spree bonus mid-fight, a chest's, a flooded hall's): a close one is taken even mid-fight, burning what is near on the way */
+  const md=E.drops.filter(d=>d.kind==='mod'&&!d.hid&&d.life>0&&(d.rise||0)>=1&&kd(d)&&reach(d.x,d.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0],mdD=md?pd(md.x,md.y):1e9;
+  const takeMod=()=>{if(st.mode!=='pick-mod')log(`taking the ${md.mod} orb (${mdD.toFixed(0)} off)`);st.mode='pick-mod';burnNear(T);return goTo(md.x,md.y,.2)};
+  /* fuel (the tank lasts about 20 s of fire): cans it has seen are remembered and fetched when the tank can take most of one (none wasted
+     topping up a near-full tank); low, one is fetched even mid-fight */
+  const fc=E.ev('fuelOn()')?E.drops.filter(d=>d.kind==='fuel'&&d.life>0&&kd(d)&&reach(d.x,d.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0]:null,fcD=fc?pd(fc.x,fc.y):1e9,room=100-P.fuel,busy=T.some(q=>D(q.x,q.y,P.x,P.y)<5);
+  const takeFuel=why=>{if(st.mode!=='pick-fuel')log(`fuel ${P.fuel.toFixed(0)}: ${why} (${fcD.toFixed(0)} off)`);st.mode='pick-fuel';if(P.fuel>3)burnNear(T);return goTo(fc.x,fc.y,.2)};
+  if(!phase){if(md&&mdD<8&&P.hp>P.max*.25)return takeMod();
+    if(fc&&P.fuel<30&&fcD<(busy?10:60))return takeFuel('going for a can');
+    if(fc&&room>=fc.v*.8&&fcD<(busy?4:20))return takeFuel('topping up');return null}
+  if(md&&mdD<40)return takeMod();
+  if(fc&&room>=fc.v*.8&&fcD<45)return takeFuel('topping up between fights');return null}
 const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(!P.gheld&&st.wasHeld){st.wasHeld=0;log(`tore free (hp ${P.hp.toFixed(1)})`)}if(P.gheld){if(!st.wasHeld){st.wasHeld=1;log(`grabbed by a ghoul (hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}if(bombRule(threats()))return[0,0];st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}/* held by a ghoul: shake free */
   if(P.tongued){if(!st.wasTg){st.wasTg=1;log(`tongued by the head (hp ${P.hp.toFixed(1)}): shaking free`)}st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}if(st.wasTg&&!P.tongued){st.wasTg=0;log(`off the tongue (hp ${P.hp.toFixed(1)})`)}
@@ -2460,19 +2476,10 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
   // ---- the crypt: the shared fight, then its own goals (the stone chests, the orbs they and the flooded halls leave), then wade every passage
   if(E.ev('CRM')){
-    /* upgrade orbs it has seen (a spree bonus mid-fight, a chest's, a flooded hall's): a close one is taken even mid-fight, burning what is near on the way */
-    const md=E.drops.filter(d=>d.kind==='mod'&&!d.hid&&d.life>0&&(d.rise||0)>=1&&kd(d)&&reach(d.x,d.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0],mdD=md?pd(md.x,md.y):1e9;
-    const takeMod=()=>{if(st.mode!=='crypt-mod')log(`taking the ${md.mod} orb (${mdD.toFixed(0)} off)`);st.mode='crypt-mod';burnNear(T);return want(goTo(md.x,md.y,.2))};
-    if(md&&mdD<8&&P.hp>P.max*.25)return takeMod();
-    /* fuel (the crypt's tank lasts about 20 s of fire): cans it has seen are remembered and fetched when the tank can take most of one (none wasted
-       topping up a near-full tank); low, one is fetched even mid-fight; nearly dry, the head waits until it has fuel */
-    const fc=E.drops.filter(d=>d.kind==='fuel'&&d.life>0&&kd(d)&&reach(d.x,d.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0],fcD=fc?pd(fc.x,fc.y):1e9,room=100-P.fuel,busy=T.some(q=>D(q.x,q.y,P.x,P.y)<5);
-    const takeFuel=why=>{if(st.mode!=='crypt-fuel')log(`fuel ${P.fuel.toFixed(0)}: ${why} (${fcD.toFixed(0)} off)`);st.mode='crypt-fuel';if(P.fuel>3)burnNear(T);return want(goTo(fc.x,fc.y,.2))};
-    if(fc&&P.fuel<30&&fcD<(busy?10:60))return takeFuel('going for a can');
-    if(fc&&room>=fc.v*.8&&fcD<(busy?4:20))return takeFuel('topping up');    {const v=rainbowStep(T.some(q=>D(q.x,q.y,P.x,P.y)<9));if(v)return want(v)}
+    {const v=pickStep(T,0);if(v)return want(v)}
+    {const v=rainbowStep(T.some(q=>D(q.x,q.y,P.x,P.y)<9));if(v)return want(v)}
     pickWeapon(T,true);{const v=engage(T,9);if(v)return want(v)}
-    if(md&&mdD<40)return takeMod();
-    if(fc&&room>=fc.v*.8&&fcD<45)return takeFuel('topping up between fights');
+    {const v=pickStep(T,1);if(v)return want(v)}
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)).sort((a,b)=>pd(a.x+1,a.y+.5)-pd(b.x+1,b.y+.5))[0];/* the chests it has seen */
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
         if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */
@@ -2881,20 +2888,22 @@ function boostHud(x,y,side){if(!KS.mods.size)return;ctx.save();ctx.font='700 10p
     ctx.fillStyle=c;ctx.fillText(nm.toLowerCase()+(n>1?' '+n:''),bx,by);ctx.fillStyle='rgba(20,14,12,.85)';ctx.fillRect(bx,by+3,w,3);ctx.fillStyle=low?'#fff':c;ctx.fillRect(bx,by+3,Math.round(w*f),3);i++}
   ctx.restore()}
 // fuel (design bible, Combat pickups, Dec 11): the flamethrower burns fuel while it fires; the sword uses none. Refills drop in fights
-// (a dead ghoul may leave a can) and canisters lie at random spots round the map. Only the crypt runs on fuel so far: everywhere else
-// the tank stays full (fuelOn).
+// (a dead ghoul, beetle or big bug may leave a can) and canisters lie at random spots round the map. The crypt and the forest run on fuel;
+// everywhere else the tank stays full (fuelOn).
 //   burn   tank used per second of fire (100 = full)      drop  chance a kill leaves a can, rising as the tank runs low (low)
 //   dropV  fuel in a dropped can                          cans  canisters on the map per 1000 floor tiles, each canV, gap tiles apart
 const FUEL={burn:5,drop:.14,low:.2,dropV:20,cans:2.5,canV:35,gap:16,start:12};
-function fuelOn(){return CRM&&!STUDIO}
+function fuelOn(){return(CRM||FOM&&!CGM)&&!STUDIO}
 function fuelBurn(dt){if(!fuelOn()){P.fuel=100;return}P.fuel=Math.max(0,P.fuel-dt*FUEL.burn);if(window.FUELST)FUELST.fire+=dt}
 // a kill in a fight: the drier the tank, the likelier a can (drop at full, drop+low when empty)
 function fuelKillDrop(x,y){if(!fuelOn())return;const ch=FUEL.drop+FUEL.low*(1-P.fuel/100);if(Math.random()>=ch)return;
   drops.push({x:x+rnd(-.3,.3),y:y+rnd(-.2,.2),kind:'fuel',v:FUEL.dropV,life:1e9});if(window.FUELST)FUELST.dropped++}
-// canisters on open floor, spread over the maze, none by the start
-function fuelCans(){if(!fuelOn())return;let fl=0;for(let k=0;k<N;k++)if(!solid[k]&&CRY.d[k])fl++;const n=Math.round(fl/1000*FUEL.cans),got=[];
+// canisters on open floor, spread over the map, none by the start: the crypt's wading floor, or (the forest) dry ground walkable from the start
+function fuelFloor(){const f=new Uint8Array(N);if(CRM){for(let k=0;k<N;k++)if(!solid[k]&&CRY.d[k])f[k]=1;return f}
+  const q=[Math.floor(SX)+Math.floor(SY)*W];f[q[0]]=1;while(q.length){const k=q.pop(),x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b,nk=nx+ny*W;if(nx<1||ny<1||nx>=W-1||ny>=H-1||f[nk]||isSolid(nx,ny)||wetTile(nx,ny))continue;f[nk]=1;q.push(nk)}}return f}
+function fuelCans(){if(!fuelOn())return;const fm=fuelFloor();let fl=0;for(let k=0;k<N;k++)if(fm[k])fl++;const n=Math.round(fl/1000*FUEL.cans),got=[];
   for(let q=0,tr=0;q<n&&tr<n*200;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;
-    if(solid[k]||!CRY.d[k]||furn[k]||isSolid(x+1,y)||isSolid(x-1,y)||isSolid(x,y+1)||isSolid(x,y-1)||Math.hypot(x-SX,y-SY)<FUEL.start||got.some(g=>Math.hypot(g[0]-x,g[1]-y)<FUEL.gap))continue;
+    if(!fm[k]||furn[k]||isSolid(x+1,y)||isSolid(x-1,y)||isSolid(x,y+1)||isSolid(x,y-1)||Math.hypot(x-SX,y-SY)<FUEL.start||got.some(g=>Math.hypot(g[0]-x,g[1]-y)<FUEL.gap))continue;
     got.push([x,y]);drops.push({x:x+.5,y:y+.5,kind:'fuel',v:FUEL.canV,life:1e9,can:1});q++}}
 function killMite(m){if(m.dead)return;m.dead=true;cartOnKill(m);stkKill(m);if(m.kind!=='moth')splatter(m.x,m.y,m.r>.25?1:m.kind==='flea'?.3:.6,null);sfx('splat');sfx('squeal');kills++;award(m.kind==='slick'&&m.r>.25?'big':m.kind);bestNote(m.wasp?'wasp':m.kind==='slick'&&m.r>.25?'big':m.kind);if(!CARTM&&kills>=P.nextFlame&&wpLv()<8){P.prevFlame=P.nextFlame;P.nextFlame+=FLAME_PER+wpLv()*100;upHeld()}
   const col={moth:'#6ab8ff'}[m.kind]||'#5a6e98';burst(m.x,m.y,5,col,3);
@@ -2917,11 +2926,11 @@ function spawnBoss(n,type){if(type==='spider'&&!STUDIO)return;const x=n.fx,y=n.f
   else return}
 function bossCount(n){return beetles.filter(b=>b.nest===n).length+cents.filter(c=>c.nest===n).length+foes.filter(f=>f.nest===n).length}
 function bossAlive(n){return beetles.some(b=>b.nest===n)||cents.some(c=>c.nest===n)||foes.some(f=>f.nest===n)}
-function hurtBeetle(b,d){b.hp-=d;b.flash=.1;if(b.hp<=0&&!b.dead){b.dead=true;splatter(b.x,b.y,2.4,null);bigKills++;if(b.queen&&b.nest&&b.nest.state!=='dead')setTimeout(()=>{if(state==='play')killNest(b.nest)},600);if(b.mini)for(let q=0,tr=0;q<BEETLE_HP_DROP&&tr<80;tr++){const a=q*2.1+rnd(-.4,.4)+tr*.7,r=rnd(.9,1.6)+Math.min(4,tr*.15),x=b.x+Math.cos(a)*r,y=b.y+Math.sin(a)*r;if(isSolid(Math.floor(x),Math.floor(y))||byNest(x,y))continue;drops.push({x,y,kind:'mod',mod:'hp',grp:'bt'+q+'_'+t,bonus:1,life:1e9,ph:Math.random()*6.283,rise:0});q++}/* the rhino beetle leaves a few small health orbs (+1 each), not a rainbow bug (Dec 5) */bestNote('beetle');txt(b.x,b.y-1,'+'+award('beetle'),'#ffcf5a',18);burst(b.x,b.y,50,'#7fa2ff',8);burst(b.x,b.y,25,'#ffcf5a',5);txt(b.x,b.y,'BEETLE DOWN','#ffcf5a',24);shake=.6;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)paint(slick,b.x+dx,b.y+dy,.7);if(CARTM)bigDrop(b.x,b.y)/* rhino beetles drop no armour upgrade (owner) */}}
+function hurtBeetle(b,d){b.hp-=d;b.flash=.1;if(b.hp<=0&&!b.dead){b.dead=true;splatter(b.x,b.y,2.4,null);bigKills++;fuelKillDrop(b.x,b.y);if(b.queen&&b.nest&&b.nest.state!=='dead')setTimeout(()=>{if(state==='play')killNest(b.nest)},600);if(b.mini)for(let q=0,tr=0;q<BEETLE_HP_DROP&&tr<80;tr++){const a=q*2.1+rnd(-.4,.4)+tr*.7,r=rnd(.9,1.6)+Math.min(4,tr*.15),x=b.x+Math.cos(a)*r,y=b.y+Math.sin(a)*r;if(isSolid(Math.floor(x),Math.floor(y))||byNest(x,y))continue;drops.push({x,y,kind:'mod',mod:'hp',grp:'bt'+q+'_'+t,bonus:1,life:1e9,ph:Math.random()*6.283,rise:0});q++}/* the rhino beetle leaves a few small health orbs (+1 each), not a rainbow bug (Dec 5) */bestNote('beetle');txt(b.x,b.y-1,'+'+award('beetle'),'#ffcf5a',18);burst(b.x,b.y,50,'#7fa2ff',8);burst(b.x,b.y,25,'#ffcf5a',5);txt(b.x,b.y,'BEETLE DOWN','#ffcf5a',24);shake=.6;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)paint(slick,b.x+dx,b.y+dy,.7);if(CARTM)bigDrop(b.x,b.y)/* rhino beetles drop no armour upgrade (owner) */}}
 function hurtCent(c,d,sg){if(BC(c)){if(c.throes||c.downed)return;d*=BOSS_DMG;
     // each cracked spot holds a third of its life; burn it out and that spot goes dead (grey, smoking) until you crack a fresh one
     if(sg!=='kill'){if(!sg||!sg.flesh)return;const open=BF.chand.every(q=>q.state==='down');if(sg.burnt&&!open){c.flash=.05;return}if(sg.fhp==null)sg.fhp=BOSS_HP/3;if(!open){d=Math.min(d,sg.fhp);sg.fhp-=d;if(sg.fhp<=.01&&!sg.burnt){sg.burnt=true;sfx('sizzle');burst(sg.x,sg.y,24,'#3a383c',5);if(c.segs.filter(q=>q.burnt).length>=3){c.hp=Math.max(1,c.hp-d);bfDown(c);return}bfAgony(c)}}}if(c.hp-d<=0&&!c.throesDone){c.hp=1;bfDown(c);return}}c.hp-=d;c.flash=.1;if(c.hp<=0&&!c.dead){c.dead=true;bigKills++;if(c.queen&&c.nest&&c.nest.state!=='dead')setTimeout(()=>{if(state==='play')killNest(c.nest)},600);bestNote('centipede');txt(c.segs[0].x,c.segs[0].y-1.6,'+'+award('centipede',(c.segs.length-CENT_START)*80),'#ffcf5a',18);for(const s of c.segs)burst(s.x,s.y,10,'#c2563a',6);txt(c.segs[0].x,c.segs[0].y,'CENTIPEDE DOWN','#ffcf5a',24);shake=.6;for(const s of c.segs)paint(slick,s.x,s.y,.35);if(CARTM){if(BC(c))keyDrop(c.segs[0].x,c.segs[0].y);else bigDrop(c.segs[0].x,c.segs[0].y)}else crates.push({x:c.segs[0].x,y:c.segs[0].y,kind:'whip',age:0});const tl=c.segs[c.segs.length-1];0}}
-function hurtFoe(f,d){f.hp-=d;f.flash=.1;if(f.hp<=0&&!f.dead){f.dead=true;bigKills++;bigDrop(f.x,f.y);splatter(f.x,f.y,2,null);bestNote(f.kind);txt(f.x,f.y-1,'+'+award(f.kind),'#ffcf5a',18);burst(f.x,f.y,30,f.kind==='spider'?'#a08ac0':'#ff9a3a',6);txt(f.x,f.y,f.kind==='spider'?'SPIDER DOWN':'BOMBARDIER DOWN','#ffcf5a',20);shake=.4;
+function hurtFoe(f,d){f.hp-=d;f.flash=.1;if(f.hp<=0&&!f.dead){f.dead=true;bigKills++;fuelKillDrop(f.x,f.y);bigDrop(f.x,f.y);splatter(f.x,f.y,2,null);bestNote(f.kind);txt(f.x,f.y-1,'+'+award(f.kind),'#ffcf5a',18);burst(f.x,f.y,30,f.kind==='spider'?'#a08ac0':'#ff9a3a',6);txt(f.x,f.y,f.kind==='spider'?'SPIDER DOWN':'BOMBARDIER DOWN','#ffcf5a',20);shake=.4;
   if(f.kind==='spider'){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)paint(sticky,f.x+dx,f.y+dy,.5);0}
   else{puff(f.x,f.y,true);0}}}
 let chipT=0,introT=0,hideAcc=0,burnHeld=false,mouse=null;function chip(m,dt){if(P.shield>0||state!=='play'||introT>0)return;const a=(m.r>.25?.6:m.kind==='milli'?.27:m.kind==='slick'?.33:.48)*dt;if(P.armor>0){P.armor=Math.max(0,P.armor-a*1.3)}else{P.hp-=a;redA=Math.max(redA,.12)}chipT-=dt;if(chipT<=0){chipT=.28;sfx('hurt');burst(P.x,P.y,2,'#ff5a4a',2)}if(P.hp<=0)gameOver()}
@@ -5731,9 +5740,9 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
    hx=seg(hx,Math.ceil(P.max),P.hp,BAR_RED,'#3a2a26')+6;hx=seg(hx,Math.ceil(P.amax),P.armor,'#b9c2cc','#262a32')+4}
   if(CANDLE()){const fx=hx+10,low=P.candle<15&&Math.floor(t*4)%2;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5aa8':'#ffd27a';ctx.fillRect(fx,hy-8,52*P.candle/100,5);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffd9a0';ctx.fillText('CANDLE',fx+56,hy-3);if(SHLD()){const c=P.shield>0?P.shield/(P.shMax||2.6):(P.shCh??100)/100;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-2,52,3);ctx.fillStyle=P.shield>0?'#e8dcff':c>=1?'#b9a8ff':'#6a5a9a';ctx.fillRect(fx,hy-2,52*c,3);ctx.fillStyle='#c9b8ff';ctx.font='700 8px Inter,sans-serif';ctx.fillText('SHIELD',fx+56,hy+5)}ctx.font='700 14px Inter,sans-serif'}
   else if(!BOSSM){let fx=hx+10;const low=P.fuel<20&&Math.floor(t*4)%2;if(fuelOn()&&!NSD){/* the tank (src/combat/fuel.js): a bar like the candle's, flashing when low */ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5a4a':'#ff9a3a';ctx.fillRect(fx,hy-8,52*P.fuel/100,5);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffc890';ctx.fillText('FUEL',fx+56,hy-3);fx+=90}{const sd=VIEW.on&&VIEW.side;/* a side panel: the boosts stacked over the kills */boostHud(sd?10:fx,sd?VH-62:hy,sd)}ctx.font='700 14px Inter,sans-serif'}
-  if(!BOSSM&&!APM){ctx.fillStyle='#ffcf5a';{const nn=nests.filter(q=>!q.bossOnly&&!q.isQueen),dn=nn.filter(q=>q.state==='dead').length;ctx.fillText(`Nest ${Math.min(nn.length,dn+1)}/${nn.length}`,10,hy+22)}}spreeHud(hy,NSD?VH-12:null);if(window.BOT&&window.BOTSTAT){const bs=window.BOTSTAT();ctx.font='700 11px Inter,sans-serif';ctx.fillStyle='#9fd0ff';ctx.fillText('BOT · seed '+mapSeed+' · '+bs.mode,10,NSD?VH-28:hy+54);ctx.font='700 14px Inter,sans-serif'}
+  if(!BOSSM&&!APM){ctx.fillStyle='#ffcf5a';{const nn=nests.filter(q=>!q.bossOnly&&!q.isQueen),dn=nn.filter(q=>q.state==='dead').length;if(nn.length)/* no nests on the map (the crypt, the forest): no count */ctx.fillText(`Nest ${Math.min(nn.length,dn+1)}/${nn.length}`,10,hy+22)}}spreeHud(hy,NSD?VH-12:null);if(window.BOT&&window.BOTSTAT){const bs=window.BOTSTAT();ctx.font='700 11px Inter,sans-serif';ctx.fillStyle='#9fd0ff';ctx.fillText('BOT · seed '+mapSeed+' · '+bs.mode,10,NSD?VH-28:hy+54);ctx.font='700 14px Inter,sans-serif'}
   if(false){const q=nests.find(n=>n.isQueen&&n.state!=='dead');if(q){const qx=X(q.fx),qy=Y(q.fy),dd=Math.hypot(q.fx-P.x,q.fy-P.y);if(qx<20||qx>VW-20||qy<20||qy>VH-20){const a=Math.atan2(qy-VH/2,qx-VW/2),ex=clamp(VW/2+Math.cos(a)*(VW/2-30),30,VW-30),ey=clamp(VH/2+Math.sin(a)*(VH/2-30),30,VH-30);ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.globalAlpha=.6+.3*Math.sin(t*4);ctx.fillStyle='#ff9ad0';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-9);ctx.lineTo(-4,0);ctx.lineTo(-8,9);ctx.fill();ctx.restore();ctx.fillStyle='#ff9ad0';ctx.font='700 11px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(`BIG ONE ${Math.round(dd)}m`,ex,ey+(ey>VH/2?-16:24));ctx.textAlign='left';ctx.font='700 14px Inter,sans-serif'}}}{const sv=folk.filter(f=>f.state==='saved').length,fl=folk.filter(f=>f.state==='follow').length;if(sv||fl){ctx.fillStyle='#9fe6e0';ctx.font='700 12px Inter,sans-serif';ctx.fillText(`rescued ${sv}${fl?' · with you '+fl:''}`,10,NSD?VH-44:hy+38);ctx.font='700 14px Inter,sans-serif'}}
-  if(CARTM)cartHud(100,hy+22);else{const sw=SWD(),lv=wpLv(),fc=sw?'216,221,228':FL_COL[P.flame-1];ctx.fillStyle=`rgb(${fc})`;ctx.font='700 13px Inter,sans-serif';const rx=BOSSM?10:100,ry=hy+22;ctx.fillText((sw?'SWORD ':CANDLE()?'BLADE ':'FLAME ')+lv,rx,ry);/* no progress bar and no score: the weapon's level alone */
+  if(CARTM)cartHud(100,hy+22);else{const sw=SWD(),lv=wpLv(),fc=sw?'216,221,228':FL_COL[P.flame-1];ctx.fillStyle=`rgb(${fc})`;ctx.font='700 13px Inter,sans-serif';const rx=BOSSM||APM||!nests.some(q=>!q.bossOnly&&!q.isQueen)?10:100/* beside the nest count, or in its place */,ry=hy+22;ctx.fillText((sw?'SWORD ':CANDLE()?'BLADE ':'FLAME ')+lv,rx,ry);/* no progress bar and no score: the weapon's level alone */
    if(P.whip){ctx.fillStyle='#f1eadf';ctx.font='500 13px Inter,sans-serif';ctx.fillText('whip '+P.whip,rx+68,ry)}}
   {const ry1=NSD?VH-28:hy+4,ry2=NSD?VH-10:hy+22;/* a side panel: these sit in the bottom-right corner */ctx.textAlign='right';ctx.font='700 12px Inter,sans-serif';ctx.fillStyle=muted?'#8a7d70':'#9fe6e0';ctx.fillText(muted?'sound off':'sound on',VW-10,ry1);ctx.fillStyle=RETRO.m?'#ffc070':'#8a7d70';ctx.fillText('look: '+(RETRO.nes?(RETRO.m?'nes+crt':'nes'):(RETRO.m?'crt':'normal')),VW-76,ry1);/* experiment: tap to toggle CRT look */ctx.fillStyle='#c9b8a0';ctx.fillText('menu',VW-10,ry2);ctx.fillStyle=SPD>1?'#ffc070':'#8a7d70';ctx.fillText('speed ×'+SPD,VW-58,ry2);}ctx.textAlign='left';
   if(mm&&mmv&&seenMap){seenT-=1/60;if(seenT<=0){seenT=.15;const v2=mmv.getContext('2d');for(let j=Math.max(0,j0);j<=Math.min(H-1,j1+6);j++)for(let i=Math.max(0,i0);i<=Math.min(W-1,i1);i++){const k=i+j*W;if(seenMap[k])continue;seenMap[k]=1;if(solid[k]){v2.clearRect(i*2,j*2,2,2);v2.drawImage(mm,i*2,j*2,2,2,i*2,j*2,2,2)}else{v2.fillStyle=TERR&&terrLive(i,j)?'#36182a':'#161a3a';v2.fillRect(i*2,j*2,2,2)}}}}

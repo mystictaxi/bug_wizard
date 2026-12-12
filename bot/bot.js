@@ -349,12 +349,13 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
     for(const q of G.logs||[])add('log',q.x+q.w/2,q.y+.5,q.w/2);for(const q of G.pools||[])add('pond',q.x,q.y,q.r+1.4);
     const R=G.rect||[0,0,W,E.H];st.fw={o,cell:new Float32Array(Math.ceil(W/8)*Math.ceil(E.H/8)),cw:Math.ceil(W/8),cur:null,dwell:0,goT:E.t,R};log(`forest wander: looking round`)}
   const F=st.fw,ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*F.cw;F.cell[ck(P.x,P.y)]+=dt;
+  // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with), then orbs and fuel it has seen
+  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
+  {const v=pickStep(T,1);if(v){F.cur=null;F.dwell=0;return go(v)}}
   // pick the next thing: in a little-visited cell, not just looked at, not across the whole map
   /* only things it has seen; the stand spot a step off it, mostly in front (south), never in the toxic water. Nothing seen to go to: look round for more */
   if(!F.cur){let best=null,bs=1e9;for(const ob of F.o){if(E.t-ob.seen<240||!sawT(ob.cx,ob.cy))continue;const d=D(ob.cx,ob.cy,P.x,P.y);if(d<3+ob.r)continue;const sc=F.cell[ck(ob.cx,ob.cy)]*2.2+Math.abs(d-14)*.8+Math.random()*10;if(sc<bs&&(ob.at=lookSpot(ob,ob.r+.9,1))){bs=sc;best=ob}}
-    if(!best){const v=exploreStep('looking round the wood');if(v){const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const f=engage(T,5.5);if(f)return go(f)}return go(v)}for(const ob of F.o)ob.seen=-1e9;return go([0,0])}F.cur=best;F.goT=E.t;log(`wandering to a ${best.k} at (${best.cx.toFixed(0)},${best.cy.toFixed(0)})`)}
-  // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with)
-  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);const fight=(()=>{const v=engage(T,5.5);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
+    if(!best){const v=exploreStep('looking round the wood');if(v)return go(v);for(const ob of F.o)ob.seen=-1e9;return go([0,0])}F.cur=best;F.goT=E.t;log(`wandering to a ${best.k} at (${best.cx.toFixed(0)},${best.cy.toFixed(0)})`)}
   const ob=F.cur;
   if(F.dwell>0){st.mode=`look · ${ob.k}`;{P.aim=Math.atan2(ob.cy-P.y,ob.cx-P.x);window.BOTAIM=P.aim}F.dwell-=dt;if(F.dwell<=0){ob.seen=E.t;F.cur=null}return go([0,0])}
   st.mode=`wander · ${ob.k}`;
@@ -391,7 +392,7 @@ function frontier(){const P=E.P,W=E.W,H=E.H,S=st.seen;
   if(st.fr&&E.t-st.frT<4&&edge(fk)&&D(st.fr[0],st.fr[1],P.x,P.y)>1.2)return st.fr;
   const f=bfs(Math.floor(P.x),Math.floor(P.y),4000);let best=null,bd=1e9;for(let k=0;k<f.length;k++){if(f[k]>=bd||!edge(k))continue;const x=k%W,y=(k/W)|0;if(st.bad&&st.bad[x+','+y]>E.t-15)continue;bd=f[k];best=[x+.5,y+.5]}
   st.fr=best;st.frT=E.t;return best}
-function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.mode!=='explore'||st.exWhy!==why){st.exWhy=why;log(`exploring: ${why}`)}st.mode='explore';return goTo(fr[0],fr[1],.6)}
+function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.exWhy!==why||st.mode!=='explore'&&E.t-(st.exLogT??-99)>20){st.exWhy=why;st.exLogT=E.t;log(`exploring: ${why}`)}st.mode='explore';return goTo(fr[0],fr[1],.6)}
 // all of it seen: walk the known map again, to the part visited longest ago (8-tile cells), looking for anything new
 function patrolStep(why){const P=E.P,W=E.W,CW=Math.ceil(W/8);st.cellT=st.cellT||new Float32Array(CW*Math.ceil(E.H/8)).fill(-1e9);const ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*CW;st.cellT[ck(P.x,P.y)]=E.t;
   if(st.pat&&(D(st.pat[0],st.pat[1],P.x,P.y)<1.5||E.t-st.patT>40))st.pat=null;
@@ -403,6 +404,21 @@ function rainbowStep(busy){const P=E.P,hpF=P.hp/P.max,hurt=hpF<.999||P.armor<P.a
   const fuelRun=st.retreat&&P.fuel<(busy?6:30);if(!(r&&!fuelRun&&rd<(hurt?(busy?22:45):(busy?14:35))&&r.life>rd/7&&reach(r.x,r.y)))return null;if(st.rbw!==r){st.rbw=r;log(`chasing a rainbow bug (${rd.toFixed(0)} away, hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}st.mode='rainbow';burnNear(threats());
   // it flees once you're close: run at where it's heading, straight at it when there's a clear line
   const lx=r.x+Math.cos(r.fa)*Math.min(1.5,rd*.3),ly=r.y+Math.sin(r.fa)*Math.min(1.5,rd*.3);if(rd<4&&walkable(lx,ly,P.x,P.y))return steer(lx-P.x,ly-P.y);return goTo(lx,ly,.3)}
+// orbs and fuel, the same rule on every map that runs on fuel (the crypt, the forest): phase 0 before the fight (a close orb, a can when the
+// tank is low or can take most of one), phase 1 once nothing is at it (orbs and top-ups further off). Only things it has seen.
+function pickStep(T,phase){const P=E.P;
+  /* upgrade orbs it has seen (a spree bonus mid-fight, a chest's, a flooded hall's): a close one is taken even mid-fight, burning what is near on the way */
+  const md=E.drops.filter(d=>d.kind==='mod'&&!d.hid&&d.life>0&&(d.rise||0)>=1&&kd(d)&&reach(d.x,d.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0],mdD=md?pd(md.x,md.y):1e9;
+  const takeMod=()=>{if(st.mode!=='pick-mod')log(`taking the ${md.mod} orb (${mdD.toFixed(0)} off)`);st.mode='pick-mod';burnNear(T);return goTo(md.x,md.y,.2)};
+  /* fuel (the tank lasts about 20 s of fire): cans it has seen are remembered and fetched when the tank can take most of one (none wasted
+     topping up a near-full tank); low, one is fetched even mid-fight */
+  const fc=E.ev('fuelOn()')?E.drops.filter(d=>d.kind==='fuel'&&d.life>0&&kd(d)&&reach(d.x,d.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0]:null,fcD=fc?pd(fc.x,fc.y):1e9,room=100-P.fuel,busy=T.some(q=>D(q.x,q.y,P.x,P.y)<5);
+  const takeFuel=why=>{if(st.mode!=='pick-fuel')log(`fuel ${P.fuel.toFixed(0)}: ${why} (${fcD.toFixed(0)} off)`);st.mode='pick-fuel';if(P.fuel>3)burnNear(T);return goTo(fc.x,fc.y,.2)};
+  if(!phase){if(md&&mdD<8&&P.hp>P.max*.25)return takeMod();
+    if(fc&&P.fuel<30&&fcD<(busy?10:60))return takeFuel('going for a can');
+    if(fc&&room>=fc.v*.8&&fcD<(busy?4:20))return takeFuel('topping up');return null}
+  if(md&&mdD<40)return takeMod();
+  if(fc&&room>=fc.v*.8&&fcD<45)return takeFuel('topping up between fights');return null}
 const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(!P.gheld&&st.wasHeld){st.wasHeld=0;log(`tore free (hp ${P.hp.toFixed(1)})`)}if(P.gheld){if(!st.wasHeld){st.wasHeld=1;log(`grabbed by a ghoul (hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}if(bombRule(threats()))return[0,0];st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}/* held by a ghoul: shake free */
   if(P.tongued){if(!st.wasTg){st.wasTg=1;log(`tongued by the head (hp ${P.hp.toFixed(1)}): shaking free`)}st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}if(st.wasTg&&!P.tongued){st.wasTg=0;log(`off the tongue (hp ${P.hp.toFixed(1)})`)}
@@ -423,19 +439,10 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
   // ---- the crypt: the shared fight, then its own goals (the stone chests, the orbs they and the flooded halls leave), then wade every passage
   if(E.ev('CRM')){
-    /* upgrade orbs it has seen (a spree bonus mid-fight, a chest's, a flooded hall's): a close one is taken even mid-fight, burning what is near on the way */
-    const md=E.drops.filter(d=>d.kind==='mod'&&!d.hid&&d.life>0&&(d.rise||0)>=1&&kd(d)&&reach(d.x,d.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0],mdD=md?pd(md.x,md.y):1e9;
-    const takeMod=()=>{if(st.mode!=='crypt-mod')log(`taking the ${md.mod} orb (${mdD.toFixed(0)} off)`);st.mode='crypt-mod';burnNear(T);return want(goTo(md.x,md.y,.2))};
-    if(md&&mdD<8&&P.hp>P.max*.25)return takeMod();
-    /* fuel (the crypt's tank lasts about 20 s of fire): cans it has seen are remembered and fetched when the tank can take most of one (none wasted
-       topping up a near-full tank); low, one is fetched even mid-fight; nearly dry, the head waits until it has fuel */
-    const fc=E.drops.filter(d=>d.kind==='fuel'&&d.life>0&&kd(d)&&reach(d.x,d.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0],fcD=fc?pd(fc.x,fc.y):1e9,room=100-P.fuel,busy=T.some(q=>D(q.x,q.y,P.x,P.y)<5);
-    const takeFuel=why=>{if(st.mode!=='crypt-fuel')log(`fuel ${P.fuel.toFixed(0)}: ${why} (${fcD.toFixed(0)} off)`);st.mode='crypt-fuel';if(P.fuel>3)burnNear(T);return want(goTo(fc.x,fc.y,.2))};
-    if(fc&&P.fuel<30&&fcD<(busy?10:60))return takeFuel('going for a can');
-    if(fc&&room>=fc.v*.8&&fcD<(busy?4:20))return takeFuel('topping up');    {const v=rainbowStep(T.some(q=>D(q.x,q.y,P.x,P.y)<9));if(v)return want(v)}
+    {const v=pickStep(T,0);if(v)return want(v)}
+    {const v=rainbowStep(T.some(q=>D(q.x,q.y,P.x,P.y)<9));if(v)return want(v)}
     pickWeapon(T,true);{const v=engage(T,9);if(v)return want(v)}
-    if(md&&mdD<40)return takeMod();
-    if(fc&&room>=fc.v*.8&&fcD<45)return takeFuel('topping up between fights');
+    {const v=pickStep(T,1);if(v)return want(v)}
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)).sort((a,b)=>pd(a.x+1,a.y+.5)-pd(b.x+1,b.y+.5))[0];/* the chests it has seen */
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
         if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */

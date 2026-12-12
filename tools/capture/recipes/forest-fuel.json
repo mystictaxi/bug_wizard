@@ -1,0 +1,15 @@
+{
+  "title": "Forest: fuel and the new HUD",
+  "note": "The forest now runs on fuel like the crypt: the tank bar under life and armour, cans on the ground, sword or flame in hand",
+  "map": "forest",
+  "look": "nes",
+  "view": "full",
+  "zoom": 0.6,
+  "each": "drops.length=0;drops.push({x:P.x+1.6,y:P.y+.6,kind:'fuel',v:35,life:1e9,can:1})",
+  "cols": [
+    {"label": "Full tank, flame", "js": "P.fuel=100;P.weapon='flame'"},
+    {"label": "Half, sword out", "js": "P.fuel=50;P.weapon='sword'"},
+    {"label": "Nearly dry (bar flashes)", "js": "P.fuel=12;P.weapon='flame'"}
+  ],
+  "settle": 8
+}
