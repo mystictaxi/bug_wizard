@@ -83,7 +83,7 @@ function skullGrid(v,lift,sw,gz=[0,0],bl=0){const{W:Wd,H:Hd,cx,G}=SKH,R=Math.rou
   SKH.str.forEach(h=>strand(h,false));
   if(mp[0]&&mp[1]){const lp=[mp[0][0]*.4+mp[1][0]*.6,mp[0][1]*.4+mp[1][1]*.6];(SKH.mo||(SKH.mo=new Map())).set(v+'|'+lift,lp);
     /* the back of its throat: from the front, the middle of the open mouth's black; turned, back from the lips toward the middle of the head */
-    (SKH.th||(SKH.th=new Map())).set(v+'|'+lift,thS[2]>4?[thS[0]/thS[2],thS[1]/thS[2]+3]:[lp[0]+(ox+FW/2-lp[0])*.5,lp[1]+1.5])}
+    (SKH.th||(SKH.th=new Map())).set(v+'|'+lift,v>=1?[lp[0]+(ox+FW/2-lp[0])*1.5,mp[1][1]-2]/* turned: deep in the back of the mouth, down on its floor */:thS[2]>4?[thS[0]/thS[2],thS[1]/thS[2]+3]:[lp[0],lp[1]+1.5])}
   return g.map(rw=>rw.join(''))}
 /* which of the 8 facings: 0 S, 1 SE, 2 E, 3 NE, 4 N, and -1..-3 the mirrored SW, W, NW */
 function skullDir(yaw){let k=Math.round(skWrap(yaw)/(Math.PI/4));if(k===-4)k=4;return k}
@@ -342,12 +342,13 @@ function skullStudio(e,dt,T){const S=STUDIO,a=S.anim||'idle';e.sw=Math.floor(T*2
   e.st='stalk';e.tl=0;if(!e.face)e.yaw=(e.yaw||0)+dt*2.2;else e.yaw=Math.atan2(P.x-e.x,P.y-e.y);e.dir=skullDir(e.yaw);
   const c=(T*1.1)%1;e.lift=c<.1?3:c<.2?7:c<.3?11:c<.45?14:c<.49?6:0}
 /* the tongue: a thick wet rope of raw flesh from its mouth to the tip, rippling as it goes; holding someone, it is wound twice round them */
+const SKT_ROT=['#8a8a3a','#5a6a2a']/* the rot blotches on its tongue */;
 function skullTongueDraw(e){if(!(e.tl>0)||(e.st!=='lash'&&e.st!=='reel'&&e.st!=='retract'&&e.st!=='slap'&&e.st!=='stun'&&e.st!=='dead'&&e.st!=='wind'&&e.st!=='swind'))return;const limp=e.st==='dead';if(NESA&&!skullTongueDraw.k&&!skullTongueBack(e)/* facing away the head is drawn back over it, so it can't sit in the keep mask (that shows on top of everything) */){skullTongueDraw.k=1;try{nesKeep(()=>skullTongueDraw(e))}finally{skullTongueDraw.k=0}return}const u=Math.max(1,Math.round(TS/16)),[mx,my,mz]=skullMouth(e),tx=mx+Math.cos(e.la)*e.tl,ty=my+Math.sin(e.la)*e.tl,
     held=e.st==='reel'&&(P.tongued===e||e.studioWrap),tz=held?.45+(P.z||0):e.st==='stun'||limp?.02:.35,S=v=>Math.round(v/u)*u,n=Math.max(4,Math.ceil(e.tl*TS/(u*2))),A0=skullMouthScr(e)||[X(mx),Y(my)-mz*TS],bx=X(tx),by=Y(ty)-tz*TS,px=-(by-A0[1]),py=bx-A0[0],pl=Math.hypot(px,py)||1;
   /* it starts back inside the mouth, darkening into the black of the throat, so it runs into the mouth rather than ending */
-  const T0=A0.th||A0,n0=Math.max(2,Math.ceil(Math.hypot(T0[0]-A0[0],T0[1]-A0[1])/(u*2)))/* it comes up out of the back of the throat, over the floor of the mouth to the lips */,pts=[];for(let i=-n0;i<=n;i++){const f=i/n,fc=Math.max(0,f),g=i<0?-i/n0:0,w=Math.sin(fc*Math.PI)*(held?1.5:limp?1:3)*u*Math.sin(f*9-(limp?0:t*14)),x=A0[0]+(T0[0]-A0[0])*g+(bx-A0[0])*fc+px/pl*w,y=A0[1]+(T0[1]-A0[1])*g+(by-A0[1])*fc-Math.sin(fc*Math.PI)*.25*TS+py/pl*w;pts.push([x,y,(7-fc*3)*u*(1-g*.6),i,i<0?-g*.2:f])}
+  const T0=A0.th||A0,n0=Math.max(2,Math.ceil(Math.hypot(T0[0]-A0[0],T0[1]-A0[1])/(u*2)))/* it comes up out of the back of the throat, over the floor of the mouth to the lips */,pts=[];for(let i=-n0;i<=n;i++){const f=i/n,fc=Math.max(0,f),g=i<0?-i/n0:0,w=Math.sin(fc*Math.PI)*(held?1.5:limp?1:3)*u*Math.sin(f*9-(limp?0:t*14)),x=A0[0]+(T0[0]-A0[0])*g+(bx-A0[0])*fc+px/pl*w,y=A0[1]+(T0[1]-A0[1])*g-Math.sin(g*Math.PI)*4*u/* arching up out of the throat and over the teeth */+(by-A0[1])*fc-Math.sin(fc*Math.PI)*.25*TS+py/pl*w;pts.push([x,y,(7-fc*3)*u*(1-g*.6),i,i<0?-g*.2:f])}
   /* lit like the head: by your torch (in sight) and the flames near it, darker a whole step at a time; past the light it is black, never glowing */
-  const TR=['#000000','#0a0608','#140a0e','#2a1018','#4a1e2a','#7a2c36','#a84a54','#c88a90','#f0c8c8'],TRi={};TR.forEach((c,i)=>TRi[c]=i);const sees=sightClr(P.x,P.y,e.x,e.y),wl=typeof worbLight==='function'?worbLight(e.x,e.y,e):null,wb=wl&&wl.base>-9?wl.base:-9;
+  const TR=['#000000','#0a0608','#140a0e','#2a1018','#4a1e2a','#7a2c36','#a84a54','#c88a90','#f0c8c8'],TRi={};TR.forEach((c,i)=>TRi[c]=i);for(const[c,i]of[[SKT_ROT[0],5],[SKT_ROT[1],4]])TRi[c]=i;const sees=sightClr(P.x,P.y,e.x,e.y),wl=typeof worbLight==='function'?worbLight(e.x,e.y,e):null,wb=wl&&wl.base>-9?wl.base:-9;
   const lvAt=f=>{if(UNLIT)return 0;const x=mx+(tx-mx)*Math.max(0,f),y=my+(ty-my)*Math.max(0,f),I=sees?Math.max(0,1-Math.hypot(LX-x,LY-y)/9.5)*.5:0;return Math.max(wb,I>.22?0:I>.09?-1:I>.025?-2:-9)},LV=[];for(let q=0;q<=8;q++)LV.push(lvAt(q/8));
   const lc=(c,f)=>{const b=LV[Math.max(0,Math.min(8,Math.round(Math.max(0,f)*8)))];if(b<=-9)return'#000000';const i=TRi[c];return i==null?c:TR[Math.max(0,i+b*2)]};
   /* drawn as one smooth body, pixel by pixel: the centreline is a spline through the points, sampled finely; every pixel takes the
@@ -357,14 +358,16 @@ function skullTongueDraw(e){if(!(e.tl>0)||(e.st!=='lash'&&e.st!=='reel'&&e.st!==
   for(let i=0;i<N-1;i++){const P0=pts[Math.max(0,i-1)],P1=pts[i],P2=pts[i+1],P3=pts[Math.min(N-1,i+2)],L=Math.hypot(P2[0]-P1[0],P2[1]-P1[1]),m=Math.max(1,Math.ceil(L/(u*.5)));
     for(let k=0;k<m;k++){const q=k/m;C.push([CR(P0[0],P1[0],P2[0],P3[0],q),CR(P0[1],P1[1],P2[1],P3[1],q),P1[4]+(P2[4]-P1[4])*q])}}
   {const Z=pts[N-1];C.push([Z[0],Z[1],Z[4]])}
-  const rad=f=>f<0?u*(4.5-(-f/.2)*1.8):u*Math.max(1.4,4.6-2.6*Math.pow(f,1.2)-(f>.93?(f-.93)/.07*1.6:0))/* fat at the lips, tapering, rounded off at the tip */;
+  const rad=f=>f<0?u*(9-(-f/.2)*3.5):u*Math.max(2.5,9-3.2*Math.pow(f,1.1)-(f>.9?Math.pow((f-.9)/.1,2)*3.3:0))/* fat at the lips, tapering, rounded off at the tip */;
   const G=new Map();for(let i=0;i<C.length;i++){const[cx,cy,f]=C[i],A=C[Math.max(0,i-1)],B=C[Math.min(C.length-1,i+1)];let tx2=B[0]-A[0],ty2=B[1]-A[1];const tl2=Math.hypot(tx2,ty2)||1;tx2/=tl2;ty2/=tl2;
     let nx=-ty2,ny=tx2;if(ny>0||(ny===0&&nx>0)){nx=-nx;ny=-ny}/* the normal that points up the screen: the lit side */const r=rad(f),R2=r+u,ix0=Math.floor((cx-R2)/u),ix1=Math.ceil((cx+R2)/u),iy0=Math.floor((cy-R2)/u),iy1=Math.ceil((cy+R2)/u);
     for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const qx=(ix+.5)*u-cx,qy=(iy+.5)*u-cy,d=Math.hypot(qx,qy);if(d>R2)continue;const k=ix+','+iy,o=G.get(k),dr=d/r;if(o&&o.dr<=dr)continue;G.set(k,{ix,iy,dr,o:(qx*nx+qy*ny)/r,f,i})}}
   for(const g of G.values()){let c;if(g.dr>1)c='#000000';else{const o=g.o,f=g.f;
       c=o>.62?'#a84a54':o>.18?'#7a2c36':o>-.12?(f>.08&&f<.9?'#2a1018':'#4a1e2a')/* the groove down its middle */:o>-.6?'#4a1e2a':'#2a1018';
+      if(f>.06&&g.dr<.92){/* speckled and foul: pale bumps, dark pits and sickly yellow-green blotches all over it, fixed to its skin */const a=Math.floor(g.i/3),b=Math.round(o*3),h=((a*73856093)^(b*19349663)^(a*b*83492791))>>>0,hv=(h%1000)/1000;
+        if(hv<.16)c=o>-.2?'#c88a90':'#a84a54';else if(hv<.27)c='#0a0608';else if(hv<.36&&o>-.6)c=SKT_ROT[(h>>10)&1]}
       if(o>.45&&o<.75&&f>.1&&((g.i+Math.floor(t*20))%23===0))c='#f0c8c8'/* a wet glint sliding along it */;
-      if(f<.1){const i2=TRi[c];c=TR[Math.max(1,i2-(f<0?3:1))]}/* back in the mouth: into the dark of the throat */c=lc(c,f)}
+      if(f<.12){const i2=TRi[c],dk=f<0?Math.round(2+(-f/.2)*4):1;c=TR[Math.max(0,i2-dk)]}/* back in the mouth: into the dark of the throat */c=lc(c,f)}
     ctx.fillStyle=c;ctx.fillRect(g.ix*u,g.iy*u,u,u)}
   /* strings of slime hanging from its underside */
   for(const[x,y,r,i,f]of pts)if(f>.15&&f<.9&&i%5===2){const L=Math.round((2+((i*37+Math.floor(t*3))%5))*u),hx=S(x+((i*13)%3-1)*u),hy=S(y+rad(f));ctx.fillStyle=lc('#4a1e2a',f);ctx.fillRect(hx,hy,u,L);ctx.fillStyle=lc('#7a2c36',f);ctx.fillRect(hx,hy+L,u,u)}
