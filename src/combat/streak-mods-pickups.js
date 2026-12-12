@@ -69,6 +69,16 @@ const MODICON={hp:['.......','.##.##.','#######','#######','.#####.','..###..','
 /* top-ups are the thing itself: a heart, a shield, a bomb (# body/rim, o darker face, l lit face, c cap, f fuse, s spark) */const TOPUP={hp:['.##...##.','####.####','#########','#########','.#######.','..#####..','...###...','....#....'],
 ar:['##.....##','#########','#llooooo#','#llooooo#','#llooooo#','#llooooo#','.#loooo#.','.#loooo#.','..#loo#..','...#o#...','....#....'],
 bomb:['.......s.','......f..','.....f...','...ccc...','..#####..','.#######.','#########','#########','.#######.','..#####..']},TOPHL={hp:[[1,1],[2,1],[1,2]],ar:[[0,0],[1,1]],bomb:[[2,5],[1,6]]},TOPCOL={hp:'#d84a4a',ar:'#9aa6b8',bomb:'#3e3a4e'};
+/* pickups take the light like the props (propTone): drawn off screen, toned there and laid down, so none glows in the dark (owner, Dec 11:
+   no object glows; only the torch and the flames show them) */
+const LITP={c:null,g:null};
+function litPick(wx,wy,fn){if(UNLIT)return fn();const T=propTone(wx,wy,0,false),M=ctx.getTransform(),W0=ctx.canvas.width,H0=ctx.canvas.height;
+  if(!LITP.c)LITP.g=(LITP.c=document.createElement('canvas')).getContext('2d');const c=LITP.c;if(c.width!==W0||c.height!==H0){c.width=W0;c.height=H0}
+  const R=TS*1.8,sx=X(wx),sy=Y(wy),x0=Math.max(0,Math.floor(M.a*(sx-R)+M.e)),y0=Math.max(0,Math.floor(M.d*(sy-R*1.4)+M.f)),x1=Math.min(W0,Math.ceil(M.a*(sx+R)+M.e)),y1=Math.min(H0,Math.ceil(M.d*(sy+R)+M.f));if(x1<=x0||y1<=y0)return;
+  const g=LITP.g,sv=ctx;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(x0,y0,x1-x0,y1-y0);g.imageSmoothingEnabled=false;
+  ctx=g;g.save();g.setTransform(M);try{fn()}finally{g.restore();ctx=sv}
+  g.save();g.globalCompositeOperation='source-atop';for(const st of T)if(st){g.fillStyle=st;g.fillRect(x0,y0,x1-x0,y1-y0)}g.restore();
+  sv.save();sv.setTransform(1,0,0,1,0,0);sv.imageSmoothingEnabled=false;sv.drawImage(c,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);sv.restore()}
 function drawTopUp(ox,oy,key,k,ph){if(NESA&&!drawTopUp.k&&!drawMod.k){drawTopUp.k=1;try{nesKeep(()=>drawTopUp(ox,oy,key,k,ph))}finally{drawTopUp.k=0}return}/* nes: top-ups keep their own colours, like the upgrades */const ps=TS/16,G=TOPUP[key],h=G.length,w=G[0].length,cx=Math.round(X(ox)),gy=Math.round(Y(oy)),hov=Math.round((8+Math.sin(t*2.2+ph))*k),cy=gy-hov*ps,x0=cx-w/2*ps,y0=cy-h/2*ps,col=TOPCOL[key];
   const at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&G[j][i]!=='.'&&G[j][i]!=='s',px=(i,j)=>ctx.fillRect(x0+i*ps,y0+j*ps,ps,ps),sh=(c,f)=>{const n=parseInt(c.slice(1),16),m=v=>Math.round(f<0?v*(1+f):v+(255-v)*f);return`rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`};
   ctx.fillStyle=`rgba(0,0,1,${.4*k})`;ctx.beginPath();ctx.arc(cx,gy,ps*3,0,6.283);ctx.fill();ctx.globalAlpha=k;
@@ -79,13 +89,7 @@ function drawTopUp(ox,oy,key,k,ph){if(NESA&&!drawTopUp.k&&!drawMod.k){drawTopUp.
     ctx.fillStyle=c==='f'?base:hi&&!lo?sh(base,.3):lo&&!hi?sh(base,-.35):base;px(i,j)}
   ctx.fillStyle='rgba(255,240,220,.55)';for(const[i,j]of TOPHL[key])px(i,j);
   if(Math.sin(t*3+ph)>.6){ctx.globalAlpha=k*.25;ctx.fillStyle='#fff';for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(at(i,j))px(i,j)}ctx.globalAlpha=1}
-/* upgrades and top-ups (owner, Dec 6): drawn after the walls, furniture, bugs and flames so nothing ever hides one, each over a soft pulsing glow in its own colour */
-const PICK_GLOW={hp:'255,90,90',ar:'170,205,255',bomb:'255,160,70'};
-function drawPicks(){const L=draw.picks;if(!L||!L.length)return;const ps=TS/16;
-  for(const d of L){const mod=d.kind==='mod',key=mod?d.mod:d.kind==='bombs'?'bomb':'ar',k=mod?Math.min(1,d.rise||0):1,ph=mod?d.ph:d.x*3+d.y;if(!mod&&d.life<3&&Math.floor(t*8)%2)continue;
-    const orb=mod&&MODS[key],gc=orb?(c=>{const n=parseInt(c.slice(1),16);return`${n>>16},${n>>8&255},${n&255}`})(ORB(key)[1]):PICK_GLOW[key]||'255,220,160',cx=X(d.x),cy=Y(d.y)-(8+Math.sin(t*2.2+ph))*k*ps,pu=.75+.25*Math.sin(t*3.1+ph),r=TS*(.95+.15*pu);
-    ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(${gc},${(.8*pu*k).toFixed(3)})`);g.addColorStop(.35,`rgba(${gc},${(.32*pu*k).toFixed(3)})`);g.addColorStop(1,`rgba(${gc},0)`);ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);ctx.restore();
-    if(mod)drawMod(d);else drawTopUp(d.x,d.y,key,1,ph)}L.length=0}
+
 function drawOrb(ox,oy,key,k,ph){const ps=TS/16,cx=Math.round(X(ox)),gy=Math.round(Y(oy)),hov=Math.round((8+Math.sin(t*2.2+ph))*k),cy=gy-hov*ps,R=6*ps,col=ORB(key)[1];
   const blob=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill()};
   ctx.fillStyle=`rgba(0,0,1,${.4*k})`;ctx.beginPath();ctx.arc(cx,gy,ps*3,0,6.283);ctx.fill();ctx.globalAlpha=k;

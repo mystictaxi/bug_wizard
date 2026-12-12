@@ -2832,6 +2832,16 @@ const MODICON={hp:['.......','.##.##.','#######','#######','.#####.','..###..','
 /* top-ups are the thing itself: a heart, a shield, a bomb (# body/rim, o darker face, l lit face, c cap, f fuse, s spark) */const TOPUP={hp:['.##...##.','####.####','#########','#########','.#######.','..#####..','...###...','....#....'],
 ar:['##.....##','#########','#llooooo#','#llooooo#','#llooooo#','#llooooo#','.#loooo#.','.#loooo#.','..#loo#..','...#o#...','....#....'],
 bomb:['.......s.','......f..','.....f...','...ccc...','..#####..','.#######.','#########','#########','.#######.','..#####..']},TOPHL={hp:[[1,1],[2,1],[1,2]],ar:[[0,0],[1,1]],bomb:[[2,5],[1,6]]},TOPCOL={hp:'#d84a4a',ar:'#9aa6b8',bomb:'#3e3a4e'};
+/* pickups take the light like the props (propTone): drawn off screen, toned there and laid down, so none glows in the dark (owner, Dec 11:
+   no object glows; only the torch and the flames show them) */
+const LITP={c:null,g:null};
+function litPick(wx,wy,fn){if(UNLIT)return fn();const T=propTone(wx,wy,0,false),M=ctx.getTransform(),W0=ctx.canvas.width,H0=ctx.canvas.height;
+  if(!LITP.c)LITP.g=(LITP.c=document.createElement('canvas')).getContext('2d');const c=LITP.c;if(c.width!==W0||c.height!==H0){c.width=W0;c.height=H0}
+  const R=TS*1.8,sx=X(wx),sy=Y(wy),x0=Math.max(0,Math.floor(M.a*(sx-R)+M.e)),y0=Math.max(0,Math.floor(M.d*(sy-R*1.4)+M.f)),x1=Math.min(W0,Math.ceil(M.a*(sx+R)+M.e)),y1=Math.min(H0,Math.ceil(M.d*(sy+R)+M.f));if(x1<=x0||y1<=y0)return;
+  const g=LITP.g,sv=ctx;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(x0,y0,x1-x0,y1-y0);g.imageSmoothingEnabled=false;
+  ctx=g;g.save();g.setTransform(M);try{fn()}finally{g.restore();ctx=sv}
+  g.save();g.globalCompositeOperation='source-atop';for(const st of T)if(st){g.fillStyle=st;g.fillRect(x0,y0,x1-x0,y1-y0)}g.restore();
+  sv.save();sv.setTransform(1,0,0,1,0,0);sv.imageSmoothingEnabled=false;sv.drawImage(c,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);sv.restore()}
 function drawTopUp(ox,oy,key,k,ph){if(NESA&&!drawTopUp.k&&!drawMod.k){drawTopUp.k=1;try{nesKeep(()=>drawTopUp(ox,oy,key,k,ph))}finally{drawTopUp.k=0}return}/* nes: top-ups keep their own colours, like the upgrades */const ps=TS/16,G=TOPUP[key],h=G.length,w=G[0].length,cx=Math.round(X(ox)),gy=Math.round(Y(oy)),hov=Math.round((8+Math.sin(t*2.2+ph))*k),cy=gy-hov*ps,x0=cx-w/2*ps,y0=cy-h/2*ps,col=TOPCOL[key];
   const at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&G[j][i]!=='.'&&G[j][i]!=='s',px=(i,j)=>ctx.fillRect(x0+i*ps,y0+j*ps,ps,ps),sh=(c,f)=>{const n=parseInt(c.slice(1),16),m=v=>Math.round(f<0?v*(1+f):v+(255-v)*f);return`rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`};
   ctx.fillStyle=`rgba(0,0,1,${.4*k})`;ctx.beginPath();ctx.arc(cx,gy,ps*3,0,6.283);ctx.fill();ctx.globalAlpha=k;
@@ -2842,13 +2852,7 @@ function drawTopUp(ox,oy,key,k,ph){if(NESA&&!drawTopUp.k&&!drawMod.k){drawTopUp.
     ctx.fillStyle=c==='f'?base:hi&&!lo?sh(base,.3):lo&&!hi?sh(base,-.35):base;px(i,j)}
   ctx.fillStyle='rgba(255,240,220,.55)';for(const[i,j]of TOPHL[key])px(i,j);
   if(Math.sin(t*3+ph)>.6){ctx.globalAlpha=k*.25;ctx.fillStyle='#fff';for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(at(i,j))px(i,j)}ctx.globalAlpha=1}
-/* upgrades and top-ups (owner, Dec 6): drawn after the walls, furniture, bugs and flames so nothing ever hides one, each over a soft pulsing glow in its own colour */
-const PICK_GLOW={hp:'255,90,90',ar:'170,205,255',bomb:'255,160,70'};
-function drawPicks(){const L=draw.picks;if(!L||!L.length)return;const ps=TS/16;
-  for(const d of L){const mod=d.kind==='mod',key=mod?d.mod:d.kind==='bombs'?'bomb':'ar',k=mod?Math.min(1,d.rise||0):1,ph=mod?d.ph:d.x*3+d.y;if(!mod&&d.life<3&&Math.floor(t*8)%2)continue;
-    const orb=mod&&MODS[key],gc=orb?(c=>{const n=parseInt(c.slice(1),16);return`${n>>16},${n>>8&255},${n&255}`})(ORB(key)[1]):PICK_GLOW[key]||'255,220,160',cx=X(d.x),cy=Y(d.y)-(8+Math.sin(t*2.2+ph))*k*ps,pu=.75+.25*Math.sin(t*3.1+ph),r=TS*(.95+.15*pu);
-    ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(${gc},${(.8*pu*k).toFixed(3)})`);g.addColorStop(.35,`rgba(${gc},${(.32*pu*k).toFixed(3)})`);g.addColorStop(1,`rgba(${gc},0)`);ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);ctx.restore();
-    if(mod)drawMod(d);else drawTopUp(d.x,d.y,key,1,ph)}L.length=0}
+
 function drawOrb(ox,oy,key,k,ph){const ps=TS/16,cx=Math.round(X(ox)),gy=Math.round(Y(oy)),hov=Math.round((8+Math.sin(t*2.2+ph))*k),cy=gy-hov*ps,R=6*ps,col=ORB(key)[1];
   const blob=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill()};
   ctx.fillStyle=`rgba(0,0,1,${.4*k})`;ctx.beginPath();ctx.arc(cx,gy,ps*3,0,6.283);ctx.fill();ctx.globalAlpha=k;
@@ -5072,13 +5076,13 @@ function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='p
     if(false){const bw=TS*1.5,bx=X(n.fx)-bw/2,by=Y(n.fy)-TS*1.1;ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(bx,by,bw,6);ctx.fillStyle=c;ctx.fillRect(bx,by,bw*Math.max(0,n.hp/n.max),6)}}
   modDraw();// the streak mods' fire: trail, waves, bombs in the air
   // pickups, crates
-  for(const d of drops){if(d.hid||!vis(d.x,d.y)||!SEEN(d.x,d.y,d))continue;/* hidden in a piece of furniture: nothing shows */if(d.mat){drawMat(d);continue}if(d.kind==='mod'||d.kind==='bombs'||d.kind==='armor'||d.kind==null){(draw.picks||(draw.picks=[])).push(d);continue}/* upgrades and top-ups: drawn last, glowing, in front of everything (drawPicks) */const x=X(d.x),y=Y(d.y)+Math.sin(t*4+d.x)*2;ctx.globalAlpha=d.life<3?(Math.floor(t*8)%2?1:.3):1;
-    if(d.kind==='shield'){const g=.5+.5*Math.sin(t*3+d.x);ctx.fillStyle=`rgba(170,210,255,${.18+g*.2})`;ctx.beginPath();ctx.arc(x,y,TS*.55,0,6.283);ctx.fill();ctx.strokeStyle='#cfe6ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,TS*.28,0,6.283);ctx.stroke();ctx.save();ctx.translate(x,y);ctx.rotate(t*1.5);for(let q=0;q<4;q++){ctx.rotate(1.571);ctx.fillStyle='#e8f2ff';ctx.fillRect(TS*.3,-TS*.03,TS*.1,TS*.06)}ctx.restore()}
-    else if(d.kind==='fuel'){const g=.5+.5*Math.sin(t*4+d.x);ctx.fillStyle=`rgba(255,150,60,${.15+g*.15})`;ctx.beginPath();ctx.arc(x,y,TS*.45,0,6.283);ctx.fill();ctx.fillStyle='#8a2a1c';ctx.fillRect(x-TS*.16,y-TS*.26,TS*.32,TS*.5);ctx.fillStyle='#c9a14a';ctx.fillRect(x-TS*.16,y-TS*.1,TS*.32,TS*.07);ctx.fillRect(x-TS*.06,y-TS*.34,TS*.12,TS*.08);ctx.fillStyle='rgba(255,230,190,.35)';ctx.fillRect(x-TS*.12,y-TS*.22,TS*.06,TS*.4)}
-    else if(d.kind==='bombs'){const g=.5+.5*Math.sin(t*4+d.y);ctx.fillStyle=`rgba(255,110,80,${.14+g*.14})`;ctx.beginPath();ctx.arc(x,y,TS*.45,0,6.283);ctx.fill();for(const o of[-.14,.14]){ctx.fillStyle='#2a2430';ctx.beginPath();ctx.arc(x+TS*o,y+TS*.06,TS*.16,0,6.283);ctx.fill();ctx.fillStyle='#5a5068';ctx.fillRect(x+TS*o-TS*.08,y-TS*.04,TS*.06,TS*.06);ctx.fillStyle='#c9a14a';ctx.fillRect(x+TS*o-TS*.02,y-TS*.2,TS*.04,TS*.1);ctx.fillStyle=Math.floor(t*10+o*9)%2?'#ffd060':'#ff7a30';ctx.fillRect(x+TS*o-TS*.03,y-TS*.26,TS*.06,TS*.06)}}
-    else if(d.kind==='armorUp'){const g=.5+.5*Math.sin(t*5);ctx.fillStyle=`rgba(207,214,222,${.2+g*.25})`;ctx.beginPath();ctx.arc(x,y,TS*.6,0,6.283);ctx.fill();ctx.fillStyle='#cfd6de';ctx.beginPath();ctx.moveTo(x-TS*.32,y-TS*.28);ctx.lineTo(x+TS*.32,y-TS*.28);ctx.lineTo(x+TS*.26,y+TS*.12);ctx.lineTo(x,y+TS*.36);ctx.lineTo(x-TS*.26,y+TS*.12);ctx.closePath();ctx.fill();ctx.fillStyle='#2d3c66';ctx.beginPath();ctx.moveTo(x,y-TS*.2);ctx.lineTo(x+TS*.12,y+TS*.05);ctx.lineTo(x-TS*.12,y+TS*.05);ctx.closePath();ctx.fill()}
+  for(const d of drops){if(d.hid||!vis(d.x,d.y)||!SEEN(d.x,d.y,d))continue;/* hidden in a piece of furniture: nothing shows */if(d.mat){drawMat(d);continue}if(d.kind==='mod'||d.kind==='bombs'||d.kind==='armor'||d.kind==null){if(d.kind!=='mod'&&d.life<3&&Math.floor(t*8)%2)continue;drawMod.k=drawTopUp.k=1;/* drawn with the scene, under the dark: lit only by the torch and flames, no glow, and kept out of the nes keep mask */try{litPick(d.x,d.y,()=>{if(d.kind==='mod')drawMod(d);else drawTopUp(d.x,d.y,d.kind==='bombs'?'bomb':'ar',1,d.x*3+d.y)})}finally{drawMod.k=drawTopUp.k=0}continue}litPick(d.x,d.y,()=>{const x=X(d.x),y=Y(d.y)+Math.sin(t*4+d.x)*2;ctx.globalAlpha=d.life<3?(Math.floor(t*8)%2?1:.3):1;
+    if(d.kind==='shield'){ctx.strokeStyle='#cfe6ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,TS*.28,0,6.283);ctx.stroke();ctx.save();ctx.translate(x,y);ctx.rotate(t*1.5);for(let q=0;q<4;q++){ctx.rotate(1.571);ctx.fillStyle='#e8f2ff';ctx.fillRect(TS*.3,-TS*.03,TS*.1,TS*.06)}ctx.restore()}
+    else if(d.kind==='fuel'){ctx.fillStyle='#8a2a1c';ctx.fillRect(x-TS*.16,y-TS*.26,TS*.32,TS*.5);ctx.fillStyle='#c9a14a';ctx.fillRect(x-TS*.16,y-TS*.1,TS*.32,TS*.07);ctx.fillRect(x-TS*.06,y-TS*.34,TS*.12,TS*.08);ctx.fillStyle='rgba(255,230,190,.35)';ctx.fillRect(x-TS*.12,y-TS*.22,TS*.06,TS*.4)}
+    else if(d.kind==='bombs'){for(const o of[-.14,.14]){ctx.fillStyle='#2a2430';ctx.beginPath();ctx.arc(x+TS*o,y+TS*.06,TS*.16,0,6.283);ctx.fill();ctx.fillStyle='#5a5068';ctx.fillRect(x+TS*o-TS*.08,y-TS*.04,TS*.06,TS*.06);ctx.fillStyle='#c9a14a';ctx.fillRect(x+TS*o-TS*.02,y-TS*.2,TS*.04,TS*.1);ctx.fillStyle=Math.floor(t*10+o*9)%2?'#ffd060':'#ff7a30';ctx.fillRect(x+TS*o-TS*.03,y-TS*.26,TS*.06,TS*.06)}}
+    else if(d.kind==='armorUp'){ctx.fillStyle='#cfd6de';ctx.beginPath();ctx.moveTo(x-TS*.32,y-TS*.28);ctx.lineTo(x+TS*.32,y-TS*.28);ctx.lineTo(x+TS*.26,y+TS*.12);ctx.lineTo(x,y+TS*.36);ctx.lineTo(x-TS*.26,y+TS*.12);ctx.closePath();ctx.fill();ctx.fillStyle='#2d3c66';ctx.beginPath();ctx.moveTo(x,y-TS*.2);ctx.lineTo(x+TS*.12,y+TS*.05);ctx.lineTo(x-TS*.12,y+TS*.05);ctx.closePath();ctx.fill()}
     else{ctx.fillStyle='#8b9096';ctx.beginPath();ctx.moveTo(x-TS*.22,y-TS*.2);ctx.lineTo(x+TS*.22,y-TS*.2);ctx.lineTo(x+TS*.18,y+TS*.1);ctx.lineTo(x,y+TS*.26);ctx.lineTo(x-TS*.18,y+TS*.1);ctx.closePath();ctx.fill();ctx.fillStyle='#cfd6de';ctx.fillRect(x-TS*.15,y-TS*.16,TS*.3,TS*.06)}
-    ctx.globalAlpha=1}
+    ctx.globalAlpha=1})}
   for(const c of crates)if(vis(c.x,c.y))drawLootCrate(c);
   if(salt.life>0){const r=salt.r*Math.min(1,salt.life/2.5);ctx.save();ctx.globalAlpha=Math.min(1,salt.life/2);ctx.fillStyle='rgba(243,239,230,.06)';ctx.beginPath();ctx.arc(X(salt.x),Y(salt.y),r*TS,0,6.283);ctx.fill();ctx.setLineDash([4,5]);ctx.strokeStyle='#f3efe6';ctx.lineWidth=3;ctx.stroke();ctx.restore()}
   if(bait){const bx=X(bait.x),by=Y(bait.y),pr=(t*2)%1;ctx.strokeStyle=`rgba(255,207,90,${.5*(1-pr)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,TS*(.4+pr*2.5),0,6.283);ctx.stroke();ctx.fillStyle='#c9a14a';ctx.fillRect(bx-TS*.16,by-TS*.26,TS*.32,TS*.5);ctx.fillStyle='#ffe08a';ctx.fillRect(bx-TS*.16,by-TS*.06,TS*.32,TS*.1)}
@@ -5634,7 +5638,6 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   drawFireOverWalls(i0,i1,j0,j1);
   if(gard&&gard.forest&&!gard.crag)fCanopy(j0,j1);/* the crags are open: no canopy, their edge crags (crgEdge) *//* the forest's canopy over its edges, over every layer (src/outdoors/forest-canopy.js) */
   drawFlSplash();/* fire splashing on big enemies, over their bodies */
-  drawPicks();// upgrades and top-ups glow and sit in front of everything (owner, Dec 6)
   // foe health bars are read-outs, not part of the body: drawn after the walls so a wall never hides them
   for(const b of beetles){if(!vis(b.x,b.y,12))continue;/* the rhino's charge line, over the grass so it always reads (owner, Dec 9); no dotted square on its next step */
     if(b.state==='aim')chargeBand(b,b.dx,b.dy,1);else if(b.state==='walk'){const p=plan(b);if(p.aim)chargeBand(b,p.dx,p.dy,1)}}
@@ -9901,7 +9904,7 @@ function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');for(const s of scons())if(s.lit){const CR=cellRect(s.cell);add(s.lx,s.ly-.2,SC_R+Math.sin(t*9+s.x)*.2,.5,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:s.h})}// lit cressets light the floor round their door
   for(const hh of hearths)if(hh.lit){const c=cellOf[Math.floor(hh.x)+Math.floor(hh.y)*W],CR=cellRect(c),cx0=CR[0],cy0=CR[1],hN=wallH[Math.floor(hh.x)+cy0*W]||4;add(hh.x,hh.y,(hh.low?8.5:10.5)+Math.sin(t*7+hh.tx)*.4+Math.sin(t*17)*.2,hh.low?.66:.9,'255,150,70',/* low: the pub's fire, banked */{x0:cx0,y0:cy0,x1:CR[2],y1:CR[3],hN})}
   for(const r of rainbows){const c=`${Math.round(200+55*Math.sin(t*3))},${Math.round(160+90*Math.sin(t*3+2))},${Math.round(200+55*Math.sin(t*3+4))}`;add(r.x,r.y,2.2,.6,c)}
-  if(P.shield>0)add(P.x,P.y,2.2,.4,'170,210,255');for(const d of drops)if(d.hid)continue;else if(d.kind==='mod')add(d.x,d.y-.5,1.6,.45*Math.min(1,d.rise||0),(c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)).join(','))(ORB(d.mod)[1]));else if(d.kind==='bombs'||d.kind==='armor'||d.kind==null)add(d.x,d.y-.5,1.4,.4,d.kind==='bombs'?'224,154,64':'154,166,184');else add(d.x,d.y,d.kind==='shield'?1.6:1,.35,d.kind==='shield'?'170,210,255':d.kind==='fuel'?'255,150,60':'220,225,235');
+  if(P.shield>0)add(P.x,P.y,2.2,.4,'170,210,255');/* pickups give off no light (no object glows): the torch and flames light them like anything else */
   if(bait)add(bait.x,bait.y,2.2,.55,'255,210,100');
   for(const c of cents){const h=c.segs[0];if(!h.hidden)add(h.x,h.y,1.4,.35,'255,210,60')}for(const f of foes)if(f.kind==='spider')add(f.x,f.y,.9,.3,'255,70,60');
   if(salt.life>0)add(salt.x,salt.y,2.6,.3*Math.min(1,salt.life/2),'240,235,225');
