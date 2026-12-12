@@ -13,11 +13,11 @@ function boostTick(dt){for(const[k,v]of KS.bt){const r=v-dt;if(r>0){KS.bt.set(k,
 function stkFight(){return!!nests&&nests.some(n=>n.state==='active'&&!n.bossOnly&&!n.isQueen)}
 function stkReset(){ALLK=0;SP.n=0;SP.ms=0;SP.end=0;KS.n=0;KS.t=9;KS.L=0;KS.top=0;modStrip();KS.offer=0;KS.pend=0;KS.fb.length=0;KS.wv.length=0;KS.tr.length=0;if(drops)for(const d of drops)if(d.kind==='mod'&&!d.cache)d.life=0}
 function stkKill(m){spreeKill();if(!stkFight())return;KS.n++;KS.t=0}
-/* killing spree: every kill in a row counts; SPREE_GAP s with no kill ends it. Milestones drop a free bonus upgrade orb. Every kill also adds to the total, which death wipes */
+/* the killing spree is gone: no counter, no bonus drops (SP is left idle) */
 const SP={n:0,t:9,ms:0,pop:0,end:0,last:0},SPREE_GAP=3,SPREE_AT=k=>k<4?[100,250,500,1000][k]:1000+500*(k-3);let ALLK=0;
 /* upgrades and top-ups never land on or beside a nest (owner, Dec 6) */const NEST_CLR=2.5,nestGap=(x,y)=>{let g=1e9;if(nests)for(const n of nests){/* the heap as drawn: its 7-wide footprint and its height above it */const dx=Math.max(0,Math.abs(x-(n.tx+.5))-3.5),dy=Math.max(0,(n.ty-4)-y,y-(n.ty+1));g=Math.min(g,Math.hypot(dx,dy))}return g},
   byNest=(x,y)=>nestGap(x,y)<NEST_CLR||(typeof fieldP!=='undefined'&&fieldP&&fieldP[Math.floor(x)+Math.floor(y)*W]>=9999)/* clear of the heap, and somewhere you can walk to */;
-function spreeKill(){SP.n++;SP.t=0;SP.pop=.18;ALLK++;if(SP.n>=SPREE_AT(SP.ms)){SP.ms++;spreeBonus()}}
+/* no killing spree and no kill count on screen: kills are only tallied (ALLK) for the bot's log */function spreeKill(){ALLK++}
 function spreeBonus(){/* what you're short of most: a sliver of health, a plate of armor, or a bomb */const need={hp:1-P.hp/P.max,ar:P.amax?1-P.armor/P.amax:0,bomb:1-charges/MAXB},ks=Object.keys(need);let k=ks.reduce((a,b)=>need[b]+Math.random()*.15>need[a]+Math.random()*.15?b:a);if(need[k]<=0)k='bomb';let best=null;for(let tr=0;tr<60&&!best;tr++){const a=Math.random()*6.283,rr=rnd(2.5,4.5)+(tr>8?3:0)-(tr>40?3:0),x=P.x+Math.cos(a)*rr,y=P.y+Math.sin(a)*rr,k2=Math.floor(x)+Math.floor(y)*W;if(!isSolid(Math.floor(x),Math.floor(y))&&!(furn&&furn[k2])&&!(lvl&&lvl[k2])&&!byNest(x,y))best=[x,y]}
   if(!best)best=[P.x,P.y];/* nowhere clear: right where you stand */drops.push({x:best[0],y:best[1],kind:'mod',mod:k,grp:'b'+SP.ms,bonus:1,life:1e9,ph:Math.random()*6.283,rise:0});SP.flash=1.2;sfx('whoosh')}
 function spreeTick(dt){SP.t+=dt;SP.pop=Math.max(0,SP.pop-dt);SP.flash=Math.max(0,(SP.flash||0)-dt);if(SP.n&&SP.t>SPREE_GAP){SP.last=SP.n;SP.end=1.2;SP.n=0;SP.ms=0}SP.end=Math.max(0,SP.end-dt)}
@@ -25,10 +25,7 @@ function stkOffer(){const pool=Object.keys(MODS).filter(k=>MOD(modKey(k))<MOD_MA
   pool.forEach((k,i)=>{let best=null;for(let tr=0;tr<40&&!best;tr++){const a=a0+i*2.09+rnd(-.5,.5)+tr*.4,rr=rnd(5.5,7.5)-(tr>12&&tr<=24?2:0)+(tr>24?3:0),x=P.x+Math.cos(a)*rr,y=P.y+Math.sin(a)*rr,k2=Math.floor(x)+Math.floor(y)*W;if(!isSolid(Math.floor(x),Math.floor(y))&&!(furn&&furn[k2])&&!(lvl&&lvl[k2])&&!drops.some(o=>o.kind==='mod'&&Math.hypot(o.x-x,o.y-y)<1.1)&&!byNest(x,y))best=[x,y]}
     if(best)drops.push({x:best[0],y:best[1],kind:'mod',mod:k,grp:KS.offer,life:1e9,ph:Math.random()*6.283,rise:0})});sfx('whoosh')}
 const SPREE_SC=.72;
-function spreeHud(hy,by){/* by: a side panel's bottom-left line for the kill count *//* total kills since you last died, small, under the job line; the spree, big, in the bottom-right corner */ctx.save();ctx.textAlign='left';ctx.font='700 11px Inter,sans-serif';ctx.fillStyle='#b8a890';ctx.fillText(`${ALLK.toLocaleString()} bugs killed`,10,by!=null?by:hy+38);
-  const n=SP.n||(SP.end>0?SP.last:0);if(n>0){const a=SP.n?1:SP.end/1.2,next=SPREE_AT(SP.ms),sc=1+SP.pop*1.6,cx=VW-46,cy=by!=null?VH-90:VH-34,hot=SP.flash>0&&Math.floor(t*10)%2;ctx.globalAlpha=a;ctx.textAlign='center';ctx.translate(cx,cy);ctx.scale(SPREE_SC,SPREE_SC);ctx.translate(-cx,-cy);/* smaller, tucked in the corner so it clears the boss and nest life bars */{const g=ctx.createRadialGradient(cx,cy-4,4,cx,cy-4,70);g.addColorStop(0,'rgba(6,4,8,.7)');g.addColorStop(1,'rgba(6,4,8,0)');ctx.fillStyle=g;ctx.fillRect(cx-70,cy-50,140,92)}
-    ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#c89870';ctx.fillText('KILLING SPREE',cx,cy-22);ctx.font=`800 ${Math.round(26*sc)}px Inter,sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(10,6,8,.85)';ctx.strokeText(n.toLocaleString(),cx,cy+4);ctx.fillStyle=hot?'#fff0b0':SP.n?'#ffb040':'#8a7d70';ctx.fillText(n.toLocaleString(),cx,cy+4);
-    if(SP.n){const p=clamp(1-SP.t/SPREE_GAP,0,1),w=70;ctx.fillStyle='rgba(20,14,12,.8)';ctx.fillRect(cx-w/2,cy+10,w,3);ctx.fillStyle='#ff8a3a';ctx.fillRect(cx-w/2,cy+10,w*p,3);ctx.font='700 9px Inter,sans-serif';ctx.fillStyle='#a08a70';ctx.fillText(`bonus at ${next.toLocaleString()}`,cx,cy+24)}}ctx.restore()}
+function spreeHud(){}
 function stkTick(dt){spreeTick(dt);if(state==='play')boostTick(dt);if(!stkFight()){/* between fights the streak drops but the upgrades stay till you die (cartDeath clears them) */if(KS.top||KS.n){KS.n=0;KS.L=0;KS.top=0;KS.pend=0;if(drops)for(const d of drops)if(d.kind==='mod'&&!d.bonus&&!d.cache)d.life=0}if(KS.mods.size)modTick(dt);return}
   KS.t+=dt;if(KS.t>STK_GRACE)KS.n=Math.max(0,KS.n-dt*STK_STEP*Math.max(1,KS.L)/1.5);/* a lull drops about a step every 1.5 s */KS.flare=Math.max(0,KS.flare-dt);
   const L=stkL(KS.n);if(L>KS.L){KS.flare=.5;sfx('fuel')}KS.L=L;
@@ -108,5 +105,5 @@ function drawOrb(ox,oy,key,k,ph){const ps=TS/16,cx=Math.round(X(ox)),gy=Math.rou
 /* the running boosts in the HUD: name and level in the boost's colour, a bar under it draining as its time runs out. A side panel stacks them up from its bottom line, the top bar runs them along */
 function boostHud(x,y,side){if(!KS.mods.size)return;ctx.save();ctx.font='700 10px Inter,sans-serif';ctx.textAlign='left';let i=0;
   for(const[k,n]of KS.mods){const[nm,c]=modName(k),f=Math.max(0,Math.min(1,(KS.bt.get(k)||0)/BOOST_T)),bx=side?x:x+i*78,by=side?y-i*22:y,w=66,low=f<.2&&Math.floor(t*5)%2;
-    ctx.fillStyle=c;ctx.fillText(nm.toLowerCase()+(n>1?' '+n:''),bx,by);ctx.fillStyle='rgba(20,14,12,.85)';ctx.fillRect(bx,by+3,w,3);ctx.fillStyle=low?'#fff':c;ctx.fillRect(bx,by+3,Math.round(w*f),3);i++}
+    ctx.fillStyle=c;ctx.fillText(nm.toLowerCase()+(n>1?' '+n:''),bx,by);invReg('boost-'+k,nm.toLowerCase()+(n>1?' '+n:'')+', '+Math.ceil(KS.bt.get(k)||0)+' s left',bx,by-10,w,16,null);ctx.fillStyle='rgba(20,14,12,.85)';ctx.fillRect(bx,by+3,w,3);ctx.fillStyle=low?'#fff':c;ctx.fillRect(bx,by+3,Math.round(w*f),3);i++}
   ctx.restore()}

@@ -1,0 +1,33 @@
+{
+  "title": "Inventory: left panel",
+  "note": "Life, armour, fuel, bombs (3 of 5), the two weapons (the one in hand lit). Boosts stay in the bottom-left corner.",
+  "map": "crags",
+  "look": "nes",
+  "zoom": 1.5,
+  "each": "BOOTS=1;P.key=true;modStrip();modGive('fork',2);modGive('trail');charges=3",
+  "cols": [
+    {
+      "label": "Playing, flame in hand",
+      "js": ""
+    },
+    {
+      "label": "Sword in hand",
+      "js": "swapWeapon()"
+    },
+    {
+      "label": "Paused, on the flame",
+      "js": "pauseGame();INV.sel='flame'"
+    },
+    {
+      "label": "Paused, on the key",
+      "js": "pauseGame();INV.sel='key'"
+    }
+  ],
+  "settle": 6,
+  "region": [
+    0,
+    0,
+    256,
+    200
+  ]
+}

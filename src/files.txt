@@ -67,6 +67,7 @@ render/floor-texture.js
 debug/swarm-view.js
 render/floor-cache.js
 ui/nes-hud.js
+ui/inv-panel.js
 render/draw.js
 render/light-model.js
 props/supply-camp.js

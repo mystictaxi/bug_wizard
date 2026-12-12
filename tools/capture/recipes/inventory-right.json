@@ -1,0 +1,33 @@
+{
+  "title": "Inventory: right panel",
+  "note": "Under the map (it fills in as you explore): gear (wading boots), then key items (a key).",
+  "map": "crags",
+  "look": "nes",
+  "zoom": 1.5,
+  "each": "BOOTS=1;P.key=true;modStrip();modGive('fork',2);modGive('trail');charges=3",
+  "cols": [
+    {
+      "label": "Playing, flame in hand",
+      "js": ""
+    },
+    {
+      "label": "Sword in hand",
+      "js": "swapWeapon()"
+    },
+    {
+      "label": "Paused, on the flame",
+      "js": "pauseGame();INV.sel='flame'"
+    },
+    {
+      "label": "Paused, on the key",
+      "js": "pauseGame();INV.sel='key'"
+    }
+  ],
+  "settle": 6,
+  "region": [
+    -256,
+    0,
+    256,
+    370
+  ]
+}
