@@ -241,7 +241,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 51 | BSPR, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/garden-setup.js` | 172 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
+| `outdoors/garden-setup.js` | 180 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
 | `outdoors/garden-art.js` | 321 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 103 | GRS, nesBig, NGR, nesTuftDraw, nesLv, nesBake, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 88 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, BAR_RED |
@@ -254,7 +254,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
 | `outdoors/crags.js` | 264 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, CRG_MSF, crgFlat, CRG_HS, crgIsles, CRG_FALL, crgFallDraw, crgShoreStones, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |
-| `outdoors/bog.js` | 79 | BOOTS, BOG_WADE, bogLayout, bogMudLay, bogDeep, bogMud, bogGround, bogStep, bogMudArt, bogPlants, bogHut, bogBoardArt, gDrawBoard, bogPeatTex, bogGroundMask |
+| `outdoors/bog.js` | 95 | BOOTS, BOG_WADE, bogLayout, bogMudLay, bogDeep, bogMud, bogGround, bogStep, bogMudArt, bogPlants, bogHut, bogBoardArt, gDrawBoard, bogPeatTex, bogGroundMask |
 | `outdoors/deer.js` | 62 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gSporeHold, gardenTick |
 | `render/walls.js` | 53 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
 | `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |

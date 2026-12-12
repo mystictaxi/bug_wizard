@@ -7335,7 +7335,11 @@ function gardenLayout(rooms){gard=null;const r=rooms.find(q=>q.wing==='court'||q
     const fy=ry+13,ph=rn()*6.283,ys=ry+58;G.ave=ys;for(let y=fy;y<ry+rh;y++){const e=Math.min(1,Math.max(0,y-ys)/12),ax=cx+e*(Math.sin(y*.11+ph)*2.6+Math.sin(y*.29+ph*2)*.8);for(let q=-2.2;q<=2.2;q+=.5){if(Math.abs(q)>1.7&&rn()<.45)continue;lay(Math.floor(ax+q),y)}}
     for(let y=fy;y<fy+3;y++)for(let x=Math.floor(cx-7);x<cx+7;x++){if((x<cx-7||x>cx+6||y===fy+2)&&rn()<.4)continue;lay(x,y)}}
   else if(FO){// a dirt trail wandering up through the trees from the south edge to the north, two to three tiles wide
+<<<<<<< Updated upstream
     const ph=rn()*6.283;if(G.road){/* the road in (the cart ride): a cart track running east-west near the south edge, three tiles wide, wandering a little; G.roadY(x) is its middle */const ry0=ry+rh-4.5;G.roadY=x=>ry0+Math.sin(x*.07+ph)*1.1+Math.sin(x*.19+ph*1.7)*.45;for(let x=0;x<W;x++){const ay=G.roadY(x+.5);for(let q=-1.5;q<=1.5;q+=.5){if(Math.abs(q)>1.2&&rn()<.5)continue;lay(x,Math.floor(ay+q))}}}else for(let y=ry;y<ry+rh;y++){const ax=cx+Math.sin(y*.09+ph)*rw*.16+Math.sin(y*.23+ph*1.7)*2.2;for(let q=-1.5;q<=1.5;q+=.5){if(Math.abs(q)>1&&rn()<.5)continue;lay(Math.floor(ax+q),y)}}
+=======
+    const ph=rn()*6.283;G.trailX=y=>cx+Math.sin(y*.09+ph)*rw*.16+Math.sin(y*.23+ph*1.7)*2.2;/* the trail's middle, row by row (the bog lays its planks along it) */for(let y=ry;y<ry+rh;y++){const ax=G.trailX(y);for(let q=-1.5;q<=1.5;q+=.5){if(Math.abs(q)>1&&rn()<.5)continue;lay(Math.floor(ax+q),y)}}
+>>>>>>> Stashed changes
     /* the edge not a box (owner, Dec 9: "walls look too straight"): on each side the wood creeps in by 0-3 tiles, a slow wander with the odd bulge,
        never where the trail meets the edge; the creep is solid like the margin and the canopy follows it (G.edgeD, forest-canopy.js) */
     const wav=n=>{const a=new Float32Array(n),p1=rn()*6.283,p2=rn()*6.283,p3=rn()*6.283,f1=.09+rn()*.05,f2=.21+rn()*.08,b0=rn()*n,bw=4+rn()*5;for(let i=0;i<n;i++)a[i]=Math.max(0,1.2+Math.sin(i*f1+p1)*1+Math.sin(i*f2+p2)*.6+Math.sin(i*.47+p3)*.3+1.6*Math.exp(-(((i-b0)/bw)**2)));return a};
@@ -7384,7 +7388,11 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     // the swamp (owner, Dec 9): one really big pond, a long oval as near the forest's middle as the ledges and the trail allow, scummed over from shore to shore, a couple of trees standing in it
     if(!G.road)/* the road: no ponds */{const sx=2;let best=null;for(let pass=0;pass<2&&!best;pass++)for(let r=G.crag?7:7.5/* the crags' pond, at the bottom */;r>=4&&!best;r-=.5){/* the biggest that sits near the middle; failing that, the nearest anywhere */const Rx=Math.ceil(r*sx*1.2+2),Ry=Math.ceil(r/1.15*1.2+2);let bd=pass?1e9:7;for(let y=ry+Ry+2;y<ry+rh-Ry-2;y++)for(let x=rx+Rx+2;x<rx+rw-Rx-2;x++){const d=Math.hypot(x-cx,(y-(G.crag?ry+rh*.27:cy))*1.6);if(d>=bd||!free(x-Rx,y-Ry,2*Rx+1,2*Ry+1,0,false))continue;/* the trail may run into it: it drowns there and comes out the far side */bd=d;best={x:x+.5,y:y+.5,r,sx,sw:1,Rx,Ry}}}
       if(best){const Q=best;mark(Math.floor(Q.x)-Q.Rx,Math.floor(Q.y)-Q.Ry,2*Q.Rx+1,2*Q.Ry+1,0);G.pools.push(Q);if(G.crag){G.lake=Q;/* deep past CRG_WADE tiles (crgDeep); one patch of open water out in the deep, where Worb will work to clean it (owner, Dec 10) */const a=rn()*6.283;Q.open={x:Q.x+Math.cos(a)*Q.r*Q.sx*.22,y:Q.y+Math.sin(a)*Q.r*.18,r:Q.r*.36}}}}
+<<<<<<< Updated upstream
     for(let q=0,tr=0,nq=G.crag?26:G.road?0:2+(rn()<.5?1:0)/* the bog: lots of pools */;q<nq&&tr<4000;tr++){const r=G.crag?1.8+rn()*2.8:(tr>1500?3.6:4.5)+rn()*2.5,R=Math.ceil(r+2)/* bigger ponds (owner, Dec 9) */,x=rx+R+2+rn()*(rw-2*R-4),y=ry+R+3+rn()*(rh-2*R-6),ix=Math.floor(x),iy=Math.floor(y);
+=======
+    for(let q=0,tr=0,nq=G.crag?16:2+(rn()<.5?1:0)/* the bog: lots of pools */;q<nq&&tr<4000;tr++){const r=G.crag?3.5+rn()*3.5:(tr>1500?3.6:4.5)+rn()*2.5,R=Math.ceil(r+2)/* bigger ponds (owner, Dec 9) */,x=rx+R+2+rn()*(rw-2*R-4),y=ry+R+3+rn()*(rh-2*R-6),ix=Math.floor(x),iy=Math.floor(y);
+>>>>>>> Stashed changes
       if(!free(ix-R,iy-R,2*R+1,2*R+1,0,true)||G.pools.some(Q=>Math.hypot((Q.x-x)/(Q.sx||1),Q.y-y)<Q.r+r+(G.crag?3.5:6)))continue;mark(ix-R,iy-R,2*R+1,2*R+1,0);G.pools.push({x,y,r});q++}
     // the treeline: along the north and south edges each trunk steps in or out a few rows from its neighbours, so the edge is ragged, not a row
     for(const[x0,y0,dx,dy,n]of[[rx+2,ry+1,1,0,rw-4],...(G.road?[]/* the road: nothing south of it stands in front of the cart */:[[rx+2,ry+rh-2,1,0,rw-4]]),[rx+1,ry+3,0,1,rh-6],[rx+rw-2,ry+3,0,1,rh-6]])for(let s=0;s<n;s+=4+Math.floor(rn()*3)){
@@ -8034,7 +8042,7 @@ function gDrawGrass(j,i0,i1){const G=gard,S=gGrassSpr(),u=Math.max(1,Math.round(
     // where grass meets the cobbles it spills over the edge in short ragged tufts, so the field never ends on a straight line
     for(let q=0;q<3;q++){if(!(eg&(1<<q)))continue;for(let r=0;r<2;r++){const h1=ghs(i,j,q*7+r+40);if(h1<.3)continue;const gx=q===0?i+h1:q===1?i+.05+h1*.25:i+.7+h1*.25,gy=q===0?j+.08+ghs(j,i,q+r+50)*.35:j+.2+ghs(j,i,q+r+50)*.75,b=gBend(gx,gy),sp=S[5+Math.floor(h1*3)][gB5(b)];
       gTarget(gx-.8,gx+.8,gy-1,gy,undefined,[gx-1.5,gx+1.5]);one(sp,Math.round(X(gx)-24*u),Math.round(Y(gy)-(sp.a.height-1)*u),48*u,sp.a.height*u,dk,wm,cd,gx,gy,k)}}
-    if(gv){let nq=gv===3?1:2;if(NESA&&gv<3){/* nes: the field thins in broad patches, so it breaks into dark ground and lit tufts (owner, Dec 7) */const pn=fjN(i*.16+3.1,j*.21+7.7)*.7+fjN(i*.41+11,j*.47+2)*.3;if(G.ltop&&G.ltop[k])nq=2;else if(pn<.32)nq=0;else if(pn<.46)nq=1}if(G.lf&&G.lf[k])nq=Math.min(nq,1);for(let q=0;q<nq;q++){let gx=i+ghs(i,j,q);const lip=LDG&&LDG.F[k+W]&&!LDG.F[k]&&!LDG.RP[k+W],gy=lip?Math.min(j+.36+(q+ghs(j,i,q+5))/nq*.22,ldgTopY(gx-.35,gx+.35)+.03)/* on a ledge's top row the tufts root right on the crag line, never down over the rock where it dips: the grass runs to the very edge and stops there (owner, Dec 9) */:j+.05+(q+ghs(j,i,q+5))/nq*.94,hq=ghs(i,j,q+9),gcl=G.gc?G.gc[k]:0,[pp,ps]=beetles.length?gPart(gx,gy):[0,1];if(pp>.62)continue;gx+=ps*pp*.7;const v=pp>.2?5+Math.floor(hq*3):gv===3?8:gv===2?(gcl===1&&hq<.8?9+Math.floor(hq/.8*3):gcl===2?12+Math.floor(hq*2):Math.floor(hq*5)):(gcl===2&&hq<.5?12+Math.floor(hq*4):5+Math.floor(hq*3)),b=pp>.2?ps*4:gBend(gx,gy),sp=S[v][gB5(b)];
+    if(gv){let nq=gv===3?1:2;if(NESA&&gv<3){/* nes: the field thins in broad patches, so it breaks into dark ground and lit tufts (owner, Dec 7) */const pn=fjN(i*.16+3.1,j*.21+7.7)*.7+fjN(i*.41+11,j*.47+2)*.3;if(G.ltop&&G.ltop[k]||G.thick&&G.thick[k])nq=2;/* G.thick: the bog's sedge round its pools and the hut, never thinned */else if(pn<.32)nq=0;else if(pn<.46)nq=1}if(G.lf&&G.lf[k])nq=Math.min(nq,1);for(let q=0;q<nq;q++){let gx=i+ghs(i,j,q);const lip=LDG&&LDG.F[k+W]&&!LDG.F[k]&&!LDG.RP[k+W],gy=lip?Math.min(j+.36+(q+ghs(j,i,q+5))/nq*.22,ldgTopY(gx-.35,gx+.35)+.03)/* on a ledge's top row the tufts root right on the crag line, never down over the rock where it dips: the grass runs to the very edge and stops there (owner, Dec 9) */:j+.05+(q+ghs(j,i,q+5))/nq*.94,hq=ghs(i,j,q+9),gcl=G.gc?G.gc[k]:0,[pp,ps]=beetles.length?gPart(gx,gy):[0,1];if(pp>.62)continue;gx+=ps*pp*.7;const v=pp>.2?5+Math.floor(hq*3):gv===3?8:gv===2?(gcl===1&&hq<.8?9+Math.floor(hq/.8*3):gcl===2?12+Math.floor(hq*2):Math.floor(hq*5)):(gcl===2&&hq<.5?12+Math.floor(hq*4):5+Math.floor(hq*3)),b=pp>.2?ps*4:gBend(gx,gy),sp=S[v][gB5(b)];
       if(hid&&hid(gx,gy))continue;gTarget(gx-.8,gx+.8,gy-1,gy,undefined,[gx-1.5,gx+1.5]);const SH=sp.a.height,x=Math.round(X(gx)-24*u),y=Math.round(Y(gy)-(SH-1)*u);ctx.drawImage(NESA?nesBake(sp.a,nesLv(gx,gy,k)):gBake(sp,cd,dk),x,y,48*u,SH*u);
       if(!NESA&&wm>.01){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=wm;ctx.drawImage(sp.w,x,y,48*u,SH*u);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}}
     if(G.weed&&G.weed[k]&&!(NESA&&nesBig(G.weed[k]-1))){const PS=gPlantSpr(),pk=PS[G.weed[k]-1],gx=i+.25+ghs(i,j,61)*.5,gy=j+.55+ghs(i,j,62)*.4,[wp,ws]=beetles.length?gPart(gx,gy):[0,1],b=wp>.25?ws*4:Math.max(-4,Math.min(4,Math.round(gBend(gx,gy)*(pk.h>30?.9:.6)))),sp=pk.row[gB5(b)];gTarget(gx-pk.w/32,gx+pk.w/32,gy-pk.h/16,gy);one(sp,Math.round(X(gx)-pk.ax*u),Math.round(Y(gy)-pk.ay*u),pk.w*u,pk.h*u,pk.big?dk*.8:dk,pk.big?wm*.35:wm,cd,gx,gy,k)/* a big leaf would read as a flat blot under a full silhouette tint */}}}
@@ -8940,10 +8948,10 @@ function gStumpArt(R){if(R.sart)return R.sart;const rn=gRng(R.sd),W0=176,H0=176,
 piece('gnarled_tree',{kind:'prop',label:'Gnarled dead tree (bleached, huge roots)',studio:['gnarled_tree'],art:gStumpArt,drawnBy:'gDrawCrag (src/outdoors/crags.js) with stump:1; a few placed by crgRocks, gard.stumps lists them'});
 // ---- Worb's hut (owner, Dec 11: "worb's hut is on a little island" in the clearing at the centre). A squat round hut of stacked stone, crusted
 // with lichen like the crags round it, under a shaggy mound of old reed thatch hanging over the eaves, moss growing in it; a low arched door
-// to the south (you come to it over the water), a small window glowing a dim sick green. Sized to the player (Proportion rule): the door a head
-// taller than him, the wall to his eyes, the roof's top about twice his height. Solid over its footprint (4x2), drawn like the crags (gProp).
+// to the south, a small window glowing a dim sick green. Built to scale, as a real hut beside a person: the door a little over his height,
+// the wall a head above the door, the roof's top near four times his height, six tiles across. Solid over its footprint (6x3), drawn like the crags (gProp).
 const CRG_TH=[[58,34,30],[100,64,46],[124,83,62],[160,104,72]],CRG_MS=[[38,62,26],[66,98,40]];
-function gHutArt(R){if(R.hart)return R.hart;const fw=R.w*16,fd=R.d*16,W0=fw+24,H0=fd+78,cx=W0/2,yB=H0-5,yT=yB-20,eave=yT+3,hw=fw/2-4,rw=hw+6;
+function gHutArt(R){if(R.hart)return R.hart;const fw=R.w*16,fd=R.d*16,W0=fw+24,H0=fd+130,cx=W0/2,yB=H0-5,yT=yB-40,eave=yT+3,hw=fw/2-4,rw=hw+6;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int16Array(W0*H0).fill(-1);
   const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)},put=(x,y,k)=>{if(x>=0&&y>=0&&x<W0&&y<H0)T[x+y*W0]=k};
   // the wall: stacked stones in staggered courses, each with a lit top edge, dark joints between; the round wall's ends turn away (darker)
@@ -8951,17 +8959,17 @@ function gHutArt(R){if(R.hart)return R.hart;const fw=R.w*16,fd=R.d*16,W0=fw+24,H
     let k=cy===4?0:bx===0?0:cy===3?3:2;if(Math.abs(ex)>.78&&k>1)k--;if(ex>.45&&k>1&&cy<3)k--;if(hs(x>>1,y>>1,2)<.06)k=Math.max(0,k-1);
     if(k>=2&&gVN(x*.2,y*.25,(R.sd&63)+3)>.68)k=10+(k>2?1:0);/* lichen */put(x,y,k)}}
   // the door: a low arch, a worn wooden frame, black inside; a flat stone at the sill
-  const dx0=Math.round(cx-7),dx1=Math.round(cx+5),dy0=yB-17;for(let y=dy0;y<=yB;y++)for(let x=dx0;x<=dx1;x++){const ax=(x-(dx0+dx1)/2)/((dx1-dx0)/2+.5),ar=y<dy0+5?(y-dy0)/5:1;if(ax*ax>ar*1.1)continue;const edge=ax*ax>ar*.62||y===dy0;put(x,y,edge?21:20)}
+  const dx0=Math.round(cx-9),dx1=Math.round(cx+7),dy0=yB-35;for(let y=dy0;y<=yB;y++)for(let x=dx0;x<=dx1;x++){const ax=(x-(dx0+dx1)/2)/((dx1-dx0)/2+.5),ar=y<dy0+8?(y-dy0)/8:1;if(ax*ax>ar*1.1)continue;const edge=ax*ax>ar*.62||y===dy0;put(x,y,edge?21:20)}
   for(let x=dx0-2;x<=dx1+2;x++){put(x,yB,1);put(x,yB+1,0)}
   // the window: a small square, the dim green glow of Worb's work inside
-  {const wx=Math.round(cx+hw*.55),wy=yT+5;for(let y=wy;y<wy+5;y++)for(let x=wx-2;x<=wx+2;x++)put(x,y,(y===wy||x===wx-2)?20:22)}
+  {const wx=Math.round(cx+hw*.55),wy=yT+9;for(let y=wy;y<wy+9;y++)for(let x=wx-4;x<=wx+4;x++)put(x,y,(y===wy||x===wx-4)?20:22)}
   // the roof: a shaggy mound of reed thatch, its eaves hanging ragged over the wall, the reeds in streaks, moss in patches, the ridge darker with age
-  const top=x=>eave-Math.round(38*Math.sqrt(Math.max(0,1-Math.pow((x-cx)/(rw+1),2)))*(1+(gVN(x*.3,1,R.sd&31)-.5)*.08));
+  const top=x=>eave-Math.round(64*Math.sqrt(Math.max(0,1-Math.pow((x-cx)/(rw+1),2)))*(1+(gVN(x*.3,1,R.sd&31)-.5)*.08));
   for(let x=Math.round(cx-rw);x<=Math.round(cx+rw);x++){const t0=top(x),hang=2+Math.floor(hs(x,3,4)*4)+(Math.abs(x-cx)<rw-4?1:0);for(let y=t0;y<=eave+hang;y++){const st=Math.floor(hs(x,Math.floor((y-t0)/5),5)*4),ex=(x-cx)/rw;
       let k=y>eave+hang-2?0:st===0?1:st===3?3:2;if(ex>.35&&k>1)k--;if(ex<-.5&&k<3&&y<eave-6)k++;if(y<t0+2)k=Math.min(k,2);
       if(gVN(x*.14,y*.18,(R.sd&63)+11)>.7&&y<eave-2)k=30+(k>1?1:0);/* moss */put(x,y,k===0?100:k+100)}}
   // a crooked pipe out of the roof's east side
-  {const px=Math.round(cx+rw*.45);for(let y=top(px)-9;y<=top(px)+2;y++){const sx=px+(y<top(px)-5?1:0);put(sx,y,1);put(sx+1,y,2);put(sx+2,y,0)}}
+  {const px=Math.round(cx+rw*.45);for(let y=top(px)-14;y<=top(px)+2;y++){const sx=px+(y<top(px)-8?1:0);put(sx,y,1);put(sx+1,y,2);put(sx+2,y,0)}}
   for(let q=0;q<W0*H0;q++){const v=T[q];if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&T[q-1]>=0)||(x<W0-1&&T[q+1]>=0)||(y>0&&T[q-W0]>=0)||(y<H0-1&&T[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
     const C=v>=130?CRG_MS[v-130]:v>=100?CRG_TH[v-100]:v===22?[96,132,44]:v===21?[70,48,26]:v===20?[5,5,7]:v>=10?CRG_LCH[v-10]:CRG_R[v],p=q*4;D[p]=C[0];D[p+1]=C[1];D[p+2]=C[2];D[p+3]=255}
   g.putImageData(id,0,0);let ty=H0;for(let q=0;q<W0*H0;q++)if(D[q*4+3]){ty=(q/W0)|0;break}return R.hart={c,W0,H0,ay:yB-fd/2,hz:yB-ty}}
@@ -8975,7 +8983,7 @@ function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)retur
 piece('toxic_water',{kind:'terrain',label:'Toxic water (hurts)',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
 // ---- the crags' crag clusters and stumps (in the boulders' place in gardenProps): never in a break or before it, never within 4 of the start
 function crgRocks(G,free,mark,solidify,rn){const[rx,ry,rw,rh]=G.rect,near=(x,y,r)=>Math.hypot(x-L1.start[0],y-L1.start[1])<r;
-  if(G.isle){const S=G.isle,x=S.x-2,y=S.y0+1;solidify(x,y,4,2);G.rocks.push({x,y,w:4,d:2,hut:1,sd:(rn()*1e9)>>>0})}/* Worb's hut on the island in the clearing */
+  if(G.isle){const S=G.isle,x=S.x-3,y=S.y0+1;solidify(x,y,6,3);G.rocks.push({x,y,w:6,d:3,hut:1,sd:(rn()*1e9)>>>0})}/* Worb's hut on the island in the clearing */
   /* no boulders on the paths: they didn't read and you got stuck on them */
 }
 // ---- the edge: crags packed along the solid creep all round (nothing that blocks is undrawn): tall along the north, middling at the sides,
@@ -9011,13 +9019,14 @@ const BOG_WADE=1.2;/* tiles you can wade into a pool before it is too deep (the 
 // where you cross the mud on foot
 function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Array(N),FH:new Uint8Array(N),RP:new Uint8Array(N),runs:[],ramps:[]};
   const rowX=y=>{let a=-1,b=-1;for(let x=rx;x<rx+rw;x++)if(G.path[x+y*W]){if(a<0)a=x;b=x}return[a,b]};
-  const hy=Math.round(ry+rh*.5),[,hb]=rowX(hy),hx=hb+5;G.isle={x:hx+2,y0:hy-2,x0:hx,x1:hx+4,yb:hy};mark(hx-3,hy-6,11,11,0);
+  const hy=Math.round(ry+rh*.5),[,hb]=rowX(hy),hx=hb+6;G.isle={x:hx+3,y0:hy-3,x0:hx,x1:hx+6,yb:hy};mark(hx-3,hy-9,14,14,0);
   const gp=bogMudLay.gaps=[];for(const f of[.82,.66,.38]){const y=Math.round(ry+rh*f),[a,b]=rowX(y);if(a<0)continue;for(let yy=y-1;yy<=y+1;yy++)for(let x=a-2;x<=b+2;x++)G.path[x+yy*W]=0;gp.push({x:(a+b+1)/2,y:y+.5})}}
 // soft mud: the boardwalk's gaps, and wide flats off it (too wide to cross without the boots: the shortcuts). Painted before the water
 function bogMudLay(G,rn,blob){const[rx,ry,rw,rh]=G.rect;for(const g of bogMudLay.gaps||[])blob(g.x,g.y,2.3,'mud',(rn()*999)|0,k=>!G.path[k]);
   for(let q=0,tr=0;q<9&&tr<900;tr++){const r=4+rn()*4,x=rx+r+3+rn()*(rw-2*r-6),y=ry+r+3+rn()*(rh-2*r-8);let ok=1;
     for(let b=-r-2;b<=r+2&&ok;b++)for(let a=-r-2;a<=r+2;a++){const k=Math.floor(x+a)+Math.floor(y+b)*W;if(G.path[k]||solid[k])ok=0}if(!ok||G.isle&&Math.hypot(x-G.isle.x,y-G.isle.y0)<r+7||Math.hypot(x-L1.start[0],y-L1.start[1])<r+6)continue;
-    blob(x,y,r,'mud',(rn()*999)|0,k=>!solid[k]&&!G.path[k]);q++}}
+    blob(x,y,r,'mud',(rn()*999)|0,k=>!solid[k]&&!G.path[k]);q++}
+  const mi=2+FLOORK.indexOf('mud'),F=bogMudLay.flat=new Uint8Array(N);for(let k=0;k<N;k++)if(flOv[k]===mi)F[k]=1}/* the mud laid here, kept apart from the pools' rims */
 // the pools are too deep to wade past a tile or so: a smooth hold line in from each shore (the big pond's further out)
 function bogDeep(o){const G=gard;if(!G||!G.crag)return;for(const Q of G.pools){const D=gPondD(Q,o.x,o.y);if(D>=1||D<1e-4)continue;const ex=o.x-Q.x,ey=o.y-Q.y,L=Math.hypot(ex,ey)/D,lim=1-(Q===G.lake?CRG_WADE:BOG_WADE)/L;if(D<lim){const s=lim/D;o.x=Q.x+ex*s;o.y=Q.y+ey*s}}}
 // ---- sinking: in the soft mud you sink, slowing as you go; past halfway you're stuck and only wiggling pulls you up; all the
@@ -9036,13 +9045,17 @@ function bogGround(i0,i1,j0,j1){const G=gard;if(!G.crag)return;const u=Math.max(
   if(G.fpA){const A=G.fpA,sx=Math.max(0,(i0-1)*16),sy=Math.max(0,(j0-1)*16),w=Math.min(A.W0-sx,(i1-i0+3)*16),h=Math.min(A.H0-sy,(j1-j0+4)*16);if(w>0&&h>0){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(A.c,sx,sy,w,h,Math.round(X(sx/16)),Math.round(Y(sy/16)),w*u,h*u);ctx.restore()}}/* the tracks: wet prints holding a little sky */
   gDrawBoard(i0,i1,j0,j1);bogGroundMask(i0,i1,j0,j1);
   /* the mud and the tracks are cut out of the peat's umber mask, so the palette keeps them black and wet-blue instead of turning them peat brown */
-  if(NESA&&FMK){const f=FMK.g;f.save();f.setTransform(ctx.getTransform());f.imageSmoothingEnabled=false;f.globalCompositeOperation='destination-out';for(const A of[bogMudArt(),G.fpA]){if(!A)continue;const sx=Math.max(0,(i0-1)*16),sy=Math.max(0,(j0-1)*16),w=Math.min(A.W0-sx,(i1-i0+3)*16),h=Math.min(A.H0-sy,(j1-j0+4)*16);if(w>0&&h>0)f.drawImage(A.c,sx,sy,w,h,Math.round(X(sx/16)),Math.round(Y(sy/16)),w*u,h*u)}f.restore()}}
+  if(NESA&&FMK){const f=FMK.g;f.save();f.setTransform(ctx.getTransform());f.imageSmoothingEnabled=false;f.globalCompositeOperation='destination-out';for(const A of[bogMudArt()]){if(!A)continue;const sx=Math.max(0,(i0-1)*16),sy=Math.max(0,(j0-1)*16),w=Math.min(A.W0-sx,(i1-i0+3)*16),h=Math.min(A.H0-sy,(j1-j0+4)*16);if(w>0&&h>0)f.drawImage(A.c,sx,sy,w,h,Math.round(X(sx/16)),Math.round(Y(sy/16)),w*u,h*u)}f.restore()}}
 // the soft mud, baked once for the whole map: wet black ooze with a blue sheen where it catches the sky, its edge dithered into the peat
 // (the tiles' mud share eased across each tile, so it never ends on a tile's square edge)
 // a foot track pressed into the peat or the mud, stamped once into a map-sized layer (kept for good): a black print, in the mud a wet
 // rim of sky caught along its edge
 function bogStep(x,y,v,m){const G=gard;let A=G.fpA;if(!A){const mk=()=>{const c=document.createElement('canvas');c.width=W*16;c.height=H*16;return c},c=mk();A=G.fpA={c,x0:0,y0:0,W0:c.width,H0:c.height}}const g=A.c.getContext('2d'),px=Math.round(x*16),py=Math.round(y*16);
-  g.fillStyle='#2c3050';if(v)g.fillRect(px-1,py,3,2);else g.fillRect(px,py-1,2,3)}
+  /* a boot pressed in: the sole a dark hollow, the mud squeezed up in a pale lip round its upper side (in the mud: a wet lip that holds the sky) */
+  const SH=[' ## ','####','####',' ## ',' ## ',' ## '],L=m?'#2c3050':'#5a3c2a',D=m?'#000000':'#070505',ln=SH.length,dir=v?(P.vx>0?1:-1):(P.vy>0?1:-1);
+  const put=(a,b,c)=>{g.fillStyle=c;if(v)g.fillRect(px+(dir>0?b:-b),py+a,1,1);else g.fillRect(px+a,py+(dir>0?b:-b),1,1)};
+  for(let b=0;b<ln;b++)for(let a=0;a<4;a++){if(SH[b][a]!=='#')continue;const up=v?a===0||SH[b][a-1]!=='#':false,edge=v?false:(a===0||SH[b][a-1]!=='#');put(a-2,b-3,D);if(v&&(a===0||SH[b][a-1]!=='#'))put(a-3,b-3,L);if(!v&&(b===0||SH[b-1][a]!=='#'))put(a-2,b-4,L)}
+  if(!v)for(let b=0;b<ln;b++){const a0=SH[b].indexOf('#');put(a0-3,b-3,L)}}
 function bogMudArt(){const G=gard;if(G.mudA)return G.mudA;const mi=2+FLOORK.indexOf('mud'),c=document.createElement('canvas');c.width=W*16;c.height=H*16;const g=c.getContext('2d'),id=g.createImageData(c.width,c.height),D=id.data;
   const m=(x,y)=>x<0||y<0||x>=W||y>=H?0:flOv[x+y*W]===mi&&!G.path[x+y*W]&&!G.wet[x+y*W]?1:0,cv=(x,y)=>(m(x-1,y-1)+m(x,y-1)+m(x-1,y)+m(x,y))/4;
   for(let ty=0;ty<H;ty++)for(let tx=0;tx<W;tx++){let any=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)any|=m(tx+a,ty+b);if(!any)continue;const c00=cv(tx,ty),c10=cv(tx+1,ty),c01=cv(tx,ty+1),c11=cv(tx+1,ty+1);
@@ -9051,22 +9064,33 @@ function bogMudArt(){const G=gard;if(G.mudA)return G.mudA;const mi=2+FLOORK.inde
   g.putImageData(id,0,0);return G.mudA={c,x0:0,y0:0,W0:c.width,H0:c.height}}
 // the bog's plants: no meadow flowers; reeds by the water (the forest's own), sedge tufts thin over the peat, nothing on the mud
 function bogPlants(G,rn){const[rx,ry,rw,rh]=G.rect,RD=GPI('reed'),mi=2+FLOORK.indexOf('mud');for(let k=0;k<N;k++){G.grass[k]=0;const v=G.weed[k];if(v&&!RD.includes(v-1))G.weed[k]=0;if(flOv[k]===mi)G.weed[k]=0}
-  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]||G.path[k]||G.wet[k]||flOv[k]===mi)continue;if(gVN(x*.25,y*.25,311)>.55&&rn()<.35)G.grass[k]=1}}
+  /* how far each tile is from open water (up to 4), for the grass that rings every pool */
+  const dw=new Uint8Array(N).fill(9);for(let k=0;k<N;k++)if(G.wet[k])dw[k]=0;for(let it=0;it<4;it++)for(let k=W;k<N-W;k++)if(dw[k]>it+1&&(dw[k-1]===it||dw[k+1]===it||dw[k-W]===it||dw[k+W]===it))dw[k]=it+1;
+  const HV=[...GPI('dock'),...GPI('sprig'),...GPI('butterbur')],pk=L=>1+L[Math.floor(rn()*L.length)],H=G.isle;
+  for(let k=0;k<N;k++)if(dw[k]<=2&&flOv[k]===mi&&!(bogMudLay.flat&&bogMudLay.flat[k]))flOv[k]=0;/* the pools' banks are sedge, not the forest's mud rim */
+  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]||G.path[k]||G.wet[k]||flOv[k]===mi)continue;const d=dw[k],t=gVN(x*.25,y*.25,311);
+    if(d<=2&&rn()<.95||d===3&&rn()<.8||d===4&&rn()<.5){G.grass[k]=d<=3&&rn()<.85?2:1;if(d<=3)(G.thick||(G.thick=new Uint8Array(N)))[k]=1}/* the pools ringed thick with sedge, thinning away from the water */
+    else if(t>.4&&rn()<.55)G.grass[k]=t>.6&&rn()<.4?2:1;/* tufts over the open peat */
+    if(H){const e=Math.hypot((x+.5-H.x)/1.2,y+.5-(H.yb-1));/* Worb's hut sits in a thicket: tall sedge, dock and butterbur close round it, a gap at the door */
+      if(e<8.5&&!(Math.abs(x+.5-H.x)<2&&y>=H.yb)){G.grass[k]=2;(G.thick||(G.thick=new Uint8Array(N)))[k]=1;if(e>4.5&&rn()<(e<6.5?.55:.3))G.weed[k]=pk(HV)}}}}
 // Worb's hut: walk up to it and you get the wading boots (for now: Worb himself isn't built)
 function bogHut(){const G=gard;if(!G||!G.crag||BOOTS||!G.isle||state!=='play')return;if(Math.hypot(P.x-G.isle.x,P.y-(G.isle.yb+1.2))<2.2){BOOTS=1;P.sink=0;showBanner('WADING BOOTS','the mud no longer takes you')}}
-// ---- the boardwalk: old planks laid across the trail on posts over the wet peat, sagging, some missing (where the forest has its dirt trail).
+// ---- the boardwalk: old planks laid along the trail on posts over the wet peat, sagging, some missing (where the forest has its dirt trail).
 // Baked once for the whole map at 16 px a tile, drawn with the ground, marked as wood in the furniture mask so it takes the walnut ramp.
 function bogBoardArt(){const G=gard;if(G.bwA!==undefined)return G.bwA;const S=16,P=G.path;let x0=W,y0=H,x1=-1,y1=-1;for(let k=0;k<N;k++)if(P[k]){const x=k%W,y=(k/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
   if(x1<0)return G.bwA=null;x0--;x1++;y1++;const W0=(x1-x0+1)*S,H0=(y1-y0+1)*S,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
   const WD=[[24,18,14],[36,24,18],[63,43,35],[81,57,45],[103,75,59]]/* the walnut ramp, darkest first: #241814 #3f2b23 #51392d #674b3b */,put=(x,y,C)=>{if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255},
     on=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&P[x+y*W]===1,hs=(a,b,s)=>{const v=Math.sin(a*12.9898+b*78.233+s*7.13)*43758.5453;return v-Math.floor(v)};
-  // a plank every 4 px down the walk, across it: its top (3 rows), a dark gap; each plank's ends ragged, the odd one missing or cracked, a few sagging
-  for(let py=y0*S;py<(y1+1)*S;py+=4){const ty=Math.floor(py/S);let tx=x0;while(tx<=x1){if(!on(tx,ty)){tx++;continue}let te=tx;while(te+1<=x1&&on(te+1,ty))te++;
-      const pi=py>>2,miss=hs(pi,tx,1)<.07,a=tx*S-Math.round(hs(pi,tx,2)*4)+1,b=(te+1)*S+Math.round(hs(pi,te,3)*4)-2,sag=hs(pi,tx,4)<.15?1:0;
-      if(!miss)for(let x=a;x<=b;x++){const cr=hs(pi,x>>3,5)<.12&&(x&7)===3;for(let r=0;r<3;r++){let v=r===0?3:2;if(r===2)v=1;if(hs(x,py+r,6)<.1)v--;if(hs(pi,x>>2,7)<.08)v=Math.max(0,v-1)/* a dark stain */;if(cr)v=0;const yy=py+r+(sag&&x>a+3&&x<b-3?1:0)-y0*S;put(x-x0*S,yy,WD[Math.max(0,Math.min(4,v))])}
-        if(hs(x,py,8)<.05)put(x-x0*S,py+1-y0*S,GHM[2].match(/\w\w/g).map(s=>parseInt(s,16)))/* moss in the grain */}
-      // a post under the plank's ends now and then, its top just showing
-      if(hs(pi,tx,9)<.2){for(const px of[a-1,b+1])for(let r=0;r<4;r++)put(px-x0*S,py+r-y0*S,r?WD[0]:WD[1])}tx=te+1}}
+  // long planks laid along the walk, four abreast, following its bends: each 7 px wide, a dark seam between; their butt joints staggered,
+  // the ends ragged, the odd plank missing or cracked, a post showing beside the walk at the joints
+  const PW=7,NP=4,HW=(PW*NP+NP-1)/2,GHC=GHM[2].match(/\w\w/g).map(s=>parseInt(s,16));
+  for(let py=y0*S;py<(y1+1)*S;py++){const ty=Math.floor(py/S),mx=(G.trailX?G.trailX(py/S):(x0+x1)/2)*S,l0=Math.round(mx-HW);
+    for(let n=0;n<NP;n++){const len=40+Math.floor(hs(n,0,11)*16),off=Math.floor(hs(n,1,12)*len),seg=Math.floor((py+off)/len),sy0=(py+off)%len,miss=hs(n,seg,1)<.06,cr=hs(n,seg,5)<.1;if(miss)continue;
+      const xa=l0+n*(PW+1),rag=hs(n,seg,2)<.5?1:0;for(let c=0;c<PW;c++){const x=xa+c,tx=Math.floor(x/S);if(!on(tx,ty))continue;
+        if((sy0===0||sy0===len-1)&&(c<rag||c>=PW-rag))continue;/* ragged ends */let v=c===0?3:c===PW-1?1:2;if(sy0===0)v=3;if(sy0===len-1)v=0;/* the joint: lit end, dark butt */
+        if(hs(x,py>>2,6)<.08)v--;if(hs(seg,x,7)<.1&&hs(x,py>>3,7)<.5)v=Math.max(0,v-1)/* grain and stains */;if(cr&&c===3&&sy0>4&&sy0<len-6)v=0;put(x-x0*S,py-y0*S,WD[Math.max(0,Math.min(4,v))]);
+        if(hs(x,py,8)<.02)put(x-x0*S,py-y0*S,GHC)/* moss in the grain */}
+      if(n===0&&sy0===1&&hs(seg,0,9)<.5)for(let r=0;r<5;r++){put(l0-2-x0*S,py+r-y0*S,r?WD[0]:WD[2]);put(l0+NP*(PW+1)-x0*S,py+r-y0*S,r?WD[0]:WD[2])}/* posts */}}
   g.putImageData(id,0,0);return G.bwA={c,x0,y0,W0,H0}}
 function gDrawBoard(i0,i1,j0,j1,A0,noWood){const A=A0||bogBoardArt();if(!A)return;const u=Math.max(1,Math.round(TS/16)),sx=Math.max(0,(i0-1-A.x0)*16),sy=Math.max(0,(j0-1-A.y0)*16),ex=Math.min(A.W0,(i1+2-A.x0)*16),ey=Math.min(A.H0,(j1+2-A.y0)*16),w=ex-sx,h=ey-sy;if(w<=0||h<=0)return;
   /* lit like the ground under it: the light at each tile corner, eased across the tile and stepped in a world-fixed dither, black out of the light */

@@ -201,10 +201,10 @@ function gStumpArt(R){if(R.sart)return R.sart;const rn=gRng(R.sd),W0=176,H0=176,
 piece('gnarled_tree',{kind:'prop',label:'Gnarled dead tree (bleached, huge roots)',studio:['gnarled_tree'],art:gStumpArt,drawnBy:'gDrawCrag (src/outdoors/crags.js) with stump:1; a few placed by crgRocks, gard.stumps lists them'});
 // ---- Worb's hut (owner, Dec 11: "worb's hut is on a little island" in the clearing at the centre). A squat round hut of stacked stone, crusted
 // with lichen like the crags round it, under a shaggy mound of old reed thatch hanging over the eaves, moss growing in it; a low arched door
-// to the south (you come to it over the water), a small window glowing a dim sick green. Sized to the player (Proportion rule): the door a head
-// taller than him, the wall to his eyes, the roof's top about twice his height. Solid over its footprint (4x2), drawn like the crags (gProp).
+// to the south, a small window glowing a dim sick green. Built to scale, as a real hut beside a person: the door a little over his height,
+// the wall a head above the door, the roof's top near four times his height, six tiles across. Solid over its footprint (6x3), drawn like the crags (gProp).
 const CRG_TH=[[58,34,30],[100,64,46],[124,83,62],[160,104,72]],CRG_MS=[[38,62,26],[66,98,40]];
-function gHutArt(R){if(R.hart)return R.hart;const fw=R.w*16,fd=R.d*16,W0=fw+24,H0=fd+78,cx=W0/2,yB=H0-5,yT=yB-20,eave=yT+3,hw=fw/2-4,rw=hw+6;
+function gHutArt(R){if(R.hart)return R.hart;const fw=R.w*16,fd=R.d*16,W0=fw+24,H0=fd+130,cx=W0/2,yB=H0-5,yT=yB-40,eave=yT+3,hw=fw/2-4,rw=hw+6;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int16Array(W0*H0).fill(-1);
   const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)},put=(x,y,k)=>{if(x>=0&&y>=0&&x<W0&&y<H0)T[x+y*W0]=k};
   // the wall: stacked stones in staggered courses, each with a lit top edge, dark joints between; the round wall's ends turn away (darker)
@@ -212,17 +212,17 @@ function gHutArt(R){if(R.hart)return R.hart;const fw=R.w*16,fd=R.d*16,W0=fw+24,H
     let k=cy===4?0:bx===0?0:cy===3?3:2;if(Math.abs(ex)>.78&&k>1)k--;if(ex>.45&&k>1&&cy<3)k--;if(hs(x>>1,y>>1,2)<.06)k=Math.max(0,k-1);
     if(k>=2&&gVN(x*.2,y*.25,(R.sd&63)+3)>.68)k=10+(k>2?1:0);/* lichen */put(x,y,k)}}
   // the door: a low arch, a worn wooden frame, black inside; a flat stone at the sill
-  const dx0=Math.round(cx-7),dx1=Math.round(cx+5),dy0=yB-17;for(let y=dy0;y<=yB;y++)for(let x=dx0;x<=dx1;x++){const ax=(x-(dx0+dx1)/2)/((dx1-dx0)/2+.5),ar=y<dy0+5?(y-dy0)/5:1;if(ax*ax>ar*1.1)continue;const edge=ax*ax>ar*.62||y===dy0;put(x,y,edge?21:20)}
+  const dx0=Math.round(cx-9),dx1=Math.round(cx+7),dy0=yB-35;for(let y=dy0;y<=yB;y++)for(let x=dx0;x<=dx1;x++){const ax=(x-(dx0+dx1)/2)/((dx1-dx0)/2+.5),ar=y<dy0+8?(y-dy0)/8:1;if(ax*ax>ar*1.1)continue;const edge=ax*ax>ar*.62||y===dy0;put(x,y,edge?21:20)}
   for(let x=dx0-2;x<=dx1+2;x++){put(x,yB,1);put(x,yB+1,0)}
   // the window: a small square, the dim green glow of Worb's work inside
-  {const wx=Math.round(cx+hw*.55),wy=yT+5;for(let y=wy;y<wy+5;y++)for(let x=wx-2;x<=wx+2;x++)put(x,y,(y===wy||x===wx-2)?20:22)}
+  {const wx=Math.round(cx+hw*.55),wy=yT+9;for(let y=wy;y<wy+9;y++)for(let x=wx-4;x<=wx+4;x++)put(x,y,(y===wy||x===wx-4)?20:22)}
   // the roof: a shaggy mound of reed thatch, its eaves hanging ragged over the wall, the reeds in streaks, moss in patches, the ridge darker with age
-  const top=x=>eave-Math.round(38*Math.sqrt(Math.max(0,1-Math.pow((x-cx)/(rw+1),2)))*(1+(gVN(x*.3,1,R.sd&31)-.5)*.08));
+  const top=x=>eave-Math.round(64*Math.sqrt(Math.max(0,1-Math.pow((x-cx)/(rw+1),2)))*(1+(gVN(x*.3,1,R.sd&31)-.5)*.08));
   for(let x=Math.round(cx-rw);x<=Math.round(cx+rw);x++){const t0=top(x),hang=2+Math.floor(hs(x,3,4)*4)+(Math.abs(x-cx)<rw-4?1:0);for(let y=t0;y<=eave+hang;y++){const st=Math.floor(hs(x,Math.floor((y-t0)/5),5)*4),ex=(x-cx)/rw;
       let k=y>eave+hang-2?0:st===0?1:st===3?3:2;if(ex>.35&&k>1)k--;if(ex<-.5&&k<3&&y<eave-6)k++;if(y<t0+2)k=Math.min(k,2);
       if(gVN(x*.14,y*.18,(R.sd&63)+11)>.7&&y<eave-2)k=30+(k>1?1:0);/* moss */put(x,y,k===0?100:k+100)}}
   // a crooked pipe out of the roof's east side
-  {const px=Math.round(cx+rw*.45);for(let y=top(px)-9;y<=top(px)+2;y++){const sx=px+(y<top(px)-5?1:0);put(sx,y,1);put(sx+1,y,2);put(sx+2,y,0)}}
+  {const px=Math.round(cx+rw*.45);for(let y=top(px)-14;y<=top(px)+2;y++){const sx=px+(y<top(px)-8?1:0);put(sx,y,1);put(sx+1,y,2);put(sx+2,y,0)}}
   for(let q=0;q<W0*H0;q++){const v=T[q];if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&T[q-1]>=0)||(x<W0-1&&T[q+1]>=0)||(y>0&&T[q-W0]>=0)||(y<H0-1&&T[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
     const C=v>=130?CRG_MS[v-130]:v>=100?CRG_TH[v-100]:v===22?[96,132,44]:v===21?[70,48,26]:v===20?[5,5,7]:v>=10?CRG_LCH[v-10]:CRG_R[v],p=q*4;D[p]=C[0];D[p+1]=C[1];D[p+2]=C[2];D[p+3]=255}
   g.putImageData(id,0,0);let ty=H0;for(let q=0;q<W0*H0;q++)if(D[q*4+3]){ty=(q/W0)|0;break}return R.hart={c,W0,H0,ay:yB-fd/2,hz:yB-ty}}
@@ -236,7 +236,7 @@ function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)retur
 piece('toxic_water',{kind:'terrain',label:'Toxic water (hurts)',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
 // ---- the crags' crag clusters and stumps (in the boulders' place in gardenProps): never in a break or before it, never within 4 of the start
 function crgRocks(G,free,mark,solidify,rn){const[rx,ry,rw,rh]=G.rect,near=(x,y,r)=>Math.hypot(x-L1.start[0],y-L1.start[1])<r;
-  if(G.isle){const S=G.isle,x=S.x-2,y=S.y0+1;solidify(x,y,4,2);G.rocks.push({x,y,w:4,d:2,hut:1,sd:(rn()*1e9)>>>0})}/* Worb's hut on the island in the clearing */
+  if(G.isle){const S=G.isle,x=S.x-3,y=S.y0+1;solidify(x,y,6,3);G.rocks.push({x,y,w:6,d:3,hut:1,sd:(rn()*1e9)>>>0})}/* Worb's hut on the island in the clearing */
   /* no boulders on the paths: they didn't read and you got stuck on them */
 }
 // ---- the edge: crags packed along the solid creep all round (nothing that blocks is undrawn): tall along the north, middling at the sides,
