@@ -30,6 +30,7 @@ debug/bot-hook.js
 debug/dbg-helpers.js
 debug/inspect.js
 combat/streak-mods-pickups.js
+combat/fuel.js
 creatures/small-bugs-kill.js
 combat/damage.js
 creatures/survivors.js

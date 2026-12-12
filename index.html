@@ -1963,7 +1963,7 @@ function reset(){introT=0;FLOORT=null;/* floor textures depend on the map (the f
   if(!SWR&&!PUBM)placeWebVictims();if(CRM&&!STUDIO)cryptCobwebs();if(L1M&&!BOSSM&&!SWR&&!PUBM)cocoonRooms();buildTerr();
   rainbows=[];nextRainbow=BOSSM?1e9:rnd(150,210);
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
-  if(CRM&&!STUDIO)cryptChestOrbs();/* the crypt's chests each hold an upgrade (before the bombs take any) */
+  if(CRM&&!STUDIO){cryptChestOrbs();fuelCans()}/* the crypt's chests each hold an upgrade (before the bombs take any) */
   if(L1M&&!BOSSM&&!SWR&&!PUBM){orbCaches();bombCaches()}
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:0};npcs.length=0/* Worb is the player now (owner, Dec 10); worbPlace() set him beside the start */;/* the starting salt ring is gone */;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
@@ -2169,11 +2169,12 @@ function burnNear(T,R){const P=E.P,fr=R||atkR()*.95;let b=null,bd=fr;for(const q
 function bombRule(T){const P=E.P;if(!(E.charges>0)||E.t-(st.bombT||-9)<1.5)return false;let near=0,n=0;for(const q of T)if(q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')-.2){near+=q.w;n++}/* inside the blast */
   const held=P.gheld&&(n>=2||P.hp<P.max*.6),crowd=near>=(O.bombAt??8)&&E.charges>2/* two kept back for when held or cornered */;
   if(held||crowd){E.dropBomb();st.bombT=E.t;log(held?`held: bombing it off (hp ${P.hp.toFixed(1)})`:`bombing a crowd (weight ${near.toFixed(0)}, ${E.charges} left)`);return true}return false}
-// which weapon, the same rule everywhere: the sword for one or two things close by (or when the fuel runs low), the flame for a crowd, for
+// which weapon, the same rule everywhere: the sword for one or two things close by (or when the fuel runs low; BOTOPT.flame: only then, playing like
+// someone who keeps the flame out), the flame for a crowd, for
 // anything out of the blade's reach and for the head (its slap and tongue outreach the blade). A choice holds a few seconds; never mid-swing
 function pickWeapon(T,allow){const P=E.P;if(E.ev('CANDLE()')||P.cocoon||P.gheld||P.tongued||P.swordT>0)return;if(E.t-(st.wpT??-9)<2.5)return;
   let near=0,crowd=0,head=false;for(const q of T){const d=D(q.x,q.y,P.x,P.y)-(q.body||0);if(q.kind==='the head'&&d<8)head=true;if(d<4)crowd+=q.w;if(d<2.4)near++}
-  const want=allow&&!head&&(P.fuel<12||near>=1&&crowd<=5)?'sword':'flame';if((P.weapon||'flame')!==want){E.ev('swapWeapon()');st.wpT=E.t;log(want==='sword'?`sword out (${near} close${P.fuel<12?', fuel low':''})`:`flame back out${head?' (the head)':crowd>5?' (a crowd)':''}`)}}
+  const want=allow&&(P.fuel<12||!head&&!O.flame&&near>=1&&crowd<=5)?'sword':'flame';if((P.weapon||'flame')!==want){E.ev('swapWeapon()');st.wpT=E.t;log(want==='sword'?`sword out (${near} close${P.fuel<12?', fuel low':''})`:`flame back out${head?' (the head)':crowd>5?' (a crowd)':''}`)}}
 // a skirmish, the same everywhere: hold one target (switch only to one much nearer), burn whatever is in reach, and keep the distance its reach asks for:
 // short-reach things (bugs, beetles, foes) are kept at the flame's edge; ones that outreach the flame (a ghoul's lunge) are faced just outside their reach
 // so they wind up (and get sidestepped), then walked in on while they recover. Anything else close pushes us off a little. null: nothing to fight within R
@@ -2850,6 +2851,22 @@ function drawOrb(ox,oy,key,k,ph){const ps=TS/16,cx=Math.round(X(ox)),gy=Math.rou
   ctx.fillStyle='rgba(255,240,220,.55)';ctx.fillRect(cx-ps*3,cy-ps*4,ps*2,ps);ctx.fillRect(cx-ps*4,cy-ps*3,ps,ps*2);
   const G=MODICON[key]||MODICON.orbit;ctx.fillStyle='#1a1418';for(let j=0;j<7;j++)for(let i=0;i<7;i++)if(G[j][i]==='#')ctx.fillRect(cx+(i-3.5)*ps,cy+(j-3.5)*ps,ps,ps);
   if(Math.sin(t*3+ph)>.6){ctx.globalAlpha=k*.25;ctx.fillStyle='#fff';blob(cx,cy,R)}ctx.globalAlpha=1}
+// fuel (design bible, Combat pickups, Dec 11): the flamethrower burns fuel while it fires; the sword uses none. Refills drop in fights
+// (a dead ghoul may leave a can) and canisters lie at random spots round the map. Only the crypt runs on fuel so far: everywhere else
+// the tank stays full (fuelOn).
+//   burn   tank used per second of fire (100 = full)      drop  chance a kill leaves a can, rising as the tank runs low (low)
+//   dropV  fuel in a dropped can                          cans  canisters on the map per 1000 floor tiles, each canV, gap tiles apart
+const FUEL={burn:5,drop:.14,low:.2,dropV:20,cans:2.5,canV:35,gap:16,start:12};
+function fuelOn(){return CRM&&!STUDIO}
+function fuelBurn(dt){if(!fuelOn()){P.fuel=100;return}P.fuel=Math.max(0,P.fuel-dt*FUEL.burn);if(window.FUELST)FUELST.fire+=dt}
+// a kill in a fight: the drier the tank, the likelier a can (drop at full, drop+low when empty)
+function fuelKillDrop(x,y){if(!fuelOn())return;const ch=FUEL.drop+FUEL.low*(1-P.fuel/100);if(Math.random()>=ch)return;
+  drops.push({x:x+rnd(-.3,.3),y:y+rnd(-.2,.2),kind:'fuel',v:FUEL.dropV,life:1e9});if(window.FUELST)FUELST.dropped++}
+// canisters on open floor, spread over the maze, none by the start
+function fuelCans(){if(!fuelOn())return;let fl=0;for(let k=0;k<N;k++)if(!solid[k]&&CRY.d[k])fl++;const n=Math.round(fl/1000*FUEL.cans),got=[];
+  for(let q=0,tr=0;q<n&&tr<n*200;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;
+    if(solid[k]||!CRY.d[k]||furn[k]||isSolid(x+1,y)||isSolid(x-1,y)||isSolid(x,y+1)||isSolid(x,y-1)||Math.hypot(x-SX,y-SY)<FUEL.start||got.some(g=>Math.hypot(g[0]-x,g[1]-y)<FUEL.gap))continue;
+    got.push([x,y]);drops.push({x:x+.5,y:y+.5,kind:'fuel',v:FUEL.canV,life:1e9,can:1});q++}}
 function killMite(m){if(m.dead)return;m.dead=true;cartOnKill(m);stkKill(m);if(m.kind!=='moth')splatter(m.x,m.y,m.r>.25?1:m.kind==='flea'?.3:.6,null);sfx('splat');sfx('squeal');kills++;award(m.kind==='slick'&&m.r>.25?'big':m.kind);bestNote(m.wasp?'wasp':m.kind==='slick'&&m.r>.25?'big':m.kind);if(!CARTM&&kills>=P.nextFlame&&wpLv()<8){P.prevFlame=P.nextFlame;P.nextFlame+=FLAME_PER+wpLv()*100;upHeld()}
   const col={moth:'#6ab8ff'}[m.kind]||'#5a6e98';burst(m.x,m.y,5,col,3);
   if(m.kind==='sticky'||m.kind==='slug')paint(sticky,m.x,m.y,.8,.3);else if(m.kind==='acid'){puff(m.x,m.y,false);0}else if(false)paint(acid,m.x,m.y,.6,.25);
@@ -4501,7 +4518,7 @@ function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCi
   if(tg){const want=Math.atan2(tg.y-P.y,tg.x-P.x);let d=want-P.aim;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;P.aim+=d*Math.min(1,dt*14);
     if(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||SWD()||introT>0||P.cocoon){P.jetT=0}
     else if(P.fuel<=0){P.jetT=0;if(!CANDLE()&&Math.random()<dt*3){sfx('sputter');parts.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(P.aim)*2,vy:Math.sin(P.aim)*2,life:.2,c:'#ff8a3a',s:.06})}}
-    else{P.fuel=100;/* no fuel: the flame never runs dry (design bible) */if(P.fuel<=0){txt(P.x,P.y-1.2,'OUT OF FUEL','#ff5a4a',20);showBanner('OUT OF FUEL','find a fuel canister','#ff8a3a')}else if(P.fuel<20&&P.fuelWarn<=0){P.fuelWarn=4;txt(P.x,P.y-1.2,'fuel low','#ffb040',15);sfx('lowfuel')}}
+    else{fuelBurn(dt);/* the tank drains while it fires (src/combat/fuel.js) */if(P.fuel<=0){txt(P.x,P.y-1.2,'OUT OF FUEL','#ff5a4a',20);showBanner('OUT OF FUEL','find a fuel canister','#ff8a3a')}else if(P.fuel<20&&P.fuelWarn<=0){P.fuelWarn=4;txt(P.x,P.y-1.2,'fuel low','#ffb040',15);sfx('lowfuel')}}
     P.fuelWarn-=dt;if(P.fuel>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||SWD()||introT>0||P.cocoon))P.jetT-=dt;while(P.fuel>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||SWD()||introT>0||P.cocoon)&&P.jetT<=0){P.jetT+=.035;const a=P.aim+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man:tg.manual?1:0});FJ.on=.06;P.fired=tg.manual?2:1}
     if(false)fog.push({x:P.x+Math.cos(P.aim)*.45,y:P.y+Math.sin(P.aim)*.45,vx:0,vy:0,life:.08,max:.08,r:.14,c:'255,150,40',fl:1})}
   else{P.jetT=0;if(il>.1)P.aim=Math.atan2(iy,ix)}
@@ -5640,7 +5657,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   {const seg=(x,n,v,col,emp)=>{for(let i=0;i<n;i++){ctx.fillStyle=emp;ctx.fillRect(x+i*8,hy-10,6,12);const f=clamp(v-i,0,1);if(f>0){ctx.fillStyle=col;const h=Math.max(1,Math.round(12*f));ctx.fillRect(x+i*8,hy+2-h,6,h)}/* the HUD is on its own layer, past the palette: just the colour */}return x+n*8};
    hx=seg(hx,Math.ceil(P.max),P.hp,BAR_RED,'#3a2a26')+6;hx=seg(hx,Math.ceil(P.amax),P.armor,'#b9c2cc','#262a32')+4}
   if(CANDLE()){const fx=hx+10,low=P.candle<15&&Math.floor(t*4)%2;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5aa8':'#ffd27a';ctx.fillRect(fx,hy-8,52*P.candle/100,5);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffd9a0';ctx.fillText('CANDLE',fx+56,hy-3);if(SHLD()){const c=P.shield>0?P.shield/(P.shMax||2.6):(P.shCh??100)/100;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-2,52,3);ctx.fillStyle=P.shield>0?'#e8dcff':c>=1?'#b9a8ff':'#6a5a9a';ctx.fillRect(fx,hy-2,52*c,3);ctx.fillStyle='#c9b8ff';ctx.font='700 8px Inter,sans-serif';ctx.fillText('SHIELD',fx+56,hy+5)}ctx.font='700 14px Inter,sans-serif'}
-  else if(!BOSSM){const fx=hx+10,low=P.fuel<20&&Math.floor(t*4)%2;if(KS.mods.size){ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#e8a860';ctx.fillText([...KS.mods].map(([k,n])=>MODS[k][0].toLowerCase()+(n>1?' '+n:'')).join(' · '),fx,hy)}ctx.font='700 14px Inter,sans-serif'}
+  else if(!BOSSM){let fx=hx+10;const low=P.fuel<20&&Math.floor(t*4)%2;if(fuelOn()){/* the tank (src/combat/fuel.js): a bar like the candle's, flashing when low */ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5a4a':'#ff9a3a';ctx.fillRect(fx,hy-8,52*P.fuel/100,5);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffc890';ctx.fillText('FUEL',fx+56,hy-3);fx+=90}if(KS.mods.size){ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#e8a860';ctx.fillText([...KS.mods].map(([k,n])=>MODS[k][0].toLowerCase()+(n>1?' '+n:'')).join(' · '),fx,hy)}ctx.font='700 14px Inter,sans-serif'}
   if(!BOSSM&&!APM){ctx.fillStyle='#ffcf5a';{const nn=nests.filter(q=>!q.bossOnly&&!q.isQueen),dn=nn.filter(q=>q.state==='dead').length;ctx.fillText(`Nest ${Math.min(nn.length,dn+1)}/${nn.length}`,10,hy+22)}}spreeHud(hy);if(window.BOT&&window.BOTSTAT){const bs=window.BOTSTAT();ctx.font='700 11px Inter,sans-serif';ctx.fillStyle='#9fd0ff';ctx.fillText('BOT · seed '+mapSeed+' · '+bs.mode,10,hy+54);ctx.font='700 14px Inter,sans-serif'}
   if(false){const q=nests.find(n=>n.isQueen&&n.state!=='dead');if(q){const qx=X(q.fx),qy=Y(q.fy),dd=Math.hypot(q.fx-P.x,q.fy-P.y);if(qx<20||qx>VW-20||qy<20||qy>VH-20){const a=Math.atan2(qy-VH/2,qx-VW/2),ex=clamp(VW/2+Math.cos(a)*(VW/2-30),30,VW-30),ey=clamp(VH/2+Math.sin(a)*(VH/2-30),30,VH-30);ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.globalAlpha=.6+.3*Math.sin(t*4);ctx.fillStyle='#ff9ad0';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-9);ctx.lineTo(-4,0);ctx.lineTo(-8,9);ctx.fill();ctx.restore();ctx.fillStyle='#ff9ad0';ctx.font='700 11px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(`BIG ONE ${Math.round(dd)}m`,ex,ey+(ey>VH/2?-16:24));ctx.textAlign='left';ctx.font='700 14px Inter,sans-serif'}}}{const sv=folk.filter(f=>f.state==='saved').length,fl=folk.filter(f=>f.state==='follow').length;if(sv||fl){ctx.fillStyle='#9fe6e0';ctx.font='700 12px Inter,sans-serif';ctx.fillText(`rescued ${sv}${fl?' · with you '+fl:''}`,10,hy+38);ctx.font='700 14px Inter,sans-serif'}}
   if(CARTM)cartHud(100,hy+22);else{const sw=SWD(),lv=wpLv(),fc=sw?'216,221,228':FL_COL[P.flame-1],pr=lv>=8?1:clamp((kills-P.prevFlame)/(P.nextFlame-P.prevFlame),0,1);ctx.fillStyle=`rgb(${fc})`;ctx.font='700 13px Inter,sans-serif';const rx=BOSSM?10:100;ctx.fillText((sw?'SWORD ':CANDLE()?'BLADE ':'FLAME ')+lv,rx,hy+22);ctx.fillStyle='#2e2b2a';ctx.fillRect(rx+60,hy+13,60,8);ctx.fillStyle=`rgb(${fc})`;ctx.fillRect(rx+60,hy+13,60*pr,8);
@@ -9371,7 +9388,7 @@ function ghoulPlace(){ghouls=[];if(!CRY)return;const cand=[],wet=(x,y)=>{const k
     if(mem.length<3)continue;const A={x:cx,y:cy,sprung:0};amb.push(A);for(const m of mem)ghouls.push({x:m.x,y:m.y,amb:A,st:'sunk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}}
 function ghoulRing(g){if(CRY)(CRY.wr||(CRY.wr=[])).push({x:g.x,y:g.y+.2,b:t})}
 function ghoulLetGo(g){if(P.gheld===g){P.gheld=null;P.inv=Math.max(P.inv,1)}}
-function hurtGhoul(g,d){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='rise'&&g.k<.4)return;g.hp-=d;g.flash=.1;if(g.hp<=0){ghoulLetGo(g);g.st='die';g.k=0;bigKills++;sfx('gdie');ghoulRing(g);txt(g.x,g.y-1,'+'+award('ghoul'),'#ffcf5a',18);burst(g.x,g.y-.6,26,'#22501f',5);burst(g.x,g.y-.6,12,'#9a90b4',4)}}
+function hurtGhoul(g,d){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='rise'&&g.k<.4)return;g.hp-=d;g.flash=.1;if(g.hp<=0){ghoulLetGo(g);g.st='die';g.k=0;bigKills++;fuelKillDrop(g.x,g.y);sfx('gdie');ghoulRing(g);txt(g.x,g.y-1,'+'+award('ghoul'),'#ffcf5a',18);burst(g.x,g.y-.6,26,'#22501f',5);burst(g.x,g.y-.6,12,'#9a90b4',4)}}
 function ghoulJet(j){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&Math.hypot(g.x-j.x,g.y-.3-j.y)<.6&&(g._fh=t))hurtGhoul(g,.25*FHEAT())}
 /* a bomb (owner, Dec 11: bombs hurt ghouls): 12 of its 15, thrown back up to a tile and staggered; one holding you lets go */
 function ghoulBomb(cx,cy,tx,ty){for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||!inArea(g.x,g.y,tx,ty))continue;

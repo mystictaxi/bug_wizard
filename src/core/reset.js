@@ -29,7 +29,7 @@ function reset(){introT=0;FLOORT=null;/* floor textures depend on the map (the f
   if(!SWR&&!PUBM)placeWebVictims();if(CRM&&!STUDIO)cryptCobwebs();if(L1M&&!BOSSM&&!SWR&&!PUBM)cocoonRooms();buildTerr();
   rainbows=[];nextRainbow=BOSSM?1e9:rnd(150,210);
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
-  if(CRM&&!STUDIO)cryptChestOrbs();/* the crypt's chests each hold an upgrade (before the bombs take any) */
+  if(CRM&&!STUDIO){cryptChestOrbs();fuelCans()}/* the crypt's chests each hold an upgrade (before the bombs take any) */
   if(L1M&&!BOSSM&&!SWR&&!PUBM){orbCaches();bombCaches()}
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:0};npcs.length=0/* Worb is the player now (owner, Dec 10); worbPlace() set him beside the start */;/* the starting salt ring is gone */;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
