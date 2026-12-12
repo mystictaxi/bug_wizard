@@ -3,7 +3,7 @@
 // (taken with the sword in hand, an orb gives its sword version). Bugs keep coming in from the walls. No nests, webs, caches or fuel drain
 const UPG_BUGS=14,UPG_KINDS=['mite','mite','milli','milli','slick'];
 function upgRect(){return L1.regions[0].rects[0]}
-function upgSpots(){const r=upgRect(),ks=Object.keys(MODS),gap=3.4,x0=r[0]+r[2]/2-gap*(ks.length-1)/2;return ks.map((k,i)=>[k,x0+i*gap,r[1]+3.5])}
+function upgSpots(){const r=upgRect(),ks=Object.keys(MODS),gap=2.4,x0=r[0]+r[2]/2-gap*(ks.length-1)/2;return ks.map((k,i)=>[k,x0+i*gap,r[1]+3.5])}
 function upgOrb(k,x,y,rise){drops.push({x,y,kind:'mod',mod:k,grp:'u'+k,upg:k,cache:1,life:1e9,ph:Math.random()*6.283,rise})}
 function upgStart(){if(!UPGM)return;UPGM.t={};UPGM.sp=2;for(const[k,x,y]of upgSpots())upgOrb(k,x,y,1)}
 function upgTick(dt){if(!UPGM||state!=='play')return;const T=UPGM.t||(UPGM.t={});

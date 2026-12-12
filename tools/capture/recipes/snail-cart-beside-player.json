@@ -24,11 +24,11 @@
   "cols": [
     {
       "label": "Player ahead of the snail (front)",
-      "js": "rideStart();RIDE.talked=1;RIDE.said=1;RIDE.v=0;RIDE.ph='wait';RIDE.T=0;P.weapon='flame';RIDEFADE=0;P.x=RIDE.x+4.6;P.y=RIDE.y+.3;P.d8=2;P.face=0"
+      "js": "rideStart();RIDE.talked=1;RIDE.said=1;RIDE.v=0;RIDE.ph='wait';RIDE.T=0;P.weapon='flame';RIDEFADE=0;P.x=RIDE.x+5.4;P.y=RIDE.y+.3;P.d8=2;P.face=0"
     },
     {
       "label": "Player beside, side on",
-      "js": "rideStart();RIDE.talked=1;RIDE.said=1;RIDE.v=0;RIDE.ph='wait';RIDE.T=0;P.weapon='flame';RIDEFADE=0;P.x=RIDE.x+4.6;P.y=RIDE.y+.3;P.d8=4;P.face=2"
+      "js": "rideStart();RIDE.talked=1;RIDE.said=1;RIDE.v=0;RIDE.ph='wait';RIDE.T=0;P.weapon='flame';RIDEFADE=0;P.x=RIDE.x+5.4;P.y=RIDE.y+.3;P.d8=4;P.face=2"
     },
     {
       "label": "Player behind the cart (back)",

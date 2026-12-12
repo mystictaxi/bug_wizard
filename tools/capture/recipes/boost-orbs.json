@@ -1,0 +1,14 @@
+{
+  "title": "Boost orbs",
+  "note": "Upgrade room, the row of orbs along the north wall: Fork, Back jet, Ember ring, Flame wave, Fire trail, Long stream, Armor plate",
+  "map": "upgrades",
+  "look": "nes",
+  "anchor": [23, 11],
+  "view": [17, 3],
+  "each": "P.x=23;P.y=16",
+  "rows": [
+    {"label": "In the game's look", "js": ""},
+    {"label": "Plain look", "js": "RETRO.nes=0"}
+  ],
+  "settle": 20
+}

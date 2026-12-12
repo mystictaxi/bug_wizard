@@ -1,7 +1,7 @@
 function smash(x,y){const k=x+y*W,v=solid[k];if(v!==2&&v!==3)return;solid[k]=0;if(furn){if(v===3)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)paint(sticky,x+a+.5,y+b+.5,.5,0);furn[k]=0;fburn[k]=0}fieldDirty=true;const cx=x+.5,cy=y+.5;for(let q=0;q<14;q++){const a=Math.random()*6.283,sp=rnd(2,6);debris.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.2,vz:rnd(3,8),life:rnd(.8,1.4),s:rnd(.08,.18),c:Math.random()<.5?'#7a5a34':'#4a331b',spin:rnd(0,6)})}sfx('crack');shake=Math.max(shake,.15);burst(cx,cy,8,'#a07a48',4)}
 // ---- kill streak (zone fights only): keep killing and the flame reaches further; every 3rd step three mods rise from the floor, take one, it lasts till the zone is cleared ----
 const KS={n:0,t:9,L:0,top:0,mods:new Map(),bt:new Map(),offer:0,fb:[],wv:[],tr:[],flare:0},STK_STEP=12,STK_MAX=9,STK_GRACE=2.5;
-const MODS={fork:['Fork','#ff8a10'],back:['Back jet','#ff2a2a'],orbit:['Ember ring','#ffe41a'],wave:['Flame wave','#1aa8ff'],trail:['Fire trail','#c83cff'],reach:['Long stream','#2cff6a'],plate:['Armor plate','#3cfff0']};/* upgrades are all very bright colours *//* every one stacks (design bible: Upgrades): take it again for the next level, up to MOD_MAX */const MOD_MAX=5;/* spree bonus pickups: small top-ups, not upgrades */const BONUS={hp:['Health','#d84a4a'],ar:['Armor','#9aa6b8'],bomb:['Bomb','#e09a40']},ORB=k=>MODS[k]||BONUS[k];/* name (for the HUD), orb colour */
+const MODS={fork:['Fork','#ff8a10'],back:['Back jet','#d82800'],orbit:['Ember ring','#ffe41a'],wave:['Flame wave','#1aa8ff'],trail:['Fire trail','#c83cff'],reach:['Long stream','#2cff6a'],plate:['Armor plate','#3cfff0']};/* upgrades are all very bright colours *//* every one stacks (design bible: Upgrades): take it again for the next level, up to MOD_MAX */const MOD_MAX=5;/* spree bonus pickups: small top-ups, not upgrades */const BONUS={hp:['Health','#d84a4a'],ar:['Armor','#9aa6b8'],bomb:['Bomb','#e09a40']},ORB=k=>MODS[k]||BONUS[k];/* name (for the HUD), orb colour */
 const stkAt=L=>STK_STEP*L*(L+1)/2,stkL=n=>{let L=0;while(L<STK_MAX&&n>=stkAt(L+1))L++;return L};/* step L needs 12+24+…+12L kills in a row: 12, 36, 72 … 540 */
 /* an upgrade offer at these streak levels: two a fight, so the build grows over the run. Later nests swarm thicker and build the streak faster, so their offers sit higher (nest 1, 2, 3) */const STK_OFFERS=[[3,7],[4,8],[5,9]],STK_OFFER_N=()=>STK_OFFERS[Math.min(STK_OFFERS.length-1,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length)];
 /* sword versions (Dec 12): the same orbs, taken with the sword in hand, give these instead; ember ring, flame wave, fire trail and armor plate work with either weapon */const SW_MODS={fork:['wide','Wide cut'],back:['bcut','Back cut'],reach:['blade','Long blade']},modKey=k=>SWD()&&SW_MODS[k]?SW_MODS[k][0]:k,modName=k=>{for(const q in SW_MODS)if(SW_MODS[q][0]===k)return[SW_MODS[q][1],MODS[q][1]];return MODS[k]};
@@ -95,13 +95,15 @@ function drawTopUp(ox,oy,key,k,ph){if(NESA&&!drawTopUp.k&&!drawMod.k){drawTopUp.
   if(Math.sin(t*3+ph)>.6){ctx.globalAlpha=k*.25;ctx.fillStyle='#fff';for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(at(i,j))px(i,j)}ctx.globalAlpha=1}
 
 function drawOrb(ox,oy,key,k,ph){const ps=TS/16,cx=Math.round(X(ox)),gy=Math.round(Y(oy)),hov=Math.round((8+Math.sin(t*2.2+ph))*k),cy=gy-hov*ps,R=6*ps,col=ORB(key)[1];
+  /* drawOrb.part: 1 the orb alone (it goes through the torchlight tone, litPick), 2 the icon alone, drawn after the tone so it stays pure black */
+  const part=drawOrb.part||0,icon=()=>{const G=MODICON[key]||MODICON.orbit;ctx.globalAlpha=k;ctx.fillStyle=drawOrb.ink||'#000';for(let j=0;j<7;j++)for(let i=0;i<7;i++)if(G[j][i]==='#')ctx.fillRect(cx+(i-3.5)*ps,cy+(j-3.5)*ps,ps,ps);ctx.globalAlpha=1};if(part===2){icon();return}
   const blob=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill()};
   ctx.fillStyle=`rgba(0,0,1,${.4*k})`;ctx.beginPath();ctx.arc(cx,gy,ps*3,0,6.283);ctx.fill();ctx.globalAlpha=k;
   ctx.fillStyle='#0b0a10';blob(cx,cy,R+ps);ctx.fillStyle=col;blob(cx,cy,R);
   ctx.fillStyle='rgba(0,0,0,.35)';blob(cx+ps,cy+ps,R-ps);ctx.fillStyle=col;blob(cx-ps*.5,cy-ps*.5,R-ps*1.5);
   ctx.fillStyle='rgba(255,240,220,.55)';ctx.fillRect(cx-ps*3,cy-ps*4,ps*2,ps);ctx.fillRect(cx-ps*4,cy-ps*3,ps,ps*2);
-  const G=MODICON[key]||MODICON.orbit;ctx.fillStyle='#1a1418';for(let j=0;j<7;j++)for(let i=0;i<7;i++)if(G[j][i]==='#')ctx.fillRect(cx+(i-3.5)*ps,cy+(j-3.5)*ps,ps,ps);
-  if(Math.sin(t*3+ph)>.6){ctx.globalAlpha=k*.25;ctx.fillStyle='#fff';blob(cx,cy,R)}ctx.globalAlpha=1}
+  if(Math.sin(t*3+ph)>.6){ctx.globalAlpha=k*.25;ctx.fillStyle='#fff';blob(cx,cy,R);ctx.globalAlpha=k}
+  /* the icon in solid black, last, so the shine never greys it: what the boost is reads at a glance */if(part!==1)icon();ctx.globalAlpha=1}
 
 /* the running boosts in the HUD: name and level in the boost's colour, a bar under it draining as its time runs out. A side panel stacks them up from its bottom line, the top bar runs them along */
 function boostHud(x,y,side){if(!KS.mods.size)return;ctx.save();ctx.font='700 10px Inter,sans-serif';ctx.textAlign='left';let i=0;
