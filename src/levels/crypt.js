@@ -67,7 +67,7 @@ function cryptWater(){const d=new Uint8Array(N),alg=new Uint8Array(N);
   for(const[x,y,w,h]of L1.deep||[])for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(d[k])d[k]=2}
   // the walls, as the castle keeps them in its 3/4 view: only a passage's north wall stands its full height (its face over the rock behind it);
   // every other wall (south walls, the sides of the north-south passages, the rock between) stays low, so it never hides you or the way on
-  for(let k=W;k<N-W;k++)if(solid[k]===1&&wallH[k]<50){const fl=q=>q>=0&&(solid[q]===0||solid[q]===11),s=k+W;/* tall only on a passage's north side, and only where no floor lies behind it as far back as it is tall, or it would hide him there (owner, Dec 10) */let bh=0;for(let q=1;q<=Math.ceil(wallH[k])+1;q++)if(fl(k-q*W))bh=1;if(!fl(s)||bh)wallH[k]=.6}
+  for(let k=W;k<N-W;k++)if(solid[k]===1&&wallH[k]<50){const fl=q=>q>=0&&(solid[q]===0||solid[q]===11),s=k+W;/* tall only on a passage's north side, and only where no floor lies behind it as far back as it is tall, or it would hide him there (owner, Dec 10) */let bh=0;for(let q=1;q<=Math.ceil(wallH[k])+1;q++)if(fl(k-q*W)){bh=q;break}if(!fl(s))wallH[k]=.6;else if(bh)wallH[k]=Math.max(.6,Math.min(wallH[k],bh-2))/* floor behind it: as tall as it can be and still leave the passage behind in sight */}
   // how scummed each tile is, eased over the tiles round it (5x5, water only), so a scummed passage fades into a fringed one over a few tiles
   const fu=new Float32Array(N);for(let k=0;k<N;k++){if(!d[k])continue;const x=k%W,y=(k/W)|0;let f=0,n=0;for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const xx=x+c,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=xx+yy*W;if(!d[j])continue;n++;if(alg[j]===2)f++}fu[k]=n?f/n:0}
   cryptCols();
