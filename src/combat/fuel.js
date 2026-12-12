@@ -4,7 +4,7 @@
 //   burn   tank used per second of fire (100 = full)      drop  chance a kill leaves a can, rising as the tank runs low (low)
 //   dropV  fuel in a dropped can                          cans  canisters on the map per 1000 floor tiles, each canV, gap tiles apart
 const FUEL={burn:5,drop:.14,low:.2,dropV:20,cans:2.5,canV:35,gap:16,start:12};
-function fuelOn(){return CRM&&!STUDIO}
+function fuelOn(){return CRM&&!STUDIO&&!UPGM}
 function fuelBurn(dt){if(!fuelOn()){P.fuel=100;return}P.fuel=Math.max(0,P.fuel-dt*FUEL.burn);if(window.FUELST)FUELST.fire+=dt}
 // a kill in a fight: the drier the tank, the likelier a can (drop at full, drop+low when empty)
 function fuelKillDrop(x,y){if(!fuelOn())return;const ch=FUEL.drop+FUEL.low*(1-P.fuel/100);if(Math.random()>=ch)return;

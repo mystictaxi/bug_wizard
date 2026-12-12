@@ -123,7 +123,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 17 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1, apIn, cellRect |
-| `levels/crypt.js` | 116 | L1CR, CRY_G, cryptLayout, cryptChests, cryptChestOrbs, cryptChestTick, cryptDress, cryptWalls, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs |
+| `levels/crypt.js` | 132 | L1CR, CRY_G, cryptLayout, cryptChests, cryptChestOrbs, cryptChestTick, cryptDress, cryptWalls, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs, UPG_R, upgLayout, upgSpots, upgOrbs, upgTick, upgLights |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 136 | wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
 | `props/sconces-decor-art.js` | 31 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
@@ -278,7 +278,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `modes/swarm-test.js` | 15 | SWARMM, swarmDrop, gameOver, win, clock |
 | `ui/bestiary.js` | 19 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
-| `ui/bestiary-ui.js` | 51 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, endJoy, SPD, setSchem |
+| `ui/bestiary-ui.js` | 52 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, endJoy, SPD, setSchem |
 | `modes/bench.js` | 15 | — |
 | `pub/opening.js` | 4 | — |
 | `pub/talk-lines.js` | 34 | TALK |

@@ -4,11 +4,12 @@
 //   algae  'full' (scummed over from wall to wall) or 'edge' (a fringe along the walls)
 // and the level a list of knee-deep sinks, deep: [[x,y,w,h],...] (where the dead will rise, later). Everywhere else is ankle deep.
 // CRY (built after the level, cryptWater): per tile d (0 dry, 1 ankle, 2 knee) and alg (0 none, 1 edge, 2 full); drawn by cryptWaterDraw.
-const L1CR=levelIn(/*@JSON levels/crypt.json@*/);let CRM=false,CRY=null;
+const L1CR=levelIn(/*@JSON levels/crypt.json@*/);let CRM=false,CRY=null,UPGM=false/* the upgrade test room (#upgrades): the crypt's engine, one hall */;
 // the maze: square junctions (cw tiles) on a grid px apart across and py apart down; the walls between are thick enough that a wall's
 // face (4.4 tiles tall in the 3/4 view) stands over its own solid rock, never over the passage beyond it
 const CRY_G={px:11,py:13,cw:7};/* py: 6 rows of rock between two passages, so a north wall stands its full chamber height and still leaves the passage behind it in sight *//* passages 7 tiles wide, so the great head fits down every one */
 function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.rects[0],rn=seedRng(((mapSeed||7)*7919+13)|0),ri=n=>Math.floor(rn()*n);
+  if(UPGM)return upgLayout(J,A);
   const{px,py,cw}=CRY_G,nx=Math.floor((aw-cw)/px)+1,ny=Math.floor((ah-cw)/py)+1,NC=nx*ny,cx=i=>ax+i*px,cy=j=>ay+j*py;
   // a spanning maze (depth first), then loops: most dead ends joined on, and a few extra links, so it is a warren rather than a tree
   const link=new Set(),key=(a,b)=>a<b?a+','+b:b+','+a,nb=c=>{const i=c%nx,j=(c/nx)|0,o=[];if(i>0)o.push(c-1);if(i<nx-1)o.push(c+1);if(j>0)o.push(c-nx);if(j<ny-1)o.push(c+nx);return o};
@@ -45,7 +46,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
 // chests round the maze (owner, Dec 10; stone, since it's a crypt): up to five, each at the back of a dead end (else in a quiet junction),
 // against its far wall, away from the start; each hides an upgrade orb (cryptChestOrbs, at reset). Walk into one and you shove its lid
 // aside (cryptChestTick): the orb rises
-function cryptChests(){const out=[],fl=(x,y)=>!solid[x+y*W],cand=[];L1.chests=out;
+function cryptChests(){const out=[],fl=(x,y)=>!solid[x+y*W],cand=[];L1.chests=out;if(UPGM)return;
   for(const r of L1.regions){if(!/^c\d/.test(r.id))continue;const[x,y,w,h]=r.rects[0],mx=x+(w>>1),my=y+(h>>1);if(Math.hypot(mx-L1SX,my-L1SY)<14)continue;
     const op={n:fl(mx,y-1),s:fl(mx,y+h),w:fl(x-1,my),e:fl(x+w,my)},no=Object.values(op).filter(Boolean).length,
       spot=!op.n?[mx-1,y]:!op.s?[mx-1,y+h-1]:!op.w?[x,my]:!op.e?[x+w-2,my]:null;/* two tiles across, against the closed side */
@@ -96,7 +97,7 @@ const CRY_WAVES=[5,7,9];
 function crySwarmTick(dt){if(!CRY||!CRY.sw||state!=='play')return;for(const S of CRY.sw){const[x,y,w,h]=S.rect,inside=P.x>x+.8&&P.x<x+w-.8&&P.y>y+.8&&P.y<y+h-.8;
     if(S.st==='idle'){if(inside){S.st='on';S.wave=0;S.next=.6;sfx('groan')}continue}if(S.st!=='on')continue;
     const live=ghouls.filter(g=>g.sw===S&&g.st!=='die'&&!g.gone).length;if(live)continue;
-    if(S.wave>=CRY_WAVES.length){S.st='done';stkOffer();continue}/* cleared: three orbs, take one */
+    if(S.wave>=CRY_WAVES.length){if(UPGM){S.st='on';S.wave=0;S.next=4;continue}/* the test room: the waves start over after a breather */S.st='done';stkOffer();continue}/* cleared: three orbs, take one */
     if((S.next-=dt)>0)continue;const n=CRY_WAVES[S.wave++];S.next=1.6;
     for(let q=0,tr=0;q<n&&tr<400;tr++){const gx=x+1+Math.random()*(w-2),gy=y+1+Math.random()*(h-2),d=Math.hypot(gx-P.x,gy-P.y),k=Math.floor(gx)+Math.floor(gy)*W;
       if(d<3.2||d>9||!CRY.d[k]||solid[k]||!ghoulFree(gx,gy)||ghouls.some(o=>o.st!=='die'&&Math.hypot(o.x-gx,o.y-gy)<1.4))continue;
@@ -114,3 +115,18 @@ function cryptCobwebs(){if(!webT||!webWall)return;const sw=new Set(L1R.filter(r=
       const mx=i+dx*n/2,my=j+dy*n/2;if(ok&&Math.hypot(mx-SX,my-SY)>10)cs.push({t,x:mx,y:my})}}
   for(let q=cs.length-1;q>0;q--){const r=Math.floor(Math.random()*(q+1));[cs[q],cs[r]]=[cs[r],cs[q]]}
   for(const c of cs){if(Math.random()>COB.keep||WEB.walls.some(w=>Math.hypot(w.x-c.x,w.y-c.y)<COB.gap))continue;makeWebWall(c.t)}}
+
+// ---- the upgrade test room (#upgrades, the title's Upgrade room button): one flooded hall with every upgrade orb in a row along its
+// north wall and ghoul waves that never stop. An orb you take comes back a second later, so you can stack it to 5; a full one stays put
+// (taken with the sword in hand, an orb gives its sword version). No head, no chests, no webs, no fuel drain
+const UPG_R={w:33,h:25};
+function upgLayout(J,A){const[ax,ay,aw,ah]=A.rects[0],{w,h}=UPG_R,x=ax+Math.floor((aw-w)/2),y=ay+Math.floor((ah-h)/2),rect=[x,y,w,h];
+  J.regions=[{id:'swarm1',name:'Upgrade room',kind:'room',rects:[rect],algae:'edge',grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'}];
+  /* a few piers to weave round, as in the crypt's halls: one line across the middle third */J.cols=[x+10,x+w-11].map(xx=>[xx,y+Math.floor(h/2)-1,1,4.4,'pier']);
+  J.deep=[];J.start=[x+w/2,y+h-3];J.supply=J.start.slice();levelIn(J);return J}
+function upgSpots(){const r=L1.regions[0].rects[0],ks=Object.keys(MODS),gap=3.2,x0=r[0]+r[2]/2-gap*(ks.length-1)/2;return ks.map((k,i)=>[k,x0+i*gap,r[1]+3.2])}
+function upgOrbs(){if(!UPGM)return;UPGM.t={};for(const[k,x,y]of upgSpots())drops.push({x,y,kind:'mod',mod:k,grp:'u'+k,upg:k,cache:1,life:1e9,ph:Math.random()*6.283,rise:1})}
+function upgTick(dt){if(!UPGM||state!=='play')return;const T=UPGM.t||(UPGM.t={});for(const[k,x,y]of upgSpots()){if(drops.some(d=>d.upg===k&&d.life>0)){T[k]=0;continue}
+  if((T[k]=(T[k]||0)+dt)>1)drops.push({x,y,kind:'mod',mod:k,grp:'u'+k,upg:k,cache:1,life:1e9,ph:Math.random()*6.283,rise:0})}}
+/* the room is lit all over (a test room: you see every orb and every ghoul), a grid of steady pale lights 5 tiles apart */
+function upgLights(add){if(!UPGM)return;const[x,y,w,h]=L1.regions[0].rects[0];for(let j=y+2;j<y+h;j+=5)for(let i=x+2;i<x+w;i+=5)add(i+.5,j+.5,7,.5,'200,210,230')}
