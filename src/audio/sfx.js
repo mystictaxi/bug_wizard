@@ -39,6 +39,7 @@ const GAP={hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,carts
 function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
   try{switch(name){
     case'tink':tone(rnd(1500,1900),.05,'square',.05,600);noise(.04,4000,'highpass',.08);break;
+    case'bomb':/* your bomb: the boom, a little quieter */noise(1,1600,'lowpass',.62,.7,110);tone(95,.6,'sine',.48,34);tone(55,1,'triangle',.28,28);noise(.25,5000,'highpass',.17);break;
     case'boom':noise(1,1600,'lowpass',.9,.7,110);tone(95,.6,'sine',.7,34);tone(55,1,'triangle',.4,28);noise(.25,5000,'highpass',.25);break;
     case'hammer':tone(rnd(140,165),.07,'square',.035,85);noise(.06,1100,'lowpass',.16);break;
      case'place':tone(440,.05,'square',.1);tone(300,.07,'square',.08,null,.05);break;
