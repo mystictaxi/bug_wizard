@@ -4752,7 +4752,7 @@ function pWaterY(wd){const ua=Math.max(1,Math.round(TS/16)),D=CRM?8:4.5,X2=CRM?1
    ZOOM.f runs 0..1 (how far in), ZOOM.k is how many whole steps in. The game is only ever drawn at whole steps: the glide itself is the finished
    frame scaled about the screen's middle in the CRT pass (ZOOM.s), so it moves smoothly and costs nothing; the moment it lands the game switches
    to drawing at the new step, which shows the same picture. */
-const ZOOM={f:0,k:1,glide:.6,on:0,s:1,ox:0,oy:0,desk:.5,fix:1,scenes:0}/* desk: steps closer the game plays at on a desktop (a half step is drawn at the whole step below and scaled up by fix); scenes: whether scripted scenes zoom (off while desktop plays close) *//* on: drawn at the zoomed step; s: the extra scale the CRT pass adds; ox, oy: where the following camera leans (tiles from the player) */;
+const ZOOM={f:0,k:1,glide:.6,on:0,s:1,ox:0,oy:0,desk:0,fix:1,scenes:0}/* desk: steps closer the game plays at on a desktop (a half step is drawn at the whole step below and scaled up by fix); scenes: whether scripted scenes zoom (off while desktop plays close) *//* on: drawn at the zoomed step; s: the extra scale the CRT pass adds; ox, oy: where the following camera leans (tiles from the player) */;
 function zoomSet(f){f=f<0?0:f>1?1:f;ZOOM.f=f;const on=f>=1?1:0;if(on!==ZOOM.on){ZOOM.on=on;resize()}
   const b=ZOOM.base||pixS;ZOOM.s=ZOOM.fix*(b+ZOOM.k*f)/(b+ZOOM.k*on);}
 /* with the CRT and NES passes both off, the finished frame is scaled up on the canvas itself (a CSS scale would move every click) */
@@ -4768,7 +4768,7 @@ function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;if(!ZOOM.scenes){zoomSet(0);return
 function zoomPt(x,y){const s=ZOOM.s||1;return[VW/2+(x-VW/2)/s,VH/2+(y-VH/2)/s]}
 /* the game view is a square (the torch only lights a circle anyway): VIEW tiles across on a desktop, with the HUD in panels at the sides;
    on a phone the square spans the width and the HUD sits above and below it. VIEW is in screen (CSS) pixels. */
-const VIEW={on:0,x:0,y:0,s:0,side:0,tiles:14};
+const VIEW={on:0,x:0,y:0,s:0,side:0,tiles:16};
 function viewRect(){const V=VIEW;V.on=!STUDIO&&!PUBM&&!(typeof SCHEM!=='undefined'&&SCHEM)?1:0;if(!V.on){V.x=V.y=0;V.s=Math.max(VW,VH);return}
   const td=TS*(ZOOM.fix||1);if(VW>=VH){V.side=1;V.s=Math.round(Math.min(V.tiles*td,VH,VW-2*180));V.x=Math.round((VW-V.s)/2);V.y=Math.round((VH-V.s)/2)}
   else{V.side=0;V.s=Math.round(Math.min(VW,VH-2*72));V.x=Math.round((VW-V.s)/2);V.y=Math.round((VH-V.s)/2)}}
