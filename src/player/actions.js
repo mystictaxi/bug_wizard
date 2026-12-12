@@ -72,7 +72,9 @@ function swingPose(p){const A=P.swA,Wr=a=>((a+Math.PI)%6.283+6.283)%6.283-Math.P
   /* held pixel frames, not a smooth sweep (owner: smooth read as wooden): a half-lift, the wind-up held overhead, one fast smear frame mid-cut (the blow lands), then the follow-through held at the end */
   if(p<SW_UP)return{s,aUp,d,a:null,raise:p<.1&&side&&!low?.5:1/* the half-lift only for the overhead chop: elsewhere it would drag the blade across his face */,cut:0,sweep:!side,low};const e=p<.52?.55:1;return{s,aUp,d,a:aUp+d*e,raise:1-e,cut:e,sweep:!side,low}}
 /* start a two-handed swing: the blow itself waits for the cut (swordTick) */function swordSwing(A,SR,arc,D){P.swordT=SW_DUR;P.swDur=SW_DUR;P.swMode=SW_DUR+.3;jets.length=0;FJ.on=0;P.swA=A;P.aim=A;P.swId++;P.swPend={A,SR,arc,D}}
-function swordTick(){const q=P.swPend;if(!q)return;if(!(P.swordT>0)||1-P.swordT/(P.swDur||SW_DUR)>=SW_LAND){P.swPend=null;sfx('slash');swordBlow(q.A,q.SR,q.arc,q.D)}}
+/* wide cut: the arc's half-width grows each level until at 5 it hits all round him */const swArc=()=>MOD('wide')>=MOD_MAX?3.3:1.15+(Math.PI-1.15)*MOD('wide')/MOD_MAX,
+  /* back cut: every swing also cuts behind him, a little shorter and lighter, longer and harder each level */bcutR=SR=>SR*(.7+.06*MOD('bcut')),bcutD=D=>Math.round(D*(.4+.12*MOD('bcut')));
+function swordTick(){const q=P.swPend;if(!q)return;if(!(P.swordT>0)||1-P.swordT/(P.swDur||SW_DUR)>=SW_LAND){P.swPend=null;sfx('slash');swordBlow(q.A,q.SR,q.arc,q.D);if(MOD('bcut')&&q.arc<Math.PI){const b=q.A+Math.PI;P.swBk=.16;swordBlow(b,bcutR(q.SR),Math.min(1.15,Math.PI-q.arc),bcutD(q.D))}}}
 function swordHit(A,SR,arc,D){P.swordT=.24;P.swDur=.24;P.swMode=.75;P.swA=A;P.aim=A;P.swId++;sfx('slash');swordBlow(A,SR,arc,D)}
 function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;killMite(m)}

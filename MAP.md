@@ -142,7 +142,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/bot-hook.js` | 625 | st, log, D, field, bfs, BFS_TOX, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, sporeAt, flameClear, walkable, wallGap, steer, fight, nestBox, isNest, nestApproach, dodge, aimAt, burnNear, bombRule, pickWeapon, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, lookSpot, cyTour, forestWander, bossReady, kmap, look, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
 | `debug/inspect.js` | 110 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
-| `combat/streak-mods-pickups.js` | 101 | smash, KS, MODS, stkAt, MOD, stkFight, stkReset, stkKill, SP, spreeKill, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb |
+| `combat/streak-mods-pickups.js` | 102 | smash, KS, MODS, stkAt, MOD, stkFight, stkReset, stkKill, SP, spreeKill, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb |
 | `combat/fuel.js` | 16 | FUEL, fuelOn, fuelBurn, fuelKillDrop, fuelCans |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
 | `combat/damage.js` | 26 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer |
@@ -156,9 +156,9 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
 | `props/furniture-burning.js` | 64 | scorchRunner, runnerFire, RUNB, drawCover, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
 | `audio/music.js` | 94 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, updMusic, updateNests |
-| `player/actions.js` | 92 | dropBait, BOMB_R, explode, lightHearth, drawGlints, spinPush, useShield, updShBtn, candleR, candleTick, chopHits, chopTick, upFlame, upSword, SW_DUR, swingPose, swordTick, swordHit, swordBlow, swapWeapon, upArmor, grantWhip |
+| `player/actions.js` | 94 | dropBait, BOMB_R, explode, lightHearth, drawGlints, spinPush, useShield, updShBtn, candleR, candleTick, chopHits, chopTick, upFlame, upSword, SW_DUR, swingPose, swordTick, swordHit, swordBlow, swapWeapon, upArmor, grantWhip |
 | `bosses/beetle.js` | 22 | bSpan, beetleAt, lineClear, plan, CHARGE_TILES, MINI_STEP, chargeBand, lane |
-| `bosses/centipede.js` | 62 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, bandShade, litSprite, drawSwordFx, recoil, onBeat, beetleStep |
+| `bosses/centipede.js` | 65 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, bandShade, litSprite, drawSwordFx, recoil, onBeat, beetleStep |
 | `cart/cart.js` | 20 | NOCART, CART_SPEED, CART_COST, CDIR, upLoad, upSave, upApply, cartF, cartBox, cartFits, cartDist, cartNear, cartSpot |
 | `levels/great-hall-gate.js` | 6 | GATE, gateInit |
 | `levels/intro-approach.js` | 37 | INN, castleInside, AMB, ambOut, chirr, enterCastle, entryTick, gateTick, endCard, cartInit |
