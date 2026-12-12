@@ -1,0 +1,71 @@
+{
+ "title": "Sword on every facing",
+ "note": "Sword in hand, every facing, at rest and through a swing",
+ "map": "upgrades",
+ "look": "plain",
+ "view": [
+  3,
+  3
+ ],
+ "anchor": "player",
+ "scale": 4,
+ "setup": "P.weapon='sword';updBtns()",
+ "each": "P.x=23;P.y=22;KS.mods.clear()",
+ "rows": [
+  {
+   "label": "At rest",
+   "js": "__step(2)"
+  },
+  {
+   "label": "Wind-up",
+   "js": "P.swId=0;swordSwing(P.aim,swordR(),swArc(),1);__step(5)"
+  },
+  {
+   "label": "Overhead",
+   "js": "P.swId=0;swordSwing(P.aim,swordR(),swArc(),1);__step(8)"
+  },
+  {
+   "label": "Cut",
+   "js": "P.swId=0;swordSwing(P.aim,swordR(),swArc(),1);__step(13)"
+  },
+  {
+   "label": "Follow-through",
+   "js": "P.swId=0;swordSwing(P.aim,swordR(),swArc(),1);__step(18)"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Right",
+   "js": "P.d8=0;P.aim=0.0;P._fa=0.0"
+  },
+  {
+   "label": "Down-right",
+   "js": "P.d8=1;P.aim=0.7853981633974483;P._fa=0.7853981633974483"
+  },
+  {
+   "label": "Down",
+   "js": "P.d8=2;P.aim=1.5707963267948966;P._fa=1.5707963267948966"
+  },
+  {
+   "label": "Down-left",
+   "js": "P.d8=3;P.aim=2.356194490192345;P._fa=2.356194490192345"
+  },
+  {
+   "label": "Left",
+   "js": "P.d8=4;P.aim=3.141592653589793;P._fa=3.141592653589793"
+  },
+  {
+   "label": "Up-left",
+   "js": "P.d8=5;P.aim=3.9269908169872414;P._fa=3.9269908169872414"
+  },
+  {
+   "label": "Up",
+   "js": "P.d8=6;P.aim=4.71238898038469;P._fa=4.71238898038469"
+  },
+  {
+   "label": "Up-right",
+   "js": "P.d8=7;P.aim=5.497787143782138;P._fa=5.497787143782138"
+  }
+ ],
+ "settle": 2
+}
