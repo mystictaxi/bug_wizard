@@ -254,7 +254,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
 | `outdoors/crags.js` | 264 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, CRG_MSF, crgFlat, CRG_HS, crgIsles, CRG_FALL, crgFallDraw, crgShoreStones, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |
-| `outdoors/bog.js` | 156 | BOOTS, BOG_WADE, bogLayout, bogBoardPools, bogMudLay, bogDeep, bogSoft, bogMud, bogGround, BOG_FP, bogStep, bogPrints, bogPrint, bogMudArt, bogPlants, bogHut, bogBoardArt, gDrawBoard, bogPeatTex, bogGroundMask, bogRain, bogRainDraw, bogRainSnd |
+| `outdoors/bog.js` | 182 | BOOTS, BOG_WADE, bogLayout, bogBoardPools, bogMudLay, bogOnBoard, bogDeep, bogSoft, bogMud, bogGround, BOG_FP, bogStep, bogPrints, bogPrint, bogMudArt, bogPlants, bogHut, bogBoardArt, gDrawBoard, bogPeatTex, bogGroundMask, bogRain, bogRainDraw, bogRainSnd, BOG_NDL, bogPine |
 | `outdoors/deer.js` | 62 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gSporeHold, gardenTick |
 | `render/walls.js` | 53 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
 | `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |

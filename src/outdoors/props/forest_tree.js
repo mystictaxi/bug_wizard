@@ -34,7 +34,7 @@ const gShroomy=T=>!T.lo&&T.lx==null&&((Math.imul((T.x*73856093)^(T.y*19349663),0
 // Sizes mixed, young (about 1 tile through) to old (2.5); two in each eight are odd: a dead snag broken off 3-5 tiles up (splintered, its top a
 // ring-marked disc at real depth round a rotten hollow, a stub or two of limb) and a trunk forking in two. Bare limbs only from 3.5 tiles up,
 // well above the wizard, forking once and fading out with the trunk.
-function gTreeSimple(T){const key='s'+(T.ck||T.sd)+(T.lo?'l'+T.lo:'')+(T.dt?'d':'')+(gShroomy(T)?'m'+T.x+','+T.y:'');if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
+function gTreeSimple(T){if(T.pine)return bogPine(T);const key='s'+(T.ck||T.sd)+(T.lo?'l'+T.lo:'')+(T.dt?'d':'')+(gShroomy(T)?'m'+T.x+','+T.y:'');if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
   const rn=gRng(T.sd^0x5bd1),W0=16*8,tH=16*9,rD=16*2+4,H0=tH+rD,cx=W0/2,ay=tH,N=W0*H0,c=document.createElement('canvas');c.width=W0;c.height=H0;
   const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,Z=new Float32Array(N).fill(-1e9),V=new Float32Array(N),K=new Uint8Array(N),MS=new Uint8Array(N);
   const RT=new Uint8Array(N);let inRoot=0;/* which pixels are root: no torch rim on them (owner, Dec 9) */const put=(x,y,dep,v,k,ms)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(dep<=Z[q])return;Z[q]=dep;V[q]=v;K[q]=k;MS[q]=ms?1:0;RT[q]=inRoot};

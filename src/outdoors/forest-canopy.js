@@ -6,7 +6,7 @@
 // between. Never more than about half a tile of leaves over the walkable ground (only bare twigs reach further), so it never hides you.
 const FCAN_PAD=10;
 function fCanopyBake(G){const[rx,ry,rw,rh]=G.rect,S=16,PD=FCAN_PAD*S/* headroom above the map: the north crowns stand over row 0 */,CW=W*S,CH=H*S+PD,rn=gRng(((rx*7919)^(rw*104729)^(Math.random()*1e9))>>>0);
-  const LF=[[8,16,12],[12,26,18],[18,38,24],[26,52,30],[36,68,38],[50,88,50]],BK=GBARK;
+  const LF=G.crag?[[14,10,8],[26,18,12],[40,28,16],[56,38,22],[72,50,28],[90,64,34]]/* the bog: the same limbs, their leaves dead and brown */:[[8,16,12],[12,26,18],[18,38,24],[26,52,30],[36,68,38],[50,88,50]],BK=GBARK;
   const x0=rx*S,x1=(rx+rw)*S,yN=(ry-2)*S+PD,yS=(ry+rh)*S+PD;
   const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d'),id=g.createImageData(CW,CH),D=id.data,HS=(x,y)=>((((x*374761393)^(y*668265263))*1274126177)>>>0)/4294967296;
   const BKm=new Uint8Array(CW*CH);/* which pixels are bark (limbs): they take the moon rim */

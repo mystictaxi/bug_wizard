@@ -22,7 +22,7 @@ function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Ar
       const end=sd>0?x2>=ex:x2<=ex;if(end)x2=ex;x2=sn(x2);y2=sn(y2);if(Math.hypot(x2-H.x,y2-hy)<9)break;bw.push([x,y,x2,y2,1]);x=x2;y=y2;if(end)break}}
   /* the tiles the boards cover: walkable, over the water too (bogDeep lets you stand there) */
   const BT=G.bwT=new Uint8Array(N);for(const[a,b,c,d]of bw){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1;for(let y=Math.floor(Math.min(b,d))-1;y<=Math.max(b,d)+1;y++)for(let x=Math.floor(Math.min(a,c))-1;x<=Math.max(a,c)+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;
-    const k=x+y*W,t=Math.max(0,Math.min(1,((x+.5-a)*dx+(y+.5-b)*dy)/L2));if(GM[k]||Math.hypot(x+.5-a-dx*t,y+.5-b-dy*t)>.72)continue;BT[k]=1;G.path[k]=1}}}
+    const k=x+y*W,t=Math.max(0,Math.min(1,((x+.5-a)*dx+(y+.5-b)*dy)/L2));if(GM[k]||Math.hypot(x+.5-a-dx*t,y+.5-b-dy*t)>1.05)continue;BT[k]=1;G.path[k]=1}}}
 // pools set down on the boardwalk's line, so it runs out over the water (after the other pools; kept a narrow strip apart from them)
 function bogBoardPools(G,rn){const[rx,ry,rw,rh]=G.rect,S=(G.bw||[]).filter(s=>s[4]!==2);let made=0;if(!S.length)return;
   for(let tr=0;tr<600&&made<11;tr++){const s=S[Math.floor(rn()*S.length)],L=Math.hypot(s[2]-s[0],s[3]-s[1])||1,f=.25+rn()*.5,r=3+rn()*2.2,o=(rn()-.5)*r*.9,x=s[0]+(s[2]-s[0])*f-(s[3]-s[1])/L*o,y=s[1]+(s[3]-s[1])*f+(s[2]-s[0])/L*o;
@@ -36,7 +36,10 @@ function bogMudLay(G,rn,blob){const[rx,ry,rw,rh]=G.rect;for(const g of bogMudLay
     blob(x,y,r,'mud',(rn()*999)|0,k=>!solid[k]&&!G.path[k]);q++}
   const mi=2+FLOORK.indexOf('mud'),F=bogMudLay.flat=new Uint8Array(N);for(let k=0;k<N;k++)if(flOv[k]===mi)F[k]=1}/* the mud laid here, kept apart from the pools' rims */
 // the pools are too deep to wade past a tile or so: a smooth hold line in from each shore (the big pond's further out)
-function bogDeep(o){const G=gard;if(!G||!G.crag)return;const B=G.bwT,dp=(x,y)=>{if(B&&B[Math.floor(x)+Math.floor(y)*W])return null/* on the boards */;for(const Q of G.pools){const D=gPondD(Q,x,y);if(D>=1||D<1e-4)continue;const L=Math.hypot(x-Q.x,y-Q.y)/D;if(D<1-(Q===G.lake?CRG_WADE:BOG_WADE)/L)return Q}return null};
+// on the boards: within reach of a board's middle line (not where it is broken), so you can walk the full plank at any angle
+function bogOnBoard(x,y){const G=gard,B=G&&G.bw;if(!B)return false;const k=Math.floor(x)+Math.floor(y)*W;if(G.bwGap&&G.bwGap[k])return false;if(G.bwT&&G.bwT[k])return true;
+  for(const[a,b,c,d]of B){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/L2));if(Math.hypot(x-a-dx*t,y-b-dy*t)<1)return true}return false}
+function bogDeep(o){const G=gard;if(!G||!G.crag)return;const dp=(x,y)=>{if(bogOnBoard(x,y))return null/* on the boards */;for(const Q of G.pools){const D=gPondD(Q,x,y);if(D>=1||D<1e-4)continue;const L=Math.hypot(x-Q.x,y-Q.y)/D;if(D<1-(Q===G.lake?CRG_WADE:BOG_WADE)/L)return Q}return null};
   const ox=o.bdX,oy=o.bdY;let Q=dp(o.x,o.y);
   if(Q&&ox!=null&&Math.hypot(o.x-ox,o.y-oy)<1.5&&!dp(ox,oy)){/* stepping off the boards (or the shallows) into the deep: held back, sliding along */if(!dp(o.x,oy))o.y=oy;else if(!dp(ox,o.y))o.x=ox;else{o.x=ox;o.y=oy}Q=null}
   if(Q){/* put down in the deep: out to the wade line */const D=gPondD(Q,o.x,o.y),ex=o.x-Q.x,ey=o.y-Q.y,L=Math.hypot(ex,ey)/D,lim=1-(Q===G.lake?CRG_WADE:BOG_WADE)/L;if(D<lim){const s=lim/D;o.x=Q.x+ex*s;o.y=Q.y+ey*s}}
@@ -148,9 +151,32 @@ function bogRain(dt){const G=gard;if(!G||!G.crag||state!=='play'){if(bogRain.lit
   const a=t-(R.f0??-9),on=a>=0&&a<.08||a>=.16&&a<.3;if(on!==!!R.lit){R.lit=on;bogRain.lit=on;setUnlit(on)}if(R.th&&t>R.th){R.th=0;sfx.v=R.thv;sfx('thunder');sfx.v=1}}
 function bogRainDraw(j,u){const R=gard.rain;if(!R||R.k<.01)return;const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr,px=(x,y,z)=>[ox+Math.round((X(x)-ox)/u)*u,oy+Math.round((Y(y)-z*TS-oy)/u)*u];
   for(const D of R.d){if(Math.floor(D.y)!==j)continue;const k=Math.max(0,Math.min(N-1,Math.floor(D.x)+j*W)),l=nesLit(D.x,D.y,k,1);if(l<.05&&(Math.floor(D.x*7+D.y*13)&3))continue;/* out of the light only the odd streak shows, faint */
-    ctx.fillStyle=l>.3?'#80bd5e':l>.08?'#559942':'#336b37';const[x,y]=px(D.x,D.y,D.z);for(let q=0;q<5;q++)ctx.fillRect(x-Math.floor(q/2)*u,y-q*u,u,u)}
-  for(const S of R.s){if(Math.floor(S.y)!==j)continue;const k=Math.max(0,Math.min(N-1,Math.floor(S.x)+j*W)),l=nesLit(S.x,S.y,k,1);if(l<.1)continue;ctx.fillStyle=l>.35?'#80bd5e':'#559942';const[x,y]=px(S.x,S.y,0);ctx.fillRect(x-u,y-u,u,u);ctx.fillRect(x+u,y-u,u,u)}}
+    ctx.fillStyle=l>.3?'#8c9cc4':l>.08?'#56628c':'#2a3050';const[x,y]=px(D.x,D.y,D.z);for(let q=0;q<5;q++)ctx.fillRect(x-Math.floor(q/2)*u,y-q*u,u,u)}
+  for(const S of R.s){if(Math.floor(S.y)!==j)continue;const k=Math.max(0,Math.min(N-1,Math.floor(S.x)+j*W)),l=nesLit(S.x,S.y,k,1);if(l<.1)continue;ctx.fillStyle=l>.35?'#7888b0':'#46527a';const[x,y]=px(S.x,S.y,0);ctx.fillRect(x-u,y-u,u,u);ctx.fillRect(x+u,y-u,u,u)}}
 
 // the rain's hiss: a soft band of noise that swells and fades with the shower (gard.rain.k), silent off the bog
 function bogRainSnd(){if(!AC||!noiseBuf)return;let S=bogRainSnd.s;if(!S){const src=AC.createBufferSource(),f=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.5;f2.type='lowpass';f2.frequency.value=5200;g.gain.value=0;src.connect(f);f.connect(f2);f2.connect(g);g.connect(master);src.start();S=bogRainSnd.s={g}}
   const R=gard&&gard.crag&&state==='play'&&gard.rain,k=R?Math.min(1.4,R.k):0;S.g.gain.setTargetAtTime(muted?0:.03*k,AC.currentTime,.4)}
+// ---- the bog's stunted pines (its edge, for now): thin crooked trunks two to five tiles high, short drooping limbs in whorls, the needles
+// dead and rust-brown (no green in the bog), a third of them bare snags. Same bark (GBARK) and lighting (gProp, moon rim) as the forest's trees
+const BOG_NDL=[[16,12,10],[34,24,16],[56,38,22],[80,54,30]];
+function bogPine(T){const key='p'+T.sd+(T.lo?'l':'');if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
+  const rn=gRng(T.sd^0x71ae),W0=64,tH=96,H0=tH+10,cx=W0/2,ay=tH,N=W0*H0,c=document.createElement('canvas');c.width=W0;c.height=H0;
+  const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,V=new Float32Array(N),K=new Uint8Array(N)/* 1 bark, 2 needles */;
+  const put=(x,y,v,k)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(k===2&&K[q]===1)return;V[q]=v;K[q]=k};
+  const Ht=46+rn()*36,dead=rn()<.25,ln=(rn()-.5)*12,ph=rn()*6.283,cr=1+rn()*1.5,ctr=h=>cx+ln*Math.pow(Math.max(0,h)/Ht,1.3)+Math.sin(h*.11+ph)*cr,rad=h=>2.6*(1-Math.min(1,h/Ht)*.8)+.4+Math.exp(-Math.max(0,h)/3)*2.2;
+  // the trunk: a narrow round stem, lit on its north-west side, darker in the grime near the ground
+  for(let h=0;h<Ht;h+=.5){const c0=ctr(h),r=rad(h),y=ay-h;for(let x=Math.floor(c0-r);x<=c0+r;x++){const nn=(x+.5-c0)/r;put(x,y,.62-nn*.3-(h<8?(8-h)/8*.18:0),1)}}
+  // limbs: whorls up the trunk, each limb a crooked line drooping out then up a little, shorter toward the top; needles in drooping tufts along it
+  const tuft=(x,y,s,lt)=>{for(let q=0;q<s*5;q++){const a=rn()*6.283,d=Math.sqrt(rn())*s,px=x+Math.cos(a)*d*1.3,py=y+Math.sin(a)*d*.8+rn()*1.5;put(px,py,lt-(py-y)/s*.25-(px-x)/s*.12+(rn()-.5)*.2,2)}};
+  for(let h=8+rn()*4;h<Ht-4;h+=4+rn()*4){const f=h/Ht,n=1+(rn()<.6?1:0)+(rn()<.3?1:0);
+    for(let b=0;b<n;b++){const sd=b===0?(rn()<.5?-1:1):-1*(b===1?1:-1)*(rn()<.5?-1:1),L=(1-f)*13+3+rn()*4,bare=dead||rn()<.18;let x=ctr(h),y=ay-h,dy=.25+rn()*.25;
+      for(let s=0;s<L;s+=.7){x+=sd*.7;dy-=.02;y+=dy*.7*(s<L*.5?1:-.4)+(rn()-.5)*.3;put(x,y,.3+(1-s/L)*.15,1);if(bare&&s>L*.6&&rn()<.5)break;if(!bare&&s>1.5&&((s*10|0)%14<7)&&rn()<.85)tuft(x,y+1,2+(1-s/L)*1.6,.7-f*.1)}}}
+  if(!dead){/* the leader: a thin top with a last tuft */let x=ctr(Ht-1),y=ay-Ht;for(let s=0;s<5;s++)put(x,y-s,.5,1);tuft(x,y-3,2,.75)}else{/* a snag: splintered top */for(let s=0;s<3;s++)put(ctr(Ht)+(s-1),ay-Ht-(s===1?2:0),.45,1)}
+  for(let q=0;q<N;q++){if(!K[q])continue;const o=q*4;let v=V[q]+(((q*2654435761)>>>0)%97/97-.5)*.08,col;
+    if(K[q]===2)col=BOG_NDL[Math.max(0,Math.min(3,Math.floor(v*4)))];else{const i=v<.12?-1:Math.max(0,Math.min(5,Math.floor(v*6)));col=i<0?[8,8,16]:GBARK[i]}
+    D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=255}
+  g.putImageData(id,0,0);
+  const rc=document.createElement('canvas');rc.width=W0;rc.height=H0;{const m=new ImageData(W0,H0);for(let q=0;q<N;q++)if(K[q]===1&&((q/W0)|0)>ay-Ht*.6)m.data[q*4+3]=255;rc.getContext('2d').putImageData(m,0,0)}/* the rim only on the stem's lower part */
+  let vb=[W0,H0,0,0];for(let q=0;q<N;q++)if(K[q]){const x=q%W0,y=(q/W0)|0;vb=[Math.min(vb[0],x),Math.min(vb[1],y),Math.max(vb[2],x+1),Math.max(vb[3],y+1)]}
+  const A={c,rc,rcF:c,W0,H0,ax:cx,ay,tH:Math.ceil(Ht+4),hm:[],lv:[],lm:null,sl:[],simple:1,vb,dt:true};GTREE_S.set(key,A);return T.art=A}
