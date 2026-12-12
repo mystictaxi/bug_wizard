@@ -2026,7 +2026,7 @@ function updateFloor(dt){
     if(Math.random()<dt*2)parts.push({x:i%W+Math.random(),y:((i/W)|0)+Math.random(),vx:rnd(-.2,.2),vy:-rnd(.6,1.3),life:.45,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.12});
     if(kd===0)continue;const tx=i%W,ty=(i/W)|0;
     for(const[dx,dy]of DIRS){const nx=tx+dx,ny=ty+dy;if(isSolid(nx,ny))continue;const j=nx+ny*W;if(fire[j]>0)continue;if(sticky[j]>.05||acid[j]>.1){ign[j]+=dt;if(ign[j]>=(acid[j]>.1?.3:.22))ignite(j,false)}}}}
-function hazard(rate,dt,why){if(P.shield>0)return;if(why!=='gas')sfx('sizzle');if(why==='acid'&&Math.random()<.35)fog.push({x:P.x+rnd(-.2,.2),y:P.y,vx:rnd(-.2,.2),vy:-rnd(.6,1.2),life:.6,max:.6,r:.1,c:'230,210,90'});if(P.armor>0){P.armor=Math.max(0,P.armor-rate*dt);if(Math.random()<.2)burst(P.x,P.y,1,why==='fire'?'#ff9a3a':why==='acid'?'#f0e070':'#c8d070',2);if(P.armor<=0)txt(P.x,P.y-1,'ARMOR GONE','#ff5a4a',18)}else hurtPlayer(1)}
+function hazard(rate,dt,why){if(P.shield>0)return;if(why!=='gas')sfx('sizzle');if(why==='acid'&&Math.random()<.35)fog.push({x:P.x+rnd(-.2,.2),y:P.y,vx:rnd(-.2,.2),vy:-rnd(.6,1.2),life:.6,max:.6,r:.1,c:'230,210,90'});if(P.armor>0){boostHit();P.armor=Math.max(0,P.armor-rate*dt);if(Math.random()<.2)burst(P.x,P.y,1,why==='fire'?'#ff9a3a':why==='acid'?'#f0e070':'#c8d070',2);if(P.armor<=0)txt(P.x,P.y-1,'ARMOR GONE','#ff5a4a',18)}else hurtPlayer(1)}
 
 // ---------- small bugs ----------
 function waveKind(n){const ty=n&&n.wtype;if(ty==='mixed')return Math.random()<.55?specialKind(n.th):'milli';if(ty==='grubs')return Math.random()<.6?(Math.random()<.5?'sticky':'acid'):'milli';return pickMix(n?n.th:THEMES[0])}
@@ -2863,16 +2863,17 @@ for(const ev of['pointerdown','pointermove','pointerup','click','contextmenu'])a
   e.stopImmediatePropagation();if(ev!=='pointermove')e.preventDefault()},true);
 function smash(x,y){const k=x+y*W,v=solid[k];if(v!==2&&v!==3)return;solid[k]=0;if(furn){if(v===3)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)paint(sticky,x+a+.5,y+b+.5,.5,0);furn[k]=0;fburn[k]=0}fieldDirty=true;const cx=x+.5,cy=y+.5;for(let q=0;q<14;q++){const a=Math.random()*6.283,sp=rnd(2,6);debris.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.2,vz:rnd(3,8),life:rnd(.8,1.4),s:rnd(.08,.18),c:Math.random()<.5?'#7a5a34':'#4a331b',spin:rnd(0,6)})}sfx('crack');shake=Math.max(shake,.15);burst(cx,cy,8,'#a07a48',4)}
 // ---- kill streak (zone fights only): keep killing and the flame reaches further; every 3rd step three mods rise from the floor, take one, it lasts till the zone is cleared ----
-const KS={n:0,t:9,L:0,top:0,mods:new Map(),bt:new Map(),offer:0,fb:[],wv:[],tr:[],flare:0},STK_STEP=12,STK_MAX=9,STK_GRACE=2.5;
+const KS={n:0,t:9,L:0,top:0,mods:new Map(),bt:new Map(),run:new Set(),offer:0,fb:[],wv:[],tr:[],flare:0},STK_STEP=12,STK_MAX=9,STK_GRACE=2.5;
 const MODS={fork:['Fork','#ff8a10'],back:['Back jet','#d82800'],orbit:['Ember ring','#ffe41a'],wave:['Flame wave','#1aa8ff'],trail:['Fire trail','#c83cff'],reach:['Long stream','#2cff6a'],plate:['Armor plate','#3cfff0']};/* upgrades are all very bright colours *//* every one stacks (design bible: Upgrades): take it again for the next level, up to MOD_MAX */const MOD_MAX=5;/* spree bonus pickups: small top-ups, not upgrades */const BONUS={hp:['Health','#d84a4a'],ar:['Armor','#9aa6b8'],bomb:['Bomb','#e09a40']},ORB=k=>MODS[k]||BONUS[k];/* name (for the HUD), orb colour */
 const stkAt=L=>STK_STEP*L*(L+1)/2,stkL=n=>{let L=0;while(L<STK_MAX&&n>=stkAt(L+1))L++;return L};/* step L needs 12+24+…+12L kills in a row: 12, 36, 72 … 540 */
 /* an upgrade offer at these streak levels: two a fight, so the build grows over the run. Later nests swarm thicker and build the streak faster, so their offers sit higher (nest 1, 2, 3) */const STK_OFFERS=[[3,7],[4,8],[5,9]],STK_OFFER_N=()=>STK_OFFERS[Math.min(STK_OFFERS.length-1,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length)];
 /* sword versions (Dec 12): the same orbs, taken with the sword in hand, give these instead; ember ring, flame wave, fire trail and armor plate work with either weapon */const SW_MODS={fork:['wide','Wide cut'],back:['bcut','Back cut'],reach:['blade','Long blade']},modKey=k=>SWD()&&SW_MODS[k]?SW_MODS[k][0]:k,modName=k=>{for(const q in SW_MODS)if(SW_MODS[q][0]===k)return[SW_MODS[q][1],MODS[q][1]];return MODS[k]};
 const MOD=k=>KS.mods.get(k)||0,stkR=()=>KS.L*.25+MOD('reach')*.45,EMBER_R=1.55,emberPos=()=>{const n=Math.min(7,2+MOD('orbit')),r=EMBER_R+.15*(MOD('orbit')-1);return[...Array(n)].map((_,i)=>{const a=(KS.oa||0)+i*6.283/n;return[P.x+Math.cos(a)*r,P.y+Math.sin(a)*r*.9]})};
-/* boosts (design bible: Boosts and gear): each runs BOOST_T s; taking it again while it runs refills the time and adds a level (up to MOD_MAX). An armor plate adds a plate at once and takes it off when it ends */const BOOST_T=30;
+/* boosts (design bible: Boosts and gear): each holds still while you take no damage; the first hit you take with it starts its BOOST_T s, and once started it runs out whatever happens. Taking it again refills the time and adds a level (up to MOD_MAX); a running one keeps running. An armor plate adds a plate at once and takes it off when it ends */const BOOST_T=30;
+/* a hit (or hazard wearing armour) starts every held boost's clock */function boostHit(){for(const k of KS.bt.keys())KS.run.add(k)}
 function modGive(k,n=1){for(let q=0;q<n;q++){KS.bt.set(k,BOOST_T);if(MOD(k)>=MOD_MAX)return;KS.mods.set(k,MOD(k)+1);if(k==='plate'){P.amax+=1;P.armor=Math.min(P.amax,P.armor+1)}}}
-function boostTick(dt){for(const[k,v]of KS.bt){const r=v-dt;if(r>0){KS.bt.set(k,r);continue}KS.bt.delete(k);if(k==='plate'){P.amax-=MOD('plate');P.armor=Math.min(P.armor,P.amax)}KS.mods.delete(k)}}
-/* death takes them all (plates come off) */function modStrip(){const p=MOD('plate');if(p){P.amax-=p;P.armor=Math.min(P.armor,P.amax)}KS.bt.clear();KS.mods.clear()}
+function boostTick(dt){for(const[k,v]of KS.bt){if(!KS.run.has(k))continue;const r=v-dt;if(r>0){KS.bt.set(k,r);continue}KS.bt.delete(k);KS.run.delete(k);if(k==='plate'){P.amax-=MOD('plate');P.armor=Math.min(P.armor,P.amax)}KS.mods.delete(k)}}
+/* death takes them all (plates come off) */function modStrip(){const p=MOD('plate');if(p){P.amax-=p;P.armor=Math.min(P.armor,P.amax)}KS.bt.clear();KS.run.clear();KS.mods.clear()}
 function stkFight(){return!!nests&&nests.some(n=>n.state==='active'&&!n.bossOnly&&!n.isQueen)}
 function stkReset(){ALLK=0;SP.n=0;SP.ms=0;SP.end=0;KS.n=0;KS.t=9;KS.L=0;KS.top=0;modStrip();KS.offer=0;KS.pend=0;KS.fb.length=0;KS.wv.length=0;KS.tr.length=0;if(drops)for(const d of drops)if(d.kind==='mod'&&!d.cache)d.life=0}
 function stkKill(m){spreeKill();if(!stkFight())return;KS.n++;KS.t=0}
@@ -2965,10 +2966,11 @@ function drawOrb(ox,oy,key,k,ph){const ps=TS/16,cx=Math.round(X(ox)),gy=Math.rou
   if(Math.sin(t*3+ph)>.6){ctx.globalAlpha=k*.25;ctx.fillStyle='#fff';blob(cx,cy,R);ctx.globalAlpha=k}
   /* the icon in solid black, last, so the shine never greys it: what the boost is reads at a glance */if(part!==1)icon();ctx.globalAlpha=1}
 
-/* the running boosts in the HUD: name and level in the boost's colour, a bar under it draining as its time runs out. A side panel stacks them up from its bottom line, the top bar runs them along */
+/* the running boosts in the HUD: name and level in the boost's colour, a bar under it: cut into blocks while the boost is held (no hit taken yet), one solid bar draining once its time runs. A side panel stacks them up from its bottom line, the top bar runs them along */
 function boostHud(x,y,side){if(!KS.mods.size)return;ctx.save();ctx.font='700 10px Inter,sans-serif';ctx.textAlign='left';let i=0;
-  for(const[k,n]of KS.mods){const[nm,c]=modName(k),f=Math.max(0,Math.min(1,(KS.bt.get(k)||0)/BOOST_T)),bx=side?x:x+i*78,by=side?y-i*22:y,w=66,low=f<.2&&Math.floor(t*5)%2;
-    ctx.fillStyle=c;ctx.fillText(nm.toLowerCase()+(n>1?' '+n:''),bx,by);invReg('boost-'+k,nm.toLowerCase()+(n>1?' '+n:'')+', '+Math.ceil(KS.bt.get(k)||0)+' s left',bx,by-10,w,16,null);ctx.fillStyle='rgba(20,14,12,.85)';ctx.fillRect(bx,by+3,w,3);ctx.fillStyle=low?'#fff':c;ctx.fillRect(bx,by+3,Math.round(w*f),3);i++}
+  for(const[k,n]of KS.mods){const[nm,c]=modName(k),f=Math.max(0,Math.min(1,(KS.bt.get(k)||0)/BOOST_T)),bx=side?x:x+i*78,by=side?y-i*22:y,w=66,held=!KS.run.has(k),low=!held&&f<.2&&Math.floor(t*5)%2;
+    ctx.fillStyle=c;ctx.fillText(nm.toLowerCase()+(n>1?' '+n:''),bx,by);invReg('boost-'+k,nm.toLowerCase()+(n>1?' '+n:'')+(held?', held till you are hit':', '+Math.ceil(KS.bt.get(k)||0)+' s left'),bx,by-10,w,16,null);ctx.fillStyle='rgba(20,14,12,.85)';ctx.fillRect(bx,by+3,w,3);ctx.fillStyle=low?'#fff':c;
+    /* held: full, cut into even blocks; running: one solid bar emptying */if(held)for(let q=0;q<w;q+=6)ctx.fillRect(bx+q,by+3,4,3);else ctx.fillRect(bx,by+3,Math.round(w*f),3);i++}
   ctx.restore()}
 // fuel (design bible, Combat pickups, Dec 11): the flamethrower burns fuel while it fires; the sword uses none. Refills drop in fights
 // (a dead ghoul, beetle or big bug may leave a can) and canisters lie at random spots round the map. The crypt, the forest and the bog run on fuel;
@@ -3019,7 +3021,7 @@ function hurtFoe(f,d){f.hp-=d;f.flash=.1;if(f.hp<=0&&!f.dead){f.dead=true;bigKil
   else{puff(f.x,f.y,true);0}}}
 let chipT=0,introT=0,hideAcc=0,burnHeld=false,mouse=null;function chip(m,dt){if(P.shield>0||state!=='play'||introT>0)return;const a=(m.r>.25?.6:m.kind==='milli'?.27:m.kind==='slick'?.33:.48)*dt;if(P.armor>0){P.armor=Math.max(0,P.armor-a*1.3)}else{P.hp-=a;redA=Math.max(redA,.12)}chipT-=dt;if(chipT<=0){chipT=.28;sfx('hurt');burst(P.x,P.y,2,'#ff5a4a',2)}if(P.hp<=0)gameOver()}
 function guardBreak(){P.guardBrk=2.2;sfx('crack');txt(P.x,P.y-1.2,'GUARD BROKEN','#ff9ad0',16);burst(P.x,P.y,12,'#9aa6c8',4)}
-function hurtPlayer(d){if(P.inv>0||P.shield>0||state!=='play'||introT>0)return;if(CARTM&&UP.armor&&d>=1)d*=1-.15*UP.armor;/* plate takes the edge off a heavy hit */if(CANDLE()){P.candle=Math.max(0,P.candle-4)}P.inv=d>1?1:.7;P.hurtT=t+P.inv;shake=Math.max(shake,.25);
+function hurtPlayer(d){if(P.inv>0||P.shield>0||state!=='play'||introT>0)return;if(CARTM&&UP.armor&&d>=1)d*=1-.15*UP.armor;/* plate takes the edge off a heavy hit */if(CANDLE()){P.candle=Math.max(0,P.candle-4)}P.inv=d>1?1:.7;P.hurtT=t+P.inv;boostHit();shake=Math.max(shake,.25);
   // armor soaks the hit first; only what's left reaches your health
   if(P.armor>0){const ab=Math.min(P.armor,d);P.armor-=ab;d-=ab;if(P.armor<=0){P.armor=0;txt(P.x,P.y-1,'ARMOR GONE','#ff5a4a',18)}if(d<=0){sfx('clang');burst(P.x,P.y,8,'#9aa8c8',3);return}}
   sfx('hurt');P.hp-=d;burst(P.x,P.y,10,'#ff5a4a',4);if(P.hp<=0)gameOver()}

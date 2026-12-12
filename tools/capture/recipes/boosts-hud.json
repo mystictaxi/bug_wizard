@@ -1,22 +1,26 @@
 {
   "title": "Boosts in the HUD",
-  "note": "Upgrade room, the HUD's bottom-left corner; three boosts running (Fire trail 3, Fork 1, Ember ring 2)",
+  "note": "Upgrade room, the HUD's bottom-left corner; three boosts (Fire trail 3, Fork 1, Ember ring 2). Held until the first hit, then each runs its 30 s",
   "map": "upgrades",
   "look": "nes",
   "zoom": 1.5,
   "each": "P.x=23;P.y=22;modStrip();modGive('orbit',2);modGive('fork');modGive('trail',3)",
   "cols": [
     {
-      "label": "Just taken (30 s)",
+      "label": "Held (no hit yet)",
       "js": ""
     },
     {
-      "label": "15 s left",
-      "js": "for(const k of KS.bt.keys())KS.bt.set(k,15)"
+      "label": "Just hit (30 s)",
+      "js": "boostHit()"
     },
     {
-      "label": "4 s left (bar flashes white)",
-      "js": "for(const k of KS.bt.keys())KS.bt.set(k,4)"
+      "label": "Hit, then a new boost",
+      "js": "KS.mods.delete('fork');KS.bt.delete('fork');boostHit();for(const k of KS.bt.keys())KS.bt.set(k,15);modGive('fork')"
+    },
+    {
+      "label": "4 s left (bar flashes)",
+      "js": "boostHit();for(const k of KS.bt.keys())KS.bt.set(k,4)"
     }
   ],
   "settle": 6,

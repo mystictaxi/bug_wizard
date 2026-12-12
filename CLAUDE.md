@@ -39,7 +39,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 
 **Combat, weapons and pickups**
 1. Two weapons, one in hand (Tab / Weapon button); auto-attack follows it; bombs are the only other tool.
-2. Boosts (orbs): 30 s each (`BOOST_T`), retaking refills and adds a level up to 5, death ends all; from offers and chests; no killing spree.
+2. Boosts (orbs): held while you take no damage, the first hit starts every held boost's 30 s (`BOOST_T`) and it then runs out; retaking refills and adds a level up to 5, death ends all; from offers and chests; no killing spree.
 3. Gear: permanent, survives death, one upgrade per thing found once, at most one per dungeon, a visible change found with a big moment.
 4. Incense is the only checkpoint: carry up to three sticks, one down at a time; place it on safe ground (no mud, water, webs or enemies near), pick it back up; three respawns a stick (three notches), then spent; Urnala the witch makes them and gives you one free whenever you visit with none on you, or find sticks in the wild; death returns you to it, gear kept, boosts lost; with none down, back to where the area's title card came up.
 5. Carry limits: bombs cap at 5 (for now); planks one at a time in both arms, no fighting while holding one (drop it first); no grid, no money: gear is worn, key items are a handful of named things.
