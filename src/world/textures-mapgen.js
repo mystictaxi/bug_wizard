@@ -200,7 +200,7 @@ function genMap0(){daisLift=null;flOv=null;OUTM=null;solid=new Uint8Array(N);L1C
   if(nests.length){nests.reduce((a,b)=>b.tier>a.tier?b:a).isQueen=true}
   {const order=shuffle([0,1,2,3,4,5]);nests.forEach((n,i)=>n.mtheme=order[i%6])}
   // minimap
-  seenMap=new Uint8Array(N);mmv=document.createElement('canvas');mmv.width=W*2;mmv.height=H*2;{const v2=mmv.getContext('2d');v2.fillStyle='rgba(6,7,20,.88)';v2.fillRect(0,0,W*2,H*2)}
+  seenMap=new Uint8Array(N);mmv=document.createElement('canvas');mmv.width=W*2;mmv.height=H*2;{const v2=mmv.getContext('2d');v2.fillStyle='#000';v2.fillRect(0,0,W*2,H*2)}
   mm=document.createElement('canvas');mm.width=W*2;mm.height=H*2;const m=mm.getContext('2d');
   m.fillStyle='rgba(6,7,20,.88)';m.fillRect(0,0,W*2,H*2);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=solid[x+y*W];if(!v)continue;m.fillStyle=v===9?'#010104':v===6?'#a08060':v===1?'#4a55a0':v===5?'#7a6a5a':v===7?'#6a78c8':'#3a4070';m.fillRect(x*2,y*2,2,2)}}
 

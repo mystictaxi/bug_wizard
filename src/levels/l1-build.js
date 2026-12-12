@@ -162,7 +162,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   if(gard)gardenDrips();
   // gargoyles that drip: water from the mouth, falling from its height a little out from the wall, wetting the floor under it
   for(const d of decor)if(d.kind==='gargoyle'&&d.drip)dripSpots.push({x:d.x+d.mx/16,y:d.y+1.4,z:d.mz/16-.4,t:Math.random()*8,per:rnd(4,11),wet:0,garg:d});
-  seenMap=new Uint8Array(N);mmv=document.createElement('canvas');mmv.width=W*2;mmv.height=H*2;{const v2=mmv.getContext('2d');v2.fillStyle='rgba(6,7,20,.88)';v2.fillRect(0,0,W*2,H*2)}
+  seenMap=new Uint8Array(N);mmv=document.createElement('canvas');mmv.width=W*2;mmv.height=H*2;{const v2=mmv.getContext('2d');v2.fillStyle='#000';v2.fillRect(0,0,W*2,H*2)}
   mm=document.createElement('canvas');mm.width=W*2;mm.height=H*2;const m=mm.getContext('2d');
   m.fillStyle='rgba(6,7,20,.88)';m.fillRect(0,0,W*2,H*2);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=solid[x+y*W];if(!v||v===12)continue;m.fillStyle=v===9?'#010104':v===6?'#a08060':v===1?'#4a55a0':v===11?'#8a5a40':v===7?'#6a78c8':'#3a4070';m.fillRect(x*2,y*2,2,2)}}
 function l1Spores(){// the stairwells fill with spores, thickening toward the top; kept under the level that chokes you
