@@ -70,7 +70,7 @@ function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCi
   if(CANDLE()&&state==='play')candleTick(dt);
   // sword: one of the two weapons (owner, Dec 11; Tab switches). In hand, it swings by itself at anything that comes within reach (the flame stays off);
   // holding Burn (Q, the mouse, the phone's button) swings it the way you aim instead, so you pick what you hit (a skull chain's head, not a link)
-  P.swordCd=Math.max(0,P.swordCd-dt);P.swordT=Math.max(0,P.swordT-dt);P.swMode=Math.max(0,(P.swMode||0)-dt);P.swBk=Math.max(0,(P.swBk||0)-dt);
+  P.swordCd=Math.max(0,P.swordCd-dt);P.swordT=Math.max(0,P.swordT-dt);P.swMode=Math.max(0,(P.swMode||0)-dt);if(P.cutFx)P.cutFx.t-=dt;
   if(!SWD()&&CANDLE()&&P.swordCd<=0&&!(P.webbed>0)&&!(introT>0)&&!P.cocoon&&state==='play'){/* candlelit (on hold): its own blade, the old way */const SR=swordR();let best=null,bd=.8+(P.sword-1)*.1;const cand=(x,y,rad)=>{const d=Math.hypot(x-P.x,y-P.y)-rad;if(d<bd){bd=d;best={x,y}}};
     for(const b of beetles)cand(b.x,b.y,.55);for(const f of foes)cand(f.x,f.y,.35);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
     if(best){let arc=1.15;if(LONG()){P.combo=(P.combo+1)%3;P.swSweep=P.combo===0?1:0;arc=1.35}else P.swSweep=0;const SR2=swordR();if(P.swSweep){arc=3.2;spinPush(SR2)}P.swordCd=LONG()?Math.max(.22,(P.swSweep?.5:.34)-(P.flame-1)*.015):Math.max(.15,.24-(P.flame-1)*.012);swordHit(Math.atan2(best.y-P.y,best.x-P.x),SR2,arc,10)}}
