@@ -4,7 +4,9 @@
    to drawing at the new step, which shows the same picture. */
 const ZOOM={f:0,k:1,glide:.6,on:0,s:1,ox:0,oy:0,desk:.5,fix:1,scenes:0}/* desk: steps closer the game plays at on a desktop (a half step is drawn at the whole step below and scaled up by fix); scenes: whether scripted scenes zoom (off while desktop plays close) *//* on: drawn at the zoomed step; s: the extra scale the CRT pass adds; ox, oy: where the following camera leans (tiles from the player) */;
 function zoomSet(f){f=f<0?0:f>1?1:f;ZOOM.f=f;const on=f>=1?1:0;if(on!==ZOOM.on){ZOOM.on=on;resize()}
-  const b=ZOOM.base||pixS;ZOOM.s=ZOOM.fix*(b+ZOOM.k*f)/(b+ZOOM.k*on);/* the CRT is off: the canvas itself is scaled */if(!(RETRO.m||RETRO.nes)||RETRO.bad){const tr=ZOOM.s>1.0001?`scale(${ZOOM.s})`:'';if(cv.style.transform!==tr)cv.style.transform=tr}}
+  const b=ZOOM.base||pixS;ZOOM.s=ZOOM.fix*(b+ZOOM.k*f)/(b+ZOOM.k*on);}
+/* with the CRT and NES passes both off, the finished frame is scaled up on the canvas itself (a CSS scale would move every click) */
+function zoomBlit(){const z=ZOOM.s;if(!(z>1.0001)||STUDIO)return;const w=cv.width,h=cv.height;if(!ZOOM.tc)ZOOM.tc=document.createElement('canvas');const c=ZOOM.tc;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.clearRect(0,0,w,h);g.drawImage(cv,0,0);const sw=w/z,sh=h/z;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,(w-sw)/2,(h-sh)/2,sw,sh,0,0,w,h);ctx.restore()}
 /* the eased amount in for a scene: in over [a, a+glide], out over [b, b+glide] */
 function zoomCurve(q,a,b){const g=ZOOM.glide,es=x=>x<0?0:x>1?1:x*x*x*(x*(x*6-15)+10);return q<a?0:q<a+g?es((q-a)/g):q<b?1:1-es((q-b)/g)}
 /* each scene that zooms says when, here, so its own code stays a camera pan */
