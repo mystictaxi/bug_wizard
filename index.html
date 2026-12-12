@@ -2125,16 +2125,10 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
   /* the bog: dragonflies (small, quick, they dive along a line from where they hang still) and salamanders (a bite ahead along a short lane, a tail
      whip all round its back half; open while it recovers) */
   const BF=E.ev('typeof bogFoes!=="undefined"?bogFoes():[]'),BL=BF.length?E.ev('bogFoeLive'):null;for(const e of BF){if(!BL(e))continue;
-    if(e.kind==='dfly'){const q={x:e.x,y:e.y-e.z/16,w:1,reach:.8,ref:e,bomb:0,kind:'dragonfly'};if(e.st==='aim'||e.st==='dive'){const[dx,dy]=e.st==='dive'?[e.ux,e.uy]:tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:5,wid:.9,hold:.3}}o.push(q);continue}
+    if(e.kind==='dfly'){const q={x:e.x,y:e.y-e.z/16,w:1,reach:.8,ref:e,bomb:0,kind:'dragonfly',minor:1/* not worth going after: burned in passing, dodged, never chased */};if(e.st==='aim'||e.st==='dive'){const[dx,dy]=e.st==='dive'?[e.ux,e.uy]:tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:5,wid:.9,hold:.3}}o.push(q);continue}
     const open=e.st==='rec'||e.st==='rise'||e.st==='flee',q={x:e.x,y:e.y,w:4,big:1,reach:open?1.6:2.6,open,ref:e,bomb:1,kind:'salamander'};
     if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:2.6,wid:1.6,hold:.45,back:.6};else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:3,wid:5.5,hold:.4,back:.8};o.push(q)}
   const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q,kind:'strider'});
-  /* the bog's dragonflies: weak, quick; hang still facing you (aim), then dive straight in */
-  for(const e of E.ev('typeof dflies!=="undefined"?dflies:[]')){if(!E.ev('dflyLive')(e)||e.studio)continue;const q={x:e.x,y:e.y,w:.8,reach:.7,ref:e,bomb:1,kind:'dragonfly',open:e.st==='back'};
-    if(e.st==='aim'||e.st==='dive'){const[dx,dy]=e.st==='dive'?[e.ux,e.uy]:tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:6.5,wid:.9,hold:.3}}o.push(q)}
-  /* the giant salamanders: tough; a lunging bite ahead (bwind, bite), a tail whip beside or behind that throws you (twind, whip); open while it recovers */
-  for(const e of E.ev('typeof salas!=="undefined"?salas:[]')){if(e.studio||!E.ev('salaLive')(e)||e.st==='flee')continue;const q={x:e.x,y:e.y,w:4,big:1,reach:2.6,ref:e,bomb:1,kind:'salamander',open:e.st==='rec'};
-    if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:3,wid:1.1,hold:.35};else if(e.st==='twind'||e.st==='whip'){const[dx,dy]=tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:3.6,wid:3,hold:.4,back:1}}o.push(q)}
   /* only what is in sight (or close enough to hear): nothing round a corner or out in the dark is known */
   return o.filter(q=>spot(q.x,q.y)||q.body&&D(q.x,q.y,P.x,P.y)<q.body+2.5)}
 const bugs=threats;
@@ -2221,12 +2215,13 @@ function pickWeapon(T,allow){const P=E.P;if(E.ev('CANDLE()')||P.cocoon||P.gheld|
 // so they wind up (and get sidestepped), then walked in on while they recover. Anything else close pushes us off a little. null: nothing to fight within R
 function engage(T,R=9,why){const P=E.P,fr=atkR();
   let tg=st.etg&&T.find(q=>q.ref===st.etg)||null;if(tg&&!(D(tg.x,tg.y,P.x,P.y)<R+2&&E.losClear(P.x,P.y,tg.x,tg.y)))tg=null;let td=tg?D(tg.x,tg.y,P.x,P.y):1e9;
-  for(const q of T){const d=D(q.x,q.y,P.x,P.y);if(d<Math.min(R,td*.6)&&E.losClear(P.x,P.y,q.x,q.y)&&reach(q.x,q.y)){td=d;tg=q}}
+  for(const q of T){const d=D(q.x,q.y,P.x,P.y);if(q.minor&&d>fr*1.1)continue;if(d<Math.min(R,td*.6)&&E.losClear(P.x,P.y,q.x,q.y)&&reach(q.x,q.y)){td=d;tg=q}}
   if(tg&&st.eOff&&st.eOff.has(tg.ref)&&E.t<st.eOff.get(tg.ref))tg=null;
-  if(!tg){st.etg=null;return null}if(tg.ref!==st.etg){st.eT=E.t;st.eHp=tg.ref.hp;st.etg=tg.ref;st.band=null;if(!st.mode.startsWith('fight'))log(`${why||'fighting'}: ${tg.kind||(tg.big?'a big one':'bugs')} ${td.toFixed(1)} off`)}
+  if(!tg){st.etg=null;burnNear(T)/* in passing: whatever is in reach */;return null}if(tg.ref!==st.etg){st.eT=E.t;st.eHp=tg.ref.hp;st.etg=tg.ref;st.band=null;if(!st.mode.startsWith('fight'))log(`${why||'fighting'}: ${tg.kind||(tg.big?'a big one':'bugs')} ${td.toFixed(1)} off`)}
   /* twenty seconds on one target without hurting it (out of reach of the flame round a corner, or it keeps away): leave it a while */
   if(tg.ref.hp==null||tg.ref.hp<(st.eHp??1e9)-.01){st.eHp=tg.ref.hp;st.eT=E.t}if(E.t-st.eT>20){(st.eOff||(st.eOff=new Map())).set(tg.ref,E.t+12);st.etg=null;log('not getting anywhere with it: leaving it a while');return null}
   burnNear(T);let vx=0,vy=0;const push=()=>{for(const q of T){if(q===tg)continue;const ex=P.x-q.x,ey=P.y-q.y,e=Math.hypot(ex,ey);if(e<1.3&&e>.01){vx+=ex/e*q.w*.35;vy+=ey/e*q.w*.35}}};
+  if(tg.minor){/* close enough to burn: stand and burn it where it hangs, never go after it */st.mode='fight-stand';if(td<.9){vx=(P.x-tg.x)/td;vy=(P.y-tg.y)/td}push();return(vx||vy)?steer(vx,vy):[0,0]}
   if(tg.reach<fr*.8){st.mode='fight-kite';const keep=fr*.7;if(td>fr*.85){const g=goTo(tg.x,tg.y,keep);vx=g[0]*1.5;vy=g[1]*1.5}else if(td<keep*.75){vx=(P.x-tg.x)/td;vy=(P.y-tg.y)/td}push();return steer(vx,vy)}
   if(tg.open){st.mode='fight-press';st.band=null;if(td>1.3){const g=goTo(tg.x,tg.y,1.1);vx=g[0]*1.5;vy=g[1]*1.5}push();return(vx||vy)?steer(vx,vy):[0,0]}
   st.mode='fight-hold';const r=tg.reach;if(td<r-.9)st.band='out';else if(st.band==='out'&&td>r-.4)st.band=null;else if(td>r+.3)st.band='in';else if(st.band==='in'&&td<r-.3)st.band=null;/* just inside its reach, so it winds up now (and is sidestepped) rather than following us about */
