@@ -13,7 +13,7 @@ function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Ar
   /* the main walk: through a few turning points, each leg cut into straight runs of 6-8 tiles that meet at an angle */
   const WP=[[L1.start[0],L1.start[1]+1],[rx+rw*.2+j(4),ry+rh*.25+j(3)],[rx+rw*.5+j(5),ry+rh*.4+j(3)],[rx+rw*.28+j(4),ry+rh*.6+j(3)],[rx+rw*.55+j(4),ry+rh*.78+j(3)],[H.x-7,hy+2.5],[H.x,hy+2.5]];
   const main=[[sn(WP[0][0]),sn(WP[0][1])]];for(let i=1;i<WP.length;i++){const[a,b]=WP[i-1],[c,d]=WP[i],L=Math.hypot(c-a,d-b),n=Math.max(1,Math.round(L/7));for(let q=1;q<=n;q++){const f=q/n,e=q<n?1.4:0;main.push([sn(a+(c-a)*f+j(e)),sn(b+(d-b)*f+j(e))])}}
-  for(let i=1;i<main.length;i++)bw.push([...main[i-1],...main[i],0]);bw.push([H.x,hy+2.5,H.x,hy+1.4,2]);/* up to the door */
+  G.bwMain=main;for(let i=1;i<main.length;i++)bw.push([...main[i-1],...main[i],0]);bw.push([H.x,hy+2.5,H.x,hy+1.4,2]);/* up to the door */
   /* a few breaks in the walk, crossed on foot through the mud */
   for(const[f,R]of[[.22,1.6],[.45,3.2],[.68,2.4],[.86,3.6]]){/* some short, some long enough that you're sinking before you reach the next plank */const P0=main[Math.round(f*(main.length-1))];for(let y=Math.floor(P0[1]-R);y<=P0[1]+R;y++)for(let x=Math.floor(P0[0]-R);x<=P0[0]+R;x++)if(Math.hypot(x+.5-P0[0],y+.5-P0[1])<=R+.3)GM[x+y*W]=1;gp.push({x:P0[0],y:P0[1],r:R});const M=Math.ceil(R)+2;mark(Math.floor(P0[0])-M,Math.floor(P0[1])-M,2*M+1,2*M+1,0)/* no pool in a break */}
   /* branches off the walk, out over the pools to the bog's far sides */
@@ -39,10 +39,17 @@ function bogMudLay(G,rn,blob){const[rx,ry,rw,rh]=G.rect;for(const g of bogMudLay
 // on the boards: within reach of a board's middle line (not where it is broken), so you can walk the full plank at any angle
 function bogOnBoard(x,y){const G=gard,B=G&&G.bw;if(!B)return false;const k=Math.floor(x)+Math.floor(y)*W;if(G.bwGap&&G.bwGap[k])return false;if(G.bwT&&G.bwT[k])return true;
   for(const[a,b,c,d]of B){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/L2));if(Math.hypot(x-a-dx*t,y-b-dy*t)<1)return true}return false}
-function bogDeep(o){const G=gard;if(!G||!G.crag)return;const dp=(x,y)=>{if(bogOnBoard(x,y))return null/* on the boards */;for(const Q of G.pools){const D=gPondD(Q,x,y);if(D>=1||D<1e-4)continue;const L=Math.hypot(x-Q.x,y-Q.y)/D;if(D<1-(Q===G.lake?CRG_WADE:BOG_WADE)/L)return Q}return null};
+function bogDeepQ(x,y){const G=gard;if(bogOnBoard(x,y))return null/* on the boards */;for(const Q of G.pools){const D=gPondD(Q,x,y);if(D>=1||D<1e-4)continue;const L=Math.hypot(x-Q.x,y-Q.y)/D;if(D<1-(Q===G.lake?CRG_WADE:BOG_WADE)/L)return Q}return null}
+/* how far (x,y) is from the nearest stretch of boards (not a break); the deep water within BOG_REACH of the boards can be crossed
+   toward them, so a shallow pocket beside a crossing never traps you */
+const BOG_REACH=2.6;
+function bogBoardD(x,y){const G=gard;let m=1e9;for(const[a,b,c,d]of G.bw){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/L2)),px=a+dx*t,py=b+dy*t,h=Math.hypot(x-px,y-py);if(h<m&&!(G.bwGap&&G.bwGap[Math.floor(px)+Math.floor(py)*W]))m=h}return m}
+function bogDeep(o){const G=gard;if(!G||!G.crag)return;const dp=bogDeepQ;
   const ox=o.bdX,oy=o.bdY;let Q=dp(o.x,o.y);
-  if(Q&&ox!=null&&Math.hypot(o.x-ox,o.y-oy)<1.5&&!dp(ox,oy)){/* stepping off the boards (or the shallows) into the deep: held back, sliding along */if(!dp(o.x,oy))o.y=oy;else if(!dp(ox,o.y))o.x=ox;else{o.x=ox;o.y=oy}Q=null}
-  if(Q){/* put down in the deep: out to the wade line */const D=gPondD(Q,o.x,o.y),ex=o.x-Q.x,ey=o.y-Q.y,L=Math.hypot(ex,ey)/D,lim=1-(Q===G.lake?CRG_WADE:BOG_WADE)/L;if(D<lim){const s=lim/D;o.x=Q.x+ex*s;o.y=Q.y+ey*s}}
+  /* a step that ends in the deep is fine only when it heads for the boards from close by (never away from them) */
+  const ok=(x,y)=>{if(!dp(x,y))return true;const n=bogBoardD(x,y);return n<BOG_REACH&&n<=bogBoardD(ox,oy)+1e-3};
+  if(Q&&ox!=null&&Math.hypot(o.x-ox,o.y-oy)<1.5){if(ok(o.x,o.y))Q=null;else{/* held back, sliding along */if(ok(o.x,oy))o.y=oy;else if(ok(ox,o.y))o.x=ox;else{o.x=ox;o.y=oy}Q=null}}
+  if(Q&&bogBoardD(o.x,o.y)>=BOG_REACH){/* put down in the deep: out to the wade line */const D=gPondD(Q,o.x,o.y),ex=o.x-Q.x,ey=o.y-Q.y,L=Math.hypot(ex,ey)/D,lim=1-(Q===G.lake?CRG_WADE:BOG_WADE)/L;if(D<lim){const s=lim/D;o.x=Q.x+ex*s;o.y=Q.y+ey*s}}
   o.bdX=o.x;o.bdY=o.y}
 // soft ground: in the bog everything off the boards sinks you, but the few firm spots (G.firm) and the water
 function bogSoft(k){const G=gard;return!!(G&&G.crag&&k>=0&&k<N&&!G.path[k]&&!(G.wet&&G.wet[k])&&!(G.firm&&G.firm[k])&&!solid[k])}
@@ -113,7 +120,7 @@ function bogBoardArt(){const G=gard;if(G.bwA!==undefined)return G.bwA;const S=16
   for(const[a,b,c,d]of B){x0=Math.min(x0,Math.floor(Math.min(a,c))-1);y0=Math.min(y0,Math.floor(Math.min(b,d))-1);x1=Math.max(x1,Math.floor(Math.max(a,c))+1);y1=Math.max(y1,Math.floor(Math.max(b,d))+1)}
   x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(W-1,x1);y1=Math.min(H-1,y1);const W0=(x1-x0+1)*S,H0=(y1-y0+1)*S,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
   const WD=[[24,18,14],[36,24,18],[63,43,35],[81,57,45],[103,75,59]]/* the walnut ramp, darkest first */,put=(x,y,C)=>{if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255},
-    gap=(x,y)=>{const tx=Math.floor(x/S),ty=Math.floor(y/S);return tx<0||ty<0||tx>=W||ty>=H||GM&&GM[tx+ty*W]},hs=(a,b,s)=>{const v=Math.sin(a*12.9898+b*78.233+s*7.13)*43758.5453;return v-Math.floor(v)};
+    gap=(x,y)=>{const tx=Math.floor(x/S),ty=Math.floor(y/S),k=tx+ty*W;return tx<0||ty<0||tx>=W||ty>=H||GM&&GM[k]||G.brush&&G.brush.has(k)&&!G.brush.get(k).gone/* hidden under a thorn bush */},hs=(a,b,s)=>{const v=Math.sin(a*12.9898+b*78.233+s*7.13)*43758.5453;return v-Math.floor(v)};
   // the boardwalk as in the reference: two long narrow planks side by side, in straight runs that meet at an angle (each run reaches a little
   // past its ends so the corners close); a cross-board under them every so often, its ends showing on both sides; butt joints staggered,
   // the odd plank missing or cracked. The plank on the north or west side catches the light
@@ -192,26 +199,38 @@ function bogPine(T){const key='p'+T.sd+(T.lo?'l':'');if(GTREE_S.has(key))return 
 // ---- dead brush (a puzzle): thickets of dry dead branches ringing the end of a walkway, too thick to push through; burn them with the flame.
 // Each clump takes a few licks of flame, then catches; fire runs from clump to clump and leaves the way open. Solid while it stands (BOG_BRUSH_S)
 const BOG_BRUSH_S=17,BOG_DB=[[34,24,18],[64,46,32],[96,70,46],[126,94,60],[150,114,72]],BOG_DG=[[46,38,20],[74,62,30],[104,88,44]];
-function bogBrushLay(G){G.brush=new Map();G.brushR=[];const E=(G.bwEnd||[]).slice().sort((a,b)=>Math.hypot(b[0]-L1.start[0],b[1]-L1.start[1])-Math.hypot(a[0]-L1.start[0],a[1]-L1.start[1])).slice(0,2);
-  for(const[ex,ey]of E){for(let y=Math.floor(ey-5);y<=ey+5;y++)for(let x=Math.floor(ex-5);x<=ex+5;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W,d=Math.hypot(x+.5-ex,(y+.5-ey)*1.1),n=gVN(x*.6,y*.6,911)*.9;
-    if(d<2.2||d>3.3+n||G.wet[k]||solid[k])continue;G.brush.set(k,{k,x,y,v:((x*7+y*13)&3),h:0,b:0,gone:0});solid[k]=BOG_BRUSH_S;G.grass[k]=0;G.weed[k]=0}}
-  for(const B of G.brush.values())(G.brushR[B.y]||(G.brushR[B.y]=[])).push(B)}
-function bogBrushHit(k){const B=gard&&gard.brush&&gard.brush.get(k);if(!B||B.b)return;B.h++;if(Math.random()<.4)parts.push({x:B.x+.5+rnd(-.3,.3),y:B.y+.6,vx:rnd(-.4,.4),vy:-.7,life:.35,c:'#ffb050',s:.05});if(B.h>=6)bogBrushLight(B)}
-function bogBrushLight(B){if(B.b)return;B.b=t;solid[B.k]=0;sfx('whoosh')}
-function bogBrushStep(dt){const G=gard;if(!G||!G.brush||state!=='play')return;for(const B of G.brush.values()){if(!B.b||B.gone)continue;const e=t-B.b;
-  if(e<1.8){fire[B.k]=Math.max(fire[B.k],.3);fireKind[B.k]=0;if(Math.random()<dt*14)parts.push({x:B.x+.5+rnd(-.4,.4),y:B.y+.7,vx:rnd(-.3,.3),vy:-rnd(.8,1.6),life:rnd(.3,.6),c:Math.random()<.5?'#ff8020':'#ffc040',s:.06})}
-  if(e>.35&&!B.sp){B.sp=1;for(const d of[1,-1,W,-W,W+1,W-1,-W+1,-W-1]){const N2=G.brush.get(B.k+d);if(N2&&!N2.b)N2.b=t+Math.random()*.25,solid[N2.k]=0}}
-  if(e>2.2)B.gone=1}}
-/* a clump: a tangle of dead twigs and dry grass about a tile and a half high, black outlined, baked per variant and light step (0 dark .. 5 lit), and a charred one */
-function bogBrushArt(v,s,ch){const key=v*10+s+(ch?100:0),C=bogBrushArt.c||(bogBrushArt.c=new Map());if(C.has(key))return C.get(key);
-  const Wd=22,Hd=34,c=document.createElement('canvas');c.width=Wd;c.height=Hd;const g=c.getContext('2d'),id=g.createImageData(Wd,Hd),D=id.data,K=new Uint8Array(Wd*Hd),rn=gRng(v*7919+31),f=s/5;
-  const put=(x,y,col,kk)=>{x=Math.round(x);y=Math.round(y);if(x<1||y<1||x>=Wd-1||y>=Hd-1)return;const q=x+y*Wd;K[q]=kk;D[q*4]=col[0];D[q*4+1]=col[1];D[q*4+2]=col[2];D[q*4+3]=255};
-  const lit=(C0)=>C0.map(q=>Math.round(q*(.25+f*.75)));
-  for(let i=0;i<7;i++){/* dry grass blades */let x=3+rn()*14,y=Hd-2;const a=-1.5708+(rn()-.5)*.9,L=6+rn()*7;for(let q=0;q<L;q++){x+=Math.cos(a+q*.02);y+=Math.sin(a);put(x,y,ch?[12,10,10]:lit(BOG_DG[Math.min(2,Math.floor(q/L*3))]),2)}}
-  const twig=(x,y,a,L,dep)=>{for(let q=0;q<L;q++){a+=(rn()-.5)*.35;x+=Math.cos(a);y+=Math.sin(a);const up=Math.cos(a+.8)>0;if(dep===0&&q<L*.6)put(x+1,y,ch?[10,8,8]:lit(BOG_DB[1]),1)/* the main stems two pixels thick, shaded on the right */;put(x,y,ch?(rn()<.12?[255,128,32]:[10,8,8]):lit(BOG_DB[Math.max(0,Math.min(4,(up?3:1)+(rn()<.2?1:0)))]),1);if(dep<2&&q>2&&rn()<.12)twig(x,y,a+(rn()<.5?-1:1)*(.6+rn()*.5),L-q-2,dep+1)}};
-  for(let i=0;i<8;i++)twig(3+rn()*15,Hd-2,-1.5708+(rn()-.5)*1.5,16+rn()*12,0);
-  for(let i=0;i<3;i++)twig(2+rn()*16,Hd-4-rn()*8,(rn()<.5?0:Math.PI)+(rn()-.5)*.8,8+rn()*6,1);/* some lying across */
+function bogBrushLay(G){G.brush=new Map();G.bush=[];G.brushR=[];const M=G.bwMain||[];if(M.length<4)return;
+  /* a thicket across the walk a little way from the start: a band of thorn bushes, wide enough that going round means the mud */
+  let a=M[1],b=M[2],L=0;for(let i=1;i<M.length;i++){const d=Math.hypot(M[i][0]-M[i-1][0],M[i][1]-M[i-1][1]);if(L+d>=12){const f=(12-L)/d;a=[M[i-1][0]+(M[i][0]-M[i-1][0])*f,M[i-1][1]+(M[i][1]-M[i-1][1])*f];b=M[i];break}L+=d}
+  const dx=b[0]-a[0],dy=b[1]-a[1],dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,nx=-uy,ny=ux,rn=gRng(4127);
+  /* the bushes: overlapping round clumps along a wavering line across the walk, bigger in the middle */
+  for(let o=-5;o<=5;o+=1.35+rn()*.3){const r=.85+rn()*.2+(Math.abs(o)<2.5?.1:0),al=(rn()-.5)*1.2+Math.sin(o*.7)*.5,cx=a[0]+nx*o+ux*al,cy=a[1]+ny*o+uy*al;const ck=Math.floor(cx)+Math.floor(cy)*W;if(G.wet[ck])continue;
+    const C={x:cx,y:cy,r,v:G.bush.length,tiles:[],h:0,b:0,gone:0};for(let y=Math.floor(cy-r-.5);y<=cy+r+.5;y++)for(let x=Math.floor(cx-r-.5);x<=cx+r+.5;x++){const k=x+y*W;if(Math.hypot(x+.5-cx,(y+.5-cy)*1.2)>r+.15||G.wet[k]||(solid[k]&&solid[k]!==BOG_BRUSH_S)||G.brush.has(k))continue;G.brush.set(k,C);C.tiles.push(k);solid[k]=BOG_BRUSH_S;G.grass[k]=0;G.weed[k]=0}
+    if(C.tiles.length){G.bush.push(C);(G.brushR[Math.floor(cy+r*.6)]||(G.brushR[Math.floor(cy+r*.6)]=[])).push(C)}}}
+function bogBrushHit(k){const C=gard&&gard.brush&&gard.brush.get(k);if(!C||C.b)return;C.h++;if(Math.random()<.4)parts.push({x:k%W+.5+rnd(-.3,.3),y:(k/W|0)+.6,vx:rnd(-.4,.4),vy:-.7,life:.35,c:'#ffb050',s:.05});if(C.h>=8)bogBrushLight(C)}
+function bogBrushLight(C){if(C.b)return;C.b=t;for(const k of C.tiles)solid[k]=0;sfx('whoosh')}
+function bogBrushStep(dt){const G=gard;if(!G||!G.bush||state!=='play')return;for(const C of G.bush){if(!C.b||C.gone||t<C.b)continue;const e=t-C.b;
+  if(e<2.2){for(const k of C.tiles){fire[k]=Math.max(fire[k],.3);fireKind[k]=0}if(Math.random()<dt*18)parts.push({x:C.x+rnd(-C.r,C.r),y:C.y+rnd(-.3,.6),vx:rnd(-.3,.3),vy:-rnd(.8,1.8),life:rnd(.3,.7),c:Math.random()<.5?'#ff8020':'#ffc040',s:.07})}
+  if(e>.5&&!C.sp){C.sp=1;for(const D of G.bush)if(!D.b&&Math.hypot(D.x-C.x,D.y-C.y)<C.r+D.r+.8){D.b=t+.15+Math.random()*.35;for(const k of D.tiles)solid[k]=0}}
+  if(e>2.6){C.gone=1;G.bwA=undefined/* the boards under it show again */}}}
+/* a thorn bush: a dark dome of bramble, two tones (lit top, shaded foot) and a black outline, crossed by pale arching canes with thorns, spikes past the edge; baked per bush, light step and burnt */
+function bogBushArt(C,s,ch){const key=C.v*10+s+(ch?100:0),M=bogBushArt.c||(bogBushArt.c=new Map());if(M.has(key))return M.get(key);
+  const r=C.r*16,Wd=Math.ceil(r*2.4)+12,Hd=Math.ceil(r*2.2)+14,cx=Wd/2,cy=Hd-5,rx=r*1.1,ry=r*1.2,c=document.createElement('canvas');c.width=Wd;c.height=Hd;
+  const g=c.getContext('2d'),id=g.createImageData(Wd,Hd),D=id.data,K=new Uint8Array(Wd*Hd),rn=gRng(C.v*7919+97),f=.35+s/5*.65,lt=C0=>C0.map(q=>Math.round(q*f));
+  const ph=rn()*6.283,inD=(x,y)=>{const a=Math.atan2(y-cy,x-cx),w=1+.1*Math.sin(a*4+ph)+.07*Math.sin(a*9+ph*2);return((x-cx)/rx)**2+((y-cy)/ry)**2<w*w&&y<=cy+3};
+  const put=(x,y,col,k)=>{x=Math.round(x);y=Math.round(y);if(x<1||y<1||x>=Wd-1||y>=Hd-1)return;const q=x+y*Wd;K[q]=k;D[q*4]=col[0];D[q*4+1]=col[1];D[q*4+2]=col[2];D[q*4+3]=255};
+  const BD=[[30,20,18],[52,36,30],[76,54,40]],CN=[[104,90,76],[140,124,100]],TH=[184,168,130],B=[6,4,4];
+  /* body: shaded foot, mid, lit top cap (hard steps), with dark holes in the tangle */
+  for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++)if(inD(x,y)){const h=(cy-y)/(ry*2)+(x-cx)/rx*-.08,hole=rn()<.07;put(x,y,ch?(rn()<.08?[90,30,10]:[10,7,7]):lt(hole?[10,7,7]:BD[h>.62?2:h>.3?1:0]),1)}
+  /* canes: arching from the foot, a pale top edge, thorns every few pixels */
+  const cane=(x,y,a,bend,Ln)=>{for(let q=0;q<Ln;q++){a+=bend;x+=Math.cos(a);y+=Math.sin(a);if(!inD(x,y))break;const up=Math.sin(a)<0;
+      put(x,y,ch?[16,12,12]:lt(CN[up?1:0]),2);put(x,y+1,ch?B:lt(BD[0]),2);
+      if(q%4===2){const ta=a+(q%8===2?1.5:-1.5);put(x+Math.cos(ta),y+Math.sin(ta),ch?[20,14,12]:lt(TH),3)}}};
+  for(let i=0;i<Math.round(r*.55)+2;i++){const bx=cx+(rn()-.5)*rx*1.5,sd=bx<cx?1:-1;cane(bx,cy,-1.5708-sd*(.2+rn()*.5),sd*(.04+rn()*.05),r*2.6)}
+  /* spikes past the edge */
+  for(let i=0;i<Math.round(r*2.2);i++){const a=-Math.PI*(.05+rn()*.9),x0=cx+Math.cos(a)*rx*.92,y0=cy+Math.sin(a)*ry*.92,L=2+Math.floor(rn()*3);for(let q=1;q<=L;q++)put(x0+Math.cos(a)*q,y0+Math.sin(a)*q,ch?[14,10,10]:lt(q===L?TH:CN[0]),2)}
   for(let y=1;y<Hd-1;y++)for(let x=1;x<Wd-1;x++){const q=x+y*Wd;if(K[q])continue;if(K[q-1]||K[q+1]||K[q-Wd]||K[q+Wd]){D[q*4]=0;D[q*4+1]=0;D[q*4+2]=0;D[q*4+3]=255}}/* black outline */
-  g.putImageData(id,0,0);C.set(key,c);return c}
-function bogBrushDraw(j){const G=gard,R=G.brushR&&G.brushR[j];if(!R)return;const u=Math.max(1,Math.round(TS/16));for(const B of R){if(B.gone)continue;const ch=B.b&&t-B.b>.5,s=UNLIT?5:Math.max(0,Math.min(5,Math.round(nesLit(B.x+.5,B.y+.5,B.k,1)*5)));
-    const c=bogBrushArt(B.v,s,ch);const sh=B.b?Math.max(0,1-(t-B.b)/2.2):1,h=Math.round(34*sh);if(h<=0)continue;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,34-h,22,h,Math.round(X(B.x))-3*u,Math.round(Y(B.y+1))-h*u+u,22*u,h*u);ctx.restore()}}
+  g.putImageData(id,0,0);const A={c,Wd,Hd,cx,cy};M.set(key,A);return A}
+function bogBrushDraw(j){const G=gard,R=G.brushR&&G.brushR[j];if(!R)return;const u=Math.max(1,Math.round(TS/16));for(const C of R){if(C.gone)continue;const k=Math.floor(C.x)+Math.floor(C.y)*W,ch=C.b&&t-C.b>.6,s=UNLIT?5:Math.max(0,Math.min(5,Math.round(nesLit(C.x,C.y,k,1)*5)));
+    const A=bogBushArt(C,s,ch),sh=C.b&&t>C.b?Math.max(0,1-(t-C.b)/2.6):1,h=Math.round(A.Hd*sh);if(h<=0)continue;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(A.c,0,A.Hd-h,A.Wd,h,Math.round(X(C.x)-A.cx*u),Math.round(Y(C.y+C.r*.6)-(A.cy+5-A.Hd+h)*u),A.Wd*u,h*u);ctx.restore()}}
+piece('thorn_bush',{kind:'prop',label:'Thorn bush (bog: blocks the way, burns)',studio:['thorn_bush'],drawnBy:'bogBrushDraw (src/outdoors/bog.js); laid by bogBrushLay, gard.bush lists them'});
