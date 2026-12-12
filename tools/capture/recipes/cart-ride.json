@@ -4,7 +4,7 @@
   "map": "forest",
   "look": "nes",
   "view": [
-    11,
+    12,
     6
   ],
   "scale": 2,
@@ -18,6 +18,10 @@
     }
   ],
   "cols": [
+    {
+      "label": "Beside the player",
+      "js": "rideStart();RIDE.talked=1;RIDE.said=1;RIDE.v=0;RIDE.ph='wait';RIDE.T=0;P.x=RIDE.x-2.3;P.y=RIDE.y+.2;P.face=0;P.d8=2;P.weapon='flame';RIDEFADE=0;__step(10)"
+    },
     {
       "label": "Riding",
       "js": "rideStart();__step(30)"
