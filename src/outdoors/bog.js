@@ -14,12 +14,19 @@ function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Ar
   const WP=[[L1.start[0],L1.start[1]+1],[rx+rw*.2+j(4),ry+rh*.25+j(3)],[rx+rw*.5+j(5),ry+rh*.4+j(3)],[rx+rw*.28+j(4),ry+rh*.6+j(3)],[rx+rw*.55+j(4),ry+rh*.78+j(3)],[H.x-7,hy+2.5],[H.x,hy+2.5]];
   const main=[[sn(WP[0][0]),sn(WP[0][1])]];for(let i=1;i<WP.length;i++){const[a,b]=WP[i-1],[c,d]=WP[i],L=Math.hypot(c-a,d-b),n=Math.max(1,Math.round(L/7));for(let q=1;q<=n;q++){const f=q/n,e=q<n?1.4:0;main.push([sn(a+(c-a)*f+j(e)),sn(b+(d-b)*f+j(e))])}}
   G.bwMain=main;for(let i=1;i<main.length;i++)bw.push([...main[i-1],...main[i],0]);bw.push([H.x,hy+2.5,H.x,hy+1.4,2]);/* up to the door */
+  /* three abandoned huts beside the walk on the way to Worb, fallen half in, the roofs mostly gone (you walk in without the view going dark);
+     fuel and a boost inside each, spare planks in the middle one. A short spur of boards to the doorway in the wall that faces the walk */
+  G.ruins=[];for(const[f,pl]of[[.3,0],[.58,1],[.8,0]]){const i=Math.max(1,Math.min(main.length-2,Math.round(f*(main.length-1)))),A=main[i-1],B=main[i+1],P0=main[i];let ux=B[0]-A[0],uy=B[1]-A[1];const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
+    for(const sd of[1,-1]){const cx=P0[0]-uy*sd*7.5,cy=P0[1]+ux*sd*7.5,w=7,d=5,x0=Math.round(cx-w/2),y0=Math.round(cy-d/2);
+      if(x0<rx+4||y0<ry+5||x0+w>rx+rw-4||y0+d>ry+rh-6||Math.hypot(cx-H.x,cy-hy)<15||Math.hypot(cx-L1.start[0],cy-L1.start[1])<10||G.ruins.some(R=>Math.hypot(R.x-x0,R.y-y0)<12))continue;
+      if(main.some(m=>m[0]>x0-2&&m[0]<x0+w+2&&m[1]>y0-2&&m[1]<y0+d+2))continue;/* clear of the walk itself */
+      const north=P0[1]<y0+d/2,dx=x0+3.5,dy=north?y0-.6:y0+d+.4,ix=x0+3.5,iy=y0+d/2;bw.push([P0[0],P0[1],dx,dy,2],[dx,dy,ix,iy,2]);mark(x0-2,y0-2,w+4,d+4,0);G.ruins.push({x:x0,y:y0,w,d,north,pl,v:G.ruins.length});break}}
   /* a few breaks in the walk, crossed on foot through the mud */
   for(const[f,R]of[[.22,1.6],[.45,3.2],[.68,2.4],[.86,3.6]]){/* some short, some long enough that you're sinking before you reach the next plank */const P0=main[Math.round(f*(main.length-1))];for(let y=Math.floor(P0[1]-R);y<=P0[1]+R;y++)for(let x=Math.floor(P0[0]-R);x<=P0[0]+R;x++)if(Math.hypot(x+.5-P0[0],y+.5-P0[1])<=R+.3)GM[x+y*W]=1;gp.push({x:P0[0],y:P0[1],r:R});const M=Math.ceil(R)+2;mark(Math.floor(P0[0])-M,Math.floor(P0[1])-M,2*M+1,2*M+1,0)/* no pool in a break */}
   /* branches off the walk, out over the pools to the bog's far sides */
   for(const f of[.12,.38,.5,.75,.88]){const P0=main[Math.round(f*(main.length-1))],sd=P0[0]<rx+rw/2?1:-1,ex=sd>0?rx+rw-5:rx+5;if(Math.abs(ex-P0[0])<14)continue;let[x,y]=P0,a=0;const y0=y;
     for(let n=0;n<8;n++){const L=5+Math.floor(rn()*4);a=Math.max(-.55,Math.min(.55,a*.3+(rn()-.5)*1.2));let x2=x+sd*L*Math.cos(a),y2=Math.max(Math.max(ry+5,y0-5),Math.min(Math.min(ry+rh-6,y0+5),y+L*Math.sin(a)));
-      const end=sd>0?x2>=ex:x2<=ex;if(end)x2=ex;x2=sn(x2);y2=sn(y2);if(Math.hypot(x2-H.x,y2-hy)<9)break;bw.push([x,y,x2,y2,1]);x=x2;y=y2;if(end)break}}
+      const end=sd>0?x2>=ex:x2<=ex;if(end)x2=ex;x2=sn(x2);y2=sn(y2);if(Math.hypot(x2-H.x,y2-hy)<9)break;if(G.ruins.some(R=>{for(let q=0;q<=10;q++){const px=x+(x2-x)*q/10,py=y+(y2-y)*q/10;if(px>R.x-2.5&&px<R.x+R.w+2.5&&py>R.y-2.5&&py<R.y+R.d+2.5)return true}return false}))break;/* never through a hut */bw.push([x,y,x2,y2,1]);x=x2;y=y2;if(end)break}}
   /* the tiles the boards cover: walkable, over the water too (bogDeep lets you stand there) */
   const BT=G.bwT=new Uint8Array(N);for(const[a,b,c,d]of bw){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1;for(let y=Math.floor(Math.min(b,d))-1;y<=Math.max(b,d)+1;y++)for(let x=Math.floor(Math.min(a,c))-1;x<=Math.max(a,c)+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;
     const k=x+y*W,t=Math.max(0,Math.min(1,((x+.5-a)*dx+(y+.5-b)*dy)/L2));if(GM[k]||Math.hypot(x+.5-a-dx*t,y+.5-b-dy*t)>1.05)continue;BT[k]=1;G.path[k]=1}}}
@@ -100,7 +107,7 @@ function bogPlants(G,rn){const[rx,ry,rw,rh]=G.rect,RD=GPI('reed'),mi=2+FLOORK.in
   /* firm ground: only round Worb's hut, the way in, and where a branch of the boardwalk ends; everywhere else off the boards you sink */
   {const FM=G.firm=new Uint8Array(N),H=G.isle;
     const ends=[];for(const s of G.bw||[])if(s[4]===1&&!(G.bw||[]).some(t=>t[4]===1&&t[0]===s[2]&&t[1]===s[3]))ends.push([s[2],s[3]]);G.bwEnd=ends;
-    for(let k=0;k<N;k++){const x=k%W+.5,y=(k/W|0)+.5,n=gVN(x*.4,y*.4,733)*.8;if(H&&Math.hypot((x-H.x)/1.25,y-H.yb+.5)<6.5+n||Math.hypot(x-L1.start[0],y-L1.start[1])<4.5+n||ends.some(e=>Math.hypot(x-e[0],y-e[1])<2.6+n))FM[k]=1}}for(let k=0;k<N;k++){G.grass[k]=0;const v=G.weed[k];if(v&&!RD.includes(v-1))G.weed[k]=0;if(flOv[k]===mi)G.weed[k]=0}
+    for(let k=0;k<N;k++){const x=k%W+.5,y=(k/W|0)+.5,n=gVN(x*.4,y*.4,733)*.8;if(H&&Math.hypot((x-H.x)/1.25,y-H.yb+.5)<6.5+n||Math.hypot(x-L1.start[0],y-L1.start[1])<4.5+n||ends.some(e=>Math.hypot(x-e[0],y-e[1])<2.6+n))FM[k]=1;for(const R of G.ruins||[])for(let y=R.y-1;y<=R.y+R.d;y++)for(let x=R.x-1;x<=R.x+R.w;x++){const k=x+y*W;FM[k]=1;if(y>R.y&&y<R.y+R.d&&x>=R.x&&x<R.x+R.w){G.weed[k]=0;if(G.thick)G.thick[k]=0}}/* the huts stand on a firm patch, bare inside */}}for(let k=0;k<N;k++){G.grass[k]=0;const v=G.weed[k];if(v&&!RD.includes(v-1))G.weed[k]=0;if(flOv[k]===mi)G.weed[k]=0}
   /* how far each tile is from open water (up to 4), for the grass that rings every pool */
   const dw=new Uint8Array(N).fill(9);for(let k=0;k<N;k++)if(G.wet[k])dw[k]=0;for(let it=0;it<4;it++)for(let k=W;k<N-W;k++)if(dw[k]>it+1&&(dw[k-1]===it||dw[k+1]===it||dw[k-W]===it||dw[k+W]===it))dw[k]=it+1;
   const HV=[...GPI('dock'),...GPI('sprig'),...GPI('butterbur')],pk=L=>1+L[Math.floor(rn()*L.length)],H=G.isle;
@@ -234,3 +241,24 @@ function bogBushArt(C,s,ch){const key=C.v*10+s+(ch?100:0),M=bogBushArt.c||(bogBu
 function bogBrushDraw(j){const G=gard,R=G.brushR&&G.brushR[j];if(!R)return;const u=Math.max(1,Math.round(TS/16));for(const C of R){if(C.gone)continue;const k=Math.floor(C.x)+Math.floor(C.y)*W,ch=C.b&&t-C.b>.6,s=UNLIT?5:Math.max(0,Math.min(5,Math.round(nesLit(C.x,C.y,k,1)*5)));
     const A=bogBushArt(C,s,ch),sh=C.b&&t>C.b?Math.max(0,1-(t-C.b)/2.6):1,h=Math.round(A.Hd*sh);if(h<=0)continue;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(A.c,0,A.Hd-h,A.Wd,h,Math.round(X(C.x)-A.cx*u),Math.round(Y(C.y+C.r*.6)-(A.cy+5-A.Hd+h)*u),A.Wd*u,h*u);ctx.restore()}}
 piece('thorn_bush',{kind:'prop',label:'Thorn bush (bog: blocks the way, burns)',studio:['thorn_bush'],drawnBy:'bogBrushDraw (src/outdoors/bog.js); laid by bogBrushLay, gard.bush lists them'});
+
+// ---- the abandoned huts: walls of the same stacked stone as Worb's hut, fallen to jagged stumps; a tall broken back wall with a few rags of
+// thatch still on it, the side walls stepping down toward the front, the front wall low rubble with gaps. Each wall tile is a solid piece
+// drawn at its own row ('h' runs east-west, 'v' a side wall tile), so the player stands inside between them in depth
+function bogRuinWalls(G,solidify){for(const R of G.ruins||[]){const rn=gRng(9137+R.v*311),door=x=>x>=R.x+2&&x<=R.x+4,add=(x,y,w,ruin,ht,o)=>{solidify(x,y,w,1);G.rocks.push(Object.assign({x,y,w,d:1,ruin,ht,sd:(rn()*1e9)>>>0,ruinOf:R},o||{}))};
+  for(const[row,tall,dr]of[[R.y,1,R.north],[R.y+R.d-1,0,!R.north]]){let x0=null;for(let x=R.x;x<=R.x+R.w;x++){const gap=x===R.x+R.w||dr&&door(x)||!tall&&x===R.x+5&&rn()<.5;if(!gap&&x0==null)x0=x;if(gap&&x0!=null){add(x0,row,x-x0,'h',tall?30:9,{back:tall});x0=null}}}
+  for(let y=R.y+1;y<R.y+R.d-1;y++)for(const sd of[-1,1])add(sd<0?R.x:R.x+R.w-1,y,1,'v',Math.round(26-(y-R.y)*5+rn()*4),{side:sd})}}
+function gRuinArt(R){if(R.art)return R.art;const rn=gRng(R.sd),fw=R.w*16,mh=R.ht+14,W0=fw+4,H0=mh+16+6,yB=H0-2,c=document.createElement('canvas');c.width=W0;c.height=H0;
+  const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int16Array(W0*H0).fill(-1),put=(x,y,k)=>{if(x>=0&&y>=0&&x<W0&&y<H0)T[x+y*W0]=k},TH=6;
+  const stone=(x,y,base,cr)=>{const off=(cr%2)*4,bw=7+Math.floor(gVN(cr,Math.floor((x+off)/8),R.sd&63)*3),bx=(x+off)%bw,cy=(base-y)%5;let k=cy===4?0:bx===0?0:cy===3?3:2;if(k>=2&&gVN(x*.2,y*.25,(R.sd&63)+3)>.7)k=10+(k>2?1:0);return k};
+  if(R.ruin==='h'){/* a wall run: its height broken into jagged steps, its top a lit strip TH deep */const hs=[];let h=R.ht*(.6+rn()*.4);for(let x=0;x<fw;x++){if(x%4===0){h+=(rn()-.5)*R.ht*.5;if(x<3||x>fw-4)h*=.8;h=Math.max(R.ht*.25,Math.min(R.ht+8,h))}hs.push(Math.round(h/2)*2)}
+    for(let x=0;x<fw;x++){const X0=x+2,h=hs[x];for(let y=yB-h;y<=yB;y++)put(X0,y,stone(X0,y,yB,Math.floor((yB-y)/5)));for(let y=yB-h-TH;y<yB-h;y++)put(X0,y,gVN(X0*.5,y*.5,R.sd&31)>.72?2:3)}
+    if(R.back)for(let q=0;q<2;q++){/* rags of thatch left hanging on the back wall */const cx=6+Math.floor(rn()*(fw-12)),hw=4+Math.floor(rn()*5);for(let x=cx-hw;x<=cx+hw;x++){const t=yB-hs[Math.max(0,Math.min(fw-1,x))]-TH-1-Math.round(3*Math.sqrt(Math.max(0,1-((x-cx)/hw)**2))),hang=3+Math.floor(rn()*6);for(let y=t;y<=t+hang+TH;y++)put(x+2,y,y>t+hang+TH-2?100:100+1+Math.floor(gVN(x*.7,y*.2,R.sd&15)*3))}}}
+  else{/* a side wall tile: a stone stump TH wide seen from above (a tile deep), its south face below */const x0=R.side<0?2:2+16-TH-1,h=Math.max(4,R.ht);
+    for(let x=x0;x<x0+TH+1;x++){for(let y=yB-h;y<=yB;y++)put(x,y,stone(x,y,yB,Math.floor((yB-y)/5)));for(let y=yB-h-16;y<yB-h;y++)put(x,y,gVN(x*.5,y*.5,R.sd&31)>.72?2:3)}}
+  for(let q=0;q<W0*H0;q++){const v=T[q];if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&T[q-1]>=0)||(x<W0-1&&T[q+1]>=0)||(y>0&&T[q-W0]>=0)||(y<H0-1&&T[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
+    const C=v>=100?(v===100?[22,14,12]:CRG_TH[v-100]):v>=10?CRG_LCH[v-10]:CRG_R[v],p=q*4;D[p]=C[0];D[p+1]=C[1];D[p+2]=C[2];D[p+3]=255}
+  g.putImageData(id,0,0);return R.art={c,W0,H0,ay:yB-8,hz:R.ht+TH}}
+/* what each hut holds, set out at every start: a fuel can and a boost (the spare planks wait for the loose planks) */
+function bogRuinLoot(){const G=gard;if(!G||!G.ruins)return;const pool=Object.keys(MODS);for(const R of G.ruins){drops.push({x:R.x+1.6,y:R.y+1.7,kind:'fuel',v:FUEL.canV,life:1e9,can:1});drops.push({x:R.x+R.w-1.8,y:R.y+1.8,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'ruin'+R.v,life:1e9,ph:Math.random()*6.283,rise:0})}}
+piece('ruined_hut',{kind:'prop',label:'Abandoned hut (bog: half fallen in, fuel and a boost inside)',studio:['ruined_hut'],art:gRuinArt,drawnBy:'gDrawCrag (src/outdoors/crags.js) with ruin:h/v; laid by bogLayout, walls by bogRuinWalls, gard.ruins lists the huts'});
