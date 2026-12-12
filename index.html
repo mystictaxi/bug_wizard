@@ -10943,7 +10943,7 @@ function rideInit(){const G=gard,x=RIDE_K.x0;RIDE={ph:'ride',T:0,x,y:G.roadY(x),
 // where things are: the cart's middle (x, y) is the road under its axle; you sit just behind the near board, at the back
 function rideSeat(){const R=RIDE;P.weapon='sword';/* riding, the flamethrower is slung on his back, its torch up over his shoulder (the driver's "gadget") */P.x=R.x-R.dir*.5;P.y=R.y-.75}
 function rideBars(){const s=VIEW.on?VIEW.s:Math.min(VW,VH),ph=VW<700;return{top:Math.round(s*.09),bot:Math.round(Math.max(ph?92:118,s*.16))}}
-function rideCamX(){const R=RIDE;return R.ph==='leave'||R.ph==='alone'||R.ph==='out'?P.x-R.cam:R.x+R.dir*.3}
+function rideCamX(){const R=RIDE;return R.ph==='leave'||R.ph==='alone'||R.ph==='out'?P.x-R.cam:R.x+R.dir*.9}/* the middle of the cart and mule together */
 function rideCamY(){const R=RIDE,B=rideBars(),y=R.ph==='leave'||R.ph==='alone'||R.ph==='out'||R.ph==='hop'?P.y-.9:R.y-1.25;return y-(B.top-B.bot)/2/TS}
 function rideSay(lines,next){const R=RIDE;R.lines=lines;R.line=0;R.tp=0;R.lT=0;R.next=next;pubBlip()}
 function rideLine(){const R=RIDE;return R&&R.lines&&R.lines[R.line]}
