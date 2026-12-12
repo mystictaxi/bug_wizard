@@ -10,4 +10,5 @@ function nesStatus(c,x,y){const px=2,lab=(s,col)=>{nesText(c,s,x,y,px,col);y+=5*
   segs(Math.ceil(P.max),P.hp,BAR_RED,'#3a2a26');
   if(P.amax>0){segs(Math.ceil(P.amax),P.armor,'#b9c2cc','#262a32')}
   if(typeof fuelOn==='function'&&fuelOn()){const low=P.fuel<20&&Math.floor(t*4)%2;const w=Math.ceil(P.max)*12-3,h=8;c.fillStyle='#000';c.fillRect(x-2,y-2,w+4,h+4);c.fillStyle='#2e2b2a';c.fillRect(x,y,w,h);const fw=Math.round(w*clamp(P.fuel/100,0,1)/px)*px;c.fillStyle=low?'#ff5a4a':'#ff9a3a';c.fillRect(x,y,fw,h);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(x,y,fw,px);y+=h+12}
+  if(typeof charges!=='undefined'&&!BOSSM){/* bombs: one little bomb each (the phone shows them on its Bomb button) */const B='0111011111111111111101110',q=2;for(let i=0;i<charges;i++){const bx=x+i*12;c.fillStyle='#ffb040';c.fillRect(bx+4*q,y,q,q);c.fillStyle='#9a92b0';for(let k=0;k<25;k++)if(B[k]==='1')c.fillRect(bx+(k%5)*q,y+q+((k/5)|0)*q,q,q);c.fillStyle='#d8d2ea';c.fillRect(bx+q,y+2*q,q,q)}y+=6*q+12}
   return y}
