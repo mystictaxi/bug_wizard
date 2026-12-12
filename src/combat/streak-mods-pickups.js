@@ -27,7 +27,7 @@ function stkOffer(){const pool=Object.keys(MODS).filter(k=>MOD(modKey(k))<MOD_MA
     if(best)drops.push({x:best[0],y:best[1],kind:'mod',mod:k,grp:KS.offer,life:1e9,ph:Math.random()*6.283,rise:0})});sfx('whoosh')}
 const SPREE_SC=.72;
 function spreeHud(){}
-function stkTick(dt){spreeTick(dt);if(state==='play')boostTick(dt);if(!stkFight()){/* between fights the streak drops but the upgrades stay till you die (cartDeath clears them) */if(KS.top||KS.n){KS.n=0;KS.L=0;KS.top=0;KS.pend=0;if(drops)for(const d of drops)if(d.kind==='mod'&&!d.bonus&&!d.cache)d.life=0}if(KS.mods.size)modTick(dt);return}
+function stkTick(dt){spreeTick(dt);if(state==='play')boostTick(dt);if(!stkFight()){/* between fights the streak drops but the upgrades stay till you die (cartDeath clears them) */if(KS.top||KS.n){KS.n=0;KS.L=0;KS.top=0;KS.pend=0;if(drops)for(const d of drops)if(d.kind==='mod'&&!d.bonus&&!d.cache)d.life=0}/* keep ticking while a boost's leftovers (trail flames, rings, fireballs) are still out, so they burn down when it ends */if(KS.mods.size||KS.tr.length||KS.wv.length||KS.fb.length)modTick(dt);return}
   KS.t+=dt;if(KS.t>STK_GRACE)KS.n=Math.max(0,KS.n-dt*STK_STEP*Math.max(1,KS.L)/1.5);/* a lull drops about a step every 1.5 s */KS.flare=Math.max(0,KS.flare-dt);
   const L=stkL(KS.n);if(L>KS.L){KS.flare=.5;sfx('fuel')}KS.L=L;
   if(L>KS.top){const OF=STK_OFFER_N();for(let q=KS.top+1;q<=L;q++)if(OF.includes(q))KS.pend=(KS.pend||0)+1;KS.top=L}if(KS.pend>0&&!drops.some(d=>d.kind==='mod'&&!d.bonus&&!d.cache)){KS.pend--;stkOffer()}/* one offer at a time: the next waits till you take one */
