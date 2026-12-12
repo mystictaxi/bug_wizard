@@ -42,7 +42,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
 // the burial chambers' dead: stone sarcophagi (2x2 tiles, sized to the player's proportions) laid in two rows of two, heads to the
 // north, on the chamber's axes (a lane 4 tiles wide down the middle, 3 round the walls); most stand open, their lids shoved aside or
 // broken, and the dead lie about in the water as skeletons in the player's proportions (big skull, short body: ch, as the forest's)
-// chests round the maze (owner, Dec 10; stone, since it's a crypt): up to five, each at the back of a dead end (else in a quiet junction),
+// chests round the maze (stone, since it's a crypt): two, each at the back of a dead end (else in a quiet junction),
 // against its far wall, away from the start; each hides an upgrade orb (cryptChestOrbs, at reset). Walk into one and you shove its lid
 // aside (cryptChestTick): the orb rises
 function cryptChests(){const out=[],fl=(x,y)=>!solid[x+y*W],cand=[];L1.chests=out;
@@ -50,7 +50,7 @@ function cryptChests(){const out=[],fl=(x,y)=>!solid[x+y*W],cand=[];L1.chests=ou
     const op={n:fl(mx,y-1),s:fl(mx,y+h),w:fl(x-1,my),e:fl(x+w,my)},no=Object.values(op).filter(Boolean).length,
       spot=!op.n?[mx-1,y]:!op.s?[mx-1,y+h-1]:!op.w?[x,my]:!op.e?[x+w-2,my]:null;/* two tiles across, against the closed side */
     if(spot)cand.push([no===1?0:1+Math.random(),spot])}
-  cand.sort((a,b)=>a[0]-b[0]);for(const[,[cx,cy]]of cand){if(out.length>=5)break;const ks=[cx+cy*W,cx+1+cy*W];if(ks.some(k=>solid[k])||out.some(c=>Math.hypot(c.x-cx,c.y-cy)<14))continue;
+  cand.sort((a,b)=>a[0]-b[0]);for(const[,[cx,cy]]of cand){if(out.length>=2)break;const ks=[cx+cy*W,cx+1+cy*W];if(ks.some(k=>solid[k])||out.some(c=>Math.hypot(c.x-cx,c.y-cy)<24))continue;
     for(const k of ks){solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}out.push({x:cx,y:cy,ks,t:0})}}
 function cryptChestOrbs(){const pool=Object.keys(MODS);(L1.chests||[]).forEach((c,q)=>{c.t=0;if(furn[c.ks[0]]!==FT.CHEST)return;drops.push({x:c.x+1,y:c.y+.75,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'ch'+q,cache:1,hid:c.ks.slice(),life:1e9,ph:Math.random()*6.283,rise:0})})}
 // shove a chest open: lean on it (pressed against any side of it) for a moment; the lid scrapes off and the orb inside rises

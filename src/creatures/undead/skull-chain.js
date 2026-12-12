@@ -251,7 +251,7 @@ function skullDeath(e,dt){const d=Math.hypot(P.x-e.x,P.y-e.y);
     if(e.k<.9){e.lift=Math.max(0,(e.lift|0)-1);return}
     if(!e.roared){e.roared=1;sfx('roar');sfx('hwake');shake=Math.max(shake,.9)}/* the last roar: jaw wide, the head shuddering */
     e.lift=14;e.lean=Math.sin(e.k*40)*.03;shake=Math.max(shake,.35);if(Math.random()<dt*20)burst(e.x+rnd(-1.6,1.6),e.y+rnd(-.2,.5),3,'#5a8a8a',3);
-    if(e.k>=2.8){e.st='dead';e.k=0;e.bulge=1;sfx('gdie');sfx('squish');sfx('thud');shake=Math.max(shake,.6);showBanner('THE HEAD IS DEAD','','#e8dcc4');burst(e.x,e.y-1,40,'#6a6082',6);burst(e.x,e.y-1,20,'#b0a684',5)}return}
+    if(e.k>=2.8){e.st='dead';e.k=0;e.bulge=1;sfx('gdie');sfx('squish');sfx('thud');shake=Math.max(shake,.6);showBanner('THE HEAD IS DEAD','','#e8dcc4');setTimeout(cryptWon,4500)/* for now the crypt ends with it */;burst(e.x,e.y-1,40,'#6a6082',6);burst(e.x,e.y-1,20,'#b0a684',5)}return}
   /* dead: the jaw sags, the tongue slides out and hangs, the head keels over */
   const f=Math.min(1,e.k/1.2),ez=1-(1-f)*(1-f);e.dir=0;e.yaw=0;e.lift=Math.round(14-ez*5);e.lean=-.2*ez;e.tl=1.5*ez;e.la=Math.PI/2+.25;e.sw=0}
 function skullLetGo(e){if(P.tongued===e){P.tongued=null;P.grabbed=false;P.eaten=null;P.z=0;P.inv=Math.max(P.inv,.8)}if(e.meal){e.meal.eaten=null;e.meal=null}if(e.st!=='dead'){e.st='retract';e.k=0;e.cd=3}}
@@ -262,6 +262,7 @@ function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.p
   e.dir=skullDir(e.yaw);if(CRY&&CRY.dr&&state==='play'&&Math.random()<dt*3){const fx=Math.sin(e.yaw),fy=Math.cos(e.yaw);CRY.dr.push({x:e.x+fx*1.6+rnd(-.9,.9),y:e.y+fy*.5+.3,b:t})}/* its slime dripping into the water */
   /* never inside it: it shoves you out of its way */if(!P.tongued&&!skullGone(e))skullShove(e);
   for(const g of ghouls){if(g.eaten||g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='hold')continue;const gd=Math.hypot(g.x-e.x,g.y-e.y),r=SK_BODY+.35;if(gd<r&&gd>0){const nx=e.x+(g.x-e.x)/gd*r,ny=e.y+(g.y-e.y)/gd*r;if(!isSolid(Math.floor(nx),Math.floor(ny))){g.x=nx;g.y=ny}}}
+  if(skullHunt(e,dt,d))continue;
   if(!e.seen&&state==='play'&&!skCine&&deathT<=0&&skullWakes(e,d)){skCine={e,t:0,x0:camX,y0:camY};P.vx=P.vy=0;continue}
   if(!e.seen){e.lift=0;e.mv=0;e.yaw=0;e.dir=0;continue}/* asleep, it faces down the screen */
   if(e.st==='lurk'){/* come up far off, it waits there until your torch finds it again; then it roars and comes for you, charging first */e.mv=0;e.lift=0;if(state==='play'&&skullWakes(e,d)){e.st='roar';e.k=0;e.first=1;sfx('roar');sfx('hwake');shake=Math.max(shake,.6)}continue}
@@ -395,8 +396,29 @@ function skBugDraw(S){const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),dT=M
   const go=()=>{ctx.save();ctx.imageSmoothingEnabled=false;stridDraw(S,S.x*16,S.y*16,px,line,null);ctx.restore()};if(NESA)nesKeep(go);else go()/* nes: kept as drawn, so the grey stays grey */}
 
 /* where it comes up: open water a few passages away, out of your sight if it can be, so it bursts out of a side passage */
-function skullSurfaceSpot(e){let best=null,bs=-1e9;for(let q=0;q<800;q++){const x=Math.floor(rnd(4,W-4))+.5,y=Math.floor(rnd(4,H-4))+.5,d=Math.hypot(x-P.x,y-P.y);if(!CRY.d[Math.floor(x)+Math.floor(y)*W]||!skullFree(x,y))continue;
-  const sc=d+Math.random()*6/* as far from you as the water goes: you have to hunt for it */;if(sc>bs){bs=sc;best=[x,y]}}return best}
+/* where it comes up after a dive: somewhere you have not been yet (dark on the map), well away from you; if you have seen it all, the middle of the crypt */
+function skullSurfaceSpot(e){let best=null,bs=-1e9,mid=null,md=1e9;const cx=W/2,cy=H/2;for(let q=0;q<1200;q++){const x=Math.floor(rnd(4,W-4))+.5,y=Math.floor(rnd(4,H-4))+.5,k=Math.floor(x)+Math.floor(y)*W,d=Math.hypot(x-P.x,y-P.y);if(!CRY.d[k]||!skullFree(x,y))continue;
+  const dm=Math.hypot(x-cx,y-cy);if(dm<md){md=dm;mid=[x,y]}if(seenMap&&seenMap[k]||d<12)continue;const sc=d+Math.random()*6;if(sc>bs){bs=sc;best=[x,y]}}return best||mid}
+/* left alone too long, it comes for you: SK_HUNT seconds in the crypt without finding it (SK_HUNT2 once it has dived or come once), then a far roar,
+   the vault shudders, and it swims after you under the water, only its wake showing, a rumble every few seconds that grows as it nears; it comes up
+   a few tiles off, where your torch reaches it */
+const SK_HUNT=180,SK_HUNT2=90,SK_HUNTV=4.2/* tiles/s under the water */;
+function skullHuntSpot(e){let best=null,bd=1e9;for(let b=-8;b<=8;b++)for(let a=-8;a<=8;a++){const x=Math.floor(P.x)+a+.5,y=Math.floor(P.y)+b+.5,d=Math.hypot(x-P.x,y-P.y),k=Math.floor(x)+Math.floor(y)*W;
+  if(d<4.5||d>7.2||k<0||k>=N||!CRY.d[k]||!skullFree(x,y)||!sightClr(x,y,P.x,P.y))continue;const v=Math.hypot(x-e.x,y-e.y);if(v<bd){bd=v;best=[x,y]}}return best}
+function skullHunt(e,dt,d){if(!CRY)return false;
+  if(!e.hunt){const idle=!e.seen&&e.st==='stalk'||e.st==='lurk';if(!idle||state!=='play'||skCine||deathT>0){if(!idle)e.huntT=0;return false}
+    e.huntT=(e.huntT||0)+dt;if(e.huntT<(e.seen||e.hunted?SK_HUNT2:SK_HUNT))return false;
+    e.hunt=1;e.hunted=1;e.huntT=0;e.st='sink';e.k=0;e.rmb=2.5;sfxAt('roar',.35);sfx('rumble');shake=Math.max(shake,.5);skullRubble({x:P.x,y:P.y})/* grit off the vault round you */}
+  if(state!=='play')return true;
+  if(e.st==='sink'){e.lift=Math.max(0,(e.lift|0)-1);e.sk=Math.min(1,e.k/1.1);if(Math.random()<dt*14)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',3);if(e.k>=1.1){skullLetGo(e);e.st='under';e.k=0;e.sk=1;e.tl=0}}
+  else if(e.st==='under'){e.mv=0;if(d>5.5){const[dx,dy]=steerH(e.x,e.y,P.x,P.y),s=SK_HUNTV*dt;for(const[vx,vy]of[[dx,dy],[dx,0],[0,dy]]){const nx=e.x+vx*s,ny=e.y+vy*s;if(!isSolid(Math.floor(nx),Math.floor(ny))){e.x=nx;e.y=ny;e.mv=SK_HUNTV;break}}}
+    /* its wake: rings off the water over it */const k=Math.floor(e.x)+Math.floor(e.y)*W;e.wk=(e.wk||0)+dt;if(e.wk>.2&&CRY.d[k]){e.wk=0;(CRY.wr||(CRY.wr=[])).push({x:e.x+rnd(-.6,.6),y:e.y+.1,b:t,r0:20,v:12,L:40})}
+    e.rmb-=dt;if(e.rmb<=0){const v=clamp(1-d/40,.15,1);e.rmb=rnd(2.5,4)*(d<15?.6:1);sfxAt('rumble',v);if(d<20)sfxAt('hglide',v);shake=Math.max(shake,.06+.3*v*v)}
+    if((d<9||e.k>30)&&e.k>1){e.sp=(e.sp||0)-dt;if(e.sp<=0){e.sp=.4;const to=skullHuntSpot(e);if(to){e.x=to[0];e.y=to[1];e.yaw=Math.atan2(P.x-e.x,P.y-e.y);e.dir=skullDir(e.yaw);e.st='rise';e.k=0;sfx('roar');shake=Math.max(shake,.5)}}}}
+  else if(e.st==='rise'){e.sk=Math.max(0,1-e.k/.8);e.lift=e.k<.8?0:Math.min(14,Math.round((e.k-.8)/.2*14));if(Math.random()<dt*20)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',4);
+    if(e.k>=1.3){e.sk=0;e.lift=0;e.hunt=0;e.huntT=0;e.k=0;if(e.seen){e.st='roar';e.first=1;e.cd=.6;sfx('hwake')}else e.st='stalk'/* found you: the first sight of it plays as ever */}}
+  else{e.hunt=0;return false}
+  return true}
 /* charging, it smashes any free-standing column in its way: the pier is gone, a burst of stone and a crack, the water open where it stood */
 function skullSmash(x,y){const r=SK_BODY+.1;for(let b=Math.floor(y-r);b<=Math.floor(y+r);b++)for(let a=Math.floor(x-r);a<=Math.floor(x+r);a++){const k=a+b*W;if(k<0||k>=N||solid[k]!==7||!colAt||colAt[k]<0)continue;const S=L1C[colAt[k]];if(!S||!S.hall)continue;
   if(Math.hypot(x-clamp(x,a,a+1),y-clamp(y,b,b+1))>=r)continue;solid[k]=0;wallH[k]=0;colAt[k]=-1;const cx=a+.5,cy=b+.5;S.x=-99;S.y=-99;

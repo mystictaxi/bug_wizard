@@ -18,7 +18,7 @@
   "regions": [
     {
       "id": "crypt",
-      "name": "Flooded crypt",
+      "name": "Flooded monastery",
       "kind": "hall",
       "grade": "chamber",
       "role": "crypt",
