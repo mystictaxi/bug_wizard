@@ -51,10 +51,13 @@ function bogSoft(k){const G=gard;return!!(G&&G.crag&&k>=0&&k<N&&!G.path[k]&&!(G.
 function bogMud(dt){const G=gard;if(!G||!G.crag||P.fly||P.drop||state!=='play')return;bogPrints(0);bogDeep(P);
   const k=Math.floor(P.x)+Math.floor(P.y+.2)*W,inM=bogSoft(k),mv=Math.hypot(P.vx,P.vy);
   if(G.wet&&!G.wet[k]&&!G.path[k]&&mv>.5){P.fpD=(P.fpD||0)+mv*dt;if(P.fpD>.42){P.fpD=0;P.fpS=-(P.fpS||1);const a=Math.atan2(P.vy,P.vx);bogStep(P.x-Math.sin(a)*.1*P.fpS,P.y+.2+Math.cos(a)*.08*P.fpS,Math.abs(P.vx)>Math.abs(P.vy),inM)}}
-  if(BOOTS||!inM){if(P.sink){P.sink=Math.max(0,P.sink-dt*.7);if(!P.sink)P.wgS=0}return}
-  const was=P.sink||0;P.sink=Math.min(1,was+dt*(was>.55?.1:mv>.5?.1:.22));
-  if(P.sink>.55){/* stuck: only wiggling (left, right, left ...) pulls you up */if(was<=.55){sfx('stuck');shake=Math.max(shake,.12)}P.x-=P.vx*dt;P.y-=P.vy*dt;const s=Math.abs(P.inx)>.5?Math.sign(P.inx):0;if(s&&s!==P.wgS){if(P.wgS)P.sink=Math.max(.1,P.sink-.12);P.wgS=s;burst(P.x+s*.3,P.y+.2,2,'#2a1c14',2)}}
-  else{const sl=Math.min(.7,P.sink*1.1);P.x-=P.vx*dt*sl;P.y-=P.vy*dt*sl}
+  if(BOOTS||!inM){P.stk=0;if(P.sink){P.sink=Math.max(0,P.sink-dt*.7);if(!P.sink)P.wgS=0}return}
+  const was=P.sink||0;P.sink=Math.min(1,was+dt*(P.stk?.12:mv>.5?.14:.22));
+  /* stuck once you're past halfway, and you stay stuck until wiggling (left, right, left ...) has pulled you well up again (below .25);
+     each wiggle only gains a little against the pull, so crossing the mud is slow and you have to keep at it */
+  if(P.sink>.55&&!P.stk){P.stk=1;sfx('stuck');shake=Math.max(shake,.12)}if(P.stk&&P.sink<.25)P.stk=0;
+  if(P.stk){P.x-=P.vx*dt;P.y-=P.vy*dt;const s=Math.abs(P.inx)>.5?Math.sign(P.inx):0;if(s&&s!==P.wgS){if(P.wgS)P.sink=Math.max(.1,P.sink-.045);P.wgS=s;burst(P.x+s*.3,P.y+.2,2,'#2a1c14',2)}}
+  else{const sl=Math.min(.85,.35+P.sink*1.1);P.x-=P.vx*dt*sl;P.y-=P.vy*dt*sl}/* wading the mud: slow from the first step, slower as you go down */
   if(P.sink>=1&&P.hp>0){P.hp=0;gameOver()}}
 // the ground pass: foot tracks, the boardwalk, and the peat's umber mask
 function bogGround(i0,i1,j0,j1){const G=gard;if(!G.crag)return;const u=Math.max(1,Math.round(TS/16));
@@ -155,8 +158,14 @@ function bogRainDraw(j,u){const R=gard.rain;if(!R||R.k<.01)return;const ox=Math.
   for(const S of R.s){if(Math.floor(S.y)!==j)continue;const k=Math.max(0,Math.min(N-1,Math.floor(S.x)+j*W)),l=nesLit(S.x,S.y,k,1);if(l<.1)continue;ctx.fillStyle=l>.35?'#7888b0':'#46527a';const[x,y]=px(S.x,S.y,0);ctx.fillRect(x-u,y-u,u,u);ctx.fillRect(x+u,y-u,u,u)}}
 
 // the rain's hiss: a soft band of noise that swells and fades with the shower (gard.rain.k), silent off the bog
-function bogRainSnd(){if(!AC||!noiseBuf)return;let S=bogRainSnd.s;if(!S){const src=AC.createBufferSource(),f=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.5;f2.type='lowpass';f2.frequency.value=5200;g.gain.value=0;src.connect(f);f.connect(f2);f2.connect(g);g.connect(master);src.start();S=bogRainSnd.s={g}}
-  const R=gard&&gard.crag&&state==='play'&&gard.rain,k=R?Math.min(1.4,R.k):0;S.g.gain.setTargetAtTime(muted?0:.03*k,AC.currentTime,.4)}
+function bogRainSnd(){if(!AC||!noiseBuf)return;let S=bogRainSnd.s;if(!S){const src=AC.createBufferSource(),f=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.5;f2.type='lowpass';f2.frequency.value=5200;g.gain.value=0;src.connect(f);f.connect(f2);f2.connect(g);g.connect(master);src.start();S=bogRainSnd.s={g,t:AC.currentTime,gu:1}}
+  const R=gard&&gard.crag&&state==='play'&&gard.rain,k=R?Math.min(1.4,R.k):0,now=AC.currentTime,dt=Math.min(.1,Math.max(0,now-S.t));S.t=now;
+  /* a faint hiss under it, rising and falling in gusts, not a steady drone */S.gu+=(Math.random()-.5)*dt*3;S.gu=Math.max(.3,Math.min(1.3,S.gu+(1-S.gu)*dt*.5));S.g.gain.setTargetAtTime(muted?0:.009*k*S.gu,now,.25);
+  if(muted||k<.02)return;
+  /* the drops themselves: short ticks and pats at random, a few heavier plops on the water, thicker in a gust */
+  let n=dt*55*k*S.gu;while(n>0){if(Math.random()>n)break;n-=1;const at=now+Math.random()*.08,big=Math.random()<.12,src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),d=big?.05+Math.random()*.05:.008+Math.random()*.02;
+    src.buffer=noiseBuf;f.type='bandpass';f.frequency.value=big?280+Math.random()*420:1400+Math.random()*4600;f.Q.value=big?4:2+Math.random()*5;const v=(big?.05:.018+Math.random()*.03)*Math.min(1,k);
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.002);g.gain.exponentialRampToValueAtTime(.0005,at+d);src.connect(f);f.connect(g);g.connect(master);src.start(at,Math.random()*Math.max(0,noiseBuf.duration-.2),d+.02)}}
 // ---- the bog's stunted pines (its edge, for now): thin crooked trunks two to five tiles high, short drooping limbs in whorls, the needles
 // dead and rust-brown (no green in the bog), a third of them bare snags. Same bark (GBARK) and lighting (gProp, moon rim) as the forest's trees
 const BOG_NDL=[[16,12,10],[34,24,16],[56,38,22],[80,54,30]];
