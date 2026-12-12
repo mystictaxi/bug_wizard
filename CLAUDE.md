@@ -41,18 +41,20 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 1. Two weapons, one in hand (Tab / Weapon button); auto-attack follows it; bombs are the only other tool.
 2. Boosts (orbs): 30 s each (`BOOST_T`), retaking refills and adds a level up to 5, death ends all; from offers, sprees, chests.
 3. Gear: permanent, survives death, one upgrade per thing found once, at most one per dungeon, a visible change found with a big moment.
-4. Incense is the only checkpoint: carry one stick, place it on safe ground (no mud, water, webs or enemies near), pick it back up; three respawns a stick (three notches), then spent; restock at Urnala the witch, who makes it, or find sticks in the wild; death returns you to it, gear kept, boosts lost; with none down, back to where the area's title card came up.
-5. Fuel: flame drains it, sword uses none; refills drop in fights, canisters at random spots; no gimmick loops.
-6. Pickups don't glow (toned like props); no currency, salvage or junk; webs always trap until burnt or cut.
-7. Simple over clever. Test every case yourself (every facing, keys and mouse, each weapon) before handing back.
+4. Incense is the only checkpoint: carry up to three sticks, one down at a time; place it on safe ground (no mud, water, webs or enemies near), pick it back up; three respawns a stick (three notches), then spent; Urnala the witch makes them and gives you one free whenever you visit with none on you, or find sticks in the wild; death returns you to it, gear kept, boosts lost; with none down, back to where the area's title card came up.
+5. Carry limits: bombs cap at 5 (for now); planks one at a time in both arms, no fighting while holding one (drop it first); no grid, no money: gear is worn, key items are a handful of named things.
+6. Fuel: flame drains it, sword uses none; refills drop in fights, canisters at random spots; no gimmick loops.
+7. Pickups don't glow (toned like props); no currency, salvage or junk; webs always trap until burnt or cut.
+8. Simple over clever. Test every case yourself (every facing, keys and mouse, each weapon) before handing back.
 
 **UI and HUD**
 1. Square view: 16×16 tiles at 3x on desktop, HUD in side panels; phone: full-width square, HUD above/below.
-2. No score, no weapon-progress bar.
-3. Text for big events only (`TXT_BIG`, `showBanner`), below the player, never over the action.
-4. Area titles: each area gets a small title card ("Abandoned Village") once you've properly stepped in, shown like big-event text; where it came up is the respawn point when no incense is down.
-5. Never white (light blue, purple, teal or pale gold). Life bars bright red; boost bars drain in their colour.
-6. Every new map gets a title-screen button. Check at 1280×800 and on a phone, CRT on and off, in a capture sheet.
+2. Everything lives in the side panels, no pack page: left = life, armour, fuel, weapon in hand, bombs, incense notches, boost bars; right = gear worn and key items. Pause hands control to the panels (a cursor; the name shows below the view; confirm swaps a weapon or picks up planted incense); phone: the strips above/below.
+3. No score, no weapon-progress bar.
+4. Text for big events only (`TXT_BIG`, `showBanner`), below the player, never over the action.
+5. Area titles: each area gets a small title card ("Abandoned Village") once you've properly stepped in, shown like big-event text; where it came up is the respawn point when no incense is down.
+6. Never white (light blue, purple, teal or pale gold). Life bars bright red; boost bars drain in their colour.
+7. Every new map gets a title-screen button. Check at 1280×800 and on a phone, CRT on and off, in a capture sheet.
 
 **Story and text**
 1. Grim and quiet; no relief or celebration (only exception: the INFESTATION CLEARED banner).
