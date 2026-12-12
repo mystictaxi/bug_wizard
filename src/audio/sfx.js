@@ -77,6 +77,7 @@ function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&l
     case'hgroan':gvox(rnd(52,62),42,rnd(1.2,1.6),.55,[320,600],[450,800],.6);break;
     case'hchomp':noise(.09,700,'lowpass',.55,1,200);tone(rnd(62,74),.14,'square',.18,36);noise(.04,2600,'bandpass',.2,3,900,.02);break;
     case'hglide':noise(.55,rnd(300,380),'lowpass',.16,1,110);noise(.3,900,'bandpass',.05,2,500,.12);break;
+    case'htell':/* the tongue's wind-up: a wet rattling hiss in its throat */noise(.7,1800,'bandpass',.22,3,900);for(let q=0;q<9;q++)noise(.04,rnd(700,1100),'bandpass',.18,4,500,q*.075);gvox(rnd(48,54),60,.7,.3,[300,500],[420,700],.8);break;
     case'hlash':noise(.2,2200,'bandpass',.32,2.5,500);noise(.14,600,'lowpass',.3,4,120,.05);tone(160,.12,'sine',.12,60);break;
     case'hslap':noise(.14,1400,'lowpass',.85,.7,180);tone(105,.12,'sine',.45,45);noise(.05,3800,'highpass',.2,.7);break;
     case'hspit':gvox(110,70,.3,.5,[500,900],[400,700],1);noise(.25,1100,'bandpass',.35,1.2,300,.05);break;
