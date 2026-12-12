@@ -1,13 +1,13 @@
-// GIANT SALAMANDER (the bog; design bible: Region layout, the Bog). Like the Chinese giant salamander grown to the size of a cart: a flat,
+// GIANT SALAMANDER (the bog; design bible: Region layout, the Bog). Like the Chinese giant salamander grown about as long as he is tall: a flat,
 // broad head with a wide lipless grin and two tiny beady eyes, a long low body hung with wrinkled flaps of skin along its flanks, four stumpy
-// splayed legs, and a thick paddle of a tail. Mottled mud brown, camouflaged on the peat, slick and loose-skinned; only its small bright green eyes give it away. It lies in a pool with only its eyes and nostrils
-// up, and when you come near it heaves out and comes at you, slow and swaying. Ahead of it, it rears its head and lunges to bite; beside or
+// splayed legs, and a thick paddle of a tail. Mottled mud brown, camouflaged on the peat, slick and loose-skinned; only its small bright green eyes give it away. It lies dead
+// still out on the soft mud, and when it spots you it comes at you in a hurry, swaying. Ahead of it, it rears its head and lunges to bite; beside or
 // behind it, it curls its tail away and whips it round at you, knocking you off your feet. It takes a lot to kill (as tough as a rhino
 // beetle), and badly hurt it turns and scurries back to the water and sinks out of sight. Down there it mends, and it comes up again for
 // you later (only once: hurt badly a second time, it fights to the end). Lit in palette steps like Worb and the ghouls (pmLit).
 piece('salamander',{kind:'creature',bug:'sala',label:'Giant salamander',studio:['sala'],drawnBy:'drawSala via bogFoeQueue (creatures/salamander.js)'});
 let salas=[];
-const SL={HP:45,V:2.7/* it lies dead still until it spots you, then hurries at you */,FLEE:2.9,TURN:2.6,WAKE:6,BITE:1.75,WHIP:2.5,c:new Map(),g:new Map()};
+const SL={SC:.7/* about as long as he is tall, tail and all, plus a bit */,HP:90/* tough: a few seconds in the flame */,V:2.7/* it lies dead still until it spots you, then hurries at you */,FLEE:2.9,TURN:2.6,WAKE:6,BITE:1.4,WHIP:2,c:new Map(),g:new Map()};
 const SL_RAMP={s:['#0a0706','#3a2418','#6a4634','#7c533e']/* the skin: mud brown, close to the peat: it lies camouflaged */,d:['#050403','#1e130d','#3a2418','#4a3024']/* its blotches, a step darker */,
   f:['#0a0706','#4a3024','#8a6446','#9a7452']/* the skin folds along its flanks, catching the light */,l:['#060406','#1a0e14','#2e1a22','#2e1a22']/* the lip line */,
   r:['#12040a','#3a1020','#5a1841','#5a1841']/* inside the mouth */};
@@ -31,6 +31,7 @@ function salParts(pose,fr,sd){const P=[],ph=fr*Math.PI/2,walk=pose===''||pose===
   if(op){P.push({x:hx+.6,y:hy,z:2.6+hz,a:4.6,b:6.6,c:1.5,m:'r'});P.push({x:hx,y:hy,z:1.3+hz*.4,a:5.3,b:7.2,c:1.5,m:'s'})}/* the gape: wet and dark inside, the lower jaw hanging */
   else P.push({x:hx+.9,y:hy,z:2.4+hz,a:5.4,b:8.4,c:1,m:'l'});/* the lip line, a crease all round the front */
   for(const s of[-1,1]){P.push({x:hx+2.4,y:hy+s*4.4,z:6+hz+(op?1.6:0),a:.9,b:.9,c:.8,m:'E',under:1});/* tiny beady eyes, far apart */P.push({x:hx+5,y:hy+s*1.4,z:4.8+hz+(op?1.6:0),a:.45,b:.45,c:.4,m:'K'})}/* nostrils */
+  const K=SL.SC;for(const q of P){q.x*=K;q.y*=K;q.z*=K;q.a*=K;q.b*=K;q.c*=K}/* the whole beast scaled to the player */
   return P}
 function salGrid(v,pose,fr,sd){const k=v+'|'+pose+'|'+fr+'|'+sd;let G=SL.g.get(k);if(!G){G=pmGrid(salParts(pose,fr,sd),PM_ANG[v],68,80,34,46,{step:1.3,blot:.7});SL.g.set(k,G)}return G}
 function salArt(v,mir,pose,fr,sd,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+sd+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=SL.c.get(k);if(c)return c;if(SL.c.size>500)SL.c.clear();
@@ -40,26 +41,29 @@ function drawSala(e){if(e.st==='hide')return;if(!fhTint.in&&flameLit(e))return f
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const pose=e.st==='bwind'||e.st==='bite'||e.st==='twind'||e.st==='whip'?e.st:'',fr=pose?0:Math.floor(e.fr||0)&3,sd=e.sd||1,L=pmLight(e),c=salArt(v,mir,pose,fr,sd,L);
   /* in the water it lies low, the surface at its flanks; rising or sinking it comes up through it; under, only the eyes and nostrils show */
-  const wet=salWet(e),sink=e.st==='sunk'?10:e.st==='rise'?Math.round((1-Math.min(1,e.k/1.2))*10):e.st==='dive'?Math.round(Math.min(1,e.k/.9)*10):0,cut=wet||sink?4+sink:0;
-  ctx.save();ctx.imageSmoothingEnabled=false;if(!cut){/* its contact shadow: the ground dark round its belly */ctx.fillStyle='#000000';const a0=Math.cos(e.h),b0=Math.sin(e.h);for(let q=-20;q<=14;q+=2)for(let w=-5;w<=5;w++){if(Math.abs(w)>5-Math.max(0,q-8)*.5)continue;ctx.fillRect(px+Math.round(q*a0-w*b0)*u,fy+Math.round(q*b0+w*a0)*u+u,u,u)}}if(cut){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy-cut*u+1e4);ctx.clip()}
-  ctx.drawImage(c,px-34*u,fy-46*u+sink*u,c.width*u,c.height*u);ctx.restore();
-  if(e.hp<e.max&&e.st!=='die'&&e.st!=='sunk')(draw.fbars||(draw.fbars=[])).push([px,fy-u*20,Math.max(0,e.hp/e.max)])}
+  const wet=salWet(e),sink=e.st==='sunk'?10:e.st==='rise'?Math.round((1-Math.min(1,e.k/1.2))*10):e.st==='dive'?Math.round(Math.min(1,e.k/.9)*10):0,cut=wet||sink?3+Math.round(sink*.7):0;
+  ctx.save();ctx.imageSmoothingEnabled=false;if(!cut){/* its contact shadow: the ground dark round its belly */ctx.fillStyle='#000000';const a0=Math.cos(e.h),b0=Math.sin(e.h);for(let q=-14;q<=10;q+=2)for(let w=-4;w<=4;w++){if(Math.abs(w)>4-Math.max(0,q-6)*.5)continue;ctx.fillRect(px+Math.round(q*a0-w*b0)*u,fy+Math.round(q*b0+w*a0)*u+u,u,u)}}if(cut){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy-cut*u+1e4);ctx.clip()}
+  ctx.drawImage(c,px-34*u,fy-46*u+Math.round(sink*.7)*u,c.width*u,c.height*u);ctx.restore();
+  if(e.hp<e.max&&e.st!=='die'&&e.st!=='sunk')(draw.fbars||(draw.fbars=[])).push([px,fy-u*15,Math.max(0,e.hp/e.max)])}
 function salaLive(e){return e.st!=='sunk'&&e.st!=='hide'&&e.st!=='die'&&e.st!=='dive'&&!(e.st==='rise'&&e.k<.5)}
 function salaAt(e){return[e.x,e.y-.25]}
-function hurtSala(e,d){if(!salaLive(e))return;e.hp-=d;e.flash=.1;
+function hurtSala(e,d){if(!salaLive(e))return;e.hp-=d;e.flash=.1;if(e.st==='lurk'){e.st='crawl';e.k=0;e.cd=.3}/* stung awake */
   if(e.hp<=0){e.st='die';e.k=0;bigKills++;fuelKillDrop(e.x,e.y);bestNote('sala');award('sala');sfx('agony');splatter(e.x,e.y,2,null);burst(e.x,e.y,22,'#3f263f',5);return}
-  if(!e.fled&&e.hp<e.max*.35&&e.st!=='flee'){/* badly hurt: it turns tail for the nearest water */e.fled=1;e.st='flee';e.k=0;sfx('bsqueal');const Q=salPool(e);e.pool=Q}}
+  if(!e.fled&&e.hp<e.max*.35&&e.st!=='flee'){/* badly hurt: it turns tail for the nearest pool to hide in */e.fled=1;e.st='flee';e.k=0;sfx('bsqueal');const Q=salPool(e);e.pool=Q}}
 /* the nearest pool it can sink in, and the point in it to make for */
 function salPool(e){let b=null,bd=1e9;for(const Q of gard&&gard.pools||[]){if(Q.r<2.4)continue;const d=Math.hypot(Q.x-e.x,Q.y-e.y)-Q.r;if(d<bd){bd=d;b=Q}}return b}
 function salFree(x,y){const r=.45;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]])if(isSolid(Math.floor(x+a),Math.floor(y+b)))return false;return true}
-/* one to a pool, in the bigger pools away from where you come in */
-function salaPlace(){salas=[];const G=gard;if(!G||!G.crag||!G.pools)return;const Q=G.pools.filter(q=>q.r>=3.6&&Math.hypot(q.x-L1.start[0],q.y-L1.start[1])>18);Q.sort((a,b)=>(a.y*5+a.x*3)%13-(b.y*5+b.x*3)%13);
-  for(const q of Q.slice(0,6)){/* lying a little in from the shore, where the water is deep enough to hide it */let x=q.x,y=q.y;for(let tr=0;tr<40;tr++){const a=Math.random()*6.283,r=q.r-rnd(1.6,2.4),xx=q.x+Math.cos(a)*r*(q.sx||1),yy=q.y+Math.sin(a)*r;const k=Math.floor(xx)+Math.floor(yy)*W;if(G.wet[k]&&!(G.bwT&&G.bwT[k])&&gPondD(q,xx,yy)<.8){x=xx;y=yy;break}}
-    salas.push({kind:'sala',x,y,h:Math.random()*6.283,st:'sunk',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:0,fr:0,sd:1,home:q,bt:rnd(1,4)})}}
+/* they lie out on the soft mud, well apart and away from where you come in; the pools are only where they run to hide */
+function salaPlace(){salas=[];const G=gard;if(!G||!G.crag)return;const[rx,ry,rw,rh]=G.rect,cand=[];
+  for(let y=ry+3;y<ry+rh-3;y++)for(let x=rx+3;x<rx+rw-3;x++){const k=x+y*W;if(!bogSoft(k)||G.bwT&&G.bwT[k]||solid[k])continue;if(Math.hypot(x+.5-L1.start[0],y+.5-L1.start[1])<20)continue;
+    let ok=1;for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1;a++)if(!bogSoft(k+a+b*W)){ok=0;break}if(ok)cand.push([x+.5,y+.5])}
+  for(let tr=0;tr<2000&&salas.length<8&&cand.length;tr++){const[x,y]=cand[Math.floor(Math.random()*cand.length)];if(salas.some(e=>Math.hypot(e.x-x,e.y-y)<14))continue;
+    salas.push({kind:'sala',x,y,h:Math.random()*6.283,st:'lurk',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:0,fr:0,sd:1,bt:rnd(1,4)})}}
 function salaUpdate(dt){if(!salas.length)return;
   for(const e of salas){e.flash-=dt;e.k+=dt;if(e.studio){salaStudio(e,dt);continue}if(e.pin)continue;/* held still for a picture */
     const d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x),dif=Math.atan2(Math.sin(toP-e.h),Math.cos(toP-e.h)),turn=(to,r)=>{const df=Math.atan2(Math.sin(to-e.h),Math.cos(to-e.h));e.h+=Math.max(-r*dt,Math.min(r*dt,df))};
     if(e.st==='die'){if(e.k>1.4)e.gone=1;continue}
+    if(e.st==='lurk'){/* lying dead still on the mud until it spots you: then it comes at you in a hurry */if(state==='play'&&P.hp>0&&d<SL.WAKE&&sightClr(e.x,e.y,P.x,P.y)){e.st='crawl';e.k=0;e.cd=.4;sfx('skit')}continue}
     if(e.st==='sunk'||e.st==='hide'){if(e.st==='hide')e.hp=Math.min(e.max*.6,e.hp+dt*3);if((e.bt-=dt)<=0){e.bt=rnd(2,5);if(d<12)burst(e.x,e.y,2,'#2c3050',1.5)}/* a bubble: the only sign */
       if(state==='play'&&P.hp>0&&d<SL.WAKE&&(e.st==='sunk'||e.k>12&&e.hp>=e.max*.6)&&sightClr(e.x,e.y,P.x,P.y)){e.st='rise';e.k=0;e.h=toP;burst(e.x,e.y,10,'#2c3050',3);sfx('gulp')}continue}
     if(e.st==='rise'){turn(toP,SL.TURN);if(e.k>=1.2){e.st='crawl';e.k=0;e.cd=.6}continue}
@@ -72,17 +76,17 @@ function salaUpdate(dt){if(!salas.length)return;
     if(e.st==='crawl'){/* slow, swaying, turning to you */if(state!=='play'||P.hp<=0){continue}
       const[sx,sy]=steerH(e.x,e.y,P.x,P.y);turn(Math.atan2(sy,sx),SL.TURN);if(d>1.4&&Math.abs(dif)<1.4){const s=SL.V*dt,nx=e.x+Math.cos(e.h)*s,ny=e.y+Math.sin(e.h)*s;if(salFree(nx,e.y))e.x=nx;if(salFree(e.x,ny))e.y=ny;e.fr=(e.fr||0)+dt*9}
       if(e.cd<=0&&sightClr(e.x,e.y,P.x,P.y)){if(d<SL.BITE&&Math.abs(dif)<.75){e.st='bwind';e.k=0;sfx('hgroan')}else if(d<SL.WHIP&&Math.abs(dif)>1.5){e.st='twind';e.k=0;e.sd=dif>0?1:-1;sfx('skit')}}
-      if(d>16&&e.home){/* lost you: back to its pool */e.st='flee';e.pool=e.home;e.k=0}}
+      if(d>16){/* lost you: it settles down where it is, still again */e.st='lurk';e.k=0}}
     else if(e.st==='bwind'){turn(toP,1.6);if(e.k>=.42){e.st='bite';e.k=0;e.bx=e.x;e.by=e.y;e.hit=0;sfx('hchomp')}}
-    else if(e.st==='bite'){/* a lunge of about a tile, the jaws snapping shut on whatever's there */const f=Math.min(1,e.k/.18),nx=e.bx+Math.cos(e.h)*1.1*f,ny=e.by+Math.sin(e.h)*1.1*f;if(salFree(nx,ny)){e.x=nx;e.y=ny}
-      const mx=e.x+Math.cos(e.h)*1.15,my=e.y+Math.sin(e.h)*1.15;if(!e.hit&&Math.hypot(P.x-mx,P.y-my)<.8&&state==='play'){e.hit=1;hurtPlayer(1);shake=Math.max(shake,.3);P.vx=Math.cos(e.h)*4;P.vy=Math.sin(e.h)*4;burst(P.x,P.y,6,'#5a1841',3)}
+    else if(e.st==='bite'){/* a lunge of about a tile, the jaws snapping shut on whatever's there */const f=Math.min(1,e.k/.18),nx=e.bx+Math.cos(e.h)*.8*f,ny=e.by+Math.sin(e.h)*.8*f;if(salFree(nx,ny)){e.x=nx;e.y=ny}
+      const mx=e.x+Math.cos(e.h)*.85,my=e.y+Math.sin(e.h)*.85;if(!e.hit&&Math.hypot(P.x-mx,P.y-my)<.8&&state==='play'){e.hit=1;hurtPlayer(1);shake=Math.max(shake,.3);P.vx=Math.cos(e.h)*4;P.vy=Math.sin(e.h)*4;burst(P.x,P.y,6,'#5a1841',3)}
       if(e.k>=.4){e.st='rec';e.k=0;e.cd=rnd(.9,1.4)}}
     else if(e.st==='twind'){/* the tail curls away from you: then it comes round */if(e.k>=.45){e.st='whip';e.k=0;e.hit=0;sfx('whoosh')}}
     else if(e.st==='whip'){if(!e.hit&&e.k>.06&&d<SL.WHIP+.3&&Math.cos(dif)<.35&&state==='play'){e.hit=1;hurtPlayer(1);const a=toP;P.vx=Math.cos(a)*9;P.vy=Math.sin(a)*9;P.stagger=.4;P.hop=Math.max(P.hop||0,.2);shake=Math.max(shake,.45);sfx('thud')}
       if(e.k>=.26){e.st='rec';e.k=0;e.cd=rnd(1,1.6)}}
     else if(e.st==='rec'){if(e.k>=.5)e.st='crawl'}
-    /* never inside you: it stands off a body's length */if(d<1.05&&d>0){const p=1.05-d,nx=e.x-Math.cos(toP)*p,ny=e.y-Math.sin(toP)*p;if(salFree(nx,ny)){e.x=nx;e.y=ny}}
-    for(const o of salas)if(o!==e&&salaLive(o)){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<2&&dd>0){const p=(2-dd)*.5;if(salFree(e.x+dx/dd*p,e.y+dy/dd*p)){e.x+=dx/dd*p;e.y+=dy/dd*p}}}}
+    /* never inside you: it stands off a body's length */if(d<.85&&d>0){const p=.85-d,nx=e.x-Math.cos(toP)*p,ny=e.y-Math.sin(toP)*p;if(salFree(nx,ny)){e.x=nx;e.y=ny}}
+    for(const o of salas)if(o!==e&&salaLive(o)){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<1.5&&dd>0){const p=(1.5-dd)*.5;if(salFree(e.x+dx/dd*p,e.y+dy/dd*p)){e.x+=dx/dd*p;e.y+=dy/dd*p}}}}
   salas=salas.filter(e=>!e.gone)}
 /* the studio's salamander: pinned, turned toward the player, the chosen action looped */
 function salaStudio(e,dt){const a=STUDIO.anim||'idle';if(a==='walk'){e.st='crawl';e.fr=(e.fr||0)+dt*5}else if(a==='bite'){if(e.k>1.2)e.k=0;e.st=e.k<.42?'bwind':e.k<.8?'bite':'crawl'}else if(a==='whip'){if(e.k>1.3)e.k=0;e.sd=1;e.st=e.k<.45?'twind':e.k<.8?'whip':'crawl'}
@@ -92,7 +96,7 @@ function bogFoes(){return dflies.length||salas.length?[...dflies,...salas]:[]}
 function bogFoeLive(e){return!e.pin&&(e.kind==='dfly'?dflyLive(e):salaLive(e))}/* one held for a picture is left alone */
 function bogFoeAt(e){return e.kind==='dfly'?dflyAt(e):salaAt(e)}
 function hurtBogFoe(e,d){if(e.kind==='dfly')hurtDfly(e,d);else hurtSala(e,d)}
-function bogFoeR(e){return e.kind==='dfly'?.35:.8}
+function bogFoeR(e){return e.kind==='dfly'?.35:.6}
 function bogFoePlace(){dflyPlace();salaPlace()}
 function bogFoeUpdate(dt){dflyUpdate(dt);salaUpdate(dt)}
 function bogFoeQueue(vis){for(const e of salas)if(e.st!=='hide'&&vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y),()=>drawSala(e),e.x,e.y]);

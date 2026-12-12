@@ -8,7 +8,7 @@
     5
   ],
   "zoom": 3,
-  "each": "dflies.length=0;salas.length=0;salas.push({kind:'sala',x:P.x+2.8,y:P.y+.05,h:Math.PI/2,st:'crawl',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:1e9,fr:0,sd:1,bt:1e9,pin:1})",
+  "each": "dflies.length=0;salas.length=0;salas.push({kind:'sala',x:P.x+2.2,y:P.y+.05,h:Math.PI/2,st:'crawl',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:1e9,fr:0,sd:1,bt:1e9,pin:1})",
   "rows": [
     {
       "label": "S",
@@ -41,10 +41,6 @@
     {
       "label": "Tail whip",
       "js": "salas[0].h=Math.PI/2;salas[0].st='whip';salas[0].sd=1"
-    },
-    {
-      "label": "In its pool",
-      "js": "const Q=gard.pools.filter(q=>q.r>3).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];P.x=Q.x-Q.r-1.2;P.y=Q.y;salas[0].x=Q.x-Q.r+2;salas[0].y=Q.y;salas[0].h=Math.PI"
     }
   ],
   "cols": [

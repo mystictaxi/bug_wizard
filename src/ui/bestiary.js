@@ -18,4 +18,4 @@ const BEST=[['slick','Mite','Knee-high, about the size of a dog. The common one.
  ['bomber','Bombardier','Waist-high, about a metre long.',['Sprays a cone of toxic fumes']],
  ['skull','Skull beetle','Waist-high, about 1.3 m long.',['Shows a line, then strikes along it']],
  ['dfly','Dragonfly','Flies at your shoulder; wings wider than you.',['Swarms over the pools, but flies anywhere','Hangs still, jaws open, then dives to bite','A few hits bring it down']],
- ['sala','Giant salamander','Low and long: half again your height, nose to tail.',['Lies in the pools with only its eyes up','Bites ahead of it; beside or behind it, whips its tail','Badly hurt, it flees into the water and mends; it comes back once']]];
+ ['sala','Giant salamander','Low and long: half again your height, nose to tail.',['Lies dead still on the mud, then hurries at you','Bites ahead of it; beside or behind it, whips its tail','Badly hurt, it flees into a pool to hide and mend; it comes back once']]];

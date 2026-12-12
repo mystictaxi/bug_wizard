@@ -36,11 +36,11 @@ function dflyLive(e){return e.st!=='fall'}
 function dflyAt(e){return[e.x,e.y-e.z/16]}
 function hurtDfly(e,d){if(e.st==='fall')return;e.hp-=d;e.flash=.1;if(e.st!=='dive'){e.st='back';e.k=0;const a=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-.8,.8);e.tx=e.x+Math.cos(a)*3;e.ty=e.y+Math.sin(a)*3}/* stung: it darts off */
   if(e.hp<=0){e.st='fall';e.k=0;sfx('squeal');bestNote('dfly');award('dfly');burst(e.x,e.y-e.z/16,8,'#1c2438',3)}}
-/* swarms over the pools: three to five round each of the bigger pools away from where you come in */
-function dflyPlace(){dflies=[];const G=gard;if(!G||!G.crag||!G.pools)return;const Q=G.pools.filter(q=>q.r>=3.2&&Math.hypot(q.x-L1.start[0],q.y-L1.start[1])>16);Q.sort((a,b)=>(a.x*7+a.y*13)%11-(b.x*7+b.y*13)%11);
-  for(const q of Q.slice(0,7)){const n=3+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const a=Math.random()*6.283,r=q.r*rnd(.3,.9);dflies.push({kind:'dfly',x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:q,st:'hover',k:rnd(0,1),T:rnd(.2,1.2),hp:DF.HP,max:DF.HP,flash:0,cd:rnd(0,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
+/* a swarm over every pool: two over a small one, up to five over a big one (none right where you come in) */
+function dflyPlace(){dflies=[];const G=gard;if(!G||!G.crag||!G.pools)return;
+  for(const q of G.pools){if(Math.hypot(q.x-L1.start[0],q.y-L1.start[1])<9)continue;const n=Math.max(2,Math.min(5,Math.round(q.r*.7)+Math.floor(Math.random()*2)));for(let i=0;i<n;i++){const a=Math.random()*6.283,r=q.r*rnd(.3,.9);dflies.push({kind:'dfly',x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:q,st:'hover',k:rnd(0,1),T:rnd(.2,1.2),hp:DF.HP,max:DF.HP,flash:0,cd:rnd(0,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
 function dflyUpdate(dt){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&G.rect||[0,0,W,H],atk=dflies.filter(e=>e.st==='aim'||e.st==='dive').length;
-  for(const e of dflies){e.flash-=dt;e.k+=dt;e.cd-=dt;if(e.studio){dflyStudio(e,dt);continue}if(e.pin)continue;/* held still for a picture */
+  for(const e of dflies){e.flash-=dt;e.k+=dt;e.cd-=dt;if(e.studio){dflyStudio(e,dt);continue}if(e.st==='hover'&&Math.abs(e.x-P.x)+Math.abs(e.y-P.y)>30&&!e.pin)continue;/* far off they hang where they are */if(e.pin)continue;/* held still for a picture */
     if(e.st==='fall'){e.z=Math.max(0,e.z-dt*40);e.h+=dt*14;if(e.z<=0&&!e.gone){e.gone=1;splatter(e.x,e.y,.6,null);sfx('splat')}continue}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0&&e.z<6)hurtDfly(e,3*dt);
     const d=Math.hypot(P.x-e.x,P.y-e.y),Q=e.home,dh=Q?Math.hypot(e.x-Q.x,e.y-Q.y):0,sees=state==='play'&&P.hp>0&&d<DF.AGGRO&&sightClr(e.x,e.y,P.x,P.y);
@@ -57,7 +57,7 @@ function dflyUpdate(dt){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&G
     /* it moves like a dragonfly: dead still, then a snap to the next spot at full speed, then dead still again; no easing in or out */
     if(sp&&e.tx!=null){const dx=e.tx-e.x,dy=e.ty-e.y,l=Math.hypot(dx,dy);if(l>sp*dt){e.vx=dx/l*sp;e.vy=dy/l*sp}else{e.x=e.tx;e.y=e.ty;e.vx=e.vy=0;e.tx=null}}
     else if(e.st!=='dive'&&e.st!=='aim'){e.vx=e.vy=0;if(Math.random()<dt*3){e.x+=rnd(-.04,.04);e.y+=rnd(-.03,.03)}/* a twitch where it hangs */}
-    /* the others keep a wingspan off */for(const o of dflies)if(o!==e&&o.st!=='fall'){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<.9&&dd>1e-3){e.x+=dx/dd*(.9-dd)*.5;e.y+=dy/dd*(.9-dd)*.5}}
+    /* the others keep a wingspan off */for(const o of dflies)if(o!==e&&o.st!=='fall'&&Math.abs(o.x-e.x)<1&&Math.abs(o.y-e.y)<1){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<.9&&dd>1e-3){e.x+=dx/dd*(.9-dd)*.5;e.y+=dy/dd*(.9-dd)*.5}}
     e.x=Math.max(rx+1,Math.min(rx+rw-1,e.x+e.vx*dt));e.y=Math.max(ry+1,Math.min(ry+rh-1,e.y+e.vy*dt));/* it flies over anything, but never off the map */
     const v=Math.hypot(e.vx,e.vy);if(e.st!=='aim'){if(v>1.2)e.h=Math.atan2(e.vy,e.vx);else if(e.st==='stalk'&&Math.random()<dt*4)e.h=Math.atan2(P.y-e.y,P.x-e.x)/* it snaps round to you now and then */}}
   dflies=dflies.filter(e=>!e.gone)}

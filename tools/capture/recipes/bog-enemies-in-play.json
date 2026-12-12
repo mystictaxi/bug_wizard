@@ -1,19 +1,38 @@
 {
   "title": "The bog's dragonflies and a salamander in play",
-  "note": "A swarm over its pool, then closing in; a salamander coming out of its pool at him. Unpinned: they move as in the game.",
+  "note": "Dragonflies over every pool; a salamander lying still on the mud, then hurrying at him once it spots him. Unpinned: they move as in the game.",
   "map": "crags",
   "look": "nes",
-  "view": [12, 9],
+  "view": [
+    12,
+    9
+  ],
   "zoom": 1,
   "clean": false,
   "setup": "BOOTS=1;crgToxic=()=>{}",
   "rows": [
-    {"label": "Swarm over a pool", "js": "salas.length=0;bogFoePlace();salas.length=0;const Q=dflies[0].home;P.x=Q.x-Q.r-7;P.y=Q.y;P.hp=P.max"},
-    {"label": "Closing in", "js": "salas.length=0;bogFoePlace();salas.length=0;const Q=dflies[0].home;P.x=Q.x-Q.r-3;P.y=Q.y;P.hp=P.max"},
-    {"label": "Salamander rising", "js": "dflies.length=0;bogFoePlace();dflies.length=0;const e=salas[0],Q=e.home,a=Math.atan2(e.y-Q.y,e.x-Q.x);P.x=Q.x+Math.cos(a)*(Q.r+3.5);P.y=Q.y+Math.sin(a)*(Q.r+3.5);P.hp=P.max"}
+    {
+      "label": "Swarm over a pool",
+      "js": "salas.length=0;bogFoePlace();salas.length=0;const Q=dflies[0].home;P.x=Q.x-Q.r-7;P.y=Q.y;P.hp=P.max"
+    },
+    {
+      "label": "Closing in",
+      "js": "salas.length=0;bogFoePlace();salas.length=0;const Q=dflies[0].home;P.x=Q.x-Q.r-3;P.y=Q.y;P.hp=P.max"
+    },
+    {
+      "label": "Salamander on the mud",
+      "js": "dflies.length=0;bogFoePlace();dflies.length=0;const e=salas[0];P.x=e.x-7.5;P.y=e.y;P.hp=P.max"
+    },
+    {
+      "label": "Spotted him",
+      "js": "dflies.length=0;bogFoePlace();dflies.length=0;const e=salas[0];P.x=e.x-5;P.y=e.y;P.hp=P.max"
+    }
   ],
   "cols": [
-    {"label": "", "js": ""}
+    {
+      "label": "",
+      "js": ""
+    }
   ],
   "settle": 70
 }
