@@ -10,9 +10,9 @@ const D=(a,b,c,d)=>Math.hypot(a-c,b-d);
 // ---- path field (Dijkstra with tile costs; respects level steps) ----
 function field(tx,ty,noCart){const W=E.W,H=E.H,N=W*H,f=new Float64Array(N).fill(1e9),q=[[0,tx+ty*W]];f[tx+ty*W]=0;const cb=!noCart&&typeof cartBlock==='function'?cartBlock():null,K=kmap(),nw=new Int8Array(N).fill(-1);
   /* a step beside a wall costs more, so paths keep to the middle of a passage instead of scraping along its side */
-  const wallBy=k=>{if(nw[k]<0){const x=k%W,y=(k/W)|0;let n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if((a||b)&&E.isSolid(x+a,y+b))n++;nw[k]=n}return nw[k]};
+  const wallBy=k=>{if(nw[k]<0){const x=k%W,y=(k/W)|0;let n=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if((a||b)&&E.isSolid(x+a,y+b))n+=Math.abs(a)<2&&Math.abs(b)<2?3:1;nw[k]=Math.min(n,40)}return nw[k]};/* walls beside a tile count 3, walls two off count 1 */
   const G0=window.__CY&&window.__CY.gard&&window.__CY.gard(),TW=G0&&G0.crag&&G0.wet;/* the crags' toxic water: costly, as in bfsTox */
-  const cost=k=>1+(wallBy(k)?.8+wallBy(k)*.15:0)+(TW&&TW[k]?BFS_TOX-1:0)+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0);
+  const cost=k=>1+(wallBy(k)?Math.min(2.5,.4+wallBy(k)*.12):0)+(TW&&TW[k]?BFS_TOX-1:0)+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0);
   /* a binary heap of [cost, tile]; costs kept in doubles (fractional costs rounded to floats would queue tiles again and again) */const hp=(d,k)=>{q.push([d,k]);let i=q.length-1;while(i>0){const u=(i-1)>>1;if(q[u][0]<=q[i][0])break;[q[u],q[i]]=[q[i],q[u]];i=u}},
     hpop=()=>{const top=q[0],l=q.pop();if(q.length){q[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<q.length&&q[a][0]<q[m][0])m=a;if(b<q.length&&q[b][0]<q[m][0])m=b;if(m===i)break;[q[m],q[i]]=[q[i],q[m]];i=m}}return top};
   while(q.length){const[d,k]=hpop();if(d>f[k])continue;const x=k%W,y=(k/W)|0;
@@ -41,7 +41,9 @@ function reach(x,y){if(st.bad){const b=st.bad[Math.floor(x)+','+Math.floor(y)];i
   // a bug standing on furniture/next to a wall still counts if a neighbour tile is reachable
   for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]])if(st.pf[tx+a+(ty+c)*E.W]<1e8)return true;return false}
 const pd=(x,y)=>{reach(x,y);const v=st.pf[Math.floor(x)+Math.floor(y)*E.W];return v<1e8?v:D(x,y,E.P.x,E.P.y)+60};
-const canHit=(x,y)=>D(x,y,E.P.x,E.P.y)<=E.flameR()*.75&&E.losClear(E.P.x,E.P.y,x,y);
+// the reach of what is in hand: the sword's blade, or the flame
+const swd=()=>E.P.weapon==='sword',atkR=()=>swd()?E.ev('swordR()'):E.flameR();
+const canHit=(x,y)=>D(x,y,E.P.x,E.P.y)<=atkR()*.75&&E.losClear(E.P.x,E.P.y,x,y);
 function pathLen(x,y){const P=E.P;const f=bfs(Math.floor(x),Math.floor(y),400);return f[Math.floor(P.x)+Math.floor(P.y)*E.W]}
 // ---- world reading ----
 // ==== the shared core (owner, Dec 11: one bot that acts the same everywhere) ====
@@ -134,15 +136,20 @@ function dodge(T){const P=E.P;if(st.dodgeT>E.t){st.mode='dodge';burnNear(T);retu
   return null}
 // keep the flame on the nearest threat in reach (aim turns smoothly), whatever else the feet are doing
 function aimAt(x,y){const P=E.P,a=Math.atan2(y-P.y,x-P.x);let d=a-(st.cAim??P.aim??a);d=Math.atan2(Math.sin(d),Math.cos(d));st.cAim=(st.cAim??P.aim??a)+Math.max(-.35,Math.min(.35,d));P.aim=st.cAim;window.BOTAIM=P.aim}
-function burnNear(T,R){const P=E.P,fr=R||E.flameR()*.95;let b=null,bd=fr;for(const q of T){const x=q.ax??q.x,y=q.ay??q.y,d=Math.min(D(x,y,P.x,P.y),D(q.x,q.y,P.x,P.y)-(q.body||0));if(d<bd&&flameClear(P.x,P.y,x,y)){bd=d;b=q}}if(b&&P.fuel>1){aimAt(b.ax??b.x,b.ay??b.y);E.setBurn(true)}return b}
+function burnNear(T,R){const P=E.P,fr=R||atkR()*.95;let b=null,bd=fr;for(const q of T){const x=q.ax??q.x,y=q.ay??q.y,d=Math.min(D(x,y,P.x,P.y),D(q.x,q.y,P.x,P.y)-(q.body||0));if(d<bd&&flameClear(P.x,P.y,x,y)){bd=d;b=q}}if(b&&P.fuel>1){aimAt(b.ax??b.x,b.ay??b.y);E.setBurn(true)}return b}
 // bombs, the same rule everywhere: enough threat packed round you (counted by weight, inside the blast) with bombs to spare, or held by something a bomb hurts
 function bombRule(T){const P=E.P;if(!(E.charges>0)||E.t-(st.bombT||-9)<1.5)return false;let near=0,n=0;for(const q of T)if(q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')-.2){near+=q.w;n++}/* inside the blast */
   const held=P.gheld&&(n>=2||P.hp<P.max*.6),crowd=near>=(O.bombAt??8)&&E.charges>2/* two kept back for when held or cornered */;
   if(held||crowd){E.dropBomb();st.bombT=E.t;log(held?`held: bombing it off (hp ${P.hp.toFixed(1)})`:`bombing a crowd (weight ${near.toFixed(0)}, ${E.charges} left)`);return true}return false}
+// which weapon, the same rule everywhere: the sword for one or two things close by (or when the fuel runs low), the flame for a crowd, for
+// anything out of the blade's reach and for the head (its slap and tongue outreach the blade). A choice holds a few seconds; never mid-swing
+function pickWeapon(T,allow){const P=E.P;if(E.ev('CANDLE()')||P.cocoon||P.gheld||P.tongued||P.swordT>0)return;if(E.t-(st.wpT??-9)<2.5)return;
+  let near=0,crowd=0,head=false;for(const q of T){const d=D(q.x,q.y,P.x,P.y)-(q.body||0);if(q.kind==='the head'&&d<8)head=true;if(d<4)crowd+=q.w;if(d<2.4)near++}
+  const want=allow&&!head&&(P.fuel<12||near>=1&&crowd<=5)?'sword':'flame';if((P.weapon||'flame')!==want){E.ev('swapWeapon()');st.wpT=E.t;log(want==='sword'?`sword out (${near} close${P.fuel<12?', fuel low':''})`:`flame back out${head?' (the head)':crowd>5?' (a crowd)':''}`)}}
 // a skirmish, the same everywhere: hold one target (switch only to one much nearer), burn whatever is in reach, and keep the distance its reach asks for:
 // short-reach things (bugs, beetles, foes) are kept at the flame's edge; ones that outreach the flame (a ghoul's lunge) are faced just outside their reach
 // so they wind up (and get sidestepped), then walked in on while they recover. Anything else close pushes us off a little. null: nothing to fight within R
-function engage(T,R=9,why){const P=E.P,fr=E.flameR();
+function engage(T,R=9,why){const P=E.P,fr=atkR();
   let tg=st.etg&&T.find(q=>q.ref===st.etg)||null;if(tg&&!(D(tg.x,tg.y,P.x,P.y)<R+2&&E.losClear(P.x,P.y,tg.x,tg.y)))tg=null;let td=tg?D(tg.x,tg.y,P.x,P.y):1e9;
   for(const q of T){const d=D(q.x,q.y,P.x,P.y);if(d<Math.min(R,td*.6)&&E.losClear(P.x,P.y,q.x,q.y)&&reach(q.x,q.y)){td=d;tg=q}}
   if(tg&&st.eOff&&st.eOff.has(tg.ref)&&E.t<st.eOff.get(tg.ref))tg=null;
@@ -359,7 +366,7 @@ function bossReady(){if(E.BF.n&&E.BF.n.state==='dead')return false;if((!E.ev('NO
 function kmap(){return O.allSeen?null:st.seen||null}
 function look(){const W=E.W,H=E.H,N=W*H;if(!st.seen||st.seen.length!==N){st.seen=new Uint8Array(N);st.vis=new Uint32Array(N);st.vg=1;st.kn=new Set();st.ko=new WeakSet()}
   if(E.t-(st.lookT??-9)<.2)return;st.lookT=E.t;st.vg++;const P=E.P,R=O.seeR??10,px=Math.floor(P.x),py=Math.floor(P.y),vg=st.vg,V=st.vis,S=st.seen;
-  const tryT=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return;const k=x+y*W;if(V[k]===vg)return;if(E.losClear(P.x,P.y,x+.5,y+.5)){V[k]=vg;S[k]=1}};
+  const tryT=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return;const k=x+y*W;if(V[k]===vg)return;if(E.losClear(P.x,P.y,x+.5,y+.5)){V[k]=vg;S[k]=1;/* a wall's face is seen from the floor in front of it */if(!E.isSolid(x,y))for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+c;if(nx>=0&&ny>=0&&nx<W&&ny<H&&E.isSolid(nx,ny))S[nx+ny*W]=1}}};
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=px+a,y=py+b;if(x>=0&&y>=0&&x<W&&y<H){V[x+y*W]=vg;S[x+y*W]=1}}/* what it stands among */
   for(let y=py-R;y<=py+R;y++)for(let x=px-R;x<=px+R;x++)if(D(x+.5,y+.5,P.x,P.y)<=R)tryT(x,y);
   /* lit flames show what is round them, further off than the torch reaches */
@@ -409,7 +416,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(!st.win||E.t-st.win.t>2.5){if(st.win&&st.wantN>.7&&D(P.x,P.y,st.win.x,st.win.y)<.6){st.stuckN=(st.stuckN||0)+1;const a=Math.random()*6.283;st.nudge=.6+st.stuckN*.2;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;return st.nudgeV}if(st.win&&D(P.x,P.y,st.win.x,st.win.y)>=.6)st.stuckN=0;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;st.wantC=0}
   st.wantC=(st.wantC||0)+1;st.wantN=((st.wantN||0)*(st.wantC-1)+(st.want?1:0))/st.wantC;
   if(st.stuckT>1.5&&st.want){st.stuckT=0;const a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}
-  look();st.hT=(st.hT||0)+1;if(wallGap(P.x,P.y)<.3)st.hN=(st.hN||0)+1;/* time spent scraping a wall */const T=threats();
+  look();st.hT=(st.hT||0)+1;{const g=wallGap(P.x,P.y);if(g<.3)st.hN=(st.hN||0)+1;if(g<.75)st.hN2=(st.hN2||0)+1;const hm=st.hm||(st.hm={}),md=st.mode.split('-')[0],e=hm[md]||(hm[md]=[0,0]);e[0]++;if(g<.75)e[1]++}/* time spent scraping a wall */const T=threats();
   {const dg=dodge(T);if(dg)return want(dg)}
   bombRule(T);
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
@@ -420,7 +427,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     const takeMod=()=>{if(st.mode!=='crypt-mod')log(`taking the ${md.mod} orb (${mdD.toFixed(0)} off)`);st.mode='crypt-mod';burnNear(T);return want(goTo(md.x,md.y,.2))};
     if(md&&mdD<8&&P.hp>P.max*.25)return takeMod();
     {const v=rainbowStep(T.some(q=>D(q.x,q.y,P.x,P.y)<9));if(v)return want(v)}
-    {const v=engage(T,9);if(v)return want(v)}
+    pickWeapon(T,true);{const v=engage(T,9);if(v)return want(v)}
     if(md&&mdD<40)return takeMod();
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)).sort((a,b)=>pd(a.x+1,a.y+.5)-pd(b.x+1,b.y+.5))[0];/* the chests it has seen */
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
@@ -517,7 +524,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // still burn things on the way; flee bugs that are on top of you
       let vx=0,vy=0,n=0;for(const b of B){const e=D(b.x,b.y,P.x,P.y);if(e<1.2){vx+=(P.x-b.x)/e;vy+=(P.y-b.y)/e;n++}}
       const sx=supXY(),g=goTo(sx[0],sx[1],CM()?.3:.6);if(n>=3)return want(steer(g[0]+vx*.6,g[1]+vy*.6));return want(g)}}
-  if(act.length)return want(fight(act[0],B));
+  pickWeapon(T,!act.length&&!(E.BF&&E.BF.sealed));if(act.length)return want(fight(act[0],B));
   /* between zones, away from the cart: the shared skirmish for anything close (the cart has its own stray rule below) */if(!(E.t-(st.cartT||-9)<2)&&!(CM()&&E.CART.held)){const v=engage(T,4,'strays');if(v)return want(v)}
   // watch the bomb do its work: stand back until the cover is gone
   if(st.watch){const w=st.watch,cv=w.cv;if(cv.gone||E.t>w.until){if(cv.gone&&cv.nest&&!st.watchLog){}st.watch=null}else{st.mode='watch';const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2,d=D(cx,cy,P.x,P.y);if(d<2.6){const g=steer(P.x-cx,P.y-cy+.4);return want(g)}return want([0,0])}}
@@ -605,4 +612,4 @@ function explore(){const P=E.P,tg=st.exTry||(st.exTry=new Map()),give=(key,what)
       P.aim=Math.atan2(s.y+.5-P.y,x-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}}
   return null}
 window.BOTDBG={st,parkFor,cartBetween,pushTo,wantShop,nextBuy};
-window.BOTSTAT=()=>{const P=E.P;return{ks:E.KS?`${Math.floor(E.KS.n)}/L${E.KS.L}/top${E.KS.top}/${[...E.KS.mods].map(([k,n])=>k+n).join('+')}`:'',t:+E.t.toFixed(0),st:E.state,cl:E.cleared,of:E.nests.length,hp:+P.hp.toFixed(1),ar:+P.armor.toFixed(1),fu:+P.fuel.toFixed(0),bombs:E.charges,lvl:P.flame,mode:st.mode,hug:st.hT?+(100*(st.hN||0)/st.hT).toFixed(0):0,bugs:E.mites.length,act:E.nests.filter(n=>n.state==='active').length,pts:E.score,saved:E.folk.filter(f=>f.state==='saved').length,...(CM()?{cart:E.CART.state,cx:+E.CART.x.toFixed(0),cy:+E.CART.y.toFixed(0),bank:E.CART.bank.c+'/'+E.CART.bank.s,carry:E.P.carry.c+'/'+E.P.carry.s,up:Object.entries(E.UP).filter(e=>e[1]).map(e=>e[0]+(e[1]>1?e[1]:'')).join(','),mp:E.P.maskParts||0,key:!!E.P.key,deaths:E.P.deaths||0,loot:JSON.stringify(E.ev('LOOTT')),sp:E.nests.map(n=>n.spawnN||0).join('/')}:{})}}})()
+window.BOTSTAT=()=>{const P=E.P;return{ks:E.KS?`${Math.floor(E.KS.n)}/L${E.KS.L}/top${E.KS.top}/${[...E.KS.mods].map(([k,n])=>k+n).join('+')}`:'',t:+E.t.toFixed(0),st:E.state,cl:E.cleared,of:E.nests.length,hp:+P.hp.toFixed(1),ar:+P.armor.toFixed(1),fu:+P.fuel.toFixed(0),bombs:E.charges,lvl:P.flame,mode:st.mode,hug:st.hT?+(100*(st.hN||0)/st.hT).toFixed(0):0,near:st.hT?+(100*(st.hN2||0)/st.hT).toFixed(0):0,bugs:E.mites.length,act:E.nests.filter(n=>n.state==='active').length,pts:E.score,saved:E.folk.filter(f=>f.state==='saved').length,...(CM()?{cart:E.CART.state,cx:+E.CART.x.toFixed(0),cy:+E.CART.y.toFixed(0),bank:E.CART.bank.c+'/'+E.CART.bank.s,carry:E.P.carry.c+'/'+E.P.carry.s,up:Object.entries(E.UP).filter(e=>e[1]).map(e=>e[0]+(e[1]>1?e[1]:'')).join(','),mp:E.P.maskParts||0,key:!!E.P.key,deaths:E.P.deaths||0,loot:JSON.stringify(E.ev('LOOTT')),sp:E.nests.map(n=>n.spawnN||0).join('/')}:{})}}})()

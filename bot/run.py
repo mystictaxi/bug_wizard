@@ -22,4 +22,4 @@ with sync_playwright() as p:
     L=pg.evaluate("()=>BOTLOG");print('CART LOG:');print('\n'.join(l for l in L if any(w in l for w in ('cart','bought','built','bank','thie','bust','park','died','key','mask'))))
     print('UPGRADE LOG:');print('\n'.join(l for l in L if any(w in l for w in ('OFFER','taking the','zone woke','retreat'))))
     print('LOG:');print('\n'.join(L if os.environ.get('FULLLOG') else L[-40:]))
-    print("DMG:",json.dumps(pg.evaluate("()=>DMG")));print("HZ:",json.dumps(pg.evaluate("()=>HZ")));print("errors",errs[:3],'wall',round(time.time()-t0),'s');b.close()
+    print("HM:",json.dumps(pg.evaluate("()=>BOTDBG.st.hm")));print("DMG:",json.dumps(pg.evaluate("()=>DMG")));print("HZ:",json.dumps(pg.evaluate("()=>HZ")));print("errors",errs[:3],'wall',round(time.time()-t0),'s');b.close()
