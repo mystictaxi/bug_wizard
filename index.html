@@ -10941,7 +10941,7 @@ function rideStart(){window.ROADFORCE=1;window.FORESTFORCE=0;window.APFORCE=0;wi
 function rideInit(){const G=gard,x=RIDE_K.x0;RIDE={ph:'ride',T:0,x,y:G.roadY(x),dir:1,v:RIDE_K.v,wh:0,leg:0,bob:0,lines:null,line:0,tp:0,lT:0,look:0,lookT:0,talked:0,clop:0,hop:null,fade:0,lamp:1,cam:0};
   P.face=3;P.d8=0;P.vx=P.vy=0;P.z=0;P.fly=null;rideSeat();camX=rideCamX();camY=rideCamY();RIDEFADE=1;rideCanvas()}
 // where things are: the cart's middle (x, y) is the road under its axle; you sit just behind the near board, at the back
-function rideSeat(){const R=RIDE;P.weapon='sword';/* riding, the flamethrower is slung on his back, its torch up over his shoulder (the driver's "gadget") */P.x=R.x-R.dir*.62;P.y=R.y-.25}
+function rideSeat(){const R=RIDE;P.weapon='sword';/* riding, the flamethrower is slung on his back, its torch up over his shoulder (the driver's "gadget") */P.x=R.x-R.dir*.5;P.y=R.y-.75}
 function rideBars(){const s=VIEW.on?VIEW.s:Math.min(VW,VH),ph=VW<700;return{top:Math.round(s*.09),bot:Math.round(Math.max(ph?92:118,s*.16))}}
 function rideCamX(){const R=RIDE;return R.ph==='leave'||R.ph==='alone'||R.ph==='out'?P.x-R.cam:R.x+R.dir*.3}
 function rideCamY(){const R=RIDE,B=rideBars(),y=R.ph==='leave'||R.ph==='alone'||R.ph==='out'||R.ph==='hop'?P.y-.9:R.y-1.25;return y-(B.top-B.bot)/2/TS}
@@ -10972,56 +10972,68 @@ function rideTick(dt){if(!RIDE){if(RIDEFADE>0&&state==='play')RIDEFADE=Math.max(
   if(R.ph==='ride'||R.ph==='stop')rideSeat();
   camX=rideCamX();camY=rideCamY()}
 // ---- the art, side on, facing east (flipped going west): one frame 96 wide, the near ground line on row 63, the axle at column 44.
-// Heights are art px over the near ground; what stands deeper (north) shows that much higher (1:1 oblique). The bed floor is 11 up, the
-// boards 7 tall, the cart 18 deep. Wood worn grey-brown, iron straps, a mule the colour of dust.
-const RIDEP={w:'#5e4e3c',wd:'#33291f',wl:'#7a6650',wg:'#4a3d30',fl:'#4e4234',fs:'#30271e',ir:'#26262c',il:'#4a4a54',m:'#6e6052',md:'#40362e',ml:'#8a7a68',mz:'#a89a86',mn:'#241e1a',hf:'#141216',
-  co:'#5a4c3c',cd:'#342a22',cl:'#76644e',ht:'#3e342c',hb:'#1a1612',sk:'#8a7464',sd:'#5e4c42',bd:'#6a645c',rn:'#3a2a1e',lp:'#1c1a1e',lg:'#d8a050',lc:'#fff0b0'};
-function rideArt(key,dir,paint){return pubArt(key,96,64,dir<0,R=>paint((x,h,w,hh,c)=>R(x,63-h-hh+1,w,hh,RIDEP[c]||c)))}
-// behind you: the bed floor, the far board's inner face, the end boards' top edges, the far shaft, the driver's bench
+// Drawn to the player's chibi scale (31 px to the hood's point): the driver is a chibi like him (a big round head under a hat, a short
+// body), the mule broad and low with a big head and stubby legs, the cart chunky. Heights are art px over the near ground; what stands
+// deeper (north) shows that much higher (1:1 oblique): the bed floor is 10 up, the boards 10 tall, the cart 10 deep. Every part gets
+// the game's 1-px black outline. Wood is the walnut ramp, iron grey, the mule the colour of dust.
+const RIDEP={w:'#51392d',wd:'#3f2b23',wk:'#241814',wl:'#674b3b',ir:'#3a3a44',il:'#5a5a66',ik:'#22222a',
+  m:'#6a5e52',md:'#4a4038',ml:'#82766a',mz:'#9a9088',mn:'#2a2420',mk:'#1c1816',
+  co:'#4e4438',cd:'#332c24',cl:'#665a4a',ht:'#2e2824',hl:'#443a32',hb:'#1e1a18',sk:'#9a8070',sd:'#6e5a4e',bd:'#8a8a96',bdd:'#62626e',ey:'#0a0808',
+  rn:'#3a2a1e',lp:'#26242a',lg:'#d8a050',lc:'#ffe0a0',ol:'#0a0a0e'};
+function rideArt(key,dir,paint){const c=pubArt(key,96,64,dir<0,R=>{const F=(x,h,w,hh,c)=>R(x,63-h-hh+1,w,hh,RIDEP[c]||c);
+    // E: a filled ellipse centred (cx,ch), radii rx,ry; S: one pixel
+    F.E=(cx,ch,rx,ry,c)=>{for(let dy=-Math.ceil(ry);dy<=Math.ceil(ry);dy++){const k=1-(dy*dy)/((ry+.35)*(ry+.35));if(k<0)continue;const hw=Math.round(rx*Math.sqrt(k)-.15);F(Math.round(cx-hw),Math.round(ch+dy),2*hw+1,1,c)}};
+    F.S=(x,h,c)=>F(x,h,1,1,c);paint(F)});return rideOutline(c)}
+// the black outline round every part, one art px wide (as on the player and the furniture)
+function rideOutline(c){const g=c.getContext('2d'),w=c.width,h=c.height,d=g.getImageData(0,0,w,h),a=d.data,o=new Uint8Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>0)o[y*w+x]=1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(o[y*w+x])continue;if((x>0&&o[y*w+x-1])||(x<w-1&&o[y*w+x+1])||(y>0&&o[(y-1)*w+x])||(y<h-1&&o[(y+1)*w+x])){const i=(y*w+x)*4;a[i]=10;a[i+1]=10;a[i+2]=14;a[i+3]=255}}
+  g.putImageData(d,0,0);return c}
+// behind you: the bed floor, the far board's inner face, the end boards, the far shaft, the far wheel's top
 function rideBack(dir,bob){return rideArt('rdB',dir,F=>{const b=bob;
-  F(24,18+b,40,11,'fl');for(const h of[21,24,27])F(25,h+b,38,1,'fs');F(30,19+b,1,9,'fs');F(47,20+b,1,8,'fs');// the bed: long planks, a split or two
-  F(24,29+b,40,7,'w');F(24,35+b,40,1,'wl');F(24,29+b,40,1,'wd');F(24,32+b,40,1,'wg');for(const x of[31,44,57])F(x,30+b,1,5,'wg');// the far board, inside face
-  F(24,18+b,2,18,'wl');F(62,18+b,2,18,'wl');F(24,18+b,1,18,'wd');// the end boards' tops
-  F(64,29+b,17,2,'w');F(64,29+b,17,1,'wl');F(80,27+b,2,4,'ir');// the far shaft to the collar
-  F(52,20+b,9,2,'wl');F(52,19+b,9,1,'wd')})}
-// the driver on the bench, hunched over the reins; glancing back (look) his face turns to you
-function rideDriver(dir,bob,look){return rideArt('rdD',dir,F=>{const b=bob,row=(h,x0,x1,c)=>F(x0,h+b,x1-x0+1,1,c);
-  for(const[h,x0,x1]of[[24,54,60],[25,53,60],[26,53,61],[27,53,61],[28,53,61],[29,53,61],[30,53,61],[31,53,61],[32,53,60],[33,54,60],[34,54,60],[35,55,59]])row(h,x0,x1,'co');// the coat, the back rounded, hunched
-  for(let h=25;h<34;h++)row(h,53,53,'cd');row(35,55,57,'cl');row(34,54,56,'cl');row(24,54,60,'cd');row(25,58,63,'co');row(24,59,63,'cd');// shadowed back, the moon on his shoulders; thighs out over the bench
-  row(31,60,62,'co');row(30,61,63,'co');row(29,62,63,'co');row(29,64,65,'sd');row(30,64,64,'sd');// the arm out, both hands on the reins
-  if(look){for(const[h,x0,x1]of[[36,56,60],[37,55,60],[38,55,60],[39,56,60],[40,57,60]])row(h,x0,x1,'sk');row(38,54,54,'sk');row(38,56,56,'hb');row(38,58,58,'hb');row(36,56,59,'bd');row(35,57,59,'bd');row(37,56,56,'bd');row(40,60,60,'sd');row(39,60,60,'sd')}// turned back to you: both eyes, the beard
-  else{for(const[h,x0,x1]of[[36,58,61],[37,58,62],[38,58,62],[39,58,62],[40,58,61]])row(h,x0,x1,'sk');row(38,63,63,'sk');row(38,61,61,'hb');row(36,59,62,'bd');row(35,58,61,'bd');row(37,61,62,'bd');row(37,58,58,'sd');row(38,58,59,'sd');row(39,58,58,'sd')}// side on: nose, eye, ear, the grey beard
-  row(41,55,64,'ht');row(41,55,64,'ht');row(42,57,62,'ht');row(43,57,62,'ht');row(44,58,61,'ht');row(41,55,56,'hb');row(42,57,62,'hb');row(44,58,61,'cl')})}// the hat: a sagging brim, a battered crown
-// the mule, between the shafts: legs in a slow walk (four frames), ears up, a collar
-function rideMule(dir,leg,bob){return rideArt('rdM',dir,F=>{const f=Math.floor(leg)%4,sw=[0,1,0,-1][f],row=(h,x0,x1,c)=>F(x0,h,x1-x0+1,1,c);
-  // legs: the far pair higher up behind (darker), the near pair in front; a slow walk, each pair swinging opposite
-  for(const[x,s,base]of[[72,sw,11],[84,-sw,11]]){F(x+s,base+(s>0?1:0),2,19-base,'md');F(x+s,base+(s>0?1:0),2,1,'hf')}
-  for(let h=15;h<25;h++)row(h,67,67,'mn');row(14,66,67,'mn');row(13,66,67,'mn');// the tail, a tuft at its end
-  for(const[h,x0,x1]of[[27,72,82],[26,70,84],[25,69,85],[24,68,86],[23,68,86],[22,68,86],[21,68,86],[20,68,86],[19,69,85],[18,70,84],[17,72,82]])row(h,x0,x1,'m');// the barrel, round at rump and chest
-  row(27,72,81,'ml');row(26,70,73,'ml');row(17,72,82,'md');row(18,70,84,'md');for(let h=19;h<26;h++)row(h,68,68,'md');// the moon on its back, the belly in shadow
-  for(const[h,x0,x1]of[[28,81,86],[29,82,87],[30,83,88],[31,84,89],[32,85,90],[33,86,90],[34,87,91],[35,87,91],[36,88,91]])row(h,x0,x1,'m');for(const[h,x]of[[28,81],[29,82],[30,83],[31,84],[32,85],[33,86],[34,87],[35,87],[36,88],[37,88]])row(h,x,x,'mn');// the neck rising, the dark mane along it
-  for(const[h,x0,x1]of[[37,89,91],[36,89,93],[35,90,94],[34,91,95],[33,92,95],[32,93,95]])row(h,x0,x1,'m');row(33,94,95,'mz');row(32,93,95,'mz');row(34,95,95,'mz');row(36,91,91,'hb');row(34,95,95,'mn');row(37,89,91,'ml');// the long head sloping down, pale muzzle, eye, nostril
-  for(const[h,x]of[[38,89],[39,89],[40,88],[41,88],[42,88],[43,87],[38,91],[39,91],[40,92],[41,92],[42,93]])row(h,x,x,'m');row(43,87,87,'mn');row(42,93,93,'mn');row(40,89,89,'md');// the ears, long, one laid back
-  for(const[x,s,base]of[[70,-sw,6],[82,sw,6]]){F(x+s,base+(s>0?1:0),2,19-base,'m');F(x+s+1,base+(s>0?1:0),1,19-base,'md');F(x+s,base+(s>0?1:0),2,1,'hf');F(x+s,base+5,2,1,'ml')}// the near legs
-  for(let h=21;h<31;h++)row(h,82+Math.max(0,h-27),83+Math.max(0,h-27),'rn');row(30,85,86,'il');row(25,83,83,'il')})}// the collar
+  F(22,10+b,42,20,'wd');for(const h of[13,16,19,22,25])F(23,h+b,40,1,'wk');// the bed floor (seen from above, the far board's foot at h20)
+  F(22,20+b,42,10,'w');F(22,29+b,42,1,'wl');F(22,24+b,42,1,'wk');F(22,20+b,42,1,'wk');for(const x of[34,50])F(x,21+b,1,8,'wk');// the far board, inside face, two planks
+  F(22,10+b,3,20,'wl');F(22,10+b,1,20,'wk');F(61,10+b,3,20,'wl');F(63,10+b,1,20,'wk');// the end boards' tops, running back
+  F(64,21+b,20,2,'wl');F(64,21+b,20,1,'wd');// the far shaft to the collar
+  F(52,24+b,8,3,'wl');F(52,24+b,8,1,'wd')})}// the driver's bench at the front
+// the driver on his bench: a chibi like the player (a big round head, a short body), a wide hat, a grey beard; glancing back (look) he turns to you
+function rideDriver(dir,bob,look){return rideArt('rdD',dir,F=>{const b=bob;
+  F(60,20+b,4,5,'cd');F(62,18+b,4,3,'hb');// a shin down to the footboard, the boot
+  F.E(56,28+b,5,4.5,'co');F(51,25+b,3,6,'cd');F.E(57,31+b,3,1.5,'cl');F(56,24+b,7,3,'co');F(56,24+b,7,1,'cd');// the coat, hunched; the thighs out along the bench
+  F(59,27+b,4,3,'co');F(62,25+b,3,3,'co');F(64,25+b,2,2,'sk');// the arm out to the reins, the hands
+  F.E(56,38+b,6.5,6,'sk');// the head, big and round
+  if(look){F.S(52,38+b,'ey');F.S(52,39+b,'ey');F.S(55,38+b,'ey');F.S(55,39+b,'ey');F(50,33+b,8,3,'bd');F(51,32+b,6,1,'bd');F(50,33+b,8,1,'bdd');F(52,35+b,3,1,'sd');F(58,35+b,3,4,'sd')}// turned back to you: both eyes, the beard
+  else{F.S(60,38+b,'ey');F.S(60,39+b,'ey');F(63,36+b,1,2,'sk');F(55,33+b,9,3,'bd');F(56,32+b,7,1,'bd');F(55,33+b,9,1,'bdd');F(51,35+b,3,4,'sd');F(53,37+b,1,2,'sd')}// side on: eye, nose, ear, the grey beard
+  F(47,43+b,19,2,'ht');F(47,43+b,19,1,'hb');F.E(56,47+b,6,3,'ht');F(50,45+b,12,1,'hb');F(53,48+b,4,1,'hl')})}// the hat: a wide brim, a round crown, a band
+// the mule between the shafts: broad and low, a big head, long ears, stubby legs in a slow walk (four frames), a collar
+function rideMule(dir,leg,bob){return rideArt('rdM',dir,F=>{const f=Math.floor(leg)%4,sw=[0,1,0,-1][f];
+  for(const[x,s]of[[69,sw],[82,-sw]]){F(x+s,8+(s>0?1:0),3,6,'md');F(x+s,8+(s>0?1:0),3,1,'mk')}// the far legs, a step deeper (higher), in shadow
+  F(64,13,2,6,'mn');F(63,11,3,3,'mn');// the tail, a dark tuft
+  F.E(75,16,11,6,'m');F.E(75,20,8,1.5,'ml');F(67,11,16,1,'md');// the barrel, the moon on its back, the belly in shadow
+  F(82,16,6,9,'m');F(82,22,3,4,'mn');F(80,24,4,2,'mn');// the neck, thick, the dark mane
+  F.E(88,24,6.5,6,'m');F.E(91,20,4,3.5,'mz');F.S(94,21,'mn');F.S(89,26,'ey');F.S(89,25,'ey');F(84,28,4,1,'ml');// the big head, pale muzzle, nostril, eye
+  F(83,29,3,9,'m');F(84,37,1,1,'ml');F(87,29,3,7,'md');F(88,33,1,2,'mn');// the long ears, one laid back
+  F(83,14,3,11,'rn');F(83,24,4,2,'il');// the collar
+  for(const[x,s]of[[66,-sw],[78,sw]]){F(x+s,5+(s>0?1:0),4,7,'m');F(x+s+3,5+(s>0?1:0),1,7,'md');F(x+s,5+(s>0?1:0),4,1,'mk');F(x+s,7+(s>0?1:0),4,1,'mz')}})}// the near legs, stubby, pale socks, dark hooves
 // in front of you: the near board, the near wheel turning, the near shaft, the lantern on its pole, the reins
 function rideFrontArt(dir,wh,bob){return rideArt('rdF',dir,F=>{const b=bob;
-  F(24,11+b,40,7,'w');F(24,17+b,40,1,'wl');F(24,11+b,40,1,'wd');F(24,14+b,40,1,'wg');F(36,12+b,5,1,'wg');F(52,15+b,6,1,'wg');// the near board, worn
-  for(const x of[24,62])F(x,11+b,2,7,'ir');F(25,13+b,1,1,'il');F(62,16+b,1,1,'il');F(43,12+b,2,6,'ir');F(43,17+b,2,1,'il');// iron straps at the corners and the axle
-  {const cx=44,cy=8,r=8,a0=wh*2.4/r;for(let q=0;q<6;q++){const a=a0+q*Math.PI/3;for(let s=2;s<r-1;s++)F(Math.round(cx+Math.cos(a)*s)-1,Math.round(cy+Math.sin(a)*s),1,1,'w')}// the spokes
-    for(let q=0;q<56;q++){const a=q/56*6.283,px=Math.round(cx-.5+Math.cos(a)*r),py=Math.round(cy+Math.sin(a)*r);F(px,py,1,1,py>cy+3?'ir':'wd')}for(let q=0;q<40;q++){const a=q/40*6.283;F(Math.round(cx-.5+Math.cos(a)*(r-1)),Math.round(cy+Math.sin(a)*(r-1)),1,1,'w')}// the felloe, the iron tyre
-    F(cx-2,cy-1,3,3,'ir');F(cx-1,cy,1,1,'il')}// the hub
-  F(64,13+b,19,2,'w');F(64,14+b,19,1,'wl');F(82,12+b,2,4,'ir');// the near shaft to the collar
-  for(let x=60;x<90;x++)F(x,Math.round(29+b+(x-60)*.12-Math.sin((x-60)/30*Math.PI)*1.5),1,1,'rn');// the reins, slack
-  F(63,18+b,1,26,'wd');F(63,43+b,5,1,'wd');F(66,39+b,1,4,'lp');F(65,34+b,3,5,'lp');F(65,38+b,3,1,'ir')})}// the lantern's pole and hook, the lantern
+  F(22,10+b,42,10,'w');F(22,19+b,42,1,'wl');F(22,14+b,42,1,'wk');F(22,10+b,42,1,'wk');F(31,16+b,4,1,'wd');F(50,11+b,5,1,'wd');// the near board, two planks, worn
+  for(const x of[22,61])F(x,10+b,3,10,'ir');F(23,17+b,1,1,'il');F(62,12+b,1,1,'il');// iron straps at the corners
+  {const cx=44,cy=8,r=8,a0=wh*2.4/r;F.E(cx,cy,r,r,'ir');F.E(cx,cy,r-2,r-2,'ol');// the iron tyre, the felloe and spokes on black
+    F.E(cx,cy,r-2,r-2,'w');F.E(cx,cy,r-4,r-4,'ol');for(let q=0;q<4;q++){const a=a0+q*Math.PI/2;for(let s=1;s<r-2;s+=.5)F(Math.round(cx+Math.cos(a)*s)-1,Math.round(cy+Math.sin(a)*s)-1,2,2,'w')}// four thick spokes
+    F(cx-2,cy-2,4,4,'ir');F(cx-1,cy,1,1,'il');F(cx-5,cy+5,4,1,'il')}// the hub, a glint on the tyre
+  F(64,11+b,20,3,'w');F(64,13+b,20,1,'wl');F(83,10+b,2,5,'ir');// the near shaft to the collar
+  for(let x=65;x<84;x++)F(x,Math.round(26+b+(x-65)*.05-Math.sin((x-65)/19*Math.PI)*1.5),1,1,'rn');// the reins, slack
+  F(63,20+b,2,18,'wd');F(63,37+b,5,1,'wd');F(66,34+b,1,3,'lp');F(64,28+b,5,6,'lp');F(65,29+b,3,4,'lg');F(64,28+b,5,1,'ik');F(65,34+b,3,1,'ik')})}// the lantern's pole and hook, the lantern
 // the lantern's flame, drawn bright over everything (it is the one real light on the road)
-function rideLampDraw(R){if(R.lamp<=0)return;const u=Math.max(1,Math.round(TS/16)),wx=R.x+R.dir*(66.5-44)/16,dx=Math.round(X(wx)),dy=Math.round(Y(R.y)+u*6)-(63-35-R.bob+1)*u,f=Math.random()<.2?1:0;
-  ctx.save();ctx.globalAlpha=R.lamp;ctx.fillStyle=RIDEP.lg;ctx.fillRect(dx-u,dy-3*u,u*(R.dir<0?2:2),u*3);ctx.fillStyle=RIDEP.lc;ctx.fillRect(dx-(R.dir<0?0:1)*u,dy-(2+f)*u,u,u*(1+f));ctx.restore()}
+const RIDE_LAMP={x:66,h:30};
+function rideLampDraw(R){if(R.lamp<=0)return;const u=Math.max(1,Math.round(TS/16)),fx=R.dir<0?95-RIDE_LAMP.x:RIDE_LAMP.x,wx=R.x+(fx-(R.dir<0?95-44:44))/16,dx=Math.round(X(wx)),dy=Math.round(Y(R.y)+u*6)-(RIDE_LAMP.h+R.bob+1)*u,f=Math.random()<.2?1:0;
+  ctx.save();ctx.globalAlpha=R.lamp;ctx.fillStyle=RIDEP.lg;ctx.fillRect(dx-u,dy-u,u*3,u*3);ctx.fillStyle=RIDEP.lc;ctx.fillRect(dx,dy-f*u,u,u*(2+f));ctx.restore()}
 function rideLights(add){const R=RIDE;if(!R||R.lamp<=0)return;const fl=.88+.12*Math.sin(t*8.3)+.05*Math.sin(t*21);add(R.x+R.dir*1.4,R.y-.3,(4.2+R.lamp*.8)*fl*Math.max(.35,R.lamp),.7*R.lamp,'255,165,80',null,NESA)}
-function rideBlit(src,wx,wy,ax){const u=Math.max(1,Math.round(TS/16)),dx=Math.round(X(wx))-ax*u,dy=Math.round(Y(wy)+u*6)-64*u;gProp(src,96,64,dx,dy,wx,wy,64/16,.12,null)}
+function rideBlit(src,wx,wy,ax,rim){const u=Math.max(1,Math.round(TS/16)),dx=Math.round(X(wx))-ax*u,dy=Math.round(Y(wy)+u*6)-64*u;gProp(src,96,64,dx,dy,wx,wy,64/16,.12,rim)}
 function rideDraw1(R,front){const dir=R.dir,ax=dir<0?95-44:44,b=R.bob;
-  if(!front){rideBlit(rideBack(dir,b),R.x,R.y,ax);rideBlit(rideMule(dir,R.leg,b),R.x,R.y,ax);rideBlit(rideDriver(dir,b,R.look&&R.ph!=='leave'),R.x,R.y,ax)}
-  rideBlit(rideFrontArt(dir,R.wh,b),R.x,R.y,ax);rideLampDraw(R)}
+  if(!front){rideBlit(rideBack(dir,b),R.x,R.y,ax,null);rideBlit(rideMule(dir,R.leg,b),R.x,R.y,ax,null);rideBlit(rideDriver(dir,b,R.look&&R.ph!=='leave'),R.x,R.y,ax,null)}
+  rideBlit(rideFrontArt(dir,R.wh,b),R.x,R.y,ax,null);rideLampDraw(R)}
 // in the depth pass at the cart's row; drawn again over you while you sit in it (the player is drawn after the depth pass)
 function rideQueue(vis){const R=RIDE;if(!R||!vis(R.x,R.y))return;draw.dq.push([depthRow(R.x,R.y),()=>rideDraw1(R,false),R.x,R.y])}
 function rideFront(){const R=RIDE;if(R&&(R.ph==='ride'||R.ph==='stop'))rideDraw1(R,true)}
