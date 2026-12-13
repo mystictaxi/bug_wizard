@@ -5,7 +5,7 @@ let FRIM=null;const FSPR=new Map(),FREC={fillStyle:'',ops:null,fillRect(x,y,w,h)
 function furnG(){if(furnG.fn===draw.fn&&furnG.f===furn)return furnG.g;let h=0;for(let k=0;k<N;k++)if(furn[k])h=(Math.imul(h,31)+k*7+furn[k])|0;
   if(feast)for(let k=0;k<N;k++)if(feast[k])h=(Math.imul(h,31)+k+feast[k]*131)|0;for(const q of hearths)h=(h*3+(q.lit?1:0))|0;furnG.fn=draw.fn;furnG.f=furn;return furnG.g=h}
 function furnRec(i,j,k,dt){const sc=ctx,st=t;FREC.ops=[];FREC.fillStyle='';ctx=FREC;FRIM='rim';t+=dt;try{drawFurnBase0(0,0,i,j,k)}finally{ctx=sc;t=st;FRIM=null}return FREC.ops}
-function drawFurnBase(x,y,i,j,k){if((chairMv.size&&chairMv.has(k))||(fburn&&fburn[k]>0))return drawFurnBase0(x,y,i,j,k);
+function drawFurnBase(x,y,i,j,k){if(FSH.f===furn&&FSH.px&&(FSH.px[k]||FSH.py[k])){const u=Math.max(1,Math.round(TS/16));x+=FSH.px[k]*u;y+=FSH.py[k]*u}/* nudged off its tile (furniture-shove.js) */if((chairMv.size&&chairMv.has(k))||(fburn&&fburn[k]>0))return drawFurnBase0(x,y,i,j,k);
   const key=TS+'|'+dpr+'|'+furnG()+'|'+solid[k]+(STUDIO?'|'+STUDIO.anim:'');let e=FSPR.get(k);
   if(!e||e.key!==key){e={key};FSPR.set(k,e);const A=furnRec(i,j,k,0),A2=furnRec(i,j,k,1.37);
     if(A.length!==A2.length||A.some((v,q)=>v!==A2[q]))e.anim=1;
@@ -29,8 +29,8 @@ function drawFurn(x,y,i,j,k){let fr=y+TS;if(furn[k]===FT.TABLE){/* a long table 
   P=(a,b,w,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+oy+b*u),Math.round(w*u),Math.round(hh*u))};
   for(let q=0;q<4;q++){const a=1+((h>>>(q*5))%11),b=2+((h>>>(q*5+3))%7),w=3+((h>>>(q*3+1))&3);P(a,b,w,2,'rgba(8,5,8,.55)');P(a+1,b-1,w-2,1,'rgba(8,5,8,.4)')}
   for(let q=0;q<5;q++){const a=2+((h>>>(q*4+2))%12),b=3+((h>>>(q*4+7))%6),pl=Math.sin(t*(2.5+q*.7)+q*1.9+(h%13));if(pl>-.2)P(a,b,1,1,pl>.55?'#ff9a40':pl>.15?'#d0602a':'#7a2e1c')}}
-function drawFurnBase0(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(chairMv.size&&chairMv.has(k)){const m=chairMv.get(k),q=m.t/.14;x-=m.dx*TS*q;y-=m.dy*TS*q}const u=Math.max(1,Math.round(TS/16)),f=furn[k],R2=(a,b,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))},
-  B0=f===FT.RUBBLE?drawRubble(x,y,i,j,k,u):0,B=shadeAt(i+.5,j+.5),rim=FRIM||`rgba(150,190,255,${(.07+.8*Math.max(0,B-.25)).toFixed(2)})`,same=d=>furn[k+d]===f,w=same(-1),e=same(1),xa=w?0:1,xb=e?16:15,hs=(k*2654435761)>>>0,
+function drawFurnBase0(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(chairMv.size&&chairMv.has(k)){const m=chairMv.get(k),q=Math.max(0,m.t)/(m.d||.14);x-=m.dx*TS*q;y-=m.dy*TS*q}const u=Math.max(1,Math.round(TS/16)),f=furn[k],R2=(a,b,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))},
+  B0=f===FT.RUBBLE?drawRubble(x,y,i,j,k,u):0,B=shadeAt(i+.5,j+.5),rim=FRIM||`rgba(150,190,255,${(.07+.8*Math.max(0,B-.25)).toFixed(2)})`,same=d=>furn[k+d]===f,w=same(-1),e=same(1),xa=w?0:1,xb=e?16:15,hs=(fseedOf(k)*2654435761)>>>0,
     // projection (TOP_DEPTH): a footprint shows at its real depth, lifted by its height above the floor; a round one is a circle
     disc=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));if(hw>0)R2(cx-hw,cy+q,hw*2,1,c)}},
     arcF=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const dy=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));R2(cx+q,cy+dy-1,1,1,c)}};

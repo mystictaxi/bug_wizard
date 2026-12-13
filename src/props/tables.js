@@ -45,3 +45,11 @@ const TBLCP={
    R(-5,p-4,3,.7,'#5a4a34');R(-2,p-3.5,2,.7,'#5a4a34');R(0,p-4,1,2,'#5a4a34');R(1,p-2.5,3,.7,'#5a4a34');R(-4,p-2,2,.7,'#5a4a34');R(2.5,p-4.5,1,1,'#8a2a2a');R(-3,p-5,.7,.7,'#5a4a34');R(4,p-1.8,1.5,1.2,'#5e5e62')}};
 /* everything on the furniture is old: colours are dulled, greyed toward dust and darkened a touch; candle and ember flames keep their colour */
 /* bugs flush a subtle red when hurt (not white) */
+/* what stands on one table tile, and where (shifted by shoves, null once knocked off): {cp} the centrepiece (drawn from the eastern of its two tiles), else one item fn */
+function feastIt(R,ox,ya,it){if(it<3){pxOval(R,ox,ya+3,7,4,'#8a8a96');pxOval(R,ox+1,ya+3,5,2,'#c8c8d4');if(it===1)pxOval(R,ox+2,ya+4,3,2,'#6a3a24')}else if(it===3){R(ox+2,ya+1,2,5,'#8a6a2a');R(ox+1,ya,4,1,'#d8b060')}else if(it===4){R(ox+2,ya-3,2,7,'#5a5048');R(ox+2,ya-5,2,2,'#e8e0c0');R(ox+2,ya-7,2,2,'#ffb040')}else if(it===5){pxOval(R,ox,ya+3,7,4,'#7a5030');pxOval(R,ox+1,ya+3,5,2,'#a87848')}else{R(ox+1,ya+2,3,3,'#6a6070');pxOval(R,ox+4,ya+4,5,3,'#c8c8d4')}}
+function tblSlot(k){if(furn[k]!==FT.TABLE)return null;const sh=ftopOf(k);if(!sh)return null;const[sx,sy]=sh,n=furn[k-W]===FT.TABLE,s2=furn[k+W]===FT.TABLE;
+  if(feast&&feast[k]){if(feast[k]>1||furn[k+1]===FT.TABLE&&feast[k+1]>1)return null;const w=furn[k-1]===FT.TABLE,it=((fseedOf(k)*2654435761)>>>0)%7,ya=n?0:3;return{fn:(R,o,p)=>feastIt(R,o,p,it),ox:(w?5:3)+sx,oy:ya+sy,h:it,s:1,feast:1}}
+  if(solid[k]===11)return null;let qx=0;while(qx<14&&furn[k-qx-1]===FT.TABLE)qx++;let L=qx+1;while(L<16&&furn[k-qx+L]===FT.TABLE)L++;
+  const one=!n&&!s2,row=n?1:0,base=k-qx-(n?W:0),th=tblTheme(fseedOf(k)),cq=Math.max(1,L>>1),mx=v=>{v=Math.imul(v^(v>>>16),0x45d9f3b);v=Math.imul(v^(v>>>16),0x45d9f3b);return(v^(v>>>16))>>>0},h=mx(fseedOf(base)*131+qx*17+row*7+1);
+  if(row===0&&L>=2&&qx===cq)return{cp:1,th,p:one?9:13,h,sx,sy};if(row===0&&L>=2&&qx===cq-1||h%20<3)return null;
+  const list=TBLIT[th],it=list[(h>>>4)%list.length];return{fn:it,ox:6+((h>>>9)%5)+sx,oy:(one?7+((h>>>13)%2):row?5+((h>>>13)%3):9+((h>>>13)%3))+sy,h,s:1.4}}
