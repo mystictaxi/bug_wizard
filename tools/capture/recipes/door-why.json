@@ -1,0 +1,39 @@
+{
+  "title": "Doors that won't give: why, at the bottom",
+  "note": "Upgrade room's east test doors. Action on a locked door rattles it and says so; the iron one is barred on its north side and won't burn, and says that too. From inside (north) the iron door's bar lifts. Full game view, so the line shows where it sits in play.",
+  "map": "upgrades",
+  "look": "nes",
+  "view": "full",
+  "anchor": "[D.x+D.w/2,D.y+1.4]",
+  "setup": "window.WDRESET=D=>{for(const k of D.ks){solid[k]=2;furn[k]=FT.DOOR;fburn[k]=0;fheat[k]=0;fcaught[k]=0}D.st='shut';D.rt=-9;D.lc=null};window.NOBAR=1;evtMain.style.transition='none'",
+  "each": "UNLIT=0;burning.length=0;smoulder.length=0;igniteQ.length=0;feed.length=0;for(const d of WDOORS)WDRESET(d)",
+  "rows": [
+    {
+      "label": "Locked",
+      "js": "window.D=WDOORS[2]"
+    },
+    {
+      "label": "Iron, barred",
+      "js": "window.D=WDOORS[3]"
+    }
+  ],
+  "cols": [
+    {
+      "label": "Shut",
+      "js": "P.x=D.x+D.w-.2;P.y=D.y+1.75;P.vx=P.vy=0;P.d8=2"
+    },
+    {
+      "label": "Action",
+      "js": "P.x=D.x+D.w-.2;P.y=D.y+1.75;P.vx=P.vy=0;P.d8=2;wdOpen(D);D.rt=t-.02"
+    },
+    {
+      "label": "Flame on it",
+      "js": "P.x=D.x+D.w/2;P.y=D.y+2.2;P.vx=P.vy=0;P.d8=2;for(const k of D.ks){fheat[k]=20;heatUp(k)}"
+    },
+    {
+      "label": "Action from inside",
+      "js": "P.x=D.x+D.w-.2;P.y=D.y-.55;P.vx=P.vy=0;P.d8=6;wdOpen(D);D.t0=t-9"
+    }
+  ],
+  "settle": 40
+}

@@ -27,7 +27,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 8. Spaces have a point: dread before action, rooms that tell you something, something to exploit in every fight space.
 9. Regions blend: where one region meets the next (forest into bog), ground, plants, water and light change gradually, never a sudden shift.
 10. Layouts are JSON in `levels/`; a new map gets a title-screen button, a `MAPS` line in the pieces audit, and bot goals. Push straight away with a capture sheet.
-11. Doors: every door that opens is the door template (`wdPlace`, `src/world/wood-doors.js`; level JSON doorway state `wood`/`locked`): one leaf up to two tiles wide, two leaves when wider (automatic), Action arrow, opening animation, locked ones rattle and must be burnt; wood in the place's colours (`WD_PAL`); the bot opens or burns it (`doorStep`).
+11. Doors: every door that opens is the door template (`wdPlace`, `src/world/wood-doors.js`; level JSON doorway state `wood`/`locked`): one leaf up to two tiles wide, two leaves when wider (automatic), Action arrow, opening animation, locked ones rattle and must be burnt; wood in the place's colours (`WD_PAL`); the bot opens or burns it (`doorStep`). A door that won't give says why in one short line at the bottom when you try it (`sayWhy`): "Locked.", "Barred from the other side.", iron-bound ones "Bound in iron. It won't burn." (state `iron`, `d.iron`).
 12. Interiors start south: every interior and dungeon starts at its south end, player facing north, and is played northward, whichever way its overworld door faces. Entry (once the overworld exists): all but the player and the door fade to black, he turns north as the door opens, then the interior fades in.
 
 **Enemies and bosses**
@@ -53,7 +53,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 1. Square view: 16×16 tiles at 3x on desktop, HUD in side panels; phone: full-width square, HUD above/below.
 2. Everything lives in the side panels, no pack page: left = life, armour, fuel, weapon in hand, bombs, incense notches, boost bars; right = gear worn and key items. Pause hands control to the panels (a cursor; the name shows below the view; confirm swaps a weapon or picks up planted incense); phone: the strips above/below.
 3. No score, no weapon-progress bar.
-4. Text for big events only (`TXT_BIG`, `showBanner`), below the player, never over the action.
+4. Text for big events only (`TXT_BIG`, `showBanner`), below the player, never over the action. The one small exception: a shut way you try says why it won't give (`sayWhy`).
 5. Area titles: each area gets a small title card ("Abandoned Village") once you've properly stepped in, shown like big-event text; where it came up is the respawn point when no incense is down.
 6. Never white (light blue, purple, teal or pale gold). Life bars bright red; boost bars drain in their colour.
 7. Every new map gets a title-screen button. Check at 1280×800 and on a phone, CRT on and off, in a capture sheet.

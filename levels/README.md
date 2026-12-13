@@ -38,6 +38,8 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
 - `ground`: floor painted over the regions, `[floor, x, y, w, h]`, applied in order (the last on top): a path across a lawn, a checker patch in a hall
 - `doors`: `[x, y, width, horizontal, state, message]`. `horizontal` is 1 for a door in a north/south wall. `state`: `open`, `arch`,
   `barred`, `barricade`, `sealed`, `spores`, `front`, `gate`; `message` optionally replaces the line shown when you bump into it.
+  A wooden door hung in the arch (the door template, `wdPlace`): `wood` (Action opens it), `locked` (rattles, says "Locked."; burn it),
+  `iron` (bound in iron, barred on its north side: won't burn and says so; opens from the north). Horizontal doorways only.
 - `stairs`: `[x, y, w, h, direction, state]` (`up`/`down`; `sealed`, `spores`).
 - `grand`: the grand stairs beside the great hall (platforms, flights, banisters, landings); see `_notes`.
 - `piles`: furniture piled against a door: `[door x, door y, [[x, y, length], ...]]`.
