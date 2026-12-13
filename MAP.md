@@ -117,6 +117,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ghoul` | creature ghoul | Ghoul (monastery undead) | `creatures/undead/ghoul.js` | `ghoul` |
 | `dragonfly` | bug dfly | Dragonfly | `creatures/bugs/dragonfly.js` | `dfly` |
 | `salamander` | creature sala | Giant salamander | `creatures/salamander.js` | `sala` |
+| `eye_bat` | creature ebat | Eye bat | `creatures/eye_bat.js` | `ebat`, `ebat_thief` |
 | `snapping_turtle` | creature turt | Snapping turtle | `creatures/turtle.js` | `turt` |
 | `turtle_hatchling` | creature hatch | Snapping turtle hatchling | `creatures/turtle.js` | `hatch` |
 | `skull_chain` | creature skull_chain | Skull chain (monastery boss), one head | `creatures/undead/skull-chain.js` | `skull_chain` |
@@ -157,7 +158,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
 | `debug/bot-hook.js` | 769 | st, log, D, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, sporeAt, flameClear, walkable, wallGap, steer, fight, nestBox, isNest, nestApproach, dodge, aimAt, burnNear, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, bogHutGoal, bogStep, lookSpot, cyTour, forestWander, bossReady, ears, cueStep, headStep, kmap, look, turtStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
-| `debug/inspect.js` | 124 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
+| `debug/inspect.js` | 125 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `combat/streak-mods-pickups.js` | 111 | smash, KS, MODS, stkAt, MOD, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
 | `combat/fuel.js` | 19 | FUEL, fuelOn, fuelBurn, fuelKillDrop, fuelFloor, fuelCans |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
@@ -292,6 +293,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/pixel-model.js` | 36 | pmGrid, pmBlot, pmLit, pmFacing, PM_ANG, pmLight |
 | `creatures/bugs/dragonfly.js` | 65 | dflies, DF, DF_RAMP, dflyParts, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, dflyUpdate, dflyStudio |
 | `creatures/salamander.js` | 110 | salas, SL, SL_RAMP, salParts, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
+| `creatures/eye_bat.js` | 50 | ebats, EB, EB_RAMP, ebatParts, ebatGrid, ebatArt, drawEbat, ebatQueue |
 | `creatures/turtle.js` | 248 | turts, TT, TT_RAMP, turtTop, turtParts, TT_SWN, turtScale, TT_GW, turtGrid, turtArt, hatchParts, hatchArt, turtExt, turtHead, turtPose, turtHeadArt, turtNeckArt, drawTurtLash, drawTurt, drawTurtUnder, drawHatch, turtLive, hatchLive, hurtTurt, hurtHatch, hatchOrb, turtFree, ttCine, ttCineTick, turtPlace, turtRoam, turtNear, turtFlies, hatchWave, turtTopZ, turtLift, turtRow, turtUpdate, turtStudio, hatchStudio |
 | `creatures/undead/skull-chain.js` | 460 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |

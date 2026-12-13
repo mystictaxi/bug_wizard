@@ -163,6 +163,7 @@ creatures/undead/ghoul.js
 creatures/pixel-model.js
 creatures/bugs/dragonfly.js
 creatures/salamander.js
+creatures/eye_bat.js
 creatures/turtle.js
 creatures/undead/skull-chain.js
 creatures/centipede-sprite.js

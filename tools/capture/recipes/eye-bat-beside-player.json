@@ -1,0 +1,27 @@
+{
+  "title": "Eye bat beside the player",
+  "note": "The thief's cave bat: headless, one big eye in its belly, hooked talons. Five drawn facings and a mirrored one, the wing beat, the thief (bigger), the eye shut. The test forest stands in for the cave.",
+  "map": "forest",
+  "look": "nes",
+  "view": [12, 5],
+  "zoom": 3,
+  "each": "ebats.length=0;ebats.push({kind:'ebat',x:P.x-3.4,y:P.y+.05,z:EB.Z,h:Math.PI/2,fr:1,ph:0,flash:0})",
+  "rows": [
+    {"label": "S", "js": "ebats[0].h=Math.PI/2"},
+    {"label": "SE", "js": "ebats[0].h=Math.PI/4"},
+    {"label": "E", "js": "ebats[0].h=0"},
+    {"label": "NE", "js": "ebats[0].h=-Math.PI/4"},
+    {"label": "N", "js": "ebats[0].h=-Math.PI/2"},
+    {"label": "W (mirrored)", "js": "ebats[0].h=Math.PI"},
+    {"label": "Wings up", "js": "ebats[0].fr=0"},
+    {"label": "Wings down", "js": "ebats[0].fr=2"},
+    {"label": "Eye shut (perched, asleep)", "js": "ebats[0].shut=1"},
+    {"label": "The thief (bigger)", "js": "ebats[0].big=1;ebats[0].x=P.x-3.8"}
+  ],
+  "cols": [
+    {"label": "Player front", "js": "P.d8=2"},
+    {"label": "Player side", "js": "P.d8=0"},
+    {"label": "Player back", "js": "P.d8=6"}
+  ],
+  "settle": 10
+}
