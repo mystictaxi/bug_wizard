@@ -1,6 +1,6 @@
 {
   "title": "Door template: the two-leaf door in each place's colours",
-  "note": "Upgrade room, door centred. Action opens it: three hard steps out, then it stands open against the jambs. Castle: dark walnut like its furniture. Monastery: soaked algae-green planks. Bog: the boardwalk's weathered wood, rusted iron.",
+  "note": "Upgrade room, door centred. Action opens it: the leaves swing back in hard steps until flat to the wall, then dither away. Castle: dark walnut like its furniture. Monastery: soaked algae-green planks. Bog: the boardwalk's weathered wood, rusted iron.",
   "map": "upgrades",
   "look": "nes",
   "view": [
@@ -31,20 +31,32 @@
       "js": ""
     },
     {
-      "label": "Swinging 1",
+      "label": "Swing 1",
       "js": "wdOpen(D);D.t0=t-.01"
     },
     {
-      "label": "Swinging 2",
+      "label": "Swing 2",
       "js": "wdOpen(D);D.t0=t-WDR.STEP-.01"
     },
     {
-      "label": "Open",
-      "js": "wdOpen(D);D.t0=t-9"
+      "label": "Swing 3",
+      "js": "wdOpen(D);D.t0=t-2*WDR.STEP-.01"
     },
     {
-      "label": "Unlit, shut",
-      "js": "UNLIT=1"
+      "label": "Flat to the wall",
+      "js": "wdOpen(D);D.t0=t-3*WDR.STEP-.01"
+    },
+    {
+      "label": "Fading",
+      "js": "wdOpen(D);D.t0=t-6*WDR.STEP-.01"
+    },
+    {
+      "label": "Fading",
+      "js": "wdOpen(D);D.t0=t-8*WDR.STEP-.01"
+    },
+    {
+      "label": "Gone",
+      "js": "wdOpen(D);D.t0=t-9"
     }
   ],
   "settle": 1

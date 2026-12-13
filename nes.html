@@ -6622,12 +6622,12 @@ art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){}});
 /* Doors: one template for every door that opens. A door is a row of FT.DOOR tiles across a doorway, hung as one leaf or two
    (single on its hinge at one jamb, double meeting in the middle). Within reach a small arrow stands over it and Action opens it: the leaves
    swing away into the room in four hard steps (a leaf turned by a narrows by cos a and its free edge climbs or drops by half of sin a: drawn
-   at half depth, so the open door takes less room), then stand open at three quarters of a turn, nearly edge-on against the jambs, and the doorway is clear. A locked door carries a hasp and padlock: Action only rattles it;
+   at half depth, so the open door takes less room), then lie flat to the wall and dither away in hard steps; the doorway is clear. A locked door carries a hasp and padlock: Action only rattles it;
    burn it down. Any wooden door burns (its tiles are furniture: fheat, fburn, ash), open or not, until it stands open.
    The wood takes its place's colours (WD_PAL): dark walnut in the castle (its furniture's wood), planks soaked algae-green in the
    monastery, the boardwalk's weathered pale wood and rusted iron in the bog. Two tones of wood, iron in two, a black outline. Sized to him: 40 art px tall (his hood is
    31), the ring at his waist (9 px up). Place one with wdPlace; FT.DOOR tiles no door owns (the studio) are taken in as one by wdAdopt. */
-const WDR={H:40,ANG:[0,.5,.95,1.31],DEPTH:.5/* a leaf's swing back is drawn at half depth, so an open door takes less room */,STEP:.075,REACH:1.6,RATTLE:.3};
+const WDR={H:40,ANG:[0,.5,.95,1.31,1.5708],FADE:4/* then flat to the wall it dithers away in this many steps */,DEPTH:.5/* a leaf's swing back is drawn at half depth, so an open door takes less room */,STEP:.075,REACH:1.6,RATTLE:.3};
 const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture's walnut ramp and a dark green the algae's ramp; iron stays near black */
   castle:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c'},/* dark walnut, like the castle's tables and pews */
   monastery:{b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
@@ -6653,6 +6653,9 @@ function wdOpen(d){if(d.locked){d.rt=t;sfx('rattle');shake=Math.max(shake,.12);r
   d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
 /* the leaves' angle now: four hard steps out, then edge-on */
 function wdAng(d){if(d.st!=='open')return 0;const f=Math.min(WDR.ANG.length-1,1+Math.floor((t-d.t0)/WDR.STEP));return WDR.ANG[f]}
+/* flat against the wall, the leaves dither out: 0 whole .. WDR.FADE gone */
+function wdFade(d){if(d.st!=='open')return 0;const f=1+Math.floor((t-d.t0)/WDR.STEP)-(WDR.ANG.length-1);return f<=0?0:Math.min(WDR.FADE,Math.ceil(f/2))}
+const WD_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 /* a leaf's face, column by column from the hinge (u) and row by row from the top outline (v 0..H): colour, or '' for none. Cached per door */
 function wdLeaf(d,Lw,q){const c=d.lc||(d.lc={}),key=Lw+'|'+q;if(c[key])return c[key];const P0=WD_PAL[d.pal]||WD_PAL.castle,H=WDR.H,K='#08070a',cols=[];
   let h=(d.hs+q*977)>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)>>>8;
@@ -6672,7 +6675,8 @@ function wdDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,
   const R=(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=MU(c);ctx.fillRect(Math.round(fx+px*u+rat),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))};
   const leaf=(q,hx,dir)=>{/* q: which leaf; hx: its hinge, in art px from the door's west edge; dir: 1 opens to the east of the hinge, -1 west */
     const L=wdLeaf(d,Lw,q),ca=Math.cos(a),sa=Math.sin(a),s=d.sw,order=[];for(let k=0;k<Lw;k++)order.push(k);if(s<0)order.reverse();/* far end first when it swings away */
-    if(a>1.5){/* edge-on against the jamb: its thickness, a black line either side */const x0=dir>0?hx:hx-3,Ld=Math.round(Lw*WDR.DEPTH),top=-H-1+(s<0?-Ld:0);R(x0,top,3,H+1+Ld,'#08070a');R(x0+1,top+1,1,H-1+Ld,(WD_PAL[d.pal]||WD_PAL.castle).b);return}
+    if(a>1.5){/* flat to the wall: its thickness, a black line either side, dithering away (an ordered 4x4 pattern, in hard steps) */const x0=dir>0?hx:hx-3,Ld=Math.round(Lw*WDR.DEPTH),top=-H-1+(s<0?-Ld:0),hh=H+1+Ld,lv=wdFade(d)*16/WDR.FADE,b=(WD_PAL[d.pal]||WD_PAL.castle).b;
+      if(!lv){R(x0,top,3,hh,'#08070a');R(x0+1,top+1,1,hh-2,b);return}for(let yy=0;yy<hh;yy++)for(let xx=0;xx<3;xx++){if(WD_B4[((x0+xx)&3)+((top+yy)&3)*4]<lv)continue;R(x0+xx,top+yy,1,1,xx===1&&yy>0&&yy<hh-1?b:'#08070a')}return}
     for(const k of order){const col=L[k],dx=Math.round(k*ca),dy=s*Math.round(k*sa*WDR.DEPTH),px=dir>0?hx+dx:hx-1-dx;let v0=0;
       /* the shut door's tiles burn one by one: a burnt-out tile leaves a gap, a burning one goes black */
       let ti=-1;if(a===0){ti=Math.floor(px/16);const kk=d.ks[ti];if(kk==null||furn[kk]!==FT.DOOR)continue}
@@ -6685,7 +6689,7 @@ function wdDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,
     else for(const rx of d.leaves===2?[mx-4,mx+2]:[mx-1])/* the ring pulls */{R(rx,hy-1,3,3,K);R(rx,hy-1,3,1,P0.il);R(rx+1,hy,1,1,K);R(rx,hy+1,1,1,P0.il);R(rx+2,hy+1,1,1,P0.il)}}}
 /* every door in view goes in the depth pass at its own row (a leaf swung south stands in front of the row it hangs on) */
 function wdQueue(vis){if(!furn)return;{/* doors set down without wdPlace (the studio) */const I=wdIdx();for(let k=0;k<N;k++)if(furn[k]===FT.DOOR&&I[k]<0)wdAdopt(k)}
-  for(const d of WDOORS){const cx=d.x+d.w/2;if(!vis(cx,d.y+.5,4))continue;if(d.st==='shut'&&!d.ks.some(k=>furn[k]===FT.DOOR))continue;
+  for(const d of WDOORS){const cx=d.x+d.w/2;if(!vis(cx,d.y+.5,4)||wdFade(d)>=WDR.FADE)continue;if(d.st==='shut'&&!d.ks.some(k=>furn[k]===FT.DOOR))continue;
     const a=wdAng(d),row=d.sw>0?d.y+(a>0?(d.leaves===2?d.w/2:d.w):0)+.45:d.y-.5/* swinging north it goes in behind the wall it hangs in: its row's walls and lintel cover the leaves */;
     draw.dq.push([row,()=>{const run=()=>wdDraw(d);run();if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}
       rimLight(cx,d.y+.9,.5,X(d.x)-TS*.5,Y(d.y)-TS*(2+d.w),(d.w+1)*TS,(d.w*2+3.6)*TS,run,{seen:sightClr(P.x,P.y,cx,d.y+1.15)||sightClr(P.x,P.y,cx,d.y-.15),cold:.35})},cx,d.y+.5])}}
