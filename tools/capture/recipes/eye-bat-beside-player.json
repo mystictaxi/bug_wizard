@@ -1,6 +1,6 @@
 {
   "title": "Eye bat beside the player",
-  "note": "The thief's cave bat: headless, one big eye in its belly, hooked talons. Five drawn facings and a mirrored one, the wing beat, the eye shut, the thief (bigger). Upgrade room's plain floor.",
+  "note": "The thief's cave bat, centred; the player beside it for scale. Unlit (flat light) so the shapes read, then once in his torchlight. Five drawn facings and a mirrored one, the wing beat, the eye shut, the thief (bigger). Upgrade room's plain floor.",
   "map": "upgrades",
   "look": "nes",
   "view": [
@@ -8,7 +8,7 @@
     5
   ],
   "zoom": 3,
-  "each": "P.x=23;P.y=22;KS.mods.clear();drops.length=0;ebats.length=0;ebats.push({kind:'ebat',x:P.x-3.2,y:P.y+.05,z:EB.Z,h:Math.PI/2,fr:1,ph:0,flash:0})",
+  "each": "setUnlit(1);P.x=34;P.y=22;KS.mods.clear();drops.length=0;ebats.length=0;ebats.push({kind:'ebat',x:31,y:22.05,z:EB.Z,h:Math.PI/2,fr:1,ph:0,flash:0})",
   "rows": [
     {
       "label": "S",
@@ -48,7 +48,11 @@
     },
     {
       "label": "The thief (bigger)",
-      "js": "ebats[0].big=1;ebats[0].x=P.x-3.6"
+      "js": "ebats[0].big=1"
+    },
+    {
+      "label": "In his torchlight",
+      "js": "setUnlit(0);P.x=33.4"
     }
   ],
   "cols": [
@@ -65,5 +69,10 @@
       "js": "P.d8=6"
     }
   ],
-  "settle": 10
+  "settle": 10,
+  "anchor": [
+    31,
+    22.3
+  ],
+  "setup": "setUnlit(1)"
 }

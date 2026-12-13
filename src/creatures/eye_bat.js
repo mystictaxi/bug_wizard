@@ -7,7 +7,7 @@ let ebats=[];
 const EB={SC:1,BIG:1.3/* the thief */,Z:12/* flying at his shoulder, art px */,c:new Map(),g:new Map()};
 const EB_RAMP={f:['#0c0a0c','#241c20','#3a2e30','#4e3e3c']/* fur: dusky grey-brown */,d:['#0a080a','#1a1416','#2a2124','#362a2c']/* its darker blotches */,w:['#060408','#140f18','#1e1624','#2a2030']/* the wing membrane, darker */,
   a:['#0c0a0c','#2a2124','#3e3234','#4e3e3c']/* the arm and finger bones along the wing, the fur's colour so they show on the membrane */,t:['#0c0a0a','#1e1a18','#3a342c','#4a4438']/* talons and thumb claws: bone grey */,
-  e:['#4a3816','#a08a3c','#bca456','#c8b264']/* the eye: a sickly pale gold */,i:['#4a1410','#6e2416','#8a3a1e','#8a3a1e']/* its iris, dark amber-red */,p:['#000000','#000000','#000000','#000000']/* the slit */,
+  e:['#3a2a10','#8a7430','#a08a3c','#bca456']/* the eye: a sickly pale gold */,i:['#4a1410','#6e2416','#8a3a1e','#8a3a1e']/* its iris, dark amber-red */,p:['#000000','#000000','#000000','#000000']/* the slit */,
   l:['#0c0a0c','#1e171a','#2e2224','#3a2c2e']/* the lid round the eye */};
 /* the bat in its own space (x forward = where the belly eye looks, y to its right, z up, art px, z 0 at the middle of the trunk).
    fr: the wing beat 0..2 (up, level, down); shut: the eye closed (a lid over it) */
@@ -16,9 +16,10 @@ function ebatParts(fr,shut){const P=[];
   P.push({x:0,y:0,z:0,a:3.4,b:5,c:7,m:'f',mot:2,m2:'d',g:'b',under:1});P.push({x:-.4,y:0,z:5.4,a:2.8,b:4,c:2.4,m:'f',mot:2,m2:'d',g:'b'});
   for(const s of[-1,1])P.push({x:-.2,y:s*4.4,z:3.8,a:2.2,b:2,c:2,m:'f',g:'b'});/* the shoulders the wings hang from */
   /* the eye: huge, in the belly, a lid all round it */
-  P.push({x:3,y:0,z:-.4,a:.9,b:4.6,c:5,m:'l',under:1,flat:1});
-  if(shut){P.push({x:3.5,y:0,z:-.4,a:.6,b:3.8,c:4.2,m:'l',under:1,flat:1});P.push({x:4.1,y:0,z:-.4,a:.2,b:3.2,c:.4,m:'p',under:1,flat:1})/* the lids pressed shut */}
-  else{P.push({x:3.5,y:0,z:-.4,a:.7,b:3.9,c:4.3,m:'e',under:1,flat:1});P.push({x:4.1,y:0,z:-.4,a:.3,b:1.7,c:2.4,m:'i',under:1,flat:1});P.push({x:4.4,y:0,z:-.4,a:.2,b:.45,c:2,m:'p',under:1,flat:1})}/* a flat disc, so the iris sits in the middle seen from any side */
+  /* the eyeball bulges well out of the belly; it gazes a little up, so seen from above the iris sits in the middle of it */
+  P.push({x:2.4,y:0,z:-.4,a:1.6,b:4.7,c:5.1,m:'l',under:1});
+  if(shut){P.push({x:3,y:0,z:-.4,a:3,b:3.9,c:4.3,m:'l',under:1});P.push({x:5.9,y:0,z:2.4,a:.4,b:3,c:.4,m:'p',under:1,flat:1})/* the lids pressed shut over the bulge */}
+  else{P.push({x:3,y:0,z:-.4,a:3,b:3.9,c:4.3,m:'e',under:1});P.push({x:5.7,y:0,z:2.6,a:.7,b:1.7,c:2.3,m:'i',under:1,flat:1});P.push({x:6.2,y:0,z:2.8,a:.35,b:.45,c:1.9,m:'p',under:1,flat:1})}
   /* thin legs hang under it, each ending in two long talons that hook forward */
   for(const s of[-1,1]){for(let q=0;q<=1;q+=.25)P.push({x:q*.3,y:s*(2.2+q*.6),z:-6.6-q*2.6,a:.6,b:.6,c:.7,m:'f',under:1});
     for(const c of[-1,1]){const ty=s*2.8+c*.9;for(let q=0;q<=1;q+=.125){const an=q*Math.PI*.9;P.push({x:.3+Math.sin(an)*2.2,y:ty,z:-9.6-Math.sin(an*.55)*2.6+(q>.7?(q-.7)*3:0),a:.3,b:.3,c:.35,m:'t',under:1})}}}
