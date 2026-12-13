@@ -1,0 +1,24 @@
+{
+  "title": "Ladder to the floor above (upgrade room test)",
+  "note": "Wooden ladder on the north wall climbs into a hole in the floor above; you come up through a hatch in the loft. Burnt: stubs, no one climbs; from above you drop through.",
+  "map": "upgrades",
+  "look": "nes",
+  "view": [7, 6],
+  "anchor": "window.AN",
+  "zoom": 2,
+  "each": "for(const L of LADS){L.burnt=0;L.burn=0;L.heat=0}P.lad=null;ladFade(0);UNLIT=0;window.AN=[20,7.5];camX=20;camY=7.5",
+  "rows": [
+    {"label": "NES", "js": "RETRO.m=0"},
+    {"label": "NES + CRT", "js": "RETRO.m=1"}
+  ],
+  "cols": [
+    {"label": "Beside it, front", "js": "P.x=21.4;P.y=9;P.vx=P.vy=0;P.d8=2"},
+    {"label": "At its foot, back", "js": "P.x=19.5;P.y=9.3;P.vx=P.vy=0;P.d8=6"},
+    {"label": "Climbing", "js": "P.x=19.5;P.y=9.3;ladGo(LADS[0],1);for(let i=0;i<34;i++)ladPin(1/60)"},
+    {"label": "Burning", "js": "LADS[0].burn=3.4;P.x=22.4;P.y=10.2;P.vx=P.vy=0;P.d8=0"},
+    {"label": "Burnt, dark", "js": "LADS[0].burnt=1;UNLIT=0;P.x=23.5;P.y=11;P.vx=P.vy=0;P.d8=1"},
+    {"label": "Hatch above", "js": "window.AN=[54.5,10.5];camX=54.5;camY=10.5;P.x=56.6;P.y=11.6;P.vx=P.vy=0;P.d8=3"},
+    {"label": "Coming up", "js": "window.AN=[54.5,10.5];ladGo(LADS[0],1);for(let i=0;i<64;i++)ladPin(1/60);for(let i=0;i<22;i++)ladPin(1/60);camX=54.5;camY=10.5;ladFade(0)"}
+  ],
+  "settle": 3
+}

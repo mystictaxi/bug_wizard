@@ -103,6 +103,7 @@ props/furniture/weapon_rack.js
 props/furniture/altar.js
 props/furniture/door_wood.js
 world/wood-doors.js
+world/ladders.js
 props/furniture/fountain.js
 props/furniture/big_bed.js
 props/furniture/high_altar.js

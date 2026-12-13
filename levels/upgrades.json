@@ -4,17 +4,19 @@
     "every upgrade orb stands in a row along the north wall and comes back after it's taken; bugs keep coming (src/modes/upgrade-room.js)",
     "test doors (the door template): two store rooms behind the north wall, either side of the orbs. West: a one-leaf door in a low flat-topped doorway and a two-leaf door in a tall arched one, both open with Action (a door takes its doorway's shape). East: the locked door's doorway is low and arched. East: a locked two-leaf door (burn it) and an iron one barred from inside: it won't burn and says so; get in through the burnt door and lift its bar from the north"
   ],
-  "W": 46,
+  "W": 62,
   "H": 26,
   "start": [23, 19.5],
   "supply": [23, 19.5],
   "regions": [
     {"id": "upgrades", "name": "Upgrade room", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 8, 34, 14]]},
     {"id": "storew", "name": "Store", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 1, 10, 6]]},
-    {"id": "storee", "name": "Store", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[30, 1, 10, 6]]}
+    {"id": "storee", "name": "Store", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[30, 1, 10, 6]]},
+    {"id": "loft", "name": "Loft", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[48, 6, 12, 11]]}
   ],
   "ground": [],
   "doors": [[7, 7, 2, 1, "wood", null, {"flat": 1, "low": 1}], [12, 7, 3, 1, "wood"], [31, 7, 3, 1, "locked", null, {"low": 1}], [37, 7, 2, 1, "iron"]],
+  "ladders": [{"at": [19, 8], "to": [53, 11]}],
   "stairs": [],
   "drop": [],
   "piles": [],
