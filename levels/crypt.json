@@ -10,11 +10,11 @@
   "H": 232,
   "start": [
     53.0,
-    226.5
+    226.2
   ],
   "supply": [
     53.0,
-    226.5
+    226.2
   ],
   "regions": [
     {
@@ -61,9 +61,39 @@
       "rects": [
         [
           47,
-          220,
+          219,
           12,
-          9
+          10
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_lodge",
+      "name": "Porter's lodge",
+      "kind": "room",
+      "rects": [
+        [
+          42,
+          220,
+          5,
+          5
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_gatebay",
+      "name": "Gatehouse",
+      "kind": "room",
+      "rects": [
+        [
+          59,
+          220,
+          3,
+          4
         ]
       ],
       "algae": "full",
@@ -90,9 +120,9 @@
       "kind": "room",
       "rects": [
         [
-          37,
+          33,
           194,
-          20,
+          40,
           12
         ]
       ],

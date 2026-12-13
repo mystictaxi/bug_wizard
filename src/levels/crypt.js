@@ -60,6 +60,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
 function cryptChests(){const out=[];L1.chests=out;cryptRooms(out);cryptAbbey()}
 /* the abbey (the hand-laid south half): its tiles go in L1.rmMask too, so the great head never comes out of its maze; its rooms are
    furnished as they were left; its two doors are hung. L1.abR(x,y) names the abbey region a tile is in (or null) */
+function J0start(){return L1.start||[P.x,P.y]}
 function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.regions.filter(r=>r.role==='abbey');L1.abMask=AB;
   regs.forEach((r,q)=>{for(const[x,y,w,h]of r.rects)for(let b=0;b<h;b++)for(let a=0;a<w;a++){const k=x+a+(y+b)*W;AB[k]=q;if(M)M[k]=1}});
   L1.abR=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&AB[k]>=0?regs[AB[k]].id:null};
@@ -69,6 +70,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
     block=(x,y,w2,h2,f,v)=>{for(let b=0;b<h2;b++)for(let a=0;a<w2;a++)if(!free(x+a,y+b))return false;for(let b=0;b<h2;b++)for(let a=0;a<w2;a++)put(x+a,y+b,f,v);return true},
     cover=(x,y,w2,h2,f)=>{for(let b=0;b<h2;b++)for(let a=0;a<w2;a++)if(!free(x+a,y+b))return null;/* a piece drawn whole, like the castle's big beds */
       const c={id:covers.length,x,y,w:w2,h:h2,f,nest:null,tiles:[],left:0,loot:null,lair:false,emitT:-99,gone:false};for(let b=0;b<h2;b++)for(let a=0;a<w2;a++){const k=x+a+(y+b)*W;solid[k]=2;furn[k]=f;coverOf[k]=c.id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
+  const cot=(x,y)=>{const c=cover(x,y,2,2,FT.BIGBED);if(c)c.cot=1;return c};
   L1.candles=[];const cand=(x,y)=>{if(put(x,y,FT.CANDST,2))L1.candles.push({x:x+.5,y:y+.6})};
   // the doors. The church's cloister door: iron-bound, it can't burn, and it is barred on the church side (lift the bar from inside).
   // The dormitory's night passage: a wooden door, locked: burn it
@@ -82,13 +84,25 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   // the refectory: two long tables down its length in sections, laid for a meal, chairs along both sides facing in
   {const r=RR('swarm_ref');if(r){const[x,y,w,h]=r;for(const tx of[x+3,x+w-5])for(let ty=y+3;ty+6<=y+h-3;ty+=9){if(!block(tx,ty,2,6,FT.TABLE,2))continue;for(let b=0;b<6;b++){feast[tx+(ty+b)*W]=feast[tx+1+(ty+b)*W]=1;if(Math.random()<.8)put(tx-1,ty+b,FT.CHAIR,2,1);if(Math.random()<.8)put(tx+2,ty+b,FT.CHAIR,2,3)}}cand(x+1,y);cand(x+w-2,y)}}
   // the kitchen: a cauldron, barrels, sacks
-  {const r=RR('ab_kitchen');if(r){const[x,y,w,h]=r;put(x+4,y+1,FT.CAULD,2);put(x+1,y+1,FT.BARREL,3);put(x+1,y+2,FT.BARREL,3);put(x+w-2,y+1,FT.SACK,2);put(x+w-2,y+2,FT.SACK,2);put(x+w-2,y+h-2,FT.CRATE,2)}}
-  // the dormitory: the brothers' beds in two rows down the walls, each as long as a man
-  {const r=RR('ab_dorm');if(r){const[x,y,w,h]=r;for(let b=1;b+3<=h-1;b+=4)for(const bx of[x+1,x+w-3])cover(bx,y+b,2,3,FT.BIGBED)}}
+  {const r=RR('ab_kitchen');if(r){const[x,y,w,h]=r,K=(a,b,f,v,d)=>{const k=x+a+(y+b)*W;if((solid[k]&&solid[k]!==11)||AB[k]<0||a<2&&b>=2&&b<=7)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true}/* the way in from the refectory (west) kept clear */;
+    for(let a=2;a<6;a++)K(a,0,FT.SHELF,2);K(w-4,0,FT.OVEN,10);K(w-3,0,FT.OVEN,10);K(w-2,1,FT.CAULD,10);/* shelves of crocks, the bread oven, the great pot */
+    for(let b=0;b<2;b++)for(let a=0;a<3;a++)K(4+a,3+b,FT.TABLE,2);K(5,6,FT.BLOCK,2);/* the prep table, the chopping block */
+    K(w-1,4,FT.SACK,2);K(w-1,5,FT.SACK,2);K(w-1,6,FT.SACK,2);K(2,h-1,FT.BARREL,3);K(3,h-1,FT.BARREL,3);K(w-2,h-1,FT.CRATE,2);K(w-1,h-1,FT.BARREL,3)}}
+  // the dormitory: the brothers' plain cots in two rows down the walls, each as long as a man
+  {const r=RR('ab_dorm');if(r){const[x,y,w,h]=r;for(let b=1;b+2<=h-1;b+=3)for(const bx of[x+1,x+w-3])cot(bx,y+b)}}
   // the chapter house: the stone bench round its walls (stalls), a candle stand by its door
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;run(x+2,y,w-4,FT.PEW,2,0);for(let b=3;b<h-2;b++)put(x+w-2,y+b,FT.PEW,2,1);cand(x+1,y+h-1)}}
-  // the burial yard (the outer court): the brothers' tombs in rows, some lids shoved aside or broken from inside (the sarcophagus's own states)
-  {const r=RR('ab_court');if(r){const[x,y,w,h]=r;for(let b=2;b+2<=h-2;b+=3)for(let a=6;a+2<=11;a+=3)block(x+a,y+b,2,2,FT.SARC,2)}}
+  // the gatehouse: the gate behind you barricaded from inside (pews, tipped tables, crates, a sheeted heap piled against it) but for the gap you
+  // squeezed in through; the porter's lodge off it, his table and chair, and his candle still burning
+  {/* set against walls and the room's own edges on purpose, so not held to the doorway clearance */const P2=(x,y,f,v,d)=>{const k=x+y*W;if((solid[k]&&solid[k]!==11)||AB[k]<0)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true};
+  {const r=RR('ab_gate');if(r){const[x,y,w,h]=r,gx=Math.floor(x+w/2)-1;const st=J0start();for(let a=0;a<w;a++){const xx=x+a;if(Math.abs(xx+.5-st[0])<2.6)continue;const q=(a*5+3)%4;
+      P2(xx,y+h-1,q===0?FT.TIPPED:q===1?FT.CRATE:q===2?FT.HEAP:FT.CRATE,2,a&3);if(Math.abs(xx+.5-st[0])>3.2)P2(xx,y+h-2,q===2?FT.PEW:q===3?FT.CRATE:FT.TIPPED,2,q===2?0:(a+1)&3)}}}
+  {const r=RR('ab_lodge');if(r){const[x,y,w,h]=r;P2(x+1,y+1,FT.STABLE,2);P2(x+1,y+2,FT.CHAIR,2,0);if(P2(x+3,y,FT.CANDST,2))L1.candles.push({x:x+3.5,y:y+.6});P2(x,y+h-1,FT.BARREL,3)}}}
+  // the outer court: the guest hall and almonry, where travellers slept and the poor were fed. West of the walk up the middle, the guests'
+  // cots in rows; east of it, the alms tables still laid with bowls, sacks of grain and barrels against the wall. Left as it was the day they went
+  {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=x+w/2;for(let b=2;b+2<=h-2;b+=3)for(const o of[3,7,11,15])cot(Math.round(m-o-2),y+b);
+    for(const tx of[Math.round(m+3),Math.round(m+8)])if(block(tx,y+2,2,7,FT.TABLE,2)){for(let b=0;b<7;b++){feast[tx+(y+2+b)*W]=feast[tx+1+(y+2+b)*W]=1;if(Math.random()<.7)put(tx-1,y+2+b,FT.CHAIR,2,1);if(Math.random()<.7)put(tx+2,y+2+b,FT.CHAIR,2,3)}}
+    for(let b=1;b<h-1;b+=2)put(x+w-2,y+b,b%4===1?FT.SACK:FT.BARREL,b%4===1?2:3)}}
   // the chapter house: a dead brother laid out on a bier in the middle, as if for a funeral no one came to
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;block(x+Math.floor(w/2)-1,y+Math.floor(h/2)-1,3,3,FT.BIER,2)}}
   // the cloister: a stone monk at prayer at each corner of the walks
