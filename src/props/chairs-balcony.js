@@ -54,9 +54,10 @@ function drawBalcView(){const B=balcR();if(!B)return;const[bx,by,bw,bh]=B,R0=7;
   const g=ctx.createRadialGradient(X(cx),Y(cy),TS*Math.max(bw,bh)*.4,X(cx),Y(cy),TS*(Math.max(bw,bh)/2+R0));g.addColorStop(0,'rgba(2,3,10,0)');g.addColorStop(.6,'rgba(3,4,12,.25)');g.addColorStop(1,'rgba(4,5,13,1)');ctx.fillStyle=g;ctx.fillRect(x0,y0,ww,hh);
   ctx.restore()}
 function withFrontFurn(fn){const pj=Math.floor(P.y),pi=Math.floor(P.x),ks=[];if(furn&&!(P.grabbed||P.fly))for(let j=pj+1;j<=pj+2&&j<H;j++)for(let i=pi-1;i<=pi+1;i++){if(i<0||i>=W)continue;const k=i+j*W;if(furn[k]&&solid[k]===2&&!(coverOf&&coverOf[k]>=0))ks.push(k)}
-  if(!ks.length){fn();return}const c0=ctx.canvas,w=c0.width,h=c0.height;let A=withFrontFurn.A,B=withFrontFurn.B;if(!A){A=withFrontFurn.A=document.createElement('canvas');B=withFrontFurn.B=document.createElement('canvas')}if(A.width!==w||A.height!==h){A.width=B.width=w;A.height=B.height=h}
+  /* the high altar is tall (its block and the cross stand up off the stage): it hides him when he walks behind it */const tall=[];if(coverOf&&!(P.grabbed||P.fly))for(const cv of covers)if(cv.f===FT.HALTAR&&!cv.gone&&P.x>cv.x-.6&&P.x<cv.x+cv.w+.6&&pj<cv.y&&pj>=cv.y-3)tall.push(cv)
+  if(!ks.length&&!tall.length){fn();return}const c0=ctx.canvas,w=c0.width,h=c0.height;let A=withFrontFurn.A,B=withFrontFurn.B;if(!A){A=withFrontFurn.A=document.createElement('canvas');B=withFrontFurn.B=document.createElement('canvas')}if(A.width!==w||A.height!==h){A.width=B.width=w;A.height=B.height=h}
   const m=ctx.getTransform(),a=A.getContext('2d'),b=B.getContext('2d'),sv=ctx;for(const g of[a,b]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);g.setTransform(m);g.imageSmoothingEnabled=false}
-  ctx=a;try{fn()}finally{ctx=b}try{for(const k of ks)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k)}finally{ctx=sv}
+  ctx=a;try{fn()}finally{ctx=b}try{for(const k of ks)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k);for(const cv of tall)drawCover(cv)}finally{ctx=sv}
   a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='destination-out';a.drawImage(B,0,0);a.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(A,0,0);ctx.restore()}
 function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delete(k)}
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.snare||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
