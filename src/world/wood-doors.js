@@ -108,6 +108,9 @@ function wdArchDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,K='#08070a',S=['#3a4466',
     for(let v=0;v<vt-4;v++){const row=v>>2,br=((gx+(row&1)*4)%8===0)||(v&3)===3;R(gx,-H-1+v,1,1,br?S[2]:S[1])}/* the spandrel blocks */
     for(let v=Math.max(0,vt-4);v<vt;v++){const vs=((gx*7)>>4)%2;R(gx,-H-1+v,1,1,v===vt-4?K:vs?S[0]:S[1])}/* the voussoirs */}
   R(-4,-H-2,Wpx+8,1,K)}
+/* a door hung across a passage (no doorway drawn round it): the wall is carried over its arch in courses of brick up to the wall's top (d.fill px) */
+function wdFillDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,S=['#3a4466','#2c3450','#1a1e30'],T=d.fill;
+  for(let gx=0;gx<Wpx;gx++){const vt=wdArchTop(d,gx);for(let y=-T;y<-H-1+vt;y++){const yy=y+T,row=yy>>3,m=(yy&7)===7||((gx+(row&1)*8)&15)===15;R(gx,y,1,1,m?S[2]:(yy&7)===0?S[0]:S[1])}}}
 /* draw a whole door at its foot line: shut, swinging, or open against its jambs */
 function wdDraw(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=d.h||WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
     rat=d.st==='shut'&&t-d.rt<WDR.RATTLE?((Math.floor((t-d.rt)*30)&1)?u:-u):0;
@@ -122,7 +125,7 @@ function wdDraw(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y
       while(v0<=H){let v1=v0;while(v1+1<=H&&col[v1+1]===col[v0])v1++;R(px,-H-1+v0+dy,1,v1-v0+1,col[v0]);v0=v1+1}
       if(ti>=0){const kk=d.ks[ti],ch=fburn[kk]>0?1-fburn[kk]/3.2:0;if(ch>0)R(px,-H-1,1,H+1,`rgba(0,0,0,${(ch*.8).toFixed(2)})`)}}};
   if(d.leaves===2){leaf(0,0,1);leaf(1,Wpx,-1)}else if(d.hinge==='w')leaf(0,0,1);else leaf(0,Wpx,-1);
-  if(d.arch)wdArchDraw(d,R);
+  if(d.arch)wdArchDraw(d,R);if(d.fill)wdFillDraw(d,R);
   if(a===0){const P0=WD_PAL[d.pal]||WD_PAL.castle,K='#08070a',hy=-10/* waist height: 9 px up */,mx=d.leaves===2?Wpx/2:d.hinge==='w'?Wpx-6:6;
     if(d.locked){/* a hasp across the meeting edge (or by the free edge) and a padlock hung from it */R(mx-4,hy-3,8,3,K);R(mx-3,hy-2,6,1,P0.il);R(mx-2,hy-1,4,1,K);R(mx-2,hy-3,1,3,K);R(mx+1,hy-3,1,3,K);
       R(mx-3,hy,7,6,K);R(mx-2,hy+1,5,4,P0.il);R(mx-2,hy+1,5,1,P0.rv);R(mx,hy+2,1,2,K)}
