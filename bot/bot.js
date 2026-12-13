@@ -426,6 +426,25 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
   if(D(ob.at[0],ob.at[1],P.x,P.y)<.5||E.t-F.goT>30){F.dwell=1.6+Math.random()*2.4;return go([0,0])}
   const v=goTo(ob.at[0],ob.at[1],.4),sp=.62+.12*Math.sin(E.t*.4);return go([v[0]*sp,v[1]*sp])}
 function bossReady(){if(E.BF.n&&E.BF.n.state==='dead')return false;if((!E.ev('NOCART')&&!E.UP.mask)||E.nests.some(n=>!n.bossOnly&&n.state!=='dead'))return false;if(!hallFound())return false;if(E.BF.state!=='quiet'||E.BF.sealed)return true;return !wantShop()&&(!cartOK()||(st.parkDone&&st.parkDone.n===E.BF.n))}
+
+// ---- what it hears, as a player would: the music (the dread drone swelling, the drums coming up) and the sounds that play, with how loud.
+// Nothing of where: a swell in the music means something is near, so it stops and looks round where it heard it; a rumble under the
+// water with nothing in sight means the head is coming, so it braces on open ground with the flame in hand.
+function ears(dt){const P=E.P;if(!st.earOn){st.earOn=1;st.heard=[];window.BOTEAR=(n,v)=>{if(st.heard.length<200)st.heard.push({n,v,t:E.t})}}
+  const c=E.ev('typeof musCue==="function"?musCue(state==="play"):null');if(!c)return;const pr=Math.max(0,Math.min(1,1-(c.near-6)/22));
+  st.dread=(st.dread||0)+(pr-(st.dread||0))*Math.min(1,dt*.35);st.dLo=Math.min((st.dLo??0)+dt*.01,st.dread);
+  const busy=threats().some(q=>D(q.x,q.y,P.x,P.y)<9);
+  if(st.dread>.3&&st.dread-st.dLo>.18&&!busy&&!(st.cue&&E.t<st.cue.until)){st.cue={x:P.x,y:P.y,until:E.t+20,pts:[],n:0};st.dLo=st.dread;log(`the music darkens (${(st.dread*100).toFixed(0)}%): looking round here`)}
+  for(const h of st.heard.splice(0)){if(h.n==='rumble'||h.n==='roar'&&h.v<1){if(!busy){if(!(st.hunt&&E.t-st.hunt.t<6))log(`a ${h.n} under the water (${h.v<.4?'far':h.v<.7?'nearer':'close'}): bracing`);st.hunt={t:E.t,v:h.v}}}}}
+function cueStep(T){const P=E.P;if(T.some(q=>D(q.x,q.y,P.x,P.y)<9))return null;
+  /* something coming that it can't see: open ground, flame in hand, turning to look; it stops to wait once the sound is close */
+  if(st.hunt&&E.t-st.hunt.t<7){if(P.weapon==='sword'&&!(P.swordT>0))E.ev('swapWeapon()');st.mode='brace';P.aim=(P.aim||0)+.06;window.BOTAIM=P.aim;st.cAim=P.aim;
+    const g=wallGap(P.x,P.y);if(g<1.4){let b=null,bg=g;for(let a=0;a<6.283;a+=.785)for(const r of[1,2]){const x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(!walkable(x,y,P.x,P.y)||!reach(x,y))continue;const q=wallGap(x,y);if(q>bg+.3){bg=q;b=[x,y]}}if(b)return goTo(b[0],b[1],.3)}
+    if(st.hunt.v>.5)return[0,0];return null}
+  /* the music swelled: a few spots round where it was heard, looking each way at each */
+  const C=st.cue;if(!C||E.t>C.until)return null;
+  if(!C.at||D(C.at[0],C.at[1],P.x,P.y)<.6&&(C.dw=(C.dw||0)+1/60)>1.2){C.dw=0;C.at=null;for(let i=0;i<20&&!C.at;i++){const a=Math.random()*6.283,r=3+Math.random()*5,x=C.x+Math.cos(a)*r,y=C.y+Math.sin(a)*r;if(!E.isSolid(Math.floor(x),Math.floor(y))&&st.seen[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y)&&!C.pts.some(p=>D(p[0],p[1],x,y)<2.5)){C.at=[x,y];C.pts.push(C.at)}}if(!C.at){C.until=0;return null}}
+  st.mode='cue-look';if(D(C.at[0],C.at[1],P.x,P.y)<.6){P.aim=(P.aim||0)+.08;window.BOTAIM=P.aim;st.cAim=P.aim;return[0,0]}return goTo(C.at[0],C.at[1],.5)}
 // ---- what the bot knows: only what it has seen, as a player would. Nothing about the map, the creatures, the pickups or the boss is known
 // until it comes into sight: in line of sight within the torch's reach (seeR, about 10 tiles), or lit by a burning wall torch or hearth further off.
 // st.seen is the map as far as it has been seen (paths are planned over it alone); st.vis marks what is in sight right now.
@@ -505,7 +524,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(!st.win||E.t-st.win.t>2.5){if(st.win&&st.wantN>.7&&D(P.x,P.y,st.win.x,st.win.y)<.6){st.stuckN=(st.stuckN||0)+1;const a=Math.random()*6.283;st.nudge=.6+st.stuckN*.2;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;return st.nudgeV}if(st.win&&D(P.x,P.y,st.win.x,st.win.y)>=.6)st.stuckN=0;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;st.wantC=0}
   st.wantC=(st.wantC||0)+1;st.wantN=((st.wantN||0)*(st.wantC-1)+(st.want?1:0))/st.wantC;
   if(st.stuckT>1.5&&st.want){st.stuckT=0;let a=Math.random()*6.283;for(let i=0;i<12&&!walkable(P.x+Math.cos(a)*.8,P.y+Math.sin(a)*.8,P.x,P.y);i++)a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}
-  look();st.hT=(st.hT||0)+1;{const g=wallGap(P.x,P.y);if(g<.3)st.hN=(st.hN||0)+1;if(g<.75)st.hN2=(st.hN2||0)+1;const hm=st.hm||(st.hm={}),md=st.mode.split('-')[0],e=hm[md]||(hm[md]=[0,0]);e[0]++;if(g<.75)e[1]++}/* time spent scraping a wall */const T=threats();
+  look();ears(1/60);st.hT=(st.hT||0)+1;{const g=wallGap(P.x,P.y);if(g<.3)st.hN=(st.hN||0)+1;if(g<.75)st.hN2=(st.hN2||0)+1;const hm=st.hm||(st.hm={}),md=st.mode.split('-')[0],e=hm[md]||(hm[md]=[0,0]);e[0]++;if(g<.75)e[1]++}/* time spent scraping a wall */const T=threats();
   {const dg=dodge(T);if(dg)return want(dg)}
   bombRule(T);
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
@@ -515,6 +534,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     {const v=rainbowStep(T.some(q=>D(q.x,q.y,P.x,P.y)<9));if(v)return want(v)}
     pickWeapon(T,true);{const v=engage(T,9);if(v)return want(v)}
     {const v=pickStep(T,1);if(v)return want(v)}
+    {const v=cueStep(T);if(v)return want(v)}
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)).sort((a,b)=>pd(a.x+1,a.y+.5)-pd(b.x+1,b.y+.5))[0];/* the chests it has seen */
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
         if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */

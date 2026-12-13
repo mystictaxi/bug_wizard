@@ -221,8 +221,8 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
 const GAP={hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
-function sfxAt(name,v){if(!AC||muted)return;const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}
-function sfx(name){if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
+function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
+function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
   try{switch(name){
     case'tink':tone(rnd(1500,1900),.05,'square',.05,600);noise(.04,4000,'highpass',.08);break;
     case'bomb':/* your bomb: the boom, a little quieter */noise(1,1600,'lowpass',.62,.7,110);tone(95,.6,'sine',.48,34);tone(55,1,'triangle',.28,28);noise(.25,5000,'highpass',.17);break;
@@ -2479,6 +2479,25 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
   if(D(ob.at[0],ob.at[1],P.x,P.y)<.5||E.t-F.goT>30){F.dwell=1.6+Math.random()*2.4;return go([0,0])}
   const v=goTo(ob.at[0],ob.at[1],.4),sp=.62+.12*Math.sin(E.t*.4);return go([v[0]*sp,v[1]*sp])}
 function bossReady(){if(E.BF.n&&E.BF.n.state==='dead')return false;if((!E.ev('NOCART')&&!E.UP.mask)||E.nests.some(n=>!n.bossOnly&&n.state!=='dead'))return false;if(!hallFound())return false;if(E.BF.state!=='quiet'||E.BF.sealed)return true;return !wantShop()&&(!cartOK()||(st.parkDone&&st.parkDone.n===E.BF.n))}
+
+// ---- what it hears, as a player would: the music (the dread drone swelling, the drums coming up) and the sounds that play, with how loud.
+// Nothing of where: a swell in the music means something is near, so it stops and looks round where it heard it; a rumble under the
+// water with nothing in sight means the head is coming, so it braces on open ground with the flame in hand.
+function ears(dt){const P=E.P;if(!st.earOn){st.earOn=1;st.heard=[];window.BOTEAR=(n,v)=>{if(st.heard.length<200)st.heard.push({n,v,t:E.t})}}
+  const c=E.ev('typeof musCue==="function"?musCue(state==="play"):null');if(!c)return;const pr=Math.max(0,Math.min(1,1-(c.near-6)/22));
+  st.dread=(st.dread||0)+(pr-(st.dread||0))*Math.min(1,dt*.35);st.dLo=Math.min((st.dLo??0)+dt*.01,st.dread);
+  const busy=threats().some(q=>D(q.x,q.y,P.x,P.y)<9);
+  if(st.dread>.3&&st.dread-st.dLo>.18&&!busy&&!(st.cue&&E.t<st.cue.until)){st.cue={x:P.x,y:P.y,until:E.t+20,pts:[],n:0};st.dLo=st.dread;log(`the music darkens (${(st.dread*100).toFixed(0)}%): looking round here`)}
+  for(const h of st.heard.splice(0)){if(h.n==='rumble'||h.n==='roar'&&h.v<1){if(!busy){if(!(st.hunt&&E.t-st.hunt.t<6))log(`a ${h.n} under the water (${h.v<.4?'far':h.v<.7?'nearer':'close'}): bracing`);st.hunt={t:E.t,v:h.v}}}}}
+function cueStep(T){const P=E.P;if(T.some(q=>D(q.x,q.y,P.x,P.y)<9))return null;
+  /* something coming that it can't see: open ground, flame in hand, turning to look; it stops to wait once the sound is close */
+  if(st.hunt&&E.t-st.hunt.t<7){if(P.weapon==='sword'&&!(P.swordT>0))E.ev('swapWeapon()');st.mode='brace';P.aim=(P.aim||0)+.06;window.BOTAIM=P.aim;st.cAim=P.aim;
+    const g=wallGap(P.x,P.y);if(g<1.4){let b=null,bg=g;for(let a=0;a<6.283;a+=.785)for(const r of[1,2]){const x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(!walkable(x,y,P.x,P.y)||!reach(x,y))continue;const q=wallGap(x,y);if(q>bg+.3){bg=q;b=[x,y]}}if(b)return goTo(b[0],b[1],.3)}
+    if(st.hunt.v>.5)return[0,0];return null}
+  /* the music swelled: a few spots round where it was heard, looking each way at each */
+  const C=st.cue;if(!C||E.t>C.until)return null;
+  if(!C.at||D(C.at[0],C.at[1],P.x,P.y)<.6&&(C.dw=(C.dw||0)+1/60)>1.2){C.dw=0;C.at=null;for(let i=0;i<20&&!C.at;i++){const a=Math.random()*6.283,r=3+Math.random()*5,x=C.x+Math.cos(a)*r,y=C.y+Math.sin(a)*r;if(!E.isSolid(Math.floor(x),Math.floor(y))&&st.seen[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y)&&!C.pts.some(p=>D(p[0],p[1],x,y)<2.5)){C.at=[x,y];C.pts.push(C.at)}}if(!C.at){C.until=0;return null}}
+  st.mode='cue-look';if(D(C.at[0],C.at[1],P.x,P.y)<.6){P.aim=(P.aim||0)+.08;window.BOTAIM=P.aim;st.cAim=P.aim;return[0,0]}return goTo(C.at[0],C.at[1],.5)}
 // ---- what the bot knows: only what it has seen, as a player would. Nothing about the map, the creatures, the pickups or the boss is known
 // until it comes into sight: in line of sight within the torch's reach (seeR, about 10 tiles), or lit by a burning wall torch or hearth further off.
 // st.seen is the map as far as it has been seen (paths are planned over it alone); st.vis marks what is in sight right now.
@@ -2558,7 +2577,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(!st.win||E.t-st.win.t>2.5){if(st.win&&st.wantN>.7&&D(P.x,P.y,st.win.x,st.win.y)<.6){st.stuckN=(st.stuckN||0)+1;const a=Math.random()*6.283;st.nudge=.6+st.stuckN*.2;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;return st.nudgeV}if(st.win&&D(P.x,P.y,st.win.x,st.win.y)>=.6)st.stuckN=0;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;st.wantC=0}
   st.wantC=(st.wantC||0)+1;st.wantN=((st.wantN||0)*(st.wantC-1)+(st.want?1:0))/st.wantC;
   if(st.stuckT>1.5&&st.want){st.stuckT=0;let a=Math.random()*6.283;for(let i=0;i<12&&!walkable(P.x+Math.cos(a)*.8,P.y+Math.sin(a)*.8,P.x,P.y);i++)a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}
-  look();st.hT=(st.hT||0)+1;{const g=wallGap(P.x,P.y);if(g<.3)st.hN=(st.hN||0)+1;if(g<.75)st.hN2=(st.hN2||0)+1;const hm=st.hm||(st.hm={}),md=st.mode.split('-')[0],e=hm[md]||(hm[md]=[0,0]);e[0]++;if(g<.75)e[1]++}/* time spent scraping a wall */const T=threats();
+  look();ears(1/60);st.hT=(st.hT||0)+1;{const g=wallGap(P.x,P.y);if(g<.3)st.hN=(st.hN||0)+1;if(g<.75)st.hN2=(st.hN2||0)+1;const hm=st.hm||(st.hm={}),md=st.mode.split('-')[0],e=hm[md]||(hm[md]=[0,0]);e[0]++;if(g<.75)e[1]++}/* time spent scraping a wall */const T=threats();
   {const dg=dodge(T);if(dg)return want(dg)}
   bombRule(T);
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
@@ -2568,6 +2587,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     {const v=rainbowStep(T.some(q=>D(q.x,q.y,P.x,P.y)<9));if(v)return want(v)}
     pickWeapon(T,true);{const v=engage(T,9);if(v)return want(v)}
     {const v=pickStep(T,1);if(v)return want(v)}
+    {const v=cueStep(T);if(v)return want(v)}
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)).sort((a,b)=>pd(a.x+1,a.y+.5)-pd(b.x+1,b.y+.5))[0];/* the chests it has seen */
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
         if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */
@@ -3477,10 +3497,14 @@ function mThump(t0,v){const o=AC.createOscillator(),g=AC.createGain();o.type='si
 function mNote(f,t0,d,ty,v,cut){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=ty;o.frequency.setValueAtTime(f,t0);fl.type='lowpass';fl.frequency.setValueAtTime(cut||1200,t0);fl.frequency.exponentialRampToValueAtTime(Math.max(80,(cut||1200)*.25),t0+d);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(fl);fl.connect(g);g.connect(MUS.cg);o.start(t0);o.stop(t0+d+.05)}
 function mKick(t0,v){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(130,t0);o.frequency.exponentialRampToValueAtTime(38,t0+.18);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.3);o.connect(g);g.connect(MUS.cg);o.start(t0);o.stop(t0+.32)}
 function mHit(t0,v,f,d){const s2=AC.createBufferSource();s2.buffer=noiseBuf;const fl=AC.createBiquadFilter(),g=AC.createGain();fl.type=f>3000?'highpass':'bandpass';fl.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s2.connect(fl);fl.connect(g);g.connect(MUS.cg);s2.start(t0,Math.random()*.5);s2.stop(t0+d+.02)}
-function updMusic(dt){if(!AC||!master||AC.state!=='running')return;musInit();if(!MUS.on)return;const now=AC.currentTime,play=state==='play'&&P;
+/* what the music says right now (how near the dread is, whether the drums are up, whose theme): kept apart from the audio so it can be read without sound */
+function musCue(play){
   let near=1e9,comb=0,nn=null;if(play)for(const n of nests){if(n.state==='dead')continue;let d=Math.hypot(n.fx-P.x,n.fy-P.y);if((n.covered||n.pendingReveal)&&n.cells){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of n.cells){const[cx,cy,cx1,cy1]=cellRect(c);x0=Math.min(x0,cx);y0=Math.min(y0,cy);x1=Math.max(x1,cx1);y1=Math.max(y1,cy1)}const dx=Math.max(x0-P.x,0,P.x-x1),dy=Math.max(y0-P.y,0,P.y-y1);d=10+Math.hypot(dx,dy)}if(d<near){near=d;nn=n}if(n.state==='active'&&(n.cells?n.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):d<ZONE_R+4)){comb=1;nn=n;near=Math.min(near,d)}}
   /* the crypt's great head: once it has seen you, the deep 'abyss' drone swells up while it lives, with the theme's slow beat under it */
   let hd=0;if(play&&typeof skulls!=='undefined')for(const e of skulls)if((e.seen||skCine&&skCine.e===e)&&e.st!=='dead'&&!e.studio){hd=1;near=Math.min(near,Math.max(2,Math.hypot(e.x-P.x,e.y-P.y)*.4));nn=null;if(e.seen&&e.st!=='sink'&&e.st!=='under'&&e.st!=='lurk')comb=1/* gone under: the beat fades out until you find it again */}
+  return{near,comb,nn,hd}}
+function updMusic(dt){if(!AC||!master||AC.state!=='running')return;musInit();if(!MUS.on)return;const now=AC.currentTime,play=state==='play'&&P;
+  const{near,comb,nn,hd}=musCue(play);
   const ti=hd?5:nn?(nn.mtheme??0):MUS.cur;if(ti>=0&&ti!==MUS.cur){MUS.cur=ti;MUS.bp.frequency.setTargetAtTime(MTHEMES[ti].nz,now,1)}
   const prox=play?clamp(1-(near-6)/22,0,1):0;MUS.prox+=(prox-MUS.prox)*Math.min(1,dt*.35);MUS.combat+=(comb-MUS.combat)*Math.min(1,dt*(comb?1.6:.45));const pr=MUS.prox,cb=MUS.combat;
   const hid=nn&&(nn.covered||nn.pendingReveal),dv=hid?.14:.27;MUS.dg.gain.setTargetAtTime(play?dv*Math.pow(pr,1.7)*(1-cb*.45)*(hid?.75+.25*Math.sin(now*.11):1):0,now,.8);MUS.sg.gain.setTargetAtTime(play?Math.pow(pr,2.2)*(hid?.3:.55)*(1-cb*.6):0,now,.5);if(hid&&MUS.cur>=0&&MUS.ch[MUS.cur]){MUS.shT=(MUS.shT??8)-dt;if(MUS.shT<=0){MUS.shT=rnd(9,18);const c=MUS.ch[MUS.cur],T2=MTHEMES[MUS.cur],iv=[0,0,3,5,7,-2,-5,10],nv=T2.v.length;for(let vi=1;vi<nv;vi++)if(Math.random()<.6){const o=c.nodes[vi];if(o&&o.frequency)o.frequency.setTargetAtTime(T2.v[vi][0]*Math.pow(2,iv[Math.floor(Math.random()*iv.length)]/12),now,2.5)}MUS.lpOff=rnd(-.4,.6)}}else if(MUS.cur>=0&&MUS.ch[MUS.cur]&&MUS.shT!=null){const c=MUS.ch[MUS.cur],T2=MTHEMES[MUS.cur];for(let vi=1;vi<T2.v.length;vi++){const o=c.nodes[vi];if(o&&o.frequency)o.frequency.setTargetAtTime(T2.v[vi][0],now,1.5)}MUS.shT=null;MUS.lpOff=0}MUS.ng.gain.setTargetAtTime(play?.05*Math.pow(pr,2.4):0,now,.8);
