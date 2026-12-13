@@ -9,7 +9,7 @@
   ],
   "anchor": "player",
   "setup": "P.weapon='sword';updBtns()",
-  "each": "P.x=23;P.y=22;KS.mods.clear()",
+  "each": "P.x=23;P.y=17;KS.mods.clear()",
   "rows": [
     {
       "label": "No upgrade",

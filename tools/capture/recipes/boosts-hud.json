@@ -4,7 +4,7 @@
   "map": "upgrades",
   "look": "nes",
   "zoom": 1.5,
-  "each": "P.x=23;P.y=22;modStrip();modGive('orbit',2);modGive('fork');modGive('trail',3)",
+  "each": "P.x=23;P.y=17;modStrip();modGive('orbit',2);modGive('fork');modGive('trail',3)",
   "cols": [
     {
       "label": "Held (no hit yet)",
