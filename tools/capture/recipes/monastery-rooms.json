@@ -1,0 +1,20 @@
+{
+  "title": "Monastery side rooms",
+  "note": "Each room opens off the maze through one 3-tile doorway the head can't fit through. Chests sit against the north wall in two of them.",
+  "map": "crypt",
+  "look": "nes",
+  "view": [20, 11],
+  "zoom": 1,
+  "setup": "window.RMS=L1.regions.filter(r=>/^room/.test(r.id));ghouls.length=0;skulls.length=0;window.NOBAR=1",
+  "each": "ghouls.length=0;UNLIT=1",
+  "rows": [
+    {"label": "Room 1", "js": "{const r=RMS[0].rects[0];P.x=r[0]+r[2]/2;P.y=r[1]+r[3]-1.2;camX=P.x;camY=r[1]+r[3]/2}"},
+    {"label": "Room 2", "js": "{const r=(RMS[1]||RMS[0]).rects[0];P.x=r[0]+r[2]/2;P.y=r[1]+r[3]-1.2;camX=P.x;camY=r[1]+r[3]/2}"},
+    {"label": "Room 3", "js": "{const r=(RMS[2]||RMS[0]).rects[0];P.x=r[0]+r[2]/2;P.y=r[1]+r[3]-1.2;camX=P.x;camY=r[1]+r[3]/2}"}
+  ],
+  "cols": [
+    {"label": "Unlit", "js": "UNLIT=1"},
+    {"label": "Torchlight", "js": "UNLIT=0"}
+  ],
+  "settle": 12
+}

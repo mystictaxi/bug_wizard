@@ -6,7 +6,7 @@ const BOMB_ROOM=.5,BOMB_MAX=10;
 /* hidden upgrade orbs (design bible: Exploration): one or two dead-end rooms each hide an upgrade orb inside a burnable piece of furniture (the one farthest
    from the door); burn the piece away and the orb rises out of its ashes. A room off a north or south doorway may have that doorway webbed over too (burn it).
    One level of a streak upgrade, kept till you die like the rest */
-const CACHE_ROOMS=['stores','pantry','larder','armory','barracks','captain'],CACHE_NOBURN=new Set([FT.RUBBLE,FT.CANDST,FT.STABLE,FT.TIPPED,FT.ALTAR,FT.FOUNT,FT.OVEN,FT.CAULD,FT.RUG,FT.DOOR,FT.SARC,FT.CHEST,FT.CHESTO]);
+const CACHE_ROOMS=['stores','pantry','larder','armory','barracks','captain'],CACHE_NOBURN=new Set([FT.RUBBLE,FT.CANDST,FT.STABLE,FT.TIPPED,FT.ALTAR,FT.FOUNT,FT.OVEN,FT.CAULD,FT.RUG,FT.DOOR,FT.SARC,FT.STATUE,FT.CHEST,FT.CHESTO]);
 /* the burnable pieces of a room (wood, cloth; not stone, iron, a rug or a cover) that hide nothing yet; the one scoring highest */
 function hidePiece(r,score){let best=null;const seen=new Set(),used=new Set();for(const d of drops)if(d.hid)for(const k of d.hid)used.add(k);
   for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(seen.has(k)||used.has(k)||!r.has(x,y)||!furn[k]||solid[k]!==2||CACHE_NOBURN.has(furn[k])||(coverOf&&coverOf[k]>=0))continue;
@@ -48,7 +48,7 @@ function cocoonRooms(){COCR={};for(const w in COC_ROOM){const r=L1R.find(q=>q.id
   // silk in the corners and down the side walls
   for(const[cx,cy]of[[rx,ry],[rx+rw-1,ry],[rx,ry+rh-1],[rx+rw-1,ry+rh-1]])for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=cx+a,y=cy+b,d=Math.hypot(a,b);if(d>2.3||!r.has(x,y)||isSolid(x,y)||nearDoor(x,y))continue;const k=x+y*W;webT[k]=Math.max(webT[k],Math.min(1,1.1-d/2.3))}}}
 function placeWebVictims(){WEB.str=null;WEB.had=null;webWall=new Uint8Array(N);WEB.walls=[];
-  if(!BOSSM){const cr=[];for(let k=0;k<N;k++){const i=k%W,j=(k/W)|0;if(Math.hypot(i-SX,j-SY)<12||nests.some(n=>Math.hypot(n.fx-i,n.fy-j)<6)||(L1M&&lvl&&lvl[k]))continue;const t=webCross(i,j);if(t&&t[0]===k&&!cr.some(c=>Math.hypot(c.x-i,c.y-j)<10))cr.push({x:i,y:j,t})}
+  if(!BOSSM){const cr=[];for(let k=0;k<N;k++){const i=k%W,j=(k/W)|0;if(Math.hypot(i-SX,j-SY)<12||nests.some(n=>Math.hypot(n.fx-i,n.fy-j)<6)||(L1M&&lvl&&lvl[k]))continue;const t=webCross(i,j);if(t&&t[0]===k&&!(CRM&&L1.rmMask&&t.some(q=>L1.rmMask[q]))/* never across the monastery's side rooms: you must be able to duck in */&&!cr.some(c=>Math.hypot(c.x-i,c.y-j)<10))cr.push({x:i,y:j,t})}
     for(let q=0,n=1+Math.floor(Math.random()*2);q<n&&cr.length;q++)makeWebWall(cr.splice(Math.floor(Math.random()*cr.length),1)[0].t)}
 // a few room corners (north wall + side wall) get a web; most hold a victim (cocoon or skeleton) at the web's centre, some stay empty so a corner web alone gives nothing away.
   // Sometimes a hiding survivor is moved into one instead: wrapped alive, a quarter of their life gone, freed by cutting (or burning) the web off them.
