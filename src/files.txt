@@ -71,6 +71,7 @@ ui/inv-panel.js
 render/draw.js
 render/light-model.js
 props/supply-camp.js
+props/pickups.js
 props/tables.js
 render/tint-cache.js
 props/furniture-draw.js

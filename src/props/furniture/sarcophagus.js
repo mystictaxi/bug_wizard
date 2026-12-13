@@ -5,7 +5,7 @@
 // studio's action picks one): sealed; the lid shoved aside, the chest open and black; the lid broken, its head half fallen in (the
 // drowned dead got out). Stone, so it never burns (guards in heatUp/startBurn), and no cold cast. Drawn whole from its north-west
 // tile, as the bier. Tops at real depth: a top at floor row r shows at r-9.
-piece('sarcophagus',{kind:'furn',ft:'SARC',label:"Sarcophagus (crypt)",studio:['sarcophagus'],
+piece('sarcophagus',{kind:'furn',ft:'SARC',label:"Sarcophagus (no map places it now; the monk statues took its place)",studio:['sarcophagus'],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f!==FT.SARC||same(-W)||same(-1))return;
   const TP='#2c367a',TL='#3a4894',TD='#222a60',FR='#1b2050',FD='#11153a',SD='#0b0e26',HO='#05060f',WE='#151a42',AL='#1e3a22',

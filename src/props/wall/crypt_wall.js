@@ -42,4 +42,4 @@ function cryAlgaeRun(R,gx0,w,maxUp,sd){const hh=(a,q)=>((((a+7)*2654435761)^((q+
 function cryptFoot(i,j,k,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(yb+b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))};
   /* damp: the stone darkens two tiles up from the water */{const g=ctx.createLinearGradient(0,yb-u*32,0,yb);g.addColorStop(0,'rgba(2,6,10,0)');g.addColorStop(1,'rgba(2,6,10,.35)');ctx.fillStyle=g;ctx.fillRect(x,Math.max(yb-u*32,yb-fh),TS,Math.min(u*32,fh))}
   cryAlgaeRun(R,i*16,16,Math.max(2,Math.floor(fh/u)-2),31)}
-piece('crypt_wall',{kind:'terrain',label:'Crypt wall (aged; algae up from the water)',studio:['crypt_wall'],drawnBy:'drawWalls (src/render/walls.js) with the crypt texture and cryptFoot (src/props/wall/crypt_wall.js); the wall-end piers in drawSupport0'});
+piece('crypt_wall',{kind:'terrain',label:'Monastery wall (aged; algae up from the water)',studio:['crypt_wall'],drawnBy:'drawWalls (src/render/walls.js) with the crypt texture and cryptFoot (src/props/wall/crypt_wall.js); the wall-end piers in drawSupport0'});

@@ -7,7 +7,7 @@
 // mirrored. Each view is laid out by hand in flat shapes (the cranium, its sockets, nose and teeth, the jaw, the scalp and the strands), in two
 // tones a material as the ghoul is, and lit by the ghoul's rule (a step down on the side away from the light, a rim on the outline toward it),
 // in the ghoul's bone and hair colours, kept by the palette pass (nesKeep). Animated: the bite (the cranium lifted 0, 5 or 14 px) and the hair's sway (2 frames).
-piece('skull_chain',{kind:'creature',bug:'skull_chain',label:'Skull chain (crypt boss), one head',studio:['skull_chain'],drawnBy:'drawSkullHead via skullQueue (creatures/undead/skull-chain.js)'});
+piece('skull_chain',{kind:'creature',bug:'skull_chain',label:'Skull chain (monastery boss), one head',studio:['skull_chain'],drawnBy:'drawSkullHead via skullQueue (creatures/undead/skull-chain.js)'});
 let skulls=[];/* {x,y,yaw,dir,lift,studio} */
 /* the head as pixelled from the owner's reference (Dec 11: built from shapes it kept drifting from it), squared up to face front (the reference is turned), in a few tones a material as the rest of the
    game: flesh p f F, the dark of its holes K, teeth t T, a milky glint M, hair h H. Big milky eyes fill the sockets: clouded pupils, a dull glint, a heavy lid. */
@@ -238,7 +238,7 @@ function skullGhouls(e,dt){if(e.hp>e.max*.25||skullGone(e)||e.st==='lurk'||state
     ghouls.push({x,y,st:'wait',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});return}}
 function hurtSkull(e,d){if(!SK_FIGHT||e.studio||e.st==='dead'||e.st==='dying'||skullGone(e))return;d*=SK_TOUGH*(e.st==='stun'?2:1);e.hp-=d;if(Math.random()<.08)sfx('hgroan');e.flash=.12;e.lagT=.45;e.hurtR=(e.hurtR||0)+d;
   if((e.puked|0)<SK_PUKE_AT.length&&e.hp>0&&e.hp<=e.max*SK_PUKE_AT[e.puked|0])e.puke=1/* at every quarter it lost */;
-  if(e.hp<=0){e.hp=0;e.st='dying';e.k=0;e.tl=0;e.sk=0;skullLetGo(e);e.st='dying';bigKills++;sfx('hgroan')}}
+  if(e.hp<=0){e.hp=0;e.st='dying';e.k=0;e.tl=0;e.sk=0;skullLetGo(e);e.st='dying';bigKills++;bestNote('skull_chain');sfx('hgroan')}}
 /* its death: it turns to face us, lets out one last roar, then dies with its jaw slack, its tongue hanging out over its lip, one eye bulging
    out of its socket and the whole head slumped over to one side. The corpse stays where it died. */
 /* its body: round in front; behind it, a block up to a tile short of the top of the head, so you can never walk in under the back of it and be lost
@@ -441,7 +441,7 @@ function skullRubbleTick(){if(!skRubQ.length)return;for(const r of skRubQ){if(!r
   if(r.go&&!r.done&&t>=r.at+r.T){r.done=1;if(CRY&&CRY.dr)CRY.dr.push({x:r.x,y:r.y,b:t});burst(r.x,r.y,5,'#5a8a8a',2.5);if(Math.random()<.4)sfx('squish')}}skRubQ=skRubQ.filter(r=>!r.done)}
 /* its larvae: fat white grubs, sprayed out of its mouth in a fan; they land in the water, swim at you in a swarm and bite.
    They live in the bug list (as a millipede's stats and hunting, so the flame, the sword and the bot treat them as any bug) and are drawn by drawLarva */
-piece('larva',{kind:'bug',bug:'milli',label:'Larva',studio:[],nostudio:'only the crypt head brings them up, mid-fight',drawnBy:'drawLarva (src/creatures/undead/skull-chain.js)'});
+piece('larva',{kind:'bug',bug:'milli',label:'Larva (the monastery head\'s)',studio:[],nostudio:'only the monastery head brings them up, mid-fight',drawnBy:'drawLarva (src/creatures/undead/skull-chain.js)'});
 function skullSpawnLarva(x0,y0,x1,y1,z0=0,e=null){spawnSmall.wetOk=1;const b=mites.length;spawnSmall('milli',x0,y0,null);spawnSmall.wetOk=0;const m=mites[b];if(!m)return;m.brood=1;m.larva=1;m.scout=false;m.sp*=1.6;m.hp=3;m.r=.16;
   m.x=x0;m.y=y0;m.h=Math.atan2(y1-y0,x1-x0);const L=Math.hypot(x1-x0,y1-y0);m.spr={x0,y0,x1,y1,z0,e,t:0,T:.35+L*.05,H:.8+L*.12}}
 /* the flight out of its mouth, over the ordinary bug movement */

@@ -135,7 +135,7 @@ function crgShoreStones(Pl){const W0=Pl.W0,H0=Pl.H0,F=Pl.F,at=(x,y)=>x<0||y<0||x
     for(let yy=Math.floor(y-ry-2);yy<=y+ry+2;yy++)for(let xx=Math.floor(x-r-2);xx<=x+r+2;xx++){if(at(xx,yy)<=.5)continue;const nx=(xx+.5-x)/r,ny=(yy+.5-y)/ry,q=nx*nx+ny*ny;
       if(q<=1)put(xx,yy,ny<-.35?[150,144,136]:ny<.25?[96,92,88]:[45,43,41]);else if(q<=1.7&&ny>0)put(xx,yy,ny>.6&&ghs(xx,yy,85)<.3?[66,74,152]:[3,3,8])}}
   g.putImageData(id,0,0);return c}
-piece('waterfall',{kind:'terrain',label:'Waterfall (toxic, crags)',studio:['crag_ledge'],drawnBy:'crgFallDraw (src/outdoors/crags.js) over the cliff faces where a waterway meets the lip (run.wf), from ldgDrawRow'});
+piece('waterfall',{kind:'terrain',label:'Waterfall (toxic; old crags, no map places it now)',studio:['crag_ledge'],drawnBy:'crgFallDraw (src/outdoors/crags.js) over the cliff faces where a waterway meets the lip (run.wf), from ldgDrawRow'});
 // ---- a crag: a cluster of jagged slabs and spires leaning together over its footprint (back ones first, so the front ones overlap them), each
 // split by a ridge into a lit west face and a shadowed east face, banded by the rock's layers (a dark crack, a pale edge under it), notched
 // along its sides, crusted with orange lichen in patches, thickest on the lit faces. Drawn flat in the NES tones with a black outline, so it
@@ -165,7 +165,7 @@ function gCragArt(R){if(R.stump)return gStumpArt(R);if(R.hut)return gHutArt(R);i
 const CRG_SIZES=[[2,2],[3,2],[2,1],[3,1],[4,2]];
 function gDrawCrag(Rk){const A=gCragArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy,1);
   gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,!!Rk.stump/* bleached wood takes the cold cast, stone doesn't */,.6,undefined,Rk.stump?undefined:.5);gMoonDraw(gMoonRim(A.c,{top:1}),dx,dy,u,wx-A.W0/32,wc-A.ay/16,wy-.3)}
-piece('crag',{kind:'prop',label:'Crag',studio:['crag'],art:gCragArt,drawnBy:'gDrawCrag (src/outdoors/crags.js); laid out by crgRocks (clusters) and crgEdge (the edge), gard.crags lists them'});
+piece('crag',{kind:'prop',label:'Crag (old crags, no map places it now)',studio:['crag'],art:gCragArt,drawnBy:'gDrawCrag (src/outdoors/crags.js); laid out by crgRocks (clusters) and crgEdge (the edge), gard.crags lists them'});
 // ---- a gnarled dead tree (owner, Dec 11: "the gnarly trees should be huge big obstacle set pieces, we only need a few"; reference: a bleached
 // stump on gnarly roots). A landmark four times the player's height: a mass of thick roots heaving up out of the ground and twisting off over it
 // all round (the back ones first), a swollen crown, and four to six thick dead trunks fanning up out of it, each with its grain, knots and a
@@ -198,7 +198,7 @@ function gStumpArt(R){if(R.sart)return R.sart;const rn=gRng(R.sd),W0=176,H0=176,
   for(let q=0;q<W0*H0;q++){if(T[q]<0){const x=q%W0,y=(q/W0)|0;if((x>0&&T[q-1]>=0)||(x<W0-1&&T[q+1]>=0)||(y>0&&T[q-W0]>=0)||(y<H0-1&&T[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
     const C=T[q]===10?CRG_LCH[0]:CRG_BN[T[q]],p=q*4;D[p]=C[0];D[p+1]=C[1];D[p+2]=C[2];D[p+3]=255}
   g.putImageData(id,0,0);let ty=H0;for(let q=0;q<W0*H0;q++)if(D[q*4+3]){ty=(q/W0)|0;break}return R.sart={c,W0,H0,ay:by-12,hz:by-ty}}
-piece('gnarled_tree',{kind:'prop',label:'Gnarled dead tree (bleached, huge roots)',studio:['gnarled_tree'],art:gStumpArt,drawnBy:'gDrawCrag (src/outdoors/crags.js) with stump:1; a few placed by crgRocks, gard.stumps lists them'});
+piece('gnarled_tree',{kind:'prop',label:'Gnarled dead tree (old crags, no map places it now)',studio:['gnarled_tree'],art:gStumpArt,drawnBy:'gDrawCrag (src/outdoors/crags.js) with stump:1; a few placed by crgRocks, gard.stumps lists them'});
 // ---- Worb's hut (owner, Dec 11: "worb's hut is on a little island" in the clearing at the centre). A squat round hut of stacked stone, crusted
 // with lichen like the crags round it, under a shaggy mound of old reed thatch hanging over the eaves, moss growing in it; a low arched door
 // to the south, a small window glowing a dim sick green. Built to scale, as a real hut beside a person: the door a little over his height,
@@ -226,14 +226,14 @@ function gHutArt(R){if(R.hart)return R.hart;const fw=R.w*16,fd=R.d*16,W0=fw+24,H
   for(let q=0;q<W0*H0;q++){const v=T[q];if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&T[q-1]>=0)||(x<W0-1&&T[q+1]>=0)||(y>0&&T[q-W0]>=0)||(y<H0-1&&T[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
     const C=v>=130?CRG_MS[v-130]:v>=100?CRG_TH[v-100]:v===22?[96,132,44]:v===21?[70,48,26]:v===20?[5,5,7]:v>=10?CRG_LCH[v-10]:CRG_R[v],p=q*4;D[p]=C[0];D[p+1]=C[1];D[p+2]=C[2];D[p+3]=255}
   g.putImageData(id,0,0);let ty=H0;for(let q=0;q<W0*H0;q++)if(D[q*4+3]){ty=(q/W0)|0;break}return R.hart={c,W0,H0,ay:yB-fd/2,hz:yB-ty}}
-piece('worb_hut',{kind:'prop',label:"Worb's hut",studio:['worb_hut'],art:gHutArt,drawnBy:'gDrawCrag (src/outdoors/crags.js) with hut:1; placed on the clearing\'s island by crgRocks, gard.huts lists it'});
+piece('worb_hut',{kind:'prop',label:"Worb's hut (bog: walk up to it for the wading boots)",studio:['worb_hut'],art:gHutArt,drawnBy:'gDrawCrag (src/outdoors/crags.js) with hut:1; placed on the clearing\'s island by crgRocks, gard.huts lists it'});
 // ---- the toxic water: wade into it anywhere, but it eats at you (owner, Dec 11: "you have to walk through the toxic water and take damage"):
 // a hit a moment after you step in, then one every CRG_TOX seconds you stay in, a sickly green fizz round your feet
 const CRG_TOX=1.1;
 function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=Math.min(.35,(P.toxT??.35)+dt*.25);return}/* the grace comes back slowly on dry ground, so dipping in and out still burns */
   if(Math.random()<dt*14)parts.push({x:P.x+rnd(-.4,.4),y:P.y+rnd(-.05,.3),vx:rnd(-.2,.2),vy:rnd(-.9,-.4),life:rnd(.3,.6),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.05,.1)});
   P.toxT=(P.toxT??.35)-dt;if(P.toxT<=0){P.toxT=CRG_TOX;hurtPlayer(1)}}
-piece('toxic_water',{kind:'terrain',label:'Toxic water (hurts)',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
+piece('toxic_water',{kind:'terrain',label:'Toxic water (old crags, no map places it now; bog pools are "pool")',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
 // ---- the crags' crag clusters and stumps (in the boulders' place in gardenProps): never in a break or before it, never within 4 of the start
 function crgRocks(G,free,mark,solidify,rn){const[rx,ry,rw,rh]=G.rect,near=(x,y,r)=>Math.hypot(x-L1.start[0],y-L1.start[1])<r;
   if(G.isle){const S=G.isle,x=S.x-3,y=S.y0+1;solidify(x,y,6,3);G.rocks.push({x,y,w:6,d:3,hut:1,sd:(rn()*1e9)>>>0})}/* Worb's hut on the island in the clearing */
@@ -255,8 +255,8 @@ function crgPlants(G,rn){const[rx,ry,rw,rh]=G.rect,TH=GPI('thrift'),BN=GPI('bane
   for(const R of G.rocks){if(R.edge&&rn()<.6)continue;if(rn()<.35)continue;const m=1+Math.floor(rn()*4);for(let i=0;i<m;i++){const x=R.x-1+Math.floor(rn()*(R.w+2)),y=R.y+R.d+Math.floor(rn()*2),k=x+y*W;if(x>=rx&&y>=ry&&x<rx+rw&&y<ry+rh&&ok(k))G.weed[k]=1+TH[Math.floor(rn()*TH.length)]}}
   if(LDG)for(const Rn of LDG.runs)for(let x=Rn.x0;x<=Rn.x1;x++){if(rn()>.08)continue;const k=x+(Rn.L[x-Rn.x0]-1)*W;if(ok(k))G.weed[k]=1+TH[Math.floor(rn()*TH.length)]}
   for(let q=0,tr=0;q<12&&tr<600;tr++){const x=rx+2+Math.floor(rn()*(rw-4)),y=ry+2+Math.floor(rn()*(rh-4));if(!ok(x+y*W))continue;for(let i=0;i<1+Math.floor(rn()*3);i++){const k=x+Math.floor(rn()*3)-1+(y+Math.floor(rn()*2))*W;if(ok(k))G.weed[k]=1+BN[Math.floor(rn()*BN.length)]}q++}}
-piece('thrift',{kind:'plant',label:'Thrift (toxic pink flowers)',studio:['thrift'],drawnBy:'gDrawGrass (src/outdoors/garden-draw.js): a weed kind (GPK thrift), laid by crgPlants'});
-piece('bane',{kind:'plant',label:'Bane (toxic yellow-green bells)',studio:['bane'],drawnBy:'gDrawGrass (src/outdoors/garden-draw.js): a weed kind (GPK bane), laid by crgPlants'});
+piece('thrift',{kind:'plant',label:'Thrift (old crags, no map places it now)',studio:['thrift'],drawnBy:'gDrawGrass (src/outdoors/garden-draw.js): a weed kind (GPK thrift), laid by crgPlants'});
+piece('bane',{kind:'plant',label:'Bane (old crags, no map places it now)',studio:['bane'],drawnBy:'gDrawGrass (src/outdoors/garden-draw.js): a weed kind (GPK bane), laid by crgPlants'});
 // ---- the ground: bare grit, stones lying in it (each with a lit top edge and a shadow under it), 
 // (16 px a tile, wrapping every 64: cells of 8 that divide it)
 function crgGroundTex(x,y,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c),cx=Math.floor(x/8),cy=Math.floor(y/8);/* the first crags ground, back (owner, Dec 11): grit with stones lying in it */
