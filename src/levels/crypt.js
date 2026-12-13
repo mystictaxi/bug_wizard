@@ -94,8 +94,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
     for(let b=0;b<2;b++)for(let a=0;a<3;a++)K(4+a,3+b,FT.TABLE,2);K(5,6,FT.BLOCK,2);/* the prep table, the chopping block */
     K(w-1,4,FT.SACK,2);K(w-1,5,FT.SACK,2);K(w-1,6,FT.SACK,2);K(2,h-1,FT.BARREL,3);K(3,h-1,FT.BARREL,3);K(w-2,h-1,FT.CRATE,2);K(w-1,h-1,FT.BARREL,3)}}
   // the dormitory: the brothers' beds out in the floor, not along the walls, in staggered rows, so the way through winds between them
-  {const r=RR('ab_dorm');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2),skip=Math.floor(Math.random()*10);let n=0;
-    for(let b=2,row=0;b+2<=h-3;b+=4,row++)for(const dx of row&1?[-4,1]:[-6,-1,4]){if(n++===skip)continue;/* one gone: a gap */cot(m+dx+(row&1?0:Math.random()<.3?(Math.random()<.5?-1:1):0),y+b)}}}
+  {const r=RR('ab_dorm');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2);/* balanced: rows of three and two in turn, mirrored about the room's middle */for(let b=2,row=0;b+2<=h-3;b+=4,row++)for(const dx of row&1?[-4,2]:[-7,-1,5])cot(m+dx,y+b)}}
   // the chapter house: the stone bench round its walls (stalls), a candle stand by its door
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;run(x+2,y,w-4,FT.PEW,2,0);for(let b=3;b<h-2;b++)put(x+w-2,y+b,FT.PEW,2,1);cand(x+1,y+h-1)}}
   // the gatehouse: pews dragged in and left at odd angles; the porter's lodge off it, his table and chair, and his candle still burning

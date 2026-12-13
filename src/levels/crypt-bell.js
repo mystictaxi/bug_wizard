@@ -6,7 +6,7 @@ const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other
 /* the dead in the choir, in rows between its stalls */
 function cryptHorde(){L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
   /* crowded round the altar: thick at its steps, thinning out down the choir and round the stage's ends, loose, never in rows */const ax=L1.altar?L1.altar.x:x+w/2,ay=L1.altar?L1.altar.y+1.4:y+3;
-  for(let tr=0;tr<6000&&out.length<BELL.N;tr++){const gx=x+1+Math.random()*(w-2),gy=y+.6+Math.random()*(h-1.6),dd=Math.hypot((gx-ax)/1.3,gy-ay);if(gy<ay-.6&&Math.abs(gx-ax)<4.2)continue/* not up on the stage */;
+  for(let tr=0;tr<6000&&out.length<BELL.N;tr++){const gx=x+1+Math.random()*(w-2),gy=y+.6+Math.random()*(h-1.6),dd=Math.hypot((gx-ax)/1.3,gy-ay);if(gy<ay-.6&&Math.abs(gx-ax)<4.2)continue/* not up on the stage */;if(gx>x+w-4.5)continue/* a lane kept clear down the east side, from the night passage south into the church */;
     if(Math.random()>Math.exp(-dd*dd/30)||!ghoulFree(gx,gy)||out.some(([a,b])=>Math.hypot(a-gx,b-gy)<.95))continue;out.push([gx,gy])}const all=out;
   /* and some spread through the rest of the church, alone or in twos, standing at prayer among the pews and the fallen roof */
   {const nv=L1.regions.find(q=>q.id==='ab_nave');if(nv){const[nx,ny,nw,nh]=nv.rects[0];for(let tr=0,n=0;n<BELL.SPREAD&&tr<600;tr++){const gx=nx+1.5+Math.random()*(nw-3),gy=ny+2+Math.random()*(nh-4);
@@ -31,6 +31,7 @@ function cryptFieldStep(f,x,y){const tx=Math.floor(x),ty=Math.floor(y),d0=f[tx+t
 /* a ghoul of the horde, each frame (ghoulUpdate): true while it is still at prayer or on its way to the bell */
 function cryptHordeStep(g,dt,d){if(g.st!=='pray'&&g.st!=='toll'&&g.st!=='stir')return false;
   const near=d<(g.lone?BELL.LWAKE:BELL.WAKE)&&sightClr(g.x,g.y,P.x,P.y)&&state==='play';
+  if(!g.lone&&g.st==='pray'&&!(L1.church&&L1.church.woke)){/* the church's dead: nothing happens till the scene of their turning on you plays (it starts here if you come on them, or burn one, before stepping in) */if(near||g.hp<g.max)cryptChurchTick(1);g.k+=dt;return true}
   if(near||g.hp<g.max){/* it has you: it, and those round it, turn on you */for(const o of ghouls)if(o.horde&&(o===g||(o.st==='pray'||o.st==='toll'||o.st==='stir')&&Math.hypot(o.x-g.x,o.y-g.y)<3.2)){o.st='walk';o.k=0;o.cd=rnd(0,.6);o.gr=rnd(1,3)}return false}
   if(g.st==='stir'){cryptStir(g,dt);return true}
   if(g.st==='pray'){g.k+=dt;return true}
@@ -69,9 +70,9 @@ function cryptLiftAt(k){const sc=L1.secret;return sc&&sc.st==='rise'&&sc.set.has
 /* stepping into the church: the camera goes over to the dead at prayer, one turns and screams, the rest turn after it in a wave
    spreading out from it, then they all come for you. The camera only the first time; after a death they still turn and come */
 let chCine=null;const CHC={pan:1,hold:3.2,back:.8,AT:.3/* s into the hold when the first turns */,WAVE:.11/* s later a tile further from it */,FIRST:1/* s after the scream the others start turning */};
-function cryptChurchTick(){if(!CRM||state!=='play'||deathT>0||chCine||(L1.church&&L1.church.woke))return;
+function cryptChurchTick(force){if(!CRM||state!=='play'||deathT>0||chCine||(L1.church&&L1.church.woke))return;
   const inR=id=>{const r=L1.regions.find(q=>q.id===id);return r&&r.rects.some(([x,y,w,h])=>P.x>x+.3&&P.x<x+w-.3&&P.y>y+.3&&P.y<y+h-.3)};
-  if(!inR('ab_choir')&&!inR('ab_nave'))return;L1.church={woke:1};const hs=ghouls.filter(g=>g.horde&&!g.lone&&g.st==='pray');if(!hs.length)return;
+  if(!force&&!inR('ab_choir')&&!inR('ab_nave'))return;L1.church={woke:1};const hs=ghouls.filter(g=>g.horde&&!g.lone&&g.st==='pray');if(!hs.length)return;
   if(cryptChurchTick.seen){cryptChurchWake(hs);return}cryptChurchTick.seen=1;
   const cr=L1.regions.find(q=>q.id==='ab_choir'),[x,y,w,h]=cr?cr.rects[0]:[0,0,W,H],ins=hs.filter(g=>g.x>x&&g.x<x+w&&g.y>y&&g.y<y+h),c=ins.length?ins:hs;let cx=0,cy=0;for(const g of c){cx+=g.x;cy+=g.y}
   chCine={t:0,x0:camX,y0:camY,cx:cx/c.length,cy:cy/c.length+.4,hs};P.vx=P.vy=0}
