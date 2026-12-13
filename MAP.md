@@ -210,7 +210,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/pickups.js` | 6 | — |
 | `props/tables.js` | 55 | WD, tblTheme, tblFlies, TI, TBLIT, TBLCP, feastIt, tblSlot |
-| `props/furniture-shove.js` | 68 | SHOVE_FT, SHOVE, FSH, fshInit, fseedOf, ftopOf, shovable, shovePiece, shoveOcc, shoveDest, movePiece, tblShake, furnPush, shoveProbe, furnAt, fieldPS, buildFieldS, steerS, tblFallTick, tblBreak, tblCols, drawTblBits, drawTblFall |
+| `props/furniture-shove.js` | 69 | SHOVE_FT, SHOVE, FSH, fshInit, fseedOf, ftopOf, shovable, shovePiece, shoveOcc, shoveDest, movePiece, tblShake, furnPush, shoveProbe, furnAt, fieldPS, buildFieldS, steerS, tblFallTick, tblBreak, tblCols, drawTblBits, drawTblFall |
 | `render/tint-cache.js` | 6 | HURT_RED, MUC |
 | `props/furniture-draw.js` | 41 | FRIM, furnG, furnRec, drawFurnBase, WET_CUT, wetDraw, drawFurn, drawFurnBase0, drawBurn |
 | `props/furniture/small_table.js` | 6 | — |

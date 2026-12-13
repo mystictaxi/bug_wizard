@@ -6608,14 +6608,14 @@ function tblSlot(k){if(furn[k]!==FT.TABLE)return null;const sh=ftopOf(k);if(!sh)
   if(row===0&&L>=2&&qx===cq)return{cp:1,th,p:one?9:13,h,sx,sy};if(row===0&&L>=2&&qx===cq-1||h%20<3)return null;
   const list=TBLIT[th],it=list[(h>>>4)%list.length];return{fn:it,ox:6+((h>>>9)%5)+sx,oy:(one?7+((h>>>13)%2):row?5+((h>>>13)%3):9+((h>>>13)%3))+sy,h,s:1.4}}
 // ---------- shoving furniture ----------
-// Walk into a piece and keep pushing: you nudge it a couple of pixels at a time (a chair still tips over and slides, as bumpChair does). You can nudge any piece alone;
-// a big creature (shoving harder) (ghoul, spider, skull crab, bombardier) moves a chair alone but needs another pushing the same way for anything bigger.
+// Walk into a piece and keep pushing: it slides along slowly while you push (a chair still tips over and slides, as bumpChair does). You can move any piece alone;
+// a big creature (pushing harder) (ghoul, spider, skull crab, bombardier) moves a chair alone but needs another pushing the same way for anything bigger.
 // Each tile keeps its own seed (FSH.seed) so its art doesn't change when it moves, and what's on a table lags behind a shove (FSH.ox/oy, in art px):
 // pushed far enough off the trailing edge it falls and breaks on the floor (tblFall -> tblBits). Furniture crashes alert nothing.
 const SHOVE_FT=new Set([FT.CHAIR,FT.TABLE,FT.STABLE,FT.TIPPED,FT.PEW,FT.BED,FT.BARREL,FT.CRATE,FT.BLOCK,FT.SACK,FT.STALL,FT.BIER,FT.DESK].filter(v=>v!=null));
-const SHOVE={pl:.13,plN:.012,cr:.35,crN:.03,chairCr:.3,nudgePx:2,bigPx:5,jam:2,cost:{chair:2,big:6}};
+const SHOVE={start:.15,chairCr:.3,vPl:22,vBig:30,vN:.04,jam:2,cost:{chair:2,big:6}};/* v: art px a second while pushed, slower the more tiles (vN) */
 const FSH={f:null,seed:null,ox:null,oy:null,px:null,py:null};let shoves=new Map(),tblFall=[],tblBits=[];
-function fshInit(){if(FSH.f===furn&&FSH.seed&&FSH.seed.length===N)return;FSH.f=furn;FSH.seed=new Int32Array(N);FSH.ox=new Int8Array(N);FSH.oy=new Int8Array(N);FSH.px=new Int8Array(N);FSH.py=new Int8Array(N);shoves=new Map();tblFall=[];tblBits=[]}
+function fshInit(){if(FSH.f===furn&&FSH.seed&&FSH.seed.length===N)return;FSH.f=furn;FSH.seed=new Int32Array(N);FSH.ox=new Int8Array(N);FSH.oy=new Int8Array(N);FSH.px=new Float32Array(N);FSH.py=new Float32Array(N);shoves=new Map();tblFall=[];tblBits=[]}
 /* the tile a piece's art was made for (its hash), wherever it has been pushed since */
 function fseedOf(k){return FSH.f===furn&&FSH.seed&&FSH.seed[k]?FSH.seed[k]-1:k}
 /* what's on a table tile: null if it fell off, else its shift in art px */
@@ -6641,15 +6641,16 @@ function tblShake(pc,dx,dy,hard){if(furn[pc[0]]!==FT.TABLE)return;const S=new Se
 function furnPush(k,dx,dy,o,pow,dt){if(!shovable(k)||(!dx&&!dy))return false;fshInit();const pc=shovePiece(k),root=Math.min(...pc),dk=dx+','+dy;let S=shoves.get(root);
   if(!S||S.dk!==dk||t-S.last>.4){S={dk,who:new Map(),acc:0,fr:-1,last:t};shoves.set(root,S)}S.last=t;S.who.set(o,{t,pow});
   let sum=0;for(const[w,v]of S.who)if(t-v.t<.25)sum+=v.pow;else S.who.delete(w);const n=pc.length,chair=furn[k]===FT.CHAIR;if(sum<(n>1?2:1))return false;
-  if(S.fr!==draw.fn){S.fr=draw.fn;S.acc+=dt}const pl=o===P,big=!pl||sum>2,hold=chair?(pl?.1:SHOVE.chairCr):(big?SHOVE.cr+SHOVE.crN*n:SHOVE.pl+SHOVE.plN*n);if(S.acc<hold)return false;S.acc=chair?-.15:0;
-  /* driven into another loose piece: that one takes the shove too (a chair pushed into a table nudges the table, a table pushed into a chair tips it) */
-  const chain=()=>{const j=pc.map(q=>q+dx+dy*W).find(j=>!pc.includes(j)&&shovable(j));if(j==null||(furnPush.d|0)>=3)return;S.acc=hold;furnPush.d=(furnPush.d|0)+1;try{furnPush(j,dx,dy,o,pow,dt)}finally{furnPush.d--}};
+  if(S.fr===draw.fn)return false;S.fr=draw.fn;S.acc+=dt;const pl=o===P,big=!pl||sum>2,hold=chair?(pl?.1:SHOVE.chairCr):SHOVE.start;if(S.acc<hold)return false;if(chair)S.acc=-.15;
+  /* driven into another loose piece: that one takes the shove too (a chair pushed into a table moves the table, a table pushed into a chair tips it) */
+  const chain=()=>{const j=pc.map(q=>q+dx+dy*W).find(j=>!pc.includes(j)&&shovable(j));if(j==null||(furnPush.d|0)>=3)return;furnPush.d=(furnPush.d|0)+1;try{const sv=shoves.get(Math.min(...shovePiece(j)));if(sv&&sv.fr===draw.fn)sv.fr=-1;furnPush(j,dx,dy,o,pow,dt)}finally{furnPush.d--}};
   if(chair){if(!chairOpen(k+dx+dy*W,k))chain();else bumpChair(k,dx,dy,pl&&Math.hypot(P.vx,P.vy)>3.5,o);return true}
-  /* you nudge it a couple of pixels; creatures shove it further. It sits off its tile by up to half a tile, then takes the next tile (if there's room) */
-  const st=big?SHOVE.bigPx:SHOVE.nudgePx,A=dx?FSH.px:FSH.py,dir=dx||dy;let nv=A[k]+dir*st,cur=pc,moved=false;
-  if(Math.sign(nv)===dir){const free=shoveDest(pc,dx,dy,o);if(!free){chain();nv=dir*Math.max(Math.abs(A[k])*(Math.sign(A[k])===dir?1:0),Math.min(Math.abs(nv),SHOVE.jam))}else if(Math.abs(nv)>=8){movePiece(pc,dx,dy,0);cur=pc.map(q=>q+dx+dy*W);nv-=dir*16;moved=true}}
-  if(nv===A[k])return false;for(const q of cur)A[q]=nv;FSPR.delete(k);tblShake(cur,dx,dy,big);
-  sfx(big?'scrape':'scrapelt');if(big){shake=Math.max(shake,n>4?.06:.03);const cx=cur.reduce((a,q)=>a+q%W,0)/n+.5,cy=cur.reduce((a,q)=>a+((q/W)|0),0)/n+.9;burst(cx,cy,3+Math.min(6,n),'#4a4040',2)}return true}
+  /* it slides smoothly while pushed (you slowly, creatures harder); it sits off its tile by up to half a tile (art px), then takes the next tile if there's room */
+  const v=(big?SHOVE.vBig:SHOVE.vPl)/(1+SHOVE.vN*n),A=dx?FSH.px:FSH.py,dir=dx||dy;let nv=A[k]+dir*v*dt,cur=pc;
+  if(Math.sign(nv)===dir){if(!shoveDest(pc,dx,dy,o)){chain();const lim=SHOVE.jam;if(Math.abs(nv)>lim)nv=dir*Math.max(lim,Math.sign(A[k])===dir?Math.abs(A[k]):0)}else if(Math.abs(nv)>=8){movePiece(pc,dx,dy,0);cur=pc.map(q=>q+dx+dy*W);nv-=dir*16}}
+  const dm=Math.abs(nv-A[k])+(cur!==pc?16:0);if(dm<1e-4)return false;for(const q of cur)A[q]=nv;
+  S.mv=(S.mv||0)+dm;if(S.mv>=2){S.mv-=2;tblShake(cur,dx,dy,big)}
+  S.snd=(S.snd||0)-dt;if(S.snd<=0){S.snd=big?.3:.4;sfx(big?'scrape':'scrapelt');if(big){const cx=cur.reduce((a,q)=>a+q%W,0)/n+.5,cy=cur.reduce((a,q)=>a+((q/W)|0),0)/n+.9;burst(cx,cy,2+Math.min(4,n>>1),'#4a4040',2)}}return true}
 /* a body walking into furniture leans on it: the tile just ahead along its main direction */
 function shoveProbe(o,r,mx,my,pow,dt){if(!furn||Math.hypot(mx,my)<.05)return;const ax=Math.abs(mx)>=Math.abs(my),dx=ax?Math.sign(mx):0,dy=ax?0:Math.sign(my);
   for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.08):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.08),k=furnAt(px,py,o.x,o.y);if(k>=0&&shovable(k)){furnPush(k,dx,dy,o,pow,dt);return}}}
@@ -6688,7 +6689,7 @@ let FRIM=null;const FSPR=new Map(),FREC={fillStyle:'',ops:null,fillRect(x,y,w,h)
 function furnG(){if(furnG.fn===draw.fn&&furnG.f===furn)return furnG.g;let h=0;for(let k=0;k<N;k++)if(furn[k])h=(Math.imul(h,31)+k*7+furn[k])|0;
   if(feast)for(let k=0;k<N;k++)if(feast[k])h=(Math.imul(h,31)+k+feast[k]*131)|0;for(const q of hearths)h=(h*3+(q.lit?1:0))|0;furnG.fn=draw.fn;furnG.f=furn;return furnG.g=h}
 function furnRec(i,j,k,dt){const sc=ctx,st=t;FREC.ops=[];FREC.fillStyle='';ctx=FREC;FRIM='rim';t+=dt;try{drawFurnBase0(0,0,i,j,k)}finally{ctx=sc;t=st;FRIM=null}return FREC.ops}
-function drawFurnBase(x,y,i,j,k){if(FSH.f===furn&&FSH.px&&(FSH.px[k]||FSH.py[k])){const u=Math.max(1,Math.round(TS/16));x+=FSH.px[k]*u;y+=FSH.py[k]*u}/* nudged off its tile (furniture-shove.js) */if((chairMv.size&&chairMv.has(k))||(fburn&&fburn[k]>0))return drawFurnBase0(x,y,i,j,k);
+function drawFurnBase(x,y,i,j,k){if(FSH.f===furn&&FSH.px&&(FSH.px[k]||FSH.py[k])){const u=Math.max(1,Math.round(TS/16));x+=Math.round(FSH.px[k])*u;y+=Math.round(FSH.py[k])*u}/* nudged off its tile (furniture-shove.js) */if((chairMv.size&&chairMv.has(k))||(fburn&&fburn[k]>0))return drawFurnBase0(x,y,i,j,k);
   const key=TS+'|'+dpr+'|'+furnG()+'|'+solid[k]+(STUDIO?'|'+STUDIO.anim:'');let e=FSPR.get(k);
   if(!e||e.key!==key){e={key};FSPR.set(k,e);const A=furnRec(i,j,k,0),A2=furnRec(i,j,k,1.37);
     if(A.length!==A2.length||A.some((v,q)=>v!==A2[q]))e.anim=1;
