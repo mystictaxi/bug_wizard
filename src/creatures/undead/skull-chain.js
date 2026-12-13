@@ -70,7 +70,7 @@ function skullGrid(v,lift,sw,gz=[0,0],bl=0){const{W:Wd,H:Hd,cx,G}=SKH,R=Math.rou
       for(let dy=-Math.ceil(ER);dy<=Math.ceil(ER);dy++)for(let dx=-Math.ceil(ER);dx<=Math.ceil(ER);dx++){const q=dx*dx+dy*dy*1.05;if(q>ER*ER)continue;
         const X=R(cx2+dx),Y=R(cy2+dy);if(X<0||Y<0||X>=Wd||Y>=Hd)continue;const dz=Math.sqrt(ER*ER-q),zz=cz+dz;if(!bg&&(sm[Y*Wd+X]!==ei+1||zz<=zb[Y][X]-3))continue;
         const n=[dx/ER,dy/ER,dz/ER],lt=-.35*n[0]-.55*n[1]+.75*n[2],pv=n[0]*gl[0]+n[1]*gl[1]+n[2]*gl[2];
-        let c=lt>.78?'g':lt>.25?'M':'m';if(pv>.965)c='q';else if(pv>.94)c=(X+Y)&1?'q':c==='g'?'M':c/* the pupil's edge, clouded */;if(bl>>ei&1)c=lt>.7&&(X*7+Y*3)%5===0?'R':lt>.45&&(X+Y)%3===0?'r':'K'/* burnt out: a charred hole */;
+        let c=lt>.78?'g':lt>.25?'M':'m';if(pv>.955)c='q';if(bl>>ei&1)c=lt>.7&&(X*7+Y*3)%5===0?'R':lt>.45&&(X+Y)%3===0?'r':'K'/* burnt out: a charred hole */;
         if(bg){/* bulging: no lid over it, the pupil shrunk to a speck staring off, red veins over the white */c=lt>.78?'g':lt>.25?'M':'m';const pq=n[0]*.45+n[1]*.3+n[2]*.84;if(q>ER*ER*.86)c='K'/* its rim, out of the socket */;else if(pq>.992)c='K';else if(pq>.975)c='q';else if(lt>.15&&(Math.abs(Math.sin(dx*1.3+dy*.5))<.16||Math.abs(Math.sin(dy*1.5-dx*.4))<.13)&&q>ER*ER*.2)c='R'/* veins */}else if(dy<-ER*.55)c='p'/* the lid over its top */;zb[Y][X]=zz;head[Y][X]=c}}}
   for(const rw of head)for(let x=0;x<Wd;x++)if(rw[x]==='Z')rw[x]='.';
   /* the open mouth: from the front, black between the risen teeth and the jaw's, the tongue slumped on its floor; side on it is open, see-through */
@@ -94,7 +94,7 @@ function skullDir(yaw){let k=Math.round(skWrap(yaw)/(Math.PI/4));if(k===-4)k=4;r
 const SK_LT=[.4,.2,.08,.02],SK_BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 function skullShade(lt,x,y){const dx=(x-SKH.cx)/16,h=(SKH.G+2-6-y)/16;let I=0;for(const[lx,ly,R,q]of lt){const d=Math.hypot(lx-dx,ly,(1-h)*.6);if(d<R)I+=q*(1-d/R)}
   if(UNLIT)return 0;const T=SK_LT;let i=0;while(i<4&&I<T[i])i++;if(i===0)return 0;if(i===4)return -9;
-  const f=(I-T[i])/(T[i-1]-T[i])/* 0 at the step below, 1 at the step above */,b=(SK_BY[(x&3)+(y&3)*4]+.5)/16;return(f>b?-(i-1):-i)||0}
+  const f=(I-T[i])/(T[i-1]-T[i])/* 0 at the step below, 1 at the step above */;return(f>.5?-(i-1):-i)||0/* hard steps, no dither: flat bands of tone */}
 /* green algae slime oozing out of its mouth (owner, Dec 11): it pools along the top of the lower teeth and runs in strings down over the teeth
    and the jaw, the longest all the way to the water */
 function skullOoze(G,sw){const Hd=G.length,Wd=G[0].length,g=G.map(r=>[...r]),hs=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)},tooth=c=>c==='t'||c==='T';
@@ -104,8 +104,15 @@ function skullOoze(G,sw){const Hd=G.length,Wd=G[0].length,g=G.map(r=>[...r]),hs=
     const cl=Math.floor(x/3),h=hs(cl+.5);if(h>.5)continue;const run=h<.18?yb-y0:Math.round(3+hs(cl*3.1)*10+sw);/* some strings reach the water, others hang part way */
     for(let y=y0+1;y<=Math.min(yb,y0+run);y++)if(g[y][x]!=='.')g[y][x]=(y+x)%4===0?'A':'a';if(run<yb-y0&&y0+run+1<Hd)g[y0+run+1][x]=g[y0+run+1][x]==='.'?'a':g[y0+run+1][x]/* a bead at its end */}
   return g.map(r=>r.join(''))}
+/* the skin's speckle gathered into flat patches: each skin pixel takes the tone most of its neighbours have, so the face reads in a few
+   clean shapes of tone rather than a grain */
+function skullFlat(G){const Hd=G.length,Wd=G[0].length,o=G.map(r=>[...r]),sk=c=>c==='p'||c==='f'||c==='F';
+  for(let y=1;y<Hd-1;y++)for(let x=1;x<Wd-1;x++){const c=G[y][x];if(!sk(c))continue;const n={p:0,f:0,F:0};n[c]+=2;
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(a||b){const q=G[y+b][x+a];if(sk(q))n[q]++}
+    let m=c;for(const k in n)if(n[k]>n[m])m=k;o[y][x]=m}
+  return o.map(r=>r.join(''))}
 function skullArt(k,lift,sw,base,rx,ry,warm,gz=[0,0],lt=null,bl=0){const key=k+'|'+lift+'|'+sw+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+gz+'|'+(lt?lt.join(';'):'')+'|'+bl;let cv=SKH.c.get(key);if(cv)return cv;if(SKH.c.size>600)SKH.c.clear();
-  let G=skullGrid(Math.abs(k),lift,sw,k<0?[-gz[0],gz[1]]:gz,k<0?((bl&1)<<1|(bl>>1&1)|(bl&4)):bl/* mirrored, its eyes swap sides */);if(k<0)G=G.map(r=>[...r].reverse().join(''));G=skullOoze(G,sw);const Hd=G.length,Wd=G[0].length,at=(x,y)=>x<0||y<0||x>=Wd||y>=Hd?'.':G[y][x];
+  let G=skullGrid(Math.abs(k),lift,sw,k<0?[-gz[0],gz[1]]:gz,k<0?((bl&1)<<1|(bl>>1&1)|(bl&4)):bl/* mirrored, its eyes swap sides */);if(k<0)G=G.map(r=>[...r].reverse().join(''));G=skullFlat(skullOoze(G,sw));const Hd=G.length,Wd=G[0].length,at=(x,y)=>x<0||y<0||x>=Wd||y>=Hd?'.':G[y][x];
   cv=document.createElement('canvas');cv.width=Wd;cv.height=Hd;const g=cv.getContext('2d');
   for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const ch=G[y][x];if(ch==='.')continue;let c;
     if(ch==='K'){c='#000000';if(base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'}
