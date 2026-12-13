@@ -2943,7 +2943,7 @@ const SP={n:0,t:9,ms:0,pop:0,end:0,last:0},SPREE_GAP=3,SPREE_AT=k=>k<4?[100,250,
 function spreeBonus(){/* what you're short of most: a sliver of health, a plate of armor, or a bomb */const need={hp:1-P.hp/P.max,ar:P.amax?1-P.armor/P.amax:0,bomb:1-charges/MAXB},ks=Object.keys(need);let k=ks.reduce((a,b)=>need[b]+Math.random()*.15>need[a]+Math.random()*.15?b:a);if(need[k]<=0)k='bomb';let best=null;for(let tr=0;tr<60&&!best;tr++){const a=Math.random()*6.283,rr=rnd(2.5,4.5)+(tr>8?3:0)-(tr>40?3:0),x=P.x+Math.cos(a)*rr,y=P.y+Math.sin(a)*rr,k2=Math.floor(x)+Math.floor(y)*W;if(!isSolid(Math.floor(x),Math.floor(y))&&!(furn&&furn[k2])&&!(lvl&&lvl[k2])&&!byNest(x,y))best=[x,y]}
   if(!best)best=[P.x,P.y];/* nowhere clear: right where you stand */drops.push({x:best[0],y:best[1],kind:'mod',mod:k,grp:'b'+SP.ms,bonus:1,life:1e9,ph:Math.random()*6.283,rise:0});SP.flash=1.2;sfx('whoosh')}
 function spreeTick(dt){SP.t+=dt;SP.pop=Math.max(0,SP.pop-dt);SP.flash=Math.max(0,(SP.flash||0)-dt);if(SP.n&&SP.t>SPREE_GAP){SP.last=SP.n;SP.end=1.2;SP.n=0;SP.ms=0}SP.end=Math.max(0,SP.end-dt)}
-function stkOffer(){if(typeof CRM!=='undefined'&&CRM)return;/* the monastery's boosts are only in its room chests: no offers in fights or cleared halls */const pool=Object.keys(MODS).filter(k=>MOD(modKey(k))<MOD_MAX).sort(()=>Math.random()-.5).slice(0,3);if(!pool.length)return;for(const d of drops)if(d.kind==='mod'&&!d.bonus&&!d.cache)d.life=0;KS.offer++;const a0=P.aim||0;
+function stkOffer(){const pool=Object.keys(MODS).filter(k=>MOD(modKey(k))<MOD_MAX).sort(()=>Math.random()-.5).slice(0,3);if(!pool.length)return;for(const d of drops)if(d.kind==='mod'&&!d.bonus&&!d.cache)d.life=0;KS.offer++;const a0=P.aim||0;
   pool.forEach((k,i)=>{let best=null;for(let tr=0;tr<40&&!best;tr++){const a=a0+i*2.09+rnd(-.5,.5)+tr*.4,rr=rnd(5.5,7.5)-(tr>12&&tr<=24?2:0)+(tr>24?3:0),x=P.x+Math.cos(a)*rr,y=P.y+Math.sin(a)*rr,k2=Math.floor(x)+Math.floor(y)*W;if(!isSolid(Math.floor(x),Math.floor(y))&&!(furn&&furn[k2])&&!(lvl&&lvl[k2])&&!drops.some(o=>o.kind==='mod'&&Math.hypot(o.x-x,o.y-y)<1.1)&&!byNest(x,y))best=[x,y]}
     if(best)drops.push({x:best[0],y:best[1],kind:'mod',mod:k,grp:KS.offer,life:1e9,ph:Math.random()*6.283,rise:0})});sfx('whoosh')}
 const SPREE_SC=.72;
@@ -4776,7 +4776,7 @@ function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCi
     else if(d.kind==='bombs'){if(near&&charges<MAXB){charges=Math.min(MAXB,charges+d.v);updBtns();d.life=0;sfx('pickup');txt(P.x,P.y-.8,'+'+d.v+' BOMBS','#ff9a7a',16)}}
     
     else if(near&&P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+d.v);d.life=0;sfx('pickup');txt(P.x,P.y-.8,'+ARMOR','#cfd6de',16)}}drops=drops.filter(d=>d.life>0);
-  if(!CARTM&&!(gard&&gard.forest)/* no random chest drops in the forest (owner, Dec 9) */&&t>=nextCrate){nextCrate=t+35;for(let k=0;k<40;k++){const x=Math.floor(P.x+rnd(-12,12)),y=Math.floor(P.y+rnd(-12,12));if(x<1||y<1||x>=W-1||y>=H-1||isSolid(x,y)||fieldP[x+y*W]>40)continue;const dd=Math.hypot(x-P.x,y-P.y);if(dd<5)continue;crates.push({x:x+.5,y:y+.5,kind:'supply',age:0});txt(x+.5,y,'SUPPLY CRATE','#ffcf5a',15);break}}
+  /* no random supply crate drops on any map: crates only come from set places (the centipede's whip) */
   for(const c of crates){c.age+=dt;if(Math.abs(c.x-P.x)<1.05&&Math.abs(c.y-P.y)<.65){/* a chest, wider than deep */c.got=true;sfx('pickup');burst(c.x,c.y,16,'#e8c35a',5);
     if(c.kind==='supply'&&Math.random()<.2){drops.push({x:c.x+.8,y:c.y,kind:'shield',life:30})}
     if(c.kind==='whip')grantWhip();
