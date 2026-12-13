@@ -6891,9 +6891,9 @@ art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){}});
 const WDR={H:40,ANG:[0,.5,.95,1.31,1.5708],FADE:4/* then flat to the wall it dithers away in this many steps */,DEPTH:.5/* a leaf's swing back is drawn at half depth, so an open door takes less room */,STEP:.075,REACH:1.6,RATTLE:.3};
 const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture's walnut ramp and a dark green the algae's ramp; iron stays near black */
   castle:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c'},/* dark walnut, like the castle's tables and pews */
-  monastery:{b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
+  monastery:{sty:'monk',b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
   iron:{b:'#262a30',l:'#343a44',d:'#14161a',i:'#0e1014',il:'#4a5260',rv:'#5c6470',iron:1,alg:'#1a3020',alg2:'#203a26'},/* the abbey church's door: black oak under iron bands, it won't burn */
-  bog:{b:'#5a4c3e',l:'#6e5e4c',d:'#342a22',i:'#3a2a24',il:'#523a30',rv:'#5e463a'}};/* weathered pale, like the boardwalk's planks; rusted iron */
+  bog:{sty:'bog',b:'#5a4c3e',l:'#6e5e4c',d:'#342a22',i:'#3a2a24',il:'#523a30',rv:'#5e463a',rp:'#7a6a4a',rpd:'#4a3e2a'}};/* weathered pale, like the boardwalk's planks; rusted iron */
 let WDOORS=[],WD_AT=null;
 function wdPal(){return CRM?'monastery':CGM?'bog':'castle'}
 function wdIdx(){if(!WD_AT||WD_AT.length!==N||WD_AT.n>WDOORS.length/* the list was emptied (a new map, the studio) */){WD_AT=new Int16Array(N).fill(-1);WDOORS.forEach((d,q)=>{for(const k of d.ks)WD_AT[k]=q});WD_AT.n=WDOORS.length}return WD_AT}
@@ -6922,17 +6922,49 @@ function wdAng(d){if(d.st!=='open')return 0;const f=Math.min(WDR.ANG.length-1,1+
 function wdFade(d){if(d.st!=='open')return 0;const f=1+Math.floor((t-d.t0)/WDR.STEP)-(WDR.ANG.length-1);return f<=0?0:Math.min(WDR.FADE,Math.ceil(f/2))}
 const WD_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 /* a leaf's face, column by column from the hinge (u) and row by row from the top outline (v 0..H): colour, or '' for none. Cached per door */
+/* one leaf's art, column by column from its hinge edge (u 0) to its free edge: each place's own door, drawn chibi (few big shapes, a black outline,
+   two tones of wood and two of iron in hard steps). castle: a framed door, two sunk panels, strap hinges ending in round lobes, studs on the rails;
+   monastery: soaked planks under an iron cross, iron bands top and foot; bog: rough planks of odd widths and ragged tops on a Z-brace, lashed with rope;
+   iron (the abbey church): black oak under four studded iron bands and a boss low in the middle */
 function wdLeaf(d,Lw,q){const c=d.lc||(d.lc={}),key=Lw+'|'+q;if(c[key])return c[key];const P0=WD_PAL[d.pal]||WD_PAL.castle,H=d.h||WDR.H,Wpx=d.w*16,K='#08070a',cols=[];
   let h=(d.hs+q*977)>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)>>>8;
-  const crack=rn()%3?-1:2+rn()%(Lw-4),cv=4+rn()%(H-14),cl=6+rn()%8;
-  for(let u=0;u<Lw;u++){const col=[];for(let v=0;v<=H;v++){let s;
-      const gx=d.leaves===2?(q?Wpx-1-u:u):(d.hinge==='w'?u:Wpx-1-u),vt=d.arch?wdArchTop(d,gx):0;/* an arched door: the leaves' tops follow the arch */
-      if(v<vt){col.push('');continue}if(v===vt||v===0||v===H||u===Lw-1||u===0)s=K;/* the outline: top, foot, free edge and hinge edge */
-      else{const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;/* boards four wide, lit on the hinge side, split from the next */
-        if(v===1)s=P0.l;/* the top edge catches the light */
+  const sty=P0.iron?'iron':P0.sty||'castle',crack=rn()%3?-1:2+rn()%(Lw-4),cv=4+rn()%(H-14),cl=6+rn()%8;
+  /* bog planks: odd widths, each its own ragged top */
+  const pl=[];if(sty==='bog'){let u=1;while(u<Lw-1){const w=3+rn()%3;pl.push({a:u,b:Math.min(Lw-2,u+w-1),top:rn()%4});u+=w}}
+  const plOf=u=>pl.find(p=>u>=p.a&&u<=p.b);
+  const mr=H-12/* castle mid rail: the ring pulls sit on it */,cu=Math.floor(Lw/2)/* the cross's upright */,ca=Math.max(3,Math.round(Lw*.3));
+  for(let u=0;u<Lw;u++){const col=[];const P1=plOf(u);
+    for(let v=0;v<=H;v++){let s;
+      const gx=d.leaves===2?(q?Wpx-1-u:u):(d.hinge==='w'?u:Wpx-1-u);let vt=d.arch?wdArchTop(d,gx):0;
+      if(sty==='bog'){const tp=P1?P1.top:0;vt=Math.max(vt,tp);if(u===0||u===Lw-1)vt=Math.max(vt,u===0?(pl[0]||{}).top||0:(pl[pl.length-1]||{}).top||0)}
+      if(v<vt){col.push('');continue}
+      if(v===vt||v===0||v===H||u===Lw-1||u===0){col.push(K);continue}/* the outline: top, foot, free edge and hinge edge */
+      if(sty==='castle'){/* a frame (stiles 3 wide, rails top, middle, foot) round two sunk panels */
+        const st=u<=3||u>=Lw-5,rl=v<=3||(v>=mr-1&&v<=mr+2)||v>=H-4;
+        if(st||rl){s=v===1||(v===mr-1&&!st)?P0.l:u===4&&v>3&&v<H-4&&!(v>=mr-1&&v<=mr+2)?P0.d:P0.l;if(u===Lw-5&&!rl)s=P0.d}
+        else{const inTop=v<mr-1,ptop=inTop?4:mr+3,pbot=inTop?mr-2:H-5;s=v===ptop||u===5?P0.d:v===pbot||u===Lw-6?P0.l:P0.b;/* the sunk panel: shadow under the rail above, lit on its lower lip */
+          if(u===crack&&v>=cv&&v<cv+cl)s=P0.d}
+        for(const by of[2,mr,H-3]){const reach=Math.round(Lw*(by===mr?.45:.62));/* strap hinges from the hinge edge, a spear point at the end */
+          if(u<reach-2&&v>=by-1&&v<=by)s=v===by-1?P0.il:P0.i;else if(u>=reach-2&&u<=reach+1){/* a round lobe at the strap's end */const w=u-(reach-2);if(w>=1&&w<=2?v>=by-2&&v<=by+1:v>=by-1&&v<=by)s=v<=by-1&&w<3?P0.il:P0.i}
+          if(u<reach-2&&(u%5===3)&&v===by+1&&v<H)s=P0.rv}
+        if(!(u<=3||u>=Lw-5)&&(v===2||v===H-2)&&u%4===2)s=P0.rv/* studs along the top and foot rails */}
+      else if(sty==='monk'){const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;if(v===1)s=P0.l;
         if(u===crack&&v>=cv&&v<cv+cl)s=P0.d;
-        for(const by of P0.iron?[4,12,20,H-12]:[6,H-12])if(u<Lw-3||Lw<10){if(v===by)s=P0.il;else if(v===by+1)s=P0.i;else if(v===by+2&&u%5===2)s=P0.rv}/* iron straps from the hinge, a rivet each five */
-        if(P0.alg&&v>=H-2-((d.hs>>>(u%13))&1))s=v===H-1?P0.alg:P0.alg2/* algae where the water laps it */}
+        /* an iron cross: an upright four wide and an arm high up, lit on top and the hinge side, dark below and on the free side, riveted */
+        const up=u>=cu-2&&u<=cu+1&&v>=6&&v<=H-12,arm=u>=cu-ca&&u<=cu+ca-1&&v>=12&&v<=15;
+        if(up||arm){s=P0.il;const below=arm?v===15&&!(u>=cu-2&&u<=cu+1):v===H-12,side=up&&!arm?u===cu+1:u===cu+ca-1;if(below||side)s=P0.i;
+          if((up&&!arm&&(v===8||v===H-14)&&u===cu-1)||(arm&&v===13&&(u===cu-ca+1||u===cu+ca-2)))s=P0.rv/* rivets at its ends */}
+        else if((u===cu+2&&v>=7&&v<=H-11&&!(v>=12&&v<=15))||(v===16&&u>=cu-ca+1&&u<=cu+ca&&!(u>=cu-2&&u<=cu+1)))s=P0.d/* its shadow on the planks */
+        for(const by of[3,H-6])if(v===by)s=P0.il;else if(v===by+1)s=P0.i;else if(v===by+2&&u%5===2)s=P0.rv/* iron bands top and foot */}
+      else if(sty==='bog'){s=P1&&u===P1.b?P0.d:P1&&u===P1.a?P0.l:P0.b;if(P1&&v===vt+1)s=P0.l;if(u===crack&&v>=cv&&v<cv+cl)s=P0.d;
+        /* a Z-brace: two battens and a diagonal between, lashed to the planks with rope */
+        const b1=8,b2=H-10;if(v>=b1&&v<=b1+2||v>=b2&&v<=b2+2)s=v===b1||v===b2?P0.l:v===b1+2||v===b2+2?P0.d:P0.b;
+        else{const dv=b1+3+Math.round((u/(Lw-1))*(b2-b1-3));if(v>=dv-1&&v<=dv+1)s=v===dv-1?P0.l:v===dv+1?P0.d:P0.b}
+        if((u===2||u===Lw-3)&&(v>=b1-1&&v<=b1+3||v>=b2-1&&v<=b2+3))s=(v&1)?P0.rp:P0.rpd/* rope lashing */}
+      else{/* iron: black oak boards under bands, studs between, a boss in the middle */const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;if(v===1)s=P0.l;
+        for(const by of[4,12,20,H-12])if(v===by)s=P0.il;else if(v===by+1)s=u%4===2?P0.rv:P0.i;/* studs along each band */
+        const bx=Math.floor(Lw/2),bv=H-7;if(Math.abs(u-bx)<=2&&Math.abs(v-bv)<=2)s=Math.abs(u-bx)===2||Math.abs(v-bv)===2?K:(u<bx||v<bv)?P0.rv:P0.il}
+      if(P0.alg&&v>=H-2-((d.hs>>>(u%13))&1))s=v===H-1?P0.alg:P0.alg2/* algae where the water laps it */
       col.push(s)}cols.push(col)}
   return c[key]=cols}
 /* a great arched door (the abbey church's): how far down from the door's top the arch is at column gx (art px across the doorway) */
