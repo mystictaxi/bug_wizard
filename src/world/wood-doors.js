@@ -50,43 +50,54 @@ function wdLeaf(d,Lw,q){const c=d.lc||(d.lc={}),key=Lw+'|'+q;if(c[key])return c[
   /* bog planks: odd widths, each its own ragged top */
   const pl=[];if(sty==='bog'){let u=1;while(u<Lw-1){const w=3+rn()%3;pl.push({a:u,b:Math.min(Lw-2,u+w-1),top:rn()%4});u+=w}}
   const plOf=u=>pl.find(p=>u>=p.a&&u<=p.b);
-  const mr=H-12/* castle mid rail: the ring pulls sit on it */,cu=Math.floor(Lw/2)/* the cross's upright */,ca=Math.max(3,Math.round(Lw*.3));
+  const o=d.rise!=null&&!d.arch?H-WDR.H:0/* a door fitted to a taller doorway: its ornament keeps to the lower 40 px, the head above follows the top */,mr=H-12/* castle mid rail: the ring pulls sit on it */,cu=Math.floor(Lw/2)/* the cross's upright */,ca=Math.max(3,Math.round(Lw*.3));
   for(let u=0;u<Lw;u++){const col=[];const P1=plOf(u);
     for(let v=0;v<=H;v++){let s;
-      const gx=d.leaves===2?(q?Wpx-1-u:u):(d.hinge==='w'?u:Wpx-1-u);let vt=d.arch?wdArchTop(d,gx):0;
-      if(sty==='bog'){const tp=P1?P1.top:0;vt=Math.max(vt,tp);if(u===0||u===Lw-1)vt=Math.max(vt,u===0?(pl[0]||{}).top||0:(pl[pl.length-1]||{}).top||0)}
+      const gx=d.leaves===2?(q?Wpx-1-u:u):(d.hinge==='w'?u:Wpx-1-u);let vt=d.arch||d.rise?wdArchTop(d,gx):0;
+      if(sty==='bog'){const tp=P1?P1.top:0;vt+=tp;if(u===0||u===Lw-1)vt=Math.max(vt,u===0?(pl[0]||{}).top||0:(pl[pl.length-1]||{}).top||0)}
       if(v<vt){col.push('');continue}
       if(v===vt||v===0||v===H||u===Lw-1||u===0){col.push(K);continue}/* the outline: top, foot, free edge and hinge edge */
       if(sty==='castle'){/* a frame (stiles 3 wide, rails top, middle, foot) round two sunk panels */
-        const st=u<=3||u>=Lw-5,rl=v<=3||(v>=mr-1&&v<=mr+2)||v>=H-4;
-        if(st||rl){s=v===1||(v===mr-1&&!st)?P0.l:u===4&&v>3&&v<H-4&&!(v>=mr-1&&v<=mr+2)?P0.d:P0.l;if(u===Lw-5&&!rl)s=P0.d}
-        else{const inTop=v<mr-1,ptop=inTop?4:mr+3,pbot=inTop?mr-2:H-5;s=v===ptop||u===5?P0.d:v===pbot||u===Lw-6?P0.l:P0.b;/* the sunk panel: shadow under the rail above, lit on its lower lip */
+        const st=u<=3||u>=Lw-5,rl=v<=vt+3||(v>=mr-1&&v<=mr+2)||v>=H-4;
+        if(st||rl){s=v===vt+1||(v===mr-1&&!st)?P0.l:u===4&&v>vt+3&&v<H-4&&!(v>=mr-1&&v<=mr+2)?P0.d:P0.l;if(u===Lw-5&&!rl)s=P0.d}
+        else{const inTop=v<mr-1,ptop=inTop?vt+4:mr+3,pbot=inTop?mr-2:H-5;s=v===ptop||u===5?P0.d:v===pbot||u===Lw-6?P0.l:P0.b;/* the sunk panel: shadow under the rail above, lit on its lower lip */
           if(u===crack&&v>=cv&&v<cv+cl)s=P0.d}
-        for(const by of[2,mr,H-3]){const reach=Math.round(Lw*(by===mr?.45:.62));/* strap hinges from the hinge edge, a spear point at the end */
+        for(const by of[d.rise?d.rise+5:2,mr,H-3]){const reach=Math.round(Lw*(by===mr?.45:.62));/* strap hinges from the hinge edge, a spear point at the end */
           if(u<reach-2&&v>=by-1&&v<=by)s=v===by-1?P0.il:P0.i;else if(u>=reach-2&&u<=reach+1){/* a round lobe at the strap's end */const w=u-(reach-2);if(w>=1&&w<=2?v>=by-2&&v<=by+1:v>=by-1&&v<=by)s=v<=by-1&&w<3?P0.il:P0.i}
           if(u<reach-2&&(u%5===3)&&v===by+1&&v<H)s=P0.rv}
-        if(!(u<=3||u>=Lw-5)&&(v===2||v===H-2)&&u%4===2)s=P0.rv/* studs along the top and foot rails */}
-      else if(sty==='monk'){const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;if(v===1)s=P0.l;
+        if(!(u<=3||u>=Lw-5)&&(v===vt+2||v===H-2)&&u%4===2)s=P0.rv/* studs along the top and foot rails */}
+      else if(sty==='monk'){const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;if(v===vt+1)s=P0.l;
         if(u===crack&&v>=cv&&v<cv+cl)s=P0.d;
         /* an iron cross: an upright four wide and an arm high up, lit on top and the hinge side, dark below and on the free side, riveted */
-        const up=u>=cu-2&&u<=cu+1&&v>=6&&v<=H-12,arm=u>=cu-ca&&u<=cu+ca-1&&v>=12&&v<=15;
-        if(up||arm){s=P0.il;const below=arm?v===15&&!(u>=cu-2&&u<=cu+1):v===H-12,side=up&&!arm?u===cu+1:u===cu+ca-1;if(below||side)s=P0.i;
-          if((up&&!arm&&(v===8||v===H-14)&&u===cu-1)||(arm&&v===13&&(u===cu-ca+1||u===cu+ca-2)))s=P0.rv/* rivets at its ends */}
-        else if((u===cu+2&&v>=7&&v<=H-11&&!(v>=12&&v<=15))||(v===16&&u>=cu-ca+1&&u<=cu+ca&&!(u>=cu-2&&u<=cu+1)))s=P0.d/* its shadow on the planks */
-        for(const by of[3,H-6])if(v===by)s=P0.il;else if(v===by+1)s=P0.i;else if(v===by+2&&u%5===2)s=P0.rv/* iron bands top and foot */}
+        const up=u>=cu-2&&u<=cu+1&&v>=o+6&&v<=H-12,arm=u>=cu-ca&&u<=cu+ca-1&&v>=o+12&&v<=o+15;
+        if(up||arm){s=P0.il;const below=arm?v===o+15&&!(u>=cu-2&&u<=cu+1):v===H-12,side=up&&!arm?u===cu+1:u===cu+ca-1;if(below||side)s=P0.i;
+          if((up&&!arm&&(v===o+8||v===H-14)&&u===cu-1)||(arm&&v===o+13&&(u===cu-ca+1||u===cu+ca-2)))s=P0.rv/* rivets at its ends */}
+        else if((u===cu+2&&v>=o+7&&v<=H-11&&!(v>=o+12&&v<=o+15))||(v===o+16&&u>=cu-ca+1&&u<=cu+ca&&!(u>=cu-2&&u<=cu+1)))s=P0.d/* its shadow on the planks */
+        for(const by of[vt+3,H-6])if(v===by)s=P0.il;else if(v===by+1)s=P0.i;else if(v===by+2&&u%5===2)s=P0.rv/* iron bands top and foot */}
       else if(sty==='bog'){s=P1&&u===P1.b?P0.d:P1&&u===P1.a?P0.l:P0.b;if(P1&&v===vt+1)s=P0.l;if(u===crack&&v>=cv&&v<cv+cl)s=P0.d;
         /* a Z-brace: two battens and a diagonal between, lashed to the planks with rope */
-        const b1=8,b2=H-10;if(v>=b1&&v<=b1+2||v>=b2&&v<=b2+2)s=v===b1||v===b2?P0.l:v===b1+2||v===b2+2?P0.d:P0.b;
+        const b1=o+8,b2=H-10;if(v>=b1&&v<=b1+2||v>=b2&&v<=b2+2)s=v===b1||v===b2?P0.l:v===b1+2||v===b2+2?P0.d:P0.b;
         else{const dv=b1+3+Math.round((u/(Lw-1))*(b2-b1-3));if(v>=dv-1&&v<=dv+1)s=v===dv-1?P0.l:v===dv+1?P0.d:P0.b}
         if((u===2||u===Lw-3)&&(v>=b1-1&&v<=b1+3||v>=b2-1&&v<=b2+3))s=(v&1)?P0.rp:P0.rpd/* rope lashing */}
-      else{/* iron: black oak boards under bands, studs between, a boss in the middle */const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;if(v===1)s=P0.l;
-        for(const by of[4,12,20,H-12])if(v===by)s=P0.il;else if(v===by+1)s=u%4===2?P0.rv:P0.i;/* studs along each band */
+      else{/* iron: black oak boards under bands, studs between, a boss in the middle */const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;if(v===vt+1)s=P0.l;
+        for(const by of[o+4,o+12,o+20,H-12])if(v===by)s=P0.il;else if(v===by+1)s=u%4===2?P0.rv:P0.i;/* studs along each band */
         const bx=Math.floor(Lw/2),bv=H-7;if(Math.abs(u-bx)<=2&&Math.abs(v-bv)<=2)s=Math.abs(u-bx)===2||Math.abs(v-bv)===2?K:(u<bx||v<bv)?P0.rv:P0.il}
       if(P0.alg&&v>=H-2-((d.hs>>>(u%13))&1))s=v===H-1?P0.alg:P0.alg2/* algae where the water laps it */
       col.push(s)}cols.push(col)}
   return c[key]=cols}
+/* a door takes the shape of the doorway it hangs in (Gage, Dec 13): as tall as the opening, its top arched under an arch or flat under a lintel.
+   The opening is the wall's own (draw.js: openH tiles high, an arch rising TS*1.35 at the middle); a door hung where no doorway is drawn keeps WDR.H, flat. */
+function wdFit(d){if(d.fitted||d.arch)return;d.fitted=1;if(typeof doors==='undefined'||!doors||!wallH)return;
+  const dw=doors.find(o=>o.horiz&&o.y===d.y&&o.x<=d.x&&o.x+(o.w||4)>=d.x+d.w);if(!dw)return;const h=wallH[(dw.x-1)+dw.y*W]||3;if(h<2)return/* a low doorway (drawLowDoor) */;
+  d.h=Math.round(clamp(h*.78,3.2,5.2)*16);d.rise=dw.flat?0:Math.round(1.35*16);d.lc=null;d.dw=dw;dw.wdoor=d}
+/* the doorway's dark opening (the same shape and shade draw.js gives an empty doorway), drawn behind the leaves so they fill the opening */
+function wdDark(d){const dw=d.dw;if(!dw)return;const DW=dw.w||4,h=wallH[(dw.x-1)+dw.y*W]||3,x0=X(dw.x),x1=X(dw.x+DW),yb=Y(dw.y)+TS,top=yb-TS-h*TS,fy=top+TS,openH=clamp(h*.78,3.2,5.2),
+    lh=Math.max(TS*.9,yb-fy-TS*openH),hw=(x1-x0)/2,cxs=(x0+x1)/2,ah=dw.flat?0:TS*1.35;
+  ctx.save();ctx.beginPath();ctx.moveTo(x0,fy+lh+ah+1);for(let q=0;q<=16;q++){const f=-1+q/8;ctx.lineTo(cxs+f*hw,fy+lh+ah*(1-Math.sqrt(Math.max(0,1-f*f))))}ctx.lineTo(x1,fy+lh+ah+1);ctx.closePath();
+  {const ga=ctx.createLinearGradient(0,fy+lh,0,fy+lh+ah+1);ga.addColorStop(0,'rgba(2,3,12,.92)');ga.addColorStop(1,'rgba(2,3,12,.7)');ctx.fillStyle=ga;ctx.fill()}
+  {const g2=ctx.createLinearGradient(0,fy+lh+ah,0,fy+lh+ah+TS*1.6);g2.addColorStop(0,'rgba(2,3,12,.7)');g2.addColorStop(1,'rgba(2,3,12,0)');ctx.fillStyle=g2;ctx.fillRect(x0,fy+lh+ah,x1-x0,TS*1.6)}ctx.restore()}
 /* a great arched door (the abbey church's): how far down from the door's top the arch is at column gx (art px across the doorway) */
-function wdArchTop(d,gx){const W2=d.w*8,rise=Math.round((d.h||WDR.H)*.42),q=(gx+.5-W2)/W2;return Math.round(rise*(1-Math.sqrt(Math.max(0,1-q*q))))}
+function wdArchTop(d,gx){const W2=d.w*8,rise=d.rise||Math.round((d.h||WDR.H)*.42),q=(gx+.5-W2)/W2;return Math.round(rise*(1-Math.sqrt(Math.max(0,1-q*q))))}
 /* its stone: the spandrels above the arch filled with the wall's blocks, a ring of voussoirs round it, jambs down both sides */
 function wdArchDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,K='#08070a',S=['#3a4466','#2c3450','#1a1e30'];
   for(let gx=-4;gx<Wpx+4;gx++){const g=Math.max(0,Math.min(Wpx-1,gx)),vt=gx<0||gx>=Wpx?H:wdArchTop(d,g);
@@ -95,7 +106,7 @@ function wdArchDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,K='#08070a',S=['#3a4466',
     for(let v=Math.max(0,vt-4);v<vt;v++){const vs=((gx*7)>>4)%2;R(gx,-H-1+v,1,1,v===vt-4?K:vs?S[0]:S[1])}/* the voussoirs */}
   R(-4,-H-2,Wpx+8,1,K)}
 /* draw a whole door at its foot line: shut, swinging, or open against its jambs */
-function wdDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=d.h||WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
+function wdDraw(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=d.h||WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
     rat=d.st==='shut'&&t-d.rt<WDR.RATTLE?((Math.floor((t-d.rt)*30)&1)?u:-u):0;
   const R=(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=MU(c);ctx.fillRect(Math.round(fx+px*u+rat),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))};
   const leaf=(q,hx,dir)=>{/* q: which leaf; hx: its hinge, in art px from the door's west edge; dir: 1 opens to the east of the hinge, -1 west */
@@ -115,7 +126,7 @@ function wdDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,
     else for(const rx of d.leaves===2?[mx-4,mx+2]:[mx-1])/* the ring pulls */{R(rx,hy-1,3,3,K);R(rx,hy-1,3,1,P0.il);R(rx+1,hy,1,1,K);R(rx,hy+1,1,1,P0.il);R(rx+2,hy+1,1,1,P0.il)}}}
 /* every door in view goes in the depth pass at its own row (a leaf swung south stands in front of the row it hangs on) */
 function wdQueue(vis){if(!furn)return;{/* doors set down without wdPlace (the studio) */const I=wdIdx();for(let k=0;k<N;k++)if(furn[k]===FT.DOOR&&I[k]<0)wdAdopt(k)}
-  for(const d of WDOORS){const cx=d.x+d.w/2;if(!vis(cx,d.y+.5,4)||wdFade(d)>=WDR.FADE)continue;if(d.st==='shut'&&!d.ks.some(k=>furn[k]===FT.DOOR))continue;
+  for(const d of WDOORS){const cx=d.x+d.w/2;if(!vis(cx,d.y+.5,4)||wdFade(d)>=WDR.FADE)continue;if(d.st==='shut'&&!d.ks.some(k=>furn[k]===FT.DOOR))continue;wdFit(d);d.qt=t;
     const a=wdAng(d),row=d.sw>0?d.y+(a>0?(d.leaves===2?d.w/2:d.w):0)+.45:d.y-.5/* swinging north it goes in behind the wall it hangs in: its row's walls and lintel cover the leaves */;
-    draw.dq.push([row,()=>{const run=()=>wdDraw(d);run();if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}
+    draw.dq.push([row,()=>{const run=()=>wdDraw(d);wdDark(d);run();if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}
       rimLight(cx,d.y+.9,.5,X(d.x)-TS*.5,Y(d.y)-TS*(2+d.w),(d.w+1)*TS,(d.w*2+3.6)*TS,run,{seen:sightClr(P.x,P.y,cx,d.y+1.15)||sightClr(P.x,P.y,cx,d.y-.15),cold:.35})},cx,d.y+.5])}}
