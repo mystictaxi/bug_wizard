@@ -223,7 +223,7 @@ function skullTongueHurt(e,d){e.tgD=(e.tgD||0)+d*SK_TOUGH*SK_TONGUEX;if(e.tgD<SK
 function skullBlindTo(e,x,y){if(!e.blind)return false;const fx=Math.sin(e.yaw),fy=Math.cos(e.yaw),s=(x-e.x)*-fy+(y-e.y)*fx/* + toward eye 0's side */;return s>.4?!!(e.blind&1):s<-.4?!!(e.blind&2):e.blind===3}
 /* the tell before any tongue attack: it rears up out of the water, shuddering, slime churning round it */
 function skullTellFx(e,dt){e.rear=Math.min(1,(e.rear||0)+dt*3);e.lean=Math.sin(e.k*55)*.03;if(CRY&&CRY.dr&&Math.random()<dt*14){const a=Math.random()*6.283;CRY.dr.push({x:e.x+Math.cos(a)*2.4,y:e.y+Math.sin(a)*.9+.3,b:t})}if(Math.random()<dt*10)burst(e.x+rnd(-2,2),e.y+rnd(0,.5),3,'#5a8a8a',3)}
-const SK_STELL=.7/* the slap's wind-up */,SK_TELL=1.15/* how long it winds up before the tongue lashes out */,SK_PUKE_AT=[.75,.5,.25]/* the last at a quarter, and it no longer dives after it (Gage, Dec 12: no more diving in its last phase) */;
+const SK_STELL=.7/* the slap's wind-up */,SK_TELL=1.15/* how long it winds up before the tongue lashes out */,SK_PUKE_AT=[.75,.5,.25]/* the last at a quarter, and it no longer dives after it */;
 /* in its last quarter the dead come up out of the water round you, one after another, while it's above water */
 function skullGhouls(e,dt){if(e.hp>e.max*.25||skullGone(e)||e.st==='lurk'||state!=='play'||!CRY)return;e.gT=(e.gT??1.5)-dt;if(e.gT>0)return;e.gT=rnd(3.5,5.5);
   if(ghouls.filter(g=>g.st!=='die'&&g.st!=='sunk'&&!g.eaten&&Math.hypot(g.x-P.x,g.y-P.y)<14).length>=6)return;

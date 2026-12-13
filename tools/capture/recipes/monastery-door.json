@@ -1,0 +1,38 @@
+{
+  "title": "Wooden door on a side room, beside the player",
+  "note": "North-south doorways into the monastery's side rooms are shut by a plank door: burn it down to get in.",
+  "map": "crypt",
+  "look": "nes",
+  "view": [
+    9,
+    7
+  ],
+  "zoom": 2,
+  "setup": "window.RD=L1.rdoors[0];ghouls.length=0;skulls.length=0;window.NOBAR=1",
+  "each": "ghouls.length=0;for(const k of RD.ks){solid[k]=2;furn[k]=FT.DOOR;fburn[k]=0}burning.length=0;const o=RD.out;P.x=o[0]+1.6;P.y=RD.y+(o[1]>RD.y?2.6:-1.4);P.vx=P.vy=0;P.d8=o[1]>RD.y?6:2;camX=RD.x;camY=RD.y+(o[1]>RD.y?1.6:-1)",
+  "rows": [
+    {
+      "label": "Torchlight",
+      "js": "UNLIT=0"
+    },
+    {
+      "label": "Unlit",
+      "js": "UNLIT=1"
+    }
+  ],
+  "cols": [
+    {
+      "label": "Shut",
+      "js": ""
+    },
+    {
+      "label": "Burning",
+      "js": "for(const k of RD.ks)if(furn[k])startBurn(k)"
+    },
+    {
+      "label": "Burnt open",
+      "js": "for(const k of RD.ks)if(furn[k]){startBurn(k);fburn[k]=.02}"
+    }
+  ],
+  "settle": 40
+}

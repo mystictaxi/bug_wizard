@@ -1,20 +1,38 @@
 {
   "title": "Monk statue beside the player",
-  "note": "The monastery's statue halls: hooded stone monks on plinths, in place of the sarcophagi.",
+  "note": "The monastery's statue halls: monks at prayer on plinths, in place of the sarcophagi.",
   "map": "crypt",
   "look": "nes",
-  "view": [7, 6],
+  "view": [
+    7,
+    6
+  ],
   "zoom": 3,
   "setup": "window.SQ=(()=>{for(let k=0;k<N;k++)if(furn[k]===FT.STATUE&&furn[k-1]!==FT.STATUE&&furn[k-W]!==FT.STATUE)return k})();ghouls.length=0;skulls.length=0",
   "each": "ghouls.length=0;P.x=SQ%W+3.3;P.y=Math.floor(SQ/W)+2.1;P.vx=P.vy=0;camX=P.x-.8;camY=P.y-1",
   "rows": [
-    {"label": "Torchlight", "js": "UNLIT=0"},
-    {"label": "Unlit (full light)", "js": "UNLIT=1"}
+    {
+      "label": "Torchlight",
+      "js": "UNLIT=0"
+    },
+    {
+      "label": "Unlit (full light)",
+      "js": "UNLIT=1"
+    }
   ],
   "cols": [
-    {"label": "Player front", "js": "P.d8=2"},
-    {"label": "Player side", "js": "P.d8=4"},
-    {"label": "Player back", "js": "P.d8=6"}
+    {
+      "label": "Player front",
+      "js": "P.d8=2"
+    },
+    {
+      "label": "Player side",
+      "js": "P.d8=4"
+    },
+    {
+      "label": "Player back",
+      "js": "P.d8=6"
+    }
   ],
   "settle": 12
 }
