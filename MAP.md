@@ -135,12 +135,12 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/setup.js` | 52 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, TXT_BIG, sayWhy, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 142 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
+| `audio/sfx.js` | 145 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 78 | FLOORK, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
 | `bosses/centipede-fight.js` | 309 | BF, BC, bfDoors, bfGate, bfSealIn, bfInit, bfCine, nestCine, nestSpot, nestCineTick, scurSpawn, scurTick, bfTailOff, bfOverPlayer, bfLight, bfLip, bfOff, drawBossBody, bfSees, crashTable, bfFling, bfWreck, bfMilli, bfPop, bfDrop, l1Explore, bfOpenFront, bfBreakOut, bossBrain, bfAgony, bfDown, bfToss, bfLanding, bfMouthPt, bfGrabTick, bfFlyTick, bfHoleOpen, bfHoleIn, bfHolePush, pxOval, bfDish, drawBossFloor, bfBar, CH_BURN, chandTick, drawChandFloor, chandHz, chandPulleys, drawChandAir, drawBossAir |
-| `props/chairs-balcony.js` | 64 | chairMv, chairOpen, bumpChair, balcR, drawBalcFloor, drawBalcView, withFrontFurn, chairTick |
+| `props/chairs-balcony.js` | 65 | chairMv, chairOpen, bumpChair, balcR, drawBalcFloor, drawBalcView, withFrontFurn, chairTick |
 | `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 18 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1UP, L1, apIn, cellRect |
@@ -209,12 +209,13 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/pickups.js` | 6 | — |
-| `props/tables.js` | 47 | WD, tblTheme, tblFlies, TI, TBLIT, TBLCP |
+| `props/tables.js` | 55 | WD, tblTheme, tblFlies, TI, TBLIT, TBLCP, feastIt, tblSlot |
+| `props/furniture-shove.js` | 69 | SHOVE_FT, SHOVE, FSH, fshInit, fseedOf, ftopOf, shovable, shovePiece, shoveOcc, shoveDest, movePiece, tblShake, furnPush, shoveProbe, furnAt, fieldPS, buildFieldS, steerS, tblFallTick, tblBreak, tblCols, drawTblBits, drawTblFall |
 | `render/tint-cache.js` | 6 | HURT_RED, MUC |
 | `props/furniture-draw.js` | 41 | FRIM, furnG, furnRec, drawFurnBase, WET_CUT, wetDraw, drawFurn, drawFurnBase0, drawBurn |
 | `props/furniture/small_table.js` | 6 | — |
 | `props/furniture/writing_desk.js` | 14 | — |
-| `props/furniture/table.js` | 33 | — |
+| `props/furniture/table.js` | 31 | — |
 | `props/furniture/table_tipped.js` | 6 | — |
 | `props/furniture/chair.js` | 16 | — |
 | `props/furniture/barrel.js` | 7 | — |

@@ -8,8 +8,8 @@ function chairOpen(k,from){const x=k%W,y=(k/W)|0;if(x<1||y<1||x>=W-1||y>=H-1||so
   for(const d of doors)for(let q=0;q<d.w;q++){const dx=d.horiz?d.x+q:d.x,dy=d.horiz?d.y:d.y+q;if(Math.abs(dx-x)<=1&&Math.abs(dy-y)<=1)return false}
   for(const n of nests)if(Math.hypot(n.fx-x-.5,n.fy-y-.5)<1.6)return false;if(typeof bfHoleIn==='function'&&bfHoleIn(x+.5,y+.5,.6))return false;return true}
 /* running into a chair: a standing chair tips over into the space ahead (stays put if that space is blocked); a chair already on its side just gets nudged along */
-function bumpChair(k,dx,dy,hard){const j=k+dx+dy*W,up=!(fdir[k]&4),dirOf=dx>0?1:dx<0?3:Math.random()<.5?1:3;if(!chairOpen(j,k))return;
-  solid[j]=solid[k];furn[j]=FT.CHAIR;fdir[j]=fdir[k];fheat[j]=fheat[k];solid[k]=0;furn[k]=0;fdir[k]=0;fheat[k]=0;chairMv.delete(k);chairMv.set(j,{dx,dy,t:.14});
+function bumpChair(k,dx,dy,hard,o){const j=k+dx+dy*W,up=!(fdir[k]&4),dirOf=dx>0?1:dx<0?3:Math.random()<.5?1:3;if(!chairOpen(j,k)||shoveOcc(j,o||P))return;
+  fshInit();FSH.seed[j]=FSH.seed[k]||k+1;FSH.seed[k]=0;for(const q of drops)if(q.hid&&q.hid.includes(k)){q.hid=q.hid.map(v=>v===k?j:v);q.x+=dx;q.y+=dy}solid[j]=solid[k];furn[j]=FT.CHAIR;fdir[j]=fdir[k];fheat[j]=fheat[k];solid[k]=0;furn[k]=0;fdir[k]=0;fheat[k]=0;chairMv.delete(k);chairMv.set(j,{dx,dy,t:.14,d:.14});
   if(up){fdir[j]=4|dirOf;sfx('thud');shake=Math.max(shake,.08);burst(j%W+.5,((j/W)|0)+.7,5,'#5a4a5a',2)}fieldDirty=true}
 /* furniture a row or two south of the player stands in front of him (a chair's back, a table edge): draw him into a scratch canvas, cut out those pieces' shapes, then lay him down, so the lit furniture already on screen shows over his legs */
 /* THE BALCONY (level 1) is outside: open to the night over the courtyard. Its floor is weathered (moss along the parapet, dead leaves, a rain puddle), leaves blow across it,
@@ -60,5 +60,6 @@ function withFrontFurn(fn){const pj=Math.floor(P.y),pi=Math.floor(P.x),ks=[];if(
   a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='destination-out';a.drawImage(B,0,0);a.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(A,0,0);ctx.restore()}
 function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delete(k)}
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.snare||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
-  const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
+  {const fk=furnAt(P.x+dx*.42,P.y+dy*.42,P.x,P.y);if(fk>=0){P.chairT=0;furnPush(fk,dx,dy,P,2,dt);return}}const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;
+  if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
