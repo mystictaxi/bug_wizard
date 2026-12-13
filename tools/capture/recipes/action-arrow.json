@@ -1,0 +1,19 @@
+{
+  "title": "Action prompt over a loose plank",
+  "note": "Within reach of a plank a small arrow stands over it; press Action (E) to lift it. Out of reach, or with one in his arms, no arrow; Action then lays it.",
+  "map": "crags",
+  "look": "nes",
+  "view": [10, 8],
+  "zoom": 1,
+  "clean": false,
+  "setup": "BOOTS=1;crgToxic=()=>{};dflies.length=0;salas.length=0",
+  "rows": [
+    {"label": "Plank by the start", "js": "dflies.length=0;salas.length=0;window.CAP_L=gard.lp[0]"}
+  ],
+  "cols": [
+    {"label": "In reach: arrow", "js": "const L=CAP_L;P.x=L.x;P.y=L.y+.75;P.plank=0;P.hp=P.max"},
+    {"label": "Carrying one: no arrow", "js": "const L=CAP_L;P.x=L.x;P.y=L.y+.75;P.plank=1;P.hp=P.max"},
+    {"label": "Torch only, in reach", "js": "const L=CAP_L;P.x=L.x+.8;P.y=L.y-.7;P.plank=0;P.hp=P.max;UNLIT=0"}
+  ],
+  "settle": 30
+}

@@ -56,7 +56,7 @@ function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(RP[a]||RP[b])return F[b]
 function ldgPlayer(a,b,dt){if(!LDG)return;
   if(P.drop){const D=P.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);P.x=D.x0+D.dx*s;P.y=D.y0+(D.y1-D.y0)*s*s;P.vx=P.vy=0;
     if(s>=1){P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]?'#424c98':'#55536a',s:rnd(.06,.12)});/* a puff of dust, or a splash landing in water */
-      shake=Math.max(shake,.1+.08*D.h);if(D.h>=LDG_HURT){P.armor=0;P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
+      shake=Math.max(shake,.1+.08*D.h);if(D.bog){sfx('stepmud');burst(P.x,P.y+.2,10,'#6a7a2a',3)}if(D.h>=LDG_HURT){P.armor=0;P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
   if(P.fly||P.grabbed)return;
   /* the lip holds you: walk at it and you stop with your feet on its edge (a probe LDG_LEAN ahead of you, half a tile toward a face below, the
      body's half-width sideways); keep pushing (LDG_PUSH s) to go over, so nobody falls off by accident (owner, Dec 9). A knock (stagger) still

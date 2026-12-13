@@ -695,6 +695,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
     let x=fx,y=Y(f.y)-TS*1.05,up=true;if(hit(x,y)){const yb=Y(f.y)+TS*.55+28;if(!hit(x,yb)){y=yb;up=false}else{x=fx<px?pl-w/2-4:pr+w/2+4}}
     const tx=Math.max(x-w/2+8,Math.min(x+w/2-8,fx));
     ctx.fillStyle='rgba(245,238,225,.95)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-22,w,22,8):ctx.rect(x-w/2,y-22,w,22);ctx.fill();ctx.beginPath();if(up){ctx.moveTo(tx-5,y);ctx.lineTo(tx+5,y);ctx.lineTo(tx,y+6)}else{ctx.moveTo(tx-5,y-22);ctx.lineTo(tx+5,y-22);ctx.lineTo(tx,y-28)}ctx.closePath();ctx.fill();ctx.fillStyle='#1a1410';ctx.textAlign='center';ctx.fillText(f.say,x,y-7);ctx.restore()}
+  actTick();
   ctx.textAlign='center';for(const x of texts){ctx.globalAlpha=Math.min(1,x.life*2);ctx.font=`900 ${x.size}px Cinzel,serif`;ctx.lineWidth=4;ctx.strokeStyle='#14110f';ctx.strokeText(x.s,X(x.x),Y(x.y));ctx.fillStyle=x.c;ctx.fillText(x.s,X(x.x),Y(x.y))}ctx.globalAlpha=1;
   ctx.restore();
   // off-screen markers for active nests
