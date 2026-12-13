@@ -22,7 +22,7 @@ function ghoulHeave(q){const n=4,i=Math.min(n-1,Math.floor(q*n)),f=q*n-i;return 
 function ghoulPose(g,vi){const side=vi===2,T=t+(g.ph??(g.ph=Math.random()*6.283)),st=g.st,Q={tx:0,ty:0,lx:side?1:0,hx:0,hy:0,jo:0,arms:'hang',ax:0,ay:0,aL:[0,0],aR:[0,0],leg:[0,0,0,0]},
     tw=Math.sin(T*.63)>.95?(Math.floor(T*30)&1?1:-1):0,shk=()=>Math.floor(t*24+g.ph*9)&1?1:-1,R=Math.round,sn=Math.sin;
   Q.hx=side?(tw>0?1:0):R(sn(T*1.1)*1.2)+tw;Q.hy=sn(T*2.2)>.75?1:0;Q.jo=sn(T*1.3)>.1?1:0;Q.aL[1]=sn(T*1.1+1)>.7?-1:0;Q.aR[1]=sn(T*1.1+2.6)>.7?-1:0;
-  if((st==='walk'||st==='toll'||st==='back')&&t-(g.mvT||-9)<.25){const c=(g.fr||0)*Math.PI/2,s=sn(c);/* a limping shuffle: lists onto the good leg, drags the other, the head lagging, the arms swinging dead */
+  if((st==='walk'||st==='toll'||st==='back'||st==='lure')&&t-(g.mvT||-9)<.25){const c=(g.fr||0)*Math.PI/2,s=sn(c);/* a limping shuffle: lists onto the good leg, drags the other, the head lagging, the arms swinging dead */
     if(side){Q.hx=s>.3?1:0;Q.hy=R(sn(2*c)*.8);Q.leg=[sn(c)>.5?-1:0,0,R(s*1.6),-R(s*1.6)];Q.aL=[R(-s*1.6),0];Q.tx=R(sn(2*c)*.6)}
     else{Q.tx=R(s);Q.ty=Math.abs(s)<.35?1:0;Q.hx=R(sn(c-1.3)*1.6)+tw;Q.leg=[s>.7?-2:s>.25?-1:0,s<-.6?-1:0,0,0];Q.aL=[0,s>.4?-1:0];Q.aR=[0,s<-.4?-1:0]}}
   else if(st==='stir'&&g.k>=0){/* the church's dead turning on you: the first rears and screams, the rest drop their jaws */const k=g.k;if(g.yell&&k>=.2&&k<1.6){Q.arms='up';Q.jo=2;Q.ty=-2;Q.hy=-1;Q.tx=shk()*(t*40&1);if(side){Q.lx=-2;Q.hx=-1;Q.ay=-5;Q.ax=-3}else{Q.ay=-1}}else if(k<.4){Q.jo=2;Q.hy=-1;Q.ty=k<.12?-1:0}else Q.jo=Math.max(Q.jo,1)}
@@ -103,6 +103,11 @@ function ghoulPlace(){ghouls=[];P.gheld=null;P.gx=[];if(!CRY)return;const cand=[
     if(mem.length<3)continue;const A={x:cx,y:cy,sprung:0};amb.push(A);for(const m of mem)ghouls.push({x:m.x,y:m.y,amb:A,st:'sunk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}cryptHorde()}
 function ghoulRing(g){if(CRY)(CRY.wr||(CRY.wr=[])).push({x:g.x,y:g.y+.2,b:t})}
 /* more than one can have you (Gage, Dec 13: don't get pinned in a crowd): the first is P.gheld, the rest hang on in P.gx, each biting */
+/* the dead are drawn to light: a lit wall torch or hearth in sight, nearer to it than you are, and you not right on it, turns it from you;
+   it wades over and stands under the flame, staring up, till you come close, hurt it, or the light goes (owner: light a sconce to draw them off) */
+const GH_LURE={R:9/* how far it sees a light */,NEAR:2.6/* you this close and in sight: it comes for you anyway */,CHK:.5};
+function ghoulLights(){const L=[];for(const s of scons())if(s.lit)L.push({x:s.lx,y:s.ly+.4,s});for(const h of hearths)if(h.lit)L.push({x:h.x,y:h.y+.6,s:h});return L}
+function ghoulLureFind(g,d){if(d<GH_LURE.NEAR+.5)return null;let best=null,bd=GH_LURE.R;for(const L of ghoulLights()){const e=Math.hypot(L.x-g.x,L.y-g.y);if(e<bd&&e<d&&sightClr(g.x,g.y,L.x,L.y)){bd=e;best=L}}return best}
 const GH_MAXHOLD=3;function ghoulHolds(g){return P.gheld===g||!!(P.gx&&P.gx.includes(g))}
 function ghoulLetGo(g){if(P.gx){const i=P.gx.indexOf(g);if(i>=0)P.gx.splice(i,1)}if(P.gheld===g){P.gheld=null;if(P.gx&&P.gx.length){/* the next one still has you */P.gheld=P.gx.shift();P.ghN=0;P.ghA=null}else P.inv=Math.max(P.inv,1)}}
 function ghoulLetGoAll(){const hs=[P.gheld,...(P.gx||[])].filter(Boolean);P.gx=[];P.gheld=null;if(hs.length)P.inv=Math.max(P.inv,1);return hs}
@@ -137,7 +142,11 @@ function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;P.gx=[];return}
     if((g.gr-=dt)<=0){g.gr=rnd(3,6);if(d<12)sfx('groan')}
     g.cd-=dt;
     if(d<.75&&d>0){/* never inside you: one that isn't holding you stands off */const p=.75-d,nx=g.x-(P.x-g.x)/d*p,ny=g.y-(P.y-g.y)/d*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}
-    if(g.st==='walk'){const[sx,sy]=steerS(g.x,g.y,P.x,P.y);g.fx=sx;g.fy=sy;if(d>.8){const s=GH_SLOW*(g.horde?BELL.FAST:1)/* the church's dead: quicker than the rest */*dt,nx=g.x+sx*s,ny=g.y+sy*s;let bl=0;if(ghoulFree(nx,g.y))g.x=nx;else bl=1;if(ghoulFree(g.x,ny))g.y=ny;else bl=1;if(bl)shoveProbe(g,.3,sx,sy,1,dt)/* furniture in the way: it leans on it */;g.fr=(g.fr||0)+dt*2;g.mvT=t}/* its rings and the stirred scum come from the water's own pass (cryWaders) */
+    if(g.st==='walk'&&!ghoulHolds(g)&&(g.lch=(g.lch||0)-dt)<=0){g.lch=GH_LURE.CHK+Math.random()*.2;const L=ghoulLureFind(g,d);if(L){g.st='lure';g.lure=L;g.lhp=g.hp}}
+    if(g.st==='lure'){const L=g.lure;if(!L||!L.s.lit||g.hp<g.lhp||d<GH_LURE.NEAR&&sightClr(g.x,g.y,P.x,P.y)){g.st='walk';g.lure=null;g.lch=1.5}
+      else{const e=Math.hypot(L.x-g.x,L.y-g.y);if(e>1.1){const ff=L.s.ff||(L.s.ff=new Int16Array(N),buildFieldH(L.s.ff,Math.floor(L.x),Math.floor(L.y)),L.s.ff),[sx,sy]=cryptFieldStep(ff,g.x,g.y)||dirTo(g.x,g.y,L.x,L.y)/* its own way round to the light */;g.fx=sx;g.fy=sy;const s2=GH_SLOW*dt,nx=g.x+sx*s2,ny=g.y+sy*s2;if(ghoulFree(nx,g.y))g.x=nx;if(ghoulFree(g.x,ny))g.y=ny;g.fr=(g.fr||0)+dt*2;g.mvT=t}else{g.fx=L.x-g.x;g.fy=-1/* stares up at the flame */}
+        for(const o of ghouls)if(o!==g&&o.st!=='sunk'&&o.st!=='die'&&o.st!=='wait'){const dx=g.x-o.x,dy=g.y-o.y,dd=Math.hypot(dx,dy);if(dd<.85&&dd>0){const p=(.85-dd)*.5,nx=g.x+dx/dd*p,ny=g.y+dy/dd*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}}}}
+    else if(g.st==='walk'){const[sx,sy]=steerS(g.x,g.y,P.x,P.y);g.fx=sx;g.fy=sy;if(d>.8){const s=GH_SLOW*(g.horde?BELL.FAST:1)/* the church's dead: quicker than the rest */*dt,nx=g.x+sx*s,ny=g.y+sy*s;let bl=0;if(ghoulFree(nx,g.y))g.x=nx;else bl=1;if(ghoulFree(g.x,ny))g.y=ny;else bl=1;if(bl)shoveProbe(g,.3,sx,sy,1,dt)/* furniture in the way: it leans on it */;g.fr=(g.fr||0)+dt*2;g.mvT=t}/* its rings and the stirred scum come from the water's own pass (cryWaders) */
       for(const o of ghouls)if(o!==g&&o.st!=='sunk'&&o.st!=='die'&&o.st!=='wait'){const dx=g.x-o.x,dy=g.y-o.y,dd=Math.hypot(dx,dy);if(dd<.85&&dd>0){const p=(.85-dd)*.5,nx=g.x+dx/dd*p,ny=g.y+dy/dd*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}}
       if(d<GH_REACH&&g.cd<=0&&(!P.gheld||1+(P.gx?P.gx.length:0)<GH_MAXHOLD)&&!ghoulHolds(g)&&sightClr(g.x,g.y,P.x,P.y)){g.st='wind';g.k=0;g.fx=P.x-g.x;g.fy=P.y-g.y}}
     else if(g.st==='wind'){g.fx=P.x-g.x;g.fy=P.y-g.y;if(g.k>=.28){g.st='lunge';g.k=0;sfx('gswipe');const l=Math.hypot(g.fx,g.fy)||1;g.lx=g.fx/l;g.ly=g.fy/l}}
