@@ -1,26 +1,26 @@
 {
- "title": "Snapping turtle: the lash (head swings round to any side)",
- "note": "Off its front, beside or behind it, the head swings round on its neck to aim at you (neck drawn in), then lashes out at where you were and holds there jaws open (the head open to the flame), then hauls back. Over the shell the neck arches up and over. Right at its side a front claw may rake you instead.",
+ "title": "Snapping turtle: the side bite",
+ "note": "Stand beside its head and neck to burn them and it turns its head round (up to 80 degrees either way, never behind) and bites sideways at you, a short reach. It holds there jaws open a moment (the head open to the flame), then pulls back. Right at its side a front claw may rake you instead.",
  "map": "crags",
  "look": "nes",
  "view": "full",
  "each": "{dflies.length=0;salas.length=0;hatches.length=0;drops.length=0;P.onShell=null;BOOTS=1;AUTO=0;P.auto=0;turtPlace();const e=turts[0];e.h=0;e.awake=1;e.met=1;e.st='walk';e.cd=9;e.dv=99;e.wv=99;e.pin=1;}",
  "rows": [
   {
-   "label": "Aiming: you at its side",
-   "js": "{const e=turts[0];P.x=e.x+.5;P.y=e.y+5.2;e.st='wwind';e.k=.3;e.yw=80;e.nl=6;P.vx=P.vy=0}"
+   "label": "You beside its head",
+   "js": "{const e=turts[0];P.x=e.x+4;P.y=e.y+2.4;P.vx=P.vy=0}"
   },
   {
-   "label": "Lash out at its side",
-   "js": "{const e=turts[0];P.x=e.x+.5;P.y=e.y+6.2;e.st='sweep';e.k=.3;e.yw=85;e.nl=40;e.nlT=40;P.vx=P.vy=0}"
+   "label": "Turning its head to you",
+   "js": "{const e=turts[0];P.x=e.x+4;P.y=e.y+2.4;e.st='wwind';e.k=.3;e.yw=45;e.nl=6;P.vx=P.vy=0}"
   },
   {
-   "label": "Lash behind it (down the screen)",
-   "js": "{const e=turts[0];P.x=e.x-5.5;P.y=e.y+3.4;e.st='sweep';e.k=.3;e.yw=140;e.nl=46;e.nlT=46;P.vx=P.vy=0}"
+   "label": "The side bite",
+   "js": "{const e=turts[0];P.x=e.x+4;P.y=e.y+2.6;e.st='sweep';e.k=.3;e.yw=75;e.nl=14;e.nlT=14;P.vx=P.vy=0}"
   },
   {
-   "label": "Lash behind it (up the screen)",
-   "js": "{const e=turts[0];P.x=e.x-5.5;P.y=e.y-1.5;e.h=Math.PI/2;e.st='sweep';e.k=.3;e.yw=-150;e.nl=46;e.nlT=46;P.x=e.x+.5;P.y=e.y-5.2;P.vx=P.vy=0}"
+   "label": "Same, other side (mirrored facing)",
+   "js": "{const e=turts[0];e.h=Math.PI;P.x=e.x-4;P.y=e.y-2.2;e.st='sweep';e.k=.3;e.yw=75;e.nl=14;e.nlT=14;P.vx=P.vy=0}"
   },
   {
    "label": "Claw rake at its side",
