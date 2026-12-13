@@ -51,7 +51,7 @@ function turtScale(P){const K=TT.SC;for(const q of P){q.x*=K;q.y*=K;q.z*=K;q.a*=
 const TT_GW=330,TT_GH=330,TT_OX=165,TT_OY=185;
 function turtGrid(v,pose,fr,ext){const k=v+'|'+pose+'|'+fr+'|'+ext;let G=TT.g.get(k);if(!G){G=pmGrid(turtParts(pose,fr,ext),PM_ANG[v],TT_GW,TT_GH,TT_OX,TT_OY,{step:1.6,blot:.64});if(TT.g.size>120)TT.g.clear();TT.g.set(k,G)}return G}
 function turtArt(v,mir,pose,fr,ext,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+ext+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=TT.c.get(k);if(c)return c;if(TT.c.size>160)TT.c.clear();
-  c=pmLit(turtGrid(v,pose,fr,ext),TT_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,TT_OX,null,null,mir);TT.c.set(k,c);return c}
+  c=pmLit(turtGrid(v,pose,fr,ext),TT_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:TT_OX,band:Math.round(40*TT.SC)},null,null,mir);TT.c.set(k,c);return c}
 /* the hatchlings: the same beast the size of his boot, the head big for the body, the shell still soft and clean */
 function hatchParts(pose,fr){const P=[],ph=fr*Math.PI/2,walk=pose==='walk';
   P.push({x:-1,y:0,z:3,a:7,b:5.6,c:3.4,m:'d',g:'s'});for(let i=0;i<12;i++){const th=6.283*i/12;P.push({x:-1+Math.cos(th)*6.8,y:Math.sin(th)*5.4,z:1.6,a:1.4,b:1.2,c:1,yaw:th,m:'d',g:'s'})}
@@ -103,7 +103,21 @@ function hatchOrb(e){const T=turts[0];if(!T)return;T.hk=(T.hk||0)+1;if(T.hk%TT.O
     if(k<0||k>=N||solid[k]||G&&G.wet&&G.wet[k]&&!(G.bwT&&G.bwT[k]))continue;drops.push({x,y,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'th'+T.hk,cache:1,life:1e9,ph:Math.random()*6.283,rise:0});sfx('whoosh');return}}
 function turtFree(x,y,r){const G=gard;for(let q=0;q<8;q++){const a=q*.785,k=Math.floor(x+Math.cos(a)*r)+Math.floor(y+Math.sin(a)*r)*W;if(k<0||k>=N||solid[k]||G&&G.wet&&G.wet[k]&&!(G.bwT&&G.bwT[k]))return false}return true}
 /* where it waits: out on a wide flat of soft mud a short way off the end of a boardwalk branch, far from where you come in and from Worb */
-function turtPlace(){turts=[];hatches=[];P.onShell=null;const G=gard;if(!G||!G.crag)return;const[rx,ry,rw,rh]=G.rect,ends=G.bwEnd||[];let best=G.arena?[G.arena.x,G.arena.y]:null,bs=-1;if(!best)
+/* its intro, the first time it wakes (as the crypt head's): the game holds, the camera glides to it and pushes in, it heaves up out of the mud
+   with a roar, mouth agape, then the camera goes back to you and the fight starts */
+let ttCine=null;const TTC={pan:.9,hold:2.2,back:.8};
+function ttCineTick(dt){updMusic(dt);const C=ttCine,e=C.e,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<TTC.pan?es(C.t/TTC.pan):C.t<TTC.pan+TTC.hold?1:1-es((C.t-TTC.pan-TTC.hold)/TTC.back);
+  camX=C.x0+(e.x-C.x0)*f;camY=C.y0+(e.y-1.2*TT.SC-C.y0)*f;const h=C.t-TTC.pan;e.flash-=dt;
+  if(h<0){e.st='lurk';e.k+=dt}
+  else{if(!C.r){C.r=1;e.st='rise';e.k=0;sfx('rumble');shake=Math.max(shake,.4);burst(e.x,e.y,30,'#0e0a08',5)}else e.k=Math.min(1.2,e.k+dt*.75)/* heaves up slower than in the fight */;
+    {const a=Math.atan2(Math.sin(C.h-e.h),Math.cos(C.h-e.h));e.h+=Math.max(-dt*.8,Math.min(dt*.8,a))}
+    if(h>1.1&&!C.w){C.w=1;sfx('roar');sfx('hgroan');shake=Math.max(shake,.8);burst(e.x,e.y,24,'#0e0a08',4)}
+    if(Math.random()<dt*25)burst(e.x+rnd(-2,2)*TT.SC,e.y+rnd(-.6,1)*TT.SC,2,'#0e0a08',2)}
+  /* out there in the dark it shows only by lightning: a flash as it starts up out of the mud, a double one right overhead on the roar */
+  {const fl=a=>a>=0&&a<.08||a>=.16&&a<.3,on=fl(h-.05)||fl(h-1.1)||fl(h-1.6);if(on!==!!C.lit){C.lit=on;setUnlit(on)}if(h>=1.1&&!C.th){C.th=1;sfx('thunder')}}
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
+  if(C.t>=TTC.pan+TTC.hold+TTC.back){if(C.lit)setUnlit(0);camX=C.x0;camY=C.y0;ttCine=null;e.st='rise';e.k=1.2;e.cd=.8}}
+function turtPlace(){turts=[];hatches=[];P.onShell=null;ttCine=null;const G=gard;if(!G||!G.crag)return;const[rx,ry,rw,rh]=G.rect,ends=G.bwEnd||[];let best=G.arena?[G.arena.x,G.arena.y]:null,bs=-1;if(!best)
   for(const relax of[0,1]){for(let y=ry+5;y<ry+rh-5;y++)for(let x=rx+5;x<rx+rw-5;x++){const cx=x+.5,cy=y+.5,ds=Math.hypot(cx-L1.start[0],cy-L1.start[1]);if(ds<30)continue;if(G.isle&&Math.hypot(cx-G.isle.x,cy-G.isle.yb)<16)continue;
       let ok=1;for(let b=-4;b<=4&&ok;b++)for(let a=-4;a<=4;a++){if(a*a+b*b>16)continue;if(!bogSoft(x+a+(y+b)*W)){ok=0;break}}if(!ok)continue;
       const de=ends.length?Math.min(...ends.map(q=>Math.hypot(q[0]-cx,q[1]-cy))):6;if(!relax&&(de<4.5||de>10))continue;const s=ds-(relax?de:0);if(s>bs){bs=s;best=[cx,cy]}}if(best)break}
@@ -112,7 +126,7 @@ function turtPlace(){turts=[];hatches=[];P.onShell=null;const G=gard;if(!G||!G.c
 /* how far from the middle of its ground it may go: kept inside its ring of boards (its shell clear of them) */
 function turtRoam(e,pad){const A=gard&&gard.arena;return A?A.r-pad:TT.LEASH}
 /* the title's Turtle button (or #turtle): the bog with the boots on, set down a little way off the snapper, facing it */
-function turtNear(){if(!(window.TURTFORCE||/(^|[#&])turtle\b/.test(location.hash)))return;const e=turts[0];if(!e)return;BOOTS=1;for(const r of[9,8.6,9.4,8.2,9.8])for(let q=0;q<16;q++){const a=1.571+q*.3927,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r,k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||solid[k]||!bogOnBoard(x,y))continue;/* on its ring of boards, the south side first */P.x=x;P.y=y;P.vx=P.vy=0;P.aim=Math.atan2(e.y-y,e.x-x);if(window.BOTWATCH){/* watching the bot: set it down inside the ring, close enough to wake it */P.x=e.x;P.y=e.y+6.5}camX=P.x;camY=P.y;return}}
+function turtNear(){if(!(window.TURTFORCE||/(^|[#&])turtle\b/.test(location.hash)))return;const e=turts[0];if(!e)return;BOOTS=1;for(const r of[9,8.6,9.4,8.2,9.8])for(let q=0;q<16;q++){const a=1.571+q*.3927,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r,k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||solid[k]||!bogOnBoard(x,y))continue;/* on its ring of boards, the south side first */P.x=x;P.y=y;P.vx=P.vy=0;P.aim=Math.atan2(e.y-y,e.x-x);camX=P.x;camY=P.y;return}}
 /* climbed onto its back: the pools' dragonflies come for you up there too */
 function turtFlies(e){const n=TT.FLIES+(e.p2?1:0)-dflies.filter(f=>f.hp>0&&Math.hypot(f.x-e.x,f.y-e.y)<12).length;/* topped up, never piling up over the fight */for(let i=0;i<n;i++){const a=Math.random()*6.283,r=rnd(5,8);dflies.push({kind:'dfly',x:e.x+Math.cos(a)*r,y:e.y+Math.sin(a)*r,z:DF.Z+Math.round(turtTopZ(e)*16),h:a+Math.PI,vx:0,vy:0,home:null,st:'stalk',k:0,T:0,hp:DF.HP,max:DF.HP,flash:0,cd:rnd(.8,2),ph:Math.random()*6.283,tx:null,ty:null})}sfx('buzz')}
 /* a wave of hatchlings clawing up out of the mud round you (never on the boards or in a pool, never right on top of you) */
@@ -132,7 +146,7 @@ function turtUpdate(dt){if(!turts.length&&!hatches.length)return;
     e.heat=Math.max(0,(e.heat||0)-dt*3);
     if(e.st==='dead'){/* the carcass stays, half sunk: still in the way */}
     else if(e.st==='die'){if(e.k>2.5){e.st='dead';fuelKillDrop(e.x,e.y)}}
-    else if(e.st==='lurk'){/* a hummock with its mouth open, until you come close */if(alive&&d<TT.WAKE&&sightClr(e.x,e.y,P.x,P.y)){e.st='rise';e.k=0;e.awake=1;e.h=toP;sfx('roar');sfx('rumble');shake=Math.max(shake,.5);burst(e.x,e.y,24,'#0e0a08',4)}}
+    else if(e.st==='lurk'){/* a hummock with its mouth open, until you come close */if(alive&&d<TT.WAKE&&sightClr(e.x,e.y,P.x,P.y)){e.awake=1;if(!e.met&&deathT<=0){/* the first time: the scene */e.met=1;ttCine={e,t:0,x0:camX,y0:camY,h:toP};P.vx=P.vy=0}else{e.st='rise';e.k=0;e.h=toP;sfx('roar');sfx('rumble');shake=Math.max(shake,.5);burst(e.x,e.y,24,'#0e0a08',4)}}}
     else if(e.st==='rise'){turn(toP,TT.TURN);if(e.k>=1.4){e.st='walk';e.k=0;e.cd=.8;e.wv=1.5}}
     else if(e.st==='walk'){if(!alive)continue;const home=Math.hypot(e.x-e.hx,e.y-e.hy);
       if(Math.hypot(P.x-e.hx,P.y-e.hy)>turtRoam(e,0)+10){/* you've left: it goes back and settles in the mud again */const a=Math.atan2(e.hy-e.y,e.hx-e.x);turn(a,TT.TURN);if(home>.4){const s=TT.V*dt;if(turtFree(e.x+Math.cos(e.h)*s,e.y+Math.sin(e.h)*s,1.8)){e.x+=Math.cos(e.h)*s;e.y+=Math.sin(e.h)*s}e.fr+=dt*4}else{e.st='lurk';e.k=0;e.awake=0;for(const h of hatches)if(h.st!=='die'){h.st='die';h.k=0}}continue}

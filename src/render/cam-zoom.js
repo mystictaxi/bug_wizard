@@ -11,7 +11,7 @@ function zoomBlit(){const z=ZOOM.s;if(!(z>1.0001)||STUDIO)return;const w=cv.widt
 function zoomCurve(q,a,b){const g=ZOOM.glide,es=x=>x<0?0:x>1?1:x*x*x*(x*(x*6-15)+10);return q<a?0:q<a+g?es((q-a)/g):q<b?1:1-es((q-b)/g)}
 /* each scene that zooms says when, here, so its own code stays a camera pan */
 function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;if(!ZOOM.scenes){zoomSet(0);return}
-  if(typeof skCine!=='undefined'&&skCine)f=zoomCurve(skCine.t,SKC.pan-.55,SKC.pan+SKC.hold);/* the crypt head: in as the camera arrives, landing on the roar; out as it pans back */
+  if(typeof skCine!=='undefined'&&skCine)f=zoomCurve(skCine.t,SKC.pan-.55,SKC.pan+SKC.hold);else if(typeof ttCine!=='undefined'&&ttCine)f=zoomCurve(ttCine.t,TTC.pan-.55,TTC.pan+TTC.hold);/* the snapping turtle's intro, the same way *//* the crypt head: in as the camera arrives, landing on the roar; out as it pans back */
   else if(typeof skulls!=='undefined')for(const e of skulls)if(e.st==='stun'&&!e.studio){const g=zoomCurve(e.k,0,SK_STUNT-ZOOM.glide);if(g>f){f=g;/* the camera leans a little toward its face, so the face and you both stay in frame */ZOOM.ox=Math.max(-3,Math.min(3,(e.x-P.x)*.3))*g;ZOOM.oy=Math.max(-1.8,Math.min(1.8,(e.y-2.2-P.y)*.3))*g}}/* the head stunned: in while it hangs there, out as it comes round; you keep playing throughout */
   zoomSet(f)}
 /* a point on screen to where it lands in the drawn (unscaled) frame: aiming and inspect go through it */
