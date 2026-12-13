@@ -222,6 +222,36 @@
       "floor": "flag"
     },
     {
+      "id": "ab_libp",
+      "name": "Library door",
+      "kind": "hall",
+      "rects": [
+        [
+          37,
+          162,
+          3,
+          4
+        ]
+      ],
+      "algae": "edge",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_library",
+      "name": "Library",
+      "kind": "room",
+      "rects": [
+        [
+          25,
+          158,
+          12,
+          12
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
       "id": "ab_cloister",
       "name": "Cloister",
       "kind": "room",

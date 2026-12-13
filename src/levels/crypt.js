@@ -110,6 +110,10 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the walk's middle line (between tiles m-1 and m) */;for(const dx of[-9,-5,3,7])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx;/* mirrored about the walk */
       if(run(dxx,y+b,2,FT.DESK,2,0))put(dxx+(dx<0?1:0),y+b+1,FT.CHAIR,2,0)}
     run(x+2,y,7,FT.SHELF,2,0);run(x+w-9,y,7,FT.SHELF,2,0)}}
+  // the library, off the alley's west side (the way in is its east wall's middle): free-standing stacks in its west half to weave between,
+  // reading desks (the scriptorium's) with their stools in the east half, the walk from the door kept clear
+  {const r=RR('ab_library');if(r){const[x,y,w,h]=r;for(const b of[2,5,8])run(x+1,y+b,5,FT.SHELF,2,0);
+    for(const b of[1,9])for(const a of[6,9])if(run(x+a,y+b,2,FT.DESK,2,0))put(x+a+1,y+b+1,FT.CHAIR,2,0)}}
   // the chapter house: a dead brother laid out on a bier in the middle, as if for a funeral no one came to
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;block(x+Math.floor(w/2)-1,y+Math.floor(h/2)-1,3,3,FT.BIER,2)}}
   // boosts before the maze: a chest in the chapter house and one in the dormitory, set against the north wall where it is clear (their orbs: cryptChestOrbs)

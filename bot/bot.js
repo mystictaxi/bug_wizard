@@ -191,10 +191,13 @@ function pickWeapon(T,allow){const P=E.P;if(E.ev('CANDLE()')||P.cocoon||P.gheld|
 /* is it in the way: a boss (the goal once seen), anything about to reach it, or something quick coming at it that it can't walk away from.
    A slow one further off (a ghoul shambling up) is walked past, burned only if it comes into reach */
 const INWAY_BOSS=new Set(['the head','snapping turtle'])/* the bosses: always the goal once seen */;
-function inWay(q){const P=E.P,d=D(q.x,q.y,P.x,P.y),o=q.ref;if(INWAY_BOSS.has(q.kind)||d<(q.reach||1)+1.2)return true;if(!o||typeof o!=='object')return d<5;st.tv=st.tv||new WeakMap();
+function inWay(q){const P=E.P,d=D(q.x,q.y,P.x,P.y),o=q.ref;if(INWAY_BOSS.has(q.kind))return true;
+  /* a ghoul is slow: walk on past it; it is only in the way when it stands in our road ahead, or is winding up a lunge at us right here */
+  if(q.kind==='ghoul'){const g=st.goV,a=g&&d>.01?((q.x-P.x)*g[0]+(q.y-P.y)*g[1])/(d*Math.hypot(g[0],g[1])||1):0;return o&&(o.st==='wind'||o.st==='lunge')&&d<(q.reach||1)+.6||d<1.4||a>.6&&d<3.2}
+  if(d<(q.reach||1)+1.2)return true;if(!o||typeof o!=='object')return d<5;st.tv=st.tv||new WeakMap();
   let m=st.tv.get(o);if(!m||E.t-m.t>1){m={t:E.t,x:q.x,y:q.y,d,v:0,c:0};st.tv.set(o,m);return false}const dt=E.t-m.t;if(dt>=.2){const v=D(q.x,q.y,m.x,m.y)/dt,c=(m.d-d)/dt;m.v=m.v*.5+v*.5;m.c=m.c*.5+c*.5;m.t=E.t;m.x=q.x;m.y=q.y;m.d=d}
   return d<7&&m.c>.5&&m.v>2.4}
-function engage(T,R=9,why,way){const P=E.P,fr=atkR();if(way){for(const q of T)inWay(q);T=T.filter(q=>q.ref===st.etg&&D(q.x,q.y,P.x,P.y)<4.5||inWay(q))}
+function engage(T,R=9,why,way){const P=E.P,fr=atkR();if(way){for(const q of T)inWay(q);T=T.filter(q=>q.ref===st.etg&&q.kind!=='ghoul'&&D(q.x,q.y,P.x,P.y)<4.5||inWay(q))}
   let tg=st.etg&&T.find(q=>q.ref===st.etg)||null;if(tg&&!(D(tg.x,tg.y,P.x,P.y)<R+2&&E.losClear(P.x,P.y,tg.x,tg.y)))tg=null;let td=tg?D(tg.x,tg.y,P.x,P.y):1e9;
   for(const q of T){const d=D(q.x,q.y,P.x,P.y);if(q.minor&&d>fr*1.1)continue;if(d<Math.min(R,td*.6)&&E.losClear(P.x,P.y,q.x,q.y)&&reach(q.x,q.y)){td=d;tg=q}}
   if(tg&&st.eOff&&st.eOff.has(tg.ref)&&E.t<st.eOff.get(tg.ref))tg=null;
@@ -505,7 +508,7 @@ function doorStep(){const P=E.P,FTD=E.ev('FT.DOOR'),burnAt=d=>d.burn||[d.x+d.w/2
 // st.seen is the map as far as it has been seen (paths are planned over it alone); st.vis marks what is in sight right now.
 // the dead at prayer (the monastery's choir): woken all at once if you go among them, so the bot paths round them as if they were a wall,
 // once it has seen them; the bell (bellStep) is how it gets them out of the way
-function hordeMask(){if(st.hmT!=null&&E.t-st.hmT<1)return st.hm;st.hmT=E.t;st.hm=null;const W=E.W,gs=(E.ev('typeof ghouls!=="undefined"?ghouls.filter(g=>g.horde&&!g.lone&&g.st==="pray").map(g=>[g.x,g.y]):[]')||[]).filter(([x,y])=>st.seen&&st.seen[Math.floor(x)+Math.floor(y)*W]);
+function hordeMask(){if(st.hmT!=null&&E.t-st.hmT<1)return st.hm;st.hmT=E.t;st.hm=null;if(E.ev('!!(L1.church&&L1.church.woke)'))return null;/* once they've turned on you there's no slipping round them: make for the bell */const W=E.W,gs=(E.ev('typeof ghouls!=="undefined"?ghouls.filter(g=>g.horde&&!g.lone&&g.st==="pray").map(g=>[g.x,g.y]):[]')||[]).filter(([x,y])=>st.seen&&st.seen[Math.floor(x)+Math.floor(y)*W]);
   if(!gs.length)return null;const m=new Uint8Array(W*E.H),R=2.4;for(const[x,y]of gs)for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const tx=Math.floor(x)+a,ty=Math.floor(y)+b;if(tx<0||ty<0||tx>=W||ty>=E.H)continue;if(Math.hypot(tx+.5-x,ty+.5-y)<R)m[tx+ty*W]=1}
   const P=E.P;m[Math.floor(P.x)+Math.floor(P.y)*W]=0;return st.hm=m}
 function kmap(){return O.allSeen?null:st.seen||null}
@@ -600,7 +603,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   look();cndStep();if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;let a=Math.random()*6.283;for(let i=0;i<12&&!walkable(P.x+Math.cos(a)*.8,P.y+Math.sin(a)*.8,P.x,P.y);i++)a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}{const v=forestWander(dt);st.lastV=v&&[+v[0].toFixed(2),+v[1].toFixed(2)];return v}}
   if(window.__CY&&window.__CY.gard())return cyTour(dt);
   if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];
-  const want=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;if(st.mode.startsWith('cart-'))st.cartT=E.t;if(CM()&&E.CART.held&&!st.pushing)E.cartLetGo();return v};st.pushing=false;
+  const want=v=>{st.want=!!(v&&(v[0]||v[1]));if(st.want&&!st.mode.startsWith('fight'))st.goV=[v[0],v[1]]/* which way we're headed: a ghoul ahead on it is in the way */;window.BOTMODE=st.mode;if(st.mode.startsWith('cart-'))st.cartT=E.t;if(CM()&&E.CART.held&&!st.pushing)E.cartLetGo();return v};st.pushing=false;
   if(st.nudge>0){st.nudge-=dt;return st.nudgeV}
   // stuck: no real progress over a few seconds while trying to move (catches jittering on stairs/rails too)
   if(!st.win||E.t-st.win.t>2.5){if(st.win&&st.wantN>.7&&D(P.x,P.y,st.win.x,st.win.y)<.6){st.stuckN=(st.stuckN||0)+1;const a=Math.random()*6.283;st.nudge=.6+st.stuckN*.2;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;return st.nudgeV}if(st.win&&D(P.x,P.y,st.win.x,st.win.y)>=.6)st.stuckN=0;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;st.wantC=0}

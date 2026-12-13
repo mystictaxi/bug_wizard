@@ -1,0 +1,33 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  18,
+  15
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;ghouls.length=0",
+ "each": "skulls.length=0;cryptFlotTick(1/30)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Library off the west alley",
+ "rows": [
+  {
+   "label": "Library",
+   "js": "P.x=33.5;P.y=164.5;P.face=2"
+  }
+ ],
+ "anchor": [
+  32,
+  164
+ ]
+}
