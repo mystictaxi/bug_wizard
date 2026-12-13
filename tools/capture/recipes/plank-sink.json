@@ -1,0 +1,20 @@
+{
+  "title": "Loose planks: one resting on nothing sinks",
+  "note": "A laid plank holds if an end rests on firm ground, the boardwalk or a plank that holds. One that rests on nothing goes down under you over 3 s, then it's gone and you're in the mud. Each spot a plank first lay refills while you're away.",
+  "map": "crags",
+  "look": "nes",
+  "view": [10, 7],
+  "zoom": 1,
+  "clean": false,
+  "setup": "BOOTS=1;crgToxic=()=>{};dflies.length=0;salas.length=0;UNLIT=1;window.CAP_C=[37.5,25.5];window.CAP_E=[38.5,11.5]",
+  "rows": [
+    {"label": "Lone plank in the mud", "js": "dflies.length=0;salas.length=0;window.CAP_M=0;UNLIT=1"},
+    {"label": "Chain off firm ground", "js": "dflies.length=0;salas.length=0;window.CAP_M=1;UNLIT=1"}
+  ],
+  "cols": [
+    {"label": "Just laid", "js": "gard.lp=gard.lp.filter(L=>L.v<990);P.sink=0;P.stk=0;if(!CAP_M){gard.lp.push({x:CAP_C[0],y:CAP_C[1],a:0,len:LP.len,v:991,sink:0});P.x=CAP_C[0]+1.3;P.y=CAP_C[1]-.15}else{const x=CAP_E[0]+1.5,y=CAP_E[1];gard.lp.push({x,y,a:0,len:LP.len,v:992},{x:x+3.1,y,a:0,len:LP.len,v:993});P.x=x+4.5;P.y=y-.15}P.hp=P.max"},
+    {"label": "Stood on 1.5 s", "js": "gard.lp=gard.lp.filter(L=>L.v<990);P.sink=0;P.stk=0;if(!CAP_M){gard.lp.push({x:CAP_C[0],y:CAP_C[1],a:0,len:LP.len,v:991,sink:.5});P.x=CAP_C[0]+1.3;P.y=CAP_C[1]-.15}else{const x=CAP_E[0]+1.5,y=CAP_E[1];gard.lp.push({x,y,a:0,len:LP.len,v:992},{x:x+3.1,y,a:0,len:LP.len,v:993});P.x=x+4.5;P.y=y-.15}P.hp=P.max"},
+    {"label": "Stood on 2.7 s", "js": "gard.lp=gard.lp.filter(L=>L.v<990);P.sink=0;P.stk=0;if(!CAP_M){gard.lp.push({x:CAP_C[0],y:CAP_C[1],a:0,len:LP.len,v:991,sink:.9});P.x=CAP_C[0]+1.3;P.y=CAP_C[1]-.15}else{const x=CAP_E[0]+1.5,y=CAP_E[1];gard.lp.push({x,y,a:0,len:LP.len,v:992},{x:x+3.1,y,a:0,len:LP.len,v:993});P.x=x+4.5;P.y=y-.15}P.hp=P.max"}
+  ],
+  "settle": 2
+}
