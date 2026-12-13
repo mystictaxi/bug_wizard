@@ -8210,18 +8210,21 @@ function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold,noWarm,bb){// an art-px sprite a
 function gProp(src,sw,sh,dx,dy,wx,wy,z1,cold,rimZ,rs,noWarm,mk,bb){const u=Math.max(1,Math.round(TS/16));gBlit(src,sw,sh,dx,dy,wx,wy,0,z1,cold,noWarm,bb);
   const bx=bb?bb[0]:0,by=bb?bb[1]:0,cw=bb?bb[2]:sw,ch=bb?bb[3]:sh,X0=dx+bx*u,Y0=dy+by*u,piece=c=>()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(c,bx,by,cw,ch,Math.round(dx)+bx*u,Math.round(dy)+by*u,cw*u,ch*u)};
   if(rimZ!=null)rimLight(wx,wy+.3,rimZ,X0,Y0,cw*u,ch*u,piece(rs||src),{seen:faceSeen(wx,Math.floor(wy)),mask:mk&&piece(mk)})}/* rimZ null: no torch rim (the forest wall, owner Dec 9) */
-// the moss beards on a tree's low boughs: drawn each frame so they stream with the wind (leaning downwind, a slow sway, a flutter at the tips)
+// the moss beards and leaf clumps on a tree's low boughs: drawn once, then the wind moves them in code (the beards lean downwind, the leaves flutter)
 const GHM=['#101b22','#192a33','#243b45','#314b55','#3f5c66'];// one green family: grass, moss, leaves, beards
 /* written straight into a pixel buffer (the leaves are solid or clear, every position a whole pixel): the same picture as ~70 leaf blits and ~1500 one-pixel rects per tree */
 const GHM32=GHM.map(h=>{const v=parseInt(h.slice(1),16);return(255<<24|(v&255)<<16|(v>>8&255)<<8|v>>16)>>>0});
 function gLeafPx(L){if(L.px)return L.px;const c=L.c,d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,o=[];for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const q=(x+y*c.width)*4;if(d[q+3])o.push(x,y,(d[q+3]<<24|d[q+2]<<16|d[q+1]<<8|d[q])>>>0)}return L.px=o}
 function gDrawBeards(T,A,dx,dy,wx){const hm=A.hm||[];if(!hm.length&&!(A.lv&&A.lv.length))return;const bb=gBeardBB(A);if(!bb)return;const[bx,by,bw,bh]=bb;let mc=T.mc;if(!mc){mc=T.mc=document.createElement('canvas');mc.width=A.W0;mc.height=A.H0}
-  let im=T.mcI;if(!im){im=T.mcI=new ImageData(bw,bh);T.mcU=new Uint32Array(im.data.buffer)}const U=T.mcU;U.fill(0);const put=(x,y,v)=>{x-=bx;y-=by;if(x>=0&&y>=0&&x<bw&&y<bh)U[x+y*bw]=v};
-  const w=windAt(wx,T.y+1);for(const L of A.lv||[]){const off=Math.round(w*1.2*L.k+Math.sin(t*1.9+L.ph)*(.5+w*.45)*L.k),ox=L.x+off,oy=L.y+Math.round(Math.sin(t*2.3+L.ph)*.45),px=gLeafPx(L);for(let q=0;q<px.length;q+=3)put(ox+px[q],oy+px[q+1],px[q+2])}
-  for(const h of hm){const L=h.L,sw=Math.sin(t*1.3+h.ph)*.5+Math.sin(t*3.1+h.ph*2)*.25;for(let s=0;s<L;s++){const f=s/L;if(f>.75&&((s+h.ph*3|0)&1))continue;
-      const off=(w*5.5+sw*(1.5+w*1.5))*Math.pow(f,1.5)+Math.sin(t*5+h.ph+s*.4)*(.3+w*.4)*f,x=Math.round(h.x+off),ci=Math.max(0,Math.min(4,Math.round((s<3?.3:f<.5?.55+h.c*.3:.75+h.c*.25)*4)));
-      put(x,h.y+s,GHM32[ci]);if(h.w===2&&f<.5)put(x+1,h.y+s,GHM32[Math.max(0,ci-1)])}}
-  mc.getContext('2d').putImageData(im,bx,by);
+  /* drawn once at rest (leaves, beards, and a mask of how far down its strand each beard pixel hangs); the wind moves them in code: the leaves flutter (leafFlutter),
+     the beards lean downwind from the bough, more toward the tips (swaySpr through the mask) */
+  if(!A.swL){const mk=()=>{const c=document.createElement('canvas');c.width=bw;c.height=bh;const im=new ImageData(bw,bh);return[c,im,new Uint32Array(im.data.buffer)]},[cl,il,UL]=mk(),[cb,ib,UB]=mk(),[cm,iM,UM]=mk(),put=(U,x,y,v)=>{x-=bx;y-=by;if(x>=0&&y>=0&&x<bw&&y<bh)U[x+y*bw]=v};
+    for(const L of A.lv||[]){const px=gLeafPx(L);for(let q=0;q<px.length;q+=3)put(UL,L.x+px[q],L.y+px[q+1],px[q+2])}
+    for(const h of hm){const L=h.L;for(let s=0;s<L;s++){const f=s/L;if(f>.75&&((s+h.ph*3|0)&1))continue;const ci=Math.max(0,Math.min(4,Math.round((s<3?.3:f<.5?.55+h.c*.3:.75+h.c*.25)*4))),m=(Math.round(Math.pow(f,1.5)*255)<<24)>>>0;
+      put(UB,h.x,h.y+s,GHM32[ci]);put(UM,h.x,h.y+s,m);if(h.w===2&&f<.5){put(UB,h.x+1,h.y+s,GHM32[Math.max(0,ci-1)]);put(UM,h.x+1,h.y+s,m)}}}
+    cl.getContext('2d').putImageData(il,0,0);cb.getContext('2d').putImageData(ib,0,0);cm.getContext('2d').putImageData(iM,0,0);A.swL=cl;A.swB=cb;A.swM=cm}
+  const w=windAt(wx,T.y+1),sd=(T.sd||0)>>>0,lean=w*5.5+(Math.sin(t*1.3+sd%7)*.5+Math.sin(t*3.1+sd%5)*.25)*(1.5+w*1.5),g=mc.getContext('2d');
+  g.clearRect(bx,by,bw,bh);g.drawImage(leafFlutter(A.swL,...leafBeat(w,sd)),bx,by);g.drawImage(swaySpr(A.swB,Math.max(-1,Math.min(1,lean/9)),{amp:9,curve:0,mask:A.swM}),bx,by);
   gBlit(mc,A.W0,A.H0,dx,dy,wx,T.y+1.6,0,A.tH/16,false,undefined,bb)}
 /* where the beards and leaves can reach, swaying included (they move each frame, so not read from the pixels) */
 function gBeardBB(A){if(A.bbb!==undefined)return A.bbb;const M=24;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L of A.lv||[]){x0=Math.min(x0,L.x-M);x1=Math.max(x1,L.x+L.c.width+M);y0=Math.min(y0,L.y-2);y1=Math.max(y1,L.y+L.c.height+2)}
@@ -8471,17 +8474,19 @@ function gardenDrips(){dripSpots.length=0;for(const T of gard.trees)for(let q=0;
 // Every row of pixels slides sideways, rows higher above the root further (a bend, not a slant), always by whole art pixels,
 // so the foot stays put and the art stays crisp. It is the same maths a fragment shader would do: read the source at
 // (x - swayOff(y), y). An optional mask (same size; its alpha 0..255) says how much each part gives: 0 never moves
-// (a trunk, a post), 255 moves fully (leaves, seed heads).
+// (a trunk, a post), 255 moves fully (leaves, seed heads). With curve 0 every row gets the full lean and the mask alone shapes it
+// (things hanging from a bough: the mask grows down each strand).
 //   swayOff(h, bend, amp, curve)  sideways shift in art px of a row h (0 root .. 1 top) at bend -1..1, amp art px at the top
 //   swaySpr(c, bend, o)           the sprite c leant by bend; o: {amp, curve, root, mask}; cached per whole-pixel lean
 //   swayBend(x, y, sd)            the bend at a spot: the wind there (windAt, gusts rolling across the map) plus the thing's own flutter
-function swayOff(h,bend,amp,curve){return Math.round(bend*amp*Math.pow(Math.max(0,Math.min(1,h)),curve||1.6))}
+function swayOff(h,bend,amp,curve){return Math.round(bend*amp*Math.pow(Math.max(0,Math.min(1,h)),curve??1.6))}
 function swaySpr(c,bend,o){o=o||{};const w=c.width,h=c.height;let D=c._swd;if(!D){D=c._swd=c.getContext('2d').getImageData(0,0,w,h).data;let t0=h,b0=0;for(let q=0;q<w*h;q++)if(D[q*4+3]>0){const y=(q/w)|0;if(y<t0)t0=y;if(y>b0)b0=y}c._swt=t0;c._swb=b0}
-  const t0=c._swt,b0=o.root??c._swb,amp=o.amp??Math.max(1,Math.round((b0-t0)*.22)),cv=o.curve||1.6,tip=Math.round(bend*amp);
+  const t0=c._swt,b0=o.root??c._swb,amp=o.amp??Math.max(1,Math.round((b0-t0)*.22)),cv=o.curve??1.6,tip=Math.round(bend*amp);
   /* one copy per whole pixel the top moves: a gust walks through a handful of poses, never a new one each frame */const C=c._sw||(c._sw={}),key=tip+(o.mask?'m':'');if(C[key])return C[key];
   const M=o.mask?(o.mask._swd||(o.mask._swd=o.mask.getContext('2d').getImageData(0,0,w,h).data)):null,b=tip/amp;
   const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d'),im=g.createImageData(w,h),O=im.data;
-  for(let y=0;y<h;y++){const dx=swayOff((b0-y)/Math.max(1,b0-t0),b,amp,cv);for(let x=0;x<w;x++){/* gather: the pixel that lands here, as a shader would */let s=dx;if(M){const m=M[(y*w+x)*4+3]/255;s=Math.round(dx*m)}const sx=x-s;if(sx<0||sx>=w)continue;const p=(y*w+sx)*4,q=(y*w+x)*4;O[q]=D[p];O[q+1]=D[p+1];O[q+2]=D[p+2];O[q+3]=D[p+3]}}
+  for(let y=0;y<h;y++){const dx=swayOff((b0-y)/Math.max(1,b0-t0),b,amp,cv);for(let x=0;x<w;x++){if(M){/* masked: each pixel carried by its own give (a shader reads the mask through the same offset) */const p=(y*w+x)*4;if(!D[p+3])continue;const tx=x+Math.round(dx*M[p+3]/255);if(tx<0||tx>=w)continue;const q=(y*w+tx)*4;O[q]=D[p];O[q+1]=D[p+1];O[q+2]=D[p+2];O[q+3]=D[p+3];continue}
+    /* gather: the pixel that lands here, as a shader would */const sx=x-dx;if(sx<0||sx>=w)continue;const p=(y*w+sx)*4,q=(y*w+x)*4;O[q]=D[p];O[q+1]=D[p+1];O[q+2]=D[p+2];O[q+3]=D[p+3]}}
   g.putImageData(im,0,0);return C[key]=out}
 /* the wind at a spot, -1..1 about its lean: the map's breeze and gusts (windAt), and a quicker flutter of the thing's own so two plants never move as one */
 function swayBend(x,y,sd){const w=windAt(x,y)-.55,f=Math.sin(t*(2.1+(sd%7)*.13)+sd)*(.12+Math.abs(w)*.18);return Math.max(-1,Math.min(1,w*.75+f))}

@@ -73,18 +73,21 @@ function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold,noWarm,bb){// an art-px sprite a
 function gProp(src,sw,sh,dx,dy,wx,wy,z1,cold,rimZ,rs,noWarm,mk,bb){const u=Math.max(1,Math.round(TS/16));gBlit(src,sw,sh,dx,dy,wx,wy,0,z1,cold,noWarm,bb);
   const bx=bb?bb[0]:0,by=bb?bb[1]:0,cw=bb?bb[2]:sw,ch=bb?bb[3]:sh,X0=dx+bx*u,Y0=dy+by*u,piece=c=>()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(c,bx,by,cw,ch,Math.round(dx)+bx*u,Math.round(dy)+by*u,cw*u,ch*u)};
   if(rimZ!=null)rimLight(wx,wy+.3,rimZ,X0,Y0,cw*u,ch*u,piece(rs||src),{seen:faceSeen(wx,Math.floor(wy)),mask:mk&&piece(mk)})}/* rimZ null: no torch rim (the forest wall, owner Dec 9) */
-// the moss beards on a tree's low boughs: drawn each frame so they stream with the wind (leaning downwind, a slow sway, a flutter at the tips)
+// the moss beards and leaf clumps on a tree's low boughs: drawn once, then the wind moves them in code (the beards lean downwind, the leaves flutter)
 const GHM=['#101b22','#192a33','#243b45','#314b55','#3f5c66'];// one green family: grass, moss, leaves, beards
 /* written straight into a pixel buffer (the leaves are solid or clear, every position a whole pixel): the same picture as ~70 leaf blits and ~1500 one-pixel rects per tree */
 const GHM32=GHM.map(h=>{const v=parseInt(h.slice(1),16);return(255<<24|(v&255)<<16|(v>>8&255)<<8|v>>16)>>>0});
 function gLeafPx(L){if(L.px)return L.px;const c=L.c,d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,o=[];for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const q=(x+y*c.width)*4;if(d[q+3])o.push(x,y,(d[q+3]<<24|d[q+2]<<16|d[q+1]<<8|d[q])>>>0)}return L.px=o}
 function gDrawBeards(T,A,dx,dy,wx){const hm=A.hm||[];if(!hm.length&&!(A.lv&&A.lv.length))return;const bb=gBeardBB(A);if(!bb)return;const[bx,by,bw,bh]=bb;let mc=T.mc;if(!mc){mc=T.mc=document.createElement('canvas');mc.width=A.W0;mc.height=A.H0}
-  let im=T.mcI;if(!im){im=T.mcI=new ImageData(bw,bh);T.mcU=new Uint32Array(im.data.buffer)}const U=T.mcU;U.fill(0);const put=(x,y,v)=>{x-=bx;y-=by;if(x>=0&&y>=0&&x<bw&&y<bh)U[x+y*bw]=v};
-  const w=windAt(wx,T.y+1);for(const L of A.lv||[]){const off=Math.round(w*1.2*L.k+Math.sin(t*1.9+L.ph)*(.5+w*.45)*L.k),ox=L.x+off,oy=L.y+Math.round(Math.sin(t*2.3+L.ph)*.45),px=gLeafPx(L);for(let q=0;q<px.length;q+=3)put(ox+px[q],oy+px[q+1],px[q+2])}
-  for(const h of hm){const L=h.L,sw=Math.sin(t*1.3+h.ph)*.5+Math.sin(t*3.1+h.ph*2)*.25;for(let s=0;s<L;s++){const f=s/L;if(f>.75&&((s+h.ph*3|0)&1))continue;
-      const off=(w*5.5+sw*(1.5+w*1.5))*Math.pow(f,1.5)+Math.sin(t*5+h.ph+s*.4)*(.3+w*.4)*f,x=Math.round(h.x+off),ci=Math.max(0,Math.min(4,Math.round((s<3?.3:f<.5?.55+h.c*.3:.75+h.c*.25)*4)));
-      put(x,h.y+s,GHM32[ci]);if(h.w===2&&f<.5)put(x+1,h.y+s,GHM32[Math.max(0,ci-1)])}}
-  mc.getContext('2d').putImageData(im,bx,by);
+  /* drawn once at rest (leaves, beards, and a mask of how far down its strand each beard pixel hangs); the wind moves them in code: the leaves flutter (leafFlutter),
+     the beards lean downwind from the bough, more toward the tips (swaySpr through the mask) */
+  if(!A.swL){const mk=()=>{const c=document.createElement('canvas');c.width=bw;c.height=bh;const im=new ImageData(bw,bh);return[c,im,new Uint32Array(im.data.buffer)]},[cl,il,UL]=mk(),[cb,ib,UB]=mk(),[cm,iM,UM]=mk(),put=(U,x,y,v)=>{x-=bx;y-=by;if(x>=0&&y>=0&&x<bw&&y<bh)U[x+y*bw]=v};
+    for(const L of A.lv||[]){const px=gLeafPx(L);for(let q=0;q<px.length;q+=3)put(UL,L.x+px[q],L.y+px[q+1],px[q+2])}
+    for(const h of hm){const L=h.L;for(let s=0;s<L;s++){const f=s/L;if(f>.75&&((s+h.ph*3|0)&1))continue;const ci=Math.max(0,Math.min(4,Math.round((s<3?.3:f<.5?.55+h.c*.3:.75+h.c*.25)*4))),m=(Math.round(Math.pow(f,1.5)*255)<<24)>>>0;
+      put(UB,h.x,h.y+s,GHM32[ci]);put(UM,h.x,h.y+s,m);if(h.w===2&&f<.5){put(UB,h.x+1,h.y+s,GHM32[Math.max(0,ci-1)]);put(UM,h.x+1,h.y+s,m)}}}
+    cl.getContext('2d').putImageData(il,0,0);cb.getContext('2d').putImageData(ib,0,0);cm.getContext('2d').putImageData(iM,0,0);A.swL=cl;A.swB=cb;A.swM=cm}
+  const w=windAt(wx,T.y+1),sd=(T.sd||0)>>>0,lean=w*5.5+(Math.sin(t*1.3+sd%7)*.5+Math.sin(t*3.1+sd%5)*.25)*(1.5+w*1.5),g=mc.getContext('2d');
+  g.clearRect(bx,by,bw,bh);g.drawImage(leafFlutter(A.swL,...leafBeat(w,sd)),bx,by);g.drawImage(swaySpr(A.swB,Math.max(-1,Math.min(1,lean/9)),{amp:9,curve:0,mask:A.swM}),bx,by);
   gBlit(mc,A.W0,A.H0,dx,dy,wx,T.y+1.6,0,A.tH/16,false,undefined,bb)}
 /* where the beards and leaves can reach, swaying included (they move each frame, so not read from the pixels) */
 function gBeardBB(A){if(A.bbb!==undefined)return A.bbb;const M=24;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L of A.lv||[]){x0=Math.min(x0,L.x-M);x1=Math.max(x1,L.x+L.c.width+M);y0=Math.min(y0,L.y-2);y1=Math.max(y1,L.y+L.c.height+2)}

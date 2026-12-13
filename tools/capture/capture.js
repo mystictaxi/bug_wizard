@@ -5,7 +5,7 @@
 // column's, step `settle` frames, and crop a fixed window of tiles round the anchor at a whole-number scale. Labels go round the grid.
 // Recipe keys (all optional but map):
 //   title     heading over the sheet
-//   map       upgrades | crypt | crags | forest | l1 | studio:<subject>   (the title-screen buttons, or the studio)
+//   map       upgrades | crypt | crags | forest | l1 | approach | courtyard | studio:<subject>   (the title-screen buttons, the outdoor maps, or the studio)
 //   look      nes (default) | nes+crt | crt | plain   (the look button's four looks)
 //   view      [tiles wide, tiles high] of the window (default [7,5]), or "full" for the whole game view, HUD included;  anchor: "player" (default) or [x,y] in tiles
 //   region    [x, y, w, h] in game-view px instead of a window round the anchor (negative x/y count from the right/bottom), e.g. a HUD corner
@@ -33,7 +33,9 @@ const CLEAN=`mites.length=0;beetles.length=0;parts.length=0;debris.length=0;feed
   await p.addInitScript(INIT);await p.route('http://game.local/**',r=>r.fulfill({contentType:'text/html',body:html}));
   const ev=s=>p.evaluate(s=>window.EV(s),s),step=n=>p.evaluate(n=>window.__step(n),n);
   const st=/^studio:(.+)/.exec(R.map||'');await p.goto('http://game.local/'+(st?`#studio&subj=${st[1]}&nocrt`:'#nocrt'));await step(30);
-  if(!st){const sel=BTN[R.map];if(!sel)throw new Error('unknown map '+R.map);await p.click(sel);await step(60);await ev('introT=0;banner=null')}
+  const OUT={approach:'window.L1FORCE=1;window.APFORCE=1;',courtyard:'window.L1FORCE=1;window.CYFORCE=1;'};
+  if(!st&&OUT[R.map]){await ev("window.L1FORCE=window.APFORCE=window.CYFORCE=window.FORESTFORCE=window.EXPLOREFORCE=window.BOSSFORCE=window.CARTFORCE=window.SWARMFORCE=window.CRYPTFORCE=window.CRAGFORCE=window.ROADFORCE=0;"+OUT[R.map]+"mapSeed=7919;MODE='flame';start();introT=0");await step(60);await ev('introT=0;banner=null')}
+  else if(!st){const sel=BTN[R.map];if(!sel)throw new Error('unknown map '+R.map);await p.click(sel);await step(60);await ev('introT=0;banner=null')}
   const[lm,ln]=LOOK[R.look||'nes'];await ev(`RETRO.m=${lm};RETRO.nes=${ln}`);
   if(R.setup)await ev(R.setup);await step(5);
   const rows=R.rows&&R.rows.length?R.rows:[{label:'',js:''}],cols=R.cols&&R.cols.length?R.cols:[{label:'',js:''}],cells=[];
