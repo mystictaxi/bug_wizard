@@ -159,7 +159,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/l1-draw-extras.js` | 16 | drawL1RaisedFire, l1Contact, drawL1Haze, drawFrontTile |
 | `props/great-doors.js` | 54 | gateGap, drawGreatDoors, drawDoorSt |
 | `world/movement-fields.js` | 33 | canStep, heightBlock, buildFieldH, steerH, buildField, steer, pushRect, pushHalf, pushSolidM, pushWater, pushSolid, pushForestEdge |
-| `core/reset.js` | 43 | reset, swordR, updBtns |
+| `core/reset.js` | 39 | reset, swordR, updBtns |
 | `world/floor-hazards.js` | 34 | SLICK_ONLY, BURST_RATE, POPD, puff, paint, flow, boil, ignite, webCount, burnWeb, updateFloor, hazard |
 | `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
 | `debug/bot-hook.js` | 797 | st, log, D, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, sporeAt, flameClear, walkable, wallGap, steer, fight, nestBox, isNest, nestApproach, dodge, aimAt, burnNear, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, bogHutGoal, bogStep, lookSpot, cyTour, forestWander, bossReady, ears, cueStep, bellStep, headStep, doorStep, hordeMask, kmap, look, turtStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, incStep, want0, sealOpen, sealStand, pathLen, explore |
