@@ -304,7 +304,9 @@ const LP={len:3.4,foot:.6,reach:1.1};
 function bogLPAt(x,y,L){const ux=Math.cos(L.a),uy=Math.sin(L.a),h=L.len/2,t=Math.max(-h,Math.min(h,(x-L.x)*ux+(y-L.y)*uy));return Math.hypot(x-L.x-ux*t,y-L.y-uy*t)}
 function bogOnLP(x,y){const G=gard;if(!G||!G.lp)return false;for(const L of G.lp)if(bogLPAt(x,y,L)<LP.foot)return true;return false}
 function bogLPLay(G){G.lp=[];const rn=gRng(5531),add=(x,y,a)=>G.lp.push({x,y,a,len:LP.len,v:G.lp.length});
-  for(const e of G.bwEnd||[])for(let i=0;i<2;i++){const a=rn()*6.283,r=1+rn()*1.2;add(e[0]+Math.cos(a)*r,e[1]+Math.sin(a)*r,Math.round(rn()*8)*Math.PI/4)}/* two lying at the end of each side path */
+  /* three lying on the firm ground by the start, close enough to try them straight away; one more at each side path's end */
+  {const[sx,sy]=L1.start;let n=0;for(let tr=0;tr<400&&n<3;tr++){const a=rn()*6.283,r=1.6+rn()*2.4,x=sx+Math.cos(a)*r,y=sy+Math.sin(a)*r,k=Math.floor(x)+Math.floor(y)*W;if(solid[k]||!G.firm[k]||G.bwT[k]||G.lp.some(L=>Math.hypot(L.x-x,L.y-y)<1.2))continue;add(x,y,Math.round(rn()*8)*Math.PI/4);n++}}
+  for(const e of G.bwEnd||[]){const a=rn()*6.283,r=1+rn()*1.2;add(e[0]+Math.cos(a)*r,e[1]+Math.sin(a)*r,Math.round(rn()*8)*Math.PI/4)}
   const R=(G.ruins||[]).find(R=>R.pl);if(R)for(let i=0;i<3;i++)add(R.x+3.5,R.y+1.5+i*.45,0)/* the spares, stacked in the middle hut */}
 function bogLPKey(){const G=gard;if(!G||!G.crag||!G.lp||state!=='play'||P.fly||P.grabbed)return false;
   if(P.plank){/* lay it out ahead, the way he faces */const a=(P.d8??2)*Math.PI/4,x=P.x+Math.cos(a)*(LP.len/2+.35),y=P.y+.15+Math.sin(a)*(LP.len/2+.35);
