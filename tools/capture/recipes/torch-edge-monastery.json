@@ -1,0 +1,18 @@
+{
+  "title": "Torchlight edge on the monastery's algae",
+  "note": "Three spots in the flooded monastery; the light's edge should fade out in one even dither, with no black notches along the algae's streaks.",
+  "map": "crypt",
+  "look": "nes",
+  "view": [16, 14],
+  "setup": "window.CAP0=[P.x,P.y]",
+  "rows": [
+    {"label": "nes", "js": "RETRO.m=0"},
+    {"label": "nes+crt", "js": "RETRO.m=1"}
+  ],
+  "cols": [
+    {"label": "Hall", "js": "P.x=CAP0[0];P.y=CAP0[1]-12"},
+    {"label": "Start", "js": "P.x=CAP0[0];P.y=CAP0[1]"},
+    {"label": "Further in", "js": "P.x=CAP0[0];P.y=CAP0[1]-20"}
+  ],
+  "settle": 20
+}
