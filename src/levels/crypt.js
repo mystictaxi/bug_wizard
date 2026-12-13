@@ -74,7 +74,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   L1.candles=[];const cand=(x,y)=>{if(put(x,y,FT.CANDST,2))L1.candles.push({x:x+.5,y:y+.6})};
   // the doors. The church's cloister door: iron-bound, it can't burn, and it is barred on the church side (lift the bar from inside).
   // The dormitory's night passage: a wooden door, locked: burn it
-  {const r=RR('ab_iron');if(r){const d=wdPlace(r[0],r[1],r[2],{sw:-1,pal:'iron'});d.iron=1;d.bar=-1/* barred on its north side: opens only from there */;d.out=[r[0]+r[2]/2,r[1]-.55];L1.ironDoor=d}}
+  {const r=RR('ab_iron');if(r){const dy=r[1]+r[3]-1/* hung in the cloister's north wall, at the passage's south end, so the cloister sees the great doors */,d=wdPlace(r[0],dy,r[2],{sw:-1,pal:'iron'});d.iron=1;d.arch=1;d.h=68/* the church's great doors: as tall as the wall, arched */;d.lc=null;d.bar=-1/* barred on its north side: opens only from there */;d.out=[r[0]+r[2]/2,dy-.55];L1.ironDoor=d}}
   cryptSecretSet();
   {const r=RR('ab_nightn');if(r){const d=wdPlace(r[0],r[1]+r[3]-1,r[2],{locked:1,sw:-1});d.burn=[r[0]+r[2]/2,r[1]+r[3]+2.2];L1.nightDoor=d}}
   // the choir: candle stands either side of the north door, the stalls down both walls
@@ -101,11 +101,11 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   {/* set against walls and the room's own edges on purpose, so not held to the doorway clearance */const P2=(x,y,f,v,d)=>{const k=x+y*W;if((solid[k]&&solid[k]!==11)||AB[k]<0)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true};
   {const r=RR('ab_gate');if(r){/* no barricade (it didn't read): a few pews shoved about at odd angles, the way up the middle left clear; boards float in the flood */
     const[x,y]=r,st=J0start(),PW=(a,b,d)=>{if(Math.abs(a+.5-st[0])<2.6&&Math.abs(b+.5-st[1])<2.6)return;P2(a,b,FT.PEW,2,d)};
-    for(const[a,b,n,d]of[[0,1,3,0],[1,4,3,1],[0,8,2,0],[10,2,3,1],[9,7,3,0]])for(let q=0;q<n;q++)PW(x+a+(d?0:q),y+b+(d?q:0),d)}}
+    for(const[a,b,n,d]of[[0,1,2,0],[1,3,3,1],[6,1,3,1],[6,5,2,0]])for(let q=0;q<n;q++)PW(x+a+(d?0:q),y+b+(d?q:0),d)}}
   {const r=RR('ab_lodge');if(r){const[x,y,w,h]=r;P2(x+1,y+1,FT.STABLE,2);P2(x+1,y+2,FT.CHAIR,2,0);if(P2(x+3,y,FT.CANDST,2))L1.candles.push({x:x+3.5,y:y+.6});P2(x,y+h-1,FT.BARREL,3)}}}
   // the scriptorium, by the gate: rows of sloped writing desks either side of the walk up the middle, each with its stool, facing north to
   // the light; shelves of books along the north wall. The books are in the water now (crypt-flotsam.js)
-  {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2);for(const dx of[-12,-8,4,8])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx+(dx<0?0:-1);
+  {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the walk's middle line (between tiles m-1 and m) */;for(const dx of[-9,-5,3,7])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx;/* mirrored about the walk */
       if(run(dxx,y+b,2,FT.DESK,2,0))put(dxx+(dx<0?1:0),y+b+1,FT.CHAIR,2,0)}
     run(x+2,y,7,FT.SHELF,2,0);run(x+w-9,y,7,FT.SHELF,2,0)}}
   // the chapter house: a dead brother laid out on a bier in the middle, as if for a funeral no one came to

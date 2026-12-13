@@ -21,7 +21,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'gard.arena.stones',id:'ring_stone',box:q=>[X(q[0]-.8),Y(q[1]-.9),X(q[0]+.8),Y(q[1]+.6),q[1]+.3,q[0],q[1]]},
   {src:'L1.flot',id:'flotsam',box:o=>[X(o.x-.5),Y(o.y-.9),X(o.x+.5),Y(o.y-.1),o.y,o.x,o.y]},
   {src:'L1.bells',id:'bell_rope',box:b=>[X(b.x-.6),Y(b.y-8),X(b.x+.6),Y(b.y+.8),b.y+.5,b.x,b.y]},
-  {src:'WDOORS',id:'door_wood',box:d=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(d.y)+TS;return[X(d.x),fy-(WDR.H+1+(d.st==='open'&&d.sw<0?d.w*8*WDR.DEPTH:0))*u,X(d.x+d.w),fy+(d.st==='open'&&d.sw>0?d.w*8*WDR.DEPTH*u:0),d.y+.9,d.x+d.w/2,d.y]}},
+  {src:'WDOORS',id:'door_wood',box:d=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(d.y)+TS;return[X(d.x),fy-((d.h||WDR.H)+1+(d.st==='open'&&d.sw<0?d.w*8*WDR.DEPTH:0))*u,X(d.x+d.w),fy+(d.st==='open'&&d.sw>0?d.w*8*WDR.DEPTH*u:0),d.y+.9,d.x+d.w/2,d.y]}},
   {src:'gard.lp',id:'loose_plank',box:L=>[X(L.x-L.len/2),Y(L.y-.6),X(L.x+L.len/2),Y(L.y+.6),L.y+.3,L.x,L.y]},
   {src:'gard.ruins',id:'ruined_hut',box:R=>[X(R.x),Y(R.y-2.4),X(R.x+R.w),Y(R.y+R.d),R.y+R.d,R.x,R.y]},
   {src:'gard.huts',id:'worb_hut',box:(R,u)=>{const A=gCragArt(R),b=inspArtBox(A,R.x+R.w/2,R.y+R.d/2,A.W0/2,A.ay,u);return[...b,R.y+R.d,R.x,R.y]}},

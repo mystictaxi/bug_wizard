@@ -40,11 +40,12 @@ function wdAng(d){if(d.st!=='open')return 0;const f=Math.min(WDR.ANG.length-1,1+
 function wdFade(d){if(d.st!=='open')return 0;const f=1+Math.floor((t-d.t0)/WDR.STEP)-(WDR.ANG.length-1);return f<=0?0:Math.min(WDR.FADE,Math.ceil(f/2))}
 const WD_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 /* a leaf's face, column by column from the hinge (u) and row by row from the top outline (v 0..H): colour, or '' for none. Cached per door */
-function wdLeaf(d,Lw,q){const c=d.lc||(d.lc={}),key=Lw+'|'+q;if(c[key])return c[key];const P0=WD_PAL[d.pal]||WD_PAL.castle,H=WDR.H,K='#08070a',cols=[];
+function wdLeaf(d,Lw,q){const c=d.lc||(d.lc={}),key=Lw+'|'+q;if(c[key])return c[key];const P0=WD_PAL[d.pal]||WD_PAL.castle,H=d.h||WDR.H,Wpx=d.w*16,K='#08070a',cols=[];
   let h=(d.hs+q*977)>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)>>>8;
   const crack=rn()%3?-1:2+rn()%(Lw-4),cv=4+rn()%(H-14),cl=6+rn()%8;
   for(let u=0;u<Lw;u++){const col=[];for(let v=0;v<=H;v++){let s;
-      if(v===0||v===H||u===Lw-1||u===0)s=K;/* the outline: top, foot, free edge and hinge edge */
+      const gx=d.leaves===2?(q?Wpx-1-u:u):(d.hinge==='w'?u:Wpx-1-u),vt=d.arch?wdArchTop(d,gx):0;/* an arched door: the leaves' tops follow the arch */
+      if(v<vt){col.push('');continue}if(v===vt||v===0||v===H||u===Lw-1||u===0)s=K;/* the outline: top, foot, free edge and hinge edge */
       else{const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;/* boards four wide, lit on the hinge side, split from the next */
         if(v===1)s=P0.l;/* the top edge catches the light */
         if(u===crack&&v>=cv&&v<cv+cl)s=P0.d;
@@ -52,8 +53,17 @@ function wdLeaf(d,Lw,q){const c=d.lc||(d.lc={}),key=Lw+'|'+q;if(c[key])return c[
         if(P0.alg&&v>=H-2-((d.hs>>>(u%13))&1))s=v===H-1?P0.alg:P0.alg2/* algae where the water laps it */}
       col.push(s)}cols.push(col)}
   return c[key]=cols}
+/* a great arched door (the abbey church's): how far down from the door's top the arch is at column gx (art px across the doorway) */
+function wdArchTop(d,gx){const W2=d.w*8,rise=Math.round((d.h||WDR.H)*.42),q=(gx+.5-W2)/W2;return Math.round(rise*(1-Math.sqrt(Math.max(0,1-q*q))))}
+/* its stone: the spandrels above the arch filled with the wall's blocks, a ring of voussoirs round it, jambs down both sides */
+function wdArchDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,K='#08070a',S=['#3a4466','#2c3450','#1a1e30'];
+  for(let gx=-4;gx<Wpx+4;gx++){const g=Math.max(0,Math.min(Wpx-1,gx)),vt=gx<0||gx>=Wpx?H:wdArchTop(d,g);
+    if(gx<0||gx>=Wpx){/* the jambs */R(gx,-H-1,1,H+1,gx===-4||gx===Wpx+3?K:(((gx+4)%4===1)?S[0]:S[1]));continue}
+    for(let v=0;v<vt-4;v++){const row=v>>2,br=((gx+(row&1)*4)%8===0)||(v&3)===3;R(gx,-H-1+v,1,1,br?S[2]:S[1])}/* the spandrel blocks */
+    for(let v=Math.max(0,vt-4);v<vt;v++){const vs=((gx*7)>>4)%2;R(gx,-H-1+v,1,1,v===vt-4?K:vs?S[0]:S[1])}/* the voussoirs */}
+  R(-4,-H-2,Wpx+8,1,K)}
 /* draw a whole door at its foot line: shut, swinging, or open against its jambs */
-function wdDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
+function wdDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=d.h||WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
     rat=d.st==='shut'&&t-d.rt<WDR.RATTLE?((Math.floor((t-d.rt)*30)&1)?u:-u):0;
   const R=(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=MU(c);ctx.fillRect(Math.round(fx+px*u+rat),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))};
   const leaf=(q,hx,dir)=>{/* q: which leaf; hx: its hinge, in art px from the door's west edge; dir: 1 opens to the east of the hinge, -1 west */
@@ -66,6 +76,7 @@ function wdDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,
       while(v0<=H){let v1=v0;while(v1+1<=H&&col[v1+1]===col[v0])v1++;R(px,-H-1+v0+dy,1,v1-v0+1,col[v0]);v0=v1+1}
       if(ti>=0){const kk=d.ks[ti],ch=fburn[kk]>0?1-fburn[kk]/3.2:0;if(ch>0)R(px,-H-1,1,H+1,`rgba(0,0,0,${(ch*.8).toFixed(2)})`)}}};
   if(d.leaves===2){leaf(0,0,1);leaf(1,Wpx,-1)}else if(d.hinge==='w')leaf(0,0,1);else leaf(0,Wpx,-1);
+  if(d.arch)wdArchDraw(d,R);
   if(a===0){const P0=WD_PAL[d.pal]||WD_PAL.castle,K='#08070a',hy=-10/* waist height: 9 px up */,mx=d.leaves===2?Wpx/2:d.hinge==='w'?Wpx-6:6;
     if(d.locked){/* a hasp across the meeting edge (or by the free edge) and a padlock hung from it */R(mx-4,hy-3,8,3,K);R(mx-3,hy-2,6,1,P0.il);R(mx-2,hy-1,4,1,K);R(mx-2,hy-3,1,3,K);R(mx+1,hy-3,1,3,K);
       R(mx-3,hy,7,6,K);R(mx-2,hy+1,5,4,P0.il);R(mx-2,hy+1,5,1,P0.rv);R(mx,hy+2,1,2,K)}
