@@ -10724,7 +10724,7 @@ function skullQueue(vis){for(const e of skulls)if(vis(e.x,e.y)&&e.st!=='under'){
    ghoul, swallowing it to win back some health. Hurt by the flame and the sword like anything else; the head is the only target. */
 /* the fight (tongue, bites, damage); off, it only follows you once it has seen you */
 const SK_FIGHT=true;
-const SK_HP=260,SK_REACH=7.5,SK_LASH=30/* tiles/s out */,SK_SLAP=1,SK_SLAPL=4.6/* the slap's reach */,SK_REEL=1.7/* tiles/s in, with you on it */,SK_SHAKE=8,SK_CHOMPS=3,SK_BITE=1,SK_SPIT=1,SK_GLIDE=3,SK_R=2.3/* its body, for pushing you out */;
+const SK_HP=320,SK_REACH=7.5,SK_LASH=30/* tiles/s out */,SK_SLAP=1.25,SK_SLAPL=4.6/* the slap's reach */,SK_REEL=1.7/* tiles/s in, with you on it */,SK_SHAKE=8,SK_CHOMPS=3,SK_BITE=1.25,SK_SPIT=1,SK_GLIDE=3,SK_R=2.3/* its body, for pushing you out */;
 const SK_START_D=30/* it never lies nearer the start than this (tiles) */;
 function skullPlace(){skulls.length=0;if(!CRY)return;const st=L1.start||[P.x,P.y],ok=[];
   /* where it lies: anywhere in the crypt's passages it fits, well away from the start, picked at random each time */
@@ -10733,7 +10733,7 @@ function skullPlace(){skulls.length=0;if(!CRY)return;const st=L1.start||[P.x,P.y
   if(best)skulls.push({x:best[0],y:best[1],yaw:0,hp:SK_HP,max:SK_HP,st:'stalk',k:0,cd:1.5,tl:0,flash:0,room:null})}
 /* its body is a circle SK_BODY across its middle: free if no wall cell comes within it */
 const SK_BODY=2.3;
-const SK_CONE=.5/* the tongue only leaves its mouth this far (radians) either side of where it faces */,SK_TURN=1.7,SK_CHG=12/* tiles/s, charging */,SK_RAM=1,SK_PUKE=70/* larvae it sprays each time, more each time */;
+const SK_CONE=.5/* the tongue only leaves its mouth this far (radians) either side of where it faces */,SK_TURN=1.7,SK_CHG=12/* tiles/s, charging */,SK_RAM=1.25,SK_PUKE=70/* larvae it sprays each time, more each time */;
 /* is (x, y) in front of its face, within a radians? */
 function skullInCone(e,x,y,a=SK_CONE){return Math.abs(skWrap(Math.atan2(x-e.x,y-e.y)-e.yaw))<a}
 /* the tongue's angle (atan2(dy, dx)) held inside the cone in front of its face */
@@ -10787,7 +10787,7 @@ function skullTongueHurt(e,d){e.tgD=(e.tgD||0)+d*SK_TOUGH*SK_TONGUEX;if(e.tgD<SK
 function skullBlindTo(e,x,y){if(!e.blind)return false;const fx=Math.sin(e.yaw),fy=Math.cos(e.yaw),s=(x-e.x)*-fy+(y-e.y)*fx/* + toward eye 0's side */;return s>.4?!!(e.blind&1):s<-.4?!!(e.blind&2):e.blind===3}
 /* the tell before any tongue attack: it rears up out of the water, shuddering, slime churning round it */
 function skullTellFx(e,dt){e.rear=Math.min(1,(e.rear||0)+dt*3);e.lean=Math.sin(e.k*55)*.03;if(CRY&&CRY.dr&&Math.random()<dt*14){const a=Math.random()*6.283;CRY.dr.push({x:e.x+Math.cos(a)*2.4,y:e.y+Math.sin(a)*.9+.3,b:t})}if(Math.random()<dt*10)burst(e.x+rnd(-2,2),e.y+rnd(0,.5),3,'#5a8a8a',3)}
-const SK_STELL=.7/* the slap's wind-up */,SK_TELL=1.15/* how long it winds up before the tongue lashes out */,SK_PUKE_AT=[.75,.5,.25]/* the last at a quarter, and it no longer dives after it */;
+const SK_STELL=.55/* the slap's wind-up */,SK_TELL=.9/* how long it winds up before the tongue lashes out */,SK_PUKE_AT=[.75,.5,.25]/* the last at a quarter, and it no longer dives after it */;
 /* in its last quarter the dead come up out of the water round you, one after another, while it's above water */
 function skullGhouls(e,dt){if(e.hp>e.max*.25||skullGone(e)||e.st==='lurk'||state!=='play'||!CRY)return;e.gT=(e.gT??1.5)-dt;if(e.gT>0)return;e.gT=rnd(3.5,5.5);
   if(ghouls.filter(g=>g.st!=='die'&&g.st!=='sunk'&&!g.eaten&&Math.hypot(g.x-P.x,g.y-P.y)<14).length>=6)return;
