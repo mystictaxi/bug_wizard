@@ -27,7 +27,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 8. Spaces have a point: dread before action, rooms that tell you something, something to exploit in every fight space.
 9. Regions blend: where one region meets the next (forest into bog), ground, plants, water and light change gradually, never a sudden shift.
 10. Layouts are JSON in `levels/`; a new map gets a title-screen button, a `MAPS` line in the pieces audit, and bot goals. Push straight away with a capture sheet.
-11. Doors: every door that opens is the door template (`wdPlace`, `src/world/wood-doors.js`; level JSON doorway state `wood`/`locked`): one leaf or two (not every doorway double), Action arrow, opening animation, locked ones rattle and must be burnt; wood in the place's colours (`WD_PAL`); the bot opens or burns it (`doorStep`).
+11. Doors: every door that opens is the door template (`wdPlace`, `src/world/wood-doors.js`; level JSON doorway state `wood`/`locked`): one leaf up to two tiles wide, two leaves when wider (automatic), Action arrow, opening animation, locked ones rattle and must be burnt; wood in the place's colours (`WD_PAL`); the bot opens or burns it (`doorStep`).
 
 **Enemies and bosses**
 1. Gross, scary, a little goofy; bosses needn't be animals; fresh ideas over genre staples.

@@ -15,10 +15,10 @@ const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture'
 let WDOORS=[],WD_AT=null;
 function wdPal(){return CRM?'monastery':CGM?'bog':'castle'}
 function wdIdx(){if(!WD_AT||WD_AT.length!==N||WD_AT.n>WDOORS.length/* the list was emptied (a new map, the studio) */){WD_AT=new Int16Array(N).fill(-1);WDOORS.forEach((d,q)=>{for(const k of d.ks)WD_AT[k]=q});WD_AT.n=WDOORS.length}return WD_AT}
-/* a door across a horizontal doorway: x (west tile), y (its row), w tiles; o: locked, leaves (1 or 2), hinge ('w'/'e' for one leaf),
+/* a door across a horizontal doorway: x (west tile), y (its row), w tiles (over two wide it hangs as two leaves, else one); o: locked, hinge ('w'/'e' for one leaf),
    sw (-1 swings north, 1 south), solid (2 standing in a passage, 8 set in a wall), pal (WD_PAL key; else this map's) */
 function wdPlace(x,y,w,o){o=o||{};const ks=[];for(let a=0;a<w;a++)ks.push(x+a+y*W);const sv=o.solid||2;for(const k of ks){solid[k]=sv;furn[k]=FT.DOOR;fdir[k]=0;fburn[k]=0;fheat[k]=0}
-  const hs=((x*73856093)^(y*19349663))>>>0,d={x,y,w,ks,leaves:o.leaves||(w>=3?2:1),hinge:o.hinge||(hs&1?'e':'w'),locked:!!o.locked,sw:o.sw||-1,pal:o.pal||wdPal(),sv,st:'shut',t0:0,rt:-9,hs,
+  const hs=((x*73856093)^(y*19349663))>>>0,d={x,y,w,ks,leaves:w>2?2:1/* over two tiles wide, always two leaves */,hinge:o.hinge||(hs&1?'e':'w'),locked:!!o.locked,sw:o.sw||-1,pal:o.pal||wdPal(),sv,st:'shut',t0:0,rt:-9,hs,
     out:[x+w/2,o.sw>0?y-.45:y+1.45]/* a spot in front, on the side it opens away from */};
   WDOORS.push(d);const I=wdIdx();for(const k of ks)I[k]=WDOORS.length-1;I.n=WDOORS.length;return d}
 function wdAdopt(k){if(furn[k]!==FT.DOOR)return null;let a=k;while(furn[a-1]===FT.DOOR&&(a-1)%W<k%W)a--;let b=k;while(furn[b+1]===FT.DOOR&&(b+1)%W>k%W)b++;
@@ -33,7 +33,7 @@ function wdNear(){if(!WDOORS.length)return null;let best=null,bd=1e9;for(const d
 function wdBarred(d){return d.bar?(P.y<d.y+.5?-1:1)!==d.bar:false}
 function wdOpen(d){if(d.locked||wdBarred(d)){d.rt=t;sfx('rattle');shake=Math.max(shake,.12);return}
   d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
-/* the leaves' angle now: four hard steps out, then edge-on */
+/* the leaves' angle now: hard steps out until flat to the wall */
 function wdAng(d){if(d.st!=='open')return 0;const f=Math.min(WDR.ANG.length-1,1+Math.floor((t-d.t0)/WDR.STEP));return WDR.ANG[f]}
 /* flat against the wall, the leaves dither out: 0 whole .. WDR.FADE gone */
 function wdFade(d){if(d.st!=='open')return 0;const f=1+Math.floor((t-d.t0)/WDR.STEP)-(WDR.ANG.length-1);return f<=0?0:Math.min(WDR.FADE,Math.ceil(f/2))}

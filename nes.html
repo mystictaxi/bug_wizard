@@ -1192,8 +1192,8 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   L1.candles=[];const cand=(x,y)=>{if(put(x,y,FT.CANDST,2))L1.candles.push({x:x+.5,y:y+.6})};
   // the doors. The church's cloister door: iron-bound, it can't burn, and it is barred on the church side (lift the bar from inside).
   // The dormitory's night passage: a wooden door, locked: burn it
-  {const r=RR('ab_iron');if(r){const d=wdPlace(r[0],r[1],r[2],{leaves:2,sw:-1,pal:'iron'});d.iron=1;d.bar=-1/* barred on its north side: opens only from there */;d.out=[r[0]+r[2]/2,r[1]-.55];L1.ironDoor=d}}
-  {const r=RR('ab_nightn');if(r){const d=wdPlace(r[0],r[1]+r[3]-1,r[2],{locked:1,leaves:1,sw:-1});d.burn=[r[0]+r[2]/2,r[1]+r[3]+2.2];L1.nightDoor=d}}
+  {const r=RR('ab_iron');if(r){const d=wdPlace(r[0],r[1],r[2],{sw:-1,pal:'iron'});d.iron=1;d.bar=-1/* barred on its north side: opens only from there */;d.out=[r[0]+r[2]/2,r[1]-.55];L1.ironDoor=d}}
+  {const r=RR('ab_nightn');if(r){const d=wdPlace(r[0],r[1]+r[3]-1,r[2],{locked:1,sw:-1});d.burn=[r[0]+r[2]/2,r[1]+r[3]+2.2];L1.nightDoor=d}}
   // the choir: candle stands either side of the north door, the stalls down both walls
   {const r=RR('ab_choir');if(r){const[x,y,w,h]=r;cand(x+6,y);cand(x+w-7,y);for(let q=3;q<h-1;q+=2){run(x+1,y+q,3,FT.PEW,2,1);run(x+w-4,y+q,3,FT.PEW,2,3)}}}
   // the nave: the roof has come down across it in heaps, with pews thrown among them, so the way south to the bell winds side to side
@@ -1218,11 +1218,11 @@ function cryptRooms(chests){const M=L1.rmMask=new Uint8Array(N),rooms=L1.regions
   const free=(x,y)=>{const k=x+y*W;return x>0&&y>0&&x<W-1&&y<H-1&&!solid[k]&&!clr[k]&&M[k]>1},put=(x,y,f,v,d)=>{if(!free(x,y))return false;const k=x+y*W;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true},
     run=(x,y,n,f,v,d)=>{for(let q=0;q<n;q++)if(!free(x+q,y))return false;for(let q=0;q<n;q++)put(x+q,y,f,v,d);return true},block=(x,y,w2,h2,f,v)=>{for(let b=0;b<h2;b++)for(let a=0;a<w2;a++)if(!free(x+a,y+b))return false;for(let b=0;b<h2;b++)for(let a=0;a<w2;a++)put(x+a,y+b,f,v);return true};
   /* a doorway that runs north-south is shut by a wooden door across it, at the room's end (the door template, wdPlace): it swings into the
-     room. Some hang as one leaf, some as two; some are locked and must be burnt down. L1.rdoors lists them, with a spot outside to burn from
+     room (three tiles wide, so two leaves); some are locked and must be burnt down. L1.rdoors lists them, with a spot outside to burn from
      (the bot's, burn) */
   L1.rdoors=[];const DR=[];L1.regions.forEach(r=>{if(!/^door.*s$/.test(r.id))return;const[x,y,w,h]=r.rects[0],up=M[x+1+(y-1)*W]>1,dy=up?y:y+h-1,ks=[];for(let a=0;a<w;a++){const k=x+a+dy*W;if(solid[k])return;ks.push(k)}DR.push([x,dy,w,up])});
-  {const n=DR.length,lk=shuffle(DR.map((_,q)=>q)).slice(0,Math.max(n>1?1:0,Math.round(n*.4))),one=shuffle(DR.map((_,q)=>q)).slice(0,Math.ceil(n/2));
-   DR.forEach(([x,dy,w,up],q)=>{const d=wdPlace(x,dy,w,{locked:lk.includes(q),leaves:one.includes(q)?1:2,sw:up?-1:1});d.burn=[x+w/2,up?dy+3.2:dy-2.2];L1.rdoors.push(d)})}
+  {const n=DR.length,lk=shuffle(DR.map((_,q)=>q)).slice(0,Math.max(n>1?1:0,Math.round(n*.4)))
+   DR.forEach(([x,dy,w,up],q)=>{const d=wdPlace(x,dy,w,{locked:lk.includes(q),sw:up?-1:1});d.burn=[x+w/2,up?dy+3.2:dy-2.2];L1.rdoors.push(d)})}
   const withChest=rooms.map((_,q)=>q).sort(()=>Math.random()-.5).slice(0,2);
   rooms.forEach((r,q)=>{const[x,y,w,h]=r.rects[0],mx=x+(w>>1);
     if(r.mk==='chapel'){run(mx-1,y,3,FT.ALTAR,2);put(mx-3,y,FT.CANDST,2);put(mx+3,y,FT.CANDST,2);for(const py of[y+3,y+5]){run(x+2,py,5,FT.PEW,2);run(x+w-7,py,5,FT.PEW,2)}}
@@ -1752,7 +1752,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     for(const n of[...nests,...covers.filter(c=>!c.nest&&Math.random()<.6).map(c=>({fx:c.x+c.w/2,fy:c.y+c.h/2}))]){for(let q=0;q<4;q++){const a=Math.random()*6.283,r=rnd(2.5,6);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,'wreck')}for(let q=0;q<Math.floor(rnd(2,4));q++){const a=Math.random()*6.283,r=rnd(3,7);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,['sprawl','sprawl','prone','curl','half','scatter','skull','skull'][Math.random()*8|0])}}
     {const order=shuffle([0,1,2,3,4,5]);nests.forEach((n,i)=>n.mtheme=order[i%6])}}}
   doorMask=new Uint8Array(N);for(const d of doors)for(let q=0;q<d.w;q++)doorMask[d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W]=1;
-  for(const d of doors)if(d.wd&&d.horiz)wdPlace(d.x,d.y,d.w,{locked:d.wd==='locked',sw:-1,leaves:d.w>=3?2:1});/* wooden doors hung in the arches: they swing north, into the room beyond */
+  for(const d of doors)if(d.wd&&d.horiz)wdPlace(d.x,d.y,d.w,{locked:d.wd==='locked',sw:-1});/* wooden doors hung in the arches: they swing north, into the room beyond */
   if(CRM)cryptWalls();placeDecor(L1R);if(APM)for(const d of decor)d.lift=3;/* the ground floor is up the front steps: its windows sit higher */
   mkGhost();
   dripSpots=[];fallers=[];splashes=[];for(let q=0,tr=0;q<32&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:0});q++}
@@ -6718,10 +6718,10 @@ const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture'
 let WDOORS=[],WD_AT=null;
 function wdPal(){return CRM?'monastery':CGM?'bog':'castle'}
 function wdIdx(){if(!WD_AT||WD_AT.length!==N||WD_AT.n>WDOORS.length/* the list was emptied (a new map, the studio) */){WD_AT=new Int16Array(N).fill(-1);WDOORS.forEach((d,q)=>{for(const k of d.ks)WD_AT[k]=q});WD_AT.n=WDOORS.length}return WD_AT}
-/* a door across a horizontal doorway: x (west tile), y (its row), w tiles; o: locked, leaves (1 or 2), hinge ('w'/'e' for one leaf),
+/* a door across a horizontal doorway: x (west tile), y (its row), w tiles (over two wide it hangs as two leaves, else one); o: locked, hinge ('w'/'e' for one leaf),
    sw (-1 swings north, 1 south), solid (2 standing in a passage, 8 set in a wall), pal (WD_PAL key; else this map's) */
 function wdPlace(x,y,w,o){o=o||{};const ks=[];for(let a=0;a<w;a++)ks.push(x+a+y*W);const sv=o.solid||2;for(const k of ks){solid[k]=sv;furn[k]=FT.DOOR;fdir[k]=0;fburn[k]=0;fheat[k]=0}
-  const hs=((x*73856093)^(y*19349663))>>>0,d={x,y,w,ks,leaves:o.leaves||(w>=3?2:1),hinge:o.hinge||(hs&1?'e':'w'),locked:!!o.locked,sw:o.sw||-1,pal:o.pal||wdPal(),sv,st:'shut',t0:0,rt:-9,hs,
+  const hs=((x*73856093)^(y*19349663))>>>0,d={x,y,w,ks,leaves:w>2?2:1/* over two tiles wide, always two leaves */,hinge:o.hinge||(hs&1?'e':'w'),locked:!!o.locked,sw:o.sw||-1,pal:o.pal||wdPal(),sv,st:'shut',t0:0,rt:-9,hs,
     out:[x+w/2,o.sw>0?y-.45:y+1.45]/* a spot in front, on the side it opens away from */};
   WDOORS.push(d);const I=wdIdx();for(const k of ks)I[k]=WDOORS.length-1;I.n=WDOORS.length;return d}
 function wdAdopt(k){if(furn[k]!==FT.DOOR)return null;let a=k;while(furn[a-1]===FT.DOOR&&(a-1)%W<k%W)a--;let b=k;while(furn[b+1]===FT.DOOR&&(b+1)%W>k%W)b++;
@@ -6736,7 +6736,7 @@ function wdNear(){if(!WDOORS.length)return null;let best=null,bd=1e9;for(const d
 function wdBarred(d){return d.bar?(P.y<d.y+.5?-1:1)!==d.bar:false}
 function wdOpen(d){if(d.locked||wdBarred(d)){d.rt=t;sfx('rattle');shake=Math.max(shake,.12);return}
   d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
-/* the leaves' angle now: four hard steps out, then edge-on */
+/* the leaves' angle now: hard steps out until flat to the wall */
 function wdAng(d){if(d.st!=='open')return 0;const f=Math.min(WDR.ANG.length-1,1+Math.floor((t-d.t0)/WDR.STEP));return WDR.ANG[f]}
 /* flat against the wall, the leaves dither out: 0 whole .. WDR.FADE gone */
 function wdFade(d){if(d.st!=='open')return 0;const f=1+Math.floor((t-d.t0)/WDR.STEP)-(WDR.ANG.length-1);return f<=0?0:Math.min(WDR.FADE,Math.ceil(f/2))}
