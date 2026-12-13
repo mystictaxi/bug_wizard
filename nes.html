@@ -1459,11 +1459,10 @@ const FLOT={N:45/* one piece to this many wet tiles in an abbey room */,MAZE:150
 const FLOT_K={board:{r:.42},bowl:{r:.28},book:{r:.3},stick:{r:.24}};
 function cryptFlotLay(){const out=[];L1.flot=out;if(!CRY)return out;const regs=L1.regions||[],taken=[];
   const ok=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=i+a+(j+b)*W;if(k<0||k>=N||!CRY.d[k]||(solid[k]&&solid[k]!==11))return false}return!taken.some(o=>Math.hypot(o.x-x,o.y-y)<.75)},far=(x,y)=>!taken.some(o=>Math.hypot(o.x-x,o.y-y)<4);
-  const mix=id=>/^ab_court$/.test(id)?['book','book','book','board']:/^(swarm_ref|ab_kitchen)$/.test(id)?['bowl','bowl','board','stick']:/^ab_(choir|nave|chapter|tower)$/.test(id)?['book','board','board','stick']:/^ab_/.test(id)?['board','stick','bowl']:['board','board','stick'];
-  for(const r of regs){const ab=r.role==='abbey';if(!ab&&r.role!=='crypt')continue;for(const[x,y,w,h]of r.rects){if(w<3||h<3)continue;const n=r.id==='ab_gate'?6/* the first room: two knots afloat */:Math.floor(w*h/(ab?FLOT.N:FLOT.MAZE)+Math.random()*.8),ks=mix(r.id||'');
-    /* always in a knot of 3 or 4 (they read as wreckage, not as one stray thing): n pieces become about n/3 knots */
-    const nk=Math.max(n?1:0,Math.round(n/3));for(let g=0,tr=0;g<nk&&tr<nk*40;tr++){const cx=x+2+Math.random()*(w-4),cy=y+2+Math.random()*(h-4);if(!ok(cx,cy)||!far(cx,cy))continue;g++;
-      const m=3+(Math.random()<.5?1:0);for(let q=0,t2=0;q<m&&t2<40;t2++){const a=Math.random()*6.283,d=q?.6+Math.random()*.8:0,fx=cx+Math.cos(a)*d,fy=cy+Math.sin(a)*d*.8;if(!ok(fx,fy))continue;const kind=q===0?(ks[0]):ks[Math.random()*ks.length|0];
+  for(const r of regs){const ab=r.role==='abbey';if(!ab&&r.role!=='crypt')continue;for(const[x,y,w,h]of r.rects){if(w<3||h<3)continue;const n=r.id==='ab_gate'?8/* the first room: two knots afloat */:Math.floor(w*h/(ab?FLOT.N:FLOT.MAZE)+Math.random()*.8);
+    /* always a knot of four, one of each shape (board, bowl, book, stick): wreckage, never a clump of the same thing */
+    const nk=Math.max(n?1:0,Math.round(n/4));for(let g=0,tr=0;g<nk&&tr<nk*40;tr++){const cx=x+2+Math.random()*(w-4),cy=y+2+Math.random()*(h-4);if(!ok(cx,cy)||!far(cx,cy))continue;g++;
+      const ks=Object.keys(FLOT_K).sort(()=>Math.random()-.5);for(let q=0,t2=0;q<ks.length&&t2<60;t2++){const a=Math.random()*6.283,d=q?.6+Math.random()*.8:0,fx=cx+Math.cos(a)*d,fy=cy+Math.sin(a)*d*.8;if(!ok(fx,fy))continue;const kind=ks[q];
         const o={x:fx,y:fy,vx:0,vy:0,a:Math.random()*Math.PI,va:0,kind,r:FLOT_K[kind].r,len:kind==='board'?8+(Math.random()*5|0):5,ph:Math.random()*6.283,hs:(Math.random()*1e9)|0};out.push(o);taken.push(o);q++}}}}
   return out}
 function cryptFlotTick(dt){if(!CRM||!CRY)return;if(!L1.flot)cryptFlotLay();const F=L1.flot;if(!F.length||dt<=0)return;
