@@ -6,6 +6,11 @@ let BOOTS=/(^|[#&])boots\b/.test(location.hash)?1:0;
 const BOG_ARENA=9;/* the snapping turtle's ring of boards, its radius in tiles */const BOG_SEED=20261212;/* the bog's fixed layout */const BOG_WADE=1.2;const BOG_WIG_T=12;/* seconds of wiggling you have in you before the mud wins *//* tiles you can wade into a pool before it is too deep (the big pond: CRG_WADE) */
 // ---- the layout, before the ponds: no ledges; Worb's hut on firm peat beside the boardwalk at the middle; a few gaps in the boardwalk
 // where you cross the mud on foot
+/* the boards run only in the player's 8 facings, so a plank he lays lines up with them: from p to q in straight and 45-degree runs
+   (an odd angle becomes a straight run, the diagonal, then the rest of the straight run); the points after p */
+function bogOct(p,q){const dx=q[0]-p[0],dy=q[1]-p[1],ax=Math.abs(dx),ay=Math.abs(dy),e=1e-6;if(ax<e||ay<e||Math.abs(ax-ay)<e)return[q];
+  const m=Math.min(ax,ay),sx=Math.sign(dx),sy=Math.sign(dy),rx=ax>ay?(ax-m)*sx:0,ry=ay>ax?(ay-m)*sy:0,h=Math.abs(rx+ry)>=2?Math.round(Math.abs(rx+ry)/2)*Math.sign(rx+ry):0,hx=rx?h:0,hy=ry?h:0;
+  const out=[];if(hx||hy)out.push([p[0]+hx,p[1]+hy]);out.push([p[0]+hx+m*sx,p[1]+hy+m*sy]);out.push(q);return out}
 function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Array(N),FH:new Uint8Array(N),RP:new Uint8Array(N),runs:[],ramps:[]};
   /* you come in at the top; Worb's hut stands in the bottom right corner, the boardwalk winding down to it */
   const hx=rx+rw-16,hy=ry+rh-14;G.isle={x:hx+3,y0:hy-3,x0:hx,x1:hx+6,yb:hy};mark(hx-3,hy-9,14,14,0);const H=G.isle;
@@ -34,10 +39,13 @@ function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Ar
       let m=null,md=1e9;for(const P0 of main){const dd=Math.hypot(P0[0]-x,P0[1]-y)-R;if(dd<md){md=dd;m=P0}}if(md>14)continue;cand.push([x,y,m,md])}
     cand.sort((a,b)=>Math.hypot(b[0]-L1.start[0],b[1]-L1.start[1])-Math.hypot(a[0]-L1.start[0],a[1]-L1.start[1]));const A=cand[0];
     if(A){/* four arcs of boards, a flat stone set in the ring between them at north, east, south and west (the boards can be broken; the stones can't) */
-      const[x,y,m]=A,n=16,V=[],ST=[],ga=1.25/R;for(let i=0;i<n;i++){const a=6.283*i/n;if(i%4===0){V.push([x+Math.cos(a-ga)*R,y+Math.sin(a-ga)*R,1],[x+Math.cos(a+ga)*R,y+Math.sin(a+ga)*R,0]);ST.push([x+Math.cos(a)*R,y+Math.sin(a)*R])}else{const r=R+(rn()-.5)*.6;V.push([x+Math.cos(a)*r,y+Math.sin(a)*r,0])}}
+      const[x,y,m]=A,V=[],ST=[],Ro=R/Math.cos(Math.PI/8)/* an octagon: its edges' middles R out */,C=a=>[x+Math.cos(a)*Ro,y+Math.sin(a)*Ro];for(let i=0;i<12;i++)rn();/* (the draws the old round ring took, so what's laid after stays put) */
+      for(let i=0;i<8;i++){const P0=C(Math.PI/8*(2*i-1)),P1=C(Math.PI/8*(2*i+1));V.push([...P0,0]);if(i%2===0){/* a flat stone in the middle of this edge: E, S, W, N */const L=Math.hypot(P1[0]-P0[0],P1[1]-P0[1]),ux=(P1[0]-P0[0])/L,uy=(P1[1]-P0[1])/L,mx=(P0[0]+P1[0])/2,my=(P0[1]+P1[1])/2;V.push([mx-ux*1.25,my-uy*1.25,1],[mx+ux*1.25,my+uy*1.25,0]);ST.push([mx,my])}}
       for(let i=0;i<V.length;i++){const P0=V[i],P1=V[(i+1)%V.length];if(P0[2])continue;/* the gap where a stone sits */bw.push([P0[0],P0[1],P1[0],P1[1],3])}
-      let vi=1,vd=1e9;V.forEach((v,i)=>{const d=Math.hypot(v[0]-m[0],v[1]-m[1]);if(d<vd&&i%5!==0&&!v[2]&&!(V[(i+V.length-1)%V.length][2])){vd=d;vi=i}});bw.push([m[0],m[1],V[vi][0],V[vi][1],3]);
+      let vi=0,vd=1e9;V.forEach((v,i)=>{const d=Math.hypot(v[0]-m[0],v[1]-m[1]);if(d<vd&&!v[2]&&!(V[(i+V.length-1)%V.length][2])){vd=d;vi=i}});bw.push([m[0],m[1],V[vi][0],V[vi][1],3]);
       G.arena={x,y,r:R,stones:ST};mark(Math.floor(x-R-2),Math.floor(y-R-2),Math.ceil(2*R+4),Math.ceil(2*R+4),0)}}
+  /* every run turned to the 8 facings, its ends where they were (so the walk, its turns, the huts' spurs and the ring keep their places) */
+  {const S=bw.splice(0);for(const[a,b,c,d,k]of S){let p=[a,b];for(const q of bogOct(p,[c,d])){bw.push([p[0],p[1],q[0],q[1],k]);p=q}}}
   /* the tiles the boards cover: walkable, over the water too (bogDeep lets you stand there) */
   const BT=G.bwT=new Uint8Array(N);for(const[a,b,c,d]of bw){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1;for(let y=Math.floor(Math.min(b,d))-1;y<=Math.max(b,d)+1;y++)for(let x=Math.floor(Math.min(a,c))-1;x<=Math.max(a,c)+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;
     const k=x+y*W,t=Math.max(0,Math.min(1,((x+.5-a)*dx+(y+.5-b)*dy)/L2));if(GM[k]||Math.hypot(x+.5-a-dx*t,y+.5-b-dy*t)>1.05)continue;BT[k]=1;G.path[k]=1}}}
@@ -236,7 +244,8 @@ function bogPine(T){const key='p'+T.sd+(T.lo?'l':'');if(GTREE_S.has(key))return 
 // ---- dead brush (a puzzle): thickets of dry dead branches ringing the end of a walkway, too thick to push through; burn them with the flame.
 // Each clump takes a few licks of flame, then catches; fire runs from clump to clump and leaves the way open. Solid while it stands (BOG_BRUSH_S)
 const BOG_BRUSH_S=17,BOG_DB=[[34,24,18],[64,46,32],[96,70,46],[126,94,60],[150,114,72]],BOG_DG=[[46,38,20],[74,62,30],[104,88,44]];
-function bogBrushLay(G){G.brush=new Map();G.bush=[];G.brushR=[];const M=G.bwMain||[];if(M.length<4)return;
+const BOG_BRUSH_ON=0;/* the thorn thickets across the walk are taken out: they only got in the way */
+function bogBrushLay(G){G.brush=new Map();G.bush=[];G.brushR=[];const M=G.bwMain||[];if(M.length<4||!BOG_BRUSH_ON)return;
   /* a thicket across the walk a little way from the start: a band of thorn bushes, wide enough that going round means the mud */
   let a=M[1],b=M[2],L=0;for(let i=1;i<M.length;i++){const d=Math.hypot(M[i][0]-M[i-1][0],M[i][1]-M[i-1][1]);if(L+d>=12){const f=(12-L)/d;a=[M[i-1][0]+(M[i][0]-M[i-1][0])*f,M[i-1][1]+(M[i][1]-M[i-1][1])*f];b=M[i];break}L+=d}
   const dx=b[0]-a[0],dy=b[1]-a[1],dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,nx=-uy,ny=ux,rn=gRng(4127);
