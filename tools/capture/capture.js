@@ -7,7 +7,7 @@
 //   title     heading over the sheet
 //   map       upgrades | crypt | crags | forest | l1 | approach | courtyard | studio:<subject>   (the title-screen buttons, the outdoor maps, or the studio)
 //   look      nes (default) | nes+crt | crt | plain   (the look button's four looks)
-//   view      [tiles wide, tiles high] of the window (default [7,5]), or "full" for the whole game view, HUD included;  anchor: "player" (default) or [x,y] in tiles
+//   view      [tiles wide, tiles high] of the window (default [7,5]), or "full" for the whole game view, HUD included;  anchor: "player" (default), [x,y] in tiles, or code giving [x,y] (run after each cell's set-up, e.g. "[D.x+D.w/2,D.y]")
 //   region    [x, y, w, h] in game-view px instead of a window round the anchor (negative x/y count from the right/bottom), e.g. a HUD corner
 //   scale     device pixel ratio of the capture (default 2);  zoom  size on the sheet, 1 = as big as in the game (default 1)
 //   clean     true (default): every cell starts with no bugs, effects, floating text or shake, full health, camera on the anchor
@@ -41,8 +41,8 @@ const CLEAN=`mites.length=0;beetles.length=0;parts.length=0;debris.length=0;feed
   const rows=R.rows&&R.rows.length?R.rows:[{label:'',js:''}],cols=R.cols&&R.cols.length?R.cols:[{label:'',js:''}],cells=[];
   for(const r of rows){const line=[];for(const c of cols){
     await ev(`${R.clean===false?'':CLEAN}${R.each||''};${r.js||''};${c.js||''}`);
-    await ev(`{const A=${JSON.stringify(R.anchor||'player')};const[ax,ay]=A==='player'?[P.x,P.y]:A;camX=ax;camY=ay}`);await step(settle);
-    const box=await ev(`(()=>{const A=${JSON.stringify(R.anchor||'player')};const[ax,ay]=A==='player'?[P.x,P.y]:A,r=cv.getBoundingClientRect(),k=r.width/VW;return{x:r.x+X(ax)*k,y:r.y+Y(ay)*k,ts:TS*k}})()`);
+    await ev(`{const A=${JSON.stringify(R.anchor||'player')};const[ax,ay]=A==='player'?[P.x,P.y]:typeof A==='string'?eval(A):A;camX=ax;camY=ay}`);await step(settle);
+    const box=await ev(`(()=>{const A=${JSON.stringify(R.anchor||'player')};const[ax,ay]=A==='player'?[P.x,P.y]:typeof A==='string'?eval(A):A,r=cv.getBoundingClientRect(),k=r.width/VW;return{x:r.x+X(ax)*k,y:r.y+Y(ay)*k,ts:TS*k}})()`);
     const full=R.view==='full'||!!R.region,cr=full?await ev(`(()=>{const r=cv.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})()`):null;
     const w=full?Math.round(cr.w):Math.round(vw*box.ts),h=full?Math.round(cr.h):Math.round(vh*box.ts),clip=R.region?(([rx,ry,rw,rh])=>({x:Math.round(cr.x+(rx<0?cr.w+rx:rx)),y:Math.round(cr.y+(ry<0?cr.h+ry:ry)),width:rw,height:rh}))(R.region):full?{x:Math.round(cr.x),y:Math.round(cr.y),width:w,height:h}:{x:Math.round(box.x-w/2),y:Math.round(box.y-h*.62),width:w,height:h};
     if(!FR){line.push([(await p.screenshot({clip})).toString('base64'),Math.round(clip.width*(R.zoom||1))]);continue}

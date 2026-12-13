@@ -1,0 +1,24 @@
+{
+  "title": "Door template: one leaf or two, open or locked",
+  "note": "Upgrade room's test doors (north wall), each centred. Action opens an unlocked one; a locked one (hasp and padlock) only rattles: burn it down. The ring pulls sit at his waist.",
+  "map": "upgrades",
+  "look": "nes",
+  "view": [6, 5],
+  "anchor": "[D.x+D.w/2,D.y-.1]",
+  "zoom": 2,
+  "setup": "window.WDRESET=D=>{for(const k of D.ks){solid[k]=2;furn[k]=FT.DOOR;fburn[k]=0;fheat[k]=0;fcaught[k]=0}D.st='shut';D.rt=-9;D.lc=null};window.NOBAR=1",
+  "each": "UNLIT=0;burning.length=0;for(const d of WDOORS)WDRESET(d)",
+  "rows": [
+    {"label": "One leaf", "js": "window.D=WDOORS[0]"},
+    {"label": "Two leaves", "js": "window.D=WDOORS[1]"},
+    {"label": "Locked, two", "js": "window.D=WDOORS[2]"},
+    {"label": "Locked, one", "js": "window.D=WDOORS[3]"}
+  ],
+  "cols": [
+    {"label": "Shut, in reach", "js": "P.x=D.x+D.w-.2;P.y=D.y+1.75;P.vx=P.vy=0;P.d8=2;camX=D.x+D.w/2;camY=D.y-.4"},
+    {"label": "Action", "js": "P.x=D.x+D.w-.2;P.y=D.y+1.75;P.vx=P.vy=0;P.d8=2;camX=D.x+D.w/2;camY=D.y-.4;wdOpen(D);D.t0=t-WDR.STEP-.01;D.rt=t-.02"},
+    {"label": "Opened / burnt", "js": "P.x=D.x+D.w+.8;P.y=D.y+3;P.vx=P.vy=0;P.d8=0;camX=D.x+D.w/2;camY=D.y-.4;if(D.locked){for(const k of D.ks){furn[k]=0;solid[k]=0}}else{wdOpen(D);D.t0=t-9}"},
+    {"label": "Unlit, shut", "js": "UNLIT=1;P.x=D.x+D.w+.8;P.y=D.y+1.6;P.vx=P.vy=0;P.d8=6;camX=D.x+D.w/2;camY=D.y-.4"}
+  ],
+  "settle": 2
+}

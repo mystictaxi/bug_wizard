@@ -1,0 +1,70 @@
+/* Doors: one template for every door that opens. A door is a row of FT.DOOR tiles across a doorway, hung as one leaf or two
+   (single on its hinge at one jamb, double meeting in the middle). Within reach a small arrow stands over it and Action opens it: the leaves
+   swing away into the room in four hard steps (true 1:1 oblique: a leaf turned by a narrows by cos a and its free edge climbs or drops by
+   sin a), then stand open at three quarters of a turn, nearly edge-on against the jambs, and the doorway is clear. A locked door carries a hasp and padlock: Action only rattles it;
+   burn it down. Any wooden door burns (its tiles are furniture: fheat, fburn, ash), open or not, until it stands open.
+   The wood takes its place's colours (WD_PAL): dark walnut in the castle (its furniture's wood), planks soaked algae-green in the
+   monastery, the boardwalk's weathered pale wood and rusted iron in the bog. Two tones of wood, iron in two, a black outline. Sized to him: 40 art px tall (his hood is
+   31), the ring at his waist (9 px up). Place one with wdPlace; FT.DOOR tiles no door owns (the studio) are taken in as one by wdAdopt. */
+const WDR={H:40,ANG:[0,.5,.95,1.31],STEP:.075,REACH:1.6,RATTLE:.3};
+const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture's walnut ramp and a dark green the algae's ramp; iron stays near black */
+  castle:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c'},/* dark walnut, like the castle's tables and pews */
+  monastery:{b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
+  bog:{b:'#5a4c3e',l:'#6e5e4c',d:'#342a22',i:'#3a2a24',il:'#523a30',rv:'#5e463a'}};/* weathered pale, like the boardwalk's planks; rusted iron */
+let WDOORS=[],WD_AT=null;
+function wdPal(){return CRM?'monastery':CGM?'bog':'castle'}
+function wdIdx(){if(!WD_AT||WD_AT.length!==N||WD_AT.n>WDOORS.length/* the list was emptied (a new map, the studio) */){WD_AT=new Int16Array(N).fill(-1);WDOORS.forEach((d,q)=>{for(const k of d.ks)WD_AT[k]=q});WD_AT.n=WDOORS.length}return WD_AT}
+/* a door across a horizontal doorway: x (west tile), y (its row), w tiles; o: locked, leaves (1 or 2), hinge ('w'/'e' for one leaf),
+   sw (-1 swings north, 1 south), solid (2 standing in a passage, 8 set in a wall), pal (WD_PAL key; else this map's) */
+function wdPlace(x,y,w,o){o=o||{};const ks=[];for(let a=0;a<w;a++)ks.push(x+a+y*W);const sv=o.solid||2;for(const k of ks){solid[k]=sv;furn[k]=FT.DOOR;fdir[k]=0;fburn[k]=0;fheat[k]=0}
+  const hs=((x*73856093)^(y*19349663))>>>0,d={x,y,w,ks,leaves:o.leaves||(w>=3?2:1),hinge:o.hinge||(hs&1?'e':'w'),locked:!!o.locked,sw:o.sw||-1,pal:o.pal||wdPal(),sv,st:'shut',t0:0,rt:-9,hs,
+    out:[x+w/2,o.sw>0?y-.45:y+1.45]/* a spot in front, on the side it opens away from */};
+  WDOORS.push(d);const I=wdIdx();for(const k of ks)I[k]=WDOORS.length-1;I.n=WDOORS.length;return d}
+function wdAdopt(k){if(furn[k]!==FT.DOOR)return null;let a=k;while(furn[a-1]===FT.DOOR&&(a-1)%W<k%W)a--;let b=k;while(furn[b+1]===FT.DOOR&&(b+1)%W>k%W)b++;
+  const sv=solid[k]||2,d=wdPlace(a%W,(a/W)|0,b-a+1,{solid:sv,sw:-1});return d}
+function wdOf(k){const I=wdIdx(),q=I[k];return q>=0?WDOORS[q]:null}
+/* still standing: every tile still a door (a burnt one can't swing) */
+function wdWhole(d){return d.st==='shut'&&d.ks.every(k=>furn[k]===FT.DOOR&&!(fburn[k]>0)&&!fcaught[k])}
+/* the door the Action button would use: shut and whole, his feet within reach of its face, his body inside its width */
+function wdNear(){if(!WDOORS.length)return null;let best=null,bd=1e9;for(const d of WDOORS){if(!wdWhole(d))continue;const fy=d.y+.5,dy=Math.abs(P.y-fy),dx=Math.max(0,d.x-.2-P.x,P.x-(d.x+d.w+.2));
+    if(dy>WDR.REACH||dx>0)continue;if(dy+dx<bd){bd=dy;best=d}}return best}
+function wdOpen(d){if(d.locked){d.rt=t;sfx('rattle');shake=Math.max(shake,.12);return}
+  d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
+/* the leaves' angle now: four hard steps out, then edge-on */
+function wdAng(d){if(d.st!=='open')return 0;const f=Math.min(WDR.ANG.length-1,1+Math.floor((t-d.t0)/WDR.STEP));return WDR.ANG[f]}
+/* a leaf's face, column by column from the hinge (u) and row by row from the top outline (v 0..H): colour, or '' for none. Cached per door */
+function wdLeaf(d,Lw,q){const c=d.lc||(d.lc={}),key=Lw+'|'+q;if(c[key])return c[key];const P0=WD_PAL[d.pal]||WD_PAL.castle,H=WDR.H,K='#08070a',cols=[];
+  let h=(d.hs+q*977)>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)>>>8;
+  const crack=rn()%3?-1:2+rn()%(Lw-4),cv=4+rn()%(H-14),cl=6+rn()%8;
+  for(let u=0;u<Lw;u++){const col=[];for(let v=0;v<=H;v++){let s;
+      if(v===0||v===H||u===Lw-1||u===0)s=K;/* the outline: top, foot, free edge and hinge edge */
+      else{const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;/* boards four wide, lit on the hinge side, split from the next */
+        if(v===1)s=P0.l;/* the top edge catches the light */
+        if(u===crack&&v>=cv&&v<cv+cl)s=P0.d;
+        for(const by of[6,H-12])if(u<Lw-3||Lw<10){if(v===by)s=P0.il;else if(v===by+1)s=P0.i;else if(v===by+2&&u%5===2)s=P0.rv}/* iron straps from the hinge, a rivet each five */
+        if(P0.alg&&v>=H-2-((d.hs>>>(u%13))&1))s=v===H-1?P0.alg:P0.alg2/* algae where the water laps it */}
+      col.push(s)}cols.push(col)}
+  return c[key]=cols}
+/* draw a whole door at its foot line: shut, swinging, or open against its jambs */
+function wdDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
+    rat=d.st==='shut'&&t-d.rt<WDR.RATTLE?((Math.floor((t-d.rt)*30)&1)?u:-u):0;
+  const R=(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=MU(c);ctx.fillRect(Math.round(fx+px*u+rat),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))};
+  const leaf=(q,hx,dir)=>{/* q: which leaf; hx: its hinge, in art px from the door's west edge; dir: 1 opens to the east of the hinge, -1 west */
+    const L=wdLeaf(d,Lw,q),ca=Math.cos(a),sa=Math.sin(a),s=d.sw,order=[];for(let k=0;k<Lw;k++)order.push(k);if(s<0)order.reverse();/* far end first when it swings away */
+    if(a>1.5){/* edge-on against the jamb: its thickness, a black line either side */const x0=dir>0?hx:hx-3,top=-H-1+(s<0?-Lw:0);R(x0,top,3,H+1+Lw,'#08070a');R(x0+1,top+1,1,H-1+Lw,(WD_PAL[d.pal]||WD_PAL.castle).b);return}
+    for(const k of order){const col=L[k],dx=Math.round(k*ca),dy=s*Math.round(k*sa),px=dir>0?hx+dx:hx-1-dx;let v0=0;
+      /* the shut door's tiles burn one by one: a burnt-out tile leaves a gap, a burning one goes black */
+      let ti=-1;if(a===0){ti=Math.floor(px/16);const kk=d.ks[ti];if(kk==null||furn[kk]!==FT.DOOR)continue}
+      while(v0<=H){let v1=v0;while(v1+1<=H&&col[v1+1]===col[v0])v1++;R(px,-H-1+v0+dy,1,v1-v0+1,col[v0]);v0=v1+1}
+      if(ti>=0){const kk=d.ks[ti],ch=fburn[kk]>0?1-fburn[kk]/3.2:0;if(ch>0)R(px,-H-1,1,H+1,`rgba(0,0,0,${(ch*.8).toFixed(2)})`)}}};
+  if(d.leaves===2){leaf(0,0,1);leaf(1,Wpx,-1)}else if(d.hinge==='w')leaf(0,0,1);else leaf(0,Wpx,-1);
+  if(a===0){const P0=WD_PAL[d.pal]||WD_PAL.castle,K='#08070a',hy=-10/* waist height: 9 px up */,mx=d.leaves===2?Wpx/2:d.hinge==='w'?Wpx-6:6;
+    if(d.locked){/* a hasp across the meeting edge (or by the free edge) and a padlock hung from it */R(mx-4,hy-3,8,3,K);R(mx-3,hy-2,6,1,P0.il);R(mx-2,hy-1,4,1,K);R(mx-2,hy-3,1,3,K);R(mx+1,hy-3,1,3,K);
+      R(mx-3,hy,7,6,K);R(mx-2,hy+1,5,4,P0.il);R(mx-2,hy+1,5,1,P0.rv);R(mx,hy+2,1,2,K)}
+    else for(const rx of d.leaves===2?[mx-4,mx+2]:[mx-1])/* the ring pulls */{R(rx,hy-1,3,3,K);R(rx,hy-1,3,1,P0.il);R(rx+1,hy,1,1,K);R(rx,hy+1,1,1,P0.il);R(rx+2,hy+1,1,1,P0.il)}}}
+/* every door in view goes in the depth pass at its own row (a leaf swung south stands in front of the row it hangs on) */
+function wdQueue(vis){if(!furn)return;{/* doors set down without wdPlace (the studio) */const I=wdIdx();for(let k=0;k<N;k++)if(furn[k]===FT.DOOR&&I[k]<0)wdAdopt(k)}
+  for(const d of WDOORS){const cx=d.x+d.w/2;if(!vis(cx,d.y+.5,4))continue;if(d.st==='shut'&&!d.ks.some(k=>furn[k]===FT.DOOR))continue;
+    const a=wdAng(d),row=d.sw>0?d.y+(a>0?(d.leaves===2?d.w/2:d.w):0)+.45:d.y-.5/* swinging north it goes in behind the wall it hangs in: its row's walls and lintel cover the leaves */;
+    draw.dq.push([row,()=>{const run=()=>wdDraw(d);run();if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}
+      rimLight(cx,d.y+.9,.5,X(d.x)-TS*.5,Y(d.y)-TS*(2+d.w),(d.w+1)*TS,(d.w*2+3.6)*TS,run,{seen:sightClr(P.x,P.y,cx,d.y+1.15)||sightClr(P.x,P.y,cx,d.y-.15),cold:.35})},cx,d.y+.5])}}

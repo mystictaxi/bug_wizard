@@ -1,0 +1,25 @@
+{
+  "title": "Door template: the two-leaf door in each place's colours",
+  "note": "Upgrade room, door centred. Action opens it: four hard steps out, then edge-on against the jambs. Castle: dark walnut like its furniture. Monastery: soaked algae-green planks. Bog: the boardwalk's weathered wood, rusted iron.",
+  "map": "upgrades",
+  "look": "nes",
+  "view": [6, 6],
+  "anchor": [12.5, 6.4],
+  "zoom": 2,
+  "setup": "window.WDRESET=D=>{for(const k of D.ks){solid[k]=2;furn[k]=FT.DOOR;fburn[k]=0;fheat[k]=0;fcaught[k]=0}D.st='shut';D.rt=-9;D.lc=null};window.NOBAR=1",
+  "each": "UNLIT=0;window.D=WDOORS[1];WDRESET(D);P.x=D.x+D.w-.2;P.y=D.y+1.75;P.vx=P.vy=0;P.d8=2",
+  "rows": [
+    {"label": "Castle", "js": "D.pal='castle';D.lc=null"},
+    {"label": "Monastery", "js": "D.pal='monastery';D.lc=null"},
+    {"label": "Bog", "js": "D.pal='bog';D.lc=null"}
+  ],
+  "cols": [
+    {"label": "Shut (arrow)", "js": ""},
+    {"label": "Swinging 1", "js": "wdOpen(D);D.t0=t-.01"},
+    {"label": "Swinging 2", "js": "wdOpen(D);D.t0=t-WDR.STEP-.01"},
+    {"label": "Swinging 3", "js": "wdOpen(D);D.t0=t-2*WDR.STEP-.01"},
+    {"label": "Open", "js": "wdOpen(D);D.t0=t-9"},
+    {"label": "Unlit, shut", "js": "UNLIT=1"}
+  ],
+  "settle": 1
+}

@@ -9,7 +9,7 @@ function studioStage(){const S=STUDIO;gard=null;/* the approach's grounds (grass
   for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;solid[k]=(x<1||y<1||x>=W-1||y>=H-1)?1:0}
   for(const n of['coverOf','decoOf','colAt'])try{const v=eval(n);if(v&&v.fill)v.fill(-1)}catch(e){}
   for(const n of['furn','lvl','stair','water','pit','fburn','fheat','railGap','fire','ign','webT','webB','webH','mold','spore','slick','sticky','acid','gas'])try{const v=eval(n);if(v&&v.fill)v.fill(0)}catch(e){}
-  for(const n of['altars','bones','chasms','closets','covers','decor','doors','dripSpots','fallers','fountains','furn','hearths','nests','loot','splashes','wpools','L1C','folk','npcs','mites','beetles','cents','foes','webs','drops','crates','fungi','wallBugs','dust','scorch','cracks'])try{const v=eval(n);if(Array.isArray(v))v.length=0}catch(e){}
+  for(const n of['WDOORS','altars','bones','chasms','closets','covers','decor','doors','dripSpots','fallers','fountains','furn','hearths','nests','loot','splashes','wpools','L1C','folk','npcs','mites','beetles','cents','foes','webs','drops','crates','fungi','wallBugs','dust','scorch','cracks'])try{const v=eval(n);if(Array.isArray(v))v.length=0}catch(e){}
   try{if(seenMap&&seenMap.fill)seenMap.fill(1)}catch(e){}
   S.cx=Math.floor(W/2)+.5;S.cy=Math.floor(H/2)+.5;SX=SY=EX=EY=3;fieldDirty=true;evT=1e9;studioSubject()}
 const studioIsScene=()=>(STUDIO_SUBJECTS[STUDIO.subj]||[])[1]==='scene';

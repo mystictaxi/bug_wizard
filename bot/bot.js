@@ -486,6 +486,15 @@ function headStep(){
   const P=E.P;{const e=(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).find(e=>!e.studio&&e.st!=='dead');if(e&&!O.noHead&&st.headAt&&!(P.fuel<25&&!e.seen)/* asleep and the tank nearly dry: find fuel first */){const sn=st.ko.has(e)&&vis(e.x,e.y)&&!(e.st==='under'||(e.sk||0)>.5),[hx,hy]=sn?[e.x,e.y]:st.headAt;
       if(!sn&&(D(hx,hy,P.x,P.y)<1.5||!reach(hx,hy))){st.headAt=null;log('the head is gone from where it was: looking for it')}else if(reach(hx,hy)){if(st.mode!=='crypt-head')log(e.seen?'after the head':'going to wake the head');st.mode='crypt-head';return goTo(hx,hy,sn?(e.seen?4.5:3.5):1)}}}return null}
 
+/* doors it has seen (the door template, WDOORS, any map): one that isn't locked it walks up to and opens with Action; a locked one (it rattles,
+   or the padlock shows) it stands back from and burns down. A door it can't get through in 25 s it leaves for two minutes */
+function doorStep(){const P=E.P,FTD=E.ev('FT.DOOR'),burnAt=d=>d.burn||[d.x+d.w/2,d.sw<0?d.y+3.2:d.y-2.2],spot=d=>d.locked||d.ks.some(k=>E.fburn[k]>0)?burnAt(d):d.out;
+  const dr=(E.ev('typeof WDOORS!=="undefined"?WDOORS:[]')||[]).filter(d=>d.st==='shut'&&d.ks.some(k=>E.furn[k]===FTD)&&d.ks.some(k=>st.seen[k])&&!(d.botOff>E.t)&&(d.locked?P.fuel>4:1)&&reach(...spot(d))).sort((a,b)=>pd(...spot(a))-pd(...spot(b)))[0];
+  if(!dr)return null;const[sx,sy]=spot(dr),burn=spot(dr)!==dr.out;
+  if(st.door!==dr){st.door=dr;st.doorT=E.t;log(burn?'a locked door: burning it down':'a door: opening it')}if(E.t-st.doorT>25){dr.botOff=E.t+120;st.door=null;log('can\'t get through that door: leaving it');return null}st.mode=burn?'door-burn':'door-open';
+  if(!burn){if(D(sx,sy,P.x,P.y)>.45)return goTo(sx,sy,.3);if(!E.ev('actDo()')){dr.botOff=E.t+30;log('nothing to open there')}return[0,0]}
+  if(dr.ks.some(k=>E.fburn[k]>0))return D(sx,sy,P.x,P.y)<.4?[0,0]:goTo(sx,sy,.3);if(D(sx,sy,P.x,P.y)>.5)return goTo(sx,sy,.3);if(P.weapon==='sword'&&!(P.swordT>0))E.ev('swapWeapon()');aimAt(dr.x+dr.w/2,dr.y+.5);E.setBurn(true);return[0,0]}
+
 // ---- what the bot knows: only what it has seen, as a player would. Nothing about the map, the creatures, the pickups or the boss is known
 // until it comes into sight: in line of sight within the torch's reach (seeR, about 10 tiles), or lit by a burning wall torch or hearth further off.
 // st.seen is the map as far as it has been seen (paths are planned over it alone); st.vis marks what is in sight right now.
@@ -581,10 +590,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     {const v=headStep();if(v)return want(v)}
     {const v=pickStep(T,1);if(v)return want(v)}
     {const v=cueStep(T);if(v)return want(v)}
-    /* a wooden door it has seen across a room's doorway: stand outside it and burn it down */
-    {const FTD=E.ev('FT.DOOR'),dr=(E.ev('L1.rdoors')||[]).filter(d=>d.ks.some(k=>E.furn[k]===FTD)&&d.ks.some(k=>st.seen[k])&&!(d.botOff>E.t)&&reach(d.out[0],d.out[1])).sort((a,b)=>pd(a.out[0],a.out[1])-pd(b.out[0],b.out[1]))[0];
-      if(dr&&P.fuel>4){if(st.door!==dr){st.door=dr;st.doorT=E.t;log('a wooden door: burning it down')}if(E.t-st.doorT>25){dr.botOff=E.t+120;st.door=null;log('can\'t burn that door: leaving it')}st.mode='crypt-door';
-        if(dr.ks.some(k=>E.fburn[k]>0))return want(D(dr.out[0],dr.out[1],P.x,P.y)<.4?[0,0]:goTo(dr.out[0],dr.out[1],.3));if(D(dr.out[0],dr.out[1],P.x,P.y)>.5)return want(goTo(dr.out[0],dr.out[1],.3));if(P.weapon==='sword'&&!(P.swordT>0))E.ev('swapWeapon()');aimAt(dr.x,dr.y);E.setBurn(true);return want([0,0])}}
+    {const v=doorStep();if(v)return want(v)}
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)).sort((a,b)=>pd(a.x+1,a.y+.5)-pd(b.x+1,b.y+.5))[0];/* the chests it has seen */
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
         if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */

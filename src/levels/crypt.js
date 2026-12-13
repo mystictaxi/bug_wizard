@@ -64,10 +64,12 @@ function cryptRooms(chests){const M=L1.rmMask=new Uint8Array(N),rooms=L1.regions
   L1.regions.forEach(r=>{if(!/^door/.test(r.id))return;const[x,y,w,h]=r.rects[0];for(let b=-2;b<h+2;b++)for(let a=-2;a<w+2;a++){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<W&&yy<H)clr[xx+yy*W]=1}});
   const free=(x,y)=>{const k=x+y*W;return x>0&&y>0&&x<W-1&&y<H-1&&!solid[k]&&!clr[k]&&M[k]>1},put=(x,y,f,v,d)=>{if(!free(x,y))return false;const k=x+y*W;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true},
     run=(x,y,n,f,v,d)=>{for(let q=0;q<n;q++)if(!free(x+q,y))return false;for(let q=0;q<n;q++)put(x+q,y,f,v,d);return true},block=(x,y,w2,h2,f,v)=>{for(let b=0;b<h2;b++)for(let a=0;a<w2;a++)if(!free(x+a,y+b))return false;for(let b=0;b<h2;b++)for(let a=0;a<w2;a++)put(x+a,y+b,f,v);return true};
-  /* a doorway that runs north-south is shut by a wooden door across it, at the room's end: burn it down to get in. L1.rdoors
-     lists them, with a spot outside to burn from (the bot's) */
-  L1.rdoors=[];L1.regions.forEach(r=>{if(!/^door.*s$/.test(r.id))return;const[x,y,w,h]=r.rects[0],up=M[x+1+(y-1)*W]>1,dy=up?y:y+h-1,ks=[];for(let a=0;a<w;a++){const k=x+a+dy*W;if(solid[k])return;ks.push(k)}
-    for(const k of ks){solid[k]=2;furn[k]=FT.DOOR;fdir[k]=0}L1.rdoors.push({ks,x:x+w/2,y:dy+.5,out:[x+w/2,up?dy+3.2:dy-2.2]})});
+  /* a doorway that runs north-south is shut by a wooden door across it, at the room's end (the door template, wdPlace): it swings into the
+     room. Some hang as one leaf, some as two; some are locked and must be burnt down. L1.rdoors lists them, with a spot outside to burn from
+     (the bot's, burn) */
+  L1.rdoors=[];const DR=[];L1.regions.forEach(r=>{if(!/^door.*s$/.test(r.id))return;const[x,y,w,h]=r.rects[0],up=M[x+1+(y-1)*W]>1,dy=up?y:y+h-1,ks=[];for(let a=0;a<w;a++){const k=x+a+dy*W;if(solid[k])return;ks.push(k)}DR.push([x,dy,w,up])});
+  {const n=DR.length,lk=shuffle(DR.map((_,q)=>q)).slice(0,Math.max(n>1?1:0,Math.round(n*.4))),one=shuffle(DR.map((_,q)=>q)).slice(0,Math.ceil(n/2));
+   DR.forEach(([x,dy,w,up],q)=>{const d=wdPlace(x,dy,w,{locked:lk.includes(q),leaves:one.includes(q)?1:2,sw:up?-1:1});d.burn=[x+w/2,up?dy+3.2:dy-2.2];L1.rdoors.push(d)})}
   const withChest=rooms.map((_,q)=>q).sort(()=>Math.random()-.5).slice(0,2);
   rooms.forEach((r,q)=>{const[x,y,w,h]=r.rects[0],mx=x+(w>>1);
     if(r.mk==='chapel'){run(mx-1,y,3,FT.ALTAR,2);put(mx-3,y,FT.CANDST,2);put(mx+3,y,FT.CANDST,2);for(const py of[y+3,y+5]){run(x+2,py,5,FT.PEW,2);run(x+w-7,py,5,FT.PEW,2)}}

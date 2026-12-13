@@ -1,23 +1,23 @@
 {
-  "title": "Wooden door on a side room, beside the player",
-  "note": "North-south doorways into the monastery's side rooms are shut by a plank door: burn it down to get in.",
+  "title": "Monastery side-room doors, in place",
+  "note": "North-south doorways into the side rooms are hung with the door template (wdPlace): one leaf or two, swinging into the room; some locked (burn them down).",
   "map": "crypt",
   "look": "nes",
   "view": [
-    9,
+    8,
     7
   ],
   "zoom": 2,
-  "setup": "window.RD=L1.rdoors[0];ghouls.length=0;skulls.length=0;window.NOBAR=1",
-  "each": "ghouls.length=0;for(const k of RD.ks){solid[k]=2;furn[k]=FT.DOOR;fburn[k]=0}burning.length=0;const o=RD.out;P.x=o[0]+1.6;P.y=RD.y+(o[1]>RD.y?2.6:-1.4);P.vx=P.vy=0;P.d8=o[1]>RD.y?6:2;camX=RD.x;camY=RD.y+(o[1]>RD.y?1.6:-1)",
+  "setup": "window.RDS=L1.rdoors;ghouls.length=0;skulls.length=0;window.NOBAR=1",
+  "each": "ghouls.length=0;burning.length=0;for(const D of RDS){for(const k of D.ks){solid[k]=2;furn[k]=FT.DOOR;fburn[k]=0;fheat[k]=0;fcaught[k]=0}D.st='shut';D.rt=-9}",
   "rows": [
     {
-      "label": "Torchlight",
-      "js": "UNLIT=0"
+      "label": "Door 0 ()",
+      "js": "window.RD=RDS[0];const o=RD.out;P.x=RD.x+RD.w-.2;P.y=o[1];P.vx=P.vy=0;P.d8=RD.sw<0?2:6"
     },
     {
-      "label": "Unlit",
-      "js": "UNLIT=1"
+      "label": "Door 1 ()",
+      "js": "window.RD=RDS[1];const o=RD.out;P.x=RD.x+RD.w-.2;P.y=o[1];P.vx=P.vy=0;P.d8=RD.sw<0?2:6"
     }
   ],
   "cols": [
@@ -26,13 +26,18 @@
       "js": ""
     },
     {
-      "label": "Burning",
-      "js": "for(const k of RD.ks)if(furn[k])startBurn(k)"
+      "label": "Swinging",
+      "js": "if(!RD.locked){wdOpen(RD);RD.t0=t-WDR.STEP-.01}"
     },
     {
-      "label": "Burnt open",
-      "js": "for(const k of RD.ks)if(furn[k]){startBurn(k);fburn[k]=.02}"
+      "label": "Open",
+      "js": "if(!RD.locked){wdOpen(RD);RD.t0=t-9}"
+    },
+    {
+      "label": "Unlit",
+      "js": "UNLIT=1"
     }
   ],
-  "settle": 40
+  "anchor": "[RD.x+RD.w/2,RD.y+(RD.sw<0?.4:-.6)]",
+  "settle": 2
 }

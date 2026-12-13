@@ -36,7 +36,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
 function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
@@ -128,6 +128,8 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'fuel':noise(.35,600,'bandpass',.18,2,2200);tone(330,.15,'sine',.12,660,.05);break;
     case'refill':tone(rnd(520,620),.05,'sine',.05,700);break;
     case'slash':noise(.12,1800,'bandpass',.18,1.5,4500);break;
+    case'creak':/* a heavy door on dry hinges */tone(rnd(150,180),.42,'sawtooth',.045,rnd(95,115));tone(rnd(300,340),.2,'triangle',.02,rnd(230,260),.12);noise(.35,700,'bandpass',.05,4,420);break;
+    case'rattle':/* a locked door shaken on its hasp */for(let q=0;q<3;q++){noise(.05,2400,'bandpass',.12,3,1600,q*.07);tone(rnd(260,300),.05,'square',.03,200,q*.07)}noise(.12,200,'lowpass',.2,1,80);break;
     case'clang':tone(rnd(900,1100),.12,'square',.07,rnd(500,600));noise(.06,3500,'highpass',.12);break;
     case'rainbow':[523,659,784,988,1175,1568].forEach((f,i)=>tone(f,.5,'sine',.14,null,i*.06));noise(.8,6000,'highpass',.06);break;
     case'shield':tone(220,.6,'sine',.18,440);tone(330,.6,'sine',.12,660,.08);noise(.5,3000,'bandpass',.08,2);break;

@@ -219,7 +219,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
 function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
@@ -311,6 +311,8 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'fuel':noise(.35,600,'bandpass',.18,2,2200);tone(330,.15,'sine',.12,660,.05);break;
     case'refill':tone(rnd(520,620),.05,'sine',.05,700);break;
     case'slash':noise(.12,1800,'bandpass',.18,1.5,4500);break;
+    case'creak':/* a heavy door on dry hinges */tone(rnd(150,180),.42,'sawtooth',.045,rnd(95,115));tone(rnd(300,340),.2,'triangle',.02,rnd(230,260),.12);noise(.35,700,'bandpass',.05,4,420);break;
+    case'rattle':/* a locked door shaken on its hasp */for(let q=0;q<3;q++){noise(.05,2400,'bandpass',.12,3,1600,q*.07);tone(rnd(260,300),.05,'square',.03,200,q*.07)}noise(.12,200,'lowpass',.2,1,80);break;
     case'clang':tone(rnd(900,1100),.12,'square',.07,rnd(500,600));noise(.06,3500,'highpass',.12);break;
     case'rainbow':[523,659,784,988,1175,1568].forEach((f,i)=>tone(f,.5,'sine',.14,null,i*.06));noise(.8,6000,'highpass',.06);break;
     case'shield':tone(220,.6,'sine',.18,440);tone(330,.6,'sine',.12,660,.08);noise(.5,3000,'bandpass',.08,2);break;
@@ -1112,7 +1114,7 @@ const AP_FALLEN=[[53,30],[53,31],[54,31],[54,32],[39,66],[38,67],[39,67],[38,68]
 const AP_RAILS=(()=>{const w=[];for(let y=8;y<=12;y++)w.push([33,y]);for(let x=34;x<=37;x++)w.push([x,12]);/* the terrace runs three tiles past the statues: room to walk round them */for(let y=12;y<=20;y++)w.push([38,y]);return[w,w.map(([x,y])=>[92-x,y])]})();
 /* the swarm test room: one bare hall, a nest in the middle, nothing else */
 const L1SW=levelIn({"W":78,"H":72,"start":[39.5,60.5],"supply":[10.5,60.5],"regions":[{"id":"arena","name":"Swarm room","kind":"room","grade":"arena","role":"quiet","wing":"center","rot":1,"rects":[[6,8,66,56]]}],"ground":[],"doors":[],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}});
-const L1UP=levelIn({"W":46,"H":38,"start":[23,32.5],"supply":[23,32.5],"regions":[{"id":"upgrades","name":"Upgrade room","kind":"room","grade":"arena","role":"quiet","wing":"center","rot":1,"rects":[[6,8,34,26]]}],"ground":[],"doors":[],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}});/* the upgrade test room (src/modes/upgrade-room.js) */
+const L1UP=levelIn({"W":46,"H":38,"start":[23,32.5],"supply":[23,32.5],"regions":[{"id":"upgrades","name":"Upgrade room","kind":"room","grade":"arena","role":"quiet","wing":"center","rot":1,"rects":[[6,8,34,26]]},{"id":"storew","name":"Store","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[6,1,10,6]]},{"id":"storee","name":"Store","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[30,1,10,6]]}],"ground":[],"doors":[[7,7,2,1,"wood"],[12,7,3,1,"wood"],[31,7,3,1,"locked"],[37,7,2,1,"locked"]],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}});/* the upgrade test room (src/modes/upgrade-room.js) */
 let L1=L1MAIN,SWR=false,UPGM=false,APM=false,apBar=null;
 const apIn=(x,y)=>!APM||!L1.bar||(x>L1.bar.x0+.5&&x<L1.bar.x1-.5&&y<L1.bar.y1-.5);// inside the approach's fence
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
@@ -1184,10 +1186,12 @@ function cryptRooms(chests){const M=L1.rmMask=new Uint8Array(N),rooms=L1.regions
   L1.regions.forEach(r=>{if(!/^door/.test(r.id))return;const[x,y,w,h]=r.rects[0];for(let b=-2;b<h+2;b++)for(let a=-2;a<w+2;a++){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<W&&yy<H)clr[xx+yy*W]=1}});
   const free=(x,y)=>{const k=x+y*W;return x>0&&y>0&&x<W-1&&y<H-1&&!solid[k]&&!clr[k]&&M[k]>1},put=(x,y,f,v,d)=>{if(!free(x,y))return false;const k=x+y*W;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true},
     run=(x,y,n,f,v,d)=>{for(let q=0;q<n;q++)if(!free(x+q,y))return false;for(let q=0;q<n;q++)put(x+q,y,f,v,d);return true},block=(x,y,w2,h2,f,v)=>{for(let b=0;b<h2;b++)for(let a=0;a<w2;a++)if(!free(x+a,y+b))return false;for(let b=0;b<h2;b++)for(let a=0;a<w2;a++)put(x+a,y+b,f,v);return true};
-  /* a doorway that runs north-south is shut by a wooden door across it, at the room's end: burn it down to get in. L1.rdoors
-     lists them, with a spot outside to burn from (the bot's) */
-  L1.rdoors=[];L1.regions.forEach(r=>{if(!/^door.*s$/.test(r.id))return;const[x,y,w,h]=r.rects[0],up=M[x+1+(y-1)*W]>1,dy=up?y:y+h-1,ks=[];for(let a=0;a<w;a++){const k=x+a+dy*W;if(solid[k])return;ks.push(k)}
-    for(const k of ks){solid[k]=2;furn[k]=FT.DOOR;fdir[k]=0}L1.rdoors.push({ks,x:x+w/2,y:dy+.5,out:[x+w/2,up?dy+3.2:dy-2.2]})});
+  /* a doorway that runs north-south is shut by a wooden door across it, at the room's end (the door template, wdPlace): it swings into the
+     room. Some hang as one leaf, some as two; some are locked and must be burnt down. L1.rdoors lists them, with a spot outside to burn from
+     (the bot's, burn) */
+  L1.rdoors=[];const DR=[];L1.regions.forEach(r=>{if(!/^door.*s$/.test(r.id))return;const[x,y,w,h]=r.rects[0],up=M[x+1+(y-1)*W]>1,dy=up?y:y+h-1,ks=[];for(let a=0;a<w;a++){const k=x+a+dy*W;if(solid[k])return;ks.push(k)}DR.push([x,dy,w,up])});
+  {const n=DR.length,lk=shuffle(DR.map((_,q)=>q)).slice(0,Math.max(n>1?1:0,Math.round(n*.4))),one=shuffle(DR.map((_,q)=>q)).slice(0,Math.ceil(n/2));
+   DR.forEach(([x,dy,w,up],q)=>{const d=wdPlace(x,dy,w,{locked:lk.includes(q),leaves:one.includes(q)?1:2,sw:up?-1:1});d.burn=[x+w/2,up?dy+3.2:dy-2.2];L1.rdoors.push(d)})}
   const withChest=rooms.map((_,q)=>q).sort(()=>Math.random()-.5).slice(0,2);
   rooms.forEach((r,q)=>{const[x,y,w,h]=r.rects[0],mx=x+(w>>1);
     if(r.mk==='chapel'){run(mx-1,y,3,FT.ALTAR,2);put(mx-3,y,FT.CANDST,2);put(mx+3,y,FT.CANDST,2);for(const py of[y+3,y+5]){run(x+2,py,5,FT.PEW,2);run(x+w-7,py,5,FT.PEW,2)}}
@@ -1539,7 +1543,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   balRail=new Uint8Array(N);{const bi=L1R.findIndex(r=>r.id==='balcony');if(bi>=0)for(let k=W;k<N-W;k++){if(solid[k]!==1)continue;let mine=false,other=false;for(const d of[1,-1,W,-W,W+1,W-1,1-W,-1-W]){const j=k+d;if(room[j]===bi)mine=true;else if(room[j]>=0)other=true}if(mine&&!other){wallH[k]=.25;balRail[k]=1}}}
   doors=[];blockers=[];blockOf=new Int16Array(N).fill(-1);
   const blk=(st,msg,ex)=>{blockers.push(Object.assign({st,msg:msg||L1MSG[st],c:st==='spores'?'#ff6aa0':'#c8c8e0',cd:0},ex||{}));return blockers.length-1};
-  const gHall=L1R.findIndex(r=>r.id==='great');for(const[x,y,w,hz,st0,msg0]of L1.doors){const toHall=hz?(room[x+(y+1)*W]===gHall||room[x+(y-1)*W]===gHall):(room[x+1+y*W]===gHall||room[x-1+y*W]===gHall),st=BOSSL&&st0==='open'&&toHall?'sealed':st0,msg=BOSSM&&st!==st0?'Shut for the boss test.':st!==st0?'Shut from the hall side. Something heavy moves behind it.':msg0;const d={x,y,horiz:!!hz,w,st:st==='open'?null:st,ajar:0,hall:st!==st0};doors.push(d);const stops=!!d.st;if(stops)d.bi=blk(d.st,msg,{door:d});
+  const gHall=L1R.findIndex(r=>r.id==='great');for(const[x,y,w,hz,st0,msg0]of L1.doors){const toHall=hz?(room[x+(y+1)*W]===gHall||room[x+(y-1)*W]===gHall):(room[x+1+y*W]===gHall||room[x-1+y*W]===gHall),st=BOSSL&&st0==='open'&&toHall?'sealed':st0,msg=BOSSM&&st!==st0?'Shut for the boss test.':st!==st0?'Shut from the hall side. Something heavy moves behind it.':msg0;const wd=st==='wood'||st==='locked',d={x,y,horiz:!!hz,w,st:st==='open'||wd?null:st,ajar:0,hall:st!==st0,wd:wd?st:null};/* wood, locked: an open arch hung with a wooden door (wdPlace, below) */doors.push(d);const stops=!!d.st;if(stops)d.bi=blk(d.st,msg,{door:d});
     for(let q=0;q<w;q++){const k=hz?x+q+y*W:x+(y+q)*W,o1=hz?k+W:k+1,o2=hz?k-W:k-1;solid[k]=stops?11:0;cellOf[k]=room[o1]>=0?room[o1]:Math.max(0,room[o2]);if(stops)blockOf[k]=d.bi}}
   apBar=null;if(L1.bar){const B=L1.bar,ry0=L1R[0].y;apBar=new Uint8Array(N);for(let y=ry0;y<=B.y1;y++)for(let x=B.x0;x<=B.x1;x++){if(!(x===B.x0||x===B.x1||y===B.y1))continue;const k=x+y*W;if(room[k]<0||solid[k])continue;solid[k]=11;apBar[k]=1}/* invisible: solid 11 with no furniture draws nothing */
     if(L1.frontH)for(let x=0;x<W;x++){const k=x+(ry0-1)*W;if(solid[k]===1)wallH[k]=L1.frontH}}
@@ -1673,6 +1677,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     for(const n of[...nests,...covers.filter(c=>!c.nest&&Math.random()<.6).map(c=>({fx:c.x+c.w/2,fy:c.y+c.h/2}))]){for(let q=0;q<4;q++){const a=Math.random()*6.283,r=rnd(2.5,6);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,'wreck')}for(let q=0;q<Math.floor(rnd(2,4));q++){const a=Math.random()*6.283,r=rnd(3,7);bone(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,['sprawl','sprawl','prone','curl','half','scatter','skull','skull'][Math.random()*8|0])}}
     {const order=shuffle([0,1,2,3,4,5]);nests.forEach((n,i)=>n.mtheme=order[i%6])}}}
   doorMask=new Uint8Array(N);for(const d of doors)for(let q=0;q<d.w;q++)doorMask[d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W]=1;
+  for(const d of doors)if(d.wd&&d.horiz)wdPlace(d.x,d.y,d.w,{locked:d.wd==='locked',sw:-1,leaves:d.w>=3?2:1});/* wooden doors hung in the arches: they swing north, into the room beyond */
   if(CRM)cryptWalls();placeDecor(L1R);if(APM)for(const d of decor)d.lift=3;/* the ground floor is up the front steps: its windows sit higher */
   mkGhost();
   dripSpots=[];fallers=[];splashes=[];for(let q=0,tr=0;q<32&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:0});q++}
@@ -1984,7 +1989,7 @@ function pushForestEdge(o,r){const G=gard,ED=G.edgeD;if(!ED)return;const[rx,ry,r
   {const[b,sl]=side(ED.E,o.y,rx+rw,0,-1),pv=o.x+r-b;if(pv>0&&b<rx+rw){const l=1+sl*sl;o.x-=pv/l;o.y+=sl*pv/l}}}
 
 // ---------- reset ----------
-function reset(){if(typeof P==='object'&&P)P.plank=0;introT=0;FLOORT=null;/* floor textures depend on the map (the forest's earth): rebuild them for each one, or a forest started after the title keeps the old black ground */resize();APM=!!window.APFORCE||/(^|[#&])approach\b/.test(location.hash);UPGM=!APM&&(!!window.UPGFORCE||/(^|[#&])upgrades\b/.test(location.hash))?{}:false;CRM=!APM&&!UPGM&&(!!window.CRYPTFORCE||/(^|[#&])crypt\b/.test(location.hash));CRY=null;/* the flooded crypt test (#crypt) */CGM=!APM&&!CRM&&(!!window.CRAGFORCE||/(^|[#&])(crags?|bog|turtle)\b/.test(location.hash));/* the bog test (#bog, #crags): the forest's rules with its own pools, mud and boardwalk */RDM=!APM&&!CRM&&!CGM&&!!window.ROADFORCE;/* the road in: the cart ride's map */FOM=CGM||RDM||!APM&&!CRM&&(!!window.FORESTFORCE||/(^|[#&])forest\b/.test(location.hash));CYM=APM||FOM||!!window.CYFORCE||/(^|[#&])court\b/.test(location.hash);SWR=!CYM&&!CRM&&!!window.SWARMFORCE&&!window.BOSSFORCE;PUBM=!!window.PUBFORCE&&!STUDIO;L1=PUBM?L1PUB:APM?L1AP:UPGM?L1UP:CRM?L1CR:CGM?L1CG:RDM?L1RD:FOM?L1FO:CYM?L1CY:SWR?L1SW:L1MAIN;document.body.classList.toggle('outdoor',CYM);BOSSM=!CYM&&!CRM&&!!window.BOSSFORCE;L1M=PUBM||CYM||BOSSM||CRM||!!UPGM||/(^|[#&])(l1|cart)\b/.test(location.hash)||!!window.L1FORCE||!!window.CARTFORCE;CARTM=L1M&&!BOSSM&&!window.EXPLOREFORCE&&!PUBM&&!CRM;/* the courtyard test has the cart too */BOSSL=L1M&&!CYM&&!SWR&&!PUBM&&!CRM&&!UPGM;if(L1M){W=L1.W;H=L1.H}else{W=H=C*G+1}N=W*H;if(L1M)genL1();else{sdir=null;genMap()}EX=SCX;EY=SCY;SX=L1M?L1SX:EX+5;SY=L1M?L1SY:EY;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=Math.floor(SX)+a+(Math.floor(SY)+b)*W;if(solid[k]>1&&solid[k]!==6)solid[k]=0}placeFolk();halfCols();
+function reset(){if(typeof P==='object'&&P)P.plank=0;WDOORS=[];WD_AT=null;introT=0;FLOORT=null;/* floor textures depend on the map (the forest's earth): rebuild them for each one, or a forest started after the title keeps the old black ground */resize();APM=!!window.APFORCE||/(^|[#&])approach\b/.test(location.hash);UPGM=!APM&&(!!window.UPGFORCE||/(^|[#&])upgrades\b/.test(location.hash))?{}:false;CRM=!APM&&!UPGM&&(!!window.CRYPTFORCE||/(^|[#&])crypt\b/.test(location.hash));CRY=null;/* the flooded crypt test (#crypt) */CGM=!APM&&!CRM&&(!!window.CRAGFORCE||/(^|[#&])(crags?|bog|turtle)\b/.test(location.hash));/* the bog test (#bog, #crags): the forest's rules with its own pools, mud and boardwalk */RDM=!APM&&!CRM&&!CGM&&!!window.ROADFORCE;/* the road in: the cart ride's map */FOM=CGM||RDM||!APM&&!CRM&&(!!window.FORESTFORCE||/(^|[#&])forest\b/.test(location.hash));CYM=APM||FOM||!!window.CYFORCE||/(^|[#&])court\b/.test(location.hash);SWR=!CYM&&!CRM&&!!window.SWARMFORCE&&!window.BOSSFORCE;PUBM=!!window.PUBFORCE&&!STUDIO;L1=PUBM?L1PUB:APM?L1AP:UPGM?L1UP:CRM?L1CR:CGM?L1CG:RDM?L1RD:FOM?L1FO:CYM?L1CY:SWR?L1SW:L1MAIN;document.body.classList.toggle('outdoor',CYM);BOSSM=!CYM&&!CRM&&!!window.BOSSFORCE;L1M=PUBM||CYM||BOSSM||CRM||!!UPGM||/(^|[#&])(l1|cart)\b/.test(location.hash)||!!window.L1FORCE||!!window.CARTFORCE;CARTM=L1M&&!BOSSM&&!window.EXPLOREFORCE&&!PUBM&&!CRM;/* the courtyard test has the cart too */BOSSL=L1M&&!CYM&&!SWR&&!PUBM&&!CRM&&!UPGM;if(L1M){W=L1.W;H=L1.H}else{W=H=C*G+1}N=W*H;if(L1M)genL1();else{sdir=null;genMap()}EX=SCX;EY=SCY;SX=L1M?L1SX:EX+5;SY=L1M?L1SY:EY;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=Math.floor(SX)+a+(Math.floor(SY)+b)*W;if(solid[k]>1&&solid[k]!==6)solid[k]=0}placeFolk();halfCols();
   P={weapon:'flame',shMax:12,shCh:100,shield:0,sword:1,swordT:0,swordCd:0,swA:0,swId:0,webbed:0,fuel:100,fuelWarn:0,slide:0,glue:0,glueT:0,st:0,wh:null,flame:1,prevFlame:0,nextFlame:FLAME_PER,reachFx:0,x:SCX,y:SCY,vx:0,vy:0,hp:8,max:8,armor:4,amax:4,inv:0,aim:0,whip:0,whipT:0,whipAnim:0,whipA:0,jetT:0,candle:100,guard:100,guardCd:0,guardBrk:0,combo:0,litT:0,webBurn:0,swSweep:0};if(CANDLE())P.fuel=0;if(BOSSM){// boss test: start at the hall's far end, with the flame a player would have by the boss
     const n=BF0n();let best=null,bd=1e9;for(let y=74;y<84;y++)for(let x=72;x<93;x++){const k=x+y*W;if(solid[k])continue;let ok=true;for(const d of[1,-1,W,-W])if(solid[k+d])ok=false;if(!ok)continue;const dd=Math.hypot(x+.5-n.fx,y+.5-(n.fy-17));if(dd<bd){bd=dd;best=[x+.5,y+.5]}}if(best){P.x=best[0];P.y=best[1]}P.flame=6}
   chopHits.clear();camX=P.x;camY=P.y;
@@ -2565,6 +2570,15 @@ function headStep(){
   const P=E.P;{const e=(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).find(e=>!e.studio&&e.st!=='dead');if(e&&!O.noHead&&st.headAt&&!(P.fuel<25&&!e.seen)/* asleep and the tank nearly dry: find fuel first */){const sn=st.ko.has(e)&&vis(e.x,e.y)&&!(e.st==='under'||(e.sk||0)>.5),[hx,hy]=sn?[e.x,e.y]:st.headAt;
       if(!sn&&(D(hx,hy,P.x,P.y)<1.5||!reach(hx,hy))){st.headAt=null;log('the head is gone from where it was: looking for it')}else if(reach(hx,hy)){if(st.mode!=='crypt-head')log(e.seen?'after the head':'going to wake the head');st.mode='crypt-head';return goTo(hx,hy,sn?(e.seen?4.5:3.5):1)}}}return null}
 
+/* doors it has seen (the door template, WDOORS, any map): one that isn't locked it walks up to and opens with Action; a locked one (it rattles,
+   or the padlock shows) it stands back from and burns down. A door it can't get through in 25 s it leaves for two minutes */
+function doorStep(){const P=E.P,FTD=E.ev('FT.DOOR'),burnAt=d=>d.burn||[d.x+d.w/2,d.sw<0?d.y+3.2:d.y-2.2],spot=d=>d.locked||d.ks.some(k=>E.fburn[k]>0)?burnAt(d):d.out;
+  const dr=(E.ev('typeof WDOORS!=="undefined"?WDOORS:[]')||[]).filter(d=>d.st==='shut'&&d.ks.some(k=>E.furn[k]===FTD)&&d.ks.some(k=>st.seen[k])&&!(d.botOff>E.t)&&(d.locked?P.fuel>4:1)&&reach(...spot(d))).sort((a,b)=>pd(...spot(a))-pd(...spot(b)))[0];
+  if(!dr)return null;const[sx,sy]=spot(dr),burn=spot(dr)!==dr.out;
+  if(st.door!==dr){st.door=dr;st.doorT=E.t;log(burn?'a locked door: burning it down':'a door: opening it')}if(E.t-st.doorT>25){dr.botOff=E.t+120;st.door=null;log('can\'t get through that door: leaving it');return null}st.mode=burn?'door-burn':'door-open';
+  if(!burn){if(D(sx,sy,P.x,P.y)>.45)return goTo(sx,sy,.3);if(!E.ev('actDo()')){dr.botOff=E.t+30;log('nothing to open there')}return[0,0]}
+  if(dr.ks.some(k=>E.fburn[k]>0))return D(sx,sy,P.x,P.y)<.4?[0,0]:goTo(sx,sy,.3);if(D(sx,sy,P.x,P.y)>.5)return goTo(sx,sy,.3);if(P.weapon==='sword'&&!(P.swordT>0))E.ev('swapWeapon()');aimAt(dr.x+dr.w/2,dr.y+.5);E.setBurn(true);return[0,0]}
+
 // ---- what the bot knows: only what it has seen, as a player would. Nothing about the map, the creatures, the pickups or the boss is known
 // until it comes into sight: in line of sight within the torch's reach (seeR, about 10 tiles), or lit by a burning wall torch or hearth further off.
 // st.seen is the map as far as it has been seen (paths are planned over it alone); st.vis marks what is in sight right now.
@@ -2660,10 +2674,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     {const v=headStep();if(v)return want(v)}
     {const v=pickStep(T,1);if(v)return want(v)}
     {const v=cueStep(T);if(v)return want(v)}
-    /* a wooden door it has seen across a room's doorway: stand outside it and burn it down */
-    {const FTD=E.ev('FT.DOOR'),dr=(E.ev('L1.rdoors')||[]).filter(d=>d.ks.some(k=>E.furn[k]===FTD)&&d.ks.some(k=>st.seen[k])&&!(d.botOff>E.t)&&reach(d.out[0],d.out[1])).sort((a,b)=>pd(a.out[0],a.out[1])-pd(b.out[0],b.out[1]))[0];
-      if(dr&&P.fuel>4){if(st.door!==dr){st.door=dr;st.doorT=E.t;log('a wooden door: burning it down')}if(E.t-st.doorT>25){dr.botOff=E.t+120;st.door=null;log('can\'t burn that door: leaving it')}st.mode='crypt-door';
-        if(dr.ks.some(k=>E.fburn[k]>0))return want(D(dr.out[0],dr.out[1],P.x,P.y)<.4?[0,0]:goTo(dr.out[0],dr.out[1],.3));if(D(dr.out[0],dr.out[1],P.x,P.y)>.5)return want(goTo(dr.out[0],dr.out[1],.3));if(P.weapon==='sword'&&!(P.swordT>0))E.ev('swapWeapon()');aimAt(dr.x,dr.y);E.setBurn(true);return want([0,0])}}
+    {const v=doorStep();if(v)return want(v)}
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)).sort((a,b)=>pd(a.x+1,a.y+.5)-pd(b.x+1,b.y+.5))[0];/* the chests it has seen */
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
         if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */
@@ -2873,6 +2884,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'gard.stumps',id:'gnarled_tree',box:(R,u)=>{const A=gCragArt(R),b=inspArtBox(A,R.x+R.w/2,R.y+R.d/2,A.W0/2,A.ay,u);return[...b,R.y+R.d,R.x,R.y]}},
   {src:'gard.bw',id:'boardwalk',hit:(i,j)=>!!(gard.bwT&&gard.bwT[i+j*W]),box:s=>{const x0=Math.min(s[0],s[2])-.7,x1=Math.max(s[0],s[2])+.7,y0=Math.min(s[1],s[3])-.7,y1=Math.max(s[1],s[3])+.7;return[X(x0),Y(y0),X(x1),Y(y1),y0+.1,(s[0]+s[2])/2,(s[1]+s[3])/2]}},
   {src:'gard.arena.stones',id:'ring_stone',box:q=>[X(q[0]-.8),Y(q[1]-.9),X(q[0]+.8),Y(q[1]+.6),q[1]+.3,q[0],q[1]]},
+  {src:'WDOORS',id:'door_wood',box:d=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(d.y)+TS;return[X(d.x),fy-(WDR.H+1+(d.st==='open'&&d.sw<0?d.w*8:0))*u,X(d.x+d.w),fy+(d.st==='open'&&d.sw>0?d.w*8*u:0),d.y+.9,d.x+d.w/2,d.y]}},
   {src:'gard.lp',id:'loose_plank',box:L=>[X(L.x-L.len/2),Y(L.y-.6),X(L.x+L.len/2),Y(L.y+.6),L.y+.3,L.x,L.y]},
   {src:'gard.ruins',id:'ruined_hut',box:R=>[X(R.x),Y(R.y-2.4),X(R.x+R.w),Y(R.y+R.d),R.y+R.d,R.x,R.y]},
   {src:'gard.huts',id:'worb_hut',box:(R,u)=>{const A=gCragArt(R),b=inspArtBox(A,R.x+R.w/2,R.y+R.d/2,A.W0/2,A.ay,u);return[...b,R.y+R.d,R.x,R.y]}},
@@ -5806,7 +5818,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
         if(n.kind==='wall'){ctx.fillStyle=c;ctx.globalAlpha=.5;ctx.fillRect(X(n.fx)-TS*.08,Y(n.fy)-TS*.5,TS*.16,TS*.3*(1+Math.sin(t*2)*.3));ctx.globalAlpha=1}}ctx.restore()}
     ctx.restore()}
   // flame stream
-  depthQueue([]);fjQueue();npcQueue(vis);ghoulQueue(vis);bogFoeQueue(vis);skullQueue(vis);if(CRM)for(const d of drops)if(d.kind==='mod'&&!d.hid&&!d.mat&&vis(d.x,d.y)&&SEEN(d.x,d.y,d))draw.dq.push([depthRow(d.x,d.y)+.3,()=>drawPickOrb(d),d.x,d.y]);skBugQueue(vis);flSplashQueue();if(PUBM&&PUB)pubQueue();if(RIDE)rideQueue(vis);else if(STUDIO&&(STUDIO_SUBJECTS[STUDIO.subj]||[])[1]==='pub')pubStudioQueue();if(APM)apRailQueue(vis);for(const c of chokes)if(c.kind==='duck'&&c.st==='choke'){const k=c.gap;draw.dq.push([((k/W)|0)+1,()=>drawLintel(c),k%W+.5,((k/W)|0)+.9])}
+  depthQueue([]);wdQueue(vis);fjQueue();npcQueue(vis);ghoulQueue(vis);bogFoeQueue(vis);skullQueue(vis);if(CRM)for(const d of drops)if(d.kind==='mod'&&!d.hid&&!d.mat&&vis(d.x,d.y)&&SEEN(d.x,d.y,d))draw.dq.push([depthRow(d.x,d.y)+.3,()=>drawPickOrb(d),d.x,d.y]);skBugQueue(vis);flSplashQueue();if(PUBM&&PUB)pubQueue();if(RIDE)rideQueue(vis);else if(STUDIO&&(STUDIO_SUBJECTS[STUDIO.subj]||[])[1]==='pub')pubStudioQueue();if(APM)apRailQueue(vis);for(const c of chokes)if(c.kind==='duck'&&c.st==='choke'){const k=c.gap;draw.dq.push([((k/W)|0)+1,()=>drawLintel(c),k%W+.5,((k/W)|0)+.9])}
   if(!CYM)for(const r of rainbows)if(vis(r.x,r.y)){let row=depthRow(r.x,r.y);for(const n of nests)if(NESTB(n)&&r.x>n.tx-3.2&&r.x<n.tx+4.2&&r.y>n.ty-2.8&&r.y<n.ty+1.1)row=Math.max(row,n.ty+1);draw.dq.push([row,()=>drawRainbow(r),r.x,r.y])}   /* indoors the fliers go in the wall pass at their own row (depth rule): over the wall behind them, under a wall in front of them */if(!CYM)for(const m of mites)if(m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)){const lv=Math.min(1,lightLv(m.x,m.y)*1.4);if(lv<.04)continue;draw.dq.push([depthRow(m.x,m.y),()=>{ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1},m.x,m.y])}
   /* the bomb blasts go in the depth pass at their own row, so a blast in front of the great head shows over it */
   const drawBoom=b=>{const p=b.t/.8,r=TS*(.5+2.3*(1-Math.pow(1-Math.min(1,b.t/.35),3))),x=X(b.x),y=Y(b.y);if(NESA){/* nes: the blast in the flame's own colours, hard pixels on the art grid, a hot core cooling outward and thinning in the ordered dither */const ap=1/dpr,R0=Math.ceil(r*dpr),cx=Math.round(x*dpr),cy=Math.round(y*dpr);ctx.save();for(let yy=-R0;yy<=R0;yy++)for(let xx=-R0;xx<=R0;xx++){const d=Math.hypot(xx,yy)/R0;if(d>1)continue;const v=(1-d)*(1.3-p*1.6)+.25*(1-p)+FJ_B4[((cy+yy)&3)*4+((cx+xx)&3)]*.35;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;if(ci<0)continue;ctx.fillStyle=`rgb(${FJ_PAL[ci].join(',')})`;ctx.fillRect((cx+xx)*ap,(cy+yy)*ap,ap,ap)}ctx.restore();return}ctx.save();ctx.globalCompositeOperation='lighter';
@@ -6603,19 +6615,80 @@ art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
     R2(xa,-9,xb-xa,9,'#3e4260');R2(xa,-9,xb-xa,1,rim);R2(xa,0,xb-xa,13,'#262940');R2(xa,0,xb-xa,1,'#1a1c2c');R2(xa,4,xb-xa,1,'#1a1c2c');R2(xa,12,xb-xa,1,'#1a1c2c');
     if(w&&e){R2(4,-8,8,8,'#2c2440');R2(4,0,8,4,'#241c36');R2(7,-10,2,5,'#9a9ab0');const fl=Math.sin(t*13+k)>0?1:0;R2(7,-11-fl,2,1+fl,'#ffc070')}else{R2(w?3:10,-9,2,4,'#8a8aa0');R2(w?3:10,-10,2,1,'#ffb060')}}
 }});
-// Wooden door (burns): furniture type FT.DOOR. The monastery's side rooms whose doorway runs north-south are shut by one:
-// old planks on iron bands across the whole doorway, 40 px tall (his hood clears it by a head), standing on its own row. Burn it down to
-// get in (it burns like any wooden furniture and leaves ash). Two tones of wood, iron in two, a black outline; muted, pulled toward grey.
-piece('door_wood',{kind:'furn',ft:'DOOR',label:"Wooden door (burns)",studio:['door_wood'],
-art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
-  if(f!==FT.DOOR)return;const WB='#3a2c26',WL='#4c3a30',WS='#221812',IR='#2a2c36',IL='#44485a',K='#08070a',ch=fburn[k]>0?1-fburn[k]/3.2:0,x0=w?0:1,x1=e?16:15;
-  R2(x0,-25,x1-x0,1,K);R2(x0,-24,x1-x0,40,WB);for(let q=x0+3;q<x1;q+=4){R2(q,-24,1,40,WS);R2(q-3,-24,1,40,WL)}/* the planks, each lit on its left and split from the next */
-  if(!w)R2(0,-25,1,41,K);if(!e)R2(15,-25,1,41,K);
-  for(const by of[-19,-3,9]){R2(x0,by,x1-x0,2,IR);R2(x0,by,x1-x0,1,IL);for(let q=x0+2;q<x1;q+=5)R2(q,by,1,1,'#5a5e70')}/* the iron bands and their rivets */
-  if(!e&&same(-1)&&same(-2))R2(10,0,2,3,IL)/* the ring pull, on the east leaf */;
-  if(hs&4)R2(x0+((hs>>5)%12),-24+((hs>>9)%30),1,4,WS);if(hs&8)R2(x0+1,12,x1-x0-2,2,'#1a2a1e')/* a crack; algae where the water laps it */;
-  R2(x0,15,x1-x0,1,K);if(ch)R2(0,-25,16,41,`rgba(0,0,0,${(ch*.8).toFixed(2)})`)
-}});
+// Wooden door: furniture type FT.DOOR. Its tiles block and burn like any wooden furniture; the door itself is drawn whole, leaves and all,
+// by the door template (src/world/wood-doors.js: wdDraw, in the depth pass), so a tile draws nothing here.
+piece('door_wood',{kind:'furn',ft:'DOOR',label:"Wooden door (Action opens it; locked ones burn)",studio:['door_wood'],drawnBy:'wdDraw (src/world/wood-doors.js)',
+art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){}});
+/* Doors: one template for every door that opens. A door is a row of FT.DOOR tiles across a doorway, hung as one leaf or two
+   (single on its hinge at one jamb, double meeting in the middle). Within reach a small arrow stands over it and Action opens it: the leaves
+   swing away into the room in four hard steps (true 1:1 oblique: a leaf turned by a narrows by cos a and its free edge climbs or drops by
+   sin a), then stand open at three quarters of a turn, nearly edge-on against the jambs, and the doorway is clear. A locked door carries a hasp and padlock: Action only rattles it;
+   burn it down. Any wooden door burns (its tiles are furniture: fheat, fburn, ash), open or not, until it stands open.
+   The wood takes its place's colours (WD_PAL): dark walnut in the castle (its furniture's wood), planks soaked algae-green in the
+   monastery, the boardwalk's weathered pale wood and rusted iron in the bog. Two tones of wood, iron in two, a black outline. Sized to him: 40 art px tall (his hood is
+   31), the ring at his waist (9 px up). Place one with wdPlace; FT.DOOR tiles no door owns (the studio) are taken in as one by wdAdopt. */
+const WDR={H:40,ANG:[0,.5,.95,1.31],STEP:.075,REACH:1.6,RATTLE:.3};
+const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture's walnut ramp and a dark green the algae's ramp; iron stays near black */
+  castle:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c'},/* dark walnut, like the castle's tables and pews */
+  monastery:{b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
+  bog:{b:'#5a4c3e',l:'#6e5e4c',d:'#342a22',i:'#3a2a24',il:'#523a30',rv:'#5e463a'}};/* weathered pale, like the boardwalk's planks; rusted iron */
+let WDOORS=[],WD_AT=null;
+function wdPal(){return CRM?'monastery':CGM?'bog':'castle'}
+function wdIdx(){if(!WD_AT||WD_AT.length!==N||WD_AT.n>WDOORS.length/* the list was emptied (a new map, the studio) */){WD_AT=new Int16Array(N).fill(-1);WDOORS.forEach((d,q)=>{for(const k of d.ks)WD_AT[k]=q});WD_AT.n=WDOORS.length}return WD_AT}
+/* a door across a horizontal doorway: x (west tile), y (its row), w tiles; o: locked, leaves (1 or 2), hinge ('w'/'e' for one leaf),
+   sw (-1 swings north, 1 south), solid (2 standing in a passage, 8 set in a wall), pal (WD_PAL key; else this map's) */
+function wdPlace(x,y,w,o){o=o||{};const ks=[];for(let a=0;a<w;a++)ks.push(x+a+y*W);const sv=o.solid||2;for(const k of ks){solid[k]=sv;furn[k]=FT.DOOR;fdir[k]=0;fburn[k]=0;fheat[k]=0}
+  const hs=((x*73856093)^(y*19349663))>>>0,d={x,y,w,ks,leaves:o.leaves||(w>=3?2:1),hinge:o.hinge||(hs&1?'e':'w'),locked:!!o.locked,sw:o.sw||-1,pal:o.pal||wdPal(),sv,st:'shut',t0:0,rt:-9,hs,
+    out:[x+w/2,o.sw>0?y-.45:y+1.45]/* a spot in front, on the side it opens away from */};
+  WDOORS.push(d);const I=wdIdx();for(const k of ks)I[k]=WDOORS.length-1;I.n=WDOORS.length;return d}
+function wdAdopt(k){if(furn[k]!==FT.DOOR)return null;let a=k;while(furn[a-1]===FT.DOOR&&(a-1)%W<k%W)a--;let b=k;while(furn[b+1]===FT.DOOR&&(b+1)%W>k%W)b++;
+  const sv=solid[k]||2,d=wdPlace(a%W,(a/W)|0,b-a+1,{solid:sv,sw:-1});return d}
+function wdOf(k){const I=wdIdx(),q=I[k];return q>=0?WDOORS[q]:null}
+/* still standing: every tile still a door (a burnt one can't swing) */
+function wdWhole(d){return d.st==='shut'&&d.ks.every(k=>furn[k]===FT.DOOR&&!(fburn[k]>0)&&!fcaught[k])}
+/* the door the Action button would use: shut and whole, his feet within reach of its face, his body inside its width */
+function wdNear(){if(!WDOORS.length)return null;let best=null,bd=1e9;for(const d of WDOORS){if(!wdWhole(d))continue;const fy=d.y+.5,dy=Math.abs(P.y-fy),dx=Math.max(0,d.x-.2-P.x,P.x-(d.x+d.w+.2));
+    if(dy>WDR.REACH||dx>0)continue;if(dy+dx<bd){bd=dy;best=d}}return best}
+function wdOpen(d){if(d.locked){d.rt=t;sfx('rattle');shake=Math.max(shake,.12);return}
+  d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
+/* the leaves' angle now: four hard steps out, then edge-on */
+function wdAng(d){if(d.st!=='open')return 0;const f=Math.min(WDR.ANG.length-1,1+Math.floor((t-d.t0)/WDR.STEP));return WDR.ANG[f]}
+/* a leaf's face, column by column from the hinge (u) and row by row from the top outline (v 0..H): colour, or '' for none. Cached per door */
+function wdLeaf(d,Lw,q){const c=d.lc||(d.lc={}),key=Lw+'|'+q;if(c[key])return c[key];const P0=WD_PAL[d.pal]||WD_PAL.castle,H=WDR.H,K='#08070a',cols=[];
+  let h=(d.hs+q*977)>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)>>>8;
+  const crack=rn()%3?-1:2+rn()%(Lw-4),cv=4+rn()%(H-14),cl=6+rn()%8;
+  for(let u=0;u<Lw;u++){const col=[];for(let v=0;v<=H;v++){let s;
+      if(v===0||v===H||u===Lw-1||u===0)s=K;/* the outline: top, foot, free edge and hinge edge */
+      else{const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;/* boards four wide, lit on the hinge side, split from the next */
+        if(v===1)s=P0.l;/* the top edge catches the light */
+        if(u===crack&&v>=cv&&v<cv+cl)s=P0.d;
+        for(const by of[6,H-12])if(u<Lw-3||Lw<10){if(v===by)s=P0.il;else if(v===by+1)s=P0.i;else if(v===by+2&&u%5===2)s=P0.rv}/* iron straps from the hinge, a rivet each five */
+        if(P0.alg&&v>=H-2-((d.hs>>>(u%13))&1))s=v===H-1?P0.alg:P0.alg2/* algae where the water laps it */}
+      col.push(s)}cols.push(col)}
+  return c[key]=cols}
+/* draw a whole door at its foot line: shut, swinging, or open against its jambs */
+function wdDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
+    rat=d.st==='shut'&&t-d.rt<WDR.RATTLE?((Math.floor((t-d.rt)*30)&1)?u:-u):0;
+  const R=(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=MU(c);ctx.fillRect(Math.round(fx+px*u+rat),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))};
+  const leaf=(q,hx,dir)=>{/* q: which leaf; hx: its hinge, in art px from the door's west edge; dir: 1 opens to the east of the hinge, -1 west */
+    const L=wdLeaf(d,Lw,q),ca=Math.cos(a),sa=Math.sin(a),s=d.sw,order=[];for(let k=0;k<Lw;k++)order.push(k);if(s<0)order.reverse();/* far end first when it swings away */
+    if(a>1.5){/* edge-on against the jamb: its thickness, a black line either side */const x0=dir>0?hx:hx-3,top=-H-1+(s<0?-Lw:0);R(x0,top,3,H+1+Lw,'#08070a');R(x0+1,top+1,1,H-1+Lw,(WD_PAL[d.pal]||WD_PAL.castle).b);return}
+    for(const k of order){const col=L[k],dx=Math.round(k*ca),dy=s*Math.round(k*sa),px=dir>0?hx+dx:hx-1-dx;let v0=0;
+      /* the shut door's tiles burn one by one: a burnt-out tile leaves a gap, a burning one goes black */
+      let ti=-1;if(a===0){ti=Math.floor(px/16);const kk=d.ks[ti];if(kk==null||furn[kk]!==FT.DOOR)continue}
+      while(v0<=H){let v1=v0;while(v1+1<=H&&col[v1+1]===col[v0])v1++;R(px,-H-1+v0+dy,1,v1-v0+1,col[v0]);v0=v1+1}
+      if(ti>=0){const kk=d.ks[ti],ch=fburn[kk]>0?1-fburn[kk]/3.2:0;if(ch>0)R(px,-H-1,1,H+1,`rgba(0,0,0,${(ch*.8).toFixed(2)})`)}}};
+  if(d.leaves===2){leaf(0,0,1);leaf(1,Wpx,-1)}else if(d.hinge==='w')leaf(0,0,1);else leaf(0,Wpx,-1);
+  if(a===0){const P0=WD_PAL[d.pal]||WD_PAL.castle,K='#08070a',hy=-10/* waist height: 9 px up */,mx=d.leaves===2?Wpx/2:d.hinge==='w'?Wpx-6:6;
+    if(d.locked){/* a hasp across the meeting edge (or by the free edge) and a padlock hung from it */R(mx-4,hy-3,8,3,K);R(mx-3,hy-2,6,1,P0.il);R(mx-2,hy-1,4,1,K);R(mx-2,hy-3,1,3,K);R(mx+1,hy-3,1,3,K);
+      R(mx-3,hy,7,6,K);R(mx-2,hy+1,5,4,P0.il);R(mx-2,hy+1,5,1,P0.rv);R(mx,hy+2,1,2,K)}
+    else for(const rx of d.leaves===2?[mx-4,mx+2]:[mx-1])/* the ring pulls */{R(rx,hy-1,3,3,K);R(rx,hy-1,3,1,P0.il);R(rx+1,hy,1,1,K);R(rx,hy+1,1,1,P0.il);R(rx+2,hy+1,1,1,P0.il)}}}
+/* every door in view goes in the depth pass at its own row (a leaf swung south stands in front of the row it hangs on) */
+function wdQueue(vis){if(!furn)return;{/* doors set down without wdPlace (the studio) */const I=wdIdx();for(let k=0;k<N;k++)if(furn[k]===FT.DOOR&&I[k]<0)wdAdopt(k)}
+  for(const d of WDOORS){const cx=d.x+d.w/2;if(!vis(cx,d.y+.5,4))continue;if(d.st==='shut'&&!d.ks.some(k=>furn[k]===FT.DOOR))continue;
+    const a=wdAng(d),row=d.sw>0?d.y+(a>0?(d.leaves===2?d.w/2:d.w):0)+.45:d.y-.5/* swinging north it goes in behind the wall it hangs in: its row's walls and lintel cover the leaves */;
+    draw.dq.push([row,()=>{const run=()=>wdDraw(d);run();if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}
+      rimLight(cx,d.y+.9,.5,X(d.x)-TS*.5,Y(d.y)-TS*(2+d.w),(d.w+1)*TS,(d.w*2+3.6)*TS,run,{seen:sightClr(P.x,P.y,cx,d.y+1.15)||sightClr(P.x,P.y,cx,d.y-.15),cold:.35})},cx,d.y+.5])}}
 // Fountain: furniture type FT.FOUNT.
 piece('fountain',{kind:'furn',ft:'FOUNT',label:"Fountain",studio:['fountain'],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
@@ -9765,17 +9838,19 @@ function bogLPDraw(i0,i1,j0,j1){const G=gard;if(!G||!G.lp)return;const u=Math.ma
 function bogLPCarry(){if(!P.plank||!gard||!gard.crag)return;const u=Math.max(1,Math.round(TS/16)),A=bogLPCarry.A||(bogLPCarry.A=bogLPArt({a:0,len:LP.len*.8,v:7}));
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(A.c,Math.round(X(P.x)-A.R*u),Math.round(Y(P.y)-A.R*u-5*u),A.c.width*u,A.c.height*u);ctx.restore()}
 piece('loose_plank',{kind:'prop',label:'Loose plank (bog: carry it, lay it any way you face)',studio:['loose_plank'],art:bogLPArt,drawnBy:'bogLPDraw (src/outdoors/bog.js), laid by bogLPLay, gard.lp lists them; carried: bogLPCarry'});
-/* the action button (E, or Action on a phone): does whatever is at hand, in this order: the cart, a plank to lay, a plank to lift.
+/* the action button (E, or Action on a phone): does whatever is at hand, in this order: the cart, a plank to lay, a door, a plank to lift.
    Talking to people and other things you use go here too. A small arrow stands over the thing it would use. */
 function actTarget(){if(state!=='play'||P.fly||P.grabbed||P.drop)return null;
   if(cartNear())return{k:'cart',go:()=>cartMenu(true)};
   if(P.plank)return{k:'lay',go:bogLPKey};
+  {const d=wdNear();if(d){/* a door: the arrow stands over the leaf nearest him, clear of his hood */const mx=P.y>d.y+.5?d.x+d.w/2:Math.min(d.x+d.w-.5,Math.max(d.x+.5,P.x+(P.x<d.x+d.w/2?1.1:-1.1)));
+    return{k:d.locked?'locked':'door',go:()=>wdOpen(d),x:mx,y:d.y-1.5}}}
   const L=bogLPNear();if(L){/* the arrow stands over the plank a little to one side of him, so it never sits on his hood */const ux=Math.cos(L.a),uy=Math.sin(L.a),h=L.len/2-.4;let bt=0,bs=1e9;for(let q=-h;q<=h;q+=.1){const x=L.x+ux*q,y=L.y+uy*q,d=Math.abs(Math.abs(x-P.x)-1.1)+(y<P.y-2.2||y>P.y+.6?0:Math.abs(x-P.x)<.8?3:0);if(d<bs){bs=d;bt=q}}
     return{k:'lift',go:bogLPKey,x:L.x+ux*bt,y:L.y+uy*bt}}
   return null}
 function actDo(){const a=actTarget();if(!a)return false;a.go();actTick.a=undefined;return true}
 /* each frame, on the layer over the world: the button's label, and the arrow over the target */
-function actTick(){const a=actTarget(),k=a?a.k:'';if(actTick.a!==k){actTick.a=k;const b=document.getElementById('actBtn'),l=document.getElementById('actLbl');if(b)b.classList.toggle('off',!a);if(l)l.textContent=a?{cart:'cart',lay:'lay plank',lift:'lift plank'}[k]:'·'}
+function actTick(){const a=actTarget(),k=a?a.k:'';if(actTick.a!==k){actTick.a=k;const b=document.getElementById('actBtn'),l=document.getElementById('actLbl');if(b)b.classList.toggle('off',!a);if(l)l.textContent=a?{cart:'cart',lay:'lay plank',lift:'lift plank',door:'open',locked:'locked'}[k]:'·'}
   if(!a||a.x==null)return;const u=Math.max(1,Math.round(TS/16)),bob=(Math.floor(t*3)&1)*u,cx=Math.round(X(a.x)/u)*u,cy=Math.round((Y(a.y)-TS*.55)/u)*u-bob;
   /* a down-pointing arrow, 7 art px across: pale gold on a black outline */
   const R=[[-3,3],[-2,2],[-1,1],[0,0]];ctx.save();ctx.fillStyle='#000';for(let i=0;i<R.length;i++){const[x0,x1]=R[i];ctx.fillRect(cx+(x0-1)*u,cy+(i-1)*u,(x1-x0+3)*u,3*u)}
@@ -12258,7 +12333,7 @@ function studioStage(){const S=STUDIO;gard=null;/* the approach's grounds (grass
   for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;solid[k]=(x<1||y<1||x>=W-1||y>=H-1)?1:0}
   for(const n of['coverOf','decoOf','colAt'])try{const v=eval(n);if(v&&v.fill)v.fill(-1)}catch(e){}
   for(const n of['furn','lvl','stair','water','pit','fburn','fheat','railGap','fire','ign','webT','webB','webH','mold','spore','slick','sticky','acid','gas'])try{const v=eval(n);if(v&&v.fill)v.fill(0)}catch(e){}
-  for(const n of['altars','bones','chasms','closets','covers','decor','doors','dripSpots','fallers','fountains','furn','hearths','nests','loot','splashes','wpools','L1C','folk','npcs','mites','beetles','cents','foes','webs','drops','crates','fungi','wallBugs','dust','scorch','cracks'])try{const v=eval(n);if(Array.isArray(v))v.length=0}catch(e){}
+  for(const n of['WDOORS','altars','bones','chasms','closets','covers','decor','doors','dripSpots','fallers','fountains','furn','hearths','nests','loot','splashes','wpools','L1C','folk','npcs','mites','beetles','cents','foes','webs','drops','crates','fungi','wallBugs','dust','scorch','cracks'])try{const v=eval(n);if(Array.isArray(v))v.length=0}catch(e){}
   try{if(seenMap&&seenMap.fill)seenMap.fill(1)}catch(e){}
   S.cx=Math.floor(W/2)+.5;S.cy=Math.floor(H/2)+.5;SX=SY=EX=EY=3;fieldDirty=true;evT=1e9;studioSubject()}
 const studioIsScene=()=>(STUDIO_SUBJECTS[STUDIO.subj]||[])[1]==='scene';
