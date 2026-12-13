@@ -2155,7 +2155,7 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
     if(e.kind==='hatch'){o.push({x:e.x,y:e.y,w:1,reach:.7,ref:e,bomb:0,kind:'hatchling'});continue}
     if(e.kind==='turt'){/* the snapper: only its head can be hurt; its neck shoots out along a line, so it is fought from beside that line,
        pressed while the neck is out after a snap */const[hx,hy]=E.ev('turtHead')(e),open=e.st==='out'||e.st==='rec',q={x:hx,y:hy,w:8,big:1,reach:open?1.4:2.2,open,ref:e,bomb:1,kind:'snapping turtle',body:E.ev('TT.SR')};
-      if(e.st==='swind'||e.st==='snap')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:E.ev('TT.REACH')+2.6,wid:1.8,hold:.5,back:.6};else if(e.st==='burst'){const[bx,by]=tw(P.x-e.x,P.y-e.y);q.lane={dx:bx,dy:by,len:3,wid:5,hold:.4,back:1}}o.push(q);continue}
+      if(e.st==='swind'||e.st==='snap')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:E.ev('TT.REACH')+2.6,wid:1.8,hold:.5,back:.6};else if(e.st==='lwind'||e.st==='lunge')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:E.ev('TT.LUNGE+TT.SR+TT.REACH')+1,wid:E.ev('TT.SR')*2,hold:.5,back:.6}; if(e.st==='burst'){const[bx,by]=tw(P.x-e.x,P.y-e.y);q.lane={dx:bx,dy:by,len:3,wid:5,hold:.4,back:1}}o.push(q);continue}
     if(e.kind==='dfly'){const q={x:e.x,y:e.y-e.z/16,w:1,reach:.8,ref:e,bomb:0,kind:'dragonfly',minor:1/* not worth going after: burned in passing, dodged, never chased */};if(e.st==='aim'||e.st==='dive'){const[dx,dy]=e.st==='dive'?[e.ux,e.uy]:tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:5,wid:.9,hold:.3}}o.push(q);continue}
     const open=e.st==='rec'||e.st==='rise'||e.st==='flee',q={x:e.x,y:e.y,w:4,big:1,reach:open?1.6:2.6,open,ref:e,bomb:1,kind:'salamander'};
     if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:2.6,wid:1.6,hold:.45,back:.6};else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:3,wid:5.5,hold:.4,back:.8};o.push(q)}
@@ -5909,7 +5909,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
     if(b.state==='aim')chargeBand(b,b.dx,b.dy,1);else if(b.state==='walk'){const p=plan(b);if(p.aim)chargeBand(b,p.dx,p.dy,1)}}
   if(draw.fbars){for(const[x,y,k,w0]of draw.fbars){const bw=w0||TS*1.2;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);barFill(x-bw/2,y,bw*k,5)}draw.fbars.length=0}
   /* the crypt head's life bar: a boss's, across the bottom of the screen, once it has seen you */
-  for(const e of skulls)if(e.seen&&!e.studio&&e.st!=='dead'&&!window.NOBAR){/* it fades out when it dives under and comes back when you find it again */const hid=e.st==='sink'||e.st==='under'||e.st==='rise'||e.st==='lurk';const bd=clamp(t-(e.barT??t),0,.1);e.barT=t;e.barA=clamp((e.barA??1)+(hid?-1.5:2.5)*bd,0,1);if(e.barA<=0)continue;ctx.save();ctx.globalAlpha=e.barA;ctx.setTransform(1,0,0,1,0,0);const zs=(typeof ZOOM!=='undefined'&&!STUDIO&&ZOOM.s)||1/* the frame is scaled about its middle after this (zoom): place the bar so it lands at the screen's bottom */;ctx.translate(ctx.canvas.width/2,ctx.canvas.height/2);ctx.scale(1/zs,1/zs);ctx.translate(-ctx.canvas.width/2,-ctx.canvas.height/2);const cw=ctx.canvas.width,ch=ctx.canvas.height,s=Math.max(2,Math.round(ch/200)),vb=VIEW.on?(VIEW.y+VIEW.s)*cw/VW:ch,bw=Math.round(Math.min(cw*.5,VIEW.on?VIEW.s*cw/VW*.8:cw)),bh=3*s,x=Math.round((cw-bw)/2),y=Math.round(vb)-bh-8*s;/* at the foot of the game's view */
+  for(const e of skulls.concat(typeof turts!=='undefined'?turts.filter(q=>q.awake&&!q.studio&&!(typeof ttCine!=='undefined'&&ttCine)):[]))if((e.seen||e.kind==='turt')&&!e.studio&&e.st!=='dead'&&!window.NOBAR){/* it fades out when it dives under and comes back when you find it again (the snapping turtle's stays up: it is never far) */const hid=e.kind==='turt'?e.st==='die':e.st==='sink'||e.st==='under'||e.st==='rise'||e.st==='lurk';const bd=clamp(t-(e.barT??t),0,.1);e.barT=t;e.barA=clamp((e.barA??1)+(hid?-1.5:2.5)*bd,0,1);if(e.barA<=0)continue;ctx.save();ctx.globalAlpha=e.barA;ctx.setTransform(1,0,0,1,0,0);const zs=(typeof ZOOM!=='undefined'&&!STUDIO&&ZOOM.s)||1/* the frame is scaled about its middle after this (zoom): place the bar so it lands at the screen's bottom */;ctx.translate(ctx.canvas.width/2,ctx.canvas.height/2);ctx.scale(1/zs,1/zs);ctx.translate(-ctx.canvas.width/2,-ctx.canvas.height/2);const cw=ctx.canvas.width,ch=ctx.canvas.height,s=Math.max(2,Math.round(ch/200)),vb=VIEW.on?(VIEW.y+VIEW.s)*cw/VW:ch,bw=Math.round(Math.min(cw*.5,VIEW.on?VIEW.s*cw/VW*.8:cw)),bh=3*s,x=Math.round((cw-bw)/2),y=Math.round(vb)-bh-8*s;/* at the foot of the game's view */
     ctx.fillStyle=e.flash>0?'#e0d040':'rgba(0,0,0,.7)'/* the frame flashes pale as it is hurt */;ctx.fillRect(x-s,y-s,bw+2*s,bh+2*s);barFill(x,y,bw,bh,'#3c3c42')/* the empty part dark grey, so the bar's length shows on the black */
     /* what a hit took, pale, draining away after it */if(e.lag>e.hp){ctx.fillStyle='#e0d040';ctx.fillRect(x,y,Math.round(bw*Math.min(1,e.lag/e.max)),bh)}barFill(x,y,Math.round(bw*Math.max(0,e.hp/e.max)),bh);ctx.restore()}
   if(gard&&gard.striders&&!window.NOBAR)for(const S of gard.striders)if(S.big&&!S.dead&&S.hp<S.max){/* the big strider's bar: half a normal enemy's, once it's hurt (owner, Dec 9) */const bw=TS*.6,x=X(S.x),y=Y(S.y)-TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);barFill(x-bw/2,y,bw*Math.max(0,S.hp/S.max),5)}
@@ -10290,8 +10290,8 @@ piece('snapping_turtle',{kind:'creature',bug:'turt',label:'Snapping turtle',stud
 piece('turtle_hatchling',{kind:'creature',bug:'hatch',label:'Snapping turtle hatchling',studio:['hatch'],drawnBy:'drawHatch via bogFoeQueue (creatures/turtle.js)'});
 let turts=[],hatches=[];
 const TT={SC:2/* its size: the shell about four of him long */,HP:420,V:1.15/* a slow crawl */,TURN:1.3,WAKE:7,REACH:2.5/* how far the neck shoots, in tiles */,SR:3.7/* the shell's reach round its middle */,TOP:2.7/* how far from the middle you can stand on it */,
-  HEAT:30/* burning on its head before it pulls in */,TUCK:5.5,ROCK:1.4,SINK:1,UNDER:3.6,DIVE:[13,17],LEASH:14,WAVE:8,WAVE_N:5,MAXH:14,KILLS:8/* hatchlings to kill up on its back before it dives */,ORB:5/* every 5th hatchling killed leaves a boost */,FLIES:3,
-  HHP:4,HV:2.3,c:new Map(),g:new Map()};
+  HEAT:85/* burning on its head before it pulls in */,TUCK:5.5,ROCK:1.4,SINK:1,UNDER:3.6,DIVE:[16,22],LEASH:14,WAVE:8,WAVE_N:5,MAXH:14,KILLS:8/* hatchlings to kill up on its back before it dives */,ORB:5/* every 5th hatchling killed leaves a boost */,FLIES:3,
+  HHP:4,LUNGE:2.6/* tiles it lurches */,HV:2.3,c:new Map(),g:new Map()};
 const TT_RAMP={p:['#0a0706','#2a1e16','#4a3626','#5a4430']/* the peat crust on its shell */,d:['#050403','#1a120c','#2a1e16','#3a2a1e']/* darker blotches */,
   r:['#080706','#26221a','#3e382a','#4c4434']/* the horn of its keels and rim, where the crust has worn off */,g:['#0a0806','#4a3e1c','#6e6030','#7a6a38']/* dead sedge */,
   y:['#0a0a02','#4c5014','#7c8020','#bcc030']/* the pools' scum, dried on */,k:['#080807','#22221c','#38382c','#444436']/* its skin: grey, wrinkled */,
@@ -10347,7 +10347,7 @@ function hatchArt(v,mir,pose,fr,L){const k='h'+v+'|'+mir+'|'+pose+'|'+fr+'|'+L.b
 /* how far the neck is out (tiles) and where the head is */
 function turtExt(e){return e.st==='snap'?TT.REACH*Math.min(1,e.k/.14):e.st==='out'?TT.REACH*(e.k<.7?1:Math.max(0,1-(e.k-.7)/.3)):0}
 function turtHead(e){const r=(e.st==='swind'?1.7:2.1)*TT.SC+turtExt(e);return[e.x+Math.cos(e.h)*r,e.y+Math.sin(e.h)*r-.2]}
-function turtPose(e){return e.st==='lurk'||e.st==='rise'&&e.k<.6?'lurk':e.st==='swind'?'swind':e.st==='snap'||e.st==='out'?'snap':e.st==='tuck'||e.st==='rock'||e.st==='sink'||e.st==='die'?'tuck':'walk'}
+function turtPose(e){return e.st==='lurk'||e.st==='rise'&&e.k<.6?'lurk':e.st==='swind'||e.st==='lwind'?'swind':e.st==='snap'||e.st==='out'?'snap':e.st==='tuck'||e.st==='rock'||e.st==='sink'||e.st==='die'?'tuck':'walk'}
 function drawTurt(e){if(e.st==='under'||e.st==='gone')return;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawTurt(e),TS*4.4,2.4);if(NESA&&!drawTurt.k){drawTurt.k=1;try{nesKeep(()=>drawTurt(e))}finally{drawTurt.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),jig=e.st==='rock'?Math.round(Math.sin(e.k*40)*1.5):0,px=gx0+Math.round((X(e.x)-gx0)/u)*u+jig*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const pose=turtPose(e),fr=pose==='walk'?Math.floor(e.fr||0)&3:pose==='lurk'?Math.floor(t*3)&3:0,ext=pose==='snap'?Math.round(turtExt(e)/TT.SC*16/4)*4:0/* parts are scaled by SC afterwards: the drawn reach matches the bite */,L=pmLight(e),c=turtArt(v,mir,pose,fr,ext,L);
@@ -10358,7 +10358,7 @@ function drawTurt(e){if(e.st==='under'||e.st==='gone')return;if(!fhTint.in&&flam
   else{ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy+u*2+1e4);ctx.clip()}
   ctx.drawImage(c,px-TT_OX*u,fy-TT_OY*u+sink*u,c.width*u,c.height*u);ctx.restore();
   if(sink&&e.st!=='dead'){/* the mud heaving round it */ctx.fillStyle='#0e0a08';for(let q=-28*TT.SC;q<=28*TT.SC;q+=2)ctx.fillRect(px+q*u,fy+u*2-Math.round(Math.abs(Math.sin(q*.7+t*6))*1.5)*u,u*2,u)}
-  if(e.awake&&e.st!=='die'&&e.st!=='dead')(draw.fbars||(draw.fbars=[])).push([px,fy-u*Math.round(32*TT.SC),Math.max(0,e.hp/e.max),TS*3]);/* a boss: its bar always shows */}
+  /* its life bar is a boss's, across the bottom of the screen (draw.js, with the crypt head's) */}
 function drawTurtUnder(e){/* under the mud: a line of bubbles and a slow heave coming for you */const u=Math.max(1,Math.round(TS/16)),x=X(e.x),y=Y(e.y);ctx.fillStyle='#2c3050';
   for(let q=0;q<6;q++){const a=q*1.3+t*2,r=(4+((q*7+Math.floor(t*6))%5))*u;ctx.fillRect(Math.round(x+Math.cos(a)*r*1.4),Math.round(y+Math.sin(a)*r*.5),u,u)}
   ctx.fillStyle='#000000';for(let q=-12;q<=12;q+=2)ctx.fillRect(Math.round(x+q*u*1.6),Math.round(y+u*2),u*2,u)}
@@ -10367,10 +10367,10 @@ function drawHatch(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawHatch(e
   const pose=e.st==='nip'?'nip':'walk',fr=e.st==='run'||e.st==='climb'?Math.floor(e.fr||0)&3:0,L=pmLight(e),c=hatchArt(v,mir,pose,fr,L),sink=e.st==='rise'?Math.round((1-Math.min(1,e.k/.5))*7):e.st==='die'?Math.round(Math.min(1,e.k/.6)*7):0;
   ctx.save();ctx.imageSmoothingEnabled=false;if(sink){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy+u+1e4);ctx.clip()}else if(e.st!=='climb'){ctx.fillStyle='#000000';ctx.fillRect(px-6*u,fy+u,12*u,u)}
   ctx.drawImage(c,px-18*u,fy-22*u+sink*u,c.width*u,c.height*u);ctx.restore()}
-function turtLive(e){return e.st==='walk'||e.st==='swind'||e.st==='snap'||e.st==='out'||e.st==='rec'||e.st==='burst'&&e.k>.3||e.st==='rise'&&e.k>.8}
+function turtLive(e){return e.st==='walk'||e.st==='lwind'||e.st==='lunge'||e.st==='swind'||e.st==='snap'||e.st==='out'||e.st==='rec'||e.st==='burst'&&e.k>.3||e.st==='rise'&&e.k>.8}
 function hatchLive(e){return e.st==='run'||e.st==='nip'||e.st==='rec'||e.st==='climb'}
 /* hurt only on the head and neck (the hooks test the head's point); out at full stretch it is open longest and takes more */
-function hurtTurt(e,d){if(!turtLive(e))return;if(e.st==='out')d*=1.5;e.hp-=d;e.flash=.1;e.heat=(e.heat||0)+d;
+function hurtTurt(e,d){if(!turtLive(e))return;if(e.st==='out')d*=1.5;e.hp-=d;e.flash=.1;e.lagT=.45;e.heat=(e.heat||0)+d;
   if(e.hp<=0){e.hp=0;e.st='die';e.k=0;bigKills++;bestNote('turt');award('turt');sfx('agony');sfx('rumble');shake=Math.max(shake,.6);showBanner('THE SNAPPER IS DEAD','','#e8dcc4');
     for(const h of hatches)if(h.st!=='die'){h.st='die';h.k=0}return}
   if(!e.p2&&e.hp<e.max*.5){e.p2=1;sfx('roar');e.dv=Math.min(e.dv,3)}
@@ -10422,7 +10422,7 @@ function turtUpdate(dt){if(!turts.length&&!hatches.length)return;
   for(const e of turts){e.flash-=dt;e.k+=dt;if(e.studio){turtStudio(e,dt);continue}if(e.pin)continue;
     const d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x),dif=Math.atan2(Math.sin(toP-e.h),Math.cos(toP-e.h)),turn=(to,r)=>{const df=Math.atan2(Math.sin(to-e.h),Math.cos(to-e.h));e.h+=Math.max(-r*dt,Math.min(r*dt,df))},
       alive=state==='play'&&P.hp>0;
-    e.heat=Math.max(0,(e.heat||0)-dt*3);
+    e.heat=Math.max(0,(e.heat||0)-dt*2);if(e.lag==null||e.lag<e.hp)e.lag=e.hp;else if(e.lag>e.hp){e.lagT=(e.lagT||0)-dt;if(e.lagT<=0)e.lag=Math.max(e.hp,e.lag-e.max*.3*dt)}/* the bar's drained chunk */
     if(e.st==='dead'){/* the carcass stays, half sunk: still in the way */}
     else if(e.st==='die'){if(e.k>2.5){e.st='dead';fuelKillDrop(e.x,e.y)}}
     else if(e.st==='lurk'){/* a hummock with its mouth open, until you come close */if(alive&&d<TT.WAKE&&sightClr(e.x,e.y,P.x,P.y)){e.awake=1;if(!e.met&&deathT<=0){/* the first time: the scene */e.met=1;ttCine={e,t:0,x0:camX,y0:camY,h:toP};P.vx=P.vy=0}else{e.st='rise';e.k=0;e.h=toP;sfx('roar');sfx('rumble');shake=Math.max(shake,.5);burst(e.x,e.y,24,'#0e0a08',4)}}}
@@ -10431,15 +10431,20 @@ function turtUpdate(dt){if(!turts.length&&!hatches.length)return;
       if(Math.hypot(P.x-e.hx,P.y-e.hy)>turtRoam(e,0)+10){/* you've left: it goes back and settles in the mud again */const a=Math.atan2(e.hy-e.y,e.hx-e.x);turn(a,TT.TURN);if(home>.4){const s=TT.V*dt;if(turtFree(e.x+Math.cos(e.h)*s,e.y+Math.sin(e.h)*s,1.8)){e.x+=Math.cos(e.h)*s;e.y+=Math.sin(e.h)*s}e.fr+=dt*4}else{e.st='lurk';e.k=0;e.awake=0;for(const h of hatches)if(h.st!=='die'){h.st='die';h.k=0}}continue}
       turn(toP,TT.TURN);if(d>3.6&&Math.abs(dif)<.9){const s=TT.V*dt*(e.p2?1.25:1),nx=e.x+Math.cos(e.h)*s,ny=e.y+Math.sin(e.h)*s;if(turtFree(nx,ny,1.8)&&(Math.hypot(nx-e.hx,ny-e.hy)<turtRoam(e,TT.SR+.3)||Math.hypot(nx-e.hx,ny-e.hy)<Math.hypot(e.x-e.hx,e.y-e.hy))){e.x=nx;e.y=ny}e.fr+=dt*4}
       e.cd-=dt;e.dv-=dt;
-      if(e.cd<=0&&d<TT.REACH+2.1*TT.SC&&Math.abs(dif)<.45&&sightClr(e.x,e.y,P.x,P.y)){e.st='swind';e.k=0;e.dbl=e.p2?1:0;sfx('hgroan')}
+      if(e.cd<=0&&d<TT.REACH+2.1*TT.SC&&Math.abs(dif)<.6&&sightClr(e.x,e.y,P.x,P.y)){e.st='swind';e.k=0;e.dbl=e.p2?1:0;sfx('hgroan')}
+      else if(e.cd<=0&&d>=TT.REACH+2.1*TT.SC&&d<TT.REACH+2.1*TT.SC+TT.LUNGE+1&&Math.abs(dif)<.5&&sightClr(e.x,e.y,P.x,P.y)){/* too far to bite: it lurches at you through the mud, then bites */e.st='lwind';e.k=0;sfx('rumble')}
       else if(e.dv<=0&&d>3.2){/* down into the mud, to come up under you */e.st='sink';e.k=0;e.atk=1}}
-    else if(e.st==='swind'){turn(toP,.35)/* it barely follows you once it has drawn back: a step aside beats it */;if(e.k>=(e.dbl===2?.3:e.p2?.5:.7)){e.st='snap';e.k=0;e.hit=0;sfx('hchomp');shake=Math.max(shake,.15)}}
+    else if(e.st==='lwind'){turn(toP,2);if(Math.random()<dt*20)burst(e.x+rnd(-2,2),e.y+rnd(-1,1.4),2,'#0e0a08',2);if(e.k>=.45){e.st='lunge';e.k=0;e.lx=e.x;e.ly=e.y;e.hit=0;sfx('roar')}}
+    else if(e.st==='lunge'){/* the lurch: its whole bulk shoved forward a few tiles, fast, a bow wave of mud */const s=TT.LUNGE/.4*dt,nx=e.x+Math.cos(e.h)*s,ny=e.y+Math.sin(e.h)*s;if(turtFree(nx,ny,1.8)&&Math.hypot(nx-e.hx,ny-e.hy)<turtRoam(e,TT.SR+.3)){e.x=nx;e.y=ny}e.fr+=dt*10;if(Math.random()<dt*30)burst(e.x+Math.cos(e.h)*TT.SR,e.y+Math.sin(e.h)*TT.SR,2,'#0e0a08',3);
+      if(!e.hit&&alive&&!P.onShell&&d<TT.SR+.4){e.hit=1;hurtPlayer(2);const a=toP;P.vx=Math.cos(a)*9;P.vy=Math.sin(a)*9;P.stagger=.4;shake=Math.max(shake,.5);sfx('thud')}
+      if(e.k>=.4){e.st='swind';e.k=0;e.dbl=e.p2?1:2/* straight into a quick bite */}}
+    else if(e.st==='swind'){turn(toP,e.dbl===2?1.4:.9)/* it tracks you while it draws back: step aside late or it has you */;if(e.k>=(e.dbl===2?.3:e.p2?.45:.55)){e.st='snap';e.k=0;e.hit=0;sfx('hchomp');shake=Math.max(shake,.15)}}
     else if(e.st==='snap'||e.st==='out'){/* the neck shoots out along the line it was aimed: it bites whatever stands on that line */
       if(!e.hit&&alive&&!P.onShell){const r=turtExt(e)+2.1*TT.SC,ax=e.x+Math.cos(e.h)*1.6*TT.SC,ay=e.y+Math.sin(e.h)*1.6*TT.SC,bx=e.x+Math.cos(e.h)*r,by=e.y+Math.sin(e.h)*r,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1,q=Math.max(0,Math.min(1,((P.x-ax)*dx+(P.y-ay)*dy)/L2));
-        if(Math.hypot(P.x-ax-dx*q,P.y-ay-dy*q)<.75){e.hit=1;hurtPlayer(2);P.vx=Math.cos(e.h)*7;P.vy=Math.sin(e.h)*7;P.stagger=.35;shake=Math.max(shake,.45);burst(P.x,P.y,8,'#5a1841',3);sfx('thud')}}
+        if(Math.hypot(P.x-ax-dx*q,P.y-ay-dy*q)<1.05){e.hit=1;hurtPlayer(2);P.vx=Math.cos(e.h)*7;P.vy=Math.sin(e.h)*7;P.stagger=.35;shake=Math.max(shake,.45);burst(P.x,P.y,8,'#5a1841',3);sfx('thud')}}
       if(e.st==='snap'&&e.k>=.14){e.st='out';e.k=0}
       else if(e.st==='out'&&e.k>=(e.dbl===1?.35:1)){if(e.dbl===1){e.dbl=2;e.st='swind';e.k=0}else{e.st='rec';e.k=0}}}
-    else if(e.st==='rec'){if(e.k>=.6){e.st='walk';e.k=0;e.cd=rnd(1.1,1.8)}}
+    else if(e.st==='rec'){if(e.k>=.45){e.st='walk';e.k=0;e.cd=rnd(.6,1.1)}}
     else if(e.st==='tuck'){/* drawn in: it stays down until enough of its hatchlings have been killed up on its back (or, with nobody on it, a while) */
       if(P.onShell===e){if(!e.df){e.df=1;turtFlies(e)}}else e.off=(e.off||0)+dt;
       if((e.kills||0)>=(e.p2?TT.KILLS+2:TT.KILLS)||e.off>=TT.TUCK){e.st='rock';e.k=0;sfx('rumble')}}
