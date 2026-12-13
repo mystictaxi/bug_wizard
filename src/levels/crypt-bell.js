@@ -2,7 +2,7 @@
    The dead stand packed in the choir, facing its north door, at prayer ('pray'): they stand there till you come within reach, or burn one.
    The bell rope hangs in the tower at the nave's south end. Pull it (Action) and the bell tolls: every one of them still at prayer turns
    and wades to it ('toll'), down the wrecked nave, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
-const BELL={REACH:1.3,TOLL:.95/* tiles/s, wading to the bell */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:60,SPREAD:14};
+const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:60,SPREAD:14,FAST:1.5};
 /* the dead in the choir, in rows between its stalls */
 function cryptHorde(){L1.bell=null;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
   /* packed in the choir's north half, in front of the false wall: no way past them but through them */for(let yy=y+1.3;yy<y+8.6;yy+=BELL.ROW)for(let xx=x+3;xx<x+w-3;xx+=1.05){const gx=xx+rnd(-.25,.25),gy=yy+rnd(-.2,.2);if(!ghoulFree(gx,gy))continue;out.push([gx,gy])}
