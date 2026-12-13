@@ -12,7 +12,7 @@ function cartDeath(){if(deathT>0)return true;P.deaths=(P.deaths||0)+1;/* camp mo
   if(P.part){drops.push({x:P.x+.4,y:P.y,kind:'part',part:P.part,v:1,life:1e9,mat:1,ph:0});P.part=null}
   cartLetGo();return true}
 function deathTick(dt){cocoonTick(dt);if(deathT<=0)return;deathT-=dt;const el=DIE_T-deathT,k=deathT>1.2?Math.max(0,Math.min(1,(el-1.1)/(DIE_T-2.3))):deathT/1.2;if(!deathDone)P.dieA=el;const f=document.getElementById('cartFade');if(f)f.style.opacity=Math.max(0,Math.min(1,k)).toFixed(3);
-  if(deathT<=1.2&&!deathDone){deathDone=true;P.dieA=null;const sw=P.dieSw;P.dieSw=null;
+  if(deathT<=1.2&&!deathDone){deathDone=true;P.dieA=null;if(incOn()&&!CARTM){incWake();return}const sw=P.dieSw;P.dieSw=null;
     for(const n of nests){if(n.state!=='active'||n.bossOnly)continue;const pn=n.cells?n.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):Math.hypot(P.x-n.fx,P.y-n.fy)<ZONE_R+5;if(!pn&&n.script&&n.awayT<1)continue;
       if(!pn&&!(n.script&&n.bi>0))continue;n.script=null;n.ev=[];n.waveN=0;n.qt=0;n.zt=0;n.queue=0;n.cleanup=false;n.bi=0;n.burst=0;for(const m of mites)if(m.nest===n)m.dead=true;for(const f2 of foes)if(f2.nest===n)f2.dead=true;for(const b of beetles)if(b.nest===n)b.dead=true;cents=cents.filter(c=>c.nest!==n)}
     if(BF&&BF.n&&BF.n.state!=='dead'&&(BF.state!=='quiet'||BF.sealed))bossReset();
