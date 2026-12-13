@@ -2,7 +2,7 @@
  "map": "crypt",
  "look": "nes",
  "view": [
-  20,
+  16,
   14
  ],
  "zoom": 1,
@@ -15,15 +15,15 @@
    "js": "UNLIT=1"
   }
  ],
- "title": "Scriptorium: piers either side of the desks",
+ "title": "Scriptorium: a pair of piers each side, bookcases over the desks",
  "rows": [
   {
-   "label": "West half",
-   "js": "P.x=43.5;P.y=194.5;P.face=2"
+   "label": "West",
+   "js": "P.x=46;P.y=194.5;P.face=2"
   },
   {
-   "label": "East half",
-   "js": "P.x=63.5;P.y=194.5;P.face=2"
+   "label": "East",
+   "js": "P.x=60;P.y=194.5;P.face=2"
   }
  ]
 }
