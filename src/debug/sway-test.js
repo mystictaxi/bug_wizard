@@ -12,13 +12,13 @@ function swayTestDraw(){const S=SWAYTEST;if(!S||state!=='play')return;const ts=(
   ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
   for(let n=0;n<SWT_PL.length;n++){const[kind,v,ox,oy]=SWT_PL[n],gx=S.x+ox,gy=S.y+(oy||0),sd=n*37+11;let sp,w,h,ax,ay,k=1,cur=null;
     if(kind==='bush'){const A=gBushArt(S.bu||(S.bu={x:0,y:0,w:2,sd:4242})),wb=swtWind(ts,gx,gy);w=A.W0;h=A.H0;ax=w/2;ay=h-1;
-      if(S.mode==='sway'){const up=nesBake(A.fr[0],L,false),bd=Math.max(-1,Math.min(1,(wb-.36)*.5+Math.sin(ts*(2.4)+sd)*.25));sp=swaySpr(up,bd,{amp:2,curve:1.2})}
+      if(S.mode==='sway'){const a=Math.abs(wb);sp=leafFlutter(nesBake(A.fr[0],L,false),Math.floor(ts*(3+4*a)+sd%8)&7,a<.25?0:a<1.1?1:2)}
       else{const fr=A.fr[Math.floor(ts*(2.5+3.5*Math.abs(wb))+sd%9)%3];sp=nesBake(fr,L,false);ctx.drawImage(sp,Math.round(X(gx)-ax*u+Math.round((wb-.36)*1.2)*u),Math.round(Y(gy)-ay*u),w*u,h*u);continue}
       ctx.drawImage(sp,Math.round(X(gx)-ax*u),Math.round(Y(gy)-ay*u),w*u,h*u);continue}
     if(kind==='grass'){const R=gGrassSpr()[v];cur=R;w=48;h=R[4].a.height;ax=24;ay=h-1}else{const pk=gPlantSpr()[v];cur=pk.row;w=pk.w;h=pk.h;ax=pk.ax;ay=pk.ay;k=pk.h>30?.9:.6}
     const wb=swtWind(ts,gx,gy),b=Math.max(-4,Math.min(4,Math.round(wb*1.05*2.4*k)));
     if(S.mode==='sway'){const up=nesBake(cur[4].a,L,false),T=cur._tip??(cur._tip=Math.round(swtTip(cur[8].a)-swtTip(cur[4].a))),fl=Math.sin(ts*(2.1+(sd%7)*.13)+sd)*(.1+Math.abs(wb)*.12);
-      sp=swaySpr(up,Math.max(-1,Math.min(1,wb*1.05*2.4*k/4+fl)),{amp:Math.max(1,Math.abs(T))})}
+      sp=nesBake(swayRow(cur,Math.max(-4,Math.min(4,wb*1.05*2.4*k))).a,L,false)}
     else sp=nesBake(cur[gB5(b)].a,L,false);
     ctx.drawImage(sp,Math.round(X(gx)-ax*u),Math.round(Y(gy)-ay*u),w*u,h*u)}
   ctx.restore()}
