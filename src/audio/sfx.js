@@ -36,7 +36,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
 function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
@@ -60,6 +60,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'zone':tone(72,1.8,'sawtooth',.16,44);noise(1.5,320,'lowpass',.35,.7,70);tone(146,.6,'square',.07,73,.1);break;
     case'agony':tone(1300,1.9,'sawtooth',.26,320);tone(1950,1.5,'square',.09,600,.05);noise(2,2600,'bandpass',.45,1.4,700);tone(90,2.2,'sawtooth',.35,34);noise(1.6,900,'bandpass',.5,1,180,.5);tone(1100,1.2,'sawtooth',.18,420,1.1);break;
     case'bsqueal':tone(900,.75,'sawtooth',.2,360);tone(1380,.6,'square',.07,540,.04);noise(.75,2400,'bandpass',.32,1,900);tone(120,.9,'sawtooth',.22,52);break;
+    case'tollbell':/* the abbey's bell, cracked: a clapper's thud, then a low hum with sour partials that hangs in the vault */noise(.09,700,'lowpass',.35,1,120);tone(97,4.2,'sine',.42);tone(199,3.4,'sine',.2);tone(236,3,'triangle',.11,231);tone(297,2.6,'sine',.12);tone(472,1.7,'sine',.07,466);tone(98.5,4.2,'sine',.3,null,.02);break;
     case'roar':noise(1.6,900,'bandpass',.9,1.2,140);tone(70,1.5,'sawtooth',.35,28);tone(104,1.1,'square',.12,40,.05);noise(.5,3000,'highpass',.25,.7,800);break;
     case'buzz':{for(let q=0;q<3;q++)tone(rnd(170,230),.9,'sawtooth',.018,rnd(150,240));noise(.8,1800,'bandpass',.03,3);break}
     case'rumble':noise(2.4,220,'lowpass',.7,.7,50);tone(42,2.2,'sine',.55,26);tone(63,1.6,'sawtooth',.08,40,.3);break;

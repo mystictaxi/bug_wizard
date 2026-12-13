@@ -22,7 +22,7 @@ function ghoulHeave(q){const n=4,i=Math.min(n-1,Math.floor(q*n)),f=q*n-i;return 
 function ghoulPose(g,vi){const side=vi===2,T=t+(g.ph??(g.ph=Math.random()*6.283)),st=g.st,Q={tx:0,ty:0,lx:side?1:0,hx:0,hy:0,jo:0,arms:'hang',ax:0,ay:0,aL:[0,0],aR:[0,0],leg:[0,0,0,0]},
     tw=Math.sin(T*.63)>.95?(Math.floor(T*30)&1?1:-1):0,shk=()=>Math.floor(t*24+g.ph*9)&1?1:-1,R=Math.round,sn=Math.sin;
   Q.hx=side?(tw>0?1:0):R(sn(T*1.1)*1.2)+tw;Q.hy=sn(T*2.2)>.75?1:0;Q.jo=sn(T*1.3)>.1?1:0;Q.aL[1]=sn(T*1.1+1)>.7?-1:0;Q.aR[1]=sn(T*1.1+2.6)>.7?-1:0;
-  if(st==='walk'&&t-(g.mvT||-9)<.25){const c=(g.fr||0)*Math.PI/2,s=sn(c);/* a limping shuffle: lists onto the good leg, drags the other, the head lagging, the arms swinging dead */
+  if((st==='walk'||st==='toll')&&t-(g.mvT||-9)<.25){const c=(g.fr||0)*Math.PI/2,s=sn(c);/* a limping shuffle: lists onto the good leg, drags the other, the head lagging, the arms swinging dead */
     if(side){Q.hx=s>.3?1:0;Q.hy=R(sn(2*c)*.8);Q.leg=[sn(c)>.5?-1:0,0,R(s*1.6),-R(s*1.6)];Q.aL=[R(-s*1.6),0];Q.tx=R(sn(2*c)*.6)}
     else{Q.tx=R(s);Q.ty=Math.abs(s)<.35?1:0;Q.hx=R(sn(c-1.3)*1.6)+tw;Q.leg=[s>.7?-2:s>.25?-1:0,s<-.6?-1:0,0,0];Q.aL=[0,s>.4?-1:0];Q.aR=[0,s<-.4?-1:0]}}
   else if(st==='wind'){/* rears up, arms high, jaw wide, shaking */Q.arms='up';Q.jo=2;Q.ty=-2;Q.hy=-1;Q.tx=shk()*(t*40&1);if(side){Q.lx=-2;Q.hx=-1;Q.ay=-5;Q.ax=-3}else{Q.ay=-1}}
@@ -96,10 +96,10 @@ const GH_RISE=1.7,GH_DIE=1.4,GH_SLOW=.4/* real slow until close (owner) */,GH_LU
 /* where they lie: in ambushes (owner: "they rise in groups... always multiple, from different directions"): a spot in the water well away from the start,
    and three or four round it, 3 to 4.5 tiles out, spread round the circle; each ambush at least 16 tiles from the next */
 function ghoulPlace(){ghouls=[];if(!CRY)return;const cand=[],wet=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&CRY.d[k]&&!solid[k]};
-  for(let k=0;k<N;k++){if(!CRY.d[k]||solid[k])continue;const x=k%W+.5,y=((k/W)|0)+.5;if(Math.hypot(x-SX,y-SY)<16)continue;if((CRY.sw||[]).some(S=>{const[rx,ry,rw,rh]=S.rect;return x>rx-3&&x<rx+rw+3&&y>ry-3&&y<ry+rh+3}))continue;/* the flooded halls raise their own (crySwarmTick) */cand.push([x,y])}
+  for(let k=0;k<N;k++){if(!CRY.d[k]||solid[k])continue;const x=k%W+.5,y=((k/W)|0)+.5;if(Math.hypot(x-SX,y-SY)<16)continue;{const ab=L1.abR&&L1.abR(x,y);if(ab&&!/^ab_(cloister|garth|alley|night)$/.test(ab))continue}/* the abbey's rooms keep their own dead */if((CRY.sw||[]).some(S=>{const[rx,ry,rw,rh]=S.rect;return x>rx-3&&x<rx+rw+3&&y>ry-3&&y<ry+rh+3}))continue;/* the flooded halls raise their own (crySwarmTick) */cand.push([x,y])}
   const amb=[];for(let tr=0;tr<3000&&amb.length<13&&cand.length;tr++){const[cx,cy]=cand[Math.floor(Math.random()*cand.length)];if(amb.some(a=>Math.hypot(a.x-cx,a.y-cy)<11))continue;/* packs all through the crypt (owner, Dec 11: more ghouls) */
     const n=Math.random()<.5?4:5,a0=Math.random()*6.283,mem=[];for(let i=0;i<n;i++){for(let q=0;q<12;q++){const a=a0+i*6.283/n+rnd(-.4,.4),r=rnd(3,4.5),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(wet(x,y)&&ghoulFree(x,y)&&sightClr(cx,cy,x,y)&&!mem.some(m=>Math.hypot(m.x-x,m.y-y)<1.6)){mem.push({x,y});break}}}
-    if(mem.length<3)continue;const A={x:cx,y:cy,sprung:0};amb.push(A);for(const m of mem)ghouls.push({x:m.x,y:m.y,amb:A,st:'sunk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}}
+    if(mem.length<3)continue;const A={x:cx,y:cy,sprung:0};amb.push(A);for(const m of mem)ghouls.push({x:m.x,y:m.y,amb:A,st:'sunk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}cryptHorde()}
 function ghoulRing(g){if(CRY)(CRY.wr||(CRY.wr=[])).push({x:g.x,y:g.y+.2,b:t})}
 function ghoulLetGo(g){if(P.gheld===g){P.gheld=null;P.inv=Math.max(P.inv,1)}}
 function hurtGhoul(g,d){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='rise'&&g.k<.4)return;g.hp-=d;g.flash=.1;if(g.hp<=0){ghoulLetGo(g);g.st='die';g.k=0;bigKills++;bestNote('ghoul');fuelKillDrop(g.x,g.y);sfx('gdie');ghoulRing(g);txt(g.x,g.y-1,'+'+award('ghoul'),'#ffcf5a',18);burst(g.x,g.y-.6,26,'#22501f',5);burst(g.x,g.y-.6,12,'#9a90b4',4)}}
@@ -118,6 +118,7 @@ function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;return}
   for(const g of ghouls){g.flash-=dt;if(g.eaten)continue;/* on the head's tongue */
     if(g.studio){ghoulStudio(g,dt);continue}
     const d=Math.hypot(P.x-g.x,P.y-g.y),fi=fidx(g.x,g.y);
+    if(g.horde&&cryptHordeStep(g,dt,d)){if(fi>=0&&fire[fi]>0)hurtGhoul(g,3*dt);continue}/* the abbey's dead, at prayer or wading to the bell (crypt-bell.js) */
     if(g.st==='sunk'){/* a bubble now and then breaks the surface over it: the only sign */if(d<11&&(g.bt-=dt)<=0){g.bt=rnd(2.5,5);ghoulRing(g)}
       const A=g.amb;if(state==='play'&&A&&!A.sprung&&Math.hypot(P.x-A.x,P.y-A.y)<GH_WAKE){/* the whole ambush comes up round you, a little out of step, silently */A.sprung=1;const mem=ghouls.filter(o=>o.amb===A&&o.st==='sunk');mem.sort(()=>Math.random()-.5);mem.forEach((o,i)=>{o.st='wait';o.k=-(i*rnd(.25,.55))})}
       continue}

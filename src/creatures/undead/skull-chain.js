@@ -417,7 +417,7 @@ function skullHuntSpot(e){const rr=skRoomP();if(rr){const o=rr.dout;return o&&sk
   if(d<4.5||d>7.2||k<0||k>=N||!CRY.d[k]||!skullFree(x,y)||!sightClr(x,y,P.x,P.y))continue;const v=Math.hypot(x-e.x,y-e.y);if(v<bd){bd=v;best=[x,y]}}return best}
 function skullHunt(e,dt,d){if(!CRY)return false;
   if(!e.hunt){const idle=!e.seen&&e.st==='stalk'||e.st==='lurk';if(!idle||state!=='play'||skCine||deathT>0){if(!idle)e.huntT=0;return false}
-    e.huntT=(e.huntT||0)+dt;if(e.huntT<(e.seen||e.hunted?SK_HUNT2:SK_HUNT))return false;
+    if(L1.abR&&L1.abR(P.x,P.y))return false;/* you're still in the abbey: it waits in its maze */e.huntT=(e.huntT||0)+dt;if(e.huntT<(e.seen||e.hunted?SK_HUNT2:SK_HUNT))return false;
     e.hunt=1;e.hunted=1;e.huntT=0;e.st='sink';e.k=0;e.rmb=2.5;sfxAt('roar',.35);sfx('rumble');shake=Math.max(shake,.5);skullRubble({x:P.x,y:P.y})/* grit off the vault round you */}
   if(state!=='play')return true;
   if(e.st==='sink'){e.lift=Math.max(0,(e.lift|0)-1);e.sk=Math.min(1,e.k/1.1);if(Math.random()<dt*14)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',3);if(e.k>=1.1){skullLetGo(e);e.st='under';e.k=0;e.sk=1;e.tl=0}}

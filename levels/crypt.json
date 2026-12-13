@@ -1,19 +1,20 @@
 {
   "_notes": [
-    "the flooded crypt test (#crypt): narrow stone passages under the castle, the floor flooded throughout",
-    "role crypt: the builder carves this region into a maze of passages 7 tiles wide (wide enough for the great head) with a few small burial chambers, new for each seed (cryptLayout, src/levels/crypt.js)",
-    "the water is ankle deep everywhere (the knee-deep sinks were taken out, owner Dec 10); some passages are scummed over with algae from wall to wall, the rest only along their edges",
-    "start is moved by the builder to the middle of the maze's bottom row, below the great head's hall"
+    "the flooded monastery (#crypt): one floor, flooded ankle deep throughout. You come in at the gatehouse in the south and work north",
+    "abbey: the hand-laid south half (gatehouse, outer court, refectory and alley, cloister round its garth, chapter house, dormitory, the church running north-south with its bell tower at the south end and the choir at the north). cryptLayout adds these regions as they are",
+    "the church: its cloister door is iron, barred from the church side (you unbar it from inside); the way in is the dormitory's night passage (a locked wooden door), which comes in beside the choir. The dead stand packed in the choir facing its north door; ring the bell at the nave's south end and they wade to it",
+    "role crypt (the first region): the builder carves this area into the head's maze of passages 7 tiles wide, with supply rooms off it (the boost chests), new for each seed (cryptLayout, src/levels/crypt.js). The choir's north passage comes into its bottom row at junction [1, 5]",
+    "the water is ankle deep everywhere; some passages are scummed over with algae from wall to wall, the rest only along their edges"
   ],
   "W": 94,
-  "H": 82,
+  "H": 232,
   "start": [
-    8.5,
-    8.5
+    53.0,
+    226.5
   ],
   "supply": [
-    8.5,
-    8.5
+    53.0,
+    226.5
   ],
   "regions": [
     {
@@ -51,5 +52,382 @@
     "wells": [],
     "drop": 0,
     "foot": 0
-  }
+  },
+  "abbey": [
+    {
+      "id": "ab_gate",
+      "name": "Gatehouse",
+      "kind": "room",
+      "rects": [
+        [
+          47,
+          220,
+          12,
+          9
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_gatep",
+      "name": "Gate passage",
+      "kind": "hall",
+      "rects": [
+        [
+          51,
+          206,
+          4,
+          14
+        ]
+      ],
+      "algae": "edge",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_court",
+      "name": "Outer court",
+      "kind": "room",
+      "rects": [
+        [
+          34,
+          190,
+          34,
+          16
+        ],
+        [
+          38,
+          204,
+          10,
+          3
+        ],
+        [
+          58,
+          187,
+          8,
+          3
+        ]
+      ],
+      "algae": "full",
+      "floor": "cobble"
+    },
+    {
+      "id": "ab_refp",
+      "name": "Refectory door",
+      "kind": "hall",
+      "rects": [
+        [
+          51,
+          184,
+          4,
+          6
+        ]
+      ],
+      "algae": "edge",
+      "floor": "flag"
+    },
+    {
+      "id": "swarm_ref",
+      "name": "Refectory",
+      "kind": "room",
+      "rects": [
+        [
+          46,
+          158,
+          14,
+          26
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_kitp",
+      "name": "Kitchen door",
+      "kind": "hall",
+      "rects": [
+        [
+          60,
+          171,
+          2,
+          4
+        ]
+      ],
+      "algae": "edge",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_kitchen",
+      "name": "Kitchen",
+      "kind": "room",
+      "rects": [
+        [
+          62,
+          168,
+          10,
+          10
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_refn",
+      "name": "Refectory door",
+      "kind": "hall",
+      "rects": [
+        [
+          51,
+          154,
+          4,
+          4
+        ]
+      ],
+      "algae": "edge",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_alley",
+      "name": "Alley",
+      "kind": "hall",
+      "rects": [
+        [
+          39,
+          154,
+          3,
+          36
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_cloister",
+      "name": "Cloister",
+      "kind": "room",
+      "rects": [
+        [
+          36,
+          120,
+          34,
+          7
+        ],
+        [
+          36,
+          147,
+          34,
+          7
+        ],
+        [
+          36,
+          127,
+          7,
+          20
+        ],
+        [
+          63,
+          127,
+          7,
+          20
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_garth",
+      "name": "Garth",
+      "kind": "room",
+      "rects": [
+        [
+          43,
+          127,
+          20,
+          20
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_chp",
+      "name": "Chapter house door",
+      "kind": "hall",
+      "rects": [
+        [
+          70,
+          126,
+          4,
+          4
+        ]
+      ],
+      "algae": "edge",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_chapter",
+      "name": "Chapter house",
+      "kind": "room",
+      "rects": [
+        [
+          74,
+          118,
+          14,
+          16
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_slype",
+      "name": "Slype",
+      "kind": "hall",
+      "rects": [
+        [
+          79,
+          110,
+          4,
+          8
+        ]
+      ],
+      "algae": "edge",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_dorm",
+      "name": "Dormitory",
+      "kind": "room",
+      "rects": [
+        [
+          74,
+          94,
+          16,
+          16
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_nightn",
+      "name": "Night passage",
+      "kind": "hall",
+      "rects": [
+        [
+          78,
+          88,
+          4,
+          6
+        ]
+      ],
+      "algae": "edge",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_night",
+      "name": "Night passage",
+      "kind": "hall",
+      "rects": [
+        [
+          30,
+          88,
+          52,
+          4
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_choir",
+      "name": "Choir",
+      "kind": "room",
+      "rects": [
+        [
+          8,
+          84,
+          22,
+          14
+        ]
+      ],
+      "algae": "full",
+      "floor": "nave"
+    },
+    {
+      "id": "ab_nave",
+      "name": "Nave",
+      "kind": "room",
+      "rects": [
+        [
+          8,
+          98,
+          22,
+          48
+        ]
+      ],
+      "algae": "full",
+      "floor": "nave"
+    },
+    {
+      "id": "ab_tower",
+      "name": "Bell tower",
+      "kind": "room",
+      "rects": [
+        [
+          10,
+          146,
+          8,
+          9
+        ]
+      ],
+      "algae": "full",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_iron",
+      "name": "Church door",
+      "kind": "hall",
+      "rects": [
+        [
+          22,
+          146,
+          4,
+          6
+        ]
+      ],
+      "algae": "edge",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_ironw",
+      "name": "Church door",
+      "kind": "hall",
+      "rects": [
+        [
+          22,
+          148,
+          14,
+          4
+        ]
+      ],
+      "algae": "edge",
+      "floor": "flag"
+    },
+    {
+      "id": "ab_north",
+      "name": "North door",
+      "kind": "hall",
+      "rects": [
+        [
+          16,
+          76,
+          5,
+          8
+        ]
+      ],
+      "algae": "edge",
+      "floor": "flag"
+    }
+  ]
 }

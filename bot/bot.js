@@ -80,7 +80,7 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
   for(const c of E.cents)if(!c.dead)c.segs.forEach((s,i)=>{if(!s.hidden&&(i===0||i%3===0))o.push({x:s.x,y:s.y,w:i===0?4:2,big:1,reach:i===0?1.5:.8,n:c.nest,ref:s,bomb:1})});
   if(E.mother&&!E.mother.dead)o.push({x:E.mother.x,y:E.mother.y,w:5,big:1,reach:1.5,ref:E.mother,bomb:1});
   const G=E.ev('typeof ghouls!=="undefined"?ghouls:[]'),GR=G.length?E.ev('GH_REACH'):0;
-  for(const g of G){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.hp<=0)continue;const open=g.st==='rec'||g.st==='rise'||(g.st==='walk'&&g.cd>.5),q={x:g.x,y:g.y,w:4,big:1,reach:open?.9:GR,open,ref:g,bomb:1,kind:'ghoul'};
+  for(const g of G){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.hp<=0)continue;if((g.st==='pray'||g.st==='toll')&&D(g.x,g.y,P.x,P.y)>(g.st==='pray'?3.4:5))continue;/* the abbey's dead at prayer stand still till you come near; on their way to the bell they keep to it */const open=g.st==='rec'||g.st==='rise'||(g.st==='walk'&&g.cd>.5),q={x:g.x,y:g.y,w:4,big:1,reach:open?.9:GR,open,ref:g,bomb:1,kind:'ghoul'};
     if(g.st==='wind'||g.st==='lunge'){const[dx,dy]=g.st==='lunge'?[g.lx,g.ly]:tw(P.x-g.x,P.y-g.y);q.lane={dx,dy,len:3.4,wid:1.4,hold:.55,back:.6}}o.push(q)}
   /* the crypt's great head: it outreaches the flame (its slap, its lash), so it is held off just outside reach until it attacks, dodged, then
      pressed while its tongue is going back in. The flame goes for its weak points: the tongue while it's out, else an eye it still has */
@@ -482,6 +482,11 @@ function cueStep(T){const P=E.P;if(T.some(q=>D(q.x,q.y,P.x,P.y)<9))return null;
   if(!C.at||D(C.at[0],C.at[1],P.x,P.y)<.6&&(C.dw=(C.dw||0)+1/60)>1.2){C.dw=0;C.at=null;for(let i=0;i<20&&!C.at;i++){const a=Math.random()*6.283,r=3+Math.random()*5,x=C.x+Math.cos(a)*r,y=C.y+Math.sin(a)*r;if(!E.isSolid(Math.floor(x),Math.floor(y))&&st.seen[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y)&&!C.pts.some(p=>D(p[0],p[1],x,y)<2.5)){C.at=[x,y];C.pts.push(C.at)}}if(!C.at){C.until=0;return null}}
   st.mode='cue-look';if(D(C.at[0],C.at[1],P.x,P.y)<.6){P.aim=(P.aim||0)+.08;window.BOTAIM=P.aim;st.cAim=P.aim;return[0,0]}return goTo(C.at[0],C.at[1],.5)}
 // the monastery's goal: the great head, once seen (asleep, it wakes when you walk up); out of sight, where it was last seen
+/* the abbey's bell (the monastery): once it has seen the dead packed in the choir and the bell rope, it rings the bell to draw them off */
+function bellStep(){const P=E.P,b=E.ev('L1.bell');if(!b||b.rung)return null;const sk=Math.floor(b.x)+Math.floor(b.y)*E.W;if(!st.seen[sk])return null;
+  if(!(E.ev('typeof ghouls!=="undefined"?ghouls:[]')||[]).some(g=>g.horde&&g.st==='pray'&&st.seen[Math.floor(g.x)+Math.floor(g.y)*E.W]))return null;
+  const sx=b.x,sy=b.y+.6;if(!reach(sx,sy))return null;if(st.mode!=='crypt-bell')log('the dead block the choir: ringing the bell');st.mode='crypt-bell';
+  if(D(sx,sy,P.x,P.y)>.6)return goTo(sx,sy,.3);E.ev('actDo()');return[0,0]}
 function headStep(){
   const P=E.P;{const e=(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).find(e=>!e.studio&&e.st!=='dead');if(e&&!O.noHead&&st.headAt&&!(P.fuel<25&&!e.seen)/* asleep and the tank nearly dry: find fuel first */){const sn=st.ko.has(e)&&vis(e.x,e.y)&&!(e.st==='under'||(e.sk||0)>.5),[hx,hy]=sn?[e.x,e.y]:st.headAt;
       if(!sn&&(D(hx,hy,P.x,P.y)<1.5||!reach(hx,hy))){st.headAt=null;log('the head is gone from where it was: looking for it')}else if(reach(hx,hy)){if(st.mode!=='crypt-head')log(e.seen?'after the head':'going to wake the head');st.mode='crypt-head';return goTo(hx,hy,sn?(e.seen?4.5:3.5):1)}}}return null}
@@ -591,6 +596,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     {const v=pickStep(T,1);if(v)return want(v)}
     {const v=cueStep(T);if(v)return want(v)}
     {const v=doorStep();if(v)return want(v)}
+    {const v=bellStep();if(v)return want(v)}
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)).sort((a,b)=>pd(a.x+1,a.y+.5)-pd(b.x+1,b.y+.5))[0];/* the chests it has seen */
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
         if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */

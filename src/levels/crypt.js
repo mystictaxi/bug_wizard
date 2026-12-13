@@ -19,7 +19,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   // rooms: blocks of junctions opened into one room, never at the start. First the flooded halls (owner, Dec 10: bigger rooms in the maze,
   // ghoul swarms in them, small columns to weave round): two blocks of 3x2 or 2x3 junctions (23 x 15 or 14 x 25 tiles), away from the
   // start; then the burial chambers, 2x2 (14 x 15). A room never touches another
-  const S0=Math.floor(nx/2)+(ny-1)*nx/* the start: the middle of the bottom row, so you come on the head's hall from below */,sd=c=>Math.abs(c%nx-S0%nx)+Math.abs(((c/nx)|0)-(ny-1)),tomb=new Int16Array(NC).fill(-1),blk=[],put=(iw,jh,kind,far,mid)=>{for(let tr=0;tr<300;tr++){const i=mid&&!tr?Math.round((nx-iw)/2):ri(nx-iw+1),j=mid&&!tr?Math.floor((ny-jh)/2):ri(ny-jh+1),cs=[];for(let b=0;b<jh;b++)for(let a=0;a<iw;a++)cs.push(i+a+(j+b)*nx);
+  const S0=1+(ny-1)*nx/* the way in: the choir's north door comes up into the bottom row's second junction */,sd=c=>Math.abs(c%nx-S0%nx)+Math.abs(((c/nx)|0)-(ny-1)),tomb=new Int16Array(NC).fill(-1),blk=[],put=(iw,jh,kind,far,mid)=>{for(let tr=0;tr<300;tr++){const i=mid&&!tr?Math.round((nx-iw)/2):ri(nx-iw+1),j=mid&&!tr?Math.floor((ny-jh)/2):ri(ny-jh+1),cs=[];for(let b=0;b<jh;b++)for(let a=0;a<iw;a++)cs.push(i+a+(j+b)*nx);
       if(cs.some(c=>sd(c)<far)||cs.some(c=>tomb[c]>=0||c===S0||nb(c).includes(S0)||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=blk.length;for(const c of cs)tomb[c]=t;blk.push({i,j,iw,jh,kind});
       for(const c of cs)for(const n of nb(c))if(cs.includes(n))link.add(key(c,n));return true}return false};
   {const wide=rn()<.5;put(wide?3:2,wide?2:3,'swarm',4)}/* one ghoul hall; the great head has no room of its own: it hunts you through the passages */
@@ -34,7 +34,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
       if(!o.length){B.dead=1;continue}const[c,n]=o[ri(o.length)];link.add(key(c,n));door.add(key(c,n));B.door=[c,n]}}
   // regions: the rooms, each junction, each passage between two junctions (4 or 5 tiles wide)
   const R=[],alg=()=>rn()<.38?'full':'edge',base={grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'},cols=[];let nT=0,nS=0;
-  const RK=['chapel','scriptorium','dormitory','cellar'],RN={chapel:'Side chapel',scriptorium:'Scriptorium',dormitory:'Dormitory',cellar:'Supply room'},rk=['chapel',...RK.slice(1).sort(()=>rn()-.5)]/* the first room is always the side chapel */;let nM=0;
+  const RN={cellar:'Supply room'},rk=['cellar']/* every room off the maze is a supply room (the abbey's own rooms are laid by hand, J.abbey) */;let nM=0;
   blk.forEach(B=>{const rect=[cx(B.i),cy(B.j),(B.iw-1)*px+cw,(B.jh-1)*py+cw];if(B.kind==='tomb'){R.push(Object.assign({id:'tomb'+(++nT),name:'Statue hall',kind:'room',rects:[rect],algae:'edge'},base));return}
     if(B.kind==='room'){if(B.dead)return;const k=rk[nM%rk.length],[c,n]=B.door,ox=cx(n%nx)+cw/2,oy=cy((n/nx)|0)+cw/2;R.push(Object.assign({id:'room'+(++nM),name:RN[k],kind:'room',rects:[rect],algae:k==='cellar'?'full':'edge',mk:k,out:0,dout:[ox,oy]/* the open junction outside its door */},base));return}
     R.push(Object.assign({id:'swarm'+(++nS),name:'Flooded hall',kind:'room',rects:[rect],algae:'full'/* scummed over from wall to wall (owner) */},base));
@@ -49,12 +49,42 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
     for(const c of[a,b])if(ag==='full'&&rn()<.7)cAlg[c]='full'}
   for(let c=0;c<NC;c++){if(tomb[c]>=0)continue;const i=c%nx,j=(c/nx)|0;R.push(Object.assign({id:'c'+i+'_'+j,name:'Passage',kind:'hall',rects:[[cx(i),cy(j),cw,cw]],algae:cAlg[c]||'edge'},base))}
   /* no knee-deep sinks (owner, Dec 10: get rid of the deeper squares); the code still reads J.deep if a level lists some */
-  J.regions=R;J.deep=[];J.cols=cols;J.start=[cx(S0%nx)+cw/2,cy(ny-1)+cw-1.5];J.supply=J.start.slice();levelIn(J);return J}
+  /* the abbey: the hand-laid south half, as the level file gives it, and the cloister's arcade (piers round the garth, 5 apart) */
+  for(const a of J.abbey||[])R.push(Object.assign({},base,{role:'abbey',wing:'abbey',grade:'chamber'},a));
+  {const g=(J.abbey||[]).find(a=>a.id==='ab_garth');if(g){const[x,y,w,h]=g.rects[0];for(let q=0;q<=w;q+=5)for(const yy of[y-1,y+h])cols.push([x-1+Math.min(q,w),yy,1,4.4,'pier']);for(let q=5;q<h;q+=5)for(const xx of[x-1,x+w])cols.push([xx,y-1+q,1,4.4,'pier'])}}
+  J.regions=R;J.deep=[];J.cols=cols;levelIn(J);return J}
 // the statue halls: stone monks at prayer on plinths (2x2 tiles) in two rows of two, on the
 // chamber's axes (a lane 4 tiles wide down the middle, 3 round the walls), and the dead lie about in the water as skeletons in the player's proportions (big skull, short body: ch, as the forest's)
 // the boost chests (stone) are only in the side rooms (cryptRooms); each hides an orb (cryptChestOrbs, at reset). Walk into one and you
 // shove its lid aside (cryptChestTick): the orb rises
-function cryptChests(){const out=[];L1.chests=out;cryptRooms(out)}
+function cryptChests(){const out=[];L1.chests=out;cryptRooms(out);cryptAbbey()}
+/* the abbey (the hand-laid south half): its tiles go in L1.rmMask too, so the great head never comes out of its maze; its rooms are
+   furnished as they were left; its two doors are hung. L1.abR(x,y) names the abbey region a tile is in (or null) */
+function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.regions.filter(r=>r.role==='abbey');L1.abMask=AB;
+  regs.forEach((r,q)=>{for(const[x,y,w,h]of r.rects)for(let b=0;b<h;b++)for(let a=0;a<w;a++){const k=x+a+(y+b)*W;AB[k]=q;if(M)M[k]=1}});
+  L1.abR=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&AB[k]>=0?regs[AB[k]].id:null};
+  const RR=id=>{const r=regs.find(q=>q.id===id);return r?r.rects[0]:null},free=(x,y)=>{const k=x+y*W;if(!(x>0&&y>0&&x<W-1&&y<H-1&&!solid[k]&&AB[k]>=0))return false;/* never in front of a way through: two tiles clear of any other room's floor */
+      for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const j=k+a+b*W;if(j>=0&&j<N&&AB[j]!==AB[k]&&solid[j]!==1&&!(AB[j]<0&&(solid[j]||0)!==0&&solid[j]!==2))return false}return true},
+    put=(x,y,f,v,d)=>{if(!free(x,y))return false;const k=x+y*W;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true},run=(x,y,n,f,v,d)=>{let any=0;for(let q=0;q<n;q++)any|=put(x+q,y,f,v,d);return any};
+  L1.candles=[];const cand=(x,y)=>{if(put(x,y,FT.CANDST,2))L1.candles.push({x:x+.5,y:y+.6})};
+  // the doors. The church's cloister door: iron-bound, it can't burn, and it is barred on the church side (lift the bar from inside).
+  // The dormitory's night passage: a wooden door, locked: burn it
+  {const r=RR('ab_iron');if(r){const d=wdPlace(r[0],r[1],r[2],{leaves:2,sw:-1,pal:'iron'});d.iron=1;d.bar=-1/* barred on its north side: opens only from there */;d.out=[r[0]+r[2]/2,r[1]-.55];L1.ironDoor=d}}
+  {const r=RR('ab_nightn');if(r){const d=wdPlace(r[0],r[1]+r[3]-1,r[2],{locked:1,leaves:1,sw:-1});d.burn=[r[0]+r[2]/2,r[1]+r[3]+2.2];L1.nightDoor=d}}
+  // the choir: candle stands either side of the north door, the stalls down both walls
+  {const r=RR('ab_choir');if(r){const[x,y,w,h]=r;cand(x+6,y);cand(x+w-7,y);for(let q=3;q<h-1;q+=2){run(x+1,y+q,3,FT.PEW,2,1);run(x+w-4,y+q,3,FT.PEW,2,3)}}}
+  // the nave: the roof has come down across it in heaps, with pews thrown among them, so the way south to the bell winds side to side
+  {const r=RR('ab_nave');if(r){const[x,y,w,h]=r;[[6,1],[16,0],[26,1],[36,0]].forEach(([dy,gapE],q)=>{const yy=y+dy,g0=gapE?x+w-6:x+1;for(let b=0;b<2;b++)for(let a=1;a<w-1;a++){const xx=x+a;if(xx>=g0&&xx<g0+5)continue;const k=xx+(yy+b)*W;if(solid[k]===7)continue;(((a*7+b*3+q)%5)===0?put(xx,yy+b,FT.TIPPED,2,(a+q)&3):put(xx,yy+b,FT.RUBBLE,2))}})}}
+  // the refectory: two long tables down its length, laid; benches (chairs) along them
+  {const r=RR('swarm_ref');if(r){const[x,y,w,h]=r;for(const tx of[x+3,x+w-5]){for(let b=4;b<h-4;b++){put(tx,y+b,FT.TABLE,2);put(tx+1,y+b,FT.TABLE,2)}}cand(x+1,y);cand(x+w-2,y)}}
+  // the kitchen: a cauldron, barrels, sacks
+  {const r=RR('ab_kitchen');if(r){const[x,y,w,h]=r;put(x+4,y+1,FT.CAULD,2);put(x+1,y+1,FT.BARREL,3);put(x+1,y+2,FT.BARREL,3);put(x+w-2,y+1,FT.SACK,2);put(x+w-2,y+2,FT.SACK,2);put(x+w-2,y+h-2,FT.CRATE,2)}}
+  // the dormitory: beds in two rows, heads to the walls
+  {const r=RR('ab_dorm');if(r){const[x,y,w,h]=r;for(let b=2;b<h-2;b+=3){put(x+1,y+b,FT.BED,2,1);put(x+1,y+b+1,FT.BED,2,1);put(x+w-2,y+b,FT.BED,2,3);put(x+w-2,y+b+1,FT.BED,2,3)}}}
+  // the chapter house: the stone bench round its walls (stalls), a candle stand by its door
+  {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;run(x+2,y,w-4,FT.PEW,2,0);for(let b=3;b<h-2;b+=3){put(x+w-1,y+b,FT.PEW,2,3)}cand(x+1,y+h-1)}}
+  // the cloister: candles still burning along the walks (someone keeps them)
+  {const r=RR('ab_cloister');if(r){for(const[a,b]of[[37,121],[68,121],[37,152],[68,152],[52,121]])cand(a,b)}}}
 /* the side rooms, furnished as a monastery's (the castle's own furniture), the boost chests hidden among it: a chest in two of them, against the
    north wall. The doorway and a lane in from it stay clear. L1.rmMask marks every room and doorway tile (room number + 1): the great head never
    goes in */
@@ -78,7 +108,7 @@ function cryptRooms(chests){const M=L1.rmMask=new Uint8Array(N),rooms=L1.regions
     else{/* the cellar */block(x+1,y+1,2,2,FT.BARREL,3);block(x+w-3,y+1,2,2,FT.BARREL,3);block(x+w-3,y+h-3,2,2,FT.CRATE,2);put(mx,y+1,FT.CAULD,2);run(x+4,y,4,FT.SHELF,2)}
     if(withChest.includes(q)){/* then the chest, against the north wall in a gap the furniture left */const sp=[];for(let a=1;a<w-2;a++)if(free(x+a,y)&&free(x+a+1,y))sp.push(x+a);if(sp.length){const cx=sp[Math.floor(Math.random()*sp.length)],ks=[cx+y*W,cx+1+y*W];for(const k of ks){solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}chests.push({x:cx,y,ks,t:0})}}})}
 /* a rainbow bug always lives in the side chapel: it flutters about the room and never leaves it, until caught */
-function cryptChapelBug(){const r=L1.regions.find(q=>q.mk==='chapel');if(!r)return;const[x,y,w,h]=r.rects[0];for(let k=0;k<60;k++){const bx=x+1+Math.random()*(w-2),by=y+1+Math.random()*(h-2);if(isSolid(Math.floor(bx),Math.floor(by)))continue;rainbows.push({x:bx,y:by,life:1e9,fa:Math.random()*6.283,ph:rnd(0,6),home:[x+.4,y+.6,x+w-.4,y+h-.3]});return}}
+function cryptChapelBug(){const r=L1.regions.find(q=>q.id==='ab_nave');if(!r)return;const[x,y,w,h]=r.rects[0];for(let k=0;k<60;k++){const bx=x+1+Math.random()*(w-2),by=y+1+Math.random()*(h-2);if(isSolid(Math.floor(bx),Math.floor(by)))continue;rainbows.push({x:bx,y:by,life:1e9,fa:Math.random()*6.283,ph:rnd(0,6),home:[x+.4,y+.6,x+w-.4,y+h-.3]});return}}
 function cryptChestOrbs(){const pool=Object.keys(MODS);(L1.chests||[]).forEach((c,q)=>{c.t=0;if(furn[c.ks[0]]!==FT.CHEST)return;drops.push({x:c.x+1,y:c.y+.75,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'ch'+q,cache:1,hid:c.ks.slice(),life:1e9,ph:Math.random()*6.283,rise:0})})}
 // shove a chest open: lean on it (pressed against any side of it) for a moment; the lid scrapes off and the orb inside rises
 function cryptChestTick(dt){if(state!=='play')return;for(const c of L1.chests||[]){if(furn[c.ks[0]]!==FT.CHEST)continue;const dx=Math.max(c.x-P.x,0,P.x-(c.x+2)),dy=Math.max(c.y-P.y,0,P.y-(c.y+1));

@@ -10,6 +10,7 @@ const WDR={H:40,ANG:[0,.5,.95,1.31,1.5708],FADE:4/* then flat to the wall it dit
 const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture's walnut ramp and a dark green the algae's ramp; iron stays near black */
   castle:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c'},/* dark walnut, like the castle's tables and pews */
   monastery:{b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
+  iron:{b:'#262a30',l:'#343a44',d:'#14161a',i:'#0e1014',il:'#4a5260',rv:'#5c6470',iron:1,alg:'#1a3020',alg2:'#203a26'},/* the abbey church's door: black oak under iron bands, it won't burn */
   bog:{b:'#5a4c3e',l:'#6e5e4c',d:'#342a22',i:'#3a2a24',il:'#523a30',rv:'#5e463a'}};/* weathered pale, like the boardwalk's planks; rusted iron */
 let WDOORS=[],WD_AT=null;
 function wdPal(){return CRM?'monastery':CGM?'bog':'castle'}
@@ -28,7 +29,9 @@ function wdWhole(d){return d.st==='shut'&&d.ks.every(k=>furn[k]===FT.DOOR&&!(fbu
 /* the door the Action button would use: shut and whole, his feet within reach of its face, his body inside its width */
 function wdNear(){if(!WDOORS.length)return null;let best=null,bd=1e9;for(const d of WDOORS){if(!wdWhole(d))continue;const fy=d.y+.5,dy=Math.abs(P.y-fy),dx=Math.max(0,d.x-.2-P.x,P.x-(d.x+d.w+.2));
     if(dy>WDR.REACH||dx>0)continue;if(dy+dx<bd){bd=dy;best=d}}return best}
-function wdOpen(d){if(d.locked){d.rt=t;sfx('rattle');shake=Math.max(shake,.12);return}
+/* a barred door (d.bar: -1 barred on its north side, 1 its south) opens only from the side its bar is on */
+function wdBarred(d){return d.bar?(P.y<d.y+.5?-1:1)!==d.bar:false}
+function wdOpen(d){if(d.locked||wdBarred(d)){d.rt=t;sfx('rattle');shake=Math.max(shake,.12);return}
   d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
 /* the leaves' angle now: four hard steps out, then edge-on */
 function wdAng(d){if(d.st!=='open')return 0;const f=Math.min(WDR.ANG.length-1,1+Math.floor((t-d.t0)/WDR.STEP));return WDR.ANG[f]}
@@ -44,7 +47,7 @@ function wdLeaf(d,Lw,q){const c=d.lc||(d.lc={}),key=Lw+'|'+q;if(c[key])return c[
       else{const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;/* boards four wide, lit on the hinge side, split from the next */
         if(v===1)s=P0.l;/* the top edge catches the light */
         if(u===crack&&v>=cv&&v<cv+cl)s=P0.d;
-        for(const by of[6,H-12])if(u<Lw-3||Lw<10){if(v===by)s=P0.il;else if(v===by+1)s=P0.i;else if(v===by+2&&u%5===2)s=P0.rv}/* iron straps from the hinge, a rivet each five */
+        for(const by of P0.iron?[4,12,20,H-12]:[6,H-12])if(u<Lw-3||Lw<10){if(v===by)s=P0.il;else if(v===by+1)s=P0.i;else if(v===by+2&&u%5===2)s=P0.rv}/* iron straps from the hinge, a rivet each five */
         if(P0.alg&&v>=H-2-((d.hs>>>(u%13))&1))s=v===H-1?P0.alg:P0.alg2/* algae where the water laps it */}
       col.push(s)}cols.push(col)}
   return c[key]=cols}

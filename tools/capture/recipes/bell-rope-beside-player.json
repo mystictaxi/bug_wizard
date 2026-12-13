@@ -1,0 +1,21 @@
+{
+  "title": "Bell rope beside the player",
+  "note": "The abbey's bell tower: the rope down out of the dark, its woollen grip at his shoulder, the tail coiled in the water. Right: just rung.",
+  "map": "crypt",
+  "look": "nes",
+  "view": [6, 6],
+  "zoom": 3,
+  "setup": "seenMap.fill(1);skulls.length=0;ghouls.length=0",
+  "each": "ghouls.length=0;const b=cryptBellAt();P.x=b.x+1.4;P.y=b.y+.3;P.vx=P.vy=0;camX=b.x+.7;camY=b.y-1.2;b.sw=-9",
+  "rows": [
+    {"label": "Torchlight", "js": "UNLIT=0"},
+    {"label": "Unlit (full light)", "js": "UNLIT=1"}
+  ],
+  "cols": [
+    {"label": "Player front", "js": "P.d8=2"},
+    {"label": "Player side", "js": "P.d8=4"},
+    {"label": "Player back", "js": "P.d8=6"},
+    {"label": "Rung", "js": "P.d8=4;L1.bell.sw=t-.25"}
+  ],
+  "settle": 12
+}
