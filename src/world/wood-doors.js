@@ -1,12 +1,12 @@
 /* Doors: one template for every door that opens. A door is a row of FT.DOOR tiles across a doorway, hung as one leaf or two
    (single on its hinge at one jamb, double meeting in the middle). Within reach a small arrow stands over it and Action opens it: the leaves
-   swing away into the room in four hard steps (true 1:1 oblique: a leaf turned by a narrows by cos a and its free edge climbs or drops by
-   sin a), then stand open at three quarters of a turn, nearly edge-on against the jambs, and the doorway is clear. A locked door carries a hasp and padlock: Action only rattles it;
+   swing away into the room in four hard steps (a leaf turned by a narrows by cos a and its free edge climbs or drops by half of sin a: drawn
+   at half depth, so the open door takes less room), then stand open at three quarters of a turn, nearly edge-on against the jambs, and the doorway is clear. A locked door carries a hasp and padlock: Action only rattles it;
    burn it down. Any wooden door burns (its tiles are furniture: fheat, fburn, ash), open or not, until it stands open.
    The wood takes its place's colours (WD_PAL): dark walnut in the castle (its furniture's wood), planks soaked algae-green in the
    monastery, the boardwalk's weathered pale wood and rusted iron in the bog. Two tones of wood, iron in two, a black outline. Sized to him: 40 art px tall (his hood is
    31), the ring at his waist (9 px up). Place one with wdPlace; FT.DOOR tiles no door owns (the studio) are taken in as one by wdAdopt. */
-const WDR={H:40,ANG:[0,.5,.95,1.31],STEP:.075,REACH:1.6,RATTLE:.3};
+const WDR={H:40,ANG:[0,.5,.95,1.31],DEPTH:.5/* a leaf's swing back is drawn at half depth, so an open door takes less room */,STEP:.075,REACH:1.6,RATTLE:.3};
 const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture's walnut ramp and a dark green the algae's ramp; iron stays near black */
   castle:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c'},/* dark walnut, like the castle's tables and pews */
   monastery:{b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
@@ -51,8 +51,8 @@ function wdDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,
   const R=(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=MU(c);ctx.fillRect(Math.round(fx+px*u+rat),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))};
   const leaf=(q,hx,dir)=>{/* q: which leaf; hx: its hinge, in art px from the door's west edge; dir: 1 opens to the east of the hinge, -1 west */
     const L=wdLeaf(d,Lw,q),ca=Math.cos(a),sa=Math.sin(a),s=d.sw,order=[];for(let k=0;k<Lw;k++)order.push(k);if(s<0)order.reverse();/* far end first when it swings away */
-    if(a>1.5){/* edge-on against the jamb: its thickness, a black line either side */const x0=dir>0?hx:hx-3,top=-H-1+(s<0?-Lw:0);R(x0,top,3,H+1+Lw,'#08070a');R(x0+1,top+1,1,H-1+Lw,(WD_PAL[d.pal]||WD_PAL.castle).b);return}
-    for(const k of order){const col=L[k],dx=Math.round(k*ca),dy=s*Math.round(k*sa),px=dir>0?hx+dx:hx-1-dx;let v0=0;
+    if(a>1.5){/* edge-on against the jamb: its thickness, a black line either side */const x0=dir>0?hx:hx-3,Ld=Math.round(Lw*WDR.DEPTH),top=-H-1+(s<0?-Ld:0);R(x0,top,3,H+1+Ld,'#08070a');R(x0+1,top+1,1,H-1+Ld,(WD_PAL[d.pal]||WD_PAL.castle).b);return}
+    for(const k of order){const col=L[k],dx=Math.round(k*ca),dy=s*Math.round(k*sa*WDR.DEPTH),px=dir>0?hx+dx:hx-1-dx;let v0=0;
       /* the shut door's tiles burn one by one: a burnt-out tile leaves a gap, a burning one goes black */
       let ti=-1;if(a===0){ti=Math.floor(px/16);const kk=d.ks[ti];if(kk==null||furn[kk]!==FT.DOOR)continue}
       while(v0<=H){let v1=v0;while(v1+1<=H&&col[v1+1]===col[v0])v1++;R(px,-H-1+v0+dy,1,v1-v0+1,col[v0]);v0=v1+1}
