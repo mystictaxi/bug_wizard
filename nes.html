@@ -1200,7 +1200,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   L1.candles=[];const cand=(x,y)=>{if(put(x,y,FT.CANDST,2))L1.candles.push({x:x+.5,y:y+.6})};
   // the doors. The church's cloister door: iron-bound, it can't burn, and it is barred on the church side (lift the bar from inside).
   // The dormitory's night passage: a wooden door, locked: burn it
-  {const r=RR('ab_iron');if(r){const dy=r[1]+r[3]-1/* hung in the cloister's north wall, at the passage's south end, so the cloister sees the great doors */,d=wdPlace(r[0],dy,r[2],{sw:-1,pal:'iron'});d.iron=1;d.arch=1;d.h=68/* the church's great doors: as tall as the wall, arched */;d.lc=null;d.bar=-1/* barred on its north side: opens only from there */;d.out=[r[0]+r[2]/2,dy-.55];L1.ironDoor=d}}
+  {const r=RR('ab_iron');if(r){const dy=r[1]+r[3]-1/* hung in the cloister's north wall, at the passage's south end, so the cloister sees the great doors */,d=wdPlace(r[0],dy,r[2],{sw:-1,pal:'castle'});d.iron=1;d.arch=1;d.h=68/* the church's great doors: as tall as the wall, arched */;d.lc=null;d.bar=-1/* barred on its north side: opens only from there */;d.out=[r[0]+r[2]/2,dy-.55];L1.ironDoor=d}}
   cryptSecretSet();
   {const r=RR('ab_nightn');if(r){const d=wdPlace(r[0],r[1]+r[3]-1,r[2],{locked:1,sw:-1});d.burn=[r[0]+r[2]/2,r[1]+r[3]+2.2];L1.nightDoor=d}}
   // the choir: candle stands either side of the north door, the stalls down both walls
