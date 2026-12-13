@@ -188,7 +188,7 @@ function cryptCols(){const fl=q=>q>=0&&q<N&&(solid[q]===0||solid[q]===11),out=[]
 // the flooded halls' swarms (owner, Dec 10): walk into one and the dead rise round you in three waves, more each time; clear the hall and
 // three upgrade orbs rise from the water (take one, as after a nest fight). Ambushes keep out of the halls (ghoulPlace)
 function cryptHalls(){return L1.regions.map((r,i)=>/^swarm/.test(r.id)?{rect:r.rects[0],st:'idle',wave:0,next:0}:null).filter(Boolean)}
-const CRY_WAVES=[5,7,9];
+const CRY_WAVES=[3,4,5]/* fewer: the refectory was too crowded */;
 function crySwarmTick(dt){if(!CRY||!CRY.sw||state!=='play')return;for(const S of CRY.sw){const[x,y,w,h]=S.rect,inside=P.x>x+.8&&P.x<x+w-.8&&P.y>y+.8&&P.y<y+h-.8;
     if(S.st==='idle'){if(inside&&(L1.abR(x+w/2,y+h/2)||cryptHeadFound())){/* the maze stays empty until you've found the head */S.st='on';S.wave=0;S.next=.6;sfx('groan')}continue}if(S.st!=='on')continue;
     const live=ghouls.filter(g=>g.sw===S&&g.st!=='die'&&!g.gone).length;if(live)continue;
