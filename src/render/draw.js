@@ -734,7 +734,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
       else if(c.wreck){const x=mx+c.wreck.x*MS,y=my+c.wreck.y*MS;ctx.strokeStyle='#c87a6a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-3,y-3);ctx.lineTo(x+3,y+3);ctx.moveTo(x+3,y-3);ctx.lineTo(x-3,y+3);ctx.stroke();ctx.lineWidth=1;
         ctx.fillStyle='#d8c4a0';for(const d of drops)if(d.kind==='part'&&d.life>0)ctx.fillRect(mx+d.x*MS-1.5,my+d.y*MS-1.5,3,3)}}
     ctx.fillStyle='#9fe6e0';ctx.fillRect(mx+P.x*MS-2,my+P.y*MS-2,4,4)}
-  if(NSD)invRight(ctx,INV.mmX??VIEW.x+VIEW.s+16,(mm&&!BOSSM&&!SCHEM&&!PUBM?INV.mmB:0)+24);else if(VIEW.on)invPhone(ctx);
+  if(NSD)invRight(ctx,INV.mmX??VIEW.x+VIEW.s+16,(mm&&!BOSSM&&!SCHEM&&!PUBM?INV.mmB:0)+24);else if(VIEW.on){invPhone(ctx);if(!INV.on&&cndOn())/* a phone: the magic candles in the strip under the view; pause to set one down */cndPanel(ctx,16,VIEW.y+VIEW.s+10+7)}
   invCursor(ctx);
   ctx=wctx;updEvt()}
 

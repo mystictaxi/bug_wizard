@@ -29,8 +29,9 @@ function invRight(c,x,y){const px=3,s=11*px+6,row=4;let i=0;const put=(list)=>{f
 function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+10,sw=SWD(),list=[['flame','flamethrower',!sw],['sword','sword',sw]];let x=10;
   c.fillStyle='#0c0a0a';c.fillRect(0,VIEW.y+VIEW.s,VW,VH-VIEW.y-VIEW.s);
   for(const[id,nm,held]of list){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle=held?'#2e2a2c':'#1a1818';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,id,x+3,y+3,px,held?1:.35);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
+  if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y+(s-24)/2);x=cndPanel.x+6}
   x+=10;for(const[id,nm,ic]of invGear().concat(invKeys())){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle='#2e2a2c';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,ic,x+3,y+3,px);invReg(id,nm,x,y,s,s,null);x+=s+8}
-  invMenuRow(c,10,y+s+26,'left')}
+  invMenuRow(c,10,y+s+62,'left')/* below the name of what the cursor is on */}
 /* the menu lines while paused: resume, bestiary, main menu */
 function invMenuRow(c,x,y,al){c.save();c.font='700 13px Inter,sans-serif';c.textAlign='left';const L=[['resume','resume',()=>resumeGame()],['best','bestiary',()=>{ov.classList.remove('hide');showBest()}],['title','main menu',()=>toTitle()]];
   const ws=L.map(l=>c.measureText(l[1]).width),tot=ws.reduce((a,b)=>a+b,0)+18*(L.length-1);let cx=al==='right'?x-tot:x;

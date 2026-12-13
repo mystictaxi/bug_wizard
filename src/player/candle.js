@@ -69,6 +69,6 @@ function cndQueue(vis){for(const d of CNDL)if(vis(d.x,d.y,2))draw.dq.push([depth
 function cndPanel(c,x,y){if(!cndOn())return y;const px=2,w=8,h=24,g=6,cand=(bx,n,dim)=>{c.fillStyle='#000';c.fillRect(bx,y,w,h);for(let q=0;q<CND.notch;q++){const sy=y+h-2-(q+1)*7+1;c.fillStyle=q<n?(dim?'#6a6a80':'#a8a8bc'):'#24242c';c.fillRect(bx+2,sy,w-4,6)}};
   let bx=x;const why=cndWhy();(P.candles||[]).forEach((n,i)=>{cand(bx,n,0);invReg('cnd'+i,'magic candle, '+n+' of '+CND.notch+' left'+(why?' ('+why+')':': set it down here'),bx-2,y-2,w+4,h+4,why?null:()=>{const was=state;state='play';cndPlant();state=was;INV.sel='cnddown'});bx+=w+g});
   const d=CNDL[0];if(d){bx+=4;c.fillStyle='#1a1818';c.fillRect(bx-3,y-3,w+6,h+6);cand(bx,d.n,1);const ty=y+h-2-d.n*7;c.fillStyle=Math.floor(t*5)%3?'#ff9a3a':'#ffd27a';c.fillRect(bx+3,ty-3*px,w-6,3*px);
-    invReg('cnddown','magic candle, burning, '+d.n+' of '+CND.notch+' left',bx-3,y-3,w+6,h+6,P.candles.length<CND.max?()=>{cndTake();INV.sel='cnd0'}:null)}
-  return y+h+12}
+    invReg('cnddown','magic candle, burning, '+d.n+' of '+CND.notch+' left',bx-3,y-3,w+6,h+6,P.candles.length<CND.max?()=>{cndTake();INV.sel='cnd0'}:null);bx+=w+g}
+  cndPanel.x=bx;return y+h+12}
 piece('magic_candle',{kind:'prop',label:'Magic candle (set down by the player: the checkpoint he wakes at)',studio:['magic_candle'],drawnBy:'cndDraw (src/player/candle.js)'});
