@@ -2,29 +2,34 @@
    The dead stand packed in the choir, facing its north door, at prayer ('pray'): they stand there till you come within reach, or burn one.
    The bell rope hangs in the tower at the nave's south end. Pull it (Action) and the bell tolls: every one of them still at prayer turns
    and wades to it ('toll'), down the wrecked nave, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
-const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:60,SPREAD:14,FAST:1.5};
+const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:60,SPREAD:14,FAST:1.5,LONE:[['ab_dorm',2],['swarm_ref',3],['ab_kitchen',2],['ab_court',1],['ab_chapter',1]],LWAKE:4.2/* the lone ones see you further off */};
 /* the dead in the choir, in rows between its stalls */
-function cryptHorde(){L1.bell=null;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
+function cryptHorde(){L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
   /* packed in the choir's north half, in front of the false wall: no way past them but through them */for(let yy=y+1.3;yy<y+8.6;yy+=BELL.ROW)for(let xx=x+3;xx<x+w-3;xx+=1.05){const gx=xx+rnd(-.25,.25),gy=yy+rnd(-.2,.2);if(!ghoulFree(gx,gy))continue;out.push([gx,gy])}
   shuffle(out);const all=out.slice(0,BELL.N);
   /* and some spread through the rest of the church, alone or in twos, standing at prayer among the pews and the fallen roof */
   {const nv=L1.regions.find(q=>q.id==='ab_nave');if(nv){const[nx,ny,nw,nh]=nv.rects[0];for(let tr=0,n=0;n<BELL.SPREAD&&tr<600;tr++){const gx=nx+1.5+Math.random()*(nw-3),gy=ny+2+Math.random()*(nh-4);
       if(!ghoulFree(gx,gy)||all.some(([a,b])=>Math.hypot(a-gx,b-gy)<(n&1?1.2:3.5)))continue;all.push([gx,gy]);n++}}}
-  for(const[gx,gy]of all)ghouls.push({x:gx,y:gy,st:'pray',horde:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:-1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}
+  for(const[gx,gy]of all)ghouls.push({x:gx,y:gy,st:'pray',horde:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:-1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})
+  /* and a few standing about the rest of the abbey where the brothers lived, alone or in twos, facing anywhere: they turn on you when you come near */
+  for(const[id,n]of BELL.LONE){const q=L1.regions.find(o=>o.id===id);if(!q)continue;const[rx,ry,rw,rh]=q.rects[0];
+    for(let tr=0,k=0;k<n&&tr<400;tr++){const gx=rx+1+Math.random()*(rw-2),gy=ry+1+Math.random()*(rh-2),kk=Math.floor(gx)+Math.floor(gy)*W;if(!CRY.d[kk]||!ghoulFree(gx,gy)||Math.hypot(gx-SX,gy-SY)<8||ghouls.some(o=>Math.hypot(o.x-gx,o.y-gy)<1.6))continue;
+      const a=Math.random()*6.283;ghouls.push({x:gx,y:gy,st:'pray',horde:1,lone:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:Math.cos(a),fy:Math.sin(a),fr:0,gr:rnd(2,5),bt:rnd(1,4)});k++}}}
 /* the rope's place: the middle of the tower */
 function cryptBellAt(){if(L1.bell)return L1.bell;const r=L1.regions.find(q=>q.id==='ab_tower');if(!r)return null;const[x,y,w,h]=r.rects[0];L1.bell={x:x+w/2,y:y+h/2-.5,rung:0,sw:-9};L1.bells=[L1.bell];return L1.bell}
 function cryptBellNear(){if(!CRM)return null;const b=cryptBellAt();return b&&Math.hypot(P.x-b.x,(P.y-b.y)*1.3)<BELL.REACH?b:null}
-function cryptRing(){const b=cryptBellAt();if(!b)return;b.rung++;b.sw=t;sfx('tollbell');shake=Math.max(shake,.25);{const sc=L1.secret;if(sc&&sc.st==='shut'){sc.st='wait';sc.k=0}}
+function cryptRing(){const b=cryptBellAt();if(!b)return;b.rung++;b.sw=t;sfx('tollbell');shake=Math.max(shake,.25);{const sc=L1.secret;if(sc&&sc.st==='shut'){sc.st='wait';sc.k=0;if(!STUDIO&&deathT<=0)cryptWallCine(sc,b)/* the first time: the camera goes up the church to the wall as it rises, the bell tolling on */}}
   {const f=b.f||(b.f=new Int16Array(N));buildFieldH(f,Math.floor(b.x),Math.floor(b.y)+1)}/* the way to it, through the wreck, as things stand now */
-  for(const g of ghouls)if(g.horde&&(g.st==='pray'))g.st='toll',g.k=-rnd(0,1.2)/* not all at once */}
+  for(const g of ghouls)if(g.horde&&(g.st==='pray'||g.st==='stir'||g.st==='walk'))g.st='toll',g.k=-rnd(0,1.2)/* not all at once; even those after you go to it, unless you are right on them */}
 /* step down a field of distances (the bell's) */
 function cryptFieldStep(f,x,y){const tx=Math.floor(x),ty=Math.floor(y),d0=f[tx+ty*W];let best=d0,bx=-1,by=-1;
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const nx=tx+a,ny=ty+b;if(isSolid(nx,ny))continue;if(a&&b&&(isSolid(tx+a,ty)||isSolid(tx,ty+b)))continue;const v=f[nx+ny*W]+(a&&b?.4:0);if(v<best){best=v;bx=nx;by=ny}}
   return bx<0?null:dirTo(x,y,bx+.5,by+.5)}
 /* a ghoul of the horde, each frame (ghoulUpdate): true while it is still at prayer or on its way to the bell */
-function cryptHordeStep(g,dt,d){if(g.st!=='pray'&&g.st!=='toll')return false;
-  const near=d<BELL.WAKE&&sightClr(g.x,g.y,P.x,P.y)&&state==='play';
-  if(near||g.hp<g.max){/* it has you: it, and those round it, turn on you */for(const o of ghouls)if(o.horde&&(o===g||(o.st==='pray'||o.st==='toll')&&Math.hypot(o.x-g.x,o.y-g.y)<3.2)){o.st='walk';o.k=0;o.cd=rnd(0,.6);o.gr=rnd(1,3)}return false}
+function cryptHordeStep(g,dt,d){if(g.st!=='pray'&&g.st!=='toll'&&g.st!=='stir')return false;
+  const near=d<(g.lone?BELL.LWAKE:BELL.WAKE)&&sightClr(g.x,g.y,P.x,P.y)&&state==='play';
+  if(near||g.hp<g.max){/* it has you: it, and those round it, turn on you */for(const o of ghouls)if(o.horde&&(o===g||(o.st==='pray'||o.st==='toll'||o.st==='stir')&&Math.hypot(o.x-g.x,o.y-g.y)<3.2)){o.st='walk';o.k=0;o.cd=rnd(0,.6);o.gr=rnd(1,3)}return false}
+  if(g.st==='stir'){cryptStir(g,dt);return true}
   if(g.st==='pray'){g.k+=dt;return true}
   g.k+=dt;if(g.k<0)return true;const b=L1.bell;if(!b||!b.f){g.st='pray';return true}
   const v=b.f[Math.floor(g.x)+Math.floor(g.y)*W];if(v<4+((g.gr*3)|0)%4){/* there: stands about the tower at prayer, facing it */g.st='pray';g.fx=b.x-g.x;g.fy=b.y-g.y;return true}
@@ -49,7 +54,7 @@ piece('bell_rope',{kind:'prop',label:'Bell rope (the abbey\'s tower: Action toll
 
 /* the hidden way to the maze: the choir's north wall across the passage north is a false wall (the monks hid it). The bell sets it off:
    a moment after the toll it grinds up into the roof (BELL.LIFT seconds) and the passage behind stands open */
-BELL.LIFT=3.2;BELL.LAG=1.4;
+BELL.LIFT=3.6;BELL.LAG=1.2;
 function cryptSecretSet(){L1.secret=null;const r=L1.regions.find(q=>q.id==='ab_north');if(!r)return;const[x,y,w,h]=r.rects[0],j=y+h-1,ks=[],H0=wallH[x-1+j*W]||wallH[x-1+(j+1)*W]||4;
   for(let a=0;a<w;a++){const k=x+a+j*W;solid[k]=1;wallH[k]=H0;ks.push(k)}L1.secret={ks,set:new Set(ks),h:H0,st:'shut',k:0,lift:0}}
 function cryptSecretTick(dt){const sc=L1.secret;if(!sc||sc.st==='open'||sc.st==='shut')return;sc.k+=dt;
@@ -58,3 +63,44 @@ function cryptSecretTick(dt){const sc=L1.secret;if(!sc||sc.st==='open'||sc.st===
   if(sc.k>=BELL.LIFT){sc.st='open';sfx('thud');for(const k of sc.ks){solid[k]=0;wallH[k]=0}}}
 /* how far a wall tile is lifted, in tiles (the walls draw it raised, clipped at its own top) */
 function cryptLiftAt(k){const sc=L1.secret;return sc&&sc.st==='rise'&&sc.set.has(k)?sc.lift:0}
+/* stepping into the church: the camera goes over to the dead at prayer, one turns and screams, the rest turn after it in a wave
+   spreading out from it, then they all come for you. The camera only the first time; after a death they still turn and come */
+let chCine=null;const CHC={pan:1,hold:3.2,back:.8,AT:.3/* s into the hold when the first turns */,WAVE:.11/* s later a tile further from it */,FIRST:1/* s after the scream the others start turning */};
+function cryptChurchTick(){if(!CRM||state!=='play'||deathT>0||chCine||(L1.church&&L1.church.woke))return;
+  const inR=id=>{const r=L1.regions.find(q=>q.id===id);return r&&r.rects.some(([x,y,w,h])=>P.x>x+.3&&P.x<x+w-.3&&P.y>y+.3&&P.y<y+h-.3)};
+  if(!inR('ab_choir')&&!inR('ab_nave'))return;L1.church={woke:1};const hs=ghouls.filter(g=>g.horde&&!g.lone&&g.st==='pray');if(!hs.length)return;
+  if(cryptChurchTick.seen){cryptChurchWake(hs);return}cryptChurchTick.seen=1;
+  const cr=L1.regions.find(q=>q.id==='ab_choir'),[x,y,w,h]=cr?cr.rects[0]:[0,0,W,H],ins=hs.filter(g=>g.x>x&&g.x<x+w&&g.y>y&&g.y<y+h),c=ins.length?ins:hs;let cx=0,cy=0;for(const g of c){cx+=g.x;cy+=g.y}
+  chCine={t:0,x0:camX,y0:camY,cx:cx/c.length,cy:cy/c.length+.4,hs};P.vx=P.vy=0}
+/* the wave: the one nearest you that can see you first, the rest by how far they stand from it */
+function cryptChurchWake(hs){let f=null,bd=1e9;for(const g of hs){const d=Math.hypot(g.x-P.x,g.y-P.y)+(sightClr(g.x,g.y,P.x,P.y)?0:6);if(d<bd){bd=d;f=g}}if(!f)return;
+  for(const g of hs){const d=Math.hypot(g.x-f.x,g.y-f.y);g.st='stir';g.yell=g===f?1:0;g.yd=g.gd=0;g.k=g===f?0:-(CHC.FIRST+d*CHC.WAVE+rnd(0,.3));g.go=g===f?2.1:rnd(1,1.8)}cryptChurchWake.n=0}
+/* one of them turning: round through the side (not a snap from back to front), its jaw dropping; the first rears and screams */
+function cryptStir(g,dt){g.k+=dt;const k=g.k;if(k<0)return;const dx=P.x-g.x,dy=P.y-g.y;if(k<.16){g.fx=dx<0?-1:1;g.fy=0}else{g.fx=dx;g.fy=dy}
+  if(!g.gd){g.gd=1;ghoulRing(g)}
+  if(g.yell&&!g.yd&&k>=.25){g.yd=1;sfx('gyell');shake=Math.max(shake,.2)}else if(!g.yell&&!g.yd&&k>=.2){g.yd=1;if(cryptChurchWake.n<5&&Math.random()<.25){cryptChurchWake.n++;sfx('groan')}}
+  if(k>=g.go&&!chCine){g.st='walk';g.k=0;g.cd=rnd(0,.5);g.gr=rnd(1,3)}}
+function chCineTick(dt){updMusic(dt);const C=chCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<CHC.pan?es(C.t/CHC.pan):C.t<CHC.pan+CHC.hold?1:1-es((C.t-CHC.pan-CHC.hold)/CHC.back);
+  camX=C.x0+(C.cx-C.x0)*f;camY=C.y0+(C.cy-C.y0)*f;const h=C.t-CHC.pan;
+  if(h>=CHC.AT&&!C.w){C.w=1;cryptChurchWake(C.hs.filter(g=>g.st==='pray'))}
+  for(const g of ghouls){g.flash-=dt;if(g.st==='stir')cryptStir(g,dt)}
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
+  if(C.t>=CHC.pan+CHC.hold+CHC.back){camX=C.x0;camY=C.y0;chCine=null}}
+/* the bell's first ring: the game holds, the camera goes up the church to the false wall north of the choir, the bell tolls three times
+   in all while the wall grinds up into the roof, then back down to you */
+let bwCine=null;const BWC={pan:1.2,back:1.2,TOLL:1.8/* s between tolls */};
+function cryptWallCine(sc,b){const x0=sc.ks.reduce((a,k)=>a+k%W,0)/sc.ks.length+.5,y0=Math.floor(sc.ks[0]/W);L1.toll={k:BWC.TOLL*3,T:0};L1.tense=1;bwCine={t:0,x0:camX,y0:camY,cx:x0,cy:y0+1.2,b,n:1,end:BELL.LAG+BELL.LIFT+.6};P.vx=P.vy=0}
+function bwCineTick(dt){updMusic(dt);const C=bwCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<BWC.pan?es(C.t/BWC.pan):C.t<C.end?1:1-es((C.t-C.end)/BWC.back);
+  camX=C.x0+(C.cx-C.x0)*f;camY=C.y0+(C.cy-C.y0)*f;
+  /* while the camera is on the wall the scene is seen (and torchlit) from the choir floor in front of it, not from you out of sight in the tower */
+  if(f>.97&&!C.eye){let ey=C.cy+1.8;while(ey<C.cy+6&&isSolid(Math.floor(C.cx),Math.floor(ey)))ey+=1;C.eye=[C.cx,ey]}else if(f<=.97)C.eye=null;
+  if(C.n<3&&C.t>=C.n*BWC.TOLL){C.n++;C.b.sw=t;sfx('tollbell');shake=Math.max(shake,.2)}
+  cryptSecretTick(dt);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
+  if(C.t>=C.end+BWC.back){camX=C.x0;camY=C.y0;bwCine=null}}
+function cineEye(){return typeof bwCine!=='undefined'&&bwCine&&bwCine.eye||null}
+/* after that the bell keeps tolling on its own for a while, fainter the further you are from it, and the music holds tense until you are in the maze */
+const BTOLL={EVERY:4.5,FOR:90,FAR:48/* tiles: as quiet as it gets */};
+function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll,mz=L1.regions[0]&&L1.regions[0].rects[0],inMaze=mz&&P.y<mz[1]+mz[3]-.5;
+  if(L1.tense&&inMaze)L1.tense=0;if(!T)return;T.T+=dt;if(T.T>BTOLL.FOR||(inMaze&&T.T>20)){L1.toll=null;return}
+  if((T.k-=dt)>0)return;T.k=BTOLL.EVERY*rnd(.9,1.1);const b=cryptBellAt();if(!b)return;b.sw=t;if(!AC||muted)return/* heard, not listened for (the bot ignores it) */;
+  const d=Math.hypot(P.x-b.x,P.y-b.y);sfxAt('tollbell',clamp(1-d/BTOLL.FAR,.1,1)*.9)}

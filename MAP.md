@@ -133,7 +133,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/setup.js` | 52 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, TXT_BIG, sayWhy, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 141 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
+| `audio/sfx.js` | 142 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 78 | FLOORK, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
@@ -142,8 +142,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 18 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1UP, L1, apIn, cellRect |
-| `levels/crypt.js` | 203 | L1CR, CRY_G, cryptLayout, cryptChests, J0start, cryptAbbey, cryptRooms, cryptChapelBug, cryptChestOrbs, cryptChestTick, cryptDress, cryptWalls, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs |
-| `levels/crypt-bell.js` | 60 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt |
+| `levels/crypt.js` | 204 | L1CR, CRY_G, cryptLayout, cryptChests, J0start, cryptAbbey, cryptRooms, cryptChapelBug, cryptChestOrbs, cryptChestTick, cryptDress, cryptWalls, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs |
+| `levels/crypt-bell.js` | 106 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, cryptTollTick |
 | `levels/crypt-flotsam.js` | 46 | FLOT, FLOT_K, cryptFlotLay, cryptFlotTick, cryptFlotQueue, cryptFlotDraw |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 143 | wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
@@ -176,7 +176,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
 | `props/furniture-burning.js` | 67 | scorchRunner, runnerFire, RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
-| `audio/music.js` | 98 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, musCue, updMusic, updateNests |
+| `audio/music.js` | 99 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, musCue, updMusic, updateNests |
 | `player/actions.js` | 95 | dropBait, BOMB_R, explode, lightHearth, drawGlints, spinPush, useShield, updShBtn, candleR, candleTick, chopHits, chopTick, upFlame, upSword, SW_DUR, swingPose, swordTick, swordHit, swordBlow, swapWeapon, upArmor, grantWhip |
 | `bosses/beetle.js` | 22 | bSpan, beetleAt, lineClear, plan, CHARGE_TILES, MINI_STEP, chargeBand, lane |
 | `bosses/centipede.js` | 79 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, bandShade, litSprite, CUT_PAL, drawCutFx, drawSwordFx, recoil, onBeat, beetleStep |
@@ -298,7 +298,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
-| `creatures/undead/ghoul.js` | 146 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, ghoulPlace, ghoulRing, ghoulLetGo, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulHeld, ghoulUpdate, ghoulStudio |
+| `creatures/undead/ghoul.js` | 147 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, ghoulPlace, ghoulRing, ghoulLetGo, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulHeld, ghoulUpdate, ghoulStudio |
 | `creatures/pixel-model.js` | 36 | pmGrid, pmBlot, pmLit, pmFacing, PM_ANG, pmLight |
 | `creatures/bugs/dragonfly.js` | 65 | dflies, DF, DF_RAMP, dflyParts, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, dflyUpdate, dflyStudio |
 | `creatures/salamander.js` | 110 | salas, SL, SL_RAMP, salParts, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |

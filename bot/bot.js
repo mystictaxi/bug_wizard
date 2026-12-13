@@ -484,7 +484,7 @@ function cueStep(T){const P=E.P;if(T.some(q=>D(q.x,q.y,P.x,P.y)<9))return null;
 // the monastery's goal: the great head, once seen (asleep, it wakes when you walk up); out of sight, where it was last seen
 /* the abbey's bell (the monastery): once it has seen the dead packed in the choir and the bell rope, it rings the bell to draw them off */
 function bellStep(){const P=E.P,b=E.ev('L1.bell');if(!b||b.rung)return null;const sk=Math.floor(b.x)+Math.floor(b.y)*E.W;if(!st.seen[sk])return null;
-  if(!(E.ev('typeof ghouls!=="undefined"?ghouls:[]')||[]).some(g=>g.horde&&g.st==='pray'&&st.seen[Math.floor(g.x)+Math.floor(g.y)*E.W]))return null;
+  if(!E.ev('!!(L1.secret&&L1.secret.st==="shut")')&&!(E.ev('typeof ghouls!=="undefined"?ghouls:[]')||[]).some(g=>g.horde&&g.st==='pray'&&st.seen[Math.floor(g.x)+Math.floor(g.y)*E.W]))return null;/* the wall north of the choir only lifts to the bell */
   const sx=b.x,sy=b.y+.6;if(!reach(sx,sy))return null;if(st.mode!=='crypt-bell')log('the dead block the choir: ringing the bell');st.mode='crypt-bell';
   if(D(sx,sy,P.x,P.y)>.6)return goTo(sx,sy,.3);E.ev('actDo()');return[0,0]}
 function headStep(){
@@ -505,7 +505,7 @@ function doorStep(){const P=E.P,FTD=E.ev('FT.DOOR'),burnAt=d=>d.burn||[d.x+d.w/2
 // st.seen is the map as far as it has been seen (paths are planned over it alone); st.vis marks what is in sight right now.
 // the dead at prayer (the monastery's choir): woken all at once if you go among them, so the bot paths round them as if they were a wall,
 // once it has seen them; the bell (bellStep) is how it gets them out of the way
-function hordeMask(){if(st.hmT!=null&&E.t-st.hmT<1)return st.hm;st.hmT=E.t;st.hm=null;const W=E.W,gs=(E.ev('typeof ghouls!=="undefined"?ghouls.filter(g=>g.horde&&g.st==="pray").map(g=>[g.x,g.y]):[]')||[]).filter(([x,y])=>st.seen&&st.seen[Math.floor(x)+Math.floor(y)*W]);
+function hordeMask(){if(st.hmT!=null&&E.t-st.hmT<1)return st.hm;st.hmT=E.t;st.hm=null;const W=E.W,gs=(E.ev('typeof ghouls!=="undefined"?ghouls.filter(g=>g.horde&&!g.lone&&g.st==="pray").map(g=>[g.x,g.y]):[]')||[]).filter(([x,y])=>st.seen&&st.seen[Math.floor(x)+Math.floor(y)*W]);
   if(!gs.length)return null;const m=new Uint8Array(W*E.H),R=2.4;for(const[x,y]of gs)for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const tx=Math.floor(x)+a,ty=Math.floor(y)+b;if(tx<0||ty<0||tx>=W||ty>=E.H)continue;if(Math.hypot(tx+.5-x,ty+.5-y)<R)m[tx+ty*W]=1}
   const P=E.P;m[Math.floor(P.x)+Math.floor(P.y)*W]=0;return st.hm=m}
 function kmap(){return O.allSeen?null:st.seen||null}

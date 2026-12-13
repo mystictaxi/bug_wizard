@@ -25,6 +25,7 @@ function ghoulPose(g,vi){const side=vi===2,T=t+(g.ph??(g.ph=Math.random()*6.283)
   if((st==='walk'||st==='toll')&&t-(g.mvT||-9)<.25){const c=(g.fr||0)*Math.PI/2,s=sn(c);/* a limping shuffle: lists onto the good leg, drags the other, the head lagging, the arms swinging dead */
     if(side){Q.hx=s>.3?1:0;Q.hy=R(sn(2*c)*.8);Q.leg=[sn(c)>.5?-1:0,0,R(s*1.6),-R(s*1.6)];Q.aL=[R(-s*1.6),0];Q.tx=R(sn(2*c)*.6)}
     else{Q.tx=R(s);Q.ty=Math.abs(s)<.35?1:0;Q.hx=R(sn(c-1.3)*1.6)+tw;Q.leg=[s>.7?-2:s>.25?-1:0,s<-.6?-1:0,0,0];Q.aL=[0,s>.4?-1:0];Q.aR=[0,s<-.4?-1:0]}}
+  else if(st==='stir'&&g.k>=0){/* the church's dead turning on you: the first rears and screams, the rest drop their jaws */const k=g.k;if(g.yell&&k>=.2&&k<1.6){Q.arms='up';Q.jo=2;Q.ty=-2;Q.hy=-1;Q.tx=shk()*(t*40&1);if(side){Q.lx=-2;Q.hx=-1;Q.ay=-5;Q.ax=-3}else{Q.ay=-1}}else if(k<.4){Q.jo=2;Q.hy=-1;Q.ty=k<.12?-1:0}else Q.jo=Math.max(Q.jo,1)}
   else if(st==='wind'){/* rears up, arms high, jaw wide, shaking */Q.arms='up';Q.jo=2;Q.ty=-2;Q.hy=-1;Q.tx=shk()*(t*40&1);if(side){Q.lx=-2;Q.hx=-1;Q.ay=-5;Q.ax=-3}else{Q.ay=-1}}
   else if(st==='lunge'){/* thrown at you, claws out */Q.arms='up';Q.jo=2;if(side){Q.lx=3;Q.hx=2;Q.ax=2;Q.leg=[0,-1,2,-1]}else{Q.ty=1;Q.hy=1;Q.ay=3;Q.ax=1;Q.leg=[-1,0,0,0]}}
   else if(st==='hold'){/* clutching, worrying at you; the bite a sharp snap down */const b=t-(g.bk||-9);Q.arms='up';Q.jo=Math.floor(t*11)&1?2:1;Q.hx=side?1:Math.floor(t*7)&1?1:-1;

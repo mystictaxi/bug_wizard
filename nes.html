@@ -253,6 +253,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'bchirp':{/* the rhino beetle about to charge: a dry insect chirp, two quick trains of rasping clicks (owner, Dec 9: it was a synth rise) */for(let b=0;b<2;b++)for(let i=0;i<6;i++){const d=b*.19+i*.024+rnd(0,.004);noise(.018,rnd(2300,2900),'bandpass',.1,7,1700,d);tone(rnd(1700,2000),.012,'square',.018,1300,d)}break}
     case'grise':{/* clawing up out of the ground: wet earth, then a long rattling inhale-moan */noise(1.2,600,'lowpass',.35,.8,160);gvox(60,52,1.6,.5,[380,700],[560,1000],.7,.35);break}
     case'groan':{/* a dead throat moaning: low, breathy, "ohh" closing to "uhh", pitch sagging at the end */const f=rnd(78,98);gvox(f,f*.78,rnd(1.2,1.7),.45,[420,780],[600,1050],.55);noise(.5,300,'lowpass',.08,1,120,.6);break}
+    case'gyell':{/* one of the church's dead turning on you: a cracked, rising scream out of a dead throat, a lower one under it */gvox(150,105,1.5,.95,[760,1380],[560,980],.85);gvox(96,70,1.3,.5,[480,860],[400,720],.7,.08);noise(.9,1500,'bandpass',.18,1.2,600,.05);break}
     case'gswipe':{/* the lunge: a short snarl with a rasping hiss and the swish of the arm */gvox(130,90,.35,.5,[650,1150],[500,900],.9);noise(.22,900,'bandpass',.22,1.4,2600,.08);break}
     case'gdie':{/* collapse: a gurgling death rattle falling away, then the body slumping */gvox(85,40,1.4,.5,[520,900],[300,600],.8);for(let i=0;i<5;i++)noise(.06,rnd(300,600),'bandpass',.12,6,200,.2+i*.12);noise(.5,260,'lowpass',.4,.8,70,.9);break}
     case'thud':tone(70,.25,'sine',.5,38);noise(.2,420,'lowpass',.35);break;
@@ -1218,8 +1219,9 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
     for(let a=2;a<6;a++)K(a,0,FT.SHELF,2);K(w-4,0,FT.OVEN,10);K(w-3,0,FT.OVEN,10);K(w-2,1,FT.CAULD,10);/* shelves of crocks, the bread oven, the great pot */
     for(let b=0;b<2;b++)for(let a=0;a<3;a++)K(4+a,3+b,FT.TABLE,2);K(5,6,FT.BLOCK,2);/* the prep table, the chopping block */
     K(w-1,4,FT.SACK,2);K(w-1,5,FT.SACK,2);K(w-1,6,FT.SACK,2);K(2,h-1,FT.BARREL,3);K(3,h-1,FT.BARREL,3);K(w-2,h-1,FT.CRATE,2);K(w-1,h-1,FT.BARREL,3)}}
-  // the dormitory: the brothers' plain cots in two rows down the walls, each as long as a man
-  {const r=RR('ab_dorm');if(r){const[x,y,w,h]=r;for(let b=2;b+2<=h-1;b+=4)for(const bx of[x+1,x+w-3])cot(bx,y+b)/* 4 rows apart: room for the headboard behind each */}}
+  // the dormitory: the brothers' beds out in the floor, not along the walls, in staggered rows, so the way through winds between them
+  {const r=RR('ab_dorm');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2),skip=Math.floor(Math.random()*10);let n=0;
+    for(let b=2,row=0;b+2<=h-3;b+=4,row++)for(const dx of row&1?[-4,1]:[-6,-1,4]){if(n++===skip)continue;/* one gone: a gap */cot(m+dx+(row&1?0:Math.random()<.3?(Math.random()<.5?-1:1):0),y+b)}}}
   // the chapter house: the stone bench round its walls (stalls), a candle stand by its door
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;run(x+2,y,w-4,FT.PEW,2,0);for(let b=3;b<h-2;b++)put(x+w-2,y+b,FT.PEW,2,1);cand(x+1,y+h-1)}}
   // the gatehouse: pews dragged in and left at odd angles; the porter's lodge off it, his table and chair, and his candle still burning
@@ -1330,29 +1332,34 @@ function cryptCobwebs(){if(!webT||!webWall)return;const sw=new Set(L1R.filter(r=
    The dead stand packed in the choir, facing its north door, at prayer ('pray'): they stand there till you come within reach, or burn one.
    The bell rope hangs in the tower at the nave's south end. Pull it (Action) and the bell tolls: every one of them still at prayer turns
    and wades to it ('toll'), down the wrecked nave, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
-const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:60,SPREAD:14,FAST:1.5};
+const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:60,SPREAD:14,FAST:1.5,LONE:[['ab_dorm',2],['swarm_ref',3],['ab_kitchen',2],['ab_court',1],['ab_chapter',1]],LWAKE:4.2/* the lone ones see you further off */};
 /* the dead in the choir, in rows between its stalls */
-function cryptHorde(){L1.bell=null;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
+function cryptHorde(){L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
   /* packed in the choir's north half, in front of the false wall: no way past them but through them */for(let yy=y+1.3;yy<y+8.6;yy+=BELL.ROW)for(let xx=x+3;xx<x+w-3;xx+=1.05){const gx=xx+rnd(-.25,.25),gy=yy+rnd(-.2,.2);if(!ghoulFree(gx,gy))continue;out.push([gx,gy])}
   shuffle(out);const all=out.slice(0,BELL.N);
   /* and some spread through the rest of the church, alone or in twos, standing at prayer among the pews and the fallen roof */
   {const nv=L1.regions.find(q=>q.id==='ab_nave');if(nv){const[nx,ny,nw,nh]=nv.rects[0];for(let tr=0,n=0;n<BELL.SPREAD&&tr<600;tr++){const gx=nx+1.5+Math.random()*(nw-3),gy=ny+2+Math.random()*(nh-4);
       if(!ghoulFree(gx,gy)||all.some(([a,b])=>Math.hypot(a-gx,b-gy)<(n&1?1.2:3.5)))continue;all.push([gx,gy]);n++}}}
-  for(const[gx,gy]of all)ghouls.push({x:gx,y:gy,st:'pray',horde:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:-1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}
+  for(const[gx,gy]of all)ghouls.push({x:gx,y:gy,st:'pray',horde:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:-1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})
+  /* and a few standing about the rest of the abbey where the brothers lived, alone or in twos, facing anywhere: they turn on you when you come near */
+  for(const[id,n]of BELL.LONE){const q=L1.regions.find(o=>o.id===id);if(!q)continue;const[rx,ry,rw,rh]=q.rects[0];
+    for(let tr=0,k=0;k<n&&tr<400;tr++){const gx=rx+1+Math.random()*(rw-2),gy=ry+1+Math.random()*(rh-2),kk=Math.floor(gx)+Math.floor(gy)*W;if(!CRY.d[kk]||!ghoulFree(gx,gy)||Math.hypot(gx-SX,gy-SY)<8||ghouls.some(o=>Math.hypot(o.x-gx,o.y-gy)<1.6))continue;
+      const a=Math.random()*6.283;ghouls.push({x:gx,y:gy,st:'pray',horde:1,lone:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:Math.cos(a),fy:Math.sin(a),fr:0,gr:rnd(2,5),bt:rnd(1,4)});k++}}}
 /* the rope's place: the middle of the tower */
 function cryptBellAt(){if(L1.bell)return L1.bell;const r=L1.regions.find(q=>q.id==='ab_tower');if(!r)return null;const[x,y,w,h]=r.rects[0];L1.bell={x:x+w/2,y:y+h/2-.5,rung:0,sw:-9};L1.bells=[L1.bell];return L1.bell}
 function cryptBellNear(){if(!CRM)return null;const b=cryptBellAt();return b&&Math.hypot(P.x-b.x,(P.y-b.y)*1.3)<BELL.REACH?b:null}
-function cryptRing(){const b=cryptBellAt();if(!b)return;b.rung++;b.sw=t;sfx('tollbell');shake=Math.max(shake,.25);{const sc=L1.secret;if(sc&&sc.st==='shut'){sc.st='wait';sc.k=0}}
+function cryptRing(){const b=cryptBellAt();if(!b)return;b.rung++;b.sw=t;sfx('tollbell');shake=Math.max(shake,.25);{const sc=L1.secret;if(sc&&sc.st==='shut'){sc.st='wait';sc.k=0;if(!STUDIO&&deathT<=0)cryptWallCine(sc,b)/* the first time: the camera goes up the church to the wall as it rises, the bell tolling on */}}
   {const f=b.f||(b.f=new Int16Array(N));buildFieldH(f,Math.floor(b.x),Math.floor(b.y)+1)}/* the way to it, through the wreck, as things stand now */
-  for(const g of ghouls)if(g.horde&&(g.st==='pray'))g.st='toll',g.k=-rnd(0,1.2)/* not all at once */}
+  for(const g of ghouls)if(g.horde&&(g.st==='pray'||g.st==='stir'||g.st==='walk'))g.st='toll',g.k=-rnd(0,1.2)/* not all at once; even those after you go to it, unless you are right on them */}
 /* step down a field of distances (the bell's) */
 function cryptFieldStep(f,x,y){const tx=Math.floor(x),ty=Math.floor(y),d0=f[tx+ty*W];let best=d0,bx=-1,by=-1;
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const nx=tx+a,ny=ty+b;if(isSolid(nx,ny))continue;if(a&&b&&(isSolid(tx+a,ty)||isSolid(tx,ty+b)))continue;const v=f[nx+ny*W]+(a&&b?.4:0);if(v<best){best=v;bx=nx;by=ny}}
   return bx<0?null:dirTo(x,y,bx+.5,by+.5)}
 /* a ghoul of the horde, each frame (ghoulUpdate): true while it is still at prayer or on its way to the bell */
-function cryptHordeStep(g,dt,d){if(g.st!=='pray'&&g.st!=='toll')return false;
-  const near=d<BELL.WAKE&&sightClr(g.x,g.y,P.x,P.y)&&state==='play';
-  if(near||g.hp<g.max){/* it has you: it, and those round it, turn on you */for(const o of ghouls)if(o.horde&&(o===g||(o.st==='pray'||o.st==='toll')&&Math.hypot(o.x-g.x,o.y-g.y)<3.2)){o.st='walk';o.k=0;o.cd=rnd(0,.6);o.gr=rnd(1,3)}return false}
+function cryptHordeStep(g,dt,d){if(g.st!=='pray'&&g.st!=='toll'&&g.st!=='stir')return false;
+  const near=d<(g.lone?BELL.LWAKE:BELL.WAKE)&&sightClr(g.x,g.y,P.x,P.y)&&state==='play';
+  if(near||g.hp<g.max){/* it has you: it, and those round it, turn on you */for(const o of ghouls)if(o.horde&&(o===g||(o.st==='pray'||o.st==='toll'||o.st==='stir')&&Math.hypot(o.x-g.x,o.y-g.y)<3.2)){o.st='walk';o.k=0;o.cd=rnd(0,.6);o.gr=rnd(1,3)}return false}
+  if(g.st==='stir'){cryptStir(g,dt);return true}
   if(g.st==='pray'){g.k+=dt;return true}
   g.k+=dt;if(g.k<0)return true;const b=L1.bell;if(!b||!b.f){g.st='pray';return true}
   const v=b.f[Math.floor(g.x)+Math.floor(g.y)*W];if(v<4+((g.gr*3)|0)%4){/* there: stands about the tower at prayer, facing it */g.st='pray';g.fx=b.x-g.x;g.fy=b.y-g.y;return true}
@@ -1377,7 +1384,7 @@ piece('bell_rope',{kind:'prop',label:'Bell rope (the abbey\'s tower: Action toll
 
 /* the hidden way to the maze: the choir's north wall across the passage north is a false wall (the monks hid it). The bell sets it off:
    a moment after the toll it grinds up into the roof (BELL.LIFT seconds) and the passage behind stands open */
-BELL.LIFT=3.2;BELL.LAG=1.4;
+BELL.LIFT=3.6;BELL.LAG=1.2;
 function cryptSecretSet(){L1.secret=null;const r=L1.regions.find(q=>q.id==='ab_north');if(!r)return;const[x,y,w,h]=r.rects[0],j=y+h-1,ks=[],H0=wallH[x-1+j*W]||wallH[x-1+(j+1)*W]||4;
   for(let a=0;a<w;a++){const k=x+a+j*W;solid[k]=1;wallH[k]=H0;ks.push(k)}L1.secret={ks,set:new Set(ks),h:H0,st:'shut',k:0,lift:0}}
 function cryptSecretTick(dt){const sc=L1.secret;if(!sc||sc.st==='open'||sc.st==='shut')return;sc.k+=dt;
@@ -1386,6 +1393,47 @@ function cryptSecretTick(dt){const sc=L1.secret;if(!sc||sc.st==='open'||sc.st===
   if(sc.k>=BELL.LIFT){sc.st='open';sfx('thud');for(const k of sc.ks){solid[k]=0;wallH[k]=0}}}
 /* how far a wall tile is lifted, in tiles (the walls draw it raised, clipped at its own top) */
 function cryptLiftAt(k){const sc=L1.secret;return sc&&sc.st==='rise'&&sc.set.has(k)?sc.lift:0}
+/* stepping into the church: the camera goes over to the dead at prayer, one turns and screams, the rest turn after it in a wave
+   spreading out from it, then they all come for you. The camera only the first time; after a death they still turn and come */
+let chCine=null;const CHC={pan:1,hold:3.2,back:.8,AT:.3/* s into the hold when the first turns */,WAVE:.11/* s later a tile further from it */,FIRST:1/* s after the scream the others start turning */};
+function cryptChurchTick(){if(!CRM||state!=='play'||deathT>0||chCine||(L1.church&&L1.church.woke))return;
+  const inR=id=>{const r=L1.regions.find(q=>q.id===id);return r&&r.rects.some(([x,y,w,h])=>P.x>x+.3&&P.x<x+w-.3&&P.y>y+.3&&P.y<y+h-.3)};
+  if(!inR('ab_choir')&&!inR('ab_nave'))return;L1.church={woke:1};const hs=ghouls.filter(g=>g.horde&&!g.lone&&g.st==='pray');if(!hs.length)return;
+  if(cryptChurchTick.seen){cryptChurchWake(hs);return}cryptChurchTick.seen=1;
+  const cr=L1.regions.find(q=>q.id==='ab_choir'),[x,y,w,h]=cr?cr.rects[0]:[0,0,W,H],ins=hs.filter(g=>g.x>x&&g.x<x+w&&g.y>y&&g.y<y+h),c=ins.length?ins:hs;let cx=0,cy=0;for(const g of c){cx+=g.x;cy+=g.y}
+  chCine={t:0,x0:camX,y0:camY,cx:cx/c.length,cy:cy/c.length+.4,hs};P.vx=P.vy=0}
+/* the wave: the one nearest you that can see you first, the rest by how far they stand from it */
+function cryptChurchWake(hs){let f=null,bd=1e9;for(const g of hs){const d=Math.hypot(g.x-P.x,g.y-P.y)+(sightClr(g.x,g.y,P.x,P.y)?0:6);if(d<bd){bd=d;f=g}}if(!f)return;
+  for(const g of hs){const d=Math.hypot(g.x-f.x,g.y-f.y);g.st='stir';g.yell=g===f?1:0;g.yd=g.gd=0;g.k=g===f?0:-(CHC.FIRST+d*CHC.WAVE+rnd(0,.3));g.go=g===f?2.1:rnd(1,1.8)}cryptChurchWake.n=0}
+/* one of them turning: round through the side (not a snap from back to front), its jaw dropping; the first rears and screams */
+function cryptStir(g,dt){g.k+=dt;const k=g.k;if(k<0)return;const dx=P.x-g.x,dy=P.y-g.y;if(k<.16){g.fx=dx<0?-1:1;g.fy=0}else{g.fx=dx;g.fy=dy}
+  if(!g.gd){g.gd=1;ghoulRing(g)}
+  if(g.yell&&!g.yd&&k>=.25){g.yd=1;sfx('gyell');shake=Math.max(shake,.2)}else if(!g.yell&&!g.yd&&k>=.2){g.yd=1;if(cryptChurchWake.n<5&&Math.random()<.25){cryptChurchWake.n++;sfx('groan')}}
+  if(k>=g.go&&!chCine){g.st='walk';g.k=0;g.cd=rnd(0,.5);g.gr=rnd(1,3)}}
+function chCineTick(dt){updMusic(dt);const C=chCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<CHC.pan?es(C.t/CHC.pan):C.t<CHC.pan+CHC.hold?1:1-es((C.t-CHC.pan-CHC.hold)/CHC.back);
+  camX=C.x0+(C.cx-C.x0)*f;camY=C.y0+(C.cy-C.y0)*f;const h=C.t-CHC.pan;
+  if(h>=CHC.AT&&!C.w){C.w=1;cryptChurchWake(C.hs.filter(g=>g.st==='pray'))}
+  for(const g of ghouls){g.flash-=dt;if(g.st==='stir')cryptStir(g,dt)}
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
+  if(C.t>=CHC.pan+CHC.hold+CHC.back){camX=C.x0;camY=C.y0;chCine=null}}
+/* the bell's first ring: the game holds, the camera goes up the church to the false wall north of the choir, the bell tolls three times
+   in all while the wall grinds up into the roof, then back down to you */
+let bwCine=null;const BWC={pan:1.2,back:1.2,TOLL:1.8/* s between tolls */};
+function cryptWallCine(sc,b){const x0=sc.ks.reduce((a,k)=>a+k%W,0)/sc.ks.length+.5,y0=Math.floor(sc.ks[0]/W);L1.toll={k:BWC.TOLL*3,T:0};L1.tense=1;bwCine={t:0,x0:camX,y0:camY,cx:x0,cy:y0+1.2,b,n:1,end:BELL.LAG+BELL.LIFT+.6};P.vx=P.vy=0}
+function bwCineTick(dt){updMusic(dt);const C=bwCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<BWC.pan?es(C.t/BWC.pan):C.t<C.end?1:1-es((C.t-C.end)/BWC.back);
+  camX=C.x0+(C.cx-C.x0)*f;camY=C.y0+(C.cy-C.y0)*f;
+  /* while the camera is on the wall the scene is seen (and torchlit) from the choir floor in front of it, not from you out of sight in the tower */
+  if(f>.97&&!C.eye){let ey=C.cy+1.8;while(ey<C.cy+6&&isSolid(Math.floor(C.cx),Math.floor(ey)))ey+=1;C.eye=[C.cx,ey]}else if(f<=.97)C.eye=null;
+  if(C.n<3&&C.t>=C.n*BWC.TOLL){C.n++;C.b.sw=t;sfx('tollbell');shake=Math.max(shake,.2)}
+  cryptSecretTick(dt);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
+  if(C.t>=C.end+BWC.back){camX=C.x0;camY=C.y0;bwCine=null}}
+function cineEye(){return typeof bwCine!=='undefined'&&bwCine&&bwCine.eye||null}
+/* after that the bell keeps tolling on its own for a while, fainter the further you are from it, and the music holds tense until you are in the maze */
+const BTOLL={EVERY:4.5,FOR:90,FAR:48/* tiles: as quiet as it gets */};
+function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll,mz=L1.regions[0]&&L1.regions[0].rects[0],inMaze=mz&&P.y<mz[1]+mz[3]-.5;
+  if(L1.tense&&inMaze)L1.tense=0;if(!T)return;T.T+=dt;if(T.T>BTOLL.FOR||(inMaze&&T.T>20)){L1.toll=null;return}
+  if((T.k-=dt)>0)return;T.k=BTOLL.EVERY*rnd(.9,1.1);const b=cryptBellAt();if(!b)return;b.sw=t;if(!AC||muted)return/* heard, not listened for (the bot ignores it) */;
+  const d=Math.hypot(P.x-b.x,P.y-b.y);sfxAt('tollbell',clamp(1-d/BTOLL.FAR,.1,1)*.9)}
 // THE MONASTERY'S FLOTSAM: odds and ends afloat on the flood (L1.flot): splintered boards, wooden bowls, sodden books. They turn and drift on
 // their own, slowly; wade into one (you, a ghoul, the head) and it's shoved off ahead of you, spinning, and slides on until the water stops it,
 // knocking off walls, furniture and each other. Laid per room by what was in it (bowls in the refectory and kitchen, books in the church
@@ -2744,7 +2792,7 @@ function cueStep(T){const P=E.P;if(T.some(q=>D(q.x,q.y,P.x,P.y)<9))return null;
 // the monastery's goal: the great head, once seen (asleep, it wakes when you walk up); out of sight, where it was last seen
 /* the abbey's bell (the monastery): once it has seen the dead packed in the choir and the bell rope, it rings the bell to draw them off */
 function bellStep(){const P=E.P,b=E.ev('L1.bell');if(!b||b.rung)return null;const sk=Math.floor(b.x)+Math.floor(b.y)*E.W;if(!st.seen[sk])return null;
-  if(!(E.ev('typeof ghouls!=="undefined"?ghouls:[]')||[]).some(g=>g.horde&&g.st==='pray'&&st.seen[Math.floor(g.x)+Math.floor(g.y)*E.W]))return null;
+  if(!E.ev('!!(L1.secret&&L1.secret.st==="shut")')&&!(E.ev('typeof ghouls!=="undefined"?ghouls:[]')||[]).some(g=>g.horde&&g.st==='pray'&&st.seen[Math.floor(g.x)+Math.floor(g.y)*E.W]))return null;/* the wall north of the choir only lifts to the bell */
   const sx=b.x,sy=b.y+.6;if(!reach(sx,sy))return null;if(st.mode!=='crypt-bell')log('the dead block the choir: ringing the bell');st.mode='crypt-bell';
   if(D(sx,sy,P.x,P.y)>.6)return goTo(sx,sy,.3);E.ev('actDo()');return[0,0]}
 function headStep(){
@@ -2765,7 +2813,7 @@ function doorStep(){const P=E.P,FTD=E.ev('FT.DOOR'),burnAt=d=>d.burn||[d.x+d.w/2
 // st.seen is the map as far as it has been seen (paths are planned over it alone); st.vis marks what is in sight right now.
 // the dead at prayer (the monastery's choir): woken all at once if you go among them, so the bot paths round them as if they were a wall,
 // once it has seen them; the bell (bellStep) is how it gets them out of the way
-function hordeMask(){if(st.hmT!=null&&E.t-st.hmT<1)return st.hm;st.hmT=E.t;st.hm=null;const W=E.W,gs=(E.ev('typeof ghouls!=="undefined"?ghouls.filter(g=>g.horde&&g.st==="pray").map(g=>[g.x,g.y]):[]')||[]).filter(([x,y])=>st.seen&&st.seen[Math.floor(x)+Math.floor(y)*W]);
+function hordeMask(){if(st.hmT!=null&&E.t-st.hmT<1)return st.hm;st.hmT=E.t;st.hm=null;const W=E.W,gs=(E.ev('typeof ghouls!=="undefined"?ghouls.filter(g=>g.horde&&!g.lone&&g.st==="pray").map(g=>[g.x,g.y]):[]')||[]).filter(([x,y])=>st.seen&&st.seen[Math.floor(x)+Math.floor(y)*W]);
   if(!gs.length)return null;const m=new Uint8Array(W*E.H),R=2.4;for(const[x,y]of gs)for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const tx=Math.floor(x)+a,ty=Math.floor(y)+b;if(tx<0||ty<0||tx>=W||ty>=E.H)continue;if(Math.hypot(tx+.5-x,ty+.5-y)<R)m[tx+ty*W]=1}
   const P=E.P;m[Math.floor(P.x)+Math.floor(P.y)*W]=0;return st.hm=m}
 function kmap(){return O.allSeen?null:st.seen||null}
@@ -3791,10 +3839,11 @@ function musCue(play){
   let near=1e9,comb=0,nn=null;if(play)for(const n of nests){if(n.state==='dead')continue;let d=Math.hypot(n.fx-P.x,n.fy-P.y);if((n.covered||n.pendingReveal)&&n.cells){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of n.cells){const[cx,cy,cx1,cy1]=cellRect(c);x0=Math.min(x0,cx);y0=Math.min(y0,cy);x1=Math.max(x1,cx1);y1=Math.max(y1,cy1)}const dx=Math.max(x0-P.x,0,P.x-x1),dy=Math.max(y0-P.y,0,P.y-y1);d=10+Math.hypot(dx,dy)}if(d<near){near=d;nn=n}if(n.state==='active'&&(n.cells?n.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):d<ZONE_R+4)){comb=1;nn=n;near=Math.min(near,d)}}
   /* the crypt's great head: once it has seen you, the deep 'abyss' drone swells up while it lives, with the theme's slow beat under it */
   let hd=0;if(play&&typeof skulls!=='undefined')for(const e of skulls)if((e.seen||skCine&&skCine.e===e)&&e.st!=='dead'&&!e.studio){hd=1;near=Math.min(near,Math.max(2,Math.hypot(e.x-P.x,e.y-P.y)*.4));nn=null;if(e.seen&&e.st!=='sink'&&e.st!=='under'&&e.st!=='lurk')comb=1/* gone under: the beat fades out until you find it again */}
-  return{near,comb,nn,hd}}
+  /* the monastery: from the false wall rising till you are in the maze, held tense (the heartbeat theme, close) */let th=-1;if(play&&!hd&&typeof CRM!=='undefined'&&CRM&&L1.tense){th=3;near=Math.min(near,3);nn=null}
+  return{near,comb,nn,hd,th}}
 function updMusic(dt){if(!AC||!master||AC.state!=='running')return;musInit();if(!MUS.on)return;const now=AC.currentTime,play=state==='play'&&P;
-  const{near,comb,nn,hd}=musCue(play);
-  const ti=hd?5:nn?(nn.mtheme??0):MUS.cur;if(ti>=0&&ti!==MUS.cur){MUS.cur=ti;MUS.bp.frequency.setTargetAtTime(MTHEMES[ti].nz,now,1)}
+  const{near,comb,nn,hd,th}=musCue(play);
+  const ti=hd?5:th>=0?th:nn?(nn.mtheme??0):MUS.cur;if(ti>=0&&ti!==MUS.cur){MUS.cur=ti;MUS.bp.frequency.setTargetAtTime(MTHEMES[ti].nz,now,1)}
   const prox=play?clamp(1-(near-6)/22,0,1):0;MUS.prox+=(prox-MUS.prox)*Math.min(1,dt*.35);MUS.combat+=(comb-MUS.combat)*Math.min(1,dt*(comb?1.6:.45));const pr=MUS.prox,cb=MUS.combat;
   const hid=nn&&(nn.covered||nn.pendingReveal),dv=hid?.14:.27;MUS.dg.gain.setTargetAtTime(play?dv*Math.pow(pr,1.7)*(1-cb*.45)*(hid?.75+.25*Math.sin(now*.11):1):0,now,.8);MUS.sg.gain.setTargetAtTime(play?Math.pow(pr,2.2)*(hid?.3:.55)*(1-cb*.6):0,now,.5);if(hid&&MUS.cur>=0&&MUS.ch[MUS.cur]){MUS.shT=(MUS.shT??8)-dt;if(MUS.shT<=0){MUS.shT=rnd(9,18);const c=MUS.ch[MUS.cur],T2=MTHEMES[MUS.cur],iv=[0,0,3,5,7,-2,-5,10],nv=T2.v.length;for(let vi=1;vi<nv;vi++)if(Math.random()<.6){const o=c.nodes[vi];if(o&&o.frequency)o.frequency.setTargetAtTime(T2.v[vi][0]*Math.pow(2,iv[Math.floor(Math.random()*iv.length)]/12),now,2.5)}MUS.lpOff=rnd(-.4,.6)}}else if(MUS.cur>=0&&MUS.ch[MUS.cur]&&MUS.shT!=null){const c=MUS.ch[MUS.cur],T2=MTHEMES[MUS.cur];for(let vi=1;vi<T2.v.length;vi++){const o=c.nodes[vi];if(o&&o.frequency)o.frequency.setTargetAtTime(T2.v[vi][0],now,1.5)}MUS.shT=null;MUS.lpOff=0}MUS.ng.gain.setTargetAtTime(play?.05*Math.pow(pr,2.4):0,now,.8);
   MUS.cg.gain.setTargetAtTime(play?cb*.85:0,now,.25);
@@ -4934,7 +4983,7 @@ function bossReset(){if(!BSNAP||!BF)return;const{x0,y0,x1,y1,arr,ns}=BSNAP,A=BS_
   BF=bfInit();if(BF){BF.open=true;bfDoors(true,true)}debris=[];fieldDirty=true}
 
 // ---------- update ----------
-function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}if(skCine){skCineTick(dt);return}if(ttCine){ttCineTick(dt);return}
+function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}if(skCine){skCineTick(dt);return}if(ttCine){ttCineTick(dt);return}if(chCine){chCineTick(dt);return}if(bwCine){bwCineTick(dt);return}
   beatT+=dt;if(beatT>=BEAT){beatT-=BEAT;onBeat()}pulse=Math.max(0,pulse-dt*3);shake=Math.max(0,shake-dt);
 
   if(bait){bait.life-=dt;if(bait.life<=0){bait=null;baitCd=BAIT_CD;updBtns()}}else if(baitCd>0){const was=Math.ceil(baitCd);baitCd=Math.max(0,baitCd-dt);if(Math.ceil(baitCd)!==was)updBtns()}
@@ -5190,7 +5239,7 @@ function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCi
   for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.8);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;d.spin+=dt*12;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
   runnerFire(dt);for(const c of scorch)c.life-=dt;scorch=scorch.filter(c=>c.life>0);for(const c of cracks)c.life-=dt;cracks=cracks.filter(c=>c.life>0);burrows=burrows.filter(h=>t<h.t1+HOLE_SHUT);flashA=Math.max(0,flashA-dt*2.5);redA=Math.max(0,redA-dt*1.2);
   for(const hh of hearths)if(hh.lit&&Math.random()<.5)parts.push({x:hh.x+rnd(-.5,.5),y:hh.y+rnd(-.2,.2),vx:rnd(-.3,.3),vy:-rnd(.4,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.09});
-  ghoulUpdate(dt);bogFoeUpdate(dt);skullUpdate(dt);skullLarvaTick(dt);skBugUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt);cryptSecretTick(dt);cryptFlotTick(dt)}upgTick(dt);mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
+  ghoulUpdate(dt);bogFoeUpdate(dt);skullUpdate(dt);skullLarvaTick(dt);skBugUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt);cryptSecretTick(dt);cryptFlotTick(dt);cryptChurchTick();cryptTollTick(dt)}upgTick(dt);mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);
   for(const f of fog){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92;f.r+=dt*(f.smoke?.7:1.3);f.life-=dt}fog=fog.filter(f=>f.life>0);
   for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);
@@ -5232,7 +5281,7 @@ function zoomOutSet(f){f=f<0?0:f>1?1:f;const b=ZOOM.base||pixS,k=ZOOM.ko,out=f<1
 function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;
   if(typeof RIDE!=='undefined'&&RIDE&&!STUDIO){zoomSet(0);zoomOutSet(rideZoom());return}if(ZOOM.out){ZOOM.out=0;resize()}
   if(!ZOOM.scenes){zoomSet(0);return}
-  if(typeof skCine!=='undefined'&&skCine)f=zoomCurve(skCine.t,SKC.pan-.55,SKC.pan+SKC.hold);else if(typeof ttCine!=='undefined'&&ttCine)f=zoomCurve(ttCine.t,TTC.pan-.55,TTC.pan+TTC.hold);/* the snapping turtle's intro, the same way *//* the crypt head: in as the camera arrives, landing on the roar; out as it pans back */
+  if(typeof skCine!=='undefined'&&skCine)f=zoomCurve(skCine.t,SKC.pan-.55,SKC.pan+SKC.hold);else if(typeof ttCine!=='undefined'&&ttCine)f=zoomCurve(ttCine.t,TTC.pan-.55,TTC.pan+TTC.hold);else if(typeof chCine!=='undefined'&&chCine)f=zoomCurve(chCine.t,CHC.pan-.55,CHC.pan+CHC.hold);else if(typeof bwCine!=='undefined'&&bwCine)f=zoomCurve(bwCine.t,BWC.pan-.55,bwCine.end);/* the snapping turtle's intro, the same way *//* the crypt head: in as the camera arrives, landing on the roar; out as it pans back */
   else if(typeof skulls!=='undefined')for(const e of skulls)if(e.st==='stun'&&!e.studio){const g=zoomCurve(e.k,0,SK_STUNT-ZOOM.glide);if(g>f){f=g;/* the camera leans a little toward its face, so the face and you both stay in frame */ZOOM.ox=Math.max(-3,Math.min(3,(e.x-P.x)*.3))*g;ZOOM.oy=Math.max(-1.8,Math.min(1.8,(e.y-2.2-P.y)*.3))*g}}/* the head stunned: in while it hangs there, out as it comes round; you keep playing throughout */
   zoomSet(f)}
 /* the camera as drawn: on whole pixels of the drawn frame (one art pixel each), so the ground, every object and the nes colour pass
@@ -5522,7 +5571,7 @@ function mmCol(k){const x=k%W,y=(k/W)|0,G=gard;
   if(lvl&&lvl[k]&&!stair[k]){for(const o of[1,-1,W,-W]){const j=k+o;if(j>=0&&j<N&&!solid[j]&&!stair[j]&&lvl[j]<lvl[k])return MMC.ledge}}
   if(TERR&&terrLive(x,y))return MMC.zone;
   return lvl&&lvl[k]?MMC.raised:MMC.floor}
-function draw(){draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='play')ambOut(0);/* the wind dies away off the play screen */ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHEM&&state!=='title'){drawSchem();return}if(PUBM&&PUB&&PUB.st==='port'&&PUB.view==='port'&&PUB.fade<.6){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return}/* the portrait fills the screen: no room under it (nor its glow through the CRT) */if(STB())ctx.clearRect(0,0,VW,VH);else{ctx.fillStyle='#04050d';ctx.fillRect(0,0,VW,VH)}
+function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a scene looking at something far off: drawn as if from there, without you */const sx=P.x,sy=P.y;draw.eyeIn=1;P.x=EY[0];P.y=EY[1];try{return draw()}finally{P.x=sx;P.y=sy;draw.eyeIn=0}}}draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='play')ambOut(0);/* the wind dies away off the play screen */ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHEM&&state!=='title'){drawSchem();return}if(PUBM&&PUB&&PUB.st==='port'&&PUB.view==='port'&&PUB.fade<.6){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return}/* the portrait fills the screen: no room under it (nor its glow through the CRT) */if(STB())ctx.clearRect(0,0,VW,VH);else{ctx.fillStyle='#04050d';ctx.fillRect(0,0,VW,VH)}
   shx=shake>0?Math.round(rnd(-1,1)*shake*14*dpr)/dpr:0;shy=shake>0?Math.round(rnd(-1,1)*shake*14*dpr)/dpr:0;/* whole pixels, like the camera */ctx.save();ctx.translate(shx,shy);
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
   const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y<j1+m;
@@ -6110,7 +6159,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
     const al=Math.max(0,(BL+BR)/2-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x0,top,x1-x0,e)}}
   if(draw.late&&draw.late.length){for(const f of draw.late)f();draw.late.length=0}if(gard&&gard.mist){const sv=ctx;ctx.save();ctx.imageSmoothingEnabled=false;gDrawMist(0,i0,i1,1);ctx.restore();ctx=sv}/* the mist at the doors goes on after them, so it hangs in front of the wall's foot */
   if(wallMain)ctx=wallMain;endWallLayer();if(!STB())drawBalcView();depthSpill();
-  const drawPlayerLit=()=>{if(P.cocoon||(PUBM&&PUB&&PUB.hideP))return;/* the pub: seated or slumped, he is drawn by the scene *//* wrapped: drawn with the other cocoons */if(!draw.pa){draw.pa=document.createElement('canvas');draw.pb=document.createElement('canvas');draw.pax=draw.pa.getContext('2d');draw.pbx=draw.pb.getContext('2d')}const pa=draw.pa,pb=draw.pb,a=draw.pax,b=draw.pbx,wc=Math.ceil(TS*3.4*dpr)/dpr,hc=Math.ceil(TS*(OLDMAN||NESA?4.6:3.4)*dpr)/dpr,w=Math.round(wc*dpr),h=Math.round(hc*dpr);/* whole pixels, so the layer is never squeezed when it is drawn back */if(pa.width!==w||pa.height!==h){pa.width=pb.width=w;pa.height=pb.height=h}
+  const drawPlayerLit=()=>{if(draw.eyeIn||P.cocoon||(PUBM&&PUB&&PUB.hideP))return;/* the pub: seated or slumped, he is drawn by the scene *//* wrapped: drawn with the other cocoons */if(!draw.pa){draw.pa=document.createElement('canvas');draw.pb=document.createElement('canvas');draw.pax=draw.pa.getContext('2d');draw.pbx=draw.pb.getContext('2d')}const pa=draw.pa,pb=draw.pb,a=draw.pax,b=draw.pbx,wc=Math.ceil(TS*3.4*dpr)/dpr,hc=Math.ceil(TS*(OLDMAN||NESA?4.6:3.4)*dpr)/dpr,w=Math.round(wc*dpr),h=Math.round(hc*dpr);/* whole pixels, so the layer is never squeezed when it is drawn back */if(pa.width!==w||pa.height!==h){pa.width=pb.width=w;pa.height=pb.height=h}
     const ua=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),ox=NESA?gx0+Math.round((X(P.x)-wc/2-gx0)/ua)*ua:X(P.x)-wc/2,oy=NESA?gy0+Math.round((Y(P.y)-hc*(OLDMAN||NESA?.74:.62)-gy0)/ua)*ua:Y(P.y)-hc*(OLDMAN||NESA?.74:.62);/* nes: his layer sits on the world's art-pixel grid too */a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);const sv=ctx;ctx=a;P._tk=null;drawPlayerK();ctx=sv;a.setTransform(1,0,0,1,0,0);
 let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of water round his feet, eased, so he sinks gradually as he walks in and rises as he walks out (owner, Dec 9) */let n=0,c=0;for(let b2=-1;b2<=1;b2++)for(let a2=-1;a2<=1;a2++){const k2=Math.floor(P.x+a2*.7)+Math.floor(P.y+.2+b2*.6)*W;n++;c+=wetD(k2)}/* knee deep counts more (the crypt's sinks) */const tg=c/n;if(draw.wdF!==draw.fn){draw.wdF=draw.fn;P.wd=(P.wd??tg)+(tg-(P.wd??tg))*Math.min(1,.12)}wd=P.wd||0}else P.wd=0;
     const wade=wd>.08;if(wade){/* wading: his boots, shins and the cloak's hem go under the water, cut off at a level waterline, deeper the further in he is (owner, Dec 9) */const wl=Math.round((pWaterY(wd)-oy)*dpr);if(NESA&&!HERO)draw.pwl=wl/* nes: cut after his sprite pass instead, so the cut edge gets no outline or torch rim (owner, Dec 9) */;else a.clearRect(0,wl,w,h-wl)/* cut before his lights and rims are made from this layer, so none of them shows under the water either */}
@@ -10495,6 +10544,7 @@ function ghoulPose(g,vi){const side=vi===2,T=t+(g.ph??(g.ph=Math.random()*6.283)
   if((st==='walk'||st==='toll')&&t-(g.mvT||-9)<.25){const c=(g.fr||0)*Math.PI/2,s=sn(c);/* a limping shuffle: lists onto the good leg, drags the other, the head lagging, the arms swinging dead */
     if(side){Q.hx=s>.3?1:0;Q.hy=R(sn(2*c)*.8);Q.leg=[sn(c)>.5?-1:0,0,R(s*1.6),-R(s*1.6)];Q.aL=[R(-s*1.6),0];Q.tx=R(sn(2*c)*.6)}
     else{Q.tx=R(s);Q.ty=Math.abs(s)<.35?1:0;Q.hx=R(sn(c-1.3)*1.6)+tw;Q.leg=[s>.7?-2:s>.25?-1:0,s<-.6?-1:0,0,0];Q.aL=[0,s>.4?-1:0];Q.aR=[0,s<-.4?-1:0]}}
+  else if(st==='stir'&&g.k>=0){/* the church's dead turning on you: the first rears and screams, the rest drop their jaws */const k=g.k;if(g.yell&&k>=.2&&k<1.6){Q.arms='up';Q.jo=2;Q.ty=-2;Q.hy=-1;Q.tx=shk()*(t*40&1);if(side){Q.lx=-2;Q.hx=-1;Q.ay=-5;Q.ax=-3}else{Q.ay=-1}}else if(k<.4){Q.jo=2;Q.hy=-1;Q.ty=k<.12?-1:0}else Q.jo=Math.max(Q.jo,1)}
   else if(st==='wind'){/* rears up, arms high, jaw wide, shaking */Q.arms='up';Q.jo=2;Q.ty=-2;Q.hy=-1;Q.tx=shk()*(t*40&1);if(side){Q.lx=-2;Q.hx=-1;Q.ay=-5;Q.ax=-3}else{Q.ay=-1}}
   else if(st==='lunge'){/* thrown at you, claws out */Q.arms='up';Q.jo=2;if(side){Q.lx=3;Q.hx=2;Q.ax=2;Q.leg=[0,-1,2,-1]}else{Q.ty=1;Q.hy=1;Q.ay=3;Q.ax=1;Q.leg=[-1,0,0,0]}}
   else if(st==='hold'){/* clutching, worrying at you; the bite a sharp snap down */const b=t-(g.bk||-9);Q.arms='up';Q.jo=Math.floor(t*11)&1?2:1;Q.hx=side?1:Math.floor(t*7)&1?1:-1;
