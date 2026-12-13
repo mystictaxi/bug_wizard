@@ -26,7 +26,7 @@ const terrN=(x,y)=>{if(!TERR)return null;const i=TERR[Math.floor(x)+Math.floor(y
 const terrLive=(x,y)=>{if(!TERR)return true;const n=terrN(x,y);return!!n&&n.state!=='dead'};
 // a zone dies: its strays and spiders go with it, and its ground on the minimap loses the red
 function terrClear(n){if(!TERR)return;for(const m of mites)if(!m.dead&&m.home===n){m.dead=true;burst(m.x,m.y,3,'#3a3028',2)}for(const f of foes)if(!f.dead&&f.terr===n){f.dead=true;burst(f.x,f.y,8,'#3a3028',3)}
-  if(mmv&&seenMap){const v2=mmv.getContext('2d'),ix=nests.indexOf(n);v2.fillStyle='#161a3a';for(let k=0;k<N;k++)if(TERR[k]===ix&&seenMap[k]&&!solid[k])v2.fillRect((k%W)*2,Math.floor(k/W)*2,2,2)}}
+  if(mmv&&seenMap){const v2=mmv.getContext('2d'),ix=nests.indexOf(n);for(let k=0;k<N;k++)if(TERR[k]===ix&&seenMap[k]&&!solid[k]){v2.fillStyle=mmCol(k);v2.fillRect((k%W)*2,Math.floor(k/W)*2,2,2)}}}
 /* courtyard strays: only things you can see over the grass: moths in the air, and rhino beetles (cyBeetles) big enough to stand out of it */const CYKINDS=[['moth',1]],APKINDS=[['moth',1]];
 function cyKind(){let r=Math.random();for(const[k,w]of APM?APKINDS:CYKINDS)if((r-=w)<=0)return k;return'slick'}
 let apCentT=20;function apCents(){for(const c of cents)if(!c.dead&&!c.queen&&c.nest&&c.nest.out&&Math.hypot(c.segs[0].x-P.x,c.segs[0].y-P.y)>38)c.dead=true;cents=cents.filter(c=>!c.dead);

@@ -55,6 +55,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 5. Area titles: each area gets a small title card ("Abandoned Village") once you've properly stepped in, shown like big-event text; where it came up is the respawn point when no incense is down.
 6. Never white (light blue, purple, teal or pale gold). Life bars bright red; boost bars drain in their colour.
 7. Every new map gets a title-screen button. Check at 1280×800 and on a phone, CRT on and off, in a capture sheet.
+8. Minimap shows water and ledges: every map's pools, ponds and flooded floor (deep a step darker, the bog's toxic pools green) and its ledges (cliff faces, a raised floor's drop) in stone grey, as you explore. New kinds of water or ledge go in `mmCol` (`src/render/draw.js`); check with the `minimap-<map>` capture recipes.
 
 **Story and text**
 1. Grim and quiet; no relief or celebration (only exception: the INFESTATION CLEARED banner).
