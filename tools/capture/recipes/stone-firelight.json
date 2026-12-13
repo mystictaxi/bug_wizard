@@ -1,0 +1,46 @@
+{
+  "title": "Stone in firelight",
+  "note": "Upgrade room, a niche (worn saint) centred on the north wall between two gargoyles; room lights off, only the torch and a fire. Stone stays on its blue ramp, black stays black.",
+  "map": "upgrades",
+  "look": "nes",
+  "view": [
+    10,
+    6
+  ],
+  "anchor": [
+    23,
+    8.2
+  ],
+  "zoom": 1.5,
+  "setup": "{const d=decor.find(d=>d.kind==='banner');d.kind='niche';d.v=2;d.img=null;d.key=null}upgLights=add=>{if(window.XF)add(...window.XF)};window.NOBAR=1",
+  "each": "mites.length=0;drops.length=0;window.XF=null;P.vx=P.vy=0;P.d8=6;RETRO.m=0",
+  "rows": [
+    {
+      "label": "Torch, close",
+      "js": "P.x=23;P.y=9.3"
+    },
+    {
+      "label": "Torch, from the side",
+      "js": "P.x=20.5;P.y=9.6;P.d8=0"
+    },
+    {
+      "label": "Torch, 3 tiles off",
+      "js": "P.x=23;P.y=11.5"
+    },
+    {
+      "label": "Fire below it",
+      "js": "P.x=27;P.y=11;window.XF=[23,9,6,1.1,'255,140,60']"
+    }
+  ],
+  "cols": [
+    {
+      "label": "CRT off",
+      "js": ""
+    },
+    {
+      "label": "CRT on",
+      "js": "RETRO.m=1"
+    }
+  ],
+  "settle": 12
+}
