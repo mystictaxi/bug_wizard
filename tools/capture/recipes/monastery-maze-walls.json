@@ -1,0 +1,37 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  12,
+  9
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;ghouls.length=0;if(L1.secret){L1.secret.st='open';for(const k of L1.secret.ks){solid[k]=0;wallH[k]=0}}",
+ "each": "skulls.length=0;ghouls.length=0;cryptFlotTick(1/30)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "The head's maze walls (fouler, dingier) against the abbey's",
+ "rows": [
+  {
+   "label": "Maze passage",
+   "js": "P.x=40.5;P.y=57.5;P.face=0"
+  },
+  {
+   "label": "Maze, further north",
+   "js": "P.x=47.5;P.y=18.5;P.face=0"
+  },
+  {
+   "label": "Abbey (cloister), for comparison",
+   "js": "P.x=50.5;P.y=131.5;P.face=0"
+  }
+ ]
+}

@@ -254,7 +254,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/wall/tapestry.js` | 10 | — |
 | `props/wall/painting.js` | 35 | — |
 | `props/wall/shield.js` | 18 | — |
-| `props/wall/crypt_wall.js` | 45 | CRYWT, buildCryptWallTex, cryWallTex, CRY_ALG, cryAlgaeRun, cryptFoot |
+| `props/wall/crypt_wall.js` | 59 | CRYWT, buildCryptWallTex, cryWallTex, CRY_ALG, cryAlgaeRun, cryptFoot, CRY_GRIME, cryptMazeWall, cryptGrime |
 | `props/doors/door_arch.js` | 9 | — |
 | `props/doors/door_barricade.js` | 14 | — |
 | `props/doors/door_barred.js` | 11 | — |

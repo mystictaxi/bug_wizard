@@ -1350,7 +1350,7 @@ function cryptCobwebs(){if(!webT||!webWall)return;const sw=new Set(L1R.filter(r=
    and wades to it ('toll'), down the wrecked nave, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
 const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:40,SPREAD:14,FAST:1.5,LONE:[['ab_dorm',1,2],['ab_kitchen',1,2],['ab_court',1,2],['ab_chapter',1,2]]/* [room, standing, risen out of the algae when you come near] */,LWAKE:4.2/* the lone ones see you further off */,LEASH:2/* steps past the ground they follow you over (church, night passage, dormitory; the maze once open) before they turn back */,LOSE:18/* tiles behind you: they lose interest and go back */,REFILL:2.5/* s between the church's dead rising again */,BACK:1.8/* s they wade on into the church before standing again */};
 /* the dead in the choir, in rows between its stalls */
-function cryptHorde(){L1.altF=null;L1.pF=null;L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
+function cryptHorde(){L1.mzY=null;L1.altF=null;L1.pF=null;L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
   /* crowded round the altar: thick at its steps, thinning out down the choir and round the stage's ends, loose, never in rows */const ax=L1.altar?L1.altar.x:x+w/2,ay=L1.altar?L1.altar.y+1.4:y+3;
   for(let tr=0;tr<6000&&out.length<BELL.N;tr++){const gx=x+1+Math.random()*(w-2),gy=y+.6+Math.random()*(h-1.6),dd=Math.hypot((gx-ax)/1.3,gy-ay);if(gy<ay-.6&&Math.abs(gx-ax)<4.2)continue/* not up on the stage */;if(gx>x+w-4.5)continue/* a lane kept clear down the east side, from the night passage south into the church */;
     if(Math.random()>Math.exp(-dd*dd/30)||!ghoulFree(gx,gy)||out.some(([a,b])=>Math.hypot(a-gx,b-gy)<.95))continue;out.push([gx,gy])}const all=out;
@@ -7810,6 +7810,20 @@ function cryAlgaeRun(R,gx0,w,maxUp,sd){const hh=(a,q)=>((((a+7)*2654435761)^((q+
 function cryptFoot(i,j,k,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(yb+b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))};
   /* damp: the stone darkens two tiles up from the water */{const g=ctx.createLinearGradient(0,yb-u*32,0,yb);g.addColorStop(0,'rgba(2,6,10,0)');g.addColorStop(1,'rgba(2,6,10,.35)');ctx.fillStyle=g;ctx.fillRect(x,Math.max(yb-u*32,yb-fh),TS,Math.min(u*32,fh))}
   cryAlgaeRun(R,i*16,16,Math.max(2,Math.floor(fh/u)-2),31)}
+// the head's maze, past the false wall: older, fouler than the abbey: the stone darkened and filmed with slime, black runs weeping down from the
+// vault in streaks, fungus and mould in rough blotches, the algae climbing twice as high and greener-black. Drawn on each maze face after cryptFoot.
+const CRY_GRIME=['#07080a','#0c0f0c','#141a10','#1a2414','#22301a'];
+function cryptMazeWall(i,j){if(L1.mzY==null){const c=(L1.regions||[]).find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}if(j+1>=L1.mzY)return false;/* north of the choir: the maze */const k=i+(j+1)*W;return!(L1.abMask&&L1.abMask[k]>=0)}
+function cryptGrime(i,j,k,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(yb+b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))},
+    up=Math.max(2,Math.floor(fh/u)-1),hh=(a,q)=>((((a+13)*2654435761)^((q+77)*40503))>>>0)%1000/1000,gx0=i*16;
+  /* the whole face filmed and dingy */ctx.fillStyle='rgba(6,10,4,.38)';ctx.fillRect(x,yb-fh,TS,fh);
+  /* black runs weeping down from the vault: some long, some short, a few two wide, beaded where they pool on a course */
+  for(let a=0;a<16;a++){const gx=gx0+a,r=hh(gx,1);if(r>.32)continue;const len=Math.floor((.25+hh(gx,2)*.75)*up),w2=hh(gx,3)<.25?2:1;
+    for(let b=0;b<len;b++){if(hh(gx*7+b,4)<.08)continue;R(a,-up+b,w2,1,b>len-3?CRY_GRIME[2]:hh(gx+b,5)<.5?CRY_GRIME[0]:CRY_GRIME[1])}if(len>4)R(a-(w2>1?0:0),-up+len,w2+1,1,CRY_GRIME[1])}
+  /* mould and fungus in rough clumps on the stone, darker at their middle */
+  for(let q=0;q<4;q++){if(hh(gx0+q*11,20+q)>.6)continue;const bw=3+Math.floor(hh(gx0,30+q)*4),bh=2+Math.floor(hh(gx0,40+q)*3),ax=Math.floor(hh(gx0,50+q)*(16-bw)),ay=6+Math.floor(hh(gx0,60+q)*Math.max(1,up-10));
+    for(let yy=0;yy<bh;yy++)for(let xx=0;xx<bw;xx++){const e=(xx===0||xx===bw-1)+(yy===0||yy===bh-1);if(e===2||hh(gx0+ax+xx,yy+70+q)<.2)continue;R(ax+xx,-(ay+yy),1,1,e?CRY_GRIME[3]:hh(gx0+xx,yy+80)<.5?CRY_GRIME[4]:CRY_GRIME[2])}}
+  /* and the algae twice as high as in the abbey, mat-dark */cryAlgaeRun(R,gx0,16,Math.min(up,40),57)}
 piece('crypt_wall',{kind:'terrain',label:'Monastery wall (aged; algae up from the water)',studio:['crypt_wall'],drawnBy:'drawWalls (src/render/walls.js) with the crypt texture and cryptFoot (src/props/wall/crypt_wall.js); the wall-end piers in drawSupport0'});
 // Doorway (arch): what fills a doorway in this state (drawDoorSt draws it inside the arch, clipped to it, then warms and darkens it).
 piece('door_arch',{kind:'door',door:["arch"],label:"Doorway (arch)",studio:[],nostudio:'no map uses the arch doorway state right now',
@@ -10730,7 +10744,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);draw.hjE=jE;{const p
     const nk=wallNicks(i,j,k,x,top,yb,face,h);if(nk){ctx.save();ctx.beginPath();ctx.rect(x-TS*3,top-TS*2,TS*7,yb-top+TS*4);for(const[a2,b2,c2,d2]of nk)ctx.rect(a2,b2,c2,d2);ctx.clip('evenodd')}
     if(face){const fy=top+TS,fh=yb-fy;ctx.imageSmoothingEnabled=false;wallTexCol(i,j+1-h,j+1-hsS,x,yb,j+1);
       if(!(pit&&pit[k+W])){const g=ctx.createLinearGradient(0,yb-TS*.8,0,yb);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.55)');ctx.fillStyle=g;ctx.fillRect(x,yb-TS*.8,TS,TS*.8)}
-      if(APM&&h>=4&&!(pit&&pit[k+W]))apFoot(i,j,k,x,yb);if(CRM&&CRY&&CRY.d[k+W])cryptFoot(i,j,k,x,yb,fh);/* the crypt: algae up from the water */
+      if(APM&&h>=4&&!(pit&&pit[k+W]))apFoot(i,j,k,x,yb);if(CRM&&CRY&&CRY.d[k+W])cryptFoot(i,j,k,x,yb,fh);if(CRM&&cryptMazeWall(i,j))cryptGrime(i,j,k,x,yb,fh);/* the head's maze: fouler *//* the crypt: algae up from the water */
       if(v===6){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh){const ow=TS*1.4,oh=Math.min(fh-TS*.2,TS*1.05),ox=x+TS-ow/2,oy=yb-oh;ctx.fillStyle='#3a4aa0';ctx.fillRect(ox-TS*.15,oy-TS*.2,ow+TS*.3,TS*.2);ctx.fillStyle='#04030a';ctx.fillRect(ox,oy,ow,oh)}}}
     {const e1=Math.max(1,Math.round(TS/16));ctx.fillStyle='#1b2050';ctx.fillRect(x,top,TS,TS);ctx.fillStyle='#262d68';if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e1);if(face){ctx.fillStyle='#0b0e26';ctx.fillRect(x,top+TS-e1,TS,e1)}}
     if(CRM&&NESA&&CMK){/* the crypt: the wall tops take no light (owner, Dec 10): marked in the keep mask, which the palette pass leaves dark; a face drawn later clears its own part of it */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());g2.fillStyle='#0000ff';g2.fillRect(x,top,TS,TS);if(face)g2.clearRect(x,top+TS,TS,yb-top-TS);g2.restore();CMK.any=1}
