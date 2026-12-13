@@ -190,7 +190,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player/death.js` | 46 | deathT, DIE_T, swarmAt, cartDeath, deathTick, swarmLoss, restNest, cocoonSpot, cocoonTick, BSNAP, bossSnap, bossReset |
 | `core/update.js` | 265 | update |
 | `render/draw-helpers.js` | 14 | X, legs, drawFireOverWalls, pWaterY |
-| `render/cam-zoom.js` | 35 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, zoomPt, VIEW, viewRect, viewPanels, zoomOut |
+| `render/cam-zoom.js` | 38 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
 | `render/floor-texture.js` | 26 | drawChancel, drawFloorTex |
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
