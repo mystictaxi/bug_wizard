@@ -22,7 +22,7 @@ function ghoulHeave(q){const n=4,i=Math.min(n-1,Math.floor(q*n)),f=q*n-i;return 
 function ghoulPose(g,vi){const side=vi===2,T=t+(g.ph??(g.ph=Math.random()*6.283)),st=g.st,Q={tx:0,ty:0,lx:side?1:0,hx:0,hy:0,jo:0,arms:'hang',ax:0,ay:0,aL:[0,0],aR:[0,0],leg:[0,0,0,0]},
     tw=Math.sin(T*.63)>.95?(Math.floor(T*30)&1?1:-1):0,shk=()=>Math.floor(t*24+g.ph*9)&1?1:-1,R=Math.round,sn=Math.sin;
   Q.hx=side?(tw>0?1:0):R(sn(T*1.1)*1.2)+tw;Q.hy=sn(T*2.2)>.75?1:0;Q.jo=sn(T*1.3)>.1?1:0;Q.aL[1]=sn(T*1.1+1)>.7?-1:0;Q.aR[1]=sn(T*1.1+2.6)>.7?-1:0;
-  if((st==='walk'||st==='toll')&&t-(g.mvT||-9)<.25){const c=(g.fr||0)*Math.PI/2,s=sn(c);/* a limping shuffle: lists onto the good leg, drags the other, the head lagging, the arms swinging dead */
+  if((st==='walk'||st==='toll'||st==='back')&&t-(g.mvT||-9)<.25){const c=(g.fr||0)*Math.PI/2,s=sn(c);/* a limping shuffle: lists onto the good leg, drags the other, the head lagging, the arms swinging dead */
     if(side){Q.hx=s>.3?1:0;Q.hy=R(sn(2*c)*.8);Q.leg=[sn(c)>.5?-1:0,0,R(s*1.6),-R(s*1.6)];Q.aL=[R(-s*1.6),0];Q.tx=R(sn(2*c)*.6)}
     else{Q.tx=R(s);Q.ty=Math.abs(s)<.35?1:0;Q.hx=R(sn(c-1.3)*1.6)+tw;Q.leg=[s>.7?-2:s>.25?-1:0,s<-.6?-1:0,0,0];Q.aL=[0,s>.4?-1:0];Q.aR=[0,s<-.4?-1:0]}}
   else if(st==='stir'&&g.k>=0){/* the church's dead turning on you: the first rears and screams, the rest drop their jaws */const k=g.k;if(g.yell&&k>=.2&&k<1.6){Q.arms='up';Q.jo=2;Q.ty=-2;Q.hy=-1;Q.tx=shk()*(t*40&1);if(side){Q.lx=-2;Q.hx=-1;Q.ay=-5;Q.ax=-3}else{Q.ay=-1}}else if(k<.4){Q.jo=2;Q.hy=-1;Q.ty=k<.12?-1:0}else Q.jo=Math.max(Q.jo,1)}
@@ -123,6 +123,7 @@ function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;P.gx=[];return}
   for(const g of ghouls){g.flash-=dt;if(g.eaten)continue;/* on the head's tongue */
     if(g.studio){ghoulStudio(g,dt);continue}
     const d=Math.hypot(P.x-g.x,P.y-g.y),fi=fidx(g.x,g.y);
+    if(g.horde&&cryptLeash(g,dt)){if(fi>=0&&fire[fi]>0)hurtGhoul(g,3*dt);continue}/* turned back at the church's edge */
     if(g.horde&&cryptHordeStep(g,dt,d)){if(fi>=0&&fire[fi]>0)hurtGhoul(g,3*dt);continue}/* the abbey's dead, at prayer or wading to the bell (crypt-bell.js) */
     if(g.st==='sunk'){/* a bubble now and then breaks the surface over it: the only sign */if(d<11&&(g.bt-=dt)<=0){g.bt=rnd(2.5,5);ghoulRing(g)}
       const A=g.amb;if(state==='play'&&A&&!A.sprung&&Math.hypot(P.x-A.x,P.y-A.y)<GH_WAKE){/* the whole ambush comes up round you, a little out of step, silently */A.sprung=1;const mem=ghouls.filter(o=>o.amb===A&&o.st==='sunk');mem.sort(()=>Math.random()-.5);mem.forEach((o,i)=>{o.st='wait';o.k=-(i*rnd(.25,.55))})}

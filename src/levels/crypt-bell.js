@@ -2,9 +2,9 @@
    The dead stand packed in the choir, facing its north door, at prayer ('pray'): they stand there till you come within reach, or burn one.
    The bell rope hangs in the tower at the nave's south end. Pull it (Action) and the bell tolls: every one of them still at prayer turns
    and wades to it ('toll'), down the wrecked nave, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
-const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:40,SPREAD:14,FAST:1.5,LONE:[['ab_dorm',1,2],['ab_kitchen',1,2],['ab_court',1,2],['ab_chapter',1,2]]/* [room, standing, risen out of the algae when you come near] */,LWAKE:4.2/* the lone ones see you further off */};
+const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:40,SPREAD:14,FAST:1.5,LONE:[['ab_dorm',1,2],['ab_kitchen',1,2],['ab_court',1,2],['ab_chapter',1,2]]/* [room, standing, risen out of the algae when you come near] */,LWAKE:4.2/* the lone ones see you further off */,FOL:5/* the nearest few follow you anywhere */,LEASH:3/* the rest come this many steps out of the church, then turn back */,BACK:1.8/* s they wade on into the church before standing again */};
 /* the dead in the choir, in rows between its stalls */
-function cryptHorde(){L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
+function cryptHorde(){L1.altF=null;L1.pF=null;L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
   /* crowded round the altar: thick at its steps, thinning out down the choir and round the stage's ends, loose, never in rows */const ax=L1.altar?L1.altar.x:x+w/2,ay=L1.altar?L1.altar.y+1.4:y+3;
   for(let tr=0;tr<6000&&out.length<BELL.N;tr++){const gx=x+1+Math.random()*(w-2),gy=y+.6+Math.random()*(h-1.6),dd=Math.hypot((gx-ax)/1.3,gy-ay);if(gy<ay-.6&&Math.abs(gx-ax)<4.2)continue/* not up on the stage */;if(gx>x+w-4.5)continue/* a lane kept clear down the east side, from the night passage south into the church */;
     if(Math.random()>Math.exp(-dd*dd/30)||!ghoulFree(gx,gy)||out.some(([a,b])=>Math.hypot(a-gx,b-gy)<.95))continue;out.push([gx,gy])}const all=out;
@@ -78,7 +78,27 @@ function cryptChurchTick(force){if(!CRM||state!=='play'||deathT>0||chCine||(L1.c
   chCine={t:0,x0:camX,y0:camY,cx:cx/c.length,cy:cy/c.length+.4,hs};P.vx=P.vy=0}
 /* the wave: the one nearest you that can see you first, the rest by how far they stand from it */
 function cryptChurchWake(hs){let f=null,bd=1e9;for(const g of hs){const d=Math.hypot(g.x-P.x,g.y-P.y)+(sightClr(g.x,g.y,P.x,P.y)?0:6);if(d<bd){bd=d;f=g}}if(!f)return;
-  for(const g of hs){const d=Math.hypot(g.x-f.x,g.y-f.y);g.st='stir';g.yell=g===f?1:0;g.yd=g.gd=0;g.k=g===f?0:-(CHC.FIRST+d*CHC.WAVE+rnd(0,.3));g.go=g===f?2.1:rnd(1,1.8)}cryptChurchWake.n=0}
+  for(const g of hs){const d=Math.hypot(g.x-f.x,g.y-f.y);g.st='stir';g.yell=g===f?1:0;g.yd=g.gd=0;g.k=g===f?0:-(CHC.FIRST+d*CHC.WAVE+rnd(0,.3));g.go=g===f?2.1:rnd(1,1.8)}cryptChurchWake.n=0;
+  /* only the nearest few will follow you out of the church; the rest come after you as far as a few steps into the passage, then turn back */
+  hs.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).forEach((g,i)=>{g.fol=i<BELL.FOL?1:0;g.leash=g.fol?0:1;g.out=0})}
+// the leash: a horde ghoul that isn't one of the few followers walks after you until it is BELL.LEASH tiles out of the church, stops, turns,
+// and wades back in toward the altar; a little way inside it stands again (st 'pray', the woken church's dead: it comes again if you come near)
+const cryptInChurch=(x,y)=>/^ab_(choir|nave|tower)$/.test((L1.abR&&L1.abR(x,y))||'');
+function cryptAltarField(){if(L1.altF)return L1.altF;const a=L1.altar;if(!a)return null;const f=L1.altF=new Int16Array(N);let tx=Math.floor(a.x),ty=Math.floor(a.y)+2;while(ty<H-1&&isSolid(tx,ty))ty++;buildFieldH(f,tx,ty);return f}
+function cryptWade(g,f,dt,sp){const s=cryptFieldStep(f,g.x,g.y);if(!s)return 0;g.fx=s[0];g.fy=s[1];const m=sp*dt,nx=g.x+s[0]*m,ny=g.y+s[1]*m;let mv=0;
+  if(ghoulFree(nx,g.y)&&!ghouls.some(o=>o!==g&&!o.gone&&o.st!=='die'&&Math.hypot(o.x-nx,o.y-g.y)<.7&&Math.hypot(o.x-g.x,o.y-g.y)>=.7&&((o.x-g.x)*s[0]+(o.y-g.y)*s[1])>0)){g.x=nx;mv=1}
+  if(ghoulFree(g.x,ny)&&!ghouls.some(o=>o!==g&&!o.gone&&o.st!=='die'&&Math.hypot(o.x-g.x,o.y-ny)<.7&&Math.hypot(o.x-g.x,o.y-g.y)>=.7&&((o.x-g.x)*s[0]+(o.y-g.y)*s[1])>0)){g.y=ny;mv=1}
+  if(mv){g.fr=(g.fr||0)+dt*2;g.mvT=t}return mv}
+function cryptLeash(g,dt){if(g.fol&&g.st==='walk'&&!sightClr(g.x,g.y,P.x,P.y)){/* a follower out of sight of you finds its way round (through the night passage, after you) */
+    const F=L1.pF||(L1.pF={f:new Int16Array(N),t:-9});if(t-F.t>.5){F.t=t;buildFieldH(F.f,Math.floor(P.x),Math.floor(P.y))}return cryptWade(g,F.f,dt,GH_SLOW*BELL.FAST)>0}
+  if(!g.leash)return false;
+  if(g.st==='walk'){const ox=g.lx==null?g.x:g.lx,oy=g.ly==null?g.y:g.ly;g.lx=g.x;g.ly=g.y;if(cryptInChurch(g.x,g.y))g.out=0;else g.out=(g.out||0)+Math.hypot(g.x-ox,g.y-oy);
+    /* still inside, jammed in the crush, with you gone out of the church: after a while it gives up too */const far=!cryptInChurch(P.x,P.y)&&Math.hypot(P.x-g.x,P.y-g.y)>8;g.lost=far?(g.lost||0)+dt:0;
+    if((g.out>=BELL.LEASH||g.lost>3+((g.gr*5)|0)%4)&&cryptAltarField()){g.st='back';g.k=-rnd(.5,.9)/* stops, as if listening */;g.bk=0;g.lost=0;g.lx=g.ly=null;if(ghoulHolds(g))ghoulLetGo(g)}return false}
+  if(g.st!=='back')return false;g.k+=dt;if(g.k<0)return true;
+  const f=cryptAltarField();if(!f||!cryptWade(g,f,dt,BELL.TOLL)){if(g.k>6){g.st='pray';g.out=0}}
+  if(cryptInChurch(g.x,g.y)&&(g.bk=(g.bk||0)+dt)>BELL.BACK+((g.gr*7)|0)%3*.4){g.st='pray';g.k=0;g.out=0;const a=rnd(0,6.283);g.fx=Math.cos(a);g.fy=Math.sin(a)}
+  return true}
 /* one of them turning: round through the side (not a snap from back to front), its jaw dropping; the first rears and screams */
 function cryptStir(g,dt){g.k+=dt;const k=g.k;if(k<0)return;const dx=P.x-g.x,dy=P.y-g.y;if(k<.16){g.fx=dx<0?-1:1;g.fy=0}else{g.fx=dx;g.fy=dy}
   if(!g.gd){g.gd=1;ghoulRing(g)}
