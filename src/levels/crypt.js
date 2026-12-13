@@ -79,8 +79,13 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   {const r=RR('ab_nightn');if(r){const d=wdPlace(r[0],r[1]+r[3]-1,r[2],{locked:1,sw:-1});d.burn=[r[0]+r[2]/2,r[1]+r[3]+2.2];L1.nightDoor=d}}
   // the choir: candle stands either side of the north door, the stalls down both walls
   {const r=RR('ab_choir');if(r){const[x,y,w,h]=r;cand(x+6,y);cand(x+w-7,y);for(let q=9;q<h-1;q+=2){run(x+2,y+q,7,FT.PEW,2,0);run(x+w-9,y+q,7,FT.PEW,2,0)}/* pews in its south half, facing north to the altar end; the dead stand in the north */}}
-  // the nave: the roof has come down across it in heaps, with pews thrown among them, so the way south to the bell winds side to side
-  {const r=RR('ab_nave');if(r){const[x,y,w,h]=r;[[6,1],[16,0],[26,1],[36,0]].forEach(([dy,gapE],q)=>{const yy=y+dy,g0=gapE?x+w-6:x+1;for(let b=0;b<2;b++)for(let a=1;a<w-1;a++){const xx=x+a;if(xx>=g0&&xx<g0+5)continue;const k=xx+(yy+b)*W;if(solid[k]===7)continue;(((a*7+b*3+q)%5)===0?put(xx,yy+b,FT.TIPPED,2,(a+q)&3):put(xx,yy+b,FT.RUBBLE,2))}});for(const dy of[10,12,20,22,30,32,40,42])if(dy<h-1){run(x+2,y+dy,7,FT.PEW,2,0);run(x+w-9,y+dy,7,FT.PEW,2,0)}/* the pews still standing between the heaps, facing north, an aisle down the middle */}}
+  // the nave: the pews shoved about when the dead got up, some still in rows, some slewed round end-on, so the way south to the bell winds through them
+  {const r=RR('ab_nave');if(r){const[x,y,w,h]=r,PW=(a,b,d)=>{const k=a+b*W;if(a<=x||a>=x+w-1||solid[k]===7)return;put(a,b,FT.PEW,2,d)};
+    [[5,1],[13,0],[21,1],[29,0],[37,1]].forEach(([dy,gapE],q)=>{if(dy>=h-3)return;const yy=y+dy,g0=gapE?x+w-6:x+2;
+      /* a line of pews across, broken where they were shoved apart: the gap you get through, on alternate sides */for(let a=1;a<w-1;a++){const xx=x+a;if(xx>=g0&&xx<g0+4)continue;PW(xx,yy+((a+q)%7<2?1:0),0)}
+      /* pews slewed round end-on off the line, up and down it, making pockets; never in front of the gap */for(let n=0;n<3;n++){const sx=x+3+Math.floor(Math.random()*(w-6));if(Math.abs(sx-(g0+1.5))<4)continue;const up=Math.random()<.5,len=2+Math.floor(Math.random()*2);
+        for(let b=1;b<=len;b++)PW(sx,up?yy-b:yy+1+b,1)}
+      /* one or two left square in a short row between the lines */if(dy+5<h-2){const sx=x+2+Math.floor(Math.random()*(w-8));for(let a=0;a<3;a++)PW(sx+a,yy+4,0)}})}}
   // the refectory: two long tables down its length in sections, laid for a meal, chairs along both sides facing in
   {const r=RR('swarm_ref');if(r){const[x,y,w,h]=r;for(const tx of[x+3,x+w-5])for(let ty=y+3;ty+6<=y+h-3;ty+=9){if(!block(tx,ty,2,6,FT.TABLE,2))continue;for(let b=0;b<6;b++){feast[tx+(ty+b)*W]=feast[tx+1+(ty+b)*W]=1;if(Math.random()<.8)put(tx-1,ty+b,FT.CHAIR,2,1);if(Math.random()<.8)put(tx+2,ty+b,FT.CHAIR,2,3)}}cand(x+1,y);cand(x+w-2,y)}}
   // the kitchen: a cauldron, barrels, sacks

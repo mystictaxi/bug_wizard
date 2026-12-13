@@ -2,11 +2,15 @@
    The dead stand packed in the choir, facing its north door, at prayer ('pray'): they stand there till you come within reach, or burn one.
    The bell rope hangs in the tower at the nave's south end. Pull it (Action) and the bell tolls: every one of them still at prayer turns
    and wades to it ('toll'), down the wrecked nave, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
-const BELL={REACH:1.3,TOLL:.95/* tiles/s, wading to the bell */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.3,N:30};
+const BELL={REACH:1.3,TOLL:.95/* tiles/s, wading to the bell */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:60,SPREAD:14};
 /* the dead in the choir, in rows between its stalls */
 function cryptHorde(){L1.bell=null;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
-  /* packed in the choir's north half, in front of the door north: no way past them but through them */for(let yy=y+1.4;yy<y+8;yy+=BELL.ROW)for(let xx=x+5;xx<x+w-5.5;xx+=1.2){const gx=xx+rnd(-.25,.25),gy=yy+rnd(-.2,.2);if(!ghoulFree(gx,gy))continue;out.push([gx,gy])}
-  shuffle(out);for(const[gx,gy]of out.slice(0,BELL.N))ghouls.push({x:gx,y:gy,st:'pray',horde:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:-1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}
+  /* packed in the choir's north half, in front of the false wall: no way past them but through them */for(let yy=y+1.3;yy<y+8.6;yy+=BELL.ROW)for(let xx=x+3;xx<x+w-3;xx+=1.05){const gx=xx+rnd(-.25,.25),gy=yy+rnd(-.2,.2);if(!ghoulFree(gx,gy))continue;out.push([gx,gy])}
+  shuffle(out);const all=out.slice(0,BELL.N);
+  /* and some spread through the rest of the church, alone or in twos, standing at prayer among the pews and the fallen roof */
+  {const nv=L1.regions.find(q=>q.id==='ab_nave');if(nv){const[nx,ny,nw,nh]=nv.rects[0];for(let tr=0,n=0;n<BELL.SPREAD&&tr<600;tr++){const gx=nx+1.5+Math.random()*(nw-3),gy=ny+2+Math.random()*(nh-4);
+      if(!ghoulFree(gx,gy)||all.some(([a,b])=>Math.hypot(a-gx,b-gy)<(n&1?1.2:3.5)))continue;all.push([gx,gy]);n++}}}
+  for(const[gx,gy]of all)ghouls.push({x:gx,y:gy,st:'pray',horde:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:-1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}
 /* the rope's place: the middle of the tower */
 function cryptBellAt(){if(L1.bell)return L1.bell;const r=L1.regions.find(q=>q.id==='ab_tower');if(!r)return null;const[x,y,w,h]=r.rects[0];L1.bell={x:x+w/2,y:y+h/2-.5,rung:0,sw:-9};L1.bells=[L1.bell];return L1.bell}
 function cryptBellNear(){if(!CRM)return null;const b=cryptBellAt();return b&&Math.hypot(P.x-b.x,(P.y-b.y)*1.3)<BELL.REACH?b:null}

@@ -1,0 +1,4 @@
+{"title":"The church: the dead in the choir, shoved pews in the nave","map":"crypt","look":"nes","view":[26,18],"zoom":1,
+"setup":"seenMap.fill(1);skulls.length=0;window.NOBAR=1;UNLIT=1","each":"skulls.length=0;ghouls=ghouls.filter(g=>g.horde)",
+"rows":[{"label":"Choir","js":"P.x=28;P.y=96;camX=19;camY=91"},{"label":"Nave, north","js":"P.x=28;P.y=100;camX=19;camY=107"},{"label":"Nave, south","js":"P.x=28;P.y=130;camX=19;camY=132"}],
+"cols":[{"label":"Unlit (full light)","js":"UNLIT=1"}],"settle":4}
