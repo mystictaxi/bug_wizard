@@ -4,7 +4,7 @@
 // palette (reused art): a sunk panel with a carved rosette on its front, wet and grimed up from the water. Stone, so it never burns
 // (guards in heatUp/startBurn, CACHE_NOBURN) and takes no cold cast. Walk into it and you shove the lid aside (cryptChestTick): the
 // chest stands open, black inside, the lid tipped off over its east end, and the upgrade orb it held rises. Drawn whole from its west tile.
-piece('chest',{kind:'furn',ft:'CHEST',ft2:'CHESTO',label:"Chest (stone; crypt)",studio:['chest'],
+piece('chest',{kind:'furn',ft:'CHEST',ft2:'CHESTO',label:"Chest (stone; monastery side rooms)",studio:['chest'],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if((f!==FT.CHEST&&f!==FT.CHESTO)||same(-1))return;
   const TP='#2c367a',TL='#3a4894',TD='#232c6c',FR='#1f2a72',FD='#151c58',SD='#0b0e30',HO='#05060f',WE='#18215e',AL='#1e3a22',/* bluer than the sarcophagi's front: right by the torch it must still read as stone, not warm wood */

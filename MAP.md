@@ -10,15 +10,19 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 |---|---|---|---|---|
 | `rubble` | furn RUBBLE | Rubble (choke) | `zones/nests.js` | `choke_gap`, `choke_duck` |
 | `supply_camp` | prop | Supply camp (crates, tanks, sacks) | `props/supply-camp.js` | — |
+| `fuel_can` | pickup | Fuel canister | `props/pickups.js` | `fuel_can` |
+| `boost_orb` | pickup | Boost orb | `props/pickups.js` | `boost_orb` |
+| `bomb_pickup` | pickup | Bombs | `props/pickups.js` | `bomb_pickup` |
+| `armour_pickup` | pickup | Armour | `props/pickups.js` | `armour_pickup` |
 | `small_table` | furn STABLE | Small table | `props/furniture/small_table.js` | `small_table` |
 | `table` | furn TABLE | Table | `props/furniture/table.js` | `table` |
 | `table_tipped` | furn TIPPED | Table (tipped over) | `props/furniture/table_tipped.js` | `table_tipped` |
 | `chair` | furn CHAIR | Chair | `props/furniture/chair.js` | `chair`, `chair_down` |
 | `barrel` | furn BARREL | Barrel | `props/furniture/barrel.js` | `barrel` |
 | `crate` | furn CRATE | Crate | `props/furniture/crate.js` | `crate` |
-| `chest` | furn CHEST | Chest (stone; crypt) | `props/furniture/chest.js` | `chest` |
+| `chest` | furn CHEST | Chest (stone; monastery side rooms) | `props/furniture/chest.js` | `chest` |
 | `bier` | furn BIER | Bier (chapel) | `props/furniture/bier.js` | `bier` |
-| `sarcophagus` | furn SARC | Sarcophagus (crypt) | `props/furniture/sarcophagus.js` | `sarcophagus` |
+| `sarcophagus` | furn SARC | Sarcophagus (no map places it now; the monk statues took its place) | `props/furniture/sarcophagus.js` | `sarcophagus` |
 | `monk_statue` | furn STATUE | Monk statue (monastery) | `props/furniture/monk_statue.js` | `monk_statue` |
 | `sheeted_heap` | furn HEAP | Dust-sheeted heap | `props/furniture/sheeted_heap.js` | `sheeted_heap` |
 | `bread_oven` | furn OVEN | Bread oven | `props/furniture/bread_oven.js` | `bread_oven` |
@@ -45,7 +49,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `tapestry` | wall tapestry | Tapestry | `props/wall/tapestry.js` | `tapestry` |
 | `painting` | wall painting | Painting | `props/wall/painting.js` | `painting` |
 | `shield` | wall shield | Shield (wall) | `props/wall/shield.js` | `shield` |
-| `crypt_wall` | terrain | Crypt wall (aged; algae up from the water) | `props/wall/crypt_wall.js` | `crypt_wall` |
+| `crypt_wall` | terrain | Monastery wall (aged; algae up from the water) | `props/wall/crypt_wall.js` | `crypt_wall` |
 | `door_arch` | door [arch] | Doorway (arch) | `props/doors/door_arch.js` | — |
 | `door_barricade` | door [barricade] | Door (barricaded) | `props/doors/door_barricade.js` | `door_barricade` |
 | `door_barred` | door [barred,front] | Door (barred / front door) | `props/doors/door_barred.js` | `door_barred`, `door_front` |
@@ -69,21 +73,24 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `weeds` | prop | Wild plants (weeds, foxgloves, thistles) | `outdoors/garden-draw.js` | `weeds` |
 | `skeleton` | prop | Skeleton (forest) | `outdoors/garden-draw.js` | `skeleton` |
 | `pool` | terrain | Pool (water and algae) | `outdoors/pools.js` | `pool` |
-| `crypt_water` | terrain | Crypt water (ankle deep; algae scum or fringe) | `render/crypt-water.js` | `crypt_water` |
+| `crypt_water` | terrain | Monastery water (ankle deep; algae scum or fringe) | `render/crypt-water.js` | `crypt_water` |
 | `water_strider` | bug strider | Water strider | `creatures/bugs/water_strider.js` | `strider` |
 | `ledge` | terrain | Ledge | `world/ledges.js` | `ledge` |
 | `fallen_log` | prop | Fallen log | `outdoors/props/fallen_log.js` | — |
 | `forest_tree` | prop | Forest tree | `outdoors/props/forest_tree.js` | `forest_tree` |
 | `treeline` | edge treeline | Treeline (forest edge) | `outdoors/props/forest_tree.js` | `treeline` |
-| `waterfall` | terrain | Waterfall (toxic, crags) | `outdoors/crags.js` | `crag_ledge` |
-| `crag` | prop | Crag | `outdoors/crags.js` | `crag` |
-| `gnarled_tree` | prop | Gnarled dead tree (bleached, huge roots) | `outdoors/crags.js` | `gnarled_tree` |
-| `worb_hut` | prop | Worb's hut | `outdoors/crags.js` | `worb_hut` |
-| `toxic_water` | terrain | Toxic water (hurts) | `outdoors/crags.js` | `toxic_water` |
-| `thrift` | plant | Thrift (toxic pink flowers) | `outdoors/crags.js` | `thrift` |
-| `bane` | plant | Bane (toxic yellow-green bells) | `outdoors/crags.js` | `bane` |
+| `waterfall` | terrain | Waterfall (toxic; old crags, no map places it now) | `outdoors/crags.js` | `crag_ledge` |
+| `crag` | prop | Crag (old crags, no map places it now) | `outdoors/crags.js` | `crag` |
+| `gnarled_tree` | prop | Gnarled dead tree (old crags, no map places it now) | `outdoors/crags.js` | `gnarled_tree` |
+| `worb_hut` | prop | Worb's hut (bog: walk up to it for the wading boots) | `outdoors/crags.js` | `worb_hut` |
+| `toxic_water` | terrain | Toxic water (old crags, no map places it now; bog pools are "pool") | `outdoors/crags.js` | `toxic_water` |
+| `thrift` | plant | Thrift (old crags, no map places it now) | `outdoors/crags.js` | `thrift` |
+| `bane` | plant | Bane (old crags, no map places it now) | `outdoors/crags.js` | `bane` |
 | `thorn_bush` | prop | Thorn bush (bog: blocks the way, burns) | `outdoors/bog.js` | `thorn_bush` |
 | `ruined_hut` | prop | Abandoned hut (bog: half fallen in, fuel and a boost inside) | `outdoors/bog.js` | `ruined_hut` |
+| `boardwalk` | terrain | Boardwalk (bog: planks on cross-boards; raised over pools; the turtle\ | `outdoors/bog.js` | `boardwalk` |
+| `ring_stone` | terrain | Ring stone (bog: a flat stone in the turtle\ | `outdoors/bog.js` | `ring_stone` |
+| `bog_mud` | terrain | Soft mud (bog: sinks you without the wading boots; keeps your tracks) | `outdoors/bog.js` | `bog_mud` |
 | `helm_bug` | bug helm | Helm bug | `creatures/bugs/helm_bug.js` | `helm` |
 | `ram_bug` | bug ram | Ram bug | `creatures/bugs/ram_bug.js` | `ram` |
 | `hopper` | bug flea | Hopper | `creatures/bugs/hopper.js` | `flea` |
@@ -106,13 +113,13 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player` | char | Player (the exterminator) | `creatures/shared.js` | `player`, `pigplayer` |
 | `survivor` | char | Survivor | `creatures/shared.js` | `survivor` |
 | `worb` | char | Worb the wizard | `creatures/npcs/worb.js` | `worb` |
-| `ghoul` | creature ghoul | Ghoul (crypt undead) | `creatures/undead/ghoul.js` | `ghoul` |
+| `ghoul` | creature ghoul | Ghoul (monastery undead) | `creatures/undead/ghoul.js` | `ghoul` |
 | `dragonfly` | bug dfly | Dragonfly | `creatures/bugs/dragonfly.js` | `dfly` |
 | `salamander` | creature sala | Giant salamander | `creatures/salamander.js` | `sala` |
 | `snapping_turtle` | creature turt | Snapping turtle | `creatures/turtle.js` | `turt` |
 | `turtle_hatchling` | creature hatch | Snapping turtle hatchling | `creatures/turtle.js` | `hatch` |
-| `skull_chain` | creature skull_chain | Skull chain (crypt boss), one head | `creatures/undead/skull-chain.js` | `skull_chain` |
-| `larva` | bug milli | Larva | `creatures/undead/skull-chain.js` | — |
+| `skull_chain` | creature skull_chain | Skull chain (monastery boss), one head | `creatures/undead/skull-chain.js` | `skull_chain` |
+| `larva` | bug milli | Larva (the monastery head\ | `creatures/undead/skull-chain.js` | — |
 | `snail_cart` | prop | Snail cart (the ride in) | `pub/cart-ride.js` | — |
 
 ## Files
@@ -149,7 +156,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
 | `debug/bot-hook.js` | 729 | st, log, D, field, bfs, BFS_TOX, bogW, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, sporeAt, flameClear, walkable, wallGap, steer, fight, nestBox, isNest, nestApproach, dodge, aimAt, burnNear, bombRule, pickWeapon, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, bogStep, lookSpot, cyTour, forestWander, bossReady, ears, cueStep, kmap, look, turtStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
-| `debug/inspect.js` | 116 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
+| `debug/inspect.js` | 123 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `combat/streak-mods-pickups.js` | 111 | smash, KS, MODS, stkAt, MOD, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
 | `combat/fuel.js` | 19 | FUEL, fuelOn, fuelBurn, fuelKillDrop, fuelFloor, fuelCans |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
@@ -192,6 +199,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/draw.js` | 728 | drawPickOrb, draw, crack, wd |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
+| `props/pickups.js` | 6 | — |
 | `props/tables.js` | 47 | WD, tblTheme, tblFlies, TI, TBLIT, TBLCP |
 | `render/tint-cache.js` | 6 | HURT_RED, MUC |
 | `props/furniture-draw.js` | 35 | FRIM, furnG, furnRec, drawFurnBase, drawFurn, drawFurnBase0, drawBurn |
@@ -263,7 +271,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
 | `outdoors/crags.js` | 265 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, CRG_MSF, crgFlat, CRG_HS, crgIsles, CRG_FALL, crgFallDraw, crgShoreStones, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |
-| `outdoors/bog.js` | 296 | BOOTS, BOG_ARENA, bogLayout, bogBoardPools, bogMudLay, bogOnBoard, bogDeepQ, BOG_HOP, bogOverW, bogDeep, bogBreakBoards, bogSoft, bogMud, bogGround, BOG_FP, bogStep, bogPrints, bogPrint, bogMudArt, bogPlants, bogHut, bogBoardArt, gDrawBoard, bogPeatTex, bogGroundMask, bogRain, bogRainDraw, bogRainSnd, BOG_NDL, bogPine, BOG_BRUSH_S, bogBrushLay, bogBrushHit, bogBrushLight, bogBrushStep, bogBushArt, bogBrushDraw, bogRuinWalls, gRuinArt, bogRuinFloor, bogRuinLoot |
+| `outdoors/bog.js` | 299 | BOOTS, BOG_ARENA, bogLayout, bogBoardPools, bogMudLay, bogOnBoard, bogDeepQ, BOG_HOP, bogOverW, bogDeep, bogBreakBoards, bogSoft, bogMud, bogGround, BOG_FP, bogStep, bogPrints, bogPrint, bogMudArt, bogPlants, bogHut, bogBoardArt, gDrawBoard, bogPeatTex, bogGroundMask, bogRain, bogRainDraw, bogRainSnd, BOG_NDL, bogPine, BOG_BRUSH_S, bogBrushLay, bogBrushHit, bogBrushLight, bogBrushStep, bogBushArt, bogBrushDraw, bogRuinWalls, gRuinArt, bogRuinFloor, bogRuinLoot |
 | `outdoors/deer.js` | 62 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gSporeHold, gardenTick |
 | `render/walls.js` | 53 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
 | `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |
@@ -292,7 +300,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/main-loop.js` | 8 | frame, start, invoice |
 | `modes/swarm-test.js` | 17 | SWARMM, swarmDrop, gameOver, cryptWon, win, clock |
 | `modes/upgrade-room.js` | 15 | UPG_BUGS, upgRect, upgSpots, upgOrb, upgStart, upgTick, upgLights |
-| `ui/bestiary.js` | 23 | BEST |
+| `ui/bestiary.js` | 26 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
 | `ui/bestiary-ui.js` | 59 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, ovAct, ovMenu, endJoy, SPD, setSchem |
 | `modes/bench.js` | 15 | — |
@@ -306,5 +314,5 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
 | `pub/cart-ride.js` | 151 | RIDE_TALK, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideSkip, rideEnd, rideClop, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw |
-| `studio/studio.js` | 103 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
+| `studio/studio.js` | 107 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `core/boot.js` | 5 | — |
