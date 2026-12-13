@@ -11,6 +11,7 @@ const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture'
   castle:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c'},/* dark walnut, like the castle's tables and pews */
   monastery:{sty:'monk',b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
   iron:{b:'#262a30',l:'#343a44',d:'#14161a',i:'#0e1014',il:'#4a5260',rv:'#5c6470',iron:1,alg:'#1a3020',alg2:'#203a26'},/* the abbey church's door: black oak under iron bands, it won't burn */
+  church:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1,moss:1,alg:'#1a3020',alg2:'#203a26',algL:'#2e4a30'},/* the abbey church's great doors: the castle's walnut and straps, framed in iron, furred with algae from the flood up */
   bog:{sty:'bog',b:'#5a4c3e',l:'#6e5e4c',d:'#342a22',i:'#3a2a24',il:'#523a30',rv:'#5e463a',rp:'#7a6a4a',rpd:'#4a3e2a'}};/* weathered pale, like the boardwalk's planks; rusted iron */
 let WDOORS=[],WD_AT=null;
 function wdPal(){return CRM?'monastery':CGM?'bog':'castle'}
@@ -82,6 +83,9 @@ function wdLeaf(d,Lw,q){const c=d.lc||(d.lc={}),key=Lw+'|'+q;if(c[key])return c[
       else{/* iron: black oak boards under bands, studs between, a boss in the middle */const pu=(u-1)%4;s=pu===3?P0.d:pu===0?P0.l:P0.b;if(v===vt+1)s=P0.l;
         for(const by of[o+4,o+12,o+20,H-12])if(v===by)s=P0.il;else if(v===by+1)s=u%4===2?P0.rv:P0.i;/* studs along each band */
         const bx=Math.floor(Lw/2),bv=H-7;if(Math.abs(u-bx)<=2&&Math.abs(v-bv)<=2)s=Math.abs(u-bx)===2||Math.abs(v-bv)===2?K:(u<bx||v<bv)?P0.rv:P0.il}
+      if(P0.frame&&s!==K){/* framed in iron: a band 3 px round the leaf, a highlight on its inner lip, rivets every 6 px */const ed=Math.min(u,Lw-1-u,v-vt,H-v);if(ed<=3)s=ed===3?P0.d:((u===1||u===Lw-2)&&(v-vt)%6===3||(v===vt+1||v===H-1)&&u%6===3)?P0.rv:ed===1?P0.il:P0.i}
+      if(P0.moss&&s!==K){/* algae: thick at the foot where the flood stood, thinning in ragged clumps up the boards */const f=Math.max(0,(v-vt)/Math.max(1,H-vt)),cx=u>>1,cy=v>>1;let n=((d.hs^Math.imul(cx+q*31,73856093)^Math.imul(cy,19349663))>>>0)%1000/1000;
+        if(n<.06+.8*f*f*f)s=n<.04+.3*f*f*f?P0.alg:((u+v)&1)?P0.alg2:P0.algL}
       if(P0.alg&&v>=H-2-((d.hs>>>(u%13))&1))s=v===H-1?P0.alg:P0.alg2/* algae where the water laps it */
       col.push(s)}cols.push(col)}
   return c[key]=cols}
@@ -125,7 +129,7 @@ function wdDraw(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y
       while(v0<=H){let v1=v0;while(v1+1<=H&&col[v1+1]===col[v0])v1++;R(px,-H-1+v0+dy,1,v1-v0+1,col[v0]);v0=v1+1}
       if(ti>=0){const kk=d.ks[ti],ch=fburn[kk]>0?1-fburn[kk]/3.2:0;if(ch>0)R(px,-H-1,1,H+1,`rgba(0,0,0,${(ch*.8).toFixed(2)})`)}}};
   if(d.leaves===2){leaf(0,0,1);leaf(1,Wpx,-1)}else if(d.hinge==='w')leaf(0,0,1);else leaf(0,Wpx,-1);
-  if(d.arch)wdArchDraw(d,R);if(d.fill)wdFillDraw(d,R);
+  if(d.arch)wdArchDraw(d,R);if(d.fill)wdFillDraw(d,(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=MU(c);ctx.fillRect(Math.round(fx+px*u),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))})/* the wall over the arch stands still while the door rattles */;
   if(a===0){const P0=WD_PAL[d.pal]||WD_PAL.castle,K='#08070a',hy=-10/* waist height: 9 px up */,mx=d.leaves===2?Wpx/2:d.hinge==='w'?Wpx-6:6;
     if(d.locked){/* a hasp across the meeting edge (or by the free edge) and a padlock hung from it */R(mx-4,hy-3,8,3,K);R(mx-3,hy-2,6,1,P0.il);R(mx-2,hy-1,4,1,K);R(mx-2,hy-3,1,3,K);R(mx+1,hy-3,1,3,K);
       R(mx-3,hy,7,6,K);R(mx-2,hy+1,5,4,P0.il);R(mx-2,hy+1,5,1,P0.rv);R(mx,hy+2,1,2,K)}

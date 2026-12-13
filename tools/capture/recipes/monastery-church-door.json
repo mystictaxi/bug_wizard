@@ -2,10 +2,10 @@
  "map": "crypt",
  "look": "nes",
  "view": [
-  16,
-  12
+  7,
+  9
  ],
- "zoom": 1,
+ "zoom": 2,
  "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1",
  "each": "skulls.length=0;ghouls=ghouls.filter(g=>0);cryptFlotTick(1/30)",
  "settle": 4,
@@ -19,19 +19,15 @@
    "js": "UNLIT=1"
   }
  ],
- "title": "Church door from the cloister; scriptorium desks",
+ "title": "Church doors: walnut, framed in iron, furred with algae; the wall over the arch holds still when they rattle",
  "rows": [
   {
-   "label": "Cloister north walk, church door",
-   "js": "P.x=53;P.y=133;P.face=1;camX=53;camY=127.5"
+   "label": "Shut, from the cloister",
+   "js": "P.x=54.6;P.y=130.7;P.face=0"
   },
   {
-   "label": "Nave side of the door",
-   "js": "P.x=53;P.y=121;P.face=3;camX=53;camY=120"
-  },
-  {
-   "label": "Scriptorium",
-   "js": "P.x=53;P.y=203;P.face=1;camX=53;camY=200"
+   "label": "Rattled (tried while barred)",
+   "js": "P.x=54.6;P.y=130.7;P.face=0;L1.ironDoor.rt=t-.05"
   }
  ]
 }
