@@ -2,7 +2,7 @@
    ZOOM.f runs 0..1 (how far in), ZOOM.k is how many whole steps in. The game is only ever drawn at whole steps: the glide itself is the finished
    frame scaled about the screen's middle in the CRT pass (ZOOM.s), so it moves smoothly and costs nothing; the moment it lands the game switches
    to drawing at the new step, which shows the same picture. */
-const ZOOM={f:0,k:1,glide:.6,on:0,s:1,ox:0,oy:0,desk:0,fix:1,scenes:0}/* desk: steps closer the game plays at on a desktop (a half step is drawn at the whole step below and scaled up by fix); scenes: whether scripted scenes zoom (off while desktop plays close) *//* on: drawn at the zoomed step; s: the extra scale the CRT pass adds; ox, oy: where the following camera leans (tiles from the player) */;
+const ZOOM={f:0,k:1,glide:.6,on:0,out:0,ko:1,s:1,ox:0,oy:0,desk:0,fix:1,scenes:0}/* desk: steps closer the game plays at on a desktop (a half step is drawn at the whole step below and scaled up by fix); scenes: whether scripted scenes zoom (off while desktop plays close) *//* on: drawn at the zoomed step; s: the extra scale the CRT pass adds; ox, oy: where the following camera leans (tiles from the player) */;
 function zoomSet(f){f=f<0?0:f>1?1:f;ZOOM.f=f;const on=f>=1?1:0;if(on!==ZOOM.on){ZOOM.on=on;resize()}
   const b=ZOOM.base||pixS;ZOOM.s=ZOOM.fix*(b+ZOOM.k*f)/(b+ZOOM.k*on);}
 /* with the CRT and NES passes both off, the finished frame is scaled up on the canvas itself (a CSS scale would move every click) */
@@ -10,7 +10,14 @@ function zoomBlit(){const z=ZOOM.s;if(!(z>1.0001)||STUDIO)return;const w=cv.widt
 /* the eased amount in for a scene: in over [a, a+glide], out over [b, b+glide] */
 function zoomCurve(q,a,b){const g=ZOOM.glide,es=x=>x<0?0:x>1?1:x*x*x*(x*(x*6-15)+10);return q<a?0:q<a+g?es((q-a)/g):q<b?1:1-es((q-b)/g)}
 /* each scene that zooms says when, here, so its own code stays a camera pan */
-function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;if(!ZOOM.scenes){zoomSet(0);return}
+/* the other way: a scene that opens wide and glides in to the normal view (the cart ride). Drawn one whole step further out (ZOOM.out),
+   the glide is that frame scaled up about the middle; the moment it lands the game draws at its normal step again, the same picture.
+   f runs 0 (wide) .. 1 (normal). Only where the normal step is 3 or more (desktop), so the wide step is never under 2. */
+function zoomOutSet(f){f=f<0?0:f>1?1:f;const b=ZOOM.base||pixS,k=ZOOM.ko,out=f<1&&b-k>=2?1:0;if(out!==ZOOM.out){ZOOM.out=out;resize()}
+  ZOOM.s=out?ZOOM.fix*(b-k+k*f)/(b-k):ZOOM.fix}
+function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;
+  if(typeof RIDE!=='undefined'&&RIDE&&!STUDIO){zoomSet(0);zoomOutSet(rideZoom());return}if(ZOOM.out){ZOOM.out=0;resize()}
+  if(!ZOOM.scenes){zoomSet(0);return}
   if(typeof skCine!=='undefined'&&skCine)f=zoomCurve(skCine.t,SKC.pan-.55,SKC.pan+SKC.hold);else if(typeof ttCine!=='undefined'&&ttCine)f=zoomCurve(ttCine.t,TTC.pan-.55,TTC.pan+TTC.hold);/* the snapping turtle's intro, the same way *//* the crypt head: in as the camera arrives, landing on the roar; out as it pans back */
   else if(typeof skulls!=='undefined')for(const e of skulls)if(e.st==='stun'&&!e.studio){const g=zoomCurve(e.k,0,SK_STUNT-ZOOM.glide);if(g>f){f=g;/* the camera leans a little toward its face, so the face and you both stay in frame */ZOOM.ox=Math.max(-3,Math.min(3,(e.x-P.x)*.3))*g;ZOOM.oy=Math.max(-1.8,Math.min(1.8,(e.y-2.2-P.y)*.3))*g}}/* the head stunned: in while it hangs there, out as it comes round; you keep playing throughout */
   zoomSet(f)}

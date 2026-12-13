@@ -190,7 +190,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player/death.js` | 46 | deathT, DIE_T, swarmAt, cartDeath, deathTick, swarmLoss, restNest, cocoonSpot, cocoonTick, BSNAP, bossSnap, bossReset |
 | `core/update.js` | 265 | update |
 | `render/draw-helpers.js` | 14 | X, legs, drawFireOverWalls, pWaterY |
-| `render/cam-zoom.js` | 28 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomTick, zoomPt, VIEW, viewRect, viewPanels, zoomOut |
+| `render/cam-zoom.js` | 35 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, zoomPt, VIEW, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
 | `render/floor-texture.js` | 26 | drawChancel, drawFloorTex |
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
@@ -315,6 +315,6 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/room-scene.js` | 29 | L1PUB, PUBSPOT, pubKit, PUBM, PUBDBG, pubStart, pubInit, pubLeave, pubSay, pubLine, pubAdvance, pubSfx, pubBlip, pubTemper |
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
-| `pub/cart-ride.js` | 151 | RIDE_TALK, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideSkip, rideEnd, rideClop, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw |
+| `pub/cart-ride.js` | 153 | RIDE_TALK, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideSkip, rideEnd, rideClop, rideZoom, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw |
 | `studio/studio.js` | 107 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `core/boot.js` | 5 | — |
