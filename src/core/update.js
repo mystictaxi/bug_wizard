@@ -252,7 +252,7 @@ function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCi
         for(const sg of c.segs)burst(sg.x,sg.y,5,'#ffb070',4);burst(h.x,h.y,30,'#ffcf5a',8);txt(h.x,h.y-1.6,'+1 SECTION','#ffcf5a',28);txt(h.x,h.y-.9,c.segs.length+' long','#ffb070',15);shake=.22;hitstop=.14}
       if(g.t>=GULP_DUR)c.gulp=null}}
   for(const w of rings){w.r+=(w.slow?6:11)*dt;w.life-=dt}rings=rings.filter(w=>w.life>0);
-  tblFallTick(dt);for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.8);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;d.spin+=dt*12;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
+  bodyTick(dt);tblFallTick(dt);for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.8);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;d.spin+=dt*12;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
   runnerFire(dt);for(const c of scorch)c.life-=dt;scorch=scorch.filter(c=>c.life>0);for(const c of cracks)c.life-=dt;cracks=cracks.filter(c=>c.life>0);burrows=burrows.filter(h=>t<h.t1+HOLE_SHUT);flashA=Math.max(0,flashA-dt*2.5);redA=Math.max(0,redA-dt*1.2);
   for(const hh of hearths)if(hh.lit&&Math.random()<.5)parts.push({x:hh.x+rnd(-.5,.5),y:hh.y+rnd(-.2,.2),vx:rnd(-.3,.3),vy:-rnd(.4,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.09});
   ghoulUpdate(dt);bogFoeUpdate(dt);skullUpdate(dt);skullLarvaTick(dt);skBugUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt);cryptSecretTick(dt);cryptFlotTick(dt);cryptChurchTick();cryptTollTick(dt)}upgTick(dt);ladTick(dt);mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);

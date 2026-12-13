@@ -77,6 +77,7 @@ props/supply-camp.js
 props/pickups.js
 props/tables.js
 props/furniture-shove.js
+props/furniture-bodies.js
 render/tint-cache.js
 props/furniture-draw.js
 props/furniture/small_table.js

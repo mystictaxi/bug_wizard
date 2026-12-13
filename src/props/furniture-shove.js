@@ -44,7 +44,7 @@ function furnPush(k,dx,dy,o,pow,dt){if(!shovable(k)||(!dx&&!dy))return false;fsh
   S.snd=(S.snd||0)-dt;if(S.snd<=0){S.snd=big?.3:.4;sfx(big?'scrape':'scrapelt');if(big){const cx=cur.reduce((a,q)=>a+q%W,0)/n+.5,cy=cur.reduce((a,q)=>a+((q/W)|0),0)/n+.9;burst(cx,cy,2+Math.min(4,n>>1),'#4a4040',2)}}return true}
 /* a body walking into furniture leans on it: the tile just ahead along its main direction */
 function shoveProbe(o,r,mx,my,pow,dt){if(!furn||Math.hypot(mx,my)<.05)return;const ax=Math.abs(mx)>=Math.abs(my),dx=ax?Math.sign(mx):0,dy=ax?0:Math.sign(my);
-  for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.08):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.08),k=furnAt(px,py,o.x,o.y);if(k>=0&&shovable(k)){furnPush(k,dx,dy,o,pow,dt);return}}}
+  for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.08):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.08),l=Math.hypot(mx,my)||1;if(leanOn(px,py,mx/l,my/l,o,pow,dt,o.x,o.y))return}}
 /* the furniture tile drawn (nudged or not) at a point, not counting one the body at (bx,by) stands in; -1 if none */
 function furnAt(x,y,bx,by){const tx=Math.floor(x),ty=Math.floor(y),F=FSH.f===furn&&FSH.px;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=tx+a,j=ty+b;if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(!furn[k]||!solid[k])continue;
     const ox=F?FSH.px[k]/16:0,oy=F?FSH.py[k]/16:0;if(x<i+ox||x>=i+1+ox||y<j+oy||y>=j+1+oy)continue;if(bx>=i+ox&&bx<i+1+ox&&by>=j+oy&&by<j+1+oy)continue;return k}return -1}
@@ -52,9 +52,9 @@ function furnAt(x,y,bx,by){const tx=Math.floor(x),ty=Math.floor(y),F=FSH.f===fur
 let fieldPS=null;
 function buildFieldS(tx,ty){if(!fieldPS||fieldPS.length!==N)fieldPS=new Int16Array(N);const f=fieldPS;f.fill(9999);if(tx<0||ty<0||tx>=W||ty>=H)return;const B=[[tx+ty*W]];f[tx+ty*W]=0;
   for(let c=0;c<B.length;c++){const L=B[c];if(!L)continue;for(let q=0;q<L.length;q++){const k=L[q];if(f[k]<c)continue;const x=k%W,y=(k/W)|0;for(const[a,b]of DIRS){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;
-      const s=solid[j],sh=s&&shovable(j),cost=!s?1:sh?(furn[j]===FT.CHAIR?SHOVE.cost.chair:SHOVE.cost.big):0;if(!cost||!canStep(j,k))continue;const d=c+cost;if(d>=9999||f[j]<=d)continue;f[j]=d;(B[d]||(B[d]=[])).push(j)}}B[c]=null}}
+      const s=solid[j],sh=s&&(shovable(j)||bodyAt&&bodyAt[j]>=0),cost=!s?1:sh?(furn[j]===FT.CHAIR?SHOVE.cost.chair:SHOVE.cost.big):0;if(!cost||!canStep(j,k))continue;const d=c+cost;if(d>=9999||f[j]<=d)continue;f[j]=d;(B[d]||(B[d]=[])).push(j)}}B[c]=null}}
 function steerS(x,y,gx,gy){const f=fieldPS;if(!f)return steerH(x,y,gx,gy);const tx=Math.floor(x),ty=Math.floor(y),k0=tx+ty*W,d0=f[k0];if(d0>=9999)return steerH(x,y,gx,gy);if(d0<=1)return dirTo(x,y,gx,gy);
-  const bl=(i,j)=>{if(i<0||j<0||i>=W||j>=H)return true;const k=i+j*W;return solid[k]&&!shovable(k)};let best=d0,bx=-1,by=-1;
+  const bl=(i,j)=>{if(i<0||j<0||i>=W||j>=H)return true;const k=i+j*W;return solid[k]&&!shovable(k)&&!(bodyAt&&bodyAt[k]>=0)};let best=d0,bx=-1,by=-1;
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const nx=tx+a,ny=ty+b;if(bl(nx,ny))continue;if(a&&b&&(solid[tx+a+ty*W]||solid[tx+(ty+b)*W]))continue;const j=nx+ny*W;if(!canStep(k0,j))continue;const v=f[j]+(a&&b?.4:0);if(v<best){best=v;bx=nx;by=ny}}
   return bx<0?steerH(x,y,gx,gy):dirTo(x,y,bx+.5,by+.5)}
 /* things knocked off a table: a short arc to the floor, then broken bits that stay */

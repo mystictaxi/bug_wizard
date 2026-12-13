@@ -1014,7 +1014,7 @@ function withFrontFurn(fn){const pj=Math.floor(P.y),pi=Math.floor(P.x),ks=[];if(
   a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='destination-out';a.drawImage(B,0,0);a.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(A,0,0);ctx.restore()}
 function chairTick(dt){for(const[k,m]of chairMv){m.t-=dt;if(m.t<=0)chairMv.delete(k)}
   const ix=P.inx||0,iy=P.iny||0;if(Math.hypot(ix,iy)<.3||P.webbed>0||P.snare||P.glue||P.grabbed||P.fly){P.chairT=0;return}const ax=Math.abs(ix)>=Math.abs(iy),dx=ax?Math.sign(ix):0,dy=ax?0:Math.sign(iy);
-  {const fk=furnAt(P.x+dx*.42,P.y+dy*.42,P.x,P.y);if(fk>=0){P.chairT=0;furnPush(fk,dx,dy,P,2,dt);return}}const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;
+  {const l=Math.hypot(ix,iy),nx=ix/l,ny=iy/l;if(leanOn(P.x+nx*.4,P.y+ny*.4,nx,ny,P,2,dt,P.x,P.y)){P.chairT=0;return}}const tx=Math.floor(P.x+dx*.45),ty=Math.floor(P.y+dy*.45),k=tx+ty*W;
   if(tx===Math.floor(P.x)&&ty===Math.floor(P.y)||furn[k]!==FT.CHAIR||solid[k]!==2||fburn[k]>0||chairMv.has(k)){P.chairT=0;return}
   if(P.chairK!==k){P.chairK=k;P.chairT=0}P.chairT+=dt;if(P.chairT>.1){P.chairT=-.15;bumpChair(k,dx,dy,Math.hypot(P.vx,P.vy)>3.5)}}
 // A level file (levels/*.json, format in levels/README.md) as the builder reads it.
@@ -2218,7 +2218,7 @@ function pushHalf(o,r,x,y){const S=x>=0&&y>=0&&x<W&&y<H?halfAt(x+y*W):null;if(!S
   const b=halfBox(S);pushRect(o,r,b[0],b[1],b[2],b[3])}
 function pushSolidM(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x<0||y<0||x>=W||y>=H){pushRect(o,r,x,y);continue}const k=x+y*W,v=solid[k];if((v&&v!==2&&v!==3)||(water&&water[k]))pushRect(o,r,x,y);else pushHalf(o,r,x,y)}}
 function pushWater(o,r){const wt=gard&&gard.wet;if(!water&&!wt)return;const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x>=0&&y>=0&&x<W&&y<H&&(water&&water[x+y*W]||wt&&wt[x+y*W]))pushRect(o,r,x,y)}}/* gard.wet: the forest's ponds, which bugs keep out of (you can wade in) */
-function pushSolid(o,r){for(const n of npcs){const dx=o.x-n.x,dy=(o.y-n.y)*1.6,d=Math.hypot(dx,dy),m=.5+r;if(d<m){const e=d>1e-4?d:1,ux=d>1e-4?dx/e:0,uy=d>1e-4?dy/e:1;o.x=n.x+ux*m;o.y=n.y+uy*m/1.6}}/* a standing character (Worb) is solid: his robe's foot, a squat oval */const tx=Math.floor(o.x),ty=Math.floor(o.y),cr=gard&&gard.creep;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(cr&&x>=0&&y>=0&&x<W&&y<H&&cr[x+y*W])continue;if(isSolid(x,y)){const k=x+y*W,F=x>=0&&y>=0&&x<W&&y<H&&FSH.f===furn&&FSH.px,ox=F?FSH.px[k]/16:0,oy=F?FSH.py[k]/16:0;/* a nudged piece blocks where it's drawn */pushRect(o,r,x+ox,y+oy,x+1+ox,y+1+oy)}else pushHalf(o,r,x,y)}if(cr)pushForestEdge(o,r);if(o===P&&gard&&gard.lake)crgDeep(o)/* the bog lake: too deep past a few tiles */}
+function pushSolid(o,r){pushSolid.n=(pushSolid.n||0)+1;for(const n of npcs){const dx=o.x-n.x,dy=(o.y-n.y)*1.6,d=Math.hypot(dx,dy),m=.5+r;if(d<m){const e=d>1e-4?d:1,ux=d>1e-4?dx/e:0,uy=d>1e-4?dy/e:1;o.x=n.x+ux*m;o.y=n.y+uy*m/1.6}}/* a standing character (Worb) is solid: his robe's foot, a squat oval */const tx=Math.floor(o.x),ty=Math.floor(o.y),cr=gard&&gard.creep;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(cr&&x>=0&&y>=0&&x<W&&y<H&&cr[x+y*W])continue;if(isSolid(x,y)){const kb=x>=0&&y>=0&&x<W&&y<H?bodyOf(x+y*W):null;if(kb){if(kb.pf!==o||kb.pt!==pushSolid.n){kb.pf=o;kb.pt=pushSolid.n;pushBody(o,r,kb)}continue}const k=x+y*W,F=x>=0&&y>=0&&x<W&&y<H&&FSH.f===furn&&FSH.px,ox=F?FSH.px[k]/16:0,oy=F?FSH.py[k]/16:0;/* a nudged piece blocks where it's drawn */pushRect(o,r,x+ox,y+oy,x+1+ox,y+1+oy)}else pushHalf(o,r,x,y)}if(cr)pushForestEdge(o,r);if(o===P&&gard&&gard.lake)crgDeep(o)/* the bog lake: too deep past a few tiles */}
 // the forest's creeping edge (owner, Dec 9: "smoother... you get stuck where the tile collision changes"): you slide along the smooth line the creep
 // was cut from (G.edgeD, interpolated), pushed out along its normal, never caught on the tiles' steps
 function pushForestEdge(o,r){const G=gard,ED=G.edgeD;if(!ED)return;const[rx,ry,rw,rh]=G.rect,li=(A,t)=>{const i=Math.max(0,Math.min(A.length-1,Math.floor(t))),j=Math.min(A.length-1,i+1),f=Math.max(0,Math.min(1,t-i));return A[i]*(1-f)+A[j]*f},
@@ -3133,7 +3133,7 @@ let INSPECT=0,LABELS=/(^|[#&])labels\b/.test(location.hash),INSPM=null,INSPIN=nu
 //   (no box: named by inspItems' own code above, as the castle's lists are)
 const inspArtBox=(A,wx,wy,ax,ay,u)=>[X(wx)-ax*u,Y(wy)-ay*u,X(wx)-ax*u+A.W0*u,Y(wy)-ay*u+A.H0*u];
 const inspTree=(T,u)=>{if(T._vb){const b=T._vb;return[X(b[0]),Y(b[1]),X(b[2]),Y(b[3]),T.y+1,T.x,T.y]}const A=T.simple?gTreeSimple(T):gTreeArt(T),b=A.vb||[0,0,A.W0,A.H0],wx=T.x+.5,wy=T.y+.5;return[X(wx)+(b[0]-A.ax)*u,Y(wy)+(b[1]-A.ay)*u,X(wx)+(b[2]-A.ax)*u,Y(wy)+(b[3]-A.ay)*u,T.y+1,T.x,T.y]};
-const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','cents','folk','npcs','drops'].map(src=>({src})),
+const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','cents','folk','npcs','drops','bodies'].map(src=>({src})),
   {src:'gard.trees',id:'forest_tree',box:inspTree},
   {src:'CNDL',id:'magic_candle',box:d=>[X(d.x-.4),Y(d.y-1.6),X(d.x+.4),Y(d.y+.3),d.y,d.x,d.y]},
   {src:'gard.edgeT',id:'treeline',box:(T,u)=>T.lx!=null?[X(T.lx)-1.2*TS,Y(T.ly)-5*TS,X(T.lx)+1.2*TS,Y(T.ly)+.6*TS,T.ly+.6,T.lx,T.ly]:inspTree(T,u)},
@@ -3169,7 +3169,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'LDG.ramps',id:'ledge',box:R=>[X(R.x0),Y(R.y),X(R.x1+1),Y(R.y+R.h+1),R.y+.6,R.x0,R.y]},
   {src:'SUPP',id:'supply_camp',box:(p,u)=>{const bx=X(SX+p.tx),by=Y(SY+p.ty);return[bx+p.bx[0]*u,by+p.bx[1]*u,bx+p.bx[2]*u,by+p.bx[3]*u,SY+p.ty,SX+p.tx,SY+p.ty]}}];
 // effects and markers: lists a map fills that are not things you'd point at
-const INSP_FX={dripSpots:'ceiling drips (water falling from the vault)','gard.mist':'ground mist','gard.leaves':'falling leaves','gard.air':'motes in the air','gard.wr':'rings on the water (rain, wading)',
+const INSP_FX={tblFall:'something knocked off a table, falling',tblBits:'broken bits of something knocked off a table',dripSpots:'ceiling drips (water falling from the vault)','gard.mist':'ground mist','gard.leaves':'falling leaves','gard.air':'motes in the air','gard.wr':'rings on the water (rain, wading)',
   'gard.trail':'your trail through the grass','gard.btr':'bugs\' trails through the grass','gard.edgeCs':'the forest edge\'s rounded corners (layout)','gard.pl':'pool bakes (drawing cache)',
   'gard.beds':'moss beds (ground)','gard.rect':'the grounds\' bounds','gard.deer':'deer (off)'};
 const INSP_PICK={fuel:'fuel_can',mod:'boost_orb',bombs:'bomb_pickup',armor:'armour_pickup',shield:'armour_pickup'};
@@ -3198,6 +3198,7 @@ function inspItems(){const I=inspIdx(),out=[],T=TS;
   // the forest and grounds, ledges, the supply camp (INSP_SRC)
   {const u=Math.max(1,Math.round(TS/16));for(const S of INSP_SRC)if(S.box)for(const o of inspList(S.src)||[]){let b;try{b=S.box(o,u)}catch(e){continue}if(!b||b[2]<0||b[0]>VW||b[3]<0||b[1]>VH)continue;const n0=out.length;add(PIECES[S.id],S.id,b[0],b[1],b[2],b[3],b[4],b[5],b[6],S.cre);if(S.hit&&out.length>n0)out[n0].hit=S.hit}}
   // pickups lying out (not hidden in furniture, not yet picked up)
+  for(const b of bodies||[]){if(b.dead)continue;const id=Object.keys(PIECES).find(q=>PIECES[q].ft===Object.keys(FT).find(n=>FT[n]===b.ft));if(!id)continue;const r=Math.hypot(b.w,b.h)/2;add(PIECES[id],id,X(b.cx-r),Y(b.cy-r-1),X(b.cx+r),Y(b.cy+r),b.cy+r,b.cx,b.cy)}/* loose (pushed) furniture */
   for(const d of drops||[]){if(d.hid||d.mat||!(d.life>0))continue;const id=INSP_PICK[d.kind==null?'armor':d.kind];if(!id)continue;add(PIECES[id],id,X(d.x)-.4*T,Y(d.y)-.6*T,X(d.x)+.4*T,Y(d.y)+.3*T,d.y+.3,d.x,d.y)}
   // the bog's soft mud: the ground itself, named wherever nothing else is
   if(typeof gard!=='undefined'&&gard&&gard.crag&&gard.bw){const n0=out.length;add(PIECES.bog_mud,'bog_mud',0,0,VW,VH,-1e6,camX,camY);if(out.length>n0)out[n0].hit=(i,j)=>bogSoft(i+j*W)}
@@ -3804,8 +3805,8 @@ function growMold(n){for(let b=-9;b<=9;b++)for(let a=-9;a<=9;a++){const x=Math.f
    nearest the player and sweeps across to the far side, each tile's flames growing until the whole piece burns up together; its ash smokes for a while */
 function pieceOf(k){if(coverOf&&coverOf[k]>=0)return covers[coverOf[k]].tiles;const f=furn[k],out=[k],seen=new Set(out);for(let q=0;q<out.length&&out.length<64;q++)for(const d of[1,-1,W,-W]){const n=out[q]+d;if(!seen.has(n)&&furn[n]===f&&solid[n]&&!(coverOf&&coverOf[n]>=0)){seen.add(n);out.push(n)}}return out}
 const SMOULDER_STEP=.15,SMOULDER_HOLD=.5,BURN_SWEEP=.42,BURN_SWEEP_MAX=2.2,BURN_HOLD=1.7,ASH_SMOKE=10,ASH_SC=[110,110,122];function samePiece(k,n){return coverOf&&coverOf[k]>=0?coverOf[n]===coverOf[k]:furn[n]===furn[k]&&!!solid[n]&&!(coverOf&&coverOf[n]>=0)}
-function heatUp(k){if(furn&&furn[k]===FT.DOOR&&typeof wdOf==='function'){const d=wdOf(k);if(d&&d.iron){/* flame on it: say why nothing happens */if(P&&Math.hypot(P.x-(d.x+d.w/2),P.y-d.y)<9)sayWhy(WD_SAY.iron);return}}if(furn&&(furn[k]===FT.CANDST||furn[k]===FT.RUBBLE||furn[k]===FT.SARC||furn[k]===FT.HALTAR||furn[k]===FT.STATUE||furn[k]===FT.CHEST||furn[k]===FT.CHESTO))return;if(fburn[k]>0||fcaught[k]||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fcaught[k]=1;smoulder.push({k,t0:t,sp:false});const pc=pieceOf(k);let c=0;for(const q of pc)if(fcaught[q])c++;if(c>=pc.length&&!igniteQ.some(e=>e.whole&&pc.includes(e.k)))igniteQ.push({k,at:t+SMOULDER_HOLD,whole:1})}
-function startBurn(k,g=0,d=0){if(furn&&furn[k]===FT.DOOR&&typeof wdOf==='function'){const d=wdOf(k);if(d&&d.iron)return}if(furn&&(furn[k]===FT.CANDST||furn[k]===FT.RUBBLE||furn[k]===FT.SARC||furn[k]===FT.STATUE||furn[k]===FT.CHEST||furn[k]===FT.CHESTO))return;if(fburn[k]>0||igniteQ.some(e=>!e.whole&&e.k===k)||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fgen[k]=g;if(furn&&(furn[k]===FT.STABLE||furn[k]===FT.TIPPED))return;if(solid[k]===8){lightTile(k,g,3.2);if(solid[k-1]===8)startBurn(k-1);if(solid[k+1]===8)startBurn(k+1);if(Math.random()<.6)sfx('crack');return}const pc=pieceOf(k).filter(q=>!(fburn[q]>0)),px=P?P.x:k%W+.5,py=P?P.y:((k/W)|0)+.5;let sd=k,bd=1e9;for(const q of pc){const dd=Math.hypot(q%W+.5-px,((q/W)|0)+.5-py);if(dd<bd){bd=dd;sd=q}}const dq=pc.map(q=>Math.hypot(q%W-sd%W,((q/W)|0)-((sd/W)|0))),sw=Math.min(BURN_SWEEP,BURN_SWEEP_MAX/Math.max(1,...dq)),dl=dq.map(v=>v*sw*rnd(.85,1.15)),end=Math.max(0,...dl)+(d||BURN_HOLD)*rnd(.95,1.05);pc.forEach((q,i)=>{const du=end-dl[i]+rnd(-.12,.12);if(dl[i]<=0)lightTile(q,g,du);else igniteQ.push({k:q,at:t+dl[i],g,d:du})});{const ex=sd%W+.5,ey=((sd/W)|0)+.5;burst(ex,ey,14,'#ffb050',3);burst(ex,ey,8,'#ff7a30',2)}sfx('crack')}
+function heatUp(k){{const b=bodyOf(k);if(b){bodyIgnite(b);return}}if(furn&&furn[k]===FT.DOOR&&typeof wdOf==='function'){const d=wdOf(k);if(d&&d.iron){/* flame on it: say why nothing happens */if(P&&Math.hypot(P.x-(d.x+d.w/2),P.y-d.y)<9)sayWhy(WD_SAY.iron);return}}if(furn&&(furn[k]===FT.CANDST||furn[k]===FT.RUBBLE||furn[k]===FT.SARC||furn[k]===FT.HALTAR||furn[k]===FT.STATUE||furn[k]===FT.CHEST||furn[k]===FT.CHESTO))return;if(fburn[k]>0||fcaught[k]||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fcaught[k]=1;smoulder.push({k,t0:t,sp:false});const pc=pieceOf(k);let c=0;for(const q of pc)if(fcaught[q])c++;if(c>=pc.length&&!igniteQ.some(e=>e.whole&&pc.includes(e.k)))igniteQ.push({k,at:t+SMOULDER_HOLD,whole:1})}
+function startBurn(k,g=0,d=0){{const b=bodyOf(k);if(b){bodyIgnite(b);return}}if(furn&&furn[k]===FT.DOOR&&typeof wdOf==='function'){const d=wdOf(k);if(d&&d.iron)return}if(furn&&(furn[k]===FT.CANDST||furn[k]===FT.RUBBLE||furn[k]===FT.SARC||furn[k]===FT.STATUE||furn[k]===FT.CHEST||furn[k]===FT.CHESTO))return;if(fburn[k]>0||igniteQ.some(e=>!e.whole&&e.k===k)||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fgen[k]=g;if(furn&&(furn[k]===FT.STABLE||furn[k]===FT.TIPPED))return;if(solid[k]===8){lightTile(k,g,3.2);if(solid[k-1]===8)startBurn(k-1);if(solid[k+1]===8)startBurn(k+1);if(Math.random()<.6)sfx('crack');return}const pc=pieceOf(k).filter(q=>!(fburn[q]>0)),px=P?P.x:k%W+.5,py=P?P.y:((k/W)|0)+.5;let sd=k,bd=1e9;for(const q of pc){const dd=Math.hypot(q%W+.5-px,((q/W)|0)+.5-py);if(dd<bd){bd=dd;sd=q}}const dq=pc.map(q=>Math.hypot(q%W-sd%W,((q/W)|0)-((sd/W)|0))),sw=Math.min(BURN_SWEEP,BURN_SWEEP_MAX/Math.max(1,...dq)),dl=dq.map(v=>v*sw*rnd(.85,1.15)),end=Math.max(0,...dl)+(d||BURN_HOLD)*rnd(.95,1.05);pc.forEach((q,i)=>{const du=end-dl[i]+rnd(-.12,.12);if(dl[i]<=0)lightTile(q,g,du);else igniteQ.push({k:q,at:t+dl[i],g,d:du})});{const ex=sd%W+.5,ey=((sd/W)|0)+.5;burst(ex,ey,14,'#ffb050',3);burst(ex,ey,8,'#ff7a30',2)}sfx('crack')}
 function lightTile(k,g,d){if(fburn[k]>0||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fgen[k]=g;fburn[k]=d;fheat[k]=d;burning.push(k);if(Math.random()<.25)sfx('crack')}
 function blowBarrel(x,y){const k=x+y*W;if(solid[k]!==3)return;solid[k]=0;furn[k]=0;fieldDirty=true;sfx('boom');shake=Math.max(shake,.35);burst(x+.5,y+.5,30,'#ff9040',6);
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(a*a+b*b>5)continue;const xx=x+a,yy=y+b;if(isSolid(xx,yy))continue;const i=xx+yy*W;if(water[i])continue;sticky[i]=Math.max(sticky[i],.7);fire[i]=0;ignite(i,true)}
@@ -5334,7 +5335,7 @@ function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCi
         for(const sg of c.segs)burst(sg.x,sg.y,5,'#ffb070',4);burst(h.x,h.y,30,'#ffcf5a',8);txt(h.x,h.y-1.6,'+1 SECTION','#ffcf5a',28);txt(h.x,h.y-.9,c.segs.length+' long','#ffb070',15);shake=.22;hitstop=.14}
       if(g.t>=GULP_DUR)c.gulp=null}}
   for(const w of rings){w.r+=(w.slow?6:11)*dt;w.life-=dt}rings=rings.filter(w=>w.life>0);
-  tblFallTick(dt);for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.8);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;d.spin+=dt*12;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
+  bodyTick(dt);tblFallTick(dt);for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.8);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;d.spin+=dt*12;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
   runnerFire(dt);for(const c of scorch)c.life-=dt;scorch=scorch.filter(c=>c.life>0);for(const c of cracks)c.life-=dt;cracks=cracks.filter(c=>c.life>0);burrows=burrows.filter(h=>t<h.t1+HOLE_SHUT);flashA=Math.max(0,flashA-dt*2.5);redA=Math.max(0,redA-dt*1.2);
   for(const hh of hearths)if(hh.lit&&Math.random()<.5)parts.push({x:hh.x+rnd(-.5,.5),y:hh.y+rnd(-.2,.2),vx:rnd(-.3,.3),vy:-rnd(.4,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.09});
   ghoulUpdate(dt);bogFoeUpdate(dt);skullUpdate(dt);skullLarvaTick(dt);skBugUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt);cryptSecretTick(dt);cryptFlotTick(dt);cryptChurchTick();cryptTollTick(dt)}upgTick(dt);ladTick(dt);mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
@@ -5739,7 +5740,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   drawWater(i0,i1,j0,j1);drawBones(vis);drawDamp(vis);
   // walls and obstacles
   draw.fid=(draw.fid||0)+1;
-  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(!v||v===5||v===1||v===4||v===6||v===7||v===9||v===12||v===BOG_BRUSH_S/* thorn bushes draw themselves */)continue;if(v===11&&!furn[k]){if(blockOf&&blockOf[k]>=0&&blockers[blockOf[k]].st==='front')drawFrontTile(X(i),Y(j),i,j,k);continue}const x=X(i),y=Y(j);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(!v||(bodyAt&&bodyAt[k]>=0&&!furn[k])/* a loose piece: drawn whole in the depth pass */||v===5||v===1||v===4||v===6||v===7||v===9||v===12||v===BOG_BRUSH_S/* thorn bushes draw themselves */)continue;if(v===11&&!furn[k]){if(blockOf&&blockOf[k]>=0&&blockers[blockOf[k]].st==='front')drawFrontTile(X(i),Y(j),i,j,k);continue}const x=X(i),y=Y(j);
     if(coverOf&&coverOf[k]>=0&&!covers[coverOf[k]].native){const cv=covers[coverOf[k]];if(cv.f===FT.HALTAR){/* tall: drawn in the depth pass (cryptAltarQueue), not under the walls */continue}if(cv.df!==draw.fid){cv.df=draw.fid;drawCover(cv);if(cv.f!==FT.RUG)(draw.cl||(draw.cl=[])).push(cv)}continue}
     if(v===6){const hh=hearths.find(q=>q.tx===i&&q.ty===j);ctx.fillStyle='#62544a';ctx.fillRect(x,y,TS,TS);if(hh){const ax=hh.ax,ay=hh.ay,w=TS*2,hx=x,hy=y,ox=hh.side===2?TS*.35:hh.side===3?0:0,oy=hh.side===0?TS*.35:0;
         ctx.fillStyle='#7d6f64';if(ax){ctx.fillRect(hx,hy,w,TS)}else{ctx.fillRect(hx,hy,TS,w)}
@@ -6157,7 +6158,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
         if(n.kind==='wall'){ctx.fillStyle=c;ctx.globalAlpha=.5;ctx.fillRect(X(n.fx)-TS*.08,Y(n.fy)-TS*.5,TS*.16,TS*.3*(1+Math.sin(t*2)*.3));ctx.globalAlpha=1}}ctx.restore()}
     ctx.restore()}
   // flame stream
-  depthQueue([]);wdQueue(vis);ladQueue(vis);cryptBellQueue(vis);cryptFlotQueue(vis);cryptAltarQueue(vis);fjQueue();npcQueue(vis);ghoulQueue(vis);bogFoeQueue(vis);skullQueue(vis);cndQueue(vis);if(CRM)for(const d of drops)if(d.kind==='mod'&&!d.hid&&!d.mat&&vis(d.x,d.y)&&SEEN(d.x,d.y,d))draw.dq.push([depthRow(d.x,d.y)+.3,()=>drawPickOrb(d),d.x,d.y]);skBugQueue(vis);flSplashQueue();if(PUBM&&PUB)pubQueue();if(RIDE)rideQueue(vis);else if(STUDIO&&(STUDIO_SUBJECTS[STUDIO.subj]||[])[1]==='pub')pubStudioQueue();if(APM)apRailQueue(vis);for(const c of chokes)if(c.kind==='duck'&&c.st==='choke'){const k=c.gap;draw.dq.push([((k/W)|0)+1,()=>drawLintel(c),k%W+.5,((k/W)|0)+.9])}
+  depthQueue([]);wdQueue(vis);ladQueue(vis);cryptBellQueue(vis);cryptFlotQueue(vis);cryptAltarQueue(vis);fjQueue();npcQueue(vis);ghoulQueue(vis);bodyQueue(vis);bogFoeQueue(vis);skullQueue(vis);cndQueue(vis);if(CRM)for(const d of drops)if(d.kind==='mod'&&!d.hid&&!d.mat&&vis(d.x,d.y)&&SEEN(d.x,d.y,d))draw.dq.push([depthRow(d.x,d.y)+.3,()=>drawPickOrb(d),d.x,d.y]);skBugQueue(vis);flSplashQueue();if(PUBM&&PUB)pubQueue();if(RIDE)rideQueue(vis);else if(STUDIO&&(STUDIO_SUBJECTS[STUDIO.subj]||[])[1]==='pub')pubStudioQueue();if(APM)apRailQueue(vis);for(const c of chokes)if(c.kind==='duck'&&c.st==='choke'){const k=c.gap;draw.dq.push([((k/W)|0)+1,()=>drawLintel(c),k%W+.5,((k/W)|0)+.9])}
   if(!CYM)for(const r of rainbows)if(vis(r.x,r.y)){let row=depthRow(r.x,r.y);for(const n of nests)if(NESTB(n)&&r.x>n.tx-3.2&&r.x<n.tx+4.2&&r.y>n.ty-2.8&&r.y<n.ty+1.1)row=Math.max(row,n.ty+1);draw.dq.push([row,()=>drawRainbow(r),r.x,r.y])}   /* indoors the fliers go in the wall pass at their own row (depth rule): over the wall behind them, under a wall in front of them */if(!CYM)for(const m of mites)if(m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)){const lv=Math.min(1,lightLv(m.x,m.y)*1.4);if(lv<.04)continue;draw.dq.push([depthRow(m.x,m.y),()=>{ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1},m.x,m.y])}
   /* the bomb blasts go in the depth pass at their own row, so a blast in front of the great head shows over it */
   const drawBoom=b=>{const p=b.t/.8,r=TS*(.5+2.3*(1-Math.pow(1-Math.min(1,b.t/.35),3))),x=X(b.x),y=Y(b.y);if(NESA){/* nes: the blast in the flame's own colours, hard pixels on the art grid, a hot core cooling outward and thinning in the ordered dither */const ap=1/dpr,R0=Math.ceil(r*dpr),cx=Math.round(x*dpr),cy=Math.round(y*dpr);ctx.save();for(let yy=-R0;yy<=R0;yy++)for(let xx=-R0;xx<=R0;xx++){const d=Math.hypot(xx,yy)/R0;if(d>1)continue;const v=(1-d)*(1.3-p*1.6)+.25*(1-p)+FJ_B4[((cy+yy)&3)*4+((cx+xx)&3)]*.35;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;if(ci<0)continue;ctx.fillStyle=`rgb(${FJ_PAL[ci].join(',')})`;ctx.fillRect((cx+xx)*ap,(cy+yy)*ap,ap,ap)}ctx.restore();return}ctx.save();ctx.globalCompositeOperation='lighter';
@@ -6660,7 +6661,7 @@ function furnPush(k,dx,dy,o,pow,dt){if(!shovable(k)||(!dx&&!dy))return false;fsh
   S.snd=(S.snd||0)-dt;if(S.snd<=0){S.snd=big?.3:.4;sfx(big?'scrape':'scrapelt');if(big){const cx=cur.reduce((a,q)=>a+q%W,0)/n+.5,cy=cur.reduce((a,q)=>a+((q/W)|0),0)/n+.9;burst(cx,cy,2+Math.min(4,n>>1),'#4a4040',2)}}return true}
 /* a body walking into furniture leans on it: the tile just ahead along its main direction */
 function shoveProbe(o,r,mx,my,pow,dt){if(!furn||Math.hypot(mx,my)<.05)return;const ax=Math.abs(mx)>=Math.abs(my),dx=ax?Math.sign(mx):0,dy=ax?0:Math.sign(my);
-  for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.08):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.08),k=furnAt(px,py,o.x,o.y);if(k>=0&&shovable(k)){furnPush(k,dx,dy,o,pow,dt);return}}}
+  for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.08):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.08),l=Math.hypot(mx,my)||1;if(leanOn(px,py,mx/l,my/l,o,pow,dt,o.x,o.y))return}}
 /* the furniture tile drawn (nudged or not) at a point, not counting one the body at (bx,by) stands in; -1 if none */
 function furnAt(x,y,bx,by){const tx=Math.floor(x),ty=Math.floor(y),F=FSH.f===furn&&FSH.px;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=tx+a,j=ty+b;if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(!furn[k]||!solid[k])continue;
     const ox=F?FSH.px[k]/16:0,oy=F?FSH.py[k]/16:0;if(x<i+ox||x>=i+1+ox||y<j+oy||y>=j+1+oy)continue;if(bx>=i+ox&&bx<i+1+ox&&by>=j+oy&&by<j+1+oy)continue;return k}return -1}
@@ -6668,9 +6669,9 @@ function furnAt(x,y,bx,by){const tx=Math.floor(x),ty=Math.floor(y),F=FSH.f===fur
 let fieldPS=null;
 function buildFieldS(tx,ty){if(!fieldPS||fieldPS.length!==N)fieldPS=new Int16Array(N);const f=fieldPS;f.fill(9999);if(tx<0||ty<0||tx>=W||ty>=H)return;const B=[[tx+ty*W]];f[tx+ty*W]=0;
   for(let c=0;c<B.length;c++){const L=B[c];if(!L)continue;for(let q=0;q<L.length;q++){const k=L[q];if(f[k]<c)continue;const x=k%W,y=(k/W)|0;for(const[a,b]of DIRS){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;
-      const s=solid[j],sh=s&&shovable(j),cost=!s?1:sh?(furn[j]===FT.CHAIR?SHOVE.cost.chair:SHOVE.cost.big):0;if(!cost||!canStep(j,k))continue;const d=c+cost;if(d>=9999||f[j]<=d)continue;f[j]=d;(B[d]||(B[d]=[])).push(j)}}B[c]=null}}
+      const s=solid[j],sh=s&&(shovable(j)||bodyAt&&bodyAt[j]>=0),cost=!s?1:sh?(furn[j]===FT.CHAIR?SHOVE.cost.chair:SHOVE.cost.big):0;if(!cost||!canStep(j,k))continue;const d=c+cost;if(d>=9999||f[j]<=d)continue;f[j]=d;(B[d]||(B[d]=[])).push(j)}}B[c]=null}}
 function steerS(x,y,gx,gy){const f=fieldPS;if(!f)return steerH(x,y,gx,gy);const tx=Math.floor(x),ty=Math.floor(y),k0=tx+ty*W,d0=f[k0];if(d0>=9999)return steerH(x,y,gx,gy);if(d0<=1)return dirTo(x,y,gx,gy);
-  const bl=(i,j)=>{if(i<0||j<0||i>=W||j>=H)return true;const k=i+j*W;return solid[k]&&!shovable(k)};let best=d0,bx=-1,by=-1;
+  const bl=(i,j)=>{if(i<0||j<0||i>=W||j>=H)return true;const k=i+j*W;return solid[k]&&!shovable(k)&&!(bodyAt&&bodyAt[k]>=0)};let best=d0,bx=-1,by=-1;
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const nx=tx+a,ny=ty+b;if(bl(nx,ny))continue;if(a&&b&&(solid[tx+a+ty*W]||solid[tx+(ty+b)*W]))continue;const j=nx+ny*W;if(!canStep(k0,j))continue;const v=f[j]+(a&&b?.4:0);if(v<best){best=v;bx=nx;by=ny}}
   return bx<0?steerH(x,y,gx,gy):dirTo(x,y,bx+.5,by+.5)}
 /* things knocked off a table: a short arc to the floor, then broken bits that stay */
@@ -6683,6 +6684,105 @@ function drawTblBits(i0,i1,j0,j1){if(!tblBits.length)return;const u=Math.max(1,M
     for(let q=0;q<7;q++){h=Math.imul(h^(h>>>13),0x5bd1e995)>>>0;const a=((h%9)-4),c=(((h>>>8)%5)-2),w=(h>>>16)%3===0?2:1;ctx.fillStyle='#08060a';ctx.fillRect(x+a*u,y+(c+1)*u,w*u,u);ctx.fillStyle=MU(b.cols[q%b.cols.length]);ctx.fillRect(x+a*u,y+c*u,w*u,u)}}}
 function drawTblFall(vis){if(!tblFall.length)return;for(const d of tblFall){if(!vis(d.x,d.y))continue;const u=TS/16,x=X(d.x),y=Y(d.y)-d.z*TS,R=(a,b,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))};
     ctx.fillStyle='rgba(0,0,4,.4)';ctx.fillRect(Math.round(x-3*u),Math.round(Y(d.y)),Math.round(6*u),Math.round(u));const S=d.it.s||1.4,o0=d.it.feast?-3:0,p0=d.it.feast?2:8;try{d.it.fn((a,b,w,h,c)=>R(a*S,(b-8)*S,w*S,h*S,c),o0,p0,d.it.h)}catch(e){}}}
+// ---------- loose furniture ----------
+// A pew, table or other piece (not chairs or barrels) that gets pushed comes off the tile grid and becomes a body: one sprite of its art
+// (drawn once from its tiles, then turned to any angle), a box at (cx,cy) turned by a. Pushed off-centre it swings round; pushed square on
+// it slides. You move any piece alone; a big creature needs another pushing with it for anything bigger than one tile.
+// It still blocks like furniture: the tiles under it carry solid 2 and bodyAt (so pathing, ghouls and flame find it); you and big bugs
+// collide with the turned box itself (pushBody). It burns as a whole (bodyIgnite) and hidden loot rides along with it.
+const BODY_FT=new Set([FT.TABLE,FT.STABLE,FT.TIPPED,FT.PEW,FT.BED,FT.STALL,FT.BIER,FT.DESK,FT.CRATE,FT.BLOCK,FT.SACK].filter(v=>v!=null));
+const BODY={lin:1.1/* tiles a second, you square on a one-tile piece */,rot:1.0,mass:.07,start:.1,shrink:-.02,lag:.1,snd:.42};
+let bodies=[],bodyAt=null;
+function bodyInit(){if(bodyInit.f===furn&&bodyAt&&bodyAt.length===N)return;bodyInit.f=furn;bodyAt=new Int16Array(N).fill(-1);bodies=[]}
+function bodyOf(k){return bodyAt&&bodyInit.f===furn&&bodyAt[k]>=0?bodies[bodyAt[k]]:null}
+const B_ARR=()=>[['solid',solid],['furn',furn],['fdir',fdir],['fheat',fheat],['fgen',fgen],['feast',feast],['seed',FSH.seed],['ox',FSH.ox],['oy',FSH.oy]];
+/* lift a grid piece off the floor as a body */
+function bodyFrom(pc){bodyInit();fshInit();let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const k of pc){const i=k%W,j=(k/W)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
+  const w=a1-a0+1,h=b1-b0+1,k0=pc[0],ox=FSH.px[k0]/16,oy=FSH.py[k0]/16;
+  const b={id:bodies.length,ft:furn[k0],w,h,hx:a0,hy:b0,cx:a0+w/2+ox,cy:b0+h/2+oy,a:0,F:[],acc:0,stamps:[],burn:0,mv:0,snd:0,
+    tiles:pc.map(k=>{const v={};for(const[n,A]of B_ARR())v[n]=A?A[k]:0;if(!v.seed)v.seed=k+1;return{k0:k,dx:k%W-a0,dy:((k/W)|0)-b0,v}})};
+  bodies.push(b);bodyRender(b);
+  for(const k of pc){for(const[n,A]of B_ARR())if(A)A[k]=0;FSH.px[k]=FSH.py[k]=0;fburn[k]=0;fcaught[k]=0;chairMv.delete(k);FSPR.delete(k)}
+  b.drops=drops.filter(d=>d.hid&&d.hid.some(k=>pc.includes(k)));bodyStamp(b);return b}
+/* put its tiles back where they were made (to draw them or ask what stands on them), run fn, then take them away again */
+function bodyOnGrid(b,fn){const sv=[];for(const T of b.tiles){const s={};for(const[n,A]of B_ARR())if(A){s[n]=A[T.k0];A[T.k0]=n==='ox'||n==='oy'?Math.round(T.v[n]):T.v[n]}s.b=bodyAt[T.k0];bodyAt[T.k0]=-1;sv.push(s)}
+  try{return fn()}finally{b.tiles.forEach((T,q)=>{const s=sv[q];for(const[n,A]of B_ARR())if(A)A[T.k0]=s[n];bodyAt[T.k0]=s.b})}}
+/* its art, unturned, on a canvas with a tile of margin each side and two above (tall pieces reach up) */
+function bodyRender(b){const cw=Math.ceil((b.w+2)*TS*dpr),ch=Math.ceil((b.h+3)*TS*dpr),mk=()=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[c,g]},[cb,gb]=mk(),[cr,gr]=mk();
+  /* recorded like the grid's sprites (furnRec): the body and its cold rim apart, so the rim takes this frame's light, not the light it was lifted in */
+  b.key=TS+'|'+dpr;let rim=0;bodyOnGrid(b,()=>{for(const T of b.tiles){const A=furnRec(T.k0%W,(T.k0/W)|0,T.k0,0),ox=(T.dx+1)*TS,oy=(T.dy+2)*TS;
+    for(let q=0;q<A.length;q+=5){const st=A[q+4],x=ox+A[q],y=oy+A[q+1],w=A[q+2],h=A[q+3];if(st==='rim'){rim=1;gr.globalCompositeOperation='source-over';gr.fillStyle='rgb(150,190,255)';gr.fillRect(x,y,w,h)}
+      else{const c=st[0]==='@'?st.slice(1):st;gb.fillStyle=c;gb.fillRect(x,y,w,h);if(rim){gr.globalCompositeOperation='destination-out';gr.fillStyle=c;gr.fillRect(x,y,w,h)}}}}});
+  b.spr=cb;b.rim=rim?cr:null}
+function bodyBox(b,cx=b.cx,cy=b.cy,a=b.a){const c=Math.cos(a),s=Math.sin(a);return{cx,cy,c,s,hw:b.w/2,hh:b.h/2}}
+function boxLocal(B,x,y){const dx=x-B.cx,dy=y-B.cy;return[dx*B.c+dy*B.s,-dx*B.s+dy*B.c]}
+function boxWorld(B,lx,ly){return[B.cx+lx*B.c-ly*B.s,B.cy+lx*B.s+ly*B.c]}
+function inBox(B,x,y,e=0){const[lx,ly]=boxLocal(B,x,y);return Math.abs(lx)<=B.hw+e&&Math.abs(ly)<=B.hh+e}
+function boxCircle(B,x,y,r){const[lx,ly]=boxLocal(B,x,y),qx=Math.max(-B.hw,Math.min(B.hw,lx)),qy=Math.max(-B.hh,Math.min(B.hh,ly));return Math.hypot(lx-qx,ly-qy)<r}
+/* the floor tiles it covers block like furniture (tile centres inside the box, a little shrunk) */
+function bodyStamp(b){const B=bodyBox(b),R=Math.hypot(b.w,b.h)/2+1,old=b.stamps,nw=[];
+  for(let j=Math.floor(b.cy-R);j<=Math.ceil(b.cy+R);j++)for(let i=Math.floor(b.cx-R);i<=Math.ceil(b.cx+R);i++){if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(!inBox(B,i+.5,j+.5,-BODY.shrink))continue;if(bodyAt[k]===b.id){nw.push(k);continue}if(solid[k])continue;nw.push(k)}
+  if(!nw.length){/* a thin piece turned edge-on still holds its centre tile */const k=Math.floor(b.cx)+Math.floor(b.cy)*W;if(!solid[k]||bodyAt[k]===b.id)nw.push(k)}
+  const S=new Set(nw);let ch=false;for(const k of old)if(!S.has(k)&&bodyAt[k]===b.id&&!(fburn[k]>0)){solid[k]=0;bodyAt[k]=-1;ch=true}
+  for(const k of nw)if(bodyAt[k]!==b.id){solid[k]=2;bodyAt[k]=b.id;ch=true}b.stamps=nw;if(ch)fieldDirty=true;
+  for(const d of b.drops||[])if(d.hid){d.hid=nw.slice();d.x=b.cx;d.y=b.cy+.2}}
+/* could it stand here: nothing solid but itself under it, nobody (but whoever pushes) in the way */
+function bodyFits(b,B,skip){const st=.3,nx=Math.max(1,Math.ceil(b.w/st)),ny=Math.max(1,Math.ceil(b.h/st));
+  for(let q=0;q<=ny;q++)for(let p=0;p<=nx;p++){const lx=-B.hw+p*(b.w/nx),ly=-B.hh+q*(b.h/ny),[x,y]=boxWorld(B,lx*.9,ly*.9),i=Math.floor(x),j=Math.floor(y);if(i<1||j<1||i>=W-1||j>=H-1)return false;const k=i+j*W;
+    if(solid[k]&&bodyAt[k]!==b.id)return{k};if(water&&water[k]&&!(CRY&&CRY.d&&CRY.d[k]))return false;if(lvl&&lvl[k]!==lvl[Math.floor(b.cx)+Math.floor(b.cy)*W])return false}
+  for(const n of npcs)if(boxCircle(B,n.x,n.y,.45))return false;return true}
+/* whoever it's pushed into is shoved along with it (you, ghouls, big bugs, people); if one of them has nowhere to go, it doesn't move */
+function bodyShoveOut(b,B){const moved=[],free=(o,r)=>{const i=Math.floor(o.x),j=Math.floor(o.y);for(const[a,c]of[[-r,-r],[r,-r],[-r,r],[r,r],[0,0]]){const x=Math.floor(o.x+a),y=Math.floor(o.y+c),k=x+y*W;if(x<0||y<0||x>=W||y>=H||solid[k]&&bodyAt[k]!==b.id)return false}return true};
+  const tryO=(o,r)=>{if(!o||!boxCircle(B,o.x,o.y,r))return true;const ox=o.x,oy=o.y;moved.push([o,ox,oy]);const sv={cx:b.cx,cy:b.cy,a:b.a};pushBodyBox(o,r,B);return free(o,r*.9)};
+  let ok=tryO(P,.3);for(const g of ghouls)if(ok&&g.st!=='sunk'&&g.st!=='die'&&!g.eaten)ok=tryO(g,.3);for(const f of foes)if(ok)ok=tryO(f,(f.r||.4)*.9);for(const f of folk)if(ok&&f.state!=='dead')ok=tryO(f,.22);
+  if(!ok)for(const[o,x,y]of moved){o.x=x;o.y=y}return ok}
+/* a push: o leans on the body at (px,py) toward (nx,ny) with strength pow (you 2, a big creature 1) */
+function bodyPush(b,px,py,nx,ny,o,pow){if(b.burn)return;const l=Math.hypot(nx,ny)||1;b.F.push({px,py,nx:nx/l,ny:ny/l,o,pow})}
+function bodyTick(dt){if(!bodies.length||bodyInit.f!==furn)return;for(const b of bodies){if(b.dead)continue;
+    if(b.burn){if(!b.stamps.some(k=>solid[k]&&bodyAt[k]===b.id)){b.dead=1;for(const k of b.stamps)if(bodyAt[k]===b.id)bodyAt[k]=-1}b.F.length=0;continue}
+    const F=b.F;b.F=[];const n=b.tiles.length;let sum=0;for(const f of F)sum+=f.pow;if(sum<(n>1?2:1)){b.acc=0;continue}b.acc+=dt;if(b.acc<BODY.start)continue;
+    const m=1+BODY.mass*n,I=m*(b.w*b.w+b.h*b.h)/12;let fx=0,fy=0,tq=0;const skip=new Set();for(const f of F){fx+=f.nx*f.pow;fy+=f.ny*f.pow;tq+=((f.px-b.cx)*f.ny-(f.py-b.cy)*f.nx)*f.pow;skip.add(f.o)}
+    const big=F.some(f=>f.o!==P),k2=(big?1.3:1)/2,vx=fx*k2*BODY.lin/m,vy=fy*k2*BODY.lin/m,va=tq*k2*BODY.rot/I;
+    const tries=[[vx*dt,vy*dt,va*dt],[vx*dt,vy*dt,0],[0,0,va*dt],[vx*dt,0,va*dt*.5],[0,vy*dt,va*dt*.5],[vx*dt,0,0],[0,vy*dt,0]];let done=null,blockK=-1;
+    for(const[ddx,ddy,dda]of tries){if(!ddx&&!ddy&&!dda)continue;const B=bodyBox(b,b.cx+ddx,b.cy+ddy,b.a+dda),r=bodyFits(b,B,skip);if(r===true&&bodyShoveOut(b,B)){done=[ddx,ddy,dda];break}if(r&&r.k>=0&&blockK<0)blockK=r.k}
+    /* a chair in its way goes over (shoved the way that corner of it is moving) */
+    if(blockK>=0&&furn[blockK]===FT.CHAIR){const bx=blockK%W+.5,by=((blockK/W)|0)+.5,[lx,ly]=boxLocal(bodyBox(b),bx,by),ex=Math.abs(lx)/b.w,ey=Math.abs(ly)/b.h,[mx,my]=ex>ey?[Math.sign(lx)*bodyBox(b).c,Math.sign(lx)*bodyBox(b).s]:[-Math.sign(ly)*bodyBox(b).s,Math.sign(ly)*bodyBox(b).c],ax=Math.abs(mx)>=Math.abs(my);/* outward from the side it's against */bumpChair(blockK,ax?Math.sign(mx):0,ax?0:Math.sign(my),false,F[0].o)}
+    if(!done)continue;
+    const[ddx,ddy,dda]=done;bodyItems(b,ddx,ddy,dda);b.cx+=ddx;b.cy+=ddy;b.a+=dda;bodyStamp(b);
+    b.snd-=dt;if(b.snd<=0){b.snd=BODY.snd;sfx(n>4?'scrape':'scrapelt');if(big)burst(b.cx,b.cy+b.h/2,2,'#4a4040',2)}}}
+/* what's on a table lags behind the move (in the table's own frame, art px); past the trailing edge it falls off and breaks */
+function bodyItems(b,ddx,ddy,dda){if(b.ft!==FT.TABLE)return;const B=bodyBox(b);let fell=false;
+  for(const T of b.tiles){const v=T.v;if(v.ox===-128)continue;const lx=T.dx+.5-b.w/2,ly=T.dy+.5-b.h/2,[wx,wy]=boxWorld(B,lx,ly),mx=ddx-dda*(wy-b.cy),my=ddy+dda*(wx-b.cx),
+      ux=mx*B.c+my*B.s,uy=-mx*B.s+my*B.c;v.ox=Math.max(-9,Math.min(9,v.ox-ux*16*BODY.lag*(.7+Math.random()*.6)));v.oy=Math.max(-6,Math.min(6,v.oy-uy*16*BODY.lag*.7*(.7+Math.random()*.6)));
+    const sx=Math.sign(-ux),sy=Math.sign(-uy),edge=(sx&&!b.tiles.some(q=>q.dx===T.dx+sx&&q.dy===T.dy))||(sy&&!b.tiles.some(q=>q.dx===T.dx&&q.dy===T.dy+sy));
+    if(!edge||!(Math.abs(v.ox)>6||Math.abs(v.oy)>4.5))continue;const it=bodyOnGrid(b,()=>tblSlot(T.k0));v.ox=-128;fell=true;if(!it||it.cp)continue;
+    tblFall.push({x:wx,y:wy+.05,z:.75,vx:-ux*30*B.c+uy*30*B.s+(Math.random()-.5)*.4,vy:-ux*30*B.s-uy*30*B.c+(Math.random()-.5)*.3,vz:rnd(.5,1.3),it,t:0})}
+  if(fell)bodyRender(b);else if(Math.random()<.08)b.reIt=1;if(b.reIt&&Math.random()<.2){b.reIt=0;bodyRender(b)}}
+/* fire on it: the whole piece catches (its covered tiles burn out as furniture tiles do, then it's gone) */
+function bodyIgnite(b){if(b.burn||b.dead)return;b.burn=1;for(const k of b.stamps)if(bodyAt[k]===b.id)lightTile(k,0,BURN_HOLD*rnd(.9,1.15)+2.5);sfx('crack')}
+/* you or a big bug against the turned box: put back outside it */
+function pushBody(o,r,b){pushBodyBox(o,r,bodyBox(b))}
+function pushBodyBox(o,r,B){const[lx,ly]=boxLocal(B,o.x,o.y),qx=Math.max(-B.hw,Math.min(B.hw,lx)),qy=Math.max(-B.hh,Math.min(B.hh,ly)),d=Math.hypot(lx-qx,ly-qy);
+  let nx,ny;if(d>1e-5){if(d>=r)return;nx=lx+(lx-qx)/d*(r-d);ny=ly+(ly-qy)/d*(r-d)}else{const ex=B.hw-Math.abs(lx),ey=B.hh-Math.abs(ly);if(ex<ey){nx=Math.sign(lx||1)*(B.hw+r);ny=ly}else{nx=lx;ny=Math.sign(ly||1)*(B.hh+r)}}
+  const[wx,wy]=boxWorld(B,nx,ny);o.x=wx;o.y=wy}
+/* the body under a point (box test), or null */
+function bodyAtPt(x,y,e=0){if(!bodies.length||bodyInit.f!==furn)return null;for(const b of bodies)if(!b.dead&&inBox(bodyBox(b),x,y,e))return b;return null}
+/* leaning on whatever is at (x,y), pushing toward (nx,ny): a body takes it as a force; a grid piece that can turn becomes one first; chairs keep to furnPush */
+function leanOn(x,y,nx,ny,o,pow,dt,bx,by){const b=bodyAtPt(x,y,.02);if(b){bodyPush(b,x,y,nx,ny,o,pow);return true}
+  const k=furnAt(x,y,bx,by);if(k<0||!shovable(k))return false;if(BODY_FT.has(furn[k])){const nb=bodyFrom(shovePiece(k));bodyPush(nb,x,y,nx,ny,o,pow);return true}
+  const ax=Math.abs(nx)>=Math.abs(ny);furnPush(k,ax?Math.sign(nx):0,ax?0:Math.sign(ny),o,pow,dt);return true}
+function bodyQueue(vis){if(!bodies.length||bodyInit.f!==furn)return;for(const b of bodies){if(b.dead||!vis(b.cx,b.cy,Math.max(b.w,b.h))||!SEEN(b.cx,b.cy))continue;const B=bodyBox(b);let sy=-1e9;
+    for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]])sy=Math.max(sy,boxWorld(B,a*B.hw,c*B.hh)[1]);draw.dq.push([Math.max(0,Math.floor(sy-.35)),()=>drawBody(b),b.cx,sy-.35])}}
+function drawBody(b){if(b.key!==TS+'|'+dpr)bodyRender(b);drawBody0(b);
+  /* the NES look maps furniture through its own mask (as drawFurn does): the turned sprite goes in it too, or it would take the walls' colours */
+  if(NESA&&FMK&&!b.burn){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{drawBody0(b)}finally{ctx.restore();ctx=sv}FMK.any=1}}
+function drawBody0(b){const sv=ctx.imageSmoothingEnabled,ck=Math.floor(b.cx)+Math.floor(b.cy)*W,wet=!STUDIO&&CRM&&CRY&&CRY.d&&CRY.d[ck];ctx.save();
+  if(wet){/* standing in the flood: cut at the waterline like grid furniture (wetDraw): everything north of its footprint's south outline, lifted WET_CUT px */const u=Math.max(1,Math.round(TS/16)),B=bodyBox(b),C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>{const[x,y]=boxWorld(B,a*B.hw,c*B.hh);return[X(x),Y(y)-WET_CUT*u]});
+    ctx.beginPath();for(let q=0;q<4;q++){let p1=C[q],p2=C[(q+1)%4];if(p1[0]>p2[0])[p1,p2]=[p2,p1];if(p2[0]-p1[0]<.5)continue;ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p1[0],-1e5);ctx.lineTo(p2[0],-1e5);ctx.lineTo(p2[0],p2[1]);ctx.closePath()}ctx.clip()}
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(X(b.cx),Y(b.cy));ctx.rotate(b.a);
+  if(b.burn){const left=b.stamps.filter(k=>solid[k]&&bodyAt[k]===b.id).length/Math.max(1,b.stamps.length);ctx.globalAlpha*=Math.min(1,left*1.4)}
+  ctx.drawImage(b.spr,-(b.w/2+1)*TS,-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS);if(b.rim&&ctx!==(FMK&&FMK.g)){const S=shadeAt(b.cx,b.cy),ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.07+.8*Math.max(0,S-.25));ctx.drawImage(b.rim,-(b.w/2+1)*TS,-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS);ctx.globalAlpha=ga}ctx.restore();ctx.restore();ctx.imageSmoothingEnabled=sv;
+  if(b.burn)for(const k of b.stamps)if(fburn[k]>0){const i=k%W,j=(k/W)|0;ctx.fillStyle=`rgba(0,0,0,${Math.min(.6,(1-fburn[k]/6)*.7).toFixed(2)})`;ctx.fillRect(X(i)+TS*.1,Y(j)-TS*.3,TS*.8,TS*.9)}}
 const HURT_RED='#6e2a36',RED_TINT=new WeakMap();function redTint(spr){let c=RED_TINT.get(spr);if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#ff3a3a';g.fillRect(0,0,c.width,c.height);RED_TINT.set(spr,c);return c}
 const MUC=new Map();function MU(c){if(typeof c!=='string'||c[0]!=='#')return c;let v=MUC.get(c);if(v)return v;let h=c.slice(1);if(h.length===3)h=h.replace(/./g,'$&$&');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
   if(r>200&&r-b>70)v=c;else{const L=.3*r+.59*g+.11*b,m=(x,d)=>Math.round(((L+(x-L)*.42)*.84+d*.16)*.9);v='#'+[m(r,92),m(g,86),m(b,96)].map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,'0')).join('')}
