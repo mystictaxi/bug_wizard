@@ -1453,8 +1453,8 @@ function cryptAltarQueue(vis){if(!CRM||!L1.altar)return;const k=Math.floor(L1.al
   const cx=cv.x+cv.w/2;draw.dq.push([depthRow(cx,cv.y+cv.h-.05),()=>drawCover(cv),cx,cv.y+cv.h])}
 // THE MONASTERY'S FLOTSAM: odds and ends afloat on the flood (L1.flot): splintered boards, wooden bowls, sodden books. They turn and drift on
 // their own, slowly; wade into one (you, a ghoul, the head) and it's shoved off ahead of you, spinning, and slides on until the water stops it,
-// knocking off walls, furniture and each other. Laid per room by what was in it (bowls in the refectory and kitchen, books in the church
-// and chapter house); a few boards down the head's maze. Drawn on the surface, at the waterline the player wades at (CRY_WL)
+// knocking off walls, furniture and each other. Laid in knots of four, one of each shape (board, bowl, book, stick),
+// more in the abbey's rooms than down the head's maze. Drawn on the surface, at the waterline the player wades at (CRY_WL)
 const FLOT={N:45/* one piece to this many wet tiles in an abbey room */,MAZE:150/* ... and in the maze */,DRAG:.9,DRIFT:.05,KICK:.9,R:.32};
 const FLOT_K={board:{r:.42},bowl:{r:.28},book:{r:.3},stick:{r:.24}};
 function cryptFlotLay(){const out=[];L1.flot=out;if(!CRY)return out;const regs=L1.regions||[],taken=[];
