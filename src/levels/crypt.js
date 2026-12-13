@@ -52,6 +52,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   /* the abbey: the hand-laid south half, as the level file gives it, and the cloister's arcade (piers round the garth, 5 apart) */
   for(const a of J.abbey||[])R.push(Object.assign({},base,{role:'abbey',wing:'abbey',grade:'chamber'},a));
   {const c=(J.abbey||[]).find(a=>a.id==='ab_cloister');if(c){const[x,y,w,h]=c.rects[0],m=x+w/2;/* the cloister: a hall of piers 4 apart all through it, the walk from the refectory to the church doors kept clear down the middle */for(let yy=y+3;yy<y+h-2;yy+=4)for(let xx=x+2;xx<x+w-1;xx+=4){if(Math.abs(xx+.5-m)<3)continue;cols.push([xx,yy,1,4.4,'pier'])}}}
+  {const c=(J.abbey||[]).find(a=>a.id==='ab_court');if(c){const[x,y,w,h]=c.rects[0];/* the scriptorium: two rows of piers in the open ground either side of the desks, clear of the library door (west wall's middle) */for(const yy of[y+3,y+h-4])for(const xx of[x+3,x+7,x+w-8,x+w-4])cols.push([xx,yy,1,4.4,'pier'])}}
   J.regions=R;J.deep=[];J.cols=cols;levelIn(J);return J}
 // the statue halls: stone monks at prayer on plinths (2x2 tiles) in two rows of two, on the
 // chamber's axes (a lane 4 tiles wide down the middle, 3 round the walls), and the dead lie about in the water as skeletons in the player's proportions (big skull, short body: ch, as the forest's)

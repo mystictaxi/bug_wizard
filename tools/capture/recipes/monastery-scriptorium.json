@@ -2,8 +2,8 @@
  "map": "crypt",
  "look": "nes",
  "view": [
-  16,
-  11
+  20,
+  14
  ],
  "zoom": 1,
  "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1",
@@ -11,19 +11,19 @@
  "settle": 4,
  "cols": [
   {
-   "label": "Torchlight",
-   "js": "UNLIT=0"
-  },
-  {
    "label": "Unlit",
    "js": "UNLIT=1"
   }
  ],
- "title": "Scriptorium (was the almonry)",
+ "title": "Scriptorium: piers either side of the desks",
  "rows": [
   {
-   "label": "Scriptorium",
-   "js": "P.x=53;P.y=217;P.face=1;camX=53;camY=214"
+   "label": "West half",
+   "js": "P.x=43.5;P.y=194.5;P.face=2"
+  },
+  {
+   "label": "East half",
+   "js": "P.x=63.5;P.y=194.5;P.face=2"
   }
  ]
 }
