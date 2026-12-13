@@ -40,7 +40,7 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
   `barred`, `barricade`, `sealed`, `spores`, `front`, `gate`; `message` optionally replaces the line shown when you bump into it.
   A wooden door hung in the arch (the door template, `wdPlace`): `wood` (Action opens it), `locked` (rattles, says "Locked."; burn it),
   `iron` (bound in iron, barred on its north side: won't burn and says so; opens from the north). Horizontal doorways only.
-  Optional 7th entry, options: `{"flat": 1}` makes a flat-topped doorway (a lintel, no arch). A door hung in a doorway takes its shape: as tall as the opening, arched or flat.
+  Optional 7th entry, options: `{"flat": 1}` makes a flat-topped doorway (a lintel, no arch). `{"low": 1}` makes a low doorway, about half as high (2.6 tiles, still head room), arched or flat. A door hung in a doorway takes its shape: as tall as the opening, arched or flat.
 - `stairs`: `[x, y, w, h, direction, state]` (`up`/`down`; `sealed`, `spores`).
 - `grand`: the grand stairs beside the great hall (platforms, flights, banisters, landings); see `_notes`.
 - `piles`: furniture piled against a door: `[door x, door y, [[x, y, length], ...]]`.

@@ -85,14 +85,17 @@ function wdLeaf(d,Lw,q){const c=d.lc||(d.lc={}),key=Lw+'|'+q;if(c[key])return c[
       if(P0.alg&&v>=H-2-((d.hs>>>(u%13))&1))s=v===H-1?P0.alg:P0.alg2/* algae where the water laps it */
       col.push(s)}cols.push(col)}
   return c[key]=cols}
+/* a doorway's opening, in tiles: how high (a low doorway is about half a tall one, still head room for him) and how far its arch rises (0 under a flat lintel) */
+function dwOpenH(dw,h){return dw.st==='gate'?h*.62:dw.low?2.6:clamp(h*.78,3.2,5.2)}
+function dwArch(dw){return dw.flat?0:dw.low?.85:1.35}
 /* a door takes the shape of the doorway it hangs in (Gage, Dec 13): as tall as the opening, its top arched under an arch or flat under a lintel.
    The opening is the wall's own (draw.js: openH tiles high, an arch rising TS*1.35 at the middle); a door hung where no doorway is drawn keeps WDR.H, flat. */
 function wdFit(d){if(d.fitted||d.arch)return;d.fitted=1;if(typeof doors==='undefined'||!doors||!wallH)return;
   const dw=doors.find(o=>o.horiz&&o.y===d.y&&o.x<=d.x&&o.x+(o.w||4)>=d.x+d.w);if(!dw)return;const h=wallH[(dw.x-1)+dw.y*W]||3;if(h<2)return/* a low doorway (drawLowDoor) */;
-  d.h=Math.round(clamp(h*.78,3.2,5.2)*16);d.rise=dw.flat?0:Math.round(1.35*16);d.lc=null;d.dw=dw;dw.wdoor=d}
+  d.h=Math.round(dwOpenH(dw,h)*16);d.rise=Math.round(dwArch(dw)*16);d.lc=null;d.dw=dw;dw.wdoor=d}
 /* the doorway's dark opening (the same shape and shade draw.js gives an empty doorway), drawn behind the leaves so they fill the opening */
-function wdDark(d){const dw=d.dw;if(!dw)return;const DW=dw.w||4,h=wallH[(dw.x-1)+dw.y*W]||3,x0=X(dw.x),x1=X(dw.x+DW),yb=Y(dw.y)+TS,top=yb-TS-h*TS,fy=top+TS,openH=clamp(h*.78,3.2,5.2),
-    lh=Math.max(TS*.9,yb-fy-TS*openH),hw=(x1-x0)/2,cxs=(x0+x1)/2,ah=dw.flat?0:TS*1.35;
+function wdDark(d){const dw=d.dw;if(!dw)return;const DW=dw.w||4,h=wallH[(dw.x-1)+dw.y*W]||3,x0=X(dw.x),x1=X(dw.x+DW),yb=Y(dw.y)+TS,top=yb-TS-h*TS,fy=top+TS,openH=dwOpenH(dw,h),
+    lh=Math.max(TS*.9,yb-fy-TS*openH),hw=(x1-x0)/2,cxs=(x0+x1)/2,ah=TS*dwArch(dw);
   ctx.save();ctx.beginPath();ctx.moveTo(x0,fy+lh+ah+1);for(let q=0;q<=16;q++){const f=-1+q/8;ctx.lineTo(cxs+f*hw,fy+lh+ah*(1-Math.sqrt(Math.max(0,1-f*f))))}ctx.lineTo(x1,fy+lh+ah+1);ctx.closePath();
   {const ga=ctx.createLinearGradient(0,fy+lh,0,fy+lh+ah+1);ga.addColorStop(0,'rgba(2,3,12,.92)');ga.addColorStop(1,'rgba(2,3,12,.7)');ctx.fillStyle=ga;ctx.fill()}
   {const g2=ctx.createLinearGradient(0,fy+lh+ah,0,fy+lh+ah+TS*1.6);g2.addColorStop(0,'rgba(2,3,12,.7)');g2.addColorStop(1,'rgba(2,3,12,0)');ctx.fillStyle=g2;ctx.fillRect(x0,fy+lh+ah,x1-x0,TS*1.6)}ctx.restore()}

@@ -568,7 +568,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
     if(d.horiz&&(wallH[(d.x-1)+d.y*W]||3)<2){drawLowDoor(d,e);continue}
     if(d.horiz){const h=wallH[(d.x-1)+d.y*W]||3,x0=X(d.x),x1=X(d.x+DW),yb=Y(d.y)+TS,top=yb-TS-h*TS,a=behind(d.x+DW/2,d.y+1,h,2);{const pr=draw.pRoom,thin=pr>=0&&cellOf[d.x+(d.y-1)*W]===pr&&solid[d.x+(d.y-1)*W]!==1;ctx.globalAlpha=a*(thin?1-.6*(draw.pRoomA||0):1)}/* thins with the south wall it sits in */
       // stone lintel in the same masonry as the walls, with a shallow arch and keystone
-      const fy=top+TS,openH=d.st==='gate'?h*.62:clamp(h*.78,3.2,5.2),lh=Math.max(TS*.9,yb-fy-TS*openH),hw=(x1-x0)/2,cxs=(x0+x1)/2,ah=d.flat?0:TS*1.35/* a flat-topped doorway has no arch */;ctx.imageSmoothingEnabled=false;
+      const fy=top+TS,openH=dwOpenH(d,h),lh=Math.max(TS*.9,yb-fy-TS*openH),hw=(x1-x0)/2,cxs=(x0+x1)/2,ah=TS*dwArch(d)/* a flat-topped doorway has no arch */;ctx.imageSmoothingEnabled=false;
       for(let q=0;q<DW;q++){const i=d.x+q;wallTexCol(i,d.y+1-h,d.y+1-h+lh/TS,X(i),yb,d.y+1)}
       {// spandrels: the stone between the lintel and the arch curve, same world-anchored masonry
        ctx.save();ctx.beginPath();ctx.moveTo(x0,fy+lh-1);for(let px=x0;px<=x1;px+=e){const f=Math.max(-1,Math.min(1,(px-cxs)/hw)),dd=ah*(1-Math.sqrt(Math.max(0,1-f*f)));ctx.lineTo(px,Math.round(fy+lh+dd))}ctx.lineTo(x1,fy+lh-1);ctx.closePath();ctx.clip();

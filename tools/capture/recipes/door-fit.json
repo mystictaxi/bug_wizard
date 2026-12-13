@@ -1,24 +1,51 @@
 {
-  "title": "Doors take their doorway's shape",
-  "note": "Upgrade room's west test doors, centred, the player beside. A door is as tall as its doorway's opening: arched under an arch, flat under a lintel.",
+  "title": "Doors take their doorway's shape: tall or low, arched or flat",
+  "note": "Upgrade room's test doors, centred, the player beside. A door is as tall as its doorway's opening, arched under an arch, flat under a lintel. Low doorways are about half as high (2.6 tiles, still head room).",
   "map": "upgrades",
   "look": "nes",
-  "view": [6, 7],
+  "view": [
+    6,
+    7
+  ],
   "anchor": "[D.x+D.w/2,D.y-1.2]",
   "zoom": 2,
   "setup": "window.WDRESET=D=>{for(const k of D.ks){solid[k]=2;furn[k]=FT.DOOR;fburn[k]=0;fheat[k]=0;fcaught[k]=0}D.st='shut';D.rt=-9;D.lc=null};window.NOBAR=1",
   "each": "UNLIT=0;for(const d of WDOORS)WDRESET(d)",
   "rows": [
-    {"label": "Flat doorway", "js": "window.D=WDOORS[0]"},
-    {"label": "Arched doorway", "js": "window.D=WDOORS[1]"},
-    {"label": "Arched, locked", "js": "window.D=WDOORS[2]"},
-    {"label": "Arched, iron", "js": "window.D=WDOORS[3]"}
+    {
+      "label": "Low, flat",
+      "js": "window.D=WDOORS[0]"
+    },
+    {
+      "label": "Tall, arched",
+      "js": "window.D=WDOORS[1]"
+    },
+    {
+      "label": "Low, arched, locked",
+      "js": "window.D=WDOORS[2]"
+    },
+    {
+      "label": "Tall, arched, iron",
+      "js": "window.D=WDOORS[3]"
+    }
   ],
   "cols": [
-    {"label": "Shut", "js": "P.x=D.x+D.w+.6;P.y=D.y+1.6;P.vx=P.vy=0;P.d8=0"},
-    {"label": "Swinging", "js": "D.st='open';D.t0=t;for(const k of D.ks){solid[k]=0;furn[k]=0};P.x=D.x+D.w+.6;P.y=D.y+2;P.vx=P.vy=0;P.d8=0"},
-    {"label": "Flat to the wall", "js": "D.st='open';D.t0=t-WDR.STEP*4;for(const k of D.ks){solid[k]=0;furn[k]=0};P.x=D.x+D.w+.6;P.y=D.y+2;P.vx=P.vy=0;P.d8=0"},
-    {"label": "Unlit", "js": "UNLIT=1;P.x=D.x+D.w+.6;P.y=D.y+1.6;P.vx=P.vy=0;P.d8=0"}
+    {
+      "label": "Shut",
+      "js": "P.x=D.x+D.w+.6;P.y=D.y+1.6;P.vx=P.vy=0;P.d8=0"
+    },
+    {
+      "label": "Swinging",
+      "js": "D.st='open';D.t0=t;for(const k of D.ks){solid[k]=0;furn[k]=0};P.x=D.x+D.w+.6;P.y=D.y+2;P.vx=P.vy=0;P.d8=0"
+    },
+    {
+      "label": "Flat to the wall",
+      "js": "D.st='open';D.t0=t-WDR.STEP*4;for(const k of D.ks){solid[k]=0;furn[k]=0};P.x=D.x+D.w+.6;P.y=D.y+2;P.vx=P.vy=0;P.d8=0"
+    },
+    {
+      "label": "Unlit",
+      "js": "UNLIT=1;P.x=D.x+D.w+.6;P.y=D.y+1.6;P.vx=P.vy=0;P.d8=0"
+    }
   ],
   "settle": 4
 }
