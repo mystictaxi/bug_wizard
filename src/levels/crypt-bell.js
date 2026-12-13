@@ -138,7 +138,7 @@ function bwCineTick(dt){updMusic(dt);const C=bwCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x
 function cineEye(){return typeof bwCine!=='undefined'&&bwCine&&bwCine.eye||null}
 /* after that the bell keeps tolling on its own for a while, fainter the further you are from it, and the music holds tense until you are in the maze */
 const BTOLL={EVERY:4.5,FOR:90,FAR:48/* tiles: as quiet as it gets */};
-function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll,mz=L1.regions[0]&&L1.regions[0].rects[0],inMaze=mz&&P.y<mz[1]+mz[3]-.5;
+function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll;if(L1.mzY==null){const c=L1.regions.find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}const inMaze=P.y<L1.mzY-1.5/* past the false wall, north of the choir */;
   if(L1.tense&&inMaze)L1.tense=0;if(!T)return;T.T+=dt;if(T.T>BTOLL.FOR||(inMaze&&T.T>20)){L1.toll=null;return}
   if((T.k-=dt)>0)return;T.k=BTOLL.EVERY*rnd(.9,1.1);const b=cryptBellAt();if(!b)return;b.sw=t;if(!AC||muted)return/* heard, not listened for (the bot ignores it) */;
   const d=Math.hypot(P.x-b.x,P.y-b.y);sfxAt('tollbell',clamp(1-d/BTOLL.FAR,.1,1)*.9)}
