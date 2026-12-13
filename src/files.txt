@@ -61,7 +61,7 @@ zones/payout-theft.js
 cart/hawk.js
 cart/thieves.js
 player/death.js
-player/incense.js
+player/candle.js
 core/update.js
 render/draw-helpers.js
 render/cam-zoom.js
@@ -76,6 +76,7 @@ render/light-model.js
 props/supply-camp.js
 props/pickups.js
 props/tables.js
+props/furniture-shove.js
 render/tint-cache.js
 props/furniture-draw.js
 props/furniture/small_table.js

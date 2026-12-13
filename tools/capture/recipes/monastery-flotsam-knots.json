@@ -1,0 +1,41 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  6,
+  4
+ ],
+ "zoom": 2,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;window.KN=(x,y,w,h,i)=>{const f=L1.flot.filter(o=>o.x>=x&&o.x<x+w&&o.y>=y&&o.y<y+h);const o=f[Math.min(i*4,f.length-1)]||{x:x+w/2,y:y+h/2};P.x=o.x-1.8;P.y=o.y+.4;P.face=0;camX=o.x;camY=o.y}",
+ "each": "ghouls=ghouls.filter(g=>0);L1.flot=null;cryptFlotLay()",
+ "settle": 2,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Flotsam knots: four pieces, four different shapes",
+ "rows": [
+  {
+   "label": "Gatehouse",
+   "js": "KN(49,222,8,7,0)"
+  },
+  {
+   "label": "Scriptorium",
+   "js": "KN(33,194,40,12,0)"
+  },
+  {
+   "label": "Refectory",
+   "js": "KN(47,158,12,22,0)"
+  },
+  {
+   "label": "Dormitory",
+   "js": "KN(70,98,16,20,0)"
+  }
+ ]
+}

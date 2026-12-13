@@ -1,0 +1,43 @@
+{
+ "title": "Nudging furniture: you nudge it a few pixels at a time, two ghouls shove it",
+ "note": "Each column carries on from the one before. Things on a table lag behind a nudge; past the edge they fall and break.",
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  9,
+  8
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;window.NUDGE=(k,dx,dy,o,pow,sec)=>{for(let i=0;i<sec*60;i++){furnPush(k,dx,dy,o,pow,1/60);t+=1/60;draw.fn++}}",
+ "each": "skulls.length=0;ghouls=ghouls.filter(g=>0);UNLIT=0",
+ "settle": 40,
+ "rows": [
+  {
+   "label": "Refectory table",
+   "js": "window.ROW=0;P.x=47.6;P.y=163.5;P.face=0;P.d8=0"
+  },
+  {
+   "label": "Pew (chapel)",
+   "js": "window.ROW=1;P.x=46.4;P.y=95.6;P.face=0;P.d8=0"
+  }
+ ],
+ "cols": [
+  {
+   "label": "As placed",
+   "js": ""
+  },
+  {
+   "label": "You push 1 s",
+   "js": "NUDGE(furnAt(ROW?46.95:48.95,ROW?95.6:163.5,-9,-9),1,0,P,2,1)"
+  },
+  {
+   "label": "You push 3 s more",
+   "js": "NUDGE(furnAt(ROW?47.4:49.4,ROW?95.6:163.5,-9,-9),1,0,P,2,3)"
+  },
+  {
+   "label": "Two ghouls shove it back 3 s",
+   "js": "const A={x:-9,y:-9},B={x:-8,y:-8},k=furnAt(ROW?50.5:51.2,ROW?95.6:163.5,-9,-9);for(let i=0;i<180;i++){furnPush(k,-1,0,A,1,1/60);furnPush(k,-1,0,B,1,1/60);t+=1/60;draw.fn++}"
+  }
+ ],
+ "anchor": "[ROW?50:51,ROW?96:164]"
+}
