@@ -10,7 +10,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 3. NES palette: every pixel on a palette colour and light step; muted, pulled toward grey; nothing white (light blue, purple, teal or pale gold); black detail never lit. Only fire, bug eyes (#39ff14), strider eyes, life bars and upgrades keep their own colours.
 4. Two tones a material plus a black outline, on a pixel grid at the player's scale, in hard steps; no smooth gradients, no hand-rolled shading.
 5. Flat 2D sprites in 8 facings (5 drawn, 3 mirrored), animated frame by frame; never a smooth 3D-looking turn.
-6. Light like the walls: `wallLight`/`propTone` (cold cast off stone), warm `rimLight` from flames only, contact shadow. No object glows (no halos on pickups or props); only real flames and glow fungi give light.
+6. Light like the walls: `wallLight`/`propTone` (cold cast off stone), warm `rimLight` from flames only, contact shadow. No object glows (no halos on pickups or props); only real flames and glow fungi give light. Stone in firelight never turns purple or pink: walls and stone wall pieces stay on their blue ramp, peak at the wall bricks' blue, dark stays black (palette pass, `src/render/crt-shader.js`; check with `tools/capture/recipes/stone-firelight.json`).
 7. 3/4 view: 1:1 oblique, tops at real depth (`TOP_DEPTH`), round things round; layered with the player by depth, nothing floating or clipping.
 8. Organic shapes: rounded path and forest corners, wandering edges, jogging ledges; no holes in tree tops.
 9. Reuse first: the game's water, algae, mist, ledge rock, boulders, ground and furniture art; recolour, don't remake.
