@@ -204,6 +204,10 @@ function wetSend(g){if(!(sfx.wet>0)||!verbIn)return;const w=AC.createGain();w.ga
 function setMute(m){muted=m;try{localStorage.setItem('wx_mute',m?'1':'0')}catch(e){}if(master)master.gain.value=m?0:.55}
 function noise(dur,f,type,vol,q,f2,delay=0){const t0=AC.currentTime+delay,s=AC.createBufferSource();s.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t0);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t0+dur);fl.Q.value=q||1;
   const g=AC.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);s.connect(fl);fl.connect(g);g.connect(master);wetSend(g);s.start(t0,Math.random()*.4);s.stop(t0+dur+.05)}
+/* drag: a held, grating noise for something heavy pushed over stone; it swells in, judders (stick and slip) and fades, and calls overlap so a long push sounds unbroken */
+function drag(dur,f,vol,q){const t0=AC.currentTime,s=AC.createBufferSource();s.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.setValueAtTime(f,t0);fl.Q.value=q||1.6;
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(vol,t0+.05);for(let tt=.07;tt<dur-.06;tt+=.03+Math.random()*.03){g.gain.linearRampToValueAtTime(vol*(.45+Math.random()*.75),t0+tt);fl.frequency.linearRampToValueAtTime(f*(.85+Math.random()*.3),t0+tt)}
+  g.gain.linearRampToValueAtTime(.0001,t0+dur);s.connect(fl);fl.connect(g);g.connect(master);wetSend(g);s.start(t0,Math.random()*.4);s.stop(t0+dur+.05)}
 /* skitter: a burst of 2 to 4 tiny bandpassed ticks. Baked once into 8 short clips (same ticks, same filter, same 20 ms fall) and played as one source, a gain and a pan: building 8 to 16 audio nodes per call, up to 40 calls a second in a nest fight, stalled the game (Dec 5) */
 function skitterBake(){const sr=AC.sampleRate,B=[];for(let v=0;v<8;v++){const len=Math.ceil(sr*.15),buf=AC.createBuffer(1,len,sr),a=buf.getChannelData(0),n=2+Math.floor(Math.random()*3);
     for(let k=0;k<n;k++){const o=Math.floor(sr*k*rnd(.012,.03)),f=rnd(2800,6000),w0=6.2832*f/sr,al=Math.sin(w0)/(2*1.4),a0=1+al,b0=al/a0,b2=-al/a0,a1=-2*Math.cos(w0)/a0,a2=(1-al)/a0,g0=rnd(.6,1),m=Math.min(len-o,Math.floor(sr*.05));let x1=0,x2=0,y1=0,y2=0;
@@ -221,7 +225,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={scrape:.12,scrapelt:.1,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,eat:.08,sizzle:.25,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
 function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
@@ -307,8 +311,8 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'stepgrass':{const v=sfx.v??1,t0=AC.currentTime,src=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;fl.type='bandpass';fl.frequency.setValueAtTime(rnd(1700,2300),t0);fl.frequency.exponentialRampToValueAtTime(1000,t0+.16);fl.Q.value=.7;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.018*v,t0+.045);g.gain.exponentialRampToValueAtTime(.001,t0+.19);/* softer (owner, Dec 9): quieter, duller, a slower swell */src.connect(fl);fl.connect(g);g.connect(master);src.start(t0,Math.random()*.4);src.stop(t0+.2)}break;/* a step in grass: a soft brushing swish of blades round the boot, no thud, no echo */
     case'step':{const v=sfx.v??1,ft=sfx.ft=-(sfx.ft||1),k=ft>0?1:1.07,t0=AC.currentTime,src=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;fl.type='lowpass';fl.frequency.setValueAtTime(rnd(380,460)*k,t0);fl.frequency.exponentialRampToValueAtTime(220,t0+.07);fl.Q.value=.5;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.07*v,t0+.012);g.gain.exponentialRampToValueAtTime(.001,t0+.08);src.connect(fl);fl.connect(g);g.connect(master);sfx.wet=.4;wetSend(g);sfx.wet=0;src.start(t0,Math.random()*.4);src.stop(t0+.12)}break;/* a little guy's step: a quiet, muffled pad, like soft cloth soles on stone: dark filtered noise that eases in (no click) and fades fast, no low thump (that made boots), the two feet a touch apart; barely any echo. sfx.v: how hard the foot comes down (his stride builds up) */
     case'cartknock':{const v=sfx.v??1;sfx.wet=1;noise(.09,rnd(220,300),'lowpass',.06*v,.8);tone(rnd(58,70),.09,'sine',.03*v,42);sfx.wet=0}break;// the cart's iron tyres dropping over a flagstone joint
-    case'scrape':noise(.32,rnd(260,340),'bandpass',.22,2.2,180);noise(.18,900,'bandpass',.05,3,600,.05);tone(55,.2,'sine',.12,40);break;// a heavy piece dragged over stone
-    case'scrapelt':noise(.18,rnd(420,520),'bandpass',.14,2.2,300);break;
+    case'scrape':drag(.34,rnd(240,320),.3,1.4);drag(.3,rnd(850,1000),.07,3);tone(52,.3,'sine',.1,44);break;// a heavy piece dragged over stone
+    case'scrapelt':drag(.3,rnd(420,520),.2,1.8);drag(.26,rnd(1100,1300),.05,3);break;
     case'smashpot':tone(rnd(1300,1700),.06,'square',.04,500);noise(.12,3200,'highpass',.12);noise(.08,900,'bandpass',.08,2,500,.03);break;// a dish or jug breaking on the floor
     case'cartscuff':{const v=sfx.v??1;noise(.14,rnd(500,700),'bandpass',.06*v,1.4,280)}break;// wheels skidding round as it swings on you
     case'stepwet':sfx.wet=.5;noise(.07,rnd(600,850),'lowpass',.06*(sfx.v??1),4,300);sfx.wet=0;break;/* a small wet pat */
@@ -6658,7 +6662,7 @@ function furnPush(k,dx,dy,o,pow,dt){if(!shovable(k)||(!dx&&!dy))return false;fsh
   if(Math.sign(nv)===dir){if(!shoveDest(pc,dx,dy,o)){chain();const lim=SHOVE.jam;if(Math.abs(nv)>lim)nv=dir*Math.max(lim,Math.sign(A[k])===dir?Math.abs(A[k]):0)}else if(Math.abs(nv)>=8){movePiece(pc,dx,dy,0);cur=pc.map(q=>q+dx+dy*W);nv-=dir*16}}
   const dm=Math.abs(nv-A[k])+(cur!==pc?16:0);if(dm<1e-4)return false;for(const q of cur)A[q]=nv;
   S.mv=(S.mv||0)+dm;if(S.mv>=2){S.mv-=2;tblShake(cur,dx,dy,big)}
-  S.snd=(S.snd||0)-dt;if(S.snd<=0){S.snd=big?.3:.4;sfx(big?'scrape':'scrapelt');if(big){const cx=cur.reduce((a,q)=>a+q%W,0)/n+.5,cy=cur.reduce((a,q)=>a+((q/W)|0),0)/n+.9;burst(cx,cy,2+Math.min(4,n>>1),'#4a4040',2)}}return true}
+  S.snd=(S.snd||0)-dt;if(S.snd<=0){S.snd=.26;sfx(big?'scrape':'scrapelt');if(big){const cx=cur.reduce((a,q)=>a+q%W,0)/n+.5,cy=cur.reduce((a,q)=>a+((q/W)|0),0)/n+.9;burst(cx,cy,2+Math.min(4,n>>1),'#4a4040',2)}}return true}
 /* a body walking into furniture leans on it: the tile just ahead along its main direction */
 function shoveProbe(o,r,mx,my,pow,dt){if(!furn||Math.hypot(mx,my)<.05)return;const ax=Math.abs(mx)>=Math.abs(my),dx=ax?Math.sign(mx):0,dy=ax?0:Math.sign(my);
   for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.08):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.08),l=Math.hypot(mx,my)||1;if(leanOn(px,py,mx/l,my/l,o,pow,dt,o.x,o.y))return}}
@@ -6691,7 +6695,7 @@ function drawTblFall(vis){if(!tblFall.length)return;for(const d of tblFall){if(!
 // It still blocks like furniture: the tiles under it carry solid 2 and bodyAt (so pathing, ghouls and flame find it); you and big bugs
 // collide with the turned box itself (pushBody). It burns as a whole (bodyIgnite) and hidden loot rides along with it.
 const BODY_FT=new Set([FT.TABLE,FT.STABLE,FT.TIPPED,FT.PEW,FT.BED,FT.STALL,FT.BIER,FT.DESK,FT.CRATE,FT.BLOCK,FT.SACK].filter(v=>v!=null));
-const BODY={lin:1.1/* tiles a second, you square on a one-tile piece */,rot:1.0,mass:.07,start:.1,shrink:-.02,lag:.1,snd:.42};
+const BODY={lin:1.1/* tiles a second, you square on a one-tile piece */,rot:1.0,mass:.07,start:.1,shrink:-.02,lag:.1,snd:.26};
 let bodies=[],bodyAt=null;
 function bodyInit(){if(bodyInit.f===furn&&bodyAt&&bodyAt.length===N)return;bodyInit.f=furn;bodyAt=new Int16Array(N).fill(-1);bodies=[]}
 function bodyOf(k){return bodyAt&&bodyInit.f===furn&&bodyAt[k]>=0?bodies[bodyAt[k]]:null}
@@ -6843,11 +6847,11 @@ piece('writing_desk',{kind:'furn',ft:'DESK',label:"Writing desk (scriptorium)",s
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs){
 if(f===FT.DESK){const K='#000000',WD=['#5c4838','#4a3628','#3a2a20','#2a1e18'],a0=w?0:1,a1=e?16:15;
     R2(a0,-6,a1-a0,19,K);/* outline: the sloped lid from its high back edge down to the front, the front panel under it */
-    R2(a0+(w?0:1),-5,a1-a0-(w?0:1)-(e?0:1),2,WD[0]);R2(a0+(w?0:1),-3,a1-a0-(w?0:1)-(e?0:1),6,WD[1]);R2(a0+(w?0:1),3,a1-a0-(w?0:1)-(e?0:1),1,WD[0]);/* the lid, its back rail and front lip catching the light */
+    R2(a0+(w?0:1),-5,a1-a0-(w?0:1)-(e?0:1),9,WD[0]);/* the lid, one tone: a lighter rail round a darker lid read as a second outline once the dark took the lid to black */
     R2(a0+(w?0:1),5,a1-a0-(w?0:1)-(e?0:1),6,WD[2]);R2(a0+(w?0:1),10,a1-a0-(w?0:1)-(e?0:1),1,WD[3]);/* the front panel */
     if(!w){R2(0,11,4,5,K);R2(1,11,2,4,WD[2])}if(!e){R2(12,11,4,5,K);R2(13,11,2,4,WD[2])}/* the legs */
-    TBLI=1;try{if(!w){/* a page, half copied */R2(4,-4,10,7,K);R2(5,-3,8,5,'#8a7e64');R2(6,-2,6,1,'#3a3430');R2(6,0,5,1,'#3a3430')}
-      else if(hs%2){/* an open book */R2(0,-4,12,7,K);R2(1,-3,4,5,'#8a7e64');R2(6,-3,5,5,'#8a7e64');R2(5,-3,1,5,'#3a3430');R2(2,-2,2,1,'#5a5248');R2(7,-2,3,1,'#5a5248')}
+    TBLI=1;try{if(!w){/* a page, half copied */R2(5,-3,8,5,'#8a7e64');R2(6,-2,6,1,'#3a3430');R2(6,0,5,1,'#3a3430')}
+      else if(hs%2){/* an open book */R2(2,-3,4,5,'#8a7e64');R2(7,-3,4,5,'#8a7e64');R2(6,-3,1,5,'#3a3430');R2(3,-2,2,1,'#5a5248');R2(8,-2,2,1,'#5a5248')}
       else{/* the inkpot and quill */R2(5,-3,5,5,K);R2(6,-2,3,3,'#1a1a24');R2(7,-2,1,1,'#3a3a4a');R2(9,-7,1,5,'#8a7e64');R2(10,-8,1,2,'#8a7e64')}}finally{TBLI=0}}
 }});
 // Table: furniture type FT.TABLE.

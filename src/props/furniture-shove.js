@@ -41,7 +41,7 @@ function furnPush(k,dx,dy,o,pow,dt){if(!shovable(k)||(!dx&&!dy))return false;fsh
   if(Math.sign(nv)===dir){if(!shoveDest(pc,dx,dy,o)){chain();const lim=SHOVE.jam;if(Math.abs(nv)>lim)nv=dir*Math.max(lim,Math.sign(A[k])===dir?Math.abs(A[k]):0)}else if(Math.abs(nv)>=8){movePiece(pc,dx,dy,0);cur=pc.map(q=>q+dx+dy*W);nv-=dir*16}}
   const dm=Math.abs(nv-A[k])+(cur!==pc?16:0);if(dm<1e-4)return false;for(const q of cur)A[q]=nv;
   S.mv=(S.mv||0)+dm;if(S.mv>=2){S.mv-=2;tblShake(cur,dx,dy,big)}
-  S.snd=(S.snd||0)-dt;if(S.snd<=0){S.snd=big?.3:.4;sfx(big?'scrape':'scrapelt');if(big){const cx=cur.reduce((a,q)=>a+q%W,0)/n+.5,cy=cur.reduce((a,q)=>a+((q/W)|0),0)/n+.9;burst(cx,cy,2+Math.min(4,n>>1),'#4a4040',2)}}return true}
+  S.snd=(S.snd||0)-dt;if(S.snd<=0){S.snd=.26;sfx(big?'scrape':'scrapelt');if(big){const cx=cur.reduce((a,q)=>a+q%W,0)/n+.5,cy=cur.reduce((a,q)=>a+((q/W)|0),0)/n+.9;burst(cx,cy,2+Math.min(4,n>>1),'#4a4040',2)}}return true}
 /* a body walking into furniture leans on it: the tile just ahead along its main direction */
 function shoveProbe(o,r,mx,my,pow,dt){if(!furn||Math.hypot(mx,my)<.05)return;const ax=Math.abs(mx)>=Math.abs(my),dx=ax?Math.sign(mx):0,dy=ax?0:Math.sign(my);
   for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.08):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.08),l=Math.hypot(mx,my)||1;if(leanOn(px,py,mx/l,my/l,o,pow,dt,o.x,o.y))return}}

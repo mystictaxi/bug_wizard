@@ -5,7 +5,7 @@
 // It still blocks like furniture: the tiles under it carry solid 2 and bodyAt (so pathing, ghouls and flame find it); you and big bugs
 // collide with the turned box itself (pushBody). It burns as a whole (bodyIgnite) and hidden loot rides along with it.
 const BODY_FT=new Set([FT.TABLE,FT.STABLE,FT.TIPPED,FT.PEW,FT.BED,FT.STALL,FT.BIER,FT.DESK,FT.CRATE,FT.BLOCK,FT.SACK].filter(v=>v!=null));
-const BODY={lin:1.1/* tiles a second, you square on a one-tile piece */,rot:1.0,mass:.07,start:.1,shrink:-.02,lag:.1,snd:.42};
+const BODY={lin:1.1/* tiles a second, you square on a one-tile piece */,rot:1.0,mass:.07,start:.1,shrink:-.02,lag:.1,snd:.26};
 let bodies=[],bodyAt=null;
 function bodyInit(){if(bodyInit.f===furn&&bodyAt&&bodyAt.length===N)return;bodyInit.f=furn;bodyAt=new Int16Array(N).fill(-1);bodies=[]}
 function bodyOf(k){return bodyAt&&bodyInit.f===furn&&bodyAt[k]>=0?bodies[bodyAt[k]]:null}
