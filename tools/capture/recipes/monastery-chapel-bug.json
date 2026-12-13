@@ -1,0 +1,30 @@
+{
+ "title": "Side chapel with its rainbow bug",
+ "note": "The chapel is always one of the side rooms, and a rainbow bug always flutters in it (it never leaves the room).",
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  20,
+  11
+ ],
+ "zoom": 1,
+ "setup": "window.RMS=L1.regions.filter(r=>r.mk==='chapel');ghouls.length=0;skulls.length=0;window.NOBAR=1",
+ "each": "ghouls.length=0;UNLIT=1",
+ "rows": [
+  {
+   "label": "Side chapel",
+   "js": "{const r=RMS[0].rects[0];P.x=r[0]+r[2]/2;P.y=r[1]+r[3]-1.2;camX=P.x;camY=r[1]+r[3]/2}"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  },
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  }
+ ],
+ "settle": 12
+}

@@ -34,7 +34,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
       if(!o.length){B.dead=1;continue}const[c,n]=o[ri(o.length)];link.add(key(c,n));door.add(key(c,n));B.door=[c,n]}}
   // regions: the rooms, each junction, each passage between two junctions (4 or 5 tiles wide)
   const R=[],alg=()=>rn()<.38?'full':'edge',base={grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'},cols=[];let nT=0,nS=0;
-  const RK=['chapel','scriptorium','dormitory','cellar'],RN={chapel:'Side chapel',scriptorium:'Scriptorium',dormitory:'Dormitory',cellar:'Supply room'},rk=RK.slice().sort(()=>rn()-.5);let nM=0;
+  const RK=['chapel','scriptorium','dormitory','cellar'],RN={chapel:'Side chapel',scriptorium:'Scriptorium',dormitory:'Dormitory',cellar:'Supply room'},rk=['chapel',...RK.slice(1).sort(()=>rn()-.5)]/* the first room is always the side chapel */;let nM=0;
   blk.forEach(B=>{const rect=[cx(B.i),cy(B.j),(B.iw-1)*px+cw,(B.jh-1)*py+cw];if(B.kind==='tomb'){R.push(Object.assign({id:'tomb'+(++nT),name:'Statue hall',kind:'room',rects:[rect],algae:'edge'},base));return}
     if(B.kind==='room'){if(B.dead)return;const k=rk[nM%rk.length],[c,n]=B.door,ox=cx(n%nx)+cw/2,oy=cy((n/nx)|0)+cw/2;R.push(Object.assign({id:'room'+(++nM),name:RN[k],kind:'room',rects:[rect],algae:k==='cellar'?'full':'edge',mk:k,out:0,dout:[ox,oy]/* the open junction outside its door */},base));return}
     R.push(Object.assign({id:'swarm'+(++nS),name:'Flooded hall',kind:'room',rects:[rect],algae:'full'/* scummed over from wall to wall (owner) */},base));
@@ -75,6 +75,8 @@ function cryptRooms(chests){const M=L1.rmMask=new Uint8Array(N),rooms=L1.regions
     else if(r.mk==='dormitory'){for(let a=1;a<w-1;a+=3)block(x+a,y,1,2,FT.BED,2);put(x+w-2,y+h-2,FT.STABLE,2);put(x+1,y+h-2,FT.STABLE,2)}
     else{/* the cellar */block(x+1,y+1,2,2,FT.BARREL,3);block(x+w-3,y+1,2,2,FT.BARREL,3);block(x+w-3,y+h-3,2,2,FT.CRATE,2);put(mx,y+1,FT.CAULD,2);run(x+4,y,4,FT.SHELF,2)}
     if(withChest.includes(q)){/* then the chest, against the north wall in a gap the furniture left */const sp=[];for(let a=1;a<w-2;a++)if(free(x+a,y)&&free(x+a+1,y))sp.push(x+a);if(sp.length){const cx=sp[Math.floor(Math.random()*sp.length)],ks=[cx+y*W,cx+1+y*W];for(const k of ks){solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}chests.push({x:cx,y,ks,t:0})}}})}
+/* a rainbow bug always lives in the side chapel: it flutters about the room and never leaves it, until caught */
+function cryptChapelBug(){const r=L1.regions.find(q=>q.mk==='chapel');if(!r)return;const[x,y,w,h]=r.rects[0];for(let k=0;k<60;k++){const bx=x+1+Math.random()*(w-2),by=y+1+Math.random()*(h-2);if(isSolid(Math.floor(bx),Math.floor(by)))continue;rainbows.push({x:bx,y:by,life:1e9,fa:Math.random()*6.283,ph:rnd(0,6),home:[x+.4,y+.6,x+w-.4,y+h-.3]});return}}
 function cryptChestOrbs(){const pool=Object.keys(MODS);(L1.chests||[]).forEach((c,q)=>{c.t=0;if(furn[c.ks[0]]!==FT.CHEST)return;drops.push({x:c.x+1,y:c.y+.75,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'ch'+q,cache:1,hid:c.ks.slice(),life:1e9,ph:Math.random()*6.283,rise:0})})}
 // shove a chest open: lean on it (pressed against any side of it) for a moment; the lid scrapes off and the orb inside rises
 function cryptChestTick(dt){if(state!=='play')return;for(const c of L1.chests||[]){if(furn[c.ks[0]]!==FT.CHEST)continue;const dx=Math.max(c.x-P.x,0,P.x-(c.x+2)),dy=Math.max(c.y-P.y,0,P.y-(c.y+1));
