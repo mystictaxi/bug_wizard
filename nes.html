@@ -10693,7 +10693,7 @@ function ghoulFree(x,y){const r=.3;return!isSolid(Math.floor(x-r),Math.floor(y-r
 function ghoulHeld(dt){if(P.gx&&P.gx.length){P.gx=P.gx.filter(o=>o.st==='hold');if(!P.gheld&&P.gx.length)P.gheld=P.gx.shift()}const g=P.gheld;if(!g)return;if(state!=='play'||g.st!=='hold'){ghoulLetGo(g);return}P.vx=P.vy=0;
   if(P.gx)for(const o of P.gx){o.bite=(o.bite||0)-dt;if(o.bite<=0){o.bite=1.1+rnd(0,.3);o.bk=t;sfx('squish');P.inv=0;hurtPlayer(1)}}/* the others bite too */
   const ix=P.inx||0,iy=P.iny||0,l=Math.hypot(ix,iy);if(l>.5){const a=Math.atan2(iy,ix);if(P.ghA==null)P.ghA=a;else{let d=Math.abs(a-P.ghA);if(d>Math.PI)d=6.283-d;if(d>2){P.ghA=a;P.ghN=(P.ghN||0)+1;shake=Math.max(shake,.12);burst(P.x,P.y-.3,3,'#22501f',2)}else if(d>1.2)P.ghA=a/* a new way to shake from (he was holding down when grabbed, then shakes left-right): count from there */}}
-  if((P.ghN||0)>=GH_SHAKE){/* torn free: it stumbles back */const d=Math.hypot(g.x-P.x,g.y-P.y)||1,nx=g.x+(g.x-P.x)/d,ny=g.y+(g.y-P.y)/d;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}g.st='rec';g.k=0;g.cd=2.2;ghoulLetGo(g);sfx('free');return}
+  if((P.ghN||0)>=GH_SHAKE){/* torn free of all of them at once, the same shaking however many have you: they stumble back */for(const o of ghoulLetGoAll()){const d=Math.hypot(o.x-P.x,o.y-P.y)||1,nx=o.x+(o.x-P.x)/d,ny=o.y+(o.y-P.y)/d;if(ghoulFree(nx,ny)){o.x=nx;o.y=ny}o.st='rec';o.k=0;o.cd=2.2}P.inv=Math.max(P.inv,1.2);sfx('free');return}
   g.bite=(g.bite||0)-dt;if(g.bite<=0){g.bite=1.1;g.bk=t;sfx('squish');P.inv=0;hurtPlayer(1);shake=Math.max(shake,.2)}}
 function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;P.gx=[];return}
   for(const g of ghouls){g.flash-=dt;if(g.eaten)continue;/* on the head's tongue */
