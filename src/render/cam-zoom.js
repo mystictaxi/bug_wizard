@@ -21,6 +21,9 @@ function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;
   if(typeof skCine!=='undefined'&&skCine)f=zoomCurve(skCine.t,SKC.pan-.55,SKC.pan+SKC.hold);else if(typeof ttCine!=='undefined'&&ttCine)f=zoomCurve(ttCine.t,TTC.pan-.55,TTC.pan+TTC.hold);/* the snapping turtle's intro, the same way *//* the crypt head: in as the camera arrives, landing on the roar; out as it pans back */
   else if(typeof skulls!=='undefined')for(const e of skulls)if(e.st==='stun'&&!e.studio){const g=zoomCurve(e.k,0,SK_STUNT-ZOOM.glide);if(g>f){f=g;/* the camera leans a little toward its face, so the face and you both stay in frame */ZOOM.ox=Math.max(-3,Math.min(3,(e.x-P.x)*.3))*g;ZOOM.oy=Math.max(-1.8,Math.min(1.8,(e.y-2.2-P.y)*.3))*g}}/* the head stunned: in while it hangs there, out as it comes round; you keep playing throughout */
   zoomSet(f)}
+/* the camera as drawn: on whole pixels of the drawn frame (one art pixel each), so the ground, every object and the nes colour pass
+   share one grid and nothing creeps between pixels as the view glides. The glide itself (camX, camY) stays smooth; only the frame snaps. */
+function camSnap(){const k=TS*dpr;if(!(k>0))return null;const s=[camX,camY],cx=VW/2*dpr,cy=VH/2*dpr;camX=(cx-Math.round(cx-camX*k))/k;camY=(cy-Math.round(cy-camY*k))/k;return s}
 /* a point on screen to where it lands in the drawn (unscaled) frame: aiming and inspect go through it */
 function zoomPt(x,y){const s=ZOOM.s||1;return[VW/2+(x-VW/2)/s,VH/2+(y-VH/2)/s]}
 /* the game view is a square (the torch only lights a circle anyway): VIEW tiles across on a desktop, with the HUD in panels at the sides;
