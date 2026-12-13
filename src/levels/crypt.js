@@ -110,6 +110,9 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
     run(x+2,y,7,FT.SHELF,2,0);run(x+w-9,y,7,FT.SHELF,2,0)}}
   // the chapter house: a dead brother laid out on a bier in the middle, as if for a funeral no one came to
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;block(x+Math.floor(w/2)-1,y+Math.floor(h/2)-1,3,3,FT.BIER,2)}}
+  // boosts before the maze: a chest in the chapter house and one in the dormitory, set against the north wall where it is clear (their orbs: cryptChestOrbs)
+  for(const id of['ab_chapter','ab_dorm']){const r=RR(id);if(!r)continue;const[x,y0,w,h]=r;let sp=[],y=y0;for(let b=0;b<Math.min(4,h-2)&&!sp.length;b++){y=y0+b;for(let a=1;a<w-2;a++)if(free(x+a,y)&&free(x+a+1,y)&&!solid[x+a+(y+1)*W]&&!solid[x+a+1+(y+1)*W])sp.push(x+a)}if(!sp.length)continue;
+    const cx=sp[Math.floor(Math.random()*sp.length)],ks=[cx+y*W,cx+1+y*W];for(const k of ks){solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}L1.chests.push({x:cx,y,ks,t:0})}
   // the cloister: a stone monk at prayer at each corner of the walks
   const cb=(()=>{const c=regs.find(q=>q.id==='ab_cloister');if(!c)return null;const xs=c.rects.map(r=>r[0]),ys=c.rects.map(r=>r[1]),x0=Math.min(...xs),y0=Math.min(...ys);return[x0,y0,Math.max(...c.rects.map(r=>r[0]+r[2]))-x0,Math.max(...c.rects.map(r=>r[1]+r[3]))-y0]})();
   {if(cb){const[x,y,w,h]=cb;for(const[a,b]of[[x+1,y+1],[x+w-3,y+1],[x+1,y+h-3],[x+w-3,y+h-3]])if(block(a,b,2,2,FT.STATUE,2))for(let q=0;q<4;q++)fdir[a+(q&1)+(b+(q>>1))*W]=1}}
@@ -139,6 +142,10 @@ function cryptRooms(chests){const M=L1.rmMask=new Uint8Array(N),rooms=L1.regions
     if(withChest.includes(q)){/* then the chest, against the north wall in a gap the furniture left */const sp=[];for(let a=1;a<w-2;a++)if(free(x+a,y)&&free(x+a+1,y))sp.push(x+a);if(sp.length){const cx=sp[Math.floor(Math.random()*sp.length)],ks=[cx+y*W,cx+1+y*W];for(const k of ks){solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}chests.push({x:cx,y,ks,t:0})}}})}
 /* a rainbow bug always lives in the side chapel: it flutters about the room and never leaves it, until caught */
 function cryptChapelBug(){const r=L1.regions.find(q=>q.id==='ab_nave');if(!r)return;const[x,y,w,h]=r.rects[0];for(let k=0;k<60;k++){const bx=x+1+Math.random()*(w-2),by=y+1+Math.random()*(h-2);if(isSolid(Math.floor(bx),Math.floor(by)))continue;rainbows.push({x:bx,y:by,life:1e9,fa:Math.random()*6.283,ph:rnd(0,6),home:[x+.4,y+.6,x+w-.4,y+h-.3]});return}}
+/* and some hidden in the abbey's things (a barrel, a sack, a shelf of books): nothing shows till it burns (d.hid) */
+function cryptAbbeyOrbs(){if(!L1.abR)return;const pool=Object.keys(MODS),HIDE=new Set([FT.BARREL,FT.CRATE,FT.SACK,FT.SHELF]),by={};
+  for(let k=0;k<N;k++){if(!HIDE.has(furn[k])||solid[k]!==2&&solid[k]!==3)continue;const id=L1.abR(k%W+.5,((k/W)|0)+.5);if(!id||!/^ab_(kitchen|court|chapter|dorm|lodge)$/.test(id))continue;(by[id]||(by[id]=[])).push(k)}
+  const ids=Object.keys(by);shuffle(ids);ids.slice(0,3).forEach((id,q)=>{const ks=by[id],k=ks[Math.floor(Math.random()*ks.length)];drops.push({x:k%W+.5,y:((k/W)|0)+.6,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'ab'+q,cache:1,hid:[k],life:1e9,ph:Math.random()*6.283,rise:0})})}
 function cryptChestOrbs(){const pool=Object.keys(MODS);(L1.chests||[]).forEach((c,q)=>{c.t=0;if(furn[c.ks[0]]!==FT.CHEST)return;drops.push({x:c.x+1,y:c.y+.75,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'ch'+q,cache:1,hid:c.ks.slice(),life:1e9,ph:Math.random()*6.283,rise:0})})}
 // shove a chest open: lean on it (pressed against any side of it) for a moment; the lid scrapes off and the orb inside rises
 function cryptChestTick(dt){if(state!=='play')return;for(const c of L1.chests||[]){if(furn[c.ks[0]]!==FT.CHEST)continue;const dx=Math.max(c.x-P.x,0,P.x-(c.x+2)),dy=Math.max(c.y-P.y,0,P.y-(c.y+1));
