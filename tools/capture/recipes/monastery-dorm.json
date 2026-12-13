@@ -23,7 +23,7 @@
  "rows": [
   {
    "label": "Dormitory",
-   "js": "P.x=75.5;P.y=117;P.face=1;camX=78;camY=108"
+   "js": "P.x=75.5;P.y=131;P.face=1;camX=78;camY=122"
   }
  ]
 }

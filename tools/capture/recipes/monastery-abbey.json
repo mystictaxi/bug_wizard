@@ -13,35 +13,35 @@
   "rows": [
     {
       "label": "Burial yard",
-      "js": "P.x=50;P.y=200;camX=47;camY=199"
+      "js": "P.x=50;P.y=214;camX=47;camY=213"
     },
     {
       "label": "Cloister",
-      "js": "P.x=40;P.y=124;camX=46;camY=126"
+      "js": "P.x=40;P.y=138;camX=46;camY=140"
     },
     {
       "label": "Refectory",
-      "js": "P.x=53;P.y=180;camX=53;camY=172"
+      "js": "P.x=53;P.y=194;camX=53;camY=186"
     },
     {
       "label": "Chapter house",
-      "js": "P.x=81;P.y=130;camX=81;camY=126"
+      "js": "P.x=81;P.y=144;camX=81;camY=140"
     },
     {
       "label": "Choir",
-      "js": "P.x=28.6;P.y=95.4;P.d8=4;camX=21;camY=91"
+      "js": "P.x=28.6;P.y=109.4;P.d8=4;camX=21;camY=105"
     },
     {
       "label": "Nave",
-      "js": "P.x=25;P.y=110;camX=19;camY=113"
+      "js": "P.x=25;P.y=124;camX=19;camY=127"
     },
     {
       "label": "Bell tower",
-      "js": "P.x=16;P.y=151.6;camX=17;camY=148"
+      "js": "P.x=16;P.y=165.6;camX=17;camY=162"
     },
     {
       "label": "Iron door (cloister side)",
-      "js": "P.x=24;P.y=149.5;P.d8=6;camX=26;camY=146"
+      "js": "P.x=24;P.y=163.5;P.d8=6;camX=26;camY=160"
     }
   ],
   "cols": [

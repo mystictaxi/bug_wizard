@@ -31,7 +31,7 @@
   },
   {
    "label": "Abbey (cloister), for comparison",
-   "js": "P.x=50.5;P.y=131.5;P.face=0"
+   "js": "P.x=50.5;P.y=145.5;P.face=0"
   }
  ]
 }

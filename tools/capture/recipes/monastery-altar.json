@@ -23,11 +23,11 @@
  "rows": [
   {
    "label": "Choir",
-   "js": "P.x=47.5;P.y=86.5;P.face=1;camX=53.5;camY=88"
+   "js": "P.x=47.5;P.y=100.5;P.face=1;camX=53.5;camY=102"
   },
   {
    "label": "Wall up",
-   "js": "P.x=47.5;P.y=86.5;camX=53.5;camY=88;{const sc=L1.secret;if(sc&&sc.st==='shut'){sc.st='open';for(const k of sc.ks){solid[k]=0;wallH[k]=0}}}"
+   "js": "P.x=47.5;P.y=100.5;camX=53.5;camY=102;{const sc=L1.secret;if(sc&&sc.st==='shut'){sc.st='open';for(const k of sc.ks){solid[k]=0;wallH[k]=0}}}"
   }
  ],
  "anchor": [

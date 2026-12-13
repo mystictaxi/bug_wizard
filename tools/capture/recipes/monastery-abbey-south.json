@@ -1,9 +1,9 @@
 {"title":"Abbey, south end: gatehouse, guest hall, kitchen, dorm cots","map":"crypt","look":"nes","view":[18,11],"zoom":1,
 "setup":"seenMap.fill(1);skulls.length=0;window.NOBAR=1","each":"skulls.length=0;ghouls=ghouls.filter(g=>0)",
 "rows":[
-{"label":"Gatehouse","js":"P.x=53;P.y=226.2;camX=52;camY=224"},
-{"label":"Guest hall (west)","js":"P.x=50;P.y=200;camX=44;camY=199"},
-{"label":"Almonry (east)","js":"P.x=55.5;P.y=200;camX=61;camY=199"},
-{"label":"Kitchen","js":"P.x=64;P.y=173;camX=67;camY=172"},
-{"label":"Dorm cots","js":"P.x=78;P.y=99;camX=81;camY=100"}],
+{"label":"Gatehouse","js":"P.x=53;P.y=240.2;camX=52;camY=238"},
+{"label":"Guest hall (west)","js":"P.x=50;P.y=214;camX=44;camY=213"},
+{"label":"Almonry (east)","js":"P.x=55.5;P.y=214;camX=61;camY=213"},
+{"label":"Kitchen","js":"P.x=64;P.y=187;camX=67;camY=186"},
+{"label":"Dorm cots","js":"P.x=78;P.y=113;camX=81;camY=114"}],
 "cols":[{"label":"Torchlight","js":"UNLIT=0"},{"label":"Unlit","js":"UNLIT=1"}],"settle":4}

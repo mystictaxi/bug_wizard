@@ -23,11 +23,11 @@
  "rows": [
   {
    "label": "Afloat, you beside them",
-   "js": "P.x=53.2;P.y=142;P.face=0;camX=53.5;camY=141.5"
+   "js": "P.x=53.2;P.y=156;P.face=0;camX=53.5;camY=155.5"
   },
   {
    "label": "Waded east through them (shoved, spinning off)",
-   "js": "P.x=49.5;P.y=140.9;P.face=3;camX=53.5;camY=141.5;for(let i=0;i<30;i++){P.x+=.13;P.vx=3.9;P.vy=0;cryptFlotTick(1/30)}for(let i=0;i<15;i++)cryptFlotTick(1/30);P.vx=0"
+   "js": "P.x=49.5;P.y=154.9;P.face=3;camX=53.5;camY=155.5;for(let i=0;i<30;i++){P.x+=.13;P.vx=3.9;P.vy=0;cryptFlotTick(1/30)}for(let i=0;i<15;i++)cryptFlotTick(1/30);P.vx=0"
   }
  ]
 }

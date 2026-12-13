@@ -23,19 +23,19 @@
  "rows": [
   {
    "label": "Refectory",
-   "js": "P.x=51.6;P.y=166;P.face=0;camX=52;camY=165"
+   "js": "P.x=51.6;P.y=180;P.face=0;camX=52;camY=179"
   },
   {
    "label": "Dormitory cots",
-   "js": "P.x=73.5;P.y=106;P.face=0;camX=74;camY=105"
+   "js": "P.x=73.5;P.y=120;P.face=0;camX=74;camY=119"
   },
   {
    "label": "Kitchen",
-   "js": "P.x=66;P.y=173.5;P.face=0;camX=67;camY=172"
+   "js": "P.x=66;P.y=187.5;P.face=0;camX=67;camY=186"
   },
   {
    "label": "Almonry (alms tables, no beds)",
-   "js": "P.x=53;P.y=201;P.face=0;camX=53;camY=199"
+   "js": "P.x=53;P.y=215;P.face=0;camX=53;camY=213"
   }
  ]
 }

@@ -12,19 +12,19 @@
  "rows": [
   {
    "label": "Burial yard",
-   "js": "P.x=50;P.y=201;camX=47;camY=199"
+   "js": "P.x=50;P.y=215;camX=47;camY=213"
   },
   {
    "label": "Choir north wall",
-   "js": "P.x=24;P.y=87;camX=19;camY=86"
+   "js": "P.x=24;P.y=101;camX=19;camY=100"
   },
   {
    "label": "Cloister corner",
-   "js": "P.x=42;P.y=124;camX=44;camY=124"
+   "js": "P.x=42;P.y=138;camX=44;camY=138"
   },
   {
    "label": "Chapter house",
-   "js": "P.x=79;P.y=127;camX=81;camY=124"
+   "js": "P.x=79;P.y=141;camX=81;camY=138"
   }
  ],
  "cols": [
