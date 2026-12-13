@@ -1,0 +1,15 @@
+{
+  "title": "Mist parting round the player: crags",
+  "note": "The player stood in three of the map's thickest mist banks.",
+  "map": "crags",
+  "look": "nes",
+  "view": [12, 9],
+  "clean": false,
+  "setup": "if(typeof dflies!=='undefined')dflies.length=0;if(typeof salas!=='undefined')salas.length=0;window.CAP_B=gard.mist.filter(M=>!M.dr&&!solid[Math.floor(M.x)+Math.floor(M.y)*W]&&!wetD(Math.floor(M.x)+Math.floor(M.y)*W)).sort((a,b)=>b.a*b.w-a.a*a.w)",
+  "cols": [
+    {"label": "Bank 1", "js": "mites.length=0;const M=CAP_B[0];P.x=M.x;P.y=M.y+.2;camX=P.x-VW/TS/2;camY=P.y-VH/TS/2"},
+    {"label": "Bank 2", "js": "mites.length=0;const M=CAP_B[3];P.x=M.x;P.y=M.y+.2"},
+    {"label": "Bank 3", "js": "mites.length=0;const M=CAP_B[6];P.x=M.x;P.y=M.y+.2"}
+  ],
+  "settle": 40
+}
