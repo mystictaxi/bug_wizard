@@ -104,6 +104,7 @@ props/furniture/door_wood.js
 world/wood-doors.js
 props/furniture/fountain.js
 props/furniture/big_bed.js
+props/furniture/high_altar.js
 props/furniture/great_table.js
 props/furniture/rug.js
 props/wall/window.js

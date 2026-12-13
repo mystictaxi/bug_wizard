@@ -42,6 +42,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `door_wood` | furn DOOR | Wooden door (Action opens it; locked ones burn) | `props/furniture/door_wood.js` | `door_wood` |
 | `fountain` | furn FOUNT | Fountain | `props/furniture/fountain.js` | `fountain` |
 | `big_bed` | cover BIGBED | Big bed | `props/furniture/big_bed.js` | `big_bed` |
+| `high_altar` | cover HALTAR | High altar (monastery) | `props/furniture/high_altar.js` | `high_altar` |
 | `great_table` | cover GTABLE | Great table | `props/furniture/great_table.js` | `great_table` |
 | `rug` | cover RUG | Rug | `props/furniture/rug.js` | `rug` |
 | `window` | wall window | Window | `props/wall/window.js` | `win_clear`, `win_stained` |
@@ -143,7 +144,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 18 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1UP, L1, apIn, cellRect |
 | `levels/crypt.js` | 204 | L1CR, CRY_G, cryptLayout, cryptChests, J0start, cryptAbbey, cryptRooms, cryptChapelBug, cryptChestOrbs, cryptChestTick, cryptDress, cryptWalls, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs |
-| `levels/crypt-bell.js` | 106 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, cryptTollTick |
+| `levels/crypt-bell.js` | 111 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, cryptTollTick, cryptAltarQueue |
 | `levels/crypt-flotsam.js` | 46 | FLOT, FLOT_K, cryptFlotLay, cryptFlotTick, cryptFlotQueue, cryptFlotDraw |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 143 | wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
@@ -236,6 +237,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/wood-doors.js` | 121 | WDR, WD_PAL, WDOORS, wdPal, wdIdx, wdPlace, wdAdopt, wdOf, wdWhole, wdNear, wdBarred, WD_SAY, wdOpen, wdAng, wdFade, WD_B4, wdLeaf, wdArchTop, wdArchDraw, wdDraw, wdQueue |
 | `props/furniture/fountain.js` | 26 | — |
 | `props/furniture/big_bed.js` | 19 | — |
+| `props/furniture/high_altar.js` | 20 | — |
 | `props/furniture/great_table.js` | 8 | — |
 | `props/furniture/rug.js` | 7 | — |
 | `props/wall/window.js` | 42 | — |
@@ -298,14 +300,14 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
-| `creatures/undead/ghoul.js` | 147 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, ghoulPlace, ghoulRing, ghoulLetGo, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulHeld, ghoulUpdate, ghoulStudio |
+| `creatures/undead/ghoul.js` | 152 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, ghoulPlace, ghoulRing, GH_MAXHOLD, ghoulLetGo, ghoulLetGoAll, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulHeld, ghoulUpdate, ghoulStudio |
 | `creatures/pixel-model.js` | 36 | pmGrid, pmBlot, pmLit, pmFacing, PM_ANG, pmLight |
 | `creatures/bugs/dragonfly.js` | 65 | dflies, DF, DF_RAMP, dflyParts, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, dflyUpdate, dflyStudio |
 | `creatures/salamander.js` | 110 | salas, SL, SL_RAMP, salParts, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
 | `creatures/turtle.js` | 248 | turts, TT, TT_RAMP, turtTop, turtParts, TT_SWN, turtScale, TT_GW, turtGrid, turtArt, hatchParts, hatchArt, turtExt, turtHead, turtPose, turtHeadArt, turtNeckArt, drawTurtLash, drawTurt, drawTurtUnder, drawHatch, turtLive, hatchLive, hurtTurt, hurtHatch, hatchOrb, turtFree, ttCine, ttCineTick, turtPlace, turtRoam, turtNear, turtFlies, hatchWave, turtTopZ, turtLift, turtRow, turtUpdate, turtStudio, hatchStudio |
 | `creatures/undead/skull-chain.js` | 463 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
-| `render/lights.js` | 48 | drawLights, dodgeOp, drawLights0 |
+| `render/lights.js` | 49 | drawLights, dodgeOp, drawLights0 |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
 | `render/crt-shader.js` | 77 | RETRO, retroInit, sh, mat3, b, tx, t2, vec3, retroOv, retroFx, g, N |
 | `core/main-loop.js` | 8 | frame, start, invoice |

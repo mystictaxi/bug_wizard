@@ -51,7 +51,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   /* no knee-deep sinks (owner, Dec 10: get rid of the deeper squares); the code still reads J.deep if a level lists some */
   /* the abbey: the hand-laid south half, as the level file gives it, and the cloister's arcade (piers round the garth, 5 apart) */
   for(const a of J.abbey||[])R.push(Object.assign({},base,{role:'abbey',wing:'abbey',grade:'chamber'},a));
-  {const g=(J.abbey||[]).find(a=>a.id==='ab_garth');if(g){const[x,y,w,h]=g.rects[0];for(let q=0;q<=w;q+=5)for(const yy of[y-1,y+h])cols.push([x-1+Math.min(q,w),yy,1,4.4,'pier']);for(let q=5;q<h;q+=5)for(const xx of[x-1,x+w])cols.push([xx,y-1+q,1,4.4,'pier'])}}
+  {const c=(J.abbey||[]).find(a=>a.id==='ab_cloister');if(c){const[x,y,w,h]=c.rects[0],m=x+w/2;/* the cloister: a hall of piers 4 apart all through it, the walk from the refectory to the church doors kept clear down the middle */for(let yy=y+3;yy<y+h-2;yy+=4)for(let xx=x+2;xx<x+w-1;xx+=4){if(Math.abs(xx+.5-m)<3)continue;cols.push([xx,yy,1,4.4,'pier'])}}}
   J.regions=R;J.deep=[];J.cols=cols;levelIn(J);return J}
 // the statue halls: stone monks at prayer on plinths (2x2 tiles) in two rows of two, on the
 // chamber's axes (a lane 4 tiles wide down the middle, 3 round the walls), and the dead lie about in the water as skeletons in the player's proportions (big skull, short body: ch, as the forest's)
@@ -78,7 +78,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   cryptSecretSet();
   {const r=RR('ab_nightn');if(r){const d=wdPlace(r[0],r[1]+r[3]-1,r[2],{locked:1,sw:-1});d.burn=[r[0]+r[2]/2,r[1]+r[3]+2.2];L1.nightDoor=d}}
   // the choir: candle stands either side of the north door, the stalls down both walls
-  {const r=RR('ab_choir');if(r){const[x,y,w,h]=r;cand(x+6,y);cand(x+w-7,y);const pn=Math.floor((w-6)/2)-1;for(let q=9;q<h-1;q+=2){run(x+2,y+q,pn,FT.PEW,2,0);run(x+w-2-pn,y+q,pn,FT.PEW,2,0)}/* pews in its south half, facing north to the altar end; the dead stand in the north */}}
+  {const r=RR('ab_choir');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)-3;L1.altar=null;/* the high altar on its stepped stage, a walk left behind it to the north wall (the false wall opens behind the altar) */if(cover(m,y+2,7,2,FT.HALTAR))L1.altar={x:m+3.5,y:y+2.6};cand(m-2,y+2);cand(m+8,y+2);const pn=Math.floor((w-6)/2)-1;for(let q=11;q<h-1;q+=2){run(x+2,y+q,pn,FT.PEW,2,0);run(x+w-2-pn,y+q,pn,FT.PEW,2,0)}/* pews in its south half, facing north to the altar end; the dead stand in the north */}}
   // the nave: the pews shoved about when the dead got up, some still in rows, some slewed round end-on, so the way south to the bell winds through them
   {const r=RR('ab_nave');if(r){const[x,y,w,h]=r,PW=(a,b,d)=>{const k=a+b*W;if(a<=x||a>=x+w-1||solid[k]===7)return;put(a,b,FT.PEW,2,d)};
     [[5,1],[13,0],[21,1],[29,0],[37,1]].forEach(([dy,gapE],q)=>{if(dy>=h-3)return;const yy=y+dy,g0=gapE?x+w-6:x+2;
@@ -87,7 +87,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
         for(let b=1;b<=len;b++)PW(sx,up?yy-b:yy+1+b,1)}
       /* one or two left square in a short row between the lines */if(dy+5<h-2){const sx=x+2+Math.floor(Math.random()*(w-8));for(let a=0;a<3;a++)PW(sx+a,yy+4,0)}})}}
   // the refectory: two long tables down its length in sections, laid for a meal, chairs along both sides facing in
-  {const r=RR('swarm_ref');if(r){const[x,y,w,h]=r;for(const tx of[x+3,x+w-5])for(let ty=y+3;ty+6<=y+h-3;ty+=9){if(!block(tx,ty,2,6,FT.TABLE,2))continue;for(let b=0;b<6;b++){feast[tx+(ty+b)*W]=feast[tx+1+(ty+b)*W]=1;if(Math.random()<.8)put(tx-1,ty+b,FT.CHAIR,2,1);if(Math.random()<.8)put(tx+2,ty+b,FT.CHAIR,2,3)}}cand(x+1,y);cand(x+w-2,y)}}
+  {const r=RR('swarm_ref');if(r){const[x,y,w,h]=r;for(const tx of[x+2,x+w-4])for(let ty=y+3;ty+6<=y+h-3;ty+=9){if(!block(tx,ty,2,6,FT.TABLE,2))continue;for(let b=0;b<6;b++){feast[tx+(ty+b)*W]=feast[tx+1+(ty+b)*W]=1;if(Math.random()<.8)put(tx-1,ty+b,FT.CHAIR,2,1);if(Math.random()<.8)put(tx+2,ty+b,FT.CHAIR,2,3)}}cand(x+1,y);cand(x+w-2,y)}}
   // the kitchen: a cauldron, barrels, sacks
   {const r=RR('ab_kitchen');if(r){const[x,y,w,h]=r,K=(a,b,f,v,d)=>{const k=x+a+(y+b)*W;if((solid[k]&&solid[k]!==11)||AB[k]<0||a<2&&b>=2&&b<=7)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true}/* the way in from the refectory (west) kept clear */;
     for(let a=2;a<6;a++)K(a,0,FT.SHELF,2);K(w-4,0,FT.OVEN,10);K(w-3,0,FT.OVEN,10);K(w-2,1,FT.CAULD,10);/* shelves of crocks, the bread oven, the great pot */

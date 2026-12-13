@@ -1,0 +1,37 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  16,
+  13
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;L1.church={woke:1}",
+ "each": "skulls.length=0;cryptFlotTick(1/30)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "High altar: the dead at prayer before it, the false wall behind",
+ "rows": [
+  {
+   "label": "Choir",
+   "js": "P.x=47.5;P.y=86.5;P.face=1;camX=53.5;camY=88"
+  },
+  {
+   "label": "Wall up",
+   "js": "P.x=47.5;P.y=86.5;camX=53.5;camY=88;{const sc=L1.secret;if(sc&&sc.st==='shut'){sc.st='open';for(const k of sc.ks){solid[k]=0;wallH[k]=0}}}"
+  }
+ ],
+ "anchor": [
+  53.5,
+  87
+ ]
+}

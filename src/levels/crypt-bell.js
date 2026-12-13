@@ -2,19 +2,21 @@
    The dead stand packed in the choir, facing its north door, at prayer ('pray'): they stand there till you come within reach, or burn one.
    The bell rope hangs in the tower at the nave's south end. Pull it (Action) and the bell tolls: every one of them still at prayer turns
    and wades to it ('toll'), down the wrecked nave, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
-const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:60,SPREAD:14,FAST:1.5,LONE:[['ab_dorm',2],['ab_kitchen',2],['ab_court',1],['ab_chapter',1]],LWAKE:4.2/* the lone ones see you further off */};
+const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:60,SPREAD:14,FAST:1.5,LONE:[['ab_dorm',1,2],['ab_kitchen',1,2],['ab_court',1,2],['ab_chapter',1,2]]/* [room, standing, risen out of the algae when you come near] */,LWAKE:4.2/* the lone ones see you further off */};
 /* the dead in the choir, in rows between its stalls */
 function cryptHorde(){L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
-  /* packed in the choir's north half, in front of the false wall: no way past them but through them */for(let yy=y+1.3;yy<y+8.6;yy+=BELL.ROW)for(let xx=x+3;xx<x+w-3;xx+=1.05){const gx=xx+rnd(-.25,.25),gy=yy+rnd(-.2,.2);if(!ghoulFree(gx,gy))continue;out.push([gx,gy])}
+  /* packed in the choir below the altar's steps, facing it: no way past them but through them */for(let yy=y+4.6;yy<y+10.6;yy+=BELL.ROW)for(let xx=x+3;xx<x+w-3;xx+=1.05){const gx=xx+rnd(-.25,.25),gy=yy+rnd(-.2,.2);if(!ghoulFree(gx,gy))continue;out.push([gx,gy])}
   shuffle(out);const all=out.slice(0,BELL.N);
   /* and some spread through the rest of the church, alone or in twos, standing at prayer among the pews and the fallen roof */
   {const nv=L1.regions.find(q=>q.id==='ab_nave');if(nv){const[nx,ny,nw,nh]=nv.rects[0];for(let tr=0,n=0;n<BELL.SPREAD&&tr<600;tr++){const gx=nx+1.5+Math.random()*(nw-3),gy=ny+2+Math.random()*(nh-4);
       if(!ghoulFree(gx,gy)||all.some(([a,b])=>Math.hypot(a-gx,b-gy)<(n&1?1.2:3.5)))continue;all.push([gx,gy]);n++}}}
   for(const[gx,gy]of all)ghouls.push({x:gx,y:gy,st:'pray',horde:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:-1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})
   /* and a few standing about the rest of the abbey where the brothers lived, alone or in twos, facing anywhere: they turn on you when you come near */
-  for(const[id,n]of BELL.LONE){const q=L1.regions.find(o=>o.id===id);if(!q)continue;const[rx,ry,rw,rh]=q.rects[0];
+  for(const[id,n,nr]of BELL.LONE){const q=L1.regions.find(o=>o.id===id);if(!q)continue;const[rx,ry,rw,rh]=q.rects[0];
     for(let tr=0,k=0;k<n&&tr<400;tr++){const gx=rx+1+Math.random()*(rw-2),gy=ry+1+Math.random()*(rh-2),kk=Math.floor(gx)+Math.floor(gy)*W;if(!CRY.d[kk]||!ghoulFree(gx,gy)||Math.hypot(gx-SX,gy-SY)<8||ghouls.some(o=>Math.hypot(o.x-gx,o.y-gy)<1.6))continue;
-      const a=Math.random()*6.283;ghouls.push({x:gx,y:gy,st:'pray',horde:1,lone:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:Math.cos(a),fy:Math.sin(a),fr:0,gr:rnd(2,5),bt:rnd(1,4)});k++}}}
+      const a=Math.random()*6.283;ghouls.push({x:gx,y:gy,st:'pray',horde:1,lone:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:Math.cos(a),fy:Math.sin(a),fr:0,gr:rnd(2,5),bt:rnd(1,4)});k++}
+    /* and some lying under the scum, that come up round you together (the maze's ambush) */let A=null;for(let tr=0,k=0;k<nr&&tr<400;tr++){const gx=rx+1+Math.random()*(rw-2),gy=ry+1+Math.random()*(rh-2),kk=Math.floor(gx)+Math.floor(gy)*W;if(!CRY.d[kk]||!ghoulFree(gx,gy)||Math.hypot(gx-SX,gy-SY)<8||ghouls.some(o=>Math.hypot(o.x-gx,o.y-gy)<1.6)||A&&Math.hypot(A.x-gx,A.y-gy)>3)continue;
+      A=A||{x:gx,y:gy,sprung:0};ghouls.push({x:gx,y:gy,amb:A,st:'sunk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});k++}}}
 /* the rope's place: the middle of the tower */
 function cryptBellAt(){if(L1.bell)return L1.bell;const r=L1.regions.find(q=>q.id==='ab_tower');if(!r)return null;const[x,y,w,h]=r.rects[0];L1.bell={x:x+w/2,y:y+h/2-.5,rung:0,sw:-9};L1.bells=[L1.bell];return L1.bell}
 function cryptBellNear(){if(!CRM)return null;const b=cryptBellAt();return b&&Math.hypot(P.x-b.x,(P.y-b.y)*1.3)<BELL.REACH?b:null}
@@ -104,3 +106,6 @@ function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll,mz=L1.
   if(L1.tense&&inMaze)L1.tense=0;if(!T)return;T.T+=dt;if(T.T>BTOLL.FOR||(inMaze&&T.T>20)){L1.toll=null;return}
   if((T.k-=dt)>0)return;T.k=BTOLL.EVERY*rnd(.9,1.1);const b=cryptBellAt();if(!b)return;b.sw=t;if(!AC||muted)return/* heard, not listened for (the bot ignores it) */;
   const d=Math.hypot(P.x-b.x,P.y-b.y);sfxAt('tollbell',clamp(1-d/BTOLL.FAR,.1,1)*.9)}
+/* the high altar stands tall (its steps, the cross): drawn in the depth pass at its front row, so the north wall behind never covers it */
+function cryptAltarQueue(vis){if(!CRM||!L1.altar)return;const k=Math.floor(L1.altar.x)+Math.floor(L1.altar.y)*W,cv=coverOf&&coverOf[k]>=0?covers[coverOf[k]]:null;if(!cv||cv.f!==FT.HALTAR||!vis(cv.x+cv.w/2,cv.y,8))return;
+  const cx=cv.x+cv.w/2;draw.dq.push([depthRow(cx,cv.y+cv.h-.05),()=>drawCover(cv),cx,cv.y+cv.h])}

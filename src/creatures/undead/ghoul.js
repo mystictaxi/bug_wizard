@@ -86,7 +86,7 @@ function ghoulFlameOver(){if(FJ.empty||!ghouls.length)return;fjRender();if(!FJ.b
     const sv=ctx;ctx=g2;drawGhoul.k=1;try{drawGhoul(g)}finally{drawGhoul.k=0;ctx=sv}
     g2.globalCompositeOperation='source-in';g2.globalAlpha=1;for(const o of rows)g2.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);g2.globalCompositeOperation='source-over';
     ctx.save();ghoulCut(ctx,g);ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;const dx=Math.floor(T.a*bx+T.e),dy=Math.floor(T.d*by+T.f),dw=Math.ceil(T.a*bW),dh=Math.ceil(T.d*bH);ctx.drawImage(M,dx,dy,dw,dh,dx,dy,dw,dh);ctx.restore()}}
-/* drawn over him: ghouls just south of him, and one biting him from beside or in front (from behind it stays behind him) */function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&(P.gheld===g&&!P.cocoon&&g.y>P.y-.2||g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6)){ctx.save();ghoulCut(ctx,g);drawGhoul(g);ctx.restore()}}
+/* drawn over him: ghouls just south of him, and one biting him from beside or in front (from behind it stays behind him) */function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&(ghoulHolds(g)&&!P.cocoon&&g.y>P.y-.2||g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6)){ctx.save();ghoulCut(ctx,g);drawGhoul(g);ctx.restore()}}
 /* the redraws over the player and the flame (ghoulFront, ghoulFlameOver) come after the depth pass: cut out every column standing south of the
    ghoul, or it is painted over the pillar that hides it (owner, Dec 11: ghouls clipped through the columns) */
 function ghoulCut(c,g){const u=Math.max(1,Math.round(TS/16));let any=0;c.beginPath();c.rect(-1e4,-1e4,3e4,3e4);
@@ -96,26 +96,30 @@ function ghoulCut(c,g){const u=Math.max(1,Math.round(TS/16));let any=0;c.beginPa
 const GH_RISE=1.7,GH_DIE=1.4,GH_SLOW=.4/* real slow until close (owner) */,GH_LUNGE=5.2,GH_REACH=2.4,GH_HP=15/* half (owner, Dec 11) */,GH_WAKE=3.4,GH_SHAKE=6;
 /* where they lie: in ambushes (owner: "they rise in groups... always multiple, from different directions"): a spot in the water well away from the start,
    and three or four round it, 3 to 4.5 tiles out, spread round the circle; each ambush at least 16 tiles from the next */
-function ghoulPlace(){ghouls=[];if(!CRY)return;const cand=[],wet=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&CRY.d[k]&&!solid[k]};
+function ghoulPlace(){ghouls=[];P.gheld=null;P.gx=[];if(!CRY)return;const cand=[],wet=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&CRY.d[k]&&!solid[k]};
   for(let k=0;k<N;k++){if(!CRY.d[k]||solid[k])continue;const x=k%W+.5,y=((k/W)|0)+.5;if(Math.hypot(x-SX,y-SY)<16)continue;{const ab=L1.abR&&L1.abR(x,y);if(ab&&!/^ab_(cloister|garth|alley|night)$/.test(ab))continue}/* the abbey's rooms keep their own dead */if((CRY.sw||[]).some(S=>{const[rx,ry,rw,rh]=S.rect;return x>rx-3&&x<rx+rw+3&&y>ry-3&&y<ry+rh+3}))continue;/* the flooded halls raise their own (crySwarmTick) */cand.push([x,y])}
   const amb=[];for(let tr=0;tr<3000&&amb.length<13&&cand.length;tr++){const[cx,cy]=cand[Math.floor(Math.random()*cand.length)];if(amb.some(a=>Math.hypot(a.x-cx,a.y-cy)<11))continue;/* packs all through the crypt (owner, Dec 11: more ghouls) */
     const n=Math.random()<.5?4:5,a0=Math.random()*6.283,mem=[];for(let i=0;i<n;i++){for(let q=0;q<12;q++){const a=a0+i*6.283/n+rnd(-.4,.4),r=rnd(3,4.5),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(wet(x,y)&&ghoulFree(x,y)&&sightClr(cx,cy,x,y)&&!mem.some(m=>Math.hypot(m.x-x,m.y-y)<1.6)){mem.push({x,y});break}}}
     if(mem.length<3)continue;const A={x:cx,y:cy,sprung:0};amb.push(A);for(const m of mem)ghouls.push({x:m.x,y:m.y,amb:A,st:'sunk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}cryptHorde()}
 function ghoulRing(g){if(CRY)(CRY.wr||(CRY.wr=[])).push({x:g.x,y:g.y+.2,b:t})}
-function ghoulLetGo(g){if(P.gheld===g){P.gheld=null;P.inv=Math.max(P.inv,1)}}
+/* more than one can have you (Gage, Dec 13: don't get pinned in a crowd): the first is P.gheld, the rest hang on in P.gx, each biting */
+const GH_MAXHOLD=3;function ghoulHolds(g){return P.gheld===g||!!(P.gx&&P.gx.includes(g))}
+function ghoulLetGo(g){if(P.gx){const i=P.gx.indexOf(g);if(i>=0)P.gx.splice(i,1)}if(P.gheld===g){P.gheld=null;if(P.gx&&P.gx.length){/* the next one still has you */P.gheld=P.gx.shift();P.ghN=0;P.ghA=null}else P.inv=Math.max(P.inv,1)}}
+function ghoulLetGoAll(){const hs=[P.gheld,...(P.gx||[])].filter(Boolean);P.gx=[];P.gheld=null;if(hs.length)P.inv=Math.max(P.inv,1);return hs}
 function hurtGhoul(g,d){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='rise'&&g.k<.4)return;g.hp-=d;g.flash=.1;if(g.hp<=0){ghoulLetGo(g);g.st='die';g.k=0;bigKills++;bestNote('ghoul');fuelKillDrop(g.x,g.y);sfx('gdie');ghoulRing(g);txt(g.x,g.y-1,'+'+award('ghoul'),'#ffcf5a',18);burst(g.x,g.y-.6,26,'#22501f',5);burst(g.x,g.y-.6,12,'#9a90b4',4)}}
 function ghoulJet(j){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&Math.hypot(g.x-j.x,g.y-.3-j.y)<.6&&(g._fh=t))hurtGhoul(g,.25*FHEAT())}
 /* a bomb (owner, Dec 11: bombs hurt ghouls): 12 of its 15, thrown back up to a tile and staggered; one holding you lets go */
 function ghoulBomb(cx,cy,tx,ty){for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||!inArea(g.x,g.y,tx,ty))continue;
-  if(P.gheld===g)P.gheld=null;hurtGhoul(g,12);if(g.st==='die')continue;g.st='rec';g.k=0;g.cd=Math.max(g.cd||0,1.6);
+  if(ghoulHolds(g))ghoulLetGo(g);hurtGhoul(g,12);if(g.st==='die')continue;g.st='rec';g.k=0;g.cd=Math.max(g.cd||0,1.6);
   const dx=g.x-cx,dy=g.y-cy,l=Math.hypot(dx,dy)||1;for(let s=1;s>0;s-=.25){const nx=g.x+dx/l*s,ny=g.y+dy/l*s;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny;break}}}}
 function ghoulFree(x,y){const r=.3;return!isSolid(Math.floor(x-r),Math.floor(y-r))&&!isSolid(Math.floor(x+r),Math.floor(y-r))&&!isSolid(Math.floor(x-r),Math.floor(y+r))&&!isSolid(Math.floor(x+r),Math.floor(y+r))}
 /* held: the ghoul has you and bites; shake the stick back and forth to tear free (each sharp swing of the stick the other way counts) */
-function ghoulHeld(dt){const g=P.gheld;if(!g)return;if(state!=='play'||g.st!=='hold'){P.gheld=null;return}P.vx=P.vy=0;
+function ghoulHeld(dt){if(P.gx&&P.gx.length){P.gx=P.gx.filter(o=>o.st==='hold');if(!P.gheld&&P.gx.length)P.gheld=P.gx.shift()}const g=P.gheld;if(!g)return;if(state!=='play'||g.st!=='hold'){ghoulLetGo(g);return}P.vx=P.vy=0;
+  if(P.gx)for(const o of P.gx){o.bite=(o.bite||0)-dt;if(o.bite<=0){o.bite=1.1+rnd(0,.3);o.bk=t;sfx('squish');P.inv=0;hurtPlayer(1)}}/* the others bite too */
   const ix=P.inx||0,iy=P.iny||0,l=Math.hypot(ix,iy);if(l>.5){const a=Math.atan2(iy,ix);if(P.ghA==null)P.ghA=a;else{let d=Math.abs(a-P.ghA);if(d>Math.PI)d=6.283-d;if(d>2){P.ghA=a;P.ghN=(P.ghN||0)+1;shake=Math.max(shake,.12);burst(P.x,P.y-.3,3,'#22501f',2)}else if(d>1.2)P.ghA=a/* a new way to shake from (he was holding down when grabbed, then shakes left-right): count from there */}}
   if((P.ghN||0)>=GH_SHAKE){/* torn free: it stumbles back */const d=Math.hypot(g.x-P.x,g.y-P.y)||1,nx=g.x+(g.x-P.x)/d,ny=g.y+(g.y-P.y)/d;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}g.st='rec';g.k=0;g.cd=2.2;ghoulLetGo(g);sfx('free');return}
   g.bite=(g.bite||0)-dt;if(g.bite<=0){g.bite=1.1;g.bk=t;sfx('squish');P.inv=0;hurtPlayer(1);shake=Math.max(shake,.2)}}
-function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;return}
+function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;P.gx=[];return}
   for(const g of ghouls){g.flash-=dt;if(g.eaten)continue;/* on the head's tongue */
     if(g.studio){ghoulStudio(g,dt);continue}
     const d=Math.hypot(P.x-g.x,P.y-g.y),fi=fidx(g.x,g.y);
@@ -128,16 +132,17 @@ function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;return}
     g.k+=dt;
     if(g.st==='die'){if(g.k>=GH_DIE)g.gone=1;continue}
     if(g.st==='rise'){g.fx=P.x-g.x;g.fy=P.y-g.y;if(g.k>=GH_RISE){g.st='walk';g.k=0;g.gr=rnd(1,3);g.cd=rnd(0,.8)}if(Math.random()<dt*3)ghoulRing(g);continue}
-    if(g.st==='hold'){if(P.gheld!==g){g.st='rec';g.k=0;g.cd=2;continue}const a=Math.atan2(g.y-P.y,g.x-P.x);{const hx=P.x+Math.cos(a)*.55,hy=P.y+Math.sin(a)*.55;/* clinging on, it never steps into a pillar or wall */if(ghoulFree(hx,hy)){g.x=hx;g.y=hy}else{if(ghoulFree(hx,g.y))g.x=hx;if(ghoulFree(g.x,hy))g.y=hy}}g.fx=P.x-g.x;g.fy=P.y-g.y;continue}
+    if(g.st==='hold'){if(!ghoulHolds(g)){g.st='rec';g.k=0;g.cd=2;continue}const a=Math.atan2(g.y-P.y,g.x-P.x);{const hx=P.x+Math.cos(a)*.55,hy=P.y+Math.sin(a)*.55;/* clinging on, it never steps into a pillar or wall */if(ghoulFree(hx,hy)){g.x=hx;g.y=hy}else{if(ghoulFree(hx,g.y))g.x=hx;if(ghoulFree(g.x,hy))g.y=hy}}g.fx=P.x-g.x;g.fy=P.y-g.y;continue}
     if((g.gr-=dt)<=0){g.gr=rnd(3,6);if(d<12)sfx('groan')}
     g.cd-=dt;
     if(d<.75&&d>0){/* never inside you: one that isn't holding you stands off */const p=.75-d,nx=g.x-(P.x-g.x)/d*p,ny=g.y-(P.y-g.y)/d*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}
     if(g.st==='walk'){const[sx,sy]=steerH(g.x,g.y,P.x,P.y);g.fx=sx;g.fy=sy;if(d>.8){const s=GH_SLOW*(g.horde?BELL.FAST:1)/* the church's dead: quicker than the rest */*dt,nx=g.x+sx*s,ny=g.y+sy*s;if(ghoulFree(nx,g.y))g.x=nx;if(ghoulFree(g.x,ny))g.y=ny;g.fr=(g.fr||0)+dt*2;g.mvT=t}/* its rings and the stirred scum come from the water's own pass (cryWaders) */
       for(const o of ghouls)if(o!==g&&o.st!=='sunk'&&o.st!=='die'&&o.st!=='wait'){const dx=g.x-o.x,dy=g.y-o.y,dd=Math.hypot(dx,dy);if(dd<.85&&dd>0){const p=(.85-dd)*.5,nx=g.x+dx/dd*p,ny=g.y+dy/dd*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}}
-      if(d<GH_REACH&&g.cd<=0&&!P.gheld&&sightClr(g.x,g.y,P.x,P.y)){g.st='wind';g.k=0;g.fx=P.x-g.x;g.fy=P.y-g.y}}
+      if(d<GH_REACH&&g.cd<=0&&(!P.gheld||1+(P.gx?P.gx.length:0)<GH_MAXHOLD)&&!ghoulHolds(g)&&sightClr(g.x,g.y,P.x,P.y)){g.st='wind';g.k=0;g.fx=P.x-g.x;g.fy=P.y-g.y}}
     else if(g.st==='wind'){g.fx=P.x-g.x;g.fy=P.y-g.y;if(g.k>=.28){g.st='lunge';g.k=0;sfx('gswipe');const l=Math.hypot(g.fx,g.fy)||1;g.lx=g.fx/l;g.ly=g.fy/l}}
     else if(g.st==='lunge'){/* a quick lunge with its arms: if it reaches you it has you */const s=GH_LUNGE*dt,nx=g.x+g.lx*s,ny=g.y+g.ly*s;if(ghoulFree(nx,g.y))g.x=nx;if(ghoulFree(g.x,ny))g.y=ny;g.fr=(g.fr||0)+dt*8;
-      if(Math.hypot(P.x-g.x,P.y-g.y)<.75&&!P.gheld&&P.inv<=0&&!P.fly&&!P.grabbed&&state==='play'){g.st='hold';g.k=0;g.bite=.45;P.gheld=g;P.ghN=0;P.ghA=null;shake=Math.max(shake,.3);if(!ghoulHeld.told){ghoulHeld.told=1;showBanner('GRABBED','shake the stick to tear free','#c8d0a0')}}
+      if(Math.hypot(P.x-g.x,P.y-g.y)<.75&&P.gheld&&!ghoulHolds(g)&&1+(P.gx?P.gx.length:0)<GH_MAXHOLD&&!P.fly&&!P.grabbed&&state==='play'){/* you are already held: it takes hold too */g.st='hold';g.k=0;g.bite=.6;(P.gx||(P.gx=[])).push(g);shake=Math.max(shake,.3)}
+      else if(Math.hypot(P.x-g.x,P.y-g.y)<.75&&!P.gheld&&P.inv<=0&&!P.fly&&!P.grabbed&&state==='play'){g.st='hold';g.k=0;g.bite=.45;P.gheld=g;P.ghN=0;P.ghA=null;shake=Math.max(shake,.3);if(!ghoulHeld.told){ghoulHeld.told=1;showBanner('GRABBED','shake the stick to tear free','#c8d0a0')}}
       else if(g.k>=.42){g.st='rec';g.k=0;g.cd=1.6}}
     else if(g.st==='rec'){if(g.k>=.9){g.st='walk';g.k=0}}}
   ghoulHeld(dt);ghouls=ghouls.filter(g=>!g.gone)}

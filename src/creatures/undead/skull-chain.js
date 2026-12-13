@@ -183,7 +183,7 @@ function skullInCone(e,x,y,a=SK_CONE){return Math.abs(skWrap(Math.atan2(x-e.x,y-
 function skullConeLa(e,la){const fa=Math.atan2(Math.cos(e.yaw),Math.sin(e.yaw));return fa+Math.max(-SK_CONE,Math.min(SK_CONE,skWrap(la-fa)))}
 /* flung away from it along (dx, dy), as far as there is room (up to L) */
 function skullFling(dirs,Lmax,dmg){const room=(x,y)=>{const l=Math.hypot(x,y)||1;x/=l;y/=l;let L=0;for(let s=.25;s<=Lmax;s+=.25){if(isSolid(Math.floor(P.x+x*s),Math.floor(P.y+y*s)))break;L=s}return[x,y,L]};let fx=0,fy=1,L=-1;for(const[cx,cy]of dirs){const r=room(cx,cy);if(r[2]>L+.5)[fx,fy,L]=r;if(L>=3)break}
-  if(P.gheld)ghoulLetGo(P.gheld);L=Math.max(.3,L-.4);P.fly={x0:P.x,y0:P.y,x1:P.x+fx*L,y1:P.y+fy*L,t:0,T:.25+L*.04,h:.8+L*.08,z0:.2,dmg}}
+  if(P.gheld)ghoulLetGoAll();L=Math.max(.3,L-.4);P.fly={x0:P.x,y0:P.y,x1:P.x+fx*L,y1:P.y+fy*L,t:0,T:.25+L*.04,h:.8+L*.08,z0:.2,dmg}}
 /* the millipedes it brought up: alive ones */
 function skullBrood(){return mites.filter(m=>m.brood&&!m.dead)}
 /* you walk into its room: the game holds, the camera goes down to it, it rears open and roars, then back to you and the fight is on */
@@ -300,14 +300,14 @@ function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.p
   else if(e.st==='slap'){/* the tongue swung flat across the water through where you stand */e.lift=14;const f=Math.min(1,e.k/.32);e.la=e.a0+e.side*2.8*f;e.tl=Math.min(SK_SLAPL,SK_SLAPL*(.5+f*1.5));const[mx,my]=skullMouth(e);
     if(!e.hitP&&state==='play'&&P.inv<=0&&!P.fly&&!P.tongued){const ex=Math.cos(e.la),ey=Math.sin(e.la),q=clamp((P.x-mx)*ex+(P.y-my)*ey,0,e.tl),cx=mx+ex*q,cy=my+ey*q;
       if(Math.hypot(P.x-cx,P.y-cy)<.8){e.hitP=1;/* flung the way the tongue swings, and away from it */const room=(x,y)=>{const l=Math.hypot(x,y)||1;x/=l;y/=l;let L=0;for(let s=.25;s<=4.5;s+=.25){if(isSolid(Math.floor(P.x+x*s),Math.floor(P.y+y*s)))break;L=s}return[x,y,L]},ax=(P.x-e.x)/(d||1),ay=(P.y-e.y)/(d||1);let fx,fy,L=-1;for(const[cx2,cy2]of[[-ey*e.side+ax*.6,ex*e.side+ay*.6],[-ey*e.side+ax*1.5,ex*e.side+ay*1.5],[ax,ay],[-ey*e.side,ex*e.side]]){const r=room(cx2,cy2);if(r[2]>L+.5){[fx,fy,L]=r}if(L>=3)break}
-        if(P.gheld)ghoulLetGo(P.gheld);P.fly={x0:P.x,y0:P.y,x1:P.x+fx*Math.max(.3,L-.4),y1:P.y+fy*Math.max(.3,L-.4),t:0,T:.25+L*.04,h:.8+L*.08,z0:.2,dmg:SK_SLAP};sfx('hslap');shake=Math.max(shake,.4);hitstop=.05;burst(P.x,P.y-.4,8,'#8a3a3e',3)}}
+        if(P.gheld)ghoulLetGoAll();P.fly={x0:P.x,y0:P.y,x1:P.x+fx*Math.max(.3,L-.4),y1:P.y+fy*Math.max(.3,L-.4),t:0,T:.25+L*.04,h:.8+L*.08,z0:.2,dmg:SK_SLAP};sfx('hslap');shake=Math.max(shake,.4);hitstop=.05;burst(P.x,P.y-.4,8,'#8a3a3e',3)}}
     if(e.k>=.34){e.st='retract';e.k=0;e.cd=rnd(.6,1.2)}}
   else if(e.st==='wind'){const tg=e.tgt||P;face(Math.atan2(tg.x-e.x,tg.y-e.y));e.lift=Math.min(14,Math.round(e.k/.28*14));
     /* the tell: jaw wide, the head shuddering, the tongue tip writhing out over its lip toward you, a wet rattling hiss */if(!e.told){e.told=1;sfx('htell')}{const[mx,my]=skullMouth(e);e.la=skullConeLa(e,Math.atan2(tg.y-my,tg.x-mx))}e.tl=e.k<.2?0:Math.min(1.6,(e.k-.2)*4)*(.75+.25*Math.sin(e.k*30));e.la+=Math.sin(e.k*9)*.45/* swaying, tasting the air */;skullTellFx(e,dt);
     if(e.k>=SK_TELL&&!skullInCone(e,tg.x,tg.y)){if(e.k>1.6||e.tgt&&(e.tgt.gone||e.tgt.st==='die')){e.st='stalk';e.k=0;e.lift=0;e.tgt=null;e.tl=0;e.told=0;e.lean=0}}/* not in front of it yet: it holds the lash while it turns */
     else if(e.k>=SK_TELL){e.st='lash';e.k=0;e.tl=0;e.told=0;e.lean=0;const[mx,my]=skullMouth(e);e.la=skullConeLa(e,Math.atan2(tg.y-my,tg.x-mx)+(skullBlindTo(e,tg.x,tg.y)?(Math.random()<.5?-1:1)*rnd(.35,.7):0))/* blind that side, it lashes wide; never out of its face's way */;e.tRec=0;sfx('hlash')}}
   else if(e.st==='lash'){e.lift=14;if(!window.SK_LASH_HOLD)e.tl+=SK_LASH*dt;const[mx,my]=skullMouth(e),tx=mx+Math.cos(e.la)*e.tl,ty=my+Math.sin(e.la)*e.tl;
-    if(e.tgt){const g=e.tgt;if(g.st==='die'||g.gone){e.st='retract';e.k=0}else if(Math.hypot(g.x-tx,g.y-ty)<.9){if(P.gheld===g)ghoulLetGo(g);g.eaten=e;e.meal=g;e.st='reel';e.k=0;sfx('squish')}}
+    if(e.tgt){const g=e.tgt;if(g.st==='die'||g.gone){e.st='retract';e.k=0}else if(Math.hypot(g.x-tx,g.y-ty)<.9){if(ghoulHolds(g))ghoulLetGo(g);g.eaten=e;e.meal=g;e.st='reel';e.k=0;sfx('squish')}}
     else if(Math.hypot(P.x-tx,P.y-ty)<.7&&P.inv<=0&&!P.fly&&!P.gheld&&state==='play'){P.tongued=e;P.grabbed=true;P.vx=P.vy=0;P.ghN=0;P.ghA=null;e.st='reel';e.k=0;e.hurtR=0;sfx('squish');shake=Math.max(shake,.35);
       if(!skullUpdate.told){skullUpdate.told=1;showBanner('TONGUED','shake the stick to tear free','#c8d0a0')}}
     if(e.st==='lash'&&(e.tl>=SK_REACH||isSolid(Math.floor(tx),Math.floor(ty)))){e.st='retract';e.k=0;e.cd=rnd(.8,1.5)}}
