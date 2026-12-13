@@ -135,6 +135,8 @@ outdoors/garden-art.js
 outdoors/grass.js
 render/nes-flat-art.js
 outdoors/garden-draw.js
+render/wind-sway.js
+debug/sway-test.js
 outdoors/forest-canopy.js
 outdoors/pools.js
 render/crypt-water.js

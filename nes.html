@@ -8454,6 +8454,50 @@ function gardenOcc(){const G=gard;for(const T of G.trees){if(P.y<T.y+1.2&&P.y>T.
 // wind: leaves torn off the crowns drift and settle; the grass remembers where you walked for a moment
 // outdoors nothing drips from the sky: drops gather on the leaves and fall from the crowns, from the height of the clump they left
 function gardenDrips(){dripSpots.length=0;for(const T of gard.trees)for(let q=0;q<10;q++){const a=Math.random()*6.283,d=Math.sqrt(Math.random()),x=T.x+.5+Math.cos(a)*d*6.5,y=T.y+1.8+Math.sin(a)*d*5.5;if(isSolid(Math.floor(x),Math.floor(y))||(gard.wet&&gard.wet[Math.floor(x)+Math.floor(y)*W]))continue;/* none over a pond: their dark wet spots read as holes in the scum (owner, Dec 9) */dripSpots.push({x,y,z:6+Math.random()*3,t:Math.random()*6,per:rnd(4,10),wet:0})}}
+// Wind sway from one sprite: instead of a sprite drawn per bend, the code leans a single upright sprite each frame.
+// Every row of pixels slides sideways, rows higher above the root further (a bend, not a slant), always by whole art pixels,
+// so the foot stays put and the art stays crisp. It is the same maths a fragment shader would do: read the source at
+// (x - swayOff(y), y). An optional mask (same size; its alpha 0..255) says how much each part gives: 0 never moves
+// (a trunk, a post), 255 moves fully (leaves, seed heads).
+//   swayOff(h, bend, amp, curve)  sideways shift in art px of a row h (0 root .. 1 top) at bend -1..1, amp art px at the top
+//   swaySpr(c, bend, o)           the sprite c leant by bend; o: {amp, curve, root, mask}; cached per whole-pixel lean
+//   swayBend(x, y, sd)            the bend at a spot: the wind there (windAt, gusts rolling across the map) plus the thing's own flutter
+function swayOff(h,bend,amp,curve){return Math.round(bend*amp*Math.pow(Math.max(0,Math.min(1,h)),curve||1.6))}
+function swaySpr(c,bend,o){o=o||{};const w=c.width,h=c.height;let D=c._swd;if(!D){D=c._swd=c.getContext('2d').getImageData(0,0,w,h).data;let t0=h,b0=0;for(let q=0;q<w*h;q++)if(D[q*4+3]>0){const y=(q/w)|0;if(y<t0)t0=y;if(y>b0)b0=y}c._swt=t0;c._swb=b0}
+  const t0=c._swt,b0=o.root??c._swb,amp=o.amp??Math.max(1,Math.round((b0-t0)*.22)),cv=o.curve||1.6,tip=Math.round(bend*amp);
+  /* one copy per whole pixel the top moves: a gust walks through a handful of poses, never a new one each frame */const C=c._sw||(c._sw={}),key=tip+(o.mask?'m':'');if(C[key])return C[key];
+  const M=o.mask?(o.mask._swd||(o.mask._swd=o.mask.getContext('2d').getImageData(0,0,w,h).data)):null,b=tip/amp;
+  const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d'),im=g.createImageData(w,h),O=im.data;
+  for(let y=0;y<h;y++){const dx=swayOff((b0-y)/Math.max(1,b0-t0),b,amp,cv);for(let x=0;x<w;x++){/* gather: the pixel that lands here, as a shader would */let s=dx;if(M){const m=M[(y*w+x)*4+3]/255;s=Math.round(dx*m)}const sx=x-s;if(sx<0||sx>=w)continue;const p=(y*w+sx)*4,q=(y*w+x)*4;O[q]=D[p];O[q+1]=D[p+1];O[q+2]=D[p+2];O[q+3]=D[p+3]}}
+  g.putImageData(im,0,0);return C[key]=out}
+/* the wind at a spot, -1..1 about its lean: the map's breeze and gusts (windAt), and a quicker flutter of the thing's own so two plants never move as one */
+function swayBend(x,y,sd){const w=windAt(x,y)-.55,f=Math.sin(t*(2.1+(sd%7)*.13)+sd)*(.12+Math.abs(w)*.18);return Math.max(-1,Math.min(1,w*.75+f))}
+// Test bench for wind sway: a row of the forest's plants on a bare floor, either as drawn now (a sprite per bend, gB5's five poses;
+// bushes three flutter frames) or as one upright sprite leant by swaySpr. Off unless SWAYTEST is set (capture recipe wind-sway.json).
+//   SWAYTEST={mode:'drawn'|'sway', f:frame, x, y, cam:[x,y]} f drives the wind (15 a second) so two captures at the same f see the same gust
+let SWAYTEST=null;
+const SWT_PL=[['grass',0,0],['grass',9,1.6],['plant',0,3.4],['plant',5,5.3],['plant',10,7.1],['bush',0,8.6],
+  ['plant',29,.6,1.9],['plant',16,2.6,1.9],['plant',22,5,1.9],['plant',26,7.6,1.9],['grass',3,9.8,1.9]];
+function swtWind(ts,x,y){/* a scripted day's wind: breeze, a gust building at 1.5 s, holding, and dying away by 7 s */const g=ts<1.5?0:ts<3?(ts-1.5)/1.5*1.7:ts<5?1.7:ts<7.5?1.7*(1-(ts-5)/2.5):0;
+  let ph=0;for(let s=0;s<ts;s+=1/15){const gs=s<1.5?0:s<3?(s-1.5)/1.5*1.7:s<5?1.7:s<7.5?1.7*(1-(s-5)/2.5):0;ph+=(1+gs*1.9+.5*.35)/15}
+  const W0={...WIND};WIND.g=g;WIND.ph=ph;WIND.wob=.5;const w=windAt(x,y);Object.assign(WIND,W0);return w}
+function swtTip(c){/* how far a pose's top sits from the upright one's, to size the sway to the drawn bend */const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data;for(let y=0;y<h;y++){let s=0,n=0;for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>100){s+=x;n++}if(n)return s/n}return 0}
+function swayTestDraw(){const S=SWAYTEST;if(!S||state!=='play')return;const ts=(S.f||0)/15,u=Math.max(1,Math.round(TS/16)),L=4;
+  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
+  for(let n=0;n<SWT_PL.length;n++){const[kind,v,ox,oy]=SWT_PL[n],gx=S.x+ox,gy=S.y+(oy||0),sd=n*37+11;let sp,w,h,ax,ay,k=1,cur=null;
+    if(kind==='bush'){const A=gBushArt(S.bu||(S.bu={x:0,y:0,w:2,sd:4242})),wb=swtWind(ts,gx,gy);w=A.W0;h=A.H0;ax=w/2;ay=h-1;
+      if(S.mode==='sway'){const up=nesBake(A.fr[0],L,false),bd=Math.max(-1,Math.min(1,(wb-.36)*.5+Math.sin(ts*(2.4)+sd)*.25));sp=swaySpr(up,bd,{amp:2,curve:1.2})}
+      else{const fr=A.fr[Math.floor(ts*(2.5+3.5*Math.abs(wb))+sd%9)%3];sp=nesBake(fr,L,false);ctx.drawImage(sp,Math.round(X(gx)-ax*u+Math.round((wb-.36)*1.2)*u),Math.round(Y(gy)-ay*u),w*u,h*u);continue}
+      ctx.drawImage(sp,Math.round(X(gx)-ax*u),Math.round(Y(gy)-ay*u),w*u,h*u);continue}
+    if(kind==='grass'){const R=gGrassSpr()[v];cur=R;w=48;h=R[4].a.height;ax=24;ay=h-1}else{const pk=gPlantSpr()[v];cur=pk.row;w=pk.w;h=pk.h;ax=pk.ax;ay=pk.ay;k=pk.h>30?.9:.6}
+    const wb=swtWind(ts,gx,gy),b=Math.max(-4,Math.min(4,Math.round(wb*1.05*2.4*k)));
+    if(S.mode==='sway'){const up=nesBake(cur[4].a,L,false),T=cur._tip??(cur._tip=Math.round(swtTip(cur[8].a)-swtTip(cur[4].a))),fl=Math.sin(ts*(2.1+(sd%7)*.13)+sd)*(.1+Math.abs(wb)*.12);
+      sp=swaySpr(up,Math.max(-1,Math.min(1,wb*1.05*2.4*k/4+fl)),{amp:Math.max(1,Math.abs(T))})}
+    else sp=nesBake(cur[gB5(b)].a,L,false);
+    ctx.drawImage(sp,Math.round(X(gx)-ax*u),Math.round(Y(gy)-ay*u),w*u,h*u)}
+  ctx.restore()}
+/* the bench holds still: camera pinned on it (cam:[x,y]), no bugs wandering in */
+function swayTestPin(){const S=SWAYTEST;if(S.cam){camX=S.cam[0];camY=S.cam[1]}mites.length=0;beetles.length=0}
 // FOREST CANOPY (owner, Dec 9: "leaves and branches that halo around the map so we suggest the canopy is overhead"; the bottom "just tree leaves
 // bordering as if we are seeing over the tops of trees"; then "more like gnarly branches with leaves, not so lush"). One sprite for the whole map,
 // baked when the forest is laid out, drawn on the wall layer over the trees. Past the edge the margin goes to black; out of it gnarled limbs reach in
@@ -11270,7 +11314,7 @@ const N=RETRO.nes&&RETRO.np;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXT
   if(typeof hud!=='undefined'&&hud&&!STUDIO)o.drawImage(hud,0,0,ow,oh);if(TKC&&TKC.style.display!=='none')o.drawImage(TKC,0,0,ow,oh);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,RETRO.t2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,oc);gl.activeTexture(gl.TEXTURE0);retroOv(1)}
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
-function frame(now){const _bt=BENCH?performance.now():0;bogRainSnd();/* the bog's rain hiss follows the shower, and stops off the bog */if(state!=='play')try{updMusic(1/60)}catch(e){}let dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;if(hitstop>0){hitstop-=dt;dt*=.12}if(BENCH&&state==='play')benchTick(now);if(SPD>1&&state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT)update(dt);/* 2x speed: an extra step a frame */if(STUDIO&&state==='play')studioPre(dt);if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT)update(dt);if(PUBM&&PUB&&state==='play')pubTick(dt);if(state==='play'&&!STUDIO)rideTick(dt);if(STUDIO&&state==='play')studioPin();if(state!=='title'){draw();pubDraw();rideDraw();if(STUDIO&&STB()){/* the studio's plain backdrop, laid under everything once the frame is drawn: flat, never darkened by the lighting, and it fills the faint seams the floorless stage leaves (they read as a flashing grid through the palette pass) */ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-over';ctx.fillStyle=STUDIO.bgCol;ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}retroFx();inspFrame()}else{pubDraw();rideDraw()}if(CM.vis)cmDraw(Math.min(.05,dt));if(BENCH){BP.frame=(BP.frame||0)+performance.now()-_bt;BP._n=(BP._n||0)+1}requestAnimationFrame(frame)}
+function frame(now){const _bt=BENCH?performance.now():0;bogRainSnd();/* the bog's rain hiss follows the shower, and stops off the bog */if(state!=='play')try{updMusic(1/60)}catch(e){}let dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;if(hitstop>0){hitstop-=dt;dt*=.12}if(BENCH&&state==='play')benchTick(now);if(SPD>1&&state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT)update(dt);/* 2x speed: an extra step a frame */if(STUDIO&&state==='play')studioPre(dt);if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT)update(dt);if(PUBM&&PUB&&state==='play')pubTick(dt);if(state==='play'&&!STUDIO)rideTick(dt);if(STUDIO&&state==='play')studioPin();if(state!=='title'){if(SWAYTEST)swayTestPin();draw();pubDraw();rideDraw();if(SWAYTEST)swayTestDraw();if(STUDIO&&STB()){/* the studio's plain backdrop, laid under everything once the frame is drawn: flat, never darkened by the lighting, and it fills the faint seams the floorless stage leaves (they read as a flashing grid through the palette pass) */ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-over';ctx.fillStyle=STUDIO.bgCol;ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}retroFx();inspFrame()}else{pubDraw();rideDraw()}if(CM.vis)cmDraw(Math.min(.05,dt));if(BENCH){BP.frame=(BP.frame||0)+performance.now()-_bt;BP._n=(BP._n||0)+1}requestAnimationFrame(frame)}
 function start(fresh){FSPR.clear();FLC.c=null;unlockAudio();if(window.BOTWATCH&&!window.CYFORCE){let sd=0;try{sd=+localStorage.getItem('wx_botseed')||0}catch(e){}if(!sd||window.BOTNEW){sd=((Math.random()*4294967296)>>>0)||1;try{localStorage.setItem('wx_botseed',sd)}catch(e){}}window.BOTNEW=false;mapSeed=sd;window.BOTPREV=1}else if(window.BOTPREV){window.BOTPREV=0;mapSeed=0}else{if(state==='won'){job++;newSeed()}else if(fresh)newSeed()}reset();scInit();if(STUDIO)studioIsScene()?studioScene():studioStage();state='play';ov.classList.add('hide');updShBtn();for(const id of['viewBtn','openBtn'])document.getElementById(id).hidden=!SWARMM();if(SWARMM())swarmDrop();else if(!STUDIO&&!BOSSM&&nests.some(n=>n.state==='dormant')){showBanner(CARTM?'FIND THE NESTS':'FIND THE INFESTATION ZONES',CARTM?'set them alight':'','#ff7aa8');banner.life=2.6;banner.center=true;introT=2.6}/* centred, and you hold still until it goes */window.BOT=null;if(window.BOTWATCH)window.startBot()}
 
 function invoice(won){const order=['rescue','lost','flea','slick','big','sticky','slug','acid','moth','pill','beetle','centipede','spider','bomber','nest'];let rows='',d=0,total=0;

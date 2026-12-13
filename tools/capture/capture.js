@@ -14,10 +14,11 @@
 //   setup     code run once after the map opens;  each     code run at the start of every cell (after the clean)
 //   rows/cols [{label, js}]  the grid (either may be left out);  settle  frames stepped before the capture (default 10)
 //   note      a line under the title
+//   frames    {n, every, js, fps}: an animated sheet (GIF): each cell is caught n times, `every` frames apart, after running js (with f = 0..n-1)
 // Code runs in the game's scope (P, KS, MOD, mites, drops, swordSwing ...). Output: PNG (default tools/capture/out/<recipe>.png).
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..','..'),rp=process.argv[2];if(!rp){console.log('usage: node tools/capture/capture.js <recipe.json> [out.png]');process.exit(1)}
-const R=JSON.parse(fs.readFileSync(rp,'utf8')),out=process.argv[3]||path.join(__dirname,'out',path.basename(rp,'.json')+'.png');fs.mkdirSync(path.dirname(out),{recursive:true});
+const R=JSON.parse(fs.readFileSync(rp,'utf8')),FR=R.frames,out=process.argv[3]||path.join(__dirname,'out',path.basename(rp,'.json')+(FR?'.gif':'.png'));fs.mkdirSync(path.dirname(out),{recursive:true});
 let html=fs.readFileSync(path.join(root,'index.html'),'utf8');{const tail='resize();requestAnimationFrame(frame);',i=html.lastIndexOf(tail);html=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i)}
 const INIT=`(()=>{let s=12345;Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
 let T=1000;performance.now=()=>T;Date.now=()=>1.7e12+T;let q=[];window.requestAnimationFrame=f=>{q.push(f);return q.length};window.cancelAnimationFrame=()=>{};
@@ -42,12 +43,16 @@ const CLEAN=`mites.length=0;beetles.length=0;parts.length=0;debris.length=0;feed
     const box=await ev(`(()=>{const A=${JSON.stringify(R.anchor||'player')};const[ax,ay]=A==='player'?[P.x,P.y]:A,r=cv.getBoundingClientRect(),k=r.width/VW;return{x:r.x+X(ax)*k,y:r.y+Y(ay)*k,ts:TS*k}})()`);
     const full=R.view==='full'||!!R.region,cr=full?await ev(`(()=>{const r=cv.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})()`):null;
     const w=full?Math.round(cr.w):Math.round(vw*box.ts),h=full?Math.round(cr.h):Math.round(vh*box.ts),clip=R.region?(([rx,ry,rw,rh])=>({x:Math.round(cr.x+(rx<0?cr.w+rx:rx)),y:Math.round(cr.y+(ry<0?cr.h+ry:ry)),width:rw,height:rh}))(R.region):full?{x:Math.round(cr.x),y:Math.round(cr.y),width:w,height:h}:{x:Math.round(box.x-w/2),y:Math.round(box.y-h*.62),width:w,height:h};
-    line.push([(await p.screenshot({clip})).toString('base64'),Math.round(clip.width*(R.zoom||1))])}cells.push(line)}
+    if(!FR){line.push([(await p.screenshot({clip})).toString('base64'),Math.round(clip.width*(R.zoom||1))]);continue}
+    const fs2=[];for(let f=0;f<FR.n;f++){await ev(`var f=${f};${FR.js||''}`);await step(FR.every||4);fs2.push((await p.screenshot({clip})).toString('base64'))}line.push([fs2,Math.round(clip.width*(R.zoom||1))])}cells.push(line)}
   // the sheet: a plain dark page, labels in one type, cells at their own pixels (no smoothing)
   const esc=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]),hasR=rows.some(r=>r.label),hasC=cols.some(c=>c.label);
-  const sheet=`<html><body style="margin:0;background:#141218;color:#e8e2d8;font:600 14px Inter,Arial,sans-serif"><div id=s style="display:inline-block;padding:16px">
+  const page=k=>`<html><body style="margin:0;background:#141218;color:#e8e2d8;font:600 14px Inter,Arial,sans-serif"><div id=s style="display:inline-block;padding:16px">
     ${R.title?`<div style="font-size:20px;margin-bottom:4px">${esc(R.title)}</div>`:''}${R.note?`<div style="color:#a89f94;margin-bottom:10px">${esc(R.note)}</div>`:''}
     <table style="border-spacing:6px">${hasC?`<tr>${hasR?'<td></td>':''}${cols.map(c=>`<td style="text-align:center;padding-bottom:2px">${esc(c.label)}</td>`).join('')}</tr>`:''}
-    ${cells.map((l,i)=>`<tr>${hasR?`<td style="text-align:right;padding-right:6px;white-space:nowrap">${esc(rows[i].label)}</td>`:''}${l.map(([d,cw])=>`<td><img style="display:block;image-rendering:pixelated;width:${cw}px" src="data:image/png;base64,${d}"></td>`).join('')}</tr>`).join('')}</table></div></body></html>`;
-  const q=await b.newPage({deviceScaleFactor:1,viewport:{width:400,height:300}});await q.setContent(sheet);await q.waitForTimeout(100);
-  await (await q.$('#s')).screenshot({path:out});await b.close();console.log('wrote',out,`(${rows.length}x${cols.length})`)})();
+    ${cells.map((l,i)=>`<tr>${hasR?`<td style="text-align:right;padding-right:6px;white-space:nowrap">${esc(rows[i].label)}</td>`:''}${l.map(([d,cw])=>`<td><img style="display:block;image-rendering:pixelated;width:${cw}px" src="data:image/png;base64,${k<0?d:d[k]}"></td>`).join('')}</tr>`).join('')}</table></div></body></html>`;
+  const q=await b.newPage({deviceScaleFactor:1,viewport:{width:400,height:300}});
+  if(!FR){await q.setContent(page(-1));await q.waitForTimeout(100);await (await q.$('#s')).screenshot({path:out})}
+  else{/* one sheet per frame, then ffmpeg makes the GIF (one palette for the lot, no dithering: the pixels stay the game's) */const dir=fs.mkdtempSync(path.join(require('os').tmpdir(),'cap-'));
+    for(let k=0;k<FR.n;k++){await q.setContent(page(k));await q.waitForTimeout(30);await (await q.$('#s')).screenshot({path:path.join(dir,`f${String(k).padStart(4,'0')}.png`)})}
+    require('child_process').execFileSync('ffmpeg',['-y','-loglevel','error','-framerate',String(FR.fps||15),'-i',path.join(dir,'f%04d.png'),'-vf','split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=none','-loop','0',out]);fs.rmSync(dir,{recursive:true})}await b.close();console.log('wrote',out,`(${rows.length}x${cols.length})`)})();

@@ -1,0 +1,32 @@
+{
+  "title": "Wind sway: drawn poses vs one sprite leant by code",
+  "note": "Upgrade room floor, same scripted wind for both (breeze, a gust at 1.5 s, holding, dying away by 7 s). Bush: 3 drawn flutter frames vs one",
+  "map": "upgrades",
+  "view": [
+    12,
+    6
+  ],
+  "anchor": [
+    22.8,
+    22.3
+  ],
+  "each": "P.x=23;P.y=26.5;P.face=-Math.PI/2",
+  "rows": [
+    {
+      "label": "Drawn now (5 poses)",
+      "js": "SWAYTEST={mode:'drawn',f:0,x:18.2,y:21.4,cam:[23.4,22.3]}"
+    },
+    {
+      "label": "One sprite, swayed",
+      "js": "SWAYTEST={mode:'sway',f:0,x:18.2,y:21.4,cam:[23.4,22.3]}"
+    }
+  ],
+  "frames": {
+    "n": 135,
+    "every": 4,
+    "js": "SWAYTEST.f=f",
+    "fps": 15
+  },
+  "settle": 2,
+  "setup": "setUnlit(1)"
+}
