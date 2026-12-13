@@ -28,7 +28,7 @@ A small story in a big ruined world: the exterminator finds what he came for, an
 - **More medieval fantasy.** The game leans further into medieval fantasy.
 - **The magic sword replaces the flamethrower.** The mechanics stay virtually the same: the sword shoots projectiles, and flame is one of its forms, with room for others later. Older notes that say flamethrower, stream or tank now mean the sword's flame.
 - **Beyond the castle.** More of the game happens outside and in other environments along the way, each with its own enemies: beasts and other creatures changed by the poison. The castle is where the bugs are. Fights stay mostly survivors-style swarms, mixed with other set-ups and the one-on-one fights with people.
-- **Visions replace dreams.** A being reaches Joryn through visions tied to the sword. It stays unnamed and may come back through the game. Open: what triggers a vision.
+- **Visions.** A being reaches Joryn through visions tied to the sword. It stays unnamed and may come back through the game. Open: what triggers a vision.
 - **The mount.** Joryn rides a strange fantasy mount, a weird alien horse, across the wastes. It can't go all the way to the castle (the poison is too thick), so he lets it go and goes on foot.
 - **No dog.** The dog is cut.
 - **Upgrades and sword forms.** Upgrades still come out of combat, as now. What changes is the sword's form (flame and others), possibly granted by the visions; how is still open.
@@ -43,8 +43,8 @@ A small story in a big ruined world: the exterminator finds what he came for, an
 - **Setting:** medieval fantasy long after society collapsed. Post-apocalyptic like Gene Wolfe's Book of the New Sun, not The Last of Us: the fall is ancient history, and people live among ruins they no longer understand.
 - **Poison World:** the poison reaches far beyond the castle. The world has adapted to it for generations, yet is still slowly losing to it.
 - **The bugs:** a product of something gone wrong.
-- **The mission:** finding the source is Joryn's mission, given by the sword's vision (Dec 6; formerly his dreams): awaken the thing at the source of the world's poison, the sleeping being in the castle.
-- **The heart:** what he finds is not what he expected. A being kept asleep against its will; the poison emanates from its corrupted dream energy.
+- **The mission:** finding the source is Joryn's mission, given by the sword's vision: awaken the thing at the source of the world's poison, the sleeping being in the castle.
+- **The heart:** what he finds is not what he expected. A being kept asleep against its will; the poison emanates from its corrupted energy.
 - **Not saving the world:** no grand fix. The ending stays ambiguous about whether anything changes.
 
 **Masks and sanctuaries**
