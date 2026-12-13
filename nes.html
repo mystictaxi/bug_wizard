@@ -1393,11 +1393,13 @@ function cryptLiftAt(k){const sc=L1.secret;return sc&&sc.st==='rise'&&sc.set.has
 const FLOT={N:45/* one piece to this many wet tiles in an abbey room */,MAZE:150/* ... and in the maze */,DRAG:.9,DRIFT:.05,KICK:.9,R:.32};
 const FLOT_K={board:{r:.42},bowl:{r:.28},book:{r:.3},stick:{r:.24}};
 function cryptFlotLay(){const out=[];L1.flot=out;if(!CRY)return out;const regs=L1.regions||[],taken=[];
-  const ok=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=i+a+(j+b)*W;if(k<0||k>=N||!CRY.d[k]||(solid[k]&&solid[k]!==11))return false}return!taken.some(o=>Math.hypot(o.x-x,o.y-y)<1.6)};
+  const ok=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=i+a+(j+b)*W;if(k<0||k>=N||!CRY.d[k]||(solid[k]&&solid[k]!==11))return false}return!taken.some(o=>Math.hypot(o.x-x,o.y-y)<.75)},far=(x,y)=>!taken.some(o=>Math.hypot(o.x-x,o.y-y)<4);
   const mix=id=>/^ab_court$/.test(id)?['book','book','book','board']:/^(swarm_ref|ab_kitchen)$/.test(id)?['bowl','bowl','board','stick']:/^ab_(choir|nave|chapter|tower)$/.test(id)?['book','board','board','stick']:/^ab_/.test(id)?['board','stick','bowl']:['board','board','stick'];
-  for(const r of regs){const ab=r.role==='abbey';if(!ab&&r.role!=='crypt')continue;for(const[x,y,w,h]of r.rects){if(w<3||h<3)continue;const n=r.id==='ab_gate'?7/* the first room: plenty afloat */:Math.floor(w*h/(ab?FLOT.N:FLOT.MAZE)+Math.random()*.8),ks=mix(r.id||'');
-    for(let q=0,tr=0;q<n&&tr<n*30;tr++){const fx=x+1+Math.random()*(w-2),fy=y+1+Math.random()*(h-2);if(!ok(fx,fy))continue;const kind=ks[Math.random()*ks.length|0];
-      const o={x:fx,y:fy,vx:0,vy:0,a:Math.random()*Math.PI,va:0,kind,r:FLOT_K[kind].r,len:kind==='board'?8+(Math.random()*5|0):5,ph:Math.random()*6.283,hs:(Math.random()*1e9)|0};out.push(o);taken.push(o);q++}}}
+  for(const r of regs){const ab=r.role==='abbey';if(!ab&&r.role!=='crypt')continue;for(const[x,y,w,h]of r.rects){if(w<3||h<3)continue;const n=r.id==='ab_gate'?6/* the first room: two knots afloat */:Math.floor(w*h/(ab?FLOT.N:FLOT.MAZE)+Math.random()*.8),ks=mix(r.id||'');
+    /* always in a knot of 3 or 4 (they read as wreckage, not as one stray thing): n pieces become about n/3 knots */
+    const nk=Math.max(n?1:0,Math.round(n/3));for(let g=0,tr=0;g<nk&&tr<nk*40;tr++){const cx=x+2+Math.random()*(w-4),cy=y+2+Math.random()*(h-4);if(!ok(cx,cy)||!far(cx,cy))continue;g++;
+      const m=3+(Math.random()<.5?1:0);for(let q=0,t2=0;q<m&&t2<40;t2++){const a=Math.random()*6.283,d=q?.6+Math.random()*.8:0,fx=cx+Math.cos(a)*d,fy=cy+Math.sin(a)*d*.8;if(!ok(fx,fy))continue;const kind=q===0?(ks[0]):ks[Math.random()*ks.length|0];
+        const o={x:fx,y:fy,vx:0,vy:0,a:Math.random()*Math.PI,va:0,kind,r:FLOT_K[kind].r,len:kind==='board'?8+(Math.random()*5|0):5,ph:Math.random()*6.283,hs:(Math.random()*1e9)|0};out.push(o);taken.push(o);q++}}}}
   return out}
 function cryptFlotTick(dt){if(!CRM||!CRY)return;if(!L1.flot)cryptFlotLay();const F=L1.flot;if(!F.length||dt<=0)return;
   const pushers=[];if(!P.fly&&P.dieA==null)pushers.push([P.x,P.y,P.vx||0,P.vy||0,.55]);
@@ -1422,13 +1424,13 @@ function cryptFlotTick(dt){if(!CRM||!CRY)return;if(!L1.flot)cryptFlotLay();const
 function cryptFlotQueue(vis){if(!CRM||!L1.flot)return;for(const o of L1.flot){if(!vis(o.x,o.y,2))continue;draw.dq.push([depthRow(o.x,o.y-.45),()=>{cryptFlotDraw(o);if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cryptFlotDraw(o)}finally{ctx.restore();ctx=sv}FMK.any=1}},o.x,o.y])}}
 function cryptFlotDraw(o){const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+bob*u,K='#08070a',
     HP=['#5c4838','#4a3a30','#2a201a'],SA=['#4a2a24','#3a2020'],PG='#6e6248';
-  const R=(px,py,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
+  const R=(px,py,w,h,c)=>{if(c===K&&NESA&&FMK)return;/* in the NES look the palette pass outlines it in black already (the furniture mask): drawing one too doubled it */ctx.fillStyle=MU(c);ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
   if(o.kind==='bowl'){R(-2,-2,5,1,K);R(-3,-1,7,2,K);R(-2,1,5,1,K);R(-2,-1,5,1,HP[0]);R(-1,-1,3,1,HP[2]);R(-2,0,5,1,HP[1]);return}
   if(o.kind==='book'){const f=((Math.round(o.a/(Math.PI/2))%2)+2)%2,w=f?4:6,h=f?6:4;R(-w/2-1,-h/2-1,w+2,h+2,K);R(-w/2,-h/2,w,h,SA[0]);if(f)R(-w/2,-h/2,1,h,SA[1]);else R(-w/2,-h/2,w,1,SA[1]);R(f?w/2-1:-w/2,f?-h/2:h/2-1,f?1:w,f?h:1,PG)/* the page edges, swollen */;return}
   const L=o.len,d=((Math.round(o.a/(Math.PI/4))%4)+4)%4;/* 0 across, 1 and 3 the diagonals, 2 up and down the screen */
   if(d===0){const x0=-(L>>1);R(x0-1,-2,L+2,4,K);R(x0,-1,L,1,HP[0]);R(x0,0,L,1,HP[1]);R(x0+L-1,-1,1,1,K)/* the splintered end */;if(L>6)R(x0+(o.hs%(L-4))+2,-1,1,1,HP[1]);return}
   if(d===2){const y0=-(L>>1);R(-2,y0-1,4,L+2,K);R(-1,y0,1,L,HP[0]);R(0,y0,1,L,HP[1]);R(-1,y0+L-1,1,1,K);return}
-  const n=Math.round(L*.75),s=d===1?1:-1,x0=-(n>>1),y0=-(n>>1)*s;for(let q=0;q<n;q++)R(x0+q-1,y0+q*s-1,3,3,K);for(let q=0;q<n;q++){R(x0+q,y0+q*s,1,1,HP[0]);if(q<n-1)R(x0+q+1,y0+q*s,1,1,HP[1])}}
+  const n=Math.round(L*.75),s=d===1?1:-1,x0=-(n>>1),y0=-(n>>1)*s;for(let q=0;q<n;q++)R(x0+q-1,y0+q*s-1,3,3,K);for(let q=0;q<n;q++){R(x0+q,y0+q*s,1,1,HP[0]);R(x0+q+1,y0+q*s,1,1,HP[1])}}
 piece('flotsam',{kind:'prop',label:'Flotsam (boards, bowls and books afloat on the monastery\'s flood; wade into them to shove them about)',studio:['flotsam'],drawnBy:'cryptFlotDraw (src/levels/crypt-flotsam.js)'});
 // ---------- columns & floor supports: the room-aware planner every builder uses (Level 1 now, the general builder later) ----------
 // rooms: [{i,id,kind:'room'|'hall',g:grade,wing,rects,H}], room: Int16Array tile->room index, keep: [[x,y]] spots to leave clear (start, supply).
@@ -9056,6 +9058,8 @@ function cryWaders(dt){const L=[],wet=(x,y)=>{const k=Math.floor(x)+Math.floor(y
   for(const m of mites)if(!m.dead&&!m.fly&&!(m.climb>0))add(m,m.x,m.y);for(const b of beetles)if(!b.dead)add(b,b.x,b.y);for(const f of foes)if(!f.dead)add(f,f.x,f.y);
   for(const c of cents)if(!c.dead&&c.segs[0]&&!c.segs[0].hidden)add(c,c.segs[0].x,c.segs[0].y);for(const f of folk)if(f.state!=='dead'&&f.state!=='saved')add(f,f.x,f.y);
   for(const e of skulls)if(!e.studio&&e.st!=='dead'&&e.st!=='under'){add(e,e.x,e.y);L[L.length-1].big=1}
+  /* the flotsam, while it slides: it parts the scum and leaves rings like anything wading, at the surface */
+  for(const o of L1.flot||[]){const sp=Math.hypot(o.vx,o.vy);if(sp>.12)L.push({o,x:o.x,y:o.y,vx:o.vx,vy:o.vy,mv:Math.min(1,sp*.6),wet:true,dz:CRY_WL})}
   return L}
 function cryptWaterDraw(i0,i1,j0,j1){if(!CRY)return;const nxc=Math.ceil(W/CRY_CH),nyc=Math.ceil(H/CRY_CH);if(!CRY.ch)CRY.ch=new Array(nxc*nyc).fill(null);const u=Math.max(1,Math.round(TS/16));
   // rings from your feet: dropped where you wade, each spreading at its own pace (pools.js)
