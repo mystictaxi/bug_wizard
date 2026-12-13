@@ -230,7 +230,7 @@ piece('worb_hut',{kind:'prop',label:"Worb's hut (bog: walk up to it for the wadi
 // ---- the toxic water: wade into it anywhere, but it eats at you (owner, Dec 11: "you have to walk through the toxic water and take damage"):
 // a hit a moment after you step in, then one every CRG_TOX seconds you stay in, a sickly green fizz round your feet
 const CRG_TOX=1.1;
-function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]){P.toxT=Math.min(.35,(P.toxT??.35)+dt*.25);return}/* the grace comes back slowly on dry ground, so dipping in and out still burns */
+function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]||G.bw&&bogOnBoard(P.x,P.y)){P.toxT=Math.min(.35,(P.toxT??.35)+dt*.25);return}/* the grace comes back slowly on dry ground, so dipping in and out still burns */
   if(Math.random()<dt*14)parts.push({x:P.x+rnd(-.4,.4),y:P.y+rnd(-.05,.3),vx:rnd(-.2,.2),vy:rnd(-.9,-.4),life:rnd(.3,.6),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.05,.1)});
   P.toxT=(P.toxT??.35)-dt;if(P.toxT<=0){P.toxT=CRG_TOX;hurtPlayer(1)}}
 piece('toxic_water',{kind:'terrain',label:'Toxic water (old crags, no map places it now; bog pools are "pool")',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});

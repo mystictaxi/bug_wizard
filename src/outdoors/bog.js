@@ -55,8 +55,9 @@ function bogMudLay(G,rn,blob){const[rx,ry,rw,rh]=G.rect;if(G.arena){const A=G.ar
   const mi=2+FLOORK.indexOf('mud'),F=bogMudLay.flat=new Uint8Array(N);for(let k=0;k<N;k++)if(flOv[k]===mi)F[k]=1}/* the mud laid here, kept apart from the pools' rims */
 // the pools are too deep to wade past a tile or so: a smooth hold line in from each shore (the big pond's further out)
 // on the boards: within reach of a board's middle line (not where it is broken), so you can walk the full plank at any angle
-function bogOnBoard(x,y){const G=gard,B=G&&G.bw;if(!B)return false;const k=Math.floor(x)+Math.floor(y)*W;if(G.bwGap&&G.bwGap[k])return false;if(G.bwT&&G.bwT[k])return true;
-  for(const[a,b,c,d]of B){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/L2));if(Math.hypot(x-a-dx*t,y-b-dy*t)<1)return true}return false}
+function bogOnBoard(x,y){const G=gard,B=G&&G.bw;if(!B)return false;const k=Math.floor(x)+Math.floor(y)*W;if(G.bwGap&&G.bwGap[k])return false;/* on the planks themselves: within reach of a board's line, not anywhere on a tile it crosses */
+  for(const[a,b,c,d]of B){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/L2));if(Math.hypot(x-a-dx*t,y-b-dy*t)<BOG_FOOT)return true}return false}
+const BOG_FOOT=.72;/* how far from a board's middle line you still stand on it (the two planks are about a tile across) */
 function bogDeepQ(x,y){const G=gard;if(bogOnBoard(x,y))return null/* on the boards */;for(const Q of G.pools){const D=gPondD(Q,x,y);if(D>=1||D<1e-4)continue;const L=Math.hypot(x-Q.x,y-Q.y)/D;if(D<1-(Q===G.lake?CRG_WADE:BOG_WADE)/L)return Q}return null}
 /* over a pool the boards are raised like a ledge: you only drop off them by pushing against the edge a moment (BOG_HOP s), and from the
    water you can't climb back up; wade to the shore and get on where the walk meets land. Wading from the shallows into the deep is held back */
@@ -73,7 +74,7 @@ function bogDeep(o,dt){const G=gard;if(!G||!G.crag)return;const ox=o.bdX,oy=o.bd
     if(edge&&o===P&&Math.hypot(P.inx||0,P.iny||0)>.4){P.hopT=(P.hopT||0)+(dt||1/60);if(P.hopT>=BOG_HOP){/* over the edge and down into the water */o.hopOK=1;o.x=tx;o.y=ty;P.hopT=0;sfx('stepmud');burst(tx,ty+.2,10,'#6a7a2a',3);shake=Math.max(shake,.08)}}}
   else if(o===P&&!edge)P.hopT=Math.max(0,(P.hopT||0)-(dt||1/60)*2);
   if(o.hopOK&&!bogOnBoard(o.x,o.y))o.hopOK=0;
-  const Q=bogDeepQ(o.x,o.y);if(Q){/* dropped into the deep: carried out toward the wade line, not set down there */const D=gPondD(Q,o.x,o.y),ex=o.x-Q.x,ey=o.y-Q.y,L=Math.hypot(ex,ey)/D,lim=1-(Q===G.lake?CRG_WADE:BOG_WADE)/L;if(D<lim){const s=lim/D,tx=Q.x+ex*s,ty=Q.y+ey*s,d=Math.hypot(tx-o.x,ty-o.y),st=Math.min(d,2.6*(dt||1/60));if(d>1e-6){o.x+=(tx-o.x)/d*st;o.y+=(ty-o.y)/d*st}}}
+  const Q=bogDeepQ(o.x,o.y);if(Q){/* dropped into the deep: carried out toward the wade line, not set down there */const D=gPondD(Q,o.x,o.y),ex=o.x-Q.x,ey=o.y-Q.y,L=Math.hypot(ex,ey)/D,lim=1-(Q===G.lake?CRG_WADE:BOG_WADE)/L;if(D<lim){const s=lim/D,tx=Q.x+ex*s,ty=Q.y+ey*s,d=Math.hypot(tx-o.x,ty-o.y),st=Math.min(d,2.6*(dt||1/60));if(d>1e-6){const nx=o.x+(tx-o.x)/d*st,ny=o.y+(ty-o.y)/d*st;if(!bogOnBoard(nx,ny)){o.x=nx;o.y=ny}}/* never carried up onto the boards */}}
   o.bdX=o.x;o.bdY=o.y}
 // the turtle coming up under the ring: the boards round (x,y) smashed (only the ring's: the stones and the rest of the walk hold)
 function bogBreakBoards(x,y,r){const G=gard;if(!G||!G.bw||!G.arena)return 0;const A=G.arena;let n=0;for(let b=-Math.ceil(r);b<=r;b++)for(let a=-Math.ceil(r);a<=r;a++){const tx=Math.floor(x)+a,ty=Math.floor(y)+b,k=tx+ty*W;if(k<0||k>=N||Math.hypot(tx+.5-x,ty+.5-y)>r)continue;
@@ -124,7 +125,7 @@ function bogMudArt(){const G=gard;if(G.mudA)return G.mudA;const mi=2+FLOORK.inde
       if(v*16<=BAY[(X0&3)+(Y0&3)*4]+.5)continue;const q=(X0+Y0*c.width)*4,n=gVN(X0*.08,Y0*.12,402),h=ghs(X0,Y0,403);const C=n>.7&&(Y0%5===0)&&ghs(X0>>2,Y0,404)<.3||h<.006?[46,34,26]/* glints: thin wet streaks catching the light */:n<.38?[3,2,2]:h<.5?[9,6,5]:[14,10,8];/* black wet ooze */D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255}}
   g.putImageData(id,0,0);return G.mudA={c,x0:0,y0:0,W0:c.width,H0:c.height}}
 // the bog's plants: no meadow flowers; reeds by the water (the forest's own), sedge tufts thin over the peat, nothing on the mud
-function bogPlants(G,rn){const[rx,ry,rw,rh]=G.rect,RD=GPI('reed'),mi=2+FLOORK.indexOf('mud');if(G.bwT)for(let k=0;k<N;k++)if(G.bwT[k]){G.wet[k]=0;G.path[k]=1}/* the boards over the water: dry footing */
+function bogPlants(G,rn){const[rx,ry,rw,rh]=G.rect,RD=GPI('reed'),mi=2+FLOORK.indexOf('mud');if(G.bwT)for(let k=0;k<N;k++)if(G.bwT[k])G.path[k]=1/* the boards' tiles; over a pool the water stays water beside the planks (bogOnBoard says where the footing is) */
   /* firm ground: only round Worb's hut, the way in, and where a branch of the boardwalk ends; everywhere else off the boards you sink */
   {const FM=G.firm=new Uint8Array(N),H=G.isle;
     const ends=[];for(const s of G.bw||[])if(s[4]===1&&!(G.bw||[]).some(t=>t[4]===1&&t[0]===s[2]&&t[1]===s[3]))ends.push([s[2],s[3]]);G.bwEnd=ends;
