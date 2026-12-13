@@ -6,7 +6,7 @@ const FLOT={N:45/* one piece to this many wet tiles in an abbey room */,MAZE:150
 const FLOT_K={board:{r:.42},bowl:{r:.28},book:{r:.3},stick:{r:.24}};
 function cryptFlotLay(){const out=[];L1.flot=out;if(!CRY)return out;const regs=L1.regions||[],taken=[];
   const ok=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=i+a+(j+b)*W;if(k<0||k>=N||!CRY.d[k]||(solid[k]&&solid[k]!==11))return false}return!taken.some(o=>Math.hypot(o.x-x,o.y-y)<1.6)};
-  const mix=id=>/^(swarm_ref|ab_kitchen|ab_court)$/.test(id)?['bowl','bowl','board','stick']:/^ab_(choir|nave|chapter|tower)$/.test(id)?['book','board','board','stick']:/^ab_/.test(id)?['board','stick','bowl']:['board','board','stick'];
+  const mix=id=>/^ab_court$/.test(id)?['book','book','book','board']:/^(swarm_ref|ab_kitchen)$/.test(id)?['bowl','bowl','board','stick']:/^ab_(choir|nave|chapter|tower)$/.test(id)?['book','board','board','stick']:/^ab_/.test(id)?['board','stick','bowl']:['board','board','stick'];
   for(const r of regs){const ab=r.role==='abbey';if(!ab&&r.role!=='crypt')continue;for(const[x,y,w,h]of r.rects){if(w<3||h<3)continue;const n=r.id==='ab_gate'?7/* the first room: plenty afloat */:Math.floor(w*h/(ab?FLOT.N:FLOT.MAZE)+Math.random()*.8),ks=mix(r.id||'');
     for(let q=0,tr=0;q<n&&tr<n*30;tr++){const fx=x+1+Math.random()*(w-2),fy=y+1+Math.random()*(h-2);if(!ok(fx,fy))continue;const kind=ks[Math.random()*ks.length|0];
       const o={x:fx,y:fy,vx:0,vy:0,a:Math.random()*Math.PI,va:0,kind,r:FLOT_K[kind].r,len:kind==='board'?8+(Math.random()*5|0):5,ph:Math.random()*6.283,hs:(Math.random()*1e9)|0};out.push(o);taken.push(o);q++}}}

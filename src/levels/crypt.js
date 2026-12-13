@@ -103,10 +103,11 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
     const[x,y]=r,st=J0start(),PW=(a,b,d)=>{if(Math.abs(a+.5-st[0])<2.6&&Math.abs(b+.5-st[1])<2.6)return;P2(a,b,FT.PEW,2,d)};
     for(const[a,b,n,d]of[[0,1,3,0],[1,4,3,1],[0,8,2,0],[10,2,3,1],[9,7,3,0]])for(let q=0;q<n;q++)PW(x+a+(d?0:q),y+b+(d?q:0),d)}}
   {const r=RR('ab_lodge');if(r){const[x,y,w,h]=r;P2(x+1,y+1,FT.STABLE,2);P2(x+1,y+2,FT.CHAIR,2,0);if(P2(x+3,y,FT.CANDST,2))L1.candles.push({x:x+3.5,y:y+.6});P2(x,y+h-1,FT.BARREL,3)}}}
-  // the outer court: the almonry, where the poor were fed (beds only in the dormitory). Either side of the walk up the middle, the alms tables still laid with bowls, sacks of grain and barrels against the wall. Left as it was the day they went
-  {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=x+w/2;
-    for(const tx of[Math.round(m-11),Math.round(m-6),Math.round(m+4),Math.round(m+9)])/* drawn in to the middle, either side of the walk */if(block(tx,y+2,2,7,FT.TABLE,2)){for(let b=0;b<7;b++){feast[tx+(y+2+b)*W]=feast[tx+1+(y+2+b)*W]=1;if(Math.random()<.7)put(tx-1,y+2+b,FT.CHAIR,2,1);if(Math.random()<.7)put(tx+2,y+2+b,FT.CHAIR,2,3)}}
-    for(let b=1;b<h-1;b+=2)put(x+w-2,y+b,b%4===1?FT.SACK:FT.BARREL,b%4===1?2:3)}}
+  // the scriptorium, by the gate: rows of sloped writing desks either side of the walk up the middle, each with its stool, facing north to
+  // the light; shelves of books along the north wall. The books are in the water now (crypt-flotsam.js)
+  {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2);for(const dx of[-12,-8,4,8])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx+(dx<0?0:-1);
+      if(run(dxx,y+b,2,FT.DESK,2,0))put(dxx+(dx<0?1:0),y+b+1,FT.CHAIR,2,0)}
+    run(x+2,y,7,FT.SHELF,2,0);run(x+w-9,y,7,FT.SHELF,2,0)}}
   // the chapter house: a dead brother laid out on a bier in the middle, as if for a funeral no one came to
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;block(x+Math.floor(w/2)-1,y+Math.floor(h/2)-1,3,3,FT.BIER,2)}}
   // the cloister: a stone monk at prayer at each corner of the walks

@@ -17,6 +17,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `bomb_pickup` | pickup | Bombs | `props/pickups.js` | `bomb_pickup` |
 | `armour_pickup` | pickup | Armour | `props/pickups.js` | `armour_pickup` |
 | `small_table` | furn STABLE | Small table | `props/furniture/small_table.js` | `small_table` |
+| `writing_desk` | furn DESK | Writing desk (scriptorium) | `props/furniture/writing_desk.js` | `writing_desk` |
 | `table` | furn TABLE | Table | `props/furniture/table.js` | `table` |
 | `table_tipped` | furn TIPPED | Table (tipped over) | `props/furniture/table_tipped.js` | `table_tipped` |
 | `chair` | furn CHAIR | Chair | `props/furniture/chair.js` | `chair`, `chair_down` |
@@ -141,7 +142,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 18 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1UP, L1, apIn, cellRect |
-| `levels/crypt.js` | 202 | L1CR, CRY_G, cryptLayout, cryptChests, J0start, cryptAbbey, cryptRooms, cryptChapelBug, cryptChestOrbs, cryptChestTick, cryptDress, cryptWalls, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs |
+| `levels/crypt.js` | 203 | L1CR, CRY_G, cryptLayout, cryptChests, J0start, cryptAbbey, cryptRooms, cryptChapelBug, cryptChestOrbs, cryptChestTick, cryptDress, cryptWalls, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs |
 | `levels/crypt-bell.js` | 60 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt |
 | `levels/crypt-flotsam.js` | 44 | FLOT, FLOT_K, cryptFlotLay, cryptFlotTick, cryptFlotQueue, cryptFlotDraw |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
@@ -209,6 +210,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/tint-cache.js` | 6 | HURT_RED, MUC |
 | `props/furniture-draw.js` | 41 | FRIM, furnG, furnRec, drawFurnBase, WET_CUT, wetDraw, drawFurn, drawFurnBase0, drawBurn |
 | `props/furniture/small_table.js` | 6 | — |
+| `props/furniture/writing_desk.js` | 14 | — |
 | `props/furniture/table.js` | 33 | — |
 | `props/furniture/table_tipped.js` | 6 | — |
 | `props/furniture/chair.js` | 16 | — |

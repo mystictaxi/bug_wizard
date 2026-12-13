@@ -1,0 +1,29 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  16,
+  11
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1",
+ "each": "skulls.length=0;ghouls=ghouls.filter(g=>0);cryptFlotTick(1/30)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Scriptorium (was the almonry)",
+ "rows": [
+  {
+   "label": "Scriptorium",
+   "js": "P.x=53;P.y=203;P.face=1;camX=53;camY=200"
+  }
+ ]
+}

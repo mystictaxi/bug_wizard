@@ -78,6 +78,7 @@ props/tables.js
 render/tint-cache.js
 props/furniture-draw.js
 props/furniture/small_table.js
+props/furniture/writing_desk.js
 props/furniture/table.js
 props/furniture/table_tipped.js
 props/furniture/chair.js

@@ -1,7 +1,7 @@
 {
   "_notes": [
     "the flooded monastery (#crypt): one floor, flooded ankle deep throughout. You come in at the gatehouse in the south and work north",
-    "abbey: the hand-laid south half (gatehouse, outer court, refectory and alley, cloister round its garth, chapter house, dormitory, the church running north-south with its bell tower at the south end and the choir at the north). cryptLayout adds these regions as they are",
+    "abbey: the hand-laid south half (gatehouse, scriptorium, refectory and alley, cloister round its garth, chapter house, dormitory, the church running north-south with its bell tower at the south end and the choir at the north). cryptLayout adds these regions as they are",
     "the church: its cloister door is iron, barred from the church side (you unbar it from inside); the way in is the dormitory's night passage (a locked wooden door), which comes in beside the choir. The dead stand packed in the choir facing its north door; ring the bell at the nave's south end and they wade to it",
     "role crypt (the first region): the builder carves this area into the head's maze of passages 7 tiles wide, with supply rooms off it (the boost chests), new for each seed (cryptLayout, src/levels/crypt.js). The choir's north passage comes into its bottom row at middle junction (the maze is 9 junctions across, centred on the abbey's axis)",
     "the water is ankle deep everywhere; some passages are scummed over with algae from wall to wall, the rest only along their edges",
@@ -117,7 +117,7 @@
     },
     {
       "id": "ab_court",
-      "name": "Almonry",
+      "name": "Scriptorium",
       "kind": "room",
       "rects": [
         [

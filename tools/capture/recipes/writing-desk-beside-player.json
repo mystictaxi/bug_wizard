@@ -1,0 +1,37 @@
+{
+ "title": "Writing desks (scriptorium) beside the player",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  8,
+  4
+ ],
+ "zoom": 3,
+ "anchor": [
+  25.8,
+  17
+ ],
+ "setup": "",
+ "each": "for(const[a,b,f,d,v]of[[24,16,FT.DESK,0,2],[25,16,FT.DESK,0,2],[24,17,FT.CHAIR,0,2],[27,16,FT.DESK,0,2],[28,16,FT.DESK,0,2],[28,17,FT.CHAIR,0,2]]){const k=a+b*W;solid[k]=v;furn[k]=f;fdir[k]=d}P.x=22.5;P.y=17.4",
+ "rows": [
+  {
+   "label": "Even light",
+   "js": "setUnlit(1)"
+  },
+  {
+   "label": "Torchlight",
+   "js": "setUnlit(0)"
+  }
+ ],
+ "cols": [
+  {
+   "label": "front",
+   "js": "P.d8=2"
+  },
+  {
+   "label": "side",
+   "js": "P.d8=0"
+  }
+ ],
+ "settle": 8
+}
