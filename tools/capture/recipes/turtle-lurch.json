@@ -1,0 +1,34 @@
+{
+ "title": "Snapping turtle: life bar at the bottom, the lurch",
+ "note": "Its life bar now sits across the bottom of the screen like the crypt head's (a hit's chunk drains pale). New attack: from too far to bite it braces (mud churning), lurches 2.6 tiles at you and bites straight off the end of it.",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "each": "{dflies.length=0;salas.length=0;hatches.length=0;drops.length=0;P.onShell=null;BOOTS=1;turtPlace();const A=gard.arena,e=turts[0];P.x=e.x;P.y=e.y+6;AUTO=0;P.auto=0;P.vx=P.vy=0;P.aim=-Math.PI/2;e.h=Math.PI/2;e.awake=1;e.met=1;e.st='walk';e.cd=9;e.dv=99;e.wv=99;e.hp=e.max*.62;e.lag=e.max*.75;e.lagT=9;}",
+ "rows": [
+  {
+   "label": "Bar at the bottom (a hit draining)",
+   "js": "{;const e2=turts[0];e2.pin=1}"
+  },
+  {
+   "label": "Lurch: bracing",
+   "js": "{const e=turts[0];e.st='lwind';e.k=.2;const e2=turts[0];e2.pin=1}"
+  },
+  {
+   "label": "Lurch: mid-lunge",
+   "js": "{const e=turts[0];e.st='lunge';e.k=.2;e.y+=1.3;e.flash=0;const e2=turts[0];e2.pin=1}"
+  },
+  {
+   "label": "Lurch: the bite off the end",
+   "js": "{const e=turts[0];e.st='out';e.k=.1;e.y+=2.6;e.hit=1;P.y=e.y+4.6;const e2=turts[0];e2.pin=1}"
+  }
+ ],
+ "cols": [
+  {
+   "label": "",
+   "js": "P.d8=4"
+  }
+ ],
+ "settle": 1,
+ "setup": "VIEW.tiles=20;TS=48;pixS=3;viewRect()"
+}
