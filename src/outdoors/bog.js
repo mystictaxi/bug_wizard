@@ -60,21 +60,19 @@ function bogOnBoard(x,y){const G=gard,B=G&&G.bw;if(!B)return false;const k=Math.
 const BOG_FOOT=.72;/* how far from a board's middle line you still stand on it (the two planks are about a tile across) */
 function bogDeepQ(x,y){const G=gard;if(bogOnBoard(x,y))return null/* on the boards */;for(const Q of G.pools){const D=gPondD(Q,x,y);if(D>=1||D<1e-4)continue;const L=Math.hypot(x-Q.x,y-Q.y)/D;if(D<1-(Q===G.lake?CRG_WADE:BOG_WADE)/L)return Q}return null}
 /* over a pool the boards are raised like a ledge: you only drop off them by pushing against the edge a moment (BOG_HOP s), and from the
-   water you can't climb back up; wade to the shore and get on where the walk meets land. Wading from the shallows into the deep is held back */
-const BOG_HOP=.28;
+   water you can't climb back up; wade to the shore and get on where the walk meets land. The deep water is slow going */
+const BOG_HOP=.28,BOG_DEEPV=.5;
 function bogOverW(x,y){const G=gard;for(const Q of G.pools)if(gPondD(Q,x,y)<1)return true;return false}
 function bogDeep(o,dt){const G=gard;if(!G||!G.crag)return;const ox=o.bdX,oy=o.bdY;let edge=0;
   const ok=(x,y)=>{const nb=bogOnBoard(x,y),ob=bogOnBoard(ox,oy);
     if(ob&&!nb&&bogOverW(x,y)){if(o.hopOK)return true;edge=1;return false}/* off the raised boards: only with a push */
     if(!ob&&nb&&bogOverW(ox,oy))return false;/* up onto them out of the water: no */
-    if(!nb&&bogDeepQ(x,y)&&!bogDeepQ(ox,oy)&&!ob)return false;/* from the shallows into the deep */
-    {const Q1=!nb&&bogDeepQ(x,y),Q0=!ob&&bogDeepQ(ox,oy);if(Q1&&Q0&&Q1===Q0&&gPondD(Q1,x,y)<gPondD(Q0,ox,oy)-1e-4)return false}/* in the deep: never further in */
     return true};
   if(ox!=null&&Math.hypot(o.x-ox,o.y-oy)<1.5&&!ok(o.x,o.y)){const tx=o.x,ty=o.y;if(ok(tx,oy))o.y=oy;else if(ok(ox,ty))o.x=ox;else{o.x=ox;o.y=oy}
     if(edge&&o===P&&Math.hypot(P.inx||0,P.iny||0)>.4){P.hopT=(P.hopT||0)+(dt||1/60);if(P.hopT>=BOG_HOP){/* over the edge and down into the water */o.hopOK=1;o.x=tx;o.y=ty;P.hopT=0;sfx('stepmud');burst(tx,ty+.2,10,'#6a7a2a',3);shake=Math.max(shake,.08)}}}
   else if(o===P&&!edge)P.hopT=Math.max(0,(P.hopT||0)-(dt||1/60)*2);
   if(o.hopOK&&!bogOnBoard(o.x,o.y))o.hopOK=0;
-  const Q=bogDeepQ(o.x,o.y);if(Q){/* dropped into the deep: carried out toward the wade line, not set down there */const D=gPondD(Q,o.x,o.y),ex=o.x-Q.x,ey=o.y-Q.y,L=Math.hypot(ex,ey)/D,lim=1-(Q===G.lake?CRG_WADE:BOG_WADE)/L;if(D<lim){const s=lim/D,tx=Q.x+ex*s,ty=Q.y+ey*s,d=Math.hypot(tx-o.x,ty-o.y),st=Math.min(d,2.6*(dt||1/60));if(d>1e-6){const nx=o.x+(tx-o.x)/d*st,ny=o.y+(ty-o.y)/d*st;if(!bogOnBoard(nx,ny)){o.x=nx;o.y=ny}}/* never carried up onto the boards */}}
+  if(ox!=null&&bogDeepQ(o.x,o.y)&&Math.hypot(o.x-ox,o.y-oy)<1.5){o.x=ox+(o.x-ox)*BOG_DEEPV;o.y=oy+(o.y-oy)*BOG_DEEPV}/* the deep: you wade it slowly (it never shuts you in) */
   o.bdX=o.x;o.bdY=o.y}
 // the turtle coming up under the ring: the boards round (x,y) smashed (only the ring's: the stones and the rest of the walk hold)
 function bogBreakBoards(x,y,r){const G=gard;if(!G||!G.bw||!G.arena)return 0;const A=G.arena;let n=0;for(let b=-Math.ceil(r);b<=r;b++)for(let a=-Math.ceil(r);a<=r;a++){const tx=Math.floor(x)+a,ty=Math.floor(y)+b,k=tx+ty*W;if(k<0||k>=N||Math.hypot(tx+.5-x,ty+.5-y)>r)continue;
