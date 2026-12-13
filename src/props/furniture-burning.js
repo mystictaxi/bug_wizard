@@ -23,7 +23,10 @@ const RUNB={};function drawRunners(i0,i1,j0,j1){if(!runners.length)return;const 
         X0=X(ax0)-u,Y0=Y(ay0)-u,WW=((ax1-ax0)*16+2)*u,HH=((ay1-ay0)*16+2)*u,cx=R.vert?R.x+R.w/2:(t0+t1)/2,cy=R.vert?(t0+t1)/2:R.y+R.h/2;
       ctx.save();ctx.beginPath();if(R.vert)ctx.rect(X(R.x)-u,Y(t0)-(t0===S0?u:0),R.w*TS+2*u,(t1-t0)*TS+(t0===S0?u:0)+(t1===S1?u:0));else ctx.rect(X(t0)-(t0===S0?u:0),Y(R.y)-u,(t1-t0)*TS+(t0===S0?u:0)+(t1===S1?u:0),R.h*TS+2*u);ctx.clip();
       if(!NESA)rimLight(cx,cy,0,X0,Y0,WW,HH,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(R.rim,(ax0-R.x)*16,(ay0-R.y)*16,(ax1-ax0)*16+2,(ay1-ay0)*16+2,X0,Y0,WW,HH)},{flat:true,rk:.5});ctx.restore()}}}
-function drawCover(cv){const u=Math.max(1,Math.round(TS/16)),x=X(cv.x),y=Y(cv.y),R2=(a,b,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))};
+function drawCover(cv){const k=cv.x+(cv.y+cv.h-1)*W;if(typeof wetDraw==='function'&&CRM&&CRY&&CRY.d[k]&&cv.f!==FT.RUG)return wetDraw(k,Y(cv.y+cv.h),()=>drawCoverM(cv));return drawCoverM(cv)}
+/* a monk's bed is also drawn into the palette's furniture mask (its wood only), as furniture tiles are */
+function drawCoverM(cv){drawCover0(cv);if(!(cv.cot&&NESA&&FMK))return;const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{drawCover0(cv)}finally{ctx.restore();ctx=sv}FMK.any=1}
+function drawCover0(cv){const u=Math.max(1,Math.round(TS/16)),x=X(cv.x),y=Y(cv.y),R2=(a,b,w,h,c)=>{ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))};
   let bp=0;for(const k of cv.tiles)if(fburn[k]>0)bp=Math.max(bp,1-fburn[k]/3.6);
   {const A=(COVER_ART||pieceArt(),COVER_ART)[cv.f];if(A)A(cv,u,x,y,R2,bp)}/* a cover's art is its piece's art (src/props/furniture/<id>.js) */
   {let h=cv.x*928371+cv.y*12345;const rr=()=>{h=(h*1103515245+12345)&0x7fffffff;return h/0x7fffffff};ctx.fillStyle='rgba(8,6,12,.45)';for(let q=0;q<14;q++){const a=rr()*cv.w*16,b=rr()*cv.h*16;R2(a,b,1+Math.floor(rr()*3),1,'rgba(8,6,12,.4)')}ctx.fillStyle='rgba(120,130,170,.07)';ctx.fillRect(x,y,TS*cv.w,TS*cv.h*.35)}

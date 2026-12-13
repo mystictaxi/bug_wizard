@@ -19,7 +19,13 @@ function drawFurnBase(x,y,i,j,k){if((chairMv.size&&chairMv.has(k))||(fburn&&fbur
   if(e.anim)return drawFurnBase0(x,y,i,j,k);if(e.empty)return;
   const xs=Math.round(Math.round(x)*dpr)/dpr,ys=Math.round(Math.round(y)*dpr)/dpr,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(e.b,xs+e.x0,ys+e.y0,e.w,e.h);if(e.m&&FMK&&ctx===FMK.g)ctx.drawImage(e.m,xs+e.x0,ys+e.y0,e.w,e.h);
   if(e.r){const B=shadeAt(i+.5,j+.5),ga=ctx.globalAlpha;ctx.globalAlpha=ga*+(.07+.8*Math.max(0,B-.25)).toFixed(2);ctx.drawImage(e.r,xs+e.x0,ys+e.y0,e.w,e.h);ctx.globalAlpha=ga}ctx.imageSmoothingEnabled=sm}
-function drawFurn(x,y,i,j,k){drawFurnBase(x,y,i,j,k);if(NESA&&FMK&&furn[k]&&furn[k]!==FT.RUBBLE&&!(fburn&&fburn[k]>0)){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{drawFurnBase(x,y,i,j,k)}finally{ctx.restore();ctx=sv}FMK.any=1}if(!fcaught||!fcaught[k]||!furn[k])return;const u=Math.max(1,Math.round(TS/16)),tb=furn[k]===FT.TABLE,oy=(daisLift&&daisLift[k]?-daisLift[k]*TS:0)-(tb?4*u:0),h=(k*2654435761)>>>0,
+// the flood: a prop standing in the monastery's water goes under it at the player's own waterline (8 art px up from where it meets the
+// floor, the depth he wades at), the part below hidden in the murk, as his legs are. front: the screen y where its footprint's south edge meets the floor
+const WET_CUT=8,WET_MURK=0;
+function wetDraw(k,front,fn,murk){if(!(CRM&&CRY&&CRY.d[k])||STUDIO)return fn();const u=Math.max(1,Math.round(TS/16)),L=Math.round(front-WET_CUT*u),ga=ctx.globalAlpha;
+  ctx.save();ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,L+1e5);ctx.clip();try{fn()}finally{ctx.restore()}
+  if(murk!==false&&WET_MURK>0){ctx.save();ctx.beginPath();ctx.rect(-1e5,L,2e5,1e5);ctx.clip();ctx.globalAlpha=ga*WET_MURK;try{fn()}finally{ctx.restore();ctx.globalAlpha=ga}}}
+function drawFurn(x,y,i,j,k){wetDraw(k,y+TS,()=>drawFurnBase(x,y,i,j,k));if(NESA&&FMK&&furn[k]&&furn[k]!==FT.RUBBLE&&!(fburn&&fburn[k]>0)){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{wetDraw(k,y+TS,()=>drawFurnBase(x,y,i,j,k),false)}finally{ctx.restore();ctx=sv}FMK.any=1}if(!fcaught||!fcaught[k]||!furn[k])return;const u=Math.max(1,Math.round(TS/16)),tb=furn[k]===FT.TABLE,oy=(daisLift&&daisLift[k]?-daisLift[k]*TS:0)-(tb?4*u:0),h=(k*2654435761)>>>0,
   P=(a,b,w,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+oy+b*u),Math.round(w*u),Math.round(hh*u))};
   for(let q=0;q<4;q++){const a=1+((h>>>(q*5))%11),b=2+((h>>>(q*5+3))%7),w=3+((h>>>(q*3+1))&3);P(a,b,w,2,'rgba(8,5,8,.55)');P(a+1,b-1,w-2,1,'rgba(8,5,8,.4)')}
   for(let q=0;q<5;q++){const a=2+((h>>>(q*4+2))%12),b=3+((h>>>(q*4+7))%6),pl=Math.sin(t*(2.5+q*.7)+q*1.9+(h%13));if(pl>-.2)P(a,b,1,1,pl>.55?'#ff9a40':pl>.15?'#d0602a':'#7a2e1c')}}

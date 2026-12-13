@@ -12,6 +12,7 @@ levels/layout-rules.js
 levels/l1-layout-data.js
 levels/crypt.js
 levels/crypt-bell.js
+levels/crypt-flotsam.js
 world/supports-planner.js
 props/wall-decor.js
 props/sconces-decor-art.js

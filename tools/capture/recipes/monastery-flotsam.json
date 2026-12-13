@@ -1,0 +1,33 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  9,
+  6
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1",
+ "each": "skulls.length=0;ghouls=ghouls.filter(g=>0);if(!L1.flot)cryptFlotLay();L1.flot.length=0;const B=(x,y,k,a,len)=>L1.flot.push({x,y,vx:0,vy:0,a,va:0,kind:k,r:FLOT_K[k].r,len:len||10,ph:x,hs:7});B(51.5,140.6,'board',0,11);B(53.8,140.3,'bowl',0);B(55.5,141.2,'board',Math.PI/4,9);B(50.2,142.4,'book',0);B(52.6,143.2,'board',Math.PI/2,10);B(56.6,143.4,'stick',3*Math.PI/4,5);B(54.4,142.6,'book',Math.PI/2)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Flotsam on the monastery flood",
+ "rows": [
+  {
+   "label": "Afloat, you beside them",
+   "js": "P.x=53.2;P.y=142;P.face=0;camX=53.5;camY=141.5"
+  },
+  {
+   "label": "Waded east through them (shoved, spinning off)",
+   "js": "P.x=49.5;P.y=140.9;P.face=3;camX=53.5;camY=141.5;for(let i=0;i<30;i++){P.x+=.13;P.vx=3.9;P.vy=0;cryptFlotTick(1/30)}for(let i=0;i<15;i++)cryptFlotTick(1/30);P.vx=0"
+  }
+ ]
+}

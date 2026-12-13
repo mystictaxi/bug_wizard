@@ -3,10 +3,11 @@
     "the flooded monastery (#crypt): one floor, flooded ankle deep throughout. You come in at the gatehouse in the south and work north",
     "abbey: the hand-laid south half (gatehouse, outer court, refectory and alley, cloister round its garth, chapter house, dormitory, the church running north-south with its bell tower at the south end and the choir at the north). cryptLayout adds these regions as they are",
     "the church: its cloister door is iron, barred from the church side (you unbar it from inside); the way in is the dormitory's night passage (a locked wooden door), which comes in beside the choir. The dead stand packed in the choir facing its north door; ring the bell at the nave's south end and they wade to it",
-    "role crypt (the first region): the builder carves this area into the head's maze of passages 7 tiles wide, with supply rooms off it (the boost chests), new for each seed (cryptLayout, src/levels/crypt.js). The choir's north passage comes into its bottom row at junction [1, 5]",
-    "the water is ankle deep everywhere; some passages are scummed over with algae from wall to wall, the rest only along their edges"
+    "role crypt (the first region): the builder carves this area into the head's maze of passages 7 tiles wide, with supply rooms off it (the boost chests), new for each seed (cryptLayout, src/levels/crypt.js). The choir's north passage comes into its bottom row at middle junction (the maze is 9 junctions across, centred on the abbey's axis)",
+    "the water is ankle deep everywhere; some passages are scummed over with algae from wall to wall, the rest only along their edges",
+    "one axis (x 53): gatehouse, gate passage, guest hall, refectory, cloister, the iron church door in the middle of the cloister's north walk, nave, choir, the false wall, the maze's middle junction. The bell hangs in a bay off the nave's south-west corner; the east range (chapter house, slype, dormitory, night passage) comes back into the choir's east side"
   ],
-  "W": 94,
+  "W": 105,
   "H": 232,
   "start": [
     53.0,
@@ -28,9 +29,9 @@
       "floor": "flag",
       "rects": [
         [
+          6,
           4,
-          4,
-          86,
+          95,
           74
         ]
       ]
@@ -116,7 +117,7 @@
     },
     {
       "id": "ab_court",
-      "name": "Burial yard",
+      "name": "Almonry",
       "kind": "room",
       "rects": [
         [
@@ -210,7 +211,7 @@
       "kind": "hall",
       "rects": [
         [
-          39,
+          40,
           154,
           3,
           40
@@ -225,28 +226,28 @@
       "kind": "room",
       "rects": [
         [
-          36,
-          120,
-          34,
-          7
+          41,
+          130,
+          24,
+          5
         ],
         [
-          36,
-          147,
-          34,
-          7
+          41,
+          149,
+          24,
+          5
         ],
         [
-          36,
-          127,
-          7,
-          20
+          41,
+          135,
+          5,
+          14
         ],
         [
-          63,
-          127,
-          7,
-          20
+          60,
+          135,
+          5,
+          14
         ]
       ],
       "algae": "full",
@@ -258,10 +259,10 @@
       "kind": "room",
       "rects": [
         [
-          43,
-          127,
-          20,
-          20
+          46,
+          135,
+          14,
+          14
         ]
       ],
       "algae": "full",
@@ -273,10 +274,10 @@
       "kind": "hall",
       "rects": [
         [
-          70,
-          126,
+          65,
+          137,
           4,
-          4
+          3
         ]
       ],
       "algae": "edge",
@@ -288,10 +289,10 @@
       "kind": "room",
       "rects": [
         [
-          74,
-          118,
+          69,
+          130,
           14,
-          16
+          14
         ]
       ],
       "algae": "full",
@@ -303,10 +304,10 @@
       "kind": "hall",
       "rects": [
         [
-          79,
-          110,
+          74,
+          118,
           4,
-          8
+          12
         ]
       ],
       "algae": "edge",
@@ -318,10 +319,10 @@
       "kind": "room",
       "rects": [
         [
-          74,
-          94,
+          70,
+          98,
           16,
-          16
+          20
         ]
       ],
       "algae": "full",
@@ -333,8 +334,8 @@
       "kind": "hall",
       "rects": [
         [
-          78,
-          88,
+          72,
+          92,
           4,
           6
         ]
@@ -348,9 +349,9 @@
       "kind": "hall",
       "rects": [
         [
-          30,
+          61,
           88,
-          52,
+          15,
           4
         ]
       ],
@@ -363,9 +364,9 @@
       "kind": "room",
       "rects": [
         [
-          8,
+          45,
           84,
-          22,
+          16,
           14
         ]
       ],
@@ -378,10 +379,10 @@
       "kind": "room",
       "rects": [
         [
-          8,
+          43,
           98,
-          22,
-          48
+          20,
+          30
         ]
       ],
       "algae": "full",
@@ -393,10 +394,10 @@
       "kind": "room",
       "rects": [
         [
-          10,
-          146,
+          35,
+          116,
           8,
-          9
+          10
         ]
       ],
       "algae": "full",
@@ -408,25 +409,10 @@
       "kind": "hall",
       "rects": [
         [
-          22,
-          146,
+          51,
+          128,
           4,
-          6
-        ]
-      ],
-      "algae": "edge",
-      "floor": "flag"
-    },
-    {
-      "id": "ab_ironw",
-      "name": "Church door",
-      "kind": "hall",
-      "rects": [
-        [
-          22,
-          148,
-          14,
-          4
+          2
         ]
       ],
       "algae": "edge",
@@ -438,7 +424,7 @@
       "kind": "hall",
       "rects": [
         [
-          16,
+          51,
           76,
           5,
           8

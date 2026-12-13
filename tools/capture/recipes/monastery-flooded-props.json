@@ -1,0 +1,41 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  14,
+  8
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1",
+ "each": "skulls.length=0;ghouls=ghouls.filter(g=>0)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Props standing in the flood, close",
+ "rows": [
+  {
+   "label": "Refectory",
+   "js": "P.x=51.6;P.y=166;P.face=0;camX=52;camY=165"
+  },
+  {
+   "label": "Dormitory cots",
+   "js": "P.x=73.5;P.y=106;P.face=0;camX=74;camY=105"
+  },
+  {
+   "label": "Kitchen",
+   "js": "P.x=66;P.y=173.5;P.face=0;camX=67;camY=172"
+  },
+  {
+   "label": "Almonry (alms tables, no beds)",
+   "js": "P.x=53;P.y=201;P.face=0;camX=53;camY=199"
+  }
+ ]
+}
