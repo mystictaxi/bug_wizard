@@ -42,4 +42,18 @@ function cryAlgaeRun(R,gx0,w,maxUp,sd){const hh=(a,q)=>((((a+7)*2654435761)^((q+
 function cryptFoot(i,j,k,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(yb+b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))};
   /* damp: the stone darkens two tiles up from the water */{const g=ctx.createLinearGradient(0,yb-u*32,0,yb);g.addColorStop(0,'rgba(2,6,10,0)');g.addColorStop(1,'rgba(2,6,10,.35)');ctx.fillStyle=g;ctx.fillRect(x,Math.max(yb-u*32,yb-fh),TS,Math.min(u*32,fh))}
   cryAlgaeRun(R,i*16,16,Math.max(2,Math.floor(fh/u)-2),31)}
+// the head's maze, past the false wall: older, fouler than the abbey: the stone darkened and filmed with slime, black runs weeping down from the
+// vault in streaks, fungus and mould in rough blotches, the algae climbing twice as high and greener-black. Drawn on each maze face after cryptFoot.
+const CRY_GRIME=['#07080a','#0c0f0c','#141a10','#1a2414','#22301a'];
+function cryptMazeWall(i,j){if(L1.mzY==null){const c=(L1.regions||[]).find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}if(j+1>=L1.mzY)return false;/* north of the choir: the maze */const k=i+(j+1)*W;return!(L1.abMask&&L1.abMask[k]>=0)}
+function cryptGrime(i,j,k,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(yb+b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))},
+    up=Math.max(2,Math.floor(fh/u)-1),hh=(a,q)=>((((a+13)*2654435761)^((q+77)*40503))>>>0)%1000/1000,gx0=i*16;
+  /* the whole face filmed and dingy */ctx.fillStyle='rgba(6,10,4,.38)';ctx.fillRect(x,yb-fh,TS,fh);
+  /* black runs weeping down from the vault: some long, some short, a few two wide, beaded where they pool on a course */
+  for(let a=0;a<16;a++){const gx=gx0+a,r=hh(gx,1);if(r>.32)continue;const len=Math.floor((.25+hh(gx,2)*.75)*up),w2=hh(gx,3)<.25?2:1;
+    for(let b=0;b<len;b++){if(hh(gx*7+b,4)<.08)continue;R(a,-up+b,w2,1,b>len-3?CRY_GRIME[2]:hh(gx+b,5)<.5?CRY_GRIME[0]:CRY_GRIME[1])}if(len>4)R(a-(w2>1?0:0),-up+len,w2+1,1,CRY_GRIME[1])}
+  /* mould and fungus in rough clumps on the stone, darker at their middle */
+  for(let q=0;q<4;q++){if(hh(gx0+q*11,20+q)>.6)continue;const bw=3+Math.floor(hh(gx0,30+q)*4),bh=2+Math.floor(hh(gx0,40+q)*3),ax=Math.floor(hh(gx0,50+q)*(16-bw)),ay=6+Math.floor(hh(gx0,60+q)*Math.max(1,up-10));
+    for(let yy=0;yy<bh;yy++)for(let xx=0;xx<bw;xx++){const e=(xx===0||xx===bw-1)+(yy===0||yy===bh-1);if(e===2||hh(gx0+ax+xx,yy+70+q)<.2)continue;R(ax+xx,-(ay+yy),1,1,e?CRY_GRIME[3]:hh(gx0+xx,yy+80)<.5?CRY_GRIME[4]:CRY_GRIME[2])}}
+  /* and the algae twice as high as in the abbey, mat-dark */cryAlgaeRun(R,gx0,16,Math.min(up,40),57)}
 piece('crypt_wall',{kind:'terrain',label:'Monastery wall (aged; algae up from the water)',studio:['crypt_wall'],drawnBy:'drawWalls (src/render/walls.js) with the crypt texture and cryptFoot (src/props/wall/crypt_wall.js); the wall-end piers in drawSupport0'});

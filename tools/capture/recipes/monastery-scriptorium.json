@@ -23,7 +23,7 @@
  "rows": [
   {
    "label": "Scriptorium",
-   "js": "P.x=53;P.y=203;P.face=1;camX=53;camY=200"
+   "js": "P.x=53;P.y=217;P.face=1;camX=53;camY=214"
   }
  ]
 }

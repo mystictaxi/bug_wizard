@@ -190,7 +190,7 @@ function cryptCols(){const fl=q=>q>=0&&q<N&&(solid[q]===0||solid[q]===11),out=[]
 function cryptHalls(){return L1.regions.map((r,i)=>/^swarm/.test(r.id)?{rect:r.rects[0],st:'idle',wave:0,next:0}:null).filter(Boolean)}
 const CRY_WAVES=[5,7,9];
 function crySwarmTick(dt){if(!CRY||!CRY.sw||state!=='play')return;for(const S of CRY.sw){const[x,y,w,h]=S.rect,inside=P.x>x+.8&&P.x<x+w-.8&&P.y>y+.8&&P.y<y+h-.8;
-    if(S.st==='idle'){if(inside){S.st='on';S.wave=0;S.next=.6;sfx('groan')}continue}if(S.st!=='on')continue;
+    if(S.st==='idle'){if(inside&&cryptHeadFound()){/* the maze stays empty until you've found the head */S.st='on';S.wave=0;S.next=.6;sfx('groan')}continue}if(S.st!=='on')continue;
     const live=ghouls.filter(g=>g.sw===S&&g.st!=='die'&&!g.gone).length;if(live)continue;
     if(S.wave>=CRY_WAVES.length){S.st='done';stkOffer();continue}/* cleared: three orbs, take one */
     if((S.next-=dt)>0)continue;const n=CRY_WAVES[S.wave++];S.next=1.6;

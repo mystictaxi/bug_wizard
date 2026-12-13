@@ -23,7 +23,7 @@
  "rows": [
   {
    "label": "Gatehouse (start)",
-   "js": "P.x=53;P.y=226.2;P.face=1;camX=53;camY=224"
+   "js": "P.x=53;P.y=240.2;P.face=1;camX=53;camY=238"
   }
  ]
 }

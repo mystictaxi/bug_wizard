@@ -23,11 +23,11 @@
  "rows": [
   {
    "label": "Nave",
-   "js": "P.x=53.5;P.y=121.5;P.face=0;camX=53;camY=113"
+   "js": "P.x=53.5;P.y=135.5;P.face=0;camX=53;camY=127"
   },
   {
    "label": "Choir: the horde (40)",
-   "js": "P.x=47.5;P.y=86.5;P.face=1;camX=53.5;camY=88"
+   "js": "P.x=47.5;P.y=100.5;P.face=1;camX=53.5;camY=102"
   }
  ]
 }

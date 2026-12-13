@@ -23,7 +23,7 @@
  "rows": [
   {
    "label": "Chapter house",
-   "js": "P.x=75.5;P.y=143.4;P.face=0"
+   "js": "P.x=75.5;P.y=157.4;P.face=0"
   }
  ]
 }

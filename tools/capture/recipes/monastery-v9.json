@@ -23,27 +23,27 @@
  "rows": [
   {
    "label": "Refectory (tables, chairs in the flood)",
-   "js": "P.x=53;P.y=171;camX=53;camY=169"
+   "js": "P.x=53;P.y=185;camX=53;camY=183"
   },
   {
    "label": "Kitchen",
-   "js": "P.x=64;P.y=173;camX=67;camY=172"
+   "js": "P.x=64;P.y=187;camX=67;camY=186"
   },
   {
    "label": "Cloister, iron church door mid north walk",
-   "js": "P.x=53;P.y=133;camX=53;camY=132"
+   "js": "P.x=53;P.y=147;camX=53;camY=146"
   },
   {
    "label": "Nave south end, bell bay",
-   "js": "P.x=46;P.y=121;camX=45;camY=120"
+   "js": "P.x=46;P.y=135;camX=45;camY=134"
   },
   {
    "label": "Choir, false wall north",
-   "js": "P.x=53;P.y=95;camX=53;camY=90"
+   "js": "P.x=53;P.y=109;camX=53;camY=104"
   },
   {
    "label": "Dormitory cots",
-   "js": "P.x=78;P.y=108;camX=78;camY=107"
+   "js": "P.x=78;P.y=122;camX=78;camY=121"
   }
  ]
 }

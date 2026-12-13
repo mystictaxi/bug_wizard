@@ -23,7 +23,7 @@
  "rows": [
   {
    "label": "Refectory",
-   "js": "P.x=53;P.y=176;P.face=1;camX=53;camY=168"
+   "js": "P.x=53;P.y=190;P.face=1;camX=53;camY=182"
   }
  ],
  "anchor": [

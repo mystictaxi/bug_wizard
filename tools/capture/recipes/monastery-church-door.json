@@ -23,11 +23,11 @@
  "rows": [
   {
    "label": "Shut, from the cloister",
-   "js": "P.x=54.6;P.y=130.7;P.face=0"
+   "js": "P.x=54.6;P.y=144.7;P.face=0"
   },
   {
    "label": "Rattled (tried while barred)",
-   "js": "P.x=54.6;P.y=130.7;P.face=0;L1.ironDoor.rt=t-.05"
+   "js": "P.x=54.6;P.y=144.7;P.face=0;L1.ironDoor.rt=t-.05"
   }
  ]
 }

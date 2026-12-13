@@ -23,7 +23,7 @@
  "rows": [
   {
    "label": "Choir",
-   "js": "P.x=47.5;P.y=86.5;P.face=1;camX=53.5;camY=88"
+   "js": "P.x=47.5;P.y=100.5;P.face=1;camX=53.5;camY=102"
   }
  ],
  "anchor": [

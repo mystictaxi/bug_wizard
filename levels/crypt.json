@@ -3,19 +3,20 @@
     "the flooded monastery (#crypt): one floor, flooded ankle deep throughout. You come in at the gatehouse in the south and work north",
     "abbey: the hand-laid south half (gatehouse, scriptorium, refectory and alley, cloister round its garth, chapter house, dormitory, the church running north-south with its bell tower at the south end and the choir at the north). cryptLayout adds these regions as they are",
     "the church: its cloister door is iron, barred from the church side (you unbar it from inside); the way in is the dormitory's night passage (a locked wooden door), which comes in beside the choir. The dead stand packed in the choir facing its north door; ring the bell at the nave's south end and they wade to it",
-    "role crypt (the first region): the builder carves this area into the head's maze of passages 7 tiles wide, with supply rooms off it (the boost chests), new for each seed (cryptLayout, src/levels/crypt.js). The choir's north passage comes into its bottom row at middle junction (the maze is 9 junctions across, centred on the abbey's axis)",
+    "role crypt (the first region): the builder carves this area into the head's maze of passages 7 tiles wide, with supply rooms off it (the boost chests), new for each seed (cryptLayout, src/levels/crypt.js). The choir's north passage comes into its bottom row at middle junction (the maze is 7 junctions across and 4 down (halved, Dec 13), centred on the abbey's axis)",
     "the water is ankle deep everywhere; some passages are scummed over with algae from wall to wall, the rest only along their edges",
-    "one axis (x 53): gatehouse, gate passage, guest hall, refectory, cloister, the iron church door in the middle of the cloister's north walk, nave, choir, the false wall, the maze's middle junction. The bell hangs in a bay off the nave's south-west corner; the east range (chapter house, slype, dormitory, night passage) comes back into the choir's east side"
+    "one axis (x 53): gatehouse, gate passage, guest hall, refectory, cloister, the iron church door in the middle of the cloister's north walk, nave, choir, the false wall, the maze's middle junction. The bell hangs in a bay off the nave's south-west corner; the east range (chapter house, slype, dormitory, night passage) comes back into the choir's east side",
+    "the long hall (ab_north): 28 tiles from the choir's false wall north to the maze's middle junction, so the church and the maze stand well apart"
   ],
   "W": 105,
-  "H": 232,
+  "H": 226,
   "start": [
     53.0,
-    226.2
+    220.2
   ],
   "supply": [
     53.0,
-    226.2
+    220.2
   ],
   "regions": [
     {
@@ -29,10 +30,10 @@
       "floor": "flag",
       "rects": [
         [
-          6,
+          17,
           4,
-          95,
-          74
+          73,
+          46
         ]
       ]
     }
@@ -62,7 +63,7 @@
       "rects": [
         [
           49,
-          222,
+          216,
           8,
           7
         ]
@@ -77,7 +78,7 @@
       "rects": [
         [
           44,
-          223,
+          217,
           5,
           4
         ]
@@ -92,7 +93,7 @@
       "rects": [
         [
           57,
-          223,
+          217,
           2,
           3
         ]
@@ -107,7 +108,7 @@
       "rects": [
         [
           51,
-          206,
+          200,
           4,
           16
         ]
@@ -122,7 +123,7 @@
       "rects": [
         [
           33,
-          194,
+          188,
           40,
           12
         ]
@@ -137,7 +138,7 @@
       "rects": [
         [
           51,
-          180,
+          174,
           4,
           14
         ]
@@ -152,7 +153,7 @@
       "rects": [
         [
           47,
-          158,
+          152,
           12,
           22
         ]
@@ -167,7 +168,7 @@
       "rects": [
         [
           59,
-          171,
+          165,
           3,
           4
         ]
@@ -182,7 +183,7 @@
       "rects": [
         [
           62,
-          168,
+          162,
           10,
           10
         ]
@@ -197,7 +198,7 @@
       "rects": [
         [
           51,
-          152,
+          146,
           4,
           6
         ]
@@ -212,7 +213,7 @@
       "rects": [
         [
           40,
-          146,
+          140,
           3,
           48
         ]
@@ -227,7 +228,7 @@
       "rects": [
         [
           43,
-          130,
+          124,
           20,
           22
         ]
@@ -242,7 +243,7 @@
       "rects": [
         [
           63,
-          137,
+          131,
           6,
           3
         ]
@@ -257,7 +258,7 @@
       "rects": [
         [
           69,
-          130,
+          124,
           14,
           14
         ]
@@ -272,7 +273,7 @@
       "rects": [
         [
           74,
-          118,
+          112,
           4,
           12
         ]
@@ -287,7 +288,7 @@
       "rects": [
         [
           70,
-          98,
+          92,
           16,
           20
         ]
@@ -302,7 +303,7 @@
       "rects": [
         [
           72,
-          92,
+          86,
           4,
           6
         ]
@@ -317,7 +318,7 @@
       "rects": [
         [
           61,
-          88,
+          82,
           15,
           4
         ]
@@ -332,7 +333,7 @@
       "rects": [
         [
           45,
-          84,
+          78,
           16,
           14
         ]
@@ -347,7 +348,7 @@
       "rects": [
         [
           43,
-          98,
+          92,
           20,
           26
         ]
@@ -362,7 +363,7 @@
       "rects": [
         [
           35,
-          112,
+          106,
           8,
           10
         ]
@@ -377,7 +378,7 @@
       "rects": [
         [
           52,
-          124,
+          118,
           3,
           6
         ]
@@ -392,9 +393,9 @@
       "rects": [
         [
           51,
-          76,
+          50,
           5,
-          8
+          28
         ]
       ],
       "algae": "edge",

@@ -4,7 +4,7 @@
    and wades to it ('toll'), down the wrecked nave, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
 const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:40,SPREAD:14,FAST:1.5,LONE:[['ab_dorm',1,2],['ab_kitchen',1,2],['ab_court',1,2],['ab_chapter',1,2]]/* [room, standing, risen out of the algae when you come near] */,LWAKE:4.2/* the lone ones see you further off */,LEASH:2/* steps past the ground they follow you over (church, night passage, dormitory; the maze once open) before they turn back */,LOSE:18/* tiles behind you: they lose interest and go back */,REFILL:2.5/* s between the church's dead rising again */,BACK:1.8/* s they wade on into the church before standing again */};
 /* the dead in the choir, in rows between its stalls */
-function cryptHorde(){L1.altF=null;L1.pF=null;L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
+function cryptHorde(){L1.mzY=null;L1.altF=null;L1.pF=null;L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
   /* crowded round the altar: thick at its steps, thinning out down the choir and round the stage's ends, loose, never in rows */const ax=L1.altar?L1.altar.x:x+w/2,ay=L1.altar?L1.altar.y+1.4:y+3;
   for(let tr=0;tr<6000&&out.length<BELL.N;tr++){const gx=x+1+Math.random()*(w-2),gy=y+.6+Math.random()*(h-1.6),dd=Math.hypot((gx-ax)/1.3,gy-ay);if(gy<ay-.6&&Math.abs(gx-ax)<4.2)continue/* not up on the stage */;if(gx>x+w-4.5)continue/* a lane kept clear down the east side, from the night passage south into the church */;
     if(Math.random()>Math.exp(-dd*dd/30)||!ghoulFree(gx,gy)||out.some(([a,b])=>Math.hypot(a-gx,b-gy)<.95))continue;out.push([gx,gy])}const all=out;
@@ -104,7 +104,7 @@ function cryptLeash(g,dt){if(g.lone||!L1.church||!L1.church.woke)return false;
   if(cryptInChurch(g.x,g.y)&&(g.bk=(g.bk||0)+dt)>BELL.BACK+((g.gr*7)|0)%3*.4){g.st='pray';g.k=0;g.out=0;const a=rnd(0,6.283);g.fx=Math.cos(a);g.fy=Math.sin(a)}
   return true}
 /* the ground the church's dead follow you over: the church, the night passage and the dormitory; the maze too once the wall is up */
-function cryptHordeGround(x,y){if(cryptInChurch(x,y))return true;const id=L1.abR&&L1.abR(x,y);if(id)return/^ab_(night|dorm)$/.test(id);const sc=L1.secret;return!!(sc&&sc.st==='open')}
+function cryptHordeGround(x,y){if(cryptInChurch(x,y))return true;const id=L1.abR&&L1.abR(x,y);const sc=L1.secret,op=!!(sc&&sc.st==='open');if(id)return/^ab_(night|dorm)$/.test(id)||op&&id==='ab_north'/* the long hall to the maze, once open */;return op}
 /* the church refills: while the wall is shut, every so often one of its dead rises out of the water somewhere in the church you can't see,
    till the horde is as many as it was; once the bell has opened the wall, no more come */
 function cryptHordeRefill(dt){const C=L1.church;if(!CRM||!C||!C.woke||state!=='play'||!C.target)return;const sc=L1.secret;if(!sc||sc.st!=='shut')return;
@@ -113,6 +113,16 @@ function cryptHordeRefill(dt){const C=L1.church;if(!CRM||!C||!C.woke||state!=='p
   const rs=L1.regions.filter(q=>/^ab_(choir|nave)$/.test(q.id));for(let tr=0;tr<60;tr++){const q=rs[Math.floor(Math.random()*rs.length)];if(!q)return;const[x,y,w,h]=q.rects[0],gx=x+1+Math.random()*(w-2),gy=y+1+Math.random()*(h-2);
     if(!ghoulFree(gx,gy)||Math.hypot(gx-P.x,gy-P.y)<7||(Math.hypot(gx-P.x,gy-P.y)<16&&sightClr(P.x,P.y,gx,gy))||ghouls.some(o=>Math.hypot(o.x-gx,o.y-gy)<1.2))continue;
     ghouls.push({x:gx,y:gy,st:'wait',horde:1,k:-rnd(0,.4),hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});return}}
+/* the maze lies empty until you find the head; once you have, the dead rise there, in twos and threes, out of the water out of your sight */
+const MZR={T:[5,8]/* s between risings */,CAP:8/* live maze dead near you */,NEAR:16,MIN:6,MAX:13};
+function cryptHeadFound(){return skulls.some(e=>e.seen||e.hunted)}
+function cryptMazeRise(dt){if(!CRM||!CRY||state!=='play'||!L1.abR||L1.abR(P.x,P.y)||!cryptHeadFound())return;
+  if((L1.mzRT=(L1.mzRT??2)-dt)>0)return;L1.mzRT=rnd(MZR.T[0],MZR.T[1]);
+  if(ghouls.filter(g=>g.mz&&g.st!=='die'&&!g.gone&&Math.hypot(g.x-P.x,g.y-P.y)<MZR.NEAR).length>=MZR.CAP)return;
+  let n=Math.random()<.5?2:3,cx=0,cy=0;for(let tr=0;tr<80;tr++){const a=Math.random()*6.283,r=rnd(MZR.MIN,MZR.MAX),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,k=Math.floor(x)+Math.floor(y)*W;
+    if(k<0||k>=N||!CRY.d[k]||solid[k]||L1.abR(x,y)||!ghoulFree(x,y)||(r<10&&sightClr(P.x,P.y,x,y))||ghouls.some(o=>o.st!=='die'&&Math.hypot(o.x-x,o.y-y)<1.4))continue;cx=x;cy=y;break}
+  if(!cx)return;for(let i=0,q=0;i<n&&q<30;q++){const x=cx+rnd(-1.6,1.6),y=cy+rnd(-1.6,1.6),k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||!CRY.d[k]||solid[k]||!ghoulFree(x,y)||!sightClr(cx,cy,x,y)||ghouls.some(o=>o.st!=='die'&&Math.hypot(o.x-x,o.y-y)<1.3))continue;
+    ghouls.push({x,y,st:'wait',mz:1,k:-i*rnd(.2,.4),hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});i++}}
 /* one of them turning: round through the side (not a snap from back to front), its jaw dropping; the first rears and screams */
 function cryptStir(g,dt){g.k+=dt;const k=g.k;if(k<0)return;const dx=P.x-g.x,dy=P.y-g.y;if(k<.16){g.fx=dx<0?-1:1;g.fy=0}else{g.fx=dx;g.fy=dy}
   if(!g.gd){g.gd=1;ghoulRing(g)}
@@ -138,7 +148,7 @@ function bwCineTick(dt){updMusic(dt);const C=bwCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x
 function cineEye(){return typeof bwCine!=='undefined'&&bwCine&&bwCine.eye||null}
 /* after that the bell keeps tolling on its own for a while, fainter the further you are from it, and the music holds tense until you are in the maze */
 const BTOLL={EVERY:4.5,FOR:90,FAR:48/* tiles: as quiet as it gets */};
-function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll,mz=L1.regions[0]&&L1.regions[0].rects[0],inMaze=mz&&P.y<mz[1]+mz[3]-.5;
+function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll;if(L1.mzY==null){const c=L1.regions.find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}const inMaze=P.y<L1.mzY-1.5/* past the false wall, north of the choir */;
   if(L1.tense&&inMaze)L1.tense=0;if(!T)return;T.T+=dt;if(T.T>BTOLL.FOR||(inMaze&&T.T>20)){L1.toll=null;return}
   if((T.k-=dt)>0)return;T.k=BTOLL.EVERY*rnd(.9,1.1);const b=cryptBellAt();if(!b)return;b.sw=t;if(!AC||muted)return/* heard, not listened for (the bot ignores it) */;
   const d=Math.hypot(P.x-b.x,P.y-b.y);sfxAt('tollbell',clamp(1-d/BTOLL.FAR,.1,1)*.9)}

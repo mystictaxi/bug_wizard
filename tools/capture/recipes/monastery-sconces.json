@@ -23,15 +23,15 @@
  "rows": [
   {
    "label": "Refectory",
-   "js": "P.x=53.5;P.y=163;P.face=0"
+   "js": "P.x=53.5;P.y=177;P.face=0"
   },
   {
    "label": "Cloister",
-   "js": "P.x=53.5;P.y=134;P.face=0"
+   "js": "P.x=53.5;P.y=148;P.face=0"
   },
   {
    "label": "Scriptorium",
-   "js": "P.x=53.5;P.y=199;P.face=0"
+   "js": "P.x=53.5;P.y=213;P.face=0"
   }
  ]
 }
