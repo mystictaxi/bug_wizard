@@ -13,7 +13,7 @@ const RIDE_TALK=[
 const RIDE_STOP=[{who:'driver',look:1,text:"I WON'T GO ANY FURTHER."}];
 const RIDE_WHO={driver:{name:'DRIVER',face:'driver'},you:{name:'YOU',face:'you'}};
 const RIDE_K={x0:16,v:1.7/* tiles a second at a walk */,lead:2.6/* riding before the first line */,cps:32/* letters a second */,hold:1.9/* a line stays this long once typed (any key moves on sooner) */,
-  stopT:1.5,hopT:.55,cutT:.35,leaveV:1.9,pan:4/* the camera looks this far down the road as the cart leaves */,gone:15/* the lantern is out of sight this far off */,alone:1.8,fade:1.1,xMax:80};
+  stopT:1.5,hopT:.55,cutT:.35,leaveV:1.9,pan:4/* the camera looks this far down the road as the cart leaves */,gone:15/* the lantern is out of sight this far off */,alone:1.8,fade:1.1,xMax:80,z0:.6/* the opening starts wide: the glide in begins this many seconds in */,zT:7/* and takes this long to reach the normal view */};
 // the two faces in the talk box (32x32, TALK_PAL letters): the driver, an old carter under a shapeless hat; you, hood and respirator, a strip of bandage at the throat
 FACES.driver=R=>{R(0,0,32,32,'n');R(6,7,20,3,'p');R(9,3,14,5,'p');R(10,3,12,1,'P');R(5,9,22,1,'k');// the hat: a sagging brim, a battered crown
   R(10,10,12,10,'s');R(10,10,12,1,'S');R(10,11,1,8,'S');R(21,11,1,8,'S');R(12,12,3,1,'S');R(17,12,3,1,'S');R(13,13,1,1,'k');R(18,13,1,1,'k');R(15,14,2,3,'S');// the face, deep-lined
@@ -34,14 +34,16 @@ function rideInit(){const G=gard,x=RIDE_K.x0;RIDE={ph:'ride',T:0,x,y:G.roadY(x),
 function rideSeat(){const R=RIDE;P.weapon='sword';/* riding, the flamethrower is slung on his back, its torch up over his shoulder (the driver's "gadget") */P.x=R.x-R.dir*.5;P.y=R.y-.75}
 function rideBars(){const s=VIEW.on?VIEW.s:Math.min(VW,VH),ph=VW<700;return{top:Math.round(s*.09),bot:Math.round(Math.max(ph?92:118,s*.16))}}
 function rideCamX(){const R=RIDE;return R.ph==='leave'||R.ph==='alone'||R.ph==='out'?P.x-R.cam:R.x+R.dir*(.9+RIDE_GAP/32)}/* the middle of the cart and snail together */
-function rideCamY(){const R=RIDE,B=rideBars(),y=R.ph==='leave'||R.ph==='alone'||R.ph==='out'||R.ph==='hop'?P.y-.9:R.y-1.25;return y-(B.top-B.bot)/2/TS}
+function rideCamY(){const R=RIDE,B=rideBars(),y=R.ph==='leave'||R.ph==='alone'||R.ph==='out'||R.ph==='hop'?P.y-.9:R.y-1.25;return y-(B.top-B.bot)/2/(TS*(ZOOM.s||1))}
 function rideSay(lines,next){const R=RIDE;R.lines=lines;R.line=0;R.tp=0;R.lT=0;R.next=next;pubBlip()}
 function rideLine(){const R=RIDE;return R&&R.lines&&R.lines[R.line]}
 function rideAdvance(){const R=RIDE,L=rideLine();if(!L)return;if(R.tp<L.text.length){R.tp=L.text.length;return}R.line++;R.tp=0;R.lT=0;if(R.line>=R.lines.length){const n=R.next;R.lines=null;n&&n()}}
 function rideSkip(){const R=RIDE;if(!R||R.ph==='out')return;R.ph='out';R.T=0;R.lines=null}
 function rideEnd(){RIDE=null;window.ROADFORCE=0;window.FORESTFORCE=1;window.EXPLOREFORCE=1;window.L1FORCE=1;MODE='flame';start(true);RIDEFADE=1}
 function rideClop(vol,pan){if(!AC||muted)return;try{const f=95+Math.random()*20;tone(f,.12,'sine',.045*vol,f*.55);tone(f*3.1,.05,'triangle',.006*vol,f*2)}catch(e){}}/* the snail's foot: a slow wet pull, no hoofbeats */
-function rideTick(dt){if(!RIDE){if(RIDEFADE>0&&state==='play')RIDEFADE=Math.max(0,RIDEFADE-dt/RIDE_K.fade);return}
+// how far in the opening zoom is: 0 wide (a step further out than play), 1 the normal view; eased, slow
+function rideZoom(){const R=RIDE,K=RIDE_K,q=clamp(((R.zt||0)-K.z0)/K.zT,0,1);return q*q*(3-2*q)}
+function rideTick(dt){if(!RIDE){if(RIDEFADE>0&&state==='play')RIDEFADE=Math.max(0,RIDEFADE-dt/RIDE_K.fade);return}RIDE.zt=(RIDE.zt||0)+dt;
   const R=RIDE,K=RIDE_K;R.T+=dt;mites.length=0;foes.length=0;beetles.length=0;wallBugs.length=0;cents.length=0;burnHeld=false;P.vx=P.vy=0;P.inv=Math.max(P.inv,1);/* nothing comes near on the road */
   if(R.ph!=='out'&&RIDEFADE>0)RIDEFADE=Math.max(0,RIDEFADE-dt/(R.ph==='cut'?K.cutT:K.fade));
   // the talk: typed out, then it moves on by itself after a beat (or on any key)

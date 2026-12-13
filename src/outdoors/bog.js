@@ -61,15 +61,18 @@ const BOG_FOOT=.72;/* how far from a board's middle line you still stand on it (
 function bogDeepQ(x,y){const G=gard;if(bogOnBoard(x,y))return null/* on the boards */;for(const Q of G.pools){const D=gPondD(Q,x,y);if(D>=1||D<1e-4)continue;const L=Math.hypot(x-Q.x,y-Q.y)/D;if(D<1-(Q===G.lake?CRG_WADE:BOG_WADE)/L)return Q}return null}
 /* over a pool the boards are raised like a ledge: you only drop off them by pushing against the edge a moment (BOG_HOP s), and from the
    water you can't climb back up; wade to the shore and get on where the walk meets land. The deep water is slow going */
-const BOG_HOP=.28,BOG_DEEPV=.5;
+const BOG_HOP=LDG_PUSH,BOG_DROP=.32,BOG_DEEPV=.5;/* push as long as at a ledge's lip */
 function bogOverW(x,y){const G=gard;for(const Q of G.pools)if(gPondD(Q,x,y)<1)return true;return false}
 function bogDeep(o,dt){const G=gard;if(!G||!G.crag)return;const ox=o.bdX,oy=o.bdY;let edge=0;
   const ok=(x,y)=>{const nb=bogOnBoard(x,y),ob=bogOnBoard(ox,oy);
-    if(ob&&!nb&&bogOverW(x,y)){if(o.hopOK)return true;edge=1;return false}/* off the raised boards: only with a push */
+    if(ob&&!nb&&(bogOverW(x,y)||bogOverW(ox,oy)||bogOverW(x+(x-ox)/(Math.hypot(x-ox,y-oy)||1)*.6,y+(y-oy)/(Math.hypot(x-ox,y-oy)||1)*.6))){/* (and a sliver of bank between the boards and the water doesn't count) */if(o.hopOK)return true;edge=1;return false}/* off the raised boards: only with a push */
     if(!ob&&nb&&bogOverW(ox,oy))return false;/* up onto them out of the water: no */
     return true};
   if(ox!=null&&Math.hypot(o.x-ox,o.y-oy)<1.5&&!ok(o.x,o.y)){const tx=o.x,ty=o.y;if(ok(tx,oy))o.y=oy;else if(ok(ox,ty))o.x=ox;else{o.x=ox;o.y=oy}
-    if(edge&&o===P&&Math.hypot(P.inx||0,P.iny||0)>.4){P.hopT=(P.hopT||0)+(dt||1/60);if(P.hopT>=BOG_HOP){/* over the edge and down into the water */o.hopOK=1;o.x=tx;o.y=ty;P.hopT=0;sfx('stepmud');burst(tx,ty+.2,10,'#6a7a2a',3);shake=Math.max(shake,.08)}}}
+    if(edge&&o===P&&Math.hypot(P.inx||0,P.iny||0)>.4){const ix=P.inx,iy=P.iny;P.hopT=(P.hopT||0)+(dt||1/60);P.vx=P.vy=0;
+      if(Math.random()<(dt||1/60)*8)parts.push({x:P.x+ix*.4+rnd(-.2,.2),y:P.y+iy*.3+.3,vx:rnd(-.2,.2),vy:rnd(.5,1),life:rnd(.25,.4),c:'#3a2a20',s:rnd(.04,.07)});/* grit off the boards' edge while you lean */
+      if(P.hopT>=BOG_HOP){/* over the edge: a hop out and down into the water, like off a ledge */let lx=tx+ix*.45,ly=ty+iy*.45;if(isSolid(Math.floor(lx),Math.floor(ly))||bogOnBoard(lx,ly)){lx=tx;ly=ty}
+        o.hopOK=1;P.hopT=0;P.drop={x0:P.x,y0:P.y,dx:lx-P.x,y1:ly,t:0,T:BOG_DROP,h:1,bog:1};P.hop=P.hopT=BOG_DROP;sfx('whoosh')}}}
   else if(o===P&&!edge)P.hopT=Math.max(0,(P.hopT||0)-(dt||1/60)*2);
   if(o.hopOK&&!bogOnBoard(o.x,o.y))o.hopOK=0;
   if(ox!=null&&bogDeepQ(o.x,o.y)&&Math.hypot(o.x-ox,o.y-oy)<1.5){o.x=ox+(o.x-ox)*BOG_DEEPV;o.y=oy+(o.y-oy)*BOG_DEEPV}/* the deep: you wade it slowly (it never shuts you in) */
@@ -310,10 +313,11 @@ function bogLPLay(G){G.lp=[];const rn=gRng(5531),add=(x,y,a)=>G.lp.push({x,y,a,l
   const R=(G.ruins||[]).find(R=>R.pl);if(R)for(let i=0;i<3;i++)add(R.x+3.5,R.y+1.5+i*.45,0)/* the spares, stacked in the middle hut */}
 function bogLPKey(){const G=gard;if(!G||!G.crag||!G.lp||state!=='play'||P.fly||P.grabbed)return false;
   if(P.plank){/* lay it out ahead, the way he faces */const a=(P.d8??2)*Math.PI/4,x=P.x+Math.cos(a)*(LP.len/2+.35),y=P.y+.15+Math.sin(a)*(LP.len/2+.35);
-    if(isSolid(Math.floor(x),Math.floor(y)))return true;G.lp.push({x,y,a,len:LP.len,v:G.lp.length+100});P.plank=0;sfx('crack');burst(x,y,8,'#3c2a1c',2);bogLPBtn();return true}
-  let best=null,bd=LP.reach;for(const L of G.lp){const d=bogLPAt(P.x,P.y+.15,L);if(d<bd){bd=d;best=L}}if(!best)return false;
-  G.lp.splice(G.lp.indexOf(best),1);P.plank=1;sfx('pickup');bogLPBtn();return true}
-function bogLPBtn(){const b=document.getElementById('plkBtn');if(!b)return;const G=gard,on=!!(G&&G.crag&&G.lp&&state==='play');b.hidden=!on;const l=document.getElementById('plkLbl');if(l)l.textContent=P.plank?'lay':'lift'}
+    if(isSolid(Math.floor(x),Math.floor(y)))return true;G.lp.push({x,y,a,len:LP.len,v:G.lp.length+100});P.plank=0;sfx('crack');burst(x,y,8,'#3c2a1c',2);return true}
+  const best=bogLPNear();if(!best)return false;
+  G.lp.splice(G.lp.indexOf(best),1);P.plank=1;sfx('pickup');return true}
+/* the plank in reach to lift, if any */
+function bogLPNear(){const G=gard;if(!G||!G.crag||!G.lp||P.plank)return null;let best=null,bd=LP.reach;for(const L of G.lp){const d=bogLPAt(P.x,P.y+.15,L);if(d<bd){bd=d;best=L}}return best}
 /* a plank: one long board in the walnut ramp with a black outline, at any angle */
 function bogLPArt(L){if(L.art)return L.art;const len=Math.round(L.len*16),Wd=6,ca=Math.cos(L.a),sa=Math.sin(L.a),R=Math.ceil(len/2)+4,W0=R*2,c=document.createElement('canvas');c.width=W0;c.height=W0;
   const g=c.getContext('2d'),id=g.createImageData(W0,W0),D=id.data,K=new Uint8Array(W0*W0),WD=[[24,18,14],[36,24,18],[63,43,35],[81,57,45],[103,75,59]],hs=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233+L.v*3.7)*43758.5453;return v-Math.floor(v)};

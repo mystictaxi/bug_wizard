@@ -1,0 +1,6 @@
+{"title":"Intro zoom","map":"forest","look":"nes","view":"full","scale":1,"zoom":1,"settle":2,"clean":false,
+"rows":[{"label":"NES","js":""},{"label":"NES + CRT","js":"RETRO.m=1;retroFx()"}],
+"cols":[{"label":"start (wide)","js":"rideStart();RIDEFADE=0;__step(3)"},
+{"label":"3 s","js":"rideStart();RIDEFADE=0;__step(2);RIDE.zt=3.6;__step(2)"},
+{"label":"6 s","js":"rideStart();RIDEFADE=0;__step(2);RIDE.zt=6;__step(2)"},
+{"label":"landed","js":"rideStart();RIDEFADE=0;__step(2);RIDE.zt=9;__step(2)"}]}

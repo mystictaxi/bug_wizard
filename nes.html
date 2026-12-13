@@ -31,9 +31,9 @@ body.outdoor #fx{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 28%,
 #bar button:active{transform:translateY(2px)}
 #bar #bombBtn{border-color:#c9a14a;background:#2e2410;color:#f2d68a}
 #bar #baitBtn{border-color:#e0782c;background:#3e2410;color:#ffc48a;order:9}
-#bombBtn{order:1}#wpBtn{order:8}#spdBtn{order:10;flex:0 0 84px}#shBtn{order:4}
+#bombBtn{order:1}#wpBtn{order:8}#shBtn{order:4}
 #bar .swb{order:11;flex:0 0 62px;border-color:#3a6a8a;background:#12202c;color:#a0d8ff}#bar .swb[hidden]{display:none}#bar #viewBtn.on{border-color:#a0ff78;color:#d8ffc0}
-#bar #spdBtn.on{border-color:#ffc070;background:#3e2a10;color:#ffd8a0}
+#bar #actBtn{order:10}#bar #actBtn.off{opacity:.45}
 #bar #cartBtn{border-color:#7a6040;background:#211810;color:#d8c4a0;order:0}#bar #cartBtn[hidden],#cartMenu[hidden]{display:none}
 #cartMenu{position:absolute;inset:0;z-index:6;touch-action:none;user-select:none;-webkit-user-select:none}
 #cmC{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -95,10 +95,9 @@ body.kb #c{cursor:crosshair}
     <button id="cartBtn" hidden>Cart <small>open</small></button>
     <button id="bombBtn">Bomb <small id="bombLbl">●●●</small></button>
     <button id="baitBtn"><span id="baitTx">Burn</span> <small id="baitLbl">hold</small></button>
-    <button id="plkBtn" hidden>Plank <small id="plkLbl">lift</small></button>
     <button id="wpBtn">Weapon <small id="wpLbl">flame</small></button>
     <button id="shBtn" hidden>Shield <small id="shLbl">ready</small></button>
-    <button id="spdBtn" title="Game speed">Speed <small id="spdLbl">×1</small></button>
+    <button id="actBtn">Action <small id="actLbl">·</small></button>
     <button id="viewBtn" class="swb" hidden>View <small id="viewLbl">top</small></button>
     <button id="openBtn" class="swb" hidden>Empty <small>room</small></button>
   </div>
@@ -133,7 +132,7 @@ let booms=[],burrows=[],debris=[],scorch=[],cracks=[],flashA=0,redA=0,shx=0,shy=
 try{whipUnlocked=localStorage.getItem('wx_whip')==='1'}catch(e){}
 const keys=new Set();let joy=null;
 
-function resize(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;TS=Math.round(clamp(Math.min(VW/13,VH/15),24,64));const GZ=!STUDIO||STUDIO.zoom<=1/* the studio at 'game' zoom: sized exactly as the game draws */;if(NESA&&GZ)TS=Math.max(32,Math.round(TS/16)*16);/* nes: one art pixel is exactly one screen pixel, or 1-px joints drop out and flicker as the camera moves */if(STUDIO&&!GZ)TS=16*STUDIO.zoom;if(PUBM&&PUB&&PUB.zoom!==1)TS=Math.round(TS*PUB.zoom);/* the pub's block cutscene cuts in close */pixS=Math.max(2,Math.round(TS/16));if(typeof ZOOM!=='undefined'){ZOOM.fix=1;if(ZOOM.desk&&GZ&&!PUBM&&VW>=900&&document.body.classList.contains('kb')){const w=Math.floor(ZOOM.desk);pixS+=w;TS=16*pixS;ZOOM.fix=(pixS+ZOOM.desk-w)/pixS}/* desktop plays closer than a phone: whole steps in the drawing, any half step as a scale in the CRT pass */ZOOM.base=pixS;ZOOM.s=ZOOM.fix;viewRect();if(ZOOM.on&&!STUDIO){pixS+=ZOOM.k;TS=16*pixS}}/* a scripted scene's zoom (cam-zoom.js), once it has landed: the next whole art-pixel step */dpr=1/PIXS();cv.width=Math.ceil(VW*dpr);cv.height=Math.ceil(VH*dpr);if(!hud){hud=document.createElement('canvas');hud.id='hud';cv.after(hud);hctx=hud.getContext('2d',{willReadFrequently:false})/* the HUD and the CRT overlay stay on the GPU: big, scaled, never read back */}hdpr=Math.min(2,devicePixelRatio||1);hud.width=VW*hdpr;hud.height=VH*hdpr;if(!lc){lc=document.createElement('canvas');lx=lc.getContext('2d');sc=document.createElement('canvas');scx=sc.getContext('2d')}lc.width=sc.width=cv.width;lc.height=sc.height=cv.height;}
+function resize(){const r=cv.getBoundingClientRect();VW=r.width;VH=r.height;TS=Math.round(clamp(Math.min(VW/13,VH/15),24,64));const GZ=!STUDIO||STUDIO.zoom<=1/* the studio at 'game' zoom: sized exactly as the game draws */;if(NESA&&GZ)TS=Math.max(32,Math.round(TS/16)*16);/* nes: one art pixel is exactly one screen pixel, or 1-px joints drop out and flicker as the camera moves */if(STUDIO&&!GZ)TS=16*STUDIO.zoom;if(PUBM&&PUB&&PUB.zoom!==1)TS=Math.round(TS*PUB.zoom);/* the pub's block cutscene cuts in close */pixS=Math.max(2,Math.round(TS/16));if(typeof ZOOM!=='undefined'){ZOOM.fix=1;if(ZOOM.desk&&GZ&&!PUBM&&VW>=900&&document.body.classList.contains('kb')){const w=Math.floor(ZOOM.desk);pixS+=w;TS=16*pixS;ZOOM.fix=(pixS+ZOOM.desk-w)/pixS}/* desktop plays closer than a phone: whole steps in the drawing, any half step as a scale in the CRT pass */ZOOM.base=pixS;ZOOM.s=ZOOM.fix;viewRect();if(ZOOM.on&&!STUDIO){pixS+=ZOOM.k;TS=16*pixS}else if(ZOOM.out&&!STUDIO){pixS-=ZOOM.ko;TS=16*pixS}}/* or a scene opening wide: one step further out *//* a scripted scene's zoom (cam-zoom.js), once it has landed: the next whole art-pixel step */dpr=1/PIXS();cv.width=Math.ceil(VW*dpr);cv.height=Math.ceil(VH*dpr);if(!hud){hud=document.createElement('canvas');hud.id='hud';cv.after(hud);hctx=hud.getContext('2d',{willReadFrequently:false})/* the HUD and the CRT overlay stay on the GPU: big, scaled, never read back */}hdpr=Math.min(2,devicePixelRatio||1);hud.width=VW*hdpr;hud.height=VH*hdpr;if(!lc){lc=document.createElement('canvas');lx=lc.getContext('2d');sc=document.createElement('canvas');scx=sc.getContext('2d')}lc.width=sc.width=cv.width;lc.height=sc.height=cv.height;}
 addEventListener('resize',resize);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,tileX=v=>clamp(Math.floor(v),0,W-1),tileY=v=>clamp(Math.floor(v),0,H-1);
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;return Math.abs(d)};
@@ -2021,7 +2020,7 @@ function reset(){if(typeof P==='object'&&P)P.plank=0;introT=0;FLOORT=null;/* flo
   salt={x:P.x,y:P.y,r:2.3,life:0};npcs.length=0/* Worb is the player now (owner, Dec 10); worbPlace() set him beside the start */;/* the starting salt ring is gone */;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
   nextCentT=60;booms=[];burrows=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;ALLK=0;SP.n=0;SP.ms=0;SP.end=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM&&!CYM&&!SWR&&!PUBM?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&!CYM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.amax=12;P.armor=12}/* by the boss you'd have found armor upgrades on the way: start with double */SUPOFF=true;/* no camp: nothing to resupply (no fuel; armor and bombs are found), death wakes you in a cocoon room */if(CARTM&&(SWR||NOCART)){swarmRoomInit();if(!SWR){gateInit();bossSnap()}/* no salvage on the floor (owner, Dec 6) */}else if(CARTM)cartInit();else cartOff();updBtns()}
 const swordR=()=>CANDLE()?(LONG()?2.25:1.3)+(P.sword-1)*.2+(P.flame-1)*.08+(P.swSweep?.4:0):1.45+(P.sword-1)*.06+.3*MOD('blade')/* the held sword (owner, Dec 11): a longsword in both hands, about a tile and a half, a little longer each level, and +.3 a level of long blade */,SWD=()=>P.weapon==='sword'&&!CANDLE(),swordDmg=()=>12+(P.sword-1)*2,wpLv=()=>SWD()?P.sword:P.flame,whipR=()=>1.8+P.whip*.55,flameR=()=>2.1+.4*((P.fR||P.flame)-1)+stkR(),flameSafe=()=>flameR()*.4;
-function updBtns(){bogLPBtn();bombLbl.textContent='×'+charges;const sw=SWD();baitLbl.textContent=burnHeld?(sw?'swinging':'burning'):'hold';const bt=document.getElementById('baitTx');if(bt)bt.textContent=sw?'Swing':'Burn';const wl=document.getElementById('wpLbl');if(wl)wl.textContent=sw?'sword':'flame'}
+function updBtns(){bombLbl.textContent='×'+charges;const sw=SWD();baitLbl.textContent=burnHeld?(sw?'swinging':'burning'):'hold';const bt=document.getElementById('baitTx');if(bt)bt.textContent=sw?'Swing':'Burn';const wl=document.getElementById('wpLbl');if(wl)wl.textContent=sw?'sword':'flame'}
 
 // ---------- floor: slime, fire, fumes ----------
 const SLICK_ONLY=true;
@@ -2109,10 +2108,10 @@ const BFS_TOX=30;
 function bogW(){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();if(!(G&&G.crag&&E.ev('typeof bogOverW')==='function'))return null;if(st.bwG!==G){st.bwG=G;st.bwM=E.ev('(()=>{const M=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(solid[k])continue;if(gard.wet[k]||bogOverW(x+.5,y+.5))M[k]=bogOnBoard(x+.5,y+.5)?2:1}return M})()');st.bwL=E.ev('gard.bw||[]');st.bwP=E.ev(`(()=>{const F=new Float32Array(W*H*2);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;let fx=x+.5,fy=y+.5;
         if(gard.bwT&&gard.bwT[k]&&!bogOnBoard(fx,fy)){let bd=9;for(const[a,b,c,d]of gard.bw){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x+.5-a)*dx+(y+.5-b)*dy)/L2));const px=Math.min(x+.95,Math.max(x+.05,a+dx*t)),py=Math.min(y+.95,Math.max(y+.05,b+dy*t)),e=Math.hypot(px-x-.5,py-y-.5);if(e<bd&&bogOnBoard(px,py)){bd=e;fx=px;fy=py}}}F[2*k]=fx;F[2*k+1]=fy}/* where in each tile it stands: the middle, or on the planks where they cross it */
       const A=new Uint8Array(W*H),DD=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],at=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return bogOnBoard(x,y)?2:gard.wet[k]?-1:bogOverW(x,y)?1:0}/* 2 on the planks, 1 dry but under a raised plank's edge, 0 dry, -1 no footing (walls and bushes are the paths' own business: bushes burn) */;
-      for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W;if(solid[k])continue;for(let d=0;d<8;d++){const[a,b]=DD[d],j=k+a+b*W,x0=F[2*k],y0=F[2*k+1],x1=F[2*j],y1=F[2*j+1];let g=1,pv=at(x0,y0);if(pv<0)g=0;for(let i=1;i<=8&&g;i++){const f=i/8,c=at(x0+(x1-x0)*f,y0+(y1-y0)*f);if(c<0||pv===2&&c===1||pv===1&&c===2)g=0/* off the raised planks, or up onto them */;pv=c}if(g)A[k]|=1<<d}}return{F,A}})()`);st.bwA=st.bwP.A;st.bwP=st.bwP.F}return st.bwM}
+      for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W;if(solid[k])continue;for(let d=0;d<8;d++){const[a,b]=DD[d],j=k+a+b*W,x0=F[2*k],y0=F[2*k+1],x1=F[2*j],y1=F[2*j+1];let g=1,pv=at(x0,y0);if(pv<0)g=0;const ll=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/ll,uy=(y1-y0)/ll;const NS=Math.ceil(ll*20);for(let i=1;i<=NS&&g;i++){const f=i/NS,px=x0+(x1-x0)*f,py=y0+(y1-y0)*f,c=at(px,py);if(c<0||pv===2&&c!==2&&(c===1||bogOverW(px-ux*ll/NS,py-uy*ll/NS)||bogOverW(px+ux*.6,py+uy*.6))||pv===1&&c===2)g=0/* off the raised planks (the game also counts water just behind or 0.6 ahead), or up onto them */;pv=c}if(g)A[k]|=1<<d}}return{F,A}})()`);st.bwA=st.bwP.A;st.bwP=st.bwP.F}return st.bwM}
 /* does the straight way from (x0,y0) to (x1,y1) keep its feet dry (the planks themselves over a pool, never off a raised edge or up onto one) */
 function footLine(x0,y0,x1,y1){const ob=st.fOB||(st.fOB=E.ev('bogOnBoard')),ow=st.fOW||(st.fOW=E.ev('bogOverW')),wt=window.__CY.gard().wet,W=E.W,at=(x,y)=>ob(x,y)?2:wt[Math.floor(x)+Math.floor(y)*W]?-1:ow(x,y)?1:0;
-  let pv=at(x0,y0);const n=Math.max(2,Math.ceil(Math.hypot(x1-x0,y1-y0)*6));for(let i=1;i<=n;i++){const f=i/n,c=at(x0+(x1-x0)*f,y0+(y1-y0)*f);if(c<0&&pv>=0||pv===2&&c===1||pv===1&&c===2)return false;pv=c}return true}
+  let pv=at(x0,y0);const L=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/L,uy=(y1-y0)/L,n=Math.max(2,Math.ceil(L*20));for(let i=1;i<=n;i++){const f=i/n,px=x0+(x1-x0)*f,py=y0+(y1-y0)*f,c=at(px,py);if(c<0&&pv>=0||pv===2&&c!==2&&(c===1||ow(px-ux*L/n,py-uy*L/n)||ow(px+ux*.6,py+uy*.6))||pv===1&&c===2)return false;pv=c}return true}
 const BW_D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 /* can it step from tile k by (a,b) in the bog without going into the water (sub-tile: only the planks themselves hold over a pool) */
 function bwStep(k,a,b){const A=st.bwA;if(!A)return true;const d=a===1?(b===0?0:b===1?4:5):a===-1?(b===0?1:b===1?6:7):(b===1?2:3);return!!(A[k]>>d&1)}
@@ -2636,9 +2635,10 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(P.tongued){if(!st.wasTg){st.wasTg=1;log(`tongued by the head (hp ${P.hp.toFixed(1)}): shaking free`)}st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}if(st.wasTg&&!P.tongued){st.wasTg=0;log(`off the tongue (hp ${P.hp.toFixed(1)})`)}
   // woke wrapped in a cocoon room after a swarm death: wriggle out (waggle the stick)
   if(P.cocoon){if(st.mode!=='cocoon')log('woke in a cocoon: wriggling out');st.mode='cocoon';st.wg=(st.wg||0)+dt;return[Math.floor(st.wg*4)%2?1:-1,0]}
+  if(window.DBGSTUCK){const m=st.dbgM||(st.dbgM={x:P.x,y:P.y,t:E.t});if(D(m.x,m.y,P.x,P.y)>.5){st.dbgM={x:P.x,y:P.y,t:E.t}}else if(E.t-m.t>6&&!m.done){m.done=1;const f=st.field,W=E.W,k=Math.floor(P.x)+Math.floor(P.y)*W;log('STUCK '+JSON.stringify({p:[P.x.toFixed(2),P.y.toFixed(2)],mode:st.mode,want:st.want,sink:P.sink,stk:P.stk,hop:P.hopT,fkey:st.fkey,fk:f&&f[k],me:st.bwP&&[st.bwP[2*k],st.bwP[2*k+1]],A:st.bwA&&st.bwA[k].toString(2),nb:f&&[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>{const n=k+a+b*W;return[a,b,f[n]>1e8?'X':+f[n].toFixed(0),st.bwP&&+st.bwP[2*n].toFixed(2),st.bwP&&+st.bwP[2*n+1].toFixed(2)]}),last:st.lastV}))}}
   if(window.DBGRING){const ob=st.fOB||(st.fOB=E.ev('bogOnBoard'));const r=st.ring||(st.ring=[]);const inw=!!E.ev('gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]')&&!ob(P.x,P.y);r.push([E.t.toFixed(2),P.x.toFixed(2),P.y.toFixed(2),st.mode,ob(P.x,P.y)?1:0,(P.hopT||0).toFixed(2),inw?1:0,P.fly?1:0]);if(r.length>40)r.shift();if(inw&&!st.wasIn){log('RING '+JSON.stringify(r.slice(-30)))}st.wasIn=inw}
   if(P.hopT>.1&&(st.fOB||(st.fOB=E.ev('bogOnBoard')))(P.x,P.y)){st.dodgeT=0;const h=boardPt(P.x,P.y);st.mode='edge';if(h&&D(h[0],h[1],P.x,P.y)>.05){const dx=h[0]-P.x,dy=h[1]-P.y,l=Math.hypot(dx,dy);return[dx/l,dy/l]}return[0,0]}/* pushing at a raised plank's edge: back to the middle of the planks before it drops into the pool */
-  look();if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;let a=Math.random()*6.283;for(let i=0;i<12&&!walkable(P.x+Math.cos(a)*.8,P.y+Math.sin(a)*.8,P.x,P.y);i++)a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}return forestWander(dt)}
+  look();if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;let a=Math.random()*6.283;for(let i=0;i<12&&!walkable(P.x+Math.cos(a)*.8,P.y+Math.sin(a)*.8,P.x,P.y);i++)a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}{const v=forestWander(dt);st.lastV=v&&[+v[0].toFixed(2),+v[1].toFixed(2)];return v}}
   if(window.__CY&&window.__CY.gard())return cyTour(dt);
   if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];
   const want=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;if(st.mode.startsWith('cart-'))st.cartT=E.t;if(CM()&&E.CART.held&&!st.pushing)E.cartLetGo();return v};st.pushing=false;
@@ -2834,9 +2834,13 @@ function explore(){const P=E.P,tg=st.exTry||(st.exTry=new Map()),give=(key,what)
       st.scan={webs,furn}}
     const tgt=[];for(const k of st.scan.webs)if(E.webWall[k]&&E.webT[k]>.05)tgt.push({ks:[k],key:'w'+k,what:'a webbed doorway'});
     for(const pc of st.scan.furn)if(pc.some(k=>E.solid[k])&&!pc.some(k=>E.fburn[k]>0))tgt.push({ks:pc,key:'f'+pc[0],what:'a piece of furniture'});
-    let best=null,bd=1e9;for(const g of tgt){if(tg.get(g.key)?.off>E.t)continue;for(const k of g.ks){const x=k%W,y=(k/W)|0;for(const[a,c]of[[0,2],[0,-2],[2,0],[-2,0],[0,3],[3,0],[-3,0],[0,-3]]){const nx=x+a,ny=y+c;if(E.isSolid(nx,ny)||!reach(nx+.5,ny+.5)||!E.losClear(nx+.5,ny+.5,x+.5,y+.5))continue;const l=pathLen(nx+.5,ny+.5);if(l<bd){bd=l;best={g,sp:[nx+.5,ny+.5,x+.5,y+.5]}}}}}
-    if(best){const{g,sp}=best;if(!give(g.key,g.what)){if(st.mode!=='search-burn'||st.sbKey!==g.key){st.sbKey=g.key;st.sbN=(st.sbN||0)+1;if(st.sbN<=30||st.sbN%10===0)log(`searching: burning ${g.what} (${st.sbN})`)}st.mode='search-burn';
-      if(D(sp[0],sp[1],P.x,P.y)>.5)return goTo(sp[0],sp[1],.35);P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}}}
+    let best=null,bd=1e9;const SA=st.sArea&&E.t-st.sArea.t<40?st.sArea:null;for(const g of tgt){if(tg.get(g.key)?.off>E.t)continue;if(SA&&g.key[0]==='f'&&D(g.ks[0]%W,g.ks[0]/W|0,SA.x,SA.y)>7&&tgt.some(h=>h.key[0]==='f'&&D(h.ks[0]%W,h.ks[0]/W|0,SA.x,SA.y)<=7))continue/* this room first */;for(const k of g.ks){const x=k%W,y=(k/W)|0;for(const[a,c]of[[0,2],[0,-2],[2,0],[-2,0],[0,3],[3,0],[-3,0],[0,-3]]){const nx=x+a,ny=y+c;if(E.isSolid(nx,ny)||!reach(nx+.5,ny+.5)||!E.losClear(nx+.5,ny+.5,x+.5,y+.5))continue;const l=pathLen(nx+.5,ny+.5);if(l<bd){bd=l;best={g,sp:[nx+.5,ny+.5,x+.5,y+.5]}}}}}
+    if(best){const{g,sp}=best;if(!give(g.key,g.what)){if(st.mode!=='search-burn'||st.sbKey!==g.key){st.sbKey=g.key;st.sbN=(st.sbN||0)+1;if(st.sbN<=30||st.sbN%10===0)log(`searching: burning ${g.what} (${st.sbN})`)}st.mode='search-burn';if(g.key[0]==='f'){if(!st.sArea||D(st.sArea.x,st.sArea.y,sp[2],sp[3])>7)st.sArea={x:sp[2],y:sp[3],t:E.t};st.sArea.t=E.t}
+      if(D(sp[0],sp[1],P.x,P.y)>.5)return goTo(sp[0],sp[1],.35);P.aim=Math.atan2(sp[3]-P.y,sp[2]-P.x);window.BOTAIM=P.aim;E.setBurn(true);return[0,0]}}
+    /* everything here it can see is alight: stay in the room while it burns down and shows what it hid (the pickup rule takes it), then move on */
+    if(!best&&st.sArea){const SA=st.sArea;let burning=0;for(let y=Math.floor(SA.y)-7;y<=SA.y+7;y++)for(let x=Math.floor(SA.x)-7;x<=SA.x+7;x++){const k=x+y*W;if(k>=0&&k<W*E.H&&E.fburn[k]>0&&E.solid[k])burning++}
+      if(burning&&E.t-SA.t<15){if(st.mode!=='search-wait')log('searching: waiting for the fire to burn down');st.mode='search-wait';if(D(SA.x,SA.y,P.x,P.y)>4.5)return goTo(SA.x,SA.y,3.5);return[0,0]}
+      if(!burning){st.sArea=null}}}
   // cold wall torches close to hand
   if(E.scons){let best=null,bd=O.torchR??18;for(const s of E.scons()){if(s.lit||!sawT(s.x+.5,s.y+.5)&&!sawT(s.x+.5,s.y+1.5))continue;let fy=s.y+1;while(fy<s.y+4&&E.isSolid(s.x,fy))fy++;const x=s.x+.5,y=fy+2.2;/* two tiles clear of the wall face, or of a heap below it */if(E.isSolid(Math.floor(x),Math.floor(y))||!reach(x,y))continue;const l=pathLen(x,y);if(l<bd&&!(tg.get('t'+s.x+','+s.y)?.off>E.t)){bd=l;best=[s,x,y]}}
     if(best){const[s,x,y]=best;if(give('t'+s.x+','+s.y,'a wall torch'))return null;if(st.mode!=='torch')st.torchLog=s;st.mode='torch';if(D(x,y,P.x,P.y)>.4)return goTo(x,y,.3);
@@ -5007,7 +5011,7 @@ function pWaterY(wd){const ua=Math.max(1,Math.round(TS/16)),D=CRM?8:4.5,X2=CRM?1
    ZOOM.f runs 0..1 (how far in), ZOOM.k is how many whole steps in. The game is only ever drawn at whole steps: the glide itself is the finished
    frame scaled about the screen's middle in the CRT pass (ZOOM.s), so it moves smoothly and costs nothing; the moment it lands the game switches
    to drawing at the new step, which shows the same picture. */
-const ZOOM={f:0,k:1,glide:.6,on:0,s:1,ox:0,oy:0,desk:0,fix:1,scenes:0}/* desk: steps closer the game plays at on a desktop (a half step is drawn at the whole step below and scaled up by fix); scenes: whether scripted scenes zoom (off while desktop plays close) *//* on: drawn at the zoomed step; s: the extra scale the CRT pass adds; ox, oy: where the following camera leans (tiles from the player) */;
+const ZOOM={f:0,k:1,glide:.6,on:0,out:0,ko:1,s:1,ox:0,oy:0,desk:0,fix:1,scenes:0}/* desk: steps closer the game plays at on a desktop (a half step is drawn at the whole step below and scaled up by fix); scenes: whether scripted scenes zoom (off while desktop plays close) *//* on: drawn at the zoomed step; s: the extra scale the CRT pass adds; ox, oy: where the following camera leans (tiles from the player) */;
 function zoomSet(f){f=f<0?0:f>1?1:f;ZOOM.f=f;const on=f>=1?1:0;if(on!==ZOOM.on){ZOOM.on=on;resize()}
   const b=ZOOM.base||pixS;ZOOM.s=ZOOM.fix*(b+ZOOM.k*f)/(b+ZOOM.k*on);}
 /* with the CRT and NES passes both off, the finished frame is scaled up on the canvas itself (a CSS scale would move every click) */
@@ -5015,7 +5019,14 @@ function zoomBlit(){const z=ZOOM.s;if(!(z>1.0001)||STUDIO)return;const w=cv.widt
 /* the eased amount in for a scene: in over [a, a+glide], out over [b, b+glide] */
 function zoomCurve(q,a,b){const g=ZOOM.glide,es=x=>x<0?0:x>1?1:x*x*x*(x*(x*6-15)+10);return q<a?0:q<a+g?es((q-a)/g):q<b?1:1-es((q-b)/g)}
 /* each scene that zooms says when, here, so its own code stays a camera pan */
-function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;if(!ZOOM.scenes){zoomSet(0);return}
+/* the other way: a scene that opens wide and glides in to the normal view (the cart ride). Drawn one whole step further out (ZOOM.out),
+   the glide is that frame scaled up about the middle; the moment it lands the game draws at its normal step again, the same picture.
+   f runs 0 (wide) .. 1 (normal). Only where the normal step is 3 or more (desktop), so the wide step is never under 2. */
+function zoomOutSet(f){f=f<0?0:f>1?1:f;const b=ZOOM.base||pixS,k=ZOOM.ko,out=f<1&&b-k>=2?1:0;if(out!==ZOOM.out){ZOOM.out=out;resize()}
+  ZOOM.s=out?ZOOM.fix*(b-k+k*f)/(b-k):ZOOM.fix}
+function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;
+  if(typeof RIDE!=='undefined'&&RIDE&&!STUDIO){zoomSet(0);zoomOutSet(rideZoom());return}if(ZOOM.out){ZOOM.out=0;resize()}
+  if(!ZOOM.scenes){zoomSet(0);return}
   if(typeof skCine!=='undefined'&&skCine)f=zoomCurve(skCine.t,SKC.pan-.55,SKC.pan+SKC.hold);else if(typeof ttCine!=='undefined'&&ttCine)f=zoomCurve(ttCine.t,TTC.pan-.55,TTC.pan+TTC.hold);/* the snapping turtle's intro, the same way *//* the crypt head: in as the camera arrives, landing on the roar; out as it pans back */
   else if(typeof skulls!=='undefined')for(const e of skulls)if(e.st==='stun'&&!e.studio){const g=zoomCurve(e.k,0,SK_STUNT-ZOOM.glide);if(g>f){f=g;/* the camera leans a little toward its face, so the face and you both stay in frame */ZOOM.ox=Math.max(-3,Math.min(3,(e.x-P.x)*.3))*g;ZOOM.oy=Math.max(-1.8,Math.min(1.8,(e.y-2.2-P.y)*.3))*g}}/* the head stunned: in while it hangs there, out as it comes round; you keep playing throughout */
   zoomSet(f)}
@@ -5988,6 +5999,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
     let x=fx,y=Y(f.y)-TS*1.05,up=true;if(hit(x,y)){const yb=Y(f.y)+TS*.55+28;if(!hit(x,yb)){y=yb;up=false}else{x=fx<px?pl-w/2-4:pr+w/2+4}}
     const tx=Math.max(x-w/2+8,Math.min(x+w/2-8,fx));
     ctx.fillStyle='rgba(245,238,225,.95)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-22,w,22,8):ctx.rect(x-w/2,y-22,w,22);ctx.fill();ctx.beginPath();if(up){ctx.moveTo(tx-5,y);ctx.lineTo(tx+5,y);ctx.lineTo(tx,y+6)}else{ctx.moveTo(tx-5,y-22);ctx.lineTo(tx+5,y-22);ctx.lineTo(tx,y-28)}ctx.closePath();ctx.fill();ctx.fillStyle='#1a1410';ctx.textAlign='center';ctx.fillText(f.say,x,y-7);ctx.restore()}
+  actTick();
   ctx.textAlign='center';for(const x of texts){ctx.globalAlpha=Math.min(1,x.life*2);ctx.font=`900 ${x.size}px Cinzel,serif`;ctx.lineWidth=4;ctx.strokeStyle='#14110f';ctx.strokeText(x.s,X(x.x),Y(x.y));ctx.fillStyle=x.c;ctx.fillText(x.s,X(x.x),Y(x.y))}ctx.globalAlpha=1;
   ctx.restore();
   // off-screen markers for active nests
@@ -8853,7 +8865,7 @@ function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(RP[a]||RP[b])return F[b]
 function ldgPlayer(a,b,dt){if(!LDG)return;
   if(P.drop){const D=P.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);P.x=D.x0+D.dx*s;P.y=D.y0+(D.y1-D.y0)*s*s;P.vx=P.vy=0;
     if(s>=1){P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]?'#424c98':'#55536a',s:rnd(.06,.12)});/* a puff of dust, or a splash landing in water */
-      shake=Math.max(shake,.1+.08*D.h);if(D.h>=LDG_HURT){P.armor=0;P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
+      shake=Math.max(shake,.1+.08*D.h);if(D.bog){sfx('stepmud');burst(P.x,P.y+.2,10,'#6a7a2a',3)}if(D.h>=LDG_HURT){P.armor=0;P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
   if(P.fly||P.grabbed)return;
   /* the lip holds you: walk at it and you stop with your feet on its edge (a probe LDG_LEAN ahead of you, half a tile toward a face below, the
      body's half-width sideways); keep pushing (LDG_PUSH s) to go over, so nobody falls off by accident (owner, Dec 9). A knock (stagger) still
@@ -9433,15 +9445,18 @@ const BOG_FOOT=.72;/* how far from a board's middle line you still stand on it (
 function bogDeepQ(x,y){const G=gard;if(bogOnBoard(x,y))return null/* on the boards */;for(const Q of G.pools){const D=gPondD(Q,x,y);if(D>=1||D<1e-4)continue;const L=Math.hypot(x-Q.x,y-Q.y)/D;if(D<1-(Q===G.lake?CRG_WADE:BOG_WADE)/L)return Q}return null}
 /* over a pool the boards are raised like a ledge: you only drop off them by pushing against the edge a moment (BOG_HOP s), and from the
    water you can't climb back up; wade to the shore and get on where the walk meets land. The deep water is slow going */
-const BOG_HOP=.28,BOG_DEEPV=.5;
+const BOG_HOP=LDG_PUSH,BOG_DROP=.32,BOG_DEEPV=.5;/* push as long as at a ledge's lip */
 function bogOverW(x,y){const G=gard;for(const Q of G.pools)if(gPondD(Q,x,y)<1)return true;return false}
 function bogDeep(o,dt){const G=gard;if(!G||!G.crag)return;const ox=o.bdX,oy=o.bdY;let edge=0;
   const ok=(x,y)=>{const nb=bogOnBoard(x,y),ob=bogOnBoard(ox,oy);
-    if(ob&&!nb&&bogOverW(x,y)){if(o.hopOK)return true;edge=1;return false}/* off the raised boards: only with a push */
+    if(ob&&!nb&&(bogOverW(x,y)||bogOverW(ox,oy)||bogOverW(x+(x-ox)/(Math.hypot(x-ox,y-oy)||1)*.6,y+(y-oy)/(Math.hypot(x-ox,y-oy)||1)*.6))){/* (and a sliver of bank between the boards and the water doesn't count) */if(o.hopOK)return true;edge=1;return false}/* off the raised boards: only with a push */
     if(!ob&&nb&&bogOverW(ox,oy))return false;/* up onto them out of the water: no */
     return true};
   if(ox!=null&&Math.hypot(o.x-ox,o.y-oy)<1.5&&!ok(o.x,o.y)){const tx=o.x,ty=o.y;if(ok(tx,oy))o.y=oy;else if(ok(ox,ty))o.x=ox;else{o.x=ox;o.y=oy}
-    if(edge&&o===P&&Math.hypot(P.inx||0,P.iny||0)>.4){P.hopT=(P.hopT||0)+(dt||1/60);if(P.hopT>=BOG_HOP){/* over the edge and down into the water */o.hopOK=1;o.x=tx;o.y=ty;P.hopT=0;sfx('stepmud');burst(tx,ty+.2,10,'#6a7a2a',3);shake=Math.max(shake,.08)}}}
+    if(edge&&o===P&&Math.hypot(P.inx||0,P.iny||0)>.4){const ix=P.inx,iy=P.iny;P.hopT=(P.hopT||0)+(dt||1/60);P.vx=P.vy=0;
+      if(Math.random()<(dt||1/60)*8)parts.push({x:P.x+ix*.4+rnd(-.2,.2),y:P.y+iy*.3+.3,vx:rnd(-.2,.2),vy:rnd(.5,1),life:rnd(.25,.4),c:'#3a2a20',s:rnd(.04,.07)});/* grit off the boards' edge while you lean */
+      if(P.hopT>=BOG_HOP){/* over the edge: a hop out and down into the water, like off a ledge */let lx=tx+ix*.45,ly=ty+iy*.45;if(isSolid(Math.floor(lx),Math.floor(ly))||bogOnBoard(lx,ly)){lx=tx;ly=ty}
+        o.hopOK=1;P.hopT=0;P.drop={x0:P.x,y0:P.y,dx:lx-P.x,y1:ly,t:0,T:BOG_DROP,h:1,bog:1};P.hop=P.hopT=BOG_DROP;sfx('whoosh')}}}
   else if(o===P&&!edge)P.hopT=Math.max(0,(P.hopT||0)-(dt||1/60)*2);
   if(o.hopOK&&!bogOnBoard(o.x,o.y))o.hopOK=0;
   if(ox!=null&&bogDeepQ(o.x,o.y)&&Math.hypot(o.x-ox,o.y-oy)<1.5){o.x=ox+(o.x-ox)*BOG_DEEPV;o.y=oy+(o.y-oy)*BOG_DEEPV}/* the deep: you wade it slowly (it never shuts you in) */
@@ -9682,10 +9697,11 @@ function bogLPLay(G){G.lp=[];const rn=gRng(5531),add=(x,y,a)=>G.lp.push({x,y,a,l
   const R=(G.ruins||[]).find(R=>R.pl);if(R)for(let i=0;i<3;i++)add(R.x+3.5,R.y+1.5+i*.45,0)/* the spares, stacked in the middle hut */}
 function bogLPKey(){const G=gard;if(!G||!G.crag||!G.lp||state!=='play'||P.fly||P.grabbed)return false;
   if(P.plank){/* lay it out ahead, the way he faces */const a=(P.d8??2)*Math.PI/4,x=P.x+Math.cos(a)*(LP.len/2+.35),y=P.y+.15+Math.sin(a)*(LP.len/2+.35);
-    if(isSolid(Math.floor(x),Math.floor(y)))return true;G.lp.push({x,y,a,len:LP.len,v:G.lp.length+100});P.plank=0;sfx('crack');burst(x,y,8,'#3c2a1c',2);bogLPBtn();return true}
-  let best=null,bd=LP.reach;for(const L of G.lp){const d=bogLPAt(P.x,P.y+.15,L);if(d<bd){bd=d;best=L}}if(!best)return false;
-  G.lp.splice(G.lp.indexOf(best),1);P.plank=1;sfx('pickup');bogLPBtn();return true}
-function bogLPBtn(){const b=document.getElementById('plkBtn');if(!b)return;const G=gard,on=!!(G&&G.crag&&G.lp&&state==='play');b.hidden=!on;const l=document.getElementById('plkLbl');if(l)l.textContent=P.plank?'lay':'lift'}
+    if(isSolid(Math.floor(x),Math.floor(y)))return true;G.lp.push({x,y,a,len:LP.len,v:G.lp.length+100});P.plank=0;sfx('crack');burst(x,y,8,'#3c2a1c',2);return true}
+  const best=bogLPNear();if(!best)return false;
+  G.lp.splice(G.lp.indexOf(best),1);P.plank=1;sfx('pickup');return true}
+/* the plank in reach to lift, if any */
+function bogLPNear(){const G=gard;if(!G||!G.crag||!G.lp||P.plank)return null;let best=null,bd=LP.reach;for(const L of G.lp){const d=bogLPAt(P.x,P.y+.15,L);if(d<bd){bd=d;best=L}}return best}
 /* a plank: one long board in the walnut ramp with a black outline, at any angle */
 function bogLPArt(L){if(L.art)return L.art;const len=Math.round(L.len*16),Wd=6,ca=Math.cos(L.a),sa=Math.sin(L.a),R=Math.ceil(len/2)+4,W0=R*2,c=document.createElement('canvas');c.width=W0;c.height=W0;
   const g=c.getContext('2d'),id=g.createImageData(W0,W0),D=id.data,K=new Uint8Array(W0*W0),WD=[[24,18,14],[36,24,18],[63,43,35],[81,57,45],[103,75,59]],hs=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233+L.v*3.7)*43758.5453;return v-Math.floor(v)};
@@ -9699,6 +9715,21 @@ function bogLPDraw(i0,i1,j0,j1){const G=gard;if(!G||!G.lp)return;const u=Math.ma
 function bogLPCarry(){if(!P.plank||!gard||!gard.crag)return;const u=Math.max(1,Math.round(TS/16)),A=bogLPCarry.A||(bogLPCarry.A=bogLPArt({a:0,len:LP.len*.8,v:7}));
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(A.c,Math.round(X(P.x)-A.R*u),Math.round(Y(P.y)-A.R*u-5*u),A.c.width*u,A.c.height*u);ctx.restore()}
 piece('loose_plank',{kind:'prop',label:'Loose plank (bog: carry it, lay it any way you face)',studio:['loose_plank'],art:bogLPArt,drawnBy:'bogLPDraw (src/outdoors/bog.js), laid by bogLPLay, gard.lp lists them; carried: bogLPCarry'});
+/* the action button (E, or Action on a phone): does whatever is at hand, in this order: the cart, a plank to lay, a plank to lift.
+   Talking to people and other things you use go here too. A small arrow stands over the thing it would use. */
+function actTarget(){if(state!=='play'||P.fly||P.grabbed||P.drop)return null;
+  if(cartNear())return{k:'cart',go:()=>cartMenu(true)};
+  if(P.plank)return{k:'lay',go:bogLPKey};
+  const L=bogLPNear();if(L){/* the arrow stands over the plank a little to one side of him, so it never sits on his hood */const ux=Math.cos(L.a),uy=Math.sin(L.a),h=L.len/2-.4;let bt=0,bs=1e9;for(let q=-h;q<=h;q+=.1){const x=L.x+ux*q,y=L.y+uy*q,d=Math.abs(Math.abs(x-P.x)-1.1)+(y<P.y-2.2||y>P.y+.6?0:Math.abs(x-P.x)<.8?3:0);if(d<bs){bs=d;bt=q}}
+    return{k:'lift',go:bogLPKey,x:L.x+ux*bt,y:L.y+uy*bt}}
+  return null}
+function actDo(){const a=actTarget();if(!a)return false;a.go();actTick.a=undefined;return true}
+/* each frame, on the layer over the world: the button's label, and the arrow over the target */
+function actTick(){const a=actTarget(),k=a?a.k:'';if(actTick.a!==k){actTick.a=k;const b=document.getElementById('actBtn'),l=document.getElementById('actLbl');if(b)b.classList.toggle('off',!a);if(l)l.textContent=a?{cart:'cart',lay:'lay plank',lift:'lift plank'}[k]:'·'}
+  if(!a||a.x==null)return;const u=Math.max(1,Math.round(TS/16)),bob=(Math.floor(t*3)&1)*u,cx=Math.round(X(a.x)/u)*u,cy=Math.round((Y(a.y)-TS*.55)/u)*u-bob;
+  /* a down-pointing arrow, 7 art px across: pale gold on a black outline */
+  const R=[[-3,3],[-2,2],[-1,1],[0,0]];ctx.save();ctx.fillStyle='#000';for(let i=0;i<R.length;i++){const[x0,x1]=R[i];ctx.fillRect(cx+(x0-1)*u,cy+(i-1)*u,(x1-x0+3)*u,3*u)}
+  ctx.fillStyle='#c8a850';for(let i=0;i<R.length;i++){const[x0,x1]=R[i];ctx.fillRect(cx+x0*u,cy+i*u,(x1-x0+1)*u,u)}ctx.restore()}
 // ---- deer: a few does grazing in the long grass. Harmless: they lift their heads when you come near and bound off if you come closer.
 // Frames baked once (34x30 art px, facing east; west is the mirror), lit like a prop (cold cast: fur, not stone)
 let GDA=null;
@@ -11418,7 +11449,7 @@ const endJoy=e=>{if(joy&&e.pointerId===joy.id)joy=null;if(e.pointerType==='mouse
 document.getElementById('bombBtn').addEventListener('pointerdown',e=>{e.preventDefault();dropBomb()});
 {const bb=document.getElementById('baitBtn'),on=v=>{burnHeld=v;bb.classList.toggle('held',v);updBtns()};bb.addEventListener('pointerdown',e=>{e.preventDefault();try{bb.setPointerCapture(e.pointerId)}catch(err){}on(true)});for(const ev of['pointerup','pointercancel','lostpointercapture'])bb.addEventListener(ev,()=>on(false))}
 document.getElementById('wpBtn').addEventListener('pointerdown',e=>{e.preventDefault();swapWeapon()});
-let SPD=1;const spdB=document.getElementById('spdBtn');function setSpd(){SPD=SPD>1?1:2;spdB.classList.toggle('on',SPD>1);document.getElementById('spdLbl').textContent='×'+SPD}spdB.addEventListener('pointerdown',e=>{e.preventDefault();setSpd()});
+let SPD=1;function setSpd(){SPD=SPD>1?1:2}
 function setSchem(v){SCHEM=v;const b=document.getElementById('viewBtn');b.classList.toggle('on',SCHEM);document.getElementById('viewLbl').textContent=SCHEM?'game':'top'}
 document.getElementById('viewBtn').addEventListener('pointerdown',e=>{e.preventDefault();setSchem(!SCHEM)});
 document.getElementById('openBtn').addEventListener('pointerdown',e=>{e.preventDefault();schOpen()});
@@ -11431,12 +11462,12 @@ document.getElementById('cartBtn').addEventListener('pointerdown',e=>{e.preventD
   const b=e.target.closest('button[data-n]');if(b){CM.row=+b.dataset.n;if(!b.disabled)cmBuy(b.dataset.c);else cmLaneRender();return}
   if(e.target.id==='cmC'){const r=cm.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;CM.box.forEach((q,i)=>{if(q&&x>=q[0]-10&&x<=q[0]+q[2]+10&&y>=q[1]&&y<=q[1]+q[3])cmPick(i)})}})}
 document.getElementById('shBtn').addEventListener('pointerdown',e=>{e.preventDefault();useShield()});
-document.getElementById('plkBtn').addEventListener('pointerdown',e=>{e.preventDefault();bogLPKey()});
+document.getElementById('actBtn').addEventListener('pointerdown',e=>{e.preventDefault();actDo()});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='m'){setMute(!muted);return}if(k==='l'){RETRO.m^=1;lookSave();retroFx();return}if(k==='n'){RETRO.nes^=1;lookSave();retroFx();return}if(k==='v'){setSchem(!SCHEM);return}if(k==='o'&&(SCHEM||SWARMM())){schOpen();return}if(SCHEM&&(k==='-'||k==='=')){SCHZ=clamp(SCHZ*(k==='-'?.8:1.25),.2,1.5);return}if(k==='t'&&state==='play'){setSpd();return}if(cartMenuOn){cmKey(k,e);return}
   if(state==='over'){if(k===' '||k==='enter'||k==='escape'){e.preventDefault();if(!ov.classList.contains('hide')){if(k==='escape')toTitle();else rerunJob()}}return}
   if(k==='escape'||k==='p'&&state==='paused'&&INV.on){e.preventDefault();if(state==='play')pauseGame();else if(state==='paused'){if(INV.on&&!ov.classList.contains('hide')){state='play';pauseGame()}else resumeGame()}return}if(state==='paused'){invKey(k,e);return}
   if(state!=='play'){if(k===' '||k==='enter')e.preventDefault();return}
-  if(k===' '){e.preventDefault();dropBomb();return}if(k==='e'&&cartNear()){e.preventDefault();cartMenu(true);return}if(k==='e'&&bogLPKey()){e.preventDefault();return}if(k==='q'){if(!burnHeld){burnHeld=true;updBtns()}return}if(k==='f'){useShield();return}if(k==='tab'){e.preventDefault();swapWeapon();return}
+  if(k===' '){e.preventDefault();dropBomb();return}if(k==='e'&&actDo()){e.preventDefault();return}if(k==='q'){if(!burnHeld){burnHeld=true;updBtns()}return}if(k==='f'){useShield();return}if(k==='tab'){e.preventDefault();swapWeapon();return}
   keys.add(k);if(k.startsWith('arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='q'){burnHeld=false;updBtns()}});
 addEventListener('blur',()=>{keys.clear();joy=null;if(mouse&&mouse.held){mouse.held=0;burnHeld=false}});
@@ -12028,7 +12059,7 @@ const RIDE_TALK=[
 const RIDE_STOP=[{who:'driver',look:1,text:"I WON'T GO ANY FURTHER."}];
 const RIDE_WHO={driver:{name:'DRIVER',face:'driver'},you:{name:'YOU',face:'you'}};
 const RIDE_K={x0:16,v:1.7/* tiles a second at a walk */,lead:2.6/* riding before the first line */,cps:32/* letters a second */,hold:1.9/* a line stays this long once typed (any key moves on sooner) */,
-  stopT:1.5,hopT:.55,cutT:.35,leaveV:1.9,pan:4/* the camera looks this far down the road as the cart leaves */,gone:15/* the lantern is out of sight this far off */,alone:1.8,fade:1.1,xMax:80};
+  stopT:1.5,hopT:.55,cutT:.35,leaveV:1.9,pan:4/* the camera looks this far down the road as the cart leaves */,gone:15/* the lantern is out of sight this far off */,alone:1.8,fade:1.1,xMax:80,z0:.6/* the opening starts wide: the glide in begins this many seconds in */,zT:7/* and takes this long to reach the normal view */};
 // the two faces in the talk box (32x32, TALK_PAL letters): the driver, an old carter under a shapeless hat; you, hood and respirator, a strip of bandage at the throat
 FACES.driver=R=>{R(0,0,32,32,'n');R(6,7,20,3,'p');R(9,3,14,5,'p');R(10,3,12,1,'P');R(5,9,22,1,'k');// the hat: a sagging brim, a battered crown
   R(10,10,12,10,'s');R(10,10,12,1,'S');R(10,11,1,8,'S');R(21,11,1,8,'S');R(12,12,3,1,'S');R(17,12,3,1,'S');R(13,13,1,1,'k');R(18,13,1,1,'k');R(15,14,2,3,'S');// the face, deep-lined
@@ -12049,14 +12080,16 @@ function rideInit(){const G=gard,x=RIDE_K.x0;RIDE={ph:'ride',T:0,x,y:G.roadY(x),
 function rideSeat(){const R=RIDE;P.weapon='sword';/* riding, the flamethrower is slung on his back, its torch up over his shoulder (the driver's "gadget") */P.x=R.x-R.dir*.5;P.y=R.y-.75}
 function rideBars(){const s=VIEW.on?VIEW.s:Math.min(VW,VH),ph=VW<700;return{top:Math.round(s*.09),bot:Math.round(Math.max(ph?92:118,s*.16))}}
 function rideCamX(){const R=RIDE;return R.ph==='leave'||R.ph==='alone'||R.ph==='out'?P.x-R.cam:R.x+R.dir*(.9+RIDE_GAP/32)}/* the middle of the cart and snail together */
-function rideCamY(){const R=RIDE,B=rideBars(),y=R.ph==='leave'||R.ph==='alone'||R.ph==='out'||R.ph==='hop'?P.y-.9:R.y-1.25;return y-(B.top-B.bot)/2/TS}
+function rideCamY(){const R=RIDE,B=rideBars(),y=R.ph==='leave'||R.ph==='alone'||R.ph==='out'||R.ph==='hop'?P.y-.9:R.y-1.25;return y-(B.top-B.bot)/2/(TS*(ZOOM.s||1))}
 function rideSay(lines,next){const R=RIDE;R.lines=lines;R.line=0;R.tp=0;R.lT=0;R.next=next;pubBlip()}
 function rideLine(){const R=RIDE;return R&&R.lines&&R.lines[R.line]}
 function rideAdvance(){const R=RIDE,L=rideLine();if(!L)return;if(R.tp<L.text.length){R.tp=L.text.length;return}R.line++;R.tp=0;R.lT=0;if(R.line>=R.lines.length){const n=R.next;R.lines=null;n&&n()}}
 function rideSkip(){const R=RIDE;if(!R||R.ph==='out')return;R.ph='out';R.T=0;R.lines=null}
 function rideEnd(){RIDE=null;window.ROADFORCE=0;window.FORESTFORCE=1;window.EXPLOREFORCE=1;window.L1FORCE=1;MODE='flame';start(true);RIDEFADE=1}
 function rideClop(vol,pan){if(!AC||muted)return;try{const f=95+Math.random()*20;tone(f,.12,'sine',.045*vol,f*.55);tone(f*3.1,.05,'triangle',.006*vol,f*2)}catch(e){}}/* the snail's foot: a slow wet pull, no hoofbeats */
-function rideTick(dt){if(!RIDE){if(RIDEFADE>0&&state==='play')RIDEFADE=Math.max(0,RIDEFADE-dt/RIDE_K.fade);return}
+// how far in the opening zoom is: 0 wide (a step further out than play), 1 the normal view; eased, slow
+function rideZoom(){const R=RIDE,K=RIDE_K,q=clamp(((R.zt||0)-K.z0)/K.zT,0,1);return q*q*(3-2*q)}
+function rideTick(dt){if(!RIDE){if(RIDEFADE>0&&state==='play')RIDEFADE=Math.max(0,RIDEFADE-dt/RIDE_K.fade);return}RIDE.zt=(RIDE.zt||0)+dt;
   const R=RIDE,K=RIDE_K;R.T+=dt;mites.length=0;foes.length=0;beetles.length=0;wallBugs.length=0;cents.length=0;burnHeld=false;P.vx=P.vy=0;P.inv=Math.max(P.inv,1);/* nothing comes near on the road */
   if(R.ph!=='out'&&RIDEFADE>0)RIDEFADE=Math.max(0,RIDEFADE-dt/(R.ph==='cut'?K.cutT:K.fade));
   // the talk: typed out, then it moves on by itself after a beat (or on any key)
