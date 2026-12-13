@@ -55,7 +55,7 @@ function bogMudLay(G,rn,blob){const[rx,ry,rw,rh]=G.rect;if(G.arena){const A=G.ar
   const mi=2+FLOORK.indexOf('mud'),F=bogMudLay.flat=new Uint8Array(N);for(let k=0;k<N;k++)if(flOv[k]===mi)F[k]=1}/* the mud laid here, kept apart from the pools' rims */
 // the pools are too deep to wade past a tile or so: a smooth hold line in from each shore (the big pond's further out)
 // on the boards: within reach of a board's middle line (not where it is broken), so you can walk the full plank at any angle
-function bogOnBoard(x,y){const G=gard,B=G&&G.bw;if(!B)return false;const k=Math.floor(x)+Math.floor(y)*W;if(G.bwGap&&G.bwGap[k])return false;/* on the planks themselves: within reach of a board's line, not anywhere on a tile it crosses */
+function bogOnBoard(x,y){const G=gard,B=G&&G.bw;if(!B)return false;if(bogOnLP(x,y))return true;const k=Math.floor(x)+Math.floor(y)*W;if(G.bwGap&&G.bwGap[k])return false;/* on the planks themselves: within reach of a board's line, not anywhere on a tile it crosses */
   for(const[a,b,c,d]of B){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/L2));if(Math.hypot(x-a-dx*t,y-b-dy*t)<BOG_FOOT)return true}return false}
 const BOG_FOOT=.72;/* how far from a board's middle line you still stand on it (the two planks are about a tile across) */
 function bogDeepQ(x,y){const G=gard;if(bogOnBoard(x,y))return null/* on the boards */;for(const Q of G.pools){const D=gPondD(Q,x,y);if(D>=1||D<1e-4)continue;const L=Math.hypot(x-Q.x,y-Q.y)/D;if(D<1-(Q===G.lake?CRG_WADE:BOG_WADE)/L)return Q}return null}
@@ -83,7 +83,7 @@ function bogSoft(k){const G=gard;return!!(G&&G.crag&&k>=0&&k<N&&!G.path[k]&&!(G.
 // ---- sinking: in the soft mud you sink, slowing as you go; past halfway you're stuck and only wiggling pulls you up; all the
 // way under and you die. Back on firm ground (or the boards) you rise out. The boots stop it.
 function bogMud(dt){const G=gard;if(!G||!G.crag||P.fly||P.drop||state!=='play')return;bogPrints(0);bogDeep(P,dt);
-  const k=Math.floor(P.x)+Math.floor(P.y+.2)*W,inM=bogSoft(k)&&!P.onShell/* up on the snapper's shell */,mv=Math.hypot(P.vx,P.vy);
+  const k=Math.floor(P.x)+Math.floor(P.y+.2)*W,inM=bogSoft(k)&&!P.onShell&&!bogOnLP(P.x,P.y)/* up on the snapper's shell */,mv=Math.hypot(P.vx,P.vy);
   if(G.wet&&!G.wet[k]&&!G.path[k]&&mv>.5){P.fpD=(P.fpD||0)+mv*dt;if(P.fpD>.42){P.fpD=0;P.fpS=-(P.fpS||1);const a=Math.atan2(P.vy,P.vx);bogStep(P.x-Math.sin(a)*.1*P.fpS,P.y+.2+Math.cos(a)*.08*P.fpS,Math.abs(P.vx)>Math.abs(P.vy),inM)}}
   if(BOOTS||!inM){P.stk=0;P.wgE=0;if(P.sink){P.sink=Math.max(0,P.sink-dt*.7);if(!P.sink)P.wgS=0}return}
   const was=P.sink||0;P.sink=Math.min(1,was+dt*(was>.7?.45/* up to the neck: it takes you fast */:P.stk?.12:mv>.5?.14:.22));
@@ -97,7 +97,7 @@ function bogMud(dt){const G=gard;if(!G||!G.crag||P.fly||P.drop||state!=='play')r
 function bogGround(i0,i1,j0,j1){const G=gard;if(!G.crag)return;const u=Math.max(1,Math.round(TS/16));
   gDrawBoard(i0,i1,j0,j1,bogMudArt(),1);/* the mud, lit like the ground (black out of the light) */
   if(G.fpA){const A=G.fpA,sx=Math.max(0,(i0-1)*16),sy=Math.max(0,(j0-1)*16),w=Math.min(A.W0-sx,(i1-i0+3)*16),h=Math.min(A.H0-sy,(j1-j0+4)*16);if(w>0&&h>0){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(A.c,sx,sy,w,h,Math.round(X(sx/16)),Math.round(Y(sy/16)),w*u,h*u);ctx.restore()}}/* the tracks: wet prints holding a little sky */
-  gDrawBoard(i0,i1,j0,j1);bogGroundMask(i0,i1,j0,j1);
+  gDrawBoard(i0,i1,j0,j1);bogLPDraw(i0,i1,j0,j1);bogGroundMask(i0,i1,j0,j1);
   /* the mud and the tracks are cut out of the peat's umber mask, so the palette keeps them black and wet-blue instead of turning them peat brown */
   if(NESA&&FMK){const f=FMK.g;f.save();f.setTransform(ctx.getTransform());f.imageSmoothingEnabled=false;f.globalCompositeOperation='destination-out';for(const A of[]){if(!A)continue;const sx=Math.max(0,(i0-1)*16),sy=Math.max(0,(j0-1)*16),w=Math.min(A.W0-sx,(i1-i0+3)*16),h=Math.min(A.H0-sy,(j1-j0+4)*16);if(w>0&&h>0)f.drawImage(A.c,sx,sy,w,h,Math.round(X(sx/16)),Math.round(Y(sy/16)),w*u,h*u)}f.restore()}}
 // the soft mud, baked once for the whole map: wet black ooze with a blue sheen where it catches the sky, its edge dithered into the peat
@@ -138,7 +138,7 @@ function bogPlants(G,rn){const[rx,ry,rw,rh]=G.rect,RD=GPI('reed'),mi=2+FLOORK.in
     if(H){const e=Math.hypot((x+.5-H.x)/1.2,y+.5-(H.yb-1));/* Worb's hut sits in a thicket: tall sedge, dock and butterbur close round it, a gap at the door */
       if(e<8.5&&!(Math.abs(x+.5-H.x)<2&&y>=H.yb)){G.grass[k]=2;(G.thick||(G.thick=new Uint8Array(N)))[k]=1;if(e>4.5&&rn()<(e<6.5?.55:.3))G.weed[k]=pk(HV)}}}
   /* nothing grows on the boards, nor stands up over them from the row below; beside them only short turf */
-  if(G.bwT)for(let k=W;k<N-W;k++)if(G.bwT[k]){for(const q of[k,k+W]){if(G.bwT[q]&&q!==k)continue;G.grass[q]=0;G.weed[q]=0;if(G.thick)G.thick[q]=0}for(const q of[k-1,k+1,k-W]){if(G.bwT[q])continue;G.weed[q]=0;if(G.grass[q]>1)G.grass[q]=1;if(G.thick)G.thick[q]=0}};bogRuinFloor(G);bogBrushLay(G)}
+  if(G.bwT)for(let k=W;k<N-W;k++)if(G.bwT[k]){for(const q of[k,k+W]){if(G.bwT[q]&&q!==k)continue;G.grass[q]=0;G.weed[q]=0;if(G.thick)G.thick[q]=0}for(const q of[k-1,k+1,k-W]){if(G.bwT[q])continue;G.weed[q]=0;if(G.grass[q]>1)G.grass[q]=1;if(G.thick)G.thick[q]=0}};bogRuinFloor(G);bogBrushLay(G);bogLPLay(G)}
 // Worb's hut: walk up to it and you get the wading boots (for now: Worb himself isn't built)
 function bogHut(){const G=gard;if(!G||!G.crag||BOOTS||!G.isle||state!=='play')return;if(Math.hypot(P.x-G.isle.x,P.y-(G.isle.yb+1.2))<2.2){BOOTS=1;P.sink=0;showBanner('WADING BOOTS','the mud no longer takes you')}}
 // ---- the boardwalk: old planks laid along the trail on posts over the wet peat, sagging, some missing (where the forest has its dirt trail).
@@ -296,3 +296,32 @@ piece('ruined_hut',{kind:'prop',label:'Abandoned hut (bog: half fallen in, fuel 
 piece('boardwalk',{kind:'terrain',label:'Boardwalk (bog: planks on cross-boards; raised over pools; the turtle\'s ring)',studio:['boardwalk'],drawnBy:'gDrawBoard from bogBoardArt (src/outdoors/bog.js); runs laid by bogLayout, gard.bw lists them (kind 0 main walk, 1 branch, 2 spur to a door, 3 the turtle\'s ring and its spur); board tiles gard.bwT'});
 piece('ring_stone',{kind:'terrain',label:'Ring stone (bog: a flat stone in the turtle\'s ring, never smashed)',studio:['ring_stone'],drawnBy:'bogBoardArt (src/outdoors/bog.js) with the ring; four per arena, gard.arena.stones'});
 piece('bog_mud',{kind:'terrain',label:'Soft mud (bog: sinks you without the wading boots; keeps your tracks)',studio:['bog_mud'],drawnBy:'bogMudArt and bogGround (src/outdoors/bog.js); every tile bogSoft says is soft (not boards, pools or firm peat)'});
+
+// ---- loose planks: lying about at the ends of the side paths (and stacked in the middle hut). E (or the Plank button) picks up the one
+// you're by and you carry it in both arms (no fighting); E again lays it straight out in front of you, whichever of the 8 ways you face,
+// anywhere: over mud it holds you up, over water it bridges. Lift the plank you're standing on and down you go into whatever is under it
+const LP={len:3.4,foot:.6,reach:1.1};
+function bogLPAt(x,y,L){const ux=Math.cos(L.a),uy=Math.sin(L.a),h=L.len/2,t=Math.max(-h,Math.min(h,(x-L.x)*ux+(y-L.y)*uy));return Math.hypot(x-L.x-ux*t,y-L.y-uy*t)}
+function bogOnLP(x,y){const G=gard;if(!G||!G.lp)return false;for(const L of G.lp)if(bogLPAt(x,y,L)<LP.foot)return true;return false}
+function bogLPLay(G){G.lp=[];const rn=gRng(5531),add=(x,y,a)=>G.lp.push({x,y,a,len:LP.len,v:G.lp.length});
+  for(const e of G.bwEnd||[])for(let i=0;i<2;i++){const a=rn()*6.283,r=1+rn()*1.2;add(e[0]+Math.cos(a)*r,e[1]+Math.sin(a)*r,Math.round(rn()*8)*Math.PI/4)}/* two lying at the end of each side path */
+  const R=(G.ruins||[]).find(R=>R.pl);if(R)for(let i=0;i<3;i++)add(R.x+3.5,R.y+1.5+i*.45,0)/* the spares, stacked in the middle hut */}
+function bogLPKey(){const G=gard;if(!G||!G.crag||!G.lp||state!=='play'||P.fly||P.grabbed)return false;
+  if(P.plank){/* lay it out ahead, the way he faces */const a=(P.d8??2)*Math.PI/4,x=P.x+Math.cos(a)*(LP.len/2+.35),y=P.y+.15+Math.sin(a)*(LP.len/2+.35);
+    if(isSolid(Math.floor(x),Math.floor(y)))return true;G.lp.push({x,y,a,len:LP.len,v:G.lp.length+100});P.plank=0;sfx('crack');burst(x,y,8,'#3c2a1c',2);bogLPBtn();return true}
+  let best=null,bd=LP.reach;for(const L of G.lp){const d=bogLPAt(P.x,P.y+.15,L);if(d<bd){bd=d;best=L}}if(!best)return false;
+  G.lp.splice(G.lp.indexOf(best),1);P.plank=1;sfx('pickup');bogLPBtn();return true}
+function bogLPBtn(){const b=document.getElementById('plkBtn');if(!b)return;const G=gard,on=!!(G&&G.crag&&G.lp&&state==='play');b.hidden=!on;const l=document.getElementById('plkLbl');if(l)l.textContent=P.plank?'lay':'lift'}
+/* a plank: one long board in the walnut ramp with a black outline, at any angle */
+function bogLPArt(L){if(L.art)return L.art;const len=Math.round(L.len*16),Wd=6,ca=Math.cos(L.a),sa=Math.sin(L.a),R=Math.ceil(len/2)+4,W0=R*2,c=document.createElement('canvas');c.width=W0;c.height=W0;
+  const g=c.getContext('2d'),id=g.createImageData(W0,W0),D=id.data,K=new Uint8Array(W0*W0),WD=[[24,18,14],[36,24,18],[63,43,35],[81,57,45],[103,75,59]],hs=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233+L.v*3.7)*43758.5453;return v-Math.floor(v)};
+  for(let y=0;y<W0;y++)for(let x=0;x<W0;x++){const dx=x+.5-R,dy=y+.5-R,sp=dx*ca+dy*sa,dp=-dx*sa+dy*ca;if(Math.abs(sp)>len/2||Math.abs(dp)>Wd/2)continue;const cc=Math.min(Wd-1,Math.floor(dp+Wd/2));let v=cc===0?3:cc===Wd-1?1:2;if(hs(cc,Math.floor(sp/3))<.12)v--;if(Math.abs(sp)>len/2-1)v=Math.min(v,1);const q=x+y*W0;K[q]=1;const C=WD[Math.max(0,v)];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255}
+  for(let y=1;y<W0-1;y++)for(let x=1;x<W0-1;x++){const q=x+y*W0;if(K[q])continue;if(K[q-1]||K[q+1]||K[q-W0]||K[q+W0]){D[q*4]=0;D[q*4+1]=0;D[q*4+2]=0;D[q*4+3]=255}}
+  g.putImageData(id,0,0);return L.art={c,R}}
+function bogLPDraw(i0,i1,j0,j1){const G=gard;if(!G||!G.lp)return;const u=Math.max(1,Math.round(TS/16));ctx.save();ctx.imageSmoothingEnabled=false;
+  for(const L of G.lp){if(L.x<i0-3||L.x>i1+3||L.y<j0-3||L.y>j1+3)continue;const A=bogLPArt(L);ctx.drawImage(A.c,Math.round(X(L.x)-A.R*u),Math.round(Y(L.y)-A.R*u),A.c.width*u,A.c.height*u)}
+  ctx.restore()}
+/* the plank he carries: across his chest in both arms, drawn over him */
+function bogLPCarry(){if(!P.plank||!gard||!gard.crag)return;const u=Math.max(1,Math.round(TS/16)),A=bogLPCarry.A||(bogLPCarry.A=bogLPArt({a:0,len:LP.len*.8,v:7}));
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(A.c,Math.round(X(P.x)-A.R*u),Math.round(Y(P.y)-A.R*u-5*u),A.c.width*u,A.c.height*u);ctx.restore()}
+piece('loose_plank',{kind:'prop',label:'Loose plank (bog: carry it, lay it any way you face)',studio:['loose_plank'],art:bogLPArt,drawnBy:'bogLPDraw (src/outdoors/bog.js), laid by bogLPLay, gard.lp lists them; carried: bogLPCarry'});
