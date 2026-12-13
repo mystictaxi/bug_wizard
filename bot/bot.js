@@ -462,9 +462,10 @@ function look(){const W=E.W,H=E.H,N=W*H;if(!st.seen||st.seen.length!==N){st.seen
   for(const e of (E.ev('typeof skulls!=="undefined"?skulls:[]')||[]))if(!e.studio&&e.st!=='dead'&&!(e.st==='under'||(e.sk||0)>.5)&&vis(e.x,e.y)){if(!st.headAt)log('saw the head');st.headAt=[e.x,e.y];st.ko.add(e)}
   for(const n of E.nests){if(st.kn.has(n)||n.bossOnly||n.isQueen)continue;if(D(n.fx,n.fy,P.x,P.y)<R+2&&(E.losClear(P.x,P.y,n.fx,n.fy+1)||E.losClear(P.x,P.y,n.fx,n.fy))){st.kn.add(n);log(`found a nest (${n.key}) — ${st.kn.size} of ${E.nests.filter(q=>!q.bossOnly&&!q.isQueen).length} found`)}}}
 /* the snapper's ground (once seen): off its back when it rocks, and onto one of the ring's stones while it is under the mud (it smashes the planks under you) */
-function turtStep(T){const e=(E.ev('typeof turts!=="undefined"?turts:[]')||[]).find(q=>q.awake&&!q.studio&&q.st!=='dead'&&q.st!=='die');if(!e)return null;const P=E.P,A=E.ev('gard&&gard.arena');
+function turtStep(T){const e=(E.ev('typeof turts!=="undefined"?turts:[]')||[]).find(q=>!q.studio&&q.st!=='dead'&&q.st!=='die');if(!e)return null;const P=E.P,A=E.ev('gard&&gard.arena');
   if(P.onShell&&(e.st==='rock'||e.st==='sink')){st.mode='turt-hop';const a=Math.atan2(P.y-e.y,P.x-e.x);return[Math.cos(a),Math.sin(a)]}
   if(T.some(q=>q.ref===e)||[[e.x,e.y]].concat([0,1,2,3,4,5].map(i=>[e.x+Math.cos(i*1.05)*2,e.y+Math.sin(i*1.05)*2])).some(([x,y])=>vis(x,y)))st.turtSeen=1;
+  if(!e.awake){if(!st.turtSeen||O.noTurt||D(e.x,e.y,P.x,P.y)<5)return null;/* seen lying there: walk up and wake it */if(st.mode!=='turt-wake')log('going to wake the snapper');st.mode='turt-wake';return goTo(e.x,e.y,4.5)}
   if(st.turtSeen&&!O.noTurt&&(e.st==='walk'||e.st==='rec'||e.st==='rise')&&D(e.x,e.y,P.x,P.y)>6.5){/* it's the boss: once seen, go back and fight it rather than wander off */if(st.mode!=='turt-go')log('back to the snapper');st.mode='turt-go';return goTo(e.x,e.y,6)}
   if(!A||!(e.st==='under'||e.st==='rock'||e.st==='sink'))return null;st.stones=st.stones||new Set();A.stones.forEach((q,i)=>{if(vis(q[0],q[1]))st.stones.add(i)});
   const s=[...st.stones].map(i=>A.stones[i]).sort((a,b)=>D(a[0],a[1],P.x,P.y)-D(b[0],b[1],P.x,P.y))[0];if(!s||D(s[0],s[1],P.x,P.y)>A.r)return null;

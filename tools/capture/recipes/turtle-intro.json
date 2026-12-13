@@ -1,0 +1,42 @@
+{
+ "title": "Snapping turtle: its intro",
+ "note": "The first time it wakes: the game holds and the camera glides from you to it. Out there in the dark it shows only by lightning: a flash as it stirs, then it heaves up out of the mud and roars under a double flash right overhead (thunder at once). Then the camera glides back and the fight starts. Lit as in play.",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "each": "{dflies.length=0;salas.length=0;hatches.length=0;drops.length=0;P.onShell=null;BOOTS=1;turtPlace();const A=gard.arena,e=turts[0];P.x=A.x;P.y=A.y+6.6;P.vx=P.vy=0;P.aim=-Math.PI/2;e.h=Math.PI/2;e.awake=1;e.met=1;ttCine={e,t:0,x0:P.x,y0:P.y,h:Math.atan2(P.y-e.y,P.x-e.x)};}",
+ "rows": [
+  {
+   "label": "0.5 s: gliding over",
+   "js": "{const n=Math.round(0.5*60)-1;for(let i=0;i<n;i++)ttCineTick(1/60);}"
+  },
+  {
+   "label": "0.97 s: a flash as it stirs",
+   "js": "{const n=Math.round(0.97*60)-1;for(let i=0;i<n;i++)ttCineTick(1/60);}"
+  },
+  {
+   "label": "1.6 s: heaving up in the dark",
+   "js": "{const n=Math.round(1.6*60)-1;for(let i=0;i<n;i++)ttCineTick(1/60);}"
+  },
+  {
+   "label": "2.07 s: the roar, lightning overhead",
+   "js": "{const n=Math.round(2.07*60)-1;for(let i=0;i<n;i++)ttCineTick(1/60);}"
+  },
+  {
+   "label": "2.6 s: second flash",
+   "js": "{const n=Math.round(2.6*60)-1;for(let i=0;i<n;i++)ttCineTick(1/60);}"
+  },
+  {
+   "label": "3.6 s: back to you",
+   "js": "{const n=Math.round(3.6*60)-1;for(let i=0;i<n;i++)ttCineTick(1/60);}"
+  }
+ ],
+ "cols": [
+  {
+   "label": "",
+   "js": "P.d8=4"
+  }
+ ],
+ "settle": 1,
+ "setup": "VIEW.tiles=20;TS=48;pixS=3;viewRect()"
+}
