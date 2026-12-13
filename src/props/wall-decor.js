@@ -43,8 +43,8 @@ const GARG=[
     ['c',-3,15.2,1.3,.8,5],['c',3,15.2,1.3,.8,5],['h',-5.6,17.8,-.8,15.6,1.3,11],['h',5.6,17.8,.8,15.6,1.3,11],['s',0,18.6,.4,1.8,2],['c',0,6.8,4.4,2.2,8],['t',-2.6,8.2,.6,1.6,10.4],['t',2.6,8.2,.6,1.6,10.4],
     ['t',-2,5,.6,1.3,9.6],['t',2,5,.6,1.3,9.6],['s',-6,8,.5,3,2],['s',6,8,.5,3,2]]}];
 function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:2,tapestry:2,painting:3,shield:2,niche:2,gargoyle:2};
-  const kinds=r=>r.wing==='crypt'?['niche']:r.kind==='hall'?['niche','banner']:r.wing==='guard'?['shield','niche','banner']:r.wing==='chapel'?['tapestry','niche','painting']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting']:['painting','niche'];/* no free-standing wall sconces (the owner's call); the doorways keep their jamb torches */
-  const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
+  const kinds=r=>r.wing==='crypt'?['niche']:r.wing==='abbey'?['tapestry','niche']:r.kind==='hall'?['niche','banner']:r.wing==='guard'?['shield','niche','banner']:r.wing==='chapel'?['tapestry','niche','painting']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting']:['painting','niche'];/* no free-standing wall sconces (the owner's call); the doorways keep their jamb torches */
+  const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],abbey:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
   const open=(x,wy,ign,noCol)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||(solid[f]&&!(noCol&&colAt&&colAt[f]>=0))||(!ign&&(lvl[f]||stair[f]))||(doorMask&&doorMask[k]))return false;
     if(!noCol)for(let b=0;b<9;b++){const q=x+(wy+1+b)*W;if(q>=N)break;if(solid[q]===7&&(wallH[q]||4)>b+2.2)return false}return true};// a column this close draws over the piece
   // how far what's drawn at tile (x,wy) reaches past its tile into the wall run beside it: a fireplace's mantel, a doorway's jamb sconces
@@ -54,6 +54,13 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];s
   const reach=(x,wy)=>{const k=x+wy*W;if(solid[k]===6)return .25;if(doorMask&&doorMask[k]){const d=doors.find(d=>d.horiz&&d.y===wy&&x>=d.x&&x<d.x+d.w);return d&&d.st!=='arch'?.6:0}return 0};
   for(const r of rooms){const ks=kinds(r),k0=Math.floor(Math.random()*ks.length);
     // the chapel: a stained-glass window in every bay between the shafts along its north wall, centred in the bay
+    /* the monastery's abbey: the castle chapel's windows along the north walls of its church (stained glass, the choir), refectory, chapter house
+       and dormitory (plain glass), evenly spaced on each run of wall; long flooded and left, some panes are broken out, a few windows badly */
+    if(r.role==='abbey'&&/^(ab_choir|swarm_ref|ab_chapter|ab_dorm|ab_kitchen)$/.test(r.id)){const st=r.id==='ab_choir';for(const[rx,ry,rw]of r.rects){const wy=ry-1;
+      for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,n=fitN(L,3,99);
+        for(const x0 of n>0?winRow(s0,x,3,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
+          const rb=Math.random(),broke=rb<.35?0:rb<.75?2+Math.floor(Math.random()*4):7+Math.floor(Math.random()*8);
+          for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:st?1:0,clear:st?0:1,broke,lift:0,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}s0=-1}}}
     if(r.id==='nave'){const[rx,ry,rw,rh]=r.rects[0],wy=ry-1,sy=ry+rh;
       /* the chapel's windows follow the wall, not the piers: each run of wall (corner or doorway to corner or doorway) gets as many as fit with at least
          a tile between, evenly spaced (wall rhythm); a pier may stand in front of one. North: stained glass, all at one height, raised floor or not */

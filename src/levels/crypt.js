@@ -87,6 +87,12 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   {const r=RR('ab_dorm');if(r){const[x,y,w,h]=r;for(let b=1;b+3<=h-1;b+=4)for(const bx of[x+1,x+w-3])cover(bx,y+b,2,3,FT.BIGBED)}}
   // the chapter house: the stone bench round its walls (stalls), a candle stand by its door
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;run(x+2,y,w-4,FT.PEW,2,0);for(let b=3;b<h-2;b++)put(x+w-2,y+b,FT.PEW,2,1);cand(x+1,y+h-1)}}
+  // the burial yard (the outer court): the brothers' tombs in rows, some lids shoved aside or broken from inside (the sarcophagus's own states)
+  {const r=RR('ab_court');if(r){const[x,y,w,h]=r;for(let b=2;b+2<=h-2;b+=3)for(let a=6;a+2<=11;a+=3)block(x+a,y+b,2,2,FT.SARC,2)}}
+  // the chapter house: a dead brother laid out on a bier in the middle, as if for a funeral no one came to
+  {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;block(x+Math.floor(w/2)-1,y+Math.floor(h/2)-1,3,3,FT.BIER,2)}}
+  // the cloister: a stone monk at prayer at each corner of the walks
+  {const r=RR('ab_cloister');if(r){for(const[a,b]of[[38,122],[66,122],[38,149],[66,149]])if(block(a,b,2,2,FT.STATUE,2))for(let q=0;q<4;q++)fdir[a+(q&1)+(b+(q>>1))*W]=1}}
   // the cloister: candles still burning along the walks (someone keeps them)
   {const r=RR('ab_cloister');if(r){for(const[a,b]of[[37,121],[68,121],[37,152],[68,152],[52,121]])cand(a,b)}}}
 /* the side rooms, furnished as a monastery's (the castle's own furniture), the boost chests hidden among it: a chest in two of them, against the

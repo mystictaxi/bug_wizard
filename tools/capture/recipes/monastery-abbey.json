@@ -3,23 +3,56 @@
   "note": "South to north: gatehouse, cloister, refectory, chapter house, the choir's dead, the wrecked nave, the bell tower, the church's iron door.",
   "map": "crypt",
   "look": "nes",
-  "view": [18, 11],
+  "view": [
+    18,
+    11
+  ],
   "zoom": 1,
   "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1",
   "each": "skulls.length=0;for(const g of ghouls)if(!g.horde)g.gone=1;ghouls=ghouls.filter(g=>!g.gone)",
   "rows": [
-    {"label": "Gatehouse", "js": "P.x=53;P.y=226;camX=53;camY=222"},
-    {"label": "Cloister", "js": "P.x=40;P.y=124;camX=46;camY=126"},
-    {"label": "Refectory", "js": "P.x=53;P.y=180;camX=53;camY=172"},
-    {"label": "Chapter house", "js": "P.x=81;P.y=130;camX=81;camY=126"},
-    {"label": "Choir", "js": "P.x=28.6;P.y=95.4;P.d8=4;camX=21;camY=91"},
-    {"label": "Nave", "js": "P.x=25;P.y=110;camX=19;camY=113"},
-    {"label": "Bell tower", "js": "P.x=16;P.y=151.6;camX=17;camY=148"},
-    {"label": "Iron door (cloister side)", "js": "P.x=24;P.y=149.5;P.d8=6;camX=26;camY=146"}
+    {
+      "label": "Burial yard",
+      "js": "P.x=50;P.y=200;camX=47;camY=199"
+    },
+    {
+      "label": "Cloister",
+      "js": "P.x=40;P.y=124;camX=46;camY=126"
+    },
+    {
+      "label": "Refectory",
+      "js": "P.x=53;P.y=180;camX=53;camY=172"
+    },
+    {
+      "label": "Chapter house",
+      "js": "P.x=81;P.y=130;camX=81;camY=126"
+    },
+    {
+      "label": "Choir",
+      "js": "P.x=28.6;P.y=95.4;P.d8=4;camX=21;camY=91"
+    },
+    {
+      "label": "Nave",
+      "js": "P.x=25;P.y=110;camX=19;camY=113"
+    },
+    {
+      "label": "Bell tower",
+      "js": "P.x=16;P.y=151.6;camX=17;camY=148"
+    },
+    {
+      "label": "Iron door (cloister side)",
+      "js": "P.x=24;P.y=149.5;P.d8=6;camX=26;camY=146"
+    }
   ],
   "cols": [
-    {"label": "Torchlight", "js": "UNLIT=0"},
-    {"label": "Unlit (full light)", "js": "UNLIT=1"}
+    {
+      "label": "Torchlight",
+      "js": "UNLIT=0"
+    },
+    {
+      "label": "Unlit (full light)",
+      "js": "UNLIT=1"
+    }
   ],
   "settle": 12
 }

@@ -1,0 +1,41 @@
+{
+ "title": "Abbey details: windows, stone monks, the bier, the burial yard",
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  18,
+  11
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1",
+ "each": "skulls.length=0;ghouls=ghouls.filter(g=>0)",
+ "rows": [
+  {
+   "label": "Burial yard",
+   "js": "P.x=50;P.y=201;camX=47;camY=199"
+  },
+  {
+   "label": "Choir north wall",
+   "js": "P.x=24;P.y=87;camX=19;camY=86"
+  },
+  {
+   "label": "Cloister corner",
+   "js": "P.x=42;P.y=124;camX=44;camY=124"
+  },
+  {
+   "label": "Chapter house",
+   "js": "P.x=79;P.y=127;camX=81;camY=124"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "settle": 4
+}

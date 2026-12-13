@@ -1,1 +1,37 @@
-{"title": "Monastery head: blue mouth and tongue", "map": "crypt", "look": "nes", "view": [16, 11], "zoom": 2, "setup": "seenMap.fill(1);window.NOBAR=1;ghouls.length=0;{let best=null;for(let y=10;y<70&&!best;y++)for(let x=10;x<80;x++){let ok=1;for(let b=-3;b<=2&&ok;b++)for(let a=-1;a<=9;a++)if(solid[x+a+(y+b)*W]){ok=0;break}if(ok){best=[x+.5,y+.5];break}}window.SPX=best[0];window.SPY=best[1]}", "each": "ghouls.length=0;P.x=SPX;P.y=SPY;camX=P.x+3;camY=P.y-1;skulls.length=0;const e={x:P.x+5.5,y:P.y-.5,yaw:-Math.PI/2,lift:14,st:'lash',tl:3.2,la:Math.PI,hp:9999,max:9999,k:0,flash:0,cd:1e9};e.dir=skullDir(e.yaw);skulls.push(e);window.SKF=e", "rows": [{"label": "tongue out", "js": "SKF.st='lash';SKF.tl=3.2"}, {"label": "mouth open, facing you", "js": "SKF.yaw=Math.atan2(P.x-SKF.x,P.y-SKF.y);SKF.dir=skullDir(SKF.yaw);SKF.st='wind';SKF.tl=0"}], "cols": [{"label": "torchlit", "js": "UNLIT=0"}, {"label": "unlit", "js": "UNLIT=1"}], "settle": 1}
+{
+ "title": "Monastery head: blue mouth and tongue, warm rim from your flame",
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  16,
+  11
+ ],
+ "zoom": 2,
+ "setup": "seenMap.fill(1);window.NOBAR=1;ghouls.length=0;{let best=null;for(let y=10;y<70&&!best;y++)for(let x=10;x<80;x++){let ok=1;for(let b=-3;b<=2&&ok;b++)for(let a=-1;a<=9;a++)if(solid[x+a+(y+b)*W]){ok=0;break}if(ok){best=[x+.5,y+.5];break}}window.SPX=best[0];window.SPY=best[1]}",
+ "each": "ghouls.length=0;P.x=SPX;P.y=SPY;camX=P.x+3;camY=P.y-1;skulls.length=0;const e={x:P.x+5.5,y:P.y-.5,yaw:-Math.PI/2,lift:14,st:'lash',tl:3.2,la:Math.PI,hp:9999,max:9999,k:0,flash:0,cd:1e9};e.dir=skullDir(e.yaw);skulls.push(e);window.SKF=e",
+ "rows": [
+  {
+   "label": "tongue out",
+   "js": "SKF.st='lash';SKF.tl=3.2"
+  },
+  {
+   "label": "mouth open, facing you",
+   "js": "SKF.yaw=Math.atan2(P.x-SKF.x,P.y-SKF.y);SKF.dir=skullDir(SKF.yaw);SKF.st='wind';SKF.tl=0"
+  },
+  {
+   "label": "tongue out, you beside it",
+   "js": "SKF.st='lash';SKF.tl=4;SKF.la=Math.PI*.92;P.y+=1.6;P.x+=1.2"
+  }
+ ],
+ "cols": [
+  {
+   "label": "torchlit",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "settle": 1
+}

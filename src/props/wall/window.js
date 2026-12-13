@@ -34,7 +34,7 @@ if(d.kind==='window'){// a tall pointed recess cut deep into the wall (4 or 6 ti
     for(let z=qz-qR;z<qz+qR;z+=6)for(let x=-qR;x<qR;x+=6){let n=0;for(let b=0;b<6;b++)for(let a=0;a<6;a++)if(inQuat(x+a+.5,z+b))n++;if(n>=18)d.panes.push([C+x,z,6,6])}
     // the moon behind: a faint cold sheen down the glass, brightest at the top
     for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${((.05+f*.12)*(d.stained||d.clear?1.3:1)).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
-    if(rot>=2&&!d.clear)for(let q=0;q<(d.stained?1:1+rot);q++){const p=d.panes[Math.floor(hs(q)*d.panes.length)];if(p)R(p[0]+1,p[1]+1,p[2]-1,p[3]-1,'#010102')}// broken panes
+    if(d.broke||rot>=2&&!d.clear)for(let q=0;q<(d.broke||(d.stained?1:1+rot));q++){const p=d.panes[Math.floor(hs(q+(d.broke?7:0))*d.panes.length)];if(p)R(p[0]+1,p[1]+1,p[2]-1,p[3]-1,'#010102')}// broken panes
     // the sill stone projecting out below the recess: its top seen from above, its front face, its shadow on the wall; moss with the rot
     R(C-eW-2,zb0-3,eW*2+4,3,'rgba(150,165,230,.16)');for(let z=zb0-3;z<zb0;z++)band(z,-eW-2,eW+2,-.16);
     for(let z=zb0-6;z<zb0-3;z++)band(z,-eW-2,eW+2,.45);R(C-eW-2,zb0-8,eW*2+4,2,'rgba(0,0,8,.4)');

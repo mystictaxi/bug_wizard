@@ -363,6 +363,7 @@ function skullTongueDraw(e){if(!(e.tl>0)||(e.st!=='lash'&&e.st!=='reel'&&e.st!==
   /* drawn as one smooth body, pixel by pixel: the centreline is a spline through the points, sampled finely; every pixel takes the
      nearest point of it and is shaded by where it sits across the tongue (lit along the top, a groove down the middle, dark along the
      underside), with a one-pixel black outline. It tapers from a fat root at the lips to a rounded tip. */
+  /* the rim: from your flame (where it reaches) */const RIM=(()=>{if(UNLIT||!sees)return null;const cx=(mx+tx)/2,cy=(my+ty)/2,I=Math.max(0,1-Math.hypot(LX-cx,LY-cy)/7.5);return I>.08?[X(LX),Y(LY)-.6*TS,I]:null})();
   ctx.save();const CR=(p0,p1,p2,p3,q)=>.5*((2*p1)+(-p0+p2)*q+(2*p0-5*p1+4*p2-p3)*q*q+(-p0+3*p1-3*p2+p3)*q*q*q),C=[],N=pts.length;
   for(let i=0;i<N-1;i++){const P0=pts[Math.max(0,i-1)],P1=pts[i],P2=pts[i+1],P3=pts[Math.min(N-1,i+2)],L=Math.hypot(P2[0]-P1[0],P2[1]-P1[1]),m=Math.max(1,Math.ceil(L/(u*.5)));
     for(let k=0;k<m;k++){const q=k/m;C.push([CR(P0[0],P1[0],P2[0],P3[0],q),CR(P0[1],P1[1],P2[1],P3[1],q),P1[4]+(P2[4]-P1[4])*q])}}
@@ -370,13 +371,15 @@ function skullTongueDraw(e){if(!(e.tl>0)||(e.st!=='lash'&&e.st!=='reel'&&e.st!==
   const rad=f=>f<0?u*(9-(-f/.2)*3.5):u*Math.max(2.5,9-3.2*Math.pow(f,1.1)-(f>.9?Math.pow((f-.9)/.1,2)*3.3:0))/* fat at the lips, tapering, rounded off at the tip */;
   const G=new Map();for(let i=0;i<C.length;i++){const[cx,cy,f]=C[i],A=C[Math.max(0,i-1)],B=C[Math.min(C.length-1,i+1)];let tx2=B[0]-A[0],ty2=B[1]-A[1];const tl2=Math.hypot(tx2,ty2)||1;tx2/=tl2;ty2/=tl2;
     let nx=-ty2,ny=tx2;if(ny>0||(ny===0&&nx>0)){nx=-nx;ny=-ny}/* the normal that points up the screen: the lit side */const r=rad(f),R2=r+u,ix0=Math.floor((cx-R2)/u),ix1=Math.ceil((cx+R2)/u),iy0=Math.floor((cy-R2)/u),iy1=Math.ceil((cy+R2)/u);
-    for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const qx=(ix+.5)*u-cx,qy=(iy+.5)*u-cy,d=Math.hypot(qx,qy);if(d>R2)continue;const k=ix+','+iy,o=G.get(k),dr=d/r;if(o&&o.dr<=dr)continue;G.set(k,{ix,iy,dr,o:(qx*nx+qy*ny)/r,f,i})}}
+    for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){const qx=(ix+.5)*u-cx,qy=(iy+.5)*u-cy,d=Math.hypot(qx,qy);if(d>R2)continue;const k=ix+','+iy,o=G.get(k),dr=d/r;if(o&&o.dr<=dr)continue;G.set(k,{ix,iy,dr,o:(qx*nx+qy*ny)/r,f,i,qx,qy})}}
   for(const g of G.values()){let c;if(g.dr>1)c='#000000';else{const o=g.o,f=g.f;
       c=o>.62?'#40568a':o>.18?'#2c3c66':o>-.12?(f>.08&&f<.9?'#141c30':'#1e2a48')/* the groove down its middle */:o>-.6?'#1e2a48':'#141c30';
       if(f>.06&&g.dr<.92){/* speckled and foul: pale bumps, dark pits and sickly yellow-green blotches all over it, fixed to its skin */const a=Math.floor(g.i/3),b=Math.round(o*3),h=((a*73856093)^(b*19349663)^(a*b*83492791))>>>0,hv=(h%1000)/1000;
         if(hv<.16)c=o>-.2?'#6a7eaa':'#40568a';else if(hv<.27)c='#06080e';else if(hv<.36&&o>-.6)c=SKT_ROT[(h>>10)&1]}
       if(o>.45&&o<.75&&f>.1&&((g.i+Math.floor(t*20))%23===0))c='#8a9cc4'/* a wet glint sliding along it */;
       if(f<.12){const i2=TRi[c],dk=f<0?Math.round(2+(-f/.2)*4):1;c=TR[Math.max(0,i2-dk)]}/* back in the mouth: into the dark of the throat */c=lc(c,f)}
+    if(RIM&&g.dr<=1&&g.dr>.74&&g.f>.04&&c!=='#000000'){/* the warm rim: the edge that faces your flame catches it, like the head's own rim */const ql=Math.hypot(g.qx,g.qy)||1,lx=RIM[0]-g.ix*u,ly=RIM[1]-g.iy*u,ll=Math.hypot(lx,ly)||1,dt2=(g.qx*lx+g.qy*ly)/(ql*ll);
+      if(dt2>.45)c=RIM[2]>.3&&dt2>.75?'#d08a52':'#8a4e30'}
     ctx.fillStyle=c;ctx.fillRect(g.ix*u,g.iy*u,u,u)}
   /* strings of slime hanging from its underside */
   for(const[x,y,r,i,f]of pts)if(f>.15&&f<.9&&i%5===2){const L=Math.round((2+((i*37+Math.floor(t*3))%5))*u),hx=S(x+((i*13)%3-1)*u),hy=S(y+rad(f));ctx.fillStyle=lc('#1e2a48',f);ctx.fillRect(hx,hy,u,L);ctx.fillStyle=lc('#2c3c66',f);ctx.fillRect(hx,hy+L,u,u)}
