@@ -1,0 +1,20 @@
+{
+  "title": "Incense beside the player (CRT on)",
+  "note": "Set down from the pause panel. Three notched lengths; it burns down one each time it wakes him. Ember and smoke only, no glow.",
+  "map": "upgrades",
+  "look": "nes+crt",
+  "view": [7, 4],
+  "zoom": 3,
+  "each": "P.vx=P.vy=0;INCL=[{x:P.x+2,y:P.y+.05,n:3,t:0,ph:1}];camX=P.x+1;camY=P.y-1",
+  "rows": [
+    {"label": "Torchlight", "js": "UNLIT=0"},
+    {"label": "Fire beside it", "js": "UNLIT=0;{const k=Math.floor(P.x+3.1)+Math.floor(P.y)*W;fire[k]=1;fireKind[k]=0}"},
+    {"label": "Unlit (full light)", "js": "UNLIT=1"}
+  ],
+  "cols": [
+    {"label": "Front, 3 notches", "js": "P.d8=2"},
+    {"label": "Side, 2 notches", "js": "P.d8=0;INCL[0].n=2"},
+    {"label": "Back, 1 notch", "js": "P.d8=6;INCL[0].n=1"}
+  ],
+  "settle": 12
+}
