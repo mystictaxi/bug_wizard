@@ -1,0 +1,29 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  16,
+  15
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1",
+ "each": "skulls.length=0;cryptFlotTick(1/30)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Chapter house: gathered round the bier, short pews only",
+ "rows": [
+  {
+   "label": "Chapter house",
+   "js": "P.x=75.5;P.y=143.4;P.face=0"
+  }
+ ]
+}

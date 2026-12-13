@@ -82,7 +82,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   // the nave: the pews shoved about when the dead got up, some still in rows, some slewed round end-on, so the way south to the bell winds through them
   {const r=RR('ab_nave');if(r){const[x,y,w,h]=r,PW=(a,b,d)=>{const k=a+b*W;if(a<=x||a>=x+w-1||solid[k]===7)return;put(a,b,FT.PEW,2,d)};
     [[5,1],[13,0],[21,1],[29,0],[37,1]].forEach(([dy,gapE],q)=>{if(dy>=h-3)return;const yy=y+dy,g0=gapE?x+w-6:x+2;
-      /* a line of pews across, broken where they were shoved apart: the gap you get through, on alternate sides */for(let a=1;a<w-1;a++){const xx=x+a;if(xx>=g0&&xx<g0+4)continue;PW(xx,yy+((a+q)%7<2?1:0),0)}
+      /* a line of pews across, broken where they were shoved apart: the gap you get through, on alternate sides */for(let a=1;a<w-1;a++){const xx=x+a;if(xx>=g0&&xx<g0+4||a%5===0)continue/* pews of four, a gap between: no long benches */;PW(xx,yy+((a+q)%7<2?1:0),0)}
       /* pews slewed round end-on off the line, up and down it, making pockets; never in front of the gap */for(let n=0;n<3;n++){const sx=x+3+Math.floor(Math.random()*(w-6));if(Math.abs(sx-(g0+1.5))<4)continue;const up=Math.random()<.5,len=2+Math.floor(Math.random()*2);
         for(let b=1;b<=len;b++)PW(sx,up?yy-b:yy+1+b,1)}
       /* one or two left square in a short row between the lines */if(dy+5<h-2){const sx=x+2+Math.floor(Math.random()*(w-8));for(let a=0;a<3;a++)PW(sx+a,yy+4,0)}})}}
@@ -95,8 +95,12 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
     K(w-1,4,FT.SACK,2);K(w-1,5,FT.SACK,2);K(w-1,6,FT.SACK,2);K(2,h-1,FT.BARREL,3);K(3,h-1,FT.BARREL,3);K(w-2,h-1,FT.CRATE,2);K(w-1,h-1,FT.BARREL,3)}}
   // the dormitory: the brothers' beds out in the floor, not along the walls, in staggered rows, so the way through winds between them
   {const r=RR('ab_dorm');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2);/* balanced: rows of three and two in turn, mirrored about the room's middle */for(let b=2,row=0;b+2<=h-3;b+=4,row++)for(const dx of row&1?[-4,2]:[-7,-1,5])cot(m+dx,y+b)}}
-  // the chapter house: the stone bench round its walls (stalls), a candle stand by its door
-  {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;run(x+2,y,w-4,FT.PEW,2,0);for(let b=3;b<h-2;b++)put(x+w-2,y+b,FT.PEW,2,1);cand(x+1,y+h-1)}}
+  // the chapter house: the brothers met round the dead abbot on his bier (laid below): short stalls and benches drawn up round it, out in the floor,
+  // candle stands at its corners, two of the old abbots in stone beside it; nothing along the walls, and no long benches
+  {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r,cx=x+Math.floor(w/2)-1,cy=y+Math.floor(h/2)-1/* the bier's corner */;
+    run(cx,cy-3,3,FT.STALL,2,0)/* north of it, facing it */;run(cx,cy+5,3,FT.PEW,2,0)/* south, facing north to it */;for(let b=0;b<2;b++)put(cx-4,cy+b+1,FT.PEW,2,1)/* west, end-on, facing it */;
+    for(const[a,b]of[[cx-1,cy-1],[cx+3,cy-1],[cx-1,cy+3],[cx+3,cy+3]])cand(a,b);
+    for(const b of[cy-2,cy+3])if(block(cx+5,b,2,2,FT.STATUE,2))for(let q=0;q<4;q++)fdir[cx+5+(q&1)+(b+(q>>1))*W]=1}}
   // the gatehouse: pews dragged in and left at odd angles; the porter's lodge off it, his table and chair, and his candle still burning
   {/* set against walls and the room's own edges on purpose, so not held to the doorway clearance */const P2=(x,y,f,v,d)=>{const k=x+y*W;if((solid[k]&&solid[k]!==11)||AB[k]<0)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true};
   {const r=RR('ab_gate');if(r){/* no barricade (it didn't read): a few pews shoved about at odd angles, the way up the middle left clear; boards float in the flood */
@@ -135,7 +139,7 @@ function cryptRooms(chests){const M=L1.rmMask=new Uint8Array(N),rooms=L1.regions
    DR.forEach(([x,dy,w,up],q)=>{const d=wdPlace(x,dy,w,{locked:lk.includes(q),sw:up?-1:1});d.burn=[x+w/2,up?dy+3.2:dy-2.2];L1.rdoors.push(d)})}
   const withChest=rooms.map((_,q)=>q).sort(()=>Math.random()-.5).slice(0,2);
   rooms.forEach((r,q)=>{const[x,y,w,h]=r.rects[0],mx=x+(w>>1);
-    if(r.mk==='chapel'){run(mx-1,y,3,FT.ALTAR,2);put(mx-3,y,FT.CANDST,2);put(mx+3,y,FT.CANDST,2);for(const py of[y+3,y+5]){run(x+2,py,5,FT.PEW,2);run(x+w-7,py,5,FT.PEW,2)}}
+    if(r.mk==='chapel'){run(mx-1,y,3,FT.ALTAR,2);put(mx-3,y,FT.CANDST,2);put(mx+3,y,FT.CANDST,2);for(const py of[y+3,y+5]){run(x+2,py,4,FT.PEW,2);run(x+w-6,py,4,FT.PEW,2)}}
     else if(r.mk==='scriptorium'){for(let a=1;a<w-1;a+=5)run(x+a,y,3,FT.SHELF,2);for(const tx of[x+3,x+w-6])if(block(tx,y+3,3,1,FT.TABLE,2)){for(let a=0;a<3;a+=2){put(tx+a,y+2,FT.CHAIR,2,2);put(tx+a,y+4,FT.CHAIR,2,0)}}put(x+1,y+h-2,FT.CANDST,2)}
     else if(r.mk==='dormitory'){for(let a=1;a<w-1;a+=3)block(x+a,y,1,2,FT.BED,2);put(x+w-2,y+h-2,FT.STABLE,2);put(x+1,y+h-2,FT.STABLE,2)}
     else{/* the cellar */block(x+1,y+1,2,2,FT.BARREL,3);block(x+w-3,y+1,2,2,FT.BARREL,3);block(x+w-3,y+h-3,2,2,FT.CRATE,2);put(mx,y+1,FT.CAULD,2);run(x+4,y,4,FT.SHELF,2)}
@@ -198,13 +202,13 @@ function crySwarmTick(dt){if(!CRY||!CRY.sw||state!=='play')return;for(const S of
 // how deep the water is at tile k: 0 dry, 1 over the boots (the forest's ponds, the crypt's ankle-deep floor), 1.6 to the knee (the crypt's sinks)
 function wetD(k){if(gard&&gard.wet)return gard.crag?crgWetD(k):gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1.6:CRY.d[k]?1:0;return 0}
 // cobwebs: old webs strung wall to wall (or wall to sarcophagus) across the crypt's passages, so they close the way: you burn or cut through (they hold you like
-// any web). A span runs across a passage (4-5 tiles, open on both sides of it), never in a junction, by the start, in a swarm room or over
+// any web). A span runs across a passage (4-5 tiles, open on both sides of it), never in a junction, by the start, in the abbey, in a swarm room or over
 // knee-deep water; spans keep COB.gap tiles apart. No spiders: nothing spun them lately. Each is a web wall (makeWebWall), drawn from its middle.
 const COB={gap:12,keep:.7,maxW:5};
 function cryptCobwebs(){if(!webT||!webWall)return;const sw=new Set(L1R.filter(r=>/^(swarm|door|room)/.test(r.id)).map(r=>r.i))/* never in the ghoul hall, nor across a side room's doorway: you must be able to duck in */,wl=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&(solid[x+y*W]===1||(furn[x+y*W]===FT.SARC||furn[x+y*W]===FT.STATUE))/* a wall, or a statue to tie to */,cs=[];
   for(let k=W+1;k<N-W-1;k++){if(solid[k])continue;const i=k%W,j=(k/W)|0;
     for(const[dx,dy]of[[1,0],[0,1]]){if(!wl(i-dx,j-dy))continue;/* starts at a wall */let n=0;while(n<=COB.maxW&&!isSolid(i+dx*n,j+dy*n))n++;if(n<3||n>COB.maxW||!wl(i+dx*n,j+dy*n))continue;
-      const t=[];let ok=true;for(let q=0;q<n;q++){const x=i+dx*q,y=j+dy*q,kk=x+y*W;if(isSolid(x+dy,y+dx)||isSolid(x-dy,y-dx)||isSolid(x+dy*2,y+dx*2)||isSolid(x-dy*2,y-dx*2)||sw.has(cellOf[kk])||(CRY&&CRY.d[kk]>1)){ok=false;break}t.push(kk)}
+      const t=[];let ok=true;for(let q=0;q<n;q++){const x=i+dx*q,y=j+dy*q,kk=x+y*W;if(isSolid(x+dy,y+dx)||isSolid(x-dy,y-dx)||isSolid(x+dy*2,y+dx*2)||isSolid(x-dy*2,y-dx*2)||sw.has(cellOf[kk])||(CRY&&CRY.d[kk]>1)||(L1.abMask&&L1.abMask[kk]>=0)/* none in the abbey: its ways are shut by doors, not webs */){ok=false;break}t.push(kk)}
       const mx=i+dx*n/2,my=j+dy*n/2;if(ok&&Math.hypot(mx-SX,my-SY)>10)cs.push({t,x:mx,y:my})}}
   for(let q=cs.length-1;q>0;q--){const r=Math.floor(Math.random()*(q+1));[cs[q],cs[r]]=[cs[r],cs[q]]}
   for(const c of cs){if(Math.random()>COB.keep||WEB.walls.some(w=>Math.hypot(w.x-c.x,w.y-c.y)<COB.gap))continue;makeWebWall(c.t)}}
