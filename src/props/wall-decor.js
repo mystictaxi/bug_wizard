@@ -1,3 +1,4 @@
+const WTORCH=[];/* wall torches hung by placeDecor (the monastery's), lit like the doorways' (scons) */
 // ---- wall dressing (every builder): blank north walls get one piece per DECO_MIN..DECO_MAX tiles, each centred in an equal share of its run
 // of plain wall (runs end at doors, arches, hearths and pilasters), so pairs mirror like the columns. Outer walls get windows; inside walls get
 // what the room would have had: sconces and banners in the halls, shields in the guard wing, tapestries and icons in the chapel, paintings in the
@@ -42,7 +43,7 @@ const GARG=[
   {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,6.5],s:[['a',0,12.5,7.6,8,8.5],['h',-6,17.4,-7.6,21.6,1.1,7],['h',6,17.4,7.6,21.6,1.1,7],['a',0,9.8,4.2,3.6,11],['a',0,12,2.2,1.3,12],['s',-1.2,12.8,.3,1.4,1.6],['s',1.2,12.8,.3,1.4,1.6],
     ['c',-3,15.2,1.3,.8,5],['c',3,15.2,1.3,.8,5],['h',-5.6,17.8,-.8,15.6,1.3,11],['h',5.6,17.8,.8,15.6,1.3,11],['s',0,18.6,.4,1.8,2],['c',0,6.8,4.4,2.2,8],['t',-2.6,8.2,.6,1.6,10.4],['t',2.6,8.2,.6,1.6,10.4],
     ['t',-2,5,.6,1.3,9.6],['t',2,5,.6,1.3,9.6],['s',-6,8,.5,3,2],['s',6,8,.5,3,2]]}];
-function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:2,tapestry:2,painting:3,shield:2,niche:2,gargoyle:2};
+function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:2,tapestry:2,painting:3,shield:2,niche:2,gargoyle:2};
   const kinds=r=>r.wing==='crypt'?['niche']:r.wing==='abbey'?['tapestry','niche']:r.kind==='hall'?['niche','banner']:r.wing==='guard'?['shield','niche','banner']:r.wing==='chapel'?['tapestry','niche','painting']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting']:['painting','niche'];/* no free-standing wall sconces (the owner's call); the doorways keep their jamb torches */
   const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],abbey:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
   const open=(x,wy,ign,noCol)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||(solid[f]&&!(noCol&&colAt&&colAt[f]>=0))||(!ign&&(lvl[f]||stair[f]))||(doorMask&&doorMask[k]))return false;
@@ -61,6 +62,11 @@ function placeDecor(rooms){decor=[];decoOf=new Int16Array(N).fill(-1);swins=[];s
         for(const x0 of n>0?winRow(s0,x,3,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
           const rb=Math.random(),broke=rb<.35?0:rb<.75?2+Math.floor(Math.random()*4):7+Math.floor(Math.random()*8);
           for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:st?1:0,clear:st?0:1,broke,lift:0,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}s0=-1}}}
+    /* the monastery's abbey: iron wall torches along the north walls of its rooms and passages, between the windows, evenly spaced (about one to 7
+       tiles of wall), all cold: you light them with your flame (scons, like the castle's) */
+    if(CRM&&r.role==='abbey'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1)&&cellOf[x+ry*W]===r.i&&decoOf[x+wy*W]<0;if(g&&s0<0)s0=x;if(g||s0<0)continue;const a=s0,L=x-a;s0=-1;if(L<3)continue;
+      for(const x0 of evenRow(a,x,1,Math.max(1,Math.min(4,Math.round(L/7))))){const i=Math.round(x0);if(decoOf[i+wy*W]>=0||decoOf[i-1+wy*W]>=0||decoOf[i+1+wy*W]>=0)continue;
+        const d={kind:'sconce',x:i,y:wy,w:1,h:wallH[i+wy*W],rot:0,cl:[0,0,0],wing:r.wing,v:0,lit:false,fl:i+.5>rx+rw/2,room:r.i,heat:0,lx:i+.5,ly:wy+1.5,cell:cellOf[i+ry*W],big:false};decoOf[i+wy*W]=decor.length;decor.push(d);WTORCH.push(d)}}}}
     if(r.id==='nave'){const[rx,ry,rw,rh]=r.rects[0],wy=ry-1,sy=ry+rh;
       /* the chapel's windows follow the wall, not the piers: each run of wall (corner or doorway to corner or doorway) gets as many as fit with at least
          a tile between, evenly spaced (wall rhythm); a pier may stand in front of one. North: stained glass, all at one height, raised floor or not */
