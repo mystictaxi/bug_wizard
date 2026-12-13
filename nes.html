@@ -1222,11 +1222,11 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   {const r=RR('ab_dorm');if(r){const[x,y,w,h]=r;for(let b=2;b+2<=h-1;b+=4)for(const bx of[x+1,x+w-3])cot(bx,y+b)/* 4 rows apart: room for the headboard behind each */}}
   // the chapter house: the stone bench round its walls (stalls), a candle stand by its door
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;run(x+2,y,w-4,FT.PEW,2,0);for(let b=3;b<h-2;b++)put(x+w-2,y+b,FT.PEW,2,1);cand(x+1,y+h-1)}}
-  // the gatehouse: the gate behind you barricaded from inside (pews, tipped tables, crates, a sheeted heap piled against it) but for the gap you
-  // squeezed in through; the porter's lodge off it, his table and chair, and his candle still burning
+  // the gatehouse: pews dragged in and left at odd angles; the porter's lodge off it, his table and chair, and his candle still burning
   {/* set against walls and the room's own edges on purpose, so not held to the doorway clearance */const P2=(x,y,f,v,d)=>{const k=x+y*W;if((solid[k]&&solid[k]!==11)||AB[k]<0)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true};
-  {const r=RR('ab_gate');if(r){const[x,y,w,h]=r,gx=Math.floor(x+w/2)-1;const st=J0start();for(let a=0;a<w;a++){const xx=x+a;if(Math.abs(xx+.5-st[0])<2.6)continue;const q=(a*5+3)%4;
-      P2(xx,y+h-1,q===0?FT.TIPPED:q===1?FT.CRATE:q===2?FT.HEAP:FT.CRATE,2,a&3);if(Math.abs(xx+.5-st[0])>3.2)P2(xx,y+h-2,q===2?FT.PEW:q===3?FT.CRATE:FT.TIPPED,2,q===2?0:(a+1)&3)}}}
+  {const r=RR('ab_gate');if(r){/* no barricade (it didn't read): a few pews shoved about at odd angles, the way up the middle left clear; boards float in the flood */
+    const[x,y]=r,st=J0start(),PW=(a,b,d)=>{if(Math.abs(a+.5-st[0])<2.6&&Math.abs(b+.5-st[1])<2.6)return;P2(a,b,FT.PEW,2,d)};
+    for(const[a,b,n,d]of[[0,1,3,0],[1,4,3,1],[0,8,2,0],[10,2,3,1],[9,7,3,0]])for(let q=0;q<n;q++)PW(x+a+(d?0:q),y+b+(d?q:0),d)}}
   {const r=RR('ab_lodge');if(r){const[x,y,w,h]=r;P2(x+1,y+1,FT.STABLE,2);P2(x+1,y+2,FT.CHAIR,2,0);if(P2(x+3,y,FT.CANDST,2))L1.candles.push({x:x+3.5,y:y+.6});P2(x,y+h-1,FT.BARREL,3)}}}
   // the outer court: the almonry, where the poor were fed (beds only in the dormitory). Either side of the walk up the middle, the alms tables still laid with bowls, sacks of grain and barrels against the wall. Left as it was the day they went
   {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=x+w/2;
@@ -1394,7 +1394,7 @@ const FLOT_K={board:{r:.42},bowl:{r:.28},book:{r:.3},stick:{r:.24}};
 function cryptFlotLay(){const out=[];L1.flot=out;if(!CRY)return out;const regs=L1.regions||[],taken=[];
   const ok=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=i+a+(j+b)*W;if(k<0||k>=N||!CRY.d[k]||(solid[k]&&solid[k]!==11))return false}return!taken.some(o=>Math.hypot(o.x-x,o.y-y)<1.6)};
   const mix=id=>/^(swarm_ref|ab_kitchen|ab_court)$/.test(id)?['bowl','bowl','board','stick']:/^ab_(choir|nave|chapter|tower)$/.test(id)?['book','board','board','stick']:/^ab_/.test(id)?['board','stick','bowl']:['board','board','stick'];
-  for(const r of regs){const ab=r.role==='abbey';if(!ab&&r.role!=='crypt')continue;for(const[x,y,w,h]of r.rects){if(w<3||h<3)continue;const n=Math.floor(w*h/(ab?FLOT.N:FLOT.MAZE)+Math.random()*.8),ks=mix(r.id||'');
+  for(const r of regs){const ab=r.role==='abbey';if(!ab&&r.role!=='crypt')continue;for(const[x,y,w,h]of r.rects){if(w<3||h<3)continue;const n=r.id==='ab_gate'?7/* the first room: plenty afloat */:Math.floor(w*h/(ab?FLOT.N:FLOT.MAZE)+Math.random()*.8),ks=mix(r.id||'');
     for(let q=0,tr=0;q<n&&tr<n*30;tr++){const fx=x+1+Math.random()*(w-2),fy=y+1+Math.random()*(h-2);if(!ok(fx,fy))continue;const kind=ks[Math.random()*ks.length|0];
       const o={x:fx,y:fy,vx:0,vy:0,a:Math.random()*Math.PI,va:0,kind,r:FLOT_K[kind].r,len:kind==='board'?8+(Math.random()*5|0):5,ph:Math.random()*6.283,hs:(Math.random()*1e9)|0};out.push(o);taken.push(o);q++}}}
   return out}
@@ -6924,13 +6924,13 @@ art(cv,u,x,y,R2,bp){
 if(cv.f===FT.BIGBED&&cv.cot){/* a monk's bed (the monastery): 2 tiles by 2, as long as he is tall, drawn chunky like him: round-knobbed posts,
     an arched headboard, a fat pillow, the dull red blanket turned down over the linen, a low footboard; walnut wood, black outline throughout; all of it on the furniture's warm ramp */
     const K='#000000',WD=['#5c4838','#4a3628','#3a2a20','#2a1e18'],R1=R2,mk=typeof FMK!=='undefined'&&FMK&&ctx===FMK.g;R2=(a,b,w,h,c)=>R1(a,b,w,h,mk&&c!==K&&!WD.includes(c)?'#f00':c)/* in the palette's furniture mask the bedding is marked apart, as the things on a table are, so it keeps its own colours */;const post=(a,b,h)=>{R2(a,b-3,6,4,K);R2(a+1,b-2,4,2,WD[0]);R2(a,b,6,h,K);R2(a+1,b+1,4,h-2,WD[2]);R2(a+1,b+1,1,h-2,WD[1])};
-    R2(8,-19,16,4,K);R2(10,-18,12,3,WD[1]);R2(10,-18,12,1,WD[0]);/* the headboard's arch */R2(2,-16,28,13,K);R2(4,-15,24,10,WD[1]);R2(4,-15,24,1,WD[0]);R2(4,-7,24,2,WD[3]);R2(10,-12,12,4,WD[2]);/* its panel */
+    R2(9,-12,14,3,K);R2(11,-11,10,2,WD[1]);R2(11,-11,10,1,WD[0]);/* the headboard's arch, low: about his knee */R2(2,-10,28,8,K);R2(4,-9,24,5,WD[1]);R2(4,-9,24,1,WD[0]);R2(4,-5,24,1,WD[3]);/* its rail */
     R2(1,-4,30,30,K);R2(3,-3,26,26,'#5e5a50');/* the mattress, sheet over it */
-    R2(5,-2,22,8,K);R2(6,-1,20,6,'#6e6a5e');R2(6,4,20,1,'#4a463e');R2(15,-1,2,3,'#5e5a50');/* the pillow, dented */
-    R2(3,8,26,2,'#6e6a5e');R2(3,10,26,1,K);R2(3,11,26,12,'#76262a');R2(3,11,26,1,'#8e3434');R2(3,16,26,1,'#521c20');R2(3,21,26,2,'#521c20');/* the blanket, turned down */
-    R2(1,23,30,7,K);R2(3,23,26,5,'#521c20');R2(3,27,26,1,'#3a1418');/* where it hangs over the front */
+    {const PL='#7e7a6c',PM='#6e6a5e',PS='#4a463e';R2(8,-7,16,1,K);R2(6,-6,20,5,K);R2(8,-1,16,1,K);R2(8,-6,16,5,PM);R2(7,-5,18,3,PM);R2(9,-6,14,1,PL);R2(8,-5,4,1,PL);R2(20,-5,4,1,PL);R2(15,-5,2,2,PS);R2(9,-2,14,1,PS)}/* the pillow: soft, its corners rounded, puffed up over the head of the mattress, sunk in the middle, its shadow on the sheet below */
+    R2(3,1,26,2,'#6e6a5e');R2(3,3,26,1,K);R2(3,4,26,19,'#7a4030');R2(3,4,26,1,'#8a5038');R2(3,21,26,2,'#5a2c24');/* the blanket, pulled up to the pillow, its edge turned down over the sheet */
+    R2(1,23,30,7,K);R2(3,23,26,5,'#5a2c24');R2(3,27,26,1,'#3a2018');/* where it hangs over the front */
     R2(2,18,28,10,K);R2(4,19,24,7,WD[1]);R2(4,19,24,1,WD[0]);R2(4,24,24,2,WD[3]);/* the footboard */
-    post(0,-20,18);post(26,-20,18);post(0,16,16);post(26,16,16);return}
+    post(0,-12,10);post(26,-12,10);post(0,16,16);post(26,16,16);return}
 if(cv.f===FT.BIGBED){ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x+u,y+TS*3-u*2,TS*2,u*4);
     R2(0,-8,32,10,'#1e1816');R2(2,-10,28,3,'#2e2622');R2(0,-10,3,14,'#262020');R2(29,-10,3,14,'#262020');R2(4,-6,24,1,'#3a3030');
     R2(0,2,32,44,'#262020');R2(2,3,28,40,'#5a5c6c');R2(4,5,11,7,'#6c6e7e');R2(17,5,11,7,'#6c6e7e');R2(4,11,11,1,'#4a4c5a');R2(17,11,11,1,'#4a4c5a');

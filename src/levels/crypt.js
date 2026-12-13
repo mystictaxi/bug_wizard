@@ -97,11 +97,11 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   {const r=RR('ab_dorm');if(r){const[x,y,w,h]=r;for(let b=2;b+2<=h-1;b+=4)for(const bx of[x+1,x+w-3])cot(bx,y+b)/* 4 rows apart: room for the headboard behind each */}}
   // the chapter house: the stone bench round its walls (stalls), a candle stand by its door
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;run(x+2,y,w-4,FT.PEW,2,0);for(let b=3;b<h-2;b++)put(x+w-2,y+b,FT.PEW,2,1);cand(x+1,y+h-1)}}
-  // the gatehouse: the gate behind you barricaded from inside (pews, tipped tables, crates, a sheeted heap piled against it) but for the gap you
-  // squeezed in through; the porter's lodge off it, his table and chair, and his candle still burning
+  // the gatehouse: pews dragged in and left at odd angles; the porter's lodge off it, his table and chair, and his candle still burning
   {/* set against walls and the room's own edges on purpose, so not held to the doorway clearance */const P2=(x,y,f,v,d)=>{const k=x+y*W;if((solid[k]&&solid[k]!==11)||AB[k]<0)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true};
-  {const r=RR('ab_gate');if(r){const[x,y,w,h]=r,gx=Math.floor(x+w/2)-1;const st=J0start();for(let a=0;a<w;a++){const xx=x+a;if(Math.abs(xx+.5-st[0])<2.6)continue;const q=(a*5+3)%4;
-      P2(xx,y+h-1,q===0?FT.TIPPED:q===1?FT.CRATE:q===2?FT.HEAP:FT.CRATE,2,a&3);if(Math.abs(xx+.5-st[0])>3.2)P2(xx,y+h-2,q===2?FT.PEW:q===3?FT.CRATE:FT.TIPPED,2,q===2?0:(a+1)&3)}}}
+  {const r=RR('ab_gate');if(r){/* no barricade (it didn't read): a few pews shoved about at odd angles, the way up the middle left clear; boards float in the flood */
+    const[x,y]=r,st=J0start(),PW=(a,b,d)=>{if(Math.abs(a+.5-st[0])<2.6&&Math.abs(b+.5-st[1])<2.6)return;P2(a,b,FT.PEW,2,d)};
+    for(const[a,b,n,d]of[[0,1,3,0],[1,4,3,1],[0,8,2,0],[10,2,3,1],[9,7,3,0]])for(let q=0;q<n;q++)PW(x+a+(d?0:q),y+b+(d?q:0),d)}}
   {const r=RR('ab_lodge');if(r){const[x,y,w,h]=r;P2(x+1,y+1,FT.STABLE,2);P2(x+1,y+2,FT.CHAIR,2,0);if(P2(x+3,y,FT.CANDST,2))L1.candles.push({x:x+3.5,y:y+.6});P2(x,y+h-1,FT.BARREL,3)}}}
   // the outer court: the almonry, where the poor were fed (beds only in the dormitory). Either side of the walk up the middle, the alms tables still laid with bowls, sacks of grain and barrels against the wall. Left as it was the day they went
   {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=x+w/2;
