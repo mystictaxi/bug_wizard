@@ -173,7 +173,13 @@ function pickWeapon(T,allow){const P=E.P;if(E.ev('CANDLE()')||P.cocoon||P.gheld|
 // a skirmish, the same everywhere: hold one target (switch only to one much nearer), burn whatever is in reach, and keep the distance its reach asks for:
 // short-reach things (bugs, beetles, foes) are kept at the flame's edge; ones that outreach the flame (a ghoul's lunge) are faced just outside their reach
 // so they wind up (and get sidestepped), then walked in on while they recover. Anything else close pushes us off a little. null: nothing to fight within R
-function engage(T,R=9,why){const P=E.P,fr=atkR();
+/* is it in the way: a boss (the goal once seen), anything about to reach it, or something quick coming at it that it can't walk away from.
+   A slow one further off (a ghoul shambling up) is walked past, burned only if it comes into reach */
+const INWAY_BOSS=new Set(['the head','snapping turtle'])/* the bosses: always the goal once seen */;
+function inWay(q){const P=E.P,d=D(q.x,q.y,P.x,P.y),o=q.ref;if(INWAY_BOSS.has(q.kind)||d<(q.reach||1)+1.2)return true;if(!o||typeof o!=='object')return d<5;st.tv=st.tv||new WeakMap();
+  let m=st.tv.get(o);if(!m||E.t-m.t>1){m={t:E.t,x:q.x,y:q.y,d,v:0,c:0};st.tv.set(o,m);return false}const dt=E.t-m.t;if(dt>=.2){const v=D(q.x,q.y,m.x,m.y)/dt,c=(m.d-d)/dt;m.v=m.v*.5+v*.5;m.c=m.c*.5+c*.5;m.t=E.t;m.x=q.x;m.y=q.y;m.d=d}
+  return d<7&&m.c>.5&&m.v>2.4}
+function engage(T,R=9,why,way){const P=E.P,fr=atkR();if(way){for(const q of T)inWay(q);T=T.filter(q=>q.ref===st.etg&&D(q.x,q.y,P.x,P.y)<4.5||inWay(q))}
   let tg=st.etg&&T.find(q=>q.ref===st.etg)||null;if(tg&&!(D(tg.x,tg.y,P.x,P.y)<R+2&&E.losClear(P.x,P.y,tg.x,tg.y)))tg=null;let td=tg?D(tg.x,tg.y,P.x,P.y):1e9;
   for(const q of T){const d=D(q.x,q.y,P.x,P.y);if(q.minor&&d>fr*1.1)continue;if(d<Math.min(R,td*.6)&&E.losClear(P.x,P.y,q.x,q.y)&&reach(q.x,q.y)){td=d;tg=q}}
   if(tg&&st.eOff&&st.eOff.has(tg.ref)&&E.t<st.eOff.get(tg.ref))tg=null;
@@ -347,6 +353,9 @@ function litStep(pk){const h=pk.h;if(h.lit){st.lit=pk;return null}if(st.litFor!=
 // where to stand to look at a thing: a known tile a step off it (mostly in front), that can be walked to; null if none yet
 // ---- the bog: stuck in the mud, wiggle free; then find Worb's hut (only once it has been seen; till then look round, keeping to the boards)
 // and walk up to it for the wading boots. Gaps in the boardwalk are crossed through the mud without stopping. With the boots: the wander
+/* the bog's goal: Worb's hut, once seen */
+function bogHutGoal(){const G=window.__CY.gard(),P=E.P,H=G.isle,hx=H.x,hy=H.yb+1.2;
+  if(sawT(hx,H.yb)||sawT(hx,hy)){if(!st.hutLog){st.hutLog=1;log('saw Worb\'s hut')}if(reach(hx,hy)){st.mode=(P.sink||0)>.05?'bog-wade':'bog-hut';return goTo(hx,hy,.8)}}return null}
 function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();if(!(G&&G.crag&&G.isle&&E.ev('typeof bogSoft')==='function'))return null;const P=E.P,go=v=>{st.want=!!(v&&(v[0]||v[1]));window.BOTMODE=st.mode;return v};
   if(P.stk||(P.sink||0)>.55){/* stuck: wiggle (about five a second, as a player can) until it lets go */if(st.mode!=='bog-wiggle')log(`stuck in the mud (${(P.sink*100).toFixed(0)}% under): wiggling`);st.mode='bog-wiggle';st.wg=(st.wg||0)+1;const v=go([Math.floor(st.wg/6)%2?1:-1,0]);st.want=false/* held fast on purpose: no stuck nudge */;return v}
   /* in a pool (knocked, dodged or jumped in): wade out to the shore the shortest way, round the raised boards (no climbing back up onto them) */
@@ -356,12 +365,14 @@ function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();i
       if(st.mode!=='bog-dry')log(`in the water (after ${st.mode}): wading out to the shore`);st.mode='bog-dry';const gx=D(ax,ay,P.x,P.y)<2?ax:tx,gy=D(ax,ay,P.x,P.y)<2?ay:ty,dx=gx-P.x,dy=gy-P.y,l=Math.hypot(dx,dy)||1;return go([dx/l,dy/l])}}}
   if(E.ev('BOOTS'))return null;
   const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=turtStep(T);if(v)return go(v)}
-  if((P.sink||0)>.05){/* sinking: no stopping to fight, keep on for the boards */burnNear(T)}else{/* a strider out on its pool stays put until you step in: let it be */const f=engage(T.filter(q=>q.kind!=='strider'||D(q.x,q.y,P.x,P.y)<2.5),5.5);if(f)return go(f)}
+  if((P.sink||0)>.05){/* sinking: no stopping to fight, keep on for the boards */burnNear(T)}else{/* a strider out on its pool stays put until you step in: let it be */const f=engage(T.filter(q=>q.kind!=='strider'||D(q.x,q.y,P.x,P.y)<2.5),5.5,null,1);if(f)return go(f)}
   /* in the mud and off a crossing's line: make for the nearest boards or firm peat it knows */
   const MF=mudFn(),k0=Math.floor(P.x)+Math.floor(P.y+.2)*E.W;if(MF&&MF(k0)&&((P.sink||0)>.25||st.mode==='bog-out'&&(P.sink||0)>.02)){reach(P.x,P.y);const W=E.W,px=Math.floor(P.x),py=Math.floor(P.y);let b=null,bd=1e9;for(let y=py-8;y<=py+8;y++)for(let x=px-8;x<=px+8;x++){const k=x+y*W;if(x<0||y<0||x>=W||y>=E.H||!st.seen[k]||E.isSolid(x,y)||MF(k)||G.wet&&G.wet[k])continue;if(st.pf[k]>=1e8)continue;const d=st.pf[k];if(d<bd){bd=d;b=[x+.5,y+.5]}}/* the nearest by the way there (round a pool, not across it) */
     if(b){if(st.mode!=='bog-out')log(`sinking (${(P.sink*100).toFixed(0)}%): out to firm footing ${bd.toFixed(1)} off`);st.mode='bog-out';return go(goTo(b[0],b[1],.3))}}
   /* boosts and fuel cans it has seen (the huts hold both): the shared pickup rule, as anywhere else */
-  {const v=pickStep(T,0)||pickStep(T,1);if(v)return go(v)}
+  {const v=pickStep(T,0);if(v)return go(v)}
+  {const v=bogHutGoal();if(v)return go(v)}
+  {const v=pickStep(T,1);if(v)return go(v)}
   /* an abandoned hut it has seen: one of the crates, barrels and sacks inside hides a boost, so burn them one by one until it shows (then the pickup rule takes it) */
   {const W=E.W,fr=E.flameR();st.hutD=st.hutD||new Set();
     for(const R of G.ruins||[]){if(st.hutD.has(R))continue;if(E.drops.some(d=>d.kind==='mod'&&!d.hid&&d.x>=R.x&&d.x<=R.x+R.w&&d.y>=R.y&&d.y<=R.y+R.d+1&&kd(d))||!(R.stash||[]).some(k=>E.solid[k]===2&&E.furn[k])){st.hutD.add(R);log(`hut ${R.v}: searched`)}}
@@ -380,8 +391,6 @@ function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();i
     if(bu){if(st.bush!==bu){st.bush=bu;st.bushSp=sp;st.bushT=E.t;log('thorn bushes across the way: burning them')}if(E.t-st.bushT>30){bu.botOff=E.t+60;st.bush=null;log('can\'t get at the thorn bushes: leaving them')}
       if(P.weapon==='sword'&&!(P.swordT>0))E.ev('swapWeapon()');st.mode='bog-bush';const bd=D(bu.x,bu.y,P.x,P.y)-bu.r;if(bd<fr*.75&&flameClear(P.x,P.y,bu.x,bu.y)){aimAt(bu.x,bu.y);if(P.fuel>1)E.setBurn(true);/* too close and the stream starts inside it: a step back */if(bd<1.1){const ax=P.x-bu.x,ay=P.y-bu.y,l=Math.hypot(ax,ay)||1;if(walkable(P.x+ax/l*.6,P.y+ay/l*.6,P.x,P.y)&&!(MF&&MF(Math.floor(P.x+ax/l*.6)+Math.floor(P.y+ay/l*.6+.2)*W)))return go([ax/l*.6,ay/l*.6])}return go([0,0])}
       return go(goTo(sp[0],sp[1],.3))}}
-  const H=G.isle,hx=H.x,hy=H.yb+1.2;
-  if(sawT(hx,H.yb)||sawT(hx,hy)){if(!st.hutLog){st.hutLog=1;log('saw Worb\'s hut')}if(reach(hx,hy)){st.mode=(P.sink||0)>.05?'bog-wade':'bog-hut';return go(goTo(hx,hy,.8))}}
   /* all of the boards seen and no hut: look on across the mud */
   let v=exploreStep('looking round the bog');if(!v&&!st.mudOK){st.mudOK=1;st.fr=null;log('the boards are all seen: looking on across the mud');v=exploreStep('across the mud')}
   if(v){if((P.sink||0)>.05)st.mode='bog-wade';return go(v)}return null}
@@ -414,7 +423,7 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
     const R=G.rect||[0,0,W,E.H];st.fw={o,cell:new Float32Array(Math.ceil(W/8)*Math.ceil(E.H/8)),cw:Math.ceil(W/8),cur:null,dwell:0,goT:E.t,R};log(`forest wander: looking round`)}
   const F=st.fw,ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*F.cw;F.cell[ck(P.x,P.y)]+=dt;
   // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with), then orbs and fuel it has seen
-  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=turtStep(T);if(v)return go(v)}{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
+  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=turtStep(T);if(v)return go(v)}{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5,null,1);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
   {const v=pickStep(T,1);if(v){F.cur=null;F.dwell=0;return go(v)}}
   // pick the next thing: in a little-visited cell, not just looked at, not across the whole map
   /* only things it has seen; the stand spot a step off it, mostly in front (south), never in the toxic water. Nothing seen to go to: look round for more */
@@ -445,6 +454,11 @@ function cueStep(T){const P=E.P;if(T.some(q=>D(q.x,q.y,P.x,P.y)<9))return null;
   const C=st.cue;if(!C||E.t>C.until)return null;
   if(!C.at||D(C.at[0],C.at[1],P.x,P.y)<.6&&(C.dw=(C.dw||0)+1/60)>1.2){C.dw=0;C.at=null;for(let i=0;i<20&&!C.at;i++){const a=Math.random()*6.283,r=3+Math.random()*5,x=C.x+Math.cos(a)*r,y=C.y+Math.sin(a)*r;if(!E.isSolid(Math.floor(x),Math.floor(y))&&st.seen[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y)&&!C.pts.some(p=>D(p[0],p[1],x,y)<2.5)){C.at=[x,y];C.pts.push(C.at)}}if(!C.at){C.until=0;return null}}
   st.mode='cue-look';if(D(C.at[0],C.at[1],P.x,P.y)<.6){P.aim=(P.aim||0)+.08;window.BOTAIM=P.aim;st.cAim=P.aim;return[0,0]}return goTo(C.at[0],C.at[1],.5)}
+// the monastery's goal: the great head, once seen (asleep, it wakes when you walk up); out of sight, where it was last seen
+function headStep(){
+  const P=E.P;{const e=(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).find(e=>!e.studio&&e.st!=='dead');if(e&&!O.noHead&&st.headAt&&!(P.fuel<25&&!e.seen)/* asleep and the tank nearly dry: find fuel first */){const sn=st.ko.has(e)&&vis(e.x,e.y)&&!(e.st==='under'||(e.sk||0)>.5),[hx,hy]=sn?[e.x,e.y]:st.headAt;
+      if(!sn&&(D(hx,hy,P.x,P.y)<1.5||!reach(hx,hy))){st.headAt=null;log('the head is gone from where it was: looking for it')}else if(reach(hx,hy)){if(st.mode!=='crypt-head')log(e.seen?'after the head':'going to wake the head');st.mode='crypt-head';return goTo(hx,hy,sn?(e.seen?4.5:3.5):1)}}}return null}
+
 // ---- what the bot knows: only what it has seen, as a player would. Nothing about the map, the creatures, the pickups or the boss is known
 // until it comes into sight: in line of sight within the torch's reach (seeR, about 10 tiles), or lit by a burning wall torch or hearth further off.
 // st.seen is the map as far as it has been seen (paths are planned over it alone); st.vis marks what is in sight right now.
@@ -465,8 +479,8 @@ function look(){const W=E.W,H=E.H,N=W*H;if(!st.seen||st.seen.length!==N){st.seen
 function turtStep(T){const e=(E.ev('typeof turts!=="undefined"?turts:[]')||[]).find(q=>!q.studio&&q.st!=='dead'&&q.st!=='die');if(!e)return null;const P=E.P,A=E.ev('gard&&gard.arena');
   if(P.onShell&&(e.st==='rock'||e.st==='sink')){st.mode='turt-hop';const a=Math.atan2(P.y-e.y,P.x-e.x);return[Math.cos(a),Math.sin(a)]}
   if(T.some(q=>q.ref===e)||[[e.x,e.y]].concat([0,1,2,3,4,5].map(i=>[e.x+Math.cos(i*1.05)*2,e.y+Math.sin(i*1.05)*2])).some(([x,y])=>vis(x,y)))st.turtSeen=1;
-  if(!e.awake){if(!st.turtSeen||O.noTurt||D(e.x,e.y,P.x,P.y)<5)return null;/* seen lying there: walk up and wake it */if(st.mode!=='turt-wake')log('going to wake the snapper');st.mode='turt-wake';return goTo(e.x,e.y,4.5)}
-  if(st.turtSeen&&!O.noTurt&&(e.st==='walk'||e.st==='rec'||e.st==='rise')&&D(e.x,e.y,P.x,P.y)>6.5){/* it's the boss: once seen, go back and fight it rather than wander off */if(st.mode!=='turt-go')log('back to the snapper');st.mode='turt-go';return goTo(e.x,e.y,6)}
+  const shod=E.ev('typeof BOOTS!=="undefined"&&BOOTS')/* its ground is deep mud: without the boots it's left for later */;if(!e.awake){if(!st.turtSeen||!shod||O.noTurt||D(e.x,e.y,P.x,P.y)<5)return null;/* seen lying there: walk up and wake it */if(st.mode!=='turt-wake'&&E.t-(st.twL??-99)>10){st.twL=E.t;log('going to wake the snapper')}st.mode='turt-wake';return goTo(e.x,e.y,4.5)}
+  if(st.turtSeen&&shod&&!O.noTurt&&(e.st==='walk'||e.st==='rec'||e.st==='rise')&&D(e.x,e.y,P.x,P.y)>6.5){/* it's the boss: once seen, go back and fight it rather than wander off */if(st.mode!=='turt-go')log('back to the snapper');st.mode='turt-go';return goTo(e.x,e.y,6)}
   if(!A||!(e.st==='under'||e.st==='rock'||e.st==='sink'))return null;st.stones=st.stones||new Set();A.stones.forEach((q,i)=>{if(vis(q[0],q[1]))st.stones.add(i)});
   const s=[...st.stones].map(i=>A.stones[i]).sort((a,b)=>D(a[0],a[1],P.x,P.y)-D(b[0],b[1],P.x,P.y))[0];if(!s||D(s[0],s[1],P.x,P.y)>A.r)return null;
   if(st.mode!=='turt-stone')log('it went under: to a stone');st.mode='turt-stone';return D(s[0],s[1],P.x,P.y)<.4?[0,0]:goTo(s[0],s[1],.3)}
@@ -533,7 +547,8 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(E.ev('CRM')){
     {const v=pickStep(T,0);if(v)return want(v)}
     {const v=rainbowStep(T.some(q=>D(q.x,q.y,P.x,P.y)<9));if(v)return want(v)}
-    pickWeapon(T,true);{const v=engage(T,9);if(v)return want(v)}
+    pickWeapon(T,true);{const v=engage(T,9,null,1);if(v)return want(v)}
+    {const v=headStep();if(v)return want(v)}
     {const v=pickStep(T,1);if(v)return want(v)}
     {const v=cueStep(T);if(v)return want(v)}
     /* a wooden door it has seen across a room's doorway: stand outside it and burn it down */
@@ -543,9 +558,6 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)).sort((a,b)=>pd(a.x+1,a.y+.5)-pd(b.x+1,b.y+.5))[0];/* the chests it has seen */
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
         if(sd){if(st.chest!==ch){st.chest=ch;st.chestT=E.t;log('a stone chest: shoving its lid off')}if(E.t-st.chestT>25){ch.botOff=E.t+120;st.chest=null;log('can\'t get that chest open: leaving it')}st.mode='crypt-chest';return want(D(sd[0],sd[1],P.x,P.y)<.35?[sd[2],sd[3]]:goTo(sd[0],sd[1],.1))}}}/* the chests that hide upgrades */
-    /* the great head guards the better wading boots: once it has been seen, go and fight it (asleep, it wakes when you walk up); out of sight, go to where it was last seen */
-    {const e=(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).find(e=>!e.studio&&e.st!=='dead');if(e&&!O.noHead&&st.headAt&&!(P.fuel<25&&!e.seen)/* asleep and the tank nearly dry: find fuel first */){const sn=st.ko.has(e)&&vis(e.x,e.y)&&!(e.st==='under'||(e.sk||0)>.5),[hx,hy]=sn?[e.x,e.y]:st.headAt;
-      if(!sn&&(D(hx,hy,P.x,P.y)<1.5||!reach(hx,hy))){st.headAt=null;log('the head is gone from where it was: looking for it')}else if(reach(hx,hy)){if(st.mode!=='crypt-head')log(e.seen?'after the head':'going to wake the head');st.mode='crypt-head';return want(goTo(hx,hy,sn?(e.seen?4.5:3.5):1))}}}
     {const v=exploreStep('wading the crypt')||patrolStep('seen it all');if(v)return want(v)}st.mode='idle';return want([0,0])}
   // ---- boss test: wake it with a sac, wait at a chandelier's bracket, drop it on the body, finish the bare flesh, burn sacs when the millipedes turn
   // in Level 1 this takes over once the four wings are clear and the hall doors have opened
