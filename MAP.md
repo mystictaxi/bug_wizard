@@ -144,7 +144,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 18 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, L1SW, L1UP, L1, apIn, cellRect |
 | `levels/crypt.js` | 204 | L1CR, CRY_G, cryptLayout, cryptChests, J0start, cryptAbbey, cryptRooms, cryptChapelBug, cryptChestOrbs, cryptChestTick, cryptDress, cryptWalls, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs |
-| `levels/crypt-bell.js` | 111 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, cryptTollTick, cryptAltarQueue |
+| `levels/crypt-bell.js` | 112 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, cryptTollTick, cryptAltarQueue |
 | `levels/crypt-flotsam.js` | 46 | FLOT, FLOT_K, cryptFlotLay, cryptFlotTick, cryptFlotQueue, cryptFlotDraw |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 143 | wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
