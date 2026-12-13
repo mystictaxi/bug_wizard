@@ -12,6 +12,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    while(st.length){const k=st.pop();if(ext[k])continue;const x=k%W,y=(k/W)|0;if(room[k]>=0||near(x,y))continue;ext[k]=1;if(x>0)st.push(k-1);if(x<W-1)st.push(k+1);if(y>0)st.push(k-W);if(y<H-1)st.push(k+W)}}
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;solid[k]=room[k]>=0?0:near(x,y)?1:12}
   pit=new Uint8Array(N);chasms=[];for(const[dx,dy,dw,dh]of L1.drop){const gi=L1R.findIndex(r=>r.kind==='hall'&&r.rects.some(([x,y,w])=>dx<x+w&&x<dx+dw&&y===dy+dh+1));for(let y=dy;y<dy+dh;y++)for(let x=dx;x<dx+dw;x++){const k=x+y*W;pit[k]=1;solid[k]=9;cellOf[k]=Math.max(0,gi)}}
+  for(const o of L1.ladders||[])for(let a=0;a<2;a++){const k=o.to[0]+a+o.to[1]*W;pit[k]=1;solid[k]=9}/* a ladder's hatch in the floor above (src/world/ladders.js) */
   // the edges: each wall tile takes the first rule in levels/edges.json whose touches it has (an indoor region, an outdoor one, the outside), and from it its piece and height.
   // Then the view rule: walls with nothing but black below them, and the south walls of halls, stay low (you see their top) so they never hide the space behind.
   wallH=new Float32Array(N);edgeOf=new Uint8Array(N).fill(255);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(solid[k]!==1)continue;let h=0,out=false,tIn=false,tOut=false;const wg=new Set();

@@ -11,9 +11,9 @@ let INSPECT=0,LABELS=/(^|[#&])labels\b/.test(location.hash),INSPM=null,INSPIN=nu
 //   (no box: named by inspItems' own code above, as the castle's lists are)
 const inspArtBox=(A,wx,wy,ax,ay,u)=>[X(wx)-ax*u,Y(wy)-ay*u,X(wx)-ax*u+A.W0*u,Y(wy)-ay*u+A.H0*u];
 const inspTree=(T,u)=>{if(T._vb){const b=T._vb;return[X(b[0]),Y(b[1]),X(b[2]),Y(b[3]),T.y+1,T.x,T.y]}const A=T.simple?gTreeSimple(T):gTreeArt(T),b=A.vb||[0,0,A.W0,A.H0],wx=T.x+.5,wy=T.y+.5;return[X(wx)+(b[0]-A.ax)*u,Y(wy)+(b[1]-A.ay)*u,X(wx)+(b[2]-A.ax)*u,Y(wy)+(b[3]-A.ay)*u,T.y+1,T.x,T.y]};
-const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','cents','folk','npcs','drops'].map(src=>({src})),
+const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','cents','folk','npcs','drops','bodies'].map(src=>({src})),
   {src:'gard.trees',id:'forest_tree',box:inspTree},
-  {src:'INCL',id:'incense',box:d=>[X(d.x-.4),Y(d.y-1.4),X(d.x+.4),Y(d.y+.3),d.y,d.x,d.y]},
+  {src:'CNDL',id:'magic_candle',box:d=>[X(d.x-.4),Y(d.y-1.6),X(d.x+.4),Y(d.y+.3),d.y,d.x,d.y]},
   {src:'gard.edgeT',id:'treeline',box:(T,u)=>T.lx!=null?[X(T.lx)-1.2*TS,Y(T.ly)-5*TS,X(T.lx)+1.2*TS,Y(T.ly)+.6*TS,T.ly+.6,T.lx,T.ly]:inspTree(T,u)},
   {src:'gard.crags',id:'crag',box:(R,u)=>{const A=gCragArt(R),b=inspArtBox(A,R.x+R.w/2,R.y+R.d/2,A.W0/2,A.ay,u);return[...b,R.y+R.d,R.x,R.y]}},
   {src:'gard.bush',id:'thorn_bush',box:C=>[X(C.x-C.r*1.2),Y(C.y-C.r*1.6),X(C.x+C.r*1.2),Y(C.y+C.r*.6),C.y+C.r*.6,C.x,C.y]},
@@ -21,6 +21,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'gard.bw',id:'boardwalk',hit:(i,j)=>!!(gard.bwT&&gard.bwT[i+j*W]),box:s=>{const x0=Math.min(s[0],s[2])-.7,x1=Math.max(s[0],s[2])+.7,y0=Math.min(s[1],s[3])-.7,y1=Math.max(s[1],s[3])+.7;return[X(x0),Y(y0),X(x1),Y(y1),y0+.1,(s[0]+s[2])/2,(s[1]+s[3])/2]}},
   {src:'gard.arena.stones',id:'ring_stone',box:q=>[X(q[0]-.8),Y(q[1]-.9),X(q[0]+.8),Y(q[1]+.6),q[1]+.3,q[0],q[1]]},
   {src:'L1.flot',id:'flotsam',box:o=>[X(o.x-.5),Y(o.y-.9),X(o.x+.5),Y(o.y-.1),o.y,o.x,o.y]},
+  {src:'LADS',id:'ladder',box:L=>[X(L.x),Y(L.y-3),X(L.x+1),Y(L.y+.5),L.y+.3,L.x+.5,L.y]},
   {src:'L1.bells',id:'bell_rope',box:b=>[X(b.x-.6),Y(b.y-8),X(b.x+.6),Y(b.y+.8),b.y+.5,b.x,b.y]},
   {src:'WDOORS',id:'door_wood',box:d=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(d.y)+TS;return[X(d.x),fy-((d.h||WDR.H)+1+(d.st==='open'&&d.sw<0?d.w*8*WDR.DEPTH:0))*u,X(d.x+d.w),fy+(d.st==='open'&&d.sw>0?d.w*8*WDR.DEPTH*u:0),d.y+.9,d.x+d.w/2,d.y]}},
   {src:'gard.lp',id:'loose_plank',box:L=>[X(L.x-L.len/2),Y(L.y-.6),X(L.x+L.len/2),Y(L.y+.6),L.y+.3,L.x,L.y]},
@@ -46,7 +47,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'LDG.ramps',id:'ledge',box:R=>[X(R.x0),Y(R.y),X(R.x1+1),Y(R.y+R.h+1),R.y+.6,R.x0,R.y]},
   {src:'SUPP',id:'supply_camp',box:(p,u)=>{const bx=X(SX+p.tx),by=Y(SY+p.ty);return[bx+p.bx[0]*u,by+p.bx[1]*u,bx+p.bx[2]*u,by+p.bx[3]*u,SY+p.ty,SX+p.tx,SY+p.ty]}}];
 // effects and markers: lists a map fills that are not things you'd point at
-const INSP_FX={dripSpots:'ceiling drips (water falling from the vault)','gard.mist':'ground mist','gard.leaves':'falling leaves','gard.air':'motes in the air','gard.wr':'rings on the water (rain, wading)',
+const INSP_FX={tblFall:'something knocked off a table, falling',tblBits:'broken bits of something knocked off a table',dripSpots:'ceiling drips (water falling from the vault)','gard.mist':'ground mist','gard.leaves':'falling leaves','gard.air':'motes in the air','gard.wr':'rings on the water (rain, wading)',
   'gard.trail':'your trail through the grass','gard.btr':'bugs\' trails through the grass','gard.edgeCs':'the forest edge\'s rounded corners (layout)','gard.pl':'pool bakes (drawing cache)',
   'gard.beds':'moss beds (ground)','gard.rect':'the grounds\' bounds','gard.deer':'deer (off)'};
 const INSP_PICK={fuel:'fuel_can',mod:'boost_orb',bombs:'bomb_pickup',armor:'armour_pickup',shield:'armour_pickup'};
@@ -75,6 +76,7 @@ function inspItems(){const I=inspIdx(),out=[],T=TS;
   // the forest and grounds, ledges, the supply camp (INSP_SRC)
   {const u=Math.max(1,Math.round(TS/16));for(const S of INSP_SRC)if(S.box)for(const o of inspList(S.src)||[]){let b;try{b=S.box(o,u)}catch(e){continue}if(!b||b[2]<0||b[0]>VW||b[3]<0||b[1]>VH)continue;const n0=out.length;add(PIECES[S.id],S.id,b[0],b[1],b[2],b[3],b[4],b[5],b[6],S.cre);if(S.hit&&out.length>n0)out[n0].hit=S.hit}}
   // pickups lying out (not hidden in furniture, not yet picked up)
+  for(const b of bodies||[]){if(b.dead)continue;const id=Object.keys(PIECES).find(q=>PIECES[q].ft===Object.keys(FT).find(n=>FT[n]===b.ft));if(!id)continue;const r=Math.hypot(b.w,b.h)/2;add(PIECES[id],id,X(b.cx-r),Y(b.cy-r-1),X(b.cx+r),Y(b.cy+r),b.cy+r,b.cx,b.cy)}/* loose (pushed) furniture */
   for(const d of drops||[]){if(d.hid||d.mat||!(d.life>0))continue;const id=INSP_PICK[d.kind==null?'armor':d.kind];if(!id)continue;add(PIECES[id],id,X(d.x)-.4*T,Y(d.y)-.6*T,X(d.x)+.4*T,Y(d.y)+.3*T,d.y+.3,d.x,d.y)}
   // the bog's soft mud: the ground itself, named wherever nothing else is
   if(typeof gard!=='undefined'&&gard&&gard.crag&&gard.bw){const n0=out.length;add(PIECES.bog_mud,'bog_mud',0,0,VW,VH,-1e6,camX,camY);if(out.length>n0)out[n0].hit=(i,j)=>bogSoft(i+j*W)}
