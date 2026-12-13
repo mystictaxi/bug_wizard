@@ -23,7 +23,7 @@ function cryChunk(cxk,cyk){const S=16,x0=cxk*CRY_CH,y0=cyk*CRY_CH,W0=CRY_CH*S,H0
 
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!F[q])continue;const gx=x0*S+x,gy=y0*S+y,e=ed[q],pt=Math.sin(gx*.07+gy*.03)*.5+Math.sin(gx*.19-gy*.11)*.35+Math.sin(gy*.23+gx*.05)*.25,lim=5+Math.max(0,pt+.3)*9;
     const fu=F[q]===2?0:fullAt(gx,gy),ramp=Math.max(0,Math.min(1,(fu-.12)/.6)),pf=ramp>=1?.8:ramp>0&&(BAY[(x&3)+(y&3)*4]+.5)/16<ramp?.8:0/* the scum thins out through an ordered dither, never a hard line (owner, Dec 10) */,pe=e<=lim?(e<=4?.85:.6)*(1-e/(lim+1)*.5):0,p=Math.max(pf,pe);if(r()>p)continue;
-    const n=Math.sin(gx*.21+gy*.37)+Math.sin(gx*.07-gy*.13);alg.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:pe>pf?(e<lim*.5?0:1):n>.3?1:0})}
+    alg.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:pe>pf?(e<lim*.5?0:1):(((gx*73856093)^(gy*19349663))>>>0)%5<2?1:0})}/* the two tones mixed pixel by pixel, never in broad streaks: the palette pass split streaks into bright and dark bands under the torch */
   // ripple just inside the walls: the near shore and the sides (pools.js's rim)
   const rim=[];for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(F[q]!==1)continue;const e=ed[q];if(e>2.2&&e<3.3&&(x&1))rim.push(x,y)}
   const sc=document.createElement('canvas');sc.width=W0;sc.height=H0;const img=new ImageData(W0,H0);
