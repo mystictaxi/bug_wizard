@@ -1,0 +1,34 @@
+{
+ "title": "Snapping turtle: standing on the shell, each kind of light",
+ "note": "You on its back while it is drawn in: torch only; its shell being burnt (the hit flash); burning hatchlings round it (fire on the ground beside it); and the snap's flash on its head while it walks. The flash covers all of it now (it was a square).",
+ "map": "crags",
+ "look": "nes+crt",
+ "view": "full",
+ "each": "{dflies.length=0;salas.length=0;hatches.length=0;drops.length=0;BOOTS=1;AUTO=0;P.auto=0;turtPlace();const e=turts[0];e.h=0;e.awake=1;e.met=1;e.st='tuck';e.cd=9;e.dv=99;e.wv=99;e.pin=1;P.x=e.x-.3;P.y=e.y+.2;P.onShell=e;}",
+ "rows": [
+  {
+   "label": "On the shell, torch only",
+   "js": "{const e=turts[0];0;P.vx=P.vy=0}"
+  },
+  {
+   "label": "On the shell, shell being burnt",
+   "js": "{const e=turts[0];e._fh=t;P.vx=P.vy=0}"
+  },
+  {
+   "label": "On the shell, fire beside it",
+   "js": "{const e=turts[0];for(let a=0;a<6;a++){const k=Math.floor(e.x+Math.cos(a)*(TT.SR+1))+Math.floor(e.y+Math.sin(a)*(TT.SR+1))*W;fire[k]=1};P.vx=P.vy=0}"
+  },
+  {
+   "label": "Walking, head being burnt (off the shell)",
+   "js": "{const e=turts[0];P.onShell=null;e.st='walk';P.x=e.x+6.5;P.y=e.y+.5;e._fh=t;P.vx=P.vy=0}"
+  }
+ ],
+ "cols": [
+  {
+   "label": "",
+   "js": "0"
+  }
+ ],
+ "settle": 1,
+ "setup": "VIEW.tiles=18;TS=48;pixS=3;viewRect()"
+}

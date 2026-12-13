@@ -21,6 +21,7 @@ function depthSpill(){const q=draw.dq;if(!q||!q.length)return;const sv=ctx;ctx.s
   ctx.restore();ctx=sv}
 // draw everything queued for rows lo..hi onto the main canvas, and again over the see-through layer's walls that are behind it (those were laid on wallLay)
 function depthDrawRows(lo,hi){const q=draw.dq;if(!q||!q.length)return;const sv=ctx,m=wallMain||ctx,lay=draw.dqLay||[];let any=0;
-  for(const[r,f]of q)if(r>=lo&&r<=hi){any=1;ctx=m;ctx.save();ctx.imageSmoothingEnabled=false;f();ctx.restore()}
-  if(any&&wallMain&&lay.length){ctx=wallLay;for(const[r,f]of q){if(r<lo||r>hi)continue;ctx.save();ctx.beginPath();let n=0;for(const[i,j]of lay){if(j>=r)continue;const h=wallH[i+j*W]||1.5,yb=Y(j)+TS;ctx.rect(X(i),yb-TS-h*TS,TS,TS+h*TS);n++}for(const[gx,gy,gw,gh,gr]of draw.gLay||[])if(gr<r){ctx.rect(gx,gy,gw,gh);n++}if(n){ctx.clip();ctx.imageSmoothingEnabled=false;f()}ctx.restore()}}
+  /* a row takes everything from it up to the next (a thing queued at 12.5 goes with row 12; before, it fell between rows and only the spill pass drew it, in a box round it) */
+  for(const[r,f]of q)if(r>=lo&&r<hi+1){any=1;ctx=m;ctx.save();ctx.imageSmoothingEnabled=false;f();ctx.restore()}
+  if(any&&wallMain&&lay.length){ctx=wallLay;for(const[r,f]of q){if(r<lo||r>=hi+1)continue;ctx.save();ctx.beginPath();let n=0;for(const[i,j]of lay){if(j>=r)continue;const h=wallH[i+j*W]||1.5,yb=Y(j)+TS;ctx.rect(X(i),yb-TS-h*TS,TS,TS+h*TS);n++}for(const[gx,gy,gw,gh,gr]of draw.gLay||[])if(gr<r){ctx.rect(gx,gy,gw,gh);n++}if(n){ctx.clip();ctx.imageSmoothingEnabled=false;f()}ctx.restore()}}
   ctx=sv}
