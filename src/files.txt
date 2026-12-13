@@ -61,7 +61,7 @@ zones/payout-theft.js
 cart/hawk.js
 cart/thieves.js
 player/death.js
-player/incense.js
+player/candle.js
 core/update.js
 render/draw-helpers.js
 render/cam-zoom.js

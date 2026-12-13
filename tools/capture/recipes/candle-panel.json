@@ -1,0 +1,16 @@
+{
+  "title": "Magic candle in the left panel",
+  "note": "Candles carried, lengths lit. Pause, put the cursor on a candle, confirm: it goes down where you stand (the dim box, flame on its top). Confirm on that one takes it back up.",
+  "map": "crypt",
+  "look": "nes",
+  "zoom": 1.5,
+  "each": "ghouls.length=0;skulls.length=0;charges=3;CNDL=[];P.candles=[3,3,3]",
+  "cols": [
+    {"label": "Three carried", "js": ""},
+    {"label": "Paused, on a candle", "js": "pauseGame();INV.sel='cnd0'"},
+    {"label": "One down, 2 left on it", "js": "P.candles=[3,3];CNDL=[{x:P.x,y:P.y,n:2,t:0,ph:0}];pauseGame();INV.sel='cnddown'"},
+    {"label": "Can't here", "js": "P.candles=[3];CNDL=[{x:P.x+30,y:P.y,n:1,t:0,ph:0}];pauseGame();INV.sel='cnd0'"}
+  ],
+  "settle": 6,
+  "region": [0, 0, 256, 260]
+}
