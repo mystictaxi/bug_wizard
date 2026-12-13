@@ -8,7 +8,7 @@ const st={mode:'',goal:null,field:null,fkey:'',fT:-9,stuckT:0,last:[0,0],odir:1,
 const log=m=>{st.evt.push(`${E.t.toFixed(0)}s ${m}`)};window.BOTLOG=st.evt;
 const D=(a,b,c,d)=>Math.hypot(a-c,b-d);
 // ---- path field (Dijkstra with tile costs; respects level steps) ----
-function field(tx,ty,noCart){const W=E.W,H=E.H,N=W*H,f=new Float64Array(N).fill(1e9),q=[[0,tx+ty*W]];f[tx+ty*W]=0;const cb=!noCart&&typeof cartBlock==='function'?cartBlock():null,K=kmap(),nw=new Int8Array(N).fill(-1);
+function field(tx,ty,noCart){const W=E.W,H=E.H,N=W*H,f=new Float64Array(N).fill(1e9),q=[[0,tx+ty*W]];f[tx+ty*W]=0;const cb=!noCart&&typeof cartBlock==='function'?cartBlock():null,K=kmap(),HM=hordeMask(),nw=new Int8Array(N).fill(-1);
   /* a step beside a wall costs more, so paths keep to the middle of a passage instead of scraping along its side */
   const wallBy=k=>{if(nw[k]<0){const x=k%W,y=(k/W)|0;let n=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if((a||b)&&E.isSolid(x+a,y+b))n+=Math.abs(a)<2&&Math.abs(b)<2?3:1;nw[k]=Math.min(n,40)}return nw[k]};/* walls beside a tile count 3, walls two off count 1 */
   const G0=window.__CY&&window.__CY.gard&&window.__CY.gard(),TW=G0&&G0.crag&&G0.wet;/* the crags' toxic water: costly, as in bfsTox */
@@ -16,12 +16,12 @@ function field(tx,ty,noCart){const W=E.W,H=E.H,N=W*H,f=new Float64Array(N).fill(
   /* a binary heap of [cost, tile]; costs kept in doubles (fractional costs rounded to floats would queue tiles again and again) */const hp=(d,k)=>{q.push([d,k]);let i=q.length-1;while(i>0){const u=(i-1)>>1;if(q[u][0]<=q[i][0])break;[q[u],q[i]]=[q[i],q[u]];i=u}},
     hpop=()=>{const top=q[0],l=q.pop();if(q.length){q[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<q.length&&q[a][0]<q[m][0])m=a;if(b<q.length&&q[b][0]<q[m][0])m=b;if(m===i)break;[q[m],q[i]]=[q[i],q[m]];i=m}}return top};
   while(q.length){const[d,k]=hpop();if(d>f[k])continue;const x=k%W,y=(k/W)|0;
-    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||E.isSolid(nx,ny)||(BW?!bwStep(j,-a,-b)&&!bwStep(k,a,b)||BW[j]===1:BG&&TW&&TW[j]))continue;if(cb&&nx+.5>cb[0]&&nx+.5<cb[2]&&ny+.5>cb[1]&&ny+.5<cb[3]&&(nx!==Math.floor(E.P.x)||ny!==Math.floor(E.P.y)))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;hp(nd,j)}}
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||HM&&HM[j]||E.isSolid(nx,ny)||(BW?!bwStep(j,-a,-b)&&!bwStep(k,a,b)||BW[j]===1:BG&&TW&&TW[j]))continue;if(cb&&nx+.5>cb[0]&&nx+.5<cb[2]&&ny+.5>cb[1]&&ny+.5<cb[3]&&(nx!==Math.floor(E.P.x)||ny!==Math.floor(E.P.y)))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;hp(nd,j)}}
       if(BW&&BW[k]===2)for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+a,ny=y+b,j=nx+ny*W;if(nx<0||ny<0||nx>=W||ny>=H||!(bwStep(j,-a,-b)||bwStep(k,a,b))||BW[j]===1||K&&!K[j])continue;const nd=d+cost(j)*1.4;if(nd<f[j]){f[j]=nd;hp(nd,j)}}/* a diagonal plank: tile to tile along it */}
   return f}
 // cheaper BFS for big queries (distance only)
-function bfs(tx,ty,maxD){const G0=window.__CY&&window.__CY.gard&&window.__CY.gard();if(G0&&G0.crag&&G0.wet)return bfsTox(tx,ty,maxD,G0.wet);const K=kmap(),W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),q=new Int32Array(W*H);let h=0,tl=0;const s=tx+ty*W;f[s]=0;q[tl++]=s;
-  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0;if(f[k]>=maxD)continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(f[j]<1e9||K&&!K[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;f[j]=f[k]+1;q[tl++]=j}}return f}
+function bfs(tx,ty,maxD){const G0=window.__CY&&window.__CY.gard&&window.__CY.gard();if(G0&&G0.crag&&G0.wet)return bfsTox(tx,ty,maxD,G0.wet);const K=kmap(),HM=hordeMask(),W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),q=new Int32Array(W*H);let h=0,tl=0;const s=tx+ty*W;f[s]=0;q[tl++]=s;
+  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0;if(f[k]>=maxD)continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(f[j]<1e9||K&&!K[j]||HM&&HM[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;f[j]=f[k]+1;q[tl++]=j}}return f}
 // the crags: the toxic water hurts, so a step in it costs as much as BFS_TOX steps on stone (a bucket queue); the bot keeps to the terraces and wades only where it must
 const BFS_TOX=30;
 // the bog: off the boards the mud sinks you (bogSoft), so a step in it costs as much as BOG_MUD steps on the planks; with the wading boots it is plain ground
@@ -503,6 +503,11 @@ function doorStep(){const P=E.P,FTD=E.ev('FT.DOOR'),burnAt=d=>d.burn||[d.x+d.w/2
 // ---- what the bot knows: only what it has seen, as a player would. Nothing about the map, the creatures, the pickups or the boss is known
 // until it comes into sight: in line of sight within the torch's reach (seeR, about 10 tiles), or lit by a burning wall torch or hearth further off.
 // st.seen is the map as far as it has been seen (paths are planned over it alone); st.vis marks what is in sight right now.
+// the dead at prayer (the monastery's choir): woken all at once if you go among them, so the bot paths round them as if they were a wall,
+// once it has seen them; the bell (bellStep) is how it gets them out of the way
+function hordeMask(){if(st.hmT!=null&&E.t-st.hmT<1)return st.hm;st.hmT=E.t;st.hm=null;const W=E.W,gs=(E.ev('typeof ghouls!=="undefined"?ghouls.filter(g=>g.horde&&g.st==="pray").map(g=>[g.x,g.y]):[]')||[]).filter(([x,y])=>st.seen&&st.seen[Math.floor(x)+Math.floor(y)*W]);
+  if(!gs.length)return null;const m=new Uint8Array(W*E.H),R=2.4;for(const[x,y]of gs)for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const tx=Math.floor(x)+a,ty=Math.floor(y)+b;if(tx<0||ty<0||tx>=W||ty>=E.H)continue;if(Math.hypot(tx+.5-x,ty+.5-y)<R)m[tx+ty*W]=1}
+  const P=E.P;m[Math.floor(P.x)+Math.floor(P.y)*W]=0;return st.hm=m}
 function kmap(){return O.allSeen?null:st.seen||null}
 function look(){const W=E.W,H=E.H,N=W*H;if(!st.seen||st.seen.length!==N){st.seen=new Uint8Array(N);st.vis=new Uint32Array(N);st.vg=1;st.kn=new Set();st.ko=new WeakSet()}
   if(E.t-(st.lookT??-9)<.2)return;st.lookT=E.t;st.vg++;const P=E.P,R=O.seeR??10,px=Math.floor(P.x),py=Math.floor(P.y),vg=st.vg,V=st.vis,S=st.seen;

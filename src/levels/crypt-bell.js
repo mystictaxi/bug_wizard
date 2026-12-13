@@ -2,15 +2,15 @@
    The dead stand packed in the choir, facing its north door, at prayer ('pray'): they stand there till you come within reach, or burn one.
    The bell rope hangs in the tower at the nave's south end. Pull it (Action) and the bell tolls: every one of them still at prayer turns
    and wades to it ('toll'), down the wrecked nave, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
-const BELL={REACH:1.3,TOLL:.95/* tiles/s, wading to the bell */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.5,N:24};
+const BELL={REACH:1.3,TOLL:.95/* tiles/s, wading to the bell */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.3,N:30};
 /* the dead in the choir, in rows between its stalls */
 function cryptHorde(){L1.bell=null;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
-  for(let yy=y+2.6;yy<y+h-.6;yy+=BELL.ROW)for(let xx=x+5;xx<x+w-4.5;xx+=1.45){const gx=xx+rnd(-.25,.25),gy=yy+rnd(-.2,.2);if(!ghoulFree(gx,gy))continue;out.push([gx,gy])}
+  /* packed in the choir's north half, in front of the door north: no way past them but through them */for(let yy=y+1.4;yy<y+8;yy+=BELL.ROW)for(let xx=x+5;xx<x+w-5.5;xx+=1.2){const gx=xx+rnd(-.25,.25),gy=yy+rnd(-.2,.2);if(!ghoulFree(gx,gy))continue;out.push([gx,gy])}
   shuffle(out);for(const[gx,gy]of out.slice(0,BELL.N))ghouls.push({x:gx,y:gy,st:'pray',horde:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:-1,fr:0,gr:rnd(2,5),bt:rnd(1,4)})}
 /* the rope's place: the middle of the tower */
 function cryptBellAt(){if(L1.bell)return L1.bell;const r=L1.regions.find(q=>q.id==='ab_tower');if(!r)return null;const[x,y,w,h]=r.rects[0];L1.bell={x:x+w/2,y:y+h/2-.5,rung:0,sw:-9};L1.bells=[L1.bell];return L1.bell}
 function cryptBellNear(){if(!CRM)return null;const b=cryptBellAt();return b&&Math.hypot(P.x-b.x,(P.y-b.y)*1.3)<BELL.REACH?b:null}
-function cryptRing(){const b=cryptBellAt();if(!b)return;b.rung++;b.sw=t;sfx('tollbell');shake=Math.max(shake,.25);
+function cryptRing(){const b=cryptBellAt();if(!b)return;b.rung++;b.sw=t;sfx('tollbell');shake=Math.max(shake,.25);{const sc=L1.secret;if(sc&&sc.st==='shut'){sc.st='wait';sc.k=0}}
   {const f=b.f||(b.f=new Int16Array(N));buildFieldH(f,Math.floor(b.x),Math.floor(b.y)+1)}/* the way to it, through the wreck, as things stand now */
   for(const g of ghouls)if(g.horde&&(g.st==='pray'))g.st='toll',g.k=-rnd(0,1.2)/* not all at once */}
 /* step down a field of distances (the bell's) */
@@ -42,3 +42,15 @@ function cryptBellDraw(b){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(
   // the sally: a thick woollen grip in two stripes, at his shoulder
   {const ox=Math.round(sw*.9);for(let q=0;q<10;q++){const py=-24-lift+q;R(ox-3,py,6,1,K);R(ox-2,py,2,1,(q>>1)&1?SA[0]:HP[0]);R(ox,py,2,1,(q>>1)&1?SA[1]:HP[1])}}}
 piece('bell_rope',{kind:'prop',label:'Bell rope (the abbey\'s tower: Action tolls the bell, the dead go to it)',studio:['bell_rope'],drawnBy:'cryptBellDraw (src/levels/crypt-bell.js)'});
+
+/* the hidden way to the maze: the choir's north wall across the passage north is a false wall (the monks hid it). The bell sets it off:
+   a moment after the toll it grinds up into the roof (BELL.LIFT seconds) and the passage behind stands open */
+BELL.LIFT=3.2;BELL.LAG=1.4;
+function cryptSecretSet(){L1.secret=null;const r=L1.regions.find(q=>q.id==='ab_north');if(!r)return;const[x,y,w,h]=r.rects[0],j=y+h-1,ks=[],H0=wallH[x-1+j*W]||wallH[x-1+(j+1)*W]||4;
+  for(let a=0;a<w;a++){const k=x+a+j*W;solid[k]=1;wallH[k]=H0;ks.push(k)}L1.secret={ks,set:new Set(ks),h:H0,st:'shut',k:0,lift:0}}
+function cryptSecretTick(dt){const sc=L1.secret;if(!sc||sc.st==='open'||sc.st==='shut')return;sc.k+=dt;
+  if(sc.st==='wait'){if(sc.k>=BELL.LAG){sc.st='rise';sc.k=0;sfx('rumble');shake=Math.max(shake,.35)}return}
+  sc.lift=Math.min(1,sc.k/BELL.LIFT)*(sc.h+1.2);if(Math.random()<dt*6)shake=Math.max(shake,.12);
+  if(sc.k>=BELL.LIFT){sc.st='open';sfx('thud');for(const k of sc.ks){solid[k]=0;wallH[k]=0}}}
+/* how far a wall tile is lifted, in tiles (the walls draw it raised, clipped at its own top) */
+function cryptLiftAt(k){const sc=L1.secret;return sc&&sc.st==='rise'&&sc.set.has(k)?sc.lift:0}
