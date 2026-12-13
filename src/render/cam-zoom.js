@@ -12,8 +12,8 @@ function zoomCurve(q,a,b){const g=ZOOM.glide,es=x=>x<0?0:x>1?1:x*x*x*(x*(x*6-15)
 /* each scene that zooms says when, here, so its own code stays a camera pan */
 /* the other way: a scene that opens wide and glides in to the normal view (the cart ride). Drawn one whole step further out (ZOOM.out),
    the glide is that frame scaled up about the middle; the moment it lands the game draws at its normal step again, the same picture.
-   f runs 0 (wide) .. 1 (normal). Only where the normal step is 3 or more (desktop), so the wide step is never under 2. */
-function zoomOutSet(f){f=f<0?0:f>1?1:f;const b=ZOOM.base||pixS,k=ZOOM.ko,out=f<1&&b-k>=2?1:0;if(out!==ZOOM.out){ZOOM.out=out;resize()}
+   f runs 0 (wide) .. 1 (normal). On a phone (step 2) the wide step is 1: one art pixel to one screen pixel. */
+function zoomOutSet(f){f=f<0?0:f>1?1:f;const b=ZOOM.base||pixS,k=ZOOM.ko,out=f<1&&b-k>=1?1:0;if(out!==ZOOM.out){ZOOM.out=out;resize()}
   ZOOM.s=out?ZOOM.fix*(b-k+k*f)/(b-k):ZOOM.fix}
 function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;
   if(typeof RIDE!=='undefined'&&RIDE&&!STUDIO){zoomSet(0);zoomOutSet(rideZoom());return}if(ZOOM.out){ZOOM.out=0;resize()}
