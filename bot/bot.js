@@ -571,11 +571,24 @@ function pickStep(T,phase){const P=E.P;
     if(fc&&room>=fc.v*.8&&fcD<(busy?4:20))return takeFuel('topping up');return null}
   if(md&&mdD<40)return takeMod();
   if(fc&&room>=fc.v*.8&&fcD<45)return takeFuel('topping up between fights');return null}
-/* the magic candle (design bible: Magic candle checkpoint), the same on every map that has it: with a candle to spare and none down, it sets one down on safe ground once
-   it is well on from where the map began, with nothing it has seen close by (the game checks the ground and what's near too). Every half second */
-function cndStep(){if(st.cndOn==null)st.cndOn=!!E.ev('cndOn()');if(!st.cndOn)return;if(E.t<(st.cndT||0))return;st.cndT=E.t+.5;const P=E.P;if(!P.candles||!P.candles.length)return;
-  const h=E.ev('CNDHOME');if(!h||D(h[0],h[1],P.x,P.y)<12)return;if(threats().some(q=>D(q.x,q.y,P.x,P.y)<9))return;
-  if(E.ev('cndCan()&&cndPlant()'))log(`set a candle down at ${P.x.toFixed(0)},${P.y.toFixed(0)} (${P.candles.length} left)`)}
+/* the magic candle (design bible: Magic candle checkpoint), the same on every map that has it. The start is already where it wakes with none down, so a candle there
+   is wasted: it moves its candle on as it makes progress (well past the start, or the candle it left), and always sets one down before a boss or a crowd it has
+   seen up ahead. Moving it is the panel's confirm on the burning one (it comes back from anywhere) and then on a carried one, here. Only on calm, safe ground
+   (nothing it has seen within 9 tiles; the game checks the ground and what's near too). Every half second */
+const CNDB={far:35,ahead:22,crowd:4,near:9,moved:8};
+function cndBoss(){const P=E.P,W=E.W,sn=(x,y)=>st.seen&&st.seen[Math.floor(x)+Math.floor(y)*W];/* a boss it has seen, close ahead */
+  for(const e of E.ev('typeof skulls!=="undefined"?skulls:[]')||[])if(!e.studio&&e.seen&&e.st!=='dead'&&e.st!=='dying'&&D(e.x,e.y,P.x,P.y)<CNDB.ahead)return{n:'the head',x:e.x,y:e.y};
+  for(const e of E.ev('typeof turts!=="undefined"?turts:[]')||[])if(!e.studio&&e.st!=='dead'&&e.st!=='die'&&sn(e.x,e.y)&&D(e.x,e.y,P.x,P.y)<CNDB.ahead)return{n:'the turtle',x:e.x,y:e.y};return null}
+function cndStep(){if(st.cndOn==null)st.cndOn=!!E.ev('cndOn()');if(!st.cndOn)return;if(E.t<(st.cndT||0))return;st.cndT=E.t+.5;const P=E.P;
+  const d=(E.ev('CNDL')||[])[0],h=E.ev('CNDHOME');if(!h||!(P.candles&&P.candles.length)&&!d)return;const an=d||{x:h[0],y:h[1]},ad=D(an.x,an.y,P.x,P.y);
+  const T=threats();if(T.some(q=>D(q.x,q.y,P.x,P.y)<CNDB.near))return;
+  /* before a boss: unless the candle already stands within reach of it. Before a crowd: unless it is already close by. Moving on: only forward, well past
+     the candle and further from the start than it (wandering back the way it came doesn't count) */
+  const boss=cndBoss(),crowd=T.filter(q=>D(q.x,q.y,P.x,P.y)<CNDB.ahead).length>=CNDB.crowd,hd=(x,y)=>D(x,y,h[0],h[1]);
+  const why=boss&&D(an.x,an.y,boss.x,boss.y)>CNDB.ahead?'before '+boss.n:crowd&&ad>CNDB.far/2?'before a crowd':ad>CNDB.far&&hd(P.x,P.y)>hd(an.x,an.y)+CNDB.far*.6?'moving on':null;if(!why)return;
+  if(!E.ev('cndGround(P.x,P.y)&&!cndFoeNear(P.x,P.y,CND.foeR)&&deathT<=0'))return;
+  if(d){if(!(P.candles.length<E.ev('CND.max'))||!E.ev('cndTake()'))return}
+  if(E.ev('cndCan()&&cndPlant()'))log(`candle ${d?'moved':'set down'} at ${P.x.toFixed(0)},${P.y.toFixed(0)}: ${why} (${P.candles.length} carried)`)}
 const want0=v=>{window.BOTMODE=st.mode;return v};
 window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')return null;if(!P.gheld&&st.wasHeld){st.wasHeld=0;log(`tore free (hp ${P.hp.toFixed(1)})`)}if(P.gheld){if(!st.wasHeld){st.wasHeld=1;log(`grabbed by a ghoul (hp ${P.hp.toFixed(1)}, armor ${P.armor.toFixed(1)})`)}if(bombRule(threats()))return[0,0];st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}/* held by a ghoul: shake free */
   if(P.tongued){if(!st.wasTg){st.wasTg=1;log(`tongued by the head (hp ${P.hp.toFixed(1)}): shaking free`)}st.ghs=(st.ghs||0)+1;return st.ghs%10<5?[1,0]:[-1,0]}if(st.wasTg&&!P.tongued){st.wasTg=0;log(`off the tongue (hp ${P.hp.toFixed(1)})`)}
