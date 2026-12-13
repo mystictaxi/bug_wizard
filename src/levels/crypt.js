@@ -109,10 +109,10 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   // the light; shelves of books along the north wall. The books are in the water now (crypt-flotsam.js)
   {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the walk's middle line (between tiles m-1 and m) */;for(const dx of[-9,-5,3,7])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx;/* mirrored about the walk */
       if(run(dxx,y+b,2,FT.DESK,2,0))put(dxx+(dx<0?1:0),y+b+1,FT.CHAIR,2,0)}
-    run(x+2,y,7,FT.SHELF,2,0);run(x+w-9,y,7,FT.SHELF,2,0)}}
-  // the library, off the alley's west side (the way in is its east wall's middle): free-standing stacks in its west half to weave between,
+    run(x+2,y,7,FT.BOOKCASE,2,0);run(x+w-9,y,7,FT.BOOKCASE,2,0)}}
+  // the library, off the alley's west side (the way in is its east wall's middle): tall bookcases on the north wall, free-standing book stacks in its west half to weave between,
   // reading desks (the scriptorium's) with their stools in the east half, the walk from the door kept clear
-  {const r=RR('ab_library');if(r){const[x,y,w,h]=r;for(const b of[2,5,8])run(x+1,y+b,5,FT.SHELF,2,0);
+  {const r=RR('ab_library');if(r){const[x,y,w,h]=r;run(x+1,y,4,FT.BOOKCASE,2,0);run(x+7,y,4,FT.BOOKCASE,2,0)/* tall cases on the north wall */;for(const b of[4,8])run(x+1,y+b,4,FT.BSTACK,2,0)/* stacks out in the room */;
     for(const b of[1,9])for(const a of[6,9])if(run(x+a,y+b,2,FT.DESK,2,0))put(x+a+1,y+b+1,FT.CHAIR,2,0)}}
   // the chapter house: a dead brother laid out on a bier in the middle, as if for a funeral no one came to
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;block(x+Math.floor(w/2)-1,y+Math.floor(h/2)-1,3,3,FT.BIER,2)}}
@@ -149,7 +149,7 @@ function cryptRooms(chests){const M=L1.rmMask=new Uint8Array(N),rooms=L1.regions
 /* a rainbow bug always lives in the side chapel: it flutters about the room and never leaves it, until caught */
 function cryptChapelBug(){const r=L1.regions.find(q=>q.id==='ab_nave');if(!r)return;const[x,y,w,h]=r.rects[0];for(let k=0;k<60;k++){const bx=x+1+Math.random()*(w-2),by=y+1+Math.random()*(h-2);if(isSolid(Math.floor(bx),Math.floor(by)))continue;rainbows.push({x:bx,y:by,life:1e9,fa:Math.random()*6.283,ph:rnd(0,6),home:[x+.4,y+.6,x+w-.4,y+h-.3]});return}}
 /* and some hidden in the abbey's things (a barrel, a sack, a shelf of books): nothing shows till it burns (d.hid) */
-function cryptAbbeyOrbs(){if(!L1.abR)return;const pool=Object.keys(MODS),HIDE=new Set([FT.BARREL,FT.CRATE,FT.SACK,FT.SHELF]),by={};
+function cryptAbbeyOrbs(){if(!L1.abR)return;const pool=Object.keys(MODS),HIDE=new Set([FT.BARREL,FT.CRATE,FT.SACK,FT.SHELF,FT.BOOKCASE,FT.BSTACK]),by={};
   for(let k=0;k<N;k++){if(!HIDE.has(furn[k])||solid[k]!==2&&solid[k]!==3)continue;const id=L1.abR(k%W+.5,((k/W)|0)+.5);if(!id||!/^ab_(kitchen|court|chapter|dorm|lodge)$/.test(id))continue;(by[id]||(by[id]=[])).push(k)}
   const ids=Object.keys(by);shuffle(ids);ids.slice(0,3).forEach((id,q)=>{const ks=by[id],k=ks[Math.floor(Math.random()*ks.length)];drops.push({x:k%W+.5,y:((k/W)|0)+.6,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'ab'+q,cache:1,hid:[k],life:1e9,ph:Math.random()*6.283,rise:0})})}
 function cryptChestOrbs(){const pool=Object.keys(MODS);(L1.chests||[]).forEach((c,q)=>{c.t=0;if(furn[c.ks[0]]!==FT.CHEST)return;drops.push({x:c.x+1,y:c.y+.75,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'ch'+q,cache:1,hid:c.ks.slice(),life:1e9,ph:Math.random()*6.283,rise:0})})}

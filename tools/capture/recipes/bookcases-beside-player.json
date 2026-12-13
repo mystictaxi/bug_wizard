@@ -1,0 +1,19 @@
+{
+ "title": "Bookcases beside the player: against a wall, free-standing",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [9, 5],
+ "zoom": 3,
+ "setup": "",
+ "each": "const y=16;for(let a=0;a<3;a++){let k=21+a+y*W;solid[k]=2;furn[k]=FT.BOOKCASE;fdir[k]=0;k=27+a+y*W;solid[k]=2;furn[k]=FT.BSTACK;fdir[k]=0}P.x=25.5;P.y=16.6",
+ "rows": [
+  {"label": "Even light", "js": "setUnlit(1)"},
+  {"label": "Torchlight", "js": "setUnlit(0)"}
+ ],
+ "cols": [
+  {"label": "front", "js": "P.d8=2"},
+  {"label": "back", "js": "P.d8=6"}
+ ],
+ "settle": 8,
+ "anchor": [25.5, 16.4]
+}
