@@ -121,8 +121,6 @@ props/wall/niche.js
 props/wall/gargoyle.js
 props/wall/sconce.js
 props/wall/banner.js
-props/wall/tapestry.js
-props/wall/painting.js
 props/wall/shield.js
 props/wall/crypt_wall.js
 props/doors/door_arch.js

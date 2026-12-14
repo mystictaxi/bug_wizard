@@ -32,8 +32,9 @@ art(d,u,lx,c,ctx,x0,yb,sc,R,hs,topZ,IRON,STONE2,GILT,rot,wallPat,cloth){
       for(const sd of[-1,1])for(let a=0;a<9;a+=.15){const r=3-a*.28;addG(sd*(hw+2.6+Math.cos(a+Math.PI)*r*-1),zb+2.6+Math.sin(a)*r,.75,2)}}
     for(let i=0;i<Hm.length;i++)if(Km[i]===1)Hm[i]+=(hs(i*7+11)-.5)*.18*K;// chisel marks: the carving's surface isn't smooth
     // the corbel it crouches on: its top seen from above, a front face, a cove under it
-    // carved from the wall itself: no colour of its own, only light and shade laid over the wall's stone (its colour, joints and lighting show through)
-    const O=m=>m<1?`rgba(0,0,8,${((1-m)*.95).toFixed(3)})`:`rgba(120,136,224,${Math.min(.6,(m-1)*.9).toFixed(3)})`;
+        /* drawn chibi (Dec 14): the carving in the walls' own stone steps, flat (navy and steel: two steps of the palette's blue), black where
+       it falls into shadow, and a black outline round the figure against its hollow and round the frame (decoArt) */
+    const O=m=>m<.3?'#000':m<.8?'rgb(20,40,64)':'rgb(58,94,131)';
     if(!OV){const c2=7,cw=c2*2;// the corbel a figure crouches on
     R(cX-c2,gz-2,cw,2,O(1.3));R(cX-c2,gz-1,cw,1,O(1.5));R(cX-c2,gz-6,cw,4,O(.85));R(cX-c2,gz-6,1,4,O(lx?.6:1.1));R(cX+c2-1,gz-6,1,4,O(lx?1.1:.6));
     R(cX-c2+2,gz-8,cw-4,2,O(.6));R(cX-c2+4,gz-9,cw-8,1,O(.45));R(cX-c2,gz-7,cw,1,O(.5));
@@ -50,9 +51,10 @@ art(d,u,lx,c,ctx,x0,yb,sc,R,hs,topZ,IRON,STONE2,GILT,rot,wallPat,cloth){
           for(let k=1;k<=4;k++)if(H(x-sx*k,z+k)>k*1.2)m*=.7;const f=Math.max(.5,m/.07);R(ax,az,1,1,m>.12?O(m):`rgb(${3*f|0},${4*f|0},${15*f|0})`);continue}// the back is solid dark: no joint of the wall shows through
         // the wall outside: the shadow cast on it, away from the light and down
         let sh=0;for(let k=1;k<=3;k++)if(H(x-sx*k,z+k)>k*1.6+1.4)sh=1;if(sh)RS(ax,az,1,1,'rgba(0,0,8,.26)');continue}
+      {let rim=false;for(const[a2,b2]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a2,zz=z+b2,j=xx+zz*GW;if(xx<0||zz<0||xx>=GW||zz>=GH)continue;if(!Km[j]&&inA(xx-24+.5,zz-ZO+.5)>=0){rim=true;break}}if(rim){R(ax,az,1,1,'#000');continue}}// the figure's outline against its hollow
       const gx=(H(x+1,z)-H(x-1,z))/2,gzz=(H(x,z+1)-H(x,z-1))/2,nl=Math.hypot(gx,gzz,1),lit=Math.max(0,(-gx*L[0]-gzz*L[1]+L[2])/nl);
       let av=0;for(const[a,b]of[[2,0],[-2,0],[0,2],[0,-2]])av+=H(x+a,z+b);const ao=Math.max(.7,Math.min(1,1-(av/4-Hm[i])*.07));
-      let m;if(Km[i]===2)m=.2+.15*lit;else{m=(.2+1.2*lit)*ao*(Km[i]===3?1.15:1)*(.93+.14*hs(i+3));let open=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(!H(x+a,z+b))open++;if(open&&dIn<0)m+=(1-m)*(.25+.12*open);for(let k=1;k<=2;k++)if(H(x-sx*k,z+k)-Hm[i]>2.6*k){m*=.72;break}}// a higher part (a hand, a brow) shades the surface beside it// the edge melts into the wall
+      let m;if(Km[i]===2)m=0;/* eyes and mouth: black */else{m=(.2+1.2*lit)*ao*(Km[i]===3?1.15:1)*(.93+.14*hs(i+3));let open=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(!H(x+a,z+b))open++;if(open&&dIn<0)m+=(1-m)*(.25+.12*open);m=Math.max(.35,m)/* no stray black: only the hollows are black */}// a higher part (a hand, a brow) shades the surface beside it// the edge melts into the wall
       R(ax,az,1,1,O(m))}
     // one that leaks: a wet patch on the chin and dribbles running from the mouth, over the stone and down the wall: a few trails of different
     // lengths, wandering a little, each ending in a bead; one runs on further. Irregular, never a single stream
