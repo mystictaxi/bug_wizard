@@ -13,28 +13,32 @@ if(d.kind==='window'){// a tall pointed recess cut deep into the wall (4 or 6 ti
       qR=Math.min(11,eW*.34),qz=zl+lr+qR-3,inQuat=(x,z)=>{const pz=z+.5-qz;if(Math.hypot(x,pz)>qR)return false;return[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>Math.hypot(x-a*qR*.45,pz-b*qR*.45)<qR*.55)},
       trZ=zb+Math.round((zl-zb)*.3),glass=(x,z)=>(inLight(x+.5,z)&&z!==trZ&&z!==trZ+1)||inQuat(x+.5,z);
     /* stained glass (the chapel, the abbey): big flat pieces in clear jewel colours held in thick black leads, so it reads at a glance: in each light a
-       robed saint under a gold halo (red robe on the left, green on the right) on a blue quarried field, a red-and-blue border; the tracery light
-       above is a gold quatrefoil. Some windows are broken: ragged holes punched through, dark behind, a few shards still hanging at the edges */
-    const SGC={b:[44,72,150],b2:[34,56,124],r:[140,40,44],g:[40,108,68],y:[170,134,50],p:[86,52,128],f:[150,112,80]},
+       robed saint under an amber halo, both lights the same (crimson robe, teal head of the light) on a steel-and-indigo quarried field, a crimson-and-teal
+       border; the tracery light above is an amber quatrefoil round a crimson heart. Some windows are broken: ragged holes punched through, dark behind, a few shards still hanging at the edges */
+    /* each colour sits in the middle of one step of a palette family (crt-shader fam/stp), so it lands flat on that step: no dither, no drift. Red
+       has next to no blue or green, or the stone rule reads it as blue stone in firelight; no purple for the same reason */
+    const SGC={b:[58,94,131]/* steel blue */,b2:[54,46,100]/* indigo */,r:[64,6,2]/* crimson */,y:[124,89,29]/* amber */,p:[26,128,118]/* teal */,f:[92,62,46]/* a face: brown */},
       holes=[];if(d.stained&&d.broke){const n=Math.min(4,1+Math.floor(d.broke/3));for(let q=0;q<n;q++){const sd=hs(q+90)<.5?-1:1,hx=sd*(mw/2+2+hs(q+91)*(lw-4)),hz=zb+3+hs(q+92)*(qz-zb),hr=3+hs(q+93)*4;holes.push([hx,hz,hr,q])}}
       stainedPx=(x,z)=>{const xc=x+.5;for(const[hx,hz,hr,q]of holes){const a=Math.atan2(z-hz,xc-hx),rr=hr*(.75+.35*Math.sin(a*5+q*2.1)+.2*Math.sin(a*11+q));const dd=Math.hypot(xc-hx,z-hz);if(dd<rr)return dd>rr-1.2&&Math.sin(a*7+q*3)>.55?'#08090c'/* a shard's lead */:'#030305'/* broken out: the dark behind */}
       let c,lead=false;
       if(inQuat(xc,z)){/* the tracery light: four gold petals round a red heart, leaded between */const pz=z+.5-qz,r0=Math.hypot(xc,pz);if(r0<qR*.3){c=SGC.r;lead=r0>qR*.3-1}else{c=SGC.y;lead=Math.abs(Math.abs(xc)-Math.abs(pz))<.7}}
       else{const lx2=Math.abs(xc)-mw/2,hz0=z-zb,Hh=zl-zb,cx=lw/2,L=x<0;
-        if(z>zl){/* the light's pointed head: gold */c=SGC.y;lead=Math.abs(lx2-cx)<.6}
-        else if(lx2<2.2||lx2>lw-2.2){/* the border: red and blue pieces */const pc=Math.floor(hz0/5);c=pc%2?SGC.r:SGC.b;lead=hz0%5<1||Math.abs(lx2-2.2)<.8||Math.abs(lx2-(lw-2.2))<.8}
+        if(z>zl){/* the light's pointed head: teal */c=SGC.p;lead=Math.abs(lx2-cx)<.6}
+        else if(lx2<2.2||lx2>lw-2.2){/* the border: red and blue pieces */const pc=Math.floor(hz0/5);c=pc%2?SGC.r:SGC.p;lead=hz0%5<1||Math.abs(lx2-2.2)<.8||Math.abs(lx2-(lw-2.2))<.8}
         else{const hy=Hh*.8,hR=Math.min(4.2,lw*.32),dh=Math.hypot(lx2-cx,hz0-hy),rt=Hh*.68,rb=Hh*.06,f=(rt-hz0)/(rt-rb),rw=lw*(.1+.2*Math.max(0,f));
           if(dh<hR+.9){/* the halo, a head in it */c=dh<hR*.48?SGC.f:SGC.y;lead=dh>hR||Math.abs(dh-hR*.48)<.6}
-          else if(hz0>=rb&&hz0<=rt&&Math.abs(lx2-cx)<rw+.9){/* the robe, a lead down its fold */c=L?SGC.r:SGC.g;lead=Math.abs(lx2-cx)>rw||hz0<rb+.9||Math.abs(lx2-cx)<.5&&hz0<rt-3}
-          else{/* the field: blue quarries */const P=6,da=lx2+hz0*.8,db=lx2-hz0*.8,ma=((da%P)+P)%P,mb=((db%P)+P)%P;lead=ma<.9||mb<.9;c=(Math.floor(da/P)+Math.floor(db/P))%2?SGC.b:SGC.b2}}}
-      if(lead)return'#040506';const k=.92+.16*Math.sin((Math.floor(xc/4)*7.1+Math.floor(z/4)*3.7+d.x)*1.9)/* each piece its own shade, a step either way */;return`rgb(${c[0]*k|0},${c[1]*k|0},${c[2]*k|0})`};
+          else if(hz0>=rb&&hz0<=rt&&Math.abs(lx2-cx)<rw+.9){/* the robe, a lead down its fold */c=SGC.r;lead=Math.abs(lx2-cx)>rw||hz0<rb+.9||Math.abs(lx2-cx)<.5&&hz0<rt-3}
+          else{/* the field: blue quarries */const P=8,da=lx2+hz0*.8,db=lx2-hz0*.8,ma=((da%P)+P)%P,mb=((db%P)+P)%P;lead=ma<1.1||mb<1.1;c=(Math.floor(da/P)+Math.floor(db/P))%2?SGC.b:SGC.b2}}}
+      if(lead)return'#040506';return`rgb(${c[0]},${c[1]},${c[2]})`};/* flat: one colour a piece */
     const band=(z,x0u,x1u,dark)=>{if(x1u<=x0u)return;const X0=Math.round(x0+(C+x0u)*u),Y0=Math.round(yb-(z+1)*u),W2=Math.max(1,Math.round((x1u-x0u)*u));ctx.fillStyle=wallPat;ctx.fillRect(X0,Y0,W2,u);ctx.fillStyle=dark<0?`rgba(120,136,210,${(-dark).toFixed(3)})`:`rgba(0,1,8,${dark.toFixed(3)})`;ctx.fillRect(X0,Y0,W2,u)};// dark<0: a face turned up to the light
     const px=(x,z,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)};
+    /* stained glass goes on a layer of its own (c.gl): lit from behind, it takes the dark but not the flame's warmth (drawDeco), so every piece stays on its colour */
+    let GX=ctx;if(d.stained){const g=document.createElement('canvas');g.width=c.width;g.height=c.height;c.gl=g;GX=g.getContext('2d')}
     d.panes=[];const pw=Math.ceil(lw/3),ph=9;
     for(let z=zb0;z<=eTop+1;z++){const e=emb(z);if(e<0)continue;
       for(let q=Math.floor(-e);q<Math.ceil(e);q++){const x=q;
         if(z>=zb&&glass(x,z)){const f=(z-zb)/(qz+qR-zb),lx2=Math.abs(x+.5)-mw/2,pan=((Math.floor(lx2/pw)*7+Math.floor((z-zb)/ph)*13+(x<0?3:0))%5)/5,lead=(Math.floor(lx2)%pw===0)||((z-zb)%ph===0);
-          if(d.stained){const sc2=stainedPx(x,z);ctx.fillStyle=sc2;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)}else{
+          if(d.stained){const sc2=stainedPx(x,z);GX.fillStyle=sc2;GX.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)}else{
           const gl=d.clear&&Math.abs((x+.5)*.9+(z-zb)*.35-(z>zl?0:3)-pan*4)%11<1.4;/* clear glass: paler, the moonlit night through it, a diagonal glint across each light */ctx.fillStyle=lead?'#040506':d.clear?`rgb(${(gl?34:16)+pan*5+f*5|0},${(gl?43:22)+pan*5+f*8|0},${(gl?60:33)+pan*6+f*14|0})`:`rgb(${9+pan*4|0},${13+pan*4+f*4|0},${17+pan*5+f*10|0})`;ctx.fillRect(Math.round(x0+(C+x)*u),Math.round(yb-(z+1)*u),u,u)}}
         else{const edge=e-Math.abs(x+.5)<3;band(z,x,x+1,z<zb?-.1+Math.min(2,Math.floor((z-zb0)/S*3))*.12:edge?.55:.28)}}// the recess: its sides darkest, its back (the window's stone) a little lit
       if(z>=zb0){px(-e,z,'rgba(150,165,230,.3)');px(e-1,z,'rgba(150,165,230,.3)');if(z>zsE&&Math.floor(z)%5===0){px(-e+1,z,'rgba(0,0,6,.5)');px(e-2,z,'rgba(0,0,6,.5)')}}}// the arris of the recess and its voussoir joints
@@ -43,7 +47,7 @@ if(d.kind==='window'){// a tall pointed recess cut deep into the wall (4 or 6 ti
     for(let z=zb;z<zl+lr;z+=ph)for(const sd of[-1,1])for(let x=0;x<lw;x+=pw){const X=sd<0?-mw/2-lw+x:mw/2+x;let n=0;for(let b=0;b<ph;b++)for(let a=0;a<pw;a++)if(glass(X+a,z+b))n++;if(n>=pw*ph/2)d.panes.push([C+X,z,pw,ph])}
     for(let z=qz-qR;z<qz+qR;z+=6)for(let x=-qR;x<qR;x+=6){let n=0;for(let b=0;b<6;b++)for(let a=0;a<6;a++)if(inQuat(x+a+.5,z+b))n++;if(n>=18)d.panes.push([C+x,z,6,6])}
     // the moon behind: a faint cold sheen down the glass, brightest at the top
-    for(const[x,z,w2,h2]of d.panes){const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${((.05+f*.12)*(d.stained||d.clear?1.3:1)).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
+    for(const[x,z,w2,h2]of d.stained?[]:d.panes){/* not on stained glass: it would push its colours off their steps */const f=(z-zb)/(qz+qR-zb);ctx.fillStyle=`rgba(70,95,140,${((.05+f*.12)*(d.stained||d.clear?1.3:1)).toFixed(3)})`;ctx.fillRect(Math.round(x0+(x+1)*u),Math.round(yb-(z+h2)*u),Math.round((w2-1)*u),Math.round((h2-1)*u))}
     if(!d.stained&&(d.broke||rot>=2&&!d.clear))for(let q=0;q<(d.broke||(d.stained?1:1+rot));q++){const p=d.panes[Math.floor(hs(q+(d.broke?7:0))*d.panes.length)];if(p)R(p[0]+1,p[1]+1,p[2]-1,p[3]-1,'#010102')}// broken panes
     // the sill stone projecting out below the recess: its top seen from above, its front face, its shadow on the wall; moss with the rot
     R(C-eW-2,zb0-3,eW*2+4,3,'rgba(150,165,230,.16)');for(let z=zb0-3;z<zb0;z++)band(z,-eW-2,eW+2,-.16);

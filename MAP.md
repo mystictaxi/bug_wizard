@@ -56,8 +56,6 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `gargoyle` | wall gargoyle | Gargoyle | `props/wall/gargoyle.js` | `gargoyle` |
 | `sconce` | wall sconce | Wall torch | `props/wall/sconce.js` | `sconce` |
 | `banner` | wall banner | Banner | `props/wall/banner.js` | `banner` |
-| `tapestry` | wall tapestry | Tapestry | `props/wall/tapestry.js` | `tapestry` |
-| `painting` | wall painting | Painting | `props/wall/painting.js` | `painting` |
 | `shield` | wall shield | Shield (wall) | `props/wall/shield.js` | `shield` |
 | `crypt_wall` | terrain | Monastery wall (aged; algae up from the water) | `props/wall/crypt_wall.js` | `crypt_wall` |
 | `door_arch` | door [arch] | Doorway (arch) | `props/doors/door_arch.js` | — |
@@ -153,8 +151,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/crypt-bell.js` | 157 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptInChurch, cryptAltarField, cryptWade, cryptLeash, cryptHordeGround, cryptHordeRefill, MZR, cryptHeadFound, cryptMazeRise, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, cryptTollTick, cryptAltarQueue |
 | `levels/crypt-flotsam.js` | 76 | FLOT, FLOT_K, cryptFlotLay, wetAt, cryptFlotSpill, cryptFlotTick, cryptFlotQueue, cryptFlotDead, cryptFlotDraw |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
-| `props/wall-decor.js` | 153 | WTORCH, wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
-| `props/sconces-decor-art.js` | 31 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
+| `props/wall-decor.js` | 134 | WTORCH, wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
+| `props/sconces-decor-art.js` | 34 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 39 | FLIGHT_RISE, l1Lift, drawRail, drawRail0, drawL1Flights |
 | `fx/flame-stream.js` | 95 | FJ, FJ_PAL, fjHash, fjN, fjReset, fjStep, fjRender, torchFire, fjDraw, fjQueue |
@@ -255,14 +253,12 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture/high_altar.js` | 20 | — |
 | `props/furniture/great_table.js` | 8 | — |
 | `props/furniture/rug.js` | 7 | — |
-| `props/wall/window.js` | 52 | — |
+| `props/wall/window.js` | 56 | — |
 | `props/wall/niche.js` | 14 | — |
-| `props/wall/gargoyle.js` | 68 | — |
+| `props/wall/gargoyle.js` | 70 | — |
 | `props/wall/sconce.js` | 24 | — |
-| `props/wall/banner.js` | 23 | — |
-| `props/wall/tapestry.js` | 10 | — |
-| `props/wall/painting.js` | 35 | — |
-| `props/wall/shield.js` | 18 | — |
+| `props/wall/banner.js` | 18 | — |
+| `props/wall/shield.js` | 19 | — |
 | `props/wall/crypt_wall.js` | 64 | CRYWT, buildCryptWallTex, cryWallTex, CRY_ALG, cryAlgaeRun, AB_ALG, abbeyAlgae, cryptFoot, CRY_GRIME, cryptMazeWall, cryptGrime |
 | `props/doors/door_arch.js` | 9 | — |
 | `props/doors/door_barricade.js` | 14 | — |
@@ -315,7 +311,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
-| `creatures/undead/ghoul.js` | 165 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, GH_GAP, ghoulPlace, ghoulRing, GH_LURE, ghoulLights, ghoulLureFind, GH_MAXHOLD, ghoulLetGo, ghoulLetGoAll, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulHeld, ghoulUpdate, ghoulStudio |
+| `creatures/undead/ghoul.js` | 166 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, GH_GAP, ghoulPlace, ghoulRing, GH_LURE, ghoulLights, ghoulLureFind, GH_MAXHOLD, ghoulLetGo, ghoulLetGoAll, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulHeld, ghoulUpdate, ghoulStudio |
+| `creatures/undead/ghoul-pack.js` | 34 | GPACK, ghoulPackChaser, ghoulPackTick, ghoulWalkClr, ghoulPackSteer |
 | `creatures/pixel-model.js` | 36 | pmGrid, pmBlot, pmLit, pmFacing, PM_ANG, pmLight |
 | `creatures/bugs/dragonfly.js` | 65 | dflies, DF, DF_RAMP, dflyParts, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, dflyUpdate, dflyStudio |
 | `creatures/salamander.js` | 110 | salas, SL, SL_RAMP, salParts, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |

@@ -121,8 +121,6 @@ props/wall/niche.js
 props/wall/gargoyle.js
 props/wall/sconce.js
 props/wall/banner.js
-props/wall/tapestry.js
-props/wall/painting.js
 props/wall/shield.js
 props/wall/crypt_wall.js
 props/doors/door_arch.js
@@ -177,6 +175,7 @@ creatures/bosses/rhino_beetle.js
 creatures/shared.js
 creatures/npcs/worb.js
 creatures/undead/ghoul.js
+creatures/undead/ghoul-pack.js
 creatures/pixel-model.js
 creatures/bugs/dragonfly.js
 creatures/salamander.js
