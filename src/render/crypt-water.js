@@ -1,5 +1,5 @@
-// THE CRYPT'S WATER (src/levels/crypt.js builds CRY): the whole floor under still, black water. Ankle deep the flagstones show through
-// a dark sheen; the knee-deep sinks are black, with a dark lip where the floor drops away. Algae as in the forest's swamp (pools.js):
+// THE CRYPT'S WATER (src/levels/crypt.js builds CRY): the whole floor under still, black water. Ankle deep it is black too, the floor never
+// showing through; the knee-deep sinks are black, with a dark lip where the floor drops away. Algae as in the forest's swamp (pools.js):
 // passages scummed over wall to wall, or a ragged fringe along the walls; wading stirs it, it drifts back. A thin wet line at every wall's
 // foot and a faint ripple just inside it; rings spread from your feet. Baked in chunks of 16x16 tiles; only the moving parts are per frame.
 const CRY_CH=16,CRY_WL=8/16/* waist deep (owner, Dec 11): the surface 8 art px up his body (draw.js cuts him there; ghouls too) */;
@@ -13,9 +13,9 @@ function cryChunk(cxk,cyk){const S=16,x0=cxk*CRY_CH,y0=cyk*CRY_CH,W0=CRY_CH*S,H0
   if(!F.some(v=>v))return{x0,y0,W0,H0,empty:1};
   const base=document.createElement('canvas');base.width=W0;base.height=H0;const bg=base.getContext('2d'),bi=bg.createImageData(W0,H0),B=bi.data;
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0,o=q*4,v=F[q];if(!v)continue;const b=BAY[(x&3)+(y&3)*4],e=ed[q],gx=x0*S+x,gy=y0*S+y;let C,a;
-    if(v===2){const lip=dAt(gx,gy-3)===1||dAt(gx-2,gy)===1||dAt(gx+2,gy)===1;C=lip?[2,2,6]:b<2?[8,12,30]:[3,5,14];a=lip?.95:.92}/* the sink: black, a dark lip where the floor drops away */
-    else{C=[5,8,22];a=.86}/* ankle deep: a flat dark sheen over the stone, no dither of its own (owner, Dec 11: it read dithery and flickery; the palette pass dithers it once, like the forest's pools) */
-    if(e<=1.5){C=[2,3,8];a=.9}/* the wet foot of the wall */
+    if(v===2){const lip=dAt(gx,gy-3)===1||dAt(gx-2,gy)===1||dAt(gx+2,gy)===1;C=lip?[2,2,6]:b<2?[8,12,30]:[3,5,14];a=1}/* the sink: black, a dark lip where the floor drops away */
+    else{C=[3,5,14];a=1}/* black water: nothing of the floor shows through anywhere, even where the scum is stirred away *//* ankle deep: a flat dark sheen over the stone, no dither of its own (owner, Dec 11: it read dithery and flickery; the palette pass dithers it once, like the forest's pools) */
+    if(e<=1.5){C=[2,3,8];a=1}/* the wet foot of the wall */
     B[o]=C[0];B[o+1]=C[1];B[o+2]=C[2];B[o+3]=Math.round(a*255)}
   bg.putImageData(bi,0,0);
   // algae: full passages scummed over (the share eased across a tile so the scum's edge is ragged, not a tile's), every wall fringed
