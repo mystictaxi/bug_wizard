@@ -38,8 +38,8 @@ function updateFolk(dt){for(const f of folk){if(f.state==='saved'||f.state==='de
 const ABS={TALK:["You... you're not one of them?","The brothers drank the flood water. It turned them.","I've been shut in here too long.","Will you get me out?"],
   NO:'Then go. Leave me.',AGAIN:'Leave me be.',YES:"Stay close. Don't stop.",FOL:['Are they behind us?','Not so fast.',"Don't stop.",'They can smell us.','Quiet...'],
   ROPE:['Find the rope that rings the bell.','It hides a dark secret in this abbey.'],R:2.2/* talk reach */,EXIT:[53,223.3]/* the front door */,OUT:224.6};
-function abSurvivor(){const r=(L1.regions||[]).find(q=>q.id==='ab_library');if(!r)return;const[x,y]=r.rects[0];
-  /* crouched just north of the north-west stack, so it hides him from the door */folk.push({mon:1,x:x+3.5,y:y+3.45,state:'hiding',hid:1,li:0,hp:10,inv:0,say:null,sayT:0,chatT:rnd(7,10),ph:rnd(0,6),face:Math.PI/2,hideT:rnd(2,4)})}
+function abSurvivor(){const r=(L1R||[]).find(q=>q.id==='ab_library');if(!r)return;const[x,y]=r.rects[0];
+  /* crouched at the west end of the north-west stack, the shelves between him and the door */folk.push({mon:1,x:x+1.45,y:y+4.6,state:'hiding',hid:1,li:0,hp:10,inv:0,say:null,sayT:0,chatT:rnd(7,10),ph:rnd(0,6),face:Math.PI/2,hideT:rnd(2,4)})}
 function abSay(f,s,T){f.say=s;f.sayT=T||3.4;sfx('voice')}
 function abNear(){if(!CRM)return null;for(const f of folk)if(f.mon&&/^(hiding|ask|no)$/.test(f.state)&&Math.hypot(P.x-f.x,P.y-f.y)<ABS.R)return f;return null}
 function abTalk(f){f.face=Math.atan2(P.y-f.y,P.x-f.x);

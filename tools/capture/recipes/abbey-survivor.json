@@ -1,0 +1,42 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  14,
+  11
+ ],
+ "zoom": 2,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;state='play';window.SV=folk.find(q=>q.mon)",
+ "each": "skulls.length=0;ghouls=ghouls.filter(g=>0)",
+ "settle": 2,
+ "cols": [
+  {
+   "label": "Lit",
+   "js": "UNLIT=0"
+  }
+ ],
+ "title": "Library survivor: hiding, talking, following, at the front door",
+ "rows": [
+  {
+   "label": "Hiding behind a stack",
+   "js": "P.x=29;P.y=196;P.face=2"
+  },
+  {
+   "label": "Talking (Action)",
+   "js": "P.x=SV.x+.2;P.y=SV.y+1.6;P.face=3;abTalk(SV);abTalk(SV);SV.sayT=9"
+  },
+  {
+   "label": "Asks: Action = help",
+   "js": "P.x=SV.x+.2;P.y=SV.y+1.6;P.face=3;SV.li=3;abTalk(SV);SV.sayT=9"
+  },
+  {
+   "label": "Following",
+   "js": "SV.state='follow';SV.hid=0;SV.x=53.5;SV.y=180;P.x=53;P.y=183;P.face=1;SV.face=1.57;SV.mvT=1;SV.say=null"
+  },
+  {
+   "label": "At the front door",
+   "js": "SV.state='tell';SV.hid=0;SV.ti=0;SV.x=53.5;SV.y=220.5;P.x=52;P.y=218.5;P.face=1;abSay(SV,ABS.ROPE[0],9)"
+  }
+ ],
+ "anchor": "[P.x,P.y-1.5]"
+}

@@ -183,7 +183,10 @@ function cryptDress(){cryptChests();L1.regions.forEach((r,ri)=>{if(!/^tomb/.test
 // windows are hung on the walls' real heights
 function cryptWalls(){const fl=q=>q>=0&&(solid[q]===0||solid[q]===11||solid[q]===2);
   for(let k=W;k<N-W;k++){if(solid[k]!==1||wallH[k]>=50)continue;if(!fl(k+W)){wallH[k]=.6;continue}let bh=0;for(let q=1;q<=Math.ceil(wallH[k])+1;q++)if(fl(k-q*W)){bh=q;break}
-    if(bh)wallH[k]=Math.max(.6,Math.min(wallH[k],GRADE.chamber,bh-1))/* its top edge no further up the screen than the floor behind it */}}
+    if(bh)wallH[k]=Math.max(.6,Math.min(wallH[k],GRADE.chamber,bh-1))/* its top edge no further up the screen than the floor behind it */}
+  /* rooms that hang the one tall window: their north wall stands full height (laid out with 8+ rows of rock behind it) */
+  for(const r of L1R||[])if(CRY_TALLW.includes(r.id))for(const[x,y,w]of r.rects)for(let a=0;a<w;a++){const k=x+a+(y-1)*W;if(solid[k]!==1)continue;let bh=99;for(let q=1;q<=9;q++)if(fl(k-q*W)){bh=q;break}wallH[k]=Math.max(wallH[k],Math.min(GRADE.outer,bh-1))}}
+const CRY_TALLW=['swarm_ref','ab_chapter'];
 // the water, per tile, from the regions just built (L1R follows J.regions' order)
 function cryptWater(){const d=new Uint8Array(N),alg=new Uint8Array(N);
   L1R.forEach((r,i)=>{const a=(L1.regions[i]||{}).algae==='full'?2:1;for(const[x,y,w,h]of r.rects)for(let b=0;b<h;b++)for(let c=0;c<w;c++){const k=x+c+(y+b)*W;if(solid[k]===1||solid[k]===12)continue;d[k]=1;alg[k]=a}});

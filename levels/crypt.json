@@ -7,7 +7,8 @@
     "the water is ankle deep everywhere; some passages are scummed over with algae from wall to wall, the rest only along their edges",
     "one axis (x 53): gatehouse, gate passage, guest hall, refectory, cloister, the iron church door in the middle of the cloister's north walk, nave, choir, the false wall, the maze's middle junction. The bell hangs in a bay off the nave's south-west corner; the east range (chapter house, slype, dormitory, night passage) comes back into the choir's east side",
     "the long hall (ab_north): 28 tiles from the choir's false wall north to the maze's middle junction, so the church and the maze stand well apart",
-    "leave: the entrance notch; standing in it facing south, Action takes you back out to the forest, in front of the abbey doors (src/world/door-travel.js)"
+    "leave: the entrance notch; standing in it facing south, Action takes you back out to the forest, in front of the abbey doors (src/world/door-travel.js)",
+    "Dec 14: refectory (and its kitchen) 3 rows further south, so 8 rows of wall stand between it and the cloister; chapter house 14 wide (10 deep) so the slype door is centred with a 5-tile stretch either side. Both rooms' north walls are full height (CRY_TALLW) so the one tall window fits"
   ],
   "W": 105,
   "H": 226,
@@ -115,9 +116,9 @@
       "rects": [
         [
           51,
-          174,
+          177,
           4,
-          14
+          11
         ]
       ],
       "algae": "edge",
@@ -130,7 +131,7 @@
       "rects": [
         [
           46,
-          152,
+          155,
           14,
           22
         ]
@@ -145,7 +146,7 @@
       "rects": [
         [
           60,
-          165,
+          168,
           2,
           4
         ]
@@ -160,7 +161,7 @@
       "rects": [
         [
           62,
-          162,
+          165,
           10,
           10
         ]
@@ -177,7 +178,7 @@
           51,
           146,
           4,
-          6
+          9
         ]
       ],
       "algae": "edge",
@@ -251,8 +252,8 @@
         [
           69,
           124,
-          11,
-          11
+          14,
+          10
         ]
       ],
       "algae": "full",
