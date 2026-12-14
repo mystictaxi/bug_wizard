@@ -112,7 +112,7 @@ function bogFoeQueue(vis){for(const e of salas)if(e.st!=='hide'&&vis(e.x,e.y)&&S
   for(const e of dflies)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y)+.5/* up in the air: over what stands on its own row */,()=>drawDfly(e),e.x,e.y])
   for(const e of turts)if(vis(e.x,e.y,4)&&SEEN(e.x,e.y,e)){if(e.st==='under')draw.dq.push([depthRow(e.x,e.y)-.5,()=>drawTurtUnder(e),e.x,e.y]);else draw.dq.push([turtRow(e)/* under you while you stand on it */,()=>drawTurt(e),e.x,e.y])}
   for(const T of bogTowers)draw.dq.push([T.y+T.d-.5,()=>drawTower(T),T.x,T.y]);
-  for(const e of dfbs)if(vis(e.x,e.y,6)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y)+.5,()=>drawDfb(e),e.x,e.y]);
+  for(const e of dfbs)if(vis(e.x,e.y,6)&&SEEN(e.x,e.y,e))draw.dq.push([e.onT?e.onT.y+e.onT.d-.4/* perched on the tower: over it */:depthRow(e.x,e.y)+.5,()=>drawDfb(e),e.x,e.y]);
   for(const e of hatches)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const T=(e.up||e.st==='climb')&&turts[0];draw.dq.push([T?Math.max(turtRow(T)+.05,e.up&&P.onShell===T&&e.y>P.y?depthRow(P.x,P.y)+.05:-1e9)/* on the shell: over it */:depthRow(e.x,e.y),()=>drawHatch(e),e.x,e.y])}}
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){for(const e of turts){if(e.st==='under'||e.st==='dead'||e.pin)continue;const[hx,hy]=turtHead(e);if(turtLive(e)&&Math.hypot(hx-j.x,hy-j.y)<1)continue;/* the shell: the fire splashes off it and does nothing */if(Math.hypot(e.x-j.x,e.y-.4-j.y)<TT.SR){e._fh=t;const a=Math.atan2(P.y-e.y,P.x-e.x);flSplash(e,e.x+Math.cos(a)*1.6,e.y+Math.sin(a)*1.1,.7,1.4)}}

@@ -5,7 +5,7 @@
  "look": "nes",
  "view": "full",
  "zoom": 1,
- "anchor": "[bogTowers[0].x+8,bogTowers[0].y+(bogTowers[0].top?7:4)]",
+ "anchor": "[bogTowers[0].x+6,bogTowers[0].y+(bogTowers[0].top?5:3)]",
  "each": "setUnlit(1);(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;dfbs.length=0;bogTowers.length=0;P.auto=0;P.d8=2",
  "rows": [
   {
@@ -16,11 +16,11 @@
  "cols": [
   {
    "label": "Outside",
-   "js": "{const T={x:Math.floor(P.x)-8,y:Math.floor(P.y)-8,w:16,d:12,fl:3,sd:7};bogTowers.push(T);P.x=T.x+5;P.y=T.y+T.d+1.5;dfbs.push({kind:'dfb',x:T.x+8,y:T.y+7.05,z:towerStatueTop(T),h:Math.PI/2,st:'perch',k:0,flash:0,ph:0,pin:1})}"
+   "js": "{const T={x:Math.floor(P.x)-8,y:Math.floor(P.y)-8,w:12,d:9,fl:3,sd:7};bogTowers.push(T);P.x=T.x+5;P.y=T.y+T.d+1.5;dfbs.push({kind:'dfb',x:T.x+6,y:T.y+5.55,z:towerStatueTop(T),h:Math.PI/2,st:'perch',k:0,flash:0,ph:0,pin:1})}"
   },
   {
    "label": "Top floor, dragonfly on the statue",
-   "js": "{const T={x:Math.floor(P.x)-8,y:Math.floor(P.y)-12,w:16,d:12,fl:3,sd:7,top:1};bogTowers.push(T);dfbs.push({kind:'dfb',x:T.x+8,y:T.y+7.05,z:towerStatueTop(T),h:Math.PI/2,st:'perch',k:0,flash:0,ph:0,pin:1});P.x=T.x+4;P.y=T.y+10}"
+   "js": "{const T={x:Math.floor(P.x)-8,y:Math.floor(P.y)-12,w:12,d:9,fl:3,sd:7,top:1};bogTowers.push(T);dfbs.push({kind:'dfb',x:T.x+6,y:T.y+5.55,z:towerStatueTop(T),h:Math.PI/2,st:'perch',k:0,flash:0,ph:0,pin:1,onT:T});P.x=T.x+4;P.y=T.y+10}"
   }
  ],
  "settle": 2
