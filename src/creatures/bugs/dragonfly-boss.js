@@ -5,7 +5,7 @@
 piece('dragonfly_boss',{kind:'boss',bug:'dfb',label:'Great dragonfly',nostudio:'previews only so far: no map places it yet',drawnBy:'drawDfb via bogFoeQueue (creatures/bugs/dragonfly-boss.js)'});
 let dfbs=[];
 const DFB={S:3,HS:4.6/* the skull: big, a ghoul's head on a bug *//* its parts against the small dragonfly's */,Z:75/* hovering: its dangling legs clear of the ground, art px */,c:new Map(),g:new Map()};
-const DFB_RAMP={b:DF_RAMP.b,c:DF_RAMP.c,w:DF_RAMP.w,m:DF_RAMP.m,o:['#2c2a22','#6e6852','#b0a684','#b0a684']/* bone: the monastery head's skull */,k:['#000000','#000000','#000000','#000000']/* the sockets and the nose: black, never lit */};
+const DFB_RAMP={b:DF_RAMP.b,c:DF_RAMP.c,w:DF_RAMP.w,m:DF_RAMP.m,o:['#2c2a22','#6e6852','#b0a684','#b0a684']/* bone: the monastery head's skull */,v:['#1a1430','#3c3260','#5a4c8c','#6a5aa0']/* the wings' veins: solid, so the see-through membrane still reads as a wing */,k:['#000000','#000000','#000000','#000000']/* the sockets and the nose: black, never lit */};
 /* the parts in its own space (x forward, y right, z up, art px). fr: wing beat 0 up / 1 down; perch: wings laid back flat, legs down to grip;
    bite: the jaws spread */
 function dfbParts(fr,perch,bite){const P=[],S=DFB.S,H=DFB.HS,hx=13*S;/* the skull's parts are laid round hx at their own scale */
@@ -31,12 +31,12 @@ function dfbParts(fr,perch,bite){const P=[],S=DFB.S,H=DFB.HS,hx=13*S;/* the skul
     P.push({x:foot[0],y:foot[1],z:foot[2],a:1.3,b:1.3,c:1.1,m:'m'})}/* a hooked foot */
   /* four wings, each a run of flat discs from root to tip: up or down with the beat; laid back along the tail when it perches */
   const lift=perch?[-1.5,-1.5]:fr?[-6,-3]:[7,5];
-  for(const[wi,wx,L]of[[0,7.5,23],[1,3,21]])for(const sd of[-1,1])for(let q=0;q<=7;q++){const f=q/7,sw=perch?.3:.12;/* swept back */
-    const yy=sd*(3+f*L)*Math.cos(sw)*S,xx=(wx-f*L*Math.sin(sw)-f*1.5)*S,zz=4.2*S+lift[wi]*f*S;P.push({x:xx,y:yy,z:zz,a:(4.6-f*1.2)*S,b:2.6*S,c:.3,m:'w',g:'w'+wi+sd})}
+  for(const[wi,wx,L]of[[0,8,34],[1,3,32]])for(const sd of[-1,1])for(let q=0;q<=9;q++){const f=q/9,sw=perch?.3:.12;/* swept back */
+    const yy=sd*(3+f*L)*Math.cos(sw)*S,xx=(wx-f*L*Math.sin(sw)-f*1.5)*S,zz=4.2*S+lift[wi]*f*S;P.push({x:xx,y:yy,z:zz,a:(3.2-f*.9)*S,b:2.6*S,c:.3,m:'w',g:'w'+wi+sd});if(q%1===0){const ch=(3.2-f*.9)*S;for(const cf of[.85,0,-.55])P.push({x:xx+ch*cf,y:yy,z:zz+.4,a:.8,b:2.6*S,c:.3,m:'v',g:'w'+wi+sd})}/* veins: the leading edge, the middle and a rear one, running out along the wing */}
   return P}
 function dfbGrid(v,fr,perch,bite){const k=v+'|'+fr+'|'+perch+'|'+bite;let G=DFB.g.get(k);if(!G){G=pmGrid(dfbParts(fr,perch,bite),PM_ANG[v],440,400,220,240,{step:3.4});DFB.g.set(k,G)}return G}
 function dfbArt(v,mir,fr,perch,bite,L){const k=[v,mir,fr,perch,bite,L.base,L.rx,L.ry,L.warm].join('|');let c=DFB.c.get(k);if(c)return c;if(DFB.c.size>200)DFB.c.clear();
-  c=pmLit(dfbGrid(v,fr,perch,bite),DFB_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:220,band:60},{E:EYE_RED},null,mir);DFB.c.set(k,c);return c}
+  c=pmLit(dfbGrid(v,fr,perch,bite),DFB_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:220,band:60},{E:EYE_RED},{w:2},mir);DFB.c.set(k,c);return c}
 function drawDfb(e){if(NESA&&!drawDfb.k){drawDfb.k=1;try{nesKeep(()=>drawDfb(e))}finally{drawDfb.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const perch=e.st==='perch'?1:0,fr=perch?0:e.fr0!=null?e.fr0:Math.floor(t*14+(e.ph||0))%2,bite=e.st==='bite'?1:0,z=perch?(e.z||0):e.z;

@@ -11662,13 +11662,13 @@ function pmGrid(parts,ang,Wd,Hd,ox,oy,G0={}){const n=Wd*Hd,M=new Array(n).fill('
 /* blotches on a mottled skin, fixed to the body so they move with it */
 function pmBlot(x,y,s){const v=Math.sin(x*.9+s*3.1)*Math.sin(y*1.3-s*1.7)+Math.sin(x*.37-y*.53+s)*.6;return(v+1.6)/3.2}
 /* the grid lit into a canvas: ramp[m] = [black step, shadow, lit, lit+]; base the light's step (-9 none), (rx,ry) toward the light, warm a flame,
-   keep: materials drawn as they are (the bug eyes). dith: materials thinned to every other pixel (a wing's membrane) */
+   keep: materials drawn as they are (the bug eyes). dith: materials thinned to every other pixel (a wing's membrane): 1 black between, 2 see-through between */
 /* cx: the middle the far side darkens from; {c,band} spreads that step over band px in an ordered dither (big creatures: no hard line down the body) */const PM_BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 function pmLit(G,ramp,base,rx,ry,warm,cx,keep,dith,mir){let band=0;if(cx&&typeof cx==='object'){band=cx.band||0;cx=cx.c}const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W];
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;
     if(keep&&keep[m])col=keep[m];
     else if(m==='K'){col='#000000';if(base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?'#d06a50':'#806bb8'}
-    else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){col='#000000'}else{let s=G.S[x+y*G.W]+base;if(rx&&(x-cx)*rx<-4-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0))s-=1;col=s<0?R[0]:R[Math.min(3,s)]}}
+    else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;if(rx&&(x-cx)*rx<-4-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0))s-=1;col=s<0?R[0]:R[Math.min(3,s)]}}
     g.fillStyle=col;g.fillRect(mir?G.W-1-x:x,y,1,1)}
   return c}
 /* the facing: 0 S, 1 SE, 2 E, 3 NE, 4 N, and -1 SW, -2 W, -3 NW (drawn as SE, E, NE turned round) */
@@ -11764,7 +11764,7 @@ function dflyStudio(e,dt){const a=STUDIO.anim||'idle';if(a==='bite'){if(e.k>1.2)
 piece('dragonfly_boss',{kind:'boss',bug:'dfb',label:'Great dragonfly',nostudio:'previews only so far: no map places it yet',drawnBy:'drawDfb via bogFoeQueue (creatures/bugs/dragonfly-boss.js)'});
 let dfbs=[];
 const DFB={S:3,HS:4.6/* the skull: big, a ghoul's head on a bug *//* its parts against the small dragonfly's */,Z:75/* hovering: its dangling legs clear of the ground, art px */,c:new Map(),g:new Map()};
-const DFB_RAMP={b:DF_RAMP.b,c:DF_RAMP.c,w:DF_RAMP.w,m:DF_RAMP.m,o:['#2c2a22','#6e6852','#b0a684','#b0a684']/* bone: the monastery head's skull */,k:['#000000','#000000','#000000','#000000']/* the sockets and the nose: black, never lit */};
+const DFB_RAMP={b:DF_RAMP.b,c:DF_RAMP.c,w:DF_RAMP.w,m:DF_RAMP.m,o:['#2c2a22','#6e6852','#b0a684','#b0a684']/* bone: the monastery head's skull */,v:['#1a1430','#3c3260','#5a4c8c','#6a5aa0']/* the wings' veins: solid, so the see-through membrane still reads as a wing */,k:['#000000','#000000','#000000','#000000']/* the sockets and the nose: black, never lit */};
 /* the parts in its own space (x forward, y right, z up, art px). fr: wing beat 0 up / 1 down; perch: wings laid back flat, legs down to grip;
    bite: the jaws spread */
 function dfbParts(fr,perch,bite){const P=[],S=DFB.S,H=DFB.HS,hx=13*S;/* the skull's parts are laid round hx at their own scale */
@@ -11790,12 +11790,12 @@ function dfbParts(fr,perch,bite){const P=[],S=DFB.S,H=DFB.HS,hx=13*S;/* the skul
     P.push({x:foot[0],y:foot[1],z:foot[2],a:1.3,b:1.3,c:1.1,m:'m'})}/* a hooked foot */
   /* four wings, each a run of flat discs from root to tip: up or down with the beat; laid back along the tail when it perches */
   const lift=perch?[-1.5,-1.5]:fr?[-6,-3]:[7,5];
-  for(const[wi,wx,L]of[[0,7.5,23],[1,3,21]])for(const sd of[-1,1])for(let q=0;q<=7;q++){const f=q/7,sw=perch?.3:.12;/* swept back */
-    const yy=sd*(3+f*L)*Math.cos(sw)*S,xx=(wx-f*L*Math.sin(sw)-f*1.5)*S,zz=4.2*S+lift[wi]*f*S;P.push({x:xx,y:yy,z:zz,a:(4.6-f*1.2)*S,b:2.6*S,c:.3,m:'w',g:'w'+wi+sd})}
+  for(const[wi,wx,L]of[[0,8,34],[1,3,32]])for(const sd of[-1,1])for(let q=0;q<=9;q++){const f=q/9,sw=perch?.3:.12;/* swept back */
+    const yy=sd*(3+f*L)*Math.cos(sw)*S,xx=(wx-f*L*Math.sin(sw)-f*1.5)*S,zz=4.2*S+lift[wi]*f*S;P.push({x:xx,y:yy,z:zz,a:(3.2-f*.9)*S,b:2.6*S,c:.3,m:'w',g:'w'+wi+sd});if(q%1===0){const ch=(3.2-f*.9)*S;for(const cf of[.85,0,-.55])P.push({x:xx+ch*cf,y:yy,z:zz+.4,a:.8,b:2.6*S,c:.3,m:'v',g:'w'+wi+sd})}/* veins: the leading edge, the middle and a rear one, running out along the wing */}
   return P}
 function dfbGrid(v,fr,perch,bite){const k=v+'|'+fr+'|'+perch+'|'+bite;let G=DFB.g.get(k);if(!G){G=pmGrid(dfbParts(fr,perch,bite),PM_ANG[v],440,400,220,240,{step:3.4});DFB.g.set(k,G)}return G}
 function dfbArt(v,mir,fr,perch,bite,L){const k=[v,mir,fr,perch,bite,L.base,L.rx,L.ry,L.warm].join('|');let c=DFB.c.get(k);if(c)return c;if(DFB.c.size>200)DFB.c.clear();
-  c=pmLit(dfbGrid(v,fr,perch,bite),DFB_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:220,band:60},{E:EYE_RED},null,mir);DFB.c.set(k,c);return c}
+  c=pmLit(dfbGrid(v,fr,perch,bite),DFB_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:220,band:60},{E:EYE_RED},{w:2},mir);DFB.c.set(k,c);return c}
 function drawDfb(e){if(NESA&&!drawDfb.k){drawDfb.k=1;try{nesKeep(()=>drawDfb(e))}finally{drawDfb.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const perch=e.st==='perch'?1:0,fr=perch?0:e.fr0!=null?e.fr0:Math.floor(t*14+(e.ph||0))%2,bite=e.st==='bite'?1:0,z=perch?(e.z||0):e.z;
@@ -11806,40 +11806,40 @@ function drawDfb(e){if(NESA&&!drawDfb.k){drawDfb.k=1;try{nesKeep(()=>drawDfb(e))
 // T: {x,y (its footprint's north-west tile), w (tiles across), d (tiles deep), fl (floors), sd, top (draw only the top floor, as you stand on it)}
 piece('bog_tower',{kind:'prop',label:'Old tower (bog: the great dragonfly\'s perch)',nostudio:'previews only so far: no map places it yet',art:gTowerArt,drawnBy:'drawTower via bogFoeQueue (src/outdoors/bog-tower.js)'});
 let bogTowers=[];
-const TWR={FLH:44/* a floor's height on the face, art px: half again his height */,RAIL:11/* the railing's height */,RW:5/* its thickness */,CH:2.2/* the chamfered corners, tiles */};
-function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),fw=T.w*16,dp=T.d*16,c0=Math.round(TWR.CH*16),fh=T.top?0:TWR.FLH*((T.fl||3)-1)+8,P=TWR.RAIL,RW=TWR.RW,
-    W0=fw+4,H0=P+dp+fh+8,y0=P+2,X0=2,cv=document.createElement('canvas');cv.width=W0;cv.height=H0;const g=cv.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,M=new Int16Array(W0*H0).fill(-1);
+const TWR={FLH:48/* a floor's height on the face, art px: half again his height */,RAIL:14/* the railing's height */,RW:6/* its thickness */,CH:2.2/* the chamfered corners, tiles */};
+function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&63,fw=T.w*16,dp=T.d*16,c0=Math.round(TWR.CH*16),fh=T.top?0:TWR.FLH*((T.fl||3)-1)+10,P=TWR.RAIL,RW=TWR.RW,
+    W0=fw+4,H0=P+dp+fh+8,yT=P+3,X0=2,cv=document.createElement('canvas');cv.width=W0;cv.height=H0;const g=cv.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,M=new Int16Array(W0*H0).fill(-1);
   const put=(x,y,k)=>{if(x>=0&&y>=0&&x<W0&&y<H0)M[x+y*W0]=k};
   const back=x=>Math.max(0,c0-x,x-(fw-1-c0)),front=x=>dp-1-back(x);/* the octagon: how far in from the north and south its edge sits at column x */
-  const inside=(x,y)=>y>=back(x)&&y<=front(x)&&x>=0&&x<fw;
-  const ring=(x,y)=>inside(x,y)&&!(inside(x-RW,y)&&inside(x+RW,y)&&inside(x,y-RW)&&inside(x,y+RW)&&inside(x-RW+1,y-RW+1)&&inside(x+RW-1,y-RW+1)&&inside(x-RW+1,y+RW-1)&&inside(x+RW-1,y+RW-1));
-  /* gaps in the railing: whole stretches fallen away, more along the front */
-  const gaps=[];for(let q=0;q<5;q++){const a=rn()*6.283;gaps.push([Math.cos(a),Math.sin(a),.12+rn()*.1])}
-  const fallen=(x,y)=>{const dx=(x-fw/2)/(fw/2),dy=(y-dp/2)/(dp/2),l=Math.hypot(dx,dy)||1;for(const[gx,gy,w]of gaps)if(Math.hypot(dx/l-gx,dy/l-gy)<w)return 1;return 0};
-  /* stacked stone: courses 5 px, blocks 7-9 px, a mortar line between; a few blocks crusted with the bog's orange lichen */
-  const stone=(x,y,base)=>{const cr=Math.floor((base-y)/5),off=(cr%2)*4,bw=7+Math.floor(gVN(cr,Math.floor((x+off)/8),(T.sd||7)&63)*3),bx=(x+off)%bw,cy=(base-y)%5;let k=cy===4||bx===0?0:cy===3?1:2;if(k>=1&&gVN(x*.2,y*.25,((T.sd||7)&63)+3)>.74)k=10+(k>1?1:0);return k};
-  /* the floor up top: big worn flags, cracked, with mud blown up onto them in drifts */
-  const flag=(x,y)=>{const bx=x%14,by=y%10;if(bx===0||by===0)return 0;if(gVN(x*.15,y*.15,9)>.7)return 20;return gVN(Math.floor(x/14),Math.floor(y/10),5)>.5?2:1};
-  for(let x=0;x<fw;x++){const b=back(x),f=front(x);
-    for(let y=b;y<=f;y++){const yy=y0+y;if(ring(x,y)&&!fallen(x,y)){continue}put(X0+x,yy,T.top&&!inside(x,y)?-1:flag(x,y))}
-    if(!T.top)for(let y=0;y<fh;y++){const yy=y0+f+1+y;put(X0+x,yy,stone(X0+x,yy,y0+f+fh))}/* the face, down to the mud */}
-  /* the railing: a ring of stone RW thick standing P px; its top lit, its faces stacked stone; the near side's outer face runs on into the tower's face */
-  for(let x=0;x<fw;x++)for(let y=0;y<dp;y++){if(!ring(x,y)||fallen(x,y))continue;const h=P-(gVN(x*.3,y*.3,4)>.78?3:0)/* chipped */,top=y0+y-h;
-    for(let z=0;z<h;z++){const yy=y0+y-z;if(M[X0+x+yy*W0]>=30)continue;put(X0+x,yy,inside(x,y+1)&&!ring(x,y+1)?40+stone(X0+x,yy,y0+y)%10:stone(X0+x,yy,y0+y))}put(X0+x,top,30)}
-  /* windows: a dark slit on each floor's face, and the doorway at the foot */
-  if(!T.top){for(let fl=0;fl<(T.fl||3)-1;fl++)for(const fx of[.3,.7]){const x=Math.round(fw*fx),yb=y0+front(x)+1+fh-fl*TWR.FLH-14;for(let y=yb-12;y<=yb;y++)for(let q=-1;q<=1;q++)put(X0+x+q,y,y<yb-10&&q?-2:50)}
-    const dx=Math.round(fw/2),yb=y0+front(dx)+fh;for(let y=yb-26;y<=yb;y++)for(let q=-7;q<=7;q++){const r=Math.hypot(q,Math.max(0,yb-19-y));if(r<=7)put(X0+dx+q,y,50)}}
-  /* colours: the bog's stone (CRG_R), lichen (CRG_LCH), the flags a step lighter than the face, black in the slits */
-  const C={0:CRG_R[0],1:CRG_R[1],2:CRG_R[2],10:CRG_LCH[0],11:CRG_LCH[1],20:[60,50,40]/* mud on the flags */,30:CRG_R[3],50:[0,0,0]};
-  for(let q=0;q<W0*H0;q++){let v=M[q];if(v===-2)v=-1;if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&M[q-1]>=0)||(x<W0-1&&M[q+1]>=0)||(y>0&&M[q-W0]>=0)||(y<H0-1&&M[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
-    const col=v>=40&&v<50?CRG_R[Math.max(0,(v-40))]/* the railing's inner face: in shade */:C[v]||CRG_R[1],p=q*4;D[p]=col[0];D[p+1]=col[1];D[p+2]=col[2];D[p+3]=255}
-  g.putImageData(id,0,0);return T.art={c:cv,W0,H0,ty:y0/* the top surface's north edge in the canvas */,fy:y0+dp-1}}
+  const inside=(x,y)=>x>=0&&x<fw&&y>=back(x)&&y<=front(x);
+  const ring=(x,y)=>{if(!inside(x,y))return 0;for(const[a,b]of[[RW,0],[-RW,0],[0,RW],[0,-RW],[RW-1,RW-1],[1-RW,RW-1],[RW-1,1-RW],[1-RW,1-RW]])if(!inside(x+a,y+b))return 1;return 0};
+  /* stretches of railing fallen away (more toward the front), and posts standing up out of it every so often */
+  const gaps=[];for(let q=0;q<4;q++){const a=rn()*6.283;gaps.push([Math.cos(a),Math.sin(a)*.8+.2,.13+rn()*.08])}
+  const ang=(x,y)=>{const dx=(x-fw/2)/(fw/2),dy=(y-dp/2)/(dp/2),l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]};
+  const fallen=(x,y)=>{const[ax,ay]=ang(x,y);for(const[gx,gy,w]of gaps)if(Math.hypot(ax-gx,ay-gy)<w)return 1;return 0};
+  const stone=(x,y,base)=>{const cr=Math.floor((base-y)/5),off=(cr%2)*4,bw=7+Math.floor(gVN(cr,Math.floor((x+off)/8),sd)*3),bx=(x+off)%bw,cy=(base-y)%5;let k=cy===4||bx===0?0:cy===3?1:2;if(k>=1&&gVN(x*.2,y*.25,sd+3)>.8)k=10+(k>1?1:0);return k};
+  const flag=(x,y)=>{const o=(Math.floor(y/12)%2)*9,bx=(x+o)%18,by=y%12;if(bx===0||by===0)return 1;if(gVN(x*.12,y*.12,9)>.84)return 20;return gVN(Math.floor((x+o)/18),Math.floor(y/12),5)>.55?3:2};
+  /* the floor up top (a few drifts of mud blown up onto the flags) */
+  for(let x=0;x<fw;x++)for(let y=back(x);y<=front(x);y++)put(X0+x,yT+y,flag(x,y));
+  /* the railing, painted back to front so the near stretches cover what is behind them: each cell a column P high, its top lit */
+  for(let y=0;y<dp;y++)for(let x=0;x<fw;x++){if(!ring(x,y)||fallen(x,y))continue;const h=P-(gVN(x*.25,y*.25,4)>.8?4:0)/* chipped */;
+    for(let z=1;z<=h;z++)put(X0+x,yT+y-z,stone(X0+x,yT+y-z,yT+y));put(X0+x,yT+y-h,30);if(!ring(x,y-1)||fallen(x,y-1))put(X0+x,yT+y-h-1,30)}
+  /* the walls below the floor: the near sides of the octagon, stacked stone down to the mud; lichen creeping up from the foot */
+  if(!T.top)for(let x=0;x<fw;x++){const f=front(x);for(let y=1;y<=fh;y++){const yy=yT+f+y;let k=stone(X0+x,yy,yT+f+fh);if(k===2&&gVN(x*.15,yy*.2,sd+7)>.58+.4*(1-y/fh))k=11;put(X0+x,yy,k)}
+      if(!ring(x,f)||fallen(x,f)){}/* a gap in the railing: the face's top edge shows */}
+  /* windows: a dark slit on each upper floor, and the doorway at the foot */
+  if(!T.top){const fl=(T.fl||3);for(let q=1;q<fl;q++)for(const fx of[.32,.68]){const x=Math.round(fw*fx),yb=yT+front(x)+fh-q*TWR.FLH+6;for(let y=yb-14;y<=yb;y++)for(let o=-1;o<=1;o++)if(!(y<yb-12&&o))put(X0+x+o,y,50)}
+    const dx=Math.round(fw/2),yb=yT+front(dx)+fh;for(let y=yb-30;y<=yb;y++)for(let o=-8;o<=8;o++){if(Math.hypot(o,Math.max(0,yb-22-y))<=8)put(X0+dx+o,y,50)}}
+  const C={0:CRG_R[0],1:CRG_R[1],2:CRG_R[2],3:[170,164,154],10:CRG_LCH[0],11:[74,92,52]/* moss */,20:[64,54,44],30:CRG_R[3],50:[0,0,0]};
+  for(let q=0;q<W0*H0;q++){const v=M[q];if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&M[q-1]>=0)||(x<W0-1&&M[q+1]>=0)||(y>0&&M[q-W0]>=0)||(y<H0-1&&M[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
+    const col=C[v]||CRG_R[1],p=q*4;D[p]=col[0];D[p+1]=col[1];D[p+2]=col[2];D[p+3]=255}
+  g.putImageData(id,0,0);return T.art={c:cv,W0,H0,ty:yT,fy:yT+dp-1,lift:fh}}
 /* the statue on the top floor: the grounds' hooded figure, big, chipped (a bomb brings it down) */
 function towerStatue(T){if(!T.st)T.st={w:2,h:2,huge:1,kind:'mourner',sd:(T.sd||7)*13};return T.st}
-function drawTower(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),dx=X(T.x)-2*u,dy=Y(T.y)-A.ty*u;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(NESA?nesFlat(A.c):A.c,dx,dy,A.W0*u,A.H0*u);
-  if(T.statue!==0){const S=towerStatue(T),B=gStatueArt(S),sx=X(T.x+T.w/2)-B.W0/2*u,sy=Y(T.y+T.d/2+1)-B.H0*u;ctx.drawImage(NESA?nesFlat(B.c):B.c,sx,sy,B.W0*u,B.H0*u)}ctx.restore()}
+function drawTower(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),dx=X(T.x)-2*u,dy=Y(T.y)-(A.ty+A.lift)*u/* its foot on its own footprint's south edge, the top lifted by its height */;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(NESA?nesFlat(A.c):A.c,dx,dy,A.W0*u,A.H0*u);
+  if(T.statue!==0){const S=towerStatue(T),B=gStatueArt(S),sx=X(T.x+T.w/2)-B.W0/2*u,sy=Y(T.y+T.d/2+1)-(B.H0+A.lift)*u;ctx.drawImage(NESA?nesFlat(B.c):B.c,sx,sy,B.W0*u,B.H0*u)}ctx.restore()}
 /* the tower's height where the statue's top is, for a creature perched on it (art px above the floor) */
-function towerStatueTop(T){const B=gStatueArt(towerStatue(T));return B.H0-6}
+function towerStatueTop(T){const B=gStatueArt(towerStatue(T));return B.H0-6+gTowerArt(T).lift}
 // GIANT SALAMANDER (the bog; design bible: Region layout, the Bog). Like the Chinese giant salamander grown about as long as he is tall: a flat,
 // broad head with a wide lipless grin and two tiny beady eyes, a long low body hung with wrinkled flaps of skin along its flanks, four stumpy
 // splayed legs, and a thick paddle of a tail. Mottled mud brown, camouflaged on the peat, slick and loose-skinned; only its small bright green eyes give it away. It lies dead
