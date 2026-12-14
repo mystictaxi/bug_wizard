@@ -1,0 +1,21 @@
+{
+  "title": "Player, front view",
+  "note": "Upgrade room, plain floor. Front facing (and the two diagonals, which are the front turned): standing, mid-stride, full light; CRT off and on.",
+  "map": "upgrades",
+  "look": "nes",
+  "view": [3, 3],
+  "zoom": 3,
+  "each": "P.x=23;P.y=17;P.vx=P.vy=0;P.d8=2;P.walkPh=0;UNLIT=0",
+  "rows": [
+    {"label": "CRT off", "js": "RETRO.m=0"},
+    {"label": "CRT on", "js": "RETRO.m=1"}
+  ],
+  "cols": [
+    {"label": "Standing", "js": ""},
+    {"label": "Mid-stride", "js": "P.vx=0.001;P.vy=3;P.walkPh=0.25"},
+    {"label": "Full light", "js": "UNLIT=1"},
+    {"label": "Down-left", "js": "P.d8=3"},
+    {"label": "Down-right", "js": "P.d8=1"}
+  ],
+  "settle": 6
+}
