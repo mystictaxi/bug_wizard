@@ -59,8 +59,6 @@ function chopTick(){// candlelit: the sword hacks through closet doors and webs,
   const n=(chopHits.get(tg.k)||0)+1;
   if(tg.door){burst(tg.x,tg.y,8,'#8a5a32',4);shake=Math.max(shake,.1);if(n>=3){chopHits.delete(tg.k);for(const kk of[tg.k,tg.k+1])if(solid[kk]===8){solid[kk]=0;furn[kk]=0}fieldDirty=true;sfx('crack');burst(tg.x+.5,tg.y,22,'#a8743e',6);txt(tg.x+.5,tg.y-1,'SMASHED','#e8c890',15)}else{chopHits.set(tg.k,n);txt(tg.x,tg.y-.8,'×'.repeat(n),'#e8c890',12)}}
   else{burst(tg.x,tg.y,8,'#efe6d8',3);if(tg.k<0)return;if(n>=3){chopHits.delete(tg.k);const cx=tg.k%W,cy=tg.k/W|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const kk=cx+a+(cy+b)*W;if(kk>=0&&kk<N){webT[kk]=0;chopHits.delete(kk)}}if(P.webbed>0)P.webbed=0;burst(tg.x,tg.y,18,'#efe6d8',4);txt(tg.x,tg.y-.8,'CUT','#efe6d8',14)}else{chopHits.set(tg.k,n)}}}
-function upFlame(){if(P.flame>=8)return;sfx('up');P.flame++;const c=FL_COL[P.flame-1];showBanner(CANDLE()?'BLADE LEVEL '+P.flame:'FLAME LEVEL '+P.flame,CANDLE()?`reach ${swordR().toFixed(1)} tiles · faster swings`:`reach ${flameR().toFixed(1)} tiles · hotter, wider stream`,`rgb(${c})`);burst(P.x,P.y,24,`rgb(${c})`,5);hitstop=.15;shake=.35}
-function upSword(){if(P.sword>=8)return;P.sword++;sfx('up');showBanner('SWORD LEVEL '+P.sword,`reach ${swordR().toFixed(1)} tiles · harder blows`,'#d8dde4')}
 /* one blow of the sword: an arc of half-width arc (radians) round angle A, reach SR, D the damage a big foe takes (nests, heads and the stunned take more) */
 /* the held sword's two-handed swing (owner, Dec 11): SW_DUR s long; it is raised overhead for the first SW_UP of it, then cuts down and across the aim, and the blow lands as the cut passes SW_LAND */
 const SW_DUR=.34,SW_UP=.38,SW_LAND=.4;
@@ -86,7 +84,6 @@ function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math
   for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||sg.sw===P.swId||!inArc(sg.x,sg.y,(SEGR*(c.sz||1))))return;sg.sw=P.swId;hit=true;
     if(i===0&&(!BC(c)||sg.flesh))hurtCent(c,D*1.2,sg);else if(sg.flesh){hurtCent(c,D*.9,sg);recoil(c)}else if(BC(c)){sfx('clang')}else{sg.armor--;burst(sg.x,sg.y,8,'#8a6a50',4);if(sg.armor<=0){sg.flesh=true;burst(sg.x,sg.y,14,'#e07a8a',5);txt(sg.x,sg.y-.7,'ARMOR OFF','#ffcf5a',16)}}});
   if(hit){sfx('clang');shake=Math.max(shake,.12);hitstop=Math.max(hitstop,.04);burst(P.x+Math.cos(A)*1,P.y+Math.sin(A)*1,10,'#fff6d8',5)}return hit}
-/* an upgrade goes to whichever weapon is in hand when it comes (owner, Dec 11) */function upHeld(){if(SWD())upSword();else upFlame()}
 /* Tab or middle mouse (or the phone's Sword/Flame button): one weapon in hand at a time; the flamethrower hangs on his back with its torch lit while the sword is out */
 function swapWeapon(){if(state!=='play'||CANDLE()||P.cocoon)return;P.weapon=P.weapon==='sword'?'flame':'sword';jets.length=0;FJ.on=0;P.swordT=0;P.swordCd=Math.max(P.swordCd,.15);sfx(P.weapon==='sword'?'slash':'whoosh');updBtns()}
 function upArmor(){sfx('up');P.amax=Math.min(16,P.amax+2);P.armor=P.amax;showBanner('ARMOR UPGRADE','max armor '+Math.min(16,P.amax),'#cfd6de');txt(P.x,P.y-1.6,'ARMOR UPGRADE','#cfd6de',20);txt(P.x,P.y-.9,'max armor '+P.amax,'#b9c2cc',15);burst(P.x,P.y,18,'#cfd6de',5);hitstop=.1;shake=.3}
