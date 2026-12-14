@@ -1,0 +1,39 @@
+{
+  "title": "Eye glow: before and after, in the dark",
+  "note": "Only eyes glow: a two-step halo of flat pixels round each eye (half, then a quarter of its colour), shown where it is brighter than what's under it. The player stands 6 tiles off so his torch doesn't reach. Bog mud at night.",
+  "map": "crags",
+  "look": "nes",
+  "view": [
+    5,
+    3
+  ],
+  "zoom": 4,
+  "anchor": "[P.x+6,P.y]",
+  "setup": "BOOTS=1;crgToxic=()=>{}",
+  "each": "dflies.length=0;salas.length=0;mites.length=0;spawnSmall.wetOk=1;P.d8=6",
+  "rows": [
+    {
+      "label": "Bugs",
+      "js": "for(const[k,dx,dy]of[['slick',-1.4,-.4],['acid',0,.5],['slick',1.4,-.2]]){spawnSmall(k,P.x+6+dx,P.y+dy);const m=mites[mites.length-1];if(!m)continue;m.x=P.x+6+dx;m.y=P.y+dy;m.h=Math.PI/2;m.sp=0;m.spd=0;m.nest={fx:m.x,fy:m.y}}"
+    },
+    {
+      "label": "Salamander",
+      "js": "salas.push({kind:'sala',x:P.x+6,y:P.y,h:Math.PI/2,st:'lurk',hp:90,max:90,vx:0,vy:0,T:1e9,cd:1e9,ph:0,pin:1})"
+    },
+    {
+      "label": "Dragonfly",
+      "js": "dflies.push({kind:'dfly',x:P.x+6,y:P.y,z:DF.Z,h:Math.PI/2,vx:0,vy:0,st:'hover',k:0,T:1e9,hp:DF.HP,max:DF.HP,flash:0,cd:1e9,ph:0,pin:1})"
+    }
+  ],
+  "cols": [
+    {
+      "label": "Before (no glow)",
+      "js": "RETRO.eg=0"
+    },
+    {
+      "label": "After (eye glow)",
+      "js": "RETRO.eg=1"
+    }
+  ],
+  "settle": 6
+}

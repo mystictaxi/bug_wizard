@@ -23,7 +23,7 @@ function dflyParts(fr,bite){const P=[],S=.6;
 function dflyGrid(v,fr,bite){const k=v+'|'+fr+'|'+bite;let G=DF.g.get(k);if(!G){G=pmGrid(dflyParts(fr,bite),PM_ANG[v],40,40,20,24);DF.g.set(k,G)}return G}
 function dflyArt(v,mir,fr,bite,L){const k=v+'|'+mir+'|'+fr+'|'+bite+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=DF.c.get(k);if(c)return c;if(DF.c.size>600)DF.c.clear();
   /* a bug: near black all over (the ramp keeps it dark however lit), the rim only where a light reaches it */
-  c=pmLit(dflyGrid(v,fr,bite),DF_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,20,{E:'#ff1430'}/* red eyes, like the striders', to stand out on the green scum */,{w:1},mir);DF.c.set(k,c);return c}
+  c=pmLit(dflyGrid(v,fr,bite),DF_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,20,{E:EYE_RED}/* red eyes, like the striders', to stand out on the green scum */,{w:1},mir);DF.c.set(k,c);return c}
 function drawDfly(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDfly(e),TS*.6,1.8);if(NESA&&!drawDfly.k){drawDfly.k=1;try{nesKeep(()=>drawDfly(e))}finally{drawDfly.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const z=Math.round(e.z+(e.st==='aim'?0:Math.round(Math.sin(t*3+e.ph)*.6))),fr=e.st==='fall'?1:Math.floor(t*(e.st==='aim'||e.st==='dive'?36:26)+e.ph*7)%3,bite=e.st==='aim'||e.st==='dive'?1:0;
