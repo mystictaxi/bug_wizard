@@ -1,0 +1,19 @@
+{
+  "title": "Abbey front (forest top) beside the player",
+  "note": "The castle front restyled: stained windows, lit door torches, framed walnut double doors. Player on the forecourt for scale.",
+  "map": "forest",
+  "look": "nes",
+  "view": [16, 11],
+  "anchor": [43, 2.5],
+  "each": "P.x=40.2;P.y=4.6",
+  "rows": [
+    {"label": "Night (torches)", "js": "setUnlit(0)"},
+    {"label": "Unlit (full light)", "js": "setUnlit(1)"}
+  ],
+  "cols": [
+    {"label": "Player front", "js": "P.d8=2"},
+    {"label": "Player side", "js": "P.d8=0"},
+    {"label": "Player back", "js": "P.d8=6"}
+  ],
+  "settle": 10
+}
