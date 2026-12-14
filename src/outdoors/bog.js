@@ -11,6 +11,13 @@ const BOG_ARENA=9;/* the snapping turtle's ring of boards, its radius in tiles *
 function bogOct(p,q){const dx=q[0]-p[0],dy=q[1]-p[1],ax=Math.abs(dx),ay=Math.abs(dy),e=1e-6;if(ax<e||ay<e||Math.abs(ax-ay)<e)return[q];
   const m=Math.min(ax,ay),sx=Math.sign(dx),sy=Math.sign(dy),rx=ax>ay?(ax-m)*sx:0,ry=ay>ax?(ay-m)*sy:0,h=Math.abs(rx+ry)>=2?Math.round(Math.abs(rx+ry)/2)*Math.sign(rx+ry):0,hx=rx?h:0,hy=ry?h:0;
   const out=[];if(hx||hy)out.push([p[0]+hx,p[1]+hy]);out.push([p[0]+hx+m*sx,p[1]+hy+m*sy]);out.push(q);return out}
+/* the other ways to run from p to q in the 8 facings: the diagonal first, or the straight first */
+function bogOct2(p,q,mode){const dx=q[0]-p[0],dy=q[1]-p[1],ax=Math.abs(dx),ay=Math.abs(dy),m=Math.min(ax,ay),sx=Math.sign(dx),sy=Math.sign(dy);if(mode===0)return bogOct(p,q);
+  const D=[m*sx,m*sy];if(ax<1e-6||ay<1e-6||Math.abs(ax-ay)<1e-6)return[q];return mode===1?[[p[0]+D[0],p[1]+D[1]],q]:[[q[0]-D[0],q[1]-D[1]],q]}
+/* a walk of boards up to a hut's door: square on to the door for its last few tiles, and never under or across a hut on the way */
+function bogHutSpur(P0,door,out,huts){const A=[door[0],door[1]+out],hit=pts=>{let n=0,p=P0;for(const q of pts){for(let t=0;t<=1;t+=.05){const x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t;for(const R of huts)if(x>R.x-1&&x<R.x+R.w+1&&y>R.y-1&&y<R.y+R.d+1)n++}p=q}return n};
+  const C=[];for(const mid of[null,[P0[0],A[1]],[A[0],P0[1]]])for(let m=0;m<3;m++)for(let m2=0;m2<3;m2++){if(!mid&&m2)continue;const pts=mid?[...bogOct2(P0,mid,m),...bogOct2(mid,A,m2)]:bogOct2(P0,A,m);C.push([hit(pts)*100+pts.length,pts])}
+  C.sort((a,b)=>a[0]-b[0]);return[...C[0][1],door]}
 function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Array(N),FH:new Uint8Array(N),RP:new Uint8Array(N),runs:[],ramps:[]};
   /* you come in at the top; Worb's hut stands in the bottom right corner, the boardwalk winding down to it */
   const hx=rx+rw-16,hy=ry+rh-14;G.isle={x:hx+3,y0:hy-3,x0:hx,x1:hx+6,yb:hy};mark(hx-3,hy-9,14,14,0);const H=G.isle;
@@ -25,7 +32,7 @@ function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Ar
     for(const sd of[1,-1]){const cx=P0[0]-uy*sd*7.5,cy=P0[1]+ux*sd*7.5,w=7,d=5,x0=Math.round(cx-w/2),y0=Math.round(cy-d/2);
       if(x0<rx+4||y0<ry+5||x0+w>rx+rw-4||y0+d>ry+rh-6||Math.hypot(cx-H.x,cy-hy)<15||Math.hypot(cx-L1.start[0],cy-L1.start[1])<10||G.ruins.some(R=>Math.hypot(R.x-x0,R.y-y0)<12))continue;
       if(main.some(m=>m[0]>x0-2&&m[0]<x0+w+2&&m[1]>y0-2&&m[1]<y0+d+2))continue;/* clear of the walk itself */
-      const north=P0[1]<y0+d/2,dx=x0+3.5,dy=north?y0-.6:y0+d+.4,ix=x0+3.5,iy=y0+d/2;bw.push([P0[0],P0[1],dx,dy,2],[dx,dy,ix,iy,2]);mark(x0-2,y0-2,w+4,d+4,0);G.ruins.push({x:x0,y:y0,w,d,north,pl,v:G.ruins.length});break}}
+      const north=P0[1]<y0+d/2,dx=x0+3.5,dy=north?y0-.4:y0+d+.3;/* the boards stop on the doorstep: the hut's own floor is inside */{let pp=P0;for(const q of bogHutSpur(P0,[dx,dy],north?-3.1:3.2,[...G.ruins,{x:x0,y:y0,w,d}])){bw.push([pp[0],pp[1],q[0],q[1],2]);pp=q}}mark(x0-2,y0-2,w+4,d+4,0);G.ruins.push({x:x0,y:y0,w,d,north,pl,v:G.ruins.length});break}}
   /* a few breaks in the walk, crossed on foot through the mud */
   for(const[f,R]of[[.22,1.6],[.45,3.2],[.68,2.4],[.86,3.6]]){/* some short, some long enough that you're sinking before you reach the next plank */const P0=main[Math.round(f*(main.length-1))];for(let y=Math.floor(P0[1]-R);y<=P0[1]+R;y++)for(let x=Math.floor(P0[0]-R);x<=P0[0]+R;x++)if(Math.hypot(x+.5-P0[0],y+.5-P0[1])<=R+.3)GM[x+y*W]=1;gp.push({x:P0[0],y:P0[1],r:R});const M=Math.ceil(R)+2;mark(Math.floor(P0[0])-M,Math.floor(P0[1])-M,2*M+1,2*M+1,0)/* no pool in a break */}
   /* branches off the walk, out over the pools to the bog's far sides */
