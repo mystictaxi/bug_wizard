@@ -52,7 +52,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   /* the abbey: the hand-laid south half, as the level file gives it, and the cloister's arcade (piers round the garth, 5 apart) */
   for(const a of J.abbey||[])R.push(Object.assign({},base,{role:'abbey',wing:'abbey',grade:'chamber'},a));
   {const c=(J.abbey||[]).find(a=>a.id==='ab_cloister');if(c){const[x,y,w,h]=c.rects[0],m=x+w/2;/* the cloister: a hall of piers 4 apart all through it, the walk from the refectory to the church doors kept clear down the middle */for(let yy=y+3;yy<y+h-2;yy+=4)for(let xx=x+2;xx<x+w-1;xx+=4){if(Math.abs(xx+.5-m)<3)continue;cols.push([xx,yy,1,4.4,'pier'])}}}
-  {const c=(J.abbey||[]).find(a=>a.id==='ab_court');if(c){const[x,y,w,h]=c.rects[0];/* the scriptorium: a pair of piers either side of the desks */const m=Math.round(x+w/2);for(const yy of[y+3,y+h-4])for(const xx of[m-12,m+11])cols.push([xx,yy,1,4.4,'pier'])/* a pair each side, just off the desk blocks */}}
+  {const c=(J.abbey||[]).find(a=>a.id==='ab_court');if(c){const[x,y,w,h]=c.rects[0];/* the scriptorium: piers, desks, piers on both sides of the walk */const m=Math.round(x+w/2);for(const yy of[y+3,y+h-4])for(const xx of[m-12,m-3,m+2,m+11])cols.push([xx,yy,1,4.4,'pier'])/* each side: a pair of piers, the desks (books centred over them), a pair of piers by the walk */}}
   J.regions=R;J.deep=[];J.cols=cols;levelIn(J);return J}
 // the statue halls: stone monks at prayer on plinths (2x2 tiles) in two rows of two, on the
 // chamber's axes (a lane 4 tiles wide down the middle, 3 round the walls), and the dead lie about in the water as skeletons in the player's proportions (big skull, short body: ch, as the forest's)
@@ -110,7 +110,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   // the light; shelves of books along the north wall. The books are in the water now (crypt-flotsam.js)
   {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the walk's middle line (between tiles m-1 and m) */;for(const dx of[-9,-5,3,7])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx;/* mirrored about the walk */
       if(run(dxx,y+b,2,FT.DESK,2,0))put(dxx+(dx<0?1:0),y+b+1,FT.CHAIR,2,0)}
-    run(m-9,y,6,FT.BOOKCASE,2,0);run(m+3,y,6,FT.BOOKCASE,2,0)/* lined up over the desk blocks */}}
+    run(m-8,y,4,FT.BOOKCASE,2,0);run(m+4,y,4,FT.BOOKCASE,2,0)/* centred over the desk blocks */}}
   // the library, off the alley's west side (the way in is its east wall's middle): tall bookcases on the north wall, free-standing book stacks in its west half to weave between,
   // reading desks (the scriptorium's) with their stools in the east half, the walk from the door kept clear
   {const r=RR('ab_library');if(r){const[x,y,w,h]=r;run(x+1,y,4,FT.BOOKCASE,2,0);run(x+7,y,4,FT.BOOKCASE,2,0)/* tall cases on the north wall */;for(const b of[4,8])run(x+1,y+b,4,FT.BSTACK,2,0)/* stacks out in the room */;
