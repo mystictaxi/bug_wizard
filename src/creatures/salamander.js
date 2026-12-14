@@ -34,8 +34,12 @@ function salParts(pose,fr,sd){const P=[],ph=fr*Math.PI/2,walk=(pose===''||pose==
   for(const s of[-1,1]){P.push({x:hx+2.4,y:hy+s*4.4,z:6+hz+(op?1.6:0),a:.9,b:.9,c:.8,m:'E',under:1});/* tiny beady eyes, far apart */P.push({x:hx+5,y:hy+s*1.4,z:4.8+hz+(op?1.6:0),a:.45,b:.45,c:.4,m:'K'})}/* nostrils */
   const K=SL.SC;for(const q of P){q.x*=K;q.y*=K;q.z*=K;q.a*=K;q.b*=K;q.c*=K;if(q.kx!==undefined){q.kx*=K;q.ky*=K}}/* the whole beast scaled to the player */
   return P}
-function salGrid(v,pose,fr,sd){const k=v+'|'+pose+'|'+fr+'|'+sd;let G=SL.g.get(k);if(!G){G=pmGrid(salParts(pose,fr,sd),PM_ANG[v],68,80,34,46,{step:1.3,blot:.7});SL.g.set(k,G)}return G}
-function salArt(v,mir,pose,fr,sd,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+sd+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=SL.c.get(k);if(c)return c;if(SL.c.size>500)SL.c.clear();
+/* the drawn sheet (art/sala.png, made from these parts by tools/art/bake-sala.js, then free to edit by hand): rows S, SE, E, NE, N; columns the
+   still pose, step A, step B, bite wind-up, bite, tail curled to its right, whipped round to its right, curled to its left, whipped to its left */
+const SL_COLS=9,SL_SHEET=sprSheet(/*@PNG art/sala.png@*/,68,80,5,SL_COLS,sprKey(SL_RAMP,{E:'#39ff14'}),()=>SL.c.clear()/* drop anything lit before it loaded */);
+function salCol(pose,fr,sd){return pose==='bwind'?3:pose==='bite'?4:pose==='twind'?(sd>0?5:7):pose==='whip'?(sd>0?6:8):fr===1?1:fr===3?2:0}
+function salGrid(v,pose,fr,sd){if(SL_SHEET.ready&&!SL.code)return SL_SHEET.G[v*SL_COLS+salCol(pose,fr,sd)];/* SL.code: built from the parts (the bake, a before/after) */const k=v+'|'+pose+'|'+fr+'|'+sd;let G=SL.g.get(k);if(!G){G=pmGrid(salParts(pose,fr,sd),PM_ANG[v],68,80,34,46,{step:1.3,blot:.7});SL.g.set(k,G)}return G}
+function salArt(v,mir,pose,fr,sd,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+sd+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(SL.code?'|c':'');let c=SL.c.get(k);if(c)return c;if(SL.c.size>500)SL.c.clear();
   c=pmLit(salGrid(v,pose,fr,mir?-sd:sd),SL_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,34,{E:'#39ff14'}/* bright green eyes, kept as they are */,null,mir);SL.c.set(k,c);return c}
 function salWet(e){const G=gard,k=Math.floor(e.x)+Math.floor(e.y)*W;return!!(G&&G.wet&&G.wet[k]&&!(G.bwT&&G.bwT[k]))}
 function drawSala(e){if(e.st==='hide')return;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawSala(e),TS*1.2,1.4);if(NESA&&!drawSala.k){drawSala.k=1;try{nesKeep(()=>drawSala(e))}finally{drawSala.k=0}return}

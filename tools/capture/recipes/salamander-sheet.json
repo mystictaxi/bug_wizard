@@ -1,0 +1,61 @@
+{
+ "title": "Giant salamander: built from parts (before) and drawn from its sheet (after)",
+ "note": "art/sala.png, painted in key colours and relit by the game. Beside the player on a plain floor; the two columns should match pixel for pixel.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  7,
+  4
+ ],
+ "zoom": 3,
+ "each": "(typeof dflies!=='undefined')&&(dflies.length=0);SL.code=0;salas.length=0;P.d8=2;salas.push({kind:'sala',x:P.x+2.4,y:P.y+.05,h:Math.PI/2,st:'crawl',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:1e9,fr:0,sd:1,bt:1e9,pin:1})",
+ "rows": [
+  {
+   "label": "S",
+   "js": "salas[0].h=Math.PI/2"
+  },
+  {
+   "label": "SE",
+   "js": "salas[0].h=Math.PI/4"
+  },
+  {
+   "label": "E",
+   "js": "salas[0].h=0"
+  },
+  {
+   "label": "NE",
+   "js": "salas[0].h=-Math.PI/4"
+  },
+  {
+   "label": "N",
+   "js": "salas[0].h=-Math.PI/2"
+  },
+  {
+   "label": "W (mirrored)",
+   "js": "salas[0].h=Math.PI"
+  },
+  {
+   "label": "Step",
+   "js": "salas[0].h=0;salas[0].fr=1"
+  },
+  {
+   "label": "Bite",
+   "js": "salas[0].h=Math.PI;salas[0].st='bite'"
+  },
+  {
+   "label": "Tail whip",
+   "js": "salas[0].h=Math.PI/2;salas[0].st='whip'"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Before: built from parts",
+   "js": "SL.code=1"
+  },
+  {
+   "label": "After: from the sheet",
+   "js": "SL.code=0"
+  }
+ ],
+ "settle": 6
+}

@@ -179,6 +179,7 @@ creatures/npcs/survivor.js
 creatures/undead/ghoul.js
 creatures/undead/ghoul-pack.js
 creatures/pixel-model.js
+creatures/sprite-sheet.js
 creatures/bugs/dragonfly.js
 creatures/salamander.js
 creatures/turtle.js
