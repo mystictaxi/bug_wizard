@@ -199,7 +199,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `cart/hawk.js` | 76 | BIRDC, birdArt, BIRDFLY, birdFlyArt, birdChirp, BIRD_SWARM, birdTick, BLF, birdField, birdStep, birdFly, birdGuard, birdLead |
 | `cart/thieves.js` | 50 | thiefNest, TF, tStep, thiefTick, theftSound, THIEVES, spawnThief, theftTick, cartBust, rebuildTick, strayTick |
 | `player/death.js` | 46 | deathT, DIE_T, swarmAt, cartDeath, deathTick, swarmLoss, restNest, cocoonSpot, cocoonTick, BSNAP, bossSnap, bossReset |
-| `player/candle.js` | 74 | CND, CNDL, cndOn, cndReset, cndGround, cndFoeNear, cndWhy, cndCan, cndNear, cndPlant, cndTake, cndDeath, cndWake, cndTick, CND_K, CND_BOWL, cndH, cndArt, cndFlame, cndDraw, cndQueue, cndPanel |
+| `player/death-reset.js` | 19 | RS, rsCopy, RS_LISTS, rsSnap, rsWake |
+| `player/candle.js` | 75 | CND, CNDL, cndOn, cndReset, cndGround, cndFoeNear, cndWhy, cndCan, cndNear, cndPlant, cndTake, cndDeath, cndWake, cndTick, CND_K, CND_BOWL, cndH, cndArt, cndFlame, cndDraw, cndQueue, cndPanel |
 | `core/update.js` | 266 | update |
 | `render/draw-helpers.js` | 14 | X, legs, drawFireOverWalls, pWaterY |
 | `render/cam-zoom.js` | 38 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, viewRect, viewPanels, zoomOut |

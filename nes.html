@@ -5110,19 +5110,38 @@ function bossReset(){if(!BSNAP||!BF)return;const{x0,y0,x1,y1,arr,ns}=BSNAP,A=BS_
   for(const k in n)if(!(k in ns)&&(n[k]==null||typeof n[k]!=='object'))delete n[k];Object.assign(n,ns);
   BF=bfInit();if(BF){BF.open=true;bfDoors(true,true)}debris=[];fieldDirty=true}
 
+// ---- death resets the map's common things (design bible: Magic candle checkpoint). When he wakes at the candle, or where the map began, every
+// common enemy is back as the map started it, the dead ones risen and the live ones back at their posts, and every boost that lay in the map
+// (out in the open, in a chest, in something that burns) lies there again. Bosses (the monastery head, the snapping turtle and its hatchlings)
+// stay as they are. None comes back within a candle's clear ground (CND.foeR) of where he wakes. Gear stays; the boosts he held are gone (stkReset). Taken once, on the first frame of play (cndTick), and put back by cndWake.
+let RS=null;
+// a copy of one enemy as it stood: its own fields, its small lists and plain records copied, anything bigger (a nest, a canvas) shared
+function rsCopy(o){const c={};for(const k in o){const v=o[k];if(Array.isArray(v))c[k]=v.length<64?v.map(e=>e&&typeof e==='object'&&!Array.isArray(e)&&Object.getPrototypeOf(e)===Object.prototype?Object.assign({},e):e):v;
+  else if(v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype&&Object.values(v).every(e=>e==null||typeof e!=='object'))c[k]=Object.assign({},v);else c[k]=v}return c}
+const RS_LISTS=()=>({mites,foes,beetles,cents,ghouls,skBugs,dflies,salas});
+function rsSnap(){const L=RS_LISTS(),G=typeof gard!=='undefined'&&gard;RS={lists:{},str:null,mods:[]};
+  for(const k in L)RS.lists[k]=(L[k]||[]).filter(e=>!e.dead&&!e.studio).map(rsCopy);
+  if(G&&G.striders)RS.str=G.striders.filter(s=>!s.dead).map(rsCopy);
+  /* the boosts lying in the map, and what each one hides in (so one in a chest that's been opened since lies out in front of it) */
+  for(const d of drops)if(d.kind==='mod'&&d.life>0)RS.mods.push({d:rsCopy(d),hf:d.hid?d.hid.map(k=>furn[k]):null})}
+function rsWake(wx,wy){if(!RS)return;const L=RS.lists,cp=a=>a.filter(e=>Math.hypot(e.x-wx,e.y-wy)>=CND.foeR).map(rsCopy);/* the ground round where he wakes stays clear (as far as a candle needs to go down) */
+  mites=cp(L.mites);foes=cp(L.foes);beetles=cp(L.beetles);cents=cp(L.cents);ghouls=cp(L.ghouls);skBugs=cp(L.skBugs);dflies=cp(L.dflies);salas=cp(L.salas);
+  P.gheld=null;P.gx=[];const G=typeof gard!=='undefined'&&gard;if(G&&RS.str){G.striders=RS.str.map(rsCopy);for(const Pl of G.pl||[])Pl.awake=0}/* the ponds lie still again till he wades in */
+  drops=drops.filter(d=>d.kind!=='mod');for(const{d,hf}of RS.mods){const n=rsCopy(d);if(n.hid&&n.hid.some((k,i)=>furn[k]!==hf[i]||!solid[k])){n.hid=null;n.rise=0}drops.push(n)}
+  fieldDirty=true}
 // ---- the magic candle (design bible: Magic candle checkpoint): there are no fixed checkpoints. He carries up to three candles and sets one down at a
 // time, from the paused side panel (confirm on a candle: it goes down where he stands; never with the Action button), on safe ground: not in mud,
 // water or webs, nothing hostile near. Where it burns is where he wakes when he dies; each candle brings him back three times (three notched
 // lengths of wax, and it burns down one each time), then it's spent. Action beside it, or confirm on it in the panel, takes it back up, notches
 // and all, so it can be moved on. Dying with none down takes him back to where the map began (the area's title card spot, once those exist).
-// Gear stays, boosts go. Its flame is a real one: it lights the floor round it.
+// Gear stays, boosts go; the common enemies and the boosts lying in the map come back as they were (death-reset.js). Its flame is a real one: it lights the floor round it.
 // Runs on the maps with no camp to wake at: the monastery, the bog and the forest (cndOn). He starts each with three candles (Urnala, who makes
 // them, isn't in any map yet). Nothing lies out in the maps.
 //   max candles carried   notch respawns a candle   foeR no enemy this close (tiles) to set one down   reach Action takes one up from this close
 const CND={max:3,notch:3,foeR:7,reach:1.2};
 let CNDL=[];/* the candle that's down (one at most): {x,y,n notches left,t set down,ph} */let CNDHOME=null;
 function cndOn(){return(CRM||FOM&&!RDM)&&!STUDIO}
-function cndReset(){CNDL=[];CNDHOME=null;P.candles=cndOn()?Array(CND.max).fill(CND.notch):[]}
+function cndReset(){CNDL=[];CNDHOME=null;RS=null;P.candles=cndOn()?Array(CND.max).fill(CND.notch):[]}
 // safe ground: open floor, dry or on the boards, no web, no floor hazard, no stairs, no mud
 function cndGround(x,y){const tx=Math.floor(x),ty=Math.floor(y),k=tx+ty*W;if(k<0||k>=N||solid[k]||furn&&furn[k])return false;
   if(isSolid(tx,ty)||stair&&stair[k]||lvl&&lvl[k])return false;
@@ -5150,10 +5169,11 @@ function cndDeath(){if(deathT>0)return true;P.deaths=(P.deaths||0)+1;stkReset();
 function cndWake(){const d=CNDL[0];let x,y;if(d&&d.n>0){x=d.x;y=d.y+.7;if(!cndGround(x,y)&&!cndGround(x,y-.7+.01)){x=d.x+.8;y=d.y}else if(!cndGround(x,y)){y=d.y}d.n--;
     if(d.n<=0){/* its last: it burns out as he wakes */CNDL.length=0;burst(d.x,d.y-.3,10,'#4a4448',2)}}else{x=CNDHOME[0];y=CNDHOME[1]}
   for(const o of ghoulLetGoAll()){o.st='rec';o.k=0;o.cd=2.2}for(const e of skulls)skullLetGo(e);
+  rsWake(x,y);/* the common enemies and the map's boosts as they were */
   P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.armor=P.amax;P.fuel=100;P.inv=3;P.d8=6;/* facing on, the candle at his back */
   P.webbed=0;P.snare=0;P.glue=0;P.glueT=0;P.stagger=0;P.grabbed=null;P.fly=null;P.slide=0;P.heat=0;P.shield=0;P.sink=0;P.stk=0;P.onShell=null;P.eaten=null;P.z=0;P.plank=0;P.ghN=0;
   for(const m of mites)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<5)m.dead=true;fieldDirty=true;updBtns()}
-function cndTick(){if(!cndOn())return;if(!CNDHOME&&state==='play')CNDHOME=[P.x,P.y]}
+function cndTick(){if(!cndOn())return;if(!CNDHOME&&state==='play'){CNDHOME=[P.x,P.y];rsSnap()/* the map as it starts: death puts its enemies and boosts back (death-reset.js) */}}
 // ---- the look: a fat chibi candle stood in a little iron dish (the abbey candle stands' iron and wax), chunky like the props round it. The wax is three lengths with a darker ring
 // between each; it burns down one length each time it wakes him. A wick and a small flame on top (fire keeps its own colours, and as a real
 // flame it lights the floor round it: lights.js). The wax and dish are toned like a prop (litPick).
