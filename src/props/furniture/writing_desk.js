@@ -8,7 +8,7 @@ if(f===FT.DESK){const K='#000000',WD=['#5c4838','#4a3628','#3a2a20','#2a1e18'],a
     R2(a0+(w?0:1),-5,a1-a0-(w?0:1)-(e?0:1),9,WD[0]);/* the lid, one tone: a lighter rail round a darker lid read as a second outline once the dark took the lid to black */
     R2(a0+(w?0:1),5,a1-a0-(w?0:1)-(e?0:1),6,WD[2]);R2(a0+(w?0:1),10,a1-a0-(w?0:1)-(e?0:1),1,WD[3]);/* the front panel */
     if(!w){R2(0,11,4,5,K);R2(1,11,2,4,WD[2])}if(!e){R2(12,11,4,5,K);R2(13,11,2,4,WD[2])}/* the legs */
-    TBLI=1;try{if(!w){/* a page, half copied */R2(5,-3,8,5,'#8a7e64');R2(6,-2,6,1,'#3a3430');R2(6,0,5,1,'#3a3430')}
-      else if(hs%2){/* an open book */R2(2,-3,4,5,'#8a7e64');R2(7,-3,4,5,'#8a7e64');R2(6,-3,1,5,'#3a3430');R2(3,-2,2,1,'#5a5248');R2(8,-2,2,1,'#5a5248')}
-      else{/* the inkpot and quill */R2(5,-3,5,5,K);R2(6,-2,3,3,'#1a1a24');R2(7,-2,1,1,'#3a3a4a');R2(9,-7,1,5,'#8a7e64');R2(10,-8,1,2,'#8a7e64')}}finally{TBLI=0}}
+    TBLI=1;try{if(!w){/* a page, half copied: pale grey paper (a tan read as brown wood) */R2(5,-3,8,5,'#a2a7bf');R2(6,-2,6,1,'#2c2f42');R2(6,0,5,1,'#2c2f42')}
+      else if(hs%2){/* an open book */R2(2,-3,4,5,'#a2a7bf');R2(7,-3,4,5,'#a2a7bf');R2(6,-3,1,5,'#2c2f42');R2(3,-2,2,1,'#4a4e64');R2(8,-2,2,1,'#4a4e64')}
+      else{/* the inkpot and quill */R2(5,-3,5,5,K);R2(6,-2,3,3,'#1a1a24');R2(7,-2,1,1,'#3a3a4a');R2(9,-7,1,5,'#a2a7bf');R2(10,-8,1,2,'#a2a7bf')}}finally{TBLI=0}}
 }});
