@@ -46,6 +46,10 @@ function boneSprite(b){const S=new Map(),R=(a,c)=>a+Math.random()*(c-a),pk=a=>a[
   else if(p==='prone'){const r=Math.random()<.5?0:1,arms=[[R(.1,.5),R(0,.6)],[-R(.1,.5),-R(0,.6)]];arms[r]=r?[-R(2.5,3),R(-.4,.4)]:[R(2.5,3),R(-.4,.4)];body(A,{cv:R(-.6,.6),arms,legs:[[R(.05,.3),R(-.2,.5)],[-R(.05,.3),-R(-.2,.5)]],v:'b'})}
   else if(p==='curl'){const k=Math.random()<.5?1:-1;body(A,{cv:k*R(1.4,2.2),one:-k,arms:[[k*R(-2.2,-1.4),k*R(-1,-.4)],[k*R(-2.4,-1.6),k*R(-1,-.3)]],legs:[[-k*R(1.1,1.6),k*R(1.8,2.4),4,4],[-k*R(.8,1.3),k*R(1.6,2.2),4,4]],v:'s'})}
   else if(p==='half'){body(A,{half:1,cv:R(-1,1),arms:Math.random()<.5?[[R(.4,1.6),R(-.5,.8)],null]:[[R(.4,1.6),R(-.5,.8)],[-R(.4,1.6),-R(-.5,.8)]],v:pk(['f','s','b'])});const a=A+R(-1,1);long(Math.cos(A)*7+R(-2,2),Math.sin(A)*7+R(-2,2),a,R(4,6))}
+  else if(p==='pile'){/* a heap of the dead's bones heaped at the foot of a wall: long bones crossed under it, skulls piled on them, the top ones furthest back (drawn first, the front ones over them) */
+    for(let q=0,n=5+(Math.random()*3|0);q<n;q++)long(R(-14,6),R(-12,3),R(-.5,.5)+(Math.random()<.5?0:1.5708*.6),R(5,9));
+    const rows=[[[0,-15]],[[-4,-10],[4,-10]],[[-8,-5],[0,-5],[8,-5]],[[-11,0],[-4,0],[4,0],[11,0]]];for(const r of rows)for(const[x,y]of r)if(y>-15||Math.random()<.75)skull(x+R(-1,1),y+R(-1,0),pk(['f','f','s','b']));
+    for(let q=0,n=2+(Math.random()*3|0);q<n;q++)long(R(-14,7),R(1,5),R(-.4,.4),R(4,7))/* and a few lying over the front */}
   else if(p==='scatter'){skull(R(-5,5),R(-5,2),pk(['f','s','b']));for(let q=0,n=2+(Math.random()*3|0);q<n;q++)long(R(-7,4),R(-4,5),R(0,T),R(3,6));for(let q=0,n=Math.random()*3|0;q<n;q++){const x=R(-6,6),y=R(-3,5),a=R(0,T);seg(x,y,x+Math.cos(a)*2,y+Math.sin(a)*2);seg(x+Math.cos(a)*2,y+Math.sin(a)*2,x+Math.cos(a+.7)*4,y+Math.sin(a+.7)*4)}}
   else{skull(0,0,pk(['f','f','s','b']));const r=Math.random();if(r<.4){put(3,2,1);put(4,2,1);put(5,2,1);put(3,1,1)}else if(r<.7)long(R(-6,-2),R(2,4),R(0,T),R(3,5))}
   const out=[],has=(x,y)=>S.has(x+','+y);for(const[x,y,c]of S.values()){if(!has(x,y+1))out.push([x,y+1,4]);out.push([x,y,c===1&&!has(x,y+1)?5:c])}return out}

@@ -159,6 +159,15 @@ function cryptChestOrbs(){const pool=Object.keys(MODS);(L1.chests||[]).forEach((
 // shove a chest open: lean on it (pressed against any side of it) for a moment; the lid scrapes off and the orb inside rises
 function cryptChestTick(dt){if(state!=='play')return;for(const c of L1.chests||[]){if(furn[c.ks[0]]!==FT.CHEST)continue;const dx=Math.max(c.x-P.x,0,P.x-(c.x+2)),dy=Math.max(c.y-P.y,0,P.y-(c.y+1));
     if(Math.hypot(dx,dy)<.62&&Math.hypot(P.inx||0,P.iny||0)>.3){c.t+=dt;if(c.t>.35){for(const k of c.ks)furn[k]=FT.CHESTO;sfx('crack');shake=Math.max(shake,.12);burst(c.x+1.6,c.y+.6,10,'#2c367a',3);for(const d of drops)if(d.hid&&d.hid.some(k=>c.ks.includes(k))){const cx=Math.min(c.x+1.6,Math.max(c.x+.4,P.x)),cy=Math.min(c.y+.6,Math.max(c.y+.4,P.y)),dx=P.x-cx,dy=P.y-cy,l=Math.hypot(dx,dy)||1;d.hid=null;d.rise=0;d.x=cx+dx/l*.9;d.y=cy+dy/l*.9}/* it comes out on his side, never into the wall behind */}}else c.t=Math.max(0,c.t-dt*2)}}
+/* the maze is a charnel: heaps of the dead's bones at the foot of its walls (most under the tall north faces, a few against the sides) and loose
+   bones and skulls lying all over its floor; the abbey keeps none */
+/* the maze's south edge: where the long hall from the choir comes into it */function cryptMazeY(){const r=(L1.regions||[]).find(q=>q.id==='ab_north');return r?r.rects[0][1]:0}
+const CRY_BONES={PILE:.55/* the chance a stretch of wall foot gets a heap */,GAP:4/* tiles between heaps */,LOOSE:9/* floor tiles to one loose lot */};
+function cryptBones(){const MZ=cryptMazeY();if(!MZ)return;const fl=k=>{const x=k%W,y=(k/W)|0;return x>1&&y>1&&x<W-2&&y<MZ&&!solid[k]&&!(L1.abR&&L1.abR(x+.5,y+.5))},near=(x,y,r)=>bones.some(o=>Math.hypot(o.x-x,o.y-y)<r),fx=()=>Math.random()<.5?1:-1;
+  const ks=[];for(let k=0;k<N;k++)if(fl(k))ks.push(k);shuffle(ks);
+  for(const k of ks){const x=k%W,y=(k/W)|0;if(solid[k-W]&&!solid[k+W]&&Math.random()<CRY_BONES.PILE&&!near(x+.5,y+1.2,CRY_BONES.GAP))bones.push({x:x+.5,y:y+1.2,p:'pile',fx:fx(),ch:1});
+    else if((solid[k-1]||solid[k+1])&&!solid[k-W]&&Math.random()<.12&&!near(x+.5,y+.5,CRY_BONES.GAP+1))bones.push({x:x+(solid[k-1]?.35:.65),y:y+.5,p:'pile',fx:solid[k-1]?1:-1,ch:1})}
+  const want=Math.round(ks.length/CRY_BONES.LOOSE),P=['scatter','scatter','skull','skull','half','sprawl','prone','curl'];for(let q=0,tr=0;q<want&&tr<want*10;tr++){const k=ks[Math.floor(Math.random()*ks.length)],x=k%W+.2+Math.random()*.6,y=((k/W)|0)+.2+Math.random()*.6;if(near(x,y,1.6))continue;bones.push({x,y,p:P[Math.random()*P.length|0],fx:fx(),ch:1});q++}}
 function cryptDress(){cryptChests();L1.regions.forEach((r,ri)=>{if(!/^tomb/.test(r.id))return;const[x,y,w,h]=r.rects[0],cx=[x+Math.floor(w/2)-4,x+Math.ceil(w/2)+2],cy=[y+3,y+h-5],put=[];
     for(const a of cx)for(const b of cy)if(Math.random()<.85)put.push([a,b]);while(put.length<2){const a=cx[put.length],b=cy[put.length];put.push([a,b])}
     for(const[a,b]of put){const ks=[a+b*W,a+1+b*W,a+(b+1)*W,a+1+(b+1)*W];if(ks.some(k=>solid[k]))continue;/* no statues */}

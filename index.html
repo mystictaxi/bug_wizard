@@ -1301,6 +1301,15 @@ function cryptChestOrbs(){const pool=Object.keys(MODS);(L1.chests||[]).forEach((
 // shove a chest open: lean on it (pressed against any side of it) for a moment; the lid scrapes off and the orb inside rises
 function cryptChestTick(dt){if(state!=='play')return;for(const c of L1.chests||[]){if(furn[c.ks[0]]!==FT.CHEST)continue;const dx=Math.max(c.x-P.x,0,P.x-(c.x+2)),dy=Math.max(c.y-P.y,0,P.y-(c.y+1));
     if(Math.hypot(dx,dy)<.62&&Math.hypot(P.inx||0,P.iny||0)>.3){c.t+=dt;if(c.t>.35){for(const k of c.ks)furn[k]=FT.CHESTO;sfx('crack');shake=Math.max(shake,.12);burst(c.x+1.6,c.y+.6,10,'#2c367a',3);for(const d of drops)if(d.hid&&d.hid.some(k=>c.ks.includes(k))){const cx=Math.min(c.x+1.6,Math.max(c.x+.4,P.x)),cy=Math.min(c.y+.6,Math.max(c.y+.4,P.y)),dx=P.x-cx,dy=P.y-cy,l=Math.hypot(dx,dy)||1;d.hid=null;d.rise=0;d.x=cx+dx/l*.9;d.y=cy+dy/l*.9}/* it comes out on his side, never into the wall behind */}}else c.t=Math.max(0,c.t-dt*2)}}
+/* the maze is a charnel: heaps of the dead's bones at the foot of its walls (most under the tall north faces, a few against the sides) and loose
+   bones and skulls lying all over its floor; the abbey keeps none */
+/* the maze's south edge: where the long hall from the choir comes into it */function cryptMazeY(){const r=(L1.regions||[]).find(q=>q.id==='ab_north');return r?r.rects[0][1]:0}
+const CRY_BONES={PILE:.55/* the chance a stretch of wall foot gets a heap */,GAP:4/* tiles between heaps */,LOOSE:9/* floor tiles to one loose lot */};
+function cryptBones(){const MZ=cryptMazeY();if(!MZ)return;const fl=k=>{const x=k%W,y=(k/W)|0;return x>1&&y>1&&x<W-2&&y<MZ&&!solid[k]&&!(L1.abR&&L1.abR(x+.5,y+.5))},near=(x,y,r)=>bones.some(o=>Math.hypot(o.x-x,o.y-y)<r),fx=()=>Math.random()<.5?1:-1;
+  const ks=[];for(let k=0;k<N;k++)if(fl(k))ks.push(k);shuffle(ks);
+  for(const k of ks){const x=k%W,y=(k/W)|0;if(solid[k-W]&&!solid[k+W]&&Math.random()<CRY_BONES.PILE&&!near(x+.5,y+1.2,CRY_BONES.GAP))bones.push({x:x+.5,y:y+1.2,p:'pile',fx:fx(),ch:1});
+    else if((solid[k-1]||solid[k+1])&&!solid[k-W]&&Math.random()<.12&&!near(x+.5,y+.5,CRY_BONES.GAP+1))bones.push({x:x+(solid[k-1]?.35:.65),y:y+.5,p:'pile',fx:solid[k-1]?1:-1,ch:1})}
+  const want=Math.round(ks.length/CRY_BONES.LOOSE),P=['scatter','scatter','skull','skull','half','sprawl','prone','curl'];for(let q=0,tr=0;q<want&&tr<want*10;tr++){const k=ks[Math.floor(Math.random()*ks.length)],x=k%W+.2+Math.random()*.6,y=((k/W)|0)+.2+Math.random()*.6;if(near(x,y,1.6))continue;bones.push({x,y,p:P[Math.random()*P.length|0],fx:fx(),ch:1});q++}}
 function cryptDress(){cryptChests();L1.regions.forEach((r,ri)=>{if(!/^tomb/.test(r.id))return;const[x,y,w,h]=r.rects[0],cx=[x+Math.floor(w/2)-4,x+Math.ceil(w/2)+2],cy=[y+3,y+h-5],put=[];
     for(const a of cx)for(const b of cy)if(Math.random()<.85)put.push([a,b]);while(put.length<2){const a=cx[put.length],b=cy[put.length];put.push([a,b])}
     for(const[a,b]of put){const ks=[a+b*W,a+1+b*W,a+(b+1)*W,a+1+(b+1)*W];if(ks.some(k=>solid[k]))continue;/* no statues */}
@@ -1521,14 +1530,18 @@ function cryptAltarQueue(vis){if(!CRM||!L1.altar)return;const k=Math.floor(L1.al
 // knocking off walls, furniture and each other. Laid in knots of four, one of each shape (board, bowl, book, stick),
 // more in the abbey's rooms than down the head's maze. Drawn on the surface, at the waterline the player wades at (CRY_WL)
 const FLOT={N:45/* one piece to this many wet tiles in an abbey room */,MAZE:150/* ... and in the maze */,DRAG:.9,DRIFT:.05,KICK:.9,R:.32};
-const FLOT_K={board:{r:.42},bowl:{r:.28},book:{r:.3},stick:{r:.24}};
+const FLOT_K={board:{r:.42},bowl:{r:.28},book:{r:.3},stick:{r:.24},skull:{r:.3},bone:{r:.26}},FLOT_KNOT=['board','bowl','book','stick']/* the abbey's wreckage; skulls and bones float in the maze on their own */,FLOT_DEAD=60/* wet maze tiles to one skull or bone afloat */;
 function cryptFlotLay(){const out=[];L1.flot=out;if(!CRY)return out;const regs=L1.regions||[],taken=[];
   const ok=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const k=i+a+(j+b)*W;if(k<0||k>=N||!CRY.d[k]||(solid[k]&&solid[k]!==11))return false}return!taken.some(o=>Math.hypot(o.x-x,o.y-y)<.75)},far=(x,y)=>!taken.some(o=>Math.hypot(o.x-x,o.y-y)<4);
   for(const r of regs){const ab=r.role==='abbey';if(!ab&&r.role!=='crypt')continue;for(const[x,y,w,h]of r.rects){if(w<3||h<3)continue;const n=r.id==='ab_gate'?8/* the first room: two knots afloat */:Math.floor(w*h/(ab?FLOT.N:FLOT.MAZE)+Math.random()*.8);
     /* always a knot of four, one of each shape (board, bowl, book, stick): wreckage, never a clump of the same thing */
     const nk=Math.max(n?1:0,Math.round(n/4));for(let g=0,tr=0;g<nk&&tr<nk*40;tr++){const cx=x+2+Math.random()*(w-4),cy=y+2+Math.random()*(h-4);if(!ok(cx,cy)||!far(cx,cy))continue;g++;
-      const ks=Object.keys(FLOT_K).sort(()=>Math.random()-.5);for(let q=0,t2=0;q<ks.length&&t2<60;t2++){const a=Math.random()*6.283,d=q?.6+Math.random()*.8:0,fx=cx+Math.cos(a)*d,fy=cy+Math.sin(a)*d*.8;if(!ok(fx,fy))continue;const kind=ks[q];
+      const ks=FLOT_KNOT.slice().sort(()=>Math.random()-.5);for(let q=0,t2=0;q<ks.length&&t2<60;t2++){const a=Math.random()*6.283,d=q?.6+Math.random()*.8:0,fx=cx+Math.cos(a)*d,fy=cy+Math.sin(a)*d*.8;if(!ok(fx,fy))continue;const kind=ks[q];
         const o={x:fx,y:fy,vx:0,vy:0,a:Math.random()*Math.PI,va:0,kind,r:FLOT_K[kind].r,len:kind==='board'?8+(Math.random()*5|0):5,ph:Math.random()*6.283,hs:(Math.random()*1e9)|0};out.push(o);taken.push(o);q++}}}}
+  /* the maze's dead: skulls and long bones afloat all through it, to be kicked along as you wade */
+  {const MZ=cryptMazeY();let wn=0;const wk=[];for(let k=0;k<N;k++){const y=(k/W)|0;if(y<MZ&&CRY.d[k]&&!solid[k]&&!(L1.abR&&L1.abR(k%W+.5,y+.5))){wn++;wk.push(k)}}
+    for(let q=0,tr=0,n=Math.round(wn/FLOT_DEAD);q<n&&tr<n*20;tr++){const k=wk[Math.floor(Math.random()*wk.length)],fx=k%W+.2+Math.random()*.6,fy=((k/W)|0)+.2+Math.random()*.6;if(!ok(fx,fy))continue;const kind=Math.random()<.5?'skull':'bone';
+      const o={x:fx,y:fy,vx:0,vy:0,a:Math.random()*6.283,va:0,kind,r:FLOT_K[kind].r,len:kind==='bone'?6+(Math.random()*3|0):5,ph:Math.random()*6.283,hs:(Math.random()*1e9)|0,dead:1};out.push(o);taken.push(o);q++}}
   return out}
 function cryptFlotTick(dt){if(!CRM||!CRY)return;if(!L1.flot)cryptFlotLay();const F=L1.flot;if(!F.length||dt<=0)return;
   const pushers=[];if(!P.fly&&P.dieA==null)pushers.push([P.x,P.y,P.vx||0,P.vy||0,.55]);
@@ -1550,8 +1563,18 @@ function cryptFlotTick(dt){if(!CRM||!CRY)return;if(!L1.flot)cryptFlotLay();const
     o.a+=o.va*dt}}
 // drawn flat, in 8 facings (the board's long axis snapped to the nearest eighth turn), on the furniture's walnut ramp; the black outline sits in
 // the water, the wet underside a step darker
-function cryptFlotQueue(vis){if(!CRM||!L1.flot)return;for(const o of L1.flot){if(!vis(o.x,o.y,2))continue;draw.dq.push([depthRow(o.x,o.y-.45),()=>{cryptFlotDraw(o);if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cryptFlotDraw(o)}finally{ctx.restore();ctx=sv}FMK.any=1}},o.x,o.y])}}
-function cryptFlotDraw(o){const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+bob*u,K='#08070a',
+function cryptFlotQueue(vis){if(!CRM||!L1.flot)return;for(const o of L1.flot){if(!vis(o.x,o.y,2))continue;draw.dq.push([depthRow(o.x,o.y-.45),()=>{cryptFlotDraw(o);if(NESA&&FMK&&!o.dead){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cryptFlotDraw(o)}finally{ctx.restore();ctx=sv}FMK.any=1}},o.x,o.y])}}
+function cryptFlotDead(o){/* a skull or a long bone afloat: the bones' own greys (not the wood ramp), its own black outline, the waterline across its foot */
+  const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+bob*u,K='#08070a',BN='#767b93',BL='#a2a7bf',BD='#2c2f42',BW='#4a4e64';
+  const R=(px,py,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
+  if(o.kind==='skull'){const v=((Math.round(o.a/(Math.PI/2))%4)+4)%4/* 0 face up, 1 and 3 on its side, 2 the back of the head */,m=v===3?-1:1,P=(a,b,w,h,c)=>R(m>0?a:-a-w,b,w,h,c);
+    /* the dead's big round skull (as the ones lying about), its jaw sunk at the waterline */P(-3,-6,7,1,K);P(-4,-5,9,1,K);P(-5,-4,11,4,K);P(-4,0,9,2,K);P(-2,-5,5,1,BL);P(-3,-4,7,1,BL);P(-4,-3,9,3,BN);P(-3,0,7,1,BW);
+    if(v===0){P(-3,-2,2,2,BD);P(1,-2,2,2,BD);P(0,0,1,1,BD);P(-2,1,1,1,BW);P(0,1,1,1,BW);P(2,1,1,1,BW)}else if(v!==2){P(0,-2,2,2,BD);P(3,0,1,1,BD);P(1,1,1,1,BW);P(3,1,1,1,BW)}else{P(-1,-4,1,2,BD);P(0,-2,1,2,BD)/* a crack */}return}
+  const L=o.len,d=((Math.round(o.a/(Math.PI/4))%4)+4)%4;
+  if(d===0){const x0=-(L>>1);R(x0-2,-2,L+4,4,K);R(x0-1,-1,L+2,2,BW);R(x0,-1,L,1,BN);R(x0-1,-1,1,1,BL);R(x0+L,-1,1,1,BL)/* the knuckles */;return}
+  if(d===2){const y0=-(L>>1);R(-2,y0-2,4,L+4,K);R(-1,y0-1,2,L+2,BW);R(-1,y0,1,L,BN);R(-1,y0-1,2,1,BL);return}
+  const n=Math.round(L*.75),s2=d===1?1:-1,x0=-(n>>1),y0=-(n>>1)*s2;for(let q=-1;q<=n;q++)R(x0+q-1,y0+q*s2-1,3,3,K);for(let q=0;q<n;q++){R(x0+q,y0+q*s2,1,1,BN);R(x0+q+1,y0+q*s2,1,1,BW)}R(x0-1,y0-s2,1,1,BL);R(x0+n,y0+n*s2,1,1,BL)}
+function cryptFlotDraw(o){if(o.dead)return cryptFlotDead(o);const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+bob*u,K='#08070a',
     HP=['#5c4838','#4a3a30','#2a201a'],SA=['#4a2a24','#3a2020'],PG='#6e6248';
   const R=(px,py,w,h,c)=>{if(c===K&&NESA&&FMK)return;/* in the NES look the palette pass outlines it in black already (the furniture mask): drawing one too doubled it */ctx.fillStyle=MU(c);ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
   if(o.kind==='bowl'){R(-2,-2,5,1,K);R(-3,-1,7,2,K);R(-2,1,5,1,K);R(-2,-1,5,1,HP[0]);R(-1,-1,3,1,HP[2]);R(-2,0,5,1,HP[1]);return}
@@ -1560,7 +1583,7 @@ function cryptFlotDraw(o){const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1
   if(d===0){const x0=-(L>>1);R(x0-1,-2,L+2,4,K);R(x0,-1,L,1,HP[0]);R(x0,0,L,1,HP[1]);R(x0+L-1,-1,1,1,K)/* the splintered end */;if(L>6)R(x0+(o.hs%(L-4))+2,-1,1,1,HP[1]);return}
   if(d===2){const y0=-(L>>1);R(-2,y0-1,4,L+2,K);R(-1,y0,1,L,HP[0]);R(0,y0,1,L,HP[1]);R(-1,y0+L-1,1,1,K);return}
   const n=Math.round(L*.75),s=d===1?1:-1,x0=-(n>>1),y0=-(n>>1)*s;for(let q=0;q<n;q++)R(x0+q-1,y0+q*s-1,3,3,K);for(let q=0;q<n;q++){R(x0+q,y0+q*s,1,1,HP[0]);R(x0+q+1,y0+q*s,1,1,HP[1])}}
-piece('flotsam',{kind:'prop',label:'Flotsam (boards, bowls and books afloat on the monastery\'s flood; wade into them to shove them about)',studio:['flotsam'],drawnBy:'cryptFlotDraw (src/levels/crypt-flotsam.js)'});
+piece('flotsam',{kind:'prop',label:'Flotsam (boards, bowls and books afloat on the monastery\'s flood, skulls and bones in the maze; wade into them to shove them about)',studio:['flotsam'],drawnBy:'cryptFlotDraw (src/levels/crypt-flotsam.js)'});
 // ---------- columns & floor supports: the room-aware planner every builder uses (Level 1 now, the general builder later) ----------
 // rooms: [{i,id,kind:'room'|'hall',g:grade,wing,rects,H}], room: Int16Array tile->room index, keep: [[x,y]] spots to leave clear (start, supply).
 // Needs solid/wallH/lvl/stair/doors/hearths built and the fixed furniture placed. Fills L1C/colAt and marks the tiles solid 7.
@@ -1833,7 +1856,7 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
    for(let y=c.height-1;y>=0&&y1<0;y--)for(let x=0;x<c.width;x++)if(A[(y*c.width+x)*4+3]>128){y1=y;break}d.zm=y0<0?2:(c.height-(y0+y1)/2)/(16*u)}// its mid height, for its light
   if(d.fl){const m=document.createElement('canvas');m.width=c.width;m.height=c.height;const g=m.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return m}// mirrored (the margins are even both sides, so it stays on its tile)
   return c}
-function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{if(CRM)cryptLayout(L1);/* the crypt: a maze for this seed, written into the level (src/levels/crypt.js) */genL10();if(CRM){cryptDress();cryptWater()}}finally{Math.random=mr}}
+function genL1(){const mr=Math.random;Math.random=seedRng(mapSeed||7);try{if(CRM)cryptLayout(L1);/* the crypt: a maze for this seed, written into the level (src/levels/crypt.js) */genL10();if(CRM){cryptDress();cryptWater();cryptBones()}}finally{Math.random=mr}}
 function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   L1R=L1.rooms.map(([id,name,kind,g,role,wing,rot,rects,floor,out],i)=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const[x,y,w,h]of rects){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)}
     return{i,id,name,kind,g,role,wing,rot,rects,floor,out,x:x0,y:y0,w:x1-x0,h:y1-y0,H:GRADE[g]}});
@@ -8523,6 +8546,10 @@ function boneSprite(b){const S=new Map(),R=(a,c)=>a+Math.random()*(c-a),pk=a=>a[
   else if(p==='prone'){const r=Math.random()<.5?0:1,arms=[[R(.1,.5),R(0,.6)],[-R(.1,.5),-R(0,.6)]];arms[r]=r?[-R(2.5,3),R(-.4,.4)]:[R(2.5,3),R(-.4,.4)];body(A,{cv:R(-.6,.6),arms,legs:[[R(.05,.3),R(-.2,.5)],[-R(.05,.3),-R(-.2,.5)]],v:'b'})}
   else if(p==='curl'){const k=Math.random()<.5?1:-1;body(A,{cv:k*R(1.4,2.2),one:-k,arms:[[k*R(-2.2,-1.4),k*R(-1,-.4)],[k*R(-2.4,-1.6),k*R(-1,-.3)]],legs:[[-k*R(1.1,1.6),k*R(1.8,2.4),4,4],[-k*R(.8,1.3),k*R(1.6,2.2),4,4]],v:'s'})}
   else if(p==='half'){body(A,{half:1,cv:R(-1,1),arms:Math.random()<.5?[[R(.4,1.6),R(-.5,.8)],null]:[[R(.4,1.6),R(-.5,.8)],[-R(.4,1.6),-R(-.5,.8)]],v:pk(['f','s','b'])});const a=A+R(-1,1);long(Math.cos(A)*7+R(-2,2),Math.sin(A)*7+R(-2,2),a,R(4,6))}
+  else if(p==='pile'){/* a heap of the dead's bones heaped at the foot of a wall: long bones crossed under it, skulls piled on them, the top ones furthest back (drawn first, the front ones over them) */
+    for(let q=0,n=5+(Math.random()*3|0);q<n;q++)long(R(-14,6),R(-12,3),R(-.5,.5)+(Math.random()<.5?0:1.5708*.6),R(5,9));
+    const rows=[[[0,-15]],[[-4,-10],[4,-10]],[[-8,-5],[0,-5],[8,-5]],[[-11,0],[-4,0],[4,0],[11,0]]];for(const r of rows)for(const[x,y]of r)if(y>-15||Math.random()<.75)skull(x+R(-1,1),y+R(-1,0),pk(['f','f','s','b']));
+    for(let q=0,n=2+(Math.random()*3|0);q<n;q++)long(R(-14,7),R(1,5),R(-.4,.4),R(4,7))/* and a few lying over the front */}
   else if(p==='scatter'){skull(R(-5,5),R(-5,2),pk(['f','s','b']));for(let q=0,n=2+(Math.random()*3|0);q<n;q++)long(R(-7,4),R(-4,5),R(0,T),R(3,6));for(let q=0,n=Math.random()*3|0;q<n;q++){const x=R(-6,6),y=R(-3,5),a=R(0,T);seg(x,y,x+Math.cos(a)*2,y+Math.sin(a)*2);seg(x+Math.cos(a)*2,y+Math.sin(a)*2,x+Math.cos(a+.7)*4,y+Math.sin(a+.7)*4)}}
   else{skull(0,0,pk(['f','f','s','b']));const r=Math.random();if(r<.4){put(3,2,1);put(4,2,1);put(5,2,1);put(3,1,1)}else if(r<.7)long(R(-6,-2),R(2,4),R(0,T),R(3,5))}
   const out=[],has=(x,y)=>S.has(x+','+y);for(const[x,y,c]of S.values()){if(!has(x,y+1))out.push([x,y+1,4]);out.push([x,y,c===1&&!has(x,y+1)?5:c])}return out}
