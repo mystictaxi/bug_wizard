@@ -26,7 +26,7 @@ function dtrCam(cx,cy,nx,ny){const ss=v=>{v=Math.max(0,Math.min(1,v));return v*v
   else if(DTR.ph==='in'){const w=ss(DTR.t/DTR_K.IN);camX=cx+(nx-cx)*w;camY=cy+(ny-cy)*w}}
 /* the new map: kept what he carries, at its start facing north */
 function dtrSwap(){const to=DTR.to,from=DTR.from,face=DTR.face,M=DTR_MAP[to]||{},keep={hp:P.hp,max:P.max,armor:P.armor,amax:P.amax,fuel:P.fuel,b:charges,k:ALLK};
-  for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE'])window[f]=0;Object.assign(window,M);window.L1FORCE=1;window.EXPLOREFORCE=1;MODE='flame';
+  for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','MAZESTART'])window[f]=0;Object.assign(window,M);window.L1FORCE=1;window.EXPLOREFORCE=1;MODE='flame';
   if(DTR_MAPS.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#'+to);
   const bot=!!window.BOT;start();if(bot&&!window.BOT&&window.startBot)window.startBot();/* a bot run walks on through, fresh: it knows nothing of the new map */
   P.hp=keep.hp;P.max=keep.max;P.armor=keep.armor;P.amax=keep.amax;P.fuel=keep.fuel;charges=keep.b;ALLK=keep.k;updBtns();

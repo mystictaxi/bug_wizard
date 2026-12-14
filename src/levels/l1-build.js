@@ -61,7 +61,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     for(let x=rx-1;x<=rx+rw;x++){const good=x>=rx&&x<rx+rw&&solid[x+wy*W]===1&&wallH[x+wy*W]>2&&!solid[x+ry*W]&&!lvl[x+ry*W];if(good&&s0<0)s0=x;if(!good&&s0>=0){segs.push([s0,x-1]);s0=-1}}
     segs.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
     const NW=r.id==='kitchen'?6:2;for(const[sa,sb]of segs){const len=sb-sa+1;if(len<NW+4)continue;const wx=sa+Math.floor((len-NW)/2);for(let q=0;q<NW;q++)solid[wx+q+wy*W]=6;hearths.push({tx:wx,ty:wy,ax:1,ay:0,side:0,x:wx+NW/2,y:ry+.5,lit:false,heat:0,wide:NW,kitchen:NW>2});break}}
-  SCX=L1.start[0];SCY=L1.start[1];L1SX=L1.supply[0];L1SY=L1.supply[1];SC=0;OTHERC=[];role=[];cellDist=[];
+  SCX=L1.start[0];SCY=L1.start[1];if(CRM&&window.MAZESTART){/* the title's maze button: start at the foot of the maze, just past the long hall, facing north */const r=L1.regions.find(q=>q.id==='ab_north');if(r){const[x,y,w]=r.rects[0];SCX=x+w/2;SCY=y-2.5}}L1SX=L1.supply[0];L1SY=L1.supply[1];SC=0;OTHERC=[];role=[];cellDist=[];
   // furniture: a light, fixed kit per room so the spaces read; the seeded fill comes later
   {const clr=new Uint8Array(N),mark=(x,y,r)=>{for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<W&&yy<H)clr[xx+yy*W]=1}};
    for(const d of doors)for(let q=0;q<d.w;q++)mark(d.horiz?d.x+q:d.x,d.horiz?d.y:d.y+q,2);for(const h of hearths)for(let a=0;a<(h.wide||2);a++)mark(h.tx+a,h.ty+1,1)
