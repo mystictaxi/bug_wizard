@@ -7,12 +7,14 @@
    monastery, the boardwalk's weathered pale wood and rusted iron in the bog. Two tones of wood, iron in two, a black outline. Sized to him: 40 art px tall (his hood is
    31), the ring at his waist (9 px up). Place one with wdPlace; FT.DOOR tiles no door owns (the studio) are taken in as one by wdAdopt. */
 const WDR={H:40,ANG:[0,.5,.95,1.31,1.5708],FADE:4/* then flat to the wall it dithers away in this many steps */,DEPTH:.5/* a leaf's swing back is drawn at half depth, so an open door takes less room */,STEP:.075,REACH:1.6,RATTLE:.3};
+/* the water's own scum greens (crypt-water.js CB/CS), drawn as they are (MU's muting greyed them toward teal), so the palette puts them on the scum's two steps */
+const WD_ALG=new Set(['#0c260e','#103010','#1e4a1e']);
 const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture's walnut ramp and a dark green the algae's ramp; iron stays near black */
   castle:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c'},/* dark walnut, like the castle's tables and pews */
-  monastery:{sty:'monk',b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
-  iron:{b:'#262a30',l:'#343a44',d:'#14161a',i:'#0e1014',il:'#4a5260',rv:'#5c6470',iron:1,alg:'#1a3020',alg2:'#203a26'},/* the abbey church's door: black oak under iron bands, it won't burn */
+  monastery:{sty:'monk',b:'#103010',l:'#1e4a1e',d:'#0c260e',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#103010',alg2:'#1e4a1e'},/* soaked through: the algae's dark green, the water's line at the foot */
+  iron:{b:'#262a30',l:'#343a44',d:'#14161a',i:'#0e1014',il:'#4a5260',rv:'#5c6470',iron:1,alg:'#103010',alg2:'#1e4a1e'},/* the abbey church's door: black oak under iron bands, it won't burn */
   abbey:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1},/* the abbey's front doors, outside: the church doors' walnut framed in iron, dry */
-  church:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1,moss:1,alg:'#0c260e',alg2:'#103010',algL:'#1e4a1e'}/* the water's own scum colours */,/* the abbey church's great doors: the castle's walnut and straps, framed in iron, furred with algae from the flood up */
+  church:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1,moss:1,alg:'#103010',alg2:'#103010',algL:'#1e4a1e'}/* the water's own scum colours */,/* the abbey church's great doors: the castle's walnut and straps, framed in iron, furred with algae from the flood up */
   bog:{sty:'bog',b:'#5a4c3e',l:'#6e5e4c',d:'#342a22',i:'#3a2a24',il:'#523a30',rv:'#5e463a',rp:'#7a6a4a',rpd:'#4a3e2a'}};/* weathered pale, like the boardwalk's planks; rusted iron */
 let WDOORS=[],WD_AT=null;
 function wdPal(){return CRM?'monastery':CGM?'bog':'castle'}
@@ -121,13 +123,13 @@ function wdFillDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,S=['#3a4466','#2c3450','#
    is drawn three times a frame: the world, the outline mask and the rim pass) */
 function wdDraw(d){wdFit(d);const u=Math.max(1,Math.round(TS/16));
   if(wdAng(d)!==0||t-d.rt<WDR.RATTLE||d.ks.some(k=>furn[k]!==FT.DOOR||fburn[k]>0)){wdDraw0(d);return}
-  const H=d.h||WDR.H,Wpx=d.w*16,PL=12,PT=H+48,PB=8,key=[u,H,d.locked?1:0,d.st,d.rise||0,d.fill?1:0].join('|');
-  if(!d.cc||d.ccK!==key){const c=d.cc||document.createElement('canvas');c.width=(Wpx+PL*2)*u;c.height=(PT+PB)*u;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
-    const sv=ctx,fx=X(d.x),fy=Y(d.y)+TS;ctx=g;g.save();g.setTransform(1,0,0,1,PL*u-Math.round(fx),PT*u-Math.round(fy));try{wdDraw0(d)}finally{g.restore();ctx=sv}d.cc=c;d.ccK=key;d.ccF=[fx%1,fy%1]}
-  ctx.drawImage(d.cc,Math.round(X(d.x))-PL*u,Math.round(Y(d.y)+TS)-PT*u)}
+  const H=d.h||WDR.H,Wpx=d.w*16,PL=12,PT=H+48,PB=8,key=[u,H,d.locked?1:0,d.st,d.rise||0,d.fill?1:0].join('|'),slot='cc';
+  if(!d[slot]||d[slot+'K']!==key){const c=d[slot]||document.createElement('canvas');c.width=(Wpx+PL*2)*u;c.height=(PT+PB)*u;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+    const sv=ctx,fx=X(d.x),fy=Y(d.y)+TS;ctx=g;g.save();g.setTransform(1,0,0,1,PL*u-Math.round(fx),PT*u-Math.round(fy));try{wdDraw0(d)}finally{g.restore();ctx=sv}d[slot]=c;d[slot+'K']=key}
+  ctx.drawImage(d[slot],Math.round(X(d.x))-PL*u,Math.round(Y(d.y)+TS)-PT*u)}
 function wdDraw0(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=d.h||WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
     rat=d.st==='shut'&&t-d.rt<WDR.RATTLE?((Math.floor((t-d.rt)*30)&1)?u:-u):0;
-  const R=(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=MU(c);ctx.fillRect(Math.round(fx+px*u+rat),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))};
+  const R=(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=WD_ALG.has(c)?c:MU(c)/* the scum greens unmuted, as the water draws them */;ctx.fillRect(Math.round(fx+px*u+rat),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))};
   const leaf=(q,hx,dir)=>{/* q: which leaf; hx: its hinge, in art px from the door's west edge; dir: 1 opens to the east of the hinge, -1 west */
     const L=wdLeaf(d,Lw,q),ca=Math.cos(a),sa=Math.sin(a),s=d.sw,order=[];for(let k=0;k<Lw;k++)order.push(k);if(s<0)order.reverse();/* far end first when it swings away */
     if(a>1.5){/* flat to the wall: its thickness, a black line either side, dithering away (an ordered 4x4 pattern, in hard steps) */const x0=dir>0?hx:hx-3,Ld=Math.round(Lw*WDR.DEPTH),top=-H-1+(s<0?-Ld:0),hh=H+1+Ld,lv=wdFade(d)*16/WDR.FADE,b=(WD_PAL[d.pal]||WD_PAL.castle).b;
