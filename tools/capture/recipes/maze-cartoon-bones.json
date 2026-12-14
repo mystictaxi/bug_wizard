@@ -1,0 +1,34 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  6,
+  4
+ ],
+ "zoom": 3,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;ghouls.length=0",
+ "each": "skulls.length=0;ghouls.length=0;cryptFlotTick(1/30)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Maze floating bones: cartoon bones",
+ "rows": [
+  {
+   "label": "lying across",
+   "js": "if(!L1.flot)cryptFlotLay();const o=L1.flot.filter(q=>q.dead&&q.kind==='bone')[0];o.a=0;P.x=o.x+2.5;P.y=o.y+1;P.face=1"
+  },
+  {
+   "label": "lying along",
+   "js": "if(!L1.flot)cryptFlotLay();const o=L1.flot.filter(q=>q.dead&&q.kind==='bone')[0];o.a=Math.PI/2;P.x=o.x+2.5;P.y=o.y+1;P.face=1"
+  },
+  {
+   "label": "slanted",
+   "js": "if(!L1.flot)cryptFlotLay();const o=L1.flot.filter(q=>q.dead&&q.kind==='bone')[0];o.a=Math.PI/4;P.x=o.x+2.5;P.y=o.y+1;P.face=1"
+  }
+ ],
+ "anchor": "[P.x-2,P.y-.5]"
+}
