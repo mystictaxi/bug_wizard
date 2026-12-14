@@ -1,0 +1,45 @@
+{
+  "title": "Ember ring against walls",
+  "note": "Upgrade room, Ember ring 2. Each coal is drawn in the depth pass at its own row (walls in front cover it), and the ring stops at the wall's foot instead of passing into the stone",
+  "map": "upgrades",
+  "look": "nes",
+  "view": [
+    7,
+    6
+  ],
+  "zoom": 1.5,
+  "settle": 2,
+  "each": "mites.length=0;drops.length=0;modStrip();modGive('orbit',2);P.vx=P.vy=0;P.d8=2",
+  "rows": [
+    {
+      "label": "North wall",
+      "js": "P.x=23;P.y=8.6"
+    },
+    {
+      "label": "South wall",
+      "js": "P.x=23;P.y=21.4"
+    },
+    {
+      "label": "West wall",
+      "js": "P.x=6.7;P.y=14"
+    },
+    {
+      "label": "North-west corner",
+      "js": "P.x=6.7;P.y=8.6"
+    }
+  ],
+  "cols": [
+    {
+      "label": "Ring at 0",
+      "js": "KS.oa=0"
+    },
+    {
+      "label": "Ring turned",
+      "js": "KS.oa=.8"
+    },
+    {
+      "label": "CRT on",
+      "js": "KS.oa=0;RETRO.m=1"
+    }
+  ]
+}
