@@ -245,14 +245,14 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture/altar.js` | 14 | — |
 | `props/furniture/door_wood.js` | 4 | — |
 | `world/wood-doors.js` | 143 | WDR, WD_PAL, WDOORS, wdPal, wdIdx, wdPlace, wdAdopt, wdOf, wdWhole, wdNear, wdBarred, WD_SAY, wdOpen, wdAng, wdFade, WD_B4, wdLeaf, dwOpenH, dwArch, wdFit, wdDark, wdArchTop, wdArchDraw, wdFillDraw, wdDraw, wdQueue |
-| `world/door-travel.js` | 34 | DTR, DTR_MAP, DTR_MAPS, dtrGo, dtrLeaveNear, dtrLeave, dtrTurn, dtrTick, dtrSwap, dtrOver |
+| `world/door-travel.js` | 39 | DTR, DTR_MAP, DTR_MAPS, dtrGo, dtrLeaveNear, dtrLeave, dtrTurn, dtrTick, dtrCam, dtrSwap, dtrOver |
 | `world/ladders.js` | 97 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `props/furniture/fountain.js` | 26 | — |
 | `props/furniture/big_bed.js` | 19 | — |
 | `props/furniture/high_altar.js` | 20 | — |
 | `props/furniture/great_table.js` | 8 | — |
 | `props/furniture/rug.js` | 7 | — |
-| `props/wall/window.js` | 42 | — |
+| `props/wall/window.js` | 52 | — |
 | `props/wall/niche.js` | 14 | — |
 | `props/wall/gargoyle.js` | 68 | — |
 | `props/wall/sconce.js` | 24 | — |

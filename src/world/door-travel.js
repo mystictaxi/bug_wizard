@@ -5,12 +5,12 @@
 const DTR={on:0,ph:'',t:0,d:null,f:0},DTR_K={OUT:.7/* the world goes out */,OPEN:.35/* then the door starts to swing and he starts to turn */,TURN:.09/* a facing a step */,HOLD:.55/* after the swing, in the dark */,IN:1.1/* the interior comes in */,STEPS:5};
 const DTR_MAP={crypt:{CRYPTFORCE:1},forest:{FORESTFORCE:1}};
 const DTR_MAPS=/(^|[#&])(forest|approach|crags?|bog|turtle|crypt|upgrades|court)\b/;
-function dtrGo(d){if(DTR.on||state!=='play')return;Object.assign(DTR,{on:1,ph:'out',t:0,d,to:d.to,from:null,face:6,f:0,opened:0,turnT:0});d.hold=1;d.step=.17;P.vx=P.vy=0;burnHeld=false;introT=Math.max(introT,.2)}
+function dtrGo(d){if(DTR.on||state!=='play')return;Object.assign(DTR,{c0:null,on:1,ph:'out',t:0,d,to:d.to,from:null,face:6,f:0,opened:0,turnT:0});d.hold=1;d.step=.17;P.vx=P.vy=0;burnHeld=false;introT=Math.max(introT,.2)}
 /* back out the way you came (an interior's entrance notch, L1.leave): he stands in it facing south and takes Action; the world goes out round him,
    then the map he came from comes in, him just outside the doors he went in by, facing south down their steps */
 function dtrLeaveNear(){const v=L1&&L1.leave;if(!v||DTR.on)return null;const[x,y,w,h]=v.rect;if(P.x<x||P.x>x+w||P.y<y||P.y>y+h+.5)return null;const d=P.d8??2;if(d<1||d>3)return null;
   return{k:'leave',go:dtrLeave,x:P.x,y:y+h+.75}}
-function dtrLeave(){const v=L1&&L1.leave;if(!v||DTR.on||state!=='play')return;Object.assign(DTR,{on:1,ph:'out',t:0,d:null,to:v.to,from:CRM?'crypt':null,face:2,f:0,opened:1,turnT:0});P.vx=P.vy=0;burnHeld=false;introT=Math.max(introT,.2);sfx('creak')}
+function dtrLeave(){const v=L1&&L1.leave;if(!v||DTR.on||state!=='play')return;Object.assign(DTR,{c0:null,on:1,ph:'out',t:0,d:null,to:v.to,from:CRM?'crypt':null,face:2,f:0,opened:1,turnT:0});P.vx=P.vy=0;burnHeld=false;introT=Math.max(introT,.2);sfx('creak')}
 /* toward his facing for the change (north going in, south going out) one facing at a time, the short way round */
 function dtrTurn(){const d=P.d8??2,f=DTR.face??6;if(d===f)return;const cw=(f-d+8)%8;P.d8=(d+(cw<=4?1:7))%8}
 function dtrTick(dt){if(!DTR.on)return;DTR.t+=dt;P.vx=P.vy=0;introT=Math.max(introT,.2);P.jetT=0;const K=DTR_K;
@@ -19,6 +19,11 @@ function dtrTick(dt){if(!DTR.on)return;DTR.t+=dt;P.vx=P.vy=0;introT=Math.max(int
     if(DTR.opened){DTR.turnT-=dt;if(DTR.turnT<=0){DTR.turnT=K.TURN;dtrTurn()}}
     if(DTR.t>=(DTR.d?Math.max(K.OUT,K.OPEN+DTR.d.step*WDR.ANG.length):K.OUT)+K.HOLD&&P.d8===DTR.face)dtrSwap();return}
   if(DTR.ph==='in'){DTR.f=Math.max(0,Math.ceil((1-DTR.t/K.IN)*K.STEPS)/K.STEPS);P.d8=DTR.face;if(DTR.f<=0){DTR.on=0;DTR.ph='';DTR.d=null;introT=0}}}
+/* the camera through a change: going out it pans smoothly until he stands in the middle of the view (the map's edge may have held it off him), so
+   the new map comes in round him where he already stands on screen; coming in it eases from there to where the camera sits in play */
+function dtrCam(cx,cy,nx,ny){const ss=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+  if(DTR.ph==='out'){if(!DTR.c0)DTR.c0=[camX,camY];const w=ss(DTR.t/(DTR_K.OUT+DTR_K.OPEN));camX=DTR.c0[0]+(cx-DTR.c0[0])*w;camY=DTR.c0[1]+(cy-DTR.c0[1])*w}
+  else if(DTR.ph==='in'){const w=ss(DTR.t/DTR_K.IN);camX=cx+(nx-cx)*w;camY=cy+(ny-cy)*w}}
 /* the new map: kept what he carries, at its start facing north */
 function dtrSwap(){const to=DTR.to,from=DTR.from,face=DTR.face,M=DTR_MAP[to]||{},keep={hp:P.hp,max:P.max,armor:P.armor,amax:P.amax,fuel:P.fuel,b:charges,k:ALLK};
   for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE'])window[f]=0;Object.assign(window,M);window.L1FORCE=1;window.EXPLOREFORCE=1;MODE='flame';
@@ -26,7 +31,7 @@ function dtrSwap(){const to=DTR.to,from=DTR.from,face=DTR.face,M=DTR_MAP[to]||{}
   const bot=!!window.BOT;start();if(bot&&!window.BOT&&window.startBot)window.startBot();/* a bot run walks on through, fresh: it knows nothing of the new map */
   P.hp=keep.hp;P.max=keep.max;P.armor=keep.armor;P.amax=keep.amax;P.fuel=keep.fuel;charges=keep.b;ALLK=keep.k;updBtns();
   if(from){/* coming back out: just outside the doors that lead in, on their step, facing out */const d=WDOORS.find(q=>q.to===from);if(d){P.x=d.out[0];P.y=d.out[1]+.25}}
-  P.vx=P.vy=0;P.d8=face;camX=P.x;camY=P.y;Object.assign(DTR,{on:1,ph:'in',t:0,d:null,f:1,face});introT=Math.max(introT,.2);sfx('thud')}
+  P.vx=P.vy=0;P.d8=face;camX=P.x+ZOOM.ox;camY=P.y-(VIEW.on?0:52/TS)-.9+ZOOM.oy;Object.assign(DTR,{on:1,ph:'in',t:0,d:null,f:1,face,c0:null});introT=Math.max(introT,.2);sfx('thud')}
 /* over the finished world: black at DTR.f, then the door (going out) and him again on top */
 function dtrOver(drawP){if(!DTR.on||DTR.f<=0)return;ctx.save();ctx.fillStyle=`rgba(0,0,0,${DTR.f.toFixed(3)})`;ctx.fillRect(-1e5,-1e5,2e5,2e5);ctx.restore();
   for(const M of[typeof CMK!=='undefined'&&CMK,typeof FMK!=='undefined'&&FMK])if(NESA&&M&&M.g){/* what the palette pass keeps as drawn (flames, outlines) goes out with the rest */const g=M.g;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.fillStyle=`rgba(0,0,0,${DTR.f.toFixed(3)})`;g.fillRect(0,0,g.canvas.width,g.canvas.height);g.restore()}
