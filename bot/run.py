@@ -1,4 +1,4 @@
-# usage: run.py seed [minutes] [opts-json]  — headless full-level run in flamethrower mode
+# usage: run.py seed [minutes] [opts-json]  — headless full-level run in flamethrower mode; on the monastery ({"crypt":1}) it ends with the time spent in each place ({"old":1}: the old way of choosing, to compare)
 #   opts: {"l1":1} plays Level 1; {"cart":1} plays Level 1 with the supply cart (upgrades wiped first); {"swarm":N} the swarm test against nest N (1-3); {"forest":1} wanders the forest; {"crag":1} finds its way down the crags; {"crag":1,"turt":1} starts by the snapping turtle with the boots; add "sword":1 to start with the sword out
 from playwright.sync_api import sync_playwright
 import sys,json,time,os
@@ -23,4 +23,12 @@ with sync_playwright() as p:
     L=pg.evaluate("()=>BOTLOG");print('CART LOG:');print('\n'.join(l for l in L if any(w in l for w in ('cart','bought','built','bank','thie','bust','park','died','key','mask'))))
     print('UPGRADE LOG:');print('\n'.join(l for l in L if any(w in l for w in ('OFFER','taking the','zone woke','retreat'))))
     print('LOG:');print('\n'.join(L if os.environ.get('FULLLOG') else L[-40:]))
+    R=pg.evaluate("()=>window.BOTREPORT&&BOTREPORT()")
+    if R:  # the brain's time by place (the maze's cells, doorways and side rooms summed as one)
+        mz=lambda i:i[:1] in 'cp' and i[1:2].isdigit() or i.startswith(('door','room','tomb'))
+        print(f"TIME BY PLACE (total {R['t']} s, {R['searched']} of {R['of']} places searched):")
+        for i,n,t,f,d in R['places']:
+            if not mz(i):print(f"  {n:<22}{t:>5} s  (first in at {f} s){'' if d else '  not searched'}")
+        m=[q for q in R['places'] if mz(q[0])]
+        if m:print(f"  {'Maze':<22}{sum(q[2] for q in m):>5} s  (first in at {min(q[3] for q in m)} s, {sum(q[4] for q in m)} of {len(m)} parts searched)")
     print("HM:",json.dumps(pg.evaluate("()=>BOTDBG.st.hm")));print("DMG:",json.dumps(pg.evaluate("()=>DMG")));print("HZ:",json.dumps(pg.evaluate("()=>HZ")));print("errors",errs[:3],'wall',round(time.time()-t0),'s');b.close()
