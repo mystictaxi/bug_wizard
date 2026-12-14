@@ -1,0 +1,50 @@
+{
+  "title": "Crumbling stone: bomb it open (upgrade room test)",
+  "note": "One tell on everything a bomb breaks: a burst hole with cracks running out of it, blocks knocked loose round it, grit spilt at the foot, a pinch of dust running out now and then. Fire does nothing. Nothing hangs on a crumbling wall.",
+  "map": "upgrades",
+  "look": "nes",
+  "view": [
+    7,
+    6
+  ],
+  "anchor": "window.AN",
+  "zoom": 2,
+  "each": "UNLIT=0;fog.length=0;debris.length=0;crumReset();charges=5;window.AN=[24,8.6]",
+  "rows": [
+    {
+      "label": "NES",
+      "js": "RETRO.m=0"
+    },
+    {
+      "label": "NES + CRT",
+      "js": "RETRO.m=1"
+    },
+    {
+      "label": "Dark, his torch only",
+      "js": "RETRO.m=0;upgLights=function(){}"
+    }
+  ],
+  "cols": [
+    {
+      "label": "Cracked wall",
+      "js": "P.x=21.6;P.y=8.9;P.vx=P.vy=0;P.d8=2"
+    },
+    {
+      "label": "Dust running",
+      "js": "P.x=26.4;P.y=9.2;P.vx=P.vy=0;P.d8=3;t=Math.ceil(t/CRUM.DUST)*CRUM.DUST-CRUMS[0].ph+.35"
+    },
+    {
+      "label": "Bombed open",
+      "js": "crumBreak(CRUMS[0]);debris.length=0;fog.length=0;P.x=26.2;P.y=9.9;P.vx=P.vy=0;P.d8=2"
+    },
+    {
+      "label": "Heap",
+      "js": "window.AN=[12,15.6];P.x=14.6;P.y=17;P.vx=P.vy=0;P.d8=2"
+    },
+    {
+      "label": "Heap bombed",
+      "js": "window.AN=[12,15.6];crumBreak(CRUMS[1]);debris.length=0;fog.length=0;P.x=14.6;P.y=17;P.vx=P.vy=0;P.d8=3"
+    }
+  ],
+  "settle": 2
+}

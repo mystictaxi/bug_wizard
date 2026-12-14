@@ -1,5 +1,6 @@
 {
   "_notes": [
+    "crumbling stone test (src/world/crumble.js): a cracked stretch of the north wall between the ladder and the east store opens with a bomb into a small hidden cell; a heap of fallen masonry stands on the floor west of the start",
     "the upgrade test room (#upgrades, the title's Upgrade room button): one plain castle hall for trying every upgrade on both weapons (kept shallow, 14 rows, so the orbs and test doors are a few steps from the start)",
     "every upgrade orb stands in a row along the north wall and comes back after it's taken; bugs keep coming (src/modes/upgrade-room.js)",
     "test doors (the door template): two store rooms behind the north wall, either side of the orbs. West: a one-leaf door in a low flat-topped doorway and a two-leaf door in a tall arched one, both open with Action (a door takes its doorway's shape). East: the locked door's doorway is low and arched. East: a locked two-leaf door (burn it) and an iron one barred from inside: it won't burn and says so; get in through the burnt door and lift its bar from the north"
@@ -12,10 +13,12 @@
     {"id": "upgrades", "name": "Upgrade room", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 8, 34, 14]]},
     {"id": "storew", "name": "Store", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 1, 10, 6]]},
     {"id": "storee", "name": "Store", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[30, 1, 10, 6]]},
+    {"id": "hidden", "name": "Hidden cell", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[21, 2, 6, 5]]},
     {"id": "loft", "name": "Loft", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[48, 6, 12, 11]]}
   ],
   "ground": [],
   "doors": [[7, 7, 2, 1, "wood", null, {"flat": 1, "low": 1}], [12, 7, 3, 1, "wood"], [31, 7, 3, 1, "locked", null, {"low": 1}], [37, 7, 2, 1, "iron"]],
+  "crumble": [{"at": [23, 7], "w": 2, "kind": "wall"}, {"at": [11, 16], "w": 2, "h": 1, "kind": "heap"}],
   "ladders": [{"at": [19, 8], "to": [53, 11]}],
   "stairs": [],
   "drop": [],
