@@ -48,8 +48,9 @@ function cryptFlotTick(dt){if(!CRM||!CRY)return;if(!L1.flot)cryptFlotLay();const
 // drawn flat, in 8 facings (the board's long axis snapped to the nearest eighth turn), on the furniture's walnut ramp; the black outline sits in
 // the water, the wet underside a step darker
 function cryptFlotQueue(vis){if(!CRM||!L1.flot)return;for(const o of L1.flot){if(!vis(o.x,o.y,2))continue;draw.dq.push([depthRow(o.x,o.y-.45)+(o.z||0)*.002,()=>{cryptFlotDraw(o);if(NESA&&FMK&&!o.dead){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cryptFlotDraw(o)}finally{ctx.restore();ctx=sv}FMK.any=1}},o.x,o.y])}}
-function cryptFlotDead(o){/* a skull or a long bone afloat: the bones' own greys (not the wood ramp), its own black outline, the waterline across its foot */
-  const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+(o.pile&&!o.pile.spilt?0:bob*u)-Math.round(o.z||0)*u,K='#08070a',BN='#767b93',BL='#a2a7bf',BD='#2c2f42',BW='#4a4e64';
+function cryptFlotDead(o){/* lit like the walls: in the dark it goes to black, in dim light a step down its ramp; only the flame's light shows it (it never glows) */
+  const LB=shadeAt(o.x,o.y);if(LB<.3)return;const dim=0;/* a skull or a long bone afloat: the bones' own greys (not the wood ramp), its own black outline, the waterline across its foot */
+  const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+(o.pile&&!o.pile.spilt?0:bob*u)-Math.round(o.z||0)*u,K='#08070a',BN=dim?'#2e4466':'#767b93',BL=dim?'#3a5e83':'#a2a7bf',BD=dim?'#10141c':'#2c2f42',BW=dim?'#22324c':'#4a4e64';
   /* half sunk: nothing below the waterline is drawn (it lifts clear as the piece is flung up or stacked on a heap), a dull line of water across it */
   const cut=-4+Math.round(o.z||0),R=(px,py,w,h,c)=>{if(py>cut)return;ctx.fillStyle=c;ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
   const C=[0,BN,BL,BD,0,0,K,BW],mask=(M,mx,ox,oy)=>{const wl=[];/* a pixel mask, its own black outline round it */const h=M.length,w=M[0].length,at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&M[j][i]!=='.';

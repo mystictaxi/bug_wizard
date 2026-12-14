@@ -31,11 +31,11 @@
   },
   {
    "label": "Heap",
-   "js": "if(!L1.flot)cryptFlotLay();const h=L1.bonePiles[2];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0]+1;camY=h[1]-.5"
+   "js": "if(!L1.flot)cryptFlotLay();const h=L1.bonePiles.filter(h=>L1.flot.filter(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5).length>5)[1];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0]+1;camY=h[1]-.5"
   },
   {
    "label": "Heap knocked",
-   "js": "if(!L1.flot)cryptFlotLay();const h=L1.bonePiles[2];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0]+1;camY=h[1]-.5;const o=L1.flot.find(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5);cryptFlotSpill(o.pile,h[0]+1.2,h[1]+.4,3);for(let i=0;i<50;i++)cryptFlotTick(1/30)"
+   "js": "if(!L1.flot)cryptFlotLay();const h=L1.bonePiles.filter(h=>L1.flot.filter(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5).length>5)[1];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0]+1;camY=h[1]-.5;const o=L1.flot.find(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5);cryptFlotSpill(o.pile,h[0]+1.2,h[1]+.4,3);for(let i=0;i<50;i++)cryptFlotTick(1/30)"
   }
  ]
 }
