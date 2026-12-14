@@ -1,0 +1,34 @@
+{
+  "title": "Water strider eyes: before and after",
+  "map": "forest",
+  "look": "nes",
+  "view": [
+    6,
+    4
+  ],
+  "zoom": 4,
+  "anchor": "(()=>{const S=gard.striders.find(s=>!s.dead&&s.big)||gard.striders[0];return[S.x,S.y]})()",
+  "each": "{const S=gard.striders.find(s=>!s.dead&&s.big)||gard.striders[0];P.x=S.x-4;P.y=S.y}",
+  "rows": [
+    {
+      "label": "Torch near",
+      "js": ""
+    },
+    {
+      "label": "Dark",
+      "js": "{const S=gard.striders.find(s=>!s.dead&&s.big)||gard.striders[0];P.x=S.x-9}"
+    }
+  ],
+  "cols": [
+    {
+      "label": "Before",
+      "js": "RETRO.eg=0"
+    },
+    {
+      "label": "After",
+      "js": "RETRO.eg=1"
+    }
+  ],
+  "settle": 6,
+  "note": "A big strider on a forest pond: with his torch 4 tiles off, and in the dark 9 tiles off (only its eyes show)."
+}

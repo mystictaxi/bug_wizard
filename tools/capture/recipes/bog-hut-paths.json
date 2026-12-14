@@ -1,0 +1,20 @@
+{
+  "title": "Plank paths up to the bog's huts",
+  "note": "Each hut's spur of boards from the main walk to its door, and Worb's hut. Enemies cleared, full light.",
+  "map": "crags",
+  "look": "nes",
+  "view": [18, 14],
+  "zoom": 1,
+  "clean": false,
+  "setup": "BOOTS=1;crgToxic=()=>{};dflies.length=0;salas.length=0",
+  "rows": [
+    {"label": "Full light", "js": "dflies.length=0;salas.length=0;UNLIT=1"}
+  ],
+  "cols": [
+    {"label": "Hut 1", "js": "const R=gard.ruins[0];P.x=R.x+3.5;P.y=R.north?R.y-2.5:R.y+R.d+2.5;P.hp=P.max"},
+    {"label": "Hut 2", "js": "const R=gard.ruins[1];P.x=R.x+3.5;P.y=R.north?R.y-2.5:R.y+R.d+2.5;P.hp=P.max"},
+    {"label": "Hut 3", "js": "const R=gard.ruins[2];P.x=R.x+3.5;P.y=R.north?R.y-2.5:R.y+R.d+2.5;P.hp=P.max"},
+    {"label": "Worb's hut", "js": "const H=gard.isle;P.x=H.x+1.5;P.y=H.yb+3.5;P.hp=P.max"}
+  ],
+  "settle": 30
+}
