@@ -170,34 +170,8 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   for(const f of folk){if(f.state==='saved'||!vis(f.x,f.y)||!SEEN(f.x,f.y,f))continue;const x=X(f.x),y=Y(f.y),s=TS*.3;
     if(f.state==='webbed'){const bw=TS*.9,u=Math.max(1,Math.round(TS/16)),by=y-u*29;if(f.free>0){ctx.strokeStyle='#efe6d8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-u*12,u*16,-1.571,-1.571+6.283*Math.min(1,f.free/1.5));ctx.stroke()}ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,by,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,by,bw*Math.max(0,f.hp/10),4);continue}
     if(f.state==='dead'){ctx.fillStyle='rgba(120,20,20,.55)';ctx.beginPath();ctx.ellipse(x,y,TS*.5,TS*.3,0,0,6.283);ctx.fill();continue}
-    // survivor: pixel sprite at the player's scale (~25 px tall, feet at the same spot under the body), walking frames like the player's; crouched and shaking while hiding
-    {const u=Math.max(1,Math.round(TS/16)),hid=f.state==='hiding'||f.hid,tr=hid?Math.round(Math.sin(t*40+f.ph)*.6)*u:0,fy=Math.round(y+u*6),px=Math.round(x)+tr,blink=f.inv>0&&Math.floor(t*20)%2,
-       ym=y=>y>=-1?y:y>=-7?Math.round(-1+(y+1)*5/6):y>=-16?Math.round(-6+(y+7)*6/9):y+4,// shorter than the player: legs and body squashed (26 rows drawn as 22), head kept
-       Rr=(a,b,w,h,c)=>{const y0=ym(b),y1=Math.max(y0+1,ym(b+h));ctx.fillStyle=c;ctx.fillRect(px+a*u,fy+y0*u,w*u,(y1-y0)*u)},SK='#d8a888',SKD='#b88868',HR='#4a3020',HRL='#6a4630',TU='#7a6a52',TUD='#5a4c3a',TUL='#9a8a6e',SA='#9a3a2a',TR='#3a2e22',BO='#1e1812';
-     ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(px,fy,u*6,u*2,0,0,6.283);ctx.fill();const lxv=P.x-f.x,lyv=P.y-f.y,ll=Math.hypot(lxv,lyv)||1,rd=Math.max(1,Math.round(dpr)),ldx=Math.abs(lxv/ll)>.38?Math.sign(lxv)*rd:0,ldy=Math.abs(lyv/ll)>.38?Math.sign(lyv)*rd:0,rimA=clamp(1-ll/7,0,1)*(.75+Math.random()*.25),dkn=clamp(.86-.25*lightLv(f.x,f.y),.62,.86);
-     litSprite(px-TS,Math.round(fy-TS*2.1),TS*2,TS*2.4,()=>{if(blink)ctx.globalAlpha=.5;if(f.fade!=null&&f.fade<1)ctx.globalAlpha=f.fade;
-     if(hid){// crouched, arms over the head, knees up
-       Rr(-6,-3,5,2,TR);Rr(1,-3,5,2,TR);Rr(-7,-1,5,1,BO);Rr(2,-1,5,1,BO);Rr(-6,-12,12,9,TU);Rr(-6,-12,12,1,TUL);Rr(-6,-12,1,9,TUD);Rr(-6,-6,12,1,SA);Rr(-6,-4,12,1,TUD);
-       Rr(-4,-18,8,6,HR);Rr(-3,-18,5,1,HRL);Rr(-4,-13,8,1,SKD);Rr(-7,-17,4,5,TU);Rr(3,-17,4,5,TU);Rr(-5,-19,3,2,SK);Rr(2,-19,3,2,SK);Rr(-5,-19,1,2,SKD)}
-     else{const sp=Math.hypot(f.vx||0,f.vy||0),wk=f.walk||0,f8=Math.floor(wk*1.3)%8,ST=[2,1,0,-1,-2,-1,0,1],F=Math.abs(Math.cos(f.face||0))>Math.abs(Math.sin(f.face||0))*1.1?2:Math.sin(f.face||0)<0?1:0,moving=(f.mvT||0)>0,bob=moving&&(f8===0||f8===4)?-1:0,s1=moving?ST[f8]:0;
-       const side=F===2,dir=Math.cos(f.face||0)>0?1:-1,B=bob;
-       const a1=moving?ST[f8]:0;
-       if(side){// profile, seen from above at 3/4: the far leg and arm sit a pixel higher, darker, behind the body; the near ones lower, in front
-         const Rx=(a,b,w,h,c)=>Rr(dir>0?a:-(a+w),b,w,h,c);
-         Rx(-2-s1,-8+B,3,6-B,'#2a2018');Rx(-2-s1,-2,4,1,'#141010');Rx(-2+s1,-7+B,3,6-B,TR);Rx(-2+s1,-1,4,1,'#2e261c');Rx(-2+s1,0,4,1,BO);
-         Rx(-1-a1,-16+B,3,6,TUD);Rx(-1-a1,-10+B,3,2,SKD);
-         Rx(-4,-16+B,7,10,TU);Rx(-4,-16+B,7,1,TUL);Rx(-4,-15+B,2,9,TUD);Rx(2,-15+B,1,8,TUL);Rx(-4,-11+B,7,1,SA);Rx(-5,-8+B,9,2,TU);Rx(-5,-8+B,1,2,TUD);Rx(-5,-7+B,2,1,TUD);Rx(2,-7+B,2,1,TUD);Rx(-3,-6+B,5,1,TUD);
-         Rx(-2+a1,-15+B,1,6,TUD);Rx(-1+a1,-15+B,3,6,TU);Rx(-1+a1,-15+B,3,1,TUL);Rx(-1+a1,-9+B,3,2,SK);Rx(-1+a1,-9+B,1,2,SKD);
-         Rx(-1,-17+B,2,1,SKD);Rx(-4,-24+B,7,7,SK);Rx(3,-21+B,1,2,SK);Rx(3,-20+B,1,1,SKD);Rx(-4,-18+B,7,1,SKD);
-         Rx(-4,-25+B,7,2,HR);Rx(-3,-26+B,5,1,HR);Rx(-2,-26+B,3,1,HRL);Rx(-3,-25+B,5,1,HRL);Rx(-4,-24+B,3,6,HR);Rx(-1,-23+B,1,1,HR);
-         Rx(-1,-21+B,1,2,SKD);Rx(1,-21+B,1,1,'#1a1410');Rx(1,-19+B,2,1,'#9a6a58')}
-       else{
-       Rr(-4,-7+B,3,6-B,TR);Rr(1,-7+B,3,6-B,TR);{const l0=s1>0?1:0,l1=s1<0?1:0;Rr(-5,-1-l0,4,1,'#2e261c');Rr(-5,-l0,4,1,BO);Rr(1,-1-l1,4,1,'#2e261c');Rr(1,-l1,4,1,BO)}
-       Rr(-5,-16+B,10,10,TU);Rr(-5,-16+B,10,1,TUL);Rr(-5,-16+B,1,10,TUD);Rr(-5,-11+B,10,1,SA);Rr(-6,-8+B,12,2,TU);Rr(-6,-7+B,2,1,TUD);Rr(4,-7+B,2,1,TUD);Rr(-4,-6+B,8,1,TUD);// the tunic hem curves toward us, like a ring seen from above
-       Rr(-8,-15+B+a1,3,6,TU);Rr(5,-15+B-a1,3,6,TU);Rr(-8,-9+B+a1,3,2,SK);Rr(5,-9+B-a1,3,2,SK);Rr(-8,-15+B+a1,1,6,TUD);
-       Rr(-1,-17+B,2,1,SKD);Rr(-4,-24+B,8,7,SK);Rr(-4,-24+B,1,7,SKD);Rr(-4,-25+B,8,2,HR);Rr(-3,-26+B,6,1,HR);Rr(-2,-26+B,3,1,HRL);
-       if(F===1)Rr(-4,-24+B,8,5,HR);else{Rr(-4,-24+B,1,4,HR);Rr(3,-24+B,1,4,HR);Rr(-2,-21+B,1,1,'#1a1410');Rr(1,-21+B,1,1,'#1a1410');Rr(-1,-19+B,2,1,'#9a6a58')}}}
-     ctx.globalAlpha=1},ldx,ldy,rimA,dkn,(()=>{/* lit side: the player's torch when he is close, else the strongest light in the room */const kP=clamp(1-ll/7,0,1),L=lightVec(f.x,f.y),kR=Math.min(1,L[2]*1.3)*L[4];return kP>=kR?[lxv/ll,lyv/ll,kP]:[L[0],L[1],kR]})());ctx.globalAlpha=1;if(!hid){const bw=TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,fy-u*26,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,fy-u*26,bw*Math.max(0,f.hp/10),4)}}}
+    // the survivor: a chibi sprite at the player's proportions (creatures/npcs/survivor.js)
+    survDraw(f)}
   // centipedes: pixel sprites, SNES-style
   for(const c of cents){const n=c.segs.length;if(!c.segs.some(s=>!s.hidden&&vis(s.x,s.y,3)&&SEEN(s.x,s.y,s)))continue;
     if(c.segs.some(s=>s.hidden)&&!BC(c)){const x=X(c.nest.fx),y=Y(c.nest.fy);ctx.fillStyle='rgba(10,6,4,.7)';ctx.beginPath();ctx.ellipse(x,y,TS*1.1,TS*.7,0,0,6.283);ctx.fill()}

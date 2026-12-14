@@ -1,0 +1,21 @@
+{
+ "title": "Survivor beside the player",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [6, 4],
+ "zoom": 4,
+ "setup": "",
+ "each": "folk.length=0;P.x=22;P.y=17.4;window.SV={mon:1,x:23.6,y:17.45,state:'no',hp:10,inv:0,say:null,sayT:0,chatT:1e9,ph:0,face:Math.PI/2,hideT:1e9,mvT:0,walk:0};folk.push(SV)",
+ "settle": 8,
+ "anchor": [22.8, 16.9],
+ "cols": [
+  {"label": "Front", "js": "P.d8=2;SV.face=Math.PI/2"},
+  {"label": "Side", "js": "P.d8=0;SV.face=0"},
+  {"label": "Back", "js": "P.d8=6;SV.face=-Math.PI/2"},
+  {"label": "Hiding", "js": "P.d8=2;SV.hid=1;SV.state='hiding'"}
+ ],
+ "rows": [
+  {"label": "Even light", "js": "setUnlit(1)"},
+  {"label": "Torchlight", "js": "setUnlit(0)"}
+ ]
+}
