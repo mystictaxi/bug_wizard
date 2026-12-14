@@ -171,7 +171,8 @@ function cryptBones(){const MZ=cryptMazeY();L1.bonePiles=[];if(!MZ)return;const 
   /* heaps that topple: anywhere on the maze floor, some by a wall, some out in the open (built as loose skulls afloat: crypt-flotsam.js) */
   {const n=Math.round(ks.length/CRY_BONES.SPILL),HP=L1.bonePiles;for(let q=0,tr=0;q<n&&tr<n*30;tr++){const k=ks[Math.floor(Math.random()*ks.length)];if(!fl(k))continue;const x=k%W+.2+Math.random()*.6,y=((k/W)|0)+.3+Math.random()*.5;
     if(HP.some(h=>Math.hypot(h[0]-x,h[1]-y)<CRY_BONES.SGAP)||near(x,y,3))continue;HP.push([x,y,3+(Math.random()*4|0)]);q++}}
-  const want=Math.round(ks.length/CRY_BONES.LOOSE),P=['scatter','skull','skull','half','sprawl','prone','curl'];for(let q=0,tr=0;q<want&&tr<want*10;tr++){const k=ks[Math.floor(Math.random()*ks.length)],x=k%W+.2+Math.random()*.6,y=((k/W)|0)+.2+Math.random()*.6;if(!fl(k)||near(x,y,2.2)||L1.bonePiles.some(h=>Math.hypot(h[0]-x,h[1]-y)<2.2))continue;bones.push({x,y,p:P[Math.random()*P.length|0],fx:fx(),ch:1,sc:1});q++}}
+  /* no loose bones lying still: every skull and bone in the maze floats (crypt-flotsam.js), so they all move and look alike */
+  const want=0,P=['scatter'];for(let q=0,tr=0;q<want&&tr<want*10;tr++){const k=ks[Math.floor(Math.random()*ks.length)],x=k%W+.2+Math.random()*.6,y=((k/W)|0)+.2+Math.random()*.6;if(!fl(k)||near(x,y,2.2)||L1.bonePiles.some(h=>Math.hypot(h[0]-x,h[1]-y)<2.2))continue;bones.push({x,y,p:P[Math.random()*P.length|0],fx:fx(),ch:1,sc:1});q++}}
 function cryptDress(){cryptChests();L1.regions.forEach((r,ri)=>{if(!/^tomb/.test(r.id))return;const[x,y,w,h]=r.rects[0],cx=[x+Math.floor(w/2)-4,x+Math.ceil(w/2)+2],cy=[y+3,y+h-5],put=[];
     for(const a of cx)for(const b of cy)if(Math.random()<.85)put.push([a,b]);while(put.length<2){const a=cx[put.length],b=cy[put.length];put.push([a,b])}
     for(const[a,b]of put){const ks=[a+b*W,a+1+b*W,a+(b+1)*W,a+1+(b+1)*W];if(ks.some(k=>solid[k]))continue;/* no statues */}
