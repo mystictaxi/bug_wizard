@@ -1,0 +1,45 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  14,
+  11
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;ghouls.length=0",
+ "each": "skulls.length=0;ghouls.length=0",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Maze: a heap knocked over, skulls tumbling off it (every loose skull floats, outlined)",
+ "rows": [
+  {
+   "label": "Heap",
+   "js": "if(!L1.flot)cryptFlotLay();const h=L1.bonePiles.filter(h=>L1.flot.filter(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5).length>5)[1];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0]+1;camY=h[1]-.5"
+  },
+  {
+   "label": "0.2 s after",
+   "js": "if(!L1.flot)cryptFlotLay();const h=L1.bonePiles.filter(h=>L1.flot.filter(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5).length>5)[1];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0]+1;camY=h[1]-.5;const o=L1.flot.find(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5);cryptFlotSpill(o.pile,h[0]+1.2,h[1]+.4,3);for(let i=0;i<6;i++)cryptFlotTick(1/30)"
+  },
+  {
+   "label": "0.4 s after",
+   "js": "if(!L1.flot)cryptFlotLay();const h=L1.bonePiles.filter(h=>L1.flot.filter(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5).length>5)[1];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0]+1;camY=h[1]-.5;const o=L1.flot.find(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5);cryptFlotSpill(o.pile,h[0]+1.2,h[1]+.4,3);for(let i=0;i<12;i++)cryptFlotTick(1/30)"
+  },
+  {
+   "label": "0.7 s after",
+   "js": "if(!L1.flot)cryptFlotLay();const h=L1.bonePiles.filter(h=>L1.flot.filter(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5).length>5)[1];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0]+1;camY=h[1]-.5;const o=L1.flot.find(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5);cryptFlotSpill(o.pile,h[0]+1.2,h[1]+.4,3);for(let i=0;i<20;i++)cryptFlotTick(1/30)"
+  },
+  {
+   "label": "2.0 s after",
+   "js": "if(!L1.flot)cryptFlotLay();const h=L1.bonePiles.filter(h=>L1.flot.filter(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5).length>5)[1];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0]+1;camY=h[1]-.5;const o=L1.flot.find(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5);cryptFlotSpill(o.pile,h[0]+1.2,h[1]+.4,3);for(let i=0;i<60;i++)cryptFlotTick(1/30)"
+  }
+ ]
+}
