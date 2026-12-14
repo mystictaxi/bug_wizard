@@ -1,0 +1,41 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  14,
+  11
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;ghouls.length=0",
+ "each": "skulls.length=0;ghouls.length=0;cryptFlotTick(1/30)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Maze: corner heaps topple like the rest",
+ "rows": [
+  {
+   "label": "Corner 1",
+   "js": "if(!L1.flot)cryptFlotLay();const hs=L1.bonePiles.filter(h=>h[2]>=7);const h=hs[0%hs.length];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0];camY=h[1]-.5;"
+  },
+  {
+   "label": "Corner 1 knocked",
+   "js": "if(!L1.flot)cryptFlotLay();const hs=L1.bonePiles.filter(h=>h[2]>=7);const h=hs[0%hs.length];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0];camY=h[1]-.5;const o=L1.flot.find(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.6);cryptFlotSpill(o.pile,h[0]+1.2,h[1]+.4,3);for(let i=0;i<50;i++)cryptFlotTick(1/30)"
+  },
+  {
+   "label": "Corner 2",
+   "js": "if(!L1.flot)cryptFlotLay();const hs=L1.bonePiles.filter(h=>h[2]>=7);const h=hs[2%hs.length];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0];camY=h[1]-.5;"
+  },
+  {
+   "label": "Corner 2 knocked",
+   "js": "if(!L1.flot)cryptFlotLay();const hs=L1.bonePiles.filter(h=>h[2]>=7);const h=hs[2%hs.length];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0];camY=h[1]-.5;const o=L1.flot.find(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.6);cryptFlotSpill(o.pile,h[0]+1.2,h[1]+.4,3);for(let i=0;i<50;i++)cryptFlotTick(1/30)"
+  }
+ ]
+}
