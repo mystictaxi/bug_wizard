@@ -10,7 +10,7 @@
   "supply": [14.5, 64.5],
   "regions": [
     {"id": "forest", "name": "Forest", "kind": "room", "grade": "outer", "role": "forest", "wing": "forest", "rot": 0, "out": 1, "floor": "turf", "rects": [[6, 6, 72, 64]]},
-    {"id": "abbey_front", "name": "Abbey", "kind": "room", "grade": "outer", "role": "front", "wing": "abbey", "rot": 0, "out": 1, "floor": "flag", "rects": [[31, 3, 24, 4]]}
+    {"id": "abbey_front", "name": "Abbey", "kind": "room", "grade": "outer", "role": "front", "wing": "abbey", "rot": 0, "out": 1, "floor": "flag", "rects": [[35, 3, 16, 3]]}
   ],
   "ground": [],
   "doors": [
@@ -19,5 +19,5 @@
   "stairs": [],
   "drop": [],
   "piles": [],
-  "grand": {"plat": [[31, 3, 24, 4]], "ledge": [], "up": [[36, 7, 14, 9]], "side": [], "front": [], "mass": [], "banister": [[30, 3, 1, 5], [31, 7, 4, 1], [35, 7, 1, 9], [55, 3, 1, 5], [51, 7, 4, 1], [50, 7, 1, 9]], "wells": [], "drop": 0, "foot": 0}
+  "grand": {"plat": [[36, 3, 14, 3]], "ledge": [], "up": [[39, 6, 8, 4]], "side": [], "front": [], "mass": [], "banister": [[35, 3, 1, 4], [36, 6, 2, 1], [38, 6, 1, 4], [50, 3, 1, 4], [48, 6, 2, 1], [47, 6, 1, 4]], "wells": [], "drop": 0, "foot": 0}
 }

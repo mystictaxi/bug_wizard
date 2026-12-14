@@ -104,8 +104,8 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   {/* set against walls and the room's own edges on purpose, so not held to the doorway clearance */const P2=(x,y,f,v,d)=>{const k=x+y*W;if((solid[k]&&solid[k]!==11)||AB[k]<0)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true};
   {const r=RR('ab_gate');if(r){/* no barricade (it didn't read): a few pews shoved about at odd angles, the way up the middle left clear; boards float in the flood */
     const[x,y]=r,st=J0start(),PW=(a,b,d)=>{if(Math.abs(a+.5-st[0])<2.6&&Math.abs(b+.5-st[1])<2.6)return;P2(a,b,FT.PEW,2,d)};
-    for(const[a,b,n,d]of[[0,1,2,0],[1,3,3,1],[6,1,3,1],[6,5,2,0]])for(let q=0;q<n;q++)PW(x+a+(d?0:q),y+b+(d?q:0),d)}}
-  {const r=RR('ab_lodge');if(r){const[x,y,w,h]=r;P2(x+1,y+1,FT.STABLE,2);P2(x+1,y+2,FT.CHAIR,2,0);P2(x,y+h-1,FT.BARREL,3)}}}
+    for(const[a,b,n,d]of[[5,1,2,0],[6,3,3,1],[11,1,3,1],[11,5,2,0]])for(let q=0;q<n;q++)PW(x+a+(d?0:q),y+b+(d?q:0),d)
+    /* one hall, its south wall straight out from the entrance notch both ways; the porter's table, chair and barrel in its west end */P2(x+1,y+2,FT.STABLE,2);P2(x+1,y+3,FT.CHAIR,2,0);P2(x,y+5,FT.BARREL,3)}}}
   // the scriptorium, by the gate: rows of sloped writing desks either side of the walk up the middle, each with its stool, facing north to
   // the light; shelves of books along the north wall. The books are in the water now (crypt-flotsam.js)
   {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the walk's middle line (between tiles m-1 and m) */;for(const dx of[-11,-7,5,9])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx;/* mirrored about the walk */

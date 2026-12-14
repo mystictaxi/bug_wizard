@@ -8,6 +8,13 @@ const L1AP=levelIn(/*@JSON levels/level1-approach.json@*/);/* the front steps: a
 const AP_FALLEN=[[53,30],[53,31],[54,31],[54,32],[39,66],[38,67],[39,67],[38,68],[41,10],[52,10],[38,15],[38,16],[39,16],[37,16],[36,16],[37,17],[38,20],[37,21],[38,21],[58,8],[58,9],[57,8],[34,8],[34,9],[54,18],[53,18]];
 /* the balustrade lines, tile by tile from the front wall down to the foot of the flight (west; the east is its mirror about the doors) */
 const AP_RAILS=(()=>{const w=[];for(let y=8;y<=12;y++)w.push([33,y]);for(let x=34;x<=37;x++)w.push([x,12]);/* the terrace runs three tiles past the statues: room to walk round them */for(let y=12;y<=20;y++)w.push([38,y]);return[w,w.map(([x,y])=>[92-x,y])]})();
+/* the abbey at the top of the forest stands on the approach's own platform and steps: the same worn stone, weeds and broken balustrade.
+   abFront() is its front (null anywhere else); the rails follow its banister tiles, west side chained tile to tile, the east side its mirror */
+function abFront(){return!APM&&FOM&&typeof gard!=='undefined'&&gard&&gard.abbey||null}
+function apCX(){const a=abFront();return a?a.cx:46.5}
+function apRails(){const a=abFront();if(!a)return AP_RAILS;if(apRails.c&&apRails.L===L1)return apRails.c;const t=[];for(const[x,y,w,h]of L1.grand.banister)if(x+w/2<a.cx)for(let b=0;b<h;b++)for(let c=0;c<w;c++)t.push([x+c,y+b]);
+  t.sort((p,q)=>p[1]-q[1]||p[0]-q[0]);const L=t.length?[t.shift()]:[];while(t.length){const[lx,ly]=L[L.length-1],i=t.findIndex(([x,y])=>Math.abs(x-lx)+Math.abs(y-ly)===1);if(i<0)break;L.push(t.splice(i,1)[0])}
+  const m=2*a.cx-1;apRails.L=L1;return apRails.c=[L,L.map(([x,y])=>[m-x,y])]}
 /* the swarm test room: one bare hall, a nest in the middle, nothing else */
 const L1SW=levelIn(/*@JSON levels/level1-swarm.json@*/);
 const L1UP=levelIn(/*@JSON levels/upgrades.json@*/);/* the upgrade test room (src/modes/upgrade-room.js) */

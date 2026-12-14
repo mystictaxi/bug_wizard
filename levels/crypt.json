@@ -6,7 +6,8 @@
     "role crypt (the first region): the builder carves this area into the head's maze of passages 7 tiles wide, with supply rooms off it (the boost chests), new for each seed (cryptLayout, src/levels/crypt.js). The choir's north passage comes into its bottom row at middle junction (the maze is 7 junctions across and 4 down (halved, Dec 13), centred on the abbey's axis)",
     "the water is ankle deep everywhere; some passages are scummed over with algae from wall to wall, the rest only along their edges",
     "one axis (x 53): gatehouse, gate passage, guest hall, refectory, cloister, the iron church door in the middle of the cloister's north walk, nave, choir, the false wall, the maze's middle junction. The bell hangs in a bay off the nave's south-west corner; the east range (chapter house, slype, dormitory, night passage) comes back into the choir's east side",
-    "the long hall (ab_north): 28 tiles from the choir's false wall north to the maze's middle junction, so the church and the maze stand well apart"
+    "the long hall (ab_north): 28 tiles from the choir's false wall north to the maze's middle junction, so the church and the maze stand well apart",
+    "leave: the entrance notch; standing in it facing south, Action takes you back out to the forest, in front of the abbey doors (src/world/door-travel.js)"
   ],
   "W": 105,
   "H": 226,
@@ -62,9 +63,9 @@
       "kind": "room",
       "rects": [
         [
-          49,
+          44,
           216,
-          8,
+          18,
           7
         ],
         [
@@ -72,36 +73,6 @@
           223,
           4,
           1
-        ]
-      ],
-      "algae": "full",
-      "floor": "flag"
-    },
-    {
-      "id": "ab_lodge",
-      "name": "Porter's lodge",
-      "kind": "room",
-      "rects": [
-        [
-          44,
-          217,
-          5,
-          4
-        ]
-      ],
-      "algae": "full",
-      "floor": "flag"
-    },
-    {
-      "id": "ab_gatebay",
-      "name": "Gatehouse",
-      "kind": "room",
-      "rects": [
-        [
-          57,
-          217,
-          5,
-          4
         ]
       ],
       "algae": "full",
@@ -422,5 +393,14 @@
       "algae": "edge",
       "floor": "flag"
     }
-  ]
+  ],
+  "leave": {
+    "rect": [
+      51,
+      223,
+      4,
+      1
+    ],
+    "to": "forest"
+  }
 }

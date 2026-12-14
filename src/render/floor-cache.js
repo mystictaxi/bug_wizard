@@ -15,15 +15,15 @@ function floorStatic(i0,i1,j0,j1){const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y
         // the riser faces south, toward the camera: it lights up only when the light is in front of it
         ctx.fillStyle='#2a3062';ctx.fillRect(x,sy+sh*.7,TS,sh*.3);ctx.fillStyle=`rgba(2,3,10,${(.88-.88*Math.max(0,face)*lit).toFixed(3)})`;ctx.fillRect(x,sy+sh*.7,TS,sh*.3);
         // the tread's front lip catches the light; the foot of the riser sits in shadow
-        ctx.fillStyle=`rgba(140,155,220,${(.06+.34*lit).toFixed(3)})`;ctx.fillRect(x,sy+sh*.7-lw,TS,lw);ctx.fillStyle='rgba(0,0,6,.55)';ctx.fillRect(x,sy+sh-lw,TS,lw)}if(!up){ctx.fillStyle='rgba(0,0,10,.3)';ctx.fillRect(x,y+TS*.5,TS,TS*.5)}if(APM)apWear(x,y,i,j,k,1)}
-      else if(lv===2){if(!NESA){ctx.fillStyle='rgba(130,150,255,.15)';ctx.fillRect(x,y,TS,TS)}/* nes: no flat tint over raised floor, it filled the joints */ctx.fillStyle='#4f7cff';if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS);if(APM&&grandMask&&grandMask[k])apWear(x,y,i,j,k,0)}
+        ctx.fillStyle=`rgba(140,155,220,${(.06+.34*lit).toFixed(3)})`;ctx.fillRect(x,sy+sh*.7-lw,TS,lw);ctx.fillStyle='rgba(0,0,6,.55)';ctx.fillRect(x,sy+sh-lw,TS,lw)}if(!up){ctx.fillStyle='rgba(0,0,10,.3)';ctx.fillRect(x,y+TS*.5,TS,TS*.5)}if(APM||abFront())apWear(x,y,i,j,k,1)}
+      else if(lv===2){if(!NESA){ctx.fillStyle='rgba(130,150,255,.15)';ctx.fillRect(x,y,TS,TS)}/* nes: no flat tint over raised floor, it filled the joints */ctx.fillStyle='#4f7cff';if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS);if((APM||abFront())&&grandMask&&grandMask[k])apWear(x,y,i,j,k,0)}
       else{ctx.fillStyle='#0e1128';ctx.fillRect(x,y,TS,TS);ctx.strokeStyle='#2a3270';ctx.lineWidth=1;ctx.beginPath();for(let q=1;q<3;q++){ctx.moveTo(x,y+q*TS/3+.5);ctx.lineTo(x+TS,y+q*TS/3+.5)}const o=(i%2)*TS*.5;ctx.moveTo(x+o+.5,y+TS/3);ctx.lineTo(x+o+.5,y+TS*2/3);ctx.stroke();if(lvl[k-W]===2){ctx.fillStyle='#7ab8ff';ctx.fillRect(x,y,TS,e*1.6)}else{ctx.fillStyle='rgba(0,0,10,.35)';ctx.fillRect(x,y,TS,TS)}const g=ctx.createLinearGradient(0,y+TS*.5,0,y+TS);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.6)');ctx.fillStyle=g;ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}}
   if(daisLift)drawChancel(i0,i1,j0,j1);drawFloorMarks(i0,i1,j0,j1,vis)}
 /* the approach's front steps, worn and broken (design bible: the approach). Each tile's wear is fixed by its index: cracks, chipped nosings, a slab gone
    to a hole of loose stone, moss in the back of the treads and the joints, dead leaves. Heavier at the sides than up the trodden middle. Drawn into the floor
    layer, so it takes the floor's light like the rest of it */
 function apWear(x,y,i,j,k,st){const u=Math.max(1,Math.round(TS/16)),r=q=>((((k+1)*2654435761)^(q*40503))>>>0)%1000/1000,R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))},
-    dm=Math.min(1,Math.abs(i+.5-46.5)/7),T=st?[0,8]:[0];
+    dm=Math.min(1,Math.abs(i+.5-apCX())/7),T=st?[0,8]:[0];
   for(const t0 of T){const q=t0?1:0,a=Math.floor(r(q+1)*12);
     /* moss creeping out of the back of the tread (the joint) */if(r(q+2)<.25+.35*dm){const n=2+Math.floor(r(q+3)*4);for(let m=0;m<n;m++){const ax=Math.floor(r(q*9+m+4)*15),bw=1+Math.floor(r(q*9+m+5)*3);R(ax,t0,bw,1,'#1f3a3c');if(r(q*9+m+6)<.5)R(ax+1,t0+1,Math.max(1,bw-1),1,'#2a4a48')}}
     /* a chipped nosing (off: the owner wants no dark marks) */if(0){R(a,t0+4,2+Math.floor(r(q+8)*3),2,'#0b0e22');R(a+1,t0+7,1,1,'#3e4460')}
@@ -32,7 +32,7 @@ function apWear(x,y,i,j,k,st){const u=Math.max(1,Math.round(TS/16)),r=q=>((((k+1
   /* dead leaves blown up the steps */for(let m=0;m<2+Math.floor(r(50)*3);m++)if(r(51+m)<.6)R(Math.floor(r(55+m)*15),Math.floor(r(60+m)*15),r(65+m)<.5?2:1,1,r(70+m)<.5?'#3a3442':'#2e2a34')}
 /* the balustrades of the front steps, broken: each tile's piece of rail is queued at its own row (depth rule), the heavy stone rail of the hall's stairs (drawRail,
    one look for both); where the next tile is a heap of fallen stone the rail stops at a snapped baluster; a newel where the line turns and at the foot */
-function apRailQueue(vis){const rub=(x,y)=>furn[x+y*W]===FT.RUBBLE;for(const L of AP_RAILS)for(let q=0;q<L.length;q++){const[x,y]=L[q];if(rub(x,y)||!vis(x+.5,y+.5,3))continue;
+function apRailQueue(vis){const rub=(x,y)=>furn[x+y*W]===FT.RUBBLE;for(const L of apRails())for(let q=0;q<L.length;q++){const[x,y]=L[q];if(rub(x,y)||!vis(x+.5,y+.5,3))continue;
   const p=L[q-1],n=L[q+1],c=[x+.5,y+.5,0],mid=(a)=>[(a[0]+x)/2+.5,(a[1]+y)/2+.5,0],pb=p&&rub(p[0],p[1]),nb=n&&rub(n[0],n[1]),pts=[];
   if(!p)pts.push([x+.5,y,0]);else if(!pb)pts.push(mid(p));pts.push(c);if(!n)pts.push([x+.5,y+.8,0]);else if(!nb)pts.push(mid(n));
   const turn=p&&n&&(p[0]!==n[0])&&(p[1]!==n[1]),end=n?null:pts[pts.length-1];
