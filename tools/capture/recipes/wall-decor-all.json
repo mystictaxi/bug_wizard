@@ -1,0 +1,71 @@
+{
+ "title": "Every wall decoration, on one plain wall, the player beside it",
+ "note": "In the game's NES look (CRT off), in the upgrade room. Gargoyles are drawn facing right here (the game mirrors them in pairs).",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  7,
+  9
+ ],
+ "scale": 1,
+ "anchor": [
+  23.6,
+  7.1
+ ],
+ "zoom": 1.5,
+ "settle": 6,
+ "setup": "window.NOBAR=1;\nwindow.WY=7;window.WC=23;window.BASE=decor[0];window.TORCH={kind:'sconce',x:22,y:7,w:1,h:wallH[22+7*W],rot:0,cl:[0,0,0],wing:BASE.wing,v:0,lit:false,fl:false,room:BASE.room,heat:0,lx:22.5,ly:8.5,cell:cellOf[22+9*W],big:false};decor.push(TORCH);WTORCH.push(TORCH);scons.d=null;window.NGR=GARG.length;\nwindow.MK=o=>{const d=Object.assign({y:WY,w:2,rot:0,cl:[96,30,40],wing:'abbey',v:0,lit:false,room:BASE.room,big:false},o);d.x=WC-d.w/2;d.h=wallH[Math.floor(d.x)+WY*W];return d};\nwindow.GAR=gi=>{const G=GARG[gi],K=G.k||1.05,d=MK({kind:'gargoyle',w:2,v:gi,cl:[60,40,70]});d.gz=wallPeak(d.h)-34;d.drip=false;d.mx=16+G.m[0]*K;d.mz=d.gz+G.m[1]*(G.kz||K)+(G.dz||0);return d};\nwindow.CELLS=[\n [()=>MK({kind:'window',w:4,clear:1,stained:0}),()=>MK({kind:'window',w:3,clear:1,stained:0,broke:11}),()=>MK({kind:'window',w:4,stained:1,clear:0,v:1}),()=>MK({kind:'window',w:3,stained:1,clear:0,broke:4})],\n [()=>MK({kind:'niche',v:0}),()=>MK({kind:'niche',v:1}),()=>MK({kind:'niche',v:2}),()=>MK({kind:'niche',v:3})],\n [0,1,2,3,4].map(g=>()=>GAR(g)),\n [5,6,7,8,9].map(g=>()=>GAR(g)),\n [()=>'torch0',()=>'torch1'],\n [()=>MK({kind:'banner',v:0}),()=>MK({kind:'banner',v:1,cl:[40,48,104]}),()=>MK({kind:'tapestry',v:0,cl:[70,36,86]}),()=>MK({kind:'tapestry',v:1,cl:[44,72,52]}),()=>MK({kind:'shield',cl:[110,32,34]})],\n [()=>MK({kind:'painting',w:3}),()=>MK({kind:'painting',w:5,big:true}),()=>MK({kind:'painting',w:3,v:2,wing:'chapel'})]];\nwindow.SHOW=(r,c)=>{for(let x=15;x<32;x++)if(decoOf[x+WY*W]!==decor.indexOf(TORCH))decoOf[x+WY*W]=-1;TORCH.lit=false;decoOf[TORCH.x+WY*W]=-1;\n const f=(CELLS[r]||[])[c];if(!f)return;const d=f();if(typeof d==='string'){decoOf[TORCH.x+WY*W]=decor.indexOf(TORCH);TORCH.lit=d==='torch1';return}\n const i=decor.length;decor.push(d);for(let q=Math.floor(d.x+1e-6);q<Math.ceil(d.x+d.w-1e-6);q++)decoOf[q+WY*W]=i};",
+ "each": "P.x=25.3;P.y=8.8;P.d8=2;P.face=2;drops.length=0",
+ "rows": [
+  {
+   "label": "Windows: clear, clear broken, stained, stained broken",
+   "js": "window.ROW=0"
+  },
+  {
+   "label": "Niches: empty, urn, saint, cracked",
+   "js": "window.ROW=1"
+  },
+  {
+   "label": "Gargoyles: figures 1-5",
+   "js": "window.ROW=2"
+  },
+  {
+   "label": "Gargoyles: figure 6, masks 1-4",
+   "js": "window.ROW=3"
+  },
+  {
+   "label": "Wall torch: cold, lit",
+   "js": "window.ROW=4"
+  },
+  {
+   "label": "Banners, tapestries, shield (no map has them now)",
+   "js": "window.ROW=5"
+  },
+  {
+   "label": "Paintings: small, big, chapel icon (no map has them now)",
+   "js": "window.ROW=6"
+  }
+ ],
+ "cols": [
+  {
+   "label": "",
+   "js": "SHOW(ROW,0)"
+  },
+  {
+   "label": "",
+   "js": "SHOW(ROW,1)"
+  },
+  {
+   "label": "",
+   "js": "SHOW(ROW,2)"
+  },
+  {
+   "label": "",
+   "js": "SHOW(ROW,3)"
+  },
+  {
+   "label": "",
+   "js": "SHOW(ROW,4)"
+  }
+ ]
+}
