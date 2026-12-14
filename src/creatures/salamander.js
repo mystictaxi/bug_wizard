@@ -13,15 +13,15 @@ const SL_RAMP={s:['#040508','#0c0e18','#181c2e','#20263c']/* the skin: blue-blac
   r:['#12040a','#3a1020','#5a1841','#5a1841']/* inside the mouth */};
 /* the salamander in its own space (x forward, y to its right, art px). pose: '' walking/idle, 'bwind' head up mouth open, 'bite' lunging,
    'twind' the tail curled away from you (sd: the side you're on, +1 its right), 'whip' the tail swung round at you; fr: the walk's step 0..3 */
-const SL_WALK=[2.5,2,2.5,3];/* the walk: the still pose, a step, the still pose again, the other step (three drawings; the still pose sits halfway between the two steps) */
-function salParts(pose,fr,sd){const P=[],ph=fr*Math.PI/2,walk=pose===''||pose==='walk',
-  sway=x=>{let y=walk?Math.sin(x*.16+ph)*1.4*(x<0?1+(-x)/14:.5):0;const tl=Math.max(0,(-x-6)/20);if(pose==='twind')y+=-sd*tl*tl*13;if(pose==='whip')y+=sd*tl*tl*15;if(pose==='bwind'||pose==='bite')y*=.3;return y},
+const SL_WALK=[0,1,0,3];/* the walk: the still pose, a step, the still pose again, the other step (three drawings): the still pose is straight with its feet planted, the two steps are opposite extremes, the tail flung one way then the other, the legs reaching far forward and back */
+function salParts(pose,fr,sd){const P=[],ph=fr*Math.PI/2,walk=(pose===''||pose==='walk')&&fr>0,
+  sway=x=>{let y=walk?Math.sin(x*.16+ph)*2.8*(x<0?1+(-x)/11:.45):0;const tl=Math.max(0,(-x-6)/20);if(pose==='twind')y+=-sd*tl*tl*13;if(pose==='whip')y+=sd*tl*tl*15;if(pose==='bwind'||pose==='bite')y*=.3;return y},
   yaw=x=>Math.atan2(sway(x+.5)-sway(x-.5),1);
   /* the tail: a thick paddle, flattened side to side, with a low fin along its top */
   for(let x=-27;x<=-9;x+=1.5){const f=(-x-9)/18,y=sway(x);P.push({x,y,z:3.6-f*1.2,a:1.6,b:3.8-f*2.9,c:3.2-f*.6,yaw:yaw(x),m:'s',mot:1,g:'t'});P.push({x,y,z:6.2-f*2,a:1.5,b:.6,c:1.1,yaw:yaw(x),m:'s',g:'t'})}
   /* four stumpy legs, splayed, stepping in diagonal pairs; three blunt toes each */
-  for(const[lx,s0]of[[7,1],[-6,-1]])for(const s of[-1,1]){const st=walk?Math.sin(ph+(s*s0>0?0:Math.PI)):0,fx=lx+st*2.4,up=walk&&Math.cos(ph+(s*s0>0?0:Math.PI))>.3?1:0,y=sway(lx)+s*10;
-    P.push({x:lx,y:sway(lx)+s*6.2,z:2.6,a:2.2,b:2.6,c:2,m:'s'});P.push({x:lx+st*1.2,y:sway(lx)+s*8.2,z:2+up*.5,a:1.6,b:2,c:1.6,m:'s'});P.push({x:fx,y,z:1.2+up,a:2.3,b:2,c:1.4,m:'s',mot:2});for(const tx of[-1.6,0,1.6])P.push({x:fx+tx+1.2,y:y+s*1.4,z:.6+up,a:.8,b:1.1,c:.6,m:'f'})}
+  for(const[lx,s0]of[[7,1],[-6,-1]])for(const s of[-1,1]){const st=walk?Math.sin(ph+(s*s0>0?0:Math.PI)):0,fx=lx+st*4.4,up=st<-.5?1:0,y=sway(lx)+s*10;
+    P.push({x:lx,y:sway(lx)+s*6.2,z:2.6,a:2.2,b:2.6,c:2,m:'s'});P.push({x:lx+st*2.2,y:sway(lx)+s*8.2,z:2+up*.5,a:1.6,b:2,c:1.6,m:'s'});P.push({x:fx,y,z:1.2+up,a:2.3,b:2,c:1.4,m:'s',mot:2});for(const tx of[-1.6,0,1.6])P.push({x:fx+tx+1.2,y:y+s*1.4,z:.6+up,a:.8,b:1.1,c:.6,m:'f'})}
   /* the body: long and low, hung along both flanks with wrinkled flaps of loose skin */
   for(let x=-9;x<=9;x+=1.5){const y=sway(x),w=6.6-Math.abs(x+1)*.06;P.push({x,y,z:4.4,a:1.9,b:w,c:4,yaw:yaw(x),m:'s',mot:3,g:'b'})}
   for(let x=-8;x<=8;x+=2.6)for(const s of[-1,1])P.push({x:x+(s>0?.9:0),y:sway(x)+s*6.9,z:2.4,a:1.4,b:1.8,c:1.9,m:'f'});
