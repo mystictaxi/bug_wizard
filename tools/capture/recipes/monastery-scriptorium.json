@@ -19,11 +19,11 @@
  "rows": [
   {
    "label": "West side",
-   "js": "P.x=46;P.y=194.5;P.face=2"
+   "js": "P.x=44.5;P.y=194.5;P.face=2"
   },
   {
    "label": "East side",
-   "js": "P.x=60;P.y=194.5;P.face=2"
+   "js": "P.x=60.5;P.y=194.5;P.face=2"
   }
  ]
 }
