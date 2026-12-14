@@ -1,0 +1,30 @@
+{
+ "title": "The old tower out in the bog's mud, beside the player",
+ "note": "Three floors of the bog's stacked stone, open top inside a broken railing, the crumbling statue up top with the great dragonfly perched on it. Placed where the turtle's arena was. Lit and full light.",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "anchor": "[bogTowers[0].x+6,bogTowers[0].y+window.AY]",
+ "each": "turts.length=0;hatches.length=0;dflies.length=0;salas.length=0;dfbs.length=0;bogTowers.length=0;P.auto=0;AUTO=0;{const A=gard.arena,T={x:Math.round(A.x)-6,y:Math.round(A.y)-6,w:12,d:9,fl:3,sd:7};bogTowers.push(T);dfbs.push({kind:'dfb',x:T.x+6,y:T.y+5.55,z:towerStatueTop(T),h:Math.PI/2,st:'perch',k:0,flash:0,ph:0,pin:1,onT:T});P.x=T.x+5;P.y=T.y+T.d+2.4;P.d8=2;BOOTS=1}",
+ "rows": [
+  {
+   "label": "Full light",
+   "js": "setUnlit(1)"
+  },
+  {
+   "label": "Night, torch",
+   "js": "setUnlit(0)"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Its foot (where you come in)",
+   "js": "{window.AY=3;dfbs[0].h=Math.PI/2}"
+  },
+  {
+   "label": "Its top: the statue and the great dragonfly",
+   "js": "{window.AY=-5;dfbs[0].h=Math.PI/2}"
+  }
+ ],
+ "settle": 4
+}
