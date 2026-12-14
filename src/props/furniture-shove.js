@@ -4,7 +4,7 @@
 // Each tile keeps its own seed (FSH.seed) so its art doesn't change when it moves, and what's on a table lags behind a shove (FSH.ox/oy, in art px):
 // pushed far enough off the trailing edge it falls and breaks on the floor (tblFall -> tblBits). Furniture crashes alert nothing.
 const SHOVE_FT=new Set([FT.CHAIR,FT.TABLE,FT.STABLE,FT.TIPPED,FT.PEW,FT.BED,FT.BARREL,FT.CRATE,FT.BLOCK,FT.SACK,FT.STALL,FT.BIER,FT.DESK].filter(v=>v!=null));
-const SHOVE={start:.15,chairCr:.3,vPl:22,vBig:30,vN:.04,jam:2,cost:{chair:2,big:6}};/* v: art px a second while pushed, slower the more tiles (vN) */
+const SHOVE={start:.15,chairCr:.3,vPl:22,vBig:30,vN:.04,jam:2,cost:{chair:1,big:1}};/* v: art px a second while pushed, slower the more tiles (vN) */
 const FSH={f:null,seed:null,ox:null,oy:null,px:null,py:null};let shoves=new Map(),tblFall=[],tblBits=[];
 function fshInit(){if(FSH.f===furn&&FSH.seed&&FSH.seed.length===N)return;FSH.f=furn;FSH.seed=new Int32Array(N);FSH.ox=new Int8Array(N);FSH.oy=new Int8Array(N);FSH.px=new Float32Array(N);FSH.py=new Float32Array(N);shoves=new Map();tblFall=[];tblBits=[]}
 /* the tile a piece's art was made for (its hash), wherever it has been pushed since */
@@ -44,7 +44,8 @@ function furnPush(k,dx,dy,o,pow,dt){if(!shovable(k)||(!dx&&!dy))return false;fsh
   S.snd=(S.snd||0)-dt;if(S.snd<=0){S.snd=.26;sfx(big?'scrape':'scrapelt');if(big){const cx=cur.reduce((a,q)=>a+q%W,0)/n+.5,cy=cur.reduce((a,q)=>a+((q/W)|0),0)/n+.9;burst(cx,cy,2+Math.min(4,n>>1),'#4a4040',2)}}return true}
 /* a body walking into furniture leans on it: the tile just ahead along its main direction */
 function shoveProbe(o,r,mx,my,pow,dt){if(!furn||Math.hypot(mx,my)<.05)return;const ax=Math.abs(mx)>=Math.abs(my),dx=ax?Math.sign(mx):0,dy=ax?0:Math.sign(my);
-  for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.08):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.08),l=Math.hypot(mx,my)||1;if(leanOn(px,py,mx/l,my/l,o,pow,dt,o.x,o.y))return}}
+  for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.08):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.08),l=Math.hypot(mx,my)||1;if(leanOn(px,py,mx/l,my/l,o,pow,dt,o.x,o.y))return}
+  for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.4):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.4),b=bodyAtPt(px,py,.02),l=Math.hypot(mx,my)||1;if(b){bodyPush(b,px,py,mx/l,my/l,o,pow);return}}/* a loose piece a little further off (what stops it is the tile its outline still covers) */}
 /* the furniture tile drawn (nudged or not) at a point, not counting one the body at (bx,by) stands in; -1 if none */
 function furnAt(x,y,bx,by){const tx=Math.floor(x),ty=Math.floor(y),F=FSH.f===furn&&FSH.px;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=tx+a,j=ty+b;if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(!furn[k]||!solid[k])continue;
     const ox=F?FSH.px[k]/16:0,oy=F?FSH.py[k]/16:0;if(x<i+ox||x>=i+1+ox||y<j+oy||y>=j+1+oy)continue;if(bx>=i+ox&&bx<i+1+ox&&by>=j+oy&&by<j+1+oy)continue;return k}return -1}

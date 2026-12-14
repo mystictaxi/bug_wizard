@@ -4,7 +4,7 @@ function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCi
   beatT+=dt;if(beatT>=BEAT){beatT-=BEAT;onBeat()}pulse=Math.max(0,pulse-dt*3);shake=Math.max(0,shake-dt);
 
   if(bait){bait.life-=dt;if(bait.life<=0){bait=null;baitCd=BAIT_CD;updBtns()}}else if(baitCd>0){const was=Math.ceil(baitCd);baitCd=Math.max(0,baitCd-dt);if(Math.ceil(baitCd)!==was)updBtns()}
-  {const k=tileX(P.x)+tileY(P.y)*W;if(k!==fieldKey||fieldDirty){fieldKey=k;fieldDirty=false;buildField(fieldP,tileX(P.x),tileY(P.y));buildFieldH(fieldPH,tileX(P.x),tileY(P.y));if(ghouls.length)buildFieldS(tileX(P.x),tileY(P.y))}}
+  {const k=tileX(P.x)+tileY(P.y)*W;if(k!==fieldKey||fieldDirty||(ghouls.length&&!fieldPS)){fieldKey=k;fieldDirty=false;buildField(fieldP,tileX(P.x),tileY(P.y));buildFieldH(fieldPH,tileX(P.x),tileY(P.y));if(ghouls.length)buildFieldS(tileX(P.x),tileY(P.y))}}
   // player
   let ix=0,iy=0;if(keys.has('a')||keys.has('arrowleft'))ix--;if(keys.has('d')||keys.has('arrowright'))ix++;if(keys.has('w')||keys.has('arrowup'))iy--;if(keys.has('s')||keys.has('arrowdown'))iy++;
   if(joy){const jx=joy.x-joy.sx,jy=joy.y-joy.sy,l=Math.hypot(jx,jy);if(l>6){const k=Math.min(1,l/50);ix=jx/l*k;iy=jy/l*k}}

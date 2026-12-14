@@ -51,16 +51,21 @@ function bodyShoveOut(b,B){const moved=[],free=(o,r)=>{const i=Math.floor(o.x),j
   let ok=tryO(P,.3);for(const g of ghouls)if(ok&&g.st!=='sunk'&&g.st!=='die'&&!g.eaten)ok=tryO(g,.3);for(const f of foes)if(ok)ok=tryO(f,(f.r||.4)*.9);for(const f of folk)if(ok&&f.state!=='dead')ok=tryO(f,.22);
   if(!ok)for(const[o,x,y]of moved){o.x=x;o.y=y}return ok}
 /* a push: o leans on the body at (px,py) toward (nx,ny) with strength pow (you 2, a big creature 1) */
-function bodyPush(b,px,py,nx,ny,o,pow){if(b.burn)return;const l=Math.hypot(nx,ny)||1;b.F.push({px,py,nx:nx/l,ny:ny/l,o,pow})}
+function bodyPush(b,px,py,nx,ny,o,pow){if(b.burn)return;const l=Math.hypot(nx,ny)||1;b.F.push({px,py,nx:nx/l,ny:ny/l,o,pow});if(o&&o!==P){o._pb=b;o._pt=t;o._px=px;o._py=py}}
+/* ghouls crowding in behind ones already pushing add their weight through them: the more of them, the easier it goes */
+function bodyCrowd(b){if(!ghouls.length)return;for(let pass=0;pass<3;pass++)for(const g of ghouls){if(g.st!=='walk'||(g._pb===b&&t-g._pt<.05))continue;const fl=Math.hypot(g.fx||0,g.fy||0);if(fl<.1)continue;
+    for(const h of ghouls){if(h===g||h._pb!==b||t-h._pt>=.05)continue;const dx=h.x-g.x,dy=h.y-g.y,d=Math.hypot(dx,dy);if(d>1.1||d<.01||(dx*g.fx+dy*g.fy)/(d*fl)<.4)continue;
+      b.F.push({px:h._px,py:h._py,nx:g.fx/fl,ny:g.fy/fl,o:g,pow:1});g._pb=b;g._pt=t;g._px=h._px;g._py=h._py;break}}}
 function bodyTick(dt){if(!bodies.length||bodyInit.f!==furn)return;for(const b of bodies){if(b.dead)continue;
     if(b.burn){if(!b.stamps.some(k=>solid[k]&&bodyAt[k]===b.id)){b.dead=1;for(const k of b.stamps)if(bodyAt[k]===b.id)bodyAt[k]=-1}b.F.length=0;continue}
-    const F=b.F;b.F=[];const n=b.tiles.length;let sum=0;for(const f of F)sum+=f.pow;if(sum<(n>1?2:1)){b.acc=0;continue}b.acc+=dt;if(b.acc<BODY.start)continue;
+    bodyCrowd(b);const F=b.F;b.F=[];const n=b.tiles.length;let sum=0;for(const f of F)sum+=f.pow;if(sum<(n>1?2:1)){b.acc=Math.max(0,b.acc-dt*.5)/* a pusher that loses contact for a frame or two (ghouls step in and out) doesn't restart the heave */;continue}b.acc+=dt;if(b.acc<BODY.start)continue;
     const m=1+BODY.mass*n,I=m*(b.w*b.w+b.h*b.h)/12;let fx=0,fy=0,tq=0;const skip=new Set();for(const f of F){fx+=f.nx*f.pow;fy+=f.ny*f.pow;tq+=((f.px-b.cx)*f.ny-(f.py-b.cy)*f.nx)*f.pow;skip.add(f.o)}
-    const big=F.some(f=>f.o!==P),k2=(big?1.3:1)/2,vx=fx*k2*BODY.lin/m,vy=fy*k2*BODY.lin/m,va=tq*k2*BODY.rot/I;
+    const big=F.some(f=>f.o!==P),k2=.5/* every push counts the same: two ghouls (pow 1 each) move it as you do (pow 2), more move it faster */,vx=fx*k2*BODY.lin/m,vy=fy*k2*BODY.lin/m,va=tq*k2*BODY.rot/I;
     const tries=[[vx*dt,vy*dt,va*dt],[vx*dt,vy*dt,0],[0,0,va*dt],[vx*dt,0,va*dt*.5],[0,vy*dt,va*dt*.5],[vx*dt,0,0],[0,vy*dt,0]];let done=null,blockK=-1;
     for(const[ddx,ddy,dda]of tries){if(!ddx&&!ddy&&!dda)continue;const B=bodyBox(b,b.cx+ddx,b.cy+ddy,b.a+dda),r=bodyFits(b,B,skip);if(r===true&&bodyShoveOut(b,B)){done=[ddx,ddy,dda];break}if(r&&r.k>=0&&blockK<0)blockK=r.k}
     /* a chair in its way goes over (shoved the way that corner of it is moving) */
     if(blockK>=0&&furn[blockK]===FT.CHAIR){const bx=blockK%W+.5,by=((blockK/W)|0)+.5,[lx,ly]=boxLocal(bodyBox(b),bx,by),ex=Math.abs(lx)/b.w,ey=Math.abs(ly)/b.h,[mx,my]=ex>ey?[Math.sign(lx)*bodyBox(b).c,Math.sign(lx)*bodyBox(b).s]:[-Math.sign(ly)*bodyBox(b).s,Math.sign(ly)*bodyBox(b).c],ax=Math.abs(mx)>=Math.abs(my);/* outward from the side it's against */bumpChair(blockK,ax?Math.sign(mx):0,ax?0:Math.sign(my),false,F[0].o)}
+    else if(blockK>=0&&(shovable(blockK)||bodyAt[blockK]>=0)&&bodyAt[blockK]!==b.id){/* anything else movable in its way takes the push on (a stool, a block, another table), with all the weight behind it */const l=Math.hypot(vx,vy);if(l>.01){const bx=blockK%W+.5,by=((blockK/W)|0)+.5;const ob=bodyAt[blockK]>=0?bodies[bodyAt[blockK]]:null;if(ob)bodyPush(ob,bx,by,vx/l,vy/l,F[0].o,sum);else leanOn(bx,by,vx/l,vy/l,F[0].o,sum,dt,-9,-9)}}
     if(!done)continue;
     const[ddx,ddy,dda]=done;bodyItems(b,ddx,ddy,dda);b.cx+=ddx;b.cy+=ddy;b.a+=dda;bodyStamp(b);
     b.snd-=dt;if(b.snd<=0){b.snd=BODY.snd;sfx(n>4?'scrape':'scrapelt');if(big)burst(b.cx,b.cy+b.h/2,2,'#4a4040',2)}}}

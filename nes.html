@@ -5188,7 +5188,7 @@ function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCi
   beatT+=dt;if(beatT>=BEAT){beatT-=BEAT;onBeat()}pulse=Math.max(0,pulse-dt*3);shake=Math.max(0,shake-dt);
 
   if(bait){bait.life-=dt;if(bait.life<=0){bait=null;baitCd=BAIT_CD;updBtns()}}else if(baitCd>0){const was=Math.ceil(baitCd);baitCd=Math.max(0,baitCd-dt);if(Math.ceil(baitCd)!==was)updBtns()}
-  {const k=tileX(P.x)+tileY(P.y)*W;if(k!==fieldKey||fieldDirty){fieldKey=k;fieldDirty=false;buildField(fieldP,tileX(P.x),tileY(P.y));buildFieldH(fieldPH,tileX(P.x),tileY(P.y));if(ghouls.length)buildFieldS(tileX(P.x),tileY(P.y))}}
+  {const k=tileX(P.x)+tileY(P.y)*W;if(k!==fieldKey||fieldDirty||(ghouls.length&&!fieldPS)){fieldKey=k;fieldDirty=false;buildField(fieldP,tileX(P.x),tileY(P.y));buildFieldH(fieldPH,tileX(P.x),tileY(P.y));if(ghouls.length)buildFieldS(tileX(P.x),tileY(P.y))}}
   // player
   let ix=0,iy=0;if(keys.has('a')||keys.has('arrowleft'))ix--;if(keys.has('d')||keys.has('arrowright'))ix++;if(keys.has('w')||keys.has('arrowup'))iy--;if(keys.has('s')||keys.has('arrowdown'))iy++;
   if(joy){const jx=joy.x-joy.sx,jy=joy.y-joy.sy,l=Math.hypot(jx,jy);if(l>6){const k=Math.min(1,l/50);ix=jx/l*k;iy=jy/l*k}}
@@ -6726,7 +6726,7 @@ function tblSlot(k){if(furn[k]!==FT.TABLE)return null;const sh=ftopOf(k);if(!sh)
 // Each tile keeps its own seed (FSH.seed) so its art doesn't change when it moves, and what's on a table lags behind a shove (FSH.ox/oy, in art px):
 // pushed far enough off the trailing edge it falls and breaks on the floor (tblFall -> tblBits). Furniture crashes alert nothing.
 const SHOVE_FT=new Set([FT.CHAIR,FT.TABLE,FT.STABLE,FT.TIPPED,FT.PEW,FT.BED,FT.BARREL,FT.CRATE,FT.BLOCK,FT.SACK,FT.STALL,FT.BIER,FT.DESK].filter(v=>v!=null));
-const SHOVE={start:.15,chairCr:.3,vPl:22,vBig:30,vN:.04,jam:2,cost:{chair:2,big:6}};/* v: art px a second while pushed, slower the more tiles (vN) */
+const SHOVE={start:.15,chairCr:.3,vPl:22,vBig:30,vN:.04,jam:2,cost:{chair:1,big:1}};/* v: art px a second while pushed, slower the more tiles (vN) */
 const FSH={f:null,seed:null,ox:null,oy:null,px:null,py:null};let shoves=new Map(),tblFall=[],tblBits=[];
 function fshInit(){if(FSH.f===furn&&FSH.seed&&FSH.seed.length===N)return;FSH.f=furn;FSH.seed=new Int32Array(N);FSH.ox=new Int8Array(N);FSH.oy=new Int8Array(N);FSH.px=new Float32Array(N);FSH.py=new Float32Array(N);shoves=new Map();tblFall=[];tblBits=[]}
 /* the tile a piece's art was made for (its hash), wherever it has been pushed since */
@@ -6766,7 +6766,8 @@ function furnPush(k,dx,dy,o,pow,dt){if(!shovable(k)||(!dx&&!dy))return false;fsh
   S.snd=(S.snd||0)-dt;if(S.snd<=0){S.snd=.26;sfx(big?'scrape':'scrapelt');if(big){const cx=cur.reduce((a,q)=>a+q%W,0)/n+.5,cy=cur.reduce((a,q)=>a+((q/W)|0),0)/n+.9;burst(cx,cy,2+Math.min(4,n>>1),'#4a4040',2)}}return true}
 /* a body walking into furniture leans on it: the tile just ahead along its main direction */
 function shoveProbe(o,r,mx,my,pow,dt){if(!furn||Math.hypot(mx,my)<.05)return;const ax=Math.abs(mx)>=Math.abs(my),dx=ax?Math.sign(mx):0,dy=ax?0:Math.sign(my);
-  for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.08):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.08),l=Math.hypot(mx,my)||1;if(leanOn(px,py,mx/l,my/l,o,pow,dt,o.x,o.y))return}}
+  for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.08):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.08),l=Math.hypot(mx,my)||1;if(leanOn(px,py,mx/l,my/l,o,pow,dt,o.x,o.y))return}
+  for(const s of[0,-1,1]){const px=ax?o.x+dx*(r+.4):o.x+s*r*.8,py=ax?o.y+s*r*.8:o.y+dy*(r+.4),b=bodyAtPt(px,py,.02),l=Math.hypot(mx,my)||1;if(b){bodyPush(b,px,py,mx/l,my/l,o,pow);return}}/* a loose piece a little further off (what stops it is the tile its outline still covers) */}
 /* the furniture tile drawn (nudged or not) at a point, not counting one the body at (bx,by) stands in; -1 if none */
 function furnAt(x,y,bx,by){const tx=Math.floor(x),ty=Math.floor(y),F=FSH.f===furn&&FSH.px;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=tx+a,j=ty+b;if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(!furn[k]||!solid[k])continue;
     const ox=F?FSH.px[k]/16:0,oy=F?FSH.py[k]/16:0;if(x<i+ox||x>=i+1+ox||y<j+oy||y>=j+1+oy)continue;if(bx>=i+ox&&bx<i+1+ox&&by>=j+oy&&by<j+1+oy)continue;return k}return -1}
@@ -6842,16 +6843,21 @@ function bodyShoveOut(b,B){const moved=[],free=(o,r)=>{const i=Math.floor(o.x),j
   let ok=tryO(P,.3);for(const g of ghouls)if(ok&&g.st!=='sunk'&&g.st!=='die'&&!g.eaten)ok=tryO(g,.3);for(const f of foes)if(ok)ok=tryO(f,(f.r||.4)*.9);for(const f of folk)if(ok&&f.state!=='dead')ok=tryO(f,.22);
   if(!ok)for(const[o,x,y]of moved){o.x=x;o.y=y}return ok}
 /* a push: o leans on the body at (px,py) toward (nx,ny) with strength pow (you 2, a big creature 1) */
-function bodyPush(b,px,py,nx,ny,o,pow){if(b.burn)return;const l=Math.hypot(nx,ny)||1;b.F.push({px,py,nx:nx/l,ny:ny/l,o,pow})}
+function bodyPush(b,px,py,nx,ny,o,pow){if(b.burn)return;const l=Math.hypot(nx,ny)||1;b.F.push({px,py,nx:nx/l,ny:ny/l,o,pow});if(o&&o!==P){o._pb=b;o._pt=t;o._px=px;o._py=py}}
+/* ghouls crowding in behind ones already pushing add their weight through them: the more of them, the easier it goes */
+function bodyCrowd(b){if(!ghouls.length)return;for(let pass=0;pass<3;pass++)for(const g of ghouls){if(g.st!=='walk'||(g._pb===b&&t-g._pt<.05))continue;const fl=Math.hypot(g.fx||0,g.fy||0);if(fl<.1)continue;
+    for(const h of ghouls){if(h===g||h._pb!==b||t-h._pt>=.05)continue;const dx=h.x-g.x,dy=h.y-g.y,d=Math.hypot(dx,dy);if(d>1.1||d<.01||(dx*g.fx+dy*g.fy)/(d*fl)<.4)continue;
+      b.F.push({px:h._px,py:h._py,nx:g.fx/fl,ny:g.fy/fl,o:g,pow:1});g._pb=b;g._pt=t;g._px=h._px;g._py=h._py;break}}}
 function bodyTick(dt){if(!bodies.length||bodyInit.f!==furn)return;for(const b of bodies){if(b.dead)continue;
     if(b.burn){if(!b.stamps.some(k=>solid[k]&&bodyAt[k]===b.id)){b.dead=1;for(const k of b.stamps)if(bodyAt[k]===b.id)bodyAt[k]=-1}b.F.length=0;continue}
-    const F=b.F;b.F=[];const n=b.tiles.length;let sum=0;for(const f of F)sum+=f.pow;if(sum<(n>1?2:1)){b.acc=0;continue}b.acc+=dt;if(b.acc<BODY.start)continue;
+    bodyCrowd(b);const F=b.F;b.F=[];const n=b.tiles.length;let sum=0;for(const f of F)sum+=f.pow;if(sum<(n>1?2:1)){b.acc=Math.max(0,b.acc-dt*.5)/* a pusher that loses contact for a frame or two (ghouls step in and out) doesn't restart the heave */;continue}b.acc+=dt;if(b.acc<BODY.start)continue;
     const m=1+BODY.mass*n,I=m*(b.w*b.w+b.h*b.h)/12;let fx=0,fy=0,tq=0;const skip=new Set();for(const f of F){fx+=f.nx*f.pow;fy+=f.ny*f.pow;tq+=((f.px-b.cx)*f.ny-(f.py-b.cy)*f.nx)*f.pow;skip.add(f.o)}
-    const big=F.some(f=>f.o!==P),k2=(big?1.3:1)/2,vx=fx*k2*BODY.lin/m,vy=fy*k2*BODY.lin/m,va=tq*k2*BODY.rot/I;
+    const big=F.some(f=>f.o!==P),k2=.5/* every push counts the same: two ghouls (pow 1 each) move it as you do (pow 2), more move it faster */,vx=fx*k2*BODY.lin/m,vy=fy*k2*BODY.lin/m,va=tq*k2*BODY.rot/I;
     const tries=[[vx*dt,vy*dt,va*dt],[vx*dt,vy*dt,0],[0,0,va*dt],[vx*dt,0,va*dt*.5],[0,vy*dt,va*dt*.5],[vx*dt,0,0],[0,vy*dt,0]];let done=null,blockK=-1;
     for(const[ddx,ddy,dda]of tries){if(!ddx&&!ddy&&!dda)continue;const B=bodyBox(b,b.cx+ddx,b.cy+ddy,b.a+dda),r=bodyFits(b,B,skip);if(r===true&&bodyShoveOut(b,B)){done=[ddx,ddy,dda];break}if(r&&r.k>=0&&blockK<0)blockK=r.k}
     /* a chair in its way goes over (shoved the way that corner of it is moving) */
     if(blockK>=0&&furn[blockK]===FT.CHAIR){const bx=blockK%W+.5,by=((blockK/W)|0)+.5,[lx,ly]=boxLocal(bodyBox(b),bx,by),ex=Math.abs(lx)/b.w,ey=Math.abs(ly)/b.h,[mx,my]=ex>ey?[Math.sign(lx)*bodyBox(b).c,Math.sign(lx)*bodyBox(b).s]:[-Math.sign(ly)*bodyBox(b).s,Math.sign(ly)*bodyBox(b).c],ax=Math.abs(mx)>=Math.abs(my);/* outward from the side it's against */bumpChair(blockK,ax?Math.sign(mx):0,ax?0:Math.sign(my),false,F[0].o)}
+    else if(blockK>=0&&(shovable(blockK)||bodyAt[blockK]>=0)&&bodyAt[blockK]!==b.id){/* anything else movable in its way takes the push on (a stool, a block, another table), with all the weight behind it */const l=Math.hypot(vx,vy);if(l>.01){const bx=blockK%W+.5,by=((blockK/W)|0)+.5;const ob=bodyAt[blockK]>=0?bodies[bodyAt[blockK]]:null;if(ob)bodyPush(ob,bx,by,vx/l,vy/l,F[0].o,sum);else leanOn(bx,by,vx/l,vy/l,F[0].o,sum,dt,-9,-9)}}
     if(!done)continue;
     const[ddx,ddy,dda]=done;bodyItems(b,ddx,ddy,dda);b.cx+=ddx;b.cy+=ddy;b.a+=dda;bodyStamp(b);
     b.snd-=dt;if(b.snd<=0){b.snd=BODY.snd;sfx(n>4?'scrape':'scrapelt');if(big)burst(b.cx,b.cy+b.h/2,2,'#4a4040',2)}}}
@@ -11303,7 +11309,9 @@ function ghoulJet(j){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st
 function ghoulBomb(cx,cy,tx,ty){for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||!inArea(g.x,g.y,tx,ty))continue;
   if(ghoulHolds(g))ghoulLetGo(g);hurtGhoul(g,12);if(g.st==='die')continue;g.st='rec';g.k=0;g.cd=Math.max(g.cd||0,1.6);
   const dx=g.x-cx,dy=g.y-cy,l=Math.hypot(dx,dy)||1;for(let s=1;s>0;s-=.25){const nx=g.x+dx/l*s,ny=g.y+dy/l*s;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny;break}}}}
-function ghoulFree(x,y){const r=.3;return!isSolid(Math.floor(x-r),Math.floor(y-r))&&!isSolid(Math.floor(x+r),Math.floor(y-r))&&!isSolid(Math.floor(x-r),Math.floor(y+r))&&!isSolid(Math.floor(x+r),Math.floor(y+r))}
+function ghoulFree(x,y){const r=.3;for(const[a,c]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const i=Math.floor(x+a),j=Math.floor(y+c);if(!isSolid(i,j))continue;
+    const q=typeof bodyAt!=='undefined'&&bodyAt&&i>=0&&j>=0&&i<W&&j<H?bodyAt[i+j*W]:-1,b=q>=0&&bodies[q];if(b&&!b.dead&&!b.burn)continue/* a loose piece blocks by its own outline (below), not by the tiles it covers, so a ghoul stays right against it as it moves */;return false}
+  if(typeof bodies!=='undefined'&&bodies.length&&bodyInit.f===furn)for(const b of bodies)if(!b.dead&&!b.burn&&Math.abs(b.cx-x)<b.w+b.h&&Math.abs(b.cy-y)<b.w+b.h&&boxCircle(bodyBox(b),x,y,r))return false;return true}
 /* held: the ghoul has you and bites; shake the stick back and forth to tear free (each sharp swing of the stick the other way counts) */
 function ghoulHeld(dt){if(P.gx&&P.gx.length){P.gx=P.gx.filter(o=>o.st==='hold');if(!P.gheld&&P.gx.length)P.gheld=P.gx.shift()}const g=P.gheld;if(!g)return;if(state!=='play'||g.st!=='hold'){ghoulLetGo(g);return}P.vx=P.vy=0;
   if(P.gx)for(const o of P.gx){o.bite=(o.bite||0)-dt;if(o.bite<=0){o.bite=1.1+rnd(0,.3);o.bk=t;sfx('squish');P.inv=0;hurtPlayer(1)}}/* the others bite too */
@@ -11332,7 +11340,7 @@ function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;P.gx=[];return}
     if(g.st==='lure'){const L=g.lure;if(!L||!L.s.lit||g.hp<g.lhp||d<GH_LURE.NEAR&&sightClr(g.x,g.y,P.x,P.y)){g.st='walk';g.lure=null;g.lch=1.5}
       else{const e=Math.hypot(L.x-g.x,L.y-g.y);if(e>1.1){const ff=L.s.ff||(L.s.ff=new Int16Array(N),buildFieldH(L.s.ff,Math.floor(L.x),Math.floor(L.y)),L.s.ff),[sx,sy]=cryptFieldStep(ff,g.x,g.y)||dirTo(g.x,g.y,L.x,L.y)/* its own way round to the light */;g.fx=sx;g.fy=sy;const s2=GH_SLOW*dt,nx=g.x+sx*s2,ny=g.y+sy*s2;if(ghoulFree(nx,g.y))g.x=nx;if(ghoulFree(g.x,ny))g.y=ny;g.fr=(g.fr||0)+dt*2;g.mvT=t}else{g.fx=L.x-g.x;g.fy=-1/* stares up at the flame */}
         for(const o of ghouls)if(o!==g&&o.st!=='sunk'&&o.st!=='die'&&o.st!=='wait'){const dx=g.x-o.x,dy=g.y-o.y,dd=Math.hypot(dx,dy);if(dd<.85&&dd>0){const p=(.85-dd)*.5,nx=g.x+dx/dd*p,ny=g.y+dy/dd*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}}}}
-    else if(g.st==='walk'){const[sx,sy]=steerS(g.x,g.y,P.x,P.y);g.fx=sx;g.fy=sy;if(d>.8){const s=GH_SLOW*(g.horde?BELL.FAST:1)/* the church's dead: quicker than the rest */*dt,nx=g.x+sx*s,ny=g.y+sy*s;let bl=0;if(ghoulFree(nx,g.y))g.x=nx;else bl=1;if(ghoulFree(g.x,ny))g.y=ny;else bl=1;if(bl)shoveProbe(g,.3,sx,sy,1,dt)/* furniture in the way: it leans on it */;g.fr=(g.fr||0)+dt*2;g.mvT=t}/* its rings and the stirred scum come from the water's own pass (cryWaders) */
+    else if(g.st==='walk'){g.arT=Math.max(0,(g.arT||0)-dt);const[sx,sy]=g.arT>0?steerH(g.x,g.y,P.x,P.y)/* gave up on a piece it can't move alone: round it */:steerS(g.x,g.y,P.x,P.y);g.fx=sx;g.fy=sy;if(d>.8){const s=GH_SLOW*(g.horde?BELL.FAST:1)/* the church's dead: quicker than the rest */*dt,nx=g.x+sx*s,ny=g.y+sy*s,ox=g.x,oy=g.y;let bl=0;if(ghoulFree(nx,g.y))g.x=nx;else bl=1;if(ghoulFree(g.x,ny))g.y=ny;else bl=1;if(bl){shoveProbe(g,.3,sx,sy,1,dt)/* furniture in the way: it leans on it */;g.stk=Math.hypot(g.x-ox,g.y-oy)<s*.3?(g.stk||0)+dt:Math.max(0,(g.stk||0)-dt)/* only while it gets nowhere: a piece that gives keeps it pushing */;if(g.stk>1.5){g.stk=0;g.arT=2.5}}else g.stk=Math.max(0,(g.stk||0)-dt*2);g.fr=(g.fr||0)+dt*2;g.mvT=t}/* its rings and the stirred scum come from the water's own pass (cryWaders) */
       for(const o of ghouls)if(o!==g&&o.st!=='sunk'&&o.st!=='die'&&o.st!=='wait'){const dx=g.x-o.x,dy=g.y-o.y,dd=Math.hypot(dx,dy);if(dd<.85&&dd>0){const p=(.85-dd)*.5,nx=g.x+dx/dd*p,ny=g.y+dy/dd*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}}
       if(d<GH_REACH&&g.cd<=0&&(!P.gheld||1+(P.gx?P.gx.length:0)<GH_MAXHOLD)&&!ghoulHolds(g)&&sightClr(g.x,g.y,P.x,P.y)){g.st='wind';g.k=0;g.fx=P.x-g.x;g.fy=P.y-g.y}}
     else if(g.st==='wind'){g.fx=P.x-g.x;g.fy=P.y-g.y;if(g.k>=.28){g.st='lunge';g.k=0;sfx('gswipe');const l=Math.hypot(g.fx,g.fy)||1;g.lx=g.fx/l;g.ly=g.fy/l}}
