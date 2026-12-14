@@ -1,0 +1,54 @@
+{
+  "title": "Fire effects",
+  "note": "Upgrade room's plain floor, the effect centred. Bomb at 0.07 s, 0.2 s and 0.4 s (CRT off and on); the flamethrower at levels 1, 4 and 8; a burning floor patch; the ember ring, flame wave and fire trail boosts.",
+  "map": "upgrades",
+  "look": "nes",
+  "view": [
+    7,
+    5
+  ],
+  "anchor": [
+    23.5,
+    15.5
+  ],
+  "zoom": 1,
+  "settle": 1,
+  "setup": "window.FXS=n=>window.__step(n);window.NOBAR=1",
+  "each": "mites.length=0;drops.length=0;modStrip();P.x=23.5;P.y=15.5;P.vx=P.vy=0;P.d8=0;P.aim=0;fjReset();booms.length=0;rings.length=0;fog.length=0;scorch.length=0;burnHeld=false;P.fuel=P.fuelMax||100;RETRO.m=0",
+  "rows": [
+    {
+      "label": "Bomb",
+      "js": "window.FXR=i=>{bombT=-9;charges=Math.max(charges,1);dropBomb();FXS([4,12,24][i])}"
+    },
+    {
+      "label": "Bomb, CRT on",
+      "js": "RETRO.m=1;window.FXR=i=>{bombT=-9;charges=Math.max(charges,1);dropBomb();FXS([4,12,24][i])}"
+    },
+    {
+      "label": "Flamethrower",
+      "js": "window.FXR=i=>{P.x=21;P.flame=[1,4,8][i];P.fW=P.flame;for(let k=0;k<40;k++){burnHeld=true;P.aim=0;FXS(1)}}"
+    },
+    {
+      "label": "Burning floor",
+      "js": "window.FXR=i=>{P.x=20;P.y=13;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(Math.abs(a)+Math.abs(b)>1+i)continue;const k=23+a+(15+b)*W;fire[k]=1;fireKind[k]=0}FXS(20+i*7)}"
+    },
+    {
+      "label": "Boosts",
+      "js": "window.FXR=i=>{if(i===0){modGive('orbit',2);FXS(20)}else if(i===1){modGive('wave',1);KS.wt=0;FXS(14)}else{P.x=20;modGive('trail',1);for(let k=0;k<50;k++){P.x+=.07;FXS(1)}P.x=26}}"
+    }
+  ],
+  "cols": [
+    {
+      "label": "1",
+      "js": "FXR(0)"
+    },
+    {
+      "label": "2",
+      "js": "FXR(1)"
+    },
+    {
+      "label": "3",
+      "js": "FXR(2)"
+    }
+  ]
+}

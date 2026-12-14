@@ -8,7 +8,7 @@ function flSplash(e,x,y,h,sz=1){if(!e||t-(e._fs??-9)<.05)return;e._fs=t;if(FLS.l
 /* the far-side splashes go in the depth queue, just ahead of the body they splash on */
 function flSplashQueue(){for(const s of FLS)if(s.bk!=null&&t-s.t0<s.life)draw.dq.push([s.bk,()=>flSplashOne(s),s.x,s.y])}
 function drawFlSplash(){if(!FLS.length)return;FLS=FLS.filter(s=>t-s.t0<s.life);for(const s of FLS)if(s.bk==null)flSplashOne(s)}
-function flSplashOne(s){const u=Math.max(1,Math.round(TS/16)),S=v=>Math.round(v/u)*u,C=['#fff6c0','#ffd040','#ff8028','#c83a14'];
+function flSplashOne(s){const u=Math.max(1,Math.round(TS/16)),S=v=>Math.round(v/u)*u,C=[FIRE4H[3],FIRE4H[2],FIRE4H[1],FIRE4H[0]];
   ctx.save();ctx.imageSmoothingEnabled=false;
   {const f=(t-s.t0)/s.life,cx=X(s.x),cy=Y(s.y)-s.h*TS,R=s.sz*u,box=(x,y,r,c)=>{ctx.fillStyle=c;const w=Math.max(u,S(2*r));ctx.fillRect(S(x-r),S(y-r),w,w)};
     /* the core: swells then gutters, whiter at the heart */const cr=(f<.35?2+f/.35*3.5:5.5-(f-.35)/.65*4.5)*R;box(cx,cy,cr+u,C[3]);box(cx,cy,cr,C[2]);if(f<.7)box(cx,cy-u,cr*.65,C[1]);if(f<.4)box(cx,cy-u,cr*.35,C[0]);
