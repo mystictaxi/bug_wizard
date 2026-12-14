@@ -2,7 +2,7 @@
 // in the soft mud where the plank walk gives out. Its top is open to the sky inside a stone railing, broken in places; a crumbling hooded
 // statue stands in the middle of the top floor, and the great dragonfly perches on it. Inside, ladders go up floor to floor (src/world/ladders.js).
 // T: {x,y (its footprint's north-west tile), w (tiles across), d (tiles deep), fl (floors), sd, top (draw only the top floor, as you stand on it)}
-piece('bog_tower',{kind:'prop',label:'Old tower (bog: the great dragonfly\'s perch)',nostudio:'previews only so far: no map places it yet',art:gTowerArt,drawnBy:'drawTower via bogFoeQueue (src/outdoors/bog-tower.js)'});
+piece('bog_tower',{kind:'prop',label:'Old tower (bog: the great dragonfly\'s perch)',nostudio:'checked in tools/capture (dragonfly-fight.json): too big for the studio stage',art:gTowerArt,drawnBy:'drawTower via bogFoeQueue (src/outdoors/bog-tower.js)'});
 let bogTowers=[];
 const TWR={FLH:48/* a floor's height on the face, art px: half again his height */,RAIL:14/* the railing's height */,RW:6/* its thickness */,CH:2.2/* the chamfered corners, tiles */};
 function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&63,fw=T.w*16,dp=T.d*16,c0=Math.round(TWR.CH*16),fh=T.top?0:TWR.FLH*((T.fl||3)-1)+10,P=TWR.RAIL,RW=TWR.RW,
@@ -12,7 +12,7 @@ function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&
   const inside=(x,y)=>x>=0&&x<fw&&y>=back(x)&&y<=front(x);
   const ring=(x,y)=>{if(!inside(x,y))return 0;for(const[a,b]of[[RW,0],[-RW,0],[0,RW],[0,-RW],[RW-1,RW-1],[1-RW,RW-1],[RW-1,1-RW],[1-RW,1-RW]])if(!inside(x+a,y+b))return 1;return 0};
   /* stretches of railing fallen away (more toward the front), and posts standing up out of it every so often */
-  const gaps=[];for(let q=0;q<4;q++){const a=rn()*6.283;gaps.push([Math.cos(a),Math.sin(a)*.8+.2,.13+rn()*.08])}
+  const gaps=towerGaps(T);
   const ang=(x,y)=>{const dx=(x-fw/2)/(fw/2),dy=(y-dp/2)/(dp/2),l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]};
   const fallen=(x,y)=>{const[ax,ay]=ang(x,y);for(const[gx,gy,w]of gaps)if(Math.hypot(ax-gx,ay-gy)<w)return 1;return 0};
   const stone=(x,y,base)=>{const cr=Math.floor((base-y)/5),off=(cr%2)*4,bw=7+Math.floor(gVN(cr,Math.floor((x+off)/8),sd)*3),bx=(x+off)%bw,cy=(base-y)%5;let k=cy===4||bx===0?0:cy===3?1:2;if(k>=1&&gVN(x*.2,y*.25,sd+3)>.8)k=10+(k>1?1:0);return k};
@@ -33,8 +33,48 @@ function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&
     const col=C[v]||C[1],p=q*4;D[p]=col[0];D[p+1]=col[1];D[p+2]=col[2];D[p+3]=255}
   g.putImageData(id,0,0);return T.art={c:cv,W0,H0,ty:yT,fy:yT+dp-1,lift:fh}}
 /* the statue on the top floor: the grounds' hooded figure, big, chipped (a bomb brings it down) */
-function towerStatue(T){if(!T.st)T.st={w:2,h:2,huge:1,kind:'mourner',sd:(T.sd||7)*13};return T.st}
+function towerStatue(T){if(!T.st)T.st={w:2,h:2,kind:'mourner',sd:(T.sd||7)*13};return T.st}
 function drawTower(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),dx=X(T.x)-2*u,dy=Y(T.y)-(A.ty+A.lift)*u/* its foot on its own footprint's south edge, the top lifted by its height */;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(NESA?nesFlat(A.c):A.c,dx,dy,A.W0*u,A.H0*u);
-  if(T.statue!==0){const S=towerStatue(T),B=gStatueArt(S),sx=X(T.x+T.w/2)-B.W0/2*u,sy=Y(T.y+T.d/2+1)-(B.H0+A.lift)*u;ctx.drawImage(NESA?nesFlat(B.c):B.c,sx,sy,B.W0*u,B.H0*u)}ctx.restore()}
+  if(T.statue!==0&&!T.play)drawTowerStatue(T);ctx.restore()}
+/* the statue up top: drawn on its own row once the tower is in play (so you walk round in front of it and behind it); cracked once it's been hit */
+function drawTowerStatue(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),S=towerStatue(T),B=gStatueArt(S),sx=X(T.x+T.w/2)-B.W0/2*u,sy=Y(T.y+T.d/2+1)-(B.H0+A.lift)*u;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(NESA?nesFlat(B.c):B.c,sx,sy,B.W0*u,B.H0*u);
+  if(T.sh)crumTell(Math.round(X(T.x+T.w/2)/u)*u,sy+Math.round(B.H0*.45)*u,u,6+T.sh*3,(T.sd||7)*31,0,Math.round(B.H0*.5));ctx.restore()}
 /* the tower's height where the statue's top is, for a creature perched on it (art px above the floor) */
 function towerStatueTop(T){const B=gStatueArt(towerStatue(T));return B.H0-6+gTowerArt(T).lift}
+
+// ---- the tower in play: where it stands, its footprint, the gaps in its railing, standing on its top
+const TWR_R=6.5/* its middle to where its walls stand, about, tiles */,TWR_S=19/* solid code of its footprint (it draws itself, not drawSolid) */,TWR_STAT=3/* bombs that bring the statue down */,TWR_IN=.8/* how close to the railing you can stand */;
+/* the tower on the bog's flat: 12 by 9 tiles, centred on it */
+function towerOf(A){return{x:Math.round(A.x-6),y:Math.round(A.y-4.5),w:12,d:9,fl:3,sd:7,roof:1,play:1}}
+function towerC(T){return[T.x+T.w/2,T.y+T.d/2]}
+/* the four stretches of railing fallen away: which way from the middle (squashed to the octagon), and how wide (the art draws the same) */
+function towerGaps(T){if(T.gaps)return T.gaps;const rn=gRng(T.sd||7),g=[];for(let q=0;q<4;q++){const a=rn()*6.283;g.push([Math.cos(a),Math.sin(a)*.8+.2,.13+rn()*.08])}return T.gaps=g}
+function towerGapAt(T,x,y){const[cx,cy]=towerC(T),dx=(x-cx)/(T.w/2),dy=(y-cy)/(T.d/2),l=Math.hypot(dx,dy)||1;for(const[gx,gy,w]of towerGaps(T))if(Math.hypot(dx/l-gx,dy/l-gy)<w-.02)return 1;return 0}
+/* inside the octagon, kept i tiles in from its edge (i<0: a ring round it) */
+function towerIn(T,x,y,i){const lx=x-T.x,ly=y-T.y,C=TWR.CH;if(lx<i||lx>T.w-i)return false;const b=Math.max(0,C-lx+i*.41,lx-(T.w-C)+i*.41);return ly>=b+i&&ly<=T.d-b-i}
+function towerSolid(T,on){for(let y=T.y;y<T.y+T.d;y++)for(let x=T.x;x<T.x+T.w;x++){const k=x+y*W;if(k<0||k>=N||!towerIn(T,x+.5,y+.5,-.2))continue;if(on){if(!solid[k])solid[k]=TWR_S}else if(solid[k]===TWR_S)solid[k]=0}fieldDirty=true}
+function towerPlace(){for(const T of bogTowers)towerSolid(T,0);bogTowers=[];const G=gard;if(!G||!G.arena||!G.arena.tower)return;const T=towerOf(G.arena);T.sh=0;T.statue=1;bogTowers.push(T);towerSolid(T,1);
+  salas=salas.filter(s=>!towerIn(T,s.x,s.y,-4));dflies=dflies.filter(s=>!towerIn(T,s.x,s.y,-3))}
+/* how high its top floor is, tiles (the turtle's shell hook: P.onShell is the tower while you're up there) */
+function towerLift(T){return gTowerArt(T).lift/16}
+/* getting up: until the ladders inside are in, you scramble up its foot where you push against it a moment */
+const TWR_UP=.45;
+function towerTick(dt){const T=bogTowers[0];if(!T)return;const[cx,cy]=towerC(T);
+  if(P.onShell===T){if(P.fly||P.hp<=0){towerOff(T);return}
+    if(!towerIn(T,P.x,P.y,TWR_IN)){/* at the railing: held by it, or over the edge where it's fallen away */
+      if(towerGapAt(T,P.x,P.y)){if(!towerIn(T,P.x,P.y,.15)){towerFall(T,Math.atan2(P.y-cy,P.x-cx),1);return}/* over the edge */}
+      else{let a=0,b=1;const x0=P.x,y0=P.y;for(let q=0;q<10;q++){const m=(a+b)/2;if(towerIn(T,cx+(x0-cx)*m,cy+(y0-cy)*m,TWR_IN))a=m;else b=m}P.x=cx+(x0-cx)*a;P.y=cy+(y0-cy)*a}}
+    return}
+  if(P.fly||P.grabbed||P.hp<=0||state!=='play'){T.upT=0;return}
+  /* on the ground against its foot, pushing in */
+  const ix=P.inx||0,iy=P.iny||0,near=towerIn(T,P.x,P.y,-.7),into=(cx-P.x)*ix+(cy-P.y)*iy>.3*Math.hypot(cx-P.x,cy-P.y);
+  if(near&&into&&Math.hypot(ix,iy)>.4&&!P.plank&&!(P.sink>.3)){T.upT=(T.upT||0)+dt;if(Math.random()<dt*10)parts.push({x:P.x+rnd(-.2,.2),y:P.y-rnd(.2,.8),vx:0,vy:rnd(.4,1),life:.3,c:'#3c4170',s:.05});
+    if(T.upT>=TWR_UP){T.upT=0;towerSolid(T,0);P.onShell=T;P.sink=0;let a=0,b=1;const x0=P.x,y0=P.y;for(let q=0;q<10;q++){const m=(a+b)/2;if(towerIn(T,cx+(x0-cx)*m,cy+(y0-cy)*m,TWR_IN+.1))a=m;else b=m}P.x=cx+(x0-cx)*a;P.y=cy+(y0-cy)*a;P.vx=P.vy=0;sfx('step')}}
+  else T.upT=Math.max(0,(T.upT||0)-dt*2)}
+function towerOff(T){if(P.onShell===T)P.onShell=null;towerSolid(T,1)}
+/* off the top: thrown or stepped over where the railing's gone; down into the mud below (dmg: the fall) */
+function towerFall(T,a,dmg){const[cx,cy]=towerC(T),z=towerLift(T);let r=3,x=cx,y=cy;for(;r<14;r+=.25){x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r;if(!towerIn(T,x,y,-2.2))break}
+  P.onShell=null;towerSolid(T,1);if(P.gheld&&typeof ghoulLetGoAll==='function')ghoulLetGoAll();P.fly={x0:P.x,y0:P.y,x1:x,y1:y,t:0,T:.55+r*.02,h:.6,z0:z,dmg:dmg||1};P.inv=0;sfx('whoosh');shake=Math.max(shake,.3)}
+/* a bomb on the top floor: the statue cracks, and at TWR_STAT it comes down */
+function towerBomb(tx,ty){const T=bogTowers[0];if(!T||!T.statue||P.onShell!==T)return;const[cx,cy]=towerC(T);if(!inArea(cx,cy+.5,tx,ty))return;T.sh++;sfx('thud');shake=Math.max(shake,.3);
+  if(T.sh>=TWR_STAT){T.statue=0;burst(cx,cy,30,'#3c4170',6);burst(cx,cy,14,'#20223e',4);sfx('rumble');shake=Math.max(shake,.7);for(const e of dfbs)if(e.home2!=='rail'&&dfbPerched(e))dfbTakeOff(e)}}

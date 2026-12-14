@@ -38,6 +38,8 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'gard.pools',id:'pool',hit:(i,j)=>gard.wet&&gard.wet[i+j*W],box:Q=>{const rx=Q.Rx||Q.r*(Q.sx||1),ry=Q.Ry||Q.r;return[X(Q.x-rx),Y(Q.y-ry),X(Q.x+rx),Y(Q.y+ry),Q.y-ry,Q.x,Q.y]}},
   {src:'ghouls',id:'ghoul',cre:1,box:g=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(g.y)+u*6;return[X(g.x)-11*u,fy-31*u,X(g.x)+12*u,fy,g.y,g.x,g.y]}},
   {src:'dflies',id:'dragonfly',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4-e.z*u;return[X(e.x)-14*u,fy-14*u,X(e.x)+14*u,fy+6*u,e.y,e.x,e.y]}},
+  {src:'dfbs',id:'dragonfly_boss',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4-(e.z||0)*u;return[X(e.x)-60*u,fy-60*u,X(e.x)+60*u,fy+30*u,e.y,e.x,e.y]}},
+  {src:'bogTowers',id:'bog_tower',box:T=>{const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),x0=X(T.x),y0=Y(T.y)-(A.ty+A.lift)*u;return[x0,y0,x0+A.W0*u,y0+A.H0*u,T.y+T.d,T.x+T.w/2,T.y+T.d/2]}},
   {src:'turts',id:'snapping_turtle',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-50*u,fy-44*u,X(e.x)+50*u,fy+20*u,e.y,e.x,e.y]}},
   {src:'hatches',id:'turtle_hatchling',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*3;return[X(e.x)-9*u,fy-10*u,X(e.x)+9*u,fy+3*u,e.y,e.x,e.y]}},
   {src:'salas',id:'salamander',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-26*u,fy-22*u,X(e.x)+26*u,fy+8*u,e.y,e.x,e.y]}},

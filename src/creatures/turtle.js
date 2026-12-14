@@ -141,7 +141,7 @@ function turtPlace(){turts=[];hatches=[];P.onShell=null;ttCine=null;const G=gard
 /* how far from the middle of its ground it may go: kept inside its ring of boards (its shell clear of them) */
 function turtRoam(e,pad){const A=gard&&gard.arena;return A?A.r-pad:TT.LEASH}
 /* the title's Turtle button (or #turtle): the bog with the boots on, set down a little way off the snapper, facing it */
-function turtNear(){if(!(window.TURTFORCE||/(^|[#&])turtle\b/.test(location.hash)))return;const e=turts[0];if(!e)return;BOOTS=1;for(const r of[9,8.6,9.4,8.2,9.8])for(let q=0;q<16;q++){const a=1.571+q*.3927,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r,k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||solid[k]||!bogOnBoard(x,y))continue;/* on its ring of boards, the south side first */P.x=x;P.y=y;P.vx=P.vy=0;P.aim=Math.atan2(e.y-y,e.x-x);camX=P.x;camY=P.y;return}}
+function turtNear(){if(!(window.TURTFORCE||/(^|[#&])turtle\b/.test(location.hash)))return;if(bogTowers[0]&&gard.arena&&gard.arena.end){/* the boss is the old tower now: set down where the walk gives out, the planks beside you, facing it */const[x,y]=gard.arena.end,[cx,cy]=towerC(bogTowers[0]);P.x=x;P.y=y;P.vx=P.vy=0;P.aim=Math.atan2(cy-y,cx-x);camX=P.x;camY=P.y;return}const e=turts[0];if(!e)return;BOOTS=1;for(const r of[9,8.6,9.4,8.2,9.8])for(let q=0;q<16;q++){const a=1.571+q*.3927,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r,k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||solid[k]||!bogOnBoard(x,y))continue;/* on its ring of boards, the south side first */P.x=x;P.y=y;P.vx=P.vy=0;P.aim=Math.atan2(e.y-y,e.x-x);camX=P.x;camY=P.y;return}}
 /* climbed onto its back: the pools' dragonflies come for you up there too */
 function turtFlies(e){const n=TT.FLIES+(e.p2?1:0)-dflies.filter(f=>f.hp>0&&Math.hypot(f.x-e.x,f.y-e.y)<12).length;/* topped up, never piling up over the fight */for(let i=0;i<n;i++){const a=Math.random()*6.283,r=rnd(5,8);dflies.push({kind:'dfly',x:e.x+Math.cos(a)*r,y:e.y+Math.sin(a)*r,z:DF.Z+Math.round(turtTopZ(e)*16),h:a+Math.PI,vx:0,vy:0,home:null,st:'stalk',k:0,T:0,hp:DF.HP,max:DF.HP,flash:0,cd:rnd(.8,2),ph:Math.random()*6.283,tx:null,ty:null})}sfx('buzz')}
 /* a wave of hatchlings clawing up out of the mud round you (never on the boards or in a pool, never right on top of you) */
@@ -151,7 +151,7 @@ function hatchWave(e,n){for(let i=0,tr=0;i<n&&tr<60&&hatches.filter(hatchLive).l
   sfx('squish')}
 /* standing on its shell: how high you stand (tiles), for the drawing and the light */
 function turtTopZ(e){const h=1.05*TT.SC;return e.st==='sink'?Math.max(0,1-e.k/TT.SINK)*h:e.st==='rock'?h+Math.sin(e.k*40)*.04:h}
-function turtLift(){const e=P.onShell;return e?turtTopZ(e):0}
+function turtLift(){const e=P.onShell;return e?e.roof?towerLift(e):turtTopZ(e):0}
 /* the row the turtle is drawn at (under you while you stand on it); what climbs it is drawn just after */
 function turtRow(e){return P.onShell===e?depthRow(P.x,P.y)-.1:depthRow(e.x,e.y)}
 function turtUpdate(dt){if(!turts.length&&!hatches.length)return;

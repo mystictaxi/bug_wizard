@@ -101,21 +101,23 @@ function salaUpdate(dt){if(!salas.length)return;
 function salaStudio(e,dt){const a=STUDIO.anim||'idle';if(a==='walk'){e.st='crawl';e.fr=(e.fr||0)+dt*5}else if(a==='bite'){if(e.k>1.2)e.k=0;e.st=e.k<.42?'bwind':e.k<.8?'bite':'crawl'}else if(a==='whip'){if(e.k>1.3)e.k=0;e.sd=1;e.st=e.k<.45?'twind':e.k<.8?'whip':'crawl'}
   else if(a==='rise'){if(e.st!=='rise'||e.k>2){e.st='rise';e.k=0}}else{e.st='crawl';e.fr=0}}
 // ---- the bog's foes together, for the hooks the flame, the blade, the bombs, the aim and the depth pass share
-function bogFoes(){return dflies.length||salas.length||turts.length||hatches.length?[...dflies,...salas,...turts,...hatches]:[]}
-function bogFoeLive(e){return!e.pin&&(e.kind==='dfly'?dflyLive(e):e.kind==='turt'?turtLive(e):e.kind==='hatch'?hatchLive(e):salaLive(e))}/* one held for a picture is left alone */
-function bogFoeAt(e){return e.kind==='dfly'?dflyAt(e):e.kind==='turt'?turtHead(e)/* only its head and neck can be hurt */:e.kind==='hatch'?[e.x,e.y-.1]:salaAt(e)}
-function hurtBogFoe(e,d){if(e.kind==='dfly')hurtDfly(e,d);else if(e.kind==='turt')hurtTurt(e,d);else if(e.kind==='hatch')hurtHatch(e,d);else hurtSala(e,d)}
-function bogFoeR(e){return e.kind==='dfly'?.35:e.kind==='turt'?.8:e.kind==='hatch'?.35:.6}
-function bogFoePlace(){dflyPlace();salaPlace();turtPlace()}
-function bogFoeUpdate(dt){dflyUpdate(dt);salaUpdate(dt);turtUpdate(dt)}
+function bogFoes(){return dflies.length||salas.length||turts.length||hatches.length||dfbs.length?[...dflies,...salas,...turts,...hatches,...dfbs]:[]}
+function bogFoeLive(e){return!e.pin&&(e.kind==='dfb'?dfbLive(e):e.kind==='dfly'?dflyLive(e):e.kind==='turt'?turtLive(e):e.kind==='hatch'?hatchLive(e):salaLive(e))}/* one held for a picture is left alone */
+function bogFoeAt(e){return e.kind==='dfb'?dfbAt(e):e.kind==='dfly'?dflyAt(e):e.kind==='turt'?turtHead(e)/* only its head and neck can be hurt */:e.kind==='hatch'?[e.x,e.y-.1]:salaAt(e)}
+function hurtBogFoe(e,d,bomb){if(e.kind==='dfb')hurtDfb(e,d,bomb);else if(e.kind==='dfly')hurtDfly(e,d);else if(e.kind==='turt')hurtTurt(e,d);else if(e.kind==='hatch')hurtHatch(e,d);else hurtSala(e,d)}
+function bogFoeR(e){return e.kind==='dfb'?DFA.R:e.kind==='dfly'?.35:e.kind==='turt'?.8:e.kind==='hatch'?.35:.6}
+function bogFoePlace(){dflyPlace();salaPlace();towerPlace();dfbPlace()/* the old tower and its great dragonfly (the snapping turtle is retired: turtPlace) */}
+function bogFoeUpdate(dt){dflyUpdate(dt);salaUpdate(dt);turtUpdate(dt);dfbUpdate(dt)}
 function bogFoeQueue(vis){for(const e of salas)if(e.st!=='hide'&&vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y),()=>drawSala(e),e.x,e.y]);
   for(const e of dflies)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y)+.5/* up in the air: over what stands on its own row */,()=>drawDfly(e),e.x,e.y])
   for(const e of turts)if(vis(e.x,e.y,4)&&SEEN(e.x,e.y,e)){if(e.st==='under')draw.dq.push([depthRow(e.x,e.y)-.5,()=>drawTurtUnder(e),e.x,e.y]);else draw.dq.push([turtRow(e)/* under you while you stand on it */,()=>drawTurt(e),e.x,e.y])}
-  for(const T of bogTowers)draw.dq.push([T.y+T.d-.5,()=>drawTower(T),T.x,T.y]);
-  for(const e of dfbs)if(vis(e.x,e.y,6)&&SEEN(e.x,e.y,e))draw.dq.push([e.onT?e.onT.y+e.onT.d-.4/* perched on the tower: over it */:depthRow(e.x,e.y)+.5,()=>drawDfb(e),e.x,e.y]);
+  for(const T of bogTowers){const up=P.onShell===T,tr=up?T.y-.5/* stood on it: under everything up there (you, the statue, the dragonfly) */:T.y+T.d-.5,[cx,cy]=towerC(T);T.row=tr;draw.dq.push([tr,()=>drawTower(T),T.x,T.y]);
+    if(T.statue&&T.play)draw.dq.push([up?depthRow(cx,cy+1):tr+.005,()=>drawTowerStatue(T),cx,cy])}
+  for(const e of dfbs){if(e.st==='swind'&&e.tg)draw.dq.push([depthRow(e.tg[0],e.tg[1])-.05,()=>drawDfbMark(e),e.tg[0],e.tg[1]]);if(!(vis(e.x,e.y,6)&&SEEN(e.x,e.y,e)))continue;const T=e.onT,over=T&&(dfbPerched(e)||e.z>30&&towerIn(T,e.x,e.y,-3)),up=T&&P.onShell===T,[cx,cy]=T?towerC(T):[0,0];
+    draw.dq.push([over?(up?Math.max(T.row+.01,(e.st!=='rail'&&e.home2!=='rail'&&dfbPerched(e)?depthRow(cx,cy+1):depthRow(e.x,e.y))+.02):T.row+.02)/* on or over the tower: over it */:depthRow(e.x,e.y)+.5,()=>drawDfb(e),e.x,e.y])}
   for(const e of hatches)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const T=(e.up||e.st==='climb')&&turts[0];draw.dq.push([T?Math.max(turtRow(T)+.05,e.up&&P.onShell===T&&e.y>P.y?depthRow(P.x,P.y)+.05:-1e9)/* on the shell: over it */:depthRow(e.x,e.y),()=>drawHatch(e),e.x,e.y])}}
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){for(const e of turts){if(e.st==='under'||e.st==='dead'||e.pin)continue;const[hx,hy]=turtHead(e);if(turtLive(e)&&Math.hypot(hx-j.x,hy-j.y)<1)continue;/* the shell: the fire splashes off it and does nothing */if(Math.hypot(e.x-j.x,e.y-.4-j.y)<TT.SR){e._fh=t;const a=Math.atan2(P.y-e.y,P.x-e.x);flSplash(e,e.x+Math.cos(a)*1.6,e.y+Math.sin(a)*1.1,.7,1.4)}}
   for(const e of bogFoes()){if(!bogFoeLive(e))continue;const[x,y]=bogFoeAt(e),r=bogFoeR(e);if(Math.hypot(x-j.x,y-j.y)<r+.2){e._fh=t;if(e.kind==='sala'||e.kind==='turt'){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*.8,y+Math.sin(a)*.6,.4,1.1)}hurtBogFoe(e,.25*FHEAT())}}}
 /* a bomb: 12, as it is for the ghouls; a dragonfly in the blast is gone */
-function bogFoeBomb(tx,ty){for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=e.kind==='turt'?bogFoeAt(e):[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12)}}
+function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=e.kind==='turt'?bogFoeAt(e):[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}

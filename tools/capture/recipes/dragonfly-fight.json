@@ -1,0 +1,46 @@
+{
+ "title": "The great dragonfly's tower: the first playable fight",
+ "note": "Out on the mud where the walk gives out (planks stacked to lay), a low run at you, then up top: its tail coming down on the red mark, the statue cracking under bombs, perched on the railing once the statue's down, and knocked off over a broken stretch.",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "anchor": "[window.AX,window.AY]",
+ "each": "turts.length=0;hatches.length=0;dflies.length=0;salas.length=0;P.auto=0;AUTO=0;setUnlit(1);{const T=bogTowers[0],e=dfbs[0],[cx,cy]=towerC(T);T.statue=1;T.sh=0;towerOff(T);P.fly=null;P.z=0;e.pin=1;e.awake=1;e.st='statue';e.x=cx;e.y=cy+.5;e.z=dfbZ(e,'statue');e.k=0;e.tg=null;e.h=Math.PI/2;window.AX=cx;window.AY=cy+2}",
+ "cols": [
+  {
+   "label": "Where the walk gives out",
+   "js": "{const T=bogTowers[0],[cx,cy]=towerC(T),[x,y]=gard.arena.end;P.x=x;P.y=y;P.aim=Math.atan2(cy-y,cx-x);window.AX=(x+cx)/2;window.AY=(y+cy)/2}"
+  },
+  {
+   "label": "A low run at you",
+   "js": "{const T=bogTowers[0],e=dfbs[0],[cx,cy]=towerC(T),[x,y]=gard.arena.end;P.x=x;P.y=y;e.st='run';e.x=x+(cx-x)*.25;e.y=y+(cy-y)*.25;e.z=DFB.Z-10;e.h=Math.atan2(y-cy,x-cx);window.AX=x+(cx-x)*.3;window.AY=y+(cy-y)*.3}"
+  },
+  {
+   "label": "Up top: its tail coming down",
+   "js": "{const T=bogTowers[0],e=dfbs[0],[cx,cy]=towerC(T);towerSolid(T,0);P.onShell=T;P.x=cx+1.5;P.y=cy+2.6;e.st='swind';e.k=.3;e.tg=[P.x,P.y];e.h=Math.atan2(P.y-e.y,P.x-e.x);window.AX=cx;window.AY=P.y-towerLift(T)-2.9}"
+  },
+  {
+   "label": "Statue cracking (2 bombs)",
+   "js": "{const T=bogTowers[0],e=dfbs[0],[cx,cy]=towerC(T);towerSolid(T,0);P.onShell=T;P.x=cx-2;P.y=cy+2.8;T.sh=2;e.h=Math.atan2(P.y-e.y,P.x-e.x);window.AX=cx;window.AY=P.y-towerLift(T)-2.9}"
+  },
+  {
+   "label": "On the railing, biting",
+   "js": "{const T=bogTowers[0],e=dfbs[0],[cx,cy]=towerC(T);towerSolid(T,0);P.onShell=T;T.statue=0;e.onT=T;const r=dfbRail(e);e.x=r[0];e.y=r[1];e.st='bite';e.home2='rail';e.z=dfbZ(e,'rail');e.h=Math.atan2(cy-e.y,cx-e.x);P.x=e.x+(cx-e.x)*.4;P.y=e.y+(cy-e.y)*.4;window.AX=cx;window.AY=P.y-towerLift(T)-2.9}"
+  },
+  {
+   "label": "Knocked off",
+   "js": "{const T=bogTowers[0],e=dfbs[0],[cx,cy]=towerC(T);T.statue=0;const r=dfbRail(e);e.x=r[0];e.y=r[1];e.st='whip';e.home2='rail';e.z=dfbZ(e,'rail');P.onShell=T;towerSolid(T,0);P.x=cx-4.5;P.y=cy+.9;towerFall(T,Math.PI*.95,0);P.fly.t=P.fly.T*.35;window.AX=cx-3;window.AY=cy-1}"
+  }
+ ],
+ "rows": [
+  {
+   "label": "Full light",
+   "js": "setUnlit(1)"
+  },
+  {
+   "label": "Night, torch",
+   "js": "setUnlit(0)"
+  }
+ ],
+ "settle": 2
+}
