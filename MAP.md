@@ -172,7 +172,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `combat/fuel.js` | 19 | FUEL, fuelOn, fuelBurn, fuelKillDrop, fuelFloor, fuelCans |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
 | `combat/damage.js` | 26 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer |
-| `creatures/survivors.js` | 32 | LINES, pick, say, FOLK_ON, placeFolk, hurtFolk, killFolk, updateFolk |
+| `creatures/survivors.js` | 60 | LINES, pick, say, FOLK_ON, placeFolk, hurtFolk, killFolk, updateFolk, ABS, abSurvivor, abSay, abNear, abTalk, abTick |
 | `creatures/daddy-long-legs.js` | 16 | LEGA, legFoot, initLegs, updLegs |
 | `zones/spawning.js` | 24 | zoneRoom, inZone, flankPos, HUG_T, wallsBy, cornerTick, rainbowNear, wallSpawn, spawnPack, NEST_SINK, nestAtTile |
 | `zones/nests.js` | 114 | nestClear, webN, nestWebs, nestChokes, chokeSeal, chokeClear, chokeOpen, chokeTick, rubbleBlocks, RUBC, drawRubble, drawRubbleFloor, drawLintel, chokeOver, nestWebsBurn, NESTR, NEST_CLEAR, nestHpPh, nestBurn, nestGuard, wake, hurtNest, SEAR_DT, nestSear, killNest, HIVE_T, swarmLocusts, antRing, updEvents |
@@ -295,7 +295,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
 | `outdoors/crags.js` | 265 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, CRG_MSF, crgFlat, CRG_HS, crgIsles, CRG_FALL, crgFallDraw, crgShoreStones, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |
 | `outdoors/bog.js` | 354 | BOOTS, BOG_ARENA, bogOct, bogLayout, bogBoardPools, bogMudLay, bogOnBoard, BOG_FOOT, bogDeepQ, BOG_HOP, bogOverW, bogDeep, bogBreakBoards, bogSoft, bogMud, bogGround, BOG_FP, bogStep, bogPrints, bogPrint, bogMudArt, bogPlants, bogHut, bogBoardArt, gDrawBoard, bogPeatTex, bogGroundMask, bogRain, bogRainDraw, bogRainSnd, BOG_NDL, bogPine, BOG_BRUSH_S, BOG_BRUSH_ON, bogBrushLay, bogBrushHit, bogBrushLight, bogBrushStep, bogBushArt, bogBrushDraw, bogRuinWalls, gRuinArt, bogRuinFloor, bogRuinLoot, LP, bogLPAt, bogOnLP, bogLPEnds, bogLPFirm, bogLPHold, bogLPTick, bogLPLay, bogLPKey, bogLPNear, bogLPArt, bogLPDraw, bogLPCarry |
-| `player/act.js` | 21 | actTarget, actDo, actTick |
+| `player/act.js` | 22 | actTarget, actDo, actTick |
 | `outdoors/deer.js` | 62 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gSporeHold, gardenTick |
 | `render/walls.js` | 54 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
 | `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |
