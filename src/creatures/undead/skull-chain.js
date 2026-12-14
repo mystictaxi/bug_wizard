@@ -290,7 +290,7 @@ function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.p
     else if(e.puke&&!P.tongued){e.puke=0;e.puked=(e.puked|0)+1;e.st='puke';e.k=0;e.pn=0;e.pN=SK_PUKE+Math.min(2,e.puked-1)*15;sfx('hgroan')}
     else if(meal){e.st='wind';e.k=0;e.tgt=meal;e.told=0}
     else if(e.first&&e.cd<=0&&sees&&state==='play'&&!P.fly){e.first=0;e.st='cwind';e.k=0;sfx('hgroan')}
-    else if(e.cd<=0&&d>SK_BURP.min&&d<SK_BURP.max&&sees&&!P.tongued&&!P.fly&&state==='play'&&t-(e.burpT??=t-SK_BURP.cd+6)>SK_BURP.cd&&skullInCone(e,P.x,P.y,.45)&&t-(e.bTry||0)>1.5&&(e.bTry=t,Math.random()<.45)){/* out of its tongue's reach it may burp poison at you (skull-burp.js) */e.st='bwind';e.k=0;sfx('hgurgle')}
+    else if(e.cd<=0&&d>SK_BURP.min&&d<SK_BURP.max&&sees&&!P.tongued&&!P.fly&&state==='play'&&t-(e.burpT??=t-SK_BURP.cd+6)>SK_BURP.cd&&skullInCone(e,P.x,P.y,.45)&&t-(e.bTry||0)>1.5&&(e.bTry=t,Math.random()<.45)){/* a few tiles off, it may burp poison at you (skull-burp.js) */e.st='bwind';e.k=0;sfx('hgurgle')}
     else if(e.cd<=0&&d>3.5&&d<12&&sees&&!P.tongued&&!P.fly&&state==='play'&&skullInCone(e,P.x,P.y,.3)&&Math.random()<dt*(d>SK_REACH?2.6:1.1)){/* it charges you down */e.st='cwind';e.k=0;sfx('hgroan')}
     else if(e.cd<=0&&d<SK_REACH&&skullInCone(e,P.x,P.y)&&!P.tongued&&!P.gheld&&!P.fly&&state==='play'&&sightClr(e.x,e.y,P.x,P.y)){
       /* up close it mostly slaps you away with the tongue; further off it lashes to grab */if(d<SK_SLAPL+.6&&Math.random()<.65){e.st='swind';e.k=0;e.told=0;e.side=Math.random()<.5?1:-1}else{e.st='wind';e.k=0;e.tgt=null;e.told=0}}}

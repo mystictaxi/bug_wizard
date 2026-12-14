@@ -1,10 +1,10 @@
 // ---------- The head's toxic burp ----------
-// Out of its tongue's reach, now and then the head clamps its jaw, rears and shudders with a wet gurgle, poison bubbling at its lips (the tell),
+// A few tiles off, now and then the head clamps its jaw, rears and shudders with a wet gurgle, poison bubbling at its lips (the tell),
 // then belches a cloud of toxic mist that lands where you stood. The cloud lies over the water a few seconds, drifting slowly and thinning,
 // and stings while you stand in it: step out of it. Flat toxic greens, two tones, on the art grid; thinned by an ordered dither locked to the
 // world (no smooth fade), solid pixels with the floor showing between them; the forest poison mist's own chartreuse, so it reads as poison over
 // the abbey's green scum. Seen in the walls' light and your torch, gone in the dark.
-const SK_BURP={cd:12/* s between burps, at least */,min:4.5,max:10/* only when you are this far off (tiles): out of its tongue's reach */,tell:1,fly:.45,
+const SK_BURP={cd:12/* s between burps, at least */,min:3,max:10/* only when you are this far off (tiles): not right under its jaw */,tell:1,fly:.45,
   life:6,fade:2/* s it lies, the last of them thinning */,R:1.5/* how far round where you stood the cloud spreads */,n:7/* puffs a cloud */,dmg:.5,tick:1/* s between stings */,grace:.35,drift:.22};
 let skGas=[];/* puffs {x,y,x0,y0,x1,y1,r,t,T,hd,ph,c} */
 const SKG_COL=[['#648208','#80bd5e'],['#648208','#648208'],['#648208','#648208']]/* lit, dim, dark: body and lit top. The body is the forest's poison-mist colour (the palette pass gives it the mist's own chartreuse), the top a light palette green */,SKG_B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];

@@ -2460,7 +2460,7 @@ function field(tx,ty,noCart){const W=E.W,H=E.H,N=W*H,f=new Float64Array(N).fill(
   /* a step beside a wall costs more, so paths keep to the middle of a passage instead of scraping along its side */
   const wallBy=k=>{if(nw[k]<0){const x=k%W,y=(k/W)|0;let n=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if((a||b)&&E.isSolid(x+a,y+b))n+=Math.abs(a)<2&&Math.abs(b)<2?3:1;nw[k]=Math.min(n,40)}return nw[k]};/* walls beside a tile count 3, walls two off count 1 */
   const G0=window.__CY&&window.__CY.gard&&window.__CY.gard(),TW=G0&&G0.crag&&G0.wet;/* the crags' toxic water: costly, as in bfsTox */
-  const MF=mudFn(),BG=isBog(),BW=BG&&bogW(),cost=k=>1+(MF&&MF(k)?BOG_MUD-1:0)+(wallBy(k)?Math.min(2.5,.4+wallBy(k)*.12):0)+(TW&&TW[k]&&!(BW&&BW[k]===2)?BFS_TOX-1:0)+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0);
+  const MF=mudFn(),BG=isBog(),BW=BG&&bogW(),cost=k=>1+(MF&&MF(k)?BOG_MUD-1:0)+(wallBy(k)?Math.min(2.5,.4+wallBy(k)*.12):0)+(TW&&TW[k]&&!(BW&&BW[k]===2)?BFS_TOX-1:0)+(E.acid&&E.acid[k]>.2?8:0)+(E.gas&&E.gas[k]>.2?6:0)+(hgasAt(k%W+.5,(k/W|0)+.5)?6:0)+(E.sticky&&E.sticky[k]>.3?3:0)+(E.webT&&E.webT[k]>.3?3:0)+(E.spore&&E.spore[k]>.3?2:0);
   /* a binary heap of [cost, tile]; costs kept in doubles (fractional costs rounded to floats would queue tiles again and again) */const hp=(d,k)=>{q.push([d,k]);let i=q.length-1;while(i>0){const u=(i-1)>>1;if(q[u][0]<=q[i][0])break;[q[u],q[i]]=[q[i],q[u]];i=u}},
     hpop=()=>{const top=q[0],l=q.pop();if(q.length){q[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<q.length&&q[a][0]<q[m][0])m=a;if(b<q.length&&q[b][0]<q[m][0])m=b;if(m===i)break;[q[m],q[i]]=[q[i],q[m]];i=m}}return top};
   while(q.length){const[d,k]=hpop();if(d>f[k])continue;const x=k%W,y=(k/W)|0;
@@ -2535,7 +2535,7 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
   const SK=E.ev('typeof skulls!=="undefined"?skulls:[]');for(const e of SK){if(e.studio||e.st==='dead'||!e.seen||e.st==='under'||(e.sk||0)>.5)continue;const open=e.st==='stun'||e.st==='retract'||e.st==='rec'||e.st==='roar'||e.st==='puke'||e.st==='eat'&&e.food==='ghoul'||e.st==='stalk'&&e.cd>.9;
     const q={x:e.x,y:e.y,w:8,big:1,reach:open?2.6:3.6/* close enough that the flame reaches its face: its slap reaches further anyway, so there is no standing off it */,open,ref:e,bomb:1,kind:'the head',body:E.ev('SK_BODY')};
     const sg=E.ev('skullTongueSeg')(e);if(sg){q.ax=(sg[0]+sg[2])/2;q.ay=(sg[1]+sg[3])/2}
-    const[tx,ty]=tw(P.x-e.x,P.y-e.y);if(e.st==='wind'||e.st==='lash')q.lane={dx:tx,dy:ty,len:E.ev('SK_REACH')+1,wid:1.2,hold:.35};else if(e.st==='swind')q.lane={dx:tx,dy:ty,len:E.ev('SK_SLAPL')+2,wid:6,hold:.25,back:.8}/* a step back from the wind-up; the swing itself can't be outrun */;else if(e.st==='cwind'||e.st==='charge'){const cx=e.st==='charge'?e.cdx:Math.sin(e.yaw),cy=e.st==='charge'?e.cdy:Math.cos(e.yaw);q.lane={dx:cx,dy:cy,len:14,wid:E.ev('SK_BODY')+1.2,hold:.6}/* its charge: get out of its line */}o.push(q)}
+    const[tx,ty]=tw(P.x-e.x,P.y-e.y);if(e.st==='wind'||e.st==='lash')q.lane={dx:tx,dy:ty,len:E.ev('SK_REACH')+1,wid:1.2,hold:.35};else if(e.st==='swind')q.lane={dx:tx,dy:ty,len:E.ev('SK_SLAPL')+2,wid:6,hold:.25,back:.8}/* a step back from the wind-up; the swing itself can't be outrun */;else if(e.st==='bwind')q.lane={dx:tx,dy:ty,len:E.ev('SK_BURP.max')+3,wid:4,hold:.6}/* its burp lands where you stand: off its line before it belches */;else if(e.st==='cwind'||e.st==='charge'){const cx=e.st==='charge'?e.cdx:Math.sin(e.yaw),cy=e.st==='charge'?e.cdy:Math.cos(e.yaw);q.lane={dx:cx,dy:cy,len:14,wid:E.ev('SK_BODY')+1.2,hold:.6}/* its charge: get out of its line */}o.push(q)}
   /* the bog: dragonflies (small, quick, they dive along a line from where they hang still) and salamanders (a bite ahead along a short lane, a tail
      whip all round its back half; open while it recovers) */
   const BF=E.ev('typeof bogFoes!=="undefined"?bogFoes():[]'),BL=BF.length?E.ev('bogFoeLive'):null;for(const e of BF){if(!BL(e))continue;
@@ -2554,7 +2554,8 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
   /* only what is in sight (or close enough to hear): nothing round a corner or out in the dark is known */
   return o.filter(q=>spot(q.x,q.y)||q.body&&D(q.x,q.y,P.x,P.y)<q.body+2.5)}
 const bugs=threats;
-const sporeAt=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*E.W;return(E.spore&&E.spore[k]>.25?E.spore[k]:0)+(E.gas&&E.gas[k]>0?1.5:0)+(E.acid&&E.acid[k]>.1?E.acid[k]*2+.5:0)+(E.fire&&E.fire[k]>0&&(E.P.heat||0)>2.5?2:0)};
+let HGAS=null;const hgasAt=(x,y)=>(HGAS||(HGAS=E.ev('(x,y)=>typeof skGasIn==="function"&&skGas.length>0&&skGasIn(x,y)')))(x,y)?2:0;/* the monastery head's poison cloud, where it can be seen (it lies in plain sight) */
+const sporeAt=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*E.W;return(hgasAt(x,y)+E.spore&&E.spore[k]>.25?E.spore[k]:0)+(E.gas&&E.gas[k]>0?1.5:0)+(E.acid&&E.acid[k]>.1?E.acid[k]*2+.5:0)+(E.fire&&E.fire[k]>0&&(E.P.heat||0)>2.5?2:0)};
 function flameClear(x0,y0,x1,y1){const d=D(x0,y0,x1,y1),n=Math.ceil(d*4);for(let q=1;q<n;q++){const f=q/n;if(d*(1-f)<.9)break;const x=x0+(x1-x0)*f,y=y0+(y1-y0)*f;if(E.isSolid(Math.floor(x),Math.floor(y)))return false}return true}
 function walkable(x,y,fx,fy){if(E.isSolid(Math.floor(x),Math.floor(y)))return false;{const M=bogW();if(M){const a=M[Math.floor(x)+Math.floor(y)*E.W],b=M[Math.floor(fx)+Math.floor(fy)*E.W];if(a===1&&b!==1||a===2&&b===1)return false;if(a===2||b===2){/* on a plank over a pool only the plank itself holds you: never off its edge */const ob=st.fOB||(st.fOB=E.ev('bogOnBoard')),ow=st.fOW||(st.fOW=E.ev('bogOverW'));if(ob(fx,fy))for(let i=1;i<=4;i++){const f=i/4,sx=fx+(x-fx)*f,sy=fy+(y-fy)*f;if(!ob(sx,sy)&&ow(sx,sy))return false}}}}{const G=window.__CY&&window.__CY.gard&&window.__CY.gard();if(G&&G.crag&&G.wet&&G.wet[Math.floor(x)+Math.floor(y)*E.W]&&!G.wet[Math.floor(fx)+Math.floor(fy)*E.W])return false}/* the bog's pools hurt: no stepping in to dodge or kite */if(typeof bfHoleIn==='function'&&bfHoleIn(x,y,.35))return false;if(E.lvl&&!E.canStep(Math.floor(fx)+Math.floor(fy)*E.W,Math.floor(x)+Math.floor(y)*E.W))return false;return true}
 // how close (x,y) is to the nearest wall, up to 1
@@ -2610,7 +2611,12 @@ function nestApproach(n){const P=E.P,fr=E.flameR(),[qx,qy,d]=nestNear(n,P.x,P.y)
   if(d<8&&P.fuel>4){P.aim=Math.atan2(qy-P.y,qx-P.x);window.BOTAIM=P.aim;E.setBurn(true)}
   return d<fr*.7?[0,0]:goTo(qx,qy,fr*.6)}
 // step out of any attack's lane (a beetle's charge, a ram's dash, a ghoul's lunge): sideways, away from the side it comes from; some are held a moment
-function dodge(T,pref){const P=E.P;if(st.dodgeT>E.t&&!walkable(P.x+st.dodgeV[0]*.6,P.y+st.dodgeV[1]*.6,P.x,P.y))st.dodgeT=0/* the way out has run into a pool's edge or a wall: no pushing on */;if(st.dodgeT>E.t){st.mode='dodge';burnNear(T);return st.dodgeV}
+/* standing in the head's poison cloud: the shortest walk out of it, away from anything about to hit, still burning what is near */
+function gasOut(T){const P=E.P;if(!hgasAt(P.x,P.y))return null;let best=null,bs=1e9;for(let a=0;a<16;a++){const an=a/16*6.283,c=Math.cos(an),s=Math.sin(an);let L=0;
+    for(let r=.5;r<=4;r+=.5){if(!walkable(P.x+c*r,P.y+s*r,P.x,P.y))break;L=r;if(!hgasAt(P.x+c*r,P.y+s*r))break}if(!L||hgasAt(P.x+c*L,P.y+s*L))continue;
+    let sc=L;for(const q of T){const e=Math.hypot(P.x+c*L-q.x,P.y+s*L-q.y);if(e<(q.reach||1)+1.5)sc+=(q.w||1)*2}if(sc<bs){bs=sc;best=[c,s]}}
+  if(!best)return null;if(st.mode!=='gas-out')log(`in the head's poison cloud (hp ${P.hp.toFixed(1)}): stepping out`);st.mode='gas-out';burnNear(T);return best}
+function dodge(T,pref){const P=E.P;if(st.dodgeT>E.t&&!walkable(P.x+st.dodgeV[0]*.6,P.y+st.dodgeV[1]*.6,P.x,P.y))st.dodgeT=0/* the way out has run into a pool's edge or a wall: no pushing on */;if(st.dodgeT>E.t){st.mode='dodge';burnNear(T);return st.dodgeV}{const g=gasOut(T);if(g)return g}
   for(const q of T){const L=q.lane;if(!L)continue;const rx=P.x-q.x,ry=P.y-q.y,along=rx*L.dx+ry*L.dy;if(along<-.5||along>L.len)continue;const perp=rx*L.dy-ry*L.dx;if(Math.abs(perp)>L.wid)continue;
     let sx=L.dy*(perp>=0?1:-1),sy=-L.dx*(perp>=0?1:-1);if(pref&&sx*pref[0]+sy*pref[1]<-.2&&walkable(P.x-sx*.8,P.y-sy*.8,P.x,P.y)){sx=-sx;sy=-sy}/* on its way somewhere: out of the lane on the side it is headed */if(!walkable(P.x+sx*.8,P.y+sy*.8,P.x,P.y)){sx=-sx;sy=-sy}
     if(!walkable(P.x+sx*.8,P.y+sy*.8,P.x,P.y)){/* hemmed in on both sides (a plank over a pool): back along the lane, else stand and burn */if(walkable(P.x-L.dx*.8,P.y-L.dy*.8,P.x,P.y)&&along<L.len*.5){sx=-L.dx;sy=-L.dy}else if(walkable(P.x+L.dx*.8,P.y+L.dy*.8,P.x,P.y)){sx=L.dx;sy=L.dy}else continue}
@@ -12380,7 +12386,7 @@ function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.p
     else if(e.puke&&!P.tongued){e.puke=0;e.puked=(e.puked|0)+1;e.st='puke';e.k=0;e.pn=0;e.pN=SK_PUKE+Math.min(2,e.puked-1)*15;sfx('hgroan')}
     else if(meal){e.st='wind';e.k=0;e.tgt=meal;e.told=0}
     else if(e.first&&e.cd<=0&&sees&&state==='play'&&!P.fly){e.first=0;e.st='cwind';e.k=0;sfx('hgroan')}
-    else if(e.cd<=0&&d>SK_BURP.min&&d<SK_BURP.max&&sees&&!P.tongued&&!P.fly&&state==='play'&&t-(e.burpT??=t-SK_BURP.cd+6)>SK_BURP.cd&&skullInCone(e,P.x,P.y,.45)&&t-(e.bTry||0)>1.5&&(e.bTry=t,Math.random()<.45)){/* out of its tongue's reach it may burp poison at you (skull-burp.js) */e.st='bwind';e.k=0;sfx('hgurgle')}
+    else if(e.cd<=0&&d>SK_BURP.min&&d<SK_BURP.max&&sees&&!P.tongued&&!P.fly&&state==='play'&&t-(e.burpT??=t-SK_BURP.cd+6)>SK_BURP.cd&&skullInCone(e,P.x,P.y,.45)&&t-(e.bTry||0)>1.5&&(e.bTry=t,Math.random()<.45)){/* a few tiles off, it may burp poison at you (skull-burp.js) */e.st='bwind';e.k=0;sfx('hgurgle')}
     else if(e.cd<=0&&d>3.5&&d<12&&sees&&!P.tongued&&!P.fly&&state==='play'&&skullInCone(e,P.x,P.y,.3)&&Math.random()<dt*(d>SK_REACH?2.6:1.1)){/* it charges you down */e.st='cwind';e.k=0;sfx('hgroan')}
     else if(e.cd<=0&&d<SK_REACH&&skullInCone(e,P.x,P.y)&&!P.tongued&&!P.gheld&&!P.fly&&state==='play'&&sightClr(e.x,e.y,P.x,P.y)){
       /* up close it mostly slaps you away with the tongue; further off it lashes to grab */if(d<SK_SLAPL+.6&&Math.random()<.65){e.st='swind';e.k=0;e.told=0;e.side=Math.random()<.5?1:-1}else{e.st='wind';e.k=0;e.tgt=null;e.told=0}}}
@@ -12555,12 +12561,12 @@ function drawLarva(m){if(NESA&&!drawLarva.k){drawLarva.k=1;try{nesKeep(()=>drawL
   for(let i=P2.length-1;i>=0;i--){const[px,py,R]=P2[i];blob(px,py,R,b<=-9?'#000000':f=>f<-.45?col(2):f>.4?col(0):col(1),0);if(b>-9&&i<P2.length-1){/* the crease to the next */ctx.fillStyle=col(0);const[qx,qy]=P2[i+1],mx2=(px+qx)/2,my2=(py+qy)/2;ctx.fillRect(S(mx2),S(my2-R*.5),u,S(R))}}
   if(b>-9){/* its head end: a darker cap and two pinching mouthparts */const[hx,hy,HR]=P2[0];ctx.fillStyle=col(0);ctx.fillRect(S(hx+ca*HR*.55-u),S(hy-u),S(2*u),S(2*u));ctx.fillStyle='#000000';ctx.fillRect(S(hx+ca*(HR+u)),S(hy-u*1.5),u,u);ctx.fillRect(S(hx+ca*(HR+u)),S(hy+u*.5),u,u)}}
 // ---------- The head's toxic burp ----------
-// Out of its tongue's reach, now and then the head clamps its jaw, rears and shudders with a wet gurgle, poison bubbling at its lips (the tell),
+// A few tiles off, now and then the head clamps its jaw, rears and shudders with a wet gurgle, poison bubbling at its lips (the tell),
 // then belches a cloud of toxic mist that lands where you stood. The cloud lies over the water a few seconds, drifting slowly and thinning,
 // and stings while you stand in it: step out of it. Flat toxic greens, two tones, on the art grid; thinned by an ordered dither locked to the
 // world (no smooth fade), solid pixels with the floor showing between them; the forest poison mist's own chartreuse, so it reads as poison over
 // the abbey's green scum. Seen in the walls' light and your torch, gone in the dark.
-const SK_BURP={cd:12/* s between burps, at least */,min:4.5,max:10/* only when you are this far off (tiles): out of its tongue's reach */,tell:1,fly:.45,
+const SK_BURP={cd:12/* s between burps, at least */,min:3,max:10/* only when you are this far off (tiles): not right under its jaw */,tell:1,fly:.45,
   life:6,fade:2/* s it lies, the last of them thinning */,R:1.5/* how far round where you stood the cloud spreads */,n:7/* puffs a cloud */,dmg:.5,tick:1/* s between stings */,grace:.35,drift:.22};
 let skGas=[];/* puffs {x,y,x0,y0,x1,y1,r,t,T,hd,ph,c} */
 const SKG_COL=[['#648208','#80bd5e'],['#648208','#648208'],['#648208','#648208']]/* lit, dim, dark: body and lit top. The body is the forest's poison-mist colour (the palette pass gives it the mist's own chartreuse), the top a light palette green */,SKG_B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
