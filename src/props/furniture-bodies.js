@@ -22,12 +22,12 @@ function bodyFrom(pc){bodyInit();fshInit();let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for
 function bodyOnGrid(b,fn){const sv=[];for(const T of b.tiles){const s={};for(const[n,A]of B_ARR())if(A){s[n]=A[T.k0];A[T.k0]=n==='ox'||n==='oy'?Math.round(T.v[n]):T.v[n]}s.b=bodyAt[T.k0];bodyAt[T.k0]=-1;sv.push(s)}
   try{return fn()}finally{b.tiles.forEach((T,q)=>{const s=sv[q];for(const[n,A]of B_ARR())if(A)A[T.k0]=s[n];bodyAt[T.k0]=s.b})}}
 /* its art, unturned, on a canvas with a tile of margin each side and two above (tall pieces reach up) */
-function bodyRender(b){const cw=Math.ceil((b.w+2)*TS*dpr),ch=Math.ceil((b.h+3)*TS*dpr),mk=()=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[c,g]},[cb,gb]=mk(),[cr,gr]=mk();
+function bodyRender(b){const cw=Math.ceil((b.w+2)*TS*dpr),ch=Math.ceil((b.h+3)*TS*dpr),mk=()=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[c,g]},[cb,gb]=mk(),[cr,gr]=mk(),[cm,gm]=mk();
   /* recorded like the grid's sprites (furnRec): the body and its cold rim apart, so the rim takes this frame's light, not the light it was lifted in */
-  b.key=TS+'|'+dpr;let rim=0;bodyOnGrid(b,()=>{for(const T of b.tiles){const A=furnRec(T.k0%W,(T.k0/W)|0,T.k0,0),ox=(T.dx+1)*TS,oy=(T.dy+2)*TS;
+  b.key=TS+'|'+dpr;let rim=0,mi=0;bodyOnGrid(b,()=>{for(const T of b.tiles){const A=furnRec(T.k0%W,(T.k0/W)|0,T.k0,0),ox=(T.dx+1)*TS,oy=(T.dy+2)*TS;
     for(let q=0;q<A.length;q+=5){const st=A[q+4],x=ox+A[q],y=oy+A[q+1],w=A[q+2],h=A[q+3];if(st==='rim'){rim=1;gr.globalCompositeOperation='source-over';gr.fillStyle='rgb(150,190,255)';gr.fillRect(x,y,w,h)}
-      else{const c=st[0]==='@'?st.slice(1):st;gb.fillStyle=c;gb.fillRect(x,y,w,h);if(rim){gr.globalCompositeOperation='destination-out';gr.fillStyle=c;gr.fillRect(x,y,w,h)}}}}});
-  b.spr=cb;b.rim=rim?cr:null}
+      else{const it=st[0]==='@',c=it?st.slice(1):st;if(it){gm.fillStyle='#f00';gm.fillRect(x,y,w,h);mi=1}else gm.clearRect(x,y,w,h);/* things on it: marked apart for the NES furniture mask, as the grid's sprites do, so they keep their own colours */gb.fillStyle=c;gb.fillRect(x,y,w,h);if(rim){gr.globalCompositeOperation='destination-out';gr.fillStyle=c;gr.fillRect(x,y,w,h)}}}}});
+  b.spr=cb;b.rim=rim?cr:null;b.mi=mi?cm:null}
 function bodyBox(b,cx=b.cx,cy=b.cy,a=b.a){const c=Math.cos(a),s=Math.sin(a);return{cx,cy,c,s,hw:b.w/2,hh:b.h/2}}
 function boxLocal(B,x,y){const dx=x-B.cx,dy=y-B.cy;return[dx*B.c+dy*B.s,-dx*B.s+dy*B.c]}
 function boxWorld(B,lx,ly){return[B.cx+lx*B.c-ly*B.s,B.cy+lx*B.s+ly*B.c]}
@@ -95,5 +95,5 @@ function drawBody0(b){const sv=ctx.imageSmoothingEnabled,ck=Math.floor(b.cx)+Mat
     ctx.beginPath();for(let q=0;q<4;q++){let p1=C[q],p2=C[(q+1)%4];if(p1[0]>p2[0])[p1,p2]=[p2,p1];if(p2[0]-p1[0]<.5)continue;ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p1[0],-1e5);ctx.lineTo(p2[0],-1e5);ctx.lineTo(p2[0],p2[1]);ctx.closePath()}ctx.clip()}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(X(b.cx),Y(b.cy));ctx.rotate(b.a);
   if(b.burn){const left=b.stamps.filter(k=>solid[k]&&bodyAt[k]===b.id).length/Math.max(1,b.stamps.length);ctx.globalAlpha*=Math.min(1,left*1.4)}
-  ctx.drawImage(b.spr,-(b.w/2+1)*TS,-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS);if(b.rim&&ctx!==(FMK&&FMK.g)){const S=shadeAt(b.cx,b.cy),ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.07+.8*Math.max(0,S-.25));ctx.drawImage(b.rim,-(b.w/2+1)*TS,-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS);ctx.globalAlpha=ga}ctx.restore();ctx.restore();ctx.imageSmoothingEnabled=sv;
+  ctx.drawImage(b.spr,-(b.w/2+1)*TS,-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS);if(b.mi&&FMK&&ctx===FMK.g)ctx.drawImage(b.mi,-(b.w/2+1)*TS,-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS);if(b.rim&&ctx!==(FMK&&FMK.g)){const S=shadeAt(b.cx,b.cy),ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.07+.8*Math.max(0,S-.25));ctx.drawImage(b.rim,-(b.w/2+1)*TS,-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS);ctx.globalAlpha=ga}ctx.restore();ctx.restore();ctx.imageSmoothingEnabled=sv;
   if(b.burn)for(const k of b.stamps)if(fburn[k]>0){const i=k%W,j=(k/W)|0;ctx.fillStyle=`rgba(0,0,0,${Math.min(.6,(1-fburn[k]/6)*.7).toFixed(2)})`;ctx.fillRect(X(i)+TS*.1,Y(j)-TS*.3,TS*.8,TS*.9)}}
