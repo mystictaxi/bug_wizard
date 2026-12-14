@@ -35,7 +35,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 **Enemies and bosses**
 1. Gross, scary, a little goofy; bosses needn't be animals; fresh ideas over genre staples.
 2. Flat 2D, 8 facings (5 drawn, 3 mirrored), sized to the player, reviewed beside him (Art 10).
-3. Few frames (Dec 14): common enemies (not bosses) get as little animation as possible: 2 frames to walk, 1 frame to attack, the same for anything else. Existing enemies stay as they are unless asked.
+3. Few frames (Dec 14): common enemies (not bosses) get as little animation as possible; the giant salamander is the template (`SL_WALK`, `src/creatures/salamander.js`). Walk: idle, step, idle, other step (the idle is the in-between pose, the steps exaggerated opposite extremes). Attacks: 2 frames, wind-up and strike. Anything else as lean. Existing enemies stay as they are unless asked.
 4. Bugs: solid black bodies, black outline, small torch rim only; eyes solid #39ff14 pixels with the eye glow's hard two-step halo, nothing else glows (striders red). Dragonflies are the exception: red eyes, blue body, pale lavender wings; giant salamanders black and blue with green eyes. Other creatures lit in palette steps like Worb and the ghouls.
 5. No life bar on a normal enemy until hurt; queens and bosses always (bright red). Warnings draw over grass; enemies in grass are drawn in depth.
 6. One bug to a tile; enemies never pass through each other. Big enemies show a fire splash where the flame connects. Grabs are escaped by wiggling the stick, never by waiting.
