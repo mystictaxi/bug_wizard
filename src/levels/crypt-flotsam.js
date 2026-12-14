@@ -24,7 +24,7 @@ function cryptFlotLay(){const out=[];L1.flot=out;if(!CRY)return out;const regs=L
   return out}
 function wetAt(x,y){const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&CRY.d[k]&&!solid[k]}
 /* something waded into a heap: it all comes down, outward from whoever hit it */
-function cryptFlotSpill(pl,px,py,pv){pl.spilt=1;sfx('crack');for(const o of L1.flot){if(o.pile!==pl)continue;const dx=o.x-px,dy=o.y-py,d=Math.hypot(dx,dy)||1,s=.8+pv*.5+Math.random()*.8;o.vx=dx/d*s+(Math.random()-.5)*.8;o.vy=dy/d*s+(Math.random()-.5)*.6;o.fall=1;o.zv=o.z>0?20+Math.random()*30:10+Math.random()*15/* flung up off the heap */;o.spin=(Math.random()<.5?-1:1)*(9+Math.random()*6)/* tumbling: through its facings, face, side, back */}}
+function cryptFlotSpill(pl,px,py,pv){pl.spilt=1;sfx('bonetumble');for(const o of L1.flot){if(o.pile!==pl)continue;const dx=o.x-px,dy=o.y-py,d=Math.hypot(dx,dy)||1,s=.8+pv*.5+Math.random()*.8;o.vx=dx/d*s+(Math.random()-.5)*.8;o.vy=dy/d*s+(Math.random()-.5)*.6;o.fall=1;o.zv=o.z>0?20+Math.random()*30:10+Math.random()*15/* flung up off the heap */;o.spin=(Math.random()<.5?-1:1)*(9+Math.random()*6)/* tumbling: through its facings, face, side, back */}}
 function cryptFlotTick(dt){if(!CRM||!CRY)return;if(!L1.flot)cryptFlotLay();const F=L1.flot;if(!F.length||dt<=0)return;
   const pushers=[];if(!P.fly&&P.dieA==null)pushers.push([P.x,P.y,P.vx||0,P.vy||0,.55]);
   for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&!g.studio)pushers.push([g.x,g.y,g._wvx||0,g._wvy||0,.5]);
