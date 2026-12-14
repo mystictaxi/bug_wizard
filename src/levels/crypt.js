@@ -51,7 +51,8 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   /* no knee-deep sinks (owner, Dec 10: get rid of the deeper squares); the code still reads J.deep if a level lists some */
   /* the abbey: the hand-laid south half, as the level file gives it, and the cloister's arcade (piers round the garth, 5 apart) */
   for(const a of J.abbey||[])R.push(Object.assign({},base,{role:'abbey',wing:'abbey',grade:'chamber'},a));
-  {const c=(J.abbey||[]).find(a=>a.id==='ab_cloister');if(c){const[x,y,w,h]=c.rects[0],m=x+w/2;/* the cloister: a hall of piers 4 apart all through it, the walk from the refectory to the church doors kept clear down the middle */for(let yy=y+3;yy<y+h-2;yy+=4)for(const dx of[-8,-4,3,7])cols.push([m+dx,yy,1,4.4,'pier'])/* mirrored about the walk: two clear tiles from each side wall to the outer piers, as in the scriptorium */}}
+  {const c=(J.abbey||[]).find(a=>a.id==='ab_cloister');if(c){const[x,y,w,h]=c.rects[0],m=x+w/2;/* the cloister: a hall of piers 4 apart all through it, the walk from the refectory to the church doors kept clear down the middle */for(let yy=y+3;yy<y+h-2;yy+=4)for(const dx of[-8,-4,4,8])cols.push([Math.floor(m)+dx,yy,1,4.4,'pier'])/* centred on the church doors (3 wide, the cloister one wider to match) *//* mirrored about the walk: two clear tiles from each side wall to the outer piers, as in the scriptorium */}}
+  {const c=(J.abbey||[]).find(a=>a.id==='ab_gate');if(c){const[x,y,w]=c.rects[0],m=x+w/2;/* the gatehouse: two piers, one either side of the way up the middle */for(const dx of[-5,4])cols.push([Math.round(m+dx),y+3,1,4.4,'pier'])}}
   {const c=(J.abbey||[]).find(a=>a.id==='ab_court');if(c){const[x,y,w,h]=c.rects[0];/* the scriptorium: piers, desks, piers on both sides of the walk */const m=Math.round(x+w/2);for(const yy of[y+3,y+h-4])for(const xx of[m-14,m-3,m+2,m+13])cols.push([xx,yy,1,4.4,'pier'])/* each side: a pair of piers, the desks (books centred over them), a pair of piers by the walk, two clear tiles between each pair and the desks */}}
   J.regions=R;J.deep=[];J.cols=cols;levelIn(J);return J}
 // the statue halls: stone monks at prayer on plinths (2x2 tiles) in two rows of two, on the
@@ -104,8 +105,9 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   {/* set against walls and the room's own edges on purpose, so not held to the doorway clearance */const P2=(x,y,f,v,d)=>{const k=x+y*W;if((solid[k]&&solid[k]!==11)||AB[k]<0)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true};
   {const r=RR('ab_gate');if(r){/* no barricade (it didn't read): a few pews shoved about at odd angles, the way up the middle left clear; boards float in the flood */
     const[x,y]=r,st=J0start(),PW=(a,b,d)=>{if(Math.abs(a+.5-st[0])<2.6&&Math.abs(b+.5-st[1])<2.6)return;P2(a,b,FT.PEW,2,d)};
-    for(const[a,b,n,d]of[[5,1,2,0],[6,3,3,1],[11,1,3,1],[11,5,2,0]])for(let q=0;q<n;q++)PW(x+a+(d?0:q),y+b+(d?q:0),d)
-    /* one hall, its south wall straight out from the entrance notch both ways; the porter's table, chair and barrel in its west end */P2(x+1,y+2,FT.STABLE,2);P2(x+1,y+3,FT.CHAIR,2,0);P2(x,y+5,FT.BARREL,3)}}}
+    /* one hall, its south wall straight out from the entrance notch both ways: the pews set back against its outer walls (west, east, and the
+       south wall either side of the way in), nothing else on the floor but the two piers and the debris afloat */
+    for(const[a,b,n,d]of[[1,1,4,1],[16,1,4,3],[2,6,4,0],[12,6,4,0]])for(let q=0;q<n;q++)PW(x+a+(d===0?q:0),y+b+(d===0?0:q),d)}}}
   // the scriptorium, by the gate: rows of sloped writing desks either side of the walk up the middle, each with its stool, facing north to
   // the light; shelves of books along the north wall. The books are in the water now (crypt-flotsam.js)
   {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the walk's middle line (between tiles m-1 and m) */;for(const dx of[-11,-7,5,9])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx;/* mirrored about the walk */
@@ -201,7 +203,7 @@ function crySwarmTick(dt){if(!CRY||!CRY.sw||state!=='play')return;for(const S of
     if((S.next-=dt)>0)continue;const n=CRY_WAVES[S.wave++];S.next=1.6;
     for(let q=0,tr=0;q<n&&tr<400;tr++){const gx=x+1+Math.random()*(w-2),gy=y+1+Math.random()*(h-2),d=Math.hypot(gx-P.x,gy-P.y),k=Math.floor(gx)+Math.floor(gy)*W;
       if(d<3.2||d>9||!CRY.d[k]||solid[k]||!ghoulFree(gx,gy)||ghouls.some(o=>o.st!=='die'&&Math.hypot(o.x-gx,o.y-gy)<1.4))continue;
-      ghouls.push({x:gx,y:gy,sw:S,st:'wait',k:-(q*rnd(.15,.35)),hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});q++}}}
+      ghouls.push({x:gx,y:gy,sw:S,st:'wait',k:-(q*rnd(.4,.75)),hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});q++}}}
 // how deep the water is at tile k: 0 dry, 1 over the boots (the forest's ponds, the crypt's ankle-deep floor), 1.6 to the knee (the crypt's sinks)
 function wetD(k){if(gard&&gard.wet)return gard.crag?crgWetD(k):gard.wet[k]?1:0;if(CRY)return CRY.d[k]===2?1.6:CRY.d[k]?1:0;return 0}
 // cobwebs: old webs strung wall to wall (or wall to sarcophagus) across the crypt's passages, so they close the way: you burn or cut through (they hold you like

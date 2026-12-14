@@ -502,6 +502,14 @@ function bellStep(){const P=E.P,b=E.ev('L1.bell');if(!b||b.rung)return null;cons
   if(!E.ev('!!(L1.secret&&L1.secret.st==="shut")')&&!(E.ev('typeof ghouls!=="undefined"?ghouls:[]')||[]).some(g=>g.horde&&g.st==='pray'&&st.seen[Math.floor(g.x)+Math.floor(g.y)*E.W]))return null;/* the wall north of the choir only lifts to the bell */
   const sx=b.x,sy=b.y+.6;if(!reach(sx,sy))return null;if(st.mode!=='crypt-bell')log('the dead block the choir: ringing the bell');st.mode='crypt-bell';
   if(D(sx,sy,P.x,P.y)>.6)return goTo(sx,sy,.3);E.ev('actDo()');return[0,0]}
+/* the bell rung, the wall north of the choir lifting or up: make for it and up the long hall to the maze (planned over what it has seen, so it
+   aims for the furthest seen tile up the hall, and the hall comes into sight as it goes) */
+function wallStep(){const P=E.P,sc=E.ev('L1.secret&&{st:L1.secret.st,ks:L1.secret.ks}'),b=E.ev('L1.bell');if(!sc||!b||!b.rung||sc.st==='shut'||!sc.ks.length)return null;
+  const r=E.ev("(()=>{const q=L1.regions.find(q=>q.id==='ab_north');return q&&q.rects[0]})()");if(!r)return null;const[x,y,w,h]=r,W=E.W;if(P.y<y+1)return null;/* up in the maze: its own goals */
+  const k0=sc.ks[sc.ks.length>>1],wx=k0%W+.5,wy=((k0/W)|0)+.5;let tg=[wx,wy+1.2];
+  if(sc.st==='open'){tg=[wx,wy];for(let yy=y;yy<y+h;yy++){let hit=null;for(let a=0;a<w&&!hit;a++){const tx=x+((w>>1)+(a&1?-(a+1>>1):a>>1));if(tx<x||tx>=x+w)continue;if(st.seen[tx+yy*W]&&!E.isSolid(tx,yy)&&reach(tx+.5,yy+.5))hit=[tx+.5,yy+.5]}if(hit){tg=hit;break}}}
+  if(!reach(tg[0],tg[1]))return null;if(st.mode!=='crypt-wall')log(sc.st==='open'?'the wall is up: on to the maze':'the wall is lifting: making for it');st.mode='crypt-wall';
+  if(sc.st!=='open'&&D(tg[0],tg[1],P.x,P.y)<.8)return[0,0];return goTo(tg[0],tg[1],.4)}
 function headStep(){
   const P=E.P;{const e=(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).find(e=>!e.studio&&e.st!=='dead');if(e&&!O.noHead&&st.headAt&&!(P.fuel<25&&!e.seen)/* asleep and the tank nearly dry: find fuel first */){const sn=st.ko.has(e)&&vis(e.x,e.y)&&!(e.st==='under'||(e.sk||0)>.5),[hx,hy]=sn?[e.x,e.y]:st.headAt;
       if(!sn&&(D(hx,hy,P.x,P.y)<1.5||!reach(hx,hy))){st.headAt=null;log('the head is gone from where it was: looking for it')}else if(reach(hx,hy)){if(st.mode!=='crypt-head')log(e.seen?'after the head':'going to wake the head');st.mode='crypt-head';return goTo(hx,hy,sn?(e.seen?4.5:3.5):1)}}}return null}
@@ -533,6 +541,7 @@ function look(){const W=E.W,H=E.H,N=W*H;if(!st.seen||st.seen.length!==N){st.seen
   const Ls=[];try{if(E.scons)for(const s of E.scons())if(s.lit)Ls.push([s.x+.5,s.y+1.5,5]);for(const h of E.hearths||[])if(h.lit)Ls.push([h.x,h.y+1,6])}catch(e){}
   for(const[lx,ly,lr]of Ls){if(D(lx,ly,P.x,P.y)>R*2.5+lr)continue;for(let y=Math.floor(ly-lr);y<=ly+lr;y++)for(let x=Math.floor(lx-lr);x<=lx+lr;x++)if(D(x+.5,y+.5,lx,ly)<=lr&&D(x+.5,y+.5,P.x,P.y)<=R*2.5)tryT(x,y)}
   /* things that come into sight are remembered (a pickup dropped somewhere already seen is not known until it is seen) */
+  /* after a death the map's boosts lie where they began: one where it had looked before is remembered (death-reset.js) */if((P.deaths||0)!==(st.dN??0)){st.dN=P.deaths||0;let n=0;for(const d of E.drops)if(d.kind==='mod'&&!st.ko.has(d)&&st.seen[Math.floor(d.x)+Math.floor(d.y)*W]){st.ko.add(d);n++}if(n)log(`woke: ${n} boost${n>1?'s':''} back where it saw them`)}
   for(const d of E.drops)if(!st.ko.has(d)&&vis(d.x,d.y))st.ko.add(d);for(const c of E.crates||[])if(!st.ko.has(c)&&vis(c.x,c.y))st.ko.add(c);for(const f of E.folk||[])if(!st.ko.has(f)&&vis(f.x,f.y))st.ko.add(f);
   for(const e of (E.ev('typeof skulls!=="undefined"?skulls:[]')||[]))if(!e.studio&&e.st!=='dead'&&!(e.st==='under'||(e.sk||0)>.5)&&vis(e.x,e.y)){if(!st.headAt)log('saw the head');st.headAt=[e.x,e.y];st.ko.add(e)}
   for(const n of E.nests){if(st.kn.has(n)||n.bossOnly||n.isQueen)continue;if(D(n.fx,n.fy,P.x,P.y)<R+2&&(E.losClear(P.x,P.y,n.fx,n.fy+1)||E.losClear(P.x,P.y,n.fx,n.fy))){st.kn.add(n);log(`found a nest (${n.key}) — ${st.kn.size} of ${E.nests.filter(q=>!q.bossOnly&&!q.isQueen).length} found`)}}}
@@ -581,7 +590,7 @@ function pickStep(T,phase){const P=E.P;
      topping up a near-full tank); low, one is fetched even mid-fight */
   const fc=E.ev('fuelOn()')?E.drops.filter(d=>d.kind==='fuel'&&d.life>0&&kd(d)&&reach(d.x,d.y)).sort((a,b)=>pd(a.x,a.y)-pd(b.x,b.y))[0]:null,fcD=fc?pd(fc.x,fc.y):1e9,room=100-P.fuel,busy=T.some(q=>D(q.x,q.y,P.x,P.y)<5);
   const takeFuel=why=>{if(st.mode!=='pick-fuel')log(`fuel ${P.fuel.toFixed(0)}: ${why} (${fcD.toFixed(0)} off)`);st.mode='pick-fuel';if(P.fuel>3)burnNear(T);return goTo(fc.x,fc.y,.2)};
-  if(!phase){if(md&&mdD<8&&P.hp>P.max*.25)return takeMod();
+  if(!phase){if(md&&(mdD<3||mdD<8&&P.hp>P.max*.25))return takeMod()/* one right here is always taken */;
     if(fc&&P.fuel<30&&fcD<(busy?10:60))return takeFuel('going for a can');
     if(fc&&room>=fc.v*.8&&fcD<(busy?4:20))return takeFuel('topping up');return null}
   if(md&&mdD<40)return takeMod();
@@ -629,9 +638,14 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(E.ev('CRM')){
     {const v=pickStep(T,0);if(v)return want(v)}
     {const v=rainbowStep(T.some(q=>D(q.x,q.y,P.x,P.y)<9));if(v)return want(v)}
-    pickWeapon(T,true);{const v=engage(T,9,null,1);if(v)return want(v)}
+    /* a crowd of the dead on it (or two with its life low): no standing to fight, it burns what is in reach and keeps on for the way out
+       (the bell, the opened wall, the head); only a boss is still fought */
+    const dn=T.filter(q=>q.kind==='ghoul'&&D(q.x,q.y,P.x,P.y)<4.5).length,crowd=dn>=3||dn>=2&&P.hp<P.max*.5;if(crowd&&!st.crowd)log(`${dn} of the dead on me: breaking off for the way out`);st.crowd=crowd;
+    pickWeapon(T,true);{const v=crowd?engage(T.filter(q=>q.kind!=='ghoul'),9,null,1):engage(T,9,null,1);if(v)return want(v)}if(crowd)burnNear(T);
     {const v=headStep();if(v)return want(v)}
+    if(crowd){const v=bellStep()||wallStep();if(v)return want(v)}
     {const v=pickStep(T,1);if(v)return want(v)}
+    {const v=wallStep();if(v)return want(v)}
     {const v=cueStep(T);if(v)return want(v)}
     {const v=doorStep();if(v)return want(v)}
     {const v=bellStep();if(v)return want(v)}

@@ -3,14 +3,14 @@
 // water or webs, nothing hostile near. Where it burns is where he wakes when he dies; each candle brings him back three times (three notched
 // lengths of wax, and it burns down one each time), then it's spent. Action beside it, or confirm on it in the panel, takes it back up, notches
 // and all, so it can be moved on. Dying with none down takes him back to where the map began (the area's title card spot, once those exist).
-// Gear stays, boosts go. Its flame is a real one: it lights the floor round it.
+// Gear stays, boosts go; the common enemies and the boosts lying in the map come back as they were (death-reset.js). Its flame is a real one: it lights the floor round it.
 // Runs on the maps with no camp to wake at: the monastery, the bog and the forest (cndOn). He starts each with three candles (Urnala, who makes
 // them, isn't in any map yet). Nothing lies out in the maps.
 //   max candles carried   notch respawns a candle   foeR no enemy this close (tiles) to set one down   reach Action takes one up from this close
 const CND={max:3,notch:3,foeR:7,reach:1.2};
 let CNDL=[];/* the candle that's down (one at most): {x,y,n notches left,t set down,ph} */let CNDHOME=null;
 function cndOn(){return(CRM||FOM&&!RDM)&&!STUDIO}
-function cndReset(){CNDL=[];CNDHOME=null;P.candles=cndOn()?Array(CND.max).fill(CND.notch):[]}
+function cndReset(){CNDL=[];CNDHOME=null;RS=null;P.candles=cndOn()?Array(CND.max).fill(CND.notch):[]}
 // safe ground: open floor, dry or on the boards, no web, no floor hazard, no stairs, no mud
 function cndGround(x,y){const tx=Math.floor(x),ty=Math.floor(y),k=tx+ty*W;if(k<0||k>=N||solid[k]||furn&&furn[k])return false;
   if(isSolid(tx,ty)||stair&&stair[k]||lvl&&lvl[k])return false;
@@ -38,10 +38,11 @@ function cndDeath(){if(deathT>0)return true;P.deaths=(P.deaths||0)+1;stkReset();
 function cndWake(){const d=CNDL[0];let x,y;if(d&&d.n>0){x=d.x;y=d.y+.7;if(!cndGround(x,y)&&!cndGround(x,y-.7+.01)){x=d.x+.8;y=d.y}else if(!cndGround(x,y)){y=d.y}d.n--;
     if(d.n<=0){/* its last: it burns out as he wakes */CNDL.length=0;burst(d.x,d.y-.3,10,'#4a4448',2)}}else{x=CNDHOME[0];y=CNDHOME[1]}
   for(const o of ghoulLetGoAll()){o.st='rec';o.k=0;o.cd=2.2}for(const e of skulls)skullLetGo(e);
+  rsWake(x,y);/* the common enemies and the map's boosts as they were */
   P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.armor=P.amax;P.fuel=100;P.inv=3;P.d8=6;/* facing on, the candle at his back */
   P.webbed=0;P.snare=0;P.glue=0;P.glueT=0;P.stagger=0;P.grabbed=null;P.fly=null;P.slide=0;P.heat=0;P.shield=0;P.sink=0;P.stk=0;P.onShell=null;P.eaten=null;P.z=0;P.plank=0;P.ghN=0;
   for(const m of mites)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<5)m.dead=true;fieldDirty=true;updBtns()}
-function cndTick(){if(!cndOn())return;if(!CNDHOME&&state==='play')CNDHOME=[P.x,P.y]}
+function cndTick(){if(!cndOn())return;if(!CNDHOME&&state==='play'){CNDHOME=[P.x,P.y];rsSnap()/* the map as it starts: death puts its enemies and boosts back (death-reset.js) */}}
 // ---- the look: a fat chibi candle stood in a little iron dish (the abbey candle stands' iron and wax), chunky like the props round it. The wax is three lengths with a darker ring
 // between each; it burns down one length each time it wakes him. A wick and a small flame on top (fire keeps its own colours, and as a real
 // flame it lights the floor round it: lights.js). The wax and dish are toned like a prop (litPick).

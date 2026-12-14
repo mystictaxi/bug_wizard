@@ -12,14 +12,14 @@ const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture'
   monastery:{sty:'monk',b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
   iron:{b:'#262a30',l:'#343a44',d:'#14161a',i:'#0e1014',il:'#4a5260',rv:'#5c6470',iron:1,alg:'#1a3020',alg2:'#203a26'},/* the abbey church's door: black oak under iron bands, it won't burn */
   abbey:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1},/* the abbey's front doors, outside: the church doors' walnut framed in iron, dry */
-  church:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1,moss:1,alg:'#1a3020',alg2:'#203a26',algL:'#2e4a30'},/* the abbey church's great doors: the castle's walnut and straps, framed in iron, furred with algae from the flood up */
+  church:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1,moss:1,alg:'#0c260e',alg2:'#103010',algL:'#1e4a1e'}/* the water's own scum colours */,/* the abbey church's great doors: the castle's walnut and straps, framed in iron, furred with algae from the flood up */
   bog:{sty:'bog',b:'#5a4c3e',l:'#6e5e4c',d:'#342a22',i:'#3a2a24',il:'#523a30',rv:'#5e463a',rp:'#7a6a4a',rpd:'#4a3e2a'}};/* weathered pale, like the boardwalk's planks; rusted iron */
 let WDOORS=[],WD_AT=null;
 function wdPal(){return CRM?'monastery':CGM?'bog':'castle'}
 function wdIdx(){if(!WD_AT||WD_AT.length!==N||WD_AT.n>WDOORS.length/* the list was emptied (a new map, the studio) */){WD_AT=new Int16Array(N).fill(-1);WDOORS.forEach((d,q)=>{for(const k of d.ks)WD_AT[k]=q});WD_AT.n=WDOORS.length}return WD_AT}
 /* a door across a horizontal doorway: x (west tile), y (its row), w tiles (over two wide it hangs as two leaves, else one); o: locked, hinge ('w'/'e' for one leaf),
    sw (-1 swings north, 1 south), solid (2 standing in a passage, 8 set in a wall), pal (WD_PAL key; else this map's) */
-function wdPlace(x,y,w,o){o=o||{};const ks=[];for(let a=0;a<w;a++)ks.push(x+a+y*W);const sv=o.solid||2;for(const k of ks){solid[k]=sv;furn[k]=FT.DOOR;fdir[k]=0;fburn[k]=0;fheat[k]=0}
+function wdPlace(x,y,w,o){o=o||{};const ks=[];for(let a=0;a<w;a++)ks.push(x+a+y*W);const sv=o.solid||2;for(const k of ks){solid[k]=sv;furn[k]=FT.DOOR;fdir[k]=0;fburn[k]=0;fheat[k]=0;if(typeof gard!=='undefined'&&gard){/* nothing grows in a doorway */if(gard.grass)gard.grass[k]=0;if(gard.weed)gard.weed[k]=0}}
   const hs=((x*73856093)^(y*19349663))>>>0,d={x,y,w,ks,leaves:w>2?2:1/* over two tiles wide, always two leaves */,hinge:o.hinge||(hs&1?'e':'w'),locked:!!o.locked,sw:o.sw||-1,pal:o.pal||wdPal(),sv,st:'shut',t0:0,rt:-9,hs,
     out:[x+w/2,o.sw>0?y-.45:y+1.45]/* a spot in front, on the side it opens away from */};
   WDOORS.push(d);const I=wdIdx();for(const k of ks)I[k]=WDOORS.length-1;I.n=WDOORS.length;return d}
@@ -117,7 +117,15 @@ function wdArchDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,K='#08070a',S=['#3a4466',
 function wdFillDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,S=['#3a4466','#2c3450','#1a1e30'],T=d.fill;
   for(let gx=0;gx<Wpx;gx++){const vt=wdArchTop(d,gx);for(let y=-T;y<-H-1+vt;y++){const yy=y+T,row=yy>>3,m=(yy&7)===7||((gx+(row&1)*8)&15)===15;R(gx,y,1,1,m?S[2]:(yy&7)===0?S[0]:S[1])}}}
 /* draw a whole door at its foot line: shut, swinging, or open against its jambs */
-function wdDraw(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=d.h||WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
+/* a shut, whole, still door is painted once into its own canvas and stamped each frame (perf: a mossy leaf is thousands of little runs, and a door
+   is drawn three times a frame: the world, the outline mask and the rim pass) */
+function wdDraw(d){wdFit(d);const u=Math.max(1,Math.round(TS/16));
+  if(wdAng(d)!==0||t-d.rt<WDR.RATTLE||d.ks.some(k=>furn[k]!==FT.DOOR||fburn[k]>0)){wdDraw0(d);return}
+  const H=d.h||WDR.H,Wpx=d.w*16,PL=12,PT=H+48,PB=8,key=[u,H,d.locked?1:0,d.st,d.rise||0,d.fill?1:0].join('|');
+  if(!d.cc||d.ccK!==key){const c=d.cc||document.createElement('canvas');c.width=(Wpx+PL*2)*u;c.height=(PT+PB)*u;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+    const sv=ctx,fx=X(d.x),fy=Y(d.y)+TS;ctx=g;g.save();g.setTransform(1,0,0,1,PL*u-Math.round(fx),PT*u-Math.round(fy));try{wdDraw0(d)}finally{g.restore();ctx=sv}d.cc=c;d.ccK=key;d.ccF=[fx%1,fy%1]}
+  ctx.drawImage(d.cc,Math.round(X(d.x))-PL*u,Math.round(Y(d.y)+TS)-PT*u)}
+function wdDraw0(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=d.h||WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
     rat=d.st==='shut'&&t-d.rt<WDR.RATTLE?((Math.floor((t-d.rt)*30)&1)?u:-u):0;
   const R=(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=MU(c);ctx.fillRect(Math.round(fx+px*u+rat),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))};
   const leaf=(q,hx,dir)=>{/* q: which leaf; hx: its hinge, in art px from the door's west edge; dir: 1 opens to the east of the hinge, -1 west */
