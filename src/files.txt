@@ -112,6 +112,7 @@ props/furniture/door_wood.js
 world/wood-doors.js
 world/door-travel.js
 world/ladders.js
+world/crumble.js
 props/furniture/fountain.js
 props/furniture/big_bed.js
 props/furniture/high_altar.js
