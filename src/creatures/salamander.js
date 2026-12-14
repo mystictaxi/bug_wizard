@@ -38,7 +38,11 @@ function salParts(pose,fr,sd){const P=[],ph=fr*Math.PI/2,walk=(pose===''||pose==
    still pose, step A, step B, bite wind-up, bite, tail curled to its right, whipped round to its right, curled to its left, whipped to its left */
 const SL_COLS=9,SL_SHEET=sprSheet(/*@PNG art/sala.png@*/,68,80,5,SL_COLS,sprKey(SL_RAMP,{E:'#39ff14'}),()=>SL.c.clear()/* drop anything lit before it loaded */);
 function salCol(pose,fr,sd){return pose==='bwind'?3:pose==='bite'?4:pose==='twind'?(sd>0?5:7):pose==='whip'?(sd>0?6:8):fr===1?1:fr===3?2:0}
-function salGrid(v,pose,fr,sd){if(SL_SHEET.ready&&!SL.code)return SL_SHEET.G[v*SL_COLS+salCol(pose,fr,sd)];/* SL.code: built from the parts (the bake, a before/after) */const k=v+'|'+pose+'|'+fr+'|'+sd;let G=SL.g.get(k);if(!G){G=pmGrid(salParts(pose,fr,sd),PM_ANG[v],68,80,34,46,{step:1.3,blot:.7});SL.g.set(k,G)}return G}
+/* its spots: round blotches scattered over the skin, one to each cell of a loose grid laid on the body at rest (x along it, y across), so they keep
+   their shape and place however it bends; 1 inside a spot, 0 outside */
+function salSpot(x,y){const CW=6.6,CH=5.6,i0=Math.floor(x/CW),j0=Math.floor(y/CH);for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){const h=Math.sin(i*127.1+j*311.7)*43758.5453,f=h-Math.floor(h),g=(f*7.13)%1,r=1.9+((f*13.7)%1)*.8;
+  const cx=(i+.2+.6*f)*CW,cy=(j+.2+.6*g)*CH;if((x-cx)**2+((y-cy)*1.1)**2<r*r)return 1}return 0}
+function salGrid(v,pose,fr,sd){if(SL_SHEET.ready&&!SL.code)return SL_SHEET.G[v*SL_COLS+salCol(pose,fr,sd)];/* SL.code: built from the parts (the bake, a before/after) */const k=v+'|'+pose+'|'+fr+'|'+sd;let G=SL.g.get(k);if(!G){G=pmGrid(salParts(pose,fr,sd),PM_ANG[v],68,80,34,46,{step:1.3,blot:.5,bf:salSpot});SL.g.set(k,G)}return G}
 function salArt(v,mir,pose,fr,sd,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+sd+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(SL.code?'|c':'');let c=SL.c.get(k);if(c)return c;if(SL.c.size>500)SL.c.clear();
   c=pmLit(salGrid(v,pose,fr,mir?-sd:sd),SL_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,34,{E:'#39ff14'}/* bright green eyes, kept as they are */,null,mir);SL.c.set(k,c);return c}
 function salWet(e){const G=gard,k=Math.floor(e.x)+Math.floor(e.y)*W;return!!(G&&G.wet&&G.wet[k]&&!(G.bwT&&G.bwT[k]))}

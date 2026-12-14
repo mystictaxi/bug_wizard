@@ -90,8 +90,7 @@ function drawTurt(e){if(e.st==='under'||e.st==='gone')return;/* no whole-body fl
   /* half sunk while it waits (one more hummock in the mud), heaving up out of it, going down into it */
   const sink=Math.round(TT.SC*(e.st==='lurk'?9:e.st==='rise'?(1-Math.min(1,e.k/1.2))*9:e.st==='sink'?Math.min(1,e.k/TT.SINK)*22:e.st==='burst'?(1-Math.min(1,e.k/.35))*14:e.st==='die'?Math.min(1,e.k/2.5)*8:e.st==='dead'?8:0));
   ctx.save();ctx.imageSmoothingEnabled=false;
-  if(!sink){/* its contact shadow: the mud dark round its belly */ctx.fillStyle='#000000';const K=TT.SC;for(let q=-30*K;q<=30*K;q+=2)for(let w=-22*K;w<=22*K;w+=2){if((q/31/K)**2+(w/24/K)**2>1)continue;ctx.fillRect(px+q*u,fy+Math.round(w*.45)*u+u*2,u*2,u)}}
-  else{ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy+u*2+1e4);ctx.clip()}
+  /* no shadow on the ground under it */if(sink){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy+u*2+1e4);ctx.clip()}
   const lash=pose==='lash';if(lash)drawTurtLash(e,u,px,fy,L,false);
   ctx.drawImage(c,px-TT_OX*u,fy-TT_OY*u+sink*u,c.width*u,c.height*u);if(lash)drawTurtLash(e,u,px,fy,L,true);ctx.restore();
   if(sink&&e.st!=='dead'){/* the mud heaving round it */ctx.fillStyle='#0e0a08';for(let q=-28*TT.SC;q<=28*TT.SC;q+=2)ctx.fillRect(px+q*u,fy+u*2-Math.round(Math.abs(Math.sin(q*.7+t*6))*1.5)*u,u*2,u)}
@@ -102,7 +101,7 @@ function drawTurtUnder(e){/* under the mud: a line of bubbles and a slow heave c
 function drawHatch(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawHatch(e),TS*.6,.6);if(NESA&&!drawHatch.k){drawHatch.k=1;try{nesKeep(()=>drawHatch(e))}finally{drawHatch.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)-(e.z||0)*TS+u*3-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const pose=e.st==='nip'?'nip':'walk',fr=e.st==='run'||e.st==='climb'?Math.floor(e.fr||0)&3:0,L=pmLight(e),c=hatchArt(v,mir,pose,fr,L),sink=e.st==='rise'?Math.round((1-Math.min(1,e.k/.5))*7):e.st==='die'?Math.round(Math.min(1,e.k/.6)*7):0;
-  ctx.save();ctx.imageSmoothingEnabled=false;if(sink){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy+u+1e4);ctx.clip()}else if(e.st!=='climb'){ctx.fillStyle='#000000';ctx.fillRect(px-6*u,fy+u,12*u,u)}
+  ctx.save();ctx.imageSmoothingEnabled=false;if(sink){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy+u+1e4);ctx.clip()}
   ctx.drawImage(c,px-18*u,fy-22*u+sink*u,c.width*u,c.height*u);ctx.restore()}
 function turtLive(e){return e.st==='walk'||e.st==='wwind'||e.st==='sweep'||e.st==='cwind'||e.st==='claw'||e.st==='lwind'||e.st==='lunge'||e.st==='swind'||e.st==='snap'||e.st==='out'||e.st==='rec'||e.st==='burst'&&e.k>.3||e.st==='rise'&&e.k>.8}
 function hatchLive(e){return e.st==='run'||e.st==='nip'||e.st==='rec'||e.st==='climb'}

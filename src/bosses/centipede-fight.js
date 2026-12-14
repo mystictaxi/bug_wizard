@@ -75,7 +75,7 @@ function drawBossBody(pass){const c=cents.find(q=>q.queen&&!q.dead);if(!c)return
     {const NL=head?3:7,Rl=Rr/.95,px=-sa,py=ca;ctx.strokeStyle='#020203';ctx.lineWidth=Math.max(1,Rl*.05);ctx.lineCap='square';ctx.beginPath();
       for(let q=0;q<NL;q++){const o=head?(-.5+q*.22)*Rl:(-.72+q*.24)*Rl;for(const sd of[-1,1]){const ph=(c.wig*3.2+t*6*(c.stunT>0?2.2:1))-(i*NL+q)*.55+(sd>0?Math.PI:0),sw=Math.sin(ph)*Rl*.22,lf=Math.max(0,Math.cos(ph))*Rl*.08,
         bx=cx+ca*o+px*sd*Rl*.78,by=cy+sa*o+py*sd*Rl*.78,kx=bx+px*sd*Rl*.42+ca*sw*.5,ky=by+py*sd*Rl*.42+sa*sw*.5-lf,tx=kx+px*sd*Rl*.36+ca*(sw-Rl*.18),ty=ky+py*sd*Rl*.36+sa*(sw-Rl*.18)+lf*.5;ctx.moveTo(bx,by);ctx.lineTo(kx,ky);ctx.lineTo(tx,ty)}}ctx.stroke()}
-    ctx.fillStyle='rgba(0,0,6,.35)';ctx.beginPath();ctx.ellipse(cx,cy+Rr*.55+lift,Rr*1.05,Rr*.45,0,0,6.283);ctx.fill();
+    
     // side spikes (black, lit edge)
     if(!head)for(const sd of[-1,1]){const P0=[-.05,sd*.82],P1=[-.85,sd*1.42],P2=[.22,sd*.95],T=([x,y])=>[cx+(x*ca-y*sa)*Rr,cy+(x*sa+y*ca)*Rr];ctx.fillStyle='#040406';ctx.beginPath();ctx.moveTo(...T(P0));ctx.quadraticCurveTo(...T([-.4,sd*1.25]),...T(P1));ctx.lineTo(...T(P2));ctx.closePath();ctx.fill();if(k>.05){ctx.strokeStyle=`rgba(200,200,230,${(k*.45).toFixed(2)})`;ctx.lineWidth=u;ctx.beginPath();ctx.moveTo(...T(P2));ctx.lineTo(...T(P1));ctx.stroke()}}
     // pincers: head mandibles and the tail clamp, open with the mouth / the clamp wind-up

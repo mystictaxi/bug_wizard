@@ -1,0 +1,27 @@
+{
+ "title": "Enemies cast no shadow on the ground",
+ "note": "Lit floor beside the player: bugs, a spider, a dragonfly, a salamander.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  7,
+  3
+ ],
+ "zoom": 3,
+ "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;mites.length=0;foes.length=0;P.d8=2",
+ "rows": [
+  {
+   "label": "Bugs",
+   "js": "for(const[k,dx,dy]of[['slick',1.6,-.3],['acid',2.6,.4],['big',3.8,-.1]]){spawnSmall(k,P.x+dx,P.y+dy);const m=mites[mites.length-1];if(!m)continue;m.x=P.x+dx;m.y=P.y+dy;m.h=Math.PI/2;m.sp=0;m.spd=0;m.nest={fx:m.x,fy:m.y}}"
+  },
+  {
+   "label": "Dragonfly",
+   "js": "dflies.push({kind:'dfly',x:P.x+2,y:P.y,z:DF.Z,h:Math.PI/2,vx:0,vy:0,st:'hover',k:0,T:1e9,hp:DF.HP,max:DF.HP,flash:0,cd:1e9,ph:0,pin:1})"
+  },
+  {
+   "label": "Salamander",
+   "js": "salas.push({kind:'sala',x:P.x+2.4,y:P.y+.05,h:0,st:'crawl',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:1e9,fr:0,sd:1,bt:1e9,pin:1})"
+  }
+ ],
+ "settle": 6
+}

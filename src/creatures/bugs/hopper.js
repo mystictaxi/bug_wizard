@@ -1,7 +1,7 @@
 // Hopper: a small bug, drawn by drawMite in draw().
 piece('hopper',{kind:'bug',bug:'flea',label:"Hopper",studio:['flea'],
 art(m){// drawn from drawMite in draw() when m.kind==='flea'; returns CONT to let it go on
-const Rr=Math.max(3,Math.round(m.r*1.45*TS*dpr)),ai=((Math.round(m.h/6.283*16)%16)+16)%16,z=(m.hz||0)*TS*1.1,sp=fleaSprite(Rr,ai,(m.hz||0)>.1),w=sp.width/dpr;if(z>1){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X(m.x),Y(m.y)+TS*.05,m.r*TS*(1.1-.3*m.hz),m.r*TS*.5*(1.1-.3*m.hz),0,0,6.283);ctx.fill()}ctx.drawImage(sp,Math.round((X(m.x)-w/2)*dpr)/dpr,Math.round((Y(m.y)-w/2-z)*dpr)/dpr,w,w);return
+const Rr=Math.max(3,Math.round(m.r*1.45*TS*dpr)),ai=((Math.round(m.h/6.283*16)%16)+16)%16,z=(m.hz||0)*TS*1.1,sp=fleaSprite(Rr,ai,(m.hz||0)>.1),w=sp.width/dpr;ctx.drawImage(sp,Math.round((X(m.x)-w/2)*dpr)/dpr,Math.round((Y(m.y)-w/2-z)*dpr)/dpr,w,w);return
 return CONT}});
 // its sprite (moved from creatures/bug-sprites.js)
 // the hopper (a flea), top-down like the mites: a high narrow humped body, small head, two long hind legs folded along its sides, short fore legs; legs kick out while it is in the air

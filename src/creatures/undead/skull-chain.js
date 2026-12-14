@@ -131,7 +131,7 @@ function drawSkullHead(e){/* no flame-hit tint on it: its hurt shows on the life
   if(!STUDIO&&sightClr(P.x,P.y,e.x,e.y))lt.push([qz(LX-e.x),qz(LY-e.y),9.5,.5]);
   if(e.st==='dead'||e.st==='dying')gz[0]=0,gz[1]=e.st==='dead'?-4:0/* dead: its other eye rolled up */;const cv=skullArt(e.dir|0,e.lift|0,e.sw|0,L.base,L.rx,L.ry,L.warm,gz,STUDIO?null:lt,(e.blind|0)|(e.bulge?4:0));
   ctx.save();ctx.imageSmoothingEnabled=false;
-  const sk=e.sk||0;if(sk>0){/* sinking or rising: cut at the waterline, the rest under */ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy-u*3+1e4);ctx.clip()}else{/* its contact shadow, under the jaw */ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(px,fy-u*2,u*40,u*6,0,0,6.283);ctx.fill()}
+  const sk=e.sk||0;if(sk>0){/* sinking or rising: cut at the waterline, the rest under */ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy-u*3+1e4);ctx.clip()}
   const ox=px-SKH.cx*u,oy=fy-(SKH.G+2)*u+Math.round(sk*110)*u-Math.round((e.rear||0)*7)*u/* rearing up */;if(!e.lean)ctx.drawImage(cv,ox,oy,cv.width*u,cv.height*u);
   else{/* leaning: each row slid over by its height above the waterline (and the top sunk a little), so the pixels stay square */const H=cv.height,b=SKH.G+2,dropTop=Math.abs(e.lean)*10;
     for(let y=0;y<H;y++){const hgt=b-y,sx=Math.round(hgt*e.lean),sy=Math.round(Math.max(0,hgt)/b*dropTop);ctx.drawImage(cv,0,y,cv.width,1,ox+sx*u,oy+(y+sy)*u,cv.width*u,u)}}
@@ -456,7 +456,7 @@ function skullLarvaTick(dt){for(const m of mites){if(!m.larva||m.dead||!m.spr)co
 /* a larva: a segmented grub, its head end fattest, wriggling as it swims; lit like the ghouls (dark past your torch) */
 function drawLarva(m){if(NESA&&!drawLarva.k){drawLarva.k=1;try{nesKeep(()=>drawLarva(m))}finally{drawLarva.k=0}return}/* nes: kept as drawn, the ghouls' lavender, like the head */const u=Math.max(1,Math.round(TS/16)),S=v=>Math.round(v/u)*u,dT=Math.hypot(LX-m.x,LY-m.y),tc=sightClr(P.x,P.y,m.x,m.y)?Math.max(0,1-dT/9.5)*.5:0,lw=(typeof worbLight==='function'?worbLight(m.x,m.y,m):null),I=Math.max(tc,lw&&lw.base>-9?.1:0),
     b=UNLIT?0:I>.22?0:I>.09?-1:I>.025?-2:-9,RP=['#4a4a52','#b4b4bc','#f4f4f8','#ffffff']/* white grubs: they read against the dark water */,col=st=>{const s=st+b;return s<0||b<=-9?'#000000':RP[Math.min(3,s)]},a=m.h||0,ca=Math.cos(a),sa=Math.sin(a),z=(m.z||0)*TS,ph=t*14+(m.ph||0),x0=X(m.x),y0=Y(m.y)-z;
-  if(!m.spr){/* a ring on the water where it swims */ctx.fillStyle='rgba(150,170,190,.18)';ctx.fillRect(S(x0-5*u),S(y0+2*u),S(10*u),u)}else{ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(S(X(m.x)-3*u),S(Y(m.y)+u),S(6*u),u)}
+  if(!m.spr){/* a ring on the water where it swims */ctx.fillStyle='rgba(150,170,190,.18)';ctx.fillRect(S(x0-5*u),S(y0+2*u),S(10*u),u)}
   const seg=[[0,3.4],[3.4,3.1],[6.4,2.6],[8.9,2],[10.7,1.3]];/* about half his width, a third of his height long *//* along the body from the head (px back), radius */
   /* each segment a round bump: rows of pixels, an outline, the top lit, the underside dark, a crease between bumps */
   const blob=(px,py,R,c,inset)=>{const n=Math.max(1,Math.round(R/u));for(let k=-n;k<=n;k++){const hw=Math.sqrt(Math.max(0,n*n-k*k))*u-inset;if(hw<=0)continue;ctx.fillStyle=typeof c==='function'?c(k/n):c;ctx.fillRect(S(px-hw),S(py+k*u*.8),S(2*hw)||u,Math.max(u,Math.ceil(u*.8)))}};
