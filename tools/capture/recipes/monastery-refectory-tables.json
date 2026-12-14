@@ -1,0 +1,29 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  18,
+  26
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1",
+ "each": "skulls.length=0;ghouls=ghouls.filter(g=>0);cryptFlotTick(1/30)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Refectory: four tables again",
+ "rows": [
+  {
+   "label": "Refectory",
+   "js": "P.x=53;P.y=172;P.face=1"
+  }
+ ],
+ "anchor": [
+  53,
+  165
+ ]
+}
