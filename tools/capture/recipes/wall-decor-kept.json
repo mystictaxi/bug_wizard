@@ -1,0 +1,55 @@
+{
+ "title": "Wall decorations kept",
+ "note": "Black outlines, NES colours, beside the player.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  7,
+  9
+ ],
+ "scale": 1,
+ "anchor": [
+  23.6,
+  7.1
+ ],
+ "zoom": 1.5,
+ "settle": 6,
+ "setup": "window.NOBAR=1;\nwindow.WY=7;window.WC=23;window.BASE=decor[0];window.TORCH={kind:'sconce',x:22,y:7,w:1,h:wallH[22+7*W],rot:0,cl:[0,0,0],wing:BASE.wing,v:0,lit:false,fl:false,room:BASE.room,heat:0,lx:22.5,ly:8.5,cell:cellOf[22+9*W],big:false};decor.push(TORCH);WTORCH.push(TORCH);scons.d=null;window.NGR=GARG.length;\nwindow.MK=o=>{const d=Object.assign({y:WY,w:2,rot:0,cl:[96,30,40],wing:'abbey',v:0,lit:false,room:BASE.room,big:false},o);d.x=WC-d.w/2;d.h=wallH[Math.floor(d.x)+WY*W];return d};\nwindow.GAR=gi=>{const G=GARG[gi],K=G.k||1.05,d=MK({kind:'gargoyle',w:2,v:gi,cl:[60,40,70]});d.gz=wallPeak(d.h)-34;d.drip=false;d.mx=16+G.m[0]*K;d.mz=d.gz+G.m[1]*(G.kz||K)+(G.dz||0);return d};\nwindow.CELLS=[[()=>MK({kind:'niche',v:1}),()=>GAR(0),()=>GAR(1),()=>MK({kind:'banner',v:0}),()=>MK({kind:'shield',cl:[110,32,34]})]];\nwindow.SHOW=(r,c)=>{for(let x=15;x<32;x++)if(decoOf[x+WY*W]!==decor.indexOf(TORCH))decoOf[x+WY*W]=-1;TORCH.lit=false;decoOf[TORCH.x+WY*W]=-1;\n const f=(CELLS[r]||[])[c];if(!f)return;const d=f();if(typeof d==='string'){decoOf[TORCH.x+WY*W]=decor.indexOf(TORCH);TORCH.lit=d==='torch1';return}\n const i=decor.length;decor.push(d);for(let q=Math.floor(d.x+1e-6);q<Math.ceil(d.x+d.w-1e-6);q++)decoOf[q+WY*W]=i};",
+ "each": "P.x=25.3;P.y=8.8;P.d8=2;P.face=2;drops.length=0;UNLIT=0",
+ "rows": [
+  {
+   "label": "NES",
+   "js": "RETRO.m=0;RETRO.nes=1"
+  },
+  {
+   "label": "NES + CRT",
+   "js": "RETRO.m=1;RETRO.nes=1"
+  },
+  {
+   "label": "Unlit (U)",
+   "js": "RETRO.m=0;RETRO.nes=1;UNLIT=1"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Niche with urn",
+   "js": "SHOW(0,0)"
+  },
+  {
+   "label": "Gargoyle (figure)",
+   "js": "SHOW(0,1)"
+  },
+  {
+   "label": "Gargoyle (mask)",
+   "js": "SHOW(0,2)"
+  },
+  {
+   "label": "Banner",
+   "js": "SHOW(0,3)"
+  },
+  {
+   "label": "Shield",
+   "js": "SHOW(0,4)"
+  }
+ ]
+}

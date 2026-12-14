@@ -1,8 +1,7 @@
 const WTORCH=[];/* wall torches hung by placeDecor (the monastery's), lit like the doorways' (scons) */
 // ---- wall dressing (every builder): blank north walls get one piece per DECO_MIN..DECO_MAX tiles, each centred in an equal share of its run
 // of plain wall (runs end at doors, arches, hearths and pilasters), so pairs mirror like the columns. Outer walls get windows; inside walls get
-// what the room would have had: sconces and banners in the halls, shields in the guard wing, tapestries and icons in the chapel, paintings in the
-// house. Nothing goes on a wall a column stands in front of (3/4 view), above a stair or raised floor, or on a wall too low to read.
+// what the room would have had, from a short list (Dec 14): niches with urns everywhere, banners in the halls and the great rooms, shields in the guard wing. Nothing goes on a wall a column stands in front of (3/4 view), above a stair or raised floor, or on a wall too low to read.
 // Gargoyles (design bible: Gargoyles): relief height maps in art px, x across from the centre, z up from the corbel's top. 'a' a dome (x,z,rx,rz,height),
 // 'c' a deep hollow cut into it (mouth, eyes: dark), 's' a shallow scoop, 't' a tooth or tongue standing proud, 'h' a tapering tube (x1,z1,x2,z2,r,height), 'H' the same standing proud (hands).
 // m: the mouth, where a dripping one lets its water fall. k: scale (art px a unit; figures 1.05). f: a face only, a big mask in an oval frame; kz: its scale up and down (stretched to fill the oval); dz: shifts it up or down (art px) to centre it. Crouching figures and screaming masks, after old churches: grinning, screaming, beasts, hooded, hiding.
@@ -18,33 +17,14 @@ const GBODY=(arms=1,wings=1)=>[...(wings?[['a',-6.6,14.5,2.8,7.5,4],['a',6.6,14.
 const gHead=(z,mw=1.9,mh=1.6)=>[['h',-3.4,z+1,-5,z+3,.8,6],['h',3.4,z+1,5,z+3,.8,6],['a',0,z,3.7,4.4,9],['a',0,z-3.3,2.7,2,8.6],['h',-3.4,z+1.7,-.5,z+.7,1,10.4],['h',3.4,z+1.7,.5,z+.7,1,10.4],
   ['s',0,z+3,2,.3,1.2],['s',0,z+3.9,1.6,.3,1],['c',-1.6,z,.9,.8,4.5],['c',1.6,z,.9,.8,4.5],['a',0,z-1,1,1.7,10.6],['s',-1.9,z-1.8,.4,1.2,1.4],['s',1.9,z-1.8,.4,1.2,1.4],['c',0,z-3.3,mw,mh,7]];
 const GARG=[
+  // the one crouching figure kept (Dec 14: the wall dressing cut down to a few pieces)
   {m:[0,14.7],s:[...GBODY(),['h',-2.4,21.5,-4.4,24.4,1,6.5],['h',2.4,21.5,4.4,24.4,1,6.5],...gHead(18),['t',-1,16.1,.35,.6,7],['t',1,16.1,.35,.6,7],['t',-.9,13.6,.35,.6,7],['t',.9,13.6,.35,.6,7]]},
-  {m:[0,14.4],s:[...GBODY(0),['h',-4.8,12.6,-3.8,16.4,1.5,8.4],['h',4.8,12.6,3.8,16.4,1.5,8.4],...gHead(18,1.5,2.4),['a',-3.9,17.4,1.3,2.4,10.6],['a',3.9,17.4,1.3,2.4,10.6],['s',-3.6,18.6,.3,1.6,1.4],['s',4.2,18.6,.3,1.6,1.4],['s',-4.2,18.6,.3,1.6,1.4],['s',3.6,18.6,.3,1.6,1.4]]},
-  {m:[0,13],s:[...GBODY(),['h',-3,20,-5.4,13,1.1,7],['h',3,20,5.4,13,1.1,7],['h',-2,20.6,-4.4,12.6,.8,7.4],['h',2,20.6,4.4,12.6,.8,7.4],['h',-2.8,21.2,-4.4,24,.8,6],['h',2.8,21.2,4.4,24,.8,6],
-    ['a',0,19,3.6,3.4,9],['h',-3.2,20.2,-.5,19.4,.9,10.4],['h',3.2,20.2,.5,19.4,.9,10.4],['c',-1.5,18.6,.8,.7,4.5],['c',1.5,18.6,.8,.7,4.5],['a',0,15.8,2.2,2.8,10.6],['c',-.7,17.4,.35,.35,3],['c',.7,17.4,.35,.35,3],
-    ['c',0,13.6,1.8,1.1,7],['t',-1.2,14.4,.4,1,9.4],['t',1.2,14.4,.4,1,9.4]]},
-  {m:[0,12],s:[...GBODY(1,0),['a',0,18,4.8,5.8,8],['h',-4.4,15,-5.6,8,1.6,7],['h',4.4,15,5.6,8,1.6,7],['s',0,17.4,3,4.2,3.4],['a',0,17,2.7,3.6,7.4],['h',-2.4,18.6,-.4,17.9,.7,9],['h',2.4,18.6,.4,17.9,.7,9],
-    ['c',-1.2,17.4,.7,.6,4],['c',1.2,17.4,.7,.6,4],['a',0,16.2,.8,1.5,9.2],['c',0,14.2,1.3,.9,6],['t',0,12.4,.8,2,8.6]]},
-  {m:[0,14.6],s:[...GBODY(0),['h',-4.8,12.6,-2.6,17.4,1.5,8.4],['h',4.8,12.6,2.6,17.4,1.5,8.4],...gHead(18,2.4,.9),['a',-1.6,18.3,1.9,1.3,11.2],['a',1.6,18.3,1.9,1.3,11.2],['s',-1.6,18.3,1.6,.25,1.2],['s',1.6,18.3,1.6,.25,1.2],
-    ['t',-1.4,15.1,.35,.5,7],['t',0,15.1,.35,.5,7],['t',1.4,15.1,.35,.5,7]]},
-  {m:[0,15],s:[...GBODY(),['a',0,18,4.4,3.8,9],['h',0,20.6,0,24.4,.8,7],['h',-2,20.4,-2.8,23.4,.6,6.6],['h',2,20.4,2.8,23.4,.6,6.6],['h',-4,19,-1,18.6,.8,10],['h',4,19,1,18.6,.8,10],
-    ['c',-2.2,18.4,.6,.6,4],['c',2.2,18.4,.6,.6,4],['c',0,16.2,3.4,1.6,8],...[-2.6,-1.3,0,1.3,2.6].map(x=>['t',x,17.2,.35,.8,8.4]),...[-2,-.7,.7,2].map(x=>['t',x,15.1,.35,.8,8.4])]},
   // the masks: big faces on a corbel, the same size as the figures; scowling brows slanting down to the nose, sunken eyes, snarling fanged mouths
   {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,5.5],s:[['a',0,13,6.4,9,8.5],['a',0,6.2,4.6,4.4,8.5],['a',-4.2,10.2,2.2,2.8,10],['a',4.2,10.2,2.2,2.8,10],['h',-5.4,19,-.8,16.2,1.4,11.4],['h',5.4,19,.8,16.2,1.4,11.4],
     ['s',0,19.6,.4,2,1.6],['s',-1.6,20.4,.3,1.4,1.2],['s',1.6,20.4,.3,1.4,1.2],['c',-2.6,15,1.5,1.1,6],['c',2.6,15,1.5,1.1,6],['a',0,12.4,1.5,2.6,11.5],['s',-1.6,10.8,.4,1.8,1.6],['s',1.6,10.8,.4,1.8,1.6],
-    ['c',0,6.4,3.2,3.4,10],...[-2,-.7,.7,2].map(x=>['t',x,9.2,.45,.9,10]),['t',-2.2,4.4,.5,1.2,10],['t',2.2,4.4,.5,1.2,10],['t',-.7,3.8,.4,.8,9.5],['t',.7,3.8,.4,.8,9.5]]},
-  {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,5.5],s:[['h',-3.6,15.4,-7.4,20.4,1.9,8.4],['h',3.6,15.4,7.4,20.4,1.9,8.4],['s',-5.4,17.6,.4,1.8,2],['s',5.4,17.6,.4,1.8,2],['a',0,12.4,5.2,8.4,8.6],['a',0,5.8,3.6,3.4,8.6],
-    ['h',-4.8,17.6,-.6,15.2,1.2,11.4],['h',4.8,17.6,.6,15.2,1.2,11.4],['s',0,18.4,.4,2,1.8],['c',-2.3,14.2,1.3,.7,6],['c',2.3,14.2,1.3,.7,6],['a',0,11.6,1.2,2.6,11.6],['h',0,10,0,8.8,1,11.2],['c',-.8,9.4,.45,.4,3],['c',.8,9.4,.45,.4,3],
-    ['s',-2.6,10.6,.4,2,1.6],['s',2.6,10.6,.4,2,1.6],['c',0,6,3.4,1.8,8.5],['t',-2.4,7.2,.55,1.6,10.4],['t',2.4,7.2,.55,1.6,10.4],...[-1.2,0,1.2].map(x=>['t',x,7.4,.4,.6,9.6]),['t',-1.6,4.4,.5,1.2,10],['t',1.6,4.4,.5,1.2,10]]},
-  {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,5.5],s:[['h',-4.4,18,-6.2,21.4,1.4,7],['h',4.4,18,6.2,21.4,1.4,7],['h',-6.2,21.4,-5.4,23,.8,6.4],['h',6.2,21.4,5.4,23,.8,6.4],['a',0,12.6,6.8,8.6,8.5],['a',0,5.8,5.2,3.6,8.5],
-    ['h',-5.6,18.6,-.6,15.6,1.4,11.6],['h',5.6,18.6,.6,15.6,1.4,11.6],['s',0,19,.5,2.4,1.8],['s',-2,20.2,.3,1.6,1.3],['s',2,20.2,.3,1.6,1.3],['c',-2.7,14.6,1.4,.9,6],['c',2.7,14.6,1.4,.9,6],
-    ['a',0,11.6,2.2,2.2,11.6],['s',-1.2,13.2,.3,1,1.4],['s',1.2,13.2,.3,1,1.4],['c',-.8,10.6,.5,.4,3],['c',.8,10.6,.5,.4,3],['c',0,6.4,4.4,2,8],['t',-3,7.6,.55,1.6,10.5],['t',3,7.6,.55,1.6,10.5],
-    ...[-1.6,-.5,.5,1.6].map(x=>['t',x,7.8,.4,.7,9.6]),['t',-2.2,4.8,.5,1.3,10],['t',2.2,4.8,.5,1.3,10]]},
-  {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,6.5],s:[['a',0,12.5,7.6,8,8.5],['h',-6,17.4,-7.6,21.6,1.1,7],['h',6,17.4,7.6,21.6,1.1,7],['a',0,9.8,4.2,3.6,11],['a',0,12,2.2,1.3,12],['s',-1.2,12.8,.3,1.4,1.6],['s',1.2,12.8,.3,1.4,1.6],
-    ['c',-3,15.2,1.3,.8,5],['c',3,15.2,1.3,.8,5],['h',-5.6,17.8,-.8,15.6,1.3,11],['h',5.6,17.8,.8,15.6,1.3,11],['s',0,18.6,.4,1.8,2],['c',0,6.8,4.4,2.2,8],['t',-2.6,8.2,.6,1.6,10.4],['t',2.6,8.2,.6,1.6,10.4],
-    ['t',-2,5,.6,1.3,9.6],['t',2,5,.6,1.3,9.6],['s',-6,8,.5,3,2],['s',6,8,.5,3,2]]}];
-function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:2,tapestry:2,painting:3,shield:2,niche:2,gargoyle:2};
-  const kinds=r=>r.wing==='crypt'?['niche']:r.wing==='abbey'?['tapestry','niche']:r.kind==='hall'?['niche','banner']:r.wing==='guard'?['shield','niche','banner']:r.wing==='chapel'?['tapestry','niche','painting']:r.wing==='center'||r.wing==='hub'?['tapestry','niche','banner','painting']:['painting','niche'];/* no free-standing wall sconces (the owner's call); the doorways keep their jamb torches */
+    ['c',0,6.4,3.2,3.4,10],...[-2,-.7,.7,2].map(x=>['t',x,9.2,.45,.9,10]),['t',-2.2,4.4,.5,1.2,10],['t',2.2,4.4,.5,1.2,10],['t',-.7,3.8,.4,.8,9.5],['t',.7,3.8,.4,.8,9.5]]}];
+function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:2,shield:2,niche:2,gargoyle:2};
+  const kinds=r=>r.wing==='guard'?['shield','niche','banner']:r.wing==='center'||r.wing==='hub'||r.kind==='hall'?['niche','banner']:['niche'];/* no free-standing wall sconces (the owner's call); the doorways keep their jamb torches */
   const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],abbey:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
   const open=(x,wy,ign,noCol)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||(solid[f]&&!(noCol&&colAt&&colAt[f]>=0))||(!ign&&(lvl[f]||stair[f]))||(doorMask&&doorMask[k]))return false;
     if(!noCol)for(let b=0;b<9;b++){const q=x+(wy+1+b)*W;if(q>=N)break;if(solid[q]===7&&(wallH[q]||4)>b+2.2)return false}return true};// a column this close draws over the piece
@@ -58,14 +38,14 @@ function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int1
     /* the monastery's abbey: the castle chapel's windows along the north walls of its church (stained glass, the choir), refectory, chapter house
        and dormitory (plain glass), evenly spaced on each run of wall; long flooded and left, some panes are broken out, a few windows badly */
     /* the abbey's front (top of the forest): one window (the abbey's broken clear glass) centred in each stretch of wall either side of the doors */
-    if(r.role==='front'&&r.wing==='abbey'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,G2=L1.grand,dr=(L1.doors||[]).find(q=>q[1]===wy),rl=G2&&G2.banister.filter(q=>q[1]===ry).map(q=>q[0]+.5),side=dr&&s0<dr[0],rail=rl&&rl.length?(side?Math.min(...rl):Math.max(...rl)):null,mid=dr&&rail!=null?(side?(rail+dr[0])/2:(dr[0]+dr[2]+rail)/2):s0+L/2/* centred between the balustrade's rail and the doors */,x0=mid-1.5,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);s0=-1;if(L<4)continue;
+    if(r.role==='front'&&r.wing==='abbey'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,G2=L1.grand,dr=(L1.doors||[]).find(q=>q[1]===wy),rl=G2&&G2.banister.filter(q=>q[1]===ry).map(q=>q[0]+.5),side=dr&&s0<dr[0],rail=rl&&rl.length?(side?Math.min(...rl):Math.max(...rl)):null,mid=dr&&rail!=null?(side?(rail+dr[0])/2:(dr[0]+dr[2]+rail)/2):s0+L/2/* centred between the balustrade's rail and the doors */,x0=mid-2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+4-1e-6);s0=-1;if(L<5)continue;
         let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;
-        const rb=Math.random();decor.push({kind:'window',stained:0,clear:1,broke:rb<.25?0:rb<.7?2+Math.floor(Math.random()*4):7+Math.floor(Math.random()*8)/* the abbey's own windows, inside: clear leaded glass, panes broken out, a few badly */,lift:0,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}continue}
+        const rb=Math.random();decor.push({kind:'window',stained:0,clear:1,broke:rb<.3?0:rb<.75?2+Math.floor(Math.random()*4):6+Math.floor(Math.random()*5)/* the one plain window (the crypt's tall leaded pair), whole or with panes broken out */,lift:0,x:x0,y:wy,w:4,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}continue}
     if(r.role==='abbey'&&/^(ab_choir|swarm_ref|ab_chapter|ab_dorm|ab_kitchen)$/.test(r.id)){const st=r.id==='ab_choir';for(const[rx,ry,rw]of r.rects){const wy=ry-1;
-      for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,n=fitN(L,3,99);
-        for(const x0 of n>0?winRow(s0,x,3,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
-          const rb=Math.random(),broke=rb<.35?0:rb<.75?2+Math.floor(Math.random()*4):7+Math.floor(Math.random()*8);
-          for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:st?1:0,clear:st?0:1,broke,lift:0,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}s0=-1}}}
+      for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,ww=st?3:4/* plain glass: the one tall window, never squeezed */,n=Math.max(!st&&L>=5?1:0,fitN(L,ww,99))/* a short run still takes one, centred */;
+        for(const x0 of n>0?winRow(s0,x,ww,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+ww-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
+          const rb=Math.random(),broke=rb<.35?0:rb<.75?2+Math.floor(Math.random()*4):6+Math.floor(Math.random()*5);
+          for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:st?1:0,clear:st?0:1,broke,lift:0,x:x0,y:wy,w:ww,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}s0=-1}}}
     /* the monastery's abbey: iron wall torches along the north walls of its rooms and passages, between the windows, evenly spaced (about one to 7
        tiles of wall), all cold: you light them with your flame (scons, like the castle's) */
     if(CRM&&r.role==='abbey'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1)&&cellOf[x+ry*W]===r.i&&decoOf[x+wy*W]<0;if(g&&s0<0)s0=x;if(g||s0<0)continue;const a=s0,L=x-a;s0=-1;if(L<3)continue;
@@ -100,7 +80,7 @@ function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int1
       for(const o of cand){if(o.orn&&APM)continue;/* no gargoyles on the castle's front */const g=offs.indexOf(Math.round(Math.abs(o.c-ax)));let kind=o.orn?'gargoyle':o.outer?'window':null;
         // the room's kind for this pair, or the next one down that leaves a tile of wall either side in its share
         for(let q=0;q<ks.length&&!kind;q++){const kk=ks[(k0+g+q)%ks.length];if(KW[kk]+1<=o.share)kind=kk}if(!kind||(APM&&kind==='gargoyle'))continue;
-        if(kind==='window'&&o.share<5)continue;const big=kind==='painting'&&r.g==='arena'&&o.share>=6.5,w=kind==='window'?4:big?5:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
+        if(kind==='window'&&o.share<5)continue;const big=false,w=kind==='window'?4:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
         if(i0<o.t0||i1>o.t1)continue;let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;
         const v=(g*7+r.i*3)%4,sg=kind==='window'&&r.wing==='abbey'/* the abbey's front: stained glass, like a church */,d={kind,clear:kind==='window'&&!sg?1:0,stained:sg?1:0,/* every plain window: the same clear glass, unbroken */x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
         for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}
@@ -120,19 +100,20 @@ function drawDeco(d,i,x,top,yb){if(d.lift)yb-=d.lift*TS;/* above a raised floor 
   const lx=d.kind==='gargoyle'?0:cx<(LX||0)?1:0,cut=d.kind==='window'||d.kind==='niche',key=u+'|'+(d.kind==='niche'||d.kind==='gargoyle'?lx:0);
   if(!d.img||d.key!==key){d.key=key;d.img=decoArt(d,u,lx)}const c=d.img;
   // one light model (design bible): the darkness veil and flame warmth from wallLight at the piece's own foot and height, like propTone
-  const L=wallLight(cx,wy,d.zm||2),B=1-(1-L[0])*DK88,B2=B,Wm=Math.min(.42,L[1])*(d.kind==='sconce'?.25:1)/* dark iron takes little of the warmth: it stays dark, the flame shows on its edges */,T=drawDeco.t||(drawDeco.t=document.createElement('canvas'));
+  const L=wallLight(cx,wy,d.zm||2),B=1-(1-L[0])*DK88,B2=B,Wm=Math.min(.42,L[1])*(d.kind==='sconce'?.25:NESA&&/^(banner|shield|niche)$/.test(d.kind)?.3/* flat palette colours: the flame warms them a little, never up a step */:1)/* dark iron takes little of the warmth: it stays dark, the flame shows on its edges */,T=drawDeco.t||(drawDeco.t=document.createElement('canvas'));
   if(T.width<c.width||T.height<c.height){T.width=Math.max(T.width,c.width);T.height=Math.max(T.height,c.height)}const g=T.getContext('2d');
   g.globalCompositeOperation='copy';g.drawImage(c,0,0);
   // propTone's order: what isn't the walls' stone first takes the cold blue cast (burnt off by flame warmth), then the veil, then the warmth
-  if(!cut&&d.kind!=='gargoyle'&&!UNLIT){g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*(d.kind==='sconce'?.18:.6)).toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}
+  if(!cut&&d.kind!=='gargoyle'&&!UNLIT&&!NESA){/* as propTone: no cold cast in the NES look, the palette does that */g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*(d.kind==='sconce'?.18:.6)).toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}
   g.globalCompositeOperation='source-atop';const hid=!faceSeen(d.x+.15,wy)||!faceSeen(d.x+d.w-.15,wy);g.fillStyle=`rgba(0,1,6,${(hid?.9:1-B).toFixed(3)})`;g.fillRect(0,0,c.width,c.height);/* the veil laid on the piece only (soft shadows stay dark); a face partly out of sight goes dark, as shadeWall does */
   if(Wm>.01){g.fillStyle=`rgba(255,150,70,${Wm.toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}g.globalCompositeOperation='source-over';
   const fTop=top+TS,xl=X(Math.floor(d.x+1e-6)),ox=Math.round(X(d.x)-4*u),oy=Math.round(yb-c.height);ctx.save();ctx.beginPath();ctx.rect(xl,fTop,x+TS-xl,yb-fTop);ctx.clip();
   const paint=()=>ctx.drawImage(T,0,0,c.width,c.height,ox,oy,c.width,c.height);if(c.sh)ctx.drawImage(c.sh,ox,oy);/* shadows on the wall (a gargoyle's): no rim */paint();
+  if(c.gl){/* stained glass: the veil only, no flame warmth */g.globalCompositeOperation='copy';g.drawImage(c.gl,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(0,1,6,${(hid?.9:1-B).toFixed(3)})`;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';ctx.drawImage(T,0,0,c.width,c.height,ox,oy,c.width,c.height)}
   // and like every prop: rimLight, as one shape: a rim on the edges facing the light, a silhouette when backlit. Openings cut into the wall are the wall: no rim
   if(!cut&&d.kind!=='gargoyle'&&d.kind!=='banner')/* a gargoyle is carved from the wall: no rim, like the openings; a banner is cloth hanging flat on it: no rim either */rimLight(cx,wy+.05,d.zm||2,ox,oy,c.width,c.height,paint,{seen:true,rk:d.kind==='sconce'?.4:1});
   if(d.kind==='gargoyle'&&d.drip)for(const f of fallers)if(f.garg===d){ctx.fillStyle='rgba(170,215,255,.85)';ctx.fillRect(Math.round(X(f.x)/u)*u,Math.round((Y(f.y)-f.z*TS)/u)*u,u,u*(f.vz<-8?3:2))}// its drops, over the face (drawSpray draws them over the floor)
-  if(d.kind==='window'&&d.panes&&!hid){// dark old glass catches the flame: each pane where the light would mirror toward you, broken up pane by pane
+  if(d.kind==='window'&&d.panes&&!hid&&!d.stained){/* stained glass keeps its flat colours */// dark old glass catches the flame: each pane where the light would mirror toward you, broken up pane by pane
     const Lt=[[LX,LY,jets.length?1:.55]];for(const l of lastLs)if(l[4]&&l[4][0]==='2'&&l[4][4]==='1'&&l[3]>.2&&l[2]>1.2&&l[1]>wy-.2)Lt.push([l[0],l[1],Math.min(1,l[3])]);const x0=ox+4*u;ctx.globalCompositeOperation='lighter';
     d.panes.forEach(([px,pz,pw,ph],n)=>{const wx=d.x+(px+pw/2)/16,wz=(pz+ph/2)/16;let a=0,gx=0;
       // a flame D tiles out from the glass, about a tile up, mirrors toward the camera about (1 + D) tiles up the glass: close fire lights the low

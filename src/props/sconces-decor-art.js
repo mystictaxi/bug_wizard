@@ -23,8 +23,11 @@ function decoArt(d,u,lx){const c=document.createElement('canvas');c.width=Math.c
   for(let q=0;q<10+rot*4;q++){const px=hs(q+500)*Wd,pz=hs(q+600)*Hd*.8,r=2+hs(q+700)*5;ctx.fillStyle=`rgba(6,6,14,${(.12+hs(q+800)*.16).toFixed(3)})`;ctx.beginPath();ctx.arc(px*u,yb-pz*u,r*u,0,6.283);ctx.fill()}
   for(let q=0;q<4+rot*2;q++){const px=Math.floor(hs(q+900)*Wd),pz=Hd*(.4+hs(q+950)*.5),len=6+hs(q+990)*18;ctx.fillStyle='rgba(4,4,10,.28)';ctx.fillRect(px*u,yb-pz*u,u,len*u)}
   for(let q=0;q<18;q++){const px=Math.floor(hs(q+1100)*Wd),pz=Math.floor(hs(q+1200)*Hd);ctx.fillStyle='rgba(150,160,190,.14)';ctx.fillRect(px*u,yb-pz*u,u,u)}
-  ctx.globalCompositeOperation='destination-out';for(let q=0;q<3+rot*2;q++){const px=Math.floor(hs(q+1300)*Wd),pz=Math.floor(hs(q+1400)*Hd);ctx.fillRect(px*u,yb-pz*u,u*(1+(q%2)),u)}
+  const OUTL=d.kind==='banner'||d.kind==='shield'||d.kind==='niche'||d.kind==='gargoyle';/* the wall dressing drawn chibi: a black outline round it, no chips bitten out of it */
+  ctx.globalCompositeOperation='destination-out';if(!OUTL)for(let q=0;q<3+rot*2;q++){const px=Math.floor(hs(q+1300)*Wd),pz=Math.floor(hs(q+1400)*Hd);ctx.fillRect(px*u,yb-pz*u,u*(1+(q%2)),u)}
   ctx.globalCompositeOperation='source-over';
+  if(OUTL){/* one art pixel of black round its shape, on the art grid */const Wc=Math.floor(c.width/u),Hc=Math.floor(c.height/u),A=ctx.getImageData(0,0,c.width,c.height).data,op=(x,y)=>x>=0&&y>=0&&x<Wc&&y<Hc&&A[((y*u+(u>>1))*c.width+x*u+(u>>1))*4+3]>=200;
+    ctx.fillStyle='#000';for(let y=0;y<Hc;y++)for(let x=0;x<Wc;x++)if(!op(x,y)&&(op(x+1,y)||op(x-1,y)||op(x,y+1)||op(x,y-1)))ctx.fillRect(x*u,y*u,u,u)}
   {const A=ctx.getImageData(0,0,c.width,c.height).data;let y0=-1,y1=-1;for(let y=0;y<c.height&&y0<0;y++)for(let x=0;x<c.width;x++)if(A[(y*c.width+x)*4+3]>128){y0=y;break}
    for(let y=c.height-1;y>=0&&y1<0;y--)for(let x=0;x<c.width;x++)if(A[(y*c.width+x)*4+3]>128){y1=y;break}d.zm=y0<0?2:(c.height-(y0+y1)/2)/(16*u)}// its mid height, for its light
   if(d.fl){const m=document.createElement('canvas');m.width=c.width;m.height=c.height;const g=m.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return m}// mirrored (the margins are even both sides, so it stays on its tile)
