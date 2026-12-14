@@ -1,0 +1,36 @@
+{
+ "title": "The tower's moat: planks across the toxic water",
+ "note": "The walk gives out at the moat's edge, the tower on its island of fallen stone. You lay planks out across the scummed water while the great dragonfly drops on you: its dithered shadow grows as it comes down, the barb strikes, then it climbs away.",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "anchor": "[window.AX,window.AY]",
+ "each": "turts.length=0;hatches.length=0;dflies.length=0;salas.length=0;P.auto=0;AUTO=0;{const T=bogTowers[0],e=dfbs[0],[cx,cy]=towerC(T),[x,y]=gard.arena.end,d=Math.hypot(cx-x,cy-y),ux=(cx-x)/d,uy=(cy-y)/d,a=Math.atan2(uy,ux);T.statue=1;T.sh=0;towerOff(T);P.fly=null;P.z=0;e.pin=1;e.awake=1;e.st='statue';e.x=cx;e.y=cy+.5;e.z=dfbZ(e,'statue');e.k=0;e.tg=null;e.h=Math.PI/2;gard.lp=gard.lp.filter(L=>L.v<300&&Math.hypot(L.x-x,L.y-y)>4);window.LAY=n=>{for(let i=0;i<n;i++)gard.lp.push({x:x+ux*(1.2+3.1*i),y:y+uy*(1.2+3.1*i),a,len:LP.len,v:300+i})};window.ON=f=>{P.x=x+ux*f;P.y=y+uy*f;P.aim=a};window.AX=(x+cx)/2;window.AY=(y+cy)/2}",
+ "cols": [
+  {
+   "label": "The moat from the walk's end",
+   "js": "LAY(0);ON(0)"
+  },
+  {
+   "label": "Three planks out",
+   "js": "LAY(3);ON(8.4);window.AX=P.x;window.AY=P.y-2"
+  },
+  {
+   "label": "Its shadow coming down",
+   "js": "{LAY(3);ON(8.4);const e=dfbs[0];e.st='drop';e.k=DFA.DROP*.35;e.x=P.x;e.y=P.y;e.z0=DFA.RHIGH;e.z=DFA.RHIGH+(DFA.STABZ-DFA.RHIGH)*.12;e.h=1;window.AX=P.x;window.AY=P.y-2}"
+  },
+  {
+   "label": "The barb strikes",
+   "js": "{LAY(3);ON(8.4);const e=dfbs[0];e.st='tstab';e.k=.05;e.x=P.x+.8;e.y=P.y-.3;e.z=DFA.STABZ+dfbGround(e);e.h=1;window.AX=P.x;window.AY=P.y-2}"
+  },
+  {
+   "label": "Across, on the island",
+   "js": "{LAY(6);const T=bogTowers[0],[cx,cy]=towerC(T),[x,y]=gard.arena.end,d=Math.hypot(cx-x,cy-y);let f=d;while(towerIn(T,x+(cx-x)/d*f,y+(cy-y)/d*f,-.6))f-=.2;ON(f);window.AX=P.x;window.AY=P.y-3}"
+  }
+ ],
+ "rows": [
+  {"label": "Full light", "js": "setUnlit(1)"},
+  {"label": "Night, torch", "js": "setUnlit(0)"}
+ ],
+ "settle": 2
+}

@@ -232,7 +232,8 @@ piece('worb_hut',{kind:'prop',label:"Worb's hut (bog: walk up to it for the wadi
 const CRG_TOX=1.1;
 function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]||G.bw&&bogOnBoard(P.x,P.y)){P.toxT=Math.min(.35,(P.toxT??.35)+dt*.25);return}/* the grace comes back slowly on dry ground, so dipping in and out still burns */
   if(Math.random()<dt*14)parts.push({x:P.x+rnd(-.4,.4),y:P.y+rnd(-.05,.3),vx:rnd(-.2,.2),vy:rnd(-.9,-.4),life:rnd(.3,.6),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.05,.1)});
-  P.toxT=(P.toxT??.35)-dt;if(P.toxT<=0){P.toxT=CRG_TOX;hurtPlayer(1)}}
+  const mo=G.moat&&gPondD(G.moat,P.x,P.y)<1;/* the tower's moat: far worse */if(mo&&Math.random()<dt*20)parts.push({x:P.x+rnd(-.5,.5),y:P.y+rnd(-.1,.3),vx:rnd(-.3,.3),vy:rnd(-1.3,-.6),life:rnd(.3,.6),c:'#b4d03a',s:rnd(.06,.11)});
+  P.toxT=Math.min(P.toxT??.35,mo?BOG_MOATTOX:9)-dt;if(P.toxT<=0){P.toxT=mo?BOG_MOATTOX:CRG_TOX;hurtPlayer(mo?2:1)}}
 piece('toxic_water',{kind:'terrain',label:'Toxic water (old crags, no map places it now; bog pools are "pool")',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
 // ---- the crags' crag clusters and stumps (in the boulders' place in gardenProps): never in a break or before it, never within 4 of the start
 function crgRocks(G,free,mark,solidify,rn){const[rx,ry,rw,rh]=G.rect,near=(x,y,r)=>Math.hypot(x-L1.start[0],y-L1.start[1])<r;

@@ -84,7 +84,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       for(const Q0 of base){if(made>=11)break;const r2=3+rn()*2.2;for(let a=0;a<10;a++){const an=rn()*6.283,dd=.9*(Q0.r+r2)+1.3+rn()*.7,x=Q0.x+Math.cos(an)*dd,y=Q0.y+Math.sin(an)*dd*.8;let ok=x-r2-2>rx&&x+r2+2<rx+rw&&y-r2-3>ry&&y+r2+4<ry+rh;
         for(let b=-Math.ceil(r2+1);b<=r2+1&&ok;b++)for(let c=-Math.ceil(r2+1);c<=r2+1;c++){const k=Math.floor(x+c)+Math.floor(y+b)*W;if(G.path[k]||solid[k]){ok=0;break}}
         if(!ok||G.pools.some(Q=>Q!==Q0&&Math.hypot((Q.x-x)/(Q.sx||1),Q.y-y)<.9*(Q.r*(Q.sx||1)+r2)+1.1)||G.isle&&Math.hypot(x-G.isle.x,y-G.isle.yb)<r2+8||Math.hypot(x-L1.start[0],y-L1.start[1])<r2+6)continue;
-        G.pools.push({x,y,r:r2});made++;break}}bogBoardPools(G,rn)}
+        G.pools.push({x,y,r:r2});made++;break}}bogBoardPools(G,rn);bogMoat(G)}
     // the treeline: along the north and south edges each trunk steps in or out a few rows from its neighbours, so the edge is ragged, not a row
     for(const[x0,y0,dx,dy,n]of[[rx+2,ry+1,1,0,rw-4],...(G.road?[]/* the road: nothing south of it stands in front of the cart */:[[rx+2,ry+rh-2,1,0,rw-4]]),[rx+1,ry+3,0,1,rh-6],[rx+rw-2,ry+3,0,1,rh-6]])for(let s=0;s<n;s+=4+Math.floor(rn()*3)){if(G.abbey&&dx&&y0<ry+3&&x0+s>=G.abbey.x0+1&&x0+s<=G.abbey.x1-2){rn();continue}/* the way up to the abbey's doors stays open */
       const inw=y0>ry+2?-1:1,o0=Math.floor(rn()*6);for(let k=0;k<6;k++){const o=(o0+k)%6,x=x0+dx*s+(dy?Math.floor(rn()*2):0),y=dx?y0+inw*o:y0+dy*s;if(ok(x,y)){const c=pick(x,y);if(!clash(c)){tree(x,y,1,c);break}}}}
