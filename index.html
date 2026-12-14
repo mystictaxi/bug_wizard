@@ -11830,9 +11830,9 @@ function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&
   /* windows: a dark slit on each upper floor, and the doorway at the foot */
   if(!T.top){const fl=(T.fl||3);for(let q=1;q<fl;q++)for(const fx of[.32,.68]){const x=Math.round(fw*fx),yb=yT+front(x)+fh-q*TWR.FLH+6;for(let y=yb-14;y<=yb;y++)for(let o=-1;o<=1;o++)if(!(y<yb-12&&o))put(X0+x+o,y,50)}
     const dx=Math.round(fw/2),yb=yT+front(dx)+fh;for(let y=yb-30;y<=yb;y++)for(let o=-8;o<=8;o++){if(Math.hypot(o,Math.max(0,yb-22-y))<=8)put(X0+dx+o,y,50)}}
-  const C={0:CRG_R[0],1:CRG_R[1],2:CRG_R[2],3:[170,164,154],10:CRG_LCH[0],11:[74,92,52]/* moss */,20:[64,54,44],30:CRG_R[3],50:[0,0,0]};
+  const C={0:[28,31,76],1:[48,52,110],2:[60,65,128],3:[65,71,154],10:[48,52,110],11:[52,74,48]/* moss */,20:[44,38,34]/* mud on the flags */,30:[78,84,160],50:[0,0,0]};/* the old castle's blue-grey stone (the statue's), not the bog's: it stands out from the mud */
   for(let q=0;q<W0*H0;q++){const v=M[q];if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&M[q-1]>=0)||(x<W0-1&&M[q+1]>=0)||(y>0&&M[q-W0]>=0)||(y<H0-1&&M[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
-    const col=C[v]||CRG_R[1],p=q*4;D[p]=col[0];D[p+1]=col[1];D[p+2]=col[2];D[p+3]=255}
+    const col=C[v]||C[1],p=q*4;D[p]=col[0];D[p+1]=col[1];D[p+2]=col[2];D[p+3]=255}
   g.putImageData(id,0,0);return T.art={c:cv,W0,H0,ty:yT,fy:yT+dp-1,lift:fh}}
 /* the statue on the top floor: the grounds' hooded figure, big, chipped (a bomb brings it down) */
 function towerStatue(T){if(!T.st)T.st={w:2,h:2,huge:1,kind:'mourner',sd:(T.sd||7)*13};return T.st}
