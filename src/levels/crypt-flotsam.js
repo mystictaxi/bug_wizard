@@ -59,11 +59,11 @@ function cryptFlotDead(o){/* lit like the walls: full greys in a flame's light, 
       {const j=cut+1-oy;if(j>=0&&j<h)for(let i=-1;i<=w;i++)if(at(i,j)||at(i-1,j)||at(i+1,j)){ctx.fillStyle='#24304a';ctx.fillRect(fx+(mx<0?ox+w-1-i:ox+i)*u,fy+(cut+1)*u,u,u)}}/* the water line round it */};
   if(o.kind==='ribs'){/* a rib cage lying on its back: the spine down the middle, the ribs curving out from it */mask(['.....#.....','..###.###..','.#...#...#.','#..##.##..#','#.#..#..#.#','#.#.###.#.#','.#..#.#..#.','....#.#....','.....#.....'],((o.a%6.283)+6.283)%6.283>3.14?-1:1,-5,-8);return}
   if(o.kind==='skull'){const v=((Math.round(o.a/(Math.PI/2))%4)+4)%4/* 0 face up, 1 and 3 on its side, 2 the back of the head */;mask(SKM[v===0?'f':v===2?'b':'s'],v===3?-1:1,-5,-9);return}
-  const L=o.len+4,d=((Math.round(o.a/(Math.PI/4))%4)+4)%4,BM=d===0?['##'+'.'.repeat(L-4)+'##','#'.repeat(L),'#'.repeat(L),'##'+'.'.repeat(L-4)+'##']:d===2?Array.from({length:L},(_,j)=>j<2||j>=L-2?'####':'.##.'):null;
-  if(BM){mask(BM.map((r,j)=>r.replace(/#/g,j===0?'#':'#')),1,-(BM[0].length>>1),-(BM.length>>1)-2);return}
-  {const n=Math.round(L*.7),sg=d===1?1:-1,rows=n+3,cols=n+3,M=Array.from({length:rows},()=>Array(cols).fill('.'));const st=(i,j)=>{if(j>=0&&j<rows&&i>=0&&i<cols)M[j][i]='#'};
-    for(let q=0;q<n;q++){const i=q+1,j=sg>0?q+1:rows-2-q;st(i,j);st(i+1,j)}for(const[i,j]of[[0,sg>0?0:rows-1],[n+1,sg>0?n+1:rows-n-2]])for(let b=0;b<2;b++)for(let a=0;a<2;a++)st(i+a,j+(sg>0?b:-b));
-    mask(M.map(r=>r.join('')),1,-(cols>>1),-(rows>>1)-2)}}
+  const L=o.len+4,d=((Math.round(o.a/(Math.PI/4))%4)+4)%4,BH=['.##'+'.'.repeat(L-6)+'##.','####'+'.'.repeat(L-8)+'####','.'+'#'.repeat(L-2)+'.','.'+'#'.repeat(L-2)+'.','####'+'.'.repeat(L-8)+'####','.##'+'.'.repeat(L-6)+'##.']/* a cartoon bone: a chunky shaft, two round knobs each end */,BM=d===0?BH:d===2?BH[0].split('').map((_,i)=>BH.map(r=>r[i]).join('')):null;
+  if(BM){mask(BM,1,-(BM[0].length>>1),-BM.length-3)/* light: it rides on the water, the whole bone showing, the waterline at its foot */;return}
+  {/* slanted: the same cartoon bone on the diagonal, a chunky shaft and two round knobs each end */const n=Math.round(L*.6),sg=d===1?1:-1,Z=n+6,M=Array.from({length:Z},()=>Array(Z).fill('.')),st=(i,j)=>{if(j>=0&&j<Z&&i>=0&&i<Z)M[j][i]='#'},pl=(i,j)=>{st(i,j);st(i+1,j);st(i-1,j);st(i,j+1);st(i,j-1)};
+    for(let q=0;q<n;q++){st(3+q,3+q);st(4+q,3+q)}pl(4,2);pl(2,4);pl(3+n,1+n);pl(1+n,3+n);if(sg<0)M.reverse();
+    mask(M.map(r=>r.join('')),1,-(Z>>1),-Z-2)}}
 function cryptFlotDraw(o){if(o.dead)return cryptFlotDead(o);const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+bob*u,K='#08070a',
     HP=['#5c4838','#4a3a30','#2a201a'],SA=['#4a2a24','#3a2020'],PG='#6e6248';
   const R=(px,py,w,h,c)=>{if(c===K&&NESA&&FMK)return;/* in the NES look the palette pass outlines it in black already (the furniture mask): drawing one too doubled it */ctx.fillStyle=MU(c);ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
