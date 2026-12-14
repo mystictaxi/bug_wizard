@@ -5,7 +5,7 @@ function drawRailTile(i,j,only){const e=Math.max(1,Math.round(TS/16)),k=i+j*W;if
 // ---------- columns & floor supports (authored levels): one per L1C entry, drawn once at its south-west tile. Styled per room,
 // shaded per light (each strip faces its own way, so the side toward a flame or the torch is bright and the far side falls dark), top fades out.
 const COL_FADE=1.4;const SUPW={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.74,pier:.74};
-function supportBehind(S){return P.y<S.y+.2&&P.y>=supFront(S)-(S.hv||S.h)-1.2&&Math.abs(P.x-(S.x+S.s/2))<supSpan(S)/2+.9}
+function supportBehind(S){const dx=Math.abs(P.x-(S.x+S.s/2));if(P.y>S.y-.1&&dx>supSpan(S)/2+.15)return false;/* standing beside it (feet level with its footprint): he's in front, not clipped by its side */return P.y<S.y+.2&&P.y>=supFront(S)-(S.hv||S.h)-1.2&&dx<supSpan(S)/2+.9}
 // hall pilasters stand half a tile out from their wall (design bible: columns): 'w'/'e' engaged with a side wall, 'n' with the north wall.
 // Their tile stays floor once the level is built (halfCols); the player and bugs are pushed off the half the pilaster fills, flames stop at it.
 const HALF_D=.5;function supFront(S){return S.y+(S.half==='n'?HALF_D+.12:S.s)}
