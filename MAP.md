@@ -166,7 +166,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/reset.js` | 39 | reset, swordR, updBtns |
 | `world/floor-hazards.js` | 34 | SLICK_ONLY, BURST_RATE, POPD, puff, paint, flow, boil, ignite, webCount, burnWeb, updateFloor, hazard |
 | `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
-| `debug/bot-hook.js` | 813 | st, log, D, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, sporeAt, flameClear, walkable, wallGap, steer, fight, nestBox, isNest, nestApproach, dodge, aimAt, burnNear, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, bogHutGoal, bogStep, lookSpot, cyTour, forestWander, bossReady, ears, cueStep, bellStep, headStep, doorStep, hordeMask, kmap, look, turtStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, CNDB, cndBoss, cndStep, want0, sealOpen, sealStand, pathLen, explore |
+| `debug/bot-hook.js` | 825 | st, log, D, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, sporeAt, flameClear, walkable, wallGap, steer, fight, nestBox, isNest, nestApproach, dodge, aimAt, burnNear, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, bogHutGoal, bogStep, lookSpot, cyTour, forestWander, trailStep, bossReady, ears, cueStep, bellStep, headStep, doorStep, hordeMask, kmap, look, turtStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, CNDB, cndBoss, cndStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
 | `debug/inspect.js` | 130 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `combat/streak-mods-pickups.js` | 111 | smash, KS, MODS, stkAt, MOD, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
@@ -200,7 +200,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `cart/thieves.js` | 50 | thiefNest, TF, tStep, thiefTick, theftSound, THIEVES, spawnThief, theftTick, cartBust, rebuildTick, strayTick |
 | `player/death.js` | 46 | deathT, DIE_T, swarmAt, cartDeath, deathTick, swarmLoss, restNest, cocoonSpot, cocoonTick, BSNAP, bossSnap, bossReset |
 | `player/candle.js` | 74 | CND, CNDL, cndOn, cndReset, cndGround, cndFoeNear, cndWhy, cndCan, cndNear, cndPlant, cndTake, cndDeath, cndWake, cndTick, CND_K, CND_BOWL, cndH, cndArt, cndFlame, cndDraw, cndQueue, cndPanel |
-| `core/update.js` | 265 | update |
+| `core/update.js` | 266 | update |
 | `render/draw-helpers.js` | 14 | X, legs, drawFireOverWalls, pWaterY |
 | `render/cam-zoom.js` | 38 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
@@ -209,7 +209,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
 | `ui/nes-hud.js` | 14 | NESF, nesText, nesStatus |
 | `ui/inv-panel.js` | 53 | INV, ICO, invIcon, invReg, invGear, invKeys, invWeapons, invRight, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invHit |
-| `render/draw.js` | 741 | drawPickOrb, MMC, mmCol, draw, crack, wd |
+| `render/draw.js` | 742 | drawPickOrb, MMC, mmCol, draw, crack, wd |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/pickups.js` | 6 | — |
@@ -244,7 +244,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture/weapon_rack.js` | 5 | — |
 | `props/furniture/altar.js` | 14 | — |
 | `props/furniture/door_wood.js` | 4 | — |
-| `world/wood-doors.js` | 142 | WDR, WD_PAL, WDOORS, wdPal, wdIdx, wdPlace, wdAdopt, wdOf, wdWhole, wdNear, wdBarred, WD_SAY, wdOpen, wdAng, wdFade, WD_B4, wdLeaf, dwOpenH, dwArch, wdFit, wdDark, wdArchTop, wdArchDraw, wdFillDraw, wdDraw, wdQueue |
+| `world/wood-doors.js` | 143 | WDR, WD_PAL, WDOORS, wdPal, wdIdx, wdPlace, wdAdopt, wdOf, wdWhole, wdNear, wdBarred, WD_SAY, wdOpen, wdAng, wdFade, WD_B4, wdLeaf, dwOpenH, dwArch, wdFit, wdDark, wdArchTop, wdArchDraw, wdFillDraw, wdDraw, wdQueue |
+| `world/door-travel.js` | 27 | DTR, DTR_MAP, dtrGo, dtrTurn, dtrTick, dtrSwap, dtrOver |
 | `world/ladders.js` | 97 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `props/furniture/fountain.js` | 26 | — |
 | `props/furniture/big_bed.js` | 19 | — |
@@ -279,7 +280,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 51 | BSPR, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/garden-setup.js` | 177 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
+| `outdoors/garden-setup.js` | 178 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
 | `outdoors/garden-art.js` | 321 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 107 | GRS, nesBig, NGR, NGR_DEAD, nesTuftDraw, nesLv, nesBake, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 88 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, BAR_RED |

@@ -455,6 +455,8 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
   // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with), then orbs and fuel it has seen
   const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=turtStep(T);if(v)return go(v)}{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5,null,1);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
   {const v=pickStep(T,1);if(v){F.cur=null;F.dwell=0;return go(v)}}
+  {const v=doorStep();if(v){F.cur=null;F.dwell=0;return go(v)}}/* the map's goal once seen: a door (the abbey's, at the top of the forest) */
+  {const v=trailStep(G);if(v){F.cur=null;F.dwell=0;return go(v)}}/* till then, the trail it has seen, up the wood: trails lead somewhere */
   // pick the next thing: in a little-visited cell, not just looked at, not across the whole map
   /* only things it has seen; the stand spot a step off it, mostly in front (south), never in the toxic water. Nothing seen to go to: look round for more */
   if(!F.cur){let best=null,bs=1e9;for(const ob of F.o){if(E.t-ob.seen<240||!sawT(ob.cx,ob.cy))continue;const d=D(ob.cx,ob.cy,P.x,P.y);if(d<3+ob.r)continue;const sc=F.cell[ck(ob.cx,ob.cy)]*2.2+Math.abs(d-14)*.8+Math.random()*10;if(sc<bs&&(ob.at=lookSpot(ob,ob.r+.9,1))){bs=sc;best=ob}}
@@ -464,6 +466,16 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
   st.mode=`wander · ${ob.k}`;
   if(D(ob.at[0],ob.at[1],P.x,P.y)<.5||E.t-F.goT>30){F.dwell=1.6+Math.random()*2.4;return go([0,0])}
   const v=goTo(ob.at[0],ob.at[1],.4),sp=.62+.12*Math.sin(E.t*.4);return go([v[0]*sp,v[1]*sp])}
+/* the forest's trail, as a player follows it: the furthest bit of it seen so far toward the top of the wood, while there is a building's
+   front up there it hasn't found yet (G.abbey; it doesn't know that, only that the trail goes on) */
+function trailStep(G){if(!G.abbey||!G.path)return null;const P=E.P,W=E.W;if((E.ev('typeof WDOORS!=="undefined"?WDOORS:[]')||[]).some(d=>d.ks.some(k=>st.seen[k])))return null;
+  if(!st.trT||E.t-st.trT>1){st.trT=E.t;st.trAt=null;let by=1e9;for(let k=0;k<E.N;k++){if(G.path[k]!==1||!st.seen[k])continue;const y=(k/W)|0;if(y<by-.5&&y<(st.trY??1e9)&&!E.solid[k]){const x=k%W+.5;if(reach(x,y+.5)){by=y;st.trAt=[x,y+.5]}}}}
+  if(st.trAt&&D(st.trAt[0],st.trAt[1],P.x,P.y)>=1.6){if(!st.trLog){st.trLog=1;log('following the trail up the wood')}st.mode='trail';return goTo(st.trAt[0],st.trAt[1],.5)}
+  if(st.trAt)st.trY=Math.floor(st.trAt[1]);/* got there: only further up from now on */
+  /* the trail lost (under a pond, past a ledge): the edge of what it has seen, the further up the wood the better */
+  if(!st.tfT||E.t-st.tfT>2||!st.tf||D(st.tf[0],st.tf[1],P.x,P.y)<1.2){st.tfT=E.t;st.tf=null;const S=st.seen,f=bfs(Math.floor(P.x),Math.floor(P.y),4000);let bs=1e9;
+    for(let k=0;k<f.length;k++){if(f[k]>=1e8||!S[k])continue;const x=k%W,y=(k/W)|0;if(E.isSolid(x,y))continue;let fr=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=x+a+(y+b)*W;if(j>=0&&j<E.N&&!S[j])fr=1}if(!fr)continue;const s=f[k]+y*3;if(s<bs){bs=s;st.tf=[x+.5,y+.5]}}}
+  if(!st.tf)return null;st.mode='trail-lost';return goTo(st.tf[0],st.tf[1],.6)}
 function bossReady(){if(E.BF.n&&E.BF.n.state==='dead')return false;if((!E.ev('NOCART')&&!E.UP.mask)||E.nests.some(n=>!n.bossOnly&&n.state!=='dead'))return false;if(!hallFound())return false;if(E.BF.state!=='quiet'||E.BF.sealed)return true;return !wantShop()&&(!cartOK()||(st.parkDone&&st.parkDone.n===E.BF.n))}
 
 // ---- what it hears, as a player would: the music (the dread drone swelling, the drums coming up) and the sounds that play, with how loud.

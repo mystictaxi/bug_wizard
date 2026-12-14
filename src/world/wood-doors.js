@@ -11,6 +11,7 @@ const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture'
   castle:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c'},/* dark walnut, like the castle's tables and pews */
   monastery:{sty:'monk',b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
   iron:{b:'#262a30',l:'#343a44',d:'#14161a',i:'#0e1014',il:'#4a5260',rv:'#5c6470',iron:1,alg:'#1a3020',alg2:'#203a26'},/* the abbey church's door: black oak under iron bands, it won't burn */
+  abbey:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1},/* the abbey's front doors, outside: the church doors' walnut framed in iron, dry */
   church:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1,moss:1,alg:'#1a3020',alg2:'#203a26',algL:'#2e4a30'},/* the abbey church's great doors: the castle's walnut and straps, framed in iron, furred with algae from the flood up */
   bog:{sty:'bog',b:'#5a4c3e',l:'#6e5e4c',d:'#342a22',i:'#3a2a24',il:'#523a30',rv:'#5e463a',rp:'#7a6a4a',rpd:'#4a3e2a'}};/* weathered pale, like the boardwalk's planks; rusted iron */
 let WDOORS=[],WD_AT=null;
@@ -33,12 +34,12 @@ function wdNear(){if(!WDOORS.length)return null;let best=null,bd=1e9;for(const d
 /* a barred door (d.bar: -1 barred on its north side, 1 its south) opens only from the side its bar is on */
 function wdBarred(d){return d.bar?(P.y<d.y+.5?-1:1)!==d.bar:false}
 const WD_SAY={locked:'Locked.',barred:'Barred from the other side.',iron:"Bound in iron. It won't burn.",ironbar:'Barred from the other side. Bound in iron.'};
-function wdOpen(d){if(d.locked||wdBarred(d)){d.rt=t;sfx('rattle');shake=Math.max(shake,.12);sayWhy(wdBarred(d)?d.iron?WD_SAY.ironbar:WD_SAY.barred:WD_SAY.locked);return}
+function wdOpen(d){if(d.to&&!d.locked&&!wdBarred(d)){dtrGo(d);return}/* a door to another map (src/world/door-travel.js) */if(d.locked||wdBarred(d)){d.rt=t;sfx('rattle');shake=Math.max(shake,.12);sayWhy(wdBarred(d)?d.iron?WD_SAY.ironbar:WD_SAY.barred:WD_SAY.locked);return}
   d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
 /* the leaves' angle now: hard steps out until flat to the wall */
-function wdAng(d){if(d.st!=='open')return 0;const f=Math.min(WDR.ANG.length-1,1+Math.floor((t-d.t0)/WDR.STEP));return WDR.ANG[f]}
+function wdAng(d){if(d.st!=='open')return 0;const f=Math.min(WDR.ANG.length-1,1+Math.floor((t-d.t0)/(d.step||WDR.STEP)));return WDR.ANG[f]}/* d.step: a slower swing (a door to another map: you watch it open) */
 /* flat against the wall, the leaves dither out: 0 whole .. WDR.FADE gone */
-function wdFade(d){if(d.st!=='open')return 0;const f=1+Math.floor((t-d.t0)/WDR.STEP)-(WDR.ANG.length-1);return f<=0?0:Math.min(WDR.FADE,Math.ceil(f/2))}
+function wdFade(d){if(d.st!=='open'||d.hold)return 0;/* held: a door to another map stays in sight while you go through */const f=1+Math.floor((t-d.t0)/WDR.STEP)-(WDR.ANG.length-1);return f<=0?0:Math.min(WDR.FADE,Math.ceil(f/2))}
 const WD_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 /* a leaf's face, column by column from the hinge (u) and row by row from the top outline (v 0..H): colour, or '' for none. Cached per door */
 /* one leaf's art, column by column from its hinge edge (u 0) to its free edge: each place's own door, drawn chibi (few big shapes, a black outline,

@@ -1,5 +1,6 @@
 // ---------- update ----------
 function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}if(skCine){skCineTick(dt);return}if(ttCine){ttCineTick(dt);return}if(chCine){chCineTick(dt);return}if(bwCine){bwCineTick(dt);return}
+  dtrTick(dt);/* going through a door to another map */
   beatT+=dt;if(beatT>=BEAT){beatT-=BEAT;onBeat()}pulse=Math.max(0,pulse-dt*3);shake=Math.max(0,shake-dt);
 
   if(bait){bait.life-=dt;if(bait.life<=0){bait=null;baitCd=BAIT_CD;updBtns()}}else if(baitCd>0){const was=Math.ceil(baitCd);baitCd=Math.max(0,baitCd-dt);if(Math.ceil(baitCd)!==was)updBtns()}

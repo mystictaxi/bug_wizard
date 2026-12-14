@@ -1,17 +1,21 @@
 {
   "_notes": [
     "the forest test: one stretch of old forest under the moon, ringed by a treeline you can't pass",
-    "role forest: the builder fills it with trees, bushes, boulders and a dirt trail (gardenLayout's forest recipe)"
+    "role forest: the builder fills it with trees, bushes, boulders and a dirt trail (gardenLayout's forest recipe)",
+    "the abbey (a test of going indoors): its front stands across the top of the forest behind a small forecourt (abbey_front); its doors (option to) lead into the flooded abbey (crypt.json)"
   ],
   "W": 84,
   "H": 74,
   "start": [42.5, 64.5],
   "supply": [14.5, 64.5],
   "regions": [
-    {"id": "forest", "name": "Forest", "kind": "room", "grade": "outer", "role": "forest", "wing": "forest", "rot": 0, "out": 1, "floor": "turf", "rects": [[6, 6, 72, 64]]}
+    {"id": "forest", "name": "Forest", "kind": "room", "grade": "outer", "role": "forest", "wing": "forest", "rot": 0, "out": 1, "floor": "turf", "rects": [[6, 6, 72, 64]]},
+    {"id": "abbey_front", "name": "Abbey", "kind": "room", "grade": "outer", "role": "front", "wing": "abbey", "rot": 0, "out": 1, "floor": "flag", "rects": [[33, 3, 20, 3]]}
   ],
   "ground": [],
-  "doors": [],
+  "doors": [
+    [41, 2, 4, 1, "wood", null, {"to": "crypt", "pal": "abbey"}]
+  ],
   "stairs": [],
   "drop": [],
   "piles": [],

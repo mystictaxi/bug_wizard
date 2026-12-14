@@ -676,6 +676,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   drawFireOverWalls(i0,i1,j0,j1);
   if(gard&&gard.forest)fCanopy(j0,j1);/* the crags are open: no canopy, their edge crags (crgEdge) *//* the forest's canopy over its edges, over every layer (src/outdoors/forest-canopy.js) */
   drawFlSplash();/* fire splashing on big enemies, over their bodies */
+  dtrOver(drawPlayerLit);/* going through a door to another map: the world goes black round him and the door */
   // foe health bars are read-outs, not part of the body: drawn after the walls so a wall never hides them
   for(const b of beetles){if(!vis(b.x,b.y,12))continue;/* the rhino's charge line, over the grass so it always reads (owner, Dec 9); no dotted square on its next step */
     if(b.state==='aim')chargeBand(b,b.dx,b.dy,1);else if(b.state==='walk'){const p=plan(b);if(p.aim)chargeBand(b,p.dx,p.dy,1)}}
