@@ -7838,7 +7838,7 @@ piece('ladder',{kind:'prop',label:'Ladder (Action climbs to the floor above; woo
 // Level JSON: "crumble": [{"at": [x, y], "w": 2, "kind": "wall"}, {"at": [x, y], "w": 2, "h": 1, "kind": "heap"}]
 //   wall: tiles of an existing wall row (its face shows to the south); heap: free-standing masonry that blocks w x h floor tiles.
 // Other code can add one with crumAdd({x, y, w, h, kind, art}) (art draws the thing itself; crumTell then marks it).
-const CRUM={S:18/* solid code of a heap's tiles (drawn here, not by drawSolid) */,REACH:.5/* tiles past BOMB_R a bomb still reaches */,DUST:3.4/* s between trickles */,V:1/* crack style (crumTell) */,AT:20/* art px up the face to the break's middle: about his eyes */,FALL:.7/* s a trickle takes */,
+const CRUM={S:18/* solid code of a heap's tiles (drawn here, not by drawSolid) */,REACH:.5/* tiles past BOMB_R a bomb still reaches */,DUST:3.4/* s between trickles */,V:0/* crack style (crumTell): steps through the mortar */,AT:20/* art px up the face to the break's middle: about his eyes */,FALL:.7/* s a trickle takes */,
   STONE:{K:'#020208',f:'#1b2050',d:'#11153c',l:'#262d68',e:'#1f276a',t:'#262d68',T:'#3a4490'}/* the wall's ashlar: face, shade, lit edge, left edge, top, top's lip */,
   HEAP:{K:'#020208',f:'#362e72',d:'#183165',l:'#362e72',e:'#362e72',t:'#5c92c8',T:'#6a9ad0'}/* fallen blocks: set a step up, since the prop light darkens a prop by at least .38 in the NES look: tops come out the floor's lit blue, faces the walls' purple */};
 let CRUMS=[],crumOf=null,CRUMB=[];
