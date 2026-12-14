@@ -14,7 +14,7 @@
   ],
   "ground": [],
   "doors": [
-    [41, 2, 4, 1, "wood", null, {"to": "crypt", "pal": "abbey"}]
+    [41, 2, 4, 1, "wood", null, {"to": "crypt", "pal": "church", "iron": 1}]
   ],
   "stairs": [],
   "drop": [],
