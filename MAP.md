@@ -148,7 +148,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 25 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, abFront, apCX, apRails, L1SW, L1UP, L1, apIn, cellRect |
-| `levels/crypt.js` | 217 | L1CR, CRY_G, cryptLayout, cryptChests, J0start, cryptAbbey, cryptRooms, cryptChapelBug, cryptAbbeyOrbs, cryptChestOrbs, cryptChestTick, cryptDress, cryptWalls, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs |
+| `levels/crypt.js` | 219 | L1CR, CRY_G, cryptLayout, cryptChests, J0start, cryptAbbey, cryptRooms, cryptChapelBug, cryptAbbeyOrbs, cryptChestOrbs, cryptChestTick, cryptDress, cryptWalls, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs |
 | `levels/crypt-bell.js` | 157 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptInChurch, cryptAltarField, cryptWade, cryptLeash, cryptHordeGround, cryptHordeRefill, MZR, cryptHeadFound, cryptMazeRise, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, cryptTollTick, cryptAltarQueue |
 | `levels/crypt-flotsam.js` | 45 | FLOT, FLOT_K, cryptFlotLay, cryptFlotTick, cryptFlotQueue, cryptFlotDraw |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
@@ -244,7 +244,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture/weapon_rack.js` | 5 | — |
 | `props/furniture/altar.js` | 14 | — |
 | `props/furniture/door_wood.js` | 4 | — |
-| `world/wood-doors.js` | 143 | WDR, WD_PAL, WDOORS, wdPal, wdIdx, wdPlace, wdAdopt, wdOf, wdWhole, wdNear, wdBarred, WD_SAY, wdOpen, wdAng, wdFade, WD_B4, wdLeaf, dwOpenH, dwArch, wdFit, wdDark, wdArchTop, wdArchDraw, wdFillDraw, wdDraw, wdQueue |
+| `world/wood-doors.js` | 151 | WDR, WD_PAL, WDOORS, wdPal, wdIdx, wdPlace, wdAdopt, wdOf, wdWhole, wdNear, wdBarred, WD_SAY, wdOpen, wdAng, wdFade, WD_B4, wdLeaf, dwOpenH, dwArch, wdFit, wdDark, wdArchTop, wdArchDraw, wdFillDraw, wdDraw, wdDraw0, wdQueue |
 | `world/door-travel.js` | 39 | DTR, DTR_MAP, DTR_MAPS, dtrGo, dtrLeaveNear, dtrLeave, dtrTurn, dtrTick, dtrCam, dtrSwap, dtrOver |
 | `world/ladders.js` | 97 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `props/furniture/fountain.js` | 26 | — |
@@ -260,7 +260,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/wall/tapestry.js` | 10 | — |
 | `props/wall/painting.js` | 35 | — |
 | `props/wall/shield.js` | 18 | — |
-| `props/wall/crypt_wall.js` | 59 | CRYWT, buildCryptWallTex, cryWallTex, CRY_ALG, cryAlgaeRun, cryptFoot, CRY_GRIME, cryptMazeWall, cryptGrime |
+| `props/wall/crypt_wall.js` | 64 | CRYWT, buildCryptWallTex, cryWallTex, CRY_ALG, cryAlgaeRun, AB_ALG, abbeyAlgae, cryptFoot, CRY_GRIME, cryptMazeWall, cryptGrime |
 | `props/doors/door_arch.js` | 9 | — |
 | `props/doors/door_barricade.js` | 14 | — |
 | `props/doors/door_barred.js` | 11 | — |
@@ -280,7 +280,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 51 | BSPR, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/garden-setup.js` | 183 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
+| `outdoors/garden-setup.js` | 185 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps |
 | `outdoors/garden-art.js` | 321 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 107 | GRS, nesBig, NGR, NGR_DEAD, nesTuftDraw, nesLv, nesBake, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 88 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, BAR_RED |

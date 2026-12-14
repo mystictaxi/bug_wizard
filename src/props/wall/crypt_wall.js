@@ -39,6 +39,11 @@ function cryAlgaeRun(R,gx0,w,maxUp,sd){const hh=(a,q)=>((((a+7)*2654435761)^((q+
   for(let q=0;q<5;q++){const qa=hh(gx0+q*7,20+q);if(qa>.55)continue;const ax=Math.floor(hh(gx0,30+q)*(w-2)),ay=14+Math.floor(hh(gx0,40+q)**1.5*Math.max(1,maxUp-16));if(ay>=maxUp-1)continue;
     const bw=2+Math.floor(hh(gx0,50+q)*3),bh=1+Math.floor(hh(gx0,60+q)*2);for(let yy=0;yy<bh;yy++)for(let xx=0;xx<bw;xx++)if(H2(gx0+ax+xx,yy,70+q)>.25)R(ax+xx,-(ay+yy),1,1,H2(gx0+ax+xx,yy,80+q)<.4?CRY_ALG[1]:CRY_ALG[2]);
     if(hh(gx0,90+q)<.5){const dl=2+Math.floor(hh(gx0,95+q)*4);for(let d=1;d<=dl;d++)R(ax+Math.floor(bw/2),-(ay-d),1,1,CRY_ALG[1])}}}
+/* the abbey's front, outside (top of the forest): the same algae up its walls as on its doors and inside */
+const AB_ALG=new Map();/* painted once a column, then stamped */
+function abbeyAlgae(i,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),up=Math.max(2,Math.floor(fh/u)-2),key=i+'|'+up+'|'+u;let c=AB_ALG.get(key);
+  if(!c){c=document.createElement('canvas');c.width=24*u;c.height=(up+4)*u;const g=c.getContext('2d'),R=(a,b,w,h,col)=>{g.fillStyle=col;g.fillRect(a*u,(up+2+b)*u,Math.max(1,w)*u,Math.max(1,h)*u)};cryAlgaeRun(R,i*16,16,up,47);if(AB_ALG.size>400)AB_ALG.clear();AB_ALG.set(key,c)}
+  ctx.drawImage(c,Math.round(x),Math.round(yb)-(up+2)*u)}
 function cryptFoot(i,j,k,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(yb+b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))};
   /* damp: the stone darkens two tiles up from the water */{const g=ctx.createLinearGradient(0,yb-u*32,0,yb);g.addColorStop(0,'rgba(2,6,10,0)');g.addColorStop(1,'rgba(2,6,10,.35)');ctx.fillStyle=g;ctx.fillRect(x,Math.max(yb-u*32,yb-fh),TS,Math.min(u*32,fh))}
   cryAlgaeRun(R,i*16,16,Math.max(2,Math.floor(fh/u)-2),31)}

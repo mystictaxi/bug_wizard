@@ -1194,6 +1194,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   /* the abbey: the hand-laid south half, as the level file gives it, and the cloister's arcade (piers round the garth, 5 apart) */
   for(const a of J.abbey||[])R.push(Object.assign({},base,{role:'abbey',wing:'abbey',grade:'chamber'},a));
   {const c=(J.abbey||[]).find(a=>a.id==='ab_cloister');if(c){const[x,y,w,h]=c.rects[0],m=x+w/2;/* the cloister: a hall of piers 4 apart all through it, the walk from the refectory to the church doors kept clear down the middle */for(let yy=y+3;yy<y+h-2;yy+=4)for(const dx of[-8,-4,3,7])cols.push([m+dx,yy,1,4.4,'pier'])/* mirrored about the walk: two clear tiles from each side wall to the outer piers, as in the scriptorium */}}
+  {const c=(J.abbey||[]).find(a=>a.id==='ab_gate');if(c){const[x,y,w]=c.rects[0],m=x+w/2;/* the gatehouse: two piers, one either side of the way up the middle */for(const dx of[-5,4])cols.push([Math.round(m+dx),y+3,1,4.4,'pier'])}}
   {const c=(J.abbey||[]).find(a=>a.id==='ab_court');if(c){const[x,y,w,h]=c.rects[0];/* the scriptorium: piers, desks, piers on both sides of the walk */const m=Math.round(x+w/2);for(const yy of[y+3,y+h-4])for(const xx of[m-14,m-3,m+2,m+13])cols.push([xx,yy,1,4.4,'pier'])/* each side: a pair of piers, the desks (books centred over them), a pair of piers by the walk, two clear tiles between each pair and the desks */}}
   J.regions=R;J.deep=[];J.cols=cols;levelIn(J);return J}
 // the statue halls: stone monks at prayer on plinths (2x2 tiles) in two rows of two, on the
@@ -1246,8 +1247,9 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   {/* set against walls and the room's own edges on purpose, so not held to the doorway clearance */const P2=(x,y,f,v,d)=>{const k=x+y*W;if((solid[k]&&solid[k]!==11)||AB[k]<0)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true};
   {const r=RR('ab_gate');if(r){/* no barricade (it didn't read): a few pews shoved about at odd angles, the way up the middle left clear; boards float in the flood */
     const[x,y]=r,st=J0start(),PW=(a,b,d)=>{if(Math.abs(a+.5-st[0])<2.6&&Math.abs(b+.5-st[1])<2.6)return;P2(a,b,FT.PEW,2,d)};
-    for(const[a,b,n,d]of[[5,1,2,0],[6,3,3,1],[11,1,3,1],[11,5,2,0]])for(let q=0;q<n;q++)PW(x+a+(d?0:q),y+b+(d?q:0),d)
-    /* one hall, its south wall straight out from the entrance notch both ways; the porter's table, chair and barrel in its west end */P2(x+1,y+2,FT.STABLE,2);P2(x+1,y+3,FT.CHAIR,2,0);P2(x,y+5,FT.BARREL,3)}}}
+    /* one hall, its south wall straight out from the entrance notch both ways: the pews set back against its outer walls (west, east, and the
+       south wall either side of the way in), nothing else on the floor but the two piers and the debris afloat */
+    for(const[a,b,n,d]of[[1,1,4,1],[16,1,4,3],[2,6,4,0],[12,6,4,0]])for(let q=0;q<n;q++)PW(x+a+(d===0?q:0),y+b+(d===0?0:q),d)}}}
   // the scriptorium, by the gate: rows of sloped writing desks either side of the walk up the middle, each with its stool, facing north to
   // the light; shelves of books along the north wall. The books are in the water now (crypt-flotsam.js)
   {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the walk's middle line (between tiles m-1 and m) */;for(const dx of[-11,-7,5,9])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx;/* mirrored about the walk */
@@ -1706,10 +1708,10 @@ function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int1
     // the chapel: a stained-glass window in every bay between the shafts along its north wall, centred in the bay
     /* the monastery's abbey: the castle chapel's windows along the north walls of its church (stained glass, the choir), refectory, chapter house
        and dormitory (plain glass), evenly spaced on each run of wall; long flooded and left, some panes are broken out, a few windows badly */
-    /* the abbey's front (top of the forest): one stained window centred in each stretch of wall either side of the doors */
+    /* the abbey's front (top of the forest): one window (the abbey's broken clear glass) centred in each stretch of wall either side of the doors */
     if(r.role==='front'&&r.wing==='abbey'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,G2=L1.grand,dr=(L1.doors||[]).find(q=>q[1]===wy),rl=G2&&G2.banister.filter(q=>q[1]===ry).map(q=>q[0]+.5),side=dr&&s0<dr[0],rail=rl&&rl.length?(side?Math.min(...rl):Math.max(...rl)):null,mid=dr&&rail!=null?(side?(rail+dr[0])/2:(dr[0]+dr[2]+rail)/2):s0+L/2/* centred between the balustrade's rail and the doors */,x0=mid-1.5,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);s0=-1;if(L<4)continue;
         let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;
-        decor.push({kind:'window',stained:1,clear:0,broke:Math.random()<.6?3+Math.floor(Math.random()*7):0/* broken here and there */,lift:0,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}continue}
+        const rb=Math.random();decor.push({kind:'window',stained:0,clear:1,broke:rb<.25?0:rb<.7?2+Math.floor(Math.random()*4):7+Math.floor(Math.random()*8)/* the abbey's own windows, inside: clear leaded glass, panes broken out, a few badly */,lift:0,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}continue}
     if(r.role==='abbey'&&/^(ab_choir|swarm_ref|ab_chapter|ab_dorm|ab_kitchen)$/.test(r.id)){const st=r.id==='ab_choir';for(const[rx,ry,rw]of r.rects){const wy=ry-1;
       for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,n=fitN(L,3,99);
         for(const x0 of n>0?winRow(s0,x,3,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
@@ -7422,7 +7424,15 @@ function wdArchDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,K='#08070a',S=['#3a4466',
 function wdFillDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,S=['#3a4466','#2c3450','#1a1e30'],T=d.fill;
   for(let gx=0;gx<Wpx;gx++){const vt=wdArchTop(d,gx);for(let y=-T;y<-H-1+vt;y++){const yy=y+T,row=yy>>3,m=(yy&7)===7||((gx+(row&1)*8)&15)===15;R(gx,y,1,1,m?S[2]:(yy&7)===0?S[0]:S[1])}}}
 /* draw a whole door at its foot line: shut, swinging, or open against its jambs */
-function wdDraw(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=d.h||WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
+/* a shut, whole, still door is painted once into its own canvas and stamped each frame (perf: a mossy leaf is thousands of little runs, and a door
+   is drawn three times a frame: the world, the outline mask and the rim pass) */
+function wdDraw(d){wdFit(d);const u=Math.max(1,Math.round(TS/16));
+  if(wdAng(d)!==0||t-d.rt<WDR.RATTLE||d.ks.some(k=>furn[k]!==FT.DOOR||fburn[k]>0)){wdDraw0(d);return}
+  const H=d.h||WDR.H,Wpx=d.w*16,PL=12,PT=H+48,PB=8,key=[u,H,d.locked?1:0,d.st,d.rise||0,d.fill?1:0].join('|');
+  if(!d.cc||d.ccK!==key){const c=d.cc||document.createElement('canvas');c.width=(Wpx+PL*2)*u;c.height=(PT+PB)*u;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+    const sv=ctx,fx=X(d.x),fy=Y(d.y)+TS;ctx=g;g.save();g.setTransform(1,0,0,1,PL*u-Math.round(fx),PT*u-Math.round(fy));try{wdDraw0(d)}finally{g.restore();ctx=sv}d.cc=c;d.ccK=key;d.ccF=[fx%1,fy%1]}
+  ctx.drawImage(d.cc,Math.round(X(d.x))-PL*u,Math.round(Y(d.y)+TS)-PT*u)}
+function wdDraw0(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=d.h||WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
     rat=d.st==='shut'&&t-d.rt<WDR.RATTLE?((Math.floor((t-d.rt)*30)&1)?u:-u):0;
   const R=(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=MU(c);ctx.fillRect(Math.round(fx+px*u+rat),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))};
   const leaf=(q,hx,dir)=>{/* q: which leaf; hx: its hinge, in art px from the door's west edge; dir: 1 opens to the east of the hinge, -1 west */
@@ -7947,6 +7957,11 @@ function cryAlgaeRun(R,gx0,w,maxUp,sd){const hh=(a,q)=>((((a+7)*2654435761)^((q+
   for(let q=0;q<5;q++){const qa=hh(gx0+q*7,20+q);if(qa>.55)continue;const ax=Math.floor(hh(gx0,30+q)*(w-2)),ay=14+Math.floor(hh(gx0,40+q)**1.5*Math.max(1,maxUp-16));if(ay>=maxUp-1)continue;
     const bw=2+Math.floor(hh(gx0,50+q)*3),bh=1+Math.floor(hh(gx0,60+q)*2);for(let yy=0;yy<bh;yy++)for(let xx=0;xx<bw;xx++)if(H2(gx0+ax+xx,yy,70+q)>.25)R(ax+xx,-(ay+yy),1,1,H2(gx0+ax+xx,yy,80+q)<.4?CRY_ALG[1]:CRY_ALG[2]);
     if(hh(gx0,90+q)<.5){const dl=2+Math.floor(hh(gx0,95+q)*4);for(let d=1;d<=dl;d++)R(ax+Math.floor(bw/2),-(ay-d),1,1,CRY_ALG[1])}}}
+/* the abbey's front, outside (top of the forest): the same algae up its walls as on its doors and inside */
+const AB_ALG=new Map();/* painted once a column, then stamped */
+function abbeyAlgae(i,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),up=Math.max(2,Math.floor(fh/u)-2),key=i+'|'+up+'|'+u;let c=AB_ALG.get(key);
+  if(!c){c=document.createElement('canvas');c.width=24*u;c.height=(up+4)*u;const g=c.getContext('2d'),R=(a,b,w,h,col)=>{g.fillStyle=col;g.fillRect(a*u,(up+2+b)*u,Math.max(1,w)*u,Math.max(1,h)*u)};cryAlgaeRun(R,i*16,16,up,47);if(AB_ALG.size>400)AB_ALG.clear();AB_ALG.set(key,c)}
+  ctx.drawImage(c,Math.round(x),Math.round(yb)-(up+2)*u)}
 function cryptFoot(i,j,k,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(yb+b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))};
   /* damp: the stone darkens two tiles up from the water */{const g=ctx.createLinearGradient(0,yb-u*32,0,yb);g.addColorStop(0,'rgba(2,6,10,0)');g.addColorStop(1,'rgba(2,6,10,.35)');ctx.fillStyle=g;ctx.fillRect(x,Math.max(yb-u*32,yb-fh),TS,Math.min(u*32,fh))}
   cryAlgaeRun(R,i*16,16,Math.max(2,Math.floor(fh/u)-2),31)}
@@ -8667,7 +8682,7 @@ piece('column_cobble',{kind:'column',style:'cobble',label:"Column (cobble)",stud
 // in the depth pass at its own row, lit by the shared model (wallLight/propTone with the cold cast on wood and leaves, rimLight), aged like
 // the walls (ageStone), grounded with contact shadows. The moon is high behind the north wall: a cold ambient (MOON_B), a cold rim from the
 // north, and long soft shadows thrown toward you.
-let gard=null;const MOON_B=NESA?0:.4,MOONC='130,160,235';
+let gard=null;const FOREST_LEDGES=0;/* the forest's terraces and cliffs: off for now */const MOON_B=NESA?0:.4,MOONC='130,160,235';
 // the wind: always a breeze, never quite steady (its strength wanders), and now and then a gust picks up, holds, and dies away.
 // WIND.g is the gust (0 breeze .. ~1.5 strong), WIND.ph the waves' phase (they roll faster in a gust)
 const FOR_CR=6;/* the forest's rounded corners: radius in tiles */
@@ -8734,8 +8749,8 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       // and never overlapping (owner, Dec 9): what you see of each (its art's visible box, in tiles round its foot) keeps clear of every other's
       pick=(x,y)=>{const TK=[1,2,5,9,13]/* only these five trunks (owner, Dec 9: cut down from fourteen); no snags (index%8===3) */,s=TS0[TK[Math.floor(rn()*TK.length)]];const sd=s*7919+Math.floor(rn()*2)*8/* bit 3: broken off or a dead point */;return{x,y,R:20+(s%7),sd,ck:'f'+s+'_'+((sd>>>3)&1),v:TS0.indexOf(s),simple:1,dt:1}},
       vbox=t=>{if(!t._vb){const A=gTreeSimple(t),b=A.vb,wx=t.x+.5,wy=t.y+.5;t._vb=[wx+(b[0]-A.ax)/16,wy+(b[1]-A.ay)/16,wx+(b[2]-A.ax)/16,wy+(b[3]-A.ay)/16];delete t.art}return t._vb},
-      clash=c=>{const a=vbox(c);/* nor over the abbey's platform, steps or rails */if(G.abbey){const A=G.abbey;if(a[0]<A.x1+3&&A.x0-3<a[2]&&a[1]<A.fy+2)return true}/* nor in front of a ledge's face (owner, Dec 9: trees hid the rock) */if(LDG&&ldgHits(a[0],a[1],a[2],a[3]))return true;/* nor over a pond, its reeds or its muddy rim (owner, Dec 9) */if(G.pools.some(Q=>a[0]<Q.x+Q.r*(Q.sx||1)+2.2&&Q.x-Q.r*(Q.sx||1)-2.2<a[2]&&a[1]<Q.y+Q.r+2&&Q.y-Q.r-2.4<a[3]))return true;return G.trees.some(t=>{const dx=Math.abs(t.x-c.x),dy=Math.abs(t.y-c.y),b=vbox(t);return(dy===0&&dx<20)||(dy<2&&dx<8)||(a[0]<b[2]+.3&&b[0]<a[2]+.3&&a[1]<b[3]+.3&&b[1]<a[3]+.3)})};
-    if(!G.road)/* the road: level ground */(G.crag?bogLayout:ldgGen)(G,rx,ry,rw,rh,rn,mark);/* the ledges before anything else: nothing straddles an edge (src/world/ledges.js) */
+      clash=c=>{const a=vbox(c);/* nor over the abbey's platform, steps or rails */if(G.abbey){const A=G.abbey,B=L1.grand.banister,bx0=Math.min(...B.map(r=>r[0])),bx1=Math.max(...B.map(r=>r[0]+r[2]));if(a[0]<bx1+1&&bx0-1<a[2]&&a[1]<A.fy+2)return true}/* (only the steps and rails: up to the building's sides the wood comes right in) *//* nor in front of a ledge's face (owner, Dec 9: trees hid the rock) */if(LDG&&ldgHits(a[0],a[1],a[2],a[3]))return true;/* nor over a pond, its reeds or its muddy rim (owner, Dec 9) */if(G.pools.some(Q=>a[0]<Q.x+Q.r*(Q.sx||1)+2.2&&Q.x-Q.r*(Q.sx||1)-2.2<a[2]&&a[1]<Q.y+Q.r+2&&Q.y-Q.r-2.4<a[3]))return true;return G.trees.some(t=>{const dx=Math.abs(t.x-c.x),dy=Math.abs(t.y-c.y),b=vbox(t);return(dy===0&&dx<20)||(dy<2&&dx<8)||(a[0]<b[2]+.3&&b[0]<a[2]+.3&&a[1]<b[3]+.3&&b[1]<a[3]+.3)})};
+    if(!G.road&&(G.crag||FOREST_LEDGES))/* the road: level ground; the forest's ledges are off for now */(G.crag?bogLayout:ldgGen)(G,rx,ry,rw,rh,rn,mark);/* the ledges before anything else: nothing straddles an edge (src/world/ledges.js) */
     // ponds first, so the trees keep clear of them: two or three, big enough to read as little ponds (5-8 tiles across), off the trail
     G.pools=[];
     // the swamp (owner, Dec 9): one really big pond, a long oval as near the forest's middle as the ledges and the trail allow, scummed over from shore to shore, a couple of trees standing in it
@@ -8749,7 +8764,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
         if(!ok||G.pools.some(Q=>Q!==Q0&&Math.hypot((Q.x-x)/(Q.sx||1),Q.y-y)<.9*(Q.r*(Q.sx||1)+r2)+1.1)||G.isle&&Math.hypot(x-G.isle.x,y-G.isle.yb)<r2+8||Math.hypot(x-L1.start[0],y-L1.start[1])<r2+6)continue;
         G.pools.push({x,y,r:r2});made++;break}}bogBoardPools(G,rn)}
     // the treeline: along the north and south edges each trunk steps in or out a few rows from its neighbours, so the edge is ragged, not a row
-    for(const[x0,y0,dx,dy,n]of[[rx+2,ry+1,1,0,rw-4],...(G.road?[]/* the road: nothing south of it stands in front of the cart */:[[rx+2,ry+rh-2,1,0,rw-4]]),[rx+1,ry+3,0,1,rh-6],[rx+rw-2,ry+3,0,1,rh-6]])for(let s=0;s<n;s+=4+Math.floor(rn()*3)){if(G.abbey&&dx&&y0<ry+3&&x0+s>G.abbey.x0-4&&x0+s<G.abbey.x1+3){rn();continue}/* the way up to the abbey's doors stays open */
+    for(const[x0,y0,dx,dy,n]of[[rx+2,ry+1,1,0,rw-4],...(G.road?[]/* the road: nothing south of it stands in front of the cart */:[[rx+2,ry+rh-2,1,0,rw-4]]),[rx+1,ry+3,0,1,rh-6],[rx+rw-2,ry+3,0,1,rh-6]])for(let s=0;s<n;s+=4+Math.floor(rn()*3)){if(G.abbey&&dx&&y0<ry+3&&x0+s>=G.abbey.x0+1&&x0+s<=G.abbey.x1-2){rn();continue}/* the way up to the abbey's doors stays open */
       const inw=y0>ry+2?-1:1,o0=Math.floor(rn()*6);for(let k=0;k<6;k++){const o=(o0+k)%6,x=x0+dx*s+(dy?Math.floor(rn()*2):0),y=dx?y0+inw*o:y0+dy*s;if(ok(x,y)){const c=pick(x,y);if(!clash(c)){tree(x,y,1,c);break}}}}
     for(const t of G.trees)mark(t.x-4,t.y-3,9,8,0);
     // the forest's wall (owner, Dec 9: "intuitive that you can't go any further"): outside the edge, trunks packed shoulder to shoulder two deep on the
@@ -8758,7 +8773,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     G.edgeT=[];{const TK=[1,2,5,9,13],put=(x,y,lo)=>{const s=TS0[TK[Math.floor(rn()*TK.length)]];G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo,lx:Math.min(rx+rw-.5,Math.max(rx+.5,x+.5)),ly:Math.min(ry+rh-.5,Math.max(ry+.5,y+1.6))})};
       for(let d=0;d<2;d++){const st=()=>2+Math.floor(rn()*2),j=()=>Math.floor(rn()*2);
         /* round a corner (G.edgeCs) the wall's trunks follow the arc, so the wall runs unbroken into the side walls (owner, Dec 10) */const CN=(G.edgeCs||[]).filter(c=>c.sy<0),cN=x=>CN.find(c=>(x+.5-c.cx)*c.sx>0),cS=(y,s)=>(G.edgeCs||[]).find(c=>c.sx===s&&(y+.5-c.cy)*c.sy>0);
-        if(!d)for(let x=rx-5;x<rx+rw+5;x+=st()){const c=cN(x);if(c){const ex=Math.abs(x+.5-c.cx);if(ex>c.R){rn();rn();continue}/* same draws as a placed trunk: the rest of the map stays as it was */j();put(x,Math.round(c.cy-Math.sqrt(c.R*c.R-ex*ex))-1,0);continue}if(G.abbey&&x>G.abbey.x0-3&&x<G.abbey.x1+2){j();continue}/* the abbey stands here */put(x,ry-1-j()+Math.floor(G.edgeD.N[Math.max(0,Math.min(W-1,x))]||0),0)}/* north: one row, on the creeping edge, black behind (owner, Dec 9) */
+        if(!d)for(let x=rx-5;x<rx+rw+5;x+=st()){const c=cN(x);if(c){const ex=Math.abs(x+.5-c.cx);if(ex>c.R){rn();rn();continue}/* same draws as a placed trunk: the rest of the map stays as it was */j();put(x,Math.round(c.cy-Math.sqrt(c.R*c.R-ex*ex))-1,0);continue}if(G.abbey&&x>=G.abbey.x0&&x<=G.abbey.x1-1){j();continue}/* the abbey stands here: the wood's wall runs right up to its sides */put(x,ry-1-j()+Math.floor(G.edgeD.N[Math.max(0,Math.min(W-1,x))]||0),0)}/* north: one row, on the creeping edge, black behind (owner, Dec 9) */
         for(let y=ry+d;y<ry+rh+1;y+=st()){for(const s of[-1,1]){const c=cS(y,s),o=2+2*d+j();if(c){const ey=Math.abs(y+.5-c.cy);if(ey>c.R||c.sy>0){rn();continue}/* the south corners: no trunks (the south has only treetops), or they'd stand in front of you */const ax=c.cx+s*Math.sqrt(c.R*c.R-ey*ey);put(Math.round(ax+s*(.5+2*d))-(s<0?1:0),y,0);continue}/* round the arc a tile out, like the north row, so the dark doesn't eat them */put(s<0?rx-o:rx+rw-1+o,y,0)}}/* west, east */
         /* south: no trunks, the canopy's treetops (src/outdoors/forest-canopy.js) */}}
     G.bushes=[];for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const e=Math.min(x-rx,y-ry,rx+rw-1-x,ry+rh-1-y);if(e>1||occ[k]||solid[k]||G.path[k])continue;if(rn()<.55){/* no bushes in the forest (owner, Dec 9): the rim stays plain grass, the wall behind it stops you */}}
@@ -8819,6 +8834,8 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(G.wet[k]||solid[k]||G.path[k]||(LDG&&LDG.F[k]))continue;let dm=9;for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++)if(G.wet[k+c+b*W])dm=Math.min(dm,Math.max(Math.abs(b),Math.abs(c)));if(dm>2)continue;
       const near=G.wet[k-W]||G.wet[k-W-1]||G.wet[k-W+1]||(dm===2&&(G.wet[k-2*W]||G.wet[k-2*W-1]||G.wet[k-2*W+1])),far=!near&&(G.wet[k+W]||G.wet[k+2*W]),side=!near&&!far;
       if(near){G.weed[k]=0;G.grass[k]=dm===1?(rn()<.6?1:0):1}else if(far){G.grass[k]=dm===1?1:2;if(rn()<(dm===1?.55:.4))G.weed[k]=1+BK[Math.floor(rn()*BK.length)]}else{G.grass[k]=1;if(rn()<(dm===1?.3:.35))G.weed[k]=1+BK[Math.floor(rn()*BK.length)];else G.weed[k]=0}}}/* no blades lean out over the water from the bank (owner, Dec 9): bare at the edge, short a tile back *//* ...but a few reeds stand out in it here and there, rings round their stems (gDrawPools) */
+  if(G.abbey){/* the abbey's foot: overgrown, tall weeds and long grass thick against the building either side of the steps */const AB=G.abbey,OG=[...GPI('weed'),...GPI('dock'),...GPI('thistle'),...GPI('fern'),...GPI('burdock'),...GPI('butterbur'),...GPI('umbel')];
+    for(let y=AB.y0;y<=AB.y1+3;y++)for(let x=AB.x0-3;x<=AB.x1+2;x++){const k=x+y*W;if(x<0||x>=W||solid[k]||lvl[k]||stair[k]||(grandMask&&grandMask[k])||G.path[k])continue;G.grass[k]=2;if(rn()<.85-Math.max(0,y-AB.y1)*.18)G.weed[k]=1+OG[Math.floor(rn()*OG.length)]}}
   if(G.abbey&&grandMask){/* the abbey's platform and steps: the approach's, weeds up through the cracks (bare up the middle before the doors), and weeds bunched at the wall's foot */
     const SW=[...GPI('sprig'),...GPI('fern'),...GPI('dock')],AB=G.abbey;for(let k=W;k<N-W;k++){if(!grandMask[k]||!lvl[k]||solid[k])continue;const dm=Math.min(1,Math.abs(k%W+.5-AB.cx)/7),nr=[1,-1,W,-W].some(d=>furn[k+d]===FT.RUBBLE);if(!stair[k]&&dm<.85&&!nr)continue;if(rn()<.03+.14*dm+(nr?.35:0))G.weed[k]=1+SW[Math.floor(rn()*SW.length)]}}
   if(APM){const OG=[...GPI('weed'),...GPI('dock'),...GPI('thistle'),...GPI('fern'),...GPI('burdock'),...GPI('butterbur'),...GPI('umbel')];for(let y=ry;y<ry+5;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]||G.path[k]||lvl[k])continue;G.grass[k]=2;if(rn()<.92-(y-ry)*.17)G.weed[k]=1+OG[Math.floor(rn()*OG.length)]}
@@ -10892,7 +10909,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);draw.hjE=jE;{const p
     const nk=wallNicks(i,j,k,x,top,yb,face,h);if(nk){ctx.save();ctx.beginPath();ctx.rect(x-TS*3,top-TS*2,TS*7,yb-top+TS*4);for(const[a2,b2,c2,d2]of nk)ctx.rect(a2,b2,c2,d2);ctx.clip('evenodd')}
     if(face){const fy=top+TS,fh=yb-fy;ctx.imageSmoothingEnabled=false;wallTexCol(i,j+1-h,j+1-hsS,x,yb,j+1);
       if(!(pit&&pit[k+W])){const g=ctx.createLinearGradient(0,yb-TS*.8,0,yb);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.55)');ctx.fillStyle=g;ctx.fillRect(x,yb-TS*.8,TS,TS*.8)}
-      if((APM||gard&&gard.abbey&&j<=gard.abbey.y1)&&h>=4&&!(pit&&pit[k+W]))apFoot(i,j,k,x,yb);if(CRM&&CRY&&CRY.d[k+W])cryptFoot(i,j,k,x,yb,fh);if(CRM&&cryptMazeWall(i,j))cryptGrime(i,j,k,x,yb,fh);/* the head's maze: fouler *//* the crypt: algae up from the water */
+      if((APM||gard&&gard.abbey&&j<=gard.abbey.y1)&&h>=4&&!(pit&&pit[k+W]))apFoot(i,j,k,x,yb);if(!APM&&gard&&gard.abbey&&j<=gard.abbey.y1&&i>=gard.abbey.x0&&i<=gard.abbey.x1)abbeyAlgae(i,x,yb,fh);if(CRM&&CRY&&CRY.d[k+W])cryptFoot(i,j,k,x,yb,fh);if(CRM&&cryptMazeWall(i,j))cryptGrime(i,j,k,x,yb,fh);/* the head's maze: fouler *//* the crypt: algae up from the water */
       if(v===6){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh){const ow=TS*1.4,oh=Math.min(fh-TS*.2,TS*1.05),ox=x+TS-ow/2,oy=yb-oh;ctx.fillStyle='#3a4aa0';ctx.fillRect(ox-TS*.15,oy-TS*.2,ow+TS*.3,TS*.2);ctx.fillStyle='#04030a';ctx.fillRect(ox,oy,ow,oh)}}}
     {const e1=Math.max(1,Math.round(TS/16));ctx.fillStyle='#1b2050';ctx.fillRect(x,top,TS,TS);ctx.fillStyle='#262d68';if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e1);if(face){ctx.fillStyle='#0b0e26';ctx.fillRect(x,top+TS-e1,TS,e1)}}
     if(CRM&&NESA&&CMK){/* the crypt: the wall tops take no light (owner, Dec 10): marked in the keep mask, which the palette pass leaves dark; a face drawn later clears its own part of it */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());g2.fillStyle='#0000ff';g2.fillRect(x,top,TS,TS);if(face)g2.clearRect(x,top+TS,TS,yb-top-TS);g2.restore();CMK.any=1}

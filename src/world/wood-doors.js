@@ -117,7 +117,15 @@ function wdArchDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,K='#08070a',S=['#3a4466',
 function wdFillDraw(d,R){const H=d.h||WDR.H,Wpx=d.w*16,S=['#3a4466','#2c3450','#1a1e30'],T=d.fill;
   for(let gx=0;gx<Wpx;gx++){const vt=wdArchTop(d,gx);for(let y=-T;y<-H-1+vt;y++){const yy=y+T,row=yy>>3,m=(yy&7)===7||((gx+(row&1)*8)&15)===15;R(gx,y,1,1,m?S[2]:(yy&7)===0?S[0]:S[1])}}}
 /* draw a whole door at its foot line: shut, swinging, or open against its jambs */
-function wdDraw(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=d.h||WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
+/* a shut, whole, still door is painted once into its own canvas and stamped each frame (perf: a mossy leaf is thousands of little runs, and a door
+   is drawn three times a frame: the world, the outline mask and the rim pass) */
+function wdDraw(d){wdFit(d);const u=Math.max(1,Math.round(TS/16));
+  if(wdAng(d)!==0||t-d.rt<WDR.RATTLE||d.ks.some(k=>furn[k]!==FT.DOOR||fburn[k]>0)){wdDraw0(d);return}
+  const H=d.h||WDR.H,Wpx=d.w*16,PL=12,PT=H+48,PB=8,key=[u,H,d.locked?1:0,d.st,d.rise||0,d.fill?1:0].join('|');
+  if(!d.cc||d.ccK!==key){const c=d.cc||document.createElement('canvas');c.width=(Wpx+PL*2)*u;c.height=(PT+PB)*u;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+    const sv=ctx,fx=X(d.x),fy=Y(d.y)+TS;ctx=g;g.save();g.setTransform(1,0,0,1,PL*u-Math.round(fx),PT*u-Math.round(fy));try{wdDraw0(d)}finally{g.restore();ctx=sv}d.cc=c;d.ccK=key;d.ccF=[fx%1,fy%1]}
+  ctx.drawImage(d.cc,Math.round(X(d.x))-PL*u,Math.round(Y(d.y)+TS)-PT*u)}
+function wdDraw0(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=Y(d.y)+TS,H=d.h||WDR.H,a=wdAng(d),Wpx=d.w*16,Lw=d.leaves===2?Wpx/2:Wpx,
     rat=d.st==='shut'&&t-d.rt<WDR.RATTLE?((Math.floor((t-d.rt)*30)&1)?u:-u):0;
   const R=(px,py,w,h,c)=>{if(!c)return;ctx.fillStyle=MU(c);ctx.fillRect(Math.round(fx+px*u+rat),Math.round(fy+py*u),Math.round(w*u),Math.round(h*u))};
   const leaf=(q,hx,dir)=>{/* q: which leaf; hx: its hinge, in art px from the door's west edge; dir: 1 opens to the east of the hinge, -1 west */
