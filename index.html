@@ -11852,7 +11852,7 @@ function dflyStudio(e,dt){const a=STUDIO.anim||'idle';if(a==='bite'){if(e.k>1.2)
 // its wings wider than a hut, its long ringed tail many times his height, four smoky lavender wings, and a long ringed tail that hangs and curls under it. Where its face should be
 // is a big bare skull like a ghoul's: black sockets with a red eye sunk in each, a row of teeth, and a dragonfly's jaws hanging off it.
 // It perches on the stone railing at the top of the old tower in the mud, at your level up there, and leaves it to rake the plank path.
-piece('dragonfly_boss',{kind:'boss',bug:'dfb',label:'Great dragonfly',nostudio:'previews only so far: no map places it yet',drawnBy:'drawDfb via bogFoeQueue (creatures/bugs/dragonfly-boss.js)'});
+piece('dragonfly_boss',{kind:'boss',bug:'dfb',label:'Great dragonfly',nostudio:'checked in tools/capture (dragonfly-fight.json): too big for the studio stage',drawnBy:'drawDfb via bogFoeQueue (creatures/bugs/dragonfly-boss.js)'});
 let dfbs=[];
 const DFB={S:3,HS:4.6/* the skull: big, a ghoul's head on a bug *//* its parts against the small dragonfly's */,Z:75/* hovering: its dangling legs clear of the ground, art px */,c:new Map(),g:new Map()};
 const DFB_RAMP={b:DF_RAMP.b,c:DF_RAMP.c,w:DF_RAMP.w,m:DF_RAMP.m,o:['#2c2a22','#6e6852','#b0a684','#b0a684']/* bone: the monastery head's skull */,v:['#1a1430','#3c3260','#5a4c8c','#6a5aa0']/* the wings' veins: solid, so the see-through membrane still reads as a wing */,k:['#000000','#000000','#000000','#000000']/* the sockets and the nose: black, never lit */};
@@ -11954,7 +11954,7 @@ function drawDfbMark(e){const u=Math.max(1,Math.round(TS/16)),T=e.onT,lf=T&&P.on
 // in the soft mud where the plank walk gives out. Its top is open to the sky inside a stone railing, broken in places; a crumbling hooded
 // statue stands in the middle of the top floor, and the great dragonfly perches on it. Inside, ladders go up floor to floor (src/world/ladders.js).
 // T: {x,y (its footprint's north-west tile), w (tiles across), d (tiles deep), fl (floors), sd, top (draw only the top floor, as you stand on it)}
-piece('bog_tower',{kind:'prop',label:'Old tower (bog: the great dragonfly\'s perch)',nostudio:'previews only so far: no map places it yet',art:gTowerArt,drawnBy:'drawTower via bogFoeQueue (src/outdoors/bog-tower.js)'});
+piece('bog_tower',{kind:'prop',label:'Old tower (bog: the great dragonfly\'s perch)',nostudio:'checked in tools/capture (dragonfly-fight.json): too big for the studio stage',art:gTowerArt,drawnBy:'drawTower via bogFoeQueue (src/outdoors/bog-tower.js)'});
 let bogTowers=[];
 const TWR={FLH:48/* a floor's height on the face, art px: half again his height */,RAIL:14/* the railing's height */,RW:6/* its thickness */,CH:2.2/* the chamfered corners, tiles */};
 function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&63,fw=T.w*16,dp=T.d*16,c0=Math.round(TWR.CH*16),fh=T.top?0:TWR.FLH*((T.fl||3)-1)+10,P=TWR.RAIL,RW=TWR.RW,

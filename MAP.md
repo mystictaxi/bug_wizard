@@ -125,8 +125,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `worb` | char | Worb the wizard | `creatures/npcs/worb.js` | `worb` |
 | `ghoul` | creature ghoul | Ghoul (monastery undead) | `creatures/undead/ghoul.js` | `ghoul` |
 | `dragonfly` | bug dfly | Dragonfly | `creatures/bugs/dragonfly.js` | `dfly` |
-| `dragonfly_boss` | boss dfb | Great dragonfly | `creatures/bugs/dragonfly-boss.js` | `reviews only so far: no map places it ye` |
-| `bog_tower` | prop | Old tower (bog: the great dragonfly\ | `outdoors/bog-tower.js` | `reviews only so far: no map places it ye` |
+| `dragonfly_boss` | boss dfb | Great dragonfly | `creatures/bugs/dragonfly-boss.js` | `hecked in tools/capture (dragonfly-fight.json): too big for the studio stag` |
+| `bog_tower` | prop | Old tower (bog: the great dragonfly\ | `outdoors/bog-tower.js` | `hecked in tools/capture (dragonfly-fight.json): too big for the studio stag` |
 | `salamander` | creature sala | Giant salamander | `creatures/salamander.js` | `sala` |
 | `snapping_turtle` | creature turt | Snapping turtle | `creatures/turtle.js` | `turt` |
 | `turtle_hatchling` | creature hatch | Snapping turtle hatchling | `creatures/turtle.js` | `hatch` |
