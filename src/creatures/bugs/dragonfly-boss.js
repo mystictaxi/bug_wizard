@@ -41,14 +41,25 @@ function drawDfb(e){if(NESA&&!drawDfb.k){drawDfb.k=1;try{nesKeep(()=>drawDfb(e))
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const perch=e.st==='perch'||dfbPerched(e)?1:0,fr=perch?0:e.fr0!=null?e.fr0:Math.floor(t*14+(e.ph||0))%2,bite=e.st==='bite'||e.st==='stab'?1:0;let z=e.z||0,lx=0;
   if(e.st==='stab'&&e.tg){/* the lunge down at the mark */const q=Math.sin(Math.min(1,e.k/DFA.STAB)*Math.PI);lx=(X(e.tg[0])-X(e.x))*.4*q;z-=26*q}
-  ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */const L=pmLight(e),c=dfbArt(v,mir,fr,perch,bite,L);if(e.flash>0)ctx.filter='brightness(1.6)';ctx.drawImage(c,px+Math.round(lx/u)*u-220*u,fy-Math.round(240+z)*u,c.width*u,c.height*u);ctx.restore()}
+  const sc=dfbScale(e,z);ctx.save();ctx.imageSmoothingEnabled=false;const L=pmLight(e),c=dfbArt(v,mir,fr,perch,bite,L);if(e.flash>0)ctx.filter='brightness(1.6)';
+  /* bigger the higher it is (nearer the eye), on whole pixels */const k=Math.round(u*sc*4)/4;ctx.drawImage(c,Math.round(px+lx-220*k),Math.round(fy-z*u-240*k),Math.round(c.width*k),Math.round(c.height*k));ctx.restore()}
+/* how big it's drawn: its height over what it's over (the mud, or the tower's top), against a perch on the railing */
+function dfbGround(e){const T=e.onT;return T&&towerIn(T,e.x,e.y,0)?gTowerArt(T).lift:0}
+function dfbScale(e,z){const h=(z==null?e.z:z)-dfbGround(e);return Math.max(.85,Math.min(1.45,1+(h-40)/350))}
+/* its shadow, while it's on the wing: flat on the mud (or the tower top) right under it, so you see where it is and where it's coming */
+const DFB_SH=new WeakMap();
+function drawDfbShadow(e){const u=Math.max(1,Math.round(TS/16)),f=pmFacing(e.h),v=Math.abs(f),mir=f<0,fr=Math.floor(t*14+(e.ph||0))%2,c=dfbArt(v,mir,fr,0,0,{base:1,rx:0,ry:0,warm:0});let s=DFB_SH.get(c);
+  const sq=.45;if(!s){/* flattened onto the ground, black, with a dull rim so it reads on the black mud too */const h=Math.round(c.height*sq),f=document.createElement('canvas');f.width=c.width;f.height=h;const fg=f.getContext('2d');fg.imageSmoothingEnabled=false;fg.drawImage(c,0,0,c.width,h);fg.globalCompositeOperation='source-in';fg.fillStyle='#000';fg.fillRect(0,0,f.width,h);
+    s=document.createElement('canvas');s.width=c.width;s.height=h;const g=s.getContext('2d'),r=document.createElement('canvas');r.width=c.width;r.height=h;const rg=r.getContext('2d');rg.drawImage(f,0,0);rg.globalCompositeOperation='source-in';rg.fillStyle='#2c3a5a';rg.fillRect(0,0,r.width,h);
+    for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])g.drawImage(r,a,b);g.globalCompositeOperation='destination-out';g.drawImage(f,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=.75;g.drawImage(f,0,0);DFB_SH.set(c,s)}
+  const gx=X(e.x),gy=Y(e.y)+u*4-dfbGround(e)*u;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(s,Math.round(gx-220*u),Math.round(gy-240*u*sq),s.width*u,s.height*u);ctx.restore()}
 
 // ---- the fight. It sits on the statue up top at first: from there it rakes you with low runs while you lay planks out to the tower, and
 // stabs its tail down at you and beats you toward the broken railing once you're up. Bomb the statue down and it can't sit there: it
 // flies round and perches on the railing, at your level, to bite, whip and beat at you, then off again. It can be hurt any time, but on the
 // wing it's hard to (DFA.AIR); perched is when to go at it. Bombs only sting it.
 const DFA={HP:260,AIR:.25,BOMB:6,R:.95/* its body, for the flame */,PZ:14*DFB.S/* the perch pose's feet below its middle, art px */,
-  RUN:9/* low runs, tiles/s */,FLY:6.5,SEE:24,STAB:.28,SWIND:.8,GWIND:.5,GUST:.7,GPUSH:4.6,BWIND:.45,BITE:.3,TWIND:.6,WHIP:.35,
+  RUN:9/* low runs, tiles/s */,RFROM:2.8/* tiles off you it climbs to before a run */,RHIGH:190/* how high, art px */,RLOCK:.6/* the hold before it drops */,FLY:6.5,SEE:24,STAB:.28,SWIND:.8,GWIND:.5,GUST:.7,GPUSH:4.6,BWIND:.45,BITE:.3,TWIND:.6,WHIP:.35,
   RAILT:[6,9]/* s on the railing before it's off again */,SWARM:9/* s between the small ones coming in while you're out on the mud */};
 const DFB_PERCH=new Set(['statue','swind','stab','gwind','gust','rail','bwind','bite','twind','whip']);
 function dfbPerched(e){return DFB_PERCH.has(e.st)}
@@ -76,7 +87,7 @@ function dfbUpdate(dt){if(!dfbs.length)return;towerTick(dt);
     if(!up&&alive&&d<20){e.sw-=dt;if(e.sw<=0){e.sw=DFA.SWARM;const n=3-dflies.filter(f=>f.hp>0&&Math.hypot(f.x-P.x,f.y-P.y)<10).length;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=rnd(6,9);dflies.push({kind:'dfly',x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,z:DF.Z,h:a+Math.PI,vx:0,vy:0,home:null,st:'stalk',k:0,T:0,hp:DF.HP,max:DF.HP,flash:0,cd:rnd(.8,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
     const perch=dfbPerched(e);if(perch){e.cd-=dt;if(e.st==='statue'||e.st==='rail')dfbFace(e,dt,2.2)}
     /* perched and you're down on the ground: off on a low run at you */
-    if((e.st==='statue'||e.st==='rail')&&!up&&alive&&e.cd<=0&&d<18){e.home=e.st;e.st='run';e.k=0;e.hit=0;const a=toP;e.go=[P.x+Math.cos(a)*6,P.y+Math.sin(a)*6];e.via=[P.x,P.y];sfx('whoosh');continue}
+    if((e.st==='statue'||e.st==='rail')&&!up&&alive&&e.cd<=0&&d<18){e.home=e.st;e.st='rwind';e.k=0;e.hit=0;sfx('whoosh');continue}
     if(e.st==='statue'){if(up&&alive&&e.cd<=0){if(d<5.5&&Math.random()<.45){e.st='gwind';e.k=0}else{e.st='swind';e.k=0;e.tg=[P.x+P.vx*.25,P.y+P.vy*.25];sfx('hgroan')}}}
     else if(e.st==='swind'){dfbFace(e,dt,3);if(e.k>=DFA.SWIND){e.st='stab';e.k=0;e.hit=0}}
     else if(e.st==='stab'){if(!e.hit&&e.k>DFA.STAB*.45){e.hit=1;burst(e.tg[0],e.tg[1],8,'#3c4170',3);sfx('crack');if(up&&alive&&Math.hypot(P.x-e.tg[0],P.y-e.tg[1])<1)dfbKnock(Math.atan2(P.y-e.y,P.x-e.x),5,1)}
@@ -91,6 +102,11 @@ function dfbUpdate(dt){if(!dfbs.length)return;towerTick(dt);
     else if(e.st==='bite'){if(!e.hit&&up&&alive){const ang=Math.abs(Math.atan2(Math.sin(toP-e.h),Math.cos(toP-e.h)));if(d<3&&ang<1){e.hit=1;dfbKnock(toP,6,2)}}if(e.k>=DFA.BITE){e.st='rail';e.k=0;e.cd=rnd(.8,1.6)}}
     else if(e.st==='twind'){if(e.k>=DFA.TWIND){e.st='whip';e.k=0;e.hit=0;sfx('whoosh')}}
     else if(e.st==='whip'){/* its tail sweeps the floor round it: knocks you flying, outward */if(!e.hit&&up&&alive&&d<5){e.hit=1;dfbKnock(toP,9,1)}if(e.k>=DFA.WHIP){e.st='rail';e.k=0;e.cd=rnd(.8,1.6)}}
+    else if(e.st==='rwind'){/* the wind-up for a run: up high (big, as it nears you) and across toward you, its shadow sliding over the mud ahead of it,
+       to a spot off to the side of you; it holds there a moment, then drops down its line through where you stood */
+      if(!e.ra){const a=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-.5,.5);e.ra=[P.x+Math.cos(a)*DFA.RFROM,P.y+Math.sin(a)*DFA.RFROM]}
+      const there=dfbTo(e,e.ra[0],e.ra[1],DFA.RHIGH,DFA.FLY,dt);if(there||e.k>3){e.st='rlock';e.k=0;const dx=P.x-e.x,dy=P.y-e.y,l=Math.hypot(dx,dy)||1;e.go=[P.x+dx/l*6,P.y+dy/l*6];e.h=Math.atan2(dy,dx);e.ra=null}}
+    else if(e.st==='rlock'){if(e.k>=DFA.RLOCK){e.st='run';e.k=0;sfx('hgroan')}}
     else if(e.st==='run'){/* low over the mud, through where you stood and on past, then back up */const[gx,gy]=e.go;const there=dfbTo(e,gx,gy,DFB.Z-10,DFA.RUN,dt);
       if(!e.hit&&alive&&!up&&Math.hypot(P.x-e.x,P.y-e.y)<1.1){e.hit=1;const a=e.h+(((P.x-e.x)*Math.sin(e.h)-(P.y-e.y)*Math.cos(e.h))>0?-1:1)*1.571;dfbKnock(a,8,1)}
       if(there||e.k>4){e.st='fly';e.k=0;e.after=T&&T.statue?'statue':'rail'}}
