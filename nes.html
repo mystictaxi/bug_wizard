@@ -2910,7 +2910,7 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
   // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with), then orbs and fuel it has seen
   const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=turtStep(T);if(v)return go(v)}{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5,null,1);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
   {const v=pickStep(T,1);if(v){F.cur=null;F.dwell=0;return go(v)}}
-  {const v=doorStep();if(v){F.cur=null;F.dwell=0;return go(v)}}/* the map's goal once seen: a door (the abbey's, at the top of the forest) */
+  {const v=doorStep()||crumStep();if(v){F.cur=null;F.dwell=0;return go(v)}}/* the map's goal once seen: a door (the abbey's, at the top of the forest) */
   {const v=trailStep(G);if(v){F.cur=null;F.dwell=0;return go(v)}}/* till then, the trail it has seen, up the wood: trails lead somewhere */
   // pick the next thing: in a little-visited cell, not just looked at, not across the whole map
   /* only things it has seen; the stand spot a step off it, mostly in front (south), never in the toxic water. Nothing seen to go to: look round for more */
@@ -2977,6 +2977,13 @@ function doorStep(want){const P=E.P,FTD=E.ev('FT.DOOR'),burnAt=d=>d.burn||[d.x+d
   if(st.door!==dr){st.door=dr;st.doorT=E.t;log(burn?'a locked door: burning it down':'a door: opening it')}if(E.t-st.doorT>25){dr.botOff=E.t+120;st.door=null;log('can\'t get through that door: leaving it');return null}st.mode=burn?'door-burn':'door-open';
   if(!burn){if(D(sx,sy,P.x,P.y)>.45)return goTo(sx,sy,.3);if(!E.ev('actDo()')){dr.botOff=E.t+30;log('nothing to open there')}return[0,0]}
   if(dr.ks.some(k=>E.fburn[k]>0))return D(sx,sy,P.x,P.y)<.4?[0,0]:goTo(sx,sy,.3);if(D(sx,sy,P.x,P.y)>.5)return goTo(sx,sy,.3);if(P.weapon==='sword'&&!(P.swordT>0))E.ev('swapWeapon()');aimAt(dr.x+dr.w/2,dr.y+.5);E.setBurn(true);return[0,0]}
+
+// crumbling stone it has seen (a cracked wall, a heap in the way): with a bomb to spare it walks up to it and bombs it, as a player
+// who has learnt the tell would; it keeps its last bomb for a swarm
+function crumStep(){const P=E.P,nb=E.ev('charges')||0;if(nb<2)return null;const spot=c=>c.kind==='wall'?[c.x+c.w/2,c.y+1.5]:[c.x+c.w/2,c.y+c.h+.6];
+  const c=(E.ev('typeof CRUMS!=="undefined"?CRUMS:[]')||[]).filter(c=>!c.gone&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)&&reach(...spot(c))).sort((a,b)=>pd(...spot(a))-pd(...spot(b)))[0];if(!c)return null;
+  const[sx,sy]=spot(c);if(st.crum!==c){st.crum=c;st.crumT=E.t;log('crumbling stone: bombing it')}if(E.t-st.crumT>25){c.botOff=E.t+120;st.crum=null;log('can\'t reach that crumbling stone: leaving it');return null}st.mode='crumble';
+  if(D(sx,sy,P.x,P.y)>.5)return goTo(sx,sy,.3);E.ev('dropBomb()');if(!c.gone)c.botOff=E.t+30;return[0,0]}
 
 // ---- what the bot knows: only what it has seen, as a player would. Nothing about the map, the creatures, the pickups or the boss is known
 // until it comes into sight: in line of sight within the torch's reach (seeR, about 10 tiles), or lit by a burning wall torch or hearth further off.
@@ -3210,7 +3217,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
     {const v=pickStep(T,1);if(v)return want(v)}
     {const v=wallStep();if(v)return want(v)}
     {const v=cueStep(T);if(v)return want(v)}
-    {const v=doorStep();if(v)return want(v)}
+    {const v=doorStep()||crumStep();if(v)return want(v)}
     {const v=bellStep();if(v)return want(v)}
     {const FTC=E.ev('FT.CHEST'),ch=(E.ev('L1.chests')||[]).filter(c=>E.furn[c.ks[0]]===FTC&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)).sort((a,b)=>pd(a.x+1,a.y+.5)-pd(b.x+1,b.y+.5))[0];/* the chests it has seen */
       if(ch){const sides=[[ch.x+1,ch.y+1.45,0,-1],[ch.x+1,ch.y-.45,0,1],[ch.x-.45,ch.y+.5,1,0],[ch.x+2.45,ch.y+.5,-1,0]].filter(([x,y])=>!E.solid[Math.floor(x)+Math.floor(y)*E.W]&&reach(x,y));const sd=sides.sort((a,b)=>pd(a[0],a[1])-pd(b[0],b[1]))[0];
