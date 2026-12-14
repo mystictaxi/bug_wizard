@@ -1,0 +1,25 @@
+{
+ "title": "Great dragonfly (bog boss) beside the player",
+ "note": "Skull face, blue body, lavender wings, long tail. Hovering, perched (wings laid back, legs down), and biting; five drawn facings plus one mirrored. Plain floor, even light.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [24, 22],
+ "zoom": 2,
+ "anchor": "[P.x+6,P.y-5]",
+ "each": "setUnlit(1);(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;dfbs.length=0;P.auto=0;P.d8=2;dfbs.push({kind:'dfb',x:P.x+7,y:P.y-2.5,z:DFB.Z,h:Math.PI/2,st:'hover',fr0:0,k:0,flash:0,ph:0,pin:1})",
+ "rows": [
+  {"label": "S", "js": "{dfbs[0].h=Math.PI/2}"},
+  {"label": "SE", "js": "{dfbs[0].h=Math.PI/4}"},
+  {"label": "E", "js": "{dfbs[0].h=0}"},
+  {"label": "NE", "js": "{dfbs[0].h=-Math.PI/4}"},
+  {"label": "N", "js": "{dfbs[0].h=-Math.PI/2}"},
+  {"label": "W (mirrored)", "js": "{dfbs[0].h=Math.PI}"}
+ ],
+ "cols": [
+  {"label": "Hovering", "js": "{dfbs[0].st='hover'}"},
+  {"label": "Wings down", "js": "{dfbs[0].st='hover';dfbs[0].fr0=1}"},
+  {"label": "Perched", "js": "{dfbs[0].st='perch';dfbs[0].z=14}"},
+  {"label": "Bite", "js": "{dfbs[0].st='bite'}"}
+ ],
+ "settle": 2
+}

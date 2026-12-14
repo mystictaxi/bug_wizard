@@ -181,6 +181,8 @@ creatures/undead/ghoul-pack.js
 creatures/pixel-model.js
 creatures/sprite-sheet.js
 creatures/bugs/dragonfly.js
+creatures/bugs/dragonfly-boss.js
+outdoors/bog-tower.js
 creatures/salamander.js
 creatures/turtle.js
 creatures/undead/skull-chain.js

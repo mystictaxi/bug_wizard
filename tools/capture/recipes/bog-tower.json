@@ -1,0 +1,16 @@
+{
+ "title": "The old tower in the mud (bog boss) beside the player",
+ "note": "Left: the tower from outside, three floors, open top inside a broken stone railing, the crumbling statue in the middle. Right: the top floor as you stand on it, the great dragonfly perched on the statue. Plain floor, even light.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [30, 28],
+ "zoom": 2,
+ "anchor": "[P.x+4,P.y-6]",
+ "each": "setUnlit(1);(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;dfbs.length=0;bogTowers.length=0;P.auto=0;P.d8=2",
+ "rows": [{"label": "", "js": "{}"}],
+ "cols": [
+  {"label": "Outside", "js": "{bogTowers.push({x:Math.floor(P.x)-6,y:Math.floor(P.y)-22,w:20,d:16,fl:3,sd:7})}"},
+  {"label": "Top floor, dragonfly on the statue", "js": "{const T={x:Math.floor(P.x)-6,y:Math.floor(P.y)-14,w:20,d:16,fl:3,sd:7,top:1};bogTowers.push(T);dfbs.push({kind:'dfb',x:T.x+10,y:T.y+9.2,z:towerStatueTop(T),h:Math.PI/2,st:'perch',k:0,flash:0,ph:0,pin:1});P.x=T.x+5;P.y=T.y+12}"}
+ ],
+ "settle": 2
+}
