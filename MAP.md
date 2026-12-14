@@ -217,7 +217,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture-shove.js` | 69 | SHOVE_FT, SHOVE, FSH, fshInit, fseedOf, ftopOf, shovable, shovePiece, shoveOcc, shoveDest, movePiece, tblShake, furnPush, shoveProbe, furnAt, fieldPS, buildFieldS, steerS, tblFallTick, tblBreak, tblCols, drawTblBits, drawTblFall |
 | `props/furniture-bodies.js` | 99 | BODY_FT, BODY, bodies, bodyInit, bodyOf, B_ARR, bodyFrom, bodyOnGrid, bodyRender, bodyBox, boxLocal, boxWorld, inBox, boxCircle, bodyStamp, bodyFits, bodyShoveOut, bodyPush, bodyTick, bodyItems, bodyIgnite, pushBody, pushBodyBox, bodyAtPt, leanOn, bodyQueue, drawBody, drawBody0 |
 | `render/tint-cache.js` | 6 | HURT_RED, MUC |
-| `props/furniture-draw.js` | 41 | FRIM, furnG, furnRec, drawFurnBase, WET_CUT, wetDraw, drawFurn, drawFurnBase0, drawBurn |
+| `props/furniture-draw.js` | 53 | FRIM, furnG, furnRec, drawFurnBase, WET_CUT, ALG_STRIP, algStrip, wetAlgae, wetDraw, drawFurn, drawFurnBase0, drawBurn |
 | `props/furniture/small_table.js` | 6 | — |
 | `props/furniture/writing_desk.js` | 14 | — |
 | `props/furniture/table.js` | 31 | — |
@@ -276,7 +276,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/cocoon-rooms-caches.js` | 66 | COC_ROOM, BOMB_ROOM, CACHE_ROOMS, hidePiece, cacheOdds, orbCaches, bombCaches, cocoonRooms, placeWebVictims, webVics, COC_ROWS |
 | `creatures/death-pile-cocoons.js` | 39 | drawDeathPile, drawCocoon, COC_HEAP, cocUpArt, cocLieArt, COC_PILE_P, cocShadow, drawCocoonPile, drawCocoonUp |
 | `zones/nest-art.js` | 80 | NEST_P, NEST_LOBES, NEST_GUYS, nestArt, nestLive, nestForm, nestCache, nestFloor, nestOverP |
-| `fx/indoor-mist.js` | 44 | nestFR, IM_R, imWall, imBuild, imStep, imDrawRow, mistStir, mistDither |
+| `fx/indoor-mist.js` | 45 | nestFR, IM_R, imWall, imBuild, imStep, imDrawRow, mistStir, mistDither |
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 51 | BSPR, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |

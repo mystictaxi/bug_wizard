@@ -22,8 +22,20 @@ function drawFurnBase(x,y,i,j,k){if(FSH.f===furn&&FSH.px&&(FSH.px[k]||FSH.py[k])
 // the flood: a prop standing in the monastery's water goes under it at the player's own waterline (8 art px up from where it meets the
 // floor, the depth he wades at), the part below hidden in the murk, as his legs are. front: the screen y where its footprint's south edge meets the floor
 const WET_CUT=8,WET_MURK=0;
+/* algae on the flooded furniture: the water's scum (the same mat that climbs the walls, in the water's colours) laid over whatever the piece is,
+   thick at the waterline and fraying upward, only on its own pixels: the piece is drawn into a scratch canvas, the mat painted over it source-atop,
+   then the lot stamped. The mat is one long strip, world-locked, so it never swims */
+const ALG_STRIP=new Map(),ALG_OC={c:null};
+function algStrip(u){let c=ALG_STRIP.get(u);if(c)return c;const Wd=512,Hh=40;c=document.createElement('canvas');c.width=Wd*u;c.height=Hh*u;const g=c.getContext('2d');
+  cryAlgaeRun((a,b,w,h,col)=>{g.fillStyle=col;g.fillRect(a*u,(Hh+b)*u,Math.max(1,w)*u,Math.max(1,h)*u)},0,Wd,22,73);ALG_STRIP.set(u,c);return c}
+function wetAlgae(k,L,fn){const T=ctx.getTransform(),u=Math.max(1,Math.round(TS/16)),i=k%W,sx=X(i)-TS,sy=L-5*TS,dx=Math.floor(T.a*sx+T.e),dy=Math.floor(T.d*sy+T.f),dw=Math.ceil(T.a*3*TS)+2,dh=Math.ceil(T.d*(5*TS+2*u))+2;
+  const C=ALG_OC.c||(ALG_OC.c=document.createElement('canvas'));if(C.width<dw)C.width=dw;if(C.height<dh)C.height=dh;const g=C.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,dw,dh);
+  g.setTransform(T.a,T.b,T.c,T.d,T.e-dx,T.f-dy);const sv=ctx;ctx=g;try{fn()}finally{ctx=sv}
+  const S=algStrip(u),sxa=((((i-1)*16)%464)+464)%464;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=false;
+  g.drawImage(S,sxa*u,0,48*u,40*u,Math.round(T.a*(X(i)-TS)+T.e)-dx,Math.round(T.d*(L-40*u)+T.f)-dy,Math.round(T.a*48*u),Math.round(T.d*40*u));g.globalCompositeOperation='source-over';
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(C,0,0,dw,dh,dx,dy,dw,dh);ctx.restore()}
 function wetDraw(k,front,fn,murk){if(!(CRM&&CRY&&CRY.d[k])||STUDIO)return fn();const u=Math.max(1,Math.round(TS/16)),L=Math.round(front-WET_CUT*u),ga=ctx.globalAlpha;
-  ctx.save();ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,L+1e5);ctx.clip();try{fn()}finally{ctx.restore()}
+  ctx.save();ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,L+1e5);ctx.clip();try{wetAlgae(k,L,fn)}finally{ctx.restore()}
   if(murk!==false&&WET_MURK>0){ctx.save();ctx.beginPath();ctx.rect(-1e5,L,2e5,1e5);ctx.clip();ctx.globalAlpha=ga*WET_MURK;try{fn()}finally{ctx.restore();ctx.globalAlpha=ga}}}
 function drawFurn(x,y,i,j,k){let fr=y+TS;{const f0=furn[k];if(f0===FT.TABLE||f0===FT.BIER){/* a long table, a bier: one piece, the water cuts it at the front of its last row, not at each tile's */let n=1;while(n<12&&furn[k+n*W]===f0)n++;fr=y+TS*n}}wetDraw(k,fr,()=>drawFurnBase(x,y,i,j,k));if(NESA&&FMK&&furn[k]&&furn[k]!==FT.RUBBLE&&!(fburn&&fburn[k]>0)){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{wetDraw(k,fr,()=>drawFurnBase(x,y,i,j,k),false)}finally{ctx.restore();ctx=sv}FMK.any=1}if(!fcaught||!fcaught[k]||!furn[k])return;const u=Math.max(1,Math.round(TS/16)),tb=furn[k]===FT.TABLE,oy=(daisLift&&daisLift[k]?-daisLift[k]*TS:0)-(tb?4*u:0),h=(k*2654435761)>>>0,
   P=(a,b,w,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+oy+b*u),Math.round(w*u),Math.round(hh*u))};

@@ -12,7 +12,7 @@ const WD_PAL={/* in the NES look the palette pass gives warm wood the furniture'
   monastery:{sty:'monk',b:'#24382a',l:'#2e4634',d:'#16221a',i:'#20262e',il:'#343c48',rv:'#444c58',alg:'#1a3020',alg2:'#203a26'},/* soaked through: the algae's dark green, the water's line at the foot */
   iron:{b:'#262a30',l:'#343a44',d:'#14161a',i:'#0e1014',il:'#4a5260',rv:'#5c6470',iron:1,alg:'#1a3020',alg2:'#203a26'},/* the abbey church's door: black oak under iron bands, it won't burn */
   abbey:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1},/* the abbey's front doors, outside: the church doors' walnut framed in iron, dry */
-  church:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1,moss:1,alg:'#1a3020',alg2:'#203a26',algL:'#2e4a30'},/* the abbey church's great doors: the castle's walnut and straps, framed in iron, furred with algae from the flood up */
+  church:{b:'#4a3a30',l:'#5c4838',d:'#2a201a',i:'#22242c',il:'#383c48',rv:'#4a4e5c',frame:1,moss:1,alg:'#0c260e',alg2:'#103010',algL:'#1e4a1e'}/* the water's own scum colours */,/* the abbey church's great doors: the castle's walnut and straps, framed in iron, furred with algae from the flood up */
   bog:{sty:'bog',b:'#5a4c3e',l:'#6e5e4c',d:'#342a22',i:'#3a2a24',il:'#523a30',rv:'#5e463a',rp:'#7a6a4a',rpd:'#4a3e2a'}};/* weathered pale, like the boardwalk's planks; rusted iron */
 let WDOORS=[],WD_AT=null;
 function wdPal(){return CRM?'monastery':CGM?'bog':'castle'}
