@@ -11080,7 +11080,7 @@ piece('bog_mud',{kind:'terrain',label:'Soft mud (bog: sinks you without the wadi
 // ---- loose planks: lying about at the ends of the side paths (and stacked in the middle hut). E (or the Plank button) picks up the one
 // you're by and you carry it in both arms (no fighting); E again lays it straight out in front of you, whichever of the 8 ways you face,
 // anywhere: over mud it holds you up, over water it bridges. Lift the plank you're standing on and down you go into whatever is under it
-const LP={len:3.4,foot:.6,reach:1.1,sink:3/* seconds stood on before a plank that touches nothing firm goes under */,touch:.55/* how near another plank an end must lie to rest on it */,away:9/* a pile refills only while you're this far off */};
+const LP={len:3.4,foot:.6,reach:1.1,sink:3/* seconds stood on before a plank that touches nothing firm goes under */,touch:.55/* how near another plank an end must lie to rest on it */,away:9/* a pile refills only while you're this far off */,snap:1.4/* how near another plank's end a new one's near end snaps onto it */};
 function bogLPAt(x,y,L){const ux=Math.cos(L.a),uy=Math.sin(L.a),h=L.len/2,t=Math.max(-h,Math.min(h,(x-L.x)*ux+(y-L.y)*uy));return Math.hypot(x-L.x-ux*t,y-L.y-uy*t)}
 function bogOnLP(x,y){const G=gard;if(!G||!G.lp)return false;for(const L of G.lp)if(bogLPAt(x,y,L)<LP.foot)return true;return false}
 /* a laid plank holds only if it rests on something: one of its ends on firm ground or the boardwalk, or on a plank that does. One that rests on
@@ -11088,7 +11088,7 @@ function bogOnLP(x,y){const G=gard;if(!G||!G.lp)return false;for(const L of G.lp
 function bogLPEnds(L){const ux=Math.cos(L.a),uy=Math.sin(L.a),h=L.len/2-.2;return[[L.x-ux*h,L.y-uy*h],[L.x+ux*h,L.y+uy*h]]}
 function bogLPFirm(x,y){const G=gard,k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N)return false;if(G.bwT&&G.bwT[k]&&!(G.bwGap&&G.bwGap[k])){for(const[a,b,c,d]of G.bw){const dx=c-a,dy=d-b,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/L2));if(Math.hypot(x-a-dx*t,y-b-dy*t)<BOG_FOOT)return true}}
   return!bogSoft(k)&&!(G.wet&&G.wet[k])&&!solid[k]}
-function bogLPHold(G){for(const L of G.lp)L.hold=bogLPEnds(L).some(e=>bogLPFirm(e[0],e[1]));let ch=1;while(ch){ch=0;for(const L of G.lp){if(L.hold)continue;if(G.lp.some(M=>M!==L&&M.hold&&bogLPEnds(L).some(e=>bogLPAt(e[0],e[1],M)<LP.touch)||M!==L&&M.hold&&bogLPEnds(M).some(e=>bogLPAt(e[0],e[1],L)<LP.touch))){L.hold=1;ch=1}}}}
+function bogLPHold(G){for(const L of G.lp)L.hold=L.anc==='firm'||bogLPEnds(L).some(e=>bogLPFirm(e[0],e[1]));let ch=1;while(ch){ch=0;for(const L of G.lp){if(L.hold)continue;if(L.anc&&L.anc.hold&&G.lp.includes(L.anc)){L.hold=1;ch=1;continue}if(G.lp.some(M=>M!==L&&M.hold&&bogLPEnds(L).some(e=>bogLPAt(e[0],e[1],M)<LP.touch)||M!==L&&M.hold&&bogLPEnds(M).some(e=>bogLPAt(e[0],e[1],L)<LP.touch))){L.hold=1;ch=1}}}}
 function bogLPTick(dt){const G=gard;if(!G||!G.crag||!G.lp)return;bogLPHold(G);
   for(const L of G.lp.slice()){if(L.hold||bogLPAt(P.x,P.y+.15,L)>=LP.foot||P.fly||P.drop)continue;L.sink=(L.sink||0)+dt/LP.sink;if(Math.random()<dt*6)parts.push({x:L.x+rnd(-1.2,1.2)*Math.cos(L.a),y:L.y+.2+rnd(-1.2,1.2)*Math.sin(L.a),vx:rnd(-.3,.3),vy:rnd(-.4,0),life:rnd(.3,.5),c:'#3a2c1c',s:rnd(.04,.08)});
     if(L.sink>=1){G.lp.splice(G.lp.indexOf(L),1);sfx('stepmud');burst(L.x,L.y+.2,12,'#3a2c1c',3)}}
@@ -11102,8 +11102,12 @@ function bogLPLay(G){G.lp=[];const rn=gRng(5531),add=(x,y,a)=>G.lp.push({x,y,a,l
   if(G.arena&&G.arena.end){const[ex,ey]=G.arena.end,a0=Math.atan2(G.arena.y-ey,G.arena.x-ex)+Math.PI/2;for(let i=0;i<7;i++)add(ex-Math.cos(a0-Math.PI/2)*(1.2+i*.45)+Math.cos(a0)*(i%2?1:-1)*.4,ey-Math.sin(a0-Math.PI/2)*(1.2+i*.45),Math.round(a0/(Math.PI/4))*Math.PI/4)}/* a stack where the walk gives out, short of the tower */
   G.lpPile=G.lp.map(L=>[L.x,L.y,L.a])/* every spot a plank first lies is a pile that fills again */}
 function bogLPKey(){const G=gard;if(!G||!G.crag||!G.lp||state!=='play'||P.fly||P.grabbed)return false;
-  if(P.plank){/* lay it out ahead, the way he faces */const a=(P.d8??2)*Math.PI/4,x=P.x+Math.cos(a)*(LP.len/2+.35),y=P.y+.15+Math.sin(a)*(LP.len/2+.35);
-    if(isSolid(Math.floor(x),Math.floor(y)))return true;G.lp.push({x,y,a,len:LP.len,v:(G.lpV=(G.lpV||200)+1)});P.plank=0;sfx('crack');burst(x,y,8,'#3c2a1c',2);return true}
+  if(P.plank){/* lay it out ahead, the way he faces */const a=(P.d8??2)*Math.PI/4,ux=Math.cos(a),uy=Math.sin(a);let x=P.x+ux*(LP.len/2+.35),y=P.y+.15+uy*(LP.len/2+.35),sn=null;
+    /* near another plank (or the walk's end) its near end snaps onto that one's end, so you see they're joined: joined planks hold, a loose one floats off and sinks */
+    {const h=LP.len/2-.2,nx=x-ux*h,ny=y-uy*h;let bd=LP.snap;for(const M of G.lp)if(M.hold)for(const e of bogLPEnds(M)){const d=Math.hypot(e[0]-nx,e[1]-ny);if(d<bd&&(e[0]-P.x)*ux+(e[1]-P.y-.15)*uy>-.6){bd=d;sn=[e,M]}}
+      for(const[a0,b0,c0,d0]of G.bw||[])for(const e of[[a0,b0],[c0,d0]]){const d=Math.hypot(e[0]-nx,e[1]-ny);if(d<bd&&bogLPFirm(e[0],e[1])){bd=d;sn=[e,'firm']}}
+      if(sn){x+=sn[0][0]-nx;y+=sn[0][1]-ny}}
+    if(isSolid(Math.floor(x),Math.floor(y)))return true;/* its near end rests where you stood: on firm ground, the boardwalk, or the plank under your feet */const fx=P.x,fy=P.y+.15,anc=sn?sn[1]:bogLPFirm(fx,fy)?'firm':G.lp.find(M=>M.hold&&bogLPAt(fx,fy,M)<LP.foot)||null;G.lp.push({x,y,a,len:LP.len,anc,v:(G.lpV=(G.lpV||200)+1)});P.plank=0;sfx('crack');burst(x,y,8,'#3c2a1c',2);return true}
   const best=bogLPNear();if(!best)return false;
   G.lp.splice(G.lp.indexOf(best),1);P.plank=1;sfx('pickup');return true}
 /* the plank in reach to lift, if any */
