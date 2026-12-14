@@ -40,6 +40,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `shelf` | furn SHELF | Shelf | `props/furniture/shelf.js` | `shelf` |
 | `bookcase` | furn BOOKCASE | Bookcase (against a wall) | `props/furniture/bookcase.js` | `bookcase` |
 | `book_stack` | furn BSTACK | Book stack (free-standing) | `props/furniture/bookcase.js` | `book_stack` |
+| `nightstand` | furn NSTAND | Nightstand (dormitory) | `props/furniture/nightstand.js` | `nightstand` |
 | `weapon_rack` | furn RACK | Weapon rack | `props/furniture/weapon_rack.js` | `weapon_rack` |
 | `altar` | furn ALTAR | Altar (chapel) | `props/furniture/altar.js` | `altar` |
 | `door_wood` | furn DOOR | Wooden door (Action opens it; locked ones burn) | `props/furniture/door_wood.js` | `door_wood` |
@@ -239,6 +240,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture/bed.js` | 6 | — |
 | `props/furniture/shelf.js` | 5 | — |
 | `props/furniture/bookcase.js` | 30 | BKC, bookRow |
+| `props/furniture/nightstand.js` | 14 | — |
 | `props/furniture/weapon_rack.js` | 5 | — |
 | `props/furniture/altar.js` | 14 | — |
 | `props/furniture/door_wood.js` | 4 | — |

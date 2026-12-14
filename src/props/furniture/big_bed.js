@@ -10,7 +10,7 @@ if(cv.f===FT.BIGBED&&cv.cot){/* a monk's bed (the monastery): 2 tiles by 2, as l
     R2(3,1,26,2,'#6e6a5e');R2(3,3,26,1,K);R2(3,4,26,19,'#7a4030');R2(3,4,26,1,'#8a5038');R2(3,21,26,2,'#5a2c24');/* the blanket, pulled up to the pillow, its edge turned down over the sheet */
     R2(1,23,30,7,K);R2(3,23,26,5,'#5a2c24');R2(3,27,26,1,'#3a2018');/* where it hangs over the front */
     R2(2,18,28,10,K);R2(4,19,24,7,WD[1]);R2(4,19,24,1,WD[0]);R2(4,24,24,2,WD[3]);/* the footboard */
-    post(0,-12,10);post(26,-12,10);post(0,16,16);post(26,16,16);return}
+    return/* no tall posts: the headboard and footboard close it */}
 if(cv.f===FT.BIGBED){ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x+u,y+TS*3-u*2,TS*2,u*4);
     R2(0,-8,32,10,'#1e1816');R2(2,-10,28,3,'#2e2622');R2(0,-10,3,14,'#262020');R2(29,-10,3,14,'#262020');R2(4,-6,24,1,'#3a3030');
     R2(0,2,32,44,'#262020');R2(2,3,28,40,'#5a5c6c');R2(4,5,11,7,'#6c6e7e');R2(17,5,11,7,'#6c6e7e');R2(4,11,11,1,'#4a4c5a');R2(17,11,11,1,'#4a4c5a');

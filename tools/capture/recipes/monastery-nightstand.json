@@ -1,0 +1,33 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  9,
+  8
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1",
+ "each": "skulls.length=0;cryptFlotTick(1/30)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Dormitory: nightstand beside a bed (close)",
+ "rows": [
+  {
+   "label": "Left bed",
+   "js": "P.x=75;P.y=97;P.face=1;camX=74;camY=96"
+  },
+  {
+   "label": "Right bed",
+   "js": "P.x=81;P.y=97;P.face=1;camX=82;camY=96"
+  }
+ ]
+}
