@@ -468,7 +468,7 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
   const v=goTo(ob.at[0],ob.at[1],.4),sp=.62+.12*Math.sin(E.t*.4);return go([v[0]*sp,v[1]*sp])}
 /* the forest's trail, as a player follows it: the furthest bit of it seen so far toward the top of the wood, while there is a building's
    front up there it hasn't found yet (G.abbey; it doesn't know that, only that the trail goes on) */
-function trailStep(G){if(!G.abbey||!G.path)return null;const P=E.P,W=E.W;if((E.ev('typeof WDOORS!=="undefined"?WDOORS:[]')||[]).some(d=>d.ks.some(k=>st.seen[k])))return null;
+function trailStep(G){if(!G.abbey||!G.path)return null;const P=E.P,W=E.W;if((E.ev('typeof WDOORS!=="undefined"?WDOORS:[]')||[]).some(d=>d.ks.some(k=>st.seen[k])&&reach(d.out[0],d.out[1])))return null;/* seen and a known way to it: doorStep takes over */
   if(!st.trT||E.t-st.trT>1){st.trT=E.t;st.trAt=null;let by=1e9;for(let k=0;k<E.N;k++){if(G.path[k]!==1||!st.seen[k])continue;const y=(k/W)|0;if(y<by-.5&&y<(st.trY??1e9)&&!E.solid[k]){const x=k%W+.5;if(reach(x,y+.5)){by=y;st.trAt=[x,y+.5]}}}}
   if(st.trAt&&D(st.trAt[0],st.trAt[1],P.x,P.y)>=1.6){if(!st.trLog){st.trLog=1;log('following the trail up the wood')}st.mode='trail';return goTo(st.trAt[0],st.trAt[1],.5)}
   if(st.trAt)st.trY=Math.floor(st.trAt[1]);/* got there: only further up from now on */
