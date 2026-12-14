@@ -505,9 +505,9 @@ function bellStep(){const P=E.P,b=E.ev('L1.bell');if(!b||b.rung)return null;cons
 /* the bell rung, the wall north of the choir lifting or up: make for it and up the long hall to the maze (planned over what it has seen, so it
    aims for the furthest seen tile up the hall, and the hall comes into sight as it goes) */
 function wallStep(){const P=E.P,sc=E.ev('L1.secret&&{st:L1.secret.st,ks:L1.secret.ks}'),b=E.ev('L1.bell');if(!sc||!b||!b.rung||sc.st==='shut'||!sc.ks.length)return null;
-  const r=E.ev("(()=>{const q=L1.regions.find(q=>q.id==='ab_north');return q&&q.rects[0]})()");if(!r)return null;const[x,y,w,h]=r,W=E.W;if(P.y<y+1)return null;/* up in the maze: its own goals */
+  const r=E.ev("(()=>{const q=L1.regions.find(q=>q.id==='ab_north');return q&&q.rects[0]})()");if(!r)return null;const[x,y,w,h]=r,W=E.W;if(st.mzIn&&P.y>y+h)st.mzIn=null/* woke back south of the hall (a death): the way to the maze again */;if(P.y<y-2){st.mzIn=y;return null}/* up in the maze: its own goals (and it explores only the maze from now on, so nothing back south pulls it out again) */if(st.mzIn)return null;
   const k0=sc.ks[sc.ks.length>>1],wx=k0%W+.5,wy=((k0/W)|0)+.5;let tg=[wx,wy+1.2];
-  if(sc.st==='open'){tg=[wx,wy];for(let yy=y;yy<y+h;yy++){let hit=null;for(let a=0;a<w&&!hit;a++){const tx=x+((w>>1)+(a&1?-(a+1>>1):a>>1));if(tx<x||tx>=x+w)continue;if(st.seen[tx+yy*W]&&!E.isSolid(tx,yy)&&reach(tx+.5,yy+.5))hit=[tx+.5,yy+.5]}if(hit){tg=hit;break}}}
+  if(sc.st==='open'){tg=[wx,wy];for(let yy=y-3;yy<y+h;yy++){let hit=null;for(let a=0;a<w&&!hit;a++){const tx=x+((w>>1)+(a&1?-(a+1>>1):a>>1));if(tx<x||tx>=x+w)continue;if(st.seen[tx+yy*W]&&!E.isSolid(tx,yy)&&reach(tx+.5,yy+.5))hit=[tx+.5,yy+.5]}if(hit){tg=hit;break}}}
   if(!reach(tg[0],tg[1]))return null;if(st.mode!=='crypt-wall')log(sc.st==='open'?'the wall is up: on to the maze':'the wall is lifting: making for it');st.mode='crypt-wall';
   if(sc.st!=='open'&&D(tg[0],tg[1],P.x,P.y)<.8)return[0,0];return goTo(tg[0],tg[1],.4)}
 function headStep(){
@@ -562,7 +562,7 @@ function known(n){return !!(st.kn&&st.kn.has(n))}
 function hallFound(){const g=E.BF&&E.BF.g;if(!g||!st.seen)return true;if(st.hall)return true;for(let y=g.y;y<g.y+(g.h||20);y++)for(let x=g.x;x<g.x+g.w;x++)if(st.seen[x+y*E.W]){st.hall=1;log('found the great hall');return true}return false}
 // the nearest edge of the known map that can be walked to: a seen open tile next to one not seen yet
 function frontier(){const P=E.P,W=E.W,H=E.H,S=st.seen;
-  const MF=null,BWm=bogW(),edge=k=>{const x=k%W,y=(k/W)|0;if(!S[k]||E.isSolid(x,y)||MF&&MF(k)||BWm&&BWm[k]===1/* the bog's water is no place to stand and look */)return false;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(!S[nx+ny*W])return true}return false};
+  const MF=st.mzIn?k=>((k/W)|0)>=st.mzIn:null/* the monastery, past the long hall: only the maze is left to look round */,BWm=bogW(),edge=k=>{const x=k%W,y=(k/W)|0;if(!S[k]||E.isSolid(x,y)||MF&&MF(k)||BWm&&BWm[k]===1/* the bog's water is no place to stand and look */)return false;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(!S[nx+ny*W])return true}return false};
   const fk=st.fr&&Math.floor(st.fr[0])+Math.floor(st.fr[1])*W;
   if(st.fr&&D(st.fr[0],st.fr[1],P.x,P.y)<=1.2){const x=fk%W,y=(fk/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(x+a>=0&&y+b>=0&&x+a<W&&y+b<H)S[x+a+(y+b)*W]=1}/* stood on it: what is beside it is known now */
   if(st.fr&&E.t-st.frT<4&&edge(fk)&&D(st.fr[0],st.fr[1],P.x,P.y)>1.2)return st.fr;
