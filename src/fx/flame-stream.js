@@ -3,8 +3,11 @@
 // short-lived burning patches that throw up clumps and scorch the floor. Higher flame levels get wilder (surges, whip, more shedding, flares at the tip); at 7-8 the core
 // leaves the nozzle blue-white and turns warm as it breaks up. Positions are tiles: x,y the floor spot (P's convention), h the height above the floor.
 const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,key:-1,empty:true,tip:null,lift:0,rows:[],bb:null,ba:null,bt:[]};
-const FJ_PAL=[[80,18,12],[160,36,16],[230,88,28],[255,165,40],[255,228,92],[255,250,222]],FJ_HOT=[[120,26,14],[215,70,22],[255,160,45],[255,226,110],[255,244,196],[255,254,246]],
-  FJ_FP=new Float32Array([...FJ_PAL,...FJ_HOT,[225,240,255],[170,210,255],[240,248,255],[190,224,255],[140,190,255],[105,150,240],[230,90,30],[230,90,30],[255,208,96],[255,154,48],[255,176,64],[255,240,176]].flat().map(v=>v/255)),FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16,FJ_PUD=0;// FJ_PUD: burning patches where the stream lands (off: too much clutter; the stream should be gone right after you stop)
+// FIRE4: every fire effect (stream, burning things, the torch, bombs, splashes, embers, the boosts) is drawn in these four flat colours, NES style:
+// red, orange, amber and a pale hot yellow (bright, but not white). The heat steps below land on them; the stream's blue core at levels 7-8 has two blues of its own.
+const FIRE4=[[176,40,16],[236,100,24],[255,180,40],[255,240,168]],FIRE4H=FIRE4.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')),FIRE_BL=[[120,170,250],[200,228,255]],
+  FJ_PAL=[FIRE4[0],FIRE4[0],FIRE4[1],FIRE4[2],FIRE4[3],FIRE4[3]],FJ_HOT=FJ_PAL,
+  FJ_FP=new Float32Array([...FJ_PAL,...FJ_HOT,FIRE_BL[1],FIRE_BL[1],FIRE_BL[1],FIRE_BL[1],FIRE_BL[0],FIRE_BL[0],FIRE4[1],FIRE4[1],FIRE4[3],FIRE4[2],FIRE4[2],FIRE4[3]].flat().map(v=>v/255)),FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16,FJ_PUD=0;// FJ_PUD: burning patches where the stream lands (off: too much clutter; the stream should be gone right after you stop)
 function fjHash(x,y){let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
 function fjN(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=fjHash(xi,yi),b=fjHash(xi+1,yi),c=fjHash(xi,yi+1),d=fjHash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.acc=FJ.sacc=FJ.on=0;FJ.tip=null;FJ.empty=true;FJ.key=-1;FJ.ba=null;FJ.bt=[]}
@@ -68,10 +71,10 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const ax=NQ?Math.max(0,gx0+Math.floor((x-gx0)/GQ)*GQ):x,ay=NQ?Math.max(0,gy0+Math.floor((y-gy0)/GQ)*GQ):y,i=ay*w+ax,bz=NQ?FJ_B4[((ay/GQ|0)&3)*4+((ax/GQ|0)&3)]:FJ_B4[(y&3)*4+(x&3)];if(M[i]<=0)continue;let v=H[i];
     if(v>.01){const wx=ax+cx,wy=ay+cy+tv,n=fjN(wx*ns,wy*ns)*.65+fjN(wx*ns*2.3+9,(ay+cy+tv*1.4)*ns*2.3)*.35;v*=1-na*.5+na*n;v=1-Math.exp(-v*gain*3)}else v=0;
     if(!NQ)v+=bz*.1;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;// the darkest step (0) is left out: it read as a dark outline round every flame
-    if(ci>=0){let c=pal[ci];if(blu){const b=B[i]+bz*.3;if(ci>=3&&b>.9)c=ci>=5?[225,240,255]:[170,210,255];else if(b>.4)c=ci>=4?[240,248,255]:ci>=3?[190,224,255]:ci>=2?[140,190,255]:[105,150,240]}put(lay(O[i]),x,y,c,255)}
+    if(ci>=0){let c=pal[ci];if(blu){const b=B[i]+bz*.3;if(ci>=3&&b>.9)c=FIRE_BL[1];else if(b>.4)c=ci>=4?FIRE_BL[1]:FIRE_BL[0]}put(lay(O[i]),x,y,c,255)}
     else{const s=S[i]+bz*.25;if(s>.28)put(lay(O[i]),x,y,G[i]>S[i]*.5?ASH_SC:sc,s>.5?225:160)}}
   for(const[a,b,u,kind,rw]of pt){if(a<0||b<0||a>=w||b>=h)continue;const o=lay(rw),q=((b-y0)*bw+a-x0)*4,d=o.img.data;
-    if(kind===0){if(H[b*w+a]>.01||d[q+3]>0)continue;if(u>.6)put(o,a,b,[230,90,30],Math.min(255,(u-.6)*2.2*255)|0);else put(o,a,b,[20,14,22],Math.min(1,u*1.6)*.7*255|0);continue}
+    if(kind===0){if(H[b*w+a]>.01||d[q+3]>0)continue;if(u>.6)put(o,a,b,FIRE4[1],Math.min(255,(u-.6)*2.2*255)|0);else put(o,a,b,[20,14,22],Math.min(1,u*1.6)*.7*255|0);continue}
     put(o,a,b,kind===2?pal[3]:pal[(u<.4?5:u<.75?4:3)-(P.flame>=7?1:0)],255)}
   const pool=FJ.pool||(FJ.pool=[]);let n=0;
   for(const o of L.values()){if(o.b<0)continue;const c=pool[n]||(pool[n]=document.createElement('canvas'));n++;if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}c.getContext('2d').putImageData(o.img,0,0);
@@ -85,7 +88,7 @@ function torchFire(bx,by,lean,o){const gp=TS*dpr/16*(o&&o.s||1),Wd=Math.ceil(16*
   st(cx,cy,2.6,1.7);for(let k=0;k<7;k++){const p=(t*1.7+k/7+ok*.13)%1,x=cx+(fjN(k*7.3+ok,t*2.4)-.5)*3*gp*p+lean*p*p*4*gp,y=cy-p*14*gp;st(x,y,2.6*(1-p)+.7,1.35*(1-p*.75))}
   const ch=o?0:(P.flame-1)/7,pal=o||P.flame<7?FJ_PAL:FJ_HOT,gain=.36*(1-.38*ch),ns=.21/gp,tv=t*66*gp,g=c.getContext('2d'),img=g.createImageData(Wd,Hd),d=img.data;
   for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){let v=H[y*Wd+x];if(v<=.01)continue;const ax=x+ox,ay=y+oy,bz=FJ_B4[(ay&3)*4+(ax&3)],n=fjN(ax*ns,(ay+tv)*ns)*.65+fjN(ax*ns*2.3+9,(ay+tv*1.4)*ns*2.3)*.35;
-    v*=.5+n;v=1-Math.exp(-v*gain*3)+bz*.1;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;if(ci<0)continue;const q=(y*Wd+x)*4,cc=pal[ci];d[q]=cc[0];d[q+1]=cc[1];d[q+2]=cc[2];d[q+3]=255}
+    v*=.5+n;v=1-Math.exp(-v*gain*3)+(NESA?0:bz*.1)/* nes: hard bands, no dither between them */;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;if(ci<0)continue;const q=(y*Wd+x)*4,cc=pal[ci];d[q]=cc[0];d[q+1]=cc[1];d[q+2]=cc[2];d[q+3]=255}
   g.putImageData(img,0,0);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,ox/dpr,oy/dpr,Wd/dpr,Hd/dpr);ctx.restore()}
 // draw the stream's row layers (all, or one row; the raised L1 flights are row -1) with the current transform
 function fjDraw(row){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const[x0,y0,bw,bh]=FJ.bb;ctx.save();ctx.imageSmoothingEnabled=false;
