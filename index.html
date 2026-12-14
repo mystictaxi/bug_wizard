@@ -11640,14 +11640,14 @@ function ghoulPackSteer(g){const pk=g.pk;let s=null;
 // sits z px up the screen). Each pixel keeps its part's material and one of two tones (lit top, shadowed side); then a black outline round
 // the shape and along every step where a nearer part covers a farther one. Lit like Worb and the ghouls (pmLit): the light's step from
 // worbLight, a step down on the side away from it, a rim on the outline toward it. Used by the bog's dragonflies and salamanders.
-/* the parts: {x,y,z,a,b,c (radii along its own x,y,z), yaw (turned in the ground plane), m (material letter), mot (mottled: blotches get M2),
+/* the parts: {x,y,z,a,b,c (radii along its own x,y,z), yaw (turned in the ground plane), m (material letter), mot (mottled: blotches get M2; kx,ky: the part's place at rest, so its blotches stay put on it however it sways or steps),
    g (a group: no inner outline between parts of one group, so a body built of many pieces reads as one)} */
 function pmGrid(parts,ang,Wd,Hd,ox,oy,G0={}){const n=Wd*Hd,M=new Array(n).fill(''),GR=new Array(n).fill(''),S=new Uint8Array(n),Z=new Float32Array(n).fill(-1e9),ca=Math.cos(ang),sa=Math.sin(ang);
   for(const p of parts){const cy=Math.cos(p.yaw||0),sy=Math.sin(p.yaw||0),r=Math.max(p.a,p.b,p.c),nt=Math.max(10,Math.ceil(r*9)),np=Math.max(6,Math.ceil(r*5));
     for(let i=0;i<=np;i++){const ph=-Math.PI/2+Math.PI*i/np,cp=Math.cos(ph),sp=Math.sin(ph);if(sp<-.2&&!p.under)continue;/* the underside never shows from above */
       for(let j=0;j<nt;j++){const th=6.283*j/nt,lx=p.a*cp*Math.cos(th),ly=p.b*cp*Math.sin(th),lz=p.c*sp,bx=p.x+lx*cy-ly*sy,by=p.y+lx*sy+ly*cy,bz=p.z+lz,
         X=bx*ca-by*sa,Y=bx*sa+by*ca,px=Math.round(ox+X),py=Math.round(oy+Y-bz);if(px<0||py<0||px>=Wd||py>=Hd)continue;const k=px+py*Wd,d=Y+bz;if(d<=Z[k])continue;
-        Z[k]=d;GR[k]=p.g||'';let m=p.m;if(p.mot&&pmBlot(bx,by,p.mot)>(G0.blot||.62))m=p.m2||'d';M[k]=m;const nz=sp/p.c/Math.hypot(cp*Math.cos(th)/p.a,cp*Math.sin(th)/p.b,sp/p.c);S[k]=nz>.5?2:1}}}
+        Z[k]=d;GR[k]=p.g||'';let m=p.m;if(p.mot&&(p.kx!==undefined?pmBlot(p.kx+lx,p.ky+ly,p.mot):pmBlot(bx,by,p.mot))>(G0.blot||.62))m=p.m2||'d';M[k]=m;const nz=sp/p.c/Math.hypot(cp*Math.cos(th)/p.a,cp*Math.sin(th)/p.b,sp/p.c);S[k]=nz>.5?2:1}}}
   /* the outline: round the shape, and the near edge of any part standing well in front of what is behind it */
   const O=new Array(n).fill('');for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const k=x+y*Wd;if(M[k]){if(M[k]==='K')continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=x+a+(y+b)*Wd;if(x+a<0||y+b<0||x+a>=Wd||y+b>=Hd||!M[q])continue;if(Z[q]-Z[k]>(G0.step||2.6)&&M[q]!=='E'&&!(GR[q]&&GR[q]===GR[k])){O[k]='K';break}}continue}
     for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<Wd&&yy<Hd&&M[xx+yy*Wd]){O[k]='K';break}}}
@@ -11756,21 +11756,21 @@ function salParts(pose,fr,sd){const P=[],ph=fr*Math.PI/2,walk=(pose===''||pose==
   sway=x=>{let y=walk?Math.sin(x*.16+ph)*2.8*(x<0?1+(-x)/11:.45):0;const tl=Math.max(0,(-x-6)/20);if(pose==='twind')y+=-sd*tl*tl*13;if(pose==='whip')y+=sd*tl*tl*15;if(pose==='bwind'||pose==='bite')y*=.3;return y},
   yaw=x=>Math.atan2(sway(x+.5)-sway(x-.5),1);
   /* the tail: a thick paddle, flattened side to side, with a low fin along its top; the pieces overlap well so its underside reads as one edge, not a comb of notches */
-  for(let x=-27;x<=-9;x+=1.5){const f=(-x-9)/18,y=sway(x);P.push({x,y,z:3.6-f*1.2,a:2.4,b:3.8-f*2.9,c:3.2-f*.6,yaw:yaw(x),m:'s',mot:1,g:'t'});P.push({x,y,z:6.2-f*2,a:2.2,b:.6,c:1.1,yaw:yaw(x),m:'s',g:'t'})}
+  for(let x=-27;x<=-9;x+=1.5){const f=(-x-9)/18,y=sway(x);P.push({x,y,z:3.6-f*1.2,a:2.4,b:3.8-f*2.9,c:3.2-f*.6,yaw:yaw(x),m:'s',mot:1,g:'t',kx:x,ky:0});P.push({x,y,z:6.2-f*2,a:2.2,b:.6,c:1.1,yaw:yaw(x),m:'s',g:'t'})}
   /* four stumpy legs, splayed, stepping in diagonal pairs; three blunt toes each */
   for(const[lx,s0]of[[7,1],[-6,-1]])for(const s of[-1,1]){const st=walk?Math.sin(ph+(s*s0>0?0:Math.PI)):0,fx=lx+st*4.4,up=st<-.5?1:0,y=sway(lx)+s*10;
-    P.push({x:lx,y:sway(lx)+s*6.2,z:2.6,a:2.2,b:2.6,c:2,m:'s'});P.push({x:lx+st*2.2,y:sway(lx)+s*8.2,z:2+up*.5,a:1.6,b:2,c:1.6,m:'s'});P.push({x:fx,y,z:1.2+up,a:2.3,b:2,c:1.4,m:'s',mot:2});for(const tx of[-1.6,0,1.6])P.push({x:fx+tx+1.2,y:y+s*1.4,z:.6+up,a:.8,b:1.1,c:.6,m:'f'})}
+    P.push({x:lx,y:sway(lx)+s*6.2,z:2.6,a:2.2,b:2.6,c:2,m:'s'});P.push({x:lx+st*2.2,y:sway(lx)+s*8.2,z:2+up*.5,a:1.6,b:2,c:1.6,m:'s'});P.push({x:fx,y,z:1.2+up,a:2.3,b:2,c:1.4,m:'s',mot:2,kx:lx+1,ky:s*10});for(const tx of[-1.6,0,1.6])P.push({x:fx+tx+1.2,y:y+s*1.4,z:.6+up,a:.8,b:1.1,c:.6,m:'f'})}
   /* the body: long and low, hung along both flanks with wrinkled flaps of loose skin */
-  for(let x=-9;x<=9;x+=1.5){const y=sway(x),w=6.6-Math.abs(x+1)*.06;P.push({x,y,z:4.4,a:1.9,b:w,c:4,yaw:yaw(x),m:'s',mot:3,g:'b'})}
+  for(let x=-9;x<=9;x+=1.5){const y=sway(x),w=6.6-Math.abs(x+1)*.06;P.push({x,y,z:4.4,a:1.9,b:w,c:4,yaw:yaw(x),m:'s',mot:3,g:'b',kx:x,ky:0})}
   for(let x=-8;x<=8;x+=2.6)for(const s of[-1,1])P.push({x:x+(s>0?.9:0),y:sway(x)+s*6.9,z:2.4,a:1.4,b:1.8,c:1.9,m:'f'});
   /* the head: flat and broad, a wide grin round its front; the jaw drops when it bites */
   const hx=pose==='bite'?17.5:14.2,hz=pose==='bwind'?2.2:pose==='bite'?.8:0,op=pose==='bwind'||pose==='bite',hy=sway(10);
-  P.push({x:hx-4,y:hy,z:4.6+hz*.4,a:3,b:6,c:3.6,m:'s',mot:5});/* the neck */
-  P.push({x:hx,y:hy,z:3.4+hz+(op?1.6:0),a:5.8,b:8.6,c:3,m:'s',mot:6});/* the skull, flat as a shovel */
+  P.push({x:hx-4,y:hy,z:4.6+hz*.4,a:3,b:6,c:3.6,m:'s',mot:5,kx:10.2,ky:0});/* the neck */
+  P.push({x:hx,y:hy,z:3.4+hz+(op?1.6:0),a:5.8,b:8.6,c:3,m:'s',mot:6,kx:14.2,ky:0});/* the skull, flat as a shovel */
   if(op){P.push({x:hx+.6,y:hy,z:2.6+hz,a:4.6,b:6.6,c:1.5,m:'r'});P.push({x:hx,y:hy,z:1.3+hz*.4,a:5.3,b:7.2,c:1.5,m:'s'})}/* the gape: wet and dark inside, the lower jaw hanging */
   else P.push({x:hx+.9,y:hy,z:2.4+hz,a:5.4,b:8.4,c:1,m:'l'});/* the lip line, a crease all round the front */
   for(const s of[-1,1]){P.push({x:hx+2.4,y:hy+s*4.4,z:6+hz+(op?1.6:0),a:.9,b:.9,c:.8,m:'E',under:1});/* tiny beady eyes, far apart */P.push({x:hx+5,y:hy+s*1.4,z:4.8+hz+(op?1.6:0),a:.45,b:.45,c:.4,m:'K'})}/* nostrils */
-  const K=SL.SC;for(const q of P){q.x*=K;q.y*=K;q.z*=K;q.a*=K;q.b*=K;q.c*=K}/* the whole beast scaled to the player */
+  const K=SL.SC;for(const q of P){q.x*=K;q.y*=K;q.z*=K;q.a*=K;q.b*=K;q.c*=K;if(q.kx!==undefined){q.kx*=K;q.ky*=K}}/* the whole beast scaled to the player */
   return P}
 function salGrid(v,pose,fr,sd){const k=v+'|'+pose+'|'+fr+'|'+sd;let G=SL.g.get(k);if(!G){G=pmGrid(salParts(pose,fr,sd),PM_ANG[v],68,80,34,46,{step:1.3,blot:.7});SL.g.set(k,G)}return G}
 function salArt(v,mir,pose,fr,sd,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+sd+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=SL.c.get(k);if(c)return c;if(SL.c.size>500)SL.c.clear();
