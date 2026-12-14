@@ -1,0 +1,23 @@
+{
+  "title": "Crumbling stone: three crack styles",
+  "note": "Same cracked wall and heap, three ways of drawing the cracks (CRUM.V). Thin dark lines with a pale lip, grit at the foot.",
+  "map": "upgrades",
+  "look": "nes",
+  "view": [6, 5],
+  "anchor": "window.AN",
+  "zoom": 2,
+  "setup": "window.UL=upgLights",
+  "each": "upgLights=window.UL;UNLIT=0;fog.length=0;debris.length=0;crumReset();window.AN=[24,7.9];P.x=21.4;P.y=8.9;P.vx=P.vy=0;P.d8=2",
+  "rows": [
+    {"label": "A: steps through the mortar", "js": "CRUM.V=0"},
+    {"label": "B: long zigzag", "js": "CRUM.V=1"},
+    {"label": "C: short splits, chips", "js": "CRUM.V=2"}
+  ],
+  "cols": [
+    {"label": "Wall (NES)", "js": "RETRO.m=0"},
+    {"label": "Wall (NES + CRT)", "js": "RETRO.m=1"},
+    {"label": "Wall, dark (his torch only)", "js": "RETRO.m=0;upgLights=function(){}"},
+    {"label": "Heap (NES)", "js": "RETRO.m=0;window.AN=[12,15.4];P.x=14.6;P.y=17;P.d8=2"}
+  ],
+  "settle": 2
+}
