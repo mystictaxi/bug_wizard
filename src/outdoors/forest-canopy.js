@@ -41,7 +41,7 @@ function fCanopyBake(G){const[rx,ry,rw,rh]=G.rect,S=16,PD=FCAN_PAD*S/* headroom 
   g.putImageData(id,0,0);G.cnv=c}
 // drawn through a scratch canvas: the slice on screen, darkened toward black away from your torch (stays opaque, so what's under it stays hidden)
 function fCanopy(j0,j1){const G=gard;if(!G||!G.forest)return;if(!G.cnv)fCanopyBake(G);const u=Math.max(1,Math.round(TS/16)),S=16,PD=FCAN_PAD*S,sy0=Math.max(0,(Math.floor(camY-VH/2/TS)-2)*S+PD)/* j0 stops at row 0; the crowns go on above it */,sy1=Math.min(H*S+PD,(j1+3)*S+PD);if(sy1<=sy0)return;
-  const cw=W*S,ch=sy1-sy0;let b=fCanopy.b;if(!b)b=fCanopy.b=document.createElement('canvas');if(b.width<cw||b.height<ch){b.width=cw;b.height=Math.max(b.height,ch)}const g=b.getContext('2d');
-  g.globalCompositeOperation='copy';g.drawImage(G.cnv,0,sy0,cw,ch,0,0,cw,ch);g.globalCompositeOperation='source-atop';
-  const px=P.x*S,py=P.y*S+PD-sy0-8,gr=g.createRadialGradient(px,py,3*S,px,py,12*S);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=gr;g.fillRect(0,0,cw,ch);g.globalCompositeOperation='source-over';
-  const sv=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,cw,ch,Math.round(X(0)),Math.round(Y((sy0-PD)/S)),cw*u,ch*u);ctx.imageSmoothingEnabled=sv}
+  const sx0=Math.max(0,(Math.floor(camX-VW/2/TS)-2)*S),sx1=Math.min(W*S,(Math.ceil(camX+VW/2/TS)+3)*S)/* only the columns on screen: the whole map's width was copied and shaded each frame */,cw=sx1-sx0,ch=sy1-sy0;if(cw<=0)return;let b=fCanopy.b;if(!b)b=fCanopy.b=document.createElement('canvas');if(b.width<cw||b.height<ch){b.width=Math.max(b.width,cw);b.height=Math.max(b.height,ch)}const g=b.getContext('2d');
+  g.globalCompositeOperation='copy';g.drawImage(G.cnv,sx0,sy0,cw,ch,0,0,cw,ch);g.globalCompositeOperation='source-atop';
+  const px=P.x*S-sx0,py=P.y*S+PD-sy0-8,gr=g.createRadialGradient(px,py,3*S,px,py,12*S);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=gr;g.fillRect(0,0,cw,ch);g.globalCompositeOperation='source-over';
+  const sv=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,cw,ch,Math.round(X(sx0/S)),Math.round(Y((sy0-PD)/S)),cw*u,ch*u);ctx.imageSmoothingEnabled=sv}
