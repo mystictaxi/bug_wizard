@@ -1,0 +1,25 @@
+{
+ "title": "Monastery head: toxic burp over the abbey's water",
+ "note": "The cloud 1.5 s after the belch, in the flooded monastery, CRT on. Torch only / unlit.",
+ "map": "crypt",
+ "look": "nes+crt",
+ "view": [
+  16,
+  10
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);window.NOBAR=1;ghouls.length=0;{let best=null;for(let y=10;y<H-10&&!best;y++)for(let x=6;x<W-16;x++){let ok=1;for(let b=-3;b<=3&&ok;b++)for(let a=-4;a<=10;a++)if(solid[x+a+(y+b)*W]){ok=0;break}if(ok){best=[x+.5,y+.5];break}}window.SPX=best[0];window.SPY=best[1]}",
+ "each": "ghouls.length=0;skGas=[];P.x=SPX;P.y=SPY;P.hp=P.max=999;P.face=2;P.fuel=0;P.swordCd=99;skulls.length=0;const e={x:P.x+7,y:P.y-.3,yaw:-Math.PI/2,lift:0,st:'bwind',tl:0,hp:9999,max:9999,k:0,flash:0,cd:99,seen:1,burpT:-99};e.dir=skullDir(e.yaw);skulls.push(e);window.SKF=e;window.__s=0;for(let i=0;i<150;i++){mites.length=0;SKF.cd=99;SKF.x=SPX+7;SKF.y=SPY-.3;if(SKF.st!=='bwind'&&SKF.st!=='burp')SKF.st='stalk';P.vx=P.vy=0;update(1/60)}P.x=SPX-2.2",
+ "anchor": "[SPX+3,SPY-.5]",
+ "settle": 1,
+ "cols": [
+  {
+   "label": "Torch only",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit (full light)",
+   "js": "UNLIT=1"
+  }
+ ]
+}

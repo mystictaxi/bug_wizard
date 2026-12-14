@@ -183,6 +183,7 @@ creatures/bugs/dragonfly.js
 creatures/salamander.js
 creatures/turtle.js
 creatures/undead/skull-chain.js
+creatures/undead/skull-burp.js
 creatures/centipede-sprite.js
 render/lights.js
 modes/speed-test.js

@@ -40,7 +40,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
 function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
@@ -82,6 +82,8 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'tick':noise(.04,5200,'highpass',.12);tone(1400,.03,'square',.03);break;
     /* the crypt's great head: a huge dead throat, and the wet weight of it */
     case'hwake':gvox(48,38,2.4,.8,[300,560],[420,760],.6);noise(1.8,260,'lowpass',.5,.8,70);tone(38,2,'sine',.45,26);break;
+    case'hgurgle':/* the burp's wind-up: gas bubbling up its throat, a low wet rumble */for(let q=0;q<7;q++)noise(.07,rnd(180,320),'bandpass',.22,6,120,q*.13);gvox(rnd(36,40),34,1,.3,[220,360],[260,420],.7);break;
+    case'hburp':/* the belch: a long low rasping croak with a hiss of gas behind it */gvox(rnd(30,34),24,.9,.65,[200,340],[160,300],.8);noise(1.1,500,'lowpass',.45,4,160,.05);noise(.8,2400,'bandpass',.12,2,900,.15);break;
     case'hpuke':/* the head throwing up: a deep wet retch, then a long gurgling gush with splatters */gvox(rnd(40,46),28,1.1,.6,[260,420],[200,380],.9);noise(1.6,380,'lowpass',.7,6,140,.15);noise(1.3,900,'bandpass',.3,3,300,.2);
       for(let q=0;q<7;q++){tone(rnd(60,90),.07,'sine',.25,35,.2+q*.17);noise(.07,rnd(1400,2400),'bandpass',.2,2,600,.22+q*.17+rnd(0,.06))}break;
     case'hgroan':gvox(rnd(52,62),42,rnd(1.2,1.6),.55,[320,600],[450,800],.6);break;

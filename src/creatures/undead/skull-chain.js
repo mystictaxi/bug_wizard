@@ -264,7 +264,7 @@ function skullDeath(e,dt){const d=Math.hypot(P.x-e.x,P.y-e.y);
 function skullLetGo(e){if(P.tongued===e){P.tongued=null;P.grabbed=false;P.eaten=null;P.z=0;P.inv=Math.max(P.inv,.8)}if(e.meal){e.meal.eaten=null;e.meal=null}if(e.st!=='dead'){e.st='retract';e.k=0;e.cd=3}}
 function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.ph??(e.ph=Math.random()*6));
   if(e.studio){if(STUDIO&&STUDIO.pause)continue;skullStudio(e,dt,T);continue}
-  e.flash-=dt;e.k+=dt;if(e.lag==null||e.lag<e.hp)e.lag=e.hp;else if(e.lag>e.hp){e.lagT=(e.lagT||0)-dt;if(e.lagT<=0)e.lag=Math.max(e.hp,e.lag-e.max*.3*dt)}/* the bar's drained chunk, behind its health */e.sw=Math.floor(T*2.5)&1;if(e.st==='dying'||e.st==='dead'){skullDeath(e,dt);continue}if(e.st!=='wind'&&e.st!=='swind'){e.lean=0;e.rear=Math.max(0,(e.rear||0)-dt*5)}skullGhouls(e,dt);
+  e.flash-=dt;e.k+=dt;if(e.lag==null||e.lag<e.hp)e.lag=e.hp;else if(e.lag>e.hp){e.lagT=(e.lagT||0)-dt;if(e.lagT<=0)e.lag=Math.max(e.hp,e.lag-e.max*.3*dt)}/* the bar's drained chunk, behind its health */e.sw=Math.floor(T*2.5)&1;if(e.st==='dying'||e.st==='dead'){skullDeath(e,dt);continue}if(e.st!=='wind'&&e.st!=='swind'&&e.st!=='bwind'){e.lean=0;e.rear=Math.max(0,(e.rear||0)-dt*5)}skullGhouls(e,dt);
   const d=Math.hypot(P.x-e.x,P.y-e.y),face=a=>{let da=skWrap(a-e.yaw);e.yaw+=Math.sign(da)*Math.min(Math.abs(da),dt*(skullBlindTo(e,P.x,P.y)?.9:SK_TURN))},chomp=()=>{const c=(T*1.1)%1,was=e.lift;e.lift=c<.1?3:c<.2?7:c<.3?11:c<.45?14:c<.49?6:0;if(was>0&&!e.lift&&d<14)sfx('hchomp')};
   e.dir=skullDir(e.yaw);if(CRY&&CRY.dr&&state==='play'&&Math.random()<dt*3){const fx=Math.sin(e.yaw),fy=Math.cos(e.yaw);CRY.dr.push({x:e.x+fx*1.6+rnd(-.9,.9),y:e.y+fy*.5+.3,b:t})}/* its slime dripping into the water */
   /* never inside it: it shoves you out of its way */if(!P.tongued&&!skullGone(e))skullShove(e);
@@ -290,6 +290,7 @@ function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.p
     else if(e.puke&&!P.tongued){e.puke=0;e.puked=(e.puked|0)+1;e.st='puke';e.k=0;e.pn=0;e.pN=SK_PUKE+Math.min(2,e.puked-1)*15;sfx('hgroan')}
     else if(meal){e.st='wind';e.k=0;e.tgt=meal;e.told=0}
     else if(e.first&&e.cd<=0&&sees&&state==='play'&&!P.fly){e.first=0;e.st='cwind';e.k=0;sfx('hgroan')}
+    else if(e.cd<=0&&d>SK_BURP.min&&d<SK_BURP.max&&sees&&!P.tongued&&!P.fly&&state==='play'&&t-(e.burpT??=t-SK_BURP.cd+6)>SK_BURP.cd&&skullInCone(e,P.x,P.y,.45)&&t-(e.bTry||0)>1.5&&(e.bTry=t,Math.random()<.45)){/* out of its tongue's reach it may burp poison at you (skull-burp.js) */e.st='bwind';e.k=0;sfx('hgurgle')}
     else if(e.cd<=0&&d>3.5&&d<12&&sees&&!P.tongued&&!P.fly&&state==='play'&&skullInCone(e,P.x,P.y,.3)&&Math.random()<dt*(d>SK_REACH?2.6:1.1)){/* it charges you down */e.st='cwind';e.k=0;sfx('hgroan')}
     else if(e.cd<=0&&d<SK_REACH&&skullInCone(e,P.x,P.y)&&!P.tongued&&!P.gheld&&!P.fly&&state==='play'&&sightClr(e.x,e.y,P.x,P.y)){
       /* up close it mostly slaps you away with the tongue; further off it lashes to grab */if(d<SK_SLAPL+.6&&Math.random()<.65){e.st='swind';e.k=0;e.told=0;e.side=Math.random()<.5?1:-1}else{e.st='wind';e.k=0;e.tgt=null;e.told=0}}}
@@ -327,6 +328,8 @@ function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.p
         const to=[mx+fx*Math.max(1,L-.6),my+fy*Math.max(1,L-.6)],dd=Math.hypot(to[0]-mx,to[1]-my);P.eaten=null;P.tongued=null;P.grabbed=false;P.fly={x0:mx,y0:my,x1:to[0],y1:to[1],t:0,T:.3+dd*.035,h:1.2+dd*.06,z0:1,dmg:SK_SPIT};P.inv=0;
         e.st='rec';e.k=0;e.lastBite=null;e.cd=2;e.tl=0;sfx('hspit');sfx('whoosh');shake=Math.max(shake,.3);burst(mx,my-.8,14,'#8a3a3e',4)}}
     else if(e.k>=SK_CHOMPS*.6){e.st='rec';e.k=0;e.cd=1}}
+  else if(e.st==='bwind'){/* the burp's tell: jaw clamped, rearing and shuddering, a wet gurgle, poison bubbling at its lips */face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=0;skullBurpTell(e,dt);if(e.k>=SK_BURP.tell){skullBurp(e);e.burpT=t;e.st='burp';e.k=0;e.lean=0}}
+  else if(e.st==='burp'){/* jaw flung open on the belch, then shut */e.lift=e.k<.1?Math.round(e.k/.1*14):e.k<.5?14:Math.max(0,14-Math.round((e.k-.5)/.3*14));if(e.k>=.8){e.st='stalk';e.k=0;e.cd=rnd(.8,1.3)}}
   else if(e.st==='cwind'){/* rears back, jaw low, then comes */face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=e.k<.5?3:0;if(e.k>=.55&&(skullInCone(e,P.x,P.y,.25)||e.k>2)){e.st='charge';e.k=0;e.cdx=Math.sin(e.yaw);e.cdy=Math.cos(e.yaw);e.hitP=0;sfx('roar');sfx('whoosh')}}
   else if(e.st==='charge'){e.lift=14-(Math.floor(e.k*16)&1)*2;let moved=0;const st=SK_CHG*dt,n=Math.ceil(st/.25);for(let i=0;i<n;i++){const nx=e.x+e.cdx*st/n,ny=e.y+e.cdy*st/n;skullSmash(nx,ny);if(!skullFree(nx,ny))break;e.x=nx;e.y=ny;moved+=st/n}
     e.mv=moved/Math.max(dt,1e-3);sfx('hglide');

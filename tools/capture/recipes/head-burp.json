@@ -1,0 +1,31 @@
+{
+ "title": "Monastery head: toxic burp",
+ "note": "Upgrade room. He stands 7 tiles off; it clamps its jaw and gurgles (the tell), belches, the cloud lands where he stood; he stays a moment in it (stung: red flash), then steps out. 1/6 s a frame.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  18,
+  11
+ ],
+ "zoom": 1,
+ "setup": "window.NOBAR=1;window.SPX=17;window.SPY=17",
+ "each": "ghouls.length=0;skGas=[];P.x=SPX;P.y=SPY;P.hp=P.max=999;P.face=2;P.fuel=0;P.swordCd=99;skulls.length=0;const e={x:P.x+7.5,y:P.y-.3,yaw:-Math.PI/2,lift:0,st:'bwind',tl:0,hp:9999,max:9999,k:0,flash:0,cd:99,seen:1,burpT:-99};e.dir=skullDir(e.yaw);skulls.push(e);window.SKF=e;window.__s=0",
+ "anchor": "[SPX+3,SPY-.5]",
+ "settle": 1,
+ "cols": [
+  {
+   "label": "Torch only",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit (full light)",
+   "js": "UNLIT=1"
+  }
+ ],
+ "frames": {
+  "n": 48,
+  "every": 1,
+  "fps": 6,
+  "js": "for(let i=0;i<10;i++){__s++;const s=__s/60;if(s>3.4&&s<4.4){P.x=SPX-(s-3.4)*3.6;P.face=6;P.mv=1}P.vx=P.vy=0;mites.length=0;SKF.cd=99;SKF.x=SPX+7.5;SKF.y=SPY-.3;if(SKF.st!=='bwind'&&SKF.st!=='burp'){SKF.st='stalk'}update(1/60)}camX=SPX+3;camY=SPY-.5"
+ }
+}
