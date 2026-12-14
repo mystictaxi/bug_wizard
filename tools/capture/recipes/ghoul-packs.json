@@ -1,0 +1,44 @@
+{
+ "title": "Ghouls chasing: single file (before) and packs (after)",
+ "note": "Eight walking dead chase him round the cloister, unlit; 0.83 s a frame. Top: they start in single file, as out of a doorway. Bottom: they start scattered and he walks off quicker than they wade.",
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  22,
+  18
+ ],
+ "zoom": 0.5,
+ "setup": "seenMap.fill(1);window.NOBAR=1",
+ "each": "skulls.length=0;ghouls.length=0;UNLIT=1;P.hp=P.max=999;P.face=2;window.__s=0",
+ "anchor": [
+  53.5,
+  134
+ ],
+ "settle": 1,
+ "cols": [
+  {
+   "label": "Before: single file",
+   "js": "GPACK.off=1"
+  },
+  {
+   "label": "After: packs",
+   "js": "GPACK.off=0"
+  }
+ ],
+ "frames": {
+  "n": 48,
+  "every": 1,
+  "fps": 6,
+  "js": "for(let i=0;i<50;i++){__s++;if(__w){const k=Math.min(1,__s/60/12);P.x=50+k*12;P.y=131+k*10}else{P.y=128+Math.min(14,__s/60*.5);P.x=62-Math.min(4,__s/60*.15)}P.vx=P.vy=0;P.fuel=0;P.swordCd=99;for(const g of ghouls){g.cd=99;if(g.st!=='walk')g.st='walk'}update(1/60)}camX=53.5;camY=134"
+ },
+ "rows": [
+  {
+   "label": "Out of a doorway",
+   "js": "window.__w=0;P.x=62;P.y=128;for(let i=0;i<8;i++)ghouls.push({x:44.5+i*1.2,y:128.5,st:'walk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:99,fx:1,fy:0,fr:0,gr:rnd(2,5),bt:9})"
+  },
+  {
+   "label": "Scattered",
+   "js": "window.__w=1;P.x=50;P.y=131;for(const[x,y]of[[45,126],[47,129],[49,126],[44,131],[52,127],[46,134],[54,129],[51,134]])ghouls.push({x:x+.5,y:y+.5,st:'walk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:99,fx:1,fy:0,fr:0,gr:rnd(2,5),bt:9})"
+  }
+ ]
+}

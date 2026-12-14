@@ -177,6 +177,7 @@ creatures/bosses/rhino_beetle.js
 creatures/shared.js
 creatures/npcs/worb.js
 creatures/undead/ghoul.js
+creatures/undead/ghoul-pack.js
 creatures/pixel-model.js
 creatures/bugs/dragonfly.js
 creatures/salamander.js
