@@ -13,6 +13,7 @@ const SL_RAMP={s:['#040508','#0c0e18','#181c2e','#20263c']/* the skin: blue-blac
   r:['#12040a','#3a1020','#5a1841','#5a1841']/* inside the mouth */};
 /* the salamander in its own space (x forward, y to its right, art px). pose: '' walking/idle, 'bwind' head up mouth open, 'bite' lunging,
    'twind' the tail curled away from you (sd: the side you're on, +1 its right), 'whip' the tail swung round at you; fr: the walk's step 0..3 */
+const SL_WALK=[2.5,2,2.5,3];/* the walk: the still pose, a step, the still pose again, the other step (three drawings; the still pose sits halfway between the two steps) */
 function salParts(pose,fr,sd){const P=[],ph=fr*Math.PI/2,walk=pose===''||pose==='walk',
   sway=x=>{let y=walk?Math.sin(x*.16+ph)*1.4*(x<0?1+(-x)/14:.5):0;const tl=Math.max(0,(-x-6)/20);if(pose==='twind')y+=-sd*tl*tl*13;if(pose==='whip')y+=sd*tl*tl*15;if(pose==='bwind'||pose==='bite')y*=.3;return y},
   yaw=x=>Math.atan2(sway(x+.5)-sway(x-.5),1);
@@ -39,7 +40,7 @@ function salArt(v,mir,pose,fr,sd,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+sd+'|'
 function salWet(e){const G=gard,k=Math.floor(e.x)+Math.floor(e.y)*W;return!!(G&&G.wet&&G.wet[k]&&!(G.bwT&&G.bwT[k]))}
 function drawSala(e){if(e.st==='hide')return;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawSala(e),TS*1.2,1.4);if(NESA&&!drawSala.k){drawSala.k=1;try{nesKeep(()=>drawSala(e))}finally{drawSala.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
-  const pose=e.st==='bwind'||e.st==='bite'||e.st==='twind'||e.st==='whip'?e.st:'',fr=pose?0:Math.floor(e.fr||0)&3,sd=e.sd||1,L=pmLight(e),c=salArt(v,mir,pose,fr,sd,L);
+  const pose=e.st==='bwind'||e.st==='bite'||e.st==='twind'||e.st==='whip'?e.st:'',fr=pose?0:SL_WALK[Math.floor(e.fr||0)&3],sd=e.sd||1,L=pmLight(e),c=salArt(v,mir,pose,fr,sd,L);
   /* in the water it lies low, the surface at its flanks; rising or sinking it comes up through it; under, only the eyes and nostrils show */
   const wet=salWet(e),sink=e.st==='sunk'?10:e.st==='rise'?Math.round((1-Math.min(1,e.k/1.2))*10):e.st==='dive'?Math.round(Math.min(1,e.k/.9)*10):0,cut=wet||sink?3+Math.round(sink*.7):0;
   ctx.save();ctx.imageSmoothingEnabled=false;if(!cut){/* its contact shadow: the ground dark round its belly */ctx.fillStyle='#000000';const a0=Math.cos(e.h),b0=Math.sin(e.h);for(let q=-14;q<=10;q+=2)for(let w=-4;w<=4;w++){if(Math.abs(w)>4-Math.max(0,q-6)*.5)continue;ctx.fillRect(px+Math.round(q*a0-w*b0)*u,fy+Math.round(q*b0+w*a0)*u+u,u,u)}}if(cut){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy-cut*u+1e4);ctx.clip()}
