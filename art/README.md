@@ -11,7 +11,7 @@ Hand-editable sheets for creatures that used to be built from parts in code. The
 - A pixel that is not a key colour is read as the nearest one. Transparent (alpha under 128) is empty.
 - Rows are the five drawn facings, top to bottom: S, SE, E, NE, N. SW, W and NW are the game mirroring SE, E and NE.
 - Every cell is the same size; the creature's feet stay where they are in the cell (the game anchors the cell, not the drawing).
-- Eyes keep their own colour (green #39ff14, or EYE_RED #ff0830 for the salamander) and get the eye glow from the game; don't paint a halo.
+- Eyes keep their own colour (#39ff14) and get the eye glow from the game; don't paint a halo.
 
 ## Sheets
 
