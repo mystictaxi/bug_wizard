@@ -8,8 +8,8 @@
 piece('salamander',{kind:'creature',bug:'sala',label:'Giant salamander',studio:['sala'],drawnBy:'drawSala via bogFoeQueue (creatures/salamander.js)'});
 let salas=[];
 const SL={SC:.7/* about as long as he is tall, tail and all, plus a bit */,HP:90/* tough: a few seconds in the flame */,V:2.7/* it lies dead still until it spots you, then hurries at you */,FLEE:2.9,TURN:2.6,WAKE:6,BITE:1.4,WHIP:2,c:new Map(),g:new Map()};
-const SL_RAMP={s:['#040508','#0c0e18','#181c2e','#20263c']/* the skin: blue-black */,d:['#0a1228','#183165','#2c55a0','#3a6cc0']/* its blotches: blue, the dragonflies' blue */,
-  f:['#040508','#122650','#1e3e78','#2c55a0']/* the skin folds along its flanks, blue where they catch the light */,l:['#020204','#0a0a12','#14141e','#14141e']/* the lip line */,
+const SL_RAMP={s:['#040508','#0c0e18','#181c2e','#20263c']/* the skin: blue-black */,d:['#241a04','#7a5c12','#b08a1c','#c8a028']/* its spots: a muted yellow, like a fire salamander's */,
+  f:['#040508','#10121e','#1c2034','#242a40']/* the ribs down its flanks: the skin a hair lighter, black grooves between */,l:['#020204','#0a0a12','#14141e','#14141e']/* the lip line */,
   r:['#12040a','#3a1020','#5a1841','#5a1841']/* inside the mouth */};
 /* the salamander in its own space (x forward, y to its right, art px). pose: '' walking/idle, 'bwind' head up mouth open, 'bite' lunging,
    'twind' the tail curled away from you (sd: the side you're on, +1 its right), 'whip' the tail swung round at you; fr: the walk's step 0..3 */
@@ -24,11 +24,12 @@ function salParts(pose,fr,sd){const P=[],ph=fr*Math.PI/2,walk=(pose===''||pose==
     P.push({x:lx,y:sway(lx)+s*6.2,z:2.6,a:2.2,b:2.6,c:2,m:'s'});P.push({x:lx+st*2.2,y:sway(lx)+s*8.2,z:2+up*.5,a:1.6,b:2,c:1.6,m:'s'});P.push({x:fx,y,z:1.2+up,a:2.3,b:2,c:1.4,m:'s',mot:2,kx:lx+1,ky:s*10});for(const tx of[-1.6,0,1.6])P.push({x:fx+tx+1.2,y:y+s*1.4,z:.6+up,a:.8,b:1.1,c:.6,m:'f'})}
   /* the body: long and low, hung along both flanks with wrinkled flaps of loose skin */
   for(let x=-9;x<=9;x+=1.5){const y=sway(x),w=6.6-Math.abs(x+1)*.06;P.push({x,y,z:4.4,a:1.9,b:w,c:4,yaw:yaw(x),m:'s',mot:3,g:'b',kx:x,ky:0})}
-  for(let x=-8;x<=8;x+=2.6)for(const s of[-1,1])P.push({x:x+(s>0?.9:0),y:sway(x)+s*6.9,z:2.4,a:1.4,b:1.8,c:1.9,m:'f'});
+  for(let x=-7;x<=6.5;x+=2.3)for(const s of[-1,1])P.push({x,y:sway(x)+s*6.7,z:3.8,a:.35,b:.6,c:2.8,yaw:yaw(x),m:'K'});/* ribs: black grooves down both flanks, the skin between them standing out in ridges */
   /* the head: flat and broad, a wide grin round its front; the jaw drops when it bites */
   const hx=pose==='bite'?17.5:14.2,hz=pose==='bwind'?2.2:pose==='bite'?.8:0,op=pose==='bwind'||pose==='bite',hy=sway(10);
   P.push({x:hx-4,y:hy,z:4.6+hz*.4,a:3,b:6,c:3.6,m:'s',mot:5,kx:10.2,ky:0});/* the neck */
   P.push({x:hx,y:hy,z:3.4+hz+(op?1.6:0),a:5.8,b:8.6,c:3,m:'s',mot:6,kx:14.2,ky:0});/* the skull, flat as a shovel */
+  for(const s of[-1,1]){P.push({x:hx-3.4,y:hy+s*4,z:5.6+hz+(op?1.6:0),a:2.8,b:2,c:1,m:'d',under:1});/* the big gland behind each eye, yellow */P.push({x:hx+.6,y:hy+s*7.4,z:2.8+hz+(op?1.6:0),a:1.6,b:1.1,c:.9,m:'d',under:1})}/* a spot on each cheek */
   if(op){P.push({x:hx+.6,y:hy,z:2.6+hz,a:4.6,b:6.6,c:1.5,m:'r'});P.push({x:hx,y:hy,z:1.3+hz*.4,a:5.3,b:7.2,c:1.5,m:'s'})}/* the gape: wet and dark inside, the lower jaw hanging */
   else P.push({x:hx+.9,y:hy,z:2.4+hz,a:5.4,b:8.4,c:1,m:'l'});/* the lip line, a crease all round the front */
   for(const s of[-1,1]){P.push({x:hx+2.4,y:hy+s*4.4,z:6+hz+(op?1.6:0),a:.9,b:.9,c:.8,m:'E',under:1});/* tiny beady eyes, far apart */P.push({x:hx+5,y:hy+s*1.4,z:4.8+hz+(op?1.6:0),a:.45,b:.45,c:.4,m:'K'})}/* nostrils */
@@ -36,7 +37,7 @@ function salParts(pose,fr,sd){const P=[],ph=fr*Math.PI/2,walk=(pose===''||pose==
   return P}
 /* the drawn sheet (art/sala.png, made from these parts by tools/art/bake-sala.js, then free to edit by hand): rows S, SE, E, NE, N; columns the
    still pose, step A, step B, bite wind-up, bite, tail curled to its right, whipped round to its right, curled to its left, whipped to its left */
-const SL_COLS=9,SL_SHEET=sprSheet(/*@PNG art/sala.png@*/,68,80,5,SL_COLS,sprKey(SL_RAMP,{E:'#39ff14'}),()=>SL.c.clear()/* drop anything lit before it loaded */);
+const SL_EYE='#ff0830'/* EYE_RED (render/eye-glow.js, built later): red eyes, haloed by the eye glow */,SL_COLS=9,SL_SHEET=sprSheet(/*@PNG art/sala.png@*/,68,80,5,SL_COLS,sprKey(SL_RAMP,{E:SL_EYE}),()=>SL.c.clear()/* drop anything lit before it loaded */);
 function salCol(pose,fr,sd){return pose==='bwind'?3:pose==='bite'?4:pose==='twind'?(sd>0?5:7):pose==='whip'?(sd>0?6:8):fr===1?1:fr===3?2:0}
 /* its spots: round blotches scattered over the skin, one to each cell of a loose grid laid on the body at rest (x along it, y across), so they keep
    their shape and place however it bends; 1 inside a spot, 0 outside */
@@ -44,7 +45,7 @@ function salSpot(x,y){const CW=6.6,CH=5.6,i0=Math.floor(x/CW),j0=Math.floor(y/CH
   const cx=(i+.2+.6*f)*CW,cy=(j+.2+.6*g)*CH;if((x-cx)**2+((y-cy)*1.1)**2<r*r)return 1}return 0}
 function salGrid(v,pose,fr,sd){if(SL_SHEET.ready&&!SL.code)return SL_SHEET.G[v*SL_COLS+salCol(pose,fr,sd)];/* SL.code: built from the parts (the bake, a before/after) */const k=v+'|'+pose+'|'+fr+'|'+sd;let G=SL.g.get(k);if(!G){G=pmGrid(salParts(pose,fr,sd),PM_ANG[v],68,80,34,46,{step:1.3,blot:.5,bf:salSpot});SL.g.set(k,G)}return G}
 function salArt(v,mir,pose,fr,sd,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+sd+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(SL.code?'|c':'');let c=SL.c.get(k);if(c)return c;if(SL.c.size>500)SL.c.clear();
-  c=pmLit(salGrid(v,pose,fr,mir?-sd:sd),SL_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,34,{E:'#39ff14'}/* bright green eyes, kept as they are */,null,mir);SL.c.set(k,c);return c}
+  c=pmLit(salGrid(v,pose,fr,mir?-sd:sd),SL_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,34,{E:SL_EYE}/* bright red eyes, kept as they are */,null,mir);SL.c.set(k,c);return c}
 function salWet(e){const G=gard,k=Math.floor(e.x)+Math.floor(e.y)*W;return!!(G&&G.wet&&G.wet[k]&&!(G.bwT&&G.bwT[k]))}
 function drawSala(e){if(e.st==='hide')return;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawSala(e),TS*1.2,1.4);if(NESA&&!drawSala.k){drawSala.k=1;try{nesKeep(()=>drawSala(e))}finally{drawSala.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
