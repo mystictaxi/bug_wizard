@@ -14,7 +14,7 @@
  ],
  "zoom": 1.5,
  "settle": 6,
- "setup": "window.NOBAR=1;\nwindow.WY=7;window.WC=23;window.BASE=decor[0];window.TORCH={kind:'sconce',x:22,y:7,w:1,h:wallH[22+7*W],rot:0,cl:[0,0,0],wing:BASE.wing,v:0,lit:false,fl:false,room:BASE.room,heat:0,lx:22.5,ly:8.5,cell:cellOf[22+9*W],big:false};decor.push(TORCH);WTORCH.push(TORCH);scons.d=null;window.NGR=GARG.length;\nwindow.MK=o=>{const d=Object.assign({y:WY,w:2,rot:0,cl:[96,30,40],wing:'abbey',v:0,lit:false,room:BASE.room,big:false},o);d.x=WC-d.w/2;d.h=wallH[Math.floor(d.x)+WY*W];return d};\nwindow.GAR=gi=>{const G=GARG[gi],K=G.k||1.05,d=MK({kind:'gargoyle',w:2,v:gi,cl:[60,40,70]});d.gz=wallPeak(d.h)-34;d.drip=false;d.mx=16+G.m[0]*K;d.mz=d.gz+G.m[1]*(G.kz||K)+(G.dz||0);return d};\nwindow.CELLS=[[()=>MK({kind:'window',w:4,clear:1,stained:0}),()=>MK({kind:'window',w:4,clear:1,stained:0,broke:4}),()=>MK({kind:'window',w:4,clear:1,stained:0,broke:9}),()=>MK({kind:'window',w:4,stained:1,clear:0}),()=>MK({kind:'window',w:3,stained:1,clear:0}),()=>MK({kind:'window',w:3,stained:1,clear:0,broke:4})]];\nwindow.SHOW=(r,c)=>{for(let x=15;x<32;x++)if(decoOf[x+WY*W]!==decor.indexOf(TORCH))decoOf[x+WY*W]=-1;TORCH.lit=false;decoOf[TORCH.x+WY*W]=-1;\n const f=(CELLS[r]||[])[c];if(!f)return;const d=f();if(typeof d==='string'){decoOf[TORCH.x+WY*W]=decor.indexOf(TORCH);TORCH.lit=d==='torch1';return}\n const i=decor.length;decor.push(d);for(let q=Math.floor(d.x+1e-6);q<Math.ceil(d.x+d.w-1e-6);q++)decoOf[q+WY*W]=i};",
+ "setup": "window.NOBAR=1;\nwindow.WY=7;window.WC=23;window.BASE=decor[0];window.TORCH={kind:'sconce',x:22,y:7,w:1,h:wallH[22+7*W],rot:0,cl:[0,0,0],wing:BASE.wing,v:0,lit:false,fl:false,room:BASE.room,heat:0,lx:22.5,ly:8.5,cell:cellOf[22+9*W],big:false};decor.push(TORCH);WTORCH.push(TORCH);scons.d=null;window.NGR=GARG.length;\nwindow.MK=o=>{const d=Object.assign({y:WY,w:2,rot:0,cl:[96,30,40],wing:'abbey',v:0,lit:false,room:BASE.room,big:false},o);d.x=WC-d.w/2;d.h=wallH[Math.floor(d.x)+WY*W];return d};\nwindow.GAR=gi=>{const G=GARG[gi],K=G.k||1.05,d=MK({kind:'gargoyle',w:2,v:gi,cl:[60,40,70]});d.gz=wallPeak(d.h)-34;d.drip=false;d.mx=16+G.m[0]*K;d.mz=d.gz+G.m[1]*(G.kz||K)+(G.dz||0);return d};\nwindow.CELLS=[[()=>MK({kind:'window',w:4,clear:1,stained:0}),()=>MK({kind:'window',w:4,clear:1,stained:0,broke:4}),()=>MK({kind:'window',w:4,clear:1,stained:0,broke:9}),()=>MK({kind:'window',w:4,stained:1,clear:0}),()=>MK({kind:'window',w:4,stained:1,clear:0,broke:4})]];\nwindow.SHOW=(r,c)=>{for(let x=15;x<32;x++)if(decoOf[x+WY*W]!==decor.indexOf(TORCH))decoOf[x+WY*W]=-1;TORCH.lit=false;decoOf[TORCH.x+WY*W]=-1;\n const f=(CELLS[r]||[])[c];if(!f)return;const d=f();if(typeof d==='string'){decoOf[TORCH.x+WY*W]=decor.indexOf(TORCH);TORCH.lit=d==='torch1';return}\n const i=decor.length;decor.push(d);for(let q=Math.floor(d.x+1e-6);q<Math.ceil(d.x+d.w-1e-6);q++)decoOf[q+WY*W]=i};",
  "each": "P.x=25.3;P.y=8.8;P.d8=2;P.face=2;drops.length=0;UNLIT=0",
  "rows": [
   {
@@ -48,12 +48,8 @@
    "js": "SHOW(0,3)"
   },
   {
-   "label": "Stained glass, single",
-   "js": "SHOW(0,4)"
-  },
-  {
    "label": "Stained, broken",
-   "js": "SHOW(0,5)"
+   "js": "SHOW(0,4)"
   }
  ]
 }

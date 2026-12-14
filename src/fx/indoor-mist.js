@@ -2,9 +2,9 @@ let nestFR=0;// mist indoors: the approach's miasma has crept in under the doors
 // its own, turning back at walls); in a nest's room it gathers thick in the corners, each bank drifting round its corner, and right round the
 // nest only a light haze lingers (the heap breathes it out and it rolls away). Clear a nest and its mist clears away. Same soft rolling puffs as the
 // courtyard's, drawn row by row in the depth pass; no moon: lit and warmed only by the flames (wallLight)
-const IM_R=45;let inMist=null;
+const IM_R=45,CRY_MIST=0/* the monastery's mist: off for now (1 brings it back) */;let inMist=null;
 const imWall=(x,y)=>solid[Math.floor(x)+Math.floor(y)*W]===1,imFits=(cx,cy,w)=>{for(let q=cx-w*.6;q<=cx+w*.6;q+=.5)if(imWall(q,cy)||imWall(q,cy-1))return false;return true};/* never over a wall's face */
-function imBuild(){const M=inMist={src:nests,n:nests.length,w:W,l1:L1,all:[],rows:new Map(),lt:t,fn:-1,puf:inMist&&inMist.puf,pufW:inMist&&inMist.pufW};/* keep both puffs: dropping the warm one froze the game on death (drawImage of undefined kills the frame loop) */if(CYM||!nests.length&&!CRM)return;const rn=Math.random,fl=k=>!solid[k]&&!(lvl&&lvl[k])&&!(stair&&stair[k]);
+function imBuild(){const M=inMist={src:nests,n:nests.length,w:W,l1:L1,all:[],rows:new Map(),lt:t,fn:-1,puf:inMist&&inMist.puf,pufW:inMist&&inMist.pufW};/* keep both puffs: dropping the warm one froze the game on death (drawImage of undefined kills the frame loop) */if(CYM||!nests.length&&!CRM||CRM&&!CRY_MIST)return;const rn=Math.random,fl=k=>!solid[k]&&!(lvl&&lvl[k])&&!(stair&&stair[k]);
   /* the flooded monastery: the abbey thick with it, lying on the water; the maze thinner */const den=k=>CRM?(L1.abMask&&L1.abMask[k]>=0?.16:.03):.04;
   for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const k=x+y*W;if(!fl(k)||rn()>den(k))continue;const cx=x+rn(),cy=y+.3+rn()*.6;if(!imFits(cx,cy,1.3))continue;
     M.all.push({x:cx,y:cy,w:3+rn()*3,we:-1,d:1.2+rn()*1.2,ph:rn()*9,hd:rn()*6.283,sp:.12+rn()*.18,ni:-1,fa:-1,ix:k&3})}

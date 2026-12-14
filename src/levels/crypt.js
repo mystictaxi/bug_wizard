@@ -100,7 +100,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   // the chapter house: the brothers met round the dead abbot on his bier (laid below): short stalls and benches drawn up round it, out in the floor,
   // nothing along the walls, and no long benches
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r,cx=x+Math.floor(w/2)-1,cy=y+Math.floor(h/2)-1/* the bier's corner */;
-    run(cx,cy-3,3,FT.STALL,2,0)/* north of it, facing it */;run(cx,cy+5,3,FT.PEW,2,0)/* south, facing north to it */;for(let b=0;b<2;b++)put(cx-4,cy+b+1,FT.PEW,2,1)/* west, end-on, facing it */;}}
+    run(cx,cy+5,3,FT.PEW,2,0)/* south, facing north to it */;for(let b=-1;b<1;b++){put(cx-3,cy+b,FT.PEW,2,1);put(cx+5,cy+b,FT.PEW,2,3)}/* either side, end-on, facing it (the north door's way in kept clear) */;}}
   // the gatehouse: pews dragged in and left at odd angles; the porter's lodge off it, his table and chair, and his candle still burning
   {/* set against walls and the room's own edges on purpose, so not held to the doorway clearance */const P2=(x,y,f,v,d)=>{const k=x+y*W;if((solid[k]&&solid[k]!==11)||AB[k]<0)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true};
   {const r=RR('ab_gate');if(r){/* no barricade (it didn't read): a few pews shoved about at odd angles, the way up the middle left clear; boards float in the flood */
@@ -112,11 +112,10 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   // the light; shelves of books along the north wall. The books are in the water now (crypt-flotsam.js)
   {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the walk's middle line (between tiles m-1 and m) */;for(const dx of[-11,-7,5,9])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx;/* mirrored about the walk */
       if(run(dxx,y+b,2,FT.DESK,2,0))put(dxx+(dx<0?1:0),y+b+1,FT.CHAIR,2,0)}
-    run(m-10,y,4,FT.BOOKCASE,2,0);run(m+6,y,4,FT.BOOKCASE,2,0)/* centred over the desk blocks */}}
+    /* no bookcases here: the library has them */}}
   // the library, off the alley's west side (the way in is its east wall's middle): tall bookcases on the north wall, free-standing book stacks in its west half to weave between,
-  // reading desks (the scriptorium's) with their stools in the east half, the walk from the door kept clear
-  {const r=RR('ab_library');if(r){const[x,y,w,h]=r;run(x+1,y,4,FT.BOOKCASE,2,0);run(x+7,y,4,FT.BOOKCASE,2,0)/* tall cases on the north wall */;for(const b of[4,8])run(x+1,y+b,4,FT.BSTACK,2,0)/* stacks out in the room */;
-    for(const b of[1,9])for(const a of[6,9])if(run(x+a,y+b,2,FT.DESK,2,0))put(x+a+1,y+b+1,FT.CHAIR,2,0)}}
+  // two rows of two out in the room, mirrored, the aisles between them clear
+  {const r=RR('ab_library');if(r){const[x,y,w,h]=r;run(x+2,y,4,FT.BOOKCASE,2,0);run(x+8,y,4,FT.BOOKCASE,2,0)/* tall cases on the north wall */;for(const b of[4,8])for(const a of[2,8])run(x+a,y+b,4,FT.BSTACK,2,0)/* no desks: free-standing stacks out in the room, two rows of two, all four tiles long, mirrored, two-tile aisles round them (the room is 14 wide so the east ones clear the door) */}}
   // the chapter house: a dead brother laid out on a bier in the middle, as if for a funeral no one came to
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;block(x+Math.floor(w/2)-1,y+Math.floor(h/2)-1,3,3,FT.BIER,2)}}
   // boosts before the maze: a chest in the chapter house and one in the dormitory, set against the north wall where it is clear (their orbs: cryptChestOrbs)
@@ -231,3 +230,9 @@ function cryptCobwebs(){if(!webT||!webWall)return;const sw=new Set(L1R.filter(r=
       const mx=i+dx*n/2,my=j+dy*n/2;if(ok&&Math.hypot(mx-SX,my-SY)>10)cs.push({t,x:mx,y:my})}}
   for(let q=cs.length-1;q>0;q--){const r=Math.floor(Math.random()*(q+1));[cs[q],cs[r]]=[cs[r],cs[q]]}
   for(const c of cs){if(Math.random()>COB.keep||WEB.walls.some(w=>Math.hypot(w.x-c.x,w.y-c.y)<COB.gap))continue;makeWebWall(c.t)}}
+
+/* the scriptorium's north wall: the stained glass east of the door mirrors the one west of it (what stood there gives way) */
+function cryptDecorMirror(){if(!CRM)return;const C=L1.regions.find(q=>q.id==='ab_court'),D=L1.regions.find(q=>q.id==='ab_refp');if(!C||!D)return;const wy=C.rects[0][1]-1,mc=D.rects[0][0]+D.rects[0][2]/2;
+  for(const w of decor.filter(d=>d.kind==='window'&&d.stained&&d.y===wy&&d.x+d.w<=mc)){const x0=2*mc-(w.x+w.w),i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w.w-1e-6);if(decor.some(d=>d.kind==='window'&&d.y===wy&&Math.abs(d.x-x0)<.5))continue;
+    let slot=-1;for(let q=i0;q<i1;q++){const j=decoOf[q+wy*W];if(j>=0&&decor[j].kind!=='sconce'){if(slot<0)slot=j;const o=decor[j];for(let z=Math.floor(o.x);z<Math.ceil(o.x+o.w);z++)if(decoOf[z+wy*W]===j)decoOf[z+wy*W]=-1;if(j!==slot)o.kind='gone'}}
+    const nw=Object.assign({},w,{x:x0});if(slot<0){slot=decor.length;decor.push(nw)}else decor[slot]=nw;for(let q=i0;q<i1;q++)decoOf[q+wy*W]=slot}}

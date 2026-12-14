@@ -1147,7 +1147,7 @@ window.__CH=()=>chands;window.__CY={go:(x,y)=>{P.x=x;P.y=y;camX=x;camY=y},P:()=>
 //   algae  'full' (scummed over from wall to wall) or 'edge' (a fringe along the walls)
 // and the level a list of knee-deep sinks, deep: [[x,y,w,h],...] (where the dead will rise, later). Everywhere else is ankle deep.
 // CRY (built after the level, cryptWater): per tile d (0 dry, 1 ankle, 2 knee) and alg (0 none, 1 edge, 2 full); drawn by cryptWaterDraw.
-const L1CR=levelIn({"W":105,"H":226,"start":[53.0,223.55],"supply":[53.0,223.55],"regions":[{"id":"crypt","name":"Flooded monastery","kind":"hall","grade":"chamber","role":"crypt","wing":"crypt","rot":0,"floor":"flag","rects":[[17,4,73,46]]}],"ground":[],"doors":[],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0},"abbey":[{"id":"ab_gate","name":"Gatehouse","kind":"room","rects":[[44,216,18,7],[51,223,4,1]],"algae":"full","floor":"flag"},{"id":"ab_gatep","name":"Gate passage","kind":"hall","rects":[[51,200,4,16]],"algae":"edge","floor":"flag"},{"id":"ab_court","name":"Scriptorium","kind":"room","rects":[[37,188,32,12]],"algae":"full","floor":"cobble"},{"id":"ab_refp","name":"Refectory door","kind":"hall","rects":[[51,174,4,14]],"algae":"edge","floor":"flag"},{"id":"swarm_ref","name":"Refectory","kind":"room","rects":[[46,152,14,22]],"algae":"full","floor":"flag"},{"id":"ab_kitp","name":"Kitchen door","kind":"hall","rects":[[60,165,2,4]],"algae":"edge","floor":"flag"},{"id":"ab_kitchen","name":"Kitchen","kind":"room","rects":[[62,162,10,10]],"algae":"full","floor":"flag"},{"id":"ab_refn","name":"Refectory door","kind":"hall","rects":[[51,146,4,6]],"algae":"edge","floor":"flag"},{"id":"ab_libp","name":"Library door","kind":"hall","rects":[[34,192,3,4]],"algae":"edge","floor":"flag"},{"id":"ab_library","name":"Library","kind":"room","rects":[[22,188,12,12]],"algae":"full","floor":"flag"},{"id":"ab_cloister","name":"Cloister","kind":"room","rects":[[43,124,21,22]],"algae":"full","floor":"flag"},{"id":"ab_chp","name":"Chapter house door","kind":"hall","rects":[[63,131,6,3]],"algae":"edge","floor":"flag"},{"id":"ab_chapter","name":"Chapter house","kind":"room","rects":[[69,124,14,14]],"algae":"full","floor":"flag"},{"id":"ab_slype","name":"Slype","kind":"hall","rects":[[74,112,4,12]],"algae":"edge","floor":"flag"},{"id":"ab_dorm","name":"Dormitory","kind":"room","rects":[[70,92,16,20]],"algae":"full","floor":"flag"},{"id":"ab_nightn","name":"Night passage","kind":"hall","rects":[[72,86,4,6]],"algae":"edge","floor":"flag"},{"id":"ab_night","name":"Night passage","kind":"hall","rects":[[61,82,15,4]],"algae":"full","floor":"flag"},{"id":"ab_choir","name":"Choir","kind":"room","rects":[[45,78,16,14]],"algae":"full","floor":"nave"},{"id":"ab_nave","name":"Nave","kind":"room","rects":[[43,92,20,26]],"algae":"full","floor":"nave"},{"id":"ab_tower","name":"Bell tower","kind":"room","rects":[[35,106,8,10]],"algae":"full","floor":"flag"},{"id":"ab_iron","name":"Church door","kind":"hall","rects":[[52,118,3,6]],"algae":"edge","floor":"flag"},{"id":"ab_north","name":"North door","kind":"hall","rects":[[51,50,5,28]],"algae":"edge","floor":"flag"}],"leave":{"rect":[51,223,4,1],"to":"forest"}});let CRM=false,CRY=null;
+const L1CR=levelIn({"W":105,"H":226,"start":[53.0,223.55],"supply":[53.0,223.55],"regions":[{"id":"crypt","name":"Flooded monastery","kind":"hall","grade":"chamber","role":"crypt","wing":"crypt","rot":0,"floor":"flag","rects":[[17,4,73,46]]}],"ground":[],"doors":[],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0},"abbey":[{"id":"ab_gate","name":"Gatehouse","kind":"room","rects":[[44,216,18,7],[51,223,4,1]],"algae":"full","floor":"flag"},{"id":"ab_gatep","name":"Gate passage","kind":"hall","rects":[[51,200,4,16]],"algae":"edge","floor":"flag"},{"id":"ab_court","name":"Scriptorium","kind":"room","rects":[[37,188,32,12]],"algae":"full","floor":"cobble"},{"id":"ab_refp","name":"Refectory door","kind":"hall","rects":[[51,174,4,14]],"algae":"edge","floor":"flag"},{"id":"swarm_ref","name":"Refectory","kind":"room","rects":[[46,152,14,22]],"algae":"full","floor":"flag"},{"id":"ab_kitp","name":"Kitchen door","kind":"hall","rects":[[60,165,2,4]],"algae":"edge","floor":"flag"},{"id":"ab_kitchen","name":"Kitchen","kind":"room","rects":[[62,162,10,10]],"algae":"full","floor":"flag"},{"id":"ab_refn","name":"Refectory door","kind":"hall","rects":[[51,146,4,6]],"algae":"edge","floor":"flag"},{"id":"ab_libp","name":"Library door","kind":"hall","rects":[[34,192,3,4]],"algae":"edge","floor":"flag"},{"id":"ab_library","name":"Library","kind":"room","rects":[[20,188,14,12]],"algae":"full","floor":"flag"},{"id":"ab_cloister","name":"Cloister","kind":"room","rects":[[43,124,21,22]],"algae":"full","floor":"flag"},{"id":"ab_chp","name":"Chapter house door","kind":"hall","rects":[[63,131,6,3]],"algae":"edge","floor":"flag"},{"id":"ab_chapter","name":"Chapter house","kind":"room","rects":[[69,124,11,11]],"algae":"full","floor":"flag"},{"id":"ab_slype","name":"Slype","kind":"hall","rects":[[74,112,4,12]],"algae":"edge","floor":"flag"},{"id":"ab_dorm","name":"Dormitory","kind":"room","rects":[[70,92,16,20]],"algae":"full","floor":"flag"},{"id":"ab_nightn","name":"Night passage","kind":"hall","rects":[[72,86,4,6]],"algae":"edge","floor":"flag"},{"id":"ab_night","name":"Night passage","kind":"hall","rects":[[61,82,15,4]],"algae":"full","floor":"flag"},{"id":"ab_choir","name":"Choir","kind":"room","rects":[[45,78,16,14]],"algae":"full","floor":"nave"},{"id":"ab_nave","name":"Nave","kind":"room","rects":[[43,92,20,26]],"algae":"full","floor":"nave"},{"id":"ab_tower","name":"Bell tower","kind":"room","rects":[[35,106,8,10]],"algae":"full","floor":"flag"},{"id":"ab_iron","name":"Church door","kind":"hall","rects":[[52,118,3,6]],"algae":"edge","floor":"flag"},{"id":"ab_north","name":"North door","kind":"hall","rects":[[51,50,5,28]],"algae":"edge","floor":"flag"}],"leave":{"rect":[51,223,4,1],"to":"forest"}});let CRM=false,CRY=null;
 // the maze: square junctions (cw tiles) on a grid px apart across and py apart down; the walls between are thick enough that a wall's
 // face (4.4 tiles tall in the 3/4 view) stands over its own solid rock, never over the passage beyond it
 const CRY_G={px:11,py:13,cw:7};/* py: 6 rows of rock between two passages, so a north wall stands its full chamber height and still leaves the passage behind it in sight *//* passages 7 tiles wide, so the great head fits down every one */
@@ -1243,7 +1243,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   // the chapter house: the brothers met round the dead abbot on his bier (laid below): short stalls and benches drawn up round it, out in the floor,
   // nothing along the walls, and no long benches
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r,cx=x+Math.floor(w/2)-1,cy=y+Math.floor(h/2)-1/* the bier's corner */;
-    run(cx,cy-3,3,FT.STALL,2,0)/* north of it, facing it */;run(cx,cy+5,3,FT.PEW,2,0)/* south, facing north to it */;for(let b=0;b<2;b++)put(cx-4,cy+b+1,FT.PEW,2,1)/* west, end-on, facing it */;}}
+    run(cx,cy+5,3,FT.PEW,2,0)/* south, facing north to it */;for(let b=-1;b<1;b++){put(cx-3,cy+b,FT.PEW,2,1);put(cx+5,cy+b,FT.PEW,2,3)}/* either side, end-on, facing it (the north door's way in kept clear) */;}}
   // the gatehouse: pews dragged in and left at odd angles; the porter's lodge off it, his table and chair, and his candle still burning
   {/* set against walls and the room's own edges on purpose, so not held to the doorway clearance */const P2=(x,y,f,v,d)=>{const k=x+y*W;if((solid[k]&&solid[k]!==11)||AB[k]<0)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true};
   {const r=RR('ab_gate');if(r){/* no barricade (it didn't read): a few pews shoved about at odd angles, the way up the middle left clear; boards float in the flood */
@@ -1255,11 +1255,10 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   // the light; shelves of books along the north wall. The books are in the water now (crypt-flotsam.js)
   {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the walk's middle line (between tiles m-1 and m) */;for(const dx of[-11,-7,5,9])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx;/* mirrored about the walk */
       if(run(dxx,y+b,2,FT.DESK,2,0))put(dxx+(dx<0?1:0),y+b+1,FT.CHAIR,2,0)}
-    run(m-10,y,4,FT.BOOKCASE,2,0);run(m+6,y,4,FT.BOOKCASE,2,0)/* centred over the desk blocks */}}
+    /* no bookcases here: the library has them */}}
   // the library, off the alley's west side (the way in is its east wall's middle): tall bookcases on the north wall, free-standing book stacks in its west half to weave between,
-  // reading desks (the scriptorium's) with their stools in the east half, the walk from the door kept clear
-  {const r=RR('ab_library');if(r){const[x,y,w,h]=r;run(x+1,y,4,FT.BOOKCASE,2,0);run(x+7,y,4,FT.BOOKCASE,2,0)/* tall cases on the north wall */;for(const b of[4,8])run(x+1,y+b,4,FT.BSTACK,2,0)/* stacks out in the room */;
-    for(const b of[1,9])for(const a of[6,9])if(run(x+a,y+b,2,FT.DESK,2,0))put(x+a+1,y+b+1,FT.CHAIR,2,0)}}
+  // two rows of two out in the room, mirrored, the aisles between them clear
+  {const r=RR('ab_library');if(r){const[x,y,w,h]=r;run(x+2,y,4,FT.BOOKCASE,2,0);run(x+8,y,4,FT.BOOKCASE,2,0)/* tall cases on the north wall */;for(const b of[4,8])for(const a of[2,8])run(x+a,y+b,4,FT.BSTACK,2,0)/* no desks: free-standing stacks out in the room, two rows of two, all four tiles long, mirrored, two-tile aisles round them (the room is 14 wide so the east ones clear the door) */}}
   // the chapter house: a dead brother laid out on a bier in the middle, as if for a funeral no one came to
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;block(x+Math.floor(w/2)-1,y+Math.floor(h/2)-1,3,3,FT.BIER,2)}}
   // boosts before the maze: a chest in the chapter house and one in the dormitory, set against the north wall where it is clear (their orbs: cryptChestOrbs)
@@ -1374,6 +1373,12 @@ function cryptCobwebs(){if(!webT||!webWall)return;const sw=new Set(L1R.filter(r=
       const mx=i+dx*n/2,my=j+dy*n/2;if(ok&&Math.hypot(mx-SX,my-SY)>10)cs.push({t,x:mx,y:my})}}
   for(let q=cs.length-1;q>0;q--){const r=Math.floor(Math.random()*(q+1));[cs[q],cs[r]]=[cs[r],cs[q]]}
   for(const c of cs){if(Math.random()>COB.keep||WEB.walls.some(w=>Math.hypot(w.x-c.x,w.y-c.y)<COB.gap))continue;makeWebWall(c.t)}}
+
+/* the scriptorium's north wall: the stained glass east of the door mirrors the one west of it (what stood there gives way) */
+function cryptDecorMirror(){if(!CRM)return;const C=L1.regions.find(q=>q.id==='ab_court'),D=L1.regions.find(q=>q.id==='ab_refp');if(!C||!D)return;const wy=C.rects[0][1]-1,mc=D.rects[0][0]+D.rects[0][2]/2;
+  for(const w of decor.filter(d=>d.kind==='window'&&d.stained&&d.y===wy&&d.x+d.w<=mc)){const x0=2*mc-(w.x+w.w),i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w.w-1e-6);if(decor.some(d=>d.kind==='window'&&d.y===wy&&Math.abs(d.x-x0)<.5))continue;
+    let slot=-1;for(let q=i0;q<i1;q++){const j=decoOf[q+wy*W];if(j>=0&&decor[j].kind!=='sconce'){if(slot<0)slot=j;const o=decor[j];for(let z=Math.floor(o.x);z<Math.ceil(o.x+o.w);z++)if(decoOf[z+wy*W]===j)decoOf[z+wy*W]=-1;if(j!==slot)o.kind='gone'}}
+    const nw=Object.assign({},w,{x:x0});if(slot<0){slot=decor.length;decor.push(nw)}else decor[slot]=nw;for(let q=i0;q<i1;q++)decoOf[q+wy*W]=slot}}
 /* the abbey's bell and the dead in the choir (the flooded monastery, #crypt).
    The dead stand packed in the choir, facing its north door, at prayer ('pray'): they stand there till you come within reach, or burn one.
    The bell rope hangs in the tower at the nave's south end. Pull it (Action) and the bell tolls: every one of them still at prayer turns
@@ -1720,7 +1725,7 @@ const GARG=[
   {f:1,k:1.3,kz:1.62,dz:-8.4,m:[0,5.5],s:[['a',0,13,6.4,9,8.5],['a',0,6.2,4.6,4.4,8.5],['a',-4.2,10.2,2.2,2.8,10],['a',4.2,10.2,2.2,2.8,10],['h',-5.4,19,-.8,16.2,1.4,11.4],['h',5.4,19,.8,16.2,1.4,11.4],
     ['s',0,19.6,.4,2,1.6],['s',-1.6,20.4,.3,1.4,1.2],['s',1.6,20.4,.3,1.4,1.2],['c',-2.6,15,1.5,1.1,6],['c',2.6,15,1.5,1.1,6],['a',0,12.4,1.5,2.6,11.5],['s',-1.6,10.8,.4,1.8,1.6],['s',1.6,10.8,.4,1.8,1.6],
     ['c',0,6.4,3.2,3.4,10],...[-2,-.7,.7,2].map(x=>['t',x,9.2,.45,.9,10]),['t',-2.2,4.4,.5,1.2,10],['t',2.2,4.4,.5,1.2,10],['t',-.7,3.8,.4,.8,9.5],['t',.7,3.8,.4,.8,9.5]]}];
-function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const KW={window:3,sconce:1,banner:2,shield:2,niche:2,gargoyle:2};
+function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int16Array(N).fill(-1);swins=[];swinAt=new Int16Array(N);const WIN_H=7/* the one window is tall: a wall lower than this gets none, never a squat one */,KW={window:3,sconce:1,banner:2,shield:2,niche:2,gargoyle:2};
   const kinds=r=>r.wing==='guard'?['shield','niche','banner']:r.wing==='center'||r.wing==='hub'||r.kind==='hall'?['niche','banner']:['niche'];/* no free-standing wall sconces (the owner's call); the doorways keep their jamb torches */
   const CLOTH={kitchen:[112,86,40],household:[44,72,52],guard:[110,32,34],chapel:[70,36,86],abbey:[70,36,86],center:[96,30,40],hub:[40,48,104],rim:[60,40,70]};
   const open=(x,wy,ign,noCol)=>{const k=x+wy*W,f=k+W;if(solid[k]!==1||(wallH[k]||0)<3.5||(solid[f]&&!(noCol&&colAt&&colAt[f]>=0))||(!ign&&(lvl[f]||stair[f]))||(doorMask&&doorMask[k]))return false;
@@ -1736,11 +1741,11 @@ function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int1
        and dormitory (plain glass), evenly spaced on each run of wall; long flooded and left, some panes are broken out, a few windows badly */
     /* the abbey's front (top of the forest): one window (the abbey's broken clear glass) centred in each stretch of wall either side of the doors */
     if(r.role==='front'&&r.wing==='abbey'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,G2=L1.grand,dr=(L1.doors||[]).find(q=>q[1]===wy),rl=G2&&G2.banister.filter(q=>q[1]===ry).map(q=>q[0]+.5),side=dr&&s0<dr[0],rail=rl&&rl.length?(side?Math.min(...rl):Math.max(...rl)):null,mid=dr&&rail!=null?(side?(rail+dr[0])/2:(dr[0]+dr[2]+rail)/2):s0+L/2/* centred between the balustrade's rail and the doors */,x0=mid-2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+4-1e-6);s0=-1;if(L<5)continue;
-        let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;
+        let ok=(wallH[i0+wy*W]||0)>=WIN_H;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;
         const rb=Math.random();decor.push({kind:'window',stained:0,clear:1,broke:rb<.3?0:rb<.75?2+Math.floor(Math.random()*4):6+Math.floor(Math.random()*5)/* the one plain window (the crypt's tall leaded pair), whole or with panes broken out */,lift:0,x:x0,y:wy,w:4,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}continue}
     if(r.role==='abbey'&&/^(ab_choir|swarm_ref|ab_chapter|ab_dorm|ab_kitchen)$/.test(r.id)){const st=r.id==='ab_choir';for(const[rx,ry,rw]of r.rects){const wy=ry-1;
-      for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,ww=st?3:4/* plain glass: the one tall window, never squeezed */,n=Math.max(!st&&L>=5?1:0,fitN(L,ww,99))/* a short run still takes one, centred */;
-        for(const x0 of n>0?winRow(s0,x,ww,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+ww-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
+      for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,ww=4/* the one tall window, never squeezed */,n=Math.max(L>=5?1:0,fitN(L,ww,99))/* a short run still takes one, centred */;
+        for(const x0 of n>0?winRow(s0,x,ww,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+ww-1e-6);let ok=(wallH[i0+wy*W]||0)>=WIN_H;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
           const rb=Math.random(),broke=rb<.35?0:rb<.75?2+Math.floor(Math.random()*4):6+Math.floor(Math.random()*5);
           for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:st?1:0,clear:st?0:1,broke,lift:0,x:x0,y:wy,w:ww,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}s0=-1}}}
     /* the monastery's abbey: iron wall torches along the north walls of its rooms and passages, between the windows, evenly spaced (about one to 7
@@ -1751,20 +1756,19 @@ function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int1
     if(r.id==='nave'){const[rx,ry,rw,rh]=r.rects[0],wy=ry-1,sy=ry+rh;
       /* the chapel's windows follow the wall, not the piers: each run of wall (corner or doorway to corner or doorway) gets as many as fit with at least
          a tile between, evenly spaced (wall rhythm); a pier may stand in front of one. North: stained glass, all at one height, raised floor or not */
-      for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,n=fitN(L,3,99);
-        for(const x0 of n>0?winRow(s0,x,3,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
-          for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift:0,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}s0=-1}
+      for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,1,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;const L=x-s0,n=fitN(L,4,99);
+        for(const x0 of n>0?winRow(s0,x,4,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+4-1e-6);let ok=(wallH[i0+wy*W]||0)>=WIN_H;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
+          for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift:0,x:x0,y:wy,w:4,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}s0=-1}
       /* south wall (cut low in the 3/4 view): glazed embrasures in the cut top, the moon casting their colours in on the floor; on whole tiles (the cut is drawn per tile) */
       for(let x=rx,a=-1;x<=rx+rw;x++){const g=x<rx+rw&&solid[x+sy*W]===1&&!pit[x+sy*W];if(g&&a<0)a=x;if(g||a<0)continue;const L=x-a,n=fitN(L,3,99);
         for(const x1 of n>0?winRow(a,x,3,n):[]){const x0=Math.round(x1);swins.push({x:x0,y:sy,w:3});for(let q2=x0;q2<x0+3;q2++)swinAt[q2+sy*W]=swins.length}a=-1}}
     if(r.id==='galW'||r.id==='galE'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,0,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
-        /* the galleries (their own rule): the pilasters against this run split it at their visible faces; each stretch gets one set of three windows,
-           a tile of wall between them (by what's seen of each), the set centred between the pilasters (or corner and pilaster) */
+        /* the galleries (their own rule): the pilasters against this run split it at their visible faces; each stretch gets one tall window,
+           centred between the pilasters (or corner and pilaster) */
         const E=[s0];for(const S of L1C)if(S.half==='n'&&S.y===ry&&S.x>=s0&&S.x+S.s<=x){const b=halfBox(S);E.push(b[0],b[2])}E.push(x);E.sort((p,q)=>p-q);s0=-1;
-        for(let i=0;i+1<E.length;i+=2){const a=E[i],b2=E[i+1],v=(3*8-3)/8,e=(3-v)/2,gw=3*v+2;if(b2-a<gw+2)continue;const g0=(a+b2)/2-gw/2,set=[0,1,2].map(q=>g0+q*(v+1)-e);
-          {let ok=true;for(const x0 of set)for(let q2=Math.floor(x0+1e-6);q2<Math.ceil(x0+3-1e-6);q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue}
-          for(const x0 of set){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+3-1e-6);for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;/* the set's slots may share a tile: it's one piece of wall */
-            decor.push({kind:'window',clear:1,x:x0,y:wy,w:3,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}}}continue}
+        for(let i=0;i+1<E.length;i+=2){/* one tall window centred in each stretch (Dec 14: no squeezed sets of three) */const a=E[i],b2=E[i+1];if(b2-a<5)continue;const x0=(a+b2)/2-2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+4-1e-6);if((wallH[i0+wy*W]||0)<WIN_H)continue;
+          {let ok=true;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue}
+          for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',clear:1,x:x0,y:wy,w:4,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v:0,lit:false,room:r.i,big:false})}}}continue}
     for(const[rx,ry,rw]of r.rects){const wy=ry-1,ax=rx+rw/2,cand=[],runs=[];let s0=-1;
       for(let x=rx;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
         // the run's ends are the edges you see: the room's corner, or the far edge of the fireplace / doorway / pilaster that ends it
@@ -1777,7 +1781,7 @@ function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int1
       for(const o of cand){if(o.orn&&APM)continue;/* no gargoyles on the castle's front */const g=offs.indexOf(Math.round(Math.abs(o.c-ax)));let kind=o.orn?'gargoyle':o.outer?'window':null;
         // the room's kind for this pair, or the next one down that leaves a tile of wall either side in its share
         for(let q=0;q<ks.length&&!kind;q++){const kk=ks[(k0+g+q)%ks.length];if(KW[kk]+1<=o.share)kind=kk}if(!kind||(APM&&kind==='gargoyle'))continue;
-        if(kind==='window'&&o.share<5)continue;const big=false,w=kind==='window'?4:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
+        if(kind==='window'&&(o.share<5||(wallH[Math.floor(o.c)+wy*W]||0)<WIN_H))continue;const big=false,w=kind==='window'?4:KW[kind],x0=o.c-w/2,i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+w-1e-6);// centred exactly, even off the tile grid
         if(i0<o.t0||i1>o.t1)continue;let ok=true;for(let q=i0;q<i1;q++)if(decoOf[q+wy*W]>=0)ok=false;if(!ok)continue;
         const v=(g*7+r.i*3)%4,sg=kind==='window'&&r.wing==='abbey'/* the abbey's front: stained glass, like a church */,d={kind,clear:kind==='window'&&!sg?1:0,stained:sg?1:0,/* every plain window: the same clear glass, unbroken */x:x0,y:wy,w,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH[r.wing]||CLOTH.rim,wing:r.wing,v,lit:kind==='sconce'&&(r.rot||0)<=1&&((g+r.i)%2===0),room:r.i,big};
         for(let q=i0;q<i1;q++)decoOf[q+wy*W]=decor.length;decor.push(d)}
@@ -2024,7 +2028,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     {const order=shuffle([0,1,2,3,4,5]);nests.forEach((n,i)=>n.mtheme=order[i%6])}}}
   doorMask=new Uint8Array(N);for(const d of doors)for(let q=0;q<d.w;q++)doorMask[d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W]=1;
   for(const d of doors)if(d.wd&&d.horiz){const w=wdPlace(d.x,d.y,d.w,{locked:d.wd==='locked',sw:-1,pal:d.wd==='iron'?'iron':d.pal});w.to=d.to;if(d.iron)w.iron=1;if(d.wd==='iron'){/* bound in iron: won't burn, barred on its north side */w.iron=1;w.bar=-1;w.out=[d.x+d.w/2,d.y-.55]}}/* wooden doors hung in the arches: they swing north, into the room beyond */
-  if(CRM)cryptWalls();placeDecor(L1R);if(APM)for(const d of decor)d.lift=3;/* the ground floor is up the front steps: its windows sit higher */
+  if(CRM)cryptWalls();placeDecor(L1R);cryptDecorMirror();if(APM)for(const d of decor)d.lift=3;/* the ground floor is up the front steps: its windows sit higher */
   mkGhost();
   dripSpots=[];fallers=[];splashes=[];for(let q=0,tr=0;q<32&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:0});q++}
   if(gard)gardenDrips();
@@ -4051,7 +4055,7 @@ const RUNB={};function drawRunners(i0,i1,j0,j1){if(!runners.length)return;const 
         X0=X(ax0)-u,Y0=Y(ay0)-u,WW=((ax1-ax0)*16+2)*u,HH=((ay1-ay0)*16+2)*u,cx=R.vert?R.x+R.w/2:(t0+t1)/2,cy=R.vert?(t0+t1)/2:R.y+R.h/2;
       ctx.save();ctx.beginPath();if(R.vert)ctx.rect(X(R.x)-u,Y(t0)-(t0===S0?u:0),R.w*TS+2*u,(t1-t0)*TS+(t0===S0?u:0)+(t1===S1?u:0));else ctx.rect(X(t0)-(t0===S0?u:0),Y(R.y)-u,(t1-t0)*TS+(t0===S0?u:0)+(t1===S1?u:0),R.h*TS+2*u);ctx.clip();
       if(!NESA)rimLight(cx,cy,0,X0,Y0,WW,HH,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(R.rim,(ax0-R.x)*16,(ay0-R.y)*16,(ax1-ax0)*16+2,(ay1-ay0)*16+2,X0,Y0,WW,HH)},{flat:true,rk:.5});ctx.restore()}}}
-function drawCover(cv){const k=cv.x+(cv.y+cv.h-1)*W;if(typeof wetDraw==='function'&&CRM&&CRY&&CRY.d[k]&&cv.f!==FT.RUG)return wetDraw(k,Y(cv.y+cv.h),()=>drawCoverM(cv),undefined,cv.cot/* no algae on the beds */);return drawCoverM(cv)}
+function drawCover(cv){const k=cv.x+(cv.y+cv.h-1)*W;if(typeof wetDraw==='function'&&CRM&&CRY&&CRY.d[k]&&cv.f!==FT.RUG)return wetDraw(k,Y(cv.y+cv.h),()=>drawCoverM(cv),undefined,cv.cot/* no algae on the beds */,cv.w+2,cv.h+6/* the whole piece, however wide or tall (the altar was cut to its west end) */);return drawCoverM(cv)}
 /* a monk's bed is also drawn into the palette's furniture mask (its wood only), as furniture tiles are */
 function drawCoverM(cv){drawCover0(cv);if(!(cv.cot&&NESA&&FMK))return;const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{drawCover0(cv)}finally{ctx.restore();ctx=sv}FMK.any=1}
 function drawCover0(cv){const u=Math.max(1,Math.round(TS/16)),x=X(cv.x),y=Y(cv.y),R2=(a,b,w,h,c)=>{if((c==='#000000'||c==='#000')&&NESA&&FMK&&ctx===FMK.g)return;/* outlined once, by the palette pass */ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))};
@@ -7116,14 +7120,14 @@ const WET_CUT=8,WET_MURK=0;
 const ALG_STRIP=new Map(),ALG_OC={c:null};
 function algStrip(u,mk){const ky=u+(mk?'m':'');let c=ALG_STRIP.get(ky);if(c)return c;const Wd=512,Hh=40;c=document.createElement('canvas');c.width=Wd*u;c.height=Hh*u;const g=c.getContext('2d');
   cryAlgaeRun((a,b,w,h,col)=>{g.fillStyle=mk?'#f00'/* the palette's furniture mask: marked apart, keeps the algae's own colours */:col;g.fillRect(a*u,(Hh+b)*u,Math.max(1,w)*u,Math.max(1,h)*u)},0,Wd,5,73);ALG_STRIP.set(ky,c);return c}
-function wetAlgae(k,L,fn){const mk=typeof FMK!=='undefined'&&FMK&&ctx===FMK.g,T=ctx.getTransform(),u=Math.max(1,Math.round(TS/16)),i=k%W,sx=X(i)-TS,sy=L-5*TS,dx=Math.floor(T.a*sx+T.e),dy=Math.floor(T.d*sy+T.f),dw=Math.ceil(T.a*3*TS)+2,dh=Math.ceil(T.d*(5*TS+2*u))+2;
+function wetAlgae(k,L,fn,wt,ht){wt=wt||3;ht=ht||5;/* the box it's drawn in: wt tiles across from the tile west of k, ht tall (a wide cover, the altar, passes its own) */const mk=typeof FMK!=='undefined'&&FMK&&ctx===FMK.g,T=ctx.getTransform(),u=Math.max(1,Math.round(TS/16)),i=k%W,sx=X(i)-TS,sy=L-ht*TS,dx=Math.floor(T.a*sx+T.e),dy=Math.floor(T.d*sy+T.f),dw=Math.ceil(T.a*wt*TS)+2,dh=Math.ceil(T.d*(ht*TS+2*u))+2;
   const C=ALG_OC.c||(ALG_OC.c=document.createElement('canvas'));if(C.width<dw)C.width=dw;if(C.height<dh)C.height=dh;const g=C.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,dw,dh);
   g.setTransform(T.a,T.b,T.c,T.d,T.e-dx,T.f-dy);const sv=ctx;ctx=g;try{fn()}finally{ctx=sv}
-  const S=algStrip(u,mk),sxa=((((i-1)*16)%464)+464)%464;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=false;
-  g.drawImage(S,sxa*u,0,48*u,40*u,Math.round(T.a*(X(i)-TS)+T.e)-dx,Math.round(T.d*(L-40*u)+T.f)-dy,Math.round(T.a*48*u),Math.round(T.d*40*u));g.globalCompositeOperation='source-over';
+  const S=algStrip(u,mk),SW=Math.min(512,wt*16),sxa=((((i-1)*16)%(512-SW+16))+(512-SW+16))%(512-SW+16);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=false;
+  g.drawImage(S,sxa*u,0,SW*u,40*u,Math.round(T.a*(X(i)-TS)+T.e)-dx,Math.round(T.d*(L-40*u)+T.f)-dy,Math.round(T.a*SW*u),Math.round(T.d*40*u));g.globalCompositeOperation='source-over';
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(C,0,0,dw,dh,dx,dy,dw,dh);ctx.restore()}
-function wetDraw(k,front,fn,murk,bare){if(!(CRM&&CRY&&CRY.d[k])||STUDIO)return fn();const u=Math.max(1,Math.round(TS/16)),L=Math.round(front-WET_CUT*u),ga=ctx.globalAlpha;
-  ctx.save();ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,L+1e5);ctx.clip();try{if(bare)fn();else wetAlgae(k,L,fn)}finally{ctx.restore()}
+function wetDraw(k,front,fn,murk,bare,wt,ht){if(!(CRM&&CRY&&CRY.d[k])||STUDIO)return fn();const u=Math.max(1,Math.round(TS/16)),L=Math.round(front-WET_CUT*u),ga=ctx.globalAlpha;
+  ctx.save();ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,L+1e5);ctx.clip();try{if(bare)fn();else wetAlgae(k,L,fn,wt,ht)}finally{ctx.restore()}
   if(murk!==false&&WET_MURK>0){ctx.save();ctx.beginPath();ctx.rect(-1e5,L,2e5,1e5);ctx.clip();ctx.globalAlpha=ga*WET_MURK;try{fn()}finally{ctx.restore();ctx.globalAlpha=ga}}}
 function drawFurn(x,y,i,j,k){let fr=y+TS;{const f0=furn[k];if(f0===FT.TABLE||f0===FT.BIER||f0===FT.PEW&&(fdir[k]&1)){/* a long table, a bier: one piece, the water cuts it at the front of its last row, not at each tile's */let n=1;while(n<12&&furn[k+n*W]===f0)n++;fr=y+TS*n}}wetDraw(k,fr,()=>drawFurnBase(x,y,i,j,k));if(NESA&&FMK&&furn[k]&&furn[k]!==FT.RUBBLE&&!(fburn&&fburn[k]>0)){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{wetDraw(k,fr,()=>drawFurnBase(x,y,i,j,k),false)}finally{ctx.restore();ctx=sv}FMK.any=1}if(!fcaught||!fcaught[k]||!furn[k])return;const u=Math.max(1,Math.round(TS/16)),tb=furn[k]===FT.TABLE,oy=(daisLift&&daisLift[k]?-daisLift[k]*TS:0)-(tb?4*u:0),h=(k*2654435761)>>>0,
   P=(a,b,w,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(y+oy+b*u),Math.round(w*u),Math.round(hh*u))};
@@ -7155,9 +7159,9 @@ if(f===FT.DESK){const K='#000000',WD=['#5c4838','#4a3628','#3a2a20','#2a1e18'],a
     R2(a0+(w?0:1),-5,a1-a0-(w?0:1)-(e?0:1),9,WD[0]);/* the lid, one tone: a lighter rail round a darker lid read as a second outline once the dark took the lid to black */
     R2(a0+(w?0:1),5,a1-a0-(w?0:1)-(e?0:1),6,WD[2]);R2(a0+(w?0:1),10,a1-a0-(w?0:1)-(e?0:1),1,WD[3]);/* the front panel */
     if(!w){R2(0,11,4,5,K);R2(1,11,2,4,WD[2])}if(!e){R2(12,11,4,5,K);R2(13,11,2,4,WD[2])}/* the legs */
-    TBLI=1;try{if(!w){/* a page, half copied */R2(5,-3,8,5,'#8a7e64');R2(6,-2,6,1,'#3a3430');R2(6,0,5,1,'#3a3430')}
-      else if(hs%2){/* an open book */R2(2,-3,4,5,'#8a7e64');R2(7,-3,4,5,'#8a7e64');R2(6,-3,1,5,'#3a3430');R2(3,-2,2,1,'#5a5248');R2(8,-2,2,1,'#5a5248')}
-      else{/* the inkpot and quill */R2(5,-3,5,5,K);R2(6,-2,3,3,'#1a1a24');R2(7,-2,1,1,'#3a3a4a');R2(9,-7,1,5,'#8a7e64');R2(10,-8,1,2,'#8a7e64')}}finally{TBLI=0}}
+    TBLI=1;try{if(!w){/* a page, half copied: pale grey paper (a tan read as brown wood) */R2(5,-3,8,5,'#a2a7bf');R2(6,-2,6,1,'#2c2f42');R2(6,0,5,1,'#2c2f42')}
+      else if(hs%2){/* an open book */R2(2,-3,4,5,'#a2a7bf');R2(7,-3,4,5,'#a2a7bf');R2(6,-3,1,5,'#2c2f42');R2(3,-2,2,1,'#4a4e64');R2(8,-2,2,1,'#4a4e64')}
+      else{/* the inkpot and quill */R2(5,-3,5,5,K);R2(6,-2,3,3,'#1a1a24');R2(7,-2,1,1,'#3a3a4a');R2(9,-7,1,5,'#a2a7bf');R2(10,-8,1,2,'#a2a7bf')}}finally{TBLI=0}}
 }});
 // Table: furniture type FT.TABLE.
 piece('table',{kind:'furn',ft:'TABLE',label:"Table",studio:['table'],
@@ -7888,7 +7892,7 @@ if(d.kind==='window'){// a tall pointed recess cut deep into the wall (4 or 6 ti
     // At its back the window: two tall narrow lights with cusped heads, a heavy mullion between them, a quatrefoil above, a low transom; dark smoked
     // glass in leaded panes (glints from the flame are added live, see drawDeco; panes recorded in d.panes). The recess floor shows from above
     // inside, the sill stone projects below. All of it the wall's own stone.
-    const Wd=d.w*16,C=Wd/2,big6=d.w>=6,zb0=16,S=5,zb=zb0+S,eW=C-3,eRise=eW*1.3,eTop=topZ-3,zsE=eTop-eRise,ec=(eRise*eRise-eW*eW)/(2*eW),
+    const Wd=d.w*16,C=Wd/2,big6=d.w>=6,zb0=16,S=5,zb=zb0+S,eW=C-3,eRise=eW*1.3,eTop=Math.min(topZ,109)-3/* one height everywhere: the tall window on a 7.2-tile wall; a taller wall doesn't stretch it */,zsE=eTop-eRise,ec=(eRise*eRise-eW*eW)/(2*eW),
       emb=z=>{if(z<zb0)return -1;if(z<=zsE)return eW;const dz=z-zsE,x=-ec+Math.sqrt(Math.max(0,(eW+ec)**2-dz*dz));return x>0?x:-1},
       mw=6,lw=(2*eW-10-mw)/2,lc=mw/2+lw/2,lh=lw/2,zl=zsE,lr=lh*1.5,lcc=(lr*lr-lh*lh)/(2*lh),
       inLight=(x,z)=>{const dx=Math.abs(Math.abs(x)-lc);if(z<zb||dx>lh)return false;if(z<=zl)return true;const dz=z-zl;if(dx>-lcc+Math.sqrt(Math.max(0,(lh+lcc)**2-dz*dz)))return false;
@@ -7896,18 +7900,18 @@ if(d.kind==='window'){// a tall pointed recess cut deep into the wall (4 or 6 ti
       qR=Math.min(11,eW*.34),qz=zl+lr+qR-3,inQuat=(x,z)=>{const pz=z+.5-qz;if(Math.hypot(x,pz)>qR)return false;return[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>Math.hypot(x-a*qR*.45,pz-b*qR*.45)<qR*.55)},
       trZ=zb+Math.round((zl-zb)*.3),glass=(x,z)=>(inLight(x+.5,z)&&z!==trZ&&z!==trZ+1)||inQuat(x+.5,z);
     /* stained glass (the chapel, the abbey): big flat pieces in clear jewel colours held in thick black leads, so it reads at a glance: in each light a
-       robed saint under an amber halo, both lights the same (crimson robe, teal head of the light) on a steel-and-indigo quarried field, a crimson-and-teal
+       robed saint under an amber halo, both lights the same (crimson robe, green head of the light) on a steel-and-indigo quarried field, a crimson-and-green
        border; the tracery light above is an amber quatrefoil round a crimson heart. Some windows are broken: ragged holes punched through, dark behind, a few shards still hanging at the edges */
     /* each colour sits in the middle of one step of a palette family (crt-shader fam/stp), so it lands flat on that step: no dither, no drift. Red
        has next to no blue or green, or the stone rule reads it as blue stone in firelight; no purple for the same reason */
-    const SGC={b:[58,94,131]/* steel blue */,b2:[54,46,100]/* indigo */,r:[64,6,2]/* crimson */,y:[124,89,29]/* amber */,p:[26,128,118]/* teal */,f:[92,62,46]/* a face: brown */},
+    const SGC={b:[58,94,131]/* steel blue */,b2:[54,46,100]/* indigo */,r:[64,6,2]/* crimson */,y:[124,89,29]/* amber */,p:[26,128,118]/* teal */,g:[40,108,56]/* green: the palette's own green ramp */,f:[92,62,46]/* a face: brown */},
       holes=[];if(d.stained&&d.broke){const n=Math.min(4,1+Math.floor(d.broke/3));for(let q=0;q<n;q++){const sd=hs(q+90)<.5?-1:1,hx=sd*(mw/2+2+hs(q+91)*(lw-4)),hz=zb+3+hs(q+92)*(qz-zb),hr=3+hs(q+93)*4;holes.push([hx,hz,hr,q])}}
       stainedPx=(x,z)=>{const xc=x+.5;for(const[hx,hz,hr,q]of holes){const a=Math.atan2(z-hz,xc-hx),rr=hr*(.75+.35*Math.sin(a*5+q*2.1)+.2*Math.sin(a*11+q));const dd=Math.hypot(xc-hx,z-hz);if(dd<rr)return dd>rr-1.2&&Math.sin(a*7+q*3)>.55?'#08090c'/* a shard's lead */:'#030305'/* broken out: the dark behind */}
       let c,lead=false;
       if(inQuat(xc,z)){/* the tracery light: four gold petals round a red heart, leaded between */const pz=z+.5-qz,r0=Math.hypot(xc,pz);if(r0<qR*.3){c=SGC.r;lead=r0>qR*.3-1}else{c=SGC.y;lead=Math.abs(Math.abs(xc)-Math.abs(pz))<.7}}
       else{const lx2=Math.abs(xc)-mw/2,hz0=z-zb,Hh=zl-zb,cx=lw/2,L=x<0;
-        if(z>zl){/* the light's pointed head: teal */c=SGC.p;lead=Math.abs(lx2-cx)<.6}
-        else if(lx2<2.2||lx2>lw-2.2){/* the border: red and blue pieces */const pc=Math.floor(hz0/5);c=pc%2?SGC.r:SGC.p;lead=hz0%5<1||Math.abs(lx2-2.2)<.8||Math.abs(lx2-(lw-2.2))<.8}
+        if(z>zl){/* the light's pointed head: green */c=SGC.g;lead=Math.abs(lx2-cx)<.6}
+        else if(lx2<2.2||lx2>lw-2.2){/* the border: red and blue pieces */const pc=Math.floor(hz0/5);c=pc%2?SGC.r:SGC.g;lead=hz0%5<1||Math.abs(lx2-2.2)<.8||Math.abs(lx2-(lw-2.2))<.8}
         else{const hy=Hh*.8,hR=Math.min(4.2,lw*.32),dh=Math.hypot(lx2-cx,hz0-hy),rt=Hh*.68,rb=Hh*.06,f=(rt-hz0)/(rt-rb),rw=lw*(.1+.2*Math.max(0,f));
           if(dh<hR+.9){/* the halo, a head in it */c=dh<hR*.48?SGC.f:SGC.y;lead=dh>hR||Math.abs(dh-hR*.48)<.6}
           else if(hz0>=rb&&hz0<=rt&&Math.abs(lx2-cx)<rw+.9){/* the robe, a lead down its fold */c=SGC.r;lead=Math.abs(lx2-cx)>rw||hz0<rb+.9||Math.abs(lx2-cx)<.5&&hz0<rt-3}
@@ -8543,9 +8547,9 @@ let nestFR=0;// mist indoors: the approach's miasma has crept in under the doors
 // its own, turning back at walls); in a nest's room it gathers thick in the corners, each bank drifting round its corner, and right round the
 // nest only a light haze lingers (the heap breathes it out and it rolls away). Clear a nest and its mist clears away. Same soft rolling puffs as the
 // courtyard's, drawn row by row in the depth pass; no moon: lit and warmed only by the flames (wallLight)
-const IM_R=45;let inMist=null;
+const IM_R=45,CRY_MIST=0/* the monastery's mist: off for now (1 brings it back) */;let inMist=null;
 const imWall=(x,y)=>solid[Math.floor(x)+Math.floor(y)*W]===1,imFits=(cx,cy,w)=>{for(let q=cx-w*.6;q<=cx+w*.6;q+=.5)if(imWall(q,cy)||imWall(q,cy-1))return false;return true};/* never over a wall's face */
-function imBuild(){const M=inMist={src:nests,n:nests.length,w:W,l1:L1,all:[],rows:new Map(),lt:t,fn:-1,puf:inMist&&inMist.puf,pufW:inMist&&inMist.pufW};/* keep both puffs: dropping the warm one froze the game on death (drawImage of undefined kills the frame loop) */if(CYM||!nests.length&&!CRM)return;const rn=Math.random,fl=k=>!solid[k]&&!(lvl&&lvl[k])&&!(stair&&stair[k]);
+function imBuild(){const M=inMist={src:nests,n:nests.length,w:W,l1:L1,all:[],rows:new Map(),lt:t,fn:-1,puf:inMist&&inMist.puf,pufW:inMist&&inMist.pufW};/* keep both puffs: dropping the warm one froze the game on death (drawImage of undefined kills the frame loop) */if(CYM||!nests.length&&!CRM||CRM&&!CRY_MIST)return;const rn=Math.random,fl=k=>!solid[k]&&!(lvl&&lvl[k])&&!(stair&&stair[k]);
   /* the flooded monastery: the abbey thick with it, lying on the water; the maze thinner */const den=k=>CRM?(L1.abMask&&L1.abMask[k]>=0?.16:.03):.04;
   for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const k=x+y*W;if(!fl(k)||rn()>den(k))continue;const cx=x+rn(),cy=y+.3+rn()*.6;if(!imFits(cx,cy,1.3))continue;
     M.all.push({x:cx,y:cy,w:3+rn()*3,we:-1,d:1.2+rn()*1.2,ph:rn()*9,hd:rn()*6.283,sp:.12+rn()*.18,ni:-1,fa:-1,ix:k&3})}

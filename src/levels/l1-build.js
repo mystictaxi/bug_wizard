@@ -159,7 +159,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
     {const order=shuffle([0,1,2,3,4,5]);nests.forEach((n,i)=>n.mtheme=order[i%6])}}}
   doorMask=new Uint8Array(N);for(const d of doors)for(let q=0;q<d.w;q++)doorMask[d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W]=1;
   for(const d of doors)if(d.wd&&d.horiz){const w=wdPlace(d.x,d.y,d.w,{locked:d.wd==='locked',sw:-1,pal:d.wd==='iron'?'iron':d.pal});w.to=d.to;if(d.iron)w.iron=1;if(d.wd==='iron'){/* bound in iron: won't burn, barred on its north side */w.iron=1;w.bar=-1;w.out=[d.x+d.w/2,d.y-.55]}}/* wooden doors hung in the arches: they swing north, into the room beyond */
-  if(CRM)cryptWalls();placeDecor(L1R);if(APM)for(const d of decor)d.lift=3;/* the ground floor is up the front steps: its windows sit higher */
+  if(CRM)cryptWalls();placeDecor(L1R);cryptDecorMirror();if(APM)for(const d of decor)d.lift=3;/* the ground floor is up the front steps: its windows sit higher */
   mkGhost();
   dripSpots=[];fallers=[];splashes=[];for(let q=0,tr=0;q<32&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:0});q++}
   if(gard)gardenDrips();
