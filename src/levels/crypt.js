@@ -162,12 +162,16 @@ function cryptChestTick(dt){if(state!=='play')return;for(const c of L1.chests||[
 /* the maze is a charnel: heaps of the dead's bones at the foot of its walls (most under the tall north faces, a few against the sides) and loose
    bones and skulls lying all over its floor; the abbey keeps none */
 /* the maze's south edge: where the long hall from the choir comes into it */function cryptMazeY(){const r=(L1.regions||[]).find(q=>q.id==='ab_north');return r?r.rects[0][1]:0}
-const CRY_BONES={PILE:.55/* the chance a stretch of wall foot gets a heap */,GAP:4/* tiles between heaps */,LOOSE:9/* floor tiles to one loose lot */};
-function cryptBones(){const MZ=cryptMazeY();if(!MZ)return;const fl=k=>{const x=k%W,y=(k/W)|0;return x>1&&y>1&&x<W-2&&y<MZ&&!solid[k]&&!(L1.abR&&L1.abR(x+.5,y+.5))},near=(x,y,r)=>bones.some(o=>Math.hypot(o.x-x,o.y-y)<r),fx=()=>Math.random()<.5?1:-1;
+const CRY_BONES={MOUND:.7/* the chance a corner gets a great heap */,MGAP:10,SPILL:80/* floor tiles to one heap you can knock over */,SGAP:6,LOOSE:9/* floor tiles to one loose lot */};
+function cryptBones(){const MZ=cryptMazeY();L1.bonePiles=[];if(!MZ)return;const fl=k=>{const x=k%W,y=(k/W)|0;return x>1&&y>1&&x<W-2&&y<MZ&&!solid[k]&&!(L1.abR&&L1.abR(x+.5,y+.5))},near=(x,y,r)=>bones.some(o=>Math.hypot(o.x-x,o.y-y)<r),fx=()=>Math.random()<.5?1:-1;
   const ks=[];for(let k=0;k<N;k++)if(fl(k))ks.push(k);shuffle(ks);
-  for(const k of ks){const x=k%W,y=(k/W)|0;if(solid[k-W]&&!solid[k+W]&&Math.random()<CRY_BONES.PILE&&!near(x+.5,y+1.2,CRY_BONES.GAP))bones.push({x:x+.5,y:y+1.2,p:'pile',fx:fx(),ch:1});
-    else if((solid[k-1]||solid[k+1])&&!solid[k-W]&&Math.random()<.12&&!near(x+.5,y+.5,CRY_BONES.GAP+1))bones.push({x:x+(solid[k-1]?.35:.65),y:y+.5,p:'pile',fx:solid[k-1]?1:-1,ch:1})}
-  const want=Math.round(ks.length/CRY_BONES.LOOSE),P=['scatter','scatter','skull','skull','half','sprawl','prone','curl'];for(let q=0,tr=0;q<want&&tr<want*10;tr++){const k=ks[Math.floor(Math.random()*ks.length)],x=k%W+.2+Math.random()*.6,y=((k/W)|0)+.2+Math.random()*.6;if(near(x,y,1.6))continue;bones.push({x,y,p:P[Math.random()*P.length|0],fx:fx(),ch:1});q++}}
+  /* the corners: great heaps of skulls packed in, too heavy to shift (they stand solid: a cover, bone_heap.js) */
+  const mz=[];for(const k of ks){const x=k%W,y=(k/W)|0;if(solid[k-W]!==1)continue;const sd=solid[k-1]===1?1:solid[k+1]===1?-1:0;if(!sd||Math.random()>CRY_BONES.MOUND)continue;const x0=sd>0?x:x-2,cx=x0+1.5,cy=y+1.7;
+    let ok=1;for(let b=0;b<2&&ok;b++)for(let a=0;a<3;a++)if(!fl(x0+a+(y+b)*W))ok=0;if(!ok||mz.some(m=>Math.hypot(m[0]-cx,m[1]-cy)<CRY_BONES.MGAP))continue;const c={id:covers.length,x:x0,y,w:3,h:2,f:FT.BHEAP,fx:sd,nest:null,tiles:[],left:0,loot:null,lair:false,emitT:-99,gone:false};for(let b=0;b<2;b++)for(let a=0;a<3;a++){const q=x0+a+(y+b)*W;solid[q]=2;furn[q]=FT.BHEAP;coverOf[q]=c.id;c.tiles.push(q)}c.left=c.tiles.length;covers.push(c);mz.push([cx,cy])}
+  /* heaps that topple: anywhere on the maze floor, some by a wall, some out in the open (built as loose skulls afloat: crypt-flotsam.js) */
+  {const n=Math.round(ks.length/CRY_BONES.SPILL),HP=L1.bonePiles;for(let q=0,tr=0;q<n&&tr<n*30;tr++){const k=ks[Math.floor(Math.random()*ks.length)];if(!fl(k))continue;const x=k%W+.2+Math.random()*.6,y=((k/W)|0)+.3+Math.random()*.5;
+    if(HP.some(h=>Math.hypot(h[0]-x,h[1]-y)<CRY_BONES.SGAP)||near(x,y,3))continue;HP.push([x,y,3+(Math.random()*4|0)]);q++}}
+  const want=Math.round(ks.length/CRY_BONES.LOOSE),P=['scatter','skull','skull','half','sprawl','prone','curl'];for(let q=0,tr=0;q<want&&tr<want*10;tr++){const k=ks[Math.floor(Math.random()*ks.length)],x=k%W+.2+Math.random()*.6,y=((k/W)|0)+.2+Math.random()*.6;if(!fl(k)||near(x,y,2.2)||L1.bonePiles.some(h=>Math.hypot(h[0]-x,h[1]-y)<2.2))continue;bones.push({x,y,p:P[Math.random()*P.length|0],fx:fx(),ch:1,sc:1});q++}}
 function cryptDress(){cryptChests();L1.regions.forEach((r,ri)=>{if(!/^tomb/.test(r.id))return;const[x,y,w,h]=r.rects[0],cx=[x+Math.floor(w/2)-4,x+Math.ceil(w/2)+2],cy=[y+3,y+h-5],put=[];
     for(const a of cx)for(const b of cy)if(Math.random()<.85)put.push([a,b]);while(put.length<2){const a=cx[put.length],b=cy[put.length];put.push([a,b])}
     for(const[a,b]of put){const ks=[a+b*W,a+1+b*W,a+(b+1)*W,a+1+(b+1)*W];if(ks.some(k=>solid[k]))continue;/* no statues */}

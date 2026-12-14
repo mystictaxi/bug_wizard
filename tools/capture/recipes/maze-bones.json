@@ -19,19 +19,23 @@
    "js": "UNLIT=1"
   }
  ],
- "title": "Maze: bone heaps at the wall foot, loose bones, skulls and bones afloat",
+ "title": "Maze: corner heaps (solid), heaps that topple, big skulls and skeletons",
  "rows": [
   {
-   "label": "Heap 1",
-   "js": "if(!L1.flot)cryptFlotLay();const ps=bones.filter(b=>b.p==='pile'&&b.y<cryptMazeY()-4&&L1.flot.filter(o=>o.dead&&Math.hypot(o.x-b.x,o.y-b.y)<7).length>=2);const b=ps[0%ps.length];P.x=b.x+2;P.y=b.y+3.2;P.face=1;camX=b.x+1;camY=b.y+2"
+   "label": "Corner 1",
+   "js": "if(!L1.flot)cryptFlotLay();const ms=covers.filter(c=>c.f===FT.BHEAP);const c=ms[0%ms.length];const bx=c.x+1.5,by=c.y+1.7;P.x=bx+(c.fx>0?3:-3);P.y=by+1.5;P.face=1;camX=bx;camY=by"
   },
   {
-   "label": "Heap 2",
-   "js": "if(!L1.flot)cryptFlotLay();const ps=bones.filter(b=>b.p==='pile'&&b.y<cryptMazeY()-4&&L1.flot.filter(o=>o.dead&&Math.hypot(o.x-b.x,o.y-b.y)<7).length>=2);const b=ps[3%ps.length];P.x=b.x+2;P.y=b.y+3.2;P.face=1;camX=b.x+1;camY=b.y+2"
+   "label": "Corner 2",
+   "js": "if(!L1.flot)cryptFlotLay();const ms=covers.filter(c=>c.f===FT.BHEAP);const c=ms[3%ms.length];const bx=c.x+1.5,by=c.y+1.7;P.x=bx+(c.fx>0?3:-3);P.y=by+1.5;P.face=1;camX=bx;camY=by"
   },
   {
-   "label": "Heap 3",
-   "js": "if(!L1.flot)cryptFlotLay();const ps=bones.filter(b=>b.p==='pile'&&b.y<cryptMazeY()-4&&L1.flot.filter(o=>o.dead&&Math.hypot(o.x-b.x,o.y-b.y)<7).length>=2);const b=ps[6%ps.length];P.x=b.x+2;P.y=b.y+3.2;P.face=1;camX=b.x+1;camY=b.y+2"
+   "label": "Heap",
+   "js": "if(!L1.flot)cryptFlotLay();const h=L1.bonePiles[2];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0]+1;camY=h[1]-.5"
+  },
+  {
+   "label": "Heap knocked",
+   "js": "if(!L1.flot)cryptFlotLay();const h=L1.bonePiles[2];P.x=h[0]+2.5;P.y=h[1]+1.5;P.face=1;camX=h[0]+1;camY=h[1]-.5;const o=L1.flot.find(q=>q.pile&&Math.hypot(q.x-h[0],q.y-h[1])<1.5);cryptFlotSpill(o.pile,h[0]+1.2,h[1]+.4,3);for(let i=0;i<50;i++)cryptFlotTick(1/30)"
   }
  ]
 }

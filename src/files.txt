@@ -104,6 +104,7 @@ props/furniture/bed.js
 props/furniture/shelf.js
 props/furniture/bookcase.js
 props/furniture/nightstand.js
+props/furniture/bone_heap.js
 props/furniture/weapon_rack.js
 props/furniture/altar.js
 props/furniture/door_wood.js

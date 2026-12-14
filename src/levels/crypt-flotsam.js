@@ -15,18 +15,29 @@ function cryptFlotLay(){const out=[];L1.flot=out;if(!CRY)return out;const regs=L
   {const MZ=cryptMazeY();let wn=0;const wk=[];for(let k=0;k<N;k++){const y=(k/W)|0;if(y<MZ&&CRY.d[k]&&!solid[k]&&!(L1.abR&&L1.abR(k%W+.5,y+.5))){wn++;wk.push(k)}}
     for(let q=0,tr=0,n=Math.round(wn/FLOT_DEAD);q<n&&tr<n*20;tr++){const k=wk[Math.floor(Math.random()*wk.length)],fx=k%W+.2+Math.random()*.6,fy=((k/W)|0)+.2+Math.random()*.6;if(!ok(fx,fy))continue;const kind=Math.random()<.5?'skull':'bone';
       const o={x:fx,y:fy,vx:0,vy:0,a:Math.random()*6.283,va:0,kind,r:FLOT_K[kind].r,len:kind==='bone'?6+(Math.random()*3|0):5,ph:Math.random()*6.283,hs:(Math.random()*1e9)|0,dead:1};out.push(o);taken.push(o);q++}}
+  /* the heaps that topple (cryptBones lays them out): big skulls stacked in layers, a few long bones under them; they sit still until something
+     wades into them, then the whole heap spills out across the water and every piece floats free */
+  for(const[hx,hy,n0]of L1.bonePiles||[]){const pl={spilt:0};const lay=[[n0,1.05,0],[Math.max(2,n0-2),.55,8],[1,0,16]];
+    for(const[n,rad,z]of lay)for(let q=0;q<n;q++){const a=q/n*6.283+Math.random()*.8,fx=hx+Math.cos(a)*rad*(.8+Math.random()*.3),fy=hy+Math.sin(a)*rad*.55;if(!wetAt(fx,fy))continue;
+      const o={x:fx,y:fy,vx:0,vy:0,a:Math.random()*6.283,va:0,kind:'skull',r:FLOT_K.skull.r,len:5,ph:Math.random()*6.283,hs:(Math.random()*1e9)|0,dead:1,pile:pl,z};if(z===0&&q%2)o.a=0;out.push(o)}
+    for(let q=0;q<2;q++){const a=Math.random()*6.283,o={x:hx+Math.cos(a)*.9,y:hy+Math.sin(a)*.5+.25,vx:0,vy:0,a:Math.random()*6.283,va:0,kind:'bone',r:FLOT_K.bone.r,len:8,ph:Math.random()*6.283,hs:(Math.random()*1e9)|0,dead:1,pile:pl,z:0};if(wetAt(o.x,o.y))out.push(o)}}
   return out}
+function wetAt(x,y){const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&CRY.d[k]&&!solid[k]}
+/* something waded into a heap: it all comes down, outward from whoever hit it */
+function cryptFlotSpill(pl,px,py,pv){pl.spilt=1;sfx('crack');for(const o of L1.flot){if(o.pile!==pl)continue;const dx=o.x-px,dy=o.y-py,d=Math.hypot(dx,dy)||1,s=.8+pv*.5+Math.random()*.8;o.vx=dx/d*s+(Math.random()-.5)*.8;o.vy=dy/d*s+(Math.random()-.5)*.6;o.va=(Math.random()-.5)*6;o.fall=o.z>0}}
 function cryptFlotTick(dt){if(!CRM||!CRY)return;if(!L1.flot)cryptFlotLay();const F=L1.flot;if(!F.length||dt<=0)return;
   const pushers=[];if(!P.fly&&P.dieA==null)pushers.push([P.x,P.y,P.vx||0,P.vy||0,.55]);
   for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&!g.studio)pushers.push([g.x,g.y,g._wvx||0,g._wvy||0,.5]);
   for(const e of skulls)if(!e.studio&&e.st!=='dead'&&e.st!=='under')pushers.push([e.x,e.y,e._wvx||0,e._wvy||0,2.4]);
   const wet=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&CRY.d[k]&&(!solid[k]||solid[k]===11)},R=CRY.wr;
   for(const o of F){if(Math.abs(o.x-P.x)>40||Math.abs(o.y-P.y)>40)continue;/* far off: left as it lies */
+    if(o.pile&&!o.pile.spilt){for(const[px,py,pvx,pvy,pr]of pushers)if(Math.hypot(o.x-px,o.y-py)<pr+o.r+.05){cryptFlotSpill(o.pile,px,py,Math.hypot(pvx,pvy));break}if(!o.pile.spilt)continue}
+    if(o.z>0){o.z=Math.max(0,o.z-dt*(o.fall?60:0))/* tumbling off the heap into the water */;if(o.z===0&&o.fall){o.fall=0;if(CRY.wr)CRY.wr.push({x:o.x,y:o.y-.3,b:t})}}
     o.vx+=Math.sin(t*.31+o.ph)*FLOT.DRIFT*dt;o.vy+=Math.cos(t*.23+o.ph*1.7)*FLOT.DRIFT*dt;/* the water's own slow stir */
     for(const[px,py,pvx,pvy,pr]of pushers){const dx=o.x-px,dy=o.y-py,d=Math.hypot(dx,dy)||.01,rr=pr+o.r;if(d>=rr)continue;const nx=dx/d,ny=dy/d,pv=Math.hypot(pvx,pvy);
       o.x=px+nx*rr;o.y=py+ny*rr;const vn=o.vx*nx+o.vy*ny,want=Math.max(.25,pv*FLOT.KICK+.15);if(vn<want){o.vx+=nx*(want-vn);o.vy+=ny*(want-vn)}
       o.vx+=pvx*.2*dt*8;o.vy+=pvy*.2*dt*8;o.va+=(Math.random()-.5)*(2+pv*3)*Math.min(1,dt*8);if(R&&pv>.4&&Math.random()<dt*6)R.push({x:o.x,y:o.y-.3,b:t})}
-    for(const q of F){if(q===o)continue;const dx=o.x-q.x,dy=o.y-q.y;if(Math.abs(dx)>.9||Math.abs(dy)>.9)continue;const d=Math.hypot(dx,dy)||.01,rr=o.r+q.r;if(d>=rr)continue;const nx=dx/d,ny=dy/d,s=(rr-d)/2;
+    for(const q of F){if(q===o||q.pile&&!q.pile.spilt)continue;const dx=o.x-q.x,dy=o.y-q.y;if(Math.abs(dx)>.9||Math.abs(dy)>.9)continue;const d=Math.hypot(dx,dy)||.01,rr=o.r+q.r;if(d>=rr)continue;const nx=dx/d,ny=dy/d,s=(rr-d)/2;
       o.x+=nx*s;o.y+=ny*s;q.x-=nx*s;q.y-=ny*s;const rv=(o.vx-q.vx)*nx+(o.vy-q.vy)*ny;if(rv<0){const j=-rv*.8/2;o.vx+=nx*j;o.vy+=ny*j;q.vx-=nx*j;q.vy-=ny*j;o.va+=(Math.random()-.5)*rv*2}}
     const dr=Math.exp(-FLOT.DRAG*dt);o.vx*=dr;o.vy*=dr;o.va*=Math.exp(-1.4*dt);const sp=Math.hypot(o.vx,o.vy);if(sp>3){o.vx*=3/sp;o.vy*=3/sp}
     const nx=o.x+o.vx*dt,ny=o.y+o.vy*dt;/* off walls, furniture and dry floor: knocked back, a little slower */
@@ -36,17 +47,19 @@ function cryptFlotTick(dt){if(!CRM||!CRY)return;if(!L1.flot)cryptFlotLay();const
     o.a+=o.va*dt}}
 // drawn flat, in 8 facings (the board's long axis snapped to the nearest eighth turn), on the furniture's walnut ramp; the black outline sits in
 // the water, the wet underside a step darker
-function cryptFlotQueue(vis){if(!CRM||!L1.flot)return;for(const o of L1.flot){if(!vis(o.x,o.y,2))continue;draw.dq.push([depthRow(o.x,o.y-.45),()=>{cryptFlotDraw(o);if(NESA&&FMK&&!o.dead){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cryptFlotDraw(o)}finally{ctx.restore();ctx=sv}FMK.any=1}},o.x,o.y])}}
+function cryptFlotQueue(vis){if(!CRM||!L1.flot)return;for(const o of L1.flot){if(!vis(o.x,o.y,2))continue;draw.dq.push([depthRow(o.x,o.y-.45)+(o.z||0)*.002,()=>{cryptFlotDraw(o);if(NESA&&FMK&&!o.dead){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cryptFlotDraw(o)}finally{ctx.restore();ctx=sv}FMK.any=1}},o.x,o.y])}}
 function cryptFlotDead(o){/* a skull or a long bone afloat: the bones' own greys (not the wood ramp), its own black outline, the waterline across its foot */
-  const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+bob*u,K='#08070a',BN='#767b93',BL='#a2a7bf',BD='#2c2f42',BW='#4a4e64';
+  const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+(o.pile&&!o.pile.spilt?0:bob*u)-Math.round(o.z||0)*u,K='#08070a',BN='#767b93',BL='#a2a7bf',BD='#2c2f42',BW='#4a4e64';
   const R=(px,py,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
-  if(o.kind==='skull'){const v=((Math.round(o.a/(Math.PI/2))%4)+4)%4/* 0 face up, 1 and 3 on its side, 2 the back of the head */,m=v===3?-1:1,P=(a,b,w,h,c)=>R(m>0?a:-a-w,b,w,h,c);
-    /* the dead's big round skull (as the ones lying about), its jaw sunk at the waterline */P(-3,-6,7,1,K);P(-4,-5,9,1,K);P(-5,-4,11,4,K);P(-4,0,9,2,K);P(-2,-5,5,1,BL);P(-3,-4,7,1,BL);P(-4,-3,9,3,BN);P(-3,0,7,1,BW);
-    if(v===0){P(-3,-2,2,2,BD);P(1,-2,2,2,BD);P(0,0,1,1,BD);P(-2,1,1,1,BW);P(0,1,1,1,BW);P(2,1,1,1,BW)}else if(v!==2){P(0,-2,2,2,BD);P(3,0,1,1,BD);P(1,1,1,1,BW);P(3,1,1,1,BW)}else{P(-1,-4,1,2,BD);P(0,-2,1,2,BD)/* a crack */}return}
-  const L=o.len,d=((Math.round(o.a/(Math.PI/4))%4)+4)%4;
-  if(d===0){const x0=-(L>>1);R(x0-2,-2,L+4,4,K);R(x0-1,-1,L+2,2,BW);R(x0,-1,L,1,BN);R(x0-1,-1,1,1,BL);R(x0+L,-1,1,1,BL)/* the knuckles */;return}
-  if(d===2){const y0=-(L>>1);R(-2,y0-2,4,L+4,K);R(-1,y0-1,2,L+2,BW);R(-1,y0,1,L,BN);R(-1,y0-1,2,1,BL);return}
-  const n=Math.round(L*.75),s2=d===1?1:-1,x0=-(n>>1),y0=-(n>>1)*s2;for(let q=-1;q<=n;q++)R(x0+q-1,y0+q*s2-1,3,3,K);for(let q=0;q<n;q++){R(x0+q,y0+q*s2,1,1,BN);R(x0+q+1,y0+q*s2,1,1,BW)}R(x0-1,y0-s2,1,1,BL);R(x0+n,y0+n*s2,1,1,BL)}
+  const C=[0,BN,BL,BD,0,0,K,BW],mask=(M,mx,ox,oy)=>{/* a pixel mask, its own black outline round it */const h=M.length,w=M[0].length,at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&M[j][i]!=='.';
+      for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++){if(at(i,j))continue;let e=0;for(let b=-1;b<=1&&!e;b++)for(let a=-1;a<=1;a++)if(at(i+a,j+b)){e=1;break}if(e)R(mx<0?ox+w-1-i:ox+i,oy+j,1,1,K)}
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++){const c=M[j][i];if(c==='.')continue;R(mx<0?ox+w-1-i:ox+i,oy+j,1,1,C[skmCode(M,j,c)])}};
+  if(o.kind==='skull'){const v=((Math.round(o.a/(Math.PI/2))%4)+4)%4/* 0 face up, 1 and 3 on its side, 2 the back of the head */;mask(SKM[v===0?'f':v===2?'b':'s'],v===3?-1:1,-5,-9);return}
+  const L=o.len+4,d=((Math.round(o.a/(Math.PI/4))%4)+4)%4,BM=d===0?['##'+'.'.repeat(L-4)+'##','#'.repeat(L),'#'.repeat(L),'##'+'.'.repeat(L-4)+'##']:d===2?Array.from({length:L},(_,j)=>j<2||j>=L-2?'####':'.##.'):null;
+  if(BM){mask(BM.map((r,j)=>r.replace(/#/g,j===0?'#':'#')),1,-(BM[0].length>>1),-(BM.length>>1)-2);return}
+  {const n=Math.round(L*.7),sg=d===1?1:-1,rows=n+3,cols=n+3,M=Array.from({length:rows},()=>Array(cols).fill('.'));const st=(i,j)=>{if(j>=0&&j<rows&&i>=0&&i<cols)M[j][i]='#'};
+    for(let q=0;q<n;q++){const i=q+1,j=sg>0?q+1:rows-2-q;st(i,j);st(i+1,j)}for(const[i,j]of[[0,sg>0?0:rows-1],[n+1,sg>0?n+1:rows-n-2]])for(let b=0;b<2;b++)for(let a=0;a<2;a++)st(i+a,j+(sg>0?b:-b));
+    mask(M.map(r=>r.join('')),1,-(cols>>1),-(rows>>1)-2)}}
 function cryptFlotDraw(o){if(o.dead)return cryptFlotDead(o);const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+bob*u,K='#08070a',
     HP=['#5c4838','#4a3a30','#2a201a'],SA=['#4a2a24','#3a2020'],PG='#6e6248';
   const R=(px,py,w,h,c)=>{if(c===K&&NESA&&FMK)return;/* in the NES look the palette pass outlines it in black already (the furniture mask): drawing one too doubled it */ctx.fillStyle=MU(c);ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
