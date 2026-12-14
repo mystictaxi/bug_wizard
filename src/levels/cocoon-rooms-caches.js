@@ -52,7 +52,7 @@ function placeWebVictims(){WEB.str=null;WEB.had=null;webWall=new Uint8Array(N);W
     for(let q=0,n=1+Math.floor(Math.random()*2);q<n&&cr.length;q++)makeWebWall(cr.splice(Math.floor(Math.random()*cr.length),1)[0].t)}
 // a few room corners (north wall + side wall) get a web; most hold a victim (cocoon or skeleton) at the web's centre, some stay empty so a corner web alone gives nothing away.
   // Sometimes a hiding survivor is moved into one instead: wrapped alive, a quarter of their life gone, freed by cutting (or burning) the web off them.
-  const cs=[];for(let k=W+1;k<N-W-1;k++){if(solid[k]||(water&&water[k])||(L1M&&lvl&&lvl[k]))continue;if(solid[k-W]!==1)continue;const sw=solid[k-1]===1,se=solid[k+1]===1;if(sw===se)continue;const i=k%W,j=(k/W)|0;if(Math.hypot(i-SX,j-SY)<10)continue;cs.push([i,j,sw?-1:1,k])}
+  const cs=[];for(let k=W+1;k<N-W-1;k++){if(solid[k]||(water&&water[k])||(L1M&&lvl&&lvl[k]))continue;if(solid[k-W]!==1)continue;const sw=solid[k-1]===1,se=solid[k+1]===1;if(sw===se)continue;const i=k%W,j=(k/W)|0;if(Math.hypot(i-SX,j-SY)<10)continue;if(CRM&&L1.abMask&&L1.abMask[k]>=0)continue;/* no webs anywhere in the monastery's abbey */cs.push([i,j,sw?-1:1,k])}
   for(let q=cs.length-1;q>0;q--){const r=Math.floor(Math.random()*(q+1));[cs[q],cs[r]]=[cs[r],cs[q]]}const took=[],K=BOSSM?0:3+Math.floor(Math.random()*3);let live=Math.random()<.5?folk.filter(f=>f.state==='hiding'):[];
   for(const[i,j,sd,k]of cs){if(took.length>=K)break;const cx=i+.5-sd*1.3,cy=j+1.6,ck=Math.floor(cx)+Math.floor(cy)*W;if(isSolid(Math.floor(cx),Math.floor(cy))||(water&&water[ck])||(L1M&&lvl&&lvl[ck]))continue;
     if(took.some(c=>Math.hypot(c[0]-i,c[1]-j)<10))continue;took.push([i,j]);
