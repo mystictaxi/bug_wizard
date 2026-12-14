@@ -1,0 +1,38 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  16,
+  13
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;L1.church={woke:1};ghouls.length=0",
+ "each": "skulls.length=0;cryptFlotTick(1/30)",
+ "settle": 4,
+ "cols": [
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  },
+  {
+   "label": "Lit",
+   "js": "UNLIT=0"
+  }
+ ],
+ "title": "Altar whole, library shelves one length, chapter house smaller, no mist",
+ "rows": [
+  {
+   "label": "Altar",
+   "js": "const c=covers.find(c=>c.f===FT.HALTAR);P.x=c.x+c.w/2;P.y=c.y+c.h+3;P.face=0"
+  },
+  {
+   "label": "Library",
+   "js": "P.x=27;P.y=197;P.face=2"
+  },
+  {
+   "label": "Chapter house",
+   "js": "P.x=74.5;P.y=133;P.face=2"
+  }
+ ],
+ "anchor": "player"
+}

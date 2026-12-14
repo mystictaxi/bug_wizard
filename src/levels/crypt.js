@@ -100,7 +100,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   // the chapter house: the brothers met round the dead abbot on his bier (laid below): short stalls and benches drawn up round it, out in the floor,
   // nothing along the walls, and no long benches
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r,cx=x+Math.floor(w/2)-1,cy=y+Math.floor(h/2)-1/* the bier's corner */;
-    run(cx,cy-3,3,FT.STALL,2,0)/* north of it, facing it */;run(cx,cy+5,3,FT.PEW,2,0)/* south, facing north to it */;for(let b=0;b<2;b++)put(cx-4,cy+b+1,FT.PEW,2,1)/* west, end-on, facing it */;}}
+    run(cx,cy+5,3,FT.PEW,2,0)/* south, facing north to it */;for(let b=-1;b<1;b++){put(cx-3,cy+b,FT.PEW,2,1);put(cx+5,cy+b,FT.PEW,2,3)}/* either side, end-on, facing it (the north door's way in kept clear) */;}}
   // the gatehouse: pews dragged in and left at odd angles; the porter's lodge off it, his table and chair, and his candle still burning
   {/* set against walls and the room's own edges on purpose, so not held to the doorway clearance */const P2=(x,y,f,v,d)=>{const k=x+y*W;if((solid[k]&&solid[k]!==11)||AB[k]<0)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true};
   {const r=RR('ab_gate');if(r){/* no barricade (it didn't read): a few pews shoved about at odd angles, the way up the middle left clear; boards float in the flood */
@@ -115,7 +115,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
     /* no bookcases here: the library has them */}}
   // the library, off the alley's west side (the way in is its east wall's middle): tall bookcases on the north wall, free-standing book stacks in its west half to weave between,
   // two rows of two out in the room, mirrored, the aisles between them clear
-  {const r=RR('ab_library');if(r){const[x,y,w,h]=r;run(x+1,y,4,FT.BOOKCASE,2,0);run(x+7,y,4,FT.BOOKCASE,2,0)/* tall cases on the north wall */;for(const b of[4,8])for(const a of[1,7])run(x+a,y+b,4,FT.BSTACK,2,0)/* no desks: free-standing stacks out in the room, two rows of two, mirrored, aisles between */}}
+  {const r=RR('ab_library');if(r){const[x,y,w,h]=r;run(x+2,y,4,FT.BOOKCASE,2,0);run(x+8,y,4,FT.BOOKCASE,2,0)/* tall cases on the north wall */;for(const b of[4,8])for(const a of[2,8])run(x+a,y+b,4,FT.BSTACK,2,0)/* no desks: free-standing stacks out in the room, two rows of two, all four tiles long, mirrored, two-tile aisles round them (the room is 14 wide so the east ones clear the door) */}}
   // the chapter house: a dead brother laid out on a bier in the middle, as if for a funeral no one came to
   {const r=RR('ab_chapter');if(r){const[x,y,w,h]=r;block(x+Math.floor(w/2)-1,y+Math.floor(h/2)-1,3,3,FT.BIER,2)}}
   // boosts before the maze: a chest in the chapter house and one in the dormitory, set against the north wall where it is clear (their orbs: cryptChestOrbs)
