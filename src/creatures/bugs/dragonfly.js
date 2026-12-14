@@ -26,7 +26,7 @@ function dflyArt(v,mir,fr,bite,L){const k=v+'|'+mir+'|'+fr+'|'+bite+'|'+L.base+'
   c=pmLit(dflyGrid(v,fr,bite),DF_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,20,{E:EYE_RED}/* red eyes, like the striders', to stand out on the green scum */,{w:1},mir);DF.c.set(k,c);return c}
 function drawDfly(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDfly(e),TS*.6,1.8);if(NESA&&!drawDfly.k){drawDfly.k=1;try{nesKeep(()=>drawDfly(e))}finally{drawDfly.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
-  const z=Math.round(e.z+(e.st==='aim'?0:Math.round(Math.sin(t*3+e.ph)*.6))),fr=e.st==='fall'?1:Math.floor(t*(e.st==='aim'||e.st==='dive'?36:26)+e.ph*7)%3,bite=e.st==='aim'||e.st==='dive'?1:0;
+  const z=Math.round(e.z+(e.st==='aim'?0:Math.round(Math.sin(t*3+e.ph)*.6))),fr=e.fr0!=null?e.fr0/* held on one wing beat for a picture */:e.st==='fall'?1:Math.floor(t*(e.st==='aim'||e.st==='dive'?36:26)+e.ph*7)%3,bite=e.st==='aim'||e.st==='dive'?1:0;
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */const L=pmLight(e),c=dflyArt(v,mir,fr,bite,L);ctx.drawImage(c,px-20*u,fy-(24+z)*u,c.width*u,c.height*u);ctx.restore();
 }/* no life bar: one touch of flame or a cut finishes it */
 function dflyLive(e){return e.st!=='fall'}

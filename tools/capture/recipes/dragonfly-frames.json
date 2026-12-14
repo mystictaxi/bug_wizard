@@ -1,0 +1,62 @@
+{
+ "title": "Dragonfly: every animation frame",
+ "note": "Wings 3 frames (up, level, down), beating fast while it flies. Biting: the same 3 wing frames with the jaws spread (6 drawings a facing). Shot down: the level-wings frame. 5 facings drawn, 3 mirrored. Beside the player on a plain floor.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  6,
+  4
+ ],
+ "zoom": 3,
+ "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;P.d8=2;dflies.push({kind:'dfly',x:P.x+1.8,y:P.y+.05,z:DF.Z,h:0,vx:0,vy:0,st:'hover',k:0,T:1e9,hp:DF.HP,max:DF.HP,flash:0,cd:1e9,ph:0,pin:1})",
+ "rows": [
+  {
+   "label": "Wings up",
+   "js": "dflies[0].st='hover';dflies[0].fr0=0"
+  },
+  {
+   "label": "Wings level",
+   "js": "dflies[0].st='hover';dflies[0].fr0=1"
+  },
+  {
+   "label": "Wings down",
+   "js": "dflies[0].st='hover';dflies[0].fr0=2"
+  },
+  {
+   "label": "Bite, wings up",
+   "js": "dflies[0].st='aim';dflies[0].fr0=0"
+  },
+  {
+   "label": "Bite, wings level",
+   "js": "dflies[0].st='aim';dflies[0].fr0=1"
+  },
+  {
+   "label": "Bite, wings down",
+   "js": "dflies[0].st='aim';dflies[0].fr0=2"
+  }
+ ],
+ "cols": [
+  {
+   "label": "S",
+   "js": "dflies[0].h=Math.PI/2"
+  },
+  {
+   "label": "SE",
+   "js": "dflies[0].h=Math.PI/4"
+  },
+  {
+   "label": "E (W, SW, NW mirrored)",
+   "js": "dflies[0].h=0"
+  },
+  {
+   "label": "NE",
+   "js": "dflies[0].h=-Math.PI/4"
+  },
+  {
+   "label": "N",
+   "js": "dflies[0].h=-Math.PI/2"
+  }
+ ],
+ "settle": 4,
+ "anchor": "[P.x+1,P.y-.4]"
+}
