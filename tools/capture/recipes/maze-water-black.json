@@ -1,0 +1,25 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  12,
+  9
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;ghouls.length=0",
+ "each": "skulls.length=0;ghouls.length=0;cryptFlotTick(1/30);CRY.fu.fill(0);CRY.ch=null",
+ "settle": 6,
+ "cols": [
+  {
+   "label": "NES look",
+   "js": "UNLIT=0"
+  }
+ ],
+ "title": "Maze water with its scum cleared away: black, no floor showing",
+ "rows": [
+  {
+   "label": "Scum cleared",
+   "js": "if(!L1.flot)cryptFlotLay();const o=L1.flot.filter(q=>q.dead&&q.kind==='skull')[4];P.x=o.x+1;P.y=o.y+1;P.face=1;camX=o.x+1/2;camY=o.y;for(const q of L1.flot)if(q!==o&&q.dead&&Math.hypot(q.x-o.x,q.y-o.y)<1.5){q.x+=3}"
+  }
+ ]
+}
