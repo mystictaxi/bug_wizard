@@ -245,7 +245,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture/weapon_rack.js` | 5 | — |
 | `props/furniture/altar.js` | 14 | — |
 | `props/furniture/door_wood.js` | 4 | — |
-| `world/wood-doors.js` | 151 | WDR, WD_PAL, WDOORS, wdPal, wdIdx, wdPlace, wdAdopt, wdOf, wdWhole, wdNear, wdBarred, WD_SAY, wdOpen, wdAng, wdFade, WD_B4, wdLeaf, dwOpenH, dwArch, wdFit, wdDark, wdArchTop, wdArchDraw, wdFillDraw, wdDraw, wdDraw0, wdQueue |
+| `world/wood-doors.js` | 153 | WDR, WD_ALG, WD_PAL, WDOORS, wdPal, wdIdx, wdPlace, wdAdopt, wdOf, wdWhole, wdNear, wdBarred, WD_SAY, wdOpen, wdAng, wdFade, WD_B4, wdLeaf, dwOpenH, dwArch, wdFit, wdDark, wdArchTop, wdArchDraw, wdFillDraw, wdDraw, wdDraw0, wdQueue |
 | `world/door-travel.js` | 39 | DTR, DTR_MAP, DTR_MAPS, dtrGo, dtrLeaveNear, dtrLeave, dtrTurn, dtrTick, dtrCam, dtrSwap, dtrOver |
 | `world/ladders.js` | 97 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `props/furniture/fountain.js` | 26 | — |
