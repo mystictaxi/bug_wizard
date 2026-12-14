@@ -1,0 +1,69 @@
+{
+ "title": "Giant salamander: every animation frame",
+ "note": "Walk 4 frames (idle is walk frame 1), bite 2, tail whip 2: 8 drawings per facing. 5 facings drawn, 3 mirrored. Beside the player (front) on a plain floor for scale. Rising from or sinking into a pool reuses the walk frame, cut at the waterline.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  7,
+  4
+ ],
+ "zoom": 3,
+ "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;P.d8=2;salas.push({kind:'sala',x:P.x+2.4,y:P.y+.05,h:0,st:'crawl',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:1e9,fr:0,sd:1,bt:1e9,pin:1})",
+ "rows": [
+  {
+   "label": "Walk 1 of 4",
+   "js": "salas[0].st='crawl';salas[0].fr=0;salas[0].sd=1"
+  },
+  {
+   "label": "Walk 2 of 4",
+   "js": "salas[0].st='crawl';salas[0].fr=1;salas[0].sd=1"
+  },
+  {
+   "label": "Walk 3 of 4",
+   "js": "salas[0].st='crawl';salas[0].fr=2;salas[0].sd=1"
+  },
+  {
+   "label": "Walk 4 of 4",
+   "js": "salas[0].st='crawl';salas[0].fr=3;salas[0].sd=1"
+  },
+  {
+   "label": "Bite 1 of 2: wind-up",
+   "js": "salas[0].st='bwind';salas[0].fr=0;salas[0].sd=1"
+  },
+  {
+   "label": "Bite 2 of 2: lunge",
+   "js": "salas[0].st='bite';salas[0].fr=0;salas[0].sd=1"
+  },
+  {
+   "label": "Tail whip 1 of 2: wind-up",
+   "js": "salas[0].st='twind';salas[0].fr=0;salas[0].sd=1"
+  },
+  {
+   "label": "Tail whip 2 of 2: whip",
+   "js": "salas[0].st='whip';salas[0].fr=0;salas[0].sd=1"
+  }
+ ],
+ "cols": [
+  {
+   "label": "S",
+   "js": "salas[0].h=Math.PI/2"
+  },
+  {
+   "label": "SE",
+   "js": "salas[0].h=Math.PI/4"
+  },
+  {
+   "label": "E (W, SW, NW mirrored)",
+   "js": "salas[0].h=0"
+  },
+  {
+   "label": "NE",
+   "js": "salas[0].h=-Math.PI/4"
+  },
+  {
+   "label": "N",
+   "js": "salas[0].h=-Math.PI/2"
+  }
+ ],
+ "settle": 6
+}
