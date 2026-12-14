@@ -10,7 +10,7 @@
   "supply": [14.5, 64.5],
   "regions": [
     {"id": "forest", "name": "Forest", "kind": "room", "grade": "outer", "role": "forest", "wing": "forest", "rot": 0, "out": 1, "floor": "turf", "rects": [[6, 6, 72, 64]]},
-    {"id": "abbey_front", "name": "Abbey", "kind": "room", "grade": "outer", "role": "front", "wing": "abbey", "rot": 0, "out": 1, "floor": "flag", "rects": [[35, 3, 16, 3]]}
+    {"id": "abbey_front", "name": "Abbey", "kind": "room", "grade": "outer", "role": "front", "wing": "abbey", "rot": 0, "out": 1, "floor": "flag", "rects": [[33, 3, 20, 3]]}
   ],
   "ground": [],
   "doors": [
