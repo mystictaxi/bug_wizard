@@ -95,6 +95,7 @@ function bogBreakBoards(x,y,r){const G=gard;if(!G||!G.bw||!G.arena)return 0;cons
     if(Math.abs(Math.hypot(tx+.5-A.x,ty+.5-A.y)-A.r)>1.6||A.stones.some(q=>Math.hypot(tx+.5-q[0],ty+.5-q[1])<1.6)||G.bwGap[k])continue;G.bwGap[k]=1;if(G.bwT)G.bwT[k]=0;G.path[k]=0;n++}
   if(n){G.bwA=undefined;for(let q=0;q<26;q++)debris.push({x:x+rnd(-1.5,1.5),y:y+rnd(-1,1),z:rnd(0,1),vx:rnd(-3,3),vy:rnd(-3,1),vz:rnd(2,6),spin:rnd(0,6),vs:rnd(-9,9),s:rnd(.06,.16),c:['#3f2b23','#513929','#24120e'][q%3],life:rnd(1,2)})}return n}
 // soft ground: in the bog everything off the boards sinks you, but the few firm spots (G.firm) and the water
+function bogTowerMud(x,y){const A=gard&&gard.arena;return!!(A&&A.tower&&Math.hypot(x-A.x,y-A.y)<TWR_R+BOG_TWR_GAP)}
 function bogSoft(k){const G=gard;return!!(G&&G.crag&&k>=0&&k<N&&!G.path[k]&&!(G.wet&&G.wet[k])&&!(G.firm&&G.firm[k])&&!solid[k])}
 // ---- sinking: in the soft mud you sink, slowing as you go; past halfway you're stuck and only wiggling pulls you up; all the
 // way under and you die. Back on firm ground (or the boards) you rise out. The boots stop it.
@@ -102,11 +103,11 @@ function bogMud(dt){const G=gard;if(!G||!G.crag||P.fly||P.drop||state!=='play')r
   const k=Math.floor(P.x)+Math.floor(P.y+.2)*W,inM=bogSoft(k)&&!P.onShell&&!bogOnLP(P.x,P.y)/* up on the snapper's shell */,mv=Math.hypot(P.vx,P.vy);
   if(G.wet&&!G.wet[k]&&!G.path[k]&&mv>.5){P.fpD=(P.fpD||0)+mv*dt;if(P.fpD>.42){P.fpD=0;P.fpS=-(P.fpS||1);const a=Math.atan2(P.vy,P.vx);bogStep(P.x-Math.sin(a)*.1*P.fpS,P.y+.2+Math.cos(a)*.08*P.fpS,Math.abs(P.vx)>Math.abs(P.vy),inM)}}
   if(BOOTS||!inM){P.stk=0;P.wgE=0;if(P.sink){P.sink=Math.max(0,P.sink-dt*.7);if(!P.sink)P.wgS=0}return}
-  const was=P.sink||0;P.sink=Math.min(1,was+dt*(was>.7?.45/* up to the neck: it takes you fast */:P.stk?.12:mv>.5?.14:.22));
+  const was=P.sink||0,dpm=bogTowerMud(P.x,P.y)/* the deep mud round the old tower: no wading out to it, planks or nothing */;P.sink=Math.min(1,was+dt*(dpm?3.2:1)*(was>.7?.45/* up to the neck: it takes you fast */:P.stk?.12:mv>.5?.14:.22));
   /* stuck once you're past halfway, and you stay stuck until wiggling (left, right, left ...) has pulled you well up again (below .25);
      each wiggle only gains a little against the pull, so crossing the mud is slow and you have to keep at it */
   if(P.sink>.55&&!P.stk){P.stk=1;sfx('stuck');shake=Math.max(shake,.12)}if(P.stk&&P.sink<.25)P.stk=0;
-  if(P.stk){P.wgE=(P.wgE||0)+dt;/* wiggling tires you: each wiggle pulls less, and after BOG_WIG_T s stuck in this stretch of mud nothing helps */P.x-=P.vx*dt;P.y-=P.vy*dt;const s=Math.abs(P.inx)>.5?Math.sign(P.inx):0;if(s&&s!==P.wgS){if(P.wgS)P.sink=Math.max(.1,P.sink-.045*Math.max(0,1-P.wgE/BOG_WIG_T));P.wgS=s;burst(P.x+s*.3,P.y+.2,2,'#2a1c14',2)}}
+  if(P.stk){P.wgE=(P.wgE||0)+dt;/* wiggling tires you: each wiggle pulls less, and after BOG_WIG_T s stuck in this stretch of mud nothing helps */P.x-=P.vx*dt;P.y-=P.vy*dt;const s=Math.abs(P.inx)>.5?Math.sign(P.inx):0;if(s&&s!==P.wgS){if(P.wgS)P.sink=Math.max(.1,P.sink-(dpm?.012:.045)*Math.max(0,1-P.wgE/BOG_WIG_T));P.wgS=s;burst(P.x+s*.3,P.y+.2,2,'#2a1c14',2)}}
   else{const sl=Math.min(.85,.35+P.sink*1.1);P.x-=P.vx*dt*sl;P.y-=P.vy*dt*sl}/* wading the mud: slow from the first step, slower as you go down */
   if(P.sink>=1&&P.hp>0){P.hp=0;gameOver()}}
 // the ground pass: foot tracks, the boardwalk, and the peat's umber mask

@@ -9543,11 +9543,11 @@ function gMoonDraw(m,dx,dy,u,ox,oy,fy,noFire){if(UNLIT)return;const L=m._pts,n=L
   const SD=m._sd,rl=NESA?.55:.06;/* the torch's own rim (rimLight) lies a pixel inside on the side facing it: no moon rim there too, or the edge reads two pixels thick (owner, Dec 9) */let tf=0;
   for(let i=0;i<n;i+=2){const x=L[i],y=L[i+1];if(x!==cx){cx=x;const lv=lightLv(ox+(x+.5)/16,fy);th=lv*1.7;tf=!noFire&&lv>=rl&&LX>-100?(LX<ox+(x+.5)/16?-1:1):0}if(th<=0)continue;if(tf&&SD&&SD[i>>1]===tf)continue;if(th*16<=BAY[((gx0+x)&3)+((gy0+y)&3)*4]+.5)continue;ctx.fillRect(X0+x*u,Y0+y*u,u,u)}}
 function bbJoin(a,b){if(!a)return b;if(!b)return a;const x0=Math.min(a[0],b[0]),y0=Math.min(a[1],b[1]);return[x0,y0,Math.max(a[0]+a[2],b[0]+b[2])-x0,Math.max(a[1]+a[3],b[1]+b[3])-y0]}
-function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold,noWarm,bb){// an art-px sprite at u px per art px, lit like every prop: propTone at its foot and at its top
+function gBlit(src,sw,sh,dx,dy,wx,wy,z0,z1,cold,noWarm,bb,sn){// an art-px sprite at u px per art px, lit like every prop: propTone at its foot and at its top
   /* bb [x,y,w,h]: only that part of the sprite (the rest is empty): the same picture, a fraction of the pixels */
   const u=Math.max(1,Math.round(TS/16)),bx=bb?bb[0]:0,by=bb?bb[1]:0,cw=bb?bb[2]:sw,ch=bb?bb[3]:sh;/* worked at its own place in the scratch canvas, so the gradients' pixels (and their dither) are exactly as for the whole sprite */let b=gBlit.b,bw=gBlit.bw;if(!b){b=gBlit.b=document.createElement('canvas');bw=gBlit.bw=document.createElement('canvas')}if(b.width<sw||b.height<sh){b.width=bw.width=Math.max(b.width,sw);b.height=bw.height=Math.max(b.height,sh)}
   const g=b.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';if(bb){g.clearRect(bx,by,cw,ch);g.drawImage(src,bx,by,cw,ch,bx,by,cw,ch)}else{g.clearRect(0,0,b.width,b.height);g.drawImage(src,0,0)}
-  const seen=faceSeen(wx,Math.floor(wy)),A=propTone(wx,wy,z0,cold,seen),Bt=propTone(wx,wy,z1,cold,seen),grad=(i,a0)=>{const gr=g.createLinearGradient(0,sh,0,0);gr.addColorStop(0,A[i]||a0);gr.addColorStop(1,Bt[i]||a0);return gr};
+  const seen=sn!==undefined?sn/* the caller knows (a tower's top, open to the sky) */:faceSeen(wx,Math.floor(wy)),A=propTone(wx,wy,z0,cold,seen),Bt=propTone(wx,wy,z1,cold,seen),grad=(i,a0)=>{const gr=g.createLinearGradient(0,sh,0,0);gr.addColorStop(0,A[i]||a0);gr.addColorStop(1,Bt[i]||a0);return gr};
   g.globalCompositeOperation='source-atop';if(A[0]||Bt[0]){g.fillStyle=grad(0,'rgba(60,80,190,0)');g.fillRect(bx,by,cw,ch)}g.fillStyle=grad(1,'rgba(0,1,6,0)');g.fillRect(bx,by,cw,ch);
   if(!NESA&&noWarm!==true&&(A[2]||Bt[2])){const w=bw.getContext('2d');w.setTransform(1,0,0,1,0,0);w.globalCompositeOperation='source-over';w.clearRect(0,0,bw.width,bw.height);w.drawImage(src,0,0);w.globalCompositeOperation='source-in';const gr=w.createLinearGradient(0,sh,0,0);gr.addColorStop(0,A[2]||'rgba(255,150,70,0)');gr.addColorStop(1,Bt[2]||'rgba(255,150,70,0)');w.fillStyle=gr;w.fillRect(0,0,sw,sh);g.globalCompositeOperation='lighter';if(typeof noWarm==='number')g.globalAlpha=noWarm;g.drawImage(bw,0,0);g.globalAlpha=1}
   ctx.imageSmoothingEnabled=false;ctx.drawImage(b,bx,by,cw,ch,Math.round(dx)+bx*u,Math.round(dy)+by*u,cw*u,ch*u);if(ctx===wallLay&&draw.pmx){const m=draw.pmx;m.globalCompositeOperation=draw.pmOn?'source-over':'destination-out';m.drawImage(src,bx,by,cw,ch,Math.round(dx)+bx*u,Math.round(dy)+by*u,cw*u,ch*u);m.globalCompositeOperation='source-over'}}
@@ -10851,6 +10851,7 @@ function bogBreakBoards(x,y,r){const G=gard;if(!G||!G.bw||!G.arena)return 0;cons
     if(Math.abs(Math.hypot(tx+.5-A.x,ty+.5-A.y)-A.r)>1.6||A.stones.some(q=>Math.hypot(tx+.5-q[0],ty+.5-q[1])<1.6)||G.bwGap[k])continue;G.bwGap[k]=1;if(G.bwT)G.bwT[k]=0;G.path[k]=0;n++}
   if(n){G.bwA=undefined;for(let q=0;q<26;q++)debris.push({x:x+rnd(-1.5,1.5),y:y+rnd(-1,1),z:rnd(0,1),vx:rnd(-3,3),vy:rnd(-3,1),vz:rnd(2,6),spin:rnd(0,6),vs:rnd(-9,9),s:rnd(.06,.16),c:['#3f2b23','#513929','#24120e'][q%3],life:rnd(1,2)})}return n}
 // soft ground: in the bog everything off the boards sinks you, but the few firm spots (G.firm) and the water
+function bogTowerMud(x,y){const A=gard&&gard.arena;return!!(A&&A.tower&&Math.hypot(x-A.x,y-A.y)<TWR_R+BOG_TWR_GAP)}
 function bogSoft(k){const G=gard;return!!(G&&G.crag&&k>=0&&k<N&&!G.path[k]&&!(G.wet&&G.wet[k])&&!(G.firm&&G.firm[k])&&!solid[k])}
 // ---- sinking: in the soft mud you sink, slowing as you go; past halfway you're stuck and only wiggling pulls you up; all the
 // way under and you die. Back on firm ground (or the boards) you rise out. The boots stop it.
@@ -10858,11 +10859,11 @@ function bogMud(dt){const G=gard;if(!G||!G.crag||P.fly||P.drop||state!=='play')r
   const k=Math.floor(P.x)+Math.floor(P.y+.2)*W,inM=bogSoft(k)&&!P.onShell&&!bogOnLP(P.x,P.y)/* up on the snapper's shell */,mv=Math.hypot(P.vx,P.vy);
   if(G.wet&&!G.wet[k]&&!G.path[k]&&mv>.5){P.fpD=(P.fpD||0)+mv*dt;if(P.fpD>.42){P.fpD=0;P.fpS=-(P.fpS||1);const a=Math.atan2(P.vy,P.vx);bogStep(P.x-Math.sin(a)*.1*P.fpS,P.y+.2+Math.cos(a)*.08*P.fpS,Math.abs(P.vx)>Math.abs(P.vy),inM)}}
   if(BOOTS||!inM){P.stk=0;P.wgE=0;if(P.sink){P.sink=Math.max(0,P.sink-dt*.7);if(!P.sink)P.wgS=0}return}
-  const was=P.sink||0;P.sink=Math.min(1,was+dt*(was>.7?.45/* up to the neck: it takes you fast */:P.stk?.12:mv>.5?.14:.22));
+  const was=P.sink||0,dpm=bogTowerMud(P.x,P.y)/* the deep mud round the old tower: no wading out to it, planks or nothing */;P.sink=Math.min(1,was+dt*(dpm?3.2:1)*(was>.7?.45/* up to the neck: it takes you fast */:P.stk?.12:mv>.5?.14:.22));
   /* stuck once you're past halfway, and you stay stuck until wiggling (left, right, left ...) has pulled you well up again (below .25);
      each wiggle only gains a little against the pull, so crossing the mud is slow and you have to keep at it */
   if(P.sink>.55&&!P.stk){P.stk=1;sfx('stuck');shake=Math.max(shake,.12)}if(P.stk&&P.sink<.25)P.stk=0;
-  if(P.stk){P.wgE=(P.wgE||0)+dt;/* wiggling tires you: each wiggle pulls less, and after BOG_WIG_T s stuck in this stretch of mud nothing helps */P.x-=P.vx*dt;P.y-=P.vy*dt;const s=Math.abs(P.inx)>.5?Math.sign(P.inx):0;if(s&&s!==P.wgS){if(P.wgS)P.sink=Math.max(.1,P.sink-.045*Math.max(0,1-P.wgE/BOG_WIG_T));P.wgS=s;burst(P.x+s*.3,P.y+.2,2,'#2a1c14',2)}}
+  if(P.stk){P.wgE=(P.wgE||0)+dt;/* wiggling tires you: each wiggle pulls less, and after BOG_WIG_T s stuck in this stretch of mud nothing helps */P.x-=P.vx*dt;P.y-=P.vy*dt;const s=Math.abs(P.inx)>.5?Math.sign(P.inx):0;if(s&&s!==P.wgS){if(P.wgS)P.sink=Math.max(.1,P.sink-(dpm?.012:.045)*Math.max(0,1-P.wgE/BOG_WIG_T));P.wgS=s;burst(P.x+s*.3,P.y+.2,2,'#2a1c14',2)}}
   else{const sl=Math.min(.85,.35+P.sink*1.1);P.x-=P.vx*dt*sl;P.y-=P.vy*dt*sl}/* wading the mud: slow from the first step, slower as you go down */
   if(P.sink>=1&&P.hp>0){P.hp=0;gameOver()}}
 // the ground pass: foot tracks, the boardwalk, and the peat's umber mask
@@ -11854,7 +11855,7 @@ function dflyStudio(e,dt){const a=STUDIO.anim||'idle';if(a==='bite'){if(e.k>1.2)
 // It perches on the stone railing at the top of the old tower in the mud, at your level up there, and leaves it to rake the plank path.
 piece('dragonfly_boss',{kind:'boss',bug:'dfb',label:'Great dragonfly',nostudio:'checked in tools/capture (dragonfly-fight.json): too big for the studio stage',drawnBy:'drawDfb via bogFoeQueue (creatures/bugs/dragonfly-boss.js)'});
 let dfbs=[];
-const DFB={S:3,HS:4.6/* the skull: big, a ghoul's head on a bug *//* its parts against the small dragonfly's */,Z:75/* hovering: its dangling legs clear of the ground, art px */,c:new Map(),g:new Map()};
+const DFB={S:2,HS:3.1/* the skull: big, a ghoul's head on a bug *//* its parts against the small dragonfly's */,Z:50/* hovering: its dangling legs clear of the ground, art px */,c:new Map(),g:new Map()};
 const DFB_RAMP={b:DF_RAMP.b,c:DF_RAMP.c,w:DF_RAMP.w,m:DF_RAMP.m,o:['#2c2a22','#6e6852','#b0a684','#b0a684']/* bone: the monastery head's skull */,v:['#1a1430','#3c3260','#5a4c8c','#6a5aa0']/* the wings' veins: solid, so the see-through membrane still reads as a wing */,k:['#000000','#000000','#000000','#000000']/* the sockets and the nose: black, never lit */};
 /* the parts in its own space (x forward, y right, z up, art px). fr: wing beat 0 up / 1 down; perch: wings laid back flat, legs down to grip;
    bite: the jaws spread */
@@ -11897,7 +11898,7 @@ function drawDfb(e){if(NESA&&!drawDfb.k){drawDfb.k=1;try{nesKeep(()=>drawDfb(e))
 // stabs its tail down at you and beats you toward the broken railing once you're up. Bomb the statue down and it can't sit there: it
 // flies round and perches on the railing, at your level, to bite, whip and beat at you, then off again. It can be hurt any time, but on the
 // wing it's hard to (DFA.AIR); perched is when to go at it. Bombs only sting it.
-const DFA={HP:260,AIR:.25,BOMB:6,R:1.3/* its body, for the flame */,PZ:14*3/* the perch pose's feet below its middle, art px */,
+const DFA={HP:260,AIR:.25,BOMB:6,R:.95/* its body, for the flame */,PZ:14*DFB.S/* the perch pose's feet below its middle, art px */,
   RUN:9/* low runs, tiles/s */,FLY:6.5,SEE:24,STAB:.28,SWIND:.8,GWIND:.5,GUST:.7,GPUSH:4.6,BWIND:.45,BITE:.3,TWIND:.6,WHIP:.35,
   RAILT:[6,9]/* s on the railing before it's off again */,SWARM:9/* s between the small ones coming in while you're out on the mud */};
 const DFB_PERCH=new Set(['statue','swind','stab','gwind','gust','rail','bwind','bite','twind','whip']);
@@ -11942,7 +11943,7 @@ function dfbUpdate(dt){if(!dfbs.length)return;towerTick(dt);
     else if(e.st==='twind'){if(e.k>=DFA.TWIND){e.st='whip';e.k=0;e.hit=0;sfx('whoosh')}}
     else if(e.st==='whip'){/* its tail sweeps the floor round it: knocks you flying, outward */if(!e.hit&&up&&alive&&d<5){e.hit=1;dfbKnock(toP,9,1)}if(e.k>=DFA.WHIP){e.st='rail';e.k=0;e.cd=rnd(.8,1.6)}}
     else if(e.st==='run'){/* low over the mud, through where you stood and on past, then back up */const[gx,gy]=e.go;const there=dfbTo(e,gx,gy,DFB.Z-10,DFA.RUN,dt);
-      if(!e.hit&&alive&&!up&&Math.hypot(P.x-e.x,P.y-e.y)<1.4){e.hit=1;const a=e.h+(((P.x-e.x)*Math.sin(e.h)-(P.y-e.y)*Math.cos(e.h))>0?-1:1)*1.571;dfbKnock(a,8,1)}
+      if(!e.hit&&alive&&!up&&Math.hypot(P.x-e.x,P.y-e.y)<1.1){e.hit=1;const a=e.h+(((P.x-e.x)*Math.sin(e.h)-(P.y-e.y)*Math.cos(e.h))>0?-1:1)*1.571;dfbKnock(a,8,1)}
       if(there||e.k>4){e.st='fly';e.k=0;e.after=T&&T.statue?'statue':'rail'}}
     else if(e.st==='fly'){/* up and over to where it lands next */if(!e.go||e.k<.05){if(e.after==='statue'){const[cx,cy]=towerC(T);e.go=[cx,cy+.5,dfbZ(e,'statue')]}else{const r=dfbRail(e);e.go=[r[0],r[1],dfbZ(e,'rail')]}}
       const[gx,gy,gz]=e.go,far=Math.hypot(gx-e.x,gy-e.y);if(dfbTo(e,gx,gy,far>3?Math.max(gz,gTowerArt(T).lift+90):gz,DFA.FLY,dt)&&far<.05){e.st=e.after;e.k=0;e.cd=rnd(.6,1.4);e.rt=rnd(DFA.RAILT[0],DFA.RAILT[1]);e.home2=e.after;e.h=Math.atan2(towerC(T)[1]-e.y,towerC(T)[0]-e.x);sfx('thud')}}
@@ -11990,16 +11991,32 @@ function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&
   /* windows: a dark slit on each upper floor, and the doorway at the foot */
   if(!T.top){const fl=(T.fl||3);for(let q=1;q<fl;q++)for(const fx of[.32,.68]){const x=Math.round(fw*fx),yb=yT+front(x)+fh-q*TWR.FLH+6;for(let y=yb-14;y<=yb;y++)for(let o=-1;o<=1;o++)if(!(y<yb-12&&o))put(X0+x+o,y,50)}
     const dx=Math.round(fw/2),yb=yT+front(dx)+fh;for(let y=yb-30;y<=yb;y++)for(let o=-8;o<=8;o++){if(Math.hypot(o,Math.max(0,yb-22-y))<=8)put(X0+dx+o,y,50)}}
-  const C={0:[28,31,76],1:[48,52,110],2:[60,65,128],3:[65,71,154],10:[48,52,110],11:[52,74,48]/* moss */,20:[44,38,34]/* mud on the flags */,30:[78,84,160],50:[0,0,0]};/* the old castle's blue-grey stone (the statue's), not the bog's: it stands out from the mud */
   for(let q=0;q<W0*H0;q++){const v=M[q];if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&M[q-1]>=0)||(x<W0-1&&M[q+1]>=0)||(y>0&&M[q-W0]>=0)||(y<H0-1&&M[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
-    const col=C[v]||C[1],p=q*4;D[p]=col[0];D[p+1]=col[1];D[p+2]=col[2];D[p+3]=255}
-  g.putImageData(id,0,0);return T.art={c:cv,W0,H0,ty:yT,fy:yT+dp-1,lift:fh}}
+    const col=twrCol(v,3),p=q*4;D[p]=col[0];D[p+1]=col[1];D[p+2]=col[2];D[p+3]=255}
+  g.putImageData(id,0,0);return T.art={c:cv,M,W0,H0,ty:yT,fy:yT+dp-1,lift:fh,X0,fr:Array.from({length:fw},(_,x)=>front(x))}}
 /* the statue on the top floor: the grounds' hooded figure, big, chipped (a bomb brings it down) */
 function towerStatue(T){if(!T.st)T.st={w:2,h:2,kind:'mourner',sd:(T.sd||7)*13};return T.st}
-function drawTower(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),dx=X(T.x)-2*u,dy=Y(T.y)-(A.ty+A.lift)*u/* its foot on its own footprint's south edge, the top lifted by its height */;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(NESA?nesFlat(A.c):A.c,dx,dy,A.W0*u,A.H0*u);
+function drawTower(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),dx=X(T.x)-2*u,dy=Y(T.y)-(A.ty+A.lift)*u/* its foot on its own footprint's south edge, the top lifted by its height */;ctx.save();ctx.imageSmoothingEnabled=false;const src=NESA?nesFlat(A.c):A.c;if(UNLIT)ctx.drawImage(src,dx,dy,A.W0*u,A.H0*u);else towerLit(T,A,src,dx,dy);
   if(T.statue!==0&&!T.play)drawTowerStatue(T);ctx.restore()}
+/* lit like every prop (propTone), a tile's square of it at a time: the top floor and its railing at the floor's height where each square
+   lies on it, the walls below by how high up the face each square is over its foot, so the torch lights the stone near it, as on the walls */
+/* the stone's colours: each art index a tone on its ramp (the wall bricks' blues, the moss's greens, the mud's browns), stepped down toward
+   black as the light falls off (s 3 full .. 0 black), hard NES steps, so firelit stone stays blue */
+const TWR_RAMP={b:[[0,0,0],[24,49,101],[58,94,131]],g:[[0,0,0],[28,65,36],[51,107,55]],m:[[0,0,0],[63,38,63],[124,83,62]]},TWR_TONE={0:['b',1],1:['b',1],2:['b',2],3:['b',2],10:['b',1],11:['g',2],20:['m',1],30:['b',2]};
+function twrCol(v,s){if(v===50)return[0,0,0];const[r,t]=TWR_TONE[v]||TWR_TONE[1];return TWR_RAMP[r][Math.max(0,t-(3-s))]}
+const TWR_BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function towerLit(T,A,src,dx,dy){const u=Math.max(1,Math.round(TS/16)),C=4/* art px a cell */,lf=A.lift/16,up=P.onShell===T,fw=A.fr.length,W0=A.W0,H0=A.H0;let b=towerLit.b;if(!b){b=towerLit.b=document.createElement('canvas')}if(b.width!==W0||b.height!==H0){b.width=W0;b.height=H0;towerLit.id=null}
+  const g=b.getContext('2d');if(!towerLit.id)towerLit.id=g.createImageData(W0,H0);const id=towerLit.id,D=id.data,M=A.M,cw=Math.ceil(W0/C),L=new Float32Array(cw*Math.ceil(H0/C));
+  for(let cx=0;cx<cw;cx++){const ax=cx*C,lx=Math.max(0,Math.min(fw-1,ax+C/2-A.X0)),f=A.fr[Math.round(lx)],wx=T.x+lx/16,foot=T.y+f/16+.6,seen=faceSeen(wx,Math.floor(foot));
+    for(let cy=0;cy*C<H0;cy++){const my=cy*C+C/2;let v;
+      if(my<=A.ty+f+2){/* the top floor and its railing: open to the sky; stood up there the light is lifted with you (lights.js), so it's measured where it's drawn */const wy=T.y+Math.max(0,Math.min(f,my-A.ty))/16+.5;v=up?wallLight(wx,wy-lf,1)[0]:wallLight(wx,wy,lf)[0]}
+      else v=seen?wallLight(wx,foot,Math.max(0,(A.ty+f+A.lift-my)/16))[0]:0;L[cx+cy*cw]=v}}
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0,v=M[q],p=q*4;if(v<0){D[p+3]=0;continue}const k=(x>>2)+(y>>2)*cw/* (C 4) */,s=Math.max(0,Math.min(3,Math.floor(L[k]*3.6+TWR_BAY[(x&3)+(y&3)*4]/16)));
+    const c=twrCol(v,s);D[p]=c[0];D[p+1]=c[1];D[p+2]=c[2];D[p+3]=255}
+  g.putImageData(id,0,0);g.globalCompositeOperation='destination-over';g.drawImage(src,0,0)/* the black outline round it */;g.globalCompositeOperation='source-over';
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(b,Math.round(dx),Math.round(dy),W0*u,H0*u)}
 /* the statue up top: drawn on its own row once the tower is in play (so you walk round in front of it and behind it); cracked once it's been hit */
-function drawTowerStatue(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),S=towerStatue(T),B=gStatueArt(S),sx=X(T.x+T.w/2)-B.W0/2*u,sy=Y(T.y+T.d/2+1)-(B.H0+A.lift)*u;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(NESA?nesFlat(B.c):B.c,sx,sy,B.W0*u,B.H0*u);
+function drawTowerStatue(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),S=towerStatue(T),B=gStatueArt(S),sx=X(T.x+T.w/2)-B.W0/2*u,sy=Y(T.y+T.d/2+1)-(B.H0+A.lift)*u;ctx.save();ctx.imageSmoothingEnabled=false;{const src=NESA?nesFlat(B.c):B.c,lf=A.lift/16;if(UNLIT)ctx.drawImage(src,sx,sy,B.W0*u,B.H0*u);else{const up=P.onShell===T;gBlit(src,B.W0,B.H0,sx,sy,T.x+T.w/2,T.y+T.d/2+1-(up?lf:0),up?1:lf,(up?1:lf)+B.H0/16-1,false,false,undefined,true)}}
   if(T.sh)crumTell(Math.round(X(T.x+T.w/2)/u)*u,sy+Math.round(B.H0*.45)*u,u,6+T.sh*3,(T.sd||7)*31,0,Math.round(B.H0*.5));ctx.restore()}
 /* the tower's height where the statue's top is, for a creature perched on it (art px above the floor) */
 function towerStatueTop(T){const B=gStatueArt(towerStatue(T));return B.H0-6+gTowerArt(T).lift}
@@ -12015,7 +12032,7 @@ function towerGapAt(T,x,y){const[cx,cy]=towerC(T),dx=(x-cx)/(T.w/2),dy=(y-cy)/(T
 /* inside the octagon, kept i tiles in from its edge (i<0: a ring round it) */
 function towerIn(T,x,y,i){const lx=x-T.x,ly=y-T.y,C=TWR.CH;if(lx<i||lx>T.w-i)return false;const b=Math.max(0,C-lx+i*.41,lx-(T.w-C)+i*.41);return ly>=b+i&&ly<=T.d-b-i}
 function towerSolid(T,on){for(let y=T.y;y<T.y+T.d;y++)for(let x=T.x;x<T.x+T.w;x++){const k=x+y*W;if(k<0||k>=N||!towerIn(T,x+.5,y+.5,-.2))continue;if(on){if(!solid[k])solid[k]=TWR_S}else if(solid[k]===TWR_S)solid[k]=0}fieldDirty=true}
-function towerPlace(){for(const T of bogTowers)towerSolid(T,0);bogTowers=[];const G=gard;if(!G||!G.arena||!G.arena.tower)return;const T=towerOf(G.arena);T.sh=0;T.statue=1;bogTowers.push(T);towerSolid(T,1);
+function towerPlace(){for(const T of bogTowers)towerSolid(T,0);bogTowers=[];const G=gard;if(!G||!G.arena||!G.arena.tower)return;const T=towerOf(G.arena);T.sh=0;T.statue=1;bogTowers.push(T);towerSolid(T,1);for(let y=T.y-1;y<=T.y+T.d;y++)for(let x=T.x-1;x<=T.x+T.w;x++){const k=x+y*W;if(k<0||k>=N||!towerIn(T,x+.5,y+.5,-.6))continue;if(G.grass)G.grass[k]=0;if(G.weed)G.weed[k]=0;if(G.thick)G.thick[k]=0}/* nothing grows under it */
   salas=salas.filter(s=>!towerIn(T,s.x,s.y,-4));dflies=dflies.filter(s=>!towerIn(T,s.x,s.y,-3))}
 /* how high its top floor is, tiles (the turtle's shell hook: P.onShell is the tower while you're up there) */
 function towerLift(T){return gTowerArt(T).lift/16}
@@ -12035,7 +12052,7 @@ function towerTick(dt){const T=bogTowers[0];if(!T)return;const[cx,cy]=towerC(T);
   else T.upT=Math.max(0,(T.upT||0)-dt*2)}
 function towerOff(T){if(P.onShell===T)P.onShell=null;towerSolid(T,1)}
 /* off the top: thrown or stepped over where the railing's gone; down into the mud below (dmg: the fall) */
-function towerFall(T,a,dmg){const[cx,cy]=towerC(T),z=towerLift(T);let r=3,x=cx,y=cy;for(;r<14;r+=.25){x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r;if(!towerIn(T,x,y,-2.2))break}
+function towerFall(T,a,dmg){const[cx,cy]=towerC(T),z=towerLift(T);let r=3,x=cx,y=cy;for(;r<14;r+=.25){x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r;if(!towerIn(T,x,y,-.8))break}/* onto the fallen stone round its foot (the mud beyond is too deep: until the boots, a fall there would be the end) */
   P.onShell=null;towerSolid(T,1);if(P.gheld&&typeof ghoulLetGoAll==='function')ghoulLetGoAll();P.fly={x0:P.x,y0:P.y,x1:x,y1:y,t:0,T:.55+r*.02,h:.6,z0:z,dmg:dmg||1};P.inv=0;sfx('whoosh');shake=Math.max(shake,.3)}
 /* a bomb on the top floor: the statue cracks, and at TWR_STAT it comes down */
 function towerBomb(tx,ty){const T=bogTowers[0];if(!T||!T.statue||P.onShell!==T)return;const[cx,cy]=towerC(T);if(!inArea(cx,cy+.5,tx,ty))return;T.sh++;sfx('thud');shake=Math.max(shake,.3);
