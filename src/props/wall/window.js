@@ -13,18 +13,18 @@ if(d.kind==='window'){// a tall pointed recess cut deep into the wall (4 or 6 ti
       qR=Math.min(11,eW*.34),qz=zl+lr+qR-3,inQuat=(x,z)=>{const pz=z+.5-qz;if(Math.hypot(x,pz)>qR)return false;return[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>Math.hypot(x-a*qR*.45,pz-b*qR*.45)<qR*.55)},
       trZ=zb+Math.round((zl-zb)*.3),glass=(x,z)=>(inLight(x+.5,z)&&z!==trZ&&z!==trZ+1)||inQuat(x+.5,z);
     /* stained glass (the chapel, the abbey): big flat pieces in clear jewel colours held in thick black leads, so it reads at a glance: in each light a
-       robed saint under an amber halo, both lights the same (crimson robe, teal head of the light) on a steel-and-indigo quarried field, a crimson-and-teal
+       robed saint under an amber halo, both lights the same (crimson robe, green head of the light) on a steel-and-indigo quarried field, a crimson-and-green
        border; the tracery light above is an amber quatrefoil round a crimson heart. Some windows are broken: ragged holes punched through, dark behind, a few shards still hanging at the edges */
     /* each colour sits in the middle of one step of a palette family (crt-shader fam/stp), so it lands flat on that step: no dither, no drift. Red
        has next to no blue or green, or the stone rule reads it as blue stone in firelight; no purple for the same reason */
-    const SGC={b:[58,94,131]/* steel blue */,b2:[54,46,100]/* indigo */,r:[64,6,2]/* crimson */,y:[124,89,29]/* amber */,p:[26,128,118]/* teal */,f:[92,62,46]/* a face: brown */},
+    const SGC={b:[58,94,131]/* steel blue */,b2:[54,46,100]/* indigo */,r:[64,6,2]/* crimson */,y:[124,89,29]/* amber */,p:[26,128,118]/* teal */,g:[40,108,56]/* green: the palette's own green ramp */,f:[92,62,46]/* a face: brown */},
       holes=[];if(d.stained&&d.broke){const n=Math.min(4,1+Math.floor(d.broke/3));for(let q=0;q<n;q++){const sd=hs(q+90)<.5?-1:1,hx=sd*(mw/2+2+hs(q+91)*(lw-4)),hz=zb+3+hs(q+92)*(qz-zb),hr=3+hs(q+93)*4;holes.push([hx,hz,hr,q])}}
       stainedPx=(x,z)=>{const xc=x+.5;for(const[hx,hz,hr,q]of holes){const a=Math.atan2(z-hz,xc-hx),rr=hr*(.75+.35*Math.sin(a*5+q*2.1)+.2*Math.sin(a*11+q));const dd=Math.hypot(xc-hx,z-hz);if(dd<rr)return dd>rr-1.2&&Math.sin(a*7+q*3)>.55?'#08090c'/* a shard's lead */:'#030305'/* broken out: the dark behind */}
       let c,lead=false;
       if(inQuat(xc,z)){/* the tracery light: four gold petals round a red heart, leaded between */const pz=z+.5-qz,r0=Math.hypot(xc,pz);if(r0<qR*.3){c=SGC.r;lead=r0>qR*.3-1}else{c=SGC.y;lead=Math.abs(Math.abs(xc)-Math.abs(pz))<.7}}
       else{const lx2=Math.abs(xc)-mw/2,hz0=z-zb,Hh=zl-zb,cx=lw/2,L=x<0;
-        if(z>zl){/* the light's pointed head: teal */c=SGC.p;lead=Math.abs(lx2-cx)<.6}
-        else if(lx2<2.2||lx2>lw-2.2){/* the border: red and blue pieces */const pc=Math.floor(hz0/5);c=pc%2?SGC.r:SGC.p;lead=hz0%5<1||Math.abs(lx2-2.2)<.8||Math.abs(lx2-(lw-2.2))<.8}
+        if(z>zl){/* the light's pointed head: green */c=SGC.g;lead=Math.abs(lx2-cx)<.6}
+        else if(lx2<2.2||lx2>lw-2.2){/* the border: red and blue pieces */const pc=Math.floor(hz0/5);c=pc%2?SGC.r:SGC.g;lead=hz0%5<1||Math.abs(lx2-2.2)<.8||Math.abs(lx2-(lw-2.2))<.8}
         else{const hy=Hh*.8,hR=Math.min(4.2,lw*.32),dh=Math.hypot(lx2-cx,hz0-hy),rt=Hh*.68,rb=Hh*.06,f=(rt-hz0)/(rt-rb),rw=lw*(.1+.2*Math.max(0,f));
           if(dh<hR+.9){/* the halo, a head in it */c=dh<hR*.48?SGC.f:SGC.y;lead=dh>hR||Math.abs(dh-hR*.48)<.6}
           else if(hz0>=rb&&hz0<=rt&&Math.abs(lx2-cx)<rw+.9){/* the robe, a lead down its fold */c=SGC.r;lead=Math.abs(lx2-cx)>rw||hz0<rb+.9||Math.abs(lx2-cx)<.5&&hz0<rt-3}
