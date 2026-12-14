@@ -13,17 +13,25 @@
   {
    "label": "Unlit",
    "js": "UNLIT=1"
-  }
- ],
- "title": "Scriptorium: piers, desks, piers on both sides",
- "rows": [
-  {
-   "label": "West side",
-   "js": "P.x=45;P.y=194.5;P.face=2"
   },
   {
-   "label": "East side",
-   "js": "P.x=61;P.y=194.5;P.face=2"
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  }
+ ],
+ "title": "Scriptorium: no bookcases, stained glass both sides of the door, grey paper; library: stacks, no desks",
+ "rows": [
+  {
+   "label": "North wall",
+   "js": "P.x=53;P.y=192.5;P.face=2"
+  },
+  {
+   "label": "Desks",
+   "js": "P.x=46;P.y=195.5;P.face=2"
+  },
+  {
+   "label": "Library",
+   "js": "P.x=28;P.y=196;P.face=2"
   }
  ]
 }
