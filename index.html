@@ -7832,8 +7832,8 @@ function ladQueue(vis){for(const L of LADS){if(vis(L.x+.5,L.y-1,6))draw.dq.push(
 function ladNes(f){f();if(NESA&&FMK){/* the palette pass gives it the furniture's warm ramp, as the doors */const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{f()}finally{ctx.restore();ctx=sv}FMK.any=1}}
 piece('ladder',{kind:'prop',label:'Ladder (Action climbs to the floor above; wood burns)',studio:['ladder'],drawnBy:'ladDraw, ladHatchDraw (src/world/ladders.js)'});
 // ---- crumbling stone: a cracked stretch of wall or a heap of fallen masonry that a bomb breaks open (a secret way, a blocked route).
-// Every crumbling thing wears the same tell, so the player learns it once: a wide forked crack, black with pale chipped lips, the
-// stone round it bitten away; loose grit spilt at its foot; and every few seconds a pinch of dust trickles down out of the crack.
+// Every crumbling thing wears the same tell, so the player learns it once: cracks running out from one point, black with pale
+// lips (just cracks, no hole); loose grit spilt at its foot; and every few seconds a pinch of dust trickles down out of the crack.
 // Fire does nothing to it. A bomb in reach (BOMB_R) brings it down: the stone goes, a scatter of chips is left lying on the floor.
 // Level JSON: "crumble": [{"at": [x, y], "w": 2, "kind": "wall"}, {"at": [x, y], "w": 2, "h": 1, "kind": "heap"}]
 //   wall: tiles of an existing wall row (its face shows to the south); heap: free-standing masonry that blocks w x h floor tiles.
@@ -7859,16 +7859,15 @@ function crumBreak(c){c.gone=1;const S=CRUM.STONE;for(const k of c.ks){solid[k]=
   /* what's left: chips of the stone lying where it stood and spilt a step out (they don't block) */
   const r=q=>crumH(c.seed,q+900),n=c.w*c.h*5+4;for(let q=0;q<n;q++)CRUMB.push({x:c.x+r(q)*c.w,y:c.y+(c.kind==='wall'?.55:0)+r(q+50)*(c.h+.6),s:r(q+90)<.3?3:2,c:r(q+130)<.5?S.l:S.f})}
 function crumH(a,b){let h=(Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+7,0x85EBCA6B))>>>0;h=Math.imul(h^(h>>>15),0x2C1B3C6D);h=Math.imul(h^(h>>>12),0x297A2D39);return((h^(h>>>15))>>>0)/4294967296}
-/* the tell, in art px round (ox,oy) = the middle of the break (screen px): a black hole the stone has burst round, cracks running out
-   of it in hard 2 px zigzags with a pale lip on their upper side, blocks round it knocked loose (lit edges, a step proud), and every
-   few seconds a pinch of grit runs out of the hole and down to the foot, `fall` art px below */
+/* the tell, in art px round (ox,oy) = where the cracks meet (screen px): just cracks, no hole. Hard 2-3 px zigzags running out from
+   one point, black with a pale lip on their upper side, thinning to 1 px at their ends; every few seconds a pinch of grit runs out
+   of where they meet and down to the foot, `fall` art px below */
 function crumTell(ox,oy,u,sz,seed,t0,fall,pal){const S=pal||CRUM.STONE,R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(ox+x*u,oy+y*u,w*u,h*u)},r=q=>crumH(seed,q);
-  /* loose blocks first, so the cracks cut across them */for(let q=0;q<3;q++){const a=q*2.1+r(q)*1.2,d=sz*.45,bx=Math.round(Math.cos(a)*d)-3,by=Math.round(Math.sin(a)*d*.7)-2;R(bx-1,by-1,8,6,S.K);R(bx,by,6,4,S.f);R(bx,by,6,1,S.T);R(bx,by,1,4,S.l)}
-  /* the rays: 5 of them, out from the hole, each wandering */const rays=[[-2.75,1],[-2.0,.7],[-1.1,1.1],[-.3,.8],[.7,.9],[1.6,.6],[2.6,1]];
+  const rays=[[-2.75,1],[-2.0,.7],[-1.1,1.1],[-.3,.8],[.7,.9],[1.6,.6],[2.6,1]];
   for(let q=0;q<rays.length;q++){const[a0,L]=rays[q];let x=0,y=0,a=a0+(r(q+10)-.5)*.4;const n=Math.round(sz*L*(.7+r(q+20)*.4));
-    for(let s=0;s<n;s++){x+=Math.cos(a);y+=Math.sin(a)*.75;a+=(r(q*40+s)-.5)*.9;const px=Math.round(x),py=Math.round(y),w=s<n*.6?3:2;R(px,py-1,w,1,S.T);R(px,py,w,2,S.K)}}
-  /* the hole: ragged, black, its rim lit above and a shade below */R(-6,-3,12,7,S.K);R(-4,-5,8,2,S.K);R(-3,4,6,2,S.K);R(-7,-1,1,3,S.K);R(6,-2,1,4,S.K);R(-4,-6,3,1,S.T);R(1,-6,3,1,S.T);R(-6,-4,2,1,S.T);R(4,-3,2,1,S.T);R(-8,-1,1,2,S.T);R(7,-2,1,2,S.T);
-  /* dust out of the hole */const k=((t+t0)%CRUM.DUST);if(k<CRUM.FALL){const f=k/CRUM.FALL,y=Math.round(3+(fall-3)*f*f);R(0,y,2,2,S.T);if(y>8)R(1,y-4,1,1,S.l);if(y>14)R(-1,y-9,1,1,S.l)}}
+    for(let s=0;s<n;s++){x+=Math.cos(a);y+=Math.sin(a)*.75;a+=(r(q*40+s)-.5)*.9;const px=Math.round(x),py=Math.round(y),w=s<n*.35?3:s<n*.75?2:1;R(px,py-1,w,1,S.T);R(px,py,w,w>1?2:1,S.K)}}
+  /* where they meet: a small black knot, lit above */R(-2,-1,4,3,S.K);R(-2,-2,4,1,S.T);
+  /* dust out of the knot */const k=((t+t0)%CRUM.DUST);if(k<CRUM.FALL){const f=k/CRUM.FALL,y=Math.round(2+(fall-2)*f*f);R(0,y,2,2,S.T);if(y>8)R(1,y-4,1,1,S.l);if(y>14)R(-1,y-9,1,1,S.l)}}
 /* grit at the foot: a spill of chips, each outlined, lit on top */
 function crumGrit(ox,oy,u,A,seed){const S=CRUM.STONE,R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(ox+x*u,oy+y*u,w*u,h*u)},r=q=>crumH(seed,q+500);
   const n=Math.max(5,Math.round(A/4));for(let q=0;q<n;q++){const x=Math.round((r(q)-.5)*A*.9),y=Math.round(r(q+20)*5)-1,s=r(q+40)<.4?4:3;R(x-1,y-1,s+2,s+1,S.K);R(x,y,s,s-1,S.f);R(x,y,s,1,S.T)}
