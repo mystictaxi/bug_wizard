@@ -172,7 +172,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `combat/fuel.js` | 19 | FUEL, fuelOn, fuelBurn, fuelKillDrop, fuelFloor, fuelCans |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
 | `combat/damage.js` | 26 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer |
-| `creatures/survivors.js` | 64 | LINES, pick, say, FOLK_ON, placeFolk, hurtFolk, killFolk, killFolk, updateFolk, ABS, abSurvivor, abSay, abNear, abTalk, abTick |
+| `creatures/survivors.js` | 60 | LINES, pick, say, FOLK_ON, placeFolk, hurtFolk, killFolk, updateFolk, ABS, abSurvivor, abSay, abNear, abTalk, abTick |
 | `creatures/daddy-long-legs.js` | 16 | LEGA, legFoot, initLegs, updLegs |
 | `zones/spawning.js` | 24 | zoneRoom, inZone, flankPos, HUG_T, wallsBy, cornerTick, rainbowNear, wallSpawn, spawnPack, NEST_SINK, nestAtTile |
 | `zones/nests.js` | 114 | nestClear, webN, nestWebs, nestChokes, chokeSeal, chokeClear, chokeOpen, chokeTick, rubbleBlocks, RUBC, drawRubble, drawRubbleFloor, drawLintel, chokeOver, nestWebsBurn, NESTR, NEST_CLEAR, nestHpPh, nestBurn, nestGuard, wake, hurtNest, SEAR_DT, nestSear, killNest, HIVE_T, swarmLocusts, antRing, updEvents |
@@ -209,7 +209,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
 | `ui/nes-hud.js` | 14 | NESF, nesText, nesStatus |
 | `ui/inv-panel.js` | 53 | INV, ICO, invIcon, invReg, invGear, invKeys, invWeapons, invRight, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invHit |
-| `render/draw.js` | 755 | drawPickOrb, MMC, mmCol, draw, crack, wd |
+| `render/draw.js` | 749 | drawPickOrb, MMC, mmCol, draw, crack, wd |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/pickups.js` | 6 | — |

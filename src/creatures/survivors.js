@@ -14,11 +14,7 @@ function placeFolk(){folk=[];if(CRM){abSurvivor();return}if(BOSSM||!FOLK_ON)retu
   const FPOOL=OTHERC.filter(c=>role[c]==='chamber').length?OTHERC.filter(c=>role[c]==='chamber'):OTHERC;while(folk.length<n&&tries++<400){const c=FPOOL[Math.floor(Math.random()*FPOOL.length)],x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1,x=x0+2+Math.floor(Math.random()*(C-5)),y=y0+2+Math.floor(Math.random()*(C-5));
     if(isSolid(x,y)||(water&&water[x+y*W])||closets.some(cl=>x>=cl.a&&x<=cl.a+3&&y>=cl.y0&&y<=cl.y0+2)||nests.some(q=>Math.hypot(q.fx-x,q.fy-y)<5)||folk.some(f=>Math.hypot(f.x-x,f.y-y)<12))continue;folk.push({x:x+.5,y:y+.5,state:'hiding',hp:10,inv:0,say:null,sayT:0,chatT:rnd(5,9),ph:rnd(0,6),face:0,hideT:rnd(2,6)})}}
 function hurtFolk(f,d){if(f.state==='saved'||f.state==='dead'||f.inv>0)return;f.hp-=d;f.inv=.9;burst(f.x,f.y,6,'#ff6a5a',3);if(f.hp<=0)killFolk(f,'mauled');else if(f.sayT<1)say(f,'scared')}
-<<<<<<< HEAD
-function killFolk(f,how){f.state='dead';f.say='';f.sayT=0;if(f.mon){burst(f.x,f.y,30,'#c23a3a',6);sfx('scream');return}const p=award('lost');burst(f.x,f.y,30,'#c23a3a',6);sfx('scream');showBanner('SURVIVOR '+(how==='eaten'?'EATEN':'KILLED'),`${p.toLocaleString()} points`,'#ff5a4a');txt(f.x,f.y-1,p.toLocaleString(),'#ff5a4a',22);shake=Math.max(shake,.3)}
-=======
-function killFolk(f,how){f.state='dead';f.say='';f.sayT=0;const p=award('lost');burst(f.x,f.y,30,'#c23a3a',6);sfx('scream');showBanner('SURVIVOR '+(how==='eaten'?'EATEN':'KILLED'),'','#ff5a4a');shake=Math.max(shake,.3)}
->>>>>>> origin/main
+function killFolk(f,how){f.state='dead';f.say='';f.sayT=0;if(f.mon){burst(f.x,f.y,30,'#c23a3a',6);sfx('scream');return}const p=award('lost');burst(f.x,f.y,30,'#c23a3a',6);sfx('scream');showBanner('SURVIVOR '+(how==='eaten'?'EATEN':'KILLED'),'','#ff5a4a');shake=Math.max(shake,.3)}
 function updateFolk(dt){for(const f of folk){if(f.state==='saved'||f.state==='dead')continue;f.inv-=dt;f.sayT-=dt;const d=Math.hypot(P.x-f.x,P.y-f.y);
     if(f.mon){abTick(f,dt,d);continue}
     if(f.state==='webbed'){// wrapped in a corner web: struggles, begs; freed once the web on and beside them is cut or burnt away
