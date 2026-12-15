@@ -1,0 +1,45 @@
+{
+ "title": "Forest skeletons beside the player",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  7,
+  4
+ ],
+ "zoom": 3,
+ "setup": "",
+ "each": "bones.length=0;BSPR&&BSPR.clear&&BSPR.clear();P.x=22;P.y=17.4;P.d8=2;",
+ "settle": 8,
+ "anchor": [
+  24,
+  17.2
+ ],
+ "rows": [
+  {
+   "label": "slump",
+   "js": "Math.random=(()=>{let s=11;return()=>((s=(s*16807)%2147483647)/2147483647)})();bones.push({x:25,y:17.6,p:'slump',fx:1,ch:1})"
+  },
+  {
+   "label": "sprawl",
+   "js": "Math.random=(()=>{let s=988;return()=>((s=(s*16807)%2147483647)/2147483647)})();bones.push({x:25,y:17.6,p:'sprawl',fx:1,ch:1})"
+  },
+  {
+   "label": "prone",
+   "js": "Math.random=(()=>{let s=1965;return()=>((s=(s*16807)%2147483647)/2147483647)})();bones.push({x:25,y:17.6,p:'prone',fx:1,ch:1})"
+  },
+  {
+   "label": "curl",
+   "js": "Math.random=(()=>{let s=2942;return()=>((s=(s*16807)%2147483647)/2147483647)})();bones.push({x:25,y:17.6,p:'curl',fx:1,ch:1})"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Even light",
+   "js": "setUnlit(1)"
+  },
+  {
+   "label": "Torchlight",
+   "js": "setUnlit(0)"
+  }
+ ]
+}

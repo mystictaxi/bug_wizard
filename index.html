@@ -9892,8 +9892,9 @@ for(const L of gard.leaves){if(Math.floor(L.y)!==j)continue;const gr=L.z<=0,fd=g
   const lv=nesLv(L.x,L.y,i+j*W),C=['#1c4124','#336b37'],S=NLEAF[gr?0:Math.floor(t*(2.5+L.sp*2.5)+L.ph*3)&1];
   const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr,x=ox+Math.round((X(L.x)-ox)/u)*u,y=oy+Math.round((Y(L.y)-L.z*TS-oy)/u)*u;/* on the ground's art-pixel grid, so the screen filter never drops a pixel */for(const[a,b,c]of S){if(fd<1&&BAY4[(((x/u+a)&3)+((y/u+b)&3)*4)&15]>=fd*16)continue;ctx.fillStyle=C[c];ctx.fillRect(x+a*u,y+b*u,u,u)}}}
 const BAY4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-// a skeleton in the forest (owner, Dec 9): the castle's bones (boneSprite) baked once to an art-px sprite, then lit like the rocks (propTone, rim)
-function gDrawSkel(S){if(!S.art){const px=boneSprite(S),C=[0,'#767b93','#a2a7bf','#2c2f42','rgba(4,4,12,.5)','#5c6079'],W0=40,H0=36,ox=20,oy=20,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
+// a skeleton in the forest: the monastery's skeletons (boneSprite, big skull and outline) baked once to an art-px sprite, then lit like the rocks (propTone, rim)
+function gDrawSkel(S){if(!S.art){S.big=S.ch=S.sc=S.ol=1;/* the same skeletons as the monastery's: big skull, his proportions, a black outline */const px=boneSprite(S),C=[0,'#767b93','#a2a7bf','#2c2f42','rgba(4,4,12,.5)','#5c6079','#08070a','#4a4e64'];let x0=0,y0=0,x1=0,y1=0;for(const[x,y]of px){const a=S.fx>0?x:-x-1;x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    const ox=1-x0,oy=1-y0,W0=x1-x0+3,H0=y1-y0+3,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
     for(const[x,y,k]of px){g.fillStyle=C[k];g.fillRect(ox+(S.fx>0?x:-x-1),oy+y,1,1)}S.art={c,W0,H0,ox,oy}}
   const A=S.art,u=Math.max(1,Math.round(TS/16)),dx=Math.round(X(S.x))-A.ox*u,dy=Math.round(Y(S.y))-A.oy*u;gTarget(S.x-1,S.x+1,S.y-1,S.y+.5,0);/* lower than you: no see-through */
   const d=Math.hypot(S.x-P.x,S.y-P.y),sa=ctx.globalAlpha;ctx.imageSmoothingEnabled=false;ctx.globalAlpha=d<4?1:Math.max(.3,1-(d-4)/6);ctx.drawImage(A.c,dx,dy,A.W0*u,A.H0*u);ctx.globalAlpha=sa/* the castle's bone colours as they are (lit by prop shading or the rim they drown: a pixel thin), pale in the torchlight, fading out past it */}
@@ -10192,7 +10193,7 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
           for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;/* fading slowly as it spreads, dot by dot */const qx=Math.round(px+Math.cos(a)*r),qy=Math.round(py+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}/* only on the water */}}}
     if((Pl.full||Pl.Q&&Pl.Q.sw)&&G.striders)striders(Pl,g);/* water striders skating on the scum (src/creatures/bugs/water_strider.js) */
     g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,vx0,vy0,vw,vh,vx0,vy0,vw,vh);g.globalCompositeOperation='source-over';
-    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);if(NESA&&CMK&&(Pl.full||Pl.Q&&Pl.Q.sw)&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
+    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);if(NESA&&CMK&&(Pl.full||Pl.Q&&Pl.Q.sw)&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());if(G.stB)for(let i=0;i<G.stB.length;i+=3){g2.fillStyle=G.stB[i+2];g2.fillRect(X0+G.stB[i]*u,Y0+G.stB[i+1]*u,u,u)}g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
   ctx.restore()}
 piece('pool',{kind:'terrain',label:'Pool (water and algae)',studio:['pool'],drawnBy:'gDrawPools (src/outdoors/pools.js): water, algae (full scum or a fringe), baked by gPoolBake; gard.pools'});
 // THE CRYPT'S WATER (src/levels/crypt.js builds CRY): the whole floor under still, black water. Ankle deep it is black too, the floor never
@@ -10301,9 +10302,11 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
     /* no two striders share the water: legs never cross another's (owner, Dec 9); one that runs into another stops and soon looks again */
     const L=G.striders;for(let i=0;i<L.length;i++){const A=L[i];if(A.dead)continue;for(let j=i+1;j<L.length;j++){const B=L[j];if(B.dead)continue;const R=(A.big?1:.6)+(B.big?1:.6),dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);if(d>=R)continue;const ux=d>1e-4?dx/d:1,uy=d>1e-4?dy/d:0,o=(R-d)/2;
       if(ok(A.x-ux*o,A.y-uy*o)){A.x-=ux*o;A.y-=uy*o}if(ok(B.x+ux*o,B.y+uy*o)){B.x+=ux*o;B.y+=uy*o}for(const[S,sg]of[[A,-1],[B,1]]){const vn=(S.vx*ux+S.vy*uy)*sg;if(vn<0){S.vx-=vn*ux*sg;S.vy-=vn*uy*sg;if(S.st!==2)S.T=Math.min(S.T,.15+Math.random()*.2)}}}}}
-  const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;g.fillStyle=c;g.fillRect(x,y,1,1)},
+  const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;if(c==='#000000'){if(GB)G.stB.push(x,y,GB);c='#4e4e56'}g.fillStyle=c;g.fillRect(x,y,1,1)},
     line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)};
-  G.stE=[];  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
+  G.stE=[];G.stB=[];let GB=null;  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
+    /* dark grey like the abbey's striders, lit the same way: grey in your light, dimmer past it, black in the dark; kept through the palette so it stays grey */
+    const dT=Math.hypot(LX-S.x,LY-S.y),I=sightClr(P.x,P.y,S.x,S.y)?Math.max(0,1-dT/9.5)*.5:0;GB=UNLIT||I>.22?'#4e4e56':I>.09?'#33333a':I>.025?'#1e1e21':null;
     stridDraw(S,cx,cy,px,line,(x,y)=>G.stE.push(x,y))}}
 /* one strider drawn at (cx, cy) in art pixels (16 a tile) through px/line: the pond's canvas, or the screen (the crypt's head spawns them) */
 function stridDraw(S,cx,cy,px,line,eye){
@@ -12563,38 +12566,50 @@ function rollerQueue(vis){for(const e of rollers)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e
 /* how it behaves: asleep (a spike ball sitting still) until you come near in its sight. Awake, it watches which way you face: while you look
    its way it stops dead and stares at you, eye open; the moment your back is turned it shuts the eye and rolls at you. Its spikes hurt
    whenever you touch it, and rolling into you knocks you back. Fire, the blade and bombs hurt it */
-Object.assign(RL,{HP:24,V:6.8/* faster than you: turning your back on it never outruns it */,WAKE:9,LOOK:1.2/* half the cone you see it in, radians */,
+Object.assign(RL,{RING:2.4/* the ring round you: the pair 4-5 tiles apart */,SPIN:1.4/* radians a second round the ring */,BACK:1.1/* how far off your back it must be to ram */,RAMT:1.3,RAMC:1.1,HP:24,V:6.8/* faster than you: turning your back on it never outruns it */,WAKE:9,LOOK:1.2/* half the cone you see it in, radians */,
   REACT:.12/* how quick it is to open or shut */,LOST:18,BODY:.55});
 function rolFree(x,y){const r=.4;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const tx=Math.floor(x+a),ty=Math.floor(y+b);if(isSolid(tx,ty))return false;const G=gard;if(G&&G.pools)for(const Q of G.pools)if(gPondD(Q,x+a,y+b)<.3)return false}return true}
 function rollerLive(e){return e.st!=='die'}
 /* does he face it: his facing within the cone, and nothing between */
 function rolWatched(e){const fa=(P.d8??2)*Math.PI/4,to=Math.atan2(e.y-P.y,e.x-P.x);return Math.abs(angW(to-fa))<RL.LOOK&&sightClr(P.x,P.y,e.x,e.y)}
-function hurtRoller(e,d){if(!rollerLive(e))return;e.hp-=d;e.flash=.1;if(e.st==='sleep'){e.st='stare';e.k=0}
+function hurtRoller(e,d){if(!rollerLive(e))return;if(e.st==='sleep'){e.st='stare';e.k=0}
+  /* eye shut it's all spikes: nothing gets through; only a hit while the eye is open hurts it */
+  if(e.st!=='stare'){if(!(e.tk>0)){e.tk=.35;sfx('clang');burst(e.x,e.y-.3,4,'#c0607e',2)}return}
+  e.hp-=d;e.flash=.1;
+  /* hurt one and its partner comes rolling at you, watched or not */
+  for(const o of rollers)if(o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio){if(o.st!=='roll')sfx('skit');o.st='roll';o.k=0;o.t2=0;o.chg=2.5}
   if(e.hp<=0){e.st='die';e.k=0;bigKills++;fuelKillDrop(e.x,e.y);bestNote('roll');award('roll');sfx('agony');splatter(e.x,e.y,1.6,null);burst(e.x,e.y,18,'#7c3a5a',4)}}
 /* a few in the forest, out on open dry ground, well apart and away from where you come in */
 function rollerPlace(){rollers=[];const G=gard;if(!G||!G.forest||G.crag||G.road)return;const[rx,ry,rw,rh]=G.rect,cand=[];
   for(let y=ry+4;y<ry+rh-4;y++)for(let x=rx+4;x<rx+rw-4;x++){const k=x+y*W;if(solid[k]||Math.hypot(x+.5-L1.start[0],y+.5-L1.start[1])<22)continue;if(rolFree(x+.5,y+.5)&&rolFree(x-.5,y+.5)&&rolFree(x+1.5,y+.5))cand.push([x+.5,y+.5])}
-  /* always in twos: three pairs, each pair a couple of tiles apart, waking together */
-  const mk=(x,y,g)=>({kind:'roll',x,y,x0:x,y0:y,h:Math.random()*6.283,st:'sleep',k:0,fr:0,hp:RL.HP,max:RL.HP,flash:0,cd:0,vx:0,vy:0,g});
+  /* always in twos: three pairs, each pair 4-5 tiles apart, waking together */
+  const mk=(x,y,g,sl,pr)=>({kind:'roll',x,y,x0:x,y0:y,h:Math.random()*6.283,st:'sleep',k:0,fr:0,hp:RL.HP,max:RL.HP,flash:0,cd:0,vx:0,vy:0,g,sl,pr,ram:0,rc:0});
   for(let tr=0,g=0;tr<3000&&g<3&&cand.length;tr++){const[x,y]=cand[Math.floor(Math.random()*cand.length)];if(rollers.some(e=>Math.hypot(e.x-x,e.y-y)<16))continue;
-    const a=Math.random()*6.283,x2=x+Math.cos(a)*2,y2=y+Math.sin(a)*2;if(!rolFree(x2,y2)||!sightClr(x,y,x2,y2))continue;
-    rollers.push(mk(x,y,g),mk(x2,y2,g));g++}}
+    const a=Math.random()*6.283,r2=4+Math.random(),x2=x+Math.cos(a)*r2,y2=y+Math.sin(a)*r2;if(!rolFree(x2,y2)||!sightClr(x,y,x2,y2))continue;
+    const pr={ph:0,t:-1};rollers.push(mk(x,y,g,0,pr),mk(x2,y2,g,1,pr));g++}}
 function rolStudio(e){const a=STUDIO.anim||'idle';if(a==='walk'){e.st='roll';e.fr=(e.fr||0)+1/60*9}else{e.st=a==='shut'?'shut':'stare';e.fr=0}}
 function rollerUpdate(dt){if(!rollers.length)return;
-  for(const e of rollers){e.flash-=dt;e.k+=dt;e.cd-=dt;if(e.studio){rolStudio(e);continue}if(e.pin)continue;
+  for(const e of rollers){e.flash-=dt;e.k+=dt;e.cd-=dt;e.tk-=dt;e.chg-=dt;if(e.studio){rolStudio(e);continue}if(e.pin)continue;
     if(e.st==='die'){if(e.k>.6)e.gone=1;continue}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0)hurtRoller(e,3*dt);if(e.st==='die')continue;
     const d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x),live=state==='play'&&P.hp>0;
-    if(e.st==='sleep'){if(live&&d<RL.WAKE&&sightClr(e.x,e.y,P.x,P.y))for(const o of rollers)if(o.g===e.g&&o.st==='sleep'){o.st='stare';o.k=0;o.h=Math.atan2(P.y-o.y,P.x-o.x);sfx('skit')}continue}
-    if(!live||d>RL.LOST){e.vx=e.vy=0;if(d>RL.LOST){e.st='sleep';e.k=0}continue}
+    if(e.st==='sleep'){if(live&&d<RL.WAKE&&sightClr(e.x,e.y,P.x,P.y))for(const o of rollers)if(o.g===e.g&&o.st==='sleep'){o.st='roll';o.k=0;o.h=Math.atan2(P.y-o.y,P.x-o.x);if(o.pr)o.pr.ph=Math.atan2(o.y-P.y,o.x-P.x)-o.sl*Math.PI;sfx('skit')}continue}
+    if(!live){e.vx=e.vy=0;continue}/* once awake it never gives up on you */
     const seen=rolWatched(e);
-    if(e.st==='stare'){/* stock still, the eye on you; it turns to keep you in it */e.vx=e.vy=0;e.h=toP;if(!seen){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='roll';e.k=0;e.t2=0;sfx('skit')}}else e.t2=0}
-    else if(e.st==='roll'){/* eye shut, rolling at you, as fast as it can get going */if(seen){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='stare';e.k=0;e.t2=0;e.vx=e.vy=0;continue}}else e.t2=0;
-      const[sx,sy]=steerH(e.x,e.y,P.x,P.y),l=Math.hypot(sx,sy)||1,ac=Math.min(1,dt*8);e.vx+=(sx/l*RL.V-e.vx)*ac;e.vy+=(sy/l*RL.V-e.vy)*ac;
+    const pa=rollers.find(o=>o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio),fa=(P.d8??2)*Math.PI/4,off=o=>Math.abs(angW(Math.atan2(o.y-P.y,o.x-P.x)-fa));
+    if(e.st==='stare'){/* stock still, the eye on you; it turns to keep you in it. Only one of a pair stares at a time: the one you look straight at */e.vx=e.vy=0;e.h=toP;if(pa&&pa.st==='stare'&&off(pa)<off(e)){e.st='roll';e.k=0;e.t2=0}else if(!seen){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='roll';e.k=0;e.t2=0;sfx('skit')}}else e.t2=0}
+    else if(e.st==='roll'){/* eye shut. The pair circle you together, on opposite sides of a ring; whichever is behind you rams you */if(seen&&!(e.chg>0)&&!(e.ram>0)&&!(pa&&pa.st==='stare'&&off(pa)<off(e))){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='stare';e.k=0;e.t2=0;e.vx=e.vy=0;continue}}else e.t2=0;
+      const pr=e.pr||(e.pr={ph:0,t:-1}),toE=Math.atan2(e.y-P.y,e.x-P.x);
+      if(pr.t!==t){pr.t=t;pr.ph+=RL.SPIN*dt}/* the ring turns once a frame for the pair */
+      if(pa&&pa.st==='stare')pr.ph=Math.atan2(pa.y-P.y,pa.x-P.x)-pa.sl*Math.PI/* its partner stares: it swings round to the far side */;
+      e.ram-=dt;e.rc-=dt;
+      if(!(e.ram>0)&&e.rc<=0&&!(pa&&pa.ram>0)&&(e.chg>0||(pa&&pa.st==='stare')||Math.abs(angW(toE-fa))>Math.PI-RL.BACK)&&sightClr(e.x,e.y,P.x,P.y)){e.ram=RL.RAMT;sfx('skit')}
+      let tx=P.x,ty=P.y,v=RL.V*1.1;if(!(e.ram>0)){const a=pr.ph+e.sl*Math.PI+.6/* aim a little ahead round the ring */;tx=P.x+Math.cos(a)*RL.RING;ty=P.y+Math.sin(a)*RL.RING;v=RL.V*.8}
+      const[sx,sy]=e.ram>0||!sightClr(e.x,e.y,tx,ty)?steerH(e.x,e.y,P.x,P.y):dirTo(e.x,e.y,tx,ty),l=Math.hypot(sx,sy)||1,ac=Math.min(1,dt*8);e.vx+=(sx/l*v-e.vx)*ac;e.vy+=(sy/l*v-e.vy)*ac;
       const nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;if(rolFree(nx,e.y))e.x=nx;else e.vx*=-.3;if(rolFree(e.x,ny))e.y=ny;else e.vy*=-.3;
       const sp=Math.hypot(e.vx,e.vy);if(sp>.2)e.h=Math.atan2(e.vy,e.vx);e.fr=(e.fr||0)+dt*sp*2.2/* the spikes turn as fast as it goes */}
     /* the spikes: touching it hurts; rolling into you knocks you back */
-    if(d<RL.BODY+.35&&e.cd<=0){e.cd=.9;hurtPlayer(1);const kb=e.st==='roll'?7:4;P.vx=Math.cos(toP)*kb;P.vy=Math.sin(toP)*kb;shake=Math.max(shake,.3);burst(P.x,P.y,5,'#7c3a5a',2.5);if(e.st==='roll'){e.vx*=-.4;e.vy*=-.4}}
+    if(d<RL.BODY+.35&&e.cd<=0){e.cd=.9;hurtPlayer(1);const kb=e.st==='roll'?7:4;P.vx=Math.cos(toP)*kb;P.vy=Math.sin(toP)*kb;shake=Math.max(shake,.3);burst(P.x,P.y,5,'#7c3a5a',2.5);if(e.st==='roll'){e.vx*=-.4;e.vy*=-.4;e.ram=0;e.rc=RL.RAMC}}
     if(d<RL.BODY+.3&&d>0){const p=RL.BODY+.3-d,nx=e.x-Math.cos(toP)*p,ny=e.y-Math.sin(toP)*p;if(rolFree(nx,ny)){e.x=nx;e.y=ny}}
     for(const o of rollers)if(o!==e&&rollerLive(o)){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<1.3&&dd>0){const p=(1.3-dd)*.5;if(rolFree(e.x+dx/dd*p,e.y+dy/dd*p)){e.x+=dx/dd*p;e.y+=dy/dd*p}}}}
   rollers=rollers.filter(e=>!e.gone)}
