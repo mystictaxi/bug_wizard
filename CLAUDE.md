@@ -56,7 +56,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 8. Simple over clever. Test every case yourself (every facing, keys and mouse, each weapon) before handing back.
 
 **UI and HUD**
-1. Square view: 16×16 tiles at 3x on desktop, HUD in side panels; phone: full-width square, HUD above/below.
+1. 4:3 view on desktop (Dec 14): 16 tiles high, about 21 across, HUD in side panels drawn right against the view (on a wide screen or TV, plain black past them: `HUD_W`, `HUDX`, `viewRect`); phone: full-width square, HUD above/below.
 2. Everything lives in the side panels, no pack page: left = life, armour, fuel, weapon in hand, bombs, magic candles, boost bars; right = gear worn and key items. Pause hands control to the panels (a cursor; the name shows below the view; confirm swaps a weapon, sets a magic candle down or picks a burning one up); phone: the strips above/below.
 3. No score, no weapon-progress bar.
 4. Text for big events only (`TXT_BIG`, `showBanner`), below the player, never over the action. The one small exception: a shut way you try says why it won't give (`sayWhy`).
