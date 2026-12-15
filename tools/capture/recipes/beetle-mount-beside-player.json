@@ -1,0 +1,26 @@
+{
+  "title": "Stag beetle mount beside the player",
+  "note": "Glossy black-brown shell, rust-orange pincer blades, dull eyes. Five drawn facings plus one mirrored; walk is still, step, still, other step; the grab is pincers open then snapped shut. Plain floor, even light.",
+  "map": "upgrades",
+  "look": "nes",
+  "view": [9, 6],
+  "zoom": 2,
+  "anchor": "[P.x+2.2,P.y]",
+  "each": "setUnlit(1);P.x=23;P.y=17;P.vx=P.vy=0;P.auto=0;P.d8=2;mounts.length=0;mounts.push({x:P.x+3.4,y:P.y+.1,h:Math.PI/2,st:'',fr:0})",
+  "rows": [
+    {"label": "S", "js": "mounts[0].h=Math.PI/2"},
+    {"label": "SE", "js": "mounts[0].h=Math.PI/4"},
+    {"label": "E", "js": "mounts[0].h=0;P.d8=0"},
+    {"label": "NE", "js": "mounts[0].h=-Math.PI/4"},
+    {"label": "N", "js": "mounts[0].h=-Math.PI/2;P.d8=6"},
+    {"label": "W (mirrored)", "js": "mounts[0].h=Math.PI"}
+  ],
+  "cols": [
+    {"label": "Still", "js": "mounts[0].fr=0"},
+    {"label": "Step", "js": "mounts[0].fr=1"},
+    {"label": "Other step", "js": "mounts[0].fr=3"},
+    {"label": "Pincers open", "js": "mounts[0].st='open'"},
+    {"label": "Crush", "js": "mounts[0].st='grab'"}
+  ],
+  "settle": 2
+}

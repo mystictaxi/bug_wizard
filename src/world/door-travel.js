@@ -17,23 +17,23 @@ function dtrTick(dt){if(!DTR.on)return;DTR.t+=dt;P.vx=P.vy=0;introT=Math.max(int
   if(DTR.ph==='out'){DTR.f=Math.min(1,Math.floor(DTR.t/K.OUT*K.STEPS)/K.STEPS);
     if(DTR.t>=K.OPEN&&!DTR.opened&&DTR.d){DTR.opened=1;const d=DTR.d;d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
     if(DTR.opened){DTR.turnT-=dt;if(DTR.turnT<=0){DTR.turnT=K.TURN;dtrTurn()}}
-    if(DTR.t>=(DTR.d?Math.max(K.OUT,K.OPEN+DTR.d.step*WDR.ANG.length):K.OUT)+K.HOLD&&P.d8===DTR.face)dtrSwap();return}
-  if(DTR.ph==='in'){DTR.f=Math.max(0,Math.ceil((1-DTR.t/K.IN)*K.STEPS)/K.STEPS);P.d8=DTR.face;if(DTR.f<=0){DTR.on=0;DTR.ph='';DTR.d=null;introT=0}}}
+    if(DTR.t>=(DTR.d?Math.max(K.OUT,K.OPEN+DTR.d.step*WDR.ANG.length):K.OUT)+K.HOLD*(WK.use&&WK.maps[DTR.to]&&wkKey()?.3:1)&&P.d8===DTR.face)dtrSwap();return}
+  if(DTR.ph==='in'){const kin=K.IN*(DTR.quick?.4:1);DTR.f=Math.max(0,Math.ceil((1-DTR.t/kin)*K.STEPS)/K.STEPS);P.d8=DTR.face;if(DTR.f<=0){DTR.on=0;DTR.ph='';DTR.d=null;introT=0}}}
 /* the camera through a change: going out it pans smoothly until he stands in the middle of the view (the map's edge may have held it off him), so
    the new map comes in round him where he already stands on screen; coming in it eases from there to where the camera sits in play */
 function dtrCam(cx,cy,nx,ny){const ss=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
   if(DTR.ph==='out'){if(!DTR.c0)DTR.c0=[camX,camY];const w=ss(DTR.t/(DTR_K.OUT+DTR_K.OPEN));camX=DTR.c0[0]+(cx-DTR.c0[0])*w;camY=DTR.c0[1]+(cy-DTR.c0[1])*w}
-  else if(DTR.ph==='in'){const w=ss(DTR.t/DTR_K.IN);camX=cx+(nx-cx)*w;camY=cy+(ny-cy)*w}}
+  else if(DTR.ph==='in'){const w=ss(DTR.t/(DTR_K.IN*(DTR.quick?.4:1)));camX=cx+(nx-cx)*w;camY=cy+(ny-cy)*w}}
 /* the new map: kept what he carries, at its start facing north */
 /* straight to another map with no door (a ladder out of it: already dark): the new map comes in round him where place() sets him */
 function dtrJump(to,place,face){if(DTR.on||state!=='play')return;Object.assign(DTR,{c0:null,on:1,ph:'out',t:DTR_K.OUT+DTR_K.HOLD,d:null,to,from:null,face:face??6,f:1,opened:1,turnT:0,place:place||null});P.vx=P.vy=0;burnHeld=false;P.d8=DTR.face;introT=Math.max(introT,.2)/* the change itself waits for dtrTick, at the top of the next step, the same as a door's */}
 function dtrSwap(){const to=DTR.to,from=DTR.from,face=DTR.face,place=DTR.place,M=Object.assign({},DTR_MAP[to]||{}),keep={hp:P.hp,max:P.max,pois:P.pois,kits:P.kits,fuel:P.fuel,b:charges,k:ALLK};
   for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;Object.assign(window,M);window.L1FORCE=1;window.EXPLOREFORCE=1;MODE='flame';
   if(DTR_MAPS.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#'+to);
-  if(CGM&&bogTowers.length)TWKEEP=towerSave();/* the bog waits as you left it while you're in its tower */if(to==='bog'&&TWKEEP)M.TURTFORCE=TWKEEP.turt;Object.assign(window,M);const bot=!!window.BOT;try{start()}catch(e){console.error('map change failed',e);Object.assign(DTR,{on:0,ph:'',d:null,f:0,place:null});introT=0;throw e}if(CGM&&TWKEEP){towerRestore(TWKEEP);TWKEEP=null}if(bot&&!window.BOT&&window.startBot)window.startBot();/* a bot run walks on through, fresh: it knows nothing of the new map */
+  if(CGM&&bogTowers.length)TWKEEP=towerSave();/* the bog waits as you left it while you're in its tower */if(to==='bog'&&TWKEEP)M.TURTFORCE=TWKEEP.turt;Object.assign(window,M);const bot=!!window.BOT;const wk=WK.use&&WK.maps[to]&&wkKey();if(wk){/* both kept in memory: swap the world over, nothing is built */TWKEEP=null;wkSave();wkLoad(to);window.BOT=null/* as start does: a bot walks on fresh */}else try{start()}catch(e){console.error('map change failed',e);Object.assign(DTR,{on:0,ph:'',d:null,f:0,place:null});introT=0;throw e}if(CGM&&TWKEEP){towerRestore(TWKEEP);TWKEEP=null}if(!wk&&to==='bog')wkPrebuild()/* first time back out: build the inside now, so every trip after is instant */;if(bot&&!window.BOT&&window.startBot)window.startBot();/* a bot run walks on through, fresh: it knows nothing of the new map */
   P.hp=keep.hp;P.max=keep.max;P.pois=keep.pois;P.kits=keep.kits;P.fuel=keep.fuel;charges=keep.b;ALLK=keep.k;updBtns();
   if(from){/* coming back out: just outside the doors that lead in, on their step, facing out */const d=WDOORS.find(q=>q.to===from);if(d){P.x=d.out[0];P.y=d.out[1]+.25}}
-  DTR.place=null;if(place)place();P.vx=P.vy=0;P.d8=face;camX=P.x+ZOOM.ox;camY=P.y-(VIEW.on?0:52/TS)-.9+ZOOM.oy;Object.assign(DTR,{on:1,ph:'in',t:0,d:null,f:1,face,c0:null,place:null});introT=Math.max(introT,.2);sfx('thud')}
+  DTR.place=null;if(place)place();P.vx=P.vy=0;P.d8=face;camX=P.x+ZOOM.ox;camY=P.y-(VIEW.on?0:52/TS)-.9+ZOOM.oy;Object.assign(DTR,{on:1,ph:'in',t:0,d:null,f:1,face,c0:null,place:null,quick:wk?1:0}/* a swap between the two kept maps: no wait, so it comes in quick */);introT=Math.max(introT,.2);sfx('thud')}
 /* over the finished world: black at DTR.f, then the door (going out) and him again on top */
 function dtrOver(drawP){if(!DTR.on||DTR.f<=0)return;ctx.save();ctx.fillStyle=`rgba(0,0,0,${DTR.f.toFixed(3)})`;ctx.fillRect(-1e5,-1e5,2e5,2e5);ctx.restore();
   for(const M of[typeof CMK!=='undefined'&&CMK,typeof FMK!=='undefined'&&FMK])if(NESA&&M&&M.g){/* what the palette pass keeps as drawn (flames, outlines) goes out with the rest */const g=M.g;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.fillStyle=`rgba(0,0,0,${DTR.f.toFixed(3)})`;g.fillRect(0,0,g.canvas.width,g.canvas.height);g.restore()}

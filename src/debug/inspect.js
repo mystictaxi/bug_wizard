@@ -42,6 +42,8 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'bogTowers',id:'bog_tower',box:T=>{const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),x0=X(T.x),y0=Y(T.y)-(A.ty+A.lift)*u;return[x0,y0,x0+A.W0*u,y0+A.H0*u,T.y+T.d,T.x+T.w/2,T.y+T.d/2]}},
   {src:'turts',id:'snapping_turtle',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-50*u,fy-44*u,X(e.x)+50*u,fy+20*u,e.y,e.x,e.y]}},
   {src:'hatches',id:'turtle_hatchling',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*3;return[X(e.x)-9*u,fy-10*u,X(e.x)+9*u,fy+3*u,e.y,e.x,e.y]}},
+  {src:'mounts',id:'beetle-mount',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-20*u,fy-22*u,X(e.x)+20*u,fy+8*u,e.y,e.x,e.y]}},
+  {src:'rollers',id:'eyeball_roller',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-13*u,fy-26*u,X(e.x)+13*u,fy+4*u,e.y,e.x,e.y]}},
   {src:'salas',id:'salamander',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-26*u,fy-22*u,X(e.x)+26*u,fy+8*u,e.y,e.x,e.y]}},
   {src:'skulls',id:'skull_chain',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*6;return[X(e.x)-30*u,fy-90*u,X(e.x)+30*u,fy,e.y,e.x,e.y]}},
   {src:'skBugs',id:'water_strider',cre:1,box:S=>{const r=.5;return[X(S.x-r),Y(S.y-r),X(S.x+r),Y(S.y+r*.7),S.y,S.x,S.y]}},

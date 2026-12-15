@@ -112,6 +112,7 @@ props/furniture/altar.js
 props/furniture/door_wood.js
 world/wood-doors.js
 world/door-travel.js
+world/world-keep.js
 world/ladders.js
 world/crumble.js
 props/furniture/fountain.js
@@ -187,6 +188,8 @@ creatures/bugs/dragonfly-boss.js
 outdoors/bog-tower.js
 outdoors/tower-inside.js
 creatures/salamander.js
+creatures/beetle-mount.js
+creatures/eye-roller.js
 creatures/turtle.js
 creatures/undead/skull-chain.js
 creatures/undead/skull-burp.js
@@ -213,4 +216,5 @@ pub/conversation.js
 pub/talk-overlay.js
 pub/cart-ride.js
 studio/studio.js
+debug/frame-guard.js
 core/boot.js
