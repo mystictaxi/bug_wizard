@@ -12704,8 +12704,13 @@ function rollerPlace(){rollers=[];const G=gard;if(!G||!G.forest||G.crag||G.road)
   for(let tr=0,g=0;tr<3000&&g<RL.PAIRS&&cand.length;tr++){const[cx,cy]=cand[Math.floor(Math.random()*cand.length)];if(rollers.some(e=>Math.hypot(e.pr.cx-cx,e.pr.cy-cy)<16)||!ringOk(cx,cy))continue;
     const ph=Math.random()*6.283,pr={ph,t:-1,cx,cy,hx:cx,hy:cy,at:0};rollers.push(mk(cx+Math.cos(ph)*RL.RING,cy+Math.sin(ph)*RL.RING,g,0,pr),mk(cx-Math.cos(ph)*RL.RING,cy-Math.sin(ph)*RL.RING,g,1,pr));g++}}
 /* round the pair's ring (opposite its partner), or straight at you when ramming */
-function rolMove(e,pr,dt,ram){let tx=P.x,ty=P.y,v=RL.V*1.1;if(!ram){const a=pr.ph+e.sl*Math.PI+.6/* aim a little ahead round the ring */;const rr=RL.RING+(pr.ri||0)*RL.RSTEP;tx=pr.cx+Math.cos(a)*rr;ty=pr.cy+Math.sin(a)*rr;v=e.st==='sleep'?RL.V*.55:RL.V*.8+(pr.ri||0)*1.5/* outer rings go faster to keep in step */}
-  const[sx,sy]=ram||!sightClr(e.x,e.y,tx,ty)?(ram?steerH(e.x,e.y,P.x,P.y):rolRing(e,pr)):dirTo(e.x,e.y,tx,ty),l=Math.hypot(sx,sy)||1,ac=Math.min(1,dt*8);e.vx+=(sx/l*v-e.vx)*ac;e.vy+=(sy/l*v-e.vy)*ac;
+function rolMove(e,pr,dt,ram){
+  if(!ram){/* on the ring: its place is pinned to the ring's centre (its spot idling, you once it has seen you) and it goes there directly, so it keeps circling you as you move */
+    const a=pr.ph+e.sl*Math.PI,rr=RL.RING+(pr.ri||0)*RL.RSTEP,tx=pr.cx+Math.cos(a)*rr,ty=pr.cy+Math.sin(a)*rr,dx=tx-e.x,dy=ty-e.y,dd=Math.hypot(dx,dy),cap=(e.st==='sleep'?RL.V*.7:RL.V*1.7)*dt,st=Math.min(dd,Math.max(cap*.25,dd*Math.min(1,dt*7)),cap);
+    let ox=e.x,oy=e.y;if(dd>1e-4){let mx=dx/dd*st,my=dy/dd*st;if(!sightClr(e.x,e.y,tx,ty)){const[rx,ry]=rolRing(e,pr),rl=Math.hypot(rx,ry)||1;mx=rx/rl*st;my=ry/rl*st}
+      if(rolFree(e.x+mx,e.y))e.x+=mx;if(rolFree(e.x,e.y+my))e.y+=my}
+    e.vx=(e.x-ox)/Math.max(dt,1e-4);e.vy=(e.y-oy)/Math.max(dt,1e-4);const sp=Math.hypot(e.vx,e.vy);if(sp>.2)e.h=Math.atan2(e.vy,e.vx);e.fr=(e.fr||0)+dt*sp*2.2;return}
+  const[sx,sy]=steerH(e.x,e.y,P.x,P.y),l=Math.hypot(sx,sy)||1,v=RL.V*1.1,ac=Math.min(1,dt*8);e.vx+=(sx/l*v-e.vx)*ac;e.vy+=(sy/l*v-e.vy)*ac;
   const nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;if(rolFree(nx,e.y))e.x=nx;else e.vx*=-.3;if(rolFree(e.x,ny))e.y=ny;else e.vy*=-.3;
   const sp=Math.hypot(e.vx,e.vy);if(sp>.2)e.h=Math.atan2(e.vy,e.vx);e.fr=(e.fr||0)+dt*sp*2.2/* the spikes turn as fast as it goes */}
 /* no clear line to its place on the ring (a trunk between): it works round the ring instead, out to it or in to it */

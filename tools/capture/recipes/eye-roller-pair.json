@@ -1,13 +1,26 @@
 {
- "title": "Eyeball roller pair: circling together, one stares, the one behind rams",
- "note": "He faces east, then west, then south. The one he faces stares (eye open, the only time it can be hurt); its partner swings round behind him and rams.",
+ "title": "Eyeball roller pair: circling him as he walks, the one he faces stares, random rams",
+ "note": "He walks east then back west, facing east, then west, then south. The pair keep their ring round him; the one he faces opens its eye (the only time it can be hurt); now and then one breaks off and rams.",
  "map": "upgrades",
  "look": "nes",
- "view": [11, 9],
+ "view": [
+  13,
+  9
+ ],
  "zoom": 2,
  "anchor": "[P.x,P.y-.3]",
- "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;rollers.length=0;P.auto=0;P.vx=P.vy=0;P.d8=0;window.HX=P.x;window.HY=P.y;const pr={ph:0,t:-1};rollers.push({kind:'roll',x:P.x+2.4,y:P.y,h:Math.PI,st:'roll',k:0,fr:0,hp:24,max:24,flash:0,cd:0,vx:0,vy:0,g:0,sl:0,pr,ram:0,rc:0},{kind:'roll',x:P.x-2.4,y:P.y,h:0,st:'roll',k:0,fr:0,hp:24,max:24,flash:0,cd:0,vx:0,vy:0,g:0,sl:1,pr,ram:0,rc:0})",
- "cols": [{"label": "", "js": ""}],
- "frames": {"n": 72, "every": 3, "js": "P.x=HX;P.y=HY;P.vx=P.vy=0;P.hp=P.max;P.d8=f<24?0:f<48?4:2", "fps": 20},
+ "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;rollers.length=0;P.auto=0;P.vx=P.vy=0;P.d8=0;window.HX=P.x;window.HY=P.y;const pr={ph:0,t:-1,cx:P.x,cy:P.y,hx:P.x,hy:P.y,at:2,lap:0,need:6.283,wk:0};rollers.push({kind:'roll',x:P.x+2.4,y:P.y,h:Math.PI,st:'roll',k:0,fr:0,hp:24,max:24,flash:0,cd:0,vx:0,vy:0,g:0,sl:0,pr,ram:0,rc:0},{kind:'roll',x:P.x-2.4,y:P.y,h:0,st:'roll',k:0,fr:0,hp:24,max:24,flash:0,cd:0,vx:0,vy:0,g:0,sl:1,pr,ram:0,rc:0});P.inv=999;window.NOFIRE=1",
+ "cols": [
+  {
+   "label": "",
+   "js": ""
+  }
+ ],
+ "frames": {
+  "n": 90,
+  "every": 3,
+  "js": "P.x=HX+(f<45?f:90-f)*.06;P.y=HY;P.vx=P.vy=0;P.hp=P.max;P.inv=999;P.d8=f<30?0:f<60?4:2",
+  "fps": 20
+ },
  "settle": 1
 }
