@@ -142,16 +142,15 @@ function bwCineTick(dt){updMusic(dt);const C=bwCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x
   camX=C.x0+(C.cx-C.x0)*f;camY=C.y0+(C.cy-C.y0)*f;
   /* while the camera is on the wall the scene is seen (and torchlit) from the choir floor in front of it, not from you out of sight in the tower */
   if(f>.97&&!C.eye){let ey=C.cy+1.8;while(ey<C.cy+6&&isSolid(Math.floor(C.cx),Math.floor(ey)))ey+=1;C.eye=[C.cx,ey]}else if(f<=.97)C.eye=null;
-  if(C.n<3&&C.t>=C.n*BWC.TOLL){C.n++;C.b.sw=t;sfx('tollbell');shake=Math.max(shake,.2)}
+  if(C.t<C.end&&C.t>=C.n*BWC.TOLL){/* it tolls on all through the scene, and stops when the camera comes back to you */C.n++;C.b.sw=t;sfx('tollbell');shake=Math.max(shake,.2)}
   cryptSecretTick(dt);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
   if(C.t>=C.end+BWC.back){camX=C.x0;camY=C.y0;bwCine=null}}
 function cineEye(){return typeof bwCine!=='undefined'&&bwCine&&bwCine.eye||null}
-/* after that the bell keeps tolling on its own for a while, fainter the further you are from it, and the music holds tense until you are in the maze */
-const BTOLL={EVERY:4.5,FOR:90,FAR:48/* tiles: as quiet as it gets */};
+/* after that the bell is still (it rings only through the scene), but the dead keep going to it for a while, and the music holds tense until you are in the maze */
+const BTOLL={FOR:90};
 function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll;if(L1.mzY==null){const c=L1.regions.find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}const inMaze=P.y<L1.mzY-1.5/* past the false wall, north of the choir */;
   if(L1.tense&&inMaze)L1.tense=0;if(!T)return;T.T+=dt;if(T.T>BTOLL.FOR||(inMaze&&T.T>20)){L1.toll=null;return}
-  if((T.k-=dt)>0)return;T.k=BTOLL.EVERY*rnd(.9,1.1);const b=cryptBellAt();if(!b)return;b.sw=t;if(!AC||muted)return/* heard, not listened for (the bot ignores it) */;
-  const d=Math.hypot(P.x-b.x,P.y-b.y);sfxAt('tollbell',clamp(1-d/BTOLL.FAR,.1,1)*.9)}
+}
 /* the high altar stands tall (its steps, the cross): drawn in the depth pass at its front row, so the north wall behind never covers it */
 function cryptAltarQueue(vis){if(!CRM||!L1.altar)return;const k=Math.floor(L1.altar.x)+Math.floor(L1.altar.y)*W,cv=coverOf&&coverOf[k]>=0?covers[coverOf[k]]:null;if(!cv||cv.f!==FT.HALTAR||!vis(cv.x+cv.w/2,cv.y,8))return;
   const cx=cv.x+cv.w/2;draw.dq.push([depthRow(cx,cv.y+cv.h-.05),()=>drawCover(cv),cx,cv.y+cv.h])}

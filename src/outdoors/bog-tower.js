@@ -95,7 +95,7 @@ const TWR_R=6.5/* its middle to where its walls stand, about, tiles */,TWR_S=19/
 function towerOf(A){return{x:Math.round(A.x-6),y:Math.round(A.y-4.5),w:12,d:9,fl:3,sd:7,roof:1,play:1}}
 function towerC(T){return[T.x+T.w/2,T.y+T.d/2]}
 /* the four stretches of railing fallen away: which way from the middle (squashed to the octagon), and how wide (the art draws the same) */
-function towerGaps(T){if(T.gaps)return T.gaps;const rn=gRng(T.sd||7),g=[];for(let q=0;q<4;q++){const a=rn()*6.283;g.push([Math.cos(a),Math.sin(a)*.8+.2,.13+rn()*.08])}return T.gaps=g}
+function towerGaps(T){if(T.gaps)return T.gaps;const rn=gRng(T.sd||7),g=[];for(let q=0;q<4;q++){const a=Math.PI*(.12+rn()*.76)/* the front half only: off a gap you land in front of the tower, never behind it where its walls hide you */;g.push([Math.cos(a),Math.sin(a)*.8+.2,.13+rn()*.08])}return T.gaps=g}
 function towerGapAt(T,x,y){const[cx,cy]=towerC(T),dx=(x-cx)/(T.w/2),dy=(y-cy)/(T.d/2),l=Math.hypot(dx,dy)||1;for(const[gx,gy,w]of towerGaps(T))if(Math.hypot(dx/l-gx,dy/l-gy)<w-.02)return 1;return 0}
 /* inside the octagon, kept i tiles in from its edge (i<0: a ring round it) */
 function towerIn(T,x,y,i){const lx=x-T.x,ly=y-T.y,C=TWR.CH;if(lx<i||lx>T.w-i)return false;const b=Math.max(0,C-lx+i*.41,lx-(T.w-C)+i*.41);return ly>=b+i&&ly<=T.d-b-i}
@@ -149,7 +149,7 @@ function towerPin(dt){const S=P.lad,T=S.T,L=towerLad(T,S.n);S.t+=dt;P.d8=6;P.inv
 /* the chest on the second floor: the wading boots */
 function towerChest(T){T.chest=2;T.art=null;BOOTS=1;P.sink=0;sfx('thud');burst(T.x+TWR.CHX,T.y+TWR.CHY,10,'#5a4030',2);showBanner('WADING BOOTS','the mud no longer takes you')}
 /* off the top: thrown or stepped over where the railing's gone; down into the mud below (dmg: the fall) */
-function towerFall(T,a,dmg){T.lv=undefined;const[cx,cy]=towerC(T),z=towerLift(T);let r=3,x=cx,y=cy;for(;r<14;r+=.25){x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r;if(!towerIn(T,x,y,-(BOG_ISLE+2.5)))break}/* thrown clear out into the moat, past its island: never onto the walls or the stone at its foot */
+function towerFall(T,a,dmg){T.lv=undefined;a=Math.atan2(Math.max(.4,Math.sin(a)),Math.cos(a))/* out the front, where you can see where you land */;const[cx,cy]=towerC(T),z=towerLift(T);let r=3,x=cx,y=cy;for(;r<14;r+=.25){x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r;if(!towerIn(T,x,y,-(BOG_ISLE+2.5)))break}/* thrown clear out into the moat, past its island: never onto the walls or the stone at its foot */
   P.onShell=null;towerSolid(T,1);if(P.gheld&&typeof ghoulLetGoAll==='function')ghoulLetGoAll();P.fly={x0:P.x,y0:P.y,x1:x,y1:y,t:0,T:.55+r*.02,h:.6,z0:z,dmg:dmg||1};P.inv=0;sfx('whoosh');shake=Math.max(shake,.3)}
 /* a bomb on the top floor: the statue cracks, and at TWR_STAT it comes down */
 function towerBomb(tx,ty){const T=bogTowers[0];if(!T||!T.statue||!towerOnTop(T))return;const[cx,cy]=towerStat(T);if(!inArea(cx,cy,tx,ty))return;T.sh++;sfx('thud');shake=Math.max(shake,.3);
