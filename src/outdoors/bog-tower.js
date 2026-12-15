@@ -154,3 +154,10 @@ function towerFall(T,a,dmg){T.lv=undefined;a=Math.atan2(Math.max(.4,Math.sin(a))
 /* a bomb on the top floor: the statue cracks, and at TWR_STAT it comes down */
 function towerBomb(tx,ty){const T=bogTowers[0];if(!T||!T.statue||!towerOnTop(T))return;const[cx,cy]=towerStat(T);if(!inArea(cx,cy,tx,ty))return;T.sh++;sfx('thud');shake=Math.max(shake,.3);
   if(T.sh>=TWR_STAT){T.statue=0;burst(cx,cy,30,'#3c4170',6);burst(cx,cy,14,'#20223e',4);sfx('rumble');shake=Math.max(shake,.7);for(const e of dfbs)if(e.home2!=='rail'&&dfbPerched(e))dfbTakeOff(e)}}
+
+/* up on the tower top, his flame and his bombs go off up there: drawn after the depth pass, lifted to the roof, or the tower's own body hides them */
+function towerFxLift(x,y){const T=P.onShell;return T&&T.roof&&towerIn(T,x,y,-.2)?towerLift(T):0}
+function towerFxFront(){const T=P.onShell;if(!T||!T.roof)return;if(!FJ.empty&&FJ.lift)fjDraw(-1);
+  const up=booms.filter(b=>b.lf),ur=rings.filter(w=>w.lf);if(!up.length&&!ur.length)return;
+  for(const b of up){ctx.save();ctx.translate(0,-b.lf*TS);draw.boom(b);ctx.restore()}
+  if(ur.length&&draw.rings){const g={};for(const w of ur)(g[w.lf]||(g[w.lf]=[])).push(w);for(const k in g){ctx.save();ctx.translate(0,-k*TS);draw.rings(g[k]);ctx.restore()}}}
