@@ -214,7 +214,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-texture.js` | 26 | drawChancel, drawFloorTex |
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
 | `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
-| `ui/nes-hud.js` | 16 | NESF, nesText, nesStatus |
+| `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
 | `ui/inv-panel.js` | 71 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invHit, hudCorner |
 | `render/draw.js` | 726 | drawPickOrb, MMC, mmCol, draw, crack, wd |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
