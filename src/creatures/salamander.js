@@ -101,11 +101,11 @@ function salaUpdate(dt){if(!salas.length)return;
 function salaStudio(e,dt){const a=STUDIO.anim||'idle';if(a==='walk'){e.st='crawl';e.fr=(e.fr||0)+dt*5}else if(a==='bite'){if(e.k>1.2)e.k=0;e.st=e.k<.42?'bwind':e.k<.8?'bite':'crawl'}else if(a==='whip'){if(e.k>1.3)e.k=0;e.sd=1;e.st=e.k<.45?'twind':e.k<.8?'whip':'crawl'}
   else if(a==='rise'){if(e.st!=='rise'||e.k>2){e.st='rise';e.k=0}}else{e.st='crawl';e.fr=0}}
 // ---- the bog's foes together, for the hooks the flame, the blade, the bombs, the aim and the depth pass share
-function bogFoes(){return dflies.length||salas.length||turts.length||hatches.length||dfbs.length?[...dflies,...salas,...turts,...hatches,...dfbs]:[]}
-function bogFoeLive(e){return!e.pin&&(e.kind==='dfb'?dfbLive(e):e.kind==='dfly'?dflyLive(e):e.kind==='turt'?turtLive(e):e.kind==='hatch'?hatchLive(e):salaLive(e))}/* one held for a picture is left alone */
-function bogFoeAt(e){return e.kind==='dfb'?dfbAt(e):e.kind==='dfly'?dflyAt(e):e.kind==='turt'?turtHead(e)/* only its head and neck can be hurt */:e.kind==='hatch'?[e.x,e.y-.1]:salaAt(e)}
-function hurtBogFoe(e,d,bomb){if(e.kind==='dfb')hurtDfb(e,d,bomb);else if(e.kind==='dfly')hurtDfly(e,d);else if(e.kind==='turt')hurtTurt(e,d);else if(e.kind==='hatch')hurtHatch(e,d);else hurtSala(e,d)}
-function bogFoeR(e){return e.kind==='dfb'?DFA.R:e.kind==='dfly'?.35:e.kind==='turt'?.8:e.kind==='hatch'?.35:.6}
+function bogFoes(){return dflies.length||salas.length||turts.length||hatches.length||dfbs.length||rollers.length?[...dflies,...salas,...turts,...hatches,...dfbs,...rollers]:[]}/* the forest's eyeball rollers share these hooks */
+function bogFoeLive(e){return!e.pin&&!e.studio&&(e.kind==='roll'?rollerLive(e):e.kind==='dfb'?dfbLive(e):e.kind==='dfly'?dflyLive(e):e.kind==='turt'?turtLive(e):e.kind==='hatch'?hatchLive(e):salaLive(e))}/* one held for a picture is left alone */
+function bogFoeAt(e){return e.kind==='roll'?[e.x,e.y-.3]:e.kind==='dfb'?dfbAt(e):e.kind==='dfly'?dflyAt(e):e.kind==='turt'?turtHead(e)/* only its head and neck can be hurt */:e.kind==='hatch'?[e.x,e.y-.1]:salaAt(e)}
+function hurtBogFoe(e,d,bomb){if(e.kind==='roll')hurtRoller(e,d);else if(e.kind==='dfb')hurtDfb(e,d,bomb);else if(e.kind==='dfly')hurtDfly(e,d);else if(e.kind==='turt')hurtTurt(e,d);else if(e.kind==='hatch')hurtHatch(e,d);else hurtSala(e,d)}
+function bogFoeR(e){return e.kind==='roll'?.55:e.kind==='dfb'?DFA.R:e.kind==='dfly'?.35:e.kind==='turt'?.8:e.kind==='hatch'?.35:.6}
 function bogFoePlace(){dflyPlace();salaPlace();towerPlace();dfbPlace()/* the old tower and its great dragonfly (the snapping turtle is retired: turtPlace) */}
 function bogFoeUpdate(dt){dflyUpdate(dt);salaUpdate(dt);turtUpdate(dt);dfbUpdate(dt)}
 function bogFoeQueue(vis){for(const e of salas)if(e.st!=='hide'&&vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y),()=>drawSala(e),e.x,e.y]);

@@ -1,0 +1,16 @@
+{
+ "title": "Eyeball rollers in the forest",
+ "note": "Asleep (a spike ball), staring while he faces it, rolling at him with his back turned.",
+ "map": "forest",
+ "look": "nes",
+ "view": [9, 5],
+ "zoom": 3,
+ "anchor": "[rollers[0].x-1.5,rollers[0].y]",
+ "each": "const e=rollers[0];e.st='sleep';e.pin=1;P.x=e.x-3.5;P.y=e.y+.3;P.vx=P.vy=0",
+ "cols": [
+  {"label": "Asleep", "js": "rollers[0].st='sleep';P.d8=0"},
+  {"label": "Staring (he faces it)", "js": "rollers[0].st='stare';rollers[0].h=Math.PI;P.d8=0"},
+  {"label": "Rolling (his back turned)", "js": "rollers[0].st='roll';rollers[0].h=Math.PI;rollers[0].fr=1;P.d8=4"}
+ ],
+ "settle": 3
+}

@@ -1,0 +1,18 @@
+{
+ "title": "Eyeball roller rolling (the three drawings looping)",
+ "note": "Eye shut, rolling at you. Spikes all over, the front ones too, turning as it rolls.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [6, 3],
+ "zoom": 4,
+ "anchor": "[P.x+1,P.y-.3]",
+ "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;rollers.length=0;P.auto=0;P.vx=P.vy=0;P.d8=2;rollers.push({kind:'roll',x:P.x+2.2,y:P.y+.05,h:Math.PI/2,st:'roll',fr:0,hp:40,max:40,flash:0,pin:1})",
+ "cols": [
+  {"label": "S", "js": "rollers[0].h=Math.PI/2"},
+  {"label": "SE", "js": "rollers[0].h=Math.PI/4"},
+  {"label": "E", "js": "rollers[0].h=0"},
+  {"label": "N", "js": "rollers[0].h=-Math.PI/2"}
+ ],
+ "frames": {"n": 6, "every": 1, "js": "rollers[0].fr=f%3", "fps": 8},
+ "settle": 2
+}

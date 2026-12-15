@@ -5,11 +5,11 @@
 // worbLight, a step down on the side away from it, a rim on the outline toward it. Used by the bog's dragonflies and salamanders.
 /* the parts: {x,y,z,a,b,c (radii along its own x,y,z), yaw (turned in the ground plane), m (material letter), mot (mottled: blotches get M2; kx,ky: the part's place at rest, so its blotches stay put on it however it sways or steps),
    g (a group: no inner outline between parts of one group, so a body built of many pieces reads as one)} */
-function pmGrid(parts,ang,Wd,Hd,ox,oy,G0={}){const n=Wd*Hd,M=new Array(n).fill(''),GR=new Array(n).fill(''),S=new Uint8Array(n),Z=new Float32Array(n).fill(-1e9),ca=Math.cos(ang),sa=Math.sin(ang);
+function pmGrid(parts,ang,Wd,Hd,ox,oy,G0={}){const SQ=G0.sq||1/* sq: the up-and-down of the view pressed by this much (a ball: 1/sqrt 2, so it draws round, not tall) */,n=Wd*Hd,M=new Array(n).fill(''),GR=new Array(n).fill(''),S=new Uint8Array(n),Z=new Float32Array(n).fill(-1e9),ca=Math.cos(ang),sa=Math.sin(ang);
   for(const p of parts){const cy=Math.cos(p.yaw||0),sy=Math.sin(p.yaw||0),r=Math.max(p.a,p.b,p.c),nt=Math.max(10,Math.ceil(r*9)),np=Math.max(6,Math.ceil(r*5));
     for(let i=0;i<=np;i++){const ph=-Math.PI/2+Math.PI*i/np,cp=Math.cos(ph),sp=Math.sin(ph);if(sp<-.2&&!p.under)continue;/* the underside never shows from above */
       for(let j=0;j<nt;j++){const th=6.283*j/nt,lx=p.a*cp*Math.cos(th),ly=p.b*cp*Math.sin(th),lz=p.c*sp,bx=p.x+lx*cy-ly*sy,by=p.y+lx*sy+ly*cy,bz=p.z+lz,
-        X=bx*ca-by*sa,Y=bx*sa+by*ca,px=Math.round(ox+X),py=Math.round(oy+Y-bz);if(px<0||py<0||px>=Wd||py>=Hd)continue;const k=px+py*Wd,d=Y+bz;if(d<=Z[k])continue;
+        X=bx*ca-by*sa,Y=bx*sa+by*ca,px=Math.round(ox+X),py=Math.round(oy+(Y-bz)*SQ);if(px<0||py<0||px>=Wd||py>=Hd)continue;const k=px+py*Wd,d=Y+bz;if(d<=Z[k])continue;
         Z[k]=d;GR[k]=p.g||'';let m=p.m;if(p.mot&&(p.kx!==undefined?(G0.bf||pmBlot)(p.kx+lx,p.ky+ly,p.mot):pmBlot(bx,by,p.mot))>(G0.blot||.62))/* G0.bf: a creature's own blotch pattern */m=p.m2||'d';M[k]=m;const nz=sp/p.c/Math.hypot(cp*Math.cos(th)/p.a,cp*Math.sin(th)/p.b,sp/p.c);S[k]=nz>.5?2:1}}}
   /* the outline: round the shape, and the near edge of any part standing well in front of what is behind it */
   const O=new Array(n).fill('');for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const k=x+y*Wd;if(M[k]){if(M[k]==='K')continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=x+a+(y+b)*Wd;if(x+a<0||y+b<0||x+a>=Wd||y+b>=Hd||!M[q])continue;if(Z[q]-Z[k]>(G0.step||2.6)&&M[q]!=='E'&&!(GR[q]&&GR[q]===GR[k])){O[k]='K';break}}continue}

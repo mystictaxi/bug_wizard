@@ -102,6 +102,8 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
       else if(e.st==='swind'&&e.tg){q.x=e.tg[0];q.y=e.tg[1];q.lane={dx:0,dy:1,len:1.2,wid:2.4,hold:.5,x0:e.tg[0],y0:e.tg[1]-.6}}
       else if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:3.4,wid:2,hold:.4,back:.6};o.push(q);continue}
     if(e.kind==='dfly'){const q={x:e.x,y:e.y-e.z/16,w:1,reach:.8,ref:e,bomb:0,kind:'dragonfly',minor:1/* not worth going after: burned in passing, dodged, never chased */};if((e.st==='aim'||e.st==='dive')&&!(st.twSeen&&E.ev('bogOnBoard(P.x,P.y)'))/* on the tower's narrow walk or its planks: a side-step is a step into the moat; take the sting */){const[dx,dy]=e.st==='dive'?[e.ux,e.uy]:tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:5,wid:.9,hold:.3}}o.push(q);continue}
+    if(e.kind==='roll'){/* the eyeball roller: still while faced, so it is burned face on; asleep it is walked past; rolling, its line runs through where you stand */if(e.st==='sleep')continue;
+      const q={x:e.x,y:e.y,w:3,reach:2.4,open:e.st==='stare',ref:e,bomb:0,kind:'eyeball roller'};if(e.st==='roll')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:3,wid:1.6,hold:.3};o.push(q);continue}
     const open=e.st==='rec'||e.st==='rise'||e.st==='flee',q={x:e.x,y:e.y,w:4,big:1,reach:open?1.6:2.6,open,ref:e,bomb:1,kind:'salamander'};
     if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:2.6,wid:1.6,hold:.45,back:.6};else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:3,wid:5.5,hold:.4,back:.8};o.push(q)}
   /* the snapper when it can't be hurt: drawn in (keep off; climbing it is the player's choice, not the bot's), rocking or going down (get
