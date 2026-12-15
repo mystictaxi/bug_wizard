@@ -5,7 +5,7 @@ function swarmDrop(){const live=nests.filter(n=>n.state==='dormant'&&!n.bossOnly
   {const cv=covers.find(c=>c.nest===n);if(cv){for(const k of cv.tiles){if(solid[k]===2)solid[k]=0;furn[k]=0}cv.gone=true}n.covered=false;n.pendingReveal=false;fieldDirty=true}
   const r=L1R.find(q=>q.i===n.cells[0]),[rx,ry,rw,rh]=r.rects[0];let best=null,bd=1e9;
   for(let y=ry+1;y<ry+rh-1;y++)for(let x=rx+1;x<rx+rw-1;x++){if(!n.cells.includes(cellOf[x+y*W]))continue;let ok=true;for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1;a++)if(isSolid(x+a,y+b)||(lvl&&lvl[x+a+(y+b)*W])){ok=false;break}if(!ok)continue;const dc=Math.hypot(x+.5-n.fx,y+.5-n.fy),nb=NESTB(n);if(dc<(nb?7.4:3.5))continue;const sc=Math.abs(dc-(nb?8.2:5))*2+Math.hypot(x+.5-(rx+rw/2),y+.5-(ry+rh/2))*.5;if(sc<bd){bd=sc;best=[x+.5,y+.5]}}
-  if(SWR)best=[n.fx,n.fy+6.2];/* the swarm room: straight south, facing the nest */if(!best)best=[n.fx,n.fy+3];P.x=best[0];P.y=best[1];P.vx=P.vy=0;P.hp=P.max;P.fuel=100;P.armor=P.amax;camX=P.x;camY=P.y;
+  if(SWR)best=[n.fx,n.fy+6.2];/* the swarm room: straight south, facing the nest */if(!best)best=[n.fx,n.fy+3];P.x=best[0];P.y=best[1];P.vx=P.vy=0;P.hp=P.max;P.fuel=100;camX=P.x;camY=P.y;
   // the cart comes along, parked a step away, for fuel and upgrades
   if(CART&&CART.state==='ok'){for(const[a,b]of[[2,1],[-2,1],[2,-1],[-2,-1],[0,2],[0,-2]]){const x=P.x+a,y=P.y+b;if(!isSolid(Math.floor(x),Math.floor(y))&&n.cells.includes(cellOf[Math.floor(x)+Math.floor(y)*W])){CART.x=x;CART.y=y;break}}}
   n.seen=true;introT=0;banner=null;if(!SWR)wake(n)/* the swarm room: the nest sleeps till you set it alight */}

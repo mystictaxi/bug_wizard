@@ -7,7 +7,7 @@ const CART_COST={armor:[[36,0],[75,5],[120,15]],flame:[[15,10],[30,20],[60,30]],
 const CDIR=[[1,0],[0,1],[-1,0],[0,-1]],UP0={armor:0,reach:0,width:0,dmg:0,cart:0,mask:0};
 function upLoad(){UP={...UP0};if(window.BOTWATCH)return;try{Object.assign(UP,JSON.parse(localStorage.getItem('bw_up')||'{}'))}catch(e){}if(/(^|[#&])wipe\b/.test(location.hash)||window.WIPEUP){UP={...UP0};upSave()}}
 function upSave(){if(window.BOTWATCH)return;try{localStorage.setItem('bw_up',JSON.stringify(UP))}catch(e){}}
-function upApply(){P.amax=4+2*UP.armor;P.fR=UP.reach?7:3;P.fW=UP.width?8:3;P.flame=UP.dmg?8:3}
+function upApply(){P.fR=UP.reach?7:3;P.fW=UP.width?8:3;P.flame=UP.dmg?8:3}
 const cartF=a=>((Math.round(a/(Math.PI/2))%4)+4)%4,cartD8=a=>((Math.round(a/(Math.PI/4))%8)+8)%8,cartFof=d=>d&1?4:d>>1,cartHv=d=>[Math.cos(d*Math.PI/4),Math.sin(d*Math.PI/4)],
   /* where you stand holding it: behind the handles, your feet (drawn CART_FOOT below you) on its line *//* pushing it away from us you stand right at its back, so its bed overlaps your legs */cartDH=d=>d===2?.8:d===1||d===3?.85:d===5||d===7?.95:CART_DH,
   /* the grips: where your hands are (6 px ahead of you), but never inside the bed */cartGD=d=>Math.max(cartDH(d)*16-6,10.5),

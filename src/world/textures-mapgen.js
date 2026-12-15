@@ -91,9 +91,9 @@ function genMap0(){daisLift=null;flOv=null;OUTM=null;solid=new Uint8Array(N);L1C
       closets.push({c,a,y0,kind,locked});
       const put=(x,y,f,v,d)=>{const k=x+y*W;solid[k]=v;furn[k]=f;fdir[k]=d||0};
       if(kind==='bed'){const bx=right?a+3:a;put(bx,y0,FT.BED,2);put(bx,y0+1,FT.BED,2);put(right?a:a+3,y0,FT.CRATE,2);
-        loot.push({x:(right?a+1:a+2)+.5,y:y0+1.5,kind:Math.random()<.35?'shield':'armor',v:3});if(Math.random()<.4)bones.push({x:(right?a+1:a+2)+.5,y:y0+2.2,p:'curl',fx:Math.random()<.5?1:-1})}
+        loot.push({x:(right?a+1:a+2)+.5,y:y0+1.5,kind:Math.random()<.35?'shield':'kit',v:3});if(Math.random()<.4)bones.push({x:(right?a+1:a+2)+.5,y:y0+2.2,p:'curl',fx:Math.random()<.5?1:-1})}
       else{put(a,y0,FT.BARREL,3);put(a+3,y0,FT.BARREL,3);put(a,y0+1,FT.CRATE,2);put(a+3,y0+1,FT.CRATE,2);if(Math.random()<.5)put(a,y0+2,FT.BARREL,3);
-        loot.push({x:a+1.5,y:y0+.6,kind:'bombs',v:2});loot.push({x:a+2.5,y:y0+1.4,kind:Math.random()<.5?'armor':'bombs',v:Math.random()<.5?3:2})}}}
+        loot.push({x:a+1.5,y:y0+.6,kind:'bombs',v:2});loot.push({x:a+2.5,y:y0+1.4,kind:Math.random()<.5?'kit':'bombs',v:Math.random()<.5?3:2})}}}
 
   // castle heights: arenas are cathedral halls with colonnades; everything else is shorter
   const roomH=[];for(let c=0;c<G*G;c++)roomH.push(role[c]==='arena'?6.4:role[c]==='bridge'?5.4:4.4);
@@ -167,7 +167,7 @@ function genMap0(){daisLift=null;flOv=null;OUTM=null;solid=new Uint8Array(N);L1C
    // ---- covers: every crack starts hidden under a big bed, grand table or rug; more of them stand around as decoys
    covers=[];coverOf=new Int16Array(N).fill(-1);runners=[];runAt=new Int16Array(N).fill(-1);
    const CK=[{f:FT.BIGBED,w:2,h:3},{f:FT.GTABLE,w:4,h:2},{f:FT.RUG,w:3,h:3}];
-   const LOOT=()=>{if(Math.random()<.5)return null;const r=Math.random();return r<.4?'bombs':r<.65?'bombs':r<.9?'armor':'shield'};
+   const LOOT=()=>{if(Math.random()<.5)return null;const r=Math.random();return r<.4?'bombs':r<.65?'bombs':r<.9?'kit':'shield'};
    const placeCover=(x,y,K,nest,margin)=>{for(let b=-margin;b<K.h+margin;b++)for(let a=-margin;a<K.w+margin;a++){const xx=x+a,yy=y+b;if(xx<1||yy<1||xx>=W-1||yy>=H-1)return null;const k=xx+yy*W,inside=a>=0&&b>=0&&a<K.w&&b<K.h;if(solid[k]||pit[k]||lvl[k]||stair[k]||water[k]||coverOf[k]>=0)return null;if(!inside&&!nest&&clr[k])return null;if(inside&&!nest&&clr[k])return null}
      const id=covers.length,rug=K.f===FT.RUG,c={id,x,y,w:K.w,h:K.h,f:K.f,nest:nest||null,tiles:[],left:0,loot:nest?null:LOOT(),lair:!nest&&Math.random()<.45,emitT:-99,gone:false};
      for(let b=0;b<K.h;b++)for(let a=0;a<K.w;a++){const k=x+a+(y+b)*W;solid[k]=rug?0:2;furn[k]=K.f;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};

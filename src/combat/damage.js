@@ -17,10 +17,8 @@ function hurtCent(c,d,sg){if(BC(c)){if(c.throes||c.downed)return;d*=BOSS_DMG;
 function hurtFoe(f,d){f.hp-=d;f.flash=.1;if(f.hp<=0&&!f.dead){f.dead=true;bigKills++;fuelKillDrop(f.x,f.y);bigDrop(f.x,f.y);splatter(f.x,f.y,2,null);bestNote(f.kind);award(f.kind);burst(f.x,f.y,30,f.kind==='spider'?'#a08ac0':'#ff9a3a',6);txt(f.x,f.y,f.kind==='spider'?'SPIDER DOWN':'BOMBARDIER DOWN','#ffcf5a',20);shake=.4;
   if(f.kind==='spider'){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)paint(sticky,f.x+dx,f.y+dy,.5);0}
   else{puff(f.x,f.y,true);0}}}
-let chipT=0,introT=0,hideAcc=0,burnHeld=false,mouse=null;function chip(m,dt){if(P.shield>0||state!=='play'||introT>0)return;const a=(m.r>.25?.6:m.kind==='milli'?.27:m.kind==='slick'?.33:.48)*dt;if(P.armor>0){P.armor=Math.max(0,P.armor-a*1.3)}else{P.hp-=a;redA=Math.max(redA,.12)}chipT-=dt;if(chipT<=0){chipT=.28;sfx('hurt');burst(P.x,P.y,2,'#ff5a4a',2)}if(P.hp<=0)gameOver()}
+let chipT=0,introT=0,hideAcc=0,burnHeld=false,mouse=null;function chip(m,dt){if(P.shield>0||state!=='play'||introT>0)return;const a=(m.r>.25?.6:m.kind==='milli'?.27:m.kind==='slick'?.33:.48)*dt;P.hp-=a;redA=Math.max(redA,.12);chipT-=dt;if(chipT<=0){chipT=.28;sfx('hurt');burst(P.x,P.y,2,'#ff5a4a',2)}if(P.hp<=0)gameOver()}
 function guardBreak(){P.guardBrk=2.2;sfx('crack');txt(P.x,P.y-1.2,'GUARD BROKEN','#ff9ad0',16);burst(P.x,P.y,12,'#9aa6c8',4)}
-function hurtPlayer(d){if(P.inv>0||P.shield>0||state!=='play'||introT>0)return;if(CARTM&&UP.armor&&d>=1)d*=1-.15*UP.armor;/* plate takes the edge off a heavy hit */if(CANDLE()){P.candle=Math.max(0,P.candle-4)}P.inv=d>1?1:.7;P.hurtT=t+P.inv;boostHit();shake=Math.max(shake,.25);
-  // armor soaks the hit first; only what's left reaches your health
-  if(P.armor>0){const ab=Math.min(P.armor,d);P.armor-=ab;d-=ab;if(P.armor<=0){P.armor=0;txt(P.x,P.y-1,'ARMOR GONE','#ff5a4a',18)}if(d<=0){sfx('clang');burst(P.x,P.y,8,'#9aa8c8',3);return}}
+function hurtPlayer(d){if(P.inv>0||P.shield>0||state!=='play'||introT>0)return;if(CANDLE()){P.candle=Math.max(0,P.candle-4)}P.inv=d>1?1:.7;P.hurtT=t+P.inv;boostHit();shake=Math.max(shake,.25);
   sfx('hurt');P.hp-=d;burst(P.x,P.y,10,'#ff5a4a',4);if(P.hp<=0)gameOver()}
 

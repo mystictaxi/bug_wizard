@@ -20,7 +20,7 @@ function chandInit(){if(NESA)return[];/* nes: no chandeliers for now (owner, Dec
 // a falling chandelier kills anything under it in one go, except centipedes
 function chandKill(near){for(const m of mites)if(!m.dead&&near(m.x,m.y))killMite(m);for(const b of beetles)if(!b.dead&&near(b.x,b.y))hurtBeetle(b,1e4);for(const f of foes)if(!f.dead&&near(f.x,f.y))hurtFoe(f,1e4)}
 function chandCrash(ch){ch.state='down';ch.downT=t;sfx('boom');shake=Math.max(shake,.6);hitstop=.1;for(let q=0;q<26;q++){const a=Math.random()*6.283,sp=rnd(2,7);debris.push({x:ch.x,y:ch.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.3,vz:rnd(3,9),life:rnd(.8,1.5),s:rnd(.07,.16),c:Math.random()<.5?'#5a5048':'#ffcf6a',spin:rnd(0,6)})}
-  if(Math.hypot(P.x-ch.x,P.y-ch.y)<1.5&&state==='play'){P.hp=0;P.armor=0;sfx('hurt');burst(P.x,P.y,18,'#ff5a4a',5);gameOver();return}
+  if(Math.hypot(P.x-ch.x,P.y-ch.y)<1.5&&state==='play'){P.hp=0;sfx('hurt');burst(P.x,P.y,18,'#ff5a4a',5);gameOver();return}
   const near=(x,y)=>Math.hypot(x-ch.x,y-ch.y)<2;chandKill(near);
   for(const c of cents){if(c.dead)continue;const sg=c.segs.find(q=>!q.hidden&&near(q.x,q.y));if(sg)hurtCent(c,40,sg)}
   for(const ne of nests)if(ne.state!=='dead'&&near(ne.fx,ne.fy))hurtNest(ne,30);
