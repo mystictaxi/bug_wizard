@@ -9,15 +9,18 @@ function gBoneArt(R){if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.
   const L=[],fl=fw*.5;L.push([cx,gy-4,fl,9+fd*.2]);/* the foot spreading on the ground */
   let n=0;const nc=Math.max(1,Math.round(fw/52)),cw=fw/nc;for(let c=0;c<nc;c++){const ccx=10+cw*(c+.5)+(rn()-.5)*cw*.2,hc=nc>1?hm*(.7+rn()*.3):hm;for(let yb=gy-6,i=0;yb>gy-hc+4&&i<6;i++){const t=(gy-yb)/hc,w=cw*(.34+.3*t+.08*rn()),hh=Math.min(w*.95,10+hc*.22);L.push([ccx+(rn()-.5)*cw*.14,yb-hh*.55,w,hh]);n++;yb-=hh*.95}}/* round swellings stacked up each column (a long mass is a row of them, grown together), the top ones the widest *//* round swellings stacked up the column, the top ones the widest */
   for(let i=0,m=n?2+Math.floor(rn()*2):0;i<m;i++){const b=L[Math.max(1,n-Math.floor(rn()*2))],sd=rn()<.5?-1:1;L.push([b[0]+sd*b[2]*(.6+rn()*.25),b[1]+(rn()-.2)*b[3]*.8,b[2]*(.4+rn()*.2),b[3]*(.5+rn()*.25)])}/* knobs swelling off the head */
-  const Z=new Float32Array(W0*H0).fill(-1);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){let z=-1;for(const e of L){const d=((x-e[0])/e[2])**2+((y-e[1])/e[3])**2;if(d<1)z=Math.max(z,Math.sqrt(1-d)*Math.min(e[2],e[3]))}Z[x+y*W0]=z}
+  const ws=R.sd%53,Z=new Float32Array(W0*H0).fill(-1);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){/* warped and grown together, so the lobes lose their circles: knobbly, fluted, broken edges */
+    const xw=x+(gVN(x/8,y/8,ws)-.5)*11+(gVN(x/3,y/3,ws+3)-.5)*3,yw=y+(gVN(x/8+40,y/8,ws)-.5)*9;let sm=0,any=0;
+    for(const e of L){const d=((xw-e[0])/e[2])**2+((yw-e[1])/e[3])**2;if(d<1.25){const zi=Math.sqrt(Math.max(0,1-d))*Math.min(e[2],e[3]);sm+=Math.exp(zi*.18);if(d<1)any=1}}
+    if(any||sm>2.2){const z=Math.log(Math.max(1,sm))/.18;Z[x+y*W0]=z+(gVN(x/2.5,y/11,ws+7)-.5)*2.5/* vertical flutes */}}
   // the weathering: honeycomb cavities in clusters, each a chain stepping down in size, thin walls between (tafoni); one or two clean through-holes
   const cav=[],thru=[],inZ=(x,y,m)=>{const q=Math.round(x)+Math.round(y)*W0;return x>m&&y>m&&x<W0-m&&y<H0-m&&Z[q]>m*.6};
   for(let k=0,tries=0;k<(R.holes??1+Math.floor(rn()*2))&&tries<60;tries++){const e=L[1+Math.floor(rn()*n)],r=Math.min(e[2],e[3])*(.42+rn()*.18),x=e[0]+(rn()-.5)*e[2]*.4,y=e[1]+(rn()-.5)*e[3]*.3;if(r<5||thru.some(h=>Math.hypot(h[0]-x,h[1]-y)<h[2]+r+6))continue;thru.push([x,y,r*.85,r]);k++}
   // honeycomb: a jittered hex grid over the face; a slow noise picks where it is eaten (clusters) and how deep (cell size), so big alcoves
   // sit among middling ones with chains of small ones between, thin walls left standing (the reference: tafoni sandstone)
-  {const ph=R.sd%97;for(const[sp,v0,gain]of[[15,.6,22],[8,.42,11],[5,.5,6]])for(let j=0;j*sp*.86<H0;j++)for(let i=0;i*sp<W0;i++){const x=i*sp+(j%2)*sp/2+(hs(i+sp,j,1)-.5)*sp*.3,y=j*sp*.86+(hs(i+sp,j,2)-.5)*sp*.3,v=gVN(x*.045,y*.06,ph);if(v<v0)continue;
-    const r=Math.min(sp*.5-.7,1.3+(v-v0)*gain*(.6+hs(i+sp,j,3)*.5));if(r<1.3)continue;if(!inZ(x,y,r+1.5)||thru.some(h=>Math.hypot((h[0]-x)/(h[2]+r+3),(h[1]-y)/(h[3]+r+3))<1)||cav.some(o=>Math.hypot(o[0]-x,(o[1]-y)*.9)<o[2]+r+1.1))continue;cav.push([x,y,r,r*(1.05+hs(i+sp,j,4)*.35)])}}
-  R._nc=[cav.length,thru.length];const inE=(x,y,e)=>((x-e[0])/e[2])**2+((y-e[1])/e[3])**2<=1;
+  {const ph=R.sd%97;for(const[sp,v0,gain]of[[15,.66,22],[8,.52,11],[5,.62,6]])for(let j=0;j*sp*.86<H0;j++)for(let i=0;i*sp<W0;i++){const x=i*sp+(j%2)*sp/2+(hs(i+sp,j,1)-.5)*sp*.3,y=j*sp*.86+(hs(i+sp,j,2)-.5)*sp*.3,v=gVN(x*.045,y*.06,ph);if(v<v0)continue;
+    const r=Math.min(sp*.5-.7,1.3+(v-v0)*gain*(.6+hs(i+sp,j,3)*.5));if(r<1.3)continue;if(!inZ(x,y,r+1.5)||thru.some(h=>Math.hypot((h[0]-x)/(h[2]+r+3),(h[1]-y)/(h[3]+r+3))<1)||cav.some(o=>Math.hypot(o[0]-x,(o[1]-y)*.9)<o[2]+r+1.1))continue;cav.push([x,y,r*(1+hs(i+sp,j,5)*.5),r*(.7+hs(i+sp,j,4)*.4)])}}
+  R._nc=[cav.length,thru.length];const inE=(x,y,e)=>{const xw=x+(gVN(x/3,y/3,ws+11)-.5)*2.6,yw=y+(gVN(x/3+9,y/3,ws+11)-.5)*2;return((xw-e[0])/e[2])**2+((yw-e[1])/e[3])**2<=1};/* ragged cells, not drilled circles */
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(Z[q]<0)continue;
     const th=thru.find(h=>inE(x,y,h));if(th){/* the tunnel's wall, seen inside the hole: its thickness below and to the right (the light's far side) */const w=[th[0]-2,th[1]-3.5,th[2],th[3]];if(!inE(x,y,w))T[q]=y>th[1]+th[3]*.3?2:1;continue}
     const cv=cav.find(h=>inE(x,y,h));if(cv){T[q]=y<cv[1]+cv[3]*.45?-4:(y>cv[1]+cv[3]*.72&&x<cv[0]+cv[2]*.3?1:0);continue}/* a cavity: its roof in deep shadow, its floor catching a little light */
@@ -30,7 +33,7 @@ function gBoneArt(R){if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.
   // the outline (a through-hole's edge too)
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(T[q]!==-1)continue;if((x>0&&T[q-1]>=0)||(x<W0-1&&T[q+1]>=0)||(y>0&&T[q-W0]>=0)||(y<H0-1&&T[q+W0]>=0))T[q]=-2}
   // lichen: a cluster of colonies on a swelling (hlLichenPaint), only on lit or shaded rock, never in a hole
-  for(let i=0,m=R.lichen??(1+Math.floor(rn()*2));i<m;i++){const b=L[Math.floor(rn()*L.length)];if(b===L[0]&&rn()<.5)continue;hlLichenPaint(T,W0,H0,hlColonies(rn,b[0]+(rn()-.5)*b[2]*.6,b[1]+(rn()-.3)*b[3]*.4,4+Math.floor(rn()*3),9),hs,10)}
+  for(let i=0,m=R.lichen??(rn()<.55?1:0);i<m;i++){const b=L[Math.floor(rn()*L.length)];if(b===L[0]&&rn()<.5)continue;hlLichenPaint(T,W0,H0,hlColonies(rn,b[0]+(rn()-.5)*b[2]*.6,b[1]+(rn()-.3)*b[3]*.4,4+Math.floor(rn()*3),9),hs,10)}
   for(let q=0;q<W0*H0;q++){if(T[q]===-1)continue;const C=T[q]===-2?CRG_K:T[q]===-4?[4,4,5]:T[q]>=10?CRG_LCH[Math.min(CRG_LCH.length-1,T[q]-10)]:T[q]<0?[4,4,5]:HL_R[Math.min(3,T[q])];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255}
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:gy,hz:hm+4}}
 // a vent: a cluster of jagged spires (the reference: hydrothermal chimneys), the tallest open at the top; knobbly sides, crusted ledges
@@ -66,10 +69,13 @@ function hlLookTest(x,y,list){const G=gard;if(!G)return;G.rocks=G.rocks.filter(R
 function hlCarveTest(x,y,pts,rooms,ext){const rn=gRng(77),ins=[],pw=1.3;const near=(i,j)=>{for(const r of rooms)if(Math.hypot(i-r[0],(j-r[1])*1.15)<r[2])return 1;
   for(const ln of (Array.isArray(pts[0][0])?pts:[pts]))for(let k=0;k<ln.length-1;k++){const a=ln[k],b=ln[k+1],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((i-a[0])*dx+(j-a[1])*dy)/L));if(Math.hypot(i-a[0]-t*dx,j-a[1]-t*dy)<pw+(Math.sin(i*.9+j*1.7)*.35))return 1}return 0};
   // each row's run of rock between paths is one long mass (no rows of little rocks: their outlines crossed in the dark); long runs split in two or three
-  const list=[];for(let j=-ext[1];j<=ext[1];j++){let i=-ext[0];while(i<=ext[0]){if(near(i,j)){i++;continue}let e=i;while(e<=ext[0]&&!near(e,j))e++;let a=i;const run=e-i;
-      const parts=run>16?3:run>9?2:1;for(let p=0;p<parts;p++){const b=p===parts-1?e:a+Math.round(run/parts+(rn()-.5)*2);const w=b-a;if(w>0){
-        let up=0;while(up<8&&![...Array(w+2).keys()].some(c=>near(a+c-1,j-up-1)))up++;/* clear rows north of it before the path: a mass south of a path stays low */
-        const ht=Math.round(Math.max(10,Math.min(58+rn()*40,up*16)));list.push(['bone',a,j,w,1,1000+list.length,ht,0])}a=b}i=e}}
+  // rock between the paths in blocks: a run of a row grown down over the next rows while they're rock too (up to 3 deep, 3-7 wide), so each is a
+  // body of rock with real height, not a strip whose top edge is all that shows in the dark
+  const list=[],used=new Set(),rk=(i,j)=>!near(i,j)&&!used.has(i+','+j);for(let j=-ext[1];j<=ext[1];j++)for(let i=-ext[0];i<=ext[0];i++){if(!rk(i,j))continue;
+    let w=1;const wm=3+Math.floor(rn()*5);while(w<wm&&i+w<=ext[0]&&rk(i+w,j))w++;let d=1;while(d<3&&j+d<=ext[1]&&[...Array(w).keys()].every(c=>rk(i+c,j+d)))d++;
+    for(let b=0;b<d;b++)for(let a=0;a<w;a++)used.add((i+a)+','+(j+b));
+    let up=0;while(up<8&&![...Array(w+2).keys()].some(c=>near(i+c-1,j-up-1)))up++;/* a block south of a path stays low enough not to hide it */
+    const ht=Math.round(Math.max(16+d*8,Math.min(54+rn()*44,up*16+d*14)));list.push(['bone',i,j,w,d,1000+list.length,ht,0])}
   list.sort((p,q)=>p[2]-q[2]);return list}
 // Walkable look test: #forest&hl lays the carved paths over the forest north of the start (pink pass on, the forest's plants cleared,
 // the rock solid). Kept on while the map lives; a rebuilt map gets it again.
@@ -79,6 +85,6 @@ function hlWalk(){const G=gard;if(!G||G._hl)return;G._hl=1;window.HLPINK=1;const
   for(const k of['logs','skel','stumps','flowers','plants','mist'])if(G[k])G[k]=G[k].filter(o=>!near(o.x,o.y));if(G.puffs)G.puffs.length=0;
   for(const k of['rollers','salas','spiders','crabs'])try{const a=eval(k);if(Array.isArray(a))for(let i=a.length-1;i>=0;i--)if(near(a[i].x,a[i].y))a.splice(i,1)}catch(e){}
   const L=hlCarveTest(cx,cy,[[[0,24],[0,17],[0,13],[-2,9],[-4,5],[-3,1],[1,-2],[4,-5],[5,-9]],[[-3,1],[-6,-2],[-9,-5]],[[-4,5],[-10,7],[-13,11]]],[[-4,5,3.6],[5,-9,4.4],[-9,-5,3],[-13,11,2.6]],[19,22]);
-  hlLookTest(cx,cy,[...L,['vent',3,-11,54,0,15],['vent',7,-10,40,0,16],['vent',-10,-7,30,0,19],['lichen',-6,4,6,3,21,5],['lichen',3,-10,7,4,22,6],['lichen',-1,10,3,5,23,3],['lichen',2,-4,3,3,24,3],['lichen',-10,-6,5,3,25,4],['lichen',-14,10,4,3,26,4]]);
+  hlLookTest(cx,cy,[...L,['vent',3,-11,54,0,15],['vent',7,-10,40,0,16],['vent',-10,-7,30,0,19],['lichen',-6,4,6,3,21,3],['lichen',3,-10,7,4,22,4],['lichen',-10,-6,5,3,25,2]]);
   for(const R of G.rocks)if(R.hl&&!R.lich)for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const x=R.x+a,y=R.y+b;if(x>=0&&y>=0&&x<W&&y<H)solid[x+y*W]=11}}
 if(window.HLWALK||/(^|[#&])hl\b/.test(location.hash))setInterval(()=>{if(typeof gard==='object'&&gard&&gard.forest&&typeof P==='object'&&P){hlWalk();rollers.length=0}},300);

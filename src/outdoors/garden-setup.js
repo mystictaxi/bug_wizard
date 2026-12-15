@@ -4,7 +4,7 @@
 // in the depth pass at its own row, lit by the shared model (wallLight/propTone with the cold cast on wood and leaves, rimLight), aged like
 // the walls (ageStone), grounded with contact shadows. The moon is high behind the north wall: a cold ambient (MOON_B), a cold rim from the
 // north, and long soft shadows thrown toward you.
-let gard=null;const FOREST_LEDGES=1;/* the forest's terraces and cliffs */const MOON_B=NESA?0:.4,MOONC='130,160,235';
+let gard=null;const FOREST_LEDGES=window.HLWALK?0:1;/* the forest's terraces and cliffs */const MOON_B=NESA?0:.4,MOONC='130,160,235';
 // the wind: always a breeze, never quite steady (its strength wanders), and now and then a gust picks up, holds, and dies away.
 // WIND.g is the gust (0 breeze .. ~1.5 strong), WIND.ph the waves' phase (they roll faster in a gust)
 const FOR_CR=6;/* the forest's rounded corners: radius in tiles */
