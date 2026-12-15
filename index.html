@@ -10047,7 +10047,7 @@ function fCanopyBake(G){const[rx,ry,rw,rh]=G.rect,S=16,PD=FCAN_PAD*S/* headroom 
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const q=(x+y*CW)*4;if(!D[q+3])continue;const o=out(x,y);if(o<=8)continue;const f=Math.min(1,(o-8)/30);if(f*16>BAY[(x&3)+(y&3)*4]){D[q]=3;D[q+1]=5;D[q+2]=6}}
   g.putImageData(id,0,0);G.cnv=c}
 // drawn through a scratch canvas: the slice on screen, darkened toward black away from your torch (stays opaque, so what's under it stays hidden)
-function fCanopy(j0,j1){const G=gard;if(!G||!G.forest)return;if(!G.cnv)fCanopyBake(G);const u=Math.max(1,Math.round(TS/16)),S=16,PD=FCAN_PAD*S,sy0=Math.max(0,(Math.floor(camY-VH/2/TS)-2)*S+PD)/* j0 stops at row 0; the crowns go on above it */,sy1=Math.min(H*S+PD,(j1+3)*S+PD);if(sy1<=sy0)return;
+function fCanopy(j0,j1){const G=gard;if(!G||!G.forest)return;if(!G.cnv){G.cnv=bogBakeGet('cnv');if(!G.cnv)fCanopyBake(G)}const u=Math.max(1,Math.round(TS/16)),S=16,PD=FCAN_PAD*S,sy0=Math.max(0,(Math.floor(camY-VH/2/TS)-2)*S+PD)/* j0 stops at row 0; the crowns go on above it */,sy1=Math.min(H*S+PD,(j1+3)*S+PD);if(sy1<=sy0)return;
   const sx0=Math.max(0,(Math.floor(camX-VW/2/TS)-2)*S),sx1=Math.min(W*S,(Math.ceil(camX+VW/2/TS)+3)*S)/* only the columns on screen: the whole map's width was copied and shaded each frame */,cw=sx1-sx0,ch=sy1-sy0;if(cw<=0)return;let b=fCanopy.b;if(!b)b=fCanopy.b=document.createElement('canvas');if(b.width<cw||b.height<ch){b.width=Math.max(b.width,cw);b.height=Math.max(b.height,ch)}const g=b.getContext('2d');
   g.globalCompositeOperation='copy';g.drawImage(G.cnv,sx0,sy0,cw,ch,0,0,cw,ch);g.globalCompositeOperation='source-atop';
   const px=P.x*S-sx0,py=P.y*S+PD-sy0-8,gr=g.createRadialGradient(px,py,3*S,px,py,12*S);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=gr;g.fillRect(0,0,cw,ch);g.globalCompositeOperation='source-over';
@@ -10058,7 +10058,7 @@ function fCanopy(j0,j1){const G=gard;if(!G||!G.forest)return;if(!G.cnv)fCanopyBa
 // a wet black lip, still dark water holding the night sky (a touch paler toward you, black under the far bank where the bank and trees reflect),
 // a faint pale line where the far edge meets the water, the trunks standing beyond it reflected upside down as black shapes, and a few pale glints
 // of the moon. The reflections and glints waver with the wind, harder in a gust (windAt). Static parts are baked once; only the waver is per frame.
-function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;const wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(W*H);
+function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;{const k=bogBakeGet('pl');if(k){G.pl=k;return}}const wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(W*H);
   for(let k=0;k<W*H;k++){if(seen[k]||flOv[k]!==wi)continue;const st=[k],T=[];seen[k]=1;
     while(st.length){const q=st.pop();T.push(q);const x=q%W,y=(q/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(!seen[n]&&flOv[n]===wi){seen[n]=1;st.push(n)}}}
     let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const q of T){const x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
@@ -12015,8 +12015,9 @@ function dfbParts(fr,perch,bite){const P=[],S=DFB.S,H=DFB.HS,hx=13*S,td=perch===
   /* legs: three pairs, very long and spindly, two joints each: dangling under it in flight, splayed wide to grip when it perches */
   for(const sd of[-1,1])for(const[lx,k]of[[10,0],[7,1],[4,2]]){const fw=1-k;/* the front pair reaches forward, the back pair back */
     const hip=[lx*S,sd*3*S,-3*S];let knee,foot;
-    if(perch===3){/* on the statue's head: the feet gathered close round it, the knees cocked up high and wide like a spider's */foot=[(5+fw*3)*S,sd*(2.4+(k===1?1.4:0))*S,-DFA_PZ];knee=[hip[0]+fw*5*S,sd*15*S,8*S]}
-    else if(perch){/* on the railing: all six feet in a row along the stone, the knees up over it */foot=[(5+fw*1.5)*S,sd*(5+k*5)*S,-DFA_PZ];knee=[(hip[0]+foot[0])/2,sd*(11+k*4)*S,8*S]}
+    if(perch===3){/* on the statue's head: the feet gathered close round it, the knees cocked up high and wide like a spider's */foot=[(5+fw*3)*S,sd*(2.4+(k===1?1.4:0))*S,-DFA_PZ];knee=[hip[0]+fw*5*S,sd*14*S,-1.5*S]}
+    else if(perch){/* on the railing, across it: the front feet hooked over its inner lip, the back pair over the outer one, the middle pair out
+      to the sides; each knee cocked up and out its own way, front ones forward, back ones back (an insect's stance, not a row) */const fx=[9,4,-3][k]*S,fy=[4.5,8,6][k]*S,dz=[0,2,-3][k];foot=[fx,sd*fy,-DFA_PZ+dz];knee=[hip[0]+fw*6*S-(k===2?3*S:0),sd*(fy/S+[4,6,5][k])*S,-1.5*S]}
     else{knee=[hip[0]+fw*5*S,sd*9*S,-8*S];foot=[knee[0]+fw*3*S-2*S,sd*10*S,-24*S]}
     for(const[A,B]of[[hip,knee],[knee,foot]]){const n=Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2])/.5);for(let q=0;q<=n;q++){const f=q/n;P.push({x:A[0]+(B[0]-A[0])*f,y:A[1]+(B[1]-A[1])*f,z:A[2]+(B[2]-A[2])*f,a:.45,b:.45,c:.45,m:'c',g:'L'+sd+k})}}}/* hair-thin: a pixel wide, no outline *//* a hooked foot */
   /* four wings, each a run of flat discs from root to tip: up or down with the beat; laid back along the tail when it perches */
@@ -12334,7 +12335,11 @@ function twInChest(){const c=TWIN.chest;if(!c)return;for(const k of c.ks)furn[k]
 /* a ladder that climbs out of the map (ladders.js): the second floor's comes out on the tower's top */
 function ladOut(L){ladFade(0);if(L.out==='bog')towerOutTop();else dtrJump(L.out)}
 /* what the bog keeps while you're inside: the planks as laid, the statue, the great dragonfly's life */
-function towerSave(){const T=bogTowers[0];if(!T||!gard)return null;const e=dfbs[0];return{lp:gard.lp,pile:gard.lpPile,statue:T.statue,sh:T.sh,turt:window.TURTFORCE?1:0,e:e&&{hp:e.hp,st:e.st,x:e.x,y:e.y,awake:e.awake}}}
+/* the bog's slow bakes (its pools and the canopy over it), kept when you go into the tower: the bog is the same layout for the seed, so on the
+   way back out they're picked up again instead of being made over (the climb out took seconds) */
+let BOGBAKE=null;function bogBakeKey(){return mapSeed+'|'+W+'|'+H}
+function bogBakeGet(k){return gard&&gard.crag&&BOGBAKE&&BOGBAKE.key===bogBakeKey()?BOGBAKE[k]:null}
+function towerSave(){const T=bogTowers[0];if(!T||!gard)return null;BOGBAKE={key:bogBakeKey(),pl:gard.pl,cnv:gard.cnv};const e=dfbs[0];return{lp:gard.lp,pile:gard.lpPile,statue:T.statue,sh:T.sh,turt:window.TURTFORCE?1:0,e:e&&{hp:e.hp,st:e.st,x:e.x,y:e.y,awake:e.awake}}}
 function towerRestore(K){const T=bogTowers[0];if(!K||!T||!gard)return;if(K.lp)gard.lp=K.lp;if(K.pile)gard.lpPile=K.pile;T.statue=K.statue;T.sh=K.sh;const e=dfbs[0];
   if(e&&K.e){e.hp=K.e.hp;e.awake=K.e.awake;if(K.e.st==='dead'||K.e.st==='die'||e.hp<=0){e.st='dead';e.x=K.e.x;e.y=K.e.y;e.z=0}else if(!T.statue&&e.st==='statue')dfbTakeOff(e)}}
 /* out on the top: up through the hatch in its roof */

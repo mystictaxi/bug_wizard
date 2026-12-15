@@ -44,7 +44,11 @@ function twInChest(){const c=TWIN.chest;if(!c)return;for(const k of c.ks)furn[k]
 /* a ladder that climbs out of the map (ladders.js): the second floor's comes out on the tower's top */
 function ladOut(L){ladFade(0);if(L.out==='bog')towerOutTop();else dtrJump(L.out)}
 /* what the bog keeps while you're inside: the planks as laid, the statue, the great dragonfly's life */
-function towerSave(){const T=bogTowers[0];if(!T||!gard)return null;const e=dfbs[0];return{lp:gard.lp,pile:gard.lpPile,statue:T.statue,sh:T.sh,turt:window.TURTFORCE?1:0,e:e&&{hp:e.hp,st:e.st,x:e.x,y:e.y,awake:e.awake}}}
+/* the bog's slow bakes (its pools and the canopy over it), kept when you go into the tower: the bog is the same layout for the seed, so on the
+   way back out they're picked up again instead of being made over (the climb out took seconds) */
+let BOGBAKE=null;function bogBakeKey(){return mapSeed+'|'+W+'|'+H}
+function bogBakeGet(k){return gard&&gard.crag&&BOGBAKE&&BOGBAKE.key===bogBakeKey()?BOGBAKE[k]:null}
+function towerSave(){const T=bogTowers[0];if(!T||!gard)return null;BOGBAKE={key:bogBakeKey(),pl:gard.pl,cnv:gard.cnv};const e=dfbs[0];return{lp:gard.lp,pile:gard.lpPile,statue:T.statue,sh:T.sh,turt:window.TURTFORCE?1:0,e:e&&{hp:e.hp,st:e.st,x:e.x,y:e.y,awake:e.awake}}}
 function towerRestore(K){const T=bogTowers[0];if(!K||!T||!gard)return;if(K.lp)gard.lp=K.lp;if(K.pile)gard.lpPile=K.pile;T.statue=K.statue;T.sh=K.sh;const e=dfbs[0];
   if(e&&K.e){e.hp=K.e.hp;e.awake=K.e.awake;if(K.e.st==='dead'||K.e.st==='die'||e.hp<=0){e.st='dead';e.x=K.e.x;e.y=K.e.y;e.z=0}else if(!T.statue&&e.st==='statue')dfbTakeOff(e)}}
 /* out on the top: up through the hatch in its roof */

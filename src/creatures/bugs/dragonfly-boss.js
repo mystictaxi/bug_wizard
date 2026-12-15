@@ -29,8 +29,9 @@ function dfbParts(fr,perch,bite){const P=[],S=DFB.S,H=DFB.HS,hx=13*S,td=perch===
   /* legs: three pairs, very long and spindly, two joints each: dangling under it in flight, splayed wide to grip when it perches */
   for(const sd of[-1,1])for(const[lx,k]of[[10,0],[7,1],[4,2]]){const fw=1-k;/* the front pair reaches forward, the back pair back */
     const hip=[lx*S,sd*3*S,-3*S];let knee,foot;
-    if(perch===3){/* on the statue's head: the feet gathered close round it, the knees cocked up high and wide like a spider's */foot=[(5+fw*3)*S,sd*(2.4+(k===1?1.4:0))*S,-DFA_PZ];knee=[hip[0]+fw*5*S,sd*15*S,8*S]}
-    else if(perch){/* on the railing: all six feet in a row along the stone, the knees up over it */foot=[(5+fw*1.5)*S,sd*(5+k*5)*S,-DFA_PZ];knee=[(hip[0]+foot[0])/2,sd*(11+k*4)*S,8*S]}
+    if(perch===3){/* on the statue's head: the feet gathered close round it, the knees cocked up high and wide like a spider's */foot=[(5+fw*3)*S,sd*(2.4+(k===1?1.4:0))*S,-DFA_PZ];knee=[hip[0]+fw*5*S,sd*14*S,-1.5*S]}
+    else if(perch){/* on the railing, across it: the front feet hooked over its inner lip, the back pair over the outer one, the middle pair out
+      to the sides; each knee cocked up and out its own way, front ones forward, back ones back (an insect's stance, not a row) */const fx=[9,4,-3][k]*S,fy=[4.5,8,6][k]*S,dz=[0,2,-3][k];foot=[fx,sd*fy,-DFA_PZ+dz];knee=[hip[0]+fw*6*S-(k===2?3*S:0),sd*(fy/S+[4,6,5][k])*S,-1.5*S]}
     else{knee=[hip[0]+fw*5*S,sd*9*S,-8*S];foot=[knee[0]+fw*3*S-2*S,sd*10*S,-24*S]}
     for(const[A,B]of[[hip,knee],[knee,foot]]){const n=Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2])/.5);for(let q=0;q<=n;q++){const f=q/n;P.push({x:A[0]+(B[0]-A[0])*f,y:A[1]+(B[1]-A[1])*f,z:A[2]+(B[2]-A[2])*f,a:.45,b:.45,c:.45,m:'c',g:'L'+sd+k})}}}/* hair-thin: a pixel wide, no outline *//* a hooked foot */
   /* four wings, each a run of flat discs from root to tip: up or down with the beat; laid back along the tail when it perches */
