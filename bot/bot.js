@@ -96,8 +96,8 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
        pressed while the neck is out after a snap */const[hx,hy]=E.ev('turtHead')(e),open=e.st==='out'||e.st==='rec',q={x:hx,y:hy,w:8,big:1,reach:open?1.4:2.2,open,ref:e,bomb:1,kind:'snapping turtle',body:E.ev('TT.SR')};
       if(e.st==='swind'||e.st==='snap')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:E.ev('TT.REACH')+2.6,wid:1.8,hold:.5,back:.6};else if(e.st==='wwind'||e.st==='sweep'&&e.k<.3){/* the lash: along where the head is aiming, from the neck's root */const K=E.ev('TT.SC')/16,a=e.h+(e.yw||0)*Math.PI/180;q.lane={dx:Math.cos(a),dy:Math.sin(a),len:E.ev('TT_SWMAX')*K+4,wid:2.2,hold:.5,back:.6,x0:e.x+Math.cos(e.h)*22*K,y0:e.y+Math.sin(e.h)*22*K}}else if(e.st==='cwind'||e.st==='claw'){const a=e.h+(e.cs||1)*Math.PI/2;q.lane={dx:Math.cos(a),dy:Math.sin(a),len:E.ev('TT.SR')+2,wid:5,hold:.35,back:.6}}else if(e.st==='lwind'||e.st==='lunge')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:E.ev('TT.LUNGE+TT.SR+TT.REACH')+1,wid:E.ev('TT.SR')*2,hold:.5,back:.6}; if(e.st==='burst'){const[bx,by]=tw(P.x-e.x,P.y-e.y);q.lane={dx:bx,dy:by,len:3,wid:5,hold:.4,back:1}}o.push(q);continue}
     if(e.kind==='dfb'){/* the great dragonfly: a low run is a lane through where you stand (step off its line); up top, its tail's red mark and its
-       bite ahead of it; worth fighting only when it's perched and you can reach it */const up=E.ev('P.onShell')===e.onT,per=E.ev('dfbPerched')(e),q={x:e.x,y:e.y,w:9,big:1,reach:per&&up?2.6:.1,open:per&&up,ref:e,bomb:0,kind:'great dragonfly',minor:!(per&&up)};
-      if((e.st==='rlock'||e.st==='drop')&&e.tg){q.x=e.tg[0];q.y=e.tg[1];q.lane={dx:0,dy:1,len:1.6,wid:3.2,hold:.5,x0:e.tg[0],y0:e.tg[1]-.8}}
+       bite ahead of it; worth fighting only when it's perched and you can reach it */const up=E.ev('towerOnTop')(e.onT),per=E.ev('dfbPerched')(e),q={x:e.x,y:e.y,w:9,big:1,reach:per&&up?2.6:.1,open:per&&up,ref:e,bomb:0,kind:'great dragonfly',minor:!(per&&up)};
+      if((e.st==='rlock'||e.st==='drop')&&e.tg&&!E.ev('bogOnLP(P.x,P.y)&&!bogLPFirm(P.x,P.y)')/* out on its planks it runs back along them instead (towerStep): a side-step is a step into the moat */){q.x=e.tg[0];q.y=e.tg[1];q.lane={dx:0,dy:1,len:1.6,wid:3.2,hold:.5,x0:e.tg[0],y0:e.tg[1]-.8}}
       else if(e.st==='run'&&e.go){const[gx,gy]=e.go,l=Math.hypot(gx-e.x,gy-e.y)||1;q.lane={dx:(gx-e.x)/l,dy:(gy-e.y)/l,len:l+1,wid:2.4,hold:.3}}
       else if(e.st==='swind'&&e.tg){q.x=e.tg[0];q.y=e.tg[1];q.lane={dx:0,dy:1,len:1.2,wid:2.4,hold:.5,x0:e.tg[0],y0:e.tg[1]-.6}}
       else if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:3.4,wid:2,hold:.4,back:.6};o.push(q);continue}
@@ -400,7 +400,7 @@ function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();i
     const w=st.wade.w;if(!(w&&w.length)&&!st.wadeNo){st.wadeNo=1;log(`in the water at (${P.x.toFixed(1)},${P.y.toFixed(1)}): no way out found`)}if(w&&w.length){st.wadeNo=0;let g=w[Math.min(2,w.length-1)];if(D(w[w.length-1][0],w[w.length-1][1],P.x,P.y)<1.5)g=w[w.length-1];
       if(st.mode!=='bog-dry')log(`in the water (after ${st.mode}): wading out to the shore`);st.mode='bog-dry';const dx=g[0]-P.x,dy=g[1]-P.y,l=Math.hypot(dx,dy)||1;return go([dx/l,dy/l])}}}
   if(E.ev('BOOTS'))return null;
-  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=turtStep(T);if(v)return go(v)}
+  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=towerStep(T);if(v)return go(v)}{const v=turtStep(T);if(v)return go(v)}
   if((P.sink||0)>.05){/* sinking: no stopping to fight, keep on for the boards */burnNear(T)}else{/* a strider out on its pool stays put until you step in: let it be */const f=engage(T.filter(q=>q.kind!=='strider'||D(q.x,q.y,P.x,P.y)<2.5),5.5,null,1);if(f)return go(f)}
   /* in the mud and off a crossing's line: make for the nearest boards or firm peat it knows */
   const MF=mudFn(),k0=Math.floor(P.x)+Math.floor(P.y+.2)*E.W;if(MF&&MF(k0)&&((P.sink||0)>.25||st.mode==='bog-out'&&(P.sink||0)>.02)){reach(P.x,P.y);const W=E.W,px=Math.floor(P.x),py=Math.floor(P.y);let b=null,bd=1e9;for(let y=py-8;y<=py+8;y++)for(let x=px-8;x<=px+8;x++){const k=x+y*W;if(x<0||y<0||x>=W||y>=E.H||!st.seen[k]||E.isSolid(x,y)||MF(k)||G.wet&&G.wet[k])continue;if(st.pf[k]>=1e8)continue;const d=st.pf[k]+(st.field&&st.field[k]<st.field[k0]?0:BOG_MUD*1.5)/* on across a break in the walk rather than back */;if(d<bd){bd=d;b=[x+.5,y+.5]}}/* the nearest by the way there (round a pool, not across it) */
@@ -466,7 +466,7 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
     const R=G.rect||[0,0,W,E.H];st.fw={o,cell:new Float32Array(Math.ceil(W/8)*Math.ceil(E.H/8)),cw:Math.ceil(W/8),cur:null,dwell:0,goT:E.t,R};log(`forest wander: looking round`)}
   const F=st.fw,ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*F.cw;F.cell[ck(P.x,P.y)]+=dt;
   // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with), then orbs and fuel it has seen
-  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=turtStep(T);if(v)return go(v)}{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5,null,1);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
+  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=towerStep(T);if(v)return go(v)}{const v=turtStep(T);if(v)return go(v)}{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5,null,1);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
   {const v=pickStep(T,1);if(v){F.cur=null;F.dwell=0;return go(v)}}
   {const v=doorStep()||crumStep();if(v){F.cur=null;F.dwell=0;return go(v)}}/* the map's goal once seen: a door (the abbey's, at the top of the forest) */
   {const v=trailStep(G);if(v){F.cur=null;F.dwell=0;return go(v)}}/* till then, the trail it has seen, up the wood: trails lead somewhere */
@@ -565,6 +565,37 @@ function look(){const W=E.W,H=E.H,N=W*H;if(!st.seen||st.seen.length!==N){st.seen
   for(const d of E.drops)if(!st.ko.has(d)&&vis(d.x,d.y))st.ko.add(d);for(const c of E.crates||[])if(!st.ko.has(c)&&vis(c.x,c.y))st.ko.add(c);for(const f of E.folk||[])if(!st.ko.has(f)&&vis(f.x,f.y))st.ko.add(f);
   for(const e of (E.ev('typeof skulls!=="undefined"?skulls:[]')||[]))if(!e.studio&&e.st!=='dead'&&!(e.st==='under'||(e.sk||0)>.5)&&vis(e.x,e.y)){if(!st.headAt)log('saw the head');st.headAt=[e.x,e.y];st.ko.add(e)}
   for(const n of E.nests){if(st.kn.has(n)||n.bossOnly||n.isQueen)continue;if(D(n.fx,n.fy,P.x,P.y)<R+2&&(E.losClear(P.x,P.y,n.fx,n.fy+1)||E.losClear(P.x,P.y,n.fx,n.fy))){st.kn.add(n);log(`found a nest (${n.key}) — ${st.kn.size} of ${E.nests.filter(q=>!q.bossOnly&&!q.isQueen).length} found`)}}}
+/* the bog's tower (once seen): lay planks out across its moat in a straight line from where the walk ends, running back to the
+   walk's end while the great dragonfly's shadow follows you (its drop smashes the planks under it); then in through the broken front, up
+   the first ladder, the chest, up the second ladder, and the fight up top */
+function towerStep(T){const tw=E.ev('bogTowers[0]');if(!tw||O.noTurt)return null;const P=E.P,G=E.ev('gard'),A=G&&G.arena;if(!A||!A.end)return null;const[cx,cy]=E.ev('towerC')(tw);
+  if(!st.twSeen){if(D(cx,cy,P.x,P.y)<30||E.ev('dfSeen'))st.twSeen=1;else return null}/* it towers over the bog: seen from well off */
+  if(E.ev('P.lad'))return[0,0];
+  const say=m=>{if(st.mode!==m){st.mode=m;log(m)}},act=()=>{E.ev('actDo()');return[0,0]},steer=(x,y,tol)=>{const d=D(x,y,P.x,P.y);if(d<tol)return null;return[(x-P.x)/d,(y-P.y)/d]};
+  if(E.ev('P.onShell')===tw){const lv=tw.lv??2,a=E.ev('towerAct()'),L1=E.ev('towerLad')(tw,1),L2=E.ev('towerLad')(tw,2),C=E.ev('TWR');
+    if(lv===0){say('tower: to the first ladder');if(a&&a.k==='climb')return act();return steer(L1.x,L1.fy,.25)||[0,-1]}
+    if(lv===1){if(tw.chest!==2){say('tower: to the chest');if(a&&a.k==='chest')return act();return steer(tw.x+C.CHX+.6,tw.y+C.CHY+.8,.25)||[0,-1]}
+      say('tower: to the second ladder');if(a&&a.k==='climb')return act();return steer(L2.x,L2.fy,.25)||[0,-1]}
+    return null/* up top: the fight */}
+  const isl=E.ev('towerIn')(tw,P.x,P.y,-E.ev('BOG_ISLE')-.3);
+  if(isl){say('tower: across, in at the broken front');const fx=tw.x+6,fy=tw.y+tw.d+.6;return D(fx,fy,P.x,P.y)>.5?steer(fx,fy,.3):[0,-1]}
+  if(E.ev(`gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]&&!bogOnBoard(P.x,P.y)`))return null/* in the water: the wading rule gets it out */;
+  /* the bridge: the planks it has laid, in order out from the walk's end; walked plank to plank (they jog a little where they snapped) */
+  const[ex,ey]=A.end,lp=E.ev('gard.lp')||[];st.br=(st.br||[]).filter(L=>lp.includes(L));
+  const pts=[[ex,ey]];let tip=[ex,ey];for(const L of st.br){const ux=Math.cos(L.a),uy=Math.sin(L.a),h=L.len/2-.45,a=[L.x-ux*h,L.y-uy*h],b=[L.x+ux*h,L.y+uy*h],far=D(a[0],a[1],cx,cy)<D(b[0],b[1],cx,cy)?a:b;pts.push([L.x,L.y]);tip=far}pts.push(tip);
+  let at=0,bd=1e9;pts.forEach((q,i)=>{const d=D(q[0],q[1],P.x,P.y);if(d<bd){bd=d;at=i}});
+  const e=(E.ev('dfbs')||[])[0],shadow=e&&(e.st==='rwind'||e.st==='rlock'),out=D(ex,ey,P.x,P.y)>1.2&&bd<2.5;
+  if(D(ex,ey,P.x,P.y)>7&&bd>2.5){say('tower: to where the walk ends');return goTo(ex,ey,.6)}/* not out here yet: the usual way there */
+  if(shadow&&out){say('tower: its shadow is on me, back to the walk');const q=pts[Math.max(0,D(pts[at][0],pts[at][1],P.x,P.y)<.5?at-1:at)];return steer(q[0],q[1],.2)||[0,0]}
+  if(shadow)return[0,0];
+  const walkTo=(x,y,tol)=>{/* along the bridge: the next point out that it hasn't reached */const q=pts[Math.min(pts.length-1,at+(D(pts[at][0],pts[at][1],P.x,P.y)<.5?1:0))];if(D(x,y,P.x,P.y)<3.6||at>=pts.length-1)return steer(x,y,tol);return steer(q[0],q[1],.2)||steer(x,y,tol)};
+  if(E.ev('P.plank')){say('tower: laying the next plank');const a=Math.atan2(cy-tip[1],cx-tip[0]),g=walkTo(tip[0]-Math.cos(a)*.35,tip[1]-Math.sin(a)*.35,.25);if(g)return g;
+    E.ev(`P.d8=((Math.round(${a}/(Math.PI/4))%8)+8)%8`);E.ev('actDo()');const L=(E.ev('gard.lp')||[]).slice(-1)[0];if(L&&!st.br.includes(L))st.br.push(L);return[0,0]}
+  /* back for another: the nearest plank by the walk's end that isn't in the bridge */let pk=null,pd=1e9;for(const L of lp){if(st.br.includes(L))continue;const d=D(L.x,L.y,P.x,P.y);if(d<pd&&D(L.x,L.y,ex,ey)<8){pd=d;pk=L}}
+  if(!pk){/* the piles fill again only while you're away: off up the walk a way, and back */say('tower: off up the walk while the planks pile up again');if(!st.twAway||D(st.twAway[0],st.twAway[1],P.x,P.y)<.8){const B=E.ev('gard.bw')||[];let w=null,wd=1e9;for(const[a,b,c,d]of B)for(const q of[[a,b],[c,d]]){const r=D(q[0],q[1],ex,ey);if(r>10.5&&r<wd){wd=r;w=q}}if(st.twAway&&D(st.twAway[0],st.twAway[1],P.x,P.y)<.8){st.twAway=null;return[0,0]}st.twAway=w}if(!st.twAway)return[0,0];return goTo(st.twAway[0],st.twAway[1],.6)}
+  st.twAway=null;
+  if(bd<2.5&&at>0){say('tower: back for a plank');const q=pts[Math.max(0,D(pts[at][0],pts[at][1],P.x,P.y)<.5?at-1:at)];return steer(q[0],q[1],.2)||[0,0]}
+  say('tower: fetching a plank');const nr=E.ev('bogLPNear()');if(nr&&!st.br.includes(nr))return act();return steer(pk.x,pk.y,.4)||[0,0]}
 /* the snapper's ground (once seen): off its back when it rocks, and onto one of the ring's stones while it is under the mud (it smashes the planks under you) */
 function turtStep(T){const e=(E.ev('typeof turts!=="undefined"?turts:[]')||[]).find(q=>!q.studio&&q.st!=='dead'&&q.st!=='die');if(!e)return null;const P=E.P,A=E.ev('gard&&gard.arena');
   if(P.onShell&&(e.st==='rock'||e.st==='sink')){st.mode='turt-hop';const a=Math.atan2(P.y-e.y,P.x-e.x);return[Math.cos(a),Math.sin(a)]}

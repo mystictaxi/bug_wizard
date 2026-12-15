@@ -87,7 +87,7 @@ body.kb #c{cursor:crosshair}
       <div class="card" id="card">
         <h1>Wizard Exterminator</h1>
         <h2>Job: the infested keep</h2>
-        <div id="modes"><span class="go mode level" data-ride="1">Intro<small>the cart ride · then the forest</small></span><span class="go mode level" data-upg="1">Upgrade room<small>test room · every upgrade orb, bugs that keep coming</small></span><span class="go mode level" data-crypt="1">Flooded monastery<small>flooded passages under the castle</small></span><span class="go mode level" data-crypt="maze">Monastery maze<small>start in the maze past the false wall</small></span><span class="go mode watch" data-watch="crypt">Watch · Monastery<small>bot wades the flooded passages</small></span><span class="go mode level" data-crag="1">Bog<small>new map · pools, a boardwalk and mud that swallows you</small></span><span class="go mode level" data-turt="1">Tower<small>the bog · set down where the walk gives out, short of the great dragonfly's tower</small></span><span class="go mode watch" data-watch="turt">Watch · Turtle<small>bot fights the snapping turtle, boots on</small></span><span class="go mode watch" data-watch="crag">Watch · Bog<small>bot finds its way to Worb's hut, burns bugs</small></span><span class="go mode level" data-forest="1">Forest<small>new map · the woods outside the castle</small></span><span class="go mode watch" data-watch="forest">Watch · Forest<small>bot wanders the woods, looks around, burns bugs</small></span><span class="go mode level" data-level="1">Level 1<small>the ground floor · three nests · burn them out</small></span><span class="go mode level" data-intro="1">Pub<small>the pub · then out to the castle</small></span><span class="go mode watch" data-watch="cart">Watch · Level 1<small>bot plays the ground floor</small></span><span class="go mode level" data-swarm="play" data-sz="0">Swarm test<small>a bare room, one nest, no upgrades · pick the nest</small><span class="nzr"><b data-swarm="play" data-sz="0">Nest 1</b><b data-swarm="play" data-sz="1">Nest 2</b><b data-swarm="play" data-sz="2">Nest 3</b></span></span><span class="go mode watch" data-swarm="watch" data-sz="0">Watch · Swarm test<small>the bot fights the nest · pick which</small><span class="nzr"><b data-swarm="watch" data-sz="0">Nest 1</b><b data-swarm="watch" data-sz="1">Nest 2</b><b data-swarm="watch" data-sz="2">Nest 3</b></span></span><span class="go mode hard" data-boss="play">Boss test<small>great hall · the giant centipede alone</small></span><span class="go mode watch" data-boss="watch">Watch · Boss<small>bot fights the giant centipede</small></span><span class="go mode level" data-explore="1">Explore · Level 1<small>zones and boss dead · every door open</small></span><span class="go mode watch" data-bench="pc">Speed test<small>a 32 s scripted fight, 0 to 700 bugs · fps at each count</small><span class="nzr"><b data-bench="pc">PC</b><b data-bench="phone">Phone</b></span></span></div>
+        <div id="modes"><span class="go mode level" data-ride="1">Intro<small>the cart ride · then the forest</small></span><span class="go mode level" data-upg="1">Upgrade room<small>test room · every upgrade orb, bugs that keep coming</small></span><span class="go mode level" data-crypt="1">Flooded monastery<small>flooded passages under the castle</small></span><span class="go mode level" data-crypt="maze">Monastery maze<small>start in the maze past the false wall</small></span><span class="go mode watch" data-watch="crypt">Watch · Monastery<small>bot wades the flooded passages</small></span><span class="go mode level" data-crag="1">Bog<small>new map · pools, a boardwalk and mud that swallows you</small></span><span class="go mode level" data-turt="1">Tower<small>the bog · set down where the walk gives out, short of the great dragonfly's tower</small></span><span class="go mode watch" data-watch="turt">Watch · Tower<small>bot lays planks out to the great dragonfly's tower, climbs and fights</small></span><span class="go mode watch" data-watch="crag">Watch · Bog<small>bot finds its way to Worb's hut, burns bugs</small></span><span class="go mode level" data-forest="1">Forest<small>new map · the woods outside the castle</small></span><span class="go mode watch" data-watch="forest">Watch · Forest<small>bot wanders the woods, looks around, burns bugs</small></span><span class="go mode level" data-level="1">Level 1<small>the ground floor · three nests · burn them out</small></span><span class="go mode level" data-intro="1">Pub<small>the pub · then out to the castle</small></span><span class="go mode watch" data-watch="cart">Watch · Level 1<small>bot plays the ground floor</small></span><span class="go mode level" data-swarm="play" data-sz="0">Swarm test<small>a bare room, one nest, no upgrades · pick the nest</small><span class="nzr"><b data-swarm="play" data-sz="0">Nest 1</b><b data-swarm="play" data-sz="1">Nest 2</b><b data-swarm="play" data-sz="2">Nest 3</b></span></span><span class="go mode watch" data-swarm="watch" data-sz="0">Watch · Swarm test<small>the bot fights the nest · pick which</small><span class="nzr"><b data-swarm="watch" data-sz="0">Nest 1</b><b data-swarm="watch" data-sz="1">Nest 2</b><b data-swarm="watch" data-sz="2">Nest 3</b></span></span><span class="go mode hard" data-boss="play">Boss test<small>great hall · the giant centipede alone</small></span><span class="go mode watch" data-boss="watch">Watch · Boss<small>bot fights the giant centipede</small></span><span class="go mode level" data-explore="1">Explore · Level 1<small>zones and boss dead · every door open</small></span><span class="go mode watch" data-bench="pc">Speed test<small>a 32 s scripted fight, 0 to 700 bugs · fps at each count</small><span class="nzr"><b data-bench="pc">PC</b><b data-bench="phone">Phone</b></span></span></div>
       </div>
     </div>
   </div>
@@ -2544,8 +2544,8 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
        pressed while the neck is out after a snap */const[hx,hy]=E.ev('turtHead')(e),open=e.st==='out'||e.st==='rec',q={x:hx,y:hy,w:8,big:1,reach:open?1.4:2.2,open,ref:e,bomb:1,kind:'snapping turtle',body:E.ev('TT.SR')};
       if(e.st==='swind'||e.st==='snap')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:E.ev('TT.REACH')+2.6,wid:1.8,hold:.5,back:.6};else if(e.st==='wwind'||e.st==='sweep'&&e.k<.3){/* the lash: along where the head is aiming, from the neck's root */const K=E.ev('TT.SC')/16,a=e.h+(e.yw||0)*Math.PI/180;q.lane={dx:Math.cos(a),dy:Math.sin(a),len:E.ev('TT_SWMAX')*K+4,wid:2.2,hold:.5,back:.6,x0:e.x+Math.cos(e.h)*22*K,y0:e.y+Math.sin(e.h)*22*K}}else if(e.st==='cwind'||e.st==='claw'){const a=e.h+(e.cs||1)*Math.PI/2;q.lane={dx:Math.cos(a),dy:Math.sin(a),len:E.ev('TT.SR')+2,wid:5,hold:.35,back:.6}}else if(e.st==='lwind'||e.st==='lunge')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:E.ev('TT.LUNGE+TT.SR+TT.REACH')+1,wid:E.ev('TT.SR')*2,hold:.5,back:.6}; if(e.st==='burst'){const[bx,by]=tw(P.x-e.x,P.y-e.y);q.lane={dx:bx,dy:by,len:3,wid:5,hold:.4,back:1}}o.push(q);continue}
     if(e.kind==='dfb'){/* the great dragonfly: a low run is a lane through where you stand (step off its line); up top, its tail's red mark and its
-       bite ahead of it; worth fighting only when it's perched and you can reach it */const up=E.ev('P.onShell')===e.onT,per=E.ev('dfbPerched')(e),q={x:e.x,y:e.y,w:9,big:1,reach:per&&up?2.6:.1,open:per&&up,ref:e,bomb:0,kind:'great dragonfly',minor:!(per&&up)};
-      if((e.st==='rlock'||e.st==='drop')&&e.tg){q.x=e.tg[0];q.y=e.tg[1];q.lane={dx:0,dy:1,len:1.6,wid:3.2,hold:.5,x0:e.tg[0],y0:e.tg[1]-.8}}
+       bite ahead of it; worth fighting only when it's perched and you can reach it */const up=E.ev('towerOnTop')(e.onT),per=E.ev('dfbPerched')(e),q={x:e.x,y:e.y,w:9,big:1,reach:per&&up?2.6:.1,open:per&&up,ref:e,bomb:0,kind:'great dragonfly',minor:!(per&&up)};
+      if((e.st==='rlock'||e.st==='drop')&&e.tg&&!E.ev('bogOnLP(P.x,P.y)&&!bogLPFirm(P.x,P.y)')/* out on its planks it runs back along them instead (towerStep): a side-step is a step into the moat */){q.x=e.tg[0];q.y=e.tg[1];q.lane={dx:0,dy:1,len:1.6,wid:3.2,hold:.5,x0:e.tg[0],y0:e.tg[1]-.8}}
       else if(e.st==='run'&&e.go){const[gx,gy]=e.go,l=Math.hypot(gx-e.x,gy-e.y)||1;q.lane={dx:(gx-e.x)/l,dy:(gy-e.y)/l,len:l+1,wid:2.4,hold:.3}}
       else if(e.st==='swind'&&e.tg){q.x=e.tg[0];q.y=e.tg[1];q.lane={dx:0,dy:1,len:1.2,wid:2.4,hold:.5,x0:e.tg[0],y0:e.tg[1]-.6}}
       else if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:3.4,wid:2,hold:.4,back:.6};o.push(q);continue}
@@ -2848,7 +2848,7 @@ function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();i
     const w=st.wade.w;if(!(w&&w.length)&&!st.wadeNo){st.wadeNo=1;log(`in the water at (${P.x.toFixed(1)},${P.y.toFixed(1)}): no way out found`)}if(w&&w.length){st.wadeNo=0;let g=w[Math.min(2,w.length-1)];if(D(w[w.length-1][0],w[w.length-1][1],P.x,P.y)<1.5)g=w[w.length-1];
       if(st.mode!=='bog-dry')log(`in the water (after ${st.mode}): wading out to the shore`);st.mode='bog-dry';const dx=g[0]-P.x,dy=g[1]-P.y,l=Math.hypot(dx,dy)||1;return go([dx/l,dy/l])}}}
   if(E.ev('BOOTS'))return null;
-  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=turtStep(T);if(v)return go(v)}
+  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=towerStep(T);if(v)return go(v)}{const v=turtStep(T);if(v)return go(v)}
   if((P.sink||0)>.05){/* sinking: no stopping to fight, keep on for the boards */burnNear(T)}else{/* a strider out on its pool stays put until you step in: let it be */const f=engage(T.filter(q=>q.kind!=='strider'||D(q.x,q.y,P.x,P.y)<2.5),5.5,null,1);if(f)return go(f)}
   /* in the mud and off a crossing's line: make for the nearest boards or firm peat it knows */
   const MF=mudFn(),k0=Math.floor(P.x)+Math.floor(P.y+.2)*E.W;if(MF&&MF(k0)&&((P.sink||0)>.25||st.mode==='bog-out'&&(P.sink||0)>.02)){reach(P.x,P.y);const W=E.W,px=Math.floor(P.x),py=Math.floor(P.y);let b=null,bd=1e9;for(let y=py-8;y<=py+8;y++)for(let x=px-8;x<=px+8;x++){const k=x+y*W;if(x<0||y<0||x>=W||y>=E.H||!st.seen[k]||E.isSolid(x,y)||MF(k)||G.wet&&G.wet[k])continue;if(st.pf[k]>=1e8)continue;const d=st.pf[k]+(st.field&&st.field[k]<st.field[k0]?0:BOG_MUD*1.5)/* on across a break in the walk rather than back */;if(d<bd){bd=d;b=[x+.5,y+.5]}}/* the nearest by the way there (round a pool, not across it) */
@@ -2914,7 +2914,7 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
     const R=G.rect||[0,0,W,E.H];st.fw={o,cell:new Float32Array(Math.ceil(W/8)*Math.ceil(E.H/8)),cw:Math.ceil(W/8),cur:null,dwell:0,goT:E.t,R};log(`forest wander: looking round`)}
   const F=st.fw,ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*F.cw;F.cell[ck(P.x,P.y)]+=dt;
   // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with), then orbs and fuel it has seen
-  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=turtStep(T);if(v)return go(v)}{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5,null,1);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
+  const T=threats();{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=towerStep(T);if(v)return go(v)}{const v=turtStep(T);if(v)return go(v)}{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5,null,1);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
   {const v=pickStep(T,1);if(v){F.cur=null;F.dwell=0;return go(v)}}
   {const v=doorStep()||crumStep();if(v){F.cur=null;F.dwell=0;return go(v)}}/* the map's goal once seen: a door (the abbey's, at the top of the forest) */
   {const v=trailStep(G);if(v){F.cur=null;F.dwell=0;return go(v)}}/* till then, the trail it has seen, up the wood: trails lead somewhere */
@@ -3013,6 +3013,37 @@ function look(){const W=E.W,H=E.H,N=W*H;if(!st.seen||st.seen.length!==N){st.seen
   for(const d of E.drops)if(!st.ko.has(d)&&vis(d.x,d.y))st.ko.add(d);for(const c of E.crates||[])if(!st.ko.has(c)&&vis(c.x,c.y))st.ko.add(c);for(const f of E.folk||[])if(!st.ko.has(f)&&vis(f.x,f.y))st.ko.add(f);
   for(const e of (E.ev('typeof skulls!=="undefined"?skulls:[]')||[]))if(!e.studio&&e.st!=='dead'&&!(e.st==='under'||(e.sk||0)>.5)&&vis(e.x,e.y)){if(!st.headAt)log('saw the head');st.headAt=[e.x,e.y];st.ko.add(e)}
   for(const n of E.nests){if(st.kn.has(n)||n.bossOnly||n.isQueen)continue;if(D(n.fx,n.fy,P.x,P.y)<R+2&&(E.losClear(P.x,P.y,n.fx,n.fy+1)||E.losClear(P.x,P.y,n.fx,n.fy))){st.kn.add(n);log(`found a nest (${n.key}) — ${st.kn.size} of ${E.nests.filter(q=>!q.bossOnly&&!q.isQueen).length} found`)}}}
+/* the bog's tower (once seen): lay planks out across its moat in a straight line from where the walk ends, running back to the
+   walk's end while the great dragonfly's shadow follows you (its drop smashes the planks under it); then in through the broken front, up
+   the first ladder, the chest, up the second ladder, and the fight up top */
+function towerStep(T){const tw=E.ev('bogTowers[0]');if(!tw||O.noTurt)return null;const P=E.P,G=E.ev('gard'),A=G&&G.arena;if(!A||!A.end)return null;const[cx,cy]=E.ev('towerC')(tw);
+  if(!st.twSeen){if(D(cx,cy,P.x,P.y)<30||E.ev('dfSeen'))st.twSeen=1;else return null}/* it towers over the bog: seen from well off */
+  if(E.ev('P.lad'))return[0,0];
+  const say=m=>{if(st.mode!==m){st.mode=m;log(m)}},act=()=>{E.ev('actDo()');return[0,0]},steer=(x,y,tol)=>{const d=D(x,y,P.x,P.y);if(d<tol)return null;return[(x-P.x)/d,(y-P.y)/d]};
+  if(E.ev('P.onShell')===tw){const lv=tw.lv??2,a=E.ev('towerAct()'),L1=E.ev('towerLad')(tw,1),L2=E.ev('towerLad')(tw,2),C=E.ev('TWR');
+    if(lv===0){say('tower: to the first ladder');if(a&&a.k==='climb')return act();return steer(L1.x,L1.fy,.25)||[0,-1]}
+    if(lv===1){if(tw.chest!==2){say('tower: to the chest');if(a&&a.k==='chest')return act();return steer(tw.x+C.CHX+.6,tw.y+C.CHY+.8,.25)||[0,-1]}
+      say('tower: to the second ladder');if(a&&a.k==='climb')return act();return steer(L2.x,L2.fy,.25)||[0,-1]}
+    return null/* up top: the fight */}
+  const isl=E.ev('towerIn')(tw,P.x,P.y,-E.ev('BOG_ISLE')-.3);
+  if(isl){say('tower: across, in at the broken front');const fx=tw.x+6,fy=tw.y+tw.d+.6;return D(fx,fy,P.x,P.y)>.5?steer(fx,fy,.3):[0,-1]}
+  if(E.ev(`gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]&&!bogOnBoard(P.x,P.y)`))return null/* in the water: the wading rule gets it out */;
+  /* the bridge: the planks it has laid, in order out from the walk's end; walked plank to plank (they jog a little where they snapped) */
+  const[ex,ey]=A.end,lp=E.ev('gard.lp')||[];st.br=(st.br||[]).filter(L=>lp.includes(L));
+  const pts=[[ex,ey]];let tip=[ex,ey];for(const L of st.br){const ux=Math.cos(L.a),uy=Math.sin(L.a),h=L.len/2-.45,a=[L.x-ux*h,L.y-uy*h],b=[L.x+ux*h,L.y+uy*h],far=D(a[0],a[1],cx,cy)<D(b[0],b[1],cx,cy)?a:b;pts.push([L.x,L.y]);tip=far}pts.push(tip);
+  let at=0,bd=1e9;pts.forEach((q,i)=>{const d=D(q[0],q[1],P.x,P.y);if(d<bd){bd=d;at=i}});
+  const e=(E.ev('dfbs')||[])[0],shadow=e&&(e.st==='rwind'||e.st==='rlock'),out=D(ex,ey,P.x,P.y)>1.2&&bd<2.5;
+  if(D(ex,ey,P.x,P.y)>7&&bd>2.5){say('tower: to where the walk ends');return goTo(ex,ey,.6)}/* not out here yet: the usual way there */
+  if(shadow&&out){say('tower: its shadow is on me, back to the walk');const q=pts[Math.max(0,D(pts[at][0],pts[at][1],P.x,P.y)<.5?at-1:at)];return steer(q[0],q[1],.2)||[0,0]}
+  if(shadow)return[0,0];
+  const walkTo=(x,y,tol)=>{/* along the bridge: the next point out that it hasn't reached */const q=pts[Math.min(pts.length-1,at+(D(pts[at][0],pts[at][1],P.x,P.y)<.5?1:0))];if(D(x,y,P.x,P.y)<3.6||at>=pts.length-1)return steer(x,y,tol);return steer(q[0],q[1],.2)||steer(x,y,tol)};
+  if(E.ev('P.plank')){say('tower: laying the next plank');const a=Math.atan2(cy-tip[1],cx-tip[0]),g=walkTo(tip[0]-Math.cos(a)*.35,tip[1]-Math.sin(a)*.35,.25);if(g)return g;
+    E.ev(`P.d8=((Math.round(${a}/(Math.PI/4))%8)+8)%8`);E.ev('actDo()');const L=(E.ev('gard.lp')||[]).slice(-1)[0];if(L&&!st.br.includes(L))st.br.push(L);return[0,0]}
+  /* back for another: the nearest plank by the walk's end that isn't in the bridge */let pk=null,pd=1e9;for(const L of lp){if(st.br.includes(L))continue;const d=D(L.x,L.y,P.x,P.y);if(d<pd&&D(L.x,L.y,ex,ey)<8){pd=d;pk=L}}
+  if(!pk){/* the piles fill again only while you're away: off up the walk a way, and back */say('tower: off up the walk while the planks pile up again');if(!st.twAway||D(st.twAway[0],st.twAway[1],P.x,P.y)<.8){const B=E.ev('gard.bw')||[];let w=null,wd=1e9;for(const[a,b,c,d]of B)for(const q of[[a,b],[c,d]]){const r=D(q[0],q[1],ex,ey);if(r>10.5&&r<wd){wd=r;w=q}}if(st.twAway&&D(st.twAway[0],st.twAway[1],P.x,P.y)<.8){st.twAway=null;return[0,0]}st.twAway=w}if(!st.twAway)return[0,0];return goTo(st.twAway[0],st.twAway[1],.6)}
+  st.twAway=null;
+  if(bd<2.5&&at>0){say('tower: back for a plank');const q=pts[Math.max(0,D(pts[at][0],pts[at][1],P.x,P.y)<.5?at-1:at)];return steer(q[0],q[1],.2)||[0,0]}
+  say('tower: fetching a plank');const nr=E.ev('bogLPNear()');if(nr&&!st.br.includes(nr))return act();return steer(pk.x,pk.y,.4)||[0,0]}
 /* the snapper's ground (once seen): off its back when it rocks, and onto one of the ring's stones while it is under the mud (it smashes the planks under you) */
 function turtStep(T){const e=(E.ev('typeof turts!=="undefined"?turts:[]')||[]).find(q=>!q.studio&&q.st!=='dead'&&q.st!=='die');if(!e)return null;const P=E.P,A=E.ev('gard&&gard.arena');
   if(P.onShell&&(e.st==='rock'||e.st==='sink')){st.mode='turt-hop';const a=Math.atan2(P.y-e.y,P.x-e.x);return[Math.cos(a),Math.sin(a)]}
@@ -5686,7 +5717,7 @@ function update(dt){t+=dt;zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCi
   for(const f of fog){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92;f.r+=dt*(f.smoke?.7:1.3);f.life-=dt}fog=fog.filter(f=>f.life>0);
   for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);
   // camera
-  camX+=(P.x+ZOOM.ox-camX)*Math.min(1,dt*8);const hudT=VIEW.on?0:52/TS,tY=P.y-hudT-.9+ZOOM.oy-(P.onShell&&P.onShell.roof?towerLift(P.onShell)+2:0)/* up on the bog's tower: the view rises with him */;camY+=(tY-camY)*Math.min(1,dt*8);
+  camX+=(P.x+ZOOM.ox-camX)*Math.min(1,dt*8);const hudT=VIEW.on?0:52/TS,tY=P.y-hudT-.9+ZOOM.oy-(P.onShell&&P.onShell.roof?towerLift(P.onShell)+2*Math.min(1,towerLift(P.onShell)):0)/* up on the bog's tower: the view rises with him */;camY+=(tY-camY)*Math.min(1,dt*8);
   if(crackCam){const C=CRACK_CAM,q=crackCam.t+=dt,n=crackCam.n,ss=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},w=q<C.pan?ss(q/C.pan):q<C.pan+C.hold?1:1-ss((q-C.pan-C.hold)/C.pan),cc=crackCam;if(cc.bx==null){cc.bx=camX;cc.by=camY}cc.bx+=(P.x-cc.bx)*Math.min(1,dt*8);cc.by+=(tY-cc.by)*Math.min(1,dt*8);camX=cc.bx+(n.fx-cc.bx)*w;camY=cc.by+(n.fy-hudT-.4-cc.by)*w;if(!cc.out&&q>=C.pan+.35){cc.out=1;for(let k=0;k<3;k++)spawnPack(n,5);shake=Math.max(shake,.45);hitstop=.08;rings.push({x:n.fx,y:n.fy,r:.3,life:.8,c:'255,90,74'})}if(q>=C.total)crackCam=null}const hw=VW/2/TS,hh=VH/2/TS;camY=H>hh*2?clamp(camY,hh-8.6-hudT*2,H-hh+1):H/2;if(DTR.on)dtrCam(P.x+ZOOM.ox,tY,P.x+ZOOM.ox,H>hh*2?clamp(tY,hh-8.6-hudT*2,H-hh+1):H/2)}
 
 // ---------- drawing ----------
@@ -7772,7 +7803,7 @@ function ladGo(L,dir){if(dir>0&&(L.burn>0||L.burnt)){sayWhy(L.burn>0?LAD_SAY.bur
   if(P.lad.ph!=='drop'){for(const m of mites)if(!m.dead&&!(m.climb>0)&&m.kind!=='moth'&&Math.hypot(m.x-fx,m.y-fy)<LAD.FOLLOW)go(m);
     for(const g of ghouls)if((g.st==='walk'||g.st==='wind'||g.st==='rec')&&Math.hypot(g.x-fx,g.y-fy)<LAD.FOLLOW)go(g)}}
 /* each frame while he's on it: where he is, how high, the fade; called after his move so it pins him */
-function ladPin(dt){const S=P.lad;if(!S)return;const L=S.L;S.t+=dt;P.inv=Math.max(P.inv,.25);P.d8=6;const e=v=>v*v*(3-2*v);
+function ladPin(dt){const S=P.lad;if(!S)return;if(S.tw)return towerPin(dt);const L=S.L;S.t+=dt;P.inv=Math.max(P.inv,.25);P.d8=6;const e=v=>v*v*(3-2*v);
   if(S.ph==='up'||S.ph==='down'){const f=Math.min(1,S.t/LAD.CLIMB),k=S.ph==='up'?f:1-f;P.x=L.x+.5;P.y=L.y+.35;S.z=LAD.RISE*k;P.vx=0;P.vy=-.75/* his stride runs as he climbs */;
     ladFade(S.ph==='up'?clamp((S.t-(LAD.CLIMB-LAD.FADE))/LAD.FADE,0,1):clamp(1-S.t/LAD.FADE,0,1));
     if(S.t>=LAD.CLIMB){if(S.ph==='up'){S.ph='out';S.t=0;P.x=L.hx+1;P.y=L.hy+.5;camX=P.x;camY=P.y-1;sfx('step')}else ladDone(L.x+.5,L.y+.6)}}
@@ -10919,7 +10950,7 @@ function bogPlants(G,rn){const[rx,ry,rw,rh]=G.rect,RD=GPI('reed'),mi=2+FLOORK.in
   /* nothing grows on the boards, nor stands up over them from the row below; beside them only short turf */
   if(G.bwT)for(let k=W;k<N-W;k++)if(G.bwT[k]){for(const q of[k,k+W]){if(G.bwT[q]&&q!==k)continue;G.grass[q]=0;G.weed[q]=0;if(G.thick)G.thick[q]=0}for(const q of[k-1,k+1,k-W]){if(G.bwT[q])continue;G.weed[q]=0;if(G.grass[q]>1)G.grass[q]=1;if(G.thick)G.thick[q]=0}};bogRuinFloor(G);bogBrushLay(G);bogLPLay(G)}
 // Worb's hut: walk up to it and you get the wading boots (for now: Worb himself isn't built)
-function bogHut(){const G=gard;if(!G||!G.crag||BOOTS||!G.isle||state!=='play')return;if(Math.hypot(P.x-G.isle.x,P.y-(G.isle.yb+1.2))<2.2){BOOTS=1;P.sink=0;showBanner('WADING BOOTS','the mud no longer takes you')}}
+function bogHut(){const G=gard;if(!G||!G.crag||BOOTS||!G.isle||state!=='play'||bogTowers.length)return;/* the boots are in the tower's chest now */if(Math.hypot(P.x-G.isle.x,P.y-(G.isle.yb+1.2))<2.2){BOOTS=1;P.sink=0;showBanner('WADING BOOTS','the mud no longer takes you')}}
 // ---- the boardwalk: old planks laid along the trail on posts over the wet peat, sagging, some missing (where the forest has its dirt trail).
 // Baked once for the whole map at 16 px a tile, drawn with the ground, marked as wood in the furniture mask so it takes the walnut ramp.
 function bogBoardArt(){const G=gard;if(G.bwA!==undefined)return G.bwA;const S=16,B=G.bw||[],GM=G.bwGap;if(!B.length)return G.bwA=null;let x0=W,y0=H,x1=-1,y1=-1;
@@ -11131,6 +11162,7 @@ function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)
   if(cartNear())return{k:'cart',go:()=>cartMenu(true)};
   if(P.plank)return{k:'lay',go:bogLPKey};
   {const l=ladTarget();if(l)return l}
+  {const l=towerAct();if(l)return l}/* the bog tower's ladders and chest */
   {const b=cryptBellNear();if(b)return{k:'bell',go:cryptRing,x:b.x+1.1,y:b.y-.2}}
   {const d=wdNear();if(d){/* a door: the arrow stands over the leaf nearest him, clear of his hood */const mx=P.y>d.y+.5?d.x+d.w/2:Math.min(d.x+d.w-.5,Math.max(d.x+.5,P.x+(P.x<d.x+d.w/2?1.1:-1.1)));
     return{k:d.locked||d.bar&&wdBarred(d)?'locked':'door',go:()=>wdOpen(d),x:mx,y:d.y-1.5}}}
@@ -11142,7 +11174,7 @@ function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)
   return null}
 function actDo(){const a=actTarget();if(!a)return false;a.go();actTick.a=undefined;return true}
 /* each frame, on the layer over the world: the button's label, and the arrow over the target */
-function actTick(){const a=actTarget(),k=a?a.k:'';if(actTick.a!==k){actTick.a=k;const b=document.getElementById('actBtn'),l=document.getElementById('actLbl');if(b)b.classList.toggle('off',!a);if(l)l.textContent=a?{cart:'cart',lay:'lay plank',lift:'lift plank',door:'open',locked:'locked',bell:'ring',climb:'climb',down:'climb down',drop:'drop down',burnt:'burnt',cndup:'take candle',leave:'leave',talk:'talk',help:'help'}[k]:'·'}
+function actTick(){const a=actTarget(),k=a?a.k:'';if(actTick.a!==k){actTick.a=k;const b=document.getElementById('actBtn'),l=document.getElementById('actLbl');if(b)b.classList.toggle('off',!a);if(l)l.textContent=a?{cart:'cart',lay:'lay plank',lift:'lift plank',door:'open',locked:'locked',bell:'ring',climb:'climb',down:'climb down',drop:'drop down',burnt:'burnt',cndup:'take candle',chest:'open',leave:'leave',talk:'talk',help:'help'}[k]:'·'}
   if(!a||a.x==null)return;const u=Math.max(1,Math.round(TS/16)),bob=(Math.floor(t*3)&1)*u,cx=Math.round(X(a.x)/u)*u,cy=Math.round((Y(a.y)-TS*.55)/u)*u-bob;
   /* a down-pointing arrow, 7 art px across: pale gold on a black outline */
   const R=[[-3,3],[-2,2],[-1,1],[0,0]];ctx.save();ctx.fillStyle='#000';for(let i=0;i<R.length;i++){const[x0,x1]=R[i];ctx.fillRect(cx+(x0-1)*u,cy+(i-1)*u,(x1-x0+3)*u,3*u)}
@@ -11931,7 +11963,7 @@ function hurtDfb(e,d,bomb){if(!dfbLive(e))return;e.hp-=bomb?DFA.BOMB:d*(dfbPerch
   if(e.hp<=0){e.st='die';e.k=0;e.hp=0;const T=e.onT;e.z0=e.z;e.x0=e.x;e.y0=e.y;let a=Math.atan2(e.y-P.y,e.x-P.x);e.x1=e.x+Math.cos(a)*4;e.y1=e.y+Math.sin(a)*4;if(T)for(let r=0;r<16&&towerIn(T,e.x1,e.y1,-2);r++){e.x1+=Math.cos(a);e.y1+=Math.sin(a)}
     bestNote('dfb');sfx('agony');shake=Math.max(shake,.6)}}
 function dfbZ(e,where){const T=e.onT;if(!T)return DFB.Z;return where==='statue'?towerStatueTop(T)+DFA.PZ-4:gTowerArt(T).lift+TWR.RAIL+DFA.PZ-4}
-function dfbPlace(){dfbs=[];dfCine=null;const T=bogTowers[0];if(!T)return;const[cx,cy]=towerC(T);dfbs.push({kind:'dfb',x:cx,y:cy+.5,z:0,h:Math.PI/2,st:'statue',k:0,cd:2.5,hp:DFA.HP,max:DFA.HP,flash:0,onT:T,awake:0,sw:DFA.SWARM,n:0,ph:Math.random()*9});dfbs[0].z=dfbZ(dfbs[0],'statue')}
+function dfbPlace(){dfbs=[];dfCine=null;const T=bogTowers[0];if(!T)return;const[cx,cy]=towerC(T);dfbs.push({kind:'dfb',x:towerStat(T)[0],y:towerStat(T)[1],z:0,h:Math.PI/2,st:'statue',k:0,cd:2.5,hp:DFA.HP,max:DFA.HP,flash:0,onT:T,awake:0,sw:DFA.SWARM,n:0,ph:Math.random()*9});dfbs[0].z=dfbZ(dfbs[0],'statue')}
 /* a spot on the railing to land on: standing stretch only, toward you, not right on top of you */
 function dfbRail(e){const T=e.onT,[cx,cy]=towerC(T);let best=null,bs=-1e9;for(let q=0;q<24;q++){const a=q/24*6.283+Math.random()*.2;let x=cx,y=cy;for(let r=0;r<9;r+=.1){const nx=cx+Math.cos(a)*r,ny=cy+Math.sin(a)*r;if(!towerIn(T,nx,ny,.35))break;x=nx;y=ny}
     if(towerGapAt(T,x,y))continue;const d=Math.hypot(x-P.x,y-P.y),s=-Math.abs(d-3.5)+Math.random()*1.5-(e.lr&&Math.hypot(x-e.lr[0],y-e.lr[1])<3?4:0);if(s>bs){bs=s;best=[x,y]}}return best||[cx,T.y+.5]}
@@ -11941,7 +11973,7 @@ function dfbTo(e,x,y,z,v,dt){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy),dz=z-e.
 function dfbFace(e,dt,r){const to=Math.atan2(P.y-e.y,P.x-e.x),df=Math.atan2(Math.sin(to-e.h),Math.cos(to-e.h));e.h+=Math.max(-r*dt,Math.min(r*dt,df))}
 function dfbKnock(a,v,dmg){hurtPlayer(dmg);P.vx=Math.cos(a)*v;P.vy=Math.sin(a)*v;P.stagger=.35;shake=Math.max(shake,.4);sfx('thud')}
 function dfbUpdate(dt){if(!dfbs.length)return;towerTick(dt);
-  for(const e of dfbs){e.flash-=dt;e.k+=dt;if(e.pin)continue;const T=e.onT,up=T&&P.onShell===T,alive=state==='play'&&P.hp>0,d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x);
+  for(const e of dfbs){e.flash-=dt;e.k+=dt;if(e.pin)continue;const T=e.onT,up=T&&towerOnTop(T),inT=T&&P.onShell===T,alive=state==='play'&&P.hp>0,d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x);
     if(e.st==='dead')continue;
     if(e.st==='die'){const f=Math.min(1,e.k/1.4);e.x=e.x0+(e.x1-e.x0)*f;e.y=e.y0+(e.y1-e.y0)*f;e.z=Math.max(0,e.z0*(1-f*f));if(f>=1){e.st='dead';burst(e.x,e.y,30,'#0e0a08',5);sfx('splat');shake=Math.max(shake,.8)}continue}
     if(!e.awake){if(alive&&(up||d<DFA.SEE&&sightClr(P.x,P.y,e.x,e.y))){e.awake=1;e.cd=1.5;if(!dfSeen&&deathT<=0&&!up){/* the first time (not again after a death): the scene */dfSeen=1;dfCine={e,t:0,x0:camX,y0:camY};P.vx=P.vy=0;return}sfx('roar')}else continue}
@@ -11949,7 +11981,7 @@ function dfbUpdate(dt){if(!dfbs.length)return;towerTick(dt);
     if(alive&&T&&Math.hypot(P.x-towerC(T)[0],P.y-towerC(T)[1])<TWR_R+BOG_TWR_GAP+8){e.sw-=dt;if(e.sw<=0){e.sw=DFA.SWARM;const n=3-dflies.filter(f=>f.hp>0&&Math.hypot(f.x-P.x,f.y-P.y)<10).length;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=rnd(6,9);dflies.push({kind:'dfly',x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,z:DF.Z,h:a+Math.PI,vx:0,vy:0,home:null,st:'stalk',k:0,T:0,hp:DF.HP,max:DF.HP,flash:0,cd:rnd(.8,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
     const perch=dfbPerched(e);if(perch){e.cd-=dt;if(e.st==='statue'||e.st==='rail')dfbFace(e,dt,2.2)}
     /* perched and you're down on the ground: off on a low run at you */
-    if((e.st==='statue'||e.st==='rail')&&!up&&alive&&e.cd<=0&&Math.hypot(P.x-towerC(T)[0],P.y-towerC(T)[1])<TWR_R+BOG_TWR_GAP+5){e.home=e.st;e.st='rwind';e.k=0;e.hit=0;sfx('whoosh');continue}
+    if((e.st==='statue'||e.st==='rail')&&!inT&&alive&&e.cd<=0&&Math.hypot(P.x-towerC(T)[0],P.y-towerC(T)[1])<TWR_R+BOG_TWR_GAP+5){e.home=e.st;e.st='rwind';e.k=0;e.hit=0;sfx('whoosh');continue}
     if(e.st==='statue'){if(up&&alive&&e.cd<=0){if(d<5.5&&Math.random()<.45){e.st='gwind';e.k=0}else{e.st='swind';e.k=0;e.tg=[P.x+P.vx*.25,P.y+P.vy*.25];sfx('hgroan')}}}
     else if(e.st==='swind'){dfbFace(e,dt,3);if(e.k>=DFA.SWIND){e.st='stab';e.k=0;e.hit=0}}
     else if(e.st==='stab'){if(!e.hit&&e.k>DFA.STAB*.45){e.hit=1;burst(e.tg[0],e.tg[1],8,'#3c4170',3);sfx('crack');if(up&&alive&&Math.hypot(P.x-e.tg[0],P.y-e.tg[1])<1)dfbKnock(Math.atan2(P.y-e.y,P.x-e.x),5,1)}
@@ -11977,7 +12009,7 @@ function dfbUpdate(dt){if(!dfbs.length)return;towerTick(dt);
     else if(e.st==='run'){/* low over the mud, through where you stood and on past, then back up */const[gx,gy]=e.go;const there=dfbTo(e,gx,gy,DFB.Z-10,DFA.RUN,dt);
       if(!e.hit&&alive&&!up&&Math.hypot(P.x-e.x,P.y-e.y)<1.1){e.hit=1;const a=e.h+(((P.x-e.x)*Math.sin(e.h)-(P.y-e.y)*Math.cos(e.h))>0?-1:1)*1.571;dfbKnock(a,8,1)}
       if(there||e.k>4){e.st='fly';e.k=0;e.after=T&&T.statue?'statue':'rail'}}
-    else if(e.st==='fly'){/* up and over to where it lands next */if(!e.go||e.k<.05){if(e.after==='statue'){const[cx,cy]=towerC(T);e.go=[cx,cy+.5,dfbZ(e,'statue')]}else{const r=dfbRail(e);e.go=[r[0],r[1],dfbZ(e,'rail')]}}
+    else if(e.st==='fly'){/* up and over to where it lands next */if(!e.go||e.k<.05){if(e.after==='statue'){const[sx,sy]=towerStat(T);e.go=[sx,sy,dfbZ(e,'statue')]}else{const r=dfbRail(e);e.go=[r[0],r[1],dfbZ(e,'rail')]}}
       const[gx,gy,gz]=e.go,far=Math.hypot(gx-e.x,gy-e.y);if(dfbTo(e,gx,gy,far>3?Math.max(gz,gTowerArt(T).lift+90):gz,DFA.FLY,dt)&&far<.05){e.st=e.after;e.k=0;e.cd=up?rnd(.6,1.4):rnd(.6,1.4)/* a short breather on its perch before the next drop */;e.rt=rnd(DFA.RAILT[0],DFA.RAILT[1]);e.home2=e.after;e.h=Math.atan2(towerC(T)[1]-e.y,towerC(T)[0]-e.x);sfx('thud')}}
   }}
 /* its drop smashes any laid plank it comes down on: the planks sink and the bridge is broken there (wait for it on firm ground) */
@@ -11985,27 +12017,29 @@ function dfbSmash(x,y){const G=gard;if(!G||!G.lp)return;for(const L of G.lp.slic
   for(let q=0;q<18;q++){const f=rnd(-.5,.5)*L.len;debris.push({x:L.x+Math.cos(L.a)*f,y:L.y+Math.sin(L.a)*f,z:rnd(0,.5),vx:rnd(-3,3),vy:rnd(-3,1),vz:rnd(2,6),spin:rnd(0,6),vs:rnd(-9,9),s:rnd(.06,.14),c:['#3f2b23','#513929','#24120e'][q%3],life:rnd(1,2)})}
   burst(L.x,L.y+.2,14,'#3c4a1c',3);sfx('crack')}}
 /* where its tail is coming down: a ring of hard red pixels on the floor up top, quickening as it winds */
-function drawDfbMark(e){const u=Math.max(1,Math.round(TS/16)),T=e.onT,lf=T&&P.onShell===T?towerLift(T):0,cx=X(e.tg[0]),cy=Y(e.tg[1])-lf*TS,on=e.k<DFA.SWIND*.6||Math.floor(e.k*16)%2;if(!on)return;/* steady, then flickering just before it lands */
+function drawDfbMark(e){const u=Math.max(1,Math.round(TS/16)),T=e.onT,lf=T&&towerOnTop(T)?towerLift(T):0,cx=X(e.tg[0]),cy=Y(e.tg[1])-lf*TS,on=e.k<DFA.SWIND*.6||Math.floor(e.k*16)%2;if(!on)return;/* steady, then flickering just before it lands */
   ctx.save();ctx.fillStyle='#c81e1e';for(let q=0;q<28;q++){const a=q/28*6.283;ctx.fillRect(Math.round((cx+Math.cos(a)*14*u)/u)*u,Math.round((cy+Math.sin(a)*8*u)/u)*u,2*u,u)}ctx.restore()}
 /* the first sight of it: the camera glides out over the mud to the tower top, where it sits on the statue; it rears up off it with its wings
    beating and screams (lit by lightning, a double flash on the scream), settles, and the camera glides back to you */
 let dfCine=null,dfSeen=0;const DFC={pan:1.3,hold:2.6,back:1};
 function dfCineTick(dt){updMusic(dt);const C=dfCine,e=C.e,T=e.onT,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<DFC.pan?es(C.t/DFC.pan):C.t<DFC.pan+DFC.hold?1:1-es((C.t-DFC.pan-DFC.hold)/DFC.back),h=C.t-DFC.pan;
-  if(C.z0==null)C.z0=e.z;const[cx,cy]=towerC(T),ty=cy-towerLift(T)-3.2/* the tower top, the statue and it all in frame */;camX=C.x0+(cx-C.x0)*f;camY=C.y0+(ty-C.y0)*f;e.flash-=dt;
+  if(C.z0==null)C.z0=e.z;const[cx,cy]=towerC(T),ty=cy-towerTop(T)-3.2/* the tower top, the statue and it all in frame */;camX=C.x0+(cx-C.x0)*f;camY=C.y0+(ty-C.y0)*f;e.flash-=dt;
   /* it rears off the statue, wings going, and drops back onto it */const up=h>.5&&h<2.1;e.st=up?'rear':'statue';e.z=C.z0+(up?Math.sin(Math.min(1,(h-.5)/.3)*Math.PI/2)*34:0);if(up)dfbFace(e,dt,2);
   if(h>.5&&!C.w){C.w=1;sfx('whoosh')}if(h>.9&&!C.r){C.r=1;sfx('roar');sfx('hgroan');shake=Math.max(shake,.7)}if(h>2.1&&!C.d){C.d=1;sfx('thud');shake=Math.max(shake,.3)}
   {const fl=a=>a>=0&&a<.08||a>=.16&&a<.3,on=fl(h+.2)||fl(h-.9)||fl(h-1.6);if(on!==!!C.lit){C.lit=on;setUnlit(on)}if(h>=.9&&!C.th){C.th=1;sfx('thunder')}}
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
   if(C.t>=DFC.pan+DFC.hold+DFC.back){if(C.lit)setUnlit(0);camX=C.x0;camY=C.y0;dfCine=null;e.st='statue';e.z=C.z0;e.k=0;e.cd=1.5}}
 /* on the wing (or up on its tower while you're down below) it is above you: drawn again over him once he's drawn, where it overlaps him */
-function dfbFront(){if(!dfbs.length)return;for(const e of dfbs){const T=e.onT;if(e.st==='die'||e.st==='dead'||T&&P.onShell===T)continue;if(Math.abs(e.x-P.x)>14||Math.abs(e.y-P.y)>18)continue;drawDfb(e)}}
+function dfbFront(){if(!dfbs.length)return;for(const e of dfbs){const T=e.onT;if(e.st==='die'||e.st==='dead'||T&&towerOnTop(T))continue;if(Math.abs(e.x-P.x)>14||Math.abs(e.y-P.y)>18)continue;drawDfb(e)}}
 // ---- the old tower in the mud (the bog's boss fight): a squat octagon of the bog's stacked stone, three floors high, standing alone out
 // in the soft mud where the plank walk gives out. Its top is open to the sky inside a stone railing, broken in places; a crumbling hooded
 // statue stands in the middle of the top floor, and the great dragonfly perches on it. Inside, ladders go up floor to floor (src/world/ladders.js).
 // T: {x,y (its footprint's north-west tile), w (tiles across), d (tiles deep), fl (floors), sd, top (draw only the top floor, as you stand on it)}
 piece('bog_tower',{kind:'prop',label:'Old tower (bog: the great dragonfly\'s perch)',nostudio:'checked in tools/capture (dragonfly-fight.json): too big for the studio stage',art:gTowerArt,drawnBy:'drawTower via bogFoeQueue (src/outdoors/bog-tower.js)'});
 let bogTowers=[];
-const TWR={FLH:48/* a floor's height on the face, art px: half again his height */,RAIL:14/* the railing's height */,RW:6/* its thickness */,CH:2.2/* the chamfered corners, tiles */};
+const TWR={FLH:59/* a floor's height on the face, art px: about twice his height, room over his head */,F2:64/* the second floor's height, art px */,
+  BX0:44,BX1:148/* the front broken away between these columns (art px from its west side), ragged */,RC:88/* the top floor caved in from here forward (art px from its north side) */,FC:112/* the second floor broken off from here forward */,
+  STY:3.2/* the statue's foot, tiles from its north side */,L1X:4.4,L2X:7.8/* the two ladders' columns, tiles */,CHX:6,CHY:4.4/* the chest on the second floor */,WALK:[[5.6,9.4],[4,6.85]]/* how far in and out you walk on the ground floor and the second (tiles from its north side) */,RAIL:14/* the railing's height */,RW:6/* its thickness */,CH:2.2/* the chamfered corners, tiles */};
 function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&63,fw=T.w*16,dp=T.d*16,c0=Math.round(TWR.CH*16),fh=T.top?0:TWR.FLH*((T.fl||3)-1)+10,P=TWR.RAIL,RW=TWR.RW,
     W0=fw+4,H0=P+dp+fh+8,yT=P+3,X0=2,cv=document.createElement('canvas');cv.width=W0;cv.height=H0;const g=cv.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,M=new Int16Array(W0*H0).fill(-1);
   const put=(x,y,k)=>{if(x>=0&&y>=0&&x<W0&&y<H0)M[x+y*W0]=k};
@@ -12018,20 +12052,45 @@ function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&
   const fallen=(x,y)=>{const[ax,ay]=ang(x,y);for(const[gx,gy,w]of gaps)if(Math.hypot(ax-gx,ay-gy)<w)return 1;return 0};
   const stone=(x,y,base)=>{const cr=Math.floor((base-y)/5),off=(cr%2)*4,bw=7+Math.floor(gVN(cr,Math.floor((x+off)/8),sd)*3),bx=(x+off)%bw,cy=(base-y)%5;let k=cy===4||bx===0?0:cy===3?1:2;if(k>=1&&gVN(x*.2,y*.25,sd+3)>.8)k=10+(k>1?1:0);return k};
   const flag=(x,y)=>{const o=(Math.floor(y/12)%2)*9,bx=(x+o)%18,by=y%12;if(bx===0||by===0)return 1;if(gVN(x*.12,y*.12,9)>.84)return 20;return gVN(Math.floor((x+o)/18),Math.floor(y/12),5)>.55?3:2};
+  /* the front broken away (ragged, a little wider here and narrower there up its height), the top floor caved in over it and the second
+     floor broken off short: through it you see in, the floors one over the other, a ladder up each broken edge */
+  const BR=!T.top,IY=new Int16Array(W0*H0).fill(-1),IZ=new Int16Array(W0*H0).fill(-1),
+    inBr=(x,z)=>BR&&x>=TWR.BX0+Math.round((gVN(z*.09,1.3,sd)-.5)*12)&&x<=TWR.BX1+Math.round((gVN(z*.09,2.7,sd)-.5)*12),
+    rc=x=>TWR.RC+Math.round((gVN(x*.13,3,sd)-.5)*10),fc=x=>TWR.FC+Math.round((gVN(x*.13,4,sd)-.5)*8),
+    pin=(x,r,k,wy,wz)=>{const zf=Math.min(fh,fh-(r-yT-front(x)));if(zf<0||!inBr(x,zf))return;put(X0+x,r,k);if(r>=0&&r<H0){IY[X0+x+r*W0]=wy;IZ[X0+x+r*W0]=wz}};
+  const rubble=(y,z0,s)=>{/* a row of fallen blocks across a floor, chunky, outlined: the back of the floor is buried under them */const rs=gRng(s),B=[];for(let x=TWR.BX0-6;x<=TWR.BX1+6;x+=7+Math.floor(rs()*5))B.push([x+rs()*3,y+(rs()-.5)*5,4+rs()*3]);
+      B.sort((a,b)=>a[1]-b[1]);for(const[bx,by,rr]of B){const cr=yT+by+fh-z0-rr*.8;for(let dy=-Math.ceil(rr+1);dy<=rr+1;dy++)for(let dx=-Math.ceil(rr+1);dx<=rr+1;dx++){const d=Math.hypot(dx,dy*1.15);if(d>rr+1)continue;const x=Math.round(bx+dx);
+        pin(x,Math.round(cr+dy),d>rr?50:dx+dy<-rr*.35?2:dx+dy>rr*.6?0:1,Math.round(by),Math.round(z0+rr))}}};
+  const board=x=>Math.floor((x+2)/6),bend=x=>TWR.FC+Math.round((gVN(board(x)*.71,4,sd)-.5)*18);/* the second floor is timber: boards running back to front, each broken off at its own length */
+  const ladder=(cx,y,z0,z1)=>{/* two rails and rungs, leant up a broken edge */for(let z=z0;z<=z1;z++){const r=yT+y+fh-z;for(const o of[-7,-6,5,6])pin(cx+o,r,o===-7||o===6?50:z%9<5?21:20,y,z);if((z-z0)%6===3)for(let o=-5;o<=4;o++)pin(cx+o,r,(z-z0)%12===3?21:20,y,z);else if((z-z0)%6===2||(z-z0)%6===4)for(let o=-5;o<=4;o++)pin(cx+o,r,50,y,z)}};
+  if(BR){for(let x=TWR.BX0-10;x<=TWR.BX1+10;x++){if(x<0||x>=fw)continue;const yb=back(x)+8;
+      for(let z=0;z<=fh;z++){const r=yT+yb+fh-z,k=stone(X0+x,r,yT+yb+fh);const sh=(z>TWR.F2-28&&z<TWR.F2)||z>fh-28/* under a floor: deep shadow */;pin(x,r,k===0||(sh?(x+r)%4!==0||(r&1):(x+r)&1)?50:k>=10?10:1,yb,z)}/* the inside of the back wall, in shadow: dithered dark, black joints, darkest under each floor */
+      for(let y=yb;y<=front(x);y++)pin(x,yT+y+fh,(x+y)%2===0&&y<TWR.FC+20?50:flag(x,y),y,0);/* the ground floor, in the second floor's shadow */
+      const f2=bend(x),sm=(x+2)%6===0;for(let y=yb;y<=f2;y++)pin(x,yT+y+fh-TWR.F2,sm?50:y===f2?21:(y+board(x)*7)%23===0?50:(x+2)%6===1?21:20,y,TWR.F2);for(let z=TWR.F2-7;z<TWR.F2;z++)pin(x,yT+f2+fh-z,z===TWR.F2-7||sm?50:20,f2,z)}/* the second floor and its broken ends */
+    for(let x=TWR.BX0-10;x<=TWR.BX1+10;x++){}
+    rubble(84,0,sd+21);rubble(56,TWR.F2,sd+33);
+    /* the chest on the second floor: iron-bound wood, its lid thrown back once opened */
+    {const cx=Math.round(TWR.CHX*16),cy=Math.round(TWR.CHY*16),z0=TWR.F2,op=T.chest===2;for(let x=cx-10;x<=cx+10;x++){const ed=x===cx-10||x===cx+10,band=Math.abs(x-cx+5)<1||Math.abs(x-cx-5)<1;
+        if(op)for(let z=z0+12;z<=z0+24;z++)pin(x,yT+cy-6+fh-z,ed||z===z0+24?50:band?1:z%4?21:20,cy-6,z);/* the lid, standing open */
+        for(let y=cy-6;y<=cy+2;y++)pin(x,yT+y+fh-z0-12,ed||y===cy-6||y===cy+2?50:op?50:band?1:21,y,z0+12);/* the top (dark inside, open) */
+        for(let z=z0;z<z0+12;z++)pin(x,yT+cy+2+fh-z,ed||z===z0?50:band?1:z===z0+11?21:z===z0+5?(Math.abs(x-cx)<2?30:20):20,cy+2,z)}}}
   /* the floor up top (a few drifts of mud blown up onto the flags) */
-  for(let x=0;x<fw;x++)for(let y=back(x);y<=front(x);y++)put(X0+x,yT+y,flag(x,y));
+  for(let x=0;x<fw;x++)for(let y=back(x);y<=front(x);y++){if(inBr(x,fh)&&y>=rc(x))continue;put(X0+x,yT+y,flag(x,y))}
   /* the railing, painted back to front so the near stretches cover what is behind them: each cell a column P high, its top lit */
-  for(let y=0;y<dp;y++)for(let x=0;x<fw;x++){if(!ring(x,y)||fallen(x,y))continue;const h=P-(gVN(x*.25,y*.25,4)>.8?4:0)/* chipped */;
+  for(let y=0;y<dp;y++)for(let x=0;x<fw;x++){if(!ring(x,y)||fallen(x,y)||inBr(x,fh)&&y>=rc(x)-1)continue;const h=P-(gVN(x*.25,y*.25,4)>.8?4:0)/* chipped */;
     for(let z=1;z<=h;z++)put(X0+x,yT+y-z,stone(X0+x,yT+y-z,yT+y));put(X0+x,yT+y-h,30);if(!ring(x,y-1)||fallen(x,y-1))put(X0+x,yT+y-h-1,30)}
+  /* the top floor's broken edge, and the ladders up the broken edges in front of everything inside */
+  if(BR){for(let x=0;x<fw;x++){if(!inBr(x,fh))continue;const r0=rc(x);put(X0+x,yT+r0-1,30);for(let z=fh-9;z<fh;z++)put(X0+x,yT+r0+fh-z,z<=fh-8?50:stone(X0+x,yT+r0+fh-z,yT+r0+8))}
+    ladder(Math.round(TWR.L2X*16),TWR.RC+8,TWR.F2,fh+5);ladder(Math.round(TWR.L1X*16),TWR.FC+8,0,TWR.F2+6)}
   /* the walls below the floor: the near sides of the octagon, stacked stone down to the mud; lichen creeping up from the foot */
-  if(!T.top)for(let x=0;x<fw;x++){const f=front(x);for(let y=1;y<=fh;y++){const yy=yT+f+y;let k=stone(X0+x,yy,yT+f+fh);if(k===2&&gVN(x*.15,yy*.2,sd+7)>.58+.4*(1-y/fh))k=11;put(X0+x,yy,k)}
+  if(!T.top)for(let x=0;x<fw;x++){const f=front(x);for(let y=1;y<=fh;y++){if(inBr(x,fh-y))continue;const yy=yT+f+y;if(inBr(x-1,fh-y)||inBr(x+1,fh-y)||inBr(x-2,fh-y)||inBr(x+2,fh-y)){put(X0+x,yy,inBr(x-1,fh-y)||inBr(x+1,fh-y)?50:30);continue}/* the broken edge: black, a lit lip of the wall's cut stone */let k=stone(X0+x,yy,yT+f+fh);if(k===2&&gVN(x*.15,yy*.2,sd+7)>.58+.4*(1-y/fh))k=11;put(X0+x,yy,k)}
       if(!ring(x,f)||fallen(x,f)){}/* a gap in the railing: the face's top edge shows */}
   /* windows: a dark slit on each upper floor, and the doorway at the foot */
-  if(!T.top){const fl=(T.fl||3);for(let q=1;q<fl;q++)for(const fx of[.32,.68]){const x=Math.round(fw*fx),yb=yT+front(x)+fh-q*TWR.FLH+6;for(let y=yb-14;y<=yb;y++)for(let o=-1;o<=1;o++)if(!(y<yb-12&&o))put(X0+x+o,y,50)}
-    const dx=Math.round(fw/2),yb=yT+front(dx)+fh;for(let y=yb-30;y<=yb;y++)for(let o=-8;o<=8;o++){if(Math.hypot(o,Math.max(0,yb-22-y))<=8)put(X0+dx+o,y,50)}}
+  if(!T.top){const fl=(T.fl||3);for(let q=1;q<fl;q++)for(const fx of[.12,.88]){const x=Math.round(fw*fx),yb=yT+front(x)+fh-q*TWR.FLH+6;for(let y=yb-14;y<=yb;y++)for(let o=-1;o<=1;o++)if(!(y<yb-12&&o))put(X0+x+o,y,50)}
+  }
   for(let q=0;q<W0*H0;q++){const v=M[q];if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&M[q-1]>=0)||(x<W0-1&&M[q+1]>=0)||(y>0&&M[q-W0]>=0)||(y<H0-1&&M[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
     const col=twrCol(v,3),p=q*4;D[p]=col[0];D[p+1]=col[1];D[p+2]=col[2];D[p+3]=255}
-  g.putImageData(id,0,0);return T.art={c:cv,M,W0,H0,ty:yT,fy:yT+dp-1,lift:fh,X0,fr:Array.from({length:fw},(_,x)=>front(x))}}
+  g.putImageData(id,0,0);return T.art={c:cv,M,W0,H0,ty:yT,fy:yT+dp-1,lift:fh,X0,IY,IZ,fr:Array.from({length:fw},(_,x)=>front(x))}}
 /* the statue on the top floor: the grounds' hooded figure, big, chipped (a bomb brings it down) */
 function towerStatue(T){if(!T.st)T.st={w:2,h:2,kind:'mourner',sd:(T.sd||7)*13};return T.st}
 function drawTower(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),dx=X(T.x)-2*u,dy=Y(T.y)-(A.ty+A.lift)*u/* its foot on its own footprint's south edge, the top lifted by its height */;ctx.save();ctx.imageSmoothingEnabled=false;const src=NESA?nesFlat(A.c):A.c;if(UNLIT)ctx.drawImage(src,dx,dy,A.W0*u,A.H0*u);else towerLit(T,A,src,dx,dy);
@@ -12040,21 +12099,22 @@ function drawTower(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),dx=X(
    lies on it, the walls below by how high up the face each square is over its foot, so the torch lights the stone near it, as on the walls */
 /* the stone's colours: each art index a tone on its ramp (the wall bricks' blues, the moss's greens, the mud's browns), stepped down toward
    black as the light falls off (s 3 full .. 0 black), hard NES steps, so firelit stone stays blue */
-const TWR_RAMP={b:[[0,0,0],[24,49,101],[58,94,131]],g:[[0,0,0],[28,65,36],[51,107,55]],m:[[0,0,0],[63,38,63],[124,83,62]]},TWR_TONE={0:['b',1],1:['b',1],2:['b',2],3:['b',2],10:['b',1],11:['g',2],20:['m',1],30:['b',2]};
+const TWR_RAMP={b:[[0,0,0],[24,49,101],[58,94,131]],g:[[0,0,0],[28,65,36],[51,107,55]],m:[[0,0,0],[63,38,63],[124,83,62]]},TWR_TONE={0:['b',1],1:['b',1],2:['b',2],3:['b',2],10:['b',1],11:['g',2],20:['m',1],21:['m',2],30:['b',2]};
 function twrCol(v,s){if(v===50)return[0,0,0];const[r,t]=TWR_TONE[v]||TWR_TONE[1];return TWR_RAMP[r][Math.max(0,t-(3-s))]}
 const TWR_BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function towerLit(T,A,src,dx,dy){const u=Math.max(1,Math.round(TS/16)),C=4/* art px a cell */,lf=A.lift/16,up=P.onShell===T,fw=A.fr.length,W0=A.W0,H0=A.H0;let b=towerLit.b;if(!b){b=towerLit.b=document.createElement('canvas')}if(b.width!==W0||b.height!==H0){b.width=W0;b.height=H0;towerLit.id=null}
+function towerLit(T,A,src,dx,dy){const u=Math.max(1,Math.round(TS/16)),C=4/* art px a cell */,lf=A.lift/16,up=towerOnTop(T),fw=A.fr.length,W0=A.W0,H0=A.H0;let b=towerLit.b;if(!b){b=towerLit.b=document.createElement('canvas')}if(b.width!==W0||b.height!==H0){b.width=W0;b.height=H0;towerLit.id=null}
   const g=b.getContext('2d');if(!towerLit.id)towerLit.id=g.createImageData(W0,H0);const id=towerLit.id,D=id.data,M=A.M,cw=Math.ceil(W0/C),L=new Float32Array(cw*Math.ceil(H0/C));
   for(let cx=0;cx<cw;cx++){const ax=cx*C,lx=Math.max(0,Math.min(fw-1,ax+C/2-A.X0)),f=A.fr[Math.round(lx)],wx=T.x+lx/16,foot=T.y+f/16+.6,seen=faceSeen(wx,Math.floor(foot));
-    for(let cy=0;cy*C<H0;cy++){const my=cy*C+C/2;let v;
-      if(my<=A.ty+f+2){/* the top floor and its railing: open to the sky; stood up there the light is lifted with you (lights.js), so it's measured where it's drawn */const wy=T.y+Math.max(0,Math.min(f,my-A.ty))/16+.5;v=up?wallLight(wx,wy-lf,1)[0]:wallLight(wx,wy,lf)[0]}
+    for(let cy=0;cy*C<H0;cy++){const my=cy*C+C/2,iq=Math.min(W0-1,ax+2)+Math.min(H0-1,my)*W0;let v;
+      if(A.IZ&&A.IZ[iq]>=0)v=wallLight(wx,T.y+A.IY[iq]/16+.5-A.IZ[iq]/16,1)[0];/* inside: lit where it shows (the lights are lifted with you, lights.js) */
+      else if(my<=A.ty+f+2){/* the top floor and its railing: open to the sky; stood up there the light is lifted with you (lights.js), so it's measured where it's drawn */const wy=T.y+Math.max(0,Math.min(f,my-A.ty))/16+.5;v=up?wallLight(wx,wy-lf,1)[0]:wallLight(wx,wy,lf)[0]}
       else v=seen?wallLight(wx,foot,Math.max(0,(A.ty+f+A.lift-my)/16))[0]:0;L[cx+cy*cw]=v}}
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0,v=M[q],p=q*4;if(v<0){D[p+3]=0;continue}const k=(x>>2)+(y>>2)*cw/* (C 4) */,s=Math.max(0,Math.min(3,Math.floor(L[k]*3.6+TWR_BAY[(x&3)+(y&3)*4]/16)));
     const c=twrCol(v,s);D[p]=c[0];D[p+1]=c[1];D[p+2]=c[2];D[p+3]=255}
   g.putImageData(id,0,0);g.globalCompositeOperation='destination-over';g.drawImage(src,0,0)/* the black outline round it */;g.globalCompositeOperation='source-over';
   ctx.imageSmoothingEnabled=false;ctx.drawImage(b,Math.round(dx),Math.round(dy),W0*u,H0*u)}
 /* the statue up top: drawn on its own row once the tower is in play (so you walk round in front of it and behind it); cracked once it's been hit */
-function drawTowerStatue(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),S=towerStatue(T),B=gStatueArt(S),sx=X(T.x+T.w/2)-B.W0/2*u,sy=Y(T.y+T.d/2+1)-(B.H0+A.lift)*u;ctx.save();ctx.imageSmoothingEnabled=false;{const src=NESA?nesFlat(B.c):B.c,lf=A.lift/16;if(UNLIT)ctx.drawImage(src,sx,sy,B.W0*u,B.H0*u);else{const up=P.onShell===T;gBlit(src,B.W0,B.H0,sx,sy,T.x+T.w/2,T.y+T.d/2+1-(up?lf:0),up?1:lf,(up?1:lf)+B.H0/16-1,false,false,undefined,true)}}
+function drawTowerStatue(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),S=towerStatue(T),B=gStatueArt(S),sx=X(T.x+T.w/2)-B.W0/2*u,sy=Y(T.y+TWR.STY)-(B.H0+A.lift)*u;ctx.save();ctx.imageSmoothingEnabled=false;{const src=NESA?nesFlat(B.c):B.c,lf=A.lift/16;if(UNLIT)ctx.drawImage(src,sx,sy,B.W0*u,B.H0*u);else{const up=towerOnTop(T);gBlit(src,B.W0,B.H0,sx,sy,T.x+T.w/2,T.y+TWR.STY-(up?lf:0),up?1:lf,(up?1:lf)+B.H0/16-1,false,false,undefined,true)}}
   if(T.sh)crumTell(Math.round(X(T.x+T.w/2)/u)*u,sy+Math.round(B.H0*.45)*u,u,6+T.sh*3,(T.sd||7)*31,0,Math.round(B.H0*.5));ctx.restore()}
 /* the tower's height where the statue's top is, for a creature perched on it (art px above the floor) */
 function towerStatueTop(T){const B=gStatueArt(towerStatue(T));return B.H0-6+gTowerArt(T).lift}
@@ -12070,30 +12130,58 @@ function towerGapAt(T,x,y){const[cx,cy]=towerC(T),dx=(x-cx)/(T.w/2),dy=(y-cy)/(T
 /* inside the octagon, kept i tiles in from its edge (i<0: a ring round it) */
 function towerIn(T,x,y,i){const lx=x-T.x,ly=y-T.y,C=TWR.CH;if(lx<i||lx>T.w-i)return false;const b=Math.max(0,C-lx+i*.41,lx-(T.w-C)+i*.41);return ly>=b+i&&ly<=T.d-b-i}
 function towerSolid(T,on){for(let y=T.y;y<T.y+T.d;y++)for(let x=T.x;x<T.x+T.w;x++){const k=x+y*W;if(k<0||k>=N||!towerIn(T,x+.5,y+.5,-.2))continue;if(on){if(!solid[k])solid[k]=TWR_S}else if(solid[k]===TWR_S)solid[k]=0}fieldDirty=true}
-function towerPlace(){for(const T of bogTowers)towerSolid(T,0);bogTowers=[];const G=gard;if(!G||!G.arena||!G.arena.tower)return;const T=towerOf(G.arena);T.sh=0;T.statue=1;bogTowers.push(T);towerSolid(T,1);for(let y=T.y-1;y<=T.y+T.d;y++)for(let x=T.x-1;x<=T.x+T.w;x++){const k=x+y*W;if(k<0||k>=N||!towerIn(T,x+.5,y+.5,-.6))continue;if(G.grass)G.grass[k]=0;if(G.weed)G.weed[k]=0;if(G.thick)G.thick[k]=0}/* nothing grows under it */
+/* how high you stand on it, tiles: the floor you're on (0 the ground floor, 1 the second, 2 the top), or up the ladder you're on */
+function towerLvZ(T,lv){return lv===0?0:lv===1?TWR.F2/16:gTowerArt(T).lift/16}
+function towerLift(T){if(P.lad&&P.lad.tw)return P.lad.z;return towerLvZ(T,T.lv??2)}
+function towerTop(T){return gTowerArt(T).lift/16}
+function towerOnTop(T){return P.onShell===T&&(T.lv??2)===2&&!(P.lad&&P.lad.tw)}
+function towerInside(T){return P.onShell===T}
+/* where the statue stands up top */
+function towerStat(T){return[T.x+T.w/2,T.y+TWR.STY-.5]}
+/* the top floor caved in over the broken front: stepping there you drop to the second floor */
+function towerHole(T,x,y){const lx=x-T.x,ly=y-T.y;return lx>TWR.BX0/16+.2&&lx<TWR.BX1/16-.2&&ly>TWR.RC/16-.25}
+/* the way in at the foot, through the broken front: lx across it, the ground floor's walk depth */
+function towerBand(T,lx){return lx>TWR.BX0/16+.45&&lx<TWR.BX1/16-.45}
+function towerSolid(T,on){for(let y=T.y;y<T.y+T.d;y++)for(let x=T.x;x<T.x+T.w;x++){const k=x+y*W;if(k<0||k>=N||!towerIn(T,x+.5,y+.5,-.2))continue;
+  if(on&&!(towerBand(T,x+.5-T.x)&&y+.5-T.y>TWR.WALK[0][0]-.1)){if(!solid[k])solid[k]=TWR_S}else if(solid[k]===TWR_S)solid[k]=0}fieldDirty=true}
+function towerPlace(){for(const T of bogTowers)towerSolid(T,0);bogTowers=[];const G=gard;if(!G||!G.arena||!G.arena.tower)return;const T=towerOf(G.arena);T.sh=0;T.statue=1;T.chest=BOOTS?2:1;bogTowers.push(T);towerSolid(T,1);for(let y=T.y-1;y<=T.y+T.d;y++)for(let x=T.x-1;x<=T.x+T.w;x++){const k=x+y*W;if(k<0||k>=N||!towerIn(T,x+.5,y+.5,-.6))continue;if(G.grass)G.grass[k]=0;if(G.weed)G.weed[k]=0;if(G.thick)G.thick[k]=0}/* nothing grows under it */
   salas=salas.filter(s=>!towerIn(T,s.x,s.y,-4));dflies=dflies.filter(s=>!towerIn(T,s.x,s.y,-3))}
-/* how high its top floor is, tiles (the turtle's shell hook: P.onShell is the tower while you're up there) */
-function towerLift(T){return gTowerArt(T).lift/16}
-/* getting up: until the ladders inside are in, you scramble up its foot where you push against it a moment */
-const TWR_UP=.45;
-function towerTick(dt){const T=bogTowers[0];if(!T)return;const[cx,cy]=towerC(T);
-  if(P.onShell===T){if(P.fly||P.hp<=0){towerOff(T);return}
+/* onto a floor: the ground floor keeps its walls solid; up above, you're held in by the edges (towerTick) */
+function towerLv(T,lv){T.lv=lv;P.onShell=T;towerSolid(T,lv===0?1:0)}
+/* dropping down a floor: through the caved-in top, or off the second floor's broken edge */
+function towerDrop(T,lv){towerLv(T,lv);hurtPlayer(1);sfx('thud');shake=Math.max(shake,.3);burst(P.x,P.y+.2,8,'#3c4170',2);if(lv===0)P.y=Math.max(P.y,T.y+TWR.WALK[0][0]+.05)}
+function towerTick(dt){const T=bogTowers[0];if(!T)return;const[cx,cy]=towerC(T);if(P.lad&&P.lad.tw)return;
+  if(P.onShell===T){if(P.fly||P.hp<=0){towerOff(T);return}const lv=T.lv??2,lx=P.x-T.x,ly=P.y-T.y;
+    if(lv===0){if(!towerIn(T,P.x,P.y,0))towerOff(T);return}/* out through the broken front */
+    if(lv===1){/* the second floor: walls either side and the fallen stone behind; off its broken edge you drop */const b0=TWR.BX0/16+.45,b1=TWR.BX1/16-.45;P.x=Math.max(T.x+b0,Math.min(T.x+b1,P.x));if(ly<TWR.WALK[1][0])P.y=T.y+TWR.WALK[1][0];
+      if(ly>TWR.WALK[1][1])towerDrop(T,0);return}
+    if(towerHole(T,P.x,P.y)){towerDrop(T,1);return}
     if(!towerIn(T,P.x,P.y,TWR_IN)){/* at the railing: held by it, or over the edge where it's fallen away */
       if(towerGapAt(T,P.x,P.y)){if(!towerIn(T,P.x,P.y,.15)){towerFall(T,Math.atan2(P.y-cy,P.x-cx),1);return}/* over the edge */}
       else{let a=0,b=1;const x0=P.x,y0=P.y;for(let q=0;q<10;q++){const m=(a+b)/2;if(towerIn(T,cx+(x0-cx)*m,cy+(y0-cy)*m,TWR_IN))a=m;else b=m}P.x=cx+(x0-cx)*a;P.y=cy+(y0-cy)*a}}
     return}
-  if(P.fly||P.grabbed||P.hp<=0||state!=='play'){T.upT=0;return}
-  /* on the ground against its foot, pushing in */
-  const ix=P.inx||0,iy=P.iny||0,near=towerIn(T,P.x,P.y,-.7),into=(cx-P.x)*ix+(cy-P.y)*iy>.3*Math.hypot(cx-P.x,cy-P.y);
-  if(near&&into&&Math.hypot(ix,iy)>.4&&!P.plank&&!(P.sink>.3)){T.upT=(T.upT||0)+dt;if(Math.random()<dt*10)parts.push({x:P.x+rnd(-.2,.2),y:P.y-rnd(.2,.8),vx:0,vy:rnd(.4,1),life:.3,c:'#3c4170',s:.05});
-    if(T.upT>=TWR_UP){T.upT=0;towerSolid(T,0);P.onShell=T;P.sink=0;let a=0,b=1;const x0=P.x,y0=P.y;for(let q=0;q<10;q++){const m=(a+b)/2;if(towerIn(T,cx+(x0-cx)*m,cy+(y0-cy)*m,TWR_IN+.1))a=m;else b=m}P.x=cx+(x0-cx)*a;P.y=cy+(y0-cy)*a;P.vx=P.vy=0;sfx('step')}}
-  else T.upT=Math.max(0,(T.upT||0)-dt*2)}
-function towerOff(T){if(P.onShell===T)P.onShell=null;towerSolid(T,1)}
+  /* walking in at the foot, through the broken front */
+  if(!P.fly&&!P.drop&&P.hp>0&&towerIn(T,P.x,P.y,0))towerLv(T,0)}
+function towerOff(T){if(P.onShell===T)P.onShell=null;T.lv=undefined;towerSolid(T,1)}
+/* the ladders: 1 from the ground floor up to the second, 2 from the second up to the top. Action at the foot climbs, at the top climbs down */
+const TWR_CL=1.15;/* s up a ladder */
+function towerLad(T,n){const x=T.x+(n===1?TWR.L1X:TWR.L2X),fy=T.y+(n===1?TWR.FC:TWR.RC)/16+.85,ty=T.y+(n===1?TWR.FC:TWR.RC)/16-.75;return{x,fy,ty,z0:towerLvZ(T,n-1),z1:towerLvZ(T,n)}}
+function towerAct(){const T=bogTowers[0];if(!T||P.onShell!==T||P.lad||P.plank)return null;const lv=T.lv??2,lf=towerLift(T),near=(x,y,r)=>Math.abs(P.x-x)<.8&&Math.abs(P.y-y)<(r||.8);
+  for(const n of[1,2]){const L=towerLad(T,n);if(lv===n-1&&near(L.x,L.fy))return{k:'climb',go:()=>towerClimb(T,n,1),x:L.x+1.1,y:L.fy-.4-lf};if(lv===n&&near(L.x,L.ty,1))return{k:'down',go:()=>towerClimb(T,n,-1),x:L.x+1.1,y:L.ty-.4-lf}}
+  if(lv===1&&T.chest!==2&&Math.hypot(P.x-(T.x+TWR.CHX),P.y-(T.y+TWR.CHY+.6))<1.4)return{k:'chest',go:()=>towerChest(T),x:T.x+TWR.CHX,y:T.y+TWR.CHY-.6-lf};
+  return null}
+function towerClimb(T,n,dir){const L=towerLad(T,n);towerLv(T,n-1);towerSolid(T,0);P.lad={tw:1,T,n,dir,t:0,z:dir>0?L.z0:L.z1,L:{hy:0}};P.x=L.x;P.y=dir>0?L.fy:L.ty;P.vx=P.vy=0;burnHeld=false;sfx('step')}
+/* each frame on a ladder (ladPin hands over): up or down it hand over hand, then off at the other floor */
+function towerPin(dt){const S=P.lad,T=S.T,L=towerLad(T,S.n);S.t+=dt;P.d8=6;P.inv=Math.max(P.inv,.2);P.vx=0;P.vy=-.75;const f=Math.min(1,S.t/TWR_CL),k=S.dir>0?f:1-f;
+  P.x=L.x;P.y=L.fy-.35+(k>.85?-(k-.85)/.15*(L.fy-L.ty-.35):0);S.z=L.z0+(L.z1-L.z0)*Math.min(1,k/.85);
+  if(f>=1){P.lad=null;if(S.dir>0){P.y=L.ty;towerLv(T,S.n)}else{P.y=L.fy;towerLv(T,S.n-1)}P.vy=0;sfx('step')}}
+/* the chest on the second floor: the wading boots */
+function towerChest(T){T.chest=2;T.art=null;BOOTS=1;P.sink=0;sfx('thud');burst(T.x+TWR.CHX,T.y+TWR.CHY,10,'#5a4030',2);showBanner('WADING BOOTS','the mud no longer takes you')}
 /* off the top: thrown or stepped over where the railing's gone; down into the mud below (dmg: the fall) */
-function towerFall(T,a,dmg){const[cx,cy]=towerC(T),z=towerLift(T);let r=3,x=cx,y=cy;for(;r<14;r+=.25){x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r;if(!towerIn(T,x,y,-.8))break}/* onto the fallen stone round its foot (the mud beyond is too deep: until the boots, a fall there would be the end) */
+function towerFall(T,a,dmg){T.lv=undefined;const[cx,cy]=towerC(T),z=towerLift(T);let r=3,x=cx,y=cy;for(;r<14;r+=.25){x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r;if(!towerIn(T,x,y,-.8))break}/* onto the fallen stone round its foot (the mud beyond is too deep: until the boots, a fall there would be the end) */
   P.onShell=null;towerSolid(T,1);if(P.gheld&&typeof ghoulLetGoAll==='function')ghoulLetGoAll();P.fly={x0:P.x,y0:P.y,x1:x,y1:y,t:0,T:.55+r*.02,h:.6,z0:z,dmg:dmg||1};P.inv=0;sfx('whoosh');shake=Math.max(shake,.3)}
 /* a bomb on the top floor: the statue cracks, and at TWR_STAT it comes down */
-function towerBomb(tx,ty){const T=bogTowers[0];if(!T||!T.statue||P.onShell!==T)return;const[cx,cy]=towerC(T);if(!inArea(cx,cy+.5,tx,ty))return;T.sh++;sfx('thud');shake=Math.max(shake,.3);
+function towerBomb(tx,ty){const T=bogTowers[0];if(!T||!T.statue||!towerOnTop(T))return;const[cx,cy]=towerStat(T);if(!inArea(cx,cy,tx,ty))return;T.sh++;sfx('thud');shake=Math.max(shake,.3);
   if(T.sh>=TWR_STAT){T.statue=0;burst(cx,cy,30,'#3c4170',6);burst(cx,cy,14,'#20223e',4);sfx('rumble');shake=Math.max(shake,.7);for(const e of dfbs)if(e.home2!=='rail'&&dfbPerched(e))dfbTakeOff(e)}}
 // GIANT SALAMANDER (the bog; design bible: Region layout, the Bog). Like the Chinese giant salamander grown about as long as he is tall: a flat,
 // broad head with a wide lipless grin and two tiny beady eyes, a long low body hung with wrinkled flaps of skin along its flanks, four stumpy
@@ -12209,9 +12297,9 @@ function bogFoeQueue(vis){for(const e of salas)if(e.st!=='hide'&&vis(e.x,e.y)&&S
   for(const e of dflies)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y)+.5/* up in the air: over what stands on its own row */,()=>drawDfly(e),e.x,e.y])
   for(const e of turts)if(vis(e.x,e.y,4)&&SEEN(e.x,e.y,e)){if(e.st==='under')draw.dq.push([depthRow(e.x,e.y)-.5,()=>drawTurtUnder(e),e.x,e.y]);else draw.dq.push([turtRow(e)/* under you while you stand on it */,()=>drawTurt(e),e.x,e.y])}
   for(const T of bogTowers){const up=P.onShell===T,tr=up?T.y-.5/* stood on it: under everything up there (you, the statue, the dragonfly) */:T.y+T.d-.5,[cx,cy]=towerC(T);T.row=tr;draw.dq.push([tr,()=>drawTower(T),T.x,T.y]);
-    if(T.statue&&T.play)draw.dq.push([up?depthRow(cx,cy+1):tr+.005,()=>drawTowerStatue(T),cx,cy])}
-  for(const e of dfbs){if(!dfbPerched(e)&&e.st!=='dead'&&vis(e.x,e.y,8)){const T=e.onT,on=T&&towerIn(T,e.x,e.y,0);draw.dq.push([on?T.row+.008:depthRow(e.x,e.y)-.3,()=>drawDfbShadow(e),e.x,e.y])}if(e.st==='swind'&&e.tg)draw.dq.push([depthRow(e.tg[0],e.tg[1])-.05,()=>drawDfbMark(e),e.tg[0],e.tg[1]]);if(!(vis(e.x,e.y,6)&&SEEN(e.x,e.y,e)))continue;const T=e.onT,over=T&&(dfbPerched(e)||e.z>30&&towerIn(T,e.x,e.y,-3)),up=T&&P.onShell===T,[cx,cy]=T?towerC(T):[0,0];
-    const air=!up&&e.st!=='die'&&e.st!=='dead'/* on the wing, or up on the tower while you're down below: above everything down here, you included */;draw.dq.push([air?1e6:over?Math.max(T.row+.01,(e.st!=='rail'&&e.home2!=='rail'&&dfbPerched(e)?depthRow(cx,cy+1):depthRow(e.x,e.y))+.02):depthRow(e.x,e.y)+.5,()=>drawDfb(e),e.x,e.y])}
+    if(T.statue&&T.play){const[sx,sy]=towerStat(T);draw.dq.push([towerOnTop(T)?depthRow(sx,sy+.5):tr+.005,()=>drawTowerStatue(T),sx,sy])}}
+  for(const e of dfbs){if(!dfbPerched(e)&&e.st!=='dead'&&vis(e.x,e.y,8)){const T=e.onT,on=T&&towerIn(T,e.x,e.y,0);draw.dq.push([on?T.row+.008:depthRow(e.x,e.y)-.3,()=>drawDfbShadow(e),e.x,e.y])}if(e.st==='swind'&&e.tg)draw.dq.push([depthRow(e.tg[0],e.tg[1])-.05,()=>drawDfbMark(e),e.tg[0],e.tg[1]]);if(!(vis(e.x,e.y,6)&&SEEN(e.x,e.y,e)))continue;const T=e.onT,over=T&&(dfbPerched(e)||e.z>30&&towerIn(T,e.x,e.y,-3)),up=T&&towerOnTop(T),[cx,cy]=T?towerStat(T):[0,0];
+    const air=!up&&e.st!=='die'&&e.st!=='dead'/* on the wing, or up on the tower while you're down below: above everything down here, you included */;draw.dq.push([air?1e6:over?Math.max(T.row+.01,(e.st!=='rail'&&e.home2!=='rail'&&dfbPerched(e)?depthRow(cx,cy+.5):depthRow(e.x,e.y))+.02):depthRow(e.x,e.y)+.5,()=>drawDfb(e),e.x,e.y])}
   for(const e of hatches)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const T=(e.up||e.st==='climb')&&turts[0];draw.dq.push([T?Math.max(turtRow(T)+.05,e.up&&P.onShell===T&&e.y>P.y?depthRow(P.x,P.y)+.05:-1e9)/* on the shell: over it */:depthRow(e.x,e.y),()=>drawHatch(e),e.x,e.y])}}
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){for(const e of turts){if(e.st==='under'||e.st==='dead'||e.pin)continue;const[hx,hy]=turtHead(e);if(turtLive(e)&&Math.hypot(hx-j.x,hy-j.y)<1)continue;/* the shell: the fire splashes off it and does nothing */if(Math.hypot(e.x-j.x,e.y-.4-j.y)<TT.SR){e._fh=t;const a=Math.atan2(P.y-e.y,P.x-e.x);flSplash(e,e.x+Math.cos(a)*1.6,e.y+Math.sin(a)*1.1,.7,1.4)}}

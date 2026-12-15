@@ -28,7 +28,7 @@ function ladGo(L,dir){if(dir>0&&(L.burn>0||L.burnt)){sayWhy(L.burn>0?LAD_SAY.bur
   if(P.lad.ph!=='drop'){for(const m of mites)if(!m.dead&&!(m.climb>0)&&m.kind!=='moth'&&Math.hypot(m.x-fx,m.y-fy)<LAD.FOLLOW)go(m);
     for(const g of ghouls)if((g.st==='walk'||g.st==='wind'||g.st==='rec')&&Math.hypot(g.x-fx,g.y-fy)<LAD.FOLLOW)go(g)}}
 /* each frame while he's on it: where he is, how high, the fade; called after his move so it pins him */
-function ladPin(dt){const S=P.lad;if(!S)return;const L=S.L;S.t+=dt;P.inv=Math.max(P.inv,.25);P.d8=6;const e=v=>v*v*(3-2*v);
+function ladPin(dt){const S=P.lad;if(!S)return;if(S.tw)return towerPin(dt);const L=S.L;S.t+=dt;P.inv=Math.max(P.inv,.25);P.d8=6;const e=v=>v*v*(3-2*v);
   if(S.ph==='up'||S.ph==='down'){const f=Math.min(1,S.t/LAD.CLIMB),k=S.ph==='up'?f:1-f;P.x=L.x+.5;P.y=L.y+.35;S.z=LAD.RISE*k;P.vx=0;P.vy=-.75/* his stride runs as he climbs */;
     ladFade(S.ph==='up'?clamp((S.t-(LAD.CLIMB-LAD.FADE))/LAD.FADE,0,1):clamp(1-S.t/LAD.FADE,0,1));
     if(S.t>=LAD.CLIMB){if(S.ph==='up'){S.ph='out';S.t=0;P.x=L.hx+1;P.y=L.hy+.5;camX=P.x;camY=P.y-1;sfx('step')}else ladDone(L.x+.5,L.y+.6)}}
