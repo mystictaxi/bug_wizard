@@ -148,7 +148,17 @@ function bwCineTick(dt){updMusic(dt);const C=bwCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x
 function cineEye(){return typeof bwCine!=='undefined'&&bwCine&&bwCine.eye||null}
 /* after that the bell is still (it rings only through the scene), but the dead keep going to it for a while, and the music holds tense until you are in the maze */
 const BTOLL={FOR:90};
-function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll;if(L1.mzY==null){const c=L1.regions.find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}const inMaze=P.y<L1.mzY-1.5/* past the false wall, north of the choir */;
+/* from inside the church the cloister's north wall and its great doors aren't drawn (you'd only see their far face): the way out shows as
+   the passage, the door's arrow standing at its end; step down through into the cloister and the wall and doors fade in */
+const CHW={FADE:2.2/* per second */};
+function cryptSouthTick(dt){const d=L1.ironDoor;if(!d)return;const inCh=P.y<d.y+.6&&cryptInChurchOrDoor(P.x,P.y),g=inCh?0:1;if(L1.chA==null)L1.chA=g;L1.chA+=Math.sign(g-L1.chA)*Math.min(Math.abs(g-L1.chA),dt*CHW.FADE)}
+function cryptInChurchOrDoor(x,y){return/^ab_(choir|nave|tower|iron)$/.test((L1.abR&&L1.abR(x,y))||'')}
+/* and the cloister past it stays dark from the church as well (the player kept clear of it while it fades in round him) */
+function cryptSouthVeil(){const d=L1.ironDoor;if(!d||L1.chA==null||L1.chA>=1)return;const y0=Y(d.y+1);
+  ctx.save();ctx.beginPath();ctx.rect(-1e4,y0,3e4,3e4);ctx.rect(X(P.x)-TS*1.2,Y(P.y)-TS*2.6,TS*2.4,TS*3.1);ctx.clip('evenodd');ctx.globalAlpha=1-L1.chA;ctx.fillStyle='#000';ctx.fillRect(-1e4,y0,3e4,3e4);ctx.restore()}
+/* how much of a wall tile (or a door / wall piece on it) shows: the cloister's north wall, from the church */
+function cryptSouthA(i,j){const d=L1.ironDoor;if(!CRM||!d||L1.chA==null||L1.chA>=1||j!==d.y)return 1;const c=L1.cloR||(L1.cloR=(L1.regions.find(q=>q.id==='ab_cloister')||{rects:[[0,0,0,0]]}).rects[0]);return i>=c[0]-1&&i<=c[0]+c[2]?L1.chA:1}
+function cryptTollTick(dt){if(!CRM||state!=='play')return;cryptSouthTick(dt);const T=L1.toll;if(L1.mzY==null){const c=L1.regions.find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}const inMaze=P.y<L1.mzY-1.5/* past the false wall, north of the choir */;
   if(L1.tense&&inMaze)L1.tense=0;if(!T)return;T.T+=dt;if(T.T>BTOLL.FOR||(inMaze&&T.T>20)){L1.toll=null;return}
 }
 /* the high altar stands tall (its steps, the cross): drawn in the depth pass at its front row, so the north wall behind never covers it */
