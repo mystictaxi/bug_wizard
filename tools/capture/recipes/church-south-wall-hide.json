@@ -1,0 +1,17 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": "full",
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;cryptChurchTick=function(){};ghouls.length=0",
+ "settle": 30,
+ "title": "Church doors from inside: the cloister wall hidden, fading in as you step through",
+ "cols": [
+  {"label": "Torchlight", "js": "UNLIT=0"},
+  {"label": "Unlit", "js": "UNLIT=1"}
+ ],
+ "rows": [
+  {"label": "In the nave", "js": "P.x=53.5;P.y=114;P.face=2;L1.chA=null"},
+  {"label": "At the doors (arrow)", "js": "P.x=53.5;P.y=122.4;P.face=2;L1.chA=null"},
+  {"label": "Through, in the cloister", "js": "P.x=53.5;P.y=126;P.face=0;L1.chA=null"}
+ ]
+}

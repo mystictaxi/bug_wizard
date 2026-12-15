@@ -1539,7 +1539,17 @@ function bwCineTick(dt){updMusic(dt);const C=bwCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x
 function cineEye(){return typeof bwCine!=='undefined'&&bwCine&&bwCine.eye||null}
 /* after that the bell is still (it rings only through the scene), but the dead keep going to it for a while, and the music holds tense until you are in the maze */
 const BTOLL={FOR:90};
-function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll;if(L1.mzY==null){const c=L1.regions.find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}const inMaze=P.y<L1.mzY-1.5/* past the false wall, north of the choir */;
+/* from inside the church the cloister's north wall and its great doors aren't drawn (you'd only see their far face): the way out shows as
+   the passage, the door's arrow standing at its end; step down through into the cloister and the wall and doors fade in */
+const CHW={FADE:2.2/* per second */};
+function cryptSouthTick(dt){const d=L1.ironDoor;if(!d)return;const inCh=P.y<d.y+.6&&cryptInChurchOrDoor(P.x,P.y),g=inCh?0:1;if(L1.chA==null)L1.chA=g;L1.chA+=Math.sign(g-L1.chA)*Math.min(Math.abs(g-L1.chA),dt*CHW.FADE)}
+function cryptInChurchOrDoor(x,y){return/^ab_(choir|nave|tower|iron)$/.test((L1.abR&&L1.abR(x,y))||'')}
+/* and the cloister past it stays dark from the church as well (the player kept clear of it while it fades in round him) */
+function cryptSouthVeil(){const d=L1.ironDoor;if(!d||L1.chA==null||L1.chA>=1)return;const y0=Y(d.y+1);
+  ctx.save();ctx.beginPath();ctx.rect(-1e4,y0,3e4,3e4);ctx.rect(X(P.x)-TS*1.2,Y(P.y)-TS*2.6,TS*2.4,TS*3.1);ctx.clip('evenodd');ctx.globalAlpha=1-L1.chA;ctx.fillStyle='#000';ctx.fillRect(-1e4,y0,3e4,3e4);ctx.restore()}
+/* how much of a wall tile (or a door / wall piece on it) shows: the cloister's north wall, from the church */
+function cryptSouthA(i,j){const d=L1.ironDoor;if(!CRM||!d||L1.chA==null||L1.chA>=1||j!==d.y)return 1;const c=L1.cloR||(L1.cloR=(L1.regions.find(q=>q.id==='ab_cloister')||{rects:[[0,0,0,0]]}).rects[0]);return i>=c[0]-1&&i<=c[0]+c[2]?L1.chA:1}
+function cryptTollTick(dt){if(!CRM||state!=='play')return;cryptSouthTick(dt);const T=L1.toll;if(L1.mzY==null){const c=L1.regions.find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}const inMaze=P.y<L1.mzY-1.5/* past the false wall, north of the choir */;
   if(L1.tense&&inMaze)L1.tense=0;if(!T)return;T.T+=dt;if(T.T>BTOLL.FOR||(inMaze&&T.T>20)){L1.toll=null;return}
 }
 /* the high altar stands tall (its steps, the cross): drawn in the depth pass at its front row, so the north wall behind never covers it */
@@ -1806,7 +1816,7 @@ function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int1
 // Wall pieces are painted once, in their own colours, into a cached image and aged there (grime, drip stains, dust, chips); each frame the cache
 // is laid on the wall tinted like the wall: greyed and pulled to the wall's dark blue in the dark, its own colours coming back only in firelight.
 // So nothing stands out from the stone it hangs on. Drawn whole once its last wall tile (i, d.y) is drawn, clipped to the face it hangs on.
-function drawDeco(d,i,x,top,yb){if(d.lift)yb-=d.lift*TS;/* above a raised floor (the chancel): stands on that floor */let glow=null;const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,cx=d.x+d.w/2;if(!faceSeen(cx,wy)&&!(d.kind==='sconce'&&d.lit))return;/* a burning torch shows from anywhere you can see the wall: its iron goes dark with the face, its fire doesn't */
+function drawDeco(d,i,x,top,yb){if(CRM&&cryptSouthA(Math.floor(d.x+d.w/2),d.y)<.02)return;if(d.lift)yb-=d.lift*TS;/* above a raised floor (the chancel): stands on that floor */let glow=null;const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,cx=d.x+d.w/2;if(!faceSeen(cx,wy)&&!(d.kind==='sconce'&&d.lit))return;/* a burning torch shows from anywhere you can see the wall: its iron goes dark with the face, its fire doesn't */
   const lx=d.kind==='gargoyle'?0:cx<(LX||0)?1:0,cut=d.kind==='window'||d.kind==='niche',key=u+'|'+(d.kind==='niche'||d.kind==='gargoyle'?lx:0);
   if(!d.img||d.key!==key){d.key=key;d.img=decoArt(d,u,lx)}const c=d.img;
   // one light model (design bible): the darkness veil and flame warmth from wallLight at the piece's own foot and height, like propTone
@@ -6700,7 +6710,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
   /* fliers: outdoors after the wall pass so they read over the grass (indoors they are queued by row, see depthQueue) */const drawFliers=()=>{
   if(CYM)for(const m of mites)if(m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)){const lv=Math.min(1,Math.max(.45,lightLv(m.x,m.y)*1.4));if(lv<.04)continue;ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1}
   if(CYM)for(const r of rainbows)if(vis(r.x,r.y))drawRainbow(r)};if(!CYM)drawFliers();
-  if(L1M)drawL1Haze(vis);beginWallLayer();drawWalls(i0,i1,j0,j1);ctx=wallMain;if(CYM&&gard){const u=Math.max(1,Math.round(TS/16)),px=Math.round(X(P.x)/u),py=Math.round((Y(P.y)-TS*.5)/u);for(const[rx,ry,a]of[[11,13,.12],[8,10,.12],[5,7,.12]]){ctx.fillStyle=`rgba(0,2,12,${a})`;for(let j=-ry;j<=ry;j++){const hw=Math.round(rx*Math.sqrt(1-(j/ry)*(j/ry)));if(hw>0)ctx.fillRect((px-hw)*u,(py+j)*u,hw*2*u,u)}}}// a stepped pixel halo so he reads against the grass
+  if(L1M)drawL1Haze(vis);beginWallLayer();drawWalls(i0,i1,j0,j1);ctx=wallMain;if(CRM)cryptSouthVeil();if(CYM&&gard){const u=Math.max(1,Math.round(TS/16)),px=Math.round(X(P.x)/u),py=Math.round((Y(P.y)-TS*.5)/u);for(const[rx,ry,a]of[[11,13,.12],[8,10,.12],[5,7,.12]]){ctx.fillStyle=`rgba(0,2,12,${a})`;for(let j=-ry;j<=ry;j++){const hw=Math.round(rx*Math.sqrt(1-(j/ry)*(j/ry)));if(hw>0)ctx.fillRect((px-hw)*u,(py+j)*u,hw*2*u,u)}}}// a stepped pixel halo so he reads against the grass
   drawHearths(i0,i1,j0,j1,h=>h.ty>=draw.hjE);
   // walls standing over a drop keep going down: the same stonework continues into the abyss and fades out
   if(pit){const D=4;ctx.imageSmoothingEnabled=false;for(let j=j0-D;j<=j1;j++)for(let i=i0;i<=i1;i++){if(j<0)continue;const k=i+j*W,v=solid[k];if(!(v===1||v===6)||!pit[k+W])continue;const x=X(i),yb=Y(j)+TS,B=shadeAt(i+.5,j+1.3),lit=1-(1-B)*DK88;
@@ -7864,7 +7874,8 @@ function wdDraw0(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=
 function wdQueue(vis){if(!furn)return;{/* doors set down without wdPlace (the studio) */const I=wdIdx();for(let k=0;k<N;k++)if(furn[k]===FT.DOOR&&I[k]<0)wdAdopt(k)}
   for(const d of WDOORS){const cx=d.x+d.w/2;if(!vis(cx,d.y+.5,4)||wdFade(d)>=WDR.FADE)continue;if(d.st==='shut'&&!d.ks.some(k=>furn[k]===FT.DOOR))continue;wdFit(d);d.qt=t;
     const a=wdAng(d),row=d.row!=null?d.row:d.sw>0?d.y+(a>0?(d.leaves===2?d.w/2:d.w):0)+.45:d.y-.5/* swinging north it goes in behind the wall it hangs in: its row's walls and lintel cover the leaves */;
-    draw.dq.push([row,()=>{const run=()=>wdDraw(d);wdDark(d);run();if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}
+    const dA=CRM&&d===L1.ironDoor?cryptSouthA(Math.floor(cx),d.y):1;if(dA<.02)continue/* the church's great doors, from inside the church */;
+    draw.dq.push([row,()=>{const run=()=>{const sa=ctx.globalAlpha;ctx.globalAlpha=sa*dA;try{wdDraw(d)}finally{ctx.globalAlpha=sa}};wdDark(d);run();if(NESA&&FMK&&dA>.5){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}
       rimLight(cx,d.y+.9,.5,X(d.x)-TS*.5,Y(d.y)-TS*(2+d.w),(d.w+1)*TS,(d.w*2+3.6)*TS,run,{seen:sightClr(P.x,P.y,cx,d.y+1.15)||sightClr(P.x,P.y,cx,d.y-.15),cold:.35})},cx,d.y+.5])}}
 /* Doors to another map (a door template door with `to`, e.g. the forest's abbey doors into the flooded abbey). Going in:
    everything but him and the door fades to black in hard steps, the door swings open as he turns to face north through it,
@@ -11430,6 +11441,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);draw.hjE=jE;{const p
     {const e=Math.max(1,Math.round(TS/16)),al=Math.max(0,B-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al})`;if(!isWall(i,j-1))ctx.fillRect(x,top,TS,e);if(!isWall(i-1,j)&&!(doorMask&&doorMask[k-1]))ctx.fillRect(x,top,e,TS);if(!isWall(i+1,j)&&!(doorMask&&doorMask[k+1]))ctx.fillRect(x+TS-e,top,e,TS);if(face){ctx.fillStyle=`rgba(110,160,240,${al*.8})`;ctx.fillRect(x,top+TS-e,TS,e);if(!(pit&&pit[k+W])){ctx.fillStyle=`rgba(60,120,240,${al*.8})`;ctx.fillRect(x,yb-e,TS,e)}}}}
     if(face&&decoOf&&decoOf[k]>=0&&decoOf[k+1]!==decoOf[k])drawDeco(decor[decoOf[k]],i,x,top,yb);// at its last tile: the faces under it are all drawn
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
+    if(CRM){const sa=cryptSouthA(i,j);if(sa<1){/* the cloister's north wall, from inside the church: blacked out, fading in as you come through */ctx.globalAlpha=1-sa;ctx.fillStyle='#000';ctx.fillRect(x,top,TS,yb-top+1)}}
     ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore();if(lfw)ctx.restore();if(dg)ctx.restore();if(balRail&&balRail[k]){const sv=ctx;if(wallMain)ctx=wallMain;drawBalRail(i,j);ctx=sv}}}depthDrawRows(jE+1,1e9)}
 /* the castle's foot outside (approach): a plinth of big rough blocks stepping out from the wall, its top catching the sky; damp rising a tile up the stone
    with moss in the joints (the ivy on it is a garden prop: gDrawIvy). Drawn on the wall face before shadeWall, so it takes
