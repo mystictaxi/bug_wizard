@@ -11026,7 +11026,6 @@ function bogHutSpur(P0,door,out,huts){const A=[door[0],door[1]+out],hit=pts=>{le
   const C=[];for(const mid of[null,[P0[0],A[1]],[A[0],P0[1]]])for(let m=0;m<3;m++)for(let m2=0;m2<3;m2++){if(!mid&&m2)continue;const pts=mid?[...bogOct2(P0,mid,m),...bogOct2(mid,A,m2)]:bogOct2(P0,A,m);C.push([hit(pts)*100+pts.length,pts])}
   C.sort((a,b)=>a[0]-b[0]);return[...C[0][1],door]}
 function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Array(N),FH:new Uint8Array(N),RP:new Uint8Array(N),runs:[],ramps:[]};
-  /* you come in at the top; Worb's hut stands in the bottom right corner, the boardwalk winding down to it */
   /* Worb's hut is out on its own in the bottom left, far into the mud with no boards to it (you wade there once you have the boots);
      the old tower stands in the bottom right, and the boardwalk winds down from the way in to where it gives out short of its moat */
   const hx=rx+10,hy=ry+rh-14;G.isle={x:hx+3,y0:hy-3,x0:hx,x1:hx+6,yb:hy};mark(hx-3,hy-9,14,14,0);const H=G.isle;
