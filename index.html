@@ -6641,7 +6641,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
     const g=Math.max(1,Math.round(TS*dpr/16))/dpr,sz=Math.max(g,Math.round(p.s*TS/g)*g),L=p.life;ctx.fillStyle=p.fs<0?p.c:FIRE4H[Math.min(p.fs,L>.45?3:L>.3?2:L>.15?1:0)];ctx.fillRect(Math.round((X(p.x)-sz/2)/g)*g,Math.round((Y(p.y)-sz/2)/g)*g,sz,sz);continue}ctx.globalAlpha=Math.min(1,p.life*2.5);ctx.fillStyle=p.c;ctx.fillRect(X(p.x)-p.s*TS/2,Y(p.y)-p.s*TS/2,p.s*TS,p.s*TS)}ctx.globalAlpha=1;
   ctx.restore();
   drawLights(i0,i1,j0,j1,vis);
-  drawGlints(vis);if(NESA)nesMoths(vis);
+  drawGlints(vis);if(NESA&&!gard)nesMoths(vis);/* outdoors they go on after the wall pass, over the grass */
   ctx.save();ctx.translate(shx,shy);drawWaterGlint(i0,i1,j0,j1);drawPitDark(i0,i1,j0,j1);
   /* the cracks: drawn after the light layer, so they stay pure black (no torch warmth or haze on them) and their eyes red. The player's lit copy still draws over them */
   for(const n of nests){if(n.covered||n.kind==='mound'||n.state==='dead'||NESTB(n)||!vis(n.tx,n.ty,2))continue;const x=X(n.tx+.5),y=Y(n.ty+.5),c=n.th.col;ctx.save();if(n.flash>0)ctx.globalAlpha=.6;
@@ -6760,7 +6760,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
     const wL=warmAt(i0c,r+1.2),wR=warmAt(i0c+2,r+1.2);if(wL>.02||wR>.02){ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(x0,0,x1,0);g2.addColorStop(0,`rgba(255,175,100,${Math.min(.2,wL*.13).toFixed(3)})`);g2.addColorStop(1,`rgba(255,175,100,${Math.min(.2,wR*.13).toFixed(3)})`);ctx.fillStyle=g2;ctx.fillRect(x0,top,x1-x0,yb-doorH*TS-top);ctx.restore()}
     const al=Math.max(0,(BL+BR)/2-.3)*.45;if(al>.02){ctx.fillStyle=`rgba(90,140,230,${al.toFixed(3)})`;ctx.fillRect(x0,top,x1-x0,e)}}
   if(draw.late&&draw.late.length){for(const f of draw.late)f();draw.late.length=0}if(gard&&gard.mist){const sv=ctx;ctx.save();ctx.imageSmoothingEnabled=false;gDrawMist(0,i0,i1,1);ctx.restore();ctx=sv}/* the mist at the doors goes on after them, so it hangs in front of the wall's foot */
-  if(wallMain)ctx=wallMain;endWallLayer();if(!STB())drawBalcView();depthSpill();
+  if(wallMain)ctx=wallMain;endWallLayer();if(!STB())drawBalcView();depthSpill();if(NESA&&gard)nesMoths(vis,0);/* moths fly: outdoors over the grass and everything on the ground */
   const drawPlayerLit=()=>{if(draw.eyeIn||P.cocoon||(PUBM&&PUB&&PUB.hideP))return;/* the pub: seated or slumped, he is drawn by the scene *//* wrapped: drawn with the other cocoons */if(!draw.pa){draw.pa=document.createElement('canvas');draw.pb=document.createElement('canvas');draw.pax=draw.pa.getContext('2d');draw.pbx=draw.pb.getContext('2d')}const pa=draw.pa,pb=draw.pb,a=draw.pax,b=draw.pbx,wc=Math.ceil(TS*3.4*dpr)/dpr,hc=Math.ceil(TS*(OLDMAN||NESA?4.6:3.4)*dpr)/dpr,w=Math.round(wc*dpr),h=Math.round(hc*dpr);/* whole pixels, so the layer is never squeezed when it is drawn back */if(pa.width!==w||pa.height!==h){pa.width=pb.width=w;pa.height=pb.height=h}
     const ua=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),ox=NESA?gx0+Math.round((X(P.x)-wc/2-gx0)/ua)*ua:X(P.x)-wc/2,oy=NESA?gy0+Math.round((Y(P.y)-hc*(OLDMAN||NESA?.74:.62)-gy0)/ua)*ua:Y(P.y)-hc*(OLDMAN||NESA?.74:.62);/* nes: his layer sits on the world's art-pixel grid too */a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-ox*dpr,-oy*dpr);const sv=ctx;ctx=a;P._tk=null;drawPlayerK();ctx=sv;a.setTransform(1,0,0,1,0,0);
 let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of water round his feet, eased, so he sinks gradually as he walks in and rises as he walks out (owner, Dec 9) */let n=0,c=0;for(let b2=-1;b2<=1;b2++)for(let a2=-1;a2<=1;a2++){const k2=Math.floor(P.x+a2*.7)+Math.floor(P.y+.2+b2*.6)*W;n++;c+=wetD(k2)}/* knee deep counts more (the crypt's sinks) */const tg=c/n;if(draw.wdF!==draw.fn){draw.wdF=draw.fn;P.wd=(P.wd??tg)+(tg-(P.wd??tg))*Math.min(1,.12)}wd=P.wd||0}else P.wd=0;
@@ -9871,11 +9871,13 @@ function nesCritPx(D,w,h,o,P){const{sdx,sdy,rimOn,lit,back,fl}=P;
     if(rimOn){const ex=x+sdx,ey=y+sdy,e2x=x+sdx*2,e2y=y+sdy*2,edge=(sdx||sdy)&&(ex<0||ey<0||ex>=w||ey>=h||K[ey*w+ex]<0)&&!away&&(soft||e2x<0||e2y<0||e2x>=w||e2y>=h||K[e2y*w+e2x]<0)&&!(soft&&(y>fy62||(y<h-1&&K[i+w]<0))),bk=soft&&back&&y<h-1&&K[i+w]>=0&&((y>0&&K[i-w]<0)||(x>0&&x<w-1&&K[i-1]<0&&K[i+1]>=0)||(x<w-1&&x>0&&K[i+1]<0&&K[i-1]>=0));/* only on parts at least two pixels thick: a leg lit on both sides would read as bone */if(edge||bk){r=208;gg=106;b=80}}/* a bug: the rim only on the edge facing the flame, never round a backlit outline (thin parts lit on both sides read pale) */
     if(fl){r=255;gg=254;b=246}/* the hit: one frame of the flame's white */out[q]=r;out[q+1]=gg;out[q+2]=b;out[q+3]=255}
 }
-function nesMoths(vis){/* nes: the moths glow, so they are drawn over the dark as small sprites: pale blue wings that beat, a white body, a black outline */
-  const u=Math.max(1,Math.round(TS/16)),x0=X(0),y0=Y(0),SN=v=>Math.round(v*dpr)/dpr/* whole canvas pixels: a part-covered pixel would blend and lose its colour */,OPEN=['.WW.WW.','WWWBWWW','.WWBWW.','..W.W..'],SHUT=['.......','..WBW..','.WWBWW.','..W.W..'];
-  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.shadowBlur=0;ctx.translate(shx,shy);for(const m of mites){if(m.dead||m.kind!=='moth'||!vis(m.x,m.y)||!SEEN(m.x,m.y,m))continue;const G=Math.sin(t*34+m.ph)>0?OPEN:SHUT,px=SN(X(m.x))-3*u,py=SN(Y(m.y)-TS*.3)-2*u;
+function nesMoths(vis,sh=1){/* nes: the moths glow, so they are drawn over the dark as small sprites: blue wings that beat, a pale blue body, a black outline. Kept in the keep mask in their own blue (MOTH_BLUE), so the palette leaves them as drawn and the eye glow gives them its two-step halo (eye-glow.js) */
+  const u=Math.max(1,Math.round(TS/16)),SN=v=>Math.round(v*dpr)/dpr/* whole canvas pixels: a part-covered pixel would blend and lose its colour */,OPEN=['.WW.WW.','WWWBWWW','.WWBWW.','..W.W..'],SHUT=['.......','..WBW..','.WWBWW.','..W.W..'];
+  const L=[];for(const m of mites){if(m.dead||m.kind!=='moth'||!vis(m.x,m.y)||!SEEN(m.x,m.y,m))continue;L.push(m)}if(!L.length)return;
+  const one=()=>{ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.shadowBlur=0;if(sh)ctx.translate(shx,shy);for(const m of L){const G=Math.sin(t*34+m.ph)>0?OPEN:SHUT,px=SN(X(m.x))-3*u,py=SN(Y(m.y)-TS*.3)-2*u;
     ctx.fillStyle='#000';for(let r=0;r<4;r++)for(let c=0;c<7;c++)if(G[r][c]!=='.')for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])ctx.fillRect(px+(c+a)*u,py+(r+b)*u,u,u);
-    for(let r=0;r<4;r++)for(let c=0;c<7;c++){const k=G[r][c];if(k==='.')continue;ctx.fillStyle=k==='B'?'#e8f6ff':'#5aa0ff';ctx.fillRect(px+c*u,py+r*u,u,u)}}ctx.restore()}
+    for(let r=0;r<4;r++)for(let c=0;c<7;c++){const k=G[r][c];if(k==='.')continue;ctx.fillStyle=k==='B'?'#a8d4ff':MOTH_BLUE;ctx.fillRect(px+c*u,py+r*u,u,u)}}ctx.restore()};
+  nesKeep(one)}
 function nesFlat(c,lich){if(!c||c._nf)return c&&c._nf;const w=c.width,h=c.height,g=c.getContext('2d'),im=g.getImageData(0,0,w,h),D=im.data,L=new Float32Array(w*h).fill(-1);let sr=0,sg=0,sb=0,n=0;const ls=[];
   for(let q=0;q<w*h;q++){if(D[q*4+3]<128)continue;const r=D[q*4],gg=D[q*4+1],b=D[q*4+2];L[q]=Math.max(r,gg,b);sr+=r;sg+=gg;sb+=b;n++;ls.push(L[q])}
   const o=document.createElement('canvas');o.width=w;o.height=h;if(!n){c._nf=o;return o}ls.sort((a,b)=>a-b);const t1=ls[Math.floor(n*.3)],t2=ls[Math.floor(n*.82)],m=Math.max(1,Math.max(sr,sg,sb)/n),base=[sr/n/m,sg/n/m,sb/n/m];
@@ -13705,12 +13707,12 @@ function benchEnd(){const B=BENCH,R=B?B.R:[];toTitle();let held=-1;for(const r o
   card.innerHTML=`<h1>Speed test · ${dev}</h1><h2>${verdict}</h2><div id="modes" style="margin:0 0 12px"><span class="go mode watch" data-bact="back">Back</span></div><div style="display:flex;gap:28px;justify-content:center;align-items:flex-start;flex-wrap:nowrap;width:max-content;max-width:96vw;margin:0 auto"><table class="bench"><tr><th>Bugs on screen</th><th>Average fps</th><th>Worst 5%</th><th>60?</th></tr>${R.map(r=>`<tr><td>${r.live}</td><td>${r.fps.toFixed(0)}</td><td>${r.low.toFixed(0)}</td><td class="${r.ok?'ok':'no'}">${r.ok?'✓':'✗'}</td></tr>`).join('')}</table>${benchProfTable(B,R)}</div><div class="note">${info}</div>`;
   BENCHSHOW=true}
 function benchCopy(el){const done=()=>{el.firstChild.textContent='Copied'},fb=()=>{const ta=card.querySelector('textarea');ta.select();try{document.execCommand('copy')}catch(e){}done()};try{navigator.clipboard.writeText(BENCHTXT).then(done,fb)}catch(e){fb()}}
-/* Eye glow: bug and creature eyes give off a small glow in the NES look, and nothing else does (pickups, props and orbs never glow).
+/* Eye glow: bug and creature eyes, and ember moths, give off a small glow in the NES look, and nothing else does (pickups, props and orbs never glow).
    One small pass at art-pixel size finds the eye pixels (the neon green #39ff14 on the frame or in the keep mask, the red eyes' own #ff0830 in the mask) and
    writes a two-step halo round each: the four pixels touching an eye at half its colour, the next ring out at a quarter. The palette
    pass then shows the halo colour wherever it is brighter than what's there (never darkens), so the glow is flat pixels on the art grid, two hard steps,
    no blur. Cost: one texture read a screen pixel, plus 25 per art pixel in the small pass. RETRO.eg=0 turns it off. */
-const EYE_RED='#ff0830';/* the red eyes (dragonflies, striders): the life bars' red with a hair less green, so the mask can tell them apart */
+const EYE_RED='#ff0830';const MOTH_BLUE='#3c8cff';/* ember moths' wings: kept in the mask in this blue, they glow like eyes (Dec 15: moths are the other thing that glows) *//* the red eyes (dragonflies, striders): the life bars' red with a hair less green, so the mask can tell them apart */
 function eyeGlowInit(gl,sh){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
   gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision mediump float;uniform sampler2D t;uniform sampler2D cmk;uniform float cmOn;uniform vec2 src;uniform vec2 off;uniform float apx;uniform sampler2D pm;uniform vec4 pr;
 vec2 tc(vec2 g){vec2 q=floor((g+.5)*apx+off)+.5;return vec2(q.x,src.y-q.y)/src;}
@@ -13718,10 +13720,11 @@ bool him(vec2 g,vec3 c){vec2 cp=(g+.5)*apx+off,mq=(floor(cp)+.5-pr.xy)/max(pr.zw
 float eye(vec2 g){vec3 c=texture2D(t,tc(g)).rgb;vec4 m=cmOn>.5?texture2D(cmk,tc(g)):vec4(0.);bool mg=m.a>.5&&m.g>.9&&m.r<.3&&m.b<.15;
   if(mg&&(max(c.r,max(c.g,c.b))<.03||(c.g>=c.r&&c.g>=c.b*.8)))return 1.;/* green in the keep mask, and what's on screen there is the eye */
   if(m.a<.5&&c.g>.55&&c.g>c.r*1.7&&c.g>c.b*1.7&&!him(g,c))return 1.;/* drawn green on the frame (the palette pass makes these the neon); something else kept in the mask there (the forest's mist) is not an eye */
-  if(m.a>.5&&m.r>.95&&m.g<.055&&m.b>.12&&m.b<.26)return 2.;/* the red eyes, marked in the mask (a strider's apart from its pool) */return 0.;}
+  if(m.a>.5&&m.r>.95&&m.g<.055&&m.b>.12&&m.b<.26)return 2.;/* the red eyes, marked in the mask (a strider's apart from its pool) */
+  if(m.a>.5&&m.b>.97&&m.g>.52&&m.g<.58&&m.r>.21&&m.r<.26)return 3.;/* a moth's wings (MOTH_BLUE in the mask) */return 0.;}
 void main(){vec2 g=floor(gl_FragCoord.xy)-1.;if(eye(g)>0.){gl_FragColor=vec4(0.);return;}
   float s=0.,k=0.;for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){float d2=float(i*i+j*j);if(d2<1.||d2>4.)continue;float e=eye(g+vec2(float(i),float(j)));if(e>0.){float w=d2<1.5?.5:.25;if(w>s){s=w;k=e;}}}
-  vec3 col=k>1.5?vec3(1.,.031,.188):vec3(.224,1.,.078);gl_FragColor=s>0.?vec4(col*s,1.):vec4(0.);}`));
+  vec3 col=k>2.5?vec3(.235,.549,1.):k>1.5?vec3(1.,.031,.188):vec3(.224,1.,.078);gl_FragColor=s>0.?vec4(col*s,1.):vec4(0.);}`));
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;
   const tx=gl.createTexture(),fb=gl.createFramebuffer();gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,tx);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.activeTexture(gl.TEXTURE0);
   const U=n=>gl.getUniformLocation(p,n);return{p,tx,fb,w:0,h:0,a:gl.getAttribLocation(p,'a'),t:U('t'),cmk:U('cmk'),cmOn:U('cmOn'),pm:U('pm'),pr:U('pr'),src:U('src'),off:U('off'),apx:U('apx')}}
