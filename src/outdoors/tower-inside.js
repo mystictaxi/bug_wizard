@@ -6,9 +6,13 @@ let TWKEEP=null,TWIN={chest:null};
 /* on entering: the chest on the second floor (the wading boots, unless you have them) */
 /* the bog tower's chest, set down with the map (before the floor's terrain is built) */
 function twInChestPut(){if(!TWM||!L1.chest)return;const[x,y]=L1.chest;for(let a=0;a<2;a++){const k=x+a+y*W;solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}}
+const TWB={BACK:25/* s till a taken pair comes back */};
+function twBombPut(b){drops.push({x:b.x,y:b.y,kind:'bombs',v:2,life:1e9,twb:1})}
+function twBombTick(dt){for(const b of TWIN.bombs||[]){if(drops.some(d=>d.kind==='bombs'&&Math.hypot(d.x-b.x,d.y-b.y)<.6)){b.t=0;continue}b.t+=dt;if(b.t>=TWB.BACK&&Math.hypot(P.x-b.x,P.y-b.y)>4){b.t=0;twBombPut(b)}}}
 function twInReset(){TWIN={chest:null,wins:[],s:null,cd:2};if(!TWM)return;
   if(L1.chest){const[x,y]=L1.chest,ks=[x+y*W,x+1+y*W];if(BOOTS)for(const k of ks)furn[k]=FT.CHESTO;TWIN.chest={x,y,ks}}/* set down with the map (l1-build): open already if you have the boots */
   for(const[x,y]of L1.slits||[])TWIN.wins.push({x,y,dust:0});
+  /* bombs lying on each floor (for the statue up top); taken, they come back a while later (twInTick) */TWIN.bombs=(L1.bombs||[]).map(([x,y])=>({x:x+.5,y:y+.5,t:0}));for(const b of TWIN.bombs)twBombPut(b);
   /* millipedes on the ground floor: in off the mud, all over it (not by the door you come in at) */if(!STUDIO&&L1.milli){const[x0,y0,w0,h0,n]=L1.milli;let k=0;for(let q=0;q<80&&k<n;q++){const x=x0+Math.random()*w0,y=y0+Math.random()*h0;const st=L1.start||[0,0];if(Math.hypot(x-st[0],y-st[1])<3.5)continue;const b=mites.length;spawnSmall('milli',x,y,null);if(mites.length>b)k++}}}
 /* ---- the tail through the slits: it winds (grit and a scrape at the slit), then the barb spears in, a few tiles across the floor toward where
    you stood, holds, and draws back out. Only near you, one at a time, while the great dragonfly lives. */
@@ -16,7 +20,7 @@ const TWS={WIND:.75,STAB:.16,HOLD:.4,BACK:.45,LEN:3.6/* tiles it reaches in */,Z
 function twAlive(){const e=TWKEEP&&TWKEEP.e;return!e||e.hp>0&&e.st!=='dead'&&e.st!=='die'}
 function twSlitAt(w){return[w.x+.5,w.y-.02]}
 function twTailTip(s){const[sx,sy]=twSlitAt(s.w),f=s.ph==='stab'?Math.min(1,s.t/TWS.STAB):s.ph==='hold'?1:s.ph==='back'?1-Math.min(1,s.t/TWS.BACK):0;return[sx+Math.sin(s.a)*TWS.LEN*f,sy+Math.cos(s.a)*TWS.LEN*f,f]}
-function twInTick(dt){if(!TWM||state!=='play'||DTR.on)return;for(const w of TWIN.wins)w.dust=Math.max(0,w.dust-dt);const s=TWIN.s;
+function twInTick(dt){if(!TWM||state!=='play'||DTR.on)return;twBombTick(dt);for(const w of TWIN.wins)w.dust=Math.max(0,w.dust-dt);const s=TWIN.s;
   if(!s){if(!twAlive()||P.lad||P.hp<=0)return;TWIN.cd-=dt;if(TWIN.cd>0)return;let best=null,bd=TWS.NEAR;for(const w of TWIN.wins){const[sx,sy]=twSlitAt(w),d=Math.hypot(P.x-sx,P.y-sy);if(d<bd&&P.y>sy&&P.y-sy<TWS.LEN+2.5){bd=d;best=w}}
     if(!best){TWIN.cd=.5;return}TWIN.s={w:best,ph:'wind',t:0,a:0,hit:0};best.dust=TWS.WIND;sfx('crack');return}
   s.t+=dt;const[sx,sy]=twSlitAt(s.w);
