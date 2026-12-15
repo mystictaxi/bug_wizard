@@ -183,7 +183,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `zones/spawning.js` | 24 | zoneRoom, inZone, flankPos, HUG_T, wallsBy, cornerTick, rainbowNear, wallSpawn, spawnPack, NEST_SINK, nestAtTile |
 | `zones/nests.js` | 114 | nestClear, webN, nestWebs, nestChokes, chokeSeal, chokeClear, chokeOpen, chokeTick, rubbleBlocks, RUBC, drawRubble, drawRubbleFloor, drawLintel, chokeOver, nestWebsBurn, NESTR, NEST_CLEAR, nestHpPh, nestBurn, nestGuard, wake, hurtNest, SEAR_DT, nestSear, killNest, HIVE_T, swarmLocusts, antRing, updEvents |
 | `world/dust-scouts.js` | 57 | DUST_N, dustSpot, updDust, SCOUT_MAX, TERR, buildTerr, stoneStep, wetTile, terrN, terrLive, terrClear, cyKind, apCentT, apScatter, FOREST_GAP, cyBeetles, updScouts, updChasms, updWallBugs |
-| `render/sight.js` | 19 | lightLv, sightClr, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
+| `render/sight.js` | 20 | lightLv, sightClr, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
+| `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
 | `props/furniture-burning.js` | 67 | scorchRunner, runnerFire, RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
@@ -336,7 +337,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/undead/skull-chain.js` | 466 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
 | `creatures/undead/skull-burp.js` | 45 | SK_BURP, skGas, SKG_COL, skGasA, skGasR, skGasIn, skullBurp, skullBurpTell, skGasTick, skGasQueue, top0, skGasDraw |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
-| `render/lights.js` | 50 | drawLights, dodgeOp, drawLights0 |
+| `render/lights.js` | 52 | drawLights, dodgeOp, drawLights0 |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
 | `render/eye-glow.js` | 27 | EYE_RED, eyeGlowInit, eyeGlowRun |
 | `render/crt-shader.js` | 81 | RETRO, retroInit, sh, mat3, b, tx, t2, vec3, crtRowsInit, crtRows, retroOv, retroFx, g, N |

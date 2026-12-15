@@ -1,0 +1,29 @@
+{
+ "title": "Cutscene pans in the bog: a torch goes with the camera",
+ "note": "The great dragonfly's first sight of you: the camera goes up to it on its tower while the player stands back on the walk. Before / after, with and without the CRT.",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "settle": 165,
+ "each": "window._ces=window._ces||cineEyeSet;cineEyeSet=window._ces;turts.length=0;hatches.length=0;dflies.length=0;salas.length=0;P.auto=0;AUTO=0;{const T=bogTowers[0],e=dfbs[0],[cx,cy]=towerC(T),[x,y]=gard.arena.end;T.statue=1;e.pin=0;e.awake=1;e.st='statue';e.z=dfbZ(e,'statue');P.x=x;P.y=y;P.d8=2;camX=P.x;camY=P.y;dfCine={e,t:0,x0:camX,y0:camY}}",
+ "cols": [
+  {
+   "label": "No CRT",
+   "js": "RETRO.m=0"
+  },
+  {
+   "label": "CRT",
+   "js": "RETRO.m=1"
+  }
+ ],
+ "rows": [
+  {
+   "label": "Before",
+   "js": "cineEyeSet=()=>{CEYE=null}"
+  },
+  {
+   "label": "Torch with the camera",
+   "js": ""
+  }
+ ]
+}

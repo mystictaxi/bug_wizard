@@ -3,7 +3,8 @@ function lightLv(x,y){if(UNLIT)return 1;// how much of the darkness overlay is l
   if(d<1.6)keep*=1-.8*(1-d/1.6);
   for(const l of lastLs){const cl=l[5];if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0+1||y>cl.y1))continue;const dd=Math.hypot(l[0]-x,l[1]-y);if(dd<l[2])keep*=1-l[3]*(1-dd/l[2])}
   return 1-keep}
-function sightClr(x0,y0,x1,y1){if(UNLIT)return true;// same blockers as the light polygons (visPoly)
+function sightClr(x0,y0,x1,y1){if(UNLIT)return true;if(CEYE&&x0===P.x&&y0===P.y&&(CEYE.open||sightClr0(CEYE.x,CEYE.y,x1,y1)))return true;/* a scene's camera torch: seen from there too */return sightClr0(x0,y0,x1,y1)}
+function sightClr0(x0,y0,x1,y1){// same blockers as the light polygons (visPoly)
   const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.25);for(let q=1;q<n;q++){const v=solid[Math.floor(x0+(x1-x0)*q/n)+Math.floor(y0+(y1-y0)*q/n)*W];if(v===1||v===6||v===4||v===7)return false}return true}
 function faceSeen(x,wy){if(UNLIT)return true;// a wall face is seen only from its own side: the floor at its foot (row wy) must be in the player's line of sight
   return sightClr(P.x,P.y,x,wy+.05)}

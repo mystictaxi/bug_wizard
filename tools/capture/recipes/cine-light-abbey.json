@@ -1,0 +1,25 @@
+{
+ "title": "Cutscene pans: a torch goes with the camera",
+ "note": "The horde at prayer in the choir, caught mid-hold while the player waits at the nave's south end. Before: all the light round the player, off screen. After: a torch rides with the camera, fading in once the view is a few tiles off the player; normal play is unchanged.",
+ "map": "crypt",
+ "look": "nes",
+ "view": "full",
+ "settle": 100,
+ "each": "window._ces=window._ces||cineEyeSet;cineEyeSet=window._ces;mapSeed=7919;start();introT=0;banner=null;mites.length=0;parts.length=0;skCine=null;chCine=null;bwCine=null;P.auto=0;AUTO=0;",
+ "cols": [
+  {
+   "label": "The dead at prayer in the choir",
+   "js": "{const r=L1.regions.find(q=>q.id==='ab_nave'),[x,y,w,h]=r.rects[0];P.x=x+w/2;P.y=y+h-1.5;P.d8=6;camX=P.x;camY=P.y;L1.church=null;cryptChurchTick.seen=0;cryptChurchTick(1)}"
+  }
+ ],
+ "rows": [
+  {
+   "label": "Before",
+   "js": "cineEyeSet=()=>{CEYE=null}"
+  },
+  {
+   "label": "Torch with the camera",
+   "js": ""
+  }
+ ]
+}
