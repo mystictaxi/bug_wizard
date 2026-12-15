@@ -1,0 +1,14 @@
+{
+ "title": "Menu and HUD text",
+ "note": "The bog at 1280x800, paused: the cursor's name under the view, the menu lines, the corner toggles",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "scale": 1,
+ "each": "BOOTS=1;P.key=true;modStrip();modGive('fork',2);charges=3",
+ "rows": [
+  {"label": "Paused, on the flamethrower", "js": "pauseGame();INV.sel='flame'"},
+  {"label": "Paused, on the boots", "js": "pauseGame();INV.sel='boots'"}
+ ],
+ "settle": 6
+}

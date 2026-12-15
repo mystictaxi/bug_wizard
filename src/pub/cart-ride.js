@@ -32,7 +32,7 @@ function rideInit(){const G=gard,x=RIDE_K.x0;RIDE={ph:'ride',T:0,x,y:G.roadY(x),
   P.face=3;P.d8=0;P.vx=P.vy=0;P.z=0;P.fly=null;rideSeat();camX=rideCamX();camY=rideCamY();RIDEFADE=1;rideCanvas()}
 // where things are: the cart's middle (x, y) is the road under its axle; you sit just behind the near board, at the back
 function rideSeat(){const R=RIDE;P.weapon='sword';/* riding, the flamethrower is slung on his back, its torch up over his shoulder (the driver's "gadget") */P.x=R.x-R.dir*.5;P.y=R.y-.75}
-function rideBars(){const s=VIEW.on?VIEW.s:Math.min(VW,VH),ph=VW<700;return{top:Math.round(s*.09),bot:Math.round(Math.max(ph?92:118,s*.16))}}
+function rideBars(){const s=VIEW.on?VIEW.s:Math.min(VW,VH),ph=VW<700;return{top:Math.round(s*.09),bot:Math.round(Math.max(ph?100:180,s*.16))}}
 function rideCamX(){const R=RIDE;return R.ph==='leave'||R.ph==='alone'||R.ph==='out'?P.x-R.cam:R.x+R.dir*(.9+RIDE_GAP/32)}/* the middle of the cart and snail together */
 function rideCamY(){const R=RIDE,B=rideBars(),y=R.ph==='leave'||R.ph==='alone'||R.ph==='out'||R.ph==='hop'?P.y-.9:R.y-1.25;return y-(B.top-B.bot)/2/(TS*(ZOOM.s||1))}
 function rideSay(lines,next){const R=RIDE;R.lines=lines;R.line=0;R.tp=0;R.lT=0;R.next=next;pubBlip()}
@@ -142,11 +142,11 @@ function rideDraw(){const c=RIDEC;if(!c)return;const on=state==='play'&&(RIDE||R
   if(RIDE){const R=RIDE,P_=TALK_PAL,V=VIEW,vx=Math.round((V.on?V.x:0)*dp),vy=Math.round((V.on?V.y:0)*dp),vs=Math.round((V.on?V.s:Math.min(VW,VH))*dp),vw=V.on?vs:w,vh=V.on?vs:h,B=rideBars(),th=Math.round(B.top*dp),bh=Math.round(B.bot*dp);
     g.fillStyle='#000';if(V.on){g.fillRect(0,0,w,vy);g.fillRect(0,vy+vh,w,h-vy-vh);g.fillRect(0,vy,vx,vh);g.fillRect(vx+vw,vy,w-vx-vw,vh)}
     g.fillRect(vx,vy,vw,th);g.fillRect(vx,vy+vh-bh,vw,bh);
-    const ph=VW<700,U=Math.max(1,Math.round((ph?2:3)*dp)),PU=U,pad=4*U;
-    {const lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*6-1)*U,sx=vx+vw-pad-sw,sy=vy+Math.round((th-7*U)/2);tText(g,lab,sx,sy,U,P_.P);R.skipB=[(sx-pad)/dp,vy/dp,(sw+pad*2)/dp,th/dp]}
+    const ph=VW<700,U=Math.max(1,Math.round((ph?2:4)*dp)),PU=Math.max(1,Math.round((ph?2:3)*dp)),pad=3*U;
+    {const lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*7-1)*U,sx=vx+vw-pad-sw,sy=vy+Math.round((th-7*U)/2);tBig(g,lab,sx,sy,U,P_.P);R.skipB=[(sx-pad)/dp,vy/dp,(sw+pad*2)/dp,th/dp]}
     const ln=rideLine();if(ln){const sp=RIDE_WHO[ln.who],y0=vy+vh-bh,pw=32*PU,fx=vx+pad+PU,fy=y0+Math.round((bh-pw)/2);g.fillStyle=P_.B;g.fillRect(vx,y0,vw,Math.max(1,Math.round(dp)));
       g.fillStyle=P_.P;g.fillRect(fx-PU,fy-PU,pw+2*PU,pw+2*PU);g.drawImage(faceCan(sp.face),0,0,32,32,fx,fy,pw,pw);
-      const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((vx+vw-tx-pad)/(6*U)));tText(g,sp.name,tx,fy,U,P_.T);tWrap(ln.text.slice(0,Math.floor(R.tp)),cols).slice(0,3).forEach((l,i)=>tText(g,l,tx,fy+10*U*(i+1)+2*U,U,P_.w))}}
+      const tx=fx+pw+PU+Math.round(pad*1.5);let u=U;/* a long line that needs a fourth row steps down a size */while(u>2&&tWrap(ln.text,Math.max(8,Math.floor((vx+vw-tx-pad)/(7*u)))).length>3)u--;const cols=Math.max(8,Math.floor((vx+vw-tx-pad)/(7*u)));tBig(g,sp.name,tx,fy,u,P_.T);tWrap(ln.text,cols).slice(0,3).forEach((l,i)=>{const n=Math.max(0,Math.min(l.length,Math.floor(R.tp)-tWrap(ln.text,cols).slice(0,i).reduce((a,q)=>a+q.length+1,0)));if(n)tBig(g,l.slice(0,n),tx,fy+10*u*(i+1)+2*u,u,P_.w)})}}
   if(RIDEFADE>.003){g.fillStyle=`rgba(0,0,0,${Math.min(1,RIDEFADE).toFixed(3)})`;g.fillRect(0,0,w,h)}}
 // keys while it plays: Esc skips, anything else moves the talk on (M and L still mute and switch the look)
 addEventListener('keydown',e=>{if(!RIDE||state!=='play')return;const k=e.key.toLowerCase();if(k==='m'||k==='l'||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;unlockAudio();
