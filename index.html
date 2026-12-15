@@ -11974,6 +11974,7 @@ piece('dragonfly',{kind:'bug',bug:'dfly',label:'Dragonfly',studio:['dfly'],drawn
 let dflies=[];
 const DF={HP:1.5,Z:13/* flying at his shoulder, art px */,AGGRO:6.5,LEASH:12,DIVE:12,REACH:.62,AIM:.38,MAX_AT:2,c:new Map(),g:new Map()};
 const DF_RAMP={b:['#0e1a3a','#183165','#2c55a0','#3a6cc0']/* the body: blue, lighter than the other bugs so it shows on the black and brown bog */,c:['#0a1228','#122650','#1e3e78','#2c55a0']/* the tail's darker rings */,w:['#241c40','#806bb8','#9582d1','#a895de']/* pale lavender wings */,m:['#000000','#1a0c10','#3f263f','#3f263f']/* the mouth */};
+/* the wing beat, as the salamander's walk: level, up, level, down (three drawings) */const DF_BEAT=[1,0,1,2];
 /* the dragonfly in its own space (x forward, art px), wing beat fr 0..2 (up, level, down), bite: the mouth open */
 function dflyParts(fr,bite){const P=[],S=.6;
   P.push({x:9*S,y:0,z:0,a:1.8,b:1.9,c:1.8,m:'b'});/* the head */
@@ -11992,7 +11993,7 @@ function dflyArt(v,mir,fr,bite,L){const k=v+'|'+mir+'|'+fr+'|'+bite+'|'+L.base+'
   c=pmLit(dflyGrid(v,fr,bite),DF_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,20,{E:EYE_RED}/* red eyes, like the striders', to stand out on the green scum */,{w:1},mir);DF.c.set(k,c);return c}
 function drawDfly(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDfly(e),TS*.6,1.8);if(NESA&&!drawDfly.k){drawDfly.k=1;try{nesKeep(()=>drawDfly(e))}finally{drawDfly.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
-  const z=Math.round(e.z+(e.st==='aim'?0:Math.round(Math.sin(t*3+e.ph)*.6))),fr=e.fr0!=null?e.fr0/* held on one wing beat for a picture */:e.st==='fall'?1:Math.floor(t*(e.st==='aim'||e.st==='dive'?36:26)+e.ph*7)%3,bite=e.st==='aim'||e.st==='dive'?1:0;
+  const z=Math.round(e.z+(e.st==='aim'?0:Math.round(Math.sin(t*3+e.ph)*.6))),fr=e.fr0!=null?e.fr0/* held on one wing beat for a picture */:e.st==='aim'?0/* the bite's wind-up: wings raised, jaws open */:e.st==='dive'?2/* the strike: wings swept down */:e.st==='fall'?1:DF_BEAT[Math.floor(t*26+e.ph*7)&3],bite=e.st==='aim'||e.st==='dive'?1:0;
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */const L=pmLight(e),c=dflyArt(v,mir,fr,bite,L);ctx.drawImage(c,px-20*u,fy-(24+z)*u,c.width*u,c.height*u);ctx.restore();
 }/* no life bar: one touch of flame or a cut finishes it */
 function dflyLive(e){return e.st!=='fall'}
@@ -12026,7 +12027,7 @@ function dflyUpdate(dt){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&G
     const v=Math.hypot(e.vx,e.vy);if(e.st!=='aim'){if(v>1.2)e.h=Math.atan2(e.vy,e.vx);else if(e.st==='stalk'&&Math.random()<dt*4)e.h=Math.atan2(P.y-e.y,P.x-e.x)/* it snaps round to you now and then */}}
   dflies=dflies.filter(e=>!e.gone)}
 /* the studio's dragonfly: pinned, turned toward the player, the chosen action looped */
-function dflyStudio(e,dt){const a=STUDIO.anim||'idle';if(a==='bite'){if(e.k>1.2)e.k=0;e.st=e.k<.5?'aim':'hover'}else if(a==='die'){if(e.st!=='fall'||e.k>1.4){e.st='fall';e.k=0;e.z=DF.Z}e.z=Math.max(0,DF.Z-e.k*40)}else{e.st='hover';e.z=DF.Z}}
+function dflyStudio(e,dt){const a=STUDIO.anim||'idle';if(a==='bite'){if(e.k>1.2)e.k=0;e.st=e.k<.4?'aim':e.k<.7?'dive':'hover'}else if(a==='die'){if(e.st!=='fall'||e.k>1.4){e.st='fall';e.k=0;e.z=DF.Z}e.z=Math.max(0,DF.Z-e.k*40)}else{e.st='hover';e.z=DF.Z}}
 // THE GREAT DRAGONFLY (the bog's boss; design bible: Region layout, the Bog). One of the bog's dragonflies grown monstrous: a blue body
 // its wings wider than a hut, its long ringed tail many times his height, four smoky lavender wings, and a long ringed tail that hangs and curls under it. Where its face should be
 // is a big bare skull like a ghoul's: black sockets with a red eye sunk in each, a row of teeth, and a dragonfly's jaws hanging off it.
