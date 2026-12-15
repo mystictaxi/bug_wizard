@@ -1,0 +1,53 @@
+// ---- inside the bog's old tower (levels/tower.json, #tower): two floors, each its own walled-off room of the one map, a ladder up the
+// north wall of each (src/world/ladders.js). The door at the tower's foot leads in and the notch you come in by leads back out
+// (src/world/door-travel.js); the second floor's ladder comes out on the tower's top, back in the bog. The great dragonfly can't get in,
+// but its tail spears in through the window slits: keep clear of them. The bog is kept as you left it while you're in here (TWKEEP).
+let TWKEEP=null,TWIN={chest:null};
+/* on entering: the chest on the second floor (the wading boots, unless you have them) */
+/* the bog tower's chest, set down with the map (before the floor's terrain is built) */
+function twInChestPut(){if(!TWM||!L1.chest)return;const[x,y]=L1.chest;for(let a=0;a<2;a++){const k=x+a+y*W;solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}}
+function twInReset(){TWIN={chest:null,wins:[],s:null,cd:2};if(!TWM)return;
+  if(L1.chest){const[x,y]=L1.chest,ks=[x+y*W,x+1+y*W];if(BOOTS)for(const k of ks)furn[k]=FT.CHESTO;TWIN.chest={x,y,ks}}/* set down with the map (l1-build): open already if you have the boots */
+  for(const[x,y]of L1.slits||[])TWIN.wins.push({x,y,dust:0})}
+/* ---- the tail through the slits: it winds (grit and a scrape at the slit), then the barb spears in, a few tiles across the floor toward where
+   you stood, holds, and draws back out. Only near you, one at a time, while the great dragonfly lives. */
+const TWS={WIND:.75,STAB:.16,HOLD:.4,BACK:.45,LEN:3.6/* tiles it reaches in */,Z:.9/* tiles over the floor */,R:.55/* how close to its line hurts */,DMG:2,CD:[1.4,3],NEAR:5,AIM:.45/* rad it can turn off straight in */};
+function twAlive(){const e=TWKEEP&&TWKEEP.e;return!e||e.hp>0&&e.st!=='dead'&&e.st!=='die'}
+function twSlitAt(w){return[w.x+.5,w.y-.02]}
+function twTailTip(s){const[sx,sy]=twSlitAt(s.w),f=s.ph==='stab'?Math.min(1,s.t/TWS.STAB):s.ph==='hold'?1:s.ph==='back'?1-Math.min(1,s.t/TWS.BACK):0;return[sx+Math.sin(s.a)*TWS.LEN*f,sy+Math.cos(s.a)*TWS.LEN*f,f]}
+function twInTick(dt){if(!TWM||state!=='play'||DTR.on)return;for(const w of TWIN.wins)w.dust=Math.max(0,w.dust-dt);const s=TWIN.s;
+  if(!s){if(!twAlive()||P.lad||P.hp<=0)return;TWIN.cd-=dt;if(TWIN.cd>0)return;let best=null,bd=TWS.NEAR;for(const w of TWIN.wins){const[sx,sy]=twSlitAt(w),d=Math.hypot(P.x-sx,P.y-sy);if(d<bd&&P.y>sy&&P.y-sy<TWS.LEN+2.5){bd=d;best=w}}
+    if(!best){TWIN.cd=.5;return}TWIN.s={w:best,ph:'wind',t:0,a:0,hit:0};best.dust=TWS.WIND;sfx('crack');return}
+  s.t+=dt;const[sx,sy]=twSlitAt(s.w);
+  if(s.ph==='wind'){if(Math.random()<dt*14)parts.push({x:sx+rnd(-.3,.3),y:sy+.1,vx:rnd(-.4,.4),vy:rnd(.2,.8),life:.5,c:'#3c4170',s:.05});s.a=clamp(Math.atan2(P.x-sx,P.y-sy),-TWS.AIM,TWS.AIM)/* locks on as it goes in */;if(s.t>=TWS.WIND){s.ph='stab';s.t=0;sfx('whoosh')}return}
+  if(s.ph==='stab'||s.ph==='hold'){const[tx,ty]=twTailTip(s);if(!s.hit){const vx=tx-sx,vy=ty-sy,L2=vx*vx+vy*vy||1,q=clamp(((P.x-sx)*vx+(P.y-sy)*vy)/L2,0,1);if(Math.hypot(P.x-sx-vx*q,P.y-sy-vy*q)<TWS.R){s.hit=1;hurtPlayer(TWS.DMG);const l=Math.hypot(vx,vy)||1;P.vx+=vx/l*6;P.vy+=vy/l*6;burst(P.x,P.y,8,'#8a1010',2)}}
+    if(s.ph==='stab'&&s.t>=TWS.STAB){s.ph='hold';s.t=0;sfx('thud');shake=Math.max(shake,.15);burst(tx,ty,6,'#3c4170',2)}else if(s.ph==='hold'&&s.t>=TWS.HOLD){s.ph='back';s.t=0}return}
+  if(s.ph==='back'&&s.t>=TWS.BACK){TWIN.s=null;TWIN.cd=rnd(TWS.CD[0],TWS.CD[1])}}
+/* the slits: a tall narrow dark opening up the north wall's face, a lip of light stone round it; and the tail when it's in */
+function twInQueue(vis){if(!TWM)return;for(const w of TWIN.wins)if(vis(w.x+.5,w.y-1,4))draw.dq.push([depthRow(w.x+.5,w.y+.02),()=>twSlitDraw(w),w.x+.5,w.y]);
+  const s=TWIN.s;if(s&&s.ph!=='wind'){const[tx,ty]=twTailTip(s);draw.dq.push([Math.max(depthRow(tx,ty+.1),s.w.y+.05),()=>twTailDraw(s),tx,ty])}}
+function twSlitDraw(w){const u=Math.max(1,Math.round(TS/16)),cx=Math.round(X(w.x+.5)/u)*u,fy=Math.round(Y(w.y)/u)*u,wh=(wallH&&wallH[w.x+(w.y-1)*W])||3,face=Math.round(wh*16),
+    R=(x,y,ww,h,c)=>{ctx.fillStyle=c;ctx.fillRect(cx+x*u,fy+y*u,ww*u,h*u)},y0=-Math.min(face-6,34),y1=-12,sh=w.dust>0&&Math.floor(w.dust*20)%2;
+  R(-4,y0-2,8,y1-y0+4,'#08070a');R(-3,y0-1,6,y1-y0+2,MU('#3a4466'));R(-2,y0,4,y1-y0,'#010103');/* the stone lip, and the dark beyond */
+  R(-1,y0+1,1,y1-y0-2,'#1a1e30');if(sh)R(-2,y0+4+(Math.floor(w.dust*30)%(y1-y0-6)),4,2,MU('#5a6aa0'))/* something moving in it */}
+function twTailDraw(s){const u=Math.max(1,Math.round(TS/16)),[sx,sy]=twSlitAt(s.w),[tx,ty,f]=twTailTip(s),z=TWS.Z*TS,n=Math.max(2,Math.round(TWS.LEN*f*2.2)),B=DFB_RAMP.b,C=DFB_RAMP.c,
+    px=v=>Math.round(v/u)*u,at=q=>[px(X(sx+(tx-sx)*q)),px(Y(sy+(ty-sy)*q)-z-(1-q)*u*10)];
+  for(let i=0;i<=n;i++){const q=i/n,[x,y]=at(q),r=Math.round(7-q*3)*u;ctx.fillStyle='#08070a';ctx.fillRect(x-r-u,y-r-u,2*r+2*u,2*r+2*u);ctx.fillStyle=MU(i%2?C[1]:B[1]);ctx.fillRect(x-r,y-r,2*r,2*r);ctx.fillStyle=MU(i%2?C[2]:B[2]);ctx.fillRect(x-r,y-r,2*r,u)}
+  /* the barb: a dark spike with a hook back off each side */const[x,y]=at(1),dx=Math.sin(s.a),dy=Math.cos(s.a);ctx.fillStyle='#08070a';
+  for(let k=0;k<14;k++){const w=Math.max(1,7-Math.floor(k/2));ctx.fillRect(px(x+dx*k*u*1.4-w*u/2),px(y+dy*k*u),w*u,2*u)}/* the spike, tapering */
+  for(const sd of[-1,1])for(let k=0;k<6;k++)ctx.fillRect(px(x+dx*3*u+sd*(4+k)*u),px(y+dy*3*u-k*u*.9),u*2,u*2)/* a hook back off each side */;
+  ctx.fillStyle=MU(DFB_RAMP.o[2]);for(let k=1;k<10;k++)ctx.fillRect(px(x+dx*k*u*1.4-u),px(y+dy*k*u),u,u)/* a bone-pale edge down it */}
+/* Action: open the chest */
+function twInAct(){const c=TWIN.chest;if(!TWM||!c||P.plank||furn[c.ks[0]]!==FT.CHEST)return null;if(Math.abs(P.x-(c.x+1))>1.4||P.y<c.y+.6||P.y>c.y+2.2)return null;
+  return{k:'chest',go:twInChest,x:c.x+1,y:c.y-.5}}
+function twInChest(){const c=TWIN.chest;if(!c)return;for(const k of c.ks)furn[k]=FT.CHESTO;BOOTS=1;P.sink=0;sfx('crack');shake=Math.max(shake,.12);burst(c.x+1,c.y+.8,10,'#5a4030',2);showBanner('WADING BOOTS','the mud no longer takes you')}
+/* a ladder that climbs out of the map (ladders.js): the second floor's comes out on the tower's top */
+function ladOut(L){ladFade(0);if(L.out==='bog')towerOutTop();else dtrJump(L.out)}
+/* what the bog keeps while you're inside: the planks as laid, the statue, the great dragonfly's life */
+function towerSave(){const T=bogTowers[0];if(!T||!gard)return null;const e=dfbs[0];return{lp:gard.lp,pile:gard.lpPile,statue:T.statue,sh:T.sh,turt:window.TURTFORCE?1:0,e:e&&{hp:e.hp,st:e.st,x:e.x,y:e.y,awake:e.awake}}}
+function towerRestore(K){const T=bogTowers[0];if(!K||!T||!gard)return;if(K.lp)gard.lp=K.lp;if(K.pile)gard.lpPile=K.pile;T.statue=K.statue;T.sh=K.sh;const e=dfbs[0];
+  if(e&&K.e){e.hp=K.e.hp;e.awake=K.e.awake;if(K.e.st==='dead'||K.e.st==='die'||e.hp<=0){e.st='dead';e.x=K.e.x;e.y=K.e.y;e.z=0}else if(!T.statue&&e.st==='statue')dfbTakeOff(e)}}
+/* out on the top: up through the hatch in its roof */
+function towerOutTop(){dtrJump('bog',()=>{const T=bogTowers[0];if(!T)return;towerLv(T,2);const[hx,hy]=towerHatch(T);P.x=hx;P.y=hy-.7;P.vx=P.vy=0},6)}
+/* and back down the hatch: onto the second floor at the foot of its ladder */
+function towerInFromTop(){dtrJump('tower',()=>{const L=LADS.find(q=>q.out);if(L){P.x=L.x+.5;P.y=L.y+.9}},2)}

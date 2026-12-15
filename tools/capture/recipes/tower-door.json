@@ -1,0 +1,19 @@
+{
+ "title": "The bog tower shut again: its door, and the top with the hatch down",
+ "note": "From the island, the tower's door (the door template, into the tower). Up top, the hatch the ladder from inside comes up through.",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "anchor": "[window.AX,window.AY]",
+ "each": "banner=null;turts.length=0;hatches.length=0;dflies.length=0;salas.length=0;P.auto=0;AUTO=0;{const T=bogTowers[0],e=dfbs[0],[cx,cy]=towerC(T);P.lad=null;towerOff(T);T.statue=1;T.sh=0;P.fly=null;e.pin=1;e.awake=1;e.st='statue';[e.x,e.y]=towerStat(T);e.z=dfbZ(e,'statue');e.k=0;e.tg=null;e.h=Math.PI/2;window.T0=T;window.AX=cx;window.AY=cy}",
+ "cols": [
+  {"label": "From the island", "js": "{const T=T0;P.x=T.x+6;P.y=T.y+T.d+2.4;P.d8=6;AX=T.x+6;AY=T.y+4}"},
+  {"label": "At the door", "js": "{const T=T0;P.x=T.x+6;P.y=T.y+T.d+.5;P.d8=6;AX=T.x+6;AY=T.y+5}"},
+  {"label": "On top, by the hatch", "js": "{const T=T0;towerLv(T,2);const[hx,hy]=towerHatch(T);P.x=hx-1.6;P.y=hy+1.6;P.d8=6;AX=T.x+6;AY=P.y-towerTop(T)-1}"}
+ ],
+ "rows": [
+  {"label": "Full light", "js": "setUnlit(1)"},
+  {"label": "Night, torch", "js": "setUnlit(0)"}
+ ],
+ "settle": 2
+}

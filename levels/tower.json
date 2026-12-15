@@ -1,0 +1,144 @@
+{
+ "_notes": [
+  "inside the bog's old tower (#tower): the door at its foot leads in (door-travel), the ground floor and the second floor are two walled-off rooms of this one map, joined by a ladder (src/world/ladders.js)",
+  "ground floor: you come in at the south notch facing north; its ladder stands on the north wall. Second floor: the chest with the wading boots, and a ladder on the north wall that comes out on the tower's top, back in the bog (ladder 'out')",
+  "window slits in the north walls (\"slits\": [x, y] the tile at the wall's foot): the great dragonfly's tail spears in through them (src/outdoors/tower-inside.js)"
+ ],
+ "W": 40,
+ "H": 24,
+ "start": [
+  11,
+  16.55
+ ],
+ "supply": [
+  11,
+  16.55
+ ],
+ "regions": [
+  {
+   "id": "tw_ground",
+   "name": "Tower",
+   "kind": "room",
+   "grade": "chamber",
+   "role": "quiet",
+   "wing": "center",
+   "rot": 1,
+   "floor": "flag",
+   "rects": [
+    [
+     7,
+     8,
+     8,
+     8
+    ],
+    [
+     6,
+     9,
+     10,
+     6
+    ],
+    [
+     10,
+     16,
+     2,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "tw_upper",
+   "name": "Tower, second floor",
+   "kind": "room",
+   "grade": "chamber",
+   "role": "quiet",
+   "wing": "center",
+   "rot": 1,
+   "floor": "plank",
+   "rects": [
+    [
+     25,
+     8,
+     8,
+     8
+    ],
+    [
+     24,
+     9,
+     10,
+     6
+    ]
+   ]
+  }
+ ],
+ "ground": [],
+ "doors": [],
+ "ladders": [
+  {
+   "at": [
+    9,
+    8
+   ],
+   "to": [
+    28,
+    13
+   ]
+  },
+  {
+   "at": [
+    30,
+    8
+   ],
+   "out": "bog"
+  }
+ ],
+ "chest": [
+  26,
+  10
+ ],
+ "leave": {
+  "rect": [
+   10,
+   16,
+   2,
+   1
+  ],
+  "to": "bog"
+ },
+ "stairs": [],
+ "drop": [],
+ "piles": [],
+ "grand": {
+  "plat": [],
+  "ledge": [],
+  "up": [],
+  "side": [],
+  "front": [],
+  "mass": [],
+  "banister": [],
+  "wells": [],
+  "drop": 0,
+  "foot": 0
+ },
+ "slits": [
+  [
+   7,
+   8
+  ],
+  [
+   13,
+   8
+  ],
+  [
+   25,
+   8
+  ],
+  [
+   28,
+   8
+  ],
+  [
+   32,
+   8
+  ]
+ ]
+}

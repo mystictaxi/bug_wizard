@@ -148,6 +148,6 @@ function wdDraw0(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=
 /* every door in view goes in the depth pass at its own row (a leaf swung south stands in front of the row it hangs on) */
 function wdQueue(vis){if(!furn)return;{/* doors set down without wdPlace (the studio) */const I=wdIdx();for(let k=0;k<N;k++)if(furn[k]===FT.DOOR&&I[k]<0)wdAdopt(k)}
   for(const d of WDOORS){const cx=d.x+d.w/2;if(!vis(cx,d.y+.5,4)||wdFade(d)>=WDR.FADE)continue;if(d.st==='shut'&&!d.ks.some(k=>furn[k]===FT.DOOR))continue;wdFit(d);d.qt=t;
-    const a=wdAng(d),row=d.sw>0?d.y+(a>0?(d.leaves===2?d.w/2:d.w):0)+.45:d.y-.5/* swinging north it goes in behind the wall it hangs in: its row's walls and lintel cover the leaves */;
+    const a=wdAng(d),row=d.row!=null?d.row:d.sw>0?d.y+(a>0?(d.leaves===2?d.w/2:d.w):0)+.45:d.y-.5/* swinging north it goes in behind the wall it hangs in: its row's walls and lintel cover the leaves */;
     draw.dq.push([row,()=>{const run=()=>wdDraw(d);wdDark(d);run();if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}
       rimLight(cx,d.y+.9,.5,X(d.x)-TS*.5,Y(d.y)-TS*(2+d.w),(d.w+1)*TS,(d.w*2+3.6)*TS,run,{seen:sightClr(P.x,P.y,cx,d.y+1.15)||sightClr(P.x,P.y,cx,d.y-.15),cold:.35})},cx,d.y+.5])}}

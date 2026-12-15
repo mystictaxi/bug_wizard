@@ -12,7 +12,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    while(st.length){const k=st.pop();if(ext[k])continue;const x=k%W,y=(k/W)|0;if(room[k]>=0||near(x,y))continue;ext[k]=1;if(x>0)st.push(k-1);if(x<W-1)st.push(k+1);if(y>0)st.push(k-W);if(y<H-1)st.push(k+W)}}
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;solid[k]=room[k]>=0?0:near(x,y)?1:12}
   pit=new Uint8Array(N);chasms=[];for(const[dx,dy,dw,dh]of L1.drop){const gi=L1R.findIndex(r=>r.kind==='hall'&&r.rects.some(([x,y,w])=>dx<x+w&&x<dx+dw&&y===dy+dh+1));for(let y=dy;y<dy+dh;y++)for(let x=dx;x<dx+dw;x++){const k=x+y*W;pit[k]=1;solid[k]=9;cellOf[k]=Math.max(0,gi)}}
-  for(const o of L1.ladders||[])for(let a=0;a<2;a++){const k=o.to[0]+a+o.to[1]*W;pit[k]=1;solid[k]=9}/* a ladder's hatch in the floor above (src/world/ladders.js) */
+  for(const o of L1.ladders||[])if(o.to)for(let a=0;a<2;a++){const k=o.to[0]+a+o.to[1]*W;pit[k]=1;solid[k]=9}/* a ladder's hatch in the floor above (src/world/ladders.js) */
   // the edges: each wall tile takes the first rule in levels/edges.json whose touches it has (an indoor region, an outdoor one, the outside), and from it its piece and height.
   // Then the view rule: walls with nothing but black below them, and the south walls of halls, stay low (you see their top) so they never hide the space behind.
   wallH=new Float32Array(N);edgeOf=new Uint8Array(N).fill(255);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(solid[k]!==1)continue;let h=0,out=false,tIn=false,tOut=false;const wg=new Set();
@@ -112,8 +112,8 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    const MR0=Math.random;if(CGM)Math.random=gRng(BOG_SEED)/* the bog's layout is fixed for now (one seed), so it plays the same every time */;
    if(CYM)gardenLayout(L1R);else gard=null;
    /* nests: three of the four rooms that can hold one, picked now so no column stands in a nest's clearing */
-   NESTR=SWR?['arena']:UPGM?[]:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:Math.max(NEST_CLEAR,Math.min(rw,rh)/2-3)/* furniture goes back to the walls: the floor is the swarm's */})}
-   if(!SWR&&!PUBM&&!UPGM)placeSupports(L1R.filter(r=>r.role!=='forest'&&!(r.role==='abbey'&&!/^ab_(nave|gatep|slype|night)$/.test(r.id)))/* no columns in a forest, nor in the abbey's furnished rooms (the cloister has its own arcade) */,room,[[SCX,SCY],[L1SX,L1SY]]);
+   NESTR=SWR?['arena']:UPGM||TWM?[]:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:Math.max(NEST_CLEAR,Math.min(rw,rh)/2-3)/* furniture goes back to the walls: the floor is the swarm's */})}
+   if(!SWR&&!PUBM&&!UPGM&&!TWM)placeSupports(L1R.filter(r=>r.role!=='forest'&&!(r.role==='abbey'&&!/^ab_(nave|gatep|slype|night)$/.test(r.id)))/* no columns in a forest, nor in the abbey's furnished rooms (the cloister has its own arcade) */,room,[[SCX,SCY],[L1SX,L1SY]]);
    if(gard)gardenProps();Math.random=MR0;
    /* ground painted in the level file (an editor's floor brush): its floor pattern over the region's, patch by patch, last one on top, after the auto-dress so what you paint wins; nothing grows through litter, mud or water */
    if(L1.ground&&L1.ground.length){if(!flOv)flOv=new Int16Array(N).fill(-1);for(const[f,x,y,w,h]of L1.ground){const v=2+FLOORK.indexOf(f);if(v<2)continue;for(let yy=Math.max(0,y);yy<Math.min(H,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(W,x+w);xx++){const k=xx+yy*W;flOv[k]=v;if(gard&&WILDG.has(f)){gard.grass[k]=0;if(gard.weed)gard.weed[k]=0}}}}

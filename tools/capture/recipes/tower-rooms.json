@@ -1,0 +1,45 @@
+{
+ "title": "Inside the bog tower: ground floor and second floor",
+ "note": "In at the door (the notch, south), the ladder on the north wall; the second floor with the boots chest and the ladder up to the top. The great dragonfly's tail spears in through the window slits.",
+ "map": "tower",
+ "look": "nes",
+ "view": [
+  12,
+  11
+ ],
+ "anchor": "[window.AX,window.AY]",
+ "each": "banner=null;P.auto=0;AUTO=0;P.lad=null;TWIN.s=null;TWIN.cd=99",
+ "cols": [
+  {
+   "label": "Ground floor, in at the door",
+   "js": "P.x=11;P.y=16.4;P.d8=6;AX=11;AY=12"
+  },
+  {
+   "label": "At the ladder",
+   "js": "{const L=LADS[0];P.x=L.x+.6;P.y=L.y+1;P.d8=6;AX=11;AY=12}"
+  },
+  {
+   "label": "The tail through a slit",
+   "js": "P.x=11.6;P.y=12.4;P.d8=0;AX=11;AY=12;TWIN.s={w:TWIN.wins[1],ph:'hold',t:0,a:-.3,hit:1}"
+  },
+  {
+   "label": "Second floor, the chest",
+   "js": "P.x=27;P.y=10;P.d8=6;AX=29;AY=12"
+  },
+  {
+   "label": "At the ladder up",
+   "js": "{const L=LADS[1];P.x=L.x+.6;P.y=L.y+1;P.d8=6;AX=29;AY=12}"
+  }
+ ],
+ "rows": [
+  {
+   "label": "Full light",
+   "js": "setUnlit(1)"
+  },
+  {
+   "label": "Night, torch",
+   "js": "setUnlit(0)"
+  }
+ ],
+ "settle": 2
+}

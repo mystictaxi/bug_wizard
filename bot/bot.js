@@ -399,8 +399,8 @@ function bogStep(dt){const G=window.__CY&&window.__CY.gard&&window.__CY.gard();i
       st.wade={t:E.t,x0:P.x,y0:P.y,w}}
     const w=st.wade.w;if(!(w&&w.length)&&!st.wadeNo){st.wadeNo=1;log(`in the water at (${P.x.toFixed(1)},${P.y.toFixed(1)}): no way out found`)}if(w&&w.length){st.wadeNo=0;let g=w[Math.min(2,w.length-1)];if(D(w[w.length-1][0],w[w.length-1][1],P.x,P.y)<1.5)g=w[w.length-1];
       if(st.mode!=='bog-dry')log(`in the water (after ${st.mode}): wading out to the shore`);st.mode='bog-dry';const dx=g[0]-P.x,dy=g[1]-P.y,l=Math.hypot(dx,dy)||1;return go([dx/l,dy/l])}}}
-  if(E.ev('BOOTS'))return null;
-  const T=threats();{const tw=E.ev('bogTowers[0]');if(tw&&E.ev('P.onShell')===tw&&((tw.lv??2)<2||E.P.y-tw.y>E.ev('TWR.RC')/16-.6)){const v=towerStep(T);if(v)return go(v)}}/* inside the tower: nothing reaches you there, so no dodging out of it */{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=towerStep(T);if(v)return go(v)}{const v=turtStep(T);if(v)return go(v)}
+  if(E.ev('BOOTS')&&!E.ev('bogTowers.length&&dfbs.some(dfbLive)'))return null;/* with the boots the mud's no danger; but the tower's fight goes on */
+  const T=threats();{const tw=E.ev('bogTowers[0]');if(tw&&E.ev('P.onShell')===tw&&((tw.lv??2)<2||E.ev('TWR_CUT')&&E.P.y-tw.y>E.ev('TWR.RC')/16-.6)){const v=towerStep(T);if(v)return go(v)}}/* inside the tower: nothing reaches you there, so no dodging out of it */{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=towerStep(T);if(v)return go(v)}{const v=turtStep(T);if(v)return go(v)}
   if((P.sink||0)>.05){/* sinking: no stopping to fight, keep on for the boards */burnNear(T)}else{/* a strider out on its pool stays put until you step in: let it be */const f=engage(T.filter(q=>q.kind!=='strider'||D(q.x,q.y,P.x,P.y)<2.5),5.5,null,1);if(f)return go(f)}
   /* in the mud and off a crossing's line: make for the nearest boards or firm peat it knows */
   const MF=mudFn(),k0=Math.floor(P.x)+Math.floor(P.y+.2)*E.W;if(MF&&MF(k0)&&((P.sink||0)>.25||st.mode==='bog-out'&&(P.sink||0)>.02)){reach(P.x,P.y);const W=E.W,px=Math.floor(P.x),py=Math.floor(P.y);let b=null,bd=1e9;for(let y=py-8;y<=py+8;y++)for(let x=px-8;x<=px+8;x++){const k=x+y*W;if(x<0||y<0||x>=W||y>=E.H||!st.seen[k]||E.isSolid(x,y)||MF(k)||G.wet&&G.wet[k])continue;if(st.pf[k]>=1e8)continue;const d=st.pf[k]+(st.field&&st.field[k]<st.field[k0]?0:BOG_MUD*1.5)/* on across a break in the walk rather than back */;if(d<bd){bd=d;b=[x+.5,y+.5]}}/* the nearest by the way there (round a pool, not across it) */
@@ -466,7 +466,7 @@ function forestWander(dt){const P=E.P,G=window.__CY.gard(),W=E.W,go=v=>{st.want=
     const R=G.rect||[0,0,W,E.H];st.fw={o,cell:new Float32Array(Math.ceil(W/8)*Math.ceil(E.H/8)),cw:Math.ceil(W/8),cur:null,dwell:0,goT:E.t,R};log(`forest wander: looking round`)}
   const F=st.fw,ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*F.cw;F.cell[ck(P.x,P.y)]+=dt;
   // anything coming at you: the shared dodge, bomb rule and skirmish (a short look round, so the wander goes on once it's dealt with), then orbs and fuel it has seen
-  const T=threats();{const tw=E.ev('bogTowers[0]');if(tw&&E.ev('P.onShell')===tw&&((tw.lv??2)<2||E.P.y-tw.y>E.ev('TWR.RC')/16-.6)){const v=towerStep(T);if(v)return go(v)}}/* inside the tower: nothing reaches you there, so no dodging out of it */{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=towerStep(T);if(v)return go(v)}{const v=turtStep(T);if(v)return go(v)}{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5,null,1);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
+  const T=threats();{const tw=E.ev('bogTowers[0]');if(tw&&E.ev('P.onShell')===tw&&((tw.lv??2)<2||E.ev('TWR_CUT')&&E.P.y-tw.y>E.ev('TWR.RC')/16-.6)){const v=towerStep(T);if(v)return go(v)}}/* inside the tower: nothing reaches you there, so no dodging out of it */{const dg=dodge(T);if(dg)return go(dg)}bombRule(T);{const v=towerStep(T);if(v)return go(v)}{const v=turtStep(T);if(v)return go(v)}{const v=pickStep(T,0);if(v){F.cur=null;return go(v)}}pickWeapon(T,true);const fight=(()=>{const v=engage(T,5.5,null,1);if(v){st.fwF=1;return v}st.fwF=0;return null})();if(fight)return go(fight);
   {const v=pickStep(T,1);if(v){F.cur=null;F.dwell=0;return go(v)}}
   {const v=doorStep()||crumStep();if(v){F.cur=null;F.dwell=0;return go(v)}}/* the map's goal once seen: a door (the abbey's, at the top of the forest) */
   {const v=trailStep(G);if(v){F.cur=null;F.dwell=0;return go(v)}}/* till then, the trail it has seen, up the wood: trails lead somewhere */
@@ -568,6 +568,17 @@ function look(){const W=E.W,H=E.H,N=W*H;if(!st.seen||st.seen.length!==N){st.seen
 /* the bog's tower (once seen): lay planks out across its moat in a straight line from where the walk ends, running back to the
    walk's end while the great dragonfly's shadow follows you (its drop smashes the planks under it); then in through the broken front, up
    the first ladder, the chest, up the second ladder, and the fight up top */
+/* inside the bog tower (its own map): up the ground floor's ladder, open the chest, up the second floor's ladder to the top; off the line of a
+   slit the tail is coming through */
+function towerInStep(){if(!E.ev('TWM'))return null;const P=E.P;if(E.ev('P.lad')||E.ev('DTR.on'))return[0,0];
+  const say=m=>{if(st.mode!==m){st.mode=m;log(m)}},LS=E.ev('LADS')||[],TW=E.ev('TWIN'),a=E.ev('actTarget()'),act=()=>{E.ev('actDo()');return[0,0]};
+  const s=TW&&TW.s;if(s&&s.ph!=='back'){const sx=s.w.x+.5,sy=s.w.y,ax=Math.sin(s.a),ay=Math.cos(s.a),q=(P.x-sx)*ax+(P.y-sy)*ay,off=(P.x-sx)*ay-(P.y-sy)*ax;
+    if(q>-.5&&q<E.ev('TWS.LEN')+.8&&Math.abs(off)<1.3){say('tower inside: off the slit\'s line');const sd=off>=0?1:-1;return[ay*sd,-ax*sd]}}
+  const L1=LS.find(L=>!L.out),L2=LS.find(L=>L.out),c=TW&&TW.chest,up=L2&&Math.abs(P.x-(L2.x+.5))<Math.abs(P.x-(L1?L1.x+.5:-99));
+  if(!up&&L1){say('tower inside: to the ladder');if(a&&a.k==='climb')return act();return goTo(L1.x+.5,L1.y+.9,.25)||[0,-1]}
+  if(c&&E.ev(`furn[${c.ks[0]}]===FT.CHEST`)){say('tower inside: the chest');if(a&&a.k==='chest')return act();return goTo(c.x+1,c.y+1.5,.3)||[0,-1]}
+  if(L2){say('tower inside: up to the top');if(a&&a.k==='climb')return act();return goTo(L2.x+.5,L2.y+.9,.25)||[0,-1]}
+  return null}
 function towerStep(T){const tw=E.ev('bogTowers[0]');if(!tw||O.noTurt)return null;const P=E.P,G=E.ev('gard'),A=G&&G.arena;if(!A||!A.end)return null;const[cx,cy]=E.ev('towerC')(tw);
   if(!st.twSeen){if(D(cx,cy,P.x,P.y)<30||E.ev('dfSeen'))st.twSeen=1;else return null}/* it towers over the bog: seen from well off */
   if(E.ev('P.lad')||E.ev('dfCine'))return[0,0];/* on a ladder, or the scene is playing */
@@ -577,10 +588,11 @@ function towerStep(T){const tw=E.ev('bogTowers[0]');if(!tw||O.noTurt)return null
     if(lv===1){if(tw.chest!==2){say('tower: to the chest');if(a&&a.k==='chest')return act();return steer(tw.x+C.CHX+.6,tw.y+C.CHY+.8,.25)||[0,-1]}
       say('tower: to the second ladder');if(a&&a.k==='climb')return act();return steer(L2.x,L2.fy,.25)||[0,-1]}
     /* up top: keep back from the caved-in hole at the front; bomb the statue down while it stands; then the fight */
-    if(window.TWDBG&&E.t-(st.twd||-9)>2){st.twd=E.t;log(`dbg top at (${(P.x-tw.x).toFixed(2)},${(P.y-tw.y).toFixed(2)}) statue=${tw.statue} sh=${tw.sh} lad=${!!E.ev('P.lad')} hp=${E.ev('dfbs[0]&&dfbs[0].hp')} st=${E.ev('dfbs[0]&&dfbs[0].st')}`)}if(P.y-tw.y>C.RC/16-.6&&P.x-tw.x>C.BX0/16-.3&&P.x-tw.x<C.BX1/16+.3){say('tower: back from the hole');return[0,-1]}
+    if(window.TWDBG&&E.t-(st.twd||-9)>2){st.twd=E.t;log(`dbg top at (${(P.x-tw.x).toFixed(2)},${(P.y-tw.y).toFixed(2)}) statue=${tw.statue} sh=${tw.sh} lad=${!!E.ev('P.lad')} hp=${E.ev('dfbs[0]&&dfbs[0].hp')} st=${E.ev('dfbs[0]&&dfbs[0].st')}`)}if(E.ev('TWR_CUT')&&P.y-tw.y>C.RC/16-.6&&P.x-tw.x>C.BX0/16-.3&&P.x-tw.x<C.BX1/16+.3){say('tower: back from the hole');return[0,-1]}
     if(tw.statue&&E.ev('charges')>0){const[sx,sy]=E.ev('towerStat')(tw);say('tower: bombing the statue');const g=steer(sx,sy+1.3,.5);if(g)return g;E.ev('dropBomb()');return[0,0]}
     return null}
   const isl=E.ev('towerIn')(tw,P.x,P.y,-E.ev('BOG_ISLE')-.3);
+  if(isl&&!E.ev('TWR_CUT')){/* the door at its foot: up to it and in */say('tower: across, to its door');if(E.ev('P.plank'))return act();{const a=E.ev('actTarget()');if(a&&a.k==='door')return act()}const d=(E.ev('WDOORS')||[]).find(q=>q.to==='tower');if(d){const g=steer(d.out[0],d.out[1]-.55,.2);return g||[0,-1]}}
   if(isl){say('tower: across, in at the broken front');if(E.ev('P.plank'))return act();if(window.TWDBG&&E.t-(st.twd||-9)>.5){st.twd=E.t;log(`dbg isle at (${(P.x-tw.x).toFixed(2)},${(P.y-tw.y).toFixed(2)}) d=${tw.d} on=${!!E.ev('P.onShell')}`)}const fx=tw.x+6,fy=tw.y+tw.d+.6;return D(fx,fy,P.x,P.y)>.5?steer(fx,fy,.3):[0,-1]}
   if(E.ev(`gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]&&!bogOnBoard(P.x,P.y)`))return null/* in the water: the wading rule gets it out */;
   /* the bridge: the planks it has laid, in order out from the walk's end; walked plank to plank (they jog a little where they snapped) */
@@ -788,6 +800,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(window.DBGSTUCK){const m=st.dbgM||(st.dbgM={x:P.x,y:P.y,t:E.t});if(D(m.x,m.y,P.x,P.y)>.5){st.dbgM={x:P.x,y:P.y,t:E.t}}else if(E.t-m.t>6&&!m.done){m.done=1;const f=st.field,W=E.W,k=Math.floor(P.x)+Math.floor(P.y)*W;log('STUCK '+JSON.stringify({p:[P.x.toFixed(2),P.y.toFixed(2)],mode:st.mode,want:st.want,sink:P.sink,stk:P.stk,hop:P.hopT,fkey:st.fkey,fk:f&&f[k],me:st.bwP&&[st.bwP[2*k],st.bwP[2*k+1]],A:st.bwA&&st.bwA[k].toString(2),nb:f&&[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>{const n=k+a+b*W;return[a,b,f[n]>1e8?'X':+f[n].toFixed(0),st.bwP&&+st.bwP[2*n].toFixed(2),st.bwP&&+st.bwP[2*n+1].toFixed(2)]}),last:st.lastV}))}}
   if(window.DBGRING){const ob=st.fOB||(st.fOB=E.ev('bogOnBoard'));const r=st.ring||(st.ring=[]);const inw=!!E.ev('gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]')&&!ob(P.x,P.y);r.push([E.t.toFixed(2),P.x.toFixed(2),P.y.toFixed(2),st.mode,ob(P.x,P.y)?1:0,(P.hopT||0).toFixed(2),inw?1:0,P.fly?1:0]);if(r.length>40)r.shift();if(inw&&!st.wasIn){log('RING '+JSON.stringify(r.slice(-30)))}st.wasIn=inw}
   if(P.hopT>.1&&(st.fOB||(st.fOB=E.ev('bogOnBoard')))(P.x,P.y)){st.dodgeT=0;const h=boardPt(P.x,P.y);st.mode='edge';if(h&&D(h[0],h[1],P.x,P.y)>.05){const dx=h[0]-P.x,dy=h[1]-P.y,l=Math.hypot(dx,dy);return[dx/l,dy/l]}return[0,0]}/* pushing at a raised plank's edge: back to the middle of the planks before it drops into the pool */
+  {const v=towerInStep();if(v){window.BOTMODE=st.mode;return v}}
   look();cndStep();if(window.__CY&&window.__CY.gard()&&window.__CY.gard().forest){if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];if(st.nudge>0){st.nudge-=dt;return st.nudgeV}if(st.stuckT>1.5&&st.want){st.stuckT=0;let a=Math.random()*6.283;for(let i=0;i<12&&!walkable(P.x+Math.cos(a)*.8,P.y+Math.sin(a)*.8,P.x,P.y);i++)a=Math.random()*6.283;st.nudge=.5;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;return st.nudgeV}{const v=forestWander(dt);st.lastV=v&&[+v[0].toFixed(2),+v[1].toFixed(2)];return v}}
   if(window.__CY&&window.__CY.gard())return cyTour(dt);
   if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];

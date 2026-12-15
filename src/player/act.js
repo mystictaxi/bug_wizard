@@ -4,7 +4,7 @@ function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)
   if(cartNear())return{k:'cart',go:()=>cartMenu(true)};
   if(P.plank)return{k:'lay',go:bogLPKey};
   {const l=ladTarget();if(l)return l}
-  {const l=towerAct();if(l)return l}/* the bog tower's ladders and chest */
+  {const l=towerAct()||twInAct();if(l)return l}/* the bog tower's ladders and chest */
   {const b=cryptBellNear();if(b)return{k:'bell',go:cryptRing,x:b.x+1.1,y:b.y-.2}}
   {const d=wdNear();if(d){/* a door: the arrow stands over the leaf nearest him, clear of his hood */const mx=P.y>d.y+.5?d.x+d.w/2:Math.min(d.x+d.w-.5,Math.max(d.x+.5,P.x+(P.x<d.x+d.w/2?1.1:-1.1)));
     return{k:d.locked||d.bar&&wdBarred(d)?'locked':'door',go:()=>wdOpen(d),x:mx,y:d.y-1.5}}}

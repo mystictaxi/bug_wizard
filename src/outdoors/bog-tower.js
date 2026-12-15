@@ -3,10 +3,10 @@
 // statue stands in the middle of the top floor, and the great dragonfly perches on it. Inside, ladders go up floor to floor (src/world/ladders.js).
 // T: {x,y (its footprint's north-west tile), w (tiles across), d (tiles deep), fl (floors), sd, top (draw only the top floor, as you stand on it)}
 piece('bog_tower',{kind:'prop',label:'Old tower (bog: the great dragonfly\'s perch)',nostudio:'checked in tools/capture (dragonfly-fight.json): too big for the studio stage',art:gTowerArt,drawnBy:'drawTower via bogFoeQueue (src/outdoors/bog-tower.js)'});
-let bogTowers=[];
+let bogTowers=[];const TWR_CUT=0;/* 1: the old cutaway (front broken open, floors seen inside); 0: shut, a door at its foot and the floors as rooms inside (src/outdoors/tower-inside.js) */
 const TWR={FLH:59/* a floor's height on the face, art px: about twice his height, room over his head */,F2:64/* the second floor's height, art px */,
   BX0:44,BX1:148/* the front broken away between these columns (art px from its west side), ragged */,RC:88/* the top floor caved in from here forward (art px from its north side) */,FC:112/* the second floor broken off from here forward */,
-  STY:3.2/* the statue's foot, tiles from its north side */,L1X:4.4,L2X:7.8/* the two ladders' columns, tiles */,CHX:6,CHY:4.4/* the chest on the second floor */,WALK:[[5.6,9.4],[4,6.85]]/* how far in and out you walk on the ground floor and the second (tiles from its north side) */,RAIL:14/* the railing's height */,RW:6/* its thickness */,CH:2.2/* the chamfered corners, tiles */};
+  STY:3.2/* the statue's foot, tiles from its north side */,HX:9.2,HY:3.3/* the hatch in its roof */,DOORH:46/* the doorway's height, art px */,L1X:4.4,L2X:7.8/* the two ladders' columns, tiles */,CHX:6,CHY:4.4/* the chest on the second floor */,WALK:[[5.6,9.4],[4,6.85]]/* how far in and out you walk on the ground floor and the second (tiles from its north side) */,RAIL:14/* the railing's height */,RW:6/* its thickness */,CH:2.2/* the chamfered corners, tiles */};
 function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&63,fw=T.w*16,dp=T.d*16,c0=Math.round(TWR.CH*16),fh=T.top?0:TWR.FLH*((T.fl||3)-1)+10,P=TWR.RAIL,RW=TWR.RW,
     W0=fw+4,H0=P+dp+fh+8,yT=P+3,X0=2,cv=document.createElement('canvas');cv.width=W0;cv.height=H0;const g=cv.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,M=new Int16Array(W0*H0).fill(-1);
   const put=(x,y,k)=>{if(x>=0&&y>=0&&x<W0&&y<H0)M[x+y*W0]=k};
@@ -21,7 +21,7 @@ function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&
   const flag=(x,y)=>{const o=(Math.floor(y/12)%2)*9,bx=(x+o)%18,by=y%12;if(bx===0||by===0)return 1;if(gVN(x*.12,y*.12,9)>.84)return 20;return gVN(Math.floor((x+o)/18),Math.floor(y/12),5)>.55?3:2};
   /* the front broken away (ragged, a little wider here and narrower there up its height), the top floor caved in over it and the second
      floor broken off short: through it you see in, the floors one over the other, a ladder up each broken edge */
-  const BR=!T.top,IY=new Int16Array(W0*H0).fill(-1),IZ=new Int16Array(W0*H0).fill(-1),
+  const BR=TWR_CUT&&!T.top,IY=new Int16Array(W0*H0).fill(-1),IZ=new Int16Array(W0*H0).fill(-1),
     inBr=(x,z)=>BR&&x>=TWR.BX0+Math.round((gVN(z*.09,1.3,sd)-.5)*12)&&x<=TWR.BX1+Math.round((gVN(z*.09,2.7,sd)-.5)*12),
     rc=x=>TWR.RC+Math.round((gVN(x*.13,3,sd)-.5)*10),fc=x=>TWR.FC+Math.round((gVN(x*.13,4,sd)-.5)*8),
     pin=(x,r,k,wy,wz)=>{const zf=Math.min(fh,fh-(r-yT-front(x)));if(zf<0||!inBr(x,zf))return;put(X0+x,r,k);if(r>=0&&r<H0){IY[X0+x+r*W0]=wy;IZ[X0+x+r*W0]=wz}};
@@ -54,7 +54,10 @@ function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&
       if(!ring(x,f)||fallen(x,f)){}/* a gap in the railing: the face's top edge shows */}
   /* windows: a dark slit on each upper floor, and the doorway at the foot */
   if(!T.top){const fl=(T.fl||3);for(let q=1;q<fl;q++)for(const fx of[.12,.88]){const x=Math.round(fw*fx),yb=yT+front(x)+fh-q*TWR.FLH+6;for(let y=yb-14;y<=yb;y++)for(let o=-1;o<=1;o++)if(!(y<yb-12&&o))put(X0+x+o,y,50)}
-  }
+    if(!TWR_CUT){/* the doorway: an arch as wide as its door (two tiles), dark behind the leaf, a ring of stones round it */const dx=Math.round(fw/2),yb=yT+front(dx)+fh,hw=16,H=TWR.DOORH,ri=hw*.62;
+      for(let y=yb-H-6;y<=yb;y++)for(let o=-hw-3;o<hw+3;o++){const ay=Math.max(0,yb-(H-ri)-y),e=Math.hypot((o+.5)/hw,ay/ri);if(e<=1)put(X0+dx+o,y,50);else if(Math.hypot((o+.5)/(hw+3),ay/(ri+3))<=1&&y<yb)put(X0+dx+o,y,((o+40)>>2)%2?1:2)}}}
+  if(!TWR_CUT){/* the hatch in the roof, where the ladder from inside comes up: a dark square in a timber frame */const hx=Math.round(TWR.HX*16),hy=Math.round(TWR.HY*16);
+    for(let y=hy-9;y<=hy+9;y++)for(let x=hx-11;x<=hx+11;x++){const e=Math.abs(x-hx)>=10||Math.abs(y-hy)>=8;put(X0+x,yT+y,Math.abs(x-hx)===11||Math.abs(y-hy)===9?50:e?((x+y)%5?21:20):50)}}
   for(let q=0;q<W0*H0;q++){const v=M[q];if(v<0){const x=q%W0,y=(q/W0)|0;if((x>0&&M[q-1]>=0)||(x<W0-1&&M[q+1]>=0)||(y>0&&M[q-W0]>=0)||(y<H0-1&&M[q+W0]>=0)){const p=q*4;D[p]=CRG_K[0];D[p+1]=CRG_K[1];D[p+2]=CRG_K[2];D[p+3]=255}continue}
     const col=twrCol(v,3),p=q*4;D[p]=col[0];D[p+1]=col[1];D[p+2]=col[2];D[p+3]=255}
   g.putImageData(id,0,0);return T.art={c:cv,M,W0,H0,ty:yT,fy:yT+dp-1,lift:fh,X0,IY,IZ,fr:Array.from({length:fw},(_,x)=>front(x))}}
@@ -104,14 +107,15 @@ function towerTop(T){return gTowerArt(T).lift/16}
 function towerOnTop(T){return P.onShell===T&&(T.lv??2)===2&&!(P.lad&&P.lad.tw)}
 function towerInside(T){return P.onShell===T}
 /* where the statue stands up top */
+function towerHatch(T){return[T.x+TWR.HX,T.y+TWR.HY]}
 function towerStat(T){return[T.x+T.w/2,T.y+TWR.STY-.5]}
 /* the top floor caved in over the broken front: stepping there you drop to the second floor */
-function towerHole(T,x,y){const lx=x-T.x,ly=y-T.y;return lx>TWR.BX0/16+.2&&lx<TWR.BX1/16-.2&&ly>TWR.RC/16-.25}
+function towerHole(T,x,y){if(!TWR_CUT)return false;const lx=x-T.x,ly=y-T.y;return lx>TWR.BX0/16+.2&&lx<TWR.BX1/16-.2&&ly>TWR.RC/16-.25}
 /* the way in at the foot, through the broken front: lx across it, the ground floor's walk depth */
 function towerBand(T,lx){return lx>TWR.BX0/16+.45&&lx<TWR.BX1/16-.45}
 function towerSolid(T,on){for(let y=T.y;y<T.y+T.d;y++)for(let x=T.x;x<T.x+T.w;x++){const k=x+y*W;if(k<0||k>=N||!towerIn(T,x+.5,y+.5,-.2))continue;
-  if(on&&!(towerBand(T,x+.5-T.x)&&y+.5-T.y>TWR.WALK[0][0]-.1)){if(!solid[k])solid[k]=TWR_S}else if(solid[k]===TWR_S)solid[k]=0}fieldDirty=true}
-function towerPlace(){for(const T of bogTowers)towerSolid(T,0);bogTowers=[];const G=gard;if(!G||!G.arena||!G.arena.tower)return;const T=towerOf(G.arena);T.sh=0;T.statue=1;T.chest=BOOTS?2:1;bogTowers.push(T);towerSolid(T,1);for(let y=T.y-1;y<=T.y+T.d;y++)for(let x=T.x-1;x<=T.x+T.w;x++){const k=x+y*W;if(k<0||k>=N||!towerIn(T,x+.5,y+.5,-.6))continue;if(G.grass)G.grass[k]=0;if(G.weed)G.weed[k]=0;if(G.thick)G.thick[k]=0}/* nothing grows under it */
+  if(on&&!(TWR_CUT&&towerBand(T,x+.5-T.x)&&y+.5-T.y>TWR.WALK[0][0]-.1)){if(!solid[k])solid[k]=TWR_S}else if(solid[k]===TWR_S)solid[k]=0}fieldDirty=true}
+function towerPlace(){for(const T of bogTowers)towerSolid(T,0);bogTowers=[];const G=gard;if(!G||!G.arena||!G.arena.tower)return;const T=towerOf(G.arena);T.sh=0;T.statue=1;T.chest=BOOTS?2:1;bogTowers.push(T);towerSolid(T,1);if(!TWR_CUT){/* its door: the door template, into the tower (door-travel) */const d=wdPlace(T.x+T.w/2-1,T.y+T.d-1,2,{to:'tower',sw:-1,pal:'bog',solid:TWR_S});d.to='tower';d.h=TWR.DOORH-2;d.row=T.y+T.d-.4/* over the tower's own face */}for(let y=T.y-1;y<=T.y+T.d;y++)for(let x=T.x-1;x<=T.x+T.w;x++){const k=x+y*W;if(k<0||k>=N||!towerIn(T,x+.5,y+.5,-.6))continue;if(G.grass)G.grass[k]=0;if(G.weed)G.weed[k]=0;if(G.thick)G.thick[k]=0}/* nothing grows under it */
   salas=salas.filter(s=>!towerIn(T,s.x,s.y,-4));dflies=dflies.filter(s=>!towerIn(T,s.x,s.y,-3))}
 /* onto a floor: the ground floor keeps its walls solid; up above, you're held in by the edges (towerTick) */
 function towerLv(T,lv){T.lv=lv;P.onShell=T;towerSolid(T,lv===0?1:0)}
@@ -128,12 +132,12 @@ function towerTick(dt){const T=bogTowers[0];if(!T)return;const[cx,cy]=towerC(T);
       else{let a=0,b=1;const x0=P.x,y0=P.y;for(let q=0;q<10;q++){const m=(a+b)/2;if(towerIn(T,cx+(x0-cx)*m,cy+(y0-cy)*m,TWR_IN))a=m;else b=m}P.x=cx+(x0-cx)*a;P.y=cy+(y0-cy)*a}}
     return}
   /* walking in at the foot, through the broken front */
-  if(!P.fly&&!P.drop&&P.hp>0&&towerIn(T,P.x,P.y,0))towerLv(T,0)}
+  if(TWR_CUT&&!P.fly&&!P.drop&&P.hp>0&&towerIn(T,P.x,P.y,0))towerLv(T,0)}
 function towerOff(T){if(P.onShell===T)P.onShell=null;T.lv=undefined;towerSolid(T,1)}
 /* the ladders: 1 from the ground floor up to the second, 2 from the second up to the top. Action at the foot climbs, at the top climbs down */
 const TWR_CL=1.15;/* s up a ladder */
 function towerLad(T,n){const x=T.x+(n===1?TWR.L1X:TWR.L2X),fy=T.y+(n===1?TWR.FC:TWR.RC)/16+.85,ty=T.y+(n===1?TWR.FC:TWR.RC)/16-.75;return{x,fy,ty,z0:towerLvZ(T,n-1),z1:towerLvZ(T,n)}}
-function towerAct(){const T=bogTowers[0];if(!T||P.onShell!==T||P.lad||P.plank)return null;const lv=T.lv??2,lf=towerLift(T),near=(x,y,r)=>Math.abs(P.x-x)<.8&&Math.abs(P.y-y)<(r||.8);
+function towerAct(){const T=bogTowers[0];if(!T||P.onShell!==T||P.lad||P.plank)return null;if(!TWR_CUT){/* up top: down through the hatch, back inside */const[hx,hy]=towerHatch(T);if(Math.abs(P.x-hx)<1.2&&Math.abs(P.y-hy)<1.2)return{k:'down',go:towerInFromTop,x:hx+1.1,y:hy-.6-towerLift(T)};return null}const lv=T.lv??2,lf=towerLift(T),near=(x,y,r)=>Math.abs(P.x-x)<.8&&Math.abs(P.y-y)<(r||.8);
   for(const n of[1,2]){const L=towerLad(T,n);if(lv===n-1&&near(L.x,L.fy))return{k:'climb',go:()=>towerClimb(T,n,1),x:L.x+1.1,y:L.fy-.4-lf};if(lv===n&&near(L.x,L.ty,1))return{k:'down',go:()=>towerClimb(T,n,-1),x:L.x+1.1,y:L.ty-.4-lf}}
   if(lv===1&&T.chest!==2&&Math.hypot(P.x-(T.x+TWR.CHX),P.y-(T.y+TWR.CHY+.6))<1.4)return{k:'chest',go:()=>towerChest(T),x:T.x+TWR.CHX,y:T.y+TWR.CHY-.6-lf};
   return null}

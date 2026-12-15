@@ -5,16 +5,17 @@
 // A wooden ladder burns (flame on it from below, or down the hatch from above): charred stubs, no one climbs it, him included;
 // from above he can still drop through the hatch, so he is never stuck up there.
 // Level JSON: "ladders": [{"at": [x, y], "to": [x, y]}]: at = the foot's tile (the wall is the row north of it), to = the hatch's tile.
+// A ladder with "out" instead of "to" climbs out of this map: at the top the dark has him and the map it names comes in (ladOut).
 const LAD={CLIMB:1.05/* s up the ladder (the fade is in its last FADE) */,OUT:.75/* s out of the hatch */,FADE:.4,RISE:2.3/* tiles he climbs before the dark has him */,
   DROP:.5/* s falling through the hatch of a burnt ladder */,HEAT:24/* flame hits to catch from below (about a second of flame on it) */,HEAT_UP:40/* down the hatch from above (the stream crosses it fighting what comes up: it takes longer) */,BURN:5/* s it burns */,FOLLOW:7/* tiles: small things this close and after him follow */,
   W:14/* art px across the rails */,RUNG:5/* art px between rungs */};
 let LADS=[];
 function ladReset(){LADS=[];P.lad=null;ladFade(0);if(!L1M||!L1.ladders||STUDIO&&!studioIsScene())return;
-  for(const o of L1.ladders){const[x,y]=o.at,[hx,hy]=o.to,L={x,y,hx,hy,heat:0,burn:0,burnt:0,ph:Math.random()*6};LADS.push(L);for(const k of[hx+hy*W,hx+1+hy*W]){solid[k]=9;if(pit)pit[k]=1}}
+  for(const o of L1.ladders){const[x,y]=o.at,[hx,hy]=o.to||[-9,-9],L={x,y,hx,hy,out:o.out||null,heat:0,burn:0,burnt:0,ph:Math.random()*6};LADS.push(L);if(!L.out)for(const k of[hx+hy*W,hx+1+hy*W]){solid[k]=9;if(pit)pit[k]=1}}
   if(LADS.length)fieldDirty=true}
 function ladFade(v){const f=document.getElementById('cartFade');if(f)f.style.opacity=v>0?v.toFixed(3):'0'}
 function ladFoot(){for(const L of LADS)if(Math.abs(P.x-(L.x+.5))<.75&&P.y>L.y&&P.y<L.y+1.35)return L;return null}
-function ladHatch(){for(const L of LADS){const cx=L.hx+1,cy=L.hy+.5;if(Math.abs(P.x-cx)<1.8&&Math.abs(P.y-cy)<1.4)return L}return null}
+function ladHatch(){for(const L of LADS){if(L.out)continue;const cx=L.hx+1,cy=L.hy+.5;if(Math.abs(P.x-cx)<1.8&&Math.abs(P.y-cy)<1.4)return L}return null}
 const LAD_SAY={burning:"It's burning.",burnt:'Burnt through.'};
 /* the Action button's target: the ladder at his feet, or the hatch beside him */
 function ladTarget(){if(!LADS.length||P.lad)return null;
@@ -31,7 +32,7 @@ function ladGo(L,dir){if(dir>0&&(L.burn>0||L.burnt)){sayWhy(L.burn>0?LAD_SAY.bur
 function ladPin(dt){const S=P.lad;if(!S)return;if(S.tw)return towerPin(dt);const L=S.L;S.t+=dt;P.inv=Math.max(P.inv,.25);P.d8=6;const e=v=>v*v*(3-2*v);
   if(S.ph==='up'||S.ph==='down'){const f=Math.min(1,S.t/LAD.CLIMB),k=S.ph==='up'?f:1-f;P.x=L.x+.5;P.y=L.y+.35;S.z=LAD.RISE*k;P.vx=0;P.vy=-.75/* his stride runs as he climbs */;
     ladFade(S.ph==='up'?clamp((S.t-(LAD.CLIMB-LAD.FADE))/LAD.FADE,0,1):clamp(1-S.t/LAD.FADE,0,1));
-    if(S.t>=LAD.CLIMB){if(S.ph==='up'){S.ph='out';S.t=0;P.x=L.hx+1;P.y=L.hy+.5;camX=P.x;camY=P.y-1;sfx('step')}else ladDone(L.x+.5,L.y+.6)}}
+    if(S.t>=LAD.CLIMB){if(S.ph==='up'&&L.out){P.lad=null;ladOut(L);return}if(S.ph==='up'){S.ph='out';S.t=0;P.x=L.hx+1;P.y=L.hy+.5;camX=P.x;camY=P.y-1;sfx('step')}else ladDone(L.x+.5,L.y+.6)}}
   else if(S.ph==='out'||S.ph==='in'){const f=Math.min(1,S.t/LAD.OUT),k=S.ph==='out'?f:1-f;P.x=L.hx+1;P.y=L.hy+.5-e(k);S.z=-1.7*(1-e(Math.min(1,k*1.25)));P.vx=0;P.vy=-.75;
     ladFade(S.ph==='out'?clamp(1-S.t/LAD.FADE,0,1):clamp((S.t-(LAD.OUT-LAD.FADE))/LAD.FADE,0,1));
     if(S.t>=LAD.OUT){if(S.ph==='out')ladDone(L.hx+1,L.hy-.5);else{S.ph='down';S.t=0;P.x=L.x+.5;P.y=L.y+.35;camX=P.x;camY=P.y-1;sfx('step')}}}
