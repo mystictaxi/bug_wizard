@@ -187,9 +187,11 @@ function dodge(T,pref){const P=E.P;if(st.dodgeT>E.t&&!walkable(P.x+st.dodgeV[0]*
   return null}
 // keep the flame on the nearest threat in reach (aim turns smoothly), whatever else the feet are doing
 function aimAt(x,y){const P=E.P,a=Math.atan2(y-P.y,x-P.x);let d=a-(st.cAim??P.aim??a);d=Math.atan2(Math.sin(d),Math.cos(d));st.cAim=(st.cAim??P.aim??a)+Math.max(-.35,Math.min(.35,d));P.aim=st.cAim;window.BOTAIM=P.aim}
-function burnNear(T,R){const P=E.P,fr=R||atkR()*.95;let b=null,bd=fr;for(const q of T){const x=q.ax??q.x,y=q.ay??q.y,d=Math.min(D(x,y,P.x,P.y),D(q.x,q.y,P.x,P.y)-(q.body||0));if(d<bd&&flameClear(P.x,P.y,x,y)){bd=d;b=q}}if(b&&P.fuel>1){aimAt(b.ax??b.x,b.ay??b.y);E.setBurn(true)}return b}
+function burnNear(T,R){const P=E.P,fr=R||atkR()*.95;let b=null,bd=fr;for(const q of T){if(folkInLine(q.ax??q.x,q.ay??q.y))continue;const x=q.ax??q.x,y=q.ay??q.y,d=Math.min(D(x,y,P.x,P.y),D(q.x,q.y,P.x,P.y)-(q.body||0));if(d<bd&&flameClear(P.x,P.y,x,y)){bd=d;b=q}}if(b&&P.fuel>1){aimAt(b.ax??b.x,b.ay??b.y);E.setBurn(true)}return b}
+/* someone alive (a survivor) in the flame's way toward (x,y): no burning that way */
+function folkInLine(x,y){const P=E.P,a=Math.atan2(y-P.y,x-P.x),R=atkR()+.6;for(const f of E.folk||[]){if(/^(saved|dead)$/.test(f.state))continue;const d=D(f.x,f.y,P.x,P.y);if(d>R)continue;let e=Math.atan2(f.y-P.y,f.x-P.x)-a;e=Math.atan2(Math.sin(e),Math.cos(e));if(d<1||Math.abs(e)<.6)return true}return false}
 // bombs, the same rule everywhere: enough threat packed round you (counted by weight, inside the blast) with bombs to spare, or held by something a bomb hurts
-function bombRule(T){const P=E.P;if(!(E.charges>0)||E.t-(st.bombT||-9)<1.5)return false;let near=0,n=0;for(const q of T)if(q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')-.2){near+=q.w;n++}/* inside the blast */
+function bombRule(T){const P=E.P;if(!(E.charges>0)||E.t-(st.bombT||-9)<1.5)return false;if((E.folk||[]).some(f=>!/^(saved|dead)$/.test(f.state)&&D(f.x,f.y,P.x,P.y)<E.ev('BOMB_R')+1))return false;/* never with someone alive in the blast */let near=0,n=0;for(const q of T)if(q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')-.2){near+=q.w;n++}/* inside the blast */
   const held=P.gheld&&(n>=2||P.hp<P.max*.6),crowd=near>=(O.bombAt??8)&&E.charges>2/* two kept back for when held or cornered */;
   if(held||crowd){E.dropBomb();st.bombT=E.t;log(held?`held: bombing it off (hp ${P.hp.toFixed(1)})`:`bombing a crowd (weight ${near.toFixed(0)}, ${E.charges} left)`);return true}return false}
 // which weapon, the same rule everywhere: the sword for one or two things close by (or when the fuel runs low; BOTOPT.flame: only then, playing like
@@ -711,13 +713,15 @@ function brCands(){const P=E.P,c=[],W=E.W,off=k=>BR.off&&BR.off.get(k)>E.t;
   const add=(kind,key,x,y,bias,o)=>{if(off(key)||!reach(x,y))return;c.push({kind,key,x,y,o,sc:pd(x,y)+bias})};
   if(st.headAt&&!O.noHead&&(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).some(e=>!e.studio&&e.st!=='dead'))add('head','head',st.headAt[0],st.headAt[1],-1e4);
   {const b=E.ev('L1.bell'),sc=E.ev('L1.secret&&{st:L1.secret.st}');if(b&&b.rung&&sc&&sc.st!=='shut'&&!st.mzIn)add('wall','wall',b.x,b.y,-500);
-    if(b&&!b.rung&&st.seen[Math.floor(b.x)+Math.floor(b.y)*W]&&E.ev('!!(L1.secret&&L1.secret.st==="shut")'))add('bell','bell',b.x,b.y+.6,E.ev('!!(L1.church&&L1.church.woke)')?-400:40)}/* the dead up and after it: the bell draws them off, so it goes for the rope first */
+    if(b&&!b.rung&&st.seen[Math.floor(b.x)+Math.floor(b.y)*W]&&E.ev('!!(L1.secret&&L1.secret.st==="shut")'))add('bell','bell',b.x,b.y+.6,E.ev('!!(L1.church&&L1.church.woke)')?-400:(BR.hints||[]).some(h=>/bell/.test(h))?-100:40)/* told of the rope by the survivor: it goes and rings it */}/* the dead up and after it: the bell draws them off, so it goes for the rope first */
   const fuelOn=E.ev('fuelOn()');for(const d of E.drops){if(d.life<=0||!kd(d))continue;
     if(d.kind==='mod'&&!d.hid&&(d.rise||0)>=1&&pd(d.x,d.y)<70)add('orb',d,d.x,d.y,-20);
     else if(d.kind==='fuel'&&fuelOn){const room=100-P.fuel;if(P.fuel<30)add('fuel',d,d.x,d.y,-300);else if(room>=d.v*.8)add('fuel',d,d.x,d.y,-10)}}
   if(P.hp<P.max*.7&&E.rainbows&&E.rainbows.some(r=>vis(r.x,r.y)))add('rainbow','rainbow',P.x,P.y,-30);
   const FTD=E.ev('FT.DOOR');for(const d of E.ev('typeof WDOORS!=="undefined"?WDOORS:[]')||[]){if(d.st!=='shut'||!d.ks.some(k=>E.furn[k]===FTD)||!d.ks.some(k=>st.seen[k])||d.botOff>E.t||d.locked&&P.fuel<=4)continue;const s=d.locked||d.ks.some(k=>E.fburn[k]>0)?d.burn||[d.x+d.w/2,d.sw<0?d.y+3.2:d.y-2.2]:d.out;if(s)add('door',d,s[0],s[1],0)}
   const FTC=E.ev('FT.CHEST');for(const ch of E.ev('L1.chests')||[]){if(E.furn[ch.ks[0]]!==FTC||!ch.ks.some(k=>st.seen[k])||ch.botOff>E.t)continue;add('chest',ch,ch.x+1,ch.y+1.45,0)}
+  /* someone alive it has seen or heard (the abbey's survivor hiding in the library): go and talk to them, as a player does */
+  for(const f of brFolk())if(/^(hiding|ask)$/.test(f.state))add('npc',f,f.x,f.y,-60);else if(f.state==='follow')add('escort',f,f.x,f.y,-800);
   for(const p of BR.pl){if(p.done||!p.tiles.some(k=>st.seen[k]))continue;if(st.mzIn&&p.cy>st.mzIn)continue;/* up in the maze: nothing back south of it */
     const t=brSpot(p);if(t)add('search',p,t[0],t[1],0)}
   {const f=frontier();if(f)add('look','frontier',f[0],f[1],30)}
@@ -727,15 +731,30 @@ function brSpot(p){const W=E.W;let best=null,bd=1e9;if(!p.in){for(const k of p.t
   for(const k of brLeft(p)){const v=st.pf[k];if(v<bd){bd=v;best=[k%W+.5,((k/W)|0)+.5]}}if(best)return best;
   const h=brHidden(p)[0];return h!=null?[h%W+.5,((h/W)|0)+.5]:null}
 /* which goals may cut in on the one held: only the head seen, the way on opening, an orb right here, or the tank running dry with a can known */
-const brUrgent=c=>c.kind==='head'||c.kind==='wall'||c.kind==='bell'&&c.sc<-200||c.kind==='orb'&&c.sc<-16||c.kind==='fuel'&&c.sc<-250;
+const brUrgent=c=>c.kind==='escort'||c.kind==='head'||c.kind==='wall'||c.kind==='bell'&&c.sc<-200||c.kind==='orb'&&c.sc<-16||c.kind==='fuel'&&c.sc<-250;
 function brChoose(){const P=E.P,g=BR.goal;if(g&&E.t-(BR.cT??-9)<1)return g;BR.cT=E.t;const c=brCands();const best=c[0];
   if(g&&!g.done){/* held: only something urgent cuts in */const u=c.find(brUrgent);if(u&&u.kind!==g.kind&&(u.key!==g.key))return brSet(u);
     /* no headway for 25 s: leave it a while */const d=D(g.x,g.y,P.x,P.y);if(d<g.best-.5){g.best=d;g.bT=E.t}if(E.t-g.bT>25){(BR.off||(BR.off=new Map())).set(g.key,E.t+90);log(`getting nowhere with ${brName(g)}: leaving it`);return brSet(c.find(q=>q.key!==g.key)||null)}return g}
   return brSet(best||null)}
-function brName(g){return g.kind==='search'?g.key.name:g.kind==='door'?(g.key.locked?'a locked door':'a door'):g.kind==='orb'?`the ${g.key.mod} orb`:g.kind==='fuel'?'a fuel can':g.kind==='look'?'what lies beyond':g.kind}
+function brName(g){return g.kind==='npc'?'someone hiding':g.kind==='escort'?'getting him out':g.kind==='search'?g.key.name:g.kind==='door'?(g.key.locked?'a locked door':'a door'):g.kind==='orb'?`the ${g.key.mod} orb`:g.kind==='fuel'?'a fuel can':g.kind==='look'?'what lies beyond':g.kind}
 function brSet(c){if(!c){BR.goal=null;return null}const g={...c,t0:E.t,best:D(c.x,c.y,E.P.x,E.P.y),bT:E.t};BR.goal=g;log(`goal: ${brName(g)} (${pd(g.x,g.y).toFixed(0)} off)`);return g}
 /* ---- doing the goal held: a heading, or null once it is done (the next one is chosen then) ---- */
+/* people: the ones it has seen, or heard calling out close by (the monastery's survivor; folk with f.mon) */
+function brFolk(){const P=E.P,o=[];for(const f of E.folk||[]){if(!f.mon||/^(saved|dead|leave)$/.test(f.state))continue;if(!BR.met)BR.met=new Set();
+    if(!BR.met.has(f)&&(vis(f.x,f.y)||f.sayT>0&&D(f.x,f.y,P.x,P.y)<8)){BR.met.add(f);log(vis(f.x,f.y)?'someone hiding here':'a voice close by')}if(BR.met.has(f))o.push(f)}return o}
+/* talk to them: stand beside them and press Action, a line at a time, letting each be said; asked for help, it says yes (Action again) */
+function brTalk(f){const P=E.P,d=D(f.x,f.y,P.x,P.y),R=E.ev('ABS.R');st.mode='npc-talk';
+  if(d>R*.7){const sx=f.x+(P.x<f.x?-1:1)*1.1,sy=f.y+.4;return goTo(reach(sx,sy)?sx:f.x,reach(sx,sy)?sy:f.y,.4)}
+  if(f.sayT>.6)return[0,0];/* still saying the last line */
+  const was=f.state,line=f.li;if(E.ev('actDo()')){if(was==='ask')log('he asks to be got out: yes');else if(f.say)log(`he says: "${f.say}"`)}return[0,0]}
+/* get him out: lead him back to the abbey's front door at a pace he keeps up with, waiting when he falls behind; there he tells what he knows */
+function brEscort(f){const P=E.P,d=D(f.x,f.y,P.x,P.y),[ex,ey]=E.ev('ABS.EXIT');
+  if(f.state==='tell'){st.mode='npc-listen';if(f.say&&BR.heard!==f.say){BR.heard=f.say;log(`he tells: "${f.say}"`);(BR.hints||(BR.hints=[])).push(f.say)}return[0,0]}
+  if(d>5){st.mode='npc-wait';return d>8?goTo(f.x,f.y,2):[0,0]}/* he's fallen behind: wait, or go back for him */
+  st.mode='npc-lead';return goTo(ex,ey-2.5,1)}
 function brDo(g,T){const P=E.P,W=E.W;st.goal=g.kind;
+  if(g.kind==='npc'){const f=g.key;if(!/^(hiding|ask)$/.test(f.state)){g.done=1;if(f.state==='no')log('he stays hidden');return null}return brTalk(f)}
+  if(g.kind==='escort'){const f=g.key;if(/^(saved|dead)$/.test(f.state)||f.state==='leave'){g.done=1;log(f.state==='dead'?'he died':'he is out');return null}return brEscort(f)}
   if(g.kind==='head'){const v=headStep();if(!v)g.done=1;return v}
   if(g.kind==='wall'){const v=wallStep();if(!v)g.done=1;return v}
   if(g.kind==='bell'){const v=bellStep();if(!v)g.done=1;return v}
@@ -749,7 +768,7 @@ function brDo(g,T){const P=E.P,W=E.W;st.goal=g.kind;
     /* the nearest part of it not seen yet (held till it is seen) */
     if(g.at&&!g.burn&&D(g.at[0],g.at[1],P.x,P.y)<1.2){const k=Math.floor(g.at[0])+Math.floor(g.at[1])*W;for(const j of[k,k-1,k+1,k-W,k+W])st.seen[j]=1}/* stood at it: what is just beyond is seen */
     if(!g.at||(()=>{const k=Math.floor(g.at[0])+Math.floor(g.at[1])*W;return st.seen[k]&&!brOpen(k)})()&&!(g.burn)){g.at=null;g.burn=null;const L=brLeft(p);let bd=1e9;for(const k of L){const v=st.pf[k];if(v<bd){bd=v;g.at=[k%W+.5,((k/W)|0)+.5]}}
-      if(!g.at&&p.room&&P.fuel>35){const h=brHidden(p).sort((a,b)=>D(a%W+.5,((a/W)|0)+.5,P.x,P.y)-D(b%W+.5,((b/W)|0)+.5,P.x,P.y))[0];if(h!=null){g.burn=brPiece(h);g.bT0=E.t;const x=h%W+.5,y=((h/W)|0)+.5;g.at=[x,y]}}
+      if(!g.at&&p.room&&P.fuel>35){const h=brHidden(p).filter(k=>!brFolk().some(f=>D(k%W+.5,((k/W)|0)+.5,f.x,f.y)<4)).sort((a,b)=>D(a%W+.5,((a/W)|0)+.5,P.x,P.y)-D(b%W+.5,((b/W)|0)+.5,P.x,P.y))[0];if(h!=null){g.burn=brPiece(h);g.bT0=E.t;const x=h%W+.5,y=((h/W)|0)+.5;g.at=[x,y]}}
       if(!g.at){p.done=true;log(`searched ${p.name} (${p.t.toFixed(0)} s in it)`);g.done=1;return null}}
     if(g.burn){/* set it alight from within the flame's reach, then on (it burns down on its own; what it hid comes out) */const[x,y]=g.at;st.mode='search-burn';
       if(g.burn.some(k=>E.fburn[k]>0)||!E.solid[g.burn[0]]||E.t-g.bT0>8){for(const k of g.burn)BR.tried.add(k);g.at=null;g.burn=null;return[0,0]}
