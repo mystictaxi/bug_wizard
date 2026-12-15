@@ -30,7 +30,7 @@ function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;const sw=SW
 /* the right panel under the map: gear, a gap, key items; four to a row */
 function invRight(c,x,y){/* the item grid: nine boxes, three by three; cure kits first (confirm on one uses it), then the key items */
   const px=4,s=11*px+6,row=3,n=P.kits||0,list=[];for(let i=0;i<n;i++)list.push(['kit'+i,P.pois>0?'cure kit: use it':'cure kit','kit',P.pois>0?()=>poisKit():null]);for(const[id,nm,ic]of invKeys())list.push([id,nm,ic,null]);
-  const slots=Math.max(9,Math.ceil(list.length/row)*row);/* nine boxes, three by three */for(let i=0;i<slots;i++){const bx=x+(i%row)*(s+6),by=y+Math.floor(i/row)*(s+6),it=list[i];c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#1b2050';c.fillRect(bx,by,s,2);c.fillRect(bx,by+s-2,s,2);c.fillRect(bx,by,2,s);c.fillRect(bx+s-2,by,2,s);
+  const slots=Math.max(9,Math.ceil(list.length/row)*row);/* nine boxes, three by three */if(INV.mmW)x=Math.round(INV.mmX+INV.mmW/2-(row*(s+8)-8)/2);/* centred under the map */for(let i=0;i<slots;i++){const bx=x+(i%row)*(s+6),by=y+Math.floor(i/row)*(s+6),it=list[i];c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#1b2050';c.fillRect(bx,by,s,2);c.fillRect(bx,by+s-2,s,2);c.fillRect(bx,by,2,s);c.fillRect(bx+s-2,by,2,s);
     if(it){invIcon(c,it[2],bx+3,by+3,px);invReg(it[0],it[1],bx,by,s,s,it[3])}}}
 /* the left panel's worn gear (boots, the better mask), in a row under the candles */
 function invGearLeft(c,x,y){const g=invGear();if(!g.length)return y;const px=4,s=11*px+6;g.forEach(([id,nm,ic],i)=>{const bx=x+i*(s+8);invIcon(c,ic,bx+3,y+3,px);invReg(id,nm,bx,y,s,s,null)});return y+s+8}
