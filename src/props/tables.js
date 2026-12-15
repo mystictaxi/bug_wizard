@@ -2,6 +2,8 @@ const WD='#140f18',WM='#2a2230',WT='#3b3045',STT='#444a66',STM='#2c3149',STD='#1
 // tables outside the great hall: what's left on top depends on the room
 function tblTheme(k){const x=k%W,y=(k/W)|0,r=L1M?L1R.find(q=>q.rects.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)):null,id=r?r.id:'';return /^(kitchen|scullery|larder|pantry)$/.test(id)?'kit':id==='laundry'?'wash':/^(guard|post|barracks|armory)$/.test(id)?'guard':id==='captain'?'capt':id==='pub'?'pub':'dine'}
 function tblFlies(R,o,p,h){for(let q=0;q<3;q++){const an=t*(4+q*1.7)+(h%9)+q*2.1;R(o+Math.round(Math.cos(an)*4)-.5,p+Math.round(Math.sin(an*1.3)*1.5),1,1,'#08080c')}}
+/* what stands on a table is drawn chibi: big enough to read at a glance (a plate about as wide as his head) */
+const TBL_S={feast:2,item:2,cp:2};
 const TI={
  plate:(R,o,p)=>{pxOval(R,o-3.5,p-3,7,3,'#8a8a96');pxOval(R,o-2.5,p-3,5,2,'#c8c8d4');R(o-1,p-2.5,2,1,'#5a3a24')},
  bowl:(R,o,p)=>{pxOval(R,o-3,p-3,6,3,'#6a4428');R(o-2,p-1,4,1,'#4a2e1a');pxOval(R,o-2.5,p-3.5,5,2,'#8a6040');pxOval(R,o-1.5,p-3.5,3,1,'#4a3c26');R(o+1,p-4,3,.8,'#8a8a96');R(o+3.5,p-4.2,1,1,'#a8a8b4')},
@@ -48,8 +50,8 @@ const TBLCP={
 /* what stands on one table tile, and where (shifted by shoves, null once knocked off): {cp} the centrepiece (drawn from the eastern of its two tiles), else one item fn */
 function feastIt(R,ox,ya,it){if(it<3){pxOval(R,ox,ya+3,7,4,'#8a8a96');pxOval(R,ox+1,ya+3,5,2,'#c8c8d4');if(it===1)pxOval(R,ox+2,ya+4,3,2,'#6a3a24')}else if(it===3){R(ox+2,ya+1,2,5,'#8a6a2a');R(ox+1,ya,4,1,'#d8b060')}else if(it===4){R(ox+2,ya-3,2,7,'#5a5048');R(ox+2,ya-5,2,2,'#e8e0c0');R(ox+2,ya-7,2,2,'#ffb040')}else if(it===5){pxOval(R,ox,ya+3,7,4,'#7a5030');pxOval(R,ox+1,ya+3,5,2,'#a87848')}else{R(ox+1,ya+2,3,3,'#6a6070');pxOval(R,ox+4,ya+4,5,3,'#c8c8d4')}}
 function tblSlot(k){if(furn[k]!==FT.TABLE)return null;const sh=ftopOf(k);if(!sh)return null;const[sx,sy]=sh,n=furn[k-W]===FT.TABLE,s2=furn[k+W]===FT.TABLE;
-  if(feast&&feast[k]){if(feast[k]>1||furn[k+1]===FT.TABLE&&feast[k+1]>1)return null;const w=furn[k-1]===FT.TABLE,it=((fseedOf(k)*2654435761)>>>0)%7,ya=n?0:3;return{fn:(R,o,p)=>feastIt(R,o,p,it),ox:(w?5:3)+sx,oy:ya+sy,h:it,s:1,feast:1}}
+  if(feast&&feast[k]){if(feast[k]>1||furn[k+1]===FT.TABLE&&feast[k+1]>1)return null;const w=furn[k-1]===FT.TABLE,it=((fseedOf(k)*2654435761)>>>0)%7,ya=n?0:3;return{fn:(R,o,p)=>feastIt(R,o,p,it),ox:(w?5:3)+sx,oy:ya+sy,h:it,s:TBL_S.feast,feast:1}}
   if(solid[k]===11)return null;let qx=0;while(qx<14&&furn[k-qx-1]===FT.TABLE)qx++;let L=qx+1;while(L<16&&furn[k-qx+L]===FT.TABLE)L++;
   const one=!n&&!s2,row=n?1:0,base=k-qx-(n?W:0),th=tblTheme(fseedOf(k)),cq=Math.max(1,L>>1),mx=v=>{v=Math.imul(v^(v>>>16),0x45d9f3b);v=Math.imul(v^(v>>>16),0x45d9f3b);return(v^(v>>>16))>>>0},h=mx(fseedOf(base)*131+qx*17+row*7+1);
   if(row===0&&L>=2&&qx===cq)return{cp:1,th,p:one?9:13,h,sx,sy};if(row===0&&L>=2&&qx===cq-1||h%20<3)return null;
-  const list=TBLIT[th],it=list[(h>>>4)%list.length];return{fn:it,ox:6+((h>>>9)%5)+sx,oy:(one?7+((h>>>13)%2):row?5+((h>>>13)%3):9+((h>>>13)%3))+sy,h,s:1.4}}
+  const list=TBLIT[th],it=list[(h>>>4)%list.length];return{fn:it,ox:7+((h>>>9)%2)+sx,oy:(one?7+((h>>>13)%2):row?5+((h>>>13)%3):9+((h>>>13)%3))+sy,h,s:TBL_S.item}}

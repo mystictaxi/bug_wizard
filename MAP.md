@@ -220,7 +220,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/pickups.js` | 7 | — |
-| `props/tables.js` | 55 | WD, tblTheme, tblFlies, TI, TBLIT, TBLCP, feastIt, tblSlot |
+| `props/tables.js` | 57 | WD, tblTheme, tblFlies, TBL_S, TI, TBLIT, TBLCP, feastIt, tblSlot |
 | `props/furniture-shove.js` | 73 | SHOVE_FT, SHOVE, FSH, fshInit, fseedOf, ftopOf, shovable, shovePiece, shoveOcc, shoveDest, movePiece, tblShake, furnPush, shoveProbe, furnAt, fieldPS, buildFieldS, steerS, tblFallTick, tblBreak, tblCols, drawTblBits, drawTblFall |
 | `props/furniture-bodies.js` | 108 | BODY_FT, BODY, bodies, bodyInit, bodyOf, B_ARR, bodyFrom, bodyOnGrid, bodyRender, bodyBox, boxLocal, boxWorld, inBox, boxCircle, bodyStamp, bodyFits, bodyShoveOut, bodyPush, bodyCrowd, bodyTick, bodyItems, bodyIgnite, pushBody, pushBodyBox, bodyAtPt, leanOn, bodyQueue, boxSouthAt, bodyFront, drawBody, drawBody0 |
 | `render/tint-cache.js` | 6 | HURT_RED, MUC |
