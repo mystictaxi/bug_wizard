@@ -1,0 +1,58 @@
+{
+ "title": "Riding the stag beetle",
+ "note": "He sits behind its shield, his legs down in its back. Unlit (full light), his torch only, NES and NES + CRT.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  6,
+  6
+ ],
+ "zoom": 2,
+ "anchor": "[P.x,P.y+.2]",
+ "each": "fire.fill(0);P.x=23;P.y=17;P.vx=P.vy=0;P.auto=0;mounts.length=0;mounts.push({rider:1,x:P.x,y:P.y,h:0,st:'',fr:0})",
+ "rows": [
+  {
+   "label": "S",
+   "js": "P.d8=2"
+  },
+  {
+   "label": "SE",
+   "js": "P.d8=1"
+  },
+  {
+   "label": "E",
+   "js": "P.d8=0"
+  },
+  {
+   "label": "NE",
+   "js": "P.d8=7"
+  },
+  {
+   "label": "N",
+   "js": "P.d8=6"
+  },
+  {
+   "label": "W",
+   "js": "P.d8=4"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Unlit",
+   "js": "setUnlit(1);RETRO.m=0"
+  },
+  {
+   "label": "Torch only",
+   "js": "setUnlit(0);RETRO.m=0;upgLights=function(){}"
+  },
+  {
+   "label": "Unlit, CRT",
+   "js": "setUnlit(1);RETRO.m=1"
+  },
+  {
+   "label": "Torch only, CRT",
+   "js": "setUnlit(0);RETRO.m=1;upgLights=function(){}"
+  }
+ ],
+ "settle": 3
+}
