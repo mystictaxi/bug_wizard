@@ -69,11 +69,13 @@ function nesCritPx(D,w,h,o,P){const{sdx,sdy,rimOn,lit,back,fl}=P;
     if(rimOn){const ex=x+sdx,ey=y+sdy,e2x=x+sdx*2,e2y=y+sdy*2,edge=(sdx||sdy)&&(ex<0||ey<0||ex>=w||ey>=h||K[ey*w+ex]<0)&&!away&&(soft||e2x<0||e2y<0||e2x>=w||e2y>=h||K[e2y*w+e2x]<0)&&!(soft&&(y>fy62||(y<h-1&&K[i+w]<0))),bk=soft&&back&&y<h-1&&K[i+w]>=0&&((y>0&&K[i-w]<0)||(x>0&&x<w-1&&K[i-1]<0&&K[i+1]>=0)||(x<w-1&&x>0&&K[i+1]<0&&K[i-1]>=0));/* only on parts at least two pixels thick: a leg lit on both sides would read as bone */if(edge||bk){r=208;gg=106;b=80}}/* a bug: the rim only on the edge facing the flame, never round a backlit outline (thin parts lit on both sides read pale) */
     if(fl){r=255;gg=254;b=246}/* the hit: one frame of the flame's white */out[q]=r;out[q+1]=gg;out[q+2]=b;out[q+3]=255}
 }
-function nesMoths(vis){/* nes: the moths glow, so they are drawn over the dark as small sprites: pale blue wings that beat, a white body, a black outline */
-  const u=Math.max(1,Math.round(TS/16)),x0=X(0),y0=Y(0),SN=v=>Math.round(v*dpr)/dpr/* whole canvas pixels: a part-covered pixel would blend and lose its colour */,OPEN=['.WW.WW.','WWWBWWW','.WWBWW.','..W.W..'],SHUT=['.......','..WBW..','.WWBWW.','..W.W..'];
-  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.shadowBlur=0;ctx.translate(shx,shy);for(const m of mites){if(m.dead||m.kind!=='moth'||!vis(m.x,m.y)||!SEEN(m.x,m.y,m))continue;const G=Math.sin(t*34+m.ph)>0?OPEN:SHUT,px=SN(X(m.x))-3*u,py=SN(Y(m.y)-TS*.3)-2*u;
+function nesMoths(vis,sh=1){/* nes: the moths glow, so they are drawn over the dark as small sprites: blue wings that beat, a pale blue body, a black outline. Kept in the keep mask in their own blue (MOTH_BLUE), so the palette leaves them as drawn and the eye glow gives them its two-step halo (eye-glow.js) */
+  const u=Math.max(1,Math.round(TS/16)),SN=v=>Math.round(v*dpr)/dpr/* whole canvas pixels: a part-covered pixel would blend and lose its colour */,OPEN=['.WW.WW.','WWWBWWW','.WWBWW.','..W.W..'],SHUT=['.......','..WBW..','.WWBWW.','..W.W..'];
+  const L=[];for(const m of mites){if(m.dead||m.kind!=='moth'||!vis(m.x,m.y)||!SEEN(m.x,m.y,m))continue;L.push(m)}if(!L.length)return;
+  const one=()=>{ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.shadowBlur=0;if(sh)ctx.translate(shx,shy);for(const m of L){const G=Math.sin(t*34+m.ph)>0?OPEN:SHUT,px=SN(X(m.x))-3*u,py=SN(Y(m.y)-TS*.3)-2*u;
     ctx.fillStyle='#000';for(let r=0;r<4;r++)for(let c=0;c<7;c++)if(G[r][c]!=='.')for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])ctx.fillRect(px+(c+a)*u,py+(r+b)*u,u,u);
-    for(let r=0;r<4;r++)for(let c=0;c<7;c++){const k=G[r][c];if(k==='.')continue;ctx.fillStyle=k==='B'?'#e8f6ff':'#5aa0ff';ctx.fillRect(px+c*u,py+r*u,u,u)}}ctx.restore()}
+    for(let r=0;r<4;r++)for(let c=0;c<7;c++){const k=G[r][c];if(k==='.')continue;ctx.fillStyle=k==='B'?'#a8d4ff':MOTH_BLUE;ctx.fillRect(px+c*u,py+r*u,u,u)}}ctx.restore()};
+  nesKeep(one)}
 function nesFlat(c,lich){if(!c||c._nf)return c&&c._nf;const w=c.width,h=c.height,g=c.getContext('2d'),im=g.getImageData(0,0,w,h),D=im.data,L=new Float32Array(w*h).fill(-1);let sr=0,sg=0,sb=0,n=0;const ls=[];
   for(let q=0;q<w*h;q++){if(D[q*4+3]<128)continue;const r=D[q*4],gg=D[q*4+1],b=D[q*4+2];L[q]=Math.max(r,gg,b);sr+=r;sg+=gg;sb+=b;n++;ls.push(L[q])}
   const o=document.createElement('canvas');o.width=w;o.height=h;if(!n){c._nf=o;return o}ls.sort((a,b)=>a-b);const t1=ls[Math.floor(n*.3)],t2=ls[Math.floor(n*.82)],m=Math.max(1,Math.max(sr,sg,sb)/n),base=[sr/n/m,sg/n/m,sb/n/m];
