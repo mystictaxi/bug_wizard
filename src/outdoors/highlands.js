@@ -1,7 +1,7 @@
 // FUNGAL HIGHLANDS (look test, Dec 15). Pale porous rock grown by the fungus: blobby masses full of round holes you see straight through,
 // pocked all over, crusted with rings of orange lichen; vent chimneys standing out of it. Drawn like the crags (four flat steps, black outline,
 // lichen kept orange) so the game's darkness, torchlight and NES pass treat it like any other rock.
-const HL_R=[[30,32,46],[64,72,98],[112,122,146],[160,168,184]],HL_VN=[[38,30,44],[78,60,84],[124,96,120],[164,132,150]];
+const HL_R=[[52,20,40],[110,44,84],[176,84,136],[222,140,176]],HL_VN=[[40,16,36],[86,34,70],[140,64,108],[190,110,150]];
 function gBoneArt(R){if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||48,W0=fw+16,H0=fd+hm+16,cx=W0/2,gy=H0-6-fd/2;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int8Array(W0*H0).fill(-1);
   const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)};
@@ -21,8 +21,8 @@ function gBoneArt(R){if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.
   // the outline
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(T[q]>=0)continue;if((x>0&&T[q-1]>=0&&T[q-1]!==-2)||(x<W0-1&&T[q+1]>=0&&T[q+1]!==-2)||(y>0&&T[q-W0]>=0&&T[q-W0]!==-2)||(y<H0-1&&T[q+W0]>=0&&T[q+W0]!==-2))T[q]=-2}
   // lichen: rings, only their rims grown, a dot or two inside
-  for(let i=0,m=R.lichen??(1+Math.floor(rn()*2));i<m;i++){const b=L[Math.floor(rn()*L.length)],lx=b[0]+(rn()-.5)*b[2],ly=b[1]+(rn()-.2)*b[3]*.6;
-    for(let j=0;j<3;j++){const ex=lx+(rn()-.5)*10,ey=ly+(rn()-.5)*6,r=3+rn()*3;for(let y=Math.floor(ey-r-2);y<=ey+r+2;y++)for(let x=Math.floor(ex-r-2);x<=ex+r+2;x++){if(x<0||y<0||x>=W0||y>=H0)continue;const q=x+y*W0;if(T[q]<1)continue;const d=Math.hypot(x-ex,(y-ey)*1.3);if(d<=r&&d>r-1.6)T[q]=10+(hs(x,y,6)<.6?1:0)}}}
+  for(let i=0,m=R.lichen??(2+Math.floor(rn()*3));i<m;i++){const b=L[Math.floor(rn()*L.length)],lx=b[0]+(rn()-.5)*b[2],ly=b[1]+(rn()-.2)*b[3]*.6;
+    for(let j=0;j<4;j++){const ex=lx+(rn()-.5)*16,ey=ly+(rn()-.5)*10,r=4+rn()*5;for(let y=Math.floor(ey-r-2);y<=ey+r+2;y++)for(let x=Math.floor(ex-r-2);x<=ex+r+2;x++){if(x<0||y<0||x>=W0||y>=H0)continue;const q=x+y*W0;if(T[q]<1)continue;const d=Math.hypot(x-ex,(y-ey)*1.3);if(d<=r&&d>r-2.2||d<r*.35&&hs(x>>1,y>>1,5)<.5)T[q]=10+(hs(x,y,6)<.6?1:0)}}}
   for(let q=0;q<W0*H0;q++){if(T[q]===-1)continue;const C=T[q]===-2?CRG_K:T[q]>=10?CRG_LCH[T[q]-10]:HL_R[T[q]];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255}
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:gy,hz:hm+4}}
 // a vent chimney: stacked lumps narrowing to an open mouth
@@ -35,5 +35,14 @@ function gVentArt(R){if(R.cart)return R.cart;const rn=gRng(R.sd),hm=R.ht||52,W0=
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(T[q]!==-1)continue;if((x>0&&T[q-1]>=0)||(x<W0-1&&T[q+1]>=0)||(y>0&&T[q-W0]>=0)||(y<H0-1&&T[q+W0]>=0))T[q]=-2}
   for(let q=0;q<W0*H0;q++){if(T[q]===-1)continue;const C=T[q]<=-2?CRG_K:HL_VN[T[q]];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255}
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:gy,hz:hm+6}}
+// lichen on the ground: big rings, only their rims grown, blobs and dots inside and round about (the reference: Xanthoria on slate)
+function gLichenArt(R){if(R.cart)return R.cart;const rn=gRng(R.sd),W0=R.w*16,H0=R.d*16,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int8Array(W0*H0).fill(-1);
+  const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)};
+  const rings=[];let x=W0*.3,y=H0*.5;for(let i=0;i<(R.n||6);i++){const r=9+rn()*9;rings.push([x,y,r]);const a=rn()*6.283;x=Math.max(r,Math.min(W0-r,x+Math.cos(a)*r*1.5));y=Math.max(r*.7,Math.min(H0-r*.7,y+Math.sin(a)*r));}
+  for(const[ex,ey,r]of rings)for(let yy=Math.floor(ey-r);yy<=ey+r;yy++)for(let xx=Math.floor(ex-r-2);xx<=ex+r+2;xx++){if(xx<0||yy<0||xx>=W0||yy>=H0)continue;const d=Math.hypot(xx-ex,(yy-ey)*1.35)+(hs(xx>>1,yy>>1,3)-.5)*1.6,q=xx+yy*W0;
+    if(d<=r&&d>r-2.6)T[q]=hs(xx,yy,6)<.7?1:0;else if(d<r*.3&&hs(xx>>1,yy>>1,5)<.35)T[q]=0}
+  for(let i=0;i<W0*H0/90;i++){const q=Math.floor(rn()*W0*H0);if(T[q]<0)T[q]=rn()<.5?1:0}
+  for(let q=0;q<W0*H0;q++){if(T[q]<0)continue;const C=CRG_LCH[T[q]];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255}
+  g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:H0/2,hz:1}}
 // look test: lay a few pieces round a spot in whatever outdoor map is open (used by tools/capture/recipes/highlands-look.json)
-function hlLookTest(x,y,list){const G=gard;if(!G)return;G.rocks=G.rocks.filter(R=>!R.hl);for(const o of list){const R=Object.assign({x:Math.floor(x+o[1]),y:Math.floor(y+o[2]),crag:1,hl:1,sd:o[5]||7},o[0]==='vent'?{vent:1,w:2,d:1,ht:o[3]}:{bone:1,w:o[3],d:o[4],ht:o[6]});G.rocks.push(R)}}
+function hlLookTest(x,y,list){const G=gard;if(!G)return;G.rocks=G.rocks.filter(R=>!R.hl);for(const o of list){const R=Object.assign({x:Math.floor(x+o[1]),y:Math.floor(y+o[2]),crag:1,hl:1,sd:o[5]||7},o[0]==='vent'?{vent:1,w:2,d:1,ht:o[3]}:o[0]==='lichen'?{lich:1,w:o[3],d:o[4],n:o[6]}:{bone:1,w:o[3],d:o[4],ht:o[6]});G.rocks.push(R)}}
