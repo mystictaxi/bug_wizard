@@ -35,7 +35,6 @@ function poisScatter(){if(!poisOn())return;const fm=fuelFloor();let fl=0;for(let
 // the side panel: the bar under life (purple, flashing red once full), then the kits carried, one small flask each; confirm on one uses it
 const POIS_COL='#9a4ad8',POIS_EMP='#2a2232';
 function poisPanel(c,x,y,w){/* always shown, every map; it only fills where there's poison */const px=2,h=8,full=P.pois>=100,fl=full&&Math.floor(t*4)%2;invReg('poison','poison',x,y,w,h,null);
-  c.fillStyle='#000';c.fillRect(x-2,y-2,w+4,h+4);c.fillStyle=POIS_EMP;c.fillRect(x,y,w,h);const fw=Math.round(w*clamp((P.pois||0)/100,0,1)/px)*px;c.fillStyle=fl?BAR_RED:POIS_COL;c.fillRect(x,y,fw,h);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(x,y,fw,px);y+=h+10;
-  return poisKitsRow(c,x,y,3)+4}
-function poisKitsRow(c,x,y,px){const n=P.kits||0,s=11*px+6;for(let i=0;i<POIS.kits;i++){const bx=x+i*(s+8),has=i<n;c.fillStyle='#000';c.fillRect(bx,y,s,s);c.fillStyle=has?'#2e2a2c':'#1a1818';c.fillRect(bx+2,y+2,s-4,s-4);if(has)invIcon(c,'kit',bx+3,y+3,px);
-    if(has)invReg('kit'+i,P.pois>0?'cure kit: use it':'cure kit',bx,y,s,s,P.pois>0?()=>poisKit():null)}poisKitsRow.x=x+POIS.kits*(s+8);return y+s+8}
+  c.fillStyle='#000';c.fillRect(x-2,y-2,w+4,h+4);c.fillStyle=POIS_EMP;c.fillRect(x,y,w,h);const fw=Math.round(w*clamp((P.pois||0)/100,0,1)/px)*px;c.fillStyle=fl?BAR_RED:POIS_COL;c.fillRect(x,y,fw,h);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(x,y,fw,px);return y+h+12}/* the cure kits are drawn lower in the panel, only the ones carried (nes-hud.js) */
+function poisKitsRow(c,x,y,px){const n=P.kits||0,s=11*px+6;for(let i=0;i<n;i++){const bx=x+i*(s+8),has=1;invIcon(c,'kit',bx+3,y+3,px);
+    if(has)invReg('kit'+i,P.pois>0?'cure kit: use it':'cure kit',bx,y,s,s,P.pois>0?()=>poisKit():null)}poisKitsRow.x=x+n*(s+8);return n?y+s+8:y}

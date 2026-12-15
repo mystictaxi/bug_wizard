@@ -5,7 +5,7 @@
  "look": "nes",
  "view": "full",
  "scale": 1,
- "each": "BOOTS=1;P.key=true;modStrip();modGive('fork',2);charges=3",
+ "each": "BOOTS=1;P.key=true;P.kits=2;modStrip();modGive('fork',2);charges=3",
  "rows": [
   {"label": "Paused, on the flamethrower", "js": "pauseGame();INV.sel='flame'"},
   {"label": "Paused, on the boots", "js": "pauseGame();INV.sel='boots'"}

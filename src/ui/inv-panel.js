@@ -13,7 +13,7 @@ const ICO={
   mask:{p:{k:'#14100c',m:'#5e6a62',M:'#3e4842',e:'#4f8a86',s:'#8a9a90'},g:['...kkkkk...','..kmmsmmk..','.kmmmmmmmk.','.keekmkeek.','.keekmkeek.','.kmmmmmmmk.','..kmMkMmk..','...kMMMk...','...kmkmk...','....kkk....','...........']},
   key:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030'},g:['...........','..kkk......','.kgGgk.....','.kG.Gkkkkkk','.kgGgggggGk','..kkkkkGkGk','......kkkkk','...........','...........','...........','...........']},
   kit:{p:{k:'#14100c',t:'#4f8a86',T:'#2f5a58',g:'#6a6278',l:'#7ab0a8'},g:['...kkkkk...','...kgggk...','...kgggk...','....ktk....','...kttttk..','..kllttttk.','.klltTTTTk.','.ktTTTTTTk.','.kTTTTTTTk.','..kTTTTTk..','...kkkkk...']},
-  bomb:{p:{k:'#14100c',b:'#9a92b0',B:'#6a6480',f:'#b89a52',s:'#ffb040'},g:['.......s...','......f....','.....kfk...','...kkkkkk..','..kbbbbbBk.','.kbbbbbbBBk','.kbbbbbbBBk','.kbbbbbBBBk','..kbbBBBBk.','...kkkkkk..','...........']}};
+  bomb:{p:{k:'#14100c',b:'#4a5cb8',B:'#2e3a78',f:'#b89a52',s:'#ffb040'},g:['.......s...','......f....','.....kfk...','...kkkkkk..','..kbbbbbBk.','.kbbbbbbBBk','.kbbbbbbBBk','.kbbbbbBBBk','..kbbBBBBk.','...kkkkkk..','...........']}};
 function invIcon(c,id,x,y,px,a,tint){const I=ICO[id];if(!I)return;c.save();c.globalAlpha=a??1;I.g.forEach((r,j)=>{for(let i=0;i<r.length;i++){const col=I.p[r[i]];if(col){c.fillStyle=tint&&r[i]!=='k'?tint:col;c.fillRect(x+i*px,y+j*px,px,px)}}});c.restore()}
 function invReg(id,name,x,y,w,h,act){INV.items.push({id,name,x,y,w,h,act})}
 /* the gear he wears and the key items he carries, in the order found; each [id, name, icon] */
@@ -27,8 +27,12 @@ function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;const sw=SW
   [['flame','flamethrower',!sw],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);invWeap(c,id,bx,y,s,px,held);
     invReg(id,nm,bx,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was})});return y+s+12}
 /* the right panel under the map: gear, a gap, key items; four to a row */
-function invRight(c,x,y){const px=4,s=11*px+6,row=3;let i=0;const put=(list)=>{for(const[id,nm,ic]of list){const bx=x+(i%row)*(s+8),by=y+Math.floor(i/row)*(s+8);c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#2e2a2c';c.fillRect(bx+2,by+2,s-4,s-4);invIcon(c,ic,bx+3,by+3,px);invReg(id,nm,bx,by,s,s,null);i++}};
-  const g=invGear(),k=invKeys();put(g);if(g.length&&k.length){i=Math.ceil(i/row)*row;y+=12}put(k)}
+function invRight(c,x,y){/* the item grid: three across, two rows (more rows if ever needed); cure kits first (confirm on one uses it), then the key items */
+  const px=4,s=11*px+6,row=3,n=P.kits||0,list=[];for(let i=0;i<n;i++)list.push(['kit'+i,P.pois>0?'cure kit: use it':'cure kit','kit',P.pois>0?()=>poisKit():null]);for(const[id,nm,ic]of invKeys())list.push([id,nm,ic,null]);
+  const slots=Math.max(6,Math.ceil(list.length/row)*row);for(let i=0;i<slots;i++){const bx=x+(i%row)*(s+8),by=y+Math.floor(i/row)*(s+8),it=list[i];c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#1b2050';c.fillRect(bx,by,s,2);c.fillRect(bx,by+s-2,s,2);c.fillRect(bx,by,2,s);c.fillRect(bx+s-2,by,2,s);
+    if(it){invIcon(c,it[2],bx+3,by+3,px);invReg(it[0],it[1],bx,by,s,s,it[3])}}}
+/* the left panel's worn gear (boots, the better mask), in a row under the candles */
+function invGearLeft(c,x,y){const g=invGear();if(!g.length)return y;const px=4,s=11*px+6;g.forEach(([id,nm,ic],i)=>{const bx=x+i*(s+8);invIcon(c,ic,bx+3,y+3,px);invReg(id,nm,bx,y,s,s,null)});return y+s+8}
 /* the phone: while paused, every icon in a row in the strip under the view (the status bars stay in the strip above) */
 function invPhone(c){if(!INV.on)return;const px=4,s=11*px+6,y=VIEW.y+VIEW.s+10,sw=SWD(),list=[['flame','flamethrower',!sw],['sword','sword',sw]];let x=10;
   c.fillStyle='#0c0a0a';c.fillRect(0,VIEW.y+VIEW.s,VW,VH-VIEW.y-VIEW.s);

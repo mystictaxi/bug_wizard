@@ -58,7 +58,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 
 **UI and HUD**
 1. 4:3 view on desktop (Dec 14): 16 tiles high, about 21 across, HUD in side panels drawn right against the view (on a wide screen or TV, plain black past them: `HUD_W`, `HUDX`, `viewRect`); phone: full-width square, HUD above/below.
-2. Everything lives in the side panels, no pack page: left = life, the poison bar and cure kits, fuel, weapon in hand, bombs, magic candles, boost bars; right = gear worn and key items. Pause hands control to the panels (a cursor; the name shows below the view; confirm swaps a weapon, sets a magic candle down or picks a burning one up); phone: the strips above/below.
+2. Everything lives in the side panels, no pack page: left = life, the poison bar, fuel, the two weapons (the one in hand in a gold frame, the other dark blue), bombs, magic candles, gear worn (equipped), boost bars; right = under the map, the item grid (3 across: cure kits, key items). Pause hands control to the panels (a cursor; the name shows below the view; confirm swaps a weapon, sets a magic candle down or picks a burning one up); phone: the strips above/below.
 3. No score, no weapon-progress bar.
 4. Text for big events only (`TXT_BIG`, `showBanner`), below the player, never over the action. The one small exception: a shut way you try says why it won't give (`sayWhy`).
 5. Area titles: each area gets a small title card ("Abandoned Village") once you've properly stepped in, shown like big-event text; where it came up is the respawn point when no magic candle is down.
