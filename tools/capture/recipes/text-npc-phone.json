@@ -1,0 +1,26 @@
+{
+ "title": "NPC lines: the library survivor (phone)",
+ "note": "390x844 phone",
+ "map": "crypt",
+ "look": "nes",
+ "view": "full",
+ "scale": 2,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;state='play';window.SV=folk.find(q=>q.mon)",
+ "each": "skulls.length=0;ghouls=ghouls.filter(g=>0)",
+ "settle": 2,
+ "rows": [
+  {
+   "label": "Talking",
+   "js": "P.x=SV.x+.2;P.y=SV.y+1.6;P.face=3;abTalk(SV);abTalk(SV);SV.sayT=9"
+  },
+  {
+   "label": "At the front door",
+   "js": "SV.state='tell';SV.hid=0;SV.ti=0;SV.x=53.5;SV.y=220.5;P.x=52;P.y=218.5;P.face=1;abSay(SV,ABS.ROPE[0],9);sayWhy('Locked.')"
+  }
+ ],
+ "anchor": "[P.x,P.y-1.5]",
+ "window": [
+  390,
+  844
+ ]
+}

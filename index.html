@@ -146,7 +146,13 @@ function award(kind,extra){const p=(PTS[kind]+(extra||0))*(CANDLE()?2:1);tally[k
 function showBanner(s,sub,c){banner={s,sub,c:c||'#ffcf5a',life:2.4}}
 let feed=[],evtKey='';const evt=document.getElementById('evt'),evtMain=document.getElementById('evtMain'),evtSub=document.getElementById('evtSub');
 function updEvt(){let m='',sub='',c='#f1eadf',a=1;const inm=typeof invName==='function'&&invName();if(inm){m=inm;c='#c9a85a'}else if(banner){m=banner.s;sub=banner.sub;c=banner.c;a=Math.min(1,banner.life*2)}else if(feed.length){const f=feed[feed.length-1];m=f.s+(f.n>1?' ×'+f.n:'');c=f.c;a=Math.min(1,f.life*1.5);const p=feed[feed.length-2];sub=p&&p.life>.5?p.s+(p.n>1?' ×'+p.n:''):''}
-  const k=m+'|'+sub+'|'+c;if(k!==evtKey){evtKey=k;evtMain.textContent=m;evtSub.textContent=sub;evtMain.style.color=c}evtMain.style.opacity=evtSub.style.opacity=m?a:0;if(m&&VH){/* rule: event text always sits below the player, never over the action, and clear of the bottom life bar */const py=typeof P!=='undefined'&&P&&typeof camY!=='undefined'?VH/2+(P.y-camY)*TS:VH/2,top=Math.round(Math.max(VH*.5,Math.min(VH-84,py+TS*1.6)));if(top!==updEvt.top){updEvt.top=top;evt.style.top=top+'px'}}}
+  /* drawn on the HUD in the chunky capitals (evtDraw); the old text box stays empty. Rule: event text always sits below the player, never over the action, and clear of the bottom life bar */
+  let top=0;if(m&&VH){const py=typeof P!=='undefined'&&P&&typeof camY!=='undefined'?VH/2+(P.y-camY)*TS:VH/2;top=Math.round(Math.max(VH*.5,Math.min(VH-84,py+TS*1.6)))}EVTD={m,sub,c,a,top}}
+let EVTD=null;
+/* never white: the plain default lines take the panel's pale blue-grey */
+function evtDraw(c){const E=EVTD;if(!E||!E.m||E.a<=0)return;const ph=VW<700,cx=VIEW.on?VIEW.x+VIEW.w/2:VW/2,avail=(VIEW.on?VIEW.w:VW)-24,col=/^#(fff|ffffff|f1eadf)$/i.test(E.c)?'#b8c0d0':E.c;
+  let U=ph?3:4;while(U>2&&tBigW(E.m,U)>avail)U--;c.save();c.globalAlpha=E.a;tBigA(c,E.m,cx,E.top,U,col,'#000','center');
+  if(E.sub){let u=ph?2:3;while(u>1&&tBigW(E.sub,u)>avail)u--;c.globalAlpha=E.a*.85;tBigA(c,E.sub,cx,E.top+9*U,u,'#c4c0f0','#000','center')}c.restore()}
 const TXT_BIG=/^(OUT OF FUEL|I must have dropped my pack…|Got my kit back|BEETLE DOWN|CENTIPEDE DOWN|BOSS WEAPON UNLOCKED|SURVIVOR FOUND|INFESTATION ZONE FOUND!|The )/;/* text only for big events */
 /* why a way is shut (a locked door, one bound in iron, a barred one): a short line at the bottom when you try it, the same place as big-event text; trying again only keeps it up */
 function sayWhy(s,c){const f=feed.find(f=>f.s===s);if(f){f.life=Math.max(f.life,2.6);return}feed.push({s,c:c||'#b8a888',life:2.6,n:1});if(feed.length>4)feed.shift()}
@@ -3737,9 +3743,9 @@ function drawOrb(ox,oy,key,k,ph){const ps=TS/16,cx=Math.round(X(ox)),gy=Math.rou
 
 /* the running boosts in the HUD: name and level in the boost's colour, a bar under it: cut into blocks while the boost is held (no hit taken yet), one solid bar draining once its time runs. A side panel stacks them up from its bottom line, the top bar runs them along */
 function boostHud(x,y,side){if(!KS.mods.size)return;ctx.save();ctx.font='700 10px Inter,sans-serif';ctx.textAlign='left';let i=0;
-  for(const[k,n]of KS.mods){const[nm,c]=modName(k),f=Math.max(0,Math.min(1,(KS.bt.get(k)||0)/BOOST_T)),bx=side?x:x+i*78,by=side?y-i*22:y,w=66,held=!KS.run.has(k),low=!held&&f<.2&&Math.floor(t*5)%2;
-    ctx.fillStyle=c;ctx.fillText(nm.toLowerCase()+(n>1?' '+n:''),bx,by);invReg('boost-'+k,nm.toLowerCase()+(n>1?' '+n:'')+(held?', held till you are hit':', '+Math.ceil(KS.bt.get(k)||0)+' s left'),bx,by-10,w,16,null);ctx.fillStyle='rgba(20,14,12,.85)';ctx.fillRect(bx,by+3,w,3);ctx.fillStyle=low?'#fff':c;
-    /* held: full, cut into even blocks; running: one solid bar emptying */if(held)for(let q=0;q<w;q+=6)ctx.fillRect(bx+q,by+3,4,3);else ctx.fillRect(bx,by+3,Math.round(w*f),3);i++}
+  for(const[k,n]of KS.mods){const[nm,c]=modName(k),f=Math.max(0,Math.min(1,(KS.bt.get(k)||0)/BOOST_T)),bx=side?x:x+i*100,by=side?y-i*28:y,w=side?84:88,held=!KS.run.has(k),low=!held&&f<.2&&Math.floor(t*5)%2;
+    tBig(ctx,nm+(n>1?' '+n:''),bx,by-15,2,c,'#000');invReg('boost-'+k,nm.toLowerCase()+(n>1?' '+n:'')+(held?', held till you are hit':', '+Math.ceil(KS.bt.get(k)||0)+' s left'),bx,by-16,w,24,null);ctx.fillStyle='rgba(20,14,12,.85)';ctx.fillRect(bx,by+2,w,4);ctx.fillStyle=low?'#b8c0d0':c;
+    /* held: full, cut into even blocks; running: one solid bar emptying */if(held)for(let q=0;q<w;q+=6)ctx.fillRect(bx+q,by+2,4,4);else ctx.fillRect(bx,by+2,Math.round(w*f),4);i++}
   ctx.restore()}
 // fuel (design bible, Combat pickups, Dec 11): the flamethrower burns fuel while it fires; the sword uses none. Refills drop in fights
 // (a dead ghoul, beetle or big bug may leave a can) and canisters lie at random spots round the map. The crypt, the forest and the bog run on fuel;
@@ -5497,9 +5503,9 @@ function cndDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(d.x)/u
   if(d.n>0)cndFlame(fx,fy,d.n,u,d.ph)}
 function cndQueue(vis){for(const d of CNDL)if(vis(d.x,d.y,2))draw.dq.push([depthRow(d.x,d.y),()=>cndDraw(d),d.x,d.y])}
 // the side panel: a candle for each carried, its lengths lit; the one that's down sits after them in a dim box, a flame on its top. Confirm on it takes it up
-function cndPanel(c,x,y){if(!cndOn())return y;const px=2,w=8,h=24,g=6,cand=(bx,n,dim)=>{c.fillStyle='#000';c.fillRect(bx,y,w,h);for(let q=0;q<CND.notch;q++){const sy=y+h-2-(q+1)*7+1;c.fillStyle=q<n?(dim?'#6a6a80':'#a8a8bc'):'#24242c';c.fillRect(bx+2,sy,w-4,6)}};
+function cndPanel(c,x,y){if(!cndOn())return y;const px=3,w=14,h=36,g=8,st=11,cand=(bx,n,dim)=>{c.fillStyle='#000';c.fillRect(bx,y,w,h);for(let q=0;q<CND.notch;q++){const sy=y+h-2-(q+1)*st+1;c.fillStyle=q<n?(dim?'#6a6a80':'#a8a8bc'):'#24242c';c.fillRect(bx+3,sy,w-6,st-2)}};
   let bx=x;const why=cndWhy();(P.candles||[]).forEach((n,i)=>{cand(bx,n,0);invReg('cnd'+i,'magic candle, '+n+' of '+CND.notch+' left'+(why?' ('+why+')':': set it down here'),bx-2,y-2,w+4,h+4,why?null:()=>{const was=state;state='play';cndPlant();state=was;INV.sel='cnddown'});bx+=w+g});
-  const d=CNDL[0];if(d){bx+=4;c.fillStyle='#1a1818';c.fillRect(bx-3,y-3,w+6,h+6);cand(bx,d.n,1);const ty=y+h-2-d.n*7;c.fillStyle=Math.floor(t*5)%3?'#ff9a3a':'#ffd27a';c.fillRect(bx+3,ty-3*px,w-6,3*px);
+  const d=CNDL[0];if(d){bx+=4;c.fillStyle='#1a1818';c.fillRect(bx-3,y-3,w+6,h+6);cand(bx,d.n,1);const ty=y+h-2-d.n*st;c.fillStyle=Math.floor(t*5)%3?'#ff9a3a':'#ffd27a';c.fillRect(bx+4,ty-3*px,w-8,3*px);
     invReg('cnddown','magic candle, burning, '+d.n+' of '+CND.notch+' left',bx-3,y-3,w+6,h+6,P.candles.length<CND.max?()=>{cndTake();INV.sel='cnd0'}:null);bx+=w+g}
   cndPanel.x=bx;return y+h+12}
 piece('magic_candle',{kind:'prop',label:'Magic candle (set down by the player: the checkpoint he wakes at)',studio:['magic_candle'],drawnBy:'cndDraw (src/player/candle.js)'});
@@ -5512,7 +5518,7 @@ piece('magic_candle',{kind:'prop',label:'Magic candle (set down by the player: t
 //   gas    more inside a gas cloud (the monastery head's burp)          mask   breathing (air, gas) with the better mask: times this
 //   boots  wading with the wading boots: times this                     drain  seconds per point of life once the bar is full
 //   scat   kits lying on the map per 1000 floor tiles (at least 2), gap tiles apart, none within start tiles of the way in
-const POIS={air:{forest:.12,bog:.2,abbey:.16},wade:{bog:1,moat:2.5,abbey:.4},gas:4,mask:.5,boots:.25,drain:6,kits:3,scat:.8,gap:24,start:16};
+const POIS={air:{forest:.06,bog:.1,abbey:.08},wade:{bog:.5,moat:1.25,abbey:.2},gas:2,mask:.5,boots:.25,drain:6,kits:3,scat:.8,gap:24,start:16};
 function poisOn(){return typeof cndOn==='function'&&cndOn()&&!STUDIO}
 // where he is: which map's air, and what he's wading
 function poisArea(){return CRM?'abbey':CGM?'bog':'forest'}
@@ -6070,7 +6076,7 @@ function nesStatus(c,x,y){const px=2,lab=(s,col)=>{nesText(c,s,x,y,px,col);y+=5*
   segs(Math.ceil(P.max),P.hp,BAR_RED,'#3a2a26','life','life');
   y=poisPanel(c,x,y,Math.ceil(P.max)*12-3);
   if(typeof fuelOn==='function'&&fuelOn()){const low=P.fuel<20&&Math.floor(t*4)%2;const w=Math.ceil(P.max)*12-3,h=8;invReg('fuel','fuel',x,y,w,h,null);c.fillStyle='#000';c.fillRect(x-2,y-2,w+4,h+4);c.fillStyle='#2e2b2a';c.fillRect(x,y,w,h);const fw=Math.round(w*clamp(P.fuel/100,0,1)/px)*px;c.fillStyle=low?'#ff5a4a':'#ff9a3a';c.fillRect(x,y,fw,h);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(x,y,fw,px);y+=h+12}
-  if(typeof charges!=='undefined'&&!BOSSM){/* bombs: one little bomb each (the phone shows them on its Bomb button) */const B='0111011111111111111101110',q=2;invReg('bombs','bombs, '+charges+' of '+MAXB,x,y,Math.max(1,charges)*12,6*q,null);/* cooling down after a throw: the bombs go dark and fill back up from the bottom, a row at a time */const cd=clamp((t-bombT)/BOMB_CD,0,1),lit=cd>=1?6:Math.floor(cd*6),on=r=>r>=6-lit;for(let i=0;i<charges;i++){const bx=x+i*12;c.fillStyle=on(0)?'#ffb040':'#3a3444';c.fillRect(bx+4*q,y,q,q);for(let k=0;k<25;k++)if(B[k]==='1'){const r=1+((k/5)|0);c.fillStyle=on(r)?'#9a92b0':'#3a3444';c.fillRect(bx+(k%5)*q,y+r*q,q,q)}if(on(2)){c.fillStyle='#d8d2ea';c.fillRect(bx+q,y+2*q,q,q)}}y+=6*q+12}
+  if(typeof charges!=='undefined'&&!BOSSM){/* bombs: one little bomb each (the phone shows them on its Bomb button) */const B='0111011111111111111101110',q=4,sp=24;invReg('bombs','bombs, '+charges+' of '+MAXB,x,y,Math.max(1,charges)*sp,6*q,null);/* cooling down after a throw: the bombs go dark and fill back up from the bottom, a row at a time */const cd=clamp((t-bombT)/BOMB_CD,0,1),lit=cd>=1?6:Math.floor(cd*6),on=r=>r>=6-lit;for(let i=0;i<charges;i++){const bx=x+i*sp;c.fillStyle=on(0)?'#ffb040':'#3a3444';c.fillRect(bx+4*q,y,q,q);for(let k=0;k<25;k++)if(B[k]==='1'){const r=1+((k/5)|0);c.fillStyle=on(r)?'#9a92b0':'#3a3444';c.fillRect(bx+(k%5)*q,y+r*q,q,q)}if(on(2)){c.fillStyle='#d8d2ea';c.fillRect(bx+q,y+2*q,q,q)}}y+=6*q+12}
   y=cndPanel(c,x,y);y=invWeapons(c,x,y);return y}
 /* the phone's Bomb button dims while the next bomb isn't ready */let bombBtnDim=-1;function bombBtnCd(){const v=t-bombT<BOMB_CD?1:0;if(v===bombBtnDim)return;bombBtnDim=v;const b=document.getElementById('bombBtn');if(b)b.style.opacity=v?'.45':''}
 /* Inventory: everything lives in the side panels (design bible: Inventory). No pack page, grid or money.
@@ -6095,24 +6101,24 @@ function invReg(id,name,x,y,w,h,act){INV.items.push({id,name,x,y,w,h,act})}
 function invGear(){const g=[];if(typeof BOOTS!=='undefined'&&BOOTS)g.push(['boots','wading boots','boots']);if(typeof UP!=='undefined'&&UP&&UP.mask)g.push(['mask','the better mask','mask']);return g}
 function invKeys(){const k=[];if(P.key)k.push(['key','a heavy key','key']);return k}
 /* the left panel's weapons: both shown, the one in hand lit, the other dim; confirm on the dim one takes it up */
-function invWeapons(c,x,y){const px=3,s=11*px+6;if(CANDLE())return y;const sw=SWD();
+function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;const sw=SWD();
   [['flame','flamethrower',!sw],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);c.fillStyle='#000';c.fillRect(bx,y,s,s);c.fillStyle=held?'#2e2a2c':'#1a1818';c.fillRect(bx+2,y+2,s-4,s-4);invIcon(c,id,bx+3,y+3,px,held?1:.35);
     invReg(id,nm,bx,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was})});return y+s+12}
 /* the right panel under the map: gear, a gap, key items; four to a row */
-function invRight(c,x,y){const px=3,s=11*px+6,row=4;let i=0;const put=(list)=>{for(const[id,nm,ic]of list){const bx=x+(i%row)*(s+8),by=y+Math.floor(i/row)*(s+8);c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#2e2a2c';c.fillRect(bx+2,by+2,s-4,s-4);invIcon(c,ic,bx+3,by+3,px);invReg(id,nm,bx,by,s,s,null);i++}};
+function invRight(c,x,y){const px=4,s=11*px+6,row=3;let i=0;const put=(list)=>{for(const[id,nm,ic]of list){const bx=x+(i%row)*(s+8),by=y+Math.floor(i/row)*(s+8);c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#2e2a2c';c.fillRect(bx+2,by+2,s-4,s-4);invIcon(c,ic,bx+3,by+3,px);invReg(id,nm,bx,by,s,s,null);i++}};
   const g=invGear(),k=invKeys();put(g);if(g.length&&k.length){i=Math.ceil(i/row)*row;y+=12}put(k)}
 /* the phone: while paused, every icon in a row in the strip under the view (the status bars stay in the strip above) */
-function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+10,sw=SWD(),list=[['flame','flamethrower',!sw],['sword','sword',sw]];let x=10;
+function invPhone(c){if(!INV.on)return;const px=4,s=11*px+6,y=VIEW.y+VIEW.s+10,sw=SWD(),list=[['flame','flamethrower',!sw],['sword','sword',sw]];let x=10;
   c.fillStyle='#0c0a0a';c.fillRect(0,VIEW.y+VIEW.s,VW,VH-VIEW.y-VIEW.s);
   for(const[id,nm,held]of list){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle=held?'#2e2a2c':'#1a1818';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,id,x+3,y+3,px,held?1:.35);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
-  if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y+(s-24)/2);x=cndPanel.x+6}
+  if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y+(s-36)/2);x=cndPanel.x+6}
   if(P.kits>0){/* the cure kits: confirm on one uses it */poisKitsRow(c,x+6,y,3);x=poisKitsRow.x+6}
   x+=10;for(const[id,nm,ic]of invGear().concat(invKeys())){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle='#2e2a2c';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,ic,x+3,y+3,px);invReg(id,nm,x,y,s,s,null);x+=s+8}
   invMenuRow(c,10,y+s+62,'left')/* below the name of what the cursor is on */}
-/* the menu lines while paused: resume, bestiary, main menu */
-function invMenuRow(c,x,y,al){c.save();c.font='700 13px Inter,sans-serif';c.textAlign='left';const L=[['resume','resume',()=>resumeGame()],['best','bestiary',()=>{ov.classList.remove('hide');showBest()}],['title','main menu',()=>toTitle()]];
-  const ws=L.map(l=>c.measureText(l[1]).width),tot=ws.reduce((a,b)=>a+b,0)+18*(L.length-1);let cx=al==='right'?x-tot:x;
-  L.forEach(([id,nm,act],i)=>{c.fillStyle='#c9b8a0';c.fillText(nm,cx,y);invReg(id,nm,cx-4,y-14,ws[i]+8,20,act);cx+=ws[i]+18});c.restore()}
+/* the menu lines while paused: resume, bestiary, main menu, in the chunky capitals; a row (the phone's strip) or stacked (al 'right': the right panel, y = the top line) */
+function invMenuRow(c,x,y,al){const U=2,L=[['resume','resume',()=>resumeGame()],['best','bestiary',()=>{ov.classList.remove('hide');showBest()}],['title','main menu',()=>toTitle()]],col='#c9b8a0';
+  if(al==='right'){L.forEach(([id,nm,act],i)=>{const w=tBigW(nm,U),yy=y+i*10*U;tBig(c,nm,x-w,yy,U,col,'#000');invReg(id,nm,x-w-2,yy-2,w+4,7*U+4,act)});return y+L.length*10*U}
+  let cx=x;L.forEach(([id,nm,act])=>{const w=tBigW(nm,U);tBig(c,nm,cx,y-7*U,U,col,'#000');invReg(id,nm,cx-2,y-7*U-2,w+4,7*U+4,act);cx+=w+8*U});return y}
 /* the cursor: a pale gold frame round what it's on, its corners pulsing; the view dims a little so you can tell the world has stopped */
 function invCursor(c){if(!INV.on)return;if(!INV.items.some(q=>q.id===INV.sel))INV.sel=(INV.items.find(q=>q.id==='flame'||q.id==='sword')||INV.items[0]||{}).id;const q=INV.items.find(q=>q.id===INV.sel);if(!q)return;
   const on=Math.floor(performance.now()/300)%2,g=on?3:2;c.save();c.strokeStyle='#c9a85a';c.lineWidth=2;c.strokeRect(q.x-g-1,q.y-g-1,q.w+2*g+2,q.h+2*g+2);c.restore()}
@@ -6128,6 +6134,14 @@ function invClose(){INV.on=0}
 function invKey(k,e){if(!INV.on||!ov.classList.contains('hide'))return false;const mv={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[k];
   if(mv){e.preventDefault();invMove(mv[0],mv[1]);return true}if(k==='enter'||k===' '||k==='e'){e.preventDefault();invAct();return true}return false}
 function invHit(x,y){x-=HUDX;return INV.items.find(q=>x>=q.x-4&&x<=q.x+q.w+4&&y>=q.y-4&&y<=q.y+q.h+4)}
+/* the corner toggles (look, sound, speed, menu) in the chunky capitals. Side panels: stacked in the right panel's bottom corner, under the pause
+   menu while paused; the phone: two to a row at the top right. Each is a button (hudCorner.b, read by the pointer handler in the HUD's own coordinates) */
+function hudCorner(side,hy){const U=2,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+crt':'nes'):(RETRO.m?'crt':'normal'),R=VW-10;hudCorner.b=[];
+  const put=(s,col,x,y,act)=>{const w=tBigW(s,U);tBig(c,s,x-w,y,U,col,'#000');if(act)hudCorner.b.push({x:x-w-4,y:y-4,w:w+8,h:7*U+8,act})};
+  const look=['look: '+lk,RETRO.m?'#ffc070':'#8a7d70',lookCycle],snd=[muted?'sound off':'sound on',muted?'#8a7d70':'#9fe6e0',()=>setMute(!muted)],spd=['speed ×'+SPD,SPD>1?'#ffc070':'#8a7d70',setSpd],mn=['menu','#c9b8a0',pauseGame];
+  if(side){const rows=[look,snd,spd];if(!INV.on)rows.push(mn);let y=VH-10-7*U-(rows.length-1)*10*U;if(INV.on)invMenuRow(c,R,y-3*10*U-6*U,'right');for(const r of rows){put(r[0],r[1],R,y,state==='play'?r[2]:null);y+=10*U}return}
+  /* the phone: short words, two to a row */const pl=state==='play';look[0]=lk;snd[0]=muted?'mute':'sound';spd[0]='×'+SPD;
+  const y1=hy+14,y2=y1+10*U;/* under the status bars, clear of the fuel's word */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}
 /* a boost orb or a top-up on the floor */
 function drawPickOrb(d){drawMod.k=drawTopUp.k=1;/* drawn with the scene, under the dark: lit only by the torch and flames, no glow, and kept out of the nes keep mask */const orb=d.kind==='mod'&&MODS[d.mod];try{drawOrb.part=orb?1:0;litPick(d.x,d.y,()=>{if(d.kind==='mod')drawMod(d);else drawTopUp(d.x,d.y,d.kind==='bombs'?'bomb':'kit',1,d.x*3+d.y)},1)}finally{drawMod.k=drawTopUp.k=0;drawOrb.part=0}if(orb&&propTone(d.x,d.y,0,false)[1]!=='x'){/* the boost's icon over the toned orb, pure black */drawOrb.part=2;nesKeep(()=>drawOrb(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph));drawOrb.part=0}/* kept through the nes palette pass, which would wash a black icon into the orb */}
 // the minimap's colour for an open tile, once seen: every map shows its water (pools, ponds, the flooded halls; deep a step darker)
@@ -6809,15 +6823,10 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   if(redA>0){const g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.25,VW/2,VH/2,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(120,0,0,0)');g.addColorStop(1,`rgba(140,0,0,${Math.min(.85,redA*1.6)})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
   const wctx=ctx;ctx=hctx;ctx.setTransform(hdpr,0,0,hdpr,0,0);ctx.clearRect(0,0,VW,VH);viewPanels(ctx);bfBar();
   ctx.save();{const zs=ZOOM.s||1;ctx.translate(VW/2,VH/2);ctx.scale(zs,zs);ctx.translate(-VW/2,-VH/2)}/* the frame under it is scaled about its middle: the words over the world follow */ctx.translate(shx,shy);
-  for(const f of folk){if(!f.say||f.sayT<=0||f.state==='dead'||f.state==='saved')continue;const fx=X(f.x),a=Math.min(1,f.sayT*2);ctx.save();ctx.globalAlpha=a;ctx.font='700 13px Inter,sans-serif';const w=ctx.measureText(f.say).width+14;
-    // keep the bubble off the player: above, else below, else slide sideways
-    const px=X(P.x),py=Y(P.y),pl=px-TS*.7,pr=px+TS*.7,pt=py-TS*1.2,pb=py+TS*.6,hit=(bx,by)=>bx-w/2<pr&&bx+w/2>pl&&by-22<pb&&by+6>pt;
-    let x=fx,y=Y(f.y)-TS*1.05,up=true;if(hit(x,y)){const yb=Y(f.y)+TS*.55+28;if(!hit(x,yb)){y=yb;up=false}else{x=fx<px?pl-w/2-4:pr+w/2+4}}
-    const tx=Math.max(x-w/2+8,Math.min(x+w/2-8,fx));
-    ctx.fillStyle='rgba(245,238,225,.95)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-22,w,22,8):ctx.rect(x-w/2,y-22,w,22);ctx.fill();ctx.beginPath();if(up){ctx.moveTo(tx-5,y);ctx.lineTo(tx+5,y);ctx.lineTo(tx,y+6)}else{ctx.moveTo(tx-5,y-22);ctx.lineTo(tx+5,y-22);ctx.lineTo(tx,y-28)}ctx.closePath();ctx.fill();ctx.fillStyle='#1a1410';ctx.textAlign='center';ctx.fillText(f.say,x,y-7);ctx.restore()}
+  for(const f of folk){if(!f.say||f.sayT<=0||f.state==='dead'||f.state==='saved')continue;const fx=X(f.x),a=Math.min(1,f.sayT*2);ctx.save();ctx.globalAlpha=a;npcSay(f.say,fx,Y(f.y));ctx.restore()}
   actTick();
   ctx.textAlign='center';for(const x of texts){ctx.globalAlpha=Math.min(1,x.life*2);ctx.font=`900 ${x.size}px Cinzel,serif`;ctx.lineWidth=4;ctx.strokeStyle='#14110f';ctx.strokeText(x.s,X(x.x),Y(x.y));ctx.fillStyle=x.c;ctx.fillText(x.s,X(x.x),Y(x.y))}ctx.globalAlpha=1;
-  ctx.restore();
+  ctx.restore();evtDraw(ctx);
   // off-screen markers for active nests
   const VX0=VIEW.on?VIEW.x:0,VY0=VIEW.on?VIEW.y:40,VX1=VIEW.on?VIEW.x+VIEW.w:VW,VY1=VIEW.on?VIEW.y+VIEW.s:VH;/* the markers keep inside the game's view */
   for(const n of nests){if(n.state!=='active')continue;const[sx,sy]=zoomOut(X(n.fx),Y(n.fy));if(sx>VX0+20&&sx<VX1-20&&sy>VY0+20&&sy<VY1-20)continue;
@@ -6835,13 +6844,13 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   bombBtnCd();ctx.textAlign='left';ctx.font='700 14px Inter,sans-serif';let hx=10;const NSD=VIEW.on&&VIEW.side&&!CANDLE(),hy=NSD?nesStatus(ctx,12,14)+2:20;/* a side panel: life, armour and fuel big and stacked (nes-hud.js), the rest under them */
   if(!NSD){const seg=(x,n,v,col,emp)=>{for(let i=0;i<n;i++){ctx.fillStyle=emp;ctx.fillRect(x+i*8,hy-10,6,12);const f=clamp(v-i,0,1);if(f>0){ctx.fillStyle=col;const h=Math.max(1,Math.round(12*f));ctx.fillRect(x+i*8,hy+2-h,6,h)}/* the HUD is on its own layer, past the palette: just the colour */}return x+n*8};
    hx=seg(hx,Math.ceil(P.max),P.hp,BAR_RED,'#3a2a26')+6;{/* the poison bar (src/player/poison.js), always shown, flashing red once full */const fl=P.pois>=100&&Math.floor(t*4)%2;ctx.fillStyle=POIS_EMP;ctx.fillRect(hx,hy-8,52,5);ctx.fillStyle=fl?BAR_RED:POIS_COL;ctx.fillRect(hx,hy-8,52*P.pois/100,5);ctx.fillStyle='#4f8a86';for(let i=0;i<(P.kits||0);i++)ctx.fillRect(hx+i*7,hy-1,5,5);hx+=58}hx+=4}
-  if(CANDLE()){const fx=hx+10,low=P.candle<15&&Math.floor(t*4)%2;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5aa8':'#ffd27a';ctx.fillRect(fx,hy-8,52*P.candle/100,5);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffd9a0';ctx.fillText('CANDLE',fx+56,hy-3);if(SHLD()){const c=P.shield>0?P.shield/(P.shMax||2.6):(P.shCh??100)/100;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-2,52,3);ctx.fillStyle=P.shield>0?'#e8dcff':c>=1?'#b9a8ff':'#6a5a9a';ctx.fillRect(fx,hy-2,52*c,3);ctx.fillStyle='#c9b8ff';ctx.font='700 8px Inter,sans-serif';ctx.fillText('SHIELD',fx+56,hy+5)}ctx.font='700 14px Inter,sans-serif'}
-  else if(!BOSSM){let fx=hx+10;const low=P.fuel<20&&Math.floor(t*4)%2;if(fuelOn()&&!NSD){/* the tank (src/combat/fuel.js): a bar like the candle's, flashing when low */ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5a4a':'#ff9a3a';ctx.fillRect(fx,hy-8,52*P.fuel/100,5);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffc890';ctx.fillText('FUEL',fx+56,hy-3);fx+=90}{const sd=VIEW.on&&VIEW.side;/* a side panel: the boosts stacked over the kills */boostHud(sd?10:fx,sd?VH-62:hy,sd)}ctx.font='700 14px Inter,sans-serif'}
-  if(!BOSSM&&!APM){ctx.fillStyle='#ffcf5a';{const nn=nests.filter(q=>!q.bossOnly&&!q.isQueen),dn=nn.filter(q=>q.state==='dead').length;if(nn.length)/* no nests on the map (the crypt, the forest): no count */ctx.fillText(`Nest ${Math.min(nn.length,dn+1)}/${nn.length}`,10,hy+22)}}spreeHud(hy,NSD?VH-12:null);if(window.BOT&&window.BOTSTAT){const bs=window.BOTSTAT();ctx.font='700 11px Inter,sans-serif';ctx.fillStyle='#9fd0ff';ctx.fillText('BOT · seed '+mapSeed+' · '+bs.mode,10,NSD?VH-28:hy+54);ctx.font='700 14px Inter,sans-serif'}
-  if(false){const q=nests.find(n=>n.isQueen&&n.state!=='dead');if(q){const qx=X(q.fx),qy=Y(q.fy),dd=Math.hypot(q.fx-P.x,q.fy-P.y);if(qx<20||qx>VW-20||qy<20||qy>VH-20){const a=Math.atan2(qy-VH/2,qx-VW/2),ex=clamp(VW/2+Math.cos(a)*(VW/2-30),30,VW-30),ey=clamp(VH/2+Math.sin(a)*(VH/2-30),30,VH-30);ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.globalAlpha=.6+.3*Math.sin(t*4);ctx.fillStyle='#ff9ad0';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-9);ctx.lineTo(-4,0);ctx.lineTo(-8,9);ctx.fill();ctx.restore();ctx.fillStyle='#ff9ad0';ctx.font='700 11px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(`BIG ONE ${Math.round(dd)}m`,ex,ey+(ey>VH/2?-16:24));ctx.textAlign='left';ctx.font='700 14px Inter,sans-serif'}}}{const sv=folk.filter(f=>f.state==='saved'&&!f.mon).length,fl=folk.filter(f=>f.state==='follow'&&!f.mon).length;if(sv||fl){ctx.fillStyle='#9fe6e0';ctx.font='700 12px Inter,sans-serif';ctx.fillText(`rescued ${sv}${fl?' · with you '+fl:''}`,10,NSD?VH-44:hy+38);ctx.font='700 14px Inter,sans-serif'}}
+  if(CANDLE()){const fx=hx+10,low=P.candle<15&&Math.floor(t*4)%2;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5aa8':'#ffd27a';ctx.fillRect(fx,hy-8,52*P.candle/100,5);tBig(ctx,'CANDLE',fx+58,hy-11,2,'#ffd9a0','#000');if(SHLD()){const c=P.shield>0?P.shield/(P.shMax||2.6):(P.shCh??100)/100;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-2,52,3);ctx.fillStyle=P.shield>0?'#e8dcff':c>=1?'#b9a8ff':'#6a5a9a';ctx.fillRect(fx,hy-2,52*c,3);tBig(ctx,'SHIELD',fx+58+tBigW('CANDLE ',2),hy-11,2,'#c9b8ff','#000')}ctx.font='700 14px Inter,sans-serif'}
+  else if(!BOSSM){let fx=hx+10;const low=P.fuel<20&&Math.floor(t*4)%2;if(fuelOn()&&!NSD){/* the tank (src/combat/fuel.js): a bar like the candle's, flashing when low */ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5a4a':'#ff9a3a';ctx.fillRect(fx,hy-8,52*P.fuel/100,5);tBig(ctx,'FUEL',fx+58,hy-11,2,'#ffc890','#000');fx+=58+tBigW('FUEL',2)+12}{const sd=VIEW.on&&VIEW.side;/* a side panel: the boosts stacked over the kills */boostHud(sd?10:VIEW.on?10:fx,sd?VH-62:VIEW.on?hy+66:hy,sd)/* a phone: a row of their own under the bars, left of the corner words */}ctx.font='700 14px Inter,sans-serif'}
+  if(!BOSSM&&!APM){ctx.fillStyle='#ffcf5a';{const nn=nests.filter(q=>!q.bossOnly&&!q.isQueen),dn=nn.filter(q=>q.state==='dead').length;if(nn.length)/* no nests on the map (the crypt, the forest): no count */tBig(ctx,`Nest ${Math.min(nn.length,dn+1)}/${nn.length}`,10,hy+8,2,'#ffcf5a','#000')}}spreeHud(hy,NSD?VH-12:null);if(window.BOT&&window.BOTSTAT){const bs=window.BOTSTAT();ctx.font='700 11px Inter,sans-serif';ctx.fillStyle='#9fd0ff';ctx.fillText('BOT · seed '+mapSeed+' · '+bs.mode,10,NSD?VH-28:hy+54);ctx.font='700 14px Inter,sans-serif'}
+  if(false){const q=nests.find(n=>n.isQueen&&n.state!=='dead');if(q){const qx=X(q.fx),qy=Y(q.fy),dd=Math.hypot(q.fx-P.x,q.fy-P.y);if(qx<20||qx>VW-20||qy<20||qy>VH-20){const a=Math.atan2(qy-VH/2,qx-VW/2),ex=clamp(VW/2+Math.cos(a)*(VW/2-30),30,VW-30),ey=clamp(VH/2+Math.sin(a)*(VH/2-30),30,VH-30);ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.globalAlpha=.6+.3*Math.sin(t*4);ctx.fillStyle='#ff9ad0';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-9);ctx.lineTo(-4,0);ctx.lineTo(-8,9);ctx.fill();ctx.restore();ctx.fillStyle='#ff9ad0';ctx.font='700 11px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(`BIG ONE ${Math.round(dd)}m`,ex,ey+(ey>VH/2?-16:24));ctx.textAlign='left';ctx.font='700 14px Inter,sans-serif'}}}{const sv=folk.filter(f=>f.state==='saved'&&!f.mon).length,fl=folk.filter(f=>f.state==='follow'&&!f.mon).length;if(sv||fl){ctx.fillStyle='#9fe6e0';ctx.font='700 12px Inter,sans-serif';tBig(ctx,`rescued ${sv}${fl?' - with you '+fl:''}`,10,NSD?VH-58:hy+26,2,'#9fe6e0','#000');ctx.font='700 14px Inter,sans-serif'}}
   if(CARTM)cartHud(100,hy+22);else if(!NSD){const rx=BOSSM||APM||!nests.some(q=>!q.bossOnly&&!q.isQueen)?10:100/* beside the nest count, or in its place */,ry=hy+22;/* no weapon level, progress bar or score */
-   if(P.whip){ctx.fillStyle='#f1eadf';ctx.font='500 13px Inter,sans-serif';ctx.fillText('whip '+P.whip,rx,ry)}}
-  {const ry1=NSD?VH-28:hy+4,ry2=NSD?VH-10:hy+22;/* a side panel: these sit in the bottom-right corner */ctx.textAlign='right';ctx.font='700 12px Inter,sans-serif';ctx.fillStyle=muted?'#8a7d70':'#9fe6e0';ctx.fillText(muted?'sound off':'sound on',VW-10,ry1);ctx.fillStyle=RETRO.m?'#ffc070':'#8a7d70';ctx.fillText('look: '+(RETRO.nes?(RETRO.m?'nes+crt':'nes'):(RETRO.m?'crt':'normal')),VW-76,ry1);/* experiment: tap to toggle CRT look */ctx.fillStyle='#c9b8a0';if(!INV.on)ctx.fillText('menu',VW-10,ry2);else if(NSD)invMenuRow(ctx,VW-10,ry1-22,'right');ctx.fillStyle=SPD>1?'#ffc070':'#8a7d70';ctx.fillText('speed ×'+SPD,VW-58,ry2);}ctx.textAlign='left';
+   if(P.whip)tBig(ctx,'whip '+P.whip,rx+30,ry-14,2,'#b8c0d0','#000')}
+  hudCorner(NSD,hy);ctx.textAlign='left';
   if(mm&&mmv&&seenMap){seenT-=1/60;if(seenT<=0){seenT=.15;const v2=mmv.getContext('2d');for(let j=Math.max(0,j0);j<=Math.min(H-1,j1+6);j++)for(let i=Math.max(0,i0);i<=Math.min(W-1,i1);i++){const k=i+j*W;if(seenMap[k])continue;seenMap[k]=1;if(solid[k]){v2.clearRect(i*2,j*2,2,2);v2.drawImage(mm,i*2,j*2,2,2,i*2,j*2,2,2)}else{v2.fillStyle=mmCol(k);v2.fillRect(i*2,j*2,2,2)}}}}
   if(state==='play'&&CARTM)nestBar();
   if(mm&&!BOSSM&&!SCHEM&&!PUBM){const MS=mmS(),mx=VW-W*MS-(VIEW.on&&VIEW.side?16:8),my=VIEW.on&&!VIEW.side?VIEW.y+VIEW.s+8:VIEW.on?16:56;ctx.globalAlpha=.9;const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=MS<1.5&&sm;/* scaled up, its tiles stay sharp squares */ctx.drawImage(mmv||mm,mx,my,W*MS,H*MS);INV.mmB=my+H*MS;INV.mmX=mx;ctx.imageSmoothingEnabled=sm;ctx.globalAlpha=1;if(!VIEW.on){ctx.strokeStyle='#5a4c40';ctx.lineWidth=1;ctx.strokeRect(mx-.5,my-.5,W*MS+1,H*MS+1)}
@@ -13863,7 +13872,7 @@ const ovMenu=()=>state==='title'||state==='won'||state==='end',ovBtn=el=>el&&el.
 ov.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('a'))return;e.preventDefault();if(!ovMenu()){ovTap=null;ovAct(e);return}if(e.button>0){ovTap=null;return}const b=ovBtn(e.target);ovTap=b&&ov.contains(b)?{id:e.pointerId,x:e.clientX,y:e.clientY,st:ov.scrollTop,b}:null});
 ov.addEventListener('pointerup',e=>{const tp=ovTap;ovTap=null;if(!tp||!ovMenu()||e.pointerId!==tp.id)return;if(Math.hypot(e.clientX-tp.x,e.clientY-tp.y)>12||Math.abs(ov.scrollTop-tp.st)>4)return;if(ovBtn(document.elementFromPoint(e.clientX,e.clientY))!==tp.b)return;ovAct({target:tp.b})});
 ov.addEventListener('pointercancel',()=>{ovTap=null});
-cv.addEventListener('contextmenu',e=>e.preventDefault());/* middle mouse swaps weapons like Tab: stop the browser's autoscroll */cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});cv.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});cv.addEventListener('pointerdown',e=>{if(state==='paused'&&INV.on&&ov.classList.contains('hide')){const r=cv.getBoundingClientRect(),q=invHit(e.clientX-r.left,e.clientY-r.top);if(q){INV.sel=q.id;invAct()}return}if(state!=='play')return;{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y0=e.clientY-r.top,y=VIEW.on&&VIEW.side?(y0>VH-52?y0-(VH-52):y0<52?99:y0):y0;/* side panels: look, speed, sound and menu sit in the bottom-right corner */{const hx=x-HUDX,hw=VW-2*HUDX;/* the panels hug the view: the corner buttons sit at the right panel's outer edge */if(hx>hw-200&&hx<hw-72&&y<31){lookCycle();return}if(hx>hw-130&&hx<hw-50&&y>31&&y<52){setSpd();return}if(hx>hw-W*mmS()-12&&hx<hw&&y<52){if(y<31)setMute(!muted);else pauseGame();return}}if(e.pointerType==='mouse'){mouse={x,y:y0};if(e.button===2){dropBomb();return}if(e.button===1){e.preventDefault();swapWeapon();return}if(e.button===0){mouse.held=1;burnHeld=true;updBtns()}return}}cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect();joy={id:e.pointerId,sx:e.clientX-r.left,sy:e.clientY-r.top,x:e.clientX-r.left,y:e.clientY-r.top}});
+cv.addEventListener('contextmenu',e=>e.preventDefault());/* middle mouse swaps weapons like Tab: stop the browser's autoscroll */cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});cv.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});cv.addEventListener('pointerdown',e=>{if(state==='paused'&&INV.on&&ov.classList.contains('hide')){const r=cv.getBoundingClientRect(),q=invHit(e.clientX-r.left,e.clientY-r.top);if(q){INV.sel=q.id;invAct()}return}if(state!=='play')return;{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y0=e.clientY-r.top;{const hx=x-HUDX;/* the corner buttons, where hudCorner drew them (the HUD is laid out from the left panel's edge) */const hb=(hudCorner.b||[]).find(b=>hx>=b.x&&hx<=b.x+b.w&&y0>=b.y&&y0<=b.y+b.h);if(hb){hb.act();return}}if(e.pointerType==='mouse'){mouse={x,y:y0};if(e.button===2){dropBomb();return}if(e.button===1){e.preventDefault();swapWeapon();return}if(e.button===0){mouse.held=1;burnHeld=true;updBtns()}return}}cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect();joy={id:e.pointerId,sx:e.clientX-r.left,sy:e.clientY-r.top,x:e.clientX-r.left,y:e.clientY-r.top}});
 cv.addEventListener('pointermove',e=>{if(state==='paused'&&INV.on&&e.pointerType==='mouse'){const r=cv.getBoundingClientRect(),q=invHit(e.clientX-r.left,e.clientY-r.top);if(q)INV.sel=q.id}if(e.pointerType==='mouse'&&mouse){const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top}if(joy&&e.pointerId===joy.id){const r=cv.getBoundingClientRect();joy.x=e.clientX-r.left;joy.y=e.clientY-r.top}});
 const endJoy=e=>{if(joy&&e.pointerId===joy.id)joy=null;if(e.pointerType==='mouse'&&mouse&&mouse.held&&e.button===0){mouse.held=0;burnHeld=false;updBtns()}};addEventListener('pointerup',endJoy);cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
 document.getElementById('bombBtn').addEventListener('pointerdown',e=>{e.preventDefault();dropBomb()});
@@ -13993,6 +14002,38 @@ function tFontStrip(col){if(TFC[col])return TFC[col];const c=document.createElem
 function tText(g,str,x,y,U,col){const st=tFontStrip(col);g.imageSmoothingEnabled=false;for(const ch0 of str){const ch=ch0.toUpperCase(),i=TCH.indexOf(ch in TFONT?ch:'?');g.drawImage(st,i*5,0,5,7,x,y,5*U,7*U);x+=6*U}return x}
 function tWrap(str,cols){const out=[];let line='';for(const w of str.split(' ')){if(!line)line=w;else if(line.length+1+w.length<=cols)line+=' '+w;else{out.push(line);line=w}while(line.length>cols){out.push(line.slice(0,cols));line=line.slice(cols)}}if(line)out.push(line);return out}
 
+/* the chunky face: the same capitals two pixels thick (each one doubled a pixel to the right, NES style), in a 7x8 cell, with a
+   one-pixel outline baked round it so it reads over the world. M, N, W, K, Q, R and X are drawn by hand (doubling fills them in). */
+const TBOLD={M:['##..##','######','######','##..##','##..##','##..##','##..##'],N:['##..##','###.##','######','######','##.###','##..##','##..##'],
+ W:['##..##','##..##','##..##','##..##','######','######','##..##'],K:['##..##','##.##.','####..','###...','####..','##.##.','##..##'],
+ Q:['.####.','##..##','##..##','##..##','##.###','##.##.','.##.##'],R:['#####.','##..##','##..##','#####.','####..','##.##.','##..##'],
+ X:['##..##','##..##','.####.','..##..','.####.','##..##','##..##'],'×':['......','##..##','.####.','..##..','.####.','##..##','......'],
+ '+':['......','..##..','..##..','######','..##..','..##..','......']};
+function tBoldBits(ch){if(TBOLD[ch])return TBOLD[ch].join('').replace(/#/g,'1').replace(/\./g,'0');const s=TFONT[ch]||TFONT['?'];let o='';
+  for(let y=0;y<7;y++)for(let x=0;x<6;x++)o+=(x<5&&s[y*5+x]==='1')||(x>0&&s[y*5+x-1]==='1')?'1':'0';return o}
+const TBCH=TCH.concat(Object.keys(TBOLD).filter(k=>!(k in TFONT))),TBC={};
+/* a strip of 8x9 cells, the glyph at (1,1); ol: the outline round it instead of the glyph */
+function tBoldStrip(col,ol){const key=col+(ol?'|o':'');if(TBC[key])return TBC[key];const c=document.createElement('canvas');c.width=TBCH.length*8;c.height=9;const g=c.getContext('2d');g.fillStyle=col;
+  TBCH.forEach((ch,i)=>{const b=tBoldBits(ch),on=(x,y)=>x>=0&&y>=0&&x<6&&y<7&&b[y*6+x]==='1';for(let y=-1;y<8;y++)for(let x=-1;x<7;x++){let v=on(x,y);if(ol&&!v)for(let dy=-1;dy<=1&&!v;dy++)for(let dx=-1;dx<=1;dx++)if(on(x+dx,y+dy)){v=true;break}if(v)g.fillRect(i*8+1+x,1+y,1,1)}});return TBC[key]=c}
+/* chunky text at (x,y) (top left of the letters), U screen px a font pixel; oc: the outline's colour (none if left out). Returns the x after it */
+function tBig(g,str,x,y,U,col,oc){str=String(str).replace(/…/g,'...').toUpperCase();const idx=[...str].map(ch=>{const i=TBCH.indexOf(ch);return i<0?TBCH.indexOf('?'):i});g.imageSmoothingEnabled=false;
+  if(oc){const o=tBoldStrip(oc,1);idx.forEach((i,k)=>g.drawImage(o,i*8,0,8,9,x+(k*7-1)*U,y-U,8*U,9*U))}
+  const st=tBoldStrip(col);idx.forEach((i,k)=>g.drawImage(st,i*8+1,1,6,7,x+k*7*U,y,6*U,7*U));return x+idx.length*7*U}
+function tBigW(str,U){return Math.max(0,[...String(str).replace(/…/g,'...')].length*7-1)*U}
+/* aligned: al 'left' | 'center' | 'right' about x */
+function tBigA(g,str,x,y,U,col,oc,al){const w=tBigW(str,U);return tBig(g,str,al==='right'?x-w:al==='center'?Math.round(x-w/2):x,y,U,col,oc)}
+/* what someone says, over their head: chunky capitals in a dark box with a black rim and a stepped tail, wrapped to fit the view;
+   kept off the player (above, else below, else to the side). fx, fy: the speaker's feet on screen */
+function npcSay(s,fx,fy){const c=ctx,P_=TALK_PAL,ph=VW<700,U=3,vx0=VIEW.on?VIEW.x:0,vw=VIEW.on?VIEW.w:VW,str=String(s).replace(/…/g,'...'),c0=Math.max(8,Math.min(20,Math.floor((vw-16-8*U)/(7*U)))),L0=tWrap(str,c0),L=tWrap(str,Math.min(c0,Math.ceil(str.length/L0.length)+3))/* even lines */,
+  pw=3*U,w=Math.max(...L.map(l=>tBigW(l,U)))+2*pw,h=L.length*10*U-3*U+2*pw+U,px=X(P.x),py=Y(P.y),pl=px-TS*.7,pr=px+TS*.7,pt=py-TS*1.2,pb=py+TS*.6,
+  hit=(bx,by)=>bx-w/2<pr&&bx+w/2>pl&&by-h<pb&&by+2*U>pt;
+  const vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,inV=yy=>yy-h-3*U>=vy0+4&&yy+3*U<=vy0+vh-4;
+  let x=fx,y=Math.round(fy-TS*1.05),up=true;if(hit(x,y)||!inV(y)){const yb=Math.round(fy+TS*.55)+h+3*U;if(!hit(x,yb)&&inV(yb)){y=yb;up=false}else x=fx<px?pl-w/2-4:pr+w/2+4}
+  y=Math.max(vy0+h+3*U+4,Math.min(vy0+vh-3*U-4,y));
+  x=Math.round(Math.max(vx0+w/2+4,Math.min(vx0+vw-w/2-4,x)));const bx=x-w/2,by=y-h,tx=Math.round(Math.max(bx+3*U,Math.min(bx+w-4*U,fx-U)));
+  c.fillStyle=P_.k;c.fillRect(bx-U,by-U,w+2*U,h+2*U);c.fillStyle=P_.B;c.fillRect(bx,by,w,h);c.fillStyle=P_.n;c.fillRect(bx+U,by+U,w-2*U,h-2*U);
+  /* the tail: three steps narrowing toward the speaker */for(let k=0;k<3;k++){const ww=(3-k)*2*U,yy=up?y+k*U:by-(k+1)*U;c.fillStyle=P_.k;c.fillRect(tx-ww/2-U,yy,ww+2*U,U);c.fillStyle=P_.B;c.fillRect(tx-ww/2,yy,ww,U)}
+  L.forEach((l,i)=>tBigA(c,l,x,by+pw+i*10*U,U,P_.w,null,'center'))}
 // ---- portraits: 32x32, a handful of colours from TALK_PAL; one draw function per face (placeholder art, swap freely)
 const FACES={
   joryn:R=>{R(0,0,32,32,'n');for(const[x,y]of[[26,12],[27,11],[27,10],[26,9],[25,8],[26,7],[27,6]])R(x,y,1,1,'b');R(26,11,1,1,'B');R(26,8,1,1,'B');
@@ -14431,29 +14472,29 @@ function pDrawBox(g,w,h,dp,U_,PU,ph,pad){const U=PUB,P_=TALK_PAL,bh=Math.round(p
   pDrawJoryn(g,fx,fy,PU,dp);
   // the buttons: STRIKE and BLOCK, always there (X and Z on a keyboard)
   const hotS=U.ph==='counter',btn=(lab,kind,x,y,bw,bhh,hot)=>{g.fillStyle=P_.r;g.fillRect(x,y,bw,bhh);g.fillStyle=hot&&Math.floor(t*8)%2?P_.p:'#000';g.fillRect(x+U_,y+U_,bw-2*U_,bhh-2*U_);
-    const lw=(lab.length*6-1)*U_;tText(g,lab,x+Math.round((bw-lw)/2),y+Math.round((bhh-7*U_)/2),U_,kind==='block'?P_.w:P_.r);U.btns.push([x/dp,y/dp,bw/dp,bhh/dp,kind])};
+    const lw=(lab.length*7-1)*U_;tBig(g,lab,x+Math.round((bw-lw)/2),y+Math.round((bhh-7*U_)/2),U_,kind==='block'?P_.w:P_.r);U.btns.push([x/dp,y/dp,bw/dp,bhh/dp,kind])};
   let tr=w-pad;
   if(ph){const bw=Math.round(112*dp),bhh=Math.round(50*dp),by=h-pad-bhh;btn(TALK.ui.strike,'strike',w-pad-bw,by,bw,bhh,hotS);btn(TALK.ui.block,'block',w-pad*2-bw*2,by,bw,bhh,false)}
   else{const lab=TALK.ui.strikeKey,bw=Math.round(Math.max(150,(lab.length*6+6)*3)*dp),bhh=11*U_;btn(lab,'strike',w-pad-bw,y0+pad,bw,bhh,hotS);btn(TALK.ui.blockKey,'block',w-pad-bw,y0+pad+bhh+3*U_,bw,bhh,false);tr=w-pad*2-bw}
-  const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((tr-tx)/(6*U_))),maxL=ph?3:4;
-  if(U.ph==='choose'&&U.opts){tText(g,TALK.who.joryn.name,tx,y0+pad,U_,P_.T);U.opts.forEach(([k,lab],i)=>{const yy=y0+pad+12*U_*(i+1),on=i===U.sel,str=(on?'> ':'  ')+(ph?'':(i+1)+' ')+lab,lw=(str.length*6)*U_;
-      tText(g,str,tx,yy,U_,on?P_.w:P_.P);U.btns.push([tx/dp,(yy-3*U_)/dp,Math.max(lw,60*U_)/dp,13*U_/dp,'c'+i])});return}
-  if(ln){const sp=TALK.who[ln.who]||TALK.who.local;tText(g,sp.name,tx,y0+pad,U_,P_.T);tWrap(ln.text.slice(0,Math.floor(U.tp)),cols).slice(0,maxL).forEach((l,i)=>tText(g,l,tx,y0+pad+10*U_*(i+1)+2*U_,U_,P_.w));
-    if(U.ph==='talk'&&U.tp>=ln.text.length&&(U.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*6-1)*U_;tText(g,pr,ph?tx:tr-lw,ph?h-pad-7*U_-Math.round(58*dp):h-pad-7*U_,U_,P_.P)}}}
+  const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((tr-tx)/(7*U_))),maxL=ph?3:4;
+  if(U.ph==='choose'&&U.opts){tBig(g,TALK.who.joryn.name,tx,y0+pad,U_,P_.T);U.opts.forEach(([k,lab],i)=>{const yy=y0+pad+12*U_*(i+1),on=i===U.sel,str=(on?'> ':'  ')+(ph?'':(i+1)+' ')+lab,lw=(str.length*7)*U_;
+      tBig(g,str,tx,yy,U_,on?P_.w:P_.P);U.btns.push([tx/dp,(yy-3*U_)/dp,Math.max(lw,60*U_)/dp,13*U_/dp,'c'+i])});return}
+  if(ln){const sp=TALK.who[ln.who]||TALK.who.local;tBig(g,sp.name,tx,y0+pad,U_,P_.T);tWrap(ln.text.slice(0,Math.floor(U.tp)),cols).slice(0,maxL).forEach((l,i)=>tBig(g,l,tx,y0+pad+10*U_*(i+1)+2*U_,U_,P_.w));
+    if(U.ph==='talk'&&U.tp>=ln.text.length&&(U.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*7-1)*U_;tBig(g,pr,ph?tx:tr-lw,ph?h-pad-7*U_-Math.round(58*dp):h-pad-7*U_,U_,P_.P)}}}
 function pubDraw(){const c=TKC;if(!c)return;if(!PUBM||!PUB||state!=='play'){if(c.style.display!=='none')c.style.display='none';return}c.style.display='block';
   const dp=Math.max(1,devicePixelRatio||1),w=Math.round(VW*dp),h=Math.round(VH*dp);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false;
   const ph=pubPhone(),U=Math.max(1,Math.round((ph?2:3)*dp)),PU=Math.max(1,Math.round((ph?2:3)*dp)),pad=4*U,P_=TALK_PAL,port=PUB.view==='port'&&PUB.st==='port';PUB.btns=[];
   if(port)pDrawPort(g,w,h,dp);
   // letterbox top (hides the HUD while the scene plays) and the skip control
   const th=Math.round(pubTopH()*dp);g.fillStyle='#000';g.fillRect(0,0,w,th);g.fillStyle=P_.n;g.fillRect(0,th,w,1);
-  {const lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*6-1)*U,sx=w-pad-sw,sy=Math.round((th-7*U)/2);tText(g,lab,sx,sy,U,P_.P);PUB.skip=[(sx-pad)/dp,0,(sw+pad*2)/dp,th/dp]}
-  if(PUBDBG){const od=Math.round(attackOdds(pubTemper())*100);tText(g,ph?`I${STATS.intim} R${STATS.ruth} C${STATS.comp} K${STATS.kills} O${od}${PUB.hot?' HOT':''}`:`INT ${STATS.intim}  RUTH ${STATS.ruth}  COMP ${STATS.comp}  KILLS ${STATS.kills}  ODDS ${od}  ${PUB.hot?'HOT':'R REPLAY H HOT'}`,pad,Math.round((th-7*U)/2),Math.max(1,Math.round(2*dp)),P_.T)}
+  {const lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*7-1)*U,sx=w-pad-sw,sy=Math.round((th-7*U)/2);tBig(g,lab,sx,sy,U,P_.P);PUB.skip=[(sx-pad)/dp,0,(sw+pad*2)/dp,th/dp]}
+  if(PUBDBG){const od=Math.round(attackOdds(pubTemper())*100);tBig(g,ph?`I${STATS.intim} R${STATS.ruth} C${STATS.comp} K${STATS.kills} O${od}${PUB.hot?' HOT':''}`:`INT ${STATS.intim}  RUTH ${STATS.ruth}  COMP ${STATS.comp}  KILLS ${STATS.kills}  ODDS ${od}  ${PUB.hot?'HOT':'R REPLAY H HOT'}`,pad,Math.round((th-7*U)/2),Math.max(1,Math.round(2*dp)),P_.T)}
   // the box
   if(pubBoxOn()){const bh=Math.round(pubBoxH()*dp),y0=h-bh;g.fillStyle='#000';g.fillRect(0,y0,w,bh);g.fillStyle=P_.B;g.fillRect(0,y0,w,Math.max(1,Math.round(dp)));
     if(port)pDrawBox(g,w,h,dp,U,PU,ph,pad);
     else{const ln=pubLine();if(ln){const sp=TALK.who[ln.who]||TALK.who.local,face=faceCan(sp.face),pw=32*PU,fx=pad+PU,fy=y0+pad+PU;g.fillStyle=P_.P;g.fillRect(fx-PU,fy-PU,pw+2*PU,pw+2*PU);g.drawImage(face,0,0,32,32,fx,fy,pw,pw);
-      const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((w-tx-pad)/(6*U)));tText(g,sp.name,tx,y0+pad,U,P_.T);tWrap(ln.text.slice(0,Math.floor(PUB.tp)),cols).slice(0,ph?4:3).forEach((l,i)=>tText(g,l,tx,y0+pad+10*U*(i+1)+2*U,U,P_.w));
-      if(PUB.tp>=ln.text.length&&(PUB.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*6-1)*U;tText(g,pr,w-pad-lw,h-pad-7*U,U,P_.P)}}}}
+      const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((w-tx-pad)/(7*U)));tBig(g,sp.name,tx,y0+pad,U,P_.T);tWrap(ln.text.slice(0,Math.floor(PUB.tp)),cols).slice(0,ph?4:3).forEach((l,i)=>tBig(g,l,tx,y0+pad+10*U*(i+1)+2*U,U,P_.w));
+      if(PUB.tp>=ln.text.length&&(PUB.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*7-1)*U;tBig(g,pr,w-pad-lw,h-pad-7*U,U,P_.P)}}}}
   // fades (to black and back)
   if(PUB.fade>.003){g.fillStyle=`rgba(0,0,0,${Math.min(1,PUB.fade).toFixed(3)})`;g.fillRect(0,0,w,h)}}
 // keys while the scene plays: X strikes, Z blocks, arrows/W/S and 1-3 pick, Esc skips, anything else advances (M and L still mute and switch the look)
@@ -14498,7 +14539,7 @@ function rideInit(){const G=gard,x=RIDE_K.x0;RIDE={ph:'ride',T:0,x,y:G.roadY(x),
   P.face=3;P.d8=0;P.vx=P.vy=0;P.z=0;P.fly=null;rideSeat();camX=rideCamX();camY=rideCamY();RIDEFADE=1;rideCanvas()}
 // where things are: the cart's middle (x, y) is the road under its axle; you sit just behind the near board, at the back
 function rideSeat(){const R=RIDE;P.weapon='sword';/* riding, the flamethrower is slung on his back, its torch up over his shoulder (the driver's "gadget") */P.x=R.x-R.dir*.5;P.y=R.y-.75}
-function rideBars(){const s=VIEW.on?VIEW.s:Math.min(VW,VH),ph=VW<700;return{top:Math.round(s*.09),bot:Math.round(Math.max(ph?92:118,s*.16))}}
+function rideBars(){const s=VIEW.on?VIEW.s:Math.min(VW,VH),ph=VW<700;return{top:Math.round(s*.09),bot:Math.round(Math.max(ph?100:180,s*.16))}}
 function rideCamX(){const R=RIDE;return R.ph==='leave'||R.ph==='alone'||R.ph==='out'?P.x-R.cam:R.x+R.dir*(.9+RIDE_GAP/32)}/* the middle of the cart and snail together */
 function rideCamY(){const R=RIDE,B=rideBars(),y=R.ph==='leave'||R.ph==='alone'||R.ph==='out'||R.ph==='hop'?P.y-.9:R.y-1.25;return y-(B.top-B.bot)/2/(TS*(ZOOM.s||1))}
 function rideSay(lines,next){const R=RIDE;R.lines=lines;R.line=0;R.tp=0;R.lT=0;R.next=next;pubBlip()}
@@ -14608,11 +14649,11 @@ function rideDraw(){const c=RIDEC;if(!c)return;const on=state==='play'&&(RIDE||R
   if(RIDE){const R=RIDE,P_=TALK_PAL,V=VIEW,vx=Math.round((V.on?V.x:0)*dp),vy=Math.round((V.on?V.y:0)*dp),vs=Math.round((V.on?V.s:Math.min(VW,VH))*dp),vw=V.on?vs:w,vh=V.on?vs:h,B=rideBars(),th=Math.round(B.top*dp),bh=Math.round(B.bot*dp);
     g.fillStyle='#000';if(V.on){g.fillRect(0,0,w,vy);g.fillRect(0,vy+vh,w,h-vy-vh);g.fillRect(0,vy,vx,vh);g.fillRect(vx+vw,vy,w-vx-vw,vh)}
     g.fillRect(vx,vy,vw,th);g.fillRect(vx,vy+vh-bh,vw,bh);
-    const ph=VW<700,U=Math.max(1,Math.round((ph?2:3)*dp)),PU=U,pad=4*U;
-    {const lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*6-1)*U,sx=vx+vw-pad-sw,sy=vy+Math.round((th-7*U)/2);tText(g,lab,sx,sy,U,P_.P);R.skipB=[(sx-pad)/dp,vy/dp,(sw+pad*2)/dp,th/dp]}
+    const ph=VW<700,U=Math.max(1,Math.round((ph?2:4)*dp)),PU=Math.max(1,Math.round((ph?2:3)*dp)),pad=3*U;
+    {const lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*7-1)*U,sx=vx+vw-pad-sw,sy=vy+Math.round((th-7*U)/2);tBig(g,lab,sx,sy,U,P_.P);R.skipB=[(sx-pad)/dp,vy/dp,(sw+pad*2)/dp,th/dp]}
     const ln=rideLine();if(ln){const sp=RIDE_WHO[ln.who],y0=vy+vh-bh,pw=32*PU,fx=vx+pad+PU,fy=y0+Math.round((bh-pw)/2);g.fillStyle=P_.B;g.fillRect(vx,y0,vw,Math.max(1,Math.round(dp)));
       g.fillStyle=P_.P;g.fillRect(fx-PU,fy-PU,pw+2*PU,pw+2*PU);g.drawImage(faceCan(sp.face),0,0,32,32,fx,fy,pw,pw);
-      const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((vx+vw-tx-pad)/(6*U)));tText(g,sp.name,tx,fy,U,P_.T);tWrap(ln.text.slice(0,Math.floor(R.tp)),cols).slice(0,3).forEach((l,i)=>tText(g,l,tx,fy+10*U*(i+1)+2*U,U,P_.w))}}
+      const tx=fx+pw+PU+Math.round(pad*1.5);let u=U;/* a long line that needs a fourth row steps down a size */while(u>2&&tWrap(ln.text,Math.max(8,Math.floor((vx+vw-tx-pad)/(7*u)))).length>3)u--;const cols=Math.max(8,Math.floor((vx+vw-tx-pad)/(7*u)));tBig(g,sp.name,tx,fy,u,P_.T);tWrap(ln.text,cols).slice(0,3).forEach((l,i)=>{const n=Math.max(0,Math.min(l.length,Math.floor(R.tp)-tWrap(ln.text,cols).slice(0,i).reduce((a,q)=>a+q.length+1,0)));if(n)tBig(g,l.slice(0,n),tx,fy+10*u*(i+1)+2*u,u,P_.w)})}}
   if(RIDEFADE>.003){g.fillStyle=`rgba(0,0,0,${Math.min(1,RIDEFADE).toFixed(3)})`;g.fillRect(0,0,w,h)}}
 // keys while it plays: Esc skips, anything else moves the talk on (M and L still mute and switch the look)
 addEventListener('keydown',e=>{if(!RIDE||state!=='play')return;const k=e.key.toLowerCase();if(k==='m'||k==='l'||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;unlockAudio();

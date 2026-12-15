@@ -20,24 +20,24 @@ function invReg(id,name,x,y,w,h,act){INV.items.push({id,name,x,y,w,h,act})}
 function invGear(){const g=[];if(typeof BOOTS!=='undefined'&&BOOTS)g.push(['boots','wading boots','boots']);if(typeof UP!=='undefined'&&UP&&UP.mask)g.push(['mask','the better mask','mask']);return g}
 function invKeys(){const k=[];if(P.key)k.push(['key','a heavy key','key']);return k}
 /* the left panel's weapons: both shown, the one in hand lit, the other dim; confirm on the dim one takes it up */
-function invWeapons(c,x,y){const px=3,s=11*px+6;if(CANDLE())return y;const sw=SWD();
+function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;const sw=SWD();
   [['flame','flamethrower',!sw],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);c.fillStyle='#000';c.fillRect(bx,y,s,s);c.fillStyle=held?'#2e2a2c':'#1a1818';c.fillRect(bx+2,y+2,s-4,s-4);invIcon(c,id,bx+3,y+3,px,held?1:.35);
     invReg(id,nm,bx,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was})});return y+s+12}
 /* the right panel under the map: gear, a gap, key items; four to a row */
-function invRight(c,x,y){const px=3,s=11*px+6,row=4;let i=0;const put=(list)=>{for(const[id,nm,ic]of list){const bx=x+(i%row)*(s+8),by=y+Math.floor(i/row)*(s+8);c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#2e2a2c';c.fillRect(bx+2,by+2,s-4,s-4);invIcon(c,ic,bx+3,by+3,px);invReg(id,nm,bx,by,s,s,null);i++}};
+function invRight(c,x,y){const px=4,s=11*px+6,row=3;let i=0;const put=(list)=>{for(const[id,nm,ic]of list){const bx=x+(i%row)*(s+8),by=y+Math.floor(i/row)*(s+8);c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#2e2a2c';c.fillRect(bx+2,by+2,s-4,s-4);invIcon(c,ic,bx+3,by+3,px);invReg(id,nm,bx,by,s,s,null);i++}};
   const g=invGear(),k=invKeys();put(g);if(g.length&&k.length){i=Math.ceil(i/row)*row;y+=12}put(k)}
 /* the phone: while paused, every icon in a row in the strip under the view (the status bars stay in the strip above) */
-function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+10,sw=SWD(),list=[['flame','flamethrower',!sw],['sword','sword',sw]];let x=10;
+function invPhone(c){if(!INV.on)return;const px=4,s=11*px+6,y=VIEW.y+VIEW.s+10,sw=SWD(),list=[['flame','flamethrower',!sw],['sword','sword',sw]];let x=10;
   c.fillStyle='#0c0a0a';c.fillRect(0,VIEW.y+VIEW.s,VW,VH-VIEW.y-VIEW.s);
   for(const[id,nm,held]of list){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle=held?'#2e2a2c':'#1a1818';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,id,x+3,y+3,px,held?1:.35);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
-  if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y+(s-24)/2);x=cndPanel.x+6}
+  if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y+(s-36)/2);x=cndPanel.x+6}
   if(P.kits>0){/* the cure kits: confirm on one uses it */poisKitsRow(c,x+6,y,3);x=poisKitsRow.x+6}
   x+=10;for(const[id,nm,ic]of invGear().concat(invKeys())){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle='#2e2a2c';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,ic,x+3,y+3,px);invReg(id,nm,x,y,s,s,null);x+=s+8}
   invMenuRow(c,10,y+s+62,'left')/* below the name of what the cursor is on */}
-/* the menu lines while paused: resume, bestiary, main menu */
-function invMenuRow(c,x,y,al){c.save();c.font='700 13px Inter,sans-serif';c.textAlign='left';const L=[['resume','resume',()=>resumeGame()],['best','bestiary',()=>{ov.classList.remove('hide');showBest()}],['title','main menu',()=>toTitle()]];
-  const ws=L.map(l=>c.measureText(l[1]).width),tot=ws.reduce((a,b)=>a+b,0)+18*(L.length-1);let cx=al==='right'?x-tot:x;
-  L.forEach(([id,nm,act],i)=>{c.fillStyle='#c9b8a0';c.fillText(nm,cx,y);invReg(id,nm,cx-4,y-14,ws[i]+8,20,act);cx+=ws[i]+18});c.restore()}
+/* the menu lines while paused: resume, bestiary, main menu, in the chunky capitals; a row (the phone's strip) or stacked (al 'right': the right panel, y = the top line) */
+function invMenuRow(c,x,y,al){const U=2,L=[['resume','resume',()=>resumeGame()],['best','bestiary',()=>{ov.classList.remove('hide');showBest()}],['title','main menu',()=>toTitle()]],col='#c9b8a0';
+  if(al==='right'){L.forEach(([id,nm,act],i)=>{const w=tBigW(nm,U),yy=y+i*10*U;tBig(c,nm,x-w,yy,U,col,'#000');invReg(id,nm,x-w-2,yy-2,w+4,7*U+4,act)});return y+L.length*10*U}
+  let cx=x;L.forEach(([id,nm,act])=>{const w=tBigW(nm,U);tBig(c,nm,cx,y-7*U,U,col,'#000');invReg(id,nm,cx-2,y-7*U-2,w+4,7*U+4,act);cx+=w+8*U});return y}
 /* the cursor: a pale gold frame round what it's on, its corners pulsing; the view dims a little so you can tell the world has stopped */
 function invCursor(c){if(!INV.on)return;if(!INV.items.some(q=>q.id===INV.sel))INV.sel=(INV.items.find(q=>q.id==='flame'||q.id==='sword')||INV.items[0]||{}).id;const q=INV.items.find(q=>q.id===INV.sel);if(!q)return;
   const on=Math.floor(performance.now()/300)%2,g=on?3:2;c.save();c.strokeStyle='#c9a85a';c.lineWidth=2;c.strokeRect(q.x-g-1,q.y-g-1,q.w+2*g+2,q.h+2*g+2);c.restore()}
@@ -53,3 +53,11 @@ function invClose(){INV.on=0}
 function invKey(k,e){if(!INV.on||!ov.classList.contains('hide'))return false;const mv={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[k];
   if(mv){e.preventDefault();invMove(mv[0],mv[1]);return true}if(k==='enter'||k===' '||k==='e'){e.preventDefault();invAct();return true}return false}
 function invHit(x,y){x-=HUDX;return INV.items.find(q=>x>=q.x-4&&x<=q.x+q.w+4&&y>=q.y-4&&y<=q.y+q.h+4)}
+/* the corner toggles (look, sound, speed, menu) in the chunky capitals. Side panels: stacked in the right panel's bottom corner, under the pause
+   menu while paused; the phone: two to a row at the top right. Each is a button (hudCorner.b, read by the pointer handler in the HUD's own coordinates) */
+function hudCorner(side,hy){const U=2,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+crt':'nes'):(RETRO.m?'crt':'normal'),R=VW-10;hudCorner.b=[];
+  const put=(s,col,x,y,act)=>{const w=tBigW(s,U);tBig(c,s,x-w,y,U,col,'#000');if(act)hudCorner.b.push({x:x-w-4,y:y-4,w:w+8,h:7*U+8,act})};
+  const look=['look: '+lk,RETRO.m?'#ffc070':'#8a7d70',lookCycle],snd=[muted?'sound off':'sound on',muted?'#8a7d70':'#9fe6e0',()=>setMute(!muted)],spd=['speed ×'+SPD,SPD>1?'#ffc070':'#8a7d70',setSpd],mn=['menu','#c9b8a0',pauseGame];
+  if(side){const rows=[look,snd,spd];if(!INV.on)rows.push(mn);let y=VH-10-7*U-(rows.length-1)*10*U;if(INV.on)invMenuRow(c,R,y-3*10*U-6*U,'right');for(const r of rows){put(r[0],r[1],R,y,state==='play'?r[2]:null);y+=10*U}return}
+  /* the phone: short words, two to a row */const pl=state==='play';look[0]=lk;snd[0]=muted?'mute':'sound';spd[0]='×'+SPD;
+  const y1=hy+14,y2=y1+10*U;/* under the status bars, clear of the fuel's word */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}

@@ -64,6 +64,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 5. Area titles: each area gets a small title card ("Abandoned Village") once you've properly stepped in, shown like big-event text; where it came up is the respawn point when no magic candle is down.
 6. Never white (light blue, purple, teal or pale gold). Life bars bright red; boost bars drain in their colour.
 7. Every new map gets a title-screen button. Check at 1280×800 and on a phone, CRT on and off, in a capture sheet.
+8a. Chunky NES text (Dec 14): every word on screen (what people say, the name under the view, menus, panel labels, the corner toggles, cutscene talk) is the chunky pixel capitals (`tBig`, `src/ui/bitmap-font.js`: the 5x7 face doubled to two-pixel strokes, black outline over the world), never a system font, big enough to read at a glance; NPC lines in a dark boxed bubble (`npcSay`). Panel icons (weapons, bombs, magic candles) drawn big. Review with `tools/capture/recipes/text-npc.json`, `text-menu.json`, `text-ride.json` (+ `-phone`).
 8. Minimap shows water and ledges: every map's pools, ponds and flooded floor (deep a step darker, the bog's toxic pools green) and its ledges (cliff faces, a raised floor's drop) in stone grey, as you explore. New kinds of water or ledge go in `mmCol` (`src/render/draw.js`); check with the `minimap-<map>` capture recipes.
 
 **Story and text**

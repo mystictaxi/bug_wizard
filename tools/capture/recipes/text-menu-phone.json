@@ -1,0 +1,24 @@
+{
+ "title": "Menu and HUD text (phone)",
+ "note": "390x844 phone",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "scale": 2,
+ "each": "BOOTS=1;P.key=true;modStrip();modGive('fork',2);charges=3",
+ "rows": [
+  {
+   "label": "Paused, on the flamethrower",
+   "js": "pauseGame();INV.sel='flame'"
+  },
+  {
+   "label": "Paused, on the boots",
+   "js": "pauseGame();INV.sel='boots'"
+  }
+ ],
+ "settle": 6,
+ "window": [
+  390,
+  844
+ ]
+}

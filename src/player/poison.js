@@ -7,7 +7,7 @@
 //   gas    more inside a gas cloud (the monastery head's burp)          mask   breathing (air, gas) with the better mask: times this
 //   boots  wading with the wading boots: times this                     drain  seconds per point of life once the bar is full
 //   scat   kits lying on the map per 1000 floor tiles (at least 2), gap tiles apart, none within start tiles of the way in
-const POIS={air:{forest:.12,bog:.2,abbey:.16},wade:{bog:1,moat:2.5,abbey:.4},gas:4,mask:.5,boots:.25,drain:6,kits:3,scat:.8,gap:24,start:16};
+const POIS={air:{forest:.06,bog:.1,abbey:.08},wade:{bog:.5,moat:1.25,abbey:.2},gas:2,mask:.5,boots:.25,drain:6,kits:3,scat:.8,gap:24,start:16};
 function poisOn(){return typeof cndOn==='function'&&cndOn()&&!STUDIO}
 // where he is: which map's air, and what he's wading
 function poisArea(){return CRM?'abbey':CGM?'bog':'forest'}
