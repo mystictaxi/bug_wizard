@@ -74,7 +74,7 @@ function hlSide(T,W0,H0,d,gy){const c=document.createElement('canvas');c.width=W
 function hlLookTest(x,y,list){const G=gard;if(!G)return;G.rocks=G.rocks.filter(R=>!R.hl);for(const o of list){const R=Object.assign({x:Math.floor(x+o[1]),y:Math.floor(y+o[2]),crag:1,hl:1,sd:o[5]||7},o[0]==='vent'?{vent:1,w:2,d:1,ht:o[3]}:o[0]==='lichen'?{lich:1,w:o[3],d:o[4],n:o[6]}:{bone:1,w:o[3],d:o[4],ht:o[6],holes:o[7],sink:o[8]});G.rocks.push(R)}}
 // Layout test: narrow paths carved between packed rock masses, opening into small clearings. pts = the path's line (tile offsets),
 // rooms = clearings [dx,dy,r]. Every tile off the path is filled with rock; a mass south of the path is kept low enough not to hide it.
-function hlCarveTest(x,y,pts,rooms,ext){const rn=gRng(77),ins=[],pw=1.3;const near=(i,j)=>{for(const r of rooms)if(Math.hypot(i-r[0],(j-r[1])*1.15)<r[2])return 1;
+function hlCarveTest(x,y,pts,rooms,ext){const rn=gRng(77),ins=[],pw=2.1;const near=(i,j)=>{for(const r of rooms)if(Math.hypot(i-r[0],(j-r[1])*1.15)<r[2])return 1;
   for(const ln of (Array.isArray(pts[0][0])?pts:[pts]))for(let k=0;k<ln.length-1;k++){const a=ln[k],b=ln[k+1],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((i-a[0])*dx+(j-a[1])*dy)/L));if(Math.hypot(i-a[0]-t*dx,j-a[1]-t*dy)<pw+(Math.sin(i*.9+j*1.7)*.35))return 1}return 0};
   // each row's run of rock between paths is one long mass (no rows of little rocks: their outlines crossed in the dark); long runs split in two or three
   // rock between the paths in blocks: a run of a row grown down over the next rows while they're rock too (up to 3 deep, 3-7 wide), so each is a
@@ -83,7 +83,7 @@ function hlCarveTest(x,y,pts,rooms,ext){const rn=gRng(77),ins=[],pw=1.3;const ne
     let w=1;const wm=4+Math.floor(rn()*5);while(w<wm&&i+w<=ext[0]&&rk(i+w,j))w++;let d=1;while(d<3&&j+d<=(ext[2]??ext[1])&&[...Array(w).keys()].every(c=>rk(i+c,j+d)))d++;
     for(let b=0;b<d;b++)for(let a=0;a<w;a++)used.add((i+a)+','+(j+b));
     let up=0;while(up<8&&![...Array(w+2).keys()].some(c=>near(i+c-1,j-up-1)))up++;/* a block south of a path stays low enough not to hide it */
-    const ht=Math.round(Math.max(16+d*8,Math.min(54+rn()*44,up*16+d*14)));const sink=[...Array(w).keys()].some(c=>near(i+c,j+d)||near(i+c,j+d+1))?1:0;list.push(['bone',i,j,w,d,1000+list.length,ht,0,sink])}/* only a foot that meets open ground sinks to black */
+    const ht=Math.round(Math.max(16+d*8,Math.min(30+rn()*22,up*16+d*10)));const sink=[...Array(w).keys()].some(c=>near(i+c,j+d)||near(i+c,j+d+1))?1:0;list.push(['bone',i,j,w,d,1000+list.length,ht,0,sink])}/* only a foot that meets open ground sinks to black */
   list.sort((p,q)=>p[2]-q[2]);return list}
 // Walkable look test: #forest&hl lays the carved paths over the forest north of the start (pink pass on, the forest's plants cleared,
 // the rock solid). Kept on while the map lives; a rebuilt map gets it again.
@@ -96,5 +96,6 @@ function hlWalk(){const G=gard;if(!G||G._hl)return;G._hl=1;window.HLPINK=1;const
   for(const k of['rollers','salas','spiders','crabs'])try{const a=eval(k);if(Array.isArray(a))for(let i=a.length-1;i>=0;i--)if(near(a[i].x,a[i].y))a.splice(i,1)}catch(e){}
   const L=hlCarveTest(cx,cy,[[[0,24],[0,17],[0,13],[-2,9],[-4,5],[-3,1],[1,-2],[4,-5],[5,-9],[3,-14],[4,-18],[1,-22]],[[-3,1],[-6,-2],[-9,-5],[-14,-4],[-17,-1]],[[-4,5],[-10,7],[-13,11]]],[[-4,5,3.6],[5,-9,4.4],[-9,-5,3],[-13,11,2.6],[0,-29,10],[-19,0,6.5]],[25,38,24]);
   hlLookTest(cx,cy,[...L,['vent',3,-11,54,0,15],['vent',7,-10,40,0,16],['vent',-10,-7,30,0,19],['lichen',-6,4,6,3,21,3],['lichen',3,-10,7,4,22,4],['lichen',-10,-6,5,3,25,2],['vent',-5,-31,60,0,31],['vent',-3,-32,44,0,32],['vent',6,-26,38,0,33],['bone',3,-33,3,2,34,70,1],['lichen',1,-27,8,5,35,4],['lichen',-18,0,6,4,36,3],['vent',-21,-2,36,0,37]]);
-  for(const R of G.rocks)if(R.hl&&!R.lich)for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const x=R.x+a,y=R.y+b;if(x>=0&&y>=0&&x<W&&y<H)solid[x+y*W]=11}}
+  for(const R of G.rocks)if(R.hl&&!R.lich)for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const x=R.x+a,y=R.y+b;if(x>=0&&y>=0&&x<W&&y<H)solid[x+y*W]=11}
+if(G.path)for(let j=cy-40;j<cy+25;j++)for(let i=cx-27;i<cx+27;i++){if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(!solid[k])G.path[k]=1}/* the walkable ground worn to a path, so it reads apart from the rock */}
 if(window.HLWALK||/(^|[#&])hl\b/.test(location.hash))setInterval(()=>{if(typeof gard==='object'&&gard&&gard.forest&&typeof P==='object'&&P){hlWalk();rollers.length=0}},300);
