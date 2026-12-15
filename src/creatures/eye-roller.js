@@ -3,7 +3,7 @@
 // Look at it and the eye snaps shut: from the front it is only a spike ball sitting there (the lid's seam the one tell). Built from parts
 // (pmGrid) and lit like the bog's creatures (pmLit); the iris is kept red (EYE_RED), so the eye glow gives it its hard halo and an open eye
 // shows in the dark. No shadow on the ground.
-piece('eyeball_roller',{kind:'creature',bug:'roll',label:'Eyeball roller',nostudio:'look still under review (tools/capture/recipes/eye-roller-beside-player.json)',drawnBy:'drawRoller via rollerQueue (creatures/eye-roller.js)'});
+piece('eyeball_roller',{kind:'creature',bug:'roll',label:'Eyeball roller',studio:['roll'],drawnBy:'drawRoller via rollerQueue (creatures/eye-roller.js)'});
 let rollers=[];
 const RL={R:7/* the ball's radius, art px */,SP:4.4/* spike length */,c:new Map(),g:new Map()};
 const RL_RAMP={b:['#0a1228','#183165','#3a5e83','#4a6e93']/* the hair: dusky blue */,d:['#050a18','#0e1e44','#183165','#2c55a0']/* its darker tufts */,h:['#2c2a22','#6e6852','#b0a684','#b0a684']/* the spikes: horn */,
@@ -40,3 +40,6 @@ function drawRoller(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawRoller
     pose=e.st==='roll'?'roll':e.st==='stare'?'open':'shut',fr=pose==='roll'?Math.floor(e.fr||0)%3:0,L=pmLight(e),c=rolArt(v,mir,pose,fr,L);
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */ctx.drawImage(c,px-RL_OX*u,fy-RL_OY*u,c.width*u,c.height*u);ctx.restore()}
 function rollerQueue(vis){for(const e of rollers)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y),()=>drawRoller(e),e.x,e.y])}
+/* for now only the studio moves it: staring, eye shut, or rolling on the spot (the three drawings looping) */
+function rollerUpdate(dt){for(const e of rollers){e.flash-=dt;e.k+=dt;if(!e.studio)continue;const a=STUDIO.anim||'idle';
+  if(a==='walk'){e.st='roll';e.fr=(e.fr||0)+dt*9}else{e.st=a==='shut'?'shut':'stare';e.fr=0}}}
