@@ -19,18 +19,20 @@ function bogHutSpur(P0,door,out,huts){const A=[door[0],door[1]+out],hit=pts=>{le
   const C=[];for(const mid of[null,[P0[0],A[1]],[A[0],P0[1]]])for(let m=0;m<3;m++)for(let m2=0;m2<3;m2++){if(!mid&&m2)continue;const pts=mid?[...bogOct2(P0,mid,m),...bogOct2(mid,A,m2)]:bogOct2(P0,A,m);C.push([hit(pts)*100+pts.length,pts])}
   C.sort((a,b)=>a[0]-b[0]);return[...C[0][1],door]}
 function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Array(N),FH:new Uint8Array(N),RP:new Uint8Array(N),runs:[],ramps:[]};
-  /* you come in at the top; Worb's hut stands in the bottom right corner, the boardwalk winding down to it */
-  const hx=rx+rw-16,hy=ry+rh-14;G.isle={x:hx+3,y0:hy-3,x0:hx,x1:hx+6,yb:hy};mark(hx-3,hy-9,14,14,0);const H=G.isle;
+  /* Worb's hut is out on its own in the bottom left, far into the mud with no boards to it (you wade there once you have the boots);
+     the old tower stands in the bottom right, and the boardwalk winds down from the way in to where it gives out short of its moat */
+  const hx=rx+10,hy=ry+rh-14;G.isle={x:hx+3,y0:hy-3,x0:hx,x1:hx+6,yb:hy};mark(hx-3,hy-9,14,14,0);const H=G.isle;
+  const RT0=TWR_R+BOG_TWR_GAP,TX=rx+rw-24,TY=ry+rh-24,ea=Math.atan2(L1.start[1]+30-TY,L1.start[0]-TX),EX=TX+Math.cos(ea)*RT0,EY=TY+Math.sin(ea)*RT0/* the walk's end, on the side toward the way in */;
   const bw=G.bw=[],sn=v=>Math.floor(v)+.5,GM=G.bwGap=new Uint8Array(N),gp=bogMudLay.gaps=[],j=d=>(rn()-.5)*2*d;
   /* the main walk: through a few turning points, each leg cut into straight runs of 6-8 tiles that meet at an angle */
-  const WP=[[L1.start[0],L1.start[1]+1],[rx+rw*.2+j(4),ry+rh*.25+j(3)],[rx+rw*.5+j(5),ry+rh*.4+j(3)],[rx+rw*.28+j(4),ry+rh*.6+j(3)],[rx+rw*.55+j(4),ry+rh*.78+j(3)],[H.x-7,hy+2.5],[H.x,hy+2.5]];
+  const WP=[[L1.start[0],L1.start[1]+1],[rx+rw*.2+j(4),ry+rh*.25+j(3)],[rx+rw*.5+j(5),ry+rh*.35+j(3)],[rx+rw*.3+j(4),ry+rh*.52+j(3)],[(rx+rw*.3+EX)/2+j(3),(ry+rh*.52+EY)/2+j(3)],[EX,EY]];
   const main=[[sn(WP[0][0]),sn(WP[0][1])]];for(let i=1;i<WP.length;i++){const[a,b]=WP[i-1],[c,d]=WP[i],L=Math.hypot(c-a,d-b),n=Math.max(1,Math.round(L/7));for(let q=1;q<=n;q++){const f=q/n,e=q<n?1.4:0;main.push([sn(a+(c-a)*f+j(e)),sn(b+(d-b)*f+j(e))])}}
-  G.bwMain=main;for(let i=1;i<main.length;i++)bw.push([...main[i-1],...main[i],0]);bw.push([H.x,hy+2.5,H.x,hy+1.4,2]);/* up to the door */
+  G.bwMain=main;for(let i=1;i<main.length;i++)bw.push([...main[i-1],...main[i],0]);
   /* three abandoned huts beside the walk on the way to Worb, fallen half in, the roofs mostly gone (you walk in without the view going dark);
      fuel and a boost inside each, spare planks in the middle one. A short spur of boards to the doorway in the wall that faces the walk */
   G.ruins=[];for(const[f,pl]of[[.3,0],[.58,1],[.8,0]]){const i=Math.max(1,Math.min(main.length-2,Math.round(f*(main.length-1)))),A=main[i-1],B=main[i+1],P0=main[i];let ux=B[0]-A[0],uy=B[1]-A[1];const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
     for(const sd of[1,-1]){const cx=P0[0]-uy*sd*7.5,cy=P0[1]+ux*sd*7.5,w=7,d=5,x0=Math.round(cx-w/2),y0=Math.round(cy-d/2);
-      if(x0<rx+4||y0<ry+5||x0+w>rx+rw-4||y0+d>ry+rh-6||Math.hypot(cx-H.x,cy-hy)<15||Math.hypot(cx-L1.start[0],cy-L1.start[1])<10||G.ruins.some(R=>Math.hypot(R.x-x0,R.y-y0)<12))continue;
+      if(x0<rx+4||y0<ry+5||x0+w>rx+rw-4||y0+d>ry+rh-6||Math.hypot(cx-H.x,cy-hy)<22||Math.hypot(cx-TX,cy-TY)<RT0+5||Math.hypot(cx-L1.start[0],cy-L1.start[1])<10||G.ruins.some(R=>Math.hypot(R.x-x0,R.y-y0)<12))continue;
       if(main.some(m=>m[0]>x0-2&&m[0]<x0+w+2&&m[1]>y0-2&&m[1]<y0+d+2))continue;/* clear of the walk itself */
       const north=P0[1]<y0+d/2,dx=x0+3.5,dy=north?y0-.4:y0+d+.3;/* the boards stop on the doorstep: the hut's own floor is inside */{let pp=P0;for(const q of bogHutSpur(P0,[dx,dy],north?-3.1:3.2,[...G.ruins,{x:x0,y:y0,w,d}])){bw.push([pp[0],pp[1],q[0],q[1],2]);pp=q}}mark(x0-2,y0-2,w+4,d+4,0);G.ruins.push({x:x0,y:y0,w,d,north,pl,v:G.ruins.length});break}}
   /* a few breaks in the walk, crossed on foot through the mud */
@@ -38,13 +40,10 @@ function bogLayout(G,rx,ry,rw,rh,rn,mark){LDG={E:new Uint8Array(N),F:new Uint8Ar
   /* branches off the walk, out over the pools to the bog's far sides */
   for(const f of[.12,.38,.5,.75,.88]){const P0=main[Math.round(f*(main.length-1))],sd=P0[0]<rx+rw/2?1:-1,ex=sd>0?rx+rw-5:rx+5;if(Math.abs(ex-P0[0])<14)continue;let[x,y]=P0,a=0;const y0=y;
     for(let n=0;n<8;n++){const L=5+Math.floor(rn()*4);a=Math.max(-.55,Math.min(.55,a*.3+(rn()-.5)*1.2));let x2=x+sd*L*Math.cos(a),y2=Math.max(Math.max(ry+5,y0-5),Math.min(Math.min(ry+rh-6,y0+5),y+L*Math.sin(a)));
-      const end=sd>0?x2>=ex:x2<=ex;if(end)x2=ex;x2=sn(x2);y2=sn(y2);if(Math.hypot(x2-H.x,y2-hy)<9)break;if(G.ruins.some(R=>{for(let q=0;q<=10;q++){const px=x+(x2-x)*q/10,py=y+(y2-y)*q/10;if(px>R.x-2.5&&px<R.x+R.w+2.5&&py>R.y-2.5&&py<R.y+R.d+2.5)return true}return false}))break;/* never through a hut */bw.push([x,y,x2,y2,1]);x=x2;y=y2;if(end)break}}
+      const end=sd>0?x2>=ex:x2<=ex;if(end)x2=ex;x2=sn(x2);y2=sn(y2);if(Math.hypot(x2-H.x,y2-hy)<22||Math.hypot(x2-TX,y2-TY)<RT0+3)break;/* no boards near Worb's hut, none into the tower's mud */if(G.ruins.some(R=>{for(let q=0;q<=10;q++){const px=x+(x2-x)*q/10,py=y+(y2-y)*q/10;if(px>R.x-2.5&&px<R.x+R.w+2.5&&py>R.y-2.5&&py<R.y+R.d+2.5)return true}return false}))break;/* never through a hut */bw.push([x,y,x2,y2,1]);x=x2;y=y2;if(end)break}}
   /* the snapping turtle's ground: a flat of mud with a ring of boards right round it (somewhere to run to, always) and a short walk in from the
      nearest point of the main walk; far from the way in, Worb and the huts. Nothing else is set down inside it */
-  {const R=BOG_ARENA,RT=TWR_R+BOG_TWR_GAP/* nothing to stand on nearer the tower than the walk's end */,cand=[];for(let tr=0;tr<1500;tr++){const x=rx+12+rn()*(rw-24),y=ry+12+rn()*(rh-24);if(Math.hypot(x-L1.start[0],y-L1.start[1])<RT+8||Math.hypot(x-H.x,y-hy)<RT+8||G.ruins.some(Q=>Math.hypot(Q.x+3.5-x,Q.y+2.5-y)<RT+2))continue;
-      if(bw.some(([a,b,c,d])=>{for(let q=0;q<=16;q++){if(Math.hypot(a+(c-a)*q/16-x,b+(d-b)*q/16-y)<RT+1)return true}return false}))continue;
-      let m=null,md=1e9;for(const P0 of main){const dd=Math.hypot(P0[0]-x,P0[1]-y)-RT;if(dd<md){md=dd;m=P0}}if(md>10)continue;cand.push([x,y,m,md])}
-    cand.sort((a,b)=>Math.hypot(b[0]-L1.start[0],b[1]-L1.start[1])-Math.hypot(a[0]-L1.start[0],a[1]-L1.start[1]));const A=cand[0];
+  {const R=BOG_ARENA,RT=RT0;let m=null,md=1e9;for(const P0 of main){const dd=Math.hypot(P0[0]-TX,P0[1]-TY);if(dd<md){md=dd;m=P0}}const A=[TX,TY,m];
     if(A){/* the old tower's flat (the bog's boss): a short walk in from the main walk that gives out well short of the tower; you lay planks the rest of the way */
       const[x,y,m]=A;for(let i=0;i<12;i++)rn();/* (the draws the turtle's ring took, so what's laid after stays put) */
       const dx=m[0]-x,dy=m[1]-y,dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,stop=TWR_R+BOG_TWR_GAP,sx=x+ux*stop,sy=y+uy*stop;
