@@ -220,14 +220,14 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/pickups.js` | 7 | — |
-| `props/tables.js` | 57 | WD, tblTheme, tblFlies, TBL_S, TI, TBLIT, TBLCP, feastIt, tblSlot |
+| `props/tables.js` | 80 | WD, tblTheme, tblFlies, TSP_PAL, tblSpr, TSP, TSP_CP, TBL_S, TI, TBLIT, TBLCP, feastIt, tblSlot |
 | `props/furniture-shove.js` | 73 | SHOVE_FT, SHOVE, FSH, fshInit, fseedOf, ftopOf, shovable, shovePiece, shoveOcc, shoveDest, movePiece, tblShake, furnPush, shoveProbe, furnAt, fieldPS, buildFieldS, steerS, tblFallTick, tblBreak, tblCols, drawTblBits, drawTblFall |
 | `props/furniture-bodies.js` | 108 | BODY_FT, BODY, bodies, bodyInit, bodyOf, B_ARR, bodyFrom, bodyOnGrid, bodyRender, bodyBox, boxLocal, boxWorld, inBox, boxCircle, bodyStamp, bodyFits, bodyShoveOut, bodyPush, bodyCrowd, bodyTick, bodyItems, bodyIgnite, pushBody, pushBodyBox, bodyAtPt, leanOn, bodyQueue, boxSouthAt, bodyFront, drawBody, drawBody0 |
 | `render/tint-cache.js` | 6 | HURT_RED, MUC |
 | `props/furniture-draw.js` | 53 | FRIM, furnG, furnRec, drawFurnBase, WET_CUT, ALG_STRIP, algStrip, wetAlgae, wetDraw, drawFurn, drawFurnBase0, drawBurn |
 | `props/furniture/small_table.js` | 6 | — |
 | `props/furniture/writing_desk.js` | 14 | — |
-| `props/furniture/table.js` | 31 | — |
+| `props/furniture/table.js` | 28 | — |
 | `props/furniture/table_tipped.js` | 6 | — |
 | `props/furniture/chair.js` | 16 | — |
 | `props/furniture/barrel.js` | 7 | — |

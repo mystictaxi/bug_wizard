@@ -1,14 +1,42 @@
 {
- "title": "Things on tables, drawn chibi, beside the player",
- "note": "Upgrade room. Left: a refectory table (plates, cups, candle, bowls of food). Right: a plain dining table (its own items and centrepiece). Items now at 2x; before they were 1x (refectory) and 1.4x.",
+ "title": "Things on tables, redrawn chibi, beside the player",
+ "note": "Upgrade room. Left table: plate, plate with food, loaf, goblet, candle, bowl of stew, mug, jug. Right table: chopping board, knife, pot, turnips, mortar, sack, and a roast on a platter. Front: a refectory table as the game sets it, a fruit bowl down its middle.",
  "map": "upgrades",
  "look": "nes",
- "view": [10, 6],
+ "view": [
+  12,
+  8
+ ],
  "zoom": 1.5,
- "setup": "window.NOBAR=1",
- "each": "bones.length=0;ghouls.length=0;foes.length=0;P.hp=P.max=999;if(!feast||feast.length!==N)feast=new Uint8Array(N);for(let y=12;y<21;y++)for(let x=17;x<31;x++){const k=x+y*W;if(furn[k]){solid[k]=0;furn[k]=0;fdir[k]=0}feast[k]=0}for(let y=14;y<18;y++)for(const x of[20,21]){const k=x+y*W;solid[k]=2;furn[k]=FT.TABLE;fdir[k]=0;feast[k]=1}feast[21+15*W]=2;feast[20+15*W]=2;for(const x of[26,27,28])for(const y of[15,16]){const k=x+y*W;solid[k]=2;furn[k]=FT.TABLE;fdir[k]=0}P.x=23.5;P.y=16.4;fieldDirty=true",
- "anchor": [24, 16],
- "rows": [{"label": "Even light", "js": "setUnlit(1);RETRO.m=0"}, {"label": "Dark, his torch", "js": "setUnlit(0);RETRO.m=0"}, {"label": "CRT", "js": "setUnlit(0);RETRO.m=1"}],
- "cols": [{"label": "front", "js": "P.d8=2"}, {"label": "side", "js": "P.d8=0"}],
+ "setup": "window.NOBAR=1;window.__ts=window.__ts||tblSlot;tblSlot=k=>{const n=window.__cat&&window.__cat[k];if(n)return{fn:(R,o,p)=>tblSpr(R,o,p,TSP[n]),ox:8,oy:furn[k-W]===FT.TABLE?10:13,h:0,s:1,feast:1};return __ts(k)}",
+ "each": "bones.length=0;ghouls.length=0;foes.length=0;P.hp=P.max=999;if(!feast||feast.length!==N)feast=new Uint8Array(N);for(let y=10;y<24;y++)for(let x=15;x<33;x++){const k=x+y*W;if(furn[k]){solid[k]=0;furn[k]=0;fdir[k]=0}feast[k]=0}window.__cat={};const put=(x,y,n)=>{const k=x+y*W;solid[k]=2;furn[k]=FT.TABLE;fdir[k]=0;feast[k]=1;if(n)__cat[k]=n};const A=['plate','meal','loaf','goblet','candle','bowl','mug','jug'],B=['board','knife','pot','veg','mortar','sack'];for(let q=0;q<4;q++){if(q<3||1)put(19,12+q,A[q*2]);put(20,12+q,A[q*2+1]);if(q<3){put(27,12+q,B[q*2]);put(28,12+q,B[q*2+1])}}put(27,15,'');put(28,15,'');put(27,16,'');put(28,16,'');feast[28+15*W]=2;feast[27+15*W]=2;for(let q=0;q<4;q++){put(23,18+q);put(24,18+q)}feast[24+19*W]=3;feast[23+19*W]=3;P.x=22.4;P.y=15.4;fieldDirty=true",
+ "anchor": [
+  23.5,
+  17
+ ],
+ "rows": [
+  {
+   "label": "Even light",
+   "js": "setUnlit(1);RETRO.m=0"
+  },
+  {
+   "label": "Dark, his torch",
+   "js": "setUnlit(0);RETRO.m=0"
+  },
+  {
+   "label": "CRT",
+   "js": "setUnlit(0);RETRO.m=1"
+  }
+ ],
+ "cols": [
+  {
+   "label": "front",
+   "js": "P.d8=2"
+  },
+  {
+   "label": "side",
+   "js": "P.d8=0"
+  }
+ ],
  "settle": 8
 }
