@@ -694,6 +694,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
       ctx.font='800 13px Inter,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#14110f';const lx=-Math.cos(a)*34,ly=-Math.sin(a)*24+4;ctx.fillStyle='#ff5a4a';ctx.strokeText('CART!',lx,ly);ctx.fillText('CART!',lx,ly);ctx.restore()}}}
   if(joy){ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.sx,joy.sy,50,0,6.283);ctx.stroke();const jx=joy.x-joy.sx,jy=joy.y-joy.sy,l=Math.hypot(jx,jy),k=l>50?50/l:1;ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(joy.sx+jx*k,joy.sy+jy*k,20,0,6.283);ctx.fill()}
   // HUD
+  {const pz=state==='paused';if(document.body.classList.contains('pz')!==pz)document.body.classList.toggle('pz',pz)}/* the mouse arrow turns pale while paused */
   INV.items=[];invDim(ctx);
   const hdx=HUDX;if(hdx){ctx.save();ctx.translate(hdx,0);VW-=2*hdx}/* the panels hug the view: the HUD is laid out in a window only as wide as the view and its two panels */try{
   if(!VIEW.on){ctx.fillStyle='rgba(12,9,8,.55)';ctx.fillRect(0,0,VW,50)}
