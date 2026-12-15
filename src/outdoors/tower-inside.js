@@ -9,7 +9,20 @@ function twInChestPut(){if(!TWM||!L1.chest)return;const[x,y]=L1.chest;for(let a=
 const TWB={BACK:25/* s till a taken pair comes back */};
 function twBombPut(b){drops.push({x:b.x,y:b.y,kind:'bombs',v:2,life:1e9,twb:1})}
 function twBombTick(dt){for(const b of TWIN.bombs||[]){if(drops.some(d=>d.kind==='bombs'&&Math.hypot(d.x-b.x,d.y-b.y)<.6)){b.t=0;continue}b.t+=dt;if(b.t>=TWB.BACK&&Math.hypot(P.x-b.x,P.y-b.y)>4){b.t=0;twBombPut(b)}}}
-function twInReset(){TWIN={chest:null,wins:[],s:null,cd:2};if(!TWM)return;
+/* diagonal walls: a wall tile at a room's stepped corner (floor on two sides that meet, wall on the other two) is cut corner to corner,
+   half wall, half floor, so the rooms are octagons like the tower outside. 1 wall in its NW half (its face looks SE), 2 NE, 3 SW, 4 SE */
+let DIAG=null;
+function twDiag(){DIAG=null;if(!L1.diag)return;DIAG=new Int8Array(N);const fl=(x,y)=>L1R.some(r=>r.has(x,y)),wl=(x,y)=>!fl(x,y),lv=L1.leave&&L1.leave.rect;/* floor: inside one of the rooms; anything else counts as wall */
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W;if(solid[k]!==1)continue;if(lv&&x>=lv[0]-1&&x<=lv[0]+lv[2]&&y>=lv[1]-1&&y<=lv[1]+lv[3])continue;
+    const n=wl(x,y-1),s=wl(x,y+1),w=wl(x-1,y),e=wl(x+1,y);DIAG[k]=n&&w&&!s&&!e&&!wl(x+1,y+1)?1:n&&e&&!s&&!w&&!wl(x-1,y+1)?2:s&&w&&!n&&!e&&!wl(x+1,y-1)?3:s&&e&&!n&&!w&&!wl(x-1,y-1)?4:0}}
+/* push out of a diagonal wall's solid half */
+function pushDiag(o,r,x,y,d){const fx=o.x-x,fy=o.y-y;if(fx<-r||fy<-r||fx>1+r||fy>1+r)return;const S=Math.SQRT1_2,[nx,ny,c]=d===1?[S,S,1]:d===2?[-S,S,0]:d===3?[S,-S,0]:[-S,-S,-1];
+  /* signed distance from the cut, positive on the open side */const dist=d===1?(fx+fy-1)*S:d===2?(fy-fx)*S:d===3?(fx-fy)*S:(1-fx-fy)*S;if(dist<r){o.x+=nx*(r-dist);o.y+=ny*(r-dist)}}
+/* the wall tile drawn cut: clipped to its half (its top a triangle), and for the north corners its face sheared along the cut */
+function diagBegin(d,x,yb,top){ctx.save();ctx.beginPath();if(d===1){ctx.moveTo(x,top);ctx.lineTo(x+TS,top);ctx.lineTo(x+TS,yb-TS);ctx.lineTo(x,yb)}else if(d===2){ctx.moveTo(x,top);ctx.lineTo(x+TS,top);ctx.lineTo(x+TS,yb);ctx.lineTo(x,yb-TS)}
+  else if(d===3){ctx.moveTo(x,top);ctx.lineTo(x+TS,top+TS);ctx.lineTo(x+TS,yb);ctx.lineTo(x,yb)}else{ctx.moveTo(x+TS,top);ctx.lineTo(x+TS,yb);ctx.lineTo(x,yb);ctx.lineTo(x,top+TS)}ctx.closePath();ctx.clip();
+  if(d===1)ctx.transform(1,-1,0,1,0,x);else if(d===2)ctx.transform(1,1,0,1,0,-(x+TS))}
+function twInReset(){TWIN={chest:null,wins:[],s:null,cd:2};twDiag();if(!TWM)return;
   if(L1.chest){const[x,y]=L1.chest,ks=[x+y*W,x+1+y*W];if(BOOTS)for(const k of ks)furn[k]=FT.CHESTO;TWIN.chest={x,y,ks}}/* set down with the map (l1-build): open already if you have the boots */
   for(const[x,y]of L1.slits||[])TWIN.wins.push({x,y,dust:0});
   /* bombs lying on each floor (for the statue up top); taken, they come back a while later (twInTick) */TWIN.bombs=(L1.bombs||[]).map(([x,y])=>({x:x+.5,y:y+.5,t:0}));for(const b of TWIN.bombs)twBombPut(b);

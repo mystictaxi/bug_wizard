@@ -1,5 +1,5 @@
 // ---------- update ----------
-function update(dt){t+=dt;if(!WK.tried&&state==='play'&&CGM&&bogTowers.length&&!DTR.on&&!WK.maps.tower){WK.tried=1;wkPrebuild()}/* the bog's tower: its inside built once, kept ready (world-keep.js) */zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}if(skCine){skCineTick(dt);return}if(ttCine){ttCineTick(dt);return}if(dfCine){dfCineTick(dt);return}if(chCine){chCineTick(dt);return}if(bwCine){bwCineTick(dt);return}
+function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers.length&&!WK.maps.tower||TWM&&!WK.maps.bog)){WK.tried=1;wkPrebuild()}/* the bog's tower: its inside built once, kept ready (world-keep.js) */zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}if(skCine){skCineTick(dt);return}if(ttCine){ttCineTick(dt);return}if(dfCine&&CGM){dfCineTick(dt);return}if(dfCine&&!CGM)dfCine=null;if(chCine){chCineTick(dt);return}if(bwCine){bwCineTick(dt);return}
   dtrTick(dt);/* going through a door to another map */
   beatT+=dt;if(beatT>=BEAT){beatT-=BEAT;onBeat()}pulse=Math.max(0,pulse-dt*3);shake=Math.max(0,shake-dt);
 

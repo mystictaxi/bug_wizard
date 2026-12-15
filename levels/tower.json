@@ -2,7 +2,8 @@
  "_notes": [
   "inside the bog's old tower (#tower): the door at its foot leads in (door-travel), the ground floor and the second floor are two walled-off rooms of this one map, joined by a ladder (src/world/ladders.js)",
   "ground floor: you come in at the south notch facing north; its ladder stands on the north wall. Second floor: the chest with the wading boots, and a ladder on the north wall that comes out on the tower's top, back in the bog (ladder 'out')",
-  "window slits in the north walls (\"slits\": [x, y] the tile at the wall's foot): the great dragonfly's tail spears in through them (src/outdoors/tower-inside.js)"
+  "window slits in the north walls (\"slits\": [x, y] the tile at the wall's foot): the great dragonfly's tail spears in through them (src/outdoors/tower-inside.js)",
+  "\"diag\": 1 cuts the rooms' stepped corners into diagonal walls (the tower is an octagon outside): src/outdoors/tower-inside.js twDiag"
  ],
  "W": 40,
  "H": 24,
@@ -29,13 +30,31 @@
      7,
      8,
      8,
-     8
+     1
     ],
     [
      6,
      9,
      10,
-     6
+     1
+    ],
+    [
+     5,
+     10,
+     12,
+     4
+    ],
+    [
+     6,
+     14,
+     10,
+     1
+    ],
+    [
+     7,
+     15,
+     8,
+     1
     ],
     [
      10,
@@ -59,13 +78,31 @@
      25,
      8,
      8,
-     8
+     1
     ],
     [
      24,
      9,
      10,
-     6
+     1
+    ],
+    [
+     23,
+     10,
+     12,
+     4
+    ],
+    [
+     24,
+     14,
+     10,
+     1
+    ],
+    [
+     25,
+     15,
+     8,
+     1
     ]
    ]
   }
@@ -155,5 +192,6 @@
    31,
    8
   ]
- ]
+ ],
+ "diag": 1
 }

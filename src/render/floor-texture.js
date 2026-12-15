@@ -10,7 +10,7 @@ function drawChancel(i0,i1,j0,j1){// the raised chancel: each tile's floor lifte
     if(eW<e&&!solid[k-1]){ctx.fillStyle='rgba(0,0,8,.45)';ctx.fillRect(x-u*3,y-lf+u*2,u*3,TS)}// the shadow of the rise falls on the step (or floor) below it
     if(solid[k+W]){ctx.fillStyle='#141a44';ctx.fillRect(x,y+TS-lf,TS,lf);ctx.fillStyle='#262d68';ctx.fillRect(x,y+TS-lf,TS,u);ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x,y+TS-u,TS,u)}}
   ctx.restore()}
-function drawFloorTex(i0,i1,j0,j1){if(!FLOORT)buildFloor();const fl=(i,j)=>{if(i<0||j<0||i>=W||j>=H)return -1;const k=i+j*W,v=solid[k];return v===1||v===12||v===9?-1:flOv&&flOv[k]>=0?flOv[k]:ftheme[cellOf[k]]|0};
+function drawFloorTex(i0,i1,j0,j1){if(!FLOORT)buildFloor();const fl=(i,j)=>{if(i<0||j<0||i>=W||j>=H)return -1;const k=i+j*W,v=solid[k];return (v===1&&!(DIAG&&DIAG[k]))||v===12||v===9?-1:flOv&&flOv[k]>=0?flOv[k]:ftheme[cellOf[k]]|0};
   for(let by=j0&~3;by<=j1;by+=4)for(let bx=i0&~3;bx<=i1;bx+=4){const x=X(bx),y=Y(by),rt=[];let blk=fl(bx,by);
     for(let r=0;r<4;r++){const j=by+r;let t=fl(bx,j);for(let q=1;q<4&&t>=0;q++)if(fl(bx+q,j)!==t)t=-1;rt.push(t);if(t<0||t!==blk)blk=-1}
     if(blk>=0){ctx.drawImage(FLOORT[blk],0,0,64,64,x,y,TS*4,TS*4);continue}
