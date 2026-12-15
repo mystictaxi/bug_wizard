@@ -2948,6 +2948,8 @@ function bossReady(){if(E.BF.n&&E.BF.n.state==='dead')return false;if((!E.ev('NO
 // Nothing of where: a swell in the music means something is near, so it stops and looks round where it heard it; a rumble under the
 // water with nothing in sight means the head is coming, so it braces on open ground with the flame in hand.
 function ears(dt){const P=E.P;if(!st.earOn){st.earOn=1;st.heard=[];window.BOTEAR=(n,v)=>{if(st.heard.length<200)st.heard.push({n,v,t:E.t})}}
+  {/* the great dragonfly's wing buzz: louder the nearer it is; rising and already loud means it is closing in to drop */const bz=+E.ev('typeof dfbBuzz==="function"?dfbBuzz.v||0:0');st.bzS=(st.bzS??bz)+(bz-(st.bzS??bz))*Math.min(1,dt*3);
+   const up=bz>.22&&bz-st.bzS>.015;if(up&&!st.buzzUp)log(`its buzz grows louder (${(bz*100).toFixed(0)}%): it is coming`);st.buzzUp=up;st.buzz=bz}
   const c=E.ev('typeof musCue==="function"?musCue(state==="play"):null');if(!c)return;const pr=Math.max(0,Math.min(1,1-(c.near-6)/22));
   st.dread=(st.dread||0)+(pr-(st.dread||0))*Math.min(1,dt*.35);st.dLo=Math.min((st.dLo??0)+dt*.01,st.dread);
   const busy=threats().some(q=>D(q.x,q.y,P.x,P.y)<9);
@@ -3055,7 +3057,7 @@ function towerStep(T){const tw=E.ev('bogTowers[0]');if(!tw||O.noTurt)return null
   const nx=s=>{/* the next point that way: past the nearest one once it's between that and the next */const j=at+s;if(j<0||j>=pts.length)return at;return bd<.5||D(pts[j][0],pts[j][1],P.x,P.y)<=D(pts[j][0],pts[j][1],pts[at][0],pts[at][1])+.1?j:at};
   const walkTo=(x,y,tol)=>{/* along the bridge: the next point out that it hasn't reached */const q=pts[nx(1)];if(at>=pts.length-1)return steer(x,y,tol);return steer(q[0],q[1],.2)||steer(x,y,tol)};
   if(window.TWDBG&&E.t-(st.twd||-9)>1.5){st.twd=E.t;log(`dbg end+(${(P.x-ex).toFixed(1)},${(P.y-ey).toFixed(1)}) br=${st.br.length} at=${at}/${pts.length} bd=${bd.toFixed(1)} plank=${E.ev('P.plank')} mode=${st.mode} sink=${(P.sink||0).toFixed(2)} v=${st.twV} in=${JSON.stringify(window.BOTIN||null)}`)}
-  const e=(E.ev('dfbs')||[])[0],shadow=e&&(e.st==='rwind'||e.st==='rlock'),out=D(ex,ey,P.x,P.y)>1.2&&bd<2.5&&st.br.some(L=>E.ev('bogLPAt')(P.x,P.y,L)<E.ev('LP.foot'));
+  const e=(E.ev('dfbs')||[])[0],shadow=e&&(e.st==='rwind'||e.st==='rlock'||st.buzzUp),out=D(ex,ey,P.x,P.y)>1.2&&bd<2.5&&st.br.some(L=>E.ev('bogLPAt')(P.x,P.y,L)<E.ev('LP.foot'));
   const done=st.br.length&&E.ev('towerIn')(tw,tip[0],tip[1],-E.ev('BOG_ISLE')-.3);
   /* back for another: the nearest plank by the walk's end that isn't in the bridge */var pk=null,pd=1e9;for(const L of lp){if(st.br.includes(L))continue;const d=D(L.x,L.y,P.x,P.y);if(d<pd&&D(L.x,L.y,ex,ey)<8){pd=d;pk=L}}
   if(!pk&&!E.ev('P.plank')){/* the piles fill again only while you're away: off up the walk a way, and back */say('tower: off up the walk while the planks pile up again');if(!st.twAway||D(st.twAway[0],st.twAway[1],P.x,P.y)<.8){const B=E.ev('gard.bw')||[];let w=null,wd=1e9;for(const[a,b,c,d]of B)for(const q of[[a,b],[c,d]]){const r=D(q[0],q[1],ex,ey);if(r>10.5&&r<wd){wd=r;w=q}}if(st.twAway&&D(st.twAway[0],st.twAway[1],P.x,P.y)<.8){st.twAway=null;return[0,0]}st.twAway=w}if(!st.twAway)return[0,0];return goTo(st.twAway[0],st.twAway[1],.6)}
