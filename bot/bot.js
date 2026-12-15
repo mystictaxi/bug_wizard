@@ -584,16 +584,18 @@ function towerStep(T){const tw=E.ev('bogTowers[0]');if(!tw||O.noTurt)return null
   const[ex,ey]=A.end,lp=E.ev('gard.lp')||[];st.br=(st.br||[]).filter(L=>lp.includes(L));
   const pts=[[ex,ey]];let tip=[ex,ey];for(const L of st.br){const ux=Math.cos(L.a),uy=Math.sin(L.a),h=L.len/2-.45,a=[L.x-ux*h,L.y-uy*h],b=[L.x+ux*h,L.y+uy*h],far=D(a[0],a[1],cx,cy)<D(b[0],b[1],cx,cy)?a:b;pts.push([L.x,L.y]);tip=far}pts.push(tip);
   let at=0,bd=1e9;pts.forEach((q,i)=>{const d=D(q[0],q[1],P.x,P.y);if(d<bd){bd=d;at=i}});
+  if(window.TWDBG&&E.t-(st.twd||-9)>1.5){st.twd=E.t;log(`dbg end+(${(P.x-ex).toFixed(1)},${(P.y-ey).toFixed(1)}) br=${st.br.length} at=${at}/${pts.length} bd=${bd.toFixed(1)} plank=${E.ev('P.plank')} mode=${st.mode} sink=${(P.sink||0).toFixed(2)}`)}
   const e=(E.ev('dfbs')||[])[0],shadow=e&&(e.st==='rwind'||e.st==='rlock'),out=D(ex,ey,P.x,P.y)>1.2&&bd<2.5;
+  /* back for another: the nearest plank by the walk's end that isn't in the bridge */var pk=null,pd=1e9;for(const L of lp){if(st.br.includes(L))continue;const d=D(L.x,L.y,P.x,P.y);if(d<pd&&D(L.x,L.y,ex,ey)<8){pd=d;pk=L}}
+  if(!pk&&!E.ev('P.plank')){/* the piles fill again only while you're away: off up the walk a way, and back */say('tower: off up the walk while the planks pile up again');if(!st.twAway||D(st.twAway[0],st.twAway[1],P.x,P.y)<.8){const B=E.ev('gard.bw')||[];let w=null,wd=1e9;for(const[a,b,c,d]of B)for(const q of[[a,b],[c,d]]){const r=D(q[0],q[1],ex,ey);if(r>10.5&&r<wd){wd=r;w=q}}if(st.twAway&&D(st.twAway[0],st.twAway[1],P.x,P.y)<.8){st.twAway=null;return[0,0]}st.twAway=w}if(!st.twAway)return[0,0];return goTo(st.twAway[0],st.twAway[1],.6)}
+  st.twAway=null;
   if(D(ex,ey,P.x,P.y)>7&&bd>2.5){say('tower: to where the walk ends');return goTo(ex,ey,.6)}/* not out here yet: the usual way there */
   if(shadow&&out){say('tower: its shadow is on me, back to the walk');const q=pts[Math.max(0,D(pts[at][0],pts[at][1],P.x,P.y)<.5?at-1:at)];return steer(q[0],q[1],.2)||[0,0]}
   if(shadow)return[0,0];
   const walkTo=(x,y,tol)=>{/* along the bridge: the next point out that it hasn't reached */const q=pts[Math.min(pts.length-1,at+(D(pts[at][0],pts[at][1],P.x,P.y)<.5?1:0))];if(D(x,y,P.x,P.y)<3.6||at>=pts.length-1)return steer(x,y,tol);return steer(q[0],q[1],.2)||steer(x,y,tol)};
   if(E.ev('P.plank')){say('tower: laying the next plank');const a=Math.atan2(cy-tip[1],cx-tip[0]),g=walkTo(tip[0]-Math.cos(a)*.35,tip[1]-Math.sin(a)*.35,.25);if(g)return g;
-    E.ev(`P.d8=((Math.round(${a}/(Math.PI/4))%8)+8)%8`);E.ev('actDo()');const L=(E.ev('gard.lp')||[]).slice(-1)[0];if(L&&!st.br.includes(L))st.br.push(L);return[0,0]}
-  /* back for another: the nearest plank by the walk's end that isn't in the bridge */let pk=null,pd=1e9;for(const L of lp){if(st.br.includes(L))continue;const d=D(L.x,L.y,P.x,P.y);if(d<pd&&D(L.x,L.y,ex,ey)<8){pd=d;pk=L}}
-  if(!pk){/* the piles fill again only while you're away: off up the walk a way, and back */say('tower: off up the walk while the planks pile up again');if(!st.twAway||D(st.twAway[0],st.twAway[1],P.x,P.y)<.8){const B=E.ev('gard.bw')||[];let w=null,wd=1e9;for(const[a,b,c,d]of B)for(const q of[[a,b],[c,d]]){const r=D(q[0],q[1],ex,ey);if(r>10.5&&r<wd){wd=r;w=q}}if(st.twAway&&D(st.twAway[0],st.twAway[1],P.x,P.y)<.8){st.twAway=null;return[0,0]}st.twAway=w}if(!st.twAway)return[0,0];return goTo(st.twAway[0],st.twAway[1],.6)}
-  st.twAway=null;
+    E.ev(`P.d8=((Math.round(${a}/(Math.PI/4))%8)+8)%8`);E.ev('actDo()');const L=(E.ev('gard.lp')||[]).slice(-1)[0];if(L&&!st.br.includes(L)){st.br.push(L);log(`tower: laid plank ${st.br.length}, ${D(tip[0],tip[1],cx,cy).toFixed(1)} from the middle${L.hold?'':' (loose!)'}`)}return[0,0]}
+
   if(bd<2.5&&at>0){say('tower: back for a plank');const q=pts[Math.max(0,D(pts[at][0],pts[at][1],P.x,P.y)<.5?at-1:at)];return steer(q[0],q[1],.2)||[0,0]}
   say('tower: fetching a plank');const nr=E.ev('bogLPNear()');if(nr&&!st.br.includes(nr))return act();return steer(pk.x,pk.y,.4)||[0,0]}
 /* the snapper's ground (once seen): off its back when it rocks, and onto one of the ring's stones while it is under the mud (it smashes the planks under you) */
