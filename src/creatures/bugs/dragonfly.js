@@ -21,10 +21,13 @@ function dflyParts(fr,bite){const P=[],S=.6;
   /* four wings, each a run of flat discs from root to tip: the tip lifted or dropped with the beat; fore and hind wings out of step */
   const flap=[4.5,0,-3];for(const[wx,ph,L]of[[4.8,0,13],[2.2,1,12]])for(const sd of[-1,1]){const lift=flap[(fr+ph)%3];for(let q=0;q<=5;q++){const f=q/5;P.push({x:(wx-f*1.2)*S,y:sd*(2.4+f*L)*S,z:1.6+lift*f,a:(1.6-f*.35)*S,b:1.5,c:.3,m:'w'})}}
   return P}
-function dflyGrid(v,fr,bite){const k=v+'|'+fr+'|'+bite;let G=DF.g.get(k);if(!G){G=pmGrid(dflyParts(fr,bite),PM_ANG[v],40,40,20,24);DF.g.set(k,G)}return G}
-function dflyArt(v,mir,fr,bite,L){const k=v+'|'+mir+'|'+fr+'|'+bite+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=DF.c.get(k);if(c)return c;if(DF.c.size>600)DF.c.clear();
+/* the drawn sheet (art/dfly.png, made from these parts by tools/art/bake-dfly.js, then free to edit by hand): rows S, SE, E, NE, N; columns
+   wings level, up, down, the bite's wind-up (wings up, jaws open), its strike (wings down, jaws open) */
+const DF_EYE='#ff0830'/* EYE_RED (render/eye-glow.js, built later) */,DF_COLS={'1|0':0,'0|0':1,'2|0':2,'0|1':3,'2|1':4},DF_SHEET=sprSheet(/*@PNG art/dfly.png@*/,40,40,5,5,sprKey(DF_RAMP,{E:DF_EYE}),()=>DF.c.clear());
+function dflyGrid(v,fr,bite){const q=DF_COLS[fr+'|'+bite];if(DF_SHEET.ready&&!DF.code&&q!=null)return DF_SHEET.G[v*5+q];/* DF.code: built from the parts (the bake, a before/after) */const k=v+'|'+fr+'|'+bite;let G=DF.g.get(k);if(!G){G=pmGrid(dflyParts(fr,bite),PM_ANG[v],40,40,20,24);DF.g.set(k,G)}return G}
+function dflyArt(v,mir,fr,bite,L){const k=v+'|'+mir+'|'+fr+'|'+bite+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(DF.code?'|c':'');let c=DF.c.get(k);if(c)return c;if(DF.c.size>600)DF.c.clear();
   /* a bug: near black all over (the ramp keeps it dark however lit), the rim only where a light reaches it */
-  c=pmLit(dflyGrid(v,fr,bite),DF_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,20,{E:EYE_RED}/* red eyes, like the striders', to stand out on the green scum */,{w:1},mir);DF.c.set(k,c);return c}
+  c=pmLit(dflyGrid(v,fr,bite),DF_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,20,{E:DF_EYE}/* red eyes, like the striders', to stand out on the green scum */,{w:1},mir);DF.c.set(k,c);return c}
 function drawDfly(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDfly(e),TS*.6,1.8);if(NESA&&!drawDfly.k){drawDfly.k=1;try{nesKeep(()=>drawDfly(e))}finally{drawDfly.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const z=Math.round(e.z+(e.st==='aim'?0:Math.round(Math.sin(t*3+e.ph)*.6))),fr=e.fr0!=null?e.fr0/* held on one wing beat for a picture */:e.st==='aim'?0/* the bite's wind-up: wings raised, jaws open */:e.st==='dive'?2/* the strike: wings swept down */:e.st==='fall'?1:DF_BEAT[Math.floor(t*26+e.ph*7)&3],bite=e.st==='aim'||e.st==='dive'?1:0;
