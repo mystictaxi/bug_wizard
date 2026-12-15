@@ -11686,6 +11686,13 @@ const GHOUL={v:['.......................|.......KKKKKKKK........|......Khbbbhbbb
 /* the posed parts, lit as the body is (ghoulArt): 3 the left arm raised, claws spread (4 the same, right); 5 an arm thrust out side on, claws open */
 {const armUp=['K...K...K','nK..n..Kn','KnK.n.KnK','.KnKnKnK.','..KnbnK..','...KnK...','...KnK...','..KbK....','..KnK....','.KnK.....','.KcCK....','KcCaCK...','KCcK.a...','.a.a.....'];
   GHOUL.v.push(armUp,armUp.map(r=>[...r].reverse().join('')),['.............K.K','............KnKn','..........KKKnnK','.......KKKnnbnK.','KKKK.KKnnbKKKnnK','KcCcKnnbKK...KnKn','KCcKbnKK......K.K','.KcKKK..........','..a.a...........'].map(r=>r.padEnd(17,'.')))}
+/* chunkier (chibi): a bigger head, a wider body, a little taller. The drawn grids stay as they are; chosen columns and rows are doubled (c, r: indices
+   in the drawn grid), so every detail keeps its pixels. GHOUL.cm/rm map a drawn-grid index to the doubled one; drawGhoul slices by drawn-grid numbers through them */
+GHOUL.dup=[{c:[6,10,13,16],r:[3,5,9,17]},{c:[6,10,13,16],r:[3,5,9,17]},{c:[6,8,12,15,17],r:[5,8,11,18]}];GHOUL.w0=23;GHOUL.cm=[];GHOUL.rm=[];
+for(let vi=0;vi<3;vi++){const D=GHOUL.dup[vi],G=GHOUL.v[vi],ix=(n,d)=>{const m=[];let k=0;for(let i=0;i<=n;i++){m.push(i+k);if(d.includes(i))k++}return m};
+  GHOUL.cm[vi]=ix(G[0].length,D.c);GHOUL.rm[vi]=ix(G.length,D.r);
+  GHOUL.v[vi]=G.flatMap((row,y)=>{const w=[...row].map((ch,x)=>D.c.includes(x)?ch+ch:ch).join('');return D.r.includes(y)?[w,w]:[w]})}
+GHOUL.H=GHOUL.v[0].length;GHOUL.cx=GHOUL.cm[0][11];
 /* the rise comes in heaves: a lurch up, a hold, another lurch */
 function ghoulHeave(q){const n=4,i=Math.min(n-1,Math.floor(q*n)),f=q*n-i;return Math.min(1,(i+Math.sqrt(Math.min(1,f*1.7)))/n)}
 /* the pose, in art pixels: torso (tx,ty), the upper body's stoop (lx), the head on its slack neck (hx,hy), the jaw dropped (jo), the arms (hang with a swing aL/aR, or 'up'
@@ -11721,11 +11728,11 @@ function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g
   const[vi,mir]=ghoulView(g.fx??0,g.fy??1);let L=worbLight(g.x,g.y,g);{/* brighter than Worb's steps (owner: "they stay dark too long, you have to get right on them with the light"): your torch reaches them a good
      way out (its full reach, not the pool of light on the floor), as long as nothing stands between you */const dT=Math.hypot(LX-g.x,LY-g.y),tc=sightClr(P.x,P.y,g.x,g.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(g.wl?g.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
     if(b!==L.base){const tw=tc>=(g.wl?g.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-g.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-g.y)):L.ry,warm:tw?1:L.warm}}}if(g.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:1}/* caught by the fire: lit from it, rimmed warm */;
-  const cv=ghoulArt(vi,L.base,mir?-L.rx:L.rx,L.ry,L.warm),W2=cv.width;
+  const cv=ghoulArt(vi,L.base,mir?-L.rx:L.rx,L.ry,L.warm),W2=GHOUL.w0,cm=GHOUL.cm[vi],rm=GHOUL.rm[vi],CX=x=>x<0?x:x>=cm.length?x+cm[cm.length-1]-cm.length+1:cm[x],RY=y=>y<0?y:y>=rm.length?y+rm[rm.length-1]-rm.length+1:rm[y];
   /* how far down in the water: rising out of it, sinking back when it dies */
   const sink=g.st==='rise'?Math.round((1-ghoulHeave(Math.min(1,g.k/GH_RISE)))*(H-3)):g.st==='die'?Math.round(Math.min(1,g.k/GH_DIE)*(H-3)):0;
-  const Q=ghoulPose(g,vi),x0=px-GHOUL.cx*u,y0=fy-H*u+sink*u,bl=(c,sx,sy,w,h,dx,dy)=>{if(w>0&&h>0)ctx.drawImage(c,sx,sy,w,h,x0+(sx+dx)*u,y0+(sy+dy)*u,w*u,h*u)},
-    part=(i,ox,oy,dk)=>{const c=ghoulArt(i,L.base-(dk||0),mir?-L.rx:L.rx,L.ry,L.warm,ox);ctx.drawImage(c,x0+ox*u,y0+oy*u,c.width*u,c.height*u)},hole=(c0,r0,w,h,dx,dy)=>{ctx.fillStyle='#000';ctx.fillRect(x0+(c0+dx)*u,y0+(r0+dy)*u,w*u,h*u)};
+  const Q=ghoulPose(g,vi),x0=px-GHOUL.cx*u,y0=fy-H*u+sink*u,bl=(c,sx,sy,w,h,dx,dy)=>{const a=CX(sx),b=RY(sy);w=CX(sx+w)-a;h=RY(sy+h)-b;if(w>0&&h>0)ctx.drawImage(c,a,b,w,h,x0+(a+dx)*u,y0+(b+dy)*u,w*u,h*u)},
+    part=(i,ox,oy,dk)=>{const c=ghoulArt(i,L.base-(dk||0),mir?-L.rx:L.rx,L.ry,L.warm,ox);ctx.drawImage(c,x0+ox*u,y0+oy*u,c.width*u,c.height*u)},hole=(c0,r0,w,h,dx,dy)=>{const a=CX(c0),b=RY(r0);ctx.fillStyle='#000';ctx.fillRect(x0+(a+dx)*u,y0+(b+dy)*u,(CX(c0+w)-a)*u,h*u)};
   ctx.save();ctx.imageSmoothingEnabled=false;if(wet||sink){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy-(wet?8:0)*u+1e4/* waist deep, with the player's (Dec 11) */);ctx.clip()}/* cut at the waterline: his feet are under it, as the player's are */
   if(mir){ctx.translate(px*2,0);ctx.scale(-1,1)}
   const{tx,ty,lx,hx,hy,jo,arms,ax,ay,aL,aR,leg}=Q,up=arms!=='hang';
@@ -11733,17 +11740,17 @@ function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g
     bl(cv,0,23,12,8,0,leg[0]);bl(cv,12,23,W2-12,8,0,leg[1]);
     if(ty<0)bl(cv,5,20,14,3,tx,0);bl(cv,0,9,W2,3,tx+lx,ty);bl(cv,5,12,14,11,tx,ty);
     if(!up){bl(cv,0,12,5,11,tx+aL[0],ty+aL[1]);bl(cv,19,12,W2-19,11,tx+aR[0],ty+aR[1])}
-    const HX=tx+lx+hx,HY=ty+hy,armsUp=()=>{if(up){part(3,-2-ax+tx,ay+ty,vi);part(4,W2-7+ax+tx,ay+ty,vi)}};
+    const HX=tx+lx+hx,HY=ty+hy,armsUp=()=>{if(up){part(3,-2-ax+tx,RY(9)-9+ay+ty,vi);part(4,CX(W2-7)+ax+tx,RY(9)-9+ay+ty,vi)}};
     if(vi===1)armsUp();/* seen from behind his raised arms are beyond the head */
     if(vi===0){bl(cv,5,0,13,12,HX,HY);bl(cv,5,12,4,3,HX,HY);bl(cv,16,12,2,3,HX,HY);if(jo)hole(10,12,5,jo,HX,HY);bl(cv,9,12,7,3,HX,HY+jo)}
     else bl(cv,5,0,13,15,HX,HY);
     if(vi===0)armsUp()}
   else{/* side on (facing right): the far arm, legs striding, the stooped body, the head thrust out, the near arm */
-    if(up)part(5,4+ax+tx+lx,10+ay+ty,1);
+    if(up)part(5,CX(4)+ax+tx+lx,RY(10)+ay+ty,1);
     bl(cv,0,23,8,8,leg[2],leg[0]);bl(cv,8,23,W2-8,8,leg[3],leg[1]);
     if(ty<0)bl(cv,0,20,9,3,tx,0);bl(cv,0,0,10,15,tx+lx,ty);bl(cv,0,15,9,8,tx,ty);bl(cv,9,15,W2-9,3,tx,ty);if(!up)bl(cv,9,18,W2-9,5,tx+aL[0],ty+aL[1]);
     const HX=tx+lx+hx,HY=ty+hy;bl(cv,10,0,W2-10,13,HX,HY);bl(cv,10,13,3,2,HX,HY);if(jo)hole(14,13,5,jo,HX,HY);bl(cv,13,13,7,2,HX,HY+jo);
-    if(up)part(5,5+ax+tx+lx,12+ay+ty,0)}
+    if(up)part(5,CX(5)+ax+tx+lx,RY(12)+ay+ty,0)}
   ctx.restore();
   if(g.hp<g.max&&g.st!=='die'&&!skulls.some(e=>!e.studio&&g.y<e.y+.3&&e.y-g.y<7&&Math.abs(g.x-e.x)<3.6)/* hidden behind the great head: no bar over it */)(draw.fbars||(draw.fbars=[])).push([px,y0-u*2,Math.max(0,g.hp/g.max)])}
 function ghoulQueue(vis){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&vis(g.x,g.y)&&SEEN(g.x,g.y,g))draw.dq.push([depthRow(g.x,g.y),()=>drawGhoul(g),g.x,g.y])}/* in the depth pass at its own row */
