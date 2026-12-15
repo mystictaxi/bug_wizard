@@ -214,4 +214,5 @@ pub/conversation.js
 pub/talk-overlay.js
 pub/cart-ride.js
 studio/studio.js
+debug/frame-guard.js
 core/boot.js

@@ -13,7 +13,7 @@ function pmGrid(parts,ang,Wd,Hd,ox,oy,G0={}){const SQ=G0.sq||1/* sq: the up-and-
         Z[k]=d;GR[k]=p.g||'';let m=p.m;if(p.mot&&(p.kx!==undefined?(G0.bf||pmBlot)(p.kx+lx,p.ky+ly,p.mot):pmBlot(bx,by,p.mot))>(G0.blot||.62))/* G0.bf: a creature's own blotch pattern */m=p.m2||'d';M[k]=m;const nz=sp/p.c/Math.hypot(cp*Math.cos(th)/p.a,cp*Math.sin(th)/p.b,sp/p.c);S[k]=nz>.5?2:1}}}
   /* the outline: round the shape, and the near edge of any part standing well in front of what is behind it */
   const O=new Array(n).fill('');for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const k=x+y*Wd;if(M[k]){if(M[k]==='K')continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=x+a+(y+b)*Wd;if(x+a<0||y+b<0||x+a>=Wd||y+b>=Hd||!M[q])continue;if(Z[q]-Z[k]>(G0.step||2.6)&&M[q]!=='E'&&!(GR[q]&&GR[q]===GR[k])){O[k]='K';break}}continue}
-    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<Wd&&yy<Hd&&M[xx+yy*Wd]){O[k]='K';break}}}
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<Wd&&yy<Hd&&M[xx+yy*Wd]&&!(G0.thin&&GR[xx+yy*Wd][0]===G0.thin)/* G0.thin: parts of that group (spindly legs) get no outline round them, so they stay a pixel thin */){O[k]='K';break}}}
   for(let k=0;k<n;k++)if(O[k]){M[k]='K';S[k]=0}return{M,S,W:Wd,H:Hd}}
 /* blotches on a mottled skin, fixed to the body so they move with it */
 function pmBlot(x,y,s){const v=Math.sin(x*.9+s*3.1)*Math.sin(y*1.3-s*1.7)+Math.sin(x*.37-y*.53+s)*.6;return(v+1.6)/3.2}
