@@ -7,8 +7,18 @@
  "scale": 1,
  "each": "BOOTS=1;P.key=true;P.kits=2;modStrip();modGive('fork',2);charges=3",
  "rows": [
-  {"label": "Paused, on the flamethrower", "js": "pauseGame();INV.sel='flame'"},
-  {"label": "Paused, on the boots", "js": "pauseGame();INV.sel='boots'"}
+  {
+   "label": "Paused, on the flamethrower",
+   "js": "pauseGame();INV.sel='flame'"
+  },
+  {
+   "label": "Paused, on the boots",
+   "js": "pauseGame();INV.sel='boots'"
+  },
+  {
+   "label": "Playing, sword in hand",
+   "js": "resumeGame();INV.on=0;P.weapon='sword'"
+  }
  ],
  "settle": 6
 }
