@@ -1,0 +1,47 @@
+{
+ "title": "NPCs in the player's torchlight (forest at night)",
+ "note": "NPC to the left, the player stepping away to the right; a ghoul as the reference for how creatures take the torch",
+ "map": "forest",
+ "look": "nes",
+ "view": [
+  12,
+  5
+ ],
+ "zoom": 2,
+ "setup": "seenMap.fill(1);window.NOBAR=1;state='play';npcs.length=0;window.X0=P.x-3;window.Y0=P.y-3;window.SV={mon:1,x:-99,y:0,state:'no',hp:10,inv:0,say:null,sayT:0,chatT:1e9,ph:0,face:Math.PI/2,hideT:1e9,mvT:0,walk:0};",
+ "each": "ghouls=ghouls.filter(g=>0);npcs.length=0;folk.length=0;UNLIT=0;SV.x=-99;SV.wl=null;folk.push(SV)",
+ "settle": 3,
+ "anchor": "[X0+4,Y0-.8]",
+ "rows": [
+  {
+   "label": "Survivor",
+   "js": "SV.x=X0;SV.y=Y0"
+  },
+  {
+   "label": "Worb",
+   "js": "npcs.push({kind:'worb',x:X0,y:Y0})"
+  },
+  {
+   "label": "Ghoul (ref)",
+   "js": "ghouls.push({x:X0,y:Y0,st:'pray',horde:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:1,fy:0,fr:0,gr:3,bt:3})"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Torch 1.5 tiles",
+   "js": "P.x=X0+1.5;P.y=Y0;P.face=2;P.d8=4"
+  },
+  {
+   "label": "Torch 3 tiles",
+   "js": "P.x=X0+3;P.y=Y0;P.face=2;P.d8=4"
+  },
+  {
+   "label": "Torch 5 tiles",
+   "js": "P.x=X0+5;P.y=Y0;P.face=2;P.d8=4"
+  },
+  {
+   "label": "Torch 8 tiles (dark)",
+   "js": "P.x=X0+8;P.y=Y0;P.face=2;P.d8=4"
+  }
+ ]
+}
