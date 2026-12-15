@@ -1,0 +1,17 @@
+{
+ "title": "Stag beetle in the forest",
+ "note": "Waiting near the start (Action to climb on), ridden, pincers opening on a bug in front, the crush.",
+ "map": "forest",
+ "look": "nes",
+ "view": [8, 5],
+ "zoom": 3,
+ "anchor": "[mounts[0].x,mounts[0].y]",
+ "each": "const e=mounts[0];e.rider=0;e.st='';e.fr=0;e.h=0;e.x=e.x0??(e.x0=e.x);e.y=e.y0??(e.y0=e.y);P.x=e.x-1.6;P.y=e.y+.3;P.vx=P.vy=0;P.d8=0;mites.length=0",
+ "cols": [
+  {"label": "Waiting", "js": ""},
+  {"label": "Ridden", "js": "mountOn(mounts[0])"},
+  {"label": "Pincers open", "js": "mountOn(mounts[0]);mounts[0].x=P.x+.15;mounts[0].st='open';mounts[0].pin=1;spawnSmall.wetOk=1;spawnSmall('slick',P.x+1.6,P.y);mites[mites.length-1].sp=0"},
+  {"label": "Crush", "js": "mountOn(mounts[0]);mounts[0].st='grab'"}
+ ],
+ "settle": 1
+}
