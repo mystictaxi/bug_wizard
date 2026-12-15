@@ -1,0 +1,34 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": "full",
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;cryptChurchTick=function(){}",
+ "each": "skulls.length=0;cryptFlotTick(1/30)",
+ "settle": 30,
+ "cols": [
+  {
+   "label": "Torchlight",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Church nave: rows of pews facing the altar, the dead among them",
+ "rows": [
+  {
+   "label": "North half",
+   "js": "P.x=53.5;P.y=100;P.face=0"
+  },
+  {
+   "label": "Middle",
+   "js": "P.x=53.5;P.y=106;P.face=0"
+  },
+  {
+   "label": "South, by the doors",
+   "js": "P.x=53.5;P.y=116;P.face=0"
+  }
+ ]
+}
