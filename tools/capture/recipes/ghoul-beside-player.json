@@ -1,0 +1,46 @@
+{
+ "title": "Ghoul beside the player",
+ "note": "The abbey's walking dead beside him in the upgrade room (bigger head, wider, 35 px to his 31): ghoul front, side and back (rows); even light, his torch in the dark, and with the CRT pass (columns).",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  7,
+  4
+ ],
+ "zoom": 3,
+ "setup": "window.NOBAR=1",
+ "each": "bones.length=0;ghouls.length=0;P.x=22;P.y=17.4;P.hp=P.max=999;ghouls.push({x:24.6,y:17.45,st:'pray',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:99,fx:0,fy:1,fr:0,gr:3,bt:9});P.d8=2",
+ "anchor": [
+  23.3,
+  17.2
+ ],
+ "rows": [
+  {
+   "label": "Ghoul front",
+   "js": "ghouls[0].fx=0;ghouls[0].fy=1"
+  },
+  {
+   "label": "Ghoul side",
+   "js": "ghouls[0].fx=-1;ghouls[0].fy=0"
+  },
+  {
+   "label": "Ghoul back",
+   "js": "ghouls[0].fx=0;ghouls[0].fy=-1"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Even light",
+   "js": "setUnlit(1);RETRO.m=0"
+  },
+  {
+   "label": "Dark, his torch",
+   "js": "setUnlit(0);RETRO.m=0"
+  },
+  {
+   "label": "Dark, CRT on",
+   "js": "setUnlit(0);RETRO.m=1"
+  }
+ ],
+ "settle": 8
+}

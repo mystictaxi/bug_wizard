@@ -1,6 +1,6 @@
 {
  "title": "Dragonfly: every animation frame",
- "note": "Wings 3 frames (up, level, down), beating fast while it flies. Biting: the same 3 wing frames with the jaws spread (6 drawings a facing). Shot down: the level-wings frame. 5 facings drawn, 3 mirrored. Beside the player on a plain floor.",
+ "note": "Flying: 3 drawings looped level, up, level, down (the salamander's walk template). Bite: 2 frames, wind-up (hangs still, wings raised, jaws open) and strike (the dive, wings swept down). Shot down: the level frame. 5 drawings a facing; 5 facings drawn, 3 mirrored. Beside the player on a plain floor.",
  "map": "upgrades",
  "look": "nes",
  "view": [
@@ -11,28 +11,24 @@
  "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;P.d8=2;dflies.push({kind:'dfly',x:P.x+1.8,y:P.y+.05,z:DF.Z,h:0,vx:0,vy:0,st:'hover',k:0,T:1e9,hp:DF.HP,max:DF.HP,flash:0,cd:1e9,ph:0,pin:1})",
  "rows": [
   {
-   "label": "Wings up",
-   "js": "dflies[0].st='hover';dflies[0].fr0=0"
-  },
-  {
-   "label": "Wings level",
+   "label": "Fly 1 and 3: level (idle)",
    "js": "dflies[0].st='hover';dflies[0].fr0=1"
   },
   {
-   "label": "Wings down",
+   "label": "Fly 2: wings up",
+   "js": "dflies[0].st='hover';dflies[0].fr0=0"
+  },
+  {
+   "label": "Fly 4: wings down",
    "js": "dflies[0].st='hover';dflies[0].fr0=2"
   },
   {
-   "label": "Bite, wings up",
-   "js": "dflies[0].st='aim';dflies[0].fr0=0"
+   "label": "Bite 1: wind-up",
+   "js": "dflies[0].st='aim';dflies[0].fr0=null"
   },
   {
-   "label": "Bite, wings level",
-   "js": "dflies[0].st='aim';dflies[0].fr0=1"
-  },
-  {
-   "label": "Bite, wings down",
-   "js": "dflies[0].st='aim';dflies[0].fr0=2"
+   "label": "Bite 2: strike",
+   "js": "dflies[0].st='dive';dflies[0].fr0=null;dflies[0].ux=0;dflies[0].uy=0"
   }
  ],
  "cols": [

@@ -1,0 +1,86 @@
+{
+ "title": "Ghoul: every pose",
+ "note": "The chunkier ghoul in each state it is drawn in, front, side and back, beside the player. Even light.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  7,
+  4
+ ],
+ "zoom": 3,
+ "setup": "window.NOBAR=1;ghoulUpdate=function(){}",
+ "each": "bones.length=0;ghouls.length=0;setUnlit(1);P.x=22;P.y=17.4;P.d8=2;P.hp=P.max=999;ghouls.push({x:24.6,y:17.45,st:'pray',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:99,fx:0,fy:1,fr:0,gr:3,bt:9,ph:0})",
+ "anchor": [
+  23.3,
+  17.2
+ ],
+ "rows": [
+  {
+   "label": "Idle",
+   "js": "const G=ghouls[0];G.st='pray'"
+  },
+  {
+   "label": "Walk: idle",
+   "js": "const G=ghouls[0];G.st='walk';G.mvT=t;G.fr=0"
+  },
+  {
+   "label": "Walk: step A",
+   "js": "const G=ghouls[0];G.st='walk';G.mvT=t;G.fr=1"
+  },
+  {
+   "label": "Walk: step B",
+   "js": "const G=ghouls[0];G.st='walk';G.mvT=t;G.fr=3"
+  },
+  {
+   "label": "Wind-up",
+   "js": "const G=ghouls[0];G.st='wind'"
+  },
+  {
+   "label": "Lunge",
+   "js": "const G=ghouls[0];G.st='lunge'"
+  },
+  {
+   "label": "Hold",
+   "js": "const G=ghouls[0];G.st='hold';G.bk=-9"
+  },
+  {
+   "label": "Hold: bite",
+   "js": "const G=ghouls[0];G.st='hold';G.bk=t-.05"
+  },
+  {
+   "label": "Torn off",
+   "js": "const G=ghouls[0];G.st='rec';G.k=.15"
+  },
+  {
+   "label": "Rising",
+   "js": "const G=ghouls[0];G.st='rise';G.k=GH_RISE*.4"
+  },
+  {
+   "label": "Risen",
+   "js": "const G=ghouls[0];G.st='rise';G.k=GH_RISE*.8"
+  },
+  {
+   "label": "Dying",
+   "js": "const G=ghouls[0];G.st='die';G.k=.35"
+  },
+  {
+   "label": "Hurt (flame)",
+   "js": "const G=ghouls[0];G.st='pray';G.flash=.05"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Front",
+   "js": "ghouls[0].fx=0;ghouls[0].fy=1"
+  },
+  {
+   "label": "Side",
+   "js": "ghouls[0].fx=-1;ghouls[0].fy=0"
+  },
+  {
+   "label": "Back",
+   "js": "ghouls[0].fx=0;ghouls[0].fy=-1"
+  }
+ ],
+ "settle": 1
+}
