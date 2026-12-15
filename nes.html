@@ -12457,8 +12457,8 @@ function bogFoeJet(j){for(const e of turts){if(e.st==='under'||e.st==='dead'||e.
 /* a bomb: 12, as it is for the ghouls; a dragonfly in the blast is gone */
 function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=e.kind==='turt'?bogFoeAt(e):[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}
 // EYEBALL ROLLER: a ball of matted blue hair bristling with horn spikes, about as tall as his eyes, with one huge bloodshot eye in its front.
-// It only moves while your back is turned: then it rolls after you, eye shut, and now and then it stops, rights itself and opens the eye to stare.
-// Look at it and the eye snaps shut: from the front it is only a spike ball sitting there (the lid's seam the one tell). Built from parts
+// While you look at it, it sits and stares at you, eye open. The moment you turn your back it shuts the eye and rolls at you.
+// Rolling, eye shut, it is only a spike ball. Built from parts
 // (pmGrid) and lit like the bog's creatures (pmLit); the iris is kept red (EYE_RED), so the eye glow gives it its hard halo and an open eye
 // shows in the dark. No shadow on the ground.
 piece('eyeball_roller',{kind:'creature',bug:'roll',label:'Eyeball roller',studio:['roll'],drawnBy:'drawRoller via rollerQueue (creatures/eye-roller.js)'});
@@ -12472,10 +12472,10 @@ const RL_SPK=(()=>{const S=[];for(const[lat,off]of[[0,0],[50,30],[-50,30]])for(l
   S.push([0,1,0],[0,-1,0]);return S})();
 const RL_TILT=.6;/* the eye looks forward and up a little, at you in the 3/4 view */
 /* pose: 'open' sitting, staring; 'shut' sitting, eye closed; 'roll' rolling (fr 0..2: the ball turned 0, 20, 40 degrees, so the three drawings loop) */
-function rolParts(pose,fr){const P=[],R=RL.R,L=RL.SP,cz=R+L*.5,roll=pose==='roll',ph=roll?-(fr||0)*20*Math.PI/180:0,cp=Math.cos(ph),sp=Math.sin(ph),
-  rot=(x,z)=>[x*cp-z*sp,x*sp+z*cp],ct=Math.cos(RL_TILT),st=Math.sin(RL_TILT);
+function rolParts(pose,fr,ang=Math.PI/2){const P=[],R=RL.R,L=RL.SP,cz=R+L*.5,roll=pose==='roll',ph=roll?-(fr||0)*20*Math.PI/180:0,cp=Math.cos(ph),sp=Math.sin(ph),
+  rot=(x,z)=>[x*cp-z*sp,x*sp+z*cp],ct=Math.cos(RL_TILT),st=Math.sin(RL_TILT),vx=Math.sin(ang)*Math.SQRT1_2,vy=Math.cos(ang)*Math.SQRT1_2,vz=Math.SQRT1_2/* toward you, in its own space */;
   P.push({x:0,y:0,z:cz,a:R,b:R,c:R,m:'b',g:'b',mot:1,m2:'d'});/* the hairy ball */
-  for(const[dx,dy,dz]of RL_SPK){if(pose==='open'&&dx*ct+dz*st>.5)continue;/* the eye's place (shut, it bristles all over: just a spike ball) */const[rx,rz]=rot(dx,dz);
+  for(const[dx,dy,dz]of RL_SPK){if(pose==='open'&&dx*ct+dz*st>.5)continue;/* the eye's place (shut, it bristles all over: just a spike ball) */const[rx,rz]=rot(dx,dz);if(rx*vx+dy*vy+rz*vz>.45)continue;/* one pointing at you would show end-on as a stub, not a spike: only those seen side-on are drawn */
     for(let k=0;k<=6;k++){const f=k/6,d=R-.5+f*L,r=1.25-f*1.0;P.push({x:rx*d,y:dy*d,z:cz+rz*d,a:r,b:r,c:r,m:'h',g:'s'+dx+dy+dz})}}
   if(roll)return P;
   /* the eye: a big bulging ball set in the front, ringed by a lip of hair. (f,r,u): forward along its gaze, to its right, up */
@@ -12490,7 +12490,7 @@ function rolParts(pose,fr){const P=[],R=RL.R,L=RL.SP,cz=R+L*.5,roll=pose==='roll
   P.push({...at(rE-.1,0,0),a:1.2,b:1.2,c:1.2,m:'K'});/* the pupil */
   return P}
 const RL_W=44,RL_H=40,RL_OX=22,RL_OY=30;
-function rolGrid(v,pose,fr){if(v===4&&pose==='open')pose='shut';/* from behind the eye is out of sight: it would only peek over the top */const k=v+'|'+pose+'|'+fr;let G=RL.g.get(k);if(!G){G=pmGrid(rolParts(pose,fr),PM_ANG[v],RL_W,RL_H,RL_OX,RL_OY,{step:2,sq:Math.SQRT1_2/* round on screen, like every round thing in the view */});RL.g.set(k,G)}return G}
+function rolGrid(v,pose,fr){if(v===4&&pose==='open')pose='shut';/* from behind the eye is out of sight: it would only peek over the top */const k=v+'|'+pose+'|'+fr;let G=RL.g.get(k);if(!G){G=pmGrid(rolParts(pose,fr,PM_ANG[v]),PM_ANG[v],RL_W,RL_H,RL_OX,RL_OY,{step:2,sq:Math.SQRT1_2/* round on screen, like every round thing in the view */});RL.g.set(k,G)}return G}
 function rolArt(v,mir,pose,fr,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=RL.c.get(k);if(c)return c;if(RL.c.size>300)RL.c.clear();
   c=pmLit(rolGrid(v,pose,fr),RL_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,RL_OX,{I:EYE_RED},null,mir);RL.c.set(k,c);return c}
 function drawRoller(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawRoller(e),TS*1.1,1.2);if(NESA&&!drawRoller.k){drawRoller.k=1;try{nesKeep(()=>drawRoller(e))}finally{drawRoller.k=0}return}
