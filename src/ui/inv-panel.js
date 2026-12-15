@@ -13,7 +13,7 @@ const ICO={
   mask:{p:{k:'#14100c',m:'#5e6a62',M:'#3e4842',e:'#4f8a86',s:'#8a9a90'},g:['...kkkkk...','..kmmsmmk..','.kmmmmmmmk.','.keekmkeek.','.keekmkeek.','.kmmmmmmmk.','..kmMkMmk..','...kMMMk...','...kmkmk...','....kkk....','...........']},
   key:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030'},g:['...........','..kkk......','.kgGgk.....','.kG.Gkkkkkk','.kgGgggggGk','..kkkkkGkGk','......kkkkk','...........','...........','...........','...........']},
   kit:{p:{k:'#14100c',t:'#4f8a86',T:'#2f5a58',g:'#6a6278',l:'#7ab0a8'},g:['...kkkkk...','...kgggk...','...kgggk...','....ktk....','...kttttk..','..kllttttk.','.klltTTTTk.','.ktTTTTTTk.','.kTTTTTTTk.','..kTTTTTk..','...kkkkk...']},
-  cndl:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030',w:'#a8a8bc',W:'#6a6a80',f:'#ff9a3a',y:'#ffd27a'},g:['...f.......','..fyf......','..fyf......','..kkkk.....','..kwWk.....','..kwWk..kk.','..kwWk.kggk','kkkwWkkk.gk','kgggggggkgk','kGGGGGGGGk.','.kkkkkkkk..']},
+  cndl:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030',w:'#a8a8bc',W:'#6a6a80',f:'#3c8cff',y:'#a8d4ff'},g:['...f.......','..fyf......','..fyf......','..kkkk.....','..kwWk.....','..kwWk..kk.','..kwWk.kggk','kkkwWkkk.gk','kgggggggkgk','kGGGGGGGGk.','.kkkkkkkk..']},
   bomb:{p:{k:'#14100c',b:'#4a5cb8',B:'#2e3a78',f:'#b89a52',s:'#ffb040'},g:['.......s...','......f....','.....kfk...','...kkkkkk..','..kbbbbbBk.','.kbbbbbbBBk','.kbbbbbbBBk','.kbbbbbBBBk','..kbbBBBBk.','...kkkkkk..','...........']}};
 function invIcon(c,id,x,y,px,a,tint){const I=ICO[id];if(!I)return;c.save();c.globalAlpha=a??1;I.g.forEach((r,j)=>{for(let i=0;i<r.length;i++){const col=I.p[r[i]];if(col){c.fillStyle=tint&&r[i]!=='k'?tint:col;c.fillRect(x+i*px,y+j*px,px,px)}}});c.restore()}
 function invReg(id,name,x,y,w,h,act){INV.items.push({id,name,x,y,w,h,act})}

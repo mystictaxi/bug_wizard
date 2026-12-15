@@ -113,7 +113,7 @@ const STUDIO=STQ?{subj:STQ.subj||'player',ang:+(STQ.ang??90),anim:STQ.anim||'',s
 if(!/(^|[#&])gpu\b/.test(location.hash)){const gc0=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return gc0.call(this,t,t==='2d'?Object.assign({willReadFrequently:true},o):o)}}
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'),hud=null,hctx=null,hdpr=1,wallH=null,lastLs=[],lastTr=12.5,lvl=null,stair=null,fieldPH=null,wallBugs=[],LX=0,LY=0,railGap=null,dust=[],doors=[],ghost=null,pit=null,chasms=[],seenMap=null,mmv=null,seenT=0;let pixS=2;const PIXS=()=>pixS;
 const ov=document.getElementById('ov'),card=document.getElementById('card'),bombLbl=document.getElementById('bombLbl'),baitLbl=document.getElementById('baitLbl');const TITLE_HTML=card.innerHTML;
-let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const mmS=()=>VW<760?clamp(VW*.24/W,.35,1):clamp(Math.min((VIEW.on&&VIEW.side?Math.min(VIEW.x,HUD_W)-16:VW*.2)/W,VH*.32/H),VIEW.on&&VIEW.side?.5:1,3);/* the minimap's px per tile: smaller on a phone; on a desktop about a fifth of the screen across, whatever the map's size */const C=22,G=5,MS=1,SIP_COST=28,BEAT=.55,MAXB=5,BAIT_CD=8,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;let W=C*G+1,H=C*G+1,N=W*H;// map size: the procedural keep is fixed; authored levels set their own
+let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const mmS=()=>VW<760?clamp(VW*.24/W,.35,1):clamp(Math.min((VIEW.on&&VIEW.side?Math.min(VIEW.x,HUD_W)-HUD_GAP-16:VW*.2)/W,VH*.32/H),VIEW.on&&VIEW.side?.5:1,3);/* the minimap's px per tile: smaller on a phone; on a desktop about a fifth of the screen across, whatever the map's size */const C=22,G=5,MS=1,SIP_COST=28,BEAT=.55,MAXB=5,BAIT_CD=8,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;let W=C*G+1,H=C*G+1,N=W*H;// map size: the procedural keep is fixed; authored levels set their own
 const FL_COL=['255,100,30','255,130,30','255,160,40','255,195,60','255,225,110','245,245,220','190,225,255','140,190,255'];
 const BOSSES=['beetle','centipede','spider','bomber'];const RHINO_OFF=1;/* rhino beetles turned off for now: none spawn, queens are centipedes */
 let splats=[],gobs=[],prints=[],job=1,globs=[],pools=[],antRings=[],mother=null,evT=70,hasTracker=false;try{hasTracker=localStorage.getItem('wx_tracker')==='1'}catch(e){}const QUEENS=['centipede','beetle'];const queenType=()=>BOSSL||RHINO_OFF?'centipede':QUEENS[Math.min(job,QUEENS.length)-1];
@@ -5496,25 +5496,24 @@ function cndTick(){if(!cndOn())return;if(!CNDHOME&&state==='play'){CNDHOME=[P.x,
 // ---- the look: a fat chibi candle stood in a little iron dish (the abbey candle stands' iron and wax), chunky like the props round it. The wax is three lengths with a darker ring
 // between each; it burns down one length each time it wakes him. A wick and a small flame on top (fire keeps its own colours, and as a real
 // flame it lights the floor round it: lights.js). The wax and dish are toned like a prop (litPick).
-const CND_K='#08070a',CND_DISH={a:'#4a4e64',b:'#2a2c38',d:'#1c1d26',e:'#14151c'},CND_WAX=['#a8a8bc','#8a8aa0','#6a6a80'],CND_RING='#3a3a4c';
-/* the dish, 11 across and 7 high: a lit iron rim round a mouth of dark (seen from above, 3/4), a body a step darker, the foot darker still */
-const CND_BOWL=['..KKKKKKK..','.KaeeeeeaK.','KaaaaaaaaaK','KbbbbbbbbbK','.KbbbbbbbK.','..KdddddK..','...KKKKK...'];
-function cndH(n){return n>0?n*3+n-1:0}/* the wax's height in art px: three a length, a ring between */
-function cndArt(fx,fy,n,u){const R=(px,py,w,h,c)=>{if(c===CND_K&&NESA&&FMK)return;ctx.fillStyle=MU(c);ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(fx-5*u,fy,11*u,u);/* contact shadow */
-  CND_BOWL.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch==='.')continue;R(i-5,j-7,1,1,ch==='K'?CND_K:CND_DISH[ch])}});
-  /* the candle: four wide (lit edge, wax, wax, shade), standing in the dish; a darker ring between each length; the top a step lighter, a drip down one side;
-     spent, a black stub of wick in a puddle of wax */
-  const h=cndH(n);if(n>0){const y0=-6-h;R(-3,y0-1,6,h+1,CND_K);R(-2,y0,1,h,CND_WAX[0]);R(-1,y0,2,h,CND_WAX[1]);R(1,y0,1,h,CND_WAX[2]);R(-2,y0,4,1,CND_WAX[0]);
-    for(let q=1;q<n;q++)R(-2,-6-q*4,4,1,CND_RING);R(-2,y0+1,1,Math.min(h-1,3),CND_WAX[1]);/* a drip */R(0,y0-2,1,2,CND_K)/* the wick */}
-  else{R(-3,-7,6,1,CND_WAX[2]);R(0,-8,1,1,CND_K)}}
-function cndFlame(fx,fy,n,u,ph){/* the flame: a teardrop seven high on the wick (as big as the torch's tip), a red rim, orange body, pale gold heart; three frames of flicker, its tip swaying */
-  const ty=fy+(-8-cndH(n))*u,f=Math.floor(t*7+ph)%3,lean=f===1?1:f===2?-1:0,R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(fx+x*u,ty+y*u,w*u,h*u)};
-  R(-2,-2,4,2,'#b8401c');R(-1,-1,2,2,'#ff9a3a');R(-2,-4,4,2,'#ff9a3a');R(-1+(lean>0?1:0),-6,2,2,'#ff9a3a');R(lean,-7,1,1,'#b8401c');R(-2,-4,1,1,'#b8401c');R(1,-4,1,1,'#b8401c');
-  R(-1,-3,2,2,'#ffd27a');R(-1+(lean>0?1:0),-5,1,1,'#ffd27a');R(-1,0,1,1,'#ffd27a')}
-function cndDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(d.x)/u)*u,fy=Math.round(Y(d.y)/u)*u+3*u;litPick(d.x,d.y,()=>cndArt(fx,fy,d.n,u));
+const CND_K='#08070a',CND_GOLD={g:'#b89a52',G:'#7a6030',d:'#3a2c16'},CND_WAX=['#a8a8bc','#8a8aa0','#6a6a80'],CND_FL=['#2a50b0','#3c8cff','#a8d4ff']/* the magic flame: deep blue rim, the moths' blue body (so the eye glow gives it the same two-step halo), pale blue heart */;
+/* the chamberstick, like the panel's icon: a gold dish seen from above (3/4), its dark mouth, and a ring handle off the right side; 15 across, 6 high */
+const CND_DISH=['..KKKKKKK......','.KgggggggK..KK.','KgdddddddgKKggK','KgggggggggK.KgK','KGGGGGGGGGKKgK.','.KKKKKKKKKKKK..'];
+function cndH(n){return n>0?3*n+1:0}/* the wax's height in art px: it melts shorter with each death, no segments */
+function cndArt(fx,fy,n,u){const R=(px,py,w,h,c)=>{if(c===CND_K&&NESA&&FMK)return;ctx.fillStyle=c;ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(fx-5*u,fy,13*u,u);/* contact shadow */
+  CND_DISH.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch==='.')continue;R(i-5,j-6,1,1,ch==='K'?CND_K:CND_GOLD[ch])}});
+  /* the candle stands in the dish's mouth: three wide (lit edge, wax, shade) in a black outline, a drip down the lit side; spent, a puddle and a stub of wick */
+  const h=cndH(n);if(n>0){const y0=-4-h;R(-2,y0-1,5,h+1,CND_K);R(-1,y0,1,h,CND_WAX[0]);R(0,y0,1,h,CND_WAX[1]);R(1,y0,1,h,CND_WAX[2]);R(-1,y0,3,1,CND_WAX[0]);
+    R(-2,y0+2,1,Math.min(h-2,3),CND_WAX[0]);/* a drip over the edge */R(0,y0-2,1,2,CND_K)/* the wick */}
+  else{R(-2,-5,5,1,CND_WAX[2]);R(0,-6,1,1,CND_K)}}
+function cndFlame(fx,fy,n,u,ph){/* the flame: a teardrop seven high on the wick, magic blue (a deep rim, blue body, pale heart); three frames of flicker, its tip swaying */
+  const ty=fy+(-6-cndH(n))*u,f=Math.floor(t*7+ph)%3,lean=f===1?1:f===2?-1:0,[r,b,h]=CND_FL,R=(x,y,w,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(fx+x*u,ty+y*u,w*u,hh*u)};
+  R(-2,-2,4,2,r);R(-1,-1,2,2,b);R(-2,-4,4,2,b);R(-1+(lean>0?1:0),-6,2,2,b);R(lean,-7,1,1,r);R(-2,-4,1,1,r);R(1,-4,1,1,r);
+  R(-1,-3,2,2,h);R(-1+(lean>0?1:0),-5,1,1,h);R(-1,0,1,1,h)}
+function cndDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(d.x)/u)*u,fy=Math.round(Y(d.y)/u)*u+3*u;nesKeep(()=>cndArt(fx,fy,d.n,u))/* lit by its own flame: kept gold, like the panel's icon */;
   if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cndArt(fx,fy,d.n,u)}finally{ctx.restore();ctx=sv}FMK.any=1}
-  if(d.n>0)cndFlame(fx,fy,d.n,u,d.ph)}
+  if(d.n>0)nesKeep(()=>cndFlame(fx,fy,d.n,u,d.ph))/* kept as drawn, and it glows */}
 function cndQueue(vis){for(const d of CNDL)if(vis(d.x,d.y,2))draw.dq.push([depthRow(d.x,d.y),()=>cndDraw(d),d.x,d.y])}
 // the side panel: the one magic candle, a chamberstick (lit while it's set down, dim when there's none), and beside it three little boxes,
 // one for each length of wax, a gold square in each that's left: each death takes one. Confirm on it sets it down, or takes the burning one up
@@ -5880,7 +5879,7 @@ function zoomPt(x,y){const s=ZOOM.s||1;return[VW/2+(x-VW/2)/s,VH/2+(y-VH/2)/s]}
 const VIEW={on:0,x:0,y:0,s:0,w:0,h:0,side:0,tiles:16};
 /* the side panels hug the view: on a wide screen (a TV) each is HUD_W across, drawn right beside the square, with plain black out past them.
    HUDX is how far the left panel is pushed in (the right one comes in the same), 0 when the window is no wider than the panels need. */
-const HUD_W=200,HUD_MIN=180;/* a panel's width beside the view; the least either side keeps on a narrow window */let HUDX=0;
+const HUD_W=200,HUD_MIN=180,HUD_GAP=20;/* the space between the view and each panel, as between the map and the item grid *//* a panel's width beside the view; the least either side keeps on a narrow window */let HUDX=0;
 function viewRect(){const V=VIEW;V.on=!STUDIO&&!PUBM&&!(typeof SCHEM!=='undefined'&&SCHEM)?1:0;if(!V.on){HUDX=0;V.x=V.y=0;V.s=V.w=V.h=Math.max(VW,VH);return}
   const td=TS*(ZOOM.fix||1);if(VW>=VH){V.side=1;V.h=V.s=Math.round(Math.min(V.tiles*td,VH,(VW-2*HUD_MIN)*3/4));V.w=Math.round(V.h*4/3);V.x=Math.round((VW-V.w)/2);V.y=Math.round((VH-V.h)/2);HUDX=Math.max(0,V.x-HUD_W)}
   else{HUDX=0;V.side=0;V.w=V.h=V.s=Math.round(Math.min(VW,VH-2*72));V.x=Math.round((VW-V.s)/2);V.y=Math.round((VH-V.s)/2)}}
@@ -6099,7 +6098,7 @@ function nesStatus(c,x,y){const px=2,lab=(s,col)=>{nesText(c,s,x,y,px,col);y+=5*
   y=cndPanel(c,x,y);y=invGearLeft(c,x,y);return y}
 /* the phone's Bomb button dims while the next bomb isn't ready */let bombBtnDim=-1;function bombBtnCd(){const v=t-bombT<BOMB_CD?1:0;if(v===bombBtnDim)return;bombBtnDim=v;const b=document.getElementById('bombBtn');if(b)b.style.opacity=v?'.45':''}
 /* the left panel's column sits as far from the view's left edge as the minimap's box sits from its right edge (its widest row, the candle, flush with that line) */
-const HUD_COLW=148;function hudLeftX(hdx){const vl=VIEW.x-hdx,vr=VIEW.x+VIEW.w-hdx,gap=mm&&!BOSSM&&!SCHEM&&!PUBM?Math.max(4,VW-W*mmS()-16-4-vr):12;return Math.max(8,Math.round(vl-gap-HUD_COLW))}
+const HUD_COLW=148;function hudLeftX(hdx){const vl=VIEW.x-hdx,vr=VIEW.x+VIEW.w-hdx,gap=HUD_GAP;return Math.max(8,Math.round(vl-gap-HUD_COLW))}
 /* Inventory: everything lives in the side panels (design bible: Inventory). No pack page, grid or money.
    Left panel: life, poison and the cure kits, fuel, bombs, the two weapons (the one in hand lit), boost bars. Right panel, under the map: the gear he wears,
    then the key items. Pausing hands control to the panels: a cursor walks them (arrows / WASD / stick, or the mouse), the name of what it's
@@ -6115,7 +6114,7 @@ const ICO={
   mask:{p:{k:'#14100c',m:'#5e6a62',M:'#3e4842',e:'#4f8a86',s:'#8a9a90'},g:['...kkkkk...','..kmmsmmk..','.kmmmmmmmk.','.keekmkeek.','.keekmkeek.','.kmmmmmmmk.','..kmMkMmk..','...kMMMk...','...kmkmk...','....kkk....','...........']},
   key:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030'},g:['...........','..kkk......','.kgGgk.....','.kG.Gkkkkkk','.kgGgggggGk','..kkkkkGkGk','......kkkkk','...........','...........','...........','...........']},
   kit:{p:{k:'#14100c',t:'#4f8a86',T:'#2f5a58',g:'#6a6278',l:'#7ab0a8'},g:['...kkkkk...','...kgggk...','...kgggk...','....ktk....','...kttttk..','..kllttttk.','.klltTTTTk.','.ktTTTTTTk.','.kTTTTTTTk.','..kTTTTTk..','...kkkkk...']},
-  cndl:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030',w:'#a8a8bc',W:'#6a6a80',f:'#ff9a3a',y:'#ffd27a'},g:['...f.......','..fyf......','..fyf......','..kkkk.....','..kwWk.....','..kwWk..kk.','..kwWk.kggk','kkkwWkkk.gk','kgggggggkgk','kGGGGGGGGk.','.kkkkkkkk..']},
+  cndl:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030',w:'#a8a8bc',W:'#6a6a80',f:'#3c8cff',y:'#a8d4ff'},g:['...f.......','..fyf......','..fyf......','..kkkk.....','..kwWk.....','..kwWk..kk.','..kwWk.kggk','kkkwWkkk.gk','kgggggggkgk','kGGGGGGGGk.','.kkkkkkkk..']},
   bomb:{p:{k:'#14100c',b:'#4a5cb8',B:'#2e3a78',f:'#b89a52',s:'#ffb040'},g:['.......s...','......f....','.....kfk...','...kkkkkk..','..kbbbbbBk.','.kbbbbbbBBk','.kbbbbbbBBk','.kbbbbbBBBk','..kbbBBBBk.','...kkkkkk..','...........']}};
 function invIcon(c,id,x,y,px,a,tint){const I=ICO[id];if(!I)return;c.save();c.globalAlpha=a??1;I.g.forEach((r,j)=>{for(let i=0;i<r.length;i++){const col=I.p[r[i]];if(col){c.fillStyle=tint&&r[i]!=='k'?tint:col;c.fillRect(x+i*px,y+j*px,px,px)}}});c.restore()}
 function invReg(id,name,x,y,w,h,act){INV.items.push({id,name,x,y,w,h,act})}
@@ -6885,7 +6884,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   hudCorner(NSD,hy);ctx.textAlign='left';
   if(mm&&mmv&&seenMap){seenT-=1/60;if(seenT<=0){seenT=.15;const v2=mmv.getContext('2d');for(let j=Math.max(0,j0);j<=Math.min(H-1,j1+6);j++)for(let i=Math.max(0,i0);i<=Math.min(W-1,i1);i++){const k=i+j*W;if(seenMap[k])continue;seenMap[k]=1;if(solid[k]){v2.clearRect(i*2,j*2,2,2);v2.drawImage(mm,i*2,j*2,2,2,i*2,j*2,2,2)}else{v2.fillStyle=mmCol(k);v2.fillRect(i*2,j*2,2,2)}}}}
   if(state==='play'&&CARTM)nestBar();
-  if(mm&&!BOSSM&&!SCHEM&&!PUBM){const MS=mmS(),mx=VW-W*MS-(VIEW.on&&VIEW.side?16:8),my=VIEW.on&&!VIEW.side?VIEW.y+VIEW.s+8:VIEW.on?16:56;ctx.globalAlpha=.9;const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=MS<1.5&&sm;/* scaled up, its tiles stay sharp squares */ctx.drawImage(mmv||mm,mx,my,W*MS,H*MS);INV.mmB=my+H*MS;INV.mmX=mx;INV.mmW=W*MS;ctx.imageSmoothingEnabled=sm;ctx.globalAlpha=1;if(!VIEW.on){ctx.strokeStyle='#5a4c40';ctx.lineWidth=1;ctx.strokeRect(mx-.5,my-.5,W*MS+1,H*MS+1)}else{/* in a blue box like the item grid's */const bw=W*MS,bh=H*MS;ctx.fillStyle='#1b2050';ctx.fillRect(mx-4,my-4,bw+8,2);ctx.fillRect(mx-4,my+bh+2,bw+8,2);ctx.fillRect(mx-4,my-4,2,bh+8);ctx.fillRect(mx+bw+2,my-4,2,bh+8)}
+  if(mm&&!BOSSM&&!SCHEM&&!PUBM){const MS=mmS(),mx=VIEW.on&&VIEW.side?VIEW.x+VIEW.w-hdx+HUD_GAP+4/* its box HUD_GAP off the view */:VW-W*MS-8,my=VIEW.on&&!VIEW.side?VIEW.y+VIEW.s+8:VIEW.on?16:56;ctx.globalAlpha=.9;const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=MS<1.5&&sm;/* scaled up, its tiles stay sharp squares */ctx.drawImage(mmv||mm,mx,my,W*MS,H*MS);INV.mmB=my+H*MS;INV.mmX=mx;INV.mmW=W*MS;ctx.imageSmoothingEnabled=sm;ctx.globalAlpha=1;if(!VIEW.on){ctx.strokeStyle='#5a4c40';ctx.lineWidth=1;ctx.strokeRect(mx-.5,my-.5,W*MS+1,H*MS+1)}else{/* in a blue box like the item grid's */const bw=W*MS,bh=H*MS;ctx.fillStyle='#1b2050';ctx.fillRect(mx-4,my-4,bw+8,2);ctx.fillRect(mx-4,my+bh+2,bw+8,2);ctx.fillRect(mx-4,my-4,2,bh+8);ctx.fillRect(mx+bw+2,my-4,2,bh+8)}
     for(const n of nests){if(!n.seen)continue;ctx.fillStyle=n.state==='dead'?'#5a5550':n.state==='active'?'#ff5a4a':'#ffcf5a';ctx.fillRect(mx+n.fx*MS-2,my+n.fy*MS-2,4,4)}
     ctx.strokeStyle='#9fe6e0';ctx.strokeRect(mx+EX*MS-3,my+EY*MS-3,6,6);if(!SUPOFF){ctx.fillStyle='#9fe6e0';ctx.fillRect(mx+SX*MS-2,my+SY*MS-2,4,4)}for(const f of folk)if(f.state==='follow'){ctx.fillStyle=f.mon?'#c8a850':'#ffffff';ctx.fillRect(mx+f.x*MS-1.5,my+f.y*MS-1.5,3,3)}
     for(const hh of hearths)if(hh.lit){ctx.fillStyle='#ff9a3a';ctx.fillRect(mx+hh.x*MS-2,my+hh.y*MS-2,4,4)}
@@ -13655,7 +13654,7 @@ function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis
   for(const d of decor)if(d.lit){const c=d.room,CR=cellRect(c);add(d.x+d.w/2,d.y+1.4,3+Math.sin(t*9+d.x)*.2,.32,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}
   if(CRM&&L1.candles)for(const c of L1.candles)if((furn[Math.floor(c.x)+Math.floor(c.y)*W]===FT.CANDST||furn[Math.floor(c.x)+Math.floor(c.y)*W]===FT.NSTAND)&&vis(c.x,c.y,4))add(c.x,c.y-.4,2.6+Math.sin(t*9+c.x)*.12,.42,'255,150,70');/* the abbey's candles, still kept burning */
   if(CRM&&L1.altar&&vis(L1.altar.x,L1.altar.y,10))add(L1.altar.x,L1.altar.y+1.5,9.5+Math.sin(t*9)*.2,.62,'255,160,80');/* the high altar's candles, all lit: enough to see the dead at prayer before it */
-  for(const d of CNDL)if(d.n>0)add(d.x,d.y-.5,2.6+Math.sin(t*9+d.ph)*.12,.45,'255,150,70');/* the magic candle: a real flame, it lights the floor round it */
+  for(const d of CNDL)if(d.n>0)add(d.x,d.y-.5,2.6+Math.sin(t*9+d.ph)*.12,.45,'110,170,255');/* the magic candle: a real flame, magic blue, it lights the floor round it */
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');for(const s of scons())if(s.lit){const CR=cellRect(s.cell);add(s.lx,s.ly-.2,SC_R+Math.sin(t*9+s.x)*.2,.5,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:s.h})}// lit cressets light the floor round their door
   for(const hh of hearths)if(hh.lit){const c=cellOf[Math.floor(hh.x)+Math.floor(hh.y)*W],CR=cellRect(c),cx0=CR[0],cy0=CR[1],hN=wallH[Math.floor(hh.x)+cy0*W]||4;add(hh.x,hh.y,(hh.low?8.5:10.5)+Math.sin(t*7+hh.tx)*.4+Math.sin(t*17)*.2,hh.low?.66:.9,'255,150,70',/* low: the pub's fire, banked */{x0:cx0,y0:cy0,x1:CR[2],y1:CR[3],hN})}
   for(const r of rainbows){const c=`${Math.round(200+55*Math.sin(t*3))},${Math.round(160+90*Math.sin(t*3+2))},${Math.round(200+55*Math.sin(t*3+4))}`;add(r.x,r.y,2.2,.6,c)}
