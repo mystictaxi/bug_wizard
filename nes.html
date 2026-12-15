@@ -12464,7 +12464,7 @@ function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLi
 piece('eyeball_roller',{kind:'creature',bug:'roll',label:'Eyeball roller',studio:['roll'],drawnBy:'drawRoller via rollerQueue (creatures/eye-roller.js)'});
 let rollers=[];
 const RL={R:8/* the ball's radius, art px */,SP:5/* spike length */,c:new Map(),g:new Map()};
-const RL_RAMP={b:['#0a1228','#183165','#3a5e83','#4a6e93']/* the hair: dusky blue */,h:['#2c2a22','#6e6852','#b0a684','#b0a684']/* the spikes: horn */,
+const RL_RAMP={b:['#0a1228','#183165','#3a5e83','#4a6e93']/* the hair: dusky blue */,h:['#3f263f','#7c3a5a','#c0607e','#c0607e']/* the spikes: pink */,
   e:['#3f263f','#7c533e','#d06a50','#d06a50']/* the eye's white: a sore, fleshy orange-red, never white */,v:['#1a0c10','#3f263f','#5a1841','#5a1841']/* its veins */};
 /* the spikes: three rings of 8 round the axis it rolls on, and one out of each side; a turn of 45 degrees brings the ball back to itself,
    so the roll loops in three drawings. Only where the eye is open is it bare */
