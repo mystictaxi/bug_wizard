@@ -354,4 +354,5 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
 | `pub/cart-ride.js` | 153 | RIDE_TALK, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideSkip, rideEnd, rideClop, rideZoom, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw |
 | `studio/studio.js` | 112 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioPre, studioPin, studioLights, studioStart, studioInit |
+| `debug/frame-guard.js` | 7 | errShow |
 | `core/boot.js` | 5 | — |
