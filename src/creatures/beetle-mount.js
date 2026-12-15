@@ -5,7 +5,7 @@
 // Look mock-up: drawn and ridden for review, not yet given out anywhere.
 piece('beetle-mount',{kind:'creature',label:'Stag beetle (mount)',nostudio:'look mock-up: no map places it yet',drawnBy:'drawMount via mountQueue (creatures/beetle-mount.js)'});
 let mounts=[];
-const MT={SC:1/* art px as drawn: about as long as he is tall, pincers and all */,SEAT:.5/* how high he sits on its back, in tiles */,CUT:6/* art px of him below the saddle line, hidden in its back */,g:new Map(),c:new Map()};
+const MT={SC:1/* art px as drawn: about as long as he is tall, pincers and all */,SEAT:.5/* how high he sits on its back, in tiles */,CUT:0/* art px of him below the saddle line hidden in its back (none: his legs straddle it) */,g:new Map(),c:new Map()};
 const MT_RAMP={s:['#040303','#120c0a','#261a14','#382820']/* the shell: glossy black-brown */,j:['#040303','#120c0a','#22170f','#302218']/* the pincers' roots */,
   o:['#140604','#56200c','#8e3a14','#ae5220']/* the pincer blades: rust orange */,g:['#030303','#0c0a08','#1a130e','#221a12']/* the legs */,
   e:['#0a0806','#2a2010','#44361a','#44361a']/* the eyes: dull, it doesn't hunt you */,
