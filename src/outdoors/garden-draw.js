@@ -135,7 +135,7 @@ const SPECK_R=3.4;function gSpecks(){if(!FOM||CGM||state!=='play'&&state!=='dead
     ctx.fillStyle=r<.004?'#3a5e83':'#183165';ctx.fillRect(sx,sy,u,u)}}
 // standing behind a tree or a statue: see through it like a wall
 function gardenOcc(){const G=gard;for(const T of G.trees){if(P.y<T.y+1.2&&P.y>T.y-7&&Math.abs(P.x-(T.x+.5))<2.6)return 1}
-  for(const R of G.rocks){const A=R.art;if(!A)continue;const wy=R.y+R.d;if(P.y<R.y+.2&&P.y>wy-A.hz/16-.4&&P.x>R.x-.4&&P.x<R.x+R.w+.4)return 1}
+  for(const R of G.rocks){const A=R.art;if(!A||R.hl)continue;const wy=R.y+R.d;if(P.y<R.y+.2&&P.y>wy-A.hz/16-.4&&P.x>R.x-.4&&P.x<R.x+R.w+.4)return 1}
   for(const S of G.statues){const A=S.art;if(!A)continue;const wy=S.y+S.h;if(P.y<wy-S.h&&P.y>wy-A.H0/16+.6&&Math.abs(P.x-(S.x+S.w/2))<S.w/2+.3)return 1}return 0}
 // wind: leaves torn off the crowns drift and settle; the grass remembers where you walked for a moment
 // outdoors nothing drips from the sky: drops gather on the leaves and fall from the crowns, from the height of the clump they left

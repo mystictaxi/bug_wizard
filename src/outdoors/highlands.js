@@ -69,16 +69,16 @@ function hlCarveTest(x,y,pts,rooms,ext){const rn=gRng(77),ins=[],pw=1.3;const ne
     const w=3+Math.floor(rn()*4),d=2+Math.floor(rn()*2);let ok=1;for(let b=0;b<d&&ok;b++)for(let a=0;a<w;a++)if(near(i+a,j+b)||used.has((i+a)+','+(j+b))){ok=0;break}
     if(!ok&&rn()<.55){used.add(i+','+j);continue}const ww=ok?w:2,dd=ok?d:1;if(!ok&&(near(i+1,j)||used.has((i+1)+','+j))){used.add(i+','+j);continue}for(let b=0;b<dd;b++)for(let a=0;a<ww;a++)used.add((i+a)+','+(j+b));
     let up=0;while(up<8&&![...Array(ww).keys()].some(a=>near(i+a,j-up-1)))up++;/* clear rows north of it before the path */
-    const ht=Math.round(Math.max(18,Math.min(44+rn()*60,up*16+10+ww*4)));list.push(['bone',i,j,ww,dd,1000+list.length,ht])}
+    const ht=Math.round(Math.max(18,Math.min(44+rn()*60,up*16+2)));list.push(['bone',i,j,ww,dd,1000+list.length,ht])}
   list.sort((p,q)=>p[2]-q[2]);return list}
 // Walkable look test: #forest&hl lays the carved paths over the forest north of the start (pink pass on, the forest's plants cleared,
 // the rock solid). Kept on while the map lives; a rebuilt map gets it again.
-function hlWalk(){const G=gard;if(!G||G._hl)return;G._hl=1;window.HLPINK=1;const cx=Math.floor(P.x),cy=Math.floor(P.y)-14,near=(x,y)=>Math.abs(x-cx)<19&&Math.abs(y-cy)<18;
-  for(let j=cy-18;j<cy+18;j++)for(let i=cx-19;i<cx+19;i++){if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(solid[k]===11)solid[k]=0;if(G.grass)G.grass[k]=0}
+function hlWalk(){const G=gard;if(!G||G._hl)return;G._hl=1;window.HLPINK=1;const cx=Math.floor(P.x),cy=Math.floor(P.y)-14,near=(x,y)=>Math.abs(x-cx)<21&&y>cy-23&&y<cy+25;
+  for(let j=cy-23;j<cy+25;j++)for(let i=cx-21;i<cx+21;i++){if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(solid[k]===11)solid[k]=0;if(G.grass)G.grass[k]=0}
   G.trees=(G.trees||[]).filter(t=>!near(t.x,t.y));G.bushes=(G.bushes||[]).filter(b=>!near(b.x,b.y));G.rocks=(G.rocks||[]).filter(r=>!near(r.x,r.y));
   for(const k of['logs','skel','stumps','flowers','plants','mist'])if(G[k])G[k]=G[k].filter(o=>!near(o.x,o.y));if(G.puffs)G.puffs.length=0;
   for(const k of['rollers','salas','spiders','crabs'])try{const a=eval(k);if(Array.isArray(a))for(let i=a.length-1;i>=0;i--)if(near(a[i].x,a[i].y))a.splice(i,1)}catch(e){}
-  const L=hlCarveTest(cx,cy,[[[0,17],[0,13],[-2,9],[-4,5],[-3,1],[1,-2],[4,-5],[5,-9]],[[-3,1],[-6,-2],[-9,-5]],[[-4,5],[-10,7],[-13,11]]],[[-4,5,3.6],[5,-9,4.4],[-9,-5,3],[-13,11,2.6]],[17,16]);
+  const L=hlCarveTest(cx,cy,[[[0,24],[0,17],[0,13],[-2,9],[-4,5],[-3,1],[1,-2],[4,-5],[5,-9]],[[-3,1],[-6,-2],[-9,-5]],[[-4,5],[-10,7],[-13,11]]],[[-4,5,3.6],[5,-9,4.4],[-9,-5,3],[-13,11,2.6]],[19,22]);
   hlLookTest(cx,cy,[...L,['vent',3,-11,54,0,15],['vent',7,-10,40,0,16],['vent',-10,-7,30,0,19],['lichen',-6,4,6,3,21,5],['lichen',3,-10,7,4,22,6],['lichen',-1,10,3,5,23,3],['lichen',2,-4,3,3,24,3],['lichen',-10,-6,5,3,25,4],['lichen',-14,10,4,3,26,4]]);
   for(const R of G.rocks)if(R.hl&&!R.lich)for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const x=R.x+a,y=R.y+b;if(x>=0&&y>=0&&x<W&&y<H)solid[x+y*W]=11}}
 if(window.HLWALK||/(^|[#&])hl\b/.test(location.hash))setInterval(()=>{if(typeof gard==='object'&&gard&&gard.forest&&typeof P==='object'&&P)hlWalk()},300);
