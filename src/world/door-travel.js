@@ -5,7 +5,7 @@
 const DTR={on:0,ph:'',t:0,d:null,f:0},DTR_K={OUT:.7/* the world goes out */,OPEN:.35/* then the door starts to swing and he starts to turn */,TURN:.09/* a facing a step */,HOLD:.55/* after the swing, in the dark */,IN:1.1/* the interior comes in */,STEPS:5};
 const DTR_MAP={crypt:{CRYPTFORCE:1},forest:{FORESTFORCE:1},tower:{TWRFORCE:1},bog:{CRAGFORCE:1}};
 const DTR_MAPS=/(^|[#&])(forest|approach|crags?|bog|turtle|tower|crypt|upgrades|court)\b/;
-function dtrGo(d){if(DTR.on||state!=='play')return;Object.assign(DTR,{c0:null,on:1,ph:'out',t:0,d,to:d.to,from:null,face:6,f:0,opened:0,turnT:0});d.hold=1;d.step=.17;P.vx=P.vy=0;burnHeld=false;introT=Math.max(introT,.2)}
+function dtrGo(d){if(DTR.on||state!=='play')return;Object.assign(DTR,{c0:null,on:1,ph:'out',t:0,d,to:d.to,from:null,face:6,f:0,opened:0,turnT:0});d.hold=1;d.step=WK.use&&WK.maps[d.to]&&wkKey()?.075:.17/* into a kept map: a brisk swing, nothing to wait for */;P.vx=P.vy=0;burnHeld=false;introT=Math.max(introT,.2)}
 /* back out the way you came (an interior's entrance notch, L1.leave): he stands in it facing south and takes Action; the world goes out round him,
    then the map he came from comes in, him just outside the doors he went in by, facing south down their steps */
 function dtrLeaveNear(){const v=L1&&L1.leave;if(!v||DTR.on)return null;const[x,y,w,h]=v.rect;if(P.x<x||P.x>x+w||P.y<y||P.y>y+h+.5)return null;const d=P.d8??2;if(d<1||d>3)return null;
@@ -15,9 +15,9 @@ function dtrLeave(){const v=L1&&L1.leave;if(!v||DTR.on||state!=='play')return;Ob
 function dtrTurn(){const d=P.d8??2,f=DTR.face??6;if(d===f)return;const cw=(f-d+8)%8;P.d8=(d+(cw<=4?1:7))%8}
 function dtrTick(dt){if(!DTR.on)return;DTR.t+=dt;P.vx=P.vy=0;introT=Math.max(introT,.2);P.jetT=0;const K=DTR_K;
   if(DTR.ph==='out'){const qk=WK.use&&WK.maps[DTR.to]&&wkKey()?1:0/* to a kept map: nothing to build, so no wait in the dark */,kout=K.OUT*(qk?.45:1);DTR.f=Math.min(1,Math.floor(DTR.t/kout*K.STEPS)/K.STEPS);
-    if(DTR.t>=K.OPEN&&!DTR.opened&&DTR.d){DTR.opened=1;const d=DTR.d;d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
+    if(DTR.t>=K.OPEN*(qk?.35:1)&&!DTR.opened&&DTR.d){DTR.opened=1;const d=DTR.d;d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
     if(DTR.opened){DTR.turnT-=dt;if(DTR.turnT<=0){DTR.turnT=K.TURN;dtrTurn()}}
-    if(DTR.t>=(DTR.d?Math.max(kout,K.OPEN+DTR.d.step*WDR.ANG.length):kout)+K.HOLD*(qk?0:1)&&P.d8===DTR.face)dtrSwap();return}
+    if(DTR.t>=(DTR.d?Math.max(kout,K.OPEN*(qk?.35:1)+DTR.d.step*WDR.ANG.length):kout)+K.HOLD*(qk?0:1)&&P.d8===DTR.face)dtrSwap();return}
   if(DTR.ph==='in'){const kin=K.IN*(DTR.quick?.3:1);DTR.f=Math.max(0,Math.ceil((1-DTR.t/kin)*K.STEPS)/K.STEPS);P.d8=DTR.face;if(DTR.f<=0){DTR.on=0;DTR.ph='';DTR.d=null;introT=0}}}
 /* the camera through a change: going out it pans smoothly until he stands in the middle of the view (the map's edge may have held it off him), so
    the new map comes in round him where he already stands on screen; coming in it eases from there to where the camera sits in play */
