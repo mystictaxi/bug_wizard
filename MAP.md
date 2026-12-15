@@ -215,7 +215,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
 | `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
 | `ui/nes-hud.js` | 16 | NESF, nesText, nesStatus |
-| `ui/inv-panel.js` | 63 | INV, ICO, invIcon, invReg, invGear, invKeys, invWeapons, invRight, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invHit, hudCorner |
+| `ui/inv-panel.js` | 66 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invHit, hudCorner |
 | `render/draw.js` | 726 | drawPickOrb, MMC, mmCol, draw, crack, wd |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |

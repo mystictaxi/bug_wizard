@@ -6094,14 +6094,17 @@ const ICO={
   key:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030'},g:['...........','..kkk......','.kgGgk.....','.kG.Gkkkkkk','.kgGgggggGk','..kkkkkGkGk','......kkkkk','...........','...........','...........','...........']},
   kit:{p:{k:'#14100c',t:'#4f8a86',T:'#2f5a58',g:'#6a6278',l:'#7ab0a8'},g:['...kkkkk...','...kgggk...','...kgggk...','....ktk....','...kttttk..','..kllttttk.','.klltTTTTk.','.ktTTTTTTk.','.kTTTTTTTk.','..kTTTTTk..','...kkkkk...']},
   bomb:{p:{k:'#14100c',b:'#9a92b0',B:'#6a6480',f:'#b89a52',s:'#ffb040'},g:['.......s...','......f....','.....kfk...','...kkkkkk..','..kbbbbbBk.','.kbbbbbbBBk','.kbbbbbbBBk','.kbbbbbBBBk','..kbbBBBBk.','...kkkkkk..','...........']}};
-function invIcon(c,id,x,y,px,a){const I=ICO[id];if(!I)return;c.save();c.globalAlpha=a??1;I.g.forEach((r,j)=>{for(let i=0;i<r.length;i++){const col=I.p[r[i]];if(col){c.fillStyle=col;c.fillRect(x+i*px,y+j*px,px,px)}}});c.restore()}
+function invIcon(c,id,x,y,px,a,tint){const I=ICO[id];if(!I)return;c.save();c.globalAlpha=a??1;I.g.forEach((r,j)=>{for(let i=0;i<r.length;i++){const col=I.p[r[i]];if(col){c.fillStyle=tint&&r[i]!=='k'?tint:col;c.fillRect(x+i*px,y+j*px,px,px)}}});c.restore()}
 function invReg(id,name,x,y,w,h,act){INV.items.push({id,name,x,y,w,h,act})}
 /* the gear he wears and the key items he carries, in the order found; each [id, name, icon] */
 function invGear(){const g=[];if(typeof BOOTS!=='undefined'&&BOOTS)g.push(['boots','wading boots','boots']);if(typeof UP!=='undefined'&&UP&&UP.mask)g.push(['mask','the better mask','mask']);return g}
 function invKeys(){const k=[];if(P.key)k.push(['key','a heavy key','key']);return k}
 /* the left panel's weapons: both shown, the one in hand lit, the other dim; confirm on the dim one takes it up */
+/* a weapon slot: no backing; the one in hand in a gold square frame, the other all dark blue pixels */
+const WEAP_DIM='#2e3a78',WEAP_GOLD='#c9a85a';
+function invWeap(c,id,x,y,s,px,held){if(held){c.fillStyle='#000';c.fillRect(x-1,y-1,s+2,s+2);c.fillStyle=WEAP_GOLD;c.fillRect(x,y,s,3);c.fillRect(x,y+s-3,s,3);c.fillRect(x,y,3,s);c.fillRect(x+s-3,y,3,s)}invIcon(c,id,x+3,y+3,px,1,held?null:WEAP_DIM)}
 function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;const sw=SWD();
-  [['flame','flamethrower',!sw],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);c.fillStyle='#000';c.fillRect(bx,y,s,s);c.fillStyle=held?'#2e2a2c':'#1a1818';c.fillRect(bx+2,y+2,s-4,s-4);invIcon(c,id,bx+3,y+3,px,held?1:.35);
+  [['flame','flamethrower',!sw],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);invWeap(c,id,bx,y,s,px,held);
     invReg(id,nm,bx,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was})});return y+s+12}
 /* the right panel under the map: gear, a gap, key items; four to a row */
 function invRight(c,x,y){const px=4,s=11*px+6,row=3;let i=0;const put=(list)=>{for(const[id,nm,ic]of list){const bx=x+(i%row)*(s+8),by=y+Math.floor(i/row)*(s+8);c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#2e2a2c';c.fillRect(bx+2,by+2,s-4,s-4);invIcon(c,ic,bx+3,by+3,px);invReg(id,nm,bx,by,s,s,null);i++}};
@@ -6109,7 +6112,7 @@ function invRight(c,x,y){const px=4,s=11*px+6,row=3;let i=0;const put=(list)=>{f
 /* the phone: while paused, every icon in a row in the strip under the view (the status bars stay in the strip above) */
 function invPhone(c){if(!INV.on)return;const px=4,s=11*px+6,y=VIEW.y+VIEW.s+10,sw=SWD(),list=[['flame','flamethrower',!sw],['sword','sword',sw]];let x=10;
   c.fillStyle='#0c0a0a';c.fillRect(0,VIEW.y+VIEW.s,VW,VH-VIEW.y-VIEW.s);
-  for(const[id,nm,held]of list){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle=held?'#2e2a2c':'#1a1818';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,id,x+3,y+3,px,held?1:.35);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
+  for(const[id,nm,held]of list){invWeap(c,id,x,y,s,px,held);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
   if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y+(s-36)/2);x=cndPanel.x+6}
   if(P.kits>0){/* the cure kits: confirm on one uses it */poisKitsRow(c,x+6,y,3);x=poisKitsRow.x+6}
   x+=10;for(const[id,nm,ic]of invGear().concat(invKeys())){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle='#2e2a2c';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,ic,x+3,y+3,px);invReg(id,nm,x,y,s,s,null);x+=s+8}
