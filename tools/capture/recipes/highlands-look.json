@@ -9,11 +9,11 @@
   ],
   "zoom": 1,
   "setup": "window.HLPINK=1;{const cx=P.x,cy=P.y,G=gard,near=(x,y)=>Math.hypot(x-cx,y-cy)<14;G.trees=(G.trees||[]).filter(t=>!near(t.x,t.y));G.bushes=(G.bushes||[]).filter(b=>!near(b.x,b.y));G.rocks=(G.rocks||[]).filter(r=>!near(r.x,r.y));for(const k of['logs','skel','stumps'])if(G[k])G[k]=G[k].filter(o=>!near(o.x,o.y));if(G.grass)for(let j=Math.floor(cy-16);j<cy+16;j++)for(let i=Math.floor(cx-18);i<cx+18;i++){const k=i+j*W;if(k>=0&&k<N)G.grass[k]=0}if(G.flowers)G.flowers=G.flowers.filter(o=>!near(o.x,o.y));if(G.plants)G.plants=G.plants.filter(o=>!near(o.x,o.y));if(G.mist)G.mist=G.mist.filter(o=>!near(o.x,o.y));if(G.puffs)G.puffs.length=0;window.HLX=cx;window.HLY=cy;hlLookTest(cx,cy,[['bone',-6,-2,5,2,11,64],['bone',-3,-5,3,1,12,40],['bone',3,-3,5,2,13,72],['bone',-6,4,3,1,14,34],['vent',3,1,46,0,15],['vent',5,0,62,0,16],['bone',4,4,2,1,17,28],['bone',0,-7,4,1,18,52],['lichen',-5,1,8,4,21,7],['lichen',1,3,7,4,22,6],['lichen',-10,-1,6,4,23,5],['lichen',6,-1,6,3,24,5],['lichen',-3,-3,6,3,25,5],['lichen',7,5,7,4,26,6],['lichen',-9,6,7,4,27,6]])}",
-  "each": "P.x=HLX;P.y=HLY+1;P.d8=2;if(typeof rollers!=='undefined')rollers.length=0;if(typeof salas!=='undefined')salas.length=0",
+  "each": "P.x=HLX;P.y=HLY+1;P.d8=2;if(typeof rollers!=='undefined')rollers.length=0;if(typeof salas!=='undefined')salas.length=0;setUnlit(0);for(const k of['mounts','rollers','salas','spiders','crabs','dflies'])try{eval(k+'.length=0')}catch(e){}",
   "cols": [
     {
       "label": "Torch",
-      "js": ""
+      "js": "setUnlit(0)"
     },
     {
       "label": "Unlit (full light)",
