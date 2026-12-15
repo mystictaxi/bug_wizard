@@ -578,10 +578,10 @@ function towerInStep(){if(!E.ev('TWM'))return null;const P=E.P;if(E.ev('P.lad')|
   const say=m=>{if(st.mode!==m){st.mode=m;log(m)}},LS=E.ev('LADS')||[],TW=E.ev('TWIN'),a=E.ev('actTarget()'),act=()=>{E.ev('actDo()');return[0,0]};
   const s=TW&&TW.s;if(s&&s.ph!=='back'){const sx=s.w.x+.5,sy=s.w.y,ax=Math.sin(s.a),ay=Math.cos(s.a),q=(P.x-sx)*ax+(P.y-sy)*ay,off=(P.x-sx)*ay-(P.y-sy)*ax;
     if(q>-.5&&q<E.ev('TWS.LEN')+.8&&Math.abs(off)<1.3){say('tower inside: off the slit\'s line');const sd=off>=0?1:-1;return[ay*sd,-ax*sd]}}
-  const L1=LS.find(L=>!L.out),L2=LS.find(L=>L.out),c=TW&&TW.chest,up=L2&&Math.abs(P.x-(L2.x+.5))<Math.abs(P.x-(L1?L1.x+.5:-99));
-  if(!up&&L1){say('tower inside: to the ladder');if(a&&a.k==='climb')return act();return goTo(L1.x+.5,L1.y+.9,.25)||[0,-1]}
+  const L1=LS.find(L=>!L.out),L2=LS.find(L=>L.out),c=TW&&TW.chest,up=L2&&Math.abs(P.x-(L2.cx))<Math.abs(P.x-(L1?L1.cx:-99));
+  if(!up&&L1){say('tower inside: to the ladder');if(a&&a.k==='climb')return act();return goTo(L1.cx,L1.y+.9,.25)||[0,-1]}
   if(c&&E.ev(`furn[${c.ks[0]}]===FT.CHEST`)){say('tower inside: the chest');if(a&&a.k==='chest')return act();return goTo(c.x+1,c.y+1.5,.3)||[0,-1]}
-  if(L2){say('tower inside: up to the top');if(a&&a.k==='climb')return act();return goTo(L2.x+.5,L2.y+.9,.25)||[0,-1]}
+  if(L2){say('tower inside: up to the top');if(a&&a.k==='climb')return act();return goTo(L2.cx,L2.y+.9,.25)||[0,-1]}
   return null}
 function towerStep(T){const tw=E.ev('bogTowers[0]');if(!tw||O.noTurt)return null;const P=E.P,G=E.ev('gard'),A=G&&G.arena;if(!A||!A.end)return null;const[cx,cy]=E.ev('towerC')(tw);
   if(!st.twSeen){if(D(cx,cy,P.x,P.y)<30||E.ev('dfSeen'))st.twSeen=1;else return null}/* it towers over the bog: seen from well off */
