@@ -7,7 +7,7 @@
 piece('ghoul',{kind:'creature',bug:'ghoul',label:'Ghoul (monastery undead)',studio:['ghoul'],drawnBy:'drawGhoul via ghoulQueue (creatures/undead/ghoul.js)'});
 let ghouls=[];/* {x,y,st:'sunk'|'wait'|'rise'|'walk'|'wind'|'lunge'|'hold'|'rec'|'die',k,hp,max,...} */
 const GHOUL={v:['.......................|.......KKKKKKKK........|......KhbbbhbbbK.......|..K..KhHbbbbhbbbK...K..|...KhKhHbbbbhbbbK.hK.K.|.K.KhKhbbbbhbbbnhKhK.K.|K.KhhhKbhhbbbbbnhKhhK.K|.KhKKhHKKKKhKKKKhhKKhK.|K..KcCKKKKKbKKKKhKCcK.K|..KcCaKHKfKbbbKbfhKaCcK|..KcAKCKhRbKbKbRKhKAcK.|.KcAaKcKhrKKKKKrhKcKaK.|.KaKKCcKhKbKbKbKhKcKKaK|.KaKnKcCKhKnbnKhKCcKnKa|.a.KbKCcKhKKKKhaKcCKbK.|.a.KnKcCAKbKbKAKCcKKnK.|...KbKcCaKKnKKaKcCKKbK.|.a.KnKCcaCKnKCaCcCKKnK.|...KbKcCaKcKcCaCcCKKbK.|..KnbKCcKcCcKcCKcKKbnK.|..KbKKcKcCKcCKCcKcKKbK.|..K.KKCKaKKCKKaKKCK.K..|..a.a.KcK.KaK.KcK.K.a..|..a...K.a.KnK.Ka...a...|.......a.KnbK.KnbK.a...|.........KnK...KnK.....|........KnaK...KanK....|........KfK.....KfK....|........KnK.....KnK....|.......KnnbK...KbnnK...|.......KKKKK...KKKKK...'.split('|'),
-  '.......................|.......KKKKKKKK........|......KbhhbbhbbK.......|.....KhbbbHbbhhbK......|.....KhbbbHbbhhbK......|.....KbhbbbbHbbbK......|....KKhbHHbbbhhbbK.....|...KKcKbhhbbHbbbhKK....|...KcCcKhKhbbhKbhKcCK..|..KcCaKcKh.Kh.KhKcKaCcK|..KcAKcCKH.h..h.KCcKAcK|.KcAaKcCKh.h.KhKhKcKaK.|.KaKKCcCKh.h..h.KcKKaK.|.KaKnKcCcKh.hK.hKCcKnKa|.a.KbKCcCKKcKCcKcCcKbK.|.a.KnKcCcCaKcCaKCcCKnK.|...KbKcCaCcKcCaKcCKKbK.|.a.KnKCcaCcCnCaCcCKKnK.|...KbKcCaKcCnCcaCcKKbK.|..KnbKCcKcCcKcCKcKKbnK.|..KbKKcKcCKcCKCcKcKKbK.|..K.KKCKaKKCKKaKKCK.K..|..a.a.KcK.KaK.KcK.K.a..|..a...K.a.KnK.Ka...a...|.......a.KnbK.KnbK.a...|.........KnK...KnK.....|........KnaK...KanK....|........KfK.....KfK....|........KnK.....KnK....|.......KnnbK...KbnnK...|.......KKKKK...KKKKK...'.split('|'),
+  '.......................|.......KKKKKKKK........|......KbhhbbhbbK.......|..K..KhbbbHbbhhbK...K..|...KhKhbbbHbbhhbK.hK.K.|.K.KhKbhbbbbHbbbK.hK.K.|K.KhhKhbHHbbbhhbbKhhK.K|.KhKKcKbhhbbHbbbhKKKhK.|K..KcCcKhKhbbhKbhKCcK.K|..KcCaKcKh.Kh.KhKcKaCcK|..KcAKcCKH.h..h.KCcKAcK|.KcAaKcCKh.h.KhKhKcKaK.|.KaKKCcCKh.h..h.KcKKaK.|.KaKnKcCcKh.hK.hKCcKnKa|.a.KbKCcCKKcKCcKcCcKbK.|.a.KnKcCcCaKcCaKCcCKnK.|...KbKcCaCcKcCaKcCKKbK.|.a.KnKCcaCcCnCaCcCKKnK.|...KbKcCaKcCnCcaCcKKbK.|..KnbKCcKcCcKcCKcKKbnK.|..KbKKcKcCKcCKCcKcKKbK.|..K.KKCKaKKCKKaKKCK.K..|..a.a.KcK.KaK.KcK.K.a..|..a...K.a.KnK.Ka...a...|.......a.KnbK.KnbK.a...|.........KnK...KnK.....|........KnaK...KanK....|........KfK.....KfK....|........KnK.....KnK....|.......KnnbK...KbnnK...|.......KKKKK...KKKKK...'.split('|'),
   '.......................|.......................|........K.K............|..K...KhKhKKKKKKK......|.K.KhhKhhhKhhbbbbKK....|K.KhKKcCchhhHbbbbbbK...|K.KhCaKcCchhbbbbbbbbK..|..KcAKcCbchhhbbbbbbbK..|..KCaKcCKcchhbbbKKKbK..|..KcAKcCKccChbbKKKKbK..|..KaKcCcKccChKfKbbbbK..|..KaKcCcKccChRbKbKbK...|..Ka.KcCcccCKhrKKKKK...|..a..KcCcccChKbKbKbK...|..a..KCcCccKhKnbnnK....|....KcCcacKaKhKKKK.....|....KcCaCc.a.h.........|....KCcaCcCK.h.........|....KcCaKbKK...........|....KCcKKnK............|...KcCcKKbnK...........|...KcKcCKKnbK..........|...KCKCcCKaKK..........|...a.KcKCKa............|...KnK...KnK.a.........|...KnK...KnK...........|...KaK...KnK...........|...KnK...KaK...........|...KfK...KfK...........|...KnnbK.KnnbK.........|...KKKKK.KKKKK.........'.split('|')],
   /* two tones a material, shadow and lit (as Worb); the shroud is the crypt's own algae greens */
   ramp:{n:['#24202e','#4e4662','#9a90b4','#9a90b4']/* pale, sick lavender skin */,r:['#140c0e','#28181c','#462a2e','#462a2e'],c:['#0e1c10','#1a321e','#2c4a2a','#2c4a2a'],a:['#081808','#103010','#22501f','#22501f'],h:['#08090a','#101214','#282e30','#282e30'],f:['#1a201c','#202622','#343c38','#343c38']},
@@ -17,8 +17,8 @@ const GHOUL={v:['.......................|.......KKKKKKKK........|......Khbbbhbbb
   GHOUL.v.push(armUp,armUp.map(r=>[...r].reverse().join('')),['.............K.K','............KnKn','..........KKKnnK','.......KKKnnbnK.','KKKK.KKnnbKKKnnK','KcCcKnnbKK...KnKn','KCcKbnKK......K.K','.KcKKK..........','..a.a...........'].map(r=>r.padEnd(17,'.')))}
 /* chunkier (chibi): a bigger head, a wider body, a little taller. The drawn grids stay as they are; chosen columns and rows are doubled (c, r: indices
    in the drawn grid), so every detail keeps its pixels. GHOUL.cm/rm map a drawn-grid index to the doubled one; drawGhoul slices by drawn-grid numbers through them */
-GHOUL.dup=[{c:[7,8,16,17],r:[3,5,9,17]},{c:[7,8,16,17],r:[3,5,9,17]},{c:[6,8,12,13,19],r:[5,7,9,18]}];GHOUL.w0=23;GHOUL.cm=[];GHOUL.rm=[];
-for(let vi=0;vi<3;vi++){const D=GHOUL.dup[vi],G=GHOUL.v[vi],ix=(n,d)=>{const m=[];let k=0;for(let i=0;i<=n;i++){m.push(i+k);if(d.includes(i))k++}return m};
+GHOUL.dup=[{c:[7,8,16,17],r:[3,5,9,17]},{c:[7,8,16,17],r:[3,5,9,17]},{c:[6,8,12,13,19],r:[5,7,9,18]},{c:[4],r:[4,7]},{c:[4],r:[4,7]},{c:[6,9],r:[4]}];GHOUL.w0=23;GHOUL.cm=[];GHOUL.rm=[];
+for(let vi=0;vi<6;vi++){const D=GHOUL.dup[vi],G=GHOUL.v[vi],ix=(n,d)=>{const m=[];let k=0;for(let i=0;i<=n;i++){m.push(i+k);if(d.includes(i))k++}return m};
   GHOUL.cm[vi]=ix(G[0].length,D.c);GHOUL.rm[vi]=ix(G.length,D.r);
   GHOUL.v[vi]=G.flatMap((row,y)=>{const w=[...row].map((ch,x)=>D.c.includes(x)?ch+ch:ch).join('');return D.r.includes(y)?[w,w]:[w]})}
 GHOUL.H=GHOUL.v[0].length;GHOUL.cx=GHOUL.cm[0][11];
@@ -69,17 +69,17 @@ function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g
     bl(cv,0,23,12,8,0,leg[0]);bl(cv,12,23,W2-12,8,0,leg[1]);
     if(ty<0)bl(cv,5,20,14,3,tx,0);bl(cv,0,9,W2,3,tx+lx,ty);bl(cv,5,12,14,11,tx,ty);
     if(!up){bl(cv,0,12,5,11,tx+aL[0],ty+aL[1]);bl(cv,19,12,W2-19,11,tx+aR[0],ty+aR[1])}
-    const HX=tx+lx+hx,HY=ty+hy,armsUp=()=>{if(up){part(3,-2-ax+tx,RY(9)-9+ay+ty,vi);part(4,CX(W2-7)+ax+tx,RY(9)-9+ay+ty,vi)}};
+    const HX=tx+lx+hx,HY=ty+hy,armsUp=()=>{if(up){part(3,-3-ax+tx,RY(13+ay)-15+ty,vi);part(4,CX(W2-7+ax)+tx,RY(13+ay)-15+ty,vi)}};
     if(vi===1)armsUp();/* seen from behind his raised arms are beyond the head */
     if(vi===0){bl(cv,0,3,5,6,HX,HY);bl(cv,18,3,W2-18,6,HX,HY)/* the scraggly hair sticking out */;bl(cv,5,0,13,12,HX,HY);bl(cv,5,12,4,3,HX,HY);bl(cv,16,12,2,3,HX,HY);if(jo)hole(10,12,5,jo,HX,HY);bl(cv,9,12,7,3,HX,HY+jo)}
-    else bl(cv,5,0,13,15,HX,HY);
+    else{bl(cv,0,3,5,6,HX,HY);bl(cv,18,3,W2-18,6,HX,HY);bl(cv,5,0,13,15,HX,HY)}
     if(vi===0)armsUp()}
   else{/* side on (facing right): the far arm, legs striding, the stooped body, the head thrust out, the near arm */
-    if(up)part(5,CX(4)+ax+tx+lx,RY(10)+ay+ty,1);
+    if(up)part(5,CX(4+ax)+tx+lx,RY(10+ay)+ty,1);
     bl(cv,0,23,8,8,leg[2],leg[0]);bl(cv,8,23,W2-8,8,leg[3],leg[1]);
     if(ty<0)bl(cv,0,20,9,3,tx,0);bl(cv,0,0,10,15,tx+lx,ty);bl(cv,0,15,9,8,tx,ty);bl(cv,9,15,W2-9,3,tx,ty);if(!up)bl(cv,9,18,W2-9,5,tx+aL[0],ty+aL[1]);
     const HX=tx+lx+hx,HY=ty+hy;bl(cv,10,0,W2-10,13,HX,HY);bl(cv,10,13,3,2,HX,HY);if(jo)hole(14,13,5,jo,HX,HY);bl(cv,13,13,7,2,HX,HY+jo);
-    if(up)part(5,CX(5)+ax+tx+lx,RY(12)+ay+ty,0)}
+    if(up)part(5,CX(5+ax)+tx+lx,RY(12+ay)+ty,0)}
   ctx.restore();
   if(g.hp<g.max&&g.st!=='die'&&!skulls.some(e=>!e.studio&&g.y<e.y+.3&&e.y-g.y<7&&Math.abs(g.x-e.x)<3.6)/* hidden behind the great head: no bar over it */)(draw.fbars||(draw.fbars=[])).push([px,y0-u*2,Math.max(0,g.hp/g.max)])}
 function ghoulQueue(vis){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&vis(g.x,g.y)&&SEEN(g.x,g.y,g))draw.dq.push([depthRow(g.x,g.y),()=>drawGhoul(g),g.x,g.y])}/* in the depth pass at its own row */
