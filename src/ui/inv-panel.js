@@ -69,3 +69,14 @@ function hudCorner(side,hy){const U=2,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+crt':'nes
   if(side){const rows=[look,snd,spd];if(!INV.on)rows.push(mn);let y=VH-10-7*U-(rows.length-1)*10*U;if(INV.on)invMenuRow(c,R,y-3*10*U-6*U,'right');for(const r of rows){put(r[0],r[1],R,y,state==='play'?r[2]:null);y+=10*U}return}
   /* the phone: short words, two to a row */const pl=state==='play';look[0]=lk;snd[0]=muted?'mute':'sound';spd[0]='×'+SPD;
   const y1=hy+14,y2=y1+10*U;/* under the status bars, clear of the fuel's word */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}
+/* the mouse in play: a chunky gloved hand drawn on the HUD, pointing the way he faces (8 ways: up and up-right drawn, the rest turned a
+   quarter at a time). Paused, the page's own pale pointing hand takes over (page.html) */
+const HAND={x:-99,y:-99,on:0,c:{},up:["...11.........","..1221........","..1231........","..1231........","..1231........","..123111111...","..1231221221..","1112312312311.","1221222222231.","1222222222231.",".122222222231.",".122222222331.","..1222222331..","..1111111111..","..1333333331..","..1111111111.."],
+ ne:["............11..","...........1221.","..........12231.",".........12231..","........12231...","...1111.1231....","..122221231.....",".12222222231....",".122121222231...",".1221212222231..","..12122222231...","...122222231....","..1312222231....",".133312231......",".13333111.......","..1111.........."],tip:{up:[3,0],ne:[13,0]}};
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect();HAND.x=e.clientX-r.left;HAND.y=e.clientY-r.top;HAND.on=HAND.x>=0&&HAND.y>=0&&HAND.x<r.width&&HAND.y<r.height});
+document.addEventListener('pointerleave',()=>{HAND.on=0});
+function handImg(d){if(HAND.c[d])return HAND.c[d];let g=(d%2?HAND.ne:HAND.up).map(r=>r.padEnd(16,'.')),[tx,ty]=HAND.tip[d%2?'ne':'up'];const q=((d%2?d-7:d-6)/2+8)%4;/* quarter turns clockwise from up / up-right */
+  for(let k=0;k<q;k++){const h=g.length,w=g[0].length,n=[];for(let y=0;y<w;y++){let row='';for(let x=0;x<h;x++)row+=g[h-1-x][y];n.push(row)}[tx,ty]=[h-1-ty,tx];g=n}
+  const P_={1:'#000',2:'#4a4a52',3:'#2e2e36'},c=document.createElement('canvas');c.width=g[0].length;c.height=g.length;const x=c.getContext('2d');g.forEach((r,y)=>{for(let i=0;i<r.length;i++)if(P_[r[i]]){x.fillStyle=P_[r[i]];x.fillRect(i,y,1,1)}});
+  return HAND.c[d]={c,tx,ty}}
+function handDraw(c){if(state!=='play'||!HAND.on||!document.body.classList.contains('kb'))return;const d=((P.d8??2)%8+8)%8,H=handImg(d),S=2;c.save();c.setTransform(hdpr,0,0,hdpr,0,0);c.imageSmoothingEnabled=false;c.drawImage(H.c,Math.round(HAND.x-H.tx*S-S/2),Math.round(HAND.y-H.ty*S),H.c.width*S,H.c.height*S);c.restore()}

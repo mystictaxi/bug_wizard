@@ -694,7 +694,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
       ctx.font='800 13px Inter,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#14110f';const lx=-Math.cos(a)*34,ly=-Math.sin(a)*24+4;ctx.fillStyle='#ff5a4a';ctx.strokeText('CART!',lx,ly);ctx.fillText('CART!',lx,ly);ctx.restore()}}}
   if(joy){ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.sx,joy.sy,50,0,6.283);ctx.stroke();const jx=joy.x-joy.sx,jy=joy.y-joy.sy,l=Math.hypot(jx,jy),k=l>50?50/l:1;ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(joy.sx+jx*k,joy.sy+jy*k,20,0,6.283);ctx.fill()}
   // HUD
-  {const pz=state==='paused';if(document.body.classList.contains('pz')!==pz)document.body.classList.toggle('pz',pz)}/* the mouse arrow turns pale while paused */
+  {const B=document.body.classList,pz=state==='paused',pl=state==='play';if(B.contains('pz')!==pz)B.toggle('pz',pz);if(B.contains('pl')!==pl)B.toggle('pl',pl)}/* the mouse arrow turns pale while paused */
   INV.items=[];invDim(ctx);
   const hdx=HUDX;if(hdx){ctx.save();ctx.translate(hdx,0);VW-=2*hdx}/* the panels hug the view: the HUD is laid out in a window only as wide as the view and its two panels */try{
   if(!VIEW.on){ctx.fillStyle='rgba(12,9,8,.55)';ctx.fillRect(0,0,VW,50)}
@@ -723,5 +723,5 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   if(NSD)invRight(ctx,INV.mmX??VIEW.x+VIEW.w+16-hdx,(mm&&!BOSSM&&!SCHEM&&!PUBM?INV.mmB:0)+24);else if(VIEW.on){invPhone(ctx);if(!INV.on&&cndOn())/* a phone: the magic candles in the strip under the view; pause to set one down */cndPanel(ctx,16,VIEW.y+VIEW.s+10+7)}
   invCursor(ctx);
   }finally{if(hdx){ctx.restore();VW+=2*hdx}}
-  ctx=wctx;updEvt()}
+  handDraw(ctx);ctx=wctx;updEvt()}
 
