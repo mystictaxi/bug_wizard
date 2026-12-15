@@ -10905,7 +10905,7 @@ function gCragArt(R){if(R.bone)return gBoneArt(R);if(R.vent)return gVentArt(R);i
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:gy0+fd/2,hz:hm+2}}
 const CRG_SIZES=[[2,2],[3,2],[2,1],[3,1],[4,2]];
 function gDrawCrag(Rk){const A=gCragArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy,1);
-  gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,!!Rk.stump/* bleached wood takes the cold cast, stone doesn't */,Rk.hl?null:.6/* the highlands' rock: no rim, lit only on its face */,undefined,Rk.stump?undefined:.5);if(!Rk.hl)gMoonDraw(gMoonRim(A.c,{top:1}),dx,dy,u,wx-A.W0/32,wc-A.ay/16,wy-.3)}/* the highlands: no moon rim, the rock stays black beyond the torch */
+  gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,!!Rk.stump/* bleached wood takes the cold cast, stone doesn't */,Rk.hl?null:.6/* the highlands' rock: no rim, lit only on its face */,undefined,Rk.stump?undefined:.5);if(A.eL&&!UNLIT){const lv=lightLv(wx,wy-.5),f=Math.min(1,(lv-.5)/.3);if(f>0){const sd=LX<wx?A.eL:A.eR;ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=f;ctx.drawImage(sd,dx,dy,A.W0*u,A.H0*u);ctx.restore()}}/* the highlands' rock: the torch rims only the side facing it */if(A.blk&&NESA&&FMK){const f=FMK.g;f.save();f.setTransform(ctx.getTransform());f.imageSmoothingEnabled=false;f.globalAlpha=1;f.drawImage(A.blk,dx,dy,A.W0*u,A.H0*u);f.restore();FMK.any=1}if(!Rk.hl)gMoonDraw(gMoonRim(A.c,{top:1}),dx,dy,u,wx-A.W0/32,wc-A.ay/16,wy-.3)}/* the highlands: no moon rim, the rock stays black beyond the torch */
 piece('crag',{kind:'prop',label:'Crag (old crags, no map places it now)',studio:['crag'],art:gCragArt,drawnBy:'gDrawCrag (src/outdoors/crags.js); laid out by crgRocks (clusters) and crgEdge (the edge), gard.crags lists them'});
 // ---- a gnarled dead tree (owner, Dec 11: "the gnarly trees should be huge big obstacle set pieces, we only need a few"; reference: a bleached
 // stump on gnarly roots). A landmark four times the player's height: a mass of thick roots heaving up out of the ground and twisting off over it
@@ -11042,7 +11042,7 @@ function gBoneArt(R){if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.
   // lichen: a cluster of colonies on a swelling (hlLichenPaint), only on lit or shaded rock, never in a hole
   for(let i=0,m=R.lichen??(rn()<.55?1:0);i<m;i++){const b=L[Math.floor(rn()*L.length)];if(b===L[0]&&rn()<.5)continue;hlLichenPaint(T,W0,H0,hlColonies(rn,b[0]+(rn()-.5)*b[2]*.6,b[1]+(rn()-.3)*b[3]*.4,4+Math.floor(rn()*3),9),hs,10)}
   for(let q=0;q<W0*H0;q++){if(T[q]===-1)continue;const C=T[q]===-2?CRG_K:T[q]===-4?[4,4,5]:T[q]>=10?CRG_LCH[Math.min(CRG_LCH.length-1,T[q]-10)]:T[q]<0?[4,4,5]:HL_R[Math.min(3,T[q])];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255}
-  g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:gy,hz:hm+4}}
+  g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:gy,hz:hm+4,blk:hlBlack(T,W0,H0),eL:hlSide(T,W0,H0,-1,gy),eR:hlSide(T,W0,H0,1,gy)}}
 // a vent: a cluster of jagged spires (the reference: hydrothermal chimneys), the tallest open at the top; knobbly sides, crusted ledges
 function gVentArt(R){if(R.cart)return R.cart;const rn=gRng(R.sd),hm=R.ht||52,W0=56,H0=hm+24,cx=W0/2,gy=H0-8;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int8Array(W0*H0).fill(-1);
@@ -11070,6 +11070,14 @@ function gLichenArt(R){if(R.cart)return R.cart;const rn=gRng(R.sd),W0=R.w*16,H0=
   for(let q=0;q<W0*H0;q++){if(T[q]<0)continue;const C=CRG_LCH[T[q]];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255}
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:H0/2,hz:1}}
 // look test: lay a few pieces round a spot in whatever outdoor map is open (used by tools/capture/recipes/highlands-look.json)
+// the rock's black (hole roofs, the outline, the sunk foot) marked for the palette pass in the furniture mask's black code, so no light
+// ever lifts it: black stays black, as the nests' burrows
+function hlBlack(T,W0,H0){const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
+  for(let q=0;q<W0*H0;q++)if(T[q]===-4||T[q]===-2||T[q]===-3){D[q*4+2]=255;D[q*4+3]=90}g.putImageData(id,0,0);return c}
+// the torch's rim on this rock: only down the side facing it, on the rock's own pixel inside the outline, never along a top
+function hlSide(T,W0,H0,d,gy){const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
+  for(let y=1;y<H0-1&&y<gy-2;y++)for(let x=2;x<W0-2;x++){const q=x+y*W0;if(T[q]<0||T[q]>=10)continue;if(T[q+d]!==-2||T[q+2*d]!==-1)continue;if(T[q-W0]<0&&T[q-W0]!==-4)continue;D[q*4]=208;D[q*4+1]=106;D[q*4+2]=80;D[q*4+3]=255}
+  g.putImageData(id,0,0);return c}
 function hlLookTest(x,y,list){const G=gard;if(!G)return;G.rocks=G.rocks.filter(R=>!R.hl);for(const o of list){const R=Object.assign({x:Math.floor(x+o[1]),y:Math.floor(y+o[2]),crag:1,hl:1,sd:o[5]||7},o[0]==='vent'?{vent:1,w:2,d:1,ht:o[3]}:o[0]==='lichen'?{lich:1,w:o[3],d:o[4],n:o[6]}:{bone:1,w:o[3],d:o[4],ht:o[6],holes:o[7]});G.rocks.push(R)}}
 // Layout test: narrow paths carved between packed rock masses, opening into small clearings. pts = the path's line (tile offsets),
 // rooms = clearings [dx,dy,r]. Every tile off the path is filled with rock; a mass south of the path is kept low enough not to hide it.
@@ -11087,7 +11095,9 @@ function hlCarveTest(x,y,pts,rooms,ext){const rn=gRng(77),ins=[],pw=1.3;const ne
 // Walkable look test: #forest&hl lays the carved paths over the forest north of the start (pink pass on, the forest's plants cleared,
 // the rock solid). Kept on while the map lives; a rebuilt map gets it again.
 function hlWalk(){const G=gard;if(!G||G._hl)return;G._hl=1;window.HLPINK=1;const cx=Math.floor(P.x),cy=Math.floor(P.y)-14,near=(x,y)=>Math.abs(x-cx)<27&&y>cy-40&&y<cy+25;
-  for(let j=cy-40;j<cy+25;j++)for(let i=cx-27;i<cx+27;i++){if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(solid[k]===11)solid[k]=0;if(G.grass)G.grass[k]=0}
+  for(let k=0;k<N;k++){if(solid[k]===11)solid[k]=0;for(const m of['grass','creep','wet','weed','gc'])if(G[m])G[m][k]=0}if(flOv){const wi=2+FLOORK.indexOf('water'),g0=flOv[Math.floor(P.x)+Math.floor(P.y)*W];for(let k=0;k<N;k++)if(flOv[k]===wi)flOv[k]=g0}/* no ponds: their water is ground */
+  /* nothing of the forest is left but its ground: trees (the edge's too), plants, ponds and their striders, mist, the bones, the abbey front, the beetle */
+  for(const m of['trees','edgeT','pools','pl','striders','mist','skel','air','logs','bushes','ivy','apave'])if(Array.isArray(G[m]))G[m].length=0;G.rocks=G.rocks.filter(r=>r.hl);G.abbey=null;try{mounts.length=0}catch(e){}
   G.trees=(G.trees||[]).filter(t=>!near(t.x,t.y));G.bushes=(G.bushes||[]).filter(b=>!near(b.x,b.y));G.rocks=(G.rocks||[]).filter(r=>!near(r.x,r.y));
   for(const k of['logs','skel','stumps','flowers','plants','mist'])if(G[k])G[k]=G[k].filter(o=>!near(o.x,o.y));if(G.puffs)G.puffs.length=0;
   for(const k of['rollers','salas','spiders','crabs'])try{const a=eval(k);if(Array.isArray(a))for(let i=a.length-1;i>=0;i--)if(near(a[i].x,a[i].y))a.splice(i,1)}catch(e){}
