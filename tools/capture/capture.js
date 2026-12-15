@@ -14,6 +14,7 @@
 //   setup     code run once after the map opens;  each     code run at the start of every cell (after the clean)
 //   rows/cols [{label, js}]  the grid (either may be left out);  settle  frames stepped before the capture (default 10)
 //   note      a line under the title
+//   window    [w, h] of the browser window in CSS px (default [1280, 800]), e.g. [1920, 1080] for a TV
 //   frames    {n, every, js, fps}: an animated sheet (GIF): each cell is caught n times, `every` frames apart, after running js (with f = 0..n-1)
 // Code runs in the game's scope (P, KS, MOD, mites, drops, swordSwing ...). Output: PNG (default tools/capture/out/<recipe>.png).
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
@@ -29,7 +30,7 @@ const LOOK={nes:[0,1],'nes+crt':[1,1],crt:[1,0],plain:[0,0]};
 const CLEAN=`mites.length=0;beetles.length=0;parts.length=0;debris.length=0;feed.length=0;shake=0;hitstop=0;P.hp=P.max;P.swordT=0;P.swPend=null;P.cutFx=null;P.swordCd=99;burnHeld=false;jets.length=0;`;
 (async()=>{
   const b=await chromium.launch(),sc=R.scale||2,[vw,vh]=Array.isArray(R.view)?R.view:[7,5],settle=R.settle??10;
-  const p=await b.newPage({viewport:{width:1280,height:800},deviceScaleFactor:sc});p.on('pageerror',e=>console.log('ERR',e.message));
+  const p=await b.newPage({viewport:{width:(R.window||[1280])[0],height:(R.window||[0,800])[1]},deviceScaleFactor:sc});p.on('pageerror',e=>console.log('ERR',e.message));
   await p.addInitScript(INIT);await p.route('http://game.local/**',r=>r.fulfill({contentType:'text/html',body:html}));
   const ev=s=>p.evaluate(s=>window.EV(s),s),step=n=>p.evaluate(n=>window.__step(n),n);
   const st=/^studio:(.+)/.exec(R.map||'');await p.goto('http://game.local/'+(st?`#studio&subj=${st[1]}&nocrt`:'#nocrt'));await step(30);

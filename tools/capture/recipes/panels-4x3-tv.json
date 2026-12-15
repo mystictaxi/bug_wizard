@@ -1,0 +1,24 @@
+{
+ "title": "4:3 view, panels beside it, 1920x1080 (TV)",
+ "note": "The play view is 4:3 on a desktop; the side panels sit right against it, plain black past them on a wide screen.",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "scale": 1,
+ "each": "BOOTS=1;P.key=true;modStrip();modGive('fork',2);modGive('trail');charges=3",
+ "rows": [
+  {
+   "label": "Playing",
+   "js": ""
+  },
+  {
+   "label": "Paused, on the sword",
+   "js": "pauseGame();INV.sel='sword'"
+  }
+ ],
+ "settle": 6,
+ "window": [
+  1920,
+  1080
+ ]
+}
