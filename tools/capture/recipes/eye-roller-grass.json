@@ -1,0 +1,15 @@
+{
+ "title": "Eyeball roller in tall grass",
+ "note": "Drawn in the grass rows like the beetles: blades in front of it cover it.",
+ "map": "forest",
+ "look": "nes",
+ "view": [7, 4],
+ "zoom": 3,
+ "anchor": "[rollers[0].x-1.2,rollers[0].y-.3]",
+ "each": "const G=gard,e=rollers[0];let best=null;for(let y=G.rect[1]+6;y<G.rect[1]+G.rect[3]-6&&!best;y++)for(let x=G.rect[0]+6;x<G.rect[0]+G.rect[2]-6;x++){let n=0;for(let b=-1;b<=1;b++)for(let a=-2;a<=2;a++)if(G.grass[x+a+(y+b)*W]>0&&!solid[x+a+(y+b)*W])n++;if(n>=15){best=[x+.5,y+.5];break}}e.x=best[0];e.y=best[1];e.st='sleep';e.pin=1;e.vx=e.vy=0;P.x=e.x-2.6;P.y=e.y;P.vx=P.vy=0;P.d8=0",
+ "cols": [
+  {"label": "Idle", "js": ""},
+  {"label": "Staring", "js": "rollers[0].st='stare';rollers[0].h=Math.PI"}
+ ],
+ "settle": 3
+}

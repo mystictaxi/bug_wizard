@@ -1,0 +1,16 @@
+{
+  "title": "Bomb cooldown (left panel)",
+  "note": "1 s between bombs. Right after a throw the bombs go dark and fill back up from the bottom a row at a time; ready when full.",
+  "map": "forest",
+  "look": "nes",
+  "zoom": 1.5,
+  "each": "charges=4;P.pois=0;P.kits=0",
+  "cols": [
+    {"label": "Ready", "js": "bombT=-9"},
+    {"label": "Just thrown", "js": "bombT=t"},
+    {"label": "Half way", "js": "bombT=t-0.45"},
+    {"label": "Nearly ready", "js": "bombT=t-0.8"}
+  ],
+  "settle": 6,
+  "region": [0, 0, 256, 230]
+}

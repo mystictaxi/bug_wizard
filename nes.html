@@ -2381,7 +2381,7 @@ function reset(){if(typeof P==='object'&&P)P.plank=0;WDOORS=[];WD_AT=null;introT
   if(L1M&&!BOSSM&&!SWR&&!PUBM&&!UPGM&&!TWM){orbCaches();bombCaches()}
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:0};npcs.length=0/* Worb is the player now (owner, Dec 10); worbPlace() set him beside the start */;/* the starting salt ring is gone */;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
-  nextCentT=60;booms=[];burrows=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;kills=0;ALLK=0;SP.n=0;SP.ms=0;SP.end=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM&&!CYM&&!SWR&&!PUBM?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&!CYM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.max=P.hp=20}/* the boss test: the life you'd have by then */SUPOFF=true;/* no camp: nothing to resupply (no fuel; armor and bombs are found), death wakes you in a cocoon room */if(CARTM&&(SWR||NOCART)){swarmRoomInit();if(!SWR){gateInit();bossSnap()}/* no salvage on the floor (owner, Dec 6) */}else if(CARTM)cartInit();else cartOff();updBtns()}
+  nextCentT=60;booms=[];burrows=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;bombT=-9;kills=0;ALLK=0;SP.n=0;SP.ms=0;SP.end=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM&&!CYM&&!SWR&&!PUBM?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&!CYM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.max=P.hp=20}/* the boss test: the life you'd have by then */SUPOFF=true;/* no camp: nothing to resupply (no fuel; armor and bombs are found), death wakes you in a cocoon room */if(CARTM&&(SWR||NOCART)){swarmRoomInit();if(!SWR){gateInit();bossSnap()}/* no salvage on the floor (owner, Dec 6) */}else if(CARTM)cartInit();else cartOff();updBtns()}
 const swordR=()=>CANDLE()?(LONG()?2.25:1.3)+(P.sword-1)*.2+(P.flame-1)*.08+(P.swSweep?.4:0):1.45+(P.sword-1)*.06+.3*MOD('blade')/* the held sword (owner, Dec 11): a longsword in both hands, about a tile and a half, a little longer each level, and +.3 a level of long blade */,SWD=()=>P.weapon==='sword'&&!CANDLE(),swordDmg=()=>12+(P.sword-1)*2,whipR=()=>1.8+P.whip*.55,flameR=()=>2.1+.4*((P.fR||P.flame)-1)+stkR(),flameSafe=()=>flameR()*.4;
 function updBtns(){bombLbl.textContent='×'+charges;const sw=SWD();baitLbl.textContent=burnHeld?(sw?'swinging':'burning'):'hold';const bt=document.getElementById('baitTx');if(bt)bt.textContent=sw?'Swing':'Burn';const wl=document.getElementById('wpLbl');if(wl)wl.textContent=sw?'sword':'flame'}
 
@@ -4336,7 +4336,7 @@ updFurn(dt);updEvents(dt);updWallBugs(dt);updChasms(dt);updDust(dt);updScouts(dt
   if(winT>0){winT-=dt;if(winT<=0)win()}}
 
 // ---------- actions ----------
-/* one button: the bomb goes off where you stand (it can't hurt you); time it for when the swarm is packed round you */let bombT=-9;function dropBomb(){if(mountRider())return;/* no weapons on the beetle */if(state!=='play'||charges<=0||t-bombT<.4||P.plank||P.lad)return;/* a plank in both arms, or on a ladder: no bombs */bombT=t;cartLetGo();charges--;updBtns();detId++;sfx('bomb');const tx=tileX(P.x),ty=tileY(P.y);explode(tx,ty);rings.push({x:tx+.5,y:ty+.5,r:.3,life:.45,c:'255,170,80'})}
+/* one button: the bomb goes off where you stand (it can't hurt you); time it for when the swarm is packed round you *//* a short wait between bombs so they can't be fired off back to back */const BOMB_CD=1;let bombT=-9;function dropBomb(){if(mountRider())return;/* no weapons on the beetle */if(state!=='play'||charges<=0||t-bombT<BOMB_CD||P.plank||P.lad)return;/* a plank in both arms, or on a ladder: no bombs */bombT=t;cartLetGo();charges--;updBtns();detId++;sfx('bomb');const tx=tileX(P.x),ty=tileY(P.y);explode(tx,ty);rings.push({x:tx+.5,y:ty+.5,r:.3,life:.45,c:'255,170,80'})}
 function dropBait(){if(state!=='play'||bait||baitCd>0)return;bait={x:P.x,y:P.y,life:5};buildField(fieldB,tileX(P.x),tileY(P.y));updBtns()}
 const BOMB_R=2.5/* owner, Dec 11: was 2.05; the blast as drawn reaches 2.8 */;function inArea(x,y,tx,ty){return Math.hypot(x-tx-.5,y-ty-.5)<=BOMB_R}
 function explode(tx,ty){let n=0;const cx=tx+.5,cy=ty+.5;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const xx=tx+a,yy=ty+b;if(xx<0||yy<0||xx>=W||yy>=H||Math.hypot(a,b)>BOMB_R+.5)continue;const k=xx+yy*W,v=solid[k];if((v===2||v===8||(coverOf&&coverOf[k]>=0))&&furn&&furn[k]!==FT.ALTAR){fheat[k]=99;heatUp(k)}else if(v===3)setTimeout(()=>{if(state==='play')blowBarrel(xx,yy)},150)}for(const f of folk)if((f.state==='follow'||f.state==='hiding')&&inArea(f.x,f.y,tx,ty)){hurtFolk(f,3);f.sayT=0;f.say='Watch it!';f.sayT=2}
@@ -6067,8 +6067,9 @@ function nesStatus(c,x,y){const px=2,lab=(s,col)=>{nesText(c,s,x,y,px,col);y+=5*
   segs(Math.ceil(P.max),P.hp,BAR_RED,'#3a2a26','life','life');
   y=poisPanel(c,x,y,Math.ceil(P.max)*12-3);
   if(typeof fuelOn==='function'&&fuelOn()){const low=P.fuel<20&&Math.floor(t*4)%2;const w=Math.ceil(P.max)*12-3,h=8;invReg('fuel','fuel',x,y,w,h,null);c.fillStyle='#000';c.fillRect(x-2,y-2,w+4,h+4);c.fillStyle='#2e2b2a';c.fillRect(x,y,w,h);const fw=Math.round(w*clamp(P.fuel/100,0,1)/px)*px;c.fillStyle=low?'#ff5a4a':'#ff9a3a';c.fillRect(x,y,fw,h);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(x,y,fw,px);y+=h+12}
-  if(typeof charges!=='undefined'&&!BOSSM){/* bombs: one little bomb each (the phone shows them on its Bomb button) */const B='0111011111111111111101110',q=2;invReg('bombs','bombs, '+charges+' of '+MAXB,x,y,Math.max(1,charges)*12,6*q,null);for(let i=0;i<charges;i++){const bx=x+i*12;c.fillStyle='#ffb040';c.fillRect(bx+4*q,y,q,q);c.fillStyle='#9a92b0';for(let k=0;k<25;k++)if(B[k]==='1')c.fillRect(bx+(k%5)*q,y+q+((k/5)|0)*q,q,q);c.fillStyle='#d8d2ea';c.fillRect(bx+q,y+2*q,q,q)}y+=6*q+12}
+  if(typeof charges!=='undefined'&&!BOSSM){/* bombs: one little bomb each (the phone shows them on its Bomb button) */const B='0111011111111111111101110',q=2;invReg('bombs','bombs, '+charges+' of '+MAXB,x,y,Math.max(1,charges)*12,6*q,null);/* cooling down after a throw: the bombs go dark and fill back up from the bottom, a row at a time */const cd=clamp((t-bombT)/BOMB_CD,0,1),lit=cd>=1?6:Math.floor(cd*6),on=r=>r>=6-lit;for(let i=0;i<charges;i++){const bx=x+i*12;c.fillStyle=on(0)?'#ffb040':'#3a3444';c.fillRect(bx+4*q,y,q,q);for(let k=0;k<25;k++)if(B[k]==='1'){const r=1+((k/5)|0);c.fillStyle=on(r)?'#9a92b0':'#3a3444';c.fillRect(bx+(k%5)*q,y+r*q,q,q)}if(on(2)){c.fillStyle='#d8d2ea';c.fillRect(bx+q,y+2*q,q,q)}}y+=6*q+12}
   y=cndPanel(c,x,y);y=invWeapons(c,x,y);return y}
+/* the phone's Bomb button dims while the next bomb isn't ready */let bombBtnDim=-1;function bombBtnCd(){const v=t-bombT<BOMB_CD?1:0;if(v===bombBtnDim)return;bombBtnDim=v;const b=document.getElementById('bombBtn');if(b)b.style.opacity=v?'.45':''}
 /* Inventory: everything lives in the side panels (design bible: Inventory). No pack page, grid or money.
    Left panel: life, poison and the cure kits, fuel, bombs, the two weapons (the one in hand lit), boost bars. Right panel, under the map: the gear he wears,
    then the key items. Pausing hands control to the panels: a cursor walks them (arrows / WASD / stick, or the mouse), the name of what it's
@@ -6828,7 +6829,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   INV.items=[];invDim(ctx);
   const hdx=HUDX;if(hdx){ctx.save();ctx.translate(hdx,0);VW-=2*hdx}/* the panels hug the view: the HUD is laid out in a window only as wide as the view and its two panels */try{
   if(!VIEW.on){ctx.fillStyle='rgba(12,9,8,.55)';ctx.fillRect(0,0,VW,50)}
-  ctx.textAlign='left';ctx.font='700 14px Inter,sans-serif';let hx=10;const NSD=VIEW.on&&VIEW.side&&!CANDLE(),hy=NSD?nesStatus(ctx,12,14)+2:20;/* a side panel: life, armour and fuel big and stacked (nes-hud.js), the rest under them */
+  bombBtnCd();ctx.textAlign='left';ctx.font='700 14px Inter,sans-serif';let hx=10;const NSD=VIEW.on&&VIEW.side&&!CANDLE(),hy=NSD?nesStatus(ctx,12,14)+2:20;/* a side panel: life, armour and fuel big and stacked (nes-hud.js), the rest under them */
   if(!NSD){const seg=(x,n,v,col,emp)=>{for(let i=0;i<n;i++){ctx.fillStyle=emp;ctx.fillRect(x+i*8,hy-10,6,12);const f=clamp(v-i,0,1);if(f>0){ctx.fillStyle=col;const h=Math.max(1,Math.round(12*f));ctx.fillRect(x+i*8,hy+2-h,6,h)}/* the HUD is on its own layer, past the palette: just the colour */}return x+n*8};
    hx=seg(hx,Math.ceil(P.max),P.hp,BAR_RED,'#3a2a26')+6;{/* the poison bar (src/player/poison.js), always shown, flashing red once full */const fl=P.pois>=100&&Math.floor(t*4)%2;ctx.fillStyle=POIS_EMP;ctx.fillRect(hx,hy-8,52,5);ctx.fillStyle=fl?BAR_RED:POIS_COL;ctx.fillRect(hx,hy-8,52*P.pois/100,5);ctx.fillStyle='#4f8a86';for(let i=0;i<(P.kits||0);i++)ctx.fillRect(hx+i*7,hy-1,5,5);hx+=58}hx+=4}
   if(CANDLE()){const fx=hx+10,low=P.candle<15&&Math.floor(t*4)%2;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-8,52,5);ctx.fillStyle=low?'#ff5aa8':'#ffd27a';ctx.fillRect(fx,hy-8,52*P.candle/100,5);ctx.font='700 10px Inter,sans-serif';ctx.fillStyle='#ffd9a0';ctx.fillText('CANDLE',fx+56,hy-3);if(SHLD()){const c=P.shield>0?P.shield/(P.shMax||2.6):(P.shCh??100)/100;ctx.fillStyle='#2e2b2a';ctx.fillRect(fx,hy-2,52,3);ctx.fillStyle=P.shield>0?'#e8dcff':c>=1?'#b9a8ff':'#6a5a9a';ctx.fillRect(fx,hy-2,52*c,3);ctx.fillStyle='#c9b8ff';ctx.font='700 8px Inter,sans-serif';ctx.fillText('SHIELD',fx+56,hy+5)}ctx.font='700 14px Inter,sans-serif'}
@@ -9910,6 +9911,7 @@ function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;
   for(const R of G.rocks)if(R.y+R.d-1===j&&vx(R.x,R.x+R.w))(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);for(const Lg of G.logs||[])if(Lg.y===j&&vx(Lg.x,Lg.x+Lg.w))gDrawLog(Lg);for(const I of G.ivy||[])if(I.y===j&&vx(I.x-8,I.x+9))gDrawIvy(I);
   for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);for(const D of G.deer||[])if(Math.floor(D.y)===j&&vx(D.x-2,D.x+2))gDrawDeer(D);
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&Math.floor(b.y)===j&&vx(b.x-2,b.x+2)){gTarget(b.x-.9,b.x+.9,b.y-.9,b.y+.5);draw.beetlesFn(1,b)}
+  if(typeof rollers!=='undefined')for(const e of rollers)if(Math.floor(e.y)===j&&vx(e.x-2,e.x+2)&&SEEN(e.x,e.y,e)){gTarget(e.x-.7,e.x+.7,e.y-.9,e.y+.4);drawRoller(e)}/* the spike balls sit in the grass, like the beetles */
   if(G.crag)bogBrushDraw(j);/* the bog's dead brush */
   for(const S of G.skel||[])if(Math.floor(S.y)===j&&vx(S.x-1,S.x+1))gDrawSkel(S);for(const T of G.edgeT||[])if(T.y+1===j&&vx(T.x-7,T.x+8))gDrawTree(T);for(const T of G.trees)if(vx(T.x-7,T.x+8)){if(T.y+1===j||(j===j0&&T.y+1<j&&T.y+6>j))gDrawTree(T);const A=gTreeArt(T);for(const S of A.sl)if(T.y+S.r===j||(j===j0&&T.y+S.r<j&&T.y+S.r>j-3))gDrawTree(T,S)}// roots run out south over several rows: each row's slice goes down just before that row's grass
   if(wallMain)ctx=wallMain;gDrawGrass(j,i0,i1);if(wallMain)ctx=wallMain;gDrawLeaves(j);if(wallMain)ctx=wallMain;gDrawMist(j,i0,i1);ctx.restore();ctx=sv}
@@ -12672,16 +12674,16 @@ function rolArt(v,mir,pose,fr,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+L.base+'|
   c=pmLit(rolGrid(v,pose,fr),RL_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,RL_OX,{I:EYE_RED},null,mir);RL.c.set(k,c);return c}
 function drawRoller(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawRoller(e),TS*1.1,1.2);if(NESA&&!drawRoller.k){drawRoller.k=1;try{nesKeep(()=>drawRoller(e))}finally{drawRoller.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0,
-    pose=e.st==='roll'?'roll':e.st==='stare'?'open':'shut'/* asleep or dying: shut */,fr=pose==='roll'?Math.floor(e.fr||0)%3:0,L=pmLight(e),c=rolArt(v,mir,pose,fr,L);
+    pose=e.st==='roll'||e.st==='sleep'&&Math.hypot(e.vx||0,e.vy||0)>.3?'roll':e.st==='stare'?'open':'shut'/* asleep or dying: shut */,fr=pose==='roll'?Math.floor(e.fr||0)%3:0,L=pmLight(e),c=rolArt(v,mir,pose,fr,L);
   if(e.st==='die'&&Math.floor(e.k*16)%2)return;/* dying: it blinks out */ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */ctx.drawImage(c,px-RL_OX*u,fy-RL_OY*u,c.width*u,c.height*u);ctx.restore();
   if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-u*22,Math.max(0,e.hp/e.max)])/* a life bar once hurt */}
-function rollerQueue(vis){for(const e of rollers)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y),()=>drawRoller(e),e.x,e.y])}
+function rollerQueue(vis){if(gard)return/* outdoors: drawn in the grass rows (drawGardenRow) */;for(const e of rollers)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y),()=>drawRoller(e),e.x,e.y])}
 /* how it behaves: asleep (a spike ball sitting still) until you come near in its sight. Awake, it watches which way you face: while you look
    its way it stops dead and stares at you, eye open; the moment your back is turned it shuts the eye and rolls at you. Its spikes hurt
    whenever you touch it, and rolling into you knocks you back. Fire, the blade and bombs hurt it */
-Object.assign(RL,{RING:2.4/* the ring round you: the pair 4-5 tiles apart */,SPIN:1.4/* radians a second round the ring */,BACK:1.1/* how far off your back it must be to ram */,RAMT:1.3,RAMC:1.1,HP:24,V:6.8/* faster than you: turning your back on it never outruns it */,WAKE:9,LOOK:1.2/* half the cone you see it in, radians */,
+Object.assign(RL,{RING:2.4/* the ring round you: the pair 4-5 tiles apart */,SPIN:1.1/* radians a second round the ring */,PAIRS:4,RSTEP:1.7/* each pair that joins in circles you a ring further out */,ATK:[1.4,2.6]/* seconds between rams: at least the first, plus up to the second at random */,ATK0:1.8/* circling you before the first */,RAMT:1.3,RAMC:1.1,HP:24,V:6.8/* faster than you: turning your back on it never outruns it */,WAKE:3/* they lie still till you walk within a couple of tiles of one */,LOOK:1.2/* half the cone you see it in, radians */,
   REACT:.12/* how quick it is to open or shut */,LOST:18,BODY:.55});
-function rolFree(x,y){const r=.4;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const tx=Math.floor(x+a),ty=Math.floor(y+b);if(isSolid(tx,ty))return false;const G=gard;if(G&&G.pools)for(const Q of G.pools)if(gPondD(Q,x+a,y+b)<.3)return false}return true}
+function rolFree(x,y){const r=.4;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const tx=Math.floor(x+a),ty=Math.floor(y+b);if(isSolid(tx,ty))return false;const G=gard;if(flOv&&G&&G.forest){const o=flOv[tx+ty*W];if(o>=0&&(o===2+FLOORK.indexOf('mud')||o===2+FLOORK.indexOf('water')))return false}/* never into water or mud */if(G&&G.pools)for(const Q of G.pools)if(gPondD(Q,x+a,y+b)<.3)return false}return true}
 function rollerLive(e){return e.st!=='die'}
 /* does he face it: his facing within the cone, and nothing between */
 function rolWatched(e){const fa=(P.d8??2)*Math.PI/4,to=Math.atan2(e.y-P.y,e.x-P.x);return Math.abs(angW(to-fa))<RL.LOOK&&sightClr(P.x,P.y,e.x,e.y)}
@@ -12690,39 +12692,46 @@ function hurtRoller(e,d){if(!rollerLive(e))return;if(e.st==='sleep'){e.st='stare
   if(e.st!=='stare'){if(!(e.tk>0)){e.tk=.35;sfx('clang');burst(e.x,e.y-.3,4,'#c0607e',2)}return}
   e.hp-=d;e.flash=.1;
   /* hurt one and its partner comes rolling at you, watched or not */
-  for(const o of rollers)if(o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio){if(o.st!=='roll')sfx('skit');o.st='roll';o.k=0;o.t2=0;o.chg=2.5}
+  for(const o of rollers)if(o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio){if(o.st!=='roll')sfx('skit');o.st='roll';o.k=0;o.t2=0;o.chg=2.5;o.ram=RL.RAMT;o.rc=0}
   if(e.hp<=0){e.st='die';e.k=0;bigKills++;fuelKillDrop(e.x,e.y);bestNote('roll');award('roll');sfx('agony');splatter(e.x,e.y,1.6,null);burst(e.x,e.y,18,'#7c3a5a',4)}}
 /* a few in the forest, out on open dry ground, well apart and away from where you come in */
 function rollerPlace(){rollers=[];const G=gard;if(!G||!G.forest||G.crag||G.road)return;const[rx,ry,rw,rh]=G.rect,cand=[];
   for(let y=ry+4;y<ry+rh-4;y++)for(let x=rx+4;x<rx+rw-4;x++){const k=x+y*W;if(solid[k]||Math.hypot(x+.5-L1.start[0],y+.5-L1.start[1])<22)continue;if(rolFree(x+.5,y+.5)&&rolFree(x-.5,y+.5)&&rolFree(x+1.5,y+.5))cand.push([x+.5,y+.5])}
-  /* always in twos: three pairs, each pair 4-5 tiles apart, waking together */
+  /* always in twos: four pairs (the most in any area), each circling a spot together on opposite sides of a ring (4-5 tiles apart) till you come close */
   const mk=(x,y,g,sl,pr)=>({kind:'roll',x,y,x0:x,y0:y,h:Math.random()*6.283,st:'sleep',k:0,fr:0,hp:RL.HP,max:RL.HP,flash:0,cd:0,vx:0,vy:0,g,sl,pr,ram:0,rc:0});
-  for(let tr=0,g=0;tr<3000&&g<3&&cand.length;tr++){const[x,y]=cand[Math.floor(Math.random()*cand.length)];if(rollers.some(e=>Math.hypot(e.x-x,e.y-y)<16))continue;
-    const a=Math.random()*6.283,r2=4+Math.random(),x2=x+Math.cos(a)*r2,y2=y+Math.sin(a)*r2;if(!rolFree(x2,y2)||!sightClr(x,y,x2,y2))continue;
-    const pr={ph:0,t:-1};rollers.push(mk(x,y,g,0,pr),mk(x2,y2,g,1,pr));g++}}
+  const ringOk=(cx,cy)=>{for(let i=0;i<12;i++){const a=i/12*6.283,x=cx+Math.cos(a)*RL.RING,y=cy+Math.sin(a)*RL.RING;if(!rolFree(x,y)||!sightClr(cx,cy,x,y))return false}return true};
+  for(let tr=0,g=0;tr<3000&&g<RL.PAIRS&&cand.length;tr++){const[cx,cy]=cand[Math.floor(Math.random()*cand.length)];if(rollers.some(e=>Math.hypot(e.pr.cx-cx,e.pr.cy-cy)<16)||!ringOk(cx,cy))continue;
+    const ph=Math.random()*6.283,pr={ph,t:-1,cx,cy,hx:cx,hy:cy,at:0};rollers.push(mk(cx+Math.cos(ph)*RL.RING,cy+Math.sin(ph)*RL.RING,g,0,pr),mk(cx-Math.cos(ph)*RL.RING,cy-Math.sin(ph)*RL.RING,g,1,pr));g++}}
+/* round the pair's ring (opposite its partner), or straight at you when ramming */
+function rolMove(e,pr,dt,ram){let tx=P.x,ty=P.y,v=RL.V*1.1;if(!ram){const a=pr.ph+e.sl*Math.PI+.6/* aim a little ahead round the ring */;const rr=RL.RING+(pr.ri||0)*RL.RSTEP;tx=pr.cx+Math.cos(a)*rr;ty=pr.cy+Math.sin(a)*rr;v=e.st==='sleep'?RL.V*.55:RL.V*.8+(pr.ri||0)*1.5/* outer rings go faster to keep in step */}
+  const[sx,sy]=ram||!sightClr(e.x,e.y,tx,ty)?(ram?steerH(e.x,e.y,P.x,P.y):dirTo(e.x,e.y,pr.cx,pr.cy)):dirTo(e.x,e.y,tx,ty),l=Math.hypot(sx,sy)||1,ac=Math.min(1,dt*8);e.vx+=(sx/l*v-e.vx)*ac;e.vy+=(sy/l*v-e.vy)*ac;
+  const nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;if(rolFree(nx,e.y))e.x=nx;else e.vx*=-.3;if(rolFree(e.x,ny))e.y=ny;else e.vy*=-.3;
+  const sp=Math.hypot(e.vx,e.vy);if(sp>.2)e.h=Math.atan2(e.vy,e.vx);e.fr=(e.fr||0)+dt*sp*2.2/* the spikes turn as fast as it goes */}
 function rolStudio(e){const a=STUDIO.anim||'idle';if(a==='walk'){e.st='roll';e.fr=(e.fr||0)+1/60*9}else{e.st=a==='shut'?'shut':'stare';e.fr=0}}
 function rollerUpdate(dt){if(!rollers.length)return;
   for(const e of rollers){e.flash-=dt;e.k+=dt;e.cd-=dt;e.tk-=dt;e.chg-=dt;if(e.studio){rolStudio(e);continue}if(e.pin)continue;
     if(e.st==='die'){if(e.k>.6)e.gone=1;continue}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0)hurtRoller(e,3*dt);if(e.st==='die')continue;
     const d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x),live=state==='play'&&P.hp>0;
-    if(e.st==='sleep'){if(live&&d<RL.WAKE&&sightClr(e.x,e.y,P.x,P.y))for(const o of rollers)if(o.g===e.g&&o.st==='sleep'){o.st='roll';o.k=0;o.h=Math.atan2(P.y-o.y,P.x-o.x);if(o.pr)o.pr.ph=Math.atan2(o.y-P.y,o.x-P.x)-o.sl*Math.PI;sfx('skit')}continue}
+    const pr=e.pr||(e.pr={ph:0,t:-1,cx:e.x,cy:e.y,hx:e.x,hy:e.y,at:0}),pa=rollers.find(o=>o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio),awake=e.st!=='sleep';
+    if(pr.t!==t){pr.t=t;pr.ph+=RL.SPIN*dt*(pr.ri?RL.RING/(RL.RING+pr.ri*RL.RSTEP):1);
+      /* pairs that have seen you share one set of rings round you: the first in, the innermost; each ring a step out, turning in step with the first */
+      if(awake){const A=[...new Set(rollers.filter(o=>rollerLive(o)&&o.st!=='sleep'&&o.pr).map(o=>o.pr))].sort((a,b)=>a.wk-b.wk);pr.ri=A.indexOf(pr);if(pr.ri>0&&!A.some(q=>q!==pr&&rollers.some(o=>o.pr===pr&&o.st==='stare'))){const q=A[0];pr.ph=q.ph+pr.ri*Math.PI/4}}else pr.ri=0;/* the pair's ring turns once a frame, round their spot while idle, round you once awake */
+      if(awake&&live){pr.cx=P.x;pr.cy=P.y;pr.at-=dt;if(pr.at<=0){/* now and then one of them, picked at random, breaks off and rams you */pr.at=RL.ATK[0]+Math.random()*RL.ATK[1];const c=rollers.filter(o=>o.g===e.g&&o.st==='roll'&&!(o.ram>0)&&o.rc<=0&&sightClr(o.x,o.y,P.x,P.y));if(c.length){const o=c[Math.floor(Math.random()*c.length)];o.ram=RL.RAMT;sfx('skit')}}}
+      else{pr.cx=pr.hx;pr.cy=pr.hy}}
+    if(e.st==='sleep'){/* idling: the pair roll round their spot, eyes shut, till you walk within a couple of tiles of one */
+      if(live&&d<RL.WAKE&&sightClr(e.x,e.y,P.x,P.y)){for(const o of rollers)if(o.g===e.g&&o.st==='sleep'){o.st='roll';o.k=0}pr.wk=t;pr.ph=Math.atan2(e.y-P.y,e.x-P.x)-e.sl*Math.PI;pr.at=RL.ATK0+Math.random()*RL.ATK[1]*.5;sfx('skit')}
+      rolMove(e,pr,dt,0);continue}
     if(!live){e.vx=e.vy=0;continue}/* once awake it never gives up on you */
-    const seen=rolWatched(e);
-    const pa=rollers.find(o=>o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio),fa=(P.d8??2)*Math.PI/4,off=o=>Math.abs(angW(Math.atan2(o.y-P.y,o.x-P.x)-fa));
-    if(e.st==='stare'){/* stock still, the eye on you; it turns to keep you in it. Only one of a pair stares at a time: the one you look straight at */e.vx=e.vy=0;e.h=toP;if(pa&&pa.st==='stare'&&off(pa)<off(e)){e.st='roll';e.k=0;e.t2=0}else if(!seen){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='roll';e.k=0;e.t2=0;sfx('skit')}}else e.t2=0}
-    else if(e.st==='roll'){/* eye shut. The pair circle you together, on opposite sides of a ring; whichever is behind you rams you */if(seen&&!(e.chg>0)&&!(e.ram>0)&&!(pa&&pa.st==='stare'&&off(pa)<off(e))){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='stare';e.k=0;e.t2=0;e.vx=e.vy=0;continue}}else e.t2=0;
-      const pr=e.pr||(e.pr={ph:0,t:-1}),toE=Math.atan2(e.y-P.y,e.x-P.x);
-      if(pr.t!==t){pr.t=t;pr.ph+=RL.SPIN*dt}/* the ring turns once a frame for the pair */
-      if(pa&&pa.st==='stare')pr.ph=Math.atan2(pa.y-P.y,pa.x-P.x)-pa.sl*Math.PI/* its partner stares: it swings round to the far side */;
-      e.ram-=dt;e.rc-=dt;
-      if(!(e.ram>0)&&e.rc<=0&&!(pa&&pa.ram>0)&&(e.chg>0||(pa&&pa.st==='stare')||Math.abs(angW(toE-fa))>Math.PI-RL.BACK)&&sightClr(e.x,e.y,P.x,P.y)){e.ram=RL.RAMT;sfx('skit')}
-      let tx=P.x,ty=P.y,v=RL.V*1.1;if(!(e.ram>0)){const a=pr.ph+e.sl*Math.PI+.6/* aim a little ahead round the ring */;tx=P.x+Math.cos(a)*RL.RING;ty=P.y+Math.sin(a)*RL.RING;v=RL.V*.8}
-      const[sx,sy]=e.ram>0||!sightClr(e.x,e.y,tx,ty)?steerH(e.x,e.y,P.x,P.y):dirTo(e.x,e.y,tx,ty),l=Math.hypot(sx,sy)||1,ac=Math.min(1,dt*8);e.vx+=(sx/l*v-e.vx)*ac;e.vy+=(sy/l*v-e.vy)*ac;
-      const nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;if(rolFree(nx,e.y))e.x=nx;else e.vx*=-.3;if(rolFree(e.x,ny))e.y=ny;else e.vy*=-.3;
-      const sp=Math.hypot(e.vx,e.vy);if(sp>.2)e.h=Math.atan2(e.vy,e.vx);e.fr=(e.fr||0)+dt*sp*2.2/* the spikes turn as fast as it goes */}
+    const seen=rolWatched(e),fa=(P.d8??2)*Math.PI/4,off=o=>Math.abs(angW(Math.atan2(o.y-P.y,o.x-P.x)-fa));
+    e.ram-=dt;e.rc-=dt;
+    if(e.st==='stare'){/* stock still, the eye on you; it turns to keep you in it. Only one of a pair stares at a time: the one you look straight at */e.vx=e.vy=0;e.h=toP;if(pa&&pa.st==='stare'&&off(pa)<off(e)){e.st='roll';e.k=0;e.t2=0}else if(!seen||e.ram>0){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT||e.ram>0){e.st='roll';e.k=0;e.t2=0;sfx('skit')}}else e.t2=0}
+    else if(e.st==='roll'){/* eye shut: circling you with its partner, or ramming */if(seen&&!(e.ram>0)&&!(pa&&pa.st==='stare'&&off(pa)<off(e))){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='stare';e.k=0;e.t2=0;e.vx=e.vy=0;continue}}else e.t2=0;
+      if(pa&&pa.st==='stare')pr.ph=Math.atan2(pa.y-P.y,pa.x-P.x)-pa.sl*Math.PI/* its partner stares: it keeps to the far side, behind you */;
+      rolMove(e,pr,dt,e.ram>0)}
     /* the spikes: touching it hurts; rolling into you knocks you back */
     if(d<RL.BODY+.35&&e.cd<=0){e.cd=.9;hurtPlayer(1);const kb=e.st==='roll'?7:4;P.vx=Math.cos(toP)*kb;P.vy=Math.sin(toP)*kb;shake=Math.max(shake,.3);burst(P.x,P.y,5,'#7c3a5a',2.5);if(e.st==='roll'){e.vx*=-.4;e.vy*=-.4;e.ram=0;e.rc=RL.RAMC}}
+    if(e.ram<=0&&e.ram>-dt*1.5)e.rc=Math.max(e.rc,RL.RAMC)/* a ram that missed: back to the ring for a moment */
     if(d<RL.BODY+.3&&d>0){const p=RL.BODY+.3-d,nx=e.x-Math.cos(toP)*p,ny=e.y-Math.sin(toP)*p;if(rolFree(nx,ny)){e.x=nx;e.y=ny}}
     for(const o of rollers)if(o!==e&&rollerLive(o)){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<1.3&&dd>0){const p=(1.3-dd)*.5;if(rolFree(e.x+dx/dd*p,e.y+dy/dd*p)){e.x+=dx/dd*p;e.y+=dy/dd*p}}}}
   rollers=rollers.filter(e=>!e.gone)}
