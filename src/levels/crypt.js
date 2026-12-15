@@ -89,7 +89,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
         for(let b=1;b<=len;b++)PW(sx,up?yy-b:yy+1+b,1)}
       /* one or two left square in a short row between the lines */if(dy+5<h-2){const sx=x+2+Math.floor(Math.random()*(w-8));for(let a=0;a<3;a++)PW(sx+a,yy+4,0)}})}}
   // the refectory: two long tables down its length in sections, laid for a meal, chairs along both sides facing in
-  {const r=RR('swarm_ref');if(r){const[x,y,w,h]=r;for(const tx of[x+3,x+w-5])for(let ty=y+3;ty+6<=y+h-3;ty+=9){if(!block(tx,ty,2,6,FT.TABLE,2))continue;for(let b=0;b<6;b++){feast[tx+(ty+b)*W]=feast[tx+1+(ty+b)*W]=1;if(Math.random()<.8)put(tx-1,ty+b,FT.CHAIR,2,1);if(Math.random()<.8)put(tx+2,ty+b,FT.CHAIR,2,3)}}cand(x+1,y);cand(x+w-2,y)}}
+  {const r=RR('swarm_ref');if(r){const[x,y,w,h]=r;for(const tx of[x+3,x+w-5])for(let ty=y+3;ty+6<=y+h-3;ty+=9){if(!block(tx,ty,2,6,FT.TABLE,2))continue;for(let b=0;b<6;b++){feast[tx+(ty+b)*W]=feast[tx+1+(ty+b)*W]=1;/* a chair every other place, staggered across the table, so there's room between them */if(b%2===0)put(tx-1,ty+b,FT.CHAIR,2,1);else put(tx+2,ty+b,FT.CHAIR,2,3)}}cand(x+1,y);cand(x+w-2,y)}}
   // the kitchen: a cauldron, barrels, sacks
   {const r=RR('ab_kitchen');if(r){const[x,y,w,h]=r,K=(a,b,f,v,d)=>{const k=x+a+(y+b)*W;if((solid[k]&&solid[k]!==11)||AB[k]<0||a<2&&b>=2&&b<=7)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true}/* the way in from the refectory (west) kept clear */;
     for(let a=2;a<6;a++)K(a,0,FT.SHELF,2);K(w-4,0,FT.OVEN,10);K(w-3,0,FT.OVEN,10);K(w-2,1,FT.CAULD,10);/* shelves of crocks, the bread oven, the great pot */
@@ -144,7 +144,7 @@ function cryptRooms(chests){const M=L1.rmMask=new Uint8Array(N),rooms=L1.regions
   const withChest=rooms.map((_,q)=>q).sort(()=>Math.random()-.5).slice(0,2);
   rooms.forEach((r,q)=>{const[x,y,w,h]=r.rects[0],mx=x+(w>>1);
     if(r.mk==='chapel'){run(mx-1,y,3,FT.ALTAR,2);for(const py of[y+3,y+5]){run(x+2,py,4,FT.PEW,2);run(x+w-6,py,4,FT.PEW,2)}}
-    else if(r.mk==='scriptorium'){for(let a=1;a<w-1;a+=5)run(x+a,y,3,FT.SHELF,2);for(const tx of[x+3,x+w-6])if(block(tx,y+3,3,1,FT.TABLE,2)){for(let a=0;a<3;a+=2){put(tx+a,y+2,FT.CHAIR,2,2);put(tx+a,y+4,FT.CHAIR,2,0)}}put(x+1,y+h-2,FT.CANDST,2)}
+    else if(r.mk==='scriptorium'){for(let a=1;a<w-1;a+=5)run(x+a,y,3,FT.SHELF,2);for(const tx of[x+3,x+w-6])if(block(tx,y+3,3,1,FT.TABLE,2)){put(tx,y+2,FT.CHAIR,2,2);put(tx+2,y+4,FT.CHAIR,2,0)/* one each side, at opposite ends */}put(x+1,y+h-2,FT.CANDST,2)}
     else if(r.mk==='dormitory'){for(let a=1;a<w-1;a+=3)block(x+a,y,1,2,FT.BED,2);put(x+w-2,y+h-2,FT.STABLE,2);put(x+1,y+h-2,FT.STABLE,2)}
     else{/* the cellar */block(x+1,y+1,2,2,FT.BARREL,3);block(x+w-3,y+1,2,2,FT.BARREL,3);block(x+w-3,y+h-3,2,2,FT.CRATE,2);put(mx,y+1,FT.CAULD,2);run(x+4,y,4,FT.SHELF,2)}
     if(withChest.includes(q)){/* then the chest, against the north wall in a gap the furniture left */const sp=[];for(let a=1;a<w-2;a++)if(free(x+a,y)&&free(x+a+1,y))sp.push(x+a);if(sp.length){const cx=sp[Math.floor(Math.random()*sp.length)],ks=[cx+y*W,cx+1+y*W];for(const k of ks){solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}chests.push({x:cx,y,ks,t:0})}}})}

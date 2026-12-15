@@ -4,7 +4,7 @@
 // Each tile keeps its own seed (FSH.seed) so its art doesn't change when it moves, and what's on a table lags behind a shove (FSH.ox/oy, in art px):
 // pushed far enough off the trailing edge it falls and breaks on the floor (tblFall -> tblBits). Furniture crashes alert nothing.
 const SHOVE_FT=new Set([FT.CHAIR,FT.TABLE,FT.STABLE,FT.TIPPED,FT.PEW,FT.BED,FT.BARREL,FT.CRATE,FT.BLOCK,FT.SACK,FT.STALL,FT.BIER,FT.DESK].filter(v=>v!=null));
-const SHOVE={start:.15,chairCr:.3,vPl:22,vBig:30,vN:.04,jam:2,cost:{chair:1,big:1}};/* v: art px a second while pushed, slower the more tiles (vN) */
+const SHOVE={start:.15,chairCr:.08,vPl:22,vBig:30,vN:.04,jam:2,cost:{chair:1,big:1}};/* v: art px a second while pushed, slower the more tiles (vN) */
 const FSH={f:null,seed:null,ox:null,oy:null,px:null,py:null};let shoves=new Map(),tblFall=[],tblBits=[];
 function fshInit(){if(FSH.f===furn&&FSH.seed&&FSH.seed.length===N)return;FSH.f=furn;FSH.seed=new Int32Array(N);FSH.ox=new Int8Array(N);FSH.oy=new Int8Array(N);FSH.px=new Float32Array(N);FSH.py=new Float32Array(N);shoves=new Map();tblFall=[];tblBits=[]}
 /* the tile a piece's art was made for (its hash), wherever it has been pushed since */
@@ -35,6 +35,9 @@ function furnPush(k,dx,dy,o,pow,dt){if(!shovable(k)||(!dx&&!dy))return false;fsh
   if(S.fr===draw.fn)return false;S.fr=draw.fn;S.acc+=dt;const pl=o===P,big=!pl||sum>2,hold=chair?(pl?.1:SHOVE.chairCr):SHOVE.start;if(S.acc<hold)return false;if(chair)S.acc=-.15;
   /* driven into another loose piece: that one takes the shove too (a chair pushed into a table moves the table, a table pushed into a chair tips it) */
   const chain=()=>{const j=pc.map(q=>q+dx+dy*W).find(j=>!pc.includes(j)&&shovable(j));if(j==null||(furnPush.d|0)>=3)return;furnPush.d=(furnPush.d|0)+1;try{const sv=shoves.get(Math.min(...shovePiece(j)));if(sv&&sv.fr===draw.fn)sv.fr=-1;furnPush(j,dx,dy,o,pow,dt)}finally{furnPush.d--}};
+  /* a creature leaning on a chair slides it aside, out of its way (the side away from it first, else a step on and aside), and only drives it on ahead or into the next piece when both sides are shut */
+  if(chair&&!pl){const kx=k%W+.5,ky=((k/W)|0)+.5,off=dx?ky-o.y:kx-o.x,s=Math.abs(off)>.08?Math.sign(off):(Math.random()<.5?1:-1),fr=(a,b)=>chairOpen(k+a+b*W,k)&&!shoveOcc(k+a+b*W,o);
+    for(const f of[0,1])for(const q of[s,-s]){const a=dx?dx*f:q,b=dx?q:dy*f;if(fr(a,b)){bumpChair(k,a,b,false,o);return true}}/* aside, else aside and on */if(fr(dx,dy))bumpChair(k,dx,dy,false,o);else chain();return true}
   if(chair){if(!chairOpen(k+dx+dy*W,k))chain();else bumpChair(k,dx,dy,pl&&Math.hypot(P.vx,P.vy)>3.5,o);return true}
   /* it slides smoothly while pushed (you slowly, creatures harder); it sits off its tile by up to half a tile (art px), then takes the next tile if there's room */
   const v=(big?SHOVE.vBig:SHOVE.vPl)/(1+SHOVE.vN*n),A=dx?FSH.px:FSH.py,dir=dx||dy;let nv=A[k]+dir*v*dt,cur=pc;

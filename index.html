@@ -1234,7 +1234,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
         for(let b=1;b<=len;b++)PW(sx,up?yy-b:yy+1+b,1)}
       /* one or two left square in a short row between the lines */if(dy+5<h-2){const sx=x+2+Math.floor(Math.random()*(w-8));for(let a=0;a<3;a++)PW(sx+a,yy+4,0)}})}}
   // the refectory: two long tables down its length in sections, laid for a meal, chairs along both sides facing in
-  {const r=RR('swarm_ref');if(r){const[x,y,w,h]=r;for(const tx of[x+3,x+w-5])for(let ty=y+3;ty+6<=y+h-3;ty+=9){if(!block(tx,ty,2,6,FT.TABLE,2))continue;for(let b=0;b<6;b++){feast[tx+(ty+b)*W]=feast[tx+1+(ty+b)*W]=1;if(Math.random()<.8)put(tx-1,ty+b,FT.CHAIR,2,1);if(Math.random()<.8)put(tx+2,ty+b,FT.CHAIR,2,3)}}cand(x+1,y);cand(x+w-2,y)}}
+  {const r=RR('swarm_ref');if(r){const[x,y,w,h]=r;for(const tx of[x+3,x+w-5])for(let ty=y+3;ty+6<=y+h-3;ty+=9){if(!block(tx,ty,2,6,FT.TABLE,2))continue;for(let b=0;b<6;b++){feast[tx+(ty+b)*W]=feast[tx+1+(ty+b)*W]=1;/* a chair every other place, staggered across the table, so there's room between them */if(b%2===0)put(tx-1,ty+b,FT.CHAIR,2,1);else put(tx+2,ty+b,FT.CHAIR,2,3)}}cand(x+1,y);cand(x+w-2,y)}}
   // the kitchen: a cauldron, barrels, sacks
   {const r=RR('ab_kitchen');if(r){const[x,y,w,h]=r,K=(a,b,f,v,d)=>{const k=x+a+(y+b)*W;if((solid[k]&&solid[k]!==11)||AB[k]<0||a<2&&b>=2&&b<=7)return false;solid[k]=v;furn[k]=f;fdir[k]=d||0;return true}/* the way in from the refectory (west) kept clear */;
     for(let a=2;a<6;a++)K(a,0,FT.SHELF,2);K(w-4,0,FT.OVEN,10);K(w-3,0,FT.OVEN,10);K(w-2,1,FT.CAULD,10);/* shelves of crocks, the bread oven, the great pot */
@@ -1289,7 +1289,7 @@ function cryptRooms(chests){const M=L1.rmMask=new Uint8Array(N),rooms=L1.regions
   const withChest=rooms.map((_,q)=>q).sort(()=>Math.random()-.5).slice(0,2);
   rooms.forEach((r,q)=>{const[x,y,w,h]=r.rects[0],mx=x+(w>>1);
     if(r.mk==='chapel'){run(mx-1,y,3,FT.ALTAR,2);for(const py of[y+3,y+5]){run(x+2,py,4,FT.PEW,2);run(x+w-6,py,4,FT.PEW,2)}}
-    else if(r.mk==='scriptorium'){for(let a=1;a<w-1;a+=5)run(x+a,y,3,FT.SHELF,2);for(const tx of[x+3,x+w-6])if(block(tx,y+3,3,1,FT.TABLE,2)){for(let a=0;a<3;a+=2){put(tx+a,y+2,FT.CHAIR,2,2);put(tx+a,y+4,FT.CHAIR,2,0)}}put(x+1,y+h-2,FT.CANDST,2)}
+    else if(r.mk==='scriptorium'){for(let a=1;a<w-1;a+=5)run(x+a,y,3,FT.SHELF,2);for(const tx of[x+3,x+w-6])if(block(tx,y+3,3,1,FT.TABLE,2)){put(tx,y+2,FT.CHAIR,2,2);put(tx+2,y+4,FT.CHAIR,2,0)/* one each side, at opposite ends */}put(x+1,y+h-2,FT.CANDST,2)}
     else if(r.mk==='dormitory'){for(let a=1;a<w-1;a+=3)block(x+a,y,1,2,FT.BED,2);put(x+w-2,y+h-2,FT.STABLE,2);put(x+1,y+h-2,FT.STABLE,2)}
     else{/* the cellar */block(x+1,y+1,2,2,FT.BARREL,3);block(x+w-3,y+1,2,2,FT.BARREL,3);block(x+w-3,y+h-3,2,2,FT.CRATE,2);put(mx,y+1,FT.CAULD,2);run(x+4,y,4,FT.SHELF,2)}
     if(withChest.includes(q)){/* then the chest, against the north wall in a gap the furniture left */const sp=[];for(let a=1;a<w-2;a++)if(free(x+a,y)&&free(x+a+1,y))sp.push(x+a);if(sp.length){const cx=sp[Math.floor(Math.random()*sp.length)],ks=[cx+y*W,cx+1+y*W];for(const k of ks){solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}chests.push({x:cx,y,ks,t:0})}}})}
@@ -7081,7 +7081,7 @@ function tblSlot(k){if(furn[k]!==FT.TABLE)return null;const sh=ftopOf(k);if(!sh)
 // Each tile keeps its own seed (FSH.seed) so its art doesn't change when it moves, and what's on a table lags behind a shove (FSH.ox/oy, in art px):
 // pushed far enough off the trailing edge it falls and breaks on the floor (tblFall -> tblBits). Furniture crashes alert nothing.
 const SHOVE_FT=new Set([FT.CHAIR,FT.TABLE,FT.STABLE,FT.TIPPED,FT.PEW,FT.BED,FT.BARREL,FT.CRATE,FT.BLOCK,FT.SACK,FT.STALL,FT.BIER,FT.DESK].filter(v=>v!=null));
-const SHOVE={start:.15,chairCr:.3,vPl:22,vBig:30,vN:.04,jam:2,cost:{chair:1,big:1}};/* v: art px a second while pushed, slower the more tiles (vN) */
+const SHOVE={start:.15,chairCr:.08,vPl:22,vBig:30,vN:.04,jam:2,cost:{chair:1,big:1}};/* v: art px a second while pushed, slower the more tiles (vN) */
 const FSH={f:null,seed:null,ox:null,oy:null,px:null,py:null};let shoves=new Map(),tblFall=[],tblBits=[];
 function fshInit(){if(FSH.f===furn&&FSH.seed&&FSH.seed.length===N)return;FSH.f=furn;FSH.seed=new Int32Array(N);FSH.ox=new Int8Array(N);FSH.oy=new Int8Array(N);FSH.px=new Float32Array(N);FSH.py=new Float32Array(N);shoves=new Map();tblFall=[];tblBits=[]}
 /* the tile a piece's art was made for (its hash), wherever it has been pushed since */
@@ -7112,6 +7112,9 @@ function furnPush(k,dx,dy,o,pow,dt){if(!shovable(k)||(!dx&&!dy))return false;fsh
   if(S.fr===draw.fn)return false;S.fr=draw.fn;S.acc+=dt;const pl=o===P,big=!pl||sum>2,hold=chair?(pl?.1:SHOVE.chairCr):SHOVE.start;if(S.acc<hold)return false;if(chair)S.acc=-.15;
   /* driven into another loose piece: that one takes the shove too (a chair pushed into a table moves the table, a table pushed into a chair tips it) */
   const chain=()=>{const j=pc.map(q=>q+dx+dy*W).find(j=>!pc.includes(j)&&shovable(j));if(j==null||(furnPush.d|0)>=3)return;furnPush.d=(furnPush.d|0)+1;try{const sv=shoves.get(Math.min(...shovePiece(j)));if(sv&&sv.fr===draw.fn)sv.fr=-1;furnPush(j,dx,dy,o,pow,dt)}finally{furnPush.d--}};
+  /* a creature leaning on a chair slides it aside, out of its way (the side away from it first, else a step on and aside), and only drives it on ahead or into the next piece when both sides are shut */
+  if(chair&&!pl){const kx=k%W+.5,ky=((k/W)|0)+.5,off=dx?ky-o.y:kx-o.x,s=Math.abs(off)>.08?Math.sign(off):(Math.random()<.5?1:-1),fr=(a,b)=>chairOpen(k+a+b*W,k)&&!shoveOcc(k+a+b*W,o);
+    for(const f of[0,1])for(const q of[s,-s]){const a=dx?dx*f:q,b=dx?q:dy*f;if(fr(a,b)){bumpChair(k,a,b,false,o);return true}}/* aside, else aside and on */if(fr(dx,dy))bumpChair(k,dx,dy,false,o);else chain();return true}
   if(chair){if(!chairOpen(k+dx+dy*W,k))chain();else bumpChair(k,dx,dy,pl&&Math.hypot(P.vx,P.vy)>3.5,o);return true}
   /* it slides smoothly while pushed (you slowly, creatures harder); it sits off its tile by up to half a tile (art px), then takes the next tile if there's room */
   const v=(big?SHOVE.vBig:SHOVE.vPl)/(1+SHOVE.vN*n),A=dx?FSH.px:FSH.py,dir=dx||dy;let nv=A[k]+dir*v*dt,cur=pc;
