@@ -161,6 +161,7 @@ world/ledges.js
 outdoors/props/fallen_log.js
 outdoors/props/forest_tree.js
 outdoors/crags.js
+outdoors/highlands.js
 outdoors/bog.js
 player/act.js
 outdoors/deer.js

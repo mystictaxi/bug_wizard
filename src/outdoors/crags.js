@@ -140,7 +140,7 @@ piece('waterfall',{kind:'terrain',label:'Waterfall (toxic; old crags, no map pla
 // split by a ridge into a lit west face and a shadowed east face, banded by the rock's layers (a dark crack, a pale edge under it), notched
 // along its sides, crusted with orange lichen in patches, thickest on the lit faces. Drawn flat in the NES tones with a black outline, so it
 // needs no flattening; lit like the boulders (gProp: propTone and rimLight, half the flame warmth, the forest's moon rim on top).
-function gCragArt(R){if(R.stump)return gStumpArt(R);if(R.hut)return gHutArt(R);if(R.ruin)return gRuinArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
+function gCragArt(R){if(R.bone)return gBoneArt(R);if(R.vent)return gVentArt(R);if(R.stump)return gStumpArt(R);if(R.hut)return gHutArt(R);if(R.ruin)return gRuinArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,O=new Uint8Array(W0*H0),T=new Int8Array(W0*H0).fill(-1);
   const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)};
   // the slabs: spread across the footprint, back rows first, the tallest toward the middle and back
