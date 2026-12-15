@@ -19,8 +19,8 @@ function ladHatch(){for(const L of LADS){if(L.out)continue;const cx=L.hx+1,cy=L.
 const LAD_SAY={burning:"It's burning.",burnt:'Burnt through.'};
 /* the Action button's target: the ladder at his feet, or the hatch beside him */
 function ladTarget(){if(!LADS.length||P.lad)return null;
-  {const L=ladFoot();if(L)return{k:L.burn>0||L.burnt?'burnt':'climb',go:()=>ladGo(L,1),x:L.cx+1.1,y:L.y-.4}}
-  {const L=ladHatch();if(L)return{k:L.burn>0||L.burnt?'drop':'down',go:()=>ladGo(L,-1),x:L.hx+2.1,y:L.hy+.2}}
+  {const L=ladFoot();if(L)return{k:L.burn>0||L.burnt?'burnt':'climb',go:()=>ladGo(L,1),x:L.cx,y:L.y-1.3}}
+  {const L=ladHatch();if(L)return{k:L.burn>0||L.burnt?'drop':'down',go:()=>ladGo(L,-1),x:L.hx+1,y:L.hy+.2}}
   return null}
 function ladGo(L,dir){if(dir>0&&(L.burn>0||L.burnt)){sayWhy(L.burn>0?LAD_SAY.burning:LAD_SAY.burnt);sfx('rattle');return}
   P.lad={L,dir,ph:dir>0?'up':L.burn>0||L.burnt?'drop':'in',t:0,z:0};P.vx=P.vy=0;burnHeld=false;sfx('step');

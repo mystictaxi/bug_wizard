@@ -7978,8 +7978,8 @@ function ladHatch(){for(const L of LADS){if(L.out)continue;const cx=L.hx+1,cy=L.
 const LAD_SAY={burning:"It's burning.",burnt:'Burnt through.'};
 /* the Action button's target: the ladder at his feet, or the hatch beside him */
 function ladTarget(){if(!LADS.length||P.lad)return null;
-  {const L=ladFoot();if(L)return{k:L.burn>0||L.burnt?'burnt':'climb',go:()=>ladGo(L,1),x:L.cx+1.1,y:L.y-.4}}
-  {const L=ladHatch();if(L)return{k:L.burn>0||L.burnt?'drop':'down',go:()=>ladGo(L,-1),x:L.hx+2.1,y:L.hy+.2}}
+  {const L=ladFoot();if(L)return{k:L.burn>0||L.burnt?'burnt':'climb',go:()=>ladGo(L,1),x:L.cx,y:L.y-1.3}}
+  {const L=ladHatch();if(L)return{k:L.burn>0||L.burnt?'drop':'down',go:()=>ladGo(L,-1),x:L.hx+1,y:L.hy+.2}}
   return null}
 function ladGo(L,dir){if(dir>0&&(L.burn>0||L.burnt)){sayWhy(L.burn>0?LAD_SAY.burning:LAD_SAY.burnt);sfx('rattle');return}
   P.lad={L,dir,ph:dir>0?'up':L.burn>0||L.burnt?'drop':'in',t:0,z:0};P.vx=P.vy=0;burnHeld=false;sfx('step');
@@ -11356,12 +11356,11 @@ function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)
   if(P.plank)return{k:'lay',go:bogLPKey};
   {const l=ladTarget();if(l)return l}
   {const l=towerAct()||twInAct();if(l)return l}/* the bog tower's ladders and chest */
-  {const b=cryptBellNear();if(b)return{k:'bell',go:cryptRing,x:b.x+1.1,y:b.y-.2}}
-  {const d=wdNear();if(d){/* a door: the arrow stands over the leaf nearest him, clear of his hood */const mx=P.y>d.y+.5?d.x+d.w/2:Math.min(d.x+d.w-.5,Math.max(d.x+.5,P.x+(P.x<d.x+d.w/2?1.1:-1.1)));
+  {const b=cryptBellNear();if(b)return{k:'bell',go:cryptRing,x:b.x,y:b.y-.2}}
+  {const d=wdNear();if(d){/* a door: every Action arrow stands centred over the thing it works */const mx=d.x+d.w/2;
     return{k:d.locked||d.bar&&wdBarred(d)?'locked':'door',go:()=>wdOpen(d),x:mx,y:d.y-1.5}}}
-  {const f=abNear();if(f)return{k:f.state==='ask'?'help':'talk',go:()=>abTalk(f),x:f.x+(P.x<f.x?1:-1)*.9,y:f.y-.6}}/* the monastery survivor */
-  const L=bogLPNear();if(L){/* the arrow stands over the plank a little to one side of him, so it never sits on his hood */const ux=Math.cos(L.a),uy=Math.sin(L.a),h=L.len/2-.4;let bt=0,bs=1e9;for(let q=-h;q<=h;q+=.1){const x=L.x+ux*q,y=L.y+uy*q,d=Math.abs(Math.abs(x-P.x)-1.1)+(y<P.y-2.2||y>P.y+.6?0:Math.abs(x-P.x)<.8?3:0);if(d<bs){bs=d;bt=q}}
-    return{k:'lift',go:bogLPKey,x:L.x+ux*bt,y:L.y+uy*bt}}
+  {const f=abNear();if(f)return{k:f.state==='ask'?'help':'talk',go:()=>abTalk(f),x:f.x,y:f.y-.8}}/* the monastery survivor */
+  const L=bogLPNear();if(L)return{k:'lift',go:bogLPKey,x:L.x,y:L.y}/* over the plank's middle */
   {const v=dtrLeaveNear();if(v)return v}
   {const m=mountAct(false);if(m)return m}/* the beetle: climb on */
   {const d=cndNear();if(d)return{k:'cndup',go:cndTake,x:d.x,y:d.y+.55-(14+cndH(d.n))/16}}/* the magic candle that's down: take it back up; the arrow centred just over its flame */
@@ -12403,7 +12402,7 @@ function towerOff(T){if(P.onShell===T)P.onShell=null;T.lv=undefined;towerSolid(T
 const TWR_CL=1.15;/* s up a ladder */
 function towerLad(T,n){const x=T.x+(n===1?TWR.L1X:TWR.L2X),fy=T.y+(n===1?TWR.FC:TWR.RC)/16+.85,ty=T.y+(n===1?TWR.FC:TWR.RC)/16-.75;return{x,fy,ty,z0:towerLvZ(T,n-1),z1:towerLvZ(T,n)}}
 function towerAct(){const T=bogTowers[0];if(!T||P.onShell!==T||P.lad||P.plank)return null;if(!TWR_CUT){/* up top: down through the hatch, back inside */const[hx,hy]=towerHatch(T);if(Math.abs(P.x-hx)<1.5&&Math.abs(P.y-hy)<1.2)return{k:"down",go:towerInFromTop,x:hx+1.1,y:hy-.6-towerLift(T)};return null}const lv=T.lv??2,lf=towerLift(T),near=(x,y,r)=>Math.abs(P.x-x)<.8&&Math.abs(P.y-y)<(r||.8);
-  for(const n of[1,2]){const L=towerLad(T,n);if(lv===n-1&&near(L.x,L.fy))return{k:'climb',go:()=>towerClimb(T,n,1),x:L.x+1.1,y:L.fy-.4-lf};if(lv===n&&near(L.x,L.ty,1))return{k:'down',go:()=>towerClimb(T,n,-1),x:L.x+1.1,y:L.ty-.4-lf}}
+  for(const n of[1,2]){const L=towerLad(T,n);if(lv===n-1&&near(L.x,L.fy))return{k:'climb',go:()=>towerClimb(T,n,1),x:L.x,y:L.fy-1.3-lf};if(lv===n&&near(L.x,L.ty,1))return{k:'down',go:()=>towerClimb(T,n,-1),x:L.x,y:L.ty-.4-lf}}
   if(lv===1&&T.chest!==2&&Math.hypot(P.x-(T.x+TWR.CHX),P.y-(T.y+TWR.CHY+.6))<1.4)return{k:'chest',go:()=>towerChest(T),x:T.x+TWR.CHX,y:T.y+TWR.CHY-.6-lf};
   return null}
 function towerClimb(T,n,dir){const L=towerLad(T,n);towerLv(T,n-1);towerSolid(T,0);P.lad={tw:1,T,n,dir,t:0,z:dir>0?L.z0:L.z1,L:{hy:0}};P.x=L.x;P.y=dir>0?L.fy:L.ty;P.vx=P.vy=0;burnHeld=false;sfx('step')}
