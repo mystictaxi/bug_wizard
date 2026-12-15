@@ -15,4 +15,4 @@ function nesStatus(c,x,y){const px=2,lab=(s,col)=>{nesText(c,s,x,y,px,col);y+=5*
   y=cndPanel(c,x,y);y=invGearLeft(c,x,y);return y}
 /* the phone's Bomb button dims while the next bomb isn't ready */let bombBtnDim=-1;function bombBtnCd(){const v=t-bombT<BOMB_CD?1:0;if(v===bombBtnDim)return;bombBtnDim=v;const b=document.getElementById('bombBtn');if(b)b.style.opacity=v?'.45':''}
 /* the left panel's column sits as far from the view's left edge as the minimap's box sits from its right edge (its widest row, the candle, flush with that line) */
-const HUD_COLW=148;function hudLeftX(hdx){const vl=VIEW.x-hdx,vr=VIEW.x+VIEW.w-hdx,gap=mm&&!BOSSM&&!SCHEM&&!PUBM?Math.max(4,VW-W*mmS()-16-4-vr):12;return Math.max(8,Math.round(vl-gap-HUD_COLW))}
+const HUD_COLW=148;function hudLeftX(hdx){const vl=VIEW.x-hdx,vr=VIEW.x+VIEW.w-hdx,gap=HUD_GAP;return Math.max(8,Math.round(vl-gap-HUD_COLW))}
