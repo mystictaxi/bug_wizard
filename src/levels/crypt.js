@@ -81,13 +81,10 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   {const r=RR('ab_nightn');if(r){const d=wdPlace(r[0],r[1]+r[3]-1,r[2],{locked:1,sw:-1});d.burn=[r[0]+r[2]/2,r[1]+r[3]+2.2];L1.nightDoor=d}}
   // the choir: candle stands either side of the north door, the stalls down both walls
   {const r=RR('ab_choir');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)-3;L1.altar=null;/* the high altar on its stepped stage, a walk left behind it to the north wall (the false wall opens behind the altar) */{const c=cover(m,y+4,7,2,FT.HALTAR);if(c){L1.altar={x:m+3.5,y:y+4.6};/* its block and cross stand up over the two rows behind it: those are solid too, so no one goes in behind and vanishes (a one-row walk stays along the north wall) */for(let b=1;b<4;b++)for(let a=0;a<7;a++){const k=m+a+(y+b)*W;if(solid[k]&&solid[k]!==11)continue;solid[k]=2;furn[k]=FT.HALTAR;coverOf[k]=c.id;c.tiles.push(k)}c.left=c.tiles.length}}const pn=Math.floor((w-6)/2)-1;for(let q=11;q<h-1;q+=2){run(x+2,y+q,pn,FT.PEW,2,0);run(x+w-2-pn,y+q,pn,FT.PEW,2,0)}/* pews in its south half, facing north to the altar end; the dead stand in the north */}}
-  // the nave: the pews shoved about when the dead got up, some still in rows, some slewed round end-on, so the way south to the bell winds through them
-  {const r=RR('ab_nave');if(r){const[x,y,w,h]=r,PW=(a,b,d)=>{const k=a+b*W;if(a<=x||a>=x+w-1||solid[k]===7)return;put(a,b,FT.PEW,2,d)};
-    [[5,1],[13,0],[21,1],[29,0],[37,1]].forEach(([dy,gapE],q)=>{if(dy>=h-3)return;const yy=y+dy,g0=gapE?x+w-6:x+2;
-      /* a line of pews across, broken where they were shoved apart: the gap you get through, on alternate sides */for(let a=1;a<w-1;a++){const xx=x+a;if(xx>=g0&&xx<g0+4||a%5===0)continue/* pews of four, a gap between: no long benches */;PW(xx,yy+((a+q)%7<2?1:0),0)}
-      /* pews slewed round end-on off the line, up and down it, making pockets; never in front of the gap */for(let n=0;n<3;n++){const sx=x+3+Math.floor(Math.random()*(w-6));if(Math.abs(sx-(g0+1.5))<4)continue;const up=Math.random()<.5,len=2+Math.floor(Math.random()*2);
-        for(let b=1;b<=len;b++)PW(sx,up?yy-b:yy+1+b,1)}
-      /* one or two left square in a short row between the lines */if(dy+5<h-2){const sx=x+2+Math.floor(Math.random()*(w-8));for(let a=0;a<3;a++)PW(sx+a,yy+4,0)}})}}
+  // the nave: rows of pews facing north to the altar, in fours either side of a wide middle aisle from the doors to the choir, an aisle down
+  // the west wall to the bell tower, and two cross aisles; one clear row between every pew so you (and the dead) weave between them
+  {const r=RR('ab_nave');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the doors' middle */,PW=(a,b)=>{const k=a+b*W;if(a<=x||a>=x+w-1||solid[k])return;put(a,b,FT.PEW,2,0)};
+    for(const dy of[3,5,7,9,13,15,17,20,22])if(dy<h-2)for(let a=0;a<4;a++){PW(m-8+a,y+dy);PW(m+5+a,y+dy)}}}
   // the refectory: two long tables down its length in sections, laid for a meal, chairs along both sides facing in
   {const r=RR('swarm_ref');if(r){const[x,y,w,h]=r;for(const tx of[x+3,x+w-5])for(let ty=y+3;ty+6<=y+h-3;ty+=9){if(!block(tx,ty,2,6,FT.TABLE,2))continue;for(let b=0;b<6;b++){feast[tx+(ty+b)*W]=feast[tx+1+(ty+b)*W]=1;/* a chair every other place, staggered across the table, so there's room between them */if(b%2===0)put(tx-1,ty+b,FT.CHAIR,2,1);else put(tx+2,ty+b,FT.CHAIR,2,3)}}cand(x+1,y);cand(x+w-2,y)}}
   // the kitchen: a cauldron, barrels, sacks
