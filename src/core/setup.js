@@ -40,13 +40,13 @@ let MODE='flame';try{MODE=localStorage.getItem('wx_mode')||'flame'}catch(e){}con
 function award(kind,extra){const p=(PTS[kind]+(extra||0))*(CANDLE()?2:1);tally[kind]=tally[kind]||{n:0,p:0};tally[kind].n++;tally[kind].p+=p;score+=p;return p}
 function showBanner(s,sub,c){banner={s,sub,c:c||'#ffcf5a',life:2.4}}
 let feed=[],evtKey='';const evt=document.getElementById('evt'),evtMain=document.getElementById('evtMain'),evtSub=document.getElementById('evtSub');
-function updEvt(){let m='',sub='',c='#f1eadf',a=1;const inm=typeof invName==='function'&&invName();if(inm){m=inm;c=EVT_BLUE}else if(banner){m=banner.s;sub=banner.sub;c=banner.c;a=Math.min(1,banner.life*2)}else if(feed.length){const f=feed[feed.length-1];m=f.s+(f.n>1?' ×'+f.n:'');c=f.c;a=Math.min(1,f.life*1.5);const p=feed[feed.length-2];sub=p&&p.life>.5?p.s+(p.n>1?' ×'+p.n:''):''}
+function updEvt(){let m='',sub='',c='#f1eadf',a=1;const inm=typeof invName==='function'&&invName();if(inm){[m,sub='']=inm.split('\n');c=EVT_COL}/* a second line (what clicking does) goes smaller beneath */else if(banner){m=banner.s;sub=banner.sub;c=banner.c;a=Math.min(1,banner.life*2)}else if(feed.length){const f=feed[feed.length-1];m=f.s+(f.n>1?' ×'+f.n:'');c=f.c;a=Math.min(1,f.life*1.5);const p=feed[feed.length-2];sub=p&&p.life>.5?p.s+(p.n>1?' ×'+p.n:''):''}
   /* drawn on the HUD in the chunky capitals (evtDraw); the old text box stays empty. Rule: event text always sits below the player, never over the action, and clear of the bottom life bar */
   EVTD={m,sub,c,a}}
-const EVT_BLUE='#8ab8e0';
+const EVT_COL='#e8e8ec';
 let EVTD=null;
 /* never white: the plain default lines take the panel's pale blue-grey */
-function evtDraw(c){const E=EVTD;if(!E||!E.m||E.a<=0)return;const ph=VW<700,cx=VIEW.on?VIEW.x+VIEW.w/2:VW/2,avail=(VIEW.on?VIEW.w:VW)-24,col=/^#(fff|ffffff|f1eadf)$/i.test(E.c)?EVT_BLUE:E.c;
+function evtDraw(c){const E=EVTD;if(!E||!E.m||E.a<=0)return;const ph=VW<700,cx=VIEW.on?VIEW.x+VIEW.w/2:VW/2,avail=(VIEW.on?VIEW.w:VW)-24,col=/^#(fff|ffffff|f1eadf)$/i.test(E.c)?EVT_COL:E.c;
   let U=ph?3:4;while(U>2&&tBigW(E.m,U)>avail)U--;/* low in the view, near its bottom edge: under the player, clear of the action */const su=E.sub?(ph?2:3):0,vb=VIEW.on?VIEW.y+VIEW.h:VH,top=Math.round(vb-(ph?14:22)-7*U-(su?9*su+2*U:0));c.save();c.globalAlpha=E.a;tBigA(c,E.m,cx,top,U,col,'#000','center');
   if(E.sub){let u=su;while(u>1&&tBigW(E.sub,u)>avail)u--;c.globalAlpha=E.a*.85;tBigA(c,E.sub,cx,top+9*U,u,'#c4c0f0','#000','center')}c.restore()}
 const TXT_BIG=/^(OUT OF FUEL|I must have dropped my pack…|Got my kit back|BEETLE DOWN|CENTIPEDE DOWN|BOSS WEAPON UNLOCKED|SURVIVOR FOUND|INFESTATION ZONE FOUND!|The )/;/* text only for big events */
