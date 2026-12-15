@@ -27,9 +27,11 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
     /* no two striders share the water: legs never cross another's (owner, Dec 9); one that runs into another stops and soon looks again */
     const L=G.striders;for(let i=0;i<L.length;i++){const A=L[i];if(A.dead)continue;for(let j=i+1;j<L.length;j++){const B=L[j];if(B.dead)continue;const R=(A.big?1:.6)+(B.big?1:.6),dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);if(d>=R)continue;const ux=d>1e-4?dx/d:1,uy=d>1e-4?dy/d:0,o=(R-d)/2;
       if(ok(A.x-ux*o,A.y-uy*o)){A.x-=ux*o;A.y-=uy*o}if(ok(B.x+ux*o,B.y+uy*o)){B.x+=ux*o;B.y+=uy*o}for(const[S,sg]of[[A,-1],[B,1]]){const vn=(S.vx*ux+S.vy*uy)*sg;if(vn<0){S.vx-=vn*ux*sg;S.vy-=vn*uy*sg;if(S.st!==2)S.T=Math.min(S.T,.15+Math.random()*.2)}}}}}
-  const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;g.fillStyle=c;g.fillRect(x,y,1,1)},
+  const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;if(c==='#000000'){if(GB)G.stB.push(x,y,GB);c='#4e4e56'}g.fillStyle=c;g.fillRect(x,y,1,1)},
     line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)};
-  G.stE=[];  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
+  G.stE=[];G.stB=[];let GB=null;  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
+    /* dark grey like the abbey's striders, lit the same way: grey in your light, dimmer past it, black in the dark; kept through the palette so it stays grey */
+    const dT=Math.hypot(LX-S.x,LY-S.y),I=sightClr(P.x,P.y,S.x,S.y)?Math.max(0,1-dT/9.5)*.5:0;GB=UNLIT||I>.22?'#4e4e56':I>.09?'#33333a':I>.025?'#1e1e21':null;
     stridDraw(S,cx,cy,px,line,(x,y)=>G.stE.push(x,y))}}
 /* one strider drawn at (cx, cy) in art pixels (16 a tile) through px/line: the pond's canvas, or the screen (the crypt's head spawns them) */
 function stridDraw(S,cx,cy,px,line,eye){

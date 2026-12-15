@@ -137,7 +137,7 @@ function towerOff(T){if(P.onShell===T)P.onShell=null;T.lv=undefined;towerSolid(T
 /* the ladders: 1 from the ground floor up to the second, 2 from the second up to the top. Action at the foot climbs, at the top climbs down */
 const TWR_CL=1.15;/* s up a ladder */
 function towerLad(T,n){const x=T.x+(n===1?TWR.L1X:TWR.L2X),fy=T.y+(n===1?TWR.FC:TWR.RC)/16+.85,ty=T.y+(n===1?TWR.FC:TWR.RC)/16-.75;return{x,fy,ty,z0:towerLvZ(T,n-1),z1:towerLvZ(T,n)}}
-function towerAct(){const T=bogTowers[0];if(!T||P.onShell!==T||P.lad||P.plank)return null;if(!TWR_CUT){/* up top: down through the hatch, back inside */const[hx,hy]=towerHatch(T);if(Math.abs(P.x-hx)<1.2&&Math.abs(P.y-hy)<1.2)return{k:'down',go:towerInFromTop,x:hx+1.1,y:hy-.6-towerLift(T)};return null}const lv=T.lv??2,lf=towerLift(T),near=(x,y,r)=>Math.abs(P.x-x)<.8&&Math.abs(P.y-y)<(r||.8);
+function towerAct(){const T=bogTowers[0];if(!T||P.onShell!==T||P.lad||P.plank)return null;if(!TWR_CUT){/* up top: down through the hatch, back inside */const[hx,hy]=towerHatch(T);if(Math.abs(P.x-hx)<1.5&&Math.abs(P.y-hy)<1.2)return{k:"down",go:towerInFromTop,x:hx+1.1,y:hy-.6-towerLift(T)};return null}const lv=T.lv??2,lf=towerLift(T),near=(x,y,r)=>Math.abs(P.x-x)<.8&&Math.abs(P.y-y)<(r||.8);
   for(const n of[1,2]){const L=towerLad(T,n);if(lv===n-1&&near(L.x,L.fy))return{k:'climb',go:()=>towerClimb(T,n,1),x:L.x+1.1,y:L.fy-.4-lf};if(lv===n&&near(L.x,L.ty,1))return{k:'down',go:()=>towerClimb(T,n,-1),x:L.x+1.1,y:L.ty-.4-lf}}
   if(lv===1&&T.chest!==2&&Math.hypot(P.x-(T.x+TWR.CHX),P.y-(T.y+TWR.CHY+.6))<1.4)return{k:'chest',go:()=>towerChest(T),x:T.x+TWR.CHX,y:T.y+TWR.CHY-.6-lf};
   return null}

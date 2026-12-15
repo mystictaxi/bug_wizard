@@ -1137,7 +1137,7 @@ function apRails(){const a=abFront();if(!a)return AP_RAILS;if(apRails.c&&apRails
   const m=2*a.cx-1;apRails.L=L1;return apRails.c=[L,L.map(([x,y])=>[m-x,y])]}
 /* the swarm test room: one bare hall, a nest in the middle, nothing else */
 const L1SW=levelIn({"W":78,"H":72,"start":[39.5,60.5],"supply":[10.5,60.5],"regions":[{"id":"arena","name":"Swarm room","kind":"room","grade":"arena","role":"quiet","wing":"center","rot":1,"rects":[[6,8,66,56]]}],"ground":[],"doors":[],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}});
-const L1UP=levelIn({"W":62,"H":26,"start":[23,19.5],"supply":[23,19.5],"regions":[{"id":"upgrades","name":"Upgrade room","kind":"room","grade":"arena","role":"quiet","wing":"center","rot":1,"rects":[[6,8,34,14]]},{"id":"storew","name":"Store","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[6,1,10,6]]},{"id":"storee","name":"Store","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[30,1,10,6]]},{"id":"hidden","name":"Hidden cell","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[21,2,6,5]]},{"id":"loft","name":"Loft","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[48,6,12,11]]}],"ground":[],"doors":[[7,7,2,1,"wood",null,{"flat":1,"low":1}],[12,7,3,1,"wood"],[31,7,3,1,"locked",null,{"low":1}],[37,7,2,1,"iron"]],"crumble":[{"at":[23,7],"w":2,"kind":"wall"},{"at":[11,16],"w":2,"h":1,"kind":"heap"}],"ladders":[{"at":[19,8],"to":[53,11]}],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}});const L1TW=levelIn({"W":40,"H":24,"start":[11,16.55],"supply":[11,16.55],"regions":[{"id":"tw_ground","name":"Tower","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"floor":"flag","rects":[[7,8,8,8],[6,9,10,6],[10,16,2,1]]},{"id":"tw_upper","name":"Tower, second floor","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"floor":"plank","rects":[[25,8,8,8],[24,9,10,6]]}],"ground":[],"doors":[],"ladders":[{"at":[10,8],"to":[28,14]},{"at":[28,8],"out":"bog"}],"chest":[28,11],"leave":{"rect":[10,16,2,1],"to":"bog"},"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0},"bombs":[[13,14],[31,13]],"milli":[7,9,8,6,6],"slits":[[8,8],[13,8],[26,8],[31,8]]});let TWM=false;/* inside the bog's old tower *//* the upgrade test room (src/modes/upgrade-room.js) */
+const L1UP=levelIn({"W":62,"H":26,"start":[23,19.5],"supply":[23,19.5],"regions":[{"id":"upgrades","name":"Upgrade room","kind":"room","grade":"arena","role":"quiet","wing":"center","rot":1,"rects":[[6,8,34,14]]},{"id":"storew","name":"Store","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[6,1,10,6]]},{"id":"storee","name":"Store","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[30,1,10,6]]},{"id":"hidden","name":"Hidden cell","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[21,2,6,5]]},{"id":"loft","name":"Loft","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[48,6,12,11]]}],"ground":[],"doors":[[7,7,2,1,"wood",null,{"flat":1,"low":1}],[12,7,3,1,"wood"],[31,7,3,1,"locked",null,{"low":1}],[37,7,2,1,"iron"]],"crumble":[{"at":[23,7],"w":2,"kind":"wall"},{"at":[11,16],"w":2,"h":1,"kind":"heap"}],"ladders":[{"at":[19,8],"to":[53,11]}],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}});const L1TW=levelIn({"W":40,"H":24,"start":[11,16.55],"supply":[11,16.55],"regions":[{"id":"tw_ground","name":"Tower","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"floor":"flag","rects":[[7,8,8,8],[6,9,10,6],[10,16,2,1]]},{"id":"tw_upper","name":"Tower, second floor","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"floor":"plank","rects":[[25,8,8,8],[24,9,10,6]]}],"ground":[],"doors":[],"ladders":[{"at":[10,8],"dx":0.5,"to":[28,14]},{"at":[28,8],"dx":0.5,"out":"bog"}],"chest":[28,11],"leave":{"rect":[10,16,2,1],"to":"bog"},"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0},"bombs":[[13,14],[31,13]],"milli":[7,9,8,6,6],"slits":[[8,8],[13,8],[26,8],[31,8]]});let TWM=false;/* inside the bog's old tower *//* the upgrade test room (src/modes/upgrade-room.js) */
 let L1=L1MAIN,SWR=false,UPGM=false,APM=false,apBar=null;
 const apIn=(x,y)=>!APM||!L1.bar||(x>L1.bar.x0+.5&&x<L1.bar.x1-.5&&y<L1.bar.y1-.5);// inside the approach's fence
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones
@@ -3026,10 +3026,10 @@ function towerInStep(){if(!E.ev('TWM'))return null;const P=E.P;if(E.ev('P.lad')|
   const say=m=>{if(st.mode!==m){st.mode=m;log(m)}},LS=E.ev('LADS')||[],TW=E.ev('TWIN'),a=E.ev('actTarget()'),act=()=>{E.ev('actDo()');return[0,0]};
   const s=TW&&TW.s;if(s&&s.ph!=='back'){const sx=s.w.x+.5,sy=s.w.y,ax=Math.sin(s.a),ay=Math.cos(s.a),q=(P.x-sx)*ax+(P.y-sy)*ay,off=(P.x-sx)*ay-(P.y-sy)*ax;
     if(q>-.5&&q<E.ev('TWS.LEN')+.8&&Math.abs(off)<1.3){say('tower inside: off the slit\'s line');const sd=off>=0?1:-1;return[ay*sd,-ax*sd]}}
-  const L1=LS.find(L=>!L.out),L2=LS.find(L=>L.out),c=TW&&TW.chest,up=L2&&Math.abs(P.x-(L2.x+.5))<Math.abs(P.x-(L1?L1.x+.5:-99));
-  if(!up&&L1){say('tower inside: to the ladder');if(a&&a.k==='climb')return act();return goTo(L1.x+.5,L1.y+.9,.25)||[0,-1]}
+  const L1=LS.find(L=>!L.out),L2=LS.find(L=>L.out),c=TW&&TW.chest,up=L2&&Math.abs(P.x-(L2.cx))<Math.abs(P.x-(L1?L1.cx:-99));
+  if(!up&&L1){say('tower inside: to the ladder');if(a&&a.k==='climb')return act();return goTo(L1.cx,L1.y+.9,.25)||[0,-1]}
   if(c&&E.ev(`furn[${c.ks[0]}]===FT.CHEST`)){say('tower inside: the chest');if(a&&a.k==='chest')return act();return goTo(c.x+1,c.y+1.5,.3)||[0,-1]}
-  if(L2){say('tower inside: up to the top');if(a&&a.k==='climb')return act();return goTo(L2.x+.5,L2.y+.9,.25)||[0,-1]}
+  if(L2){say('tower inside: up to the top');if(a&&a.k==='climb')return act();return goTo(L2.cx,L2.y+.9,.25)||[0,-1]}
   return null}
 function towerStep(T){const tw=E.ev('bogTowers[0]');if(!tw||O.noTurt)return null;const P=E.P,G=E.ev('gard'),A=G&&G.arena;if(!A||!A.end)return null;const[cx,cy]=E.ev('towerC')(tw);
   if(!st.twSeen){if(D(cx,cy,P.x,P.y)<30||E.ev('dfSeen'))st.twSeen=1;else return null}/* it towers over the bog: seen from well off */
@@ -7888,34 +7888,34 @@ const LAD={CLIMB:1.05/* s up the ladder (the fade is in its last FADE) */,OUT:.7
   W:14/* art px across the rails */,RUNG:5/* art px between rungs */};
 let LADS=[];
 function ladReset(){LADS=[];P.lad=null;ladFade(0);if(!L1M||!L1.ladders||STUDIO&&!studioIsScene())return;
-  for(const o of L1.ladders){const[x,y]=o.at,[hx,hy]=o.to||[-9,-9],L={x,y,hx,hy,out:o.out||null,heat:0,burn:0,burnt:0,ph:Math.random()*6};LADS.push(L);if(!L.out)for(const k of[hx+hy*W,hx+1+hy*W]){solid[k]=9;if(pit)pit[k]=1}}
+  for(const o of L1.ladders){const[x,y]=o.at,[hx,hy]=o.to||[-9,-9],L={x,y,cx:x+.5+(o.dx||0)/* dx: set half a tile over, to stand centred on an even wall */,hx,hy,out:o.out||null,heat:0,burn:0,burnt:0,ph:Math.random()*6};LADS.push(L);if(!L.out)for(const k of[hx+hy*W,hx+1+hy*W]){solid[k]=9;if(pit)pit[k]=1}}
   if(LADS.length)fieldDirty=true}
 function ladFade(v){const f=document.getElementById('cartFade');if(f)f.style.opacity=v>0?v.toFixed(3):'0'}
-function ladFoot(){for(const L of LADS)if(Math.abs(P.x-(L.x+.5))<.75&&P.y>L.y&&P.y<L.y+1.35)return L;return null}
+function ladFoot(){for(const L of LADS)if(Math.abs(P.x-(L.cx))<.75&&P.y>L.y&&P.y<L.y+1.35)return L;return null}
 function ladHatch(){for(const L of LADS){if(L.out)continue;const cx=L.hx+1,cy=L.hy+.5;if(Math.abs(P.x-cx)<1.8&&Math.abs(P.y-cy)<1.4)return L}return null}
 const LAD_SAY={burning:"It's burning.",burnt:'Burnt through.'};
 /* the Action button's target: the ladder at his feet, or the hatch beside him */
 function ladTarget(){if(!LADS.length||P.lad)return null;
-  {const L=ladFoot();if(L)return{k:L.burn>0||L.burnt?'burnt':'climb',go:()=>ladGo(L,1),x:L.x+.5+1.1,y:L.y-.4}}
+  {const L=ladFoot();if(L)return{k:L.burn>0||L.burnt?'burnt':'climb',go:()=>ladGo(L,1),x:L.cx+1.1,y:L.y-.4}}
   {const L=ladHatch();if(L)return{k:L.burn>0||L.burnt?'drop':'down',go:()=>ladGo(L,-1),x:L.hx+2.1,y:L.hy+.2}}
   return null}
 function ladGo(L,dir){if(dir>0&&(L.burn>0||L.burnt)){sayWhy(L.burn>0?LAD_SAY.burning:LAD_SAY.burnt);sfx('rattle');return}
   P.lad={L,dir,ph:dir>0?'up':L.burn>0||L.burnt?'drop':'in',t:0,z:0};P.vx=P.vy=0;burnHeld=false;sfx('step');
   /* what's after him and near comes after him: small bugs and the walking dead, each when it gets there */
-  const fx=dir>0?L.x+.5:L.hx+1,fy=dir>0?L.y+.5:L.hy+.5,go=o=>{const d=Math.hypot(o.x-fx,o.y-fy);o.lad={L,dir,at:t+LAD.CLIMB+LAD.OUT*.5+.6+d*.3+Math.random()*.8}};
+  const fx=dir>0?L.cx:L.hx+1,fy=dir>0?L.y+.5:L.hy+.5,go=o=>{const d=Math.hypot(o.x-fx,o.y-fy);o.lad={L,dir,at:t+LAD.CLIMB+LAD.OUT*.5+.6+d*.3+Math.random()*.8}};
   if(P.lad.ph!=='drop'){for(const m of mites)if(!m.dead&&!(m.climb>0)&&m.kind!=='moth'&&Math.hypot(m.x-fx,m.y-fy)<LAD.FOLLOW)go(m);
     for(const g of ghouls)if((g.st==='walk'||g.st==='wind'||g.st==='rec')&&Math.hypot(g.x-fx,g.y-fy)<LAD.FOLLOW)go(g)}}
 /* each frame while he's on it: where he is, how high, the fade; called after his move so it pins him */
 function ladPin(dt){const S=P.lad;if(!S)return;if(S.tw)return towerPin(dt);const L=S.L;S.t+=dt;P.inv=Math.max(P.inv,.25);P.d8=6;const e=v=>v*v*(3-2*v);
-  if(S.ph==='up'||S.ph==='down'){const f=Math.min(1,S.t/LAD.CLIMB),k=S.ph==='up'?f:1-f;P.x=L.x+.5;P.y=L.y+.35;S.z=LAD.RISE*k;P.vx=0;P.vy=-.75/* his stride runs as he climbs */;
+  if(S.ph==='up'||S.ph==='down'){const f=Math.min(1,S.t/LAD.CLIMB),k=S.ph==='up'?f:1-f;P.x=L.cx;P.y=L.y+.35;S.z=LAD.RISE*k;P.vx=0;P.vy=-.75/* his stride runs as he climbs */;
     ladFade(S.ph==='up'?clamp((S.t-(LAD.CLIMB-LAD.FADE))/LAD.FADE,0,1):clamp(1-S.t/LAD.FADE,0,1));
-    if(S.t>=LAD.CLIMB){if(S.ph==='up'&&L.out){P.lad=null;ladOut(L);return}if(S.ph==='up'){S.ph='out';S.t=0;P.x=L.hx+1;P.y=L.hy+.5;camX=P.x;camY=P.y-1;sfx('step')}else ladDone(L.x+.5,L.y+.6)}}
+    if(S.t>=LAD.CLIMB){if(S.ph==='up'&&L.out){P.lad=null;ladOut(L);return}if(S.ph==='up'){S.ph='out';S.t=0;P.x=L.hx+1;P.y=L.hy+.5;camX=P.x;camY=P.y-1;sfx('step')}else ladDone(L.cx,L.y+.6)}}
   else if(S.ph==='out'||S.ph==='in'){const f=Math.min(1,S.t/LAD.OUT),k=S.ph==='out'?f:1-f;P.x=L.hx+1;P.y=L.hy+.5-e(k);S.z=-1.7*(1-e(Math.min(1,k*1.25)));P.vx=0;P.vy=-.75;
     ladFade(S.ph==='out'?clamp(1-S.t/LAD.FADE,0,1):clamp((S.t-(LAD.OUT-LAD.FADE))/LAD.FADE,0,1));
-    if(S.t>=LAD.OUT){if(S.ph==='out')ladDone(L.hx+1,L.hy-.5);else{S.ph='down';S.t=0;P.x=L.x+.5;P.y=L.y+.35;camX=P.x;camY=P.y-1;sfx('step')}}}
+    if(S.t>=LAD.OUT){if(S.ph==='out')ladDone(L.hx+1,L.hy-.5);else{S.ph='down';S.t=0;P.x=L.cx;P.y=L.y+.35;camX=P.x;camY=P.y-1;sfx('step')}}}
   else if(S.ph==='drop'){/* the ladder's gone: down through the hatch, and land hard at its foot */const f=Math.min(1,S.t/LAD.DROP);
-    if(!S.fell){P.x=L.hx+1;P.y=L.hy+.5-.2*(1-f);S.z=-1.7*f*f;ladFade(clamp(f*1.6-.5,0,1));P.vx=P.vy=0;if(f>=1){S.fell=1;S.t=0;P.x=L.x+.5;P.y=L.y+.6;camX=P.x;camY=P.y-1;sfx('whoosh')}}
-    else{const g=Math.min(1,S.t/(LAD.DROP*.7));P.x=L.x+.5;P.y=L.y+.6;S.z=LAD.RISE*(1-g*g);ladFade(clamp(1-S.t/LAD.FADE,0,1));P.vx=P.vy=0;
+    if(!S.fell){P.x=L.hx+1;P.y=L.hy+.5-.2*(1-f);S.z=-1.7*f*f;ladFade(clamp(f*1.6-.5,0,1));P.vx=P.vy=0;if(f>=1){S.fell=1;S.t=0;P.x=L.cx;P.y=L.y+.6;camX=P.x;camY=P.y-1;sfx('whoosh')}}
+    else{const g=Math.min(1,S.t/(LAD.DROP*.7));P.x=L.cx;P.y=L.y+.6;S.z=LAD.RISE*(1-g*g);ladFade(clamp(1-S.t/LAD.FADE,0,1));P.vx=P.vy=0;
       if(g>=1){sfx('thud');shake=Math.max(shake,.25);burst(P.x,P.y+.3,8,'#5a6aa0',2);ladDone(P.x,P.y);P.stagger=.35}}}}
 function ladDone(x,y){P.lad=null;P.x=x;P.y=y;P.vx=P.vy=0;ladFade(0);fieldDirty=true}
 /* the flame on a ladder: from below, on its rails against the wall; from above, down the hatch */
@@ -7923,13 +7923,13 @@ function ladJet(j){for(const L of LADS){if(L.burnt||L.burn>0)continue;
     const lo=j.x>L.x+.1&&j.x<L.x+.9&&j.y>L.y-1.05&&j.y<L.y+.6,hi=j.x>L.hx&&j.x<L.hx+2&&j.y>L.hy&&j.y<L.hy+1;if(!lo&&!hi)continue;
     if(!j.lad){j.lad=1;L.heat+=lo?1:LAD.HEAT/LAD.HEAT_UP;if(Math.random()<.4)parts.push({x:j.x,y:j.y,vx:rnd(-.5,.5),vy:-.8,life:.3,c:'#ffd090',s:.05})}if(L.heat>=LAD.HEAT){L.burn=LAD.BURN;sfx('crack');sfx('whoosh')}}}
 function ladTick(dt){if(!LADS.length)return;
-  for(const L of LADS){if(L.burn>0){L.burn-=dt;if(Math.random()<dt*8){const z=Math.random()*LAD.RISE*1.4;parts.push({x:L.x+.5+rnd(-.35,.35),y:L.y+.2-z,vx:rnd(-.3,.3),vy:-1.2,life:.6,c:Math.random()<.5?'#ffb040':'#ff7020',s:.06})}
-      if(Math.random()<dt*2)sfx('crack');if(L.burn<=0){L.burn=0;L.burnt=1;burst(L.x+.5,L.y+.3,10,'#2a201a',2)}}else L.heat=Math.max(0,L.heat-dt*.6)}
+  for(const L of LADS){if(L.burn>0){L.burn-=dt;if(Math.random()<dt*8){const z=Math.random()*LAD.RISE*1.4;parts.push({x:L.cx+rnd(-.35,.35),y:L.y+.2-z,vx:rnd(-.3,.3),vy:-1.2,life:.6,c:Math.random()<.5?'#ffb040':'#ff7020',s:.06})}
+      if(Math.random()<dt*2)sfx('crack');if(L.burn<=0){L.burn=0;L.burnt=1;burst(L.cx,L.y+.3,10,'#2a201a',2)}}else L.heat=Math.max(0,L.heat-dt*.6)}
   /* those following him come out at the other end, if the ladder's still there and he's still on that floor */
-  const arrive=o=>{const S=o.lad;if(!S||t<S.at)return;o.lad=null;const L=S.L;if(L.burn>0||L.burnt)return;const up=S.dir>0,x=up?L.hx+1:L.x+.5,y=up?L.hy-.5:L.y+.7;
+  const arrive=o=>{const S=o.lad;if(!S||t<S.at)return;o.lad=null;const L=S.L;if(L.burn>0||L.burnt)return;const up=S.dir>0,x=up?L.hx+1:L.cx,y=up?L.hy-.5:L.y+.7;
     if(Math.hypot(P.x-x,P.y-y)>18)return;o.x=x+rnd(-.2,.2);o.y=y;o.vx=o.vy=0;burst(x,y,5,'#4a4a5a',1.5);skitter(.05,0)};
   for(const m of mites)arrive(m);for(const g of ghouls)arrive(g)}
-function ladLights(add){for(const L of LADS)if(L.burn>0)add(L.x+.5,L.y-.3,5.5,.75+.15*Math.sin(t*13+L.ph),'255,170,90')}
+function ladLights(add){for(const L of LADS)if(L.burn>0)add(L.cx,L.y-.3,5.5,.75+.15*Math.sin(t*13+L.ph),'255,170,90')}
 /* art: two rails and rungs in the place's wood (the doors' colours), up the wall's face and into a dark hole in the floor above
    (the wall's top is that floor seen from below), lit like a prop in bands up its height */
 function ladPal(){return WD_PAL[wdPal()]||WD_PAL.castle}
@@ -7940,15 +7940,15 @@ function ladArt(fx,fy,u,top,L){const C=ladPal(),K='#08070a',R=(x,y,w,h,c)=>{ctx.
   for(let q=1;q<=n;q++){const y=-q*LAD.RUNG;R(-hw+1,y-1,LAD.W-2,3,K);R(-hw+2,y,LAD.W-4,1,(q&1)?C.l:C.b)}/* rungs, behind the rails' outline */
   for(const x of[-hw,hw-3]){R(x,top,3,-top,K);R(x+1,top,1,-top,C.b);R(x+(x<0?1:1),top,1,-top,x<0?C.l:C.b)}
   /* worn feet and a nick or two, the wood grey with age at the floor */R(-hw+1,-3,1,3,C.d);R(hw-2,-3,1,3,C.d);R(-hw+1,-17,1,2,C.d);R(hw-2,-28,1,2,C.d)}
-function ladDraw(L){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(L.x+.5)/u)*u,fy=Math.round((Y(L.y)+TS*.3)/u)*u,wk=L.x+(L.y-1)*W,wh=(wallH&&wallH[wk])||3,
+function ladDraw(L){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(L.cx)/u)*u,fy=Math.round((Y(L.y)+TS*.3)/u)*u,wk=L.x+(L.y-1)*W,wh=(wallH&&wallH[wk])||3,
     face=Math.round(wh*16),top=-(face+5)/* the rails go on a little way into the hole */,hw=LAD.W/2;
   /* the hole in the floor above: a dark slot in the wall's top, just over the face */{const y0=fy-(face+4+12)*u;ctx.fillStyle='#010103';ctx.fillRect(fx-(hw+2)*u,y0,(LAD.W+4)*u,12*u);ctx.fillStyle=MU(ladPal().d);ctx.fillRect(fx-(hw+2)*u,y0+12*u-u,(LAD.W+4)*u,u)}
   if(L.burnt){/* soot up the wall where it burnt: a dither, thick low and thinning up into a tongue */ctx.fillStyle='#010103';for(let r=0;r<30;r++){const half=Math.round((hw+1)*(1-r/40)),st=r<8?3:r<18?5:7;for(let x=-half;x<half;x++)if(((x+r)%st+st)%st===0)ctx.fillRect(fx+x*u,fy-(4+r)*u,u,u)}}
   /* contact shadow at its feet */ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(fx-(hw+1)*u,fy-u,(LAD.W+2)*u,2*u);
-  ladLit(L.x+.5,L.y+.3,fx-(hw+2)*u,fy+top*u-u,(LAD.W+4)*u,(-top+3)*u,face,()=>ladArt(fx,fy,u,top,L));
+  ladLit(L.cx,L.y+.3,fx-(hw+2)*u,fy+top*u-u,(LAD.W+4)*u,(-top+3)*u,face,()=>ladArt(fx,fy,u,top,L));
 }
 /* burning: flames up its height, the same flames as everything else that burns, thickest low down */
-function ladFlames(L){if(!(L.burn>0))return;const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(L.x+.5)/u)*u,fy=Math.round((Y(L.y)+TS*.3)/u)*u,hw=LAD.W/2,f=Math.min(1,(LAD.BURN-L.burn)/1.2,L.burn/1.5+.3);
+function ladFlames(L){if(!(L.burn>0))return;const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(L.cx)/u)*u,fy=Math.round((Y(L.y)+TS*.3)/u)*u,hw=LAD.W/2,f=Math.min(1,(LAD.BURN-L.burn)/1.2,L.burn/1.5+.3);
   for(let q=0;q<6;q++){const z=(q+.2)/6*52*f,lean=Math.sin(t*3+q*1.7)*.5;torchFire(fx+((q&1)?-hw+2:hw-2)*u,fy-z*u,lean,{s:(2.1-q*.2)*Math.max(.5,f),k:q*.7+L.ph})}}
 /* lit like the walls, band by band up its height (a prop's tone at its foot, its middle and its top), the top fading into the dark hole */
 const LADP={};
@@ -7969,7 +7969,7 @@ function ladHatchArt(fx,fy,u,L){const C=ladPal(),K='#08070a',R=(x,y,w,h,c)=>{ctx
 function ladHatchDraw(L){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(L.hx)/u)*u,fy=Math.round(Y(L.hy)/u)*u;ladLit(L.hx+1,L.hy+.5,fx-2*u,fy-7*u,66*u,26*u,0,()=>ladHatchArt(fx,fy,u,L),1)}
 /* the hole itself: black, drawn after the frame and kept out of the wood's palette */
 function ladHole(L){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(L.hx)/u)*u,fy=Math.round(Y(L.hy)/u)*u;ctx.fillStyle='#010103';ctx.fillRect(fx+2*u,fy+6*u,28*u,8*u)}
-function ladQueue(vis){for(const L of LADS){if(vis(L.x+.5,L.y-1,6))draw.dq.push([depthRow(L.x+.5,L.y+.1),()=>{ladNes(()=>ladDraw(L));ladFlames(L)},L.x+.5,L.y]);
+function ladQueue(vis){for(const L of LADS){if(vis(L.cx,L.y-1,6))draw.dq.push([depthRow(L.cx,L.y+.1),()=>{ladNes(()=>ladDraw(L));ladFlames(L)},L.cx,L.y]);
     if(vis(L.hx+1,L.hy+.5,4))draw.dq.push([L.hy-.5,()=>{ladNes(()=>ladHatchDraw(L));ladHole(L)},L.hx+1,L.hy])}}
 function ladNes(f){f();if(NESA&&FMK){/* the palette pass gives it the furniture's warm ramp, as the doors */const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{f()}finally{ctx.restore();ctx=sv}FMK.any=1}}
 piece('ladder',{kind:'prop',label:'Ladder (Action climbs to the floor above; wood burns)',studio:['ladder'],drawnBy:'ladDraw, ladHatchDraw (src/world/ladders.js)'});
@@ -9877,8 +9877,9 @@ for(const L of gard.leaves){if(Math.floor(L.y)!==j)continue;const gr=L.z<=0,fd=g
   const lv=nesLv(L.x,L.y,i+j*W),C=['#1c4124','#336b37'],S=NLEAF[gr?0:Math.floor(t*(2.5+L.sp*2.5)+L.ph*3)&1];
   const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr,x=ox+Math.round((X(L.x)-ox)/u)*u,y=oy+Math.round((Y(L.y)-L.z*TS-oy)/u)*u;/* on the ground's art-pixel grid, so the screen filter never drops a pixel */for(const[a,b,c]of S){if(fd<1&&BAY4[(((x/u+a)&3)+((y/u+b)&3)*4)&15]>=fd*16)continue;ctx.fillStyle=C[c];ctx.fillRect(x+a*u,y+b*u,u,u)}}}
 const BAY4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-// a skeleton in the forest (owner, Dec 9): the castle's bones (boneSprite) baked once to an art-px sprite, then lit like the rocks (propTone, rim)
-function gDrawSkel(S){if(!S.art){const px=boneSprite(S),C=[0,'#767b93','#a2a7bf','#2c2f42','rgba(4,4,12,.5)','#5c6079'],W0=40,H0=36,ox=20,oy=20,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
+// a skeleton in the forest: the monastery's skeletons (boneSprite, big skull and outline) baked once to an art-px sprite, then lit like the rocks (propTone, rim)
+function gDrawSkel(S){if(!S.art){S.big=S.ch=S.sc=S.ol=1;/* the same skeletons as the monastery's: big skull, his proportions, a black outline */const px=boneSprite(S),C=[0,'#767b93','#a2a7bf','#2c2f42','rgba(4,4,12,.5)','#5c6079','#08070a','#4a4e64'];let x0=0,y0=0,x1=0,y1=0;for(const[x,y]of px){const a=S.fx>0?x:-x-1;x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    const ox=1-x0,oy=1-y0,W0=x1-x0+3,H0=y1-y0+3,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
     for(const[x,y,k]of px){g.fillStyle=C[k];g.fillRect(ox+(S.fx>0?x:-x-1),oy+y,1,1)}S.art={c,W0,H0,ox,oy}}
   const A=S.art,u=Math.max(1,Math.round(TS/16)),dx=Math.round(X(S.x))-A.ox*u,dy=Math.round(Y(S.y))-A.oy*u;gTarget(S.x-1,S.x+1,S.y-1,S.y+.5,0);/* lower than you: no see-through */
   const d=Math.hypot(S.x-P.x,S.y-P.y),sa=ctx.globalAlpha;ctx.imageSmoothingEnabled=false;ctx.globalAlpha=d<4?1:Math.max(.3,1-(d-4)/6);ctx.drawImage(A.c,dx,dy,A.W0*u,A.H0*u);ctx.globalAlpha=sa/* the castle's bone colours as they are (lit by prop shading or the rim they drown: a pixel thin), pale in the torchlight, fading out past it */}
@@ -10177,7 +10178,7 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
           for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;/* fading slowly as it spreads, dot by dot */const qx=Math.round(px+Math.cos(a)*r),qy=Math.round(py+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}/* only on the water */}}}
     if((Pl.full||Pl.Q&&Pl.Q.sw)&&G.striders)striders(Pl,g);/* water striders skating on the scum (src/creatures/bugs/water_strider.js) */
     g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,vx0,vy0,vw,vh,vx0,vy0,vw,vh);g.globalCompositeOperation='source-over';
-    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);if(NESA&&CMK&&(Pl.full||Pl.Q&&Pl.Q.sw)&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
+    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);if(NESA&&CMK&&(Pl.full||Pl.Q&&Pl.Q.sw)&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());if(G.stB)for(let i=0;i<G.stB.length;i+=3){g2.fillStyle=G.stB[i+2];g2.fillRect(X0+G.stB[i]*u,Y0+G.stB[i+1]*u,u,u)}g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
   ctx.restore()}
 piece('pool',{kind:'terrain',label:'Pool (water and algae)',studio:['pool'],drawnBy:'gDrawPools (src/outdoors/pools.js): water, algae (full scum or a fringe), baked by gPoolBake; gard.pools'});
 // THE CRYPT'S WATER (src/levels/crypt.js builds CRY): the whole floor under still, black water. Ankle deep it is black too, the floor never
@@ -10286,9 +10287,11 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
     /* no two striders share the water: legs never cross another's (owner, Dec 9); one that runs into another stops and soon looks again */
     const L=G.striders;for(let i=0;i<L.length;i++){const A=L[i];if(A.dead)continue;for(let j=i+1;j<L.length;j++){const B=L[j];if(B.dead)continue;const R=(A.big?1:.6)+(B.big?1:.6),dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);if(d>=R)continue;const ux=d>1e-4?dx/d:1,uy=d>1e-4?dy/d:0,o=(R-d)/2;
       if(ok(A.x-ux*o,A.y-uy*o)){A.x-=ux*o;A.y-=uy*o}if(ok(B.x+ux*o,B.y+uy*o)){B.x+=ux*o;B.y+=uy*o}for(const[S,sg]of[[A,-1],[B,1]]){const vn=(S.vx*ux+S.vy*uy)*sg;if(vn<0){S.vx-=vn*ux*sg;S.vy-=vn*uy*sg;if(S.st!==2)S.T=Math.min(S.T,.15+Math.random()*.2)}}}}}
-  const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;g.fillStyle=c;g.fillRect(x,y,1,1)},
+  const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;if(c==='#000000'){if(GB)G.stB.push(x,y,GB);c='#4e4e56'}g.fillStyle=c;g.fillRect(x,y,1,1)},
     line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)};
-  G.stE=[];  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
+  G.stE=[];G.stB=[];let GB=null;  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
+    /* dark grey like the abbey's striders, lit the same way: grey in your light, dimmer past it, black in the dark; kept through the palette so it stays grey */
+    const dT=Math.hypot(LX-S.x,LY-S.y),I=sightClr(P.x,P.y,S.x,S.y)?Math.max(0,1-dT/9.5)*.5:0;GB=UNLIT||I>.22?'#4e4e56':I>.09?'#33333a':I>.025?'#1e1e21':null;
     stridDraw(S,cx,cy,px,line,(x,y)=>G.stE.push(x,y))}}
 /* one strider drawn at (cx, cy) in art pixels (16 a tile) through px/line: the pond's canvas, or the screen (the crypt's head spawns them) */
 function stridDraw(S,cx,cy,px,line,eye){
@@ -12062,12 +12065,15 @@ function drawDfbShadow(e){const u=Math.max(1,Math.round(TS/16)),f=pmFacing(e.h),
 // wing it's hard to (DFA.AIR); perched is when to go at it. Bombs only sting it.
 const DFA={SMASH:1.3/* planks within this of where it comes down are smashed */,HP:260,AIR:.25,BOMB:6,R:.95/* its body, for the flame */,PZ:DFA_PZ,
   RUN:9/* low runs, tiles/s */,RHIGH:300/* up out of sight, art px */,RFOL:7/* how fast its shadow follows you, tiles/s */,RSEEK:1/* s its shadow stays on you before it stops */,RLOCK:.75/* the hold before it drops */,DROP:.28,STABZ:150/* its body over the ground as the barb goes in */,SR:1.2/* the barb's reach */,STUCK:.4,CLIMB:.5,LAPR:11/* tiles out from the tower's middle */,LAPV:1.4/* rad/s */,LAPT:3.5/* s of laps (about a lap and a half) */,FLY:6.5,SEE:30,STAB:.28,SWIND:.8,GWIND:.5,GUST:.7,GPUSH:4.6,BWIND:.45,BITE:.3,TWIND:.6,WHIP:.35,
-  SINK:1.6/* s for its body to go down under the mud once it falls */,RAILT:[1.6,2.8]/* a short while on a ledge, then it darts to the next */,DART:22/* tiles/s */,DARC:26/* art px it rises over the dart *//* s on the railing before it's off again */,SWARM:6/* s between the small ones coming in while you're out on the mud */};
+  SINK:1.6/* s for its body to go down under the mud once it falls */,CALL:[2/3,1/3]/* life left when it calls a swarm */,CALLN:8,RAILT:[.9,1.6]/* a short while on a ledge, then it darts to the next */,DART:26/* tiles/s */,DARC:26/* art px it rises over the dart *//* s on the railing before it's off again */,SWARM:6/* s between the small ones coming in while you're out on the mud */};
 const DFB_PERCH=new Set(['statue','swind','stab','gwind','gust','rail','bwind','bite','twind','whip']);
+/* the small ones in: n of them, r0-r1 tiles round you, coming at you */
+function dfbSwarm(n,r0,r1){for(let i=0;i<n;i++){const a=Math.random()*6.283,r=rnd(r0,r1);dflies.push({kind:'dfly',x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,z:DF.Z,h:a+Math.PI,vx:0,vy:0,home:null,st:'stalk',k:0,T:0,hp:DF.HP,max:DF.HP,flash:0,cd:rnd(.8,2),ph:Math.random()*6.283,tx:null,ty:null})}}
 function dfbPerched(e){return DFB_PERCH.has(e.st)}
 function dfbLive(e){return e.st!=='die'&&e.st!=='dead'}
 function dfbAt(e){return[e.x,e.y]}
 function hurtDfb(e,d,bomb){if(!dfbLive(e))return;e.hp-=bomb?DFA.BOMB:d*(dfbPerched(e)||e.st==='tstab'/* down with its barb in the ground */?1:DFA.AIR);e.flash=.08;if(!e.awake){e.awake=1;e.cd=Math.min(e.cd,1)}
+  /* hurt enough (two thirds, then a third left), it screams and calls a swarm of the small ones in to the tower */const cut=DFA.CALL.filter(f=>e.hp<=e.max*f).length;if(cut>(e.called||0)&&e.hp>0){e.called=cut;sfx('roar');sfx('hgroan');shake=Math.max(shake,.5);dfbSwarm(DFA.CALLN,5,10)}
   if(e.hp<=0){e.st='die';e.k=0;e.hp=0;const T=e.onT;e.z0=e.z;e.x0=e.x;e.y0=e.y;let a=Math.atan2(Math.abs(e.y-P.y)+.3/* off the tower's front or sides, never behind it where you'd lose it */,e.x-P.x);e.x1=e.x+Math.cos(a)*4;e.y1=e.y+Math.sin(a)*4;if(T)for(let r=0;r<16&&towerIn(T,e.x1,e.y1,-2);r++){e.x1+=Math.cos(a);e.y1+=Math.sin(a)}
     bestNote('dfb');sfx('agony');shake=Math.max(shake,.6)}}
 function dfbZ(e,where){const T=e.onT;if(!T)return DFB.Z;return where==='statue'?towerStatueTop(T)+DFA.PZ-4:gTowerArt(T).lift+TWR.RAIL+DFA.PZ-4}
@@ -12086,7 +12092,7 @@ function dfbUpdate(dt){if(!dfbs.length)return;towerTick(dt);
     if(e.st==='die'){const f=Math.min(1,e.k/1.4);e.x=e.x0+(e.x1-e.x0)*f;e.y=e.y0+(e.y1-e.y0)*f;e.z=Math.max(0,e.z0*(1-f*f));if(f>=1){e.st='dead';e.k=0;burst(e.x,e.y,30,'#0e0a08',5);burst(e.x,e.y,18,'#3c4a1c',4);sfx('splat');shake=Math.max(shake,.8)}continue}
     if(!e.awake){if(alive&&(up||d<DFA.SEE&&sightClr(P.x,P.y,e.x,e.y))){e.awake=1;e.cd=1.5;if(!dfSeen&&deathT<=0&&!up){/* the first time (not again after a death): the scene */dfSeen=1;dfCine={e,t:0,x0:camX,y0:camY};P.vx=P.vy=0;return}sfx('roar')}else continue}
     /* the small ones keep coming at you the whole fight: out on the mud laying planks, and up top */
-    if(alive&&T&&Math.hypot(P.x-towerC(T)[0],P.y-towerC(T)[1])<TWR_R+BOG_TWR_GAP+8){e.sw-=dt;if(e.sw<=0){e.sw=DFA.SWARM;const n=3-dflies.filter(f=>f.hp>0&&Math.hypot(f.x-P.x,f.y-P.y)<10).length;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=rnd(6,9);dflies.push({kind:'dfly',x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,z:DF.Z,h:a+Math.PI,vx:0,vy:0,home:null,st:'stalk',k:0,T:0,hp:DF.HP,max:DF.HP,flash:0,cd:rnd(.8,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
+    if(alive&&T&&Math.hypot(P.x-towerC(T)[0],P.y-towerC(T)[1])<TWR_R+BOG_TWR_GAP+8){e.sw-=dt;if(e.sw<=0){e.sw=DFA.SWARM;const n=3-dflies.filter(f=>f.hp>0&&Math.hypot(f.x-P.x,f.y-P.y)<10).length;dfbSwarm(n,6,9)}}
     const perch=dfbPerched(e);if(perch){e.cd-=dt;if(e.st==='statue'||e.st==='rail')dfbFace(e,dt,2.2)}
     /* perched and you're down on the ground: off on a low run at you */
     if((e.st==='statue'||e.st==='rail')&&!inT&&alive&&e.cd<=0&&Math.hypot(P.x-towerC(T)[0],P.y-towerC(T)[1])<TWR_R+BOG_TWR_GAP+5){e.home=e.st;e.st='rwind';e.k=0;e.hit=0;sfx('whoosh');continue}
@@ -12284,7 +12290,7 @@ function towerOff(T){if(P.onShell===T)P.onShell=null;T.lv=undefined;towerSolid(T
 /* the ladders: 1 from the ground floor up to the second, 2 from the second up to the top. Action at the foot climbs, at the top climbs down */
 const TWR_CL=1.15;/* s up a ladder */
 function towerLad(T,n){const x=T.x+(n===1?TWR.L1X:TWR.L2X),fy=T.y+(n===1?TWR.FC:TWR.RC)/16+.85,ty=T.y+(n===1?TWR.FC:TWR.RC)/16-.75;return{x,fy,ty,z0:towerLvZ(T,n-1),z1:towerLvZ(T,n)}}
-function towerAct(){const T=bogTowers[0];if(!T||P.onShell!==T||P.lad||P.plank)return null;if(!TWR_CUT){/* up top: down through the hatch, back inside */const[hx,hy]=towerHatch(T);if(Math.abs(P.x-hx)<1.2&&Math.abs(P.y-hy)<1.2)return{k:'down',go:towerInFromTop,x:hx+1.1,y:hy-.6-towerLift(T)};return null}const lv=T.lv??2,lf=towerLift(T),near=(x,y,r)=>Math.abs(P.x-x)<.8&&Math.abs(P.y-y)<(r||.8);
+function towerAct(){const T=bogTowers[0];if(!T||P.onShell!==T||P.lad||P.plank)return null;if(!TWR_CUT){/* up top: down through the hatch, back inside */const[hx,hy]=towerHatch(T);if(Math.abs(P.x-hx)<1.5&&Math.abs(P.y-hy)<1.2)return{k:"down",go:towerInFromTop,x:hx+1.1,y:hy-.6-towerLift(T)};return null}const lv=T.lv??2,lf=towerLift(T),near=(x,y,r)=>Math.abs(P.x-x)<.8&&Math.abs(P.y-y)<(r||.8);
   for(const n of[1,2]){const L=towerLad(T,n);if(lv===n-1&&near(L.x,L.fy))return{k:'climb',go:()=>towerClimb(T,n,1),x:L.x+1.1,y:L.fy-.4-lf};if(lv===n&&near(L.x,L.ty,1))return{k:'down',go:()=>towerClimb(T,n,-1),x:L.x+1.1,y:L.ty-.4-lf}}
   if(lv===1&&T.chest!==2&&Math.hypot(P.x-(T.x+TWR.CHX),P.y-(T.y+TWR.CHY+.6))<1.4)return{k:'chest',go:()=>towerChest(T),x:T.x+TWR.CHX,y:T.y+TWR.CHY-.6-lf};
   return null}
@@ -12336,7 +12342,7 @@ function twInQueue(vis){if(!TWM)return;for(const w of TWIN.wins)if(vis(w.x+.5,w.
   const s=TWIN.s;if(s&&s.ph!=='wind'){const[tx,ty]=twTailTip(s);draw.dq.push([Math.max(depthRow(tx,ty+.1),s.w.y+.05),()=>twTailDraw(s),tx,ty])}}
 /* a window in the north wall: a tall narrow loop with an arched head, cut low enough that the tail comes in through it at the height of
    your chest and down at you. Through it the night and the bog's mud under it; grit and a shape moving in it when the tail's coming */
-const TWW={W:12,TOP:46,BOT:10/* art px over the floor line */};
+const TWW={W:20,TOP:50,BOT:10/* art px over the floor line */};
 function twSlitDraw(w){const u=Math.max(1,Math.round(TS/16)),cx=Math.round(X(w.x+.5)/u)*u,fy=Math.round(Y(w.y)/u)*u,wh=(wallH&&wallH[w.x+(w.y-1)*W])||3,
     top=Math.min(TWW.TOP,Math.round(wh*16)-6),hw=TWW.W/2,R=(x,y,ww,h,c)=>{ctx.fillStyle=c;ctx.fillRect(cx+x*u,fy-y*u,ww*u,h*u)},sh=w.dust>0&&Math.floor(w.dust*20)%2,
     open=y=>{/* half width of the opening at height y (an arch at the top) */const r=hw,c=top-r;return y<=c?r:Math.max(0,Math.round(Math.sqrt(Math.max(0,r*r-(y-c)*(y-c)))))};
@@ -12348,7 +12354,7 @@ function twSlitDraw(w){const u=Math.max(1,Math.round(TS/16)),cx=Math.round(X(w.x
   if(w.dust>0)for(let q=0;q<3;q++){const gx=Math.round((Math.random()-.5)*TWW.W),gy=TWW.BOT-1-Math.floor(Math.random()*3);R(gx,gy,1,1,MU('#3a4466'))}}
 function twTailDraw(s){const u=Math.max(1,Math.round(TS/16)),[sx,sy]=twSlitAt(s.w),[tx,ty,f]=twTailTip(s),B=DFB_RAMP.b,C=DFB_RAMP.c,h0=(TWW.TOP+TWW.BOT)/2,
     px=v=>Math.round(v/u)*u,x0=X(sx),y0=Y(sy)-h0*u,x1=X(tx),y1=Y(ty)-4*u,L=Math.hypot(x1-x0,y1-y0)/u,n=Math.max(2,Math.ceil(L/1.5)),
-    at=q=>[px(x0+(x1-x0)*q),px(y0+(y1-y0)*q-Math.sin(q*Math.PI)*4*u)]/* a little sag in it */,rad=q=>7-q*3.2,
+    at=q=>[px(x0+(x1-x0)*q),px(y0+(y1-y0)*q-Math.sin(q*Math.PI)*4*u)]/* a little sag in it */,rad=q=>5.5-q*2.3,
     D=(x,y,r,c)=>{ctx.fillStyle=c;const R=Math.round(r);for(let dy=-R;dy<=R;dy++){const w=Math.round(Math.sqrt(Math.max(0,r*r-dy*dy)));if(w)ctx.fillRect(x-w*u,y+dy*u,2*w*u,u)}};
   /* the boss's own tail, as on the wing: a round ringed tube, blue and its darker blue in turn, tapering to the barb. All the outline first
      (so the rings join into one tube), then the body; each ring's back edge a dark groove, its top catching the light */
@@ -12371,13 +12377,13 @@ function ladOut(L){ladFade(0);if(L.out==='bog')towerOutTop();else dtrJump(L.out)
    way back out they're picked up again instead of being made over (the climb out took seconds) */
 let BOGBAKE=null;function bogBakeKey(){return mapSeed+'|'+W+'|'+H}
 function bogBakeGet(k){return gard&&gard.crag&&BOGBAKE&&BOGBAKE.key===bogBakeKey()?BOGBAKE[k]:null}
-function towerSave(){const T=bogTowers[0];if(!T||!gard)return null;BOGBAKE={key:bogBakeKey(),pl:gard.pl,cnv:gard.cnv};const e=dfbs[0];return{lp:gard.lp,pile:gard.lpPile,statue:T.statue,sh:T.sh,turt:window.TURTFORCE?1:0,e:e&&{hp:e.hp,st:e.st,x:e.x,y:e.y,awake:e.awake}}}
+function towerSave(){const T=bogTowers[0];if(!T||!gard)return null;BOGBAKE={key:bogBakeKey(),pl:gard.pl,cnv:gard.cnv};const e=dfbs[0];return{lp:gard.lp,pile:gard.lpPile,statue:T.statue,sh:T.sh,turt:window.TURTFORCE?1:0,e:e&&{hp:e.hp,st:e.st,x:e.x,y:e.y,awake:e.awake,called:e.called||0}}}
 function towerRestore(K){const T=bogTowers[0];if(!K||!T||!gard)return;if(K.lp)gard.lp=K.lp;if(K.pile)gard.lpPile=K.pile;T.statue=K.statue;T.sh=K.sh;const e=dfbs[0];
-  if(e&&K.e){e.hp=K.e.hp;e.awake=K.e.awake;if(K.e.st==='dead'||K.e.st==='die'||e.hp<=0){e.st='dead';e.x=K.e.x;e.y=K.e.y;e.z=0}else if(!T.statue&&e.st==='statue')dfbTakeOff(e)}}
+  if(e&&K.e){e.hp=K.e.hp;e.awake=K.e.awake;e.called=K.e.called||0;if(K.e.st==='dead'||K.e.st==='die'||e.hp<=0){e.st='dead';e.k=99/* sunk already */;e.x=K.e.x;e.y=K.e.y;e.z=0}else if(!T.statue&&e.st==='statue')dfbTakeOff(e)}}
 /* out on the top: up through the hatch in its roof */
 function towerOutTop(){dtrJump('bog',()=>{const T=bogTowers[0];if(!T)return;towerLv(T,2);const[hx,hy]=towerHatch(T);P.x=hx-1.3;P.y=hy-.4;/* stepped off the hatch */P.vx=P.vy=0},6)}
 /* and back down the hatch: onto the second floor at the foot of its ladder */
-function towerInFromTop(){dtrJump('tower',()=>{const L=LADS.find(q=>q.out);if(L){P.x=L.x+.5;P.y=L.y+.9}},2)}
+function towerInFromTop(){dtrJump('tower',()=>{const L=LADS.find(q=>q.out);if(L){P.x=L.cx;P.y=L.y+.9}},2)}
 // GIANT SALAMANDER (the bog; design bible: Region layout, the Bog). Like the Chinese giant salamander grown about as long as he is tall: a flat,
 // broad head with a wide lipless grin and two tiny beady eyes, a long low body hung with wrinkled flaps of skin along its flanks, four stumpy
 // splayed legs, and a thick paddle of a tail. Mottled mud brown, camouflaged on the peat, slick and loose-skinned; only its small bright green eyes give it away. It lies dead
@@ -12645,35 +12651,50 @@ function rollerQueue(vis){for(const e of rollers)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e
 /* how it behaves: asleep (a spike ball sitting still) until you come near in its sight. Awake, it watches which way you face: while you look
    its way it stops dead and stares at you, eye open; the moment your back is turned it shuts the eye and rolls at you. Its spikes hurt
    whenever you touch it, and rolling into you knocks you back. Fire, the blade and bombs hurt it */
-Object.assign(RL,{HP:24,V:4.4/* a little slower than you: running away it gains on you only when you stop */,WAKE:9,LOOK:1.2/* half the cone you see it in, radians */,
+Object.assign(RL,{RING:2.4/* the ring round you: the pair 4-5 tiles apart */,SPIN:1.4/* radians a second round the ring */,BACK:1.1/* how far off your back it must be to ram */,RAMT:1.3,RAMC:1.1,HP:24,V:6.8/* faster than you: turning your back on it never outruns it */,WAKE:9,LOOK:1.2/* half the cone you see it in, radians */,
   REACT:.12/* how quick it is to open or shut */,LOST:18,BODY:.55});
 function rolFree(x,y){const r=.4;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const tx=Math.floor(x+a),ty=Math.floor(y+b);if(isSolid(tx,ty))return false;const G=gard;if(G&&G.pools)for(const Q of G.pools)if(gPondD(Q,x+a,y+b)<.3)return false}return true}
 function rollerLive(e){return e.st!=='die'}
 /* does he face it: his facing within the cone, and nothing between */
 function rolWatched(e){const fa=(P.d8??2)*Math.PI/4,to=Math.atan2(e.y-P.y,e.x-P.x);return Math.abs(angW(to-fa))<RL.LOOK&&sightClr(P.x,P.y,e.x,e.y)}
-function hurtRoller(e,d){if(!rollerLive(e))return;e.hp-=d;e.flash=.1;if(e.st==='sleep'){e.st='stare';e.k=0}
+function hurtRoller(e,d){if(!rollerLive(e))return;if(e.st==='sleep'){e.st='stare';e.k=0}
+  /* eye shut it's all spikes: nothing gets through; only a hit while the eye is open hurts it */
+  if(e.st!=='stare'){if(!(e.tk>0)){e.tk=.35;sfx('clang');burst(e.x,e.y-.3,4,'#c0607e',2)}return}
+  e.hp-=d;e.flash=.1;
+  /* hurt one and its partner comes rolling at you, watched or not */
+  for(const o of rollers)if(o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio){if(o.st!=='roll')sfx('skit');o.st='roll';o.k=0;o.t2=0;o.chg=2.5}
   if(e.hp<=0){e.st='die';e.k=0;bigKills++;fuelKillDrop(e.x,e.y);bestNote('roll');award('roll');sfx('agony');splatter(e.x,e.y,1.6,null);burst(e.x,e.y,18,'#7c3a5a',4)}}
 /* a few in the forest, out on open dry ground, well apart and away from where you come in */
 function rollerPlace(){rollers=[];const G=gard;if(!G||!G.forest||G.crag||G.road)return;const[rx,ry,rw,rh]=G.rect,cand=[];
   for(let y=ry+4;y<ry+rh-4;y++)for(let x=rx+4;x<rx+rw-4;x++){const k=x+y*W;if(solid[k]||Math.hypot(x+.5-L1.start[0],y+.5-L1.start[1])<22)continue;if(rolFree(x+.5,y+.5)&&rolFree(x-.5,y+.5)&&rolFree(x+1.5,y+.5))cand.push([x+.5,y+.5])}
-  for(let tr=0;tr<3000&&rollers.length<4&&cand.length;tr++){const[x,y]=cand[Math.floor(Math.random()*cand.length)];if(rollers.some(e=>Math.hypot(e.x-x,e.y-y)<16))continue;
-    rollers.push({kind:'roll',x,y,x0:x,y0:y,h:Math.random()*6.283,st:'sleep',k:0,fr:0,hp:RL.HP,max:RL.HP,flash:0,cd:0,vx:0,vy:0})}}
+  /* always in twos: three pairs, each pair 4-5 tiles apart, waking together */
+  const mk=(x,y,g,sl,pr)=>({kind:'roll',x,y,x0:x,y0:y,h:Math.random()*6.283,st:'sleep',k:0,fr:0,hp:RL.HP,max:RL.HP,flash:0,cd:0,vx:0,vy:0,g,sl,pr,ram:0,rc:0});
+  for(let tr=0,g=0;tr<3000&&g<3&&cand.length;tr++){const[x,y]=cand[Math.floor(Math.random()*cand.length)];if(rollers.some(e=>Math.hypot(e.x-x,e.y-y)<16))continue;
+    const a=Math.random()*6.283,r2=4+Math.random(),x2=x+Math.cos(a)*r2,y2=y+Math.sin(a)*r2;if(!rolFree(x2,y2)||!sightClr(x,y,x2,y2))continue;
+    const pr={ph:0,t:-1};rollers.push(mk(x,y,g,0,pr),mk(x2,y2,g,1,pr));g++}}
 function rolStudio(e){const a=STUDIO.anim||'idle';if(a==='walk'){e.st='roll';e.fr=(e.fr||0)+1/60*9}else{e.st=a==='shut'?'shut':'stare';e.fr=0}}
 function rollerUpdate(dt){if(!rollers.length)return;
-  for(const e of rollers){e.flash-=dt;e.k+=dt;e.cd-=dt;if(e.studio){rolStudio(e);continue}if(e.pin)continue;
+  for(const e of rollers){e.flash-=dt;e.k+=dt;e.cd-=dt;e.tk-=dt;e.chg-=dt;if(e.studio){rolStudio(e);continue}if(e.pin)continue;
     if(e.st==='die'){if(e.k>.6)e.gone=1;continue}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0)hurtRoller(e,3*dt);if(e.st==='die')continue;
     const d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x),live=state==='play'&&P.hp>0;
-    if(e.st==='sleep'){if(live&&d<RL.WAKE&&sightClr(e.x,e.y,P.x,P.y)){e.st='stare';e.k=0;e.h=toP;sfx('skit')}continue}
-    if(!live||d>RL.LOST){e.vx=e.vy=0;if(d>RL.LOST){e.st='sleep';e.k=0}continue}
+    if(e.st==='sleep'){if(live&&d<RL.WAKE&&sightClr(e.x,e.y,P.x,P.y))for(const o of rollers)if(o.g===e.g&&o.st==='sleep'){o.st='roll';o.k=0;o.h=Math.atan2(P.y-o.y,P.x-o.x);if(o.pr)o.pr.ph=Math.atan2(o.y-P.y,o.x-P.x)-o.sl*Math.PI;sfx('skit')}continue}
+    if(!live){e.vx=e.vy=0;continue}/* once awake it never gives up on you */
     const seen=rolWatched(e);
-    if(e.st==='stare'){/* stock still, the eye on you; it turns to keep you in it */e.vx=e.vy=0;e.h=toP;if(!seen){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='roll';e.k=0;e.t2=0;sfx('skit')}}else e.t2=0}
-    else if(e.st==='roll'){/* eye shut, rolling at you, as fast as it can get going */if(seen){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='stare';e.k=0;e.t2=0;e.vx=e.vy=0;continue}}else e.t2=0;
-      const[sx,sy]=steerH(e.x,e.y,P.x,P.y),l=Math.hypot(sx,sy)||1,ac=Math.min(1,dt*5);e.vx+=(sx/l*RL.V-e.vx)*ac;e.vy+=(sy/l*RL.V-e.vy)*ac;
+    const pa=rollers.find(o=>o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio),fa=(P.d8??2)*Math.PI/4,off=o=>Math.abs(angW(Math.atan2(o.y-P.y,o.x-P.x)-fa));
+    if(e.st==='stare'){/* stock still, the eye on you; it turns to keep you in it. Only one of a pair stares at a time: the one you look straight at */e.vx=e.vy=0;e.h=toP;if(pa&&pa.st==='stare'&&off(pa)<off(e)){e.st='roll';e.k=0;e.t2=0}else if(!seen){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='roll';e.k=0;e.t2=0;sfx('skit')}}else e.t2=0}
+    else if(e.st==='roll'){/* eye shut. The pair circle you together, on opposite sides of a ring; whichever is behind you rams you */if(seen&&!(e.chg>0)&&!(e.ram>0)&&!(pa&&pa.st==='stare'&&off(pa)<off(e))){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='stare';e.k=0;e.t2=0;e.vx=e.vy=0;continue}}else e.t2=0;
+      const pr=e.pr||(e.pr={ph:0,t:-1}),toE=Math.atan2(e.y-P.y,e.x-P.x);
+      if(pr.t!==t){pr.t=t;pr.ph+=RL.SPIN*dt}/* the ring turns once a frame for the pair */
+      if(pa&&pa.st==='stare')pr.ph=Math.atan2(pa.y-P.y,pa.x-P.x)-pa.sl*Math.PI/* its partner stares: it swings round to the far side */;
+      e.ram-=dt;e.rc-=dt;
+      if(!(e.ram>0)&&e.rc<=0&&!(pa&&pa.ram>0)&&(e.chg>0||(pa&&pa.st==='stare')||Math.abs(angW(toE-fa))>Math.PI-RL.BACK)&&sightClr(e.x,e.y,P.x,P.y)){e.ram=RL.RAMT;sfx('skit')}
+      let tx=P.x,ty=P.y,v=RL.V*1.1;if(!(e.ram>0)){const a=pr.ph+e.sl*Math.PI+.6/* aim a little ahead round the ring */;tx=P.x+Math.cos(a)*RL.RING;ty=P.y+Math.sin(a)*RL.RING;v=RL.V*.8}
+      const[sx,sy]=e.ram>0||!sightClr(e.x,e.y,tx,ty)?steerH(e.x,e.y,P.x,P.y):dirTo(e.x,e.y,tx,ty),l=Math.hypot(sx,sy)||1,ac=Math.min(1,dt*8);e.vx+=(sx/l*v-e.vx)*ac;e.vy+=(sy/l*v-e.vy)*ac;
       const nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;if(rolFree(nx,e.y))e.x=nx;else e.vx*=-.3;if(rolFree(e.x,ny))e.y=ny;else e.vy*=-.3;
       const sp=Math.hypot(e.vx,e.vy);if(sp>.2)e.h=Math.atan2(e.vy,e.vx);e.fr=(e.fr||0)+dt*sp*2.2/* the spikes turn as fast as it goes */}
     /* the spikes: touching it hurts; rolling into you knocks you back */
-    if(d<RL.BODY+.35&&e.cd<=0){e.cd=.9;hurtPlayer(1);const kb=e.st==='roll'?7:4;P.vx=Math.cos(toP)*kb;P.vy=Math.sin(toP)*kb;shake=Math.max(shake,.3);burst(P.x,P.y,5,'#7c3a5a',2.5);if(e.st==='roll'){e.vx*=-.4;e.vy*=-.4}}
+    if(d<RL.BODY+.35&&e.cd<=0){e.cd=.9;hurtPlayer(1);const kb=e.st==='roll'?7:4;P.vx=Math.cos(toP)*kb;P.vy=Math.sin(toP)*kb;shake=Math.max(shake,.3);burst(P.x,P.y,5,'#7c3a5a',2.5);if(e.st==='roll'){e.vx*=-.4;e.vy*=-.4;e.ram=0;e.rc=RL.RAMC}}
     if(d<RL.BODY+.3&&d>0){const p=RL.BODY+.3-d,nx=e.x-Math.cos(toP)*p,ny=e.y-Math.sin(toP)*p;if(rolFree(nx,ny)){e.x=nx;e.y=ny}}
     for(const o of rollers)if(o!==e&&rollerLive(o)){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<1.3&&dd>0){const p=(1.3-dd)*.5;if(rolFree(e.x+dx/dd*p,e.y+dy/dd*p)){e.x+=dx/dd*p;e.y+=dy/dd*p}}}}
   rollers=rollers.filter(e=>!e.gone)}

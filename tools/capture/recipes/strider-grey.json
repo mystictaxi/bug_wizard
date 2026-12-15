@@ -1,0 +1,30 @@
+{
+  "title": "Forest water striders: dark grey like the abbey",
+  "map": "forest",
+  "look": "nes",
+  "view": [
+    6,
+    4
+  ],
+  "zoom": 4,
+  "anchor": "(()=>{const S=gard.striders.find(s=>!s.dead&&s.big)||gard.striders[0];return[S.x,S.y]})()",
+  "each": "{const S=gard.striders.find(s=>!s.dead&&s.big)||gard.striders[0];P.x=S.x-4;P.y=S.y}",
+  "rows": [
+    {
+      "label": "Torch near",
+      "js": ""
+    },
+    {
+      "label": "Dark",
+      "js": "{const S=gard.striders.find(s=>!s.dead&&s.big)||gard.striders[0];P.x=S.x-9}"
+    }
+  ],
+  "cols": [
+    {
+      "label": "CRT",
+      "js": ""
+    }
+  ],
+  "settle": 6,
+  "note": "A big strider on a forest pond: with his torch 4 tiles off, and in the dark 9 tiles off (only its eyes show)."
+}
