@@ -1,0 +1,21 @@
+{
+ "title": "Eyeball roller in the dark",
+ "note": "Bog mud at night. Far: 6 tiles off, past his torch; near: 2 tiles off, in his torchlight. The open eye glows (the eye glow's hard halo); shut, it is a dark spike ball.",
+ "map": "crags",
+ "look": "nes",
+ "view": [9, 3],
+ "zoom": 3,
+ "anchor": "[P.x+3.5,P.y-.3]",
+ "setup": "BOOTS=1;crgToxic=()=>{}",
+ "each": "dflies.length=0;salas.length=0;mites.length=0;rollers.length=0;P.vx=P.vy=0;P.d8=0;rollers.push({kind:'roll',x:P.x+6,y:P.y+.05,h:Math.PI,st:'stare',fr:0,hp:40,max:40,flash:0,pin:1})",
+ "rows": [
+  {"label": "Far (6 tiles)", "js": "rollers[0].x=P.x+6"},
+  {"label": "Near (2 tiles)", "js": "rollers[0].x=P.x+2"}
+ ],
+ "cols": [
+  {"label": "Eye open", "js": "rollers[0].st='stare'"},
+  {"label": "Eye shut", "js": "rollers[0].st='shut'"},
+  {"label": "Rolling", "js": "rollers[0].st='roll';rollers[0].fr=1"}
+ ],
+ "settle": 4
+}
