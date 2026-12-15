@@ -188,6 +188,7 @@ creatures/bugs/dragonfly-boss.js
 outdoors/bog-tower.js
 outdoors/tower-inside.js
 creatures/salamander.js
+creatures/beetle-mount.js
 creatures/eye-roller.js
 creatures/turtle.js
 creatures/undead/skull-chain.js
