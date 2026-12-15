@@ -48,6 +48,6 @@ function towerSave(){const T=bogTowers[0];if(!T||!gard)return null;const e=dfbs[
 function towerRestore(K){const T=bogTowers[0];if(!K||!T||!gard)return;if(K.lp)gard.lp=K.lp;if(K.pile)gard.lpPile=K.pile;T.statue=K.statue;T.sh=K.sh;const e=dfbs[0];
   if(e&&K.e){e.hp=K.e.hp;e.awake=K.e.awake;if(K.e.st==='dead'||K.e.st==='die'||e.hp<=0){e.st='dead';e.x=K.e.x;e.y=K.e.y;e.z=0}else if(!T.statue&&e.st==='statue')dfbTakeOff(e)}}
 /* out on the top: up through the hatch in its roof */
-function towerOutTop(){dtrJump('bog',()=>{const T=bogTowers[0];if(!T)return;towerLv(T,2);const[hx,hy]=towerHatch(T);P.x=hx;P.y=hy-.7;P.vx=P.vy=0},6)}
+function towerOutTop(){dtrJump('bog',()=>{const T=bogTowers[0];if(!T)return;towerLv(T,2);const[hx,hy]=towerHatch(T);P.x=hx-1.3;P.y=hy-.4;/* stepped off the hatch */P.vx=P.vy=0},6)}
 /* and back down the hatch: onto the second floor at the foot of its ladder */
 function towerInFromTop(){dtrJump('tower',()=>{const L=LADS.find(q=>q.out);if(L){P.x=L.x+.5;P.y=L.y+.9}},2)}

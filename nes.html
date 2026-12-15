@@ -7852,11 +7852,11 @@ function dtrCam(cx,cy,nx,ny){const ss=v=>{v=Math.max(0,Math.min(1,v));return v*v
   else if(DTR.ph==='in'){const w=ss(DTR.t/DTR_K.IN);camX=cx+(nx-cx)*w;camY=cy+(ny-cy)*w}}
 /* the new map: kept what he carries, at its start facing north */
 /* straight to another map with no door (a ladder out of it: already dark): the new map comes in round him where place() sets him */
-function dtrJump(to,place,face){if(DTR.on||state!=='play')return;Object.assign(DTR,{c0:null,on:1,ph:'out',t:0,d:null,to,from:null,face:face??6,f:1,opened:1,turnT:0,place:place||null});P.vx=P.vy=0;burnHeld=false;dtrSwap()}
+function dtrJump(to,place,face){if(DTR.on||state!=='play')return;Object.assign(DTR,{c0:null,on:1,ph:'out',t:DTR_K.OUT+DTR_K.HOLD,d:null,to,from:null,face:face??6,f:1,opened:1,turnT:0,place:place||null});P.vx=P.vy=0;burnHeld=false;P.d8=DTR.face;introT=Math.max(introT,.2)/* the change itself waits for dtrTick, at the top of the next step, the same as a door's */}
 function dtrSwap(){const to=DTR.to,from=DTR.from,face=DTR.face,place=DTR.place,M=Object.assign({},DTR_MAP[to]||{}),keep={hp:P.hp,max:P.max,pois:P.pois,kits:P.kits,fuel:P.fuel,b:charges,k:ALLK};
   for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;Object.assign(window,M);window.L1FORCE=1;window.EXPLOREFORCE=1;MODE='flame';
   if(DTR_MAPS.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#'+to);
-  if(CGM&&bogTowers.length)TWKEEP=towerSave();/* the bog waits as you left it while you're in its tower */if(to==='bog'&&TWKEEP)M.TURTFORCE=TWKEEP.turt;Object.assign(window,M);const bot=!!window.BOT;start();if(CGM&&TWKEEP){towerRestore(TWKEEP);TWKEEP=null}if(bot&&!window.BOT&&window.startBot)window.startBot();/* a bot run walks on through, fresh: it knows nothing of the new map */
+  if(CGM&&bogTowers.length)TWKEEP=towerSave();/* the bog waits as you left it while you're in its tower */if(to==='bog'&&TWKEEP)M.TURTFORCE=TWKEEP.turt;Object.assign(window,M);const bot=!!window.BOT;try{start()}catch(e){console.error('map change failed',e);Object.assign(DTR,{on:0,ph:'',d:null,f:0,place:null});introT=0;throw e}if(CGM&&TWKEEP){towerRestore(TWKEEP);TWKEEP=null}if(bot&&!window.BOT&&window.startBot)window.startBot();/* a bot run walks on through, fresh: it knows nothing of the new map */
   P.hp=keep.hp;P.max=keep.max;P.pois=keep.pois;P.kits=keep.kits;P.fuel=keep.fuel;charges=keep.b;ALLK=keep.k;updBtns();
   if(from){/* coming back out: just outside the doors that lead in, on their step, facing out */const d=WDOORS.find(q=>q.to===from);if(d){P.x=d.out[0];P.y=d.out[1]+.25}}
   DTR.place=null;if(place)place();P.vx=P.vy=0;P.d8=face;camX=P.x+ZOOM.ox;camY=P.y-(VIEW.on?0:52/TS)-.9+ZOOM.oy;Object.assign(DTR,{on:1,ph:'in',t:0,d:null,f:1,face,c0:null,place:null});introT=Math.max(introT,.2);sfx('thud')}
@@ -12330,7 +12330,7 @@ function towerSave(){const T=bogTowers[0];if(!T||!gard)return null;const e=dfbs[
 function towerRestore(K){const T=bogTowers[0];if(!K||!T||!gard)return;if(K.lp)gard.lp=K.lp;if(K.pile)gard.lpPile=K.pile;T.statue=K.statue;T.sh=K.sh;const e=dfbs[0];
   if(e&&K.e){e.hp=K.e.hp;e.awake=K.e.awake;if(K.e.st==='dead'||K.e.st==='die'||e.hp<=0){e.st='dead';e.x=K.e.x;e.y=K.e.y;e.z=0}else if(!T.statue&&e.st==='statue')dfbTakeOff(e)}}
 /* out on the top: up through the hatch in its roof */
-function towerOutTop(){dtrJump('bog',()=>{const T=bogTowers[0];if(!T)return;towerLv(T,2);const[hx,hy]=towerHatch(T);P.x=hx;P.y=hy-.7;P.vx=P.vy=0},6)}
+function towerOutTop(){dtrJump('bog',()=>{const T=bogTowers[0];if(!T)return;towerLv(T,2);const[hx,hy]=towerHatch(T);P.x=hx-1.3;P.y=hy-.4;/* stepped off the hatch */P.vx=P.vy=0},6)}
 /* and back down the hatch: onto the second floor at the foot of its ladder */
 function towerInFromTop(){dtrJump('tower',()=>{const L=LADS.find(q=>q.out);if(L){P.x=L.x+.5;P.y=L.y+.9}},2)}
 // GIANT SALAMANDER (the bog; design bible: Region layout, the Bog). Like the Chinese giant salamander grown about as long as he is tall: a flat,
@@ -13555,7 +13555,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='m'){setMute(!
   if(state==='over'){if(k===' '||k==='enter'||k==='escape'){e.preventDefault();if(!ov.classList.contains('hide')){if(k==='escape')toTitle();else rerunJob()}}return}
   if(k==='escape'||k==='p'&&state==='paused'&&INV.on){e.preventDefault();if(state==='play')pauseGame();else if(state==='paused'){if(INV.on&&!ov.classList.contains('hide')){state='play';pauseGame()}else resumeGame()}return}if(state==='paused'){invKey(k,e);return}
   if(state!=='play'){if(k===' '||k==='enter')e.preventDefault();return}
-  if(k===' '){e.preventDefault();dropBomb();return}if(k==='e'&&actDo()){e.preventDefault();return}if(k==='q'){if(!burnHeld){burnHeld=true;updBtns()}return}if(k==='f'){useShield();return}if(k==='tab'){e.preventDefault();swapWeapon();return}
+  if(k===' '){e.preventDefault();dropBomb();return}if(k==='e'&&(e.repeat||actDo())){e.preventDefault();return}/* held down: once, not again with the key's repeat */if(k==='q'){if(!burnHeld){burnHeld=true;updBtns()}return}if(k==='f'){useShield();return}if(k==='tab'){e.preventDefault();swapWeapon();return}
   keys.add(k);if(k.startsWith('arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='q'){burnHeld=false;updBtns()}});
 addEventListener('blur',()=>{keys.clear();joy=null;if(mouse&&mouse.held){mouse.held=0;burnHeld=false}});
