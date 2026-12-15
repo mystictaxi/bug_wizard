@@ -18,6 +18,10 @@
   {
    "label": "Playing, sword in hand",
    "js": "resumeGame();INV.on=0;P.weapon='sword'"
+  },
+  {
+   "label": "Candle set down, one death",
+   "js": "resumeGame();INV.on=0;cndPlant();CNDL[0]&&(CNDL[0].n=2)"
   }
  ],
  "settle": 6

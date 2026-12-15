@@ -28,9 +28,9 @@ function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;const sw=SW
   [['flame','flamethrower',!sw],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);invWeap(c,id,bx,y,s,px,held);
     invReg(id,nm,bx,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was})});return y+s+12}
 /* the right panel under the map: gear, a gap, key items; four to a row */
-function invRight(c,x,y){/* the item grid: three across, two rows (more rows if ever needed); cure kits first (confirm on one uses it), then the key items */
-  const px=4,s=11*px+6,row=3,n=P.kits||0,list=[];for(let i=0;i<n;i++)list.push(['kit'+i,P.pois>0?'cure kit: use it':'cure kit','kit',P.pois>0?()=>poisKit():null]);for(const[id,nm,ic]of invKeys())list.push([id,nm,ic,null]);
-  const slots=Math.max(6,Math.ceil(list.length/row)*row);for(let i=0;i<slots;i++){const bx=x+(i%row)*(s+8),by=y+Math.floor(i/row)*(s+8),it=list[i];c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#1b2050';c.fillRect(bx,by,s,2);c.fillRect(bx,by+s-2,s,2);c.fillRect(bx,by,2,s);c.fillRect(bx+s-2,by,2,s);
+function invRight(c,x,y){/* the item grid: three across, nine rows; cure kits first (confirm on one uses it), then the key items */
+  const px=3,s=11*px+6,row=3,n=P.kits||0,list=[];for(let i=0;i<n;i++)list.push(['kit'+i,P.pois>0?'cure kit: use it':'cure kit','kit',P.pois>0?()=>poisKit():null]);for(const[id,nm,ic]of invKeys())list.push([id,nm,ic,null]);
+  const slots=Math.max(27,Math.ceil(list.length/row)*row);/* nine rows */for(let i=0;i<slots;i++){const bx=x+(i%row)*(s+6),by=y+Math.floor(i/row)*(s+6),it=list[i];c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#1b2050';c.fillRect(bx,by,s,2);c.fillRect(bx,by+s-2,s,2);c.fillRect(bx,by,2,s);c.fillRect(bx+s-2,by,2,s);
     if(it){invIcon(c,it[2],bx+3,by+3,px);invReg(it[0],it[1],bx,by,s,s,it[3])}}}
 /* the left panel's worn gear (boots, the better mask), in a row under the candles */
 function invGearLeft(c,x,y){const g=invGear();if(!g.length)return y;const px=4,s=11*px+6;g.forEach(([id,nm,ic],i)=>{const bx=x+i*(s+8);invIcon(c,ic,bx+3,y+3,px);invReg(id,nm,bx,y,s,s,null)});return y+s+8}
