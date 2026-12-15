@@ -11014,7 +11014,7 @@ function gBoneArt(R){if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.
   const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)};
   // the mass: a flared foot, a pinched waist, a heavy swollen head (the reference: bone-like pillars), as rounded lobes with a height each
   const L=[],fl=fw*.5;L.push([cx,gy-4,fl,9+fd*.2]);/* the foot spreading on the ground */
-  let n=0;for(let yb=gy-6,i=0;yb>gy-hm+4&&i<6;i++){const t=(gy-yb)/hm,w=fw*(.26+.26*t+.06*rn()),hh=Math.min(w*.95,10+hm*.22);L.push([cx+(rn()-.5)*fw*.14,yb-hh*.55,w,hh]);n++;yb-=hh*.95}/* round swellings stacked up the column, the top ones the widest */
+  let n=0;const nc=Math.max(1,Math.round(fw/52)),cw=fw/nc;for(let c=0;c<nc;c++){const ccx=10+cw*(c+.5)+(rn()-.5)*cw*.2,hc=nc>1?hm*(.7+rn()*.3):hm;for(let yb=gy-6,i=0;yb>gy-hc+4&&i<6;i++){const t=(gy-yb)/hc,w=cw*(.34+.3*t+.08*rn()),hh=Math.min(w*.95,10+hc*.22);L.push([ccx+(rn()-.5)*cw*.14,yb-hh*.55,w,hh]);n++;yb-=hh*.95}}/* round swellings stacked up each column (a long mass is a row of them, grown together), the top ones the widest *//* round swellings stacked up the column, the top ones the widest */
   for(let i=0,m=n?2+Math.floor(rn()*2):0;i<m;i++){const b=L[Math.max(1,n-Math.floor(rn()*2))],sd=rn()<.5?-1:1;L.push([b[0]+sd*b[2]*(.6+rn()*.25),b[1]+(rn()-.2)*b[3]*.8,b[2]*(.4+rn()*.2),b[3]*(.5+rn()*.25)])}/* knobs swelling off the head */
   const Z=new Float32Array(W0*H0).fill(-1);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){let z=-1;for(const e of L){const d=((x-e[0])/e[2])**2+((y-e[1])/e[3])**2;if(d<1)z=Math.max(z,Math.sqrt(1-d)*Math.min(e[2],e[3]))}Z[x+y*W0]=z}
   // the weathering: honeycomb cavities in clusters, each a chain stepping down in size, thin walls between (tafoni); one or two clean through-holes
@@ -11067,16 +11067,16 @@ function gLichenArt(R){if(R.cart)return R.cart;const rn=gRng(R.sd),W0=R.w*16,H0=
   for(let q=0;q<W0*H0;q++){if(T[q]<0)continue;const C=CRG_LCH[T[q]];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255}
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:H0/2,hz:1}}
 // look test: lay a few pieces round a spot in whatever outdoor map is open (used by tools/capture/recipes/highlands-look.json)
-function hlLookTest(x,y,list){const G=gard;if(!G)return;G.rocks=G.rocks.filter(R=>!R.hl);for(const o of list){const R=Object.assign({x:Math.floor(x+o[1]),y:Math.floor(y+o[2]),crag:1,hl:1,sd:o[5]||7},o[0]==='vent'?{vent:1,w:2,d:1,ht:o[3]}:o[0]==='lichen'?{lich:1,w:o[3],d:o[4],n:o[6]}:{bone:1,w:o[3],d:o[4],ht:o[6]});G.rocks.push(R)}}
+function hlLookTest(x,y,list){const G=gard;if(!G)return;G.rocks=G.rocks.filter(R=>!R.hl);for(const o of list){const R=Object.assign({x:Math.floor(x+o[1]),y:Math.floor(y+o[2]),crag:1,hl:1,sd:o[5]||7},o[0]==='vent'?{vent:1,w:2,d:1,ht:o[3]}:o[0]==='lichen'?{lich:1,w:o[3],d:o[4],n:o[6]}:{bone:1,w:o[3],d:o[4],ht:o[6],holes:o[7]});G.rocks.push(R)}}
 // Layout test: narrow paths carved between packed rock masses, opening into small clearings. pts = the path's line (tile offsets),
 // rooms = clearings [dx,dy,r]. Every tile off the path is filled with rock; a mass south of the path is kept low enough not to hide it.
 function hlCarveTest(x,y,pts,rooms,ext){const rn=gRng(77),ins=[],pw=1.3;const near=(i,j)=>{for(const r of rooms)if(Math.hypot(i-r[0],(j-r[1])*1.15)<r[2])return 1;
   for(const ln of (Array.isArray(pts[0][0])?pts:[pts]))for(let k=0;k<ln.length-1;k++){const a=ln[k],b=ln[k+1],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((i-a[0])*dx+(j-a[1])*dy)/L));if(Math.hypot(i-a[0]-t*dx,j-a[1]-t*dy)<pw+(Math.sin(i*.9+j*1.7)*.35))return 1}return 0};
-  const used=new Set(),list=[];for(let j=-ext[1];j<=ext[1];j++)for(let i=-ext[0];i<=ext[0];i++){if(used.has(i+','+j)||near(i,j))continue;
-    const w=3+Math.floor(rn()*4),d=2+Math.floor(rn()*2);let ok=1;for(let b=0;b<d&&ok;b++)for(let a=0;a<w;a++)if(near(i+a,j+b)||used.has((i+a)+','+(j+b))){ok=0;break}
-    if(!ok&&rn()<.55){used.add(i+','+j);continue}const ww=ok?w:2,dd=ok?d:1;if(!ok&&(near(i+1,j)||used.has((i+1)+','+j))){used.add(i+','+j);continue}for(let b=0;b<dd;b++)for(let a=0;a<ww;a++)used.add((i+a)+','+(j+b));
-    let up=0;while(up<8&&![...Array(ww).keys()].some(a=>near(i+a,j-up-1)))up++;/* clear rows north of it before the path */
-    const ht=Math.round(Math.max(18,Math.min(44+rn()*60,up*16+2)));list.push(['bone',i,j,ww,dd,1000+list.length,ht])}
+  // each row's run of rock between paths is one long mass (no rows of little rocks: their outlines crossed in the dark); long runs split in two or three
+  const list=[];for(let j=-ext[1];j<=ext[1];j++){let i=-ext[0];while(i<=ext[0]){if(near(i,j)){i++;continue}let e=i;while(e<=ext[0]&&!near(e,j))e++;let a=i;const run=e-i;
+      const parts=run>16?3:run>9?2:1;for(let p=0;p<parts;p++){const b=p===parts-1?e:a+Math.round(run/parts+(rn()-.5)*2);const w=b-a;if(w>0){
+        let up=0;while(up<8&&![...Array(w+2).keys()].some(c=>near(a+c-1,j-up-1)))up++;/* clear rows north of it before the path: a mass south of a path stays low */
+        const ht=Math.round(Math.max(10,Math.min(58+rn()*40,up*16)));list.push(['bone',a,j,w,1,1000+list.length,ht,0])}a=b}i=e}}
   list.sort((p,q)=>p[2]-q[2]);return list}
 // Walkable look test: #forest&hl lays the carved paths over the forest north of the start (pink pass on, the forest's plants cleared,
 // the rock solid). Kept on while the map lives; a rebuilt map gets it again.
@@ -11088,7 +11088,7 @@ function hlWalk(){const G=gard;if(!G||G._hl)return;G._hl=1;window.HLPINK=1;const
   const L=hlCarveTest(cx,cy,[[[0,24],[0,17],[0,13],[-2,9],[-4,5],[-3,1],[1,-2],[4,-5],[5,-9]],[[-3,1],[-6,-2],[-9,-5]],[[-4,5],[-10,7],[-13,11]]],[[-4,5,3.6],[5,-9,4.4],[-9,-5,3],[-13,11,2.6]],[19,22]);
   hlLookTest(cx,cy,[...L,['vent',3,-11,54,0,15],['vent',7,-10,40,0,16],['vent',-10,-7,30,0,19],['lichen',-6,4,6,3,21,5],['lichen',3,-10,7,4,22,6],['lichen',-1,10,3,5,23,3],['lichen',2,-4,3,3,24,3],['lichen',-10,-6,5,3,25,4],['lichen',-14,10,4,3,26,4]]);
   for(const R of G.rocks)if(R.hl&&!R.lich)for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const x=R.x+a,y=R.y+b;if(x>=0&&y>=0&&x<W&&y<H)solid[x+y*W]=11}}
-if(window.HLWALK||/(^|[#&])hl\b/.test(location.hash))setInterval(()=>{if(typeof gard==='object'&&gard&&gard.forest&&typeof P==='object'&&P)hlWalk()},300);
+if(window.HLWALK||/(^|[#&])hl\b/.test(location.hash))setInterval(()=>{if(typeof gard==='object'&&gard&&gard.forest&&typeof P==='object'&&P){hlWalk();rollers.length=0}},300);
 // THE BOG (test map; design bible: Region layout, the Bog). Runs as the forest's builder with gard.crag set (the map flag kept its old name):
 // flat open peat, lots of pools scummed with algae, a plank boardwalk winding up through it to Worb's hut, soft mud round the pools and in
 // flats off the boardwalk. Stand in the soft mud and you sink: slower, then stuck, then under. Wiggle (left, right, left...) to pull free.
