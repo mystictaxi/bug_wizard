@@ -10170,7 +10170,7 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
           for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;/* fading slowly as it spreads, dot by dot */const qx=Math.round(px+Math.cos(a)*r),qy=Math.round(py+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}/* only on the water */}}}
     if((Pl.full||Pl.Q&&Pl.Q.sw)&&G.striders)striders(Pl,g);/* water striders skating on the scum (src/creatures/bugs/water_strider.js) */
     g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,vx0,vy0,vw,vh,vx0,vy0,vw,vh);g.globalCompositeOperation='source-over';
-    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);if(NESA&&CMK&&(Pl.full||Pl.Q&&Pl.Q.sw)&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
+    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);if(NESA&&CMK&&(Pl.full||Pl.Q&&Pl.Q.sw)&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());if(G.stB)for(let i=0;i<G.stB.length;i+=3){g2.fillStyle=G.stB[i+2];g2.fillRect(X0+G.stB[i]*u,Y0+G.stB[i+1]*u,u,u)}g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
   ctx.restore()}
 piece('pool',{kind:'terrain',label:'Pool (water and algae)',studio:['pool'],drawnBy:'gDrawPools (src/outdoors/pools.js): water, algae (full scum or a fringe), baked by gPoolBake; gard.pools'});
 // THE CRYPT'S WATER (src/levels/crypt.js builds CRY): the whole floor under still, black water. Ankle deep it is black too, the floor never
@@ -10279,9 +10279,11 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
     /* no two striders share the water: legs never cross another's (owner, Dec 9); one that runs into another stops and soon looks again */
     const L=G.striders;for(let i=0;i<L.length;i++){const A=L[i];if(A.dead)continue;for(let j=i+1;j<L.length;j++){const B=L[j];if(B.dead)continue;const R=(A.big?1:.6)+(B.big?1:.6),dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);if(d>=R)continue;const ux=d>1e-4?dx/d:1,uy=d>1e-4?dy/d:0,o=(R-d)/2;
       if(ok(A.x-ux*o,A.y-uy*o)){A.x-=ux*o;A.y-=uy*o}if(ok(B.x+ux*o,B.y+uy*o)){B.x+=ux*o;B.y+=uy*o}for(const[S,sg]of[[A,-1],[B,1]]){const vn=(S.vx*ux+S.vy*uy)*sg;if(vn<0){S.vx-=vn*ux*sg;S.vy-=vn*uy*sg;if(S.st!==2)S.T=Math.min(S.T,.15+Math.random()*.2)}}}}}
-  const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;g.fillStyle=c;g.fillRect(x,y,1,1)},
+  const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;if(c==='#000000'){if(GB)G.stB.push(x,y,GB);c='#4e4e56'}g.fillStyle=c;g.fillRect(x,y,1,1)},
     line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)};
-  G.stE=[];  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
+  G.stE=[];G.stB=[];let GB=null;  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
+    /* dark grey like the abbey's striders, lit the same way: grey in your light, dimmer past it, black in the dark; kept through the palette so it stays grey */
+    const dT=Math.hypot(LX-S.x,LY-S.y),I=sightClr(P.x,P.y,S.x,S.y)?Math.max(0,1-dT/9.5)*.5:0;GB=UNLIT||I>.22?'#4e4e56':I>.09?'#33333a':I>.025?'#1e1e21':null;
     stridDraw(S,cx,cy,px,line,(x,y)=>G.stE.push(x,y))}}
 /* one strider drawn at (cx, cy) in art pixels (16 a tile) through px/line: the pond's canvas, or the screen (the crypt's head spawns them) */
 function stridDraw(S,cx,cy,px,line,eye){
