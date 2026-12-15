@@ -2630,7 +2630,7 @@ function dodge(T,pref){const P=E.P;if(st.dodgeT>E.t&&!walkable(P.x+st.dodgeV[0]*
     if(!walkable(P.x+sx*.8,P.y+sy*.8,P.x,P.y)){/* hemmed in on both sides (a plank over a pool): back along the lane, else stand and burn */if(walkable(P.x-L.dx*.8,P.y-L.dy*.8,P.x,P.y)&&along<L.len*.5){sx=-L.dx;sy=-L.dy}else if(walkable(P.x+L.dx*.8,P.y+L.dy*.8,P.x,P.y)){sx=L.dx;sy=L.dy}else continue}
     /* the bog: out of the lane onto the boards if either side has them (the mud slows the step); held in the mud, a bomb instead if it is close */
     {const MF=mudFn();if(MF){const soft=(x,y)=>MF(Math.floor(x)+Math.floor(y+.2)*E.W);if(soft(P.x+sx*1.2,P.y+sy*1.2)&&!soft(P.x-sx*1.2,P.y-sy*1.2)&&walkable(P.x-sx*.8,P.y-sy*.8,P.x,P.y)){sx=-sx;sy=-sy}
-      if((P.sink||0)>.3&&q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')+1.5&&E.charges>0&&E.t-(st.bombT||-9)>1.5){E.dropBomb();st.bombT=E.t;log('sunk in the mud with a charge coming: bomb')}}}
+      if((P.sink||0)>.3&&q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')+1.5&&bombOk()&&E.t-(st.bombT||-9)>1.5){E.dropBomb();st.bombT=E.t;log('sunk in the mud with a charge coming: bomb')}}}
     if(L.back){const l=Math.hypot(rx,ry)||1;sx=sx*.8+rx/l*L.back;sy=sy*.8+ry/l*L.back}
     if(pref&&sx*pref[0]+sy*pref[1]>-.2&&walkable(P.x+(sx+pref[0]*.7)*.6,P.y+(sy+pref[1]*.7)*.6,P.x,P.y)){sx+=pref[0]*.7;sy+=pref[1]*.7}/* and on along its way while it steps aside */
     st.mode='dodge';if(L.hold){st.dodgeT=E.t+L.hold;st.dodgeV=[sx,sy]}burnNear(T);return[sx,sy]}
@@ -2641,7 +2641,8 @@ function burnNear(T,R){const P=E.P,fr=R||atkR()*.95;let b=null,bd=fr;for(const q
 /* someone alive (a survivor) in the flame's way toward (x,y): no burning that way */
 function folkInLine(x,y){const P=E.P,a=Math.atan2(y-P.y,x-P.x),R=atkR()+.6;for(const f of E.folk||[]){if(/^(saved|dead)$/.test(f.state))continue;const d=D(f.x,f.y,P.x,P.y);if(d>R)continue;let e=Math.atan2(f.y-P.y,f.x-P.x)-a;e=Math.atan2(Math.sin(e),Math.cos(e));if(d<1||Math.abs(e)<.6)return true}return false}
 // bombs, the same rule everywhere: enough threat packed round you (counted by weight, inside the blast) with bombs to spare, or held by something a bomb hurts
-function bombRule(T){const P=E.P;if(!(E.charges>0)||E.t-(st.bombT||-9)<1.5)return false;if((E.folk||[]).some(f=>!/^(saved|dead)$/.test(f.state)&&D(f.x,f.y,P.x,P.y)<E.ev('BOMB_R')+1))return false;/* never with someone alive in the blast */let near=0,n=0;for(const q of T)if(q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')-.2){near+=q.w;n++}/* inside the blast */
+/* the game allows a bomb only every BOMB_CD seconds: never press while it's cooling */function bombOk(){return!!E.ev('charges>0&&t-bombT>=BOMB_CD')}
+function bombRule(T){const P=E.P;if(!bombOk()||E.t-(st.bombT||-9)<1.5)return false;if((E.folk||[]).some(f=>!/^(saved|dead)$/.test(f.state)&&D(f.x,f.y,P.x,P.y)<E.ev('BOMB_R')+1))return false;/* never with someone alive in the blast */let near=0,n=0;for(const q of T)if(q.bomb&&D(q.x,q.y,P.x,P.y)<E.ev('BOMB_R')-.2){near+=q.w;n++}/* inside the blast */
   const held=P.gheld&&(n>=2||P.hp<P.max*.6),crowd=near>=(O.bombAt??8)&&E.charges>2/* two kept back for when held or cornered */;
   if(held||crowd){E.dropBomb();st.bombT=E.t;log(held?`held: bombing it off (hp ${P.hp.toFixed(1)})`:`bombing a crowd (weight ${near.toFixed(0)}, ${E.charges} left)`);return true}return false}
 // which weapon, the same rule everywhere: the sword for one or two things close by (or when the fuel runs low; BOTOPT.flame: only then, playing like
@@ -2678,7 +2679,7 @@ function engage(T,R=9,why,way){const P=E.P,fr=atkR();if(way){for(const q of T)in
 function coverReach(cv){for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(!E.isSolid(x,y)&&st.pf&&st.pf[x+y*E.W]<1e8)return true}reach(cv.x,cv.y);return false}
 function bombCover(cv){const P=E.P;st.mode='search';let tx=null,td=1e9;
   for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(E.isSolid(x,y)||!(st.pf&&st.pf[x+y*E.W]<1e8))continue;const d=D(x+.5,y+.5,P.x,P.y);if(d<td){td=d;tx=[x+.5,y+.5]}}
-  if(!tx)return[0,0];if(td<.75){if(E.setBurn&&P.fuel>20){const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2;P.aim=Math.atan2(cy-P.y,cx-P.x);E.setBurn(true);st.commit={cv,until:E.t+7};if(!cv.burnLog){cv.burnLog=1;log(`burning a ${cv.f===12?'bed':cv.f===13?'table':'rug'}${cv.nest?' - crack!':''}`)}if(cv.tiles.some(k=>E.fburn[k]>0)){st.watch={cv,until:E.t+6};st.commit=null;cv.tried=E.t}return[0,0]}if(E.charges>0&&!E.bombs.length){E.dropBomb();st.bombT=E.t;cv.tried=E.t;st.watch={cv,until:E.t+6};log(`bombed a ${cv.f===12?'bed':cv.f===13?'table':'rug'}${cv.nest?' - crack!':''}`)}else if(E.charges<=0)st.retreat=true;return[0,0]}
+  if(!tx)return[0,0];if(td<.75){if(E.setBurn&&P.fuel>20){const cx=cv.x+cv.w/2,cy=cv.y+cv.h/2;P.aim=Math.atan2(cy-P.y,cx-P.x);E.setBurn(true);st.commit={cv,until:E.t+7};if(!cv.burnLog){cv.burnLog=1;log(`burning a ${cv.f===12?'bed':cv.f===13?'table':'rug'}${cv.nest?' - crack!':''}`)}if(cv.tiles.some(k=>E.fburn[k]>0)){st.watch={cv,until:E.t+6};st.commit=null;cv.tried=E.t}return[0,0]}if(bombOk()&&!E.bombs.length){E.dropBomb();st.bombT=E.t;cv.tried=E.t;st.watch={cv,until:E.t+6};log(`bombed a ${cv.f===12?'bed':cv.f===13?'table':'rug'}${cv.nest?' - crack!':''}`)}else if(E.charges<=0)st.retreat=true;return[0,0]}
   return goTo(tx[0],tx[1],.3)}
 // ---- supply cart (#cart): push it near the next zone (by a fireplace when there is one), refill, bank and buy at it, rebuild it when busted ----
 const CM=()=>E.CARTM&&E.CART,cartOK=()=>CM()&&E.CART.state==='ok';
@@ -2993,7 +2994,7 @@ function doorStep(want){const P=E.P,FTD=E.ev('FT.DOOR'),burnAt=d=>d.burn||[d.x+d
 function crumStep(){const P=E.P,nb=E.ev('charges')||0;if(nb<2)return null;const spot=c=>c.kind==='wall'?[c.x+c.w/2,c.y+1.5]:[c.x+c.w/2,c.y+c.h+.6];
   const c=(E.ev('typeof CRUMS!=="undefined"?CRUMS:[]')||[]).filter(c=>!c.gone&&c.ks.some(k=>st.seen[k])&&!(c.botOff>E.t)&&reach(...spot(c))).sort((a,b)=>pd(...spot(a))-pd(...spot(b)))[0];if(!c)return null;
   const[sx,sy]=spot(c);if(st.crum!==c){st.crum=c;st.crumT=E.t;log('crumbling stone: bombing it')}if(E.t-st.crumT>25){c.botOff=E.t+120;st.crum=null;log('can\'t reach that crumbling stone: leaving it');return null}st.mode='crumble';
-  if(D(sx,sy,P.x,P.y)>.5)return goTo(sx,sy,.3);E.ev('dropBomb()');if(!c.gone)c.botOff=E.t+30;return[0,0]}
+  if(D(sx,sy,P.x,P.y)>.5)return goTo(sx,sy,.3);if(!bombOk())return[0,0];/* wait out the cooldown on the spot */E.ev('dropBomb()');if(!c.gone)c.botOff=E.t+30;return[0,0]}
 
 // ---- what the bot knows: only what it has seen, as a player would. Nothing about the map, the creatures, the pickups or the boss is known
 // until it comes into sight: in line of sight within the torch's reach (seeR, about 10 tiles), or lit by a burning wall torch or hearth further off.
@@ -3041,7 +3042,7 @@ function towerStep(T){const tw=E.ev('bogTowers[0]');if(!tw||O.noTurt)return null
       say('tower: to the second ladder');if(a&&a.k==='climb')return act();return steer(L2.x,L2.fy,.25)||[0,-1]}
     /* up top: keep back from the caved-in hole at the front; bomb the statue down while it stands; then the fight */
     if(window.TWDBG&&E.t-(st.twd||-9)>2){st.twd=E.t;log(`dbg top at (${(P.x-tw.x).toFixed(2)},${(P.y-tw.y).toFixed(2)}) statue=${tw.statue} sh=${tw.sh} lad=${!!E.ev('P.lad')} hp=${E.ev('dfbs[0]&&dfbs[0].hp')} st=${E.ev('dfbs[0]&&dfbs[0].st')}`)}if(E.ev('TWR_CUT')&&P.y-tw.y>C.RC/16-.6&&P.x-tw.x>C.BX0/16-.3&&P.x-tw.x<C.BX1/16+.3){say('tower: back from the hole');return[0,-1]}
-    if(tw.statue&&E.ev('charges')>0){const[sx,sy]=E.ev('towerStat')(tw);say('tower: bombing the statue');const g=steer(sx,sy+1.3,.5);if(g)return g;E.ev('dropBomb()');return[0,0]}
+    if(tw.statue&&E.ev('charges')>0){const[sx,sy]=E.ev('towerStat')(tw);say('tower: bombing the statue');const g=steer(sx,sy+1.3,.5);if(g)return g;if(bombOk())E.ev('dropBomb()');return[0,0]}
     return null}
   const isl=E.ev('towerIn')(tw,P.x,P.y,-E.ev('BOG_ISLE')-.3);
   if(isl&&!E.ev('TWR_CUT')){/* the door at its foot: up to it and in */say('tower: across, to its door');if(E.ev('P.plank'))return act();{const a=E.ev('actTarget()');if(a&&a.k==='door')return act()}const d=(E.ev('WDOORS')||[]).find(q=>q.to==='tower');if(d){const g=steer(d.out[0],d.out[1]-.55,.2);return g||[0,-1]}}
@@ -3351,7 +3352,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
       // the millipedes have turned: burn a nearby sac if it's safe to get to
       if(BF.mode==='attack'&&sacs.length&&BF.scatterT<=0){const sc=near(sacs);if(sc&&D(sc.x,sc.y,P.x,P.y)<9&&danger(sc.x,sc.y)<20){st.mode='boss-sac';if(D(sc.x,sc.y,P.x,P.y)<2){P.aim=Math.atan2(sc.y-P.y,sc.x-P.x);E.setBurn(true);return want(safeMove(P.x,P.y,0))}return want(safeMove(sc.x,sc.y,2))}}
       // a crowd on me: bomb it
-      {let cn=0;for(const m of E.mites)if(!m.dead&&D(m.x,m.y,P.x,P.y)<3)cn++;if(cn>=10&&E.charges>0){E.dropBomb();st.bombT=E.t}}
+      {let cn=0;for(const m of E.mites)if(!m.dead&&D(m.x,m.y,P.x,P.y)<3)cn++;if(cn>=10&&bombOk()){E.dropBomb();st.bombT=E.t}}
       // loot: crates and useful drops in the hall are worth a run when getting there isn't suicidal
       {let lb=null,ld=16;
         for(const d of [...E.crates,...E.drops,...(E.rainbows||[])]){if(d.mat&&d.kind!=='key')continue;const e=D(d.x,d.y,P.x,P.y);if(e>=ld||danger(d.x,d.y)>60||!reach(d.x,d.y))continue;ld=e;lb=d}
