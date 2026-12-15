@@ -1,6 +1,6 @@
 {
  "title": "Inside the bog tower: ground floor and second floor",
- "note": "In at the door (the notch, south), the ladder on the north wall; the second floor with the boots chest and the ladder up to the top. The great dragonfly's tail spears in through the window slits.",
+ "note": "Ground floor with millipedes, the ladder on the north wall; the second floor with the boots chest. No glass window; tall arrow-loop windows low in the north wall, and the great dragonfly's ringed tail and hooked barb spearing in through one.",
  "map": "tower",
  "look": "nes",
  "view": [
@@ -21,6 +21,14 @@
   {
    "label": "The tail through a slit",
    "js": "P.x=11.6;P.y=12.4;P.d8=0;AX=11;AY=12;TWIN.s={w:TWIN.wins[1],ph:'hold',t:0,a:-.3,hit:1}"
+  },
+  {
+   "label": "The tail mid-stab",
+   "js": "P.x=12.6;P.y=12.8;P.d8=0;AX=11;AY=12;TWIN.s={w:TWIN.wins[1],ph:'stab',t:TWS.STAB*.6,a:-.25,hit:1}"
+  },
+  {
+   "label": "Winding (something at the window)",
+   "js": "P.x=12.5;P.y=11.2;P.d8=0;AX=11;AY=12;TWIN.s=null;TWIN.wins[1].dust=.4"
   },
   {
    "label": "Second floor, the chest",
