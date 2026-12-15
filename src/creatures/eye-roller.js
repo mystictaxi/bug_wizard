@@ -37,16 +37,16 @@ function rolArt(v,mir,pose,fr,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+L.base+'|
   c=pmLit(rolGrid(v,pose,fr),RL_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,RL_OX,{I:EYE_RED},null,mir);RL.c.set(k,c);return c}
 function drawRoller(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawRoller(e),TS*1.1,1.2);if(NESA&&!drawRoller.k){drawRoller.k=1;try{nesKeep(()=>drawRoller(e))}finally{drawRoller.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0,
-    pose=e.st==='roll'?'roll':e.st==='stare'?'open':'shut'/* asleep or dying: shut */,fr=pose==='roll'?Math.floor(e.fr||0)%3:0,L=pmLight(e),c=rolArt(v,mir,pose,fr,L);
+    pose=e.st==='roll'||e.st==='sleep'&&Math.hypot(e.vx||0,e.vy||0)>.3?'roll':e.st==='stare'?'open':'shut'/* asleep or dying: shut */,fr=pose==='roll'?Math.floor(e.fr||0)%3:0,L=pmLight(e),c=rolArt(v,mir,pose,fr,L);
   if(e.st==='die'&&Math.floor(e.k*16)%2)return;/* dying: it blinks out */ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */ctx.drawImage(c,px-RL_OX*u,fy-RL_OY*u,c.width*u,c.height*u);ctx.restore();
   if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-u*22,Math.max(0,e.hp/e.max)])/* a life bar once hurt */}
-function rollerQueue(vis){for(const e of rollers)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y),()=>drawRoller(e),e.x,e.y])}
+function rollerQueue(vis){if(gard)return/* outdoors: drawn in the grass rows (drawGardenRow) */;for(const e of rollers)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y),()=>drawRoller(e),e.x,e.y])}
 /* how it behaves: asleep (a spike ball sitting still) until you come near in its sight. Awake, it watches which way you face: while you look
    its way it stops dead and stares at you, eye open; the moment your back is turned it shuts the eye and rolls at you. Its spikes hurt
    whenever you touch it, and rolling into you knocks you back. Fire, the blade and bombs hurt it */
-Object.assign(RL,{RING:2.4/* the ring round you: the pair 4-5 tiles apart */,SPIN:1.4/* radians a second round the ring */,BACK:1.1/* how far off your back it must be to ram */,RAMT:1.3,RAMC:1.1,HP:24,V:6.8/* faster than you: turning your back on it never outruns it */,WAKE:9,LOOK:1.2/* half the cone you see it in, radians */,
+Object.assign(RL,{RING:2.4/* the ring round you: the pair 4-5 tiles apart */,SPIN:1.1/* radians a second round the ring */,PAIRS:4,RSTEP:1.7/* each pair that joins in circles you a ring further out */,ATK:[1.4,2.6]/* seconds between rams: at least the first, plus up to the second at random */,ATK0:1.8/* circling you before the first */,RAMT:1.3,RAMC:1.1,HP:24,V:6.8/* faster than you: turning your back on it never outruns it */,WAKE:3/* they lie still till you walk within a couple of tiles of one */,LOOK:1.2/* half the cone you see it in, radians */,
   REACT:.12/* how quick it is to open or shut */,LOST:18,BODY:.55});
-function rolFree(x,y){const r=.4;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const tx=Math.floor(x+a),ty=Math.floor(y+b);if(isSolid(tx,ty))return false;const G=gard;if(G&&G.pools)for(const Q of G.pools)if(gPondD(Q,x+a,y+b)<.3)return false}return true}
+function rolFree(x,y){const r=.4;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const tx=Math.floor(x+a),ty=Math.floor(y+b);if(isSolid(tx,ty))return false;const G=gard;if(flOv&&G&&G.forest){const o=flOv[tx+ty*W];if(o>=0&&(o===2+FLOORK.indexOf('mud')||o===2+FLOORK.indexOf('water')))return false}/* never into water or mud */if(G&&G.pools)for(const Q of G.pools)if(gPondD(Q,x+a,y+b)<.3)return false}return true}
 function rollerLive(e){return e.st!=='die'}
 /* does he face it: his facing within the cone, and nothing between */
 function rolWatched(e){const fa=(P.d8??2)*Math.PI/4,to=Math.atan2(e.y-P.y,e.x-P.x);return Math.abs(angW(to-fa))<RL.LOOK&&sightClr(P.x,P.y,e.x,e.y)}
@@ -55,39 +55,46 @@ function hurtRoller(e,d){if(!rollerLive(e))return;if(e.st==='sleep'){e.st='stare
   if(e.st!=='stare'){if(!(e.tk>0)){e.tk=.35;sfx('clang');burst(e.x,e.y-.3,4,'#c0607e',2)}return}
   e.hp-=d;e.flash=.1;
   /* hurt one and its partner comes rolling at you, watched or not */
-  for(const o of rollers)if(o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio){if(o.st!=='roll')sfx('skit');o.st='roll';o.k=0;o.t2=0;o.chg=2.5}
+  for(const o of rollers)if(o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio){if(o.st!=='roll')sfx('skit');o.st='roll';o.k=0;o.t2=0;o.chg=2.5;o.ram=RL.RAMT;o.rc=0}
   if(e.hp<=0){e.st='die';e.k=0;bigKills++;fuelKillDrop(e.x,e.y);bestNote('roll');award('roll');sfx('agony');splatter(e.x,e.y,1.6,null);burst(e.x,e.y,18,'#7c3a5a',4)}}
 /* a few in the forest, out on open dry ground, well apart and away from where you come in */
 function rollerPlace(){rollers=[];const G=gard;if(!G||!G.forest||G.crag||G.road)return;const[rx,ry,rw,rh]=G.rect,cand=[];
   for(let y=ry+4;y<ry+rh-4;y++)for(let x=rx+4;x<rx+rw-4;x++){const k=x+y*W;if(solid[k]||Math.hypot(x+.5-L1.start[0],y+.5-L1.start[1])<22)continue;if(rolFree(x+.5,y+.5)&&rolFree(x-.5,y+.5)&&rolFree(x+1.5,y+.5))cand.push([x+.5,y+.5])}
-  /* always in twos: three pairs, each pair 4-5 tiles apart, waking together */
+  /* always in twos: four pairs (the most in any area), each circling a spot together on opposite sides of a ring (4-5 tiles apart) till you come close */
   const mk=(x,y,g,sl,pr)=>({kind:'roll',x,y,x0:x,y0:y,h:Math.random()*6.283,st:'sleep',k:0,fr:0,hp:RL.HP,max:RL.HP,flash:0,cd:0,vx:0,vy:0,g,sl,pr,ram:0,rc:0});
-  for(let tr=0,g=0;tr<3000&&g<3&&cand.length;tr++){const[x,y]=cand[Math.floor(Math.random()*cand.length)];if(rollers.some(e=>Math.hypot(e.x-x,e.y-y)<16))continue;
-    const a=Math.random()*6.283,r2=4+Math.random(),x2=x+Math.cos(a)*r2,y2=y+Math.sin(a)*r2;if(!rolFree(x2,y2)||!sightClr(x,y,x2,y2))continue;
-    const pr={ph:0,t:-1};rollers.push(mk(x,y,g,0,pr),mk(x2,y2,g,1,pr));g++}}
+  const ringOk=(cx,cy)=>{for(let i=0;i<12;i++){const a=i/12*6.283,x=cx+Math.cos(a)*RL.RING,y=cy+Math.sin(a)*RL.RING;if(!rolFree(x,y)||!sightClr(cx,cy,x,y))return false}return true};
+  for(let tr=0,g=0;tr<3000&&g<RL.PAIRS&&cand.length;tr++){const[cx,cy]=cand[Math.floor(Math.random()*cand.length)];if(rollers.some(e=>Math.hypot(e.pr.cx-cx,e.pr.cy-cy)<16)||!ringOk(cx,cy))continue;
+    const ph=Math.random()*6.283,pr={ph,t:-1,cx,cy,hx:cx,hy:cy,at:0};rollers.push(mk(cx+Math.cos(ph)*RL.RING,cy+Math.sin(ph)*RL.RING,g,0,pr),mk(cx-Math.cos(ph)*RL.RING,cy-Math.sin(ph)*RL.RING,g,1,pr));g++}}
+/* round the pair's ring (opposite its partner), or straight at you when ramming */
+function rolMove(e,pr,dt,ram){let tx=P.x,ty=P.y,v=RL.V*1.1;if(!ram){const a=pr.ph+e.sl*Math.PI+.6/* aim a little ahead round the ring */;const rr=RL.RING+(pr.ri||0)*RL.RSTEP;tx=pr.cx+Math.cos(a)*rr;ty=pr.cy+Math.sin(a)*rr;v=e.st==='sleep'?RL.V*.55:RL.V*.8+(pr.ri||0)*1.5/* outer rings go faster to keep in step */}
+  const[sx,sy]=ram||!sightClr(e.x,e.y,tx,ty)?(ram?steerH(e.x,e.y,P.x,P.y):dirTo(e.x,e.y,pr.cx,pr.cy)):dirTo(e.x,e.y,tx,ty),l=Math.hypot(sx,sy)||1,ac=Math.min(1,dt*8);e.vx+=(sx/l*v-e.vx)*ac;e.vy+=(sy/l*v-e.vy)*ac;
+  const nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;if(rolFree(nx,e.y))e.x=nx;else e.vx*=-.3;if(rolFree(e.x,ny))e.y=ny;else e.vy*=-.3;
+  const sp=Math.hypot(e.vx,e.vy);if(sp>.2)e.h=Math.atan2(e.vy,e.vx);e.fr=(e.fr||0)+dt*sp*2.2/* the spikes turn as fast as it goes */}
 function rolStudio(e){const a=STUDIO.anim||'idle';if(a==='walk'){e.st='roll';e.fr=(e.fr||0)+1/60*9}else{e.st=a==='shut'?'shut':'stare';e.fr=0}}
 function rollerUpdate(dt){if(!rollers.length)return;
   for(const e of rollers){e.flash-=dt;e.k+=dt;e.cd-=dt;e.tk-=dt;e.chg-=dt;if(e.studio){rolStudio(e);continue}if(e.pin)continue;
     if(e.st==='die'){if(e.k>.6)e.gone=1;continue}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0)hurtRoller(e,3*dt);if(e.st==='die')continue;
     const d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x),live=state==='play'&&P.hp>0;
-    if(e.st==='sleep'){if(live&&d<RL.WAKE&&sightClr(e.x,e.y,P.x,P.y))for(const o of rollers)if(o.g===e.g&&o.st==='sleep'){o.st='roll';o.k=0;o.h=Math.atan2(P.y-o.y,P.x-o.x);if(o.pr)o.pr.ph=Math.atan2(o.y-P.y,o.x-P.x)-o.sl*Math.PI;sfx('skit')}continue}
+    const pr=e.pr||(e.pr={ph:0,t:-1,cx:e.x,cy:e.y,hx:e.x,hy:e.y,at:0}),pa=rollers.find(o=>o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio),awake=e.st!=='sleep';
+    if(pr.t!==t){pr.t=t;pr.ph+=RL.SPIN*dt*(pr.ri?RL.RING/(RL.RING+pr.ri*RL.RSTEP):1);
+      /* pairs that have seen you share one set of rings round you: the first in, the innermost; each ring a step out, turning in step with the first */
+      if(awake){const A=[...new Set(rollers.filter(o=>rollerLive(o)&&o.st!=='sleep'&&o.pr).map(o=>o.pr))].sort((a,b)=>a.wk-b.wk);pr.ri=A.indexOf(pr);if(pr.ri>0&&!A.some(q=>q!==pr&&rollers.some(o=>o.pr===pr&&o.st==='stare'))){const q=A[0];pr.ph=q.ph+pr.ri*Math.PI/4}}else pr.ri=0;/* the pair's ring turns once a frame, round their spot while idle, round you once awake */
+      if(awake&&live){pr.cx=P.x;pr.cy=P.y;pr.at-=dt;if(pr.at<=0){/* now and then one of them, picked at random, breaks off and rams you */pr.at=RL.ATK[0]+Math.random()*RL.ATK[1];const c=rollers.filter(o=>o.g===e.g&&o.st==='roll'&&!(o.ram>0)&&o.rc<=0&&sightClr(o.x,o.y,P.x,P.y));if(c.length){const o=c[Math.floor(Math.random()*c.length)];o.ram=RL.RAMT;sfx('skit')}}}
+      else{pr.cx=pr.hx;pr.cy=pr.hy}}
+    if(e.st==='sleep'){/* idling: the pair roll round their spot, eyes shut, till you walk within a couple of tiles of one */
+      if(live&&d<RL.WAKE&&sightClr(e.x,e.y,P.x,P.y)){for(const o of rollers)if(o.g===e.g&&o.st==='sleep'){o.st='roll';o.k=0}pr.wk=t;pr.ph=Math.atan2(e.y-P.y,e.x-P.x)-e.sl*Math.PI;pr.at=RL.ATK0+Math.random()*RL.ATK[1]*.5;sfx('skit')}
+      rolMove(e,pr,dt,0);continue}
     if(!live){e.vx=e.vy=0;continue}/* once awake it never gives up on you */
-    const seen=rolWatched(e);
-    const pa=rollers.find(o=>o!==e&&o.g===e.g&&rollerLive(o)&&!o.studio),fa=(P.d8??2)*Math.PI/4,off=o=>Math.abs(angW(Math.atan2(o.y-P.y,o.x-P.x)-fa));
-    if(e.st==='stare'){/* stock still, the eye on you; it turns to keep you in it. Only one of a pair stares at a time: the one you look straight at */e.vx=e.vy=0;e.h=toP;if(pa&&pa.st==='stare'&&off(pa)<off(e)){e.st='roll';e.k=0;e.t2=0}else if(!seen){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='roll';e.k=0;e.t2=0;sfx('skit')}}else e.t2=0}
-    else if(e.st==='roll'){/* eye shut. The pair circle you together, on opposite sides of a ring; whichever is behind you rams you */if(seen&&!(e.chg>0)&&!(e.ram>0)&&!(pa&&pa.st==='stare'&&off(pa)<off(e))){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='stare';e.k=0;e.t2=0;e.vx=e.vy=0;continue}}else e.t2=0;
-      const pr=e.pr||(e.pr={ph:0,t:-1}),toE=Math.atan2(e.y-P.y,e.x-P.x);
-      if(pr.t!==t){pr.t=t;pr.ph+=RL.SPIN*dt}/* the ring turns once a frame for the pair */
-      if(pa&&pa.st==='stare')pr.ph=Math.atan2(pa.y-P.y,pa.x-P.x)-pa.sl*Math.PI/* its partner stares: it swings round to the far side */;
-      e.ram-=dt;e.rc-=dt;
-      if(!(e.ram>0)&&e.rc<=0&&!(pa&&pa.ram>0)&&(e.chg>0||(pa&&pa.st==='stare')||Math.abs(angW(toE-fa))>Math.PI-RL.BACK)&&sightClr(e.x,e.y,P.x,P.y)){e.ram=RL.RAMT;sfx('skit')}
-      let tx=P.x,ty=P.y,v=RL.V*1.1;if(!(e.ram>0)){const a=pr.ph+e.sl*Math.PI+.6/* aim a little ahead round the ring */;tx=P.x+Math.cos(a)*RL.RING;ty=P.y+Math.sin(a)*RL.RING;v=RL.V*.8}
-      const[sx,sy]=e.ram>0||!sightClr(e.x,e.y,tx,ty)?steerH(e.x,e.y,P.x,P.y):dirTo(e.x,e.y,tx,ty),l=Math.hypot(sx,sy)||1,ac=Math.min(1,dt*8);e.vx+=(sx/l*v-e.vx)*ac;e.vy+=(sy/l*v-e.vy)*ac;
-      const nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;if(rolFree(nx,e.y))e.x=nx;else e.vx*=-.3;if(rolFree(e.x,ny))e.y=ny;else e.vy*=-.3;
-      const sp=Math.hypot(e.vx,e.vy);if(sp>.2)e.h=Math.atan2(e.vy,e.vx);e.fr=(e.fr||0)+dt*sp*2.2/* the spikes turn as fast as it goes */}
+    const seen=rolWatched(e),fa=(P.d8??2)*Math.PI/4,off=o=>Math.abs(angW(Math.atan2(o.y-P.y,o.x-P.x)-fa));
+    e.ram-=dt;e.rc-=dt;
+    if(e.st==='stare'){/* stock still, the eye on you; it turns to keep you in it. Only one of a pair stares at a time: the one you look straight at */e.vx=e.vy=0;e.h=toP;if(pa&&pa.st==='stare'&&off(pa)<off(e)){e.st='roll';e.k=0;e.t2=0}else if(!seen||e.ram>0){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT||e.ram>0){e.st='roll';e.k=0;e.t2=0;sfx('skit')}}else e.t2=0}
+    else if(e.st==='roll'){/* eye shut: circling you with its partner, or ramming */if(seen&&!(e.ram>0)&&!(pa&&pa.st==='stare'&&off(pa)<off(e))){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='stare';e.k=0;e.t2=0;e.vx=e.vy=0;continue}}else e.t2=0;
+      if(pa&&pa.st==='stare')pr.ph=Math.atan2(pa.y-P.y,pa.x-P.x)-pa.sl*Math.PI/* its partner stares: it keeps to the far side, behind you */;
+      rolMove(e,pr,dt,e.ram>0)}
     /* the spikes: touching it hurts; rolling into you knocks you back */
     if(d<RL.BODY+.35&&e.cd<=0){e.cd=.9;hurtPlayer(1);const kb=e.st==='roll'?7:4;P.vx=Math.cos(toP)*kb;P.vy=Math.sin(toP)*kb;shake=Math.max(shake,.3);burst(P.x,P.y,5,'#7c3a5a',2.5);if(e.st==='roll'){e.vx*=-.4;e.vy*=-.4;e.ram=0;e.rc=RL.RAMC}}
+    if(e.ram<=0&&e.ram>-dt*1.5)e.rc=Math.max(e.rc,RL.RAMC)/* a ram that missed: back to the ring for a moment */
     if(d<RL.BODY+.3&&d>0){const p=RL.BODY+.3-d,nx=e.x-Math.cos(toP)*p,ny=e.y-Math.sin(toP)*p;if(rolFree(nx,ny)){e.x=nx;e.y=ny}}
     for(const o of rollers)if(o!==e&&rollerLive(o)){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<1.3&&dd>0){const p=(1.3-dd)*.5;if(rolFree(e.x+dx/dd*p,e.y+dy/dd*p)){e.x+=dx/dd*p;e.y+=dy/dd*p}}}}
   rollers=rollers.filter(e=>!e.gone)}
