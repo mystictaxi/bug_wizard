@@ -1,11 +1,11 @@
 // LEDGES (the forest): raised ground in terraces. A ledge runs the width of the forest on a broad curve; the ground north of it stands 1 or 2 tiles
 // higher, and its south face (rough rock, roots hanging from the turf lip, moss) fills the tile rows below the lip: a face h tiles high covers h rows
-// (the 3/4 view: east, west and north faces don't show). You go down by walking off the lip (a hop to the foot; off the tall cliff (LDG_HURT) your armour is gone, also when
+// (the 3/4 view: east, west and north faces don't show). You go down by walking off the lip (a hop to the foot; off the tall cliff (LDG_HURT) you lose two points of life, also when
 // knocked off) and up only by a ramp (the trail's slope, or root steps). Small bugs climb the faces, slowly, nose up, scrabbling; rams and the bigger beasts can't.
 // LDG: E elevation (tiles), F face row (1 under the lip .. h, 0 none), FH the face's height, RP ramp (1 the trail's slope, 2 root steps), runs (face art), ramps.
 let LDG=null;
 const LDG_PUSH=.4,LDG_LEAN=[.3,.5];/* seconds of pushing into a lip before you go over it */
-const LDG_HURT=5;/* only the tall cliff hurts: it takes all your armour (owner, Dec 9: a test) */
+const LDG_HURT=5;/* only the tall cliff hurts: two points of life (a test) */
 function ldgGen(G,rx,ry,rw,rh,rn,mark){
   const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[];
   const DS=[{yb:ry+rh*.8,h:1},{yb:ry+rh*.32/* low enough to leave the tall cliff a top you can walk on above it */,h:2},/* the tall cliff (owner, Dec 9: "one 5 tile tall cliff on the right side"): the north-east corner stands 5 more on the upper terrace; its west end climbs diagonally to the north edge, so every step of it has a face */{h:5,xa:Math.round(rx+rw*.58)}];
@@ -56,7 +56,7 @@ function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(RP[a]||RP[b])return F[b]
 function ldgPlayer(a,b,dt){if(!LDG)return;
   if(P.drop){const D=P.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);P.x=D.x0+D.dx*s;P.y=D.y0+(D.y1-D.y0)*s*s;P.vx=P.vy=0;
     if(s>=1){P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]?'#424c98':'#55536a',s:rnd(.06,.12)});/* a puff of dust, or a splash landing in water */
-      shake=Math.max(shake,.1+.08*D.h);if(D.bog){sfx('stepmud');burst(P.x,P.y+.2,10,'#6a7a2a',3)}if(D.h>=LDG_HURT){P.armor=0;P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
+      shake=Math.max(shake,.1+.08*D.h);if(D.bog){sfx('stepmud');burst(P.x,P.y+.2,10,'#6a7a2a',3)}if(D.h>=LDG_HURT){hurtPlayer(2);P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
   if(P.fly||P.grabbed)return;
   /* the lip holds you: walk at it and you stop with your feet on its edge (a probe LDG_LEAN ahead of you, half a tile toward a face below, the
      body's half-width sideways); keep pushing (LDG_PUSH s) to go over, so nobody falls off by accident (owner, Dec 9). A knock (stagger) still

@@ -1,5 +1,5 @@
 // the swarm room: everything cartInit sets up for the player, but no cart
-function swarmRoomInit(){stkReset();/* the swarm test starts with no upgrades, every time */upLoad();if(NOCART)UP={armor:0};/* no shop: nothing bought carries over; upgrades come from pickups only */upApply();P.armor=P.amax;P.carry={c:0,s:0};charges=3;cartOff();P.maskParts=0;P.key=false;P.part=null;P.deaths=0;deathT=0;P.cocoon=null;P.dieA=null;P.dieSw=null;P.sayDie=0;{const f=document.getElementById('cartFade');if(f)f.style.opacity='0'}LOOTT={}}
+function swarmRoomInit(){stkReset();/* the swarm test starts with no upgrades, every time */upLoad();if(NOCART)UP={armor:0};/* no shop: nothing bought carries over; upgrades come from pickups only */upApply();P.carry={c:0,s:0};charges=3;cartOff();P.maskParts=0;P.key=false;P.part=null;P.deaths=0;deathT=0;P.cocoon=null;P.dieA=null;P.dieSw=null;P.sayDie=0;{const f=document.getElementById('cartFade');if(f)f.style.opacity='0'}LOOTT={}}
 // any action lets go of the handles
 function cartLetGo(){const c=CART;if(!CARTM||!c||!c.held)return;c.held=false;c.relT=t+.7;c.a=c.d*Math.PI/4;c.v=0;c.idleT=0;sfx('thud')}
 // handles against a wall (nowhere to stand behind it): press into the cart from any open side for a moment and you swing it round, handles to you, and take hold

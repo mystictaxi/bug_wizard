@@ -64,6 +64,7 @@ cart/thieves.js
 player/death.js
 player/death-reset.js
 player/candle.js
+player/poison.js
 core/update.js
 render/draw-helpers.js
 render/cam-zoom.js

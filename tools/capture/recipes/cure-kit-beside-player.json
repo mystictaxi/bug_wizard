@@ -1,0 +1,41 @@
+{
+  "title": "Cure kit beside the player",
+  "note": "The cure kit (a stoppered flask) lying out on the right, the bombs on the left for comparison: toned like props, no glow.",
+  "map": "forest",
+  "look": "nes",
+  "view": [
+    6,
+    4
+  ],
+  "zoom": 3,
+  "each": "drops.length=0;drops.push({x:P.x+1.4,y:P.y+.2,kind:'kit',life:1e9,ph:0});drops.push({x:P.x-1.5,y:P.y+.2,kind:'bombs',v:2,life:1e9})",
+  "rows": [
+    {
+      "label": "Front",
+      "js": "P.d8=2"
+    },
+    {
+      "label": "Side",
+      "js": "P.d8=0"
+    },
+    {
+      "label": "Back",
+      "js": "P.d8=6"
+    }
+  ],
+  "cols": [
+    {
+      "label": "Torch",
+      "js": "RETRO.m=0"
+    },
+    {
+      "label": "Flame firing",
+      "js": "RETRO.m=0;burnHeld=true;P.d8=0"
+    },
+    {
+      "label": "CRT",
+      "js": "RETRO.m=1"
+    }
+  ],
+  "settle": 10
+}

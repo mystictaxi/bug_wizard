@@ -1,7 +1,7 @@
 /* Doors to another map (a door template door with `to`, e.g. the forest's abbey doors into the flooded abbey). Going in:
    everything but him and the door fades to black in hard steps, the door swings open as he turns to face north through it,
    then the map changes and the interior fades in round him, at its south end, facing north (levels: interiors start south).
-   He keeps his life, armour, fuel, bombs and keys across the change. */
+   He keeps his life, poison, cure kits, fuel, bombs and keys across the change. */
 const DTR={on:0,ph:'',t:0,d:null,f:0},DTR_K={OUT:.7/* the world goes out */,OPEN:.35/* then the door starts to swing and he starts to turn */,TURN:.09/* a facing a step */,HOLD:.55/* after the swing, in the dark */,IN:1.1/* the interior comes in */,STEPS:5};
 const DTR_MAP={crypt:{CRYPTFORCE:1},forest:{FORESTFORCE:1}};
 const DTR_MAPS=/(^|[#&])(forest|approach|crags?|bog|turtle|crypt|upgrades|court)\b/;
@@ -25,11 +25,11 @@ function dtrCam(cx,cy,nx,ny){const ss=v=>{v=Math.max(0,Math.min(1,v));return v*v
   if(DTR.ph==='out'){if(!DTR.c0)DTR.c0=[camX,camY];const w=ss(DTR.t/(DTR_K.OUT+DTR_K.OPEN));camX=DTR.c0[0]+(cx-DTR.c0[0])*w;camY=DTR.c0[1]+(cy-DTR.c0[1])*w}
   else if(DTR.ph==='in'){const w=ss(DTR.t/DTR_K.IN);camX=cx+(nx-cx)*w;camY=cy+(ny-cy)*w}}
 /* the new map: kept what he carries, at its start facing north */
-function dtrSwap(){const to=DTR.to,from=DTR.from,face=DTR.face,M=DTR_MAP[to]||{},keep={hp:P.hp,max:P.max,armor:P.armor,amax:P.amax,fuel:P.fuel,b:charges,k:ALLK};
+function dtrSwap(){const to=DTR.to,from=DTR.from,face=DTR.face,M=DTR_MAP[to]||{},keep={hp:P.hp,max:P.max,pois:P.pois,kits:P.kits,fuel:P.fuel,b:charges,k:ALLK};
   for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','MAZESTART'])window[f]=0;Object.assign(window,M);window.L1FORCE=1;window.EXPLOREFORCE=1;MODE='flame';
   if(DTR_MAPS.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#'+to);
   const bot=!!window.BOT;start();if(bot&&!window.BOT&&window.startBot)window.startBot();/* a bot run walks on through, fresh: it knows nothing of the new map */
-  P.hp=keep.hp;P.max=keep.max;P.armor=keep.armor;P.amax=keep.amax;P.fuel=keep.fuel;charges=keep.b;ALLK=keep.k;updBtns();
+  P.hp=keep.hp;P.max=keep.max;P.pois=keep.pois;P.kits=keep.kits;P.fuel=keep.fuel;charges=keep.b;ALLK=keep.k;updBtns();
   if(from){/* coming back out: just outside the doors that lead in, on their step, facing out */const d=WDOORS.find(q=>q.to===from);if(d){P.x=d.out[0];P.y=d.out[1]+.25}}
   P.vx=P.vy=0;P.d8=face;camX=P.x+ZOOM.ox;camY=P.y-(VIEW.on?0:52/TS)-.9+ZOOM.oy;Object.assign(DTR,{on:1,ph:'in',t:0,d:null,f:1,face,c0:null});introT=Math.max(introT,.2);sfx('thud')}
 /* over the finished world: black at DTR.f, then the door (going out) and him again on top */

@@ -13,7 +13,7 @@ function benchProfTable(B,R){const P0=B&&B.prof&&B.prof[0],P3=B&&B.prof&&B.prof[
 function benchProfLine(p){if(!p||!p._n)return'';const n=p._n,ks=Object.keys(p).filter(k=>k!=='_n'&&k!=='frame'&&p[k]/n>=.3).sort((a,b)=>p[b]-p[a]);return`frame ${(p.frame/n).toFixed(1)} ms of JS (the rest of each frame's interval is the GPU and the browser) · `+ks.map(k=>`${k} ${(p[k]/n).toFixed(1)}`).join(', ')}
 function benchTick(now){const B=BENCH,n=B.nn;if(!n){benchEnd();return}const px=n.fx+.5,py=n.fy+4.5;
   if(!B.t0){benchProf();BP={};B.prof=[];B.t0=B.sf=B.last=now;B.fill=0;P.x=px;P.y=py;camX=P.x;camY=P.y-1;wake(n)}
-  introT=0;banner=null;nestCine=null;joy=null;P.x=px;P.y=py;P.inv=9;P.hp=P.max;P.armor=P.amax;P.fuel=100;burnHeld=true;window.BOTAIM=Math.PI/2+Math.sin((now-B.t0)/700)*1.1;
+  introT=0;banner=null;nestCine=null;joy=null;P.x=px;P.y=py;P.inv=9;P.hp=P.max;P.fuel=100;burnHeld=true;window.BOTAIM=Math.PI/2+Math.sin((now-B.t0)/700)*1.1;
   const d=now-B.last;B.last=now;if(now-B.sf>1000&&d<500)B.ft.push(d);
   const tgt=BENCH_N[B.st];if(now-B.fill>250){B.fill=now;for(const m of mites)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)>9)m.dead=1;let c=mites.filter(m=>!m.dead).length,k=0;B.lv.push(c);
     while(c<tgt&&k++<3000){const a=Math.random()*6.283,r=2+Math.random()*5,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r*.7;if(isSolid(Math.floor(x),Math.floor(y)))continue;spawnSmall(BENCH_KS[c%BENCH_KS.length],x,y,n);c++}}

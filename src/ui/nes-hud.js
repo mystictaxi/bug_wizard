@@ -1,4 +1,4 @@
-/* the side panel's status, NES style: stacked bars for life, armour and fuel, no labels (nesText, a blocky 3x5 pixel font, is kept for later).
+/* the side panel's status, NES style: stacked bars for life, poison and fuel, no labels (nesText, a blocky 3x5 pixel font, is kept for later).
    Drawn on the HUD layer in whole pixels (PX screen pixels per font pixel), so it reads like the art beside it. */
 const NESF={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',
   K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',
@@ -8,7 +8,7 @@ function nesText(c,s,x,y,px,col){c.fillStyle=col;for(const ch of s.toUpperCase()
 function nesStatus(c,x,y){const px=2,lab=(s,col)=>{nesText(c,s,x,y,px,col);y+=5*px+5},
   segs=(n,v,col,emp,id,nm)=>{const w=9,h=12,g=3;invReg(id,nm,x,y,n*(w+g)-g,h,null);for(let i=0;i<n;i++){const bx=x+i*(w+g);c.fillStyle='#000';c.fillRect(bx-2,y-2,w+4,h+4);c.fillStyle=emp;c.fillRect(bx,y,w,h);const f=clamp(v-i,0,1);if(f>0){const fh=Math.max(px,Math.round(h*f/px)*px);c.fillStyle=col;c.fillRect(bx,y+h-fh,w,fh);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(bx,y+h-fh,w,px)/* a lit top edge */}}y+=h+12};
   segs(Math.ceil(P.max),P.hp,BAR_RED,'#3a2a26','life','life');
-  if(P.amax>0){segs(Math.ceil(P.amax),P.armor,'#b9c2cc','#262a32','armour','armour')}
+  y=poisPanel(c,x,y,Math.ceil(P.max)*12-3);
   if(typeof fuelOn==='function'&&fuelOn()){const low=P.fuel<20&&Math.floor(t*4)%2;const w=Math.ceil(P.max)*12-3,h=8;invReg('fuel','fuel',x,y,w,h,null);c.fillStyle='#000';c.fillRect(x-2,y-2,w+4,h+4);c.fillStyle='#2e2b2a';c.fillRect(x,y,w,h);const fw=Math.round(w*clamp(P.fuel/100,0,1)/px)*px;c.fillStyle=low?'#ff5a4a':'#ff9a3a';c.fillRect(x,y,fw,h);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(x,y,fw,px);y+=h+12}
   if(typeof charges!=='undefined'&&!BOSSM){/* bombs: one little bomb each (the phone shows them on its Bomb button) */const B='0111011111111111111101110',q=2;invReg('bombs','bombs, '+charges+' of '+MAXB,x,y,Math.max(1,charges)*12,6*q,null);for(let i=0;i<charges;i++){const bx=x+i*12;c.fillStyle='#ffb040';c.fillRect(bx+4*q,y,q,q);c.fillStyle='#9a92b0';for(let k=0;k<25;k++)if(B[k]==='1')c.fillRect(bx+(k%5)*q,y+q+((k/5)|0)*q,q,q);c.fillStyle='#d8d2ea';c.fillRect(bx+q,y+2*q,q,q)}y+=6*q+12}
   y=cndPanel(c,x,y);y=invWeapons(c,x,y);return y}
