@@ -1,0 +1,27 @@
+{
+ "title": "Names under the view, paused",
+ "note": "1280x800, the bog: name under the view, smaller line beneath for the candle",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "scale": 1,
+ "each": "charges=3",
+ "rows": [
+  {
+   "label": "On the bombs",
+   "js": "pauseGame();INV.sel='bombs'"
+  },
+  {
+   "label": "On the poison bar",
+   "js": "pauseGame();INV.sel='poison'"
+  },
+  {
+   "label": "On the magic candle",
+   "js": "pauseGame();P.candles=[3];INV.sel='cnd0'"
+  },
+  {
+   "label": "Sword in hand",
+   "js": "resumeGame();INV.on=0;P.weapon='sword'"
+  }
+ ]
+}

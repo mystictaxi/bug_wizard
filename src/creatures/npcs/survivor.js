@@ -15,7 +15,7 @@ function survArt(v,base,rx,ry,warm){const k=v+'|'+base+'|'+rx+'|'+ry+'|'+warm;le
 function survDraw(f){if(NESA&&!survDraw.k){survDraw.k=1;try{nesKeep(()=>survDraw(f))}finally{survDraw.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),hid=f.state==='hiding'||f.hid,px=gx0+Math.round((X(f.x)-gx0)/u)*u+(hid?Math.round(Math.sin(t*40+(f.ph||0))*.6)*u:0),fy=gy0+Math.round((Y(f.y)+u*6-gy0)/u)*u,
     fa=f.face||0,side=!hid&&Math.abs(Math.cos(fa))>Math.abs(Math.sin(fa))*1.1,v=hid?'C':side?'S':Math.sin(fa)<0?'B':'F',mir=side&&Math.cos(fa)<0,G=SURV.g[v],H=G.length,W2=G[0].length;
-  let L=worbLight(f.x,f.y,f);if(v==='B'&&L.base>-9)L={base:Math.min(L.base,-1),rx:L.rx,ry:-1,warm:L.warm}/* from behind: a step darker, rimmed along the top */;
+  let L=pmLight(f);if(v==='B'&&L.base>-9)L={base:Math.min(L.base,-1),rx:L.rx,ry:-1,warm:L.warm}/* from behind: a step darker, rimmed along the top */;
   const cv=survArt(v,L.base,mir?-L.rx:L.rx,L.ry,L.warm),mv=!hid&&(f.mvT||0)>0,f8=mv?Math.floor((f.walk||0)*1.3)%8:0,bob=mv&&f8%4!==0?-1:0,x0=px-SURV.cx*u,y0=fy-H*u;
   ctx.save();ctx.imageSmoothingEnabled=false;if(f.inv>0&&Math.floor(t*20)%2)ctx.globalAlpha=.5;if(f.fade!=null&&f.fade<1)ctx.globalAlpha=f.fade;
   ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(px,fy,u*7,u*2,0,0,6.283);ctx.fill();/* contact shadow */

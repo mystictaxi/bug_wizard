@@ -1,0 +1,24 @@
+{
+ "title": "Moths stop at the map's border",
+ "note": "Forest, west edge at night. Eight moths placed in a line from 2 tiles past the border inwards: those past it are not drawn (Before: all drawn), and a moth that reaches the edge turns back. Dust and spores use the same test.",
+ "look": "nes",
+ "map": "forest",
+ "view": [
+  10,
+  5
+ ],
+ "zoom": 3,
+ "anchor": "[gard.rect[0]+3,P.y]",
+ "each": "const R=gard.rect;P.x=R[0]+9;P.y=R[1]+R[3]*.5|0;P.vx=P.vy=0;spawnSmall.wetOk=1;for(let q=0;q<8;q++){const x=R[0]-2+q*1.1,y=P.y-1+(q%2)*1.2;spawnSmall('moth',x,y);const m=mites[mites.length-1];if(!m)continue;m.x=x;m.y=y;m.sp=0;m.scout=1;m.ph=q}",
+ "cols": [
+  {
+   "label": "After",
+   "js": "if(!window.__gim)window.__gim=gInMap;gInMap=window.__gim"
+  },
+  {
+   "label": "Before (old drawing)",
+   "js": "if(!window.__gim)window.__gim=gInMap;gInMap=()=>true"
+  }
+ ],
+ "settle": 1
+}
