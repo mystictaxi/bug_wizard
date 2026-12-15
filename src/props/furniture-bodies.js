@@ -91,7 +91,11 @@ function leanOn(x,y,nx,ny,o,pow,dt,bx,by){const b=bodyAtPt(x,y,.02);if(b){bodyPu
   const k=furnAt(x,y,bx,by);if(k<0||!shovable(k))return false;if(BODY_FT.has(furn[k])){const nb=bodyFrom(shovePiece(k));bodyPush(nb,x,y,nx,ny,o,pow);return true}
   const ax=Math.abs(nx)>=Math.abs(ny);furnPush(k,ax?Math.sign(nx):0,ax?0:Math.sign(ny),o,pow,dt);return true}
 function bodyQueue(vis){if(!bodies.length||bodyInit.f!==furn)return;for(const b of bodies){if(b.dead||!vis(b.cx,b.cy,Math.max(b.w,b.h))||!SEEN(b.cx,b.cy))continue;const B=bodyBox(b);let sy=-1e9;
-    for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]])sy=Math.max(sy,boxWorld(B,a*B.hw,c*B.hh)[1]);draw.dq.push([Math.max(0,Math.floor(sy-.35)),()=>drawBody(b),b.cx,sy-.35])}}
+    for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]])sy=Math.max(sy,boxWorld(B,a*B.hw,c*B.hh)[1]);const r=Math.max(0,Math.floor(sy-.35));draw.dq.push([r,()=>{drawBody(b);bodyFront(b,r)},b.cx,sy-.35])}}
+/* the south outline of a loose piece's box at x (the largest y of its edges there), or null past its ends */
+function boxSouthAt(B,x){const C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>boxWorld(B,a*B.hw,c*B.hh));let y=null;for(let q=0;q<4;q++){const[x1,y1]=C[q],[x2,y2]=C[(q+1)%4];if(x<Math.min(x1,x2)||x>Math.max(x1,x2))continue;const v=Math.abs(x2-x1)<1e-6?Math.max(y1,y2):y1+(y2-y1)*(x-x1)/(x2-x1);if(y==null||v>y)y=v}return y}
+/* a turned piece is queued by its furthest-south corner, so a ghoul leaning on its near edge can land in the queue before it and be drawn under it: lay such ghouls again over it */
+function bodyFront(b,r){if(!ghouls.length)return;const B=bodyBox(b),R=(b.w+b.h)/2+1;for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='gone'||Math.abs(g.x-b.cx)>R||Math.abs(g.y-b.cy)>R||depthRow(g.x,g.y)>r)continue;const e=boxSouthAt(B,g.x);if(e==null||g.y<e-.05)continue;ctx.save();drawGhoul(g);ctx.restore()}}
 function drawBody(b){if(b.key!==TS+'|'+dpr)bodyRender(b);drawBody0(b);
   /* the NES look maps furniture through its own mask (as drawFurn does): the turned sprite goes in it too, or it would take the walls' colours */
   if(NESA&&FMK&&!b.burn){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{drawBody0(b)}finally{ctx.restore();ctx=sv}FMK.any=1}}
