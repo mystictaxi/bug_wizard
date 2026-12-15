@@ -33,7 +33,7 @@ function twInQueue(vis){if(!TWM)return;for(const w of TWIN.wins)if(vis(w.x+.5,w.
   const s=TWIN.s;if(s&&s.ph!=='wind'){const[tx,ty]=twTailTip(s);draw.dq.push([Math.max(depthRow(tx,ty+.1),s.w.y+.05),()=>twTailDraw(s),tx,ty])}}
 /* a window in the north wall: a tall narrow loop with an arched head, cut low enough that the tail comes in through it at the height of
    your chest and down at you. Through it the night and the bog's mud under it; grit and a shape moving in it when the tail's coming */
-const TWW={W:12,TOP:46,BOT:10/* art px over the floor line */};
+const TWW={W:20,TOP:50,BOT:10/* art px over the floor line */};
 function twSlitDraw(w){const u=Math.max(1,Math.round(TS/16)),cx=Math.round(X(w.x+.5)/u)*u,fy=Math.round(Y(w.y)/u)*u,wh=(wallH&&wallH[w.x+(w.y-1)*W])||3,
     top=Math.min(TWW.TOP,Math.round(wh*16)-6),hw=TWW.W/2,R=(x,y,ww,h,c)=>{ctx.fillStyle=c;ctx.fillRect(cx+x*u,fy-y*u,ww*u,h*u)},sh=w.dust>0&&Math.floor(w.dust*20)%2,
     open=y=>{/* half width of the opening at height y (an arch at the top) */const r=hw,c=top-r;return y<=c?r:Math.max(0,Math.round(Math.sqrt(Math.max(0,r*r-(y-c)*(y-c)))))};
@@ -45,7 +45,7 @@ function twSlitDraw(w){const u=Math.max(1,Math.round(TS/16)),cx=Math.round(X(w.x
   if(w.dust>0)for(let q=0;q<3;q++){const gx=Math.round((Math.random()-.5)*TWW.W),gy=TWW.BOT-1-Math.floor(Math.random()*3);R(gx,gy,1,1,MU('#3a4466'))}}
 function twTailDraw(s){const u=Math.max(1,Math.round(TS/16)),[sx,sy]=twSlitAt(s.w),[tx,ty,f]=twTailTip(s),B=DFB_RAMP.b,C=DFB_RAMP.c,h0=(TWW.TOP+TWW.BOT)/2,
     px=v=>Math.round(v/u)*u,x0=X(sx),y0=Y(sy)-h0*u,x1=X(tx),y1=Y(ty)-4*u,L=Math.hypot(x1-x0,y1-y0)/u,n=Math.max(2,Math.ceil(L/1.5)),
-    at=q=>[px(x0+(x1-x0)*q),px(y0+(y1-y0)*q-Math.sin(q*Math.PI)*4*u)]/* a little sag in it */,rad=q=>7-q*3.2,
+    at=q=>[px(x0+(x1-x0)*q),px(y0+(y1-y0)*q-Math.sin(q*Math.PI)*4*u)]/* a little sag in it */,rad=q=>5.5-q*2.3,
     D=(x,y,r,c)=>{ctx.fillStyle=c;const R=Math.round(r);for(let dy=-R;dy<=R;dy++){const w=Math.round(Math.sqrt(Math.max(0,r*r-dy*dy)));if(w)ctx.fillRect(x-w*u,y+dy*u,2*w*u,u)}};
   /* the boss's own tail, as on the wing: a round ringed tube, blue and its darker blue in turn, tapering to the barb. All the outline first
      (so the rings join into one tube), then the body; each ring's back edge a dark groove, its top catching the light */
@@ -68,10 +68,10 @@ function ladOut(L){ladFade(0);if(L.out==='bog')towerOutTop();else dtrJump(L.out)
    way back out they're picked up again instead of being made over (the climb out took seconds) */
 let BOGBAKE=null;function bogBakeKey(){return mapSeed+'|'+W+'|'+H}
 function bogBakeGet(k){return gard&&gard.crag&&BOGBAKE&&BOGBAKE.key===bogBakeKey()?BOGBAKE[k]:null}
-function towerSave(){const T=bogTowers[0];if(!T||!gard)return null;BOGBAKE={key:bogBakeKey(),pl:gard.pl,cnv:gard.cnv};const e=dfbs[0];return{lp:gard.lp,pile:gard.lpPile,statue:T.statue,sh:T.sh,turt:window.TURTFORCE?1:0,e:e&&{hp:e.hp,st:e.st,x:e.x,y:e.y,awake:e.awake}}}
+function towerSave(){const T=bogTowers[0];if(!T||!gard)return null;BOGBAKE={key:bogBakeKey(),pl:gard.pl,cnv:gard.cnv};const e=dfbs[0];return{lp:gard.lp,pile:gard.lpPile,statue:T.statue,sh:T.sh,turt:window.TURTFORCE?1:0,e:e&&{hp:e.hp,st:e.st,x:e.x,y:e.y,awake:e.awake,called:e.called||0}}}
 function towerRestore(K){const T=bogTowers[0];if(!K||!T||!gard)return;if(K.lp)gard.lp=K.lp;if(K.pile)gard.lpPile=K.pile;T.statue=K.statue;T.sh=K.sh;const e=dfbs[0];
-  if(e&&K.e){e.hp=K.e.hp;e.awake=K.e.awake;if(K.e.st==='dead'||K.e.st==='die'||e.hp<=0){e.st='dead';e.x=K.e.x;e.y=K.e.y;e.z=0}else if(!T.statue&&e.st==='statue')dfbTakeOff(e)}}
+  if(e&&K.e){e.hp=K.e.hp;e.awake=K.e.awake;e.called=K.e.called||0;if(K.e.st==='dead'||K.e.st==='die'||e.hp<=0){e.st='dead';e.k=99/* sunk already */;e.x=K.e.x;e.y=K.e.y;e.z=0}else if(!T.statue&&e.st==='statue')dfbTakeOff(e)}}
 /* out on the top: up through the hatch in its roof */
 function towerOutTop(){dtrJump('bog',()=>{const T=bogTowers[0];if(!T)return;towerLv(T,2);const[hx,hy]=towerHatch(T);P.x=hx-1.3;P.y=hy-.4;/* stepped off the hatch */P.vx=P.vy=0},6)}
 /* and back down the hatch: onto the second floor at the foot of its ladder */
-function towerInFromTop(){dtrJump('tower',()=>{const L=LADS.find(q=>q.out);if(L){P.x=L.x+.5;P.y=L.y+.9}},2)}
+function towerInFromTop(){dtrJump('tower',()=>{const L=LADS.find(q=>q.out);if(L){P.x=L.cx;P.y=L.y+.9}},2)}
