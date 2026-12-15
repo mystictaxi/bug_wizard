@@ -1,0 +1,17 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [12, 9],
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1;cryptChurchTick=function(){};ghouls.length=0",
+ "settle": 20,
+ "title": "Walking behind the high altar: the cross stays in front of him",
+ "cols": [
+  {"label": "Behind the cross", "js": "P.x=53.5;P.y=78.7"},
+  {"label": "Behind, west end", "js": "P.x=51;P.y=78.7"},
+  {"label": "Beside it, east", "js": "P.x=58;P.y=81"}
+ ],
+ "rows": [
+  {"label": "Facing south", "js": "P.face=2;UNLIT=0"},
+  {"label": "Facing north, unlit", "js": "P.face=0;UNLIT=1"}
+ ]
+}

@@ -1,16 +1,16 @@
 /* the abbey's bell and the dead in the choir (the flooded monastery, #crypt).
    The dead stand packed in the choir, facing its north door, at prayer ('pray'): they stand there till you come within reach, or burn one.
    The bell rope hangs in the tower at the nave's south end. Pull it (Action) and the bell tolls: every one of them still at prayer turns
-   and wades to it ('toll'), down the wrecked nave, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
-const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:40,SPREAD:14,FAST:1.5,LONE:[['ab_dorm',1,2],['ab_kitchen',0,3],['ab_court',0,1],['ab_chapter',1,2]]/* [room, standing, risen out of the algae when you come near] */,LWAKE:4.2/* the lone ones see you further off */,LEASH:2/* steps past the ground they follow you over (church, night passage, dormitory; the maze once open) before they turn back */,LOSE:18/* tiles behind you: they lose interest and go back */,REFILL:2.5/* s between the church's dead rising again */,BACK:1.8/* s they wade on into the church before standing again */};
+   and wades to it ('toll'), down the nave between the pews, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
+const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:40,SPREAD:16,GAP:3.2/* tiles between the nave's dead at least, so they stand spread through the pews */,FAST:1.5,LONE:[['ab_dorm',1,2],['ab_kitchen',0,3],['ab_court',0,1],['ab_chapter',1,2]]/* [room, standing, risen out of the algae when you come near] */,LWAKE:4.2/* the lone ones see you further off */,LEASH:2/* steps past the ground they follow you over (church, night passage, dormitory; the maze once open) before they turn back */,LOSE:18/* tiles behind you: they lose interest and go back */,REFILL:2.5/* s between the church's dead rising again */,BACK:1.8/* s they wade on into the church before standing again */};
 /* the dead in the choir, in rows between its stalls */
 function cryptHorde(){L1.mzY=null;L1.altF=null;L1.pF=null;L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
   /* crowded round the altar: thick at its steps, thinning out down the choir and round the stage's ends, loose, never in rows */const ax=L1.altar?L1.altar.x:x+w/2,ay=L1.altar?L1.altar.y+1.4:y+3;
   for(let tr=0;tr<6000&&out.length<BELL.N;tr++){const gx=x+1+Math.random()*(w-2),gy=y+.6+Math.random()*(h-1.6),dd=Math.hypot((gx-ax)/1.3,gy-ay);if(gy<ay-.6&&Math.abs(gx-ax)<4.2)continue/* not up on the stage */;if(gx>x+w-4.5)continue/* a lane kept clear down the east side, from the night passage south into the church */;
     if(Math.random()>Math.exp(-dd*dd/30)||!ghoulFree(gx,gy)||out.some(([a,b])=>Math.hypot(a-gx,b-gy)<.95))continue;out.push([gx,gy])}const all=out;
-  /* and some spread through the rest of the church, alone or in twos, standing at prayer among the pews and the fallen roof */
-  {const nv=L1.regions.find(q=>q.id==='ab_nave');if(nv){const[nx,ny,nw,nh]=nv.rects[0];for(let tr=0,n=0;n<BELL.SPREAD&&tr<600;tr++){const gx=nx+1.5+Math.random()*(nw-3),gy=ny+2+Math.random()*(nh-4);
-      if(!ghoulFree(gx,gy)||all.some(([a,b])=>Math.hypot(a-gx,b-gy)<(n&1?1.2:3.5)))continue;all.push([gx,gy]);n++}}}
+  /* and some spread all through the nave, one here and one there, standing at prayer between the pews and in the aisles */
+  {const nv=L1.regions.find(q=>q.id==='ab_nave');if(nv){const[nx,ny,nw,nh]=nv.rects[0],near=[];for(let tr=0,n=0;n<BELL.SPREAD&&tr<2000;tr++){const gx=nx+1+Math.random()*(nw-2),gy=ny+2.5+Math.random()*(nh-5);
+      if(!ghoulFree(gx,gy)||near.some(([a,b])=>Math.hypot(a-gx,b-gy)<BELL.GAP))continue;near.push([gx,gy]);all.push([gx,gy]);n++}}}
   for(const[gx,gy]of all){/* most turned toward the altar, some any way at all */const r=Math.random(),a=r<.55?Math.atan2(ay-1.4-gy,ax-gx)+rnd(-.7,.7):Math.random()*6.283;ghouls.push({x:gx,y:gy,st:'pray',horde:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:Math.cos(a),fy:Math.sin(a),fr:0,gr:rnd(2,5),bt:rnd(1,4)})}
   /* and a few standing about the rest of the abbey where the brothers lived, alone or in twos, facing anywhere: they turn on you when you come near */
   for(const[id,n,nr]of BELL.LONE){const q=L1.regions.find(o=>o.id===id);if(!q)continue;const[rx,ry,rw,rh]=q.rects[0];
@@ -142,16 +142,25 @@ function bwCineTick(dt){updMusic(dt);const C=bwCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x
   camX=C.x0+(C.cx-C.x0)*f;camY=C.y0+(C.cy-C.y0)*f;
   /* while the camera is on the wall the scene is seen (and torchlit) from the choir floor in front of it, not from you out of sight in the tower */
   if(f>.97&&!C.eye){let ey=C.cy+1.8;while(ey<C.cy+6&&isSolid(Math.floor(C.cx),Math.floor(ey)))ey+=1;C.eye=[C.cx,ey]}else if(f<=.97)C.eye=null;
-  if(C.n<3&&C.t>=C.n*BWC.TOLL){C.n++;C.b.sw=t;sfx('tollbell');shake=Math.max(shake,.2)}
+  if(C.t<C.end&&C.t>=C.n*BWC.TOLL){/* it tolls on all through the scene, and stops when the camera comes back to you */C.n++;C.b.sw=t;sfx('tollbell');shake=Math.max(shake,.2)}
   cryptSecretTick(dt);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
   if(C.t>=C.end+BWC.back){camX=C.x0;camY=C.y0;bwCine=null}}
 function cineEye(){return typeof bwCine!=='undefined'&&bwCine&&bwCine.eye||null}
-/* after that the bell keeps tolling on its own for a while, fainter the further you are from it, and the music holds tense until you are in the maze */
-const BTOLL={EVERY:4.5,FOR:90,FAR:48/* tiles: as quiet as it gets */};
-function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll;if(L1.mzY==null){const c=L1.regions.find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}const inMaze=P.y<L1.mzY-1.5/* past the false wall, north of the choir */;
+/* after that the bell is still (it rings only through the scene), but the dead keep going to it for a while, and the music holds tense until you are in the maze */
+const BTOLL={FOR:90};
+/* from inside the church the cloister's north wall and its great doors aren't drawn (you'd only see their far face): the way out shows as
+   the passage, the door's arrow standing at its end; step down through into the cloister and the wall and doors fade in */
+const CHW={FADE:2.2/* per second */};
+function cryptSouthTick(dt){const d=L1.ironDoor;if(!d)return;const inCh=P.y<d.y+.6&&cryptInChurchOrDoor(P.x,P.y),g=inCh?0:1;if(L1.chA==null)L1.chA=g;L1.chA+=Math.sign(g-L1.chA)*Math.min(Math.abs(g-L1.chA),dt*CHW.FADE)}
+function cryptInChurchOrDoor(x,y){return/^ab_(choir|nave|tower|iron)$/.test((L1.abR&&L1.abR(x,y))||'')}
+/* and the cloister past it stays dark from the church as well (the player kept clear of it while it fades in round him) */
+function cryptSouthVeil(){const d=L1.ironDoor;if(!d||L1.chA==null||L1.chA>=1)return;const y0=Y(d.y+1);
+  ctx.save();ctx.beginPath();ctx.rect(-1e4,y0,3e4,3e4);ctx.rect(X(P.x)-TS*1.2,Y(P.y)-TS*2.6,TS*2.4,TS*3.1);ctx.clip('evenodd');ctx.globalAlpha=1-L1.chA;ctx.fillStyle='#000';ctx.fillRect(-1e4,y0,3e4,3e4);ctx.restore()}
+/* how much of a wall tile (or a door / wall piece on it) shows: the cloister's north wall, from the church */
+function cryptSouthA(i,j){const d=L1.ironDoor;if(!CRM||!d||L1.chA==null||L1.chA>=1||j!==d.y)return 1;const c=L1.cloR||(L1.cloR=(L1.regions.find(q=>q.id==='ab_cloister')||{rects:[[0,0,0,0]]}).rects[0]);return i>=c[0]-1&&i<=c[0]+c[2]?L1.chA:1}
+function cryptTollTick(dt){if(!CRM||state!=='play')return;cryptSouthTick(dt);const T=L1.toll;if(L1.mzY==null){const c=L1.regions.find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}const inMaze=P.y<L1.mzY-1.5/* past the false wall, north of the choir */;
   if(L1.tense&&inMaze)L1.tense=0;if(!T)return;T.T+=dt;if(T.T>BTOLL.FOR||(inMaze&&T.T>20)){L1.toll=null;return}
-  if((T.k-=dt)>0)return;T.k=BTOLL.EVERY*rnd(.9,1.1);const b=cryptBellAt();if(!b)return;b.sw=t;if(!AC||muted)return/* heard, not listened for (the bot ignores it) */;
-  const d=Math.hypot(P.x-b.x,P.y-b.y);sfxAt('tollbell',clamp(1-d/BTOLL.FAR,.1,1)*.9)}
+}
 /* the high altar stands tall (its steps, the cross): drawn in the depth pass at its front row, so the north wall behind never covers it */
 function cryptAltarQueue(vis){if(!CRM||!L1.altar)return;const k=Math.floor(L1.altar.x)+Math.floor(L1.altar.y)*W,cv=coverOf&&coverOf[k]>=0?covers[coverOf[k]]:null;if(!cv||cv.f!==FT.HALTAR||!vis(cv.x+cv.w/2,cv.y,8))return;
   const cx=cv.x+cv.w/2;draw.dq.push([depthRow(cx,cv.y+cv.h-.05),()=>drawCover(cv),cx,cv.y+cv.h])}
