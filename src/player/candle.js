@@ -7,7 +7,7 @@
 // Runs on the maps with no camp to wake at: the monastery, the bog and the forest (cndOn). He starts each with three candles (Urnala, who makes
 // them, isn't in any map yet). Nothing lies out in the maps.
 //   max candles carried   notch respawns a candle   foeR no enemy this close (tiles) to set one down   reach Action takes one up from this close
-const CND={max:3,notch:3,foeR:7,reach:1.2};
+const CND={max:1,notch:3,foeR:7,reach:1.2};
 let CNDL=[];/* the candle that's down (one at most): {x,y,n notches left,t set down,ph} */let CNDHOME=null;
 function cndOn(){return(CRM||FOM&&!RDM)&&!STUDIO}
 function cndReset(){CNDL=[];CNDHOME=null;RS=null;P.candles=cndOn()?Array(CND.max).fill(CND.notch):[]}
@@ -66,13 +66,14 @@ function cndDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(d.x)/u
   if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cndArt(fx,fy,d.n,u)}finally{ctx.restore();ctx=sv}FMK.any=1}
   if(d.n>0)cndFlame(fx,fy,d.n,u,d.ph)}
 function cndQueue(vis){for(const d of CNDL)if(vis(d.x,d.y,2))draw.dq.push([depthRow(d.x,d.y),()=>cndDraw(d),d.x,d.y])}
-// the side panel: one box, a chamberstick (gold dish, curled handle, the candle lit) over how many are carried. Confirm on it sets one down.
-// The one that's down gets a box of its own beside it, its flame flickering; confirm on that takes it up
-function cndIcon(c,x,y,px,lit){ICO.cndl.g.forEach((r,j)=>{for(let i=0;i<r.length;i++){let ch=r[i];if((ch==='f'||ch==='y')&&!lit)continue;if(lit&&ch==='y'&&Math.floor(t*6)%3===0)ch='f';const col=ICO.cndl.p[ch];if(col){c.fillStyle=col;c.fillRect(x+i*px,y+j*px,px,px)}}})}
-function cndPanel(c,x,y){if(!cndOn())return y;const px=4,s=11*px+6,bh=s+10*2,n=(P.candles||[]).length,why=cndWhy(),box=(bx,dim)=>{c.fillStyle='#000';c.fillRect(bx,y,s,bh);c.fillStyle=dim?'#24242c':'#1b2050';c.fillRect(bx,y,s,2);c.fillRect(bx,y+bh-2,s,2);c.fillRect(bx,y,2,bh);c.fillRect(bx+s-2,y,2,bh)};
-  let bx=x;box(bx);cndIcon(c,bx+3,y+3,px,n>0);tBigA(c,'×'+n,bx+s/2,y+s+1,2,n?'#c9b8a0':'#5a5060',null,'center');
-  invReg('cnd0',n?'magic candles, '+n+' carried'+(why?' ('+why+')':': set one down here'):'no magic candles',bx,y,s,bh,n&&!why?()=>{const was=state;state='play';cndPlant();state=was;INV.sel='cnddown'}:null);bx+=s+8;
-  const d=CNDL[0];if(d){box(bx,1);cndIcon(c,bx+3,y+3,px,1);tBigA(c,'lit',bx+s/2,y+s+1,2,'#ffb040',null,'center');
-    invReg('cnddown','magic candle, burning, '+d.n+' of '+CND.notch+' left',bx,y,s,bh,P.candles.length<CND.max?()=>{cndTake();INV.sel='cnd0'}:null);bx+=s+8}
-  cndPanel.x=bx;return y+bh+12}
+// the side panel: the one magic candle, a chamberstick (lit while it's set down, dim when there's none), and beside it three little boxes,
+// one for each length of wax, a gold square in each that's left: each death takes one. Confirm on it sets it down, or takes the burning one up
+function cndIcon(c,x,y,px,lit,dim){ICO.cndl.g.forEach((r,j)=>{for(let i=0;i<r.length;i++){let ch=r[i];if((ch==='f'||ch==='y')&&!lit)continue;if(lit&&ch==='y'&&Math.floor(t*6)%3===0)ch='f';const col=dim&&ch!=='k'?'#24242c':ICO.cndl.p[ch];if(col){c.fillStyle=col;c.fillRect(x+i*px,y+j*px,px,px)}}})}
+function cndPanel(c,x,y){if(!cndOn())return y;const px=4,s=11*px,d=CNDL[0],carried=(P.candles||[]).length,n=d?d.n:carried?P.candles[0]:0,why=cndWhy();
+  cndIcon(c,x,y,px,!!d,!d&&!carried);
+  const bs=18,gy=y+Math.round((s-bs)/2);for(let q=0;q<CND.notch;q++){const bx=x+s+8+q*(bs+4);c.fillStyle='#1b2050';c.fillRect(bx,gy,bs,bs);c.fillStyle='#000';c.fillRect(bx+2,gy+2,bs-4,bs-4);if(q<n){c.fillStyle='#d8a040';c.fillRect(bx+4,gy+4,bs-8,bs-8)}}
+  const w=s+8+CND.notch*(bs+4);
+  if(d)invReg('cnddown','magic candle, burning, '+d.n+' of '+CND.notch+' left: take it up',x,y,w,s,()=>{cndTake();INV.sel='cnd0'});
+  else invReg('cnd0',carried?'magic candle, '+n+' of '+CND.notch+' left'+(why?' ('+why+')':': set it down here'):'no magic candle',x,y,w,s,carried&&!why?()=>{const was=state;state='play';cndPlant();state=was;INV.sel='cnddown'}:null);
+  cndPanel.x=x+w;return y+s+12}
 piece('magic_candle',{kind:'prop',label:'Magic candle (set down by the player: the checkpoint he wakes at)',studio:['magic_candle'],drawnBy:'cndDraw (src/player/candle.js)'});
