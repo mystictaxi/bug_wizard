@@ -14,7 +14,7 @@ function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)
     return{k:'lift',go:bogLPKey,x:L.x+ux*bt,y:L.y+uy*bt}}
   {const v=dtrLeaveNear();if(v)return v}
   {const m=mountAct(false);if(m)return m}/* the beetle: climb on */
-  {const d=cndNear();if(d)return{k:'cndup',go:cndTake,x:d.x+.9,y:d.y-.4}}/* the magic candle that's down: take it back up */
+  {const d=cndNear();if(d)return{k:'cndup',go:cndTake,x:d.x,y:d.y+.55-(14+cndH(d.n))/16}}/* the magic candle that's down: take it back up; the arrow centred just over its flame */
   return null}
 function actDo(){const a=actTarget();if(!a)return false;a.go();actTick.a=undefined;return true}
 /* each frame, on the layer over the world: the button's label, and the arrow over the target */

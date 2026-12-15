@@ -6148,7 +6148,7 @@ function invPhone(c){if(!INV.on)return;const px=4,s=11*px+6,y=VIEW.y+VIEW.s+10,s
   invMenuRow(c,10,y+s+62,'left')/* below the name of what the cursor is on */}
 /* the menu lines while paused: resume, bestiary, main menu, in the chunky capitals; a row (the phone's strip) or stacked (al 'right': the right panel, y = the top line) */
 function invMenuRow(c,x,y,al){const U=2,L=[['resume','resume',()=>resumeGame()],['best','bestiary',()=>{ov.classList.remove('hide');showBest()}],['title','main menu',()=>toTitle()]],col='#c9b8a0';
-  if(al==='right'){L.forEach(([id,nm,act],i)=>{const w=tBigW(nm,U),yy=y+i*10*U;tBig(c,nm,x-w,yy,U,col,'#000');invReg(id,nm,x-w-2,yy-2,w+4,7*U+4,act)});return y+L.length*10*U}
+  if(al==='right'){/* the side panel: the settings live here too, only while paused (look, sound, speed: confirm cycles each) */const S=hudCorner.set();L.splice(2,0,...S);L.forEach(([id,nm,act,cl],i)=>{const w=tBigW(nm,U),yy=y+i*10*U;tBig(c,nm,x-w,yy,U,cl||col,'#000');invReg(id,nm,x-w-2,yy-2,w+4,7*U+4,act)});return y+L.length*10*U}
   let cx=x;L.forEach(([id,nm,act])=>{const w=tBigW(nm,U);tBig(c,nm,cx,y-7*U,U,col,'#000');invReg(id,nm,cx-2,y-7*U-2,w+4,7*U+4,act);cx+=w+8*U});return y}
 /* the cursor: a pale gold frame round what it's on, its corners pulsing; the view dims a little so you can tell the world has stopped */
 function invCursor(c){if(!INV.on)return;if(!INV.items.some(q=>q.id===INV.sel))INV.sel=(INV.items.find(q=>q.id==='flame'||q.id==='sword')||INV.items[0]||{}).id;const q=INV.items.find(q=>q.id===INV.sel);if(!q)return;
@@ -6167,10 +6167,11 @@ function invKey(k,e){if(!INV.on||!ov.classList.contains('hide'))return false;con
 function invHit(x,y){x-=HUDX;return INV.items.find(q=>x>=q.x-4&&x<=q.x+q.w+4&&y>=q.y-4&&y<=q.y+q.h+4)}
 /* the corner toggles (look, sound, speed, menu) in the chunky capitals. Side panels: stacked in the right panel's bottom corner, under the pause
    menu while paused; the phone: two to a row at the top right. Each is a button (hudCorner.b, read by the pointer handler in the HUD's own coordinates) */
+hudCorner.set=()=>{const lk=RETRO.nes?(RETRO.m?'nes+crt':'nes'):(RETRO.m?'crt':'normal');return[['look','look: '+lk,lookCycle,RETRO.m?'#ffc070':'#8a7d70'],['sound',muted?'sound off':'sound on',()=>setMute(!muted),muted?'#8a7d70':'#9fe6e0'],['speed','speed ×'+SPD,setSpd,SPD>1?'#ffc070':'#8a7d70']]};
 function hudCorner(side,hy){const U=2,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+crt':'nes'):(RETRO.m?'crt':'normal'),R=VW-10;hudCorner.b=[];
   const put=(s,col,x,y,act)=>{const w=tBigW(s,U);tBig(c,s,x-w,y,U,col,'#000');if(act)hudCorner.b.push({x:x-w-4,y:y-4,w:w+8,h:7*U+8,act})};
   const look=['look: '+lk,RETRO.m?'#ffc070':'#8a7d70',lookCycle],snd=[muted?'sound off':'sound on',muted?'#8a7d70':'#9fe6e0',()=>setMute(!muted)],spd=['speed ×'+SPD,SPD>1?'#ffc070':'#8a7d70',setSpd],mn=['menu','#c9b8a0',pauseGame];
-  if(side){const rows=[look,snd,spd];if(!INV.on)rows.push(mn);let y=VH-10-7*U-(rows.length-1)*10*U;if(INV.on)invMenuRow(c,R,y-3*10*U-6*U,'right');for(const r of rows){put(r[0],r[1],R,y,state==='play'?r[2]:null);y+=10*U}return}
+  if(side){/* playing: just MENU; paused, the menu (with the settings) takes the corner */if(INV.on)invMenuRow(c,R,VH-10-7*U-5*10*U,'right');else put(mn[0],mn[1],R,VH-10-7*U,state==='play'?mn[2]:null);return}
   /* the phone: short words, two to a row */const pl=state==='play';look[0]=lk;snd[0]=muted?'mute':'sound';spd[0]='×'+SPD;
   const y1=hy+14,y2=y1+10*U;/* under the status bars, clear of the fuel's word */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}
 /* the mouse: a chunky gloved hand drawn into the game frame (so the CRT pass takes it too), pointing the way he faces in play (8 ways: up and
@@ -11363,7 +11364,7 @@ function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)
     return{k:'lift',go:bogLPKey,x:L.x+ux*bt,y:L.y+uy*bt}}
   {const v=dtrLeaveNear();if(v)return v}
   {const m=mountAct(false);if(m)return m}/* the beetle: climb on */
-  {const d=cndNear();if(d)return{k:'cndup',go:cndTake,x:d.x+.9,y:d.y-.4}}/* the magic candle that's down: take it back up */
+  {const d=cndNear();if(d)return{k:'cndup',go:cndTake,x:d.x,y:d.y+.55-(14+cndH(d.n))/16}}/* the magic candle that's down: take it back up; the arrow centred just over its flame */
   return null}
 function actDo(){const a=actTarget();if(!a)return false;a.go();actTick.a=undefined;return true}
 /* each frame, on the layer over the world: the button's label, and the arrow over the target */
