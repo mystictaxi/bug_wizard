@@ -3,6 +3,11 @@ function drawPickOrb(d){drawMod.k=drawTopUp.k=1;/* drawn with the scene, under t
 // the minimap's colour for an open tile, once seen: every map shows its water (pools, ponds, the flooded halls; deep a step darker)
 // and its ledges (cliff faces, stone grey, the drop at a raised floor's edge), so you can find your way round them
 const MMC={floor:'#161a3a',zone:'#36182a',plank:'#7a5434',raised:'#22274e',ledge:'#9490a0',water:'#2a5a6e',deep:'#1c4058',toxic:'#5c6418',toxicDeep:'#434a12'};
+/* the part of the map the minimap shows, [x,y,w,h] in tiles: the whole map, but the flooded abbey is long and thin, so it shows one half at a time,
+   the maze once you've walked into it (north of the long hall's top) and the abbey south of it, each framed on its own and scaled to fill the box */
+function mmWin(){if(!CRM||!mmv)return[0,0,W,H];if(!mmv.half){const my=cryptMazeY(),bb=(a,b)=>{let x0=W,y0=H,x1=-1,y1=-1;for(let y=a;y<b;y++)for(let x=0;x<W;x++)if(!solid[x+y*W]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return[0,a,W,b-a];x0=Math.max(0,x0-2);y0=Math.max(a,y0-2);x1=Math.min(W-1,x1+2);y1=Math.min(b-1,y1+2);return[x0,y0,x1-x0+1,y1-y0+1]};
+  if(!my){mmv.half={on:0,w:[[0,0,W,H],[0,0,W,H]],y:0}}else mmv.half={on:0,w:[bb(my+1/* below the maze's south wall line */,H),bb(0,my)],y:my}}
+ const h=mmv.half;if(h.y){if(h.on&&P.y>h.y+.6)h.on=0;else if(!h.on&&P.y<h.y-.6)h.on=1}return h.w[h.on]}
 function mmCol(k){const x=k%W,y=(k/W)|0,G=gard;
   if(CGM&&G&&G.bwT&&G.bwT[k])return MMC.plank;/* the bog's boards */
   const d=typeof wetD==='function'?wetD(k):0;if(d>0||water&&water[k]){const tox=G&&G.crag;return d>1?(tox?MMC.toxicDeep:MMC.deep):tox?MMC.toxic:MMC.water}
@@ -710,7 +715,8 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   hudCorner(NSD,hy);ctx.textAlign='left';
   if(mm&&mmv&&seenMap){seenT-=1/60;if(seenT<=0){seenT=.15;const v2=mmv.getContext('2d');for(let j=Math.max(0,j0);j<=Math.min(H-1,j1+6);j++)for(let i=Math.max(0,i0);i<=Math.min(W-1,i1);i++){const k=i+j*W;if(seenMap[k])continue;seenMap[k]=1;if(solid[k]){v2.clearRect(i*2,j*2,2,2);v2.drawImage(mm,i*2,j*2,2,2,i*2,j*2,2,2)}else{v2.fillStyle=mmCol(k);v2.fillRect(i*2,j*2,2,2)}}}}
   if(state==='play'&&CARTM)nestBar();
-  if(mm&&!BOSSM&&!SCHEM&&!PUBM){const MS=mmS(),mx=VIEW.on&&VIEW.side?VIEW.x+VIEW.w-hdx+HUD_GAP+4/* its box HUD_GAP off the view */:VW-W*MS-8,my=VIEW.on&&!VIEW.side?VIEW.y+VIEW.s+8:VIEW.on?16:56;ctx.globalAlpha=.9;const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=MS<1.5&&sm;/* scaled up, its tiles stay sharp squares */ctx.drawImage(mmv||mm,mx,my,W*MS,H*MS);INV.mmB=my+H*MS;INV.mmX=mx;INV.mmW=W*MS;ctx.imageSmoothingEnabled=sm;ctx.globalAlpha=1;if(!VIEW.on){ctx.strokeStyle='#5a4c40';ctx.lineWidth=1;ctx.strokeRect(mx-.5,my-.5,W*MS+1,H*MS+1)}else{/* in a blue box like the item grid's */const bw=W*MS,bh=H*MS;ctx.fillStyle='#1b2050';ctx.fillRect(mx-4,my-4,bw+8,2);ctx.fillRect(mx-4,my+bh+2,bw+8,2);ctx.fillRect(mx-4,my-4,2,bh+8);ctx.fillRect(mx+bw+2,my-4,2,bh+8)}
+  if(mm&&!BOSSM&&!SCHEM&&!PUBM){const[wx,wy,ww,wh]=mmWin(),MS=mmS(ww,wh),mx=VIEW.on&&VIEW.side?VIEW.x+VIEW.w-hdx+HUD_GAP+4/* its box HUD_GAP off the view */:VW-ww*MS-8,my=VIEW.on&&!VIEW.side?VIEW.y+VIEW.s+8:VIEW.on?16:56;ctx.globalAlpha=.9;const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=MS<1.5&&sm;/* scaled up, its tiles stay sharp squares */ctx.drawImage(mmv||mm,wx*2,wy*2,ww*2,wh*2,mx,my,ww*MS,wh*MS);INV.mmB=my+wh*MS;INV.mmX=mx;INV.mmW=ww*MS;ctx.imageSmoothingEnabled=sm;ctx.globalAlpha=1;if(!VIEW.on){ctx.strokeStyle='#5a4c40';ctx.lineWidth=1;ctx.strokeRect(mx-.5,my-.5,ww*MS+1,wh*MS+1)}else{/* in a blue box like the item grid's */const bw=ww*MS,bh=wh*MS;ctx.fillStyle='#1b2050';ctx.fillRect(mx-4,my-4,bw+8,2);ctx.fillRect(mx-4,my+bh+2,bw+8,2);ctx.fillRect(mx-4,my-4,2,bh+8);ctx.fillRect(mx+bw+2,my-4,2,bh+8)}
+    ctx.save();ctx.beginPath();ctx.rect(mx,my,ww*MS,wh*MS);ctx.clip();const mx0=mx,my0=my;{const mx=mx0-wx*MS,my=my0-wy*MS;/* the marks in map tiles, kept inside the half shown */
     for(const n of nests){if(!n.seen)continue;ctx.fillStyle=n.state==='dead'?'#5a5550':n.state==='active'?'#ff5a4a':'#ffcf5a';ctx.fillRect(mx+n.fx*MS-2,my+n.fy*MS-2,4,4)}
     ctx.strokeStyle='#9fe6e0';ctx.strokeRect(mx+EX*MS-3,my+EY*MS-3,6,6);if(!SUPOFF){ctx.fillStyle='#9fe6e0';ctx.fillRect(mx+SX*MS-2,my+SY*MS-2,4,4)}for(const f of folk)if(f.state==='follow'){ctx.fillStyle=f.mon?'#c8a850':'#ffffff';ctx.fillRect(mx+f.x*MS-1.5,my+f.y*MS-1.5,3,3)}
     for(const hh of hearths)if(hh.lit){ctx.fillStyle='#ff9a3a';ctx.fillRect(mx+hh.x*MS-2,my+hh.y*MS-2,4,4)}
@@ -719,7 +725,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
     if(CARTM&&CART){const c=CART;if(c.state==='ok'){const x=mx+c.x*MS,y=my+c.y*MS,al=cartAlert();ctx.fillStyle='#14110f';ctx.fillRect(x-3.5,y-3.5,7,7);ctx.fillStyle=al>1?(Math.sin(t*9)>0?'#ff5a4a':'#7a2a22'):al?'#e0a060':'#d8c4a0';ctx.fillRect(x-2.5,y-2.5,5,5)}
       else if(c.wreck){const x=mx+c.wreck.x*MS,y=my+c.wreck.y*MS;ctx.strokeStyle='#c87a6a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-3,y-3);ctx.lineTo(x+3,y+3);ctx.moveTo(x+3,y-3);ctx.lineTo(x-3,y+3);ctx.stroke();ctx.lineWidth=1;
         ctx.fillStyle='#d8c4a0';for(const d of drops)if(d.kind==='part'&&d.life>0)ctx.fillRect(mx+d.x*MS-1.5,my+d.y*MS-1.5,3,3)}}
-    ctx.fillStyle='#9fe6e0';ctx.fillRect(mx+P.x*MS-2,my+P.y*MS-2,4,4)}
+    ctx.fillStyle='#9fe6e0';ctx.fillRect(mx+P.x*MS-2,my+P.y*MS-2,4,4)}ctx.restore()}
   if(NSD)invRight(ctx,INV.mmX??VIEW.x+VIEW.w+16-hdx,(mm&&!BOSSM&&!SCHEM&&!PUBM?INV.mmB:0)+24);else if(VIEW.on){invPhone(ctx);if(!INV.on&&cndOn())/* a phone: the magic candles in the strip under the view; pause to set one down */cndPanel(ctx,16,VIEW.y+VIEW.s+10+7)}
   invCursor(ctx);
   }finally{if(hdx){ctx.restore();VW+=2*hdx}}

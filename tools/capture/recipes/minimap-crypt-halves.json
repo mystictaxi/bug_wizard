@@ -1,0 +1,15 @@
+{
+  "title": "Minimap: the abbey's two halves",
+  "note": "The minimap shows the abbey half (south of the maze) or, once you've walked into the maze, the maze alone, each scaled to fill its box. Whole map revealed.",
+  "map": "crypt",
+  "look": "nes",
+  "zoom": 1,
+  "each": "{const v2=mmv.getContext('2d');for(let k=0;k<N;k++){seenMap[k]=1;const i=k%W,j=(k/W)|0;if(solid[k]){v2.clearRect(i*2,j*2,2,2);v2.drawImage(mm,i*2,j*2,2,2,i*2,j*2,2,2)}else{v2.fillStyle=mmCol(k);v2.fillRect(i*2,j*2,2,2)}}}",
+  "cols": [
+    {"label": "In the abbey (gatehouse)", "js": "P.x=53;P.y=210;"},
+    {"label": "In the long hall", "js": "P.x=53.5;P.y=cryptMazeY()+3;"},
+    {"label": "Into the maze", "js": "P.x=53.5;P.y=cryptMazeY()-3;"}
+  ],
+  "settle": 4,
+  "region": [-300, 0, 300, 480]
+}
