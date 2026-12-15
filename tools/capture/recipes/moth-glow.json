@@ -1,0 +1,20 @@
+{
+ "title": "Ember moths: over the grass, glowing",
+ "note": "Moths fly, so they draw over the grass. Their wings glow like eyes: a two-step halo of flat blue pixels, no blur. Forest grass at night.",
+ "map": "forest",
+ "look": "nes",
+ "view": [8, 5],
+ "zoom": 3,
+ "anchor": "[draw.mspot[0]+.5,draw.mspot[1]-.5]",
+ "each": "const G=gard;let best=null;for(let y=G.rect[1]+6;y<G.rect[1]+G.rect[3]-6&&!best;y++)for(let x=G.rect[0]+6;x<G.rect[0]+G.rect[2]-6;x++){let n=0;for(let b=-1;b<=1;b++)for(let a=-3;a<=3;a++)if(G.grass[x+a+(y+b)*W]>0&&!solid[x+a+(y+b)*W])n++;if(n>=21){best=[x+.5,y+.5];break}}draw.mspot=best;spawnSmall.wetOk=1;for(const[dx,dy]of[[-1.2,-.2],[.4,.3],[1.8,-.4]]){spawnSmall('moth',best[0]+dx,best[1]+dy);const m=mites[mites.length-1];if(!m)continue;m.x=best[0]+dx;m.y=best[1]+dy;m.sp=0;m.ph=dx*3;m.scout=1}P.vx=P.vy=0;P.d8=0",
+ "rows": [
+  {"label": "In the dark", "js": "P.x=draw.mspot[0]-8;P.y=draw.mspot[1]"},
+  {"label": "In torchlight", "js": "P.x=draw.mspot[0]-2.2;P.y=draw.mspot[1]+.6"}
+ ],
+ "cols": [
+  {"label": "No glow", "js": "RETRO.eg=0"},
+  {"label": "Glow", "js": "RETRO.eg=1"},
+  {"label": "Glow, CRT", "js": "RETRO.eg=1;RETRO.m=1"}
+ ],
+ "settle": 2
+}

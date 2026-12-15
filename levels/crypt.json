@@ -338,14 +338,7 @@
       "id": "ab_nave",
       "name": "Nave",
       "kind": "room",
-      "rects": [
-        [
-          43,
-          92,
-          20,
-          26
-        ]
-      ],
+      "rects": [[43,92,20,24]],
       "algae": "full",
       "floor": "nave"
     },
@@ -368,14 +361,7 @@
       "id": "ab_iron",
       "name": "Church door",
       "kind": "hall",
-      "rects": [
-        [
-          52,
-          118,
-          3,
-          6
-        ]
-      ],
+      "rects": [[52,116,3,8]],
       "algae": "edge",
       "floor": "flag"
     },

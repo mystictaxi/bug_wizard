@@ -1,0 +1,58 @@
+{
+  "title": "Sword aimed with the mouse",
+  "note": "Upgrade room; each cell is a swing toward the pointer at that angle, caught at the cut (forehand, then backhand)",
+  "map": "upgrades",
+  "look": "nes",
+  "view": [
+    5,
+    4
+  ],
+  "anchor": "player",
+  "setup": "P.weapon='sword';updBtns()",
+  "each": "P.x=23;P.y=17;KS.mods.clear()",
+  "rows": [
+    {
+      "label": "Forehand",
+      "js": "P.swId=-1"
+    },
+    {
+      "label": "Backhand",
+      "js": "P.swId=0"
+    }
+  ],
+  "cols": [
+    {
+      "label": "Right",
+      "js": "swordSwing(0*Math.PI/4,swordR(),swArc(),1)"
+    },
+    {
+      "label": "Down-right",
+      "js": "swordSwing(1*Math.PI/4,swordR(),swArc(),1)"
+    },
+    {
+      "label": "Down",
+      "js": "swordSwing(2*Math.PI/4,swordR(),swArc(),1)"
+    },
+    {
+      "label": "Down-left",
+      "js": "swordSwing(3*Math.PI/4,swordR(),swArc(),1)"
+    },
+    {
+      "label": "Left",
+      "js": "swordSwing(4*Math.PI/4,swordR(),swArc(),1)"
+    },
+    {
+      "label": "Up-left",
+      "js": "swordSwing(5*Math.PI/4,swordR(),swArc(),1)"
+    },
+    {
+      "label": "Up",
+      "js": "swordSwing(6*Math.PI/4,swordR(),swArc(),1)"
+    },
+    {
+      "label": "Up-right",
+      "js": "swordSwing(7*Math.PI/4,swordR(),swArc(),1)"
+    }
+  ],
+  "settle": 9
+}

@@ -6,15 +6,14 @@ function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)
   if(P.plank)return{k:'lay',go:bogLPKey};
   {const l=ladTarget();if(l)return l}
   {const l=towerAct()||twInAct();if(l)return l}/* the bog tower's ladders and chest */
-  {const b=cryptBellNear();if(b)return{k:'bell',go:cryptRing,x:b.x+1.1,y:b.y-.2}}
-  {const d=wdNear();if(d){/* a door: the arrow stands over the leaf nearest him, clear of his hood */const mx=P.y>d.y+.5?d.x+d.w/2:Math.min(d.x+d.w-.5,Math.max(d.x+.5,P.x+(P.x<d.x+d.w/2?1.1:-1.1)));
+  {const b=cryptBellNear();if(b)return{k:'bell',go:cryptRing,x:b.x,y:b.y-.2}}
+  {const d=wdNear();if(d){/* a door: every Action arrow stands centred over the thing it works */const mx=d.x+d.w/2;
     return{k:d.locked||d.bar&&wdBarred(d)?'locked':'door',go:()=>wdOpen(d),x:mx,y:d.y-1.5}}}
-  {const f=abNear();if(f)return{k:f.state==='ask'?'help':'talk',go:()=>abTalk(f),x:f.x+(P.x<f.x?1:-1)*.9,y:f.y-.6}}/* the monastery survivor */
-  const L=bogLPNear();if(L){/* the arrow stands over the plank a little to one side of him, so it never sits on his hood */const ux=Math.cos(L.a),uy=Math.sin(L.a),h=L.len/2-.4;let bt=0,bs=1e9;for(let q=-h;q<=h;q+=.1){const x=L.x+ux*q,y=L.y+uy*q,d=Math.abs(Math.abs(x-P.x)-1.1)+(y<P.y-2.2||y>P.y+.6?0:Math.abs(x-P.x)<.8?3:0);if(d<bs){bs=d;bt=q}}
-    return{k:'lift',go:bogLPKey,x:L.x+ux*bt,y:L.y+uy*bt}}
+  {const f=abNear();if(f)return{k:f.state==='ask'?'help':'talk',go:()=>abTalk(f),x:f.x,y:f.y-.8}}/* the monastery survivor */
+  const L=bogLPNear();if(L)return{k:'lift',go:bogLPKey,x:L.x,y:L.y}/* over the plank's middle */
   {const v=dtrLeaveNear();if(v)return v}
   {const m=mountAct(false);if(m)return m}/* the beetle: climb on */
-  {const d=cndNear();if(d)return{k:'cndup',go:cndTake,x:d.x+.9,y:d.y-.4}}/* the magic candle that's down: take it back up */
+  {const d=cndNear();if(d)return{k:'cndup',go:cndTake,x:d.x,y:d.y+.55-(14+cndH(d.n))/16}}/* the magic candle that's down: take it back up; the arrow centred just over its flame */
   return null}
 function actDo(){const a=actTarget();if(!a)return false;a.go();actTick.a=undefined;return true}
 /* each frame, on the layer over the world: the button's label, and the arrow over the target */

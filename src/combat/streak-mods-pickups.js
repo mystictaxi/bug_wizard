@@ -106,7 +106,7 @@ function drawOrb(ox,oy,key,k,ph){const ps=TS/16,cx=Math.round(X(ox)),gy=Math.rou
 
 /* the running boosts in the HUD: name and level in the boost's colour, a bar under it: cut into blocks while the boost is held (no hit taken yet), one solid bar draining once its time runs. A side panel stacks them up from its bottom line, the top bar runs them along */
 function boostHud(x,y,side){if(!KS.mods.size)return;ctx.save();ctx.font='700 10px Inter,sans-serif';ctx.textAlign='left';let i=0;
-  for(const[k,n]of KS.mods){const[nm,c]=modName(k),f=Math.max(0,Math.min(1,(KS.bt.get(k)||0)/BOOST_T)),bx=side?x:x+i*78,by=side?y-i*22:y,w=66,held=!KS.run.has(k),low=!held&&f<.2&&Math.floor(t*5)%2;
-    ctx.fillStyle=c;ctx.fillText(nm.toLowerCase()+(n>1?' '+n:''),bx,by);invReg('boost-'+k,nm.toLowerCase()+(n>1?' '+n:'')+(held?', held till you are hit':', '+Math.ceil(KS.bt.get(k)||0)+' s left'),bx,by-10,w,16,null);ctx.fillStyle='rgba(20,14,12,.85)';ctx.fillRect(bx,by+3,w,3);ctx.fillStyle=low?'#fff':c;
-    /* held: full, cut into even blocks; running: one solid bar emptying */if(held)for(let q=0;q<w;q+=6)ctx.fillRect(bx+q,by+3,4,3);else ctx.fillRect(bx,by+3,Math.round(w*f),3);i++}
+  for(const[k,n]of KS.mods){const[nm,c]=modName(k),f=Math.max(0,Math.min(1,(KS.bt.get(k)||0)/BOOST_T)),bx=side?x:x+i*100,by=side?y-i*28:y,w=side?84:88,held=!KS.run.has(k),low=!held&&f<.2&&Math.floor(t*5)%2;
+    tBig(ctx,nm+(n>1?' '+n:''),bx,by-15,2,c,'#000');invReg('boost-'+k,nm.toLowerCase()+(n>1?' '+n:'')+(held?', held till you are hit':', '+Math.ceil(KS.bt.get(k)||0)+' s left'),bx,by-16,w,24,null);ctx.fillStyle='rgba(20,14,12,.85)';ctx.fillRect(bx,by+2,w,4);ctx.fillStyle=low?'#b8c0d0':c;
+    /* held: full, cut into even blocks; running: one solid bar emptying */if(held)for(let q=0;q<w;q+=6)ctx.fillRect(bx+q,by+2,4,4);else ctx.fillRect(bx,by+2,Math.round(w*f),4);i++}
   ctx.restore()}

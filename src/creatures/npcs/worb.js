@@ -66,7 +66,7 @@ function worbBlit(vi,mir,px,fy,L,A){const u=Math.max(1,Math.round(TS/16)),V=WORB
 function drawWorb(o){if(NESA&&!drawWorb.k){drawWorb.k=1;try{nesKeep(()=>drawWorb(o))}finally{drawWorb.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(o.x)-gx0)/u)*u,fy=gy0+Math.round((Y(o.y)+u*6-gy0)/u)*u;
   ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(px,fy,u*10,u*2.2,0,0,6.283);ctx.fill();/* flat contact shadow under the robe's hem */
-  worbBlit(0,0,px,fy,worbLight(o.x,o.y,o))}
+  worbBlit(0,0,px,fy,pmLight(o))}/* the player's torch reaches him as it does a creature */
 /* Worb as the player (owner, Dec 10): front, back and side views (the side turned for the left); the fire leaves the orb at the top of his staff (P._pilot) */
 const WORBP=/(^|[#&])worb\b/.test(location.hash)/* back to the masked player by default (owner, Dec 10); #worb plays as Worb */;
 /* his feet under the robe as he walks (owner): from the front each shoe in turn pokes out under the hem as it steps toward us; side on the leading shoe steps out

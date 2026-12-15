@@ -1,0 +1,14 @@
+{
+ "title": "Things on tables, drawn chibi, beside the player",
+ "note": "Upgrade room. Left: a refectory table (plates, cups, candle, bowls of food). Right: a plain dining table (its own items and centrepiece). Items now at 2x; before they were 1x (refectory) and 1.4x.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [10, 6],
+ "zoom": 1.5,
+ "setup": "window.NOBAR=1",
+ "each": "bones.length=0;ghouls.length=0;foes.length=0;P.hp=P.max=999;if(!feast||feast.length!==N)feast=new Uint8Array(N);for(let y=12;y<21;y++)for(let x=17;x<31;x++){const k=x+y*W;if(furn[k]){solid[k]=0;furn[k]=0;fdir[k]=0}feast[k]=0}for(let y=14;y<18;y++)for(const x of[20,21]){const k=x+y*W;solid[k]=2;furn[k]=FT.TABLE;fdir[k]=0;feast[k]=1}feast[21+15*W]=2;feast[20+15*W]=2;for(const x of[26,27,28])for(const y of[15,16]){const k=x+y*W;solid[k]=2;furn[k]=FT.TABLE;fdir[k]=0}P.x=23.5;P.y=16.4;fieldDirty=true",
+ "anchor": [24, 16],
+ "rows": [{"label": "Even light", "js": "setUnlit(1);RETRO.m=0"}, {"label": "Dark, his torch", "js": "setUnlit(0);RETRO.m=0"}, {"label": "CRT", "js": "setUnlit(0);RETRO.m=1"}],
+ "cols": [{"label": "front", "js": "P.d8=2"}, {"label": "side", "js": "P.d8=0"}],
+ "settle": 8
+}

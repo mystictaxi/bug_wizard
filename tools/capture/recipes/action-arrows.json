@@ -1,0 +1,7 @@
+{"title":"Action arrows, centred over what they work","note":"The monastery: a side-room door, the library survivor, the magic candle. Each arrow centred over its thing.","map":"crypt","look":"nes","view":[8,6],"zoom":2,
+"setup":"seenMap.fill(1);skulls.length=0;ghouls.length=0;window.NOBAR=1;window.SV=folk.find(q=>q.mon);window.RD=L1.rdoors[0]",
+"each":"skulls.length=0;ghouls.length=0;P.vx=P.vy=0",
+"rows":[{"label":"Lit","js":"UNLIT=0"}],
+"cols":[{"label":"Door","js":"const o=RD.out;P.x=RD.x+RD.w-.2;P.y=o[1];P.d8=RD.sw<0?2:6"},
+{"label":"Survivor","js":"P.x=SV.x+.6;P.y=SV.y+1.2;P.d8=6;SV.state=SV.state||'ask'"},
+{"label":"Magic candle","js":"P.x=SV.x+3;P.y=SV.y+3;CNDL=[{x:P.x+1.1,y:P.y,n:3,t:0,ph:1}]"}]}

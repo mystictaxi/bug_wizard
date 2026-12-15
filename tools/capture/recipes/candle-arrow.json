@@ -1,0 +1,4 @@
+{"title":"Take-up arrow over the magic candle","note":"The forest. Standing by the burning candle: the Action arrow sits centred just over its flame, at 3, 2 and 1 lengths left.","map":"forest","look":"nes","view":[7,4],"zoom":3,
+"each":"P.vx=P.vy=0;CNDL=[{x:P.x+1.1,y:P.y+.05,n:3,t:0,ph:1}];camX=P.x+1;camY=P.y-1",
+"rows":[{"label":"Torchlight","js":"UNLIT=0"}],
+"cols":[{"label":"3 left","js":"P.d8=2"},{"label":"2 left","js":"P.d8=0;CNDL[0].n=2"},{"label":"1 left","js":"P.d8=6;CNDL[0].n=1"}],"settle":12}

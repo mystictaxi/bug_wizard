@@ -26,12 +26,13 @@ function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;
 function camSnap(){const k=TS*dpr;if(!(k>0))return null;const s=[camX,camY],cx=VW/2*dpr,cy=VH/2*dpr;camX=(cx-Math.round(cx-camX*k))/k;camY=(cy-Math.round(cy-camY*k))/k;return s}
 /* a point on screen to where it lands in the drawn (unscaled) frame: aiming and inspect go through it */
 function zoomPt(x,y){const s=ZOOM.s||1;return[VW/2+(x-VW/2)/s,VH/2+(y-VH/2)/s]}
+/* the angle from him to the mouse pointer in the world (the flame's and the sword's hand aim) */function mouseAng(){const[x,y]=zoomPt(mouse.x,mouse.y);return Math.atan2(camY+(y-VH/2)/TS-(P.y-.3),camX+(x-VW/2)/TS-P.x)}
 /* the game view: 4:3 on a desktop (VIEW tiles high, a third more across), with the HUD in panels at the sides;
    on a phone a square spanning the width, the HUD above and below it. VIEW is in screen (CSS) pixels: w across, h (and s) high. */
 const VIEW={on:0,x:0,y:0,s:0,w:0,h:0,side:0,tiles:16};
 /* the side panels hug the view: on a wide screen (a TV) each is HUD_W across, drawn right beside the square, with plain black out past them.
    HUDX is how far the left panel is pushed in (the right one comes in the same), 0 when the window is no wider than the panels need. */
-const HUD_W=200,HUD_MIN=180;/* a panel's width beside the view; the least either side keeps on a narrow window */let HUDX=0;
+const HUD_W=200,HUD_MIN=180,HUD_GAP=20;/* the space between the view and each panel, as between the map and the item grid *//* a panel's width beside the view; the least either side keeps on a narrow window */let HUDX=0;
 function viewRect(){const V=VIEW;V.on=!STUDIO&&!PUBM&&!(typeof SCHEM!=='undefined'&&SCHEM)?1:0;if(!V.on){HUDX=0;V.x=V.y=0;V.s=V.w=V.h=Math.max(VW,VH);return}
   const td=TS*(ZOOM.fix||1);if(VW>=VH){V.side=1;V.h=V.s=Math.round(Math.min(V.tiles*td,VH,(VW-2*HUD_MIN)*3/4));V.w=Math.round(V.h*4/3);V.x=Math.round((VW-V.w)/2);V.y=Math.round((VH-V.h)/2);HUDX=Math.max(0,V.x-HUD_W)}
   else{HUDX=0;V.side=0;V.w=V.h=V.s=Math.round(Math.min(VW,VH-2*72));V.x=Math.round((VW-V.s)/2);V.y=Math.round((VH-V.s)/2)}}

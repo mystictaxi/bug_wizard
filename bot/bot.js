@@ -736,24 +736,29 @@ function brCands(){const P=E.P,c=[],W=E.W,off=k=>BR.off&&BR.off.get(k)>E.t;
     if(d.kind==='mod'&&!d.hid&&(d.rise||0)>=1&&pd(d.x,d.y)<70)add('orb',d,d.x,d.y,-20);
     else if(d.kind==='fuel'&&fuelOn){const room=100-P.fuel;if(P.fuel<30)add('fuel',d,d.x,d.y,-300);else if(room>=d.v*.8)add('fuel',d,d.x,d.y,-10)}
     else if(d.kind==='kit'&&(P.kits||0)<3)add('kit',d,d.x,d.y,P.pois>=100&&!P.kits?-400:P.pois>70?-60:-15)/* a cure kit it has seen: worth a detour, a long one once the poison is eating it */}
-  if(P.hp<P.max*.7&&E.rainbows&&E.rainbows.some(r=>vis(r.x,r.y)))add('rainbow','rainbow',P.x,P.y,-30);
+  /* a rainbow bug in sight: a full heal and it gets away, so a player drops most things for it (more so hurt) */
+  if(E.rainbows&&E.rainbows.some(r=>vis(r.x,r.y)||r===st.rbw)){const hurt=P.hp<P.max*.999||(P.pois||0)>0;add('rainbow','rainbow',P.x,P.y,hurt?-700:-120)}
   const FTD=E.ev('FT.DOOR');for(const d of E.ev('typeof WDOORS!=="undefined"?WDOORS:[]')||[]){if(d.st!=='shut'||!d.ks.some(k=>E.furn[k]===FTD)||!d.ks.some(k=>st.seen[k])||d.botOff>E.t||d.locked&&P.fuel<=4)continue;const s=d.locked||d.ks.some(k=>E.fburn[k]>0)?d.burn||[d.x+d.w/2,d.sw<0?d.y+3.2:d.y-2.2]:d.out;if(s)add('door',d,s[0],s[1],0)}
   const FTC=E.ev('FT.CHEST');for(const ch of E.ev('L1.chests')||[]){if(E.furn[ch.ks[0]]!==FTC||!ch.ks.some(k=>st.seen[k])||ch.botOff>E.t)continue;add('chest',ch,ch.x+1,ch.y+1.45,0)}
   /* someone alive it has seen or heard (the abbey's survivor hiding in the library): go and talk to them, as a player does */
   for(const f of brFolk())if(/^(hiding|ask)$/.test(f.state))add('npc',f,f.x,f.y,-60);else if(f.state==='follow')add('escort',f,f.x,f.y,-800);
   for(const p of BR.pl){if(p.done||!p.tiles.some(k=>st.seen[k]))continue;if(st.mzIn&&p.cy>st.mzIn)continue;/* up in the maze: nothing back south of it */
     const t=brSpot(p);if(t)add('search',p,t[0],t[1],0)}
-  {const f=frontier();if(f)add('look','frontier',f[0],f[1],30)}
+  {const f=frontier();if(f)add('look','fr'+Math.floor(f[0])+','+Math.floor(f[1]),f[0],f[1],30)}
   return c.sort((a,b)=>a.sc-b.sc)}
 /* where to make for in a place: the walkable tile nearest its middle while it hasn't been entered, then the nearest part of it not seen yet */
 function brSpot(p){const W=E.W;let best=null,bd=1e9;if(!p.in){for(const k of p.tiles){if(!(st.pf&&st.pf[k]<1e8))continue;const x=k%W+.5,y=((k/W)|0)+.5,d=D(x,y,p.cx,p.cy);if(d<bd){bd=d;best=[x,y]}}return best}
   for(const k of brLeft(p)){const v=st.pf[k];if(v<bd){bd=v;best=[k%W+.5,((k/W)|0)+.5]}}if(best)return best;
   const h=brHidden(p)[0];return h!=null?[h%W+.5,((h/W)|0)+.5]:null}
 /* which goals may cut in on the one held: only the head seen, the way on opening, an orb right here, or the tank running dry with a can known */
-const brUrgent=c=>c.kind==='escort'||c.kind==='head'||c.kind==='wall'||c.kind==='bell'&&c.sc<-200||c.kind==='orb'&&c.sc<-16||c.kind==='fuel'&&c.sc<-250||c.kind==='kit'&&c.sc<-300;
-function brChoose(){const P=E.P,g=BR.goal;if(g&&E.t-(BR.cT??-9)<1)return g;BR.cT=E.t;const c=brCands();const best=c[0];
+const brUrgent=c=>c.kind==='escort'||c.kind==='rainbow'&&c.sc<-500||c.kind==='head'||c.kind==='wall'||c.kind==='bell'&&c.sc<-200||c.kind==='orb'&&c.sc<-16||c.kind==='fuel'&&c.sc<-250||c.kind==='kit'&&c.sc<-300;
+/* standing still with a goal that isn't a wait (talking, listening, burning, ringing, shoving): 5 s and it gives that goal up a while, so nothing
+   leaves it stood about */
+const BR_WAIT=/^(npc-|search-burn|door-burn|crypt-bell|crypt-chest|crypt-wall|glance|brace|fight)/;
+function brStill(){const P=E.P,m=BR.mv;if(!m||D(m.x,m.y,P.x,P.y)>1||BR_WAIT.test(st.mode)||BR.enc){BR.mv={x:P.x,y:P.y,t:E.t};return false}return E.t-m.t>5}
+function brChoose(){const P=E.P,g=BR.goal;if(g&&!g.done&&brStill()){BR.mv=null;(BR.off||(BR.off=new Map())).set(g.key,E.t+60);g.done=1;log(`stood still at ${brName(g)}: leaving it`);BR.goal=null;BR.cT=-9}if(BR.goal&&E.t-(BR.cT??-9)<1)return BR.goal;BR.cT=E.t;const c=brCands();const best=c[0];
   if(g&&!g.done){/* held: only something urgent cuts in */const u=c.find(brUrgent);if(u&&u.kind!==g.kind&&(u.key!==g.key))return brSet(u);
-    /* no headway for 25 s: leave it a while */const d=D(g.x,g.y,P.x,P.y);if(d<g.best-.5){g.best=d;g.bT=E.t}if(E.t-g.bT>25){(BR.off||(BR.off=new Map())).set(g.key,E.t+90);log(`getting nowhere with ${brName(g)}: leaving it`);return brSet(c.find(q=>q.key!==g.key)||null)}return g}
+    /* no headway for 25 s: leave it a while */const d=D(g.x,g.y,P.x,P.y);if(d<g.best-.5||BR_WAIT.test(st.mode)&&!st.mode.startsWith('fight')){g.best=Math.min(g.best,d);g.bT=E.t}/* waiting on something (the wall going up, a line being said) is not getting nowhere */if(E.t-g.bT>25&&!(g.kind==='wall'||g.kind==='head')){(BR.off||(BR.off=new Map())).set(g.key,E.t+90);log(`getting nowhere with ${brName(g)}: leaving it`);return brSet(c.find(q=>q.key!==g.key)||null)}return g}
   return brSet(best||null)}
 function brName(g){return g.kind==='npc'?'someone hiding':g.kind==='escort'?'getting him out':g.kind==='search'?g.key.name:g.kind==='door'?(g.key.locked?'a locked door':'a door'):g.kind==='orb'?`the ${g.key.mod} orb`:g.kind==='fuel'?'a fuel can':g.kind==='kit'?'a cure kit':g.kind==='look'?'what lies beyond':g.kind}
 function brSet(c){if(!c){BR.goal=null;return null}const g={...c,t0:E.t,best:D(c.x,c.y,E.P.x,E.P.y),bT:E.t};BR.goal=g;log(`goal: ${brName(g)} (${pd(g.x,g.y).toFixed(0)} off)`);return g}
@@ -781,9 +786,9 @@ function brDo(g,T){const P=E.P,W=E.W;st.goal=g.kind;
   if(g.kind==='rainbow'){const v=rainbowStep(false);if(!v)g.done=1;return v}
   if(g.kind==='door'){const d=g.key;if(d.st!=='shut'||d.botOff>E.t){g.done=1;if(d.st!=='shut')log(`door open (${(E.t-g.t0).toFixed(0)} s)`);return null}const v=doorStep(d);if(!v)g.done=1;return v}
   if(g.kind==='chest'){const ch=g.key;if(E.furn[ch.ks[0]]!==E.ev('FT.CHEST')||ch.botOff>E.t){g.done=1;return null}return chestStep(ch)}
-  if(g.kind==='look'){st.mode='explore';const f=frontier();if(!f||D(f[0],f[1],g.x,g.y)>3&&D(g.x,g.y,P.x,P.y)<1.2){g.done=1;return null}return goTo(g.x,g.y,.6)}
+  if(g.kind==='look'){st.mode='explore';if(D(g.x,g.y,P.x,P.y)<1.2){const k=Math.floor(g.x)+Math.floor(g.y)*W;for(const j of[k,k-1,k+1,k-W,k+W])st.seen[j]=1;g.done=1;return null}/* stood at the edge of what it knows: it has looked */return goTo(g.x,g.y,.6)}
   if(g.kind==='search'){const p=g.key;if(p.done){g.done=1;return null}
-    if(!p.in){st.mode='go-'+p.id;return goTo(g.x,g.y,.8)}
+    if(!p.in){st.mode='go-'+p.id;if(D(g.x,g.y,P.x,P.y)<.9){p.in=true;p.first=p.first??E.t;return[0,0]}/* at its threshold: in */return goTo(g.x,g.y,.3)}
     /* the nearest part of it not seen yet (held till it is seen) */
     if(g.at&&!g.burn&&D(g.at[0],g.at[1],P.x,P.y)<1.2){const k=Math.floor(g.at[0])+Math.floor(g.at[1])*W;for(const j of[k,k-1,k+1,k-W,k+W])st.seen[j]=1}/* stood at it: what is just beyond is seen */
     if(!g.at||(()=>{const k=Math.floor(g.at[0])+Math.floor(g.at[1])*W;return st.seen[k]&&!brOpen(k)})()&&!(g.burn)){g.at=null;g.burn=null;const L=brLeft(p);let bd=1e9;for(const k of L){const v=st.pf[k];if(v<bd){bd=v;g.at=[k%W+.5,((k/W)|0)+.5]}}

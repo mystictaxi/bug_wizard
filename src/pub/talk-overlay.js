@@ -33,29 +33,29 @@ function pDrawBox(g,w,h,dp,U_,PU,ph,pad){const U=PUB,P_=TALK_PAL,bh=Math.round(p
   pDrawJoryn(g,fx,fy,PU,dp);
   // the buttons: STRIKE and BLOCK, always there (X and Z on a keyboard)
   const hotS=U.ph==='counter',btn=(lab,kind,x,y,bw,bhh,hot)=>{g.fillStyle=P_.r;g.fillRect(x,y,bw,bhh);g.fillStyle=hot&&Math.floor(t*8)%2?P_.p:'#000';g.fillRect(x+U_,y+U_,bw-2*U_,bhh-2*U_);
-    const lw=(lab.length*6-1)*U_;tText(g,lab,x+Math.round((bw-lw)/2),y+Math.round((bhh-7*U_)/2),U_,kind==='block'?P_.w:P_.r);U.btns.push([x/dp,y/dp,bw/dp,bhh/dp,kind])};
+    const lw=(lab.length*7-1)*U_;tBig(g,lab,x+Math.round((bw-lw)/2),y+Math.round((bhh-7*U_)/2),U_,kind==='block'?P_.w:P_.r);U.btns.push([x/dp,y/dp,bw/dp,bhh/dp,kind])};
   let tr=w-pad;
   if(ph){const bw=Math.round(112*dp),bhh=Math.round(50*dp),by=h-pad-bhh;btn(TALK.ui.strike,'strike',w-pad-bw,by,bw,bhh,hotS);btn(TALK.ui.block,'block',w-pad*2-bw*2,by,bw,bhh,false)}
   else{const lab=TALK.ui.strikeKey,bw=Math.round(Math.max(150,(lab.length*6+6)*3)*dp),bhh=11*U_;btn(lab,'strike',w-pad-bw,y0+pad,bw,bhh,hotS);btn(TALK.ui.blockKey,'block',w-pad-bw,y0+pad+bhh+3*U_,bw,bhh,false);tr=w-pad*2-bw}
-  const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((tr-tx)/(6*U_))),maxL=ph?3:4;
-  if(U.ph==='choose'&&U.opts){tText(g,TALK.who.joryn.name,tx,y0+pad,U_,P_.T);U.opts.forEach(([k,lab],i)=>{const yy=y0+pad+12*U_*(i+1),on=i===U.sel,str=(on?'> ':'  ')+(ph?'':(i+1)+' ')+lab,lw=(str.length*6)*U_;
-      tText(g,str,tx,yy,U_,on?P_.w:P_.P);U.btns.push([tx/dp,(yy-3*U_)/dp,Math.max(lw,60*U_)/dp,13*U_/dp,'c'+i])});return}
-  if(ln){const sp=TALK.who[ln.who]||TALK.who.local;tText(g,sp.name,tx,y0+pad,U_,P_.T);tWrap(ln.text.slice(0,Math.floor(U.tp)),cols).slice(0,maxL).forEach((l,i)=>tText(g,l,tx,y0+pad+10*U_*(i+1)+2*U_,U_,P_.w));
-    if(U.ph==='talk'&&U.tp>=ln.text.length&&(U.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*6-1)*U_;tText(g,pr,ph?tx:tr-lw,ph?h-pad-7*U_-Math.round(58*dp):h-pad-7*U_,U_,P_.P)}}}
+  const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((tr-tx)/(7*U_))),maxL=ph?3:4;
+  if(U.ph==='choose'&&U.opts){tBig(g,TALK.who.joryn.name,tx,y0+pad,U_,P_.T);U.opts.forEach(([k,lab],i)=>{const yy=y0+pad+12*U_*(i+1),on=i===U.sel,str=(on?'> ':'  ')+(ph?'':(i+1)+' ')+lab,lw=(str.length*7)*U_;
+      tBig(g,str,tx,yy,U_,on?P_.w:P_.P);U.btns.push([tx/dp,(yy-3*U_)/dp,Math.max(lw,60*U_)/dp,13*U_/dp,'c'+i])});return}
+  if(ln){const sp=TALK.who[ln.who]||TALK.who.local;tBig(g,sp.name,tx,y0+pad,U_,P_.T);tWrap(ln.text.slice(0,Math.floor(U.tp)),cols).slice(0,maxL).forEach((l,i)=>tBig(g,l,tx,y0+pad+10*U_*(i+1)+2*U_,U_,P_.w));
+    if(U.ph==='talk'&&U.tp>=ln.text.length&&(U.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*7-1)*U_;tBig(g,pr,ph?tx:tr-lw,ph?h-pad-7*U_-Math.round(58*dp):h-pad-7*U_,U_,P_.P)}}}
 function pubDraw(){const c=TKC;if(!c)return;if(!PUBM||!PUB||state!=='play'){if(c.style.display!=='none')c.style.display='none';return}c.style.display='block';
   const dp=Math.max(1,devicePixelRatio||1),w=Math.round(VW*dp),h=Math.round(VH*dp);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false;
   const ph=pubPhone(),U=Math.max(1,Math.round((ph?2:3)*dp)),PU=Math.max(1,Math.round((ph?2:3)*dp)),pad=4*U,P_=TALK_PAL,port=PUB.view==='port'&&PUB.st==='port';PUB.btns=[];
   if(port)pDrawPort(g,w,h,dp);
   // letterbox top (hides the HUD while the scene plays) and the skip control
   const th=Math.round(pubTopH()*dp);g.fillStyle='#000';g.fillRect(0,0,w,th);g.fillStyle=P_.n;g.fillRect(0,th,w,1);
-  {const lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*6-1)*U,sx=w-pad-sw,sy=Math.round((th-7*U)/2);tText(g,lab,sx,sy,U,P_.P);PUB.skip=[(sx-pad)/dp,0,(sw+pad*2)/dp,th/dp]}
-  if(PUBDBG){const od=Math.round(attackOdds(pubTemper())*100);tText(g,ph?`I${STATS.intim} R${STATS.ruth} C${STATS.comp} K${STATS.kills} O${od}${PUB.hot?' HOT':''}`:`INT ${STATS.intim}  RUTH ${STATS.ruth}  COMP ${STATS.comp}  KILLS ${STATS.kills}  ODDS ${od}  ${PUB.hot?'HOT':'R REPLAY H HOT'}`,pad,Math.round((th-7*U)/2),Math.max(1,Math.round(2*dp)),P_.T)}
+  {const lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*7-1)*U,sx=w-pad-sw,sy=Math.round((th-7*U)/2);tBig(g,lab,sx,sy,U,P_.P);PUB.skip=[(sx-pad)/dp,0,(sw+pad*2)/dp,th/dp]}
+  if(PUBDBG){const od=Math.round(attackOdds(pubTemper())*100);tBig(g,ph?`I${STATS.intim} R${STATS.ruth} C${STATS.comp} K${STATS.kills} O${od}${PUB.hot?' HOT':''}`:`INT ${STATS.intim}  RUTH ${STATS.ruth}  COMP ${STATS.comp}  KILLS ${STATS.kills}  ODDS ${od}  ${PUB.hot?'HOT':'R REPLAY H HOT'}`,pad,Math.round((th-7*U)/2),Math.max(1,Math.round(2*dp)),P_.T)}
   // the box
   if(pubBoxOn()){const bh=Math.round(pubBoxH()*dp),y0=h-bh;g.fillStyle='#000';g.fillRect(0,y0,w,bh);g.fillStyle=P_.B;g.fillRect(0,y0,w,Math.max(1,Math.round(dp)));
     if(port)pDrawBox(g,w,h,dp,U,PU,ph,pad);
     else{const ln=pubLine();if(ln){const sp=TALK.who[ln.who]||TALK.who.local,face=faceCan(sp.face),pw=32*PU,fx=pad+PU,fy=y0+pad+PU;g.fillStyle=P_.P;g.fillRect(fx-PU,fy-PU,pw+2*PU,pw+2*PU);g.drawImage(face,0,0,32,32,fx,fy,pw,pw);
-      const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((w-tx-pad)/(6*U)));tText(g,sp.name,tx,y0+pad,U,P_.T);tWrap(ln.text.slice(0,Math.floor(PUB.tp)),cols).slice(0,ph?4:3).forEach((l,i)=>tText(g,l,tx,y0+pad+10*U*(i+1)+2*U,U,P_.w));
-      if(PUB.tp>=ln.text.length&&(PUB.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*6-1)*U;tText(g,pr,w-pad-lw,h-pad-7*U,U,P_.P)}}}}
+      const tx=fx+pw+PU+Math.round(pad*1.5),cols=Math.max(8,Math.floor((w-tx-pad)/(7*U)));tBig(g,sp.name,tx,y0+pad,U,P_.T);tWrap(ln.text.slice(0,Math.floor(PUB.tp)),cols).slice(0,ph?4:3).forEach((l,i)=>tBig(g,l,tx,y0+pad+10*U*(i+1)+2*U,U,P_.w));
+      if(PUB.tp>=ln.text.length&&(PUB.T%1.2)<.85){const pr=ph?TALK.ui.tap:TALK.ui.press,lw=(pr.length*7-1)*U;tBig(g,pr,w-pad-lw,h-pad-7*U,U,P_.P)}}}}
   // fades (to black and back)
   if(PUB.fade>.003){g.fillStyle=`rgba(0,0,0,${Math.min(1,PUB.fade).toFixed(3)})`;g.fillRect(0,0,w,h)}}
 // keys while the scene plays: X strikes, Z blocks, arrows/W/S and 1-3 pick, Esc skips, anything else advances (M and L still mute and switch the look)
