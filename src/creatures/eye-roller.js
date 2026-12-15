@@ -5,7 +5,7 @@
 // shows in the dark. No shadow on the ground.
 piece('eyeball_roller',{kind:'creature',bug:'roll',label:'Eyeball roller',studio:['roll'],drawnBy:'drawRoller via rollerQueue (creatures/eye-roller.js)'});
 let rollers=[];
-const RL={R:7/* the ball's radius, art px */,SP:4.4/* spike length */,c:new Map(),g:new Map()};
+const RL={R:8/* the ball's radius, art px */,SP:5/* spike length */,c:new Map(),g:new Map()};
 const RL_RAMP={b:['#0a1228','#183165','#3a5e83','#4a6e93']/* the hair: dusky blue */,d:['#050a18','#0e1e44','#183165','#2c55a0']/* its darker tufts */,h:['#2c2a22','#6e6852','#b0a684','#b0a684']/* the spikes: horn */,
   e:['#3f263f','#7c533e','#d06a50','#d06a50']/* the eye's white: a sore, fleshy orange-red, never white */,v:['#1a0c10','#3f263f','#5a1841','#5a1841']/* its veins */};
 /* the spikes: rings round the axis it rolls on (y), every ring 6 spikes, so a turn of 60 degrees brings the ball back to itself; one spike
@@ -31,8 +31,8 @@ function rolParts(pose,fr){const P=[],R=RL.R,L=RL.SP,cz=R+L*.5,roll=pose==='roll
   P.push({...at(rE-1.3,0,0),a:2.3,b:2.3,c:2.3,m:'I'});/* the iris: kept red, the glow's */
   P.push({...at(rE-.1,0,0),a:1.2,b:1.2,c:1.2,m:'K'});/* the pupil */
   return P}
-const RL_W=40,RL_H=42,RL_OX=20,RL_OY=32;
-function rolGrid(v,pose,fr){if(v===4&&pose==='open')pose='shut';/* from behind the eye is out of sight: it would only peek over the top */const k=v+'|'+pose+'|'+fr;let G=RL.g.get(k);if(!G){G=pmGrid(rolParts(pose,fr),PM_ANG[v],RL_W,RL_H,RL_OX,RL_OY,{step:2});RL.g.set(k,G)}return G}
+const RL_W=44,RL_H=40,RL_OX=22,RL_OY=30;
+function rolGrid(v,pose,fr){if(v===4&&pose==='open')pose='shut';/* from behind the eye is out of sight: it would only peek over the top */const k=v+'|'+pose+'|'+fr;let G=RL.g.get(k);if(!G){G=pmGrid(rolParts(pose,fr),PM_ANG[v],RL_W,RL_H,RL_OX,RL_OY,{step:2,sq:Math.SQRT1_2/* round on screen, like every round thing in the view */});RL.g.set(k,G)}return G}
 function rolArt(v,mir,pose,fr,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=RL.c.get(k);if(c)return c;if(RL.c.size>300)RL.c.clear();
   c=pmLit(rolGrid(v,pose,fr),RL_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,RL_OX,{I:EYE_RED},null,mir);RL.c.set(k,c);return c}
 function drawRoller(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawRoller(e),TS*1.1,1.2);if(NESA&&!drawRoller.k){drawRoller.k=1;try{nesKeep(()=>drawRoller(e))}finally{drawRoller.k=0}return}
