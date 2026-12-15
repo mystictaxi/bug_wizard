@@ -1015,7 +1015,7 @@ function drawBalcView(){const B=balcR();if(!B)return;const[bx,by,bw,bh]=B,R0=7;
   const g=ctx.createRadialGradient(X(cx),Y(cy),TS*Math.max(bw,bh)*.4,X(cx),Y(cy),TS*(Math.max(bw,bh)/2+R0));g.addColorStop(0,'rgba(2,3,10,0)');g.addColorStop(.6,'rgba(3,4,12,.25)');g.addColorStop(1,'rgba(4,5,13,1)');ctx.fillStyle=g;ctx.fillRect(x0,y0,ww,hh);
   ctx.restore()}
 function withFrontFurn(fn){const pj=Math.floor(P.y),pi=Math.floor(P.x),ks=[];if(furn&&!(P.grabbed||P.fly))for(let j=pj+1;j<=pj+2&&j<H;j++)for(let i=pi-1;i<=pi+1;i++){if(i<0||i>=W)continue;const k=i+j*W;if(furn[k]&&solid[k]===2&&!(coverOf&&coverOf[k]>=0))ks.push(k)}
-  /* the high altar is tall (its block and the cross stand up off the stage): it hides him when he walks behind it */const tall=[];if(coverOf&&!(P.grabbed||P.fly))for(const cv of covers)if(cv.f===FT.HALTAR&&!cv.gone&&P.x>cv.x-.6&&P.x<cv.x+cv.w+.6&&pj<cv.y&&pj>=cv.y-3)tall.push(cv)
+  /* the high altar is tall (its block and the cross stand up off the stage): it hides him when he walks behind it */const tall=[];if(coverOf&&!(P.grabbed||P.fly))for(const cv of covers)if(cv.f===FT.HALTAR&&!cv.gone&&P.x>cv.x-.6&&P.x<cv.x+cv.w+.6&&pj<cv.y&&pj>=cv.y-5)tall.push(cv)
   if(!ks.length&&!tall.length){fn();return}const c0=ctx.canvas,w=c0.width,h=c0.height;let A=withFrontFurn.A,B=withFrontFurn.B;if(!A){A=withFrontFurn.A=document.createElement('canvas');B=withFrontFurn.B=document.createElement('canvas')}if(A.width!==w||A.height!==h){A.width=B.width=w;A.height=B.height=h}
   const m=ctx.getTransform(),a=A.getContext('2d'),b=B.getContext('2d'),sv=ctx;for(const g of[a,b]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);g.setTransform(m);g.imageSmoothingEnabled=false}
   ctx=a;try{fn()}finally{ctx=b}try{for(const k of ks)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k);for(const cv of tall)drawCover(cv)}finally{ctx=sv}
@@ -1226,13 +1226,10 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
   {const r=RR('ab_nightn');if(r){const d=wdPlace(r[0],r[1]+r[3]-1,r[2],{locked:1,sw:-1});d.burn=[r[0]+r[2]/2,r[1]+r[3]+2.2];L1.nightDoor=d}}
   // the choir: candle stands either side of the north door, the stalls down both walls
   {const r=RR('ab_choir');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)-3;L1.altar=null;/* the high altar on its stepped stage, a walk left behind it to the north wall (the false wall opens behind the altar) */{const c=cover(m,y+4,7,2,FT.HALTAR);if(c){L1.altar={x:m+3.5,y:y+4.6};/* its block and cross stand up over the two rows behind it: those are solid too, so no one goes in behind and vanishes (a one-row walk stays along the north wall) */for(let b=1;b<4;b++)for(let a=0;a<7;a++){const k=m+a+(y+b)*W;if(solid[k]&&solid[k]!==11)continue;solid[k]=2;furn[k]=FT.HALTAR;coverOf[k]=c.id;c.tiles.push(k)}c.left=c.tiles.length}}const pn=Math.floor((w-6)/2)-1;for(let q=11;q<h-1;q+=2){run(x+2,y+q,pn,FT.PEW,2,0);run(x+w-2-pn,y+q,pn,FT.PEW,2,0)}/* pews in its south half, facing north to the altar end; the dead stand in the north */}}
-  // the nave: the pews shoved about when the dead got up, some still in rows, some slewed round end-on, so the way south to the bell winds through them
-  {const r=RR('ab_nave');if(r){const[x,y,w,h]=r,PW=(a,b,d)=>{const k=a+b*W;if(a<=x||a>=x+w-1||solid[k]===7)return;put(a,b,FT.PEW,2,d)};
-    [[5,1],[13,0],[21,1],[29,0],[37,1]].forEach(([dy,gapE],q)=>{if(dy>=h-3)return;const yy=y+dy,g0=gapE?x+w-6:x+2;
-      /* a line of pews across, broken where they were shoved apart: the gap you get through, on alternate sides */for(let a=1;a<w-1;a++){const xx=x+a;if(xx>=g0&&xx<g0+4||a%5===0)continue/* pews of four, a gap between: no long benches */;PW(xx,yy+((a+q)%7<2?1:0),0)}
-      /* pews slewed round end-on off the line, up and down it, making pockets; never in front of the gap */for(let n=0;n<3;n++){const sx=x+3+Math.floor(Math.random()*(w-6));if(Math.abs(sx-(g0+1.5))<4)continue;const up=Math.random()<.5,len=2+Math.floor(Math.random()*2);
-        for(let b=1;b<=len;b++)PW(sx,up?yy-b:yy+1+b,1)}
-      /* one or two left square in a short row between the lines */if(dy+5<h-2){const sx=x+2+Math.floor(Math.random()*(w-8));for(let a=0;a<3;a++)PW(sx+a,yy+4,0)}})}}
+  // the nave: rows of pews facing north to the altar, in fours either side of a wide middle aisle from the doors to the choir, an aisle down
+  // the west wall to the bell tower, and two cross aisles; one clear row between every pew so you (and the dead) weave between them
+  {const r=RR('ab_nave');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the doors' middle */,PW=(a,b)=>{const k=a+b*W;if(a<=x||a>=x+w-1||solid[k])return;put(a,b,FT.PEW,2,0)};
+    for(const dy of[3,5,7,9,13,15,17,20,22])if(dy<h-2)for(let a=0;a<4;a++){PW(m-8+a,y+dy);PW(m+5+a,y+dy)}}}
   // the refectory: two long tables down its length in sections, laid for a meal, chairs along both sides facing in
   {const r=RR('swarm_ref');if(r){const[x,y,w,h]=r;for(const tx of[x+3,x+w-5])for(let ty=y+3;ty+6<=y+h-3;ty+=9){if(!block(tx,ty,2,6,FT.TABLE,2))continue;for(let b=0;b<6;b++){feast[tx+(ty+b)*W]=feast[tx+1+(ty+b)*W]=1;/* a chair every other place, staggered across the table, so there's room between them */if(b%2===0)put(tx-1,ty+b,FT.CHAIR,2,1);else put(tx+2,ty+b,FT.CHAIR,2,3)}}cand(x+1,y);cand(x+w-2,y)}}
   // the kitchen: a cauldron, barrels, sacks
@@ -1387,16 +1384,16 @@ function cryptDecorMirror(){if(!CRM)return;const C=L1.regions.find(q=>q.id==='ab
 /* the abbey's bell and the dead in the choir (the flooded monastery, #crypt).
    The dead stand packed in the choir, facing its north door, at prayer ('pray'): they stand there till you come within reach, or burn one.
    The bell rope hangs in the tower at the nave's south end. Pull it (Action) and the bell tolls: every one of them still at prayer turns
-   and wades to it ('toll'), down the wrecked nave, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
-const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:40,SPREAD:14,FAST:1.5,LONE:[['ab_dorm',1,2],['ab_kitchen',0,3],['ab_court',0,1],['ab_chapter',1,2]]/* [room, standing, risen out of the algae when you come near] */,LWAKE:4.2/* the lone ones see you further off */,LEASH:2/* steps past the ground they follow you over (church, night passage, dormitory; the maze once open) before they turn back */,LOSE:18/* tiles behind you: they lose interest and go back */,REFILL:2.5/* s between the church's dead rising again */,BACK:1.8/* s they wade on into the church before standing again */};
+   and wades to it ('toll'), down the nave between the pews, and stands about the tower at prayer again. On the way, any that comes on you turns on you. */
+const BELL={REACH:1.3,TOLL:1.3/* tiles/s, wading to the bell (quicker than other ghouls) */,WAKE:2.6/* how near you must come to one at prayer */,ROW:1.05,N:40,SPREAD:16,GAP:3.2/* tiles between the nave's dead at least, so they stand spread through the pews */,FAST:1.5,LONE:[['ab_dorm',1,2],['ab_kitchen',0,3],['ab_court',0,1],['ab_chapter',1,2]]/* [room, standing, risen out of the algae when you come near] */,LWAKE:4.2/* the lone ones see you further off */,LEASH:2/* steps past the ground they follow you over (church, night passage, dormitory; the maze once open) before they turn back */,LOSE:18/* tiles behind you: they lose interest and go back */,REFILL:2.5/* s between the church's dead rising again */,BACK:1.8/* s they wade on into the church before standing again */};
 /* the dead in the choir, in rows between its stalls */
 function cryptHorde(){L1.mzY=null;L1.altF=null;L1.pF=null;L1.bell=null;L1.church=null;L1.toll=null;L1.tense=0;L1.bells=[];cryptBellAt();const r=L1.regions.find(q=>q.id==='ab_choir');if(!r)return;const[x,y,w,h]=r.rects[0],out=[];
   /* crowded round the altar: thick at its steps, thinning out down the choir and round the stage's ends, loose, never in rows */const ax=L1.altar?L1.altar.x:x+w/2,ay=L1.altar?L1.altar.y+1.4:y+3;
   for(let tr=0;tr<6000&&out.length<BELL.N;tr++){const gx=x+1+Math.random()*(w-2),gy=y+.6+Math.random()*(h-1.6),dd=Math.hypot((gx-ax)/1.3,gy-ay);if(gy<ay-.6&&Math.abs(gx-ax)<4.2)continue/* not up on the stage */;if(gx>x+w-4.5)continue/* a lane kept clear down the east side, from the night passage south into the church */;
     if(Math.random()>Math.exp(-dd*dd/30)||!ghoulFree(gx,gy)||out.some(([a,b])=>Math.hypot(a-gx,b-gy)<.95))continue;out.push([gx,gy])}const all=out;
-  /* and some spread through the rest of the church, alone or in twos, standing at prayer among the pews and the fallen roof */
-  {const nv=L1.regions.find(q=>q.id==='ab_nave');if(nv){const[nx,ny,nw,nh]=nv.rects[0];for(let tr=0,n=0;n<BELL.SPREAD&&tr<600;tr++){const gx=nx+1.5+Math.random()*(nw-3),gy=ny+2+Math.random()*(nh-4);
-      if(!ghoulFree(gx,gy)||all.some(([a,b])=>Math.hypot(a-gx,b-gy)<(n&1?1.2:3.5)))continue;all.push([gx,gy]);n++}}}
+  /* and some spread all through the nave, one here and one there, standing at prayer between the pews and in the aisles */
+  {const nv=L1.regions.find(q=>q.id==='ab_nave');if(nv){const[nx,ny,nw,nh]=nv.rects[0],near=[];for(let tr=0,n=0;n<BELL.SPREAD&&tr<2000;tr++){const gx=nx+1+Math.random()*(nw-2),gy=ny+2.5+Math.random()*(nh-5);
+      if(!ghoulFree(gx,gy)||near.some(([a,b])=>Math.hypot(a-gx,b-gy)<BELL.GAP))continue;near.push([gx,gy]);all.push([gx,gy]);n++}}}
   for(const[gx,gy]of all){/* most turned toward the altar, some any way at all */const r=Math.random(),a=r<.55?Math.atan2(ay-1.4-gy,ax-gx)+rnd(-.7,.7):Math.random()*6.283;ghouls.push({x:gx,y:gy,st:'pray',horde:1,k:0,hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:Math.cos(a),fy:Math.sin(a),fr:0,gr:rnd(2,5),bt:rnd(1,4)})}
   /* and a few standing about the rest of the abbey where the brothers lived, alone or in twos, facing anywhere: they turn on you when you come near */
   for(const[id,n,nr]of BELL.LONE){const q=L1.regions.find(o=>o.id===id);if(!q)continue;const[rx,ry,rw,rh]=q.rects[0];
@@ -1528,16 +1525,15 @@ function bwCineTick(dt){updMusic(dt);const C=bwCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x
   camX=C.x0+(C.cx-C.x0)*f;camY=C.y0+(C.cy-C.y0)*f;
   /* while the camera is on the wall the scene is seen (and torchlit) from the choir floor in front of it, not from you out of sight in the tower */
   if(f>.97&&!C.eye){let ey=C.cy+1.8;while(ey<C.cy+6&&isSolid(Math.floor(C.cx),Math.floor(ey)))ey+=1;C.eye=[C.cx,ey]}else if(f<=.97)C.eye=null;
-  if(C.n<3&&C.t>=C.n*BWC.TOLL){C.n++;C.b.sw=t;sfx('tollbell');shake=Math.max(shake,.2)}
+  if(C.t<C.end&&C.t>=C.n*BWC.TOLL){/* it tolls on all through the scene, and stops when the camera comes back to you */C.n++;C.b.sw=t;sfx('tollbell');shake=Math.max(shake,.2)}
   cryptSecretTick(dt);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
   if(C.t>=C.end+BWC.back){camX=C.x0;camY=C.y0;bwCine=null}}
 function cineEye(){return typeof bwCine!=='undefined'&&bwCine&&bwCine.eye||null}
-/* after that the bell keeps tolling on its own for a while, fainter the further you are from it, and the music holds tense until you are in the maze */
-const BTOLL={EVERY:4.5,FOR:90,FAR:48/* tiles: as quiet as it gets */};
+/* after that the bell is still (it rings only through the scene), but the dead keep going to it for a while, and the music holds tense until you are in the maze */
+const BTOLL={FOR:90};
 function cryptTollTick(dt){if(!CRM||state!=='play')return;const T=L1.toll;if(L1.mzY==null){const c=L1.regions.find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}const inMaze=P.y<L1.mzY-1.5/* past the false wall, north of the choir */;
   if(L1.tense&&inMaze)L1.tense=0;if(!T)return;T.T+=dt;if(T.T>BTOLL.FOR||(inMaze&&T.T>20)){L1.toll=null;return}
-  if((T.k-=dt)>0)return;T.k=BTOLL.EVERY*rnd(.9,1.1);const b=cryptBellAt();if(!b)return;b.sw=t;if(!AC||muted)return/* heard, not listened for (the bot ignores it) */;
-  const d=Math.hypot(P.x-b.x,P.y-b.y);sfxAt('tollbell',clamp(1-d/BTOLL.FAR,.1,1)*.9)}
+}
 /* the high altar stands tall (its steps, the cross): drawn in the depth pass at its front row, so the north wall behind never covers it */
 function cryptAltarQueue(vis){if(!CRM||!L1.altar)return;const k=Math.floor(L1.altar.x)+Math.floor(L1.altar.y)*W,cv=coverOf&&coverOf[k]>=0?covers[coverOf[k]]:null;if(!cv||cv.f!==FT.HALTAR||!vis(cv.x+cv.w/2,cv.y,8))return;
   const cx=cv.x+cv.w/2;draw.dq.push([depthRow(cx,cv.y+cv.h-.05),()=>drawCover(cv),cx,cv.y+cv.h])}
@@ -7243,7 +7239,11 @@ function leanOn(x,y,nx,ny,o,pow,dt,bx,by){const b=bodyAtPt(x,y,.02);if(b){bodyPu
   const k=furnAt(x,y,bx,by);if(k<0||!shovable(k))return false;if(BODY_FT.has(furn[k])){const nb=bodyFrom(shovePiece(k));bodyPush(nb,x,y,nx,ny,o,pow);return true}
   const ax=Math.abs(nx)>=Math.abs(ny);furnPush(k,ax?Math.sign(nx):0,ax?0:Math.sign(ny),o,pow,dt);return true}
 function bodyQueue(vis){if(!bodies.length||bodyInit.f!==furn)return;for(const b of bodies){if(b.dead||!vis(b.cx,b.cy,Math.max(b.w,b.h))||!SEEN(b.cx,b.cy))continue;const B=bodyBox(b);let sy=-1e9;
-    for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]])sy=Math.max(sy,boxWorld(B,a*B.hw,c*B.hh)[1]);draw.dq.push([Math.max(0,Math.floor(sy-.35)),()=>drawBody(b),b.cx,sy-.35])}}
+    for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]])sy=Math.max(sy,boxWorld(B,a*B.hw,c*B.hh)[1]);const r=Math.max(0,Math.floor(sy-.35));draw.dq.push([r,()=>{drawBody(b);bodyFront(b,r)},b.cx,sy-.35])}}
+/* the south outline of a loose piece's box at x (the largest y of its edges there), or null past its ends */
+function boxSouthAt(B,x){const C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>boxWorld(B,a*B.hw,c*B.hh));let y=null;for(let q=0;q<4;q++){const[x1,y1]=C[q],[x2,y2]=C[(q+1)%4];if(x<Math.min(x1,x2)||x>Math.max(x1,x2))continue;const v=Math.abs(x2-x1)<1e-6?Math.max(y1,y2):y1+(y2-y1)*(x-x1)/(x2-x1);if(y==null||v>y)y=v}return y}
+/* a turned piece is queued by its furthest-south corner, so a ghoul leaning on its near edge can land in the queue before it and be drawn under it: lay such ghouls again over it */
+function bodyFront(b,r){if(!ghouls.length)return;const B=bodyBox(b),R=(b.w+b.h)/2+1;for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='gone'||Math.abs(g.x-b.cx)>R||Math.abs(g.y-b.cy)>R||depthRow(g.x,g.y)>r)continue;const e=boxSouthAt(B,g.x);if(e==null||g.y<e-.05)continue;ctx.save();drawGhoul(g);ctx.restore()}}
 function drawBody(b){if(b.key!==TS+'|'+dpr)bodyRender(b);drawBody0(b);
   /* the NES look maps furniture through its own mask (as drawFurn does): the turned sprite goes in it too, or it would take the walls' colours */
   if(NESA&&FMK&&!b.burn){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{drawBody0(b)}finally{ctx.restore();ctx=sv}FMK.any=1}}
