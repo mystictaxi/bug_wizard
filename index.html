@@ -12114,7 +12114,21 @@ function dfbTakeOff(e){e.st='fly';e.k=0;e.go=null;e.after='rail';e.dart=e.home2=
 function dfbTo(e,x,y,z,v,dt){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy),dz=z-e.z;if(d>.05)e.h=Math.atan2(dy,dx);const st=v*dt;if(d<=st){e.x=x;e.y=y}else{e.x+=dx/d*st;e.y+=dy/d*st}e.z+=Math.sign(dz)*Math.min(Math.abs(dz),Math.max(60,Math.abs(dz)*2.5)*dt);return d<=st&&Math.abs(e.z-z)<2}
 function dfbFace(e,dt,r){const to=Math.atan2(P.y-e.y,P.x-e.x),df=Math.atan2(Math.sin(to-e.h),Math.cos(to-e.h));e.h+=Math.max(-r*dt,Math.min(r*dt,df))}
 function dfbKnock(a,v,dmg){hurtPlayer(dmg);P.vx=Math.cos(a)*v;P.vy=Math.sin(a)*v;P.stagger=.35;shake=Math.max(shake,.4);sfx('thud')}
-function dfbUpdate(dt){if(!dfbs.length)return;towerTick(dt);
+/* its wings: a low droning buzz that swells the nearer it is (height counts as half), so you hear it coming down before it lands;
+   higher pitched as it locks on and drops; quiet while it perches, gone when dead or out of the bog. The loop fades out by itself
+   if the game stops calling (pause, title, the tower's inside). dfbBuzz.v is how loud it is (0..1), for anyone listening. */
+const DFZ={R:26/* tiles where it fades out */,HZ:.5/* height weight */,PK:.42/* loudest gain */,F:92/* wingbeat drone, Hz */,AM:27/* flutter, Hz */};
+function dfbBuzz(dt){let v=0,fm=1;const e=dfbs[0];
+  if(e&&CGM&&state==='play'&&e.st!=='dead'&&e.st!=='die'&&!(dfbPerched(e)||e.st==='perch')){const h=Math.max(0,(e.z||0)-dfbGround(e))/16,d=Math.hypot(P.x-e.x,P.y-e.y,h*DFZ.HZ);
+    v=Math.pow(Math.max(0,1-d/DFZ.R),2);const g=e.st==='rlock'?Math.min(1,e.k/DFA.RLOCK):e.st==='drop'?1:0;v=Math.min(1,v*(1+.8*g));fm=1+.18*g+(e.st==='drop'?.25:0)}
+  dfbBuzz.v=v;if(!AC||muted)return;
+  let B=dfbBuzz.B;if(!B){const now=AC.currentTime,out=AC.createGain(),bp=AC.createBiquadFilter(),am=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain(),os=[];
+    out.gain.value=0;bp.type='bandpass';bp.frequency.value=520;bp.Q.value=1.4;am.gain.value=.6;lf.frequency.value=DFZ.AM;lg.gain.value=.4;lf.connect(lg);lg.connect(am.gain);
+    for(const[k,ty]of[[1,'sawtooth'],[1.023,'sawtooth'],[2.01,'square']]){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=DFZ.F*k;g.gain.value=ty==='square'?.25:.5;o.connect(g);g.connect(am);o.start(now);os.push(o)}
+    am.connect(bp);bp.connect(out);out.connect(master);lf.start(now);B=dfbBuzz.B={out,bp,os,lf}}
+  const now=AC.currentTime,gn=v*DFZ.PK;B.out.gain.cancelScheduledValues(now);B.out.gain.setTargetAtTime(gn,now,.06);B.out.gain.setTargetAtTime(0,now+.25,.08)/* fades out if the calls stop */;
+  B.os.forEach((o,i)=>o.frequency.setTargetAtTime(DFZ.F*[1,1.023,2.01][i]*fm,now,.08));B.lf.frequency.setTargetAtTime(DFZ.AM*fm,now,.08);B.bp.frequency.setTargetAtTime(520*fm+300*v,now,.08)}
+function dfbUpdate(dt){dfbBuzz(dt);if(!dfbs.length)return;towerTick(dt);
   for(const e of dfbs){e.flash-=dt;e.k+=dt;if(e.pin)continue;const T=e.onT,up=T&&towerOnTop(T),inT=T&&P.onShell===T,alive=state==='play'&&P.hp>0,d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x);
     if(e.st==='dead')continue;
     if(e.st==='die'){const f=Math.min(1,e.k/1.4);e.x=e.x0+(e.x1-e.x0)*f;e.y=e.y0+(e.y1-e.y0)*f;e.z=Math.max(0,e.z0*(1-f*f));if(f>=1){e.st='dead';e.k=0;burst(e.x,e.y,30,'#0e0a08',5);burst(e.x,e.y,18,'#3c4a1c',4);sfx('splat');shake=Math.max(shake,.8)}continue}
