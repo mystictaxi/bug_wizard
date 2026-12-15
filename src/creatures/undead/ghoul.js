@@ -17,7 +17,7 @@ const GHOUL={v:['.......................|.......KKKKKKKK........|......Khbbbhbbb
   GHOUL.v.push(armUp,armUp.map(r=>[...r].reverse().join('')),['.............K.K','............KnKn','..........KKKnnK','.......KKKnnbnK.','KKKK.KKnnbKKKnnK','KcCcKnnbKK...KnKn','KCcKbnKK......K.K','.KcKKK..........','..a.a...........'].map(r=>r.padEnd(17,'.')))}
 /* chunkier (chibi): a bigger head, a wider body, a little taller. The drawn grids stay as they are; chosen columns and rows are doubled (c, r: indices
    in the drawn grid), so every detail keeps its pixels. GHOUL.cm/rm map a drawn-grid index to the doubled one; drawGhoul slices by drawn-grid numbers through them */
-GHOUL.dup=[{c:[6,10,13,16],r:[3,5,9,17]},{c:[6,10,13,16],r:[3,5,9,17]},{c:[6,8,12,15,17],r:[5,8,11,18]}];GHOUL.w0=23;GHOUL.cm=[];GHOUL.rm=[];
+GHOUL.dup=[{c:[6,10,13,16],r:[3,5,9,17]},{c:[6,10,13,16],r:[3,5,9,17]},{c:[6,8,12,13,19],r:[5,7,9,18]}];GHOUL.w0=23;GHOUL.cm=[];GHOUL.rm=[];
 for(let vi=0;vi<3;vi++){const D=GHOUL.dup[vi],G=GHOUL.v[vi],ix=(n,d)=>{const m=[];let k=0;for(let i=0;i<=n;i++){m.push(i+k);if(d.includes(i))k++}return m};
   GHOUL.cm[vi]=ix(G[0].length,D.c);GHOUL.rm[vi]=ix(G.length,D.r);
   GHOUL.v[vi]=G.flatMap((row,y)=>{const w=[...row].map((ch,x)=>D.c.includes(x)?ch+ch:ch).join('');return D.r.includes(y)?[w,w]:[w]})}
