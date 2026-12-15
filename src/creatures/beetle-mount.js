@@ -62,8 +62,13 @@ function mountOver(){const e=mountRider();if(e&&P.face!==1){ctx.save();nesKeep((
 function mountNoGo(k){if(k<0||k>=N)return true;if(solid[k])return true;if(gard&&gard.wet&&gard.wet[k])return true;if(CRY&&CRY.d&&CRY.d[k])return true;return typeof bogSoft==='function'&&bogSoft(k)}
 function mountTileAt(x,y){return Math.floor(x)+Math.floor(y+.2)*W}
 /* after he moves: on its back, a step into water or mud is undone (sliding along the edge where it can) */
-function mountKeepDry(ox,oy){if(!mountRider())return;if(!mountNoGo(mountTileAt(P.x,P.y)))return;
+function mountKeepDry(ox,oy){if(!mountRider())return;if(mountHop(ox,oy))return;if(!mountNoGo(mountTileAt(P.x,P.y)))return;
   if(!mountNoGo(mountTileAt(P.x,oy))){P.y=oy;P.vy=0;return}if(!mountNoGo(mountTileAt(ox,P.y))){P.x=ox;P.vx=0;return}P.x=ox;P.y=oy;P.vx=P.vy=0}
+/* it hops up a ledge's face a tile or two high (he can only walk up by the slopes and root steps): driving north into the face, it jumps to the top */
+const MT_HOP=2;
+function mountHop(ox,oy){if(!LDG||P.drop||P.vy>=-.5)return false;const a=Math.floor(ox)+Math.floor(oy)*W,b=Math.floor(P.x)+Math.floor(P.y)*W;if(a===b||ldgOk(a,b)>0)return false;
+  const F=LDG.F,RP=LDG.RP;if(!F[b]||RP[b]||LDG.FH[b]>MT_HOP||b>a-W+1)return false;let k=b;while(k>=W&&F[k]&&!RP[k])k-=W;if(mountNoGo(k)||mountNoGo(k-W))return false;
+  const h=LDG.FH[b],T=.22+.1*h;P.x=ox;P.y=oy;P.drop={x0:ox,y0:oy,dx:clamp(P.vx*.1,-.4,.4),y1:Math.floor(k/W)+.5,t:0,T,h:0};P.hop=P.hopT=T;P.vx=P.vy=0;sfx('whoosh');return true}
 /* one stands near the forest's start, on dry ground, facing east */
 function mountPlace(){const s=L1.start;if(!s)return;let best=null,bd=1e9;
   for(let dy=-6;dy<=6;dy++)for(let dx=-8;dx<=8;dx++){const x=Math.floor(s[0])+dx,y=Math.floor(s[1])+dy,d=Math.hypot(dx-3.5,dy);if(d>=bd||Math.hypot(dx,dy)<2.5)continue;
