@@ -254,6 +254,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture/door_wood.js` | 4 | — |
 | `world/wood-doors.js` | 153 | WDR, WD_ALG, WD_PAL, WDOORS, wdPal, wdIdx, wdPlace, wdAdopt, wdOf, wdWhole, wdNear, wdBarred, WD_SAY, wdOpen, wdAng, wdFade, WD_B4, wdLeaf, dwOpenH, dwArch, wdFit, wdDark, wdArchTop, wdArchDraw, wdFillDraw, wdDraw, wdDraw0, wdQueue |
 | `world/door-travel.js` | 41 | DTR, DTR_MAP, DTR_MAPS, dtrGo, dtrLeaveNear, dtrLeave, dtrTurn, dtrTick, dtrCam, dtrJump, dtrSwap, dtrOver |
+| `world/world-keep.js` | 22 | WK, WK_SKIP, wkScan, wkDiff, wkKey, wkSave, wkLoad, wkForce, wkPrebuild, wkReset |
 | `world/ladders.js` | 98 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `world/crumble.js` | 77 | CRUM, CRUMS, crumReset, crumAdd, crumBomb, crumBreak, crumH, crumTell, crumGrit, crumFace, crumHeapArt, crumHeapDraw, crumFootDraw, crumBitsDraw, crumQueue |
 | `props/furniture/fountain.js` | 26 | — |
