@@ -723,5 +723,5 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   if(NSD)invRight(ctx,INV.mmX??VIEW.x+VIEW.w+16-hdx,(mm&&!BOSSM&&!SCHEM&&!PUBM?INV.mmB:0)+24);else if(VIEW.on){invPhone(ctx);if(!INV.on&&cndOn())/* a phone: the magic candles in the strip under the view; pause to set one down */cndPanel(ctx,16,VIEW.y+VIEW.s+10+7)}
   invCursor(ctx);
   }finally{if(hdx){ctx.restore();VW+=2*hdx}}
-  handDraw(ctx);ctx=wctx;updEvt()}
+  ctx=wctx;updEvt()}
 

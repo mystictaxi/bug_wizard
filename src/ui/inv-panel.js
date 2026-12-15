@@ -71,15 +71,3 @@ function hudCorner(side,hy){const U=2,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+crt':'nes
   const y1=hy+14,y2=y1+10*U;/* under the status bars, clear of the fuel's word */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}
 /* the mouse: a chunky gloved hand drawn into the game frame (so the CRT pass takes it too), pointing the way he faces in play (8 ways: up and
    up-right drawn, the rest turned a quarter at a time); paused, a pale glove pointing up. The system cursor is hidden over the game (page.html) */
-const HAND={x:-99,y:-99,on:0,c:{},up:["...11.........","..1221........","..1231........","..1231........","..1231........","..123111111...","..1231221221..","1112312312311.","1221222222231.","1222222222231.",".122222222231.",".122222222331.","..1222222331..","..1111111111..","..1333333331..","..1111111111.."],tip:{up:[3,0]}};
-addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect();HAND.x=e.clientX-r.left;HAND.y=e.clientY-r.top;HAND.on=HAND.x>=0&&HAND.y>=0&&HAND.x<r.width&&HAND.y<r.height});
-document.addEventListener('pointerleave',()=>{HAND.on=0});
-/* the pointing glove, drawn over everything: grey while playing (nothing to click), pale once paused (the panels take clicks); over the play view it dithers away to nothing, a 4x4 ordered pattern, gone HAND.fade px in from the view's edge */
-HAND.fade=40;HAND.bay=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function handDraw(c){const pz=state==='paused';if(!(state==='play'||pz)||!HAND.on||!document.body.classList.contains('kb')||(pz&&!ov.classList.contains('hide')))return;
-  const g=HAND.up,[tx,ty]=HAND.tip.up,S=2,C=pz?{1:'#000',2:'#e0e0e8',3:'#a8a8b4'}:{1:'#000',2:'#4a4a52',3:'#2e2e36'},V=VIEW,ox=Math.round((HAND.x-tx*S-S/2)/S)*S,oy=Math.round((HAND.y-ty*S)/S)*S;
-  c.save();c.setTransform(hdpr,0,0,hdpr,0,0);c.globalAlpha=1;
-  for(let y=0;y<g.length;y++)for(let x=0;x<g[y].length;x++){const k=C[g[y][x]];if(!k)continue;const px=ox+x*S,py=oy+y*S;
-    if(V.on){const d=Math.min(px-V.x,V.x+V.w-px,py-V.y,V.y+V.h-py);if(d>0&&HAND.bay[((py/S)&3)*4+((px/S)&3)]<16*d/HAND.fade)continue}
-    c.fillStyle=k;c.fillRect(px,py,S,S)}
-  c.restore()}
