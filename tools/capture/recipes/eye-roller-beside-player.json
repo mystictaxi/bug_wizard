@@ -1,0 +1,26 @@
+{
+ "title": "Eyeball roller beside the player",
+ "note": "A spiked hairball with one bloodshot eye. Eye open (staring), eye shut (just a spike ball), and rolling (three drawings that loop). Five drawn facings plus one mirrored. Plain floor.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [6, 3],
+ "zoom": 4,
+ "anchor": "[P.x+1,P.y-.3]",
+ "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;rollers.length=0;P.auto=0;P.vx=P.vy=0;P.d8=2;rollers.push({kind:'roll',x:P.x+2.2,y:P.y+.05,h:Math.PI/2,st:'stare',fr:0,hp:40,max:40,flash:0,pin:1})",
+ "rows": [
+  {"label": "S", "js": "rollers[0].h=Math.PI/2"},
+  {"label": "SE", "js": "rollers[0].h=Math.PI/4"},
+  {"label": "E", "js": "rollers[0].h=0"},
+  {"label": "NE", "js": "rollers[0].h=-Math.PI/4"},
+  {"label": "N", "js": "rollers[0].h=-Math.PI/2"},
+  {"label": "W (mirrored)", "js": "rollers[0].h=Math.PI"}
+ ],
+ "cols": [
+  {"label": "Eye open", "js": "rollers[0].st='stare'"},
+  {"label": "Eye shut", "js": "rollers[0].st='shut'"},
+  {"label": "Roll 1", "js": "rollers[0].st='roll';rollers[0].fr=0"},
+  {"label": "Roll 2", "js": "rollers[0].st='roll';rollers[0].fr=1"},
+  {"label": "Roll 3", "js": "rollers[0].st='roll';rollers[0].fr=2"}
+ ],
+ "settle": 4
+}

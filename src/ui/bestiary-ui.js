@@ -54,7 +54,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='m'){setMute(!
   if(state==='over'){if(k===' '||k==='enter'||k==='escape'){e.preventDefault();if(!ov.classList.contains('hide')){if(k==='escape')toTitle();else rerunJob()}}return}
   if(k==='escape'||k==='p'&&state==='paused'&&INV.on){e.preventDefault();if(state==='play')pauseGame();else if(state==='paused'){if(INV.on&&!ov.classList.contains('hide')){state='play';pauseGame()}else resumeGame()}return}if(state==='paused'){invKey(k,e);return}
   if(state!=='play'){if(k===' '||k==='enter')e.preventDefault();return}
-  if(k===' '){e.preventDefault();dropBomb();return}if(k==='e'&&actDo()){e.preventDefault();return}if(k==='q'){if(!burnHeld){burnHeld=true;updBtns()}return}if(k==='f'){useShield();return}if(k==='tab'){e.preventDefault();swapWeapon();return}
+  if(k===' '){e.preventDefault();dropBomb();return}if(k==='e'&&(e.repeat||actDo())){e.preventDefault();return}/* held down: once, not again with the key's repeat */if(k==='q'){if(!burnHeld){burnHeld=true;updBtns()}return}if(k==='f'){useShield();return}if(k==='tab'){e.preventDefault();swapWeapon();return}
   keys.add(k);if(k.startsWith('arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='q'){burnHeld=false;updBtns()}});
 addEventListener('blur',()=>{keys.clear();joy=null;if(mouse&&mouse.held){mouse.held=0;burnHeld=false}});

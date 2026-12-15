@@ -188,6 +188,7 @@ outdoors/bog-tower.js
 outdoors/tower-inside.js
 creatures/salamander.js
 creatures/beetle-mount.js
+creatures/eye-roller.js
 creatures/turtle.js
 creatures/undead/skull-chain.js
 creatures/undead/skull-burp.js
@@ -214,4 +215,5 @@ pub/conversation.js
 pub/talk-overlay.js
 pub/cart-ride.js
 studio/studio.js
+debug/frame-guard.js
 core/boot.js

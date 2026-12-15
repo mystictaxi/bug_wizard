@@ -1,0 +1,46 @@
+{
+ "title": "The great dragonfly perched: thin legs gripping the statue and the railing",
+ "note": "Thin legs (a pixel, no outline); on the statue its feet gather round the head; on the railing all six stand in a row along the stone. The statue and it go back over you when they're in front of you. Last: killed, folding and falling off the tower.",
+ "map": "crags",
+ "look": "nes",
+ "view": "full",
+ "anchor": "[window.AX,window.AY]",
+ "each": "turts.length=0;hatches.length=0;dflies.length=0;salas.length=0;P.auto=0;AUTO=0;{const T=bogTowers[0],e=dfbs[0],[cx,cy]=towerC(T);T.statue=1;T.sh=0;P.fly=null;P.z=0;towerSolid(T,0);P.onShell=T;e.onT=T;e.pin=1;e.awake=1;e.st='statue';e.home2=null;const[sx,sy]=towerStat(T);e.x=sx;e.y=sy;e.z=dfbZ(e,'statue');e.k=0;e.tg=null;e.h=Math.PI/2;e.flash=0;window.RAIL=a=>{let x=cx,y=cy;for(let r=0;r<9;r+=.05){const nx=cx+Math.cos(a)*r,ny=cy+Math.sin(a)*r;if(!towerIn(T,nx,ny,.35))break;x=nx;y=ny}return[x,y]};window.ONR=a=>{T.statue=0;const[x,y]=RAIL(a);e.x=x;e.y=y;e.st='rail';e.home2='rail';e.z=dfbZ(e,'rail');e.h=Math.atan2(cy-y,cx-x)};P.x=cx+1.5;P.y=cy+2.6;window.AX=cx;window.AY=cy-towerLift(T)-3.5}",
+ "cols": [
+  {
+   "label": "On the statue, you in front",
+   "js": "P.face=1"
+  },
+  {
+   "label": "On the statue, you behind it",
+   "js": "{const[sx,sy]=towerStat(bogTowers[0]);P.x=sx+.3;P.y=sy-.6}"
+  },
+  {
+   "label": "Railing, north",
+   "js": "ONR(-Math.PI/2)"
+  },
+  {
+   "label": "Railing, east",
+   "js": "ONR(0)"
+  },
+  {
+   "label": "Railing, south (in front of you)",
+   "js": "{ONR(Math.PI/2);const e=dfbs[0];P.x=e.x-.5;P.y=e.y-2.2}"
+  },
+  {
+   "label": "Killed: falling",
+   "js": "{ONR(0);const e=dfbs[0];e.pin=0;hurtDfb(e,1e4);for(let i=0;i<40;i++)dfbUpdate(1/60);e.pin=1}"
+  }
+ ],
+ "rows": [
+  {
+   "label": "Full light",
+   "js": "setUnlit(1)"
+  },
+  {
+   "label": "Night, torch",
+   "js": "setUnlit(0)"
+  }
+ ],
+ "settle": 2
+}

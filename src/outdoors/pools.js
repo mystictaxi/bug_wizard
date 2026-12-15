@@ -4,7 +4,7 @@
 // a wet black lip, still dark water holding the night sky (a touch paler toward you, black under the far bank where the bank and trees reflect),
 // a faint pale line where the far edge meets the water, the trunks standing beyond it reflected upside down as black shapes, and a few pale glints
 // of the moon. The reflections and glints waver with the wind, harder in a gust (windAt). Static parts are baked once; only the waver is per frame.
-function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;const wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(W*H);
+function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;{const k=bogBakeGet('pl');if(k){G.pl=k;return}}const wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(W*H);
   for(let k=0;k<W*H;k++){if(seen[k]||flOv[k]!==wi)continue;const st=[k],T=[];seen[k]=1;
     while(st.length){const q=st.pop();T.push(q);const x=q%W,y=(q/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(!seen[n]&&flOv[n]===wi){seen[n]=1;st.push(n)}}}
     let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const q of T){const x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
