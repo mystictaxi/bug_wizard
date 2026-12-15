@@ -9870,8 +9870,9 @@ for(const L of gard.leaves){if(Math.floor(L.y)!==j)continue;const gr=L.z<=0,fd=g
   const lv=nesLv(L.x,L.y,i+j*W),C=['#1c4124','#336b37'],S=NLEAF[gr?0:Math.floor(t*(2.5+L.sp*2.5)+L.ph*3)&1];
   const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr,x=ox+Math.round((X(L.x)-ox)/u)*u,y=oy+Math.round((Y(L.y)-L.z*TS-oy)/u)*u;/* on the ground's art-pixel grid, so the screen filter never drops a pixel */for(const[a,b,c]of S){if(fd<1&&BAY4[(((x/u+a)&3)+((y/u+b)&3)*4)&15]>=fd*16)continue;ctx.fillStyle=C[c];ctx.fillRect(x+a*u,y+b*u,u,u)}}}
 const BAY4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-// a skeleton in the forest (owner, Dec 9): the castle's bones (boneSprite) baked once to an art-px sprite, then lit like the rocks (propTone, rim)
-function gDrawSkel(S){if(!S.art){const px=boneSprite(S),C=[0,'#767b93','#a2a7bf','#2c2f42','rgba(4,4,12,.5)','#5c6079'],W0=40,H0=36,ox=20,oy=20,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
+// a skeleton in the forest: the monastery's skeletons (boneSprite, big skull and outline) baked once to an art-px sprite, then lit like the rocks (propTone, rim)
+function gDrawSkel(S){if(!S.art){S.big=S.ch=S.sc=S.ol=1;/* the same skeletons as the monastery's: big skull, his proportions, a black outline */const px=boneSprite(S),C=[0,'#767b93','#a2a7bf','#2c2f42','rgba(4,4,12,.5)','#5c6079','#08070a','#4a4e64'];let x0=0,y0=0,x1=0,y1=0;for(const[x,y]of px){const a=S.fx>0?x:-x-1;x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    const ox=1-x0,oy=1-y0,W0=x1-x0+3,H0=y1-y0+3,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
     for(const[x,y,k]of px){g.fillStyle=C[k];g.fillRect(ox+(S.fx>0?x:-x-1),oy+y,1,1)}S.art={c,W0,H0,ox,oy}}
   const A=S.art,u=Math.max(1,Math.round(TS/16)),dx=Math.round(X(S.x))-A.ox*u,dy=Math.round(Y(S.y))-A.oy*u;gTarget(S.x-1,S.x+1,S.y-1,S.y+.5,0);/* lower than you: no see-through */
   const d=Math.hypot(S.x-P.x,S.y-P.y),sa=ctx.globalAlpha;ctx.imageSmoothingEnabled=false;ctx.globalAlpha=d<4?1:Math.max(.3,1-(d-4)/6);ctx.drawImage(A.c,dx,dy,A.W0*u,A.H0*u);ctx.globalAlpha=sa/* the castle's bone colours as they are (lit by prop shading or the rim they drown: a pixel thin), pale in the torchlight, fading out past it */}
