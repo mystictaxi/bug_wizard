@@ -5,11 +5,12 @@
 // LDG: E elevation (tiles), F face row (1 under the lip .. h, 0 none), FH the face's height, RP ramp (1 the trail's slope, 2 root steps), runs (face art), ramps.
 let LDG=null;
 const LDG_PUSH=.4,LDG_LEAN=[.3,.5];/* seconds of pushing into a lip before you go over it */
-const LDG_HURT=5;/* only the tall cliff hurts: two points of life (a test) */
+const LDG_HURT=5;const LDG_TALL=0;/* the forest's five-tile cliff *//* only the tall cliff hurts: two points of life (a test) */
 function ldgGen(G,rx,ry,rw,rh,rn,mark){
   const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[];
   const DS=[{yb:ry+rh*.8,h:1},{yb:ry+rh*.32/* low enough to leave the tall cliff a top you can walk on above it */,h:2},/* the tall cliff (owner, Dec 9: "one 5 tile tall cliff on the right side"): the north-east corner stands 5 more on the upper terrace; its west end climbs diagonally to the north edge, so every step of it has a face */{h:5,xa:Math.round(rx+rw*.58)}];
   {const T=DS[2];let mx=-1;for(let y=ry;y<ry+rh*.35;y++)for(let x=rx;x<rx+rw;x++)if(G.path[x+y*W])mx=Math.max(mx,x);if(mx>=T.xa-2)T.xa=Math.min(rx+rw-14,mx+3)}/* the trail never crosses the tall cliff: it is one unbroken wall, its way up root steps */
+  if(!LDG_TALL)DS.pop();/* the forest keeps only its low terraces, a tile or two high: the tall cliff is off */
   for(const D of DS/* the two terraces spread apart to hold the swamp between them (owner, Dec 9) */){const ph=rn()*6.283,L=[],X0=D.xa??rx,NW=rx+rw-X0;/* jagged: round the broad curve the lip jogs a row up or down every few tiles */let jg=0,nx=0;if(D.xa!=null){const U=DS[1];for(let x=X0;x<rx+rw;x++)L.push(Math.min(ry-1+(x-X0)/* its first column all face: no top to step off sideways unseen */,(()=>{let m=99;for(let q=Math.max(rx,x-3);q<=Math.min(rx+rw-1,x+3);q++)m=Math.min(m,U.lip(q));return m})()-D.h-4/* the lowest of the terrace's lip a few tiles round, so its 3-tile steps never close in; four clear rows of the upper terrace before its own face: closer and it's hard to get about (owner, Dec 9) */))}else for(let x=rx;x<rx+rw;x++){const c=D.yb+Math.sin(x*.06+ph)*2.6+Math.sin(x*.15+ph*1.7)*.9;if(x>=nx){jg=clamp(jg+(rn()<.5?-1:1)-(jg>1?1:jg<-1?-1:0),-2,2);nx=x+2+Math.floor(rn()*3)}L.push(Math.round(c+jg))}
     /* the lip never jogs more rows than the face is tall: a bigger jump leaves a step with no rock to show it, an invisible wall (owner, Dec 9) */
     /* and it holds each row for at least 3 tiles before it steps again: quicker zigzags leave little notches the player doesn't fit in (owner, Dec 9) */
