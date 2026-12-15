@@ -14,16 +14,16 @@ function dtrLeave(){const v=L1&&L1.leave;if(!v||DTR.on||state!=='play')return;Ob
 /* toward his facing for the change (north going in, south going out) one facing at a time, the short way round */
 function dtrTurn(){const d=P.d8??2,f=DTR.face??6;if(d===f)return;const cw=(f-d+8)%8;P.d8=(d+(cw<=4?1:7))%8}
 function dtrTick(dt){if(!DTR.on)return;DTR.t+=dt;P.vx=P.vy=0;introT=Math.max(introT,.2);P.jetT=0;const K=DTR_K;
-  if(DTR.ph==='out'){DTR.f=Math.min(1,Math.floor(DTR.t/K.OUT*K.STEPS)/K.STEPS);
+  if(DTR.ph==='out'){const qk=WK.use&&WK.maps[DTR.to]&&wkKey()?1:0/* to a kept map: nothing to build, so no wait in the dark */,kout=K.OUT*(qk?.45:1);DTR.f=Math.min(1,Math.floor(DTR.t/kout*K.STEPS)/K.STEPS);
     if(DTR.t>=K.OPEN&&!DTR.opened&&DTR.d){DTR.opened=1;const d=DTR.d;d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
     if(DTR.opened){DTR.turnT-=dt;if(DTR.turnT<=0){DTR.turnT=K.TURN;dtrTurn()}}
-    if(DTR.t>=(DTR.d?Math.max(K.OUT,K.OPEN+DTR.d.step*WDR.ANG.length):K.OUT)+K.HOLD*(WK.use&&WK.maps[DTR.to]&&wkKey()?.3:1)&&P.d8===DTR.face)dtrSwap();return}
-  if(DTR.ph==='in'){const kin=K.IN*(DTR.quick?.4:1);DTR.f=Math.max(0,Math.ceil((1-DTR.t/kin)*K.STEPS)/K.STEPS);P.d8=DTR.face;if(DTR.f<=0){DTR.on=0;DTR.ph='';DTR.d=null;introT=0}}}
+    if(DTR.t>=(DTR.d?Math.max(kout,K.OPEN+DTR.d.step*WDR.ANG.length):kout)+K.HOLD*(qk?0:1)&&P.d8===DTR.face)dtrSwap();return}
+  if(DTR.ph==='in'){const kin=K.IN*(DTR.quick?.3:1);DTR.f=Math.max(0,Math.ceil((1-DTR.t/kin)*K.STEPS)/K.STEPS);P.d8=DTR.face;if(DTR.f<=0){DTR.on=0;DTR.ph='';DTR.d=null;introT=0}}}
 /* the camera through a change: going out it pans smoothly until he stands in the middle of the view (the map's edge may have held it off him), so
    the new map comes in round him where he already stands on screen; coming in it eases from there to where the camera sits in play */
 function dtrCam(cx,cy,nx,ny){const ss=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
   if(DTR.ph==='out'){if(!DTR.c0)DTR.c0=[camX,camY];const w=ss(DTR.t/(DTR_K.OUT+DTR_K.OPEN));camX=DTR.c0[0]+(cx-DTR.c0[0])*w;camY=DTR.c0[1]+(cy-DTR.c0[1])*w}
-  else if(DTR.ph==='in'){const w=ss(DTR.t/(DTR_K.IN*(DTR.quick?.4:1)));camX=cx+(nx-cx)*w;camY=cy+(ny-cy)*w}}
+  else if(DTR.ph==='in'){const w=ss(DTR.t/(DTR_K.IN*(DTR.quick?.3:1)));camX=cx+(nx-cx)*w;camY=cy+(ny-cy)*w}}
 /* the new map: kept what he carries, at its start facing north */
 /* straight to another map with no door (a ladder out of it: already dark): the new map comes in round him where place() sets him */
 function dtrJump(to,place,face){if(DTR.on||state!=='play')return;Object.assign(DTR,{c0:null,on:1,ph:'out',t:DTR_K.OUT+DTR_K.HOLD,d:null,to,from:null,face:face??6,f:1,opened:1,turnT:0,place:place||null});P.vx=P.vy=0;burnHeld=false;P.d8=DTR.face;introT=Math.max(introT,.2)/* the change itself waits for dtrTick, at the top of the next step, the same as a door's */}

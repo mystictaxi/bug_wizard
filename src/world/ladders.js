@@ -30,9 +30,9 @@ function ladGo(L,dir){if(dir>0&&(L.burn>0||L.burnt)){sayWhy(L.burn>0?LAD_SAY.bur
     for(const g of ghouls)if((g.st==='walk'||g.st==='wind'||g.st==='rec')&&Math.hypot(g.x-fx,g.y-fy)<LAD.FOLLOW)go(g)}}
 /* each frame while he's on it: where he is, how high, the fade; called after his move so it pins him */
 function ladPin(dt){const S=P.lad;if(!S)return;if(S.tw)return towerPin(dt);const L=S.L;S.t+=dt;P.inv=Math.max(P.inv,.25);P.d8=6;const e=v=>v*v*(3-2*v);
-  if(S.ph==='up'||S.ph==='down'){const f=Math.min(1,S.t/LAD.CLIMB),k=S.ph==='up'?f:1-f;P.x=L.cx;P.y=L.y+.35;S.z=LAD.RISE*k;P.vx=0;P.vy=-.75/* his stride runs as he climbs */;
-    ladFade(S.ph==='up'?clamp((S.t-(LAD.CLIMB-LAD.FADE))/LAD.FADE,0,1):clamp(1-S.t/LAD.FADE,0,1));
-    if(S.t>=LAD.CLIMB){if(S.ph==='up'&&L.out){P.lad=null;ladOut(L);return}if(S.ph==='up'){S.ph='out';S.t=0;P.x=L.hx+1;P.y=L.hy+.5;camX=P.x;camY=P.y-1;sfx('step')}else ladDone(L.cx,L.y+.6)}}
+  if(S.ph==='up'||S.ph==='down'){const CL=L.out?LAD.CLIMB*.65:LAD.CLIMB/* out of the map: the other side is kept ready, so a quicker climb */,FD=L.out?LAD.FADE*.7:LAD.FADE,f=Math.min(1,S.t/CL),k=S.ph==='up'?f:1-f;P.x=L.cx;P.y=L.y+.35;S.z=LAD.RISE*k;P.vx=0;P.vy=-.75/* his stride runs as he climbs */;
+    ladFade(S.ph==='up'?clamp((S.t-(CL-FD))/FD,0,1):clamp(1-S.t/FD,0,1));
+    if(S.t>=CL){if(S.ph==='up'&&L.out){P.lad=null;ladOut(L);return}if(S.ph==='up'){S.ph='out';S.t=0;P.x=L.hx+1;P.y=L.hy+.5;camX=P.x;camY=P.y-1;sfx('step')}else ladDone(L.cx,L.y+.6)}}
   else if(S.ph==='out'||S.ph==='in'){const f=Math.min(1,S.t/LAD.OUT),k=S.ph==='out'?f:1-f;P.x=L.hx+1;P.y=L.hy+.5-e(k);S.z=-1.7*(1-e(Math.min(1,k*1.25)));P.vx=0;P.vy=-.75;
     ladFade(S.ph==='out'?clamp(1-S.t/LAD.FADE,0,1):clamp((S.t-(LAD.OUT-LAD.FADE))/LAD.FADE,0,1));
     if(S.t>=LAD.OUT){if(S.ph==='out')ladDone(L.hx+1,L.hy-.5);else{S.ph='down';S.t=0;P.x=L.cx;P.y=L.y+.35;camX=P.x;camY=P.y-1;sfx('step')}}}
