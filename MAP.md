@@ -351,7 +351,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/opening.js` | 4 | — |
 | `pub/talk-lines.js` | 34 | TALK |
 | `pub/encounter-stats.js` | 29 | ENC, TALK_PAL, STATS, statsLoad, statsSave, statGain, attackOdds |
-| `ui/bitmap-font.js` | 51 | TFONT, TCH, tFontStrip, tText, tWrap, TBOLD, tBoldBits, TBCH, tBoldStrip, tBig, tBigW, tBigA, npcSay |
+| `ui/bitmap-font.js` | 53 | TFONT, TCH, tFontStrip, tText, tWrap, TBOLD, tBoldBits, TBCH, tBoldStrip, tBig, tBigW, PHN, tBigA, npcSay |
 | `pub/portraits.js` | 154 | FACES, FACEC, PA, PPAL, PRAMP, PEMIT, pHexRGB, PRGB, PBAY, PT, pSet, pEll, pLimb, pDot, pNrm, pBlade, fpx, pFace, pBuild, PCAN, PWALL, pWallPix, PWO, pShade, pSword |
 | `pub/figures.js` | 67 | PUBC, pubTint, pubBlit, withFrontAt, JC, jorynSeatArt, jorynSlumpArt, jorynKitArt, maskArt, candleArt, mugArt, LC, localArt, drinkerArt |
 | `pub/room-scene.js` | 29 | L1PUB, PUBSPOT, pubKit, PUBM, PUBDBG, pubStart, pubInit, pubLeave, pubSay, pubLine, pubAdvance, pubSfx, pubBlip, pubTemper |

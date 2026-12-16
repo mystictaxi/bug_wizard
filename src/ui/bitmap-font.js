@@ -35,15 +35,17 @@ function tBig(g,str,x,y,U,col,oc){str=String(str).replace(/…/g,'...').toUpperC
   if(oc){const o=tBoldStrip(oc,1);idx.forEach((i,k)=>g.drawImage(o,i*8,0,8,9,x+(k*7-1)*U,y-U,8*U,9*U))}
   const st=tBoldStrip(col);idx.forEach((i,k)=>g.drawImage(st,i*8+1,1,6,7,x+k*7*U,y,6*U,7*U));return x+idx.length*7*U}
 function tBigW(str,U){return Math.max(0,[...String(str).replace(/…/g,'...')].length*7-1)*U}
+/* the phone's layout (the view a square across the width, the HUD in strips above and below): words and icons a size smaller */
+function PHN(){return typeof VIEW!=='undefined'&&VIEW.on&&!VIEW.side}
 /* aligned: al 'left' | 'center' | 'right' about x */
 function tBigA(g,str,x,y,U,col,oc,al){const w=tBigW(str,U);return tBig(g,str,al==='right'?x-w:al==='center'?Math.round(x-w/2):x,y,U,col,oc)}
 /* what someone says, over their head: chunky capitals in a dark box with a black rim and a stepped tail, wrapped to fit the view;
    kept off the player (above, else below, else to the side). fx, fy: the speaker's feet on screen */
-function npcSay(s,fx,fy){const c=ctx,P_=TALK_PAL,ph=VW<700,U=3,vx0=VIEW.on?VIEW.x:0,vw=VIEW.on?VIEW.w:VW,str=String(s).replace(/…/g,'...'),c0=Math.max(8,Math.min(20,Math.floor((vw-16-8*U)/(7*U)))),L0=tWrap(str,c0),L=tWrap(str,Math.min(c0,Math.ceil(str.length/L0.length)+3))/* even lines */,
+function npcSay(s,fx,fy){const c=ctx,P_=TALK_PAL,ph=VW<700,U=PHN()?2:3,vx0=VIEW.on?VIEW.x:0,vw=VIEW.on?VIEW.w:VW,str=String(s).replace(/…/g,'...'),c0=Math.max(8,Math.min(20,Math.floor((vw-16-8*U)/(7*U)))),L0=tWrap(str,c0),L=tWrap(str,Math.min(c0,Math.ceil(str.length/L0.length)+3))/* even lines */,
   pw=3*U,w=Math.max(...L.map(l=>tBigW(l,U)))+2*pw,h=L.length*10*U-3*U+2*pw+U,px=X(P.x),py=Y(P.y),pl=px-TS*.7,pr=px+TS*.7,pt=py-TS*1.2,pb=py+TS*.6,
   hit=(bx,by)=>bx-w/2<pr&&bx+w/2>pl&&by-h<pb&&by+2*U>pt;
-  const vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,inV=yy=>yy-h-3*U>=vy0+4&&yy+3*U<=vy0+vh-4;
-  let x=fx,y=Math.round(fy-TS*1.05),up=true;if(hit(x,y)||!inV(y)){const yb=Math.round(fy+TS*.55)+h+3*U;if(!hit(x,yb)&&inV(yb)){y=yb;up=false}else x=fx<px?pl-w/2-4:pr+w/2+4}
+  const vy0=VIEW.on?VIEW.y:0,vh=(VIEW.on?VIEW.h:VH)-(PHN()&&EVTD&&EVTD.m&&EVTD.a>0?34:0)/* a phone: clear of the line at the bottom (sayWhy, big events) */,inV=yy=>yy-h-3*U>=vy0+4&&yy+3*U<=vy0+vh-4;
+  let x=fx,y=Math.round(fy-TS*1.05)-(PHN()?8:0)/* the phone's smaller box: clear of the Action arrow */,up=true;if(hit(x,y)||!inV(y)){const yb=Math.round(fy+TS*.55)+h+3*U;if(!hit(x,yb)&&inV(yb)){y=yb;up=false}else x=fx<px?pl-w/2-4:pr+w/2+4}
   y=Math.max(vy0+h+3*U+4,Math.min(vy0+vh-3*U-4,y));
   x=Math.round(Math.max(vx0+w/2+4,Math.min(vx0+vw-w/2-4,x)));const bx=x-w/2,by=y-h,tx=Math.round(Math.max(bx+3*U,Math.min(bx+w-4*U,fx-U)));
   c.fillStyle=P_.k;c.fillRect(bx-U,by-U,w+2*U,h+2*U);c.fillStyle=P_.B;c.fillRect(bx,by,w,h);c.fillStyle=P_.n;c.fillRect(bx+U,by+U,w-2*U,h-2*U);
