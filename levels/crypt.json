@@ -6,6 +6,7 @@
     "role crypt (the first region): the builder carves this area into the head's maze of passages 7 tiles wide, with supply rooms off it (the boost chests), new for each seed (cryptLayout, src/levels/crypt.js). The choir's north passage comes into its bottom row at middle junction (the maze is 7 junctions across and 4 down (halved, Dec 13), centred on the abbey's axis)",
     "the water is ankle deep everywhere; some passages are scummed over with algae from wall to wall, the rest only along their edges",
     "one axis (x 53): gatehouse, gate passage, guest hall, refectory, cloister, the iron church door in the middle of the cloister's north walk, nave, choir, the false wall, the maze's middle junction. The bell hangs in a bay off the nave's south-west corner; the east range (chapter house, slype, dormitory, night passage) comes back into the choir's east side",
+    "hold: once the bot is past a region marked hold (going north), nothing behind it pulls it back out (it stays with the maze and the head)",
     "the long hall (ab_north): 28 tiles from the choir's false wall north to the maze's middle junction, so the church and the maze stand well apart",
     "leave: the entrance notch; standing in it facing south, Action takes you back out to the forest, in front of the abbey doors (src/world/door-travel.js)",
     "Dec 14: refectory (and its kitchen) 3 rows further south, so 8 rows of wall stand between it and the cloister; chapter house 14 wide (10 deep) so the slype door is centred with a 5-tile stretch either side. Both rooms' north walls are full height (CRY_TALLW) so the one tall window fits"
@@ -368,6 +369,7 @@
     {
       "id": "ab_north",
       "name": "North door",
+      "hold": 1,
       "kind": "hall",
       "rects": [
         [

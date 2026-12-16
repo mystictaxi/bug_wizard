@@ -449,7 +449,7 @@ function bellStep(){const P=E.P,b=E.ev('L1.bell');if(!b||b.rung)return null;cons
 /* the bell rung, the wall north of the choir lifting or up: make for it and up the long hall to the maze (planned over what it has seen, so it
    aims for the furthest seen tile up the hall, and the hall comes into sight as it goes) */
 function wallStep(){const P=E.P,sc=E.ev('L1.secret&&{st:L1.secret.st,ks:L1.secret.ks}'),b=E.ev('L1.bell');if(!sc||!b||!b.rung||sc.st==='shut'||!sc.ks.length)return null;
-  const r=E.ev("(()=>{const q=L1.regions.find(q=>q.id==='ab_north');return q&&q.rects[0]})()");if(!r)return null;const[x,y,w,h]=r,W=E.W;if(st.mzIn&&P.y>y+h)st.mzIn=null/* woke back south of the hall (a death): the way to the maze again */;if(P.y<y-2){st.mzIn=y;return null}/* up in the maze: its own goals (and it explores only the maze from now on, so nothing back south pulls it out again) */if(st.mzIn)return null;
+  const r=brHold();if(!r)return null;const[x,y,w,h]=r,W=E.W;if(st.holdY)return null;/* up past it: the goals there are its own */
   const k0=sc.ks[sc.ks.length>>1],wx=k0%W+.5,wy=((k0/W)|0)+.5;let tg=[wx,wy+1.2];
   if(sc.st==='open'){tg=[wx,wy];for(let yy=y-3;yy<y+h;yy++){let hit=null;for(let a=0;a<w&&!hit;a++){const tx=x+((w>>1)+(a&1?-(a+1>>1):a>>1));if(tx<x||tx>=x+w)continue;if(st.seen[tx+yy*W]&&!E.isSolid(tx,yy)&&reach(tx+.5,yy+.5))hit=[tx+.5,yy+.5]}if(hit){tg=hit;break}}}
   if(!reach(tg[0],tg[1]))return null;if(st.mode!=='crypt-wall')log(sc.st==='open'?'the wall is up: on to the maze':'the wall is lifting: making for it');st.mode='crypt-wall';
@@ -559,7 +559,7 @@ function known(n){return !!(st.kn&&st.kn.has(n))}
 function hallFound(){const g=E.BF&&E.BF.g;if(!g||!st.seen)return true;if(st.hall)return true;for(let y=g.y;y<g.y+(g.h||20);y++)for(let x=g.x;x<g.x+g.w;x++)if(st.seen[x+y*E.W]){st.hall=1;log('found the great hall');return true}return false}
 // the nearest edge of the known map that can be walked to: a seen open tile next to one not seen yet
 function frontier(){const P=E.P,W=E.W,H=E.H,S=st.seen;
-  const MF=st.mzIn?k=>((k/W)|0)>=st.mzIn:null/* the monastery, past the long hall: only the maze is left to look round */,BWm=bogW(),MFm=!st.mudOK&&!E.ev('typeof BOOTS!=="undefined"&&BOOTS')&&mudFn(),edge=k=>{const x=k%W,y=(k/W)|0;if(!S[k]||E.isSolid(x,y)||MF&&MF(k)||BWm&&BWm[k]===1/* the bog's water is no place to stand and look */||MFm&&MFm(k)/* nor the mud, while there is firm ground left to look from */)return false;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(!S[nx+ny*W])return true}return false};
+  const MF=st.holdY?k=>((k/W)|0)>=st.holdY:null/* the monastery, past the long hall: only the maze is left to look round */,BWm=bogW(),MFm=!st.mudOK&&!E.ev('typeof BOOTS!=="undefined"&&BOOTS')&&mudFn(),edge=k=>{const x=k%W,y=(k/W)|0;if(!S[k]||E.isSolid(x,y)||MF&&MF(k)||BWm&&BWm[k]===1/* the bog's water is no place to stand and look */||MFm&&MFm(k)/* nor the mud, while there is firm ground left to look from */)return false;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(!S[nx+ny*W])return true}return false};
   const fk=st.fr&&Math.floor(st.fr[0])+Math.floor(st.fr[1])*W;
   if(st.fr&&D(st.fr[0],st.fr[1],P.x,P.y)<=1.2){const x=fk%W,y=(fk/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(x+a>=0&&y+b>=0&&x+a<W&&y+b<H)S[x+a+(y+b)*W]=1}/* stood on it: what is beside it is known now */
   if(st.fr&&E.t-st.frT<4&&edge(fk)&&D(st.fr[0],st.fr[1],P.x,P.y)>1.2)return st.fr;
@@ -570,7 +570,7 @@ function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.exWhy!==w
 // all of it seen: walk the known map again, to the part visited longest ago (8-tile cells), looking for anything new
 function patrolStep(why){const P=E.P,W=E.W,CW=Math.ceil(W/8);st.cellT=st.cellT||new Float32Array(CW*Math.ceil(E.H/8)).fill(-1e9);const ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*CW;st.cellT[ck(P.x,P.y)]=E.t;
   if(st.pat&&(D(st.pat[0],st.pat[1],P.x,P.y)<1.5||E.t-st.patT>40))st.pat=null;
-  if(!st.pat){reach(P.x,P.y);const f=st.pf;let best=null,bs=1e9;for(let k=0;k<f.length;k++){if(f[k]>=1e8||f[k]<10)continue;const x=k%W,y=(k/W)|0;if(st.mzIn&&y>st.mzIn)continue;/* up in the maze, it walks the maze */if(x%2||y%2)continue;const sc=st.cellT[ck(x,y)]*4+f[k]*.3+Math.random()*20;if(sc<bs){bs=sc;best=[x+.5,y+.5]}}
+  if(!st.pat){reach(P.x,P.y);const f=st.pf;let best=null,bs=1e9;for(let k=0;k<f.length;k++){if(f[k]>=1e8||f[k]<10)continue;const x=k%W,y=(k/W)|0;if(st.holdY&&y>st.holdY)continue;/* up in the maze, it walks the maze */if(x%2||y%2)continue;const sc=st.cellT[ck(x,y)]*4+f[k]*.3+Math.random()*20;if(sc<bs){bs=sc;best=[x+.5,y+.5]}}
     if(!best)return null;st.pat=best;st.patT=E.t;log(`${why}: walking back to (${best[0].toFixed(0)},${best[1].toFixed(0)})`)}
   st.mode='patrol';return goTo(st.pat[0],st.pat[1],.8)}
 // rainbow bugs: a full heal (hp and armor), once seen. Worth a long detour, hurt or not, even mid-fight (a shorter one then); once it is being chased it is followed out of sight
@@ -657,7 +657,11 @@ function brPiece(k){const W=E.W,f=E.furn[k],o=new Set([k]),q=[k];while(q.length)
 /* (an opening off it counts too: a tile of it it has seen with one beside it it hasn't, a way on it hasn't looked down) */
 const brOpen=k=>{const W=E.W,u=j=>!st.seen[j]&&!E.solid[j];return u(k-1)||u(k+1)||u(k-W)||u(k+W)};
 function brLeft(p){const o=[];for(const k of p.tiles)if((!st.seen[k]||brOpen(k))&&st.pf&&st.pf[k]<1e8)o.push(k);return o}
-function brTick(dt,T){const pl=brPlaces(),P=E.P,p=brAt(P.x,P.y);BR.tot+=dt;
+/* a way through that a level marks "hold" (the abbey's long hall into the maze): once it is past it, northward as every interior is played,
+   nothing back behind it pulls it out again (a player knows what waits in there); woken back south of it after a death, the way is open again */
+function brHold(){if(BR.hold===undefined)BR.hold=E.ev("(()=>{const q=(L1.regions||[]).find(q=>q.hold);return q?q.rects[0]:null})()");return BR.hold}
+function holdTick(){const r=brHold();if(!r)return;const P=E.P,[,y,,h]=r;if(st.holdY&&P.y>y+h)st.holdY=null;if(!st.holdY&&P.y<y-2)st.holdY=y}
+function brTick(dt,T){const pl=brPlaces(),P=E.P,p=brAt(P.x,P.y);BR.tot+=dt;holdTick();
   if(p){p.t+=dt;p.lastIn=E.t;if(!p.in){p.in=true;p.first=E.t;if(p.glance&&!T.some(q=>D(q.x,q.y,P.x,P.y)<7)){BR.glance=E.t+.8;BR.gA=P.aim||0}}}else BR.out+=dt;
   if(BR.cur!==p){BR.cur=p}
   if(E.t-(BR.sT??-9)<.5)return;BR.sT=E.t;reach(P.x,P.y);
@@ -665,9 +669,9 @@ function brTick(dt,T){const pl=brPlaces(),P=E.P,p=brAt(P.x,P.y);BR.tot+=dt;
     if(!brLeft(q).length&&!(q.room&&brHidden(q).length)){q.done=true;log(`searched ${q.name} (${q.t.toFixed(0)} s in it)`)}}}
 /* ---- what it could do next, each with a cost (path steps, less a bias); the cheapest is taken and held ---- */
 function brCands(){const P=E.P,c=[],W=E.W,off=k=>BR.off&&BR.off.get(k)>E.t;
-  const add=(kind,key,x,y,bias,exit)=>{if(off(key)||!reach(x,y)||st.mzIn&&y>st.mzIn&&kind!=='escort')return/* up in the maze: nothing back south of it pulls it out (a player knows the head is in there) */;c.push({kind,key,x,y,exit,sc:pd(x,y)+bias})};
+  const add=(kind,key,x,y,bias,exit)=>{if(off(key)||!reach(x,y)||st.holdY&&y>st.holdY&&kind!=='escort')return/* up in the maze: nothing back south of it pulls it out (a player knows the head is in there) */;c.push({kind,key,x,y,exit,sc:pd(x,y)+bias})};
   if(st.headAt&&!O.noHead&&(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).some(e=>!e.studio&&e.st!=='dead'))add('head','head',st.headAt[0],st.headAt[1],-1e4);
-  {const b=E.ev('L1.bell'),sc=E.ev('L1.secret&&{st:L1.secret.st}');if(b&&b.rung&&sc&&sc.st!=='shut'&&!st.mzIn)add('wall','wall',b.x,b.y,-500);
+  {const b=E.ev('L1.bell'),sc=E.ev('L1.secret&&{st:L1.secret.st}');if(b&&b.rung&&sc&&sc.st!=='shut'&&!st.holdY)add('wall','wall',b.x,b.y,-500);
     if(b&&!b.rung&&st.seen[Math.floor(b.x)+Math.floor(b.y)*W]&&E.ev('!!(L1.secret&&L1.secret.st==="shut")'))add('bell','bell',b.x,b.y+.6,E.ev('!!(L1.church&&L1.church.woke)')?-400:(BR.hints||[]).some(h=>/bell/.test(h))?-100:40)/* told of the rope by the survivor: it goes and rings it */}/* the dead up and after it: the bell draws them off, so it goes for the rope first */
   const fuelOn=E.ev('fuelOn()');for(const d of E.drops){if(d.life<=0||!kd(d))continue;
     if(d.kind==='mod'&&!d.hid&&(d.rise||0)>=1&&pd(d.x,d.y)<70)add('orb',d,d.x,d.y,-20);
@@ -690,7 +694,7 @@ function brCands(){const P=E.P,c=[],W=E.W,off=k=>BR.off&&BR.off.get(k)>E.t;
   {const tw=!O.noTurt&&E.ev('typeof bogTowers!=="undefined"&&bogTowers[0]'),A=tw&&E.ev('gard&&gard.arena');if(tw&&A&&A.end){const[cx,cy]=E.ev('towerC')(tw);if(st.twSeen||D(cx,cy,P.x,P.y)<30||E.ev('dfSeen')){st.twSeen=1;if(!off('tower'))c.push({kind:'tower',key:'tower',x:A.end[0],y:A.end[1],sc:pd(A.end[0],A.end[1])-600})}}}
   /* someone alive it has seen or heard (the abbey's survivor hiding in the library): go and talk to them, as a player does */
   for(const f of brFolk())if(/^(hiding|ask)$/.test(f.state))add('npc',f,f.x,f.y,-60);else if(f.state==='follow')add('escort',f,f.x,f.y,-800);
-  for(const p of BR.pl){if(p.done||!p.tiles.some(k=>st.seen[k]))continue;if(st.mzIn&&p.cy>st.mzIn)continue;/* up in the maze: nothing back south of it */
+  for(const p of BR.pl){if(p.done||!p.tiles.some(k=>st.seen[k]))continue;if(st.holdY&&p.cy>st.holdY)continue;/* up in the maze: nothing back south of it */
     const t=brSpot(p);if(t)add('search',p,t[0],t[1],0)}
   {const f=frontier();if(f)add('look','fr'+Math.floor(f[0])+','+Math.floor(f[1]),f[0],f[1],30)}
   /* a way out to somewhere new waits while there is still this side to look round close by */
