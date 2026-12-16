@@ -653,7 +653,7 @@ function exploreStep(why){const fr=frontier();if(!fr)return null;if(st.exWhy!==w
 // all of it seen: walk the known map again, to the part visited longest ago (8-tile cells), looking for anything new
 function patrolStep(why){const P=E.P,W=E.W,CW=Math.ceil(W/8);st.cellT=st.cellT||new Float32Array(CW*Math.ceil(E.H/8)).fill(-1e9);const ck=(x,y)=>Math.floor(x/8)+Math.floor(y/8)*CW;st.cellT[ck(P.x,P.y)]=E.t;
   if(st.pat&&(D(st.pat[0],st.pat[1],P.x,P.y)<1.5||E.t-st.patT>40))st.pat=null;
-  if(!st.pat){reach(P.x,P.y);const f=st.pf;let best=null,bs=1e9;for(let k=0;k<f.length;k++){if(f[k]>=1e8||f[k]<10)continue;const x=k%W,y=(k/W)|0;if(x%2||y%2)continue;const sc=st.cellT[ck(x,y)]*4+f[k]*.3+Math.random()*20;if(sc<bs){bs=sc;best=[x+.5,y+.5]}}
+  if(!st.pat){reach(P.x,P.y);const f=st.pf;let best=null,bs=1e9;for(let k=0;k<f.length;k++){if(f[k]>=1e8||f[k]<10)continue;const x=k%W,y=(k/W)|0;if(st.mzIn&&y>st.mzIn)continue;/* up in the maze, it walks the maze */if(x%2||y%2)continue;const sc=st.cellT[ck(x,y)]*4+f[k]*.3+Math.random()*20;if(sc<bs){bs=sc;best=[x+.5,y+.5]}}
     if(!best)return null;st.pat=best;st.patT=E.t;log(`${why}: walking back to (${best[0].toFixed(0)},${best[1].toFixed(0)})`)}
   st.mode='patrol';return goTo(st.pat[0],st.pat[1],.8)}
 // rainbow bugs: a full heal (hp and armor), once seen. Worth a long detour, hurt or not, even mid-fight (a shorter one then); once it is being chased it is followed out of sight
@@ -728,7 +728,7 @@ function brTick(dt,T){const pl=brPlaces(),P=E.P,p=brAt(P.x,P.y);BR.tot+=dt;
     if(!brLeft(q).length&&!(q.room&&brHidden(q).length)){q.done=true;log(`searched ${q.name} (${q.t.toFixed(0)} s in it)`)}}}
 /* ---- what it could do next, each with a cost (path steps, less a bias); the cheapest is taken and held ---- */
 function brCands(){const P=E.P,c=[],W=E.W,off=k=>BR.off&&BR.off.get(k)>E.t;
-  const add=(kind,key,x,y,bias,o)=>{if(off(key)||!reach(x,y))return;c.push({kind,key,x,y,o,sc:pd(x,y)+bias})};
+  const add=(kind,key,x,y,bias,o)=>{if(off(key)||!reach(x,y)||st.mzIn&&y>st.mzIn&&kind!=='escort')return/* up in the maze: nothing back south of it pulls it out (a player knows the head is in there) */;c.push({kind,key,x,y,o,sc:pd(x,y)+bias})};
   if(st.headAt&&!O.noHead&&(E.ev('typeof skulls!=="undefined"?skulls:[]')||[]).some(e=>!e.studio&&e.st!=='dead'))add('head','head',st.headAt[0],st.headAt[1],-1e4);
   {const b=E.ev('L1.bell'),sc=E.ev('L1.secret&&{st:L1.secret.st}');if(b&&b.rung&&sc&&sc.st!=='shut'&&!st.mzIn)add('wall','wall',b.x,b.y,-500);
     if(b&&!b.rung&&st.seen[Math.floor(b.x)+Math.floor(b.y)*W]&&E.ev('!!(L1.secret&&L1.secret.st==="shut")'))add('bell','bell',b.x,b.y+.6,E.ev('!!(L1.church&&L1.church.woke)')?-400:(BR.hints||[]).some(h=>/bell/.test(h))?-100:40)/* told of the rope by the survivor: it goes and rings it */}/* the dead up and after it: the bell draws them off, so it goes for the rope first */

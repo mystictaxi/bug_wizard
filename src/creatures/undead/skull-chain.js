@@ -259,8 +259,9 @@ function skullOpenYaw(e){let best=e.yaw,bs=-1e9;for(let i=0;i<16;i++){const a=i/
     const sc=L+w*.5-Math.abs(skWrap(a-e.yaw))*.6;if(sc>bs){bs=sc;best=a}}return best}
 function skullShove(e){const cx=e.x-Math.sin(e.yaw||0)*1.6/* side on, the back of the skull reaches out behind it */,dx=P.x-cx,dy=P.y-e.y,d=Math.hypot(P.x-e.x,dy);
   if(dy<0&&dy>-SK_BACK&&Math.abs(dx)<SK_HW){const up=SK_BACK+dy,sd=SK_HW-Math.abs(dx),ny=e.y-SK_BACK,nx=cx+Math.sign(dx||1)*SK_HW;
-    if(up<=sd&&!isSolid(Math.floor(P.x),Math.floor(ny)))P.y=ny;else if(!isSolid(Math.floor(nx),Math.floor(P.y)))P.x=nx;else P.y=ny;return}
-  if(d<SK_R+.3&&d>0){const p=SK_R+.3-d;P.x+=(P.x-e.x)/d*p;P.y+=dy/d*p}}
+    const ox=cx-Math.sign(dx||1)*SK_HW,fr=(x,y)=>!isSolid(Math.floor(x),Math.floor(y));/* never into the rock: past its back, to the near side, the far side, else left where you are */
+    if(up<=sd&&fr(P.x,ny))P.y=ny;else if(fr(nx,P.y))P.x=nx;else if(fr(P.x,ny))P.y=ny;else if(fr(ox,P.y))P.x=ox;return}
+  if(d<SK_R+.3&&d>0){const p=SK_R+.3-d,nx=P.x+(P.x-e.x)/d*p,ny=P.y+dy/d*p;if(!isSolid(Math.floor(nx),Math.floor(P.y)))P.x=nx;if(!isSolid(Math.floor(P.x),Math.floor(ny)))P.y=ny}}
 function skullDeath(e,dt){const d=Math.hypot(P.x-e.x,P.y-e.y);
   skullShove(e);/* still a great lump in the way */
   if(e.st==='dying'){const da=skWrap(-e.yaw);e.yaw+=Math.sign(da)*Math.min(Math.abs(da),dt*3.2);e.dir=skullDir(e.yaw);
