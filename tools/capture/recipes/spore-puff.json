@@ -1,14 +1,26 @@
 {
   "title": "Spore puff: brushing through poison flowers",
-  "note": "Walking through a patch puffs its spores (chartreuse and bruise purple) and adds 4 to the poison bar; each tile then rests 6 s.",
+  "note": "Walking through a patch lets go a few spores, one pixel each, that rise and ride the wind like dandelion fluff; +4 on the poison bar, each tile then rests 6 s.",
   "map": "forest",
-  "view": [8, 5],
+  "view": [
+    8,
+    5
+  ],
   "zoom": 2,
   "each": "{const G=gard,L=[];for(let k=0;k<N;k++)if(G.spr&&G.spr[k]&&G.weed[k])L.push(k);L.sort((a,b)=>Math.hypot(a%W-P.x,(a/W|0)-P.y)-Math.hypot(b%W-P.x,(b/W|0)-P.y));const k=L[window.SPI||0];P.x=k%W+.5;P.y=(k/W|0)+.5;P.d8=0;camX=P.x;camY=P.y;G.sprT=null;P.vx=2;P.vy=0;sporeTick(0)}",
   "cols": [
-    {"label": "Just brushed", "js": ""},
-    {"label": "A moment on", "js": "__step(14)"},
-    {"label": "Another patch", "js": "{const G=gard,L=[];for(let k=0;k<N;k++)if(G.spr[k]&&G.weed[k])L.push(k);const k=L[Math.floor(L.length/2)];P.x=k%W+.5;P.y=(k/W|0)+.5;camX=P.x;camY=P.y;P.vx=2;sporeTick(0)}"}
+    {
+      "label": "Just brushed",
+      "js": ""
+    },
+    {
+      "label": "1 s on",
+      "js": "__step(60)"
+    },
+    {
+      "label": "2.5 s on",
+      "js": "__step(150)"
+    }
   ],
   "settle": 4
 }

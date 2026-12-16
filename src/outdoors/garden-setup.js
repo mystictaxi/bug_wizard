@@ -184,15 +184,17 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   for(const S of G.statues)stamp(S.x+S.w/2+.25,S.y+S.h+.6,1.1,.9+(S.big?.5:0),.75);
   for(const R of G.rocks)stamp(R.x+R.w/2+.2,R.y+R.d+.4,R.w*.55+.2,.6+R.d*.2,.65);for(const Bu of G.bushes)stamp(Bu.x+Bu.w/2+.15,Bu.y+1.3,Bu.w*.5+.3,.5,.55);for(const Lg of G.logs||[])stamp(Lg.x+Lg.w/2+.2,Lg.y+1.3,Lg.w*.55,.55,.6);
   for(const S of L1C)if(S.r===G.r)stamp(S.x+S.s/2+.2,S.y+S.s+.2+(S.hv||S.h)*.3,S.s*.5+.1,(S.hv||S.h)*.35+.2,.65)}
-// the forest's wild flowers: loose drifts of one flowering plant in one or two of the five colours (GFLW), among the long grass.
-// Their own random stream, so nothing else in the forest moves
-function gFlowers(G,rx,ry,rw,rh){G.spr=new Uint8Array(N);const rn=gRng(90127),KS=['umbel','bell','fox','thrift','thistle'],by={};GPK.forEach((n,i)=>{const[k,c]=n.split(':');if(c)(by[k]=by[k]||[]).push(i)});
-  const nd=Math.round(rw*rh/40);for(let q=0,tr=0;q<nd&&tr<nd*20;tr++){const px=rx+2+rn()*(rw-4),py=ry+2+rn()*(rh-4),pr=1.2+rn()*1.6,L=by[KS[Math.floor(rn()*KS.length)]],c1=L[Math.floor(rn()*L.length)],c2=rn()<.3?L[Math.floor(rn()*L.length)]:c1;let n=0;
-    for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(!G.grass[k]||G.path[k]||solid[k]||(G.wet&&G.wet[k])||Math.hypot(x+.5-px,y+.5-py)>=pr||rn()>.6)continue;G.weed[k]=1+(rn()<.7?c1:c2);G.spr[k]=1;n++}
-    if(n)q++}}
+// the forest's wild flowers: dense patches here and there with every kind and colour mixed together (like an overgrown flower bed),
+// and single flowers standing alone between them. Their own random stream, so nothing else in the forest moves
+function gFlowers(G,rx,ry,rw,rh){G.spr=new Uint8Array(N);const rn=gRng(90127),AL=[];GPK.forEach((n,i)=>{if(n.includes(':'))AL.push(i)});
+  const ok=(x,y)=>{if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)return false;const k=x+y*W;return!!G.grass[k]&&!G.path[k]&&!solid[k]&&!(G.wet&&G.wet[k])},put=k=>{G.weed[k]=1+AL[Math.floor(rn()*AL.length)];G.spr[k]=1};
+  const np=Math.round(rw*rh/220);for(let q=0,tr=0;q<np&&tr<np*30;tr++){const px=rx+3+rn()*(rw-6),py=ry+3+rn()*(rh-6),ax=2.2+rn()*2,ay=1.6+rn()*1.4,ph=rn()*6.283;let n=0;
+    for(let y=Math.floor(py-ay-1);y<=py+ay+1;y++)for(let x=Math.floor(px-ax-1);x<=px+ax+1;x++){if(!ok(x,y))continue;const dx=(x+.5-px)/ax,dy=(y+.5-py)/ay,an=Math.atan2(dy,dx),d=Math.hypot(dx,dy)/(1+.25*Math.sin(an*3+ph));/* a wandering edge, thinning out */if(d>1.15||rn()>(d<.7?.8:.45))continue;put(x+y*W);n++}
+    if(n>4)q++}
+  const ns=Math.round(rw*rh/90);for(let q=0,tr=0;q<ns&&tr<ns*20;tr++){const x=Math.floor(rx+2+rn()*(rw-4)),y=Math.floor(ry+2+rn()*(rh-4));if(!ok(x,y)||G.spr[x+y*W])continue;put(x+y*W);q++}}
 // brushing through a patch puffs its spores: a little cloud and a nudge on the poison bar (Gage, Dec 16). Each patch tile puffs once, then rests
 const SPORE={pois:4/* bar per puff (100 = full) */,rest:6/* s before that tile puffs again */,speed:.6/* how fast you must be moving */,cols:['#b8cc48','#8474dc','#a8c030']};
 function sporeTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.spr||state!=='play'||STUDIO||P.fly||P.z>.3)return;if(Math.hypot(P.vx,P.vy)<SPORE.speed)return;
   G.sprT=G.sprT||new Float32Array(N);for(const[a,b]of[[0,0],[-.35,0],[.35,0]]){const k=Math.floor(P.x+a)+Math.floor(P.y+b)*W;if(!G.spr[k]||!G.weed[k]||t<G.sprT[k])continue;G.sprT[k]=t+SPORE.rest;
-    const cx=k%W+.5,cy=(k/W|0)+.5;for(let i=0;i<16;i++){const an=Math.random()*6.283,v=rnd(.4,1);const sx=(i%2?1:-1)*rnd(.55,1.1);parts.push({x:P.x+sx,y:P.y-rnd(0,1.3)/* off the flower heads, either side of him */,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.5-rnd(.2,.5),life:rnd(1,1.6),c:SPORE.cols[i%3],s:rnd(.12,.19),keep:1})}
+    const cx=k%W+.5,cy=(k/W|0)+.5;for(let i=0;i<10;i++){const sx=(i%2?1:-1)*rnd(.4,1);parts.push({x:P.x+sx,y:P.y-rnd(.2,1.2)/* off the flower heads, either side of him */,vx:rnd(-.3,.3),vy:-rnd(.2,.5),life:rnd(3,4.5),c:SPORE.cols[i%3],s:.06/* one art pixel */,keep:1,wind:1,ph:rnd(0,6.283)})}
     if(typeof poisOn==='function'&&poisOn())P.pois=Math.min(100,(P.pois||0)+SPORE.pois)}}

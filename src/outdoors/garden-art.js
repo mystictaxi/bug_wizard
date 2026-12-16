@@ -245,11 +245,11 @@ function gWeedSpr(){if(GWS)return GWS;const tint=(c,col)=>{const d=document.crea
 // ---- plants of every height among the grass: the old weeds, ferns, reeds by the puddles, foxglove spikes, thistles, broad docks, little sprigs.
 // Each baked per bend (like the grass) with the silhouettes the light model lays over it. GPK lists them: kind, w, h, anchor
 let GPS=null;const GPK=['weed','weed','weed','weed','weed','fern','fern','reed','reed','fox','fox','thistle','dock','dock','sprig','sprig','umbel','umbel','bell','bell','clover','clover','burdock','burdock','burdock','butterbur','butterbur','reed','reed','reed','reed','thrift','thrift','bane','bane',
-  'umbel:flesh','umbel:blood','umbel:rot','umbel:bile','bell:bruise','bell:bile','bell:flesh','fox:flesh','fox:bruise','fox:blood','thrift:flesh','thrift:rot','thrift:bile','thrift:bruise','thistle:bruise','thistle:blood'];/* the forest's wild flowers: the same plants with their flowers in one of five colours (GFLW), laid by gFlowers (garden-setup.js) */
+  'umbel:bruise','umbel:sky','umbel:rot','umbel:bile','bell:bruise','bell:sky','bell:flesh','fox:flesh','fox:bruise','fox:rot','thrift:sky','thrift:rot','thrift:bile','thrift:bruise','thistle:bruise','thistle:sky'];/* the forest's wild flowers: the same plants with their flowers in one of five colours (GFLW), laid by gFlowers (garden-setup.js) */
 // the wild flowers' five sick colours: dark, mid, light petals, then the clashing spots on them and the sap that hangs off them (Gage, Dec 16: poisonous,
 // not pretty); drawn at alpha 254 like the crags' flowers so the NES look keeps them (black out of the light). Chartreuse is the forest mist's colour
 const GFLW={flesh:['#8c2c58','#c4507c','#e07c9c','#a8c030','#a8c030'],blood:['#7c1c24','#b42c34','#d85450','#000000','#a8c030'],rot:['#8c4418','#c8702c','#e49c50','#3c1c48','#a8c030'],
-  bile:['#5c7018','#90a828','#b8cc48','#5c2c88','#5c2c88'],bruise:['#3c2c88','#5c4cbc','#8474dc','#a8c030','#a8c030']};
+  bile:['#5c7018','#90a828','#b8cc48','#5c2c88','#5c2c88'],bruise:['#3c2c88','#5c4cbc','#8474dc','#a8c030','#a8c030'],sky:['#24587c','#4ca0cc','#80c4e0','#5c2c88','#a8c030']};
 function gPlantSpr(){if(GPS)return GPS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
   const W5=gWeedSpr();GPS=[];
   const ST='#132620',SB='#1a2e27',LF='#1c3a30',LT='#28503e',DK='#0b1814';

@@ -1,17 +1,36 @@
 {
-  "title": "Forest wild flowers in place",
-  "note": "The player beside the nearest drifts of wild flowers, his torch lighting them. CRT off / on.",
+  "title": "Forest poison flowers in place",
+  "note": "The three thickest mixed patches (every kind and colour together), the player standing in each with his torch. CRT off / on.",
   "map": "forest",
-  "view": [14, 9],
-  "each": "{const G=gard,F=new Set(GPK.map((n,i)=>n.includes(':')?i+1:0).filter(Boolean)),L=[];for(let k=0;k<N;k++)if(G.weed[k]&&F.has(G.weed[k]))L.push(k);L.sort((a,b)=>Math.hypot(a%W-P.x,(a/W|0)-P.y)-Math.hypot(b%W-P.x,(b/W|0)-P.y));const k=L[window.WFI||0];P.x=k%W+.5-1.2;P.y=(k/W|0)+1.3;P.d8=2;camX=P.x;camY=P.y}",
+  "view": [
+    14,
+    9
+  ],
+  "each": "",
   "rows": [
-    {"label": "Nearest drift", "js": ""},
-    {"label": "Another", "js": "window.WFI=60;{const G=gard,F=new Set(GPK.map((n,i)=>n.includes(':')?i+1:0).filter(Boolean)),L=[];for(let k=0;k<N;k++)if(G.weed[k]&&F.has(G.weed[k]))L.push(k);const k=L[Math.floor(L.length/2)];P.x=k%W+.5-1.2;P.y=(k/W|0)+1.3;camX=P.x;camY=P.y}"},
-    {"label": "A third", "js": "{const G=gard,F=new Set(GPK.map((n,i)=>n.includes(':')?i+1:0).filter(Boolean)),L=[];for(let k=0;k<N;k++)if(G.weed[k]&&F.has(G.weed[k]))L.push(k);const k=L[Math.floor(L.length*.8)];P.x=k%W+.5-1.2;P.y=(k/W|0)+1.3;camX=P.x;camY=P.y}"}
+    {
+      "label": "Patch 1",
+      "js": "{const G=gard,S=[];for(let k=0;k<N;k++){if(!G.spr||!G.spr[k]||!G.weed[k])continue;let n=0;for(let b=-2;b<=2;b++)for(let a=-3;a<=3;a++)if(G.spr[k+a+b*W]&&G.weed[k+a+b*W])n++;S.push([n,k])}S.sort((a,b)=>b[0]-a[0]);const T=[];for(const[n,k]of S){if(T.every(q=>Math.hypot(q%W-k%W,(q/W|0)-(k/W|0))>20))T.push(k);if(T.length>2)break}const k=T[0];P.x=k%W+.5;P.y=(k/W|0)+1.2;P.d8=0;camX=P.x;camY=P.y-1}"
+    },
+    {
+      "label": "Patch 2",
+      "js": "{const G=gard,S=[];for(let k=0;k<N;k++){if(!G.spr||!G.spr[k]||!G.weed[k])continue;let n=0;for(let b=-2;b<=2;b++)for(let a=-3;a<=3;a++)if(G.spr[k+a+b*W]&&G.weed[k+a+b*W])n++;S.push([n,k])}S.sort((a,b)=>b[0]-a[0]);const T=[];for(const[n,k]of S){if(T.every(q=>Math.hypot(q%W-k%W,(q/W|0)-(k/W|0))>20))T.push(k);if(T.length>2)break}const k=T[1];P.x=k%W+.5;P.y=(k/W|0)+1.2;P.d8=0;camX=P.x;camY=P.y-1}"
+    },
+    {
+      "label": "Patch 3",
+      "js": "{const G=gard,S=[];for(let k=0;k<N;k++){if(!G.spr||!G.spr[k]||!G.weed[k])continue;let n=0;for(let b=-2;b<=2;b++)for(let a=-3;a<=3;a++)if(G.spr[k+a+b*W]&&G.weed[k+a+b*W])n++;S.push([n,k])}S.sort((a,b)=>b[0]-a[0]);const T=[];for(const[n,k]of S){if(T.every(q=>Math.hypot(q%W-k%W,(q/W|0)-(k/W|0))>20))T.push(k);if(T.length>2)break}const k=T[2];P.x=k%W+.5;P.y=(k/W|0)+1.2;P.d8=0;camX=P.x;camY=P.y-1}"
+    }
   ],
   "cols": [
-    {"label": "CRT off", "js": "RETRO.m=0"},
-    {"label": "CRT on", "js": "RETRO.m=1"}
+    {
+      "label": "CRT off",
+      "js": "RETRO.m=0"
+    },
+    {
+      "label": "CRT on",
+      "js": "RETRO.m=1"
+    }
   ],
-  "settle": 12
+  "settle": 12,
+  "anchor": "[P.x,P.y-1]"
 }
