@@ -24,10 +24,10 @@ const run=()=>{
     const onBr=HLT.hi&&(HLT.br[k]>>(HLT.hi-1)&1),side=[-1,1].some(a=>HLT.br[k+a]>>hi)/* right beside a higher bridge: its rail is over his shoulder */,nv=onBr||side/* on a bridge its front rope is meant to cross him */||gard.rocks.some(o=>(o.vent||o.bone)&&Math.abs(o.x+.5-P.x)<2&&o.y-P.y>-1&&o.y-P.y<3);/* behind a tall spire: hidden is right */R.push([x,y,hi,shoot(),over,north,nv?1:0])}
   return JSON.stringify(R)};
 const res=JSON.parse(await p.evaluate(src=>EV(src),'('+run.toString()+')()'));
-const free=res.filter(r=>!r[4]&&!r[5]).map(r=>r[3]).sort((a,b)=>a-b),ref=free[Math.floor(free.length*.75)]||1;
-const bad=[];for(const[x,y,hi,n,over,north,nv]of res){const v=n/ref;if(over&&v>.85)bad.push({x,y,hi,v:+v.toFixed(2),why:'showing under a higher bridge'});else if(!over&&!north&&!nv&&v<.75)bad.push({x,y,hi,v:+v.toFixed(2),why:'hidden in the open'});else if(north&&v>.97)bad.push({x,y,hi,v:+v.toFixed(2),why:'standing over a higher cap just south of him'})}
-fs.writeFileSync(path.join(out,'clip.json'),JSON.stringify({ref,tested:res.length,bad},null,0));
-console.log('tested',res.length,'ref px',ref,'flagged',bad.length);const by={};for(const B of bad)by[B.why]=(by[B.why]||0)+1;console.log(by);if(errs.length)console.log('errors',errs.slice(0,3));
+const pct=L=>{L=L.sort((a,b)=>a-b);return L[Math.floor(L.length*.75)]||1},free=res.filter(r=>!r[4]&&!r[5]),ref=pct(free.map(r=>r[3])),refH=[0,1,2].map(h=>{const L=free.filter(r=>r[2]===h).map(r=>r[3]);return L.length>20?pct(L):ref});/* per height: the ground and the tops differ in how much of him shows against them */
+const bad=[];for(const[x,y,hi,n,over,north,nv]of res){const v=n/refH[hi];if(over&&v>.85)bad.push({x,y,hi,v:+v.toFixed(2),why:'showing under a higher bridge'});else if(!over&&!north&&!nv&&v<.75)bad.push({x,y,hi,v:+v.toFixed(2),why:'hidden in the open'});else if(north&&v>.97)bad.push({x,y,hi,v:+v.toFixed(2),why:'standing over a higher cap just south of him'})}
+fs.writeFileSync(path.join(out,'clip.json'),JSON.stringify({ref,refH,tested:res.length,bad},null,0));
+console.log('tested',res.length,'ref px',refH.join('/'),'flagged',bad.length);const by={};for(const B of bad)by[B.why]=(by[B.why]||0)+1;console.log(by);if(errs.length)console.log('errors',errs.slice(0,3));
 // crops of the first few of each kind
 let i=0;const seen={};for(const B of bad){if((seen[B.why]=(seen[B.why]||0)+1)>4)continue;await p.evaluate(src=>EV(src),`P.x=${B.x}+.5;P.y=${B.y}+.5;HLT.hi=${B.hi};camX=P.x;camY=P.y;draw()`);await p.screenshot({path:path.join(out,`bad${i++}.png`),clip:{x:440,y:200,width:400,height:400}})}
 await b.close()})();
