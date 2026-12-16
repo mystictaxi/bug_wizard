@@ -115,6 +115,7 @@ const HLLAY={t1:[[2,33,15,59],[2,43,21,51],[34,33,48,59],[28,43,48,51],[18,30,30
 function hlLayMask(rects,w,h,s){const m=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=(gVN(i/4.5,j/4.5,s)-.5)*2.4;for(const[x0,y0,x1,y1]of rects){const cx=(x0+x1)/2,cy=(y0+y1)/2,hx=(x1-x0)/2+.5,hy=(y1-y0)/2+.5,r=Math.min(3,hx,hy),qx=Math.max(Math.abs(i-cx)-hx+r,0),qy=Math.max(Math.abs(j-cy)-hy+r,0),d=Math.hypot(qx,qy)-r+Math.min(0,Math.max(Math.abs(i-cx)-hx,Math.abs(j-cy)-hy)+r);if(d<(n-1.2)*.55-.1){m[i+j*w]=1;break}/* edges wander inward only, so the paths between stay open */}}return m}
 function hlUp(R){return R.bridge&&HLT&&R.lv===HLT.hi}/* a bridge at the height you stand: you're on it or could be, so it lies under you */
 function hlSlack(x,y){if(!HLT||!LDG||P.drop||LDG.F!==HLT.F&&LDG.F!==HLT.F2)return 0;const tx=Math.floor(x),k=tx+Math.floor(y)*W,q=tx+Math.floor(y-.5)*W;if(q===k||HLT.F[k]||HLT.hs[k]||HLT.br[k]||HLT.F[q]||HLT.hs[q]||HLT.br[q])return 0;const cur=[0,3,5][HLT.hi];return HLT.E0[q]===cur&&HLT.E0[k]>cur?.5:0}/* how far in behind a higher cap's back rim you stand: half a tile, hidden by it */
+function hlSideFit(){if(!HLT||!LDG||P.drop||P.fly||LDG.F!==HLT.F&&LDG.F!==HLT.F2)return;const BW=.3,cy=Math.floor(P.y-(P._hs||0)),a=Math.floor(P.x)+cy*W;for(const d of[-1,1]){const tx=Math.floor(P.x+d*BW),k=tx+cy*W;if(k===a||ldgOk(a,k)!==0)continue;P.x=d>0?tx-BW-.001:tx+1+BW+.001;if(P.vx*d>0)P.vx=0}}/* his body has width: beside a higher cap or a face his shoulder stops at its edge, he doesn't sink into it */
 function hlPH(){if(!HLT||!P)return 0;return hlLv(Math.floor(P.x)+Math.floor(P.y-(P._hs||0))*W)/2}/* the height you stand at, in tiles */
 function hlRel(R){if(!HLT)return 3;return R.lv*2+1-hlPH()}
 function hlBelow(R){if(!HLT||!R.hl)return false;if(R.bridge)return hlRel(R)<=0;if(R.cliff)return hlPH()>=(R.tier===2?5:3);return false}/* lower than where you stand: never drawn over you *//* how far above you a bridge is, in tiles */
@@ -154,6 +155,13 @@ function hlSAt(gx,gy,t){const M=HLM,S=t===2?M.s2:M.s1;if(!S)return-1;const fx=gx
 function hlDist(m,w,h){const D=new Float32Array(w*h).fill(1e9),q=[];for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=i+j*w;if(!m[k]){D[k]=0;q.push(k)}else if(i===0||j===0||i===w-1||j===h-1){D[k]=1;q.push(k)}}
   for(let pass=0;pass<2;pass++)for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=i+j*w;if(!m[k])continue;let best=D[k];for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=w||y>=h)continue;best=Math.min(best,D[x+y*w]+(a&&b?1.41:1))}D[k]=best}
   for(let j=h-1;j>=0;j--)for(let i=w-1;i>=0;i--){const k=i+j*w;if(!m[k])continue;let best=D[k];for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=w||y>=h)continue;best=Math.min(best,D[x+y*w]+(a&&b?1.41:1))}D[k]=best}return D}
+// a cliff wall's lumps: the face cut into rounded boulders (cells round jittered seeds, wider than tall), each black, with a lit edge on its upper
+// left side (3 = the stroke, 1 = a dither behind it) and a black crease between lumps. Returns -1 for black.
+function hlLump(gx,gy){const CX=19,CY=12,hs=(a,b,s)=>{const v=Math.sin(a*12.9898+b*78.233+s*3.1)*43758.5453;return v-Math.floor(v)},cx=Math.floor(gx/CX),cy=Math.floor(gy/CY);let d1=1e9,d2=1e9,sx1=0,sy1=0;
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=cx+a,j=cy+b,sx=(i+.15+hs(i,j,1)*.7+(j&1)*.5)*CX,sy=(j+.2+hs(i,j,2)*.6)*CY,d=Math.hypot((gx-sx)/CX,(gy-sy)/CY)*10;if(d<d1){d2=d1;d1=d;sx1=sx;sy1=sy}else if(d<d2)d2=d}
+  const e=d2-d1,up=(gy-sy1)/CY*1.3+(gx-sx1)/CX*.6/* toward the upper left: negative */;
+  if(e<.9)return -1;/* the crease */if(up<-.25&&e<2.2)return e<1.6?3:2;/* the lit stroke over the lump's top */if(up<-.1&&e<3&&((gx+gy)&1))return 1;/* a dither behind it */
+  if(up>.3&&e<1.8)return -1;return d1<2.2&&hs(gx>>1,gy>>1,9)<.3&&((gx+gy)&1)?0:-1/* the lump's body: black, a speck at its heart */}
 function gCliffArt(R){if(R.cart)return R.cart;const x=R.x,y0=R.y,y1=R.sy1??R.y+R.d-1/* the run's foot (a piece may be only an upper slice of it) */,h=R.h,W0=16,H0=R.d*16,ox=x*16,oy=y0*16;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int8Array(W0*H0).fill(-1);
   const hsG=(a,b,s)=>{const v=Math.sin(a*12.9898+b*78.233+s*3.1)*43758.5453;return v-Math.floor(v)};
@@ -169,7 +177,7 @@ function gCliffArt(R){if(R.cart)return R.cart;const x=R.x,y0=R.y,y1=R.sy1??R.y+R
     if(gy<ft(gx)-1){/* the cap: growth bands following its rim, a pale rim, darker toward the middle */const d=hlEdgeD(gx,gy,tr)+(gVN(gx/11,gy/11,17)-.5)*5;if(d<3)T[q]=3;else T[q]=d<5?2:((gx*7+gy*13)%23===0?2:1)/* a plain top: only the pale rim, no bands (bands read as steps) */}
     else if(gy<=ft(gx)+2)T[q]=3;/* the rim's edge */
     else if(gy<=ft(gx)+4)T[q]=2;/* the cap's thickness */
-    else{/* the underside: gills in its shadow, fading out to black */const f=(gy-ft(gx)-5)/Math.max(6,FY[px]-ft(gx)-5),gl=((gx+Math.floor((gy-ft(gx))/9))%3)===0;T[q]=f>.62?(((gx+gy)&1)||f>.8?-4:0):gl?0:f<.25?2:1}}
+    else{/* the wall: black rock in chunky lumps, each picked out only by a lit stroke along its top and left edge (NES style), fading toward the foot */const f=(gy-ft(gx)-5)/Math.max(6,FY[px]-ft(gx)-5),L=hlLump(gx,gy);T[q]=L<0?-4:f>.78&&L<2?((gx+gy)&1?-4:0):L}}
   // drips hanging off the rim: a thin run of the cap's own stuff with a drop at its end
   for(let px=0;px<W0;px++){const gx=ox+px;if(hsG(gx,y1,31)<.86||!rock(gx,(y1+1)*16-h*16+2))continue;const L=5+Math.floor(hsG(gx,y1,32)*Math.min(20,h*16-10)),y=ft(gx)+3;for(let k=0;k<L;k++){const ly=y+k-oy;if(ly<0||ly>=H0)continue;const q=px+ly*W0;if(T[q]===-1)continue;T[q]=k===L-1?3:2}}
   // the outline: on the true edges of the mass (north and the open sides), never at its foot
@@ -255,7 +263,7 @@ function gStairArt(R){const rows=R.rows,yTop=rows[0].y,wx=R.x+R.w/2,X0=Math.min(
   const put=(x,y,C)=>{if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
   const cx0=(R.nx+1-wx)*16+half/* the notch's middle: every arc is centred near it */;let prev=null;
   rows.forEach((r,j)=>{const pl=Math.round((r.x-wx)*16+half),pr=Math.round((r.x+r.w-wx)*16+half),c=(pl+pr)/2*.5+cx0*.5,hw=Math.max(c-pl,pr-c)+1,y0=(r.y-yTop)*16+PT,yb=y0+13,curl=Math.min(30,8+hw*.45),last=j===rows.length-1,fr=new Float32Array(W0).fill(-1);
-    for(let px=pl-1;px<=pr;px++){const u=Math.min(1,Math.abs(px-c)/hw),lift=curl*(1-Math.sqrt(Math.max(0,1-u*u))),yF=Math.round(yb-lift+Math.sin(px/6+ph+j)*1.1);
+    for(let px=pl;px<pr;px++){const u=Math.min(1,Math.abs(px-c)/Math.max(2,px<c?c-pl:pr-1-c))/* each side curls all the way up at its own end */,lift=curl*(1-Math.sqrt(Math.max(0,1-u*u))),yF=Math.round(yb-lift+Math.sin(px/6+ph+j)*1.1);
       let yS=prev&&prev[px]>=0?prev[px]+5:Math.min(y0-6,yF-10);if(yF-yS<3)yS=yF-3;/* a crescent: from under the step above (its riser) to its own rim; out at the ends a thin lip curling up the face */fr[px]=yF;
       for(let py=yS;py<=yF;py++){const d=yF-py;put(px,py,d<2?(u>.9?HL_R[2]:HL_R[3]):u>.82?HL_R[1]:HL_R[2])}/* the shelf's top, its lit rim along the arc, rounding off at the ends */
       const rh=Math.max(2,Math.round(7*(1-u*u)));for(let k=1;k<=rh;k++){const py=yF+k;if(last&&k>rh-3&&((px+py)&1))continue;put(px,py,k===rh&&!last?HL_R[0]:(px%3===0?HL_R[0]:HL_R[1]))}/* the riser under the rim: gills thinning out to the ends; the last one sinks into the ground */
