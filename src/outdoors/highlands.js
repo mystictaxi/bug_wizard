@@ -193,7 +193,7 @@ function gCliffArt(R){if(R.cart)return R.cart;const x=R.x,y0=R.y,y1=R.sy1??R.y+R
   // the torch's rim: down the face's open side only
   const side=d=>{const s=document.createElement('canvas');s.width=W0;s.height=H0;const sg=s.getContext('2d'),sd=sg.createImageData(W0,H0),SD=sd.data;for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const q=px+py*W0,gx=ox+px,gy=oy+py;if(T[q]<0||T[q]>=10||gy<ft(gx)+2||FY[px]-gy<=9)continue;if(rock(gx+d,gy)&&rock(gx+2*d,gy))continue;SD[q*4]=208;SD[q*4+1]=106;SD[q*4+2]=80;SD[q*4+3]=255}sg.putImageData(sd,0,0);return s};
   for(let q=0;q<W0*H0;q++){if(T[q]===-1)continue;const C=T[q]===-2?CRG_K:T[q]<0?[4,4,5]:T[q]>=10?CRG_LCH[Math.min(CRG_LCH.length-1,T[q]-10)]:HL_R[Math.min(3,T[q])];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255}
-  const rimC=document.createElement('canvas');rimC.width=W0;rimC.height=H0;{const rg=rimC.getContext('2d'),rd=rg.createImageData(W0,H0),RD=rd.data,C=HL_R[2];let any=0;
+  const rimC=document.createElement('canvas');rimC.width=W0;rimC.height=H0;{const rg=rimC.getContext('2d'),rd=rg.createImageData(W0,H0),RD=rd.data,C=[78,30,62];let any=0;
     for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const q=px+py*W0;if(T[q]===-1)continue;const gx=ox+px,gy=oy+py;if(!(gy<ft(gx)+2))continue;
       const edge=!rock(gx-1,gy)||!rock(gx+1,gy)||!rock(gx,gy-1)||gy>=ft(gx)-1||(tr===1&&hlRockAt((gx+1)>>4,gy>>4,2)!==hlRockAt(gx>>4,gy>>4,2)&&false);if(!edge)continue;RD[q*4]=C[0];RD[q*4+1]=C[1];RD[q*4+2]=C[2];RD[q*4+3]=255;any=1}
     rg.putImageData(rd,0,0);if(!any)rimC.width=0}/* the edge of the high ground, traced all the way round: seen even out of the torchlight, so you always know where a plateau begins and ends */

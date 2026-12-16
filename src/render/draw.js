@@ -472,7 +472,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   ctx.restore();
   drawLights(i0,i1,j0,j1,vis);
   drawGlints(vis);if(NESA&&!gard)nesMoths(vis);/* outdoors they go on after the wall pass, over the grass */
-  ctx.save();ctx.translate(shx,shy);drawWaterGlint(i0,i1,j0,j1);drawPitDark(i0,i1,j0,j1);
+  ctx.save();ctx.translate(shx,shy);if(HLT)hlRimQ();drawWaterGlint(i0,i1,j0,j1);drawPitDark(i0,i1,j0,j1);
   /* the cracks: drawn after the light layer, so they stay pure black (no torch warmth or haze on them) and their eyes red. The player's lit copy still draws over them */
   for(const n of nests){if(n.covered||n.kind==='mound'||n.state==='dead'||NESTB(n)||!vis(n.tx,n.ty,2))continue;const x=X(n.tx+.5),y=Y(n.ty+.5),c=n.th.col;ctx.save();if(n.flash>0)ctx.globalAlpha=.6;
 const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Math.max(1.5,TS*.07);ctx.beginPath();ctx.moveTo(cx-sz*.5,cy-sz*.2);ctx.lineTo(cx-sz*.15,cy+sz*.05);ctx.lineTo(cx+sz*.05,cy-sz*.15);ctx.lineTo(cx+sz*.5,cy+sz*.18);ctx.moveTo(cx-sz*.15,cy+sz*.05);ctx.lineTo(cx-sz*.05,cy+sz*.4);ctx.stroke()};
