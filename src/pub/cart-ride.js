@@ -17,6 +17,7 @@ const RIDE_CRAWL=['Long ago, something fell from the sky and crashed into the se
   'Your mother believed the thing at the bottom of the sea was the source of the poison. She spent her life searching for it.','',
   'She found where it lay, but years of breathing the poison mist took her before she could reach it.','',
   'Now you, her only child, are on your way to finish what she started.'];
+const RIDE_CRAWL_COL='#c0a4ec';/* light purple, a pale step of the poison bar's */
 const RIDE_STOP=[{who:'driver',look:1,text:"I WON'T GO ANY FURTHER."}];
 const RIDE_WHO={driver:{name:'DRIVER',face:'driver'},you:{name:'YOU',face:'you'}};
 const RIDE_K={x0:16,v:1.7/* tiles a second at a walk */,lead:2.6/* riding before the first line */,cps:32/* letters a second */,hold:1.9/* a line stays this long once typed (any key moves on sooner) */,
@@ -163,13 +164,13 @@ function rideDraw(){const c=RIDEC;if(!c)return;const on=state==='play'&&(RIDE||R
       g.fillStyle=P_.P;g.fillRect(fx-PU,fy-PU,pw+2*PU,pw+2*PU);g.drawImage(faceCan(sp.face),0,0,32,32,fx,fy,pw,pw);
       const tx=fx+pw+PU+Math.round(pad*1.5);let u=U;/* a long line that needs a fourth row steps down a size */while(u>2&&tWrap(ln.text,Math.max(8,Math.floor((vx+vw-tx-pad)/(7*u)))).length>3)u--;const cols=Math.max(8,Math.floor((vx+vw-tx-pad)/(7*u)));tBig(g,sp.name,tx,fy,u,P_.T);tWrap(ln.text,cols).slice(0,3).forEach((l,i)=>{const n=Math.max(0,Math.min(l.length,Math.floor(R.tp)-tWrap(ln.text,cols).slice(0,i).reduce((a,q)=>a+q.length+1,0)));if(n)tBig(g,l.slice(0,n),tx,fy+10*u*(i+1)+2*u,u,P_.w)})}}
   if(RIDEFADE>.003){g.fillStyle=`rgba(0,0,0,${Math.min(1,RIDEFADE).toFixed(3)})`;g.fillRect(0,0,w,h)}}
-// the crawl: white words on black, the rows centred, gliding up a screen pixel at a time
+// the crawl: light purple words on black, the rows centred, gliding up a screen pixel at a time
 function rideCrawlDraw(g,w,h,dp){const R=RIDE,K=RIDE_K,P_=TALK_PAL,V=VIEW,vx=Math.round((V.on?V.x:0)*dp),vy=Math.round((V.on?V.y:0)*dp),vw=V.on?Math.round(V.w*dp):w,vh=V.on?Math.round(V.h*dp):h;
-  g.fillStyle='#000';g.fillRect(0,0,w,h);const ph=VW<700,U=Math.max(Math.round(dp)*2,Math.floor(vw/(7*K.crawlCols))),cols=Math.floor((vw-8*U)/(7*U)),lh=11*U,gap=6*U;
+  g.fillStyle='#000';g.fillRect(0,0,w,h);const ph=VW<700,U=Math.max(Math.round(dp)*2,Math.floor(vw/(7*K.crawlCols))),cols=Math.floor((vw-8*U)/(7*U)),lh=11*U,gap=18*U/* between paragraphs */;
   const rows=[];for(const p of RIDE_CRAWL){if(!p){rows.push(null);continue}let L=tWrap(p.toUpperCase(),cols);for(let c=cols-1;c>cols-8&&L.length>1&&L[L.length-1].length<8;c--)L=tWrap(p.toUpperCase(),c);/* no word left alone on the last row */for(const l of L)rows.push(l)}
   let offL=0;{let k=rows.lastIndexOf(null);for(let i=0;i<=k;i++)offL+=rows[i]===null?gap:lh}const hL=(rows.length-1-rows.lastIndexOf(null))*lh-(lh-7*U);
   const th0=Math.round(rideBars().top*dp),t0=vy+th0,t1=vy+vh/* rows slide up out of the view's bottom edge and away under the top bar */,cx=vx+Math.round(vw/2),sH=t1+offL+hL/2-Math.round((t0+t1)/2)/* scrolled this far, the last paragraph sits in the middle */,hP=K.crawlHold*K.crawlV*lh,sR=R.ct*K.crawlV*lh,y0=t1-Math.floor(sR<sH?sR:sR<sH+hP?sH:sR-hP);/* whole screen pixels, so it glides */let y=y0;
-  g.save();g.beginPath();g.rect(vx,t0,vw,t1-t0);g.clip();for(const l of rows){if(l===null){y+=gap;continue}if(y<t1&&y+7*U>t0)tBigA(g,l,cx,y,U,EVT_COL,null,'center');y+=lh}g.restore();
+  g.save();g.beginPath();g.rect(vx,t0,vw,t1-t0);g.clip();for(const l of rows){if(l===null){y+=gap;continue}if(y<t1&&y+7*U>t0)tBigA(g,l,cx,y,U,RIDE_CRAWL_COL,null,'center');y+=lh}g.restore();
   R.crawlGone=y<t0;
   const PU=Math.max(1,Math.round((ph?2:4)*dp)),pad=3*PU,lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*7-1)*PU,th=Math.round(rideBars().top*dp),sx=vx+vw-pad-sw,sy=vy+Math.round((th-7*PU)/2);
   tBig(g,lab,sx,sy,PU,P_.P);R.skipB=[(sx-pad)/dp,vy/dp,(sw+pad*2)/dp,th/dp]}
