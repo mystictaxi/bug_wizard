@@ -162,6 +162,13 @@ function hlLump(gx,gy){const CX=24,CY=13,hs=(a,b,s)=>{const v=Math.sin(a*12.9898
   const e=d2-d1,up=(gy-sy1)/CY*1.3+(gx-sx1)/CX*.6/* toward the upper left: negative */;
   if(e<.9)return -1;/* the crease */if(up<-.25&&e<2.2)return 3;/* the lit stroke over the lump's top */if(up>.3&&e<2)return 0;/* its shadowed underside */
   return up<-.05?2:up<.3?1:((gx+gy)&1?0:1)/* the lump's body: lit, in colour (the faces carry the colour; the tops stay dark) */}
+// a cliff face in the forest ledges' rock (ldgArt), in the highlands' pink: blocks split by vertical joints, each with its strata stepped a little off
+// its neighbour's; every band's top juts out and catches the light, the body darkening down to a shadow line under the next band
+function hlStrata(gx,gy,ln){const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(s||0)*3.7)*43758.5453;return v-Math.floor(v)},b=Math.floor((gx+Math.floor(hs(Math.floor(gx/40),1,3)*10))/18),B0=b*18-Math.floor(hs(Math.floor(gx/40),1,3)*10),off=Math.floor(hs(b,2,11)*6),bh=4.5+hs(b,3,11)*3,jt=hs(b,5,12)<.6;
+  const r=gy-ln,yy=r+off+(gx-B0)*.14*(hs(b,4,11)-.5)+gVN(gx*.07,gy*.05,2)*4+gVN(gx*.2,gy*.3,7)*1.4,bi=Math.floor(yy/bh),bp=yy/bh-bi;
+  let v=bp<.16?.66:bp<.3?.48:bp>.86?.14:.36-(bp-.3)*.25;v+=(gVN(gx*.3,gy*.3,9)-.5)*.16;if(gVN(gx*.15,gy*.1,14)>.72)v-=.08;
+  if(jt&&hs(b,bi,13)<.7){if(gx===B0)v=.05;else if(gx===B0+1)v+=.1}/* the joint: a dark split, the block's west edge catching light */
+  return v<.1?-1:v<.25?0:v<.42?1:v<.58?2:3}
 function gCliffArt(R){if(R.cart)return R.cart;const x=R.x,y0=R.y,y1=R.sy1??R.y+R.d-1/* the run's foot (a piece may be only an upper slice of it) */,h=R.h,W0=16,H0=R.d*16,ox=x*16,oy=y0*16;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int8Array(W0*H0).fill(-1);
   const hsG=(a,b,s)=>{const v=Math.sin(a*12.9898+b*78.233+s*3.1)*43758.5453;return v-Math.floor(v)};
@@ -174,10 +181,10 @@ function gCliffArt(R){if(R.cart)return R.cart;const x=R.x,y0=R.y,y1=R.sy1??R.y+R
     if(tr===1&&gy<ft(gx)-1&&hlRockAt(gx>>4,gy>>4,2)&&rockT(gx,gy,2))continue;/* under the upper tier: its own piece draws it */
     if(tr===1&&bot<=7){T[q]=bot<=3||((gx+gy)&1)?-4:0;continue}/* the foot sinks into the dark ground */
     if(tr===2&&bot<=2){T[q]=0;continue}/* the upper tier stands on the lower one's top */
-    if(gy<ft(gx)-1){/* the cap: growth bands following its rim, a pale rim, darker toward the middle */const d=hlEdgeD(gx,gy,tr)+(gVN(gx/11,gy/11,17)-.5)*5;const r=Math.sin(gx*12.9898+gy*78.233)*43758.5453%1;if(d<2)T[q]=2;else if(d<3.5)T[q]=(gx+gy)&1?1:-4;else T[q]=Math.abs(r)<.035?1:Math.abs(r)<.045?2:-4/* the top: dark like the forest's ledge tops, a lit lip at its edge and only a scatter of grit to suggest it */}
+    if(gy<ft(gx)-1){/* the cap: growth bands following its rim, a pale rim, darker toward the middle */const d=hlEdgeD(gx,gy,tr)+(gVN(gx/11,gy/11,17)-.5)*5;const r=Math.sin(gx*12.9898+gy*78.233)*43758.5453%1;if(d<2.2)T[q]=3;else if(d<3.6)T[q]=2;else if(d<5)T[q]=(gx+gy)&1?1:-4;else T[q]=Math.abs(r)<.035?1:Math.abs(r)<.045?2:-4/* the top: dark like the forest's ledge tops, a lit lip at its edge and only a scatter of grit to suggest it */}
     else if(gy<=ft(gx)+2)T[q]=3;/* the rim's edge */
     else if(gy<=ft(gx)+4)T[q]=2;/* the cap's thickness */
-    else{/* the wall: black rock in chunky lumps, each picked out only by a lit stroke along its top and left edge (NES style), fading toward the foot */const f=(gy-ft(gx)-5)/Math.max(6,FY[px]-ft(gx)-5),L=hlLump(gx,gy);T[q]=L<0?-4:f>.78&&L<2?((gx+gy)&1?-4:0):L}}
+    else{/* the wall: black rock in chunky lumps, each picked out only by a lit stroke along its top and left edge (NES style), fading toward the foot */const f=(gy-ft(gx)-5)/Math.max(6,FY[px]-ft(gx)-5),L=hlStrata(gx,gy,ft(gx));T[q]=L<0?-4:f>.78&&L<2?((gx+gy)&1?-4:0):L}}
   // drips hanging off the rim: a thin run of the cap's own stuff with a drop at its end
   for(let px=0;px<W0;px++){const gx=ox+px;if(hsG(gx,y1,31)<.86||!rock(gx,(y1+1)*16-h*16+2))continue;const L=5+Math.floor(hsG(gx,y1,32)*Math.min(20,h*16-10)),y=ft(gx)+3;for(let k=0;k<L;k++){const ly=y+k-oy;if(ly<0||ly>=H0)continue;const q=px+ly*W0;if(T[q]===-1)continue;T[q]=k===L-1?3:2}}
   // the outline: on the true edges of the mass (north and the open sides), never at its foot
