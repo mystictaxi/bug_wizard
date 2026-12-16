@@ -157,11 +157,11 @@ function hlDist(m,w,h){const D=new Float32Array(w*h).fill(1e9),q=[];for(let j=0;
   for(let j=h-1;j>=0;j--)for(let i=w-1;i>=0;i--){const k=i+j*w;if(!m[k])continue;let best=D[k];for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=w||y>=h)continue;best=Math.min(best,D[x+y*w]+(a&&b?1.41:1))}D[k]=best}return D}
 // a cliff wall's lumps: the face cut into rounded boulders (cells round jittered seeds, wider than tall), each black, with a lit edge on its upper
 // left side (3 = the stroke, 1 = a dither behind it) and a black crease between lumps. Returns -1 for black.
-function hlLump(gx,gy){const CX=19,CY=12,hs=(a,b,s)=>{const v=Math.sin(a*12.9898+b*78.233+s*3.1)*43758.5453;return v-Math.floor(v)},cx=Math.floor(gx/CX),cy=Math.floor(gy/CY);let d1=1e9,d2=1e9,sx1=0,sy1=0;
-  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=cx+a,j=cy+b,sx=(i+.15+hs(i,j,1)*.7+(j&1)*.5)*CX,sy=(j+.2+hs(i,j,2)*.6)*CY,d=Math.hypot((gx-sx)/CX,(gy-sy)/CY)*10;if(d<d1){d2=d1;d1=d;sx1=sx;sy1=sy}else if(d<d2)d2=d}
+function hlLump(gx,gy){const CX=24,CY=13,hs=(a,b,s)=>{const v=Math.sin(a*12.9898+b*78.233+s*3.1)*43758.5453;return v-Math.floor(v)},cx=Math.floor(gx/CX),cy=Math.floor(gy/CY);let d1=1e9,d2=1e9,sx1=0,sy1=0;
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=cx+a,j=cy+b,sx=(i+.05+hs(i,j,1)*.9+(j&1)*.5)*CX,sy=(j+.1+hs(i,j,2)*.8)*CY,d=Math.hypot((gx-sx)/CX,(gy-sy)/CY)*10;if(d<d1){d2=d1;d1=d;sx1=sx;sy1=sy}else if(d<d2)d2=d}
   const e=d2-d1,up=(gy-sy1)/CY*1.3+(gx-sx1)/CX*.6/* toward the upper left: negative */;
-  if(e<.9)return -1;/* the crease */if(up<-.25&&e<2.2)return e<1.6?3:2;/* the lit stroke over the lump's top */if(up<-.1&&e<3&&((gx+gy)&1))return 1;/* a dither behind it */
-  if(up>.3&&e<1.8)return -1;return d1<2.2&&hs(gx>>1,gy>>1,9)<.3&&((gx+gy)&1)?0:-1/* the lump's body: black, a speck at its heart */}
+  if(e<.9)return -1;/* the crease */if(up<-.25&&e<2.2)return 3;/* the lit stroke over the lump's top */if(up>.3&&e<2)return 0;/* its shadowed underside */
+  return up<-.05?2:up<.3?1:((gx+gy)&1?0:1)/* the lump's body: lit, in colour (the faces carry the colour; the tops stay dark) */}
 function gCliffArt(R){if(R.cart)return R.cart;const x=R.x,y0=R.y,y1=R.sy1??R.y+R.d-1/* the run's foot (a piece may be only an upper slice of it) */,h=R.h,W0=16,H0=R.d*16,ox=x*16,oy=y0*16;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int8Array(W0*H0).fill(-1);
   const hsG=(a,b,s)=>{const v=Math.sin(a*12.9898+b*78.233+s*3.1)*43758.5453;return v-Math.floor(v)};
@@ -174,7 +174,7 @@ function gCliffArt(R){if(R.cart)return R.cart;const x=R.x,y0=R.y,y1=R.sy1??R.y+R
     if(tr===1&&gy<ft(gx)-1&&hlRockAt(gx>>4,gy>>4,2)&&rockT(gx,gy,2))continue;/* under the upper tier: its own piece draws it */
     if(tr===1&&bot<=7){T[q]=bot<=3||((gx+gy)&1)?-4:0;continue}/* the foot sinks into the dark ground */
     if(tr===2&&bot<=2){T[q]=0;continue}/* the upper tier stands on the lower one's top */
-    if(gy<ft(gx)-1){/* the cap: growth bands following its rim, a pale rim, darker toward the middle */const d=hlEdgeD(gx,gy,tr)+(gVN(gx/11,gy/11,17)-.5)*5;if(d<3)T[q]=3;else T[q]=d<5?2:((gx*7+gy*13)%23===0?2:1)/* a plain top: only the pale rim, no bands (bands read as steps) */}
+    if(gy<ft(gx)-1){/* the cap: growth bands following its rim, a pale rim, darker toward the middle */const d=hlEdgeD(gx,gy,tr)+(gVN(gx/11,gy/11,17)-.5)*5;const r=Math.sin(gx*12.9898+gy*78.233)*43758.5453%1;if(d<2)T[q]=2;else if(d<3.5)T[q]=(gx+gy)&1?1:-4;else T[q]=Math.abs(r)<.035?1:Math.abs(r)<.045?2:-4/* the top: dark like the forest's ledge tops, a lit lip at its edge and only a scatter of grit to suggest it */}
     else if(gy<=ft(gx)+2)T[q]=3;/* the rim's edge */
     else if(gy<=ft(gx)+4)T[q]=2;/* the cap's thickness */
     else{/* the wall: black rock in chunky lumps, each picked out only by a lit stroke along its top and left edge (NES style), fading toward the foot */const f=(gy-ft(gx)-5)/Math.max(6,FY[px]-ft(gx)-5),L=hlLump(gx,gy);T[q]=L<0?-4:f>.78&&L<2?((gx+gy)&1?-4:0):L}}
