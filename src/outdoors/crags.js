@@ -270,4 +270,4 @@ function hlLitDraw(A,Rk,dx,dy,u){const S=hlLitDraw.S||(hlLitDraw.S=document.crea
   if(!UNLIT){const wt=A.W0/16,x0=Rk.x+Rk.w/2-wt/2,yt=Rk.y+Rk.d/2-A.ay/16,yb=yt+A.H0/16,nx=Math.max(1,Math.ceil(wt)),ny=Math.max(1,Math.ceil(A.H0/16));L.width=nx+1;L.height=ny+1;const l=L.getContext('2d'),id=l.createImageData(nx+1,ny+1);
     for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const v=Math.max(0,Math.min(1,lightLv(x0+wt*i/nx,yt+(yb-yt)*j/ny)));id.data[(i+j*(nx+1))*4+3]=Math.round((1-v)*255)}l.putImageData(id,0,0);
     g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=true;g.drawImage(L,.5,.5,nx,ny,0,0,A.W0,A.H0);/* a light sample every tile or so, blended between */g.globalCompositeOperation='source-over'}
-  ctx.save();ctx.imageSmoothingEnabled=false;if(Rk.bridge&&HLT&&!HLT.hi&&P.x>Rk.x-.8&&P.x<Rk.x+Rk.w+.8&&P.y>Rk.y-.5&&P.y<Rk.y+Rk.d+2.5)ctx.globalAlpha=.45/* walking under it: you show through */;ctx.drawImage(S,0,0,A.W0,A.H0,dx,dy,A.W0*u,A.H0*u);ctx.restore()}
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(S,0,0,A.W0,A.H0,dx,dy,A.W0*u,A.H0*u);ctx.restore()}
