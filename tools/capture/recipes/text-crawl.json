@@ -1,0 +1,16 @@
+{
+ "title": "Opening crawl",
+ "note": "before the cart ride: black, rows rising a font pixel at a time; any key or tap goes on to the ride",
+ "map": "forest",
+ "look": "nes",
+ "view": "full",
+ "scale": 1,
+ "settle": 2,
+ "clean": false,
+ "cols": [
+  {"label": "6 s", "js": "rideStart();RIDE.ct=6;__step(2)"},
+  {"label": "18 s", "js": "rideStart();RIDE.ct=18;__step(2)"},
+  {"label": "30 s", "js": "rideStart();RIDE.ct=30;__step(2)"},
+  {"label": "40 s", "js": "rideStart();RIDE.ct=40;__step(2)"}
+ ]
+}

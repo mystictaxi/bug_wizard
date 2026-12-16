@@ -1,0 +1,2 @@
+{"title":"Title after the crawl","map":"forest","look":"nes","view":"full","scale":1,"settle":2,"clean":false,
+"cols":[{"label":"stepping up","js":"rideStart();rideCrawlEnd();RIDE.lt=.5;__step(1)"},{"label":"waiting","js":"rideStart();rideCrawlEnd();RIDE.lt=8;__step(1)"},{"label":"key: the ride","js":"rideStart();rideCrawlEnd();RIDE.lt=8;__step(1);dispatchEvent(new KeyboardEvent('keydown',{key:'a'}));__step(60)"}]}

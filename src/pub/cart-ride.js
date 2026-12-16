@@ -2,7 +2,8 @@
 // built by the forest recipe's road variant). You sit in the back of a cart pulled by a big snail; the driver up front asks about your gadget and where you're
 // headed, then stops: he won't go any further. You hop off, the cart turns and rolls back west, its lantern shrinking down the road until it
 // is gone, and you are alone in the dark with your torch. A fade, and you stand at the entrance to the forest (#forest).
-// Everything the owner edits sits at the top: RIDE_TALK (every line), RIDE_K (timings and speeds). Skippable at any moment (SKIP / Esc).
+// Before it, a text crawl on black (RIDE_CRAWL): any key or a tap moves on to the ride.
+// Everything the owner edits sits at the top: RIDE_CRAWL, RIDE_TALK (every line), RIDE_K (timings and speeds). Skippable at any moment (SKIP / Esc).
 const RIDE_TALK=[
   {who:'driver',look:1,text:"THAT'S SOME GADGET YOU'VE GOT. WHAT IS IT?"},
   {who:'you',text:'A FLAMETHROWER.'},
@@ -10,10 +11,16 @@ const RIDE_TALK=[
   {who:'you',text:'YES.'},
   {who:'driver',look:1,text:'WHAT ARE YOU PLANNING TO DO IN THERE?'},
   {who:'you',text:"I'M AN EXTERMINATOR."}];
+// the crawl before the ride: black, the words rising slowly up the view. '' is a gap between paragraphs
+const RIDE_CRAWL=['Long ago, something fell from the sky and crashed into the sea.','','Soon after, the sea turned to poison.','',
+  'The poison spread across the world, killing or twisting all it touched. Nature adapted and learned to live on the toxic water. Most people did not.','',
+  'Your mother believed the thing at the bottom of the sea was the source of the poison. She spent her life searching for it.','',
+  'She found where it lay, but years of breathing the fumes took her before she could reach it.','',
+  'Now you, her only child, are on your way to finish what she started.'];
 const RIDE_STOP=[{who:'driver',look:1,text:"I WON'T GO ANY FURTHER."}];
 const RIDE_WHO={driver:{name:'DRIVER',face:'driver'},you:{name:'YOU',face:'you'}};
 const RIDE_K={x0:16,v:1.7/* tiles a second at a walk */,lead:2.6/* riding before the first line */,cps:32/* letters a second */,hold:1.9/* a line stays this long once typed (any key moves on sooner) */,
-  stopT:1.5,hopT:.55,cutT:.35,leaveV:1.9,pan:4/* the camera looks this far down the road as the cart leaves */,gone:15/* the lantern is out of sight this far off */,alone:1.8,fade:1.1,xMax:80,z0:.3/* the opening starts wide: the glide in begins this many seconds in */,zT:19/* and takes nearly the whole ride to reach the normal view (it lands about as the driver stops) */};
+  stopT:1.5,hopT:.55,cutT:.35,leaveV:1.9,pan:4/* the camera looks this far down the road as the cart leaves */,gone:15/* the lantern is out of sight this far off */,alone:1.8,fade:1.1,xMax:80,crawlV:.8/* crawl: text rows a second */,crawlCols:30/* about this many letters to a row */,crawlEnd:1/* black after the last row is gone */,logoIn:1.2/* the title steps up out of black */,logoWait:.5/* no key starts the ride sooner */,z0:.3/* the opening starts wide: the glide in begins this many seconds in */,zT:19/* and takes nearly the whole ride to reach the normal view (it lands about as the driver stops) */};
 // the two faces in the talk box (32x32, TALK_PAL letters): the driver, an old carter under a shapeless hat; you, hood and respirator, a strip of bandage at the throat
 FACES.driver=R=>{R(0,0,32,32,'n');R(6,7,20,3,'p');R(9,3,14,5,'p');R(10,3,12,1,'P');R(5,9,22,1,'k');// the hat: a sagging brim, a battered crown
   R(10,10,12,10,'s');R(10,10,12,1,'S');R(10,11,1,8,'S');R(21,11,1,8,'S');R(12,12,3,1,'S');R(17,12,3,1,'S');R(13,13,1,1,'k');R(18,13,1,1,'k');R(15,14,2,3,'S');// the face, deep-lined
@@ -28,7 +35,7 @@ piece('snail_cart',{kind:'prop',label:'Snail cart (the ride in)',studio:[],nostu
 var RIDE=null,RIDEFADE=0,RIDEC=null;
 function rideStart(){window.ROADFORCE=1;window.FORESTFORCE=0;window.APFORCE=0;window.CYFORCE=0;window.CRYPTFORCE=0;window.CRAGFORCE=0;window.UPGFORCE=0;window.SWARMFORCE=0;window.BOSSFORCE=0;
   window.EXPLOREFORCE=1;window.L1FORCE=1;window.BOTWATCH=false;MODE='flame';start(true);rideInit()}
-function rideInit(){const G=gard,x=RIDE_K.x0;RIDE={ph:'ride',T:0,x,y:G.roadY(x),dir:1,v:RIDE_K.v,wh:0,leg:0,bob:0,lines:null,line:0,tp:0,lT:0,look:0,lookT:0,talked:0,clop:0,hop:null,fade:0,lamp:1,cam:0};
+function rideInit(){const G=gard,x=RIDE_K.x0;RIDE={ph:'crawl',ct:0,T:0,x,y:G.roadY(x),dir:1,v:RIDE_K.v,wh:0,leg:0,bob:0,lines:null,line:0,tp:0,lT:0,look:0,lookT:0,talked:0,clop:0,hop:null,fade:0,lamp:1,cam:0};
   P.face=3;P.d8=0;P.vx=P.vy=0;P.z=0;P.fly=null;rideSeat();camX=rideCamX();camY=rideCamY();RIDEFADE=1;rideCanvas()}
 // where things are: the cart's middle (x, y) is the road under its axle; you sit just behind the near board, at the back
 function rideSeat(){const R=RIDE;P.weapon='sword';/* riding, the flamethrower is slung on his back, its torch up over his shoulder (the driver's "gadget") */P.x=R.x-R.dir*.5;P.y=R.y-.75}
@@ -38,12 +45,18 @@ function rideCamY(){const R=RIDE,B=rideBars(),y=R.ph==='leave'||R.ph==='alone'||
 function rideSay(lines,next){const R=RIDE;R.lines=lines;R.line=0;R.tp=0;R.lT=0;R.next=next;pubBlip()}
 function rideLine(){const R=RIDE;return R&&R.lines&&R.lines[R.line]}
 function rideAdvance(){const R=RIDE,L=rideLine();if(!L)return;if(R.tp<L.text.length){R.tp=L.text.length;return}R.line++;R.tp=0;R.lT=0;if(R.line>=R.lines.length){const n=R.next;R.lines=null;n&&n()}}
-function rideSkip(){const R=RIDE;if(!R||R.ph==='out')return;R.ph='out';R.T=0;R.lines=null}
+function rideCrawlEnd(){const R=RIDE;if(!R||R.ph!=='crawl')return;R.ph='logo';R.lt=0}
+function rideLogoEnd(){const R=RIDE;if(!R||R.ph!=='logo'||R.lt<RIDE_K.logoWait)return;R.ph='ride';R.T=0;R.zt=0;RIDEFADE=1}
+function rideOn(){const R=RIDE;if(R.ph==='crawl')rideCrawlEnd();else if(R.ph==='logo')rideLogoEnd();else return 0;return 1}/* a key or tap in the crawl or on the title */
+function rideSkip(){const R=RIDE;if(!R||R.ph==='out')return;if(rideOn())return;R.ph='out';R.T=0;R.lines=null}
 function rideEnd(){RIDE=null;window.ROADFORCE=0;window.FORESTFORCE=1;window.EXPLOREFORCE=1;window.L1FORCE=1;MODE='flame';start(true);RIDEFADE=1}
 function rideClop(vol,pan){if(!AC||muted)return;try{const f=95+Math.random()*20;tone(f,.12,'sine',.045*vol,f*.55);tone(f*3.1,.05,'triangle',.006*vol,f*2)}catch(e){}}/* the snail's foot: a slow wet pull, no hoofbeats */
 // how far in the opening zoom is: 0 wide (a step further out than play), 1 the normal view; eased, slow
 function rideZoom(){const R=RIDE,K=RIDE_K,q=clamp(((R.zt||0)-K.z0)/K.zT,0,1);return q*q*(3-2*q)}
-function rideTick(dt){if(!RIDE){if(RIDEFADE>0&&state==='play')RIDEFADE=Math.max(0,RIDEFADE-dt/RIDE_K.fade);return}RIDE.zt=(RIDE.zt||0)+dt;
+function rideTick(dt){if(!RIDE){if(RIDEFADE>0&&state==='play')RIDEFADE=Math.max(0,RIDEFADE-dt/RIDE_K.fade);return}
+  if(RIDE.ph==='logo'){const R=RIDE;R.lt+=dt;RIDEFADE=1;mites.length=0;foes.length=0;P.vx=P.vy=0;camX=rideCamX();camY=rideCamY();return}
+  if(RIDE.ph==='crawl'){const R=RIDE;R.ct+=dt;RIDEFADE=1;mites.length=0;foes.length=0;P.vx=P.vy=0;P.inv=Math.max(P.inv,1);if(R.crawlGone&&(R.cgT=(R.cgT||0)+dt)>=RIDE_K.crawlEnd)rideCrawlEnd();camX=rideCamX();camY=rideCamY();return}
+  RIDE.zt=(RIDE.zt||0)+dt;
   const R=RIDE,K=RIDE_K;R.T+=dt;mites.length=0;foes.length=0;beetles.length=0;wallBugs.length=0;cents.length=0;burnHeld=false;P.vx=P.vy=0;P.inv=Math.max(P.inv,1);/* nothing comes near on the road */
   if(R.ph!=='out'&&RIDEFADE>0)RIDEFADE=Math.max(0,RIDEFADE-dt/(R.ph==='cut'?K.cutT:K.fade));
   // the talk: typed out, then it moves on by itself after a beat (or on any key)
@@ -136,10 +149,12 @@ function rideFront(){const R=RIDE;if(R&&(R.ph==='ride'||R.ph==='stop'))rideDraw1
 // ---- the overlay: black round the square (no HUD in the scene), letterbox bars, the talk box, SKIP, the fades
 function rideCanvas(){if(RIDEC)return RIDEC;const c=document.createElement('canvas');c.id='ride';c.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:6;touch-action:none;display:none;image-rendering:pixelated';
   document.getElementById('stage').appendChild(c);c.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlockAudio();if(!RIDE)return;const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,S=RIDE.skipB;
-    if(S&&x>=S[0]&&x<=S[0]+S[2]&&y>=S[1]&&y<=S[1]+S[3]){rideSkip();return}rideAdvance()});return RIDEC=c}
+    if(S&&x>=S[0]&&x<=S[0]+S[2]&&y>=S[1]&&y<=S[1]+S[3]){rideSkip();return}if(rideOn())return;rideAdvance()});return RIDEC=c}
 function rideDraw(){const c=RIDEC;if(!c)return;const on=state==='play'&&(RIDE||RIDEFADE>.003);if(!on){if(c.style.display!=='none')c.style.display='none';return}c.style.display='block';
   const dp=Math.max(1,devicePixelRatio||1),w=Math.round(VW*dp),h=Math.round(VH*dp);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false;
-  if(RIDE){const R=RIDE,P_=TALK_PAL,V=VIEW,vx=Math.round((V.on?V.x:0)*dp),vy=Math.round((V.on?V.y:0)*dp),vs=Math.round((V.on?V.s:Math.min(VW,VH))*dp),vw=V.on?vs:w,vh=V.on?vs:h,B=rideBars(),th=Math.round(B.top*dp),bh=Math.round(B.bot*dp);
+  if(RIDE&&RIDE.ph==='crawl'){rideCrawlDraw(g,w,h,dp);return}
+  if(RIDE&&RIDE.ph==='logo'){rideLogoDraw(g,w,h,dp);return}
+  if(RIDE){const R=RIDE,P_=TALK_PAL,V=VIEW,vx=Math.round((V.on?V.x:0)*dp),vy=Math.round((V.on?V.y:0)*dp),vw=V.on?Math.round(V.w*dp):w,vh=V.on?Math.round(V.h*dp):h,B=rideBars(),th=Math.round(B.top*dp),bh=Math.round(B.bot*dp);
     g.fillStyle='#000';if(V.on){g.fillRect(0,0,w,vy);g.fillRect(0,vy+vh,w,h-vy-vh);g.fillRect(0,vy,vx,vh);g.fillRect(vx+vw,vy,w-vx-vw,vh)}
     g.fillRect(vx,vy,vw,th);g.fillRect(vx,vy+vh-bh,vw,bh);
     const ph=VW<700,U=Math.max(1,Math.round((ph?2:4)*dp)),PU=Math.max(1,Math.round((ph?2:3)*dp)),pad=3*U;
@@ -148,6 +163,26 @@ function rideDraw(){const c=RIDEC;if(!c)return;const on=state==='play'&&(RIDE||R
       g.fillStyle=P_.P;g.fillRect(fx-PU,fy-PU,pw+2*PU,pw+2*PU);g.drawImage(faceCan(sp.face),0,0,32,32,fx,fy,pw,pw);
       const tx=fx+pw+PU+Math.round(pad*1.5);let u=U;/* a long line that needs a fourth row steps down a size */while(u>2&&tWrap(ln.text,Math.max(8,Math.floor((vx+vw-tx-pad)/(7*u)))).length>3)u--;const cols=Math.max(8,Math.floor((vx+vw-tx-pad)/(7*u)));tBig(g,sp.name,tx,fy,u,P_.T);tWrap(ln.text,cols).slice(0,3).forEach((l,i)=>{const n=Math.max(0,Math.min(l.length,Math.floor(R.tp)-tWrap(ln.text,cols).slice(0,i).reduce((a,q)=>a+q.length+1,0)));if(n)tBig(g,l.slice(0,n),tx,fy+10*u*(i+1)+2*u,u,P_.w)})}}
   if(RIDEFADE>.003){g.fillStyle=`rgba(0,0,0,${Math.min(1,RIDEFADE).toFixed(3)})`;g.fillRect(0,0,w,h)}}
+// the crawl: white words on black, the rows centred and rising a font pixel at a time
+function rideCrawlDraw(g,w,h,dp){const R=RIDE,K=RIDE_K,P_=TALK_PAL,V=VIEW,vx=Math.round((V.on?V.x:0)*dp),vy=Math.round((V.on?V.y:0)*dp),vw=V.on?Math.round(V.w*dp):w,vh=V.on?Math.round(V.h*dp):h;
+  g.fillStyle='#000';g.fillRect(0,0,w,h);const ph=VW<700,U=Math.max(Math.round(dp)*2,Math.floor(vw/(7*K.crawlCols))),cols=Math.floor((vw-8*U)/(7*U)),lh=11*U,gap=6*U;
+  const rows=[];for(const p of RIDE_CRAWL){if(!p){rows.push(null);continue}let L=tWrap(p.toUpperCase(),cols);for(let c=cols-1;c>cols-8&&L.length>1&&L[L.length-1].length<8;c--)L=tWrap(p.toUpperCase(),c);/* no word left alone on the last row */for(const l of L)rows.push(l)}
+  const th0=Math.round(rideBars().top*dp),t0=vy+th0,t1=vy+vh-th0/* rows show between the top bar and as far off the bottom */,cx=vx+Math.round(vw/2),y0=t1-Math.floor(R.ct*K.crawlV*lh/U)*U;let y=y0;
+  for(const l of rows){if(l===null){y+=gap;continue}const e=Math.min(y-t0,t1-(y+7*U));if(e>=0)tBigA(g,l,cx,y,U,EVT_COL,null,'center');y+=lh}
+  R.crawlGone=y<t0;
+  const PU=Math.max(1,Math.round((ph?2:4)*dp)),pad=3*PU,lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*7-1)*PU,th=Math.round(rideBars().top*dp),sx=vx+vw-pad-sw,sy=vy+Math.round((th-7*PU)/2);
+  tBig(g,lab,sx,sy,PU,P_.P);R.skipB=[(sx-pad)/dp,vy/dp,(sw+pad*2)/dp,th/dp]}
+// the title after the crawl: POISON in the poison bar's purple, dripping, WORLD under it, on black; it steps up out of the dark, then waits for a key
+const RIDE_DRIPS=[[3,5],[9,9],[16,3],[24,12],[31,6],[38,8]];/* [font px across the word, longest drop in font px] */
+function rideLogoDraw(g,w,h,dp){const R=RIDE,K=RIDE_K,P_=TALK_PAL,V=VIEW,vx=Math.round((V.on?V.x:0)*dp),vy=Math.round((V.on?V.y:0)*dp),vw=V.on?Math.round(V.w*dp):w,vh=V.on?Math.round(V.h*dp):h;
+  g.fillStyle='#000';g.fillRect(0,0,w,h);const q=Math.min(1,R.lt/K.logoIn),st=Math.floor(q*3)/3;if(st<=0)return;/* three steps up, NES style */
+  const dim=c=>{const n=parseInt(c.slice(1),16),f=x=>Math.round(((n>>x)&255)*st);return`rgb(${f(16)},${f(8)},${f(0)})`};
+  const U=Math.max(2,Math.min(Math.floor(vw*.6/41),Math.floor(vh*.55/26))),U2=Math.max(2,Math.round(U*.5)),U3=Math.max(Math.round(dp)*2,Math.round(U*.25)),cw=41*U,cx=vx+Math.round(vw/2),x0=cx-Math.round(cw/2),
+    yW=23*U/* WORLD under the longest drip */,y0=vy+Math.round((vh-yW-7*U2)/2)-4*U3,pc=dim(POIS_COL);
+  tBig(g,'POISON',x0,y0,U,pc);g.fillStyle=pc;const grow=Math.min(1,R.lt/6);
+  for(const[dx,L]of RIDE_DRIPS){const l=Math.round(L*grow);g.fillRect(x0+dx*U,y0+7*U,2*U,l*U);if(l>1)g.fillRect(x0+(dx-.5)*U,y0+(7+l-1)*U,3*U,2*U)}
+  tBigA(g,'WORLD',cx,y0+yW,U2,dim(EVT_COL),null,'center');
+  if(q>=1&&R.lt>=K.logoWait&&Math.floor(R.lt*1.6)%2===0)tBigA(g,VW<700?'TAP TO BEGIN':'PRESS ANY BUTTON',cx,y0+yW+7*U2+Math.max(10*U3,Math.round(vh*.12)),U3,P_.P,null,'center')}
 // keys while it plays: Esc skips, anything else moves the talk on (M and L still mute and switch the look)
 addEventListener('keydown',e=>{if(!RIDE||state!=='play')return;const k=e.key.toLowerCase();if(k==='m'||k==='l'||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;unlockAudio();
-  if(k==='escape'){rideSkip();return}if(['shift','control','alt','meta','tab'].includes(k))return;rideAdvance()},true);
+  if(k==='escape'){rideSkip();return}if(['shift','control','alt','meta','tab'].includes(k))return;if(rideOn())return;rideAdvance()},true);

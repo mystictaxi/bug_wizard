@@ -1,0 +1,21 @@
+{
+ "title": "Opening crawl, title, ride (3x speed)",
+ "map": "forest",
+ "look": "nes",
+ "view": "full",
+ "scale": 1,
+ "settle": 2,
+ "clean": false,
+ "cols": [
+  {
+   "label": "the crawl, then the ride fades in",
+   "js": "rideStart()"
+  }
+ ],
+ "frames": {
+  "n": 230,
+  "every": 1,
+  "js": "if(RIDE&&RIDE.ph==='crawl')RIDE.ct=f*.3;else if(RIDE&&RIDE.ph==='logo'){RIDE.lt+=.3;if(RIDE.lt>5)dispatchEvent(new KeyboardEvent('keydown',{key:'a'}))}else __step(18)",
+  "fps": 10
+ }
+}

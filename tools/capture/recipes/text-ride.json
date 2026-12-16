@@ -7,6 +7,6 @@
  "settle": 1,
  "clean": false,
  "cols": [
-  {"label": "The driver asks", "js": "rideStart();RIDE.T=2.55;__step(100);RIDE.lines=RIDE_TALK;RIDE.line=2;RIDE.tp=99;__step(4)"}
+  {"label": "The driver asks", "js": "rideStart();rideCrawlEnd();RIDE.T=2.55;__step(100);RIDE.lines=RIDE_TALK;RIDE.line=2;RIDE.tp=99;__step(4)"}
  ]
 }
