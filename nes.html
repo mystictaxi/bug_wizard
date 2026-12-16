@@ -14639,7 +14639,7 @@ window.PUBDBG={start:o=>pubStart(o),hot:v=>{window.PUBHOT=v===undefined?1:v;if(P
 // built by the forest recipe's road variant). You sit in the back of a cart pulled by a big snail; the driver up front asks about your gadget and where you're
 // headed, then stops: he won't go any further. You hop off, the cart turns and rolls back west, its lantern shrinking down the road until it
 // is gone, and you are alone in the dark with your torch. A fade, and you stand at the entrance to the forest (#forest).
-// Before it, a text crawl on black (RIDE_CRAWL): any key or a tap moves on to the ride.
+// Before it, a text crawl on black (RIDE_CRAWL): the last paragraph stops in the middle and waits; any key or a tap moves on to the title, then the ride.
 // Everything the owner edits sits at the top: RIDE_CRAWL, RIDE_TALK (every line), RIDE_K (timings and speeds). Skippable at any moment (SKIP / Esc).
 const RIDE_TALK=[
   {who:'driver',look:1,text:"THAT'S SOME GADGET YOU'VE GOT. WHAT IS IT?"},
@@ -14658,7 +14658,7 @@ const RIDE_CRAWL_COL='#9a4ad8';/* the poison bar's purple, as in the title */
 const RIDE_STOP=[{who:'driver',look:1,text:"I WON'T GO ANY FURTHER."}];
 const RIDE_WHO={driver:{name:'DRIVER',face:'driver'},you:{name:'YOU',face:'you'}};
 const RIDE_K={x0:16,v:1.7/* tiles a second at a walk */,lead:2.6/* riding before the first line */,cps:32/* letters a second */,hold:1.9/* a line stays this long once typed (any key moves on sooner) */,
-  stopT:1.5,hopT:.55,cutT:.35,leaveV:1.9,pan:4/* the camera looks this far down the road as the cart leaves */,gone:15/* the lantern is out of sight this far off */,alone:1.8,fade:1.1,xMax:80,crawlV:1/* crawl: text rows a second */,crawlHold:3.5/* the last paragraph stops in the middle this long */,crawlCols:30/* about this many letters to a row */,crawlEnd:1/* black after the last row is gone */,logoIn:1.2/* the title steps up out of black */,logoWait:.5/* no key starts the ride sooner */,z0:.3/* the opening starts wide: the glide in begins this many seconds in */,zT:19/* and takes nearly the whole ride to reach the normal view (it lands about as the driver stops) */};
+  stopT:1.5,hopT:.55,cutT:.35,leaveV:1.9,pan:4/* the camera looks this far down the road as the cart leaves */,gone:15/* the lantern is out of sight this far off */,alone:1.8,fade:1.1,xMax:80,crawlV:1/* crawl: text rows a second */,crawlCols:30/* about this many letters to a row */,logoIn:1.2/* the title steps up out of black */,logoWait:.5/* no key starts the ride sooner */,z0:.3/* the opening starts wide: the glide in begins this many seconds in */,zT:19/* and takes nearly the whole ride to reach the normal view (it lands about as the driver stops) */};
 // the two faces in the talk box (32x32, TALK_PAL letters): the driver, an old carter under a shapeless hat; you, hood and respirator, a strip of bandage at the throat
 FACES.driver=R=>{R(0,0,32,32,'n');R(6,7,20,3,'p');R(9,3,14,5,'p');R(10,3,12,1,'P');R(5,9,22,1,'k');// the hat: a sagging brim, a battered crown
   R(10,10,12,10,'s');R(10,10,12,1,'S');R(10,11,1,8,'S');R(21,11,1,8,'S');R(12,12,3,1,'S');R(17,12,3,1,'S');R(13,13,1,1,'k');R(18,13,1,1,'k');R(15,14,2,3,'S');// the face, deep-lined
@@ -14693,7 +14693,7 @@ function rideClop(vol,pan){if(!AC||muted)return;try{const f=95+Math.random()*20;
 function rideZoom(){const R=RIDE,K=RIDE_K,q=clamp(((R.zt||0)-K.z0)/K.zT,0,1);return q*q*(3-2*q)}
 function rideTick(dt){if(!RIDE){if(RIDEFADE>0&&state==='play')RIDEFADE=Math.max(0,RIDEFADE-dt/RIDE_K.fade);return}
   if(RIDE.ph==='logo'){const R=RIDE;R.lt+=dt;RIDEFADE=1;mites.length=0;foes.length=0;P.vx=P.vy=0;camX=rideCamX();camY=rideCamY();return}
-  if(RIDE.ph==='crawl'){const R=RIDE;R.ct+=dt;RIDEFADE=1;mites.length=0;foes.length=0;P.vx=P.vy=0;P.inv=Math.max(P.inv,1);if(R.crawlGone&&(R.cgT=(R.cgT||0)+dt)>=RIDE_K.crawlEnd)rideCrawlEnd();camX=rideCamX();camY=rideCamY();return}
+  if(RIDE.ph==='crawl'){const R=RIDE;R.ct+=dt;RIDEFADE=1;mites.length=0;foes.length=0;P.vx=P.vy=0;P.inv=Math.max(P.inv,1);camX=rideCamX();camY=rideCamY();return}
   RIDE.zt=(RIDE.zt||0)+dt;
   const R=RIDE,K=RIDE_K;R.T+=dt;mites.length=0;foes.length=0;beetles.length=0;wallBugs.length=0;cents.length=0;burnHeld=false;P.vx=P.vy=0;P.inv=Math.max(P.inv,1);/* nothing comes near on the road */
   if(R.ph!=='out'&&RIDEFADE>0)RIDEFADE=Math.max(0,RIDEFADE-dt/(R.ph==='cut'?K.cutT:K.fade));
@@ -14806,9 +14806,8 @@ function rideCrawlDraw(g,w,h,dp){const R=RIDE,K=RIDE_K,P_=TALK_PAL,V=VIEW,vx=Mat
   g.fillStyle='#000';g.fillRect(0,0,w,h);const ph=VW<700,U=Math.max(Math.round(dp)*2,Math.floor(vw/(7*K.crawlCols))),cols=Math.floor((vw-8*U)/(7*U)),lh=11*U,gap=18*U/* between paragraphs */;
   const rows=[];for(const p of RIDE_CRAWL){if(!p){rows.push(null);continue}let L=tWrap(p.toUpperCase(),cols);for(let c=cols-1;c>cols-8&&L.length>1&&L[L.length-1].length<8;c--)L=tWrap(p.toUpperCase(),c);/* no word left alone on the last row */for(const l of L)rows.push(l)}
   let offL=0;{let k=rows.lastIndexOf(null);for(let i=0;i<=k;i++)offL+=rows[i]===null?gap:lh}const hL=(rows.length-1-rows.lastIndexOf(null))*lh-(lh-7*U);
-  const th0=Math.round(rideBars().top*dp),t0=vy+th0,t1=vy+vh/* rows slide up out of the view's bottom edge and away under the top bar */,cx=vx+Math.round(vw/2),sH=t1+offL+hL/2-Math.round((t0+t1)/2)/* scrolled this far, the last paragraph sits in the middle */,hP=K.crawlHold*K.crawlV*lh,sR=R.ct*K.crawlV*lh,y0=t1-Math.floor(sR<sH?sR:sR<sH+hP?sH:sR-hP);/* whole screen pixels, so it glides */let y=y0;
-  g.save();g.beginPath();g.rect(vx,t0,vw,t1-t0);g.clip();for(const l of rows){if(l===null){y+=gap;continue}if(y<t1&&y+7*U>t0)tBigA(g,l,cx,y,U,RIDE_CRAWL_COL,null,'center');y+=lh}g.restore();
-  R.crawlGone=y<t0;
+  const th0=Math.round(rideBars().top*dp),t0=vy+th0,t1=vy+vh/* rows slide up out of the view's bottom edge and away under the top bar */,cx=vx+Math.round(vw/2),sH=t1+offL+hL/2-Math.round((t0+t1)/2)/* scrolled this far, the last paragraph sits in the middle */,sR=R.ct*K.crawlV*lh,y0=t1-Math.floor(sR),yL=t1-Math.floor(Math.min(sR,sH));/* whole screen pixels, so it glides; the rest scrolls on and away, the last paragraph stays till a key */let y=y0;const kL=rows.lastIndexOf(null);
+  g.save();g.beginPath();g.rect(vx,t0,vw,t1-t0);g.clip();rows.forEach((l,i)=>{if(i===kL+1)y=yL+offL;if(l===null){y+=gap;return}if(y<t1&&y+7*U>t0)tBigA(g,l,cx,y,U,RIDE_CRAWL_COL,null,'center');y+=lh});g.restore();
   const PU=Math.max(1,Math.round((ph?2:4)*dp)),pad=3*PU,lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*7-1)*PU,th=Math.round(rideBars().top*dp),sx=vx+vw-pad-sw,sy=vy+Math.round((th-7*PU)/2);
   tBig(g,lab,sx,sy,PU,P_.P);R.skipB=[(sx-pad)/dp,vy/dp,(sw+pad*2)/dp,th/dp]}
 // the title after the crawl: POISON in the poison bar's purple, dripping, WORLD under it, on black; it steps up out of the dark, then waits for a key

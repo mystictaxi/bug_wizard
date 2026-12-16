@@ -1,0 +1,2 @@
+{"title":"Crawl: the rest scrolls away, the last paragraph waits for a key","map":"forest","look":"nes","view":"full","scale":1,"settle":2,"clean":false,
+"cols":[{"label":"30 s","js":"rideStart();RIDE.ct=30;__step(2)"},{"label":"36 s","js":"rideStart();RIDE.ct=36;__step(2)"},{"label":"45 s","js":"rideStart();RIDE.ct=45;__step(2)"},{"label":"5 min","js":"rideStart();RIDE.ct=300;__step(2)"}]}
