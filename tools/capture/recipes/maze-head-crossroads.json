@@ -1,0 +1,30 @@
+{
+ "title": "Monastery maze: the head lies out in a crossroads",
+ "note": "It lies in the middle of a junction three or four passages meet, facing south, the way you come up the maze. Player 5 tiles south (asleep held for the shot).",
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  16,
+  9
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);window.NOBAR=1;ghouls.length=0;window.SKS=skullSpots();skullWakes=()=>false;",
+ "each": "ghouls.length=0;const e=skulls[0];const s=SKS.find(q=>Math.hypot(q[0]-e.x,q[1]-e.y)<1)||SKS[0];e.x=s[0];e.y=s[1];e.st='stalk';e.seen=0;P.x=s[0];P.y=s[1]+5;P.face=0;P.hp=P.max=999",
+ "anchor": "[P.x,P.y-2.4]",
+ "settle": 2,
+ "cols": [
+  {
+   "label": "Torch only",
+   "js": "UNLIT=0;RETRO.m=0"
+  },
+  {
+   "label": "Torch only, CRT",
+   "js": "UNLIT=0;RETRO.m=1"
+  },
+  {
+   "label": "Unlit (full light)",
+   "js": "UNLIT=1;RETRO.m=0"
+  }
+ ],
+ "scale": 1
+}

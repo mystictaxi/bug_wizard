@@ -170,10 +170,19 @@ const SK_FIGHT=true;
 const SK_HP=320,SK_REACH=7.5,SK_LASH=30/* tiles/s out */,SK_SLAP=1.25,SK_SLAPL=4.6/* the slap's reach */,SK_REEL=1.7/* tiles/s in, with you on it */,SK_SHAKE=8,SK_CHOMPS=3,SK_BITE=1.25,SK_SPIT=1,SK_GLIDE=3,SK_R=2.3/* its body, for pushing you out */;
 const SK_START_D=30/* it never lies nearer the start than this (tiles) */;
 function skullPlace(){skulls.length=0;if(!CRY)return;const st=L1.start||[P.x,P.y],ok=[];
-  /* where it lies: anywhere in the crypt's passages it fits, well away from the start, picked at random each time */
+  /* where it lies: out in the open in the middle of a crossroads of the maze, where the passages meet, never tucked in a corner or a dead end
+     (skullSpots); anywhere it fits, well away from the start, only if the maze has no such place */
+  const sp=skullSpots();if(sp.length){const best=sp[Math.floor(Math.random()*sp.length)];skulls.push({x:best[0],y:best[1],yaw:0,hp:SK_HP,max:SK_HP,st:'stalk',k:0,cd:1.5,tl:0,flash:0,room:null});return}
   for(let y=4;y<H-4;y++)for(let x=4;x<W-4;x++){const k=x+y*W;if(!CRY.d[k]||solid[k]||Math.hypot(x+.5-st[0],y+.5-st[1])<SK_START_D||!skullFree(x+.5,y+.5))continue;let fit=true;for(let b=-3;b<=3&&fit;b++)for(let a=-3;a<=3;a++)if(a*a+b*b<=9&&isSolid(x+a,y+b)){fit=false;break}if(fit)ok.push([x+.5,y+.5])}
   const best=ok[Math.floor(Math.random()*ok.length)];
   if(best)skulls.push({x:best[0],y:best[1],yaw:0,hp:SK_HP,max:SK_HP,st:'stalk',k:0,cd:1.5,tl:0,flash:0,room:null})}
+/* the maze's crossroads it may lie in: the middle of a junction (regions c<i>_<j>) that three or four passages meet, off the bottom row
+   (where you come in) and two junctions or more from the way in; the middle three columns first, so it lies on the way north, not off to a side */
+const SK_SPOT={DEG:3,FROM:2/* junctions from the way in, at least */,MID:1/* columns either side of the middle */};
+function skullSpots(){const R=L1.regions||[],js=[];let nx=0,ny=0;for(const r of R){const m=/^c(\d+)_(\d+)$/.exec(r.id);if(m){js.push([+m[1],+m[2],r]);nx=Math.max(nx,+m[1]+1);ny=Math.max(ny,+m[2]+1)}}if(!js.length)return[];
+  const has=id=>R.some(r=>r.id===id),deg=(i,j)=>(has(`p${i}_${j}e`)|0)+(has(`p${i-1}_${j}e`)|0)+(has(`p${i}_${j}s`)|0)+(has(`p${i}_${j-1}s`)|0),i0=nx>>1;
+  const pick=mid=>js.filter(([i,j])=>j<ny-1&&Math.abs(i-i0)+(ny-1-j)>=SK_SPOT.FROM&&deg(i,j)>=SK_SPOT.DEG&&(!mid||Math.abs(i-i0)<=SK_SPOT.MID)).map(([i,j,r])=>{const[x,y,w,h]=r.rects[0];return[x+w/2,y+h/2]}).filter(([x,y])=>skullFree(x,y));
+  const a=pick(1);return a.length?a:pick(0)}
 /* its body is a circle SK_BODY across its middle: free if no wall cell comes within it */
 const SK_BODY=2.3;
 const SK_CONE=.5/* the tongue only leaves its mouth this far (radians) either side of where it faces */,SK_TURN=1.7,SK_CHG=12/* tiles/s, charging */,SK_RAM=1.25,SK_PUKE=70/* larvae it sprays each time, more each time */;
