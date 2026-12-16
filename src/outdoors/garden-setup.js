@@ -186,7 +186,13 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   for(const S of L1C)if(S.r===G.r)stamp(S.x+S.s/2+.2,S.y+S.s+.2+(S.hv||S.h)*.3,S.s*.5+.1,(S.hv||S.h)*.35+.2,.65)}
 // the forest's wild flowers: loose drifts of one flowering plant in one or two of the five colours (GFLW), among the long grass.
 // Their own random stream, so nothing else in the forest moves
-function gFlowers(G,rx,ry,rw,rh){const rn=gRng(90127),KS=['umbel','bell','fox','thrift','thistle'],by={};GPK.forEach((n,i)=>{const[k,c]=n.split(':');if(c)(by[k]=by[k]||[]).push(i)});
+function gFlowers(G,rx,ry,rw,rh){G.spr=new Uint8Array(N);const rn=gRng(90127),KS=['umbel','bell','fox','thrift','thistle'],by={};GPK.forEach((n,i)=>{const[k,c]=n.split(':');if(c)(by[k]=by[k]||[]).push(i)});
   const nd=Math.round(rw*rh/40);for(let q=0,tr=0;q<nd&&tr<nd*20;tr++){const px=rx+2+rn()*(rw-4),py=ry+2+rn()*(rh-4),pr=1.2+rn()*1.6,L=by[KS[Math.floor(rn()*KS.length)]],c1=L[Math.floor(rn()*L.length)],c2=rn()<.3?L[Math.floor(rn()*L.length)]:c1;let n=0;
-    for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(!G.grass[k]||G.path[k]||solid[k]||(G.wet&&G.wet[k])||Math.hypot(x+.5-px,y+.5-py)>=pr||rn()>.6)continue;G.weed[k]=1+(rn()<.7?c1:c2);n++}
+    for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(!G.grass[k]||G.path[k]||solid[k]||(G.wet&&G.wet[k])||Math.hypot(x+.5-px,y+.5-py)>=pr||rn()>.6)continue;G.weed[k]=1+(rn()<.7?c1:c2);G.spr[k]=1;n++}
     if(n)q++}}
+// brushing through a patch puffs its spores: a little cloud and a nudge on the poison bar (Gage, Dec 16). Each patch tile puffs once, then rests
+const SPORE={pois:4/* bar per puff (100 = full) */,rest:6/* s before that tile puffs again */,speed:.6/* how fast you must be moving */,cols:['#b8cc48','#8474dc','#a8c030']};
+function sporeTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.spr||state!=='play'||STUDIO||P.fly||P.z>.3)return;if(Math.hypot(P.vx,P.vy)<SPORE.speed)return;
+  G.sprT=G.sprT||new Float32Array(N);for(const[a,b]of[[0,0],[-.35,0],[.35,0]]){const k=Math.floor(P.x+a)+Math.floor(P.y+b)*W;if(!G.spr[k]||!G.weed[k]||t<G.sprT[k])continue;G.sprT[k]=t+SPORE.rest;
+    const cx=k%W+.5,cy=(k/W|0)+.5;for(let i=0;i<16;i++){const an=Math.random()*6.283,v=rnd(.4,1);const sx=(i%2?1:-1)*rnd(.55,1.1);parts.push({x:P.x+sx,y:P.y-rnd(0,1.3)/* off the flower heads, either side of him */,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.5-rnd(.2,.5),life:rnd(1,1.6),c:SPORE.cols[i%3],s:rnd(.12,.19),keep:1})}
+    if(typeof poisOn==='function'&&poisOn())P.pois=Math.min(100,(P.pois||0)+SPORE.pois)}}
