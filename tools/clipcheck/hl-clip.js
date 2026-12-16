@@ -1,7 +1,7 @@
 // Clipping check for the highlands walk test: stands the player on every walkable spot near a cap edge, step or bridge, at every
 // height he can stand there, draws the frame with and without him, and counts how much of him shows. Flags:
 //   hidden  - out in the open (nothing higher over him or just south of him) but less than 90% of him shows
-//   north   - on lower ground just north of a higher cap, yet nothing of him is covered
+//   north   - half a tile in behind a higher cap (as far as he can walk), yet nothing of him is covered
 //   showing - a higher bridge is right over him but most of him still shows (should be covered)
 // Usage: node tools/clipcheck/hl-clip.js <page.html> [outdir]   (page built with HLWALK=1 and window.EV=x=>eval(x) in its script, like the walk test's debug copy)
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
@@ -18,9 +18,9 @@ const run=()=>{
   const spots=[];for(let y=M.oy+3;y<M.oy+M.h-3;y++)for(let x=M.ox+3;x<M.ox+M.w-3;x++){/* the area's border: the camera stops there, off-centre */const k=x+y*W;if(!near(x,y))continue;
     if(!HLT.F[k]&&!solid[k]&&!hlChAt(x,y)){const e=HLT.E0[k];spots.push([x,y,e>=5?2:e>=3?1:0])}
     for(const lv of[1,2])if(HLT.br[k]&lv)spots.push([x,y,lv])}
-  for(const[x,y,hi]of spots){P.x=x+.5;P.y=y+.5;P.drop=null;P.hop=0;HLT.hi=hi;LDG.E=[HLT.E0,HLT.E1,HLT.E2][hi];LDG.F=hi===2?HLT.F2:HLT.F;
+  for(const[x,y,hi]of spots){P.x=x+.5;P.y=y+.5;P._hs=0;P.drop=null;P.hop=0;HLT.hi=hi;LDG.E=[HLT.E0,HLT.E1,HLT.E2][hi];LDG.F=hi===2?HLT.F2:HLT.F;
     const k=x+y*W,ph=hlPH();let over=0,north=0;for(const lv of[1,2])for(let d=0;d<=0;d++)if((HLT.br[k-d*W]&lv)&&lv>hi&&lv*2+1>ph+.5)over=1;/* under a higher bridge's deck */
-    for(let d=1;d<=1;d++){const q=x+(y+d)*W;if(!HLT.F[q]&&h(q)>ph+.5)north=1}
+    for(let d=1;d<=1;d++){const q=x+(y+d)*W;if(!HLT.F[q]&&h(q)>ph+.5)north=1}if(north){P.y=y+1;P._hs=.5}/* walk in half a tile behind the higher cap: its rim must cover him there */
     const onBr=HLT.hi&&(HLT.br[k]>>(HLT.hi-1)&1),side=[-1,1].some(a=>HLT.br[k+a]>>hi)/* right beside a higher bridge: its rail is over his shoulder */,nv=onBr||side/* on a bridge its front rope is meant to cross him */||gard.rocks.some(o=>(o.vent||o.bone)&&Math.abs(o.x+.5-P.x)<2&&o.y-P.y>-1&&o.y-P.y<3);/* behind a tall spire: hidden is right */R.push([x,y,hi,shoot(),over,north,nv?1:0])}
   return JSON.stringify(R)};
 const res=JSON.parse(await p.evaluate(src=>EV(src),'('+run.toString()+')()'));

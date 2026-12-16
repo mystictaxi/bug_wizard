@@ -72,8 +72,9 @@ function ldgPlayer(a,b,dt){if(!LDG)return;hlTier(a,b);
     if(Math.floor(ox)+Math.floor(P.y)*W===a){P.x=ox;P.vx=0}else if(Math.floor(P.x)+Math.floor(oy)*W===a){P.y=oy;P.vy=0}else{P.x=ox;P.y=oy;P.vx=P.vy=0}
     peb((b%W)-(a%W),b>=a+W-1?1:0);return}
   P.lipT=0;
-  let k=b;while(LDG.F[k]&&!LDG.RP[k])k+=W;const h=LDG.F[b]?LDG.FH[b]:LDG.E[a]-LDG.E[b],T=.2+.11*h;
-  P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1:LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
+  let k=b;while(LDG.F[k]&&!LDG.RP[k])k+=W;const h=LDG.F[b]?LDG.FH[b]:LDG.E[a]-LDG.E[b],T=.2+.11*h;let y1=LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y;
+  if(HLT&&!LDG.F[b]&&(b%W)!==(a%W)&&Math.floor(b/W)>=Math.floor(a/W)){/* the highlands: off a cap's side you fall its whole height (in the 3/4 view the ground under its rim lies that many rows south) */const bx=b%W,y0=Math.floor(P.y);for(let r=y0+h;r>y0;r--){const q=bx+r*W;if(!LDG.F[q]&&!solid[q]&&LDG.E[q]===LDG.E[b]&&!(HLT.hs&&HLT.hs[q])){y1=P.y+(r-y0);break}}}
+  P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
 // small bugs: climb a face slowly, nose up, in scrabbling bursts, grit trickling from under them; rams can't (a ram knocked off slides down)
 function ldgMite(m,dt){const F=LDG.F,RP=LDG.RP,a=Math.floor(m.pbx)+Math.floor(m.pby)*W,b=Math.floor(m.x)+Math.floor(m.y)*W,cl=m.kind!=='ram';
   if(a!==b&&!cl&&!ldgOk(a,b)){const bx=Math.floor(m.x)+Math.floor(m.pby)*W,by=Math.floor(m.pbx)+Math.floor(m.y)*W;if(ldgOk(a,bx))m.y=m.pby;else if(ldgOk(a,by))m.x=m.pbx;else{m.x=m.pbx;m.y=m.pby}}
