@@ -1,0 +1,22 @@
+{
+ "title": "Monastery head: the dive after it heaves up its brood",
+ "note": "Screams at you, turns its back, swims off down the most open water away from you, sinking slowly until only its wake shows. Player 6 tiles east, unlit so the whole move shows.",
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  20,
+  11
+ ],
+ "zoom": 1,
+ "scale": 1,
+ "setup": "seenMap.fill(1);window.NOBAR=1;ghouls.length=0;window.SKS=skullSpots();UNLIT=1;",
+ "each": "ghouls.length=0;const e=skulls[0];const s=SKS[0];e.x=s[0];e.y=s[1];e.seen=1;e.st='flee';e.k=0;e.fk=null;e.fy=null;e.sk=0;e.lift=0;e.yaw=0;e.cd=99;P.x=s[0]+6.5;P.y=s[1]+.5;P.face=6;P.hp=P.max=999;P.inv=99;window.AX=s[0];window.AY=s[1]-.5",
+ "anchor": "[AX,AY]",
+ "settle": 1,
+ "frames": {
+  "n": 36,
+  "every": 8,
+  "js": "ghouls.length=0;mites.length=0;P.x=AX+6.5;P.y=AY+1;P.vx=P.vy=0;P.inv=99",
+  "fps": 8
+ }
+}

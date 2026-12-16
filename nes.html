@@ -1174,6 +1174,11 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   const S0=(nx>>1)+(ny-1)*nx/* the way in: the choir's north door comes up into the bottom row's middle junction */,sd=c=>Math.abs(c%nx-S0%nx)+Math.abs(((c/nx)|0)-(ny-1)),tomb=new Int16Array(NC).fill(-1),blk=[],put=(iw,jh,kind,far,mid)=>{for(let tr=0;tr<300;tr++){const i=mid&&!tr?Math.round((nx-iw)/2):ri(nx-iw+1),j=mid&&!tr?Math.floor((ny-jh)/2):ri(ny-jh+1),cs=[];for(let b=0;b<jh;b++)for(let a=0;a<iw;a++)cs.push(i+a+(j+b)*nx);
       if(cs.some(c=>sd(c)<far)||cs.some(c=>tomb[c]>=0||c===S0||nb(c).includes(S0)||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=blk.length;for(const c of cs)tomb[c]=t;blk.push({i,j,iw,jh,kind});
       for(const c of cs)for(const n of nb(c))if(cs.includes(n))link.add(key(c,n));return true}return false};
+  /* the head's chamber: a 2x2 block of junctions opened into one plain room across the middle rows, a column off the way in either side
+     (never next to it), open to the maze on every side, so the head lies out in the open with room all round it (skullSpots) */
+  {const i0=nx>>1,j=Math.max(0,(ny>>1)-1),sides=rn()<.5?[i0-2,i0+1]:[i0+1,i0-2];for(const i of sides){if(i<0||i+2>nx)continue;
+      const cs=[i+j*nx,i+1+j*nx,i+(j+1)*nx,i+1+(j+1)*nx];if(cs.some(c=>c===S0||nb(c).includes(S0)))continue;const t=blk.length;for(const c of cs)tomb[c]=t;blk.push({i,j,iw:2,jh:2,kind:'lair'});
+      for(const c of cs)for(const n of nb(c))link.add(key(c,n))/* every side open */;break}}
   {const wide=rn()<.5;put(wide?3:2,wide?2:3,'swarm',4)}/* one ghoul hall; the great head has no room of its own: it hunts you through the passages */
   // side rooms: blank rock in the maze opened into furnished rooms you can step into, each through one narrow doorway (3 tiles:
   // the great head can't follow). Every other way out of the block is walled back up, then the maze is rejoined wherever that cut it off
@@ -1187,7 +1192,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   // regions: the rooms, each junction, each passage between two junctions (4 or 5 tiles wide)
   const R=[],alg=()=>rn()<.38?'full':'edge',base={grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'},cols=[];let nT=0,nS=0;
   const RN={cellar:'Supply room'},rk=['cellar']/* every room off the maze is a supply room (the abbey's own rooms are laid by hand, J.abbey) */;let nM=0;
-  blk.forEach(B=>{const rect=[cx(B.i),cy(B.j),(B.iw-1)*px+cw,(B.jh-1)*py+cw];if(B.kind==='tomb'){R.push(Object.assign({id:'tomb'+(++nT),name:'Statue hall',kind:'room',rects:[rect],algae:'edge'},base));return}
+  blk.forEach(B=>{const rect=[cx(B.i),cy(B.j),(B.iw-1)*px+cw,(B.jh-1)*py+cw];if(B.kind==='lair'){R.push(Object.assign({id:'lair',name:'Chamber',kind:'room',rects:[rect],algae:'edge'},base));return}if(B.kind==='tomb'){R.push(Object.assign({id:'tomb'+(++nT),name:'Statue hall',kind:'room',rects:[rect],algae:'edge'},base));return}
     if(B.kind==='room'){if(B.dead)return;const k=rk[nM%rk.length],[c,n]=B.door,ox=cx(n%nx)+cw/2,oy=cy((n/nx)|0)+cw/2;R.push(Object.assign({id:'room'+(++nM),name:RN[k],kind:'room',rects:[rect],algae:k==='cellar'?'full':'edge',mk:k,out:0,dout:[ox,oy]/* the open junction outside its door */},base));return}
     R.push(Object.assign({id:'swarm'+(++nS),name:'Flooded hall',kind:'room',rects:[rect],algae:'full'/* scummed over from wall to wall (owner) */},base));
     // columns to weave round (owner: as tall as the walls, and few): two lines along the hall's length, 6 tiles apart, centred, 4 clear
@@ -13341,8 +13346,8 @@ const SK_FIGHT=true;
 const SK_HP=320,SK_REACH=7.5,SK_LASH=30/* tiles/s out */,SK_SLAP=1.25,SK_SLAPL=4.6/* the slap's reach */,SK_REEL=1.7/* tiles/s in, with you on it */,SK_SHAKE=8,SK_CHOMPS=3,SK_BITE=1.25,SK_SPIT=1,SK_GLIDE=3,SK_R=2.3/* its body, for pushing you out */;
 const SK_START_D=30/* it never lies nearer the start than this (tiles) */;
 function skullPlace(){skulls.length=0;if(!CRY)return;const st=L1.start||[P.x,P.y],ok=[];
-  /* where it lies: out in the open in the middle of a crossroads of the maze, where the passages meet, never tucked in a corner or a dead end
-     (skullSpots); anywhere it fits, well away from the start, only if the maze has no such place */
+  /* where it lies: in the middle of its chamber in the maze (open on every side, room all round it), else out in a crossroads, never
+     tucked in a corner, a passage or a dead end (skullSpots); anywhere it fits, well away from the start, only if the maze has no such place */
   const sp=skullSpots();if(sp.length){const best=sp[Math.floor(Math.random()*sp.length)];skulls.push({x:best[0],y:best[1],yaw:0,hp:SK_HP,max:SK_HP,st:'stalk',k:0,cd:1.5,tl:0,flash:0,room:null});return}
   for(let y=4;y<H-4;y++)for(let x=4;x<W-4;x++){const k=x+y*W;if(!CRY.d[k]||solid[k]||Math.hypot(x+.5-st[0],y+.5-st[1])<SK_START_D||!skullFree(x+.5,y+.5))continue;let fit=true;for(let b=-3;b<=3&&fit;b++)for(let a=-3;a<=3;a++)if(a*a+b*b<=9&&isSolid(x+a,y+b)){fit=false;break}if(fit)ok.push([x+.5,y+.5])}
   const best=ok[Math.floor(Math.random()*ok.length)];
@@ -13350,7 +13355,7 @@ function skullPlace(){skulls.length=0;if(!CRY)return;const st=L1.start||[P.x,P.y
 /* the maze's crossroads it may lie in: the middle of a junction (regions c<i>_<j>) that three or four passages meet, off the bottom row
    (where you come in) and two junctions or more from the way in; the middle three columns first, so it lies on the way north, not off to a side */
 const SK_SPOT={DEG:3,FROM:2/* junctions from the way in, at least */,MID:1/* columns either side of the middle */};
-function skullSpots(){const R=L1.regions||[],js=[];let nx=0,ny=0;for(const r of R){const m=/^c(\d+)_(\d+)$/.exec(r.id);if(m){js.push([+m[1],+m[2],r]);nx=Math.max(nx,+m[1]+1);ny=Math.max(ny,+m[2]+1)}}if(!js.length)return[];
+function skullSpots(){const R=L1.regions||[],js=[];{const lr=R.find(r=>r.id==='lair');if(lr){const[x,y,w,h]=lr.rects[0];return[[x+w/2,y+h/2]]}}/* the chamber in the maze's middle rows: always there when the maze has one */let nx=0,ny=0;for(const r of R){const m=/^c(\d+)_(\d+)$/.exec(r.id);if(m){js.push([+m[1],+m[2],r]);nx=Math.max(nx,+m[1]+1);ny=Math.max(ny,+m[2]+1)}}if(!js.length)return[];
   const has=id=>R.some(r=>r.id===id),deg=(i,j)=>(has(`p${i}_${j}e`)|0)+(has(`p${i-1}_${j}e`)|0)+(has(`p${i}_${j}s`)|0)+(has(`p${i}_${j-1}s`)|0),i0=nx>>1;
   const pick=mid=>js.filter(([i,j])=>j<ny-1&&Math.abs(i-i0)+(ny-1-j)>=SK_SPOT.FROM&&deg(i,j)>=SK_SPOT.DEG&&(!mid||Math.abs(i-i0)<=SK_SPOT.MID)).map(([i,j,r])=>{const[x,y,w,h]=r.rects[0];return[x+w/2,y+h/2]}).filter(([x,y])=>skullFree(x,y));
   const a=pick(1);return a.length?a:pick(0)}
@@ -13455,7 +13460,7 @@ function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.p
   if(e.st==='lurk'){/* come up far off, it waits there until your torch finds it again; then it roars and comes for you, charging first */e.mv=0;e.lift=0;if(state==='play'&&skullWakes(e,d)){e.st='roar';e.k=0;e.first=1;sfx('roar');sfx('hwake');shake=Math.max(shake,.6)}continue}
   if(!SK_FIGHT){face(Math.atan2(P.x-e.x,P.y-e.y));chomp();e.mv=0;
     if(d>3.6&&state==='play')e.mv=skullStep(e,P.x,P.y,SK_GLIDE*dt)/Math.max(dt,1e-3);continue}
-  if(e.st==='stalk'){/* you in a side room: it can't follow; it reaches in after you a while, then dives */if(skRoomP()&&state==='play'){e.roomT=(e.roomT||0)+dt;if(e.roomT>SK_ROOMT&&!P.tongued&&e.hp>e.max*.25/* in its last quarter it waits at the door */){e.roomT=0;e.st='sink';e.k=0;sfx('hgroan');sfx('hglide');continue}}else e.roomT=0;
+  if(e.st==='stalk'){/* you in a side room: it can't follow; it reaches in after you a while, then dives */if(skRoomP()&&state==='play'){e.roomT=(e.roomT||0)+dt;if(e.roomT>SK_ROOMT&&!P.tongued&&e.hp>e.max*.25/* in its last quarter it waits at the door */){e.roomT=0;e.st='flee';e.k=SK_FLEE.scream;e.scr=0;sfx('hgroan');continue}}else e.roomT=0;
     face(Math.atan2(P.x-e.x,P.y-e.y));chomp();e.cd-=dt;
     e.mv=0;if(d>4.5&&state==='play')e.mv=skullStep(e,P.x,P.y,SK_GLIDE*(d>7?1.8:1)*dt/* far off, it surges after you: no outrunning it */)/Math.max(dt,1e-3);if(e.mv>.5)sfx('hglide');
     /* rarely, hurt, it feeds on one of its own */
@@ -13519,9 +13524,10 @@ function skullUpdate(dt){skullRubbleTick();for(const e of skulls){const T=t+(e.p
     else if(e.k>=1.1){e.st='rec';e.k=0;e.cd=rnd(.8,1.3)}}
   else if(e.st==='puke'){/* at half health it heaves up a swarm of millipedes that spill out over the water */face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=e.k<.5?Math.round(e.k/.5*14):14-(Math.floor(e.k*14)&1)*3;shake=Math.max(shake,.15);
     if(e.k>=.5&&e.pn<e.pN&&e.k>.5+e.pn*.012){const[mx,my,mz]=skullMouth(e);/* sprayed out all round it in a huge spray, several at a time */for(let q=0;q<6;q++){const a=Math.random()*6.283,r=rnd(2.5,8.5);let x1=mx+Math.cos(a)*r,y1=my+Math.sin(a)*r;for(let k=0;k<12&&isSolid(Math.floor(x1),Math.floor(y1));k++){x1=mx+(x1-mx)*.8;y1=my+(y1-my)*.8}skullSpawnLarva(mx,my,x1,y1,mz,e);e.pn++}sfx('hpuke');if(e.pn%6<2)sfx('hspit');burst(mx,my-.6,6,'#9a90b4',3)}
-    if(e.k>=.5+e.pN*.012+.6){/* then it sinks under the water, to come up somewhere else; in its last quarter it stays up and fights */if(e.hp<=e.max*.25){e.st='stalk';e.k=0;e.cd=.8}else{e.st='sink';e.k=0;sfx('hgroan');sfx('hglide')}}}
+    if(e.k>=.5+e.pN*.012+.6){/* then it sinks under the water, to come up somewhere else; in its last quarter it stays up and fights */if(e.hp<=e.max*.25){e.st='stalk';e.k=0;e.cd=.8}else{e.st='flee';e.k=0;e.scr=1;sfx('roar');shake=Math.max(shake,.5)}}}
+  else if(e.st==='flee')skullFlee(e,dt,face);
   else if(e.st==='sink'){e.lift=Math.max(0,e.lift-1);e.sk=Math.min(1,e.k/1.1);if(Math.random()<dt*14)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',3);if(e.k>=1.1){e.st='under';e.k=0;e.sk=1;e.tl=0;skullLetGo(e);e.st='under';e.to=skullSurfaceSpot(e);if(e.to){e.x=e.to[0];e.y=e.to[1]}/* gone: it comes up somewhere else in the crypt */}}
-  else if(e.st==='under'){/* it glides under the water to where it will come up: only its wake shows */const to=e.to;if(to){const dx=to[0]-e.x,dy=to[1]-e.y,l=Math.hypot(dx,dy),st=Math.min(l,SK_GLIDE*2.2*dt);if(l>.05){e.x+=dx/l*st;e.y+=dy/l*st;e.mv=st/Math.max(dt,1e-3)}}if(e.k>=2.2){e.st='rise';e.k=0;e.yaw=0;e.dir=0;if(d<14){sfx('roar');shake=Math.max(shake,.5)}}}
+  else if(e.st==='under'){/* it glides under the water to where it will come up: only its wake shows */const to=e.to;if(to){const dx=to[0]-e.x,dy=to[1]-e.y,l=Math.hypot(dx,dy),st=Math.min(l,SK_GLIDE*2.2*dt);if(l>.05){e.x+=dx/l*st;e.y+=dy/l*st;e.mv=st/Math.max(dt,1e-3)}}if(e.k>=2.2){if(to){e.x=to[0];e.y=to[1]}e.st='rise';e.k=0;e.yaw=0;e.dir=0;if(d<14){sfx('roar');shake=Math.max(shake,.5)}}}
   else if(e.st==='rise'){e.sk=Math.max(0,1-e.k/.8);e.lift=e.k<.8?0:Math.min(14,Math.round((e.k-.8)/.2*14));if(Math.random()<dt*20)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',4);if(e.k>=1.3){e.st='lurk';e.k=0;e.sk=0;e.cd=.6;e.lift=0}}
   else if(e.st==='stun'){/* slumped, jaw hanging, tongue out on the water; a groggy sway */e.lift=6+(Math.floor(e.k*2)&1);e.tl=2.4+Math.sin(e.k*3)*.15;e.la=Math.atan2(Math.cos(e.yaw),Math.sin(e.yaw))+Math.sin(e.k*1.3)*.2;if(Math.random()<dt*.6)sfx('hgroan');if(e.k>=SK_STUNT){e.st='retract';e.k=0;e.cd=1;sfx('roar')}}
   else if(e.st==='roar'){face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=e.k<.2?Math.round(e.k/.2*14):e.k<1.1?14-(Math.floor(t*18)&1):Math.max(0,Math.round((1.4-e.k)/.3*14));if(e.k>=1.4){e.st='stalk';e.k=0}}
@@ -13615,6 +13621,19 @@ function skullHunt(e,dt,d){if(!CRY)return false;
     if(e.k>=1.3){e.sk=0;e.lift=0;e.hunt=0;e.huntT=0;e.k=0;if(e.seen){e.st='roar';e.first=1;e.cd=.6;sfx('hwake')}else{e.st='stalk';if(!skCine&&deathT<=0)skCine={e,t:0,x0:camX,y0:camY}/* it has found you: the first sight of it plays, near or not */}}}
   else{e.hunt=0;return false}
   return true}
+/* its dive (after it has heaved up its brood, or given up on you in a side room): it screams at you, turns its back on you and swims off,
+   sinking slowly as it goes until only its wake shows; then it glides on under the water to come up somewhere else (skullSurfaceSpot) */
+const SK_FLEE={scream:.7/* s, jaw wide */,turn:2.4/* rad/s */,swim:2.2/* tiles/s */,sink:2.6/* s from first moving off to gone */};
+function skullFlee(e,dt,face){const F=SK_FLEE,away=Math.atan2(e.x-P.x,e.y-P.y);
+  if(e.k<F.scream){/* the scream */face(Math.atan2(P.x-e.x,P.y-e.y));e.lift=14-(Math.floor(e.k*16)&1)*3;shake=Math.max(shake,.2);return}
+  if(e.lift>0)e.lift=Math.max(0,e.lift-1);
+  if(e.fy==null){/* which way it makes off: the longest open run of water with its back to you */let bs=-1e9;e.fy=away;for(let q=0;q<16;q++){const a=q*Math.PI/8,c=Math.cos(skWrap(a-away));if(c<.2)continue;let L=0;for(let r=.5;r<=12;r+=.5){if(!skullFree(e.x+Math.sin(a)*r,e.y+Math.cos(a)*r))break;L=r}const sc=L+4*c;if(sc>bs){bs=sc;e.fy=a}}}
+  if(e.fk==null){/* turning its back on you */const da=skWrap(e.fy-e.yaw);e.yaw+=Math.sign(da)*Math.min(Math.abs(da),dt*F.turn);if(Math.abs(da)<.35||e.k>F.scream+2.2){e.fk=0;sfx('hgroan');sfx('hglide')}return}
+  e.fk+=dt;const da=skWrap(e.fy-e.yaw);e.yaw+=Math.sign(da)*Math.min(Math.abs(da),dt*F.turn*.5);
+  /* swims off the way it faces, sliding along a wall it meets */const st=F.swim*dt;let mv=0;for(const o of[0,.5,-.5,1,-1,1.5,-1.5]){const vx=Math.sin(e.yaw+o),vy=Math.cos(e.yaw+o),nx=e.x+vx*st,ny=e.y+vy*st;if(skullFree(nx,ny)){e.x=nx;e.y=ny;mv=F.swim;if(o)e.yaw+=Math.sign(o)*dt*F.turn*.5;break}}e.mv=mv;
+  e.sk=Math.min(1,e.fk/F.sink);if(Math.random()<dt*10)burst(e.x+rnd(-2,2),e.y+rnd(-.3,.6),3,'#5a8a8a',3);
+  const k=Math.floor(e.x)+Math.floor(e.y)*W;e.wk=(e.wk||0)+dt;if(e.wk>.4&&CRY&&CRY.d[k]){e.wk=0;(CRY.wr||(CRY.wr=[])).push({x:e.x+rnd(-.8,.8),y:e.y+.1,b:t,r0:20,v:12,L:40})}
+  if(e.sk>=1){e.fk=e.fy=null;e.k=0;e.sk=1;e.tl=0;skullLetGo(e);e.st='under';e.to=skullSurfaceSpot(e)/* gone: it glides on under the water to come up somewhere else */}}
 /* charging, it smashes any free-standing column in its way: the pier is gone, a burst of stone and a crack, the water open where it stood */
 function skullSmash(x,y){const r=SK_BODY+.1;for(let b=Math.floor(y-r);b<=Math.floor(y+r);b++)for(let a=Math.floor(x-r);a<=Math.floor(x+r);a++){const k=a+b*W;if(k<0||k>=N||solid[k]!==7||!colAt||colAt[k]<0)continue;const S=L1C[colAt[k]];if(!S||!S.hall)continue;
   if(Math.hypot(x-clamp(x,a,a+1),y-clamp(y,b,b+1))>=r)continue;solid[k]=0;wallH[k]=0;colAt[k]=-1;const cx=a+.5,cy=b+.5;S.x=-99;S.y=-99;
