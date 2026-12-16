@@ -10169,7 +10169,7 @@ function fCanopyBake(G){const[rx,ry,rw,rh]=G.rect,S=16,PD=FCAN_PAD*S/* headroom 
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const q=(x+y*CW)*4;if(!D[q+3])continue;const o=out(x,y);if(o<=8)continue;const f=Math.min(1,(o-8)/30);if(f*16>BAY[(x&3)+(y&3)*4]){D[q]=3;D[q+1]=5;D[q+2]=6}}
   g.putImageData(id,0,0);G.cnv=c}
 // drawn through a scratch canvas: the slice on screen, darkened toward black away from your torch (stays opaque, so what's under it stays hidden)
-function fCanopy(j0,j1){const G=gard;if(!G||!G.forest)return;if(!G.cnv){G.cnv=bogBakeGet('cnv');if(!G.cnv)fCanopyBake(G)}const u=Math.max(1,Math.round(TS/16)),S=16,PD=FCAN_PAD*S,sy0=Math.max(0,(Math.floor(camY-VH/2/TS)-2)*S+PD)/* j0 stops at row 0; the crowns go on above it */,sy1=Math.min(H*S+PD,(j1+3)*S+PD);if(sy1<=sy0)return;
+function fCanopy(j0,j1){const G=gard;if(!G||!G.forest||G._hl)return;if(!G.cnv){G.cnv=bogBakeGet('cnv');if(!G.cnv)fCanopyBake(G)}const u=Math.max(1,Math.round(TS/16)),S=16,PD=FCAN_PAD*S,sy0=Math.max(0,(Math.floor(camY-VH/2/TS)-2)*S+PD)/* j0 stops at row 0; the crowns go on above it */,sy1=Math.min(H*S+PD,(j1+3)*S+PD);if(sy1<=sy0)return;
   const sx0=Math.max(0,(Math.floor(camX-VW/2/TS)-2)*S),sx1=Math.min(W*S,(Math.ceil(camX+VW/2/TS)+3)*S)/* only the columns on screen: the whole map's width was copied and shaded each frame */,cw=sx1-sx0,ch=sy1-sy0;if(cw<=0)return;let b=fCanopy.b;if(!b)b=fCanopy.b=document.createElement('canvas');if(b.width<cw||b.height<ch){b.width=Math.max(b.width,cw);b.height=Math.max(b.height,ch)}const g=b.getContext('2d');
   g.globalCompositeOperation='copy';g.drawImage(G.cnv,sx0,sy0,cw,ch,0,0,cw,ch);g.globalCompositeOperation='source-atop';
   const px=P.x*S-sx0,py=P.y*S+PD-sy0-8,gr=g.createRadialGradient(px,py,3*S,px,py,12*S);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=gr;g.fillRect(0,0,cw,ch);g.globalCompositeOperation='source-over';
@@ -11096,19 +11096,19 @@ function hlCarveTest(x,y,pts,rooms,ext,cliff){const rn=gRng(77),ins=[],pw=2.1;co
 // Walkable look test: #forest&hl lays the carved paths over the forest north of the start (pink pass on, the forest's plants cleared,
 // the rock solid). Kept on while the map lives; a rebuilt map gets it again.
 function hlWalk(){const G=gard;if(!G||G._hl)return;G._hl=1;window.HLPINK=1;const cx=Math.floor(P.x),cy=Math.floor(P.y)-14,near=(x,y)=>Math.abs(x-cx)<27&&y>cy-40&&y<cy+25;
-  for(let k=0;k<N;k++){if(solid[k]===11)solid[k]=0;for(const m of['grass','creep','wet','weed','gc'])if(G[m])G[m][k]=0}if(flOv){const wi=2+FLOORK.indexOf('water'),g0=flOv[Math.floor(P.x)+Math.floor(P.y)*W];for(let k=0;k<N;k++)if(flOv[k]===wi)flOv[k]=g0}/* no ponds: their water is ground */
+  for(let k=0;k<N;k++){if(solid[k]===11)solid[k]=0;for(const m of['grass','creep','wet','weed','gc'])if(G[m])G[m][k]=0}if(flOv){const wi=2+FLOORK.indexOf('water'),g0=flOv[Math.floor(P.x)+Math.floor(P.y)*W];for(let k=0;k<N;k++)flOv[k]=g0}/* one ground everywhere: no ponds, no abbey paving */
   /* nothing of the forest is left but its ground: trees (the edge's too), plants, ponds and their striders, mist, the bones, the abbey front, the beetle */
-  for(const m of['trees','edgeT','pools','pl','striders','mist','skel','air','logs','bushes','ivy','apave'])if(Array.isArray(G[m]))G[m].length=0;G.rocks=G.rocks.filter(r=>r.hl);G.abbey=null;try{mounts.length=0}catch(e){}
+  for(const m of['trees','edgeT','pools','pl','striders','mist','skel','air','logs','bushes','ivy','apave'])if(Array.isArray(G[m]))G[m].length=0;G.rocks=G.rocks.filter(r=>r.hl);G.abbey=null;/* the abbey front's walls, platform and steps */for(let k=0;k<N;k++)if(solid[k]===1||solid[k]===4||solid[k]===6||solid[k]===7)solid[k]=0;for(const A of[lvl,stair,railGap,typeof grandMask!=='undefined'?grandMask:null])if(A)A.fill(0);G.spK=[];try{WDOORS.length=0;WD_AT=null}catch(e){}try{mounts.length=0}catch(e){}
   G.trees=(G.trees||[]).filter(t=>!near(t.x,t.y));G.bushes=(G.bushes||[]).filter(b=>!near(b.x,b.y));G.rocks=(G.rocks||[]).filter(r=>!near(r.x,r.y));
   for(const k of['logs','skel','stumps','flowers','plants','mist'])if(G[k])G[k]=G[k].filter(o=>!near(o.x,o.y));if(G.puffs)G.puffs.length=0;
   for(const k of['rollers','salas','spiders','crabs'])try{const a=eval(k);if(Array.isArray(a))for(let i=a.length-1;i>=0;i--)if(near(a[i].x,a[i].y))a.splice(i,1)}catch(e){}
   HLCH={y0:cy-17,y1:cy-15,bx:cx+3};const CL=window.HLBLOB?null:1,L=hlCarveTest(cx,cy,[[[0,24],[0,17],[0,13],[-2,9],[-4,5],[-3,1],[1,-2],[4,-5],[5,-9],[3,-14],[4,-18],[1,-22]],[[-3,1],[-6,-2],[-9,-5],[-14,-4],[-17,-1]],[[-4,5],[-10,7],[-13,11]]],[[-4,5,3.6],[5,-9,4.4],[-9,-5,3],[-13,11,2.6],[0,-29,10],[-19,0,6.5]],[25,38,24],CL);
-  hlLookTest(cx,cy,[...(CL?[]:L),['vent',3,-11,54,0,15],['vent',7,-10,40,0,16],['vent',-10,-7,30,0,19],['lichen',-6,4,6,3,21,3],['lichen',3,-10,7,4,22,4],['lichen',-10,-6,5,3,25,2],['vent',-5,-31,60,0,31],['vent',-3,-32,44,0,32],['vent',6,-26,38,0,33],['bone',3,-33,3,2,34,70,1],['lichen',1,-27,8,5,35,4],['lichen',-18,0,6,4,36,3],['vent',-21,-2,36,0,37]]);
+  hlLookTest(cx,cy,[...(CL?[]:L),['vent',3,-11,54,0,15],['vent',7,-10,40,0,16],['vent',-10,-7,30,0,19],['lichen',-6,4,6,3,21,3],['lichen',3,-10,7,4,22,4],['lichen',-10,-6,5,3,25,2],['vent',-5,-31,60,0,31],['vent',-3,-32,44,0,32],['vent',6,-26,38,0,33],['lichen',1,-27,8,5,35,4],['lichen',-18,0,6,4,36,3],['vent',-21,-2,36,0,37]]);
   if(CL)for(const R of L)G.rocks.push(R);/* the cliffs */
   if(CL){G.rocks.push({x:cx-27,y:HLCH.y0,w:54,d:HLCH.y1-HLCH.y0+1,bx:HLCH.bx,crag:1,hl:1,lich:1,chasm:1,sd:3});const rm=gRng(77);for(let q=0;q<16;q++)G.mist.push({x:cx-26+rm()*52,y:HLCH.y0+.6+rm()*(HLCH.y1-HLCH.y0+.2),w:4+rm()*4,d:1.4+rm()*.8,ph:rm()*9,a:1.1+rm()*.4,sd:rm()<.5?1:-1})}/* the chasm, mist lying in it */
   for(const R of G.rocks)if(R.hl&&(!R.lich||R.chasm)&&!R.cliff&&!R.bridge)for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const x=R.x+a,y=R.y+b;if(R.chasm&&(x===R.bx||x===R.bx+1))continue;if(x>=0&&y>=0&&x<W&&y<H)solid[x+y*W]=11}
 if(G.path)for(let j=cy-40;j<cy+25;j++)for(let i=cx-27;i<cx+27;i++){if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(!solid[k])G.path[k]=1}/* the walkable ground worn to a path, so it reads apart from the rock */}
-if(window.HLWALK||/(^|[#&])hl\b/.test(location.hash))setInterval(()=>{if(typeof gard==='object'&&gard&&gard.forest&&typeof P==='object'&&P){hlWalk();rollers.length=0}},300);
+if(window.HLWALK||/(^|[#&])hl\b/.test(location.hash))setInterval(()=>{if(typeof gard==='object'&&gard&&gard.forest&&typeof P==='object'&&P){hlWalk();rollers.length=0;if(gard._hl){try{if(doors.length)doors.length=0;if(WDOORS.length){WDOORS.length=0;WD_AT=null}}catch(e){}}}},300);
 // ---- cliffs and plateaus (Dec 15): the rock as raised ground, read like the forest's ledges: a flat dark top, one tall face toward the
 // path with its fluting and a few deep pockets, its foot sunk to black. Laid out column by column from the layout's rock mask (HLM), so
 // neighbouring columns join seamlessly and only the true edges of a mass get the outline.
@@ -11132,32 +11132,39 @@ let HLT=null;
 // distance in px from a tier's edge (tile field, read between tile centres)
 function hlEdgeD(gx,gy,t){const M=HLM,D=t===2?M.d2:M.d1;if(!D)return 99;const fx=gx/16-.5-M.ox,fy=gy/16-.5-M.oy,i=Math.floor(fx),j=Math.floor(fy),a=fx-i,b=fy-j,v=(x,y)=>x<0||y<0||x>=M.w||y>=M.h?0:D[x+y*M.w];
   return((v(i,j)*(1-a)+v(i+1,j)*a)*(1-b)+(v(i,j+1)*(1-a)+v(i+1,j+1)*a)*b)*16-8}
+// round a tier's mask: a signed distance (in tiles, + inside) blurred twice, kept for the art to trace its edge between tile centres, and the
+// mask redrawn from it (notches and single steps go)
+function hlSmooth(m,w,h,key){const din=hlDist(m,w,h),inv=new Uint8Array(w*h);for(let q=0;q<w*h;q++)inv[q]=m[q]?0:1;const dout=hlDist(inv,w,h);let S=new Float32Array(w*h);for(let q=0;q<w*h;q++)S[q]=m[q]?Math.min(din[q],6)-.5:-(Math.min(dout[q],6)-.5);
+  for(let it=0;it<2;it++){const T=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){let a=0,n=0;for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const x=i+c,y=j+b;if(x<0||y<0||x>=w||y>=h)continue;a+=S[x+y*w];n++}T[i+j*w]=a/n}S=T}
+  for(let q=0;q<w*h;q++)m[q]=S[q]>0?1:0;HLM[key]=S}
+function hlSAt(gx,gy,t){const M=HLM,S=t===2?M.s2:M.s1;if(!S)return-1;const fx=gx/16-.5-M.ox,fy=gy/16-.5-M.oy,i=Math.floor(fx),j=Math.floor(fy),a=fx-i,b=fy-j,v=(x,y)=>x<0||y<0||x>=M.w||y>=M.h?-3:S[x+y*M.w];
+  return(v(i,j)*(1-a)+v(i+1,j)*a)*(1-b)+(v(i,j+1)*(1-a)+v(i+1,j+1)*a)*b}
 function hlDist(m,w,h){const D=new Float32Array(w*h).fill(1e9),q=[];for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=i+j*w;if(!m[k]){D[k]=0;q.push(k)}else if(i===0||j===0||i===w-1||j===h-1){D[k]=1;q.push(k)}}
   for(let pass=0;pass<2;pass++)for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=i+j*w;if(!m[k])continue;let best=D[k];for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=w||y>=h)continue;best=Math.min(best,D[x+y*w]+(a&&b?1.41:1))}D[k]=best}
   for(let j=h-1;j>=0;j--)for(let i=w-1;i>=0;i--){const k=i+j*w;if(!m[k])continue;let best=D[k];for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=w||y>=h)continue;best=Math.min(best,D[x+y*w]+(a&&b?1.41:1))}D[k]=best}return D}
 function gCliffArt(R){if(R.cart)return R.cart;const x=R.x,y0=R.y,y1=R.sy1??R.y+R.d-1/* the run's foot (a piece may be only an upper slice of it) */,h=R.h,W0=16,H0=R.d*16,ox=x*16,oy=y0*16;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int8Array(W0*H0).fill(-1);
   const hsG=(a,b,s)=>{const v=Math.sin(a*12.9898+b*78.233+s*3.1)*43758.5453;return v-Math.floor(v)};
-  const tr=R.tier||1,rockT=(gx,gy,t)=>{const tx=Math.floor(gx/16),ty=Math.floor(gy/16);if(!hlRockAt(tx,ty,t))return 0;/* edges eaten in by a slow wobble, never bulging out */
-    const wx=Math.floor((gx+(gVN(gx/9,gy/9,3+t)-.5)*9)/16),wy=Math.floor((gy+(gVN(gx/9+20,gy/9,3+t)-.5)*9)/16);return hlRockAt(wx,wy,t)},rock=(gx,gy)=>rockT(gx,gy,tr);
-  const ft=gx=>(y1+1-h)*16+Math.round(gVN(gx/7,y1,5)*4);/* where the top meets the face: a lip that wanders */
+  const tr=R.tier||1,rockT=(gx,gy,t)=>hlSAt(gx,gy,t)+(gVN(gx/10,gy/10,3+t)-.5)*.35>0/* the edge traced smooth between tile centres, a slight wander */,rock=(gx,gy)=>rockT(gx,gy,tr);
+  const FY=[];for(let px=0;px<W0;px++){let gy=(y1+1)*16-1;while(gy>(y1-h)*16&&!rock(ox+px,gy))gy--;FY[px]=gy+1}/* where the face meets the ground, column by column */
+  const ft=gx=>FY[Math.max(0,Math.min(W0-1,gx-ox))]-h*16+Math.round(gVN(gx/7,y1,5)*4);/* where the top meets the face: a lip that wanders */
   for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const gx=ox+px,gy=oy+py,q=px+py*W0;if(!rock(gx,gy))continue;
-    const bot=(y1+1)*16-gy/* px up from the foot */;
-    if(tr===1&&gy<ft(gx)-1&&rockT(gx,gy,2))continue;/* under the upper tier: its own piece draws it */
-    if(R.ramp&&gy>=ft(gx)-1){const st=(y1+1)*16-gy;T[q]=gx%16===0||gx%16===15?-2:st%6===0?-2:st%6<3?2:1;continue}/* a way up: steps cut into the face */
+    const bot=FY[px]-gy/* px up from the foot */;
+    if(tr===1&&gy<ft(gx)-1&&hlRockAt(gx>>4,gy>>4,2)&&rockT(gx,gy,2))continue;/* under the upper tier: its own piece draws it */
+    if(R.ramp&&gy>=ft(gx)-1){const st=FY[px]-gy;T[q]=gx%16===0||gx%16===15?-2:st%6===0?-2:st%6<3?2:1;continue}/* a way up: steps cut into the face */
     if(tr===1&&bot<=7){T[q]=bot<=3||((gx+gy)&1)?-4:0;continue}/* the foot sinks into the dark ground */
     if(tr===2&&bot<=2){T[q]=0;continue}/* the upper tier stands on the lower one's top */
     if(gy<ft(gx)-1){/* the cap: growth bands following its rim, a pale rim, darker toward the middle */const d=hlEdgeD(gx,gy,tr)+(gVN(gx/11,gy/11,17)-.5)*5;if(d<3)T[q]=3;else{const k=Math.floor((d-3)/7);T[q]=k>=3?(gVN(gx/20,gy/20,19)>.7?0:1):(k&1)?1:2;if((d-3)%7<1&&k<3)T[q]=0}}
     else if(gy<=ft(gx)+2)T[q]=3;/* the rim's edge */
     else if(gy<=ft(gx)+4)T[q]=2;/* the cap's thickness */
-    else{/* the underside: gills in its shadow, fading out to black */const f=(gy-ft(gx)-5)/Math.max(6,(y1+1)*16-ft(gx)-5),gl=((gx+Math.floor((gy-ft(gx))/9))%3)===0;T[q]=f>.62?(((gx+gy)&1)||f>.8?-4:0):gl?0:f<.25?2:1}}
+    else{/* the underside: gills in its shadow, fading out to black */const f=(gy-ft(gx)-5)/Math.max(6,FY[px]-ft(gx)-5),gl=((gx+Math.floor((gy-ft(gx))/9))%3)===0;T[q]=f>.62?(((gx+gy)&1)||f>.8?-4:0):gl?0:f<.25?2:1}}
   // drips hanging off the rim: a thin run of the cap's own stuff with a drop at its end
   for(let px=0;px<W0;px++){const gx=ox+px;if(hsG(gx,y1,31)<.86||!rock(gx,(y1+1)*16-h*16+2))continue;const L=5+Math.floor(hsG(gx,y1,32)*Math.min(20,h*16-10)),y=ft(gx)+3;for(let k=0;k<L;k++){const ly=y+k-oy;if(ly<0||ly>=H0)continue;const q=px+ly*W0;if(T[q]===-1)continue;T[q]=k===L-1?3:2}}
   // the outline: on the true edges of the mass (north and the open sides), never at its foot
-  const T0=T.slice();for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const q=px+py*W0;if(T0[q]<0||T0[q]===-4)continue;const gx=ox+px,gy=oy+py;if((y1+1)*16-gy<=9)continue;
+  const T0=T.slice();for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const q=px+py*W0;if(T0[q]<0||T0[q]===-4)continue;const gx=ox+px,gy=oy+py;if(FY[px]-gy<=9)continue;
     if(!rock(gx-1,gy)||!rock(gx+1,gy)||!rock(gx,gy-1))T[q]=-2}
   // the torch's rim: down the face's open side only
-  const side=d=>{const s=document.createElement('canvas');s.width=W0;s.height=H0;const sg=s.getContext('2d'),sd=sg.createImageData(W0,H0),SD=sd.data;for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const q=px+py*W0,gx=ox+px,gy=oy+py;if(T[q]<0||T[q]>=10||gy<ft(gx)+2||(y1+1)*16-gy<=9)continue;if(rock(gx+d,gy)&&rock(gx+2*d,gy))continue;SD[q*4]=208;SD[q*4+1]=106;SD[q*4+2]=80;SD[q*4+3]=255}sg.putImageData(sd,0,0);return s};
+  const side=d=>{const s=document.createElement('canvas');s.width=W0;s.height=H0;const sg=s.getContext('2d'),sd=sg.createImageData(W0,H0),SD=sd.data;for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const q=px+py*W0,gx=ox+px,gy=oy+py;if(T[q]<0||T[q]>=10||gy<ft(gx)+2||FY[px]-gy<=9)continue;if(rock(gx+d,gy)&&rock(gx+2*d,gy))continue;SD[q*4]=208;SD[q*4+1]=106;SD[q*4+2]=80;SD[q*4+3]=255}sg.putImageData(sd,0,0);return s};
   for(let q=0;q<W0*H0;q++){if(T[q]===-1)continue;const C=T[q]===-2?CRG_K:T[q]<0?[4,4,5]:T[q]>=10?CRG_LCH[Math.min(CRG_LCH.length-1,T[q]-10)]:HL_R[Math.min(3,T[q])];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255}
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:H0/2,hz:h*16,blk:hlBlack(T,W0,H0),eL:side(-1),eR:side(1)}}
 // the layout as cliffs: every rock column split into its runs of rows, each a piece; the face height from a slow noise (2-4 tiles), never more
@@ -11166,8 +11173,9 @@ function hlCliffs(cx,cy,near,ext){const w=ext[0]*2+1,h=ext[1]+(ext[2]??ext[1])+1
   const rn=gRng(91),cols=[];HLM={m,w,h,ox:cx-ext[0],oy:cy-ext[1],cols};
   for(let q=0;q<46;q++){const i=Math.floor(rn()*w),j=Math.floor(rn()*h);if(!m[i+j*w])continue;for(const C of hlColonies(rn,(HLM.ox+i)*16+8,(HLM.oy+j)*16+8,2+Math.floor(rn()*3),7))cols.push(C)}
   // the upper tier: rock at least 4 tiles in from every edge of the lower one
+  hlSmooth(m,w,h,'s1');/* rounded: no stair-stepped corners */if(HLCH)for(let j=0;j<h;j++){const y=cy-ext[1]+j;if(y>=HLCH.y0&&y<=HLCH.y1)for(let i=0;i<w;i++){m[i+j*w]=0;HLM.s1[i+j*w]=-1}}
   const m2=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(!m[i+j*w])continue;let ok=1;for(let b=-4;b<=4&&ok;b++)for(let a=-4;a<=4;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=w||y>=h||!m[x+y*w]){ok=0;break}}m2[i+j*w]=ok}
-  HLM.m2=m2;HLM.d1=hlDist(m,w,h);HLM.d2=hlDist(m2,w,h);const TH=[0,3,2],EB=[0,0,3]/* face height and the ground each tier stands on */,E0=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),out=[],runs=[];
+  HLM.m2=m2;hlSmooth(m2,w,h,'s2');HLM.d1=hlDist(m,w,h);HLM.d2=hlDist(m2,w,h);const TH=[0,3,2],EB=[0,0,3]/* face height and the ground each tier stands on */,E0=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),out=[],runs=[];
   for(const t of[1,2]){const M=t===2?m2:m;for(let i=0;i<w;i++){let j=0;while(j<h){if(!M[i+j*w]){j++;continue}let e=j;while(e<h&&M[i+e*w])e++;const x=HLM.ox+i,ya=HLM.oy+j,yb=HLM.oy+e-1,hh=Math.min(TH[t],yb-ya+1);
       for(let y=ya;y<=yb;y++){const k=x+y*W;if(y>yb-hh){F[k]=y-(yb-hh);FH[k]=hh;E0[k]=EB[t]}else{E0[k]=EB[t]+TH[t];F[k]=0}}
       runs.push({t,x,ya,yb,hh});j=e}}}
@@ -11177,7 +11185,7 @@ function hlCliffs(cx,cy,near,ext){const w=ext[0]*2+1,h=ext[1]+(ext[2]??ext[1])+1
   const cand=new Map();for(const r of runs){if(r.yb-r.ya+1<r.hh+2||!foot(r))continue;const n=byX.get(r.t+':'+(r.x+1)+':'+r.yb);if(!n||n.yb-n.ya+1<n.hh+2||!foot(n))continue;const L=lab[(r.x-HLM.ox)+(r.yb-HLM.oy)*w];if(!cand.has(L))cand.set(L,[]);cand.get(L).push([r,n])}
   const rr=gRng(57);for(const[L,C]of cand){const got=[];for(let tr=0;tr<40&&got.length<2;tr++){const c=C[Math.floor(rr()*C.length)];if(got.some(g=>Math.abs(g[0].x-c[0].x)<10))continue;got.push(c)}for(const[a,b]of got)for(const r of[a,b]){r.ramp=1;for(let y=r.yb-r.hh+1;y<=r.yb;y++)RP[r.x+y*W]=1}}
   // the pieces: the face as one piece standing on its foot, the top laid flat in short slices (drawn row by row: one far below the view would not be)
-  for(const r of runs){const{x,ya,yb,hh,t}=r;out.push({x,y:yb-hh+1,w:1,d:hh,sy1:yb,crag:1,hl:1,cliff:1,h:hh,tier:t,ramp:r.ramp,sd:7});let b=yb-hh;while(b>=ya){const a0=Math.max(ya,b-3);out.push({x,y:a0,w:1,d:b-a0+1,sy1:yb,crag:1,hl:1,cliff:1,flat:1,h:hh,tier:t,sd:7});b=a0-1}}
+  for(const r of runs){const{x,ya,yb,hh,t}=r;out.push({x,y:yb-hh+1,w:1,d:hh,sy1:yb,crag:1,hl:1,cliff:1,h:hh,tier:t,ramp:r.ramp,flat:r.ramp?1:0/* steps are walked on: under whoever climbs them */,sd:7});let b=yb-hh;while(b>=ya){const a0=Math.max(ya,b-3);out.push({x,y:a0,w:1,d:b-a0+1,sy1:yb,crag:1,hl:1,cliff:1,flat:1,h:hh,tier:t,sd:7});b=a0-1}}
   // drawbridges: two rows of open ground between two lower-tier tops, 2-8 tiles across, over the paths
   const E1=E0.slice(),br=new Uint8Array(N),top=k=>E0[k]===3&&!F[k],gnd=k=>E0[k]===0&&!F[k]&&!solid[k]&&!(HLCH&&Math.floor(k/W)>=HLCH.y0&&Math.floor(k/W)<=HLCH.y1),bridges=[];
   for(let y=HLM.oy+1;y<HLM.oy+h-2;y++)for(let x=HLM.ox;x<HLM.ox+w-3;x++){if(!top(x+y*W)||!top(x+(y+1)*W))continue;let g=1;while(g<10&&gnd(x+g+y*W)&&gnd(x+g+(y+1)*W))g++;g--;if(g<2||g>8||!top(x+g+1+y*W)||!top(x+g+1+(y+1)*W))continue;
