@@ -1,0 +1,30 @@
+{
+ "title": "Monastery maze: the head's chamber",
+ "note": "A 2x2-junction room across the maze's middle rows, open on every side; the head lies in its middle facing south. Player 6 tiles east (asleep held for the shot).",
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  16,
+  11
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);window.NOBAR=1;ghouls.length=0;window.SKS=skullSpots();skullWakes=()=>false;",
+ "each": "ghouls.length=0;const e=skulls[0];const s=SKS.find(q=>Math.hypot(q[0]-e.x,q[1]-e.y)<1)||SKS[0];e.x=s[0];e.y=s[1];e.st='stalk';e.seen=0;P.x=s[0]+6;P.y=s[1]+.5;P.face=6;P.hp=P.max=999",
+ "anchor": "[skulls[0].x+3,skulls[0].y]",
+ "settle": 2,
+ "cols": [
+  {
+   "label": "Torch only",
+   "js": "UNLIT=0;RETRO.m=0"
+  },
+  {
+   "label": "Torch only, CRT",
+   "js": "UNLIT=0;RETRO.m=1"
+  },
+  {
+   "label": "Unlit (full light)",
+   "js": "UNLIT=1;RETRO.m=0"
+  }
+ ],
+ "scale": 1
+}

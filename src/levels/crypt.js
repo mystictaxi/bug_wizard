@@ -22,6 +22,11 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   const S0=(nx>>1)+(ny-1)*nx/* the way in: the choir's north door comes up into the bottom row's middle junction */,sd=c=>Math.abs(c%nx-S0%nx)+Math.abs(((c/nx)|0)-(ny-1)),tomb=new Int16Array(NC).fill(-1),blk=[],put=(iw,jh,kind,far,mid)=>{for(let tr=0;tr<300;tr++){const i=mid&&!tr?Math.round((nx-iw)/2):ri(nx-iw+1),j=mid&&!tr?Math.floor((ny-jh)/2):ri(ny-jh+1),cs=[];for(let b=0;b<jh;b++)for(let a=0;a<iw;a++)cs.push(i+a+(j+b)*nx);
       if(cs.some(c=>sd(c)<far)||cs.some(c=>tomb[c]>=0||c===S0||nb(c).includes(S0)||nb(c).some(n=>tomb[n]>=0&&!cs.includes(n))))continue;const t=blk.length;for(const c of cs)tomb[c]=t;blk.push({i,j,iw,jh,kind});
       for(const c of cs)for(const n of nb(c))if(cs.includes(n))link.add(key(c,n));return true}return false};
+  /* the head's chamber: a 2x2 block of junctions opened into one plain room across the middle rows, a column off the way in either side
+     (never next to it), open to the maze on every side, so the head lies out in the open with room all round it (skullSpots) */
+  {const i0=nx>>1,j=Math.max(0,(ny>>1)-1),sides=rn()<.5?[i0-2,i0+1]:[i0+1,i0-2];for(const i of sides){if(i<0||i+2>nx)continue;
+      const cs=[i+j*nx,i+1+j*nx,i+(j+1)*nx,i+1+(j+1)*nx];if(cs.some(c=>c===S0||nb(c).includes(S0)))continue;const t=blk.length;for(const c of cs)tomb[c]=t;blk.push({i,j,iw:2,jh:2,kind:'lair'});
+      for(const c of cs)for(const n of nb(c))link.add(key(c,n))/* every side open */;break}}
   {const wide=rn()<.5;put(wide?3:2,wide?2:3,'swarm',4)}/* one ghoul hall; the great head has no room of its own: it hunts you through the passages */
   // side rooms: blank rock in the maze opened into furnished rooms you can step into, each through one narrow doorway (3 tiles:
   // the great head can't follow). Every other way out of the block is walled back up, then the maze is rejoined wherever that cut it off
@@ -35,7 +40,7 @@ function cryptLayout(J){const A=J._area||(J._area=J.regions[0]),[ax,ay,aw,ah]=A.
   // regions: the rooms, each junction, each passage between two junctions (4 or 5 tiles wide)
   const R=[],alg=()=>rn()<.38?'full':'edge',base={grade:'chamber',role:'crypt',wing:'crypt',rot:0,floor:A.floor||'flag'},cols=[];let nT=0,nS=0;
   const RN={cellar:'Supply room'},rk=['cellar']/* every room off the maze is a supply room (the abbey's own rooms are laid by hand, J.abbey) */;let nM=0;
-  blk.forEach(B=>{const rect=[cx(B.i),cy(B.j),(B.iw-1)*px+cw,(B.jh-1)*py+cw];if(B.kind==='tomb'){R.push(Object.assign({id:'tomb'+(++nT),name:'Statue hall',kind:'room',rects:[rect],algae:'edge'},base));return}
+  blk.forEach(B=>{const rect=[cx(B.i),cy(B.j),(B.iw-1)*px+cw,(B.jh-1)*py+cw];if(B.kind==='lair'){R.push(Object.assign({id:'lair',name:'Chamber',kind:'room',rects:[rect],algae:'edge'},base));return}if(B.kind==='tomb'){R.push(Object.assign({id:'tomb'+(++nT),name:'Statue hall',kind:'room',rects:[rect],algae:'edge'},base));return}
     if(B.kind==='room'){if(B.dead)return;const k=rk[nM%rk.length],[c,n]=B.door,ox=cx(n%nx)+cw/2,oy=cy((n/nx)|0)+cw/2;R.push(Object.assign({id:'room'+(++nM),name:RN[k],kind:'room',rects:[rect],algae:k==='cellar'?'full':'edge',mk:k,out:0,dout:[ox,oy]/* the open junction outside its door */},base));return}
     R.push(Object.assign({id:'swarm'+(++nS),name:'Flooded hall',kind:'room',rects:[rect],algae:'full'/* scummed over from wall to wall (owner) */},base));
     // columns to weave round (owner: as tall as the walls, and few): two lines along the hall's length, 6 tiles apart, centred, 4 clear
