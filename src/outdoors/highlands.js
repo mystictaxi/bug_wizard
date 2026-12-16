@@ -154,3 +154,19 @@ function hlCliffs(cx,cy,near,ext){const w=ext[0]*2+1,h=ext[1]+(ext[2]??ext[1])+1
   const out=[];for(let i=0;i<w;i++){let j=0;while(j<h){if(!m[i+j*w]){j++;continue}let e=j;while(e<h&&m[i+e*w])e++;const x=HLM.ox+i,ya=HLM.oy+j,yb=HLM.oy+e-1,hh=Math.max(1,Math.min(2+Math.round(gVN(x/9,0,13)*2),yb-ya+1-(yb-ya>3?1:0)));
       /* sliced into short pieces (the drawing goes row by row on screen: a piece whose foot is far below the view would not be drawn) */
       let b=yb;while(b>=ya){const a0=Math.max(ya,b===yb?b-hh-1:b-3);out.push({x,y:a0,w:1,d:b-a0+1,sy1:yb,crag:1,hl:1,cliff:1,h:hh,sd:7});b=a0-1}j=e}}return out}
+// ---- the walk test's wanderer: a button that hands the controls to a simple walker; it picks the least-visited reachable spot, walks the
+// shortest way there, then picks again. Nothing else (no fighting, no goals).
+const HLB={on:0,path:null,i:0,seen:null,t:0,lx:0,ly:0,stuck:0};
+function hlBotPick(){const sx=Math.floor(P.x),sy=Math.floor(P.y),s=sx+sy*W,f=new Int32Array(N).fill(-1),q=[s];f[s]=s;if(!HLB.seen)HLB.seen=new Uint16Array(N);
+  const ok=(a,b)=>!solid[b]&&!(gard&&gard.wet&&gard.wet[b])&&canStep(a,b);let best=-1,bs=-1e9;
+  for(let h=0;h<q.length;h++){const a=q[h],ax=a%W,ay=(a/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=ax+dx,y=ay+dy;if(x<1||y<1||x>=W-1||y>=H-1)continue;const b=x+y*W;if(f[b]>=0||!ok(a,b))continue;f[b]=a;q.push(b)}}
+  for(let h=1;h<q.length;h++){const b=q[h],bx=b%W,by=(b/W)|0,d=Math.hypot(bx-sx,by-sy);if(d<6)continue;let v=0;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const x=bx+i,y=by+j;if(x>=0&&y>=0&&x<W&&y<H)v+=HLB.seen[x+y*W]}const sc=-v*3-Math.abs(d-18)*.5+Math.random()*6;if(sc>bs){bs=sc;best=b}}
+  if(best<0){HLB.path=null;return}const p=[];for(let k=best;k!==s;k=f[k])p.push(k);p.reverse();HLB.path=p;HLB.i=0;HLB.t=0}
+function hlBotTick(){for(const k of['w','a','s','d'])keys.delete(k);if(!HLB.on||state!=='play'||typeof P!=='object'||!P)return;
+  const k0=Math.floor(P.x)+Math.floor(P.y)*W;if(HLB.seen)HLB.seen[k0]=Math.min(65000,HLB.seen[k0]+1);
+  HLB.t+=.05;if(Math.hypot(P.x-HLB.lx,P.y-HLB.ly)>.5){HLB.lx=P.x;HLB.ly=P.y;HLB.stuck=0}else HLB.stuck+=.05;
+  if(!HLB.path||HLB.i>=HLB.path.length||HLB.stuck>1.5){HLB.stuck=0;hlBotPick();if(!HLB.path)return}
+  let n=HLB.path[HLB.i];const tx=n%W+.5,ty=((n/W)|0)+.5;if(Math.hypot(tx-P.x,ty-P.y)<.45){HLB.i++;if(HLB.i>=HLB.path.length)return;n=HLB.path[HLB.i]}
+  const gx=n%W+.5,gy=((n/W)|0)+.5,dx=gx-P.x,dy=gy-P.y;if(dx>.2)keys.add('d');if(dx<-.2)keys.add('a');if(dy>.2)keys.add('s');if(dy<-.2)keys.add('w')}
+if(window.HLWALK){setInterval(hlBotTick,50);addEventListener('load',()=>{const b=document.createElement('button');b.textContent='BOT WALK: OFF';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;font:bold 14px monospace;background:#1b1020;color:#d8a0d0;border:2px solid #5a2a50;padding:6px 10px;cursor:pointer';
+  b.onclick=()=>{HLB.on=!HLB.on;HLB.path=null;b.textContent='BOT WALK: '+(HLB.on?'ON':'OFF');b.blur()};document.body.appendChild(b)})}
