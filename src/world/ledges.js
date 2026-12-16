@@ -54,7 +54,7 @@ function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(RP[a]||RP[b])return F[b]
   if(F[b]){if(F[a])return 1;const d=b-a;return(d>=W-1&&d<=W+1||d===1||d===-1)/* sideways too: where the lip jogs a row, its face stands beside the upper ground (owner, Dec 9: "can't jump off diagonal ledges") */&&E[a]>E[b]?2:0}
   if(F[a])return E[b]<=E[a]?1:0;return E[b]>E[a]?0:E[b]<E[a]?2:1}
 // the player: walking (or knocked) off a lip is a hop out and down to the foot
-function ldgPlayer(a,b,dt){if(!LDG)return;
+function ldgPlayer(a,b,dt){if(!LDG)return;hlTier(a);
   if(P.drop){const D=P.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);P.x=D.x0+D.dx*s;P.y=D.y0+(D.y1-D.y0)*s*s;P.vx=P.vy=0;
     if(s>=1){P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]?'#424c98':'#55536a',s:rnd(.06,.12)});/* a puff of dust, or a splash landing in water */
       shake=Math.max(shake,.1+.08*D.h);if(D.bog){sfx('stepmud');burst(P.x,P.y+.2,10,'#6a7a2a',3)}if(D.h>=LDG_HURT){hurtPlayer(2);P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
