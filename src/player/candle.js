@@ -68,9 +68,9 @@ function cndQueue(vis){for(const d of CNDL)if(vis(d.x,d.y,2))draw.dq.push([depth
 // the side panel: the one magic candle, a chamberstick (lit while it's set down, dim when there's none), and beside it three little boxes,
 // one for each length of wax, a gold square in each that's left: each death takes one. Confirm on it sets it down, or takes the burning one up
 function cndIcon(c,x,y,px,lit,dim){ICO.cndl.g.forEach((r,j)=>{for(let i=0;i<r.length;i++){let ch=r[i];if((ch==='f'||ch==='y')&&!lit)continue;if(lit&&ch==='y'&&Math.floor(t*6)%3===0)ch='f';const col=dim&&ch!=='k'?'#24242c':ICO.cndl.p[ch];if(col){c.fillStyle=col;c.fillRect(x+i*px,y+j*px,px,px)}}})}
-function cndPanel(c,x,y){if(!cndOn())return y;const px=4,s=11*px,d=CNDL[0],carried=(P.candles||[]).length,n=d?d.n:carried?P.candles[0]:0,why=cndWhy();
+function cndPanel(c,x,y){if(!cndOn())return y;const px=PHN()?3:4,s=11*px,d=CNDL[0],carried=(P.candles||[]).length,n=d?d.n:carried?P.candles[0]:0,why=cndWhy();
   cndIcon(c,x,y,px,!!d||carried>0,!d&&!carried);
-  const bs=28,gy=y+Math.round((s-bs)/2);for(let q=0;q<CND.notch;q++){const bx=x+s+8+q*(bs+4);c.fillStyle='#1b2050';c.fillRect(bx,gy,bs,bs);c.fillStyle='#000';c.fillRect(bx+3,gy+3,bs-6,bs-6);if(q<n){c.fillStyle='#d8a040';c.fillRect(bx+6,gy+6,bs-12,bs-12)}}
+  const bs=PHN()?21:28,gy=y+Math.round((s-bs)/2);for(let q=0;q<CND.notch;q++){const bx=x+s+8+q*(bs+4);c.fillStyle='#1b2050';c.fillRect(bx,gy,bs,bs);c.fillStyle='#000';c.fillRect(bx+3,gy+3,bs-6,bs-6);if(q<n){c.fillStyle='#d8a040';c.fillRect(bx+6,gy+6,bs-12,bs-12)}}
   const w=s+8+CND.notch*(bs+4);
   if(d)invReg('cnddown','magic candle\nclick to take up',x,y,w,s,()=>{cndTake();INV.sel='cnd0'});
   else invReg('cnd0',carried?'magic candle\n'+(why||'click to set down'):'no magic candle',x,y,w,s,carried&&!why?()=>{const was=state;state='play';cndPlant();state=was;INV.sel='cnddown'}:null);

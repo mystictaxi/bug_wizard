@@ -47,7 +47,7 @@ const EVT_COL='#e8e8ec';
 let EVTD=null;
 /* never white: the plain default lines take the panel's pale blue-grey */
 function evtDraw(c){const E=EVTD;if(!E||!E.m||E.a<=0)return;const ph=VW<700,cx=VIEW.on?VIEW.x+VIEW.w/2:VW/2,avail=(VIEW.on?VIEW.w:VW)-24,col=/^#(fff|ffffff|f1eadf)$/i.test(E.c)?EVT_COL:E.c;
-  let U=ph?3:4;while(U>2&&tBigW(E.m,U)>avail)U--;/* low in the view, near its bottom edge: under the player, clear of the action */const su=E.sub?(ph?2:3):0,vb=VIEW.on?VIEW.y+VIEW.h:VH,top=Math.round(vb-(ph?14:22)-7*U-(su?9*su+2*U:0));c.save();c.globalAlpha=E.a;tBigA(c,E.m,cx,top,U,col,'#000','center');
+  let U=PHN()?2:ph?3:4;while(U>1.5&&tBigW(E.m,U)>avail)U-=U>2?1:.5;/* low in the view, near its bottom edge: under the player, clear of the action */const su=E.sub?(PHN()?1.5:ph?2:3):0,vb=VIEW.on?VIEW.y+VIEW.h:VH,top=Math.round(vb-(PHN()?10:ph?14:22)-7*U-(su?9*su+2*U:0));c.save();c.globalAlpha=E.a;tBigA(c,E.m,cx,top,U,col,'#000','center');
   if(E.sub){let u=su;while(u>1&&tBigW(E.sub,u)>avail)u--;c.globalAlpha=E.a*.85;tBigA(c,E.sub,cx,top+9*U,u,'#c4c0f0','#000','center')}c.restore()}
 const TXT_BIG=/^(OUT OF FUEL|I must have dropped my pack…|Got my kit back|BEETLE DOWN|CENTIPEDE DOWN|BOSS WEAPON UNLOCKED|SURVIVOR FOUND|INFESTATION ZONE FOUND!|The )/;/* text only for big events */
 /* why a way is shut (a locked door, one bound in iron, a barred one): a short line at the bottom when you try it, the same place as big-event text; trying again only keeps it up */
