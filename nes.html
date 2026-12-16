@@ -9422,10 +9422,10 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
 // and single flowers standing alone between them. Their own random stream, so nothing else in the forest moves
 function gFlowers(G,rx,ry,rw,rh){G.spr=new Uint8Array(N);const rn=gRng(90127),AL=[];GPK.forEach((n,i)=>{if(n.includes(':'))AL.push(i)});
   const ok=(x,y)=>{if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)return false;const k=x+y*W;return!!G.grass[k]&&!G.path[k]&&!solid[k]&&!(G.wet&&G.wet[k])},put=k=>{G.weed[k]=1+AL[Math.floor(rn()*AL.length)];G.spr[k]=1};
-  const np=Math.round(rw*rh/220);for(let q=0,tr=0;q<np&&tr<np*30;tr++){const px=rx+3+rn()*(rw-6),py=ry+3+rn()*(rh-6),ax=2.2+rn()*2,ay=1.6+rn()*1.4,ph=rn()*6.283;let n=0;
+  const np=Math.round(rw*rh/120);for(let q=0,tr=0;q<np&&tr<np*30;tr++){const px=rx+3+rn()*(rw-6),py=ry+3+rn()*(rh-6),ax=2.2+rn()*2,ay=1.6+rn()*1.4,ph=rn()*6.283;let n=0;
     for(let y=Math.floor(py-ay-1);y<=py+ay+1;y++)for(let x=Math.floor(px-ax-1);x<=px+ax+1;x++){if(!ok(x,y))continue;const dx=(x+.5-px)/ax,dy=(y+.5-py)/ay,an=Math.atan2(dy,dx),d=Math.hypot(dx,dy)/(1+.25*Math.sin(an*3+ph));/* a wandering edge, thinning out */if(d>1.15||rn()>(d<.7?.8:.45))continue;put(x+y*W);n++}
     if(n>4)q++}
-  const ns=Math.round(rw*rh/90);for(let q=0,tr=0;q<ns&&tr<ns*20;tr++){const x=Math.floor(rx+2+rn()*(rw-4)),y=Math.floor(ry+2+rn()*(rh-4));if(!ok(x,y)||G.spr[x+y*W])continue;put(x+y*W);q++}}
+  const ns=Math.round(rw*rh/40);for(let q=0,tr=0;q<ns&&tr<ns*20;tr++){const x=Math.floor(rx+2+rn()*(rw-4)),y=Math.floor(ry+2+rn()*(rh-4));if(!ok(x,y)||G.spr[x+y*W])continue;put(x+y*W);q++}}
 // brushing through a patch puffs its spores: a little cloud and a nudge on the poison bar (Gage, Dec 16). Each patch tile puffs once, then rests
 const SPORE={pois:4/* bar per puff (100 = full) */,rest:6/* s before that tile puffs again */,speed:.6/* how fast you must be moving */,cols:['#b8cc48','#8474dc','#a8c030']};
 function sporeTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.spr||state!=='play'||STUDIO||P.fly||P.z>.3)return;if(Math.hypot(P.vx,P.vy)<SPORE.speed)return;
@@ -9679,7 +9679,7 @@ function gWeedSpr(){if(GWS)return GWS;const tint=(c,col)=>{const d=document.crea
 // ---- plants of every height among the grass: the old weeds, ferns, reeds by the puddles, foxglove spikes, thistles, broad docks, little sprigs.
 // Each baked per bend (like the grass) with the silhouettes the light model lays over it. GPK lists them: kind, w, h, anchor
 let GPS=null;const GPK=['weed','weed','weed','weed','weed','fern','fern','reed','reed','fox','fox','thistle','dock','dock','sprig','sprig','umbel','umbel','bell','bell','clover','clover','burdock','burdock','burdock','butterbur','butterbur','reed','reed','reed','reed','thrift','thrift','bane','bane',
-  'umbel:bruise','umbel:sky','umbel:rot','umbel:bile','bell:bruise','bell:sky','bell:flesh','fox:flesh','fox:bruise','fox:rot','thrift:sky','thrift:rot','thrift:bile','thrift:bruise','thistle:bruise','thistle:sky'];/* the forest's wild flowers: the same plants with their flowers in one of five colours (GFLW), laid by gFlowers (garden-setup.js) */
+  'umbel:bruise','umbel:sky','umbel:rot','umbel:bile','bell:bruise','bell:sky','bell:flesh','fox:flesh','fox:bruise','fox:rot','thrift:sky','thrift:rot','thrift:bile','thrift:bruise','thistle:bruise','thistle:sky','sprig:rot','sprig:sky','sprig:bruise','sprig:bile','sprig:flesh','umbel:sky','bell:rot','fox:sky'];/* the forest's wild flowers: the same plants with their flowers in one of five colours (GFLW), laid by gFlowers (garden-setup.js) */
 // the wild flowers' five sick colours: dark, mid, light petals, then the clashing spots on them and the sap that hangs off them (Gage, Dec 16: poisonous,
 // not pretty); drawn at alpha 254 like the crags' flowers so the NES look keeps them (black out of the light). Chartreuse is the forest mist's colour
 const GFLW={flesh:['#8c2c58','#c4507c','#e07c9c','#a8c030','#a8c030'],blood:['#7c1c24','#b42c34','#d85450','#000000','#a8c030'],rot:['#8c4418','#c8702c','#e49c50','#3c1c48','#a8c030'],
@@ -9737,7 +9737,7 @@ function gPlantSpr(){if(GPS)return GPS;const tint=(c,col)=>{const d=document.cre
         if(kind==='thrift'){ros(7,3,.3);for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s)=>P(x,y,s<2?DK:ST));for(const[dx,dy,c,t]of[[-1,-1,'rgb(160,40,110)',0],[0,-2,'rgb(240,110,176)',1],[1,-1,'rgb(240,110,176)',1],[-1,0,'rgb(160,40,110)',0],[0,-1,'rgb(255,168,216)',2],[0,0,'rgb(240,110,176)',1],[1,0,'rgb(160,40,110)',0]])FL?FC(ex+dx,ey+dy,FL[t]):FC(ex+dx,ey+dy,c)}}
         else{ros(4,4,.9);for(const S of parts){const sd=Math.sign(S.lean)||1;stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s,f)=>{P(x,y,s<2?DK:ST);if(f>.4&&s%3===1){const d=(s%6===1?sd:-sd);FC(x+d,y+1,'rgb(150,184,32)');FC(x+d,y+2,'rgb(200,228,72)');FC(x+d*2,y+2,'rgb(150,184,32)');FC(x+d,y+3,'rgb(120,40,150)')}})}}}
       else if(kind==='clover'){for(const S of parts){const x=ax+S.x,y=ay-S.y;P(x,y,ST);P(x,y-1,ST);for(const[dx,dy]of[[-1,-2],[1,-2],[0,-3]]){P(x+dx,y+dy,LF);P(x+dx*2,y+dy,dx?LT:LF)}P(x,y-2,LT);if(S.f){P(x,y-4,'#4a4258');P(x+1,y-4,'#3a3448');P(x,y-5,'#5a5068')}}}
-      else{for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s)=>P(x,y,s<1?DK:ST));P(ex-1,ey,LF);P(ex+1,ey,LT);P(ex,ey-1,LT)}}
+      else{for(const S of parts){const[ex,ey]=stalk(ax+S.x,ay-S.dy,Math.round(S.l),S.lean,(x,y,s)=>P(x,y,s<1?DK:ST));if(FL){/* a coloured sprig: a little budding head */for(const[dx,dy,t2]of[[-1,0,0],[1,0,1],[0,-1,2],[0,0,1]])FC(ex+dx,ey+dy,FL[t2])}else{P(ex-1,ey,LF);P(ex+1,ey,LT);P(ex,ey-1,LT)}}}
       row.push({a:c,k:tint(c,'rgb(0,1,6)'),w:tint(c,'rgb(255,150,70)'),c:tint(c,'rgb(60,80,190)')})}
     GPS.push({row,w,h,ax,ay,big:kind==='burdock'||kind==='butterbur'||kind==='dock'})}
   return GPS}
