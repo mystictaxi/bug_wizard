@@ -1,0 +1,16 @@
+{
+  "title": "Forest crawlers in the grass",
+  "note": "Bugs crawling through the long grass push it aside the way the player does (gBend). The player stands left for scale.",
+  "map": "forest",
+  "view": [8, 5],
+  "zoom": 2,
+  "each": "{const G=gard;let b=-1,bd=1e9;for(let k=0;k<N;k++){if(G.grass[k]!==2||solid[k]||G.path[k])continue;let ok=1;for(let d=-2;d<=3;d++)if(G.grass[k+d]!==2||solid[k+d])ok=0;if(!ok)continue;const dd=Math.hypot(k%W-P.x,(k/W|0)-P.y);if(dd<bd){bd=dd;b=k}}P.x=b%W-1+.5;P.y=(b/W|0)+.6;P.d8=0;camX=P.x+2;camY=P.y-.5}",
+  "anchor": "[P.x+2.2,P.y-.4]",
+  "cols": [
+    {"label": "Millipede", "js": "spawnSmall('milli',P.x+2.4,P.y,null);for(const m of mites){m.sp=0;m.x=P.x+2.4;m.y=P.y;m.h=0}"},
+    {"label": "Slick", "js": "spawnSmall('slick',P.x+2.4,P.y,null);for(const m of mites){m.sp=0;m.x=P.x+2.4;m.y=P.y;m.h=0}"},
+    {"label": "Pill bug", "js": "spawnSmall('pill',P.x+2.4,P.y,null);for(const m of mites){m.sp=0;m.x=P.x+2.4;m.y=P.y;m.h=0}"},
+    {"label": "Slug", "js": "spawnSmall('slug',P.x+2.4,P.y,null);for(const m of mites){m.sp=0;m.x=P.x+2.4;m.y=P.y;m.h=0}"}
+  ],
+  "settle": 2
+}

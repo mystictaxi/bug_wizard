@@ -8,9 +8,9 @@ function swtWind(ts,x,y){/* a scripted day's wind: breeze, a gust building at 1.
   let ph=0;for(let s=0;s<ts;s+=1/15){const gs=s<1.5?0:s<3?(s-1.5)/1.5*1.7:s<5?1.7:s<7.5?1.7*(1-(s-5)/2.5):0;ph+=(1+gs*1.9+.5*.35)/15}
   const W0={...WIND};WIND.g=g;WIND.ph=ph;WIND.wob=.5;const w=windAt(x,y);Object.assign(WIND,W0);return w}
 function swtTip(c){/* how far a pose's top sits from the upright one's, to size the sway to the drawn bend */const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data;for(let y=0;y<h;y++){let s=0,n=0;for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>100){s+=x;n++}if(n)return s/n}return 0}
-function swayTestDraw(){const S=SWAYTEST;if(!S||state!=='play')return;const ts=(S.f||0)/15,u=Math.max(1,Math.round(TS/16)),L=4;
+function swayTestDraw(){const S=SWAYTEST;if(!S||state!=='play')return;const ts=(S.f||0)/15,u=Math.max(1,Math.round(TS/16)),L=S.L??4,PL=S.pl||SWT_PL;/* pl: another row of plants ([kind, index, dx, dy]); L: the light level 0-5 */
   ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
-  for(let n=0;n<SWT_PL.length;n++){const[kind,v,ox,oy]=SWT_PL[n],gx=S.x+ox,gy=S.y+(oy||0),sd=n*37+11;let sp,w,h,ax,ay,k=1,cur=null;
+  for(let n=0;n<PL.length;n++){const[kind,v,ox,oy]=PL[n],gx=S.x+ox,gy=S.y+(oy||0),sd=n*37+11;let sp,w,h,ax,ay,k=1,cur=null;
     if(kind==='bush'){const A=gBushArt(S.bu||(S.bu={x:0,y:0,w:2,sd:4242})),wb=swtWind(ts,gx,gy);w=A.W0;h=A.H0;ax=w/2;ay=h-1;
       if(S.mode==='sway'){const a=Math.abs(wb);sp=leafFlutter(nesBake(A.fr[0],L,false),Math.floor(ts*(3+4*a)+sd%8)&7,a<.25?0:a<1.1?1:2)}
       else{const fr=A.fr[Math.floor(ts*(2.5+3.5*Math.abs(wb))+sd%9)%3];sp=nesBake(fr,L,false);ctx.drawImage(sp,Math.round(X(gx)-ax*u+Math.round((wb-.36)*1.2)*u),Math.round(Y(gy)-ay*u),w*u,h*u);continue}
@@ -20,7 +20,7 @@ function swayTestDraw(){const S=SWAYTEST;if(!S||state!=='play')return;const ts=(
     if(S.mode==='sway'){const up=nesBake(cur[4].a,L,false),T=cur._tip??(cur._tip=Math.round(swtTip(cur[8].a)-swtTip(cur[4].a))),fl=Math.sin(ts*(2.1+(sd%7)*.13)+sd)*(.1+Math.abs(wb)*.12);
       sp=nesBake(swayRow(cur,Math.max(-4,Math.min(4,wb*1.05*2.4*k))).a,L,false)}
     else sp=nesBake(cur[gB5(b)].a,L,false);
-    ctx.drawImage(sp,Math.round(X(gx)-ax*u),Math.round(Y(gy)-ay*u),w*u,h*u)}
+    ctx.drawImage(sp,Math.round(X(gx)-ax*u),Math.round(Y(gy)-ay*u),w*u,h*u);if(NESA)nesFlowerKeep(sp,Math.round(X(gx)-ax*u),Math.round(Y(gy)-ay*u),w*u,h*u)}
   ctx.restore()}
 /* the bench holds still: camera pinned on it (cam:[x,y]), no bugs wandering in */
 function swayTestPin(){const S=SWAYTEST;if(S.cam){camX=S.cam[0];camY=S.cam[1]}mites.length=0;beetles.length=0}

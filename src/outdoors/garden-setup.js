@@ -151,6 +151,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   {const BLF=[...GPI('burdock'),...GPI('butterbur')];for(let q=0;q<30;q++){const px=rx+1+rn()*(rw-2),py=ry+3+rn()*(rh-4),pr=1+rn()*1.6;for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(G.grass[k]&&!G.path[k]&&!solid[k]&&Math.hypot(x+.5-px,y+.5-py)<pr&&rn()<.5)G.weed[k]=1+BLF[Math.floor(rn()*BLF.length)]}}}// broad-leaf drifts breaking up the grass
   for(const Lg of G.logs||[])for(let b=-1;b<=2;b++)for(let a=-1;a<=Lg.w;a++){const k=Lg.x+a+(Lg.y+b)*W;if(k>=0&&k<N)G.weed[k]=0}// nothing tall round a log
   if(G.forest){const NO=new Set([...GPI('fern'),3]);for(let k=0;k<N;k++)if(G.weed[k]&&NO.has(G.weed[k]-1))G.weed[k]=0}/* no ferns (they read as flat lumps) and not the leafy weed #4 in the forest (owner, Dec 9) */
+  if(G.forest)gFlowers(G,rx,ry,rw,rh);
   ldgClearWeeds(G);if(G.wet){const RD=GPI('reed');for(let k=0;k<N;k++)if(G.wet[k]){G.grass[k]=0;if(G.weed)G.weed[k]=0}/* nothing grows in the water (owner, Dec 9) */for(let k=W;k<N-W;k++)if(G.wet[k]&&!(G.wet[k-1]&&G.wet[k+1]&&G.wet[k-W]&&G.wet[k+W]&&G.wet[k-W-1]&&G.wet[k-W+1]&&G.wet[k+W-1]&&G.wet[k+W+1])&&rn()<.3)G.weed[k]=1+RD[Math.floor(rn()*RD.length)]/* reeds only round the pond's outer edge (owner, Dec 9) */}/* the banks grown thick (owner, Dec 9: more grass and weeds round the edge): the far bank's grass and weeds grow up away from the water, the side banks short turf with sprigs and reeds,
      the near bank short turf only, so nothing stands between you and the water */if(G.wet){const BK=[...GPI('reed'),...GPI('reed'),...GPI('sprig'),...GPI('dock'),...GPI('weed')];
     for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(G.wet[k]||solid[k]||G.path[k]||(LDG&&LDG.F[k]))continue;let dm=9;for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++)if(G.wet[k+c+b*W])dm=Math.min(dm,Math.max(Math.abs(b),Math.abs(c)));if(dm>2)continue;
@@ -183,3 +184,9 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   for(const S of G.statues)stamp(S.x+S.w/2+.25,S.y+S.h+.6,1.1,.9+(S.big?.5:0),.75);
   for(const R of G.rocks)stamp(R.x+R.w/2+.2,R.y+R.d+.4,R.w*.55+.2,.6+R.d*.2,.65);for(const Bu of G.bushes)stamp(Bu.x+Bu.w/2+.15,Bu.y+1.3,Bu.w*.5+.3,.5,.55);for(const Lg of G.logs||[])stamp(Lg.x+Lg.w/2+.2,Lg.y+1.3,Lg.w*.55,.55,.6);
   for(const S of L1C)if(S.r===G.r)stamp(S.x+S.s/2+.2,S.y+S.s+.2+(S.hv||S.h)*.3,S.s*.5+.1,(S.hv||S.h)*.35+.2,.65)}
+// the forest's wild flowers: loose drifts of one flowering plant in one or two of the five colours (GFLW), among the long grass.
+// Their own random stream, so nothing else in the forest moves
+function gFlowers(G,rx,ry,rw,rh){const rn=gRng(90127),KS=['umbel','bell','fox','thrift','thistle'],by={};GPK.forEach((n,i)=>{const[k,c]=n.split(':');if(c)(by[k]=by[k]||[]).push(i)});
+  const nd=Math.round(rw*rh/40);for(let q=0,tr=0;q<nd&&tr<nd*20;tr++){const px=rx+2+rn()*(rw-4),py=ry+2+rn()*(rh-4),pr=1.2+rn()*1.6,L=by[KS[Math.floor(rn()*KS.length)]],c1=L[Math.floor(rn()*L.length)],c2=rn()<.3?L[Math.floor(rn()*L.length)]:c1;let n=0;
+    for(let y=Math.floor(py-pr);y<=py+pr;y++)for(let x=Math.floor(px-pr);x<=px+pr;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W;if(!G.grass[k]||G.path[k]||solid[k]||(G.wet&&G.wet[k])||Math.hypot(x+.5-px,y+.5-py)>=pr||rn()>.6)continue;G.weed[k]=1+(rn()<.7?c1:c2);n++}
+    if(n)q++}}

@@ -1,0 +1,23 @@
+{
+  "title": "Forest wild flowers: the same plants in five colours",
+  "note": "Each row: the plant as it was, then its colour variants (rose, red, coral, sky, violet). Lit by a flame (light 4), dimmer (light 2). CRT off / on.",
+  "map": "upgrades",
+  "view": [11, 4],
+  "zoom": 2,
+  "anchor": [27.4, 14.4],
+  "each": "P.x=22.6;P.y=15;P.d8=2;P.face=Math.PI/2",
+  "rows": [
+    {"label": "Cow parsley", "js": "SWAYTEST={mode:'sway',f:0,x:24.4,y:15,cam:[27.4,14.4],pl:[['plant',16,0],['plant',35,1.8],['plant',36,3.6],['plant',37,5.4],['plant',38,7.2]]}"},
+    {"label": "Harebell", "js": "SWAYTEST={mode:'sway',f:0,x:24.4,y:15,cam:[27.4,14.4],pl:[['plant',18,0],['plant',41,1.8],['plant',40,3.6],['plant',39,5.4]]}"},
+    {"label": "Foxglove", "js": "SWAYTEST={mode:'sway',f:0,x:24.4,y:15,cam:[27.4,14.4],pl:[['plant',9,0],['plant',42,1.8],['plant',44,3.6],['plant',43,5.4]]}"},
+    {"label": "Thrift", "js": "SWAYTEST={mode:'sway',f:0,x:24.4,y:15,cam:[27.4,14.4],pl:[['plant',31,0],['plant',45,1.8],['plant',46,3.6],['plant',47,5.4],['plant',48,7.2]]}"},
+    {"label": "Thistle", "js": "SWAYTEST={mode:'sway',f:0,x:24.4,y:15,cam:[27.4,14.4],pl:[['plant',11,0],['plant',50,1.8],['plant',49,3.6]]}"}
+  ],
+  "cols": [
+    {"label": "Lit, CRT off", "js": "SWAYTEST.L=4;RETRO.m=0"},
+    {"label": "Dim, CRT off", "js": "SWAYTEST.L=2;RETRO.m=0"},
+    {"label": "Lit, CRT on", "js": "SWAYTEST.L=4;RETRO.m=1"}
+  ],
+  "settle": 2,
+  "setup": "setUnlit(1)"
+}
