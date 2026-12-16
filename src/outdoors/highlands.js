@@ -99,7 +99,7 @@ function hlWalk(){const G=gard;if(!G||G._hl)return;G._hl=1;window.HLPINK=1;const
   hlLookTest(cx,cy,[...(CL?[]:L),['vent',3,-11,54,0,15],['vent',7,-10,40,0,16],['vent',-10,-7,30,0,19],['lichen',-6,4,6,3,21,3],['lichen',3,-10,7,4,22,4],['lichen',-10,-6,5,3,25,2],['vent',-5,-31,60,0,31],['vent',-3,-32,44,0,32],['vent',6,-26,38,0,33],['lichen',1,-27,8,5,35,4],['lichen',-18,0,6,4,36,3],['vent',-21,-2,36,0,37]]);
   if(CL)for(const R of L)G.rocks.push(R);/* the cliffs */
   if(CL){G.rocks.push({x:cx-27,y:HLCH.y0,w:54,d:HLCH.y1-HLCH.y0+1,bx:HLCH.bx,crag:1,hl:1,lich:1,chasm:1,sd:3});const rm=gRng(77);for(let q=0;q<16;q++)G.mist.push({x:cx-26+rm()*52,y:HLCH.y0+.6+rm()*(HLCH.y1-HLCH.y0+.2),w:4+rm()*4,d:1.4+rm()*.8,ph:rm()*9,a:1.1+rm()*.4,sd:rm()<.5?1:-1})}/* the chasm, mist lying in it */
-  for(const R of G.rocks)if(R.hl&&(!R.lich||R.chasm)&&!R.cliff&&!R.bridge)for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const x=R.x+a,y=R.y+b;if(R.chasm&&(x===R.bx||x===R.bx+1))continue;if(x>=0&&y>=0&&x<W&&y<H)solid[x+y*W]=11}
+  for(const R of G.rocks)if(R.hl&&(!R.lich||R.chasm)&&!R.cliff&&!R.bridge&&!R.step)for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const x=R.x+a,y=R.y+b;if(R.chasm&&(x===R.bx||x===R.bx+1))continue;if(x>=0&&y>=0&&x<W&&y<H)solid[x+y*W]=11}
 if(G.path)for(let j=cy-40;j<cy+25;j++)for(let i=cx-27;i<cx+27;i++){if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(!solid[k])G.path[k]=1}/* the walkable ground worn to a path, so it reads apart from the rock */}
 if(window.HLWALK||/(^|[#&])hl\b/.test(location.hash))setInterval(()=>{if(typeof gard==='object'&&gard&&gard.forest&&typeof P==='object'&&P){hlWalk();rollers.length=0;if(gard._hl){try{if(doors.length)doors.length=0;if(WDOORS.length){WDOORS.length=0;WD_AT=null}}catch(e){}}}},300);
 // ---- cliffs and plateaus (Dec 15): the rock as raised ground, read like the forest's ledges: a flat dark top, one tall face toward the
@@ -144,10 +144,10 @@ function gCliffArt(R){if(R.cart)return R.cart;const x=R.x,y0=R.y,y1=R.sy1??R.y+R
   for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const gx=ox+px,gy=oy+py,q=px+py*W0;if(!rock(gx,gy))continue;
     const bot=FY[px]-gy/* px up from the foot */;
     if(tr===1&&gy<ft(gx)-1&&hlRockAt(gx>>4,gy>>4,2)&&rockT(gx,gy,2))continue;/* under the upper tier: its own piece draws it */
-    if(R.ramp&&gy>=ft(gx)-1){const st=FY[px]-gy;T[q]=gx%16===0||gx%16===15?-2:st%6===0?-2:st%6<3?2:1;continue}/* a way up: steps cut into the face */
+    if(R.ramp&&gy>=ft(gx)-1){T[q]=0;continue}/* behind the steps: the face in shadow */
     if(tr===1&&bot<=7){T[q]=bot<=3||((gx+gy)&1)?-4:0;continue}/* the foot sinks into the dark ground */
     if(tr===2&&bot<=2){T[q]=0;continue}/* the upper tier stands on the lower one's top */
-    if(gy<ft(gx)-1){/* the cap: growth bands following its rim, a pale rim, darker toward the middle */const d=hlEdgeD(gx,gy,tr)+(gVN(gx/11,gy/11,17)-.5)*5;if(d<3)T[q]=3;else{const k=Math.floor((d-3)/7);T[q]=k>=3?(gVN(gx/20,gy/20,19)>.7?0:1):(k&1)?1:2;if((d-3)%7<1&&k<3)T[q]=0}}
+    if(gy<ft(gx)-1){/* the cap: growth bands following its rim, a pale rim, darker toward the middle */const d=hlEdgeD(gx,gy,tr)+(gVN(gx/11,gy/11,17)-.5)*5;if(d<3)T[q]=3;else{const k=Math.floor((d-3)/7);T[q]=k>=3?1:(k&1)?1:2;if((d-3)%7<1&&k<3)T[q]=0}}
     else if(gy<=ft(gx)+2)T[q]=3;/* the rim's edge */
     else if(gy<=ft(gx)+4)T[q]=2;/* the cap's thickness */
     else{/* the underside: gills in its shadow, fading out to black */const f=(gy-ft(gx)-5)/Math.max(6,FY[px]-ft(gx)-5),gl=((gx+Math.floor((gy-ft(gx))/9))%3)===0;T[q]=f>.62?(((gx+gy)&1)||f>.8?-4:0):gl?0:f<.25?2:1}}
@@ -175,8 +175,11 @@ function hlCliffs(cx,cy,near,ext){const w=ext[0]*2+1,h=ext[1]+(ext[2]??ext[1])+1
   // ways up: a pair of columns whose face stands on open ground (or on the lower tier's top), a couple to each stretch of face
   const lab=new Int32Array(w*h).fill(-1);for(const t of[1,2]){const M=t===2?m2:m;let id=t*1000;for(let q=0;q<w*h;q++){if(!M[q]||lab[q]>=0&&t===1)continue;if(t===2&&lab[q]>=2000)continue;const st=[q];lab[q]=id;while(st.length){const c=st.pop(),ci=c%w,cj=(c/w)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=ci+a,y=cj+b;if(x<0||y<0||x>=w||y>=h)continue;const n=x+y*w;if(M[n]&&(t===1?lab[n]<0:lab[n]<2000)){lab[n]=id;st.push(n)}}}id++}}
   const byX=new Map();for(const r of runs)byX.set(r.t+':'+r.x+':'+r.yb,r);const foot=(r)=>{const k=r.x+(r.yb+1)*W;return r.t===1?!hlRockAt(r.x,r.yb+1)&&!solid[k]&&!(HLCH&&r.yb+1>=HLCH.y0&&r.yb+1<=HLCH.y1)&&r.yb+1<HLM.oy+h:E0[k]===3&&!F[k]};
-  const cand=new Map();for(const r of runs){if(r.yb-r.ya+1<r.hh+2||!foot(r))continue;const n=byX.get(r.t+':'+(r.x+1)+':'+r.yb);if(!n||n.yb-n.ya+1<n.hh+2||!foot(n))continue;const L=lab[(r.x-HLM.ox)+(r.yb-HLM.oy)*w];if(!cand.has(L))cand.set(L,[]);cand.get(L).push([r,n])}
-  const rr=gRng(57);for(const[L,C]of cand){const got=[];for(let tr=0;tr<40&&got.length<2;tr++){const c=C[Math.floor(rr()*C.length)];if(got.some(g=>Math.abs(g[0].x-c[0].x)<10))continue;got.push(c)}for(const[a,b]of got)for(const r of[a,b]){r.ramp=1;for(let y=r.yb-r.hh+1;y<=r.yb;y++)RP[r.x+y*W]=1}}
+  const front=r=>{for(let y=r.yb+1;y<=r.yb+TH[r.t]-1;y++){const k=r.x+y*W;if(r.t===1?(hlRockAt(r.x,y)||solid[k]||HLCH&&y>=HLCH.y0&&y<=HLCH.y1||y>=HLM.oy+h):(E0[k]!==3||F[k]))return 0}return 1}/* the lower steps stand out in front of the face */;
+  const cand=new Map();for(const r of runs){if(r.hh!==TH[r.t]||r.yb-r.ya+1<r.hh+2||!foot(r)||!front(r))continue;const n=byX.get(r.t+':'+(r.x+1)+':'+r.yb);if(!n||n.hh!==TH[n.t]||n.yb-n.ya+1<n.hh+2||!foot(n)||!front(n))continue;const L=lab[(r.x-HLM.ox)+(r.yb-HLM.oy)*w];if(!cand.has(L))cand.set(L,[]);cand.get(L).push([r,n])}
+  const rr=gRng(57),HS=new Uint8Array(N),steps=[];for(const[L,C]of cand){const got=[];for(let tr=0;tr<40&&got.length<2;tr++){const c=C[Math.floor(rr()*C.length)];if(got.some(g=>Math.abs(g[0].x-c[0].x)<10))continue;got.push(c)}for(const[a,b]of got){a.ramp=b.ramp=1;const top=(EB[a.t]+TH[a.t])*2,n=TH[a.t]*2;for(let i=1;i<n;i++){const y=a.yb-a.hh+i,lv=top-i;for(const r of[a,b]){const k=r.x+y*W;HS[k]=lv;F[k]=0;E0[k]=Math.round(lv/2)}steps.push({x:a.x,y,w:2,d:1,crag:1,hl:1,step:1,flat:1,lv,top:i===1,sd:9})}}}
+  /* half-tile steps: you hop up and down them one at a time, a stair of little shelves up the face */
+  steps.sort((p,q)=>p.lv-q.lv);
   // the pieces: the face as one piece standing on its foot, the top laid flat in short slices (drawn row by row: one far below the view would not be)
   for(const r of runs){const{x,ya,yb,hh,t}=r;out.push({x,y:yb-hh+1,w:1,d:hh,sy1:yb,crag:1,hl:1,cliff:1,h:hh,tier:t,ramp:r.ramp,flat:r.ramp?1:0/* steps are walked on: under whoever climbs them */,sd:7});let b=yb-hh;while(b>=ya){const a0=Math.max(ya,b-3);out.push({x,y:a0,w:1,d:b-a0+1,sy1:yb,crag:1,hl:1,cliff:1,flat:1,h:hh,tier:t,sd:7});b=a0-1}}
   // drawbridges: two rows of open ground between two lower-tier tops, 2-8 tiles across, over the paths
@@ -184,9 +187,16 @@ function hlCliffs(cx,cy,near,ext){const w=ext[0]*2+1,h=ext[1]+(ext[2]??ext[1])+1
   for(let y=HLM.oy+1;y<HLM.oy+h-2;y++)for(let x=HLM.ox;x<HLM.ox+w-3;x++){if(!top(x+y*W)||!top(x+(y+1)*W))continue;let g=1;while(g<10&&gnd(x+g+y*W)&&gnd(x+g+(y+1)*W))g++;g--;if(g<2||g>8||!top(x+g+1+y*W)||!top(x+g+1+(y+1)*W))continue;
     if(bridges.some(B=>Math.abs(B.y-y)<7&&Math.abs(B.x-x)<12))continue;bridges.push({x:x+1,y,w:g,d:2,crag:1,hl:1,bridge:1,sd:5});for(let b=0;b<2;b++)for(let a=1;a<=g;a++){br[x+a+(y+b)*W]=1;E1[x+a+(y+b)*W]=3}}
   for(const B of bridges)out.push(B);
-  HLT={E0,E1,F,br,hi:0,bridges};LDG={E:E0,F,FH,RP,runs:[],ramps:[]};return out}
+  for(const S of steps)out.push(S);HLT={E0,E1,F,br,hi:0,bridges,hs:HS};LDG={E:E0,F,FH,RP,runs:[],ramps:[]};return out}
 // which ground the player is on: up on a top (or a bridge he walked onto from one) or down on the paths, where the bridges pass overhead
-function hlTier(a){if(!HLT||!LDG||LDG.F!==HLT.F)return;if(!HLT.br[a])HLT.hi=HLT.E0[a]>=3?1:0;LDG.E=HLT.hi?HLT.E1:HLT.E0}
+function hlLv(k){return HLT.hs[k]||(HLT.br[k]&&HLT.hi?6:LDG.E[k]*2)}/* height in half tiles */
+function hlTier(a,b){if(!HLT||!LDG||LDG.F!==HLT.F)return;if(b!==undefined&&a!==b&&!P.drop&&(HLT.hs[a]||HLT.hs[b])&&Math.abs(hlLv(a)-hlLv(b))===1){P.hop=Math.max(P.hop||0,.17);sfx('step')}/* a hop up or down a half-tile step */if(!HLT.br[a])HLT.hi=HLT.E0[a]>=3?1:0;LDG.E=HLT.hi?HLT.E1:HLT.E0}
+// a half-tile step: a little shelf of the cap's stuff, its pale rim to the front and a half-tile riser of gills under it
+function gStepArt(R){if(R.cart)return R.cart;const W0=R.w*16,H0=16+8,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
+  const put=(x,y,C)=>{const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
+  for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const e=Math.min(px,W0-1-px),rd=py<4?4-py:py>H0-4?py-(H0-4):0;if(e<rd)continue;/* rounded ends */
+    let C;if(e===rd||py===0)C=CRG_K;else if(py<13)C=py<3?HL_R[1]:(((px+py)%7===0)?HL_R[1]:HL_R[2]);else if(py<16)C=HL_R[3];else{const f=(py-16)/8;C=f>.7?CRG_K:(px%3===0?HL_R[0]:HL_R[1])}put(px,py,C)}
+  g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:8,hz:1}}
 // a drawbridge: boards laid across, a rope rail along each side, the deck's thickness under it, chains up to posts at both ends
 function gBridgeArt(R){if(R.cart)return R.cart;const W0=R.w*16,H0=R.d*16+8,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
   const WD=[[24,18,14],[36,24,18],[63,43,35],[81,57,45],[103,75,59]],put=(x,y,C)=>{if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
@@ -202,7 +212,7 @@ function hlBotPick(){const sx=Math.floor(P.x),sy=Math.floor(P.y),s=sx+sy*W,f=new
   for(let h=0;h<q.length;h++){const a=q[h],ax=a%W,ay=(a/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=ax+dx,y=ay+dy;if(x<1||y<1||x>=W-1||y>=H-1)continue;const b=x+y*W;if(f[b]>=0||!ok(a,b))continue;f[b]=a;q.push(b)}}
   for(let h=1;h<q.length;h++){const b=q[h],bx=b%W,by=(b/W)|0,d=Math.hypot(bx-sx,by-sy);if(d<6)continue;let v=0;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const x=bx+i,y=by+j;if(x>=0&&y>=0&&x<W&&y<H)v+=HLB.seen[x+y*W]}const sc=-v*3-Math.abs(d-18)*.5+Math.random()*6;if(sc>bs){bs=sc;best=b}}
   if(best<0){HLB.path=null;return}const p=[];for(let k=best;k!==s;k=f[k])p.push(k);p.reverse();HLB.path=p;HLB.i=0;HLB.t=0}
-function hlBotTick(){for(const k of['w','a','s','d'])keys.delete(k);if(!HLB.on||state!=='play'||typeof P!=='object'||!P)return;
+function hlBotTick(){if(!HLB.on){if(HLB.held){for(const k of['w','a','s','d'])keys.delete(k);HLB.held=0}return}HLB.held=1;for(const k of['w','a','s','d'])keys.delete(k);if(state!=='play'||typeof P!=='object'||!P)return;/* only touches the keys while it walks: your own stay yours */
   const k0=Math.floor(P.x)+Math.floor(P.y)*W;if(HLB.seen)HLB.seen[k0]=Math.min(65000,HLB.seen[k0]+1);
   HLB.t+=.05;if(Math.hypot(P.x-HLB.lx,P.y-HLB.ly)>.5){HLB.lx=P.x;HLB.ly=P.y;HLB.stuck=0}else HLB.stuck+=.05;
   if(!HLB.path||HLB.i>=HLB.path.length||HLB.stuck>1.5){HLB.stuck=0;hlBotPick();if(!HLB.path)return}
