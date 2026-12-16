@@ -11,6 +11,6 @@
   {"label": "1 s", "js": "rideStart();RIDE.ct=1;__step(2)"},
   {"label": "3 s", "js": "rideStart();RIDE.ct=3;__step(2)"},
   {"label": "25 s", "js": "rideStart();RIDE.ct=25;__step(2)"},
-  {"label": "55 s", "js": "rideStart();RIDE.ct=55;__step(2)"}
+  {"label": "42 s (held)", "js": "rideStart();RIDE.ct=42;__step(2)"}
  ]
 }
