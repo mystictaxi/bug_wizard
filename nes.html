@@ -6821,7 +6821,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   if(BF)drawBossBody(0);
   {let clipY=null;if(lvl){const pk=Math.floor(P.x)+Math.floor(P.y)*W;if(lvl[pk]!==2&&!stair[pk]){const pj=Math.floor(P.y);for(let i=Math.floor(P.x)-1;i<=Math.floor(P.x)+1;i++){const kk=i+(pj+1)*W;if(lvl[kk]===2&&!stair[kk]&&Math.abs(i+.5-P.x)<1.1)clipY=Y(pj+1)+Math.max(1,Math.round(TS/16))}}}if(P.lad&&P.lad.z<0)clipY=Y(P.lad.L.hy+1)/* down in the hatch: only what's above its lip shows */;
    const pwY=(P.grabbed||P.fly||!(P.wd>.08))?null:pWaterY(P.wd),drawPW=()=>{drawPW0();bogLPCarry()/* the plank in his arms: drawn on the world like the planks on the ground, not through his own light pass */},drawPW0=()=>{if(pwY==null)return drawPlayerLit();ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,pwY+1e4);ctx.clip();try{drawPlayerLit()}finally{ctx.restore()}}/* the waterline cuts all of him (arms, cloak, their light), not one layer: waist deep, the rest showed through as a pale patch */;
-   mountUnder()/* the beetle he rides: right under him, after the depth pass */;if(P.grabbed||P.fly){}else if(clipY!==null){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,clipY+1e4);ctx.clip();withFrontFurn(drawPW);ctx.restore()}else withFrontFurn(drawPW);mountOver();rideFront();npcFront();ghoulFront();skullFront();towerFxFront();dfbFront();ghoulFlameOver();chokeOver()}
+   const _hd=hlDip();P.y+=_hd/* on a sagging bridge: down with it */;mountUnder()/* the beetle he rides: right under him, after the depth pass */;if(P.grabbed||P.fly){}else if(clipY!==null){ctx.save();ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,clipY+1e4);ctx.clip();withFrontFurn(drawPW);ctx.restore()}else withFrontFurn(drawPW);P.y-=_hd;hlBridgeFront();mountOver();rideFront();npcFront();ghoulFront();skullFront();towerFxFront();dfbFront();ghoulFlameOver();chokeOver()}
   drawSupplyFront();
   if(BF)drawBossBody(1);
   if(P.grabbed||P.fly){const z=(P.z||0)*TS,px=X(P.x),py=Y(P.y);ctx.fillStyle=`rgba(0,0,0,${(.45/(1+(P.z||0))).toFixed(2)})`;ctx.beginPath();ctx.ellipse(px,py,TS*.35,TS*.14,0,0,6.283);ctx.fill();ctx.save();ctx.translate(px,py-z-TS*.3);ctx.rotate(P.fly?P.spin:Math.sin(t*20)*.15);ctx.translate(-px,-py+TS*.3);drawPlayerLit();ctx.restore()}
@@ -9995,7 +9995,7 @@ function gDrawSkel(S){if(!S.art){S.big=S.ch=S.sc=S.ol=1;/* the same skeletons as
   const d=Math.hypot(S.x-P.x,S.y-P.y),sa=ctx.globalAlpha;ctx.imageSmoothingEnabled=false;ctx.globalAlpha=d<4?1:Math.max(.3,1-(d-4)/6);ctx.drawImage(A.c,dx,dy,A.W0*u,A.H0*u);ctx.globalAlpha=sa/* the castle's bone colours as they are (lit by prop shading or the rim they drown: a pixel thin), pale in the torchlight, fading out past it */}
 // the depth pass, row by row: props whose foot is on this row, then this row's grass over their feet
 function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;ctx.save();ctx.imageSmoothingEnabled=false;if(LDG)ldgDrawRow(j,i0,i1,j0);
-  for(const R of G.rocks)if(((R.lich||R.flat||R.bridge&&HLT&&HLT.hi)?j===j0:(R.bridge?R.y+R.d+2:R.y+R.d-1)===j)&&vx(R.x,R.x+R.w))/* ground crusts (lichen, a tier's top, a bridge you're up on) go down first, with the top row: flat, so anyone on them is drawn over them */(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);for(const Lg of G.logs||[])if(Lg.y===j&&vx(Lg.x,Lg.x+Lg.w))gDrawLog(Lg);for(const I of G.ivy||[])if(I.y===j&&vx(I.x-8,I.x+9))gDrawIvy(I);
+  for(const R of G.rocks)if(((R.lich||R.flat||R.bridge&&HLT&&HLT.hi||hlBeside(R))?j===j0:(R.bridge?R.y+R.d+2:R.y+R.d-1)===j)&&vx(R.x,R.x+R.w))/* ground crusts (lichen, a tier's top, a bridge you're up on) go down first, with the top row: flat, so anyone on them is drawn over them */(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);for(const Lg of G.logs||[])if(Lg.y===j&&vx(Lg.x,Lg.x+Lg.w))gDrawLog(Lg);for(const I of G.ivy||[])if(I.y===j&&vx(I.x-8,I.x+9))gDrawIvy(I);
   for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);for(const D of G.deer||[])if(Math.floor(D.y)===j&&vx(D.x-2,D.x+2))gDrawDeer(D);
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&Math.floor(b.y)===j&&vx(b.x-2,b.x+2)){gTarget(b.x-.9,b.x+.9,b.y-.9,b.y+.5);draw.beetlesFn(1,b)}
   if(typeof rollers!=='undefined')for(const e of rollers)if(Math.floor(e.y)===j&&vx(e.x-2,e.x+2)&&SEEN(e.x,e.y,e)){gTarget(e.x-.7,e.x+.7,e.y-.9,e.y+.4);drawRoller(e)}/* the spike balls sit in the grass, like the beetles */
@@ -10881,7 +10881,7 @@ piece('waterfall',{kind:'terrain',label:'Waterfall (toxic; old crags, no map pla
 // split by a ridge into a lit west face and a shadowed east face, banded by the rock's layers (a dark crack, a pale edge under it), notched
 // along its sides, crusted with orange lichen in patches, thickest on the lit faces. Drawn flat in the NES tones with a black outline, so it
 // needs no flattening; lit like the boulders (gProp: propTone and rimLight, half the flame warmth, the forest's moon rim on top).
-function gCragArt(R){if(R.chasm)return gChasmArt(R);if(R.bridge)return gBridgeArt(R);if(R.step)return gStepArt(R);if(R.cliff)return gCliffArt(R);if(R.bone)return gBoneArt(R);if(R.vent)return gVentArt(R);if(R.lich)return gLichenArt(R);if(R.stump)return gStumpArt(R);if(R.hut)return gHutArt(R);if(R.ruin)return gRuinArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
+function gCragArt(R){if(R.chasm)return gChasmArt(R);if(R.bridge)return gBridgeArt(R,0);if(R.step)return gStepArt(R);if(R.cliff)return gCliffArt(R);if(R.bone)return gBoneArt(R);if(R.vent)return gVentArt(R);if(R.lich)return gLichenArt(R);if(R.stump)return gStumpArt(R);if(R.hut)return gHutArt(R);if(R.ruin)return gRuinArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,O=new Uint8Array(W0*H0),T=new Int8Array(W0*H0).fill(-1);
   const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)};
   // the slabs: spread across the footprint, back rows first, the tallest toward the middle and back
@@ -10904,7 +10904,7 @@ function gCragArt(R){if(R.chasm)return gChasmArt(R);if(R.bridge)return gBridgeAr
   for(let i=0,m=3+Math.floor(rn()*4);i<m;i++){const x=Math.round(cx+(rn()-.5)*(fw+6)),y=Math.round(gy0+fd+1+rn()*2);for(const[dx,dy,k]of[[0,0,1],[1,0,0],[0,-1,2]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W0||yy>=H0||D[(xx+yy*W0)*4+3])continue;const C=CRG_R[k];const p=(xx+yy*W0)*4;D[p]=C[0];D[p+1]=C[1];D[p+2]=C[2];D[p+3]=255}}
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:gy0+fd/2,hz:hm+2}}
 const CRG_SIZES=[[2,2],[3,2],[2,1],[3,1],[4,2]];
-function gDrawCrag(Rk){const A=gCragArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;if(Rk.flat||Rk.lich||Rk.bridge&&HLT&&HLT.hi)gTarget(Rk.x,Rk.x+Rk.w,-2,-1,1)/* lying flat: never in front of anyone */;else gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy,1);
+function gDrawCrag(Rk){const A=gCragArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;if(Rk.flat||Rk.lich||Rk.bridge&&HLT&&HLT.hi||hlBeside(Rk))gTarget(Rk.x,Rk.x+Rk.w,-2,-1,1)/* lying flat: never in front of anyone */;else gTarget(Rk.x,Rk.x+Rk.w,wy-A.H0/16,wy,1);
   if(Rk.hl&&(Rk.cliff||Rk.bridge||Rk.chasm||Rk.step)){hlLitDraw(A,Rk,Math.round(dx),Math.round(dy),u)}/* the highlands' caps: lit by the light at the piece's corners, blended across it, so neighbouring pieces join without seams */else gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,!!Rk.stump/* bleached wood takes the cold cast, stone doesn't */,Rk.hl?null:.6/* the highlands' rock: no rim, lit only on its face */,undefined,Rk.stump?undefined:.5);if(A.eL&&!UNLIT){const lv=lightLv(wx,wy-.5),f=Math.min(1,(lv-.5)/.3);if(f>0){const sd=LX<wx?A.eL:A.eR;ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=f;ctx.drawImage(sd,dx,dy,A.W0*u,A.H0*u);ctx.restore()}}/* the highlands' rock: the torch rims only the side facing it */if(A.blk&&NESA&&FMK){const f=FMK.g;f.save();f.setTransform(ctx.getTransform());f.imageSmoothingEnabled=false;f.globalAlpha=1;f.drawImage(A.blk,dx,dy,A.W0*u,A.H0*u);f.restore();FMK.any=1}if(!Rk.hl)gMoonDraw(gMoonRim(A.c,{top:1}),dx,dy,u,wx-A.W0/32,wc-A.ay/16,wy-.3)}/* the highlands: no moon rim, the rock stays black beyond the torch */
 piece('crag',{kind:'prop',label:'Crag (old crags, no map places it now)',studio:['crag'],art:gCragArt,drawnBy:'gDrawCrag (src/outdoors/crags.js); laid out by crgRocks (clusters) and crgEdge (the edge), gard.crags lists them'});
 // ---- a gnarled dead tree (owner, Dec 11: "the gnarly trees should be huge big obstacle set pieces, we only need a few"; reference: a bleached
@@ -11008,9 +11008,9 @@ function crgGroundTex(x,y,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c),cx=
 
 function hlLitDraw(A,Rk,dx,dy,u){const S=hlLitDraw.S||(hlLitDraw.S=document.createElement('canvas')),L=hlLitDraw.L||(hlLitDraw.L=document.createElement('canvas'));if(S.width<A.W0||S.height<A.H0){S.width=Math.max(S.width,A.W0);S.height=Math.max(S.height,A.H0)}
   const g=S.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,A.W0,A.H0);g.drawImage(A.c,0,0);
-  if(!UNLIT){const x0=Rk.x,x1=Rk.x+Rk.w,y0=Rk.y+A.ay/16-A.H0/32-Rk.d/2+Rk.d/2,yt=Rk.y+Rk.d/2-A.ay/16,yb=yt+A.H0/16;L.width=2;L.height=2;const l=L.getContext('2d'),id=l.createImageData(2,2);
-    const pt=[[x0,yt],[x1,yt],[x0,yb],[x1,yb]];for(let i=0;i<4;i++){const v=Math.max(0,Math.min(1,lightLv(pt[i][0],pt[i][1])));id.data[i*4+3]=Math.round((1-v)*255)}l.putImageData(id,0,0);
-    g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=true;g.drawImage(L,.5,.5,1,1,0,0,A.W0,A.H0);g.globalCompositeOperation='source-over'}
+  if(!UNLIT){const wt=A.W0/16,x0=Rk.x+Rk.w/2-wt/2,yt=Rk.y+Rk.d/2-A.ay/16,yb=yt+A.H0/16,nx=Math.max(1,Math.ceil(wt)),ny=Math.max(1,Math.ceil(A.H0/16));L.width=nx+1;L.height=ny+1;const l=L.getContext('2d'),id=l.createImageData(nx+1,ny+1);
+    for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const v=Math.max(0,Math.min(1,lightLv(x0+wt*i/nx,yt+(yb-yt)*j/ny)));id.data[(i+j*(nx+1))*4+3]=Math.round((1-v)*255)}l.putImageData(id,0,0);
+    g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=true;g.drawImage(L,.5,.5,nx,ny,0,0,A.W0,A.H0);/* a light sample every tile or so, blended between */g.globalCompositeOperation='source-over'}
   ctx.save();ctx.imageSmoothingEnabled=false;if(Rk.bridge&&HLT&&!HLT.hi&&P.x>Rk.x-.8&&P.x<Rk.x+Rk.w+.8&&P.y>Rk.y-.5&&P.y<Rk.y+Rk.d+2.5)ctx.globalAlpha=.45/* walking under it: you show through */;ctx.drawImage(S,0,0,A.W0,A.H0,dx,dy,A.W0*u,A.H0*u);ctx.restore()}
 // FUNGAL HIGHLANDS (look test, Dec 15). Pale porous rock grown by the fungus: blobby masses full of round holes you see straight through,
 // pocked all over, crusted with rings of orange lichen; vent chimneys standing out of it. Drawn like the crags (four flat steps, black outline,
@@ -11198,11 +11198,13 @@ function hlCliffs(cx,cy,near,ext){const w=ext[0]*2+1,h=ext[1]+(ext[2]??ext[1])+1
   for(const r of runs){const{x,ya,yb,hh,t}=r;out.push({x,y:yb-hh+1,w:1,d:hh,sy1:yb,crag:1,hl:1,cliff:1,h:hh,tier:t,ramp:r.ramp,flat:r.ramp?1:0/* steps are walked on: under whoever climbs them */,sd:7});let b=yb-hh;while(b>=ya){const a0=Math.max(ya,b-3);out.push({x,y:a0,w:1,d:b-a0+1,sy1:yb,crag:1,hl:1,cliff:1,flat:1,h:hh,tier:t,sd:7});b=a0-1}}
   // drawbridges: two rows of open ground between two lower-tier tops, 2-8 tiles across, over the paths
   const E1=E0.slice(),br=new Uint8Array(N),top=k=>E0[k]===3&&!F[k],gnd=k=>E0[k]===0&&!F[k]&&!solid[k]&&!(HLCH&&Math.floor(k/W)>=HLCH.y0&&Math.floor(k/W)<=HLCH.y1),bridges=[];
-  for(let y=HLM.oy+1;y<HLM.oy+h-2;y++)for(let x=HLM.ox;x<HLM.ox+w-3;x++){if(!top(x+y*W)||!top(x+(y+1)*W))continue;let g=1;while(g<10&&gnd(x+g+y*W)&&gnd(x+g+(y+1)*W))g++;g--;if(g<2||g>8||!top(x+g+1+y*W)||!top(x+g+1+(y+1)*W))continue;
-    if(bridges.some(B=>Math.abs(B.y-y)<7&&Math.abs(B.x-x)<12))continue;bridges.push({x:x+1,y,w:g,d:2,crag:1,hl:1,bridge:1,sd:5});for(let b=0;b<2;b++)for(let a=1;a<=g;a++){br[x+a+(y+b)*W]=1;E1[x+a+(y+b)*W]=3}}
+  for(let y=HLM.oy+1;y<HLM.oy+h-1;y++)for(let x=HLM.ox;x<HLM.ox+w-3;x++){if(!top(x+y*W))continue;let g=1;while(g<16&&gnd(x+g+y*W))g++;g--;if(g<3||g>14||!top(x+g+1+y*W))continue;/* a single plank-way, one tile wide, 3-14 tiles across */
+    if(bridges.length>=9||bridges.some(B=>Math.abs(B.y-y)<5&&Math.abs(B.x-x)<16))continue;bridges.push({x:x+1,y,w:g,d:1,crag:1,hl:1,bridge:1,sd:5});for(let a=1;a<=g;a++){br[x+a+y*W]=1;E1[x+a+y*W]=3}}
   for(const B of bridges)out.push(B);
   for(const S of steps)out.push(S);HLT={E0,E1,F,br,hi:0,bridges,hs:HS};LDG={E:E0,F,FH,RP,runs:[],ramps:[]};return out}
 // which ground the player is on: up on a top (or a bridge he walked onto from one) or down on the paths, where the bridges pass overhead
+// on the steps you stand out in front of the faces either side of them: those go down under you
+function hlBeside(R){if(!R.cliff||R.flat||!HLT||!HLT.hs||!P)return false;const pk=Math.floor(P.x)+Math.floor(P.y)*W;return!!HLT.hs[pk]&&Math.abs(R.x+.5-P.x)<2.6&&R.y<=P.y+1.5&&R.y+R.d>=P.y-3}
 function hlLv(k){return HLT.hs[k]||(HLT.br[k]&&HLT.hi?6:LDG.E[k]*2)}/* height in half tiles */
 function hlTier(a,b){if(!HLT||!LDG||LDG.F!==HLT.F)return;if(b!==undefined&&a!==b&&!P.drop&&(HLT.hs[a]||HLT.hs[b])&&Math.abs(hlLv(a)-hlLv(b))===1){P.hop=Math.max(P.hop||0,.17);sfx('step')}/* a hop up or down a half-tile step */if(!HLT.br[a])HLT.hi=HLT.E0[a]>=3?1:0;LDG.E=HLT.hi?HLT.E1:HLT.E0}
 // a half-tile step: a little shelf of the cap's stuff, its pale rim to the front and a half-tile riser of gills under it
@@ -11211,13 +11213,24 @@ function gStepArt(R){if(R.cart)return R.cart;const W0=R.w*16,H0=16+8,c=document.
   for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const e=Math.min(px,W0-1-px),rd=py<4?4-py:py>H0-4?py-(H0-4):0;if(e<rd)continue;/* rounded ends */
     let C;if(e===rd||py===0)C=CRG_K;else if(py<13)C=py<3?HL_R[1]:(((px+py)%7===0)?HL_R[1]:HL_R[2]);else if(py<16)C=HL_R[3];else{const f=(py-16)/8;C=f>.7?CRG_K:(px%3===0?HL_R[0]:HL_R[1])}put(px,py,C)}
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:8,hz:1}}
-// a drawbridge: boards laid across, a rope rail along each side, the deck's thickness under it, chains up to posts at both ends
-function gBridgeArt(R){if(R.cart)return R.cart;const W0=R.w*16,H0=R.d*16+8,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
-  const WD=[[24,18,14],[36,24,18],[63,43,35],[81,57,45],[103,75,59]],put=(x,y,C)=>{if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
-  for(let py=2;py<30;py++)for(let px=0;px<W0;px++){const r=px%5;put(px,py,r===4?CRG_K:py===2?WD[4]:r===0?WD[4]:r===3?WD[2]:WD[3])}
-  for(let px=0;px<W0;px++){put(px,0,CRG_K);put(px,1,WD[1]);put(px,30,WD[1]);put(px,31,CRG_K);for(let py=32;py<H0;py++)put(px,py,py===H0-1?CRG_K:py<34?WD[1]:WD[0])}
-  for(let px=0;px<W0;px+=8)for(let py=26;py<31;py++){put(px,py,CRG_K);put(px+1,py,WD[2])}
-  g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:16,hz:1}}
+// a drawbridge: spindly, one plank wide, slung between the caps on thin posts with rope rails; it sags in the middle and dips under you
+// as you cross. Drawn fresh while you're on it (the dip follows you); the front rail is its own layer, drawn over you (hlBridgeFront).
+const HLBR={M:18/* art px above its row: the posts and the back rope */,SAG:3,DIP:5,POST:44/* px between posts */};
+function hlOnBridge(R){return HLT&&HLT.hi&&Math.floor(P.y)===R.y&&P.x>R.x-.2&&P.x<R.x+R.w+.2}
+function hlBrSag(R,lx){const L=R.w*16,t=Math.max(0,Math.min(1,lx/L));let s=HLBR.SAG*Math.sin(Math.PI*t)*Math.min(1,R.w/6);if(hlOnBridge(R)){const px=(P.x-R.x)*16,k=Math.sin(Math.PI*Math.max(0,Math.min(1,px/L)));s+=HLBR.DIP*k*Math.exp(-Math.pow((lx-px)/22,2))}return s}
+function hlDip(){if(!HLT||!HLT.bridges)return 0;for(const R of HLT.bridges)if(hlOnBridge(R))return hlBrSag(R,(P.x-R.x)*16)/16;return 0}
+function gBridgeArt(R,front){const key=front?'cf':'cb',on=hlOnBridge(R),sig=on?Math.round((P.x-R.x)*16):-1;if(R[key]&&R[key].sig===sig)return R[key];
+  const M=HLBR.M,W0=R.w*16+8,H0=M+16+10,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
+  const WD=[[20,19,18],[45,43,41],[70,67,64],[96,92,88],[150,144,136]]/* old grey wood, bleached */,RP=[[96,92,88],[150,144,136]],put=(x,y,C)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
+  const sg=lx=>hlBrSag(R,lx),L=R.w*16,n=Math.max(1,Math.round(L/HLBR.POST)),posts=[];for(let i=0;i<=n;i++)posts.push(i*L/n);
+  const yb=M+4/* the deck's back edge, in its row */,yf=M+9/* its front edge */;
+  const post=(lx,y0)=>{const x=lx+4;for(let y=y0-14;y<=y0+1;y++){put(x-1,y,CRG_K);put(x,y,y<y0-12?WD[4]:WD[2]);put(x+1,y,CRG_K)}put(x,y0-15,CRG_K)};
+  const rope=(ya)=>{for(let k=0;k<posts.length-1;k++){const a=posts[k],b=posts[k+1];for(let lx=a;lx<=b;lx++){const t=(lx-a)/(b-a),y=ya+sg(lx)+4*Math.sin(Math.PI*t);put(lx+4,y,RP[1]);put(lx+4,y+1,CRG_K)}}};
+  if(!front){for(const lx of posts)post(lx,yb+sg(lx));rope(yb-12);
+    for(let lx=0;lx<L;lx++){const s=sg(lx),gap=lx%4===3;for(let y=yb;y<=yf;y++){const yy=y+s;put(lx+4,yy,gap?CRG_K:y===yb?WD[4]:y===yf?WD[1]:WD[3])}put(lx+4,yf+s+1,CRG_K);if(lx%4===1)put(lx+4,yf+s+2,WD[0])}}
+  else{for(const lx of posts)post(lx,yf+sg(lx));rope(yf-12);for(let lx=6;lx<L;lx+=6){const y0=yf-12+sg(lx),y1=yf+sg(lx);for(let y=y0+5;y<y1;y++)if(((y+lx)&1)===0)put(lx+4,y,RP[0])}}
+  g.putImageData(id,0,0);return R[key]={c,W0,H0,ay:M+8,hz:1,sig}}
+function hlBridgeFront(){if(!HLT||!HLT.bridges||!HLT.hi)return;const u=Math.max(1,Math.round(TS/16));for(const R of HLT.bridges){if(Math.abs(R.y-P.y)>14)continue;const A=gBridgeArt(R,1),dx=Math.round(X(R.x)-4*u),dy=Math.round(Y(R.y+.5)-A.ay*u);hlLitDraw(A,R,dx,dy,u)}}
 // ---- the walk test's wanderer: a button that hands the controls to a simple walker; it picks the least-visited reachable spot, walks the
 // shortest way there, then picks again. Nothing else (no fighting, no goals).
 const HLB={on:0,path:null,i:0,seen:null,t:0,lx:0,ly:0,stuck:0};

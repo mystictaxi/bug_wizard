@@ -184,11 +184,13 @@ function hlCliffs(cx,cy,near,ext){const w=ext[0]*2+1,h=ext[1]+(ext[2]??ext[1])+1
   for(const r of runs){const{x,ya,yb,hh,t}=r;out.push({x,y:yb-hh+1,w:1,d:hh,sy1:yb,crag:1,hl:1,cliff:1,h:hh,tier:t,ramp:r.ramp,flat:r.ramp?1:0/* steps are walked on: under whoever climbs them */,sd:7});let b=yb-hh;while(b>=ya){const a0=Math.max(ya,b-3);out.push({x,y:a0,w:1,d:b-a0+1,sy1:yb,crag:1,hl:1,cliff:1,flat:1,h:hh,tier:t,sd:7});b=a0-1}}
   // drawbridges: two rows of open ground between two lower-tier tops, 2-8 tiles across, over the paths
   const E1=E0.slice(),br=new Uint8Array(N),top=k=>E0[k]===3&&!F[k],gnd=k=>E0[k]===0&&!F[k]&&!solid[k]&&!(HLCH&&Math.floor(k/W)>=HLCH.y0&&Math.floor(k/W)<=HLCH.y1),bridges=[];
-  for(let y=HLM.oy+1;y<HLM.oy+h-2;y++)for(let x=HLM.ox;x<HLM.ox+w-3;x++){if(!top(x+y*W)||!top(x+(y+1)*W))continue;let g=1;while(g<10&&gnd(x+g+y*W)&&gnd(x+g+(y+1)*W))g++;g--;if(g<2||g>8||!top(x+g+1+y*W)||!top(x+g+1+(y+1)*W))continue;
-    if(bridges.some(B=>Math.abs(B.y-y)<7&&Math.abs(B.x-x)<12))continue;bridges.push({x:x+1,y,w:g,d:2,crag:1,hl:1,bridge:1,sd:5});for(let b=0;b<2;b++)for(let a=1;a<=g;a++){br[x+a+(y+b)*W]=1;E1[x+a+(y+b)*W]=3}}
+  for(let y=HLM.oy+1;y<HLM.oy+h-1;y++)for(let x=HLM.ox;x<HLM.ox+w-3;x++){if(!top(x+y*W))continue;let g=1;while(g<16&&gnd(x+g+y*W))g++;g--;if(g<3||g>14||!top(x+g+1+y*W))continue;/* a single plank-way, one tile wide, 3-14 tiles across */
+    if(bridges.length>=9||bridges.some(B=>Math.abs(B.y-y)<5&&Math.abs(B.x-x)<16))continue;bridges.push({x:x+1,y,w:g,d:1,crag:1,hl:1,bridge:1,sd:5});for(let a=1;a<=g;a++){br[x+a+y*W]=1;E1[x+a+y*W]=3}}
   for(const B of bridges)out.push(B);
   for(const S of steps)out.push(S);HLT={E0,E1,F,br,hi:0,bridges,hs:HS};LDG={E:E0,F,FH,RP,runs:[],ramps:[]};return out}
 // which ground the player is on: up on a top (or a bridge he walked onto from one) or down on the paths, where the bridges pass overhead
+// on the steps you stand out in front of the faces either side of them: those go down under you
+function hlBeside(R){if(!R.cliff||R.flat||!HLT||!HLT.hs||!P)return false;const pk=Math.floor(P.x)+Math.floor(P.y)*W;return!!HLT.hs[pk]&&Math.abs(R.x+.5-P.x)<2.6&&R.y<=P.y+1.5&&R.y+R.d>=P.y-3}
 function hlLv(k){return HLT.hs[k]||(HLT.br[k]&&HLT.hi?6:LDG.E[k]*2)}/* height in half tiles */
 function hlTier(a,b){if(!HLT||!LDG||LDG.F!==HLT.F)return;if(b!==undefined&&a!==b&&!P.drop&&(HLT.hs[a]||HLT.hs[b])&&Math.abs(hlLv(a)-hlLv(b))===1){P.hop=Math.max(P.hop||0,.17);sfx('step')}/* a hop up or down a half-tile step */if(!HLT.br[a])HLT.hi=HLT.E0[a]>=3?1:0;LDG.E=HLT.hi?HLT.E1:HLT.E0}
 // a half-tile step: a little shelf of the cap's stuff, its pale rim to the front and a half-tile riser of gills under it
@@ -197,13 +199,24 @@ function gStepArt(R){if(R.cart)return R.cart;const W0=R.w*16,H0=16+8,c=document.
   for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const e=Math.min(px,W0-1-px),rd=py<4?4-py:py>H0-4?py-(H0-4):0;if(e<rd)continue;/* rounded ends */
     let C;if(e===rd||py===0)C=CRG_K;else if(py<13)C=py<3?HL_R[1]:(((px+py)%7===0)?HL_R[1]:HL_R[2]);else if(py<16)C=HL_R[3];else{const f=(py-16)/8;C=f>.7?CRG_K:(px%3===0?HL_R[0]:HL_R[1])}put(px,py,C)}
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:8,hz:1}}
-// a drawbridge: boards laid across, a rope rail along each side, the deck's thickness under it, chains up to posts at both ends
-function gBridgeArt(R){if(R.cart)return R.cart;const W0=R.w*16,H0=R.d*16+8,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
-  const WD=[[24,18,14],[36,24,18],[63,43,35],[81,57,45],[103,75,59]],put=(x,y,C)=>{if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
-  for(let py=2;py<30;py++)for(let px=0;px<W0;px++){const r=px%5;put(px,py,r===4?CRG_K:py===2?WD[4]:r===0?WD[4]:r===3?WD[2]:WD[3])}
-  for(let px=0;px<W0;px++){put(px,0,CRG_K);put(px,1,WD[1]);put(px,30,WD[1]);put(px,31,CRG_K);for(let py=32;py<H0;py++)put(px,py,py===H0-1?CRG_K:py<34?WD[1]:WD[0])}
-  for(let px=0;px<W0;px+=8)for(let py=26;py<31;py++){put(px,py,CRG_K);put(px+1,py,WD[2])}
-  g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:16,hz:1}}
+// a drawbridge: spindly, one plank wide, slung between the caps on thin posts with rope rails; it sags in the middle and dips under you
+// as you cross. Drawn fresh while you're on it (the dip follows you); the front rail is its own layer, drawn over you (hlBridgeFront).
+const HLBR={M:18/* art px above its row: the posts and the back rope */,SAG:3,DIP:5,POST:44/* px between posts */};
+function hlOnBridge(R){return HLT&&HLT.hi&&Math.floor(P.y)===R.y&&P.x>R.x-.2&&P.x<R.x+R.w+.2}
+function hlBrSag(R,lx){const L=R.w*16,t=Math.max(0,Math.min(1,lx/L));let s=HLBR.SAG*Math.sin(Math.PI*t)*Math.min(1,R.w/6);if(hlOnBridge(R)){const px=(P.x-R.x)*16,k=Math.sin(Math.PI*Math.max(0,Math.min(1,px/L)));s+=HLBR.DIP*k*Math.exp(-Math.pow((lx-px)/22,2))}return s}
+function hlDip(){if(!HLT||!HLT.bridges)return 0;for(const R of HLT.bridges)if(hlOnBridge(R))return hlBrSag(R,(P.x-R.x)*16)/16;return 0}
+function gBridgeArt(R,front){const key=front?'cf':'cb',on=hlOnBridge(R),sig=on?Math.round((P.x-R.x)*16):-1;if(R[key]&&R[key].sig===sig)return R[key];
+  const M=HLBR.M,W0=R.w*16+8,H0=M+16+10,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
+  const WD=[[20,19,18],[45,43,41],[70,67,64],[96,92,88],[150,144,136]]/* old grey wood, bleached */,RP=[[96,92,88],[150,144,136]],put=(x,y,C)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
+  const sg=lx=>hlBrSag(R,lx),L=R.w*16,n=Math.max(1,Math.round(L/HLBR.POST)),posts=[];for(let i=0;i<=n;i++)posts.push(i*L/n);
+  const yb=M+4/* the deck's back edge, in its row */,yf=M+9/* its front edge */;
+  const post=(lx,y0)=>{const x=lx+4;for(let y=y0-14;y<=y0+1;y++){put(x-1,y,CRG_K);put(x,y,y<y0-12?WD[4]:WD[2]);put(x+1,y,CRG_K)}put(x,y0-15,CRG_K)};
+  const rope=(ya)=>{for(let k=0;k<posts.length-1;k++){const a=posts[k],b=posts[k+1];for(let lx=a;lx<=b;lx++){const t=(lx-a)/(b-a),y=ya+sg(lx)+4*Math.sin(Math.PI*t);put(lx+4,y,RP[1]);put(lx+4,y+1,CRG_K)}}};
+  if(!front){for(const lx of posts)post(lx,yb+sg(lx));rope(yb-12);
+    for(let lx=0;lx<L;lx++){const s=sg(lx),gap=lx%4===3;for(let y=yb;y<=yf;y++){const yy=y+s;put(lx+4,yy,gap?CRG_K:y===yb?WD[4]:y===yf?WD[1]:WD[3])}put(lx+4,yf+s+1,CRG_K);if(lx%4===1)put(lx+4,yf+s+2,WD[0])}}
+  else{for(const lx of posts)post(lx,yf+sg(lx));rope(yf-12);for(let lx=6;lx<L;lx+=6){const y0=yf-12+sg(lx),y1=yf+sg(lx);for(let y=y0+5;y<y1;y++)if(((y+lx)&1)===0)put(lx+4,y,RP[0])}}
+  g.putImageData(id,0,0);return R[key]={c,W0,H0,ay:M+8,hz:1,sig}}
+function hlBridgeFront(){if(!HLT||!HLT.bridges||!HLT.hi)return;const u=Math.max(1,Math.round(TS/16));for(const R of HLT.bridges){if(Math.abs(R.y-P.y)>14)continue;const A=gBridgeArt(R,1),dx=Math.round(X(R.x)-4*u),dy=Math.round(Y(R.y+.5)-A.ay*u);hlLitDraw(A,R,dx,dy,u)}}
 // ---- the walk test's wanderer: a button that hands the controls to a simple walker; it picks the least-visited reachable spot, walks the
 // shortest way there, then picks again. Nothing else (no fighting, no goals).
 const HLB={on:0,path:null,i:0,seen:null,t:0,lx:0,ly:0,stuck:0};
