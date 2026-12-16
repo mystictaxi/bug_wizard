@@ -5,7 +5,7 @@
 // column's, step `settle` frames, and crop a fixed window of tiles round the anchor at a whole-number scale. Labels go round the grid.
 // Recipe keys (all optional but map):
 //   title     heading over the sheet
-//   map       upgrades | crypt | crags | forest | l1 | approach | courtyard | studio:<subject>   (the title-screen buttons, the outdoor maps, or the studio)
+//   map       upgrades | crypt | maze | crags | turt | twr | forest | l1 | approach | courtyard | studio:<subject>   (the title-screen buttons, the outdoor maps, or the studio)
 //   look      nes (default) | nes+crt | crt | plain   (the look button's four looks)
 //   view      [tiles wide, tiles high] of the window (default [7,5]), or "full" for the whole game view, HUD included;  anchor: "player" (default), [x,y] in tiles, or code giving [x,y] (run after each cell's set-up, e.g. "[D.x+D.w/2,D.y]")
 //   region    [x, y, w, h] in game-view px instead of a window round the anchor (negative x/y count from the right/bottom), e.g. a HUD corner
@@ -25,7 +25,7 @@ const INIT=`(()=>{let s=12345;Math.random=()=>{s=(s*1664525+1013904223)>>>0;retu
 let T=1000;performance.now=()=>T;Date.now=()=>1.7e12+T;let q=[];window.requestAnimationFrame=f=>{q.push(f);return q.length};window.cancelAnimationFrame=()=>{};
 const rq=[];window.setTimeout=(f,ms,...a)=>{const due=T+(ms||0);const tick=()=>{if(T>=due)f(...a);else rq.push(tick)};rq.push(tick);return 0};window.setInterval=()=>0;
 window.__step=n=>{for(let i=0;i<n;i++){T+=1000/60;const r=rq.splice(0);for(const f of r)f();const a=q;q=[];for(const f of a)f(T)}}})();`;
-const BTN={upgrades:'[data-upg]',crypt:'[data-crypt]',crags:'[data-crag]',forest:'[data-forest]',l1:'[data-level]'};
+const BTN={upgrades:'[data-upg]',crypt:'[data-crypt]',crags:'[data-crag]',forest:'[data-forest]',l1:'[data-level]',maze:'[data-crypt="maze"]',turt:'[data-turt]',twr:'[data-twr]'};
 const LOOK={nes:[0,1],'nes+crt':[1,1],crt:[1,0],plain:[0,0]};
 const CLEAN=`mites.length=0;beetles.length=0;parts.length=0;debris.length=0;feed.length=0;shake=0;hitstop=0;P.hp=P.max;P.swordT=0;P.swPend=null;P.cutFx=null;P.swordCd=99;burnHeld=false;jets.length=0;`;
 (async()=>{

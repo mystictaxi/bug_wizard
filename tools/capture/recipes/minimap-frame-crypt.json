@@ -1,0 +1,15 @@
+{
+  "title": "Minimap frame: Flooded monastery",
+  "note": "The frame is one size on every map; the map is fitted inside it. Whole map revealed.",
+  "map": "crypt",
+  "look": "nes",
+  "zoom": 1,
+  "each": "if(typeof mmv!=='undefined'&&mmv){const v2=mmv.getContext('2d');for(let k=0;k<N;k++){seenMap[k]=1;const i=k%W,j=(k/W)|0;if(solid[k]){v2.clearRect(i*2,j*2,2,2);v2.drawImage(mm,i*2,j*2,2,2,i*2,j*2,2,2)}else{v2.fillStyle=mmCol(k);v2.fillRect(i*2,j*2,2,2)}}}",
+  "settle": 4,
+  "region": [
+    -220,
+    0,
+    220,
+    330
+  ]
+}

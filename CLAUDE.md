@@ -67,6 +67,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 7. Every new map gets a title-screen button. Check at 1280×800 and on a phone, CRT on and off, in a capture sheet.
 8a. Chunky NES text (Dec 14): every word on screen (what people say, the name under the view, menus, panel labels, the corner toggles, cutscene talk) is the chunky pixel capitals (`tBig`, `src/ui/bitmap-font.js`: the 5x7 face doubled to two-pixel strokes, black outline over the world), never a system font, big enough to read at a glance; NPC lines in a dark boxed bubble (`npcSay`). Panel icons (weapons, bombs, magic candles) drawn big. Review with `tools/capture/recipes/text-npc.json`, `text-menu.json`, `text-ride.json` (+ `-phone`).
 8. Minimap shows water and ledges: every map's pools, ponds and flooded floor (deep a step darker, the bog's toxic pools green) and its ledges (cliff faces, a raised floor's drop) in stone grey, as you explore. New kinds of water or ledge go in `mmCol` (`src/render/draw.js`); check with the `minimap-<map>` capture recipes.
+8b. One minimap frame (Dec 16): the minimap's box is the same fixed square on every map (`mmB`, `src/core/setup.js`); each map is scaled to fit and centred inside it, black round it, never a frame that grows or shrinks with the map. Check with the `minimap-frame-<map>` capture recipes (+ `-phone`).
 
 **Story and text**
 1. Grim and quiet; no relief or celebration (only exception: the INFESTATION CLEARED banner).
