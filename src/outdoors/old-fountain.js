@@ -103,13 +103,42 @@ function ftnDrawRow(F,j,i0,i1){const A=ftnArt(F),L0=A.byRow.get(j);if(!L0||F.cx+
     gTarget(wx0,wx1,j+1-(P0.h/16),j+1,0);/* stone never goes see-through */ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(P0.c,dx,dy,P0.w*u,P0.h*u);
     /* the torch's rim on the rim as one shape (no seams between the pieces): the whole silhouette rimmed, kept to this piece's box */
     ctx.beginPath();ctx.rect(dx,dy,P0.w*u,P0.h*u);ctx.clip();rimLight(cx,j+.6,FTN.H/16,ox,oy,A.W0*u,A.H0*u,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(A.c,ox,oy,A.W0*u,A.H0*u)},{lvp:[[wx0,j+1.4],[cx,j+1.4],[wx1,j+1.4],[cx,j-.4]]});ctx.restore()}}
-/* the figure in the middle: the grounds' statue art, flattened to its three tones (nesFlat), then lit the rim's way, so its stone stays on the
-   same blue ramp in firelight (never the indigo the soft-lit statues take) */
-function ftnDrawStatue(S){const B=gStatueArt(S),u=Math.max(1,Math.round(TS/16)),wx=S.x+S.w/2,wy=S.y+S.h,dx=Math.round(X(wx)-B.W0/2*u),dy=Math.round(Y(wy)-B.H0*u);
-  if(!S.fx){const f=nesFlat(B.c),d=f.getContext('2d').getImageData(0,0,B.W0,B.H0).data,ix=new Int8Array(B.W0*B.H0).fill(-1);for(let q=0;q<ix.length;q++){if(d[q*4+3]<128)continue;const m=Math.max(d[q*4],d[q*4+1],d[q*4+2]);ix[q]=m<30?50:m<80?50:m<150?1:2}
-    const c=document.createElement('canvas');c.width=B.W0;c.height=B.H0;const g=c.getContext('2d');S.fx={ix,c,g,id:g.createImageData(B.W0,B.H0),L:new Float32Array(Math.ceil(B.W0/4)*Math.ceil(B.H0/4)),fn:-1}}
-  const Fx=S.fx,W0=B.W0,cw=Math.ceil(W0/4);if(Fx.fn!==draw.fn){Fx.fn=draw.fn;Fx.L.fill(-1);const D=Fx.id.data;
-    for(let q=0;q<Fx.ix.length;q++){const v=Fx.ix[q],p=q*4;if(v<0){D[p+3]=0;continue}const x=q%W0,y=(q/W0)|0;let s=3;if(!UNLIT&&v!==50){const c=(x>>2)+(y>>2)*cw;let l=Fx.L[c];if(l<0)l=Fx.L[c]=wallLight(wx+(x-W0/2)/16,wy-.05,Math.max(0,(B.H0-y)/16-S.h))[0];s=Math.max(0,Math.min(3,Math.floor(l*3.6+TWR_BAY[(x&3)+(y&3)*4]/16)))}
-      const col=ftnCol(v,s);D[p]=col[0];D[p+1]=col[1];D[p+2]=col[2];D[p+3]=255}Fx.g.putImageData(Fx.id,0,0)}
-  gTarget(S.x,S.x+S.w,wy-B.H0/16,wy,1);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(Fx.c,dx,dy,W0*u,B.H0*u);ctx.restore();
-  rimLight(wx,wy-.05,B.H0/16-S.h,dx,dy,W0*u,B.H0*u,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(Fx.c,dx,dy,W0*u,B.H0*u)},{lvp:[[S.x-.3,wy+.3],[wx,wy+.4],[S.x+S.w+.3,wy+.3],[wx,S.y-.4]]})}
+/* ---- the centrepiece: a round drum standing up out of the water, a shaft, a shallow bowl on it (broken on one side, dry, mossed), and in the
+   bowl a chibi hooded figure tipping an urn, the green stain still running down its robe where the water once poured. Round things round: each
+   drum is a circle on the ground (1:1 oblique), its side's foot the near half of that circle, so it meets the water in a curve, never a flat
+   line. Index art on the rim's ramp, lit the same way, drawn at the middle's row (you wade round behind it and it hides you) */
+const FTC={DR:11,DH:14/* the plinth: radius, height (art px) */,FIG:28/* the figure, a little under his height */,ALG:[3,6,13]/* algae: always this high off the water, up to this in most places, the longest runs */};
+/* built as a stack of round solids, painted far to near (y+z), so every round part meets what is under it in a curve: the drum's foot is the
+   near half of its circle in the water, the shaft and the figure stand in round footings, nothing ends on a flat line */
+function ftnCentre(F){if(F.ctr)return F.ctr;const C=FTC,W0=36,oy=C.DH+C.FIG+4,H0=oy+C.DR+4,ox=18,sd=(F.sd+7)&1023;
+  const N=W0*W0*(oy+2),R0=W0>>1;const V=new Uint8Array(N),vi=(x,y,z)=>(x+R0)+(y+R0)*W0+z*W0*W0,inb=(x,y,z)=>x>=-R0&&x<R0&&y>=-R0&&y<R0&&z>=0&&z<oy+2;
+  const set=(x,y,z,m)=>{if(inb(x,y,z))V[vi(x,y,z)]=m},get=(x,y,z)=>inb(x,y,z)?V[vi(x,y,z)]:0;
+  /* m: 1 stone, 2 figure's stone, 3 the face's hollow (black) */
+  const lathe=(z0,z1,rf,m,cx=0,cy=0)=>{for(let z=z0;z<z1;z++){const r=rf(z);if(r<=0)continue;for(let y=-Math.ceil(r);y<=r;y++)for(let x=-Math.ceil(r);x<=r;x++)if(Math.hypot(x,y)<=r)set(x+cx,y+cy,z,m)}};
+  lathe(0,C.DH,z=>C.DR+(z<2?1:z>C.DH-3?.8:-.4),1);/* the plinth, footed and capped */
+  const hz=C.DH;
+/* the figure: a hooded monk standing on it, hands folded in his sleeves; chibi (big hood, short robe) */
+  const fz=hz,rb=z=>{const t=(z-fz)/12;return 4.6-t*1.8};lathe(fz,fz+12,rb,2);
+  lathe(fz+7,fz+11,z=>1.8,2,0,3);/* his hands folded in his sleeves *//* the sleeves, folded in front */
+  const hc=fz+17;for(let z=hc-6;z<=hc+6;z++)for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++)if(Math.hypot(x,y,(z-hc)*1.05)<=6)set(x,y,z,2);/* the hood */
+  for(let z=hc+4;z<hc+9;z++){const r=2.4-(z-hc-4)*.45,yc=-1-(z-hc-4)*.9;lathe(z,z+1,()=>r,2,0,Math.round(yc))}/* its point, bent back */
+  for(let z=hc-3;z<=hc+5;z++)for(let y=0;y<=7;y++)for(let x=-4;x<=4;x++){const e=Math.hypot(x*1.15,(z-hc-1.5)*1.25);if(e<3.4&&get(x,y,z)===2)set(x,y,z,y>2?0:z>hc+1?3:5)}/* the face, a dark hollow */
+  /* paint far to near */
+  const M=new Int16Array(W0*H0).fill(-1),Z=new Int16Array(W0*H0),DP=new Int16Array(W0*H0).fill(-999);
+  const alg=(x,y,z)=>{const a=Math.atan2(y,x),v=gVN(a*4.2+9,z*.08,sd),w=gVN(a*11,1.7,sd+5);const top=C.ALG[0]+v*(C.ALG[1]-C.ALG[0])+(w>.62?(w-.62)*2.6*(C.ALG[2]-C.ALG[1]):0);return z<top};
+  for(let z=0;z<oy+2;z++)for(let y=-R0;y<R0;y++)for(let x=-R0;x<R0;x++){const m=get(x,y,z);if(!m)continue;
+    const sx=ox+x,sy=oy+y-z;if(sx<0||sy<0||sx>=W0||sy>=H0)continue;const q=sx+sy*W0,dp=y+z;if(dp<DP[q])continue;
+    const up=!get(x,y,z+1),r=Math.hypot(x,y)||1;let k;
+    if(m===3)k=50;else if(m===5)k=1;else if(m===4)k=gVN(x*.6,y*.6,sd+4)>.66?11:12;/* the basin's scum */else if(up){const hol=0;k=m===1&&z===C.DH-1?(gVN(x*.5,y*.5,sd+6)>.58?(gVN(x,y,sd+2)>.5?11:12):Math.hypot(x,y)>C.DR-.5?2:1):gVN(x*.35,y*.35+z,sd)>.64?(gVN(x,y,sd+2)>.5?11:12):hol?1:2}/* tops: light lips, the dish's hollow dark, moss in patches */
+    else{const lt=-x/r*.75+y/r*.35;k=lt>(m===2?-.15:.45)?2:lt>-.85?1:50;if(get(x,y+1,z+1)&&!get(x,y+1,z))k=50;/* the shadow line under a lip */if(m===6){const ux=x+2,uy=y-5,ur=Math.hypot(ux,uy)||1,ul=-ux/ur*.75+uy/ur*.35;k=ul>.2?2:ul>-.7?1:50}if(m===1&&k===50&&get(x,y+1,z))k=1;if(m===1&&alg(x,y,z))k=k===2?11:12;else if(gVN(x*.5,z*.25,sd+9)>.7&&z<C.DH)k=k===2?11:12}/* sides lit on the left, algae up from the water and in runs */
+    M[q]=k;Z[q]=z;DP[q]=dp}
+  /* black lines where a near part stands against a far one, and round it all */
+  const O=[];for(let q=0;q<W0*H0;q++){const x=q%W0;for(const n of[x>0?q-1:-1,x<W0-1?q+1:-1,q-W0,q+W0]){if(n<0||n>=W0*H0)continue;if(M[q]<0&&M[n]>=0&&M[n]!==50||M[q]>=0&&M[n]>=0&&DP[n]-DP[q]>3&&M[q]!==50){O.push([q,n]);break}}}for(const[q,n]of O){M[q]=50;Z[q]=Z[n]}
+  const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
+  return F.ctr={M,Z,W0,H0,ox,oy,c,g,id:g.createImageData(W0,H0),L:new Float32Array(Math.ceil(W0/4)*Math.ceil(H0/4)),fn:-1}}
+function ftnDrawStatue(S){const F=gard.founts.find(f=>f.cx===S.x+1&&f.cy===S.y+1)||gard.founts[0];if(!F)return;const A=ftnCentre(F),u=Math.max(1,Math.round(TS/16)),dx=Math.round(X(F.cx))-A.ox*u,dy=Math.round(Y(F.cy))-A.oy*u,W0=A.W0,cw=Math.ceil(W0/4);
+  if(A.fn!==draw.fn){A.fn=draw.fn;A.L.fill(-1);const D=A.id.data;for(let q=0;q<A.M.length;q++){const v=A.M[q],p=q*4;if(v<0){D[p+3]=0;continue}const x=q%W0,y=(q/W0)|0;let s=3;
+      if(!UNLIT&&v!==50){const c=(x>>2)+(y>>2)*cw;let l=A.L[c];if(l<0)l=A.L[c]=wallLight(F.cx+(x-A.ox)/16,F.cy+.9,A.Z[q]/16)[0];s=Math.max(0,Math.min(3,Math.floor(l*5.5+TWR_BAY[(x&3)+(y&3)*4]/16)))}
+      const col=ftnCol(v,s);D[p]=col[0];D[p+1]=col[1];D[p+2]=col[2];D[p+3]=255}A.g.putImageData(A.id,0,0)}
+  gTarget(F.cx-1.2,F.cx+1.2,F.cy+1-A.H0/16,F.cy+1,1);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(A.c,dx,dy,W0*u,A.H0*u);ctx.restore();
+  rimLight(F.cx,F.cy+.9,(A.oy)/16,dx,dy,W0*u,A.H0*u,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(A.c,dx,dy,W0*u,A.H0*u)},{lvp:[[F.cx-1.5,F.cy+1.3],[F.cx,F.cy+1.5],[F.cx+1.5,F.cy+1.3],[F.cx,F.cy-1.5]]})}
