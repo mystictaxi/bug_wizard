@@ -1263,7 +1263,7 @@ function cryptAbbey(){const M=L1.rmMask,AB=new Int16Array(N).fill(-1),regs=L1.re
     const[x,y]=r,st=J0start(),PW=(a,b,d)=>{if(Math.abs(a+.5-st[0])<2.6&&Math.abs(b+.5-st[1])<2.6)return;P2(a,b,FT.PEW,2,d)};
     /* one hall, its south wall straight out from the entrance notch both ways: the pews set back against its outer walls (west, east, and the
        south wall either side of the way in), nothing else on the floor but the two piers and the debris afloat */
-    for(const[a,b,n,d]of[[1,1,4,1],[16,1,4,3],[2,6,4,0],[12,6,4,0]])for(let q=0;q<n;q++)PW(x+a+(d===0?q:0),y+b+(d===0?0:q),d)}}}
+    for(const[a,b,n,d]of[[0,1,4,1],[17,1,4,3],[2,6,4,0],[12,6,4,0]])for(let q=0;q<n;q++)PW(x+a+(d===0?q:0),y+b+(d===0?0:q),d)}}}
   // the scriptorium, by the gate: rows of sloped writing desks either side of the walk up the middle, each with its stool, facing north to
   // the light; shelves of books along the north wall. The books are in the water now (crypt-flotsam.js)
   {const r=RR('ab_court');if(r){const[x,y,w,h]=r,m=Math.round(x+w/2)/* the walk's middle line (between tiles m-1 and m) */;for(const dx of[-11,-7,5,9])for(let b=2;b+1<=h-2;b+=3){const dxx=m+dx;/* mirrored about the walk */

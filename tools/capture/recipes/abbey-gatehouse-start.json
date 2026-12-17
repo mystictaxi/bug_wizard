@@ -1,1 +1,39 @@
-{"title":"Abbey gatehouse: start in the entrance notch","map":"crypt","look":"nes","view":[24,14],"anchor":[53,219],"rows":[{"label":"lit","js":"setUnlit(0)"},{"label":"unlit","js":"setUnlit(1)"}],"each":"P.x=53;P.y=223.55;P.d8=6","settle":10}
+{
+ "title": "Abbey gatehouse: side pews pushed against the walls",
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  24,
+  14
+ ],
+ "anchor": [
+  53,
+  219
+ ],
+ "rows": [
+  {
+   "label": "lit",
+   "js": "setUnlit(0)"
+  },
+  {
+   "label": "unlit",
+   "js": "setUnlit(1)"
+  }
+ ],
+ "each": "",
+ "settle": 10,
+ "cols": [
+  {
+   "label": "Start",
+   "js": "P.x=53;P.y=223.55;P.d8=6"
+  },
+  {
+   "label": "By the west pews",
+   "js": "P.x=46;P.y=219;P.d8=4"
+  },
+  {
+   "label": "By the east pews",
+   "js": "P.x=60;P.y=219;P.d8=0"
+  }
+ ]
+}
