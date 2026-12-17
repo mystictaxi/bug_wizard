@@ -115,7 +115,7 @@ const cv=document.getElementById('c');let ctx=cv.getContext('2d'),hud=null,hctx=
 const ov=document.getElementById('ov'),card=document.getElementById('card'),bombLbl=document.getElementById('bombLbl'),baitLbl=document.getElementById('baitLbl');const TITLE_HTML=card.innerHTML;
 let SC=0,SCX=0,SCY=0,OTHERC=[],role=[],cellDist=[];const mmB=()=>Math.round(VW<760?VW*.24:Math.min(VIEW.on&&VIEW.side?Math.min(VIEW.x,HUD_W)-HUD_GAP-16:VW*.2,VH*.32));/* the minimap's frame: one fixed square on every map (smaller on a phone); each map is fitted inside it */const C=22,G=5,MS=1,SIP_COST=28,BEAT=.55,MAXB=5,BAIT_CD=8,SIP_R=5,SIP_LIFE=1e9,CENT_CAP=18,FOOD_PER=8,GULP_POP=1.15,GULP_DUR=1.5,WAVE_GAP=8,NEST_HP=240,MAXM=760;let W=C*G+1,H=C*G+1,N=W*H;// map size: the procedural keep is fixed; authored levels set their own
 const FL_COL=['255,100,30','255,130,30','255,160,40','255,195,60','255,225,110','245,245,220','190,225,255','140,190,255'];
-const BOSSES=['beetle','centipede','spider','bomber'];const RHINO_OFF=1;/* rhino beetles turned off for now: none spawn, queens are centipedes */
+const BOSSES=['beetle','centipede','spider','bomber'];const RHINO_OFF=0;/* 1 turns rhino beetles off: none spawn, queens are centipedes */
 let splats=[],gobs=[],prints=[],job=1,globs=[],pools=[],antRings=[],mother=null,evT=70,hasTracker=false;try{hasTracker=localStorage.getItem('wx_tracker')==='1'}catch(e){}const QUEENS=['centipede','beetle'];const queenType=()=>BOSSL||RHINO_OFF?'centipede':QUEENS[Math.min(job,QUEENS.length)-1];
 const bossPool=()=>['beetle','bomber',/* no spiders in a swarm fight: they broke its flow */...(job>=2?['centipede']:[])];
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -326,6 +326,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'smashpot':tone(rnd(1300,1700),.06,'square',.04,500);noise(.12,3200,'highpass',.12);noise(.08,900,'bandpass',.08,2,500,.03);break;// a dish or jug breaking on the floor
     case'cartscuff':{const v=sfx.v??1;noise(.14,rnd(500,700),'bandpass',.06*v,1.4,280)}break;// wheels skidding round as it swings on you
     case'stepwet':sfx.wet=.5;noise(.07,rnd(600,850),'lowpass',.06*(sfx.v??1),4,300);sfx.wet=0;break;/* a small wet pat */
+    case'bscrape':{/* a rhino beetle scraping the ground before it charges: a short gritty drag */noise(.09,rnd(500,700),'bandpass',.16,2.5,260);noise(.04,rnd(1800,2300),'bandpass',.05,4,1200,.03);break}
     case'skit':noise(.018,rnd(3500,6500),'highpass',rnd(.02,.05),.8);break;
     case'sputter':noise(.06,900,'bandpass',.08,2);break;
     case'lowfuel':tone(880,.08,'square',.06);tone(660,.1,'square',.06,null,.1);break;
@@ -2548,7 +2549,7 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
   for(const m of E.mites){if(m.dead||m.climb>0||m.kind==='moth'||m.calm)continue;/* a forest bug minding its own business is no threat: left alone, it stays that way */const q={x:m.x,y:m.y,w:m.r>.25?2:m.fly?.6:1,reach:.7,n:m.nest,ref:m,bomb:1};
     if(m.kind==='ram'&&(m.rs==='wind'||m.rs==='dash'))q.lane={dx:m.ux,dy:m.uy,len:8,wid:.9};
     if(m.giant){q.w=3;q.big=1;q.reach=2.1;if(m.gst)q.lane={dx:m.ux,dy:m.uy,len:3.2,wid:1.3}}/* a forest centipede rears, then lunges about two tiles */o.push(q)}
-  for(const b of E.beetles){if(b.dead)continue;const q={x:b.x,y:b.y,w:4,big:1,reach:1.2,n:b.nest,ref:b,bomb:1};
+  for(const b of E.beetles){if(b.dead||b.calm)continue;const q={x:b.x,y:b.y,w:4,big:1,reach:1.2,n:b.nest,ref:b,bomb:1};
     if(b.state==='aim'||b.state==='charge'){let[dx,dy]=b.state==='charge'&&b.dx!=null?[b.dx,b.dy]:tw(P.x-b.x,P.y-b.y);q.lane={dx,dy,len:14,wid:1.6*(b.big||1)}}o.push(q)}
   for(const f of E.foes)if(!f.dead)o.push({x:f.x,y:f.y,w:2.5,big:1,reach:1.1,n:f.nest,ref:f,bomb:1});
   for(const c of E.cents)if(!c.dead)c.segs.forEach((s,i)=>{if(!s.hidden&&(i===0||i%3===0))o.push({x:s.x,y:s.y,w:i===0?4:2,big:1,reach:i===0?1.5:.8,n:c.nest,ref:s,bomb:1})});
@@ -3776,7 +3777,7 @@ function curl(m,ax,ay){if(m.kind!=='pill'||m.ball>0||m.curlCd>0||(m.nest&&m.nest
 // ---------- big bugs ----------
 function spawnBoss(n,type){if((type==='spider'||type==='beetle'&&RHINO_OFF)&&!STUDIO)return;const x=n.fx,y=n.fy,tx=Math.floor(x),ty=Math.floor(y);n.bossN++;
   const Q=type==='queen';if(Q)type=queenType();
-  if(type==='beetle'&&(Q||beetles.filter(b=>!b.dead).length<2)){/* the rhino beetle is a mini boss now (design bible: Infestation zones): twice its old size, tough, and it ploughs through its own swarm's formations */const hp=Q?320:Math.round(40+20*(n.rampZ||0));let bx=tx,by=ty;/* it climbs out beside the crack, on open floor */if(!Q&&!STUDIO){let bd=1e9;for(let b2=-4;b2<=4;b2++)for(let a2=-4;a2<=4;a2++){const x2=tx+a2,y2=ty+b2,d2=Math.hypot(a2,b2);if(d2<1.5||d2>4.5||isSolid(x2,y2)||wetTile(x2,y2)||isSolid(x2+1,y2)||isSolid(x2-1,y2)||isSolid(x2,y2+1)||isSolid(x2,y2-1)||(n.cells&&!n.cells.includes(cellOf[x2+y2*W])))continue;const sc=d2+Math.hypot(x2-P.x,y2-P.y)*.15;if(sc<bd){bd=sc;bx=x2;by=y2}}burst(bx+.5,by+.5,24,'#5a4532',5)}beetles.push({nest:n,queen:Q,mini:!Q,big:Q?2.6:2,tx:bx,ty:by,x:Q?x:bx+.5,y:Q?y:by+.5,state:'walk',dx:-1,dy:0,cnt:0,hp,max:hp,plow:0,flash:0,face:0,cid:0});if(!Q&&!STUDIO){shake=Math.max(shake,.3);sfx('rumble');showBanner('RHINO BEETLE','it charges in straight lines · its own swarm is no obstacle','#e0603a')}if(Q){shake=.3;sfx('rumble');showBanner('IT\'S HERE','a giant rhino beetle · kill it to clear this zone','#e0603a')}}
+  if(type==='beetle'&&(Q||beetles.filter(b=>!b.dead).length<2)){/* the rhino beetle is a mini boss now (design bible: Infestation zones): twice its old size, tough, and it ploughs through its own swarm's formations */const hp=Q?320:Math.round(40+20*(n.rampZ||0));let bx=tx,by=ty;/* it climbs out beside the crack, on open floor */if(!Q&&!STUDIO){let bd=1e9;for(let b2=-4;b2<=4;b2++)for(let a2=-4;a2<=4;a2++){const x2=tx+a2,y2=ty+b2,d2=Math.hypot(a2,b2);if(d2<1.5||d2>4.5||isSolid(x2,y2)||wetTile(x2,y2)||isSolid(x2+1,y2)||isSolid(x2-1,y2)||isSolid(x2,y2+1)||isSolid(x2,y2-1)||(n.cells&&!n.cells.includes(cellOf[x2+y2*W])))continue;const sc=d2+Math.hypot(x2-P.x,y2-P.y)*.15;if(sc<bd){bd=sc;bx=x2;by=y2}}burst(bx+.5,by+.5,24,'#5a4532',5)}beetles.push({nest:n,queen:Q,mini:!Q,big:Q?2.6:2,tx:bx,ty:by,x:Q?x:bx+.5,y:Q?y:by+.5,state:'walk',dx:-1,dy:0,cnt:0,hp,max:hp,plow:0,flash:0,face:0,cid:0});if(!Q&&!STUDIO){shake=Math.max(shake,.3);sfx('rumble');showBanner('RHINO BEETLE','','#e0603a')}if(Q){shake=.3;sfx('rumble');showBanner('IT\'S HERE','a giant rhino beetle · kill it to clear this zone','#e0603a')}}
   else if(type==='centipede'&&(Q||cents.length<2)){const ns=BOSSL&&Q?8:Q?CENT_START+2:8,segs=[];for(let k=0;k<ns;k++)segs.push(newSeg(x,y));const c={nest:n,queen:Q,segs,trail:[{x,y}],hp:Q?170:70,max:Q?170:70,flash:0,recoil:0,trapped:false,region:null,tiles:new Set(),tileT:0,dir:Math.random()<.5?1:-1,food:0,stuckT:0,paintT:0,wig:0,heading:Math.atan2(P.y-y,P.x-x),emerge:Q?.9:4,barbs:true,barbHits:0,sz:BOSSL&&Q?1.55:1};cents.push(c);
     shake=.35;hitstop=.2;sfx('rumble');if(Q)showBanner('IT\'S HERE','kill it to clear this zone','#e0603a');rings.push({x,y,r:.3,life:1,c:'194,86,58'});rings.push({x,y,r:0,life:1.3,slow:1,c:'120,90,60'});burst(x,y,50,'#5a4532',7);return}
   else if(type==='spider'&&foes.length<7)foes.push({nest:n,home:{x,y},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:14,max:14,flash:0,shotT:2,aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28});
@@ -4054,7 +4055,7 @@ function apScatter(){if(updScouts.apM===solid)return;updScouts.apM=solid;/* once
 const FOREST_GAP=3;function bugRoom(x,y,R){for(const m of mites)if(!m.dead&&Math.hypot(m.x-x,m.y-y)<R)return false;for(const b of beetles)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<R)return false;for(const f of foes)if(!f.dead&&Math.hypot(f.x-x,f.y-y)<R)return false;if(gard&&gard.striders)for(const S of gard.striders)if(!S.dead&&Math.hypot(S.x-x,S.y-y)<R)return false;return true}
 function cyBeetles(){if(RHINO_OFF)return;for(const b of beetles)if(!b.dead&&!b.nest&&(Math.abs(b.x-P.x)>36||Math.abs(b.y-P.y)>36))b.dead=true;if(beetles.filter(b=>!b.dead).length>=2)return;
   for(let q=0;q<6;q++){const x=P.x+rnd(-24,24),y=P.y+rnd(-24,24),tx=Math.floor(x),ty=Math.floor(y);if(Math.hypot(x-P.x,y-P.y)<14||tx<2||ty<2||tx>=W-2||ty>=H-2||FOM&&!bugRoom(tx+.5,ty+.5,FOREST_GAP+2))continue;let ok=true;for(let j=ty-1;j<=ty+1&&ok;j++)for(let i=tx-1;i<=tx+1;i++)if(solid[i+j*W]||wetTile(i,j)){ok=false;break}if(!ok)continue;
-    beetles.push({nest:null,queen:false,big:1,tx,ty,x:tx+.5,y:ty+.5,state:'walk',dx:Math.random()<.5?-1:1,dy:0,cnt:0,hp:45,max:45,plow:0,flash:0,face:0,cid:0});return}}
+    beetles.push({nest:null,queen:false,big:1,tx,ty,x:tx+.5,y:ty+.5,state:'walk',dx:1,dy:0,cnt:0,hp:45,max:45,plow:0,flash:0,face:Math.random()*6.283,cid:0,calm:foWild()?45:0/* the forest's: minds its own business until hurt */});return}}
 function updScouts(dt){if(STUDIO||CRM)return;/* the crypt: no bugs (the dead come later) */if(BOSSM||bfOn())return;scoutT-=dt;if(scoutT>0)return;scoutT=.25;if(APM){apScatter();return}if(CYM&&!CGM)cyBeetles();/* the bog: no rhino beetles */let n=0;for(const m of mites)if(m.scout&&!m.dead&&!m.giant/* the giants are placed, not strays */){n++;if(Math.abs(m.x-P.x)>34||Math.abs(m.y-P.y)>34||(TERR&&Math.hypot(m.x-P.x,m.y-P.y)>16&&!terrLive(m.x,m.y)))m.dead=true}/* a stray that drifts onto cleared ground is gone once out of sight */
   const want=APM?8:foWild()?48:CYM?10:SCOUT_MAX;/* the courtyard test: just a few strays in the grass */for(let q=0;q<4&&n<want;q++){const x=P.x+rnd(-26,26),y=P.y+rnd(-26,26),d=Math.hypot(x-P.x,y-P.y),tx=Math.floor(x),ty=Math.floor(y);if(d<11||tx<1||ty<1||tx>=W-1||ty>=H-1)continue;const k=tx+ty*W;if(solid[k]||(LDG&&LDG.F[k])/* never on a ledge's face */||!apIn(x,y)||(L1M?lvl[k]||stair[k]:cellOf[k]===SC)||barC.includes(cellOf[k])||litNear(x+.5,y+.5,1)||FOM&&!bugRoom(x+.5,y+.5,FOREST_GAP))continue;/* never born in firelight */let hn=null;if(TERR&&!CYM){hn=terrN(tx,ty);if(!hn||hn.state==='dead'||Math.random()>clamp(1.3-TERRD[k]/45,.2,1))continue}
     const nn=nests.filter(n=>n.state!=='dead');const th=(nn[Math.floor(Math.random()*nn.length)]||nests[0]||{th:THEMES[Object.keys(THEMES)[0]]}).th;const before=mites.length;spawnSmall(CYM?cyKind():Math.random()<.8?'milli':pickMix(th),x+.5,y+.5,null);for(let z=before;z<mites.length;z++){const m=mites[z];m.scout=true;m.home=hn;m.wa=Math.random()*6.283;if(foWild())m.calm=m.hp/* the forest's bugs wander and leave you be unless you hurt them */}n++}}
@@ -4454,23 +4455,63 @@ function grantWhip(){sfx('up');const first=!whipUnlocked;if(first){whipUnlocked=
 /* a beetle twice size (big>=2) holds its neighbouring tiles too, so two never overlap on screen */
 const bSpan=b=>b&&b.big>=2?2:1;
 function beetleAt(x,y,me){for(const o of beetles){if(o===me||o.dead)continue;const ox=o.state==='charge'?Math.floor(o.x):o.tx,oy=o.state==='charge'?Math.floor(o.y):o.ty,r=(bSpan(me)+bSpan(o))/2;if(Math.abs(x-ox)<r&&Math.abs(y-oy)<r)return o}return null}
-function lineClear(b,dx,dy,tx,ty){let x=b.tx+dx,y=b.ty+dy;while(!(x===tx&&y===ty)){if(isSolid(x,y)||onCent(x,y)||beetleAt(x,y,b))return false;x+=dx;y+=dy}return true}
-function plan(b){const T=target(),ptx=tileX(T.x),pty=tileY(T.y),dx=ptx-b.tx,dy=pty-b.ty;
-  if(dx===0&&Math.abs(dy)>=2&&Math.abs(dy)<chargeN(b)&&lineClear(b,0,Math.sign(dy),ptx,pty))return{aim:true,dx:0,dy:Math.sign(dy)};
-  if(dy===0&&Math.abs(dx)>=2&&Math.abs(dx)<chargeN(b)&&lineClear(b,Math.sign(dx),0,ptx,pty))return{aim:true,dx:Math.sign(dx),dy:0};
-  const f=bait?fieldB:fieldP,close=Math.abs(dx)+Math.abs(dy)<2;let best=null,bs=1e9;
-  for(const[a,c]of DIRS){const x=b.tx+a,y=b.ty+c;if(isSolid(x,y)||onCent(x,y)||beetleAt(x,y,b))continue;const sc=close?-(Math.abs(ptx-x)+Math.abs(pty-y)):f[x+y*W]-((x===ptx||y===pty)?.6:0);if(sc<bs){bs=sc;best={tx:x,ty:y}}}
-  return{aim:false,tx:best?best.tx:b.tx,ty:best?best.ty:b.ty}}
 const CHARGE_TILES=8,AIM_T=1.2,REST_T=1.4;
-/* the nest's rhino beetle (mini boss) hunts on its own clock, not the drum: a step every MINI_STEP s, a short wind-up, longer and faster charges, quick to go again */
-const MINI_STEP=.17,MINI_AIM=.8,MINI_REST=1.1,MINI_CHARGE=11,MINI_V=23,chargeN=b=>b&&b.mini?MINI_CHARGE:CHARGE_TILES;
-function chargeBand(b,dx,dy,a){const L=lane(b,dx,dy);if(!L.length)return;const[i1,j1]=L[L.length-1],u=Math.max(1,Math.round(TS/16));
-  /* the charge's line: dashes on the ground from its horn to the last tile it will reach, like the big strider's lane (owner, Dec 9): 2x2 art-pixel blocks every 4, the last few single pixels where it stops */
-  /* it ends at the player when they stand on it (owner, Dec 9), else where the charge stops */
-  const T=target(),al=dx?(T.x-(b.tx+.5))*dx:(T.y-(b.ty+.5))*dy,mx=L.length,d=al>0?Math.min(al,mx):mx,ex=X(b.tx+.5+dx*d),ey=Y(b.ty+.5+dy*d),sx=X(b.x),sy=Y(b.y),len=Math.hypot(ex-sx,ey-sy)/u,ux=(ex-sx)/u/(len||1),uy=(ey-sy)/u/(len||1),st=(b.big||1)*TS*.55/u;ctx.fillStyle="#e0407a";
-  for(let i=st;i<len;i+=4){const x=Math.round((sx+ux*i*u)/u)*u,y=Math.round((sy+uy*i*u)/u)*u,w=i<len-8?2*u:u;ctx.fillRect(x,y,w,w)}}
+/* the nest's rhino beetle (mini boss): quicker on its feet, a shorter wind-up, longer and faster charges, quick to go again */
+const MINI_AIM=.8,MINI_REST=1.1,MINI_CHARGE=11,MINI_V=23,chargeN=b=>b&&b.mini?MINI_CHARGE:CHARGE_TILES;
 function lane(b,dx,dy){const L=[];let x=b.tx+dx,y=b.ty+dy;while(!isSolid(x,y)&&(!LDG||ldgOk(x-dx+(y-dy)*W,x+y*W)>0)&&!(gard&&gard.wet&&gard.wet[x+y*W])/* nor into water */&&!beetleAt(x,y,b)/* nor into another beetle *//* a charge stops at the foot of a ledge (src/world/ledges.js) */&&L.length<chargeN(b)){L.push([x,y]);x+=dx;y+=dy}return L}
 
+/* how a rhino beetle moves: no grid and no drum beat. It lumbers: its heading turns at a limited rate and it walks the way it faces,
+   its speed swelling and easing with its stride, slowing on a hard turn, now and then stopping to sway its head and take you in.
+   The charge has no mark on the ground: it stops, turns to you, rocks back and scrapes the ground (dust thrown behind it, a rasping
+   chirp, then scraping), its line set and its body trembling a moment before it goes; then it bursts off along that line, any direction,
+   and skids to a stop. A stray in the forest just wanders until you hurt it, like the forest's other bugs. */
+const RB={turn:2.3,aimTurn:4.2,walk:1.35,miniWalk:2.1,acc:3.2,aim:1.1,miniAim:.85,lock:.32,back:.35,cone:.75,skid:1.4,cd:[.8,1.8],pause:[.35,.9],go:[1.6,3.8]};
+const wrapA=a=>{while(a>Math.PI)a-=6.283;while(a<-Math.PI)a+=6.283;return a};
+function bFree(b,x,y){const tx=Math.floor(x),ty=Math.floor(y);if(isSolid(tx,ty)||onCent(tx,ty)||gard&&wetTile(tx,ty))return false;
+  if(LDG){const fx=Math.floor(b.x),fy=Math.floor(b.y);if((tx!==fx||ty!==fy)&&ldgOk(fx+fy*W,tx+ty*W)<=0)return false}/* a beetle can't climb a ledge */
+  for(const o of beetles){if(o===b||o.dead)continue;const r=.42*((b.big||1)+(o.big||1));if(Math.hypot(x-o.x,y-o.y)<r&&Math.hypot(x-o.x,y-o.y)<Math.hypot(b.x-o.x,b.y-o.y))return false}/* one bug to a tile: never into another beetle */
+  return true}
+/* a step that may be blocked: the way it faces, else slide along whatever is in the way */
+function bMove(b,vx,vy,dt){const r=.3*(b.big||1),ux=Math.sign(vx)*r,uy=Math.sign(vy)*r,nx=b.x+vx*dt,ny=b.y+vy*dt;
+  if(bFree(b,nx+ux,ny+uy)){b.x=nx;b.y=ny;return 1}if(bFree(b,nx+ux,b.y)){b.x=nx;return .5}if(bFree(b,b.x,ny+uy)){b.y=ny;return .5}return 0}
+function bTurn(b,want,rate,dt){const dh=wrapA(want-b.face);b.face=wrapA(b.face+Math.sign(dh)*Math.min(Math.abs(dh),rate*dt*(.35+.65*Math.min(1,Math.abs(dh)*1.5))));return dh}
+function bLineClear(b,ux,uy,d){for(let s=.6;s<d;s+=.4)if(!bFree(b,b.x+ux*s,b.y+uy*s))return false;return true}
+function beetleTick(b,dt){b.flash-=dt;{const fi=fidx(b.x,b.y);if(fi>=0&&fire[fi]>0)hurtBeetle(b,3*dt)}if(b.dead)return;
+  if(b.calm&&b.hp<b.calm)b.calm=0;/* hurt it and it comes for you */
+  if(b.ph==null){b.ph=Math.random()*6.283;b.v=0;b.stp=0;b.pT=rnd(...RB.go);b.cd=rnd(...RB.cd)}
+  const T=target(),ex=T.x-b.x,ey=T.y-b.y,d=Math.hypot(ex,ey)||.01;b.cd-=dt;
+  if(b.state==='walk'){let want;
+    if(b.calm){b.wa=(b.wa??b.face)+rnd(-1,1)*dt*1.8+Math.sin(t*.7+b.ph)*dt*.5;want=b.wa}
+    else{const[dx,dy]=LDG?steerH(b.x,b.y,T.x,T.y):steer(b.x,b.y,bait?fieldB:fieldP,T.x,T.y);want=Math.atan2(dy,dx)}
+    b.pT-=dt;if(b.pT<=0){b.paused=!b.paused&&Math.random()<.55;b.pT=b.paused?rnd(...RB.pause):rnd(...RB.go)}
+    let dh;if(b.paused){b.face=wrapA(b.face+Math.sin(t*2.6+b.ph)*dt*.7);dh=0}else dh=bTurn(b,want,RB.turn*(b.mini?1.3:1),dt);
+    const near=!b.calm&&d<.75*(b.big||1)+.4,vmax=(b.mini?RB.miniWalk:RB.walk)*(b.calm?.7:1),vt=b.paused||near?0:vmax*(.72+.28*Math.sin(b.stp*1.6+b.ph))*(.3+.7*Math.max(0,Math.cos(dh)));
+    b.v+=(vt-b.v)*Math.min(1,dt*RB.acc);const ok=bMove(b,Math.cos(b.face)*b.v,Math.sin(b.face)*b.v,dt);b.stp+=dt*b.v*3.2;
+    if(!ok){b.v*=.4;if(b.calm)b.wa=b.face+Math.PI+rnd(-.8,.8)}/* a wanderer turns off a wall or a pond's edge */
+    if(!b.calm&&b.cd<=0&&!b.paused&&d>1.6&&d<chargeN(b)-.5&&Math.abs(wrapA(Math.atan2(ey,ex)-b.face))<RB.cone&&bLineClear(b,ex/d,ey/d,d)){
+      b.state='aim';b.aimT=b.mini?RB.miniAim:RB.aim;b.v=0;b.paw=0;sfx('bchirp')}}
+  else if(b.state==='aim'){b.aimT-=dt;const lock=b.aimT<=RB.lock;
+    if(!lock){bTurn(b,Math.atan2(ey,ex),RB.aimTurn,dt);/* rocks back onto its haunches */const back=(b.mini?.6:1)*RB.back/((b.mini?RB.miniAim:RB.aim)-RB.lock);bMove(b,-Math.cos(b.face)*back,-Math.sin(b.face)*back,dt)}
+    b.paw-=dt;if(b.paw<=0){b.paw=lock?.1:.2;const bx=b.x-Math.cos(b.face)*.45*(b.big||1),by=b.y-Math.sin(b.face)*.45*(b.big||1);burst(bx,by,lock?3:2,'#5a4a3a',lock?3:2);sfx('bscrape')}/* scraping the ground: dust thrown out behind */
+    if(b.aimT<=0){b.state='charge';b.dx=Math.cos(b.face);b.dy=Math.sin(b.face);b.cv=0;b.plow=0;b.cid=++chargeId;b.sx=b.x;b.sy=b.y;b.left=chargeN(b);burst(b.x-b.dx*.5,b.y-b.dy*.5,6,'#5a4a3a',4)}}
+  else if(b.state==='rest'){b.restT-=dt;if(b.restT>.4)b.face=wrapA(b.face+Math.sin(t*9+b.ph)*dt*.5);else bTurn(b,Math.atan2(ey,ex),RB.turn*.6,dt);/* shakes itself off, then turns back to you */
+    if(b.restT<=0){b.state='walk';b.v=0;b.cd=rnd(...RB.cd)}}
+  else if(b.state==='stun'){b.stunT=(b.stunT??1.6)-dt;b.face=wrapA(b.face+Math.sin(t*14)*dt*1.5);if(b.stunT<=0){b.stunT=null;b.state='walk';b.v=0;b.cd=rnd(...RB.cd)}}
+  else if(b.state==='charge'){const cmax=b.mini?MINI_V:16,gone=Math.hypot(b.x-b.sx,b.y-b.sy),skid=gone>b.left-RB.skid*(b.big||1);
+    b.cv+=((skid?0:cmax)-b.cv)*Math.min(1,dt*(skid?5:10));const moved=bMove(b,b.dx*b.cv,b.dy*b.cv,dt)===1;b.stp+=dt*b.cv*1.4;
+    for(const m of mites){if(!m.dead&&!m.fly&&Math.hypot(m.x-b.x,m.y-b.y)<.45+.4*(b.big||1)){if(m.kind==='pill'&&curl(m,b.dx,b.dy))continue;b.plow++;killMite(m)}}
+    for(const f of foes)if(Math.hypot(f.x-b.x,f.y-b.y)<.9&&f.rammed!==b.cid){f.rammed=b.cid;hurtFoe(f,10);b.plow++}
+    for(const n of nests)if(n.state!=='dead'&&n.kind==='floor'&&n.ramId!==b.cid&&Math.hypot(n.fx-b.x,n.fy-b.y)<.8){n.ramId=b.cid;hurtNest(n,15)}
+    for(const c of cents){if(b.state!=='charge')break;for(let i=0;i<c.segs.length;i++){const s=c.segs[i];if(!s.hidden&&Math.hypot(s.x-b.x,s.y-b.y)<(SEGR*(c.sz||1))+.5){
+      if(i===0){hurtCent(c,15,s);burst(s.x,s.y,14,'#c2563a',6)}
+      else if(i===c.segs.length-1&&c.barbs){c.barbHits++;burst(s.x,s.y,10,'#e8d0a0',5);if(c.barbHits>=3)c.barbs=false}
+      b.x-=b.dx*.5;b.y-=b.dy*.5;b.state='stun';b.stunT=1.6;shake=.4;break}}}
+    if(b.state!=='charge')return;
+    if(b.cv>4&&Math.hypot(P.x-b.x,P.y-b.y)<.8*(b.big||1))hurtPlayer(b.mini?1:b.big>1?4:3);/* the nest's beetle comes often, so each hit is lighter */
+    if(!moved||skid&&b.cv<.7||gone>=b.left){
+      if(!moved){const nx=Math.floor(b.x+b.dx*.9*(b.big||1)),ny=Math.floor(b.y+b.dy*.9*(b.big||1)),ne=isSolid(nx,ny)&&nestAtTile(nx,ny);if(ne)hurtNest(ne,20);burst(b.x+b.dx*.4,b.y+b.dy*.4,8,'#cbbba8',3);shake=Math.max(shake,.25);sfx('thud')}/* hit something: a jolt */
+      b.state='rest';b.restT=b.mini?MINI_REST:REST_T;b.cv=0;b.tx=tileX(b.x);b.ty=tileY(b.y);if(b.plow>=2)best=Math.max(best,b.plow)}}
+  b.tx=tileX(b.x);b.ty=tileY(b.y)}
 // ---------- centipede ----------
 let barC=[],recruitT=0;const ZONE_HUSH=60,ZONE_WAVES=5,BREW=3.5,WAKE_R=3.4,key=(x,y)=>x+y*128,SEGR=.95,SPACE=1.5,CENT_START=12,ZONE_R=7;
 function newSeg(x,y,born){return{x,y,tx:Math.floor(x),ty:Math.floor(y),a:0,armor:3,flesh:false,det:-1,born:born==null?-9:born,hidden:true}}
@@ -4544,11 +4585,7 @@ function drawSwordFx(){drawCutFx();if(!(P.swordT>0))return;if(SWD()){/* the held
     ctx.strokeStyle='#d8dde4';ctx.lineWidth=Math.max(2,TS*.07);ctx.beginPath();ctx.moveTo(px+Math.cos(a1)*TS*.35,py+Math.sin(a1)*TS*.35);ctx.lineTo(px+Math.cos(a1)*R,py+Math.sin(a1)*R);ctx.stroke()}}
 function recoil(c){if(BC(c))return;if(c.recoil<=0)txt(c.segs[0].x,c.segs[0].y-1.2,'RECOILS','#ffffff',15);c.recoil=3.6;c.trapped=false;c.region=null}
 
-function onBeat(){pulse=1;
-  for(const b of beetles)if(!b.mini)beetleStep(b)}
-function beetleStep(b){{
-    if(b.state==='walk'){const p=plan(b);if(p.aim){b.state='aim';b.dx=p.dx;b.dy=p.dy;b.aimT=b.mini?MINI_AIM:AIM_T;b.face=Math.atan2(p.dy,p.dx)}else if(!onCent(p.tx,p.ty)&&!beetleAt(p.tx,p.ty,b)&&(!LDG||ldgOk(b.tx+b.ty*W,p.tx+p.ty*W)>0)&&!(gard&&gard.wet&&gard.wet[p.tx+p.ty*W])/* beetles can't climb a ledge */){if(p.tx!==b.tx||p.ty!==b.ty)b.face=Math.atan2(p.ty-b.ty,p.tx-b.tx);b.tx=p.tx;b.ty=p.ty}}
-    else if(b.state==='stun'){b.cnt--;if(b.cnt<=0){b.state='walk';b.tx=tileX(b.x);b.ty=tileY(b.y)}}}}
+function onBeat(){pulse=1}
 
 // ---------- the cart (#cart): your supplies ride in a handcart you push. Bank loot, buy upgrades, build bombs, refill at it ----------
 // Walk into its handles from behind to take hold; any action or a moment standing still lets go. Pushing is slower than walking.
@@ -5607,7 +5644,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
   {let near=false;for(const m of mites){if(!m.dead&&m.kind!=='moth'&&!m.calm&&Math.abs(m.x-P.x)<6.5&&Math.abs(m.y-P.y)<6.5){near=true;break}}if(!near)for(const f of foes)if(Math.hypot(f.x-P.x,f.y-P.y)<7){near=true;break}if(!near)for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&Math.hypot(g.x-P.x,g.y-P.y)<7){near=true;break}if(!near)for(const e of bogFoes())if(bogFoeLive(e)&&Math.hypot(e.x-P.x,e.y-P.y)<7){near=true;break}if(!near)for(const b of beetles)if(Math.hypot(b.x-P.x,b.y-P.y)<7){near=true;break}if(!near&&gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&Math.hypot(S.x-P.x,S.y-P.y)<7){near=true;break}if(!near)for(const c of cents)if(!c.segs[0].hidden&&Math.hypot(c.segs[0].x-P.x,c.segs[0].y-P.y)<8){near=true;break}P.alertT=near?1.2:Math.max(0,(P.alertT||0)-dt);P.pose=jets.length?'fire':P.alertT>0?'aim':'carry'}
   // flamethrower: aim at the nearest thing in reach
   let tg=null,bd=flameR();const aimClear=(x,y)=>{if(!losClear(P.x,P.y,x,y))return false;if(!(gard&&gard.forest))return true;/* the forest: trunks and boulders (solid 11) block the aim too, so it never burns into a tree at a bug behind it */const d=Math.hypot(x-P.x,y-P.y),n=Math.ceil(d/.3);for(let q=1;q<n;q++){if(solid[Math.floor(P.x+(x-P.x)*q/n)+Math.floor(P.y+(y-P.y)*q/n)*W]===11)return false}return true},consider=(x,y)=>{const d=Math.hypot(x-P.x,y-P.y);if(d<bd&&aimClear(x,y)){bd=d;tg={x,y}}};
-  for(const m of mites)if(!m.dead&&!(m.climb>0)&&m.kind!=='moth'&&!m.calm)consider(m.x,m.y);/* nor at a forest bug minding its own business *//* moths are harmless: no auto-aim */for(const b of beetles)consider(b.x,b.y);for(const f of foes)consider(f.x,f.y);for(const g of ghouls)if(g.st==='walk'||g.st==='wind'||g.st==='lunge'||g.st==='hold'||g.st==='rec'||g.st==='rise')consider(g.x,g.y-.3);if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)consider(S.x,S.y);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=bogFoeAt(e);consider(x,y)}/* the big strider is a foe: auto-aim takes it (small ones are harmless) *//* auto-aim takes the nest too, by the test bot's rule: the nearest bit of a found nest in reach (a little into the heap) once fewer than NEST_AIM_CROWD of bug-weight are within NEST_AIM_NEAR of you (big bugs weigh more); when the nest is close to growing back (NEST_EASE) it takes a thicker crowd (NEST_AIM_URG) */{let crowd=-1,nb=null,nd=flameR()*.95;for(const n of nests){if(n.state==='dead'||n.covered||(NESTB(n)&&!n.found))continue;for(const[a,b]of NESTB(n)?NEST_FOOT:[[0,0]]){const x=n.tx+a+.5,y=n.ty+b+.5,d=Math.hypot(x-P.x,y-P.y);if(d>=nd)continue;const u=(x-P.x)/(d||1),v=(y-P.y)/(d||1);if(!losClear(P.x,P.y,x-u*.6,y-v*.6))continue;
+  for(const m of mites)if(!m.dead&&!(m.climb>0)&&m.kind!=='moth'&&!m.calm)consider(m.x,m.y);/* nor at a forest bug minding its own business *//* moths are harmless: no auto-aim */for(const b of beetles)if(!b.calm)consider(b.x,b.y);for(const f of foes)consider(f.x,f.y);for(const g of ghouls)if(g.st==='walk'||g.st==='wind'||g.st==='lunge'||g.st==='hold'||g.st==='rec'||g.st==='rise')consider(g.x,g.y-.3);if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)consider(S.x,S.y);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=bogFoeAt(e);consider(x,y)}/* the big strider is a foe: auto-aim takes it (small ones are harmless) *//* auto-aim takes the nest too, by the test bot's rule: the nearest bit of a found nest in reach (a little into the heap) once fewer than NEST_AIM_CROWD of bug-weight are within NEST_AIM_NEAR of you (big bugs weigh more); when the nest is close to growing back (NEST_EASE) it takes a thicker crowd (NEST_AIM_URG) */{let crowd=-1,nb=null,nd=flameR()*.95;for(const n of nests){if(n.state==='dead'||n.covered||(NESTB(n)&&!n.found))continue;for(const[a,b]of NESTB(n)?NEST_FOOT:[[0,0]]){const x=n.tx+a+.5,y=n.ty+b+.5,d=Math.hypot(x-P.x,y-P.y);if(d>=nd)continue;const u=(x-P.x)/(d||1),v=(y-P.y)/(d||1);if(!losClear(P.x,P.y,x-u*.6,y-v*.6))continue;
     if(crowd<0){crowd=0;const near=(x,y)=>Math.hypot(x-P.x,y-P.y)<NEST_AIM_NEAR;for(const m of mites)if(!m.dead&&!(m.climb>0)&&near(m.x,m.y))crowd+=m.r>.25?2:m.fly?.6:1;for(const q of beetles)if(!q.dead&&near(q.x,q.y))crowd+=4;for(const f of foes)if(!f.dead&&near(f.x,f.y))crowd+=2.5;for(const c of cents)if(!c.dead)c.segs.forEach((g,k)=>{if(!g.hidden&&(k===0||k%3===0)&&near(g.x,g.y))crowd+=k===0?4:2});if(mother&&!mother.dead&&near(mother.x,mother.y))crowd+=5}
     const urg=n.state==='active'&&t-(n.hitT||0)>NEST_EASE*.6&&n.hp<n.max;if(crowd>=(urg?NEST_AIM_URG:NEST_AIM_CROWD))continue;nd=d;nb={x:x+u*.4,y:y+v*.4}}}if(nb){tg=nb;bd=nd}}
   for(const c of cents)c.segs.forEach((s,i)=>{if(!s.hidden&&(BC(c)?s.flesh&&(!s.burnt||BF.chand.every(q=>q.state==='down')):(i===0||s.flesh)))consider(s.x,s.y)});0;
@@ -5647,7 +5684,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
     for(const b of beetles)cand(b.x,b.y,.55);for(const f of foes)cand(f.x,f.y,.35);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
     if(best){let arc=1.15;if(LONG()){P.combo=(P.combo+1)%3;P.swSweep=P.combo===0?1:0;arc=1.35}else P.swSweep=0;const SR2=swordR();if(P.swSweep){arc=3.2;spinPush(SR2)}P.swordCd=LONG()?Math.max(.22,(P.swSweep?.5:.34)-(P.flame-1)*.015):Math.max(.15,.24-(P.flame-1)*.012);swordHit(Math.atan2(best.y-P.y,best.x-P.x),SR2,arc,10)}}
   if(SWD()&&!P.plank&&!P.lad&&!mountRider()&&P.swordCd<=0&&!(P.webbed>0)&&!(introT>0)&&!P.cocoon&&!P.grabbed&&!P.gheld&&!P.fly&&state==='play'){const SR=swordR();let best=null,bd=SR-.2;const cand=(x,y,rad)=>{const d=Math.hypot(x-P.x,y-P.y)-rad;if(d<bd){bd=d;best={x,y}}};
-    for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&!m.calm)cand(m.x,m.y,m.r);for(const b of beetles)if(!b.dead)cand(b.x,b.y,.55);for(const f of foes)if(!f.dead)cand(f.x,f.y,.35);for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')cand(g.x,g.y,.35);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=bogFoeAt(e);cand(x,y,bogFoeR(e))}for(const e of skulls)if(SK_FIGHT&&e.st!=='dead'&&!e.studio)cand(e.x,e.y,1.5);
+    for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&!m.calm)cand(m.x,m.y,m.r);for(const b of beetles)if(!b.dead&&!b.calm)cand(b.x,b.y,.55);for(const f of foes)if(!f.dead)cand(f.x,f.y,.35);for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')cand(g.x,g.y,.35);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=bogFoeAt(e);cand(x,y,bogFoeR(e))}for(const e of skulls)if(SK_FIGHT&&e.st!=='dead'&&!e.studio)cand(e.x,e.y,1.5);
     if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)cand(S.x,S.y,.45);for(const n of nests)if(n.state==='active')cand(n.fx,n.fy,.4);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)))});
     const man=burnHeld&&!(introT>0)&&!(CARTM&&CART&&CART.held);/* aimed by hand: swing where you aim, whether or not anything is there */
     if(best||man&&!P.snare/* caught: a hand swing cuts the web (chopTick) */){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);swordSwing(man?swingAim():Math.atan2(best.y-P.y,best.x-P.x),SR,swArc(),swordDmg())}}
@@ -5783,24 +5820,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
   for(const q of pools){q.life-=dt;q.r=Math.min(q.R,q.r+dt*4)*(q.life<1?Math.max(.3,q.life):1);if(Math.random()<dt*5)parts.push({x:q.x+rnd(-q.r,q.r)*.7,y:q.y+rnd(-q.r,q.r)*.7,vx:rnd(-.1,.1),vy:-rnd(.4,.8),life:rnd(.7,1.2),c:'#d8e0c8',s:rnd(.05,.09)});if(state==='play'&&Math.hypot(P.x-q.x,P.y-q.y)<q.r*.9){hurtPlayer(1)}}pools=pools.filter(q=>q.life>0);
   for(const w of webs){w.x+=w.vx*dt;w.y+=w.vy*dt;w.life-=dt;if(Math.hypot(w.x-P.x,w.y-P.y)<.45&&state==='play'){w.life=0;P.webbed=1.3;P.vx=P.vy=0;txt(P.x,P.y-1.1,'WEBBED!','#efe6d8',20);sfx('stuck');burst(P.x,P.y,14,'#efe6d8',3);continue}if(w.life<=0||isSolid(Math.floor(w.x),Math.floor(w.y))){w.life=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)paint(sticky,w.x+dx,w.y+dy,.35);burst(w.x,w.y,8,'#efe6d8',3)}}webs=webs.filter(w=>w.life>0);
   // beetles
-  for(const b of beetles){b.flash-=dt;{const fi=fidx(b.x,b.y);if(fi>=0&&fire[fi]>0)hurtBeetle(b,3*dt)}if(b.mini&&!b.dead){b.stepT=(b.stepT||0)-dt;if(b.stepT<=0){b.stepT+=MINI_STEP;beetleStep(b)}}
-    if(b.state==='aim'){b.aimT-=dt;if(b.aimT<=0){b.state='charge';b.plow=0;sfx('bchirp');b.cid=++chargeId;b.sx=b.tx+.5;b.sy=b.ty+.5;b.left=lane(b,b.dx,b.dy).length}}
-    else if(b.state==='rest'){b.restT-=dt;if(b.restT<=0){b.state='walk';b.tx=tileX(b.x);b.ty=tileY(b.y)}}
-    if(b.state==='walk'||b.state==='aim'){b.x+=(b.tx+.5-b.x)*Math.min(1,dt*12);b.y+=(b.ty+.5-b.y)*Math.min(1,dt*12)}
-    else if(b.state==='charge'){const cv=b.mini?MINI_V:16;b.x+=b.dx*cv*dt;b.y+=b.dy*cv*dt;
-      for(const m of mites){if(!m.dead&&!m.fly&&Math.hypot(m.x-b.x,m.y-b.y)<.45+.4*(b.big||1)){if(m.kind==='pill'&&curl(m,b.dx,b.dy))continue;b.plow++;killMite(m)}}
-      for(const f of foes)if(Math.hypot(f.x-b.x,f.y-b.y)<.9&&f.rammed!==b.cid){f.rammed=b.cid;hurtFoe(f,10);b.plow++}
-      for(const n of nests)if(n.state!=='dead'&&n.kind==='floor'&&n.ramId!==b.cid&&Math.hypot(n.fx-b.x,n.fy-b.y)<.8){n.ramId=b.cid;hurtNest(n,15);txt(n.fx,n.fy-.9,'RAMMED','#ffcf5a',18)}
-      for(const c of cents){if(b.state!=='charge')break;for(let i=0;i<c.segs.length;i++){const s=c.segs[i];if(!s.hidden&&Math.hypot(s.x-b.x,s.y-b.y)<(SEGR*(c.sz||1))+.5){
-        if(i===0){hurtCent(c,15,s);txt(s.x,s.y-.9,'HEAD -15','#ffcf5a',20);burst(s.x,s.y,14,'#c2563a',6)}
-        else if(i===c.segs.length-1&&c.barbs){c.barbHits++;burst(s.x,s.y,10,'#e8d0a0',5);if(c.barbHits>=3){c.barbs=false;txt(s.x,s.y-.8,'BARBS BROKEN','#ffcf5a',18)}else txt(s.x,s.y-.8,`barbs ${c.barbHits}/3`,'#e8d0a0',15)}
-        b.x-=b.dx*.5;b.y-=b.dy*.5;b.state='stun';b.cnt=6;shake=.4;txt(b.x,b.y-.2,'BOUNCED','#ffffff',15);break}}}
-      if(b.state==='charge'&&Math.hypot(P.x-b.x,P.y-b.y)<.8*(b.big||1))hurtPlayer(b.mini?1:b.big>1?4:3);/* the nest's beetle comes often, so each hit is lighter */
-      if(b.state==='charge'){const gone=Math.abs(b.x-b.sx)+Math.abs(b.y-b.sy),ax=Math.floor(b.x+b.dx*.55),ay=Math.floor(b.y+b.dy*.55);if(gone>=b.left||isSolid(ax,ay)||(ax!==Math.floor(b.x)||ay!==Math.floor(b.y))&&(o=>o&&Math.hypot(ax+.5-o.x,ay+.5-o.y)<Math.hypot(b.x-o.x,b.y-o.y))(beetleAt(ax,ay,b))/* another beetle: stop short, one bug to a tile */){
-        if(gone>=b.left){b.x=b.sx+b.dx*b.left;b.y=b.sy+b.dy*b.left}else{b.x=Math.floor(b.x)+.5;b.y=Math.floor(b.y)+.5}
-        {const nx=Math.floor(b.x+b.dx),ny=Math.floor(b.y+b.dy),ne=isSolid(nx,ny)&&nestAtTile(nx,ny);if(ne){hurtNest(ne,20);txt(ne.fx,ne.fy-.9,'RAMMED','#ffcf5a',20)}}
-        b.tx=tileX(b.x);b.ty=tileY(b.y);b.state='rest';b.restT=b.mini?MINI_REST:REST_T;burst(b.x+b.dx*.4,b.y+b.dy*.4,8,'#cbbba8',3);
-        if(b.plow>=2){txt(b.x,b.y-1,'PLOW ×'+b.plow,b.plow>=10?'#ffcf5a':'#bcd0ff',b.plow>=10?28:21);best=Math.max(best,b.plow)}}}}}
+  for(const b of beetles)beetleTick(b,dt);
   // centipedes
   for(const c of cents){c.flash-=dt;if(c.recoil>0)c.recoil-=dt;{const h0=c.segs[0];let pb=null,pd=Math.min(16,Math.hypot(P.x-h0.x,P.y-h0.y));for(const f of folk)if(f.state==='hiding'||f.state==='follow'){const d=Math.hypot(f.x-h0.x,f.y-h0.y);if(d<pd){pd=d;pb=f}}if(pb&&!c.prey&&pb.state==='follow')say(pb,'scared');c.prey=pb;if(pb&&pd<(SEGR*(c.sz||1))+.35){killFolk(pb,'eaten');c.food+=FOOD_PER;c.prey=null;burst(h0.x,h0.y,20,'#c23a3a',5)}}
     if(c.emerge>0){c.emerge-=dt;shake=Math.max(shake,.1);if(Math.random()<.6)burst(c.nest.fx,c.nest.fy,2,'#5a4532',5)}
@@ -6377,7 +6397,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   // beetles
   /* outdoors each beetle is drawn in its own row of the grass (drawGardenRow), like the player: the grass parts around it */const drawBeetles=(fade,only)=>{
   for(const b of only?[only]:beetles){if(!vis(b.x,b.y,3)||!SEEN(b.x,b.y,b))continue;if(!fhTint.in&&flameLit(b)){fhTint(b,()=>drawBeetles(fade,b),TS*.62*(b.big||1)*1.3,1.5);continue}if(fade)ctx.globalAlpha=Math.min(1,Math.max(.55,lightLv(b.x,b.y)*1.4));const s=TS*.62*(b.big||1);
-    {const Rr=Math.max(4,Math.round(s*.82*dpr)),ai=((Math.round(b.face/6.283*16)%16)+16)%16,fr=b.state==='charge'?Math.floor(t*22)%4:b.state==='walk'?Math.floor(t*7)%4:0,sp=rhinoSprite(Rr,ai,fr),w=sp.width/dpr,x0=Math.round((X(b.x)-w/2)*dpr)/dpr,y0=Math.round((Y(b.y)-w/2)*dpr)/dpr;if(NESA){nesCrit(b,()=>ctx.drawImage(sp,x0,y0,w,w),w*.75,{flash:b.flash>0&&Math.floor(t*14)%2===0});}else ctx.drawImage(sp,x0,y0,w,w);if(NESA){}else if(b.flash>0){ctx.save();ctx.globalAlpha=.7;ctx.drawImage(redTint(sp),x0,y0,w,w);ctx.restore()}else if(b.state==='stun'){ctx.save();ctx.globalAlpha=.25+.15*Math.sin(t*10);ctx.drawImage(redTint(sp),x0,y0,w,w);ctx.restore()}}
+    {const Rr=Math.max(4,Math.round(s*.82*dpr)),ai=((Math.round(b.face/6.283*16)%16)+16)%16,fr=b.state==='charge'||b.state==='walk'&&b.v>.15?Math.floor(b.stp||0)%4:b.state==='aim'?(Math.floor(t*(b.aimT<=RB.lock?16:7))%2?1:0)/* pawing the ground */:0,jx=b.state==='aim'&&b.aimT<=RB.lock?(Math.floor(t*40)%2?1:-1):0/* trembling, its line set */,sp=rhinoSprite(Rr,ai,fr),w=sp.width/dpr,x0=Math.round((X(b.x)-w/2+jx*Math.max(1,TS/16))*dpr)/dpr,y0=Math.round((Y(b.y)-w/2)*dpr)/dpr;if(NESA){nesCrit(b,()=>ctx.drawImage(sp,x0,y0,w,w),w*.75,{flash:b.flash>0&&Math.floor(t*14)%2===0});}else ctx.drawImage(sp,x0,y0,w,w);if(NESA){}else if(b.flash>0){ctx.save();ctx.globalAlpha=.7;ctx.drawImage(redTint(sp),x0,y0,w,w);ctx.restore()}else if(b.state==='stun'){ctx.save();ctx.globalAlpha=.25+.15*Math.sin(t*10);ctx.drawImage(redTint(sp),x0,y0,w,w);ctx.restore()}}
     if(b.state==='stun'){for(let k=0;k<3;k++){const a=t*4+k*2.09;ctx.fillStyle='#ffcf5a';ctx.beginPath();ctx.arc(X(b.x)+Math.cos(a)*TS*.55,Y(b.y)-TS*.75+Math.sin(a)*TS*.18,TS*.09,0,6.283);ctx.fill()}}
     if(!window.NOBAR&&(b.queen||b.mini||b.hp<b.max)){const bw=TS*1.3*Math.max(1,(b.big||1)*.75),by=Y(b.y)-TS*(.45+.6*(b.big||1));ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(b.x)-bw/2,by,bw,5);barFill(X(b.x)-bw/2,by,bw*Math.max(0,b.hp/b.max),5)}}
   ctx.globalAlpha=1};if(!CYM)drawBeetles(0);draw.beetlesFn=drawBeetles;
@@ -6848,8 +6868,7 @@ let wd=0;if((gard&&gard.wet||CRY)&&!P.fly){/* how deep he stands: the share of w
   drawFlSplash();/* fire splashing on big enemies, over their bodies */
   dtrOver(drawPlayerLit);/* going through a door to another map: the world goes black round him and the door */
   // foe health bars are read-outs, not part of the body: drawn after the walls so a wall never hides them
-  for(const b of beetles){if(!vis(b.x,b.y,12))continue;/* the rhino's charge line, over the grass so it always reads (owner, Dec 9); no dotted square on its next step */
-    if(b.state==='aim')chargeBand(b,b.dx,b.dy,1);else if(b.state==='walk'){const p=plan(b);if(p.aim)chargeBand(b,p.dx,p.dy,1)}}
+  /* rhino beetles: no charge line or marker; you read the charge from its body and its sound */
   if(draw.fbars){for(const[x,y,k,w0]of draw.fbars){const bw=w0||TS*1.2;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);barFill(x-bw/2,y,bw*k,5)}draw.fbars.length=0}
   /* the crypt head's life bar: a boss's, across the bottom of the screen, once it has seen you */
   for(const e of skulls.concat(typeof turts!=='undefined'?turts.filter(q=>q.awake&&!q.studio&&!(typeof ttCine!=='undefined'&&ttCine)):[],typeof dfbs!=='undefined'?dfbs.filter(q=>q.awake&&!q.pin&&!dfCine):[]))if((e.seen||e.kind==='turt'||e.kind==='dfb')&&!e.studio&&e.st!=='dead'&&!window.NOBAR){/* it fades out when it dives under and comes back when you find it again (the snapping turtle's stays up: it is never far) */const hid=e.kind==='turt'||e.kind==='dfb'?e.st==='die':e.st==='sink'||e.st==='under'||e.st==='rise'||e.st==='lurk';const bd=clamp(t-(e.barT??t),0,.1);e.barT=t;e.barA=clamp((e.barA??1)+(hid?-1.5:2.5)*bd,0,1);if(e.barA<=0)continue;ctx.save();ctx.globalAlpha=e.barA;ctx.setTransform(1,0,0,1,0,0);const zs=(typeof ZOOM!=='undefined'&&!STUDIO&&ZOOM.s)||1/* the frame is scaled about its middle after this (zoom): place the bar so it lands at the screen's bottom */;ctx.translate(ctx.canvas.width/2,ctx.canvas.height/2);ctx.scale(1/zs,1/zs);ctx.translate(-ctx.canvas.width/2,-ctx.canvas.height/2);const cw=ctx.canvas.width,ch=ctx.canvas.height,s=Math.max(2,Math.round(ch/200)),vb=VIEW.on?(VIEW.y+VIEW.s)*cw/VW:ch,bw=Math.round(Math.min(cw*.5,VIEW.on?VIEW.w*cw/VW*.8:cw)),bh=3*s,x=Math.round((cw-bw)/2),y=Math.round(vb)-bh-8*s;/* at the foot of the game's view */
@@ -14109,7 +14128,7 @@ const BEST=[['slick','Mite','Knee-high, about the size of a dog. The common one.
  ['flea','Hopper','Knee-high, with big jumping legs.',['Crouches, then leaps up to four tiles at you, over anything','Bites where it lands']],
  ['locust','Locust','About 40 cm.',['Swarms sweep across a room in a line','A touch of flame kills it']],
  ['wasp','Wasp','About 40 cm, at head height.',['Comes as a ring that spirals in on you','Then circles and dives']],
- ['beetle','Rhino beetle','About 2.4 m long, a dull bone horn.',['Charges in straight lines: a red lane shows how far it goes','Leaves a few small health orbs when it dies']],
+ ['beetle','Rhino beetle','About 2.4 m long, a dull bone horn.',['Rocks back and scrapes the ground before it charges','Leaves a few small health orbs when it dies']],
  ['centipede','Centipede','Its body as wide as you are tall, many people long.',['Its head is heavy plate: fire never hurts it','Flame only hurts exposed flesh: crack its armour open first','Each cracked spot holds a third of its life; a spent spot takes no more','Too close to its mouth hurts, and it can throw you']],
  ['spider','Daddy long legs','Body chest-high; legs span about 3.5 m.',['Lives in webs','Spits web that holds you fast','Never goes into a nest room']],
  ['bomber','Bombardier','Waist-high, about a metre long.',['Sprays a cone of toxic fumes']],
