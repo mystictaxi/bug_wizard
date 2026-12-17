@@ -190,10 +190,11 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   for(const R of G.rocks)stamp(R.x+R.w/2+.2,R.y+R.d+.4,R.w*.55+.2,.6+R.d*.2,.65);for(const Bu of G.bushes)stamp(Bu.x+Bu.w/2+.15,Bu.y+1.3,Bu.w*.5+.3,.5,.55);for(const Lg of G.logs||[])stamp(Lg.x+Lg.w/2+.2,Lg.y+1.3,Lg.w*.55,.55,.6);
   for(const S of L1C)if(S.r===G.r)stamp(S.x+S.s/2+.2,S.y+S.s+.2+(S.hv||S.h)*.3,S.s*.5+.1,(S.hv||S.h)*.35+.2,.65)}
 // plants thin out gradually: wherever grass or weeds meet bare ground, whatever made the edge (a noise patch, a ledge's top,
-// a building's foot, a rectangle someone laid), the edge is re-rolled by how much grass stands round each tile (5x5): fewer and shorter blades
-// the further out, a few stray tufts past it, weeds dropping out first. Spots kept bare on purpose (water and its banks, paths, the strip under
+// a building's foot, a rectangle someone laid), the edge is re-rolled by its distance from the edge: tall grass turns short and thins
+// toward the edge, a few stray tufts past it, weeds dropping out first. Spots kept bare on purpose (water and its banks, paths, the strip under
 // a ledge's face, ways up, round a trunk's foot, mud, doorways) are never grown over. Its own random stream, so nothing else moves.
-const FEATHER={r:2,full:.8,keep:.4,add:.55,weed:.55};
+const FEATHER={/* by distance from the edge, 1 to 3 tiles in (index 0 unused) */tall:[0,.6,.3,.1]/* tall grass cut short */,cut:[0,.3,.1,0]/* grass gone */,weed:[0,.5,.2]/* weeds gone */,
+  add:[0,.45,.22,.08]/* out past the edge: stray short tufts, fewer the further out */};
 function gFeather(G,rx,ry,rw,rh){const rn=gRng(51787),F=typeof LDG!=='undefined'&&LDG?LDG.F:null,RP=F?LDG.RP:null,mud=2+FLOORK.indexOf('mud'),wat=2+FLOORK.indexOf('water'),
     hard=new Uint8Array(N),keep=new Uint8Array(N),inR=(x,y)=>x>=rx&&y>=ry&&x<rx+rw&&y<ry+rh;
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]||G.path[k]||(G.wet&&G.wet[k])||(F&&F[k])||lvl[k]||stair[k]||(CRY&&CRY.d&&CRY.d[k]))hard[k]=1;
@@ -201,14 +202,16 @@ function gFeather(G,rx,ry,rw,rh){const rn=gRng(51787),F=typeof LDG!=='undefined'
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(hard[k])continue;
     if(G.wet)for(let b=-1;b<=1&&!keep[k];b++)for(let a=-1;a<=1;a++)if(G.wet[k+a+b*W]){keep[k]=1;break}/* the banks keep their own rules */
     if(F&&!keep[k])for(let r=1;r<=2;r++)for(const d of[-1,0,1])if(F[k-r*W+d]&&!F[k-r*W+d+W]){keep[k]=1}/* bare right under a face */
-    if(RP&&!keep[k])for(let r=-2;r<=2;r++)if(RP[k+r*W])keep[k]=1}
+    if(RP&&(RP[k]===1||RP[k]===2))keep[k]=1}/* the way up itself; round it the grass already thins out (ldgClearWeeds) */
   for(const T of G.trees||[])for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=T.x+a+(T.y+b)*W;if(Math.hypot(a,b)<1.5&&k>=0&&k<N)keep[k]=1}
-  const D=new Float32Array(N),R=FEATHER.r;
-  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(hard[k])continue;let s=0,n=0;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){if(!inR(x+a,y+b))continue;const q=k+a+b*W;if(hard[q])continue;n++;s+=G.grass[q]===2?1:G.grass[q]?.75:0}D[k]=n?s/n:0}
-  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(hard[k]||keep[k])continue;const d=D[k],f=Math.min(1,d/FEATHER.full);
-    if(G.grass[k]){if(f<1){if(rn()>FEATHER.keep+(1-FEATHER.keep)*f)G.grass[k]=0;else if(G.grass[k]===2&&rn()>f)G.grass[k]=1}}
-    else if(d>.04&&rn()<d*FEATHER.add)G.grass[k]=1;
-    if(G.weed&&G.weed[k]&&(!G.grass[k]||f<1&&rn()>f+(1-FEATHER.weed))){G.weed[k]=0;if(G.spr)G.spr[k]=0}}}
+  // how far each tile is from the other side of its edge (8 ways, up to 3): grass from bare ground, bare ground from grass
+  const dist=(src)=>{const d=new Uint8Array(N).fill(9);let fr=[];for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!hard[k]&&src(k)){d[k]=0;fr.push(k)}}
+    for(let s=1;s<=3;s++){const nx=[];for(const k of fr)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=k+a+b*W,x=q%W,y=(q/W)|0;if(!inR(x,y)||hard[q]||d[q]<=s)continue;d[q]=s;nx.push(q)}fr=nx}return d};
+  const dB=dist(k=>!G.grass[k]),dG=dist(k=>!!G.grass[k]),FE=FEATHER;
+  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(hard[k]||keep[k])continue;const j=.6+gVN(x*.55,y*.55,51788)*.8;/* the noise sways each step in and out, so the fade's own bands don't run straight either */
+    if(G.grass[k]){const e=dB[k];if(e<=3){const t=FE.tall[e]*j,c=FE.cut[e]*j;if(G.grass[k]===2&&rn()<t)G.grass[k]=1;if(rn()<c)G.grass[k]=0}
+      if(G.weed&&G.weed[k]&&(!G.grass[k]||e<=2&&rn()<FE.weed[e]*j)){G.weed[k]=0;if(G.spr)G.spr[k]=0}}
+    else{const e=dG[k];if(e<=3&&rn()<FE.add[e]*j)G.grass[k]=1;if(G.weed&&G.weed[k]&&!G.grass[k]){G.weed[k]=0;if(G.spr)G.spr[k]=0}}}}
 // the forest's wild flowers: dense patches here and there with every kind and colour mixed together (like an overgrown flower bed),
 // and single flowers standing alone between them. Their own random stream, so nothing else in the forest moves
 function gFlowers(G,rx,ry,rw,rh){G.spr=new Uint8Array(N);const rn=gRng(90127),AL=[];GPK.forEach((n,i)=>{if(n.includes(':'))AL.push(i)});
