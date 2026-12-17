@@ -1,0 +1,39 @@
+// ---- the creature template: a creature is one file, its piece carrying the hooks the rest of the game calls. Nothing else
+// needs a line for it (no branch in reset, update, draw, the studio or the bestiary). What a creature's piece may carry:
+//   ord, qord            the order it is placed, updated and listed in (ord) and queued for drawing (qord), among the others
+//   place:{bog,forest}   lays its creatures out when that map is built (reset: foesPlace)
+//   queue(vis)           its draw.dq entries (drawn in the depth pass), called in qord
+//   foe:{list,live,at,hurt,r,splash,update}
+//                        a creature with its own list (list(): the array) that the flame, the blade, the bombs, the aim, the boosts,
+//                        the mount and the depth pass all reach: live(e) can it be hurt now, at(e) where it is hit, hurt(e,d,bomb),
+//                        r(e) its hit radius, splash [dx,dy,size,life] the flame's splash on it, update(dt) every frame
+//   bug (its m.kind), spawn(m), step(m,dt), tint:[r,k], own, flat
+//                        a small bug in mites[]: its stats when spawned (spawnSmall), its own move each frame (instead of the
+//                        crawl), the flame tint's radius (tiles) and strength, own: art draws all of it, flat: no shell highlight
+//   make(x,y), pin(e,ca,sa), dd, anims
+//                        the studio: its stand-in (pushed onto its list), how it's held each frame (facing cos/sin), the player's
+//                        distance beside it, its actions [[key,label],...]
+//   bestiary:{after,name,blurb,notes}  its Bestiary page (after: the kind it follows)
+// The bot still needs its threats() entry (bot/bot.js). Existing creatures move onto these hooks as they are touched.
+let CRK=null;/* kind (m.kind / e.kind) -> piece */
+function kindP(k){if(!CRK){CRK={};for(const p of Object.values(PIECES))if(p.bug&&!CRK[p.bug])CRK[p.bug]=p}return CRK[k]}
+let STP=null;/* studio subject -> the first piece that lists it */
+function studioP(s){if(!STP){STP={};for(const p of Object.values(PIECES))for(const k of p.studio||[])if(!STP[k])STP[k]=p}return STP[s]}
+let CRO=null,CRQ=null;/* creature pieces with hooks, by ord and by qord */
+function crOrd(){if(!CRO){const L=Object.values(PIECES).filter(p=>p.foe||p.place||p.queue);CRO=L.slice().sort((a,b)=>(a.ord||0)-(b.ord||0));CRQ=L.filter(p=>p.queue).sort((a,b)=>(a.qord||0)-(b.qord||0))}return CRO}
+function foeP(e){return kindP(e.kind).foe}
+// ---- the shared creature hooks (named for the bog, where they began; the forest's eyeball rollers use them too)
+function bogFoes(){const o=[];for(const p of crOrd())if(p.foe)for(const e of p.foe.list())o.push(e);return o}
+function bogFoeLive(e){return!e.pin&&!e.studio&&foeP(e).live(e)}/* one held for a picture is left alone */
+function bogFoeAt(e){return foeP(e).at(e)}
+function hurtBogFoe(e,d,bomb){foeP(e).hurt(e,d,bomb)}
+function bogFoeR(e){return foeP(e).r(e)}
+function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
+function bogFoePlace(){foesPlace('bog')}
+function bogFoeUpdate(dt){for(const p of crOrd())if(p.foe&&p.foe.update)p.foe.update(dt)}
+function bogFoeQueue(vis){crOrd();for(const p of CRQ)p.queue(vis)}
+/* the flame's jet: a big one shows the fire splashing where it lands */
+function bogFoeJet(j){
+  for(const e of bogFoes()){if(!bogFoeLive(e))continue;const[x,y]=bogFoeAt(e),r=bogFoeR(e);if(Math.hypot(x-j.x,y-j.y)<r+.2){e._fh=t;const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}hurtBogFoe(e,.25*FHEAT())}}}
+/* a bomb: 12, as it is for the ghouls; a dragonfly in the blast is gone */
+function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}

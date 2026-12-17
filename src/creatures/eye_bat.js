@@ -2,7 +2,7 @@
 // trunk that ends in a rounded stump at the shoulders, one huge eye set in its belly, and long hooked talons hanging under it. It flies
 // upright, wings spread out to the sides, so the eye faces whatever it is after. The thief is one of them, bigger (big:1). Muted dusky fur,
 // darker membrane wings, bone-grey talons, a sickly pale-gold eye with a dark slit; lit in palette steps like the salamander (pmLit).
-piece('eye_bat',{kind:'creature',bug:'ebat',label:'Eye bat',nostudio:'checked in tools/capture (eye-bat-fountain.json); flies as a dragonfly (dflies, bat:1)',drawnBy:'drawEbat via drawDfly (creatures/eye_bat.js)'});
+piece('eye_bat',{kind:'creature',bug:'ebat',ord:6,place:{forest:()=>ebatPlace()},label:'Eye bat',nostudio:'checked in tools/capture (eye-bat-fountain.json); flies as a dragonfly (dflies, bat:1)',drawnBy:'drawEbat via drawDfly (creatures/eye_bat.js)'});
 const EB={HP:3/* takes a few more hits than a dragonfly */,PERCH:38/* sat on the fountain figure's hood, art px up */,WAKE:1.6/* tiles past the fountain's rim that wake it */,HOME:14/* run further than this from the fountain and it goes back up */,SC:1,BIG:1.3/* the thief */,Z:12/* flying at his shoulder, art px */,c:new Map(),g:new Map()};
 const EB_RAMP={f:['#0c0a0c','#241c20','#3a2e30','#4e3e3c']/* fur: dusky grey-brown */,d:['#0a080a','#1a1416','#2a2124','#362a2c']/* its darker blotches */,w:['#060408','#140f18','#1e1624','#2a2030']/* the wing membrane, darker */,
   a:['#0c0a0c','#2a2124','#3e3234','#4e3e3c']/* the arm and finger bones along the wing, the fur's colour so they show on the membrane */,t:['#0c0a0a','#1e1a18','#3a342c','#4a4438']/* talons and thumb claws: bone grey */,

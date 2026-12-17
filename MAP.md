@@ -128,13 +128,13 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `survivor` | char | Survivor | `creatures/shared.js` | `survivor` |
 | `worb` | char | Worb the wizard | `creatures/npcs/worb.js` | `worb` |
 | `ghoul` | creature ghoul | Ghoul (monastery undead) | `creatures/undead/ghoul.js` | `ghoul` |
-| `dragonfly` | bug dfly | Dragonfly | `creatures/bugs/dragonfly.js` | `dfly` |
+| `dragonfly` | bug dfly |  | `creatures/bugs/dragonfly.js` | — |
 | `eye_bat` | creature ebat | Eye bat | `creatures/eye_bat.js` | `hecked in tools/capture (eye-bat-fountain.json); flies as a dragonfly (dflie`, `at:1` |
-| `dragonfly_boss` | boss dfb | Great dragonfly | `creatures/bugs/dragonfly-boss.js` | `hecked in tools/capture (dragonfly-fight.json): too big for the studio stag` |
-| `bog_tower` | prop | Old tower (bog: the great dragonfly\ | `outdoors/bog-tower.js` | `hecked in tools/capture (dragonfly-fight.json): too big for the studio stag` |
+| `dragonfly_boss` | boss dfb |  | `creatures/bugs/dragonfly-boss.js` | — |
+| `bog_tower` | prop |  | `outdoors/bog-tower.js` | — |
 | `old_fountain` | prop | Old fountain (forest, on the old road) | `outdoors/old-fountain.js` | `oo big for the studio stage: checked in tools/capture (old-fountain-*.json` |
-| `salamander` | creature sala | Giant salamander | `creatures/salamander.js` | `sala` |
-| `eyeball_roller` | creature roll | Eyeball roller | `creatures/eye-roller.js` | `roll` |
+| `salamander` | creature sala |  | `creatures/salamander.js` | — |
+| `eyeball_roller` | creature roll |  | `creatures/eye-roller.js` | — |
 | `skull_chain` | creature skull_chain | Skull chain (monastery boss), one head | `creatures/undead/skull-chain.js` | `skull_chain` |
 | `larva` | bug milli | Larva (the monastery head\ | `creatures/undead/skull-chain.js` | — |
 | `snail_cart` | prop | Snail cart (the ride in) | `pub/cart-ride.js` | — |
@@ -145,6 +145,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 |---|---|---|
 | `core/setup.js` | 59 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, EVT_COL, EVTD, evtDraw, TXT_BIG, sayWhy, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
+| `creatures/creature-hooks.js` | 39 | CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
 | `data/piece-files.js` | 2 | PIECE_FILES |
 | `audio/sfx.js` | 153 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
@@ -325,7 +326,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bugs/ember_moth.js` | 5 | — |
 | `creatures/bugs/millipede.js` | 18 | MSPR, milliSprite, MIL_PURP, milliTone |
 | `creatures/bugs/forest-centipede.js` | 51 | GMIL, gmilliMake, gmilliPlace, gmilliStep, GMSPR, gmilliSprite |
-| `creatures/bugs/grasshopper.js` | 87 | GHOP, ghopOk, ghopClear, ghopAim, ghopStep, GHSPR, ghopSprite, GH_KEEP, ghopTone, ghopDraw |
+| `creatures/bugs/grasshopper.js` | 92 | GHOP, ghopOk, ghopClear, ghopAim, ghopStep, GHSPR, ghopSprite, GH_KEEP, ghopTone, ghopDraw |
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
@@ -334,15 +335,15 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/undead/ghoul-pack.js` | 34 | GPACK, ghoulPackChaser, ghoulPackTick, ghoulWalkClr, ghoulPackSteer |
 | `creatures/pixel-model.js` | 36 | pmGrid, pmBlot, pmLit, pmFacing, PM_ANG, pmLight |
 | `creatures/sprite-sheet.js` | 16 | sprKey, sprSheet |
-| `creatures/bugs/dragonfly.js` | 68 | dflies, DF, DF_RAMP, dflyParts, DF_EYE, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, dflyUpdate, dflyStudio |
+| `creatures/bugs/dragonfly.js` | 71 | dflies, DF, DF_RAMP, dflyParts, DF_EYE, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, dflyUpdate, dflyStudio, dflyQueue |
 | `creatures/eye_bat.js` | 59 | EB, EB_RAMP, ebatParts, ebatGrid, ebatArt, drawEbat, ebatPlace, ebatTick |
-| `creatures/bugs/dragonfly-boss.js` | 166 | dfbs, DFB, DFB_RAMP, dfbParts, dfbGrid, dfbArt, drawDfb, dfbGround, dfbScale, DFB_SH, drawDfbShadow, DFA, DFB_PERCH, dfbSwarm, dfbPerched, dfbLive, dfbAt, hurtDfb, dfbZ, dfbPlace, dfbRail, dfbTakeOff, dfbTo, dfbFace, dfbKnock, DFZ, dfbBuzz, dfbUpdate, dfbSmash, drawDfbMark, dfCine, dfCineTick, dfbFront |
-| `outdoors/bog-tower.js` | 165 | bogTowers, TWR, gTowerArt, towerStatue, drawTower, TWR_RAMP, twrCol, TWR_BAY, towerLit, drawTowerStatue, towerStatueTop, TWR_R, towerOf, towerC, towerGaps, towerGapAt, towerIn, towerSolid, towerLvZ, towerLift, towerTop, towerOnTop, towerInside, towerHatch, towerStat, towerHole, towerBand, towerSolid, towerPlace, towerLv, towerDrop, towerTick, towerOff, TWR_CL, towerLad, towerAct, towerClimb, towerPin, towerChest, towerFall, towerBomb, towerFxLift, towerFxFront, turtNear |
+| `creatures/bugs/dragonfly-boss.js` | 170 | dfbs, DFB, DFB_RAMP, dfbParts, dfbGrid, dfbArt, drawDfb, dfbGround, dfbScale, DFB_SH, drawDfbShadow, DFA, DFB_PERCH, dfbSwarm, dfbPerched, dfbLive, dfbAt, hurtDfb, dfbZ, dfbPlace, dfbRail, dfbTakeOff, dfbTo, dfbFace, dfbKnock, DFZ, dfbBuzz, dfbUpdate, dfbSmash, drawDfbMark, dfCine, dfCineTick, dfbFront, dfbQueue |
+| `outdoors/bog-tower.js` | 168 | bogTowers, TWR, gTowerArt, towerStatue, drawTower, TWR_RAMP, twrCol, TWR_BAY, towerLit, drawTowerStatue, towerStatueTop, TWR_R, towerOf, towerC, towerGaps, towerGapAt, towerIn, towerSolid, towerLvZ, towerLift, towerTop, towerOnTop, towerInside, towerHatch, towerStat, towerHole, towerBand, towerSolid, towerPlace, towerLv, towerDrop, towerTick, towerOff, TWR_CL, towerLad, towerAct, towerClimb, towerPin, towerChest, towerFall, towerBomb, towerFxLift, towerFxFront, turtNear, towerQueue |
 | `outdoors/old-fountain.js` | 144 | FTN, ftnNearStream, ftnGap, ftnLay, ftnPlants, FTN_TONE, ftnCol, ftnArt, ftnDrawRow, FTC, ftnCentre, ftnDrawStatue |
 | `outdoors/tower-inside.js` | 90 | TWKEEP, twInChestPut, TWB, twBombPut, twBombTick, DIAG, twDiag, pushDiag, diagBegin, twInReset, TWS, twAlive, twSlitAt, twTailTip, twInTick, twInQueue, TWW, twSlitDraw, twTailDraw, twInAct, twInChest, ladOut, BOGBAKE, bogBakeGet, towerSave, towerRestore, towerOutTop, towerInFromTop |
-| `creatures/salamander.js` | 121 | salas, SL, SL_RAMP, SL_WALK, salParts, SL_COLS, salCol, salSpot, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
+| `creatures/salamander.js` | 106 | salas, SL, SL_RAMP, SL_WALK, salParts, SL_COLS, salCol, salSpot, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, salaQueue |
 | `creatures/beetle-mount.js` | 103 | mounts, MT, MT_RAMP, MT_WALK, mtParts, mtGrid, mtArt, mountAt, drawMount, mountQueue, mountUnder, mountReins, mountRider, mountOver, mountNoGo, mountTileAt, mountKeepDry, MT_HOP, mountHop, mountPlace, mountAct, mountOn, mountOff, mountFoes, mountTick, mountCrush |
-| `creatures/eye-roller.js` | 114 | rollers, RL, RL_RAMP, RL_SPK, RL_TILT, rolParts, RL_W, rolGrid, rolArt, drawRoller, rollerQueue, rolFree, rollerLive, rolWatched, hurtRoller, rollerPlace, rolMove, rolRing, rolBored, rolGo, rolStudio, rollerUpdate |
+| `creatures/eye-roller.js` | 116 | rollers, RL, RL_RAMP, RL_SPK, RL_TILT, rolParts, RL_W, rolGrid, rolArt, drawRoller, rollerQueue, rolFree, rollerLive, rolWatched, hurtRoller, rollerPlace, rolMove, rolRing, rolBored, rolGo, rolStudio, rollerUpdate |
 | `creatures/undead/skull-chain.js` | 490 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_SPOT, skullSpots, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, SK_FLEE, skullFlee, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
 | `creatures/undead/skull-burp.js` | 45 | SK_BURP, skGas, SKG_COL, skGasA, skGasR, skGasIn, skullBurp, skullBurpTell, skGasTick, skGasQueue, top0, skGasDraw |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
@@ -353,7 +354,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/main-loop.js` | 8 | frame, start, invoice |
 | `modes/swarm-test.js` | 17 | SWARMM, swarmDrop, gameOver, cryptWon, win, clock |
 | `modes/upgrade-room.js` | 15 | UPG_BUGS, upgRect, upgSpots, upgOrb, upgStart, upgTick, upgLights |
-| `ui/bestiary.js` | 27 | BEST |
+| `ui/bestiary.js` | 28 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
 | `ui/bestiary-ui.js` | 61 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, ovAct, ovMenu, endJoy, SPD, setSchem |
 | `modes/bench.js` | 15 | — |

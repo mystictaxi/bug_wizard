@@ -3,7 +3,9 @@
 // Rolling, eye shut, it is only a spike ball. Built from parts
 // (pmGrid) and lit like the bog's creatures (pmLit); the iris is kept red (EYE_RED), so the eye glow gives it its hard halo and an open eye
 // shows in the dark. No shadow on the ground.
-piece('eyeball_roller',{kind:'creature',bug:'roll',label:'Eyeball roller',studio:['roll'],drawnBy:'drawRoller via rollerQueue (creatures/eye-roller.js)'});
+piece('eyeball_roller',{kind:'creature',bug:'roll',ord:4,place:{forest:()=>rollerPlace()},
+  foe:{list:()=>rollers,live:e=>rollerLive(e),at:e=>[e.x,e.y-.3],hurt:(e,d)=>hurtRoller(e,d),r:()=>.55,update:dt=>rollerUpdate(dt)},
+  label:'Eyeball roller',studio:['roll'],drawnBy:'drawRoller via rollerQueue (creatures/eye-roller.js)'});
 let rollers=[];
 const RL={R:8/* the ball's radius, art px */,SP:5/* spike length */,c:new Map(),g:new Map()};
 const RL_RAMP={b:['#0a1228','#183165','#3a5e83','#4a6e93']/* the hair: dusky blue */,h:['#3f263f','#7c3a5a','#c0607e','#c0607e']/* the spikes: pink */,

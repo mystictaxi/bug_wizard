@@ -7,7 +7,6 @@ const BEST=[['slick','Mite','Knee-high, about the size of a dog. The common one.
  ['moth','Ember moth','Wingspan about half a metre. Glows blue.',['Flies: walls and furniture don\'t stop it','Dies in a burst of fire that sets the floor round it alight']],
  ['pill','Pill bug','Knee-high; rolls up into a ball.',['Curls up when the flame touches it: rolled up, it can\'t be burned','Rolled up, it bowls through everything in its way']],
  ['milli','Millipede','Ankle-high, a metre long.',['Climbs walls: on the wall it can\'t be burned']],
- ['ghop','Grasshopper','Shin-high, all hind legs and head. Never bites.',['Hops off a few tiles when you come near','Burn or cut it while it sits']],
  ['gmilli','Forest centipede','Shin-high, twice as long as you are tall.',['Hunts you once it has seen you','Rears up, then lunges and bites','Won\'t follow you into water']],
  ['ram','Ram bug','Thigh-high, with a broad bone shield over its head.',['Rears before it charges: a pink lane shows its line','Its shield takes almost no flame while it rears and charges','Its charge knocks you about three tiles','Burn it while it stalks or rests']],
  ['helm','Helm bug','Knee-high, a flared steel-grey shield over its head and front half.',['Flame glances off its shield: no damage','Its back is soft: circle round it; it turns slowly']],
@@ -25,3 +24,5 @@ const BEST=[['slick','Mite','Knee-high, about the size of a dog. The common one.
  ['ghoul','Ghoul','About your height. Drowned dead in a rotted shroud.',['Lies under the water; a bubble ring is the only sign','Rises round you, shuffles after you, lunges and grabs','Held, shake the stick hard to tear free']],
  ['larva','Larva','Ankle-high. A fat white grub.',['Sprayed from the head\'s mouth in a fan','Swims at you in a swarm and bites']],
  ['skull_chain','Skull chain head','Many times your height.',['Hunts you through the water if you leave it alone','Its tongue lashes out of its mouth; it sprays larvae as it weakens','A narrow doorway keeps it out']]];
+/* creatures that carry their own page (the creature hooks: bestiary:{after,name,blurb,notes}) go in after the kind they name */
+for(const p of Object.values(PIECES))if(p.bestiary){const b=p.bestiary,i=BEST.findIndex(e=>e[0]===b.after);BEST.splice(i<0?BEST.length:i+1,0,[p.bug,b.name,b.blurb,b.notes])}

@@ -2,7 +2,8 @@
 // in the soft mud where the plank walk gives out. Its top is open to the sky inside a stone railing, broken in places; a crumbling hooded
 // statue stands in the middle of the top floor, and the great dragonfly perches on it. Inside, ladders go up floor to floor (src/world/ladders.js).
 // T: {x,y (its footprint's north-west tile), w (tiles across), d (tiles deep), fl (floors), sd, top (draw only the top floor, as you stand on it)}
-piece('bog_tower',{kind:'prop',label:'Old tower (bog: the great dragonfly\'s perch)',nostudio:'checked in tools/capture (dragonfly-fight.json): too big for the studio stage',art:gTowerArt,drawnBy:'drawTower via bogFoeQueue (src/outdoors/bog-tower.js)'});
+piece('bog_tower',{kind:'prop',ord:2.5,qord:3,place:{bog:()=>towerPlace()},queue:v=>towerQueue(v),
+  label:'Old tower (bog: the great dragonfly\'s perch)',nostudio:'checked in tools/capture (dragonfly-fight.json): too big for the studio stage',art:gTowerArt,drawnBy:'drawTower via bogFoeQueue (src/outdoors/bog-tower.js)'});
 let bogTowers=[];const TWR_CUT=0;/* 1: the old cutaway (front broken open, floors seen inside); 0: shut, a door at its foot and the floors as rooms inside (src/outdoors/tower-inside.js) */
 const TWR={FLH:59/* a floor's height on the face, art px: about twice his height, room over his head */,F2:64/* the second floor's height, art px */,
   BX0:44,BX1:148/* the front broken away between these columns (art px from its west side), ragged */,RC:88/* the top floor caved in from here forward (art px from its north side) */,FC:112/* the second floor broken off from here forward */,
@@ -163,3 +164,5 @@ function towerFxFront(){const T=P.onShell;if(!T||!T.roof)return;if(!FJ.empty&&FJ
   if(ur.length&&draw.rings){const g={};for(const w of ur)(g[w.lf]||(g[w.lf]=[])).push(w);for(const k in g){ctx.save();ctx.translate(0,-k*TS);draw.rings(g[k]);ctx.restore()}}}
 /* the Tower button (TURTFORCE, #turtle): set down where the walk gives out, short of the old tower, the planks beside you, facing it */
 function turtNear(){if(!(window.TURTFORCE||/(^|[#&])turtle\b/.test(location.hash)))return;if(bogTowers[0]&&gard.arena&&gard.arena.end){const[x,y]=gard.arena.end,[cx,cy]=towerC(bogTowers[0]);P.x=x;P.y=y;P.vx=P.vy=0;P.aim=Math.atan2(cy-y,cx-x);camX=P.x;camY=P.y}}
+function towerQueue(vis){for(const T of bogTowers){const up=P.onShell===T,tr=up?T.y-.5/* stood on it: under everything up there (you, the statue, the dragonfly) */:T.y+T.d-.5,[cx,cy]=towerC(T);T.row=tr;draw.dq.push([tr,()=>drawTower(T),T.x,T.y]);
+  if(T.statue&&T.play){const[sx,sy]=towerStat(T);draw.dq.push([towerOnTop(T)?depthRow(sx,sy+.5):tr+.005,()=>drawTowerStatue(T),sx,sy])}}}

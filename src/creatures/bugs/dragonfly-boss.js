@@ -2,7 +2,9 @@
 // its wings wider than a hut, its long ringed tail many times his height, four smoky lavender wings, and a long ringed tail that hangs and curls under it. Where its face should be
 // is a big bare skull like a ghoul's: black sockets with a red eye sunk in each, a row of teeth, and a dragonfly's jaws hanging off it.
 // It perches on the stone railing at the top of the old tower in the mud, at your level up there, and leaves it to rake the plank path.
-piece('dragonfly_boss',{kind:'boss',bug:'dfb',label:'Great dragonfly',nostudio:'checked in tools/capture (dragonfly-fight.json): too big for the studio stage',drawnBy:'drawDfb via bogFoeQueue (creatures/bugs/dragonfly-boss.js)'});
+piece('dragonfly_boss',{kind:'boss',bug:'dfb',ord:3,qord:4,place:{bog:()=>dfbPlace()},queue:v=>dfbQueue(v),
+  foe:{list:()=>dfbs,live:e=>dfbLive(e),at:e=>dfbAt(e),hurt:(e,d,bomb)=>hurtDfb(e,d,bomb),r:()=>DFA.R,update:dt=>dfbUpdate(dt)},
+  label:'Great dragonfly',nostudio:'checked in tools/capture (dragonfly-fight.json): too big for the studio stage',drawnBy:'drawDfb via bogFoeQueue (creatures/bugs/dragonfly-boss.js)'});
 let dfbs=[];const DFA_PZ=46/* the perch pose's feet below its middle, art px (DFA.PZ) */;
 const DFB={S:2,HS:3.1/* the skull: big, a ghoul's head on a bug *//* its parts against the small dragonfly's */,Z:50/* hovering: its dangling legs clear of the ground, art px */,c:new Map(),g:new Map()};
 const DFB_RAMP={b:DF_RAMP.b,c:DF_RAMP.c,w:DF_RAMP.w,m:DF_RAMP.m,o:['#2c2a22','#6e6852','#b0a684','#b0a684']/* bone: the monastery head's skull */,v:['#1a1430','#3c3260','#5a4c8c','#6a5aa0']/* the wings' veins: solid, so the see-through membrane still reads as a wing */,k:['#000000','#000000','#000000','#000000']/* the sockets and the nose: black, never lit */};
@@ -164,3 +166,5 @@ function dfbFront(){if(!dfbs.length)return;for(const e of dfbs){const T=e.onT;if
     if(T&&towerOnTop(T)){/* up top he's drawn after the world, at his height: what stands south of him up there (the statue, it on its perch or flying low past) goes back over him */
       const[sx,sy]=towerStat(T),stF=T.statue&&sy+.5>P.y,onSt=e.st!=='rail'&&e.home2!=='rail'&&dfbPerched(e),row=onSt?sy+.5:e.y;if(stF&&Math.abs(sx-P.x)<4)drawTowerStatue(T);if(e.st==='die'||row>P.y||!dfbPerched(e)&&e.z>dfbZ(e,'rail')+40)drawDfb(e);continue}
     if(e.st==='die')continue;if(Math.abs(e.x-P.x)>14||Math.abs(e.y-P.y)>18)continue;drawDfb(e)}}
+function dfbQueue(vis){for(const e of dfbs){if(!dfbPerched(e)&&e.st!=='dead'&&vis(e.x,e.y,8)){const T=e.onT,on=T&&towerIn(T,e.x,e.y,0);draw.dq.push([on?T.row+.008:depthRow(e.x,e.y)-.3,()=>drawDfbShadow(e),e.x,e.y])}if(e.st==='swind'&&e.tg)draw.dq.push([depthRow(e.tg[0],e.tg[1])-.05,()=>drawDfbMark(e),e.tg[0],e.tg[1]]);if(!(vis(e.x,e.y,6)&&SEEN(e.x,e.y,e))||e.st==='dead'&&e.k>DFA.SINK)continue;const T=e.onT,over=T&&(dfbPerched(e)||e.z>30&&towerIn(T,e.x,e.y,-3)),up=T&&towerOnTop(T),[cx,cy]=T?towerStat(T):[0,0];
+    const air=!up&&e.st!=='die'&&e.st!=='dead'/* on the wing, or up on the tower while you're down below: above everything down here, you included */;draw.dq.push([air?1e6:over?Math.max(T.row+.01,(e.st!=='rail'&&e.home2!=='rail'&&dfbPerched(e)?depthRow(cx,cy+.5):depthRow(e.x,e.y))+.02):depthRow(e.x,e.y)+.5,()=>drawDfb(e),e.x,e.y])}}

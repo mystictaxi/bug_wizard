@@ -5,7 +5,9 @@
 // behind it, it curls its tail away and whips it round at you, knocking you off your feet. It takes a lot to kill (as tough as a rhino
 // beetle), and badly hurt it turns and scurries back to the water and sinks out of sight. Down there it mends, and it comes up again for
 // you later (only once: hurt badly a second time, it fights to the end). Lit in palette steps like Worb and the ghouls (pmLit).
-piece('salamander',{kind:'creature',bug:'sala',label:'Giant salamander',studio:['sala'],drawnBy:'drawSala via bogFoeQueue (creatures/salamander.js)'});
+piece('salamander',{kind:'creature',bug:'sala',ord:2,qord:1,place:{bog:()=>salaPlace()},queue:v=>salaQueue(v),
+  foe:{list:()=>salas,live:e=>salaLive(e),at:e=>salaAt(e),hurt:(e,d)=>hurtSala(e,d),r:()=>.6,splash:[.8,.6,.4,1.1],update:dt=>salaUpdate(dt)},
+  label:'Giant salamander',studio:['sala'],drawnBy:'drawSala via bogFoeQueue (creatures/salamander.js)'});
 let salas=[];
 const SL={SC:.7/* about as long as he is tall, tail and all, plus a bit */,HP:90/* tough: a few seconds in the flame */,V:2.7/* it lies dead still until it spots you, then hurries at you */,FLEE:2.9,TURN:2.6,WAKE:6,BITE:1.4,WHIP:2,c:new Map(),g:new Map()};
 const SL_RAMP={s:['#040508','#0c0e18','#181c2e','#20263c']/* the skin: blue-black */,d:['#0a1228','#183165','#2c55a0','#3a6cc0']/* its blotches: blue, the dragonflies' blue */,
@@ -100,22 +102,5 @@ function salaUpdate(dt){if(!salas.length)return;
 /* the studio's salamander: pinned, turned toward the player, the chosen action looped */
 function salaStudio(e,dt){const a=STUDIO.anim||'idle';if(a==='walk'){e.st='crawl';e.fr=(e.fr||0)+dt*5}else if(a==='bite'){if(e.k>1.2)e.k=0;e.st=e.k<.42?'bwind':e.k<.8?'bite':'crawl'}else if(a==='whip'){if(e.k>1.3)e.k=0;e.sd=1;e.st=e.k<.45?'twind':e.k<.8?'whip':'crawl'}
   else if(a==='rise'){if(e.st!=='rise'||e.k>2){e.st='rise';e.k=0}}else{e.st='crawl';e.fr=0}}
-// ---- the bog's foes together, for the hooks the flame, the blade, the bombs, the aim and the depth pass share
-function bogFoes(){return dflies.length||salas.length||dfbs.length||rollers.length?[...dflies,...salas,...dfbs,...rollers]:[]}/* the forest's eyeball rollers share these hooks */
-function bogFoeLive(e){return!e.pin&&!e.studio&&(e.kind==='roll'?rollerLive(e):e.kind==='dfb'?dfbLive(e):e.kind==='dfly'?dflyLive(e):salaLive(e))}/* one held for a picture is left alone */
-function bogFoeAt(e){return e.kind==='roll'?[e.x,e.y-.3]:e.kind==='dfb'?dfbAt(e):e.kind==='dfly'?dflyAt(e):salaAt(e)}
-function hurtBogFoe(e,d,bomb){if(e.kind==='roll')hurtRoller(e,d);else if(e.kind==='dfb')hurtDfb(e,d,bomb);else if(e.kind==='dfly')hurtDfly(e,d);else hurtSala(e,d)}
-function bogFoeR(e){return e.kind==='roll'?.55:e.kind==='dfb'?DFA.R:e.kind==='dfly'?.35:.6}
-function bogFoePlace(){dflyPlace();salaPlace();towerPlace();dfbPlace()/* the old tower and its great dragonfly */}
-function bogFoeUpdate(dt){dflyUpdate(dt);salaUpdate(dt);dfbUpdate(dt)}
-function bogFoeQueue(vis){for(const e of salas)if(e.st!=='hide'&&vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y),()=>drawSala(e),e.x,e.y]);
-  for(const e of dflies)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y)+.5/* up in the air: over what stands on its own row */,()=>drawDfly(e),e.x,e.y])
-  for(const T of bogTowers){const up=P.onShell===T,tr=up?T.y-.5/* stood on it: under everything up there (you, the statue, the dragonfly) */:T.y+T.d-.5,[cx,cy]=towerC(T);T.row=tr;draw.dq.push([tr,()=>drawTower(T),T.x,T.y]);
-    if(T.statue&&T.play){const[sx,sy]=towerStat(T);draw.dq.push([towerOnTop(T)?depthRow(sx,sy+.5):tr+.005,()=>drawTowerStatue(T),sx,sy])}}
-  for(const e of dfbs){if(!dfbPerched(e)&&e.st!=='dead'&&vis(e.x,e.y,8)){const T=e.onT,on=T&&towerIn(T,e.x,e.y,0);draw.dq.push([on?T.row+.008:depthRow(e.x,e.y)-.3,()=>drawDfbShadow(e),e.x,e.y])}if(e.st==='swind'&&e.tg)draw.dq.push([depthRow(e.tg[0],e.tg[1])-.05,()=>drawDfbMark(e),e.tg[0],e.tg[1]]);if(!(vis(e.x,e.y,6)&&SEEN(e.x,e.y,e))||e.st==='dead'&&e.k>DFA.SINK)continue;const T=e.onT,over=T&&(dfbPerched(e)||e.z>30&&towerIn(T,e.x,e.y,-3)),up=T&&towerOnTop(T),[cx,cy]=T?towerStat(T):[0,0];
-    const air=!up&&e.st!=='die'&&e.st!=='dead'/* on the wing, or up on the tower while you're down below: above everything down here, you included */;draw.dq.push([air?1e6:over?Math.max(T.row+.01,(e.st!=='rail'&&e.home2!=='rail'&&dfbPerched(e)?depthRow(cx,cy+.5):depthRow(e.x,e.y))+.02):depthRow(e.x,e.y)+.5,()=>drawDfb(e),e.x,e.y])}}
-/* the flame's jet: a big one shows the fire splashing where it lands */
-function bogFoeJet(j){
-  for(const e of bogFoes()){if(!bogFoeLive(e))continue;const[x,y]=bogFoeAt(e),r=bogFoeR(e);if(Math.hypot(x-j.x,y-j.y)<r+.2){e._fh=t;if(e.kind==='sala'){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*.8,y+Math.sin(a)*.6,.4,1.1)}hurtBogFoe(e,.25*FHEAT())}}}
-/* a bomb: 12, as it is for the ghouls; a dragonfly in the blast is gone */
-function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}
+
+function salaQueue(vis){for(const e of salas)if(e.st!=='hide'&&vis(e.x,e.y)&&SEEN(e.x,e.y,e))draw.dq.push([depthRow(e.x,e.y),()=>drawSala(e),e.x,e.y]);}

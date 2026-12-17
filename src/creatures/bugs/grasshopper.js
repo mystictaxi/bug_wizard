@@ -2,6 +2,11 @@
 // come near or hurt it. Drawn on the art grid in five facings (S, SE, E, NE, N; the west three mirrored), side-on in the 3/4 view.
 // Frames: idle, step, idle, other step (walk); crouch (wind-up) and leap (in the air) for the hop.
 piece('grasshopper',{kind:'bug',bug:'ghop',label:"Grasshopper",studio:['ghop'],drawnBy:'drawMite',
+  /* the creature hooks (src/creatures/creature-hooks.js) */
+  spawn(m){m.sp=GHOP.WALK;m.hp=GHOP.HP;m.r=GHOP.R;m.hz=0;m.calm=1;if(Math.random()<GHOP.KID){m.small=1;m.hp=1;m.r=GHOP.R*.65}},step:(m,dt)=>ghopStep(m,dt),
+  tint:[1.6,2.2],own:1,flat:1,anims:[['idle','Idle'],['walk','Walk'],['hop','Hop (crouch, leap)']],
+  bestiary:{after:'milli',name:'Grasshopper',blurb:'Shin-high, all hind legs and head. Never bites.',notes:['Hops off a few tiles when you come near','Burn or cut it while it sits']},
+  
 art(m){ghopDraw(m);return}});
 const GHOP={SHARE:.12/* of the forest's strays */,KID:.5/* share of them that are the small kind */,SMALL_SC:.6/* its size against the big one */,HP:2,R:.2,WALK:.55/* tiles/s, picking its way */,
   CROUCH:.13/* s, the wind-up */,LEAP:[3,4.5]/* tiles, away from you */,AIR:.42,HIGH:.85/* tiles, top of the arc */,

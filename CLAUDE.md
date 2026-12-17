@@ -47,6 +47,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 6. One bug to a tile; enemies never pass through each other. Big enemies show a fire splash where the flame connects. Grabs are escaped by wiggling the stick, never by waiting.
 7. One bot: a `threats()` entry, no per-map fighting branch; the bot only knows what it has seen.
 8. Keep the kind name (bestiary save key); add a studio subject, an inspect source, and a Bestiary entry in the bible.
+9. One creature template (Dec 17): a new creature is one file whose piece carries its hooks (`src/creatures/creature-hooks.js` lists them): `place` (map build), `foe` (list, live, at, hurt, r, splash, update: the flame, blade, bombs, aim, boosts and mount reach it), `queue` (drawing), or for a small bug in `mites` `spawn`/`step`/`tint`/`own`/`flat`; studio `make`/`pin`/`dd`/`anims`; `bestiary`. No branch for it in reset, update, draw, the studio or the bestiary. The great dragonfly, dragonflies, salamanders, eyeball rollers and grasshoppers are on it; copy `grasshopper.js` (small bug) or `salamander.js` (own list). Plus its `threats()` entry in the bot.
 
 **Combat, weapons and pickups**
 1. Two weapons, one in hand (Tab / Weapon button); auto-attack follows it; bombs are the only other tool.
