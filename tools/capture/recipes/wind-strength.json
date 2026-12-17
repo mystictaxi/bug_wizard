@@ -1,5 +1,5 @@
 {"title":"Wind on grass and plants: before vs stronger","note":"Forest, unlit. Breeze, then a held gust. Grass and weeds lean further, bushes and ivy flutter harder",
 "map":"forest","view":[12,8],"setup":"setUnlit(1)",
-"rows":[{"label":"Before","js":"Object.assign(WIND_SWAY,{wind:1,swing:1,amp:1,min:1,leaf:1})"},{"label":"Stronger","js":"Object.assign(WIND_SWAY,{wind:1.2,swing:2.2,amp:1.8,min:4,leaf:1.6})"}],
+"rows":[{"label":"Before","js":"Object.assign(WIND_SWAY,{wind:1,swing:1,amp:1,min:1,leaf:1})"},{"label":"Now","js":"Object.assign(WIND_SWAY,{wind:1.1,swing:1.6,amp:1.4,min:3,leaf:1.3})"}],
 "cols":[{"label":"Breeze","js":"WIND.g=0;WIND.up=0;WIND.next=999"},{"label":"Gust","js":"WIND.g=1.6;WIND.up=1;WIND.peak=1.6;WIND.hold=999"}],
 "frames":{"n":60,"every":3,"js":"","fps":20},"settle":10}

@@ -10,7 +10,7 @@
 /* how hard the wind blows the plants: wind scales the breeze and gusts in the grass's bend (gBend), swing the waves rolling
    through it on top of the steady lean (so the grass whips back and forth, not just leans further), amp how far a full bend
    carries a tuft's top (times the old drawn pose's reach, and at least min art px so the short tufts move too), leaf how much sooner bushes and ivy flutter harder */
-const WIND_SWAY={wind:1.2,swing:2.2,amp:1.8,min:4,leaf:1.6};
+const WIND_SWAY={wind:1.1,swing:1.6,amp:1.4,min:3,leaf:1.3};
 function swayOff(h,bend,amp,curve){return Math.round(bend*amp*Math.pow(Math.max(0,Math.min(1,h)),curve??1.6))}
 function swaySpr(c,bend,o){o=o||{};const w=c.width,h=c.height;let D=c._swd;if(!D){D=c._swd=c.getContext('2d').getImageData(0,0,w,h).data;let t0=h,b0=0;for(let q=0;q<w*h;q++)if(D[q*4+3]>0){const y=(q/w)|0;if(y<t0)t0=y;if(y>b0)b0=y}c._swt=t0;c._swb=b0}
   const t0=c._swt,b0=o.root??c._swb,amp=o.amp??Math.max(1,Math.round((b0-t0)*.22)),cv=o.curve??1.6,tip=Math.round(bend*amp);
