@@ -1,0 +1,49 @@
+{
+ "title": "Forest cliffs and ledges",
+ "note": "The ledges' faces as drawn over their tile layout: the rock repeats every four tiles (the same four on every cliff); the crags along the top, the taper into each way up, roots, cracks and rubble stay drawn per cliff.",
+ "map": "forest",
+ "look": "nes",
+ "view": [
+  16,
+  11
+ ],
+ "zoom": 0.8,
+ "setup": "try{localStorage.setItem('bw_harsh','1')}catch(e){};poisHarsh.done=1",
+ "rows": [
+  {
+   "label": "low ledge",
+   "js": "const R=LDG.runs[0],c=Math.round((R.L.length-1)*.3),x=R.x0+c;P.x=x+.5;P.y=R.L[c]+R.h+3;camX=P.x;camY=R.L[c]+1"
+  },
+  {
+   "label": "low ledge, further on",
+   "js": "const R=LDG.runs[0],c=Math.round((R.L.length-1)*.7),x=R.x0+c;P.x=x+.5;P.y=R.L[c]+R.h+3;camX=P.x;camY=R.L[c]+1"
+  },
+  {
+   "label": "taller ledge",
+   "js": "const R=LDG.runs[1],c=Math.round((R.L.length-1)*.4),x=R.x0+c;P.x=x+.5;P.y=R.L[c]+R.h+3;camX=P.x;camY=R.L[c]+1"
+  },
+  {
+   "label": "taller ledge, further on",
+   "js": "const R=LDG.runs[1],c=Math.round((R.L.length-1)*.8),x=R.x0+c;P.x=x+.5;P.y=R.L[c]+R.h+3;camX=P.x;camY=R.L[c]+1"
+  },
+  {
+   "label": "a way up",
+   "js": "const R=LDG.runs[0],g=LDG.ramps.filter(a=>a.h===R.h)[0]||LDG.ramps[0],c=g.x0-R.x0;P.x=g.x0-1.5;P.y=R.L[Math.max(0,c)]+R.h+3;camX=g.x0;camY=R.L[Math.max(0,c)]+1"
+  }
+ ],
+ "cols": [
+  {
+   "label": "unlit",
+   "js": "setUnlit(1);RETRO.m=0"
+  },
+  {
+   "label": "night",
+   "js": "setUnlit(0);RETRO.m=0"
+  },
+  {
+   "label": "night, CRT",
+   "js": "setUnlit(0);RETRO.m=1"
+  }
+ ],
+ "settle": 6
+}
