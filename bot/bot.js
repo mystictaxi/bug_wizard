@@ -460,11 +460,11 @@ function headStep(){
       if(!sn&&(D(hx,hy,P.x,P.y)<1.5||!reach(hx,hy))){st.headAt=null;log('the head is gone from where it was: looking for it')}else if(reach(hx,hy)){if(st.mode!=='crypt-head')log(e.seen?'after the head':'going to wake the head');st.mode='crypt-head';return goTo(hx,hy,sn?(e.seen?4.5:3.5):1)}}}return null}
 
 /* doors it has seen (the door template, WDOORS, any map): one that isn't locked it walks up to and opens with Action; a locked one (it rattles,
-   or the padlock shows) it stands back from and burns down. A door it can't get through in 25 s it leaves for two minutes */
+   or the padlock shows) it stands back from and burns down. A door it can't get through in 25 s once there it leaves for two minutes */
 function doorStep(want){const P=E.P,FTD=E.ev('FT.DOOR'),burnAt=d=>d.burn||[d.x+d.w/2,d.sw<0?d.y+3.2:d.y-2.2],spot=d=>d.locked||d.ks.some(k=>E.fburn[k]>0)?burnAt(d):d.out;
   const dr=(E.ev('typeof WDOORS!=="undefined"?WDOORS:[]')||[]).filter(d=>(!want||d===want)&&d.st==='shut'&&d.ks.some(k=>E.furn[k]===FTD)&&d.ks.some(k=>st.seen[k])&&!(d.botOff>E.t)&&(d.locked?P.fuel>4:1)&&reach(...spot(d))).sort((a,b)=>pd(...spot(a))-pd(...spot(b)))[0];
   if(!dr)return null;const[sx,sy]=spot(dr),burn=spot(dr)!==dr.out;
-  if(st.door!==dr){st.door=dr;st.doorT=E.t;log(burn?'a locked door: burning it down':'a door: opening it')}if(E.t-st.doorT>25){dr.botOff=E.t+120;st.door=null;log('can\'t get through that door: leaving it');return null}st.mode=burn?'door-burn':'door-open';
+  if(st.door!==dr){st.door=dr;st.doorT=E.t;log(burn?'a locked door: burning it down':'a door: opening it')}if(D(sx,sy,P.x,P.y)>4)st.doorT=E.t;/* the 25 s start once it's at the door, not on the long walk there */if(E.t-st.doorT>25){dr.botOff=E.t+120;st.door=null;log('can\'t get through that door: leaving it');return null}st.mode=burn?'door-burn':'door-open';
   if(!burn){if(D(sx,sy,P.x,P.y)>.45&&!(st.doorIn>E.t))return goTo(sx,sy,.3);if(E.ev('actDo()')){st.doorIn=0;return[0,0]}/* no Action arrow over it from here: a step or two up to it, as a player would */if(!st.doorIn)st.doorIn=E.t+2;if(E.t<st.doorIn){const cx=dr.x+dr.w/2,cy=dr.y+.5,l=D(cx,cy,P.x,P.y)||1;return[(cx-P.x)/l,(cy-P.y)/l]}st.doorIn=0;dr.botOff=E.t+30;log('nothing to open there');return[0,0]}
   if(dr.ks.some(k=>E.fburn[k]>0))return D(sx,sy,P.x,P.y)<.4?[0,0]:goTo(sx,sy,.3);if(D(sx,sy,P.x,P.y)>.5)return goTo(sx,sy,.3);if(P.weapon==='sword'&&!(P.swordT>0))E.ev('swapWeapon()');aimAt(dr.x+dr.w/2,dr.y+.5);E.setBurn(true);return[0,0]}
 
