@@ -19,5 +19,5 @@
   "stairs": [],
   "drop": [],
   "piles": [],
-  "grand": {"plat": [], "ledge": [], "up": [], "side": [], "front": [], "mass": [], "banister": [[35, 3, 1, 4], [36, 6, 3, 1], [50, 3, 1, 4], [47, 6, 3, 1]], "wells": [], "drop": 0, "foot": 0}
+  "grand": {"plat": [], "ledge": [], "up": [], "side": [], "front": [], "mass": [], "banister": [], "wells": [], "drop": 0, "foot": 0}
 }
