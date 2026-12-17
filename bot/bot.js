@@ -74,7 +74,7 @@ function pathLen(x,y){const P=E.P;const f=bfs(Math.floor(x),Math.floor(y),400);r
 //   lane: an attack wound up or under way, as a strip to step out of ({dx,dy,len,wid}, hold: keep stepping that long)
 //   open: it can't attack for a while (walk in and burn it)   bomb: a bomb hurts it   ref: the game's own object
 function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]};
-  for(const m of E.mites){if(m.dead||m.climb>0||m.kind==='moth')continue;const q={x:m.x,y:m.y,w:m.r>.25?2:m.fly?.6:1,reach:.7,n:m.nest,ref:m,bomb:1};
+  for(const m of E.mites){if(m.dead||m.climb>0||m.kind==='moth'||m.calm)continue;/* a forest bug minding its own business is no threat: left alone, it stays that way */const q={x:m.x,y:m.y,w:m.r>.25?2:m.fly?.6:1,reach:.7,n:m.nest,ref:m,bomb:1};
     if(m.kind==='ram'&&(m.rs==='wind'||m.rs==='dash'))q.lane={dx:m.ux,dy:m.uy,len:8,wid:.9};o.push(q)}
   for(const b of E.beetles){if(b.dead)continue;const q={x:b.x,y:b.y,w:4,big:1,reach:1.2,n:b.nest,ref:b,bomb:1};
     if(b.state==='aim'||b.state==='charge'){let[dx,dy]=b.state==='charge'&&b.dx!=null?[b.dx,b.dy]:tw(P.x-b.x,P.y-b.y);q.lane={dx,dy,len:14,wid:1.6*(b.big||1)}}o.push(q)}
