@@ -11215,7 +11215,9 @@ function gCliffArt(R){if(R.cart)return R.cart;const x=R.x,y0=R.y,y1=R.sy1??R.y+R
     for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const q=px+py*W0;if(T[q]===-1)continue;const gx=ox+px,gy=oy+py;if(!(gy<ft(gx)+2))continue;
       const edge=!rock(gx-1,gy)||!rock(gx+1,gy)||!rock(gx,gy-1)||gy>=ft(gx)-1||(tr===1&&hlRockAt((gx+1)>>4,gy>>4,2)!==hlRockAt(gx>>4,gy>>4,2)&&false);if(!edge)continue;RD[q*4]=C[0];RD[q*4+1]=C[1];RD[q*4+2]=C[2];RD[q*4+3]=255;any=1}
     rg.putImageData(rd,0,0);if(!any)rimC.width=0}/* the edge of the high ground, traced all the way round: seen even out of the torchlight, so you always know where a plateau begins and ends */
-  g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:H0/2,hz:h*16,blk:hlBlack(T,W0,H0),eL:side(-1),eR:side(1),rim:rimC.width?rimC:null}}
+  g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:H0/2,hz:h*16,blk:hlBlack(hlOffSteps(T,W0,H0,ox,oy),W0,H0),eL:side(-1),eR:side(1),rim:rimC.width?rimC:null}}
+// where a way up comes out of the face its ledges are drawn over the face: none of the face's black is kept there (it would blot them out)
+function hlOffSteps(T,W0,H0,ox,oy){const hs=HLT&&HLT.hs;if(!hs)return T;let U=null;for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const ty=(oy+py)>>4;if(!(hs[((ox+px-5)>>4)+ty*W]||hs[((ox+px)>>4)+ty*W]||hs[((ox+px+5)>>4)+ty*W]||hs[((ox+px)>>4)+((oy+py+5)>>4)*W]))continue;const q=px+py*W0;if(T[q]<-1){U=U||T.slice();U[q]=0}}return U||T}
 // the layout as cliffs: every rock column split into its runs of rows, each a piece; the face height from a slow noise (2-4 tiles), never more
 // than the run leaves for a top
 function hlCliffs(cx,cy,near,ext){const w=ext[0]*2+1,h=ext[1]+(ext[2]??ext[1])+1,m=new Uint8Array(w*h),LY=HLLAY?hlLayMask(HLLAY.t1,w,h,81):null;for(let j=0;j<h;j++)for(let i=0;i<w;i++)m[i+j*w]=(LY?!LY[i+j*w]:near(i-ext[0],j-ext[1]))||hlChAt(cx-ext[0]+i,cy-ext[1]+j)?0:1;
@@ -11234,7 +11236,20 @@ function hlCliffs(cx,cy,near,ext){const w=ext[0]*2+1,h=ext[1]+(ext[2]??ext[1])+1
   const byX=new Map();for(const r of runs)byX.set(r.t+':'+r.x+':'+r.yb,r);const foot=(r)=>{const k=r.x+(r.yb+1)*W;return r.t===1?!hlRockAt(r.x,r.yb+1)&&!solid[k]&&!hlChAt(r.x,r.yb+1)&&r.yb+1<HLM.oy+h:E0[k]===3&&!F[k]};
   const front=r=>{for(let y=r.yb+1;y<=r.yb+TH[r.t]-1;y++){const k=r.x+y*W;if(r.t===1?(hlRockAt(r.x,y)||solid[k]||hlChAt(r.x,y)||y>=HLM.oy+h):(E0[k]!==3||F[k]))return 0}return 1}/* the lower steps stand out in front of the face */;
   const cand=new Map();for(const r of runs){if(r.hh!==TH[r.t]||r.yb-r.ya+1<r.hh+2||!foot(r)||!front(r))continue;const n=byX.get(r.t+':'+(r.x+1)+':'+r.yb);if(!n||n.hh!==TH[n.t]||n.yb-n.ya+1<n.hh+2||!foot(n)||!front(n))continue;const L=lab[(r.x-HLM.ox)+(r.yb-HLM.oy)*w];if(!cand.has(L))cand.set(L,[]);cand.get(L).push([r,n])}
-  const rr=gRng(57),HS=new Uint8Array(N),steps=[];for(const[L,C]of cand){const got=[];for(let tr=0;tr<40&&got.length<2;tr++){const c=C[Math.floor(rr()*C.length)];if(got.some(g=>Math.abs(g[0].x-c[0].x)<10))continue;got.push(c)}for(const[a,b]of got){a.ramp=b.ramp=1;const top=(EB[a.t]+TH[a.t])*2,n=TH[a.t]*2,lean=rr()<.5,mine=[];let x0=a.x,x1=b.x;for(let i=1;i<n;i++){const y=a.yb-a.hh+i,lv=top-i,fc=y<=a.yb/* still against the face */,want=Math.round((i-1)*4/Math.max(1,n-2))/* every step a size of its own: two tiles at the top, a tile wider each step down */;const ok=x=>{const k=x+y*W;if(HS[k]||x<HLM.ox||x>=HLM.ox+w)return 0;if(fc)return F[k]>0&&E0[k]===EB[a.t]&&!solid[k];/* up the face a step widens into the face itself */return !F[k]&&!solid[k]&&!hlRockAt(x,y)&&E0[k]===EB[a.t]};let l=a.x,r=b.x;for(let e=0;e<want;e++){const L=(e&1)===(lean?1:0);if(L&&l-1>=x0-1&&ok(l-1))l--;else if(r+1<=x1+1&&ok(r+1))r++;else if(ok(l-1)&&l-1>=x0-1)l--}x0=Math.min(x0,l);x1=Math.max(x1,r);for(let x=l;x<=r;x++){const k=x+y*W;HS[k]=lv;F[k]=0;E0[k]=Math.round(lv/2)}const S={x:l,y,w:r-l+1,d:1,crag:1,hl:1,step:1,flat:1,lv,top:i===1,sb:a.yb-a.hh+n-1,sd:9+i+a.x*7,nx:a.x,fl:(a.yb-a.hh+1)*16};steps.push(S);mine.push(S)}const B=mine[mine.length-1];B.rows=mine.map(S=>({x:S.x,w:S.w,y:S.y}));for(const S of mine)if(S!==B)S.inStair=1}}/* the whole flight is drawn as one piece by its bottom step */
+  const rr=gRng(57),HS=new Uint8Array(N),steps=[];for(const[L,C]of cand){const got=[];for(let tr=0;tr<40&&got.length<2;tr++){const c=C[Math.floor(rr()*C.length)];if(got.some(g=>Math.abs(g[0].x-c[0].x)<10))continue;got.push(c)}for(const[a,b]of got){a.ramp=b.ramp=1;const top=(EB[a.t]+TH[a.t])*2,n=TH[a.t]*2,mine=[],y0=a.yb-a.hh;
+        // a winding way up: one irregular half-tile ledge for each half level, each overlapping the one above by a tile or two and shifted along,
+        // so you pick your way up rather than climb a stair; some ledges hang a lump a row further down
+        const ok=(x,y,i)=>{const k=x+y*W;if(HS[k]||x<HLM.ox||x>=HLM.ox+w||Math.abs(x-a.x-.5)>5.5)return 0;if(y<=a.yb)return F[k]===i&&FH[k]===a.hh&&E0[k]===EB[a.t]&&!solid[k];return !F[k]&&!solid[k]&&(a.t===2||!hlRockAt(x,y))&&!hlChAt(x,y)&&E0[k]===EB[a.t]},
+          gnd=(x,y)=>{const k=x+y*W;return !F[k]&&!solid[k]&&(a.t===2||!hlRockAt(x,y))&&!hlChAt(x,y)&&E0[k]===EB[a.t]&&!HS[k]};
+        let pl=a.x,pr=b.x,d=rr()<.5?-1:1,blobs=[],good=1;const und=[];
+        for(let i=1;i<n&&good;i++){const y=y0+i,lv=top-i,last=i===n-1,tries=[];if(rr()<.35)d=-d;
+          for(const dd of[d,-d])for(const ov of rr()<.5?[1,2]:[2,1])for(const wd of[2+Math.floor(rr()*3),3,2]){const l=dd>0?pr-ov+1:pl-ov+1-(wd-ov),r=l+wd-1;tries.push([l,r])}
+          tries.push([pl,pr]);let got2=null;for(const[l,r]of tries){if(l>pr||r<pl)continue;let all=1;for(let x=l;x<=r&&all;x++)if(!ok(x,y,i))all=0;if(all&&last){let g=0;for(let x=l;x<=r;x++)if(gnd(x,y+1))g++;if(g<1)all=0}if(all){got2=[l,r];break}}
+          if(!got2){good=0;break}const[l,r]=got2;if(r>pr)d=1;else if(l<pl)d=-1;const T=[];for(let x=l;x<=r;x++)T.push([x,y]);
+          if(!last&&r-l>=2&&rr()<.55){const nx=d>0?l:r;if(ok(nx,y+1,i+1))T.push([nx,y+1])}/* a lump hanging a row lower, on the side the way doesn't go */
+          for(const[x,yy]of T){const k=x+yy*W;und.push([k,F[k],E0[k]]);HS[k]=lv;F[k]=0;E0[k]=Math.round(lv/2)}blobs.push({T,lv,y});pl=l;pr=r}
+        if(!good){for(const[k,f,e]of und){HS[k]=0;F[k]=f;E0[k]=e}continue}
+        for(const B of blobs){const xs=B.T.map(t=>t[0]),yM=Math.max(...B.T.map(t=>t[1])),X0=Math.min(...xs),X1=Math.max(...xs);steps.push({x:X0,y:yM,w:X1-X0+1,d:1,crag:1,hl:1,step:1,flat:1,lv:B.lv,lv0:top-n+1,top:B.lv===top-1,sb:yM,sd:9+B.lv+a.x*7,nx:a.x,fl:(y0+1)*16,fy:(a.yb+1)*16,blobs:[B]})}}}/* each ledge its own piece, drawn with its own row: you stand on it in front of the ones above, behind the ones below */
   /* half-tile steps: you hop up and down them one at a time, a stair of little shelves up the face */
   steps.sort((p,q)=>p.lv-q.lv);
   // the pieces: the face as one piece standing on its foot, the top laid flat in short slices (drawn row by row: one far below the view would not be)
@@ -11257,7 +11272,7 @@ function hlBeside(R){if(!R.cliff||R.flat||!HLT||!HLT.hs||!P)return false;const p
 function hlLv(k){return HLT.hs[k]||(HLT.hi&&(HLT.br[k]>>(HLT.hi-1)&1)?HLT.hi*4+2:LDG.E[k]*2)}/* height in half tiles */
 function hlTier(a,b){if(!HLT||!LDG||LDG.F!==HLT.F&&LDG.F!==HLT.F2)return;hlBrKeep();if(b!==undefined&&a!==b&&!P.drop&&(HLT.hs[a]||HLT.hs[b])&&Math.abs(hlLv(a)-hlLv(b))===1){P.hop=Math.max(P.hop||0,.17);sfx('step')}/* a hop up or down a half-tile step */if(!(HLT.hi&&(HLT.br[a]>>(HLT.hi-1)&1)))HLT.hi=HLT.E0[a]>=5?2:HLT.E0[a]>=3?1:0;LDG.E=[HLT.E0,HLT.E1,HLT.E2][HLT.hi];LDG.F=HLT.hi===2?HLT.F2:HLT.F}
 // a half-tile step: a little shelf of the cap's stuff, its pale rim to the front and a half-tile riser of gills under it
-function gStepArt(R){if(R.cart)return R.cart;if(R.inStair){const c=document.createElement('canvas');c.width=c.height=1;return R.cart={c,W0:1,H0:1,ay:0,hz:0}}if(R.rows)return gStairArt(R);const W0=R.w*16,H0=16+10,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,rn=gRng(R.sd);
+function gStepArt(R){if(R.cart)return R.cart;if(R.inStair){const c=document.createElement('canvas');c.width=c.height=1;return R.cart={c,W0:1,H0:1,ay:0,hz:0}}if(R.blobs)return gStairArt(R);const W0=R.w*16,H0=16+10,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,rn=gRng(R.sd);
   const put=(x,y,C)=>{if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
   const cx=(W0-1)/2+(rn()-.5)*W0*.18,hl=cx-1,hr=W0-2-cx,ph=rn()*6,dy0=Math.round((rn()-.5)*3),wb=px=>Math.round(Math.sin(px/7+ph)*1.6+Math.sin(px/3.1+ph*2)*.7)+dy0;/* lopsided, never two alike */
   // a rounded lobe grown out of the face: its back edge curls in at the ends, its front bulges out in the middle, the riser under it thins to the ends
@@ -11285,19 +11300,18 @@ function gGroundArt(R){if(R.cart)return R.cart;const W0=R.w*16,H0=R.d*16,c=docum
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:H0/2,hz:0}}
 // a flight of steps as one growth: shelves like half discs stacked down the cliff, each lower one wider and wrapped round the one above,
 // its lit rim an arc whose ends curl back up into the step above (or the face), so they flow out of the cliff rather than sit on it as rocks
-function gStairArt(R){const rows=R.rows,yTop=rows[0].y,wx=R.x+R.w/2,X0=Math.min(...rows.map(r=>r.x)),X1=Math.max(...rows.map(r=>r.x+r.w)),EX=4,half=Math.ceil(Math.max(wx-X0,X1-wx)*16)+EX+3,W0=half*2,PT=8,H0=(R.y+1-yTop)*16+PT+14;
+function gStairArt(R){const BL=R.blobs,all=BL.flatMap(B=>B.T),X0=Math.min(...all.map(t=>t[0])),X1=Math.max(...all.map(t=>t[0])),yTop=Math.min(...all.map(t=>t[1])),yBot=Math.max(...all.map(t=>t[1])),EX=4,PT=4,RS=8/* a half tile's riser */,W0=(X1-X0+1)*16+EX*2,H0=(yBot+1-yTop)*16+PT+RS+4;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,rn=gRng(R.sd);
-  const put=(x,y,C)=>{if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
-  const GX=px=>Math.round(wx*16)+px-half,GY=py=>yTop*16+py-PT,ROCK=(px,py)=>{const v=hlStrata(GX(px),GY(py),R.fl??yTop*16);return v<0?[4,4,5]:HL_R[v]};
-  const cx0=(R.nx+1-wx)*16+half;
-  // each step is a ledge of the wall's own layered rock stepping out of it: its top a band catching the light like the face's band tops, its riser
-  // the face's strata carried on (the same bands, so it reads as cut from the cliff), its front gently rounded, its ends sinking back into the wall
-  let pS=null;rows.forEach((r,j)=>{const pl=(r.x-wx)*16+half-EX,pr=(r.x+r.w-wx)*16+half+EX,c=(pl+pr)/2*.5+cx0*.5,hl=c-pl,hr=pr-c,back0=(r.y-yTop)*16+PT+2,DP=8+Math.min(4,r.w),last=j===rows.length-1,ps=pS;pS=[pl,pr];
-    for(let px=Math.floor(pl);px<Math.ceil(pr);px++){const u=Math.min(1,Math.abs(px+.5-c)/(px<c?hl:hr)),k=Math.pow(Math.max(0,1-Math.pow(u,3)),.5),back=ps&&(px<ps[0]||px>=ps[1])?back0-12:back0/* wider than the ledge above: it reaches back up into the face's foot, so no dark gap shows between them */,yF=Math.round(back0+DP*k);if(yF<=back+1)continue;
-      const fade=u>.8;/* toward its ends the ledge melts back into the wall: no edge, just the wall's rock */
-      for(let py=back;py<=yF;py++){const d=yF-py;if(fade&&((px+py)&1))continue;put(px,py,py<back0?ROCK(px,py):d<2?HL_R[3]:(py<back0+1?HL_R[1]:HL_R[2]))}/* above its tread (where it reaches back into the face) it is the wall's rock *//* a step's top: lit lip and a lighter tread than the wall, so the way up reads *//* the band colours of the face: a lit lip, then the rock's own tone */
-      const rh=last?Math.max(2,Math.round(9*k)):Math.max(2,back0+18-yF);/* solid rock down to the next ledge: the flight is one mass of the wall, not plates */for(let q=1;q<=rh;q++){const py=yF+q;if((fade||last&&q>rh-3)&&((px+py)&1))continue;put(px,py,q===1?HL_R[0]:ROCK(px,py))}
-      if(last&&u<.7&&rn()<.05){const L=2+Math.floor(rn()*3);for(let q=1;q<=L;q++)put(px,yF+rh+q,HL_R[0])}}});
+  const put=(x,y,C)=>{if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;if(!C){D[q+3]=0;return}D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
+  const GX=px=>X0*16-EX+px,GY=py=>yTop*16-PT+py,ROCK=(px,py)=>{const v=hlStrata(GX(px),GY(py),R.fl??yTop*16);return v<0?[4,4,5]:HL_R[v]},wob=(a,s)=>Math.sin(a*.23+s)*1.3+Math.sin(a*.61+s*2.1)*.8;
+  // each ledge an irregular shelf of the wall's own rock: its top a lighter band with a lit lip, a half-tile riser of the face's strata under it;
+  // edges wobble and the corners are rounded off, so the ledges read as rock grown out of the cliff, not cut steps
+  BL.forEach((B,j)=>{const S=new Set(B.T.map(t=>t[0]+','+t[1])),M=new Uint8Array(W0*H0),RH=(B.lv-R.lv0+1)*RS,sd=B.lv*3.1+R.sd;
+    for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const gx=GX(px)+wob(GY(py),sd),gy=GY(py)+wob(GX(px),sd+5),tx=Math.floor(gx/16),ty=Math.floor(gy/16);if(!S.has(tx+','+ty))continue;if(!S.has(tx+','+(ty+1))&&gy-ty*16>=16-RS)continue;M[px+py*W0]=1}
+    const rad=5,dsk=[];for(let b=-2;b<=2;b++)for(let a=-rad;a<=rad;a++)if(a*a/25+b*b/6.5<=1)dsk.push(a+b*W0);/* flattened: round ends, a tread only half a tile deep survives it */const mor=(A,er)=>{const O=new Uint8Array(W0*H0);for(let py=rad;py<H0-rad;py++)for(let px=rad;px<W0-rad;px++){const q=px+py*W0;let v=er?1:0;for(const o of dsk){if(er?!A[q+o]:A[q+o]){v=er?0:1;break}}O[q]=v}return O};
+    const T=mor(mor(M,1),0)/* opened: every corner round */,inT=(px,py)=>px>=0&&py>=0&&px<W0&&py<H0&&T[px+py*W0];
+    for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){if(!inT(px,py))continue;let s=0;while(s<3&&inT(px,py+s+1))s++;const side=!inT(px-1,py)||!inT(px+1,py),back=!inT(px,py-1);put(px,py,side||back?[4,4,5]:s<2?HL_R[3]:rn()<.05?HL_R[1]:HL_R[2]);/* a black line round its back and ends parts it from the wall behind */
+      if(!inT(px,py+1))for(let q=1,rh=B.y*16<R.fy?Math.min(RH,R.fy-GY(py)):RH;q<=rh;q++){const yy=py+q;if(inT(px,yy))break;if(q>rh-3&&((px+yy)&1)){put(px,yy,null);continue}put(px,yy,q===1||!inT(px-1,py)||!inT(px+1,py)?[4,4,5]:ROCK(px,yy))}}});/* its riser runs all the way down to the ground it stands over: one mass with the wall, sinking into the dark at its foot */
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:(R.y+.5-yTop)*16+PT,hz:1}}
 // a drawbridge: spindly, one plank wide, slung between the caps on thin posts with rope rails; it sags in the middle and dips under you
 // as you cross. Drawn fresh while you're on it (the dip follows you); the front rail is its own layer, drawn over you (hlBridgeFront).
