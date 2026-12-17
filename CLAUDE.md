@@ -80,7 +80,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 **Code and push**
 1. Edit `src/` and build; never `index.html`. Levels are JSON.
 2. Pull the latest main right before building, pushing or republishing.
-3. The pieces audit passes; refactors are checked pixel for pixel (`tools/regress`).
+3. `python3 tools/check.py` passes before anything is shown or pushed (about 6 min; `--fast` skips the clipping step when no map or terrain changed): build, `node --check`, pieces audit, sizes of every character, creature and object against the approved ones (`tools/check/sizes.json`), draw order on the outdoor maps (`tools/check/clip.js`: the player's head never hidden by something behind him; reviewed spots in `clip-known.json`), short bot runs on the forest, bog, tower and monastery. Refactors add `--same` (pixel for pixel against the last commit: merge main and commit first). A NEW or CHANGED size means a beside-player sheet, then `node tools/check/sizes.js --accept`; a new clipping spot means looking at its crop in `tools/check/out/` and fixing it, or `node tools/check/clip.js --accept <map>` if it is right.
 4. Capture sheet for visual changes; every case tested by hand for gameplay; a bot run when fighting logic changed.
 5. Push to main and the session branch when the checks pass, republish the game page, give the link.
 6. No AI traces (see below). Update the bible when a new rule is agreed, dated by the owner's local date.

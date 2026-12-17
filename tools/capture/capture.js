@@ -21,7 +21,8 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..','..'),rp=process.argv[2];if(!rp){console.log('usage: node tools/capture/capture.js <recipe.json> [out.png]');process.exit(1)}
 const R=JSON.parse(fs.readFileSync(rp,'utf8')),FR=R.frames,out=process.argv[3]||path.join(__dirname,'out',path.basename(rp,'.json')+(FR?'.gif':'.png'));fs.mkdirSync(path.dirname(out),{recursive:true});
 let html=fs.readFileSync(path.join(root,'index.html'),'utf8');{const tail='resize();requestAnimationFrame(frame);',i=html.lastIndexOf(tail);html=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i)}
-const INIT=`(()=>{let s=12345;Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+const INIT=`(()=>{window.AudioContext=window.webkitAudioContext=undefined;/* no sound: its clock is real time (the bog's rain draws random numbers by it) */const OI=window.Image;window.__pend=0;window.Image=function(...a){const i=new OI(...a);window.__pend++;const d=()=>window.__pend--;i.addEventListener('load',d);i.addEventListener('error',d);return i};/* images (sprite sheets) count down as they load: wait for none pending before the first frame, or a frame may draw a creature before its sheet is ready */
+let s=12345;Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
 let T=1000;performance.now=()=>T;Date.now=()=>1.7e12+T;let q=[];window.requestAnimationFrame=f=>{q.push(f);return q.length};window.cancelAnimationFrame=()=>{};
 const rq=[];window.setTimeout=(f,ms,...a)=>{const due=T+(ms||0);const tick=()=>{if(T>=due)f(...a);else rq.push(tick)};rq.push(tick);return 0};window.setInterval=()=>0;
 window.__step=n=>{for(let i=0;i<n;i++){T+=1000/60;const r=rq.splice(0);for(const f of r)f();const a=q;q=[];for(const f of a)f(T)}}})();`;
@@ -33,7 +34,7 @@ const CLEAN=`mites.length=0;beetles.length=0;parts.length=0;debris.length=0;feed
   const p=await b.newPage({viewport:{width:(R.window||[1280])[0],height:(R.window||[0,800])[1]},deviceScaleFactor:sc});p.on('pageerror',e=>console.log('ERR',e.message));
   await p.addInitScript(INIT);await p.route('http://game.local/**',r=>r.fulfill({contentType:'text/html',body:html}));
   const ev=s=>p.evaluate(s=>window.EV(s),s),step=n=>p.evaluate(n=>window.__step(n),n);
-  const st=/^studio:(.+)/.exec(R.map||'');await p.goto('http://game.local/'+(st?`#studio&subj=${st[1]}&nocrt`:'#nocrt'));await step(30);
+  const st=/^studio:(.+)/.exec(R.map||'');await p.goto('http://game.local/'+(st?`#studio&subj=${st[1]}&nocrt`:'#nocrt'));await p.waitForFunction(()=>window.__pend===0);await step(30);
   const OUT={tower:'window.L1FORCE=1;window.EXPLOREFORCE=1;window.TWRFORCE=1;',approach:'window.L1FORCE=1;window.APFORCE=1;',courtyard:'window.L1FORCE=1;window.CYFORCE=1;'};
   if(!st&&OUT[R.map]){await ev("window.L1FORCE=window.APFORCE=window.CYFORCE=window.FORESTFORCE=window.EXPLOREFORCE=window.BOSSFORCE=window.CARTFORCE=window.SWARMFORCE=window.CRYPTFORCE=window.CRAGFORCE=window.ROADFORCE=0;"+OUT[R.map]+"mapSeed=7919;MODE='flame';start();introT=0");await step(60);await ev('introT=0;banner=null')}
   else if(!st){const sel=BTN[R.map];if(!sel)throw new Error('unknown map '+R.map);await p.click(sel);await step(60);await ev('introT=0;banner=null')}
