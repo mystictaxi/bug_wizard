@@ -6,9 +6,9 @@
 // Bug rules (design bible, Look & sound): solid black body, bright green eye pixels, a little torch rim on the edge facing the flame.
 piece('water_strider',{kind:'bug',bug:'strider',label:'Water strider',studio:['strider'],drawnBy:'striders (src/creatures/bugs/water_strider.js), from gDrawPools'});
 function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.round((x-Pl.x0)*16),py=Math.round((y-Pl.y0)*16);if(px<0||py<0||px>=S0||py>=Pl.H0||F[px+py*S0]<=.66)return false;return!solid[Math.floor(x)+Math.floor(y)*W]};
-  G.stPl=Pl;if(G.stF!==draw.fn){G.stF=draw.fn;const dt=Math.min(.05,Math.max(0,t-(G.stT??t)));G.stT=t;const wd=state==='play'&&G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W];
+  G.stPl=Pl;for(const S of G.striders)if(!S.pl){const px=Math.round((S.x-Pl.x0)*16),py=Math.round((S.y-Pl.y0)*16);if(ok(S.x,S.y)||px>=0&&py>=0&&px<S0&&py<Pl.H0&&F[px+py*S0]>.2)S.pl=Pl}/* a tiny pool's one may stand nearer its shore *//* each strider belongs to the body of water it stands on: every pond runs and draws its own */const mine=G.striders.filter(S=>S.pl===Pl);if(Pl.stF!==draw.fn){Pl.stF=draw.fn;const dt=Math.min(.05,Math.max(0,t-(Pl.stT??t)));Pl.stT=t;const wd=state==='play'&&G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W];
     /* they lie completely still on the water until you set foot in their pond; then they wake and move for good (owner, Dec 10) */if(wd&&P.x>=Pl.x0&&P.y>=Pl.y0&&P.x<Pl.x0+S0/16&&P.y<Pl.y0+Pl.H0/16)Pl.awake=1;
-    if(Pl.awake)for(const S of G.striders){if(S.dead)continue;const dp=Math.hypot(S.x-P.x,S.y-P.y);S.T-=dt;S.ph+=dt;S.cd-=dt;S.dc=(S.dc||0)-dt;S.ex=(S.ex||0)-dt;S.fl=(S.fl||0)-dt;if(!S.big&&wd&&dp<2.6&&S.T>.12&&S.ph>.35)S.T=0;/* you wade close: it bolts */
+    if(Pl.awake)for(const S of mine){if(S.dead)continue;const dp=Math.hypot(S.x-P.x,S.y-P.y);S.T-=dt;S.ph+=dt;S.cd-=dt;S.dc=(S.dc||0)-dt;S.ex=(S.ex||0)-dt;S.fl=(S.fl||0)-dt;if(!S.big&&wd&&dp<2.6&&S.T>.12&&S.ph>.35)S.T=0;/* you wade close: it bolts */
       if(S.big){/* the big one hunts you while you wade: it rows in, stops and rears (a pink lane on the water shows its line), then shoots at you and stabs with its beak, then backs off (owner, Dec 9) */
         const hn=wd&&dp<6.5&&!(P.hp<=0);if(!hn&&S.st)S.st=0;
         if(S.st===1){S.vx*=.8;S.vy*=.8;S.h=Math.atan2(P.y-S.y,P.x-S.x);S.lh=S.h;if(S.T<=0){S.st=2;S.T=.5;S.ph=0;S.vx=Math.cos(S.h)*8;S.vy=Math.sin(S.h)*8;S.rg=S.rg||[];for(const sg of[-1,1])S.rg.push({x:S.x-Math.sin(S.h)*sg*.5,y:S.y+Math.cos(S.h)*sg*.5,b:t})}}
@@ -25,11 +25,11 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
         const sx=(S.x-Pl.x0)*16,sy=(S.y-Pl.y0)*16,sv=Math.hypot(S.vx,S.vy),R=S.big?10:4/* the big one ploughs a wide lane through the scum (owner, Dec 9) */;for(let cy=(sy-R)>>3;cy<=(sy+R)>>3;cy++)for(let cx=(sx-R)>>3;cx<=(sx+R)>>3;cx++){const L=AB.get(cx+cy*4096);if(L)for(const a of L){const ex=a.x+a.dx-sx,ey=(a.y+a.dy-sy)*1.25,d=Math.hypot(ex,ey)+.01;if(d>=R)continue;const f=(R-d)/R;const kb=S.big?2.2:1;a.vx+=(ex/d*f*.25+S.vx*16/60*f*.12)*kb;a.vy+=(ey/d*f*.2+S.vy*16/60*f*.12)*kb;a.s=Math.max(a.s,f*(.15+Math.min(.2,sv*.05)));if(!a.on){a.on=1;AC.push(a)}}}}
       const k=Math.exp(-2.6*dt);S.vx*=k;S.vy*=k;if(S.rg)for(let q=S.rg.length-1;q>=0;q--)if(t-S.rg[q].b>1)S.rg.splice(q,1)}
     /* no two striders share the water: legs never cross another's (owner, Dec 9); one that runs into another stops and soon looks again */
-    const L=G.striders;for(let i=0;i<L.length;i++){const A=L[i];if(A.dead)continue;for(let j=i+1;j<L.length;j++){const B=L[j];if(B.dead)continue;const R=(A.big?1:.6)+(B.big?1:.6),dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);if(d>=R)continue;const ux=d>1e-4?dx/d:1,uy=d>1e-4?dy/d:0,o=(R-d)/2;
+    const L=mine;for(let i=0;i<L.length;i++){const A=L[i];if(A.dead)continue;for(let j=i+1;j<L.length;j++){const B=L[j];if(B.dead)continue;const R=(A.big?1:.6)+(B.big?1:.6),dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);if(d>=R)continue;const ux=d>1e-4?dx/d:1,uy=d>1e-4?dy/d:0,o=(R-d)/2;
       if(ok(A.x-ux*o,A.y-uy*o)){A.x-=ux*o;A.y-=uy*o}if(ok(B.x+ux*o,B.y+uy*o)){B.x+=ux*o;B.y+=uy*o}for(const[S,sg]of[[A,-1],[B,1]]){const vn=(S.vx*ux+S.vy*uy)*sg;if(vn<0){S.vx-=vn*ux*sg;S.vy-=vn*uy*sg;if(S.st!==2)S.T=Math.min(S.T,.15+Math.random()*.2)}}}}}
   const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S0||y>=Pl.H0)return;if(c==='#000000'){if(GB)G.stB.push(x,y,GB);c='#4e4e56'}g.fillStyle=c;g.fillRect(x,y,1,1)},
     line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)};
-  G.stE=[];G.stB=[];let GB=null;  for(const S of G.striders){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
+  G.stE=[];G.stB=[];let GB=null;  for(const S of mine){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
     /* dark grey like the abbey's striders, lit the same way: grey in your light, dimmer past it, black in the dark; kept through the palette so it stays grey */
     const dT=Math.hypot(LX-S.x,LY-S.y),I=sightClr(P.x,P.y,S.x,S.y)?Math.max(0,1-dT/9.5)*.5:0;GB=UNLIT||I>.22?'#4e4e56':I>.09?'#33333a':I>.025?'#1e1e21':null;
     stridDraw(S,cx,cy,px,line,(x,y)=>G.stE.push(x,y))}}
@@ -52,7 +52,7 @@ function stridDraw(S,cx,cy,px,line,eye){
 // the big strider takes flame and the sword (update.js); it bursts on the water when it dies
 /* big striders are good at dodging (owner, Dec 9): as your blade or flame reaches one, it darts off sideways and takes nothing, then needs a moment
 // before it can dodge again (S.dc). It can't dodge mid-lunge or for a moment right after it stabs you (S.ex): those are the times to hit it */
-function stridDodge(S){if(!S.big||S.dc>0||S.ex>0||S.st===2)return false;const Pl=gard.stPl;if(!Pl||!Pl.awake)return false;
+function stridDodge(S){if(!S.big||S.dc>0||S.ex>0||S.st===2)return false;const Pl=S.pl||gard.stPl;if(!Pl||!Pl.awake)return false;
   const ok=(x,y)=>{const px=Math.round((x-Pl.x0)*16),py=Math.round((y-Pl.y0)*16);if(px<0||py<0||px>=Pl.W0||py>=Pl.H0||Pl.F[px+py*Pl.W0]<=.66)return false;return!solid[Math.floor(x)+Math.floor(y)*W]};
   const a=Math.atan2(S.y-P.y,S.x-P.x);let best=null;for(const da of[1.4,-1.4,.8,-.8,0,2.2,-2.2]){const h=a+(Math.random()<.5?da:-da),x=S.x+Math.cos(h)*.9,y=S.y+Math.sin(h)*.9;if(ok(x,y)&&ok(S.x+Math.cos(h)*.45,S.y+Math.sin(h)*.45)){best=h;S.x=x;S.y=y;break}}if(best==null)return false;
   S.h=best;S.vx=Math.cos(best)*7;S.vy=Math.sin(best)*7;S.ph=0;if(S.st===1){S.T=Math.max(S.T,.25)}else{S.st=4;S.T=.35}/* dodging while it rears, it keeps its aim and still lunges */S.dc=S.dm=.45+Math.random()*.15;S.rg=S.rg||[];for(const sg of[-1,1])S.rg.push({x:S.x-Math.sin(best)*sg*.5,y:S.y+Math.cos(best)*sg*.5,b:t});return true}
