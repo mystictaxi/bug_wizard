@@ -46,6 +46,6 @@ function gmilliSprite(ai,fr,type,gp){const key=((ai*4+fr)*3+type)*4+gp;let c=GMS
     for(const sd of[-1,1]){const p0=[3,sd*1.7],p1=[7.4,sd*(3.6+op*2.4)],p2=[10.8-op*.8,sd*(gp===3?-.3:1+op*2.2)];for(let k=0;k<=24;k++){const u=k/24,a=(1-u)*(1-u),b=2*u*(1-u),c=u*u;disc(a*p0[0]+b*p1[0]+c*p2[0],a*p0[1]+b*p1[1]+c*p2[1],1.3*(1-u)+.35)}
       const mx=.25*p0[0]+.5*p1[0]+.25*p2[0],my=.25*p0[1]+.5*p1[1]+.25*p2[1];line([[mx,my],[mx+.9,my-sd*1.5]],K)/* the tooth */}
     blob(3.8,4.2,.4,K);blob(3,3.4,.4,B);line([[-1.4,-2.6],[-1.4,2.6]],R);
-    /* two eyes, never touching (one blob read badly) */const e1=P2(1.8,-2),e2=P2(1.8,2);let x1=Math.floor(e1[0]),y1=Math.floor(e1[1]),x2=Math.floor(e2[0]),y2=Math.floor(e2[1]);if(Math.abs(x1-x2)<2&&Math.abs(y1-y2)<2){if(Math.abs(ca)>Math.abs(sa)){y1-=1;y2+=1}else{x1-=1;x2+=1}}
-    g.fillStyle=NESA?'#39ff14':'#8a9cc8';g.fillRect(x1,y1,1,1);g.fillRect(x2,y2,1,1)}
+    /* two eyes, never touching (one blob read badly) */const e1=P2(2,-2.3),e2=P2(2,2.3);let x1=Math.floor(e1[0]),y1=Math.floor(e1[1]),x2=Math.floor(e2[0]),y2=Math.floor(e2[1]);x1-=1;y1-=1;x2-=1;y2-=1;if(Math.abs(x1-x2)<3&&Math.abs(y1-y2)<3){if(Math.abs(ca)>Math.abs(sa)){y1-=1;y2+=1}else{x1-=1;x2+=1}}/* two-pixel eyes, a gap between */
+    g.fillStyle=NESA?'#39ff14':'#8a9cc8';g.fillRect(x1,y1,2,2);g.fillRect(x2,y2,2,2)}
   const id=g.getImageData(0,0,S,S),d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>110?255:0;g.putImageData(id,0,0);GMSPR.set(key,c);return c}
