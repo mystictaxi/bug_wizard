@@ -14,9 +14,9 @@ const RIDE_TALK=[
 // the crawl before the ride: black, the words rising slowly up the view. '' is a gap between paragraphs
 const RIDE_CRAWL=['Long ago, something fell from the sky and crashed into the sea.','','Soon after, the sea turned to poison.','',
   'The poison spread across the world, killing or twisting all it touched. Nature evolved to survive in this new toxic realm. Most people did not.','',
-  'Your mother believed the thing at the bottom of the sea was the source of the poison. She spent her life searching for it.','',
-  'She found where it lay, but years of breathing the poison mist took her before she could reach it.','',
-  'Now you, her only child, are on your way to finish what she started.'];
+  'Your father believed the thing at the bottom of the sea was the source of the poison. He spent his life searching for it.','',
+  'He found where it lay, but years of breathing the poison mist took him before he could reach it.','',
+  'Now you, his only child, are on your way to finish what he started.'];
 const RIDE_CRAWL_COL='#9a4ad8';/* the poison bar's purple, as in the title */
 const RIDE_STOP=[{who:'driver',look:1,text:"I WON'T GO ANY FURTHER."}];
 const RIDE_WHO={driver:{name:'DRIVER',face:'driver'},you:{name:'YOU',face:'you'}};
