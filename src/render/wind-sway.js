@@ -7,6 +7,10 @@
 //   swayOff(h, bend, amp, curve)  sideways shift in art px of a row h (0 root .. 1 top) at bend -1..1, amp art px at the top
 //   swaySpr(c, bend, o)           the sprite c leant by bend; o: {amp, curve, root, mask}; cached per whole-pixel lean
 //   swayBend(x, y, sd)            the bend at a spot: the wind there (windAt, gusts rolling across the map) plus the thing's own flutter
+/* how hard the wind blows the plants: wind scales the breeze and gusts in the grass's bend (gBend), swing the waves rolling
+   through it on top of the steady lean (so the grass whips back and forth, not just leans further), amp how far a full bend
+   carries a tuft's top (times the old drawn pose's reach, and at least min art px so the short tufts move too), leaf how much sooner bushes and ivy flutter harder */
+const WIND_SWAY={wind:1.2,swing:2.2,amp:1.8,min:4,leaf:1.6};
 function swayOff(h,bend,amp,curve){return Math.round(bend*amp*Math.pow(Math.max(0,Math.min(1,h)),curve??1.6))}
 function swaySpr(c,bend,o){o=o||{};const w=c.width,h=c.height;let D=c._swd;if(!D){D=c._swd=c.getContext('2d').getImageData(0,0,w,h).data;let t0=h,b0=0;for(let q=0;q<w*h;q++)if(D[q*4+3]>0){const y=(q/w)|0;if(y<t0)t0=y;if(y>b0)b0=y}c._swt=t0;c._swb=b0}
   const t0=c._swt,b0=o.root??c._swb,amp=o.amp??Math.max(1,Math.round((b0-t0)*.22)),cv=o.curve??1.6,tip=Math.round(bend*amp);
@@ -23,7 +27,7 @@ function swayTip(c){const w=c.width,h=c.height,D=c.getContext('2d').getImageData
 /* a sprite set (its look a, and its tint layers c, k, w where it has them) leant together, cached per whole pixel */
 function swaySet(sp,bend,amp,curve){const tip=Math.round(Math.max(-1,Math.min(1,bend))*amp),C=sp._sws||(sp._sws={});let o=C[tip];if(o)return o;o=C[tip]={};const op={amp,curve};for(const k of['a','c','k','w'])if(sp[k])o[k]=swaySpr(sp[k],tip/amp,op);return o}
 /* grass and plants: one upright sprite (the middle of a 9-bend row) leant by b (-4..4), a full bend reaching as far as the old drawn pose did */
-function swayRow(row,b){const up=row[4],amp=row._swa||(row._swa=Math.max(1,Math.round(Math.abs(swayTip(row[8].a)-swayTip(up.a)))));return swaySet(up,b/4,amp,1.6)}
+function swayRow(row,b){const up=row[4],a0=row._swa||(row._swa=Math.max(1,Math.abs(swayTip(row[8].a)-swayTip(up.a)))),amp=Math.max(WIND_SWAY.min,Math.round(a0*WIND_SWAY.amp));return swaySet(up,b/4,amp,1.6)}
 // Leaf flutter, for things that should not lean as a whole (bushes, ivy): the body stays put and small clumps of leaves twitch a pixel
 // back and forth, each clump on its own beat, more of them and further near the top and in a gust. Shader form: clump = floor(p / 4),
 // offset = round(lvl * h * sin(step * PI/4 + hash(clump) * 2PI)), read the source at p - offset.
@@ -37,4 +41,4 @@ function leafFlutter(c,step,lvl){const w=c.width,h=c.height;let D=c._swd;if(!D){
   g.putImageData(im,0,0);return C[key]=out}
 function leafSet(sp,step,lvl){const C=sp._lfs||(sp._lfs={}),key=(step&7)*3+lvl;let o=C[key];if(o)return o;o=C[key]={};for(const k of['a','c','k','w'])if(sp[k])o[k]=leafFlutter(sp[k],step,lvl);return o}
 /* the beat and strength of the flutter at a spot from the wind there (w: windAt), sd keeps neighbours off each other's beat */
-function leafBeat(w,sd){const a=Math.abs(w);return[Math.floor(t*(3+4*a)+sd%8)&7,a<.25?0:a<1.1?1:2]}
+function leafBeat(w,sd){const a=Math.abs(w)*WIND_SWAY.leaf;return[Math.floor(t*(3+4*a)+sd%8)&7,a<.25?0:a<1.1?1:2]}

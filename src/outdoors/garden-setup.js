@@ -13,6 +13,7 @@ function windTick(dt){const W2=WIND;W2.wob=.5+.5*Math.sin(t*.13+1.3)*Math.sin(t*
   if(W2.next<=0&&!W2.up){/* (hold ends a hair below zero: never gate the next gust on it, or there is only ever one) */W2.up=1;W2.peak=1.5+Math.random()*.8;W2.hold=2.5+Math.random()*4.5;W2.next=4+Math.random()*8}
   const target=W2.up?W2.peak:0;if(W2.up&&W2.g>=W2.peak-.02){W2.hold-=dt;if(W2.hold<=0)W2.up=0}
   W2.g+=(target-W2.g)*Math.min(1,dt*(W2.up?1.8:.45));W2.ph+=dt*(1+W2.g*1.9+W2.wob*.35)}
+/* the steady part of the wind's lean (windAt without its rolling waves) */const windBase=()=>.48+WIND.wob*.25+WIND.g*.8;
 const windAt=(x,y)=>{const g=WIND.g,b=.48+WIND.wob*.25,P2=WIND.ph;return b+g*.8+(.32+g*.5)*Math.sin(x*.21-P2*1.25+Math.sin(y*.13+P2*.21)*2)+(.16+g*.12)*Math.sin(x*.07+y*.05-P2*.45)+(.06+g*.08)*Math.sin(x*.9-P2*3.1+y*.4)};// a lean east plus waves rolling across
 const ghs=(a,b,c)=>{let h=(Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul((c|0)+7,83492791))>>>0;h^=h>>>13;h=Math.imul(h,1274126177)>>>0;h^=h>>>16;return(h>>>0)/4294967296};
 const gRng=sd=>{let h=(sd>>>0)||1;return()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296};

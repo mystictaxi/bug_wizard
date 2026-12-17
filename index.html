@@ -9222,6 +9222,7 @@ function windTick(dt){const W2=WIND;W2.wob=.5+.5*Math.sin(t*.13+1.3)*Math.sin(t*
   if(W2.next<=0&&!W2.up){/* (hold ends a hair below zero: never gate the next gust on it, or there is only ever one) */W2.up=1;W2.peak=1.5+Math.random()*.8;W2.hold=2.5+Math.random()*4.5;W2.next=4+Math.random()*8}
   const target=W2.up?W2.peak:0;if(W2.up&&W2.g>=W2.peak-.02){W2.hold-=dt;if(W2.hold<=0)W2.up=0}
   W2.g+=(target-W2.g)*Math.min(1,dt*(W2.up?1.8:.45));W2.ph+=dt*(1+W2.g*1.9+W2.wob*.35)}
+/* the steady part of the wind's lean (windAt without its rolling waves) */const windBase=()=>.48+WIND.wob*.25+WIND.g*.8;
 const windAt=(x,y)=>{const g=WIND.g,b=.48+WIND.wob*.25,P2=WIND.ph;return b+g*.8+(.32+g*.5)*Math.sin(x*.21-P2*1.25+Math.sin(y*.13+P2*.21)*2)+(.16+g*.12)*Math.sin(x*.07+y*.05-P2*.45)+(.06+g*.08)*Math.sin(x*.9-P2*3.1+y*.4)};// a lean east plus waves rolling across
 const ghs=(a,b,c)=>{let h=(Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul((c|0)+7,83492791))>>>0;h^=h>>>13;h=Math.imul(h,1274126177)>>>0;h^=h>>>16;return(h>>>0)/4294967296};
 const gRng=sd=>{let h=(sd>>>0)||1;return()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296};
@@ -9962,7 +9963,7 @@ function gDrawBush(Bu){const A=gBushArt(Bu),u=Math.max(1,Math.round(TS/16)),wx=B
 // how the grass leans: the wind, pushed aside where you or a bug stand, and where you've just walked (it springs back)
 /* the grass and plants are drawn upright once and leant by the wind in code (swayRow, src/render/wind-sway.js); gB5 picks one of the old five drawn poses (the sway test bench) */
 function gB5(b){return Math.max(-4,Math.min(4,Math.round(b/2)*2))+4}
-function gBend(x,y){let b=windAt(x,y)*1.05;for(const B of beetles){if(B.dead)continue;const ex=x-B.x;if(Math.abs(ex)>1.6)continue;const d6=Math.hypot(ex,(y-B.y)*1.3);if(d6<1.5)b+=Math.sign(ex||1)*(1.5-d6)*5}/* a beetle shoulders the grass aside like you do */if(typeof rollers!=='undefined')for(const R of rollers){if(R.st==='die')continue;const ex=x-R.x;if(Math.abs(ex)>1.3)continue;const d7=Math.hypot(ex,(y-R.y)*1.3);if(d7<1.2)b+=Math.sign(ex||1)*(1.2-d7)*5}/* so does a spike ball rolling through */for(const D of gard.deer||[]){const ex=x-D.x;if(Math.abs(ex)>1.2)continue;const d5=Math.hypot(ex,(y-D.y)*1.6);if(d5<1)b+=Math.sign(ex||1)*(1-d5)*3.6}const dx=x-P.x,dy=(y-P.y)*1.4,d=Math.hypot(dx,dy);if(d<1.15)b+=Math.sign(dx||1)*(1.15-d)*4.2;
+function gBend(x,y){const wm=windBase();let b=(wm+(windAt(x,y)-wm)*WIND_SWAY.swing)*1.05*WIND_SWAY.wind;for(const B of beetles){if(B.dead)continue;const ex=x-B.x;if(Math.abs(ex)>1.6)continue;const d6=Math.hypot(ex,(y-B.y)*1.3);if(d6<1.5)b+=Math.sign(ex||1)*(1.5-d6)*5}/* a beetle shoulders the grass aside like you do */if(typeof rollers!=='undefined')for(const R of rollers){if(R.st==='die')continue;const ex=x-R.x;if(Math.abs(ex)>1.3)continue;const d7=Math.hypot(ex,(y-R.y)*1.3);if(d7<1.2)b+=Math.sign(ex||1)*(1.2-d7)*5}/* so does a spike ball rolling through */for(const D of gard.deer||[]){const ex=x-D.x;if(Math.abs(ex)>1.2)continue;const d5=Math.hypot(ex,(y-D.y)*1.6);if(d5<1)b+=Math.sign(ex||1)*(1-d5)*3.6}const dx=x-P.x,dy=(y-P.y)*1.4,d=Math.hypot(dx,dy);if(d<1.15)b+=Math.sign(dx||1)*(1.15-d)*4.2;
   for(const q of gard.trail){const ex=x-q.x,d2=Math.hypot(ex,(y-q.y)*1.4);if(d2<.85)b+=Math.sign(ex||1)*(.85-d2)*2.6*(1-q.a/1.6)}
   for(const m of mites){if(m.dead||m.fly)continue;const ex=x-m.x;if(Math.abs(ex)>1.3)continue;const rr=m.kind==='big'||m.kind==='milli'||m.kind==='slug'?1.25:1.05,/* bugs push the grass aside as you do */d3=Math.hypot(ex,(y-m.y)*1.4);if(d3<rr)b+=Math.sign(ex||1)*(rr-d3)*4.2}
   for(const q of gard.btr||[]){const ex=x-q.x;if(Math.abs(ex)>.7)continue;const d4=Math.hypot(ex,(y-q.y)*1.4);if(d4<.6)b+=Math.sign(ex||1)*(.6-d4)*2.2*(1-q.a/1)}
@@ -10089,6 +10090,10 @@ function gardenDrips(){dripSpots.length=0;for(const T of gard.trees)for(let q=0;
 //   swayOff(h, bend, amp, curve)  sideways shift in art px of a row h (0 root .. 1 top) at bend -1..1, amp art px at the top
 //   swaySpr(c, bend, o)           the sprite c leant by bend; o: {amp, curve, root, mask}; cached per whole-pixel lean
 //   swayBend(x, y, sd)            the bend at a spot: the wind there (windAt, gusts rolling across the map) plus the thing's own flutter
+/* how hard the wind blows the plants: wind scales the breeze and gusts in the grass's bend (gBend), swing the waves rolling
+   through it on top of the steady lean (so the grass whips back and forth, not just leans further), amp how far a full bend
+   carries a tuft's top (times the old drawn pose's reach, and at least min art px so the short tufts move too), leaf how much sooner bushes and ivy flutter harder */
+const WIND_SWAY={wind:1.2,swing:2.2,amp:1.8,min:4,leaf:1.6};
 function swayOff(h,bend,amp,curve){return Math.round(bend*amp*Math.pow(Math.max(0,Math.min(1,h)),curve??1.6))}
 function swaySpr(c,bend,o){o=o||{};const w=c.width,h=c.height;let D=c._swd;if(!D){D=c._swd=c.getContext('2d').getImageData(0,0,w,h).data;let t0=h,b0=0;for(let q=0;q<w*h;q++)if(D[q*4+3]>0){const y=(q/w)|0;if(y<t0)t0=y;if(y>b0)b0=y}c._swt=t0;c._swb=b0}
   const t0=c._swt,b0=o.root??c._swb,amp=o.amp??Math.max(1,Math.round((b0-t0)*.22)),cv=o.curve??1.6,tip=Math.round(bend*amp);
@@ -10105,7 +10110,7 @@ function swayTip(c){const w=c.width,h=c.height,D=c.getContext('2d').getImageData
 /* a sprite set (its look a, and its tint layers c, k, w where it has them) leant together, cached per whole pixel */
 function swaySet(sp,bend,amp,curve){const tip=Math.round(Math.max(-1,Math.min(1,bend))*amp),C=sp._sws||(sp._sws={});let o=C[tip];if(o)return o;o=C[tip]={};const op={amp,curve};for(const k of['a','c','k','w'])if(sp[k])o[k]=swaySpr(sp[k],tip/amp,op);return o}
 /* grass and plants: one upright sprite (the middle of a 9-bend row) leant by b (-4..4), a full bend reaching as far as the old drawn pose did */
-function swayRow(row,b){const up=row[4],amp=row._swa||(row._swa=Math.max(1,Math.round(Math.abs(swayTip(row[8].a)-swayTip(up.a)))));return swaySet(up,b/4,amp,1.6)}
+function swayRow(row,b){const up=row[4],a0=row._swa||(row._swa=Math.max(1,Math.abs(swayTip(row[8].a)-swayTip(up.a)))),amp=Math.max(WIND_SWAY.min,Math.round(a0*WIND_SWAY.amp));return swaySet(up,b/4,amp,1.6)}
 // Leaf flutter, for things that should not lean as a whole (bushes, ivy): the body stays put and small clumps of leaves twitch a pixel
 // back and forth, each clump on its own beat, more of them and further near the top and in a gust. Shader form: clump = floor(p / 4),
 // offset = round(lvl * h * sin(step * PI/4 + hash(clump) * 2PI)), read the source at p - offset.
@@ -10119,7 +10124,7 @@ function leafFlutter(c,step,lvl){const w=c.width,h=c.height;let D=c._swd;if(!D){
   g.putImageData(im,0,0);return C[key]=out}
 function leafSet(sp,step,lvl){const C=sp._lfs||(sp._lfs={}),key=(step&7)*3+lvl;let o=C[key];if(o)return o;o=C[key]={};for(const k of['a','c','k','w'])if(sp[k])o[k]=leafFlutter(sp[k],step,lvl);return o}
 /* the beat and strength of the flutter at a spot from the wind there (w: windAt), sd keeps neighbours off each other's beat */
-function leafBeat(w,sd){const a=Math.abs(w);return[Math.floor(t*(3+4*a)+sd%8)&7,a<.25?0:a<1.1?1:2]}
+function leafBeat(w,sd){const a=Math.abs(w)*WIND_SWAY.leaf;return[Math.floor(t*(3+4*a)+sd%8)&7,a<.25?0:a<1.1?1:2]}
 // Test bench for wind sway: a row of the forest's plants on a bare floor, either as drawn now (a sprite per bend, gB5's five poses;
 // bushes three flutter frames) or as one upright sprite leant by swaySpr. Off unless SWAYTEST is set (capture recipe wind-sway.json).
 //   SWAYTEST={mode:'drawn'|'sway', f:frame, x, y, cam:[x,y]} f drives the wind (15 a second) so two captures at the same f see the same gust
