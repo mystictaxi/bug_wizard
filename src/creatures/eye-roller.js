@@ -70,10 +70,10 @@ function rolMove(e,pr,dt,ram){
   if(!ram){/* on the ring: its place is pinned to the ring's centre (its spot idling, you once it has seen you) and it goes there directly, so it keeps circling you as you move */
     const a=pr.ph+e.sl*Math.PI,rr=RL.RING+(pr.ri||0)*RL.RSTEP,tx=pr.cx+Math.cos(a)*rr,ty=pr.cy+Math.sin(a)*rr,dx=tx-e.x,dy=ty-e.y,dd=Math.hypot(dx,dy),cap=(e.st==='sleep'?RL.V*.7:RL.V*1.7)*dt,st=Math.min(dd,Math.max(cap*.25,dd*Math.min(1,dt*7)),cap);
     let ox=e.x,oy=e.y;if(dd>1e-4){let mx=dx/dd*st,my=dy/dd*st;if(!sightClr(e.x,e.y,tx,ty)){const[rx,ry]=rolRing(e,pr),rl=Math.hypot(rx,ry)||1;mx=rx/rl*st;my=ry/rl*st}
-      if(rolFree(e.x+mx,e.y))e.x+=mx;if(rolFree(e.x,e.y+my))e.y+=my}
+      if(rolGo(e,e.x+mx,e.y))e.x+=mx;if(rolGo(e,e.x,e.y+my))e.y+=my}
     e.vx=(e.x-ox)/Math.max(dt,1e-4);e.vy=(e.y-oy)/Math.max(dt,1e-4);const sp=Math.hypot(e.vx,e.vy);if(sp>.2)e.h=Math.atan2(e.vy,e.vx);e.fr=(e.fr||0)+dt*sp*2.2;return}
   const[sx,sy]=steerH(e.x,e.y,P.x,P.y),l=Math.hypot(sx,sy)||1,v=RL.V*1.1,ac=Math.min(1,dt*8);e.vx+=(sx/l*v-e.vx)*ac;e.vy+=(sy/l*v-e.vy)*ac;
-  const nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;if(rolFree(nx,e.y))e.x=nx;else e.vx*=-.3;if(rolFree(e.x,ny))e.y=ny;else e.vy*=-.3;
+  const nx=e.x+e.vx*dt,ny=e.y+e.vy*dt;if(rolGo(e,nx,e.y))e.x=nx;else e.vx*=-.3;if(rolGo(e,e.x,ny))e.y=ny;else e.vy*=-.3;
   const sp=Math.hypot(e.vx,e.vy);if(sp>.2)e.h=Math.atan2(e.vy,e.vx);e.fr=(e.fr||0)+dt*sp*2.2/* the spikes turn as fast as it goes */}
 /* no clear line to its place on the ring (a trunk between): it works round the ring instead, out to it or in to it */
 function rolRing(e,pr){const rr=RL.RING+(pr.ri||0)*RL.RSTEP,dx=e.x-pr.cx,dy=e.y-pr.cy,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,k=Math.max(-1.5,Math.min(1.5,(rr-d)*1.5));return[-uy+ux*k,ux+uy*k]}
@@ -82,6 +82,8 @@ function rolBored(e,pr){pr.cool=t+RL.COOL;pr.ri=0;let best=null;
   for(let i=0;i<80&&!best;i++){const a=Math.atan2(pr.cy-P.y,pr.cx-P.x)+(Math.random()-.5)*(i<30?2.4:6.283)/* away from you if it can, any way if not */,r=10+Math.random()*5,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;let ok=rolFree(x,y);for(let k=0;ok&&k<8;k++){const b=k/8*6.283;ok=rolFree(x+Math.cos(b)*RL.RING,y+Math.sin(b)*RL.RING)}if(ok)best=[x,y]}
   if(best){pr.hx=best[0];pr.hy=best[1]}{const M=rollers.filter(o=>o.pr===pr&&rollerLive(o));if(M.length){pr.cx=M.reduce((s,o)=>s+o.x,0)/M.length;pr.cy=M.reduce((s,o)=>s+o.y,0)/M.length}}
   for(const o of rollers)if(o.pr===pr&&rollerLive(o)){o.st='sleep';o.k=0;o.ram=0;o.chg=0;o.t2=0}}
+/* a step it may take: clear ground; a ledge stops it from below, but it rolls off a lip from the top */
+function rolGo(e,x,y){if(!rolFree(x,y))return false;if(!LDG)return true;const a=Math.floor(e.x)+Math.floor(e.y)*W,b=Math.floor(x)+Math.floor(y)*W;return a===b||ldgOk(a,b)>0}
 function rolStudio(e){const a=STUDIO.anim||'idle';if(a==='walk'){e.st='roll';e.fr=(e.fr||0)+1/60*9}else{e.st=a==='shut'?'shut':'stare';e.fr=0}}
 function rollerUpdate(dt){if(!rollers.length)return;
   for(const e of rollers){e.flash-=dt;e.k+=dt;e.cd-=dt;e.tk-=dt;e.chg-=dt;if(e.studio){rolStudio(e);continue}if(e.pin)continue;
@@ -107,6 +109,6 @@ function rollerUpdate(dt){if(!rollers.length)return;
     /* the spikes: touching it hurts; rolling into you knocks you back */
     if(d<RL.BODY+.35&&e.cd<=0){e.cd=.9;hurtPlayer(1);const kb=e.st==='roll'?7:4;P.vx=Math.cos(toP)*kb;P.vy=Math.sin(toP)*kb;shake=Math.max(shake,.3);burst(P.x,P.y,5,'#7c3a5a',2.5);if(e.st==='roll'){e.vx*=-.4;e.vy*=-.4;e.ram=0;e.rc=RL.RAMC}}
     if(e.ram<=0&&e.ram>-dt*1.5)e.rc=Math.max(e.rc,RL.RAMC)/* a ram that missed: back to the ring for a moment */
-    if(d<RL.BODY+.3&&d>0){const p=RL.BODY+.3-d,nx=e.x-Math.cos(toP)*p,ny=e.y-Math.sin(toP)*p;if(rolFree(nx,ny)){e.x=nx;e.y=ny}}
-    for(const o of rollers)if(o!==e&&rollerLive(o)){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<1.3&&dd>0){const p=(1.3-dd)*.5;if(rolFree(e.x+dx/dd*p,e.y+dy/dd*p)){e.x+=dx/dd*p;e.y+=dy/dd*p}}}}
+    if(d<RL.BODY+.3&&d>0){const p=RL.BODY+.3-d,nx=e.x-Math.cos(toP)*p,ny=e.y-Math.sin(toP)*p;if(rolGo(e,nx,ny)){e.x=nx;e.y=ny}}
+    for(const o of rollers)if(o!==e&&rollerLive(o)){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<1.3&&dd>0){const p=(1.3-dd)*.5;if(rolGo(e,e.x+dx/dd*p,e.y+dy/dd*p)){e.x+=dx/dd*p;e.y+=dy/dd*p}}}}
   rollers=rollers.filter(e=>!e.gone)}
