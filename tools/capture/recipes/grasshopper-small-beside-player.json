@@ -1,0 +1,66 @@
+{
+ "title": "Grasshoppers beside the player: big and small",
+ "note": "The small kind (about 0.6 the size, same art grid, 1-px legs) mixed in with the big one, half and half. Idle, walk steps, crouch, leap.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  6,
+  5
+ ],
+ "zoom": 3,
+ "anchor": "[P.x+1.2,P.y-.4]",
+ "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;rollers.length=0;mites.length=0;P.auto=0;P.vx=P.vy=0;P.d8=2;spawnSmall('ghop',P.x+2.4,P.y+.1,null);{const m=mites[mites.length-1];m.pin=1;m.small=0;m.x=P.x+2.4;m.y=P.y+.1;m.hz=0;m.gst=null;m.spd=0;m.step=0;window.GM=m};spawnSmall('ghop',P.x+2.4,P.y+1.2,null);{const m=mites[mites.length-1];m.pin=1;m.small=1;m.x=P.x+2.4;m.y=P.y+1.2;m.hz=0;m.gst=null;m.spd=0;m.step=0;window.GS=m}",
+ "rows": [
+  {
+   "label": "S",
+   "js": "GM.h=Math.PI/2;GS.h=GM.h"
+  },
+  {
+   "label": "SE",
+   "js": "GM.h=Math.PI/4;GS.h=GM.h"
+  },
+  {
+   "label": "E",
+   "js": "GM.h=0;GS.h=GM.h"
+  },
+  {
+   "label": "NE",
+   "js": "GM.h=-Math.PI/4;GS.h=GM.h"
+  },
+  {
+   "label": "N",
+   "js": "GM.h=-Math.PI/2;GS.h=GM.h"
+  },
+  {
+   "label": "W (mirrored)",
+   "js": "GM.h=Math.PI;GS.h=GM.h"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Idle",
+   "js": ""
+  },
+  {
+   "label": "Step",
+   "js": "GM.spd=GS.spd=1;GM.step=GS.step=1"
+  },
+  {
+   "label": "Other step",
+   "js": "GM.spd=GS.spd=1;GM.step=GS.step=3"
+  },
+  {
+   "label": "Crouch",
+   "js": "GM.gst=GS.gst='crouch'"
+  },
+  {
+   "label": "Leap",
+   "js": "GM.gst=GS.gst='air';GM.hz=GS.hz=.6"
+  },
+  {
+   "label": "Player side",
+   "js": "P.d8=0"
+  }
+ ],
+ "settle": 2
+}
