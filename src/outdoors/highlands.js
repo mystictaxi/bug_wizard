@@ -297,7 +297,7 @@ function hlSideBake(SP){const X0=SP.x0*16-16,Y0=(SP.ya-2)*16,PW=(SP.x1-SP.x0+1)*
     inner=gy=>{const e=eAt(gy),v=vAt(gy),u=Math.max(0,(v-.55)/.45),cut=u*u*(3-2*u)*26/* toward its head it bends in across the top's side, so you see it come out on top */;return d>0?(e+1)*16-cut:e*16+cut},
     inB=(gx,gy)=>{if(gy<yN+(gVN(gx/9,SP.sd,4)-.5)*2||gy>=(SP.yz+1)*16)return 0;const a=inner(gy)+(gVN(gy/9,SP.sd,5)-.5)*2;return d>0?gx>=a&&gx<a+32:gx<a&&gx>=a-32};
   for(let py=0;py<PH;py++)for(let px=0;px<PW;px++){const gx=X0+px,gy=Y0+py,q=px+py*PW,v=vAt(gy),hp=Math.round(v*((SP.top-SP.gl)*8-6))/* the drop off its outer side, in px */;
-    if(inB(gx,gy)){own[q]=gy>>4;const up=!inB(gx,gy-1),o1=!inB(gx+d,gy),o2=!inB(gx+2*d,gy),i1=!inB(gx-d,gy);
+    if(inB(gx,gy)){own[q]=Math.max(SP.ya,gy>>4)/* its head's edge, past the top row, goes with that row: drawn after anyone on the ground behind it */;const up=!inB(gx,gy-1),o1=!inB(gx+d,gy),o2=!inB(gx+2*d,gy),i1=!inB(gx-d,gy);
       const ai=inner(gy),outr=d>0?gx-ai>15:ai-gx>15;col[q]=up&&v>.1&&(v<.9||outr)?-2/* its head runs on into the top with no line; past the top's side its end drops to the ground */:i1&&v<.85?-2:o1&&hp>=3?3:ghs(gx,gy,SP.sd)<.06+.28*Math.min(1,v*5,(1-v)*6+.2)?1:-1;if(o1&&hp>=3)rim[q]=1;continue}
     /* its outer side: a strip of the cliff's strata as wide as the drop shows, black past it */
     for(let k=1;k<=Math.min(6,Math.ceil(hp/6))+1;k++)if(inB(gx-d*k,gy)){const wd=Math.min(6,Math.ceil(hp/6));if(hp<3)break;own[q]=gy>>4;col[q]=k>wd?-2:((gy+(k>>1))>>2)&1?1:2;break}}
