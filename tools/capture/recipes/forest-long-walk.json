@@ -1,0 +1,49 @@
+{
+ "title": "Long forest: the walk north to the abbey",
+ "note": "Three times the old walk: the trail from the start (bottom row) up to the abbey's flood (top). Player standing on the trail.",
+ "map": "forest",
+ "look": "nes",
+ "view": "full",
+ "zoom": 0.5,
+ "rows": [
+  {
+   "label": "row 176",
+   "js": "P.x=gard.trailX(176)+.5;P.y=176+.5;camX=P.x;camY=P.y"
+  },
+  {
+   "label": "row 150",
+   "js": "P.x=gard.trailX(150)+.5;P.y=150+.5;camX=P.x;camY=P.y"
+  },
+  {
+   "label": "row 122",
+   "js": "P.x=gard.trailX(122)+.5;P.y=122+.5;camX=P.x;camY=P.y"
+  },
+  {
+   "label": "row 96",
+   "js": "P.x=gard.trailX(96)+.5;P.y=96+.5;camX=P.x;camY=P.y"
+  },
+  {
+   "label": "row 70",
+   "js": "P.x=gard.trailX(70)+.5;P.y=70+.5;camX=P.x;camY=P.y"
+  },
+  {
+   "label": "row 44",
+   "js": "P.x=gard.trailX(44)+.5;P.y=44+.5;camX=P.x;camY=P.y"
+  },
+  {
+   "label": "row 20",
+   "js": "P.x=gard.trailX(20)+.5;P.y=20+.5;camX=P.x;camY=P.y"
+  }
+ ],
+ "cols": [
+  {
+   "label": "CRT off",
+   "js": "RETRO.m=0"
+  },
+  {
+   "label": "CRT on",
+   "js": "RETRO.m=1"
+  }
+ ],
+ "settle": 8
+}
