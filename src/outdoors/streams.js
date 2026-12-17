@@ -14,7 +14,7 @@
 //   step   tiles between a ford's stepping stones     hopT  seconds a hop from stone to stone takes
 //   edge   tiles between the stones along its edges (in the shallows, just breaking the surface)
 //   fleck  scum bits per tile of stream (yellow-green)               ripple  streaks of current per tile (the water's own blues)
-const STRM={soft:1.7,hw:2.5,hwD:2.83,deep:1.5,deepD:1.41,tw:2.9,td:1.45,run:3,ford:2.7,fordL:2.6,fall:2.4,edge:.45,step:2,hopT:.26,bub:.5,fallL:4,amp:1.8,wl:16,spd:1.1,fleck:2.4,ripple:7};
+const STRM={soft:1.7,hw:2.5,hwD:2.5,deep:1.5,deepD:1.41,tw:2.2,td:1.45,run:3,ford:2.7,fordL:2.6,fall:2.4,edge:.25,step:2,hopT:.26,bub:.5,fallL:4,amp:1.8,wl:16,spd:1.1,fleck:2.4,ripple:7};
 const STRM_DS=.25;/* the centre line's sample spacing, tiles */
 function strmMean(a){let s=0;for(const v of a)s+=v;return s/a.length}
 // the forest's stream: in at one side between two terraces, across the trail at a ford, over the terrace nearest the middle by a fall, out at
@@ -80,7 +80,7 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   for(let it=0;it<2;it++)for(const k of S.bk.keys()){if(LDG&&LDG.F[k])continue;const o=[k-1,k+1,k-W,k+W].filter(q=>G.strmId[q]===si+1).length;if(G.strmId[k]===si+1&&o<=1){G.strmId[k]=0;G.strm[k]=0}else if(!G.strmId[k]&&o>=3&&1){G.strmId[k]=si+1;G.strm[k]=1}}
   for(const k of S.bk.keys())if(G.strmId[k]===si+1){flOv[k]=wi;G.grass[k]=0;if(G.weed)G.weed[k]=0}
   // stones along both edges: small, half sunk, a few px into the shallows off the bank, on the bank tiles in loose clumps (none at a ford or a fall)
-  for(const k of S.bk.keys()){if(G.strmId[k]!==si+1)continue;const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q||strmBank(S,q.j*STRM_DS)<.6||rn()>STRM.edge)continue;
+  for(const k of S.bk.keys()){if(G.strmId[k]!==si+1)continue;const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q||strmBank(S,q.j*STRM_DS)<.6||rn()>STRM.edge||S.hs.some(T=>Math.hypot(T.x-x-.5,T.y-y-.5)<12))continue;/* none in sight of the ford: its stones are the only set on screen */
     for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]]){const n=k+a+b*W;if(G.strmId[n]||LDG&&LDG.F[n])continue;stones.push({x:x+.5+a*.32,y:y+.5+b*.32,r:3,sd:(rn()*1e9)>>>0,low:1});break}}
   // the fall: the columns of the ledge's face with the stream on its lip and at its foot
   if(F){const Q=F.run,cs=[];for(let x=F.x-4;x<=F.x+4;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.wf=Q.wf||new Set();Q.swf=Q.swf||new Set();for(const c of cs){Q.wf.add(c);Q.swf.add(c)}{const c0=Math.min(...cs),c1=Math.max(...cs);Q.sf={cx:Q.x0+(c0+c1+1)/2,hw:(c1-c0+1)/2-.2}}/* the curtain is the stream's own width where it meets the lip, whole tiles */S.fall={x:F.x,y:F.l,h:F.h}}}
@@ -121,7 +121,7 @@ function strmBakeF(S,T,x0,y0,W0,H0,F,DN,sd,BK){const G=gard,id=S.id+1,set=new Se
     soft=(M,wx,wy)=>{const ix=Math.floor(wx),iy=Math.floor(wy);let s=0,n=0;for(let b=-RI;b<=RI;b++)for(let a=-RI;a<=RI;a++){const d=Math.hypot(wx-(ix+a+.5),wy-(iy+b+.5))/R;if(d>=1)continue;const w=(1-d*d)*(1-d*d);n+=w;if(M(ix+a,iy+b))s+=w}return s/n};
   for(let ty=y0;ty<y0+H0/16;ty++)for(let tx=x0;tx<x0+W0/16;tx++){const k=tx+ty*W;if(!ok(tx,ty)||!near(tx,ty)||LDG&&LDG.F[k]&&!LDG.RP[k])continue;
     for(let py=0;py<16;py++)for(let px=0;px<16;px++){const wx=tx+(px+.5)/16,wy=ty+(py+.5)/16,o=(tx-x0)*16+px+((ty-y0)*16+py)*W0,nz=(gVN(wx*.9,wy*.9,sd)-.5)*.3+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.08;
-      const v=soft(Mw,wx,wy)+nz;F[o]=v;if(v<=.1)continue;const q=strmNear(S,wx,wy),h=q?strmHW(S,q):STRM.hw,dp=soft(Md,wx,wy)+nz*.8;
+      const v=soft(Mw,wx,wy)-.07+nz;F[o]=v;if(v<=.1)continue;const q=strmNear(S,wx,wy),h=q?strmHW(S,q):STRM.hw,dp=soft(Md,wx,wy)+nz*.8;
       if(BK)BK[o]=G.path&&G.path[k]||!q?0:strmBank(S,q.j*STRM_DS);DN[o]=dp>.5?0:Math.max(.01,Math.min(1,q?q.d/h:1))/* 0 in the deep channel, else how far out toward the bank */}}}
 // one pixel of a stream's bake (gPoolBake): the far bank stands up out of the water as a cut face of earth under a lip of moss, with its
 // shadow on the water; mounds of moss on both banks, an earth rim and a black line under each; all of it sinks away at a ford and a fall
