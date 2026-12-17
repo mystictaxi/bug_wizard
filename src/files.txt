@@ -190,6 +190,7 @@ creatures/sprite-sheet.js
 creatures/bugs/dragonfly.js
 creatures/bugs/dragonfly-boss.js
 outdoors/bog-tower.js
+outdoors/old-fountain.js
 outdoors/tower-inside.js
 creatures/salamander.js
 creatures/beetle-mount.js
