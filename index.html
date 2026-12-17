@@ -9427,7 +9427,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   // and lit like the rocks (gDrawSkel)
   gFeather(G,rx,ry,rw,rh);if(G.streams&&G.streams.length)strmClearBanks(G);/* every edge of the grass and weeds thins out gradually, never a straight line (src: gFeather below) */
   if(G.crag){bogPlants(G,rn);G.crags=G.rocks.filter(R=>R.crag);G.stumps=G.rocks.filter(R=>R.stump);G.huts=G.rocks.filter(R=>R.hut)}/* the crags' edge and plants; their pieces listed for inspect */
-  gReedClump(G);/* a tall reed never stands alone: short weeds round it, or it goes */
+  gReedClump(G);/* a tall reed never stands alone: short weeds round it, or it goes */if(G.strmId)for(let k=0;k<N;k++)if(G.strmId[k]&&G.weed)G.weed[k]=0;/* and nothing grows in a stream */
   G.skel=[];if(G.forest&&!G.crag/* no bodies in the crags */&&!G.road){const clr=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-2;a<=2;a++){const k=x+a+(y+b)*W;if(k<0||k>=N||solid[k])continue;G.grass[k]=Math.abs(a)<2&&b===0?0:Math.min(G.grass[k],1);if(G.weed)G.weed[k]=0}},
       near=(x,y)=>G.skel.some(b=>Math.hypot(b.x-x,b.y-y)<10),bad=k=>solid[k]||G.path[k]||(G.wet&&G.wet[k])||(CRY&&CRY.d[k])||(LDG&&LDG.F[k]),
       fine=(x,y,b0)=>{for(let b=b0;b<=1;b++)for(let a=-1;a<=1;a++)if(bad(x+a+(y+b)*W))return false;return y<ry+rh-8/* not at the start, by the south edge */};
@@ -9491,7 +9491,7 @@ function sporeTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.spr||st
    75 tiles or so of water, one big for every 3 small), and never none: even a small pool has one. Each body of water is found by its tiles (G.wet). */
 function stridPonds(G,SW,PER){const rn=gRng(40961),seen=new Uint8Array(N);
   for(let k0=0;k0<N;k0++){if(!G.wet[k0]||seen[k0])continue;const T=[k0],st=[k0];seen[k0]=1;while(st.length){const q=st.pop(),x=q%W,y=q/W|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(G.wet[n]&&!seen[n]){seen[n]=1;st.push(n);T.push(n)}}}
-    if(SW&&T.some(k=>gPondD(SW,k%W+.5,(k/W|0)+.5)<.8))continue;/* the swamp's own, placed above */
+    if(SW&&T.some(k=>gPondD(SW,k%W+.5,(k/W|0)+.5)<.8))continue;/* the swamp's own, placed above */if(G.strmId&&T.some(k=>G.strmId[k]))continue;/* no striders on a stream */
     const open=T.filter(k=>!solid[k]&&G.wet[k-1]&&G.wet[k+1]&&G.wet[k-W]&&G.wet[k+W]),spots=open.length?open:T.filter(k=>!solid[k]);if(!spots.length)continue;
     const nS=Math.max(1,Math.round(T.length/Math.PI/PER)),nB=Math.floor(nS/3);
     for(let q=0,tr=0;q<nS+nB&&tr<300;tr++){const k=spots[Math.floor(rn()*spots.length)],x=k%W+.25+rn()*.5,y=(k/W|0)+.25+rn()*.5,big=q<nB?1:0;
@@ -10485,10 +10485,10 @@ function strmForest(G,rx,ry,rw,rh,rn,mark){if(!LDG||!LDG.runs.length||!G.trailX)
   const top=x=>U?lip(U,x)+U.h+1:ry,bot=x=>B?lip(B,x):ry+rh-1,midU=x=>(top(x)+lip(D,x))/2,midL=x=>(lip(D,x)+D.h+1+bot(x))/2;
   // the ford: where the trail runs through the middle of the band above the fall's terrace
   let yF=midU(rx+rw/2);for(let q=0;q<4;q++)yF=midU(G.trailX(yF));const xF=G.trailX(yF);
-  // the fall: a level stretch of lip (its 3-tile notch), clear of every way up by 4, 8 tiles from the trail, 10 from the sides, nearest 16 off the trail on the roomier side
-  let side=xF<rx+rw/2?1:-1;const ok=x=>{if(x<rx+10||x>rx+rw-11||Math.abs(x-G.trailX(lip(D,x)))<8)return false;const l=lip(D,x);for(let a=-1;a<=1;a++)if(lip(D,x+a)!==l)return false;
+  // the fall: a level stretch of lip as wide as the stream (7 tiles, else 5, else 3), clear of every way up by 4, 8 tiles from the trail, 10 from the sides, nearest 16 off the trail on the roomier side
+  let side=xF<rx+rw/2?1:-1;const ok=(x,lv)=>{if(x<rx+10||x>rx+rw-11||Math.abs(x-G.trailX(lip(D,x)))<8)return false;const l=lip(D,x);for(let a=-lv;a<=lv;a++)if(lip(D,x+a)!==l)return false;
     for(let a=-4;a<=4;a++)for(let r=1;r<=D.h;r++){const k=x+a+(lip(D,x+a)+r)*W;if(LDG.RP[k])return false}for(let a=-2;a<=2;a++)for(let y=l-1;y<=l+D.h+2;y++)if(G.creep&&G.creep[x+a+y*W]||solid[x+a+y*W])return false;return true};
-  let xc=-1;for(const sd of[side,-side]){const want=Math.round(xF+sd*16);for(let d=0;d<rw&&xc<0;d++)for(const x of[want+d,want-d])if(xc<0&&(x-xF)*sd>0&&ok(x)){xc=x;side=sd}if(xc>=0)break}if(xc<0)return;/* the roomier side first, else the other */
+  let xc=-1;for(const lv of[3,2,1])for(const sd of[side,-side]){if(xc>=0)break;const want=Math.round(xF+sd*16);for(let d=0;d<rw&&xc<0;d++)for(const x of[want+d,want-d])if(xc<0&&(x-xF)*sd>0&&ok(x,lv)){xc=x;side=sd}}if(xc<0)return;/* a lip level the whole width of the fall first (so the curtain's top is one straight lip), the roomier side first */
   const l=lip(D,xc),e0=side>0?rx-3:rx+rw+2,e1=side>0?rx+rw+2:rx-3;
   strmLay(G,rn,mark,{pts:[[e0,midU(side>0?rx:rx+rw-1)],[xF+.5,yF+.5],[xc+.5,l-4],[xc+.5,l+D.h+5],[e1,midL(side>0?rx+rw-1:rx)]],
     fix:[1,2,3],straight:[2],ford:[1],path:G.path,fall:{run:D,x:xc,l,h:D.h,seg:2},band:s=>s<2?[top,x=>lip(D,x)]:[x=>lip(D,x)+D.h+1,bot]})}
@@ -10525,8 +10525,8 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
     for(let i=0;i<n;i++){const o=-w2+2*w2*i/(n-1),al=(rn()-.5)*.35,T={x:a[0]+nx*o+(b[0]-a[0])/tl*al,y:a[1]+ny*o+(b[1]-a[1])/tl*al,r:6.5+rn()*1.5,sd:(rn()*1e9)>>>0,hop:1};stones.push(T);hs.push(T)}}
   const S={id:si,pt,hw,dh,L,NP,fords,fordR,falls:fs,stones,hs,bk:new Map(),x:P0[(spec.ford||[1])[0]][0],y:P0[(spec.ford||[1])[0]][1]};
   // stones along both edges, sat in the shallows just off the bank, in loose clumps (fewer by the ford, whose own line of stones says cross here)
-  for(const sd of[-1,1])for(let s=rn()*2;s<L-1;s+=STRM.edge*(.5+rn())){const j=Math.min(NP-2,Math.round(s/STRM_DS));if(strmBank(S,s)<.6&&rn()<.8)continue;const a=pt[j],b=pt[j+1],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl*sd,ny=(b[0]-a[0])/tl*sd,o=hw[j]-.25-rn()*.6;
-    stones.push({x:a[0]+nx*o,y:a[1]+ny*o,r:2.5+rn()*3.5,sd:(rn()*1e9)>>>0});if(rn()<.4)s+=2+rn()*2/* a gap */}
+  for(const sd of[-1,1])for(let s=rn()*2;s<L-1;s+=STRM.edge*(.5+rn())){const j=Math.min(NP-2,Math.round(s/STRM_DS));if(strmBank(S,s)<.6&&rn()<.8)continue;const a=pt[j],b=pt[j+1],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl*sd,ny=(b[0]-a[0])/tl*sd,o=hw[j]-.12-rn()*.25;
+    stones.push({x:a[0]+nx*o,y:a[1]+ny*o,r:1.8+rn()*1.8,sd:(rn()*1e9)>>>0,low:1});/* small and hugging the bank, half sunk: never a row you'd think to hop along (that look is the stepping stones') */if(rn()<.4)s+=2+rn()*2/* a gap */}
   // which samples lie near each tile, so the nearest point of the line is found quickly (strmNear)
   {const R=Math.ceil(STRM.ford+3);for(let j=0;j<NP-1;j++){const cx=Math.floor(pt[j][0]),cy=Math.floor(pt[j][1]);for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const x=cx+a,y=cy+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;let A=S.bk.get(k);if(!A)S.bk.set(k,A=[]);if(A[A.length-1]!==j)A.push(j)}}}
   G.streams.push(S);
@@ -10535,25 +10535,23 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   for(const k of S.bk.keys()){const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q)continue;if(q.d<hw[q.j]+2.5)mark(x,y,1,1,0);if(q.d>=hw[q.j]||LDG&&LDG.F[k])continue;
     flOv[k]=wi;G.grass[k]=0;if(G.weed)G.weed[k]=0;G.strmId[k]=si+1;G.strm[k]=q.d<dh[q.j]?2:1}
   // the fall: the columns of the ledge's face with the stream on its lip and at its foot
-  if(F){const Q=F.run,cs=[];for(let x=F.x-4;x<=F.x+4;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.wf=Q.wf||new Set();Q.swf=Q.swf||new Set();for(const c of cs){Q.wf.add(c);Q.swf.add(c)}S.fall={x:F.x,y:F.l,h:F.h}}}
+  if(F){const Q=F.run,cs=[];for(let x=F.x-4;x<=F.x+4;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.wf=Q.wf||new Set();Q.swf=Q.swf||new Set();for(const c of cs){Q.wf.add(c);Q.swf.add(c)}{const q=strmNear(S,F.x+.5,F.l+.5);Q.sf={cx:q?q.px:F.x+.5,hw:q?strmHW(S,q):STRM.fall}}/* the curtain is the stream's own width where it meets the lip */S.fall={x:F.x,y:F.l,h:F.h}}}
   return S}
 // a stream's waterfall: the whole stream pours over the lip as one wide curtain (the crags' falls were thin spouts), a pale lip where it
 // bends over, strands of light sliding down, dark edges with a black line, a rock or two breaking it, foam and scum churning at its foot
 const STRM_FALL={};
-function strmFallArt(n,h,sd){const key=n+','+h+','+sd;if(STRM_FALL[key])return STRM_FALL[key];const ox=6,oy=4,cw=n*16+4,fh=h*16+6/* on into the water at its foot */,W0=cw+ox*2,H0=fh+oy+14,rn=gRng(sd),fr=[];
-  const ex=[],ph=[];for(let y=0;y<H0;y++)ex.push([Math.round((rn()-.5)*1.6+(y>oy+fh*.5?-(y-oy-fh*.5)/fh*3:0)),Math.round((rn()-.5)*1.6+(y>oy+fh*.5?(y-oy-fh*.5)/fh*3:0))]);for(let x=0;x<W0;x++)ph.push([Math.floor(rn()*24),1+Math.floor(rn()*2),rn()]);
-  const RK=[];if(0)for(let i=0;i<(n>=3?2:1);i++)RK.push({x:ox+2+cw*(i+1)/((n>=3?2:1)+1)+(rn()-.5)*8,y:oy+fh*(.45+rn()*.25),r:3.5+rn()*2});
-  const C=['#000000','#1c3a34','#2a5446','#424c98','#6a74c0','#8ca010'];
-  for(let f=0;f<8;f++){const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),P=(x,y,k)=>{g.fillStyle=C[k];g.fillRect(Math.round(x),Math.round(y),1,1)},fr2=gRng(sd+f*31);
-    for(let y=oy;y<oy+fh+3;y++){const a=ox+ex[y][0],b=ox+cw-1+ex[y][1];P(a-1,y,0);P(b+1,y,0);
-      for(let x=a;x<=b;x++){if(y<oy+2){P(x,y,y===oy?2:4);continue}/* the lip, bending over pale */const e=x===a||x===b;if(e){P(x,y,1);continue}
-        const p=ph[x],v=((y-oy-f*3*p[1]+p[0])%24+24)%24;P(x,y,p[2]>.72?(v<5?4:v<12?3:2):p[2]>.3?(v<3?3:v<14?2:1):(v<2?2:1))}}/* strands sliding down, the faster ones paler */
-    for(const K of RK){for(let y=Math.floor(K.y-K.r-1);y<=K.y+K.r+1;y++)for(let x=Math.floor(K.x-K.r-1);x<=K.x+K.r+1;x++){const nx=(x+.5-K.x)/K.r,ny=(y+.5-K.y)/(K.r*.8),d=nx*nx+ny*ny;if(d>1.3)continue;g.fillStyle=d>1?'#000000':ny<-.5&&nx<.2?'#9ca0b0':ny<-.05?'#6a6a78':ny<.4?'#3c3c48':'#202028';g.fillRect(x,y,1,1)}
-      for(let q=0;q<14;q++){const an=fr2()*Math.PI,rr=K.r+fr2()*3;P(K.x+Math.cos(an)*rr,K.y-K.r*.6-Math.sin(an)*rr*.5,q%3?4:3)}}/* a rock breaking the curtain, spray on its top */
-    const fy=oy+fh+3;for(let q=0;q<cw*3;q++){const x=ox-2+fr2()*(cw+4),y=fy-2+fr2()*fr2()*9;P(x,y,q%7===0?5:q%3?3:4)}/* foam at the foot, scum in it */
-    fr.push(c)}return STRM_FALL[key]={fr,W0,H0,ox,oy}}
-function strmFallDraw(R,ci,l,dx,u){let n=1;while(R.swf.has(ci+n))n++;let l1=l;for(let q=0;q<n;q++){l=Math.min(l,R.L[ci+q]);l1=Math.max(l1,R.L[ci+q])}/* a lip that steps under it: the curtain runs from the highest lip to the lowest foot */const A=strmFallArt(n,R.h+l1-l,(R.sd+ci*977)%100000),c=A.fr[(Math.floor(t*10)+ci)%8],x=Math.round(dx)+(ci*16-A.ox)*u,y=Math.round(Y(l+1))-(A.oy+2)*u;
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,A.W0,A.H0,x,y,A.W0*u,A.H0*u);ctx.restore();}
+function strmFallArt(R){if(R.sfa)return R.sfa;const F=R.sf,ox=6,oy=4,x0=Math.round((F.cx-F.hw+.2)*16),x1=Math.round((F.cx+F.hw-.2)*16),cw=x1-x0,lipAt=px=>R.L[Math.max(0,Math.min(R.L.length-1,Math.floor(px/16)-R.x0))];
+  let l0=1e9,l1=-1e9;for(let px=x0;px<x1;px++){l0=Math.min(l0,lipAt(px));l1=Math.max(l1,lipAt(px))}const fh=(l1-l0+R.h)*16+6/* on into the water at its foot */,W0=cw+ox*2,H0=fh+oy+14,rn=gRng(R.sd),fr=[],top=[];for(let x=0;x<cw;x++)top.push((lipAt(x0+x)-l0)*16)/* where the lip steps, the curtain starts at its own lip */;
+  const ex=[],ph=[];for(let y=0;y<H0;y++)ex.push([Math.round((rn()-.5)*1.2),Math.round((rn()-.5)*1.2)]);for(let x=0;x<W0;x++)ph.push([Math.floor(rn()*24),1+Math.floor(rn()*2),rn()]);
+  const C=['#000000','#04080c','#0e201e','#1c3a34','#2a5446','#8ca010'];/* the stream's own water and current colours, so the curtain is lit no brighter than the water feeding it */
+  for(let f=0;f<8;f++){const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),P=(x,y,k)=>{g.fillStyle=C[k];g.fillRect(Math.round(x),Math.round(y),1,1)},fr2=gRng(R.sd+f*31);
+    for(let y=oy;y<oy+fh+3;y++){const a=ox+ex[y][0],b=ox+cw-1+ex[y][1];
+      for(let x=a;x<=b;x++){const t0=oy+top[Math.max(0,Math.min(cw-1,x-ox))];if(y<t0)continue;if(x===a||x===b){P(x,y,y<t0+2?2:1);P(x+(x===a?-1:1),y,0);continue}if(y<t0+2){P(x,y,y===t0?2:4);continue}/* the lip, bending over pale */
+        const p=ph[x],v=((y-t0-f*3*p[1]+p[0])%24+24)%24;P(x,y,p[2]>.72?(v<5?4:v<12?3:2):p[2]>.3?(v<3?3:v<14?2:1):(v<2?2:1))}}/* strands sliding down, the faster ones paler */
+    const fy=oy+fh+3;for(let q=0;q<cw*3;q++){const x=ox+fr2()*cw,y=fy-2+fr2()*fr2()*9;P(x,y,q%7===0?5:q%3?3:4)}/* foam at the foot, scum in it */
+    fr.push(c)}return R.sfa={fr,W0,H0,ox,oy,x0,l0}}
+function strmFallDraw(R,u){const A=strmFallArt(R),c=A.fr[Math.floor(t*10)%8],x=Math.round(X(A.x0/16))-A.ox*u,y=Math.round(Y(A.l0+1))-(A.oy+2)*u;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,A.W0,A.H0,x,y,A.W0*u,A.H0*u);ctx.restore()}
 // the nearest point of a stream's line to (x,y): its distance d, the sample j, the point and which side
 function strmNear(S,x,y){const A=S.bk.get(Math.floor(x)+Math.floor(y)*W);if(!A)return null;let bd=1e9,bj=-1,bu=0;const pt=S.pt;
   for(const j of A){const a=pt[j],b=pt[j+1],vx=b[0]-a[0],vy=b[1]-a[1],l2=vx*vx+vy*vy||1;let u=((x-a[0])*vx+(y-a[1])*vy)/l2;u=u<0?0:u>1?1:u;const dx=x-a[0]-vx*u,dy=y-a[1]-vy*u,d=dx*dx+dy*dy;if(d<bd){bd=d;bj=j;bu=u}}
@@ -10583,8 +10581,14 @@ function strmBankPx(x,y,q,v,C,F,BK,W0,H0,sd,at){const K=STRM_BK,b=BK[q],h=(a,c)=
   const m=mo(x,y);if(m>0){if(mo(x,y+1)<=0&&at(x,y+1)<=.5)return K.line/* black under each mound */;return m>.1&&mo(x,y-2)>0?K.moss[1]:K.moss[0]}
   if(m>-.05)return K.earth[0]/* bare earth round the moss */;return C}
 // nothing grows in a stream: no reeds or grass in its water, and the row just south of it short turf (tall blades there drew up over the
-// water, so it looked like ground you could walk through); the banks keep their weeds and plants
-function strmClearBanks(G){for(let k=0;k<N;k++){if(!G.strmId[k])continue;if(G.weed)G.weed[k]=0;G.grass[k]=0;const q=k+W;if(q<N&&!G.strmId[q]&&G.grass[q]>1)G.grass[q]=1}}
+// water, so it looked like ground you could walk through)
+function strmClearBanks(G){for(let k=0;k<N;k++){if(!G.strmId[k])continue;if(G.weed)G.weed[k]=0;G.grass[k]=0;const q=k+W;if(q<N&&!G.strmId[q]&&G.grass[q]>1)G.grass[q]=1}
+  // then its banks planted like a pond's shore: reeds and bulrushes thick along the far (north) bank and the sides, low sprigs on the near one
+  // (so you still see the water), ferns, dock and sprigs a tile back; none at a ford or a fall, on a path, a ledge or anything solid
+  if(!G.weed)return;const rn=gRng(77213),put=(k,l)=>{G.weed[k]=1+l[Math.floor(rn()*l.length)]},RD=GPI('reed'),SP=GPI('sprig'),BK=[...GPI('fern'),...GPI('dock'),...SP];
+  for(let k=W*2;k<N-W*2;k++){if(G.strmId[k]||G.path[k]||solid[k]||LDG&&(LDG.F[k]||LDG.RP[k]))continue;const x=k%W,y=(k/W)|0;let d=9,dir=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(!G.strmId[k+a+b*W])continue;const m=Math.max(Math.abs(a),Math.abs(b));if(m<d){d=m;dir=b}}if(d>2)continue;
+    const S=G.streams[0],q=S&&strmNear(S,x+.5,y+.5);if(q&&strmBank(S,q.j*STRM_DS)<.9)continue;const near=dir<0/* the water is north of it: the near bank, seen over */;
+    if(d===1){if(near){if(rn()<.55)put(k,rn()<.15?RD:SP)}else if(rn()<.8)put(k,rn()<.85?RD:SP)}else if(rn()<.5)put(k,near?SP:BK)}}
 // stepping stones: walking at the water from a stone, or from the bank by one, hops you onto the next stone ahead (or off the last onto the
 // far bank); on a stone your feet stay dry. Off the stones you wade the poison
 function strmOnStone(x,y){const G=gard;if(!G||!G.streams)return false;for(const S of G.streams)for(const T of S.hs||[])if(Math.abs(x-T.x)<.55&&Math.abs(y-T.y)<.45)return true;return false}
@@ -10619,8 +10623,38 @@ function strmFlecks(Pl,g,vx0,vy0,vx1,vy1){const S=Pl.st;if(!S.fl){const r=gRng(S
 function strmStones(Pl){const S=Pl.st,c=document.createElement('canvas');c.width=Pl.W0;c.height=Pl.H0;const g=c.getContext('2d'),P=(x,y,C)=>{if(x<0||y<0||x>=Pl.W0||y>=Pl.H0||Pl.F[x+y*Pl.W0]<=.5)return;g.fillStyle=C;g.fillRect(x,y,1,1)};
   for(const T of S.stones){const cx=(T.x-Pl.x0)*16,cy=(T.y-Pl.y0)*16,rx=T.r,ry=T.r*.55,r=gRng(T.sd);if(cx<-8||cy<-8||cx>Pl.W0+8||cy>Pl.H0+8)continue;
     for(let y=Math.floor(cy-ry-2);y<=cy+ry+2;y++)for(let x=Math.floor(cx-rx-2);x<=cx+rx+2;x++){const nx=(x+.5-cx)/rx,ny=(y+.5-cy)/ry,d=nx*nx+ny*ny*(1+.15*Math.sin(nx*3+T.sd));
-      if(d>1.55)continue;P(x,y,d>1.25?'#0c1418'/* the wet ring */:d>1?'#000000':ny<-.35&&nx<.3?'#373d6e':ny<.3?'#2b315e':'#161a34')}if(r()<.5)P(Math.round(cx-rx*.3),Math.round(cy-ry*.5),'#4a528c')/* stone is black and blue, like the ledges */}return c}
+      if(d>1.55||T.low&&ny>.3)continue;/* an edge stone: only its top breaks the water */P(x,y,d>1.25?'#0c1418'/* the wet ring */:d>1?'#000000':ny<-.35&&nx<.3?'#373d6e':ny<.3?'#2b315e':'#161a34')}if(r()<.5)P(Math.round(cx-rx*.3),Math.round(cy-ry*.5),'#4a528c')/* stone is black and blue, like the ledges */}return c}
 piece('stream',{kind:'terrain',label:'Poison stream (deep channel, fords, falls)',studio:['stream'],drawnBy:'gDrawPools (src/outdoors/pools.js) from the line strmLay lays (src/outdoors/streams.js); falls by crgFallDraw over the ledge; gard.streams'});
+/* ---- the stream's sound: a low babble of running water that swells as you near the bank and pans to the side it's on, now and then a thick
+   poisoned gloop of gas coming up through it, and the falls' roar louder and further. All filtered noise, no tones; silent off a stream map */
+const STRM_SND={near:11,fall:18,babble:.13,roar:.16,gloop:2.2};
+function strmNearAll(G){let bd=1e9,bx=0,by=0;for(const S of G.streams){const pt=S.pt;for(let j=0;j<pt.length;j+=2){const dx=pt[j][0]-P.x,dy=pt[j][1]-P.y,d=dx*dx+dy*dy;if(d<bd){bd=d;bx=pt[j][0];by=pt[j][1]}}}
+  /* the bank is where the sound comes from: the centre line's nearest point, less the stream's half width */return{d:Math.max(0,Math.sqrt(bd)-STRM.hw),x:bx,y:by}}
+function strmFalls(){const F=[];if(LDG&&LDG.runs)for(const R of LDG.runs)if(R.sf){const ci=Math.max(0,Math.min(R.L.length-1,Math.round(R.sf.cx)-R.x0));F.push({x:R.sf.cx,y:R.L[ci]+R.h/2+1,hw:R.sf.hw})}return F}
+function strmLoop(f,Q,f2,t2){const src=AC.createBufferSource(),a=AC.createBiquadFilter(),b=AC.createBiquadFilter(),g=AC.createGain(),pn=AC.createStereoPanner?AC.createStereoPanner():null;src.buffer=noiseBuf;src.loop=true;
+  a.type='bandpass';a.frequency.value=f;a.Q.value=Q;b.type=t2;b.frequency.value=f2;g.gain.value=0;src.connect(a);a.connect(b);b.connect(g);if(pn){g.connect(pn);pn.connect(master)}else g.connect(master);src.start(0,Math.random()*.9);return{a,g,pn}}
+function strmSnd(){if(!AC||!noiseBuf)return;let S=strmSnd.s;const G=gard,on=G&&G.streams&&G.streams.length&&state==='play'&&!STUDIO&&!muted;
+  if(!S){if(!on)return;S=strmSnd.s={lo:strmLoop(420,1.1,1400,'lowpass'),hi:strmLoop(1300,1.4,3200,'lowpass'),fa:strmLoop(700,.5,1800,'lowpass'),fr:strmLoop(160,.7,400,'lowpass'),t:AC.currentTime,q:0,w:0,gl:1,F:null,Fg:null}}
+  const now=AC.currentTime,dt=Math.min(.1,Math.max(0,now-S.t));S.t=now;
+  let v=0,pan=0,fv=0,fp=0;
+  if(on){S.q-=dt;if(S.q<=0||!S.n){S.q=.12;S.n=strmNearAll(G);if(S.Fg!==G){S.Fg=G;S.F=strmFalls()}}
+    const n=S.n;v=Math.max(0,1-n.d/STRM_SND.near);v*=v;pan=Math.max(-.7,Math.min(.7,(n.x-P.x)/6));
+    for(const F of S.F){const d=Math.max(0,Math.hypot(F.x-P.x,F.y-P.y)-F.hw),k=Math.max(0,1-d/STRM_SND.fall);if(k*k>fv){fv=k*k;fp=Math.max(-.7,Math.min(.7,(F.x-P.x)/6))}}}
+  /* the babble: two bands of water that wander up and down on their own, so it runs and burbles rather than hisses */
+  S.w+=dt;const wb=1+.25*Math.sin(S.w*2.3)+.2*Math.sin(S.w*5.1+1.7)+.15*(Math.random()-.5);
+  S.lo.g.gain.setTargetAtTime(STRM_SND.babble*v*wb,now,.15);S.hi.g.gain.setTargetAtTime(STRM_SND.babble*.45*v*(2-wb),now,.12);
+  S.lo.a.frequency.setTargetAtTime(380+90*Math.sin(S.w*1.7)+60*Math.sin(S.w*4.3),now,.1);S.hi.a.frequency.setTargetAtTime(1200+260*Math.sin(S.w*2.9+.6),now,.1);
+  /* the falls: a broad roar and a low rumble under it, steady */
+  S.fa.g.gain.setTargetAtTime(STRM_SND.roar*fv*(1+.06*Math.sin(S.w*3.1)),now,.2);S.fr.g.gain.setTargetAtTime(STRM_SND.roar*.9*fv,now,.25);
+  for(const L of[S.lo,S.hi])if(L.pn)L.pn.pan.setTargetAtTime(pan,now,.2);for(const L of[S.fa,S.fr])if(L.pn)L.pn.pan.setTargetAtTime(fp,now,.2);
+  if(!on||v<.05)return;
+  /* the poison: a thick gloop now and then, gas pushing up through the water and bursting (a resonant noise rising fast, then a wet pop) */
+  S.gl-=dt*v;if(S.gl>0)return;S.gl=(.4+Math.random()*1.2)*STRM_SND.gloop/2;const at=now+Math.random()*.05,f0=160+Math.random()*140,vol=.05*v*(.6+Math.random()*.6),
+    src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),d=.09+Math.random()*.07;src.buffer=noiseBuf;f.type='bandpass';f.Q.value=9;
+  f.frequency.setValueAtTime(f0,at);f.frequency.exponentialRampToValueAtTime(f0*(2.2+Math.random()),at+d);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+d*.6);g.gain.exponentialRampToValueAtTime(.0005,at+d+.03);
+  src.connect(f);f.connect(g);let o=g;if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=Math.max(-.8,Math.min(.8,pan+(Math.random()-.5)*.5));g.connect(pn);o=pn}o.connect(master);src.start(at,Math.random()*.8);src.stop(at+d+.06);
+  /* the pop: a short wet smack as it breaks */const s2=AC.createBufferSource(),f2=AC.createBiquadFilter(),g2=AC.createGain(),a2=at+d;s2.buffer=noiseBuf;f2.type='bandpass';f2.frequency.value=900+Math.random()*500;f2.Q.value=3;
+  g2.gain.setValueAtTime(.0001,a2);g2.gain.exponentialRampToValueAtTime(vol*.6,a2+.004);g2.gain.exponentialRampToValueAtTime(.0005,a2+.04);s2.connect(f2);f2.connect(g2);g2.connect(o===g?master:o);s2.start(a2,Math.random()*.8);s2.stop(a2+.06)}
 // THE CRYPT'S WATER (src/levels/crypt.js builds CRY): the whole floor under still, black water. Ankle deep it is black too, the floor never
 // showing through; the knee-deep sinks are black, with a dark lip where the floor drops away. Algae as in the forest's swamp (pools.js):
 // passages scummed over wall to wall, or a ragged fringe along the walls; wading stirs it, it drifts back. A thin wet line at every wall's
@@ -10936,7 +10970,7 @@ function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j==
       if(!src){const c=ldgFadeArt(R);src=NESA?(gard.crag?crgFlat(c):nesFlat(c)):c;dx=X(R.x0);dy=Y(R.y0/16)}gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,[ci*16,0,16,src.height]);if(gard.forest&&!(R.cd&&R.cd[ci]<32))gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);if(R.wf&&R.wf.has(ci)&&!R.wf.has(ci-1)&&!(R.swf&&R.swf.has(ci)))FL.push([R,ci,l,dx])/* a stream over it: drawn once the row's rock is down, so its spray goes over the rock beside it */;ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
   for(const[R,ci,l,dx]of FL)crgFallDraw(R,ci,l,dx,u);
   /* a stream's fall: drawn in its foot's row, once the whole face above is down, so no row of the face covers the curtain */
-  for(const R of LDG.runs)if(R.swf)for(const ci of R.swf){if(R.swf.has(ci-1))continue;const l=R.L[ci],ft=l+R.h+1;if(!(j===j0?ft<=j+1&&ft>=j0-R.h:ft===j+1))continue;strmFallDraw(R,ci,l,X(R.x0),u)}
+  for(const R of LDG.runs)if(R.sf){let ft=-1e9;for(const ci of R.swf)ft=Math.max(ft,R.L[ci]+R.h+1);if(!(j===j0?ft<=j+1&&ft>=j0-R.h-2:ft===j+1))continue;strmFallDraw(R,u)}
   if(LDG_STEPS)for(const Q of LDG.ramps){if(!hit(Q.y)||Q.y+Q.h<j0-1||Q.x1<i0-1||Q.x0>i1+1)continue;const c=ldgRampArt(Q),s=NESA?nesFlat(c):c,dx=X(Q.x0),dy=Y(Q.y+1)-LDG_TOP*u;for(let x=Math.max(Q.x0,i0-1);x<=Math.min(Q.x1,i1+1);x++)gBlit(s,c.width,c.height,dx,dy,x+.5,Q.y+1+Q.h,0,0,false,.5,[(x-Q.x0)*16,0,16,c.height])}}
 /* the crag's top line under world x0..x1 (its highest point there), so grass on the top row roots above the rock, never on it (owner, Dec 9) */
 function ldgTopY(x0,x1){let m=1e9;for(const R of LDG.runs){if(x1<R.x0||x0>=R.x1+1)continue;const c=ldgArt(R);if(!R.tp){const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data;R.tp=new Int16Array(w).fill(h);for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(D[(x+y*w)*4+3]>0){R.tp[x]=y;break}}
@@ -14476,7 +14510,7 @@ const N=RETRO.nes&&RETRO.np;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXT
   if(hd)o.drawImage(hud,0,0,ow,oh);if(tk)o.drawImage(TKC,0,0,ow,oh);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,RETRO.t2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,oc);gl.activeTexture(gl.TEXTURE0);retroOv(1)}}
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
-function frame(now){const _bt=BENCH?performance.now():0;bogRainSnd();/* the bog's rain hiss follows the shower, and stops off the bog */if(state!=='play')try{updMusic(1/60)}catch(e){}let dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;if(hitstop>0){hitstop-=dt;dt*=.12}if(BENCH&&state==='play')benchTick(now);if(SPD>1&&state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT)update(dt);/* 2x speed: an extra step a frame */if(STUDIO&&state==='play')studioPre(dt);if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT)update(dt);if(PUBM&&PUB&&state==='play')pubTick(dt);if(state==='play'&&!STUDIO)rideTick(dt);if(STUDIO&&state==='play')studioPin();if(state!=='title'){if(SWAYTEST)swayTestPin();const cs=camSnap();try{cineEyeSet();draw();pubDraw();rideDraw();if(SWAYTEST)swayTestDraw();if(STUDIO&&STB()){/* the studio's plain backdrop, laid under everything once the frame is drawn: flat, never darkened by the lighting, and it fills the faint seams the floorless stage leaves (they read as a flashing grid through the palette pass) */ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-over';ctx.fillStyle=STUDIO.bgCol;ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}retroFx();CEYE=null;/* the scene's camera torch: drawing only, never what the game itself sees */inspFrame()}finally{if(cs){camX=cs[0];camY=cs[1]}}}else{pubDraw();rideDraw()}if(CM.vis)cmDraw(Math.min(.05,dt));if(BENCH){BP.frame=(BP.frame||0)+performance.now()-_bt;BP._n=(BP._n||0)+1}requestAnimationFrame(frame)}
+function frame(now){const _bt=BENCH?performance.now():0;bogRainSnd();strmSnd();/* the stream babbling and the falls roaring, by how near you are *//* the bog's rain hiss follows the shower, and stops off the bog */if(state!=='play')try{updMusic(1/60)}catch(e){}let dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;if(hitstop>0){hitstop-=dt;dt*=.12}if(BENCH&&state==='play')benchTick(now);if(SPD>1&&state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT)update(dt);/* 2x speed: an extra step a frame */if(STUDIO&&state==='play')studioPre(dt);if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT)update(dt);if(PUBM&&PUB&&state==='play')pubTick(dt);if(state==='play'&&!STUDIO)rideTick(dt);if(STUDIO&&state==='play')studioPin();if(state!=='title'){if(SWAYTEST)swayTestPin();const cs=camSnap();try{cineEyeSet();draw();pubDraw();rideDraw();if(SWAYTEST)swayTestDraw();if(STUDIO&&STB()){/* the studio's plain backdrop, laid under everything once the frame is drawn: flat, never darkened by the lighting, and it fills the faint seams the floorless stage leaves (they read as a flashing grid through the palette pass) */ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-over';ctx.fillStyle=STUDIO.bgCol;ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}retroFx();CEYE=null;/* the scene's camera torch: drawing only, never what the game itself sees */inspFrame()}finally{if(cs){camX=cs[0];camY=cs[1]}}}else{pubDraw();rideDraw()}if(CM.vis)cmDraw(Math.min(.05,dt));if(BENCH){BP.frame=(BP.frame||0)+performance.now()-_bt;BP._n=(BP._n||0)+1}requestAnimationFrame(frame)}
 function start(fresh){FSPR.clear();FLC.c=null;unlockAudio();if(window.BOTWATCH&&!window.CYFORCE){let sd=0;try{sd=+localStorage.getItem('wx_botseed')||0}catch(e){}if(!sd||window.BOTNEW){sd=((Math.random()*4294967296)>>>0)||1;try{localStorage.setItem('wx_botseed',sd)}catch(e){}}window.BOTNEW=false;mapSeed=sd;window.BOTPREV=1}else if(window.BOTPREV){window.BOTPREV=0;mapSeed=0}else{if(state==='won'){job++;newSeed()}else if(fresh)newSeed()}reset();scInit();if(STUDIO)studioIsScene()?studioScene():studioStage();state='play';ov.classList.add('hide');updShBtn();for(const id of['viewBtn','openBtn'])document.getElementById(id).hidden=!SWARMM();if(SWARMM())swarmDrop();else if(!STUDIO&&!BOSSM&&nests.some(n=>n.state==='dormant')){showBanner(CARTM?'FIND THE NESTS':'FIND THE INFESTATION ZONES',CARTM?'set them alight':'','#ff7aa8');banner.life=2.6;banner.center=true;introT=2.6}/* centred, and you hold still until it goes */window.BOT=null;if(window.BOTWATCH)window.startBot()}
 
 function invoice(won){const order=['rescue','lost','flea','slick','big','sticky','slug','acid','moth','pill','beetle','centipede','spider','bomber','nest'];let rows='',d=0,total=0;

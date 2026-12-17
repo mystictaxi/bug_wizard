@@ -180,7 +180,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   // and lit like the rocks (gDrawSkel)
   gFeather(G,rx,ry,rw,rh);if(G.streams&&G.streams.length)strmClearBanks(G);/* every edge of the grass and weeds thins out gradually, never a straight line (src: gFeather below) */
   if(G.crag){bogPlants(G,rn);G.crags=G.rocks.filter(R=>R.crag);G.stumps=G.rocks.filter(R=>R.stump);G.huts=G.rocks.filter(R=>R.hut)}/* the crags' edge and plants; their pieces listed for inspect */
-  gReedClump(G);/* a tall reed never stands alone: short weeds round it, or it goes */
+  gReedClump(G);/* a tall reed never stands alone: short weeds round it, or it goes */if(G.strmId)for(let k=0;k<N;k++)if(G.strmId[k]&&G.weed)G.weed[k]=0;/* and nothing grows in a stream */
   G.skel=[];if(G.forest&&!G.crag/* no bodies in the crags */&&!G.road){const clr=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-2;a<=2;a++){const k=x+a+(y+b)*W;if(k<0||k>=N||solid[k])continue;G.grass[k]=Math.abs(a)<2&&b===0?0:Math.min(G.grass[k],1);if(G.weed)G.weed[k]=0}},
       near=(x,y)=>G.skel.some(b=>Math.hypot(b.x-x,b.y-y)<10),bad=k=>solid[k]||G.path[k]||(G.wet&&G.wet[k])||(CRY&&CRY.d[k])||(LDG&&LDG.F[k]),
       fine=(x,y,b0)=>{for(let b=b0;b<=1;b++)for(let a=-1;a<=1;a++)if(bad(x+a+(y+b)*W))return false;return y<ry+rh-8/* not at the start, by the south edge */};
@@ -244,7 +244,7 @@ function sporeTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.spr||st
    75 tiles or so of water, one big for every 3 small), and never none: even a small pool has one. Each body of water is found by its tiles (G.wet). */
 function stridPonds(G,SW,PER){const rn=gRng(40961),seen=new Uint8Array(N);
   for(let k0=0;k0<N;k0++){if(!G.wet[k0]||seen[k0])continue;const T=[k0],st=[k0];seen[k0]=1;while(st.length){const q=st.pop(),x=q%W,y=q/W|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(G.wet[n]&&!seen[n]){seen[n]=1;st.push(n);T.push(n)}}}
-    if(SW&&T.some(k=>gPondD(SW,k%W+.5,(k/W|0)+.5)<.8))continue;/* the swamp's own, placed above */
+    if(SW&&T.some(k=>gPondD(SW,k%W+.5,(k/W|0)+.5)<.8))continue;/* the swamp's own, placed above */if(G.strmId&&T.some(k=>G.strmId[k]))continue;/* no striders on a stream */
     const open=T.filter(k=>!solid[k]&&G.wet[k-1]&&G.wet[k+1]&&G.wet[k-W]&&G.wet[k+W]),spots=open.length?open:T.filter(k=>!solid[k]);if(!spots.length)continue;
     const nS=Math.max(1,Math.round(T.length/Math.PI/PER)),nB=Math.floor(nS/3);
     for(let q=0,tr=0;q<nS+nB&&tr<300;tr++){const k=spots[Math.floor(rn()*spots.length)],x=k%W+.25+rn()*.5,y=(k/W|0)+.25+rn()*.5,big=q<nB?1:0;
