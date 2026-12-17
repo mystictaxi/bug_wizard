@@ -1,4 +1,4 @@
-const STRID_BODY='#7d9fd6'/* the striders' light blue (Dec 16) */;
+const STRID_BODY='#3d63b0'/* the striders' blue (Dec 17: the light blue read as white) */;
 // WATER STRIDER (Dec 9, owner: "water bugs that stride across the top" of the swamp). A pond skater grown big in the poisoned water: a black
 // body about 50 cm long (6 art px), short forelegs, two long oar legs and two long trailing hind legs, each standing in a dimple of the scum.
 // It rests, then rows: the oar legs sweep back, it shoots off and glides to a stop, a small ring spreading from each oar. It keeps off the shore
@@ -32,7 +32,7 @@ function striders(Pl,g){const G=gard,S0=Pl.W0,F=Pl.F,ok=(x,y)=>{const px=Math.ro
     line=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c)};
   G.stE=[];G.stB=[];let GB=null;  for(const S of mine){const cx=(S.x-Pl.x0)*16,cy=(S.y-Pl.y0)*16;if(S.dead||cx<-16||cy<-16||cx>S0+16||cy>Pl.H0+16)continue;
     /* dark grey like the abbey's striders, lit the same way: grey in your light, dimmer past it, black in the dark; kept through the palette so it stays grey */
-    const dT=Math.hypot(LX-S.x,LY-S.y),I=sightClr(P.x,P.y,S.x,S.y)?Math.max(0,1-dT/9.5)*.5:0;GB=UNLIT||I>.22?STRID_BODY:I>.09?'#4a6290':I>.025?'#28344e':null;/* light blue, in light steps (Dec 16: was dark grey) */
+    const dT=Math.hypot(LX-S.x,LY-S.y),I=sightClr(P.x,P.y,S.x,S.y)?Math.max(0,1-dT/9.5)*.5:0;GB=UNLIT||I>.22?STRID_BODY:I>.09?'#2c4880':I>.025?'#1c2a48':null;/* light blue, in light steps (Dec 16: was dark grey) */
     stridDraw(S,cx,cy,px,line,(x,y)=>G.stE.push(x,y))}}
 /* one strider drawn at (cx, cy) in art pixels (16 a tile) through px/line: the pond's canvas, or the screen (the crypt's head spawns them) */
 function stridDraw(S,cx,cy,px,line,eye){

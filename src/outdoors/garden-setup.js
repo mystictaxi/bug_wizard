@@ -180,6 +180,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   // and lit like the rocks (gDrawSkel)
   gFeather(G,rx,ry,rw,rh);/* every edge of the grass and weeds thins out gradually, never a straight line (src: gFeather below) */
   if(G.crag){bogPlants(G,rn);G.crags=G.rocks.filter(R=>R.crag);G.stumps=G.rocks.filter(R=>R.stump);G.huts=G.rocks.filter(R=>R.hut)}/* the crags' edge and plants; their pieces listed for inspect */
+  gReedClump(G);/* a tall reed never stands alone: short weeds round it, or it goes */
   G.skel=[];if(G.forest&&!G.crag/* no bodies in the crags */&&!G.road){const clr=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-2;a<=2;a++){const k=x+a+(y+b)*W;if(k<0||k>=N||solid[k])continue;G.grass[k]=Math.abs(a)<2&&b===0?0:Math.min(G.grass[k],1);if(G.weed)G.weed[k]=0}},
       near=(x,y)=>G.skel.some(b=>Math.hypot(b.x-x,b.y-y)<10),bad=k=>solid[k]||G.path[k]||(G.wet&&G.wet[k])||(CRY&&CRY.d[k])||(LDG&&LDG.F[k]),
       fine=(x,y,b0)=>{for(let b=b0;b<=1;b++)for(let a=-1;a<=1;a++)if(bad(x+a+(y+b)*W))return false;return y<ry+rh-8/* not at the start, by the south edge */};
@@ -192,6 +193,15 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   for(const S of G.statues)stamp(S.x+S.w/2+.25,S.y+S.h+.6,1.1,.9+(S.big?.5:0),.75);
   for(const R of G.rocks)stamp(R.x+R.w/2+.2,R.y+R.d+.4,R.w*.55+.2,.6+R.d*.2,.65);for(const Bu of G.bushes)stamp(Bu.x+Bu.w/2+.15,Bu.y+1.3,Bu.w*.5+.3,.5,.55);for(const Lg of G.logs||[])stamp(Lg.x+Lg.w/2+.2,Lg.y+1.3,Lg.w*.55,.55,.6);
   for(const S of L1C)if(S.r===G.r)stamp(S.x+S.s/2+.2,S.y+S.s+.2+(S.hv||S.h)*.3,S.s*.5+.1,(S.hv||S.h)*.35+.2,.65)}
+// tall reeds never stand on their own (they look odd alone): each one keeps at least REED_MATE short weeds (sprigs, docks) in the 8 tiles
+// round it, planted where there's room (not on paths, walls or mud); one that can't get them is taken out. Its own random stream
+const REED_MATE=2;
+function gReedClump(G){if(!G.weed)return;const rn=gRng(60331),RS=new Set(GPI('reed').map(i=>i+1)),SH=[...GPI('sprig'),...GPI('sprig'),...GPI('dock')],mud=2+FLOORK.indexOf('mud');
+  const free=k=>k>=0&&k<N&&!solid[k]&&!G.path[k]&&!G.weed[k]&&flOv[k]!==mud;
+  for(let k=0;k<N;k++){if(!RS.has(G.weed[k]))continue;const x=k%W;let n=0;const fr=[];
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;if(x+a<0||x+a>=W)continue;const j=k+a+b*W;if(j<0||j>=N)continue;const v=G.weed[j];if(v&&!RS.has(v))n++;else if(free(j))fr.push(j)}
+    while(n<REED_MATE&&fr.length){const j=fr.splice(Math.floor(rn()*fr.length),1)[0];G.weed[j]=1+SH[Math.floor(rn()*SH.length)];n++}
+    if(n<REED_MATE)G.weed[k]=0}}
 // plants thin out gradually: wherever grass or weeds meet bare ground, whatever made the edge (a noise patch, a ledge's top,
 // a building's foot, a rectangle someone laid), the edge is re-rolled by its distance from the edge: tall grass turns short and thins
 // toward the edge, a few stray tufts past it, weeds dropping out first. Spots kept bare on purpose (water and its banks, paths, the strip under
