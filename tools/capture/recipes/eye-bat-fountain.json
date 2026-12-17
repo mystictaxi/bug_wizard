@@ -1,0 +1,5 @@
+{"title":"Eye bat on the old fountain","sub":"Perched on the figure's hood; wakes when you come within a step or two of the rim and dives at you (creatures/eye_bat.js)","map":"forest","look":"nes","view":[13,11],"zoom":2,"settle":2,
+"anchor":"[gard.founts[0].cx,gard.founts[0].cy+2]",
+"rows":[{"label":"perched, you outside the rim","js":"const F=gard.founts[0];P.x=F.cx+1.5;P.y=F.cy+FTN.R+2.2;P.d8=0"},
+ {"label":"attacking","js":"const F=gard.founts[0],e=dflies.find(d=>d.bat);P.x=F.cx+1.5;P.y=F.cy+FTN.R+1;P.d8=0;e.st='aim';e.z=DF.Z;e.x=P.x-1.6;e.y=P.y-.8;e.h=Math.atan2(P.y-e.y,P.x-e.x);e.fr=null;e.pin=1"}],
+"cols":[{"label":"unlit","js":"UNLIT=1"},{"label":"torch, night","js":"UNLIT=0"}]}

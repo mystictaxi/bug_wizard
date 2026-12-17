@@ -28,7 +28,7 @@ function dflyGrid(v,fr,bite){const q=DF_COLS[fr+'|'+bite];if(DF_SHEET.ready&&!DF
 function dflyArt(v,mir,fr,bite,L){const k=v+'|'+mir+'|'+fr+'|'+bite+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(DF.code?'|c':'');let c=DF.c.get(k);if(c)return c;if(DF.c.size>600)DF.c.clear();
   /* a bug: near black all over (the ramp keeps it dark however lit), the rim only where a light reaches it */
   c=pmLit(dflyGrid(v,fr,bite),DF_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,20,{E:DF_EYE}/* red eyes, like the striders', to stand out on the green scum */,{w:1},mir);DF.c.set(k,c);return c}
-function drawDfly(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDfly(e),TS*.6,1.8);if(NESA&&!drawDfly.k){drawDfly.k=1;try{nesKeep(()=>drawDfly(e))}finally{drawDfly.k=0}return}
+function drawDfly(e){if(e.bat)return drawEbat(e);if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDfly(e),TS*.6,1.8);if(NESA&&!drawDfly.k){drawDfly.k=1;try{nesKeep(()=>drawDfly(e))}finally{drawDfly.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const z=Math.round(e.z+(e.st==='aim'?0:Math.round(Math.sin(t*3+e.ph)*.6))),fr=e.fr0!=null?e.fr0/* held on one wing beat for a picture */:e.st==='aim'?0/* the bite's wind-up: wings raised, jaws open */:e.st==='dive'?2/* the strike: wings swept down */:e.st==='fall'?1:DF_BEAT[Math.floor(t*26+e.ph*7)&3],bite=e.st==='aim'||e.st==='dive'?1:0;
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */const L=pmLight(e),c=dflyArt(v,mir,fr,bite,L);ctx.drawImage(c,px-20*u,fy-(24+z)*u,c.width*u,c.height*u);ctx.restore();
@@ -37,12 +37,13 @@ function dflyLive(e){return e.st!=='fall'}
 /* where it is to aim at, burn or cut: its body, up in the air */
 function dflyAt(e){return[e.x,e.y-e.z/16]}
 function hurtDfly(e,d){if(e.st==='fall')return;e.hp-=d;e.flash=.1;if(e.st!=='dive'){e.st='back';e.k=0;const a=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-.8,.8);e.tx=e.x+Math.cos(a)*3;e.ty=e.y+Math.sin(a)*3}/* stung: it darts off */
-  if(e.hp<=0){e.st='fall';e.k=0;sfx('squeal');bestNote('dfly');award('dfly');burst(e.x,e.y-e.z/16,8,'#1c2438',3)}}
+  if(e.hp<=0){e.st='fall';e.k=0;sfx('squeal');if(!e.bat){bestNote('dfly');award('dfly')}burst(e.x,e.y-e.z/16,8,'#1c2438',3)}}
 /* a swarm over every pool: two over a small one, up to five over a big one (none right where you come in) */
 function dflyPlace(){dflies=[];const G=gard;if(!G||!G.crag||!G.pools)return;
   for(const q of G.pools){if(Math.hypot(q.x-L1.start[0],q.y-L1.start[1])<9)continue;const n=q.r>5&&Math.random()<.5?2:1;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=q.r*rnd(.3,.9);dflies.push({kind:'dfly',x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:q,st:'hover',k:rnd(0,1),T:rnd(.2,1.2),hp:DF.HP,max:DF.HP,flash:0,cd:rnd(0,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
 function dflyUpdate(dt){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&G.rect||[0,0,W,H],atk=dflies.filter(e=>e.st==='aim'||e.st==='dive').length;
   for(const e of dflies){e.flash-=dt;e.k+=dt;e.cd-=dt;if(e.studio){dflyStudio(e,dt);continue}if(e.st==='hover'&&Math.abs(e.x-P.x)+Math.abs(e.y-P.y)>30&&!e.pin)continue;/* far off they hang where they are */if(e.pin)continue;/* held still for a picture */
+    if(e.bat&&e.st!=='fall'){if(ebatTick(e,dt))continue;e.z+=(DF.Z-e.z)*Math.min(1,dt*6)}/* the fountain's eye bat: its own perch and roost, then flies as these do */
     if(e.st==='fall'){e.z=Math.max(0,e.z-dt*40);e.h+=dt*14;if(e.z<=0&&!e.gone){e.gone=1;splatter(e.x,e.y,.6,null);sfx('splat')}continue}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0&&e.z<6)hurtDfly(e,3*dt);
     const d=Math.hypot(P.x-e.x,P.y-e.y),Q=e.home,dh=Q?Math.hypot(e.x-Q.x,e.y-Q.y):0,sees=state==='play'&&P.hp>0&&d<DF.AGGRO&&sightClr(e.x,e.y,P.x,P.y);
