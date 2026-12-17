@@ -179,6 +179,7 @@ creatures/bugs/ant.js
 creatures/bugs/ember_moth.js
 creatures/bugs/millipede.js
 creatures/bugs/forest-centipede.js
+creatures/bugs/grasshopper.js
 creatures/bosses/rhino_beetle.js
 creatures/shared.js
 creatures/npcs/worb.js

@@ -113,6 +113,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ember_moth` | bug moth | Ember moth | `creatures/bugs/ember_moth.js` | `moth` |
 | `millipede` | bug milli | Millipede | `creatures/bugs/millipede.js` | `milli` |
 | `forest_centipede` | bug | Forest centipede | `creatures/bugs/forest-centipede.js` | `gmilli` |
+| `grasshopper` | bug ghop | Grasshopper | `creatures/bugs/grasshopper.js` | `ghop` |
 | `rhino_beetle` | boss beetle | Rhino beetle | `creatures/bosses/rhino_beetle.js` | `beetle` |
 | `mite` | bug slick | Mite | `creatures/shared.js` | `slick` |
 | `big_mite` | bug big | Big mite | `creatures/shared.js` | `big` |
@@ -173,7 +174,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/movement-fields.js` | 36 | canStep, heightBlock, buildFieldH, steerH, buildField, steer, pushRect, pushHalf, pushSolidM, pushWater, pushSolid, gInMap, pushForestEdge |
 | `core/reset.js` | 39 | reset, swordR, updBtns |
 | `world/floor-hazards.js` | 34 | SLICK_ONLY, BURST_RATE, POPD, puff, paint, flow, boil, ignite, webCount, burnWeb, updateFloor, hazard |
-| `creatures/small-bugs-spawn.js` | 20 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
+| `creatures/small-bugs-spawn.js` | 21 | waveKind, specialKind, pickMix, spawnSmall, addSplat, splatter |
 | `debug/fps-meter.js` | 6 | — |
 | `debug/bot-hook.js` | 1028 | st, log, D, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, HGAS, sporeAt, flameClear, walkable, wallGap, steer, fight, nestBox, isNest, nestApproach, gasOut, dodge, aimAt, burnNear, folkInLine, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, footStep, bushSpot, bushDo, bossReady, ears, cueStep, bellStep, wallStep, headStep, doorStep, crumStep, hordeMask, kmap, look, slitStep, towerStep, turtStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, CNDB, cndBoss, cndStep, BR, brainMap, BR_BLK, brPlaces, BR_HIDE, brAt, brHidden, brRim, brPiece, brOpen, brLeft, brHold, holdTick, brTick, brCands, BR_EXIT, brSpot, brUrgent, BR_WAIT, brStill, brChoose, brName, brSet, brFolk, brTalk, brEscort, brDo, chestStep, brMeet, brPass, brStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
@@ -325,6 +326,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bugs/ember_moth.js` | 5 | — |
 | `creatures/bugs/millipede.js` | 11 | MSPR, milliSprite |
 | `creatures/bugs/forest-centipede.js` | 51 | GMIL, gmilliMake, gmilliPlace, gmilliStep, GMSPR, gmilliSprite |
+| `creatures/bugs/grasshopper.js` | 78 | GHOP, ghopOk, ghopClear, ghopAim, ghopStep, GHSPR, ghopSprite, ghopDraw |
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
@@ -353,7 +355,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/main-loop.js` | 8 | frame, start, invoice |
 | `modes/swarm-test.js` | 17 | SWARMM, swarmDrop, gameOver, cryptWon, win, clock |
 | `modes/upgrade-room.js` | 15 | UPG_BUGS, upgRect, upgSpots, upgOrb, upgStart, upgTick, upgLights |
-| `ui/bestiary.js` | 28 | BEST |
+| `ui/bestiary.js` | 29 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
 | `ui/bestiary-ui.js` | 61 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, ovAct, ovMenu, endJoy, SPD, setSchem |
 | `modes/bench.js` | 15 | — |

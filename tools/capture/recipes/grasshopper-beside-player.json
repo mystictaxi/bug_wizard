@@ -1,0 +1,27 @@
+{
+ "title": "Grasshopper beside the player",
+ "note": "Forest stray that never bites: sits, picks its way about, hops off when you come near. Legs and feelers one pixel wide. Walk is idle, step, idle, other step; the hop is two drawings: crouch (wind-up), leap (in the air). Five drawn facings, west mirrored. Plain floor.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [6, 4],
+ "zoom": 3,
+ "anchor": "[P.x+1.2,P.y-.4]",
+ "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;rollers.length=0;mites.length=0;P.auto=0;P.vx=P.vy=0;P.d8=2;spawnSmall('ghop',P.x+2.4,P.y+.1,null);{const m=mites[mites.length-1];m.pin=1;m.x=P.x+2.4;m.y=P.y+.1;m.hz=0;m.gst=null;m.spd=0;m.step=0;window.GM=m}",
+ "rows": [
+  {"label": "S", "js": "GM.h=Math.PI/2"},
+  {"label": "SE", "js": "GM.h=Math.PI/4"},
+  {"label": "E", "js": "GM.h=0"},
+  {"label": "NE", "js": "GM.h=-Math.PI/4"},
+  {"label": "N", "js": "GM.h=-Math.PI/2"},
+  {"label": "W (mirrored)", "js": "GM.h=Math.PI"}
+ ],
+ "cols": [
+  {"label": "Idle", "js": ""},
+  {"label": "Step", "js": "GM.spd=1;GM.step=1"},
+  {"label": "Other step", "js": "GM.spd=1;GM.step=3"},
+  {"label": "Crouch (wind-up)", "js": "GM.gst='crouch'"},
+  {"label": "Leap (in the air)", "js": "GM.gst='air';GM.hz=.6"},
+  {"label": "Player side", "js": "P.d8=0"}
+ ],
+ "settle": 2
+}

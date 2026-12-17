@@ -1,0 +1,78 @@
+// Grasshopper: a forest stray that never bites. It sits in the grass, picks its way about now and then, and hops off a few tiles when you
+// come near or hurt it. Drawn on the art grid in five facings (S, SE, E, NE, N; the west three mirrored), side-on in the 3/4 view.
+// Frames: idle, step, idle, other step (walk); crouch (wind-up) and leap (in the air) for the hop.
+piece('grasshopper',{kind:'bug',bug:'ghop',label:"Grasshopper",studio:['ghop'],drawnBy:'drawMite',
+art(m){ghopDraw(m);return}});
+const GHOP={SHARE:.12/* of the forest's strays */,HP:2,R:.2,WALK:.55/* tiles/s, picking its way */,
+  CROUCH:.13/* s, the wind-up */,LEAP:[3,4.5]/* tiles, away from you */,AIR:.42,HIGH:.85/* tiles, top of the arc */,
+  SMALL:[1,1.8],SAIR:.28,SHIGH:.4/* its own little hops */,REST:[1.5,4.5]/* s between doing something */,SCARE:2/* s it keeps fleeing once hurt */};
+/* a tile it can land on: open, dry, off the streams, no ledge face, the same height as where it is */
+function ghopOk(m,x,y){const tx=Math.floor(x),ty=Math.floor(y);if(tx<2||ty<2||tx>=W-2||ty>=H-2)return false;const k=tx+ty*W;
+  if(solid[k]||wetTile(tx,ty)||(lvl&&lvl[k])||(stair&&stair[k]))return false;const G=gard;if(G&&((G.strm&&G.strm[k])||(G.creep&&G.creep[k])))return false;
+  if(typeof apIn==='function'&&!apIn(x,y))return false;
+  if(LDG){const k0=Math.floor(m.x)+Math.floor(m.y)*W;if((LDG.F[k]&&!LDG.RP[k])||LDG.E[k]!==LDG.E[k0])return false}return true}
+/* a way through the air: no trunk or wall on the line */
+function ghopClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.3);for(let i=1;i<=n;i++){const u=i/n;if(isSolid(Math.floor(x0+(x1-x0)*u),Math.floor(y0+(y1-y0)*u)))return false}return true}
+/* pick a hop near angle a; crouches for it and returns true, or false if there's nowhere to go */
+function ghopAim(m,a,dist,T,Hh){for(const da of[0,.45,-.45,.9,-.9,1.4,-1.4]){for(const f of[1,.75,.5]){const x1=m.x+Math.cos(a+da)*dist*f,y1=m.y+Math.sin(a+da)*dist*f;
+  if(!ghopOk(m,x1,y1)||!ghopClear(m.x,m.y,x1,y1))continue;m.gst='crouch';m.gk=0;m.h=a+da;m.gn={x0:m.x,y0:m.y,x1,y1,T:T*Math.max(.7,f),Hh:Hh*Math.max(.7,f)};m.spd=0;return true}}return false}
+function ghopStep(m,dt){if(m.hp<=0){killMite(m);return}m.calm=m.calm||1;/* never comes for you */
+  if(STUDIO){m.gst=STUDIO.anim==='hop'?(Math.floor(t*1.5)%2?'air':'crouch'):null;m.hz=m.gst==='air'?.5:0;if(STUDIO.anim==='walk'){m.step+=dt*7;m.spd=1}else m.spd=0;return}
+  if(m.lhp==null)m.lhp=m.hp;if(m.hp<m.lhp){m.hurtT=GHOP.SCARE;m.lhp=m.hp}m.hurtT=Math.max(0,(m.hurtT||0)-dt);
+  if(!(m.hz>0)){const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){m.hp-=6*dt;m.hurtT=GHOP.SCARE;if(m.hp<=0){killMite(m);return}}}
+  if(m.gst==='air'){const g=m.gn;m.gk+=dt;const u=Math.min(1,m.gk/g.T);m.x=g.x0+(g.x1-g.x0)*u;m.y=g.y0+(g.y1-g.y0)*u;m.hz=4*g.Hh*u*(1-u);m.spd=0;
+    if(u>=1){m.gst=null;m.hz=0;m.gw=rnd(.05,.18)/* lands, a beat before it can go again */;m.gT=rnd(GHOP.REST[0],GHOP.REST[1])}return}
+  if(m.gst==='crouch'){m.gk+=dt;if(m.gk>=GHOP.CROUCH){m.gst='air';m.gk=0;if(Math.random()<.5)sfx('skit')}return}
+  m.gw=Math.max(0,(m.gw||0)-dt);const d=Math.hypot(P.x-m.x,P.y-m.y);
+  if((d<SCURRY_R&&P.hp>0||m.hurtT>0)&&!(m.gw>0)){m.gwk=0;if(ghopAim(m,Math.atan2(m.y-P.y,m.x-P.x),rnd(GHOP.LEAP[0],GHOP.LEAP[1]),GHOP.AIR,GHOP.HIGH))return}/* too close: off it goes, hop after hop */
+  m.gT=(m.gT??rnd(0,GHOP.REST[1]))-dt;
+  if(m.gT<=0){m.gT=rnd(GHOP.REST[0],GHOP.REST[1]);if(Math.random()<.45){if(ghopAim(m,Math.random()*6.283,rnd(GHOP.SMALL[0],GHOP.SMALL[1]),GHOP.SAIR,GHOP.SHIGH))return}else{m.gwk=rnd(.5,1.3);m.wa=Math.random()*6.283}}
+  if(m.gwk>0){m.gwk-=dt;const nx=m.x+Math.cos(m.wa)*GHOP.WALK*dt,ny=m.y+Math.sin(m.wa)*GHOP.WALK*dt;if(ghopOk(m,nx,ny)){m.x=nx;m.y=ny;m.h=m.wa;m.step+=dt*7;m.spd=GHOP.WALK}else{m.wa+=rnd(1.5,3);m.spd=0}}else m.spd=0}
+/* its look: a little 3/4 model (body, thorax, a big chibi head, drumstick hind thighs) filled on the art grid in two tones, black outline,
+   one-pixel legs and feelers, a two-pixel eye. Drawn once per facing and frame, then copied. fr: 0 idle, 1 step, 2 other step, 3 crouch, 4 leap */
+const GHSPR=new Map(),GH_W=48,GH_H=40,GH_OX=24,GH_OY=31;
+function ghopSprite(f8,fr){const key=f8*8+fr;let c=GHSPR.get(key);if(c)return c;
+  const mir=f8===3||f8===4||f8===5,src=mir?ghopSprite([0,0,0,1,0,7][f8],fr):null;/* SW, W, NW: the SE, E, NE drawings flipped */
+  c=document.createElement('canvas');c.width=GH_W;c.height=GH_H;const g=c.getContext('2d');
+  if(mir){g.translate(GH_W,0);g.scale(-1,1);g.drawImage(src,0,0);GHSPR.set(key,c);return c}
+  const th=[0,Math.PI/4,Math.PI/2,0,0,0,-Math.PI/2,-Math.PI/4][f8],ct=Math.cos(th),st=Math.sin(th);
+  const K='#04050a',B='#121726',R='#283350',EYE=NESA?'#39ff14':'#8a9cc8';
+  const D=new Float32Array(GH_W*GH_H).fill(-1e9),C=new Array(GH_W*GH_H).fill(null);
+  /* body-local (u ahead, v to its right, z up) to the screen: 1:1 oblique, height straight up; nearness = how far south and how high */
+  const pj=(u,v,z)=>{const dx=u*ct-v*st,dy=u*st+v*ct;return[GH_OX+dx,GH_OY+dy-z,dy+z]};
+  const put=(sx,sy,dep,col)=>{const x=Math.floor(sx),y=Math.floor(sy);if(x<0||y<0||x>=GH_W||y>=GH_H)return;const i=x+y*GH_W;if(dep>D[i]){D[i]=dep;C[i]=col}};
+  const crouch=fr===3,leap=fr===4,lo=crouch?-1.4:leap?.6:0;
+  /* the solid parts: ellipsoids [u,v,z,ru,rv,rz] */
+  /* abdomen, thorax, the big head (a tall face), and the folded wings: a pale ridge down its back past the tail */
+  const ell=[[-5.2,0,5+lo,6,1.8,1.9],[.6,0,5.6+lo,2.2,2.1,2.4],[4.4,0,6.8+lo,2.8,2.5,3.6],[-5,0,6.4+lo,6.4,1.2,.9,1]];
+  for(const[cu,cv,cz,ru,rv,rz,wg]of ell){for(let a=-ru;a<=ru;a+=.33)for(let b=-rv;b<=rv;b+=.33)for(let q=-rz;q<=rz;q+=.33){const e=(a*a)/(ru*ru)+(b*b)/(rv*rv)+(q*q)/(rz*rz);if(e>1)continue;
+    const nz=(q/(rz*rz))/Math.hypot(a/(ru*ru),b/(rv*rv),q/(rz*rz)||1e-6);const[sx,sy,dp]=pj(cu+a,cv+b,cz+q);put(sx,sy,dp,wg||nz>.5?R:B)}}
+  /* the hind thighs: thick at the hip, thin at the knee, the knee up past its back */
+  const knee=leap?[-8,0,6]:crouch?[-6.4,0,9.8]:[-7.6,0,8.6],hip=[-1.2,0,4.6+lo];
+  for(const sd of[-1,1]){const h0=[hip[0],sd*2.2,hip[2]],k0=[knee[0],sd*2.6,knee[2]];for(let s=0;s<=1;s+=.05){const r=1.5*(1-s)+.5*s,cu=h0[0]+(k0[0]-h0[0])*s,cv=h0[1]+(k0[1]-h0[1])*s,cz=h0[2]+(k0[2]-h0[2])*s;
+    for(let a=-r;a<=r;a+=.33)for(let b=-r;b<=r;b+=.33)for(let q=-r;q<=r;q+=.33){if(a*a+b*b+q*q>r*r)continue;const[sx,sy,dp]=pj(cu+a,cv+b,cz+q);put(sx,sy,dp+.2,q>r*.3?R:B)}}}
+  /* black outline round the silhouette, and where one part stands well in front of another */
+  const O=C.slice();for(let y=0;y<GH_H;y++)for(let x=0;x<GH_W;x++){const i=x+y*GH_W;if(C[i]){for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=(x+ox)+(y+oy)*GH_W;if(x+ox<0||y+oy<0||x+ox>=GH_W||y+oy>=GH_H)continue;if(C[j]&&D[j]>D[i]+1.6){O[i]=K;break}}continue}
+    for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+ox,yy=y+oy;if(xx>=0&&yy>=0&&xx<GH_W&&yy<GH_H&&C[xx+yy*GH_W]){O[i]=K;D[i]=D[xx+yy*GH_W]-.5;break}}}
+  for(let i=0;i<O.length;i++)C[i]=O[i];
+  /* one-pixel lines (Bresenham), hidden behind the body where they pass behind it */
+  const line=(pts,col)=>{for(let n=1;n<pts.length;n++){const[a0,b0,d0]=pj(...pts[n-1]),[a1,b1,d1]=pj(...pts[n]);let x0=Math.floor(a0),y0=Math.floor(b0);const x1=Math.floor(a1),y1=Math.floor(b1),dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,L=Math.max(1,dx-dy);let e=dx+dy,k=0;
+    for(;;){const dp=d0+(d1-d0)*(k++/L);if(x0>=0&&y0>=0&&x0<GH_W&&y0<GH_H){const i=x0+y0*GH_W;if(!C[i]||dp>D[i]-1){C[i]=col;D[i]=Math.max(D[i],dp)}}if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}};
+  /* the walk swings the four short legs, a front and a middle one opposite; the hind feet stay planted */
+  const sw=fr===1?1.3:fr===2?-1.3:0;
+  for(const sd of[-1,1]){const s=sd*sw,kz=knee[2],ku=knee[0],kv=sd*2.8;
+    if(leap)line([[ku,kv,kz],[-12.6,sd*3,3],[-14.4,sd*3,2.2]],K);/* kicked straight out behind */
+    else line([[ku,kv,kz],[ku-2,sd*3,.6],[ku-2.2,sd*3,0],[ku-4.2,sd*3.2,0]],K);/* the shin folded down under the thigh, a long foot back */
+    const fl=leap?[[2.2,sd*1.6,4.2+lo],[5,sd*3,4+lo],[6.8,sd*3.2,3.2+lo]]:[[2,sd*1.6,4.2+lo],[3.4+s,sd*3.4,4.8+lo*.5],[4.4+s,sd*3.8,0]];
+    const ml=leap?[[0,sd*1.8,4+lo],[-1.8,sd*3.6,3.4+lo],[-3.4,sd*3.8,2.6+lo]]:[[0,sd*1.8,4+lo],[-.6-s,sd*3.6,4.4+lo*.5],[-1.6-s,sd*4,0]];
+    line(fl,K);line(ml,K);
+    /* feelers: long and thin, swept back in the air */
+    line(leap?[[5.4,sd*1,9.4+lo],[3.4,sd*2.6,12.6+lo],[.6,sd*3.6,13.4+lo]]:[[5.4,sd*1,9.4+lo],[7.8,sd*2.4,12.8+lo],[10.4,sd*3.6,13.6+lo]],K)}
+  /* the eyes: two pixels square, one each side of the big head, shown where that side faces you */
+  for(const sd of[-1,1]){if(!(sd*ct>-.3&&(sd*ct>.3||st>.9)))continue;/* the near eye, both from the front */const[ex,ey]=pj(5.4,sd*2,7.6+lo),x=Math.floor(ex)-(st>.3&&Math.abs(ct)<.3?(sd<0?1:0):0),y=Math.floor(ey);if(x<0||y<0||x+1>=GH_W||y+1>=GH_H)continue;
+    for(const[ox,oy]of[[0,0],[1,0],[0,1],[1,1]]){const j=(x+ox)+(y+oy)*GH_W;if(C[j])C[j]=EYE}}
+  for(let y=0;y<GH_H;y++)for(let x=0;x<GH_W;x++){const col=C[x+y*GH_W];if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}
+  GHSPR.set(key,c);return c}
+/* drawn on the art grid where it stands, lifted by its hop */
+function ghopDraw(m){const f8=((Math.round(m.h/(Math.PI/4))%8)+8)%8,fr=m.gst==='crouch'?3:m.gst==='air'?4:m.spd>.05?[0,1,0,2][((Math.floor(m.step)%4)+4)%4]:0,spr=ghopSprite(f8,fr),u=TS/16;
+  const x0=Math.round((X(m.x)-GH_OX*u)/u)*u,y0=Math.round((Y(m.y)-(m.hz||0)*TS-GH_OY*u)/u)*u,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(spr,x0,y0,GH_W*u,GH_H*u);ctx.imageSmoothingEnabled=sm}

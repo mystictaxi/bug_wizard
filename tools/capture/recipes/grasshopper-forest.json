@@ -1,0 +1,21 @@
+{
+ "title": "Grasshopper in the forest",
+ "note": "Beside the player in his torchlight, and out in the dark a few tiles off. Front, side, back. Forest bugs' eyes are red.",
+ "map": "forest",
+ "look": "nes",
+ "view": [8, 5],
+ "zoom": 3,
+ "anchor": "[P.x-2,P.y-.4]",
+ "each": "mites.length=0;P.auto=0;P.vx=P.vy=0;P.d8=0;spawnSmall.wetOk=1;spawnSmall('ghop',P.x-1.6,P.y+.1,null);spawnSmall.wetOk=0;{const m=mites[mites.length-1];m.pin=1;m.x=P.x-1.6;m.y=P.y+.1;m.hz=0;window.GM=m}",
+ "rows": [
+  {"label": "Beside him (torchlight)", "js": ""},
+  {"label": "In the dark, 4 tiles off", "js": "GM.x=P.x-4.6"}
+ ],
+ "cols": [
+  {"label": "Front", "js": "GM.h=Math.PI/2"},
+  {"label": "Side", "js": "GM.h=0"},
+  {"label": "Back", "js": "GM.h=-Math.PI/2"},
+  {"label": "Leap", "js": "GM.h=Math.PI;GM.gst='air';GM.hz=.6"}
+ ],
+ "settle": 3
+}
