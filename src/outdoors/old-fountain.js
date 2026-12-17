@@ -10,7 +10,7 @@
 //   PL       how far out the old paving reaches (thinning out)           RING  the walk round the basin, paved and kept bare
 //   Y        where up the walk it may stand: the share of the way from the start to the abbey, best at the middle
 //   OFF      how far off the trail its middle may stand (tiles) when the trail has no room (the stream, the ledges)
-const FTN={R:5,RI:3.85,H:10,GA:Math.PI/2+.42,GW:.27,PL:10.5,RING:1.7,Y:[.38,.62],OFF:8};
+const FTN={R:5,RI:3.85,H:10,GA:Math.PI/2+.42,GW:.27,PL:10.5,RING:1.7,Y:[.3,.7],OFF:11};
 piece('old_fountain',{kind:'prop',label:'Old fountain (forest, on the old road)',nostudio:'too big for the studio stage: checked in tools/capture (old-fountain-*.json)',drawnBy:'ftnDrawRow (src/outdoors/old-fountain.js) from drawGardenRow; gard.founts'});
 /* the poison stream (src/outdoors/streams.js) and two tiles round it: no paving there */
 const ftnNearStream=(G,x,y)=>{const S=G.strmId;if(!S)return false;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const k=x+a+(y+b)*W;if(k>=0&&k<N&&S[k])return true}return false};
