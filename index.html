@@ -9360,7 +9360,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
           const D=gPondD(Q,x+.5,y+.5);if(D<.9||D>1.1||G.path[x+y*W]||G.path[x+(y+1)*W])continue;const c=pick(x,y);c.sw=1;if(hitT(c))continue;tree(x,y,0,c);q++}}}/* on the shore line itself */
     // the ground: leaf litter drifted round every trunk (ragged, thinning out), mud where the trail dips, a couple of still pools with muddy rims.
     // Painted ground in the level file goes over all of this (genL10)
-    const FIK=f=>2+FLOORK.indexOf(f),blob=(bx,by,r,f,sd,only)=>{const rr=f==='litter'?r*1.85:r*1.4+.5;/* the noise pushes an edge out to 1.35 r: the scan reaches it, so no straight cut */for(let y=Math.floor(by-rr-1);y<=by+rr+1;y++)for(let x=Math.floor(bx-rr-1);x<=bx+rr+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W,ok=!only||only(k);if(!ok&&f!=='litter')continue;
+    const FIK=f=>2+FLOORK.indexOf(f),blob=(bx,by,r,f,sd,only)=>{const rr=f==='litter'?r*1.85:r*1.4+.5;/* the noise pushes an edge out to 1.35 r: the scan reaches it, so no straight cut */for(let y=Math.floor(by-rr-1);y<=by+rr+1;y++)for(let x=Math.floor(bx-rr-1);x<=bx+rr+1;x++){if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)continue;const k=x+y*W,ok=!only||only(k);if(!ok&&f!=='litter'||G.strmId&&G.strmId[k])continue;/* never over a stream's water: it is whole tiles */
       const d=Math.hypot(x+.5-bx,(y+.5-by)*1.15)/r+(gVN((x+.5)*.7,(y+.5)*.7,sd)-.5)*.7;if(f==='litter'){/* the litter thins out past its edge in three steps (fewer and fewer leaves), so it never ends in a hard line (owner, Dec 10) */let lv=d<1?0:d<1.25?1:d<1.5?2:d<1.8?3:-1;if(lv<0)continue;if(!ok)lv=Math.max(lv,2);/* onto the trail only the thinnest steps reach: no straight cut along its edge */const cur=flOv[k]>=2?FLOORK[flOv[k]-2]:null,cl=cur==='litter'?0:cur&&cur.startsWith('litter')?+cur[6]:cur&&WILDG.has(cur)?-1:9;if(lv>=cl&&cl!==9||cl<0)continue;flOv[k]=FIK(lv?'litter'+lv:'litter');if(!lv&&!solid[k])G.grass[k]=0;continue}if(d<1){flOv[k]=FIK(f);G.grass[k]=0}}};
     for(const T of G.trees)blob(T.x+.5,T.y+1,2.6+rn()*1.4,'litter',T.sd&1023,k=>!G.path[k]);
     for(let q=0,tr=0;q<Math.round(4*G.fs)&&tr<400*G.fs;tr++){const k=Math.floor(rn()*N);if(G.path[k]!==1)continue;blob(k%W+.5,(k/W|0)+.5,1.4+rn()*1.2,'mud',q*97+5);q++}
@@ -10337,6 +10337,35 @@ function fCanopy(j0,j1){const G=gard;if(!G||!G.forest)return;if(!G.cnv){G.cnv=bo
   g.globalCompositeOperation='copy';g.drawImage(G.cnv,sx0,sy0,cw,ch,0,0,cw,ch);g.globalCompositeOperation='source-atop';
   const px=P.x*S-sx0,py=P.y*S+PD-sy0-8,gr=g.createRadialGradient(px,py,3*S,px,py,12*S);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=gr;g.fillRect(0,0,cw,ch);g.globalCompositeOperation='source-over';
   const sv=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(b,0,0,cw,ch,Math.round(X(sx0/S)),Math.round(Y((sy0-PD)/S)),cw*u,ch*u);ctx.imageSmoothingEnabled=sv}
+// TILE PIECES: the world is built on the 16 px tile grid, its shapes running only in the player's 8 facings (straight and 45 degrees, like
+// the bog's planks), drawn from a handful of repeating 16x16 pieces that a sprite sheet can later replace one for one.
+//   tpOcto   turns a smooth line into a walk of tile centres in straight and 45-degree runs (each run held a few tiles)
+//   tpCuts   which corners of a tile a shape cuts off on the diagonal: a tile with two open sides meeting at a corner loses that half
+//   tpFill   which corners of a tile outside the shape it fills on the diagonal: an inside corner, two sides and the corner between in it
+//   tpIn     is pixel (lx,ly) of a tile inside the shape, its cuts taken off (or, outside it, its fills put on)
+//   tpArt    a piece's art from rows of characters, one per pixel (a key per character; '.' is see-through)
+const TP=16;
+const TP_DIR=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+// a walk of tile centres along pts (samples of a smooth line), through each of the anchor samples' tiles in turn, in the 8 directions only.
+// run: tiles a direction is held before it may turn; a turn is never sharper than 45 degrees. seg(i) tags each tile with the anchor stretch
+function tpOcto(pts,anchors,run){const out=[],sgs=[],T=p=>[Math.floor(p[0]),Math.floor(p[1])],near=(c,j0,j1)=>{let b=j0,bd=1e9;for(let j=j0;j<=j1;j++){const d=Math.hypot(pts[j][0]-c[0]-.5,pts[j][1]-c[1]-.5);if(d<bd){bd=d;b=j}}return b};
+  let cur=T(pts[anchors[0]]),dir=-1,n=99;out.push([cur[0]+.5,cur[1]+.5]);sgs.push(0);
+  for(let a=0;a<anchors.length-1;a++){const j0=anchors[a],j1=anchors[a+1],goal=T(pts[j1]);let guard=0;
+    while((cur[0]!==goal[0]||cur[1]!==goal[1])&&guard++<4000){const gx=goal[0]-cur[0],gy=goal[1]-cur[1],far=Math.max(Math.abs(gx),Math.abs(gy));let d;
+      if(far<=run+1){/* the last few tiles: straight at the goal */d=TP_DIR.findIndex(v=>v[0]===Math.sign(gx)&&v[1]===Math.sign(gy));
+        if(dir>=0&&d!==dir&&Math.abs(gx)!==Math.abs(gy)&&gx&&gy){/* diagonal first or straight first, whichever keeps the heading */const s=TP_DIR.findIndex(v=>Math.abs(gx)>Math.abs(gy)?v[0]===Math.sign(gx)&&v[1]===0:v[0]===0&&v[1]===Math.sign(gy));if(dir===s)d=s}}
+      else{const j=near(cur,j0,j1),tg=pts[Math.min(j1,j+Math.round(3/(STRM_DS||.25)))],an=Math.atan2(tg[1]-cur[1]-.5,tg[0]-cur[0]-.5);let w=((Math.round(an/(Math.PI/4))%8)+8)%8;
+        if(dir>=0&&w!==dir){const tr=((w-dir+12)%8)-4;if(n<run)w=dir;else w=(dir+Math.sign(tr)+8)%8}d=w}
+      if(d!==dir){dir=d;n=0}n++;cur=[cur[0]+TP_DIR[d][0],cur[1]+TP_DIR[d][1]];out.push([cur[0]+.5,cur[1]+.5]);sgs.push(a)}}
+  return{pts:out,seg:sgs}}
+// corners cut: 1 NE, 2 NW, 4 SE, 8 SW (a tile in the shape whose two sides at that corner are both out of it)
+function tpCuts(M,x,y){if(!M(x,y))return 0;const n=M(x,y-1),s=M(x,y+1),e=M(x+1,y),w=M(x-1,y);return(!n&&!e?1:0)|(!n&&!w?2:0)|(!s&&!e?4:0)|(!s&&!w?8:0)}
+function tpIn(c,lx,ly){return!((c&1&&lx>ly)||(c&2&&lx+ly<15)||(c&4&&lx+ly>15)||(c&8&&ly>lx))}
+function tpArt(rows,key){return rows.map(r=>[...r].map(ch=>ch==='.'?null:key[ch]))}
+function tpFill(M,x,y){if(M(x,y))return 0;const n=M(x,y-1),s=M(x,y+1),e=M(x+1,y),w=M(x-1,y),C=(a,b)=>tpCuts(M,a,b);
+  /* not where a neighbour is cut at the far end of the side it shares: that is a 45-degree run's step, already straight */
+  return(n&&e&&M(x+1,y-1)&&!(C(x,y-1)&8)&&!(C(x+1,y)&8)?1:0)|(n&&w&&M(x-1,y-1)&&!(C(x,y-1)&4)&&!(C(x-1,y)&4)?2:0)|(s&&e&&M(x+1,y+1)&&!(C(x,y+1)&2)&&!(C(x+1,y)&2)?4:0)|(s&&w&&M(x-1,y+1)&&!(C(x,y+1)&1)&&!(C(x-1,y)&1)?8:0)}
+function tpOn(f,lx,ly){return!!((f&1&&lx>ly)||(f&2&&lx+ly<15)||(f&4&&lx+ly>15)||(f&8&&ly>lx))}
 // FOREST POOLS (Dec 9, owner: "doesn't really read as water ... dark, with the suggestion of reflections ... round instead of hard-edged like tiles").
 // Water is painted per tile ('water' in the floor overlay, flOv); the tile itself shows mud (wildTex) and each connected patch of water tiles is
 // drawn here as one pool: its shore a smooth line through the tiles (a soft sum over them, with a little noise so it is round but not a circle),
@@ -10375,7 +10404,7 @@ function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new S
       let up=0;for(let d=1;d<=22;d++)if(at(x,y-d)<=.5){up=d;break}/* how far to the far bank, straight up */
       if(up&&up<=2&&v<.62)C=[30,36,80]/* where the far edge meets the water, a faint pale line */;else if(up&&(up<5||(up<9&&BAY[(x&3)+(y&3)*4]<(9-up)*3)))C=[3,4,12]/* the far bank's reflection: black, ragged into the sky */
       let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}if(dn&&dn<=1)C=[3,3,9]/* the near lip, a dark edge under you */}
-    if(ST){STRM_BK.hit=0;C=strmBankPx(x,y,q,v,C,F,BK,W0,H0,sd,at);if(STRM_BK.hit)M[o+3]=0/* the bank's face is no water: nothing reflects in it */}/* a stream: cut into the land, moss and earth along its banks (streams.js) */;
+    if(ST){STRM_BK.hit=0;C=strmBankPx(x,y,q,v,C,F,BK,W0,H0,sd,at,DN);if(STRM_BK.hit)M[o+3]=0/* the bank's face is no water: nothing reflects in it */}/* a stream: cut into the land, moss and earth along its banks (streams.js) */;
     if(0&&v>.5){/* the crags (gone): the paths stand up out of the water on low banks */
       const wx=x0+(x+.5)/S,wy=y0+(y+.5)/S;let up=0;for(let d=1;d<=6;d++)if(at(x,y-d)<=.5){up=d;break}const fh=4+(ghs(x>>2,7,71)>.5?1:0);
       let sd2=0;for(let d=1;d<=2;d++)if(at(x-d,y)<=.5||at(x+d,y)<=.5){sd2=d;break}
@@ -10474,7 +10503,7 @@ piece('pool',{kind:'terrain',label:'Pool (water and algae)',studio:['pool'],draw
 //   step   tiles between a ford's stepping stones     hopT  seconds a hop from stone to stone takes
 //   edge   tiles between the stones along its edges (in the shallows, just breaking the surface)
 //   fleck  scum bits per tile of stream (yellow-green)               ripple  streaks of current per tile (the water's own blues)
-const STRM={hw:2.4,hwW:.35,deep:1.3,ford:2.7,fordL:2.6,fall:2.4,edge:.8,step:1.3,hopT:.26,bub:.5,fallL:4,amp:1.8,wl:16,spd:1.1,fleck:2.4,ripple:7};
+const STRM={hw:2.5,hwD:2.83,deep:1.5,deepD:1.41,tw:2.9,td:1.45,run:3,ford:2.7,fordL:2.6,fall:2.4,edge:.45,step:2,hopT:.26,bub:.5,fallL:4,amp:1.8,wl:16,spd:1.1,fleck:2.4,ripple:7};
 const STRM_DS=.25;/* the centre line's sample spacing, tiles */
 function strmMean(a){let s=0;for(const v of a)s+=v;return s/a.length}
 // the forest's stream: in at one side between two terraces, across the trail at a ford, over the terrace nearest the middle by a fall, out at
@@ -10510,6 +10539,9 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
       if(spec.band&&w>0){const[ta,tb]=spec.band(sg[j]),av=f=>{let m=0;for(let a=-6;a<=6;a++)m+=f(x+a);return m/13}/* the band's edges smoothed: a lip's jogs never kink the stream */,lo=av(ta)+STRM.hw+1.6,hi=av(tb)-STRM.hw-1.6;if(lo<=hi)y=Math.max(lo,Math.min(hi,y));else y=(ta(x)+tb(x))/2}return[x,y,w]});
     /* then eased along its length where it may move, so a clamp never leaves a corner */for(let it=0;it<3;it++){const c=out.map(p=>p.slice());for(let j=6;j<out.length-6;j++){if(!(c[j][2]>0))continue;let sx=0,sy=0;for(let a=-6;a<=6;a++){sx+=c[j+a][0];sy+=c[j+a][1]}out[j][0]+=(sx/13-out[j][0])*c[j][2];out[j][1]+=(sy/13-out[j][1])*c[j][2]}}
     [pt,sg]=resample(out.map(p=>[p[0],p[1]]),sg)}
+  // then snapped to the tile grid: tile centres in straight and 45-degree runs (the player's 8 facings, like the bog's planks), through every laid point
+  {const an=P0.map((p,i)=>{if(i===0)return 0;if(i===n-1)return pt.length-1;let b=0,bd=1e9;pt.forEach((q,j)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;b=j}});return b});for(let i=1;i<an.length;i++)an[i]=Math.max(an[i],an[i-1]+1);
+    const O=tpOcto(pt,an,STRM.run);[pt,sg]=resample(O.pts,O.seg.slice(1).concat([O.seg[O.seg.length-1]]))}
   const NP=pt.length,L=NP*STRM_DS,sAt=i=>{let b=0,bd=1e9;pt.forEach((p,j)=>{const d=Math.hypot(p[0]-P0[i][0],p[1]-P0[i][1]);if(d<bd){bd=d;b=j}});return b*STRM_DS};
   // a ford is shallow along every stretch of the stream the trail touches (it may cross at a slant), whatever point it was laid through
   const fordR=[];if(spec.path){let a0=-1;for(let j=0;j<=NP;j++){let on=0;if(j<NP){const a=pt[Math.max(0,j-1)],b=pt[Math.min(NP-1,j+1)],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl,ny=(b[0]-a[0])/tl;for(let o=-STRM.ford;o<=STRM.ford&&!on;o+=.5){const x=Math.floor(pt[j][0]+nx*o),y=Math.floor(pt[j][1]+ny*o);if(x>=0&&y>=0&&x<W&&y<H&&spec.path[x+y*W])on=1}}
@@ -10517,26 +10549,30 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   const fords=fordR.length?fordR.map(r=>(r[0]+r[1])/2):(spec.ford||[]).map(sAt),F=spec.fall,fs=F?[(()=>{let b=0;pt.forEach((p,j)=>{if(Math.abs(p[1]-(F.l+.5))<Math.abs(pt[b][1]-(F.l+.5))&&sg[j]===F.seg)b=j});return b*STRM_DS})()]:[];
   const ease=(d,a,b)=>d<=a?0:d>=b?1:((d-a)/(b-a))**2*(3-2*(d-a)/(b-a));
   // the width along it: wobbling; wide and shallow at a ford, narrowed to its notch at a fall (shallow either side of it)
-  const hw=new Float32Array(NP),dh=new Float32Array(NP);for(let j=0;j<NP;j++){const s=j*STRM_DS;let h=STRM.hw+STRM.hwW*Math.sin(s*.37+ph2)*Math.sin(s*.11+ph),dk=1;
-    fords.forEach((f,i)=>{const r=fordR[i]||[f,f],d=Math.max(0,r[0]-s,s-r[1]);h+=(STRM.ford-h)*(1-ease(d,STRM.fordL,STRM.fordL+3));dk=Math.min(dk,ease(d,STRM.fordL,STRM.fordL+1.5))})
-    for(const f of fs){const d=Math.abs(s-f);h+=(STRM.fall-h)*(1-ease(d,1.5,5));dk=Math.min(dk,ease(d,STRM.fallL,STRM.fallL+2))}
-    hw[j]=h;dh[j]=Math.max(0,(h-STRM.deep)*dk)}
+  const dg=j=>{const a=pt[Math.max(0,Math.min(NP-2,j))],b=pt[Math.max(1,Math.min(NP-1,j+1))];return Math.abs(b[0]-a[0])>.05&&Math.abs(b[1]-a[1])>.05}/* a 45-degree run */;
+  // the width along it: one width, whole tiles across (a 45-degree run's tiles sit a little further apart); the deep channel gives out at a ford and round a fall
+  const hw=new Float32Array(NP),dh=new Float32Array(NP);for(let j=0;j<NP;j++){const s=j*STRM_DS,D=dg(j);let dk=1;
+    fords.forEach((f,i)=>{const r=fordR[i]||[f,f],d=Math.max(0,r[0]-s,s-r[1]);if(d<STRM.fordL)dk=0});for(const f of fs)if(Math.abs(s-f)<STRM.fallL)dk=0;
+    hw[j]=D?STRM.hwD:STRM.hw;dh[j]=dk?(D?STRM.deepD:STRM.deep):0}
   // a ford's stepping stones: big flat stones from bank to bank, a hop apart; walk at the water from one and you hop to the next (strmHop)
-  const stones=[],hs=[];for(const f of fords){const j=Math.min(NP-2,Math.round(f/STRM_DS)),a=pt[j],b=pt[j+1],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl,ny=(b[0]-a[0])/tl,w2=hw[j]-.75,n=Math.max(2,Math.round(2*w2/STRM.step)+1);
-    for(let i=0;i<n;i++){const o=-w2+2*w2*i/(n-1),al=(rn()-.5)*.35,T={x:a[0]+nx*o+(b[0]-a[0])/tl*al,y:a[1]+ny*o+(b[1]-a[1])/tl*al,r:6.5+rn()*1.5,sd:(rn()*1e9)>>>0,hop:1};stones.push(T);hs.push(T)}}
+  const stones=[],hs=[];for(const f of fords){const j=Math.min(NP-2,Math.round(f/STRM_DS)),a=pt[j],b=pt[j+1],ux=Math.sign(Math.round((b[0]-a[0])*20)),uy=Math.sign(Math.round((b[1]-a[1])*20)),D=ux&&uy,cx=Math.floor(a[0])+.5,cy=Math.floor(a[1])+.5;
+    for(let k=-2;k<=2;k+=D?1:2)stones.push(hs[hs.length]={x:cx-uy*k,y:cy+ux*k,r:7,sd:(rn()*1e9)>>>0,hop:1})}/* one on every other tile across (every tile on a 45-degree run), square on to the stream */
   const S={id:si,pt,hw,dh,L,NP,fords,fordR,falls:fs,stones,hs,bk:new Map(),x:P0[(spec.ford||[1])[0]][0],y:P0[(spec.ford||[1])[0]][1]};
-  // stones along both edges, sat in the shallows just off the bank, in loose clumps (fewer by the ford, whose own line of stones says cross here)
-  for(const sd of[-1,1])for(let s=rn()*2;s<L-1;s+=STRM.edge*(.5+rn())){const j=Math.min(NP-2,Math.round(s/STRM_DS));if(strmBank(S,s)<.6&&rn()<.8)continue;const a=pt[j],b=pt[j+1],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl*sd,ny=(b[0]-a[0])/tl*sd,o=hw[j]-.12-rn()*.25;
-    stones.push({x:a[0]+nx*o,y:a[1]+ny*o,r:1.8+rn()*1.8,sd:(rn()*1e9)>>>0,low:1});/* small and hugging the bank, half sunk: never a row you'd think to hop along (that look is the stepping stones') */if(rn()<.4)s+=2+rn()*2/* a gap */}
   // which samples lie near each tile, so the nearest point of the line is found quickly (strmNear)
-  {const R=Math.ceil(STRM.ford+3);for(let j=0;j<NP-1;j++){const cx=Math.floor(pt[j][0]),cy=Math.floor(pt[j][1]);for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const x=cx+a,y=cy+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;let A=S.bk.get(k);if(!A)S.bk.set(k,A=[]);if(A[A.length-1]!==j)A.push(j)}}}
+  {const R=Math.ceil(STRM.tw+3);for(let j=0;j<NP-1;j++){const cx=Math.floor(pt[j][0]),cy=Math.floor(pt[j][1]);for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const x=cx+a,y=cy+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;let A=S.bk.get(k);if(!A)S.bk.set(k,A=[]);if(A[A.length-1]!==j)A.push(j)}}}
   G.streams.push(S);
   // the tiles: water where the line is within its width (never on a ledge's face: the fall goes over it), deep in the middle; nothing else stands near
   const wi=2+FLOORK.indexOf('water');G.strm=G.strm||new Uint8Array(N);G.strmId=G.strmId||new Uint8Array(N);
-  for(const k of S.bk.keys()){const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q)continue;if(q.d<hw[q.j]+2.5)mark(x,y,1,1,0);if(q.d>=hw[q.j]||LDG&&LDG.F[k])continue;
-    flOv[k]=wi;G.grass[k]=0;if(G.weed)G.weed[k]=0;G.strmId[k]=si+1;G.strm[k]=q.d<dh[q.j]?2:1}
+  for(const k of S.bk.keys()){const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q)continue;if(q.d<hw[q.j]+2.5)mark(x,y,1,1,0);if(q.d>=STRM.tw||LDG&&LDG.F[k])continue;
+    G.strmId[k]=si+1;G.strm[k]=q.d<STRM.td&&dh[q.j]>0?2:1}
+  // whole tiles only: no lone tile of water or a one-tile notch of land in it
+  for(let it=0;it<2;it++)for(const k of S.bk.keys()){if(LDG&&LDG.F[k])continue;const o=[k-1,k+1,k-W,k+W].filter(q=>G.strmId[q]===si+1).length;if(G.strmId[k]===si+1&&o<=1){G.strmId[k]=0;G.strm[k]=0}else if(!G.strmId[k]&&o>=3&&1){G.strmId[k]=si+1;G.strm[k]=1}}
+  for(const k of S.bk.keys())if(G.strmId[k]===si+1){flOv[k]=wi;G.grass[k]=0;if(G.weed)G.weed[k]=0}
+  // stones along both edges: small, half sunk, a few px into the shallows off the bank, on the bank tiles in loose clumps (none at a ford or a fall)
+  for(const k of S.bk.keys()){if(G.strmId[k]!==si+1)continue;const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q||strmBank(S,q.j*STRM_DS)<.6||rn()>STRM.edge)continue;
+    for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]]){const n=k+a+b*W;if(G.strmId[n]||LDG&&LDG.F[n])continue;stones.push({x:x+.5+a*.32,y:y+.5+b*.32,r:3,sd:(rn()*1e9)>>>0,low:1});break}}
   // the fall: the columns of the ledge's face with the stream on its lip and at its foot
-  if(F){const Q=F.run,cs=[];for(let x=F.x-4;x<=F.x+4;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.wf=Q.wf||new Set();Q.swf=Q.swf||new Set();for(const c of cs){Q.wf.add(c);Q.swf.add(c)}{const q=strmNear(S,F.x+.5,F.l+.5);Q.sf={cx:q?q.px:F.x+.5,hw:q?strmHW(S,q):STRM.fall}}/* the curtain is the stream's own width where it meets the lip */S.fall={x:F.x,y:F.l,h:F.h}}}
+  if(F){const Q=F.run,cs=[];for(let x=F.x-4;x<=F.x+4;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.wf=Q.wf||new Set();Q.swf=Q.swf||new Set();for(const c of cs){Q.wf.add(c);Q.swf.add(c)}{const c0=Math.min(...cs),c1=Math.max(...cs);Q.sf={cx:Q.x0+(c0+c1+1)/2,hw:(c1-c0+1)/2-.2}}/* the curtain is the stream's own width where it meets the lip, whole tiles */S.fall={x:F.x,y:F.l,h:F.h}}}
   return S}
 // a stream's waterfall: the whole stream pours over the lip as one wide curtain (the crags' falls were thin spouts), a pale lip where it
 // bends over, strands of light sliding down, dark edges with a black line, a rock or two breaking it, foam and scum churning at its foot
@@ -10564,23 +10600,55 @@ function strmHold(o){const G=gard;if(!G||!G.streams||!G.streams.length||o.fly||o
   let nx=o.x-q.px,ny=o.y-q.py,d=Math.hypot(nx,ny);if(d<1e-4){const tl=Math.hypot(q.tx,q.ty)||1;nx=-q.ty/tl;ny=q.tx/tl;d=1}o.x=q.px+nx/d*h;o.y=q.py+ny/d*h}}
 function strmDeepT(x,y){const G=gard;return!!(G&&G.strm&&x>=0&&y>=0&&x<W&&y<H&&G.strm[x+y*W]===2)}
 function strmOf(k){const G=gard;return G&&G.strmId&&G.strmId[k]?G.streams[G.strmId[k]-1]:null}
-// the water's shore and depth for gPoolBake, from the line: F the shore field (.5 on the bank), DN how far out of the deep channel (0 in it, 1 at the bank).
-// Only on this patch's tiles (a tile round them), never over a ledge's face
-function strmBakeF(S,T,x0,y0,W0,H0,F,DN,sd,BK){const set=new Set(T),near=(tx,ty)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(set.has(tx+a+(ty+b)*W))return true;return false};
-  for(let ty=y0;ty<y0+H0/16;ty++)for(let tx=x0;tx<x0+W0/16;tx++){const k=tx+ty*W;if(tx<0||ty<0||tx>=W||ty>=H||!near(tx,ty)||LDG&&LDG.F[k]&&!LDG.RP[k])continue;
-    for(let py=0;py<16;py++)for(let px=0;px<16;px++){const wx=tx+(px+.5)/16,wy=ty+(py+.5)/16,q=strmNear(S,wx,wy);if(!q)continue;const h=strmHW(S,q),dh=strmDH(S,q),o=(tx-x0)*16+px+((ty-y0)*16+py)*W0;
-      F[o]=.5+(h-q.d)*.45+(gVN(wx*.9,wy*.9,sd)-.5)*.22+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.07;if(BK)BK[o]=gard.path&&gard.path[k]?0:strmBank(S,q.j*STRM_DS);DN[o]=q.d<dh?0:Math.max(.01,Math.min(1,q.d/h))/* 0 in the deep channel, else how far out toward the bank (the same across a ford, so it has no edge) */}}}
-// one pixel of a stream's bake (gPoolBake): the far bank stands up out of the water as a cut face of earth under a lip of moss, with its
-// shadow on the water; mounds of moss on both banks, an earth rim and a black line under each; all of it sinks away at a ford and a fall
-const STRM_BK={moss:[[64,94,40],[38,62,26]],earth:[[43,49,94],[33,38,76]],stone:[[55,61,110],[22,26,52]],dark:[10,9,10],shade:[3,3,8],line:[8,10,8]};
-function strmBankPx(x,y,q,v,C,F,BK,W0,H0,sd,at){const K=STRM_BK,b=BK[q],h=(a,c)=>ghs(a,c,sd+73);
-  if(v>.5){if(b<=0)return C;let up=0;for(let d=1;d<=13;d++)if(at(x,y-d)<=.5){up=d;break}if(!up)return C;const fh=Math.round(b*(7+gVN(x/9,0,sd+5)*5));if(fh<2)return C;
-    if(up<=fh){K.hit=1;if(up===1)return K.moss[0];if(up===2)return h(x,y)<.5?K.moss[1]:K.moss[0];if(up===3&&h(x,y)<.4)return K.moss[1]/* moss hanging over the lip */;if(up===fh)return K.dark;
-      if(gVN(x/3.2,y/2.4,sd+11)>.66)return gVN(x/3.2,(y-1)/2.4,sd+11)>.66?K.stone[1]:K.stone[0]/* a stone in the bank */;return(up-2)/(fh-2)<.5?(h(x,y)<.12?K.earth[1]:K.earth[0]):(h(x,y)<.12?K.earth[0]:K.earth[1])}
-    if(up<=fh+2||(up<=fh+4&&h(x,y)<.5))return K.shade/* the bank's shadow on the water */;return C}
-  if(v<=.1||b<=0)return C;const mo=(xx,yy)=>{const vv=at(xx,yy);if(vv<=.1||vv>.5)return 0;return gVN(xx/7,yy/5,sd+9)+gVN(xx/2.5,yy/2.5,sd+10)*.18-(.78-vv*.62)-(1-b)*.6};
-  const m=mo(x,y);if(m>0){if(mo(x,y+1)<=0&&at(x,y+1)<=.5)return K.line/* black under each mound */;return m>.1&&mo(x,y-2)>0?K.moss[1]:K.moss[0]}
-  if(m>-.05)return K.earth[0]/* bare earth round the moss */;return C}
+// the water's shore and depth for gPoolBake, from its tiles: whole tiles, with a tile's corner cut on the diagonal where two open sides meet
+// (tpCuts), so every edge runs straight or at 45 degrees. F 1 in the water, 0 out; DN 0 in the deep channel, .5 in the shallows; BK 1 where
+// the bank stands cut (none at a ford or round a fall). Only on this patch's tiles (a tile round them); a ledge's face under a fall counts as water
+function strmBakeF(S,T,x0,y0,W0,H0,F,DN,sd,BK){const G=gard,id=S.id+1,set=new Set(T),near=(tx,ty)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(set.has(tx+a+(ty+b)*W))return true;return false},
+    ok=(x,y)=>x>=0&&y>=0&&x<W&&y<H,fallF=(x,y)=>{const k=x+y*W,r=LDG&&LDG.F[k];if(!r||LDG.RP[k])return false;return G.strmId[x+(y-r)*W]===id&&G.strmId[x+(y-r+LDG.FH[k]+1)*W]===id},
+    Mw=(x,y)=>ok(x,y)&&(G.strmId[x+y*W]===id||fallF(x,y)),Md=(x,y)=>ok(x,y)&&G.strmId[x+y*W]===id&&G.strm[x+y*W]===2;
+  for(let ty=y0;ty<y0+H0/16;ty++)for(let tx=x0;tx<x0+W0/16;tx++){const k=tx+ty*W;if(!ok(tx,ty)||!near(tx,ty)||LDG&&LDG.F[k]&&!LDG.RP[k]||G.strmId[k]!==id){const fw=G.strmId[k]||LDG&&LDG.F[k]?0:tpFill(Mw,tx,ty);/* an inside corner of land: filled on the diagonal */
+      if(fw){const q=strmNear(S,tx+.5,ty+.5),bk=G.path&&G.path[k]||!q?0:strmBank(S,q.j*STRM_DS)>=.5?1:0,fd=tpFill(Md,tx,ty);for(let py=0;py<16;py++)for(let px=0;px<16;px++){if(!tpOn(fw,px,py))continue;const o=(tx-x0)*16+px+((ty-y0)*16+py)*W0;F[o]=1;DN[o]=tpOn(fd,px,py)?0:.5;if(BK)BK[o]=bk}}continue}
+    const cw=tpCuts(Mw,tx,ty),cd=tpCuts(Md,tx,ty),dp=Md(tx,ty),q=strmNear(S,tx+.5,ty+.5),bk=G.path&&G.path[k]||!q?0:strmBank(S,q.j*STRM_DS)>=.5?1:0;
+    for(let py=0;py<16;py++)for(let px=0;px<16;px++){if(!tpIn(cw,px,py))continue;const o=(tx-x0)*16+px+((ty-y0)*16+py)*W0;F[o]=1;DN[o]=dp&&tpIn(cd,px,py)?0:.5;if(BK)BK[o]=bk}}
+  // the bank's flag carried a few px out onto the land, so the moss along the top of a cut bank knows it is one
+  if(BK)for(let y=H0-1;y>=0;y--)for(let x=0;x<W0;x++){const o=x+y*W0;if(F[o]>.5)continue;for(let d=1;d<=2&&y+d<H0;d++)if(F[o+d*W0]>.5){BK[o]=BK[o+d*W0];break}}}
+// the stream's pieces, 16 px wide and repeating along every bank. FACE: the far bank's cut face, by rows down from its edge (the same rows
+// hang under a straight edge and a 45-degree one); TOP: the moss lip on the land just over it (row 1 next to the water); NEAR: the near
+// bank's lip on the land just under the water. '.' leaves the water showing
+const STRM_BK={moss:[[64,94,40],[38,62,26]],earth:[[43,49,94],[33,38,76]],stone:[[55,61,110],[22,26,52]],dark:[10,9,10],shade:[3,3,8],line:[8,10,8],lip:[4,4,10]};
+const STRM_KEY={m:STRM_BK.moss[0],M:STRM_BK.moss[1],e:STRM_BK.earth[0],E:STRM_BK.earth[1],s:STRM_BK.stone[0],t:STRM_BK.stone[1],d:STRM_BK.dark,S:STRM_BK.shade,l:STRM_BK.lip};
+const STRM_FACE=tpArt([
+  'mmmmmmmmmmmmmmmm',
+  'mmMmmmmMmmmMmmmm',
+  'MeMMeeeMeeeMMeeM',
+  'eeMeeeeeeEeeMeee',
+  'eeeesseeeeeEeeee',
+  'eEesttteeEeeeess',
+  'eeeettEeeeeeeett',
+  'EeeeeeeeesseEeee',
+  'eeEeeeeeestteeEe',
+  'dddddddddddddddd',
+  'SSSSSSSSSSSSSSSS',
+  'S.S.SS.S.S.SS.S.',
+  '..S...S...S...S.'],STRM_KEY);
+const STRM_TOP=tpArt(['mmMmmmmMmmMmmmMm','.m..mm...m.mm..m'],STRM_KEY);
+const STRM_NEAR=tpArt(['llllllllllllllll','e..E...e..e.E...'],STRM_KEY);
+// one pixel of a stream's bake (gPoolBake), from the pieces: the water (deep or shallow, a fixed dither), the far bank's face hanging under
+// its edge, the dark lip under you on the near side and down the sides, the moss on top of the cut bank
+function strmBankPx(x,y,q,v,C,F,BK,W0,H0,sd,at,DN){const K=STRM_BK,lx=x&15,b=BAY[(x&3)+(y&3)*4]/16;
+  if(v>.5){let up=0;for(let d=1;d<=STRM_FACE.length;d++)if(at(x,y-d)<=.5){up=d;break}
+    if(up&&BK[q]){const c=STRM_FACE[up-1][lx];if(c){if(c!==K.shade)K.hit=1;return c}}
+    if(at(x,y+1)<=.5||at(x-1,y)<=.5||at(x+1,y)<=.5||up===1)return K.lip;
+    return DN[q]<=0?(b<.19?[14,32,30]:[4,8,12]):(b<.72?[14,32,30]:[4,8,12])}
+  let dn=0;for(let d=1;d<=STRM_TOP.length;d++)if(at(x,y+d)>.5){dn=d;break}if(dn&&BK[q])return STRM_TOP[dn-1][lx]||C;
+  let ab=0;for(let d=1;d<=STRM_NEAR.length;d++)if(at(x,y-d)>.5){ab=d;break}if(ab)return STRM_NEAR[ab-1][lx]||C;
+  if(at(x-1,y)>.5||at(x+1,y)>.5||dn)return K.lip;return C}
+// the stream's tile set, one piece to a 16 px cell (for review, and the layout a hand-drawn sheet would take): shallow water, deep water,
+// the far bank (straight; 45 degrees, the cut tile over the one under it), the moss on its top, the near bank's lip. West-facing pieces are these mirrored
+function strmSheet(){const P=[[()=>1,.5,0,16,16],[()=>1,0,0,16,16],[(x,y)=>y>=16?1:0,.5,1,16,16],[(x,y)=>x<=y-16||y>=32?1:0,.5,1,16,32],[(x,y)=>y>=16?1:0,.5,1,0,16],[(x,y)=>y<16?1:0,.5,1,16,16]],
+    c=document.createElement('canvas');c.width=P.length*20;c.height=36;const g=c.getContext('2d');
+  P.forEach(([f,dn,bk,y0,h],i)=>{const W0=16,H0=48,F=new Float32Array(W0*H0),DN=new Float32Array(W0*H0).fill(dn),BK=new Float32Array(W0*H0).fill(bk);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++)F[x+y*W0]=f(x,y);
+    const at=(x,y)=>F[Math.max(0,Math.min(15,x))+Math.max(0,Math.min(H0-1,y))*W0];for(let y=y0;y<y0+h;y++)for(let x=0;x<16;x++){const q=x+y*W0,C=strmBankPx(x,y,q,F[q],null,F,BK,W0,H0,0,at,DN);if(!C)continue;g.fillStyle=`rgb(${C[0]},${C[1]},${C[2]})`;g.fillRect(i*20+2+x,2+y-y0,1,1)}});return c}
 // nothing grows in a stream: no reeds or grass in its water, and the row just south of it short turf (tall blades there drew up over the
 // water, so it looked like ground you could walk through)
 function strmClearBanks(G){for(let k=0;k<N;k++){if(!G.strmId[k])continue;if(G.weed)G.weed[k]=0;G.grass[k]=0;const q=k+W;if(q<N&&!G.strmId[q]&&G.grass[q]>1)G.grass[q]=1}
@@ -10622,7 +10690,7 @@ function strmFlecks(Pl,g,vx0,vy0,vx1,vy1){const S=Pl.st;if(!S.fl){const r=gRng(S
     if(p<.5)D(px,py,STRM_FC[2]);else if(p<.8){D(px-1,py,STRM_FC[3]);D(px+1,py,STRM_FC[3]);D(px,py-1,STRM_FC[3]);D(px,py+1,STRM_FC[4]);if(p>.65){D(px-1,py-1,STRM_FC[2]);D(px+1,py-1,STRM_FC[2])}}else{for(const[a2,b2]of[[-2,0],[2,0],[0,-2],[-1,1],[1,1]])D(px+a2,py+b2,STRM_FC[3])}}}
 // the ford's stones, once per patch of water: flat wet tops just breaking the surface, a dark ring at the waterline (black and blue, like the ledges)
 function strmStones(Pl){const S=Pl.st,c=document.createElement('canvas');c.width=Pl.W0;c.height=Pl.H0;const g=c.getContext('2d'),P=(x,y,C)=>{if(x<0||y<0||x>=Pl.W0||y>=Pl.H0||Pl.F[x+y*Pl.W0]<=.5)return;g.fillStyle=C;g.fillRect(x,y,1,1)};
-  for(const T of S.stones){const cx=(T.x-Pl.x0)*16,cy=(T.y-Pl.y0)*16,rx=T.r,ry=T.r*.55,r=gRng(T.sd);if(cx<-8||cy<-8||cx>Pl.W0+8||cy>Pl.H0+8)continue;
+  for(const T of S.stones){const cx=Math.round((T.x-Pl.x0)*16),cy=Math.round((T.y-Pl.y0)*16),rx=T.r,ry=Math.round(T.r*.55),r=gRng(T.sd);if(cx<-8||cy<-8||cx>Pl.W0+8||cy>Pl.H0+8)continue;
     for(let y=Math.floor(cy-ry-2);y<=cy+ry+2;y++)for(let x=Math.floor(cx-rx-2);x<=cx+rx+2;x++){const nx=(x+.5-cx)/rx,ny=(y+.5-cy)/ry,d=nx*nx+ny*ny*(1+.15*Math.sin(nx*3+T.sd));
       if(d>1.55||T.low&&ny>.3)continue;/* an edge stone: only its top breaks the water */P(x,y,d>1.25?'#0c1418'/* the wet ring */:d>1?'#000000':ny<-.35&&nx<.3?'#373d6e':ny<.3?'#2b315e':'#161a34')}if(r()<.5)P(Math.round(cx-rx*.3),Math.round(cy-ry*.5),'#4a528c')/* stone is black and blue, like the ledges */}return c}
 piece('stream',{kind:'terrain',label:'Poison stream (deep channel, fords, falls)',studio:['stream'],drawnBy:'gDrawPools (src/outdoors/pools.js) from the line strmLay lays (src/outdoors/streams.js); falls by crgFallDraw over the ledge; gard.streams'});
