@@ -23,8 +23,7 @@ function cndFoeNear(x,y,R){const n=(o)=>Math.hypot(o.x-x,o.y-y)<R;
   if(mites.some(m=>!m.dead&&n(m))||foes.some(f=>!f.dead&&n(f))||beetles.some(b=>!b.dead&&n(b))||cents.some(c=>n(c)))return true;
   if(ghouls.some(g=>g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&n(g)))return true;
   if(skulls.some(e=>!e.studio&&e.st!=='dead'&&e.st!=='dying'&&e.st!=='lurk'&&e.st!=='under'&&n(e))||skBugs.some(b=>!b.dead&&n(b)))return true;
-  if(salas.some(e=>e.st!=='die'&&e.st!=='hide'&&e.st!=='lurk'&&n(e))||dflies.some(e=>e.st!=='fall'&&n(e))||hatches.some(e=>!e.dead&&n(e)))return true;
-  if(turts.some(e=>e.st!=='dead'&&e.st!=='die'&&e.st!=='lurk'&&n(e)))return true;return false}
+  if(salas.some(e=>e.st!=='die'&&e.st!=='hide'&&e.st!=='lurk'&&n(e))||dflies.some(e=>e.st!=='fall'&&n(e)))return true;return false}
 /* why a candle can't go down here and now (null: it can); the panel names it */
 function cndWhy(){if(!cndOn()||!P.candles||!P.candles.length)return'none left';if(CNDL.length)return'one is already burning';if(deathT>0||P.fly||P.grabbed||P.gheld||P.tongued||P.onShell||P.plank||P.sink>.02)return'not now';
   if(!cndGround(P.x,P.y))return'not on this ground';if(cndFoeNear(P.x,P.y,CND.foeR))return'not with something near';return null}

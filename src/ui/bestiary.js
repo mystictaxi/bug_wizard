@@ -20,8 +20,6 @@ const BEST=[['slick','Mite','Knee-high, about the size of a dog. The common one.
  ['bomber','Bombardier','Waist-high, about a metre long.',['Sprays a cone of toxic fumes']],
  ['skull','Skull beetle','Waist-high, about 1.3 m long.',['Shows a line, then strikes along it']],
  ['dfly','Dragonfly','Flies at your shoulder; wings wider than you.',['Swarms over the pools, but flies anywhere','Hangs still, jaws open, then dives to bite','A few hits bring it down']],
- ['turt','Snapping turtle','Its shell as long as three of you are tall.',['Lies half sunk in the mud like a hummock, its mouth open','Its neck shoots out three or four tiles: only the head and neck can be hurt','Burnt, it draws into its shell: then you can climb it','It rocks, then dives into the mud and comes up under you']],
- ['hatch','Hatchling','Boot high.',['Crawls up out of the mud in waves while the snapper fights','Can\'t climb the shell']],
  ['roll','Eyeball roller','A ball of pink spikes about as tall as your shoulder, with one bloodshot eye.',['Stops dead and stares while you face it','Turn your back and it shuts the eye and rolls at you','Its spikes hurt to touch']],
  ['sala','Giant salamander','Low and long: half again your height, nose to tail.',['Lies dead still on the mud, then hurries at you','Bites ahead of it; beside or behind it, whips its tail','Badly hurt, it flees into a pool to hide and mend; it comes back once']],
  ['ghoul','Ghoul','About your height. Drowned dead in a rotted shroud.',['Lies under the water; a bubble ring is the only sign','Rises round you, shuffles after you, lunges and grabs','Held, shake the stick hard to tear free']],

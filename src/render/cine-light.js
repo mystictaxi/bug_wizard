@@ -4,7 +4,7 @@
 const CINEL={NEAR:3,FULL:7/* tiles between the view's middle and your torch: none, full */,R:NTR*.9/* its reach, about your torch's */,I:.9};
 let CEYE=null;
 function cinePoly(n){const R=CINEL.R;if(!CEYE.open)return visPoly(CEYE.x,CEYE.y,n?30:R,n||150);const pts=[];for(let k=0;k<48;k++){const a=k/48*6.283;pts.push([CEYE.x+Math.cos(a)*(n?30:R),CEYE.y+Math.sin(a)*(n?30:R)])}return pts}
-function cineOn(){if(state!=='play')return false;return!!(BF&&BF.cine||nestCine||skCine||ttCine||dfCine||chCine||bwCine||crackCam)}
+function cineOn(){if(state!=='play')return false;return!!(BF&&BF.cine||nestCine||skCine||dfCine||chCine||bwCine||crackCam)}
 function cineEyeSet(){CEYE=null;if(!cineOn()||cineEye())return;/* the bell's scene is already drawn as if from the choir floor */
   const d=Math.hypot(camX-P.x,camY-(P.y-1)),f=Math.max(0,Math.min(1,(d-CINEL.NEAR)/(CINEL.FULL-CINEL.NEAR)));if(f<=0)return;
   if(outAt(camX,camY+.5)){/* out of doors nothing walls the camera in: an open pool round the middle of the view, everything in it seen (a tower it looks up at as well as the ground round it) */CEYE={x:camX,y:camY+.5,f,open:1};return}

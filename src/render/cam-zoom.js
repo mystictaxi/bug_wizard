@@ -18,7 +18,7 @@ function zoomOutSet(f){f=f<0?0:f>1?1:f;const b=ZOOM.base||pixS,k=ZOOM.ko,out=f<1
 function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;
   if(typeof RIDE!=='undefined'&&RIDE&&!STUDIO){zoomSet(0);zoomOutSet(rideZoom());return}if(ZOOM.out){ZOOM.out=0;resize()}
   if(!ZOOM.scenes){zoomSet(0);return}
-  if(typeof skCine!=='undefined'&&skCine)f=zoomCurve(skCine.t,SKC.pan-.55,SKC.pan+SKC.hold);else if(typeof ttCine!=='undefined'&&ttCine)f=zoomCurve(ttCine.t,TTC.pan-.55,TTC.pan+TTC.hold);else if(typeof chCine!=='undefined'&&chCine)f=zoomCurve(chCine.t,CHC.pan-.55,CHC.pan+CHC.hold);else if(typeof bwCine!=='undefined'&&bwCine)f=zoomCurve(bwCine.t,BWC.pan-.55,bwCine.end);/* the snapping turtle's intro, the same way *//* the crypt head: in as the camera arrives, landing on the roar; out as it pans back */
+  if(typeof skCine!=='undefined'&&skCine)f=zoomCurve(skCine.t,SKC.pan-.55,SKC.pan+SKC.hold);else if(typeof chCine!=='undefined'&&chCine)f=zoomCurve(chCine.t,CHC.pan-.55,CHC.pan+CHC.hold);else if(typeof bwCine!=='undefined'&&bwCine)f=zoomCurve(bwCine.t,BWC.pan-.55,bwCine.end);/* the crypt head: in as the camera arrives, landing on the roar; out as it pans back */
   else if(typeof skulls!=='undefined')for(const e of skulls)if(e.st==='stun'&&!e.studio){const g=zoomCurve(e.k,0,SK_STUNT-ZOOM.glide);if(g>f){f=g;/* the camera leans a little toward its face, so the face and you both stay in frame */ZOOM.ox=Math.max(-3,Math.min(3,(e.x-P.x)*.3))*g;ZOOM.oy=Math.max(-1.8,Math.min(1.8,(e.y-2.2-P.y)*.3))*g}}/* the head stunned: in while it hangs there, out as it comes round; you keep playing throughout */
   zoomSet(f)}
 /* the camera as drawn: on whole pixels of the drawn frame (one art pixel each), so the ground, every object and the nes colour pass

@@ -198,7 +198,6 @@ outdoors/tower-inside.js
 creatures/salamander.js
 creatures/beetle-mount.js
 creatures/eye-roller.js
-creatures/turtle.js
 creatures/undead/skull-chain.js
 creatures/undead/skull-burp.js
 creatures/centipede-sprite.js

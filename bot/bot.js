@@ -96,10 +96,6 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
   /* the bog: dragonflies (small, quick, they dive along a line from where they hang still) and salamanders (a bite ahead along a short lane, a tail
      whip all round its back half; open while it recovers) */
   const BF=E.ev('typeof bogFoes!=="undefined"?bogFoes():[]'),BL=BF.length?E.ev('bogFoeLive'):null;for(const e of BF){if(!BL(e))continue;
-    if(e.kind==='hatch'){o.push({x:e.x,y:e.y,w:1,reach:.7,ref:e,bomb:0,kind:'hatchling'});continue}
-    if(e.kind==='turt'){/* the snapper: only its head can be hurt; its neck shoots out along a line, so it is fought from beside that line,
-       pressed while the neck is out after a snap */const[hx,hy]=E.ev('turtHead')(e),open=e.st==='out'||e.st==='rec',q={x:hx,y:hy,w:8,big:1,reach:open?1.4:2.2,open,ref:e,bomb:1,kind:'snapping turtle',body:E.ev('TT.SR')};
-      if(e.st==='swind'||e.st==='snap')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:E.ev('TT.REACH')+2.6,wid:1.8,hold:.5,back:.6};else if(e.st==='wwind'||e.st==='sweep'&&e.k<.3){/* the lash: along where the head is aiming, from the neck's root */const K=E.ev('TT.SC')/16,a=e.h+(e.yw||0)*Math.PI/180;q.lane={dx:Math.cos(a),dy:Math.sin(a),len:E.ev('TT_SWMAX')*K+4,wid:2.2,hold:.5,back:.6,x0:e.x+Math.cos(e.h)*22*K,y0:e.y+Math.sin(e.h)*22*K}}else if(e.st==='cwind'||e.st==='claw'){const a=e.h+(e.cs||1)*Math.PI/2;q.lane={dx:Math.cos(a),dy:Math.sin(a),len:E.ev('TT.SR')+2,wid:5,hold:.35,back:.6}}else if(e.st==='lwind'||e.st==='lunge')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:E.ev('TT.LUNGE+TT.SR+TT.REACH')+1,wid:E.ev('TT.SR')*2,hold:.5,back:.6}; if(e.st==='burst'){const[bx,by]=tw(P.x-e.x,P.y-e.y);q.lane={dx:bx,dy:by,len:3,wid:5,hold:.4,back:1}}o.push(q);continue}
     if(e.kind==='dfb'){/* the great dragonfly: a low run is a lane through where you stand (step off its line); up top, its tail's red mark and its
        bite ahead of it; worth fighting only when it's perched and you can reach it */const up=E.ev('towerOnTop')(e.onT),per=E.ev('dfbPerched')(e),q={x:e.x,y:e.y,w:9,big:1,reach:per&&up?2.6:.1,open:per&&up,ref:e,bomb:0,kind:'great dragonfly',minor:!(per&&up)};
       if((e.st==='rlock'||e.st==='drop')&&e.tg&&!E.ev('bogOnBoard(P.x,P.y)')/* on the boards or out on its planks it runs back along them instead (towerStep): a side-step is a step into the moat */){q.x=e.tg[0];q.y=e.tg[1];q.lane={dx:0,dy:1,len:1.6,wid:3.2,hold:.5,x0:e.tg[0],y0:e.tg[1]-.8}}
@@ -111,10 +107,6 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
       const q={x:e.x,y:e.y,w:3,reach:2.4,open:e.st==='stare',ref:e,bomb:0,kind:'eyeball roller'};if(e.st==='roll')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:3,wid:1.6,hold:.3};o.push(q);continue}
     const open=e.st==='rec'||e.st==='rise'||e.st==='flee',q={x:e.x,y:e.y,w:4,big:1,reach:open?1.6:2.6,open,ref:e,bomb:1,kind:'salamander'};
     if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:2.6,wid:1.6,hold:.45,back:.6};else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:3,wid:5.5,hold:.4,back:.8};o.push(q)}
-  /* the snapper when it can't be hurt: drawn in (keep off; climbing it is the player's choice, not the bot's), rocking or going down (get
-     clear of it), or a heave under the mud coming for you (keep moving away from it) */
-  for(const e of E.ev('typeof turts!=="undefined"?turts:[]')){if(e.studio||e.pin||!e.awake||e.st==='dead'||e.st==='die'||E.ev('turtLive')(e))continue;const[tx,ty]=tw(P.x-e.x,P.y-e.y),q={x:e.x,y:e.y,w:5,big:1,reach:2.6,ref:e,bomb:0,kind:'snapping turtle',body:E.ev('TT.SR')};
-    if(e.st==='under'||e.st==='rock'||e.st==='sink')q.lane={dx:tx,dy:ty,len:3.2,wid:4.5,hold:.6,back:1.2};o.push(q)}
   const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q,kind:'strider'});
   /* only what is in sight (or close enough to hear): nothing round a corner or out in the dark is known */
   return o.filter(q=>spot(q.x,q.y)||q.body&&D(q.x,q.y,P.x,P.y)<q.body+2.5)}
@@ -213,7 +205,7 @@ function pickWeapon(T,allow){const P=E.P;if(E.ev('CANDLE()')||P.cocoon||P.gheld|
 // so they wind up (and get sidestepped), then walked in on while they recover. Anything else close pushes us off a little. null: nothing to fight within R
 /* is it in the way: a boss (the goal once seen), anything about to reach it, or something quick coming at it that it can't walk away from.
    A slow one further off (a ghoul shambling up) is walked past, burned only if it comes into reach */
-const INWAY_BOSS=new Set(['the head','snapping turtle','great dragonfly'])/* the bosses: always the goal once seen */;
+const INWAY_BOSS=new Set(['the head','great dragonfly'])/* the bosses: always the goal once seen */;
 function inWay(q){const P=E.P,d=D(q.x,q.y,P.x,P.y),o=q.ref;if(INWAY_BOSS.has(q.kind))return true;
   /* a ghoul is slow: walk on past it; it is only in the way when it stands in our road ahead, or is winding up a lunge at us right here */
   if(q.kind==='ghoul'){const g=st.goV,a=g&&d>.01?((q.x-P.x)*g[0]+(q.y-P.y)*g[1])/(d*Math.hypot(g[0],g[1])||1):0;return o&&(o.st==='wind'||o.st==='lunge')&&d<(q.reach||1)+.6||d<1.4||a>.6&&d<3.2}
@@ -545,15 +537,6 @@ function towerStep(T){const tw=E.ev('bogTowers[0]');if(!tw||O.noTurt)return null
   {const nr=E.ev('bogLPNear()');if(nr&&!st.br.includes(nr)&&!E.ev('P.plank')){say('tower: fetching a plank');return act()}}
   if(bd<2.5&&at>0&&pk&&D(pk.x,pk.y,P.x,P.y)>1.5){say('tower: back for a plank');const q=pts[nx(-1)];return steer(q[0],q[1],.2)||goTo(pk.x,pk.y,.4)}/* at a joint where two planks meet: on for the pile */
   say('tower: fetching a plank');const nr=E.ev('bogLPNear()');if(nr&&!st.br.includes(nr))return act();return steer(pk.x,pk.y,.4)||[0,0]}
-/* the snapper's ground (once seen): off its back when it rocks, and onto one of the ring's stones while it is under the mud (it smashes the planks under you) */
-function turtStep(T){const e=(E.ev('typeof turts!=="undefined"?turts:[]')||[]).find(q=>!q.studio&&q.st!=='dead'&&q.st!=='die');if(!e)return null;const P=E.P,A=E.ev('gard&&gard.arena');
-  if(P.onShell&&(e.st==='rock'||e.st==='sink')){st.mode='turt-hop';const a=Math.atan2(P.y-e.y,P.x-e.x);return[Math.cos(a),Math.sin(a)]}
-  if(T.some(q=>q.ref===e)||[[e.x,e.y]].concat([0,1,2,3,4,5].map(i=>[e.x+Math.cos(i*1.05)*2,e.y+Math.sin(i*1.05)*2])).some(([x,y])=>vis(x,y)))st.turtSeen=1;
-  const shod=E.ev('typeof BOOTS!=="undefined"&&BOOTS')/* its ground is deep mud: without the boots it's left for later */;if(!e.awake){if(!st.turtSeen||!shod||O.noTurt||D(e.x,e.y,P.x,P.y)<5)return null;/* seen lying there: walk up and wake it */if(st.mode!=='turt-wake'&&E.t-(st.twL??-99)>10){st.twL=E.t;log('going to wake the snapper')}st.mode='turt-wake';return goTo(e.x,e.y,4.5)}
-  if(st.turtSeen&&shod&&!O.noTurt&&(e.st==='walk'||e.st==='rec'||e.st==='rise')&&D(e.x,e.y,P.x,P.y)>6.5){/* it's the boss: once seen, go back and fight it rather than wander off */if(st.mode!=='turt-go')log('back to the snapper');st.mode='turt-go';return goTo(e.x,e.y,6)}
-  if(!A||!(e.st==='under'||e.st==='rock'||e.st==='sink'))return null;st.stones=st.stones||new Set();A.stones.forEach((q,i)=>{if(vis(q[0],q[1]))st.stones.add(i)});
-  const s=[...st.stones].map(i=>A.stones[i]).sort((a,b)=>D(a[0],a[1],P.x,P.y)-D(b[0],b[1],P.x,P.y))[0];if(!s||D(s[0],s[1],P.x,P.y)>A.r)return null;
-  if(st.mode!=='turt-stone')log('it went under: to a stone');st.mode='turt-stone';return D(s[0],s[1],P.x,P.y)<.4?[0,0]:goTo(s[0],s[1],.3)}
 function vis(x,y){if(!st.vis)return true;const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=E.W||ty>=E.H)return false;return st.vis[tx+ty*E.W]===st.vg}
 const sawT=(x,y)=>!st.seen||!!st.seen[Math.floor(x)+Math.floor(y)*E.W];// a spot it has seen
 const kd=o=>!st.ko||st.ko.has(o);// a thing it has seen
@@ -604,7 +587,7 @@ function pickStep(T,phase){const P=E.P;
 const CNDB={far:35,ahead:22,crowd:4,near:9,moved:8};
 function cndBoss(){const P=E.P,W=E.W,sn=(x,y)=>st.seen&&st.seen[Math.floor(x)+Math.floor(y)*W];/* a boss it has seen, close ahead */
   for(const e of E.ev('typeof skulls!=="undefined"?skulls:[]')||[])if(!e.studio&&e.seen&&e.st!=='dead'&&e.st!=='dying'&&D(e.x,e.y,P.x,P.y)<CNDB.ahead)return{n:'the head',x:e.x,y:e.y};
-  for(const e of E.ev('typeof turts!=="undefined"?turts:[]')||[])if(!e.studio&&e.st!=='dead'&&e.st!=='die'&&sn(e.x,e.y)&&D(e.x,e.y,P.x,P.y)<CNDB.ahead)return{n:'the turtle',x:e.x,y:e.y};return null}
+  return null}
 function cndStep(){if(st.cndOn==null)st.cndOn=!!E.ev('cndOn()');if(!st.cndOn)return;if(E.t<(st.cndT||0))return;st.cndT=E.t+.5;const P=E.P;
   const d=(E.ev('CNDL')||[])[0],h=E.ev('CNDHOME');if(!h||!(P.candles&&P.candles.length)&&!d)return;const an=d||{x:h[0],y:h[1]},ad=D(an.x,an.y,P.x,P.y);
   const T=threats();if(T.some(q=>D(q.x,q.y,P.x,P.y)<CNDB.near))return;

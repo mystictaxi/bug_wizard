@@ -1,6 +1,6 @@
 // ---- death resets the map's common things (design bible: Magic candle checkpoint). When he wakes at the candle, or where the map began, every
 // common enemy is back as the map started it, the dead ones risen and the live ones back at their posts, and every boost that lay in the map
-// (out in the open, in a chest, in something that burns) lies there again. Bosses (the monastery head, the snapping turtle and its hatchlings)
+// (out in the open, in a chest, in something that burns) lies there again. Bosses (the monastery head, the great dragonfly)
 // stay as they are. None comes back within a candle's clear ground (CND.foeR) of where he wakes. Gear stays; the boosts he held are gone (stkReset). Taken once, on the first frame of play (cndTick), and put back by cndWake.
 let RS=null;
 // a copy of one enemy as it stood: its own fields, its small lists and plain records copied, anything bigger (a nest, a canvas) shared

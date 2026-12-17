@@ -161,3 +161,5 @@ function towerFxFront(){const T=P.onShell;if(!T||!T.roof)return;if(!FJ.empty&&FJ
   const up=booms.filter(b=>b.lf),ur=rings.filter(w=>w.lf);if(!up.length&&!ur.length)return;
   for(const b of up){ctx.save();ctx.translate(0,-b.lf*TS);draw.boom(b);ctx.restore()}
   if(ur.length&&draw.rings){const g={};for(const w of ur)(g[w.lf]||(g[w.lf]=[])).push(w);for(const k in g){ctx.save();ctx.translate(0,-k*TS);draw.rings(g[k]);ctx.restore()}}}
+/* the Tower button (TURTFORCE, #turtle): set down where the walk gives out, short of the old tower, the planks beside you, facing it */
+function turtNear(){if(!(window.TURTFORCE||/(^|[#&])turtle\b/.test(location.hash)))return;if(bogTowers[0]&&gard.arena&&gard.arena.end){const[x,y]=gard.arena.end,[cx,cy]=towerC(bogTowers[0]);P.x=x;P.y=y;P.vx=P.vy=0;P.aim=Math.atan2(cy-y,cx-x);camX=P.x;camY=P.y}}
