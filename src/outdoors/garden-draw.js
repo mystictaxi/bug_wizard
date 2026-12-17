@@ -76,7 +76,8 @@ function gDrawSkel(S){if(!S.art){S.big=S.ch=S.sc=S.ol=1;/* the same skeletons as
 // the depth pass, row by row: props whose foot is on this row, then this row's grass over their feet
 function drawGardenRow(j,i0,i1,j0){const G=gard,sv=ctx,vx=(a,b)=>b>i0-6&&a<i1+6;ctx.save();ctx.imageSmoothingEnabled=false;if(LDG)ldgDrawRow(j,i0,i1,j0);
   for(const R of G.rocks)if(R.y+R.d-1===j&&vx(R.x,R.x+R.w))(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R);for(const Bu of G.bushes)if(Bu.y===j&&vx(Bu.x,Bu.x+Bu.w))gDrawBush(Bu);for(const Lg of G.logs||[])if(Lg.y===j&&vx(Lg.x,Lg.x+Lg.w))gDrawLog(Lg);for(const I of G.ivy||[])if(I.y===j&&vx(I.x-8,I.x+9))gDrawIvy(I);
-  for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))gDrawStatue(S);for(const D of G.deer||[])if(Math.floor(D.y)===j&&vx(D.x-2,D.x+2))gDrawDeer(D);
+  for(const F of G.founts||[])ftnDrawRow(F,j,i0,i1);/* the old fountain's rim, the stone at this row's depth */
+  for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))(S.ftn?ftnDrawStatue:gDrawStatue)(S);for(const D of G.deer||[])if(Math.floor(D.y)===j&&vx(D.x-2,D.x+2))gDrawDeer(D);
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&Math.floor(b.y)===j&&vx(b.x-2,b.x+2)){gTarget(b.x-.9,b.x+.9,b.y-.9,b.y+.5);draw.beetlesFn(1,b)}
   if(draw.miteFn)for(const m of mites)if(!m.dead&&!m.fly&&Math.floor(m.y)===j&&vx(m.x-3,m.x+3)&&SEEN(m.x,m.y,m))draw.miteFn(m);/* crawlers in their row: over a face they stand above, under one they're in front of */
   if(typeof rollers!=='undefined')for(const e of rollers)if(Math.floor(e.y)===j&&vx(e.x-2,e.x+2)&&SEEN(e.x,e.y,e)){gTarget(e.x-.7,e.x+.7,e.y-.9,e.y+.4);drawRoller(e)}/* the spike balls sit in the grass, like the beetles */

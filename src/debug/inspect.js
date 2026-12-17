@@ -13,6 +13,7 @@ const inspArtBox=(A,wx,wy,ax,ay,u)=>[X(wx)-ax*u,Y(wy)-ay*u,X(wx)-ax*u+A.W0*u,Y(w
 const inspTree=(T,u)=>{if(T._vb){const b=T._vb;return[X(b[0]),Y(b[1]),X(b[2]),Y(b[3]),T.y+1,T.x,T.y]}const A=T.simple?gTreeSimple(T):gTreeArt(T),b=A.vb||[0,0,A.W0,A.H0],wx=T.x+.5,wy=T.y+.5;return[X(wx)+(b[0]-A.ax)*u,Y(wy)+(b[1]-A.ay)*u,X(wx)+(b[2]-A.ax)*u,Y(wy)+(b[3]-A.ay)*u,T.y+1,T.x,T.y]};
 const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','cents','folk','npcs','drops','bodies'].map(src=>({src})),
   {src:'gard.trees',id:'forest_tree',box:inspTree},
+  {src:'gard.founts',id:'old_fountain',box:F=>[X(F.cx-FTN.R),Y(F.cy-FTN.R-1),X(F.cx+FTN.R),Y(F.cy+FTN.R),F.cy+FTN.R,F.cx,F.cy]},
   {src:'CNDL',id:'magic_candle',box:d=>[X(d.x-.4),Y(d.y-1.6),X(d.x+.4),Y(d.y+.3),d.y,d.x,d.y]},
   {src:'gard.edgeT',id:'treeline',box:(T,u)=>T.lx!=null?[X(T.lx)-1.2*TS,Y(T.ly)-5*TS,X(T.lx)+1.2*TS,Y(T.ly)+.6*TS,T.ly+.6,T.lx,T.ly]:inspTree(T,u)},
   {src:'gard.crags',id:'crag',box:(R,u)=>{const A=gCragArt(R),b=inspArtBox(A,R.x+R.w/2,R.y+R.d/2,A.W0/2,A.ay,u);return[...b,R.y+R.d,R.x,R.y]}},

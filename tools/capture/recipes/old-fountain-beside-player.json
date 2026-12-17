@@ -1,0 +1,46 @@
+{
+ "title": "Old fountain: beside the player, every side",
+ "map": "forest",
+ "look": "nes",
+ "view": [
+  14,
+  11
+ ],
+ "zoom": 1,
+ "settle": 2,
+ "anchor": "[gard.founts[0].cx,gard.founts[0].cy+.6]",
+ "each": "for(const Pl of gard.pl){Pl.alg=null;Pl.act=null;Pl.ab=null}",
+ "rows": [
+  {
+   "label": "south (front)",
+   "js": "const F=gard.founts[0];P.x=F.cx+1.5;P.y=F.cy+5.8;P.d8=6"
+  },
+  {
+   "label": "north, half a tile behind",
+   "js": "const F=gard.founts[0];P.x=F.cx+.5;P.y=F.cy-5.15;P.d8=2"
+  },
+  {
+   "label": "west side",
+   "js": "const F=gard.founts[0];P.x=F.cx-5.6;P.y=F.cy+.5;P.d8=0"
+  },
+  {
+   "label": "wading, behind the statue",
+   "js": "const F=gard.founts[0];P.x=F.cx;P.y=F.cy-1.4;P.d8=2"
+  },
+  {
+   "label": "wading, in front",
+   "js": "const F=gard.founts[0];P.x=F.cx-.6;P.y=F.cy+2.6;P.d8=6"
+  }
+ ],
+ "cols": [
+  {
+   "label": "unlit (full light)",
+   "js": "UNLIT=1"
+  },
+  {
+   "label": "torch, night",
+   "js": "UNLIT=0"
+  }
+ ],
+ "note": "The ruined fountain halfway up the forest (src/outdoors/old-fountain.js). Unlit = full light to judge the art; torch = how it plays at night."
+}

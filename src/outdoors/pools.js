@@ -9,7 +9,7 @@ function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;{const k=bogBakeGet('
     while(st.length){const q=st.pop();T.push(q);const x=q%W,y=(q/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(!seen[n]&&flOv[n]===wi){seen[n]=1;st.push(n)}}}
     let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const q of T){const x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
     G.pl.push(gPoolBake(T,x0-1,y0-1,x1+2,y1+2))}
-  for(const Pl of G.pl)if(Pl.Q&&Pl.Q.sw&&(G.crag||!G.forest))Pl.full=1/* the swamp is scummed over from shore to shore (owner, Dec 9); the forest's ponds never are, only a fringe (scum shore to shore is the abbey's) */}
+  for(const Pl of G.pl)if(Pl.Q&&(Pl.Q.sw&&(G.crag||!G.forest)||Pl.Q.fount))Pl.full=1/* the swamp is scummed over from shore to shore (owner, Dec 9); the forest's ponds never are, only a fringe (scum shore to shore is the abbey's) */}
 // a pond's outline: distance from its middle over its radius in that direction (1 on the shore); an oval, a little wider than deep, wobbling softly
 // the scum's bits by 8 px cell of where they rest, so whatever stirs them finds them without walking them all
 function algCell(Pl,cx,cy){const B=algB(Pl),c=cx+cy*4096;let L=B.get(c);if(L||!Pl.lz)return L;L=[];B.set(c,L);const F=Pl.F,W0=Pl.W0,H0=Pl.H0;
@@ -47,9 +47,9 @@ function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new S
   bg.putImageData(bi,0,0);mask.getContext('2d').putImageData(mi,0,0);
   // the trunks beyond the far bank, mirrored about their feet: black, a hint of their bark; the reflection fades with the trunk's own fade
   const R=document.createElement('canvas');R.width=W0;R.height=H0;const rg=R.getContext('2d');rg.imageSmoothingEnabled=false;
-  for(const Tr of gard.trees){if(Tr.x+5<x0||Tr.x-5>x1||Tr.y>y1||Tr.y<y0-12)continue;const A=gTreeArt(Tr),fy=(Tr.y+.5-y0)*S,fx=(Tr.x+.5-x0)*S-A.ax;
+  if(!(PQ&&PQ.fount))/* the old fountain: under its scum nothing is reflected */for(const Tr of gard.trees){if(Tr.x+5<x0||Tr.x-5>x1||Tr.y>y1||Tr.y<y0-12)continue;const A=gTreeArt(Tr),fy=(Tr.y+.5-y0)*S,fx=(Tr.x+.5-x0)*S-A.ax;
     rg.save();rg.translate(0,2*fy);rg.scale(1,-1);rg.drawImage(A.c,Math.round(fx),Math.round(fy-A.ay));rg.restore()}
-  for(const Bu of gard.bushes||[]){if(Bu.x+2<x0||Bu.x-2>x1||Bu.y>y1||Bu.y<y0-3)continue;const A=gBushArt(Bu),c=A.fr[0],fy=(Bu.y+.95-y0)*S,fx=(Bu.x+Bu.w/2-x0)*S-A.W0/2;rg.save();rg.translate(0,2*fy);rg.scale(1,-1);rg.drawImage(c,Math.round(fx),Math.round(fy-A.H0+2));rg.restore()}
+  if(!(PQ&&PQ.fount))for(const Bu of gard.bushes||[]){if(Bu.x+2<x0||Bu.x-2>x1||Bu.y>y1||Bu.y<y0-3)continue;const A=gBushArt(Bu),c=A.fr[0],fy=(Bu.y+.95-y0)*S,fx=(Bu.x+Bu.w/2-x0)*S-A.W0/2;rg.save();rg.translate(0,2*fy);rg.scale(1,-1);rg.drawImage(c,Math.round(fx),Math.round(fy-A.H0+2));rg.restore()}
   rg.globalCompositeOperation='source-atop';rg.fillStyle='rgba(2,3,9,.86)';rg.fillRect(0,0,W0,H0);rg.globalCompositeOperation='destination-in';rg.drawImage(mask,0,0);rg.globalCompositeOperation='source-over';
   // the moon's glints: short dashes in a loose patch on the pool's far side, and a few lone ones
   const rn=gRng(sd*7+3),gl=[],mx=W0*.38+(rn()-.5)*W0*.15,my=cy0+(cy1-cy0)*.4;
