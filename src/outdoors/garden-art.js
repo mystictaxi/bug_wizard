@@ -173,6 +173,8 @@ function gStatueArt(S){if(S.art)return S.art;const big=S.big,pw=S.w*16,top=S.h*1
   return S.art={c,W0,H0}}
 // the only stones (owner's picks, Dec 6): [type, w, d, seed]; every stone in the grounds is one of these
 const ROCK_KEEP=[['tall',3,2,99],['low',3,2,3668340086],['stout',2,1,387277016],['flat',2,1,4055617003],['stout',2,1,774553933],['low',2,1,3428989694],['stout',2,1,147926624],['flat',2,1,3816266611]];
+const ROCK_OFF_FOREST=[147926624,774553933,3428989694,3816266611,4055617003];/* boulders the forest never uses (the pointed stouts' jagged tops, the small low and flat ones) */
+const ROCK_TWIN=14;/* no boulder within this many tiles of another just like it */
 piece('boulder',{kind:'prop',label:'Boulder',studio:['boulder'],art:gRockArt,drawnBy:'gDrawRock (src/render/nes-flat-art.js); placed by the forest/grounds recipe (gardenProps), gard.rocks'});
 piece('bush',{kind:'prop',label:'Bush',studio:[],nostudio:'no map places bushes right now',art:gBushArt,drawnBy:'gDrawBush (src/outdoors/garden-draw.js), gard.bushes'});
 piece('statue',{kind:'prop',label:'Statue (grounds)',studio:['statue'],art:gStatueArt,drawnBy:'gDrawStatue (src/render/nes-flat-art.js), gard.statues'});

@@ -103,12 +103,12 @@ function strmBankPx(x,y,q,v,C,F,BK,W0,H0,sd,at){const K=STRM_BK,b=BK[q],h=(a,c)=
   if(m>-.05)return K.earth[0]/* bare earth round the moss */;return C}
 // how high the cut bank stands at s along the line: full along the run, sloping down to nothing at a ford (the trail wades in) and at a fall
 function strmBank(S,s){const e=(d,a,b)=>d<=a?0:d>=b?1:((d-a)/(b-a))**2*(3-2*(d-a)/(b-a));let k=1;S.fords.forEach((f,i)=>{const r=S.fordR[i]||[f,f];k=Math.min(k,e(Math.max(0,r[0]-s,s-r[1]),.5,3.5))});for(const f of S.falls)k=Math.min(k,e(Math.abs(s-f),2.5,6));return k}
-// big rocks along the banks, shaping the water: the forest's boulders, sat half in the shallows every few tiles, never at a ford, a fall, a path or a ledge
-function strmRocks(G,solidify,mark){if(!G.streams)return;const RK=ROCK_KEEP.filter(r=>r[2]===1);
-  for(const S of G.streams){const r=gRng(S.id*7919+29);for(const sd of[-1,1]){for(let s=2+r()*3;s<S.L-2;s+=2.2+r()*3.4){if(strmBank(S,s)<1)continue;const j=Math.min(S.NP-2,Math.round(s/STRM_DS)),a=S.pt[j],b=S.pt[j+1],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl*sd,ny=(b[0]-a[0])/tl*sd;
+// big rocks along the banks, shaping the water: the forest's boulders (no two alike within ROCK_TWIN tiles), sat half in the shallows every few tiles, never at a ford, a fall, a path or a ledge
+function strmRocks(G,solidify,mark){if(!G.streams)return;const RK=ROCK_KEEP.filter(r=>!ROCK_OFF_FOREST.includes(r[3]))/* only the forest's own boulders */;
+  for(const S of G.streams){const r=gRng(S.id*7919+29);for(const sd of[-1,1]){for(let s=2+r()*3;s<S.L-2;s+=3+r()*4){if(strmBank(S,s)<1)continue;const j=Math.min(S.NP-2,Math.round(s/STRM_DS)),a=S.pt[j],b=S.pt[j+1],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl*sd,ny=(b[0]-a[0])/tl*sd;
     const RD=RK[Math.floor(r()*RK.length)],w=RD[1],d=RD[2],o=S.hw[j]+.15+r()*.5,x=Math.round(a[0]+nx*o-w/2),y=Math.round(a[1]+ny*o-d/2-(ny<0?.3:0));
     let ok=x>1&&y>1&&x+w<W-1&&y+d<H-1;for(let yy=y-1;yy<=y+d&&ok;yy++)for(let xx=x-1;xx<=x+w&&ok;xx++){const k=xx+yy*W;if(G.path&&G.path[k]||LDG&&(LDG.F[k]||LDG.RP[k])||G.strm&&G.strm[k]===2||G.creep&&G.creep[k])ok=false;if(yy>=y&&yy<y+d&&xx>=x&&xx<x+w&&solid[k])ok=false}
-    if(!ok||G.rocks.some(R=>x<R.x+R.w+1&&R.x<x+w+1&&y<R.y+R.d+1&&R.y<y+d+1))continue;if(G.trees.some(t=>{const v=t._vb||[t.x-1.5,t.y-6,t.x+2.5,t.y+1.5];return x-.4<v[2]&&v[0]<x+w+.4&&y-1.8<v[3]&&v[1]<y+d+.2}))continue;
+    if(!ok||G.rocks.some(R=>x<R.x+R.w+1&&R.x<x+w+1&&y<R.y+R.d+1&&R.y<y+d+1||R.sd===RD[3]&&Math.hypot(R.x+R.w/2-x-w/2,R.y+R.d/2-y-d/2)<ROCK_TWIN))continue;/* never near a twin of itself */if(G.trees.some(t=>{const v=t._vb||[t.x-1.5,t.y-6,t.x+2.5,t.y+1.5];return x-.4<v[2]&&v[0]<x+w+.4&&y-1.8<v[3]&&v[1]<y+d+.2}))continue;
     solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type:RD[0],sd:RD[3],bank:1})}}}}
 // scum drifting downstream, faster mid-current: short dashes along the flow in the toxic water's yellow-greens, on this patch's water only
 const STRM_FC=['#4e6408','#6e8c08','#8ca010','#bcc030','#1c3a34','#2a5446'];/* scum, then the current's streaks: the water's dark blue turned sickly green */
