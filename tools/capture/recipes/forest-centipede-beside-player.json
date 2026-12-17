@@ -1,0 +1,66 @@
+{
+ "title": "Forest centipede beside the player",
+ "note": "The forest centipede: a millipede grown three times as long, and it hunts. Legs one pixel wide. Walk is idle, step, idle, other step (legs only move while it walks); the bite is two drawings: rear up with jaws wide (wind-up), then lunge with jaws shut (strike). Five drawn facings plus one mirrored. Plain floor.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  11,
+  5
+ ],
+ "zoom": 3,
+ "anchor": "[P.x+3.4,P.y-.3]",
+ "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;rollers.length=0;mites.length=0;P.auto=0;P.vx=P.vy=0;P.d8=2;spawnSmall('gmilli',P.x+5.6,P.y+.1,null);{const m=mites[mites.length-1];m.pin=1;m.x=P.x+5.6;m.y=P.y+.1;m.ph=0;window.GM=m};window.GT=m=>{const h=m.h,n=(m.segN||7)*3,sg=.06*(m.sc||1);m.tr=[];for(let q=n;q>=1;q--)m.tr.push([m.x-Math.cos(h)*q*sg,m.y-Math.sin(h)*q*sg])}",
+ "rows": [
+  {
+   "label": "S",
+   "js": "GM.h=Math.PI/2"
+  },
+  {
+   "label": "SE",
+   "js": "GM.h=Math.PI/4"
+  },
+  {
+   "label": "E",
+   "js": "GM.h=0"
+  },
+  {
+   "label": "NE",
+   "js": "GM.h=-Math.PI/4"
+  },
+  {
+   "label": "N",
+   "js": "GM.h=-Math.PI/2"
+  },
+  {
+   "label": "W (mirrored)",
+   "js": "GM.h=Math.PI"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Idle",
+   "js": "GM.step=0;GT(window.GM2&&mites.includes(GM2)?GM2:GM)"
+  },
+  {
+   "label": "Step",
+   "js": "GM.step=1/1.6+.01;GT(window.GM2&&mites.includes(GM2)?GM2:GM)"
+  },
+  {
+   "label": "Other step",
+   "js": "GM.step=3/1.6+.01;GT(window.GM2&&mites.includes(GM2)?GM2:GM)"
+  },
+  {
+   "label": "Rear (wind-up)",
+   "js": "GM.gst='wind';GM.gk=.3;GT(window.GM2&&mites.includes(GM2)?GM2:GM)"
+  },
+  {
+   "label": "Bite (strike)",
+   "js": "GM.gst='strike';GM.gk=.1;GT(window.GM2&&mites.includes(GM2)?GM2:GM)"
+  },
+  {
+   "label": "Small one, for size",
+   "js": "mites.length=0;spawnSmall('milli',P.x+5.6,P.y+.1,null);{const m=mites[mites.length-1];m.pin=1;m.x=P.x+5.6;m.y=P.y+.1;m.h=GM.h;m.ph=0;window.GM2=m};GT(window.GM2&&mites.includes(GM2)?GM2:GM)"
+  }
+ ],
+ "settle": 2
+}

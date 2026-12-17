@@ -111,7 +111,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ant` | bug ant | Ant | `creatures/bugs/ant.js` | `wasp` |
 | `ember_moth` | bug moth | Ember moth | `creatures/bugs/ember_moth.js` | `moth` |
 | `millipede` | bug milli | Millipede | `creatures/bugs/millipede.js` | `milli` |
-| `giant_millipede` | bug | Giant millipede | `creatures/bugs/giant-millipede.js` | `gmilli` |
+| `forest_centipede` | bug | Forest centipede | `creatures/bugs/forest-centipede.js` | `gmilli` |
 | `rhino_beetle` | boss beetle | Rhino beetle | `creatures/bosses/rhino_beetle.js` | `beetle` |
 | `mite` | bug slick | Mite | `creatures/shared.js` | `slick` |
 | `big_mite` | bug big | Big mite | `creatures/shared.js` | `big` |
@@ -320,7 +320,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bugs/ant.js` | 5 | hov |
 | `creatures/bugs/ember_moth.js` | 5 | — |
 | `creatures/bugs/millipede.js` | 11 | MSPR, milliSprite |
-| `creatures/bugs/giant-millipede.js` | 48 | GMIL, gmilliMake, gmilliPlace, gmilliStep, GMSPR, gmilliSprite |
+| `creatures/bugs/forest-centipede.js` | 51 | GMIL, gmilliMake, gmilliPlace, gmilliStep, GMSPR, gmilliSprite |
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
