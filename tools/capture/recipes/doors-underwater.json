@@ -1,0 +1,17 @@
+{
+ "title": "Doors standing in the flood",
+ "note": "Cut off at the waterline like the flooded furniture: no foot or black line along the bottom, the water's scum on the leaves just above the line. Abbey front outside, the church's great doors inside.",
+ "look": "nes",
+ "map": "forest",
+ "view": [9, 7],
+ "scale": 2,
+ "setup": "poisHarsh.done=1",
+ "anchor": [43, 1.5],
+ "each": "P.x=46.6;P.y=4.2;P.d8=6",
+ "rows": [
+  {"label": "Night", "js": "setUnlit(0)"},
+  {"label": "Unlit", "js": "setUnlit(1)"}
+ ],
+ "cols": [{"label": "Abbey front", "js": ""}],
+ "settle": 10
+}

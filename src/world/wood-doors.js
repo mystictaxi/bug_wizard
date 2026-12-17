@@ -145,10 +145,17 @@ function wdDraw0(d){wdFit(d);const u=Math.max(1,Math.round(TS/16)),fx=X(d.x),fy=
     if(d.locked){/* a hasp across the meeting edge (or by the free edge) and a padlock hung from it */R(mx-4,hy-3,8,3,K);R(mx-3,hy-2,6,1,P0.il);R(mx-2,hy-1,4,1,K);R(mx-2,hy-3,1,3,K);R(mx+1,hy-3,1,3,K);
       R(mx-3,hy,7,6,K);R(mx-2,hy+1,5,4,P0.il);R(mx-2,hy+1,5,1,P0.rv);R(mx,hy+2,1,2,K)}
     else for(const rx of d.leaves===2?[mx-4,mx+2]:[mx-1])/* the ring pulls */{R(rx,hy-1,3,3,K);R(rx,hy-1,3,1,P0.il);R(rx+1,hy,1,1,K);R(rx,hy+1,1,1,P0.il);R(rx+2,hy+1,1,1,P0.il)}}}
+/* a door standing in the flood (the abbey, in and out): cut off at the waterline like the flooded furniture, nothing of it below (no foot, no
+   outline along its bottom: the water's surface is drawn there), and the water's scum on the leaves just above the line (wetAlgae) */
+function wdWet(d){if(!CRY||!CRY.d||STUDIO)return false;return d.ks.some(k=>CRY.d[k]||CRY.d[k+W])}
+function wdWetDraw(d,fn){const u=Math.max(1,Math.round(TS/16)),L=Math.round(Y(d.y)+TS-WET_CUT*u),k=d.x+d.y*W;
+  ctx.save();ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,L+1e5);ctx.clip();try{wetAlgae(k,L,fn,d.w+2,Math.ceil((d.h||WDR.H)/16)+3)}finally{ctx.restore()}
+  /* nes: the palette pass outlines the door in black, and would rule a black line along the cut: the row under it is kept as scum instead (the keep mask) */
+  if(NESA&&CMK&&!(FMK&&ctx===FMK.g)&&ctx!==CMK.g){const g=CMK.g,T=ctx.getTransform();g.save();g.setTransform(T);g.globalAlpha=1;g.fillStyle='#1c4124';g.fillRect(Math.round(X(d.x))-u,L,(d.w*16+2)*u,u);g.restore();CMK.any=1}}
 /* every door in view goes in the depth pass at its own row (a leaf swung south stands in front of the row it hangs on) */
 function wdQueue(vis){if(!furn)return;{/* doors set down without wdPlace (the studio) */const I=wdIdx();for(let k=0;k<N;k++)if(furn[k]===FT.DOOR&&I[k]<0)wdAdopt(k)}
   for(const d of WDOORS){const cx=d.x+d.w/2;if(!vis(cx,d.y+.5,4)||wdFade(d)>=WDR.FADE)continue;if(d.st==='shut'&&!d.ks.some(k=>furn[k]===FT.DOOR))continue;wdFit(d);d.qt=t;
     const a=wdAng(d),row=d.row!=null?d.row:d.sw>0?d.y+(a>0?(d.leaves===2?d.w/2:d.w):0)+.45:d.y-.5/* swinging north it goes in behind the wall it hangs in: its row's walls and lintel cover the leaves */;
     const dA=CRM&&d===L1.ironDoor?cryptSouthA(Math.floor(cx),d.y):1;if(dA<.02)continue/* the church's great doors, from inside the church */;
-    draw.dq.push([row,()=>{const run=()=>{const sa=ctx.globalAlpha;ctx.globalAlpha=sa*dA;try{wdDraw(d)}finally{ctx.globalAlpha=sa}};wdDark(d);run();if(NESA&&FMK&&dA>.5){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}
+    const wet=wdWet(d);draw.dq.push([row,()=>{const run0=()=>{const sa=ctx.globalAlpha;ctx.globalAlpha=sa*dA;try{wdDraw(d)}finally{ctx.globalAlpha=sa}},run=wet?()=>wdWetDraw(d,run0):run0;wdDark(d);run();if(NESA&&FMK&&dA>.5){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}
       rimLight(cx,d.y+.9,.5,X(d.x)-TS*.5,Y(d.y)-TS*(2+d.w),(d.w+1)*TS,(d.w*2+3.6)*TS,run,{seen:sightClr(P.x,P.y,cx,d.y+1.15)||sightClr(P.x,P.y,cx,d.y-.15),cold:.35})},cx,d.y+.5])}}

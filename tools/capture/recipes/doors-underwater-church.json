@@ -1,0 +1,32 @@
+{
+ "map": "crypt",
+ "look": "nes",
+ "view": [
+  9,
+  8
+ ],
+ "zoom": 1,
+ "setup": "seenMap.fill(1);skulls.length=0;window.NOBAR=1",
+ "each": "skulls.length=0;ghouls=ghouls.filter(g=>0)",
+ "settle": 2,
+ "anchor": "window.ANC",
+ "cols": [
+  {
+   "label": "Torch beside",
+   "js": "UNLIT=0"
+  },
+  {
+   "label": "Unlit",
+   "js": "UNLIT=1"
+  }
+ ],
+ "title": "Church doors inside, in the flood",
+ "rows": [
+  {
+   "label": "Church doors",
+   "js": "P.x=50.5;P.y=126;P.face=0;window.ANC=[53.5,121.5]"
+  }
+ ],
+ "scale": 2,
+ "note": "Cut at the waterline, scum on the leaves above it, no black line under them."
+}
