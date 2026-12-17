@@ -36,7 +36,7 @@ function ghopSprite(f8,fr){const key=f8*8+fr;let c=GHSPR.get(key);if(c)return c;
   c=document.createElement('canvas');c.width=GH_W;c.height=GH_H;const g=c.getContext('2d');
   if(mir){g.translate(GH_W,0);g.scale(-1,1);g.drawImage(src,0,0);GHSPR.set(key,c);return c}
   const th=[0,Math.PI/4,Math.PI/2,0,0,0,-Math.PI/2,-Math.PI/4][f8],ct=Math.cos(th),st=Math.sin(th);
-  const K='#04050a',B='#121726',R='#283350',EYE='#39ff14';/* key colours: ghopTone paints them */
+  const K='#04050a',B='#121726',R='#283350',LG='#30402a',EYE='#39ff14';/* key colours: ghopTone paints them */
   const D=new Float32Array(GH_W*GH_H).fill(-1e9),C=new Array(GH_W*GH_H).fill(null);
   /* body-local (u ahead, v to its right, z up) to the screen: 1:1 oblique, height straight up; nearness = how far south and how high */
   const pj=(u,v,z)=>{const dx=u*ct-v*st,dy=u*st+v*ct;return[GH_OX+dx,GH_OY+dy-z,dy+z]};
@@ -61,11 +61,11 @@ function ghopSprite(f8,fr){const key=f8*8+fr;let c=GHSPR.get(key);if(c)return c;
   /* the walk swings the four short legs, a front and a middle one opposite; the hind feet stay planted */
   const sw=fr===1?1.3:fr===2?-1.3:0;
   for(const sd of[-1,1]){const s=sd*sw,kz=knee[2],ku=knee[0],kv=sd*2.8;
-    if(leap)line([[ku,kv,kz],[-12.6,sd*3,3],[-14.4,sd*3,2.2]],K);/* kicked straight out behind */
-    else line([[ku,kv,kz],[ku-2,sd*3,.6],[ku-2.2,sd*3,0],[ku-4.2,sd*3.2,0]],K);/* the shin folded down under the thigh, a long foot back */
+    if(leap)line([[ku,kv,kz],[-12.6,sd*3,3],[-14.4,sd*3,2.2]],LG);/* kicked straight out behind */
+    else line([[ku,kv,kz],[ku-2,sd*3,.6],[ku-2.2,sd*3,0],[ku-4.2,sd*3.2,0]],LG);/* the shin folded down under the thigh, a long foot back */
     const fl=leap?[[2.2,sd*1.6,4.2+lo],[5,sd*3,4+lo],[6.8,sd*3.2,3.2+lo]]:[[2,sd*1.6,4.2+lo],[3.4+s,sd*3.4,4.8+lo*.5],[4.4+s,sd*3.8,0]];
     const ml=leap?[[0,sd*1.8,4+lo],[-1.8,sd*3.6,3.4+lo],[-3.4,sd*3.8,2.6+lo]]:[[0,sd*1.8,4+lo],[-.6-s,sd*3.6,4.4+lo*.5],[-1.6-s,sd*4,0]];
-    line(fl,K);line(ml,K);
+    line(fl,LG);line(ml,LG);
     /* feelers: long and thin, swept back in the air */
     line(leap?[[5.4,sd*1,9.4+lo],[3.4,sd*2.6,12.6+lo],[.6,sd*3.6,13.4+lo]]:[[5.4,sd*1,9.4+lo],[7.8,sd*2.4,12.8+lo],[10.4,sd*3.6,13.6+lo]],K)}
   /* the eyes: two pixels square, one each side of the big head, shown where that side faces you */
@@ -73,15 +73,15 @@ function ghopSprite(f8,fr){const key=f8*8+fr;let c=GHSPR.get(key);if(c)return c;
     for(const[ox,oy]of[[0,0],[1,0],[0,1],[1,1]]){const j=(x+ox)+(y+oy)*GH_W;if(C[j])C[j]=EYE}}
   for(let y=0;y<GH_H;y++)for(let x=0;x<GH_W;x++){const col=C[x+y*GH_W];if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}
   GHSPR.set(key,c);return c}
-/* orange, in light steps like the striders (Gage, Dec 17): [shadow, lit] per step, full light first; black in the dark, outline and eyes kept.
-   Drawn by itself (not through the black-bug pass) and put in the palette's keep mask so the orange stays orange */
-const GH_KEEP=1;const GH_TONE=[['#8c4420','#d0782e'],['#62301a','#9c5424'],['#3c1c0e','#62341a'],null];
-function ghopTone(spr,lv,red){const key=lv*2+(red?1:0);spr._t=spr._t||[];let c=spr._t[key];if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);
-  const id=g.getImageData(0,0,c.width,c.height),D=id.data,T=GH_TONE[lv],hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],sh=T?hex(T[0]):[4,5,10],li=T?hex(T[1]):[4,5,10],ey=red?[255,8,48]:[57,255,20];
-  for(let q=0;q<D.length;q+=4){if(!D[q+3])continue;const r=D[q],gg=D[q+1],b=D[q+2];let o=null;if(gg>200&&r<100)o=ey;else if(r===0x12&&gg===0x17)o=sh;else if(r===0x28&&gg===0x33)o=li;if(o){D[q]=o[0];D[q+1]=o[1];D[q+2]=o[2]}}
-  g.putImageData(id,0,0);spr._t[key]=c;return c}
+/* green, legs and feelers too, red eyes (Gage, Dec 17; was orange, before that black), in light steps like the striders: [shadow, lit, legs] per step,
+   full light first; black in the dark, outline kept. Drawn by itself (not through the black-bug pass) and marked in the palette's keep mask */
+const GH_KEEP=1,GH_TONE=[['#3c6a26','#6a9c3a','#5a8c32'],['#2a4a1a','#46702a','#3c6424'],['#1a2c10','#2a4418','#24401a'],null];
+function ghopTone(spr,lv){spr._t=spr._t||[];let c=spr._t[lv];if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);
+  const id=g.getImageData(0,0,c.width,c.height),D=id.data,T=GH_TONE[lv],hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],sh=T?hex(T[0]):[4,5,10],li=T?hex(T[1]):[4,5,10],lg=T?hex(T[2]):[4,5,10],ey=[255,8,48];
+  for(let q=0;q<D.length;q+=4){if(!D[q+3])continue;const r=D[q],gg=D[q+1],b=D[q+2];let o=null;if(gg>200&&r<100)o=ey;else if(r===0x12&&gg===0x17)o=sh;else if(r===0x28&&gg===0x33)o=li;else if(r===0x30&&gg===0x40)o=lg;if(o){D[q]=o[0];D[q+1]=o[1];D[q+2]=o[2]}}
+  g.putImageData(id,0,0);spr._t[lv]=c;return c}
 /* drawn on the art grid where it stands, lifted by its hop */
 function ghopDraw(m){const f8=((Math.round(m.h/(Math.PI/4))%8)+8)%8,fr=m.gst==='crouch'?3:m.gst==='air'?4:m.spd>.05?[0,1,0,2][((Math.floor(m.step)%4)+4)%4]:0,u=TS/16;let spr=ghopSprite(f8,fr);
-  if(NESA){const L=UNLIT?1:lightLv(m.x,m.y),fl=m._nf!=null&&t-m._nf<.07;if(m._hp!=null&&m.hp<m._hp)m._nf=t;m._hp=m.hp;spr=ghopTone(spr,fl?0:L>.5?0:L>.22?1:L>.08?2:3,!!(gard&&gard.forest))}
+  if(NESA){const L=UNLIT?1:lightLv(m.x,m.y),fl=m._nf!=null&&t-m._nf<.07;if(m._hp!=null&&m.hp<m._hp)m._nf=t;m._hp=m.hp;spr=ghopTone(spr,fl?0:L>.5?0:L>.22?1:L>.08?2:3)}
   const x0=Math.round((X(m.x)-GH_OX*u)/u)*u,y0=Math.round((Y(m.y)-(m.hz||0)*TS-GH_OY*u)/u)*u,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(spr,x0,y0,GH_W*u,GH_H*u);ctx.imageSmoothingEnabled=sm;
   if(NESA&&GH_KEEP&&typeof CMK!=="undefined"&&CMK){const g=CMK.g;g.save();g.setTransform(ctx.getTransform());g.imageSmoothingEnabled=false;g.globalAlpha=.62/* part alpha: the shader's own-colour creature mark */;g.drawImage(spr,x0,y0,GH_W*u,GH_H*u);g.restore();CMK.any=1}}

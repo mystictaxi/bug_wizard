@@ -6362,12 +6362,12 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
     const S=2*Math.ceil(2.7*s*dpr)+4;c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),u=fr*Q+.4,cx=X(m.x)*dpr,cy=Y(m.y)*dpr;g.setTransform(dpr,0,0,dpr,S/2-cx,S/2-cy);
     const mm=Object.assign({},m,{h:ai/16*6.283,step:u,ph:0,spd:mv?1.2:0,ball:ball?1:0}),sv=ctx,st=t;ctx=g;t=u/K;vecSpr.on=1;try{drawMite(mm)}finally{vecSpr.on=0;ctx=sv;t=st}
     const id=g.getImageData(0,0,S,S);alphaCut(id.data,96);g.putImageData(id,0,0);VSPR.set(key,c);return c}
-  const drawMilli=m=>{const tr=m.tr;if(!tr||tr.length<2)return;const msc=m.sc||1;if(!fhTint.in&&flameLit(m))return fhTint(m,()=>drawMilli(m),TS*1.6*msc,1.2);if(NESA&&!NCIN)return nesCrit(m,()=>drawMilli(m),TS*1.8*msc);const gp=m.giant?(m.gst==='wind'?2:m.gst==='strike'?3:1):0,rear=gp===2?Math.min(1,(m.gk||0)/.15):0/* rearing: its front segments lift off the ground */;const sp=.15*(m.sc||1),n=m.segN||7;let acc=0,prev=[m.x,m.y];const segs=[[m.x,m.y,m.h]];
+  const drawMilli=m=>{const tr=m.tr;if(!tr||tr.length<2)return;const msc=m.sc||1;if(!fhTint.in&&flameLit(m))return fhTint(m,()=>drawMilli(m),TS*1.6*msc,1.2);const pur=NESA&&!m.giant&&foWild()/* the forest's: purple, its own light steps */,plv=pur?(UNLIT?1:lightLv(m.x,m.y)):0,pl2=plv>.5?0:plv>.22?1:plv>.08?2:3,pred=!!(gard&&gard.forest);if(NESA&&!NCIN&&!pur)return nesCrit(m,()=>drawMilli(m),TS*1.8*msc);const gp=m.giant?(m.gst==='wind'?2:m.gst==='strike'?3:1):0,rear=gp===2?Math.min(1,(m.gk||0)/.15):0/* rearing: its front segments lift off the ground */;const sp=.15*(m.sc||1),n=m.segN||7;let acc=0,prev=[m.x,m.y];const segs=[[m.x,m.y,m.h]];
     for(let q=tr.length-1;q>=0&&segs.length<n;q--){const p2=tr[q],d=Math.hypot(p2[0]-prev[0],p2[1]-prev[1]);acc+=d;if(acc>=sp){segs.push([p2[0],p2[1],Math.atan2(prev[1]-p2[1],prev[0]-p2[0])]);acc=0}prev=p2}
     const Rr=Math.max(2,Math.round(.1*TS*dpr*(m.sc||1))),L=segs.length-1;
     
-    for(let q=L;q>=0;q--){const[x,y,a]=segs[q],wv=gp?Math.sin(m.step*.9-q*1.2)*.05*(q?1:0)/* a giant sways only as it walks */:Math.sin(t*8+m.ph-q*1.2)*.06*(q?1:.4),xx=x-Math.sin(a)*wv,yy=y+Math.cos(a)*wv-(rear&&q<3?[.3,.17,.06][q]*rear:0),pv=pitVis(xx,yy);if(pv<=.02){(m._sg||(m._sg=[]))[q]=null;continue}const aa=gp?a:a+Math.cos(t*8+m.ph-q*1.2)*.35,ai=((Math.round(aa/6.283*16)%16)+16)%16,fr=gp>1?0:((Math.floor(m.step*1.6+(gp?0:t*6)-q*1.1)%4)+4)%4/* a giant's legs only step while it walks */,spr=gp?gmilliSprite(ai,fr,q===0?2:q===L?1:0,gp):milliSprite(Rr,ai,fr,q===0?2:q===L?1:0),u=TS/16,w=gp?spr.width*u:spr.width/dpr;
-      if(pv<1){ctx.globalAlpha=pv}if(gp){/* on the art grid */const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(spr,Math.round((X(xx)-w/2)/u)*u,Math.round((Y(yy)-w/2)/u)*u,w,w);ctx.imageSmoothingEnabled=sm}else ctx.drawImage(spr,Math.round((X(xx)-w/2)*dpr)/dpr,Math.round((Y(yy)-w/2)*dpr)/dpr,w,w);ctx.globalAlpha=1;(m._sg||(m._sg=[]))[q]=pv<1?null:[xx,yy,spr,aa]}m._sn=L+1};
+    for(let q=L;q>=0;q--){const[x,y,a]=segs[q],wv=gp?Math.sin(m.step*.9-q*1.2)*.05*(q?1:0)/* a giant sways only as it walks */:Math.sin(t*8+m.ph-q*1.2)*.06*(q?1:.4),xx=x-Math.sin(a)*wv,yy=y+Math.cos(a)*wv-(rear&&q<3?[.3,.17,.06][q]*rear:0),pv=pitVis(xx,yy);if(pv<=.02){(m._sg||(m._sg=[]))[q]=null;continue}const aa=gp?a:a+Math.cos(t*8+m.ph-q*1.2)*.35,ai=((Math.round(aa/6.283*16)%16)+16)%16,fr=gp>1?0:((Math.floor(m.step*1.6+(gp?0:t*6)-q*1.1)%4)+4)%4/* a giant's legs only step while it walks */,spr=gp?gmilliSprite(ai,fr,q===0?2:q===L?1:0,gp):pur?milliTone(milliSprite(Rr,ai,fr,q===0?2:q===L?1:0),pl2,pred):milliSprite(Rr,ai,fr,q===0?2:q===L?1:0),u=TS/16,w=gp?spr.width*u:spr.width/dpr;
+      if(pv<1){ctx.globalAlpha=pv}if(gp){/* on the art grid */const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(spr,Math.round((X(xx)-w/2)/u)*u,Math.round((Y(yy)-w/2)/u)*u,w,w);ctx.imageSmoothingEnabled=sm}else{const sx=Math.round((X(xx)-w/2)*dpr)/dpr,sy=Math.round((Y(yy)-w/2)*dpr)/dpr;ctx.drawImage(spr,sx,sy,w,w);if(pur&&pv>=1&&typeof CMK!=='undefined'&&CMK){const g=CMK.g;g.save();g.setTransform(ctx.getTransform());g.globalAlpha=.62/* own colours: the shader's part-alpha mark */;g.drawImage(spr,sx,sy,w,w);g.restore();CMK.any=1}}ctx.globalAlpha=1;(m._sg||(m._sg=[]))[q]=pv<1?null:[xx,yy,spr,aa]}m._sn=L+1};
   
   /* outdoors each crawler is drawn in its own row with the grass, the trees and the ledges' faces (drawGardenRow), like the player and the beetles: one up on a ledge stands over its face, one below it in front */
   const drawOneMite=m=>{const hc=m.hole&&holeClip(m.hole);if(m.larva){if(!(m.spr&&m.spr.e))drawLarva(m)/* in the air out of the head's mouth: drawn with the head (skullQueue) */}else if(m.kind==='milli'&&!m.skin){drawMilli(m);if(m.giant&&m.hp<m.max&&m.hp>0){const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0);(draw.fbars||(draw.fbars=[])).push([gx0+Math.round((X(m.x)-gx0)/u)*u,gy0+Math.round((Y(m.y)-u*16-gy0)/u)*u,m.hp/m.max])/* a forest centipede: a life bar over its head once hurt */}}else{const pv=pitVis(m.x,m.y);if(pv>.02){if(pv<1)ctx.globalAlpha=pv;if(PO().bugs&&m.kind!=='flea'&&(m.hole||pv<1)){const s=(m.skin?SKIN_R[m.skin]:m.r)*TS;ctx.fillStyle='rgba(0,0,4,.5)';ctx.beginPath();ctx.ellipse(X(m.x),Y(m.y)+s*.35,s*1.6,s*1.15,0,0,6.283);ctx.fill()}drawMite(m.skin?skinView(m):m);ctx.globalAlpha=1}}if(hc)ctx.restore()};draw.miteFn=drawOneMite;
@@ -12078,6 +12078,13 @@ function milliSprite(Rr,ai,fr,type){const key=((Rr*16+ai)*4+fr)*3+type;let c=MSP
   if(type===1){g.beginPath();g.moveTo(-r*.6,-r*.3);g.lineTo(-r*1.6,-r*.7);g.moveTo(-r*.6,r*.3);g.lineTo(-r*1.6,r*.7);g.stroke()}
   if(type===2){const aw=(fr%2?1:-1)*r*.3;g.beginPath();g.moveTo(r*.6,-r*.3);g.lineTo(r*1.6,-r*.9+aw);g.lineTo(r*2.5,-r*1+aw);g.moveTo(r*.6,r*.3);g.lineTo(r*1.6,r*.9-aw);g.lineTo(r*2.5,r*1-aw);g.moveTo(r*.8,-r*.2);g.lineTo(r*1.3,0);g.moveTo(r*.8,r*.2);g.lineTo(r*1.3,0);g.stroke();g.fillStyle=NESA?'#39ff14':'#8a9cc8'/* nes: every bug's eyes the bright green */;g.fillRect(Math.round(r*.3),Math.round(-r*.5),1,1);g.fillRect(Math.round(r*.3),Math.round(r*.4),1,1)}
   const id=g.getImageData(0,0,S,S);if(id&&id.data){const d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>90?255:0;g.putImageData(id,0,0)}MSPR.set(key,c);return c}
+/* the forest's millipedes are purple (Dec 17), in light steps like the striders and the grasshopper: [head, body, ridge] per step, full light
+   first, black in the dark; outline and eyes kept. Drawn outside the black-bug pass and marked in the palette's keep mask (part alpha) */
+const MIL_PURP=[['#3c2458','#5e3a82','#8c5cb0'],['#2a183e','#42285c','#64407e'],['#1c1028','#2a183a','#3c2650'],null];
+function milliTone(spr,lv,red){const key=lv*2+(red?1:0);spr._t=spr._t||[];let c=spr._t[key];if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);
+  const id=g.getImageData(0,0,c.width,c.height),D=id.data,T=MIL_PURP[lv],hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],P3=T?T.map(hex):null,ey=red?[255,8,48]:[57,255,20];
+  for(let q=0;q<D.length;q+=4){if(!D[q+3])continue;const r=D[q],gg=D[q+1],b=D[q+2],mx=Math.max(r,gg,b);let o=null;if(gg>150&&r<120)o=ey;else if(mx<=11)o=null;else if(!P3)o=[4,5,10];else o=mx<=20?P3[0]:mx<=50?P3[1]:P3[2];if(o){D[q]=o[0];D[q+1]=o[1];D[q+2]=o[2]}}
+  g.putImageData(id,0,0);spr._t[key]=c;return c}
 // Forest centipede: a millipede (kind 'milli', m.giant) grown three times as long, and it hunts. The millipede's body chain (drawMilli)
 // with its own art-grid plates (gmilliSprite), m.sc 3. It wanders on dry ground till it sees you, then comes straight at you: rears (wind-up), then lunges and
 // bites (strike). Keeps out of water like every forest crawler but the striders. Placed once when the forest is built, so a death puts them
@@ -12167,7 +12174,7 @@ function ghopSprite(f8,fr){const key=f8*8+fr;let c=GHSPR.get(key);if(c)return c;
   c=document.createElement('canvas');c.width=GH_W;c.height=GH_H;const g=c.getContext('2d');
   if(mir){g.translate(GH_W,0);g.scale(-1,1);g.drawImage(src,0,0);GHSPR.set(key,c);return c}
   const th=[0,Math.PI/4,Math.PI/2,0,0,0,-Math.PI/2,-Math.PI/4][f8],ct=Math.cos(th),st=Math.sin(th);
-  const K='#04050a',B='#121726',R='#283350',EYE='#39ff14';/* key colours: ghopTone paints them */
+  const K='#04050a',B='#121726',R='#283350',LG='#30402a',EYE='#39ff14';/* key colours: ghopTone paints them */
   const D=new Float32Array(GH_W*GH_H).fill(-1e9),C=new Array(GH_W*GH_H).fill(null);
   /* body-local (u ahead, v to its right, z up) to the screen: 1:1 oblique, height straight up; nearness = how far south and how high */
   const pj=(u,v,z)=>{const dx=u*ct-v*st,dy=u*st+v*ct;return[GH_OX+dx,GH_OY+dy-z,dy+z]};
@@ -12192,11 +12199,11 @@ function ghopSprite(f8,fr){const key=f8*8+fr;let c=GHSPR.get(key);if(c)return c;
   /* the walk swings the four short legs, a front and a middle one opposite; the hind feet stay planted */
   const sw=fr===1?1.3:fr===2?-1.3:0;
   for(const sd of[-1,1]){const s=sd*sw,kz=knee[2],ku=knee[0],kv=sd*2.8;
-    if(leap)line([[ku,kv,kz],[-12.6,sd*3,3],[-14.4,sd*3,2.2]],K);/* kicked straight out behind */
-    else line([[ku,kv,kz],[ku-2,sd*3,.6],[ku-2.2,sd*3,0],[ku-4.2,sd*3.2,0]],K);/* the shin folded down under the thigh, a long foot back */
+    if(leap)line([[ku,kv,kz],[-12.6,sd*3,3],[-14.4,sd*3,2.2]],LG);/* kicked straight out behind */
+    else line([[ku,kv,kz],[ku-2,sd*3,.6],[ku-2.2,sd*3,0],[ku-4.2,sd*3.2,0]],LG);/* the shin folded down under the thigh, a long foot back */
     const fl=leap?[[2.2,sd*1.6,4.2+lo],[5,sd*3,4+lo],[6.8,sd*3.2,3.2+lo]]:[[2,sd*1.6,4.2+lo],[3.4+s,sd*3.4,4.8+lo*.5],[4.4+s,sd*3.8,0]];
     const ml=leap?[[0,sd*1.8,4+lo],[-1.8,sd*3.6,3.4+lo],[-3.4,sd*3.8,2.6+lo]]:[[0,sd*1.8,4+lo],[-.6-s,sd*3.6,4.4+lo*.5],[-1.6-s,sd*4,0]];
-    line(fl,K);line(ml,K);
+    line(fl,LG);line(ml,LG);
     /* feelers: long and thin, swept back in the air */
     line(leap?[[5.4,sd*1,9.4+lo],[3.4,sd*2.6,12.6+lo],[.6,sd*3.6,13.4+lo]]:[[5.4,sd*1,9.4+lo],[7.8,sd*2.4,12.8+lo],[10.4,sd*3.6,13.6+lo]],K)}
   /* the eyes: two pixels square, one each side of the big head, shown where that side faces you */
@@ -12204,16 +12211,16 @@ function ghopSprite(f8,fr){const key=f8*8+fr;let c=GHSPR.get(key);if(c)return c;
     for(const[ox,oy]of[[0,0],[1,0],[0,1],[1,1]]){const j=(x+ox)+(y+oy)*GH_W;if(C[j])C[j]=EYE}}
   for(let y=0;y<GH_H;y++)for(let x=0;x<GH_W;x++){const col=C[x+y*GH_W];if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}
   GHSPR.set(key,c);return c}
-/* orange, in light steps like the striders (Gage, Dec 17): [shadow, lit] per step, full light first; black in the dark, outline and eyes kept.
-   Drawn by itself (not through the black-bug pass) and put in the palette's keep mask so the orange stays orange */
-const GH_KEEP=1;const GH_TONE=[['#8c4420','#d0782e'],['#62301a','#9c5424'],['#3c1c0e','#62341a'],null];
-function ghopTone(spr,lv,red){const key=lv*2+(red?1:0);spr._t=spr._t||[];let c=spr._t[key];if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);
-  const id=g.getImageData(0,0,c.width,c.height),D=id.data,T=GH_TONE[lv],hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],sh=T?hex(T[0]):[4,5,10],li=T?hex(T[1]):[4,5,10],ey=red?[255,8,48]:[57,255,20];
-  for(let q=0;q<D.length;q+=4){if(!D[q+3])continue;const r=D[q],gg=D[q+1],b=D[q+2];let o=null;if(gg>200&&r<100)o=ey;else if(r===0x12&&gg===0x17)o=sh;else if(r===0x28&&gg===0x33)o=li;if(o){D[q]=o[0];D[q+1]=o[1];D[q+2]=o[2]}}
-  g.putImageData(id,0,0);spr._t[key]=c;return c}
+/* green, legs and feelers too, red eyes (Gage, Dec 17; was orange, before that black), in light steps like the striders: [shadow, lit, legs] per step,
+   full light first; black in the dark, outline kept. Drawn by itself (not through the black-bug pass) and marked in the palette's keep mask */
+const GH_KEEP=1,GH_TONE=[['#3c6a26','#6a9c3a','#5a8c32'],['#2a4a1a','#46702a','#3c6424'],['#1a2c10','#2a4418','#24401a'],null];
+function ghopTone(spr,lv){spr._t=spr._t||[];let c=spr._t[lv];if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);
+  const id=g.getImageData(0,0,c.width,c.height),D=id.data,T=GH_TONE[lv],hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],sh=T?hex(T[0]):[4,5,10],li=T?hex(T[1]):[4,5,10],lg=T?hex(T[2]):[4,5,10],ey=[255,8,48];
+  for(let q=0;q<D.length;q+=4){if(!D[q+3])continue;const r=D[q],gg=D[q+1],b=D[q+2];let o=null;if(gg>200&&r<100)o=ey;else if(r===0x12&&gg===0x17)o=sh;else if(r===0x28&&gg===0x33)o=li;else if(r===0x30&&gg===0x40)o=lg;if(o){D[q]=o[0];D[q+1]=o[1];D[q+2]=o[2]}}
+  g.putImageData(id,0,0);spr._t[lv]=c;return c}
 /* drawn on the art grid where it stands, lifted by its hop */
 function ghopDraw(m){const f8=((Math.round(m.h/(Math.PI/4))%8)+8)%8,fr=m.gst==='crouch'?3:m.gst==='air'?4:m.spd>.05?[0,1,0,2][((Math.floor(m.step)%4)+4)%4]:0,u=TS/16;let spr=ghopSprite(f8,fr);
-  if(NESA){const L=UNLIT?1:lightLv(m.x,m.y),fl=m._nf!=null&&t-m._nf<.07;if(m._hp!=null&&m.hp<m._hp)m._nf=t;m._hp=m.hp;spr=ghopTone(spr,fl?0:L>.5?0:L>.22?1:L>.08?2:3,!!(gard&&gard.forest))}
+  if(NESA){const L=UNLIT?1:lightLv(m.x,m.y),fl=m._nf!=null&&t-m._nf<.07;if(m._hp!=null&&m.hp<m._hp)m._nf=t;m._hp=m.hp;spr=ghopTone(spr,fl?0:L>.5?0:L>.22?1:L>.08?2:3)}
   const x0=Math.round((X(m.x)-GH_OX*u)/u)*u,y0=Math.round((Y(m.y)-(m.hz||0)*TS-GH_OY*u)/u)*u,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(spr,x0,y0,GH_W*u,GH_H*u);ctx.imageSmoothingEnabled=sm;
   if(NESA&&GH_KEEP&&typeof CMK!=="undefined"&&CMK){const g=CMK.g;g.save();g.setTransform(ctx.getTransform());g.imageSmoothingEnabled=false;g.globalAlpha=.62/* part alpha: the shader's own-colour creature mark */;g.drawImage(spr,x0,y0,GH_W*u,GH_H*u);g.restore();CMK.any=1}}
 // Rhino beetle: a boss (bosses/beetle.js moves it), drawn in draw() from this sprite.
