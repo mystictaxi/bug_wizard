@@ -4,7 +4,7 @@
 // foot and a faint ripple just inside it; rings spread from your feet. Baked in chunks of 16x16 tiles; only the moving parts are per frame.
 const CRY_CH=16,CRY_WL=8/16/* waist deep (owner, Dec 11): the surface 8 art px up his body (draw.js cuts him there; ghouls too) */;
 function cryChunk(cxk,cyk){const S=16,x0=cxk*CRY_CH,y0=cyk*CRY_CH,W0=CRY_CH*S,H0=W0,pad=16,PW=W0+pad*2,PH=H0+pad*2,D=CRY.d,AL=CRY.alg;
-  const dAt=(gx,gy)=>{const i=Math.floor(gx/S),j=Math.floor(gy/S);return i<0||j<0||i>=W||j>=H?0:D[i+j*W]};
+  const dAt=CRY.pm?(gx,gy)=>CRY.pm(gx,gy)/* outside (the abbey's flood): its own shore, pixel by pixel */:(gx,gy)=>{const i=Math.floor(gx/S),j=Math.floor(gy/S);return i<0||j<0||i>=W||j>=H?0:D[i+j*W]};
   // distance (px) to the nearest dry pixel, in the padded box (two-pass chamfer)
   const E=new Float32Array(PW*PH);for(let y=0;y<PH;y++)for(let x=0;x<PW;x++)E[x+y*PW]=dAt(x0*S+x-pad,y0*S+y-pad)?1e4:0;
   for(let y=1;y<PH;y++)for(let x=1;x<PW-1;x++){const q=x+y*PW;if(E[q])E[q]=Math.min(E[q],E[q-1]+1,E[q-PW]+1,E[q-PW-1]+1.4,E[q-PW+1]+1.4)}

@@ -1,19 +1,40 @@
 {
   "title": "Abbey front (forest top) beside the player",
-  "note": "The castle front restyled: a stained window either side of the framed walnut double doors, torches cold, on the approach's platform, steps and broken balustrade. Player on the platform for scale.",
+  "note": "The abbey's front standing in its flood: broken windows either side of the iron-bound church doors, the old platform sunk, only its balustrade out of the water. Player wading for scale.",
   "map": "forest",
   "look": "nes",
-  "view": [16, 11],
-  "anchor": [43, 2.5],
-  "each": "P.x=40.2;P.y=4.6",
+  "view": [
+    16,
+    11
+  ],
+  "anchor": [
+    43,
+    2.5
+  ],
+  "each": "P.x=40.2;P.y=4.6;poisHarsh.done=1",
   "rows": [
-    {"label": "Night (torches)", "js": "setUnlit(0)"},
-    {"label": "Unlit (full light)", "js": "setUnlit(1)"}
+    {
+      "label": "Night (torches)",
+      "js": "setUnlit(0)"
+    },
+    {
+      "label": "Unlit (full light)",
+      "js": "setUnlit(1)"
+    }
   ],
   "cols": [
-    {"label": "Player front", "js": "P.d8=2"},
-    {"label": "Player side", "js": "P.d8=0"},
-    {"label": "Player back", "js": "P.d8=6"}
+    {
+      "label": "Player front",
+      "js": "P.d8=2"
+    },
+    {
+      "label": "Player side",
+      "js": "P.d8=0"
+    },
+    {
+      "label": "Player back",
+      "js": "P.d8=6"
+    }
   ],
   "settle": 10
 }

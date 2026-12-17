@@ -10,7 +10,8 @@ function fuelBurn(dt){if(!fuelOn()){P.fuel=100;return}P.fuel=Math.max(0,P.fuel-d
 function fuelKillDrop(x,y){if(!fuelOn())return;const ch=FUEL.drop+FUEL.low*(1-P.fuel/100);if(Math.random()>=ch)return;
   drops.push({x:x+rnd(-.3,.3),y:y+rnd(-.2,.2),kind:'fuel',v:FUEL.dropV,life:1e9});if(window.FUELST)FUELST.dropped++}
 // canisters on open floor, spread over the map, none by the start: the crypt's wading floor, or (the forest) dry ground walkable from the start
-function fuelFloor(){const f=new Uint8Array(N);if(CRM){for(let k=0;k<N;k++)if(!solid[k]&&CRY.d[k])f[k]=1;return f}
+function fuelFloor(){const f=new Uint8Array(N);if(CRM){for(let k=0;k<N;k++)if(!solid[k]&&CRY.d[k])f[k]=1;return f}if(CRY){const g=fuelFloor0();for(let k=0;k<N;k++)if(CRY.d[k])g[k]=0;return g}/* nothing left lying in the abbey's flood outside */return fuelFloor0()}
+function fuelFloor0(){const f=new Uint8Array(N);
   if(CGM){const G=gard;for(let k=0;k<N;k++)if(!solid[k]&&!bogSoft(k)&&(!G.wet||!G.wet[k]||G.bwT&&G.bwT[k]))f[k]=1;return f}/* the bog: cans lie on the planks and the firm ground, never out in the mud */
   const q=[Math.floor(SX)+Math.floor(SY)*W];f[q[0]]=1;while(q.length){const k=q.pop(),x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b,nk=nx+ny*W;if(nx<1||ny<1||nx>=W-1||ny>=H-1||f[nk]||isSolid(nx,ny)||wetTile(nx,ny))continue;f[nk]=1;q.push(nk)}}return f}
 function fuelCans(){if(!fuelOn())return;const fm=fuelFloor();let fl=0;for(let k=0;k<N;k++)if(fm[k])fl++;const n=Math.round(fl/1000*FUEL.cans),got=[];

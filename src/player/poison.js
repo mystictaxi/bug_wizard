@@ -12,7 +12,7 @@ function poisOn(){return typeof cndOn==='function'&&cndOn()&&!STUDIO}
 // where he is: which map's air, and what he's wading
 function poisArea(){return CRM?'abbey':CGM?'bog':'forest'}
 function poisWade(){if(P.fly||P.drop||P.z>.3)return null;const k=Math.floor(P.x)+Math.floor(P.y)*W;
-  if(CRM)return CRY&&CRY.d&&CRY.d[k]?'abbey':null;
+  if(CRY&&CRY.d&&CRY.d[k])return'abbey';if(CRM)return null;/* the abbey's water, inside or spilled out round its front */
   const G=typeof gard!=='undefined'&&gard;if(!G||!G.crag||!G.wet||!G.wet[k])return null;if(G.bw&&bogOnBoard(P.x,P.y))return null;
   return G.moat&&gPondD(G.moat,P.x,P.y)<1?'moat':'bog'}
 function poisRate(){const ms=UP&&UP.mask?POIS.mask:1;let r=(POIS.air[poisArea()]||0)*ms;const w=poisWade();if(w)r+=POIS.wade[w]*(BOOTS?POIS.boots:1);

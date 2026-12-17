@@ -1,0 +1,22 @@
+{
+ "title": "The abbey standing in its flood",
+ "note": "No steps: the old platform is sunk in the abbey's own water (the monastery's scum), only the balustrade standing out; the flood runs round the front into the wood, a muddy shore with reeds. Player wading at each spot.",
+ "map": "forest",
+ "look": "nes",
+ "view": [17, 11],
+ "scale": 1,
+ "setup": "poisHarsh.done=1",
+ "anchor": "player",
+ "rows": [
+  {"label": "Night", "js": "setUnlit(0)"},
+  {"label": "Unlit", "js": "setUnlit(1)"}
+ ],
+ "cols": [
+  {"label": "At the doors", "js": "P.x=43.5;P.y=3.4;P.d8=6"},
+  {"label": "Behind the rail", "js": "P.x=37.5;P.y=5.4;P.d8=2"},
+  {"label": "Outside the rail", "js": "P.x=33.8;P.y=6.5;P.d8=6"},
+  {"label": "Wading in", "js": "P.x=43.5;P.y=9;P.d8=6"},
+  {"label": "At the shore", "js": "P.x=43.5;P.y=15.5;P.d8=6"}
+ ],
+ "settle": 10
+}
