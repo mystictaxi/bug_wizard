@@ -37,6 +37,8 @@ function ldgGen(G,rx,ry,rw,rh,rn,mark){
     if(G.creep)for(let x=X0;x<rx+rw;x++){const l=lip(x);let cv=0;for(let y=l;y<=l+D.h+1;y++)if(G.creep[x+y*W])cv=1;if(cv)for(let r=1;r<=D.h;r++)RP[x+(l+r)*W]=RP[x+(l+r)*W]||3}
     // nothing else straddles an edge: no tree, pond, stone or log on the lip, the face or its foot; no tall grass on the rock
     for(let x=X0;x<rx+rw;x++){mark(x,lip(x)-1,1,D.h+3,0);for(let r=1;r<=D.h;r++){const k=x+(lip(x)+r)*W;G.grass[k]=0}}}
+  /* past the forest's north edge (the abbey's front and the nooks either side of it) the ground is the top terrace's: no pocket a tier down you could drop into and never climb out of */
+  for(let x=rx;x<rx+rw;x++)for(let y=0;y<ry;y++)E[x+y*W]=E[x+ry*W];
   LDG={E,F,FH,RP,runs,ramps}}
 // after the weeds: nothing tall on a face or at its foot (short turf three rows out), so the grass in front doesn't bury the rock
 function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F,rn=Math.random;for(let k=0;k<N;k++)if(F[k]){G.weed[k]=0;G.grass[k]=0}
