@@ -4,18 +4,18 @@
 // you use a cure kit or die. Kits are found (scattered over the map like fuel cans, in caches), carried up to POIS.kits, and used from the pause
 // panel (confirm on one), which empties the bar. Death empties it too; kits carried stay carried.
 //   air    bar per second just for being there, by map (100 = full)      wade   more while wading: bog pools, the tower's moat, the flooded abbey
-//          (stream: a poison stream's shallows, ~3 min to full: a ford crossed costs a few points)
+//          (stream: a poison stream's water, ~30 s to full: wading is costly, hop the stepping stones)
 //   gas    more inside a gas cloud (the monastery head's burp)          mask   breathing (air, gas) with the better mask: times this
 //   boots  wading with the wading boots: times this                     drain  seconds per point of life once the bar is full
 //   scat   kits lying on the map per 1000 floor tiles (at least 2), gap tiles apart, none within start tiles of the way in
 // kept very slow everywhere: a slow worry, never a nag. Full bar: forest air ~110 min, abbey ~80, bog ~65; wading bog pools ~10 min, the moat ~4, the abbey's water ~25
-const POIS={air:{forest:.015,bog:.025,abbey:.02},wade:{bog:.15,moat:.4,abbey:.05,stream:.5},gas:1,mask:.5,boots:.25,drain:6,kits:3,scat:.8,gap:24,start:16};
+const POIS={air:{forest:.015,bog:.025,abbey:.02},wade:{bog:.15,moat:.4,abbey:.05,stream:3},gas:1,mask:.5,boots:.25,drain:6,kits:3,scat:.8,gap:24,start:16};
 function poisOn(){return typeof cndOn==='function'&&cndOn()&&!STUDIO}
 // where he is: which map's air, and what he's wading
 function poisArea(){return CRM?'abbey':CGM?'bog':'forest'}
 function poisWade(){if(P.fly||P.drop||P.z>.3)return null;const k=Math.floor(P.x)+Math.floor(P.y)*W;
   if(CRY&&CRY.d&&CRY.d[k])return'abbey';if(CRM)return null;/* the abbey's water, inside or spilled out round its front */
-  const G=typeof gard!=='undefined'&&gard;if(G&&G.strmId&&G.strmId[k]&&G.wet&&G.wet[k])return'stream';/* a poison stream (streams.js) */if(!G||!G.crag||!G.wet||!G.wet[k])return null;if(G.bw&&bogOnBoard(P.x,P.y))return null;
+  const G=typeof gard!=='undefined'&&gard;if(G&&G.strmId&&G.strmId[k]&&G.wet&&G.wet[k])return strmOnStone(P.x,P.y)?null:'stream';/* dry on a stepping stone *//* a poison stream (streams.js) */if(!G||!G.crag||!G.wet||!G.wet[k])return null;if(G.bw&&bogOnBoard(P.x,P.y))return null;
   return G.moat&&gPondD(G.moat,P.x,P.y)<1?'moat':'bog'}
 function poisRate(){const ms=UP&&UP.mask?POIS.mask:1;let r=(POIS.air[poisArea()]||0)*ms;const w=poisWade();if(w)r+=POIS.wade[w]*(BOOTS?POIS.boots:1);
   if(typeof skGas!=='undefined'&&skGas.length&&skGasIn(P.x,P.y))r+=POIS.gas*ms;return r}

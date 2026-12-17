@@ -1,23 +1,53 @@
 {
  "title": "Poison stream through the forest",
- "note": "In at one side, across the trail at a ford (stones), over a terrace by a fall, out the other side. Cut into the land: a stone bank face under moss on the far side, mossy mounds and big rocks along both banks, sinking away at the ford and fall. Deep channel down the middle; the current's streaks and scum drift downstream.",
+ "note": "In at one side, across the trail on stepping stones (walk at the water from one and you hop to the next), over a terrace by a fall as wide as the stream, out the other side. Sick pink water kept off the blue ramp, bubbles and scum drifting downstream; a stone bank face under moss on the far side, mossy mounds, big rocks and edge stones; nothing grows in or over it.",
  "map": "forest",
  "look": "nes",
- "view": [16, 11],
+ "view": [
+  16,
+  11
+ ],
  "zoom": 0.8,
  "setup": "try{localStorage.setItem('bw_harsh','1')}catch(e){};poisHarsh.done=1",
  "rows": [
-  {"label": "ford", "js": "const S=gard.streams[0];P.x=S.x;P.y=S.y+3.6;camX=P.x;camY=P.y-2.5"},
-  {"label": "wading the ford", "js": "const S=gard.streams[0];P.x=S.x+.8;P.y=S.y+.3;camX=P.x;camY=P.y"},
-  {"label": "upstream", "js": "const S=gard.streams[0],p=S.pt[Math.floor(S.NP*.15)];P.x=p[0];P.y=p[1]+3.4;camX=P.x;camY=P.y-2"},
-  {"label": "fall from above", "js": "const F=gard.streams[0].fall;P.x=F.x+3.5;P.y=F.y-1.2;camX=F.x+.5;camY=F.y+1"},
-  {"label": "fall from below", "js": "const F=gard.streams[0].fall;P.x=F.x+3;P.y=F.y+F.h+3.2;camX=F.x+.5;camY=F.y+2"},
-  {"label": "downstream", "js": "const S=gard.streams[0],p=S.pt[Math.floor(S.NP*.85)];P.x=Math.max(gard.rect[0]+3,Math.min(gard.rect[0]+gard.rect[2]-4,p[0]));P.y=p[1]+3.4;camX=P.x;camY=P.y-2"}
+  {
+   "label": "ford",
+   "js": "const S=gard.streams[0];P.x=S.x;P.y=S.y+3.6;camX=P.x;camY=P.y-2.5"
+  },
+  {
+   "label": "hopping the stones",
+   "js": "const S=gard.streams[0],T=S.hs[1],U=S.hs[2];P.x=T.x;P.y=T.y;P.drop={x0:T.x,y0:T.y,dx:U.x-T.x,y1:U.y,t:.13,T:.26,h:0,lin:1};P.hop=P.hopT=.13;P.x=(T.x+U.x)/2;P.y=(T.y+U.y)/2;camX=P.x;camY=P.y"
+  },
+  {
+   "label": "upstream",
+   "js": "const S=gard.streams[0],p=S.pt[Math.floor(S.NP*.15)];P.x=p[0];P.y=p[1]+3.4;camX=P.x;camY=P.y-2"
+  },
+  {
+   "label": "fall from above",
+   "js": "const F=gard.streams[0].fall;P.x=F.x+3.5;P.y=F.y-1.2;camX=F.x+.5;camY=F.y+1"
+  },
+  {
+   "label": "fall from below",
+   "js": "const F=gard.streams[0].fall;P.x=F.x+3;P.y=F.y+F.h+3.2;camX=F.x+.5;camY=F.y+2"
+  },
+  {
+   "label": "downstream",
+   "js": "const S=gard.streams[0],p=S.pt[Math.floor(S.NP*.85)];P.x=Math.max(gard.rect[0]+3,Math.min(gard.rect[0]+gard.rect[2]-4,p[0]));P.y=p[1]+3.4;camX=P.x;camY=P.y-2"
+  }
  ],
  "cols": [
-  {"label": "unlit", "js": "setUnlit(1);RETRO.m=0"},
-  {"label": "night", "js": "setUnlit(0);RETRO.m=0"},
-  {"label": "night, CRT", "js": "setUnlit(0);RETRO.m=1"}
+  {
+   "label": "unlit",
+   "js": "setUnlit(1);RETRO.m=0"
+  },
+  {
+   "label": "night",
+   "js": "setUnlit(0);RETRO.m=0"
+  },
+  {
+   "label": "night, CRT",
+   "js": "setUnlit(0);RETRO.m=1"
+  }
  ],
  "settle": 6
 }
