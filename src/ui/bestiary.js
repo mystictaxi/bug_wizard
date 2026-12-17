@@ -7,6 +7,7 @@ const BEST=[['slick','Mite','Knee-high, about the size of a dog. The common one.
  ['moth','Ember moth','Wingspan about half a metre. Glows blue.',['Flies: walls and furniture don\'t stop it','Dies in a burst of fire that sets the floor round it alight']],
  ['pill','Pill bug','Knee-high; rolls up into a ball.',['Curls up when the flame touches it: rolled up, it can\'t be burned','Rolled up, it bowls through everything in its way']],
  ['milli','Millipede','Ankle-high, a metre long.',['Climbs walls: on the wall it can\'t be burned']],
+ ['gmilli','Giant millipede','Knee-high, as long as you are tall.',['Hunts you once it has seen you','Rears up, then lunges and bites','Won\'t follow you into water']],
  ['ram','Ram bug','Thigh-high, with a broad bone shield over its head.',['Rears before it charges: a pink lane shows its line','Its shield takes almost no flame while it rears and charges','Its charge knocks you about three tiles','Burn it while it stalks or rests']],
  ['helm','Helm bug','Knee-high, a flared steel-grey shield over its head and front half.',['Flame glances off its shield: no damage','Its back is soft: circle round it; it turns slowly']],
  ['flea','Hopper','Knee-high, with big jumping legs.',['Crouches, then leaps up to four tiles at you, over anything','Bites where it lands']],
