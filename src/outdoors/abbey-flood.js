@@ -4,7 +4,8 @@
 // scum colours as the doors' algae. Only the shore is its own: a soft wandering line drawn pixel by pixel (CRY.pm), never a tile's edge.
 //   rx, ry   the flood's reach: tiles either side of the doors' middle, and south from the wall's foot (an oval with a wobble)
 //   wob      how far the shore wanders (share of the reach)       scum   how much of the water is scummed over (0..1; open black patches between)
-const ABF={rx:16.5,ry:12.5,wob:.28,scum:.5,sd:4711};
+//   per      tiles of water to each water strider (skBugs, as a pond's: rest, row off, bolt when you wade close)
+const ABF={rx:16.5,ry:12.5,wob:.28,scum:.5,sd:4711,per:26};
 function abFloodF(x,y){const A=gard&&gard.abbey;if(!A)return 9;const dx=(x-A.cx)/ABF.rx,dy=(y-A.y0-.5)/ABF.ry;
   return Math.hypot(dx,dy)+(gVN(x*.3,y*.3,ABF.sd)-.5)*ABF.wob+(gVN(x*.9,y*.9,ABF.sd+1)-.5)*.07}
 /* tiles the flood covers: its oval, never a wall, up under its doors (the trunks and the balustrade stand in it) */
@@ -18,10 +19,12 @@ function abFloodLay(G,rn){CRY=null;if(!G||!G.abbey||!G.forest)return;const d=new
     for(const[x,y,w,h]of L1.grand.banister||[])for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++){const k=x+a+(y+b)*W;if(k>=0&&k<N)rail[k]=1}
     for(let k=0;k<N;k++){if(!d[k]||solid[k]||!G.weed)continue;const x=k%W,y=(k/W)|0;if(y<=A.y0||x>=dr.x-1&&x<=dr.x+dr.w&&y<=A.y0+4)continue;/* clear in front of the doors */
       const wall=y<=A.y0+2&&x>A.x0&&x<A.x1,p=rail[k]?.6:wall?.55:0;if(p&&rn()<p)G.weed[k]=1+WR[Math.floor(rn()*WR.length)]}}
-  /* the bank: short turf and a ragged line of reeds along the sides; the near (south) shore kept low so you see the water over it */
-  const RD=[...GPI('reed'),...GPI('reed'),...GPI('sprig'),...GPI('dock')];
+  /* the banks grown thick as a pond's: reeds and bulrushes all round the shore (thinner on the near side, so the water still shows over them), weeds and
+     dock a tile back, and reeds standing out in the shallows along the edge */
+  const RD=[...GPI('reed'),...GPI('reed'),...GPI('reed'),...GPI('sprig'),...GPI('dock')],BK=[...GPI('reed'),...GPI('sprig'),...GPI('dock'),...GPI('weed')];
   for(let k=W*2;k<N-W*2;k++){if(d[k]||solid[k])continue;let dm=9;for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++)if(d[k+c+b*W])dm=Math.min(dm,Math.max(Math.abs(b),Math.abs(c)));if(dm>2)continue;
-    const near=d[k-W]||d[k-W-1]||d[k-W+1]||d[k-2*W];if(near){if(G.weed)G.weed[k]=0;G.grass[k]=dm===1&&rn()<.5?0:1}else{G.grass[k]=1;if(G.weed)G.weed[k]=rn()<(dm===1?.5:.25)?1+RD[Math.floor(rn()*RD.length)]:0}}
+    const near=d[k-W]||d[k-W-1]||d[k-W+1]||d[k-2*W];G.grass[k]=dm===1?1:2;if(G.weed)G.weed[k]=rn()<(dm===1?(near?.45:.75):.4)?1+(dm===1?RD:BK)[Math.floor(rn()*(dm===1?RD:BK).length)]:0}
+  if(G.weed)for(let k=W*2;k<N-W*2;k++){if(!d[k]||solid[k])continue;const x=k%W,y=(k/W)|0;if(y<=G.abbey.y0+1)continue;const edge=[1,-1,W,-W,W+1,W-1,-W+1,-W-1].some(o=>!d[k+o]&&!solid[k+o]);if(edge&&rn()<.4)G.weed[k]=1+RD[Math.floor(rn()*RD.length)]}
   /* a muddy lip all round, bare right at the water, as round the wood's ponds */if(flOv){const mi=2+FLOORK.indexOf('mud');for(let k=0;k<N;k++){if(d[k]||solid[k])continue;const v=abFloodF(k%W+.5,((k/W)|0)+.5);if(v<1.16){flOv[k]=mi;if(v<1.08){G.grass[k]=0;if(G.weed)G.weed[k]=0}}}}
   /* the scum: broad drifts over most of it, open black water between, eased over the tiles round it as inside */
   for(let k=0;k<N;k++){if(!d[k])continue;const x=k%W,y=(k/W)|0,v=gVN(x*.22,y*.22,ABF.sd+7)*.8+gVN(x*.6,y*.6,ABF.sd+9)*.2;alg[k]=v<ABF.scum||y<=G.abbey.y0+3?2:1}/* thick against the walls and up round the doors */

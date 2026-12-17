@@ -404,7 +404,7 @@ function skullTongueDraw(e){if(!(e.tl>0)||(e.st!=='lash'&&e.st!=='reel'&&e.st!==
 /* the crypt's little water striders (owner, Dec 11): harmless, just a little life on the water. The forest's small ones (stridDraw), scattered
    over the scum: they rest, row off in bursts and glide to a stop, and bolt away when you wade close */
 let skBugs=[];
-function skBugPlace(){skBugs=[];if(!CRY)return;const n=Math.round(CRY.d.reduce((a,v)=>a+(v?1:0),0)/150);for(let q=0,tr=0;q<n&&tr<n*40;tr++){const x=4+Math.random()*(W-8),y=4+Math.random()*(H-8);
+function skBugPlace(per){skBugs=[];if(!CRY)return;const n=Math.round(CRY.d.reduce((a,v)=>a+(v?1:0),0)/(per||150))/* per: tiles of water to a strider (the abbey's flood outside is a pond: thick with them) */;for(let q=0,tr=0;q<n&&tr<n*40;tr++){const x=4+Math.random()*(W-8),y=4+Math.random()*(H-8);
     if(!CRY.d[Math.floor(x)+Math.floor(y)*W]||isSolid(Math.floor(x),Math.floor(y))||Math.hypot(x-P.x,y-P.y)<6||skBugs.some(b=>Math.hypot(b.x-x,b.y-y)<2.5))continue;skBugs.push({x,y,h:Math.random()*6.283,vx:0,vy:0,T:Math.random()*3,ph:9,rg:[]});q++}}
 function skBugUpdate(dt){if(!skBugs.length||state!=='play')return;const ok=(x,y)=>!isSolid(Math.floor(x),Math.floor(y))&&CRY&&CRY.d[Math.floor(x)+Math.floor(y)*W];
   for(const S of skBugs){S.T-=dt;S.ph+=dt;const dp=Math.hypot(S.x-P.x,S.y-P.y),away=dp<2.6;if(away&&S.T>.12&&S.ph>.35)S.T=0;

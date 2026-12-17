@@ -2387,7 +2387,7 @@ function reset(){if(typeof P==='object'&&P)P.plank=0;WDOORS=[];WD_AT=null;introT
    for(let q=0,tr=0;q<6&&tr<200;tr++){const d=doors[Math.floor(Math.random()*doors.length)];if(!ok(d[0],d[1]))continue;fill(d[0]+.5,d[1]+.5,rnd(2.2,3));q++}
    for(let q=0,tr=0;q<5&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],[x,y]=webSnap((c%G)*C+4+Math.random()*(C-7),Math.floor(c/G)*C+4+Math.random()*(C-7));if(!ok(x,y))continue;fill(x,y,rnd(3,4.5));q++}
    for(const[hx,hy,hr]of homes){const n=hr>3.2?2:1;for(let q=0;q<n;q++){const a=Math.random()*6.283,x=hx+Math.cos(a)*hr*.5,y=hy+Math.sin(a)*hr*.5;if(isSolid(Math.floor(x),Math.floor(y)))continue;foes.push({nest:null,home:{x:hx,y:hy},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:14,max:14,flash:0,shotT:rnd(1,3),aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28})}}}
-  ghouls=[];if(CRM&&!STUDIO)ghoulPlace();dflies=[];salas=[];rollers=[];turts=[];hatches=[];P.onShell=null;if(gard&&gard.forest&&!STUDIO)rollerPlace();mounts=[];if(gard&&gard.forest&&!STUDIO)mountPlace();/* the stag beetle you can ride (forest test) *//* the forest's eyeball rollers */if(gard&&gard.crag&&!STUDIO){bogFoePlace();turtNear()}/* the bog's dragonflies and salamanders */skulls=[];skGas=[];P.gasT=null;skBugs=[];skRubQ=[];FLS=[];skCine=null;if(CRM&&!STUDIO){skullPlace();skBugPlace()}/* the crypt's boss: one huge head *//* the drowned dead under the crypt's water */
+  ghouls=[];if(CRM&&!STUDIO)ghoulPlace();dflies=[];salas=[];rollers=[];turts=[];hatches=[];P.onShell=null;if(gard&&gard.forest&&!STUDIO)rollerPlace();mounts=[];if(gard&&gard.forest&&!STUDIO)mountPlace();/* the stag beetle you can ride (forest test) *//* the forest's eyeball rollers */if(gard&&gard.crag&&!STUDIO){bogFoePlace();turtNear()}/* the bog's dragonflies and salamanders */skulls=[];skGas=[];P.gasT=null;skBugs=[];skRubQ=[];FLS=[];skCine=null;if(CRM&&!STUDIO){skullPlace();skBugPlace()}else if(CRY&&!STUDIO)skBugPlace(ABF.per)/* the abbey's flood outside: striders like a pond's *//* the crypt's boss: one huge head *//* the drowned dead under the crypt's water */
   L1SPI=[];if(L1M&&!BOSSM&&!CYM&&!SWR&&!PUBM&&!CRM&&!UPGM&&!TWM){/* no webs or web spiders in the crypt */const rid=id=>(L1R.find(r=>r.id===id)||{}).i,hub=rid('hub'),hall=rid('great'),homes=[];
    const fill=(cx,cy,r)=>{homes.push([cx,cy,r]);for(let b=-Math.ceil(r);b<=Math.ceil(r);b++)for(let a=-Math.ceil(r);a<=Math.ceil(r);a++){const x=Math.floor(cx)+a,y=Math.floor(cy)+b,d=Math.hypot(a,b);if(d>r||isSolid(x,y))continue;const k=x+y*W;if(cellOf[k]===hub||lvl[k])continue;webT[k]=Math.max(webT[k],Math.min(1,1.25-d/r))}};
    const ok=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y),k=tx+ty*W;return!isSolid(tx,ty)&&!lvl[k]&&!stair[k]&&Math.hypot(x-EX,y-EY)>9&&!nests.some(n=>Math.hypot(n.fx-x,n.fy-y)<5||n.cells&&n.cells.includes(cellOf[k]))};/* no web spiders in a nest room */
@@ -9428,7 +9428,8 @@ function sporeTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.spr||st
 // scum colours as the doors' algae. Only the shore is its own: a soft wandering line drawn pixel by pixel (CRY.pm), never a tile's edge.
 //   rx, ry   the flood's reach: tiles either side of the doors' middle, and south from the wall's foot (an oval with a wobble)
 //   wob      how far the shore wanders (share of the reach)       scum   how much of the water is scummed over (0..1; open black patches between)
-const ABF={rx:16.5,ry:12.5,wob:.28,scum:.5,sd:4711};
+//   per      tiles of water to each water strider (skBugs, as a pond's: rest, row off, bolt when you wade close)
+const ABF={rx:16.5,ry:12.5,wob:.28,scum:.5,sd:4711,per:26};
 function abFloodF(x,y){const A=gard&&gard.abbey;if(!A)return 9;const dx=(x-A.cx)/ABF.rx,dy=(y-A.y0-.5)/ABF.ry;
   return Math.hypot(dx,dy)+(gVN(x*.3,y*.3,ABF.sd)-.5)*ABF.wob+(gVN(x*.9,y*.9,ABF.sd+1)-.5)*.07}
 /* tiles the flood covers: its oval, never a wall, up under its doors (the trunks and the balustrade stand in it) */
@@ -9442,10 +9443,12 @@ function abFloodLay(G,rn){CRY=null;if(!G||!G.abbey||!G.forest)return;const d=new
     for(const[x,y,w,h]of L1.grand.banister||[])for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++){const k=x+a+(y+b)*W;if(k>=0&&k<N)rail[k]=1}
     for(let k=0;k<N;k++){if(!d[k]||solid[k]||!G.weed)continue;const x=k%W,y=(k/W)|0;if(y<=A.y0||x>=dr.x-1&&x<=dr.x+dr.w&&y<=A.y0+4)continue;/* clear in front of the doors */
       const wall=y<=A.y0+2&&x>A.x0&&x<A.x1,p=rail[k]?.6:wall?.55:0;if(p&&rn()<p)G.weed[k]=1+WR[Math.floor(rn()*WR.length)]}}
-  /* the bank: short turf and a ragged line of reeds along the sides; the near (south) shore kept low so you see the water over it */
-  const RD=[...GPI('reed'),...GPI('reed'),...GPI('sprig'),...GPI('dock')];
+  /* the banks grown thick as a pond's: reeds and bulrushes all round the shore (thinner on the near side, so the water still shows over them), weeds and
+     dock a tile back, and reeds standing out in the shallows along the edge */
+  const RD=[...GPI('reed'),...GPI('reed'),...GPI('reed'),...GPI('sprig'),...GPI('dock')],BK=[...GPI('reed'),...GPI('sprig'),...GPI('dock'),...GPI('weed')];
   for(let k=W*2;k<N-W*2;k++){if(d[k]||solid[k])continue;let dm=9;for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++)if(d[k+c+b*W])dm=Math.min(dm,Math.max(Math.abs(b),Math.abs(c)));if(dm>2)continue;
-    const near=d[k-W]||d[k-W-1]||d[k-W+1]||d[k-2*W];if(near){if(G.weed)G.weed[k]=0;G.grass[k]=dm===1&&rn()<.5?0:1}else{G.grass[k]=1;if(G.weed)G.weed[k]=rn()<(dm===1?.5:.25)?1+RD[Math.floor(rn()*RD.length)]:0}}
+    const near=d[k-W]||d[k-W-1]||d[k-W+1]||d[k-2*W];G.grass[k]=dm===1?1:2;if(G.weed)G.weed[k]=rn()<(dm===1?(near?.45:.75):.4)?1+(dm===1?RD:BK)[Math.floor(rn()*(dm===1?RD:BK).length)]:0}
+  if(G.weed)for(let k=W*2;k<N-W*2;k++){if(!d[k]||solid[k])continue;const x=k%W,y=(k/W)|0;if(y<=G.abbey.y0+1)continue;const edge=[1,-1,W,-W,W+1,W-1,-W+1,-W-1].some(o=>!d[k+o]&&!solid[k+o]);if(edge&&rn()<.4)G.weed[k]=1+RD[Math.floor(rn()*RD.length)]}
   /* a muddy lip all round, bare right at the water, as round the wood's ponds */if(flOv){const mi=2+FLOORK.indexOf('mud');for(let k=0;k<N;k++){if(d[k]||solid[k])continue;const v=abFloodF(k%W+.5,((k/W)|0)+.5);if(v<1.16){flOv[k]=mi;if(v<1.08){G.grass[k]=0;if(G.weed)G.weed[k]=0}}}}
   /* the scum: broad drifts over most of it, open black water between, eased over the tiles round it as inside */
   for(let k=0;k<N;k++){if(!d[k])continue;const x=k%W,y=(k/W)|0,v=gVN(x*.22,y*.22,ABF.sd+7)*.8+gVN(x*.6,y*.6,ABF.sd+9)*.2;alg[k]=v<ABF.scum||y<=G.abbey.y0+3?2:1}/* thick against the walls and up round the doors */
@@ -13610,7 +13613,7 @@ function skullTongueDraw(e){if(!(e.tl>0)||(e.st!=='lash'&&e.st!=='reel'&&e.st!==
 /* the crypt's little water striders (owner, Dec 11): harmless, just a little life on the water. The forest's small ones (stridDraw), scattered
    over the scum: they rest, row off in bursts and glide to a stop, and bolt away when you wade close */
 let skBugs=[];
-function skBugPlace(){skBugs=[];if(!CRY)return;const n=Math.round(CRY.d.reduce((a,v)=>a+(v?1:0),0)/150);for(let q=0,tr=0;q<n&&tr<n*40;tr++){const x=4+Math.random()*(W-8),y=4+Math.random()*(H-8);
+function skBugPlace(per){skBugs=[];if(!CRY)return;const n=Math.round(CRY.d.reduce((a,v)=>a+(v?1:0),0)/(per||150))/* per: tiles of water to a strider (the abbey's flood outside is a pond: thick with them) */;for(let q=0,tr=0;q<n&&tr<n*40;tr++){const x=4+Math.random()*(W-8),y=4+Math.random()*(H-8);
     if(!CRY.d[Math.floor(x)+Math.floor(y)*W]||isSolid(Math.floor(x),Math.floor(y))||Math.hypot(x-P.x,y-P.y)<6||skBugs.some(b=>Math.hypot(b.x-x,b.y-y)<2.5))continue;skBugs.push({x,y,h:Math.random()*6.283,vx:0,vy:0,T:Math.random()*3,ph:9,rg:[]});q++}}
 function skBugUpdate(dt){if(!skBugs.length||state!=='play')return;const ok=(x,y)=>!isSolid(Math.floor(x),Math.floor(y))&&CRY&&CRY.d[Math.floor(x)+Math.floor(y)*W];
   for(const S of skBugs){S.T-=dt;S.ph+=dt;const dp=Math.hypot(S.x-P.x,S.y-P.y),away=dp<2.6;if(away&&S.T>.12&&S.ph>.35)S.T=0;
