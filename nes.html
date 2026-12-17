@@ -6710,7 +6710,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
      ctx.fillStyle=`rgba(200,225,255,${.42*L})`;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*rr*.38,cy+Math.sin(a)*rr*.38,rr*.32,rr*.14,a+1.571,0,6.283);ctx.fill();
      ctx.strokeStyle=`rgba(150,195,255,${.32*L})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(cx,cy,rr*.95,a-.85,a+.85);ctx.stroke();
      if(face!=null&&Math.cos(face-a)>.2){ctx.fillStyle=`rgba(255,250,220,${.8*L})`;for(const sg of[-1,1]){ctx.beginPath();ctx.arc(cx+Math.cos(face)*rr*1.05+Math.cos(face+1.571)*sg*rr*.22,cy+Math.sin(face)*rr*1.05+Math.sin(face+1.571)*sg*rr*.22,Math.max(1,TS*.025),0,6.283);ctx.fill()}}};
-   for(const m of mites)if(!m.dead&&!m.fly&&(m.kind!=='milli'||m.skin)&&vis(m.x,m.y)&&SEEN(m.x,m.y,m))lit(m.x,m.y,(m.skin?SKIN_R[m.skin]:m.r)*1.15,m.ball>0?null:m.h);
+   for(const m of mites)if(!m.dead&&!m.fly&&m.kind!=='ghop'&&(m.kind!=='milli'||m.skin)&&vis(m.x,m.y)&&SEEN(m.x,m.y,m))lit(m.x,m.y,(m.skin?SKIN_R[m.skin]:m.r)*1.15,m.ball>0?null:m.h);
    for(const b of beetles)if(vis(b.x,b.y)&&SEEN(b.x,b.y,b))lit(b.x,b.y,.62,b.face);
    for(const f of foes)if(vis(f.x,f.y)&&SEEN(f.x,f.y,f))lit(f.x,f.y-(f.kind==='spider'?.55:0),f.kind==='spider'?.22:.46,f.h);
    {const NE={slick:'120,255,90',sticky:'255,150,40',acid:'200,110,255',flea:'255,60,170',ram:'210,190,150',pill:'60,230,255',slug:'240,255,80',ant:'255,70,60',locust:'190,255,60'};
@@ -6736,7 +6736,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
     const rimFlush=()=>{for(const[k,L]of SG){ctx.fillStyle=`rgba(2,3,8,${(k/50).toFixed(3)})`;ctx.beginPath();for(const sh of L)for(const[x,y,rx,ry,a]of sh){ctx.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));ctx.ellipse(x,y,rx,ry,a,0,6.283)}ctx.fill()}
       ctx.lineWidth=lw;for(const[k,L]of RG){const i=k.indexOf('|');ctx.strokeStyle=`rgba(${k.slice(0,i)},${(+k.slice(i+1)/50).toFixed(3)})`;ctx.beginPath();
         for(const[sh,la]of L)for(const[x,y,rx,ry,a]of sh){const r1=Math.max(lw,rx-lw*.5),r2=Math.max(lw,ry-lw*.5),t0=la-a-1.1,ca=Math.cos(a),sa=Math.sin(a);ctx.moveTo(x+r1*Math.cos(t0)*ca-r2*Math.sin(t0)*sa,y+r1*Math.cos(t0)*sa+r2*Math.sin(t0)*ca);ctx.ellipse(x,y,r1,r2,a,t0,t0+2.2)}ctx.stroke()}};
-    for(const m of mites){if(m.dead||m.fly||!vis(m.x,m.y,2)||!SEEN(m.x,m.y,m))continue;
+    for(const m of mites){if(m.dead||m.fly||m.kind==='ghop'/* drawn upright in its own colours: a rim round its foot read as a shadow */||!vis(m.x,m.y,2)||!SEEN(m.x,m.y,m))continue;
      if(m.kind==='milli'&&!m.skin){if(!m._sg)continue;const rb=.1*TS*(m.sc||1),sh=[];for(let q=0;q<m._sn;q++){const e=m._sg[q];if(e&&e[2])sh.push([X(e[0]),Y(e[1]),rb*1.05,rb*.95,e[3]||0])}if(sh.length)rimBug(m.x,m.y,sh)}
      else{const s=(m.skin?SKIN_R[m.skin]:m.r)*TS;rimBug(m.x,m.y,[[X(m.x),Y(m.y),s*1.2,s*.85,m.h||0]],m.kind==='helm'?.35:1)/* the helm's polished shield still catches some light when backlit, so its facing reads */}}rimFlush();ctx.restore()}
    {const pxs=1/dpr,rr=TS*.11,DKO=new Map()/* dark outlines grouped by shade, one stroke each (Dec 5) */;for(const m of mites){if(m.dead||m.kind!=='milli'||m.skin||!m._sg||!vis(m.x,m.y,2)||!SEEN(m.x,m.y,m))continue;
