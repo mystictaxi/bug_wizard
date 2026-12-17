@@ -10,7 +10,7 @@ function mmWin(){if(!CRM||!mmv)return[0,0,W,H];if(!mmv.half){const my=cryptMazeY
  const h=mmv.half;if(h.y){if(h.on&&P.y>h.y+.6)h.on=0;else if(!h.on&&P.y<h.y-.6)h.on=1}return h.w[h.on]}
 function mmCol(k){const x=k%W,y=(k/W)|0,G=gard;
   if(CGM&&G&&G.bwT&&G.bwT[k])return MMC.plank;/* the bog's boards */
-  const d=typeof wetD==='function'?wetD(k):0;if(d>0||water&&water[k]){const tox=G&&G.crag;return d>1?(tox?MMC.toxicDeep:MMC.deep):tox?MMC.toxic:MMC.water}
+  const d=typeof wetD==='function'?wetD(k):0;if(d>0||water&&water[k]){const tox=G&&(G.crag||G.strmId&&G.strmId[k])/* the bog's pools and the poison streams */;return d>1?(tox?MMC.toxicDeep:MMC.deep):tox?MMC.toxic:MMC.water}
   if(LDG&&LDG.F[k]&&!LDG.RP[k])return MMC.ledge;/* a cliff face, not where a ramp or root steps go up */
   if(lvl&&lvl[k]&&!stair[k]){for(const o of[1,-1,W,-W]){const j=k+o;if(j>=0&&j<N&&!solid[j]&&!stair[j]&&lvl[j]<lvl[k])return MMC.ledge}}
   if(TERR&&terrLive(x,y))return MMC.zone;

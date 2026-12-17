@@ -83,6 +83,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `weeds` | prop | Wild plants (weeds, foxgloves, thistles) | `outdoors/garden-draw.js` | `weeds` |
 | `skeleton` | prop | Skeleton (forest) | `outdoors/garden-draw.js` | `skeleton` |
 | `pool` | terrain | Pool (water and algae) | `outdoors/pools.js` | `pool` |
+| `stream` | terrain | Poison stream (deep channel, fords, falls) | `outdoors/streams.js` | `stream` |
 | `crypt_water` | terrain | Monastery water (ankle deep; algae scum or fringe) | `render/crypt-water.js` | `crypt_water` |
 | `water_strider` | bug strider | Water strider | `creatures/bugs/water_strider.js` | `strider` |
 | `ledge` | terrain | Ledge | `world/ledges.js` | `ledge` |
@@ -174,7 +175,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/fps-meter.js` | 6 | — |
 | `debug/bot-hook.js` | 1028 | st, log, D, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, HGAS, sporeAt, flameClear, walkable, wallGap, steer, fight, nestBox, isNest, nestApproach, gasOut, dodge, aimAt, burnNear, folkInLine, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, footStep, bushSpot, bushDo, bossReady, ears, cueStep, bellStep, wallStep, headStep, doorStep, crumStep, hordeMask, kmap, look, slitStep, towerStep, turtStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, CNDB, cndBoss, cndStep, BR, brainMap, BR_BLK, brPlaces, BR_HIDE, brAt, brHidden, brRim, brPiece, brOpen, brLeft, brHold, holdTick, brTick, brCands, BR_EXIT, brSpot, brUrgent, BR_WAIT, brStill, brChoose, brName, brSet, brFolk, brTalk, brEscort, brDo, chestStep, brMeet, brPass, brStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
-| `debug/inspect.js` | 135 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
+| `debug/inspect.js` | 136 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `combat/streak-mods-pickups.js` | 112 | smash, KS, MODS, stkAt, MOD, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
 | `combat/fuel.js` | 20 | FUEL, fuelOn, fuelBurn, fuelKillDrop, fuelFloor, fuelFloor0, fuelCans |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
@@ -208,7 +209,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player/death.js` | 46 | deathT, DIE_T, swarmAt, cartDeath, deathTick, swarmLoss, restNest, cocoonSpot, cocoonTick, BSNAP, bossSnap, bossReset |
 | `player/death-reset.js` | 19 | RS, rsCopy, RS_LISTS, rsSnap, rsWake |
 | `player/candle.js` | 78 | CND, CNDL, cndOn, cndReset, cndGround, cndFoeNear, cndWhy, cndCan, cndNear, cndPlant, cndTake, cndDeath, cndWake, cndTick, CND_K, CND_DISH, cndH, cndArt, cndFlame, cndDraw, cndQueue, cndIcon, cndPanel |
-| `player/poison.js` | 41 | POIS, poisOn, poisArea, poisWade, poisRate, poisTick, POIS_HARSH, poisHarsh, poisKit, poisTake, poisScatter, POIS_COL, poisPanel, poisKitsRow |
+| `player/poison.js` | 42 | POIS, poisOn, poisArea, poisWade, poisRate, poisTick, POIS_HARSH, poisHarsh, poisKit, poisTake, poisScatter, POIS_COL, poisPanel, poisKitsRow |
 | `core/update.js` | 265 | update |
 | `render/draw-helpers.js` | 14 | X, legs, drawFireOverWalls, pWaterY |
 | `render/cam-zoom.js` | 42 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
@@ -290,7 +291,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 67 | BSPR, SKM, skmCode, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/garden-setup.js` | 225 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps, FEATHER, gFeather, gFlowers, SPORE, sporeTick |
+| `outdoors/garden-setup.js` | 226 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps, FEATHER, gFeather, gFlowers, SPORE, sporeTick |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
 | `outdoors/garden-art.js` | 329 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 111 | GRS, nesBig, NGR, NGR_DEAD, nesTuftDraw, nesLv, nesBake, nesFlowerKeep, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
@@ -299,7 +300,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/wind-sway.js` | 45 | WIND_SWAY, swayOff, swaySpr, swayBend, swayTip, swaySet, swayRow, leafFlutter, leafSet, leafBeat |
 | `debug/sway-test.js` | 26 | SWAYTEST, SWT_PL, swtWind, swtTip, swayTestDraw, swayTestPin |
 | `outdoors/forest-canopy.js` | 47 | FCAN_PAD, fCanopyBake, fCanopy |
-| `outdoors/pools.js` | 118 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools |
+| `outdoors/pools.js` | 121 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools |
+| `outdoors/streams.js` | 104 | STRM, STRM_DS, strmMean, strmForest, strmLay, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_FC, strmFlecks, strmStones |
 | `render/crypt-water.js` | 77 | CRY_CH, cryChunk, cryAlgB, cryWaders, cryptWaterDraw |
 | `creatures/bugs/water_strider.js` | 59 | striders, stridDraw, stridDodge, stridHurt |
 | `world/ledges.js` | 176 | LDG, LDG_PUSH, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |

@@ -157,6 +157,7 @@ render/wind-sway.js
 debug/sway-test.js
 outdoors/forest-canopy.js
 outdoors/pools.js
+outdoors/streams.js
 render/crypt-water.js
 creatures/bugs/water_strider.js
 world/ledges.js

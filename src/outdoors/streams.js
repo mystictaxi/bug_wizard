@@ -1,0 +1,104 @@
+// POISON STREAMS (Dec 16): streams of poisoned water cut across the overworld, entering a map at one edge and leaving by another.
+// One template for every map (strmLay): a centre line through a few fixed points, meandering between them, its water painted as tiles
+// ('water' in flOv, gard.wet) so the pools code draws it (gPoolBake bakes its shore and depth from the centre line, gDrawPools draws the
+// scum drifting downstream: strmFlecks). Across it:
+//   - the deep channel down the middle can't be waded: you are held at its edge (strmHold), the bot sees it as solid (strmDeepT);
+//     its edge is drawn as a line of current, so nothing stops you that you can't see
+//   - fords: the deep channel gives out where a trail crosses (shallow from bank to bank); wading it fills the poison bar (POIS.wade.stream)
+//   - where it crosses a ledge it falls over the lip (the crags' falls: crgFall), narrowing to the notch, shallow above and below
+// Banks get the ponds' reeds and the grass's ragged fade for free (G.wet). Bugs keep out of it (pushWater); only striders go in water.
+//   hw     half its width (tiles), wobbling by hwW        deep   the deep channel's half width is hw less this (shallows either side)
+//   ford   half width at a ford                           fordL  tiles of stream past the trail either side of a ford, shallow all across
+//   fall   half width at a fall (3 tiles of notch)        fallL  tiles above and below a fall that are shallow
+//   amp,wl the meander: tiles out from the line, tiles per bend      spd  the current, tiles a second
+//   fleck  scum bits per tile of stream (yellow-green)               ripple  streaks of current per tile (the water's own blues)
+const STRM={hw:2.3,hwW:.4,deep:1.35,ford:2.8,fordL:2.6,fall:1.5,fallL:4,amp:1.8,wl:16,spd:1.1,fleck:2.4,ripple:7};
+const STRM_DS=.25;/* the centre line's sample spacing, tiles */
+function strmMean(a){let s=0;for(const v of a)s+=v;return s/a.length}
+// the forest's stream: in at one side between two terraces, across the trail at a ford, over the terrace nearest the middle by a fall, out at
+// the other side a terrace lower. Nothing on a fixed tile: the forest is laid fresh every time, so it is found from the trail and the ledges.
+function strmForest(G,rx,ry,rw,rh,rn,mark){if(!LDG||!LDG.runs.length||!G.trailX)return;
+  const R=LDG.runs.filter(Q=>Q.x0<=rx+2&&Q.x1>=rx+rw-3).sort((a,b)=>strmMean(a.L)-strmMean(b.L));if(!R.length)return;
+  const lip=(Q,x)=>Q.L[Math.max(0,Math.min(Q.L.length-1,Math.round(x)-Q.x0))];
+  let di=0,bd=1e9;R.forEach((Q,i)=>{const d=Math.abs(strmMean(Q.L)-(ry+rh*.44));if(d<bd){bd=d;di=i}});const D=R[di],U=R[di-1],B=R[di+1];
+  const top=x=>U?lip(U,x)+U.h+1:ry,bot=x=>B?lip(B,x):ry+rh-1,midU=x=>(top(x)+lip(D,x))/2,midL=x=>(lip(D,x)+D.h+1+bot(x))/2;
+  // the ford: where the trail runs through the middle of the band above the fall's terrace
+  let yF=midU(rx+rw/2);for(let q=0;q<4;q++)yF=midU(G.trailX(yF));const xF=G.trailX(yF);
+  // the fall: a level stretch of lip (its 3-tile notch), clear of every way up by 4, 8 tiles from the trail, 10 from the sides, nearest 16 off the trail on the roomier side
+  let side=xF<rx+rw/2?1:-1;const ok=x=>{if(x<rx+10||x>rx+rw-11||Math.abs(x-G.trailX(lip(D,x)))<8)return false;const l=lip(D,x);for(let a=-1;a<=1;a++)if(lip(D,x+a)!==l)return false;
+    for(let a=-4;a<=4;a++)for(let r=1;r<=D.h;r++){const k=x+a+(lip(D,x+a)+r)*W;if(LDG.RP[k])return false}for(let a=-2;a<=2;a++)for(let y=l-1;y<=l+D.h+2;y++)if(G.creep&&G.creep[x+a+y*W]||solid[x+a+y*W])return false;return true};
+  let xc=-1;for(const sd of[side,-side]){const want=Math.round(xF+sd*16);for(let d=0;d<rw&&xc<0;d++)for(const x of[want+d,want-d])if(xc<0&&(x-xF)*sd>0&&ok(x)){xc=x;side=sd}if(xc>=0)break}if(xc<0)return;/* the roomier side first, else the other */
+  const l=lip(D,xc),e0=side>0?rx-3:rx+rw+2,e1=side>0?rx+rw+2:rx-3;
+  strmLay(G,rn,mark,{pts:[[e0,midU(side>0?rx:rx+rw-1)],[xF+.5,yF+.5],[xc+.5,l-4],[xc+.5,l+D.h+5],[e1,midL(side>0?rx+rw-1:rx)]],
+    fix:[1,2,3],straight:[2],ford:[1],path:G.path,fall:{run:D,x:xc,l,h:D.h,seg:2},band:s=>s<2?[top,x=>lip(D,x)]:[x=>lip(D,x)+D.h+1,bot]})}
+// lay a stream: spec.pts the points it passes (first and last off the map's edges), fix the ones the meander keeps still, straight the
+// segments drawn dead straight (a fall), ford the points a trail fords, fall the ledge it drops over, band(seg) the rows it keeps between
+function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2=rn()*6.283,si=(G.streams||(G.streams=[])).length;
+  // the line: a smooth curve through the points (Hermite, tangents from the neighbours; along a straight segment's own direction)
+  const tan=i=>{const st=spec.straight||[];if(st.includes(i))return[P0[i+1][0]-P0[i][0],P0[i+1][1]-P0[i][1]];if(st.includes(i-1))return[P0[i][0]-P0[i-1][0],P0[i][1]-P0[i-1][1]];const a=P0[Math.max(0,i-1)],b=P0[Math.min(n-1,i+1)];return[(b[0]-a[0])/2,(b[1]-a[1])/2]};
+  const raw=[],seg=[];for(let i=0;i<n-1;i++){const a=P0[i],b=P0[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(4,Math.ceil(L/.1)),st=(spec.straight||[]).includes(i),t0=tan(i),t1=tan(i+1);
+    for(let q=0;q<m;q++){const u=q/m;if(st){raw.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);seg.push(i);continue}const u2=u*u,u3=u2*u,h0=2*u3-3*u2+1,h1=u3-2*u2+u,h2=-2*u3+3*u2,h3=u3-u2;raw.push([h0*a[0]+h1*t0[0]+h2*b[0]+h3*t1[0],h0*a[1]+h1*t0[1]+h2*b[1]+h3*t1[1]]);seg.push(i)}}
+  raw.push(P0[n-1].slice());seg.push(n-2);
+  const resample=(A,S)=>{const o=[],os=[];let acc=0,next=0;for(let i=0;i<A.length-1;i++){const a=A[i],b=A[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);while(next<=acc+L){const u=L?(next-acc)/L:0;o.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);os.push(S[i]);next+=STRM_DS}acc+=L}return[o,os]};
+  let[pt,sg]=resample(raw,seg);
+  // the meander: out along the normal, still at the fixed points, full strength 9 tiles from them; then kept inside its band
+  {const fx=(spec.fix||[]).map(i=>{let b=0,bd=1e9;pt.forEach((p,j)=>{const d=Math.hypot(p[0]-P0[i][0],p[1]-P0[i][1]);if(d<bd){bd=d;b=j}});return b*STRM_DS});
+    const ST=spec.straight||[],out=pt.map((p,j)=>{const a=pt[Math.max(0,j-1)],b=pt[Math.min(pt.length-1,j+1)],tx=b[0]-a[0],ty=b[1]-a[1],tl=Math.hypot(tx,ty)||1,s=j*STRM_DS;let w=1;for(const f of fx){const d=Math.abs(s-f);w=Math.min(w,d<3?0:d>9?1:((d-3)/6)**2*(3-2*(d-3)/6))}if(ST.includes(sg[j]))w=0;
+      const o=w*STRM.amp*(Math.sin(s/STRM.wl*6.283+ph)+.45*Math.sin(s/STRM.wl*15.1+ph2));let x=p[0]-ty/tl*o,y=p[1]+tx/tl*o;
+      if(spec.band&&w>0){const[ta,tb]=spec.band(sg[j]),av=f=>{let m=0;for(let a=-6;a<=6;a++)m+=f(x+a);return m/13}/* the band's edges smoothed: a lip's jogs never kink the stream */,lo=av(ta)+STRM.hw+1.6,hi=av(tb)-STRM.hw-1.6;if(lo<=hi)y=Math.max(lo,Math.min(hi,y));else y=(ta(x)+tb(x))/2}return[x,y,w]});
+    /* then eased along its length where it may move, so a clamp never leaves a corner */for(let it=0;it<3;it++){const c=out.map(p=>p.slice());for(let j=6;j<out.length-6;j++){if(!(c[j][2]>0))continue;let sx=0,sy=0;for(let a=-6;a<=6;a++){sx+=c[j+a][0];sy+=c[j+a][1]}out[j][0]+=(sx/13-out[j][0])*c[j][2];out[j][1]+=(sy/13-out[j][1])*c[j][2]}}
+    [pt,sg]=resample(out.map(p=>[p[0],p[1]]),sg)}
+  const NP=pt.length,L=NP*STRM_DS,sAt=i=>{let b=0,bd=1e9;pt.forEach((p,j)=>{const d=Math.hypot(p[0]-P0[i][0],p[1]-P0[i][1]);if(d<bd){bd=d;b=j}});return b*STRM_DS};
+  // a ford is shallow along every stretch of the stream the trail touches (it may cross at a slant), whatever point it was laid through
+  const fordR=[];if(spec.path){let a0=-1;for(let j=0;j<=NP;j++){let on=0;if(j<NP){const a=pt[Math.max(0,j-1)],b=pt[Math.min(NP-1,j+1)],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl,ny=(b[0]-a[0])/tl;for(let o=-STRM.ford;o<=STRM.ford&&!on;o+=.5){const x=Math.floor(pt[j][0]+nx*o),y=Math.floor(pt[j][1]+ny*o);if(x>=0&&y>=0&&x<W&&y<H&&spec.path[x+y*W])on=1}}
+    if(on&&a0<0)a0=j;if(!on&&a0>=0){fordR.push([a0*STRM_DS,(j-1)*STRM_DS]);a0=-1}}}
+  const fords=fordR.length?fordR.map(r=>(r[0]+r[1])/2):(spec.ford||[]).map(sAt),F=spec.fall,fs=F?[(()=>{let b=0;pt.forEach((p,j)=>{if(Math.abs(p[1]-(F.l+.5))<Math.abs(pt[b][1]-(F.l+.5))&&sg[j]===F.seg)b=j});return b*STRM_DS})()]:[];
+  const ease=(d,a,b)=>d<=a?0:d>=b?1:((d-a)/(b-a))**2*(3-2*(d-a)/(b-a));
+  // the width along it: wobbling; wide and shallow at a ford, narrowed to its notch at a fall (shallow either side of it)
+  const hw=new Float32Array(NP),dh=new Float32Array(NP);for(let j=0;j<NP;j++){const s=j*STRM_DS;let h=STRM.hw+STRM.hwW*Math.sin(s*.37+ph2)*Math.sin(s*.11+ph),dk=1;
+    fords.forEach((f,i)=>{const r=fordR[i]||[f,f],d=Math.max(0,r[0]-s,s-r[1]);h+=(STRM.ford-h)*(1-ease(d,STRM.fordL,STRM.fordL+3));dk=Math.min(dk,ease(d,STRM.fordL,STRM.fordL+1.5))})
+    for(const f of fs){const d=Math.abs(s-f);h+=(STRM.fall-h)*(1-ease(d,1.5,5));dk=Math.min(dk,ease(d,STRM.fallL,STRM.fallL+2))}
+    hw[j]=h;dh[j]=Math.max(0,(h-STRM.deep)*dk)}
+  // a ford's stones: a loose line of flat stones from bank to bank across it, so the crossing reads (you still wade between them)
+  const stones=[];for(const f of fords){const j=Math.min(NP-2,Math.round(f/STRM_DS)),a=pt[j],b=pt[j+1],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl,ny=(b[0]-a[0])/tl;
+    for(let o=-hw[j]+.55;o<=hw[j]-.4;o+=1.05+rn()*.25){const al=(rn()-.5)*.5;stones.push({x:a[0]+nx*o+(b[0]-a[0])/tl*al,y:a[1]+ny*o+(b[1]-a[1])/tl*al,r:3.5+rn()*2,sd:(rn()*1e9)>>>0})}}
+  const S={id:si,pt,hw,dh,L,NP,fords,falls:fs,stones,bk:new Map(),x:P0[(spec.ford||[1])[0]][0],y:P0[(spec.ford||[1])[0]][1]};
+  // which samples lie near each tile, so the nearest point of the line is found quickly (strmNear)
+  {const R=Math.ceil(STRM.ford+3);for(let j=0;j<NP-1;j++){const cx=Math.floor(pt[j][0]),cy=Math.floor(pt[j][1]);for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const x=cx+a,y=cy+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;let A=S.bk.get(k);if(!A)S.bk.set(k,A=[]);if(A[A.length-1]!==j)A.push(j)}}}
+  G.streams.push(S);
+  // the tiles: water where the line is within its width (never on a ledge's face: the fall goes over it), deep in the middle; nothing else stands near
+  const wi=2+FLOORK.indexOf('water');G.strm=G.strm||new Uint8Array(N);G.strmId=G.strmId||new Uint8Array(N);
+  for(const k of S.bk.keys()){const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q)continue;if(q.d<hw[q.j]+2.5)mark(x,y,1,1,0);if(q.d>=hw[q.j]||LDG&&LDG.F[k])continue;
+    flOv[k]=wi;G.grass[k]=0;if(G.weed)G.weed[k]=0;G.strmId[k]=si+1;G.strm[k]=q.d<dh[q.j]?2:1}
+  // the fall: the columns of the ledge's face with the stream on its lip and at its foot
+  if(F){const Q=F.run,cs=[];for(let x=F.x-3;x<=F.x+3;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.wf=Q.wf||new Set();for(const c of cs)Q.wf.add(c);S.fall={x:F.x,y:F.l,h:F.h}}}
+  return S}
+// the nearest point of a stream's line to (x,y): its distance d, the sample j, the point and which side
+function strmNear(S,x,y){const A=S.bk.get(Math.floor(x)+Math.floor(y)*W);if(!A)return null;let bd=1e9,bj=-1,bu=0;const pt=S.pt;
+  for(const j of A){const a=pt[j],b=pt[j+1],vx=b[0]-a[0],vy=b[1]-a[1],l2=vx*vx+vy*vy||1;let u=((x-a[0])*vx+(y-a[1])*vy)/l2;u=u<0?0:u>1?1:u;const dx=x-a[0]-vx*u,dy=y-a[1]-vy*u,d=dx*dx+dy*dy;if(d<bd){bd=d;bj=j;bu=u}}
+  if(bj<0)return null;const a=pt[bj],b=pt[bj+1];return{d:Math.sqrt(bd),j:bj,u:bu,px:a[0]+(b[0]-a[0])*bu,py:a[1]+(b[1]-a[1])*bu,tx:b[0]-a[0],ty:b[1]-a[1]}}
+function strmDH(S,q){return S.dh[q.j]+(S.dh[Math.min(S.NP-1,q.j+1)]-S.dh[q.j])*q.u}
+function strmHW(S,q){return S.hw[q.j]+(S.hw[Math.min(S.NP-1,q.j+1)]-S.hw[q.j])*q.u}
+// the deep channel holds you at its edge: you can wade the shallows either side, not the middle (nor are you knocked or hopped into it)
+function strmHold(o){const G=gard;if(!G||!G.streams||!G.streams.length||o.fly||o.drop)return;for(const S of G.streams){const q=strmNear(S,o.x,o.y);if(!q)continue;const h=strmDH(S,q)+.12;if(h<=.12||q.d>=h)continue;
+  let nx=o.x-q.px,ny=o.y-q.py,d=Math.hypot(nx,ny);if(d<1e-4){const tl=Math.hypot(q.tx,q.ty)||1;nx=-q.ty/tl;ny=q.tx/tl;d=1}o.x=q.px+nx/d*h;o.y=q.py+ny/d*h}}
+function strmDeepT(x,y){const G=gard;return!!(G&&G.strm&&x>=0&&y>=0&&x<W&&y<H&&G.strm[x+y*W]===2)}
+function strmOf(k){const G=gard;return G&&G.strmId&&G.strmId[k]?G.streams[G.strmId[k]-1]:null}
+// the water's shore and depth for gPoolBake, from the line: F the shore field (.5 on the bank), DN how far out of the deep channel (0 in it, 1 at the bank).
+// Only on this patch's tiles (a tile round them), never over a ledge's face
+function strmBakeF(S,T,x0,y0,W0,H0,F,DN,sd){const set=new Set(T),near=(tx,ty)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(set.has(tx+a+(ty+b)*W))return true;return false};
+  for(let ty=y0;ty<y0+H0/16;ty++)for(let tx=x0;tx<x0+W0/16;tx++){const k=tx+ty*W;if(tx<0||ty<0||tx>=W||ty>=H||!near(tx,ty)||LDG&&LDG.F[k]&&!LDG.RP[k])continue;
+    for(let py=0;py<16;py++)for(let px=0;px<16;px++){const wx=tx+(px+.5)/16,wy=ty+(py+.5)/16,q=strmNear(S,wx,wy);if(!q)continue;const h=strmHW(S,q),dh=strmDH(S,q),o=(tx-x0)*16+px+((ty-y0)*16+py)*W0;
+      F[o]=.5+(h-q.d)*.45+(gVN(wx*.9,wy*.9,sd)-.5)*.22+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.07;DN[o]=q.d<dh?0:Math.max(.01,Math.min(1,q.d/h))/* 0 in the deep channel, else how far out toward the bank (the same across a ford, so it has no edge) */}}}
+// scum drifting downstream, faster mid-current: short dashes along the flow in the toxic water's yellow-greens, on this patch's water only
+const STRM_FC=['#4e6408','#6e8c08','#8ca010','#bcc030','#1c3a34','#2a5446'];/* scum, then the current's streaks: the water's dark blue turned sickly green */
+function strmFlecks(Pl,g,vx0,vy0,vx1,vy1){const S=Pl.st;if(!S.fl){const r=gRng(S.id*7919+13),n=Math.round(S.L*STRM.fleck),m=Math.round(S.L*STRM.ripple);S.fl=[];for(let i=0;i<n+m;i++){const o=(r()*2-1)*.9,rp=i>=n;S.fl.push({s:r()*S.L,o,v:(.75+r()*.5)*(1-.55*o*o),len:rp?3+Math.floor(r()*5):2+Math.floor(r()*3),c:rp?4+Math.floor(r()*2):r()<.08?3:r()<.45?2:r()<.8?1:0})}S.fl.sort((a,b)=>b.c-a.c)/* the current's streaks first, the scum over them */}
+  const T=STUDIO?0:t;for(const f of S.fl){const s=((f.s+T*STRM.spd*f.v)%S.L+S.L)%S.L,j=Math.min(S.NP-2,Math.floor(s/STRM_DS)),a=S.pt[j],b=S.pt[j+1],tx=b[0]-a[0],ty=b[1]-a[1],tl=Math.hypot(tx,ty)||1,ux=tx/tl,uy=ty/tl,h=S.hw[j]*f.o;
+    const wx=a[0]-uy*h,wy=a[1]+ux*h,px=Math.round((wx-Pl.x0)*16),py=Math.round((wy-Pl.y0)*16);if(px<vx0-6||py<vy0-6||px>=vx1+6||py>=vy1+6)continue;g.fillStyle=STRM_FC[f.c];
+    for(let i=0;i<f.len;i++){const x=Math.round(px-ux*i),y=Math.round(py-uy*i*.7);if(x<0||y<0||x>=Pl.W0||y>=Pl.H0||Pl.F[x+y*Pl.W0]<=.56)continue;const k=Math.floor(Pl.x0+x/16)+Math.floor(Pl.y0+y/16)*W;if(LDG&&LDG.F[k]&&!LDG.RP[k])continue;g.fillRect(x,y,1,1)}}}
+// the ford's stones, once per patch of water: flat wet tops just breaking the surface, a dark ring at the waterline (the fall's rock colours)
+function strmStones(Pl){const S=Pl.st,c=document.createElement('canvas');c.width=Pl.W0;c.height=Pl.H0;const g=c.getContext('2d'),P=(x,y,C)=>{if(x<0||y<0||x>=Pl.W0||y>=Pl.H0||Pl.F[x+y*Pl.W0]<=.5)return;g.fillStyle=C;g.fillRect(x,y,1,1)};
+  for(const T of S.stones){const cx=(T.x-Pl.x0)*16,cy=(T.y-Pl.y0)*16,rx=T.r,ry=T.r*.55,r=gRng(T.sd);if(cx<-8||cy<-8||cx>Pl.W0+8||cy>Pl.H0+8)continue;
+    for(let y=Math.floor(cy-ry-2);y<=cy+ry+2;y++)for(let x=Math.floor(cx-rx-2);x<=cx+rx+2;x++){const nx=(x+.5-cx)/rx,ny=(y+.5-cy)/ry,d=nx*nx+ny*ny*(1+.15*Math.sin(nx*3+T.sd));
+      if(d>1.55)continue;P(x,y,d>1.25?'#0c1418'/* the wet ring */:d>1?'#000000':ny<-.35&&nx<.3?'#6a6a78':ny<.3?'#3c3c48':'#202028')}if(r()<.5)P(Math.round(cx-rx*.3),Math.round(cy-ry*.5),'#9ca0b0')}return c}
+piece('stream',{kind:'terrain',label:'Poison stream (deep channel, fords, falls)',studio:['stream'],drawnBy:'gDrawPools (src/outdoors/pools.js) from the line strmLay lays (src/outdoors/streams.js); falls by crgFallDraw over the ledge; gard.streams'});

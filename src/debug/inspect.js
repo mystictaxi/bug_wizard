@@ -35,6 +35,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'gard.logs',id:'fallen_log',box:L=>[X(L.x),Y(L.y)-.6*TS,X(L.x+L.w),Y(L.y+1),L.y+1,L.x,L.y]},
   {src:'gard.skel',id:'skeleton',box:S=>[X(S.x)-1.1*TS,Y(S.y)-.8*TS,X(S.x)+1.1*TS,Y(S.y)+.5*TS,S.y+.4,S.x,S.y]},
   {src:'gard.toxic',id:'toxic_water',hit:(i,j)=>gard.crag&&gard.wet&&gard.wet[i+j*W],box:Q=>[X(Q.x-1),Y(Q.y-1),X(Q.x+1),Y(Q.y+1),Q.y,Q.x,Q.y]},
+  {src:'gard.streams',id:'stream',hit:(i,j)=>gard.strmId&&gard.strmId[i+j*W],box:S=>[X(S.x-3),Y(S.y-3),X(S.x+3),Y(S.y+3),S.y,S.x,S.y]},
   {src:'gard.pools',id:'pool',hit:(i,j)=>gard.wet&&gard.wet[i+j*W],box:Q=>{const rx=Q.Rx||Q.r*(Q.sx||1),ry=Q.Ry||Q.r;return[X(Q.x-rx),Y(Q.y-ry),X(Q.x+rx),Y(Q.y+ry),Q.y-ry,Q.x,Q.y]}},
   {src:'ghouls',id:'ghoul',cre:1,box:g=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(g.y)+u*6;return[X(g.x)-11*u,fy-31*u,X(g.x)+12*u,fy,g.y,g.x,g.y]}},
   {src:'dflies',id:'dragonfly',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4-e.z*u;return[X(e.x)-14*u,fy-14*u,X(e.x)+14*u,fy+6*u,e.y,e.x,e.y]}},
