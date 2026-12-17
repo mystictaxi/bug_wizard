@@ -3,7 +3,7 @@
 // bites (strike). Keeps out of water like every forest crawler but the striders. Placed once when the forest is built, so a death puts them
 // back where they began (death-reset.js snapshots mites).
 piece('forest_centipede',{kind:'bug',label:"Forest centipede",studio:['gmilli'],drawnBy:'drawMite'});
-const GMIL={N:5/* in the forest */,SC:3/* three times the small one's length */,ART:1.5/* its plates drawn half again as big as at SC 2 */,HP:110,FLAME:.25/* each flame hit's share: about seven seconds in the flame */,SP:1.35/* walking */,HUNT:1.9/* after you */,SEE:8/* notices you this near, in sight */,LOSE:20/* gives up past this */,
+const GMIL={N:5/* in the forest */,SC:3/* three times the small one's length */,ART:1.5/* its plates drawn half again as big as at SC 2 */,HP:110,BOMB:40/* a bomb's share */,FLAME:.25/* each flame hit's share: about seven seconds in the flame */,SP:1.35/* walking */,HUNT:1.9/* after you */,SEE:8/* notices you this near, in sight */,LOSE:20/* gives up past this */,
   REACH:2/* rears when this near */,WIND:.45,STRIKE:.22,LUNGE:9.5,BITE:2,CD:1.6,BACK:.7,START:24/* none this near where you come in */,GAP:16/* apart */};
 /* turn a fresh millipede into a giant one */
 function gmilliMake(m){m.giant=1;m.sc=GMIL.SC;m.r=.34;m.hp=m.max=GMIL.HP;m.sp=GMIL.SP;m.segN=7+Math.floor(Math.random()*2);m.sw=0;m.orbit=0;m.gst=null;m.gcd=0;m.calm=0;return m}
