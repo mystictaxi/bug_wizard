@@ -70,7 +70,7 @@ function ghopSprite(f8,fr,sm){const key=f8*8+fr+(sm?64:0);let c=GHSPR.get(key);i
     const ml=leap?[[0,sd*1.8,4+lo],[-1.8,sd*3.6,3.4+lo],[-3.4,sd*3.8,2.6+lo]]:[[0,sd*1.8,4+lo],[-.6-s,sd*3.6,4.4+lo*.5],[-1.6-s,sd*4,0]];
     line(fl,LG);line(ml,LG);
     /* feelers: long and thin, swept back in the air */
-    line(leap?[[5.4,sd*1,9.4+lo],[3,sd*2.8,13+lo],[-.4,sd*4,14.2+lo]]:[[5.4,sd*1,9.4+lo],[8,sd*2.6,13.4+lo],[11.6,sd*4,14.6+lo]],AN)}/* in their own bright green: black ones were lost against the dark */
+    line(leap?[[5.6,sd*.8,9.2+lo],[3.4,sd*2.4,11.4+lo],[-.4,sd*4,12.4+lo],[-4,sd*5.6,12.6+lo]]:[[5.6,sd*.8,9.2+lo],[3.6,sd*2.4,11.8+lo],[.2,sd*4,13+lo],[-3.2,sd*5.4,13+lo]],AN)}/* swept back and out in a V over its back, in their own bright green */
   /* the eyes: two pixels square, one each side of the big head, shown where that side faces you */
   for(const sd of[-1,1]){if(!(sd*ct>-.3&&(sd*ct>.3||st>.9)))continue;/* the near eye, both from the front */const[ex,ey]=pj(5.4,sd*2,7.6+lo),x=Math.floor(ex)-(st>.3&&Math.abs(ct)<.3?(sd<0?1:0):0),y=Math.floor(ey);if(x<0||y<0||x+1>=GH_W||y+1>=GH_H)continue;
     for(const[ox,oy]of[[0,0],[1,0],[0,1],[1,1]]){const j=(x+ox)+(y+oy)*GH_W;if(C[j])C[j]=EYE}}
