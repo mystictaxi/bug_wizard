@@ -10882,7 +10882,7 @@ piece('waterfall',{kind:'terrain',label:'Waterfall (toxic; old crags, no map pla
 // split by a ridge into a lit west face and a shadowed east face, banded by the rock's layers (a dark crack, a pale edge under it), notched
 // along its sides, crusted with orange lichen in patches, thickest on the lit faces. Drawn flat in the NES tones with a black outline, so it
 // needs no flattening; lit like the boulders (gProp: propTone and rimLight, half the flame warmth, the forest's moon rim on top).
-function gCragArt(R){if(R.gnd)return gGroundArt(R);if(R.chasm)return gChasmArt(R);if(R.bridge)return R.ns?gBridgeNSArt(R):gBridgeArt(R,0);if(R.step)return gStepArt(R);if(R.cliff)return gCliffArt(R);if(R.bone)return gBoneArt(R);if(R.vent)return gVentArt(R);if(R.lich)return gLichenArt(R);if(R.stump)return gStumpArt(R);if(R.hut)return gHutArt(R);if(R.ruin)return gRuinArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
+function gCragArt(R){if(R.gnd)return gGroundArt(R);if(R.chasm)return gChasmArt(R);if(R.bridge)return R.ns?gBridgeNSArt(R):gBridgeArt(R,0);if(R.spur)return gSpurArt(R);if(R.step)return gStepArt(R);if(R.cliff)return gCliffArt(R);if(R.bone)return gBoneArt(R);if(R.vent)return gVentArt(R);if(R.lich)return gLichenArt(R);if(R.stump)return gStumpArt(R);if(R.hut)return gHutArt(R);if(R.ruin)return gRuinArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,O=new Uint8Array(W0*H0),T=new Int8Array(W0*H0).fill(-1);
   const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)};
   // the slabs: spread across the footprint, back rows first, the tallest toward the middle and back
@@ -11155,7 +11155,7 @@ function gChasmArt(R){if(R.cart)return R.cart;const W0=R.w*16,H0=R.d*16+12,ox=R.
   for(const qx of[bx,bx+29])for(let py=bt;py<bt+9;py++)for(let px=qx;px<qx+3;px++)put(px,py,px===qx||py===bt||px===qx+2?CRG_K:WD[2]);
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:R.d*8,hz:1}}
 function hlRockAt(tx,ty,t){const M=HLM;if(!M)return 0;const i=tx-M.ox,j=ty-M.oy;return i>=0&&j>=0&&i<M.w&&j<M.h?(t===2?M.m2:M.m)[i+j*M.w]:0}
-let HLT=null;
+let HLT=null,HLSP=[];
 // distance in px from a tier's edge (tile field, read between tile centres)
 function hlEdgeD(gx,gy,t){const M=HLM,D=t===2?M.d2:M.d1;if(!D)return 99;const fx=gx/16-.5-M.ox,fy=gy/16-.5-M.oy,i=Math.floor(fx),j=Math.floor(fy),a=fx-i,b=fy-j,v=(x,y)=>x<0||y<0||x>=M.w||y>=M.h?0:D[x+y*M.w];
   return((v(i,j)*(1-a)+v(i+1,j)*a)*(1-b)+(v(i,j+1)*(1-a)+v(i+1,j+1)*a)*b)*16-8}
@@ -11211,11 +11211,11 @@ function gCliffArt(R){if(R.cart)return R.cart;const x=R.x,y0=R.y,y1=R.sy1??R.y+R
   // the torch's rim: down the face's open side only
   const side=d=>{const s=document.createElement('canvas');s.width=W0;s.height=H0;const sg=s.getContext('2d'),sd=sg.createImageData(W0,H0),SD=sd.data;for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const q=px+py*W0,gx=ox+px,gy=oy+py;if(T[q]<0||T[q]>=10||gy<ft(gx)+2||FY[px]-gy<=9)continue;if(rock(gx+d,gy)&&rock(gx+2*d,gy))continue;SD[q*4]=208;SD[q*4+1]=106;SD[q*4+2]=80;SD[q*4+3]=255}sg.putImageData(sd,0,0);return s};
   for(let q=0;q<W0*H0;q++){if(T[q]===-1)continue;const C=T[q]===-2?CRG_K:T[q]<0?[4,4,5]:T[q]>=10?CRG_LCH[Math.min(CRG_LCH.length-1,T[q]-10)]:HL_R[Math.min(3,T[q])];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255}
-  const rimC=document.createElement('canvas');rimC.width=W0;rimC.height=H0;{const rg=rimC.getContext('2d'),rd=rg.createImageData(W0,H0),RD=rd.data,C=[78,30,62];let any=0;
+  hlSpurCut(T,W0,H0,ox,oy);const rimC=document.createElement('canvas');rimC.width=W0;rimC.height=H0;{const rg=rimC.getContext('2d'),rd=rg.createImageData(W0,H0),RD=rd.data,C=[78,30,62];let any=0;
     for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const q=px+py*W0;if(T[q]===-1)continue;const gx=ox+px,gy=oy+py;if(!(gy<ft(gx)+2))continue;
       const edge=!rock(gx-1,gy)||!rock(gx+1,gy)||!rock(gx,gy-1)||gy>=ft(gx)-1||(tr===1&&hlRockAt((gx+1)>>4,gy>>4,2)!==hlRockAt(gx>>4,gy>>4,2)&&false);if(!edge)continue;RD[q*4]=C[0];RD[q*4+1]=C[1];RD[q*4+2]=C[2];RD[q*4+3]=255;any=1}
     rg.putImageData(rd,0,0);if(!any)rimC.width=0}/* the edge of the high ground, traced all the way round: seen even out of the torchlight, so you always know where a plateau begins and ends */
-  g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:H0/2,hz:h*16,blk:hlBlack(hlOffSteps(T,W0,H0,ox,oy),W0,H0),eL:side(-1),eR:side(1),rim:rimC.width?rimC:null}}
+  g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:H0/2,hz:h*16,blk:hlBlack(T,W0,H0),eL:side(-1),eR:side(1),rim:rimC.width?rimC:null}}
 // where a way up comes out of the face its ledges are drawn over the face: none of the face's black is kept there (it would blot them out)
 function hlOffSteps(T,W0,H0,ox,oy){const hs=HLT&&HLT.hs;if(!hs)return T;let U=null;for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const ty=(oy+py)>>4;if(!(hs[((ox+px-5)>>4)+ty*W]||hs[((ox+px)>>4)+ty*W]||hs[((ox+px+5)>>4)+ty*W]||hs[((ox+px)>>4)+((oy+py+5)>>4)*W]))continue;const q=px+py*W0;if(T[q]<-1){U=U||T.slice();U[q]=0}}return U||T}
 // the layout as cliffs: every rock column split into its runs of rows, each a piece; the face height from a slow noise (2-4 tiles), never more
@@ -11236,20 +11236,22 @@ function hlCliffs(cx,cy,near,ext){const w=ext[0]*2+1,h=ext[1]+(ext[2]??ext[1])+1
   const byX=new Map();for(const r of runs)byX.set(r.t+':'+r.x+':'+r.yb,r);const foot=(r)=>{const k=r.x+(r.yb+1)*W;return r.t===1?!hlRockAt(r.x,r.yb+1)&&!solid[k]&&!hlChAt(r.x,r.yb+1)&&r.yb+1<HLM.oy+h:E0[k]===3&&!F[k]};
   const front=r=>{for(let y=r.yb+1;y<=r.yb+TH[r.t]-1;y++){const k=r.x+y*W;if(r.t===1?(hlRockAt(r.x,y)||solid[k]||hlChAt(r.x,y)||y>=HLM.oy+h):(E0[k]!==3||F[k]))return 0}return 1}/* the lower steps stand out in front of the face */;
   const cand=new Map();for(const r of runs){if(r.hh!==TH[r.t]||r.yb-r.ya+1<r.hh+2||!foot(r)||!front(r))continue;const n=byX.get(r.t+':'+(r.x+1)+':'+r.yb);if(!n||n.hh!==TH[n.t]||n.yb-n.ya+1<n.hh+2||!foot(n)||!front(n))continue;const L=lab[(r.x-HLM.ox)+(r.yb-HLM.oy)*w];if(!cand.has(L))cand.set(L,[]);cand.get(L).push([r,n])}
-  const rr=gRng(57),HS=new Uint8Array(N),steps=[];for(const[L,C]of cand){const got=[];for(let tr=0;tr<40&&got.length<2;tr++){const c=C[Math.floor(rr()*C.length)];if(got.some(g=>Math.abs(g[0].x-c[0].x)<10))continue;got.push(c)}for(const[a,b]of got){a.ramp=b.ramp=1;const top=(EB[a.t]+TH[a.t])*2,n=TH[a.t]*2,mine=[],y0=a.yb-a.hh;
-        // a winding way up: one irregular half-tile ledge for each half level, each overlapping the one above by a tile or two and shifted along,
-        // so you pick your way up rather than climb a stair; some ledges hang a lump a row further down
-        const ok=(x,y,i)=>{const k=x+y*W;if(HS[k]||x<HLM.ox||x>=HLM.ox+w||Math.abs(x-a.x-.5)>5.5)return 0;if(y<=a.yb)return F[k]===i&&FH[k]===a.hh&&E0[k]===EB[a.t]&&!solid[k];return !F[k]&&!solid[k]&&(a.t===2||!hlRockAt(x,y))&&!hlChAt(x,y)&&E0[k]===EB[a.t]},
-          gnd=(x,y)=>{const k=x+y*W;return !F[k]&&!solid[k]&&(a.t===2||!hlRockAt(x,y))&&!hlChAt(x,y)&&E0[k]===EB[a.t]&&!HS[k]};
-        let pl=a.x,pr=b.x,d=rr()<.5?-1:1,blobs=[],good=1;const und=[];
-        for(let i=1;i<n&&good;i++){const y=y0+i,lv=top-i,last=i===n-1,tries=[];if(rr()<.35)d=-d;
-          for(const dd of[d,-d])for(const ov of rr()<.5?[1,2]:[2,1])for(const wd of[2+Math.floor(rr()*3),3,2]){const l=dd>0?pr-ov+1:pl-ov+1-(wd-ov),r=l+wd-1;tries.push([l,r])}
-          tries.push([pl,pr]);let got2=null;for(const[l,r]of tries){if(l>pr||r<pl)continue;let all=1;for(let x=l;x<=r&&all;x++)if(!ok(x,y,i))all=0;if(all&&last){let g=0;for(let x=l;x<=r;x++)if(gnd(x,y+1))g++;if(g<1)all=0}if(all){got2=[l,r];break}}
-          if(!got2){good=0;break}const[l,r]=got2;if(r>pr)d=1;else if(l<pl)d=-1;const T=[];for(let x=l;x<=r;x++)T.push([x,y]);
-          if(!last&&r-l>=2&&rr()<.55){const nx=d>0?l:r;if(ok(nx,y+1,i+1))T.push([nx,y+1])}/* a lump hanging a row lower, on the side the way doesn't go */
-          for(const[x,yy]of T){const k=x+yy*W;und.push([k,F[k],E0[k]]);HS[k]=lv;F[k]=0;E0[k]=Math.round(lv/2)}blobs.push({T,lv,y});pl=l;pr=r}
-        if(!good){for(const[k,f,e]of und){HS[k]=0;F[k]=f;E0[k]=e}continue}
-        for(const B of blobs){const xs=B.T.map(t=>t[0]),yM=Math.max(...B.T.map(t=>t[1])),X0=Math.min(...xs),X1=Math.max(...xs);steps.push({x:X0,y:yM,w:X1-X0+1,d:1,crag:1,hl:1,step:1,flat:1,lv:B.lv,lv0:top-n+1,top:B.lv===top-1,sb:yM,sd:9+B.lv+a.x*7,nx:a.x,fl:(y0+1)*16,fy:(a.yb+1)*16,blobs:[B]})}}}/* each ledge its own piece, drawn with its own row: you stand on it in front of the ones above, behind the ones below */
+  const rr=gRng(57),HS=new Uint8Array(N),steps=[];HLSP=[];for(const[L,C]of cand){const got=[];for(let tr=0;tr<40&&got.length<2;tr++){const c=C[Math.floor(rr()*C.length)];if(got.some(g=>Math.abs(g[0].x-c[0].x)<10))continue;got.push(c)}for(const[a,b]of got){a.ramp=b.ramp=1;const top=(EB[a.t]+TH[a.t])*2,n=TH[a.t]*2,y0=a.yb-a.hh,gl=EB[a.t]*2,ya=y0+1,yz=y0+n;
+        // the way up is a spur of the cliff itself: a lobe of rock slumped out of the face, its surface falling away in natural terraces (the
+        // contours of a slope, not steps), each half a tile below the last; you pick your way up along it
+        const valid=(x,y)=>{const k=x+y*W;if(HS[k]||x<HLM.ox+1||x>=HLM.ox+w-1)return 0;if(y<=a.yb)return F[k]>0&&E0[k]===EB[a.t]&&!solid[k];return !F[k]&&!solid[k]&&(a.t===2||!hlRockAt(x,y))&&!hlChAt(x,y)&&E0[k]===EB[a.t]};
+        let SP=null;for(let tr=0;tr<24&&!SP;tr++){const dir=rr()<.5?-1:1,kr=.55+rr()*.35,ku=.35+rr()*.35,rx=3.5+rr()*2.5,xc=a.x+.5+dir*(rr()*1.5),sd=Math.floor(rr()*999),x0=Math.floor(xc-rx-1),x1=Math.ceil(xc+rx+1),TW=x1-x0+1,TH2=yz-ya+1;
+          const xa=xc-dir*rx*.35,sx=1.3+ku*1.4,f=(gx,gy)=>{const tx=gx/16-.5,ty=gy/16-.5,dx=(tx-xa)/sx,dy=(ty-ya+.6)/(.95+kr*.2),d=Math.hypot(dx,dy)+.75*Math.sin(Math.atan2(dy,dx*dir)*2.2+sd)*Math.min(1,Math.hypot(dx,dy)/2);/* the contours twist round: straight down the middle the drops come too close to climb */return top-.3-d*1.12+(gVN(gx/40,gy/40,sd)-.5)*1.1+(gVN(gx/9,gy/9,sd+1)-.5)*.12};/* a fan slumped from one point of the lip: its terraces are curved contours round it, pushed about by a slow wobble */
+          const lvAt=(gx,gy)=>Math.max(1,Math.min(top-1,Math.round(f(gx,gy))));
+          const inT=new Uint8Array(TW*TH2),und=[];let cnt=0;for(let y=ya;y<=yz;y++)for(let x=x0;x<=x1;x++){if(((x+.5-xc)/(rx+.8))**2+((y+.5-ya)/(TH2+.2))**2>1||!valid(x,y))continue;/* a rounded lobe hanging off the face */const v=f(x*16+8,y*16+8);if(v<.5||v>top-.5)continue;inT[(x-x0)+(y-ya)*TW]=1;cnt++}
+          if(cnt<6)continue;for(let y=ya;y<=yz;y++)for(let x=x0;x<=x1;x++)if(inT[(x-x0)+(y-ya)*TW]){const k=x+y*W;und.push([k,F[k],E0[k]]);const lv=lvAt(x*16+8,y*16+8);HS[k]=lv;F[k]=0;E0[k]=Math.round(lv/2)}
+          // it must lead from the ground at its foot to the top: walk it as the player would, one half tile at a time
+          const lvk=k=>HS[k]||E0[k]*2,wk=k=>!solid[k]&&!(F[k]&&!HS[k])&&!hlChAt(k%W,(k/W)|0)&&(HS[k]||k%W>=x0-2&&k%W<=x1+2&&Math.floor(k/W)>=y0-1&&Math.floor(k/W)<=yz+2);
+          const gk=k=>!HS[k]&&E0[k]===EB[a.t]&&!F[k]&&!solid[k]&&!hlChAt(k%W,(k/W)|0),open=k=>{if(!gk(k))return 0;const S2=new Set([k]),Q=[k];while(Q.length&&S2.size<80){const c=Q.pop();for(const o of[1,-1,W,-W]){const nk=c+o;if(!S2.has(nk)&&gk(nk)){S2.add(nk);Q.push(nk)}}}return S2.size>=80}/* its foot opens onto the paths, not a pocket */;const st=[];for(let x=x0-1;x<=x1+1;x++)for(let y=ya;y<=yz+1;y++){const k=x+y*W;if(open(k)&&[1,-1,W,-W].some(o=>HS[k+o]))st.push(k)}
+          const seen=new Set(st),q=st.slice();let ok=0,reach=new Set();while(q.length){const c=q.shift();if(HS[c])reach.add(c);if(!HS[c]&&lvk(c)===top){ok=1}for(const o of[1,-1,W,-W]){const nk=c+o;if(seen.has(nk)||!wk(nk))continue;const hs=HS[c]||HS[nk];if(hs?Math.abs(lvk(nk)-lvk(c))>1:lvk(nk)!==lvk(c))continue;if(!hs&&!HS[nk]&&lvk(c)===top)continue;seen.add(nk);q.push(nk)}}
+          if(!ok||reach.size<cnt*.7){for(const[k,ff,e]of und){HS[k]=0;F[k]=ff;E0[k]=e}continue}
+          SP={x0,x1,ya,yz,top,gl,lvAt,inT,TW,fl:(y0+1)*16,sd,tiles:cnt}}
+        if(!SP)continue;HLSP.push(SP);for(let y=SP.ya;y<=SP.yz+1;y++)steps.push({x:SP.x0,y,w:SP.x1-SP.x0+1,d:1,crag:1,hl:1,step:1,flat:1,lv:0,sb:y,sd:9+y,spur:SP})}}/* drawn a row at a time: you stand on a terrace in front of the ones above it, behind the ones below */
   /* half-tile steps: you hop up and down them one at a time, a stair of little shelves up the face */
   steps.sort((p,q)=>p.lv-q.lv);
   // the pieces: the face as one piece standing on its foot, the top laid flat in short slices (drawn row by row: one far below the view would not be)
@@ -11272,6 +11274,22 @@ function hlBeside(R){if(!R.cliff||R.flat||!HLT||!HLT.hs||!P)return false;const p
 function hlLv(k){return HLT.hs[k]||(HLT.hi&&(HLT.br[k]>>(HLT.hi-1)&1)?HLT.hi*4+2:LDG.E[k]*2)}/* height in half tiles */
 function hlTier(a,b){if(!HLT||!LDG||LDG.F!==HLT.F&&LDG.F!==HLT.F2)return;hlBrKeep();if(b!==undefined&&a!==b&&!P.drop&&(HLT.hs[a]||HLT.hs[b])&&Math.abs(hlLv(a)-hlLv(b))===1){P.hop=Math.max(P.hop||0,.17);sfx('step')}/* a hop up or down a half-tile step */if(!(HLT.hi&&(HLT.br[a]>>(HLT.hi-1)&1)))HLT.hi=HLT.E0[a]>=5?2:HLT.E0[a]>=3?1:0;LDG.E=[HLT.E0,HLT.E1,HLT.E2][HLT.hi];LDG.F=HLT.hi===2?HLT.F2:HLT.F}
 // a half-tile step: a little shelf of the cap's stuff, its pale rim to the front and a half-tile riser of gills under it
+// a spur's look, worked out once for the whole lobe: each pixel is a terrace top (dark, its edge traced in the lit rim like a plateau's) or the
+// face below a terrace's edge (the cliff's own strata, half a tile tall for each half level it drops), sinking into the dark where it meets the ground
+function hlSpurBake(SP){if(SP.pix)return SP.pix;const X0=SP.x0*16-8,Y0=SP.ya*16-4,PW=(SP.x1-SP.x0+1)*16+16,PH=(SP.yz-SP.ya+2)*16+16,cls=new Int8Array(PW*PH),lv=new Int8Array(PW*PH),col=new Int16Array(PW*PH).fill(-1),own=new Int16Array(PW*PH).fill(-1),rim=new Uint8Array(PW*PH);
+  const inS=(gx,gy)=>{const fx=gx/16-.5-SP.x0,fy=gy/16-.5-SP.ya,ix=Math.floor(fx),iy=Math.floor(fy),u=fx-ix,v=fy-iy,g=(i,j)=>i<0||j<0||i>=SP.TW||j>SP.yz-SP.ya?0:SP.inT[i+j*SP.TW];return(g(ix,iy)*(1-u)+g(ix+1,iy)*u)*(1-v)+(g(ix,iy+1)*(1-u)+g(ix+1,iy+1)*u)*v+(gVN(gx/7,gy/7,SP.sd+3)-.5)*.3>.5};
+  for(let py=0;py<PH;py++)for(let px=0;px<PW;px++){const gx=X0+px,gy=Y0+py,q=px+py*PW,tx=gx>>4,ty=gy>>4,k=tx+ty*W;if(inS(gx,gy)){cls[q]=1;lv[q]=SP.lvAt(gx,gy)}else if(!HLT.hs[k]&&(HLT.F[k]||HLT.E0[k]*2===SP.gl)&&ty>=SP.ya){cls[q]=2;lv[q]=SP.gl}}/* 1 the spur, 2 the open ground round it */
+  for(let px=0;px<PW;px++){let fe=-1,fl=0,fo=-1;for(let py=0;py<PH;py++){const q=px+py*PW;if(!cls[q]){fe=-1;continue}const L=lv[q],up=py?q-PW:-1;if(up>=0&&cls[up]===1&&lv[up]>L){const e=py+(lv[up]-L)*8;if(e>fe){fe=e;fl=lv[up];fo=(Y0+py-1)>>4}}
+      if(py<fe&&L<fl){const d=fe-py;own[q]=fo;const fd=py-(fe-(fl-L)*8);col[q]=d===1?-2:cls[q]===2&&d<=3&&((px+py)&1)?-3:fd<2?2:1}/* the face under an edge; -2 its dark foot, -3 dithered away into the ground */
+      else if(cls[q]===1){own[q]=(Y0+py)>>4;let d=9;for(let r=1;r<=3&&d>3;r++)for(const[a,b]of[[0,r],[r,0],[-r,0],[0,-r]]){const xx=px+a,yy=py+b;if(xx<0||yy<0||xx>=PW||yy>=PH)continue;const o=xx+yy*PW;if(!cls[o]||lv[o]<L){d=r;break}}
+        col[q]=d<=1?3:(ghs(X0+px,Y0+py,SP.sd+7)<.035?1:-1);if(d<=1)rim[q]=1}}}/* the top: dark with a little grit, its edges lit all round */
+  return SP.pix={X0,Y0,PW,PH,col,own,rim}}
+function gSpurArt(R){if(R.cart)return R.cart;const B=hlSpurBake(R.spur),{PW,PH,col,own,rim}=B,c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d'),id=g.createImageData(PW,PH),D=id.data;
+  const rc=document.createElement('canvas');rc.width=PW;rc.height=PH;const rg=rc.getContext('2d'),rd=rg.createImageData(PW,PH),RD=rd.data;let any=0;
+  for(let q=0;q<PW*PH;q++){if(own[q]!==R.y||col[q]===-3)continue;const v=col[q],C=v>=100?(v-105<0?[4,4,5]:HL_R[v-105]):v===-2?HL_R[0]:v<0?[4,4,5]:HL_R[v];D[q*4]=C[0];D[q*4+1]=C[1];D[q*4+2]=C[2];D[q*4+3]=255;if(rim[q]){RD[q*4]=78;RD[q*4+1]=30;RD[q*4+2]=62;RD[q*4+3]=255;any=1}}
+  g.putImageData(id,0,0);rg.putImageData(rd,0,0);return R.cart={c,W0:PW,H0:PH,ay:(R.y+.5)*16-B.Y0,hz:1,rim:any?rc:null}}
+// the cliff's face gives way to a spur where one comes out of it
+function hlSpurCut(T,W0,H0,ox,oy){for(const SP of HLSP){const B=hlSpurBake(SP);if(ox+W0<=B.X0||ox>=B.X0+B.PW||oy+H0<=B.Y0||oy>=B.Y0+B.PH)continue;for(let py=0;py<H0;py++)for(let px=0;px<W0;px++){const bx=ox+px-B.X0,by=oy+py-B.Y0;if(bx<0||by<0||bx>=B.PW||by>=B.PH)continue;if(B.col[bx+by*B.PW]!==-1||B.own[bx+by*B.PW]>=0)T[px+py*W0]=-1}}}
 function gStepArt(R){if(R.cart)return R.cart;if(R.inStair){const c=document.createElement('canvas');c.width=c.height=1;return R.cart={c,W0:1,H0:1,ay:0,hz:0}}if(R.blobs)return gStairArt(R);const W0=R.w*16,H0=16+10,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,rn=gRng(R.sd);
   const put=(x,y,C)=>{if(x<0||y<0||x>=W0||y>=H0)return;const q=(x+y*W0)*4;D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255};
   const cx=(W0-1)/2+(rn()-.5)*W0*.18,hl=cx-1,hr=W0-2-cx,ph=rn()*6,dy0=Math.round((rn()-.5)*3),wb=px=>Math.round(Math.sin(px/7+ph)*1.6+Math.sin(px/3.1+ph*2)*.7)+dy0;/* lopsided, never two alike */
