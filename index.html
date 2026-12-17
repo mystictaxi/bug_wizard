@@ -5730,7 +5730,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
       if(ld<.6&&lx!==P.x){killMite(m);continue}const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){killMite(m);continue}m.x=clamp(m.x,.3,W-.3);m.y=clamp(m.y,.3,H-.3);if(m.kind!=='moth'&&Math.hypot(P.x-m.x,P.y-m.y)<m.r+.28)hurtPlayer(1);continue}/* moths are harmless */
     if(m.scout&&!APM/* approach moths just drift, they never come for you */&&!m.calm&&(Math.hypot(P.x-m.x,P.y-m.y)<5.5||(lure&&Math.hypot(bait.x-m.x,bait.y-m.y)<5)))m.scout=false;
     const zn=m.nest&&m.nest.state==='active'?m.nest:null,LEASH=ZONE_R+2,dn=zn?Math.hypot(m.x-zn.fx,m.y-zn.fy):0,pIn=zn?(zn.bossOnly||zn.cleanup||(zn.cells?zn.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):Math.hypot(P.x-zn.fx,P.y-zn.fy)<LEASH+1.5)):true;if(zn&&zn.cleanup){m.scout=false;m.ring=null}
-    let[dx,dy]=zn&&!pIn?(()=>{if(dn>LEASH-1.5)return dirTo(m.x,m.y,zn.fx,zn.fy);m.wa=(m.wa??Math.random()*6.283)+rnd(-1,1)*dt*2.5;const ox=zn.fx+Math.cos(m.wa)*LEASH*.6,oy=zn.fy+Math.sin(m.wa)*LEASH*.6;return dirTo(m.x,m.y,ox,oy)})():m.scout?(()=>{m.wT=(m.wT??rnd(.6,1.2))-dt;m.wcd=(m.wcd||0)-dt;if(m.wT<=0){const moved=Math.hypot(m.x-(m.wx??m.x+9),m.y-(m.wy??m.y));m.wx=m.x;m.wy=m.y;m.wT=rnd(.8,1.4);if(moved<.2)m.wa+=rnd(1.2,2.4)}/* blocked for a while: try another way (checked now and then, not every step, or it spins on the spot) */m.wa+=rnd(-1,1)*dt*.8;if(m.wcd<=0&&wetTile(m.x+Math.cos(m.wa)*(m.r+.45),m.y+Math.sin(m.wa)*(m.r+.45))){m.wa+=Math.PI+rnd(-.7,.7);m.wcd=1}/* turns back at a pond's edge, once, then walks off */return[Math.cos(m.wa)*.55,Math.sin(m.wa)*.55]})():LDG&&!lure?steerH(m.x,m.y,gx,gy)/* the ledges: round by the ways up, never at a face */:steer(m.x,m.y,lure?fieldB:fieldP,gx,gy);
+    let[dx,dy]=zn&&!pIn?(()=>{if(dn>LEASH-1.5)return dirTo(m.x,m.y,zn.fx,zn.fy);m.wa=(m.wa??Math.random()*6.283)+rnd(-1,1)*dt*2.5;const ox=zn.fx+Math.cos(m.wa)*LEASH*.6,oy=zn.fy+Math.sin(m.wa)*LEASH*.6;return dirTo(m.x,m.y,ox,oy)})():m.scout?(()=>{m.wT=(m.wT??rnd(.6,1.2))-dt;m.wcd=(m.wcd||0)-dt;if(m.wT<=0){const moved=Math.hypot(m.x-(m.wx??m.x+9),m.y-(m.wy??m.y));m.wx=m.x;m.wy=m.y;m.wT=rnd(.8,1.4);if(moved<.2)m.wa+=rnd(1.2,2.4)}/* blocked for a while: try another way (checked now and then, not every step, or it spins on the spot) */m.wa+=rnd(-1,1)*dt*.8;if(m.wcd<=0&&wetTile(m.x+Math.cos(m.wa)*(m.r+.45),m.y+Math.sin(m.wa)*(m.r+.45))){m.wa+=Math.PI+rnd(-.7,.7);m.wcd=1}/* turns back at a pond's edge, once, then walks off */return[Math.cos(m.wa)*.55,Math.sin(m.wa)*.55]})():steer(m.x,m.y,lure?fieldB:fieldP,gx,gy);
     if(BF&&m.kind==='milli'&&m.nest===BF.n&&!m.fly){const dP=Math.hypot(P.x-m.x,P.y-m.y)||.01;
       if(BF.boss&&BF.boss.stunT>0){dx=(m.x-P.x)/dP;dy=(m.y-P.y)/dP;m.chg=0}
       else if(m.lay&&!m.lay.end){const L=m.lay,dl=Math.hypot(L.x-m.x,L.y-m.y);if(dl>1.1){[dx,dy]=steer(m.x,m.y,L.field,L.x,L.y)}else{const a=t*2.5+m.ph;dx=Math.cos(a)*.25;dy=Math.sin(a)*.25}}
@@ -5742,7 +5742,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
     if(!m.fly&&litH.length)for(const hh of litH){if(hh.sc&&zn)continue;/* a nest fight's bugs don't shy from a door's cresset */const ex=m.x-hh.x,ey=m.y-hh.y,e=Math.hypot(ex,ey)||.01;if(e<hh.r){const w=Math.min(1,(1-e/hh.r)*1.6+.25);dx=dx*(1-w)+ex/e*w*1.6-ey/e*w*.35;dy=dy*(1-w)+ey/e*w*1.6+ex/e*w*.35;m.scared=1;if(!APM&&!m.calm)m.scout=false}}
     const gait=!m.fly&&m.kind!=='slug'&&m.kind!=='flea'&&m.kind!=='milli'&&!(zn&&zn.cleanup);let vx,vy;if(gait){m.gt=(m.gt??rnd(0,.4))-dt;if(m.gt<=0){m.paused=!m.paused&&Math.random()<.8;m.gt=m.paused?rnd(.07,.28):rnd(.2,.6);m.zig=rnd(-.75,.75);if(m.paused&&Math.random()<.5)m.h+=rnd(-.5,.5)}const ca=Math.cos(m.zig||0),sa=Math.sin(m.zig||0);vx=dx*ca-dy*sa;vy=dx*sa+dy*ca;m.gm=m.paused?.06:1.3}else{const j=Math.sin(t*(m.fly?5:3.1)+m.ph)*(m.fly?1.1:.7);vx=dx+(-dy)*j;vy=dy+dx*j;m.gm=1}if(m.orbit){vx+=-dy*m.orbit*.9;vy+=dx*m.orbit*.9}if(m.kind==='milli'&&!m.calm&&!m.giant){const dP=Math.hypot(P.x-m.x,P.y-m.y);if(dP<4.5){const sw=(1.7*(1-dP/4.5)+.35)*m.sw,inw=dP<1.4?.35:1;vx=dx*inw-dy*sw;vy=dy*inw+dx*sw}}
     {const gx0=Math.floor(m.x/SEPC),gy0=Math.floor(m.y/SEPC);for(let gy=gy0-1;gy<=gy0+1;gy++)for(let gx=gx0-1;gx<=gx0+1;gx++){const A=SEPG.get(gx*65536+gy);if(A)for(const o of A){if(o._ix<=i||o.dead||o.fly!==m.fly||o.air||o.dig)continue;const ex=m.x-o.x,ey=m.y-o.y,e2=ex*ex+ey*ey;if(e2<.2&&e2>1e-6){const e=Math.sqrt(e2),f=(.45-e)*2.2;m.x+=ex/e*f*dt;m.y+=ey/e*f*dt;o.x-=ex/e*f*dt;o.y-=ey/e*f*dt}}}}
-    {const vl=Math.hypot(vx,vy)||1,fi=fidx(m.x,m.y),sl=fi<0||m.fly?0:Math.min(1,slick[fi]),stc=fi<0||m.fly?0:Math.min(1,sticky[fi]),spd=m.sp*(m.gm||1)*nestK(m.nest,NEST_SPD)*(zn&&zn.cleanup?1.6:1)*(m.scared?1.7:1)*(m.fleeT>0?1.9:1)*(m.chg>0?1.7:1)*(BF&&m.kind==='milli'&&m.nest===BF.n&&BF.boss&&BF.boss.stunT>0?1.5:1)*(lvl&&fi>=0&&lvl[fi]===1&&!stair[fi]?.4:1)*(m.clb===1?.8*(.45+.55*Math.max(0,Math.sin(t*10+m.ph))):m.clb===2?.85:1)/* up a ledge's face: slower, in bursts */*(1-stc*(m.kind==='sticky'||m.kind==='slug'?0:.82)),grip=m.kind==='flea'&&m.hz>.2?2:(gait?18-sl*16.5:10-sl*8.8);
+    {const vl=Math.hypot(vx,vy)||1,fi=fidx(m.x,m.y),sl=fi<0||m.fly?0:Math.min(1,slick[fi]),stc=fi<0||m.fly?0:Math.min(1,sticky[fi]),spd=m.sp*(m.gm||1)*nestK(m.nest,NEST_SPD)*(zn&&zn.cleanup?1.6:1)*(m.scared?1.7:1)*(m.fleeT>0?1.9:1)*(m.chg>0?1.7:1)*(BF&&m.kind==='milli'&&m.nest===BF.n&&BF.boss&&BF.boss.stunT>0?1.5:1)*(lvl&&fi>=0&&lvl[fi]===1&&!stair[fi]?.4:1)*(m.clb===1?.5*(.35+.65*Math.max(0,Math.sin(t*10+m.ph))):m.clb===2?.45:1)/* on a ledge's face: slow, up in scrabbling bursts, down carefully */*(1-stc*(m.kind==='sticky'||m.kind==='slug'?0:.82)),grip=m.kind==='flea'&&m.hz>.2?2:(gait?18-sl*16.5:10-sl*8.8);
      if(m.kind==='milli'){const wv=Math.sin(t*3+m.ph)*.7;const ca=Math.cos(wv),sa=Math.sin(wv),vx2=vx*ca-vy*sa,vy2=vx*sa+vy*ca;vx=vx2;vy=vy2}
      m.vx+=(vx/vl*spd-m.vx)*Math.min(1,grip*dt);m.vy+=(vy/vl*spd-m.vy)*Math.min(1,grip*dt);m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.tr){const lp=m.tr[m.tr.length-1];if(!lp||Math.hypot(lp[0]-m.x,lp[1]-m.y)>.04){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}}
      if(!(gait&&m.paused)){let dh=Math.atan2(vy,vx)-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*(gait?20:10))}m.spd=Math.hypot(m.vx,m.vy);m.step+=dt*m.spd*10;
@@ -6346,7 +6346,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
       if(pv<1){ctx.globalAlpha=pv}if(gp){/* on the art grid */const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(spr,Math.round((X(xx)-w/2)/u)*u,Math.round((Y(yy)-w/2)/u)*u,w,w);ctx.imageSmoothingEnabled=sm}else ctx.drawImage(spr,Math.round((X(xx)-w/2)*dpr)/dpr,Math.round((Y(yy)-w/2)*dpr)/dpr,w,w);ctx.globalAlpha=1;(m._sg||(m._sg=[]))[q]=pv<1?null:[xx,yy,spr,aa]}m._sn=L+1};
   
   /* outdoors each crawler is drawn in its own row with the grass, the trees and the ledges' faces (drawGardenRow), like the player and the beetles: one up on a ledge stands over its face, one below it in front */
-  const drawOneMite=m=>{const hc=m.hole&&holeClip(m.hole);if(m.larva){if(!(m.spr&&m.spr.e))drawLarva(m)/* in the air out of the head's mouth: drawn with the head (skullQueue) */}else if(m.kind==='milli'&&!m.skin)drawMilli(m);else{const pv=pitVis(m.x,m.y);if(pv>.02){if(pv<1)ctx.globalAlpha=pv;if(PO().bugs&&m.kind!=='flea'&&(m.hole||pv<1)){const s=(m.skin?SKIN_R[m.skin]:m.r)*TS;ctx.fillStyle='rgba(0,0,4,.5)';ctx.beginPath();ctx.ellipse(X(m.x),Y(m.y)+s*.35,s*1.6,s*1.15,0,0,6.283);ctx.fill()}drawMite(m.skin?skinView(m):m);ctx.globalAlpha=1}}if(hc)ctx.restore()};draw.miteFn=drawOneMite;
+  const drawOneMite=m=>{const hc=m.hole&&holeClip(m.hole);if(m.larva){if(!(m.spr&&m.spr.e))drawLarva(m)/* in the air out of the head's mouth: drawn with the head (skullQueue) */}else if(m.kind==='milli'&&!m.skin){drawMilli(m);if(m.giant&&m.hp<m.max&&m.hp>0){const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0);(draw.fbars||(draw.fbars=[])).push([gx0+Math.round((X(m.x)-gx0)/u)*u,gy0+Math.round((Y(m.y)-u*16-gy0)/u)*u,m.hp/m.max])/* a forest centipede: a life bar over its head once hurt */}}else{const pv=pitVis(m.x,m.y);if(pv>.02){if(pv<1)ctx.globalAlpha=pv;if(PO().bugs&&m.kind!=='flea'&&(m.hole||pv<1)){const s=(m.skin?SKIN_R[m.skin]:m.r)*TS;ctx.fillStyle='rgba(0,0,4,.5)';ctx.beginPath();ctx.ellipse(X(m.x),Y(m.y)+s*.35,s*1.6,s*1.15,0,0,6.283);ctx.fill()}drawMite(m.skin?skinView(m):m);ctx.globalAlpha=1}}if(hc)ctx.restore()};draw.miteFn=drawOneMite;
   if(!gard)for(const m of mites)if(!m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m))drawOneMite(m);
   drawSupplyFloor();
   
@@ -10538,7 +10538,7 @@ function stridHurt(S,d,fl){if(S.dead)return;if(S.big&&fl&&S.st===2)return;/* mid
 // LEDGES (the forest): raised ground in terraces. A ledge runs the width of the forest on a broad curve; the ground north of it stands 1 or 2 tiles
 // higher, and its south face (rough rock, roots hanging from the turf lip, moss) fills the tile rows below the lip: a face h tiles high covers h rows
 // (the 3/4 view: east, west and north faces don't show). You go down by walking off the lip (a hop to the foot; off the tall cliff (LDG_HURT) you lose two points of life, also when
-// knocked off) and up only by a ramp (the trail's slope, or root steps). Bugs can't climb the faces either: they go round by the ways up, and hop down off a lip (Dec 16).
+// knocked off) and up only by a ramp (the trail's slope, or root steps). Bugs crawl up and down the faces, slowly, nose up or down, in scrabbling bursts, drawn over the rock; a wanderer turns back at a lip (Dec 16).
 // LDG: E elevation (tiles), F face row (1 under the lip .. h, 0 none), FH the face's height, RP ramp (1 the trail's slope, 2 root steps), runs (face art), ramps.
 let LDG=null;
 const LDG_PUSH=.4,LDG_LEAN=[.3,.5];/* seconds of pushing into a lip before you go over it */
@@ -10613,13 +10613,16 @@ function ldgPlayer(a,b,dt){if(!LDG)return;
   P.lipT=0;
   let k=b;while(LDG.F[k]&&!LDG.RP[k])k+=W;const h=LDG.F[b]?LDG.FH[b]:LDG.E[a]-LDG.E[b],T=.2+.11*h;
   P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1:LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
-// bugs and the ledges: a face stops them; off a lip they hop down (ldgMite, ldgDropM)
-function ldgMite(m,dt){const a=Math.floor(m.pbx)+Math.floor(m.pby)*W,b=Math.floor(m.x)+Math.floor(m.y)*W;m.clb=0;if(a===b)return;const k=ldgOk(a,b);
-  /* bugs take the ledges as the player does: a face stops them (they go round by the ways up), and off a lip they hop down to the foot.
-     One just wandering turns back at a lip instead, like at a pond's edge, so the terraces keep their bugs */
-  if(k===0||(k===2&&m.scout&&!m.fleeT)){const bx=Math.floor(m.x)+Math.floor(m.pby)*W,by=Math.floor(m.pbx)+Math.floor(m.y)*W;if(ldgOk(a,bx)===1)m.y=m.pby;else if(ldgOk(a,by)===1)m.x=m.pbx;else{m.x=m.pbx;m.y=m.pby}
-    if(m.wa!=null&&m.scout&&!(m.wcd>0)){m.wa+=Math.PI+rnd(-.7,.7);m.wcd=1}return}
-  if(k===2){let q=b;while(LDG.F[q]&&!LDG.RP[q])q+=W;const h=LDG.F[b]?LDG.FH[b]:Math.max(1,LDG.E[a]-LDG.E[b]);m.drop={y0:m.y,y1:LDG.F[b]?Math.max(m.y,Math.floor(q/W)+.4):m.y,dx:clamp(m.vx*.12,-.3,.3),t:0,T:.16+.09*h}}}
+// bugs and the ledges: they crawl up and down a face, slowly (ldgMite; ldgDropM is a hop down, unused now)
+function ldgMite(m,dt){const F=LDG.F,RP=LDG.RP,a=Math.floor(m.pbx)+Math.floor(m.pby)*W,b=Math.floor(m.x)+Math.floor(m.y)*W;
+  if(a!==b){const k=ldgOk(a,b);
+    /* at a lip: one after you crawls down over it; one just wandering turns back, like at a pond's edge, so the terraces keep their bugs */
+    if(k===2&&!(F[a]&&!RP[a])&&m.scout&&!m.fleeT){m.x=m.pbx;m.y=m.pby;if(m.wa!=null&&!(m.wcd>0)){m.wa+=Math.PI+rnd(-.7,.7);m.wcd=1}return}
+    /* anything else a walker can't do is a face: bugs crawl up and down it (below) */}
+  /* on a face: nose up (or down), slower, in scrabbling bursts (update.js speed), grit trickling from under it; drawn in its row, over the rock */
+  const k=Math.floor(m.x)+Math.floor(m.y)*W,on=F[k]&&!RP[k];m.clb=on?(m.vy<-.05?1:2):0;if(!on)return;
+  const th=m.clb===1?-1.5708:1.5708;let dh=th-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*10);m.vx*=1-Math.min(1,dt*5);
+  if(m.clb===1&&Math.random()<dt*7)parts.push({x:m.x+rnd(-.12,.12),y:m.y+.15,vx:rnd(-.2,.2),vy:rnd(1.2,2.4),life:rnd(.25,.5),c:'#4a4a5e',s:.05})}
 function ldgDropM(m,dt){const D=m.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);m.x+=D.dx*dt/D.T;m.y=D.y0+(D.y1-D.y0)*s*s;m.spd=0;if(m.tr){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}
   if(s>=1){m.drop=null;m.pbx=m.x;m.pby=m.y;m.vx*=.3;m.vy=0;for(let q=0;q<4;q++)parts.push({x:m.x+rnd(-.2,.2),y:m.y+.1,vx:rnd(-1,1),vy:rnd(-.4,0),life:rnd(.25,.45),c:'#55536a',s:.05})}}
 // ---- the art: per run, one canvas in art px (16 per tile), TOP px of turf lip above the lip line, the face, BOT px of rubble below its foot ----
@@ -11749,7 +11752,7 @@ function milliSprite(Rr,ai,fr,type){const key=((Rr*16+ai)*4+fr)*3+type;let c=MSP
 // bites (strike). Keeps out of water like every forest crawler but the striders. Placed once when the forest is built, so a death puts them
 // back where they began (death-reset.js snapshots mites).
 piece('forest_centipede',{kind:'bug',label:"Forest centipede",studio:['gmilli'],drawnBy:'drawMite'});
-const GMIL={N:5/* in the forest */,SC:3/* three times the small one's length */,ART:1.5/* its plates drawn half again as big as at SC 2 */,HP:40,FLAME:.25/* each flame hit's share: about two seconds in the flame */,SP:1.35/* walking */,HUNT:1.9/* after you */,SEE:8/* notices you this near, in sight */,LOSE:20/* gives up past this */,
+const GMIL={N:5/* in the forest */,SC:3/* three times the small one's length */,ART:1.5/* its plates drawn half again as big as at SC 2 */,HP:110,FLAME:.25/* each flame hit's share: about seven seconds in the flame */,SP:1.35/* walking */,HUNT:1.9/* after you */,SEE:8/* notices you this near, in sight */,LOSE:20/* gives up past this */,
   REACH:2/* rears when this near */,WIND:.45,STRIKE:.22,LUNGE:9.5,BITE:2,CD:1.6,BACK:.7,START:24/* none this near where you come in */,GAP:16/* apart */};
 /* turn a fresh millipede into a giant one */
 function gmilliMake(m){m.giant=1;m.sc=GMIL.SC;m.r=.34;m.hp=m.max=GMIL.HP;m.sp=GMIL.SP;m.segN=7+Math.floor(Math.random()*2);m.sw=0;m.orbit=0;m.gst=null;m.gcd=0;m.calm=0;return m}
@@ -11763,12 +11766,12 @@ function gmilliStep(m,dt){if(m.hp<=0){killMite(m);return true}m.gcd=Math.max(0,(
   if(m.scout&&d<GMIL.SEE&&sightClr(P.x,P.y,m.x,m.y))m.scout=false;/* seen you: on the hunt */
   if(!m.scout&&!m.gst&&d>GMIL.LOSE){m.scout=true;m.wa=Math.atan2(-dy,-dx)}/* lost you: back to wandering */
   m.sp=m.scout?GMIL.SP:GMIL.HUNT;
-  if(!m.gst){if(m.scout||m.gcd>0||d>GMIL.REACH||P.hp<=0||!sightClr(P.x,P.y,m.x,m.y))return false;m.gst='wind';m.gk=0;m.ux=dx/d;m.uy=dy/d;sfx('skit')}
+  if(!m.gst){if(m.clb||m.scout||m.gcd>0||d>GMIL.REACH||P.hp<=0||!sightClr(P.x,P.y,m.x,m.y))return false;m.gst='wind';m.gk=0;m.ux=dx/d;m.uy=dy/d;sfx('skit')}
   m.gk+=dt;m.vx=m.vy=0;m.spd=0;
   if(m.gst==='wind'){/* rears up, head turning after you, legs still */const a=Math.atan2(dy,dx);let dh=a-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*8);m.ux=Math.cos(m.h);m.uy=Math.sin(m.h);
     if(m.gk>=GMIL.WIND){m.gst='strike';m.gk=0;m.hit=0}return true}
   /* the lunge: a short dash along the line it reared on, the bite landing if you're still in front of it */
-  const ox=m.x,oy=m.y;m.x+=m.ux*GMIL.LUNGE*dt;m.y+=m.uy*GMIL.LUNGE*dt;pushSolidM(m,m.r);if(gard&&gard.wet)pushWater(m,m.r);if(LDG&&m.pbx!=null){ldgMite(m,dt);if(m.drop){m.gst=null;m.gcd=GMIL.CD;return true}}m.pbx=m.x;m.pby=m.y;m.vx=(m.x-ox)/dt;m.vy=(m.y-oy)/dt;m.spd=Math.hypot(m.vx,m.vy);
+  const ox=m.x,oy=m.y;m.x+=m.ux*GMIL.LUNGE*dt;m.y+=m.uy*GMIL.LUNGE*dt;pushSolidM(m,m.r);if(gard&&gard.wet)pushWater(m,m.r);if(LDG&&m.pbx!=null){ldgMite(m,dt);if(m.clb){m.gst=null;m.gcd=GMIL.CD;return true}/* no lunging off a ledge: it crawls */}m.pbx=m.x;m.pby=m.y;m.vx=(m.x-ox)/dt;m.vy=(m.y-oy)/dt;m.spd=Math.hypot(m.vx,m.vy);
   if(m.tr){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}
   const hx=m.x+m.ux*m.r,hy=m.y+m.uy*m.r;if(!m.hit&&Math.hypot(P.x-hx,P.y-hy)<.65){m.hit=1;hurtPlayer(GMIL.BITE);P.vx+=m.ux*3;P.vy+=m.uy*3;m.gk=GMIL.STRIKE/* the bite ends the lunge */}
   if(m.gk>=GMIL.STRIKE){m.gst=null;m.gcd=GMIL.CD;m.fleeT=GMIL.BACK;m.fleeX=P.x;m.fleeY=P.y/* backs off a moment after a lunge: the opening to burn it */}return true}
