@@ -46,7 +46,7 @@ function candleTick(dt){// candle burns down; fireplaces relight it; the flame l
 const chopHits=new Map();
 function chopTick(){// candlelit: the sword hacks through closet doors and webs, 3 hits each
   if(P.swordCd>0||introT>0)return;
-  if(!P.snare){/* caught in a web: cutting free comes first (a bug in reach still gets the swing, above) */for(const m of mites)if(!m.dead&&!(m.climb>0)&&Math.hypot(m.x-P.x,m.y-P.y)<1.7)return;for(const b of beetles)if(Math.hypot(b.x-P.x,b.y-P.y)<1.9)return;for(const f of foes)if(Math.hypot(f.x-P.x,f.y-P.y)<1.9)return}
+  if(!P.snare){/* caught in a web: cutting free comes first (a bug in reach still gets the swing, above) */for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.calm&&Math.hypot(m.x-P.x,m.y-P.y)<1.7)return;for(const b of beetles)if(Math.hypot(b.x-P.x,b.y-P.y)<1.9)return;for(const f of foes)if(Math.hypot(f.x-P.x,f.y-P.y)<1.9)return}
   let tg=null,bd=1.45;const x0=Math.floor(P.x),y0=Math.floor(P.y);
   if(P.snare){let hd=9;for(const k of webHeld(P.x,P.y)){const x=k%W+.5,y=((k/W)|0)+.5,d=Math.hypot(x-P.x,y-P.y);if(d<hd){hd=d;tg={k,web:1,x,y}}}}
   if(!tg)  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=x0+a,y=y0+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W,d=Math.hypot(x+.5-P.x,y+.5-P.y);
