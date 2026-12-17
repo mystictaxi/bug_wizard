@@ -87,7 +87,7 @@ function inspItems(){const I=inspIdx(),out=[],T=TS;
   if(typeof gard!=='undefined'&&gard&&gard.crag&&gard.bw){const n0=out.length;add(PIECES.bog_mud,'bog_mud',0,0,VW,VH,-1e6,camX,camY);if(out.length>n0)out[n0].hit=(i,j)=>bogSoft(i+j*W)}
   // creatures: on top of everything else
   const cre=(p,id,x,y,r,h)=>add(p,id,X(x)-r*T,Y(y)-r*T-(h||0)*T,X(x)+r*T,Y(y)+r*T,1e6+y,x,y,1);
-  for(const m of mites||[])if(!m.dead)cre(m.larva?PIECES.larva:m.giant?PIECES.giant_millipede:I.bug[m.kind],m.larva?'larva':m.giant?'giant_millipede':m.kind,m.x,m.y,Math.max(.35,m.r*1.6));
+  for(const m of mites||[])if(!m.dead)cre(m.larva?PIECES.larva:m.giant?PIECES.forest_centipede:I.bug[m.kind],m.larva?'larva':m.giant?'forest_centipede':m.kind,m.x,m.y,Math.max(.35,m.r*1.6));
   for(const f of foes||[])cre(I.bug[f.kind],f.kind,f.x,f.y,.9,.4);
   for(const b of beetles||[])cre(I.bug.beetle,'beetle',b.x,b.y,1.2);
   for(const c of cents||[])if(c.segs&&c.segs[0])cre(I.bug.centipede,'centipede',c.segs[0].x,c.segs[0].y,1);else if(c.x!==undefined)cre(I.bug.centipede,'centipede',c.x,c.y,1);
