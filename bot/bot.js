@@ -493,7 +493,7 @@ function look(){const W=E.W,H=E.H,N=W*H;if(!st.seen||st.seen.length!==N){st.seen
   for(const[lx,ly,lr]of Ls){if(D(lx,ly,P.x,P.y)>R*2.5+lr)continue;for(let y=Math.floor(ly-lr);y<=ly+lr;y++)for(let x=Math.floor(lx-lr);x<=lx+lr;x++)if(D(x+.5,y+.5,lx,ly)<=lr&&D(x+.5,y+.5,P.x,P.y)<=R*2.5)tryT(x,y)}
   /* things that come into sight are remembered (a pickup dropped somewhere already seen is not known until it is seen) */
   /* after a death the map's boosts lie where they began: one where it had looked before is remembered (death-reset.js) */if((P.deaths||0)!==(st.dN??0)){st.dN=P.deaths||0;let n=0;for(const d of E.drops)if(d.kind==='mod'&&!st.ko.has(d)&&st.seen[Math.floor(d.x)+Math.floor(d.y)*W]){st.ko.add(d);n++}if(n)log(`woke: ${n} boost${n>1?'s':''} back where it saw them`)}
-  for(const d of E.drops)if(!st.ko.has(d)&&vis(d.x,d.y))st.ko.add(d);for(const c of E.crates||[])if(!st.ko.has(c)&&vis(c.x,c.y))st.ko.add(c);for(const f of E.folk||[])if(!st.ko.has(f)&&vis(f.x,f.y))st.ko.add(f);
+  for(const d of E.drops){if(!st.ko.has(d)&&vis(d.x,d.y))st.ko.add(d);if(d.kind==='mod'&&!d.hid&&(d.rise||0)>=1&&st.ko.has(d)&&vis(d.x,d.y))(st.orbs||(st.orbs=new Set())).add(d)}/* the boosts it has seen out in the open, for the run's report */for(const c of E.crates||[])if(!st.ko.has(c)&&vis(c.x,c.y))st.ko.add(c);for(const f of E.folk||[])if(!st.ko.has(f)&&vis(f.x,f.y))st.ko.add(f);
   for(const e of (E.ev('typeof skulls!=="undefined"?skulls:[]')||[]))if(!e.studio&&e.st!=='dead'&&!(e.st==='under'||(e.sk||0)>.5)&&vis(e.x,e.y)){if(!st.headAt)log('saw the head');st.headAt=[e.x,e.y];st.ko.add(e)}
   for(const n of E.nests){if(st.kn.has(n)||n.bossOnly||n.isQueen)continue;if(D(n.fx,n.fy,P.x,P.y)<R+2&&(E.losClear(P.x,P.y,n.fx,n.fy+1)||E.losClear(P.x,P.y,n.fx,n.fy))){st.kn.add(n);log(`found a nest (${n.key}) — ${st.kn.size} of ${E.nests.filter(q=>!q.bossOnly&&!q.isQueen).length} found`)}}}
 /* the bog's tower (once seen): lay planks out across its moat in a straight line from where the walk ends, running back to the
@@ -674,7 +674,7 @@ function brCands(){const P=E.P,c=[],W=E.W,off=k=>BR.off&&BR.off.get(k)>E.t;
   {const b=E.ev('L1.bell'),sc=E.ev('L1.secret&&{st:L1.secret.st}');if(b&&b.rung&&sc&&sc.st!=='shut'&&!st.holdY)add('wall','wall',b.x,b.y,-500);
     if(b&&!b.rung&&st.seen[Math.floor(b.x)+Math.floor(b.y)*W]&&E.ev('!!(L1.secret&&L1.secret.st==="shut")'))add('bell','bell',b.x,b.y+.6,E.ev('!!(L1.church&&L1.church.woke)')?-400:(BR.hints||[]).some(h=>/bell/.test(h))?-100:40)/* told of the rope by the survivor: it goes and rings it */}/* the dead up and after it: the bell draws them off, so it goes for the rope first */
   const fuelOn=E.ev('fuelOn()');for(const d of E.drops){if(d.life<=0||!kd(d))continue;
-    if(d.kind==='mod'&&!d.hid&&(d.rise||0)>=1&&pd(d.x,d.y)<70)add('orb',d,d.x,d.y,-20);
+    if(d.kind==='mod'&&!d.hid&&(d.rise||0)>=1&&pd(d.x,d.y)<150)add('orb',d,d.x,d.y,-60)/* a boost it has seen: well worth a detour, as a player sees it */;
     else if(d.kind==='fuel'&&fuelOn){const room=100-P.fuel;if(P.fuel<30)add('fuel',d,d.x,d.y,-300);else if(room>=d.v*.8)add('fuel',d,d.x,d.y,-10)}
     else if(d.kind==='kit'&&(P.kits||0)<3)add('kit',d,d.x,d.y,P.pois>=100&&!P.kits?-400:P.pois>70?-60:-15)/* a cure kit it has seen: worth a detour, a long one once the poison is eating it */
     else if(d.kind==='bombs'&&E.charges<(E.MAXB||5))add('bombs',d,d.x,d.y,-10)}
@@ -707,7 +707,7 @@ function brSpot(p){const W=E.W;let best=null,bd=1e9;if(!p.in){for(const k of p.t
   for(const k of brLeft(p)){const v=st.pf[k];if(v<bd){bd=v;best=[k%W+.5,((k/W)|0)+.5]}}if(best)return best;
   const h=brHidden(p)[0];return h!=null?[h%W+.5,((h/W)|0)+.5]:null}
 /* which goals may cut in on the one held: only the head seen, the way on opening, an orb right here, or the tank running dry with a can known */
-const brUrgent=c=>c.kind==='escort'||c.kind==='tower'||c.kind==='rainbow'&&c.sc<-500||c.kind==='head'||c.kind==='wall'||c.kind==='bell'&&c.sc<-200||c.kind==='orb'&&c.sc<-16||c.kind==='fuel'&&c.sc<-250||c.kind==='kit'&&c.sc<-300;
+const brUrgent=c=>c.kind==='escort'||c.kind==='tower'||c.kind==='rainbow'&&c.sc<-500||c.kind==='head'||c.kind==='wall'||c.kind==='bell'&&c.sc<-200||c.kind==='orb'&&c.sc<-46/* one within a dozen steps: it breaks off what it's doing for it */||c.kind==='fuel'&&c.sc<-250||c.kind==='kit'&&c.sc<-300;
 /* standing still with a goal that isn't a wait (talking, listening, burning, ringing, shoving): 5 s and it gives that goal up a while, so nothing
    leaves it stood about */
 const BR_WAIT=/^(npc-|search-burn|door-burn|bush-burn|crumble|slit|wait|bog-wiggle|crypt-bell|crypt-chest|crypt-wall|glance|brace|fight)/;
@@ -772,6 +772,8 @@ function brMeet(T){if(T.some(q=>INWAY_BOSS.has(q.kind)))BR.bossT=E.t;const P=E.P
 /* walking on through them: the goal's heading, bent off anything right on us */
 function brPass(v,T){const P=E.P;if(!v||!(v[0]||v[1]))return v;let vx=v[0]*1.5,vy=v[1]*1.5;for(const q of T){const ex=P.x-q.x,ey=P.y-q.y,e=Math.hypot(ex,ey);if(e<1.4&&e>.01){vx+=ex/e*.6;vy+=ey/e*.6}}return steer(vx,vy)}
 function brStep(T,dt){const P=E.P;
+  /* a boost (or a can, or a kit) right by it, even mid-fight: taken on the way, burning what's near */
+  if(!E.ev('P.onShell')){const v=pickStep(T,0);if(v)return BR.enc?brPass(v,T):v}
   /* a boss's own ground (the bog's tower): its module times its own moves round the boss, so no stopping for lesser fights on the way */
   if(!(BR.goal&&!BR.goal.done&&BR.goal.kind==='tower')){const v=brMeet(T);if(v)return v}
   /* up on a raised floor of the boss's tower: the map's tiles below don't apply up here, so nothing but the tower's own moves and the fight */
@@ -788,7 +790,7 @@ function brStep(T,dt){const P=E.P;
   for(let i=0;i<3;i++){const g=brChoose();if(!g)break;const v=brDo(g,T);if(!v&&E.t-g.t0<.05)(BR.off||(BR.off=new Map())).set(g.key,E.t+5);if(v){const l=Math.hypot(v[0],v[1]);if(l>.1){BR.goV=[v[0]/l,v[1]/l];BR.goT=E.t}return BR.enc?brPass(v,T):v}BR.goal=null;BR.cT=-9}
   /* nothing left it knows of: walk back through the places seen longest ago (the head moves about) */
   return patrolStep('nothing left to search')}
-window.BRCANDS=()=>brCands().slice(0,12).map(c=>[c.kind,brName(c),+c.sc.toFixed(0)]);window.BOTREPORT=()=>{if(!BR.pl)return null;const pl=BR.pl.filter(p=>p.t>0).sort((a,b)=>a.first-b.first);return{t:+BR.tot.toFixed(0),out:+BR.out.toFixed(0),known:BR.pl.filter(p=>p.tiles.some(k=>st.seen[k])).length,searched:BR.pl.filter(p=>p.done&&p.in).length,of:BR.pl.length,places:pl.map(p=>[p.id,p.name,+p.t.toFixed(0),+p.first.toFixed(0),p.done?1:0])}};
+window.BRCANDS=()=>brCands().slice(0,12).map(c=>[c.kind,brName(c),+c.sc.toFixed(0)]);window.BOTREPORT=()=>{if(!BR.pl)return null;const pl=BR.pl.filter(p=>p.t>0).sort((a,b)=>a.first-b.first);const ob=[...(st.orbs||[])],MF=mudFn(),G=window.__CY&&window.__CY.gard&&window.__CY.gard(),lf=ob.filter(d=>E.drops.includes(d)&&d.life>0);return{orbs:[ob.length,lf.length],orbsLeft:lf.map(d=>{const k=Math.floor(d.x)+Math.floor(d.y)*E.W;return[+d.x.toFixed(0),+d.y.toFixed(0),reach(d.x,d.y)?+pd(d.x,d.y).toFixed(0):'no way',G&&G.wet&&G.wet[k]?'water':MF&&MF(k)?'mud':'']}),t:+BR.tot.toFixed(0),out:+BR.out.toFixed(0),known:BR.pl.filter(p=>p.tiles.some(k=>st.seen[k])).length,searched:BR.pl.filter(p=>p.done&&p.in).length,of:BR.pl.length,places:pl.map(p=>[p.id,p.name,+p.t.toFixed(0),+p.first.toFixed(0),p.done?1:0])}};
 /* one report per map walked, kept across the change of map (each map starts a fresh bot that knows nothing of it) */
 {const nm=E.ev('TWM')?'Bog tower (inside)':E.ev('CRM')?'Flooded abbey':window.CRAGFORCE?'Bog':window.FORESTFORCE?'Forest':window.CYFORCE?'Courtyard':'Level 1';(window.BOTRUNS||(window.BOTRUNS=[])).push({map:nm,rep:window.BOTREPORT,log:st.evt})}
 const want0=v=>{window.BOTMODE=st.mode;return v};
@@ -818,7 +820,9 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
   // ---- the crypt: the shared fight, then its own goals (the stone chests, the orbs they and the flooded halls leave), then wade every passage
   /* the monastery: the brain (BOTOPT.old: the old way, a list of wants weighed afresh every frame, kept to compare runs against) */
-  if(brainMap()){const v=brStep(T,dt);if(v)return want(v);st.mode='idle';return want([0,0])}
+  if(brainMap()){const v=brStep(T,dt);if(v){st.idleT=null;return want(v)}st.mode='idle';if(st.idleT==null)st.idleT=E.t;
+    /* boxed in, as its map of the ground has it (a pocket by a ledge or a platform's steps): feel round the edges a direction at a time, as a player would push at them */
+    if(E.t-st.idleT>2){reach(P.x,P.y);let n=0;for(const v of st.pf)if(v<1e8&&++n>=40)break;if(n<40){st.boxA=(st.boxA??0);if(!st.boxT||E.t-st.boxT>.7){st.boxT=E.t;st.boxA=(st.boxA+3)%8;if(st.mode!=='boxed')log(`boxed in (${n} tiles): pushing at the edges`)}st.mode='boxed';st.pk=-1;const a=st.boxA*Math.PI/4;return want([Math.cos(a),Math.sin(a)])}}else if(E.t-st.idleT>8&&!st.idleLog){st.idleLog=1;reach(P.x,P.y);let n=0;for(const v of st.pf)if(v<1e8)n++;const px=Math.floor(P.x),py=Math.floor(P.y),g=[];for(let y=py-3;y<=py+3;y++){let r='';for(let x=px-6;x<=px+6;x++)r+=x===px&&y===py?'@':E.isSolid(x,y)?'#':st.pf[x+y*E.W]<1e8?'.':'?';g.push(r)}log(`idle 8 s at (${P.x.toFixed(1)},${P.y.toFixed(1)}): ${n} tiles reachable; wants ${JSON.stringify(brCands().slice(0,5).map(c=>[c.kind,+c.sc.toFixed(0)]))}; round it ${g.join('|')}`)}/* nothing to do and nowhere to go: say why, once */return want([0,0])}
   if(E.ev('CRM')){
     {const v=pickStep(T,0);if(v)return want(v)}
     {const v=rainbowStep(T.some(q=>D(q.x,q.y,P.x,P.y)<9));if(v)return want(v)}

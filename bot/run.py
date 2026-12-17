@@ -29,7 +29,8 @@ with sync_playwright() as p:
         if os.environ.get('FULLLOG'):print(f"{run['map'].upper()} LOG:");print('\n'.join(run['log']))
         if not R:continue
         mz=lambda i:i[:1] in 'cp' and i[1:2].isdigit() or i.startswith(('door','room','tomb'))
-        print(f"{run['map'].upper()}: TIME BY PLACE (total {R['t']} s, {R['searched']} of {R['of']} places searched, {R['known']} seen):")
+        print(f"{run['map'].upper()}: TIME BY PLACE (total {R['t']} s, {R['searched']} of {R['of']} places searched, {R['known']} seen; boosts seen {R.get('orbs',[0,0])[0]}, left lying {R.get('orbs',[0,0])[1]}):")
+        if R.get('orbsLeft'):print('  boosts seen and left lying (x, y, steps off at the end, ground):',R['orbsLeft'])
         for i,n,t,f,d in R['places']:
             if not mz(i):print(f"  {n:<28}{t:>5} s  (first in at {f} s){'' if d else '  not searched'}")
         m=[q for q in R['places'] if mz(q[0])]
