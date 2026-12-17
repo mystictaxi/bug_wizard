@@ -291,7 +291,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 67 | BSPR, SKM, skmCode, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/garden-setup.js` | 239 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps, FEATHER, gFeather, gFlowers, SPORE, sporeTick, stridPonds |
+| `outdoors/garden-setup.js` | 240 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps, FEATHER, gFeather, gFlowers, SPORE, sporeTick, stridPonds |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
 | `outdoors/garden-art.js` | 329 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 111 | GRS, nesBig, NGR, NGR_DEAD, nesTuftDraw, nesLv, nesBake, nesFlowerKeep, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
@@ -301,7 +301,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/sway-test.js` | 26 | SWAYTEST, SWT_PL, swtWind, swtTip, swayTestDraw, swayTestPin |
 | `outdoors/forest-canopy.js` | 47 | FCAN_PAD, fCanopyBake, fCanopy |
 | `outdoors/pools.js` | 121 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools |
-| `outdoors/streams.js` | 104 | STRM, STRM_DS, strmMean, strmForest, strmLay, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_FC, strmFlecks, strmStones |
+| `outdoors/streams.js` | 124 | STRM, STRM_DS, strmMean, strmForest, strmLay, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmBank, strmRocks, STRM_FC, strmFlecks, strmStones |
 | `render/crypt-water.js` | 77 | CRY_CH, cryChunk, cryAlgB, cryWaders, cryptWaterDraw |
 | `creatures/bugs/water_strider.js` | 60 | STRID_BODY, striders, stridDraw, stridDodge, stridHurt |
 | `world/ledges.js` | 182 | LDG, LDG_PUSH, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |

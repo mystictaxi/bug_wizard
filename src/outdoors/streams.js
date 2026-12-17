@@ -3,7 +3,7 @@
 // ('water' in flOv, gard.wet) so the pools code draws it (gPoolBake bakes its shore and depth from the centre line, gDrawPools draws the
 // scum drifting downstream: strmFlecks). Across it:
 //   - the deep channel down the middle can't be waded: you are held at its edge (strmHold), the bot sees it as solid (strmDeepT);
-//     its edge is drawn as a line of current, so nothing stops you that you can't see
+//     it reads by its black water between the paler shallows
 //   - fords: the deep channel gives out where a trail crosses (shallow from bank to bank); wading it fills the poison bar (POIS.wade.stream)
 //   - where it crosses a ledge it falls over the lip (the crags' falls: crgFall), narrowing to the notch, shallow above and below
 // Banks get the ponds' reeds and the grass's ragged fade for free (G.wet). Bugs keep out of it (pushWater); only striders go in water.
@@ -12,7 +12,7 @@
 //   fall   half width at a fall (3 tiles of notch)        fallL  tiles above and below a fall that are shallow
 //   amp,wl the meander: tiles out from the line, tiles per bend      spd  the current, tiles a second
 //   fleck  scum bits per tile of stream (yellow-green)               ripple  streaks of current per tile (the water's own blues)
-const STRM={hw:2.3,hwW:.4,deep:1.35,ford:2.8,fordL:2.6,fall:1.5,fallL:4,amp:1.8,wl:16,spd:1.1,fleck:2.4,ripple:7};
+const STRM={hw:1.9,hwW:.5,deep:1.05,ford:2.5,fordL:2.6,fall:1.5,fallL:4,amp:1.8,wl:16,spd:1.1,fleck:2.4,ripple:7};
 const STRM_DS=.25;/* the centre line's sample spacing, tiles */
 function strmMean(a){let s=0;for(const v of a)s+=v;return s/a.length}
 // the forest's stream: in at one side between two terraces, across the trail at a ford, over the terrace nearest the middle by a fall, out at
@@ -62,7 +62,7 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   // a ford's stones: a loose line of flat stones from bank to bank across it, so the crossing reads (you still wade between them)
   const stones=[];for(const f of fords){const j=Math.min(NP-2,Math.round(f/STRM_DS)),a=pt[j],b=pt[j+1],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl,ny=(b[0]-a[0])/tl;
     for(let o=-hw[j]+.55;o<=hw[j]-.4;o+=1.05+rn()*.25){const al=(rn()-.5)*.5;stones.push({x:a[0]+nx*o+(b[0]-a[0])/tl*al,y:a[1]+ny*o+(b[1]-a[1])/tl*al,r:3.5+rn()*2,sd:(rn()*1e9)>>>0})}}
-  const S={id:si,pt,hw,dh,L,NP,fords,falls:fs,stones,bk:new Map(),x:P0[(spec.ford||[1])[0]][0],y:P0[(spec.ford||[1])[0]][1]};
+  const S={id:si,pt,hw,dh,L,NP,fords,fordR,falls:fs,stones,bk:new Map(),x:P0[(spec.ford||[1])[0]][0],y:P0[(spec.ford||[1])[0]][1]};
   // which samples lie near each tile, so the nearest point of the line is found quickly (strmNear)
   {const R=Math.ceil(STRM.ford+3);for(let j=0;j<NP-1;j++){const cx=Math.floor(pt[j][0]),cy=Math.floor(pt[j][1]);for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const x=cx+a,y=cy+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;let A=S.bk.get(k);if(!A)S.bk.set(k,A=[]);if(A[A.length-1]!==j)A.push(j)}}}
   G.streams.push(S);
@@ -86,10 +86,30 @@ function strmDeepT(x,y){const G=gard;return!!(G&&G.strm&&x>=0&&y>=0&&x<W&&y<H&&G
 function strmOf(k){const G=gard;return G&&G.strmId&&G.strmId[k]?G.streams[G.strmId[k]-1]:null}
 // the water's shore and depth for gPoolBake, from the line: F the shore field (.5 on the bank), DN how far out of the deep channel (0 in it, 1 at the bank).
 // Only on this patch's tiles (a tile round them), never over a ledge's face
-function strmBakeF(S,T,x0,y0,W0,H0,F,DN,sd){const set=new Set(T),near=(tx,ty)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(set.has(tx+a+(ty+b)*W))return true;return false};
+function strmBakeF(S,T,x0,y0,W0,H0,F,DN,sd,BK){const set=new Set(T),near=(tx,ty)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(set.has(tx+a+(ty+b)*W))return true;return false};
   for(let ty=y0;ty<y0+H0/16;ty++)for(let tx=x0;tx<x0+W0/16;tx++){const k=tx+ty*W;if(tx<0||ty<0||tx>=W||ty>=H||!near(tx,ty)||LDG&&LDG.F[k]&&!LDG.RP[k])continue;
     for(let py=0;py<16;py++)for(let px=0;px<16;px++){const wx=tx+(px+.5)/16,wy=ty+(py+.5)/16,q=strmNear(S,wx,wy);if(!q)continue;const h=strmHW(S,q),dh=strmDH(S,q),o=(tx-x0)*16+px+((ty-y0)*16+py)*W0;
-      F[o]=.5+(h-q.d)*.45+(gVN(wx*.9,wy*.9,sd)-.5)*.22+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.07;DN[o]=q.d<dh?0:Math.max(.01,Math.min(1,q.d/h))/* 0 in the deep channel, else how far out toward the bank (the same across a ford, so it has no edge) */}}}
+      F[o]=.5+(h-q.d)*.45+(gVN(wx*.9,wy*.9,sd)-.5)*.22+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.07;if(BK)BK[o]=gard.path&&gard.path[k]?0:strmBank(S,q.j*STRM_DS);DN[o]=q.d<dh?0:Math.max(.01,Math.min(1,q.d/h))/* 0 in the deep channel, else how far out toward the bank (the same across a ford, so it has no edge) */}}}
+// one pixel of a stream's bake (gPoolBake): the far bank stands up out of the water as a cut face of earth under a lip of moss, with its
+// shadow on the water; mounds of moss on both banks, an earth rim and a black line under each; all of it sinks away at a ford and a fall
+const STRM_BK={moss:[[64,94,40],[38,62,26]],earth:[[43,49,94],[33,38,76]],stone:[[55,61,110],[22,26,52]],dark:[10,9,10],shade:[3,3,8],line:[8,10,8]};
+function strmBankPx(x,y,q,v,C,F,BK,W0,H0,sd,at){const K=STRM_BK,b=BK[q],h=(a,c)=>ghs(a,c,sd+73);
+  if(v>.5){if(b<=0)return C;let up=0;for(let d=1;d<=13;d++)if(at(x,y-d)<=.5){up=d;break}if(!up)return C;const fh=Math.round(b*(7+gVN(x/9,0,sd+5)*5));if(fh<2)return C;
+    if(up<=fh){K.hit=1;if(up===1)return K.moss[0];if(up===2)return h(x,y)<.5?K.moss[1]:K.moss[0];if(up===3&&h(x,y)<.4)return K.moss[1]/* moss hanging over the lip */;if(up===fh)return K.dark;
+      if(gVN(x/3.2,y/2.4,sd+11)>.66)return gVN(x/3.2,(y-1)/2.4,sd+11)>.66?K.stone[1]:K.stone[0]/* a stone in the bank */;return(up-2)/(fh-2)<.5?(h(x,y)<.12?K.earth[1]:K.earth[0]):(h(x,y)<.12?K.earth[0]:K.earth[1])}
+    if(up<=fh+2||(up<=fh+4&&h(x,y)<.5))return K.shade/* the bank's shadow on the water */;return C}
+  if(v<=.1||b<=0)return C;const mo=(xx,yy)=>{const vv=at(xx,yy);if(vv<=.1||vv>.5)return 0;return gVN(xx/7,yy/5,sd+9)+gVN(xx/2.5,yy/2.5,sd+10)*.18-(.78-vv*.62)-(1-b)*.6};
+  const m=mo(x,y);if(m>0){if(mo(x,y+1)<=0&&at(x,y+1)<=.5)return K.line/* black under each mound */;return m>.1&&mo(x,y-2)>0?K.moss[1]:K.moss[0]}
+  if(m>-.05)return K.earth[0]/* bare earth round the moss */;return C}
+// how high the cut bank stands at s along the line: full along the run, sloping down to nothing at a ford (the trail wades in) and at a fall
+function strmBank(S,s){const e=(d,a,b)=>d<=a?0:d>=b?1:((d-a)/(b-a))**2*(3-2*(d-a)/(b-a));let k=1;S.fords.forEach((f,i)=>{const r=S.fordR[i]||[f,f];k=Math.min(k,e(Math.max(0,r[0]-s,s-r[1]),.5,3.5))});for(const f of S.falls)k=Math.min(k,e(Math.abs(s-f),2.5,6));return k}
+// big rocks along the banks, shaping the water: the forest's boulders, sat half in the shallows every few tiles, never at a ford, a fall, a path or a ledge
+function strmRocks(G,solidify,mark){if(!G.streams)return;const RK=ROCK_KEEP.filter(r=>r[2]===1);
+  for(const S of G.streams){const r=gRng(S.id*7919+29);for(const sd of[-1,1]){for(let s=2+r()*3;s<S.L-2;s+=2.2+r()*3.4){if(strmBank(S,s)<1)continue;const j=Math.min(S.NP-2,Math.round(s/STRM_DS)),a=S.pt[j],b=S.pt[j+1],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl*sd,ny=(b[0]-a[0])/tl*sd;
+    const RD=RK[Math.floor(r()*RK.length)],w=RD[1],d=RD[2],o=S.hw[j]+.15+r()*.5,x=Math.round(a[0]+nx*o-w/2),y=Math.round(a[1]+ny*o-d/2-(ny<0?.3:0));
+    let ok=x>1&&y>1&&x+w<W-1&&y+d<H-1;for(let yy=y-1;yy<=y+d&&ok;yy++)for(let xx=x-1;xx<=x+w&&ok;xx++){const k=xx+yy*W;if(G.path&&G.path[k]||LDG&&(LDG.F[k]||LDG.RP[k])||G.strm&&G.strm[k]===2||G.creep&&G.creep[k])ok=false;if(yy>=y&&yy<y+d&&xx>=x&&xx<x+w&&solid[k])ok=false}
+    if(!ok||G.rocks.some(R=>x<R.x+R.w+1&&R.x<x+w+1&&y<R.y+R.d+1&&R.y<y+d+1))continue;if(G.trees.some(t=>{const v=t._vb||[t.x-1.5,t.y-6,t.x+2.5,t.y+1.5];return x-.4<v[2]&&v[0]<x+w+.4&&y-1.8<v[3]&&v[1]<y+d+.2}))continue;
+    solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type:RD[0],sd:RD[3],bank:1})}}}}
 // scum drifting downstream, faster mid-current: short dashes along the flow in the toxic water's yellow-greens, on this patch's water only
 const STRM_FC=['#4e6408','#6e8c08','#8ca010','#bcc030','#1c3a34','#2a5446'];/* scum, then the current's streaks: the water's dark blue turned sickly green */
 function strmFlecks(Pl,g,vx0,vy0,vx1,vy1){const S=Pl.st;if(!S.fl){const r=gRng(S.id*7919+13),n=Math.round(S.L*STRM.fleck),m=Math.round(S.L*STRM.ripple);S.fl=[];for(let i=0;i<n+m;i++){const o=(r()*2-1)*.9,rp=i>=n;S.fl.push({s:r()*S.L,o,v:(.75+r()*.5)*(1-.55*o*o),len:rp?3+Math.floor(r()*5):2+Math.floor(r()*3),c:rp?4+Math.floor(r()*2):r()<.08?3:r()<.45?2:r()<.8?1:0})}S.fl.sort((a,b)=>b.c-a.c)/* the current's streaks first, the scum over them */}
