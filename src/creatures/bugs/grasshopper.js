@@ -8,9 +8,7 @@ piece('grasshopper',{kind:'bug',bug:'ghop',label:"Grasshopper",studio:['ghop'],d
   bestiary:{after:'milli',name:'Grasshopper',blurb:'Shin-high, all hind legs and head. Never bites.',notes:['Hops off a few tiles when you come near','Burn or cut it while it sits']},
   
 art(m){ghopDraw(m);return}});
-const GHOP={SHARE:.12/* of the forest's strays */,KID:.5/* share of them that are the small kind */,SMALL_SC:.6/* its size against the big one */,HP:2,R:.2,WALK:.55/* tiles/s, picking its way */,
-  CROUCH:.13/* s, the wind-up */,LEAP:[3,4.5]/* tiles, away from you */,AIR:.42,HIGH:.85/* tiles, top of the arc */,
-  SMALL:[1,1.8],SAIR:.28,SHIGH:.4/* its own little hops */,REST:[1.5,4.5]/* s between doing something */,SCARE:2/* s it keeps fleeing once hurt */};
+const GHOP={...CR.grasshopper};
 /* a tile it can land on: open, dry, off the streams, no ledge face, the same height as where it is */
 function ghopOk(m,x,y){const tx=Math.floor(x),ty=Math.floor(y);if(tx<2||ty<2||tx>=W-2||ty>=H-2)return false;const k=tx+ty*W;
   if(solid[k]||wetTile(tx,ty)||(lvl&&lvl[k])||(stair&&stair[k]))return false;const G=gard;if(G&&((G.strm&&G.strm[k])||(G.creep&&G.creep[k])))return false;

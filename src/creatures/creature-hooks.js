@@ -15,6 +15,8 @@
 //                        distance beside it, its actions [[key,label],...]
 //   bestiary:{after,name,blurb,notes}  its Bestiary page (after: the kind it follows)
 // The bot still needs its threats() entry (bot/bot.js). Existing creatures move onto these hooks as they are touched.
+// creature stats (data/creatures.json): each creature's knobs start from its section there, CR.<section>
+const CR=/*@JSON data/creatures.json@*/;
 let CRK=null;/* kind (m.kind / e.kind) -> piece */
 function kindP(k){if(!CRK){CRK={};for(const p of Object.values(PIECES))if(p.bug&&!CRK[p.bug])CRK[p.bug]=p}return CRK[k]}
 let STP=null;/* studio subject -> the first piece that lists it */

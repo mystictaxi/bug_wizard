@@ -9,7 +9,7 @@ piece('salamander',{kind:'creature',bug:'sala',ord:2,qord:1,place:{bog:()=>salaP
   foe:{list:()=>salas,live:e=>salaLive(e),at:e=>salaAt(e),hurt:(e,d)=>hurtSala(e,d),r:()=>.6,splash:[.8,.6,.4,1.1],update:dt=>salaUpdate(dt)},
   label:'Giant salamander',studio:['sala'],drawnBy:'drawSala via bogFoeQueue (creatures/salamander.js)'});
 let salas=[];
-const SL={SC:.7/* about as long as he is tall, tail and all, plus a bit */,HP:90/* tough: a few seconds in the flame */,V:2.7/* it lies dead still until it spots you, then hurries at you */,FLEE:2.9,TURN:2.6,WAKE:6,BITE:1.4,WHIP:2,c:new Map(),g:new Map()};
+const SL={...CR.salamander,c:new Map(),g:new Map()};
 const SL_RAMP={s:['#040508','#0c0e18','#181c2e','#20263c']/* the skin: blue-black */,d:['#0a1228','#183165','#2c55a0','#3a6cc0']/* its blotches: blue, the dragonflies' blue */,
   f:['#040508','#122650','#1e3e78','#2c55a0']/* the skin folds along its flanks, blue where they catch the light */,l:['#020204','#0a0a12','#14141e','#14141e']/* the lip line */,
   r:['#12040a','#3a1020','#5a1841','#5a1841']/* inside the mouth */};

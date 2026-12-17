@@ -8,7 +8,7 @@ piece('dragonfly',{kind:'bug',bug:'dfly',ord:1,qord:2,place:{bog:()=>dflyPlace()
   foe:{list:()=>dflies,live:e=>dflyLive(e),at:e=>dflyAt(e),hurt:(e,d)=>hurtDfly(e,d),r:()=>.35,update:dt=>dflyUpdate(dt)},
   label:'Dragonfly',studio:['dfly'],drawnBy:'drawDfly via bogFoeQueue (creatures/bugs/dragonfly.js)'});
 let dflies=[];
-const DF={HP:1.5,Z:13/* flying at his shoulder, art px */,AGGRO:6.5,LEASH:12,DIVE:12,REACH:.62,AIM:.38,MAX_AT:2,c:new Map(),g:new Map()};
+const DF={...CR.dragonfly,c:new Map(),g:new Map()};
 const DF_RAMP={b:['#0e1a3a','#183165','#2c55a0','#3a6cc0']/* the body: blue, lighter than the other bugs so it shows on the black and brown bog */,c:['#0a1228','#122650','#1e3e78','#2c55a0']/* the tail's darker rings */,w:['#241c40','#806bb8','#9582d1','#a895de']/* pale lavender wings */,m:['#000000','#1a0c10','#3f263f','#3f263f']/* the mouth */};
 /* the wing beat, as the salamander's walk: level, up, level, down (three drawings) */const DF_BEAT=[1,0,1,2];
 /* the dragonfly in its own space (x forward, art px), wing beat fr 0..2 (up, level, down), bite: the mouth open */

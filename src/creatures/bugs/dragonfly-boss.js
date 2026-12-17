@@ -64,9 +64,7 @@ function drawDfbShadow(e){const u=Math.max(1,Math.round(TS/16)),f=pmFacing(e.h),
 // stabs its tail down at you and beats you toward the broken railing once you're up. Bomb the statue down and it can't sit there: it
 // flies round and perches on the railing, at your level, to bite, whip and beat at you, then off again. It can be hurt any time, but on the
 // wing it's hard to (DFA.AIR); perched is when to go at it. Bombs only sting it.
-const DFA={SMASH:1.3/* planks within this of where it comes down are smashed */,HP:260,AIR:.25,BOMB:6,R:.95/* its body, for the flame */,PZ:DFA_PZ,
-  RUN:9/* low runs, tiles/s */,RHIGH:300/* up out of sight, art px */,RFOL:7/* how fast its shadow follows you, tiles/s */,RSEEK:1/* s its shadow stays on you before it stops */,RLOCK:.75/* the hold before it drops */,DROP:.28,STABZ:150/* its body over the ground as the barb goes in */,SR:1.2/* the barb's reach */,STUCK:.4,CLIMB:.5,LAPR:11/* tiles out from the tower's middle */,LAPV:1.4/* rad/s */,LAPT:3.5/* s of laps (about a lap and a half) */,FLY:6.5,SEE:30,STAB:.28,SWIND:.8,GWIND:.5,GUST:.7,GPUSH:4.6,BWIND:.45,BITE:.3,TWIND:.6,WHIP:.35,
-  SINK:1.6/* s for its body to go down under the mud once it falls */,CALL:[2/3,1/3]/* life left when it calls a swarm */,CALLN:8,RAILT:[.9,1.6]/* a short while on a ledge, then it darts to the next */,DART:26/* tiles/s */,DARC:26/* art px it rises over the dart *//* s on the railing before it's off again */,SWARM:6/* s between the small ones coming in while you're out on the mud */};
+const DFA={...CR.great_dragonfly,PZ:DFA_PZ};
 const DFB_PERCH=new Set(['statue','swind','stab','gwind','gust','rail','bwind','bite','twind','whip']);
 /* the small ones in: n of them, r0-r1 tiles round you, coming at you */
 function dfbSwarm(n,r0,r1){for(let i=0;i<n;i++){const a=Math.random()*6.283,r=rnd(r0,r1);dflies.push({kind:'dfly',x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,z:DF.Z,h:a+Math.PI,vx:0,vy:0,home:null,st:'stalk',k:0,T:0,hp:DF.HP,max:DF.HP,flash:0,cd:rnd(.8,2),ph:Math.random()*6.283,tx:null,ty:null})}}

@@ -93,6 +93,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
   blocks it); edit `src/` and build. `src/page.html` holds the markup and styles.
 - **Finding things:** look the name up in `MAP.md` (every file and what it declares), then open that file. Files share one scope,
   so order in `src/files.txt` matters for `const`/`let`; a new file goes in the list next to what it uses.
+- **Creature stats are data (Dec 17):** life, speeds, reach, timings and sizes of the small bugs, salamander, dragonflies, great dragonfly, grasshopper, forest centipede and eye bat live in `data/creatures.json` (one section a creature; `_X` keys are notes on X), read as `CR` (`src/creatures/creature-hooks.js`); the code's knob objects start from it (`const SL={...CR.salamander,...}`). Tune a creature there. A new creature's numbers go in its own section.
 - **Levels are data:** each layout (rooms, doors, stairs, start) is a JSON file in `levels/` (`levels/README.md` has the format);
   the build puts it in where the code says `/*@JSON levels/<file>@*/`. Change a level by editing its JSON, not the code. Keep notes in `_notes`. Regions carry their floor and `out` (outdoors); walls come from `levels/edges.json`.
 - **Pieces:** every placeable thing is a piece with one id, used everywhere (file name, studio subject, design bible): `PIECES` in

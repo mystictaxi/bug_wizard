@@ -205,6 +205,8 @@ function pieceArt(){FURN_ART=[];COVER_ART=[];WALL_ART={};DOOR_ART={};
 //                        distance beside it, its actions [[key,label],...]
 //   bestiary:{after,name,blurb,notes}  its Bestiary page (after: the kind it follows)
 // The bot still needs its threats() entry (bot/bot.js). Existing creatures move onto these hooks as they are touched.
+// creature stats (data/creatures.json): each creature's knobs start from its section there, CR.<section>
+const CR={"mites":{"mite":{"sp":[1.5,2.8],"hp":1,"r":0.2},"big":{"sp":[1.1,1.5],"hp":2.5,"r":0.3},"ram":{"sp":[1.5,1.9],"hp":5,"r":0.3},"sticky":{"sp":[1,1.5],"hp":2,"r":0.26},"helm":{"sp":[1.3,1.6],"hp":7,"r":0.32},"acid":{"sp":[2,2.5],"hp":1.5},"moth":{"sp":[2.3,2.9],"hp":1,"r":0.2},"flea":{"sp":[1.2,1.6],"hp":0.35,"r":0.1},"slug":{"sp":[0.8,1.1],"hp":4,"r":0.3},"milli":{"sp":[1.6,2.1],"hp":4,"r":0.12}},"salamander":{"SC":0.7,"HP":90,"V":2.7,"FLEE":2.9,"TURN":2.6,"WAKE":6,"BITE":1.4,"WHIP":2},"dragonfly":{"HP":1.5,"Z":13,"AGGRO":6.5,"LEASH":12,"DIVE":12,"REACH":0.62,"AIM":0.38,"MAX_AT":2},"great_dragonfly":{"SMASH":1.3,"HP":260,"AIR":0.25,"BOMB":6,"R":0.95,"RUN":9,"RHIGH":300,"RFOL":7,"RSEEK":1,"RLOCK":0.75,"DROP":0.28,"STABZ":150,"SR":1.2,"STUCK":0.4,"CLIMB":0.5,"LAPR":11,"LAPV":1.4,"LAPT":3.5,"FLY":6.5,"SEE":30,"STAB":0.28,"SWIND":0.8,"GWIND":0.5,"GUST":0.7,"GPUSH":4.6,"BWIND":0.45,"BITE":0.3,"TWIND":0.6,"WHIP":0.35,"SINK":1.6,"CALL":[0.6666666666666666,0.3333333333333333],"CALLN":8,"RAILT":[0.9,1.6],"DART":26,"DARC":26,"SWARM":6},"grasshopper":{"SHARE":0.12,"KID":0.5,"SMALL_SC":0.6,"HP":2,"R":0.2,"WALK":0.55,"CROUCH":0.13,"LEAP":[3,4.5],"AIR":0.42,"HIGH":0.85,"SMALL":[1,1.8],"SAIR":0.28,"SHIGH":0.4,"REST":[1.5,4.5],"SCARE":2},"forest_centipede":{"N":0,"SC":3,"ART":1.5,"HP":110,"BOMB":40,"FLAME":0.25,"SP":1.35,"HUNT":1.9,"SEE":8,"LOSE":20,"REACH":2,"WIND":0.45,"STRIKE":0.22,"LUNGE":9.5,"BITE":2,"CD":1.6,"BACK":0.7,"START":24,"GAP":16},"eye_bat":{"HP":3,"PERCH":38,"WAKE":1.6,"HOME":14,"SC":1,"BIG":1.3,"Z":12}};
 let CRK=null;/* kind (m.kind / e.kind) -> piece */
 function kindP(k){if(!CRK){CRK={};for(const p of Object.values(PIECES))if(p.bug&&!CRK[p.bug])CRK[p.bug]=p}return CRK[k]}
 let STP=null;/* studio subject -> the first piece that lists it */
@@ -2486,18 +2488,20 @@ function hazard(rate,dt,why){if(P.shield>0)return;if(why!=='gas')sfx('sizzle');i
 function waveKind(n){const ty=n&&n.wtype;if(ty==='mixed')return Math.random()<.55?specialKind(n.th):'milli';if(ty==='grubs')return Math.random()<.6?(Math.random()<.5?'sticky':'acid'):'milli';return pickMix(n?n.th:THEMES[0])}
 function specialKind(T,noMoth){const pool=T.mix.filter(e=>!['slick','big','flea','milli',noMoth?'moth':''].includes(e[0]));if(!pool.length)return'acid';let r=Math.random()*pool.reduce((a,e)=>a+e[1],0);for(const[k,w]of pool){if((r-=w)<=0)return k}return pool[0][0]}
 function pickMix(T){if(Math.random()<.82)return'milli';const pool=T.mix.filter(e=>e[0]!=='slick'&&e[0]!=='big'&&e[0]!=='flea'&&e[0]!=='milli');if(!pool.length)return'slick';let r=Math.random()*pool.reduce((a,e)=>a+e[1],0);for(const[k,w]of pool){if((r-=w)<=0)return k}return pool[0][0]}
+/* a small bug's speed (a random pick in its range), life and size from data/creatures.json (mites) */
+function bugStat(m,k){const S=CR.mites[k];if(S.sp)m.sp=rnd(S.sp[0],S.sp[1]);if(S.hp!=null)m.hp=S.hp;if(S.r!=null)m.r=S.r}
 function spawnSmall(kind,x,y,src){if(mites.length>=MAXM)return;if(!STUDIO&&!spawnSmall.wetOk&&wetTile(x,y))return;/* never in a pond */if(src&&src.fx!=null)src.spawnN=(src.spawnN||0)+1;if(kind==='moth'&&src&&src.th)kind=specialKind(src.th,true);/* ember moths stay out of zone swarms: only strays roam as moths */if(kind==='flea'&&!(STUDIO||NESTB(src)))kind='slick';if(kind==='ram'&&!STUDIO&&mites.filter(q=>!q.dead&&q.kind==='ram').length>=RAM_MAX)kind='milli';if(kind==='flea'&&!spawnSmall.inner&&!STUDIO&&!NESTB(src)){spawnSmall.inner=1;const n=5+Math.floor(Math.random()*5);for(let q=0;q<n;q++)spawnSmall('flea',x+rnd(-.5,.5),y+rnd(-.5,.5),src);spawnSmall.inner=0;return}{const zz=NESTB(src)?(src.rampZ??nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length):9;if((kind==='ram'||kind==='flea')&&zz<1||kind==='helm'&&zz<2)kind='milli'}/* the first nest has no rammers or hoppers (new in the second); helm bugs are new in the third *//* the first nest has no rammers or hoppers: they are new in the second */const big=kind==='big',gm=kind==='gmilli',k=big?'slick':gm?'milli':kind;
-  const m={kind:k,x:x+rnd(-.3,.3),y:y+rnd(-.3,.3),vx:0,vy:0,sp:rnd(1.5,2.8),hp:1,r:.2,orbit:Math.random()<.25?(Math.random()<.5?1:-1):0,ph:rnd(0,6.28),h:rnd(0,6.28),step:0,spd:0};
-  if(big){m.sp=rnd(1.1,1.5);m.hp=2.5;m.r=.3}
+  const m={kind:k,x:x+rnd(-.3,.3),y:y+rnd(-.3,.3),vx:0,vy:0,sp:rnd(CR.mites.mite.sp[0],CR.mites.mite.sp[1]),hp:CR.mites.mite.hp,r:CR.mites.mite.r,orbit:Math.random()<.25?(Math.random()<.5?1:-1):0,ph:rnd(0,6.28),h:rnd(0,6.28),step:0,spd:0};
+  if(big)bugStat(m,'big')
   if(k==='flea'){m.hp=1.5;m.r=.25;m.hopT=rnd(.3,.9);m.hz=0}
-  if(k==='ram'){m.sp=rnd(1.5,1.9);m.hp=5;m.r=.3;m.rs='stalk';m.rT=rnd(.4,1.2)}
-  if(k==='sticky'){m.sp=rnd(1,1.5);m.hp=2;m.r=.26}
-  if(k==='helm'){m.sp=rnd(1.3,1.6);m.hp=7;m.r=.32;m.h=Math.atan2(P.y-m.y,P.x-m.x)}
-  if(k==='acid'){m.sp=rnd(2,2.5);m.hp=1.5}
-  if(k==='moth'){m.sp=rnd(2.3,2.9);m.hp=1;m.r=.2;m.fly=true}
-  if(k==='flea'){m.sp=rnd(1.2,1.6);m.hp=.35;m.r=.1;m.hopT=rnd(0,.5);m.hz=0}
-  if(k==='slug'){m.sp=rnd(.8,1.1);m.hp=4;m.r=.3;m.trailT=0}
-  if(k==='milli'){m.sp=rnd(1.6,2.1);m.hp=4;m.r=.12;m.tr=[];m.segN=6+Math.floor(Math.random()*3);m.sw=Math.random()<.8?1:-1;if(gm)gmilliMake(m)}
+  if(k==='ram'){bugStat(m,k);m.rs='stalk';m.rT=rnd(.4,1.2)}
+  if(k==='sticky')bugStat(m,k)
+  if(k==='helm'){bugStat(m,k);m.h=Math.atan2(P.y-m.y,P.x-m.x)}
+  if(k==='acid')bugStat(m,k)
+  if(k==='moth'){bugStat(m,k);m.fly=true}
+  if(k==='flea'){bugStat(m,k);m.hopT=rnd(0,.5);m.hz=0}
+  if(k==='slug'){bugStat(m,k);m.trailT=0}
+  if(k==='milli'){bugStat(m,k);m.tr=[];m.segN=6+Math.floor(Math.random()*3);m.sw=Math.random()<.8?1:-1;if(gm)gmilliMake(m)}
   {const B=kindP(k);if(B&&B.spawn)B.spawn(m)}/* its own stats (the creature hooks) */
   if(k==='pill'){m.sp=rnd(1.3,1.7);m.hp=4;m.r=.27;m.ball=0;m.curlCd=0;m.combo=0}
   m.sp*=.6;pushSolidM(m,m.r);m.nest=src||null;mites.push(m)}
@@ -12094,8 +12098,7 @@ function milliTone(spr,lv,red){const key=lv*2+(red?1:0);spr._t=spr._t||[];let c=
 // bites (strike). Keeps out of water like every forest crawler but the striders. Placed once when the forest is built, so a death puts them
 // back where they began (death-reset.js snapshots mites).
 piece('forest_centipede',{kind:'bug',ord:5,place:{forest:()=>gmilliPlace()},label:"Forest centipede",studio:['gmilli'],drawnBy:'drawMite'});
-const GMIL={N:0/* in the forest: none for now (too big) */,SC:3/* three times the small one's length */,ART:1.5/* its plates drawn half again as big as at SC 2 */,HP:110,BOMB:40/* a bomb's share */,FLAME:.25/* each flame hit's share: about seven seconds in the flame */,SP:1.35/* walking */,HUNT:1.9/* after you */,SEE:8/* notices you this near, in sight */,LOSE:20/* gives up past this */,
-  REACH:2/* rears when this near */,WIND:.45,STRIKE:.22,LUNGE:9.5,BITE:2,CD:1.6,BACK:.7,START:24/* none this near where you come in */,GAP:16/* apart */};
+const GMIL={...CR.forest_centipede};
 /* turn a fresh millipede into a giant one */
 function gmilliMake(m){m.giant=1;m.sc=GMIL.SC;m.r=.34;m.hp=m.max=GMIL.HP;m.sp=GMIL.SP;m.segN=7+Math.floor(Math.random()*2);m.sw=0;m.orbit=0;m.gst=null;m.gcd=0;m.calm=0;return m}
 /* the forest: a few out on open dry ground, well apart and away from where you come in */
@@ -12150,9 +12153,7 @@ piece('grasshopper',{kind:'bug',bug:'ghop',label:"Grasshopper",studio:['ghop'],d
   bestiary:{after:'milli',name:'Grasshopper',blurb:'Shin-high, all hind legs and head. Never bites.',notes:['Hops off a few tiles when you come near','Burn or cut it while it sits']},
   
 art(m){ghopDraw(m);return}});
-const GHOP={SHARE:.12/* of the forest's strays */,KID:.5/* share of them that are the small kind */,SMALL_SC:.6/* its size against the big one */,HP:2,R:.2,WALK:.55/* tiles/s, picking its way */,
-  CROUCH:.13/* s, the wind-up */,LEAP:[3,4.5]/* tiles, away from you */,AIR:.42,HIGH:.85/* tiles, top of the arc */,
-  SMALL:[1,1.8],SAIR:.28,SHIGH:.4/* its own little hops */,REST:[1.5,4.5]/* s between doing something */,SCARE:2/* s it keeps fleeing once hurt */};
+const GHOP={...CR.grasshopper};
 /* a tile it can land on: open, dry, off the streams, no ledge face, the same height as where it is */
 function ghopOk(m,x,y){const tx=Math.floor(x),ty=Math.floor(y);if(tx<2||ty<2||tx>=W-2||ty>=H-2)return false;const k=tx+ty*W;
   if(solid[k]||wetTile(tx,ty)||(lvl&&lvl[k])||(stair&&stair[k]))return false;const G=gard;if(G&&((G.strm&&G.strm[k])||(G.creep&&G.creep[k])))return false;
@@ -12663,7 +12664,7 @@ piece('dragonfly',{kind:'bug',bug:'dfly',ord:1,qord:2,place:{bog:()=>dflyPlace()
   foe:{list:()=>dflies,live:e=>dflyLive(e),at:e=>dflyAt(e),hurt:(e,d)=>hurtDfly(e,d),r:()=>.35,update:dt=>dflyUpdate(dt)},
   label:'Dragonfly',studio:['dfly'],drawnBy:'drawDfly via bogFoeQueue (creatures/bugs/dragonfly.js)'});
 let dflies=[];
-const DF={HP:1.5,Z:13/* flying at his shoulder, art px */,AGGRO:6.5,LEASH:12,DIVE:12,REACH:.62,AIM:.38,MAX_AT:2,c:new Map(),g:new Map()};
+const DF={...CR.dragonfly,c:new Map(),g:new Map()};
 const DF_RAMP={b:['#0e1a3a','#183165','#2c55a0','#3a6cc0']/* the body: blue, lighter than the other bugs so it shows on the black and brown bog */,c:['#0a1228','#122650','#1e3e78','#2c55a0']/* the tail's darker rings */,w:['#241c40','#806bb8','#9582d1','#a895de']/* pale lavender wings */,m:['#000000','#1a0c10','#3f263f','#3f263f']/* the mouth */};
 /* the wing beat, as the salamander's walk: level, up, level, down (three drawings) */const DF_BEAT=[1,0,1,2];
 /* the dragonfly in its own space (x forward, art px), wing beat fr 0..2 (up, level, down), bite: the mouth open */
@@ -12729,7 +12730,7 @@ function dflyQueue(vis){for(const e of dflies)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e))d
 // upright, wings spread out to the sides, so the eye faces whatever it is after. The thief is one of them, bigger (big:1). Muted dusky fur,
 // darker membrane wings, bone-grey talons, a sickly pale-gold eye with a dark slit; lit in palette steps like the salamander (pmLit).
 piece('eye_bat',{kind:'creature',bug:'ebat',ord:6,place:{forest:()=>ebatPlace()},label:'Eye bat',nostudio:'checked in tools/capture (eye-bat-fountain.json); flies as a dragonfly (dflies, bat:1)',drawnBy:'drawEbat via drawDfly (creatures/eye_bat.js)'});
-const EB={HP:3/* takes a few more hits than a dragonfly */,PERCH:38/* sat on the fountain figure's hood, art px up */,WAKE:1.6/* tiles past the fountain's rim that wake it */,HOME:14/* run further than this from the fountain and it goes back up */,SC:1,BIG:1.3/* the thief */,Z:12/* flying at his shoulder, art px */,c:new Map(),g:new Map()};
+const EB={...CR.eye_bat,c:new Map(),g:new Map()};
 const EB_RAMP={f:['#0c0a0c','#241c20','#3a2e30','#4e3e3c']/* fur: dusky grey-brown */,d:['#0a080a','#1a1416','#2a2124','#362a2c']/* its darker blotches */,w:['#060408','#140f18','#1e1624','#2a2030']/* the wing membrane, darker */,
   a:['#0c0a0c','#2a2124','#3e3234','#4e3e3c']/* the arm and finger bones along the wing, the fur's colour so they show on the membrane */,t:['#0c0a0a','#1e1a18','#3a342c','#4a4438']/* talons and thumb claws: bone grey */,
   e:['#3a2a10','#8a7430','#a08a3c','#bca456']/* the eye: a sickly pale gold */,i:['#4a1410','#6e2416','#8a3a1e','#8a3a1e']/* its iris, dark amber-red */,p:['#000000','#000000','#000000','#000000']/* the slit */,
@@ -12849,9 +12850,7 @@ function drawDfbShadow(e){const u=Math.max(1,Math.round(TS/16)),f=pmFacing(e.h),
 // stabs its tail down at you and beats you toward the broken railing once you're up. Bomb the statue down and it can't sit there: it
 // flies round and perches on the railing, at your level, to bite, whip and beat at you, then off again. It can be hurt any time, but on the
 // wing it's hard to (DFA.AIR); perched is when to go at it. Bombs only sting it.
-const DFA={SMASH:1.3/* planks within this of where it comes down are smashed */,HP:260,AIR:.25,BOMB:6,R:.95/* its body, for the flame */,PZ:DFA_PZ,
-  RUN:9/* low runs, tiles/s */,RHIGH:300/* up out of sight, art px */,RFOL:7/* how fast its shadow follows you, tiles/s */,RSEEK:1/* s its shadow stays on you before it stops */,RLOCK:.75/* the hold before it drops */,DROP:.28,STABZ:150/* its body over the ground as the barb goes in */,SR:1.2/* the barb's reach */,STUCK:.4,CLIMB:.5,LAPR:11/* tiles out from the tower's middle */,LAPV:1.4/* rad/s */,LAPT:3.5/* s of laps (about a lap and a half) */,FLY:6.5,SEE:30,STAB:.28,SWIND:.8,GWIND:.5,GUST:.7,GPUSH:4.6,BWIND:.45,BITE:.3,TWIND:.6,WHIP:.35,
-  SINK:1.6/* s for its body to go down under the mud once it falls */,CALL:[2/3,1/3]/* life left when it calls a swarm */,CALLN:8,RAILT:[.9,1.6]/* a short while on a ledge, then it darts to the next */,DART:26/* tiles/s */,DARC:26/* art px it rises over the dart *//* s on the railing before it's off again */,SWARM:6/* s between the small ones coming in while you're out on the mud */};
+const DFA={...CR.great_dragonfly,PZ:DFA_PZ};
 const DFB_PERCH=new Set(['statue','swind','stab','gwind','gust','rail','bwind','bite','twind','whip']);
 /* the small ones in: n of them, r0-r1 tiles round you, coming at you */
 function dfbSwarm(n,r0,r1){for(let i=0;i<n;i++){const a=Math.random()*6.283,r=rnd(r0,r1);dflies.push({kind:'dfly',x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,z:DF.Z,h:a+Math.PI,vx:0,vy:0,home:null,st:'stalk',k:0,T:0,hp:DF.HP,max:DF.HP,flash:0,cd:rnd(.8,2),ph:Math.random()*6.283,tx:null,ty:null})}}
@@ -13366,7 +13365,7 @@ piece('salamander',{kind:'creature',bug:'sala',ord:2,qord:1,place:{bog:()=>salaP
   foe:{list:()=>salas,live:e=>salaLive(e),at:e=>salaAt(e),hurt:(e,d)=>hurtSala(e,d),r:()=>.6,splash:[.8,.6,.4,1.1],update:dt=>salaUpdate(dt)},
   label:'Giant salamander',studio:['sala'],drawnBy:'drawSala via bogFoeQueue (creatures/salamander.js)'});
 let salas=[];
-const SL={SC:.7/* about as long as he is tall, tail and all, plus a bit */,HP:90/* tough: a few seconds in the flame */,V:2.7/* it lies dead still until it spots you, then hurries at you */,FLEE:2.9,TURN:2.6,WAKE:6,BITE:1.4,WHIP:2,c:new Map(),g:new Map()};
+const SL={...CR.salamander,c:new Map(),g:new Map()};
 const SL_RAMP={s:['#040508','#0c0e18','#181c2e','#20263c']/* the skin: blue-black */,d:['#0a1228','#183165','#2c55a0','#3a6cc0']/* its blotches: blue, the dragonflies' blue */,
   f:['#040508','#122650','#1e3e78','#2c55a0']/* the skin folds along its flanks, blue where they catch the light */,l:['#020204','#0a0a12','#14141e','#14141e']/* the lip line */,
   r:['#12040a','#3a1020','#5a1841','#5a1841']/* inside the mouth */};
