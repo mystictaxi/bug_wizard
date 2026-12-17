@@ -2459,7 +2459,7 @@ function spawnSmall(kind,x,y,src){if(mites.length>=MAXM)return;if(!STUDIO&&!spaw
   if(k==='flea'){m.sp=rnd(1.2,1.6);m.hp=.35;m.r=.1;m.hopT=rnd(0,.5);m.hz=0}
   if(k==='slug'){m.sp=rnd(.8,1.1);m.hp=4;m.r=.3;m.trailT=0}
   if(k==='milli'){m.sp=rnd(1.6,2.1);m.hp=4;m.r=.12;m.tr=[];m.segN=6+Math.floor(Math.random()*3);m.sw=Math.random()<.8?1:-1;if(gm)gmilliMake(m)}
-  if(k==='ghop'){m.sp=GHOP.WALK;m.hp=GHOP.HP;m.r=GHOP.R;m.hz=0;m.calm=1}
+  if(k==='ghop'){m.sp=GHOP.WALK;m.hp=GHOP.HP;m.r=GHOP.R;m.hz=0;m.calm=1;if(Math.random()<GHOP.KID){m.small=1;m.hp=1;m.r=GHOP.R*.65}}
   if(k==='pill'){m.sp=rnd(1.3,1.7);m.hp=4;m.r=.27;m.ball=0;m.curlCd=0;m.combo=0}
   m.sp*=.6;pushSolidM(m,m.r);m.nest=src||null;mites.push(m)}
 function addSplat(x,y,r){const sat=[];const n=2+Math.floor(Math.random()*3);for(let q=0;q<n;q++)sat.push([Math.random()*6.283,rnd(1,1.9),rnd(.12,.3),rnd(1.4,2.6)]);splats.push({x,y,r,life:16,max:16,sat});if(splats.length>140)splats.splice(0,splats.length-140)}
@@ -2483,6 +2483,8 @@ const st={mode:'',goal:null,field:null,fkey:'',fT:-9,stuckT:0,last:[0,0],odir:1,
 const log=m=>{st.evt.push(`${E.t.toFixed(0)}s ${m}`)};window.BOTLOG=st.evt;
 const D=(a,b,c,d)=>Math.hypot(a-c,b-d);
 // ---- path field (Dijkstra with tile costs; respects level steps) ----
+/* a step the walker can take: the game's, less walking sideways along a ledge's face (step off a lip and you land at its foot, you never stand on the rock) */
+function stepOK(a,b){if(!E.canStep(a,b))return false;const L=st.ldgK;return!(L&&L.F[a]&&L.F[b]&&!L.RP[a]&&!L.RP[b]&&(a-b===1||b-a===1))}
 function field(tx,ty,noCart){const W=E.W,H=E.H,N=W*H,f=new Float64Array(N).fill(1e9),q=[[0,tx+ty*W]];f[tx+ty*W]=0;const cb=!noCart&&typeof cartBlock==='function'?cartBlock():null,K=kmap(),HM=hordeMask(),nw=new Int8Array(N).fill(-1);
   /* a step beside a wall costs more, so paths keep to the middle of a passage instead of scraping along its side */
   const wallBy=k=>{if(nw[k]<0){const x=k%W,y=(k/W)|0;let n=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if((a||b)&&E.isSolid(x+a,y+b))n+=Math.abs(a)<2&&Math.abs(b)<2?3:1;nw[k]=Math.min(n,40)}return nw[k]};/* walls beside a tile count 3, walls two off count 1 */
@@ -2491,12 +2493,12 @@ function field(tx,ty,noCart){const W=E.W,H=E.H,N=W*H,f=new Float64Array(N).fill(
   /* a binary heap of [cost, tile]; costs kept in doubles (fractional costs rounded to floats would queue tiles again and again) */const hp=(d,k)=>{q.push([d,k]);let i=q.length-1;while(i>0){const u=(i-1)>>1;if(q[u][0]<=q[i][0])break;[q[u],q[i]]=[q[i],q[u]];i=u}},
     hpop=()=>{const top=q[0],l=q.pop();if(q.length){q[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<q.length&&q[a][0]<q[m][0])m=a;if(b<q.length&&q[b][0]<q[m][0])m=b;if(m===i)break;[q[m],q[i]]=[q[i],q[m]];i=m}}return top};
   while(q.length){const[d,k]=hpop();if(d>f[k])continue;const x=k%W,y=(k/W)|0;
-    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||HM&&HM[j]||E.isSolid(nx,ny)||(BW?!bwStep(j,-a,-b)&&!bwStep(k,a,b)||BW[j]===1:BG&&TW&&TW[j]))continue;if(cb&&nx+.5>cb[0]&&nx+.5<cb[2]&&ny+.5>cb[1]&&ny+.5<cb[3]&&(nx!==Math.floor(E.P.x)||ny!==Math.floor(E.P.y)))continue;if(E.lvl&&!E.canStep(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;hp(nd,j)}}
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||HM&&HM[j]||E.isSolid(nx,ny)||(BW?!bwStep(j,-a,-b)&&!bwStep(k,a,b)||BW[j]===1:BG&&TW&&TW[j]))continue;if(cb&&nx+.5>cb[0]&&nx+.5<cb[2]&&ny+.5>cb[1]&&ny+.5<cb[3]&&(nx!==Math.floor(E.P.x)||ny!==Math.floor(E.P.y)))continue;if(E.lvl&&!stepOK(j,k))continue;const nd=d+cost(j);if(nd<f[j]){f[j]=nd;hp(nd,j)}}
       if(BW&&BW[k]===2)for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+a,ny=y+b,j=nx+ny*W;if(nx<0||ny<0||nx>=W||ny>=H||!(bwStep(j,-a,-b)||bwStep(k,a,b))||BW[j]===1||K&&!K[j])continue;const nd=d+cost(j)*1.4;if(nd<f[j]){f[j]=nd;hp(nd,j)}}/* a diagonal plank: tile to tile along it */}
   return f}
 // cheaper BFS for big queries (distance only)
 function bfs(tx,ty,maxD){const G0=window.__CY&&window.__CY.gard&&window.__CY.gard();if(G0&&G0.crag&&G0.wet)return bfsTox(tx,ty,maxD,G0.wet);const K=kmap(),HM=hordeMask(),W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),q=new Int32Array(W*H);let h=0,tl=0;const s=tx+ty*W;f[s]=0;q[tl++]=s;
-  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0;if(f[k]>=maxD)continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(f[j]<1e9||K&&!K[j]||HM&&HM[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;f[j]=f[k]+1;q[tl++]=j}}return f}
+  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0;if(f[k]>=maxD)continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(f[j]<1e9||K&&!K[j]||HM&&HM[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!stepOK(k,j))continue;f[j]=f[k]+1;q[tl++]=j}}return f}
 // the crags: the toxic water hurts, so a step in it costs as much as BFS_TOX steps on stone (a bucket queue); the bot keeps to the terraces and wades only where it must
 const BFS_TOX=30;
 // the bog: off the boards the mud sinks you (bogSoft), so a step in it costs as much as BOG_MUD steps on the planks; with the wading boots it is plain ground
@@ -2515,11 +2517,11 @@ function bwStep(k,a,b){const A=st.bwA;if(!A)return true;const d=a===1?(b===0?0:b
 function boardPt(x,y){let b=null,bd=1e9,u=null;for(const[a,c,e,f]of st.bwL||[]){const dx=e-a,dy=f-c,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a)*dx+(y-c)*dy)/L2)),px=a+dx*t,py=c+dy*t,d=Math.hypot(x-px,y-py);if(d<bd){bd=d;b=[px,py];const l=Math.sqrt(L2);u=[dx/l,dy/l]}}st.bwU=u;return bd<1.2?b:null}
 const BOG_MUD=40,isBog=()=>E.ev('typeof bogSoft')==='function'&&!!(window.__CY&&window.__CY.gard()&&window.__CY.gard().crag),mudFn=()=>E.ev('typeof bogSoft==="function"&&typeof gard!=="undefined"&&gard&&gard.crag&&!BOOTS?bogSoft:null');
 function bfsTox(tx,ty,maxD,wet){const K=kmap(),MF=mudFn(),BG=isBog(),BWm=BG&&bogW()/* the bog's pools are too deep to wade past their rim: kept off */,W=E.W,H=E.H,f=new Int32Array(W*H).fill(1e9),B=[];const s=tx+ty*W;f[s]=0;B[0]=[s];
-  for(let d=0;d<B.length;d++){const L=B[d];if(!L)continue;for(let i=0;i<L.length;i++){const k=L[i];if(f[k]!==d||d>=maxD)continue;const x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!E.canStep(k,j))continue;if(BG&&(BWm?BWm[j]===1||!bwStep(j,-a,-b)&&!bwStep(k,a,b):wet[j])&&j!==s)continue;const nd=d+(wet[j]&&!(BWm&&BWm[j]===2)?BFS_TOX:MF&&MF(j)?BOG_MUD:1);if(nd>=f[j])continue;f[j]=nd;(B[nd]||(B[nd]=[])).push(j)}
+  for(let d=0;d<B.length;d++){const L=B[d];if(!L)continue;for(let i=0;i<L.length;i++){const k=L[i];if(f[k]!==d||d>=maxD)continue;const x=k%W,y=(k/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(K&&!K[j]||E.isSolid(nx,ny))continue;if(E.lvl&&!stepOK(k,j))continue;if(BG&&(BWm?BWm[j]===1||!bwStep(j,-a,-b)&&!bwStep(k,a,b):wet[j])&&j!==s)continue;const nd=d+(wet[j]&&!(BWm&&BWm[j]===2)?BFS_TOX:MF&&MF(j)?BOG_MUD:1);if(nd>=f[j])continue;f[j]=nd;(B[nd]||(B[nd]=[])).push(j)}
       if(BWm&&BWm[k]===2)for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+a,ny=y+b,j=nx+ny*W;if(nx<0||ny<0||nx>=W||ny>=H||!(bwStep(j,-a,-b)||bwStep(k,a,b))||BWm[j]===1||K&&!K[j])continue;const nd=d+1;if(nd>=f[j])continue;f[j]=nd;(B[nd]||(B[nd]=[])).push(j)}}B[d]=null}return f}
 function goTo(x,y,tol=.5){const P=E.P,W=E.W,key=Math.floor(x)+','+Math.floor(y);
   if(key!==st.fkey||E.t-st.fT>2.5){st.fkey=key;st.fT=E.t;st.fNC=0;st.field=field(Math.floor(x),Math.floor(y))}
-  if(D(x,y,P.x,P.y)<tol)return[0,0];const f=st.field,px=Math.floor(P.x),py=Math.floor(P.y),k0=px+py*W;
+  st.fUseT=E.t;if(D(x,y,P.x,P.y)<tol)return[0,0];const f=st.field,px=Math.floor(P.x),py=Math.floor(P.y),k0=px+py*W;
   if(f[k0]>=1e8&&!st.fNC&&cartBlock()){st.field=field(Math.floor(x),Math.floor(y),true);st.fNC=1;return goTo(x,y,tol)}// the parked cart walls the way off: path through it (we'll bump it, and the stuck nudge or a push moves us on)
   if(f[k0]>=1e8){// standing on a tile the field can't hold (half inside a wall column, or wedged by the cart): step to the best open neighbour
     let nb=null,nv=1e8;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const v=f[px+a+(py+b)*W];if(v<nv){nv=v;nb=[px+a+.5,py+b+.5]}}
@@ -2527,7 +2529,7 @@ function goTo(x,y,tol=.5){const P=E.P,W=E.W,key=Math.floor(x)+','+Math.floor(y);
   if(f[k0]>=1e8){st.mode+='?';const bd=st.bad||(st.bad={});if(!(bd[key]>E.t-15))log(`no path: ${st.mode} to (${x.toFixed(1)},${y.toFixed(1)}) from (${P.x.toFixed(1)},${P.y.toFixed(1)})`);bd[key]=E.t;return[0,0]}
   if(f[k0]<=1.5){if(st.bwP&&isBog()){const j=Math.floor(x)+Math.floor(y)*W;if(st.bwM&&st.bwM[j]===2){x=st.bwP[2*j];y=st.bwP[2*j+1]}}const dx=x-P.x,dy=y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
   let best=null,bv=f[k0];const WT=isBog()&&bogW();
-  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=px+a,ny=py+b,n=nx+ny*W,v=f[n]+(a&&b?.4:0);if(E.lvl&&!E.canStep(k0,n))continue;if(a&&b&&E.lvl&&(!E.canStep(k0,px+a+py*W)||!E.canStep(k0,px+(py+b)*W)))continue;if(v<bv&&!(WT&&!bwStep(k0,a,b))&&!(a&&b&&(E.isSolid(px+a,py)||E.isSolid(px,py+b)||!WT&&false))){bv=v;best=[nx+.5,ny+.5]}}/* no cutting a corner over the bog's water */
+  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=px+a,ny=py+b,n=nx+ny*W,v=f[n]+(a&&b?.4:0);if(E.lvl&&!stepOK(k0,n))continue;if(a&&b&&E.lvl&&(!stepOK(k0,px+a+py*W)||!stepOK(k0,px+(py+b)*W)))continue;if(v<bv&&!(WT&&!bwStep(k0,a,b))&&!(a&&b&&(E.isSolid(px+a,py)||E.isSolid(px,py+b)||!WT&&false))){bv=v;best=[nx+.5,ny+.5]}}/* no cutting a corner over the bog's water */
   if(!best){const dx=x-P.x,dy=y-P.y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
   if(WT&&st.bwP){const j=Math.floor(best[0])+Math.floor(best[1])*W;best=[st.bwP[2*j],st.bwP[2*j+1]];if(!footLine(P.x,P.y,best[0],best[1])){/* the straight way steps in the water: the best neighbour it can reach dry from here, else its own tile's footing */let alt=null,av=1e18;for(const[a,b]of BW_D){const n=k0+a+b*W,v=f[n]+(a&&b?.4:0);if(v>=1e8||v>=av||!bwStep(k0,a,b))continue;const q=[st.bwP[2*n],st.bwP[2*n+1]];if(footLine(P.x,P.y,q[0],q[1])){av=v;alt=q}}
       const c=[st.bwP[2*k0],st.bwP[2*k0+1]];if(alt&&av<=f[k0]+2)best=alt;else if(D(c[0],c[1],P.x,P.y)>.08&&footLine(P.x,P.y,c[0],c[1]))best=c;else if(alt)best=alt}}/* the bog: where in that tile the footing is, by way of this tile's own when the straight way would step in the water */
@@ -2593,7 +2595,7 @@ const bugs=threats;
 let HGAS=null;const hgasAt=(x,y)=>(HGAS||(HGAS=E.ev('(x,y)=>typeof skGasIn==="function"&&skGas.length>0&&skGasIn(x,y)')))(x,y)?2:0;/* the monastery head's poison cloud, where it can be seen (it lies in plain sight) */
 const sporeAt=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*E.W;return(hgasAt(x,y)+E.spore&&E.spore[k]>.25?E.spore[k]:0)+(E.gas&&E.gas[k]>0?1.5:0)+(E.acid&&E.acid[k]>.1?E.acid[k]*2+.5:0)+(E.fire&&E.fire[k]>0&&(E.P.heat||0)>2.5?2:0)};
 function flameClear(x0,y0,x1,y1){const d=D(x0,y0,x1,y1),n=Math.ceil(d*4);for(let q=1;q<n;q++){const f=q/n;if(d*(1-f)<.9)break;const x=x0+(x1-x0)*f,y=y0+(y1-y0)*f;if(E.isSolid(Math.floor(x),Math.floor(y)))return false}return true}
-function walkable(x,y,fx,fy){if(E.isSolid(Math.floor(x),Math.floor(y)))return false;{const M=bogW();if(M){{const lp=st.fLP||(st.fLP=E.ev('bogOnLP')),ob=st.fOB||(st.fOB=E.ev('bogOnBoard'));if(lp(x,y)&&ob(fx,fy))return true}/* along a laid plank (over the water too) */const a=M[Math.floor(x)+Math.floor(y)*E.W],b=M[Math.floor(fx)+Math.floor(fy)*E.W];if(a===1&&b!==1||a===2&&b===1)return false;if(a===2||b===2){/* on a plank over a pool only the plank itself holds you: never off its edge */const ob=st.fOB||(st.fOB=E.ev('bogOnBoard')),ow=st.fOW||(st.fOW=E.ev('bogOverW'));if(ob(fx,fy))for(let i=1;i<=4;i++){const f=i/4,sx=fx+(x-fx)*f,sy=fy+(y-fy)*f;if(!ob(sx,sy)&&ow(sx,sy))return false}}}}{const G=window.__CY&&window.__CY.gard&&window.__CY.gard();if(G&&G.crag&&G.wet&&G.wet[Math.floor(x)+Math.floor(y)*E.W]&&!G.wet[Math.floor(fx)+Math.floor(fy)*E.W])return false}/* the bog's pools hurt: no stepping in to dodge or kite */if(typeof bfHoleIn==='function'&&bfHoleIn(x,y,.35))return false;if(E.lvl&&!E.canStep(Math.floor(fx)+Math.floor(fy)*E.W,Math.floor(x)+Math.floor(y)*E.W))return false;return true}
+function walkable(x,y,fx,fy){if(E.isSolid(Math.floor(x),Math.floor(y)))return false;{const M=bogW();if(M){{const lp=st.fLP||(st.fLP=E.ev('bogOnLP')),ob=st.fOB||(st.fOB=E.ev('bogOnBoard'));if(lp(x,y)&&ob(fx,fy))return true}/* along a laid plank (over the water too) */const a=M[Math.floor(x)+Math.floor(y)*E.W],b=M[Math.floor(fx)+Math.floor(fy)*E.W];if(a===1&&b!==1||a===2&&b===1)return false;if(a===2||b===2){/* on a plank over a pool only the plank itself holds you: never off its edge */const ob=st.fOB||(st.fOB=E.ev('bogOnBoard')),ow=st.fOW||(st.fOW=E.ev('bogOverW'));if(ob(fx,fy))for(let i=1;i<=4;i++){const f=i/4,sx=fx+(x-fx)*f,sy=fy+(y-fy)*f;if(!ob(sx,sy)&&ow(sx,sy))return false}}}}{const G=window.__CY&&window.__CY.gard&&window.__CY.gard();if(G&&G.crag&&G.wet&&G.wet[Math.floor(x)+Math.floor(y)*E.W]&&!G.wet[Math.floor(fx)+Math.floor(fy)*E.W])return false}/* the bog's pools hurt: no stepping in to dodge or kite */if(typeof bfHoleIn==='function'&&bfHoleIn(x,y,.35))return false;if(E.lvl&&!stepOK(Math.floor(fx)+Math.floor(fy)*E.W,Math.floor(x)+Math.floor(y)*E.W))return false;return true}
 // how close (x,y) is to the nearest wall, up to 1
 function wallGap(x,y){const tx=Math.floor(x),ty=Math.floor(y);let g=1;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!E.isSolid(tx+a,ty+b))continue;const dx=Math.max(tx+a-x,0,x-(tx+a+1)),dy=Math.max(ty+b-y,0,y-(ty+b+1));g=Math.min(g,Math.hypot(dx,dy))}return g}
 function steer(vx,vy){const P=E.P;let l=Math.hypot(vx,vy);if(l<1e-3)return[0,0];vx/=l;vy/=l;let best=null,bs=1e9,br=0;
@@ -3278,7 +3280,11 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(brainMap()&&(E.ev('P.lad')||E.ev('DTR.on')||E.ev('typeof dfCine!=="undefined"&&!!dfCine'))){st.mode='wait';return want0([0,0])}/* on a ladder, going through a door, or a scene playing */
   look();cndStep();
   if(D(P.x,P.y,st.last[0],st.last[1])<.01)st.stuckT+=dt;else st.stuckT=0;st.last=[P.x,P.y];
-  const want=v=>{st.want=!!(v&&(v[0]||v[1]));if(st.want&&!st.mode.startsWith('fight'))st.goV=[v[0],v[1]]/* which way we're headed: a ghoul ahead on it is in the way */;window.BOTMODE=st.mode;if(st.mode.startsWith('cart-'))st.cartT=E.t;if(CM()&&E.CART.held&&!st.pushing)E.cartLetGo();return v};st.pushing=false;
+  /* a lip holds you and a push of LDG_PUSH takes you over it: lean into one only when going down it is the way (the path's field says it's nearer from below); otherwise slide along it, as a player would, instead of hopping off and walking all the way back round */
+  const lipGuard=v=>{if(!v||!(v[0]||v[1])||!st.ldgOk||P.drop||P.stagger>0)return v;const W=E.W,cx=Math.floor(P.x),cy=Math.floor(P.y),b=cx+cy*W,f=st.fUseT===E.t&&st.field;const dn=q=>q!==b&&st.ldgOk(b,q)===2&&!(f&&f[q]<f[b]);let[x,y]=v;
+    if(x&&dn(Math.floor(P.x+Math.sign(x)*.3)+cy*W))x=0;if(y&&dn(cx+Math.floor(P.y+Math.sign(y)*.5)*W))y=0;if(x===v[0]&&y===v[1])return v;if(!x&&!y){/* both ways lean off: step back onto the tile's middle */const dx=cx+.5-P.x,dy=cy+.5-P.y,l=Math.hypot(dx,dy);return l>.05?[dx/l,dy/l]:[0,0]}const l=Math.hypot(x,y);return[x/l,y/l]};
+  if(st.ldgK!==E.ev('LDG')){st.ldgK=E.ev('LDG');st.ldgOk=st.ldgK?E.ev('ldgOk'):null}
+  const want=v0=>{const v=lipGuard(v0);st.want=!!(v&&(v[0]||v[1]));if(st.want&&!st.mode.startsWith('fight'))st.goV=[v[0],v[1]]/* which way we're headed: a ghoul ahead on it is in the way */;window.BOTMODE=st.mode;if(st.mode.startsWith('cart-'))st.cartT=E.t;if(CM()&&E.CART.held&&!st.pushing)E.cartLetGo();return v};st.pushing=false;
   if(st.nudge>0){st.nudge-=dt;return st.nudgeV}
   // stuck: no real progress over a few seconds while trying to move (catches jittering on stairs/rails too)
   if(!st.win||E.t-st.win.t>2.5){if(st.win&&st.wantN>.7&&D(P.x,P.y,st.win.x,st.win.y)<.6){st.stuckN=(st.stuckN||0)+1;const a=Math.random()*6.283;st.nudge=.6+st.stuckN*.2;st.nudgeV=[Math.cos(a),Math.sin(a)];st.fT=-9;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;return st.nudgeV}if(st.win&&D(P.x,P.y,st.win.x,st.win.y)>=.6)st.stuckN=0;st.win={t:E.t,x:P.x,y:P.y};st.wantN=0;st.wantC=0}
@@ -6710,7 +6716,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
      ctx.fillStyle=`rgba(200,225,255,${.42*L})`;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*rr*.38,cy+Math.sin(a)*rr*.38,rr*.32,rr*.14,a+1.571,0,6.283);ctx.fill();
      ctx.strokeStyle=`rgba(150,195,255,${.32*L})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(cx,cy,rr*.95,a-.85,a+.85);ctx.stroke();
      if(face!=null&&Math.cos(face-a)>.2){ctx.fillStyle=`rgba(255,250,220,${.8*L})`;for(const sg of[-1,1]){ctx.beginPath();ctx.arc(cx+Math.cos(face)*rr*1.05+Math.cos(face+1.571)*sg*rr*.22,cy+Math.sin(face)*rr*1.05+Math.sin(face+1.571)*sg*rr*.22,Math.max(1,TS*.025),0,6.283);ctx.fill()}}};
-   for(const m of mites)if(!m.dead&&!m.fly&&(m.kind!=='milli'||m.skin)&&vis(m.x,m.y)&&SEEN(m.x,m.y,m))lit(m.x,m.y,(m.skin?SKIN_R[m.skin]:m.r)*1.15,m.ball>0?null:m.h);
+   for(const m of mites)if(!m.dead&&!m.fly&&m.kind!=='ghop'&&(m.kind!=='milli'||m.skin)&&vis(m.x,m.y)&&SEEN(m.x,m.y,m))lit(m.x,m.y,(m.skin?SKIN_R[m.skin]:m.r)*1.15,m.ball>0?null:m.h);
    for(const b of beetles)if(vis(b.x,b.y)&&SEEN(b.x,b.y,b))lit(b.x,b.y,.62,b.face);
    for(const f of foes)if(vis(f.x,f.y)&&SEEN(f.x,f.y,f))lit(f.x,f.y-(f.kind==='spider'?.55:0),f.kind==='spider'?.22:.46,f.h);
    {const NE={slick:'120,255,90',sticky:'255,150,40',acid:'200,110,255',flea:'255,60,170',ram:'210,190,150',pill:'60,230,255',slug:'240,255,80',ant:'255,70,60',locust:'190,255,60'};
@@ -6736,7 +6742,7 @@ const crack=(cx,cy,sz,al)=>{ctx.strokeStyle=`rgba(0,0,0,${al})`;ctx.lineWidth=Ma
     const rimFlush=()=>{for(const[k,L]of SG){ctx.fillStyle=`rgba(2,3,8,${(k/50).toFixed(3)})`;ctx.beginPath();for(const sh of L)for(const[x,y,rx,ry,a]of sh){ctx.moveTo(x+rx*Math.cos(a),y+rx*Math.sin(a));ctx.ellipse(x,y,rx,ry,a,0,6.283)}ctx.fill()}
       ctx.lineWidth=lw;for(const[k,L]of RG){const i=k.indexOf('|');ctx.strokeStyle=`rgba(${k.slice(0,i)},${(+k.slice(i+1)/50).toFixed(3)})`;ctx.beginPath();
         for(const[sh,la]of L)for(const[x,y,rx,ry,a]of sh){const r1=Math.max(lw,rx-lw*.5),r2=Math.max(lw,ry-lw*.5),t0=la-a-1.1,ca=Math.cos(a),sa=Math.sin(a);ctx.moveTo(x+r1*Math.cos(t0)*ca-r2*Math.sin(t0)*sa,y+r1*Math.cos(t0)*sa+r2*Math.sin(t0)*ca);ctx.ellipse(x,y,r1,r2,a,t0,t0+2.2)}ctx.stroke()}};
-    for(const m of mites){if(m.dead||m.fly||!vis(m.x,m.y,2)||!SEEN(m.x,m.y,m))continue;
+    for(const m of mites){if(m.dead||m.fly||m.kind==='ghop'/* drawn upright in its own colours: a rim round its foot read as a shadow */||!vis(m.x,m.y,2)||!SEEN(m.x,m.y,m))continue;
      if(m.kind==='milli'&&!m.skin){if(!m._sg)continue;const rb=.1*TS*(m.sc||1),sh=[];for(let q=0;q<m._sn;q++){const e=m._sg[q];if(e&&e[2])sh.push([X(e[0]),Y(e[1]),rb*1.05,rb*.95,e[3]||0])}if(sh.length)rimBug(m.x,m.y,sh)}
      else{const s=(m.skin?SKIN_R[m.skin]:m.r)*TS;rimBug(m.x,m.y,[[X(m.x),Y(m.y),s*1.2,s*.85,m.h||0]],m.kind==='helm'?.35:1)/* the helm's polished shield still catches some light when backlit, so its facing reads */}}rimFlush();ctx.restore()}
    {const pxs=1/dpr,rr=TS*.11,DKO=new Map()/* dark outlines grouped by shade, one stroke each (Dec 5) */;for(const m of mites){if(m.dead||m.kind!=='milli'||m.skin||!m._sg||!vis(m.x,m.y,2)||!SEEN(m.x,m.y,m))continue;
@@ -9330,9 +9336,9 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     G.pools=[];ftnLay(G,rn,occ,mark);/* the old fountain on the trail, halfway up (src/outdoors/old-fountain.js): its pond goes in first */
     // the swamp (owner, Dec 9): one really big pond, a long oval as near the forest's middle as the ledges and the trail allow, scummed over from shore to shore, a couple of trees standing in it
     if(!G.road)/* the road: no ponds */{const sx=2;let best=null;for(let pass=0;pass<2&&!best;pass++)for(let r=G.crag?7:7.5/* the crags' pond, at the bottom */;r>=4&&!best;r-=.5){/* the biggest that sits near the middle; failing that, the nearest anywhere */const Rx=Math.ceil(r*sx*1.2+2),Ry=Math.ceil(r/1.15*1.2+2);let bd=pass?1e9:7;for(let y=ry+Ry+2;y<ry+rh-Ry-2;y++)for(let x=rx+Rx+2;x<rx+rw-Rx-2;x++){const d=Math.hypot(x-cx,(y-(G.crag?ry+rh*.27:cy))*1.6);if(d>=bd||!free(x-Rx,y-Ry,2*Rx+1,2*Ry+1,0,false))continue;/* the trail may run into it: it drowns there and comes out the far side */bd=d;best={x:x+.5,y:y+.5,r,sx,sw:1,Rx,Ry}}}
-      if(best){const Q=best;mark(Math.floor(Q.x)-Q.Rx,Math.floor(Q.y)-Q.Ry,2*Q.Rx+1,2*Q.Ry+1,0);G.pools.push(Q);if(G.crag){G.lake=Q;/* deep past CRG_WADE tiles (crgDeep); one patch of open water out in the deep, where Worb will work to clean it (owner, Dec 10) */const a=rn()*6.283;Q.open={x:Q.x+Math.cos(a)*Q.r*Q.sx*.22,y:Q.y+Math.sin(a)*Q.r*.18,r:Q.r*.36}}}}
+      if(best){const Q=best;if(G.forest&&!G.crag)Q.tiled=1;mark(Math.floor(Q.x)-Q.Rx,Math.floor(Q.y)-Q.Ry,2*Q.Rx+1,2*Q.Ry+1,0);G.pools.push(Q);if(G.crag){G.lake=Q;/* deep past CRG_WADE tiles (crgDeep); one patch of open water out in the deep, where Worb will work to clean it (owner, Dec 10) */const a=rn()*6.283;Q.open={x:Q.x+Math.cos(a)*Q.r*Q.sx*.22,y:Q.y+Math.sin(a)*Q.r*.18,r:Q.r*.36}}}}
     for(let q=0,tr=0,nq=G.crag?16:G.road?0:Math.round((2+(rn()<.5?1:0))*G.fs)/* the bog: lots of pools */;q<nq&&tr<4000;tr++){const r=G.crag?3.5+rn()*3.5:(tr>1500?3.6:4.5)+rn()*2.5,R=Math.ceil(r+2)/* bigger ponds (owner, Dec 9) */,x=rx+R+2+rn()*(rw-2*R-4),y=ry+R+3+rn()*(rh-2*R-6),ix=Math.floor(x),iy=Math.floor(y);
-      if(!free(ix-R,iy-R,2*R+1,2*R+1,0,true)||G.pools.some(Q=>Math.hypot((Q.x-x)/(Q.sx||1),Q.y-y)<Q.r+r+(G.crag?2.4:6)))continue;mark(ix-R,iy-R,2*R+1,2*R+1,0);G.pools.push({x,y,r});q++}
+      if(!free(ix-R,iy-R,2*R+1,2*R+1,0,true)||G.pools.some(Q=>Math.hypot((Q.x-x)/(Q.sx||1),Q.y-y)<Q.r+r+(G.crag?2.4:6)))continue;mark(ix-R,iy-R,2*R+1,2*R+1,0);G.pools.push({x,y,r,tiled:G.forest&&!G.crag?1:0});q++}
     if(G.crag){/* the bog: some pools come in pairs, a narrow strip of peat between them (the water's edge is about .9 r out) */const base=G.pools.filter(Q=>Q!==G.lake);let made=0;
       for(const Q0 of base){if(made>=11)break;const r2=3+rn()*2.2;for(let a=0;a<10;a++){const an=rn()*6.283,dd=.9*(Q0.r+r2)+1.3+rn()*.7,x=Q0.x+Math.cos(an)*dd,y=Q0.y+Math.sin(an)*dd*.8;let ok=x-r2-2>rx&&x+r2+2<rx+rw&&y-r2-3>ry&&y+r2+4<ry+rh;
         for(let b=-Math.ceil(r2+1);b<=r2+1&&ok;b++)for(let c=-Math.ceil(r2+1);c<=r2+1;c++){const k=Math.floor(x+c)+Math.floor(y+b)*W;if(G.path[k]||solid[k]){ok=0;break}}
@@ -10393,7 +10399,7 @@ function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new S
   const KT=[],KN=[];for(let oy=0;oy<16;oy++)for(let ox=0;ox<16;ox++){const K=new Float32Array(49);let n=0;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const d=Math.hypot((ox+.5)/16-(a+.5),(oy+.5)/16-(b+.5))/2.4;if(d>=1)continue;const w=(1-d*d)*(1-d*d);K[(a+3)+(b+3)*7]=w;n+=w}KT.push(K);KN.push(n)}/* the soft sum's weights by where the pixel sits in its tile */
   const box=(ix,iy)=>{const a=ix-3-bx0,b=iy-3-by0;if(a<0||b<0||a+7>bw||b+7>bh)return-1;return PS[(a+7)+(b+7)*(bw+1)]-PS[a+(b+7)*(bw+1)]-PS[(a+7)+b*(bw+1)]+PS[a+b*(bw+1)]};/* water tiles in the 7x7 round a tile: all or none and the soft sum is 1 or 0 without summing */
   const sv=(wx,wy)=>{let s=0,n=0;const ix=Math.floor(wx),iy=Math.floor(wy),bc=box(ix,iy);if(bc===0||bc===49)return(bc?1:0)+(gVN(wx*.9,wy*.9,sd)-.5)*.3+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.08;const fx=(wx-ix)*16-.5,fy=(wy-iy)*16-.5;if(bc>0&&fx===Math.round(fx)&&fy===Math.round(fy)){const K=KT[fy*16+fx];let t=(ix-3-bx0)+(iy-3-by0)*bw;for(let b=0;b<7;b++,t+=bw)for(let a=0;a<7;a++)if(TW[t+a])s+=K[a+b*7];return s/KN[fy*16+fx]+(gVN(wx*.9,wy*.9,sd)-.5)*.3+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.08}for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const d=Math.hypot(wx-(ix+a+.5),wy-(iy+b+.5))/2.4;if(d>=1)continue;const w=(1-d*d)*(1-d*d);n+=w;if(isW(ix+a,iy+b))s+=w}
-    return s/n+(gVN(wx*.9,wy*.9,sd)-.5)*.3+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.08},pf=PQ?(wx,wy)=>.5+(1-gPondD(PQ,wx,wy))*PQ.r*.22+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.05:null,fv=PQ?(gard.crag?(wx,wy)=>Math.max(pf(wx,wy),sv(wx,wy))/* the crags: the streams run into the pond, one body of water */:pf):sv;
+    return s/n+(gVN(wx*.9,wy*.9,sd)-.5)*.3+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.08},pf=PQ?(wx,wy)=>.5+(1-gPondD(PQ,wx,wy))*PQ.r*.22+(gVN(wx*2.6,wy*2.6,sd+1)-.5)*.05:null,fv=PQ&&!(PQ.tiled)?(gard.crag?(wx,wy)=>Math.max(pf(wx,wy),sv(wx,wy))/* the crags: the streams run into the pond, one body of water */:pf):sv;
   const F=new Float32Array(W0*H0),DN=ST?new Float32Array(W0*H0):null,BK=ST?new Float32Array(W0*H0):null;let cy0=1e9,cy1=-1e9;if(ST){/* a stream: its shore and depth from its line (streams.js) */strmBakeF(ST,T,x0,y0,W0,H0,F,DN,sd,BK);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++)if(F[x+y*W0]>.5){cy0=Math.min(cy0,y);cy1=Math.max(cy1,y)}}
   else for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const v=fv(x0+(x+.5)/S,y0+(y+.5)/S);F[x+y*W0]=v;if(v>.5){cy0=Math.min(cy0,y);cy1=Math.max(cy1,y)}}
   const at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0];
@@ -12120,7 +12126,7 @@ function gmilliSprite(ai,fr,type,gp){const key=((ai*4+fr)*3+type)*4+gp;let c=GMS
 // Frames: idle, step, idle, other step (walk); crouch (wind-up) and leap (in the air) for the hop.
 piece('grasshopper',{kind:'bug',bug:'ghop',label:"Grasshopper",studio:['ghop'],drawnBy:'drawMite',
 art(m){ghopDraw(m);return}});
-const GHOP={SHARE:.12/* of the forest's strays */,HP:2,R:.2,WALK:.55/* tiles/s, picking its way */,
+const GHOP={SHARE:.12/* of the forest's strays */,KID:.5/* share of them that are the small kind */,SMALL_SC:.6/* its size against the big one */,HP:2,R:.2,WALK:.55/* tiles/s, picking its way */,
   CROUCH:.13/* s, the wind-up */,LEAP:[3,4.5]/* tiles, away from you */,AIR:.42,HIGH:.85/* tiles, top of the arc */,
   SMALL:[1,1.8],SAIR:.28,SHIGH:.4/* its own little hops */,REST:[1.5,4.5]/* s between doing something */,SCARE:2/* s it keeps fleeing once hurt */};
 /* a tile it can land on: open, dry, off the streams, no ledge face, the same height as where it is */
@@ -12148,15 +12154,15 @@ function ghopStep(m,dt){if(m.hp<=0){killMite(m);return}m.calm=m.calm||1;/* never
 /* its look: a little 3/4 model (body, thorax, a big chibi head, drumstick hind thighs) filled on the art grid in two tones, black outline,
    one-pixel legs and feelers, a two-pixel eye. Drawn once per facing and frame, then copied. fr: 0 idle, 1 step, 2 other step, 3 crouch, 4 leap */
 const GHSPR=new Map(),GH_W=48,GH_H=40,GH_OX=24,GH_OY=31;
-function ghopSprite(f8,fr){const key=f8*8+fr;let c=GHSPR.get(key);if(c)return c;
-  const mir=f8===3||f8===4||f8===5,src=mir?ghopSprite([0,0,0,1,0,7][f8],fr):null;/* SW, W, NW: the SE, E, NE drawings flipped */
+function ghopSprite(f8,fr,sm){const key=f8*8+fr+(sm?64:0);let c=GHSPR.get(key);if(c)return c;
+  const mir=f8===3||f8===4||f8===5,src=mir?ghopSprite([0,0,0,1,0,7][f8],fr,sm):null;/* SW, W, NW: the SE, E, NE drawings flipped */
   c=document.createElement('canvas');c.width=GH_W;c.height=GH_H;const g=c.getContext('2d');
   if(mir){g.translate(GH_W,0);g.scale(-1,1);g.drawImage(src,0,0);GHSPR.set(key,c);return c}
   const th=[0,Math.PI/4,Math.PI/2,0,0,0,-Math.PI/2,-Math.PI/4][f8],ct=Math.cos(th),st=Math.sin(th);
   const K='#04050a',B='#121726',R='#283350',LG='#30402a',AN='#3a5030',EYE='#39ff14';/* key colours: ghopTone paints them */
   const D=new Float32Array(GH_W*GH_H).fill(-1e9),C=new Array(GH_W*GH_H).fill(null);
   /* body-local (u ahead, v to its right, z up) to the screen: 1:1 oblique, height straight up; nearness = how far south and how high */
-  const pj=(u,v,z)=>{const dx=u*ct-v*st,dy=u*st+v*ct;return[GH_OX+dx,GH_OY+dy-z,dy+z]};
+  const Z=sm?GHOP.SMALL_SC:1,pj=(u,v,z)=>{u*=Z;v*=Z;z*=Z;const dx=u*ct-v*st,dy=u*st+v*ct;return[GH_OX+dx,GH_OY+dy-z,dy+z]};/* the small one: the same model shrunk, still drawn pixel for pixel on the art grid */
   const put=(sx,sy,dep,col)=>{const x=Math.floor(sx),y=Math.floor(sy);if(x<0||y<0||x>=GH_W||y>=GH_H)return;const i=x+y*GH_W;if(dep>D[i]){D[i]=dep;C[i]=col}};
   const crouch=fr===3,leap=fr===4,lo=crouch?-1.4:leap?.6:0;
   /* the solid parts: ellipsoids [u,v,z,ru,rv,rz] */
@@ -12198,7 +12204,7 @@ function ghopTone(spr,lv){spr._t=spr._t||[];let c=spr._t[lv];if(c)return c;c=doc
   for(let q=0;q<D.length;q+=4){if(!D[q+3])continue;const r=D[q],gg=D[q+1],b=D[q+2];let o=null;if(gg>200&&r<100)o=ey;else if(r===0x12&&gg===0x17)o=sh;else if(r===0x28&&gg===0x33)o=li;else if(r===0x30&&gg===0x40)o=lg;else if(r===0x3a&&gg===0x50)o=an;if(o){D[q]=o[0];D[q+1]=o[1];D[q+2]=o[2]}}
   g.putImageData(id,0,0);spr._t[lv]=c;return c}
 /* drawn on the art grid where it stands, lifted by its hop */
-function ghopDraw(m){const f8=((Math.round(m.h/(Math.PI/4))%8)+8)%8,fr=m.gst==='crouch'?3:m.gst==='air'?4:m.spd>.05?[0,1,0,2][((Math.floor(m.step)%4)+4)%4]:0,u=TS/16;let spr=ghopSprite(f8,fr);
+function ghopDraw(m){const f8=((Math.round(m.h/(Math.PI/4))%8)+8)%8,fr=m.gst==='crouch'?3:m.gst==='air'?4:m.spd>.05?[0,1,0,2][((Math.floor(m.step)%4)+4)%4]:0,u=TS/16;let spr=ghopSprite(f8,fr,m.small);
   if(NESA){const L=UNLIT?1:lightLv(m.x,m.y),fl=m._nf!=null&&t-m._nf<.07;if(m._hp!=null&&m.hp<m._hp)m._nf=t;m._hp=m.hp;spr=ghopTone(spr,fl?0:L>.5?0:L>.22?1:L>.08?2:3)}
   const x0=Math.round((X(m.x)-GH_OX*u)/u)*u,y0=Math.round((Y(m.y)-(m.hz||0)*TS-GH_OY*u)/u)*u,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(spr,x0,y0,GH_W*u,GH_H*u);ctx.imageSmoothingEnabled=sm;
   if(NESA&&GH_KEEP&&typeof CMK!=="undefined"&&CMK){const g=CMK.g;g.save();g.setTransform(ctx.getTransform());g.imageSmoothingEnabled=false;g.globalAlpha=.62/* part alpha: the shader's own-colour creature mark */;g.drawImage(spr,x0,y0,GH_W*u,GH_H*u);g.restore();CMK.any=1}}

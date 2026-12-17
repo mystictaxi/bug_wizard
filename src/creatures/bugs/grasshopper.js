@@ -3,7 +3,7 @@
 // Frames: idle, step, idle, other step (walk); crouch (wind-up) and leap (in the air) for the hop.
 piece('grasshopper',{kind:'bug',bug:'ghop',label:"Grasshopper",studio:['ghop'],drawnBy:'drawMite',
 art(m){ghopDraw(m);return}});
-const GHOP={SHARE:.12/* of the forest's strays */,HP:2,R:.2,WALK:.55/* tiles/s, picking its way */,
+const GHOP={SHARE:.12/* of the forest's strays */,KID:.5/* share of them that are the small kind */,SMALL_SC:.6/* its size against the big one */,HP:2,R:.2,WALK:.55/* tiles/s, picking its way */,
   CROUCH:.13/* s, the wind-up */,LEAP:[3,4.5]/* tiles, away from you */,AIR:.42,HIGH:.85/* tiles, top of the arc */,
   SMALL:[1,1.8],SAIR:.28,SHIGH:.4/* its own little hops */,REST:[1.5,4.5]/* s between doing something */,SCARE:2/* s it keeps fleeing once hurt */};
 /* a tile it can land on: open, dry, off the streams, no ledge face, the same height as where it is */
@@ -31,15 +31,15 @@ function ghopStep(m,dt){if(m.hp<=0){killMite(m);return}m.calm=m.calm||1;/* never
 /* its look: a little 3/4 model (body, thorax, a big chibi head, drumstick hind thighs) filled on the art grid in two tones, black outline,
    one-pixel legs and feelers, a two-pixel eye. Drawn once per facing and frame, then copied. fr: 0 idle, 1 step, 2 other step, 3 crouch, 4 leap */
 const GHSPR=new Map(),GH_W=48,GH_H=40,GH_OX=24,GH_OY=31;
-function ghopSprite(f8,fr){const key=f8*8+fr;let c=GHSPR.get(key);if(c)return c;
-  const mir=f8===3||f8===4||f8===5,src=mir?ghopSprite([0,0,0,1,0,7][f8],fr):null;/* SW, W, NW: the SE, E, NE drawings flipped */
+function ghopSprite(f8,fr,sm){const key=f8*8+fr+(sm?64:0);let c=GHSPR.get(key);if(c)return c;
+  const mir=f8===3||f8===4||f8===5,src=mir?ghopSprite([0,0,0,1,0,7][f8],fr,sm):null;/* SW, W, NW: the SE, E, NE drawings flipped */
   c=document.createElement('canvas');c.width=GH_W;c.height=GH_H;const g=c.getContext('2d');
   if(mir){g.translate(GH_W,0);g.scale(-1,1);g.drawImage(src,0,0);GHSPR.set(key,c);return c}
   const th=[0,Math.PI/4,Math.PI/2,0,0,0,-Math.PI/2,-Math.PI/4][f8],ct=Math.cos(th),st=Math.sin(th);
   const K='#04050a',B='#121726',R='#283350',LG='#30402a',AN='#3a5030',EYE='#39ff14';/* key colours: ghopTone paints them */
   const D=new Float32Array(GH_W*GH_H).fill(-1e9),C=new Array(GH_W*GH_H).fill(null);
   /* body-local (u ahead, v to its right, z up) to the screen: 1:1 oblique, height straight up; nearness = how far south and how high */
-  const pj=(u,v,z)=>{const dx=u*ct-v*st,dy=u*st+v*ct;return[GH_OX+dx,GH_OY+dy-z,dy+z]};
+  const Z=sm?GHOP.SMALL_SC:1,pj=(u,v,z)=>{u*=Z;v*=Z;z*=Z;const dx=u*ct-v*st,dy=u*st+v*ct;return[GH_OX+dx,GH_OY+dy-z,dy+z]};/* the small one: the same model shrunk, still drawn pixel for pixel on the art grid */
   const put=(sx,sy,dep,col)=>{const x=Math.floor(sx),y=Math.floor(sy);if(x<0||y<0||x>=GH_W||y>=GH_H)return;const i=x+y*GH_W;if(dep>D[i]){D[i]=dep;C[i]=col}};
   const crouch=fr===3,leap=fr===4,lo=crouch?-1.4:leap?.6:0;
   /* the solid parts: ellipsoids [u,v,z,ru,rv,rz] */
@@ -81,7 +81,7 @@ function ghopTone(spr,lv){spr._t=spr._t||[];let c=spr._t[lv];if(c)return c;c=doc
   for(let q=0;q<D.length;q+=4){if(!D[q+3])continue;const r=D[q],gg=D[q+1],b=D[q+2];let o=null;if(gg>200&&r<100)o=ey;else if(r===0x12&&gg===0x17)o=sh;else if(r===0x28&&gg===0x33)o=li;else if(r===0x30&&gg===0x40)o=lg;else if(r===0x3a&&gg===0x50)o=an;if(o){D[q]=o[0];D[q+1]=o[1];D[q+2]=o[2]}}
   g.putImageData(id,0,0);spr._t[lv]=c;return c}
 /* drawn on the art grid where it stands, lifted by its hop */
-function ghopDraw(m){const f8=((Math.round(m.h/(Math.PI/4))%8)+8)%8,fr=m.gst==='crouch'?3:m.gst==='air'?4:m.spd>.05?[0,1,0,2][((Math.floor(m.step)%4)+4)%4]:0,u=TS/16;let spr=ghopSprite(f8,fr);
+function ghopDraw(m){const f8=((Math.round(m.h/(Math.PI/4))%8)+8)%8,fr=m.gst==='crouch'?3:m.gst==='air'?4:m.spd>.05?[0,1,0,2][((Math.floor(m.step)%4)+4)%4]:0,u=TS/16;let spr=ghopSprite(f8,fr,m.small);
   if(NESA){const L=UNLIT?1:lightLv(m.x,m.y),fl=m._nf!=null&&t-m._nf<.07;if(m._hp!=null&&m.hp<m._hp)m._nf=t;m._hp=m.hp;spr=ghopTone(spr,fl?0:L>.5?0:L>.22?1:L>.08?2:3)}
   const x0=Math.round((X(m.x)-GH_OX*u)/u)*u,y0=Math.round((Y(m.y)-(m.hz||0)*TS-GH_OY*u)/u)*u,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(spr,x0,y0,GH_W*u,GH_H*u);ctx.imageSmoothingEnabled=sm;
   if(NESA&&GH_KEEP&&typeof CMK!=="undefined"&&CMK){const g=CMK.g;g.save();g.setTransform(ctx.getTransform());g.imageSmoothingEnabled=false;g.globalAlpha=.62/* part alpha: the shader's own-colour creature mark */;g.drawImage(spr,x0,y0,GH_W*u,GH_H*u);g.restore();CMK.any=1}}

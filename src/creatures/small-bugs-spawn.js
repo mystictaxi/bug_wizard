@@ -14,7 +14,7 @@ function spawnSmall(kind,x,y,src){if(mites.length>=MAXM)return;if(!STUDIO&&!spaw
   if(k==='flea'){m.sp=rnd(1.2,1.6);m.hp=.35;m.r=.1;m.hopT=rnd(0,.5);m.hz=0}
   if(k==='slug'){m.sp=rnd(.8,1.1);m.hp=4;m.r=.3;m.trailT=0}
   if(k==='milli'){m.sp=rnd(1.6,2.1);m.hp=4;m.r=.12;m.tr=[];m.segN=6+Math.floor(Math.random()*3);m.sw=Math.random()<.8?1:-1;if(gm)gmilliMake(m)}
-  if(k==='ghop'){m.sp=GHOP.WALK;m.hp=GHOP.HP;m.r=GHOP.R;m.hz=0;m.calm=1}
+  if(k==='ghop'){m.sp=GHOP.WALK;m.hp=GHOP.HP;m.r=GHOP.R;m.hz=0;m.calm=1;if(Math.random()<GHOP.KID){m.small=1;m.hp=1;m.r=GHOP.R*.65}}
   if(k==='pill'){m.sp=rnd(1.3,1.7);m.hp=4;m.r=.27;m.ball=0;m.curlCd=0;m.combo=0}
   m.sp*=.6;pushSolidM(m,m.r);m.nest=src||null;mites.push(m)}
 function addSplat(x,y,r){const sat=[];const n=2+Math.floor(Math.random()*3);for(let q=0;q<n;q++)sat.push([Math.random()*6.283,rnd(1,1.9),rnd(.12,.3),rnd(1.4,2.6)]);splats.push({x,y,r,life:16,max:16,sat});if(splats.length>140)splats.splice(0,splats.length-140)}
