@@ -9,5 +9,5 @@ piece('spider',{kind:'boss',bug:'spider',label:"Spider",studio:['spider'],drawnB
 piece('bombardier',{kind:'boss',bug:'bomber',label:"Bombardier",studio:['bomber'],drawnBy:'draw (foes)'});
 piece('skull_crab',{kind:'boss',bug:'skull',label:"Skull crab",studio:['skull'],drawnBy:'draw (foes)'});
 piece('centipede',{kind:'boss',bug:'centipede',label:"Centipede",studio:['centipede'],drawnBy:'drawBoss (bosses/centipede-fight.js), centSprite (creatures/centipede-sprite.js)'});
-piece('player',{kind:'char',label:"Player (the exterminator)",studio:['player','pigplayer'],drawnBy:'drawPlayer, drawPlayerLit (render/draw.js)'});
+piece('player',{kind:'char',label:"Player (the exterminator)",studio:['player','pigplayer'],drawnBy:'drawPlayer, drawPlayerLit (render/draw-player.js)'});
 piece('survivor',{kind:'char',label:"Survivor",studio:['survivor'],drawnBy:'draw (folk)'});

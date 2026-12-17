@@ -212,7 +212,10 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player/death-reset.js` | 19 | RS, rsCopy, RS_LISTS, rsSnap, rsWake |
 | `player/candle.js` | 77 | CND, CNDL, cndOn, cndReset, cndGround, cndFoeNear, cndWhy, cndCan, cndNear, cndPlant, cndTake, cndDeath, cndWake, cndTick, CND_K, CND_DISH, cndH, cndArt, cndFlame, cndDraw, cndQueue, cndIcon, cndPanel |
 | `player/poison.js` | 42 | POIS, poisOn, poisArea, poisWade, poisRate, poisTick, POIS_HARSH, poisHarsh, poisKit, poisTake, poisScatter, POIS_COL, poisPanel, poisKitsRow |
-| `core/update.js` | 248 | update |
+| `core/update.js` | 128 | update |
+| `core/update-player.js` | 22 | updFloor, updGait |
+| `creatures/creatures-update.js` | 94 | updMites, updFoes, updCents |
+| `fx/flame-jets.js` | 18 | updJets |
 | `render/draw-helpers.js` | 14 | X, legs, drawFireOverWalls, pWaterY |
 | `render/cam-zoom.js` | 42 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
@@ -221,7 +224,12 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
 | `ui/inv-panel.js` | 74 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invHit, hudCorner |
-| `render/draw.js` | 734 | drawPickOrb, MMC, mmWin, mmCol, draw, crack, wd |
+| `render/draw.js` | 288 | drawPickOrb, MMC, mmWin, mmCol, draw |
+| `render/draw-player.js` | 265 | WIZ_SHORT, HERO, heroSet, drawPlayerLit, wd |
+| `fx/bomb-blast.js` | 8 | drawBoom |
+| `render/draw-world.js` | 106 | drawSolids, drawRims, drawDoorways, drawClosets, drawWallFront |
+| `render/draw-creatures.js` | 60 | drawDrops, drawCents, drawSpiders, drawFoes, drawNests, crack |
+| `ui/hud-draw.js` | 34 | drawBossBars, drawHud |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/pickups.js` | 7 | — |
@@ -324,7 +332,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bugs/locust.js` | 5 | fl |
 | `creatures/bugs/ant.js` | 5 | hov |
 | `creatures/bugs/ember_moth.js` | 5 | — |
-| `creatures/bugs/millipede.js` | 18 | MSPR, milliSprite, MIL_PURP, milliTone |
+| `creatures/bugs/millipede.js` | 26 | MSPR, milliSprite, MIL_PURP, milliTone, drawMilli |
 | `creatures/bugs/forest-centipede.js` | 50 | GMIL, gmilliMake, gmilliPlace, gmilliStep, GMSPR, gmilliSprite |
 | `creatures/bugs/grasshopper.js` | 90 | GHOP, ghopOk, ghopClear, ghopAim, ghopStep, GHSPR, ghopSprite, GH_KEEP, ghopTone, ghopDraw |
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |

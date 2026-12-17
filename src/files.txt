@@ -68,6 +68,9 @@ player/death-reset.js
 player/candle.js
 player/poison.js
 core/update.js
+core/update-player.js
+creatures/creatures-update.js
+fx/flame-jets.js
 render/draw-helpers.js
 render/cam-zoom.js
 fx/webs.js
@@ -77,6 +80,11 @@ render/floor-cache.js
 ui/nes-hud.js
 ui/inv-panel.js
 render/draw.js
+render/draw-player.js
+fx/bomb-blast.js
+render/draw-world.js
+render/draw-creatures.js
+ui/hud-draw.js
 render/light-model.js
 props/supply-camp.js
 props/pickups.js

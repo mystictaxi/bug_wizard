@@ -91,6 +91,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
   `levels/`, `zones/`, `cart/`, `outdoors/`, `pub/`, `studio/` ...). `python3 build.py` joins them in `src/files.txt` order into
   `index.html` (and its copy `nes.html`), runs `node --check`, and rewrites `MAP.md`. **Never edit `index.html` by hand** (a hook
   blocks it); edit `src/` and build. `src/page.html` holds the markup and styles.
+- **draw() and update() are short spines (Dec 17):** each calls its parts in order (`src/render/draw-player.js`, `draw-world.js`, `draw-creatures.js`, `src/ui/hud-draw.js`; `src/core/update-player.js`, `src/creatures/creatures-update.js`, `src/fx/flame-jets.js`). New drawing or per-frame logic goes in its own function in a file by subject, called from the spine, never another block inlined in draw() or update().
 - **Finding things:** look the name up in `MAP.md` (every file and what it declares), then open that file. Files share one scope,
   so order in `src/files.txt` matters for `const`/`let`; a new file goes in the list next to what it uses.
 - **Creature stats are data (Dec 17):** life, speeds, reach, timings and sizes of the small bugs, salamander, dragonflies, great dragonfly, grasshopper, forest centipede and eye bat live in `data/creatures.json` (one section a creature; `_X` keys are notes on X), read as `CR` (`src/creatures/creature-hooks.js`); the code's knob objects start from it (`const SL={...CR.salamander,...}`). Tune a creature there. A new creature's numbers go in its own section.
