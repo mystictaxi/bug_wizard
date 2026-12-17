@@ -145,7 +145,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/setup.js` | 59 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, EVT_COL, EVTD, evtDraw, TXT_BIG, sayWhy, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 152 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
+| `audio/sfx.js` | 153 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 78 | FLOORK, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
@@ -192,8 +192,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture-burning.js` | 67 | scorchRunner, runnerFire, RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
 | `audio/music.js` | 99 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, musCue, updMusic, updateNests |
 | `player/actions.js` | 91 | dropBait, BOMB_R, explode, lightHearth, drawGlints, spinPush, useShield, updShBtn, candleR, candleTick, chopHits, chopTick, SW_DUR, swingPose, swordTick, swordHit, swordBlow, swapWeapon, grantWhip |
-| `bosses/beetle.js` | 22 | bSpan, beetleAt, lineClear, plan, CHARGE_TILES, MINI_STEP, chargeBand, lane |
-| `bosses/centipede.js` | 79 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, bandShade, litSprite, CUT_PAL, drawCutFx, drawSwordFx, recoil, onBeat, beetleStep |
+| `bosses/beetle.js` | 62 | bSpan, beetleAt, CHARGE_TILES, MINI_AIM, lane, RB, wrapA, bFree, bMove, bTurn, bLineClear, beetleTick |
+| `bosses/centipede.js` | 75 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, bandShade, litSprite, CUT_PAL, drawCutFx, drawSwordFx, recoil, onBeat |
 | `cart/cart.js` | 20 | NOCART, CART_SPEED, CART_COST, CDIR, upLoad, upSave, upApply, cartF, cartBox, cartFits, cartDist, cartNear, cartSpot |
 | `levels/great-hall-gate.js` | 6 | GATE, gateInit |
 | `levels/intro-approach.js` | 37 | INN, castleInside, AMB, ambOut, chirr, enterCastle, entryTick, gateTick, endCard, cartInit |
@@ -210,7 +210,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player/death-reset.js` | 19 | RS, rsCopy, RS_LISTS, rsSnap, rsWake |
 | `player/candle.js` | 78 | CND, CNDL, cndOn, cndReset, cndGround, cndFoeNear, cndWhy, cndCan, cndNear, cndPlant, cndTake, cndDeath, cndWake, cndTick, CND_K, CND_DISH, cndH, cndArt, cndFlame, cndDraw, cndQueue, cndIcon, cndPanel |
 | `player/poison.js` | 42 | POIS, poisOn, poisArea, poisWade, poisRate, poisTick, POIS_HARSH, poisHarsh, poisKit, poisTake, poisScatter, POIS_COL, poisPanel, poisKitsRow |
-| `core/update.js` | 265 | update |
+| `core/update.js` | 248 | update |
 | `render/draw-helpers.js` | 14 | X, legs, drawFireOverWalls, pWaterY |
 | `render/cam-zoom.js` | 42 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
@@ -219,7 +219,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
 | `ui/inv-panel.js` | 74 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invHit, hudCorner |
-| `render/draw.js` | 735 | drawPickOrb, MMC, mmWin, mmCol, draw, crack, wd |
+| `render/draw.js` | 734 | drawPickOrb, MMC, mmWin, mmCol, draw, crack, wd |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/pickups.js` | 7 | — |
@@ -291,11 +291,11 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 67 | BSPR, SKM, skmCode, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/garden-setup.js` | 226 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps, FEATHER, gFeather, gFlowers, SPORE, sporeTick |
+| `outdoors/garden-setup.js` | 239 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, gardenLayout, gardenProps, FEATHER, gFeather, gFlowers, SPORE, sporeTick, stridPonds |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
 | `outdoors/garden-art.js` | 329 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 111 | GRS, nesBig, NGR, NGR_DEAD, nesTuftDraw, nesLv, nesBake, nesFlowerKeep, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
-| `render/nes-flat-art.js` | 90 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, BAR_RED |
+| `render/nes-flat-art.js` | 94 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, nesEyeKeep, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, BAR_RED |
 | `outdoors/garden-draw.js` | 147 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, NLEAF, gDrawLeavesN, BAY4, gDrawSkel, drawGardenRow, gMistIn, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, SPECK_R, gardenOcc, gardenDrips |
 | `render/wind-sway.js` | 45 | WIND_SWAY, swayOff, swaySpr, swayBend, swayTip, swaySet, swayRow, leafFlutter, leafSet, leafBeat |
 | `debug/sway-test.js` | 26 | SWAYTEST, SWT_PL, swtWind, swtTip, swayTestDraw, swayTestPin |
@@ -303,8 +303,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/pools.js` | 121 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools |
 | `outdoors/streams.js` | 104 | STRM, STRM_DS, strmMean, strmForest, strmLay, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_FC, strmFlecks, strmStones |
 | `render/crypt-water.js` | 77 | CRY_CH, cryChunk, cryAlgB, cryWaders, cryptWaterDraw |
-| `creatures/bugs/water_strider.js` | 59 | striders, stridDraw, stridDodge, stridHurt |
-| `world/ledges.js` | 176 | LDG, LDG_PUSH, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |
+| `creatures/bugs/water_strider.js` | 60 | STRID_BODY, striders, stridDraw, stridDodge, stridHurt |
+| `world/ledges.js` | 182 | LDG, LDG_PUSH, LDG_HURT, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
 | `outdoors/crags.js` | 266 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, CRG_MSF, crgFlat, CRG_HS, crgIsles, CRG_FALL, crgFallDraw, crgShoreStones, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |

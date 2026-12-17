@@ -3,7 +3,7 @@
 // bites (strike). Keeps out of water like every forest crawler but the striders. Placed once when the forest is built, so a death puts them
 // back where they began (death-reset.js snapshots mites).
 piece('forest_centipede',{kind:'bug',label:"Forest centipede",studio:['gmilli'],drawnBy:'drawMite'});
-const GMIL={N:5/* in the forest */,SC:3/* three times the small one's length */,ART:1.5/* its plates drawn half again as big as at SC 2 */,HP:40,FLAME:.25/* each flame hit's share: about two seconds in the flame */,SP:1.35/* walking */,HUNT:1.9/* after you */,SEE:8/* notices you this near, in sight */,LOSE:20/* gives up past this */,
+const GMIL={N:5/* in the forest */,SC:3/* three times the small one's length */,ART:1.5/* its plates drawn half again as big as at SC 2 */,HP:110,BOMB:40/* a bomb's share */,FLAME:.25/* each flame hit's share: about seven seconds in the flame */,SP:1.35/* walking */,HUNT:1.9/* after you */,SEE:8/* notices you this near, in sight */,LOSE:20/* gives up past this */,
   REACH:2/* rears when this near */,WIND:.45,STRIKE:.22,LUNGE:9.5,BITE:2,CD:1.6,BACK:.7,START:24/* none this near where you come in */,GAP:16/* apart */};
 /* turn a fresh millipede into a giant one */
 function gmilliMake(m){m.giant=1;m.sc=GMIL.SC;m.r=.34;m.hp=m.max=GMIL.HP;m.sp=GMIL.SP;m.segN=7+Math.floor(Math.random()*2);m.sw=0;m.orbit=0;m.gst=null;m.gcd=0;m.calm=0;return m}
@@ -17,12 +17,12 @@ function gmilliStep(m,dt){if(m.hp<=0){killMite(m);return true}m.gcd=Math.max(0,(
   if(m.scout&&d<GMIL.SEE&&sightClr(P.x,P.y,m.x,m.y))m.scout=false;/* seen you: on the hunt */
   if(!m.scout&&!m.gst&&d>GMIL.LOSE){m.scout=true;m.wa=Math.atan2(-dy,-dx)}/* lost you: back to wandering */
   m.sp=m.scout?GMIL.SP:GMIL.HUNT;
-  if(!m.gst){if(m.scout||m.gcd>0||d>GMIL.REACH||P.hp<=0||!sightClr(P.x,P.y,m.x,m.y))return false;m.gst='wind';m.gk=0;m.ux=dx/d;m.uy=dy/d;sfx('skit')}
+  if(!m.gst){if(m.clb||m.scout||m.gcd>0||d>GMIL.REACH||P.hp<=0||!sightClr(P.x,P.y,m.x,m.y))return false;m.gst='wind';m.gk=0;m.ux=dx/d;m.uy=dy/d;sfx('skit')}
   m.gk+=dt;m.vx=m.vy=0;m.spd=0;
   if(m.gst==='wind'){/* rears up, head turning after you, legs still */const a=Math.atan2(dy,dx);let dh=a-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*8);m.ux=Math.cos(m.h);m.uy=Math.sin(m.h);
     if(m.gk>=GMIL.WIND){m.gst='strike';m.gk=0;m.hit=0}return true}
   /* the lunge: a short dash along the line it reared on, the bite landing if you're still in front of it */
-  const ox=m.x,oy=m.y;m.x+=m.ux*GMIL.LUNGE*dt;m.y+=m.uy*GMIL.LUNGE*dt;pushSolidM(m,m.r);if(gard&&gard.wet)pushWater(m,m.r);if(LDG&&m.pbx!=null){ldgMite(m,dt);if(m.drop){m.gst=null;m.gcd=GMIL.CD;return true}}m.pbx=m.x;m.pby=m.y;m.vx=(m.x-ox)/dt;m.vy=(m.y-oy)/dt;m.spd=Math.hypot(m.vx,m.vy);
+  const ox=m.x,oy=m.y;m.x+=m.ux*GMIL.LUNGE*dt;m.y+=m.uy*GMIL.LUNGE*dt;pushSolidM(m,m.r);if(gard&&gard.wet)pushWater(m,m.r);if(LDG&&m.pbx!=null){ldgMite(m,dt);if(m.clb){m.gst=null;m.gcd=GMIL.CD;return true}/* no lunging off a ledge: it crawls */}m.pbx=m.x;m.pby=m.y;m.vx=(m.x-ox)/dt;m.vy=(m.y-oy)/dt;m.spd=Math.hypot(m.vx,m.vy);
   if(m.tr){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}
   const hx=m.x+m.ux*m.r,hy=m.y+m.uy*m.r;if(!m.hit&&Math.hypot(P.x-hx,P.y-hy)<.65){m.hit=1;hurtPlayer(GMIL.BITE);P.vx+=m.ux*3;P.vy+=m.uy*3;m.gk=GMIL.STRIKE/* the bite ends the lunge */}
   if(m.gk>=GMIL.STRIKE){m.gst=null;m.gcd=GMIL.CD;m.fleeT=GMIL.BACK;m.fleeX=P.x;m.fleeY=P.y/* backs off a moment after a lunge: the opening to burn it */}return true}
@@ -46,6 +46,6 @@ function gmilliSprite(ai,fr,type,gp){const key=((ai*4+fr)*3+type)*4+gp;let c=GMS
     for(const sd of[-1,1]){const p0=[3,sd*1.7],p1=[7.4,sd*(3.6+op*2.4)],p2=[10.8-op*.8,sd*(gp===3?-.3:1+op*2.2)];for(let k=0;k<=24;k++){const u=k/24,a=(1-u)*(1-u),b=2*u*(1-u),c=u*u;disc(a*p0[0]+b*p1[0]+c*p2[0],a*p0[1]+b*p1[1]+c*p2[1],1.3*(1-u)+.35)}
       const mx=.25*p0[0]+.5*p1[0]+.25*p2[0],my=.25*p0[1]+.5*p1[1]+.25*p2[1];line([[mx,my],[mx+.9,my-sd*1.5]],K)/* the tooth */}
     blob(3.8,4.2,.4,K);blob(3,3.4,.4,B);line([[-1.4,-2.6],[-1.4,2.6]],R);
-    /* two eyes, never touching (one blob read badly) */const e1=P2(1.8,-2),e2=P2(1.8,2);let x1=Math.floor(e1[0]),y1=Math.floor(e1[1]),x2=Math.floor(e2[0]),y2=Math.floor(e2[1]);if(Math.abs(x1-x2)<2&&Math.abs(y1-y2)<2){if(Math.abs(ca)>Math.abs(sa)){y1-=1;y2+=1}else{x1-=1;x2+=1}}
-    g.fillStyle=NESA?'#39ff14':'#8a9cc8';g.fillRect(x1,y1,1,1);g.fillRect(x2,y2,1,1)}
+    /* two eyes, never touching (one blob read badly) */const e1=P2(2,-2.3),e2=P2(2,2.3);let x1=Math.floor(e1[0]),y1=Math.floor(e1[1]),x2=Math.floor(e2[0]),y2=Math.floor(e2[1]);x1-=1;y1-=1;x2-=1;y2-=1;if(Math.abs(x1-x2)<3&&Math.abs(y1-y2)<3){if(Math.abs(ca)>Math.abs(sa)){y1-=1;y2+=1}else{x1-=1;x2+=1}}/* two-pixel eyes, a gap between */
+    g.fillStyle=NESA?'#39ff14':'#8a9cc8';g.fillRect(x1,y1,2,2);g.fillRect(x2,y2,2,2)}
   const id=g.getImageData(0,0,S,S),d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>110?255:0;g.putImageData(id,0,0);GMSPR.set(key,c);return c}

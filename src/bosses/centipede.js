@@ -71,9 +71,5 @@ function drawSwordFx(){drawCutFx();if(!(P.swordT>0))return;if(SWD()){/* the held
     ctx.strokeStyle='#d8dde4';ctx.lineWidth=Math.max(2,TS*.07);ctx.beginPath();ctx.moveTo(px+Math.cos(a1)*TS*.35,py+Math.sin(a1)*TS*.35);ctx.lineTo(px+Math.cos(a1)*R,py+Math.sin(a1)*R);ctx.stroke()}}
 function recoil(c){if(BC(c))return;if(c.recoil<=0)txt(c.segs[0].x,c.segs[0].y-1.2,'RECOILS','#ffffff',15);c.recoil=3.6;c.trapped=false;c.region=null}
 
-function onBeat(){pulse=1;
-  for(const b of beetles)if(!b.mini)beetleStep(b)}
-function beetleStep(b){{
-    if(b.state==='walk'){const p=plan(b);if(p.aim){b.state='aim';b.dx=p.dx;b.dy=p.dy;b.aimT=b.mini?MINI_AIM:AIM_T;b.face=Math.atan2(p.dy,p.dx)}else if(!onCent(p.tx,p.ty)&&!beetleAt(p.tx,p.ty,b)&&(!LDG||ldgOk(b.tx+b.ty*W,p.tx+p.ty*W)>0)&&!(gard&&gard.wet&&gard.wet[p.tx+p.ty*W])/* beetles can't climb a ledge */){if(p.tx!==b.tx||p.ty!==b.ty)b.face=Math.atan2(p.ty-b.ty,p.tx-b.tx);b.tx=p.tx;b.ty=p.ty}}
-    else if(b.state==='stun'){b.cnt--;if(b.cnt<=0){b.state='walk';b.tx=tileX(b.x);b.ty=tileY(b.y)}}}}
+function onBeat(){pulse=1}
 

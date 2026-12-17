@@ -1,0 +1,16 @@
+{
+ "title": "Forest bugs: red eyes, light blue striders",
+ "note": "In the forest every bug's eyes are red so they stand out in the grass (the forest centipede's are two pixels); striders are light blue. Elsewhere bug eyes stay green.",
+ "map": "forest",
+ "look": "nes",
+ "view": [9, 5],
+ "zoom": 2,
+ "each": "P.d8=0;P.auto=0;P.inv=99;mounts.length=0;window.GT=m=>{const h=m.h,n=(m.segN||7)*3,sg=.06*(m.sc||1);m.tr=[];for(let q=n;q>=1;q--)m.tr.push([m.x-Math.cos(h)*q*sg,m.y-Math.sin(h)*q*sg])};window.PUT=(k,x,y,h)=>{spawnSmall.wetOk=1;spawnSmall(k,x,y,null);spawnSmall.wetOk=0;const m=mites[mites.length-1];m.pin=1;m.x=x;m.y=y;m.h=h;GT(m);return m}",
+ "anchor": "[P.x+2.5,P.y]",
+ "cols": [
+  {"label": "Centipede", "js": "PUT('gmilli',P.x+4,P.y+.2,Math.PI)"},
+  {"label": "Small bugs", "js": "PUT('slick',P.x+2,P.y-.6,Math.PI);PUT('milli',P.x+3.2,P.y+.6,Math.PI);PUT('pill',P.x+4.2,P.y-.3,Math.PI);PUT('slug',P.x+3,P.y-1.4,Math.PI)"},
+  {"label": "Strider", "js": "{const S=gard.striders.find(s=>!s.big)||gard.striders[0];P.x=S.x-2.5;P.y=S.y;P.pinS=S}"}
+ ],
+ "settle": 2
+}

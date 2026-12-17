@@ -1,7 +1,7 @@
 // LEDGES (the forest): raised ground in terraces. A ledge runs the width of the forest on a broad curve; the ground north of it stands 1 or 2 tiles
 // higher, and its south face (rough rock, roots hanging from the turf lip, moss) fills the tile rows below the lip: a face h tiles high covers h rows
 // (the 3/4 view: east, west and north faces don't show). You go down by walking off the lip (a hop to the foot; off the tall cliff (LDG_HURT) you lose two points of life, also when
-// knocked off) and up only by a ramp (the trail's slope, or root steps). Bugs can't climb the faces either: they go round by the ways up, and hop down off a lip (Dec 16).
+// knocked off) and up only by a ramp (the trail's slope, or root steps). Bugs crawl up and down the faces, slowly, nose up or down, in scrabbling bursts, drawn over the rock; a wanderer turns back at a lip (Dec 16).
 // LDG: E elevation (tiles), F face row (1 under the lip .. h, 0 none), FH the face's height, RP ramp (1 the trail's slope, 2 root steps), runs (face art), ramps.
 let LDG=null;
 const LDG_PUSH=.4,LDG_LEAN=[.3,.5];/* seconds of pushing into a lip before you go over it */
@@ -47,7 +47,10 @@ function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F,rn=Math.random;for(let k=
     G.lf=G.lf||new Uint8Array(N);for(let r=1;r<=7;r++){const q=k+r*W;if(q>=N||F[q]||solid[q]||G.path[q])break;if(r<6)G.weed[q]=0;if(r<3){/* bare right under the rock, a tile either side too: no blade ever stands in front of the face (owner, Dec 9) */for(const d of[-1,0,1])if(!F[q+d]){G.grass[q+d]=0;G.weed[q+d]=0}continue}/* then it fades out into the shadow: short tufts only, fewer and fewer toward the rock, one tuft a tile where it is thinnest (owner, Dec 9) */const p=[0,0,0,.2,.4,.6,.8,.95][r];if(rn()>p)G.grass[q]=0;else{if(r<7&&G.grass[q]>1)G.grass[q]=1;else if(!G.grass[q]&&rn()<.5)G.grass[q]=1}if(r<6)G.lf[q]=1}}
   // the top: short grass right to the edge, ending at the crag line; no tall weeds hiding the crags
   for(let k=2*W;k<N;k++)if(F[k]===1&&!LDG.RP[k]){const q=k-W;if(F[q]||solid[q]||G.path[q])continue;G.weed[q]=0;G.grass[q]=1/* short turf only on the top row: nothing tall stands up over the rock's edge (owner, Dec 9) */;G.ltop=G.ltop||new Uint8Array(N);G.ltop[q]=1;for(let r=2;r<=4;r++){const q2=k-r*W;if(q2<0||F[q2]||solid[q2]||G.path[q2]||(G.wet&&G.wet[q2]))break;if(!G.grass[q2]&&(r===2||rn()<(r===3?.6:.3)))G.grass[q2]=1;G.ltop[q2]=1}/* short turf two rows back, then fewer tufts: no straight band of grass along the top *//* the top always grassed, no bare patch at its edge (owner, Dec 9) */}
-  /* the gaps: no grass or weeds in a way up, nor two rows before and after it, so the break in the cliff reads clear (owner, Dec 9) */for(let k=0;k<N;k++)if(LDG.RP[k])for(let r=-2;r<=2;r++){const q=k+r*W;if(q>=0&&q<N){G.weed[q]=0;G.grass[q]=0}}}
+  /* the gaps: the way up itself bare so the break in the cliff reads clear; round it the grass thins out to it over a few tiles, ragged, never a box cut round the gap */
+  {const R=4,isW=q=>LDG.RP[q]===1||LDG.RP[q]===2;for(let k=0;k<N;k++){if(F[k]&&!LDG.RP[k])continue;const x=k%W,y=(k/W)|0;let d=9;for(let b=-R;b<=R&&d>0;b++)for(let a=-R;a<=R;a++){const q=k+a+b*W;if(q<0||q>=N||!isW(q))continue;d=Math.min(d,Math.hypot(a,b*1.3))}if(d>=R)continue;
+    if(d<.5||isW(k)){G.weed[k]=0;G.grass[k]=0;continue}const f=d/R+(gVN(x*.6,y*.6,4127)-.5)*.5;/* 0 at the way, 1 out where the grass stands as usual */
+    if(rn()>f){G.grass[k]=0;G.weed[k]=0}else{if(G.grass[k]>1&&rn()>f)G.grass[k]=1;if(G.weed[k]&&rn()>f)G.weed[k]=0}}}}
 // does a box (in tiles) cover any of a face?
 function ldgHits(x0,y0,x1,y1){for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(W-1,Math.floor(x1));x++){const k=x+y*W;if(LDG.F[k]&&!LDG.RP[k])return true}return false}
 // may a walker go from tile a to the next tile b? 0 no, 1 yes, 2 yes: off a lip (a drop)
@@ -76,13 +79,16 @@ function ldgPlayer(a,b,dt){if(!LDG)return;
   P.lipT=0;
   let k=b;while(LDG.F[k]&&!LDG.RP[k])k+=W;const h=LDG.F[b]?LDG.FH[b]:LDG.E[a]-LDG.E[b],T=.2+.11*h;
   P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1:LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
-// bugs and the ledges: a face stops them; off a lip they hop down (ldgMite, ldgDropM)
-function ldgMite(m,dt){const a=Math.floor(m.pbx)+Math.floor(m.pby)*W,b=Math.floor(m.x)+Math.floor(m.y)*W;m.clb=0;if(a===b)return;const k=ldgOk(a,b);
-  /* bugs take the ledges as the player does: a face stops them (they go round by the ways up), and off a lip they hop down to the foot.
-     One just wandering turns back at a lip instead, like at a pond's edge, so the terraces keep their bugs */
-  if(k===0||(k===2&&m.scout&&!m.fleeT)){const bx=Math.floor(m.x)+Math.floor(m.pby)*W,by=Math.floor(m.pbx)+Math.floor(m.y)*W;if(ldgOk(a,bx)===1)m.y=m.pby;else if(ldgOk(a,by)===1)m.x=m.pbx;else{m.x=m.pbx;m.y=m.pby}
-    if(m.wa!=null&&m.scout&&!(m.wcd>0)){m.wa+=Math.PI+rnd(-.7,.7);m.wcd=1}return}
-  if(k===2){let q=b;while(LDG.F[q]&&!LDG.RP[q])q+=W;const h=LDG.F[b]?LDG.FH[b]:Math.max(1,LDG.E[a]-LDG.E[b]);m.drop={y0:m.y,y1:LDG.F[b]?Math.max(m.y,Math.floor(q/W)+.4):m.y,dx:clamp(m.vx*.12,-.3,.3),t:0,T:.16+.09*h}}}
+// bugs and the ledges: they crawl up and down a face, slowly (ldgMite; ldgDropM is a hop down, unused now)
+function ldgMite(m,dt){const F=LDG.F,RP=LDG.RP,a=Math.floor(m.pbx)+Math.floor(m.pby)*W,b=Math.floor(m.x)+Math.floor(m.y)*W;
+  if(a!==b){const k=ldgOk(a,b);
+    /* at a lip: one after you crawls down over it; one just wandering turns back, like at a pond's edge, so the terraces keep their bugs */
+    if(k===2&&!(F[a]&&!RP[a])&&m.scout&&!m.fleeT){m.x=m.pbx;m.y=m.pby;if(m.wa!=null&&!(m.wcd>0)){m.wa+=Math.PI+rnd(-.7,.7);m.wcd=1}return}
+    /* anything else a walker can't do is a face: bugs crawl up and down it (below) */}
+  /* on a face: nose up (or down), slower, in scrabbling bursts (update.js speed), grit trickling from under it; drawn in its row, over the rock */
+  const k=Math.floor(m.x)+Math.floor(m.y)*W,on=F[k]&&!RP[k];m.clb=on?(m.vy<-.05?1:2):0;if(!on)return;
+  const th=m.clb===1?-1.5708:1.5708;let dh=th-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*10);m.vx*=1-Math.min(1,dt*5);
+  if(m.clb===1&&Math.random()<dt*7)parts.push({x:m.x+rnd(-.12,.12),y:m.y+.15,vx:rnd(-.2,.2),vy:rnd(1.2,2.4),life:rnd(.25,.5),c:'#4a4a5e',s:.05})}
 function ldgDropM(m,dt){const D=m.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);m.x+=D.dx*dt/D.T;m.y=D.y0+(D.y1-D.y0)*s*s;m.spd=0;if(m.tr){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}
   if(s>=1){m.drop=null;m.pbx=m.x;m.pby=m.y;m.vx*=.3;m.vy=0;for(let q=0;q<4;q++)parts.push({x:m.x+rnd(-.2,.2),y:m.y+.1,vx:rnd(-1,1),vy:rnd(-.4,0),life:rnd(.25,.45),c:'#55536a',s:.05})}}
 // ---- the art: per run, one canvas in art px (16 per tile), TOP px of turf lip above the lip line, the face, BOT px of rubble below its foot ----
