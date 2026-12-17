@@ -1,0 +1,45 @@
+{
+ "title": "Forest ponds",
+ "note": "Forest ponds: whole tiles of water (the round outline picks them), the shore drawn soft round those tiles so they stay round.",
+ "map": "forest",
+ "look": "nes",
+ "view": [
+  18,
+  13
+ ],
+ "zoom": 0.8,
+ "setup": "try{localStorage.setItem('bw_harsh','1')}catch(e){};poisHarsh.done=1",
+ "rows": [
+  {
+   "label": "pond 1",
+   "js": "const Q=gard.pools.filter(q=>!q.fount&&!q.moat)[0];if(Q){P.x=Q.x+.5;P.y=Q.y+Q.r/1.15+2;camX=Q.x;camY=Q.y+1.5}"
+  },
+  {
+   "label": "pond 2",
+   "js": "const Q=gard.pools.filter(q=>!q.fount&&!q.moat)[1];if(Q){P.x=Q.x+.5;P.y=Q.y+Q.r/1.15+2;camX=Q.x;camY=Q.y+1.5}"
+  },
+  {
+   "label": "pond 3",
+   "js": "const Q=gard.pools.filter(q=>!q.fount&&!q.moat)[2];if(Q){P.x=Q.x+.5;P.y=Q.y+Q.r/1.15+2;camX=Q.x;camY=Q.y+1.5}"
+  },
+  {
+   "label": "pond 4",
+   "js": "const Q=gard.pools.filter(q=>!q.fount&&!q.moat)[3];if(Q){P.x=Q.x+.5;P.y=Q.y+Q.r/1.15+2;camX=Q.x;camY=Q.y+1.5}"
+  }
+ ],
+ "cols": [
+  {
+   "label": "unlit",
+   "js": "setUnlit(1);RETRO.m=0"
+  },
+  {
+   "label": "night",
+   "js": "setUnlit(0);RETRO.m=0"
+  },
+  {
+   "label": "night, CRT",
+   "js": "setUnlit(0);RETRO.m=1"
+  }
+ ],
+ "settle": 6
+}
