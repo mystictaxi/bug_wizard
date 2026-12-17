@@ -134,6 +134,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'smashpot':tone(rnd(1300,1700),.06,'square',.04,500);noise(.12,3200,'highpass',.12);noise(.08,900,'bandpass',.08,2,500,.03);break;// a dish or jug breaking on the floor
     case'cartscuff':{const v=sfx.v??1;noise(.14,rnd(500,700),'bandpass',.06*v,1.4,280)}break;// wheels skidding round as it swings on you
     case'stepwet':sfx.wet=.5;noise(.07,rnd(600,850),'lowpass',.06*(sfx.v??1),4,300);sfx.wet=0;break;/* a small wet pat */
+    case'bscrape':{/* a rhino beetle scraping the ground before it charges: a short gritty drag */noise(.09,rnd(500,700),'bandpass',.16,2.5,260);noise(.04,rnd(1800,2300),'bandpass',.05,4,1200,.03);break}
     case'skit':noise(.018,rnd(3500,6500),'highpass',rnd(.02,.05),.8);break;
     case'sputter':noise(.06,900,'bandpass',.08,2);break;
     case'lowfuel':tone(880,.08,'square',.06);tone(660,.1,'square',.06,null,.1);break;

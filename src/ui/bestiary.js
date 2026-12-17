@@ -13,7 +13,7 @@ const BEST=[['slick','Mite','Knee-high, about the size of a dog. The common one.
  ['flea','Hopper','Knee-high, with big jumping legs.',['Crouches, then leaps up to four tiles at you, over anything','Bites where it lands']],
  ['locust','Locust','About 40 cm.',['Swarms sweep across a room in a line','A touch of flame kills it']],
  ['wasp','Wasp','About 40 cm, at head height.',['Comes as a ring that spirals in on you','Then circles and dives']],
- ['beetle','Rhino beetle','About 2.4 m long, a dull bone horn.',['Charges in straight lines: a red lane shows how far it goes','Leaves a few small health orbs when it dies']],
+ ['beetle','Rhino beetle','About 2.4 m long, a dull bone horn.',['Rocks back and scrapes the ground before it charges','Leaves a few small health orbs when it dies']],
  ['centipede','Centipede','Its body as wide as you are tall, many people long.',['Its head is heavy plate: fire never hurts it','Flame only hurts exposed flesh: crack its armour open first','Each cracked spot holds a third of its life; a spent spot takes no more','Too close to its mouth hurts, and it can throw you']],
  ['spider','Daddy long legs','Body chest-high; legs span about 3.5 m.',['Lives in webs','Spits web that holds you fast','Never goes into a nest room']],
  ['bomber','Bombardier','Waist-high, about a metre long.',['Sprays a cone of toxic fumes']],
