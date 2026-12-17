@@ -8,7 +8,7 @@ const GMIL={N:5/* in the forest */,SC:3/* three times the small one's length */,
 /* turn a fresh millipede into a giant one */
 function gmilliMake(m){m.giant=1;m.sc=GMIL.SC;m.r=.34;m.hp=m.max=GMIL.HP;m.sp=GMIL.SP;m.segN=7+Math.floor(Math.random()*2);m.sw=0;m.orbit=0;m.gst=null;m.gcd=0;m.calm=0;return m}
 /* the forest: a few out on open dry ground, well apart and away from where you come in */
-function gmilliPlace(){const G=gard;if(!G||!G.forest||G.crag||G.road)return;const[rx,ry,rw,rh]=G.rect,cand=[],dry=(x,y)=>{for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++){const k=i+j*W;if(solid[k]||wetTile(i,j)||(lvl&&lvl[k]))return false}return true};
+function gmilliPlace(){const G=gard;if(!G||!G.forest||G.crag||G.road)return;const[rx,ry,rw,rh]=G.rect,cand=[],dry=(x,y)=>{for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++){const k=i+j*W;if(solid[k]||wetTile(i,j)||(lvl&&lvl[k])||(LDG&&LDG.F[k]))return false}return true};
   for(let y=ry+4;y<ry+rh-4;y++)for(let x=rx+4;x<rx+rw-4;x++)if(Math.hypot(x+.5-L1.start[0],y+.5-L1.start[1])>=GMIL.START&&dry(x,y))cand.push([x+.5,y+.5]);
   const put=[];for(let tr=0;tr<2000&&put.length<GMIL.N&&cand.length;tr++){const[x,y]=cand[Math.floor(Math.random()*cand.length)];if(put.some(p=>Math.hypot(p[0]-x,p[1]-y)<GMIL.GAP))continue;put.push([x,y]);
     const before=mites.length;spawnSmall('gmilli',x,y,null);for(let z=before;z<mites.length;z++){const m=mites[z];m.scout=true;m.wa=Math.random()*6.283}}}
@@ -22,7 +22,7 @@ function gmilliStep(m,dt){if(m.hp<=0){killMite(m);return true}m.gcd=Math.max(0,(
   if(m.gst==='wind'){/* rears up, head turning after you, legs still */const a=Math.atan2(dy,dx);let dh=a-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*8);m.ux=Math.cos(m.h);m.uy=Math.sin(m.h);
     if(m.gk>=GMIL.WIND){m.gst='strike';m.gk=0;m.hit=0}return true}
   /* the lunge: a short dash along the line it reared on, the bite landing if you're still in front of it */
-  const ox=m.x,oy=m.y;m.x+=m.ux*GMIL.LUNGE*dt;m.y+=m.uy*GMIL.LUNGE*dt;pushSolidM(m,m.r);if(gard&&gard.wet)pushWater(m,m.r);m.vx=(m.x-ox)/dt;m.vy=(m.y-oy)/dt;m.spd=Math.hypot(m.vx,m.vy);
+  const ox=m.x,oy=m.y;m.x+=m.ux*GMIL.LUNGE*dt;m.y+=m.uy*GMIL.LUNGE*dt;pushSolidM(m,m.r);if(gard&&gard.wet)pushWater(m,m.r);if(LDG&&m.pbx!=null){ldgMite(m,dt);if(m.drop){m.gst=null;m.gcd=GMIL.CD;return true}}m.pbx=m.x;m.pby=m.y;m.vx=(m.x-ox)/dt;m.vy=(m.y-oy)/dt;m.spd=Math.hypot(m.vx,m.vy);
   if(m.tr){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}
   const hx=m.x+m.ux*m.r,hy=m.y+m.uy*m.r;if(!m.hit&&Math.hypot(P.x-hx,P.y-hy)<.65){m.hit=1;hurtPlayer(GMIL.BITE);P.vx+=m.ux*3;P.vy+=m.uy*3;m.gk=GMIL.STRIKE/* the bite ends the lunge */}
   if(m.gk>=GMIL.STRIKE){m.gst=null;m.gcd=GMIL.CD;m.fleeT=GMIL.BACK;m.fleeX=P.x;m.fleeY=P.y/* backs off a moment after a lunge: the opening to burn it */}return true}
