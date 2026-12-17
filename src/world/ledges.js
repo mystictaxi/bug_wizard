@@ -1,7 +1,7 @@
 // LEDGES (the forest): raised ground in terraces. A ledge runs the width of the forest on a broad curve; the ground north of it stands 1 or 2 tiles
 // higher, and its south face (rough rock, roots hanging from the turf lip, moss) fills the tile rows below the lip: a face h tiles high covers h rows
 // (the 3/4 view: east, west and north faces don't show). You go down by walking off the lip (a hop to the foot; off the tall cliff (LDG_HURT) you lose two points of life, also when
-// knocked off) and up only by a ramp (the trail's slope, or root steps). Bugs can't climb the faces either: they go round by the ways up, and hop down off a lip (Dec 16).
+// knocked off) and up only by a ramp (the trail's slope, or root steps). Bugs crawl up and down the faces, slowly, nose up or down, in scrabbling bursts, drawn over the rock; a wanderer turns back at a lip (Dec 16).
 // LDG: E elevation (tiles), F face row (1 under the lip .. h, 0 none), FH the face's height, RP ramp (1 the trail's slope, 2 root steps), runs (face art), ramps.
 let LDG=null;
 const LDG_PUSH=.4,LDG_LEAN=[.3,.5];/* seconds of pushing into a lip before you go over it */
@@ -76,13 +76,16 @@ function ldgPlayer(a,b,dt){if(!LDG)return;
   P.lipT=0;
   let k=b;while(LDG.F[k]&&!LDG.RP[k])k+=W;const h=LDG.F[b]?LDG.FH[b]:LDG.E[a]-LDG.E[b],T=.2+.11*h;
   P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1:LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
-// bugs and the ledges: a face stops them; off a lip they hop down (ldgMite, ldgDropM)
-function ldgMite(m,dt){const a=Math.floor(m.pbx)+Math.floor(m.pby)*W,b=Math.floor(m.x)+Math.floor(m.y)*W;m.clb=0;if(a===b)return;const k=ldgOk(a,b);
-  /* bugs take the ledges as the player does: a face stops them (they go round by the ways up), and off a lip they hop down to the foot.
-     One just wandering turns back at a lip instead, like at a pond's edge, so the terraces keep their bugs */
-  if(k===0||(k===2&&m.scout&&!m.fleeT)){const bx=Math.floor(m.x)+Math.floor(m.pby)*W,by=Math.floor(m.pbx)+Math.floor(m.y)*W;if(ldgOk(a,bx)===1)m.y=m.pby;else if(ldgOk(a,by)===1)m.x=m.pbx;else{m.x=m.pbx;m.y=m.pby}
-    if(m.wa!=null&&m.scout&&!(m.wcd>0)){m.wa+=Math.PI+rnd(-.7,.7);m.wcd=1}return}
-  if(k===2){let q=b;while(LDG.F[q]&&!LDG.RP[q])q+=W;const h=LDG.F[b]?LDG.FH[b]:Math.max(1,LDG.E[a]-LDG.E[b]);m.drop={y0:m.y,y1:LDG.F[b]?Math.max(m.y,Math.floor(q/W)+.4):m.y,dx:clamp(m.vx*.12,-.3,.3),t:0,T:.16+.09*h}}}
+// bugs and the ledges: they crawl up and down a face, slowly (ldgMite; ldgDropM is a hop down, unused now)
+function ldgMite(m,dt){const F=LDG.F,RP=LDG.RP,a=Math.floor(m.pbx)+Math.floor(m.pby)*W,b=Math.floor(m.x)+Math.floor(m.y)*W;
+  if(a!==b){const k=ldgOk(a,b);
+    /* at a lip: one after you crawls down over it; one just wandering turns back, like at a pond's edge, so the terraces keep their bugs */
+    if(k===2&&!(F[a]&&!RP[a])&&m.scout&&!m.fleeT){m.x=m.pbx;m.y=m.pby;if(m.wa!=null&&!(m.wcd>0)){m.wa+=Math.PI+rnd(-.7,.7);m.wcd=1}return}
+    /* anything else a walker can't do is a face: bugs crawl up and down it (below) */}
+  /* on a face: nose up (or down), slower, in scrabbling bursts (update.js speed), grit trickling from under it; drawn in its row, over the rock */
+  const k=Math.floor(m.x)+Math.floor(m.y)*W,on=F[k]&&!RP[k];m.clb=on?(m.vy<-.05?1:2):0;if(!on)return;
+  const th=m.clb===1?-1.5708:1.5708;let dh=th-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*10);m.vx*=1-Math.min(1,dt*5);
+  if(m.clb===1&&Math.random()<dt*7)parts.push({x:m.x+rnd(-.12,.12),y:m.y+.15,vx:rnd(-.2,.2),vy:rnd(1.2,2.4),life:rnd(.25,.5),c:'#4a4a5e',s:.05})}
 function ldgDropM(m,dt){const D=m.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);m.x+=D.dx*dt/D.T;m.y=D.y0+(D.y1-D.y0)*s*s;m.spd=0;if(m.tr){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}
   if(s>=1){m.drop=null;m.pbx=m.x;m.pby=m.y;m.vx*=.3;m.vy=0;for(let q=0;q<4;q++)parts.push({x:m.x+rnd(-.2,.2),y:m.y+.1,vx:rnd(-1,1),vy:rnd(-.4,0),life:rnd(.25,.45),c:'#55536a',s:.05})}}
 // ---- the art: per run, one canvas in art px (16 per tile), TOP px of turf lip above the lip line, the face, BOT px of rubble below its foot ----
