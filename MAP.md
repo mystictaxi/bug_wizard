@@ -326,7 +326,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bugs/ember_moth.js` | 5 | — |
 | `creatures/bugs/millipede.js` | 11 | MSPR, milliSprite |
 | `creatures/bugs/forest-centipede.js` | 51 | GMIL, gmilliMake, gmilliPlace, gmilliStep, GMSPR, gmilliSprite |
-| `creatures/bugs/grasshopper.js` | 78 | GHOP, ghopOk, ghopClear, ghopAim, ghopStep, GHSPR, ghopSprite, ghopDraw |
+| `creatures/bugs/grasshopper.js` | 87 | GHOP, ghopOk, ghopClear, ghopAim, ghopStep, GHSPR, ghopSprite, GH_KEEP, ghopTone, ghopDraw |
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
