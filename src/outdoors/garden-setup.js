@@ -197,8 +197,8 @@ function gFlowers(G,rx,ry,rw,rh){G.spr=new Uint8Array(N);const rn=gRng(90127),AL
     if(n>4)q++}
   const ns=Math.round(rw*rh/40);for(let q=0,tr=0;q<ns&&tr<ns*20;tr++){const x=Math.floor(rx+2+rn()*(rw-4)),y=Math.floor(ry+2+rn()*(rh-4));if(!ok(x,y)||G.spr[x+y*W])continue;put(x+y*W);q++}}
 // brushing through a patch puffs its spores: a little cloud and a nudge on the poison bar (Gage, Dec 16). Each patch tile puffs once, then rests
-const SPORE={pois:4/* bar per puff (100 = full) */,rest:6/* s before that tile puffs again */,speed:.6/* how fast you must be moving */,cols:['#b8cc48','#8474dc','#a8c030']};
+const SPORE={pois:1/* bar per puff (100 = full) */,gap:2/* s, at most one puff on the bar this often */,rest:6/* s before that tile puffs again */,speed:.6/* how fast you must be moving */,cols:['#b8cc48','#8474dc','#a8c030']};
 function sporeTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.spr||state!=='play'||STUDIO||P.fly||P.z>.3)return;if(Math.hypot(P.vx,P.vy)<SPORE.speed)return;
   G.sprT=G.sprT||new Float32Array(N);for(const[a,b]of[[0,0],[-.35,0],[.35,0]]){const k=Math.floor(P.x+a)+Math.floor(P.y+b)*W;if(!G.spr[k]||!G.weed[k]||t<G.sprT[k])continue;G.sprT[k]=t+SPORE.rest;
     const cx=k%W+.5,cy=(k/W|0)+.5;for(let i=0;i<10;i++){const sx=(i%2?1:-1)*rnd(.4,1);parts.push({x:P.x+sx,y:P.y-rnd(.2,1.2)/* off the flower heads, either side of him */,vx:rnd(-.3,.3),vy:-rnd(.2,.5),life:rnd(3,4.5),c:SPORE.cols[i%3],s:.06/* one art pixel */,keep:1,wind:1,ph:rnd(0,6.283)})}
-    if(typeof poisOn==='function'&&poisOn())P.pois=Math.min(100,(P.pois||0)+SPORE.pois)}}
+    if(typeof poisOn==='function'&&poisOn()&&!(t<G.sprP)){G.sprP=t+SPORE.gap;P.pois=Math.min(100,(P.pois||0)+SPORE.pois)}}}

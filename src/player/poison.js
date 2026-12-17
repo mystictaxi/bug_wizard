@@ -7,7 +7,8 @@
 //   gas    more inside a gas cloud (the monastery head's burp)          mask   breathing (air, gas) with the better mask: times this
 //   boots  wading with the wading boots: times this                     drain  seconds per point of life once the bar is full
 //   scat   kits lying on the map per 1000 floor tiles (at least 2), gap tiles apart, none within start tiles of the way in
-const POIS={air:{forest:.06,bog:.1,abbey:.08},wade:{bog:.5,moat:1.25,abbey:.2},gas:2,mask:.5,boots:.25,drain:6,kits:3,scat:.8,gap:24,start:16};
+// kept very slow everywhere: a slow worry, never a nag. Full bar: forest air ~110 min, abbey ~80, bog ~65; wading bog pools ~10 min, the moat ~4, the abbey's water ~25
+const POIS={air:{forest:.015,bog:.025,abbey:.02},wade:{bog:.15,moat:.4,abbey:.05},gas:1,mask:.5,boots:.25,drain:6,kits:3,scat:.8,gap:24,start:16};
 function poisOn(){return typeof cndOn==='function'&&cndOn()&&!STUDIO}
 // where he is: which map's air, and what he's wading
 function poisArea(){return CRM?'abbey':CGM?'bog':'forest'}
@@ -22,7 +23,7 @@ function poisTick(dt){if(!poisOn()){P.pois=0;return}if(state!=='play'||introT>0|
   /* full: life drains, a point every POIS.drain s */if(!P.poisD)boostHit();P.poisD=(P.poisD||0)+dt;P.hp-=dt/POIS.drain;redA=Math.max(redA,.08);
   if((P.poisD%POIS.drain)<dt){sfx('hurt');burst(P.x,P.y,3,POIS_COL,2)}if(P.hp<=0){P.hp=0;gameOver()}}
 // the first time the poison comes on fast (a harsh area: the bog's air, the flooded abbey, wading toxic water, a gas cloud), a short line, once ever
-const POIS_HARSH=.16;
+const POIS_HARSH=.06;
 function poisHarsh(r){if(r<POIS_HARSH||poisHarsh.done)return;poisHarsh.done=1;try{if(localStorage.getItem('bw_harsh'))return;localStorage.setItem('bw_harsh','1')}catch(e){}showBanner('THE AIR THICKENS','the mask lets some of it through',POIS_COL)}
 // a cure kit: the bar empties
 function poisKit(){if(!(P.kits>0)||!(P.pois>0))return false;P.kits--;P.pois=0;P.poisD=0;sfx('pickup');burst(P.x,P.y,12,'#4f8a86',3);return true}
