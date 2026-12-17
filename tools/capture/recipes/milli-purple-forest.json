@@ -1,0 +1,22 @@
+{
+ "title": "Forest millipedes in purple",
+ "note": "Purple in light steps (lit, dim, dark, black); black outline, legs one pixel; red eyes in the forest. Beside the player in his torchlight, and further off in the dark.",
+ "map": "forest",
+ "look": "nes",
+ "view": [8, 5],
+ "zoom": 3,
+ "anchor": "[P.x-2,P.y-.4]",
+ "each": "mites.length=0;P.auto=0;P.vx=P.vy=0;P.d8=0;spawnSmall('milli',P.x-1.6,P.y+.1,null);{const m=mites[mites.length-1];m.pin=1;m.x=P.x-1.6;m.y=P.y+.1;m.scout=true;m.calm=m.hp=99;window.GM=m};window.GT=m=>{const h=m.h,n=(m.segN||7)*3,sg=.06*(m.sc||1);m.tr=[];for(let q=n;q>=1;q--)m.tr.push([m.x-Math.cos(h)*q*sg,m.y-Math.sin(h)*q*sg])}",
+ "rows": [
+  {"label": "Beside him (torchlight)", "js": ""},
+  {"label": "Further off", "js": "GM.x=P.x-3.8"},
+  {"label": "In the dark", "js": "GM.x=P.x-5.6"}
+ ],
+ "cols": [
+  {"label": "Facing S", "js": "GM.h=Math.PI/2;GT(GM)"},
+  {"label": "Facing E", "js": "GM.h=0;GT(GM)"},
+  {"label": "Facing N", "js": "GM.h=-Math.PI/2;GT(GM)"},
+  {"label": "Facing W", "js": "GM.h=Math.PI;GT(GM)"}
+ ],
+ "settle": 3
+}
