@@ -1,0 +1,18 @@
+{
+  "title": "Forest: grass and weeds thin out at every edge",
+  "note": "Spots where the grass used to end in a straight line: above a ledge, and tall clumps meeting bare ground. Unlit (full light) and at night.",
+  "map": "forest",
+  "view": [22, 14],
+  "scale": 1,
+  "rows": [
+    {"label": "Above a ledge", "js": "P.x=66;P.y=58.5;camX=P.x;camY=P.y-3"},
+    {"label": "Ledge, west", "js": "P.x=17;P.y=30;camX=P.x;camY=P.y-1"},
+    {"label": "Clump edges", "js": "P.x=56;P.y=48;camX=P.x;camY=P.y"}
+  ],
+  "cols": [
+    {"label": "Unlit", "js": "setUnlit(1)"},
+    {"label": "Night", "js": "setUnlit(0)"}
+  ],
+  "settle": 8,
+  "anchor": "[camX,camY]"
+}
