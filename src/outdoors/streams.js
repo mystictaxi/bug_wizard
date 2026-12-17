@@ -27,9 +27,9 @@ function strmForest(G,rx,ry,rw,rh,rn,mark){if(!LDG||!LDG.runs.length||!G.trailX)
   // the ford: where the trail runs through the middle of the band above the fall's terrace
   let yF=midU(rx+rw/2);for(let q=0;q<4;q++)yF=midU(G.trailX(yF));const xF=G.trailX(yF);
   // the fall: a level stretch of lip as wide as the stream (7 tiles, else 5, else 3), clear of every way up by 4, 8 tiles from the trail, 10 from the sides, nearest 16 off the trail on the roomier side
-  let side=xF<rx+rw/2?1:-1;const ok=(x,lv)=>{if(x<rx+10||x>rx+rw-11||Math.abs(x-G.trailX(lip(D,x)))<8)return false;const l=lip(D,x);for(let a=-lv;a<=lv;a++)if(lip(D,x+a)!==l)return false;
+  let side=xF<rx+rw/2?1:-1,clr=1;const ok=(x,lv,sd)=>{if(x<rx+10||x>rx+rw-11||Math.abs(x-G.trailX(lip(D,x)))<8)return false;const l=lip(D,x);if(clr)for(let y=Math.ceil(yF)+3;y<=l+D.h+6;y++)if((G.trailX(y)-x)*sd>-8)return false;/* the trail keeps 8 tiles to the ford's side of the fall all the way down, so it meets the stream once */for(let a=-lv;a<=lv;a++)if(lip(D,x+a)!==l)return false;
     for(let a=-4;a<=4;a++)for(let r=1;r<=D.h;r++){const k=x+a+(lip(D,x+a)+r)*W;if(LDG.RP[k])return false}for(let a=-2;a<=2;a++)for(let y=l-1;y<=l+D.h+2;y++)if(G.creep&&G.creep[x+a+y*W]||solid[x+a+y*W])return false;return true};
-  let xc=-1;for(const lv of[3,2,1])for(const sd of[side,-side]){if(xc>=0)break;const want=Math.round(xF+sd*16);for(let d=0;d<rw&&xc<0;d++)for(const x of[want+d,want-d])if(xc<0&&(x-xF)*sd>0&&ok(x,lv)){xc=x;side=sd}}if(xc<0)return;/* a lip level the whole width of the fall first (so the curtain's top is one straight lip), the roomier side first */
+  let xc=-1;for(clr of[1,0])for(const lv of[3,2,1])for(const sd of[side,-side]){if(xc>=0)break;const want=Math.round(xF+sd*16);for(let d=0;d<rw&&xc<0;d++)for(const x of[want+d,want-d])if(xc<0&&(x-xF)*sd>0&&ok(x,lv,sd)){xc=x;side=sd}}if(xc<0)return;/* a lip level the whole width of the fall first (so the curtain's top is one straight lip), the roomier side first */
   const l=lip(D,xc),e0=side>0?rx-3:rx+rw+2,e1=side>0?rx+rw+2:rx-3;
   strmLay(G,rn,mark,{pts:[[e0,midU(side>0?rx:rx+rw-1)],[xF+.5,yF+.5],[xc+.5,l-4],[xc+.5,l+D.h+5],[e1,midL(side>0?rx+rw-1:rx)]],
     fix:[1,2,3],straight:[2],ford:[1],path:G.path,fall:{run:D,x:xc,l,h:D.h,seg:2},band:s=>s<2?[top,x=>lip(D,x)]:[x=>lip(D,x)+D.h+1,bot]})}
@@ -56,7 +56,8 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   const NP=pt.length,L=NP*STRM_DS,sAt=i=>{let b=0,bd=1e9;pt.forEach((p,j)=>{const d=Math.hypot(p[0]-P0[i][0],p[1]-P0[i][1]);if(d<bd){bd=d;b=j}});return b*STRM_DS};
   // a ford is shallow along every stretch of the stream the trail touches (it may cross at a slant), whatever point it was laid through
   const fordR=[];if(spec.path){let a0=-1;for(let j=0;j<=NP;j++){let on=0;if(j<NP){const a=pt[Math.max(0,j-1)],b=pt[Math.min(NP-1,j+1)],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl,ny=(b[0]-a[0])/tl;for(let o=-STRM.ford;o<=STRM.ford&&!on;o+=.5){const x=Math.floor(pt[j][0]+nx*o),y=Math.floor(pt[j][1]+ny*o);if(x>=0&&y>=0&&x<W&&y<H&&spec.path[x+y*W])on=1}}
-    if(on&&a0<0)a0=j;if(!on&&a0>=0){fordR.push([a0*STRM_DS,(j-1)*STRM_DS]);a0=-1}}}
+    if(on&&a0<0)a0=j;if(!on&&a0>=0){fordR.push([a0*STRM_DS,(j-1)*STRM_DS]);a0=-1}}
+    for(let i=fordR.length-1;i>0;i--)if(fordR[i][0]-fordR[i-1][1]<12){fordR[i-1][1]=fordR[i][1];fordR.splice(i,1)}}/* stretches the trail touches close together are one ford, with one set of stones */
   const fords=fordR.length?fordR.map(r=>(r[0]+r[1])/2):(spec.ford||[]).map(sAt),F=spec.fall,fs=F?[(()=>{let b=0;pt.forEach((p,j)=>{if(Math.abs(p[1]-(F.l+.5))<Math.abs(pt[b][1]-(F.l+.5))&&sg[j]===F.seg)b=j});return b*STRM_DS})()]:[];
   const ease=(d,a,b)=>d<=a?0:d>=b?1:((d-a)/(b-a))**2*(3-2*(d-a)/(b-a));
   // the width along it: wobbling; wide and shallow at a ford, narrowed to its notch at a fall (shallow either side of it)

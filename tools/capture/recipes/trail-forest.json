@@ -1,0 +1,45 @@
+{
+ "title": "Forest trail",
+ "note": "The trail on the tile grid: its middle steps a whole tile at a time, straight up or at 45 degrees; its edges stay ragged and the grass thins out into them.",
+ "map": "forest",
+ "look": "nes",
+ "view": [
+  18,
+  13
+ ],
+ "zoom": 0.8,
+ "setup": "try{localStorage.setItem('bw_harsh','1')}catch(e){};poisHarsh.done=1",
+ "rows": [
+  {
+   "label": "trail 15%",
+   "js": "const R=gard.rect,y=Math.round(R[1]+R[3]*0.15);P.x=gard.trailX(y);P.y=y+.5;camX=P.x;camY=P.y"
+  },
+  {
+   "label": "trail 35%",
+   "js": "const R=gard.rect,y=Math.round(R[1]+R[3]*0.35);P.x=gard.trailX(y);P.y=y+.5;camX=P.x;camY=P.y"
+  },
+  {
+   "label": "trail 55%",
+   "js": "const R=gard.rect,y=Math.round(R[1]+R[3]*0.55);P.x=gard.trailX(y);P.y=y+.5;camX=P.x;camY=P.y"
+  },
+  {
+   "label": "trail 75%",
+   "js": "const R=gard.rect,y=Math.round(R[1]+R[3]*0.75);P.x=gard.trailX(y);P.y=y+.5;camX=P.x;camY=P.y"
+  },
+  {
+   "label": "trail 92%",
+   "js": "const R=gard.rect,y=Math.round(R[1]+R[3]*0.92);P.x=gard.trailX(y);P.y=y+.5;camX=P.x;camY=P.y"
+  }
+ ],
+ "cols": [
+  {
+   "label": "unlit",
+   "js": "setUnlit(1);RETRO.m=0"
+  },
+  {
+   "label": "night",
+   "js": "setUnlit(0);RETRO.m=0"
+  }
+ ],
+ "settle": 6
+}
