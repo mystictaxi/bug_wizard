@@ -122,7 +122,7 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
   gl.bindFramebuffer(gl.FRAMEBUFFER,G.fbC);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(G.U.Mk,0);geo();
   /* leave the CRT pass's state as it was */gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);G.va.bindVertexArrayOES(null);gl.activeTexture(gl.TEXTURE0);
   G.mk=0;G.k2=two;const gpu=typeof RETRO!=='undefined'&&RETRO.gl===gl&&RETRO.nes&&RETRO.np&&!RETRO.bad;G.live=gpu;
-  if(gpu){/* the CRT pass takes the frame (tglLay) and the mask from here: nothing comes back to the canvas */if(KM)KM.any=0;G.mk=1}
+  if(gpu){/* the CRT pass takes the frame (tglLay) and the mask from here: nothing comes back to the canvas. KM keeps its any flag so the next frame clears it (left set to 0 its marks were never wiped and trailed behind everything) */G.mk=1}
   else tglBack(m,KM,w,h,two);
   draw.pRect=G.prc;T.kpG=gpu?'clear':null;return m}
 /* the slow way, with the look on plain (no CRT pass to hand the frame to): read the frame and the mask back off the graphics card into the canvas */
