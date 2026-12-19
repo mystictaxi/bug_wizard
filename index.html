@@ -4178,17 +4178,20 @@ function cineEyeSet(){CEYE=null;if(!cineOn()||cineEye())return;/* the bell's sce
    What the frame draws after the row pass (canopy, re-laid fronts, read-outs) is left out while tilted; the colour-keep masks are off (they don't follow
    the warp). Nothing changes while untilted: k is 0 and none of this runs. */
 const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:0,dur:1.6/* seconds for the whole move */,light:2.1/* the torch reaches this much further when tilted */,ang:42/* degrees the floor lies back */,
-  dist:1.8/* the eye's distance, in view heights: smaller = stronger perspective */,lead:3/* tiles the view leans north, to see further ahead */,
+  dist:1.8/* the eye's distance, in view heights: smaller = stronger perspective */,lead:3/* tiles the view leans north, to see further ahead */,back:3.5/* free look: tiles of ground kept behind him */,
   low:.75/* where he ends up, down the view */,zoom:1.25/* closer at the end */,fogB:7/* tiles over which the floor fades into the haze, ending at the farthest row drawn */,
   on:0,bbOn:0,free:0,act:0,only:null,dy:0,last:0,main:null,p:null};
 if(TILT.to)TILT.u=1;
 function tiltPre(){const T=TILT,now=performance.now(),dt=Math.min(.05,T.last?(now-T.last)/1000:0);T.last=now;
-  T.u=Math.max(0,Math.min(1,T.u+(T.to?1:-1)*dt/T.dur));const u=T.u;T.k=u*u*u*(u*(u*6-15)+10);T.dy=0;T.act=0;T.free=typeof gard!=='undefined'&&!!gard;tfTick(dt);
+  T.u=Math.max(0,Math.min(1,T.u+(T.to?1:-1)*dt/T.dur));const u=T.u;T.k=u*u*u*(u*(u*6-15)+10);T.dy=0;T.dx=0;T.act=0;T.free=typeof gard!=='undefined'&&!!gard;tfTick(dt);
   {/* the torch reaches further as the view tips (it lights more of what you see) */if(NTR!==T.ntrS)T.ntrB=NTR;NTR=T.ntrB*(1+(T.light-1)*T.k);T.ntrS=NTR}
   {/* the night's closing-in edges (#fx) lift as the view tips, so the sky reads */const fx=T.fx||(T.fx=document.getElementById('fx'));if(fx){const o=T.k>0&&TSKY.on?(1-.85*T.k).toFixed(3):'';/* only with the sky on: lifted, the whole view looked washed out */if(fx.style.opacity!==o)fx.style.opacity=o}}
   if(T.k<=0||state!=='play'&&state!=='paused'||STUDIO||SCHEM||!(TS>0))return;T.act=1;
-  /* lean the view north, snapped to whole device pixels (free look outdoors: centred, it may face any way) */if(!T.free){T.dy=Math.round(T.k*T.lead*TS*dpr)/(TS*dpr);camY-=T.dy}}
-function tiltPost(){if(TILT.dy){camY+=TILT.dy}}
+  /* lean the view north, snapped to whole device pixels */if(!T.free){T.dy=Math.round(T.k*T.lead*TS*dpr)/(TS*dpr);camY-=T.dy}
+  else{/* free look: the top-down frame the ground comes from leans the way he looks, so it reaches as far ahead as it can (a few tiles kept behind him);
+     the haze and the torch end before its edge, so nothing ahead is cut off black */const tsd=TS*dpr,hw=cv.width/tsd/2,hh=cv.height/tsd/2,fx=Math.sin(TFL.yaw),fy=-Math.cos(TFL.yaw),ext=Math.abs(fx)*hw+Math.abs(fy)*hh,L=Math.max(0,ext-T.back);
+    T.dx=Math.round(T.k*L*fx*tsd)/tsd;T.dy=-Math.round(T.k*L*fy*tsd)/tsd;camX+=T.dx;camY-=T.dy;T.ahead=ext+L;}}
+function tiltPost(){if(TILT.dy){camY+=TILT.dy}if(TILT.dx){camX-=TILT.dx;TILT.dx=0}}
 /* called where the wall layer would start: lays the floor back on its plane, then sends the row pass to the scratch layer */
 function tiltBegin(){const T=TILT;T.on=0;T.bbOn=0;if(!T.act||draw.eyeIn)return 0;if(T.free)return tfBegin();const w=cv.width,h=cv.height,mk=()=>{const c=document.createElement('canvas');return[c,c.getContext('2d')]};
   if(!T.fl){[T.fl,T.flx]=mk();[T.sc,T.scx]=mk();[T.kp,T.kpx]=mk()}for(const c of[T.fl,T.sc,T.kp])if(c.width!==w||c.height!==h){c.width=w;c.height=h}
@@ -4253,7 +4256,7 @@ function tiltLay(c,g,j,wy){const T=TILT,p=T.p,M=p.M,tsd=TS*dpr,fy=M.d*Y(wy!=null
    Everything that stands (trees, rocks, bushes, logs, statues, bones, grass tufts, mist banks, bugs, the depth queue, him) is drawn on a card of its own (ledge faces are walls fixed in the world instead), its foot on
    the floor, turned to face the camera and scaled by distance, laid far to near. A long body (millipede, forest centipede) is a card per segment.
    The sprites are the same: a tree seen from the north still shows its south face. Bugs and he keep their facings (he turns with the camera). */
-const TFL={yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:11,f1:6/* the floor fades to black from f0 tiles off, over f1 */};
+const TFL={yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:11,f1:4/* the floor fades to black from f0 tiles off, over f1 */};
 function tfYaw(){return TFL.yaw*TILT.k}
 function tfTick(dt){const T=TILT;if(!T.free){TFL.yaw=0;TFL.look=null;return}if(T.to&&T.k>=.999&&state==='play'){const tn=(keys.has('c')?1:0)-(keys.has('z')?1:0);if(tn){TFL.yaw+=tn*TFL.spd*dt;tfFace()}}
   if(TFL.yaw>Math.PI)TFL.yaw-=2*Math.PI;if(TFL.yaw<-Math.PI)TFL.yaw+=2*Math.PI;if(T.k<=0)TFL.yaw=0}
@@ -4339,7 +4342,7 @@ void main(){gl_Position=uM*vec4(aP,1.);vT=aT;vD=aD;vW=aP;float dx=aP.x-uF.x,dy=a
 precision highp float;in vec2 vT;in float vD;in float vG;in vec3 vW;uniform sampler2D uS;uniform sampler2D uK;uniform int uC;uniform int uMk;uniform vec4 uF;uniform vec4 uU;out vec4 o;
 void main(){float fd=uC==1?vD:gl_FragCoord.z;vec2 vT=vT;
 /* open water: its ripples turn with the camera, so they always lie across the view as drawn */if(uC==0&&vD>1.5){vec2 cc=floor(vW.xy)+.5,d=vW.xy-cc,r=vec2(dot(d,uF.zw),dot(d,vec2(-uF.w,uF.z)))+cc;vT=vec2(uU.x*r.x+uU.y,uU.z*(r.y-vW.z)+uU.w);}if(vT.x<0.||vT.y<0.||vT.x>1.||vT.y>1.){if(uC==1)discard;o=uMk==1?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepth=fd;return;}
-vec4 c=texture(uS,vT);if(c.a<.5)discard;o=uMk==1?texture(uK,vT):vec4(c.rgb*(1.-vG),1.);gl_FragDepth=fd;}`));
+vec4 c=texture(uS,vT);if(c.a<.5)discard;/* the haze far ahead: a hard 4x4 dither to black, like the torch's edge top-down */ivec2 q=ivec2(gl_FragCoord.xy)&3;const float B[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);float by=(B[q.y*4+q.x]+.5)/16.;bool dk=vG>by;o=uMk==1?(dk?vec4(0.):texture(uK,vT)):vec4(dk?vec3(0.):c.rgb,1.);gl_FragDepth=fd;}`));
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
   const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
   const at=document.createElement('canvas');at.width=TGL.AW;at.height=256;const am=document.createElement('canvas');am.width=TGL.AW;am.height=256;am.g=am.getContext('2d');
@@ -4409,7 +4412,7 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
   /* draw */gl.viewport(0,0,w,h);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
   gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STREAM_DRAW);
   const st=24;gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
-  gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1i(G.U.Mk,0);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform4f(G.U.U,ax/w,bx/w,ay/h,by/h);gl.uniform3f(G.U.G,TFL.f0,TFL.f1,k);gl.uniform1i(G.U.S,0);gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1i(G.U.Mk,0);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform4f(G.U.U,ax/w,bx/w,ay/h,by/h);{const fe=T.ahead?Math.max(4,T.ahead-.8):TFL.f0+TFL.f1;gl.uniform3f(G.U.G,fe-TFL.f1,TFL.f1,k)}/* the haze ends just short of the frame's far edge */gl.uniform1i(G.U.S,0);gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
   /* textures keep their size and take just the part in use (no reallocating every frame) */const up=(t,src,sw,sh)=>{gl.bindTexture(gl.TEXTURE_2D,t);if(t.w!==src.width||t.h!==src.height){t.w=src.width;t.h=src.height;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,t.w,t.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,sw,sh,gl.RGBA,gl.UNSIGNED_BYTE,src)};
   const aH=Math.min(at.height,Math.ceil((sy+rowH)/32)*32||32);gl.activeTexture(gl.TEXTURE0);up(G.ts,cv,w,h);if(pk.length)up(G.ta,at,AW,aH);
   /* one GL canvas twice the height: the colour on top, the keep mask under it, so the frame comes back from the GPU in one go */
