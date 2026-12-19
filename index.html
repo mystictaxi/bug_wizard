@@ -4178,7 +4178,7 @@ function cineEyeSet(){CEYE=null;if(!cineOn()||cineEye())return;/* the bell's sce
    the warp). Nothing changes while untilted: k is 0 and none of this runs. */
 const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:0,dur:1.6/* seconds for the whole move */,ang:55/* degrees the floor lies back */,
   dist:.8/* the eye's distance, in view heights: smaller = stronger perspective */,lead:3/* tiles the view leans north, to see further ahead */,
-  low:.75/* where he ends up, down the view */,zoom:1.8/* closer at the end */,fogB:7/* tiles over which the floor fades into the haze, ending at the farthest row drawn */,
+  low:.75/* where he ends up, down the view */,zoom:1.45/* closer at the end */,fogB:7/* tiles over which the floor fades into the haze, ending at the farthest row drawn */,
   on:0,only:null,dy:0,last:0,main:null,p:null};
 if(TILT.to)TILT.u=1;
 function tiltPre(){const T=TILT,now=performance.now(),dt=Math.min(.05,T.last?(now-T.last)/1000:0);T.last=now;
