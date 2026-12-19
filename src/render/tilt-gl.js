@@ -2,7 +2,7 @@
    The ground is the frame as drawn top-down (ground, water, the ledges' rock faces, the light layer). Each tile of it is laid at its true height:
    a terrace tile drawn at screen row y with elevation e is the world cell y+e, up e tiles (the 3/4 view draws height as a shift up the screen).
    Where two cells differ in height a wall stands between them; a south-facing one shows the rock face as drawn, the others take the rock
-   of the face below them. Standing things (tilt-free.js cards) are upright quads facing the camera, rooted at their cell's height; each takes the
+   of the face below them. Standing things (tilt-free.js cards) are quads square to the camera's view (upright as it tips fully down to his level), rooted at their cell's height; each takes the
    depth of its foot (a little toward the camera), so what lies in front of its foot on the ground never cuts it.
    Every point's texture spot is its 3/4 screen spot: (x, y - height). At the start of the tip the heights are folded back into the screen
    (sheared), so the move from top-down is seamless. Needs WebGL2; without it the flat-card view (tfEnd) is used. */
@@ -58,10 +58,10 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
   const need=Math.max(256,Math.ceil((sy+rowH)/256)*256);if(at.height<need)at.height=need;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,at.height);g.imageSmoothingEnabled=false;
   for(const b of pk){g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(b.ax,b.ay,b.aw,b.ah);g.clip();g.setTransform(M.a*as,0,0,M.d*as,Math.round(b.ax+1+b.hw*tA-M.a*as*X(b.x)),Math.round(b.ay+1+b.ht*tA-M.d*as*Y(b.y)));
     g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;try{b.fn()}catch(e){if(window.TGLDBG)console.log("card err",e.message)}finally{ctx=sv;g.restore()}}
-  pk.sort((a,b)=>a.d-b.d)/* far to near: equal depths go to the nearer */;const AH=at.height;
+  pk.sort((a,b)=>a.d-b.d)/* far to near: equal depths go to the nearer */;const upx=sn*c,upy=-cs*c,upz=s/* the camera's up, in the world */;const AH=at.height;
   for(const b of pk){const fz=b.e,r0=[b.x-cs*b.hw,b.wy-sn*b.hw],r1=[b.x+cs*b.hw,b.wy+sn*b.hw],u0=(b.ax+1)/AW,u1=(b.ax+1+2*b.hw*tA)/AW,v0=(b.ay+1)/AH,v1=(b.ay+1+(b.ht+b.hb)*tA)/AH;
     const[zq,wq]=clip(b.x-sn*TGL.bias,b.wy+cs*TGL.bias,fz),dz=Math.min(1,Math.max(0,(zq/Math.max(1e-3,wq))*.5+.5-1e-5));
-    const vt=(pt,z,u,v)=>V.push(pt[0],pt[1],z,u,v,dz);vt(r0,fz+b.ht,u0,v0);vt(r1,fz+b.ht,u1,v0);vt(r1,fz-b.hb,u1,v1);vt(r0,fz+b.ht,u0,v0);vt(r1,fz-b.hb,u1,v1);vt(r0,fz-b.hb,u0,v1)}
+    /* the card leans back square to the camera's view, so it shows at full height, never squashed by looking down on it */const vt=(pt,a,u,v)=>V.push(pt[0]+upx*a,pt[1]+upy*a,fz+upz*a,u,v,dz);vt(r0,b.ht,u0,v0);vt(r1,b.ht,u1,v0);vt(r1,-b.hb,u1,v1);vt(r0,b.ht,u0,v0);vt(r1,-b.hb,u1,v1);vt(r0,-b.hb,u0,v1)}
   /* draw */gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STREAM_DRAW);
   const st=24;gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
