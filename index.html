@@ -4256,7 +4256,7 @@ function tiltLay(c,g,j,wy){const T=TILT,p=T.p,M=p.M,tsd=TS*dpr,fy=M.d*Y(wy!=null
    Everything that stands (trees, rocks, bushes, logs, statues, bones, grass tufts, mist banks, bugs, the depth queue, him) is drawn on a card of its own (ledge faces are walls fixed in the world instead), its foot on
    the floor, turned to face the camera and scaled by distance, laid far to near. A long body (millipede, forest centipede) is a card per segment.
    The sprites are the same: a tree seen from the north still shows its south face. Bugs and he keep their facings (he turns with the camera). */
-const TFL={yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:11,f1:4/* the floor fades to black from f0 tiles off, over f1 */};
+const TFL={yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:11,f1:8/* the floor fades to black from f0 tiles off, over f1 */};
 function tfYaw(){return TFL.yaw*TILT.k}
 function tfTick(dt){const T=TILT;if(!T.free){TFL.yaw=0;TFL.look=null;return}if(T.to&&T.k>=.999&&state==='play'){const tn=(keys.has('c')?1:0)-(keys.has('z')?1:0);if(tn){TFL.yaw+=tn*TFL.spd*dt;tfFace()}}
   if(TFL.yaw>Math.PI)TFL.yaw-=2*Math.PI;if(TFL.yaw<-Math.PI)TFL.yaw+=2*Math.PI;if(T.k<=0)TFL.yaw=0}
@@ -4355,8 +4355,8 @@ float b2(vec2 a){a=floor(a);return fract(a.x*.5+a.y*a.y*.75);}
 void main(){float fd=uC>.5?vD:gl_FragCoord.z;vec2 t=vT;
 /* open water: its ripples turn with the camera, so they always lie across the view as drawn */if(uC<.5&&vD>1.5){vec2 cc=floor(vW.xy)+.5,d=vW.xy-cc,r=vec2(dot(d,uF.zw),dot(d,vec2(-uF.w,uF.z)))+cc;t=vec2(uU.x*r.x+uU.y,uU.z*(r.y-vW.z)+uU.w);}
 if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){if(uC>.5)discard;gl_FragColor=uMk>.5?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepthEXT=fd;return;}
-vec4 c=texture2D(uS,t);if(c.a<.5)discard;/* the haze far ahead: a hard 4x4 dither to black, like the torch's edge top-down */float by=b2(gl_FragCoord.xy*.5)*.25+b2(gl_FragCoord.xy)+.03125;bool dk=vG>by;
-gl_FragColor=uMk>.5?(dk?vec4(0.):texture2D(uK,t)):vec4(dk?vec3(0.):c.rgb,1.);gl_FragDepthEXT=fd;}`);
+vec4 c=texture2D(uS,t);if(c.a<.5)discard;/* far ahead it all fades smoothly to black */float fk=1.-vG;
+gl_FragColor=uMk>.5?texture2D(uK,t)*vec4(fk,fk,fk,1.):vec4(c.rgb*fk,1.);gl_FragDepthEXT=fd;}`);
   /* the frame drawn after the tilt (black edges, flashes) laid over it */const lay=prog(`attribute vec2 a;varying vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}`,`precision mediump float;varying vec2 uv;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,uv);}`);
   const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
   gl.activeTexture(gl.TEXTURE6);const at=document.createElement('canvas');at.width=TGL.AW;at.height=512;const am=document.createElement('canvas');am.width=TGL.AW;am.height=512;am.g=am.getContext('2d');
