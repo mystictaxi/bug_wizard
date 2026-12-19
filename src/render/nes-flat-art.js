@@ -34,16 +34,16 @@ function nesCrit(e,fn,rad,o){o=o||{};if(NCIN||(typeof vecSpr!=='undefined'&&vecS
   if(px0>cv.width||py0>cv.height||px0+w<0||py0+h<0)return;
   if(o.flash==null&&e.hp!=null){if(e._hp!=null&&e.hp<e._hp)e._nf=t;e._hp=e.hp}const fl=o.flash!=null?o.flash:(e._nf!=null&&t-e._nf<.07);
   const[ux,uy,I]=lightVec(e.x,e.y,null,true),lit=lightLv(e.x,e.y),back=!o.soft&&uy<-.4&&I>.15,sdx=Math.abs(ux)>.38?Math.sign(ux):0,sdy=Math.abs(uy)>.38?Math.sign(uy):0,rimOn=lit>.22&&I>.12,warm=I>.6||lit>.75;
-  const red=!o.soft&&typeof gard!=='undefined'&&!!gard&&!!gard.forest&&!gard.crag&&!gard.road/* the forest's bugs have red eyes, so they stand out in the grass (Dec 16) */,P={sdx,sdy,rimOn,lit,back,fl,red};
+  const red=!o.soft&&typeof gard!=='undefined'&&!!gard&&!!gard.forest&&!gard.crag&&!gard.road/* the forest's bugs have red eyes, so they stand out in the grass (Dec 16) */,gm=!!o.gm,P={sdx,sdy,rimOn,lit,back,fl,red,gm,gu:Math.max(1,Math.round(TS/16*T.a))};
   /* most bugs are one cached sprite copied to the screen: their recoloured look is kept per sprite, light side, rim and hit flash, so a swarm costs a copy per bug, not a pixel pass per bug (perf, Dec 8) */
   if(!o.soft){const R=nesCrit.R||(nesCrit.R={l:[],bad:0,T:null,px:null});R.l.length=0;R.bad=0;R.T=T;if(!R.px)R.px=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>{R.l.push(a)}:k==='getTransform'?()=>R.T:(R.bad=1,()=>{}),set:()=>{R.bad=1;return true}});
     const sv=ctx;ctx=R.px;NCIN=1;try{fn()}finally{ctx=sv;NCIN=0}
     if(R.bad||R.l.length>1)return nesCritPass(e,fn,o,T,px0,py0,w,h,P);if(!R.l.length)return;
     const a=R.l[0],src=a[0];let sx=0,sy=0,sw=src.width,sh=src.height,dx,dy,dw,dh;if(a.length===9){[,sx,sy,sw,sh,dx,dy,dw,dh]=a}else if(a.length===5){[,dx,dy,dw,dh]=a}else{dx=a[1];dy=a[2];dw=sw;dh=sh}
     if(!(src instanceof HTMLCanvasElement)||T.b||T.c||Math.abs(dw*T.a-sw)>.01||Math.abs(dh*T.d-sh)>.01)return nesCritPass(e,fn,o,T,px0,py0,w,h,P);
-    const X0=Math.round(dx*T.a+T.e),Y0=Math.round(dy*T.d+T.f),key=sx+','+sy+','+sw+','+sh+'|'+sdx+','+sdy+'|'+(rimOn?1:0)+(fl?1:0)+(red?'r':''),WM=nesCrit.wm||(nesCrit.wm=new WeakMap());let mp=WM.get(src);if(!mp){mp=new Map();WM.set(src,mp)}let c=mp.get(key);
+    const X0=Math.round(dx*T.a+T.e),Y0=Math.round(dy*T.d+T.f),key=sx+','+sy+','+sw+','+sh+'|'+sdx+','+sdy+'|'+(rimOn?1:0)+(fl?1:0)+(red?'r':'')+(gm?'g'+(lit>.5?3:lit>.3?2:lit>.18?1:lit>.08?0:-1):''),WM=nesCrit.wm||(nesCrit.wm=new WeakMap());let mp=WM.get(src);if(!mp){mp=new Map();WM.set(src,mp)}let c=mp.get(key);
     if(!c){const cw=sw+2,ch=sh+2;c=document.createElement('canvas');c.width=cw;c.height=ch;const cg=c.getContext('2d');cg.imageSmoothingEnabled=false;cg.drawImage(src,sx,sy,sw,sh,1,1,sw,sh);const im=cg.getImageData(0,0,cw,ch);nesCritPx(im.data,cw,ch,o,P);cg.putImageData(im,0,0);mp.set(key,c)}
-    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;ctx.drawImage(c,X0-1,Y0-1);ctx.restore();if(red)nesEyeKeep(c,X0-1,Y0-1);return}
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;ctx.drawImage(c,X0-1,Y0-1);ctx.restore();if(red||gm)nesEyeKeep(c,X0-1,Y0-1);return}
   nesCritPass(e,fn,o,T,px0,py0,w,h,P)}
 function nesCritPass(e,fn,o,T,px0,py0,w,h,P){
   const C=nesCrit.c||(nesCrit.c=document.createElement('canvas')),M=nesCrit.m||(nesCrit.m=document.createElement('canvas'));for(const c of[C,M])if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}
@@ -51,26 +51,29 @@ function nesCritPass(e,fn,o,T,px0,py0,w,h,P){
   const sv=ctx;ctx=g;NCIN=1;try{fn()}finally{ctx=sv;NCIN=0}g.setTransform(1,0,0,1,0,0);
   const im=g.getImageData(0,0,w,h);nesCritPx(im.data,w,h,o,P);
   g.putImageData(im,0,0);
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;ctx.drawImage(C,0,0,w,h,px0,py0,w,h);ctx.restore();if(P.red)nesEyeKeep(C,px0,py0,w,h,1)}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;ctx.drawImage(C,0,0,w,h,px0,py0,w,h);ctx.restore();if(P.red||P.gm)nesEyeKeep(C,px0,py0,w,h,1)}
 /* red eyes into the keep mask, so the palette pass leaves them red: only the eye pixels (cut once per cached sprite) */
-function nesEyeKeep(c,x,y,w,h,fresh){if(!CMK)return;let e=fresh?null:c._ey;if(!e){const W0=w||c.width,H0=h||c.height,im=c.getContext('2d').getImageData(0,0,W0,H0),D=im.data;let any=0;for(let q=0;q<D.length;q+=4){if(D[q]===255&&D[q+1]===8&&D[q+2]===48&&D[q+3]===255)any=1;else D[q+3]=0}
+/* the forest centipede's outline: dark blue lit, a step darker, and its top rim in the flame's orange, full and dim; kept by the mask as drawn */
+const NES_GMO=[[18,26,80],[10,14,44],[236,100,24],[176,40,16]],NES_KEEP=new Set([0xff0830,...NES_GMO.map(c=>c[0]<<16|c[1]<<8|c[2])]);
+function nesEyeKeep(c,x,y,w,h,fresh){if(!CMK)return;let e=fresh?null:c._ey;if(!e){const W0=w||c.width,H0=h||c.height,im=c.getContext('2d').getImageData(0,0,W0,H0),D=im.data;let any=0;for(let q=0;q<D.length;q+=4){if(D[q+3]===255&&NES_KEEP.has(D[q]<<16|D[q+1]<<8|D[q+2]))any=1;else D[q+3]=0}
     e=fresh?(nesEyeKeep.t||(nesEyeKeep.t=document.createElement('canvas'))):document.createElement('canvas');e.width=W0;e.height=H0;if(any)e.getContext('2d').putImageData(im,0,0);e._any=any;if(!fresh)c._ey=e}
   if(!e._any)return;const g2=CMK.g;g2.save();g2.setTransform(1,0,0,1,0,0);g2.globalAlpha=1;g2.globalCompositeOperation='source-over';g2.imageSmoothingEnabled=false;g2.drawImage(e,x,y);g2.restore();CMK.any=1}
 /* the NES look of a creature, per pixel: black body, green eyes, a black outline, the flame's rim on its lit edge, the hit flash */
 function nesCritPx(D,w,h,o,P){const{sdx,sdy,rimOn,lit,back,fl}=P;
-  const N=w*h,K=new Int8Array(N).fill(-1);let mx=0;
+  const N=w*h,K=new Int8Array(N).fill(-1);let mx=0;const gm=P.gm,olc=gm?(P.lit>.3?NES_GMO[0]:P.lit>.08?NES_GMO[1]:null):null,rmc=gm?(P.lit>.5?NES_GMO[2]:P.lit>.18?NES_GMO[3]:null):null;
   /* kinds: -1 empty or see-through (shadow: left as drawn), 6 eye, 0..3 body by its own shading */
-  for(let i=0;i<N;i++){const q=i*4,a=D[q+3];if(a<30)continue;const r=D[q],gg=D[q+1],b=D[q+2];if(gg>r*1.5&&gg>b*1.5&&gg*a/255>60){K[i]=a>=170?6:-2;continue}/* an eye: only its solid pixels; its soft glow is dropped (it blurred the eye) */if(a<(o.soft?170:60)||(a<170&&Math.max(r,gg,b)<48))continue;/* a bug: its soft-edged parts (thin legs, a millipede's segments) are body too, so they go black; a soft dark shadow is not */const l=Math.max(r,gg,b);K[i]=0;if(l>mx)mx=l}
+  for(let i=0;i<N;i++){const q=i*4,a=D[q+3];if(a<30)continue;const r=D[q],gg=D[q+1],b=D[q+2];if(gg>r*1.5&&gg>b*1.5&&gg*a/255>60){K[i]=a>=170?6:-2;continue}/* an eye: only its solid pixels; its soft glow is dropped (it blurred the eye) */if(a<(o.soft?170:60)||(a<170&&Math.max(r,gg,b)<48))continue;/* a bug: its soft-edged parts (thin legs, a millipede's segments) are body too, so they go black; a soft dark shadow is not */const l=Math.max(r,gg,b);K[i]=gm&&r===10&&gg===4&&b===6?1:0;if(l>mx)mx=l}
   /* (no per-pixel arrays: written straight into the image, every allocation here ran per pixel, per bug, per frame) */
   const out=D,soft=!!o.soft;let by0=h,by1=0;if(soft)for(let i=0;i<N;i++)if(K[i]>=0){const yy=(i/w)|0;if(yy<by0)by0=yy;if(yy>by1)by1=yy}const fy62=by0+(by1-by0)*.62;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=K[i],q=i*4;
     if(k<0){if(k===-2)out[q+3]=0;if(soft&&((y>0&&K[i-w]>=0)||y>fy62))continue;/* a nest: no outline along its foot or low flanks, so it grows out of the floor */if((x>0&&K[i-1]>=0)||(x<w-1&&K[i+1]>=0)||(y>0&&K[i-w]>=0)||(y<h-1&&K[i+w]>=0)){out[q]=0;out[q+1]=0;out[q+2]=0;out[q+3]=255}continue}
+    if(k===1&&olc){/* a forest centipede's outline ring: dark blue, the torch's orange where it faces up (black in the dark) */const gu=P.gu,up=y<gu||K[i-gu*w]<0,c=rmc&&up?rmc:olc;out[q]=c[0];out[q+1]=c[1];out[q+2]=c[2];out[q+3]=255;continue}
     if(k===6){if(P.red){out[q]=255;out[q+1]=8;out[q+2]=48}else{out[q]=57;out[q+1]=255;out[q+2]=20}out[q+3]=255;continue}/* eyes: always the bright green */
     let r=D[q],gg=D[q+1],b=D[q+2];
     /* shading for form, in its own colours: the edge turned from the light falls a step darker (all of it when backlit), the edge facing it takes the flame's rim */
     const fx=x-sdx,fy=y-sdy,away=(sdx||sdy)&&(fx<0||fy<0||fx>=w||fy>=h||K[fy*w+fx]<0);
     if(!soft){r=0;gg=0;b=0}/* a bug: solid black, only the torch's rim on its lit edge (owner, Dec 8) */else if(away&&lit>.15){r=r*.55|0;gg=gg*.55|0;b=b*.55|0}else if(back){r=r*.75|0;gg=gg*.75|0;b=b*.75|0}
-    if(rimOn){const ex=x+sdx,ey=y+sdy,e2x=x+sdx*2,e2y=y+sdy*2,edge=(sdx||sdy)&&(ex<0||ey<0||ex>=w||ey>=h||K[ey*w+ex]<0)&&!away&&(soft||e2x<0||e2y<0||e2x>=w||e2y>=h||K[e2y*w+e2x]<0)&&!(soft&&(y>fy62||(y<h-1&&K[i+w]<0))),bk=soft&&back&&y<h-1&&K[i+w]>=0&&((y>0&&K[i-w]<0)||(x>0&&x<w-1&&K[i-1]<0&&K[i+1]>=0)||(x<w-1&&x>0&&K[i+1]<0&&K[i-1]>=0));/* only on parts at least two pixels thick: a leg lit on both sides would read as bone */if(edge||bk){r=208;gg=106;b=80}}/* a bug: the rim only on the edge facing the flame, never round a backlit outline (thin parts lit on both sides read pale) */
+    if(rimOn&&!gm){const ex=x+sdx,ey=y+sdy,e2x=x+sdx*2,e2y=y+sdy*2,edge=(sdx||sdy)&&(ex<0||ey<0||ex>=w||ey>=h||K[ey*w+ex]<0)&&!away&&(soft||e2x<0||e2y<0||e2x>=w||e2y>=h||K[e2y*w+e2x]<0)&&!(soft&&(y>fy62||(y<h-1&&K[i+w]<0))),bk=soft&&back&&y<h-1&&K[i+w]>=0&&((y>0&&K[i-w]<0)||(x>0&&x<w-1&&K[i-1]<0&&K[i+1]>=0)||(x<w-1&&x>0&&K[i+1]<0&&K[i-1]>=0));/* only on parts at least two pixels thick: a leg lit on both sides would read as bone */if(edge||bk){r=208;gg=106;b=80}}/* a bug: the rim only on the edge facing the flame, never round a backlit outline (thin parts lit on both sides read pale) */
     if(fl){r=255;gg=254;b=246}/* the hit: one frame of the flame's white */out[q]=r;out[q+1]=gg;out[q+2]=b;out[q+3]=255}
 }
 function nesMoths(vis,sh=1){/* nes: the moths glow, so they are drawn over the dark as small sprites: blue wings that beat, a pale blue body, a black outline. Kept in the keep mask in their own blue (MOTH_BLUE), so the palette leaves them as drawn and the eye glow gives them its two-step halo (eye-glow.js) */

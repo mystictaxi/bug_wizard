@@ -123,6 +123,8 @@
  "forest_centipede": {
   "N": 5,
   "_N": "how many in the forest",
+  "HEAR": 12,
+  "_HEAR": "tiles off its sounds (crawl, rattle) can be heard",
   "SC": 3,
   "_SC": "three times the small one's length",
   "ART": 1.5,
