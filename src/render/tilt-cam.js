@@ -5,7 +5,7 @@
    queue, the garden's rows, that row's walls) is drawn on a scratch layer and laid on at its depth, far to near; the player goes in with his own row.
    What the frame draws after the row pass (canopy, re-laid fronts, read-outs) is left out while tilted; the colour-keep masks are off (they don't follow
    the warp). Nothing changes while untilted: k is 0 and none of this runs. */
-const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:0,dur:1.6/* seconds for the whole move */,light:1.5/* the torch reaches this much further when tilted */,ang:55/* degrees the floor lies back */,
+const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:0,dur:1.6/* seconds for the whole move */,light:1.5/* the torch reaches this much further when tilted */,ang:42/* degrees the floor lies back */,
   dist:.8/* the eye's distance, in view heights: smaller = stronger perspective */,lead:3/* tiles the view leans north, to see further ahead */,
   low:.75/* where he ends up, down the view */,zoom:1.45/* closer at the end */,fogB:7/* tiles over which the floor fades into the haze, ending at the farthest row drawn */,
   on:0,bbOn:0,free:0,act:0,only:null,dy:0,last:0,main:null,p:null};
