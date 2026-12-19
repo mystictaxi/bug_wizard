@@ -22,7 +22,7 @@ function drawWalls(i0,i1,j0,j1){const jE=Math.min(H-1,j1+7);draw.hjE=jE;{const p
     if(face&&decoOf&&decoOf[k]>=0&&decoOf[k+1]!==decoOf[k])drawDeco(decor[decoOf[k]],i,x,top,yb);// at its last tile: the faces under it are all drawn
     if(v===6&&face){const hh=hearths.find(q=>q.tx===i&&q.ty===j);if(hh&&hh.lit){const bx=x+TS,by=yb-TS*.2;ctx.save();ctx.globalCompositeOperation='lighter';for(let q=0;q<6;q++){const aa=q/6*6.283+t*3,rr=TS*(.16+.1*Math.sin(t*9+q));ctx.fillStyle=`rgba(255,${120+q*18},40,.7)`;ctx.beginPath();ctx.arc(bx+Math.cos(aa)*TS*.35,by-Math.abs(Math.sin(aa))*TS*.3,rr,0,6.283);ctx.fill()}ctx.restore()}}
     if(CRM){const sa=cryptSouthA(i,j);if(sa<1){/* the cloister's north wall, from inside the church: blacked out, fading in as you come through */ctx.globalAlpha=1-sa;ctx.fillStyle='#000';ctx.fillRect(x,top,TS,yb-top+1)}}
-    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore();if(lfw)ctx.restore();if(dg)ctx.restore();if(balRail&&balRail[k]){const sv=ctx;if(wallMain)ctx=wallMain;drawBalRail(i,j);ctx=sv}}}depthDrawRows(jE+1,1e9)}
+    ctx.globalAlpha=1;if(nk)ctx.restore();if(gc!==null)ctx.restore();if(lfw)ctx.restore();if(dg)ctx.restore();if(balRail&&balRail[k]){const sv=ctx;if(wallMain)ctx=wallMain;drawBalRail(i,j);ctx=sv}}if(TILT.on)tiltRow(j)}depthDrawRows(jE+1,1e9)}
 /* the castle's foot outside (approach): a plinth of big rough blocks stepping out from the wall, its top catching the sky; damp rising a tile up the stone
    with moss in the joints (the ivy on it is a garden prop: gDrawIvy). Drawn on the wall face before shadeWall, so it takes
    the walls' own light (veil, flame warmth); the weeds against it are the garden's (gardenProps) */
