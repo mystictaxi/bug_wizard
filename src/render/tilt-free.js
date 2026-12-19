@@ -4,7 +4,7 @@
    Everything that stands (trees, rocks, bushes, logs, statues, bones, grass tufts, mist banks, bugs, the depth queue, him) is drawn on a card of its own (ledge faces are walls fixed in the world instead), its foot on
    the floor, turned to face the camera and scaled by distance, laid far to near. A long body (millipede, forest centipede) is a card per segment.
    The sprites are the same: a tree seen from the north still shows its south face. Bugs and he keep their facings (he turns with the camera). */
-const TFL={yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:5,f1:5/* the floor fades to black from f0 tiles off, over f1 */};
+const TFL={yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:8,f1:6/* the floor fades to black from f0 tiles off, over f1 */};
 function tfYaw(){return TFL.yaw*TILT.k}
 function tfTick(dt){const T=TILT;if(!T.free){TFL.yaw=0;TFL.look=null;return}if(T.to&&T.k>=.999&&state==='play'){const tn=(keys.has('c')?1:0)-(keys.has('z')?1:0);if(tn){TFL.yaw+=tn*TFL.spd*dt;tfFace()}}
   if(TFL.yaw>Math.PI)TFL.yaw-=2*Math.PI;if(TFL.yaw<-Math.PI)TFL.yaw+=2*Math.PI;if(T.k<=0)TFL.yaw=0}
@@ -32,7 +32,9 @@ function tfQueue(){const G=gard,A=tfAdd;
   {const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R));for(let j=j0;j<=j1;j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W;if(G.grass[k]||G.path[k]||(G.weed&&G.weed[k]))A(i+.5,j+1,()=>gDrawGrass(j,i+1,i-1),1.7,3,.2,{grass:1})}}
   /* the mist: each bank its own card */if(G.mist)for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
   /* the ledges' rock faces are walls fixed in the world: one a column, standing at its foot, drawn in upright strips with perspective */
-  if(LDG)for(const R of LDG.runs)for(let x=R.x0;x<=R.x1;x++){if(Math.abs(x-P.x)>TFL.R)continue;const l=R.L[x-R.x0];A(x+.5,l+1+R.h,()=>ldgDrawRow(l-1,x+1,x-1,-999),.5,R.h+3,.4,{wall:1})}
+  /* where the lip jogs, the column that juts further south shows its side too: a wall across the step between the two feet, faced with that column's rock */
+  if(LDG)for(const R of LDG.runs)for(let x=R.x0;x<=R.x1;x++){if(Math.abs(x-P.x)>TFL.R)continue;const ci=x-R.x0,l=R.L[ci],f=l+1+R.h,col=(c,l,f)=>()=>ldgDrawRow(l-1,c+1,c-1,-999);
+    A(x+.5,f,col(x,l,f),.5,R.h+3,.4,{wall:[x,f,x+1,f]});if(x<R.x1){const l2=R.L[ci+1],f2=l2+1+R.h;if(f2!==f){const s=f2>f?x+1:x,ls=f2>f?l2:l;A(s+.5,Math.max(f,f2),col(s,ls),.5,R.h+3,.4,{wall:[x+1,f,x+1,f2]})}}}
   A(P.x,P.y,()=>{const d=P.d8;P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,3.5,1,{me:1})}
 /* after the row pass: the frame so far is the floor; turn it, lay it back, then the cards far to near.
    All of it is drawn into a small buffer whose pixel is one art pixel at his distance (TILT.lo), then blown up whole: so he is always
@@ -47,15 +49,15 @@ function tfEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,u=TFL.lo?p.Z
     const z=p.D-d*p.s;if(z<=1)continue;const sc=p.Z*p.D/z;B.drawImage(T.sc,0,sy,w,1,(p.ox-p.px*sc)/u,by,w*sc/u,1);const f=fa(d);if(f>0){B.fillStyle=`rgba(0,0,0,${f.toFixed(3)})`;B.fillRect(0,by,bw,1)}}
   /* where a world point lands: buffer x, foot y, scale */
   const pj=(wx,wy)=>{const dx=p.M.a*X(wx)+p.M.e-p.px,dy=p.M.d*Y(wy)+p.M.f-p.py,xr=dx*p.cs+dy*p.sn,d=-dx*p.sn+dy*p.cs,z=p.D-d*p.s;return{d,z,sc:p.Z*p.D/z,x:(p.ox+xr*p.Z*p.D/z)/u,y:(p.oy+p.Z*d*p.c*p.D/z)/u}};
-  const L=[];for(const b of T.bb){const q=pj(b.x,b.y);if(q.z<p.D*(b.grass?TFL.gNear:.3))continue/* behind the camera, or grass right in its face */;if(b.grass&&q.d>-.2*tsd&&q.d<1.3*tsd&&Math.abs(q.x*u-p.ox)<1.1*tsd*q.sc)continue/* nor the tufts just in front of him: he'd be lost in them */;b.q=q;b.d=q.d;L.push(b)}
+  const L=[];for(const b of T.bb){const q=pj(b.x,b.y);if(q.z<p.D*(b.grass?TFL.gNear:.3))continue/* behind the camera, or grass right in its face */;b.q=q;b.d=q.d;L.push(b)}
   L.sort((a,b)=>a.d-b.d);const C=TFL.cc,g=TFL.ccx,cw=Math.ceil(18*tsd),ch=Math.ceil(18*tsd);if(C.width<cw||C.height<ch){C.width=cw;C.height=ch}
   for(const b of L){const rw=Math.ceil(2*b.hw*tsd),rh=Math.ceil((b.ht+b.hb)*tsd),q=b.q;
-    if(b.wall){/* a wall shows only its front: seen from behind, its east end lands left of its west end */const l0=pj(b.x-.5,b.y),l1=pj(b.x+.5,b.y);if(l1.x<=l0.x||l0.z<p.D*.3||l1.z<p.D*.3)continue}
+    if(b.wall){/* a wall shows only its front: seen from behind, its ends land the wrong way round */const[ax,ay,bx,by]=b.wall,l0=pj(ax,ay),l1=pj(bx,by);if(l1.x<=l0.x||l0.z<p.D*.3||l1.z<p.D*.3)continue}
     g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,rw+2,rh+2);
     g.setTransform(p.M.a,0,0,p.M.d,b.hw*tsd-p.M.a*X(b.x),b.ht*tsd-p.M.d*Y(b.y));g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;try{g.save();b.fn();g.restore()}catch(e){}finally{ctx=sv}
     const f=fa(b.d);if(f>0){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(0,0,0,${f.toFixed(3)})`;g.fillRect(0,0,rw,rh);g.globalCompositeOperation='source-over'}
-    if(b.wall){/* one strip per art pixel across, each at its own distance, edges rounded so the strips butt with no gap */const n=16,a=rw/n;let e0=pj(b.x-.5,b.y),x0=Math.round(e0.x);
-      for(let s=0;s<n;s++){const e1=pj(b.x-.5+(s+1)/n,b.y),x1=Math.round(e1.x);if(x1>x0){const sc=(e0.sc+e1.sc)/2,fy=(e0.y+e1.y)/2,y0=Math.round(fy-b.ht*tsd*sc/u),y1=Math.round(fy+b.hb*tsd*sc/u);B.drawImage(C,s*a,0,a,rh,x0,y0,x1-x0,y1-y0)}e0=e1;x0=x1}continue}
+    if(b.wall){/* one strip per art pixel across, each at its own distance, edges rounded so the strips butt with no gap */const n=16,a=rw/n,[ax,ay,bx,by]=b.wall,at=v=>pj(ax+(bx-ax)*v,ay+(by-ay)*v);let e0=at(0),x0=Math.round(e0.x);
+      for(let s=0;s<n;s++){const e1=at((s+1)/n),x1=Math.round(e1.x);if(x1>x0){const sc=(e0.sc+e1.sc)/2,fy=(e0.y+e1.y)/2,y0=Math.round(fy-b.ht*tsd*sc/u),y1=Math.round(fy+b.hb*tsd*sc/u);B.drawImage(C,s*a,0,a,rh,x0,y0,x1-x0,y1-y0)}e0=e1;x0=x1}continue}
     const k=q.sc/u,dx=Math.round(q.x-b.hw*tsd*k),dy=Math.round(q.y-b.ht*tsd*k);B.drawImage(C,0,0,rw,rh,dx,dy,Math.round(rw*k),Math.round(rh*k))}
   m.save();m.setTransform(1,0,0,1,0,0);m.imageSmoothingEnabled=false;m.drawImage(T.lo,0,0,bw,bh,0,0,bw*u,bh*u);
   m.restore();T.kpx.setTransform(1,0,0,1,0,0);T.kpx.clearRect(0,0,w,h);T.kpx.drawImage(cv,0,0);return m}
