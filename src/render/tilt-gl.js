@@ -70,7 +70,7 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
   for(const b of T.bb){if(b.wall)continue;const[wy,e]=tglPos(b.x,b.y),wx=b.x;const dx=wx-tx,dy=wy-ty;if(dx*dx+dy*dy>TFL.R*TFL.R*1.6||!inView(b.x,wy,e,b.ht,b.hw))continue;b.e=e;b.wy=wy;b.d=-dx*sn+dy*cs;L.push(b)}
   L.sort((a,b)=>b.d-a.d)/* nearest first, so a full atlas drops the far ones */;{const N=L.length;L.forEach((b,i)=>b.ri=i);L.sort((a,b)=>Math.ceil((b.ht+b.hb)*tA)-Math.ceil((a.ht+a.hb)*tA)||a.ri-b.ri)/* then tallest first: the shelves pack tight */}let sx=0,sy=0,rowH=0;const AW=G.AW,pk=[];
   for(const b of L){const rw=Math.ceil(2*b.hw*tA)+2,rh=Math.ceil((b.ht+b.hb)*tA)+2;if(rw>AW)continue;if(sx+rw>AW){sx=0;sy+=rowH;rowH=0}if(sy+rh>4096)break;b.ax=sx;b.ay=sy;b.aw=rw;b.ah=rh;sx+=rw;rowH=Math.max(rowH,rh);pk.push(b)}
-  const need=Math.max(32,Math.ceil((sy+rowH)/32)*32)/* sized to what's in use: it goes up to the GPU every frame */;if(at.width!==AW||at.height!==need){at.width=AW;at.height=need;G.atx=at.getContext('2d')}const am=G.am;if(am.width!==AW||am.height!==at.height){am.width=AW;am.height=at.height;am.g=am.getContext('2d')}else am.g.clearRect(0,0,AW,am.height);am.any=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,at.height);g.imageSmoothingEnabled=false;
+  const need=Math.max(512,Math.ceil((sy+rowH)/512)*512),uh=Math.ceil((sy+rowH)/32)*32+32/* grows only; just the rows in use are cleared and sent up */;if(at.width!==AW||at.height<need){at.width=AW;at.height=need}const am=G.am;if(am.width!==AW||am.height!==at.height){am.width=AW;am.height=at.height;am.g=am.getContext('2d')}else am.g.clearRect(0,0,AW,uh);am.any=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,uh);g.imageSmoothingEnabled=false;
   G.prc=null;const svK=KM;if(KM)CMK=am/* each card's keep marks go to the atlas's own mask, laid on with it */;
   for(const b of pk){g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(b.ax,b.ay,b.aw,b.ah);g.clip();g.setTransform(M.a*as,0,0,M.d*as,Math.round(b.ax+1+b.hw*tA-M.a*as*X(b.x)),Math.round(b.ay+1+b.ht*tA-M.d*as*Y(b.y)));
     g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;try{b.fn()}catch(e){if(window.TGLDBG)console.log("card err",e.message)}finally{ctx=sv;g.restore()}}
@@ -88,15 +88,16 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
   gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STREAM_DRAW);
   const st=24;gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
   gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1i(G.U.Mk,0);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform4f(G.U.U,ax/w,bx/w,ay/h,by/h);gl.uniform3f(G.U.G,TFL.f0,TFL.f1,k);gl.uniform1i(G.U.S,0);gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-  /* the floor straight from the frame, the cards from the atlas (just the rows in use) */gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);
-  if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,at)}
+  /* textures keep their size and take just the part in use (no reallocating every frame) */const up=(t,src,sw,sh)=>{gl.bindTexture(gl.TEXTURE_2D,t);if(t.w!==src.width||t.h!==src.height){t.w=src.width;t.h=src.height;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,t.w,t.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,sw,sh,gl.RGBA,gl.UNSIGNED_BYTE,src)};
+  const aH=Math.min(at.height,Math.ceil((sy+rowH)/32)*32||32);gl.activeTexture(gl.TEXTURE0);up(G.ts,cv,w,h);if(pk.length)up(G.ta,at,AW,aH);
+  /* one GL canvas twice the height: the colour on top, the keep mask under it, so the frame comes back from the GPU in one go */
+  const two=!!(KM&&(KM.any||am.any));if(G.c.height!==2*h){G.c.height=2*h}gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const geo=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}};
-  /* the keep mask first, tilted the same way: what shows keeps its own colours (pink spike balls, red eyes, flowers) through the palette pass */
-  G.mk=0;if(KM){if(KM.any||am.any){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1i(G.U.Mk,1);gl.uniform1i(G.U.K,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tk);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,KM);
-      if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.tak);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,am)}
-      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);
-      if(pk.length){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tak);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}
-      gl.uniform1i(G.U.Mk,0);const kg=KM.g;kg.save();kg.setTransform(1,0,0,1,0,0);kg.globalCompositeOperation='source-over';kg.globalAlpha=1;kg.clearRect(0,0,KM.width,KM.height);kg.imageSmoothingEnabled=false;kg.drawImage(G.c,0,0);kg.restore();KM.any=1}else KM.any=0;G.mk=1}
-  gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1i(G.U.Mk,0);geo();
-  m.save();m.setTransform(1,0,0,1,0,0);m.imageSmoothingEnabled=false;m.drawImage(G.c,0,0);m.restore();
+  /* the keep mask, tilted the same way: what shows keeps its own colours (pink spike balls, red eyes, flowers) through the palette pass */
+  if(two){gl.viewport(0,0,w,h);gl.uniform1i(G.U.Mk,1);gl.uniform1i(G.U.K,1);gl.activeTexture(gl.TEXTURE1);up(G.tk,KM,w,h);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);
+    if(pk.length){gl.activeTexture(gl.TEXTURE1);up(G.tak,am,AW,aH);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}
+    gl.clear(gl.DEPTH_BUFFER_BIT)}
+  gl.viewport(0,h,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,h,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);gl.uniform1i(G.U.Mk,0);geo();
+  m.save();m.setTransform(1,0,0,1,0,0);m.imageSmoothingEnabled=false;m.drawImage(G.c,0,0,w,h,0,0,w,h);m.restore();
+  G.mk=0;if(KM){if(two){const kg=KM.g;kg.save();kg.setTransform(1,0,0,1,0,0);kg.globalCompositeOperation='source-over';kg.globalAlpha=1;kg.clearRect(0,0,KM.width,KM.height);kg.imageSmoothingEnabled=false;kg.drawImage(G.c,0,h,w,h,0,0,w,h);kg.restore();KM.any=1}else KM.any=0;G.mk=1}
   draw.pRect=G.prc;T.kpG=G.c/* the finished frame stays in the GL canvas: tiltDone lays it back from there */;return m}

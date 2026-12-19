@@ -5,7 +5,7 @@
    queue, the garden's rows, that row's walls) is drawn on a scratch layer and laid on at its depth, far to near; the player goes in with his own row.
    What the frame draws after the row pass (canopy, re-laid fronts, read-outs) is left out while tilted; the colour-keep masks are off (they don't follow
    the warp). Nothing changes while untilted: k is 0 and none of this runs. */
-const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:0,dur:1.6/* seconds for the whole move */,light:1.5/* the torch reaches this much further when tilted */,ang:42/* degrees the floor lies back */,
+const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:0,dur:1.6/* seconds for the whole move */,light:2.1/* the torch reaches this much further when tilted */,ang:42/* degrees the floor lies back */,
   dist:1.8/* the eye's distance, in view heights: smaller = stronger perspective */,lead:3/* tiles the view leans north, to see further ahead */,
   low:.75/* where he ends up, down the view */,zoom:1.25/* closer at the end */,fogB:7/* tiles over which the floor fades into the haze, ending at the farthest row drawn */,
   on:0,bbOn:0,free:0,act:0,only:null,dy:0,last:0,main:null,p:null};
@@ -38,7 +38,7 @@ function tiltRow(j){const T=TILT,p=T.p;if(!T.on)return;
   tiltLay(T.sc,T.scx,j);if(j===Math.floor(P.y))tiltOwn(j,()=>drawPlayerLit(),P.y)/* him: his own card, at his exact footing (on the row's card he hopped a row at a time) */}
 /* after the row pass: the rest of the scratch layer goes on as the nearest row; what the frame draws from here to the read-outs is put back afterwards */
 function tiltEnd(){const T=TILT;if(T.bbOn)return tfEnd();for(const[r,L]of[...T.pend].sort((a,b)=>a[0]-b[0])){for(const f of L)f();T.pend.delete(r);T.cur=r-1;tiltRow(r)}tiltRow(1e6);const m=T.main;ctx=m;T.kpx.setTransform(1,0,0,1,0,0);T.kpx.clearRect(0,0,T.p.w,T.p.h);T.kpx.drawImage(cv,0,0);return m}
-function tiltDone(){const T=TILT;if(!T.on&&!T.bbOn)return;T.bbOn0=T.bbOn;T.on=0;T.bbOn=0;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(T.kpG||T.kp,0,0);T.kpG=null;ctx.restore();
+function tiltDone(){const T=TILT;if(!T.on&&!T.bbOn)return;T.bbOn0=T.bbOn;T.on=0;T.bbOn=0;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(T.kpG)ctx.drawImage(T.kpG,0,0,T.kp.width,T.kp.height,0,0,T.kp.width,T.kp.height);else ctx.drawImage(T.kp,0,0);T.kpG=null;ctx.restore();
   /* the keep masks were drawn where things stood before the warp */if(CMK&&!(T.bbOn0&&TGL.mk))CMK.any=0;if(TLM)TLM.any=0;if(FMK)FMK.any=0;if(!(T.bbOn0&&TGL.prc))draw.pRect=null}
 /* a point on the floor (device px, the untilted view) to where it lands tilted, with a reach r scaled to match: the torch's pool in the colour pass */
 function tiltPt(x,y,r){const T=TILT,p=T.p;if(!T.act||!p)return[x,y,r];/* retroFx runs before tiltPost: the view is still leaning, as when drawn */const dx=x-p.px,dy=y-p.py,xr=dx*p.cs+dy*p.sn,d=-dx*p.sn+dy*p.cs,z=Math.max(1,p.D-d*p.s),sc=p.Z*p.D/z;return[p.ox+xr*sc,p.oy+p.Z*d*p.c*p.D/z,r*sc*(1+.7*T.k)+T.k*T.k*p.h*3]}/* the torch's edge opens out as the view tips: the haze and the sky take over from it */
