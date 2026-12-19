@@ -41,7 +41,7 @@ function PHN(){return typeof VIEW!=='undefined'&&VIEW.on&&!VIEW.side}
 function tBigA(g,str,x,y,U,col,oc,al){const w=tBigW(str,U);return tBig(g,str,al==='right'?x-w:al==='center'?Math.round(x-w/2):x,y,U,col,oc)}
 /* what someone says, over their head: chunky capitals in a dark box with a black rim and a stepped tail, wrapped to fit the view;
    kept off the player (above, else below, else to the side). fx, fy: the speaker's feet on screen */
-function npcSay(s,fx,fy){const c=ctx,P_=TALK_PAL,ph=VW<700,U=PHN()?2:3,vx0=VIEW.on?VIEW.x:0,vw=VIEW.on?VIEW.w:VW,str=String(s).replace(/…/g,'...'),c0=Math.max(8,Math.min(20,Math.floor((vw-16-8*U)/(7*U)))),L0=tWrap(str,c0),L=tWrap(str,Math.min(c0,Math.ceil(str.length/L0.length)+3))/* even lines */,
+function npcSay(s,fx,fy){const c=ctx,P_=TALK_PAL,ph=VW<700,U=PHN()?2:3,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,/* drawn under the zoom (draw.js): the view's edges as they sit before it */str=String(s).replace(/…/g,'...'),c0=Math.max(8,Math.min(20,Math.floor((vw-16-8*U)/(7*U)))),L0=tWrap(str,c0),L=tWrap(str,Math.min(c0,Math.ceil(str.length/L0.length)+3))/* even lines */,
   pw=3*U,w=Math.max(...L.map(l=>tBigW(l,U)))+2*pw,h=L.length*10*U-3*U+2*pw+U,px=X(P.x),py=Y(P.y),pl=px-TS*.7,pr=px+TS*.7,pt=py-TS*1.2,pb=py+TS*.6,
   hit=(bx,by)=>bx-w/2<pr&&bx+w/2>pl&&by-h<pb&&by+2*U>pt;
   const vy0=VIEW.on?VIEW.y:0,vh=(VIEW.on?VIEW.h:VH)-(PHN()&&EVTD&&EVTD.m&&EVTD.a>0?34:0)/* a phone: clear of the line at the bottom (sayWhy, big events) */,inV=yy=>yy-h-3*U>=vy0+4&&yy+3*U<=vy0+vh-4;

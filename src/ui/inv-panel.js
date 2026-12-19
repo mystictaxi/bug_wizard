@@ -35,7 +35,7 @@ function invRight(c,x,y){/* the item grid: nine boxes, three by three; cure kits
 /* the left panel's worn gear (boots, the better mask), in a row under the candles */
 function invGearLeft(c,x,y){const g=invGear();if(!g.length)return y;const px=4,s=11*px+6;g.forEach(([id,nm,ic],i)=>{const bx=x+i*(s+8);invIcon(c,ic,bx+3,y+3,px);invReg(id,nm,bx,y,s,s,null)});return y+s+8}
 /* the phone: while paused, every icon in a row in the strip under the view (the status bars stay in the strip above) */
-function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+10,sw=SWD(),list=[['flame','flamethrower',!sw],['sword','sword',sw]];let x=10;
+function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+HUD_GAP+4,sw=SWD(),list=[['flame','flamethrower',!sw],['sword','sword',sw]];let x=VIEW.x+10;
   c.fillStyle='#0c0a0a';c.fillRect(0,VIEW.y+VIEW.s,VW,VH-VIEW.y-VIEW.s);
   for(const[id,nm,held]of list){invWeap(c,id,x,y,s,px,held);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
   if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y);x=cndPanel.x+6}
@@ -69,6 +69,6 @@ function hudCorner(side,hy){const U=side?2:1.5,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+
   const look=['look: '+lk,RETRO.m?'#ffc070':'#8a7d70',lookCycle],snd=[muted?'sound off':'sound on',muted?'#8a7d70':'#9fe6e0',()=>setMute(!muted)],spd=['speed ×'+SPD,SPD>1?'#ffc070':'#8a7d70',setSpd],mn=['menu','#c9b8a0',pauseGame];
   if(side){/* playing: just MENU; paused, the menu (with the settings) takes the corner */if(INV.on)invMenuRow(c,R,VH-10-7*U-5*10*U,'right');else put(mn[0],mn[1],R,VH-10-7*U,state==='play'?mn[2]:null);return}
   /* the phone: short words, two to a row */const pl=state==='play';look[0]=lk;snd[0]=muted?'mute':'sound';spd[0]='×'+SPD;
-  const y1=hy+10,y2=y1+10*U;/* under the status bars, clear of the fuel's word */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}
+  const y2=VIEW.on?VIEW.y-HUD_GAP-7*U-2:hy+10+10*U,y1=y2-10*U;/* right of the bars, the lower row level with the view's gap */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}
 /* the mouse: a chunky gloved hand drawn into the game frame (so the CRT pass takes it too), pointing the way he faces in play (8 ways: up and
    up-right drawn, the rest turned a quarter at a time); paused, a pale glove pointing up. The system cursor is hidden over the game (page.html) */
