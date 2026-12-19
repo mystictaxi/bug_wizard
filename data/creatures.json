@@ -123,6 +123,10 @@
  "forest_centipede": {
   "N": 5,
   "_N": "how many in the forest",
+  "TURN": 1.8,
+  "_TURN": "most its heading swings a second (radians): wide curves, never folding on itself",
+  "BODY": 0.6,
+  "_BODY": "how close (tiles) you can get to a body segment's middle: it pushes you off",
   "HEAR": 12,
   "_HEAR": "tiles off its sounds (crawl, rattle) can be heard",
   "SC": 3,

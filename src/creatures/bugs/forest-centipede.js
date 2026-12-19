@@ -11,12 +11,18 @@ function gmilliPlace(){const G=gard;if(!G||!G.forest||G.crag||G.road)return;cons
   for(let y=ry+4;y<ry+rh-4;y++)for(let x=rx+4;x<rx+rw-4;x++)if(Math.hypot(x+.5-L1.start[0],y+.5-L1.start[1])>=GMIL.START&&dry(x,y))cand.push([x+.5,y+.5]);
   const put=[];for(let tr=0;tr<2000&&put.length<Math.round(GMIL.N*(G.fs||1))&&cand.length;tr++){const[x,y]=cand[Math.floor(Math.random()*cand.length)];if(put.some(p=>Math.hypot(p[0]-x,p[1]-y)<GMIL.GAP))continue;put.push([x,y]);
     const before=mites.length;spawnSmall('gmilli',x,y,null);for(let z=before;z<mites.length;z++){const m=mites[z];m.scout=true;m.wa=Math.random()*6.283}}}
+/* how it steers: its heading swings at most GMIL.TURN radians a second, so it walks in wide curves and its body never folds back over itself */
+function gmilliTurn(m,vx,vy,dt){const want=Math.atan2(vy,vx);if(m.gwa==null)m.gwa=want;let dh=want-m.gwa;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;const mx=GMIL.TURN*dt;m.gwa+=Math.max(-mx,Math.min(mx,dh));if(m.scout&&Math.abs(dh)>2.4&&m.wa!=null)m.wa=m.gwa+Math.sign(dh)*1.2/* a wanderer told to turn right round picks a nearer way instead of spinning on the spot */;return[Math.cos(m.gwa),Math.sin(m.gwa)]}
+/* its body is solid: the segments (laid along its trail as they are drawn) push you off; not the head, so its bite still reaches */
+function gmilliBody(m){const tr=m.tr;if(!tr||tr.length<2||P.hp<=0||Math.hypot(P.x-m.x,P.y-m.y)>5)return;const sp=.15*(m.sc||1),n=m.segN||7,R=GMIL.BODY;let acc=0,prev=[m.x,m.y],k=0;
+  for(let q=tr.length-1;q>=0&&k<n-1;q--){const p2=tr[q],d=Math.hypot(p2[0]-prev[0],p2[1]-prev[1]);acc+=d;prev=p2;if(acc<sp)continue;acc=0;k++;const ex=P.x-p2[0],ey=P.y-p2[1],e=Math.hypot(ex,ey);if(e>=R)continue;const ux=e>1e-4?ex/e:0,uy=e>1e-4?ey/e:1,nx=p2[0]+ux*R,ny=p2[1]+uy*R;
+    if(!isSolid(Math.floor(nx),Math.floor(ny))){P.x=nx;P.y=ny}}}
 /* how loud it is from d tiles off: heard a little past a screen away */
 const gmilliVol=d=>clamp(1-d/GMIL.HEAR,0,1)**1.5;
 /* its legs on the ground: a clatter every so often while it moves, quicker when it hunts, louder near */
 function gmilliCrawl(m,d,dt){if(STUDIO||d>GMIL.HEAR||(m.spd||Math.hypot(m.vx||0,m.vy||0))<.3)return;m.gsn=(m.gsn||rnd(0,.3))-dt;if(m.gsn>0)return;m.gsn=m.scout?rnd(.35,.6):rnd(.18,.3);sfxAt('gmcrawl',.8*gmilliVol(d))}
 /* its own moves: one hunting you rears and lunges; true while it's doing that (the usual crawl is skipped) */
-function gmilliStep(m,dt){if(m._sqh!=null&&m.hp<m._sqh){if(t-(m._sqt??-9)>1.5)sfxAt('gmhurt',.4+.6*gmilliVol(Math.hypot(P.x-m.x,P.y-m.y)));m._sqt=t}/* hurt: one shriek when an attack starts; held flame or a run of swings stays quiet till it's left alone a moment */m._sqh=m.hp;if(m.hp<=0){killMite(m);return true}m.gcd=Math.max(0,(m.gcd||0)-dt);const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||.01;
+function gmilliStep(m,dt){gmilliBody(m);if(m._sqh!=null&&m.hp<m._sqh){if(t-(m._sqt??-9)>1.5)sfxAt('gmhurt',.4+.6*gmilliVol(Math.hypot(P.x-m.x,P.y-m.y)));m._sqt=t}/* hurt: one shriek when an attack starts; held flame or a run of swings stays quiet till it's left alone a moment */m._sqh=m.hp;if(m.hp<=0){killMite(m);return true}m.gcd=Math.max(0,(m.gcd||0)-dt);const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||.01;
   if(m.scout&&d<GMIL.SEE&&sightClr(P.x,P.y,m.x,m.y)){m.scout=false;sfxAt('gmspot',gmilliVol(d))}/* seen you: on the hunt, with a rattling hiss */
   gmilliCrawl(m,d,dt);
   if(!m.scout&&!m.gst&&d>GMIL.LOSE){m.scout=true;m.wa=Math.atan2(-dy,-dx)}/* lost you: back to wandering */
@@ -24,7 +30,7 @@ function gmilliStep(m,dt){if(m._sqh!=null&&m.hp<m._sqh){if(t-(m._sqt??-9)>1.5)sf
   if(!m.gst){if(m.clb||m.scout||m.gcd>0||d>GMIL.REACH||P.hp<=0||!sightClr(P.x,P.y,m.x,m.y))return false;m.gst='wind';m.gk=0;m.ux=dx/d;m.uy=dy/d;sfx('gmwarn')}
   m.gk+=dt;m.vx=m.vy=0;m.spd=0;
   if(m.gst==='wind'){/* rears up, head turning after you, legs still */const a=Math.atan2(dy,dx);let dh=a-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*8);m.ux=Math.cos(m.h);m.uy=Math.sin(m.h);
-    if(m.gk>=GMIL.WIND){m.gst='strike';m.gk=0;m.hit=0;sfx('gmsnap')}return true}
+    if(m.gk>=GMIL.WIND){m.gwa=Math.atan2(m.uy,m.ux);m.gst='strike';m.gk=0;m.hit=0;sfx('gmsnap')}return true}
   /* the lunge: a short dash along the line it reared on, the bite landing if you're still in front of it */
   const ox=m.x,oy=m.y;m.x+=m.ux*GMIL.LUNGE*dt;m.y+=m.uy*GMIL.LUNGE*dt;pushSolidM(m,m.r);if(gard&&gard.wet)pushWater(m,m.r);if(LDG&&m.pbx!=null){ldgMite(m,dt);if(m.clb){m.gst=null;m.gcd=GMIL.CD;return true}/* no lunging off a ledge: it crawls */}m.pbx=m.x;m.pby=m.y;m.vx=(m.x-ox)/dt;m.vy=(m.y-oy)/dt;m.spd=Math.hypot(m.vx,m.vy);
   if(m.tr){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}

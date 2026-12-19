@@ -217,7 +217,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player/poison.js` | 46 | POIS, poisOn, poisArea, poisWade, poisRate, poisTick, POIS_HARSH, POIS_FLASH, poisFlashOn, poisHarsh, poisKit, poisTake, poisScatter, POIS_COL, poisPanel, poisKitsRow |
 | `core/update.js` | 129 | update |
 | `core/update-player.js` | 22 | updFloor, updGait |
-| `creatures/creatures-update.js` | 94 | updMites, updFoes, updCents |
+| `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
 | `fx/flame-jets.js` | 18 | updJets |
 | `render/draw-helpers.js` | 14 | X, legs, drawFireOverWalls, pWaterY |
 | `render/cam-zoom.js` | 43 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
@@ -338,7 +338,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bugs/ant.js` | 5 | hov |
 | `creatures/bugs/ember_moth.js` | 5 | — |
 | `creatures/bugs/millipede.js` | 27 | MSPR, milliSprite, MIL_PURP, MIL_LEGP, milliTone, drawMilli |
-| `creatures/bugs/forest-centipede.js` | 58 | GMIL, gmilliMake, gmilliPlace, gmilliVol, gmilliCrawl, gmilliStep, GMSPR, gmilliSprite |
+| `creatures/bugs/forest-centipede.js` | 64 | GMIL, gmilliMake, gmilliPlace, gmilliTurn, gmilliBody, gmilliVol, gmilliCrawl, gmilliStep, GMSPR, gmilliSprite |
 | `creatures/bugs/grasshopper.js` | 102 | GHOP, ghopOk, ghopClear, ghopAim, ghopStep, GHSPR, GH_ROWS, ghopSprite, GH_KEEP, ghopTone, ghopDraw |
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
