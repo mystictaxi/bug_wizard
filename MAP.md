@@ -149,7 +149,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `data/piece-files.js` | 2 | PIECE_FILES |
 | `audio/sfx.js` | 153 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
-| `world/floors-doors.js` | 78 | FLOORK, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
+| `world/floors-doors.js` | 104 | FLOORK, CBS, cobTex, cobEdge, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
 | `bosses/centipede-fight.js` | 309 | BF, BC, bfDoors, bfGate, bfSealIn, bfInit, bfCine, nestCine, nestSpot, nestCineTick, scurSpawn, scurTick, bfTailOff, bfOverPlayer, bfLight, bfLip, bfOff, drawBossBody, bfSees, crashTable, bfFling, bfWreck, bfMilli, bfPop, bfDrop, l1Explore, bfOpenFront, bfBreakOut, bossBrain, bfAgony, bfDown, bfToss, bfLanding, bfMouthPt, bfGrabTick, bfFlyTick, bfHoleOpen, bfHoleIn, bfHolePush, pxOval, bfDish, drawBossFloor, bfBar, CH_BURN, chandTick, drawChandFloor, chandHz, chandPulleys, drawChandAir, drawBossAir |
 | `props/chairs-balcony.js` | 66 | chairMv, chairOpen, bumpChair, balcR, drawBalcFloor, drawBalcView, withFrontFurn, chairTick |
@@ -219,7 +219,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/draw-helpers.js` | 14 | X, legs, drawFireOverWalls, pWaterY |
 | `render/cam-zoom.js` | 42 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
-| `render/floor-texture.js` | 26 | drawChancel, drawFloorTex |
+| `render/floor-texture.js` | 30 | drawChancel, drawFloorTex |
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
 | `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
@@ -347,7 +347,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/eye_bat.js` | 59 | EB, EB_RAMP, ebatParts, ebatGrid, ebatArt, drawEbat, ebatPlace, ebatTick |
 | `creatures/bugs/dragonfly-boss.js` | 168 | dfbs, DFB, DFB_RAMP, dfbParts, dfbGrid, dfbArt, drawDfb, dfbGround, dfbScale, DFB_SH, drawDfbShadow, DFA, DFB_PERCH, dfbSwarm, dfbPerched, dfbLive, dfbAt, hurtDfb, dfbZ, dfbPlace, dfbRail, dfbTakeOff, dfbTo, dfbFace, dfbKnock, DFZ, dfbBuzz, dfbUpdate, dfbSmash, drawDfbMark, dfCine, dfCineTick, dfbFront, dfbQueue |
 | `outdoors/bog-tower.js` | 168 | bogTowers, TWR, gTowerArt, towerStatue, drawTower, TWR_RAMP, twrCol, TWR_BAY, towerLit, drawTowerStatue, towerStatueTop, TWR_R, towerOf, towerC, towerGaps, towerGapAt, towerIn, towerSolid, towerLvZ, towerLift, towerTop, towerOnTop, towerInside, towerHatch, towerStat, towerHole, towerBand, towerSolid, towerPlace, towerLv, towerDrop, towerTick, towerOff, TWR_CL, towerLad, towerAct, towerClimb, towerPin, towerChest, towerFall, towerBomb, towerFxLift, towerFxFront, turtNear, towerQueue |
-| `outdoors/old-fountain.js` | 144 | FTN, ftnNearStream, ftnGap, ftnLay, ftnPlants, FTN_TONE, ftnCol, ftnArt, ftnDrawRow, FTC, ftnCentre, ftnDrawStatue |
+| `outdoors/old-fountain.js` | 150 | FTN, ftnNearStream, ftnGap, ftnLay, ftnPlants, ftnCobGrass, FTN_TONE, ftnCol, ftnArt, ftnDrawRow, FTC, ftnCentre, ftnDrawStatue |
 | `outdoors/tower-inside.js` | 90 | TWKEEP, twInChestPut, TWB, twBombPut, twBombTick, DIAG, twDiag, pushDiag, diagBegin, twInReset, TWS, twAlive, twSlitAt, twTailTip, twInTick, twInQueue, TWW, twSlitDraw, twTailDraw, twInAct, twInChest, ladOut, BOGBAKE, bogBakeGet, towerSave, towerRestore, towerOutTop, towerInFromTop |
 | `creatures/salamander.js` | 106 | salas, SL, SL_RAMP, SL_WALK, salParts, SL_COLS, salCol, salSpot, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, salaQueue |
 | `creatures/beetle-mount.js` | 103 | mounts, MT, MT_RAMP, MT_WALK, mtParts, mtGrid, mtArt, mountAt, drawMount, mountQueue, mountUnder, mountReins, mountRider, mountOver, mountNoGo, mountTileAt, mountKeepDry, MT_HOP, mountHop, mountPlace, mountAct, mountOn, mountOff, mountFoes, mountTick, mountCrush |
