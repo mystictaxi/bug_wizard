@@ -27,7 +27,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 5. A face stands on its path's edge with water starting at its foot; falls only where water above reaches the lip.
 6. No two boulders within 14 tiles; trees never overlap; leaf litter thins out gradually. Grass, weeds and plants always thin out gradually too, never ending in a straight line (Dec 16): every outdoor map runs `gFeather` (`src/outdoors/garden-setup.js`, knobs `FEATHER`) last, so anything that lays plants in a box or a row gets a ragged, fading edge; spots kept bare on purpose go in its keep list. Check with `tools/capture/recipes/grass-fade.json`.
 7. No invisible walls: anything that blocks is drawn. Nothing glows in the dark unless meant to.
-8. Spaces have a point: dread before action, rooms that tell you something, something to exploit in every fight space.
+8. Spaces have a point: dread before action, rooms that tell you something, something to exploit in every fight space. Teach by the screen (Dec 18): design for what reads on the current screen at normal zoom (no vistas, roof reveals, ceiling shots or close-up-only details); terrain, behaviour and consequences teach, never a tutorial course, objective arrows or spelled-out gear errands.
 9. Regions blend: where one region meets the next (forest into bog), ground, plants, water and light change gradually, never a sudden shift.
 10. Layouts are JSON in `levels/`; a new map gets a title-screen button (`#modes` in `src/page.html`, handler in `src/ui/bestiary-ui.js`), a `MAPS` line in the pieces audit, and bot goals. Push straight away with a capture sheet.
 11. Doors: every door that opens is the door template (`wdPlace`, `src/world/wood-doors.js`; level JSON doorway state `wood`/`locked`): one leaf up to two tiles wide, two leaves when wider (automatic), Action arrow, opening animation, locked ones rattle and must be burnt; wood in the place's colours (`WD_PAL`); the bot opens or burns it (`doorStep`). A door that won't give says why in one short line at the bottom when you try it (`sayWhy`): "Locked.", "Barred from the other side.", iron-bound ones "Bound in iron. It won't burn." (state `iron`, `d.iron`). A door takes its doorway's shape (`wdFit`): as tall as the opening, arched under an arch, flat under a lintel (doorway options `{"flat":1}`, `{"low":1}` for a low doorway about half as high); never a flat-topped door in an arched doorway.
@@ -77,6 +77,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 1. Grim and quiet; no relief or celebration (only exception: the INFESTATION CLEARED banner).
 2. Mysterious, minimal narrative. Never name the region, Earth or the year; hints only, never confirm.
 3. Few words on screen; fresh ideas over tropes; nothing in game text about how it was made.
+4. Route story frame (Dec 18; bible: Route and progression): the crash was generations ago, so people are drifters and survivors, never eyewitnesses to a recent collapse; Dad followed the poison north and never came back. Every NPC moves the story, reveals something or makes a choice matter; a rescue that can fail never holds required progress (mask, boots, rune stone).
 
 **Code and push**
 1. Edit `src/` and build; never `index.html`. Levels are JSON.
