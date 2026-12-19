@@ -1,0 +1,35 @@
+{
+ "title": "Tilt camera: free look by a ledge",
+ "note": "Ledge faces are walls fixed in the world (seen side-on they narrow, from behind they vanish); grass a small card a tuft; drawn at one art pixel per buffer pixel, then scaled up.",
+ "map": "forest",
+ "view": "full",
+ "zoom": 0.6,
+ "each": "UNLIT=1;mites.length=0;{let best=null,bd=1e9;for(const R of LDG.runs){const x=Math.round((R.x0+R.x1)/2),y=R.L[x-R.x0]+1+R.h+3,dd=Math.hypot(x-P.x,y-P.y);if(R.x1-R.x0>8&&dd<bd){bd=dd;best=[x+.5,y]}}if(best){P.x=best[0];P.y=best[1];camX=P.x;camY=P.y}}",
+ "cols": [
+  {
+   "label": "top-down",
+   "js": "TILT.to=0;TILT.u=0;TFL.yaw=0;P.d8=6"
+  },
+  {
+   "label": "tilted, north",
+   "js": "TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=0;P.d8=6"
+  },
+  {
+   "label": "turned east",
+   "js": "TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=Math.PI/2;P.d8=0"
+  },
+  {
+   "label": "turned NE",
+   "js": "TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=Math.PI/4;P.d8=7"
+  },
+  {
+   "label": "turned south",
+   "js": "TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=Math.PI;P.d8=2"
+  },
+  {
+   "label": "half way, west",
+   "js": "TILT.to=1;TILT.u=.5;TILT.dur=1e9;TFL.yaw=-Math.PI/2;P.d8=4"
+  }
+ ],
+ "settle": 2
+}
