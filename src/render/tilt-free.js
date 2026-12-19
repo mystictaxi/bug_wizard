@@ -37,7 +37,8 @@ function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
   for(const F of G.founts||[]){const Ar=ftnArt(F);A(F.cx,F.cy,()=>{for(const j of Ar.byRow.keys())ftnDrawRow(F,j,-1e9,1e9)},FTN.R+3,FTN.R+6,FTN.R+2)}
   for(const S of G.statues)A(S.x+S.w/2,S.y+S.h,()=>(S.ftn?ftnDrawStatue:gDrawStatue)(S),S.w/2+2,S.h+7,1);for(const S of G.skel||[])A(S.x,S.y,()=>gDrawSkel(S),2,2,1);
-  for(const T of(G.edgeT||[]).concat(G.trees))A(T.x+.5,T.y+1,()=>{gDrawTree(T);for(const S of gTreeArt(T).sl)gDrawTree(T,S)},9,13,4);
+  {const a=tfYaw(),fx=Math.sin(a),fy=-Math.cos(a),E=new Set(G.edgeT||[]),ES=tfEdgeS(G);/* the wood's wall: a trunk behind him (between him and the camera) is left out, or it would hide him */
+  for(const T of(G.edgeT||[]).concat(ES,G.trees)){if((E.has(T)||T.es)&&(T.x+.5-P.x)*fx+(T.y+1-P.y)*fy<-1)continue;A(T.x+.5,T.y+1,()=>{gDrawTree(T);for(const S of gTreeArt(T).sl)gDrawTree(T,S)},9,13,4)}}
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
   if(draw.miteFn)for(const m of mites){if(m.dead||!SEEN(m.x,m.y,m))continue;if(m.kind==='milli'&&!m.skin&&m.tr){tfMilli(m,A);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1)}
   tfStriders(A);
@@ -93,3 +94,9 @@ cv.addEventListener('pointerdown',e=>{const T=TILT;if(e.pointerType==='mouse'||s
   const hx=x-HUDX;if((hudCorner.b||[]).some(b=>hx>=b.x&&hx<=b.x+b.w&&y>=b.y&&y<=b.y+b.h))return;e.preventDefault();e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}TFL.look={id:e.pointerId,x}},{capture:true});
 cv.addEventListener('pointermove',e=>{const L=TFL.look;if(!L||e.pointerId!==L.id)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left;if(TILT.k>=.999){TFL.yaw+=(x-L.x)*TFL.drag;tfFace()}L.x=x},{capture:true});
 {const up=e=>{if(TFL.look&&e.pointerId===TFL.look.id)TFL.look=null};cv.addEventListener('pointerup',up,{capture:true});cv.addEventListener('pointercancel',up,{capture:true})}
+
+/* the forest's south wall while tilted: top-down it is only the canopy's treetops (drawn flat over everything, so it can't stand in the tilted view); tilted, trunks two deep like the other three sides, just past the last open row of each column */
+function tfEdgeS(G){if(!G.forest||!G.edgeT||!G.rect)return[];if(G.edgeTS&&G.edgeTS.S===solid)return G.edgeTS;const L=[],[rx,ry,rw,rh]=G.rect,rn=gRng(rx*31+rw*977+rh*13+7),TS0=[11,23,37,41,53,67,71,89,97,103,113,127,131,151,163,173],TK=[1,2,5,9,13];L.S=solid;
+  for(let d=0;d<2;d++)for(let x=rx-3;x<rx+rw+3;x+=2+Math.floor(rn()*2)){const cx=Math.max(0,Math.min(W-1,x));let ys=-1;for(let y=H-1;y>=0;y--)if(solid[cx+y*W]!==12){ys=y;break}const j=Math.floor(rn()*2),s=TS0[TK[Math.floor(rn()*TK.length)]];if(ys<ry)continue;
+    L.push({x,y:ys+2+2*d+j,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo:0,es:1,lx:Math.min(rx+rw-.5,Math.max(rx+.5,x+.5)),ly:Math.min(ry+rh-.5,ys+.5)})}
+  return G.edgeTS=L}

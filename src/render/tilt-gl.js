@@ -18,8 +18,8 @@ void main(){gl_Position=uM*vec4(aP,1.);vT=aT;vD=aD;vW=aP;float dx=aP.x-uF.x,dy=a
 `#extension GL_EXT_frag_depth : enable
 precision highp float;varying vec2 vT;varying float vD;varying float vG;varying vec3 vW;uniform sampler2D uS;uniform sampler2D uK;uniform float uC;uniform float uMk;uniform vec4 uF;uniform vec4 uU;uniform vec3 uE;uniform vec4 uV;uniform vec3 uG;uniform vec3 uH;
 float b2(vec2 a){a=floor(a);return fract(a.x*.5+a.y*a.y*.75);}
-void main(){float fd=uC>.5?vD:gl_FragCoord.z;vec2 t=vT;/* the world spot before heights were leaned along the camera's up (SH in tglEnd) */float z0=uH.z>.001?vW.z/uH.z:0.;vec3 w0=vec3(vW.x-uH.x*z0,vW.y-uH.y*z0,z0);
-/* open water: its ripples turn with the camera, so they always lie across the view as drawn */if(uC<.5&&vD>1.5){vec2 cc=floor(w0.xy)+.5,d=w0.xy-cc,r=vec2(dot(d,uF.zw),dot(d,vec2(-uF.w,uF.z)))+cc;t=vec2(uU.x*r.x+uU.y,uU.z*(r.y-w0.z)+uU.w);}
+void main(){/* a card standing between the camera and him comes with its depth negated: drawn every other pixel, so he shows through it */if(uC>.5&&vD<0.&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<1.)discard;float fd=uC>.5?abs(vD):gl_FragCoord.z;vec2 t=vT;/* the world spot before heights were leaned along the camera's up (SH in tglEnd) */float z0=uH.z>.001?vW.z/uH.z:0.;vec3 w0=vec3(vW.x-uH.x*z0,vW.y-uH.y*z0,z0);
+
 if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){if(uC>.5)discard;gl_FragColor=uMk>.5?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepthEXT=fd;return;}
 vec4 c=texture2D(uS,t);if(c.a<.5)discard;/* far ahead it all fades smoothly to black, and toward the sides of the top-down frame the ground comes from (looking along its short side the view is wider than it) */vec2 fu=vec2(uU.x*w0.x+uU.y,uU.z*(w0.y-w0.z)+uU.w);float ed=min(min(fu.x-uV.x,uV.z-fu.x)*uE.x,min(fu.y-uV.y,uV.w-fu.y)*uE.y);float fk=1.-max(vG,clamp(1.-ed/uE.z,0.,1.)*uG.z);
 gl_FragColor=uMk>.5?texture2D(uK,t)*vec4(fk,fk,fk,1.):vec4(c.rgb*fk,1.);gl_FragDepthEXT=fd;}`);
@@ -50,20 +50,26 @@ function tglLay(gl,src){const G=TGL;if(!G.live)return;tglQuad(G.outF,G.ow0,G.oh0
 /* the world's heights: cell (x,Y) is the terrace (or ground) a top-down tile (x,Y-e) shows; cached per map */
 function tglHeights(){const L=LDG;if(TGL.hm&&TGL.hm.L===L&&TGL.hm.W===W&&TGL.hm.S===solid)return TGL.hm;
   const h=new Float32Array(W*H).fill(-1),wl=new Uint8Array(W*H);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(L&&L.F[k])continue;const e=L?L.E[k]:0,Y=y+e;if(Y<H&&e>h[x+Y*W])h[x+Y*W]=e}
+  const ME=tglMarginE();
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(L&&L.F[k])continue;const e=L?ME[k]:0,Y=y+e;if(Y<H&&e>h[x+Y*W])h[x+Y*W]=e}
   for(let y=1;y<H;y++)for(let x=0;x<W;x++)if(h[x+y*W]<0)h[x+y*W]=Math.max(0,h[x+(y-1)*W]);for(let x=0;x<W;x++)if(h[x]<0)h[x]=0;
   /* a way up (trail ramp, root steps, a face tapering out): its lip cell becomes a slope from the top down to the foot, the drawn ramp laid on it */
   const sl=new Float32Array(W*H).fill(-1);if(L)for(let y=1;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(L.F[k]!==1||!L.RP[k])continue;const hh=L.FH[k]||1,b0=L.E[k],Y=y-1+hh+b0;if(Y<H&&Y>=0){sl[x+Y*W]=b0+hh;h[x+Y*W]=b0}}
   /* walls, piers and columns (level 1, the castle front, the abbey): each a block as tall as it's drawn (wallH), on its ground */
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W,v=solid[k];if(!(v===1||v===4||v===6||v===7||v===12))continue;const e=L?L.E[k]:0,Y=y+e;if(Y>=H)continue;const q=x+Y*W;h[q]=Math.max(h[q],e+(wallH[k]||1.5));wl[q]=1}
-  return TGL.hm={L,W,S:solid,h,sl,wl}}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W,v=solid[k];if(!(v===1||v===4||v===6||v===7||v===12))continue;if(v===12&&gard)continue/* outdoors the solid margin is the wood's wall (its trunks are cards), not a black block */;const e=L?L.E[k]:0,Y=y+e;if(Y>=H)continue;const q=x+Y*W;h[q]=Math.max(h[q],e+(wallH[k]||1.5));wl[q]=1}
+  return TGL.hm={L,W,S:solid,h,sl,wl,ME}}
+/* outdoors the solid margin (the wood's wall) takes the height of the ground beside it, row by row (or the nearest row with open ground), so a raised terrace doesn't end in a black cliff down to it */
+function tglMarginE(){const L=LDG,E=L?Float32Array.from(L.E):new Float32Array(W*H);if(!gard||!L)return E;const m=E.m=new Uint8Array(W*H);const op=k=>!solid[k]/* open ground: the first and last in the row */;let last=-1;const rows=[];
+  for(let y=0;y<H;y++){let a=-1,b=-1;for(let x=0;x<W;x++)if(op(x+y*W)){if(a<0)a=x;b=x}rows.push(a<0?null:[a,b]);if(a<0)continue;for(let x=0;x<a;x++){E[x+y*W]=E[a+y*W];m[x+y*W]=1}for(let x=b+1;x<W;x++){E[x+y*W]=E[b+y*W];m[x+y*W]=1}}
+  for(let y=0;y<H;y++){if(rows[y])continue;let q=-1;for(let d=1;d<H&&q<0;d++){if(y-d>=0&&rows[y-d])q=y-d;else if(y+d<H&&rows[y+d])q=y+d}if(q<0)continue;for(let x=0;x<W;x++){E[x+y*W]=E[x+q*W];m[x+y*W]=1}}
+  return E}
 /* where a spot stands in the world: [y, height]; on a way up it rides the slope (its 3/4 screen spot stays where it was drawn) */
 function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Math.floor(y),k=fx+fy*W;if(k<0||k>=W*H)return[y,0];
   let l=null;if(L.F[k]&&L.RP[k])l=fy-L.F[k];else if(k+W<W*H&&L.F[k+W]===1&&L.RP[k+W])l=fy;
   if(l!=null){const q=fx+(l+1)*W,hh=L.FH[q]||1,b0=L.E[q],t=Math.max(0,Math.min(1,(y-l)/(hh+1))),z=b0+hh*(1-t);return[y+z,z]}
   const e=tglElev(x,y);return[y+e,e]}
 /* a top-down spot's height: its tile's elevation (a face tile is the ground behind the face) */
-function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
+function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;{const ME=tglHeights().ME;if(ME.m&&ME.m[k])return ME[k]}/* the wood's wall stands level with the ground it edges */;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
 function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.gl,k=T.k;ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
   if(G.bad)return tfEnd();
   /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor (cards mark the atlas's own mask, so it stays as it is till the mask pass) */const KM=typeof CMK!=='undefined'&&CMK&&NESA?CMK:null;
@@ -110,7 +116,7 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
   pk.sort((a,b)=>a.d-b.d)/* far to near: equal depths go to the nearer */;const upx=sn*c,upy=-cs*c,upz=s/* the camera's up, in the world */;const AH=at.height;
   /* grass and weeds round his feet lean aside, out from behind him and off his front, so they bend round him and never vanish behind his body */const me=pk.find(b=>b.me),lean=b=>{if(!me||!b.grass)return 0;const dx=b.x-me.x,dy=b.wy-me.wy,l=dx*cs+dy*sn,dd=-dx*sn+dy*cs,R=TGL.lnR;if(Math.abs(l)>R||dd<-TGL.lnB||dd>TGL.lnF)return 0;return(l<0?-1:1)*(1-Math.abs(l)/R)*(dd<0?1+dd/TGL.lnB:1-dd/TGL.lnF)*TGL.ln};
   for(const b of pk){const lo=lean(b);const fz=b.sz,r0=[b.sx-cs*b.hw,b.sy-sn*b.hw],r1=[b.sx+cs*b.hw,b.sy+sn*b.hw],u0=(b.ax+1)/AW,u1=(b.ax+1+2*b.hw*tA)/AW,v0=(b.ay+1)/AH,v1=(b.ay+1+(b.ht+b.hb)*tA)/AH;
-    const[zq,wq]=clip(b.sx-sn*TGL.bias,b.sy+cs*TGL.bias,fz),dz=Math.min(1,Math.max(0,(zq/Math.max(1e-3,wq))*.5+.5-1e-5));
+    const[zq,wq]=clip(b.sx-sn*TGL.bias,b.sy+cs*TGL.bias,fz),dz0=Math.min(1,Math.max(0,(zq/Math.max(1e-3,wq))*.5+.5-1e-5)),dz=me&&!b.me&&!b.grass&&b.ht>=2&&b.d>me.d+TGL.seeF&&b.d<me.d+TGL.seeD&&Math.abs((b.x-me.x)*cs+(b.wy-me.wy)*sn)<b.hw*.7+.5?-Math.max(1e-6,dz0):dz0;
     /* the card leans back square to the camera's view, so it shows at full height, never squashed by looking down on it */const vt=(pt,a,u,v)=>{const o=a>0?lo*a/b.ht:0/* the top leans, the root stays */;V.push(pt[0]+upx*a+cs*o,pt[1]+upy*a+sn*o,fz+upz*a,u,v,dz)};if(b.flat){/* lying on the ground (a strider on its pond): the card's art laid flat, the way it's drawn from above */const z=b.e+.02,fl=(x,y,u,v)=>{const[a1,b1,c1]=SH(x,y,z);V.push(a1,b1,c1,u,v,dz)};fl(b.x-b.hw,b.wy-b.ht,u0,v0);fl(b.x+b.hw,b.wy-b.ht,u1,v0);fl(b.x+b.hw,b.wy+b.hb,u1,v1);fl(b.x-b.hw,b.wy-b.ht,u0,v0);fl(b.x+b.hw,b.wy+b.hb,u1,v1);fl(b.x-b.hw,b.wy+b.hb,u0,v1)}else{vt(r0,b.ht,u0,v0);vt(r1,b.ht,u1,v0);vt(r1,-b.hb,u1,v1);vt(r0,b.ht,u0,v0);vt(r1,-b.hb,u1,v1);vt(r0,-b.hb,u0,v1)}
     if(b.me&&draw.pRect){/* his own pixels (the palette pass leaves his colours alone): his layer's rect, carried from the atlas to where his card lands */
       const scr=(pt,a)=>{const v=[pt[0]+upx*a,pt[1]+upy*a,fz+upz*a,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3]*v[3],W4=q(wc);return[(q(xcl)/W4+1)/2*Wp,(1-q(ycl)/W4)/2*Hp]};
