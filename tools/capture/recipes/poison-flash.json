@@ -1,0 +1,22 @@
+{
+ "title": "Purple flash while poisoned fast",
+ "note": "Wading the poison stream fills the bar fast, so he flashes purple: each pixel goes to a purple of its own brightness (outline stays black), blinking about three times a second. Dry on a stepping stone, or just breathing the slow forest air, he doesn't. A hit's red flash wins over it.",
+ "map": "forest",
+ "look": "nes",
+ "view": [6, 4],
+ "zoom": 3,
+ "setup": "try{localStorage.setItem('bw_harsh','1')}catch(e){};poisHarsh.done=1",
+ "each": "P.pois=30",
+ "rows": [
+  {"label": "in the stream, blink on", "js": "const S=gard.streams[0],p=S.pt[Math.floor(S.NP*.3)];P.x=p[0];P.y=p[1];camX=P.x;camY=P.y-.5;t=1000.2"},
+  {"label": "in the stream, blink off", "js": "const S=gard.streams[0],p=S.pt[Math.floor(S.NP*.3)];P.x=p[0];P.y=p[1];camX=P.x;camY=P.y-.5;t=1000.03"},
+  {"label": "on a stepping stone", "js": "const S=gard.streams[0],T=S.hs[1];P.x=T.x;P.y=T.y;camX=P.x;camY=P.y-.5;t=1000.2"},
+  {"label": "forest air only", "js": "P.x=SX+.5;P.y=SY+.5;camX=P.x;camY=P.y-.5;t=1000.2"}
+ ],
+ "cols": [
+  {"label": "front", "js": "P.d8=2"},
+  {"label": "side", "js": "P.d8=0"},
+  {"label": "back", "js": "P.d8=6"}
+ ],
+ "settle": 2
+}
