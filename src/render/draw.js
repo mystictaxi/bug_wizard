@@ -147,23 +147,23 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   
   /* outdoors each crawler is drawn in its own row with the grass, the trees and the ledges' faces (drawGardenRow), like the player and the beetles: one up on a ledge stands over its face, one below it in front */
   const drawOneMite=m=>{const hc=m.hole&&holeClip(m.hole);if(m.larva){if(!(m.spr&&m.spr.e))drawLarva(m)/* in the air out of the head's mouth: drawn with the head (skullQueue) */}else if(m.kind==='milli'&&!m.skin){drawMilli(m);if(m.giant&&m.hp<m.max&&m.hp>0){const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0);(draw.fbars||(draw.fbars=[])).push([gx0+Math.round((X(m.x)-gx0)/u)*u,gy0+Math.round((Y(m.y)-u*16-gy0)/u)*u,m.hp/m.max])/* a forest centipede: a life bar over its head once hurt */}}else{const pv=pitVis(m.x,m.y);if(pv>.02){if(pv<1)ctx.globalAlpha=pv;if(PO().bugs&&m.kind!=='flea'&&(m.hole||pv<1)){const s=(m.skin?SKIN_R[m.skin]:m.r)*TS;ctx.fillStyle='rgba(0,0,4,.5)';ctx.beginPath();ctx.ellipse(X(m.x),Y(m.y)+s*.35,s*1.6,s*1.15,0,0,6.283);ctx.fill()}drawMite(m.skin?skinView(m):m);ctx.globalAlpha=1}}if(hc)ctx.restore()};draw.miteFn=drawOneMite;
-  if(!gard)for(const m of mites)if(!m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m))drawOneMite(m);
+  draw.oneMite=drawOneMite;if(!gard&&!TILT.fl1)for(const m of mites)if(!m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m))drawOneMite(m);
   drawSupplyFloor();
   
-  for(const f of folk){if(f.state==='saved'||!vis(f.x,f.y)||!SEEN(f.x,f.y,f))continue;const x=X(f.x),y=Y(f.y),s=TS*.3;
+  for(const f of folk){if(TILT.fl1)break;if(f.state==='saved'||!vis(f.x,f.y)||!SEEN(f.x,f.y,f))continue;const x=X(f.x),y=Y(f.y),s=TS*.3;
     if(f.state==='webbed'){const bw=TS*.9,u=Math.max(1,Math.round(TS/16)),by=y-u*29;if(f.free>0){ctx.strokeStyle='#efe6d8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-u*12,u*16,-1.571,-1.571+6.283*Math.min(1,f.free/1.5));ctx.stroke()}ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,by,bw,4);ctx.fillStyle='#9fe6e0';ctx.fillRect(x-bw/2,by,bw*Math.max(0,f.hp/10),4);continue}
     if(f.state==='dead'){ctx.fillStyle='rgba(120,20,20,.55)';ctx.beginPath();ctx.ellipse(x,y,TS*.5,TS*.3,0,0,6.283);ctx.fill();continue}
     // the survivor: a chibi sprite at the player's proportions (creatures/npcs/survivor.js)
     survDraw(f)}
   // centipedes: pixel sprites, SNES-style
-  drawCents(vis);
+  if(!TILT.fl1)drawCents(vis);
   // beetles
   /* outdoors each beetle is drawn in its own row of the grass (drawGardenRow), like the player: the grass parts around it */const drawBeetles=(fade,only)=>{
   for(const b of only?[only]:beetles){if(!vis(b.x,b.y,3)||!SEEN(b.x,b.y,b))continue;if(!fhTint.in&&flameLit(b)){fhTint(b,()=>drawBeetles(fade,b),TS*.62*(b.big||1)*1.3,1.5);continue}if(fade)ctx.globalAlpha=Math.min(1,Math.max(.55,lightLv(b.x,b.y)*1.4));const s=TS*.62*(b.big||1);
     {const Rr=Math.max(4,Math.round(s*.82*dpr)),ai=((Math.round(b.face/6.283*16)%16)+16)%16,fr=b.state==='charge'||b.state==='walk'&&b.v>.15?Math.floor(b.stp||0)%4:b.state==='aim'?(Math.floor(t*(b.aimT<=RB.lock?16:7))%2?1:0)/* pawing the ground */:0,jx=b.state==='aim'&&b.aimT<=RB.lock?(Math.floor(t*40)%2?1:-1):0/* trembling, its line set */,sp=rhinoSprite(Rr,ai,fr),w=sp.width/dpr,x0=Math.round((X(b.x)-w/2+jx*Math.max(1,TS/16))*dpr)/dpr,y0=Math.round((Y(b.y)-w/2)*dpr)/dpr;if(NESA){nesCrit(b,()=>ctx.drawImage(sp,x0,y0,w,w),w*.75,{flash:b.flash>0&&Math.floor(t*14)%2===0});}else ctx.drawImage(sp,x0,y0,w,w);if(NESA){}else if(b.flash>0){ctx.save();ctx.globalAlpha=.7;ctx.drawImage(redTint(sp),x0,y0,w,w);ctx.restore()}else if(b.state==='stun'){ctx.save();ctx.globalAlpha=.25+.15*Math.sin(t*10);ctx.drawImage(redTint(sp),x0,y0,w,w);ctx.restore()}}
     if(b.state==='stun'){for(let k=0;k<3;k++){const a=t*4+k*2.09;ctx.fillStyle='#ffcf5a';ctx.beginPath();ctx.arc(X(b.x)+Math.cos(a)*TS*.55,Y(b.y)-TS*.75+Math.sin(a)*TS*.18,TS*.09,0,6.283);ctx.fill()}}
     if(!window.NOBAR&&(b.queen||b.mini||b.hp<b.max)){const bw=TS*1.3*Math.max(1,(b.big||1)*.75),by=Y(b.y)-TS*(.45+.6*(b.big||1));ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(X(b.x)-bw/2,by,bw,5);barFill(X(b.x)-bw/2,by,bw*Math.max(0,b.hp/b.max),5)}}
-  ctx.globalAlpha=1};if(!CYM)drawBeetles(0);draw.beetlesFn=drawBeetles;
+  ctx.globalAlpha=1};if(!CYM&&!TILT.fl1)drawBeetles(0);draw.beetlesFn=drawBeetles;
   // spiders + bombardiers
   drawSpiders(vis);
   if(mother&&vis(mother.x,mother.y,3)){const M=mother,px=X(M.x),py=Y(M.y),pu=1+Math.sin(t*9)*.06;ctx.fillStyle='rgba(20,12,8,.55)';ctx.beginPath();ctx.ellipse(px,py,TS*1.2*pu,TS*.85*pu,0,0,6.283);ctx.fill();ctx.fillStyle=M.stun>0?'#242a3a':'#181e30';ctx.beginPath();ctx.ellipse(px,py-TS*.12,TS*.8*pu,TS*.55*pu,0,0,6.283);ctx.fill();ctx.strokeStyle='rgba(10,6,4,.8)';ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<7;k++){const a=k*.9+Math.sin(t+k)*.2;ctx.moveTo(px,py-TS*.12);ctx.lineTo(px+Math.cos(a)*TS*1.3,py+Math.sin(a)*TS*.95)}ctx.stroke();if(M.stun<=0&&Math.hypot(P.x-M.x,P.y-M.y)<5){ctx.fillStyle='#ff3a4a';for(const sd of[-1,1]){ctx.beginPath();ctx.arc(px+sd*TS*.22,py-TS*.22,TS*.06,0,6.283);ctx.fill()}}}
