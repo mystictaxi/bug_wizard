@@ -1,0 +1,16 @@
+{
+  "title": "Tilt camera: free look in the forest",
+  "note": "Tilted, the camera turns all the way round with him (Z/C, or drag the right half on a phone). Floor turned and laid back; trees, rocks and bugs on cards facing the camera.",
+  "map": "forest",
+  "view": "full",
+  "zoom": 0.6,
+  "each": "UNLIT=1;mites.length=0;spawnSmall('gmilli',P.x+1.5,P.y-3,null);{const m=mites[mites.length-1];m.pin=1;m.x=P.x+1.5;m.y=P.y-3;const h=-Math.PI/2,n=(m.segN||7)*3,sg=.06*(m.sc||1);m.h=h;m.tr=[];for(let q=n;q>=1;q--)m.tr.push([m.x-Math.cos(h)*q*sg,m.y-Math.sin(h)*q*sg])}",
+  "cols": [
+    {"label": "top-down", "js": "TILT.to=0;TILT.u=0;TFL.yaw=0;P.d8=6"},
+    {"label": "tilted, north", "js": "TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=0;P.d8=6"},
+    {"label": "turned east", "js": "TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=Math.PI/2;P.d8=0"},
+    {"label": "turned south", "js": "TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=Math.PI;P.d8=2"},
+    {"label": "half way, west", "js": "TILT.to=1;TILT.u=.5;TILT.dur=1e9;TFL.yaw=-Math.PI/2;P.d8=4"}
+  ],
+  "settle": 2
+}

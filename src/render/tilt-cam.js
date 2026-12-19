@@ -8,22 +8,22 @@
 const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:0,dur:1.6/* seconds for the whole move */,ang:55/* degrees the floor lies back */,
   dist:.8/* the eye's distance, in view heights: smaller = stronger perspective */,lead:3/* tiles the view leans north, to see further ahead */,
   low:.75/* where he ends up, down the view */,zoom:1.45/* closer at the end */,fogB:7/* tiles over which the floor fades into the haze, ending at the farthest row drawn */,
-  on:0,only:null,dy:0,last:0,main:null,p:null};
+  on:0,bbOn:0,free:0,act:0,only:null,dy:0,last:0,main:null,p:null};
 if(TILT.to)TILT.u=1;
 function tiltPre(){const T=TILT,now=performance.now(),dt=Math.min(.05,T.last?(now-T.last)/1000:0);T.last=now;
-  T.u=Math.max(0,Math.min(1,T.u+(T.to?1:-1)*dt/T.dur));const u=T.u;T.k=u*u*u*(u*(u*6-15)+10);T.dy=0;
+  T.u=Math.max(0,Math.min(1,T.u+(T.to?1:-1)*dt/T.dur));const u=T.u;T.k=u*u*u*(u*(u*6-15)+10);T.dy=0;T.act=0;T.free=typeof gard!=='undefined'&&!!gard;tfTick(dt);
   {/* the night's closing-in edges (#fx) lift as the view tips, so the sky reads */const fx=T.fx||(T.fx=document.getElementById('fx'));if(fx){const o=T.k>0?(1-.85*T.k).toFixed(3):'';if(fx.style.opacity!==o)fx.style.opacity=o}}
-  if(T.k<=0||state!=='play'&&state!=='paused'||STUDIO||SCHEM||!(TS>0))return;
-  /* lean the view north, snapped to whole device pixels */T.dy=Math.round(T.k*T.lead*TS*dpr)/(TS*dpr);camY-=T.dy}
+  if(T.k<=0||state!=='play'&&state!=='paused'||STUDIO||SCHEM||!(TS>0))return;T.act=1;
+  /* lean the view north, snapped to whole device pixels (free look outdoors: centred, it may face any way) */if(!T.free){T.dy=Math.round(T.k*T.lead*TS*dpr)/(TS*dpr);camY-=T.dy}}
 function tiltPost(){if(TILT.dy){camY+=TILT.dy}}
 /* called where the wall layer would start: lays the floor back on its plane, then sends the row pass to the scratch layer */
-function tiltBegin(){const T=TILT;T.on=0;if(!T.dy||draw.eyeIn)return 0;const w=cv.width,h=cv.height,mk=()=>{const c=document.createElement('canvas');return[c,c.getContext('2d')]};
+function tiltBegin(){const T=TILT;T.on=0;T.bbOn=0;if(!T.act||draw.eyeIn)return 0;if(T.free)return tfBegin();const w=cv.width,h=cv.height,mk=()=>{const c=document.createElement('canvas');return[c,c.getContext('2d')]};
   if(!T.fl){[T.fl,T.flx]=mk();[T.sc,T.scx]=mk();[T.kp,T.kpx]=mk()}for(const c of[T.fl,T.sc,T.kp])if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   T.flx.setTransform(1,0,0,1,0,0);T.flx.clearRect(0,0,w,h);T.flx.drawImage(cv,0,0);
   const M=ctx.getTransform(),th=T.k*T.ang*Math.PI/180,px=M.a*X(P.x)+M.e,py=M.d*Y(P.y)+M.f;
   /* sized to the play view, not the canvas: on a phone the view is a 4:3 band across a tall screen (and the colour pass scales the frame about its middle) */
   const zs=ZOOM.s||1,vh=(VIEW.on?VIEW.s:VH)/zs*dpr,cx=w/2,cy=h/2;
-  const p=T.p={s:Math.sin(th),c:Math.cos(th),D:vh*T.dist,Z:1+(T.zoom-1)*T.k,px,py,ox:px+(cx-px)*T.k,oy:py+(cy+vh*(T.low-.5)-py)*T.k,w,h,M};
+  const p=T.p={cs:1,sn:0,s:Math.sin(th),c:Math.cos(th),D:vh*T.dist,Z:1+(T.zoom-1)*T.k,px,py,ox:px+(cx-px)*T.k,oy:py+(cy+vh*(T.low-.5)-py)*T.k,w,h,M};
   const m=T.main=ctx;m.save();m.setTransform(1,0,0,1,0,0);m.imageSmoothingEnabled=false;m.fillStyle='#000';m.fillRect(0,0,w,h);tiltSky(m,p);
   const tsd=TS*dpr,f1=T.fogB*tsd;
   for(let oy=0;oy<h;oy++){const q=(oy+.5-p.oy)/(p.D*p.Z),den=p.c+q*p.s;if(den<=.02)continue;const d=q*p.D/den,sy=Math.floor(p.py+d);if(sy<0||sy>=h)continue;
@@ -36,13 +36,13 @@ function tiltRow(j){const T=TILT,p=T.p;if(!T.on)return;
   for(const[r,L]of T.pend)if(r<=j){for(const f of L)f();T.pend.delete(r)}/* segments waiting for this row (a long body's nearer half) */T.cur=j;
   tiltLay(T.sc,T.scx,j);if(j===Math.floor(P.y))tiltOwn(j,()=>drawPlayerLit(),P.y)/* him: his own card, at his exact footing (on the row's card he hopped a row at a time) */}
 /* after the row pass: the rest of the scratch layer goes on as the nearest row; what the frame draws from here to the read-outs is put back afterwards */
-function tiltEnd(){const T=TILT;for(const[r,L]of[...T.pend].sort((a,b)=>a[0]-b[0])){for(const f of L)f();T.pend.delete(r);T.cur=r-1;tiltRow(r)}tiltRow(1e6);const m=T.main;ctx=m;T.kpx.setTransform(1,0,0,1,0,0);T.kpx.clearRect(0,0,T.p.w,T.p.h);T.kpx.drawImage(cv,0,0);return m}
-function tiltDone(){const T=TILT;if(!T.on)return;T.on=0;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(T.kp,0,0);ctx.restore();
+function tiltEnd(){const T=TILT;if(T.bbOn)return tfEnd();for(const[r,L]of[...T.pend].sort((a,b)=>a[0]-b[0])){for(const f of L)f();T.pend.delete(r);T.cur=r-1;tiltRow(r)}tiltRow(1e6);const m=T.main;ctx=m;T.kpx.setTransform(1,0,0,1,0,0);T.kpx.clearRect(0,0,T.p.w,T.p.h);T.kpx.drawImage(cv,0,0);return m}
+function tiltDone(){const T=TILT;if(!T.on&&!T.bbOn)return;T.on=0;T.bbOn=0;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(T.kp,0,0);ctx.restore();
   /* the keep masks were drawn where things stood before the warp */if(CMK)CMK.any=0;if(TLM)TLM.any=0;if(FMK)FMK.any=0;draw.pRect=null}
 /* a point on the floor (device px, the untilted view) to where it lands tilted, with a reach r scaled to match: the torch's pool in the colour pass */
-function tiltPt(x,y,r){const T=TILT,p=T.p;if(!T.dy||!p)return[x,y,r];/* retroFx runs before tiltPost: the view is still leaning, as when drawn */const d=y-p.py,z=Math.max(1,p.D-d*p.s),sc=p.Z*p.D/z;return[p.ox+(x-p.px)*sc,p.oy+p.Z*d*p.c*p.D/z,r*sc*(1+.7*T.k)+T.k*T.k*p.h*3]}/* the torch's edge opens out as the view tips: the haze and the sky take over from it */
+function tiltPt(x,y,r){const T=TILT,p=T.p;if(!T.act||!p)return[x,y,r];/* retroFx runs before tiltPost: the view is still leaning, as when drawn */const dx=x-p.px,dy=y-p.py,xr=dx*p.cs+dy*p.sn,d=-dx*p.sn+dy*p.cs,z=Math.max(1,p.D-d*p.s),sc=p.Z*p.D/z;return[p.ox+xr*sc,p.oy+p.Z*d*p.c*p.D/z,r*sc*(1+.7*T.k)+T.k*T.k*p.h*3]}/* the torch's edge opens out as the view tips: the haze and the sky take over from it */
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='y'&&state==='play'&&!STUDIO&&!(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))tiltToggle()});
-function tiltToggle(){TILT.to^=1;{const l=document.getElementById('tiltLbl');if(l)l.textContent=TILT.to?'low':'top'}if(TILT.to)P.d8=6/* he turns to look north with the camera */}
+function tiltToggle(){TILT.to^=1;TFL.yaw=0;{const l=document.getElementById('tiltLbl');if(l)l.textContent=TILT.to?'low':'top'}if(TILT.to)P.d8=6/* he turns to look north with the camera */}
 {const b=document.getElementById('tiltBtn');if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play')tiltToggle()})}
 /* the sky over the horizon: night over the poison, in hard NES bands with a checker row between them, dim stars, and long streaks of
    green-grey mist lying along the horizon. Art pixels, drawn once, repeated across and slid with him (slower than the ground) */

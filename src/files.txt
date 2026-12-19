@@ -45,6 +45,7 @@ world/dust-scouts.js
 render/sight.js
 render/cine-light.js
 render/tilt-cam.js
+render/tilt-free.js
 world/covers.js
 props/runners.js
 props/furniture-burning.js
