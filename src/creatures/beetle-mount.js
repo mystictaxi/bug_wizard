@@ -34,8 +34,10 @@ function mtParts(pose,fr){const P=[],st=fr===1?1:fr===3?-1:0;
   /* two short elbowed feelers */
   for(const s of[-1,1]){for(let i=0;i<3;i++)P.push({x:12+i*.9,y:s*(6.2+i*1.3),z:5.2+i*.3,a:.5,b:.5,c:.5,m:'g'});for(let i=1;i<3;i++)P.push({x:13.8+i*.9,y:s*(8.8-i*.2),z:5.8,a:.55,b:.55,c:.55,m:'g'})}
   const K=MT.SC;if(K!==1)for(const q of P){q.x*=K;q.y*=K;q.z*=K;q.a*=K;q.b*=K;q.c*=K}return P}
-function mtGrid(v,pose,fr){const k=v+'|'+pose+'|'+fr;let G=MT.g.get(k);if(!G){G=pmGrid(mtParts(pose,fr),PM_ANG[v],80,84,40,44,{step:2});MT.g.set(k,G)}return G}
-function mtArt(v,mir,pose,fr,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=MT.c.get(k);if(c)return c;if(MT.c.size>400)MT.c.clear();
+/* the sheet (art/mount.png, tools/art/bake.js): columns still, step, other step, pincers open, snapped shut; MT.code draws from the parts. The pincers' roots share the shell's shadow colour, so the sheet's key gives them a near twin */
+const MT_COLS=[['',0],['',1],['',3],['open',0],['grab',0]],MT_KEY=sprKey({...MT_RAMP,j:[MT_RAMP.j[0],'#130c0a',MT_RAMP.j[2],MT_RAMP.j[3]]}),MT_SHEET=sprSheet(/*@PNG art/mount.png@*/,80,84,5,5,MT_KEY,()=>MT.c.clear());
+function mtGrid(v,pose,fr){if(MT_SHEET.ready&&!MT.code){const q=MT_COLS.findIndex(c=>c[0]===pose&&c[1]===(fr|0));if(q>=0)return MT_SHEET.G[v*5+q]}const k=v+'|'+pose+'|'+fr;let G=MT.g.get(k);if(!G){G=pmGrid(mtParts(pose,fr),PM_ANG[v],80,84,40,44,{step:2});MT.g.set(k,G)}return G}
+function mtArt(v,mir,pose,fr,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(MT.code?'|c':'');let c=MT.c.get(k);if(c)return c;if(MT.c.size>400)MT.c.clear();
   c=pmLit(mtGrid(v,pose,fr),MT_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:40,band:6},null,null,mir);MT.c.set(k,c);return c}
 /* its place: ridden, it stands under him, its middle a little ahead of where he sits */
 function mountAt(e){if(e.rider){const h=(P.d8??2)*Math.PI/4;e.h=h;e.x=P.x+Math.cos(h)*.15;e.y=P.y+Math.sin(h)*.15}return[e.x,e.y]}

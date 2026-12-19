@@ -34,8 +34,10 @@ function rolParts(pose,fr,v=0){const P=[],R=RL.R,L=RL.SP,cz=R+L*.5,ph=pose==='ro
   P.push({...at(rE-.1-fl,0,0),a:1.3,b:1.3,c:1.3,m:'K'});/* the pupil */
   return P}
 const RL_W=44,RL_H=40,RL_OX=22,RL_OY=30;
-function rolGrid(v,pose,fr){if(v===4&&pose==='open')pose='shut';/* from behind the eye is out of sight: it would only peek over the top */const k=v+'|'+pose+'|'+fr;let G=RL.g.get(k);if(!G){G=pmGrid(rolParts(pose,fr,v),PM_ANG[v],RL_W,RL_H,RL_OX,RL_OY,{step:2,sq:Math.SQRT1_2/* round on screen, like every round thing in the view */});RL.g.set(k,G)}return G}
-function rolArt(v,mir,pose,fr,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=RL.c.get(k);if(c)return c;if(RL.c.size>300)RL.c.clear();
+/* the sheet (art/roll.png, tools/art/bake.js): columns staring, shut, three rolls; RL.code draws from the parts (the bake, a before/after) */
+const RL_COLS=[['open',0],['shut',0],['roll',0],['roll',1],['roll',2]],RL_KEY=sprKey(RL_RAMP,{I:'#ff0830'/* EYE_RED, defined later */}),RL_SHEET=sprSheet(/*@PNG art/roll.png@*/,RL_W,RL_H,5,5,RL_KEY,()=>RL.c.clear());
+function rolGrid(v,pose,fr){if(v===4&&pose==='open')pose='shut';/* from behind the eye is out of sight: it would only peek over the top */if(RL_SHEET.ready&&!RL.code){const q=RL_COLS.findIndex(c=>c[0]===pose&&c[1]===(fr|0));if(q>=0)return RL_SHEET.G[v*5+q]}const k=v+'|'+pose+'|'+fr;let G=RL.g.get(k);if(!G){G=pmGrid(rolParts(pose,fr,v),PM_ANG[v],RL_W,RL_H,RL_OX,RL_OY,{step:2,sq:Math.SQRT1_2/* round on screen, like every round thing in the view */});RL.g.set(k,G)}return G}
+function rolArt(v,mir,pose,fr,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(RL.code?'|c':'');let c=RL.c.get(k);if(c)return c;if(RL.c.size>300)RL.c.clear();
   c=pmLit(rolGrid(v,pose,fr),RL_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,RL_OX,{I:EYE_RED},null,mir);RL.c.set(k,c);return c}
 function drawRoller(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawRoller(e),TS*1.1,1.2);if(NESA&&!drawRoller.k){drawRoller.k=1;try{nesKeep(()=>drawRoller(e))}finally{drawRoller.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,hp=e.hopT!=null&&t-e.hopT<RL.HOP?Math.sin(Math.PI*(t-e.hopT)/RL.HOP)*TS*.5:0,fy=gy0+Math.round((Y(e.y)+u*4-hp-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0,
