@@ -273,7 +273,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={gmspot:.6,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={gmhurt:.32,gmspot:.6,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
 function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
@@ -372,6 +372,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'gmspot':/* a forest centipede sees you: a dry rattling hiss, its plates shivering */noise(.55,5200,'highpass',.07,.7,2600);for(let k=0;k<9;k++)noise(.025,rnd(1500,2300),'bandpass',.11*(1-k/12),3,0,k*.045);break;
     case'gmwarn':/* rearing: a rising chitter of its pincers, then the hiss */for(let k=0;k<6;k++)tone(rnd(420,520)*(1+k*.12),.03,'square',.05,0,k*.05);noise(.4,3800,'highpass',.09,.8,6200,.08);break;
     case'gmsnap':/* the lunge: pincers snapping shut */noise(.03,2600,'bandpass',.22,2.5);tone(180,.07,'square',.09,90);break;
+    case'gmhurt':/* hit: a thin squealing scream, a little different each time */{const f=rnd(1100,1500),t0=AC.currentTime,o=AC.createOscillator(),v=AC.createOscillator(),vg=AC.createGain(),g=AC.createGain(),bp=AC.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f*.8,t0);o.frequency.linearRampToValueAtTime(f*1.35,t0+.06);o.frequency.exponentialRampToValueAtTime(f*.55,t0+.28);v.frequency.value=rnd(28,40);vg.gain.value=f*.06;v.connect(vg);vg.connect(o.frequency);bp.type='bandpass';bp.frequency.value=f*1.6;bp.Q.value=1.4;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.13,t0+.015);g.gain.exponentialRampToValueAtTime(.001,t0+.3);o.connect(bp);bp.connect(g);g.connect(master);wetSend(g);o.start(t0);v.start(t0);o.stop(t0+.33);v.stop(t0+.33);noise(.12,4200,'highpass',.04,.8)}break;
     case'gmcrawl':/* its many legs on the ground: a soft, low clatter of ticks */for(let k=0;k<5;k++)noise(.02,rnd(900,1600),'bandpass',rnd(.05,.09),2.2,0,k*rnd(.025,.04));break;
     case'sputter':noise(.06,900,'bandpass',.08,2);break;
     case'lowfuel':tone(880,.08,'square',.06);tone(660,.1,'square',.06,null,.1);break;
@@ -12683,7 +12684,7 @@ const gmilliVol=d=>clamp(1-d/GMIL.HEAR,0,1)**1.5;
 /* its legs on the ground: a clatter every so often while it moves, quicker when it hunts, louder near */
 function gmilliCrawl(m,d,dt){if(STUDIO||d>GMIL.HEAR||(m.spd||Math.hypot(m.vx||0,m.vy||0))<.3)return;m.gsn=(m.gsn||rnd(0,.3))-dt;if(m.gsn>0)return;m.gsn=m.scout?rnd(.35,.6):rnd(.18,.3);sfxAt('gmcrawl',.8*gmilliVol(d))}
 /* its own moves: one hunting you rears and lunges; true while it's doing that (the usual crawl is skipped) */
-function gmilliStep(m,dt){if(m.hp<=0){killMite(m);return true}m.gcd=Math.max(0,(m.gcd||0)-dt);const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||.01;
+function gmilliStep(m,dt){if(m._sqh!=null&&m.hp<m._sqh)sfxAt('gmhurt',.4+.6*gmilliVol(Math.hypot(P.x-m.x,P.y-m.y)))/* hurt: a squealing scream (the sound's own gap keeps a flame's every tick from stacking) */;m._sqh=m.hp;if(m.hp<=0){killMite(m);return true}m.gcd=Math.max(0,(m.gcd||0)-dt);const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||.01;
   if(m.scout&&d<GMIL.SEE&&sightClr(P.x,P.y,m.x,m.y)){m.scout=false;sfxAt('gmspot',gmilliVol(d))}/* seen you: on the hunt, with a rattling hiss */
   gmilliCrawl(m,d,dt);
   if(!m.scout&&!m.gst&&d>GMIL.LOSE){m.scout=true;m.wa=Math.atan2(-dy,-dx)}/* lost you: back to wandering */
