@@ -31,8 +31,8 @@ function tfQueue(){const G=gard,A=tfAdd;
   /* the grass and weeds stand too, each tuft on its own, rooted where it grows, so he sorts against every blade (gDrawGrass(j,i+1,i-1) draws tile i alone; its draws are caught, not drawn) */
   {const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R)),sv=ctx,rec=[],x0=X(0),y0=Y(0),tx=X(1)-x0,ty=Y(1)-y0;
     ctx=new Proxy(sv,{get(o,k){if(k==='drawImage')return(...a)=>{if(a.length===5)rec.push(a)};const v=o[k];return typeof v==='function'?v.bind(o):v},set(o,k,v){o[k]=v;return true}});
-    try{for(let j=j0;j<=j1;j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W;if(G.grass[k]||G.path[k]||(G.weed&&G.weed[k]))gDrawGrass(j,i+1,i-1)}}finally{ctx=sv}
-    for(const a of rec){const[im,x,y,w,h]=a;tfAdd((x+w/2-x0)/tx,(y+h-y0)/ty,()=>ctx.drawImage(im,x,y,w,h),w/2/tx+.05,h/ty+.05,.05,{grass:1,img:a})}}
+    const svK=typeof CMK!=='undefined'?CMK:null;CMK=null/* the flowers' keep marks go with their cards */;try{for(let j=j0;j<=j1;j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W;if(G.grass[k]||G.path[k]||(G.weed&&G.weed[k]))gDrawGrass(j,i+1,i-1)}}finally{ctx=sv;CMK=svK}
+    for(const a of rec){const[im,x,y,w,h]=a;tfAdd((x+w/2-x0)/tx,(y+h-y0)/ty,()=>{ctx.drawImage(im,x,y,w,h);if(im._fl)nesFlowerKeep(im,x,y,w,h)},w/2/tx+.05,h/ty+.05,.05,{grass:1,img:a})}}
   /* the mist: each bank its own card */if(G.mist)for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
   /* the ledges' rock faces are walls fixed in the world: one a column, standing at its foot, drawn in upright strips with perspective */
   /* where the lip jogs, the column that juts further south shows its side too: a wall across the step between the two feet, faced with that column's rock */

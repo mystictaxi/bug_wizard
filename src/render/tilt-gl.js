@@ -6,31 +6,32 @@
    depth of its foot (a little toward the camera), so what lies in front of its foot on the ground never cuts it.
    Every point's texture spot is its 3/4 screen spot: (x, y - height). At the start of the tip the heights are folded back into the screen
    (sheared), so the move from top-down is seamless. Needs WebGL2; without it the flat-card view (tfEnd) is used. */
-const TGL={on:1,bias:.6/* tiles a card's depth is pulled toward the camera */,RG:16/* tiles of ground round him */,AW:2048/* card atlas width */,gl:null,bad:0,eP:null};
+const TGL={on:1,snap:1/* his pixels whole */,bias:.6/* tiles a card's depth is pulled toward the camera */,RG:16/* tiles of ground round him */,AW:2048/* card atlas width */,gl:null,bad:0,eP:null};
 function tglOk(){if(!TGL.on||TGL.bad)return false;if(TGL.gl)return true;try{tglInit()}catch(e){TGL.bad=1;return false}return!!TGL.gl}
-function tglInit(){const c=document.createElement('canvas'),gl=c.getContext('webgl2',{alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl){TGL.bad=1;return}
+function tglInit(){const c=document.createElement('canvas'),gl=c.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl){TGL.bad=1;return}
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
 in vec3 aP;in vec2 aT;in float aD;uniform mat4 uM;uniform vec4 uF;uniform vec3 uG;out vec2 vT;out float vD;out float vG;
 void main(){gl_Position=uM*vec4(aP,1.);vT=aT;vD=aD;float dx=aP.x-uF.x,dy=aP.y-uF.y,fw=dx*uF.w-dy*uF.z;vG=clamp((fw-uG.x)/uG.y,0.,1.)*uG.z;}`));
   gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
-precision highp float;in vec2 vT;in float vD;in float vG;uniform sampler2D uS;uniform int uC;out vec4 o;
-void main(){float fd=uC==1?vD:gl_FragCoord.z;if(vT.x<0.||vT.y<0.||vT.x>1.||vT.y>1.){if(uC==1)discard;o=vec4(0.,0.,0.,1.);gl_FragDepth=fd;return;}
-vec4 c=texture(uS,vT);if(c.a<.5)discard;o=vec4(c.rgb*(1.-vG),1.);gl_FragDepth=fd;}`));
+precision highp float;in vec2 vT;in float vD;in float vG;uniform sampler2D uS;uniform sampler2D uK;uniform int uC;uniform int uMk;out vec4 o;
+void main(){float fd=uC==1?vD:gl_FragCoord.z;if(vT.x<0.||vT.y<0.||vT.x>1.||vT.y>1.){if(uC==1)discard;o=uMk==1?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepth=fd;return;}
+vec4 c=texture(uS,vT);if(c.a<.5)discard;o=uMk==1?texture(uK,vT):vec4(c.rgb*(1.-vG),1.);gl_FragDepth=fd;}`));
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
   const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
-  const at=document.createElement('canvas');at.width=TGL.AW;at.height=256;
-  Object.assign(TGL,{c,gl,pr,ts:tex(),ta:tex(),buf:gl.createBuffer(),at,atx:at.getContext('2d'),L:{P:gl.getAttribLocation(pr,'aP'),T:gl.getAttribLocation(pr,'aT'),D:gl.getAttribLocation(pr,'aD')},
-    U:{M:gl.getUniformLocation(pr,'uM'),F:gl.getUniformLocation(pr,'uF'),G:gl.getUniformLocation(pr,'uG'),S:gl.getUniformLocation(pr,'uS'),C:gl.getUniformLocation(pr,'uC')}})}
+  const at=document.createElement('canvas');at.width=TGL.AW;at.height=256;const am=document.createElement('canvas');am.width=TGL.AW;am.height=256;am.g=am.getContext('2d');
+  Object.assign(TGL,{c,gl,pr,ts:tex(),ta:tex(),tk:tex(),tak:tex(),buf:gl.createBuffer(),at,atx:at.getContext('2d'),am,L:{P:gl.getAttribLocation(pr,'aP'),T:gl.getAttribLocation(pr,'aT'),D:gl.getAttribLocation(pr,'aD')},
+    U:{M:gl.getUniformLocation(pr,'uM'),F:gl.getUniformLocation(pr,'uF'),G:gl.getUniformLocation(pr,'uG'),S:gl.getUniformLocation(pr,'uS'),C:gl.getUniformLocation(pr,'uC'),K:gl.getUniformLocation(pr,'uK'),Mk:gl.getUniformLocation(pr,'uMk')}})}
 /* the world's heights: cell (x,Y) is the terrace (or ground) a top-down tile (x,Y-e) shows; cached per map */
 function tglHeights(){const L=LDG;if(TGL.hm&&TGL.hm.L===L&&TGL.hm.W===W)return TGL.hm;const h=new Int8Array(W*H).fill(-1);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(L&&L.F[k])continue;const e=L?L.E[k]:0,Y=y+e;if(Y<H&&e>h[x+Y*W])h[x+Y*W]=e}
   for(let y=1;y<H;y++)for(let x=0;x<W;x++)if(h[x+y*W]<0)h[x+y*W]=Math.max(0,h[x+(y-1)*W]);for(let x=0;x<W;x++)if(h[x]<0)h[x]=0;
   return TGL.hm={L,W,h}}
 /* a top-down spot's height: its tile's elevation (a face tile is the ground behind the face) */
-function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H||L.F[k])return 0;return L.E[k]}
+function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
 function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.gl,k=T.k;ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
   if(G.c.width!==w||G.c.height!==h){G.c.width=w;G.c.height=h}
+  /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor */const KM=typeof CMK!=='undefined'&&CMK&&NESA?CMK:null;if(KM){if(!G.fk){G.fk=document.createElement('canvas');G.fkx=G.fk.getContext('2d')}if(G.fk.width!==w||G.fk.height!==h){G.fk.width=w;G.fk.height=h}G.fkx.clearRect(0,0,w,h);if(KM.any)G.fkx.drawImage(KM,0,0)}
   /* the floor: the frame so far */T.flx.setTransform(1,0,0,1,0,0);T.flx.clearRect(0,0,w,h);T.flx.drawImage(cv,0,0);
   const M=p.M,ax=M.a*(X(1)-X(0)),bx=M.a*X(0)+M.e,ay=M.d*(Y(1)-Y(0)),by=M.d*Y(0)+M.f,uv=(x,y)=>[(ax*x+bx)/w,(ay*y+by)/h];
   /* him: the camera's target, his height eased so a hop down a ledge doesn't jolt it */const eT=tglElev(P.x,P.y);if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
@@ -38,7 +39,11 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
   /* world (x,y,z) -> clip: shear (heights folded into the screen at the start), turn, tip, perspective */
   const row=(a,b,cc,d)=>[a,b,cc,d],x1=row(1,0,0,-tx),y1=row(0,1,-sh,-ty+sh*tz),z1=row(0,0,k,-k*tz),add=(...q)=>[0,1,2,3].map(i=>q.reduce((t,[v,a])=>t+v*a[i],0));
   const xr=add([cs,x1],[sn,y1]),dd=add([-sn,x1],[cs,y1]),xc=xr,yc=add([-c,dd],[s,z1]),zc=add([s,dd],[c,z1]),wc=add([-1,zc],[1,[0,0,0,dist]]);
-  const n=.15,FF=dist*4+80,A=(FF+n)/(FF-n),B=2*FF*n/(FF-n),xcl=add([2*p.ox/w-1,wc],[2*f/w,xc]),ycl=add([1-2*p.oy/h,wc],[2*f/h,yc]),zcl=add([A,wc],[-B,[0,0,0,1]]);
+  /* him pixel-perfect: his card lies square to the view, so it scales evenly; the lens is eased so one of his art pixels is a whole number of
+     screen pixels, and the view nudged so his foot lands on a whole pixel (the rest of the world takes whatever scale it gets) */
+  const dot=(r,v)=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3],fv=[P.x,P.y+.5+eT,eT],wv=dot(wc,fv);let fz=f,ox=p.ox,oy=p.oy;
+  if(wv>.1&&TGL.snap){const sa=f/(16*wv),nn=Math.max(1,Math.round(sa));fz=f*(1+(nn/sa-1)*k);const fx=ox+fz*dot(xc,fv)/wv,fy=oy-fz*dot(yc,fv)/wv;ox+=(Math.round(fx)-fx)*k;oy+=(Math.round(fy)-fy)*k}
+  const n=.15,FF=dist*4+80,A=(FF+n)/(FF-n),B=2*FF*n/(FF-n),xcl=add([2*ox/w-1,wc],[2*fz/w,xc]),ycl=add([1-2*oy/h,wc],[2*fz/h,yc]),zcl=add([A,wc],[-B,[0,0,0,1]]);
   const Mx=new Float32Array(16);for(let i=0;i<4;i++){Mx[i*4]=xcl[i];Mx[i*4+1]=ycl[i];Mx[i*4+2]=zcl[i];Mx[i*4+3]=wc[i]}
   const clip=(x,y,z)=>{const v=[x,y,z,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3];return[q(zcl),q(wc)]};
   /* the ground and its walls */const V=[],q4=(a,b,cc,d)=>{/* a,b,cc,d: [x,y,z,u,v] round the quad */for(const t of[a,b,cc,a,cc,d])V.push(t[0],t[1],t[2],t[3],t[4],0)};
@@ -55,18 +60,31 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
   for(const b of T.bb){if(b.wall)continue;const e=b.me?tglElev(P.x,P.y):tglElev(b.x,b.y),wx=b.x,wy=b.y+e;const dx=wx-tx,dy=wy-ty;if(dx*dx+dy*dy>TFL.R*TFL.R*1.6)continue;b.e=e;b.wy=wy;b.d=-dx*sn+dy*cs;L.push(b)}
   L.sort((a,b)=>b.d-a.d)/* nearest first into the atlas, so a full atlas drops the far ones */;let sx=0,sy=0,rowH=0;const AW=G.AW,pk=[];
   for(const b of L){const rw=Math.ceil(2*b.hw*tA)+2,rh=Math.ceil((b.ht+b.hb)*tA)+2;if(rw>AW)continue;if(sx+rw>AW){sx=0;sy+=rowH;rowH=0}if(sy+rh>4096)break;b.ax=sx;b.ay=sy;b.aw=rw;b.ah=rh;sx+=rw;rowH=Math.max(rowH,rh);pk.push(b)}
-  const need=Math.max(256,Math.ceil((sy+rowH)/256)*256);if(at.height<need)at.height=need;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,at.height);g.imageSmoothingEnabled=false;
+  const need=Math.max(256,Math.ceil((sy+rowH)/256)*256);if(at.height<need)at.height=need;const am=G.am;if(am.width!==AW||am.height!==at.height){am.width=AW;am.height=at.height;am.g=am.getContext('2d')}else am.g.clearRect(0,0,AW,am.height);am.any=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,at.height);g.imageSmoothingEnabled=false;
+  G.prc=null;const svK=KM;if(KM)CMK=am/* each card's keep marks go to the atlas's own mask, laid on with it */;
   for(const b of pk){g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(b.ax,b.ay,b.aw,b.ah);g.clip();g.setTransform(M.a*as,0,0,M.d*as,Math.round(b.ax+1+b.hw*tA-M.a*as*X(b.x)),Math.round(b.ay+1+b.ht*tA-M.d*as*Y(b.y)));
     g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;try{b.fn()}catch(e){if(window.TGLDBG)console.log("card err",e.message)}finally{ctx=sv;g.restore()}}
+  if(KM)CMK=svK;
+  const pR=draw.pRect;
   pk.sort((a,b)=>a.d-b.d)/* far to near: equal depths go to the nearer */;const upx=sn*c,upy=-cs*c,upz=s/* the camera's up, in the world */;const AH=at.height;
   for(const b of pk){const fz=b.e,r0=[b.x-cs*b.hw,b.wy-sn*b.hw],r1=[b.x+cs*b.hw,b.wy+sn*b.hw],u0=(b.ax+1)/AW,u1=(b.ax+1+2*b.hw*tA)/AW,v0=(b.ay+1)/AH,v1=(b.ay+1+(b.ht+b.hb)*tA)/AH;
     const[zq,wq]=clip(b.x-sn*TGL.bias,b.wy+cs*TGL.bias,fz),dz=Math.min(1,Math.max(0,(zq/Math.max(1e-3,wq))*.5+.5-1e-5));
-    /* the card leans back square to the camera's view, so it shows at full height, never squashed by looking down on it */const vt=(pt,a,u,v)=>V.push(pt[0]+upx*a,pt[1]+upy*a,fz+upz*a,u,v,dz);vt(r0,b.ht,u0,v0);vt(r1,b.ht,u1,v0);vt(r1,-b.hb,u1,v1);vt(r0,b.ht,u0,v0);vt(r1,-b.hb,u1,v1);vt(r0,-b.hb,u0,v1)}
+    /* the card leans back square to the camera's view, so it shows at full height, never squashed by looking down on it */const vt=(pt,a,u,v)=>V.push(pt[0]+upx*a,pt[1]+upy*a,fz+upz*a,u,v,dz);vt(r0,b.ht,u0,v0);vt(r1,b.ht,u1,v0);vt(r1,-b.hb,u1,v1);vt(r0,b.ht,u0,v0);vt(r1,-b.hb,u1,v1);vt(r0,-b.hb,u0,v1)
+    if(b.me&&draw.pRect){/* his own pixels (the palette pass leaves his colours alone): his layer's rect, carried from the atlas to where his card lands */
+      const scr=(pt,a)=>{const v=[pt[0]+upx*a,pt[1]+upy*a,fz+upz*a,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3]*v[3],W4=q(wc);return[(q(xcl)/W4+1)/2*w,(1-q(ycl)/W4)/2*h]};
+      const A0=scr(r0,b.ht),A1=scr(r1,-b.hb),R=draw.pRect,cw=2*b.hw*tA,chh=(b.ht+b.hb)*tA,SW=A1[0]-A0[0],SH=A1[1]-A0[1];
+      G.prc=[A0[0]+(R[0]-b.ax-1)/cw*SW,A0[1]+(R[1]-b.ay-1)/chh*SH,R[2]/cw*SW,R[3]/chh*SH]}}
   /* draw */gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STREAM_DRAW);
   const st=24;gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
-  gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform3f(G.U.G,TFL.f0,TFL.f1,k);gl.uniform1i(G.U.S,0);gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1i(G.U.Mk,0);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform3f(G.U.G,TFL.f0,TFL.f1,k);gl.uniform1i(G.U.S,0);gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
   gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,T.fl);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);
   if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,at);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}
   m.save();m.setTransform(1,0,0,1,0,0);m.imageSmoothingEnabled=false;m.drawImage(G.c,0,0);m.restore();
+  /* the keep mask, tilted the same way: what shows keeps its own colours (pink spike balls, red eyes, flowers) through the palette pass */
+  G.mk=0;if(KM){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.depthMask(false);gl.depthFunc(gl.EQUAL);gl.uniform1i(G.U.Mk,1);gl.uniform1i(G.U.K,1);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tk);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,G.fk);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);
+    if(pk.length){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tak);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,G.am);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}
+    gl.uniform1i(G.U.Mk,0);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);const kg=KM.g;kg.save();kg.setTransform(1,0,0,1,0,0);kg.globalCompositeOperation='source-over';kg.globalAlpha=1;kg.clearRect(0,0,KM.width,KM.height);kg.imageSmoothingEnabled=false;kg.drawImage(G.c,0,0);kg.restore();KM.any=1;G.mk=1}
+  draw.pRect=G.prc;
   T.kpx.setTransform(1,0,0,1,0,0);T.kpx.clearRect(0,0,w,h);T.kpx.drawImage(cv,0,0);return m}
