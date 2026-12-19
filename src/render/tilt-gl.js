@@ -7,22 +7,40 @@
    Every point's texture spot is its 3/4 screen spot: (x, y - height). At the start of the tip the heights are folded back into the screen
    (sheared), so the move from top-down is seamless. Needs WebGL2; without it the flat-card view (tfEnd) is used. */
 const TGL={on:1,snap:1/* his pixels whole */,bias:.6/* tiles a card's depth is pulled toward the camera */,RG:16/* tiles of ground round him */,AW:1024/* card atlas width */,gl:null,bad:0,eP:null};
-function tglOk(){if(!TGL.on||TGL.bad)return false;if(TGL.gl)return true;try{tglInit()}catch(e){TGL.bad=1;return false}return!!TGL.gl}
-function tglInit(){const c=document.createElement('canvas'),gl=c.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl){TGL.bad=1;return}
-  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
-  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
-in vec3 aP;in vec2 aT;in float aD;uniform mat4 uM;uniform vec4 uF;uniform vec3 uG;out vec2 vT;out float vD;out float vG;out vec3 vW;
-void main(){gl_Position=uM*vec4(aP,1.);vT=aT;vD=aD;vW=aP;float dx=aP.x-uF.x,dy=aP.y-uF.y,fw=dx*uF.w-dy*uF.z;vG=clamp((fw-uG.x)/uG.y,0.,1.)*uG.z;}`));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
-precision highp float;in vec2 vT;in float vD;in float vG;in vec3 vW;uniform sampler2D uS;uniform sampler2D uK;uniform int uC;uniform int uMk;uniform vec4 uF;uniform vec4 uU;out vec4 o;
-void main(){float fd=uC==1?vD:gl_FragCoord.z;vec2 vT=vT;
-/* open water: its ripples turn with the camera, so they always lie across the view as drawn */if(uC==0&&vD>1.5){vec2 cc=floor(vW.xy)+.5,d=vW.xy-cc,r=vec2(dot(d,uF.zw),dot(d,vec2(-uF.w,uF.z)))+cc;vT=vec2(uU.x*r.x+uU.y,uU.z*(r.y-vW.z)+uU.w);}if(vT.x<0.||vT.y<0.||vT.x>1.||vT.y>1.){if(uC==1)discard;o=uMk==1?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepth=fd;return;}
-vec4 c=texture(uS,vT);if(c.a<.5)discard;/* the haze far ahead: a hard 4x4 dither to black, like the torch's edge top-down */ivec2 q=ivec2(gl_FragCoord.xy)&3;const float B[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);float by=(B[q.y*4+q.x]+.5)/16.;bool dk=vG>by;o=uMk==1?(dk?vec4(0.):texture(uK,vT)):vec4(dk?vec3(0.):c.rgb,1.);gl_FragDepth=fd;}`));
-  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
+function tglOk(){if(!TGL.on||TGL.bad)return false;if(TGL.gl)return true;try{tglInit()}catch(e){TGL.bad=1;if(window.TGLDBG)console.log('tgl init',e.message);return false}return!!TGL.gl}
+/* it draws in the CRT pass's own GL context, into textures that pass reads straight away: the tilted frame never comes back off the graphics card
+   (that round trip, every frame, was what made it slow). With the look switched to plain, the frame is read back the slow way (tglBack). */
+function tglInit(){if(typeof RETRO==='undefined')return;if(!RETRO.gl&&!RETRO.bad){retroInit();if(RETRO.cvs&&!(RETRO.m||RETRO.nes))RETRO.cvs.style.display='none'}const gl=RETRO.gl;if(!gl)return;
+  const fd=gl.getExtension('EXT_frag_depth'),va=gl.getExtension('OES_vertex_array_object');if(!fd||!va){TGL.bad=1;return}
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o},prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
+  const pr=prog(`attribute vec3 aP;attribute vec2 aT;attribute float aD;uniform mat4 uM;uniform vec4 uF;uniform vec3 uG;varying vec2 vT;varying float vD;varying float vG;varying vec3 vW;
+void main(){gl_Position=uM*vec4(aP,1.);vT=aT;vD=aD;vW=aP;float dx=aP.x-uF.x,dy=aP.y-uF.y,fw=dx*uF.w-dy*uF.z;vG=clamp((fw-uG.x)/uG.y,0.,1.)*uG.z;}`,
+`#extension GL_EXT_frag_depth : enable
+precision highp float;varying vec2 vT;varying float vD;varying float vG;varying vec3 vW;uniform sampler2D uS;uniform sampler2D uK;uniform float uC;uniform float uMk;uniform vec4 uF;uniform vec4 uU;
+float b2(vec2 a){a=floor(a);return fract(a.x*.5+a.y*a.y*.75);}
+void main(){float fd=uC>.5?vD:gl_FragCoord.z;vec2 t=vT;
+/* open water: its ripples turn with the camera, so they always lie across the view as drawn */if(uC<.5&&vD>1.5){vec2 cc=floor(vW.xy)+.5,d=vW.xy-cc,r=vec2(dot(d,uF.zw),dot(d,vec2(-uF.w,uF.z)))+cc;t=vec2(uU.x*r.x+uU.y,uU.z*(r.y-vW.z)+uU.w);}
+if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){if(uC>.5)discard;gl_FragColor=uMk>.5?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepthEXT=fd;return;}
+vec4 c=texture2D(uS,t);if(c.a<.5)discard;/* the haze far ahead: a hard 4x4 dither to black, like the torch's edge top-down */float by=b2(gl_FragCoord.xy*.5)*.25+b2(gl_FragCoord.xy)+.03125;bool dk=vG>by;
+gl_FragColor=uMk>.5?(dk?vec4(0.):texture2D(uK,t)):vec4(dk?vec3(0.):c.rgb,1.);gl_FragDepthEXT=fd;}`);
+  /* the frame drawn after the tilt (black edges, flashes) laid over it */const lay=prog(`attribute vec2 a;varying vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}`,`precision mediump float;varying vec2 uv;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,uv);}`);
   const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
-  const at=document.createElement('canvas');at.width=TGL.AW;at.height=256;const am=document.createElement('canvas');am.width=TGL.AW;am.height=256;am.g=am.getContext('2d');
-  Object.assign(TGL,{c,gl,pr,ts:tex(),ta:tex(),tk:tex(),tak:tex(),buf:gl.createBuffer(),at,atx:at.getContext('2d'),am,L:{P:gl.getAttribLocation(pr,'aP'),T:gl.getAttribLocation(pr,'aT'),D:gl.getAttribLocation(pr,'aD')},
-    U:{M:gl.getUniformLocation(pr,'uM'),F:gl.getUniformLocation(pr,'uF'),G:gl.getUniformLocation(pr,'uG'),S:gl.getUniformLocation(pr,'uS'),C:gl.getUniformLocation(pr,'uC'),K:gl.getUniformLocation(pr,'uK'),Mk:gl.getUniformLocation(pr,'uMk'),U:gl.getUniformLocation(pr,'uU')}})}
+  gl.activeTexture(gl.TEXTURE6);const at=document.createElement('canvas');at.width=TGL.AW;at.height=512;const am=document.createElement('canvas');am.width=TGL.AW;am.height=512;am.g=am.getContext('2d');
+  const vao=va.createVertexArrayOES();va.bindVertexArrayOES(vao);const buf=gl.createBuffer(),qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);va.bindVertexArrayOES(null);
+  Object.assign(TGL,{gl,va,vao,pr,lay,layA:gl.getAttribLocation(lay,'a'),layT:gl.getUniformLocation(lay,'t'),ts:tex(),ta:tex(),tk:tex(),tak:tex(),tc:tex(),tm:tex(),fbC:gl.createFramebuffer(),fbK:gl.createFramebuffer(),db:gl.createRenderbuffer(),buf,qb,at,atx:at.getContext('2d'),am,fw:0,fh:0,
+    L:{P:gl.getAttribLocation(pr,'aP'),T:gl.getAttribLocation(pr,'aT'),D:gl.getAttribLocation(pr,'aD')},
+    U:{M:gl.getUniformLocation(pr,'uM'),F:gl.getUniformLocation(pr,'uF'),G:gl.getUniformLocation(pr,'uG'),S:gl.getUniformLocation(pr,'uS'),C:gl.getUniformLocation(pr,'uC'),K:gl.getUniformLocation(pr,'uK'),Mk:gl.getUniformLocation(pr,'uMk'),U:gl.getUniformLocation(pr,'uU')}});
+  gl.activeTexture(gl.TEXTURE0)}
+/* the frame targets: colour and keep mask, the size of the game canvas, sharing one depth buffer */
+function tglTargets(w,h){const G=TGL,gl=G.gl;if(G.fw===w&&G.fh===h)return;G.fw=w;G.fh=h;gl.activeTexture(gl.TEXTURE6);
+  for(const[fb,t]of[[G.fbC,G.tc],[G.fbK,G.tm]]){gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}
+  gl.bindRenderbuffer(gl.RENDERBUFFER,G.db);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
+  for(const[fb,t]of[[G.fbC,G.tc],[G.fbK,G.tm]]){gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,G.db);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)G.bad=1}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE0)}
+/* the CRT pass, with the game canvas just uploaded to src (unit 0): lay that canvas (everything drawn after the tilt) over the tilted frame; the pass then reads the frame */
+function tglLay(gl,src){const G=TGL;if(!G.live)return;gl.bindFramebuffer(gl.FRAMEBUFFER,G.fbC);gl.viewport(0,0,G.fw,G.fh);G.va.bindVertexArrayOES(G.vao);gl.useProgram(G.lay);gl.bindBuffer(gl.ARRAY_BUFFER,G.qb);gl.enableVertexAttribArray(G.layA);gl.vertexAttribPointer(G.layA,2,gl.FLOAT,false,0,0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src);gl.uniform1i(G.layT,0);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.BLEND);
+  G.va.bindVertexArrayOES(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 /* the world's heights: cell (x,Y) is the terrace (or ground) a top-down tile (x,Y-e) shows; cached per map */
 function tglHeights(){const L=LDG;if(TGL.hm&&TGL.hm.L===L&&TGL.hm.W===W)return TGL.hm;const h=new Int8Array(W*H).fill(-1);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(L&&L.F[k])continue;const e=L?L.E[k]:0,Y=y+e;if(Y<H&&e>h[x+Y*W])h[x+Y*W]=e}
@@ -38,7 +56,7 @@ function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Mat
 /* a top-down spot's height: its tile's elevation (a face tile is the ground behind the face) */
 function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
 function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.gl,k=T.k;ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
-  if(G.c.width!==w||G.c.height!==h){G.c.width=w;G.c.height=h}
+  tglTargets(w,h);if(G.bad)return tfEnd();
   /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor (cards mark the atlas's own mask, so it stays as it is till the mask pass) */const KM=typeof CMK!=='undefined'&&CMK&&NESA?CMK:null;
   const M=p.M,ax=M.a*(X(1)-X(0)),bx=M.a*X(0)+M.e,ay=M.d*(Y(1)-Y(0)),by=M.d*Y(0)+M.f,uv=(x,y)=>[(ax*x+bx)/w,(ay*y+by)/h];
   /* him: the camera's target, his height eased so a hop down a ledge doesn't jolt it */const eT=tglPos(P.x,P.y+.5)[1];if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
@@ -84,20 +102,26 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
       const scr=(pt,a)=>{const v=[pt[0]+upx*a,pt[1]+upy*a,fz+upz*a,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3]*v[3],W4=q(wc);return[(q(xcl)/W4+1)/2*w,(1-q(ycl)/W4)/2*h]};
       const A0=scr(r0,b.ht),A1=scr(r1,-b.hb),R=draw.pRect,cw=2*b.hw*tA,chh=(b.ht+b.hb)*tA,SW=A1[0]-A0[0],SH=A1[1]-A0[1];
       G.prc=[A0[0]+(R[0]-b.ax-1)/cw*SW,A0[1]+(R[1]-b.ay-1)/chh*SH,R[2]/cw*SW,R[3]/chh*SH]}}
-  /* draw */gl.viewport(0,0,w,h);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
+  /* draw: into the frame targets, the right way up for the CRT pass (it reads its canvas flipped: row 0 at the bottom) */
+  G.va.bindVertexArrayOES(G.vao);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
   gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STREAM_DRAW);
   const st=24;gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
-  gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1i(G.U.Mk,0);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform4f(G.U.U,ax/w,bx/w,ay/h,by/h);{const fe=T.ahead?Math.max(4,T.ahead-.8):TFL.f0+TFL.f1;gl.uniform3f(G.U.G,fe-TFL.f1,TFL.f1,k)}/* the haze ends just short of the frame's far edge */gl.uniform1i(G.U.S,0);gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-  /* textures keep their size and take just the part in use (no reallocating every frame) */const up=(t,src,sw,sh)=>{gl.bindTexture(gl.TEXTURE_2D,t);if(t.w!==src.width||t.h!==src.height){t.w=src.width;t.h=src.height;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,t.w,t.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,sw,sh,gl.RGBA,gl.UNSIGNED_BYTE,src)};
-  const aH=Math.min(at.height,Math.ceil((sy+rowH)/32)*32||32);gl.activeTexture(gl.TEXTURE0);up(G.ts,cv,w,h);if(pk.length)up(G.ta,at,AW,aH);
-  /* one GL canvas twice the height: the colour on top, the keep mask under it, so the frame comes back from the GPU in one go */
-  const two=!!(KM&&(KM.any||am.any));if(G.c.height!==2*h){G.c.height=2*h}gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  const geo=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}};
+  gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1f(G.U.Mk,0);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform4f(G.U.U,ax/w,bx/w,ay/h,by/h);{const fe=T.ahead?Math.max(4,T.ahead-.8):TFL.f0+TFL.f1;gl.uniform3f(G.U.G,fe-TFL.f1,TFL.f1,k)}/* the haze ends just short of the frame's far edge */gl.uniform1i(G.U.S,6);gl.uniform1i(G.U.K,7);
+  /* textures keep their size (no reallocating every frame) */const up=(t,src)=>{gl.bindTexture(gl.TEXTURE_2D,t);if(t.w!==src.width||t.h!==src.height){t.w=src.width;t.h=src.height;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,t.w,t.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,src)};
+  gl.activeTexture(gl.TEXTURE6);up(G.ts,cv);if(pk.length)up(G.ta,at);
+  const geo=()=>{gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.uniform1f(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}};
   /* the keep mask, tilted the same way: what shows keeps its own colours (pink spike balls, red eyes, flowers) through the palette pass */
-  if(two){gl.viewport(0,0,w,h);gl.uniform1i(G.U.Mk,1);gl.uniform1i(G.U.K,1);gl.activeTexture(gl.TEXTURE1);up(G.tk,KM,w,h);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);
-    if(pk.length){gl.activeTexture(gl.TEXTURE1);up(G.tak,am,AW,aH);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}
-    gl.clear(gl.DEPTH_BUFFER_BIT)}
-  gl.viewport(0,h,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,h,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);gl.uniform1i(G.U.Mk,0);geo();
-  m.save();m.setTransform(1,0,0,1,0,0);m.imageSmoothingEnabled=false;m.drawImage(G.c,0,0,w,h,0,0,w,h);m.restore();
-  G.mk=0;if(KM){if(two){const kg=KM.g;kg.save();kg.setTransform(1,0,0,1,0,0);kg.globalCompositeOperation='source-over';kg.globalAlpha=1;kg.clearRect(0,0,KM.width,KM.height);kg.imageSmoothingEnabled=false;kg.drawImage(G.c,0,h,w,h,0,0,w,h);kg.restore();KM.any=1}else KM.any=0;G.mk=1}
-  draw.pRect=G.prc;T.kpG=G.c/* the finished frame stays in the GL canvas: tiltDone lays it back from there */;return m}
+  const two=!!(KM&&(KM.any||am.any));gl.viewport(0,0,w,h);
+  if(two){gl.bindFramebuffer(gl.FRAMEBUFFER,G.fbK);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(G.U.Mk,1);gl.activeTexture(gl.TEXTURE7);up(G.tk,KM);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.uniform1f(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);
+    if(pk.length){gl.activeTexture(gl.TEXTURE7);up(G.tak,am);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,G.fbC);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(G.U.Mk,0);geo();
+  /* leave the CRT pass's state as it was */gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);G.va.bindVertexArrayOES(null);gl.activeTexture(gl.TEXTURE0);
+  G.mk=0;G.k2=two;const gpu=typeof RETRO!=='undefined'&&RETRO.gl===gl&&RETRO.nes&&RETRO.np&&!RETRO.bad;G.live=gpu;
+  if(gpu){/* the CRT pass takes the frame (tglLay) and the mask from here: nothing comes back to the canvas */if(KM)KM.any=0;G.mk=1}
+  else tglBack(m,KM,w,h,two);
+  draw.pRect=G.prc;T.kpG=gpu?'clear':null;return m}
+/* the slow way, with the look on plain (no CRT pass to hand the frame to): read the frame and the mask back off the graphics card into the canvas */
+function tglBack(m,KM,w,h,two){const G=TGL,gl=G.gl;let B=G.rb;if(!B||B.width!==w||B.height!==h){B=G.rb=new ImageData(w,h)}const u8=new Uint8Array(B.data.buffer);
+  const t8=G.rt&&G.rt.length===u8.length?G.rt:(G.rt=new Uint8Array(u8.length)),rs=w*4,rd=(fb,c)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,t8);for(let y=0;y<h;y++)u8.set(t8.subarray((h-1-y)*rs,(h-y)*rs),y*rs)/* bottom row first off the card */;c.putImageData(B,0,0)};
+  m.save();m.setTransform(1,0,0,1,0,0);rd(G.fbC,m);m.restore();if(KM){if(two){rd(G.fbK,KM.g);KM.any=1}else KM.any=0;G.mk=1}gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  TILT.kpx.setTransform(1,0,0,1,0,0);TILT.kpx.clearRect(0,0,w,h);TILT.kpx.drawImage(cv,0,0)}
