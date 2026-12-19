@@ -333,7 +333,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bugs/ant.js` | 5 | hov |
 | `creatures/bugs/ember_moth.js` | 5 | — |
 | `creatures/bugs/millipede.js` | 27 | MSPR, milliSprite, MIL_PURP, MIL_LEGP, milliTone, drawMilli |
-| `creatures/bugs/forest-centipede.js` | 55 | GMIL, gmilliMake, gmilliPlace, gmilliVol, gmilliCrawl, gmilliStep, GMSPR, gmilliSprite |
+| `creatures/bugs/forest-centipede.js` | 58 | GMIL, gmilliMake, gmilliPlace, gmilliVol, gmilliCrawl, gmilliStep, GMSPR, gmilliSprite |
 | `creatures/bugs/grasshopper.js` | 102 | GHOP, ghopOk, ghopClear, ghopAim, ghopStep, GHSPR, GH_ROWS, ghopSprite, GH_KEEP, ghopTone, ghopDraw |
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
