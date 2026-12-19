@@ -35,7 +35,7 @@ const VIEW={on:0,x:0,y:0,s:0,w:0,h:0,side:0,tiles:16};
 const HUD_W=200,HUD_MIN=180,HUD_GAP=20;/* the space between the view and each panel, as between the map and the item grid *//* a panel's width beside the view; the least either side keeps on a narrow window */let HUDX=0;
 function viewRect(){const V=VIEW;V.on=!STUDIO&&!PUBM&&!(typeof SCHEM!=='undefined'&&SCHEM)?1:0;if(!V.on){HUDX=0;V.x=V.y=0;V.s=V.w=V.h=Math.max(VW,VH);return}
   const td=TS*(ZOOM.fix||1);if(VW>=VH){V.side=1;V.h=V.s=Math.round(Math.min(V.tiles*td,VH,(VW-2*HUD_MIN)*3/4));V.w=Math.round(V.h*4/3);V.x=Math.round((VW-V.w)/2);V.y=Math.round((VH-V.h)/2);HUDX=Math.max(0,V.x-HUD_W)}
-  else{HUDX=0;V.side=0;V.w=V.h=V.s=Math.round(Math.min(VW,VH-2*72));V.x=Math.round((VW-V.s)/2);V.y=Math.round((VH-V.s)/2)}}
+  else{HUDX=0;V.side=0;V.w=Math.round(Math.min(VW,(VH-2*72)*4/3));V.h=V.s=Math.round(V.w*3/4);V.x=Math.round((VW-V.w)/2);V.y=Math.round((VH-V.h)/2)}}/* phone: 4:3 too, full width, HUD strips above and below */
 /* the panels round the view: drawn first on the HUD layer, everything after sits on them */
 function viewPanels(c){const V=VIEW;if(!V.on)return;c.fillStyle='#000';/* the game's own black, no edge: the dark runs on out to the sides */c.fillRect(0,0,VW,V.y);c.fillRect(0,V.y+V.s,VW,VH-V.y-V.s);c.fillRect(0,V.y,V.x,V.h);c.fillRect(V.x+V.w,V.y,VW-V.x-V.w,V.h);}
 /* a point in the drawn frame (X(), Y()) to where it shows on screen, through the zoom */
