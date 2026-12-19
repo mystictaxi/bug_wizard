@@ -1,0 +1,25 @@
+{
+  "title": "Highlands bone rock and vent, close",
+  "note": "Beside the player, full light and torch.",
+  "map": "forest",
+  "look": "nes",
+  "view": [
+    14,
+    10
+  ],
+  "zoom": 2,
+  "setup": "window.HLPINK=1;{const cx=P.x,cy=P.y,G=gard,near=(x,y)=>Math.hypot(x-cx,y-cy)<14;G.trees=(G.trees||[]).filter(t=>!near(t.x,t.y));G.bushes=(G.bushes||[]).filter(b=>!near(b.x,b.y));G.rocks=(G.rocks||[]).filter(r=>!near(r.x,r.y));if(G.grass)for(let j=Math.floor(cy-16);j<cy+16;j++)for(let i=Math.floor(cx-18);i<cx+18;i++){const k=i+j*W;if(k>=0&&k<N)G.grass[k]=0}if(G.mist)G.mist=G.mist.filter(o=>!near(o.x,o.y));window.HLX=cx;window.HLY=cy;hlLookTest(cx,cy,[['bone',-4,-1,6,2,11,80],['vent',3,-1,60,0,15],['lichen',-1,2,5,3,22,6]])}",
+  "each": "P.x=HLX;P.y=HLY+.5;P.d8=2;if(typeof rollers!=='undefined')rollers.length=0;if(typeof salas!=='undefined')salas.length=0;setUnlit(0);for(const k of['mounts','rollers','salas','spiders','crabs','dflies'])try{eval(k+'.length=0')}catch(e){}",
+  "cols": [
+    {
+      "label": "Full light",
+      "js": "setUnlit(1)"
+    },
+    {
+      "label": "Torch",
+      "js": "setUnlit(0)"
+    }
+  ],
+  "settle": 10,
+  "anchor": "[P.x-.5,P.y-1.5]"
+}
