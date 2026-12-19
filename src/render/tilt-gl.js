@@ -100,6 +100,7 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
       const Yf=foot(x,y,e);const U=(t,z)=>Yf==null?[-1,-1]:[x+t,Yf-z];/* the rock of this cell's own south face, wrapped round the side */
       const E0=nx===1?[x+1,y+1]:nx===-1?[x,y]:[x+1,y],E1=nx===1?[x+1,y]:nx===-1?[x,y+1]:[x,y],mk=(pt,t,z)=>{const[uu,vv]=U(t,z),[u,v]=Yf==null?[-1,-1]:uv(uu,vv);return[pt[0],pt[1],z,u,v]};
       q4(mk(E0,0,e),mk(E1,1,e),mk(E1,1,b),mk(E0,0,b))}}
+  const FT=tglFount(VF,P5,q4,tx,ty);
   const nF=VF.length/6;if(nF)V=VF.concat(V);const nG=V.length/6;for(let i=0;i<V.length;i+=6){const z=V[i+2];V[i]+=UX*z;V[i+1]+=UY*z;V[i+2]=UZ*z}
   /* a card off the screen (behind the camera, out to the side) isn't drawn at all */const ndc=(x,y,z)=>{const v=[x,y,z,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3];const W4=q(wc);return W4<.05?null:[q(xcl)/W4,q(ycl)/W4]},
     inView=(x,y,z,ht,hw)=>{const a=ndc(x,y,z),b=ndc(x,y,z+ht);if(!a&&!b)return true/* too near to judge: keep it */;let x0=9,x1=-9,y0=9,y1=-9;for(const q of[a,b])if(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}const mx=.25+hw*.5;return x1>-1-mx&&x0<1+mx&&y1>-1.2&&y0<1.2+ht*.3};
@@ -128,7 +129,7 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
   const st=24;gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
   gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1f(G.U.Mk,0);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform4f(G.U.U,ax/w,bx/w,ay/h,by/h);{const fe=T.ahead?Math.max(4,T.ahead-.8):TFL.f0+TFL.f1;gl.uniform3f(G.U.G,fe-TFL.f1,TFL.f1,k)}/* the haze ends just short of the frame's far edge */gl.uniform1i(G.U.S,6);gl.uniform1i(G.U.K,7);gl.uniform3f(G.U.H,UX,UY,UZ);gl.uniform3f(G.U.E,Math.abs(w/ax),Math.abs(h/ay),TFL.fe);gl.uniform4f(G.U.V,0,0,1,1)/* the whole canvas holds the world (the panels go over it) */
   /* textures keep their size (no reallocating every frame) */const up=(t,src)=>{gl.bindTexture(gl.TEXTURE_2D,t);if(t.w!==src.width||t.h!==src.height){t.w=src.width;t.h=src.height;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,t.w,t.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,src)};
-  gl.activeTexture(gl.TEXTURE6);up(G.ts,cv);if(nF)up(G.tf,T.fl);if(pk.length)up(G.ta,at);
+  gl.activeTexture(gl.TEXTURE6);up(G.ts,cv);if(nF)up(G.tf,FT||T.fl);if(pk.length)up(G.ta,at);
   const gnd=()=>{gl.activeTexture(gl.TEXTURE6);gl.uniform1f(G.U.C,0);if(nF){gl.bindTexture(gl.TEXTURE_2D,G.tf);gl.drawArrays(gl.TRIANGLES,0,nF)}gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.drawArrays(gl.TRIANGLES,nF,nG-nF)}/* level 1: the floor from before the walls, the walls from after */;
   const geo=()=>{gnd();if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}};
   /* the keep mask, tilted the same way: what shows keeps its own colours (pink spike balls, red eyes, flowers) through the palette pass */
@@ -147,3 +148,14 @@ function tglBack(m,KM,w,h,two){const G=TGL,gl=G.gl;let B=G.rb;if(!B||B.width!==w
   const t8=G.rt&&G.rt.length===u8.length?G.rt:(G.rt=new Uint8Array(u8.length)),rs=w*4,rd=(fb,c)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,t8);for(let y=0;y<h;y++)u8.set(t8.subarray((h-1-y)*rs,(h-y)*rs),y*rs)/* bottom row first off the card */;c.putImageData(B,0,0)};
   m.save();m.setTransform(1,0,0,1,0,0);rd(G.outF,m);m.restore();if(KM){if(two){rd(G.outFM,KM.g);KM.any=1}else KM.any=0;G.mk=1}gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   TILT.kpx.setTransform(1,0,0,1,0,0);TILT.kpx.clearRect(0,0,w,h);TILT.kpx.drawImage(cv,0,0)}
+
+/* the old fountain's rim, round from every side: a ring of stone (top, outer and inner face) as tall as it's drawn, textured from its own art
+   drawn on a canvas of its own (the rim isn't in the ground image). A face that doesn't show top-down borrows the one that does at the same
+   x (outside: the south arc's, inside: the north arc's). The break in the rim stays open; the figure in the middle stays a card (its statue) */
+function tglFount(VF,P5,q4,tx,ty){const G=gard,T=TILT;if(!G||!G.founts||!G.founts.length)return null;const L=G.founts.filter(F=>Math.hypot(F.cx-tx,F.cy-ty)<TGL.RG+FTN.R+2);if(!L.length)return null;
+  const g=T.flx,c=T.fl;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(T.p.M);const sv=ctx;ctx=g;try{for(const F of L){const A=ftnArt(F);for(const j of A.byRow.keys())ftnDrawRow(F,j,-1e9,1e9)}}finally{ctx=sv}
+  const R=FTN.R,RI=FTN.RI,h=FTN.H/16,N=72;
+  for(const F of L){const e=tglElev(F.cx,F.cy),Pt=(r,a)=>[F.cx+Math.cos(a)*r,F.cy+Math.sin(a)*r],top=(r,a)=>{const[x,y]=Pt(r,a);return P5(x,y+e,e+h,x,y-h)}/* its drawn spot: y as drawn (the ground's world row is y+e), up by its own height */,wall=(r,a,z,sg)=>{const[x,y]=Pt(r,a),ym=F.cy+sg*Math.abs(y-F.cy);return P5(x,y+e,z,x,ym-(z-e))};
+    for(let i=0;i<N;i++){const a0=i/N*2*Math.PI,a1=(i+1)/N*2*Math.PI;if(ftnGap((a0+a1)/2)<FTN.GW)continue;
+      q4(top(RI,a0),top(R,a0),top(R,a1),top(RI,a1),0,VF);q4(wall(R,a0,e,1),wall(R,a1,e,1),wall(R,a1,e+h,1),wall(R,a0,e+h,1),0,VF);q4(wall(RI,a0,e,-1),wall(RI,a1,e,-1),wall(RI,a1,e+h,-1),wall(RI,a0,e+h,-1),0,VF)}}
+  return c}
