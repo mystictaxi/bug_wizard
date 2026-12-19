@@ -229,7 +229,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   drawDoorways(vis);
   drawClosets(i0,i1,j0,j1);
   if(draw.late&&draw.late.length){for(const f of draw.late)f();draw.late.length=0}if(gard&&gard.mist){const sv=ctx;ctx.save();ctx.imageSmoothingEnabled=false;gDrawMist(0,i0,i1,1);ctx.restore();ctx=sv}/* the mist at the doors goes on after them, so it hangs in front of the wall's foot */
-  if(wallMain)ctx=wallMain;endWallLayer();if(!STB())drawBalcView();depthSpill();if(NESA&&gard)nesMoths(vis,0);/* moths fly: outdoors over the grass and everything on the ground */
+  if(wallMain)ctx=wallMain;endWallLayer();if(!STB())drawBalcView();depthSpill();if(NESA&&gard&&!(TILT.act&&TILT.free))nesMoths(vis,0)/* tilted, each moth is a card (tfAir) */;/* moths fly: outdoors over the grass and everything on the ground */
   
   for(const b of wallBugs){if(!vis(b.x,b.j,3)||!SEEN(b.x,b.j+1.05,b))continue;const x=X(b.x),y=Y(b.j)+TS-b.v*TS,s=TS*.14,a=Math.atan2(-b.vy,b.vx)||-1.57,w=Math.sin(b.step+b.ph)*s*.4,B=shadeAt(b.x,b.j+1.3);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.35+B*.65;ctx.strokeStyle='#05040a';ctx.lineWidth=1;legs(s,w,3,1.4);ctx.fillStyle='#0c0a14';ctx.beginPath();ctx.ellipse(0,0,s*1.2,s*.75,0,0,6.283);ctx.fill();ctx.fillStyle=`rgba(140,160,255,${.25*B})`;ctx.beginPath();ctx.ellipse(-s*.2,-s*.25,s*.5,s*.2,0,0,6.283);ctx.fill();ctx.restore()}
   if(BF)drawBossBody(0);

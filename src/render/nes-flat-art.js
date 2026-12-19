@@ -78,7 +78,7 @@ function nesCritPx(D,w,h,o,P){const{sdx,sdy,rimOn,lit,back,fl}=P;
 }
 function nesMoths(vis,sh=1){/* nes: the moths glow, so they are drawn over the dark as small sprites: blue wings that beat, a pale blue body, a black outline. Kept in the keep mask in their own blue (MOTH_BLUE), so the palette leaves them as drawn and the eye glow gives them its two-step halo (eye-glow.js) */
   const u=Math.max(1,Math.round(TS/16)),SN=v=>Math.round(v*dpr)/dpr/* whole canvas pixels: a part-covered pixel would blend and lose its colour */,OPEN=['.WW.WW.','WWWBWWW','.WWBWW.','..W.W..'],SHUT=['.......','..WBW..','.WWBWW.','..W.W..'];
-  const L=[];for(const m of mites){if(m.dead||m.kind!=='moth'||!vis(m.x,m.y)||!SEEN(m.x,m.y,m)||(gard&&!gInMap(m.x,m.y)))continue;L.push(m)}if(!L.length)return;
+  const L=[];for(const m of mites){if(m.dead||m.kind!=='moth'||TFL.one&&TFL.one!==m||!vis(m.x,m.y)||!SEEN(m.x,m.y,m)||(gard&&!gInMap(m.x,m.y)))continue;L.push(m)}if(!L.length)return;
   const one=()=>{ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.shadowBlur=0;if(sh)ctx.translate(shx,shy);for(const m of L){const G=Math.sin(t*34+m.ph)>0?OPEN:SHUT,px=SN(X(m.x))-3*u,py=SN(Y(m.y)-TS*.3)-2*u;
     ctx.fillStyle='#000';for(let r=0;r<4;r++)for(let c=0;c<7;c++)if(G[r][c]!=='.')for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])ctx.fillRect(px+(c+a)*u,py+(r+b)*u,u,u);
     for(let r=0;r<4;r++)for(let c=0;c<7;c++){const k=G[r][c];if(k==='.')continue;ctx.fillStyle=k==='B'?'#a8d4ff':MOTH_BLUE;ctx.fillRect(px+c*u,py+r*u,u,u)}}ctx.restore()};

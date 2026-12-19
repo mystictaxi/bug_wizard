@@ -31,7 +31,7 @@ function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.
   /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz]of draw.dq||[])sz?tfAdd(x,y,f,sz[0],sz[1],sz[2]):tfAdd(x,y,f,dz[0],dz[1],dz[2])/* an entry may say its card's size [half width, up, down] in tiles */;if(draw.dq)draw.dq.length=0;return 1}
 function tfAdd(x,y,fn,hw,ht,hb,o){if(Math.hypot(x-P.x,y-P.y)<TFL.R)TILT.bb.push(Object.assign({x,y,fn,hw,ht,hb},o))}
 /* the garden's rows while free: only the fallen leaves lie flat in the floor; everything else stands on cards, queued once */
-function tfGardenRow(j,i0,i1,j0){const T=TILT;if(!T.bbQ){T.bbQ=1;tfQueue()}ctx.save();ctx.imageSmoothingEnabled=false;if(LDG&&tglOk())ldgDrawRow(j,i0,i1,j0)/* real heights: the rock faces go into the ground image, laid on the walls (tilt-gl.js) */;gDrawLeaves(j);ctx.restore()}
+function tfGardenRow(j,i0,i1,j0){const T=TILT;if(!T.bbQ){T.bbQ=1;tfQueue()}ctx.save();ctx.imageSmoothingEnabled=false;if(LDG&&tglOk())ldgDrawRow(j,i0,i1,j0)/* real heights: the rock faces go into the ground image, laid on the walls (tilt-gl.js) */;TFL.air=1;gDrawLeaves(j);TFL.air=0;ctx.restore()}
 function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),R.w/2+2,R.d+6,1);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
@@ -41,7 +41,7 @@ function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;
   for(const T of(G.edgeT||[]).concat(ES,G.trees)){if((E.has(T)||T.es)&&(T.x+.5-P.x)*fx+(T.y+1-P.y)*fy<-1)continue;A(T.x+.5,T.y+1,()=>{gDrawTree(T);for(const S of gTreeArt(T).sl)gDrawTree(T,S)},9,13,4)}}
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
   if(draw.miteFn)for(const m of mites){if(m.dead||!SEEN(m.x,m.y,m))continue;if(m.kind==='milli'&&!m.skin&&m.tr){tfMilli(m,A);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1)}
-  tfStriders(A);
+  tfStriders(A);tfAir(A);
   if(typeof rollers!=='undefined')for(const e of rollers)if(SEEN(e.x,e.y,e))A(e.x,e.y,()=>drawRoller(e),2,2.5,1);
   /* the grass and weeds stand too, each tuft on its own, rooted where it grows, so he sorts against every blade (gDrawGrass(j,i+1,i-1) draws tile i alone; its draws are caught, not drawn) */
   {const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R)),sv=ctx,rec=[],x0=X(0),y0=Y(0),tx=X(1)-x0,ty=Y(1)-y0;
@@ -100,3 +100,11 @@ function tfEdgeS(G){if(!G.forest||!G.edgeT||!G.rect)return[];if(G.edgeTS&&G.edge
   for(let d=0;d<2;d++)for(let x=rx-3;x<rx+rw+3;x+=2+Math.floor(rn()*2)){const cx=Math.max(0,Math.min(W-1,x));let ys=-1;for(let y=H-1;y>=0;y--)if(solid[cx+y*W]!==12){ys=y;break}const j=Math.floor(rn()*2),s=TS0[TK[Math.floor(rn()*TK.length)]];if(ys<ry)continue;
     L.push({x,y:ys+2+2*d+j,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo:0,es:1,lx:Math.min(rx+rw-.5,Math.max(rx+.5,x+.5)),ly:Math.min(ry+rh-.5,ys+.5)})}
   return G.edgeTS=L}
+
+/* what drifts in the air (falling leaves, spore motes, the crags' blown spores, moths): each on its own little card standing at the spot under it, drawn up at its height, so it hangs in the 3D view instead of lying flat on the ground image. TFL.one picks the one thing a draw call draws; TFL.air keeps the airborne ones out of the ground image */
+function tfSkip(o){return TFL.one?TFL.one!==o:!!(TFL.air&&o.z>0)}
+function tfAir(A){const G=gard;if(!G)return;const u=Math.max(1,Math.round(TS/16)),one=(o,f)=>()=>{TFL.one=o;try{f()}finally{TFL.one=null}},lv=j=>NESA?gDrawLeavesN(j,u):gDrawLeaves(j);
+  const card=(o,x,y,z)=>{if(!(z>0)||!gInMap(x,y))return;A(x,y,one(o,()=>lv(Math.floor(y))),.4,z+.5,.3)};
+  if(NESA)for(const d of dust)if(d.x!==-99){const k=Math.floor(d.x)+Math.floor(d.y)*W;if(k>=0&&k<N&&spore[k]>=.05)card(d,d.x,d.y,Math.max(.01,d.z))}
+  for(const L of G.leaves)card(L,L.x,L.y,L.z);for(const a of G.air||[])card(a,a.x,a.y,Math.max(.01,a.z));
+  if(NESA)for(const m of mites)if(!m.dead&&m.kind==='moth'&&SEEN(m.x,m.y,m))A(m.x,m.y,one(m,()=>nesMoths(()=>true,0)),.5,1,.3)}
