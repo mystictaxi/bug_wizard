@@ -4331,7 +4331,7 @@ cv.addEventListener('pointermove',e=>{const L=TFL.look;if(!L||e.pointerId!==L.id
    depth of its foot (a little toward the camera), so what lies in front of its foot on the ground never cuts it.
    Every point's texture spot is its 3/4 screen spot: (x, y - height). At the start of the tip the heights are folded back into the screen
    (sheared), so the move from top-down is seamless. Needs WebGL2; without it the flat-card view (tfEnd) is used. */
-const TGL={on:1,snap:1/* his pixels whole */,up:1/* the next whole size up from where the lens sits (closer); 0: the nearest */,bias:.6/* tiles a card's depth is pulled toward the camera */,RG:16/* tiles of ground round him */,AW:1024/* card atlas width */,gl:null,bad:0,eP:null};
+const TGL={on:1,snap:1/* his pixels whole */,up:.5/* how far past the nearest smaller whole size the lens goes: 1 the next whole size (closer), .5 half way (not pixel-perfect); 0: the nearest */,bias:.6/* tiles a card's depth is pulled toward the camera */,RG:16/* tiles of ground round him */,AW:1024/* card atlas width */,gl:null,bad:0,eP:null};
 function tglOk(){if(!TGL.on||TGL.bad)return false;if(TGL.gl)return true;try{tglInit()}catch(e){TGL.bad=1;if(window.TGLDBG)console.log('tgl init',e.message);return false}return!!TGL.gl}
 /* it draws in the CRT pass's own GL context, into textures that pass reads straight away: the tilted frame never comes back off the graphics card
    (that round trip, every frame, was what made it slow). With the look switched to plain, the frame is read back the slow way (tglBack). */
