@@ -54,12 +54,12 @@ function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F,rn=Math.random;for(let k=
 // does a box (in tiles) cover any of a face?
 function ldgHits(x0,y0,x1,y1){for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(W-1,Math.floor(x1));x++){const k=x+y*W;if(LDG.F[k]&&!LDG.RP[k])return true}return false}
 // may a walker go from tile a to the next tile b? 0 no, 1 yes, 2 yes: off a lip (a drop)
-function ldgOk(a,b){if(grandMask&&(grandMask[a]||grandMask[b])&&!LDG.F[a]&&!LDG.F[b])return 1;/* a platform and its steps (the abbey's) stand outside the ledge grid's ground: walk them, never hop */const r=ldgOk0(a,b);if(!r&&LDG.cl&&!LDG.F[a]&&!LDG.F[b]&&LDG.E[b]-LDG.E[a]===1)return 1;/* LDG.cl (the crags): a bank one step high you can climb back up */return r}
+function ldgOk(a,b){if(HLT&&HLT.hi&&(LDG.F===HLT.F||LDG.F===HLT.F2)&&(HLT.br[a]>>(HLT.hi-1)&1)&&!(HLT.br[b]>>(HLT.hi-1)&1)&&hlLv(b)!==hlLv(a))return 0;/* a bridge's rails: off it only onto ground as high as it (its landings), never over the side */if(HLT&&HLT.hs&&(LDG.F===HLT.F||LDG.F===HLT.F2)&&(HLT.hs[a]||HLT.hs[b])){if(LDG.F[b]&&!HLT.hs[b])return 0;const d=hlLv(b)-hlLv(a);return Math.abs(d)<=2?1:d<0?2:0}/* the highlands' rock terraces: hop up or down a tile at a time */if(grandMask&&(grandMask[a]||grandMask[b])&&!LDG.F[a]&&!LDG.F[b])return 1;/* a platform and its steps (the abbey's) stand outside the ledge grid's ground: walk them, never hop */const r=ldgOk0(a,b);if(!r&&LDG.cl&&!LDG.F[a]&&!LDG.F[b]&&LDG.E[b]-LDG.E[a]===1)return 1;/* LDG.cl (the crags): a bank one step high you can climb back up */return r}
 function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(RP[a]||RP[b])return F[b]&&!RP[b]?0:1;
   if(F[b]){if(F[a])return 1;const d=b-a;return(d>=W-1&&d<=W+1||d===1||d===-1)/* sideways too: where the lip jogs a row, its face stands beside the upper ground (owner, Dec 9: "can't jump off diagonal ledges") */&&E[a]>E[b]?2:0}
   if(F[a])return E[b]<=E[a]?1:0;return E[b]>E[a]?0:E[b]<E[a]?2:1}
 // the player: walking (or knocked) off a lip is a hop out and down to the foot
-function ldgPlayer(a,b,dt){if(!LDG)return;
+function ldgPlayer(a,b,dt){if(!LDG)return;hlTier(a,b);
   if(P.drop){const D=P.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);P.x=D.x0+D.dx*s;P.y=D.y0+(D.y1-D.y0)*(D.lin?s:s*s);P.vx=P.vy=0;/* lin: a level hop (stepping stones) */
     if(s>=1){P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]?'#424c98':'#55536a',s:rnd(.06,.12)});/* a puff of dust, or a splash landing in water */
       shake=Math.max(shake,.1+.08*D.h);if(D.bog){sfx('stepmud');burst(P.x,P.y+.2,10,'#6a7a2a',3)}if(D.h>=LDG_HURT){hurtPlayer(2);P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
@@ -78,7 +78,8 @@ function ldgPlayer(a,b,dt){if(!LDG)return;
     peb((b%W)-(a%W),b>=a+W-1?1:0);return}
   P.lipT=0;
   let k=b;while(LDG.F[k]&&!LDG.RP[k])k+=W;const h=LDG.F[b]?LDG.FH[b]:LDG.E[a]-LDG.E[b],T=.2+.11*h;
-  P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1:LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
+  let y1=LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y;if(HLT&&!LDG.F[b]&&(b%W)!==(a%W)&&Math.floor(b/W)>=Math.floor(a/W)){/* the highlands: off a cap's side you fall its whole height */const bx=b%W,y0=Math.floor(P.y);for(let r=y0+h;r>y0;r--){const q=bx+r*W;if(!LDG.F[q]&&!solid[q]&&LDG.E[q]===LDG.E[b]&&!(HLT.hs&&HLT.hs[q])){y1=P.y+(r-y0);break}}}
+  P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
 // bugs and the ledges: they crawl up and down a face, slowly (ldgMite; ldgDropM is a hop down, unused now)
 function ldgMite(m,dt){const F=LDG.F,RP=LDG.RP,a=Math.floor(m.pbx)+Math.floor(m.pby)*W,b=Math.floor(m.x)+Math.floor(m.y)*W;
   if(a!==b){const k=ldgOk(a,b);
