@@ -1,0 +1,17 @@
+{
+  "title": "Tilt camera: long bodies in perspective",
+  "note": "Each segment of the forest centipede and the millipede goes on its own row's card, so the body shrinks into the distance and the near segments cover the far ones. Unlit, to see the shapes.",
+  "map": "forest",
+  "view": "full",
+  "zoom": 0.6,
+  "each": "UNLIT=1;P.d8=6;mites.length=0;salas.length=0;rollers.length=0;spawnSmall('gmilli',P.x+1.5,P.y-3,null);{const m=mites[mites.length-1];m.pin=1;m.x=P.x+1.5;m.y=P.y-3;m.ph=0;window.GM=m};spawnSmall('milli',P.x-2,P.y-1.5,null);{const m=mites[mites.length-1];m.pin=1;m.sp=0;m.x=P.x-2;m.y=P.y-1.5;window.MM=m};window.GT=(m,h)=>{m.h=h;const n=(m.segN||7)*3,sg=.06*(m.sc||1);m.tr=[];for(let q=n;q>=1;q--)m.tr.push([m.x-Math.cos(h)*q*sg,m.y-Math.sin(h)*q*sg])}",
+  "rows": [
+    {"label": "heading north (body trails toward you)", "js": "GT(GM,-Math.PI/2);GT(MM,-Math.PI/2)"},
+    {"label": "crossing east", "js": "GT(GM,0);GT(MM,0)"}
+  ],
+  "cols": [
+    {"label": "top-down", "js": "TILT.to=0;TILT.u=0"},
+    {"label": "tilted", "js": "TILT.to=1;TILT.u=1;TILT.dur=1e9"}
+  ],
+  "settle": 2
+}
