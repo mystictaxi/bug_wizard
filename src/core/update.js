@@ -8,6 +8,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
   // player
   let ix=0,iy=0;if(keys.has('a')||keys.has('arrowleft'))ix--;if(keys.has('d')||keys.has('arrowright'))ix++;if(keys.has('w')||keys.has('arrowup'))iy--;if(keys.has('s')||keys.has('arrowdown'))iy++;
   if(joy){const jx=joy.x-joy.sx,jy=joy.y-joy.sy,l=Math.hypot(jx,jy);if(l>6){const k=Math.min(1,l/50);ix=jx/l*k;iy=jy/l*k}}
+  if(PAD.on&&(PAD.ix||PAD.iy)){ix=PAD.ix;iy=PAD.iy}/* game controller's left stick (src/ui/gamepad.js) */
   {const r=tiltInput(ix,iy);ix=r[0];iy=r[1]}/* free look: the stick is the camera's way round */if(window.BOT){const b=window.BOT(dt);if(b){ix=b[0];iy=b[1]}}if(PUBM&&PUB){[ix,iy]=pubMove(dt)}/* the pub: no control, the scene moves him */if(introT>0){introT-=dt;ix=iy=0}if(P.cocoon){P.cocoon.ix=ix;P.cocoon.iy=iy;ix=iy=0}const il=Math.hypot(ix,iy);
   if(P.cocoon&&deathT<=0&&state==='play'){/* wrapped: the world holds still (no bugs, no theft clock) until you burn yourself free */cocoonTick(dt);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);camX+=(P.x-camX)*Math.min(1,dt*8);camY+=(P.y-52/TS-.9-camY)*Math.min(1,dt*8);return}if(il>1){ix/=il;iy/=il}P.ix=ix;P.iy=iy;/* the way he's being steered: his facing follows it, not a wall's push back */
   updateFloor(dt);updateNests(dt);updateFolk(dt);

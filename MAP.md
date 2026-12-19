@@ -215,7 +215,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player/death-reset.js` | 19 | RS, rsCopy, RS_LISTS, rsSnap, rsWake |
 | `player/candle.js` | 77 | CND, CNDL, cndOn, cndReset, cndGround, cndFoeNear, cndWhy, cndCan, cndNear, cndPlant, cndTake, cndDeath, cndWake, cndTick, CND_K, CND_DISH, cndH, cndArt, cndFlame, cndDraw, cndQueue, cndIcon, cndPanel |
 | `player/poison.js` | 46 | POIS, poisOn, poisArea, poisWade, poisRate, poisTick, POIS_HARSH, POIS_FLASH, poisFlashOn, poisHarsh, poisKit, poisTake, poisScatter, POIS_COL, poisPanel, poisKitsRow |
-| `core/update.js` | 128 | update |
+| `core/update.js` | 129 | update |
 | `core/update-player.js` | 22 | updFloor, updGait |
 | `creatures/creatures-update.js` | 94 | updMites, updFoes, updCents |
 | `fx/flame-jets.js` | 18 | updJets |
@@ -370,6 +370,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ui/bestiary.js` | 29 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
 | `ui/bestiary-ui.js` | 61 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, ovAct, ovMenu, endJoy, SPD, setSchem |
+| `ui/gamepad.js` | 49 | PAD, PAD_K, padKey, padOvItems, padOvFocus, padOvMove, padOvPress, padStep, padPoll |
 | `modes/bench.js` | 15 | — |
 | `pub/opening.js` | 4 | — |
 | `pub/talk-lines.js` | 34 | TALK |

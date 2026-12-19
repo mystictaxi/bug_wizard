@@ -58,6 +58,7 @@ body.pub #bar{display:none}
 .card ul{text-align:left;margin:12px auto;padding-left:20px;max-width:420px;font-size:15px}
 .card li{margin:6px 0}
 .card.wide{max-width:900px;width:100%}.bst{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin:14px 0 4px;text-align:left}.bse{display:flex;gap:12px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(201,161,74,.18)}.bsp{flex:0 0 112px;height:112px;display:flex;align-items:center;justify-content:center;background:#24262f;border-radius:8px;box-shadow:inset 0 0 18px rgba(0,0,0,.6)}.bsp img{image-rendering:pixelated}.bst2 b{font:700 17px Cinzel,serif;color:#e6d3a8}.bst2 small{display:block;font-size:12px;opacity:.6;margin:1px 0 4px}.bst2 p{margin:0 0 4px;font-size:13px;opacity:.8}.bst2 ul{margin:0;padding-left:16px;font-size:13px;max-width:none}.bst2 li{margin:2px 0}
+.padf{outline:3px solid #6fa8dc;outline-offset:3px}
 .card .go{cursor:pointer;display:inline-block;margin-top:12px;padding:14px 26px;border-radius:12px;background:#c9a14a;color:#1a1208;font-weight:700}
 #modes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.card .go.mode{display:flex;flex-direction:column;gap:3px;min-width:140px}.card .go.mode small{font-weight:500;font-size:12px;opacity:.75}.nzr{display:flex;gap:6px;margin-top:4px}.nzr b{flex:1;text-align:center;font-size:12px;font-weight:700;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);cursor:pointer}.nzr b:hover{background:rgba(255,255,255,.2)}.card .go.watch{background:#1e2a3a;color:#bfe0ff;box-shadow:inset 0 0 0 2px #5a7ab0}.card .go.hard{background:#3a3560;color:#f2d68a;box-shadow:inset 0 0 0 2px #c9a14a}.card .go.level{background:#1c1838;color:#c9b8ff;box-shadow:inset 0 0 0 2px #8a78e0}
 .card .note{font-size:13px;opacity:.6;margin-top:12px}.bench{margin:12px auto 4px;border-collapse:collapse;font-size:14px}.bench td,.bench th{padding:3px 10px;text-align:right;white-space:nowrap}.bench th{font-size:12px;opacity:.7;font-weight:600}.bench .no{color:#ff7a5a}.bench .ok{color:#9fe6a0}.card textarea.bres{width:100%;max-width:420px;height:70px;margin-top:10px;font:11px monospace;background:#0b0c18;color:#c8cce0;border:1px solid #333a5a}
@@ -5935,6 +5936,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
   // player
   let ix=0,iy=0;if(keys.has('a')||keys.has('arrowleft'))ix--;if(keys.has('d')||keys.has('arrowright'))ix++;if(keys.has('w')||keys.has('arrowup'))iy--;if(keys.has('s')||keys.has('arrowdown'))iy++;
   if(joy){const jx=joy.x-joy.sx,jy=joy.y-joy.sy,l=Math.hypot(jx,jy);if(l>6){const k=Math.min(1,l/50);ix=jx/l*k;iy=jy/l*k}}
+  if(PAD.on&&(PAD.ix||PAD.iy)){ix=PAD.ix;iy=PAD.iy}/* game controller's left stick (src/ui/gamepad.js) */
   {const r=tiltInput(ix,iy);ix=r[0];iy=r[1]}/* free look: the stick is the camera's way round */if(window.BOT){const b=window.BOT(dt);if(b){ix=b[0];iy=b[1]}}if(PUBM&&PUB){[ix,iy]=pubMove(dt)}/* the pub: no control, the scene moves him */if(introT>0){introT-=dt;ix=iy=0}if(P.cocoon){P.cocoon.ix=ix;P.cocoon.iy=iy;ix=iy=0}const il=Math.hypot(ix,iy);
   if(P.cocoon&&deathT<=0&&state==='play'){/* wrapped: the world holds still (no bugs, no theft clock) until you burn yourself free */cocoonTick(dt);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);camX+=(P.x-camX)*Math.min(1,dt*8);camY+=(P.y-52/TS-.9-camY)*Math.min(1,dt*8);return}if(il>1){ix/=il;iy/=il}P.ix=ix;P.iy=iy;/* the way he's being steered: his facing follows it, not a wall's push back */
   updateFloor(dt);updateNests(dt);updateFolk(dt);
@@ -15376,6 +15378,55 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='m'){setMute(!
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='q'){burnHeld=false;updBtns()}});
 addEventListener('blur',()=>{keys.clear();joy=null;if(mouse&&mouse.held){mouse.held=0;burnHeld=false}});
 {const b=document.body,kb=v=>{if(b.classList.contains('kb')===v)return;b.classList.toggle('kb',v);resize()};b.classList.toggle('kb',matchMedia('(any-hover:hover),(any-pointer:fine)').matches||!('ontouchstart' in window));addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kb(false);else if(e.pointerType==='mouse')kb(true)},true);addEventListener('keydown',()=>kb(true),true)}
+/* ---------- game controller (standard mapping: Xbox / PlayStation / Switch Pro in a browser) ----------
+   Left stick: move (analog). D-pad: move, and steps through menus. Right stick: turns the camera in the low view outdoors.
+   A: action. B: bomb. X or RT: burn (held). Y: swap weapon. LB: shield. RB: low/top view. Start or Back: pause.
+   Buttons are fed to the game as the matching keys, so every screen that reads the keyboard (pause panel, cart ride,
+   talk, game over) works as it does with keys; the stick's analog push goes straight into the move (PAD.ix/iy). */
+const PAD={on:0,ix:0,iy:0,dead:.22,turn:1/* right stick: camera turn at full push, x TFL.spd */,held:{},rep:{},foc:null,last:0,
+  /* button index -> key in play */play:{0:'e',1:' ',2:'q',7:'q',3:'tab',4:'f',5:'y',9:'escape',8:'escape',12:'arrowup',13:'arrowdown',14:'arrowleft',15:'arrowright'},
+  /* in the pause panel and the game-over card */menu:{0:'enter',1:'escape',9:'escape',8:'escape',12:'arrowup',13:'arrowdown',14:'arrowleft',15:'arrowright'}};
+const PAD_K={arrowup:'ArrowUp',arrowdown:'ArrowDown',arrowleft:'ArrowLeft',arrowright:'ArrowRight',tab:'Tab',escape:'Escape',enter:'Enter'};
+function padKey(type,key){dispatchEvent(new KeyboardEvent(type,{key:PAD_K[key]||key,bubbles:true,cancelable:true}))}
+/* the title, pause menu and end cards: move a highlight over the card's buttons, A presses it */
+function padOvItems(){return[...ov.querySelectorAll('.nzr b,.go,[data-bact],[data-bench],[data-act]')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&el.offsetParent!==null})}
+function padOvFocus(el){if(PAD.foc)PAD.foc.classList.remove('padf');PAD.foc=el;if(el){el.classList.add('padf');el.scrollIntoView({block:'nearest'})}}
+function padOvMove(dx,dy){const it=padOvItems();if(!it.length)return;let cur=PAD.foc&&it.includes(PAD.foc)?PAD.foc:null;if(!cur){padOvFocus(it[0]);return}
+  const c=cur.getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;let best=null,bd=1e9;
+  for(const el of it){if(el===cur)continue;const r=el.getBoundingClientRect(),x=r.left+r.width/2-cx,y=r.top+r.height/2-cy,along=x*dx+y*dy;if(along<=4)continue;const d=along+Math.abs(x*dy-y*dx)*2.5;if(d<bd){bd=d;best=el}}
+  if(best)padOvFocus(best)}
+function padOvPress(){const el=PAD.foc&&padOvItems().includes(PAD.foc)?PAD.foc:null;if(!el){padOvMove(0,1);return}if(typeof unlockAudio==='function')unlockAudio();ovAct({target:el})}
+/* a stick or d-pad held in a menu steps once, then repeats */
+function padStep(id,on,now,go){if(!on){delete PAD.rep[id];return}const r=PAD.rep[id];if(!r){PAD.rep[id]=now+380;go();return}if(now>=r){PAD.rep[id]=now+130;go()}}
+function padPoll(now){requestAnimationFrame(padPoll);const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g&&g.connected&&g.buttons.length>9):null;
+  const dt=Math.min(.05,(now-(PAD.last||now))/1000);PAD.last=now;
+  if(!gp){if(PAD.on){PAD.on=0;PAD.ix=PAD.iy=0;for(const b in PAD.held)padKey('keyup',PAD.held[b]);PAD.held={}}return}PAD.on=1;
+  const ax=i=>{const v=gp.axes[i]||0;return Math.abs(v)<PAD.dead?0:(v-Math.sign(v)*PAD.dead)/(1-PAD.dead)},bt=i=>{const b=gp.buttons[i];return!!b&&(b.pressed||b.value>.5)};
+  const lx=ax(0),ly=ax(1),rx=ax(2),ovOn=!ov.classList.contains('hide'),play=state==='play'&&!ovOn;
+  /* the move: analog, read by update() beside the touch stick */
+  PAD.ix=play?lx:0;PAD.iy=play?ly:0;
+  /* right stick: the camera's way round in the low view (outdoors) */
+  if(play&&rx&&typeof TILT!=='undefined'&&TILT.free&&TILT.to&&TILT.k>=.999){TFL.yaw+=rx*TFL.spd*PAD.turn*dt;tfFace()}
+  if(ovOn&&state!=='play'){/* a card is up: move the highlight, A presses, B / Start back out */
+    for(const b in PAD.held){padKey('keyup',PAD.held[b]);delete PAD.held[b]}
+    const sx=Math.abs(lx)>.5?Math.sign(lx):0,sy=Math.abs(ly)>.5?Math.sign(ly):0;
+    padStep('h',sx||bt(14)||bt(15),now,()=>padOvMove(sx||(bt(15)?1:-1),0));padStep('v',sy||bt(12)||bt(13),now,()=>padOvMove(0,sy||(bt(13)?1:-1)));
+    const a=bt(0),bk=bt(1)||bt(9)||bt(8);if(a&&!PAD.ovA)padOvPress();PAD.ovA=a;
+    if(bk&&!PAD.ovB&&state!=='title'){padKey('keydown','escape');padKey('keyup','escape')}PAD.ovB=bk;
+    return}if(!bt(0))PAD.ovA=false;if(!(bt(1)||bt(9)||bt(8)))PAD.ovB=false;/* a press that closed a card isn't also a press in play */
+  if(PAD.foc){PAD.foc.classList.remove('padf');PAD.foc=null}
+  const map=play?PAD.play:PAD.menu,want={};
+  for(const i in map)if(bt(+i))want[map[i]]=1;
+  if(!play){/* pause panel: the left stick steps like the d-pad */const sx=Math.abs(lx)>.5?Math.sign(lx):0,sy=Math.abs(ly)>.5?Math.sign(ly):0;
+    padStep('sx',sx,now,()=>{padKey('keydown',sx>0?'arrowright':'arrowleft');padKey('keyup',sx>0?'arrowright':'arrowleft')});
+    padStep('sy',sy,now,()=>{padKey('keydown',sy>0?'arrowdown':'arrowup');padKey('keyup',sy>0?'arrowdown':'arrowup')})}
+  for(const k in PAD.held)if(!want[k]){padKey('keyup',k);delete PAD.held[k]}
+  if(PAD.ovA)delete want.e;if(PAD.ovB){delete want[' '];delete want.escape}
+  for(const k in want)if(!(k in PAD.held)){PAD.held[k]=k;padKey('keydown',k);PAD.rep['d'+k]=now+380}
+  else if(!play&&k.startsWith('arrow')){/* d-pad held in the panel: repeat */padStep('d'+k,1,now,()=>{padKey('keydown',k)})}
+  for(const id in PAD.rep)if(id[0]==='d'&&!want[id.slice(1)])delete PAD.rep[id]}
+addEventListener('gamepadconnected',()=>{if(!PAD.poll){PAD.poll=1;requestAnimationFrame(padPoll)}});
+if(navigator.getGamepads&&[...navigator.getGamepads()].some(g=>g)){PAD.poll=1;requestAnimationFrame(padPoll)}
 // #bench: Level 1 during a swarm. The bot starts next to a nest; the swarm is filled to 130 bugs and held there, and after a few seconds' settling real frame times are recorded for 20s, the player kept alive. Then the page reloads as #bench&cpu and does it again, and both runs are shown
 if(/(^|[#&])bench\b/.test(location.hash)){const gpu=!/(^|[#&])cpu\b/.test(location.hash),PH=[['Level 1 swarm',1,0]],out=[];let res={};
   if(!gpu){try{res=JSON.parse(sessionStorage.getItem('wx_bench')||'{}')}catch(e){}}
