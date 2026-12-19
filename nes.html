@@ -4184,7 +4184,7 @@ if(TILT.to)TILT.u=1;
 function tiltPre(){const T=TILT,now=performance.now(),dt=Math.min(.05,T.last?(now-T.last)/1000:0);T.last=now;
   T.u=Math.max(0,Math.min(1,T.u+(T.to?1:-1)*dt/T.dur));const u=T.u;T.k=u*u*u*(u*(u*6-15)+10);T.dy=0;T.act=0;T.free=typeof gard!=='undefined'&&!!gard;tfTick(dt);
   {/* the torch reaches further as the view tips (it lights more of what you see) */if(NTR!==T.ntrS)T.ntrB=NTR;NTR=T.ntrB*(1+(T.light-1)*T.k);T.ntrS=NTR}
-  {/* the night's closing-in edges (#fx) lift as the view tips, so the sky reads */const fx=T.fx||(T.fx=document.getElementById('fx'));if(fx){const o=T.k>0?(1-.85*T.k).toFixed(3):'';if(fx.style.opacity!==o)fx.style.opacity=o}}
+  {/* the night's closing-in edges (#fx) lift as the view tips, so the sky reads */const fx=T.fx||(T.fx=document.getElementById('fx'));if(fx){const o=T.k>0&&TSKY.on?(1-.85*T.k).toFixed(3):'';/* only with the sky on: lifted, the whole view looked washed out */if(fx.style.opacity!==o)fx.style.opacity=o}}
   if(T.k<=0||state!=='play'&&state!=='paused'||STUDIO||SCHEM||!(TS>0))return;T.act=1;
   /* lean the view north, snapped to whole device pixels (free look outdoors: centred, it may face any way) */if(!T.free){T.dy=Math.round(T.k*T.lead*TS*dpr)/(TS*dpr);camY-=T.dy}}
 function tiltPost(){if(TILT.dy){camY+=TILT.dy}}
@@ -4266,7 +4266,7 @@ function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.
   T.main=ctx;T.bbOn=1;T.bbQ=0;T.bb=[];/* the depth queue (salamanders, dragonflies, the flame, doors...) goes on cards too */for(const[r,f,x,y]of draw.dq||[])tfAdd(x,y,f,6,6,4);if(draw.dq)draw.dq.length=0;return 1}
 function tfAdd(x,y,fn,hw,ht,hb,o){if(Math.hypot(x-P.x,y-P.y)<TFL.R)TILT.bb.push(Object.assign({x,y,fn,hw,ht,hb},o))}
 /* the garden's rows while free: only the fallen leaves lie flat in the floor; everything else stands on cards, queued once */
-function tfGardenRow(j,i0,i1,j0){const T=TILT;if(!T.bbQ){T.bbQ=1;tfQueue()}ctx.save();ctx.imageSmoothingEnabled=false;gDrawLeaves(j);ctx.restore()}
+function tfGardenRow(j,i0,i1,j0){const T=TILT;if(!T.bbQ){T.bbQ=1;tfQueue()}ctx.save();ctx.imageSmoothingEnabled=false;if(LDG&&tglOk())ldgDrawRow(j,i0,i1,j0)/* real heights: the rock faces go into the ground image, laid on the walls (tilt-gl.js) */;gDrawLeaves(j);ctx.restore()}
 function tfQueue(){const G=gard,A=tfAdd;
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),R.w/2+2,R.d+6,1);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
@@ -4284,14 +4284,14 @@ function tfQueue(){const G=gard,A=tfAdd;
   /* the mist: each bank its own card */if(G.mist)for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
   /* the ledges' rock faces are walls fixed in the world: one a column, standing at its foot, drawn in upright strips with perspective */
   /* where the lip jogs, the column that juts further south shows its side too: a wall across the step between the two feet, faced with that column's rock */
-  if(LDG)for(const R of LDG.runs)for(let x=R.x0;x<=R.x1;x++){if(Math.abs(x-P.x)>TFL.R)continue;const ci=x-R.x0,l=R.L[ci],f=l+1+R.h,col=(c,l,f)=>()=>ldgDrawRow(l-1,c+1,c-1,-999);
+  if(LDG&&!tglOk())for(const R of LDG.runs)for(let x=R.x0;x<=R.x1;x++){if(Math.abs(x-P.x)>TFL.R)continue;const ci=x-R.x0,l=R.L[ci],f=l+1+R.h,col=(c,l,f)=>()=>ldgDrawRow(l-1,c+1,c-1,-999);
     A(x+.5,f,col(x,l,f),.5,R.h+3,.4,{wall:[x,f,x+1,f]});if(x<R.x1){const l2=R.L[ci+1],f2=l2+1+R.h;if(f2!==f){const s=f2>f?x+1:x,ls=f2>f?l2:l;A(s+.5,Math.max(f,f2),col(s,ls),.5,R.h+3,.4,{wall:[x+1,f,x+1,f2]})}}}
   /* his card stands where his boots touch the ground, half a tile below P.y, so the grass sorts against his feet, not his middle */
-  A(P.x,P.y+.5,()=>{const d=P.d8;P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,4,.5,{me:1})}
+  A(P.x,P.y+.5,()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,4,.5,{me:1})}
 /* after the row pass: the frame so far is the floor; turn it, lay it back, then the cards far to near.
    All of it is drawn into a small buffer whose pixel is one art pixel at his distance (TILT.lo), then blown up whole: so he is always
    exactly his sprite, and near or far everything shares one pixel grid, as the old consoles drew it. */
-function tfEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,u=TFL.lo?p.Z*tsd/16:1,bw=Math.ceil(w/u),bh=Math.ceil(h/u);ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
+function tfEnd(){if(tglOk())return tglEnd();const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,u=TFL.lo?p.Z*tsd/16:1,bw=Math.ceil(w/u),bh=Math.ceil(h/u);ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
   if(!T.lo){T.lo=document.createElement('canvas');T.lox=T.lo.getContext('2d')}if(T.lo.width!==bw||T.lo.height!==bh){T.lo.width=bw;T.lo.height=bh}const B=T.lox;
   T.flx.setTransform(1,0,0,1,0,0);T.flx.clearRect(0,0,w,h);T.flx.drawImage(cv,0,0);
   const r=T.scx;r.setTransform(1,0,0,1,0,0);r.clearRect(0,0,w,h);r.translate(p.px,p.py);r.rotate(-Math.atan2(p.sn,p.cs));r.translate(-p.px,-p.py);r.imageSmoothingEnabled=false;r.drawImage(T.fl,0,0);r.setTransform(1,0,0,1,0,0);
@@ -4319,6 +4319,78 @@ cv.addEventListener('pointerdown',e=>{const T=TILT;if(e.pointerType==='mouse'||s
   const hx=x-HUDX;if((hudCorner.b||[]).some(b=>hx>=b.x&&hx<=b.x+b.w&&y>=b.y&&y<=b.y+b.h))return;e.preventDefault();e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}TFL.look={id:e.pointerId,x}},{capture:true});
 cv.addEventListener('pointermove',e=>{const L=TFL.look;if(!L||e.pointerId!==L.id)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left;if(TILT.k>=.999){TFL.yaw+=(x-L.x)*TFL.drag;tfFace()}L.x=x},{capture:true});
 {const up=e=>{if(TFL.look&&e.pointerId===TFL.look.id)TFL.look=null};cv.addEventListener('pointerup',up,{capture:true});cv.addEventListener('pointercancel',up,{capture:true})}
+/* Free look with real heights (test), outdoors: the tilted view drawn in 3D with a depth buffer, like the old first-person shooters.
+   The ground is the frame as drawn top-down (ground, water, the ledges' rock faces, the light layer). Each tile of it is laid at its true height:
+   a terrace tile drawn at screen row y with elevation e is the world cell y+e, up e tiles (the 3/4 view draws height as a shift up the screen).
+   Where two cells differ in height a wall stands between them; a south-facing one shows the rock face as drawn, the others take the rock
+   of the face below them. Standing things (tilt-free.js cards) are upright quads facing the camera, rooted at their cell's height; each takes the
+   depth of its foot (a little toward the camera), so what lies in front of its foot on the ground never cuts it.
+   Every point's texture spot is its 3/4 screen spot: (x, y - height). At the start of the tip the heights are folded back into the screen
+   (sheared), so the move from top-down is seamless. Needs WebGL2; without it the flat-card view (tfEnd) is used. */
+const TGL={on:1,bias:.6/* tiles a card's depth is pulled toward the camera */,RG:16/* tiles of ground round him */,AW:2048/* card atlas width */,gl:null,bad:0,eP:null};
+function tglOk(){if(!TGL.on||TGL.bad)return false;if(TGL.gl)return true;try{tglInit()}catch(e){TGL.bad=1;return false}return!!TGL.gl}
+function tglInit(){const c=document.createElement('canvas'),gl=c.getContext('webgl2',{alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl){TGL.bad=1;return}
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
+in vec3 aP;in vec2 aT;in float aD;uniform mat4 uM;uniform vec4 uF;uniform vec3 uG;out vec2 vT;out float vD;out float vG;
+void main(){gl_Position=uM*vec4(aP,1.);vT=aT;vD=aD;float dx=aP.x-uF.x,dy=aP.y-uF.y,fw=dx*uF.w-dy*uF.z;vG=clamp((fw-uG.x)/uG.y,0.,1.)*uG.z;}`));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec2 vT;in float vD;in float vG;uniform sampler2D uS;uniform int uC;out vec4 o;
+void main(){float fd=uC==1?vD:gl_FragCoord.z;if(vT.x<0.||vT.y<0.||vT.x>1.||vT.y>1.){if(uC==1)discard;o=vec4(0.,0.,0.,1.);gl_FragDepth=fd;return;}
+vec4 c=texture(uS,vT);if(c.a<.5)discard;o=vec4(c.rgb*(1.-vG),1.);gl_FragDepth=fd;}`));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
+  const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
+  const at=document.createElement('canvas');at.width=TGL.AW;at.height=256;
+  Object.assign(TGL,{c,gl,pr,ts:tex(),ta:tex(),buf:gl.createBuffer(),at,atx:at.getContext('2d'),L:{P:gl.getAttribLocation(pr,'aP'),T:gl.getAttribLocation(pr,'aT'),D:gl.getAttribLocation(pr,'aD')},
+    U:{M:gl.getUniformLocation(pr,'uM'),F:gl.getUniformLocation(pr,'uF'),G:gl.getUniformLocation(pr,'uG'),S:gl.getUniformLocation(pr,'uS'),C:gl.getUniformLocation(pr,'uC')}})}
+/* the world's heights: cell (x,Y) is the terrace (or ground) a top-down tile (x,Y-e) shows; cached per map */
+function tglHeights(){const L=LDG;if(TGL.hm&&TGL.hm.L===L&&TGL.hm.W===W)return TGL.hm;const h=new Int8Array(W*H).fill(-1);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(L&&L.F[k])continue;const e=L?L.E[k]:0,Y=y+e;if(Y<H&&e>h[x+Y*W])h[x+Y*W]=e}
+  for(let y=1;y<H;y++)for(let x=0;x<W;x++)if(h[x+y*W]<0)h[x+y*W]=Math.max(0,h[x+(y-1)*W]);for(let x=0;x<W;x++)if(h[x]<0)h[x]=0;
+  return TGL.hm={L,W,h}}
+/* a top-down spot's height: its tile's elevation (a face tile is the ground behind the face) */
+function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H||L.F[k])return 0;return L.E[k]}
+function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.gl,k=T.k;ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
+  if(G.c.width!==w||G.c.height!==h){G.c.width=w;G.c.height=h}
+  /* the floor: the frame so far */T.flx.setTransform(1,0,0,1,0,0);T.flx.clearRect(0,0,w,h);T.flx.drawImage(cv,0,0);
+  const M=p.M,ax=M.a*(X(1)-X(0)),bx=M.a*X(0)+M.e,ay=M.d*(Y(1)-Y(0)),by=M.d*Y(0)+M.f,uv=(x,y)=>[(ax*x+bx)/w,(ay*y+by)/h];
+  /* him: the camera's target, his height eased so a hop down a ledge doesn't jolt it */const eT=tglElev(P.x,P.y);if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
+  const tx=P.x,tz=G.eP,ty=P.y+tz,th=k*T.ang*Math.PI/180,s=Math.sin(th),c=Math.cos(th),cs=p.cs,sn=p.sn,dist=p.D/tsd,f=p.Z*tsd*dist,sh=1-k;
+  /* world (x,y,z) -> clip: shear (heights folded into the screen at the start), turn, tip, perspective */
+  const row=(a,b,cc,d)=>[a,b,cc,d],x1=row(1,0,0,-tx),y1=row(0,1,-sh,-ty+sh*tz),z1=row(0,0,k,-k*tz),add=(...q)=>[0,1,2,3].map(i=>q.reduce((t,[v,a])=>t+v*a[i],0));
+  const xr=add([cs,x1],[sn,y1]),dd=add([-sn,x1],[cs,y1]),xc=xr,yc=add([-c,dd],[s,z1]),zc=add([s,dd],[c,z1]),wc=add([-1,zc],[1,[0,0,0,dist]]);
+  const n=.15,FF=dist*4+80,A=(FF+n)/(FF-n),B=2*FF*n/(FF-n),xcl=add([2*p.ox/w-1,wc],[2*f/w,xc]),ycl=add([1-2*p.oy/h,wc],[2*f/h,yc]),zcl=add([A,wc],[-B,[0,0,0,1]]);
+  const Mx=new Float32Array(16);for(let i=0;i<4;i++){Mx[i*4]=xcl[i];Mx[i*4+1]=ycl[i];Mx[i*4+2]=zcl[i];Mx[i*4+3]=wc[i]}
+  const clip=(x,y,z)=>{const v=[x,y,z,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3];return[q(zcl),q(wc)]};
+  /* the ground and its walls */const V=[],q4=(a,b,cc,d)=>{/* a,b,cc,d: [x,y,z,u,v] round the quad */for(const t of[a,b,cc,a,cc,d])V.push(t[0],t[1],t[2],t[3],t[4],0)};
+  const HM=tglHeights().h,R=G.RG,X0=Math.max(0,Math.floor(tx-R)),X1=Math.min(W-1,Math.ceil(tx+R)),Y0=Math.max(0,Math.floor(ty-R)),Y1=Math.min(H-1,Math.ceil(ty+R)),hg=(x,y)=>x<0||y<0||x>=W||y>=H?-1:HM[x+y*W];
+  const P5=(x,y,z,ux,uy)=>{const[u,v]=uv(ux,uy);return[x,y,z,u,v]},foot=(x,y,a)=>{for(let q=y+1;q<Math.min(H,y+24);q++)if(hg(x,q)<a)return q;return null};
+  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y);q4(P5(x,y,e,x,y-e),P5(x+1,y,e,x+1,y-e),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e));
+    /* walls: on each side where the neighbour is lower, facing it */for(const[nx,ny]of[[0,1],[1,0],[-1,0],[0,-1]]){const b=hg(x+nx,y+ny);if(b<0||b>=e)continue;
+      if(ny===1){/* south: the face as drawn */q4(P5(x,y+1,e,x,y+1-e),P5(x+1,y+1,e,x+1,y+1-e),P5(x+1,y+1,b,x+1,y+1-b),P5(x,y+1,b,x,y+1-b));continue}
+      const Yf=foot(x,y,e);const U=(t,z)=>Yf==null?[-1,-1]:[x+t,Yf-z];/* the rock of this cell's own south face, wrapped round the side */
+      const E0=nx===1?[x+1,y+1]:nx===-1?[x,y]:[x+1,y],E1=nx===1?[x+1,y]:nx===-1?[x,y+1]:[x,y],mk=(pt,t,z)=>{const[uu,vv]=U(t,z),[u,v]=Yf==null?[-1,-1]:uv(uu,vv);return[pt[0],pt[1],z,u,v]};
+      q4(mk(E0,0,e),mk(E1,1,e),mk(E1,1,b),mk(E0,0,b))}}
+  const nG=V.length/6;
+  /* the cards: drawn into the atlas, then laid as upright quads */const at=G.at,g=G.atx,as=Math.min(1,16/tsd),tA=tsd*as,L=[];
+  for(const b of T.bb){if(b.wall)continue;const e=b.me?tglElev(P.x,P.y):tglElev(b.x,b.y),wx=b.x,wy=b.y+e;const dx=wx-tx,dy=wy-ty;if(dx*dx+dy*dy>TFL.R*TFL.R*1.6)continue;b.e=e;b.wy=wy;b.d=-dx*sn+dy*cs;L.push(b)}
+  L.sort((a,b)=>b.d-a.d)/* nearest first into the atlas, so a full atlas drops the far ones */;let sx=0,sy=0,rowH=0;const AW=G.AW,pk=[];
+  for(const b of L){const rw=Math.ceil(2*b.hw*tA)+2,rh=Math.ceil((b.ht+b.hb)*tA)+2;if(rw>AW)continue;if(sx+rw>AW){sx=0;sy+=rowH;rowH=0}if(sy+rh>4096)break;b.ax=sx;b.ay=sy;b.aw=rw;b.ah=rh;sx+=rw;rowH=Math.max(rowH,rh);pk.push(b)}
+  const need=Math.max(256,Math.ceil((sy+rowH)/256)*256);if(at.height<need)at.height=need;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,at.height);g.imageSmoothingEnabled=false;
+  for(const b of pk){g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(b.ax,b.ay,b.aw,b.ah);g.clip();g.setTransform(M.a*as,0,0,M.d*as,Math.round(b.ax+1+b.hw*tA-M.a*as*X(b.x)),Math.round(b.ay+1+b.ht*tA-M.d*as*Y(b.y)));
+    g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;try{b.fn()}catch(e){if(window.TGLDBG)console.log("card err",e.message)}finally{ctx=sv;g.restore()}}
+  pk.sort((a,b)=>a.d-b.d)/* far to near: equal depths go to the nearer */;const AH=at.height;
+  for(const b of pk){const fz=b.e,r0=[b.x-cs*b.hw,b.wy-sn*b.hw],r1=[b.x+cs*b.hw,b.wy+sn*b.hw],u0=(b.ax+1)/AW,u1=(b.ax+1+2*b.hw*tA)/AW,v0=(b.ay+1)/AH,v1=(b.ay+1+(b.ht+b.hb)*tA)/AH;
+    const[zq,wq]=clip(b.x-sn*TGL.bias,b.wy+cs*TGL.bias,fz),dz=Math.min(1,Math.max(0,(zq/Math.max(1e-3,wq))*.5+.5-1e-5));
+    const vt=(pt,z,u,v)=>V.push(pt[0],pt[1],z,u,v,dz);vt(r0,fz+b.ht,u0,v0);vt(r1,fz+b.ht,u1,v0);vt(r1,fz-b.hb,u1,v1);vt(r0,fz+b.ht,u0,v0);vt(r1,fz-b.hb,u1,v1);vt(r0,fz-b.hb,u0,v1)}
+  /* draw */gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STREAM_DRAW);
+  const st=24;gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
+  gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform3f(G.U.G,TFL.f0,TFL.f1,k);gl.uniform1i(G.U.S,0);gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,T.fl);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);
+  if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,at);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}
+  m.save();m.setTransform(1,0,0,1,0,0);m.imageSmoothingEnabled=false;m.drawImage(G.c,0,0);m.restore();
+  T.kpx.setTransform(1,0,0,1,0,0);T.kpx.clearRect(0,0,w,h);T.kpx.drawImage(cv,0,0);return m}
 // a crack found under a burnt piece: its ash and smoke are swept off (the bugs boil out through it) so the crack reads clearly
 function clearCrackAsh(n){const cv=n.cover!=null?covers[n.cover]:null,K=new Set();if(cv)for(const k of cv.tiles){const x=k%W,y=(k/W)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)K.add(x+a+(y+b)*W)}
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)K.add(Math.floor(n.fx)+a+(Math.floor(n.fy)+b)*W);const inK=(x,y)=>K.has(Math.floor(x)+Math.floor(y)*W);
@@ -6628,7 +6700,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   // player
   if(P.webbed>0||P.snare){ctx.strokeStyle=`rgba(239,230,216,${P.snare?.85:Math.min(.9,P.webbed)})`;ctx.lineWidth=1.3;ctx.beginPath();for(let k=0;k<7;k++){const a=k/7*6.283;ctx.moveTo(X(P.x)+Math.cos(a)*TS*.55,Y(P.y)+Math.sin(a)*TS*.55);ctx.quadraticCurveTo(X(P.x),Y(P.y),X(P.x)+Math.cos(a+2.4)*TS*.55,Y(P.y)+Math.sin(a+2.4)*TS*.55)}ctx.stroke()}
   if(P.st>.15||P.glue){const n=P.glue?6:3;ctx.strokeStyle=`rgba(230,170,70,${P.glue?.9:.6})`;ctx.lineWidth=1.5;ctx.beginPath();for(let k=0;k<n;k++){const a=k/n*6.283+t,bx=X(P.x)+Math.cos(a)*TS*.2,by=Y(P.y)+TS*.3,ex=bx-P.vx*TS*.06+Math.cos(a)*TS*(P.glue?.55:.3),ey=by+TS*(P.glue?.25:.15)+Math.sin(a*2)*TS*.1;ctx.moveTo(bx,by);ctx.quadraticCurveTo((bx+ex)/2,Math.max(by,ey)+TS*.12,ex,ey)}ctx.stroke()}
-  heroSet();if(!(TILT.k>0)&&!((L1M||P.onShell||mountRider())&&l1Lift(P.x,P.y)>0)){/* tilted, he is only on his own card */if((gard||CRY)&&P.wd>.08){/* wading (forest, crypt): this plain copy is cut at the waterline too, or his legs show through under the lit one (owner, Dec 9) */const ua=Math.max(1,Math.round(TS/16)),wl=Y(P.y)+ua*(6-4.5*Math.min(1,P.wd*1.15)-4.5*Math.max(0,P.wd-1));ctx.save();ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,wl+1e5);ctx.clip();withFrontFurn(drawPlayerK);ctx.restore()}else withFrontFurn(drawPlayerK)}// lifted (a stair, the chancel): only the lit copy draws, at its height
+  heroSet();const tSv=ctx;if(TILT.k>0){/* tilted, he is only on his own card: this plain copy goes to a scratch layer (it still sets him up for the lit one) */const c=draw.tScr||(draw.tScr=document.createElement('canvas'));if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}ctx=c.getContext('2d');ctx.setTransform(tSv.getTransform())}if(!((L1M||P.onShell||mountRider())&&l1Lift(P.x,P.y)>0)){if((gard||CRY)&&P.wd>.08){/* wading (forest, crypt): this plain copy is cut at the waterline too, or his legs show through under the lit one (owner, Dec 9) */const ua=Math.max(1,Math.round(TS/16)),wl=Y(P.y)+ua*(6-4.5*Math.min(1,P.wd*1.15)-4.5*Math.max(0,P.wd-1));ctx.save();ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,wl+1e5);ctx.clip();withFrontFurn(drawPlayerK);ctx.restore()}else withFrontFurn(drawPlayerK)}ctx=tSv;// lifted (a stair, the chancel): only the lit copy draws, at its height
   drawTblFall(vis);for(const d of debris){if(!vis(d.x,d.y)||!SEEN(d.x,d.y))continue;ctx.save();ctx.translate(X(d.x),Y(d.y)-d.z*TS*.35);ctx.rotate(d.spin);ctx.fillStyle=d.c;ctx.fillRect(-d.s*TS/2,-d.s*TS/2,d.s*TS,d.s*TS);ctx.restore()}
   const drawRingsOf=RS=>{for(const w of RS){if(NESA){/* nes: a ring of art pixels, no blending; a fire-coloured ring steps down FIRE4 as it fades and breaks up */const g=Math.max(1,Math.round(TS*dpr/16)),u=g/dpr,R=w.r*TS,n=Math.max(8,Math.round(R*6.283/u)),cc=(w.c||'255,176,112').split(',').map(Number),fi=cc[0]>=240&&cc[1]>=140&&cc[2]<cc[1],L=w.life,th=w.slow?2:1;
     ctx.fillStyle=fi?FIRE4H[L>.32?3:L>.2?2:L>.1?1:0]:`rgb(${cc.join(',')})`;ctx.beginPath();for(let q=0;q<n;q++){if(L<.25&&(q%3===0||(L<.12&&q%3===1)))continue;const a=q/n*6.283,px=Math.round((X(w.x)+Math.cos(a)*R)*dpr/g)*g/dpr,py=Math.round((Y(w.y)+Math.sin(a)*R)*dpr/g)*g/dpr;ctx.rect(px,py,u,u*th)}ctx.fill();continue}ctx.strokeStyle=`rgba(${w.c||'255,176,112'},${Math.min(1,w.life*1.4)})`;ctx.lineWidth=w.slow?6:3;ctx.beginPath();ctx.arc(X(w.x),Y(w.y),w.r*TS,0,6.283);ctx.stroke()}};draw.rings=drawRingsOf;drawRingsOf(rings.some(w=>w.lf)?rings.filter(w=>!w.lf):rings)/* rings up on the tower top: after the depth pass (towerFxFront) */;
@@ -10277,7 +10349,7 @@ const CRR=[[42,8,18],[118,22,38],[190,48,48],[232,200,144],[240,112,160],[255,25
 function nesTall(fn,footY){if(!NESA||!TLM)return;const sv=ctx,T=ctx.getTransform(),fc=Math.max(0,Math.min(65535,Math.round(T.d*footY+T.f)));let K=nesTall.k;if(!K){K=nesTall.k=document.createElement('canvas');K.g=K.getContext('2d')}if(K.width!==TLM.width||K.height!==TLM.height){K.width=TLM.width;K.height=TLM.height}else K.g.clearRect(0,0,K.width,K.height);/* each piece on a scratch layer of its own, stamped with its own foot, then added: stamping the whole mask gave every tall thing drawn before it this one's foot (the short avenue column took the next column's foot and went black) */ctx=K.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{fn()}finally{ctx.restore();ctx=sv}const k=K.g;k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='source-atop';k.globalAlpha=1;k.fillStyle=`rgb(${fc>>8},${fc&255},0)`;k.fillRect(0,0,K.width,K.height);k.restore();const g=TLM.g;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(K,0,0);g.restore();TLM.any=1}
 function nesCMClear(){if(!CMK){CMK=document.createElement('canvas');CMK.g=CMK.getContext('2d')}if(CMK.width!==cv.width||CMK.height!==cv.height){CMK.width=cv.width;CMK.height=cv.height}else if(CMK.any)CMK.g.clearRect(0,0,CMK.width,CMK.height);CMK.any=0;if(!TLM){TLM=document.createElement('canvas');TLM.g=TLM.getContext('2d')}if(TLM.width!==cv.width||TLM.height!==cv.height){TLM.width=cv.width;TLM.height=cv.height}else if(TLM.any)TLM.g.clearRect(0,0,TLM.width,TLM.height);TLM.any=0;if(!FMK){FMK=document.createElement('canvas');FMK.g=FMK.getContext('2d')}if(FMK.width!==cv.width||FMK.height!==cv.height){FMK.width=cv.width;FMK.height=cv.height}else if(FMK.any)FMK.g.clearRect(0,0,FMK.width,FMK.height);FMK.any=0}
 function nesCrit(e,fn,rad,o){o=o||{};if(NCIN||(typeof vecSpr!=='undefined'&&vecSpr.on))return fn();if(!CMK){/* no mask (a flame-tint pass): draw it plainly, without coming back here */NCIN++;try{return fn()}finally{NCIN--}}const T=ctx.getTransform(),cxp=X(e.x)*T.a+T.e,cyp=Y(e.y)*T.d+T.f,Rr=Math.ceil(rad*T.a)+2,px0=Math.floor(cxp-Rr),py0=Math.floor(cyp-Rr*(o.up||1)),w=Rr*2,h=Math.ceil(Rr*(1+(o.up||1)));
-  if(px0>cv.width||py0>cv.height||px0+w<0||py0+h<0)return;
+  {const cc=(ctx&&ctx.canvas)||cv;if(px0>cc.width||py0>cc.height||px0+w<0||py0+h<0)return}/* off the canvas it's drawn on (the tilted view draws into an atlas bigger than the screen) */
   if(o.flash==null&&e.hp!=null){if(e._hp!=null&&e.hp<e._hp)e._nf=t;e._hp=e.hp}const fl=o.flash!=null?o.flash:(e._nf!=null&&t-e._nf<.07);
   const[ux,uy,I]=lightVec(e.x,e.y,null,true),lit=lightLv(e.x,e.y),back=!o.soft&&uy<-.4&&I>.15,sdx=Math.abs(ux)>.38?Math.sign(ux):0,sdy=Math.abs(uy)>.38?Math.sign(uy):0,rimOn=lit>.22&&I>.12,warm=I>.6||lit>.75;
   const red=!o.soft&&typeof gard!=='undefined'&&!!gard&&!!gard.forest&&!gard.crag&&!gard.road/* the forest's bugs have red eyes, so they stand out in the grass (Dec 16) */,gm=!!o.gm,P={sdx,sdy,rimOn,lit,back,fl,red,gm,gu:Math.max(1,Math.round(TS/16*T.a))};
