@@ -46,7 +46,7 @@ function tiltToggle(){TILT.to^=1;{const l=document.getElementById('tiltLbl');if(
 {const b=document.getElementById('tiltBtn');if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play')tiltToggle()})}
 /* the sky over the horizon: night over the poison, in hard NES bands with a checker row between them, dim stars, and long streaks of
    green-grey mist lying along the horizon. Art pixels, drawn once, repeated across and slid with him (slower than the ground) */
-const TSKY={c:null,W:256,H:84,fog:'10,66,57'};
+const TSKY={on:0/* off for now: the far edge fades to black */,c:null,W:256,H:84,fog:'0,0,0',haze:'10,66,57'};
 function tiltSkyArt(){const S=TSKY,c=document.createElement('canvas');c.width=S.W;c.height=S.H;const g=c.getContext('2d'),id=g.createImageData(S.W,S.H),D=id.data;
   const hx=n=>{n=(n^61)^(n>>>16);n=Math.imul(n,9);n^=n>>>4;n=Math.imul(n,0x27d4eb2d);return((n^(n>>>15))>>>0)/4294967296};
   const band=[[0,'#050814'],[24,'#0c1834'],[38,'#183165'],[52,'#1f3a5c'],[64,'#193441'],[73,'#0a4239']],rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -58,10 +58,10 @@ function tiltSkyArt(){const S=TSKY,c=document.createElement('canvas');c.width=S.
     for(let i=0;i<len;i++){const f=Math.sin(i/len*Math.PI),t2=Math.max(1,Math.round(th*f+(hx(q*131+i)>.7?1:0)));const x=Math.floor(x0+i)%S.W;
       for(let j=0;j<t2;j++){const y=y0-j;if(y<0||y>=S.H)continue;put(x,y,j===t2-1?'#336b37':'#1c4124')}}}
   g.putImageData(id,0,0);return c}
-function tiltSky(m,p){const T=TILT;if(!(p.s>.05))return;/* the haze sits where the farthest row drawn lands (the true horizon is further off, past what the frame holds) */const d=-p.py,z=p.D-d*p.s;if(z<=1)return;const hy=Math.round(p.oy+p.Z*d*p.c*p.D/z);if(hy<=0)return;if(!TSKY.c)TSKY.c=tiltSkyArt();
+function tiltSky(m,p){const T=TILT;if(!TSKY.on||!(p.s>.05))return;/* the haze sits where the farthest row drawn lands (the true horizon is further off, past what the frame holds) */const d=-p.py,z=p.D-d*p.s;if(z<=1)return;const hy=Math.round(p.oy+p.Z*d*p.c*p.D/z);if(hy<=0)return;if(!TSKY.c)TSKY.c=tiltSkyArt();
   const u=Math.max(1,Math.round(TS/16))*dpr*p.Z,sh=TSKY.H*u,sw=TSKY.W*u,top=hy-sh;m.fillStyle='#050814';if(top>0)m.fillRect(0,0,p.w,top);
   const off=((-(P.x*16*.35)*u)%sw+sw)%sw;for(let x=off-sw;x<p.w;x+=sw)m.drawImage(TSKY.c,Math.round(x),Math.round(top),Math.ceil(sw),Math.ceil(sh));
-  m.fillStyle=`rgb(${TSKY.fog})`;m.fillRect(0,Math.round(hy),p.w,Math.ceil(u*2))/* the haze line itself, under the floor's far edge */}
+  m.fillStyle=`rgb(${TSKY.haze})`;m.fillRect(0,Math.round(hy),p.w,Math.ceil(u*2))/* the haze line itself, under the floor's far edge */}
 /* the part of a long body (a millipede, the forest centipede) lying in row j: drawn on the card of its own row, so the body runs back into the
    distance, each segment smaller and tucked behind the nearer ones. A row still to come takes it then; one already laid goes on now, on its own */
 function tiltSeg(j,f){const T=TILT;if(j>T.cur){let L=T.pend.get(j);if(!L)T.pend.set(j,L=[]);L.push(f);return}tiltOwn(j,f)}
