@@ -180,7 +180,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   // skeletons (owner, Dec 9): the castle's bones (boneSprite, src/props/bones.js) in four poses, lying in the grass (sprawled, face down, curled)
   // or slumped against a boulder's foot; the turf round each cut short and the weeds cleared so the grass doesn't bury them. Drawn in the row pass
   // and lit like the rocks (gDrawSkel)
-  gFeather(G,rx,ry,rw,rh);if(G.streams&&G.streams.length)strmClearBanks(G);/* every edge of the grass and weeds thins out gradually, never a straight line (src: gFeather below) */
+  gFeather(G,rx,ry,rw,rh);ftnCobGrass(G);if(G.streams&&G.streams.length)strmClearBanks(G);/* every edge of the grass and weeds thins out gradually, never a straight line (src: gFeather below) */
   if(G.crag){bogPlants(G,rn);G.crags=G.rocks.filter(R=>R.crag);G.stumps=G.rocks.filter(R=>R.stump);G.huts=G.rocks.filter(R=>R.hut)}/* the crags' edge and plants; their pieces listed for inspect */
   gReedClump(G);/* a tall reed never stands alone: short weeds round it, or it goes */if(G.strmId)for(let k=0;k<N;k++)if(G.strmId[k]&&G.weed)G.weed[k]=0;/* and nothing grows in a stream */
   G.skel=[];if(G.forest&&!G.crag/* no bodies in the crags */&&!G.road){const clr=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-2;a<=2;a++){const k=x+a+(y+b)*W;if(k<0||k>=N||solid[k])continue;G.grass[k]=Math.abs(a)<2&&b===0?0:Math.min(G.grass[k],1);if(G.weed)G.weed[k]=0}},
@@ -231,9 +231,11 @@ function gFeather(G,rx,ry,rw,rh){const rn=gRng(51787),F=typeof LDG!=='undefined'
 // and single flowers standing alone between them. Their own random stream, so nothing else in the forest moves
 function gFlowers(G,rx,ry,rw,rh){G.spr=new Uint8Array(N);const rn=gRng(90127),AL=[];GPK.forEach((n,i)=>{if(n.includes(':'))AL.push(i)});
   const ok=(x,y)=>{if(x<rx||y<ry||x>=rx+rw||y>=ry+rh)return false;const k=x+y*W;return!!G.grass[k]&&!G.path[k]&&!solid[k]&&!(G.wet&&G.wet[k])},put=k=>{G.weed[k]=1+AL[Math.floor(rn()*AL.length)];G.spr[k]=1};
-  const np=Math.round(rw*rh/120);for(let q=0,tr=0;q<np&&tr<np*30;tr++){const px=rx+3+rn()*(rw-6),py=ry+3+rn()*(rh-6),ax=2.2+rn()*2,ay=1.6+rn()*1.4,ph=rn()*6.283;let n=0;
+  const np=Math.round(rw*rh/60);for(let q=0,tr=0;q<np&&tr<np*30;tr++){const px=rx+3+rn()*(rw-6),py=ry+3+rn()*(rh-6),ax=2.2+rn()*2,ay=1.6+rn()*1.4,ph=rn()*6.283;let n=0;
     for(let y=Math.floor(py-ay-1);y<=py+ay+1;y++)for(let x=Math.floor(px-ax-1);x<=px+ax+1;x++){if(!ok(x,y))continue;const dx=(x+.5-px)/ax,dy=(y+.5-py)/ay,an=Math.atan2(dy,dx),d=Math.hypot(dx,dy)/(1+.25*Math.sin(an*3+ph));/* a wandering edge, thinning out */if(d>1.15||rn()>(d<.7?.8:.45))continue;put(x+y*W);n++}
     if(n>4)q++}
+  /* small clumps of a few flowers between the patches */const nc=Math.round(rw*rh/70);for(let q=0,tr=0;q<nc&&tr<nc*20;tr++){const cx=rx+2+rn()*(rw-4),cy=ry+2+rn()*(rh-4);let n=0;
+    for(let y=Math.floor(cy-1.4);y<=cy+1.4;y++)for(let x=Math.floor(cx-1.6);x<=cx+1.6;x++){if(!ok(x,y)||Math.hypot((x+.5-cx)/1.6,(y+.5-cy)/1.4)>1||rn()>.6)continue;put(x+y*W);n++}if(n>1)q++}
   const ns=Math.round(rw*rh/40);for(let q=0,tr=0;q<ns&&tr<ns*20;tr++){const x=Math.floor(rx+2+rn()*(rw-4)),y=Math.floor(ry+2+rn()*(rh-4));if(!ok(x,y)||G.spr[x+y*W])continue;put(x+y*W);q++}}
 // brushing through a patch puffs its spores: a little cloud and a nudge on the poison bar (Gage, Dec 16). Each patch tile puffs once, then rests
 const SPORE={pois:1/* bar per puff (100 = full) */,gap:2/* s, at most one puff on the bar this often */,rest:6/* s before that tile puffs again */,speed:.6/* how fast you must be moving */,cols:['#b8cc48','#8474dc','#a8c030']};

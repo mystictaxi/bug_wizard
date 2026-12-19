@@ -1,0 +1,4 @@
+{"title":"Cobblestones","sub":"Round stones set in the earth; the paving ends in whole stones (cobTex/cobEdge, src/world/floors-doors.js)","map":"forest","look":"nes","view":[10,6],"zoom":2.5,"settle":2,
+"anchor":"[gard.founts[0].cx,gard.founts[0].cy+6]",
+"rows":[{"label":"old fountain's paving","js":"const F=gard.founts[0];P.x=F.cx-3;P.y=F.cy+FTN.R+2;P.d8=0"}],
+"cols":[{"label":"unlit","js":"UNLIT=1"},{"label":"torch, night","js":"UNLIT=0"}]}

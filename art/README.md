@@ -19,6 +19,10 @@ Hand-editable sheets for creatures that used to be built from parts in code. The
 |---|---|---|---|
 | `dfly.png` | dragonfly (`src/creatures/bugs/dragonfly.js`) | 40 x 40 | wings level, up, down, bite wind-up, bite strike |
 | `sala.png` | giant salamander (`src/creatures/salamander.js`) | 68 x 80 | still, step A, step B, bite wind-up, bite, tail curled right, whip right, tail curled left, whip left |
+| `roll.png` | eyeball roller (`src/creatures/eye-roller.js`) | 44 x 40 | staring, eye shut, roll 1, 2, 3 (eye red #ff0830) |
+| `mount.png` | beetle mount (`src/creatures/beetle-mount.js`) | 80 x 84 | still, step, other step, pincers open, snapped shut (the pincers' roots key #130c0a, a near twin of the shell's shadow) |
+| `ghop.png` | grasshopper (`src/creatures/bugs/grasshopper.js`) | 48 x 40 | idle, step, other step, crouch, leap; then the same five for the small one |
 
-Each sheet was baked from its old parts model (`node tools/art/bake-sala.js`, `bake-dfly.js`, after `python3 build.py`). Running one again
+Each sheet was baked from its old parts model (`node tools/art/bake-sala.js`, `bake-dfly.js`, or `node tools/art/bake.js roll|mount|ghop`, after `python3 build.py`; `bake.js <name> --check` compares a sheet with the code cell for cell).
+The grasshopper's sheet is its finished pixels, not a lit grid: the game tints its key colours (`ghopTone`), so paint it only in its six swatch colours. Running one again
 overwrites any hand edits. Check a sheet in the game with `node tools/capture/capture.js tools/capture/recipes/salamander-sheet.json`.

@@ -1,7 +1,33 @@
 // ---------- room floors: each a tileable 64x64-texel (4x4 tile) pattern, kept dark and cold so the lighting stays in charge ----------
 const FLOORK=['flag','run','brick','dirt','plank','drain','checker','tile','cobble','inlaid','nave','turf','path','litter','mud','water','litter1','litter2','litter3'];/* new kinds go on the end: indices are stored per tile */
+/* cobblestones (every cobbled floor, in and out): small round stones set in dark earth, NES style: each stone one flat tone with a lit rim on
+   its top-left and a dark step on its bottom-right, the earth showing black between them, a few gone. Stones sit on a jittered 8 px grid of
+   the 64 px tile (path: a little smaller and looser). The texture keeps which stone each pixel is (c.cob), so where the cobbles end the
+   edge tile leaves out the stones cut by the edge and a few more (cobEdge): the paving ends in whole stones, never a straight cut */
+const CBS={cobble:{n:6,rx:[4.2,5.6],ry:[3.7,4.7],j:1.4,gone:.04},path:{n:7,rx:[3.6,4.8],ry:[3.1,4],j:1.4,gone:.08},drop:.25/* edge tiles: share of the uncut stones also left out */,
+  T:[8,18,44,62]/* brightness: earth, dark side, stone, lit rim */};
+function cobTex(kind,c,D,S,rn){const K=CBS[kind],st=[],cs=S/K.n;for(let j=0;j<K.n;j++)for(let i=0;i<K.n;i++){const rx=K.rx[0]+rn()*(K.rx[1]-K.rx[0]),ry=K.ry[0]+rn()*(K.ry[1]-K.ry[0]);
+    st.push({x:i*cs+cs/2+(rn()-.5)*2*K.j+((j&1)?cs/2:0),y:j*cs+cs/2+(rn()-.5)*2*K.j,rx,ry,t:rn()<.5?0:-4,gone:rn()<K.gone})}
+  const id=new Int16Array(S*S).fill(-1),wrap=v=>((v%S)+S)%S;
+  st.forEach((s,q)=>{if(s.gone)return;s.x0=1e9;s.x1=-1e9;s.y0=1e9;s.y1=-1e9;for(let y=Math.floor(s.y-s.ry);y<=s.y+s.ry;y++)for(let x=Math.floor(s.x-s.rx);x<=s.x+s.rx;x++){const ex=(x+.5-s.x)/s.rx,ey=(y+.5-s.y)/s.ry;if(ex*ex+ey*ey>1)continue;
+    id[wrap(x)+wrap(y)*S]=q;s.x0=Math.min(s.x0,x);s.x1=Math.max(s.x1,x);s.y0=Math.min(s.y0,y);s.y1=Math.max(s.y1,y)}});
+  const T=CBS.T,col=L=>[L*.66,L*.75,Math.min(255,L*1.59)];
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const q=id[x+y*S],o=(x+y*S)*4;let L=T[0];if(q>=0){const s=st[q],at=(a,b)=>id[wrap(a)+wrap(b)*S]===q;
+      L=T[2]+s.t;if(!at(x-1,y-1)||!at(x-1,y)&&!at(x,y-1))L=T[3]+s.t;else if(!at(x+1,y+1)||!at(x+1,y)||!at(x,y+1)||!at(x+1,y+2)&&!at(x,y+2))L=T[1]+s.t/* lit rim top-left, a two-pixel dark crescent bottom-right */}
+    else if(((x*7+y*13)%23)===0)L=T[0]+5;/* a grain of grit in the earth */
+    const v=col(L);D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255}
+  c.cob={id,st,S,earth:col(T[0])}}
+/* an edge tile of cobbles (tx,ty: its place in the 64 px repeat; m: bit 1 N, 2 E, 4 S, 8 W where the cobbles stop; h: the spot's hash):
+   the stones that reach over a stopping side are left out, and some others, the earth showing; cached */
+function cobEdge(c,tx,ty,m,h){const k=tx+','+ty+','+m+','+(h&7);c.ce=c.ce||new Map();let e=c.ce.get(k);if(e)return e;const C=c.cob,S=C.S,x0=tx*16,y0=ty*16;
+  e=document.createElement('canvas');e.width=e.height=16;const g=e.getContext('2d');g.drawImage(c,x0,y0,16,16,0,0,16,16);const im=g.getImageData(0,0,16,16),D=im.data;
+  const drop=new Set();for(let y=0;y<16;y++)for(let x=0;x<16;x++){const q=C.id[(x0+x)+(y0+y)*S];if(q<0||drop.has(q))continue;const s=C.st[q];
+    const cut=(m&1&&s.y0<y0)||(m&2&&s.x1>x0+15)||(m&4&&s.y1>y0+15)||(m&8&&s.x0<x0),r=(((q*2654435761)^(h*40503))>>>0)%100;if(cut||r<CBS.drop*100)drop.add(q)}
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const q=C.id[(x0+x)+(y0+y)*S];if(q>=0&&drop.has(q)){const o=(x+y*16)*4;D[o]=C.earth[0];D[o+1]=C.earth[1];D[o+2]=C.earth[2]}}
+  g.putImageData(im,0,0);c.ce.set(k,e);return e}
 const WILDG=new Set(['litter','mud','water','litter1','litter2','litter3']),WILDI=new Set([...WILDG].map(f=>2+FLOORK.indexOf(f)));/* the forest grounds: no grass grows through them */
 function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data,MK=new Uint8Array(S*S);let h=7;for(const ch of kind)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
+  if(kind==='cobble'||kind==='path'){cobTex(kind,c,D,S,rn);g.putImageData(id,0,0);return c}/* cobbles: round stones set in the earth (cobTex) */
   if(kind.startsWith('litter')||kind==='mud'||kind==='water'){if(kind!=='litter'){h=7;for(const ch of'litter')h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0}/* the thinning litter: the same leaves, fewer of them (a subset, so neighbours match) */wildTex(kind,D,S,rn);g.putImageData(id,0,0);return c}
   const wrap=v=>((v%S)+S)%S,grid=(w,hh,off)=>(x,y)=>{const r=Math.floor(wrap(y)/hh);return r*100+Math.floor(wrap(x+(r%2)*off)/w)%(S/w)};
   let own,base=[28,32,68],mort=[10,11,26],tv=10,alt=null,post=null,wood=false;
