@@ -217,7 +217,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
     ctx.restore()}
   if(!SWD())drawSwordFx();/* the held sword's swoosh goes on with him, after the light (drawPlayerLit) */
   for(const c of cracks){const x=X(c.x),y=Y(c.y),k=c.life/.22;ctx.strokeStyle=`rgba(255,250,230,${k})`;ctx.lineWidth=2;ctx.beginPath();for(let q=0;q<8;q++){const a=q*.785+t*3;ctx.moveTo(x+Math.cos(a)*TS*.15,y+Math.sin(a)*TS*.15);ctx.lineTo(x+Math.cos(a)*TS*(.35+.4*k),y+Math.sin(a)*TS*(.35+.4*k))}ctx.stroke()}
-  drawRims(vis);
+  if(!(TILT.act&&TILT.free))drawRims(vis)/* tilted, bugs stand on cards: their rims would lie on the ground image as ghosts */;
   /* fliers: outdoors after the wall pass so they read over the grass (indoors they are queued by row, see depthQueue) */const drawFliers=()=>{
   if(CYM)for(const m of mites)if(m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)&&gInMap(m.x,m.y)){const lv=Math.min(1,Math.max(.45,lightLv(m.x,m.y)*1.4));if(lv<.04)continue;ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1}
   if(CYM)for(const r of rainbows)if(vis(r.x,r.y))drawRainbow(r)};if(!CYM)drawFliers();

@@ -190,7 +190,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/sight.js` | 20 | lightLv, sightClr, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 80 | TILT, tiltPre, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
-| `render/tilt-free.js` | 82 | TFL, tfYaw, tfTick, tfBegin, tfAdd, tfGardenRow, tfQueue, tfQueueL1, tfEnd |
+| `render/tilt-free.js` | 95 | TFL, tfYaw, tfTick, tfMilli, tfBegin, tfAdd, tfGardenRow, tfQueue, tfQueueL1, tfEnd |
 | `render/tilt-gl.js` | 143 | TGL, tglOk, tglInit, tglTargets, tglOut, tglQuad, tglLay, tglHeights, tglPos, tglElev, tglEnd, tglBack |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
@@ -317,7 +317,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/pools.js` | 121 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools |
 | `outdoors/streams.js` | 212 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |
 | `render/crypt-water.js` | 77 | CRY_CH, cryChunk, cryAlgB, cryWaders, cryptWaterDraw |
-| `creatures/bugs/water_strider.js` | 60 | STRID_BODY, striders, stridDraw, stridDodge, stridHurt |
+| `creatures/bugs/water_strider.js` | 66 | STRID_BODY, striders, stridDraw, stridDodge, stridHurt, tfStriders |
 | `world/ledges.js` | 187 | LDG, LDG_PUSH, LDG_TP, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgDrawRow, ldgTopY |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |

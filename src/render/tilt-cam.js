@@ -17,7 +17,7 @@ function tiltPre(){const T=TILT,now=performance.now(),dt=Math.min(.05,T.last?(no
   if(T.k<=0||state!=='play'&&state!=='paused'||STUDIO||SCHEM||!(TS>0))return;T.act=1;T.fl1=T.free&&!gard?1:0/* level 1 free look: its creatures stand on cards, not drawn on the floor */;
   /* lean the view north, snapped to whole device pixels */if(!T.free){T.dy=Math.round(T.k*T.lead*TS*dpr)/(TS*dpr);camY-=T.dy}
   else{/* free look: the top-down frame the ground comes from leans the way he looks, so it reaches as far ahead as it can (a few tiles kept behind him);
-     the haze and the torch end before its edge, so nothing ahead is cut off black */const tsd=TS*dpr,hw=cv.width/tsd/2,hh=cv.height/tsd/2,fx=Math.sin(TFL.yaw),fy=-Math.cos(TFL.yaw),ext=Math.abs(fx)*hw+Math.abs(fy)*hh,L=Math.max(0,ext-T.back);
+     the haze and the torch end before its edge, so nothing ahead is cut off black */const tsd=TS*dpr,hw=cv.width/tsd/2,hh=cv.height/tsd/2,fx=Math.sin(TFL.yaw),fy=-Math.cos(TFL.yaw),ax=Math.abs(fx),ay=Math.abs(fy),L=Math.max(0,Math.min(ax>.01?(hw-T.back)/ax:1e9,ay>.01?(hh-T.back)/ay:1e9))/* as far as it goes with him still back.. tiles from every edge (on a diagonal both sides count) */,ext=Math.min(ax>.01?(hw+L*ax)/ax:1e9,ay>.01?(hh+L*ay)/ay:1e9)-L/* the frame's reach ahead of him */;
     T.dx=Math.round(T.k*L*fx*tsd)/tsd;T.dy=-Math.round(T.k*L*fy*tsd)/tsd;camX+=T.dx;camY-=T.dy;T.ahead=ext+L;}}
 function tiltPost(){if(TILT.dy){camY+=TILT.dy}if(TILT.dx){camX-=TILT.dx;TILT.dx=0}}
 /* called where the wall layer would start: lays the floor back on its plane, then sends the row pass to the scratch layer */
