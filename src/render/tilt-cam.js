@@ -5,20 +5,22 @@
    queue, the garden's rows, that row's walls) is drawn on a scratch layer and laid on at its depth, far to near; the player goes in with his own row.
    What the frame draws after the row pass (canopy, re-laid fronts, read-outs) is left out while tilted; the colour-keep masks are off (they don't follow
    the warp). Nothing changes while untilted: k is 0 and none of this runs. */
-const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:0,dur:1.6/* seconds for the whole move */,light:2.1/* the torch reaches this much further when tilted */,ang:42/* degrees the floor lies back */,
+const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:0,dur:1.6/* seconds for the whole move */,light:2.4,lfo:.4/* the torch reaches this much further the way he looks (and less behind) */,lsl:1.25/* and this much less to the sides *//* the torch reaches this much further when tilted */,ang:42/* degrees the floor lies back */,
   dist:1.8/* the eye's distance, in view heights: smaller = stronger perspective */,lead:3/* tiles the view leans north, to see further ahead */,back:3.5/* free look: tiles of ground kept behind him */,
-  low:.75/* where he ends up, down the view */,zoom:1.25/* closer at the end */,fogB:7/* tiles over which the floor fades into the haze, ending at the farthest row drawn */,
+  low:.7/* where he ends up, down the view */,zoom:1.25/* closer at the end */,fogB:7/* tiles over which the floor fades into the haze, ending at the farthest row drawn */,
   on:0,bbOn:0,free:0,act:0,only:null,dy:0,last:0,main:null,p:null};
 if(TILT.to)TILT.u=1;
 function tiltPre(){const T=TILT,now=performance.now(),dt=Math.min(.05,T.last?(now-T.last)/1000:0);T.last=now;
-  T.u=Math.max(0,Math.min(1,T.u+(T.to?1:-1)*dt/T.dur));const u=T.u;T.k=u*u*u*(u*(u*6-15)+10);T.dy=0;T.dx=0;T.act=0;T.free=typeof gard!=='undefined'&&!!gard||!!(L1M&&!CRM&&tglOk())/* level 1 too, in real 3D (tilt-gl.js) */;T.fl1=0;tfTick(dt);
+  T.u=Math.max(0,Math.min(1,T.u+(T.to?1:-1)*dt/T.dur));const u=T.u;T.k=u*u*u*(u*(u*6-15)+10);T.dy=0;T.dx=0;T.act=0;TLD.on=0;T.free=typeof gard!=='undefined'&&!!gard||!!(L1M&&!CRM&&tglOk())/* level 1 too, in real 3D (tilt-gl.js) */;T.fl1=0;tfTick(dt);
   {/* the torch reaches further as the view tips (it lights more of what you see) */if(NTR!==T.ntrS)T.ntrB=NTR;NTR=T.ntrB*(1+(T.light-1)*T.k);T.ntrS=NTR}
   {/* the night's closing-in edges (#fx) lift as the view tips, so the sky reads */const fx=T.fx||(T.fx=document.getElementById('fx'));if(fx){const o=T.k>0&&TSKY.on?(1-.85*T.k).toFixed(3):'';/* only with the sky on: lifted, the whole view looked washed out */if(fx.style.opacity!==o)fx.style.opacity=o}}
   if(T.k<=0||state!=='play'&&state!=='paused'||STUDIO||SCHEM||!(TS>0))return;T.act=1;T.fl1=T.free&&!gard?1:0/* level 1 free look: its creatures stand on cards, not drawn on the floor */;
   /* lean the view north, snapped to whole device pixels */if(!T.free){T.dy=Math.round(T.k*T.lead*TS*dpr)/(TS*dpr);camY-=T.dy}
   else{/* free look: the top-down frame the ground comes from leans the way he looks, so it reaches as far ahead as it can (a few tiles kept behind him);
      the haze and the torch end before its edge, so nothing ahead is cut off black */const tsd=TS*dpr,hw=cv.width/tsd/2,hh=cv.height/tsd/2,fx=Math.sin(TFL.yaw),fy=-Math.cos(TFL.yaw),ax=Math.abs(fx),ay=Math.abs(fy),L=Math.max(0,Math.min(ax>.01?(hw-T.back)/ax:1e9,ay>.01?(hh-T.back)/ay:1e9))/* as far as it goes with him still back.. tiles from every edge (on a diagonal both sides count) */,ext=Math.min(ax>.01?(hw+L*ax)/ax:1e9,ay>.01?(hh+L*ay)/ay:1e9)-L/* the frame's reach ahead of him */;
-    T.dx=Math.round(T.k*L*fx*tsd)/tsd;T.dy=-Math.round(T.k*L*fy*tsd)/tsd;camX+=T.dx;camY-=T.dy;T.ahead=ext+L;}}
+    T.dx=Math.round(T.k*L*fx*tsd)/tsd;T.dy=-Math.round(T.k*L*fy*tsd)/tsd;camX+=T.dx;camY-=T.dy;T.ahead=ext+L;TLD.on=1;TLD.fx=fx;TLD.fy=fy;TLD.of=T.lfo*T.k;TLD.sl=1+(T.lsl-1)*T.k}}
+/* the torch's pool while tilted: of how far it is pushed the way he looks (1+of ahead, 1-of behind), sl how much narrower to the sides */const TLD={on:0,fx:0,fy:-1,of:0,sl:1};
+function tdist(dx,dy){if(!TLD.on)return Math.hypot(dx,dy);const o=TLD.of,f=dx*TLD.fx+dy*TLD.fy,l=(dx*TLD.fy-dy*TLD.fx)*TLD.sl;return(-o*f+Math.sqrt(o*o*f*f+(1-o*o)*(f*f+l*l)))/(1-o*o)}
 function tiltPost(){if(TILT.dy){camY+=TILT.dy}if(TILT.dx){camX-=TILT.dx;TILT.dx=0}}
 /* called where the wall layer would start: lays the floor back on its plane, then sends the row pass to the scratch layer */
 function tiltBegin(){const T=TILT;T.on=0;T.bbOn=0;if(!T.act||draw.eyeIn)return 0;if(T.free)return tfBegin();const w=cv.width,h=cv.height,mk=()=>{const c=document.createElement('canvas');return[c,c.getContext('2d')]};
