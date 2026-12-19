@@ -1,0 +1,20 @@
+{
+  "title": "Boulders hide the player across their whole drawn width",
+  "note": "Behind a boulder he is hidden, also behind the bulge past its solid tiles; beside it he shows. Two forest boulders (3x2 at 56,91 and 2x1 at 27,81).",
+  "map": "forest",
+  "view": [7, 5],
+  "zoom": 2,
+  "rows": [
+    {"label": "3x2 boulder", "js": "window.__r=[56,91,3,2]"},
+    {"label": "2x1 boulder", "js": "window.__r=[27,81,2,1]"}
+  ],
+  "cols": [
+    {"label": "Beside, left", "js": "const[a,b,w,d]=window.__r;P.x=a-1.3;P.y=b-.3;P.d8=6;camX=a+w/2;camY=b"},
+    {"label": "Behind left bulge", "js": "const[a,b,w,d]=window.__r;P.x=a-.5;P.y=b-.3;P.d8=6;camX=a+w/2;camY=b"},
+    {"label": "Behind", "js": "const[a,b,w,d]=window.__r;P.x=a+w/2;P.y=b-.3;P.d8=6;camX=a+w/2;camY=b"},
+    {"label": "Behind right bulge", "js": "const[a,b,w,d]=window.__r;P.x=a+w+.5;P.y=b-.3;P.d8=6;camX=a+w/2;camY=b"},
+    {"label": "In front", "js": "const[a,b,w,d]=window.__r;P.x=a+w/2;P.y=b+d+.6;P.d8=2;camX=a+w/2;camY=b"}
+  ],
+  "settle": 6,
+  "anchor": "[camX,camY]"
+}
