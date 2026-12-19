@@ -221,7 +221,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   /* fliers: outdoors after the wall pass so they read over the grass (indoors they are queued by row, see depthQueue) */const drawFliers=()=>{
   if(CYM)for(const m of mites)if(m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)&&gInMap(m.x,m.y)){const lv=Math.min(1,Math.max(.45,lightLv(m.x,m.y)*1.4));if(lv<.04)continue;ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1}
   if(CYM)for(const r of rainbows)if(vis(r.x,r.y))drawRainbow(r)};if(!CYM)drawFliers();
-  if(L1M)drawL1Haze(vis);beginWallLayer();drawWalls(i0,i1,j0,j1);ctx=wallMain;if(CRM)cryptSouthVeil();if(CYM&&gard){const u=Math.max(1,Math.round(TS/16)),px=Math.round(X(P.x)/u),py=Math.round((Y(P.y)-TS*.5)/u);for(const[rx,ry,a]of[[11,13,.12],[8,10,.12],[5,7,.12]]){ctx.fillStyle=`rgba(0,2,12,${a})`;for(let j=-ry;j<=ry;j++){const hw=Math.round(rx*Math.sqrt(1-(j/ry)*(j/ry)));if(hw>0)ctx.fillRect((px-hw)*u,(py+j)*u,hw*2*u,u)}}}// a stepped pixel halo so he reads against the grass
+  if(L1M)drawL1Haze(vis);if(!tiltBegin())beginWallLayer();drawWalls(i0,i1,j0,j1);ctx=TILT.on?tiltEnd():wallMain;/* the tilt camera (src/render/tilt-cam.js) */if(CRM)cryptSouthVeil();if(CYM&&gard){const u=Math.max(1,Math.round(TS/16)),px=Math.round(X(P.x)/u),py=Math.round((Y(P.y)-TS*.5)/u);for(const[rx,ry,a]of[[11,13,.12],[8,10,.12],[5,7,.12]]){ctx.fillStyle=`rgba(0,2,12,${a})`;for(let j=-ry;j<=ry;j++){const hw=Math.round(rx*Math.sqrt(1-(j/ry)*(j/ry)));if(hw>0)ctx.fillRect((px-hw)*u,(py+j)*u,hw*2*u,u)}}}// a stepped pixel halo so he reads against the grass
   drawHearths(i0,i1,j0,j1,h=>h.ty>=draw.hjE);
   // walls standing over a drop keep going down: the same stonework continues into the abyss and fades out
   if(pit){const D=4;ctx.imageSmoothingEnabled=false;for(let j=j0-D;j<=j1;j++)for(let i=i0;i<=i1;i++){if(j<0)continue;const k=i+j*W,v=solid[k];if(!(v===1||v===6)||!pit[k+W])continue;const x=X(i),yb=Y(j)+TS,B=shadeAt(i+.5,j+1.3),lit=1-(1-B)*DK88;
@@ -260,7 +260,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   /* the crypt head's life bar: a boss's, across the bottom of the screen, once it has seen you */
   drawBossBars();
   if(gard&&gard.striders&&!window.NOBAR)for(const S of gard.striders)if(S.big&&!S.dead&&S.hp<S.max){/* the big strider's bar: half a normal enemy's, once it's hurt (owner, Dec 9) */const bw=TS*.6,x=X(S.x),y=Y(S.y)-TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);barFill(x-bw/2,y,bw*Math.max(0,S.hp/S.max),5)}
-  ctx.restore();
+  tiltDone();ctx.restore();
   {const ex0=X(0)+shx,ex1=X(W)+shx;ctx.fillStyle='#000';if(ex0>0)ctx.fillRect(0,0,ex0,VH);if(ex1<VW)ctx.fillRect(ex1,0,VW-ex1,VH)}
   if(flashA>0&&!NESA){ctx.fillStyle=`rgba(255,245,225,${flashA})`;ctx.fillRect(0,0,VW,VH)}/* nes: no see-through white wash over the screen (it read as a purple veil); the blast's own light does the work */
   if(redA>0){const g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.25,VW/2,VH/2,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(120,0,0,0)');g.addColorStop(1,`rgba(140,0,0,${Math.min(.85,redA*1.6)})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
