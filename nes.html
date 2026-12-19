@@ -15383,7 +15383,7 @@ addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='
 addEventListener('blur',()=>{keys.clear();joy=null;if(mouse&&mouse.held){mouse.held=0;burnHeld=false}});
 {const b=document.body,kb=v=>{if(b.classList.contains('kb')===v)return;b.classList.toggle('kb',v);resize()};b.classList.toggle('kb',matchMedia('(any-hover:hover),(any-pointer:fine)').matches||!('ontouchstart' in window));addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kb(false);else if(e.pointerType==='mouse')kb(true)},true);addEventListener('keydown',()=>kb(true),true)}
 /* ---------- game controller (standard mapping: Xbox / PlayStation / Switch Pro in a browser) ----------
-   Left stick: move (analog). D-pad: move, and steps through menus. Right stick: turns the camera in the low view outdoors.
+   Left stick: move (analog). D-pad: move, and steps through menus. Right stick: left/right turns the camera in the low view outdoors (from the top view it drops into the low view); up/down switches low/top view.
    A: action. B: bomb. X or RT: burn (held). Y: swap weapon. LB: shield. RB: low/top view. Start or Back: pause.
    Buttons are fed to the game as the matching keys, so every screen that reads the keyboard (pause panel, cart ride,
    talk, game over) works as it does with keys; the stick's analog push goes straight into the move (PAD.ix/iy). */
@@ -15402,15 +15402,21 @@ function padOvMove(dx,dy){const it=padOvItems();if(!it.length)return;let cur=PAD
 function padOvPress(){const el=PAD.foc&&padOvItems().includes(PAD.foc)?PAD.foc:null;if(!el){padOvMove(0,1);return}if(typeof unlockAudio==='function')unlockAudio();ovAct({target:el})}
 /* a stick or d-pad held in a menu steps once, then repeats */
 function padStep(id,on,now,go){if(!on){delete PAD.rep[id];return}const r=PAD.rep[id];if(!r){PAD.rep[id]=now+380;go();return}if(now>=r){PAD.rep[id]=now+130;go()}}
-function padPoll(now){requestAnimationFrame(padPoll);const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g&&g.connected&&g.buttons.length>9):null;
+/* the pad in use: a standard-mapped one first, then the one touched last (Windows often lists extra devices ahead of it) */
+function padPick(){if(!navigator.getGamepads)return null;let best=null;for(const g of navigator.getGamepads()){if(!g||!g.connected||g.buttons.length<10)continue;const sc=(g.mapping==='standard'?1e15:0)+(g.timestamp||0);if(!best||sc>best.sc)best={g,sc}}const g=best&&best.g;if(g&&PAD.id!==g.id){PAD.id=g.id;console.log('controller:',g.id,g.mapping||'(no standard mapping)')}return g}
+function padPoll(now){requestAnimationFrame(padPoll);const gp=padPick();
   const dt=Math.min(.05,(now-(PAD.last||now))/1000);PAD.last=now;
   if(!gp){if(PAD.on){PAD.on=0;PAD.ix=PAD.iy=0;for(const b in PAD.held)padKey('keyup',PAD.held[b]);PAD.held={}}return}PAD.on=1;
   const ax=i=>{const v=gp.axes[i]||0;return Math.abs(v)<PAD.dead?0:(v-Math.sign(v)*PAD.dead)/(1-PAD.dead)},bt=i=>{const b=gp.buttons[i];return!!b&&(b.pressed||b.value>.5)};
   const lx=ax(0),ly=ax(1),rx=ax(2),ovOn=!ov.classList.contains('hide'),play=state==='play'&&!ovOn;
   /* the move: analog, read by update() beside the touch stick */
   PAD.ix=play?lx:0;PAD.iy=play?ly:0;
-  /* right stick: the camera's way round in the low view (outdoors) */
-  if(play&&rx&&typeof TILT!=='undefined'&&TILT.free&&TILT.to&&TILT.k>=.999){TFL.yaw+=rx*TFL.spd*PAD.turn*dt;tfFace()}
+  /* right stick: the camera. Left/right turns it round him in the low view (outdoors; a push from the top view drops into it first);
+     a hard push up goes to the low view, down back to the top view */
+  if(play&&typeof TILT!=='undefined'){const ry=ax(3),T=TILT;
+    if(Math.abs(ry)>.7&&Math.abs(ry)>Math.abs(rx)*1.5){if(!PAD.rv&&(ry<0)!==!!T.to)tiltToggle();PAD.rv=1}else if(Math.abs(ry)<.3)PAD.rv=0;
+    if(Math.abs(rx)>.5&&T.free&&!T.to&&!PAD.rv){tiltToggle();PAD.rv=1}
+    if(rx&&T.free&&T.to&&T.k>=.999){TFL.yaw+=rx*TFL.spd*PAD.turn*dt;tfFace()}}
   if(ovOn&&state!=='play'){/* a card is up: move the highlight, A presses, B / Start back out */
     for(const b in PAD.held){padKey('keyup',PAD.held[b]);delete PAD.held[b]}
     const sx=Math.abs(lx)>.5?Math.sign(lx):0,sy=Math.abs(ly)>.5?Math.sign(ly):0;
