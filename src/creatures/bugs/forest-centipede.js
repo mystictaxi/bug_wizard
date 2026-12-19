@@ -16,7 +16,7 @@ const gmilliVol=d=>clamp(1-d/GMIL.HEAR,0,1)**1.5;
 /* its legs on the ground: a clatter every so often while it moves, quicker when it hunts, louder near */
 function gmilliCrawl(m,d,dt){if(STUDIO||d>GMIL.HEAR||(m.spd||Math.hypot(m.vx||0,m.vy||0))<.3)return;m.gsn=(m.gsn||rnd(0,.3))-dt;if(m.gsn>0)return;m.gsn=m.scout?rnd(.35,.6):rnd(.18,.3);sfxAt('gmcrawl',.8*gmilliVol(d))}
 /* its own moves: one hunting you rears and lunges; true while it's doing that (the usual crawl is skipped) */
-function gmilliStep(m,dt){if(m._sqh!=null&&m.hp<m._sqh)sfxAt('gmhurt',.4+.6*gmilliVol(Math.hypot(P.x-m.x,P.y-m.y)))/* hurt: a squealing scream (the sound's own gap keeps a flame's every tick from stacking) */;m._sqh=m.hp;if(m.hp<=0){killMite(m);return true}m.gcd=Math.max(0,(m.gcd||0)-dt);const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||.01;
+function gmilliStep(m,dt){if(m._sqh!=null&&m.hp<m._sqh){if(t-(m._sqt??-9)>1.5)sfxAt('gmhurt',.4+.6*gmilliVol(Math.hypot(P.x-m.x,P.y-m.y)));m._sqt=t}/* hurt: one shriek when an attack starts; held flame or a run of swings stays quiet till it's left alone a moment */m._sqh=m.hp;if(m.hp<=0){killMite(m);return true}m.gcd=Math.max(0,(m.gcd||0)-dt);const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||.01;
   if(m.scout&&d<GMIL.SEE&&sightClr(P.x,P.y,m.x,m.y)){m.scout=false;sfxAt('gmspot',gmilliVol(d))}/* seen you: on the hunt, with a rattling hiss */
   gmilliCrawl(m,d,dt);
   if(!m.scout&&!m.gst&&d>GMIL.LOSE){m.scout=true;m.wa=Math.atan2(-dy,-dx)}/* lost you: back to wandering */
