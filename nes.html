@@ -4209,7 +4209,7 @@ function tiltRow(j){const T=TILT,p=T.p;if(!T.on)return;
   tiltLay(T.sc,T.scx,j);if(j===Math.floor(P.y))tiltOwn(j,()=>drawPlayerLit(),P.y)/* him: his own card, at his exact footing (on the row's card he hopped a row at a time) */}
 /* after the row pass: the rest of the scratch layer goes on as the nearest row; what the frame draws from here to the read-outs is put back afterwards */
 function tiltEnd(){const T=TILT;if(T.bbOn)return tfEnd();for(const[r,L]of[...T.pend].sort((a,b)=>a[0]-b[0])){for(const f of L)f();T.pend.delete(r);T.cur=r-1;tiltRow(r)}tiltRow(1e6);const m=T.main;ctx=m;T.kpx.setTransform(1,0,0,1,0,0);T.kpx.clearRect(0,0,T.p.w,T.p.h);T.kpx.drawImage(cv,0,0);return m}
-function tiltDone(){const T=TILT;if(!T.on&&!T.bbOn)return;T.bbOn0=T.bbOn;T.on=0;T.bbOn=0;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(T.kp,0,0);ctx.restore();
+function tiltDone(){const T=TILT;if(!T.on&&!T.bbOn)return;T.bbOn0=T.bbOn;T.on=0;T.bbOn=0;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(T.kpG||T.kp,0,0);T.kpG=null;ctx.restore();
   /* the keep masks were drawn where things stood before the warp */if(CMK&&!(T.bbOn0&&TGL.mk))CMK.any=0;if(TLM)TLM.any=0;if(FMK)FMK.any=0;if(!(T.bbOn0&&TGL.prc))draw.pRect=null}
 /* a point on the floor (device px, the untilted view) to where it lands tilted, with a reach r scaled to match: the torch's pool in the colour pass */
 function tiltPt(x,y,r){const T=TILT,p=T.p;if(!T.act||!p)return[x,y,r];/* retroFx runs before tiltPost: the view is still leaning, as when drawn */const dx=x-p.px,dy=y-p.py,xr=dx*p.cs+dy*p.sn,d=-dx*p.sn+dy*p.cs,z=Math.max(1,p.D-d*p.s),sc=p.Z*p.D/z;return[p.ox+xr*sc,p.oy+p.Z*d*p.c*p.D/z,r*sc*(1+.7*T.k)+T.k*T.k*p.h*3]}/* the torch's edge opens out as the view tips: the haze and the sky take over from it */
@@ -4327,35 +4327,42 @@ cv.addEventListener('pointermove',e=>{const L=TFL.look;if(!L||e.pointerId!==L.id
    depth of its foot (a little toward the camera), so what lies in front of its foot on the ground never cuts it.
    Every point's texture spot is its 3/4 screen spot: (x, y - height). At the start of the tip the heights are folded back into the screen
    (sheared), so the move from top-down is seamless. Needs WebGL2; without it the flat-card view (tfEnd) is used. */
-const TGL={on:1,snap:1/* his pixels whole */,bias:.6/* tiles a card's depth is pulled toward the camera */,RG:16/* tiles of ground round him */,AW:2048/* card atlas width */,gl:null,bad:0,eP:null};
+const TGL={on:1,snap:1/* his pixels whole */,bias:.6/* tiles a card's depth is pulled toward the camera */,RG:16/* tiles of ground round him */,AW:1024/* card atlas width */,gl:null,bad:0,eP:null};
 function tglOk(){if(!TGL.on||TGL.bad)return false;if(TGL.gl)return true;try{tglInit()}catch(e){TGL.bad=1;return false}return!!TGL.gl}
 function tglInit(){const c=document.createElement('canvas'),gl=c.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl){TGL.bad=1;return}
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
-in vec3 aP;in vec2 aT;in float aD;uniform mat4 uM;uniform vec4 uF;uniform vec3 uG;out vec2 vT;out float vD;out float vG;
-void main(){gl_Position=uM*vec4(aP,1.);vT=aT;vD=aD;float dx=aP.x-uF.x,dy=aP.y-uF.y,fw=dx*uF.w-dy*uF.z;vG=clamp((fw-uG.x)/uG.y,0.,1.)*uG.z;}`));
+in vec3 aP;in vec2 aT;in float aD;uniform mat4 uM;uniform vec4 uF;uniform vec3 uG;out vec2 vT;out float vD;out float vG;out vec3 vW;
+void main(){gl_Position=uM*vec4(aP,1.);vT=aT;vD=aD;vW=aP;float dx=aP.x-uF.x,dy=aP.y-uF.y,fw=dx*uF.w-dy*uF.z;vG=clamp((fw-uG.x)/uG.y,0.,1.)*uG.z;}`));
   gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
-precision highp float;in vec2 vT;in float vD;in float vG;uniform sampler2D uS;uniform sampler2D uK;uniform int uC;uniform int uMk;out vec4 o;
-void main(){float fd=uC==1?vD:gl_FragCoord.z;if(vT.x<0.||vT.y<0.||vT.x>1.||vT.y>1.){if(uC==1)discard;o=uMk==1?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepth=fd;return;}
+precision highp float;in vec2 vT;in float vD;in float vG;in vec3 vW;uniform sampler2D uS;uniform sampler2D uK;uniform int uC;uniform int uMk;uniform vec4 uF;uniform vec4 uU;out vec4 o;
+void main(){float fd=uC==1?vD:gl_FragCoord.z;vec2 vT=vT;
+/* open water: its ripples turn with the camera, so they always lie across the view as drawn */if(uC==0&&vD>1.5){vec2 cc=floor(vW.xy)+.5,d=vW.xy-cc,r=vec2(dot(d,uF.zw),dot(d,vec2(-uF.w,uF.z)))+cc;vT=vec2(uU.x*r.x+uU.y,uU.z*(r.y-vW.z)+uU.w);}if(vT.x<0.||vT.y<0.||vT.x>1.||vT.y>1.){if(uC==1)discard;o=uMk==1?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepth=fd;return;}
 vec4 c=texture(uS,vT);if(c.a<.5)discard;o=uMk==1?texture(uK,vT):vec4(c.rgb*(1.-vG),1.);gl_FragDepth=fd;}`));
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
   const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
   const at=document.createElement('canvas');at.width=TGL.AW;at.height=256;const am=document.createElement('canvas');am.width=TGL.AW;am.height=256;am.g=am.getContext('2d');
   Object.assign(TGL,{c,gl,pr,ts:tex(),ta:tex(),tk:tex(),tak:tex(),buf:gl.createBuffer(),at,atx:at.getContext('2d'),am,L:{P:gl.getAttribLocation(pr,'aP'),T:gl.getAttribLocation(pr,'aT'),D:gl.getAttribLocation(pr,'aD')},
-    U:{M:gl.getUniformLocation(pr,'uM'),F:gl.getUniformLocation(pr,'uF'),G:gl.getUniformLocation(pr,'uG'),S:gl.getUniformLocation(pr,'uS'),C:gl.getUniformLocation(pr,'uC'),K:gl.getUniformLocation(pr,'uK'),Mk:gl.getUniformLocation(pr,'uMk')}})}
+    U:{M:gl.getUniformLocation(pr,'uM'),F:gl.getUniformLocation(pr,'uF'),G:gl.getUniformLocation(pr,'uG'),S:gl.getUniformLocation(pr,'uS'),C:gl.getUniformLocation(pr,'uC'),K:gl.getUniformLocation(pr,'uK'),Mk:gl.getUniformLocation(pr,'uMk'),U:gl.getUniformLocation(pr,'uU')}})}
 /* the world's heights: cell (x,Y) is the terrace (or ground) a top-down tile (x,Y-e) shows; cached per map */
 function tglHeights(){const L=LDG;if(TGL.hm&&TGL.hm.L===L&&TGL.hm.W===W)return TGL.hm;const h=new Int8Array(W*H).fill(-1);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(L&&L.F[k])continue;const e=L?L.E[k]:0,Y=y+e;if(Y<H&&e>h[x+Y*W])h[x+Y*W]=e}
   for(let y=1;y<H;y++)for(let x=0;x<W;x++)if(h[x+y*W]<0)h[x+y*W]=Math.max(0,h[x+(y-1)*W]);for(let x=0;x<W;x++)if(h[x]<0)h[x]=0;
-  return TGL.hm={L,W,h}}
+  /* a way up (trail ramp, root steps, a face tapering out): its lip cell becomes a slope from the top down to the foot, the drawn ramp laid on it */
+  const sl=new Int8Array(W*H).fill(-1);if(L)for(let y=1;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(L.F[k]!==1||!L.RP[k])continue;const hh=L.FH[k]||1,b0=L.E[k],Y=y-1+hh+b0;if(Y<H&&Y>=0){sl[x+Y*W]=b0+hh;h[x+Y*W]=b0}}
+  return TGL.hm={L,W,h,sl}}
+/* where a spot stands in the world: [y, height]; on a way up it rides the slope (its 3/4 screen spot stays where it was drawn) */
+function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Math.floor(y),k=fx+fy*W;if(k<0||k>=W*H)return[y,0];
+  let l=null;if(L.F[k]&&L.RP[k])l=fy-L.F[k];else if(k+W<W*H&&L.F[k+W]===1&&L.RP[k+W])l=fy;
+  if(l!=null){const q=fx+(l+1)*W,hh=L.FH[q]||1,b0=L.E[q],t=Math.max(0,Math.min(1,(y-l)/(hh+1))),z=b0+hh*(1-t);return[y+z,z]}
+  const e=tglElev(x,y);return[y+e,e]}
 /* a top-down spot's height: its tile's elevation (a face tile is the ground behind the face) */
 function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
 function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.gl,k=T.k;ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
   if(G.c.width!==w||G.c.height!==h){G.c.width=w;G.c.height=h}
-  /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor */const KM=typeof CMK!=='undefined'&&CMK&&NESA?CMK:null;if(KM){if(!G.fk){G.fk=document.createElement('canvas');G.fkx=G.fk.getContext('2d')}if(G.fk.width!==w||G.fk.height!==h){G.fk.width=w;G.fk.height=h}G.fkx.clearRect(0,0,w,h);if(KM.any)G.fkx.drawImage(KM,0,0)}
-  /* the floor: the frame so far */T.flx.setTransform(1,0,0,1,0,0);T.flx.clearRect(0,0,w,h);T.flx.drawImage(cv,0,0);
+  /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor (cards mark the atlas's own mask, so it stays as it is till the mask pass) */const KM=typeof CMK!=='undefined'&&CMK&&NESA?CMK:null;
   const M=p.M,ax=M.a*(X(1)-X(0)),bx=M.a*X(0)+M.e,ay=M.d*(Y(1)-Y(0)),by=M.d*Y(0)+M.f,uv=(x,y)=>[(ax*x+bx)/w,(ay*y+by)/h];
-  /* him: the camera's target, his height eased so a hop down a ledge doesn't jolt it */const eT=tglElev(P.x,P.y);if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
+  /* him: the camera's target, his height eased so a hop down a ledge doesn't jolt it */const eT=tglPos(P.x,P.y+.5)[1];if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
   const tx=P.x,tz=G.eP,ty=P.y+tz,th=k*T.ang*Math.PI/180,s=Math.sin(th),c=Math.cos(th),cs=p.cs,sn=p.sn,dist=p.D/tsd,f=p.Z*tsd*dist,sh=1-k;
   /* world (x,y,z) -> clip: shear (heights folded into the screen at the start), turn, tip, perspective */
   const row=(a,b,cc,d)=>[a,b,cc,d],x1=row(1,0,0,-tx),y1=row(0,1,-sh,-ty+sh*tz),z1=row(0,0,k,-k*tz),add=(...q)=>[0,1,2,3].map(i=>q.reduce((t,[v,a])=>t+v*a[i],0));
@@ -4367,21 +4374,24 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
   const n=.15,FF=dist*4+80,A=(FF+n)/(FF-n),B=2*FF*n/(FF-n),xcl=add([2*ox/w-1,wc],[2*fz/w,xc]),ycl=add([1-2*oy/h,wc],[2*fz/h,yc]),zcl=add([A,wc],[-B,[0,0,0,1]]);
   const Mx=new Float32Array(16);for(let i=0;i<4;i++){Mx[i*4]=xcl[i];Mx[i*4+1]=ycl[i];Mx[i*4+2]=zcl[i];Mx[i*4+3]=wc[i]}
   const clip=(x,y,z)=>{const v=[x,y,z,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3];return[q(zcl),q(wc)]};
-  /* the ground and its walls */const V=[],q4=(a,b,cc,d)=>{/* a,b,cc,d: [x,y,z,u,v] round the quad */for(const t of[a,b,cc,a,cc,d])V.push(t[0],t[1],t[2],t[3],t[4],0)};
+  /* the ground and its walls */const V=[],q4=(a,b,cc,d,fl)=>{/* a,b,cc,d: [x,y,z,u,v] round the quad; fl 2 = open water */for(const t of[a,b,cc,a,cc,d])V.push(t[0],t[1],t[2],t[3],t[4],fl||0)};
   const HM=tglHeights().h,R=G.RG,X0=Math.max(0,Math.floor(tx-R)),X1=Math.min(W-1,Math.ceil(tx+R)),Y0=Math.max(0,Math.floor(ty-R)),Y1=Math.min(H-1,Math.ceil(ty+R)),hg=(x,y)=>x<0||y<0||x>=W||y>=H?-1:HM[x+y*W];
   const P5=(x,y,z,ux,uy)=>{const[u,v]=uv(ux,uy);return[x,y,z,u,v]},foot=(x,y,a)=>{for(let q=y+1;q<Math.min(H,y+24);q++)if(hg(x,q)<a)return q;return null};
-  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y);q4(P5(x,y,e,x,y-e),P5(x+1,y,e,x+1,y-e),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e));
-    /* walls: on each side where the neighbour is lower, facing it */for(const[nx,ny]of[[0,1],[1,0],[-1,0],[0,-1]]){const b=hg(x+nx,y+ny);if(b<0||b>=e)continue;
+  const SL=tglHeights().sl,slp=(x,y)=>x<0||y<0||x>=W||y>=H?-1:SL[x+y*W];
+  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y),et=slp(x,y);if(et>=0)q4(P5(x,y,et,x,y-et),P5(x+1,y,et,x+1,y-et),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e));else{let wt=2;for(let b=-1;b<=1&&wt;b++)for(let a=-1;a<=1;a++)if(!wetTile(x+a,y-e+b)){wt=0;break}q4(P5(x,y,e,x,y-e),P5(x+1,y,e,x+1,y-e),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e),wt)}
+    /* walls: on each side where the neighbour is lower, facing it (none down onto a slope's top edge) */for(const[nx,ny]of[[0,1],[1,0],[-1,0],[0,-1]]){const b=hg(x+nx,y+ny);if(b<0||b>=e)continue;if(ny===1&&slp(x,y+1)>=e)continue;
       if(ny===1){/* south: the face as drawn */q4(P5(x,y+1,e,x,y+1-e),P5(x+1,y+1,e,x+1,y+1-e),P5(x+1,y+1,b,x+1,y+1-b),P5(x,y+1,b,x,y+1-b));continue}
       const Yf=foot(x,y,e);const U=(t,z)=>Yf==null?[-1,-1]:[x+t,Yf-z];/* the rock of this cell's own south face, wrapped round the side */
       const E0=nx===1?[x+1,y+1]:nx===-1?[x,y]:[x+1,y],E1=nx===1?[x+1,y]:nx===-1?[x,y+1]:[x,y],mk=(pt,t,z)=>{const[uu,vv]=U(t,z),[u,v]=Yf==null?[-1,-1]:uv(uu,vv);return[pt[0],pt[1],z,u,v]};
       q4(mk(E0,0,e),mk(E1,1,e),mk(E1,1,b),mk(E0,0,b))}}
   const nG=V.length/6;
+  /* a card off the screen (behind the camera, out to the side) isn't drawn at all */const ndc=(x,y,z)=>{const v=[x,y,z,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3];const W4=q(wc);return W4<.05?null:[q(xcl)/W4,q(ycl)/W4]},
+    inView=(x,y,z,ht,hw)=>{const a=ndc(x,y,z),b=ndc(x,y,z+ht);if(!a&&!b)return true/* too near to judge: keep it */;let x0=9,x1=-9,y0=9,y1=-9;for(const q of[a,b])if(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}const mx=.25+hw*.5;return x1>-1-mx&&x0<1+mx&&y1>-1.2&&y0<1.2+ht*.3};
   /* the cards: drawn into the atlas, then laid as upright quads */const at=G.at,g=G.atx,as=Math.min(1,16/tsd),tA=tsd*as,L=[];
-  for(const b of T.bb){if(b.wall)continue;const e=b.me?tglElev(P.x,P.y):tglElev(b.x,b.y),wx=b.x,wy=b.y+e;const dx=wx-tx,dy=wy-ty;if(dx*dx+dy*dy>TFL.R*TFL.R*1.6)continue;b.e=e;b.wy=wy;b.d=-dx*sn+dy*cs;L.push(b)}
-  L.sort((a,b)=>b.d-a.d)/* nearest first into the atlas, so a full atlas drops the far ones */;let sx=0,sy=0,rowH=0;const AW=G.AW,pk=[];
+  for(const b of T.bb){if(b.wall)continue;const[wy,e]=tglPos(b.x,b.y),wx=b.x;const dx=wx-tx,dy=wy-ty;if(dx*dx+dy*dy>TFL.R*TFL.R*1.6||!inView(b.x,wy,e,b.ht,b.hw))continue;b.e=e;b.wy=wy;b.d=-dx*sn+dy*cs;L.push(b)}
+  L.sort((a,b)=>b.d-a.d)/* nearest first, so a full atlas drops the far ones */;{const N=L.length;L.forEach((b,i)=>b.ri=i);L.sort((a,b)=>Math.ceil((b.ht+b.hb)*tA)-Math.ceil((a.ht+a.hb)*tA)||a.ri-b.ri)/* then tallest first: the shelves pack tight */}let sx=0,sy=0,rowH=0;const AW=G.AW,pk=[];
   for(const b of L){const rw=Math.ceil(2*b.hw*tA)+2,rh=Math.ceil((b.ht+b.hb)*tA)+2;if(rw>AW)continue;if(sx+rw>AW){sx=0;sy+=rowH;rowH=0}if(sy+rh>4096)break;b.ax=sx;b.ay=sy;b.aw=rw;b.ah=rh;sx+=rw;rowH=Math.max(rowH,rh);pk.push(b)}
-  const need=Math.max(256,Math.ceil((sy+rowH)/256)*256);if(at.height<need)at.height=need;const am=G.am;if(am.width!==AW||am.height!==at.height){am.width=AW;am.height=at.height;am.g=am.getContext('2d')}else am.g.clearRect(0,0,AW,am.height);am.any=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,at.height);g.imageSmoothingEnabled=false;
+  const need=Math.max(32,Math.ceil((sy+rowH)/32)*32)/* sized to what's in use: it goes up to the GPU every frame */;if(at.width!==AW||at.height!==need){at.width=AW;at.height=need;G.atx=at.getContext('2d')}const am=G.am;if(am.width!==AW||am.height!==at.height){am.width=AW;am.height=at.height;am.g=am.getContext('2d')}else am.g.clearRect(0,0,AW,am.height);am.any=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,at.height);g.imageSmoothingEnabled=false;
   G.prc=null;const svK=KM;if(KM)CMK=am/* each card's keep marks go to the atlas's own mask, laid on with it */;
   for(const b of pk){g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(b.ax,b.ay,b.aw,b.ah);g.clip();g.setTransform(M.a*as,0,0,M.d*as,Math.round(b.ax+1+b.hw*tA-M.a*as*X(b.x)),Math.round(b.ay+1+b.ht*tA-M.d*as*Y(b.y)));
     g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;try{b.fn()}catch(e){if(window.TGLDBG)console.log("card err",e.message)}finally{ctx=sv;g.restore()}}
@@ -4395,20 +4405,22 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
       const scr=(pt,a)=>{const v=[pt[0]+upx*a,pt[1]+upy*a,fz+upz*a,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3]*v[3],W4=q(wc);return[(q(xcl)/W4+1)/2*w,(1-q(ycl)/W4)/2*h]};
       const A0=scr(r0,b.ht),A1=scr(r1,-b.hb),R=draw.pRect,cw=2*b.hw*tA,chh=(b.ht+b.hb)*tA,SW=A1[0]-A0[0],SH=A1[1]-A0[1];
       G.prc=[A0[0]+(R[0]-b.ax-1)/cw*SW,A0[1]+(R[1]-b.ay-1)/chh*SH,R[2]/cw*SW,R[3]/chh*SH]}}
-  /* draw */gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  /* draw */gl.viewport(0,0,w,h);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
   gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STREAM_DRAW);
   const st=24;gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
-  gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1i(G.U.Mk,0);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform3f(G.U.G,TFL.f0,TFL.f1,k);gl.uniform1i(G.U.S,0);gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-  gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,T.fl);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);
-  if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,at);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}
+  gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1i(G.U.Mk,0);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform4f(G.U.U,ax/w,bx/w,ay/h,by/h);gl.uniform3f(G.U.G,TFL.f0,TFL.f1,k);gl.uniform1i(G.U.S,0);gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  /* the floor straight from the frame, the cards from the atlas (just the rows in use) */gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);
+  if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,at)}
+  const geo=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}};
+  /* the keep mask first, tilted the same way: what shows keeps its own colours (pink spike balls, red eyes, flowers) through the palette pass */
+  G.mk=0;if(KM){if(KM.any||am.any){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1i(G.U.Mk,1);gl.uniform1i(G.U.K,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tk);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,KM);
+      if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.tak);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,am)}
+      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);
+      if(pk.length){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tak);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}
+      gl.uniform1i(G.U.Mk,0);const kg=KM.g;kg.save();kg.setTransform(1,0,0,1,0,0);kg.globalCompositeOperation='source-over';kg.globalAlpha=1;kg.clearRect(0,0,KM.width,KM.height);kg.imageSmoothingEnabled=false;kg.drawImage(G.c,0,0);kg.restore();KM.any=1}else KM.any=0;G.mk=1}
+  gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1i(G.U.Mk,0);geo();
   m.save();m.setTransform(1,0,0,1,0,0);m.imageSmoothingEnabled=false;m.drawImage(G.c,0,0);m.restore();
-  /* the keep mask, tilted the same way: what shows keeps its own colours (pink spike balls, red eyes, flowers) through the palette pass */
-  G.mk=0;if(KM){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.depthMask(false);gl.depthFunc(gl.EQUAL);gl.uniform1i(G.U.Mk,1);gl.uniform1i(G.U.K,1);
-    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tk);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,G.fk);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.uniform1i(G.U.C,0);gl.drawArrays(gl.TRIANGLES,0,nG);
-    if(pk.length){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G.tak);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,G.am);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1i(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}
-    gl.uniform1i(G.U.Mk,0);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);const kg=KM.g;kg.save();kg.setTransform(1,0,0,1,0,0);kg.globalCompositeOperation='source-over';kg.globalAlpha=1;kg.clearRect(0,0,KM.width,KM.height);kg.imageSmoothingEnabled=false;kg.drawImage(G.c,0,0);kg.restore();KM.any=1;G.mk=1}
-  draw.pRect=G.prc;
-  T.kpx.setTransform(1,0,0,1,0,0);T.kpx.clearRect(0,0,w,h);T.kpx.drawImage(cv,0,0);return m}
+  draw.pRect=G.prc;T.kpG=G.c/* the finished frame stays in the GL canvas: tiltDone lays it back from there */;return m}
 // a crack found under a burnt piece: its ash and smoke are swept off (the bugs boil out through it) so the crack reads clearly
 function clearCrackAsh(n){const cv=n.cover!=null?covers[n.cover]:null,K=new Set();if(cv)for(const k of cv.tiles){const x=k%W,y=(k/W)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)K.add(x+a+(y+b)*W)}
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)K.add(Math.floor(n.fx)+a+(Math.floor(n.fy)+b)*W);const inK=(x,y)=>K.has(Math.floor(x)+Math.floor(y)*W);
@@ -9281,7 +9293,7 @@ let nestFR=0;// mist indoors: the approach's miasma has crept in under the doors
 // its own, turning back at walls); in a nest's room it gathers thick in the corners, each bank drifting round its corner, and right round the
 // nest only a light haze lingers (the heap breathes it out and it rolls away). Clear a nest and its mist clears away. Same soft rolling puffs as the
 // courtyard's, drawn row by row in the depth pass; no moon: lit and warmed only by the flames (wallLight)
-const IM_R=45,CRY_MIST=0/* the monastery's mist: off for now (1 brings it back) */;let inMist=null;
+const IM_R=45,FOREST_MIST=0/* the forest's mist banks: off for now */,CRY_MIST=0/* the monastery's mist: off for now (1 brings it back) */;let inMist=null;
 const imWall=(x,y)=>solid[Math.floor(x)+Math.floor(y)*W]===1,imFits=(cx,cy,w)=>{for(let q=cx-w*.6;q<=cx+w*.6;q+=.5)if(imWall(q,cy)||imWall(q,cy-1))return false;return true};/* never over a wall's face */
 function imBuild(){const M=inMist={src:nests,n:nests.length,w:W,l1:L1,all:[],rows:new Map(),lt:t,fn:-1,puf:inMist&&inMist.puf,pufW:inMist&&inMist.pufW};/* keep both puffs: dropping the warm one froze the game on death (drawImage of undefined kills the frame loop) */if(CYM||!nests.length&&!CRM||CRM&&!CRY_MIST)return;const rn=Math.random,fl=k=>!solid[k]&&!(lvl&&lvl[k])&&!(stair&&stair[k]);
   /* the flooded monastery: the abbey thick with it, lying on the water; the maze thinner */const den=k=>CRM?(L1.abMask&&L1.abMask[k]>=0?.16:.03):.04;
@@ -9772,9 +9784,9 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     const SW=[...GPI('sprig'),...GPI('fern'),...GPI('dock')];/* no tall seed-stalk weeds on the terrace and steps (owner, Dec 6) */if(grandMask)for(let k=W;k<N-W;k++){if(!grandMask[k]||!lvl[k]||solid[k])continue;const dm=Math.min(1,Math.abs(k%W+.5-G.cx)/7),nr=[1,-1,W,-W].some(d=>furn[k+d]===FT.RUBBLE);if(!stair[k]&&dm<.85&&!nr)continue;/* the terrace stays bare in the middle, before the doors */if(rn()<.03+.14*dm+(nr?.35:0))G.weed[k]=1+SW[Math.floor(rn()*SW.length)]}
     /* the wall's foot: weeds bunched against the castle, tall grass between them, so the ground meets the stone raggedly */for(let k=W;k<N-W;k++){if(solid[k-W]!==1||solid[k]||lvl[k]||stair[k]||G.path[k]||(wallH[k-W]||0)<4)continue;G.grass[k]=2;if(rn()<.55)G.weed[k]=1+SW[Math.floor(rn()*SW.length)]}}
   abFloodLay(G,rn);/* the abbey stands in its flood (src/outdoors/abbey-flood.js) */
-  // mist: a few low banks lying in the grass, drifting with the wind
+  // mist: a few low banks lying in the grass, drifting with the wind (the forest's is off for now: FOREST_MIST 1 brings it back)
   const FOM=G.forest&&!G.crag&&!G.road;/* the forest: banks spread evenly over the whole map (a 6x6 grid of slots), not only in its hollows, so you keep walking into them */
-  G.mist=[];for(let q=0,tr=0,mq=APM?210:G.crag?190:G.road?5:FOM?6*Math.round(6*G.fs):20/* the crags: thick over the water; the approach: thick, toxic, spread over the whole ground */;q<mq&&tr<mq*20;tr++){const sl=(tr*37)%140/* approach: walk a 10x14 grid of slots, skipping ones on stone */,MR=FOM?Math.round(6*G.fs):6,fs=tr%(6*MR),x=APM?rx+((sl%10)+rn())*rw/10:FOM?rx+((fs%6)+rn())*rw/6:rx+rn()*rw,y=APM?ry+3+((sl/10|0)+rn())*(rh-5)/14:FOM?ry+3+((fs/6|0)+rn())*(rh-5)/MR:ry+3+rn()*(rh-5);if(!APM&&!FOM&&!G.crag&&gHgt(x,y)>-.1&&tr<mq*15)continue;if(APM||FOM){const mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk]||lvl[mk]||stair[mk])continue}const bk=gHgt(x,y)<-.45&&rn()<.6;const ms=APM?1.35:1;G.mist.push({x,y,w:(bk?6+rn()*3.5:3.5+rn()*4)*ms,d:bk?2.6+rn()*1.6:1.6+rn()*1.8,ph:rn()*9,a:bk?1.25+rn()*.5:.5+rn()*.45,sd:rn()<.5?1:-1});q++}// mist pools in the hollows, thickest in the deepest
+  G.mist=[];for(let q=0,tr=0,mq=APM?210:G.crag?190:G.road?5:FOM?(FOREST_MIST?6*Math.round(6*G.fs):0):20/* the crags: thick over the water; the approach: thick, toxic, spread over the whole ground */;q<mq&&tr<mq*20;tr++){const sl=(tr*37)%140/* approach: walk a 10x14 grid of slots, skipping ones on stone */,MR=FOM?Math.round(6*G.fs):6,fs=tr%(6*MR),x=APM?rx+((sl%10)+rn())*rw/10:FOM?rx+((fs%6)+rn())*rw/6:rx+rn()*rw,y=APM?ry+3+((sl/10|0)+rn())*(rh-5)/14:FOM?ry+3+((fs/6|0)+rn())*(rh-5)/MR:ry+3+rn()*(rh-5);if(!APM&&!FOM&&!G.crag&&gHgt(x,y)>-.1&&tr<mq*15)continue;if(APM||FOM){const mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk]||lvl[mk]||stair[mk])continue}const bk=gHgt(x,y)<-.45&&rn()<.6;const ms=APM?1.35:1;G.mist.push({x,y,w:(bk?6+rn()*3.5:3.5+rn()*4)*ms,d:bk?2.6+rn()*1.6:1.6+rn()*1.8,ph:rn()*9,a:bk?1.25+rn()*.5:.5+rn()*.45,sd:rn()<.5?1:-1});q++}// mist pools in the hollows, thickest in the deepest
   if(APM){let fy=ry+3,ty=-1;for(let y=ry;y<ry+rh;y++){const k=Math.round(G.cx)+y*W;if(stair[k]||lvl[k]){fy=y+1;if(ty<0&&!solid[k])ty=y}}G.mistTop=ty>=0?ty:null;/* from the doors down the steps to their foot */let sw=1;while(sw<14&&(stair[Math.round(G.cx+sw)+(fy-1)*W]||lvl[Math.round(G.cx+sw)+(fy-1)*W]))sw++;sw=Math.max(4,sw-1);G.mdz=[G.cx-sw-2,G.cx+sw+2,ty+.6,fy+5];/* no wider than the steps: drawn after the doors, it must not cross the columns and bushes beside them */for(let q=0,tr=0;q<7&&tr<900;tr++){const x=G.cx+(rn()*2-1)*sw,y=ty+.6+rn()*rn()*(fy+5-ty),mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk])continue;G.mist.push({x,y,hx:x,dr:1,w:(5+rn()*4)*1.35,d:2.2+rn()*1.6,ph:rn()*9,a:.6+rn()*.3,sd:rn()<.5?1:-1});q++}}/* thickest before the great doors: a drift banked at the foot of the steps, thinning out down the path */
   // skeletons (owner, Dec 9): the castle's bones (boneSprite, src/props/bones.js) in four poses, lying in the grass (sprawled, face down, curled)
   // or slumped against a boulder's foot; the turf round each cut short and the weeds cleared so the grass doesn't bury them. Drawn in the row pass
