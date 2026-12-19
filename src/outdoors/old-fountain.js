@@ -47,6 +47,12 @@ function ftnPlants(G,rn){if(!G.founts||!G.founts.length||!G.weed)return;const CB
     if(d<R+.6){if(ftnGap(a)<FTN.GW+.2&&rn()<.55)G.weed[k]=1+RD[Math.floor(rn()*RD.length)];continue}/* in the break */
     if(d<R+1.3&&!G.path[k]){G.grass[k]=2;if(rn()<(sn>.4?.3:.75))G.weed[k]=1+OG[Math.floor(rn()*OG.length)]}
     else if(G.path[k]&&d<R+FTN.RING&&rn()<.12)G.weed[k]=1+SP[Math.floor(rn()*SP.length)]}}
+/* after gFeather: grass kept off the paving's stones (its blades are black at night and ate the stones into odd cut shapes); the turf round it
+   (feathered by gFeather) meets the last whole stones, and just south of it is short so no tall blades stand up over them */
+function ftnCobGrass(G){if(!G.founts||!G.founts.length)return;const CB=2+FLOORK.indexOf('cobble');
+  for(const F of G.founts)for(const k of F.cob){if(flOv[k]!==CB||G.path[k])continue;const d=Math.hypot(k%W+.5-F.cx,((k/W)|0)+.5-F.cy);if(d<FTN.R+1.3)continue;
+    let e=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(flOv[k+a+b*W]!==CB&&!solid[k+a+b*W])e++;
+    G.grass[k]=0;if(G.weed&&!e)G.weed[k]=0;for(let b=1;b<=2;b++){const j=k+b*W;if(j<N&&flOv[j]!==CB&&G.grass[j]>1)G.grass[j]=1}}}/* and short just south of it: tall blades would stand up over the stones */
 /* ---- the rim's art: an index per art px (tones on the walls' blue ramp and the moss's greens, 50 black), with the tile row whose depth it is
    drawn at, its ground point and its height (for the light). Plan px (u,v) over the fountain's box, 16 a tile; drawn back to front, so the near
    stone covers what's behind it */
