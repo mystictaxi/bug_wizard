@@ -38,7 +38,8 @@ function tfQueue(){const G=gard,A=tfAdd;
   /* where the lip jogs, the column that juts further south shows its side too: a wall across the step between the two feet, faced with that column's rock */
   if(LDG)for(const R of LDG.runs)for(let x=R.x0;x<=R.x1;x++){if(Math.abs(x-P.x)>TFL.R)continue;const ci=x-R.x0,l=R.L[ci],f=l+1+R.h,col=(c,l,f)=>()=>ldgDrawRow(l-1,c+1,c-1,-999);
     A(x+.5,f,col(x,l,f),.5,R.h+3,.4,{wall:[x,f,x+1,f]});if(x<R.x1){const l2=R.L[ci+1],f2=l2+1+R.h;if(f2!==f){const s=f2>f?x+1:x,ls=f2>f?l2:l;A(s+.5,Math.max(f,f2),col(s,ls),.5,R.h+3,.4,{wall:[x+1,f,x+1,f2]})}}}
-  A(P.x,P.y,()=>{const d=P.d8;P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,3.5,1,{me:1})}
+  /* his card stands where his boots touch the ground, half a tile below P.y, so the grass sorts against his feet, not his middle */
+  A(P.x,P.y+.5,()=>{const d=P.d8;P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,4,.5,{me:1})}
 /* after the row pass: the frame so far is the floor; turn it, lay it back, then the cards far to near.
    All of it is drawn into a small buffer whose pixel is one art pixel at his distance (TILT.lo), then blown up whole: so he is always
    exactly his sprite, and near or far everything shares one pixel grid, as the old consoles drew it. */
