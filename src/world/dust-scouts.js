@@ -27,7 +27,7 @@ const terrLive=(x,y)=>{if(!TERR)return true;const n=terrN(x,y);return!!n&&n.stat
 // a zone dies: its strays and spiders go with it, and its ground on the minimap loses the red
 function terrClear(n){if(!TERR)return;for(const m of mites)if(!m.dead&&m.home===n){m.dead=true;burst(m.x,m.y,3,'#3a3028',2)}for(const f of foes)if(!f.dead&&f.terr===n){f.dead=true;burst(f.x,f.y,8,'#3a3028',3)}
   if(mmv&&seenMap){const v2=mmv.getContext('2d'),ix=nests.indexOf(n);for(let k=0;k<N;k++)if(TERR[k]===ix&&seenMap[k]&&!solid[k]){v2.fillStyle=mmCol(k);v2.fillRect((k%W)*2,Math.floor(k/W)*2,2,2)}}}
-/* courtyard strays: only things you can see over the grass: moths in the air, and rhino beetles (cyBeetles) big enough to stand out of it */const CYKINDS=[['moth',1]],APKINDS=[['moth',1]],FOKINDS=[['moth',.27],['milli',.26],['ghop',.16],['slick',.13],['pill',.09],['slug',.07],['big',.06]];/* the forest: crawlers too, pushing the grass aside as they go (gBend) */
+/* courtyard strays: only things you can see over the grass: moths in the air, and rhino beetles (cyBeetles) big enough to stand out of it */const CYKINDS=[['moth',1]],APKINDS=[['moth',1]],FOKINDS=[['moth',.27],['milli',.26],['ghop',.16],['slick',.19],['pill',.09],['slug',.07]];/* the forest: crawlers too, pushing the grass aside as they go (gBend) */
 const foWild=()=>FOM&&!CGM&&!RDM&&!APM;
 function cyKind(){let r=Math.random();for(const[k,w]of APM?APKINDS:foWild()?FOKINDS:CYKINDS)if((r-=w)<=0)return k;return'slick'}
 let apCentT=20;function apCents(){for(const c of cents)if(!c.dead&&!c.queen&&c.nest&&c.nest.out&&Math.hypot(c.segs[0].x-P.x,c.segs[0].y-P.y)>38)c.dead=true;cents=cents.filter(c=>!c.dead);

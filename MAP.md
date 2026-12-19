@@ -362,7 +362,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/main-loop.js` | 8 | frame, start, invoice |
 | `modes/swarm-test.js` | 17 | SWARMM, swarmDrop, gameOver, cryptWon, win, clock |
 | `modes/upgrade-room.js` | 15 | UPG_BUGS, upgRect, upgSpots, upgOrb, upgStart, upgTick, upgLights |
-| `ui/bestiary.js` | 28 | BEST |
+| `ui/bestiary.js` | 29 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
 | `ui/bestiary-ui.js` | 61 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, ovAct, ovMenu, endJoy, SPD, setSchem |
 | `modes/bench.js` | 15 | — |

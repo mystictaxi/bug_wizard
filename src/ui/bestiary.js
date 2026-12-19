@@ -24,5 +24,6 @@ const BEST=[['slick','Mite','Knee-high, about the size of a dog. The common one.
  ['ghoul','Ghoul','About your height. Drowned dead in a rotted shroud.',['Lies under the water; a bubble ring is the only sign','Rises round you, shuffles after you, lunges and grabs','Held, shake the stick hard to tear free']],
  ['larva','Larva','Ankle-high. A fat white grub.',['Sprayed from the head\'s mouth in a fan','Swims at you in a swarm and bites']],
  ['skull_chain','Skull chain head','Many times your height.',['Hunts you through the water if you leave it alone','Its tongue lashes out of its mouth; it sprays larvae as it weakens','A narrow doorway keeps it out']]];
+BEST.splice(0,BEST.length,...BEST.filter(b=>!(b[0]in CUT_TO)));/* cut kinds have no page */
 /* creatures that carry their own page (the creature hooks: bestiary:{after,name,blurb,notes}) go in after the kind they name */
 for(const p of Object.values(PIECES))if(p.bestiary){const b=p.bestiary,i=BEST.findIndex(e=>e[0]===b.after);BEST.splice(i<0?BEST.length:i+1,0,[p.bug,b.name,b.blurb,b.notes])}

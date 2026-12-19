@@ -95,10 +95,10 @@ function killNest(n){n.state='dead';sfx('nestdie');chokeClear(n);cleared++;award
   if(CARTM&&!n.bossOnly&&!n.isQueen){const zs=nests.filter(q=>!q.bossOnly&&!q.isQueen),dn=zs.filter(q=>q.state==='dead').length;showBanner('INFESTATION CLEARED',dn>=zs.length?'every nest is ash · the big one waits':`${dn} of ${zs.length} nests burned · the ground goes quiet`,'#ffcf5a');burst(n.fx,n.fy,30,'#ffcf5a',6);rings.push({x:n.fx,y:n.fy,r:0,life:1,c:'255,207,90',slow:1});shake=Math.max(shake,.6);hitstop=.14}
   if(CARTM)zoneHaul(n);else crates.push({x:n.fx,y:n.fy,kind:'supply',age:0});n.clearT=t;if(SWARMM()&&!n.bossOnly)setTimeout(()=>{if(state==='play'&&SWARMM())swarmDrop()},5000);if(cleared>=nests.length&&(!L1M||BOSSM))winT=2;bfGate()}/* Level 1 stays playable after the boss for now */
 const HIVE_T=150;let EVNEST=null,L1SPI=[];
-function swarmLocusts(quiet,a0,wk=1){const a=a0??Math.random()*6.283,ux=Math.cos(a),uy=Math.sin(a),px=-uy,py=ux,lead=P.vx*1.2,leadY=P.vy*1.2,cx=P.x+lead-ux*14,cy=P.y+leadY-uy*14,n=Math.round((40+Math.min(24,cleared*5))*wk);
+function swarmLocusts(quiet,a0,wk=1){if(CUT('locust'))return;const a=a0??Math.random()*6.283,ux=Math.cos(a),uy=Math.sin(a),px=-uy,py=ux,lead=P.vx*1.2,leadY=P.vy*1.2,cx=P.x+lead-ux*14,cy=P.y+leadY-uy*14,n=Math.round((40+Math.min(24,cleared*5))*wk);
   for(let i=0;i<n;i++){const o=rnd(-3.2,3.2),back=rnd(0,4),sp=rnd(6,7.4);mites.push({kind:'locust',loc:true,x:cx+px*o-ux*back,y:cy+py*o-uy*back,vx:ux*sp,vy:uy*sp,h:a,r:.17,hp:.6,sp,ph:Math.random()*6.283,step:0,spd:sp,life:9,nest:EVNEST})}
   if(!quiet)0;sfx('rumble')}
-function antRing(R0=7.5,n=40,dur=9,quiet=false){const ring={cx:P.x,cy:P.y,t:0,dur,R0,dir:Math.random()<.5?1:-1};antRings.push(ring);n=Math.round(n*.55);
+function antRing(R0=7.5,n=40,dur=9,quiet=false){if(CUT('wasp'))return;const ring={cx:P.x,cy:P.y,t:0,dur,R0,dir:Math.random()<.5?1:-1};antRings.push(ring);n=Math.round(n*.55);
   for(let i=0;i<n;i++){const a=i/n*6.283+rnd(-.08,.08),r=R0+rnd(-.6,.6),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;
     mites.push({kind:'ant',wasp:1,ring,ra:a,x,y,vx:0,vy:0,h:a+Math.PI,r:.16,hp:3,sp:rnd(1.6,2),ph:Math.random()*6.283,step:0,spd:0,nest:EVNEST})}
   sfx('buzz')}

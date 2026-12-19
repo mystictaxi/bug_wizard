@@ -137,7 +137,7 @@ function arcSpiral(n,arms,w,dur,every){n.arc.emit.push({arms,w,a0:Math.random()*
 const FORM_KINDS=['slick','big','sticky'];
 /* nest rings mix their bugs (millipedes still the most); every other shape is millipedes */
 /* look only: some formation millipedes are drawn as other bugs (mites, big mites, acid, sticky) for variety; their stats and behaviour stay the millipede's */
-const SKIN_P=.45,SKINS=['slick','slick','big','acid','sticky'],SKIN_R={slick:.2,big:.3,acid:.2,sticky:.26};
+const SKIN_P=.45,SKINS=['slick'],SKIN_R={slick:.2,big:.3,acid:.2,sticky:.26};
 function skinView(m){const v=Object.assign(m._sv||(m._sv={}),m);v._sv=null;v.kind=m.skin==='big'?'slick':m.skin;v.r=SKIN_R[m.skin];return v}
 const RING_MIX=['milli','milli','milli','big','big','slick','slick','sticky'];
 /* formation bugs die in one hit so you can plow through; helm (shield), ram, flea and pill keep their own rules */const ONEHIT_SKIP=new Set(['helm','ram','flea','pill']),oneHit=m=>!!m.form&&!ONEHIT_SKIP.has(m.kind);function formBug(n,kind,F,x,y){if(mites.length>=MAXM||!inRoom(n,x,y))return null;if(NESTB(n))kind=F&&F.kind?F.kind:F&&F.type==='ring'?RING_MIX[Math.floor(Math.random()*RING_MIX.length)]:'milli';const before=mites.length;spawnSmall(kind,x,y,n);const m=mites[before];if(!m)return null;if(m.kind==='milli'&&NESTB(n)&&Math.random()<SKIN_P){m.skin=SKINS[Math.floor(Math.random()*SKINS.length)]}m.x=x;m.y=y;m.form=F;m.born=t;m.orbit=0;if(m.tr){/* a millipede is drawn along its trail: give it a short straight tail now, so it shows while it holds still */m.h=Math.atan2(P.y-y,P.x-x);const k=(m.segN||7)*3;m.tr=[];for(let q=k;q>=1;q--)m.tr.push([x-Math.cos(m.h)*q*.05,y-Math.sin(m.h)*q*.05])}return m}
