@@ -1,0 +1,46 @@
+{
+ "title": "Forest centipede: dark blue outline, orange rim on top",
+ "note": "The forest centipede with a dark blue outline; its top edge takes the torch in the flame's orange (black in the dark). Plain floor, beside the player.",
+ "map": "upgrades",
+ "look": "nes",
+ "view": [
+  11,
+  5
+ ],
+ "zoom": 3,
+ "anchor": "[P.x+3.4,P.y-.3]",
+ "each": "(typeof dflies!=='undefined')&&(dflies.length=0);salas.length=0;rollers.length=0;mites.length=0;P.auto=0;P.vx=P.vy=0;P.d8=2;spawnSmall('gmilli',P.x+5.6,P.y+.1,null);{const m=mites[mites.length-1];m.pin=1;m.x=P.x+5.6;m.y=P.y+.1;m.ph=0;window.GM=m};window.GT=m=>{const h=m.h,n=(m.segN||7)*3,sg=.06*(m.sc||1);m.tr=[];for(let q=n;q>=1;q--)m.tr.push([m.x-Math.cos(h)*q*sg,m.y-Math.sin(h)*q*sg])}",
+ "rows": [
+  {
+   "label": "S",
+   "js": "GM.h=Math.PI/2"
+  },
+  {
+   "label": "E",
+   "js": "GM.h=0"
+  },
+  {
+   "label": "N",
+   "js": "GM.h=-Math.PI/2"
+  },
+  {
+   "label": "W (mirrored)",
+   "js": "GM.h=Math.PI"
+  }
+ ],
+ "cols": [
+  {
+   "label": "Idle",
+   "js": "GM.step=0;GT(window.GM2&&mites.includes(GM2)?GM2:GM)"
+  },
+  {
+   "label": "Rear (wind-up)",
+   "js": "GM.gst='wind';GM.gk=.3;GT(window.GM2&&mites.includes(GM2)?GM2:GM)"
+  },
+  {
+   "label": "Bite (strike)",
+   "js": "GM.gst='strike';GM.gk=.1;GT(window.GM2&&mites.includes(GM2)?GM2:GM)"
+  }
+ ],
+ "settle": 2
+}
