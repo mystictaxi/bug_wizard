@@ -100,6 +100,7 @@ body.pub #bar{display:none}
     <button id="actBtn">Action <small id="actLbl">·</small></button>
     <button id="viewBtn" class="swb" hidden>View <small id="viewLbl">top</small></button>
     <button id="openBtn" class="swb" hidden>Empty <small>room</small></button>
+    <button id="tiltBtn" class="swb">Tilt <small id="tiltLbl">top</small></button>
   </div>
 </div>
 <script>
@@ -4170,7 +4171,7 @@ function cineEyeSet(){CEYE=null;if(!cineOn()||cineEye())return;/* the bell's sce
   CEYE={x,y,f}}
 /* Tilt camera (test): for a big moment the top-down view tips down, in one continuous move, to a low view from behind the player looking north.
    The floor is laid back on a plane (one source row per screen row, as on the SNES), and everything that stands goes on upright cards, one card per
-   tile row, scaled by its distance: the same sprites, never squashed. Y toggles it; #tilt opens tilted.
+   tile row, scaled by its distance: the same sprites, never squashed. Y toggles it (the phone: the Tilt button); #tilt opens tilted.
    How: everything drawn before the row pass (floor, water, slime, the light layer) is the floor. Each row of the row pass (drawWalls: the depth
    queue, the garden's rows, that row's walls) is drawn on a scratch layer and laid on at its depth, far to near; the player goes in with his own row.
    What the frame draws after the row pass (canopy, re-laid fronts, read-outs) is left out while tilted; the colour-keep masks are off (they don't follow
@@ -4212,7 +4213,9 @@ function tiltDone(){const T=TILT;if(!T.on)return;T.on=0;ctx.save();ctx.setTransf
   /* the keep masks were drawn where things stood before the warp */if(CMK)CMK.any=0;if(TLM)TLM.any=0;if(FMK)FMK.any=0;draw.pRect=null}
 /* a point on the floor (device px, the untilted view) to where it lands tilted, with a reach r scaled to match: the torch's pool in the colour pass */
 function tiltPt(x,y,r){const T=TILT,p=T.p;if(!T.dy||!p)return[x,y,r];/* retroFx runs before tiltPost: the view is still leaning, as when drawn */const d=y-p.py,z=Math.max(1,p.D-d*p.s),sc=p.Z*p.D/z;return[p.ox+(x-p.px)*sc,p.oy+p.Z*d*p.c*p.D/z,r*sc*(1+.7*T.k)]}
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='y'&&state==='play'&&!STUDIO&&!(e.target&&e.target.closest&&e.target.closest('input,select,textarea'))){TILT.to^=1;if(TILT.to)P.d8=6/* he turns to look north with the camera */}});
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='y'&&state==='play'&&!STUDIO&&!(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))tiltToggle()});
+function tiltToggle(){TILT.to^=1;{const l=document.getElementById('tiltLbl');if(l)l.textContent=TILT.to?'low':'top'}if(TILT.to)P.d8=6/* he turns to look north with the camera */}
+{const b=document.getElementById('tiltBtn');if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play')tiltToggle()})}
 // a crack found under a burnt piece: its ash and smoke are swept off (the bugs boil out through it) so the crack reads clearly
 function clearCrackAsh(n){const cv=n.cover!=null?covers[n.cover]:null,K=new Set();if(cv)for(const k of cv.tiles){const x=k%W,y=(k/W)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)K.add(x+a+(y+b)*W)}
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)K.add(Math.floor(n.fx)+a+(Math.floor(n.fy)+b)*W);const inK=(x,y)=>K.has(Math.floor(x)+Math.floor(y)*W);
