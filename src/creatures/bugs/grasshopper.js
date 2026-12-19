@@ -33,13 +33,24 @@ function ghopStep(m,dt){if(m.hp<=0){killMite(m);return}m.calm=m.calm||1;/* never
   if(m.gwk>0){m.gwk-=dt;const nx=m.x+Math.cos(m.wa)*GHOP.WALK*dt,ny=m.y+Math.sin(m.wa)*GHOP.WALK*dt;if(ghopOk(m,nx,ny)){m.x=nx;m.y=ny;m.h=m.wa;m.step+=dt*7;m.spd=GHOP.WALK}else{m.wa+=rnd(1.5,3);m.spd=0}}else m.spd=0}
 /* its look: a little 3/4 model (body, thorax, a big chibi head, drumstick hind thighs) filled on the art grid in two tones, black outline,
    one-pixel legs and feelers, a two-pixel eye. Drawn once per facing and frame, then copied. fr: 0 idle, 1 step, 2 other step, 3 crouch, 4 leap */
-const GHSPR=new Map(),GH_W=48,GH_H=40,GH_OX=24,GH_OY=31;
+const GHSPR=new Map(),GH_W=48,GH_H=40,GH_OX=24,GH_OY=31,GH_KEY={K:'#04050a',B:'#121726',R:'#283350',LG:'#30402a',AN:'#3a5030',EYE:'#39ff14'}/* key colours: ghopTone paints them */;
+/* the sheet (art/ghop.png, tools/art/bake.js): rows S, SE, E, NE, N; columns idle, step, other step, crouch, leap, then the same for the small one.
+   Painted in the key colours above; a pixel off the key is read as the nearest one. GHOP.code draws from the model (the bake, a before/after) */
+const GH_ROWS=[2,1,0,7,6],GH_COLS=[0,1,2,3,4].map(f=>[f,0]).concat([0,1,2,3,4].map(f=>[f,1])),GH_KEYS=Object.fromEntries(Object.values(GH_KEY).map(h=>[h,1])),GH_SHEET=(()=>{const S={ready:0,c:null};if(typeof Image==='undefined')return S;
+  const ks=Object.values(GH_KEY).map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]),im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas');c.width=GH_W*GH_COLS.length;c.height=GH_H*5;const g=c.getContext('2d');g.drawImage(im,0,0);const id=g.getImageData(0,0,c.width,c.height),D=id.data;
+    for(let q=0;q<D.length;q+=4){if(D[q+3]<128){D[q]=D[q+1]=D[q+2]=D[q+3]=0;continue}let bk=ks[0],bd=1e9;for(const k of ks){const d=(k[0]-D[q])**2+(k[1]-D[q+1])**2+(k[2]-D[q+2])**2;if(d<bd){bd=d;bk=k}}D[q]=bk[0];D[q+1]=bk[1];D[q+2]=bk[2];D[q+3]=255}
+    g.putImageData(id,0,0);S.c=c;S.ready=1;GHSPR.clear()};
+  S.dump=()=>{const d=S.c.getContext('2d').getImageData(0,0,S.c.width,S.c.height).data,hx=i=>'#'+[0,1,2].map(k=>d[i+k].toString(16).padStart(2,'0')).join(''),out=[];
+    for(let r=0;r<5;r++)for(let q=0;q<GH_COLS.length;q++){const px=[];for(let y=0;y<GH_H;y++)for(let x=0;x<GH_W;x++){const i=((r*GH_H+y)*S.c.width+q*GH_W+x)*4;px.push(d[i+3]?hx(i):'')}out.push(px)}return out};
+  im.src=/*@PNG art/ghop.png@*/;return S})();
 function ghopSprite(f8,fr,sm){const key=f8*8+fr+(sm?64:0);let c=GHSPR.get(key);if(c)return c;
   const mir=f8===3||f8===4||f8===5,src=mir?ghopSprite([0,0,0,1,0,7][f8],fr,sm):null;/* SW, W, NW: the SE, E, NE drawings flipped */
   c=document.createElement('canvas');c.width=GH_W;c.height=GH_H;const g=c.getContext('2d');
   if(mir){g.translate(GH_W,0);g.scale(-1,1);g.drawImage(src,0,0);GHSPR.set(key,c);return c}
+  if(GH_SHEET.ready&&!GHOP.code){const r=GH_ROWS.indexOf(f8),q=GH_COLS.findIndex(k=>k[0]===fr&&k[1]===(sm?1:0));if(r>=0&&q>=0){g.drawImage(GH_SHEET.c,q*GH_W,r*GH_H,GH_W,GH_H,0,0,GH_W,GH_H);GHSPR.set(key,c);return c}}
   const th=[0,Math.PI/4,Math.PI/2,0,0,0,-Math.PI/2,-Math.PI/4][f8],ct=Math.cos(th),st=Math.sin(th);
-  const K='#04050a',B='#121726',R='#283350',LG='#30402a',AN='#3a5030',EYE='#39ff14';/* key colours: ghopTone paints them */
+  const{K,B,R,LG,AN,EYE}=GH_KEY;
   const D=new Float32Array(GH_W*GH_H).fill(-1e9),C=new Array(GH_W*GH_H).fill(null);
   /* body-local (u ahead, v to its right, z up) to the screen: 1:1 oblique, height straight up; nearness = how far south and how high */
   const Z=sm?GHOP.SMALL_SC:1,pj=(u,v,z)=>{u*=Z;v*=Z;z*=Z;const dx=u*ct-v*st,dy=u*st+v*ct;return[GH_OX+dx,GH_OY+dy-z,dy+z]};/* the small one: the same model shrunk, still drawn pixel for pixel on the art grid */
