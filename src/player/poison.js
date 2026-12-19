@@ -19,12 +19,16 @@ function poisWade(){if(P.fly||P.drop||P.z>.3)return null;const k=Math.floor(P.x)
   return G.moat&&gPondD(G.moat,P.x,P.y)<1?'moat':'bog'}
 function poisRate(){const ms=UP&&UP.mask?POIS.mask:1;let r=(POIS.air[poisArea()]||0)*ms;const w=poisWade();if(w)r+=POIS.wade[w]*(BOOTS?POIS.boots:1);
   if(typeof skGas!=='undefined'&&skGas.length&&skGasIn(P.x,P.y))r+=POIS.gas*ms;return r}
-function poisTick(dt){if(!poisOn()){P.pois=0;return}if(state!=='play'||introT>0||deathT>0||P.eaten)return;
-  const r=poisRate();poisHarsh(r);P.pois=Math.min(100,(P.pois||0)+r*dt);if(P.pois<100){P.poisD=0;return}
+function poisTick(dt){P.poisFast=0;if(!poisOn()){P.pois=0;return}if(state!=='play'||introT>0||deathT>0||P.eaten)return;
+  const r=poisRate();poisHarsh(r);P.poisFast=r>=POIS_FLASH;P.pois=Math.min(100,(P.pois||0)+r*dt);if(P.pois<100){P.poisD=0;return}
   /* full: life drains, a point every POIS.drain s */if(!P.poisD)boostHit();P.poisD=(P.poisD||0)+dt;P.hp-=dt/POIS.drain;redA=Math.max(redA,.08);
   if((P.poisD%POIS.drain)<dt){sfx('hurt');burst(P.x,P.y,3,POIS_COL,2)}if(P.hp<=0){P.hp=0;gameOver()}}
 // the first time the poison comes on fast (a harsh area: the bog's air, the flooded abbey, wading toxic water, a gas cloud), a short line, once ever
 const POIS_HARSH=.06;
+// poisoned fast (wading a stream or the tower's moat, in a gas cloud; not the slow air or the bog's pools): he flashes purple, each pixel to a purple
+// of its own brightness like the red hurt flash (draw-player.js), so his outline stays black; slower than the hurt flicker, and a hit's red wins
+const POIS_FLASH=.3,POIS_RAMP=[[89,26,123],[154,74,216],[168,149,222]];
+function poisFlashOn(){return P.poisFast&&state==='play'&&Math.floor(t*6)%2}
 function poisHarsh(r){if(r<POIS_HARSH||poisHarsh.done)return;poisHarsh.done=1;try{if(localStorage.getItem('bw_harsh'))return;localStorage.setItem('bw_harsh','1')}catch(e){}showBanner('THE AIR THICKENS','the mask lets some of it through',POIS_COL)}
 // a cure kit: the bar empties
 function poisKit(){if(!(P.kits>0)||!(P.pois>0))return false;P.kits--;P.pois=0;P.poisD=0;sfx('pickup');burst(P.x,P.y,12,'#4f8a86',3);return true}
