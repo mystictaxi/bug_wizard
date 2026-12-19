@@ -4276,8 +4276,11 @@ function tfQueue(){const G=gard,A=tfAdd;
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
   if(draw.miteFn)for(const m of mites){if(m.dead||!SEEN(m.x,m.y,m))continue;if(m.kind==='milli'&&!m.skin&&m.tr){const o={col:[]};TILT.only=o;try{drawMilli(m)}finally{TILT.only=null}for(const[x,y,q]of o.col)A(x,y,()=>{TILT.only={seg:q};try{drawMilli(m)}finally{TILT.only=null}},m.giant?3:1.5,m.giant?3:2,1);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1)}
   if(typeof rollers!=='undefined')for(const e of rollers)if(SEEN(e.x,e.y,e))A(e.x,e.y,()=>drawRoller(e),2,2.5,1);
-  /* the grass and weeds stand too: a small card for each tile (gDrawGrass(j,i+1,i-1) draws tile i alone) */
-  {const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R));for(let j=j0;j<=j1;j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W;if(G.grass[k]||G.path[k]||(G.weed&&G.weed[k]))A(i+.5,j+1,()=>gDrawGrass(j,i+1,i-1),1.7,3,.2,{grass:1})}}
+  /* the grass and weeds stand too, each tuft on its own, rooted where it grows, so he sorts against every blade (gDrawGrass(j,i+1,i-1) draws tile i alone; its draws are caught, not drawn) */
+  {const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R)),sv=ctx,rec=[],x0=X(0),y0=Y(0),tx=X(1)-x0,ty=Y(1)-y0;
+    ctx=new Proxy(sv,{get(o,k){if(k==='drawImage')return(...a)=>{if(a.length===5)rec.push(a)};const v=o[k];return typeof v==='function'?v.bind(o):v},set(o,k,v){o[k]=v;return true}});
+    try{for(let j=j0;j<=j1;j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W;if(G.grass[k]||G.path[k]||(G.weed&&G.weed[k]))gDrawGrass(j,i+1,i-1)}}finally{ctx=sv}
+    for(const a of rec){const[im,x,y,w,h]=a;tfAdd((x+w/2-x0)/tx,(y+h-y0)/ty,()=>ctx.drawImage(im,x,y,w,h),w/2/tx+.05,h/ty+.05,.05,{grass:1,img:a})}}
   /* the mist: each bank its own card */if(G.mist)for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
   /* the ledges' rock faces are walls fixed in the world: one a column, standing at its foot, drawn in upright strips with perspective */
   /* where the lip jogs, the column that juts further south shows its side too: a wall across the step between the two feet, faced with that column's rock */
@@ -4300,6 +4303,7 @@ function tfEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,u=TFL.lo?p.Z
   const L=[];for(const b of T.bb){const q=pj(b.x,b.y);if(q.z<p.D*(b.grass?TFL.gNear:.3))continue/* behind the camera, or grass right in its face */;b.q=q;b.d=q.d;L.push(b)}
   L.sort((a,b)=>a.d-b.d);const C=TFL.cc,g=TFL.ccx,cw=Math.ceil(18*tsd),ch=Math.ceil(18*tsd);if(C.width<cw||C.height<ch){C.width=cw;C.height=ch}
   for(const b of L){const rw=Math.ceil(2*b.hw*tsd),rh=Math.ceil((b.ht+b.hb)*tsd),q=b.q;
+    if(b.img&&!(fa(b.d)>0)){/* a tuft in the light: straight on, no card */const[im,,,w,h]=b.img,k=q.sc/u,dw=Math.round(w*p.M.a*k),dh=Math.round(h*p.M.d*k);if(dw>0&&dh>0)B.drawImage(im,Math.round(q.x-dw/2),Math.round(q.y-dh),dw,dh);continue}
     if(b.wall){/* a wall shows only its front: seen from behind, its ends land the wrong way round */const[ax,ay,bx,by]=b.wall,l0=pj(ax,ay),l1=pj(bx,by);if(l1.x<=l0.x||l0.z<p.D*.3||l1.z<p.D*.3)continue}
     g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,rw+2,rh+2);
     g.setTransform(p.M.a,0,0,p.M.d,b.hw*tsd-p.M.a*X(b.x),b.ht*tsd-p.M.d*Y(b.y));g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;try{g.save();b.fn();g.restore()}catch(e){}finally{ctx=sv}
