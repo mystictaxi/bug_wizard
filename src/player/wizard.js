@@ -17,22 +17,22 @@ const WZ_RAMP={C:['#0b1820','#193441','#3a5e83','#5482ac']/* hood and cloak */,L
 const WZ_W=64,WZ_H=56,WZ_OX=32,WZ_FOOT=51/* the cell's middle and the row under his boots */;
 const WZ_COLS=['idle','walk0','walk1','walk2','walk3','walk4','walk5','walk6','walk7','cast0','cast1','sword','swalk0','swalk1','swalk2','swalk3','swalk4','swalk5','swalk6','swalk7','swing0','swing1','swing2','swing3','swing4'];
 const WZ={c:new Map()},WZ_KEY=sprKey(WZ_RAMP,WZ_KEEP),WZ_SHEET=sprSheet(/*@PNG art/wiz.png@*/,WZ_W,WZ_H,8,WZ_COLS.length,WZ_KEY,()=>WZ.c.clear());
-/* rows are the eight facings in the game's order (P.d8: E, SE, S, SW, W, NW, N, NE), none mirrored, so his sides stay his own */
+/* rows are the eight facings in the game's order (P.d8: E, SE, S, SW, W, NW, N, NE), none mirrored, so his sides stay his own; 5-7 are his back */
 function wizGrid(d8,col){if(!WZ_SHEET.ready)return null;const q=WZ_COLS.indexOf(col);return WZ_SHEET.G[d8*WZ_COLS.length+(q<0?0:q)]}
 /* the torch's ball in a frame: the middle of its orange pixels (cell px), or null */
 function wizBall(G){if(G.ball!==undefined)return G.ball;let n=0,x=0,y=0;for(let i=0;i<G.M.length;i++)if(G.M[i]==='O'){n++;x+=i%G.W;y+=i/G.W|0}return G.ball=n?[x/n+.5,y/n+.5]:null}
 /* lit by the torch at the ball (a point light: steps by distance, dithered between them) and the room (L: pmLight) */
-function wizLit(G,L){const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W],b=wizBall(G);
+function wizLit(G,L,back){const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W],b=wizBall(G);
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;const dx=b?b[0]-x-.5:0,dy=b?b[1]-y-.5:0,d=b?Math.hypot(dx,dy):99;
     if(WZ_KEEP[m])col=WZ_KEEP[m];
     else if(m==='K'){col='#000000';/* black stays black; only a rim sits on the outline, on the side facing a light with open air beyond */
       const rx=d?(Math.abs(dx)>d*.38?Math.sign(dx):0):0,ry=d?(Math.abs(dy)>d*.38?Math.sign(dy):0):0;
       if(b&&d<16&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col='#d06a50';else if(L.base>-9&&(L.rx||L.ry)&&!at(x+L.rx,y+L.ry)&&at(x-L.rx,y-L.ry))col=L.warm?'#d06a50':'#806bb8'}
     else{const R=WZ_RAMP[m];if(!R)continue;const v=d+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*4,tb=!b?-9:v<7?1:v<19?0:v<30?-1:-2;
-      let rb=L.base;if(rb>-9&&L.rx&&(x-WZ_OX)*L.rx<-4)rb-=1;const s=G.S[x+y*G.W]+Math.max(tb,rb);col=s<0?R[0]:R[Math.min(3,s)]}
+      let rb=L.base;if(rb>-9&&L.rx&&(x-WZ_OX)*L.rx<-4)rb-=1;const s=G.S[x+y*G.W]+Math.max(tb,rb)-(back?2:0)/* from behind he is a dark silhouette, the rims outlining him (as the player always was) */;col=s<0?R[0]:R[Math.min(3,s)]}
     g.fillStyle=col;g.fillRect(x,y,1,1)}
   return c}
-function wizArt(d8,col,L){const k=d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L);WZ.c.set(k,c);return c}
+function wizArt(d8,col,L){const k=d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L,d8>=5);WZ.c.set(k,c);return c}
 /* which column he shows: his action and how far into it he is (e.ph, seconds) */
 function wizCol(e){const p=e.ph||0,a=e.anim;
   if(a==='walk'||a==='swordwalk')return(a==='walk'?'walk':'swalk')+(Math.floor(p*10)%8);
