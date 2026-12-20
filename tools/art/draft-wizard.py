@@ -30,7 +30,7 @@ BASE={'S':grab(37,79),'E':grab(70,79),'W':grab(4,79),'N':grab(36,44)}   # 32 x 3
 VIEW={'S':dict(tb=(25,11,31,18),hand=(23,18,28,22),split=15,fwd=(1,1),hold=((2,9),0,1),arm=[((9,22),(18,20)),((9,21),(21,16))]),
       'E':dict(tb=(25,14,31,19),fwd=(1,0),hold=((2,8),0,1),arm=[((16,15),(22,16)),((16,15),(26,14))]),
       'W':dict(tb=(0,14,6,20),fwd=(-1,0),hold=((29,8),0,1),arm=[((15,15),(9,16)),((15,15),(5,14))]),
-      'N':dict(tb=(0,11,5,18),hand=(0,17,5,22),split=16,fwd=(0,-1),hold=((26,9),1,0),arm=[((10,15),(7,14)),((10,14),(5,11))])}
+      'N':dict(tb=(0,11,5,18),hand=(0,17,5,22),split=16,fwd=(0,-1),hold=((26,9),1,0),arm=[((13,16),(10,15)),((13,15),(10,12))])}
 CW,CH,OX,OY=64,56,16,20          # cell size; where the 32 x 31 view sits in it (boots' soles on row 50)
 COLS=['idle']+['walk%d'%i for i in range(8)]+['cast0','cast1','sword']+['swalk%d'%i for i in range(8)]
 LIFT=[0,2,3,2,0,0,0,0]           # the exterminator's foot lift through the walk (the other foot half a cycle later)
@@ -152,6 +152,8 @@ def frame(v,col,q):
         if not behind:stamp(cell,tp,ddx,ddy,flip,cx);ring(cell,tp,ddx,ddy,flip,cx)
     elif cast:
         k=int(col[-1]);n=2+k;tdx,tdy=n*fx+q,n*fy-bob
+        (sx,sy),(ex,ey)=V['arm'][k];tube(cell,(sx+q,sy-bob),(ex+q,ey-bob),3)
+        # (the free arm first: the torch is held out in front of it)
         if hp:   # the torch hand goes out with it, gripping the handle's foot, its sleeve following from where the hand was
             hcx=round(sum(x for x,y,c in hp)/len(hp));hcy=round(sum(y for x,y,c in hp)/len(hp))
             wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:p[1]);gx,gy=wx+tdx,wy+tdy+1
@@ -159,7 +161,6 @@ def frame(v,col,q):
         shaft(cell,tp,tdx,tdy);stamp(cell,tp,tdx,tdy)
         if hp:
             for a,c2 in ((0,0),(1,0),(0,1),(1,1)):put(cell,gx-1+a+OX,gy-1+c2+OY,'L')
-        (sx,sy),(ex,ey)=V['arm'][k];tube(cell,(sx+q,sy-bob),(ex+q,ey-bob),3)
     else:
         tb=[(x,y-bob,c) for x,y,c in tp];stamp(cell,tb,q,0)
     return cell
