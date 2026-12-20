@@ -2607,7 +2607,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'b33764f3',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'1d43c9d3',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -16581,11 +16581,11 @@ const RIDE_TALK=[
   {who:'driver',look:1,text:'WHAT ARE YOU PLANNING TO DO IN THERE?'},
   {who:'you',text:"I'M AN EXTERMINATOR."}];
 // the crawl before the ride: black, the words rising slowly up the view. '' is a gap between paragraphs
-const RIDE_CRAWL=['Long ago, something fell from the sky and crashed into the sea.','','Soon after, the sea turned to poison.','',
-  'The poison spread across the world, killing or twisting all it touched. Nature evolved to survive in this new toxic realm. Most people did not.','',
-  'Your father believed the thing at the bottom of the sea was the source of the poison. He spent his life searching for it.','',
-  'He found where it lay, but years of breathing the poison mist took him before he could reach it.','',
-  'Now you, his only child, are on your way to finish what he started.'];
+const RIDE_CRAWL=['Long, long ago, something fell from the sky into the sea.','','The sea turned to poison. The poison spread, and all it touched was killed or twisted.','',
+  'Nature evolved to survive in this new toxic realm. Most people did not.','',
+  'Your mentor, the last wizard of the old order, spent his life searching for the source.','',
+  'On his last journey, he followed the poison north. He never came back.','',
+  'You are Worb, his only apprentice. Armed with a magic fire stone and a sword, you travel north to find your mentor... or finish what he started.'];
 const RIDE_CRAWL_COL='#9a4ad8';/* the poison bar's purple, as in the title */
 const RIDE_STOP=[{who:'driver',look:1,text:"I WON'T GO ANY FURTHER."}];
 const RIDE_WHO={driver:{name:'DRIVER',face:'driver'},you:{name:'YOU',face:'you'}};
@@ -16742,17 +16742,20 @@ function rideCrawlDraw(g,w,h,dp){const R=RIDE,K=RIDE_K,P_=TALK_PAL,V=VIEW,vx=Mat
   g.save();g.beginPath();g.rect(vx,t0,vw,t1-t0);g.clip();rows.forEach((l,i)=>{if(i===kL+1)y=yL+offL;if(l===null){y+=gap;return}if(y<t1&&y+7*U>t0)tBigA(g,l,cx,y,U,RIDE_CRAWL_COL,null,'center');y+=lh});g.restore();
   const PU=Math.max(1,Math.round((ph?2:4)*dp)),pad=3*PU,lab=TALK.ui.skip+(ph?'':' ESC'),sw=(lab.length*7-1)*PU,th=Math.round(rideBars().top*dp),sx=vx+vw-pad-sw,sy=vy+Math.round((th-7*PU)/2);
   tBig(g,lab,sx,sy,PU,P_.P);R.skipB=[(sx-pad)/dp,vy/dp,(sw+pad*2)/dp,th/dp]}
-// the title after the crawl: POISON in the poison bar's purple, dripping, WORLD under it, on black; it steps up out of the dark, then waits for a key
-const RIDE_DRIPS=[[3,5],[9,9],[16,3],[24,12],[31,6],[38,8]];/* [font px across the word, longest drop in font px] */
+// the title after the crawl: WIZARD in lumpy, slimy monster-toy lettering in the poison bar's purple, dripping, on black; it steps up out of the dark, then waits for a key
+const RIDE_LOGO={W:['1100011','1100011','1101011','1101011','1111111','1111111','0110110','0100010'],I:['0111110','0011100','0011100','0011100','0011100','0011100','0111110','0011100'],
+  Z:['1111110','1111111','0000111','0001110','0011100','0111000','1111111','0111111'],A:['0011100','0111110','1100011','1100011','1111111','1111111','1100011','1100011'],
+  R:['1111110','1100111','1100011','1111110','1111100','1100110','1100011','1100011'],D:['1111100','1100110','1100011','1100011','1100011','1100011','1100110','1111100']};
+const RIDE_DRIPS=[[3,5],[10,9],[19,3],[26,11],[33,6],[41,8]];/* [letter px across the word, longest drop in letter px] */
 function rideLogoDraw(g,w,h,dp){const R=RIDE,K=RIDE_K,P_=TALK_PAL,V=VIEW,vx=Math.round((V.on?V.x:0)*dp),vy=Math.round((V.on?V.y:0)*dp),vw=V.on?Math.round(V.w*dp):w,vh=V.on?Math.round(V.h*dp):h;
   g.fillStyle='#000';g.fillRect(0,0,w,h);const q=Math.min(1,R.lt/K.logoIn),st=Math.floor(q*3)/3;if(st<=0)return;/* three steps up, NES style */
   const dim=c=>{const n=parseInt(c.slice(1),16),f=x=>Math.round(((n>>x)&255)*st);return`rgb(${f(16)},${f(8)},${f(0)})`};
-  const U=Math.max(2,Math.min(Math.floor(vw*.6/41),Math.floor(vh*.55/26))),U2=Math.max(2,Math.round(U*.5)),U3=Math.max(Math.round(dp)*2,Math.round(U*.25)),cw=41*U,cx=vx+Math.round(vw/2),x0=cx-Math.round(cw/2),
-    yW=23*U/* WORLD under the longest drip */,y0=vy+Math.round((vh-yW-7*U2)/2)-4*U3,pc=dim(POIS_COL);
-  tBig(g,'POISON',x0,y0,U,pc);g.fillStyle=pc;const grow=Math.min(1,R.lt/6);
-  for(const[dx,L]of RIDE_DRIPS){const l=Math.round(L*grow);g.fillRect(x0+dx*U,y0+7*U,2*U,l*U);if(l>1)g.fillRect(x0+(dx-.5)*U,y0+(7+l-1)*U,3*U,2*U)}
-  tBigA(g,'WORLD',cx,y0+yW,U2,dim(EVT_COL),null,'center');
-  if(q>=1&&R.lt>=K.logoWait&&Math.floor(R.lt*1.6)%2===0)tBigA(g,VW<700?'TAP TO BEGIN':'PRESS ANY BUTTON',cx,y0+yW+7*U2+Math.max(10*U3,Math.round(vh*.12)),U3,P_.P,null,'center')}
+  const U=Math.max(2,Math.min(Math.floor(vw*.75/47),Math.floor(vh*.5/20))),U3=Math.max(Math.round(dp)*2,Math.round(U*.25)),cx=vx+Math.round(vw/2),x0=cx-Math.round(47*U/2),
+    y0=vy+Math.round((vh-20*U)/2)-4*U3,pc=dim(POIS_COL);
+  g.fillStyle=pc;'WIZARD'.split('').forEach((ch,k)=>RIDE_LOGO[ch].forEach((row,j)=>{for(let i=0;i<7;i++)if(row[i]==='1')g.fillRect(x0+(k*8+i)*U,y0+j*U,U,U)}));
+  const grow=Math.min(1,R.lt/6);
+  for(const[dx,L]of RIDE_DRIPS){const l=Math.round(L*grow);g.fillRect(x0+dx*U,y0+8*U,2*U,l*U);if(l>1)g.fillRect(x0+(dx-.5)*U,y0+(8+l-1)*U,3*U,2*U)}
+  if(q>=1&&R.lt>=K.logoWait&&Math.floor(R.lt*1.6)%2===0)tBigA(g,VW<700?'TAP TO BEGIN':'PRESS ANY BUTTON',cx,y0+20*U+Math.max(6*U3,Math.round(vh*.06)),U3,P_.P,null,'center')}
 // keys while it plays: Esc skips, anything else moves the talk on (M and L still mute and switch the look)
 addEventListener('keydown',e=>{if(!RIDE||state!=='play')return;const k=e.key.toLowerCase();if(k==='m'||k==='l'||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;unlockAudio();
   if(k==='escape'){rideSkip();return}if(['shift','control','alt','meta','tab'].includes(k))return;if(rideOn())return;rideAdvance()},true);
