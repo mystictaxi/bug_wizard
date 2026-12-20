@@ -31,6 +31,7 @@ core/reset.js
 world/floor-hazards.js
 creatures/small-bugs-spawn.js
 debug/fps-meter.js
+debug/perf-report.js
 debug/bot-hook.js
 debug/dbg-helpers.js
 debug/inspect.js

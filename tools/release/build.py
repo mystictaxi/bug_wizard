@@ -10,8 +10,9 @@ subprocess.run([sys.executable,os.path.join(root,'build.py')],check=True,stdout=
 s=open(os.path.join(root,'index.html'),encoding='utf-8').read()
 m=re.search(r'<script>\n?(.*)</script>',s,re.S)
 if not m or s.count('<script')!=1:sys.exit('release: expected exactly one <script> in index.html')
+src=re.sub(r'/\*DEVONLY\*/.*?/\*/DEVONLY\*/','',m.group(1),flags=re.S)# development-only code (the speed reports) never ships
 js=subprocess.run(['npx','--yes',ESBUILD,'--loader=js','--minify-whitespace','--legal-comments=none','--charset=utf8'],
-  input=m.group(1),capture_output=True,text=True,encoding='utf-8')
+  input=src,capture_output=True,text=True,encoding='utf-8')
 if js.returncode:sys.exit('release: esbuild failed\n'+js.stderr)
 js_out=re.sub(r'/\*[^*]*\*+(?:[^/*][^*]*\*+)*/','',js.stdout)  # comments left inside shader source strings
 head=s[:m.start()];tail=s[m.end():]
