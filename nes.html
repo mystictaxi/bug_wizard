@@ -2598,7 +2598,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'d433016f',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'892795f9',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -9759,7 +9759,7 @@ gl_FragColor=uA>.5?vec4(0.,0.,24./255.,0.):vec4(110./255.,(180.+12.*k)/255.,0.,1
 /* where the mist's light stands: the torch, steadied. The torch shakes a little every frame and jumps a tile and a half when he turns; the ground only
    steps a shade darker at its light's edges, but mist past its last step is gone, so a shaking edge made banks blink on and off. It glides after the torch
    instead (FMIST.lag: how quickly, per second); a jump (a new map, a respawn) snaps */
-function fmLight(on){const F=fmLight;if(!on){F.p=null;return[LX,LY]}const t=performance.now()/1000,dt=F.p?t-F.t:0;F.t=t;if(!F.p||dt>.5||Math.hypot(LX-F.p[0],LY-F.p[1])>6)return F.p=[LX,LY];const a=1-Math.exp(-FMIST.lag*Math.max(0,dt));F.p[0]+=(LX-F.p[0])*a;F.p[1]+=(LY-F.p[1])*a;return F.p}
+function fmLight(on){const F=fmLight;if(!on){F.p=null;return[LX,LY]}if(!Number.isFinite(LX)||!Number.isFinite(LY))return F.p||[P.x,P.y]/* a torch with no place this frame: keep the last (a NaN kept in the glide would have put every bank out for good) */;const t=performance.now()/1000,dt=F.p?t-F.t:0;F.t=t;if(!F.p||!(dt<=.5)||!(Math.hypot(LX-F.p[0],LY-F.p[1])<=6))return F.p=[LX,LY];const a=1-Math.exp(-FMIST.lag*Math.max(0,dt));F.p[0]+=(LX-F.p[0])*a;F.p[1]+=(LY-F.p[1])*a;return F.p}
 function fmTiltDraw(gl,Mx,bx,by,UX,UY,UZ){const G=TGL,F=fmProg(gl);if(F.bad)return;const geo=fmGeo(gard);if(!geo.rng.length)return;
   const tz=LX>-100&&state==='play',L=fmLight(tz),TR=NTR/* the same torch reach as the ground's light (the tilted view's widened one), so mist darkens where the grass does; the far haze ends it like the ground */,rr=TR*.875*(1+(TLD.on?TLD.of:0))+.2,runs=[];
   for(const[s0,n,M]of geo.rng){if(tz){const ddx=Math.max(0,Math.abs(L[0]-M.x)-M.w*FMIST.spread),ddy=L[1]<M.y-M.d*FMIST.deep?M.y-M.d*FMIST.deep-L[1]:L[1]>M.y+.7?L[1]-M.y-.7:0;if(ddx*ddx+ddy*ddy>rr*rr)continue}/* past the torch's reach: not drawn */
