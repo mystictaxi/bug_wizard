@@ -332,7 +332,7 @@
           14
         ]
       ],
-      "algae": "full",
+      "algae": "edge",
       "floor": "nave"
     },
     {
@@ -340,7 +340,7 @@
       "name": "Nave",
       "kind": "room",
       "rects": [[43,92,20,24]],
-      "algae": "full",
+      "algae": "edge",
       "floor": "nave"
     },
     {
