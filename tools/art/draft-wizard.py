@@ -67,7 +67,7 @@ def turn(g,q,lo=2,hi=24):
     return out
 def hem(g,f,side,back):
     """the exterminator's hem: front and back it sways side to side, side on it trails; the tatters flick (TAT)"""
-    sway=round(math.sin(f/8*2*math.pi)*1.6) if not side else (1 if back else -1)   # side on: trails a steady pixel behind (a flicker every frame read as a stutter)
+    sway=round(math.sin(f/8*2*math.pi)*1.6) if not side else round((1 if back else -1)*(1-1.6*math.sin(f/8*2*math.pi)))   # side on: trails behind, and swings forward and back with the stride (smoothly: a flicker every frame read as a stutter)
     out=copy(g)
     for y in range(HEM[0],HEM[1]+1):
         s=sway if y>=HEM[0]+3 else (round(sway/2) if y>=HEM[0]+1 else 0)
@@ -111,7 +111,24 @@ def tube(cell,a,b,w=3,hand=True):
         for ex,ey in ((1,0),(-1,0),(0,1),(0,-1)):
             if (x+ex,y+ey) not in pts:put(cell,x+ex+OX,y+ey+OY,'K')
     for (x,y),c in pts.items():put(cell,x+OX,y+OY,c)
-def boots_and_body(cell,b,bob,split,lifts,scis,drop=(0,0)):
+def side_boot(cell,cx,lift,fx,far):
+    """side on, one boot: a heel and a toe pointing the way he walks (5 px long, 2 high), outlined; the far one a shade darker"""
+    L='l' if far else 'L';px={}
+    for i in range(-2,3):px[(cx+i*fx,30-lift)]=L
+    for i in range(-2,2):px[(cx+i*fx,29-lift)]='c' if i==-2 else L
+    for (x,y),c in list(px.items()):
+        for ex,ey in ((1,0),(-1,0),(0,1),(0,-1)):
+            if (x+ex,y+ey) not in px:put(cell,x+ex+OX,y+ey+OY,'K')
+    for (x,y),c in px.items():put(cell,x+OX,y+OY,c)
+def boots_and_body(cell,b,bob,split,lifts,scis,drop=(0,0),fx=1):
+    if split is None and (scis or any(lifts)):   # side on, walking: two boots that step out from under the hem (one copy of the drawn boot, slid, read as a shuffle)
+        for half in (1,0):side_boot(cell,15+(scis if half else -scis)+fx,lifts[half],fx,half==1)
+        for y in range(29):
+            for x in range(32):
+                c=b[y][x]
+                if c!='.':put(cell,x+OX,(y-bob if y<28 else y)+OY,c)
+                if c!='.' and bob>0 and y==28:put(cell,x+OX,27+OY,c)
+        return
     for half in (0,1):
         for y in (29,30):
             for x in range(32):
@@ -138,7 +155,7 @@ def frame(v,col,q):
     if q:b=turn(b,q)
     bob=0;lifts=[0,0];scis=0;drop=(0,0)
     if 'walk' in col:
-        f=int(col[-1]);bob=BOB[f];lifts=[LIFT[f],LIFT[(f+4)%8]];scis=SCIS[f]*V['fwd'][0] if side else 0   # the lifted foot swings forward, whichever way he faces;b=hem(b,f,side,v=='W')
+        f=int(col[-1]);bob=BOB[f];lifts=[LIFT[f],LIFT[(f+4)%8]];scis=round(SCIS[f]*1.5)*V['fwd'][0] if side else 0   # the lifted foot swings forward, whichever way he faces;b=hem(b,f,side,v=='W')
     fx,fy=V['fwd']
     if cast:
         k=int(col[-1]);bob=-1   # crouched into it: a pixel lower, feet planted wide, the leading one forward
@@ -153,7 +170,7 @@ def frame(v,col,q):
         return round(T[0]+q-bx),round(T[1]-by)-bob
     if cast and 'cpos' in V and back:
         cdx,cdy=centred(int(col[-1]));stamp(cell,tp,cdx,cdy)   # held out in front of him: his body hides it, the fire rises over his head
-    boots_and_body(cell,b,bob,V.get('split'),lifts,scis,drop)
+    boots_and_body(cell,b,bob,V.get('split'),lifts,scis,drop,fx)
     if sword:
         if not behind:stamp(cell,tp,ddx,ddy,flip,cx);ring(cell,tp,ddx,ddy,flip,cx)
     elif cast and 'cpos' in V:
