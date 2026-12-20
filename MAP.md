@@ -147,7 +147,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
 | `creatures/creature-hooks.js` | 41 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 158 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
+| `audio/sfx.js` | 159 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 104 | FLOORK, CBS, cobTex, cobEdge, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
@@ -186,7 +186,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/daddy-long-legs.js` | 16 | LEGA, legFoot, initLegs, updLegs |
 | `zones/spawning.js` | 24 | zoneRoom, inZone, flankPos, HUG_T, wallsBy, cornerTick, rainbowNear, wallSpawn, spawnPack, NEST_SINK, nestAtTile |
 | `zones/nests.js` | 114 | nestClear, webN, nestWebs, nestChokes, chokeSeal, chokeClear, chokeOpen, chokeTick, rubbleBlocks, RUBC, drawRubble, drawRubbleFloor, drawLintel, chokeOver, nestWebsBurn, NESTR, NEST_CLEAR, nestHpPh, nestBurn, nestGuard, wake, hurtNest, SEAR_DT, nestSear, killNest, HIVE_T, swarmLocusts, antRing, updEvents |
-| `world/dust-scouts.js` | 58 | DUST_N, dustSpot, updDust, SCOUT_MAX, TERR, buildTerr, stoneStep, wetTile, terrN, terrLive, terrClear, foWild, cyKind, apCentT, apScatter, FOREST_GAP, cyBeetles, updScouts, updChasms, updWallBugs |
+| `world/dust-scouts.js` | 62 | DUST_N, dustSpot, updDust, SCOUT_MAX, TERR, buildTerr, stoneStep, wetTile, terrN, terrLive, terrClear, foWild, cyKind, apCentT, apScatter, FOREST_GAP, cyBeetles, updScouts, updChasms, updWallBugs, FO_RBW, forestRainbows |
 | `render/sight.js` | 20 | lightLv, sightClr, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 82 | TILT, tiltPre, tdist, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
@@ -201,7 +201,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `bosses/centipede.js` | 75 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, bandShade, litSprite, CUT_PAL, drawCutFx, drawSwordFx, recoil, onBeat |
 | `cart/cart.js` | 20 | NOCART, CART_SPEED, CART_COST, CDIR, upLoad, upSave, upApply, cartF, cartBox, cartFits, cartDist, cartNear, cartSpot |
 | `levels/great-hall-gate.js` | 6 | GATE, gateInit |
-| `levels/intro-approach.js` | 37 | INN, castleInside, AMB, ambOut, chirr, enterCastle, entryTick, gateTick, endCard, cartInit |
+| `levels/intro-approach.js` | 43 | INN, castleInside, AMB, ambOut, ambBug, chirr, enterCastle, entryTick, gateTick, endCard, cartInit |
 | `cart/cart-handling.js` | 62 | swarmRoomInit, cartLetGo, cartTurnRound, angW, cartFollow, cartWebbed, cartSpdMul, cartRefill, cartCrush, cartTick, cartSnd |
 | `cart/materials.js` | 22 | MATC, matDrop, matPick, cartOnKill, bigDrop, matSpots |
 | `cart/cart-menu.js` | 141 | cartAvail, cartPay, cartItems, cartDo, CM, CM_FIG, FIG_W, FIG_EMIT, FIG_SZ, FIG_DK, FIG_ART, figDraw, FIGC, figSprite, cmU, CM_CARTD, cmLane, cartMenu, cmPick, cmBuy, cmLaneRender, cmKey, cmDraw |
@@ -231,7 +231,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/draw-player.js` | 265 | WIZ_SHORT, HERO, heroSet, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |
 | `render/draw-world.js` | 106 | drawSolids, drawRims, drawDoorways, drawClosets, drawWallFront |
-| `render/draw-creatures.js` | 60 | drawDrops, drawCents, drawSpiders, drawFoes, drawNests, crack |
+| `render/draw-creatures.js` | 66 | drawDrops, drawFuelCan, drawCents, drawSpiders, drawFoes, drawNests, crack |
 | `ui/hud-draw.js` | 34 | drawBossBars, drawHud |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
