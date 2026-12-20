@@ -192,7 +192,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/sight.js` | 22 | lightLv, sightClr, TRUNK_SH, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 89 | TILT, tiltPre, tdist, tiltPad, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
-| `render/tilt-free.js` | 158 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
+| `render/tilt-free.js` | 162 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
 | `render/tilt-gl.js` | 222 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFace, tglWallTex, tglMarginE, tglPos, tglElev, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
@@ -317,7 +317,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/sway-test.js` | 26 | SWAYTEST, SWT_PL, swtWind, swtTip, swayTestDraw, swayTestPin |
 | `outdoors/forest-canopy.js` | 50 | FCAN_PAD, fCanopyBake, fCanopy, fCanopyDraw |
 | `outdoors/tile-pieces.js` | 29 | TP, TP_DIR, tpOcto, tpCuts, tpIn, tpArt, tpFill, tpOn |
-| `outdoors/pools.js` | 121 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools |
+| `outdoors/pools.js` | 127 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools, gPoolAlg, gPoolRim, gPoolsWarm |
 | `outdoors/streams.js` | 212 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |
 | `render/crypt-water.js` | 77 | CRY_CH, cryChunk, cryAlgB, cryWaders, cryptWaterDraw |
 | `creatures/bugs/water_strider.js` | 66 | STRID_BODY, striders, stridDraw, stridDodge, stridHurt, tfStriders |

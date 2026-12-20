@@ -72,7 +72,11 @@ function tfGardenRow(j,i0,i1,j0){const T=TILT;let t=pfmT();if(!T.bbQ){T.bbQ=1;tf
 /* a tree's card fits its art (the art's canvas is 17 by 20 tiles, mostly empty: cards that size filled the atlas, drawn and sent to the graphics card every frame), with a tile spare round it for flames and beards */
 function tfTreeBox(T){const A=gTreeArt(T);if(A._tb)return A._tb;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of[A.c,...(A.sl||[]).map(S=>S.c)]){const b=c&&gBB(c);if(!b)continue;x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])}
   if(x1<0)return A._tb=[9,13,4];return A._tb=[Math.max(A.ax-x0,x1-A.ax)/16+1,(A.ay-y0)/16+.5+1,Math.max(0,(y1-A.ay)/16-.5)+1]}
-function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;TFL.kk='rocks, bushes, statues';
+/* the art every stone, bush, statue and pond works out the first time it is drawn, done once when the map first shows (each stone's shape alone
+   takes tens of ms: built as it came into view, the game stalled for a moment every time a new one appeared) */
+function tfWarm(G){for(const R of G.rocks){if(R.hl)continue;const A=R.crag||R.stump||R.hut||R.ruin?gCragArt(R):gRockArt(R);if(NESA&&A&&A.c&&!(R.crag||R.stump||R.hut||R.ruin))nesFlat(A.c,1)}
+  for(const Bu of G.bushes)gBushArt(Bu);for(const S of G.statues)if(!S.ftn)gStatueArt(S);gPoolsWarm()}
+function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;if(!G.warm){G.warm=1;tfWarm(G)}TFL.kk='rocks, bushes, statues';
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),R.w/2+2,R.d+6,1);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
   if(!tglOk())/* the GL view builds the rim as a real ring (tglFount) */for(const F of G.founts||[]){const Ar=ftnArt(F);A(F.cx,F.cy,()=>{for(const j of Ar.byRow.keys())ftnDrawRow(F,j,-1e9,1e9)},FTN.R+3,FTN.R+6,FTN.R+2)}
