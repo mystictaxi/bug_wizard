@@ -145,11 +145,11 @@ def boots_and_body(cell,b,bob,split,lifts,scis,drop=(0,0),fx=1):
             put(cell,x+OX,(y-bob if y<28 else y)+OY,c)
             if bob>0 and y==28:put(cell,x+OX,27+OY,c)
 
-PACK=[-1,1,0,0,-1,1,0,0]         # the pack lags the body's bob: left up as he drops, left down as he rises
+PACK=[-1,1,0,0,-1,1,0,0]         # what he carries (pack, torch and its hand, and in the game the sword) lags the body's bob: left up as he drops, left down as he rises
 def pack(g,dy):
     """the pack (the biggest patch of brown above the boots) and its outline, slid dy px; what it uncovers is cloak, or air at his edge"""
     if not dy:return g
-    seen=set();best=[]
+    seen=set();best=[];comps=[]
     for y in range(28):
         for x in range(32):
             if g[y][x] in 'Ll' and (x,y) not in seen:
@@ -159,9 +159,12 @@ def pack(g,dy):
                     for ex,ey in ((1,0),(-1,0),(0,1),(0,-1)):
                         X,Y=a+ex,b2+ey
                         if 0<=X<32 and 0<=Y<28 and (X,Y) not in seen and g[Y][X] in 'Ll':seen.add((X,Y));st.append((X,Y))
+                comps.append(comp)
                 if len(comp)>len(best):best=comp
-    P_=set(best)
-    for a,b2 in best:
+    # the whole pack: every brown patch inside the biggest one's box (its strap lines split it into pieces), not his hands out at his side
+    x0=min(a for a,b2 in best)-4;x1=max(a for a,b2 in best)+4;y0=min(b2 for a,b2 in best)-4;y1=max(b2 for a,b2 in best)+4
+    P_=set(q for c2 in comps if all(x0<=a<=x1 and y0<=b2<=y1 for a,b2 in c2) for q in c2);pk=set(P_)
+    for a,b2 in pk:
         for ex,ey in ((1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,1),(1,-1),(-1,-1)):
             X,Y=a+ex,b2+ey
             if 0<=X<32 and 0<=Y<28 and g[Y][X]=='K':P_.add((X,Y))
@@ -230,7 +233,7 @@ def frame(v,col,q,ts=(0,0)):
         if hp:hand_ball(cell,gx,gy)
         else:hand_ball(cell,*grip(tp,tdx,tdy))
     else:
-        tb=[(x,y-bob,c) for x,y,c in tp];stamp(cell,tb,*ts);hand_ball(cell,*grip(tb,*ts))   # a diagonal carries the torch part way to where the side view holds it
+        cb=PACK[int(col[-1])] if 'walk' in col else 0;tb=[(x,y-bob+cb,c) for x,y,c in tp];stamp(cell,tb,*ts);hand_ball(cell,*grip(tb,*ts))   # a diagonal carries the torch part way to where the side view holds it
     return cell
 
 # the diagonals: turned 3 px (1 px read as the straight view), the torch carried part way toward the side view's (SW: half way, in front of him; NE: a third, so it stays in view)
