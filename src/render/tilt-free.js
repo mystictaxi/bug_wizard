@@ -117,10 +117,12 @@ function tfAir(A){const G=gard;if(!G)return;const u=Math.max(1,Math.round(TS/16)
 
 /* one tuft on its card: a black edge round its foot, so it parts from the tufts behind it (the NES trick), and the torch's warm rim down the
    side of it that faces the flame, fading over TFL.rimR tiles */
-function tfTuft(im,x,y,w,h,wx,wy){const iw=im.width,ih=im.height,sx=w/iw;if(!im._bk){const c=document.createElement('canvas');c.width=iw;c.height=ih;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,iw,ih);im._bk=c}
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.beginPath();ctx.rect(x-sx*2,y+h*(1-TFL.base),w+sx*4,h*TFL.base+sx*2);ctx.clip();for(const[a,b]of[[-1,0],[1,0],[0,1]])ctx.drawImage(im._bk,x+a*sx,y+b*sx,w,h);ctx.restore();
-  ctx.drawImage(im,x,y,w,h);
+function tfTuft(im,x,y,w,h,wx,wy){const iw=im.width,ih=im.height,sx=w/iw,sy=h/ih;
+  /* baked once per tuft picture (it was four blits and a clip a tuft, every frame): the tuft with its black foot edge, a pixel wider each side and one deeper */
+  let E=im._ed;if(!E||E.b!==TFL.base){E=im._ed=document.createElement('canvas');E.b=TFL.base;E.width=iw+2;E.height=ih+1;const g=E.getContext('2d'),k=document.createElement('canvas');k.width=iw;k.height=ih;const kg=k.getContext('2d');kg.drawImage(im,0,0);kg.globalCompositeOperation='source-in';kg.fillStyle='#000';kg.fillRect(0,0,iw,ih);
+    g.save();g.beginPath();g.rect(0,ih*(1-TFL.base),iw+2,ih*TFL.base+1);g.clip();for(const[a,b]of[[0,0],[2,0],[1,1]])g.drawImage(k,a,b);g.restore();g.drawImage(im,1,0)}
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(E,x-sx,y,w+2*sx,h+sy);ctx.restore();
   if(typeof LX!=='number'||LX<-100)return;const d=Math.hypot(LX-wx,LY-wy);if(d>TFL.rimR)return;const p=TILT.p,dir=(LX-wx)*p.cs+(LY-wy)*p.sn>0?1:-1;
-  let c=tfTuft.c;if(!c){c=tfTuft.c=document.createElement('canvas');c.g=c.getContext('2d')}if(c.width<iw||c.height<ih){c.width=Math.max(c.width,iw);c.height=Math.max(c.height,ih);c.g=c.getContext('2d')}const g=c.g;
-  g.globalCompositeOperation='source-over';g.clearRect(0,0,iw,ih);g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=TFL.rimC;g.fillRect(0,0,iw,ih);g.globalCompositeOperation='destination-out';g.drawImage(im,-dir,0);g.drawImage(im,0,1)/* the top edge too */;g.globalCompositeOperation='source-over';
+  /* the warm rim on the side facing the flame: baked once per picture and side */const R=im._rim||(im._rim={});let c=R[dir];
+  if(!c||c.rc!==TFL.rimC){c=R[dir]=document.createElement('canvas');c.rc=TFL.rimC;c.width=iw;c.height=ih;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=TFL.rimC;g.fillRect(0,0,iw,ih);g.globalCompositeOperation='destination-out';g.drawImage(im,-dir,0);g.drawImage(im,0,1)/* the top edge too */}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(1,(1-d/TFL.rimR)*1.6);ctx.drawImage(c,0,0,iw,ih,x,y,w,h);ctx.restore()}
