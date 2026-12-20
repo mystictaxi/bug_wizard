@@ -44,16 +44,22 @@ const AB_ALG=new Map();/* painted once a column, then stamped */
 function abbeyAlgae(i,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),up=Math.max(2,Math.floor(fh/u)-2),key=i+'|'+up+'|'+u;let c=AB_ALG.get(key);
   if(!c){c=document.createElement('canvas');c.width=24*u;c.height=(up+4)*u;const g=c.getContext('2d'),R=(a,b,w,h,col)=>{g.fillStyle=col;g.fillRect(a*u,(up+2+b)*u,Math.max(1,w)*u,Math.max(1,h)*u)};cryAlgaeRun(R,i*16,16,up,47);if(AB_ALG.size>400)AB_ALG.clear();AB_ALG.set(key,c)}
   ctx.drawImage(c,Math.round(x),Math.round(yb)-(up+2)*u)}
-function cryptFoot(i,j,k,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(yb+b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))};
+/* a wall face's pixel work (algae, grime) painted once per column and height, then stamped: painted a pixel at a time every frame it was the abbey's
+   biggest cost after the water. The stamp lands where the pixels did (whole-pixel steps from the rounded corner) */
+const CRY_STAMP=new Map();
+function cryStamp(kind,i,up,u,paint,x,yb){const key=kind+'|'+i+'|'+up+'|'+u;let c=CRY_STAMP.get(key);
+  if(!c){c=document.createElement('canvas');c.width=20*u;c.height=(up+4)*u;const g=c.getContext('2d');paint((a,b,w,h,col)=>{g.fillStyle=col;g.fillRect(a*u,(up+2+b)*u,Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))});if(CRY_STAMP.size>600)CRY_STAMP.clear();CRY_STAMP.set(key,c)}
+  ctx.drawImage(c,Math.round(x),Math.round(yb)-(up+2)*u)}
+function cryptFoot(i,j,k,x,yb,fh){const u=Math.max(1,Math.round(TS/16));
   /* damp: the stone darkens two tiles up from the water */{const g=ctx.createLinearGradient(0,yb-u*32,0,yb);g.addColorStop(0,'rgba(2,6,10,0)');g.addColorStop(1,'rgba(2,6,10,.35)');ctx.fillStyle=g;ctx.fillRect(x,Math.max(yb-u*32,yb-fh),TS,Math.min(u*32,fh))}
-  cryAlgaeRun(R,i*16,16,Math.max(2,Math.floor(fh/u)-2),31)}
+  {const up=Math.max(2,Math.floor(fh/u)-2);cryStamp('f',i,up,u,R=>cryAlgaeRun(R,i*16,16,up,31),x,yb)}}
 // the head's maze, past the false wall: older, fouler than the abbey: the stone darkened and filmed with slime, black runs weeping down from the
 // vault in streaks, fungus and mould in rough blotches, the algae climbing twice as high and greener-black. Drawn on each maze face after cryptFoot.
 const CRY_GRIME=['#07080a','#0c0f0c','#141a10','#1a2414','#22301a'];
 function cryptMazeWall(i,j){if(L1.mzY==null){const c=(L1.regions||[]).find(q=>q.id==='ab_choir');L1.mzY=c?c.rects[0][1]:-1}if(j+1>=L1.mzY)return false;/* north of the choir: the maze */const k=i+(j+1)*W;return!(L1.abMask&&L1.abMask[k]>=0)}
-function cryptGrime(i,j,k,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*u),Math.round(yb+b*u),Math.max(1,Math.round(w*u)),Math.max(1,Math.round(h*u)))},
-    up=Math.max(2,Math.floor(fh/u)-1),hh=(a,q)=>((((a+13)*2654435761)^((q+77)*40503))>>>0)%1000/1000,gx0=i*16;
-  /* the whole face filmed and dingy */ctx.fillStyle='rgba(6,10,4,.38)';ctx.fillRect(x,yb-fh,TS,fh);
+function cryptGrime(i,j,k,x,yb,fh){const u=Math.max(1,Math.round(TS/16)),up=Math.max(2,Math.floor(fh/u)-1);
+  /* the whole face filmed and dingy */ctx.fillStyle='rgba(6,10,4,.38)';ctx.fillRect(x,yb-fh,TS,fh);cryStamp('g',i,up,u,R=>cryGrimeArt(R,i,up),x,yb)}
+function cryGrimeArt(R,i,up){const hh=(a,q)=>((((a+13)*2654435761)^((q+77)*40503))>>>0)%1000/1000,gx0=i*16;
   /* black runs weeping down from the vault: some long, some short, a few two wide, beaded where they pool on a course */
   for(let a=0;a<16;a++){const gx=gx0+a,r=hh(gx,1);if(r>.32)continue;const len=Math.floor((.25+hh(gx,2)*.75)*up),w2=hh(gx,3)<.25?2:1;
     for(let b=0;b<len;b++){if(hh(gx*7+b,4)<.08)continue;R(a,-up+b,w2,1,b>len-3?CRY_GRIME[2]:hh(gx+b,5)<.5?CRY_GRIME[0]:CRY_GRIME[1])}if(len>4)R(a-(w2>1?0:0),-up+len,w2+1,1,CRY_GRIME[1])}
