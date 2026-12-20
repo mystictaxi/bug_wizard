@@ -27,9 +27,9 @@ function wizLit(G,L,back){const c=document.createElement('canvas');c.width=G.W;c
     if(WZ_KEEP[m])col=WZ_KEEP[m];
     else if(m==='K'){col='#000000';/* black stays black; only a rim sits on the outline, on the side facing a light with open air beyond */
       const rx=d?(Math.abs(dx)>d*.38?Math.sign(dx):0):0,ry=d?(Math.abs(dy)>d*.38?Math.sign(dy):0):0;
-      if(b&&d<16&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col='#d06a50';else if(L.base>-9&&(L.rx||L.ry)&&!at(x+L.rx,y+L.ry)&&at(x-L.rx,y-L.ry))col=L.warm?'#d06a50':'#806bb8'}
+      if(back&&b&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)))col='#d06a50'/* from behind: his torch rims the whole silhouette, as the player's back always was */;else if(b&&d<16&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col='#d06a50';else if(L.base>-9&&(L.rx||L.ry)&&!at(x+L.rx,y+L.ry)&&at(x-L.rx,y-L.ry))col=L.warm?'#d06a50':'#806bb8'}
     else{const R=WZ_RAMP[m];if(!R)continue;const v=d+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*4,tb=!b?-9:v<7?1:v<19?0:v<30?-1:-2;
-      let rb=L.base;if(rb>-9&&L.rx&&(x-WZ_OX)*L.rx<-4)rb-=1;const s=G.S[x+y*G.W]+Math.max(tb,rb)-(back?2:0)/* from behind he is a dark silhouette, the rims outlining him (as the player always was) */;col=s<0?R[0]:R[Math.min(3,s)]}
+      let rb=L.base;if(rb>-9&&L.rx&&(x-WZ_OX)*L.rx<-4)rb-=1;const s=G.S[x+y*G.W]+Math.max(tb,rb);col=back&&m!=='S'?'#000000'/* from behind he is a black silhouette, the rim outlining him (as the player always was) */:s<0?R[0]:R[Math.min(3,s)]}
     g.fillStyle=col;g.fillRect(x,y,1,1)}
   return c}
 function wizArt(d8,col,L){const k=d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L,d8>=5);WZ.c.set(k,c);return c}
