@@ -67,6 +67,7 @@ hudCorner.set=()=>{const lk=RETRO.nes?(RETRO.m?'nes+crt':'nes'):(RETRO.m?'crt':'
 function hudCorner(side,hy){const U=side?2:1.5,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+crt':'nes'):(RETRO.m?'crt':'normal'),R=VW-10;hudCorner.b=[];
   const put=(s,col,x,y,act)=>{const w=tBigW(s,U);tBig(c,s,x-w,y,U,col,'#000');if(act)hudCorner.b.push({x:x-w-4,y:y-4,w:w+8,h:7*U+8,act})};
   const look=['look: '+lk,RETRO.m?'#ffc070':'#8a7d70',lookCycle],snd=[muted?'sound off':'sound on',muted?'#8a7d70':'#9fe6e0',()=>setMute(!muted)],spd=['speed ×'+SPD,SPD>1?'#ffc070':'#8a7d70',setSpd],mn=['menu','#c9b8a0',pauseGame];
+  if(PFM.fps){/* the frame counter: the screen's bottom right corner, over MENU on the side panels */const f=PFM.fps+' fps';if(side)put(f,'#8a7d70',R,VH-10-7*U-(INV.on?6:1)*10*U);else put(f,'#8a7d70',R,VH-10-7*U)}
   if(side){/* playing: just MENU; paused, the menu (with the settings) takes the corner */if(INV.on)invMenuRow(c,R,VH-10-7*U-5*10*U,'right');else put(mn[0],mn[1],R,VH-10-7*U,state==='play'?mn[2]:null);return}
   /* the phone: short words, two to a row */const pl=state==='play';look[0]=lk;snd[0]=muted?'mute':'sound';spd[0]='×'+SPD;
   const y1=VIEW.on?VIEW.y+VIEW.h+HUD_GAP+4:hy+10,y2=y1+10*U;/* a phone: under the view on the right, the minimap being over it */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}

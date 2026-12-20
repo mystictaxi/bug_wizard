@@ -2560,16 +2560,16 @@ function spawnSmall(kind,x,y,src){if(mites.length>=MAXM)return;if(CUT(kind)){kin
   m.sp*=.6;pushSolidM(m,m.r);m.nest=src||null;mites.push(m)}
 function addSplat(x,y,r){const sat=[];const n=2+Math.floor(Math.random()*3);for(let q=0;q<n;q++)sat.push([Math.random()*6.283,rnd(1,1.9),rnd(.12,.3),rnd(1.4,2.6)]);splats.push({x,y,r,life:16,max:16,sat});if(splats.length>140)splats.splice(0,splats.length-140)}
 function splatter(x,y,size,dir){addSplat(x,y,.18+size*.2);paint(slick,x,y,.12*size,0);const n=size<.5?0:Math.min(6,Math.round(1+size*3));for(let q=0;q<n;q++){const a=(dir!=null&&Math.random()<.6?dir+Math.PI+rnd(-.9,.9):Math.random()*6.283),v=rnd(1.2,3.6)*(.7+size*.3);gobs.push({x,y,z:.1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:rnd(1.5,3.8),r:rnd(.035,.07)*(.8+size*.4)})}}
-/* Frame counter: frames a second, always at the top middle, over the black above the view (phone too). The ` key (or #fps) opens the full box: the slowest frames, how long
+/* Frame counter: frames a second, kept in PFM.fps and drawn by the HUD in the screen's bottom right corner (hudCorner). The ` key (or #fps) opens a box with the slowest frames, how long
    the game's own work takes each frame (the rest is the browser and graphics card), and where that time goes: pfm(part,start) adds to a part
    (update, the world's drawing, the tilted view's cards and uploads, the CRT pass). Closed, the parts cost nothing but a flag check. */
-const PFM={on:/(^|[#&])fps\b/.test(location.hash),a:{},d:null,FT:[],JT:[],last:0,shown:0};
+const PFM={fps:0,on:/(^|[#&])fps\b/.test(location.hash),a:{},d:null,FT:[],JT:[],last:0,shown:0};
 function pfm(k,t0){if(PFM.on)PFM.a[k]=(PFM.a[k]||0)+performance.now()-t0}function pfmT(){return PFM.on?performance.now():0}
-function pfmBox(){let d=PFM.d;if(!d&&document.body){d=PFM.d=document.createElement('pre');d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:4px;z-index:99;margin:0;padding:3px 6px;background:#0b0c18cc;color:#c4c0f0;font:12px/1.35 monospace;pointer-events:none';document.body.appendChild(d)}return d}
+function pfmBox(){let d=PFM.d;if(!d&&document.body){d=PFM.d=document.createElement('pre');d.style.cssText='position:fixed;left:6px;top:6px;z-index:99;margin:0;padding:3px 6px;background:#0b0c18cc;color:#c4c0f0;font:12px/1.35 monospace;pointer-events:none';document.body.appendChild(d)}return d}
 function pfmShow(on){PFM.on=on;PFM.a={};PFM.JT.length=0;PFM.shown=0}
 {const R0=window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame=cb=>R0(ts=>{const FT=PFM.FT,JT=PFM.JT;if(PFM.last&&ts-PFM.last<1000)FT.push(ts-PFM.last);PFM.last=ts;const t0=PFM.on?performance.now():0;cb(ts);if(PFM.on)JT.push(performance.now()-t0);
-    if(ts-PFM.shown>1000&&FT.length){PFM.shown=ts;const d=pfmBox();if(!d)return;const s=a=>a.slice().sort((x,y)=>x-y),f=s(FT),md=a=>a[a.length>>1];let t=`${Math.round(1000/md(f))} fps`;
+    if(ts-PFM.shown>1000&&FT.length){PFM.shown=ts;const s=a=>a.slice().sort((x,y)=>x-y),f=s(FT),md=a=>a[a.length>>1];PFM.fps=Math.round(1000/md(f));const d=PFM.on?pfmBox():PFM.d;if(d)d.style.display=PFM.on?'block':'none';if(!PFM.on||!d){FT.length=0;JT.length=0;return}let t=`${PFM.fps} fps`;
       if(PFM.on&&JT.length){const j=s(JT),nf=JT.length;t+=`  slowest ${f[Math.floor(f.length*.95)].toFixed(0)} ms\ngame work ${md(j).toFixed(1)} ms a frame`+Object.entries(PFM.a).map(([k,v])=>`\n  ${k} ${(v/nf).toFixed(1)}`).join('')+`\nview ${typeof cv!=='undefined'?cv.width+'x'+cv.height:''}  hud ${typeof hud!=='undefined'&&hud?hud.width+'x'+hud.height:''}`}
       d.textContent=t;PFM.a={};FT.length=0;JT.length=0}})}
 addEventListener('keydown',e=>{if(e.code==='Backquote'&&!(e.target&&e.target.closest&&e.target.closest('input,select,textarea'))){pfmShow(!PFM.on);e.preventDefault()}});
@@ -6715,6 +6715,7 @@ hudCorner.set=()=>{const lk=RETRO.nes?(RETRO.m?'nes+crt':'nes'):(RETRO.m?'crt':'
 function hudCorner(side,hy){const U=side?2:1.5,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+crt':'nes'):(RETRO.m?'crt':'normal'),R=VW-10;hudCorner.b=[];
   const put=(s,col,x,y,act)=>{const w=tBigW(s,U);tBig(c,s,x-w,y,U,col,'#000');if(act)hudCorner.b.push({x:x-w-4,y:y-4,w:w+8,h:7*U+8,act})};
   const look=['look: '+lk,RETRO.m?'#ffc070':'#8a7d70',lookCycle],snd=[muted?'sound off':'sound on',muted?'#8a7d70':'#9fe6e0',()=>setMute(!muted)],spd=['speed ×'+SPD,SPD>1?'#ffc070':'#8a7d70',setSpd],mn=['menu','#c9b8a0',pauseGame];
+  if(PFM.fps){/* the frame counter: the screen's bottom right corner, over MENU on the side panels */const f=PFM.fps+' fps';if(side)put(f,'#8a7d70',R,VH-10-7*U-(INV.on?6:1)*10*U);else put(f,'#8a7d70',R,VH-10-7*U)}
   if(side){/* playing: just MENU; paused, the menu (with the settings) takes the corner */if(INV.on)invMenuRow(c,R,VH-10-7*U-5*10*U,'right');else put(mn[0],mn[1],R,VH-10-7*U,state==='play'?mn[2]:null);return}
   /* the phone: short words, two to a row */const pl=state==='play';look[0]=lk;snd[0]=muted?'mute':'sound';spd[0]='×'+SPD;
   const y1=VIEW.on?VIEW.y+VIEW.h+HUD_GAP+4:hy+10,y2=y1+10*U;/* a phone: under the view on the right, the minimap being over it */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}
