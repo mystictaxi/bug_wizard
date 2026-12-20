@@ -15,7 +15,7 @@ function mmCol(k){const x=k%W,y=(k/W)|0,G=gard;
   if(lvl&&lvl[k]&&!stair[k]){for(const o of[1,-1,W,-W]){const j=k+o;if(j>=0&&j<N&&!solid[j]&&!stair[j]&&lvl[j]<lvl[k])return MMC.ledge}}
   if(TERR&&terrLive(x,y))return MMC.zone;
   return lvl&&lvl[k]?MMC.raised:MMC.floor}
-function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a scene looking at something far off: drawn as if from there, without you */const sx=P.x,sy=P.y;draw.eyeIn=1;P.x=EY[0];P.y=EY[1];try{return draw()}finally{P.x=sx;P.y=sy;draw.eyeIn=0}}}draw.fn=(draw.fn||0)+1;if(NESA)nesCMClear();if(AMB.w&&state!=='play')ambOut(0);/* the wind dies away off the play screen */ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHEM&&state!=='title'){drawSchem();return}if(PUBM&&PUB&&PUB.st==='port'&&PUB.view==='port'&&PUB.fade<.6){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return}/* the portrait fills the screen: no room under it (nor its glow through the CRT) */if(STB())ctx.clearRect(0,0,VW,VH);else{ctx.fillStyle='#04050d';ctx.fillRect(0,0,VW,VH)}
+function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a scene looking at something far off: drawn as if from there, without you */const sx=P.x,sy=P.y;draw.eyeIn=1;P.x=EY[0];P.y=EY[1];try{return draw()}finally{P.x=sx;P.y=sy;draw.eyeIn=0}}}draw.fn=(draw.fn||0)+1;pfmLap(0);if(NESA)nesCMClear();if(AMB.w&&state!=='play')ambOut(0);/* the wind dies away off the play screen */ctx.setTransform(dpr,0,0,dpr,0,0);if(SCHEM&&state!=='title'){drawSchem();return}if(PUBM&&PUB&&PUB.st==='port'&&PUB.view==='port'&&PUB.fade<.6){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return}/* the portrait fills the screen: no room under it (nor its glow through the CRT) */if(STB())ctx.clearRect(0,0,VW,VH);else{ctx.fillStyle='#04050d';ctx.fillRect(0,0,VW,VH)}
   shx=shake>0?Math.round(rnd(-1,1)*shake*14*dpr)/dpr:0;shy=shake>0?Math.round(rnd(-1,1)*shake*14*dpr)/dpr:0;/* whole pixels, like the camera */ctx.save();ctx.translate(shx,shy);
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
   const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y<j1+m;
@@ -23,7 +23,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   if(!STB()){floorCached(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1,1)}
   ctx.strokeStyle=`rgba(120,140,255,${.03+pulse*.06})`;ctx.lineWidth=1;ctx.beginPath();for(let i=i0;i<=i1+1;i++){ctx.moveTo(X(i)+.5,Y(j0));ctx.lineTo(X(i)+.5,Y(j1+1))}for(let j=j0;j<=j1+1;j++){ctx.moveTo(X(i0),Y(j)+.5);ctx.lineTo(X(i1+1),Y(j)+.5)}ctx.stroke();
   if(!STB()&&gard)drawGardenFloor(i0,i1,j0,j1,vis);
-  if(!STB()&&CRY)cryptWaterDraw(i0,i1,j0,j1);/* the crypt's flood (src/render/crypt-water.js) */
+  if(!STB()&&CRY)cryptWaterDraw(i0,i1,j0,j1);pfmLap('  floor');/* the crypt's flood (src/render/crypt-water.js) */
   // catwalk cliffs: tall stone faces dropping into the dark under every catwalk edge
   if(pit){const u2=Math.max(1,Math.round(TS/16));for(let j=j0-1;j<=j1;j++)for(let i=i0;i<=i1;i++){if(j<1)continue;const k=i+j*W;if(!pit[k]||solid[k-W])continue;let run=0;while(run<7&&j+run<H&&pit[k+run*W])run++;const x=X(i),y=Y(j),hh=TS*run;
     const g=ctx.createLinearGradient(0,y,0,y+TS*7);g.addColorStop(0,'#2a3274');g.addColorStop(.12,'#1e2560');g.addColorStop(.4,'#121844');g.addColorStop(.75,'#080b22');g.addColorStop(1,'rgba(1,1,3,0)');ctx.fillStyle=g;ctx.fillRect(x,y,TS,hh);
@@ -201,7 +201,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   for(const p of parts){if(!vis(p.x,p.y)||!p.keep&&!SEEN(p.x,p.y))continue;/* spores puff right round him: always seen */if(NESA){/* nes: solid squares on the art grid; a fire-coloured spark (FIRE4) cools a step at a time as it dies */if(p.fs===undefined){const h=/^#([0-9a-f]{6})$/i.exec(p.c),v=h?parseInt(h[1],16):0,r=v>>16,gg=(v>>8)&255,bb=v&255;p.fs=h&&r>=250&&gg>=112&&gg>bb?(gg>=232?3:gg>=168?2:1):-1}
     const g=Math.max(1,Math.round(TS*dpr/16))/dpr,sz=Math.max(g,Math.round(p.s*TS/g)*g),L=p.life;ctx.fillStyle=p.fs<0?p.c:FIRE4H[Math.min(p.fs,L>.45?3:L>.3?2:L>.15?1:0)];ctx.fillRect(Math.round((X(p.x)-sz/2)/g)*g,Math.round((Y(p.y)-sz/2)/g)*g,sz,sz);if(p.keep&&typeof CMK!=='undefined'&&CMK){/* spores: their own colour through the palette pass */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());g2.fillStyle=p.c;g2.fillRect(Math.round((X(p.x)-sz/2)/g)*g,Math.round((Y(p.y)-sz/2)/g)*g,sz,sz);g2.restore();CMK.any=1}continue}ctx.globalAlpha=Math.min(1,p.life*2.5);ctx.fillStyle=p.c;ctx.fillRect(X(p.x)-p.s*TS/2,Y(p.y)-p.s*TS/2,p.s*TS,p.s*TS)}ctx.globalAlpha=1;
   ctx.restore();
-  drawLights(i0,i1,j0,j1,vis);
+  pfmLap('  ground things');drawLights(i0,i1,j0,j1,vis);pfmLap('  lights');
   drawGlints(vis);if(NESA&&!gard)nesMoths(vis);/* outdoors they go on after the wall pass, over the grass */
   ctx.save();ctx.translate(shx,shy);if(HLT)hlRimQ();drawWaterGlint(i0,i1,j0,j1);drawPitDark(i0,i1,j0,j1);
   /* the cracks: drawn after the light layer, so they stay pure black (no torch warmth or haze on them) and their eyes red. The player's lit copy still draws over them */
@@ -221,7 +221,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   /* fliers: outdoors after the wall pass so they read over the grass (indoors they are queued by row, see depthQueue) */const drawFliers=()=>{
   if(CYM)for(const m of mites)if(m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)&&gInMap(m.x,m.y)){const lv=Math.min(1,Math.max(.45,lightLv(m.x,m.y)*1.4));if(lv<.04)continue;ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1}
   if(CYM)for(const r of rainbows)if(vis(r.x,r.y))drawRainbow(r)};if(!CYM)drawFliers();
-  if(L1M)drawL1Haze(vis);if(!tiltBegin())beginWallLayer();drawWalls(i0,i1,j0,j1);ctx=TILT.on||TILT.bbOn?tiltEnd():wallMain;/* the tilt camera (src/render/tilt-cam.js) */if(CRM)cryptSouthVeil();if(CYM&&gard){const u=Math.max(1,Math.round(TS/16)),px=Math.round(X(P.x)/u),py=Math.round((Y(P.y)-TS*.5)/u);for(const[rx,ry,a]of[[11,13,.12],[8,10,.12],[5,7,.12]]){ctx.fillStyle=`rgba(0,2,12,${a})`;for(let j=-ry;j<=ry;j++){const hw=Math.round(rx*Math.sqrt(1-(j/ry)*(j/ry)));if(hw>0)ctx.fillRect((px-hw)*u,(py+j)*u,hw*2*u,u)}}}// a stepped pixel halo so he reads against the grass
+  if(L1M)drawL1Haze(vis);pfmLap('  more ground');if(!tiltBegin())beginWallLayer();drawWalls(i0,i1,j0,j1);pfmLap('  rows');ctx=TILT.on||TILT.bbOn?tiltEnd():wallMain;pfmLap('  tilt 3d');/* the tilt camera (src/render/tilt-cam.js) */if(CRM)cryptSouthVeil();if(CYM&&gard){const u=Math.max(1,Math.round(TS/16)),px=Math.round(X(P.x)/u),py=Math.round((Y(P.y)-TS*.5)/u);for(const[rx,ry,a]of[[11,13,.12],[8,10,.12],[5,7,.12]]){ctx.fillStyle=`rgba(0,2,12,${a})`;for(let j=-ry;j<=ry;j++){const hw=Math.round(rx*Math.sqrt(1-(j/ry)*(j/ry)));if(hw>0)ctx.fillRect((px-hw)*u,(py+j)*u,hw*2*u,u)}}}// a stepped pixel halo so he reads against the grass
   drawHearths(i0,i1,j0,j1,h=>h.ty>=draw.hjE);
   // walls standing over a drop keep going down: the same stonework continues into the abyss and fades out
   if(pit){const D=4;ctx.imageSmoothingEnabled=false;for(let j=j0-D;j<=j1;j++)for(let i=i0;i<=i1;i++){if(j<0)continue;const k=i+j*W,v=solid[k];if(!(v===1||v===6)||!pit[k+W])continue;const x=X(i),yb=Y(j)+TS,B=shadeAt(i+.5,j+1.3),lit=1-(1-B)*DK88;
@@ -260,7 +260,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   /* the crypt head's life bar: a boss's, across the bottom of the screen, once it has seen you */
   drawBossBars();
   if(gard&&gard.striders&&!window.NOBAR)for(const S of gard.striders)if(S.big&&!S.dead&&S.hp<S.max){/* the big strider's bar: half a normal enemy's, once it's hurt (owner, Dec 9) */const bw=TS*.6,x=X(S.x),y=Y(S.y)-TS*.9;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-bw/2,y,bw,5);barFill(x-bw/2,y,bw*Math.max(0,S.hp/S.max),5)}
-  tiltDone();ctx.restore();
+  pfmLap('  after rows');tiltDone();ctx.restore();pfmLap('  tilt done');
   if(!(TILT.act&&TILT.free))/* tilted, the map's edge is in the 3D view: a black band here would be laid over it */{const ex0=X(0)+shx,ex1=X(W)+shx;ctx.fillStyle='#000';if(ex0>0)ctx.fillRect(0,0,ex0,VH);if(ex1<VW)ctx.fillRect(ex1,0,VW-ex1,VH)}
   if(flashA>0&&!NESA){ctx.fillStyle=`rgba(255,245,225,${flashA})`;ctx.fillRect(0,0,VW,VH)}/* nes: no see-through white wash over the screen (it read as a purple veil); the blast's own light does the work */
   if(redA>0){const g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.25,VW/2,VH/2,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(120,0,0,0)');g.addColorStop(1,`rgba(140,0,0,${Math.min(.85,redA*1.6)})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
@@ -283,6 +283,6 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   // HUD
   {const B=document.body.classList,pz=state==='paused',pl=state==='play';if(B.contains('pz')!==pz)B.toggle('pz',pz);if(B.contains('pl')!==pl)B.toggle('pl',pl)}/* the mouse arrow turns pale while paused */
   INV.items=[];invDim(ctx);
-  const hdx=HUDX;if(hdx){ctx.save();ctx.translate(hdx,0);VW-=2*hdx}/* the panels hug the view: the HUD is laid out in a window only as wide as the view and its two panels */drawHud(i0,i1,j0,j1,hdx);
+  const hdx=HUDX;if(hdx){ctx.save();ctx.translate(hdx,0);VW-=2*hdx}/* the panels hug the view: the HUD is laid out in a window only as wide as the view and its two panels */drawHud(i0,i1,j0,j1,hdx);pfmLap('  hud');
   ctx=wctx;updEvt()}
 

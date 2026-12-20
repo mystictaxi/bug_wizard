@@ -130,7 +130,7 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,H0=h-2*(T.pd||0)/* the
   gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1f(G.U.Mk,0);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform4f(G.U.U,ax/w,bx/w,ay/h,by/h);{const fe=T.ahead?Math.max(4,T.ahead-.8):TFL.f0+TFL.f1;gl.uniform3f(G.U.G,fe-TFL.f1,TFL.f1,k)}/* the haze ends just short of the frame's far edge */gl.uniform1i(G.U.S,6);gl.uniform1i(G.U.K,7);gl.uniform3f(G.U.H,UX,UY,UZ);gl.uniform3f(G.U.E,Math.abs(w/ax),Math.abs(h/ay),TFL.fe);gl.uniform4f(G.U.V,0,0,1,1)/* the whole canvas holds the world (the panels go over it) */
   /* textures keep their size (no reallocating every frame) */const up=(t,src)=>{gl.bindTexture(gl.TEXTURE_2D,t);if(t.w!==src.width||t.h!==src.height){t.w=src.width;t.h=src.height;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,t.w,t.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,src)};
       const pt1=pfmT();gl.activeTexture(gl.TEXTURE6);up(G.ts,cv);if(nF)up(G.tf,FT||T.fl);if(pk.length)up(G.ta,at);
-  pfm(' tilt uploads',pt1);const gnd=()=>{gl.activeTexture(gl.TEXTURE6);gl.uniform1f(G.U.C,0);if(nF){gl.bindTexture(gl.TEXTURE_2D,G.tf);gl.uniform1f(G.U.VF,1);gl.drawArrays(gl.TRIANGLES,0,nF);gl.uniform1f(G.U.VF,0)}gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.drawArrays(gl.TRIANGLES,nF,nG-nF)}/* level 1: the floor from before the walls, the walls from after */;
+  pfm(' tilt uploads',pt1);const pt2=pfmT();const gnd=()=>{gl.activeTexture(gl.TEXTURE6);gl.uniform1f(G.U.C,0);if(nF){gl.bindTexture(gl.TEXTURE_2D,G.tf);gl.uniform1f(G.U.VF,1);gl.drawArrays(gl.TRIANGLES,0,nF);gl.uniform1f(G.U.VF,0)}gl.bindTexture(gl.TEXTURE_2D,G.ts);gl.drawArrays(gl.TRIANGLES,nF,nG-nF)}/* level 1: the floor from before the walls, the walls from after */;
   const geo=()=>{gnd();if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}};
   /* the keep mask, tilted the same way: what shows keeps its own colours (pink spike balls, red eyes, flowers) through the palette pass */
   const MS=KM?fmSlices(SH,uv,hg0,slp,X0,X1,Y0,Y1):null/* the mist's layers over the ground (src/fx/forest-mist.js) */,two=!!(KM&&(KM.any||am.any||MS));gl.viewport(0,0,G.fw,G.fh);
@@ -139,7 +139,7 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,H0=h-2*(T.pd||0)/* the
   gl.bindFramebuffer(gl.FRAMEBUFFER,G.fbC);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(G.U.Mk,0);geo();
   /* leave the CRT pass's state as it was */gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);G.va.bindVertexArrayOES(null);gl.activeTexture(gl.TEXTURE0);
   if(lw!==w||lh!==H0){tglOut(w,H0);const r=[w/Wp,H0/Hp,0,1-H0/Hp];tglQuad(G.fbU,w,H0,G.tc,r,0);if(two)tglQuad(G.fbUM,w,H0,G.tm,r,0);G.outF=G.fbU;G.outFM=G.fbUM;G.outC=G.tu;G.outM=G.tum}else{G.outF=G.fbC;G.outFM=G.fbK;G.outC=G.tc;G.outM=G.tm}G.ow0=w;G.oh0=H0;gl.activeTexture(gl.TEXTURE0);
-  G.mk=0;G.k2=two;G.live=gpu;
+  pfm(' tilt gl passes',pt2);G.mk=0;G.k2=two;G.live=gpu;
   if(gpu){/* the CRT pass takes the frame (tglLay) and the mask from here: nothing comes back to the canvas. KM keeps its any flag so the next frame clears it (left set to 0 its marks were never wiped and trailed behind everything) */G.mk=1}
   else tglBack(m,KM,w,h,two);
   draw.pRect=G.prc;T.kpG=gpu?'clear':null;return m}
