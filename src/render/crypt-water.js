@@ -47,13 +47,13 @@ function cryptWaterDraw(i0,i1,j0,j1){if(!CRY)return;const nxc=Math.ceil(W/CRY_CH
     /* every living thing wading (owner: "any living moving creature should leave trails and ripples in algae"): rings from its feet, more as it moves; you leave them standing too */
     if(state==='play'&&!STUDIO)for(const w of CRY.wad){if(!w.wet)continue;const o=w.o;
       /* the head is huge: wide slow rings off its whole bulk, all the time, and smaller ones slopping off its sides as it moves */
-      if(w.big){o._wrC=(o._wrC||0)+dt*(.9+w.mv*2.2);if(o._wrC>=1){o._wrC-=1;R.push({x:w.x,y:w.y+.1,b:t,r0:40,v:16,L:56})}o._wrS=(o._wrS||0)+dt*w.mv*5;while(o._wrS>=1){o._wrS-=1;const a=Math.random()*6.283;R.push({x:w.x+Math.cos(a)*2.4,y:w.y+.1+Math.sin(a)*.9,b:t})}continue}o._wrC=(o._wrC||0)+dt*(o===P?1.2+w.mv*2:w.mv>.05?.5+w.mv*1.8:0);if(o._wrC>=1||(o===P&&!R.length)){o._wrC=o._wrC>=1?o._wrC-1:0;R.push({x:w.x,y:w.y+.2-w.dz,b:t})}}
+      if(w.big){o._wrC=(o._wrC||0)+dt*(.9+w.mv*2.2);if(o._wrC>=1){o._wrC-=1;R.push({x:w.x,y:w.y+.1,b:t,r0:40,v:16,L:56})}o._wrS=(o._wrS||0)+dt*w.mv*5;while(o._wrS>=1){o._wrS-=1;const a=Math.random()*6.283;R.push({x:w.x+Math.cos(a)*2.4,y:w.y+.1+Math.sin(a)*.9,b:t})}continue}o._wrC=(o._wrC||0)+dt*(o===P?1.2+w.mv*2:w.mv>.05?.5+w.mv*1.8:0);if(o._wrC>=1||(o===P&&!R.length)){o._wrC=o._wrC>=1?o._wrC-1:0;R.push(o===P?wadeRing(w.x):{x:w.x,y:w.y+.2-w.dz,b:t})}}
     for(let q=R.length-1;q>=0;q--)if((t-R[q].b)*(R[q].v||6)>(R[q].L||13))R.splice(q,1)}
   {const D=CRY.dr;for(let q=D.length-1;q>=0;q--)if(1+(t-D[q].b)*6>9)D.splice(q,1)}
   ctx.save();ctx.imageSmoothingEnabled=false;
   for(let cyk=Math.max(0,Math.floor(j0/CRY_CH));cyk<=Math.min(nyc-1,Math.floor((j1+1)/CRY_CH));cyk++)for(let cxk=Math.max(0,Math.floor(i0/CRY_CH));cxk<=Math.min(nxc-1,Math.floor(i1/CRY_CH));cxk++){
     const ci=cxk+cyk*nxc,C=CRY.ch[ci]||(CRY.ch[ci]=cryChunk(cxk,cyk));if(C.empty)continue;const X0=Math.round(X(C.x0)),Y0=Math.round(Y(C.y0));
-    ctx.drawImage(C.base,X0,Y0,C.W0*u,C.H0*u);
+    ctx.drawImage(C.base,X0,Y0,C.W0*u,C.H0*u);waterKeep(waterMaskOf(C,C.F,C.W0,C.H0,0),0,0,C.W0,C.H0,X0,Y0,C.W0*u,C.H0*u);
     // your wake stirs the scum near you; the stirred bits drift back
     if(state==='play'&&!STUDIO&&C.alF!==draw.fn){C.alF=draw.fn;const AC=C.act,fn=draw.fn;
       (CRY.wad||[]).forEach((w,wi)=>{const px=(w.x-C.x0)*16,py=(w.y+.2-w.dz-C.y0)*16,WR=w.big?40:14;if(!w.wet||px<-WR-2||py<-WR-2||px>C.W0+WR+2||py>C.H0+WR+2)return;const mv=w.mv,tvx=w.vx*16/60*.85,tvy=w.vy*16/60*.85,stamp=fn*64+wi;
@@ -64,7 +64,7 @@ function cryptWaterDraw(i0,i1,j0,j1){if(!CRY)return;const nxc=Math.ceil(W/CRY_CH
     const U=C.U,W0=C.W0,H0=C.H0,F=C.F,CS=0xff1e4a1e,CA=0xff0e260c,CB=0xff103010,RL=0xff98584a/* #4a5898 */,RD=0xff78362c/* #2c3678 */,RF=0xff60281e/* #1e2860 */;U.fill(0);
     for(let i=0;i<C.rim.length;i+=2){const x=C.rim[i],y=C.rim[i+1],gx=C.x0*16+x,gy=C.y0*16+y,s=Math.sin(gx*.42+gy*.9-t*1.8)+Math.sin(gx*.17-t*.7)*.5;if(s>.6)U[x+y*W0]=s>1.1?RL:RD}
     for(const a of C.alg){const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<0||y<0||x>=W0||y>=H0)continue;const q=x+y*W0;if(!F[q])continue;const c=a.s>.35?CS:a.c?CA:CB;U[q]=c;if(a.s>.5&&(a.x&1)){const x2=x+(a.vx>0?-1:1);if(x2>=0&&x2<W0)U[x2+y*W0]=c}}
-    for(const Q of CRY.wr||[]){const r0=Q.r0||7,r=r0+(t-Q.b)*(Q.v||6)/* born outside his body: a small first ring under him read as his boots */,qx0=Math.round((Q.x-C.x0)*16),qy0=Math.round((Q.y-C.y0)*16);if(qx0+r<0||qy0+r<0||qx0-r>W0||qy0-r>H0)continue;const fd=Q.L?1-(r-r0)/Q.L:1-Math.max(0,r-5)/15,sd=Math.round(Q.b*997)%97,c=fd>.6?RL:fd>.3?RD:RF;
+    for(const Q of CRY.wr||[]){const r0=Q.r0||7,r=r0+(t-Q.b)*(Q.v||6)/* born outside his body: a small first ring under him read as his boots */,qx0=Math.round((Q.x-C.x0)*16),qy0=Math.round((ringY(Q)-C.y0)*16);if(qx0+r<0||qy0+r<0||qx0-r>W0||qy0-r>H0)continue;const fd=Q.L?1-(r-r0)/Q.L:1-Math.max(0,r-5)/15,sd=Math.round(Q.b*997)%97,c=fd>.6?RL:fd>.3?RD:RF;
       for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;const qx=Math.round(qx0+Math.cos(a)*r),qy=Math.round(qy0+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<W0&&qy<H0&&F[qx+qy*W0])U[qx+qy*W0]=c}}
     // your flame on the water: its mirror image hanging upside down below the torch, once (pools.js)
     if(state==='play'&&LX>-100&&P._pilot){const tu=Math.max(1,TS/16),sa=Math.sin(P._hold??P.aim),gy=P.y+.3+(P.pose==='carry'?Math.min(0,sa)*.4:sa*.6),gx=P.x+(P._pilot[0]-X(P.x))/TS,hf=clamp((Y(gy)-P._pilot[1])/tu,4,sa<-.2?7:8),rx=(gx-C.x0)*16,ry=(gy-C.y0)*16+hf+Math.max(0,.5-Math.abs(sa))*6;

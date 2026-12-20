@@ -1,0 +1,17 @@
+{
+  "title": "Water: flat colour steps, no dither",
+  "note": "Ponds and streams under the torch, top-down and tilted, CRT on.",
+  "map": "forest",
+  "look": "nes",
+  "view": [8, 6],
+  "zoom": 1.6,
+  "rows": [
+    {"label": "stream", "js": "const S=gard.streams[0],p=S.pt[Math.floor(S.NP*.15)];P.x=p[0];P.y=p[1]+2.2;camX=P.x;camY=P.y-1.5"},
+    {"label": "pond", "js": "const Q=gard.pools.find(q=>!q.fount&&!q.sw)||gard.pools[0];P.x=Q.x;P.y=Q.y+Q.r*1.0+.6;camX=P.x;camY=P.y-1.5"}
+  ],
+  "cols": [
+    {"label": "top-down", "js": "setUnlit(0);RETRO.m=1;TILT.to=0;TILT.u=0;TFL.yaw=0;P.d8=6"},
+    {"label": "tilted", "js": "setUnlit(0);RETRO.m=1;TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=0;P.d8=6"}
+  ],
+  "settle": 3
+}

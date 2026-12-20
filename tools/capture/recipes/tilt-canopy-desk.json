@@ -1,0 +1,19 @@
+{
+  "title": "Tilt: forest canopy walls, desktop window",
+  "map": "forest",
+  "look": "nes",
+  "view": "full",
+  "window": [1920, 1080],
+  "zoom": 0.5,
+  "rows": [
+    {"label": "south edge", "js": "const R=gard.rect;P.x=R[0]+R[2]/2;P.y=R[1]+R[3]-4;camX=P.x;camY=P.y"},
+    {"label": "west edge", "js": "const R=gard.rect;let y=Math.floor(R[1]+R[3]*.6),a=0;for(let x=0;x<W;x++)if(!solid[x+y*W]){a=x;break}P.x=a+2.5;P.y=y+.5;camX=P.x;camY=P.y"}
+  ],
+  "cols": [
+    {"label": "top-down", "js": "setUnlit(1);TILT.to=0;TILT.u=0;TFL.yaw=0;P.d8=6"},
+    {"label": "tilt north", "js": "setUnlit(1);TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=0;P.d8=6"},
+    {"label": "tilt south", "js": "setUnlit(1);TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=Math.PI;P.d8=2"},
+    {"label": "tilt west", "js": "setUnlit(1);TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=-Math.PI/2;P.d8=4"}
+  ],
+  "settle": 3
+}

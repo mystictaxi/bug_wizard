@@ -32,9 +32,9 @@ function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new S
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0,o=q*4,v=F[q];let C=null;
     if(v<=.5){if(v>.43||(v>.4&&BAY[(x&3)+(y&3)*4]<8))C=[4,4,10]/* the wet black lip of the bank */}
     else{M[o+3]=255;const ny=ST?(DN[q]<=0?.14:.26+DN[q]*.5)/* a stream: the deep channel black, the shallows catching more of the sky toward the banks */:(y-cy0)/Math.max(1,cy1-cy0);
-      {const b=BAY[(x&3)+(y&3)*4]/16;C=ST?(DN[q]<=0?(b<.19?[14,32,30]:[4,8,12]):(ny*1.4>b?[14,32,30]:[4,8,12]))/* a stream: murky poisoned green, near black down the deep channel */:ny*1.25-.15>b?(ny>.72&&b<(ny-.72)*1.1?[12,18,52]:[8,12,38]):[4,6,20]}/* black under the far bank, the sky's sheen thickening toward you in an ordered dither, its palest specks at the near edge */;
+      C=ST?(DN[q]<=0?[4,8,12]:[14,32,30])/* a stream: murky poisoned green, near black down the deep channel */:[10,15,45]/* a pond: the sky's sheen */;/* water is one flat colour a body, never dithered (the palette pass and the torch give it its steps) */
       let up=0;for(let d=1;d<=22;d++)if(at(x,y-d)<=.5){up=d;break}/* how far to the far bank, straight up */
-      if(up&&up<=2&&v<.62)C=[30,36,80]/* where the far edge meets the water, a faint pale line */;else if(up&&(up<5||(up<9&&BAY[(x&3)+(y&3)*4]<(9-up)*3)))C=[3,4,12]/* the far bank's reflection: black, ragged into the sky */
+      if(up&&up<=2&&v<.62)C=[30,36,80]/* where the far edge meets the water, a faint pale line */;else if(up&&up<6)C=[3,4,12]/* the far bank's reflection: black, ragged into the sky */
       let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}if(dn&&dn<=1)C=[3,3,9]/* the near lip, a dark edge under you */}
     if(ST){STRM_BK.hit=0;C=strmBankPx(x,y,q,v,C,F,BK,W0,H0,sd,at,DN);if(STRM_BK.hit)M[o+3]=0/* the bank's face is no water: nothing reflects in it */}/* a stream: cut into the land, moss and earth along its banks (streams.js) */;
     if(0&&v>.5){/* the crags (gone): the paths stand up out of the water on low banks */
@@ -63,7 +63,7 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
     const vx0=Math.max(0,Math.floor((i0-2-Pl.x0)*16)),vy0=Math.max(0,Math.floor((j0-2-Pl.y0)*16)),vx1=Math.min(Pl.W0,Math.ceil((i1+3-Pl.x0)*16)),vy1=Math.min(Pl.H0,Math.ceil((j1+3-Pl.y0)*16)),vw=vx1-vx0,vh=vy1-vy0;if(vw<=0||vh<=0)continue;
     /* the frame's layers go on a scratch canvas the size of that part, offset to the pool's px: changing and drawing a canvas the size of the whole pool every frame is slow (owner, Dec 11: the crags ran very slow) */
     const SC=gDrawPools.sc||(gDrawPools.sc=document.createElement('canvas'));if(SC.width<vw||SC.height<vh){SC.width=Math.max(SC.width,vw);SC.height=Math.max(SC.height,vh)}const g=SC.getContext('2d');g.setTransform(1,0,0,1,-vx0,-vy0);
-    ctx.drawImage(Pl.base,vx0,vy0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);
+    ctx.drawImage(Pl.base,vx0,vy0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);waterKeep(waterMaskOf(Pl,Pl.F,Pl.W0,Pl.H0,.5),vx0,vy0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);
     g.clearRect(vx0,vy0,vw,vh);g.imageSmoothingEnabled=false;
     // the reflections waver (under the scum): each two-pixel band slides a pixel or two side to side, more in a gust
     for(let y=vy0&~1;y<vy1;y+=2){const off=Math.round(Math.sin(t*1.7+y*.31+Pl.ph)*(.35+w*.9)+Math.sin(t*.9+y*.11)*w*.6),a=Math.max(0,vx0-4),b=Math.min(Pl.W0,vx1+4);g.drawImage(Pl.R,a,y,b-a,2,a+off,y,b-a,2)}
@@ -111,8 +111,8 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
       // wading: rings spread from your feet, quicker while you move; ovals, flattened (owner, Dec 9: perfect circles looked wrong on the water)
       {/* each ring is dropped where your feet were and spreads from there at its own pace: moving or stopping never restarts them (owner, Dec 9) */
         if(G.wrF!==draw.fn){G.wrF=draw.fn;const R=G.wr||(G.wr=[]),k0=Math.floor(P.x)+Math.floor(P.y)*W,mv=Math.min(1,Math.hypot(P.vx||0,P.vy||0)),dt=Math.min(.1,t-(G.wrT??t));G.wrT=t;
-          if(G.wet&&G.wet[k0]&&!(G.bw&&bogOnBoard(P.x,P.y))){G.wrC=(G.wrC||0)+dt*(1.2+mv*2);if(G.wrC>=1||!R.length){G.wrC=G.wrC>=1?G.wrC-1:0;R.push({x:P.x,y:P.y+.2,b:t})}}for(let q=R.length-1;q>=0;q--)if((t-R[q].b)*7>(R[q].s?5:18))R.splice(q,1)}/* s: a raindrop's ring, small */
-        for(const Q of G.wr||[]){const r=2+(t-Q.b)*7,px=Math.round((Q.x-Pl.x0)*16),py=Math.round((Q.y-Pl.y0)*16);if(px+r<0||py+r<0||px-r>Pl.W0||py-r>Pl.H0)continue;const fd=1-Math.max(0,r-5)/15,sd=Math.round(Q.b*997)%97;g.fillStyle=fd>.6?'#424c98':fd>.3?'#2c3678':'#1e2860';
+          if(G.wet&&G.wet[k0]&&!(G.bw&&bogOnBoard(P.x,P.y))){G.wrC=(G.wrC||0)+dt*(1.2+mv*2);if(G.wrC>=1||!R.length){G.wrC=G.wrC>=1?G.wrC-1:0;R.push(wadeRing())}}for(let q=R.length-1;q>=0;q--)if((t-R[q].b)*7>(R[q].s?5:18))R.splice(q,1)}/* s: a raindrop's ring, small */
+        for(const Q of G.wr||[]){const r=2+(t-Q.b)*7,px=Math.round((Q.x-Pl.x0)*16),py=Math.round((ringY(Q)-Pl.y0)*16);if(px+r<0||py+r<0||px-r>Pl.W0||py-r>Pl.H0)continue;const fd=1-Math.max(0,r-5)/15,sd=Math.round(Q.b*997)%97;g.fillStyle=fd>.6?'#424c98':fd>.3?'#2c3678':'#1e2860';
           for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;/* fading slowly as it spreads, dot by dot */const qx=Math.round(px+Math.cos(a)*r),qy=Math.round(py+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}/* only on the water */}}}
     if(G.striders&&G.striders.length)striders(Pl,g);/* water striders skating on the scum (src/creatures/bugs/water_strider.js) */
     g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,vx0,vy0,vw,vh,vx0,vy0,vw,vh);g.globalCompositeOperation='source-over';

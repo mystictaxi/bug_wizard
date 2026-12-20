@@ -1,0 +1,15 @@
+{
+  "title": "Wading: wavy waterline, ring centred on it",
+  "map": "forest",
+  "look": "nes",
+  "view": [7, 9],
+  "zoom": 1.5,
+  "rows": [
+    {"label": "pond", "js": "const Q=gard.pools.find(q=>!q.fount&&!q.sw)||gard.pools[0];P.x=Q.x;P.y=Q.y+Q.r*.5;camX=P.x;camY=P.y;P.vx=P.vy=0"}
+  ],
+  "cols": [
+    {"label": "top-down", "js": "setUnlit(1);RETRO.m=1;TILT.to=0;TILT.u=0;TFL.yaw=0;P.d8=6;P.face=2"},
+    {"label": "tilted", "js": "setUnlit(1);RETRO.m=1;TILT.to=1;TILT.u=1;TILT.dur=1e9;TFL.yaw=0;P.d8=6;P.face=2"}
+  ],
+  "settle": 40
+}

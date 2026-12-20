@@ -5,7 +5,7 @@
    queue, the garden's rows, that row's walls) is drawn on a scratch layer and laid on at its depth, far to near; the player goes in with his own row.
    What the frame draws after the row pass (canopy, re-laid fronts, read-outs) is left out while tilted; the colour-keep masks are off (they don't follow
    the warp). Nothing changes while untilted: k is 0 and none of this runs. */
-const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:0,dur:1.6/* seconds for the whole move */,light:2.4,lfo:.4/* the torch reaches this much further the way he looks (and less behind) */,lsl:1.25/* and this much less to the sides *//* the torch reaches this much further when tilted */,ang:42/* degrees the floor lies back */,
+const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:/(^|[#&])top\b/.test(location.hash)||navigator.webdriver?0:1/* the low view is the game's own (Dec 19); #top opens top-down, and the review and check tools (driven browsers) see top-down unless they ask for #tilt */,dur:1.6/* seconds for the whole move */,light:2.4,lfo:.4/* the torch reaches this much further the way he looks (and less behind) */,lsl:1.25/* and this much less to the sides *//* the torch reaches this much further when tilted */,ang:42/* degrees the floor lies back */,
   dist:1.8/* the eye's distance, in view heights: smaller = stronger perspective */,lead:3/* tiles the view leans north, to see further ahead */,back:3.5/* free look: tiles of ground kept behind him */,
   low:.7/* where he ends up, down the view */,zoom:1.25/* closer at the end */,fogB:7/* tiles over which the floor fades into the haze, ending at the farthest row drawn */,
   on:0,bbOn:0,free:0,act:0,only:null,dy:0,last:0,main:null,p:null};
@@ -49,7 +49,7 @@ function tiltDone(){const T=TILT;if(!T.on&&!T.bbOn)return;T.bbOn0=T.bbOn;T.on=0;
 function tiltPt(x,y,r){const T=TILT,p=T.p;if(!T.act||!p)return[x,y,r];/* retroFx runs before tiltPost: the view is still leaning, as when drawn */const dx=x-p.px,dy=y-p.py,xr=dx*p.cs+dy*p.sn,d=-dx*p.sn+dy*p.cs,z=Math.max(1,p.D-d*p.s),sc=p.Z*p.D/z;return[p.ox+xr*sc,p.oy+p.Z*d*p.c*p.D/z,r*sc*(1+.7*T.k)+T.k*T.k*p.h*3]}/* the torch's edge opens out as the view tips: the haze and the sky take over from it */
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='y'&&state==='play'&&!STUDIO&&!(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))tiltToggle()});
 function tiltToggle(){TILT.to^=1;TFL.yaw=0;{const l=document.getElementById('tiltLbl');if(l)l.textContent=TILT.to?'low':'top'}if(TILT.to)P.d8=6/* he turns to look north with the camera */}
-{const b=document.getElementById('tiltBtn');if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play')tiltToggle()})}
+{const l=document.getElementById('tiltLbl');if(l)l.textContent=TILT.to?'low':'top'}{const b=document.getElementById('tiltBtn');if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play')tiltToggle()})}
 /* the sky over the horizon: night over the poison, in hard NES bands with a checker row between them, dim stars, and long streaks of
    green-grey mist lying along the horizon. Art pixels, drawn once, repeated across and slid with him (slower than the ground) */
 const TSKY={on:0/* off for now: the far edge fades to black */,c:null,W:256,H:84,fog:'0,0,0',haze:'10,66,57'};

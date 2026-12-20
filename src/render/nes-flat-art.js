@@ -55,6 +55,10 @@ function nesCritPass(e,fn,o,T,px0,py0,w,h,P){
 /* red eyes into the keep mask, so the palette pass leaves them red: only the eye pixels (cut once per cached sprite) */
 /* the forest centipede's outline: dark blue lit, a step darker, and its top rim in the flame's orange, full and dim; kept by the mask as drawn */
 const NES_GMO=[[18,26,80],[10,14,44],[236,100,24],[176,40,16]],NES_KEEP=new Set([0xff0830,...NES_GMO.map(c=>c[0]<<16|c[1]<<8|c[2])]);
+/* open water (ponds, streams, floods, every map): marked in the keep mask, so the palette pass gives it flat colour steps, never a checker or dither between them (crt-shader.js wq); tilted, the mask rides the ground like the rest of the keep mask.
+   waterMaskOf bakes a water body's silhouette once (F: its water per art pixel, over th), waterKeep lays it where the water was drawn */
+function waterMaskOf(o,F,W0,H0,th){if(o.wk)return o.wk;const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),im=g.createImageData(W0,H0),U=new Uint32Array(im.data.buffer);for(let q=0;q<W0*H0;q++)if(F[q]>th)U[q]=0xffcc6633;g.putImageData(im,0,0);return o.wk=c}
+function waterKeep(c,sx,sy,sw,sh,dx,dy,dw,dh){if(!NESA||!CMK||ctx===CMK.g)return;const g=CMK.g;g.save();g.setTransform(ctx.getTransform());g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;g.drawImage(c,sx,sy,sw,sh,dx,dy,dw,dh);g.restore();CMK.any=1}
 function nesEyeKeep(c,x,y,w,h,fresh){if(!CMK)return;let e=fresh?null:c._ey;if(!e){const W0=w||c.width,H0=h||c.height,im=c.getContext('2d').getImageData(0,0,W0,H0),D=im.data;let any=0;for(let q=0;q<D.length;q+=4){if(D[q+3]===255&&NES_KEEP.has(D[q]<<16|D[q+1]<<8|D[q+2]))any=1;else D[q+3]=0}
     e=fresh?(nesEyeKeep.t||(nesEyeKeep.t=document.createElement('canvas'))):document.createElement('canvas');e.width=W0;e.height=H0;if(any)e.getContext('2d').putImageData(im,0,0);e._any=any;if(!fresh)c._ey=e}
   if(!e._any)return;const g2=CMK.g;g2.save();g2.setTransform(1,0,0,1,0,0);g2.globalAlpha=1;g2.globalCompositeOperation='source-over';g2.imageSmoothingEnabled=false;g2.drawImage(e,x,y);g2.restore();CMK.any=1}
