@@ -27,9 +27,11 @@ function wizLit(G,L,back){const c=document.createElement('canvas');c.width=G.W;c
       if(y<feet){if(back&&b&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)))col='#d06a50'/* from behind: his torch rims the whole silhouette */;
         else if(b&&d<16&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col='#d06a50';else if(L.base>-9&&(L.rx||L.ry)&&ry>=0&&!at(x+L.rx,y+L.ry)&&at(x-L.rx,y-L.ry))col=L.warm?'#d06a50':'#806bb8'}}
     else{const R=WZ_RAMP[m];if(!R)continue;const v=d+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*4,tb=!b?-9:v<7?1:v<19?0:v<30?-1:-2;
-      let rb=L.base;if(rb>-9&&L.rx&&(x-WZ_OX)*L.rx<-4)rb-=1;const s=G.S[x+y*G.W]+Math.max(tb,rb);col=back?'#000000'/* from behind he is a black silhouette */:s<0?R[0]:R[Math.min(3,s)]}
+      let rb=L.base;if(rb>-9&&L.rx&&(x-WZ_OX)*L.rx<-4)rb-=1;const s=G.S[x+y*G.W]+Math.max(tb,rb);col=back?wizPackRim(m,x,y,at,b,dx,d)/* from behind he is a black silhouette */:s<0?R[0]:R[Math.min(3,s)]}
     g.fillStyle=col;g.fillRect(x,y,1,1)}
   return c}
+/* from behind: the torch beside him catches the pack's near edge and its top lip a little, fading with distance (as the old tank did) */
+function wizPackRim(m,x,y,at,b,dx,d){if(m!=='L'||!b)return'#000000';const near=dx&&at(x+Math.sign(dx),y)!=='L',top=at(x,y-1)!=='L';if(!near&&!top)return'#000000';const k=(near?1:.6)*(1-d/24);return k>.55?'#d06a50':k>.25?'#7a3426':'#000000'}
 function wizArt(d8,col,L){const k=d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L,d8>=5);WZ.c.set(k,c);return c}
 /* hurt: every pixel to a red of its own brightness, black kept, as the player flashes */
 function wizRed(c){const r=document.createElement('canvas');r.width=c.width;r.height=c.height;const g=r.getContext('2d');g.drawImage(c,0,0);const id=g.getImageData(0,0,r.width,r.height),D=id.data,RS=[[136,20,0],[216,40,0],[248,120,88]];
