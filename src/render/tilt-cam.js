@@ -6,7 +6,7 @@
    What the frame draws after the row pass (canopy, re-laid fronts, read-outs) is left out while tilted; the colour-keep masks are off (they don't follow
    the warp). Nothing changes while untilted: k is 0 and none of this runs. */
 const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:0,dur:1.6/* seconds for the whole move */,light:2.4,lfo:.4/* the torch reaches this much further the way he looks (and less behind) */,lsl:1.25/* and this much less to the sides *//* the torch reaches this much further when tilted */,ang:42/* degrees the floor lies back */,
-  dist:1.8/* the eye's distance, in view heights: smaller = stronger perspective */,lead:3/* tiles the view leans north, to see further ahead */,back:3.5/* free look: tiles of ground kept behind him */,backT:1/* ...when a tall wall (the abbey's front) is ahead: the frame leans further so its whole face is in it */,
+  dist:1.8/* the eye's distance, in view heights: smaller = stronger perspective */,lead:3/* tiles the view leans north, to see further ahead */,back:3.5/* free look: tiles of ground kept behind him */,
   low:.7/* where he ends up, down the view */,zoom:1.25/* closer at the end */,fogB:7/* tiles over which the floor fades into the haze, ending at the farthest row drawn */,
   on:0,bbOn:0,free:0,act:0,only:null,dy:0,last:0,main:null,p:null};
 if(TILT.to)TILT.u=1;
@@ -17,12 +17,10 @@ function tiltPre(){const T=TILT,now=performance.now(),dt=Math.min(.05,T.last?(no
   if(T.k<=0||state!=='play'&&state!=='paused'||STUDIO||SCHEM||!(TS>0))return;T.act=1;T.fl1=T.free&&!gard?1:0/* level 1 free look: its creatures stand on cards, not drawn on the floor */;
   /* lean the view north, snapped to whole device pixels */if(!T.free){T.dy=Math.round(T.k*T.lead*TS*dpr)/(TS*dpr);camY-=T.dy}
   else{/* free look: the top-down frame the ground comes from leans the way he looks, so it reaches as far ahead as it can (a few tiles kept behind him);
-     the haze and the torch end before its edge, so nothing ahead is cut off black */const tsd=TS*dpr,hw=cv.width/tsd/2,hh=cv.height/tsd/2,fx=Math.sin(TFL.yaw),fy=-Math.cos(TFL.yaw),ax=Math.abs(fx),ay=Math.abs(fy),bk=tiltTallAhead(fx,fy,hh*2)?T.backT:T.back,L=Math.max(0,Math.min(ax>.01?(hw-bk)/ax:1e9,ay>.01?(hh-bk)/ay:1e9))/* as far as it goes with him still back.. tiles from every edge (on a diagonal both sides count) */,ext=Math.min(ax>.01?(hw+L*ax)/ax:1e9,ay>.01?(hh+L*ay)/ay:1e9)-L/* the frame's reach ahead of him */;
+     the haze and the torch end before its edge, so nothing ahead is cut off black */const tsd=TS*dpr,hw=cv.width/tsd/2,hh=cv.height/tsd/2,fx=Math.sin(TFL.yaw),fy=-Math.cos(TFL.yaw),ax=Math.abs(fx),ay=Math.abs(fy),L=Math.max(0,Math.min(ax>.01?(hw-T.back)/ax:1e9,ay>.01?(hh-T.back)/ay:1e9))/* as far as it goes with him still back.. tiles from every edge (on a diagonal both sides count) */,ext=Math.min(ax>.01?(hw+L*ax)/ax:1e9,ay>.01?(hh+L*ay)/ay:1e9)-L/* the frame's reach ahead of him */;
     T.dx=Math.round(T.k*L*fx*tsd)/tsd;T.dy=-Math.round(T.k*L*fy*tsd)/tsd;camX+=T.dx;camY-=T.dy;T.ahead=ext+L;TLD.on=1;TLD.fx=fx;TLD.fy=fy;TLD.of=T.lfo*T.k;TLD.sl=1+(T.lsl-1)*T.k}}
 /* the torch's pool while tilted: of how far it is pushed the way he looks (1+of ahead, 1-of behind), sl how much narrower to the sides */const TLD={on:0,fx:0,fy:-1,of:0,sl:1};
 function tdist(dx,dy){if(!TLD.on)return Math.hypot(dx,dy);const o=TLD.of,f=dx*TLD.fx+dy*TLD.fy,l=(dx*TLD.fy-dy*TLD.fx)*TLD.sl;return(-o*f+Math.sqrt(o*o*f*f+(1-o*o)*(f*f+l*l)))/(1-o*o)}
-/* a tall wall ahead (3 tiles or more, like the abbey's front) within reach: looked along from the player */
-function tiltTallAhead(fx,fy,R){const T=TILT;if(T.tlA&&T.tlA.t>performance.now()-250)return T.tlA.v;let v=0;for(let d=1;d<R&&!v;d+=.5)for(let o=-3;o<=3&&!v;o+=1.5){const x=Math.floor(P.x+fx*d-fy*o),y=Math.floor(P.y+fy*d+fx*o);if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(solid[k]===1&&(wallH[k]||0)>=3)v=1}T.tlA={t:performance.now(),v};return v}
 function tiltPost(){if(TILT.dy){camY+=TILT.dy}if(TILT.dx){camX-=TILT.dx;TILT.dx=0}}
 /* called where the wall layer would start: lays the floor back on its plane, then sends the row pass to the scratch layer */
 function tiltBegin(){const T=TILT;T.on=0;T.bbOn=0;if(!T.act||draw.eyeIn)return 0;if(T.free)return tfBegin();const w=cv.width,h=cv.height,mk=()=>{const c=document.createElement('canvas');return[c,c.getContext('2d')]};
