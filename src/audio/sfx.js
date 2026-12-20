@@ -40,7 +40,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={gmhurt:.32,gmspot:.6,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={kill:.06,killbig:.1,gmhurt:.32,gmspot:.6,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
 function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
@@ -57,6 +57,8 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'squeal':{if(!sfx.sq){sfx.sq=[];const sr=AC.sampleRate;for(let v=0;v<4;v++){const d=.1+v*.025,n=Math.floor(sr*d),buf=AC.createBuffer(1,n,sr),a=buf.getChannelData(0),f0=2000+v*350;let ph=0;for(let q=0;q<n;q++){const k=q/n,f=f0*(1-.5*k)*(1+.08*Math.sin(q/sr*90)),env=Math.min(1,q/(sr*.006))*Math.pow(1-k,1.6);ph+=f/sr;const saw=2*(ph%1)-1;a[q]=(saw*.6+(Math.random()*2-1)*.35)*env*.035}sfx.sq.push(buf)}}
       const src=AC.createBufferSource();src.buffer=sfx.sq[Math.floor(Math.random()*4)];src.playbackRate.value=rnd(.85,1.25);src.connect(master);src.start();break}
     case'squish':{noise(.16,rnd(500,800),'lowpass',.38,5,110);noise(.05,2400,'bandpass',.14,2,700);tone(rnd(85,100),.09,'sine',.22,45);if(sfx.sq){const src=AC.createBufferSource(),g=AC.createGain();g.gain.value=2.2;src.buffer=sfx.sq[Math.floor(Math.random()*4)];src.playbackRate.value=rnd(.95,1.3);src.connect(g);g.connect(master);src.start(AC.currentTime+.03)}break}
+    case'kill':/* a kill: a sharp falling square blip and a short crunch */tone(1320,.08,'square',.07,330);noise(.05,2600,'bandpass',.1,2,900);break;
+    case'killbig':/* a big kill: the same blip, lower and longer, over a thump */tone(880,.14,'square',.09,140);noise(.12,1400,'lowpass',.22,1,160);tone(110,.18,'triangle',.2,45);break;
     case'splat':noise(.11,rnd(450,950),'lowpass',.2,5,140);break;
     case'eat':noise(.07,500,'lowpass',.14,6,180);break;
     case'hurt':tone(330,.18,'square',.16,110);break;
