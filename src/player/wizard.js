@@ -5,7 +5,7 @@
 // rim on the outline toward it (never along his feet); the room's lights add their step and rim as they do for every character.
 // From behind he is a black silhouette, the torch rimming it, as the player always was. The sword is the exterminator's own blade and
 // swing (drawPlayer's blade and swing pose), drawn over or under him. On trial: #wizard (or the studio's wizard subject); not the player yet.
-piece('wizard',{kind:'char',label:'Wizard (the new player, on trial)',studio:['wizard'],asPlayer:1/* the studio drives him as the player */,play:'wizard'/* the studio's Play as him: the game with #wizard */,
+piece('wizard',{kind:'char',label:'Wizard (the player)',studio:['wizard'],asPlayer:1/* the studio drives him as the player */,play:'wizard'/* the studio's Play as him: the game with #wizard */,
   drawnBy:'wizPlayer from drawPlayerLit (player/wizard.js), with #wizard or the studio subject'});
 /* ramps [deep, shadow, lit, lit+]: steps 1 and 2 are the sheet's key colours (tools/art/draft-wizard.py KEY) */
 const WZ_RAMP={C:['#08121a','#142b36','#2f4d6c','#41678e']/* hood and cloak */,L:['#1e120b','#3f271b','#654332','#835a44']/* pack, hands, boots */,
@@ -36,8 +36,8 @@ function wizArt(d8,col,L){const k=d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.
 /* hurt: every pixel to a red of its own brightness, black kept, as the player flashes */
 function wizRed(c){const r=document.createElement('canvas');r.width=c.width;r.height=c.height;const g=r.getContext('2d');g.drawImage(c,0,0);const id=g.getImageData(0,0,r.width,r.height),D=id.data,RS=[[136,20,0],[216,40,0],[248,120,88]];
   for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const l=D[i]*.3+D[i+1]*.59+D[i+2]*.11;if(l<28)continue;const q=RS[l<70?0:l<140?1:2];D[i]=q[0];D[i+1]=q[1];D[i+2]=q[2]}g.putImageData(id,0,0);return r}
-/* on trial as the player: #wizard, or the studio's wizard subject */
-const WIZP=/(^|[#&])wizard\b/.test(location.hash),WIZ=()=>WIZP||!!STUDIO&&STUDIO.subj==='wizard';
+/* the wizard is the player; #exterminator (or another trial hero's flag) brings back the old one */
+const WIZP=!/(^|[#&])(exterminator|worb|grape|knight|oldman|oldhero|masked)\b/.test(location.hash),WIZ=()=>STUDIO?STUDIO.subj==='wizard'||STUDIO.subj==='player':WIZP;
 /* the frame for what the player is doing: walking (P.walkPh, as the exterminator's legs), casting, the sword out */
 function wizPlayerCol(moving){const fire=P.pose==='fire'||jets.length>0||FJ.on>0,sw=SWD();
   if(fire&&!sw){if(P._wzF==null)P._wzF=t;return t-P._wzF<.12?'cast0':'cast1'}P._wzF=null;

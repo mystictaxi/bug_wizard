@@ -128,7 +128,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `survivor` | char | Survivor | `creatures/shared.js` | `survivor` |
 | `worb` | char | Worb the wizard | `creatures/npcs/worb.js` | `worb` |
 | `ghoul` | creature ghoul | Ghoul (monastery undead) | `creatures/undead/ghoul.js` | `ghoul` |
-| `wizard` | char | Wizard (the new player, on trial) | `player/wizard.js` | `wizard` |
+| `wizard` | char | Wizard (the player) | `player/wizard.js` | `wizard` |
 | `dragonfly` | bug dfly |  | `creatures/bugs/dragonfly.js` | — |
 | `eye_bat` | creature ebat | Eye bat | `creatures/eye_bat.js` | `hecked in tools/capture (eye-bat-fountain.json); flies as a dragonfly (dflie`, `at:1` |
 | `dragonfly_boss` | boss dfb |  | `creatures/bugs/dragonfly-boss.js` | — |
