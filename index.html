@@ -4292,10 +4292,12 @@ function tfMilli(m,A){const T=TILT;if(!T.mc){T.mc=document.createElement('canvas
   for(const c of[C,K]){c.g.setTransform(1,0,0,1,0,0);c.g.clearRect(rx,ry,rw,rh);c.g.setTransform(M);c.g.imageSmoothingEnabled=false}K.any=0;
   ctx=C.g;if(svK)CMK=K;try{drawMilli(m)}finally{ctx=sv;CMK=svK}
   const sg=m._sg||[],kp=K.any,q2=T.mq;
-  for(let q=0;q<(m._sn||0);q++){const e=sg[q];if(!e||e[4]==null)continue;const[xx,yy,spr,,bx,by,w]=e;
-    A(xx,yy,()=>{const sx=M.a*bx+M.e,sy=M.d*by+M.f,sw=Math.max(1,Math.round(M.a*w));if(q2.width<sw||q2.height<sw){q2.width=q2.height=Math.max(sw,q2.width)}
+  for(let q=0;q<(m._sn||0);q++){const e=sg[q];if(!e||e[4]==null)continue;const[xx,yy,spr,,bx,by,w]=e,fy=yy+(by+w*sprFoot(spr)-Y(yy))/TS/* the card stands on the segment's lowest drawn pixel (its legs), not its middle, so no part of it sinks under the ground */;
+    A(xx,fy,()=>{const sx=M.a*bx+M.e,sy=M.d*by+M.f,sw=Math.max(1,Math.round(M.a*w));if(q2.width<sw||q2.height<sw){q2.width=q2.height=Math.max(sw,q2.width)}
       const cut=src=>{const g=q2.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.imageSmoothingEnabled=false;g.drawImage(src,Math.round(sx),Math.round(sy),sw,sw,0,0,sw,sw);g.globalCompositeOperation='destination-in';g.drawImage(spr,0,0,sw,sw);g.globalCompositeOperation='source-over';return q2};
       ctx.drawImage(cut(C),0,0,sw,sw,bx,by,w,w);if(kp&&typeof CMK!=='undefined'&&CMK){const g=CMK.g;g.save();g.setTransform(ctx.getTransform());g.imageSmoothingEnabled=false;g.drawImage(cut(K),0,0,sw,sw,bx,by,w,w);g.restore();CMK.any=1}},m.giant?3:1.5,m.giant?3:2,1)}}
+/* how far down a sprite its lowest opaque pixel lies (0 top .. 1 bottom), worked out once per sprite */
+function sprFoot(c){if(c._ft!=null)return c._ft;let f=1;try{const D=c.getContext('2d').getImageData(0,0,c.width,c.height).data;f=0;for(let y=c.height-1;y>=0&&!f;y--)for(let x=0;x<c.width;x++)if(D[(y*c.width+x)*4+3]>40){f=(y+1)/c.height;break}}catch(e){f=1}return c._ft=f||1}
 /* the millipede's segment filter: a row (row cards), one segment (free look), or collect where the segments lie */function tiltOnly(x,y,q){const o=TILT.only;if(typeof o==='number')return Math.floor(y)===o;if(o.col){o.col.push([x,y,q]);return false}return q===o.seg}
 function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.createElement('canvas');return[c,c.getContext('2d')]};
   if(!T.fl){[T.fl,T.flx]=mk();[T.sc,T.scx]=mk();[T.kp,T.kpx]=mk()}if(!TFL.cc)[TFL.cc,TFL.ccx]=mk();for(const c of[T.fl,T.sc,T.kp])if(c.width!==w||c.height!==h){c.width=w;c.height=h}
