@@ -156,6 +156,7 @@ levels/cocoon-rooms-caches.js
 creatures/death-pile-cocoons.js
 zones/nest-art.js
 fx/indoor-mist.js
+fx/forest-mist.js
 render/row-drawers.js
 props/bones.js
 props/columns.js

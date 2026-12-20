@@ -31,7 +31,7 @@ function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.
   /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz]of draw.dq||[])sz?tfAdd(x,y,f,sz[0],sz[1],sz[2]):tfAdd(x,y,f,dz[0],dz[1],dz[2])/* an entry may say its card's size [half width, up, down] in tiles */;if(draw.dq)draw.dq.length=0;return 1}
 function tfAdd(x,y,fn,hw,ht,hb,o){if(Math.hypot(x-P.x,y-P.y)<TFL.R)TILT.bb.push(Object.assign({x,y,fn,hw,ht,hb},o))}
 /* the garden's rows while free: only the fallen leaves lie flat in the floor; everything else stands on cards, queued once */
-function tfGardenRow(j,i0,i1,j0){const T=TILT;if(!T.bbQ){T.bbQ=1;tfQueue()}ctx.save();ctx.imageSmoothingEnabled=false;if(LDG&&tglOk())ldgDrawRow(j,i0,i1,j0)/* real heights: the rock faces go into the ground image, laid on the walls (tilt-gl.js) */;TFL.air=1;gDrawLeaves(j);TFL.air=0;ctx.restore()}
+function tfGardenRow(j,i0,i1,j0){const T=TILT;if(!T.bbQ){T.bbQ=1;tfQueue()}ctx.save();ctx.imageSmoothingEnabled=false;if(LDG&&tglOk())ldgDrawRow(j,i0,i1,j0)/* real heights: the rock faces go into the ground image, laid on the walls (tilt-gl.js) */;TFL.air=1;gDrawLeaves(j);TFL.air=0;if(fmOn(gard))gDrawMist(j,i0,i1);ctx.restore()}
 function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),R.w/2+2,R.d+6,1);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
@@ -48,7 +48,7 @@ function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;
     ctx=new Proxy(sv,{get(o,k){if(k==='drawImage')return(...a)=>{if(a.length===5)rec.push(a)};const v=o[k];return typeof v==='function'?v.bind(o):v},set(o,k,v){o[k]=v;return true}});
     const svK=typeof CMK!=='undefined'?CMK:null;CMK=null/* the flowers' keep marks go with their cards */;try{for(let j=j0;j<=j1;j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W;if(G.grass[k]||G.path[k]||(G.weed&&G.weed[k]))gDrawGrass(j,i+1,i-1)}}finally{ctx=sv;CMK=svK}
     for(const a of rec){const[im,x,y,w,h]=a;tfAdd((x+w/2-x0)/tx,(y+h-y0)/ty,()=>{ctx.drawImage(im,x,y,w,h);if(im._fl)nesFlowerKeep(im,x,y,w,h)},w/2/tx+.05,h/ty+.05,.05,{grass:1,img:a})}}
-  /* the mist: each bank its own card */if(G.mist)for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
+  /* the mist: each bank its own card (the forest's lies flat on the ground instead: tfGardenRow) */if(G.mist&&!fmOn(G))for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
   /* the ledges' rock faces are walls fixed in the world: one a column, standing at its foot, drawn in upright strips with perspective */
   /* where the lip jogs, the column that juts further south shows its side too: a wall across the step between the two feet, faced with that column's rock */
   if(LDG&&!tglOk())for(const R of LDG.runs)for(let x=R.x0;x<=R.x1;x++){if(Math.abs(x-P.x)>TFL.R)continue;const ci=x-R.x0,l=R.L[ci],f=l+1+R.h,col=(c,l,f)=>()=>ldgDrawRow(l-1,c+1,c-1,-999);
