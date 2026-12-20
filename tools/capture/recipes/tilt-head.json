@@ -1,0 +1,19 @@
+{
+  "title": "Tilt: the monastery head drawn whole (its card fitted to its art)",
+  "map": "crypt",
+  "look": "nes",
+  "view": "full",
+  "window": [1920, 1080],
+  "zoom": 0.5,
+  "setup": "seenMap.fill(1);window.NOBAR=1;ghouls.length=0;window.SKS=skullSpots();skullWakes=()=>false;",
+  "each": "ghouls.length=0;const e=skulls[0];const s=SKS[0];e.x=s[0];e.y=s[1];e.st='stalk';e.seen=0;e.dir=0;P.hp=P.max=999;P.d8=6;P.face=6",
+  "rows": [
+    {"label": "4 tiles south of it", "js": "P.x=skulls[0].x;P.y=skulls[0].y+4;camX=P.x;camY=P.y"},
+    {"label": "7 tiles south, off to the side", "js": "P.x=skulls[0].x+3;P.y=skulls[0].y+7;camX=P.x;camY=P.y"}
+  ],
+  "cols": [
+    {"label": "torch", "js": "setUnlit(0);TILT.to=1;TILT.u=1;TILT.dur=1e9"},
+    {"label": "unlit", "js": "setUnlit(1);TILT.to=1;TILT.u=1;TILT.dur=1e9"}
+  ],
+  "settle": 4
+}

@@ -73,28 +73,28 @@ function fmGeo(G){const key=G.mist.length+'|'+JSON.stringify(FMIST.sl)+'|'+W;if(
   return G._fmg={key,V:new Float32Array(out),rng,up:0}}
 function fmProg(gl){let F=fmProg.F;if(F)return F;const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(o));return o},p=gl.createProgram(),f=n=>(+n).toFixed(4);
   const lay=FMIST.layers.map(([sc,vx,vy,wt,sd])=>`n+=${f(wt)}*vn(vec2(vG.x*${f(sc*FMIST.long)}+uW*${f(vx)},vG.y*${f(sc*1.6)}+uW*${f(vy)}),${f(sd)});`).join('');
-  gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec3 aP;attribute vec2 aG;attribute float aS;attribute vec4 aB;uniform mat4 uM;uniform vec2 uBi;uniform vec3 uH;varying vec2 vG;varying float vS;varying vec4 vB;void main(){vec3 s=vec3(aP.x+uH.x*aP.z,aP.y+uH.y*aP.z,uH.z*aP.z);gl_Position=uM*vec4(s,1.);vec4 b=uM*vec4(s.xy+uBi,s.z,1.);gl_Position.z=b.z/b.w*gl_Position.w;vG=aG;vS=aS;vB=aB;}'));
-  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 vG;varying float vS;varying vec4 vB;uniform float uA,uW,uGr;uniform vec4 uL;uniform vec4 uT;
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec3 aP;attribute vec2 aG;attribute float aS;attribute vec4 aB;uniform mat4 uM;uniform vec2 uBi;uniform vec3 uH;uniform vec4 uF;uniform vec3 uFg;varying vec2 vG;varying float vS;varying vec4 vB;varying float vF;void main(){vec3 s=vec3(aP.x+uH.x*aP.z,aP.y+uH.y*aP.z,uH.z*aP.z);float fw=(s.x-uF.x)*uF.w-(s.y-uF.y)*uF.z;vF=clamp((fw-uFg.x)/uFg.y,0.,1.)*uFg.z;/* far ahead it fades to black, as the ground does */gl_Position=uM*vec4(s,1.);vec4 b=uM*vec4(s.xy+uBi,s.z,1.);gl_Position.z=b.z/b.w*gl_Position.w;vG=aG;vS=aS;vB=aB;}'));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 vG;varying float vS;varying vec4 vB;varying float vF;uniform float uA,uW,uGr;uniform vec4 uL;uniform vec4 uT;
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p,float s){p+=vec2(s*1.713,s*.771);vec2 i=floor(p),f=p-i,u=f*f*(3.-2.*f);float a=h21(i),b=h21(i+vec2(1.,0.)),c=h21(i+vec2(0.,1.)),d=h21(i+vec2(1.,1.));return a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y;}
 void main(){vec2 px=floor(vG*16.)+.5,w=px/16.;float ex=(w.x-vB.x)/vB.z,ay=w.y-vB.y,ey=ay<0.?ay/vB.w:ay/.625,e=1.-ex*ex-ey*ey;if(e<=0.)discard;
-float k=3.;if(uL.w>.5){float dx=w.x-uL.x,dy=w.y-uL.y,o=uT.z,fw=dx*uT.x+dy*uT.y,l=(dx*uT.y-dy*uT.x)*uT.w,td=(-o*fw+sqrt(o*o*fw*fw+(1.-o*o)*(fw*fw+l*l)))/(1.-o*o),q=(td/uL.z-.5)*2.;k=q<.3?3.:q<.55?2.:q<.75?1.:0.;}if(k<.5)discard;
+float k=3.;if(uL.w>.5){float dx=w.x-uL.x,dy=w.y-uL.y,o=uT.z,fw=dx*uT.x+dy*uT.y,l=(dx*uT.y-dy*uT.x)*uT.w,td=(-o*fw+sqrt(o*o*fw*fw+(1.-o*o)*(fw*fw+l*l)))/(1.-o*o),q=(td/uL.z-.5)*2.;k=q<.3?3.:q<.55?2.:q<.75?1.:0.;}k=min(k,vF>.66?0.:vF>.33?1.:vF>.05?2.:3.);/* the torch's own pool (its egg ahead of him), in hard steps, and far ahead it fades out as the ground does */if(k<.5)discard;
 float n=0.;${lay}float d=min(1.,e*1.6)*n+(h21(px+vec2(3.7,9.1))-.5)*2.*uGr;if(d<vS+(h21(px+vS*37.)-.5)*.14)discard;
 gl_FragColor=uA>.5?vec4(0.,0.,24./255.,0.):vec4(110./255.,(180.+12.*k)/255.,0.,1.);}`));
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.log(gl.getProgramInfoLog(p));return fmProg.F={bad:1}}
-  const U=n=>gl.getUniformLocation(p,n),A=n=>gl.getAttribLocation(p,n);return fmProg.F={p,b:gl.createBuffer(),P:A('aP'),G:A('aG'),S:A('aS'),B:A('aB'),M:U('uM'),Bi:U('uBi'),H:U('uH'),A:U('uA'),W:U('uW'),Gr:U('uGr'),L:U('uL'),T:U('uT'),geo:null}}
+  const U=n=>gl.getUniformLocation(p,n),A=n=>gl.getAttribLocation(p,n);return fmProg.F={p,b:gl.createBuffer(),P:A('aP'),G:A('aG'),S:A('aS'),B:A('aB'),M:U('uM'),Bi:U('uBi'),H:U('uH'),A:U('uA'),W:U('uW'),Gr:U('uGr'),L:U('uL'),T:U('uT'),F:U('uF'),Fg:U('uFg'),geo:null}}
 /* into the keep mask's frame (bound, its depth already laid by the mask pass); bx, by: the cards' pull toward the camera; UX..UZ the camera's up (heights lean along it) */
 function fmTiltDraw(gl,Mx,bx,by,UX,UY,UZ){const G=TGL,F=fmProg(gl);if(F.bad)return;const geo=fmGeo(gard);if(!geo.rng.length)return;
-  const tz=LX>-100&&state==='play',TR=NTR*.84,rr=TR*.875*(1+(TLD.on?TLD.of:0))+.2,runs=[];
+  const tz=LX>-100&&state==='play',TR=(TILT.ntrB||NTR)*.84/* the torch's own reach (the tilted view widens NTR to light what it shows) */,rr=TR*.875*(1+(TLD.on?TLD.of:0))+.2,runs=[];
   for(const[s0,n,M]of geo.rng){if(tz){const ddx=Math.max(0,Math.abs(LX-M.x)-M.w*FMIST.spread),ddy=LY<M.y-M.d*FMIST.deep?M.y-M.d*FMIST.deep-LY:LY>M.y+.7?LY-M.y-.7:0;if(ddx*ddx+ddy*ddy>rr*rr)continue}/* past the torch's reach: not drawn */
     const r=runs[runs.length-1];if(r&&r[0]+r[1]===s0)r[1]+=n;else runs.push([s0,n])}
   if(!runs.length)return;gl.useProgram(F.p);gl.bindBuffer(gl.ARRAY_BUFFER,F.b);if(F.geo!==geo){gl.bufferData(gl.ARRAY_BUFFER,geo.V,gl.STATIC_DRAW);F.geo=geo}
   const st=40;for(const[a,n,o]of[[F.P,3,0],[F.G,2,12],[F.S,1,20],[F.B,4,24]])if(a>=0){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,st,o)}
   gl.uniformMatrix4fv(F.M,false,Mx);gl.uniform2f(F.Bi,bx,by);gl.uniform3f(F.H,UX,UY,UZ);gl.uniform1f(F.W,WIND.ph*.5);gl.uniform1f(F.Gr,FMIST.grain);gl.uniform4f(F.L,LX,LY,TR,tz?1:0);
-  gl.uniform4f(F.T,TLD.on?TLD.fx:0,TLD.on?TLD.fy:-1,TLD.on?TLD.of:0,TLD.on?TLD.sl:1);
+  gl.uniform4f(F.T,TLD.on?TLD.fx:0,TLD.on?TLD.fy:-1,TLD.on?TLD.of:0,TLD.on?TLD.sl:1);{const f=gl.getUniform(G.pr,G.U.F),g=gl.getUniform(G.pr,G.U.G);gl.uniform4f(F.F,f[0],f[1],f[2],f[3]);gl.uniform3f(F.Fg,g[0],g[1],g[2])}/* the ground's own far fade */
   gl.depthMask(false);gl.uniform1f(F.A,0);for(const[s0,n]of runs)gl.drawArrays(gl.TRIANGLES,s0,n);
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.colorMask(false,false,true,false);gl.uniform1f(F.A,1);for(const[s0,n]of runs)gl.drawArrays(gl.TRIANGLES,s0,n);
-  gl.colorMask(true,true,true,true);gl.disable(gl.BLEND);gl.depthMask(true);
+  const bs=[gl.BLEND_SRC_RGB,gl.BLEND_DST_RGB,gl.BLEND_SRC_ALPHA,gl.BLEND_DST_ALPHA].map(q=>gl.getParameter(q))/* put back as it was after */;gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.colorMask(false,false,true,false);gl.uniform1f(F.A,1);for(const[s0,n]of runs)gl.drawArrays(gl.TRIANGLES,s0,n);
+  gl.colorMask(true,true,true,true);gl.blendFuncSeparate(bs[0],bs[1],bs[2],bs[3]);gl.disable(gl.BLEND);gl.depthMask(true);
   /* hand the tilt's own drawing back as it was */for(const a of[F.B,F.S,F.G,F.P])if(a>=0&&a!==G.L.P&&a!==G.L.T&&a!==G.L.D)gl.disableVertexAttribArray(a);
   gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,24,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,24,20)}}
 /* where a bank's mist may lie: only the ground it stands on, at its own height; never a rock face, a wall or the wood's edge (tilted, those

@@ -4,7 +4,7 @@
    Everything that stands (trees, rocks, bushes, logs, statues, bones, grass tufts, mist banks, bugs, the depth queue, him) is drawn on a card of its own (ledge faces are walls fixed in the world instead), its foot on
    the floor, turned to face the camera and scaled by distance, laid far to near. A long body (millipede, forest centipede) is a card per segment.
    The sprites are the same: a tree seen from the north still shows its south face. Bugs and he keep their facings (he turns with the camera). */
-const TFL={base:.35/* how far up a tuft its black foot edge reaches */,rimR:3.2/* torch rim on the grass: tiles */,rimC:'#d0783c',fd:[3,7,.28,.5]/* tufts this many tiles further than him go a step, two steps darker */,yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:11,f1:3,fe:2/* tiles of fade at the frame's sides *//* the floor fades to black from f0 tiles off, over f1 */};
+const TFL={fitF:30/* frames between re-fitting one kind of unsized card (tfFit) */,fitB:[14,18,6]/* the biggest card a fit can give: half width, up, down (tiles) */,base:.35/* how far up a tuft its black foot edge reaches */,rimR:3.2/* torch rim on the grass: tiles */,rimC:'#d0783c',fd:[3,7,.28,.5]/* tufts this many tiles further than him go a step, two steps darker */,yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:11,f1:3,fe:2/* tiles of fade at the frame's sides *//* the floor fades to black from f0 tiles off, over f1 */};
 function tfYaw(){return TFL.yaw*TILT.k}
 function tfTick(dt){const T=TILT;if(!T.free){TFL.yaw=0;TFL.look=null;return}TFL.yaw=0/* the view always looks north (Dec 19: turning the camera was taken out); the yaw stays in the maths at 0 */;
   if(TFL.yaw>Math.PI)TFL.yaw-=2*Math.PI;if(TFL.yaw<-Math.PI)TFL.yaw+=2*Math.PI;if(T.k<=0)TFL.yaw=0}
@@ -30,7 +30,21 @@ function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.
   const M=ctx.getTransform(),th=T.k*T.ang*Math.PI/180,px=M.a*X(P.x)+M.e,py=M.d*Y(P.y)+M.f,a=tfYaw(),zs=ZOOM.s||1,vh=(VIEW.on?VIEW.s:T.pd?T.vh0:VH)/zs*dpr;
   T.p={cs:Math.cos(a),sn:Math.sin(a),s:Math.sin(th),c:Math.cos(th),D:vh*T.dist,Z:1+(T.zoom-1)*T.k,px,py,ox:px+(w/2-px)*T.k,oy:py+(h/2+vh*(T.low-.5)-py)*T.k,w,h,M};
   T.main=ctx;T.bbOn=1;T.bbQ=0;T.bb=[];T.flo=0;if(!gard){/* level 1: the frame so far is its floor; the walls drawn next are their own texture */T.flx.setTransform(1,0,0,1,0,0);T.flx.clearRect(0,0,w,h);T.flx.drawImage(cv,0,0);T.flo=1}
-  /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz]of draw.dq||[])sz?tfAdd(x,y,f,sz[0],sz[1],sz[2],sz[3]?{pb:sz[3]}:null):tfAdd(x,y,f,dz[0],dz[1],dz[2])/* an entry may say its card's size [half width, up, down] in tiles, and a 4th: tiles more its depth is pulled toward the camera */;if(draw.dq)draw.dq.length=0;return 1}
+  /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz]of draw.dq||[]){if(sz)tfAdd(x,y,f,sz[0],sz[1],sz[2],sz[3]?{pb:sz[3]}:null);else if(Math.hypot(x-P.x,y-P.y)<TFL.R){const s=tfFit(f,x,y,dz);tfAdd(x,y,f,s[0],s[1],s[2])}}/* an entry may say its card's size [half width, up, down] in tiles, and a 4th: tiles more its depth is pulled toward the camera */;if(draw.dq)draw.dq.length=0;return 1}
+/* a depth-queue entry that doesn't say its card's size gets one fitted to what it draws, so nothing big (the monastery head, a tower) is cut
+   down to the default square. Each kind (the code that queued it) is drawn onto a big sheet the first time it shows, and again every
+   TFL.fitF frames (one kind a frame), and its card grows to hold what it drew: never smaller than the default, never shrinking */
+function tfFit(f,x,y,dz){const F=TFL.fit||(TFL.fit=new Map()),key=f.toString();let o=F.get(key);const fid=draw.fid|0;
+  if(!o){o={s:dz.slice(),n:-1e9};F.set(key,o)}
+  if(o.n<0||fid-o.n>=TFL.fitF&&TFL.fitL!==fid){o.n=fid;TFL.fitL=fid;const m=tfFitBox(f,x,y);if(m)for(let i=0;i<3;i++)o.s[i]=Math.max(o.s[i],Math.min(TFL.fitB[i],m[i]+.25))}
+  return o.s}
+/* what a card's drawing covers: [half width, up, down] in tiles from its foot, drawn at one art pixel a pixel */
+function tfFitBox(f,x,y){const M=TILT.p&&TILT.p.M;if(!M)return null;const B=TFL.fitB,tsd=TS*dpr,as=Math.min(1,16/tsd),tA=tsd*as,w=Math.ceil(2*B[0]*tA),h=Math.ceil((B[1]+B[2])*tA);
+  if(!TFL.fc){TFL.fc=document.createElement('canvas');TFL.fcx=TFL.fc.getContext('2d',{willReadFrequently:true})}const C=TFL.fc,g=TFL.fcx;if(C.width!==w||C.height!==h){C.width=w;C.height=h}
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(M.a*as,0,0,M.d*as,Math.round(B[0]*tA-M.a*as*X(x)),Math.round(B[1]*tA-M.d*as*Y(y)));g.imageSmoothingEnabled=false;
+  const sv=ctx,cm=typeof CMK!=='undefined'?CMK:null;ctx=g;if(cm)CMK=null/* no keep marks from the measuring copy */;try{g.save();f();g.restore()}catch(e){}finally{ctx=sv;if(cm)CMK=cm}
+  const D=g.getImageData(0,0,w,h).data;let x0=w,x1=-1,y0=h,y1=-1;for(let j=0;j<h;j++){const r=j*w*4;for(let i=0;i<w;i++)if(D[r+i*4+3]){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}
+  if(x1<0)return null;const cx=B[0]*tA,fy=B[1]*tA;return[Math.max(cx-x0,x1+1-cx)/tA,Math.max(0,fy-y0)/tA,Math.max(0,y1+1-fy)/tA]}
 /* wading: his card sinks so his waterline sits on the water, the ring centred on it (wadeRing) */function tfSink(){return P.wd>.08&&!P.fly&&!P.grabbed?(Y(P.y+.5)-pWaterY(P.wd))/TS:0}
 function tfReach(){return Math.max(TFL.R,(TILT.ahead||0)+2)}/* as far as the view reaches ahead (the haze ends just short of the frame's edge): things come in through the haze, never popping in at a fixed radius */
 function tfAdd(x,y,fn,hw,ht,hb,o){if(Math.hypot(x-P.x,y-P.y)<TFL.rc)TILT.bb.push(Object.assign({x,y,fn,hw,ht,hb,k:TFL.kk},o))}/* k: what kind of thing, for the timing (TFL.kk set as each kind is queued) */
@@ -64,8 +78,8 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
   TFL.kk='him';A(P.x,P.y+.5,()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,4,.5,{me:1,sk:tfSink()})}
 /* level 1's standing things, as cards: bugs, beetles, centipedes, the people, him */
 function tfQueueL1(){const A=tfAdd;TFL.kk='';
-  /* the columns: each one a card, drawn as top-down draws it, standing on its foot */if(typeof L1C!=='undefined')for(const S of L1C){const h=S.hv||S.h||5;A(S.x+S.s/2,S.y+S.s,()=>drawSupport(S),S.s/2+1,h+2,.6,{dk:1})}
-  {const R=TFL.R;for(let j=Math.max(0,Math.floor(P.y-R));j<=Math.min(H-1,P.y+R);j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W,v=solid[k]||(halfAt(k)?7:0);if((v===7||v===4)&&!(colAt&&colAt[k]>=0))A(i+.5,j+1,()=>drawColumnAt(i,j),1.5,(wallH[k]||3)+2,.6,{dk:1})}}
+  /* the columns: each one a card, drawn as top-down draws it, standing on its foot */if(typeof L1C!=='undefined')for(const S of L1C){const h=S.hv||S.h||5;A(S.x+S.s/2,S.y+S.s,()=>drawSupport(S),S.s/2+1,h+2,.6,{dk:[S.x+S.s/2,S.y+S.s/2,S.s/2+.35]})}
+  {const R=TFL.R;for(let j=Math.max(0,Math.floor(P.y-R));j<=Math.min(H-1,P.y+R);j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W,v=solid[k]||(halfAt(k)?7:0);if((v===7||v===4)&&!(colAt&&colAt[k]>=0))A(i+.5,j+1,()=>drawColumnAt(i,j),1.5,(wallH[k]||3)+2,.6,{dk:v===4?[i+1,j+1,1.35]:[i+.5,j+.5,.85]})}}
   if(draw.oneMite)for(const m of mites)if(!m.fly&&!m.dead&&SEEN(m.x,m.y,m)){const r=Math.max(.6,(m.r||.3)*2.4);A(m.x,m.y,()=>draw.oneMite(m),r,r*1.6+.4,r*.6)}
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&SEEN(b.x,b.y,b)){const r=1.2*(b.big||1);A(b.x,b.y,()=>draw.beetlesFn(0,b),r,r*1.8,r*.6)}
   for(const c of cents){const s=c.segs[0];if(!s||c.dead)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of c.segs){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
