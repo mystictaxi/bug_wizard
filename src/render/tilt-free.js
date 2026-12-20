@@ -30,7 +30,25 @@ function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.
   const M=ctx.getTransform(),th=T.k*T.ang*Math.PI/180,px=M.a*X(P.x)+M.e,py=M.d*Y(P.y)+M.f,a=tfYaw(),zs=ZOOM.s||1,vh=(VIEW.on?VIEW.s:T.pd?T.vh0:VH)/zs*dpr;
   T.p={cs:Math.cos(a),sn:Math.sin(a),s:Math.sin(th),c:Math.cos(th),D:vh*T.dist,Z:1+(T.zoom-1)*T.k,px,py,ox:px+(w/2-px)*T.k,oy:py+(h/2+vh*(T.low-.5)-py)*T.k,w,h,M};
   T.main=ctx;T.bbOn=1;T.bbQ=0;T.bb=[];T.flo=0;if(!gard){/* level 1: the frame so far is its floor; the walls drawn next are their own texture */T.flx.setTransform(1,0,0,1,0,0);T.flx.clearRect(0,0,w,h);T.flx.drawImage(cv,0,0);T.flo=1}
-  /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz]of draw.dq||[]){if(sz)tfAdd(x,y,f,sz[0],sz[1],sz[2],sz[3]?{pb:sz[3]}:null);else if(Math.hypot(x-P.x,y-P.y)<TFL.R){const s=tfFit(f,x,y,dz);tfAdd(x,y,f,s[0],s[1],s[2])}}/* an entry may say its card's size [half width, up, down] in tiles, and a 4th: tiles more its depth is pulled toward the camera */;if(draw.dq)draw.dq.length=0;return 1}
+  /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz]of draw.dq||[]){if(sz)tfAdd(x,y,f,sz[0],sz[1],sz[2],sz[3]?{pb:sz[3]}:null);else if(Math.hypot(x-P.x,y-P.y)<TFL.R){const s=tfFit(f,x,y,dz);tfAdd(x,y,f,s[0],s[1],s[2])}}/* an entry may say its card's size [half width, up, down] in tiles, and a 4th: tiles more its depth is pulled toward the camera */;if(draw.dq)draw.dq.length=0;tfBarsQueue();return 1}
+/* is this frame drawn on cards (the 3D view)? Asked while the depth queue fills, before tiltBegin */
+function tiltCards(){return!!(TILT.act&&TILT.free&&!draw.eyeIn)}
+/* something long reaching across the floor (a tongue, a chain, a tail) from a to b ([x, y, height] in tiles), drawn by fn as top-down draws
+   it: tilted, it is cut into slices along its length, each a card standing at its own spot on the line and drawing only its own stretch
+   (cut square across the line, the end slices left open), so every part of it stands at its own depth and height. Depth-queue entries */
+function tiltStrip(a,b,fn,n){const len=Math.hypot(b[0]-a[0],b[1]-a[1]);n=n||Math.max(2,Math.min(16,Math.ceil(len/.75)));
+  const at=f=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f],L=[];
+  for(let s=0;s<n;s++){const f0=s/n,f1=(s+1)/n,m=at((f0+f1)/2),p0=at(f0),p1=at(f1),pad=s===0||s===n-1?1.2:.7;
+    const hw=Math.abs(p1[0]-p0[0])/2+pad,ht=Math.max(p0[2],p1[2])+Math.abs(p1[1]-p0[1])/2+pad,hb=Math.abs(p1[1]-p0[1])/2+pad;
+    L.push([depthRow(m[0],m[1]),()=>{const S=q=>[X(q[0]),Y(q[1])-q[2]*TS],A=S(p0),B=S(p1),dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,ux=dx/l,uy=dy/l,F=TS*30,
+      e0=s===0?F:0,e1=s===n-1?F:0/* the end slices run on past the line's ends */;ctx.save();ctx.beginPath();ctx.moveTo(A[0]-ux*e0+nx*F,A[1]-uy*e0+ny*F);ctx.lineTo(B[0]+ux*e1+nx*F,B[1]+uy*e1+ny*F);ctx.lineTo(B[0]+ux*e1-nx*F,B[1]+uy*e1-ny*F);ctx.lineTo(A[0]-ux*e0-nx*F,A[1]-uy*e0-ny*F);ctx.closePath();ctx.clip();try{fn()}finally{ctx.restore()}},m[0],m[1],[hw,ht,hb]])}
+  return L}
+/* life bars while tilted. A creature's bar (draw.fbars) is pushed as its card draws, in the flat view's spots; on the world canvas it would be
+   wiped with everything else drawn after the 3D view. So each bar keeps the foot of the card that pushed it (tfBarsAt), is set aside
+   (tfBarsKeep) and stands next frame on a card of its own at that foot, in front of everything (top), as top-down draws it over the walls */
+function tfBarsAt(b,n){const F=draw.fbars;if(F)for(let i=n;i<F.length;i++)if(F[i][4]==null){F[i][4]=b.x;F[i][5]=b.y}}
+function tfBarsKeep(){const B=TILT.bars||(TILT.bars=[]),seen=new Set();for(const[x,y,k,w,wx,wy]of draw.fbars){const key=x+','+y;if(wx==null||seen.has(key))continue;seen.add(key);B.push([wx,wy,x-X(wx),y-Y(wy),k,w])}}
+function tfBarsQueue(){const B=TILT.bars;if(!B||!B.length)return;for(const[wx,wy,ox,oy,k,w]of B){const bw=(w||TS*1.2)/TS;tfAdd(wx,wy,()=>fbarDraw(X(wx)+ox,Y(wy)+oy,k,w),bw/2+.2,Math.max(.5,-oy/TS+.5),.3,{top:1})}B.length=0}
 /* a depth-queue entry that doesn't say its card's size gets one fitted to what it draws, so nothing big (the monastery head, a tower) is cut
    down to the default square. Each kind (the code that queued it) is drawn onto a big sheet the first time it shows, and again every
    TFL.fitF frames (one kind a frame), and its card grows to hold what it drew: never smaller than the default, never shrinking */
@@ -104,7 +122,7 @@ function tfEnd(){if(tglOk())return tglEnd();const T=TILT,p=T.p,m=T.main,w=p.w,h=
     if(b.img&&!(fa(b.d)>0)){/* a tuft in the light: straight on, no card */const[im,,,w,h]=b.img,k=q.sc/u,dw=Math.round(w*p.M.a*k),dh=Math.round(h*p.M.d*k);if(dw>0&&dh>0)B.drawImage(im,Math.round(q.x-dw/2),Math.round(q.y-dh),dw,dh);continue}
     if(b.wall){/* a wall shows only its front: seen from behind, its ends land the wrong way round */const[ax,ay,bx,by]=b.wall,l0=pj(ax,ay),l1=pj(bx,by);if(l1.x<=l0.x||l0.z<p.D*.3||l1.z<p.D*.3)continue}
     g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,rw+2,rh+2);
-    g.setTransform(p.M.a,0,0,p.M.d,b.hw*tsd-p.M.a*X(b.x),b.ht*tsd-p.M.d*Y(b.y));g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;try{g.save();b.fn();g.restore()}catch(e){}finally{ctx=sv}
+    g.setTransform(p.M.a,0,0,p.M.d,b.hw*tsd-p.M.a*X(b.x),b.ht*tsd-p.M.d*Y(b.y));g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;const nb=draw.fbars?draw.fbars.length:0;try{g.save();b.fn();g.restore();tfBarsAt(b,nb)}catch(e){}finally{ctx=sv}
     const f=fa(b.d);if(f>0){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(0,0,0,${f.toFixed(3)})`;g.fillRect(0,0,rw,rh);g.globalCompositeOperation='source-over'}
     if(b.wall){/* one strip per art pixel across, each at its own distance, edges rounded so the strips butt with no gap */const n=16,a=rw/n,[ax,ay,bx,by]=b.wall,at=v=>pj(ax+(bx-ax)*v,ay+(by-ay)*v);let e0=at(0),x0=Math.round(e0.x);
       for(let s=0;s<n;s++){const e1=at((s+1)/n),x1=Math.round(e1.x);if(x1>x0){const sc=(e0.sc+e1.sc)/2,fy=(e0.y+e1.y)/2,y0=Math.round(fy-b.ht*tsd*sc/u),y1=Math.round(fy+b.hb*tsd*sc/u);B.drawImage(C,s*a,0,a,rh,x0,y0,x1-x0,y1-y0)}e0=e1;x0=x1}continue}
