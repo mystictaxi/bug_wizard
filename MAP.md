@@ -192,7 +192,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/sight.js` | 22 | lightLv, sightClr, TRUNK_SH, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 89 | TILT, tiltPre, tdist, tiltPad, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
-| `render/tilt-free.js` | 124 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tfAdd, tfGardenRow, tfTreeBox, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
+| `render/tilt-free.js` | 125 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
 | `render/tilt-gl.js` | 208 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglLay, tglHeights, tglFace, tglWallTex, tglMarginE, tglPos, tglElev, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
@@ -226,7 +226,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
 | `render/floor-texture.js` | 34 | drawChancel, drawFloorTex |
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
-| `render/floor-cache.js` | 54 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, floorCached |
+| `render/floor-cache.js` | 62 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, FLC_CH, floorChunk, floorCached |
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
 | `ui/inv-panel.js` | 75 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invHit, hudCorner |
 | `render/draw.js` | 288 | drawPickOrb, MMC, mmWin, mmCol, draw |

@@ -43,12 +43,20 @@ function apStub(x,y){const u=Math.max(1,Math.round(TS/16)),px=X(x),py=Y(y),bw=Ma
       const hb=Math.round(bw/2);ctx.fillStyle='#1b2050';ctx.fillRect(x0+(hs&1?0:hb),py-h1-2*u,bw-hb,2*u);ctx.fillStyle='#2e3570';ctx.fillRect(x0+(hs&1?hb:0),py-h1,hb,u);toneOver(L,c=>{ctx.fillStyle=c;ctx.fillRect(x0-u,py-h1-2*u,bw+2*u,h1+2*u)})};
   f();rimLight(x,y,.4,x0-u,py-h1-3*u,bw+2*u,h1+3*u,f,{seen:true})}
 function floorHash(a0,a1,b0,b1){let h=0;for(let j=Math.max(0,b0-1);j<=Math.min(H-1,b1+1);j++)for(let i=Math.max(0,a0-1),k=i+j*W;i<=Math.min(W-1,a1+1);i++,k++)h=(Math.imul(h,31)+solid[k]+(stair[k]?64:0))|0;return h}
-function floorCached(i0,i1,j0,j1){const F=FLC,M=6,po=!!PO().floor,lq=F.lx?Math.round(LX*8)+','+Math.round(LY*8):'';
-  let need=!F.c||i0<F.a0||i1>F.a1||j0<F.b0||j1>F.b1||F.ts!==TS||F.dpr!==dpr||F.ft!==FLOORT||F.sol!==solid||F.po!==po||F.lq!==lq;
-  if(!need&&floorHash(F.a0,F.a1,F.b0,F.b1)!==F.h)need=true;
-  if(need){const a0=Math.max(0,i0-M),a1=Math.min(W-1,i1+M),b0=Math.max(0,j0-M),b1=Math.min(H-1,j1+M),cw=Math.round((a1-a0+1)*TS*dpr),ch=Math.round((b1-b0+1)*TS*dpr);
-    if(!F.c)F.c=document.createElement('canvas');if(F.c.width!==cw||F.c.height!==ch){F.c.width=cw;F.c.height=ch}const g=F.c.getContext('2d'),sc=ctx,sx=camX,sy=camY;
-    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=false;ctx=g;camX=a0+VW/2/TS;camY=b0+VH/2/TS;
-    try{floorStatic(a0,a1,b0,b1)}finally{ctx=sc;camX=sx;camY=sy}
-    Object.assign(F,{a0,a1,b0,b1,ts:TS,dpr,ft:FLOORT,sol:solid,po,h:floorHash(a0,a1,b0,b1),lq:F.lx?Math.round(LX*8)+','+Math.round(LY*8):''})}
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(F.c,Math.round(X(F.a0)*dpr)/dpr,Math.round(Y(F.b0)*dpr)/dpr,F.c.width/dpr,F.c.height/dpr);ctx.restore()}
+/* kept in world-fixed chunks of FLC_CH tiles (FLC.c holds them; FLC.c=null drops them all): those the view needs are drawn at once, and the ring just past it one a frame
+   ahead of time, so walking never redraws the whole layer in one frame (it was a 30-70 ms hitch every few tiles). Each chunk draws FLC_PAD tiles past its own edges
+   (clipped to it), so whatever a tile spills over its border is there as before */
+const FLC_CH=8,FLC_PAD=2;
+function floorChunk(ci,cj,need){const F=FLC,M=F.c,key=ci+','+cj;let C=M.get(key);const a0=ci*FLC_CH,b0=cj*FLC_CH,a1=Math.min(W-1,a0+FLC_CH-1),b1=Math.min(H-1,b0+FLC_CH-1),po=!!PO().floor;
+  if(C){const lq=C.lx?Math.round(LX*8)+','+Math.round(LY*8):'';if(C.ts===TS&&C.dpr===dpr&&C.ft===FLOORT&&C.sol===solid&&C.po===po&&C.lq===lq&&(!need||floorHash(a0,a1,b0,b1)===C.h))return C}
+  if(!need&&F.built>=1)return null;F.built=(F.built||0)+1;
+  const cw=Math.round((a1-a0+1)*TS*dpr),ch=Math.round((b1-b0+1)*TS*dpr);if(!C){C={c:document.createElement('canvas')};M.set(key,C)}if(C.c.width!==cw||C.c.height!==ch){C.c.width=cw;C.c.height=ch}
+  const g=C.c.getContext('2d'),sc=ctx,sx=camX,sy=camY;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=false;ctx=g;camX=a0+VW/2/TS;camY=b0+VH/2/TS;
+  try{floorStatic(Math.max(0,a0-FLC_PAD),Math.min(W-1,a1+FLC_PAD),Math.max(0,b0-FLC_PAD),Math.min(H-1,b1+FLC_PAD))}finally{ctx=sc;camX=sx;camY=sy}
+  Object.assign(C,{a0,b0,ts:TS,dpr,ft:FLOORT,sol:solid,po,h:floorHash(a0,a1,b0,b1),lx:F.lx,lq:F.lx?Math.round(LX*8)+','+Math.round(LY*8):''});return C}
+function floorCached(i0,i1,j0,j1){const F=FLC;if(!(F.c instanceof Map))F.c=new Map();F.built=0;
+  const c0=Math.max(0,Math.floor(i0/FLC_CH)),c1=Math.floor(Math.min(W-1,i1)/FLC_CH),r0=Math.max(0,Math.floor(j0/FLC_CH)),r1=Math.floor(Math.min(H-1,j1)/FLC_CH);F.built=-1e9/* the view's own: all now */;
+  ctx.save();ctx.imageSmoothingEnabled=false;for(let cj=r0;cj<=r1;cj++)for(let ci=c0;ci<=c1;ci++){const C=floorChunk(ci,cj,true);ctx.drawImage(C.c,Math.round(X(C.a0)*dpr)/dpr,Math.round(Y(C.b0)*dpr)/dpr,C.c.width/dpr,C.c.height/dpr)}ctx.restore();
+  F.built=0;/* then one of the ring round it, ready before it comes into view */
+  for(let cj=r0-1;cj<=r1+1&&!F.built;cj++)for(let ci=c0-1;ci<=c1+1&&!F.built;ci++){if(ci<0||cj<0||ci*FLC_CH>=W||cj*FLC_CH>=H||(ci>=c0&&ci<=c1&&cj>=r0&&cj<=r1))continue;floorChunk(ci,cj,false)}
+  if(F.c.size>(c1-c0+3)*(r1-r0+3)*2)for(const[k,C]of F.c){const[ci,cj]=k.split(',').map(Number);if(ci<c0-2||ci>c1+2||cj<r0-2||cj>r1+2)F.c.delete(k)}/* far ones let go */}
