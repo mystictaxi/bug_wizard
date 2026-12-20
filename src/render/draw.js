@@ -251,7 +251,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   // anything standing just south of a wall is in FRONT of that wall's base: re-lay the bug/character layer (and its darkness) over the wall's bottom tile
   drawWallFront(i0,i1,j0,j1);
   drawFireOverWalls(i0,i1,j0,j1);
-  if(gard&&gard.forest)fCanopy(j0,j1);/* the crags are open: no canopy, their edge crags (crgEdge) *//* the forest's canopy over its edges, over every layer (src/outdoors/forest-canopy.js) */
+  if(gard&&gard.forest&&!(TILT.act&&TILT.free&&tglOk()))fCanopy(j0,j1)/* tilted, the south edge's treetops stand in the 3D view (tglFount) */;/* the crags are open: no canopy, their edge crags (crgEdge) *//* the forest's canopy over its edges, over every layer (src/outdoors/forest-canopy.js) */
   drawFlSplash();/* fire splashing on big enemies, over their bodies */
   dtrOver(drawPlayerLit);/* going through a door to another map: the world goes black round him and the door */
   // foe health bars are read-outs, not part of the body: drawn after the walls so a wall never hides them

@@ -4,7 +4,7 @@
    Everything that stands (trees, rocks, bushes, logs, statues, bones, grass tufts, mist banks, bugs, the depth queue, him) is drawn on a card of its own (ledge faces are walls fixed in the world instead), its foot on
    the floor, turned to face the camera and scaled by distance, laid far to near. A long body (millipede, forest centipede) is a card per segment.
    The sprites are the same: a tree seen from the north still shows its south face. Bugs and he keep their facings (he turns with the camera). */
-const TFL={yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:11,f1:3,fe:2/* tiles of fade at the frame's sides *//* the floor fades to black from f0 tiles off, over f1 */};
+const TFL={base:.35/* how far up a tuft its black foot edge reaches */,rimR:3.2/* torch rim on the grass: tiles */,rimC:'#d0783c',fd:[3,7,.28,.5]/* tufts this many tiles further than him go a step, two steps darker */,yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:11,f1:3,fe:2/* tiles of fade at the frame's sides *//* the floor fades to black from f0 tiles off, over f1 */};
 function tfYaw(){return TFL.yaw*TILT.k}
 function tfTick(dt){const T=TILT;if(!T.free){TFL.yaw=0;TFL.look=null;return}if(T.to&&T.k>=.999&&state==='play'){const tn=(keys.has('c')?1:0)-(keys.has('z')?1:0);if(tn){TFL.yaw+=tn*TFL.spd*dt;tfFace()}}
   if(TFL.yaw>Math.PI)TFL.yaw-=2*Math.PI;if(TFL.yaw<-Math.PI)TFL.yaw+=2*Math.PI;if(T.k<=0)TFL.yaw=0}
@@ -28,7 +28,7 @@ function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.
   const M=ctx.getTransform(),th=T.k*T.ang*Math.PI/180,px=M.a*X(P.x)+M.e,py=M.d*Y(P.y)+M.f,a=tfYaw(),zs=ZOOM.s||1,vh=(VIEW.on?VIEW.s:VH)/zs*dpr;
   T.p={cs:Math.cos(a),sn:Math.sin(a),s:Math.sin(th),c:Math.cos(th),D:vh*T.dist,Z:1+(T.zoom-1)*T.k,px,py,ox:px+(w/2-px)*T.k,oy:py+(h/2+vh*(T.low-.5)-py)*T.k,w,h,M};
   T.main=ctx;T.bbOn=1;T.bbQ=0;T.bb=[];T.flo=0;if(!gard){/* level 1: the frame so far is its floor; the walls drawn next are their own texture */T.flx.setTransform(1,0,0,1,0,0);T.flx.clearRect(0,0,w,h);T.flx.drawImage(cv,0,0);T.flo=1}
-  /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz]of draw.dq||[])sz?tfAdd(x,y,f,sz[0],sz[1],sz[2]):tfAdd(x,y,f,dz[0],dz[1],dz[2])/* an entry may say its card's size [half width, up, down] in tiles */;if(draw.dq)draw.dq.length=0;return 1}
+  /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz]of draw.dq||[])sz?tfAdd(x,y,f,sz[0],sz[1],sz[2],sz[3]?{pb:sz[3]}:null):tfAdd(x,y,f,dz[0],dz[1],dz[2])/* an entry may say its card's size [half width, up, down] in tiles, and a 4th: tiles more its depth is pulled toward the camera */;if(draw.dq)draw.dq.length=0;return 1}
 function tfAdd(x,y,fn,hw,ht,hb,o){if(Math.hypot(x-P.x,y-P.y)<TFL.R)TILT.bb.push(Object.assign({x,y,fn,hw,ht,hb},o))}
 /* the garden's rows while free: only the fallen leaves lie flat in the floor; everything else stands on cards, queued once */
 function tfGardenRow(j,i0,i1,j0){const T=TILT;if(!T.bbQ){T.bbQ=1;tfQueue()}ctx.save();ctx.imageSmoothingEnabled=false;if(LDG&&tglOk())ldgDrawRow(j,i0,i1,j0)/* real heights: the rock faces go into the ground image, laid on the walls (tilt-gl.js) */;TFL.air=1;gDrawLeaves(j);TFL.air=0;ctx.restore()}
@@ -47,7 +47,7 @@ function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;
   {const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R)),sv=ctx,rec=[],x0=X(0),y0=Y(0),tx=X(1)-x0,ty=Y(1)-y0;
     ctx=new Proxy(sv,{get(o,k){if(k==='drawImage')return(...a)=>{if(a.length===5)rec.push(a)};const v=o[k];return typeof v==='function'?v.bind(o):v},set(o,k,v){o[k]=v;return true}});
     const svK=typeof CMK!=='undefined'?CMK:null;CMK=null/* the flowers' keep marks go with their cards */;try{for(let j=j0;j<=j1;j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W;if(G.grass[k]||G.path[k]||(G.weed&&G.weed[k]))gDrawGrass(j,i+1,i-1)}}finally{ctx=sv;CMK=svK}
-    for(const a of rec){const[im,x,y,w,h]=a;tfAdd((x+w/2-x0)/tx,(y+h-y0)/ty,()=>{ctx.drawImage(im,x,y,w,h);if(im._fl)nesFlowerKeep(im,x,y,w,h)},w/2/tx+.05,h/ty+.05,.05,{grass:1,img:a})}}
+    for(const a of rec){const[im,x,y,w,h]=a;tfAdd((x+w/2-x0)/tx,(y+h-y0)/ty,()=>{tfTuft(im,x,y,w,h,(x+w/2-x0)/tx,(y+h-y0)/ty);if(im._fl)nesFlowerKeep(im,x,y,w,h)},w/2/tx+.05,h/ty+.05,.05,{grass:1,img:a})}}
   /* the mist: each bank its own card */if(G.mist)for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
   /* the ledges' rock faces are walls fixed in the world: one a column, standing at its foot, drawn in upright strips with perspective */
   /* where the lip jogs, the column that juts further south shows its side too: a wall across the step between the two feet, faced with that column's rock */
@@ -108,3 +108,13 @@ function tfAir(A){const G=gard;if(!G)return;const u=Math.max(1,Math.round(TS/16)
   if(NESA)for(const d of dust)if(d.x!==-99){const k=Math.floor(d.x)+Math.floor(d.y)*W;if(k>=0&&k<N&&spore[k]>=.05)card(d,d.x,d.y,Math.max(.01,d.z))}
   for(const L of G.leaves)card(L,L.x,L.y,L.z);for(const a of G.air||[])card(a,a.x,a.y,Math.max(.01,a.z));
   if(NESA)for(const m of mites)if(!m.dead&&m.kind==='moth'&&SEEN(m.x,m.y,m))A(m.x,m.y,one(m,()=>nesMoths(()=>true,0)),.5,1,.3)}
+
+/* one tuft on its card: a black edge round its foot, so it parts from the tufts behind it (the NES trick), and the torch's warm rim down the
+   side of it that faces the flame, fading over TFL.rimR tiles */
+function tfTuft(im,x,y,w,h,wx,wy){const iw=im.width,ih=im.height,sx=w/iw;if(!im._bk){const c=document.createElement('canvas');c.width=iw;c.height=ih;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,iw,ih);im._bk=c}
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.beginPath();ctx.rect(x-sx*2,y+h*(1-TFL.base),w+sx*4,h*TFL.base+sx*2);ctx.clip();for(const[a,b]of[[-1,0],[1,0],[0,1]])ctx.drawImage(im._bk,x+a*sx,y+b*sx,w,h);ctx.restore();
+  ctx.drawImage(im,x,y,w,h);
+  if(typeof LX!=='number'||LX<-100)return;const d=Math.hypot(LX-wx,LY-wy);if(d>TFL.rimR)return;const p=TILT.p,dir=(LX-wx)*p.cs+(LY-wy)*p.sn>0?1:-1;
+  let c=tfTuft.c;if(!c){c=tfTuft.c=document.createElement('canvas');c.g=c.getContext('2d')}if(c.width<iw||c.height<ih){c.width=Math.max(c.width,iw);c.height=Math.max(c.height,ih);c.g=c.getContext('2d')}const g=c.g;
+  g.globalCompositeOperation='source-over';g.clearRect(0,0,iw,ih);g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=TFL.rimC;g.fillRect(0,0,iw,ih);g.globalCompositeOperation='destination-out';g.drawImage(im,-dir,0);g.drawImage(im,0,1)/* the top edge too */;g.globalCompositeOperation='source-over';
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(1,(1-d/TFL.rimR)*1.6);ctx.drawImage(c,0,0,iw,ih,x,y,w,h);ctx.restore()}
