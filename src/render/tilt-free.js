@@ -4,7 +4,11 @@
    Everything that stands (trees, rocks, bushes, logs, statues, bones, grass tufts, mist banks, bugs, the depth queue, him) is drawn on a card of its own (ledge faces are walls fixed in the world instead), its foot on
    the floor, turned to face the camera and scaled by distance, laid far to near. A long body (millipede, forest centipede) is a card per segment.
    The sprites are the same: a tree seen from the north still shows its south face. Bugs and he keep their facings (he turns with the camera). */
+<<<<<<< HEAD
 const TFL={warm:3/* ms a frame spent making the map's stones, bushes and ponds ahead of time (tfWarm) */,fitF:30/* frames between re-fitting one kind of unsized card (tfFit) */,fitB:[14,18,6]/* the biggest card a fit can give: half width, up, down (tiles) */,base:.35/* how far up a tuft its black foot edge reaches */,rimR:3.2/* torch rim on the grass: tiles */,rimC:'#d0783c',fd:[3,7,.28,.5]/* tufts this many tiles further than him go a step, two steps darker */,yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:9.5,f1:3,fe:2/* tiles of fade at the frame's sides *//* the floor fades to black from f0 tiles off, over f1 */};
+=======
+const TFL={fitF:30/* frames between re-fitting one kind of unsized card (tfFit) */,fitB:[14,18,6]/* the biggest card a fit can give: half width, up, down (tiles) */,base:.35/* how far up a tuft its black foot edge reaches */,rimR:3.2/* torch rim on the grass: tiles */,rimC:'#d06a50'/* the rim light's own orange: the palette pass and the tilt's fades know it only exactly, so it's never blended */,fd:[3,7,.28,.5]/* tufts this many tiles further than him go a step, two steps darker */,yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:9.5,f1:3,fe:2/* tiles of fade at the frame's sides *//* the floor fades to black from f0 tiles off, over f1 */};
+>>>>>>> origin/main
 function tfYaw(){return TFL.yaw*TILT.k}
 function tfTick(dt){const T=TILT;if(!T.free){TFL.yaw=0;TFL.look=null;return}TFL.yaw=0/* the view always looks north (Dec 19: turning the camera was taken out); the yaw stays in the maths at 0 */;
   if(TFL.yaw>Math.PI)TFL.yaw-=2*Math.PI;if(TFL.yaw<-Math.PI)TFL.yaw+=2*Math.PI;if(T.k<=0)TFL.yaw=0}
@@ -162,6 +166,9 @@ function tfTuft(im,x,y,w,h,wx,wy){const iw=im.width,ih=im.height,sx=w/iw,sy=h/ih
     g.save();g.beginPath();g.rect(0,ih*(1-TFL.base),iw+2,ih*TFL.base+1);g.clip();for(const[a,b]of[[0,0],[2,0],[1,1]])g.drawImage(k,a,b);g.restore();g.drawImage(im,1,0)}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(E,x-sx,y,w+2*sx,h+sy);ctx.restore();
   if(typeof LX!=='number'||LX<-100)return;const d=Math.hypot(LX-wx,LY-wy);if(d>TFL.rimR)return;const p=TILT.p,dir=(LX-wx)*p.cs+(LY-wy)*p.sn>0?1:-1;
-  /* the warm rim on the side facing the flame: baked once per picture and side */const R=im._rim||(im._rim={});let c=R[dir];
-  if(!c||c.rc!==TFL.rimC){c=R[dir]=document.createElement('canvas');c.rc=TFL.rimC;c.width=iw;c.height=ih;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=TFL.rimC;g.fillRect(0,0,iw,ih);g.globalCompositeOperation='destination-out';g.drawImage(im,-dir,0);g.drawImage(im,0,1)/* the top edge too */}
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=Math.min(1,(1-d/TFL.rimR)*1.6);ctx.drawImage(c,0,0,iw,ih,x,y,w,h);ctx.restore()}
+  /* the warm rim on the side facing the flame, baked once per picture, side and fade step. It fades with distance pixel by pixel in an ordered
+     dither (as rimLight does), never by alpha: blended over the dark grass, the orange read as red further from him */
+  const k=Math.max(0,Math.min(16,Math.round((1-d/TFL.rimR)*1.6*16)));if(!k)return;const R=im._rim||(im._rim={}),rk=dir+':'+k;let c=R[rk];
+  if(!c||c.rc!==TFL.rimC){c=R[rk]=document.createElement('canvas');c.rc=TFL.rimC;c.width=iw;c.height=ih;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=TFL.rimC;g.fillRect(0,0,iw,ih);g.globalCompositeOperation='destination-out';g.drawImage(im,-dir,0);g.drawImage(im,0,1)/* the top edge too */;
+    if(k<16){g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(let py=0;py<ih;py++)for(let px=0;px<iw;px++)if(BAY[(px&3)+(py&3)*4]>=k)g.fillRect(px,py,1,1)}}
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,iw,ih,x,y,w,h);ctx.restore()}
