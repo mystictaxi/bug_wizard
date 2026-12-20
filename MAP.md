@@ -232,7 +232,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
 | `ui/inv-panel.js` | 75 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invHit, hudCorner |
 | `render/draw.js` | 286 | drawPickOrb, MMC, mmWin, mmCol, draw |
-| `render/draw-player.js` | 265 | WIZ_SHORT, HERO, heroSet, drawPlayerLit, wd |
+| `render/draw-player.js` | 267 | WIZ_SHORT, HERO, heroSet, plFacing, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |
 | `render/draw-world.js` | 111 | drawSolids, drawRims, drawDoorways, drawClosets, drawWallFront, furnStands, furnDark |
 | `render/draw-creatures.js` | 66 | drawDrops, drawFuelCan, drawCents, drawSpiders, drawFoes, drawNests, crack |
@@ -353,7 +353,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/undead/ghoul-pack.js` | 34 | GPACK, ghoulPackChaser, ghoulPackTick, ghoulWalkClr, ghoulPackSteer |
 | `creatures/pixel-model.js` | 36 | pmGrid, pmBlot, pmLit, pmFacing, PM_ANG, pmLight |
 | `creatures/sprite-sheet.js` | 16 | sprKey, sprSheet |
-| `player/wizard.js` | 54 | wizards, WZ_RAMP, WZ_W, WZ_COLS, WZ, wizGrid, wizBall, wizLit, wizArt, wizCol, drawWizard, wizRoom, wizShown, wizQueue, wizLights, wizPin |
+| `player/wizard.js` | 72 | wizards, WZ_RAMP, WZ_W, WZ_COLS, WZ, wizGrid, wizBall, wizLit, wizArt, wizCol, wizBlit, wizRed, drawWizard, wizRoom, WIZP, wizPlayerCol, wizPlayer, wizShown, wizQueue, wizLights, wizPin |
 | `creatures/bugs/dragonfly.js` | 71 | dflies, DF, DF_RAMP, dflyParts, DF_EYE, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, dflyUpdate, dflyStudio, dflyQueue |
 | `creatures/eye_bat.js` | 59 | EB, EB_RAMP, ebatParts, ebatGrid, ebatArt, drawEbat, ebatPlace, ebatTick |
 | `creatures/bugs/dragonfly-boss.js` | 168 | dfbs, DFB, DFB_RAMP, dfbParts, dfbGrid, dfbArt, drawDfb, dfbGround, dfbScale, DFB_SH, drawDfbShadow, DFA, DFB_PERCH, dfbSwarm, dfbPerched, dfbLive, dfbAt, hurtDfb, dfbZ, dfbPlace, dfbRail, dfbTakeOff, dfbTo, dfbFace, dfbKnock, DFZ, dfbBuzz, dfbUpdate, dfbSmash, drawDfbMark, dfCine, dfCineTick, dfbFront, dfbQueue |

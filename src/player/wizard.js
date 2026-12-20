@@ -3,10 +3,10 @@
 // in art/README.md) painted only in flat key colours; nothing is shaded into it. The game lights it: the torch's ball (the sheet's
 // orange pixels, wherever they are in a frame) is his own light, near pixels a step up, far ones stepping down in a world-fixed dither,
 // a warm rim on the outline toward it; the room's lights add their step and rim as they do for every creature (pmLight).
-// For review in the studio (subject wizard) beside the current player; he does not replace the player in the game yet.
+// For review in the studio (subject wizard) beside the current player, and playable on trial with #wizard; he does not replace the player yet.
 piece('wizard',{kind:'char',label:'Wizard (the new player, for review)',studio:['wizard'],queue:vis=>wizQueue(vis),light:add=>wizLights(add),
   make:(x,y)=>{wizards.length=0;const e={kind:'wizard',x,y,d8:2,anim:'idle',ph:0};wizards.push(e);return e},
-  pin:(e,ca,sa)=>wizPin(e,ca,sa),dd:2.2,
+  pin:(e,ca,sa)=>wizPin(e,ca,sa),dd:2.2,play:'wizard'/* the studio's Play as him: the game with #wizard */,
   anims:[['idle','Idle'],['walk','Walk'],['cast','Cast (torch)'],['sword','Sword out'],['swordwalk','Sword out, walking'],['swing','Sword swing']],
   drawnBy:'drawWizard via wizQueue (player/wizard.js)'});
 let wizards=[];
@@ -39,13 +39,31 @@ function wizCol(e){const p=e.ph||0,a=e.anim;
   if(a==='cast'){const q=p%1;return q<.25?'cast0':q<.6?'cast1':'idle'}
   if(a==='swing'){const q=p%.85;return q<.35?'swing'+Math.min(4,Math.floor(q/.07)):'sword'}
   return a==='sword'?'sword':'idle'}
-function drawWizard(e){if(NESA&&!drawWizard.k){drawWizard.k=1;try{nesKeep(()=>drawWizard(e))}finally{drawWizard.k=0}return}/* drawn as lit: the palette pass keeps it */
-  const col=wizCol(e),G=wizGrid(e.d8,col);if(!G)return;const c=wizArt(e.d8,col,wizRoom(e));if(!c)return;
-  const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*6-gy0)/u)*u,ox=px-WZ_OX*u,oy=fy-WZ_FOOT*u;
+/* draws a frame lit by L with its flame, feet at the tile point (x,y) raised by lift px; returns the ball as [screen x, y, tile dx, height in tiles] */
+function wizBlit(d8,col,x,y,L,lift,lean,red){if(NESA&&!wizBlit.k){wizBlit.k=1;let r;try{nesKeep(()=>{r=wizBlit(d8,col,x,y,L,lift,lean,red)})}finally{wizBlit.k=0}return r}/* drawn as lit: the palette pass keeps it */
+  const G=wizGrid(d8,col);if(!G)return null;let c=wizArt(d8,col,L);if(!c)return null;if(red)c=wizRed(c);
+  const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(x)-gx0)/u)*u,fy=gy0+Math.round((Y(y)+u*6-lift-gy0)/u)*u,ox=px-WZ_OX*u,oy=fy-WZ_FOOT*u;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,ox,oy,WZ_W*u,WZ_H*u);ctx.restore();
-  const b=wizBall(G);e._ball=b?[e.x+(b[0]-WZ_OX)/16,e.y]:null;if(b)torchFire(ox+b[0]*u,oy+(b[1]-1)*u,e.anim==='walk'||e.anim==='swordwalk'?-Math.sign(Math.cos(e.d8*Math.PI/4))||0:0)/* the flame on the ball */}
-/* the room's light on him (pmLight), leaving out his own torch: that one is lit from the ball, pixel by pixel */
-function wizRoom(e){const sv=lastLs,b=e._ball;if(b)lastLs=sv.filter(l=>Math.abs(l[0]-b[0])>.01||Math.abs(l[1]-b[1])>.01);try{return pmLight(e)}finally{lastLs=sv}}
+  const b=wizBall(G);if(!b)return null;const bx=ox+b[0]*u,by=oy+(b[1]-1)*u;torchFire(bx,by,lean)/* the flame on the ball */;return[bx,by,(b[0]-WZ_OX)/16,(WZ_FOOT-b[1])/16]}
+/* hurt: every pixel to a red of its own brightness, black kept, as the player flashes */
+function wizRed(c){const r=document.createElement('canvas');r.width=c.width;r.height=c.height;const g=r.getContext('2d');g.drawImage(c,0,0);const id=g.getImageData(0,0,r.width,r.height),D=id.data,RS=[[136,20,0],[216,40,0],[248,120,88]];
+  for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const l=D[i]*.3+D[i+1]*.59+D[i+2]*.11;if(l<28)continue;const q=RS[l<70?0:l<140?1:2];D[i]=q[0];D[i+1]=q[1];D[i+2]=q[2]}g.putImageData(id,0,0);return r}
+function drawWizard(e){const col=wizCol(e),walk=e.anim==='walk'||e.anim==='swordwalk',b=wizBlit(e.d8,col,e.x,e.y,wizRoom(e,e._ball),0,walk?-Math.sign(Math.cos(e.d8*Math.PI/4))||0:0);e._ball=b?[e.x+b[2],e.y]:null}
+/* the room's light on him, leaving out his own torch (own: its tile point): that one is lit from the ball, pixel by pixel */
+function wizRoom(e,own){const sv=lastLs;if(own)lastLs=sv.filter(l=>Math.abs(l[0]-own[0])>.05||Math.abs(l[1]-own[1])>.05);try{return e===P?worbLight(P.x,P.y,P):pmLight(e)}finally{lastLs=sv}}
+/* trying him as the player (#wizard): the player's state picks the frame; the torch's ball is his light (LX, LY: lights.js) and where the fire leaves (P._pilot) */
+const WIZP=/(^|[#&])wizard\b/.test(location.hash);
+function wizPlayerCol(moving){const fire=P.pose==='fire'||jets.length>0||FJ.on>0,sw=SWD();
+  if(sw&&P.swordT>0)return'swing'+Math.min(4,Math.floor((1-P.swordT/(P.swDur||SW_DUR))*5));
+  if(fire&&!sw){if(P._wzF==null)P._wzF=t;return t-P._wzF<.12?'cast0':'cast1'}P._wzF=null;
+  const f8=Math.floor((P.walkPh||0)*8)%8;return moving?(sw?'swalk':'walk')+f8:sw?'sword':'idle'}
+function wizPlayer(){if(window.NOPW||draw.eyeIn||P.cocoon||P.eaten)return;const moving=Math.hypot(P.vx,P.vy)>.6&&!P.glue&&!(P.webbed>0)&&!P.snare;plFacing(moving,jets.length>0||P.swordT>0);
+  const d8=P.d8??2,col=wizPlayerCol(moving),lift=l1Lift(P.x,P.y)*TS,red=P.hurtT>t&&Math.floor(t*20)%2;
+  {/* a dark contact shadow under his boots */const u=Math.max(1,Math.round(TS/16));if(!(P.wd>.5)){ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(X(P.x),Y(P.y)+u*6-lift,u*5,u*1.5,0,0,6.283);ctx.fill()}}
+  const b=wizBlit(d8,col,P.x,P.y,wizRoom(P,[LX,LY]),lift,moving?-Math.sign(P.vx||0):0,red);
+  if(b){P._pilot=[b[0],b[1]];P._wizL=[P.x+b[2],P.y-b[3]]}else P._pilot=P._wizL=null;
+  if(SWD()&&P.swordT>0){ctx.save();ctx.translate(0,-lift);nesKeep(drawSwordFx);ctx.restore()}/* the swing's smear, as for every player */
+  if(P.dieA!=null&&P.dieA>.3)drawDeathPile(X(P.x),Y(P.y)+Math.max(1,Math.round(TS/16))*6-lift,P.dieA-.3)}
 function wizShown(e){return!e.studio||(STUDIO&&STUDIO.ent===e)}
 function wizQueue(vis){for(const e of wizards)if(wizShown(e)&&vis(e.x,e.y))draw.dq.push([depthRow(e.x,e.y),()=>drawWizard(e),e.x,e.y])}
 /* his torch lights what is round him, as the player's does */
