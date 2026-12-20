@@ -27,7 +27,7 @@ function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis
   for(const d of CNDL)if(d.n>0)add(d.x,d.y-.5,2.6+Math.sin(t*9+d.ph)*.12,.45,'110,170,255');/* the magic candle: a real flame, magic blue, it lights the floor round it */
   for(const a of altars)add(a.x,a.y,2.4+Math.sin(t*11+a.x)*.15,.4,'255,180,100');for(const s of scons())if(s.lit){const CR=cellRect(s.cell);add(s.lx,s.ly-.2,SC_R+Math.sin(t*9+s.x)*.2,.5,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:s.h})}// lit cressets light the floor round their door
   for(const hh of hearths)if(hh.lit){const c=cellOf[Math.floor(hh.x)+Math.floor(hh.y)*W],CR=cellRect(c),cx0=CR[0],cy0=CR[1],hN=wallH[Math.floor(hh.x)+cy0*W]||4;add(hh.x,hh.y,(hh.low?8.5:10.5)+Math.sin(t*7+hh.tx)*.4+Math.sin(t*17)*.2,hh.low?.66:.9,'255,150,70',/* low: the pub's fire, banked */{x0:cx0,y0:cy0,x1:CR[2],y1:CR[3],hN})}
-  for(const r of rainbows){if(r.bad){add(r.x,r.y,1.4,.35,'140,170,50');continue}const c=`${Math.round(200+55*Math.sin(t*3))},${Math.round(160+90*Math.sin(t*3+2))},${Math.round(200+55*Math.sin(t*3+4))}`;add(r.x,r.y,2.2,.6,c)}
+  for(const r of rainbows){const c=`${Math.round(200+55*Math.sin(t*3))},${Math.round(160+90*Math.sin(t*3+2))},${Math.round(200+55*Math.sin(t*3+4))}`;add(r.x,r.y,2.2,.6,c)}
   if(P.shield>0)add(P.x,P.y,2.2,.4,'170,210,255');/* pickups give off no light (no object glows): the torch and flames light them like anything else */
   if(bait)add(bait.x,bait.y,2.2,.55,'255,210,100');
   for(const c of cents){const h=c.segs[0];if(!h.hidden)add(h.x,h.y,1.4,.35,'255,210,60')}for(const f of foes)if(f.kind==='spider')add(f.x,f.y,.9,.3,'255,70,60');
