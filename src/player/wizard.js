@@ -19,7 +19,7 @@ function wizGrid(d8,col){if(!WZ_SHEET.ready)return null;const q=WZ_COLS.indexOf(
 /* the torch's ball in a frame: the middle of its orange pixels and its top row (cell px), or null */
 function wizBall(G){if(G.ball!==undefined)return G.ball;let n=0,x=0,y=0,t=1e9;for(let i=0;i<G.M.length;i++)if(G.M[i]==='O'){n++;x+=i%G.W;y+=i/G.W|0;t=Math.min(t,i/G.W|0)}return G.ball=n?[x/n+.5,y/n+.5,t]:null}
 /* lit by the torch at the ball (a point light: steps by distance, dithered between them) and the room (L, as worbLight gives it) */
-function wizLit(G,L,back){const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W],b=wizBall(G),feet=WZ_FOOT-5;
+function wizLit(G,L,back){const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W],b=wizBall(G),feet=WZ_FOOT-2/* the boots: never rimmed; the hem's tatters above them are */;
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;const dx=b?b[0]-x-.5:0,dy=b?b[1]-y-.5:0,d=b?Math.hypot(dx,dy):99;
     if(WZ_KEEP[m])col=WZ_KEEP[m];
     else if(m==='K'){col='#000000';/* black stays black; only a rim sits on the outline, toward a light with open air beyond, and never along his feet */
