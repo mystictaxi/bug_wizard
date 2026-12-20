@@ -6,9 +6,9 @@ function flameLit(e){return!!e&&e._fh!=null&&t-e._fh<FH_HOLD&&t>=e._fh}
 /* draw fn (which draws e), then its orange wash over it; rad: the box's half-width in px round its feet, up: how many rads it reaches up */
 function fhTint(e,fn,rad,up=1.6){if(fhTint.in||!flameLit(e))return fn();fhTint.in=1;try{fn()}finally{fhTint.in=0}
   const T=ctx.getTransform(),cv=ctx.canvas,cx=X(e.x)*T.a+T.e,cy=Y(e.y)*T.d+T.f,R=Math.ceil(rad*T.a)+2,x0=Math.max(0,Math.floor(cx-R)),y0=Math.max(0,Math.floor(cy-R*up)),x1=Math.min(cv.width,Math.ceil(cx+R)),y1=Math.min(cv.height,Math.ceil(cy+R*.6));
-  if(x1<=x0||y1<=y0)return;let M=fhTint.m;if(!M){M=fhTint.m=document.createElement('canvas');M.g=M.getContext('2d',{willReadFrequently:true})}if(M.width<cv.width||M.height<cv.height){M.width=cv.width;M.height=cv.height}
-  const g=M.g;g.setTransform(1,0,0,1,0,0);g.clearRect(x0,y0,x1-x0,y1-y0);g.setTransform(T);g.imageSmoothingEnabled=false;
+  if(x1<=x0||y1<=y0)return;let M=fhTint.m;if(!M){M=fhTint.m=document.createElement('canvas');M.g=M.getContext('2d',{willReadFrequently:true})}const w=x1-x0,h=y1-y0;if(M.width<w||M.height<h){M.width=Math.max(M.width,w);M.height=Math.max(M.height,h)}/* only the enemy's own patch: a canvas-sized scratch was copied whole on every hit */
+  const g=M.g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(T.a,T.b,T.c,T.d,T.e-x0,T.f-y0);g.imageSmoothingEnabled=false;
   const sv=ctx;ctx=g;fhTint.in=1;const cm=typeof CMK!=='undefined'?CMK:null;try{if(cm)CMK=null;/* the mask pass leaves the palette's keep-mask alone */fn()}finally{ctx=sv;fhTint.in=0;if(cm)CMK=cm}
-  const w=x1-x0,h=y1-y0,im=g.getImageData(x0,y0,w,h),D=im.data,k=Math.floor(t*16)%2?.95:.7;
+  const im=g.getImageData(0,0,w,h),D=im.data,k=Math.floor(t*16)%2?.95:.7;
   for(let q=0;q<D.length;q+=4){if(D[q+3]<160){D[q+3]=0;continue}const l=(D[q]*.3+D[q+1]*.59+D[q+2]*.11)/255,s=.9+l*.3;D[q]=Math.min(255,D[q]+(FH_C[0]*s-D[q])*k);D[q+1]=Math.min(255,D[q+1]+(FH_C[1]*s-D[q+1])*k);D[q+2]=Math.min(255,D[q+2]+(FH_C[2]*s-D[q+2])*k);D[q+3]=255}
-  g.putImageData(im,x0,y0);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(M,x0,y0,w,h,x0,y0,w,h);ctx.restore()}
+  g.putImageData(im,0,0);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(M,0,0,w,h,x0,y0,w,h);ctx.restore()}
