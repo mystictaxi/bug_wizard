@@ -1,15 +1,19 @@
 # Drafts the wizard player's sheet (art/wiz.png) from Gage's design drawing (art/wizard-design.png): his front, back and
-# side views as drawn, the diagonals turned from them, and every frame (walk, casting, sword out, swings) built from his pixels.
+# side views as drawn, the diagonals turned from them, and the frames moved the way the exterminator moves (src/render/draw-player.js):
+# the walk's foot lifts (0,2,3,2), the bob while a foot swings, the cloak's hem swaying and its tatters flicking; casting in a
+# planted stance (feet apart, a pixel lower) with the torch held out and the free arm raised behind it, sleeve and all.
+# The sword is not in the sheet: it is the exterminator's own blade and swing, drawn by the game; the sword frames carry his body
+# with the torch put away in a ring on the side of the pack. The torch stays in his left hand in every facing (no row is mirrored).
 #   python3 tools/art/draft-wizard.py
-# It is a one-time draft: once the sheet is edited by hand, the sheet is the player. Running it again overwrites hand edits.
+# A draft: once the sheet is edited by hand, the sheet is the player. Running it again overwrites hand edits.
 # Painted only in key colours (art/README.md); the game lights it (src/player/wizard.js). Rows E, SE, S, SW, W, NW, N, NE
-# (the game's eight facings in order), columns as COLS below; a swatch strip of the key runs under the last row.
+# (the game's eight facings, P.d8), columns as COLS below; a swatch strip of the key runs under the last row.
 import math,os
 from PIL import Image
 root=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-# key colours: one per material and tone (lit top / shadowed side at full light); must match WZ_RAMP in src/player/wizard.js
-KEY={'K':'#000000','C':'#3a5e83','c':'#193441','L':'#7c533e','l':'#4e3022','B':'#c7acef','b':'#806bb8','E':'#655496','e':'#382f56',
-     'S':'#bcbcbc','s':'#787878','O':'#d06a50'}
+# key colours (lit / shadowed side at full light), a little darker than the drawing (Gage: too bright in game); WZ_RAMP must match
+KEY={'K':'#000000','C':'#2f4d6c','c':'#142b36','L':'#654332','l':'#3f271b','B':'#a890d0','b':'#6b5a9c','E':'#544680','e':'#2e2747',
+     'W':'#6b4a30','w':'#3e2a1c','O':'#d06a50'}
 rgb=lambda h:tuple(int(h[i:i+2],16) for i in (1,3,5))
 SRC={'K':(0,0,0),'C':(58,94,131),'c':(25,52,65),'L':(124,83,62),'B':(199,172,239),'b':(128,107,184),'F':(136,115,187),
      'E':(101,84,150),'e':(56,47,86),'O':(208,106,80),'.':(255,255,255)}
@@ -19,64 +23,95 @@ def code(p):
     k=min(SRC,key=lambda k:sum((a-b)**2 for a,b in zip(SRC[k],p[:3])))
     return 'b' if k=='F' else k   # the nose and the beard's shade are one tone
 def grab(x0,y0):return [[code(im.getpixel((x,y))) for x in range(x0,x0+32)] for y in range(y0,y0+31)]
-# his views (32 x 31, feet on the last row): the front, the side ones and the back holding the torch
-BASE={'S':grab(37,79),'E':grab(70,79),'W':grab(4,79),'N':grab(36,44)}
-# per view: the torch (its ball and shaft) inside this box (x0,y0,x1,y1), the split between the boots (front/back views),
-# which way is forward, the hand's grip, and where the torch rides on the pack with the sword out (ball centre, mirrored, behind him)
-# casting: the torch held out (2 then 3 px forward) and the other hand raised toward it to send the magic out (hand at each frame)
-CAST={'S':[(21,20),(24,15)],'E':[(22,19),(25,16)],'W':[(9,19),(6,16)],'N':[(7,17),(5,12)]}
-VIEW={'S':dict(tb=(25,11,31,18),split=15,fwd=(1,1),grip=(26,20),hold=((2,9),0,1)),
-      'E':dict(tb=(25,14,31,19),fwd=(1,0),grip=(24,18),hand=1,hold=((2,8),0,1)),
-      'W':dict(tb=(0,14,6,20),fwd=(-1,0),grip=(7,18),hand=1,hold=((29,8),0,1)),
-      'N':dict(tb=(0,11,5,18),split=16,fwd=(0,-1),grip=(3,19),hold=((26,9),1,0))}
-CW,CH,OX,OY=64,56,16,20          # cell size; where the 32 x 31 view sits in it (feet on row 50)
-COLS=['idle']+['walk%d'%i for i in range(8)]+['cast0','cast1','sword']+['swalk%d'%i for i in range(8)]+['swing%d'%i for i in range(5)]
-LIFT=[0,1,2,1,0,0,0,0]           # a foot's lift through the walk (the other foot half a cycle later)
+BASE={'S':grab(37,79),'E':grab(70,79),'W':grab(4,79),'N':grab(36,44)}   # 32 x 31, boots on rows 29-30
+# per view: tb the torch's box (its ball and handle), hand the torch hand's box, split the column between the boots (front/back),
+# fwd which way is forward, hold where the ball rides on the pack with the sword out (ball centre, flipped, behind him),
+# arm the free arm when casting: shoulder and hand at the wind-up and at the cast
+VIEW={'S':dict(tb=(25,11,31,18),hand=(23,18,28,22),split=15,fwd=(1,1),hold=((2,9),0,1),arm=[((9,22),(18,20)),((9,21),(21,16))]),
+      'E':dict(tb=(25,14,31,19),fwd=(1,0),hold=((2,8),0,1),arm=[((16,15),(22,16)),((16,15),(26,14))]),
+      'W':dict(tb=(0,14,6,20),fwd=(-1,0),hold=((29,8),0,1),arm=[((15,15),(9,16)),((15,15),(5,14))]),
+      'N':dict(tb=(0,11,5,18),hand=(0,17,5,22),split=16,fwd=(0,-1),hold=((26,9),1,0),arm=[((10,15),(7,14)),((10,14),(5,11))])}
+CW,CH,OX,OY=64,56,16,20          # cell size; where the 32 x 31 view sits in it (boots' soles on row 50)
+COLS=['idle']+['walk%d'%i for i in range(8)]+['cast0','cast1','sword']+['swalk%d'%i for i in range(8)]
+LIFT=[0,2,3,2,0,0,0,0]           # the exterminator's foot lift through the walk (the other foot half a cycle later)
 BOB=[0,1,1,1,0,1,1,1]            # up a pixel while a foot swings
 SCIS=[2,1,0,-1,-2,-1,0,1]        # side on, the legs scissor
-# the sword: idle angle (screen degrees, 0 right, -90 up) and the five swing frames (hand offset, angle, length factor)
-SWD={'S':dict(idle=-60,sw=[(-3,-5,-120,1),(-1,-8,-95,1),(0,-2,80,.6),(-4,0,160,.9),(-5,1,172,1)]),
-     'E':dict(idle=-112,sw=[(-2,-5,-135,1),(-1,-7,-100,1),(3,-3,-10,1),(4,0,30,1),(3,1,55,1)]),
-     'N':dict(idle=-100,sw=[(2,-2,10,1),(1,-5,-40,1),(0,-7,-90,.6),(-2,-4,-140,1),(-3,-2,-170,1)])}
-SWD['W']=dict(idle=180-SWD['E']['idle'],sw=[(-dx,dy,180-a,f) for dx,dy,a,f in SWD['E']['sw']])
-BLADE=12
+TAT=[1,0,-1,0,1,-1,0,0,-1,1]     # the hem's tatters: a pixel longer or shorter, flicking as he walks
+HEM=(23,29)                      # the cloak's hem rows (above the boots)
+BODY='CcLlBbEeK'
 
 def copy(g):return [r[:] for r in g]
-def torch_px(v,g):
-    x0,y0,x1,y1=VIEW[v]['tb'];return [(x,y,g[y][x]) for y in range(y0,y1+1) for x in range(x0,x1+1) if g[y][x] in 'Oc']
-def body_of(v,g):
-    b=copy(g)
-    for x,y,_ in torch_px(v,g):b[y][x]='.'
-    return b
-def turn(g,q,rows=(3,28),lo=2,hi=24):
-    """the diagonals: everything inside the outline slides q px (the face turns), the outline stays"""
+def inbox(x,y,b):return b[0]<=x<=b[2] and b[1]<=y<=b[3]
+def torch_px(V,g):
+    return [(x,y,'O' if g[y][x]=='O' else 'W') for y in range(31) for x in range(32) if inbox(x,y,V['tb']) and g[y][x] in 'Oc']
+def hand_px(V,g):
+    return [(x,y,g[y][x]) for y in range(31) for x in range(32) if 'hand' in V and inbox(x,y,V['hand']) and g[y][x]=='L']
+def erase(g,pts):
+    for x,y,_ in pts:g[y][x]='.'
+    # what was under them is open now: outline the body where it meets it, drop outline left hanging in the air
+    for x,y,_ in pts:
+        for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
+            X,Y=x+dx,y+dy
+            if 0<=X<32 and 0<=Y<31 and g[Y][X]=='K' and not any(0<=X+a<32 and 0<=Y+b<31 and g[Y+b][X+a] in BODY[:-1] for a,b in ((1,0),(-1,0),(0,1),(0,-1))):g[Y][X]='.'
+    for x,y,_ in pts:
+        if g[y][x]=='.' and any(0<=x+a<32 and 0<=y+b<31 and g[y+b][x+a] in BODY[:-1] for a,b in ((1,0),(-1,0),(0,1),(0,-1))):g[y][x]='K'
+def turn(g,q,lo=2,hi=24):
+    """the diagonals: inside the outline everything slides q px (the face or the pack turns), the outline stays"""
     out=copy(g)
-    for y in range(*rows):
+    for y in range(3,29):
         xs=[x for x in range(lo,hi+1) if g[y][x]!='.']
         if not xs:continue
         l,r=xs[0]+2,xs[-1]-2
         for x in range(l,r+1):
             s=x-q;out[y][x]=g[y][s] if l<=s<=r else 'C'
     return out
-def mirror(g):return [r[::-1] for r in g]
-
+def hem(g,f,side,back):
+    """the exterminator's hem: front and back it sways side to side, side on it trails; the tatters flick (TAT)"""
+    sway=round(math.sin(f/8*2*math.pi)*1.6) if not side else (-1 if f%2 else 0)*(1 if back else -1)
+    out=copy(g)
+    for y in range(HEM[0],HEM[1]+1):
+        s=sway if y>=HEM[0]+3 else (round(sway/2) if y>=HEM[0]+1 else 0)
+        if not s:continue
+        row=g[y];out[y]=['.']*32
+        for x in range(32):
+            if row[x]!='.' and 0<=x+s<32:out[y][x+s]=row[x]
+    fl=f*6//8
+    for x in range(32):
+        ys=[y for y in range(HEM[0],HEM[1]+1) if out[y][x]!='.']
+        if not ys:continue
+        r=ys[-1];d=TAT[(x+fl*(1 if x&1 else -1))%len(TAT)]
+        if out[r][x]!='K':continue
+        if d>0 and r+1<=HEM[1] and out[r+1][x]=='.':out[r][x]='c';out[r+1][x]='K'
+        elif d<0 and r-1>=HEM[0] and out[r-1][x] in 'Cc':out[r][x]='.';out[r-1][x]='K'
+    return out
 def put(cell,x,y,c):
     if 0<=x<CW and 0<=y<CH and c!='.':cell[y][x]=c
-def stamp(cell,px,dx,dy,flip=False,ring=False,cx=0):
-    pts=[((cx-x) if flip else x,y,c) for x,y,c in px]  # cx: twice the mirror line
-    for x,y,c in pts:put(cell,x+dx+OX,y+dy+OY,c)
-    if ring:
-        cs=[(x,y) for x,y,c in pts if c=='c'];yb=max(y for x,y in cs)-1;xs=[x for x,y in cs if y==yb]
-        for x in range(min(xs)-1,max(xs)+2):put(cell,x+dx+OX,yb+dy+OY,'K')
+def stamp(cell,px,dx,dy,flip=False,cx=0):
+    for x,y,c in px:put(cell,(cx-x if flip else x)+dx+OX,y+dy+OY,c)
+def ring(cell,px,dx,dy,flip,cx):
+    hs=[((cx-x if flip else x),y) for x,y,c in px if c=='W']
+    yb=max(y for x,y in hs)-1;xs=[x for x,y in hs if y==yb]
+    for x in range(min(xs)-1,max(xs)+2):put(cell,x+dx+OX,yb+dy+OY,'K')
 def shaft(cell,px,dx,dy):
-    """the torch moved off the hand: its shaft is drawn out along the way, so it stays one piece"""
     n=max(abs(dx),abs(dy))
     for i in range(n):
-        ex,ey=round(dx*i/n),round(dy*i/n)
         for x,y,c in px:
-            if c=='c':put(cell,x+ex+OX,y+ey+OY,c)
-def body(cell,b,bob,lean,split,lifts,scis):
-    # the boots (the last two rows), lifted or scissored, then the body over them, bobbing and leaning
+            if c=='W':put(cell,x+round(dx*i/n)+OX,y+round(dy*i/n)+OY,c)
+def tube(cell,a,b,w=3,hand=True):
+    """a sleeve from a to b: cloth with a black outline, a darker cuff, the hand (2 x 2) out of its end"""
+    (x0,y0),(x1,y1)=a,b;n=max(1,round(math.hypot(x1-x0,y1-y0)*2));pts={}
+    for i in range(n+1):
+        cx,cy=x0+(x1-x0)*i/n,y0+(y1-y0)*i/n
+        for oy in range(-(w//2),w-w//2):
+            for ox in range(-(w//2),w-w//2):pts[(round(cx+ox),round(cy+oy))]='c' if i>n*.75 else 'C'
+    hx,hy=round(x1+(x1-x0)/max(1,math.hypot(x1-x0,y1-y0))*2),round(y1+(y1-y0)/max(1,math.hypot(x1-x0,y1-y0))*2)
+    if hand:
+        for p in ((hx,hy),(hx+1,hy),(hx,hy+1),(hx+1,hy+1)):pts[p]='L'
+    for (x,y) in list(pts):
+        for ex,ey in ((1,0),(-1,0),(0,1),(0,-1)):
+            if (x+ex,y+ey) not in pts:put(cell,x+ex+OX,y+ey+OY,'K')
+    for (x,y),c in pts.items():put(cell,x+OX,y+OY,c)
+def boots_and_body(cell,b,bob,split,lifts,scis,drop=(0,0)):
     for half in (0,1):
         for y in (29,30):
             for x in range(32):
@@ -84,82 +119,56 @@ def body(cell,b,bob,lean,split,lifts,scis):
                 if c=='.':continue
                 if split is not None:
                     if (x<split)!=(half==0):continue
-                    put(cell,x+OX,y-lifts[half]+OY,c)
-                else:
-                    s=scis if half else -scis
-                    put(cell,x+s+OX,y-lifts[half]+OY,c)
+                    put(cell,x+(-1 if half==0 else 1)*abs(drop[half])+OX,y-lifts[half]+drop[half]+OY,c)
+                else:put(cell,x+(scis if half else -scis)+OX,y-lifts[half]+OY,c)
     for y in range(29):
         for x in range(32):
             c=b[y][x]
             if c=='.':continue
-            ly=y-bob if y<28 else y
-            lx=x+(lean if y<21 else 0)
-            put(cell,lx+OX,ly+OY,c)
-            if bob and y==28:put(cell,lx+OX,27+OY,c)
-def blade(cell,hx,hy,ang,f):
-    a=math.radians(ang);ca,sa=math.cos(a),math.sin(a);L=max(4,round(BLADE*f));pts={}
-    nx,ny=-sa,ca
-    for k2 in range(-4,2*L+1):
-        k=k2/2;x,y=round(hx+ca*k),round(hy+sa*k)
-        if k<0:pts[(x,y)]='l'
-        elif k<1:pts[(x,y)]='L'
-        else:
-            pts[(x,y)]='S' if k<L-.5 else 's'
-            if 1.5<=k<L-2:
-                ox,oy=(1,0) if abs(sa)>abs(ca)*.6 else (0,1)
-                pts.setdefault((x+ox,y+oy),'s')
-    gx,gy=hx+ca*1.2,hy+sa*1.2
-    for q in (-2,-1,1,2):pts[(round(gx+nx*q),round(gy+ny*q))]='s'
-    for (x,y) in list(pts):
-        for ex,ey in ((1,0),(-1,0),(0,1),(0,-1)):
-            if (x+ex,y+ey) not in pts:put(cell,x+ex+OX,y+ey+OY,'K')
-    for (x,y),c in pts.items():put(cell,x+OX,y+OY,c)
-def hand(cell,x,y):
-    for yy in range(y-1,y+3):
-        for xx in range(x-1,x+3):put(cell,xx+OX,yy+OY,'K')
-    for yy in (y,y+1):
-        for xx in (x,x+1):put(cell,xx+OX,yy+OY,'L')
+            put(cell,x+OX,(y-bob if y<28 else y)+OY,c)
+            if bob>0 and y==28:put(cell,x+OX,27+OY,c)
 
-def frame(v,g,col,mir=False,q=0):
-    V=VIEW[v];cell=[['.']*CW for _ in range(CH)];tp=torch_px(v,g);b=body_of(v,g);sw=None;bob=lean=0;lifts=[0,0];scis=0
+def frame(v,col,q):
+    V=VIEW[v];g=BASE[v];cell=[['.']*CW for _ in range(CH)]
+    tp=torch_px(V,g);hp=hand_px(V,g);b=copy(g);erase(b,tp)
+    side=V.get('split') is None;back=v=='N'
+    sword=col=='sword' or col.startswith('swalk');cast=col.startswith('cast')
+    if sword or cast:erase(b,hp)
     if q:b=turn(b,q)
-    if col.startswith('walk') or col.startswith('swalk'):
-        f=int(col[-1]);bob=BOB[f]
-        if V.get('split') is not None:lifts=[LIFT[f],LIFT[(f+4)%8]]
-        else:scis=SCIS[f];lifts=[LIFT[f],LIFT[(f+4)%8]]
+    bob=0;lifts=[0,0];scis=0;drop=(0,0)
+    if 'walk' in col:
+        f=int(col[-1]);bob=BOB[f];lifts=[LIFT[f],LIFT[(f+4)%8]];scis=SCIS[f] if side else 0;b=hem(b,f,side,v=='W')
     fx,fy=V['fwd']
-    if col in('cast0','cast1'):k=2 if col=='cast0' else 3;lean=fx if v in 'EW' else 0;tdx,tdy=k*fx,k*fy
-    else:tdx=tdy=0
-    sword=col.startswith('s') and col!='swalk' and (col=='sword' or col.startswith('swalk') or col.startswith('swing'))
-    if col.startswith('swing'):
-        i=int(col[-1]);dx,dy,ang,fl=SWD[v]['sw'][i];lean=(-fx if i<2 else fx) if v in 'EW' else 0;sw=(V['grip'][0]+dx+lean,V['grip'][1]+dy-bob,ang,fl)
-    elif sword:sw=(V['grip'][0],V['grip'][1]-bob,SWD[v]['idle'],1)
-    back=sword and v=='N' and sw[2]<-60  # cut away from us: the blade goes behind his head
+    if cast:
+        k=int(col[-1]);bob=-1   # crouched into it: a pixel lower, feet planted wide, the leading one forward
+        if side:scis=3
+        else:drop=(1,-1) if v=='S' else (-1,1)
     if sword:
-        (hx,hy),flip,behind=V['hold'];bx=sum(x for x,y,c in tp if c=='O')/max(1,sum(1 for x,y,c in tp if c=='O'))
-        by=sum(y for x,y,c in tp if c=='O')/max(1,sum(1 for x,y,c in tp if c=='O'));cx=round(2*bx) if flip else 0
-        ddx=round(hx-(cx-bx if flip else bx));ddy=round(hy-by)-bob
-        if behind:stamp(cell,tp,ddx,ddy,flip,True,cx)
-    if back:blade(cell,*sw)
-    body(cell,b,bob,lean,V.get('split'),lifts,scis)
+        (hx,hy),flip,behind=V['hold'];ob=[(x,y) for x,y,c in tp if c=='O'];bx=sum(x for x,y in ob)/len(ob);by=sum(y for x,y in ob)/len(ob)
+        cx=round(2*bx) if flip else 0;ddx=round(hx-(cx-bx if flip else bx))+q;ddy=round(hy-by)-bob
+        if behind:stamp(cell,tp,ddx,ddy,flip,cx);ring(cell,tp,ddx,ddy,flip,cx)
+    boots_and_body(cell,b,bob,V.get('split'),lifts,scis,drop)
     if sword:
-        if not behind:stamp(cell,tp,ddx,ddy,flip,True,cx)
-        if V.get('hand'):hand(cell,sw[0],sw[1])
-        if not back:blade(cell,*sw)
+        if not behind:stamp(cell,tp,ddx,ddy,flip,cx);ring(cell,tp,ddx,ddy,flip,cx)
+    elif cast:
+        k=int(col[-1]);n=2+k;tdx,tdy=n*fx+q,n*fy-bob
+        if hp:   # the torch hand goes out with it, gripping the handle's foot, its sleeve following from where the hand was
+            hcx=round(sum(x for x,y,c in hp)/len(hp));hcy=round(sum(y for x,y,c in hp)/len(hp))
+            wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:p[1]);gx,gy=wx+tdx,wy+tdy+1
+            tube(cell,(hcx-fx+q,hcy-bob),(gx-fx,gy-fy),3,False)
+        shaft(cell,tp,tdx,tdy);stamp(cell,tp,tdx,tdy)
+        if hp:
+            for a,c2 in ((0,0),(1,0),(0,1),(1,1)):put(cell,gx-1+a+OX,gy-1+c2+OY,'L')
+        (sx,sy),(ex,ey)=V['arm'][k];tube(cell,(sx+q,sy-bob),(ex+q,ey-bob),3)
     else:
-        tb=[(x+lean,y-bob,c) for x,y,c in tp]
-        shaft(cell,tb,tdx,tdy);stamp(cell,tb,tdx,tdy)
-        if col.startswith('cast'):hx,hy=CAST[v][int(col[-1])];hand(cell,hx+lean+q,hy)
-    if mir:cell=[r[::-1] for r in cell]
+        tb=[(x,y-bob,c) for x,y,c in tp];stamp(cell,tb,q,0)
     return cell
 
-ROWS=[('E','E',0,0),('S','SE',0,1),('S','S',0,0),('S','SW',1,1),('W','W',0,0),('N','NW',1,-1),('N','N',0,0),('N','NE',0,-1)]
+ROWS=[('E',0),('S',1),('S',0),('S',-1),('W',0),('N',1),('N',0),('N',-1)]
 sheet=Image.new('RGBA',(CW*len(COLS),CH*len(ROWS)+12),(0,0,0,0));P=sheet.load()
-for r,(v,name,mir,q) in enumerate(ROWS):
-    g=BASE[v]
+for r,(v,q) in enumerate(ROWS):
     for ci,col in enumerate(COLS):
-        cell=frame(v,g,col,False,q)
-        if mir:cell=[row[::-1] for row in cell]
+        cell=frame(v,col,q)
         for y in range(CH):
             for x in range(CW):
                 c=cell[y][x]

@@ -13,7 +13,6 @@
 //   make(x,y), pin(e,ca,sa), dd, anims
 //                        the studio: its stand-in (pushed onto its list), how it's held each frame (facing cos/sin), the player's
 //                        distance beside it, its actions [[key,label],...]
-//   light(add)           its own lights, each frame: add(x,y,radius,strength,'r,g,b')
 //   bestiary:{after,name,blurb,notes}  its Bestiary page (after: the kind it follows)
 // The bot still needs its threats() entry (bot/bot.js). Existing creatures move onto these hooks as they are touched.
 // creature stats (data/creatures.json): each creature's knobs start from its section there, CR.<section>
@@ -23,7 +22,7 @@ function kindP(k){if(!CRK){CRK={};for(const p of Object.values(PIECES))if(p.bug&
 let STP=null;/* studio subject -> the first piece that lists it */
 function studioP(s){if(!STP){STP={};for(const p of Object.values(PIECES))for(const k of p.studio||[])if(!STP[k])STP[k]=p}return STP[s]}
 let CRO=null,CRQ=null;/* creature pieces with hooks, by ord and by qord */
-function crOrd(){if(!CRO){const L=Object.values(PIECES).filter(p=>p.foe||p.place||p.queue||p.light);CRO=L.slice().sort((a,b)=>(a.ord||0)-(b.ord||0));CRQ=L.filter(p=>p.queue).sort((a,b)=>(a.qord||0)-(b.qord||0))}return CRO}
+function crOrd(){if(!CRO){const L=Object.values(PIECES).filter(p=>p.foe||p.place||p.queue);CRO=L.slice().sort((a,b)=>(a.ord||0)-(b.ord||0));CRQ=L.filter(p=>p.queue).sort((a,b)=>(a.qord||0)-(b.qord||0))}return CRO}
 function foeP(e){return kindP(e.kind).foe}
 // ---- the shared creature hooks (named for the bog, where they began; the forest's eyeball rollers use them too)
 function bogFoes(){const o=[];for(const p of crOrd())if(p.foe)for(const e of p.foe.list())o.push(e);return o}
