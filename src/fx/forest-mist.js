@@ -69,7 +69,7 @@ function fmGeo(G){const key=G.mist.length+'|'+JSON.stringify(FMIST.sl)+'|'+W;if(
       const nx=Math.max(cx,Math.min(cx+1,M.x)),ny=Math.max(gy,Math.min(gy+1,M.y)),ex=(nx-M.x)/hw,ay=ny-M.y,ey=ay<0?ay/up:ay/dn;if(1-ex*ex-ey*ey<=0)continue;/* wholly outside the oval */
       if(!on(cx+.5,gy+.5)||!gInMap(cx+.5,M.y))continue;
       for(const[h,t]of S){const c=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>[cx+a,gy+b+e,e+h,cx+a,gy+b,t,M.x,M.y,hw,up]);for(const q of[0,1,2,0,2,3])out.push(...c[q])}}
-    const n=out.length/10-s0;if(n)rng.push([s0,n,M])}
+    const n=out.length/10-s0;if(n)rng.push([s0,n,{x:M.x,y:M.y,w:M.w,d:M.d}])/* where it was laid: the reach test goes by that */}
   return G._fmg={key,V:new Float32Array(out),rng,up:0}}
 function fmProg(gl){let F=fmProg.F;if(F)return F;const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(o));return o},p=gl.createProgram(),f=n=>(+n).toFixed(4);
   const lay=FMIST.layers.map(([sc,vx,vy,wt,sd])=>`n+=${f(wt)}*vn(vec2(vG.x*${f(sc*FMIST.long)}+uW*${f(vx)},vG.y*${f(sc*1.6)}+uW*${f(vy)}),${f(sd)});`).join('');
