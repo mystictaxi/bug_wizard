@@ -192,7 +192,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/sight.js` | 22 | lightLv, sightClr, TRUNK_SH, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 89 | TILT, tiltPre, tdist, tiltPad, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
-| `render/tilt-free.js` | 162 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
+| `render/tilt-free.js` | 167 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
 | `render/tilt-gl.js` | 222 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFace, tglWallTex, tglMarginE, tglPos, tglElev, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
@@ -309,7 +309,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
 | `outdoors/garden-setup.js` | 256 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, TRAIL_RUN, gardenLayout, gardenProps, REED_MATE, gReedClump, FEATHER, gFeather, gFlowers, SPORE, sporeTick, stridPonds |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
-| `outdoors/garden-art.js` | 331 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, ROCK_OFF_FOREST, ROCK_TWIN, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
+| `outdoors/garden-art.js` | 333 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, ROCK_OFF_FOREST, ROCK_TWIN, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 113 | GRS, nesBig, NGR, NGR_DEAD, nesTuftDraw, nesLv, nesBake, nesFlowerKeep, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gArtSpan, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 103 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, NES_GMO, waterMaskOf, waterKeep, nesEyeKeep, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, fbarDraw, BAR_RED |
 | `outdoors/garden-draw.js` | 153 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, NLEAF, gDrawLeavesN, BAY4, gDrawSkel, drawGardenRow, gMistIn, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, SPECK_R, gardenOcc, gardenDrips |
@@ -317,7 +317,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/sway-test.js` | 26 | SWAYTEST, SWT_PL, swtWind, swtTip, swayTestDraw, swayTestPin |
 | `outdoors/forest-canopy.js` | 50 | FCAN_PAD, fCanopyBake, fCanopy, fCanopyDraw |
 | `outdoors/tile-pieces.js` | 29 | TP, TP_DIR, tpOcto, tpCuts, tpIn, tpArt, tpFill, tpOn |
-| `outdoors/pools.js` | 127 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools, gPoolAlg, gPoolRim, gPoolsWarm |
+| `outdoors/pools.js` | 126 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools, gPoolAlg, gPoolRim |
 | `outdoors/streams.js` | 212 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |
 | `render/crypt-water.js` | 85 | CRY_CH, cryChunk, cryStill, cryMoved, cryAlgB, cryWaders, cryptWaterDraw |
 | `creatures/bugs/water_strider.js` | 66 | STRID_BODY, striders, stridDraw, stridDodge, stridHurt, tfStriders |

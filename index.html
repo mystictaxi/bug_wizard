@@ -2598,7 +2598,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'eab44a95',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'e49a68a8',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4328,7 +4328,7 @@ function tiltLay(c,g,j,wy){const T=TILT,p=T.p,M=p.M,tsd=TS*dpr,fy=M.d*Y(wy!=null
    Everything that stands (trees, rocks, bushes, logs, statues, bones, grass tufts, mist banks, bugs, the depth queue, him) is drawn on a card of its own (ledge faces are walls fixed in the world instead), its foot on
    the floor, turned to face the camera and scaled by distance, laid far to near. A long body (millipede, forest centipede) is a card per segment.
    The sprites are the same: a tree seen from the north still shows its south face. Bugs and he keep their facings (he turns with the camera). */
-const TFL={fitF:30/* frames between re-fitting one kind of unsized card (tfFit) */,fitB:[14,18,6]/* the biggest card a fit can give: half width, up, down (tiles) */,base:.35/* how far up a tuft its black foot edge reaches */,rimR:3.2/* torch rim on the grass: tiles */,rimC:'#d0783c',fd:[3,7,.28,.5]/* tufts this many tiles further than him go a step, two steps darker */,yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:9.5,f1:3,fe:2/* tiles of fade at the frame's sides *//* the floor fades to black from f0 tiles off, over f1 */};
+const TFL={warm:3/* ms a frame spent making the map's stones, bushes and ponds ahead of time (tfWarm) */,fitF:30/* frames between re-fitting one kind of unsized card (tfFit) */,fitB:[14,18,6]/* the biggest card a fit can give: half width, up, down (tiles) */,base:.35/* how far up a tuft its black foot edge reaches */,rimR:3.2/* torch rim on the grass: tiles */,rimC:'#d0783c',fd:[3,7,.28,.5]/* tufts this many tiles further than him go a step, two steps darker */,yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:9.5,f1:3,fe:2/* tiles of fade at the frame's sides *//* the floor fades to black from f0 tiles off, over f1 */};
 function tfYaw(){return TFL.yaw*TILT.k}
 function tfTick(dt){const T=TILT;if(!T.free){TFL.yaw=0;TFL.look=null;return}TFL.yaw=0/* the view always looks north (Dec 19: turning the camera was taken out); the yaw stays in the maths at 0 */;
   if(TFL.yaw>Math.PI)TFL.yaw-=2*Math.PI;if(TFL.yaw<-Math.PI)TFL.yaw+=2*Math.PI;if(T.k<=0)TFL.yaw=0}
@@ -4398,9 +4398,14 @@ function tfTreeBox(T){const A=gTreeArt(T);if(A._tb)return A._tb;let x0=1e9,y0=1e
   if(x1<0)return A._tb=[9,13,4];return A._tb=[Math.max(A.ax-x0,x1-A.ax)/16+1,(A.ay-y0)/16+.5+1,Math.max(0,(y1-A.ay)/16-.5)+1]}
 /* the art every stone, bush, statue and pond works out the first time it is drawn, done once when the map first shows (each stone's shape alone
    takes tens of ms: built as it came into view, the game stalled for a moment every time a new one appeared) */
-function tfWarm(G){for(const R of G.rocks){if(R.hl)continue;const A=R.crag||R.stump||R.hut||R.ruin?gCragArt(R):gRockArt(R);if(NESA&&A&&A.c&&!(R.crag||R.stump||R.hut||R.ruin))nesFlat(A.c,1)}
-  for(const Bu of G.bushes)gBushArt(Bu);for(const S of G.statues)if(!S.ftn)gStatueArt(S);gPoolsWarm()}
-function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;if(!G.warm){G.warm=1;tfWarm(G)}TFL.kk='rocks, bushes, statues';
+function tfWarm(G){if(G.warmQ===undefined){/* the jobs, nearest him first: a stone's shape (a slice at a time), its flat NES look, a pond's scum */const L=[];
+    for(const R of G.rocks){if(R.hl)continue;const cr=R.crag||R.stump||R.hut||R.ruin;L.push({x:R.x+R.w/2,y:R.y+R.d,f:cr?()=>{gCragArt(R);return 1}:()=>{if(!R.art){const g=R._ag||(R._ag=gRockGen(R));if(!g.next().done)return 0;R._ag=null}if(NESA)nesFlat(R.art.c,1);return 1}})}
+    for(const Bu of G.bushes)L.push({x:Bu.x,y:Bu.y,f:()=>{gBushArt(Bu);return 1}});for(const S of G.statues)if(!S.ftn)L.push({x:S.x,y:S.y,f:()=>{gStatueArt(S);return 1}});
+    if(!G.pl)gPoolsInit();for(const Pl of G.pl)L.push({x:Pl.x0+Pl.W0/32,y:Pl.y0+Pl.H0/32,f:()=>{if(!Pl.alg){const g=Pl._ag||(Pl._ag=gPoolAlgGen(Pl));if(!g.next().done)return 0;Pl._ag=null}if(!Pl.rim)gPoolRim(Pl);if(Pl.F&&NESA)waterMaskOf(Pl,Pl.F,Pl.W0,Pl.H0,.5);if(Pl.st&&Pl.st.stones.length&&!Pl.stn)Pl.stn=strmStones(Pl);return 1}});
+    L.sort((a,b)=>Math.hypot(b.x-P.x,b.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y));G.warmQ=L}
+  /* a few ms of it a frame (TFL.warm), so the map never stalls to make them: what comes into view first is made first */
+  const Q=G.warmQ,t0=performance.now();while(Q.length&&performance.now()-t0<TFL.warm){if(Q[Q.length-1].f())Q.pop()}}
+function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;tfWarm(G);TFL.kk='rocks, bushes, statues';
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),R.w/2+2,R.d+6,1);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
   if(!tglOk())/* the GL view builds the rim as a real ring (tglFount) */for(const F of G.founts||[]){const Ar=ftnArt(F);A(F.cx,F.cy,()=>{for(const j of Ar.byRow.keys())ftnDrawRow(F,j,-1e9,1e9)},FTN.R+3,FTN.R+6,FTN.R+2)}
@@ -10523,7 +10528,9 @@ const ROCK_TWIN=14;/* no boulder within this many tiles of another just like it 
 piece('boulder',{kind:'prop',label:'Boulder',studio:['boulder'],art:gRockArt,drawnBy:'gDrawRock (src/render/nes-flat-art.js); placed by the forest/grounds recipe (gardenProps), gard.rocks'});
 piece('bush',{kind:'prop',label:'Bush',studio:[],nostudio:'no map places bushes right now',art:gBushArt,drawnBy:'gDrawBush (src/outdoors/garden-draw.js), gard.bushes'});
 piece('statue',{kind:'prop',label:'Statue (grounds)',studio:['statue'],art:gStatueArt,drawnBy:'gDrawStatue (src/render/nes-flat-art.js), gard.statues'});
-function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd=Rk.d*16,type=Rk.type||'tall';
+function gRockArt(Rk){if(Rk.art)return Rk.art;const g=Rk._ag||(Rk._ag=gRockGen(Rk));while(!g.next().done);Rk._ag=null;return Rk.art}
+/* a stone's art, worked out a slice at a time (gRockArt runs it to the end; tfWarm runs a slice a frame before it is needed) */
+function* gRockGen(Rk){const rn=gRng(Rk.sd),fw=Rk.w*16,fd=Rk.d*16,type=Rk.type||'tall';
   // a standing stone: a thick slab with flat-ish faces and worn round edges, tapering a little, its top rounded or slanting, some leaning;
   // blue-grey stone spotted with round lichen rosettes, a few small stones at its foot
   let h=type==='flat'?9+rn()*6:type==='low'?16+rn()*10:type==='stout'?36+rn()*16:type==='lean'?50+rn()*20:56+rn()*26,rx0=fw*(type==='flat'||type==='low'?.46:type==='stout'?.44:.36)+rn()*3,ry0=Math.max(5,fd*(type==='flat'||type==='low'?.42:.32+rn()*.12)),ex=2.4+rn()*1.6,
@@ -10544,7 +10551,7 @@ function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd
     if(cut){const c=Math.cos(a-cut.a);if(c>0){const lim=Math.max(rx0,ry0)*cut.d/Math.max(.2,c)+z*cut.s*.15;if(r>lim)r=lim}}
     const t0=zt(th),z0=t0*(.72-jag*.12);if(z>z0){const k=(z-z0)/(t0-z0);r*=(1-jag)*Math.sqrt(Math.max(0,1-k*k))+jag*Math.max(0,1-k*.25)}return Math.max(0,r)};
   const zmax=h*(1+Math.abs(ts)*.35)+1;
-  for(let z=0;z<zmax;z+=.4){const ox=lx*z,oy=ly*z;for(let th=0;th<6.283;th+=.5/Math.max(6,rx0)){const r=rr(th,z);if(r<.3)continue;const e=.03,dr=(rr(th+e,z)-rr(th-e,z))/(2*e),dz=(rr(th,z+.5)-rr(th,z-.5));
+  let zn=0;for(let z=0;z<zmax;z+=.4){if(!(++zn%3))yield;const ox=lx*z,oy=ly*z;for(let th=0;th<6.283;th+=.5/Math.max(6,rx0)){const r=rr(th,z);if(r<.3)continue;const e=.03,dr=(rr(th+e,z)-rr(th-e,z))/(2*e),dz=(rr(th,z+.5)-rr(th,z-.5));
       const ct=Math.cos(th),st=Math.sin(th);let nx=r*ct+dr*st,ny=r*st-dr*ct;const nh=Math.hypot(nx,ny)||1;nx/=nh;ny/=nh;let nz=-dz-lx*nx-ly*ny;const nl=Math.hypot(1,nz);nx/=nl;ny/=nl;nz/=nl;
       let v=Math.max(0,Lx*nx+Ly*ny+Lz*nz)*.95+.22;const wy=oy+st*r;put(cx+ox+ct*r,cy+wy-z,wy,v,nz,z,1)}}
   // small stones round the foot
@@ -10554,10 +10561,10 @@ function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd
   // colour: the walls' blue-grey stone spotted all over with crustose lichen (owner, Dec 6, from a photo): round pale grey-green rosettes of every size, scattered thick,
   // their lobed rims paler than their middles; a few bigger ones a muted yellow-green. Lighter than the stone they sit on, never bright
   const ST=[[16,19,42],[24,28,58],[33,38,76],[43,49,94],[55,61,110],[68,74,124],[82,88,138]]/* the walls' and steps' blue-grey stone as it looks lit (the light model darkens it to their navy in the dark) */,LG=[[24,30,40],[34,42,52],[46,56,64],[60,70,78],[74,86,90],[90,100,104],[104,114,116]],LY=[[30,32,32],[42,44,40],[56,58,50],[70,72,60],[84,86,70],[98,98,78],[110,108,86]];
-  const M=new Uint8Array(N),F=new Float32Array(N);let area=0;for(let q=0;q<N;q++)if(K[q])area++;
+  yield;const M=new Uint8Array(N),F=new Float32Array(N);let area=0;for(let q=0;q<N;q++)if(K[q])area++;
   const nR=Math.round(area/34);for(let n=0,tr=0;n<nR&&tr<nR*8;tr++){const q0=Math.floor(rn()*N);if(!K[q0])continue;n++;const x0=q0%W0,y0=(q0/W0)|0,big=rn()<.08,r=big?2.6+rn()*2.4:.7+Math.pow(rn(),1.8)*2.6,lob=4+Math.floor(rn()*4),lp=rn()*6.3,lv=.12+rn()*.14,typ=big&&rn()<.55?2:1,ri=Math.ceil(r*1.3);
     for(let dy=-ri;dy<=ri;dy++)for(let dx=-ri;dx<=ri;dx++){const x=x0+dx,y=y0+dy;if(x<0||y<0||x>=W0||y>=H0)continue;const q=x+y*W0;if(!K[q])continue;const d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),re=r*(1+lv*Math.sin(a*lob+lp));if(d>re)continue;const f=d/Math.max(.5,re);if(!M[q]||f<F[q]){M[q]=typ;F[q]=f}}}
-  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!K[q])continue;const o=q*4,v=V[q],hs=Math.sin(x*12.9898+y*78.233+Rk.sd)*43758.5453,hn=hs-Math.floor(hs);let C;
+  yield;for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!K[q])continue;const o=q*4,v=V[q],hs=Math.sin(x*12.9898+y*78.233+Rk.sd)*43758.5453,hn=hs-Math.floor(hs);let C;
     if(M[q]){const R=M[q]===2?LY:LG,f=F[q];let s=v+.1+(hn-.5)*.14+(f>.62?.12:f<.3&&M[q]===2?-.06:0);if(hn>.93)s-=.14;// a paler lobed rim, a speckled middle
       C=R[Math.max(0,Math.min(6,Math.round(s*6-.3)))]}
     else{let s=v+(hn-.5)*.08;const l2=gVN(x*.22,y*.2,Rk.sd+14);
@@ -11307,19 +11314,18 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
   ctx.restore()}
 piece('pool',{kind:'terrain',label:'Pool (water and algae)',studio:['pool'],drawnBy:'gDrawPools (src/outdoors/pools.js): water, algae (full scum or a fringe), baked by gPoolBake; gard.pools'});
 
-/* a pool's scum and its lit rim, worked out once from its shape (gPoolsWarm builds them before the pool is first seen) */
-function gPoolAlg(Pl){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0],A=Pl.alg=[];let s=(Pl.x0*131+Pl.y0*977)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647;
+/* a pool's scum and its lit rim, worked out once from its shape (tfWarm builds them a slice a frame before the pool is first seen) */
+function gPoolAlg(Pl){if(Pl.alg)return;const g=Pl._ag||(Pl._ag=gPoolAlgGen(Pl));while(!g.next().done);Pl._ag=null}
+function* gPoolAlgGen(Pl){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0],A=[];let s=(Pl.x0*131+Pl.y0*977)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647;
         /* scum: a patchy fringe hugging the shore, thick at the edge, thinning out a few pixels in (owner, Dec 9) */
         if(Pl.full){const OP=Pl.Q&&Pl.Q.open;for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5||r()>.82)continue;if(gard.crag&&gPondD(Pl.Q,Pl.x0+x/16,Pl.y0+y/16)>1)continue;/* the crags' streams run clear: scum on the pond only */if(OP){/* the crags' pond's open water, where Worb works (owner, Dec 10): no scum, its edge ragged */const wx=Pl.x0+x/16-OP.x,wy=Pl.y0+y/16-OP.y,an=Math.atan2(wy,wx),d=Math.hypot(wx/1.5,wy)/(OP.r*(1+.14*Math.sin(3*an+1.3)+.08*Math.sin(5*an)));if(d<1||d<1.35&&r()<(1.35-d)/.35)continue}const n=Math.sin(x*.21+y*.37)+Math.sin(x*.07-y*.13+Pl.ph);A.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:n>.3?1:0})}}else{
         const DR=[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];let DT=null;if(gard.crag||Pl.st){/* the crags' water is huge: the distance to the shore by a two-pass chamfer (a step down counts 1/.6, as the rays are squashed), not by casting rays from every pixel */
           DT=new Float32Array(W0*H0);const cY=1/.6,cD=Math.hypot(1,cY)*.7+.3;for(let q=0;q<W0*H0;q++)DT[q]=F[q]<=.5?0:37;
           for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;let v=DT[q];if(!v)continue;if(x>0)v=Math.min(v,DT[q-1]+1);if(y>0){v=Math.min(v,DT[q-W0]+cY);if(x>0)v=Math.min(v,DT[q-W0-1]+cD);if(x<W0-1)v=Math.min(v,DT[q-W0+1]+cD)}else v=Math.min(v,1);if(x===0)v=Math.min(v,1);DT[q]=v}
           for(let y=H0-1;y>=0;y--)for(let x=W0-1;x>=0;x--){const q=x+y*W0;let v=DT[q];if(!v)continue;if(x<W0-1)v=Math.min(v,DT[q+1]+1);else v=Math.min(v,1);if(y<H0-1){v=Math.min(v,DT[q+W0]+cY);if(x<W0-1)v=Math.min(v,DT[q+W0+1]+cD);if(x>0)v=Math.min(v,DT[q+W0-1]+cD)}else v=Math.min(v,1);DT[q]=v}}
-        for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5)continue;let d=37;if(DT)d=Math.ceil(DT[x+y*W0]);else for(const[ux,uy]of DR)for(let st=1;st<d;st++)if(at(Math.round(x+ux*st),Math.round(y+uy*st*.6))<=.5){d=st;break}if(d>36)continue;
-          const ag=Math.atan2(y-H0/2,x-W0/2),pt=Math.sin(ag*5+Pl.ph)*.5+Math.sin(ag*11+Pl.ph*2.3)*.35+Math.sin(ag*23+x*.1)*.25,lim=Pl.st?3+Math.max(0,pt+.1)*7/* a stream: a thin ragged line of scum along its banks */:16+Math.max(0,pt+.3)*18;if(d>lim)continue;if(r()>(d<=10?.92:.75)*(1-d/(lim+1)*.5))continue;/* a thick ring (owner, Dec 9) */A.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:d<lim*.5?0:1})}}}
+        for(let y=0;y<H0;y++){if(!(y%4))yield;for(let x=0;x<W0;x++){if(at(x,y)<=.5)continue;let d=37;if(DT)d=Math.ceil(DT[x+y*W0]);else for(const[ux,uy]of DR)for(let st=1;st<d;st++)if(at(Math.round(x+ux*st),Math.round(y+uy*st*.6))<=.5){d=st;break}if(d>36)continue;
+          const ag=Math.atan2(y-H0/2,x-W0/2),pt=Math.sin(ag*5+Pl.ph)*.5+Math.sin(ag*11+Pl.ph*2.3)*.35+Math.sin(ag*23+x*.1)*.25,lim=Pl.st?3+Math.max(0,pt+.1)*7/* a stream: a thin ragged line of scum along its banks */:16+Math.max(0,pt+.3)*18;if(d>lim)continue;if(r()>(d<=10?.92:.75)*(1-d/(lim+1)*.5))continue;/* a thick ring (owner, Dec 9) */A.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:d<lim*.5?0:1})}}}Pl.alg=A}
 function gPoolRim(Pl){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0];Pl.rim=[];for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5||at(x,y-1)<=.5&&at(x,y-2)<=.5)continue;let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}const sd=at(x-1,y)<=.5||at(x+1,y)<=.5||at(x-2,y)<=.5||at(x+2,y)<=.5;if(dn===2||(!dn&&sd&&at(x,y-3)>.5))Pl.rim.push(x,y,dn?0:1);else if(dn===3&&(x&1))Pl.rim.push(x,y,2)}}
-/* everything a pool works out the first time it is drawn, done ahead (when the map first shows): built while you walk, the first sight of a pond stalled the game for a moment */
-function gPoolsWarm(){const G=gard;if(!G)return;if(!G.pl)gPoolsInit();for(const Pl of G.pl){if(!Pl.alg)gPoolAlg(Pl);if(!Pl.rim)gPoolRim(Pl);if(Pl.F&&NESA)waterMaskOf(Pl,Pl.F,Pl.W0,Pl.H0,.5);if(Pl.st&&Pl.st.stones.length&&!Pl.stn)Pl.stn=strmStones(Pl)}}
 // POISON STREAMS (Dec 16): streams of poisoned water cut across the overworld, entering a map at one edge and leaving by another.
 // One template for every map (strmLay): a centre line through a few fixed points, meandering between them, its water painted as tiles
 // ('water' in flOv, gard.wet) so the pools code draws it (gPoolBake bakes its shore and depth from the centre line, gDrawPools draws the

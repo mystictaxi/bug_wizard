@@ -178,7 +178,9 @@ const ROCK_TWIN=14;/* no boulder within this many tiles of another just like it 
 piece('boulder',{kind:'prop',label:'Boulder',studio:['boulder'],art:gRockArt,drawnBy:'gDrawRock (src/render/nes-flat-art.js); placed by the forest/grounds recipe (gardenProps), gard.rocks'});
 piece('bush',{kind:'prop',label:'Bush',studio:[],nostudio:'no map places bushes right now',art:gBushArt,drawnBy:'gDrawBush (src/outdoors/garden-draw.js), gard.bushes'});
 piece('statue',{kind:'prop',label:'Statue (grounds)',studio:['statue'],art:gStatueArt,drawnBy:'gDrawStatue (src/render/nes-flat-art.js), gard.statues'});
-function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd=Rk.d*16,type=Rk.type||'tall';
+function gRockArt(Rk){if(Rk.art)return Rk.art;const g=Rk._ag||(Rk._ag=gRockGen(Rk));while(!g.next().done);Rk._ag=null;return Rk.art}
+/* a stone's art, worked out a slice at a time (gRockArt runs it to the end; tfWarm runs a slice a frame before it is needed) */
+function* gRockGen(Rk){const rn=gRng(Rk.sd),fw=Rk.w*16,fd=Rk.d*16,type=Rk.type||'tall';
   // a standing stone: a thick slab with flat-ish faces and worn round edges, tapering a little, its top rounded or slanting, some leaning;
   // blue-grey stone spotted with round lichen rosettes, a few small stones at its foot
   let h=type==='flat'?9+rn()*6:type==='low'?16+rn()*10:type==='stout'?36+rn()*16:type==='lean'?50+rn()*20:56+rn()*26,rx0=fw*(type==='flat'||type==='low'?.46:type==='stout'?.44:.36)+rn()*3,ry0=Math.max(5,fd*(type==='flat'||type==='low'?.42:.32+rn()*.12)),ex=2.4+rn()*1.6,
@@ -199,7 +201,7 @@ function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd
     if(cut){const c=Math.cos(a-cut.a);if(c>0){const lim=Math.max(rx0,ry0)*cut.d/Math.max(.2,c)+z*cut.s*.15;if(r>lim)r=lim}}
     const t0=zt(th),z0=t0*(.72-jag*.12);if(z>z0){const k=(z-z0)/(t0-z0);r*=(1-jag)*Math.sqrt(Math.max(0,1-k*k))+jag*Math.max(0,1-k*.25)}return Math.max(0,r)};
   const zmax=h*(1+Math.abs(ts)*.35)+1;
-  for(let z=0;z<zmax;z+=.4){const ox=lx*z,oy=ly*z;for(let th=0;th<6.283;th+=.5/Math.max(6,rx0)){const r=rr(th,z);if(r<.3)continue;const e=.03,dr=(rr(th+e,z)-rr(th-e,z))/(2*e),dz=(rr(th,z+.5)-rr(th,z-.5));
+  let zn=0;for(let z=0;z<zmax;z+=.4){if(!(++zn%3))yield;const ox=lx*z,oy=ly*z;for(let th=0;th<6.283;th+=.5/Math.max(6,rx0)){const r=rr(th,z);if(r<.3)continue;const e=.03,dr=(rr(th+e,z)-rr(th-e,z))/(2*e),dz=(rr(th,z+.5)-rr(th,z-.5));
       const ct=Math.cos(th),st=Math.sin(th);let nx=r*ct+dr*st,ny=r*st-dr*ct;const nh=Math.hypot(nx,ny)||1;nx/=nh;ny/=nh;let nz=-dz-lx*nx-ly*ny;const nl=Math.hypot(1,nz);nx/=nl;ny/=nl;nz/=nl;
       let v=Math.max(0,Lx*nx+Ly*ny+Lz*nz)*.95+.22;const wy=oy+st*r;put(cx+ox+ct*r,cy+wy-z,wy,v,nz,z,1)}}
   // small stones round the foot
@@ -209,10 +211,10 @@ function gRockArt(Rk){if(Rk.art)return Rk.art;const rn=gRng(Rk.sd),fw=Rk.w*16,fd
   // colour: the walls' blue-grey stone spotted all over with crustose lichen (owner, Dec 6, from a photo): round pale grey-green rosettes of every size, scattered thick,
   // their lobed rims paler than their middles; a few bigger ones a muted yellow-green. Lighter than the stone they sit on, never bright
   const ST=[[16,19,42],[24,28,58],[33,38,76],[43,49,94],[55,61,110],[68,74,124],[82,88,138]]/* the walls' and steps' blue-grey stone as it looks lit (the light model darkens it to their navy in the dark) */,LG=[[24,30,40],[34,42,52],[46,56,64],[60,70,78],[74,86,90],[90,100,104],[104,114,116]],LY=[[30,32,32],[42,44,40],[56,58,50],[70,72,60],[84,86,70],[98,98,78],[110,108,86]];
-  const M=new Uint8Array(N),F=new Float32Array(N);let area=0;for(let q=0;q<N;q++)if(K[q])area++;
+  yield;const M=new Uint8Array(N),F=new Float32Array(N);let area=0;for(let q=0;q<N;q++)if(K[q])area++;
   const nR=Math.round(area/34);for(let n=0,tr=0;n<nR&&tr<nR*8;tr++){const q0=Math.floor(rn()*N);if(!K[q0])continue;n++;const x0=q0%W0,y0=(q0/W0)|0,big=rn()<.08,r=big?2.6+rn()*2.4:.7+Math.pow(rn(),1.8)*2.6,lob=4+Math.floor(rn()*4),lp=rn()*6.3,lv=.12+rn()*.14,typ=big&&rn()<.55?2:1,ri=Math.ceil(r*1.3);
     for(let dy=-ri;dy<=ri;dy++)for(let dx=-ri;dx<=ri;dx++){const x=x0+dx,y=y0+dy;if(x<0||y<0||x>=W0||y>=H0)continue;const q=x+y*W0;if(!K[q])continue;const d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),re=r*(1+lv*Math.sin(a*lob+lp));if(d>re)continue;const f=d/Math.max(.5,re);if(!M[q]||f<F[q]){M[q]=typ;F[q]=f}}}
-  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!K[q])continue;const o=q*4,v=V[q],hs=Math.sin(x*12.9898+y*78.233+Rk.sd)*43758.5453,hn=hs-Math.floor(hs);let C;
+  yield;for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!K[q])continue;const o=q*4,v=V[q],hs=Math.sin(x*12.9898+y*78.233+Rk.sd)*43758.5453,hn=hs-Math.floor(hs);let C;
     if(M[q]){const R=M[q]===2?LY:LG,f=F[q];let s=v+.1+(hn-.5)*.14+(f>.62?.12:f<.3&&M[q]===2?-.06:0);if(hn>.93)s-=.14;// a paler lobed rim, a speckled middle
       C=R[Math.max(0,Math.min(6,Math.round(s*6-.3)))]}
     else{let s=v+(hn-.5)*.08;const l2=gVN(x*.22,y*.2,Rk.sd+14);
