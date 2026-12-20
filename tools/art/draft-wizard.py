@@ -145,17 +145,56 @@ def boots_and_body(cell,b,bob,split,lifts,scis,drop=(0,0),fx=1):
             put(cell,x+OX,(y-bob if y<28 else y)+OY,c)
             if bob>0 and y==28:put(cell,x+OX,27+OY,c)
 
-def frame(v,col,q):
+PACK=[-1,1,0,0,-1,1,0,0]         # the pack lags the body's bob: left up as he drops, left down as he rises
+def pack(g,dy):
+    """the pack (the biggest patch of brown above the boots) and its outline, slid dy px; what it uncovers is cloak, or air at his edge"""
+    if not dy:return g
+    seen=set();best=[]
+    for y in range(28):
+        for x in range(32):
+            if g[y][x] in 'Ll' and (x,y) not in seen:
+                st=[(x,y)];comp=[];seen.add((x,y))
+                while st:
+                    a,b2=st.pop();comp.append((a,b2))
+                    for ex,ey in ((1,0),(-1,0),(0,1),(0,-1)):
+                        X,Y=a+ex,b2+ey
+                        if 0<=X<32 and 0<=Y<28 and (X,Y) not in seen and g[Y][X] in 'Ll':seen.add((X,Y));st.append((X,Y))
+                if len(comp)>len(best):best=comp
+    P_=set(best)
+    for a,b2 in best:
+        for ex,ey in ((1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,1),(1,-1),(-1,-1)):
+            X,Y=a+ex,b2+ey
+            if 0<=X<32 and 0<=Y<28 and g[Y][X]=='K':P_.add((X,Y))
+    out=copy(g)
+    for a,b2 in P_:out[b2][a]='C' if any(0<=a+ex<32 and 0<=b2+ey<31 and g[b2+ey][a+ex] in 'Cc' and (a+ex,b2+ey) not in P_ for ex,ey in ((1,0),(-1,0),(0,1),(0,-1))) else '.'
+    for a,b2 in P_:
+        if 0<=b2+dy<28:out[b2+dy][a]=g[b2][a]
+    return out
+def hand_ball(cell,cx,cy):
+    """a hand: a brown ball, 4 px round with a darker underside, in a black outline"""
+    px={}
+    for y,row in enumerate(('.LL.','LLLL','LLll','.ll.')):
+        for x,c in enumerate(row):
+            if c!='.':px[(cx-2+x,cy-2+y)]=c
+    for (x,y) in list(px):
+        for ex,ey in ((1,0),(-1,0),(0,1),(0,-1)):
+            if (x+ex,y+ey) not in px:put(cell,x+ex+OX,y+ey+OY,'K')
+    for (x,y),c in px.items():put(cell,x+OX,y+OY,c)
+def grip(tp,dx,dy):
+    """where the hand holds the torch: a pixel above the handle's foot"""
+    wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:(p[1],-p[0]));return wx+dx,wy+dy-1
+def frame(v,col,q,ts=(0,0)):
     V=VIEW[v];g=BASE[v];cell=[['.']*CW for _ in range(CH)]
     if col=='sword' or col.startswith('swalk'):col='idle' if col=='sword' else col[1:]   # torch and sword are held together (the sword is drawn by the game in his other hand)
     tp=torch_px(V,g);hp=hand_px(V,g);b=copy(g);erase(b,tp)
     side=V.get('split') is None;back=v=='N'
     sword=col=='sword' or col.startswith('swalk');cast=col.startswith('cast')
-    if sword or cast:erase(b,hp)
+    if sword or cast or ts!=(0,0):erase(b,hp)   # the hand leaves with the torch
     if q:b=turn(b,q)
     bob=0;lifts=[0,0];scis=0;drop=(0,0)
     if 'walk' in col:
-        f=int(col[-1]);bob=BOB[f];lifts=[LIFT[f],LIFT[(f+4)%8]];scis=round(SCIS[f]*2.5)*V['fwd'][0] if side else 0   # the lifted foot swings forward, whichever way he faces;b=hem(b,f,side,v=='W')
+        f=int(col[-1]);bob=BOB[f];lifts=[LIFT[f],LIFT[(f+4)%8]];scis=round(SCIS[f]*2.5)*V['fwd'][0] if side else 0   # the lifted foot swings forward, whichever way he faces
+        b=hem(b,f,side,v=='W');b=pack(b,PACK[f])
     fx,fy=V['fwd']
     if cast:
         k=int(col[-1]);bob=-1   # crouched into it: a pixel lower, feet planted wide, the leading one forward
@@ -179,8 +218,7 @@ def frame(v,col,q):
             ob=[(x+cdx,y+cdy) for x,y,c in tp if c=='O'];bx=round(sum(x for x,y in ob)/len(ob));by=round(sum(y for x,y in ob)/len(ob))
             tube(cell,(22+q,20-bob),(hx+2,hy),4,False)   # his torch hand only: the other holds the sword
             stamp(cell,tp,cdx,cdy)
-            for X0,Y0 in ((hx,hy),):
-                for a,c2 in ((0,0),(1,0),(0,1),(1,1)):put(cell,X0+a+OX,Y0+c2+OY,'L')
+            hand_ball(cell,hx+1,hy+1)
     elif cast:
         k=int(col[-1]);n=2+k;tdx,tdy=n*fx+q,n*fy-bob
         # (no pushing hand: his other hand holds the sword)
@@ -189,17 +227,18 @@ def frame(v,col,q):
             wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:p[1]);gx,gy=wx+tdx,wy+tdy+1
             tube(cell,(hcx-fx+q,hcy-bob),(gx-fx,gy-fy),3,False)
         shaft(cell,tp,tdx,tdy);stamp(cell,tp,tdx,tdy)
-        if hp:
-            for a,c2 in ((0,0),(1,0),(0,1),(1,1)):put(cell,gx-1+a+OX,gy-1+c2+OY,'L')
+        if hp:hand_ball(cell,gx,gy)
+        else:hand_ball(cell,*grip(tp,tdx,tdy))
     else:
-        tb=[(x,y-bob,c) for x,y,c in tp];stamp(cell,tb,0,0)   # the hand at his edge stays put when he turns, and so does the torch in it
+        tb=[(x,y-bob,c) for x,y,c in tp];stamp(cell,tb,*ts);hand_ball(cell,*grip(tb,*ts))   # a diagonal carries the torch part way to where the side view holds it
     return cell
 
-ROWS=[('E',0),('S',3),('S',0),('S',-3),('W',0),('N',3),('N',0),('N',-3)]   # the diagonals: turned 3 px (1 px read as the straight view)
+# the diagonals: turned 3 px (1 px read as the straight view), the torch carried part way toward the side view's (SW: half way, in front of him; NE: a third, so it stays in view)
+ROWS=[('E',0,(0,0)),('S',3,(0,1)),('S',0,(0,0)),('S',-3,(-12,1)),('W',0,(0,0)),('N',3,(0,1)),('N',0,(0,0)),('N',-3,(8,1))]
 sheet=Image.new('RGBA',(CW*len(COLS),CH*len(ROWS)+12),(0,0,0,0));P=sheet.load()
-for r,(v,q) in enumerate(ROWS):
+for r,(v,q,ts) in enumerate(ROWS):
     for ci,col in enumerate(COLS):
-        cell=frame(v,col,q)
+        cell=frame(v,col,q,ts)
         for y in range(CH):
             for x in range(CW):
                 c=cell[y][x]

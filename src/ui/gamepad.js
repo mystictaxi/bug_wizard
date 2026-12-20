@@ -4,7 +4,7 @@
    Buttons are fed to the game as the matching keys, so every screen that reads the keyboard (pause panel, cart ride,
    talk, game over) works as it does with keys; the stick's analog push goes straight into the move (PAD.ix/iy). */
 const PAD={on:0,ix:0,iy:0,dead:.22,held:{},rep:{},foc:null,last:0,
-  /* button index -> key in play */play:{0:'e',1:' ',2:'q',7:'q',3:'tab',4:'f',5:'y',9:'escape',8:'escape',12:'arrowup',13:'arrowdown',14:'arrowleft',15:'arrowright'},
+  /* button index -> key in play */play:{0:'e',1:' ',2:'tab'/* X: the sword */,3:'q'/* Y: magic, held */,7:'q',4:'f',5:'y',9:'escape',8:'escape',12:'arrowup',13:'arrowdown',14:'arrowleft',15:'arrowright'},
   /* in the pause panel and the game-over card */menu:{0:'enter',1:'escape',9:'escape',8:'escape',12:'arrowup',13:'arrowdown',14:'arrowleft',15:'arrowright'}};
 const PAD_K={arrowup:'ArrowUp',arrowdown:'ArrowDown',arrowleft:'ArrowLeft',arrowright:'ArrowRight',tab:'Tab',escape:'Escape',enter:'Enter'};
 function padKey(type,key){dispatchEvent(new KeyboardEvent(type,{key:PAD_K[key]||key,bubbles:true,cancelable:true}))}
