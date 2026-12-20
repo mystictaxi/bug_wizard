@@ -303,7 +303,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/death-pile-cocoons.js` | 39 | drawDeathPile, drawCocoon, COC_HEAP, cocUpArt, cocLieArt, COC_PILE_P, cocShadow, drawCocoonPile, drawCocoonUp |
 | `zones/nest-art.js` | 80 | NEST_P, NEST_LOBES, NEST_GUYS, nestArt, nestLive, nestForm, nestCache, nestFloor, nestOverP |
 | `fx/indoor-mist.js` | 45 | nestFR, IM_R, imWall, imBuild, imStep, imDrawRow, mistStir, mistDither |
-| `fx/forest-mist.js` | 97 | FMIST, fmOn, msForest, gMistPoison, MM, msMask, MS_N, msCache, msDen, msBank, TMI, tmMask, X0d, fmSlices, fmSliceDraw, msGround, msHook, msErase, msFlush |
+| `fx/forest-mist.js` | 112 | FMIST, fmOn, msForest, gMistPoison, MM, msMask, MS_N, msCache, msDen, msBank, fmGL, fmTiltOn, fmGeo, fmProg, fmTiltDraw, msGround, msHook, msErase, msFlush |
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 67 | BSPR, SKM, skmCode, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |

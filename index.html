@@ -2595,7 +2595,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'d3a17879',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,...A.st};
+  const doc={build:'e7ca0cc7',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4602,9 +4602,9 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   const wtx=()=>{if(!nW)return;gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.tw);gl.uniform1f(G.U.C,0);gl.uniform1f(G.U.WT,1);gl.drawArrays(gl.TRIANGLES,nW0,nW);gl.uniform1f(G.U.WT,0)}/* indoor walls' own stone */;
   const geo=()=>{gnd();wtx();if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}};
   /* the keep mask, tilted the same way: what shows keeps its own colours (pink spike balls, red eyes, flowers) through the palette pass */
-  const MS=KM?fmSlices(SH,uv,hg0,slp,X0,X1,Y0,Y1):null/* the mist's layers over the ground (src/fx/forest-mist.js) */,two=!!(KM&&(KM.any||am.any||MS));gl.viewport(0,0,G.fw,G.fh);
+  const MS=KM&&fmTiltOn()/* the mist's layers over the ground, worked out on the card (src/fx/forest-mist.js) */,two=!!(KM&&(KM.any||am.any||MS));gl.viewport(0,0,G.fw,G.fh);
   if(two){gl.bindFramebuffer(gl.FRAMEBUFFER,G.fbK);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(G.U.Mk,1);gl.activeTexture(gl.TEXTURE7);up(G.tk,KM);gnd();wtx();
-    if(pk.length){gl.activeTexture(gl.TEXTURE7);if(am.any)up(G.tak,am);else{/* no card marked anything: a clear texel, nothing sent */if(!G.tz){G.tz=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,G.tz);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}gl.bindTexture(gl.TEXTURE_2D,G.tz)}gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}if(MS)fmSliceDraw(gl,MS,Mx,-sn*TGL.bias,cs*TGL.bias)}
+    if(pk.length){gl.activeTexture(gl.TEXTURE7);if(am.any)up(G.tak,am);else{/* no card marked anything: a clear texel, nothing sent */if(!G.tz){G.tz=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,G.tz);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}gl.bindTexture(gl.TEXTURE_2D,G.tz)}gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}if(MS)fmTiltDraw(gl,Mx,-sn*TGL.bias,cs*TGL.bias,UX,UY,UZ)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,G.fbC);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(G.U.Mk,0);geo();
   /* leave the CRT pass's state as it was */gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);G.va.bindVertexArrayOES(null);gl.activeTexture(gl.TEXTURE0);
   if(lw!==w||lh!==H0){tglOut(w,H0);const r=[w/Wp,H0/Hp,0,1-H0/Hp];tglQuad(G.fbU,w,H0,G.tc,r,0);if(two)tglQuad(G.fbUM,w,H0,G.tm,r,0);G.outF=G.fbU;G.outFM=G.fbUM;G.outC=G.tu;G.outM=G.tum}else{G.outF=G.fbC;G.outFM=G.fbK;G.outC=G.tc;G.outM=G.tm}G.ow0=w;G.oh0=H0;gl.activeTexture(gl.TEXTURE0);
@@ -9636,7 +9636,7 @@ function msDen(M,C){const{cw,ch,ok,env,gn,den}=C,w=WIND.ph*.5,ga=FMIST.layers,qw
   for(let v=0;v<qh;v++){const wy=M.y+(v*2-C.up)/16;for(let u=0;u<qw;u++){const wx=M.x+(u*2-C.hw)/16;let n=0;for(const[sc,vx,vy,wt,sd]of ga)n+=wt*gVN(wx*sc+w*vx,wy*sc*1.6+w*vy,sd);Q[u+v*qw]=n}}
   for(let y=0,i=0;y<ch;y++){const v=y>>1,fy=(y&1)*.5,r0=v*qw,r1=r0+qw;for(let x=0;x<cw;x++,i++){if(!ok[i])continue;const u=x>>1,fx=(x&1)*.5,a=Q[r0+u]+(Q[r0+u+1]-Q[r0+u])*fx,b=Q[r1+u]+(Q[r1+u+1]-Q[r1+u])*fx;den[i]=env[i]*(a+(b-a)*fy)+gn[i]}}}
 /* one bank: a patch of thickness (slow noise inside a soft oval) cut into three faint steps, into the mask (top-down), the keep mask (tilted) or straight onto the canvas (plain looks) */
-function msBank(G,M){const T=ctx.getTransform(),sk=T.a;if(Math.abs(sk*TS-16)>.01)return;/* one canvas px = one art px, or nothing */
+function msBank(G,M){if(TILT.k>0&&RETRO.nes&&fmGL())return;/* tilted, the graphics card works the mist out itself (fmTiltDraw) */const T=ctx.getTransform(),sk=T.a;if(Math.abs(sk*TS-16)>.01)return;/* one canvas px = one art px, or nothing */
   const tz=LX>-100&&state==='play',TR=NTR*.84;
   if(tz){/* wholly past the torch's reach (its egg's longest way): nothing to draw, nothing to work out */const r=TR*.875*(1+(TLD.on?TLD.of:0))+.2,ddx=Math.max(0,Math.abs(LX-M.x)-M.w*FMIST.spread),ddy=LY<M.y-M.d*1.1?M.y-M.d*1.1-LY:LY>M.y+.7?LY-M.y-.7:0;if(ddx*ddx+ddy*ddy>r*r)return}
   const C=msCache(M);if(!C)return;const{cw,ch,ok,den,im}=C,d=im.data,x0=-C.hw,y0=-C.up,ox=Math.round(sk*X(M.x)+T.e),oy=Math.round(sk*Y(M.y)+T.f);
@@ -9648,38 +9648,53 @@ function msBank(G,M){const T=ctx.getTransform(),sk=T.a;if(Math.abs(sk*TS-16)>.01
     for(let x=0;x<cw;x++,i++){if(!ok[i])continue;const dn2=den[i];if(dn2<L[0])continue;
       const kb=(x>>1)+(y>>1)*kw;let k=KB[kb];if(k===255)k=KB[kb]=kq(x|1,y|1)/* the light, once for each two by two (it steps a whole art pixel pair at a time) */;if(!k)continue;/* the torch's light in hard steps, the same pool as the floor's (an egg ahead of him while tilted: tdist); gone in the dark */
       const lv=dn2>=L[2]?3:dn2>=L[1]?2:1,p=i*4;any=1;
-      if(nes&&tilt){d[p]=Math.min(255,Math.round(dn2*200));d[p+1]=180+k*12;d[p+3]=255}/* tilted: the thickness itself, for the layers (fmSlices) */else if(nes){d[p]=110;d[p+1]=180+k*12/* below the bug eyes' neon green (g>.9) in the keep mask, even blended at a tilted edge */;d[p+2]=(lv+(pz?5:0))*24;d[p+3]=255}else{const c=F[lv-1];d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=c[3]*k/3}}}
+      if(nes){d[p]=110;d[p+1]=180+k*12/* below the bug eyes' neon green (g>.9) in the keep mask, even blended at a tilted edge */;d[p+2]=(lv+(pz?5:0))*24;d[p+3]=255}else{const c=F[lv-1];d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=c[3]*k/3}}}
   if(!any)return;dg.clearRect(0,0,cw,ch);dg.putImageData(im,0,0);const dx0=ox+x0,dy0=oy+y0;
   if(!nes){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(D,0,0,cw,ch,dx0,dy0,cw,ch);ctx.restore();return}
   const put=g=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighten'/* banks that overlap: the thicker wins, no seam */;g.drawImage(D,0,0,cw,ch,dx0,dy0,cw,ch);g.restore()};
-  if(tilt){const Q=tmMask();put(Q.g);Q.b.push([(dx0-T.e)/sk/TS+X0d(),(dy0-T.f)/sk/TS+Y0d(),(dx0+cw-T.e)/sk/TS+X0d(),(dy0+ch-T.f)/sk/TS+Y0d()]);Q.any=1;return}/* tilted: the thickness goes to its own mask, which the layers stacked over the ground read (fmSlices) */
   put(B.g);B.b.push([dx0,dy0,dx0+cw,dy0+ch]);B.on=1;msHook()}
-/* tilted: the banks' thickness in the ground's own frame (the game canvas's size and placing), read by the layers */
-const TMI={c:null,g:null,fn:-1,b:[],any:0};
-function tmMask(){if(!TMI.c){TMI.c=document.createElement('canvas');TMI.g=TMI.c.getContext('2d')}if(TMI.fn!==draw.fn){TMI.fn=draw.fn;if(TMI.c.width!==cv.width||TMI.c.height!==cv.height){TMI.c.width=cv.width;TMI.c.height=cv.height}else TMI.g.clearRect(0,0,TMI.c.width,TMI.c.height);TMI.b.length=0;TMI.any=0}return TMI}
-function X0d(){return -X(0)/TS}function Y0d(){return -Y(0)/TS}
-/* tilted: the mist's layers, thin flat sheets stacked a little over the ground wherever a bank lies, each showing where the bank is thick
-   enough for its height. Depth tested against everything, so the low parts of trunks, grass, bugs and him stand in the mist, and the eye
-   looking through more layers sees it thicker. They mark the keep mask (the palette pass's mist code), the count of layers in its blue.
-   SH, uv, hg, slp: the tilted ground's own (tglEnd); X0..Y1 the cells it lays */
-function fmSlices(SH,uv,hg,slp,X0,X1,Y0,Y1){if(!TMI.any||TMI.fn!==draw.fn||!NESA)return null;const V=[],S=FMIST.sl,B=TMI.b;
-  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){if(slp(x,y)>=0)continue;const e=hg(x,y);if(e<0)continue;const gy=y-e;if(!B.some(r=>x+1>r[0]&&x<r[2]&&gy+1>r[1]&&gy<r[3]))continue;
-    const c=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].map(([a,b])=>[a,b,uv(a,b-e)]);
-    for(const[h,t]of S){const q=c.map(([a,b,u])=>{const p=SH(a,b,e+h);return[p[0],p[1],p[2],u[0],u[1],t]});for(const i of[0,1,2,0,2,3])V.push(...q[i])}}
-  return V.length?new Float32Array(V):null}
-/* draws them into the keep mask's frame (bound, its depth already laid by the mask pass): first the mist code where any layer shows, then
-   one step of blue added for each layer the eye looks through */
-function fmSliceDraw(gl,V,Mx,bx,by){const G=TGL;let F=fmSliceDraw.F;if(!F){const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o},p=gl.createProgram();
-    gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec3 aP;attribute vec2 aT;attribute float aS;uniform mat4 uM;uniform vec2 uB;varying vec2 vT;varying float vS;void main(){gl_Position=uM*vec4(aP,1.);vec4 b=uM*vec4(aP.xy+uB,aP.z,1.);gl_Position.z=b.z/b.w*gl_Position.w;vT=aT;vS=aS;}'));
-    gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 vT;varying float vS;uniform sampler2D uD;uniform float uA;uniform vec2 uZ;void main(){if(vT.x<0.||vT.y<0.||vT.x>1.||vT.y>1.)discard;vec4 d=texture2D(uD,vT);float h=fract(sin(dot(floor(vT*uZ)+vS*37.,vec2(12.9898,78.233)))*43758.5);vec2 eg=min(vT,1.-vT)*uZ;float ed=clamp(1.-min(eg.x,eg.y)/48.,0.,1.);if(d.a<.5||d.r*255./200.<vS+(h-.5)*.14+ed*.7)discard;/* thinning out toward the edge of the frame the ground comes from, as the ground fades there, never cut off in a line *//* each sheet its own grain at its rim, so the stack never shows as even terraces */gl_FragColor=uA>.5?vec4(0.,0.,24./255.,0.):vec4(110./255.,d.g,0.,1.);}'));
-    gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){fmSliceDraw.F={bad:1};return}const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
-    F=fmSliceDraw.F={p,t,b:gl.createBuffer(),P:gl.getAttribLocation(p,'aP'),T:gl.getAttribLocation(p,'aT'),S:gl.getAttribLocation(p,'aS'),M:gl.getUniformLocation(p,'uM'),D:gl.getUniformLocation(p,'uD'),A:gl.getUniformLocation(p,'uA'),B:gl.getUniformLocation(p,'uB'),Z:gl.getUniformLocation(p,'uZ')}}
-  if(F.bad)return;gl.useProgram(F.p);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,F.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,TMI.c);gl.uniform1i(F.D,6);gl.uniformMatrix4fv(F.M,false,Mx);gl.uniform2f(F.Z,TMI.c.width,TMI.c.height);gl.uniform2f(F.B,bx,by)/* depth pulled toward the camera as far as the cards' (TGL.bias), so a sheet just in front of a tuft is in front of it, as it is to the eye */;
-  gl.bindBuffer(gl.ARRAY_BUFFER,F.b);gl.bufferData(gl.ARRAY_BUFFER,V,gl.STREAM_DRAW);const st=24;for(const[a,n,o]of[[F.P,3,0],[F.T,2,12],[F.S,1,20]])if(a>=0){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,st,o)}
-  const n=V.length/6;gl.depthMask(false);gl.uniform1f(F.A,0);gl.drawArrays(gl.TRIANGLES,0,n);
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.colorMask(false,false,true,false);gl.uniform1f(F.A,1);gl.drawArrays(gl.TRIANGLES,0,n);
+/* tilted, on the graphics card: every bank's layers are laid once for the map as thin flat sheets over its own ground (the cells it may lie
+   on, at their height), and the card works out the mist itself for each pixel of each sheet: the bank's soft oval, the same three slow
+   noise layers drifting, the grain, the torch's light in hard steps. A sheet shows where the bank is thick enough for its height (the thick
+   middle stands taller than the rim). Depth tested against everything (pulled toward the camera as the cards are), so the low parts of
+   trunks, grass, bugs and him stand in it, and the eye looking through more sheets sees it thicker: the sheets mark the keep mask with the
+   mist code, the count of sheets in its blue. Nothing is worked out on the main thread per frame but which banks are in the torch's reach */
+function fmGL(){return typeof TGL!=='undefined'&&TGL.gl&&!TGL.bad&&TGL.on}
+function fmTiltOn(){return typeof gard!=='undefined'&&gard&&fmOn(gard)&&FOREST_MIST&&gard.mist&&gard.mist.length&&RETRO.nes}
+function fmGeo(G){const key=G.mist.length+'|'+JSON.stringify(FMIST.sl)+'|'+W;if(G._fmg&&G._fmg.key===key)return G._fmg;const out=[],rng=[],S=FMIST.sl,L=LDG;
+  for(const M of G.mist){if(M.dr)continue;const hw=M.w*FMIST.spread,up=M.d*1.1,dn=10/16,on=msGround(M),fk=Math.floor(M.x)+Math.floor(M.y)*W,e=L?L.E[fk]:0,s0=out.length/10;
+    for(let gy=Math.floor(M.y-up);gy<=Math.floor(M.y+dn);gy++)for(let cx=Math.floor(M.x-hw);cx<=Math.floor(M.x+hw);cx++){
+      const nx=Math.max(cx,Math.min(cx+1,M.x)),ny=Math.max(gy,Math.min(gy+1,M.y)),ex=(nx-M.x)/hw,ay=ny-M.y,ey=ay<0?ay/up:ay/dn;if(1-ex*ex-ey*ey<=0)continue;/* wholly outside the oval */
+      if(!on(cx+.5,gy+.5)||!gInMap(cx+.5,M.y))continue;
+      for(const[h,t]of S){const c=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>[cx+a,gy+b+e,e+h,cx+a,gy+b,t,M.x,M.y,hw,up]);for(const q of[0,1,2,0,2,3])out.push(...c[q])}}
+    const n=out.length/10-s0;if(n)rng.push([s0,n,M])}
+  return G._fmg={key,V:new Float32Array(out),rng,up:0}}
+function fmProg(gl){let F=fmProg.F;if(F)return F;const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(o));return o},p=gl.createProgram(),f=n=>(+n).toFixed(4);
+  const lay=FMIST.layers.map(([sc,vx,vy,wt,sd])=>`n+=${f(wt)}*vn(vec2(vG.x*${f(sc)}+uW*${f(vx)},vG.y*${f(sc*1.6)}+uW*${f(vy)}),${f(sd)});`).join('');
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec3 aP;attribute vec2 aG;attribute float aS;attribute vec4 aB;uniform mat4 uM;uniform vec2 uBi;uniform vec3 uH;varying vec2 vG;varying float vS;varying vec4 vB;void main(){vec3 s=vec3(aP.x+uH.x*aP.z,aP.y+uH.y*aP.z,uH.z*aP.z);gl_Position=uM*vec4(s,1.);vec4 b=uM*vec4(s.xy+uBi,s.z,1.);gl_Position.z=b.z/b.w*gl_Position.w;vG=aG;vS=aS;vB=aB;}'));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 vG;varying float vS;varying vec4 vB;uniform float uA,uW,uGr;uniform vec4 uL;uniform vec4 uT;
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p,float s){p+=vec2(s*1.713,s*.771);vec2 i=floor(p),f=p-i,u=f*f*(3.-2.*f);float a=h21(i),b=h21(i+vec2(1.,0.)),c=h21(i+vec2(0.,1.)),d=h21(i+vec2(1.,1.));return a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y;}
+void main(){vec2 px=floor(vG*16.)+.5,w=px/16.;float ex=(w.x-vB.x)/vB.z,ay=w.y-vB.y,ey=ay<0.?ay/vB.w:ay/.625,e=1.-ex*ex-ey*ey;if(e<=0.)discard;
+float k=3.;if(uL.w>.5){float dx=w.x-uL.x,dy=w.y-uL.y,o=uT.z,fw=dx*uT.x+dy*uT.y,l=(dx*uT.y-dy*uT.x)*uT.w,td=(-o*fw+sqrt(o*o*fw*fw+(1.-o*o)*(fw*fw+l*l)))/(1.-o*o),q=(td/uL.z-.5)*2.;k=q<.3?3.:q<.55?2.:q<.75?1.:0.;}if(k<.5)discard;
+float n=0.;${lay}float d=min(1.,e*1.6)*n+(h21(px+vec2(3.7,9.1))-.5)*2.*uGr;if(d<vS+(h21(px+vS*37.)-.5)*.14)discard;
+gl_FragColor=uA>.5?vec4(0.,0.,24./255.,0.):vec4(110./255.,(180.+12.*k)/255.,0.,1.);}`));
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.log(gl.getProgramInfoLog(p));return fmProg.F={bad:1}}
+  const U=n=>gl.getUniformLocation(p,n),A=n=>gl.getAttribLocation(p,n);return fmProg.F={p,b:gl.createBuffer(),P:A('aP'),G:A('aG'),S:A('aS'),B:A('aB'),M:U('uM'),Bi:U('uBi'),H:U('uH'),A:U('uA'),W:U('uW'),Gr:U('uGr'),L:U('uL'),T:U('uT'),geo:null}}
+/* into the keep mask's frame (bound, its depth already laid by the mask pass); bx, by: the cards' pull toward the camera; UX..UZ the camera's up (heights lean along it) */
+function fmTiltDraw(gl,Mx,bx,by,UX,UY,UZ){const G=TGL,F=fmProg(gl);if(F.bad)return;const geo=fmGeo(gard);if(!geo.rng.length)return;
+  const tz=LX>-100&&state==='play',TR=NTR*.84,rr=TR*.875*(1+(TLD.on?TLD.of:0))+.2,runs=[];
+  for(const[s0,n,M]of geo.rng){if(tz){const ddx=Math.max(0,Math.abs(LX-M.x)-M.w*FMIST.spread),ddy=LY<M.y-M.d*1.1?M.y-M.d*1.1-LY:LY>M.y+.7?LY-M.y-.7:0;if(ddx*ddx+ddy*ddy>rr*rr)continue}/* past the torch's reach: not drawn */
+    const r=runs[runs.length-1];if(r&&r[0]+r[1]===s0)r[1]+=n;else runs.push([s0,n])}
+  if(!runs.length)return;gl.useProgram(F.p);gl.bindBuffer(gl.ARRAY_BUFFER,F.b);if(F.geo!==geo){gl.bufferData(gl.ARRAY_BUFFER,geo.V,gl.STATIC_DRAW);F.geo=geo}
+  const st=40;for(const[a,n,o]of[[F.P,3,0],[F.G,2,12],[F.S,1,20],[F.B,4,24]])if(a>=0){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,st,o)}
+  gl.uniformMatrix4fv(F.M,false,Mx);gl.uniform2f(F.Bi,bx,by);gl.uniform3f(F.H,UX,UY,UZ);gl.uniform1f(F.W,WIND.ph*.5);gl.uniform1f(F.Gr,FMIST.grain);gl.uniform4f(F.L,LX,LY,TR,tz?1:0);
+  gl.uniform4f(F.T,TLD.on?TLD.fx:0,TLD.on?TLD.fy:-1,TLD.on?TLD.of:0,TLD.on?TLD.sl:1);
+  gl.depthMask(false);gl.uniform1f(F.A,0);for(const[s0,n]of runs)gl.drawArrays(gl.TRIANGLES,s0,n);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.colorMask(false,false,true,false);gl.uniform1f(F.A,1);for(const[s0,n]of runs)gl.drawArrays(gl.TRIANGLES,s0,n);
   gl.colorMask(true,true,true,true);gl.disable(gl.BLEND);gl.depthMask(true);
-  /* hand the tilt's own drawing back as it was */gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);if(F.S>=0&&F.S!==G.L.P&&F.S!==G.L.T&&F.S!==G.L.D)gl.disableVertexAttribArray(F.S);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0)gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
+  /* hand the tilt's own drawing back as it was */for(const a of[F.B,F.S,F.G,F.P])if(a>=0&&a!==G.L.P&&a!==G.L.T&&a!==G.L.D)gl.disableVertexAttribArray(a);
+  gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,24,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,24,20)}}
 /* where a bank's mist may lie: only the ground it stands on, at its own height; never a rock face, a wall or the wood's edge (tilted, those
    stand up as walls and the mist would climb them, cut wherever they are cut) and never a terrace above or a drop below it */
 function msGround(M){const L=LDG,fk=Math.floor(M.x)+Math.floor(M.y)*W,eb=L?L.E[fk]:0,c=new Map();
