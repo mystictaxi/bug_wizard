@@ -1,0 +1,20 @@
+{
+  "title": "Tilt: late effects in the 3D view (door fade keeps him and the door; fire splash on the head)",
+  "map": "crypt",
+  "look": "nes",
+  "view": "full",
+  "window": [1920, 1080],
+  "zoom": 0.5,
+  "setup": "seenMap.fill(1);window.NOBAR=1;window.SKS=skullSpots();skullWakes=()=>false;",
+  "each": "ghouls.length=0;P.hp=P.max=999;P.d8=2;P.face=2;DTR.on=0;DTR.f=0;DTR.d=null;DTR.ph=''",
+  "rows": [
+    {"label": "door fade half way", "js": "{const d=WDOORS.slice().sort((a,b)=>Math.hypot(a.x-53,a.y-221)-Math.hypot(b.x-53,b.y-221))[0];P.x=d.x+d.w/2;P.y=d.y+1.6;camX=P.x;camY=P.y;DTR.on=1;DTR.ph='out';DTR.t=.3;DTR.d=d;DTR.f=.6}"},
+    {"label": "door fade full", "js": "{const d=WDOORS.slice().sort((a,b)=>Math.hypot(a.x-53,a.y-221)-Math.hypot(b.x-53,b.y-221))[0];P.x=d.x+d.w/2;P.y=d.y+1.6;camX=P.x;camY=P.y;DTR.on=1;DTR.ph='out';DTR.t=.69;DTR.d=d;DTR.f=1}"},
+    {"label": "fire splash on the head", "js": "{const e=skulls[0],s=SKS[0];e.x=s[0];e.y=s[1];e.st='stalk';e.dir=0;P.x=e.x;P.y=e.y+4;P.d8=6;P.face=6;camX=P.x;camY=P.y;for(let i=0;i<3;i++){e._fs=-9;flSplash(e,e.x+i*.4-.4,e.y+.6,1.2,1.3)}}"}
+  ],
+  "cols": [
+    {"label": "tilted", "js": "setUnlit(0);TILT.to=1;TILT.u=1;TILT.dur=1e9"},
+    {"label": "top-down", "js": "setUnlit(0);TILT.to=0;TILT.u=0;TILT.k=0"}
+  ],
+  "settle": 3
+}

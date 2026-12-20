@@ -2326,8 +2326,9 @@ function flSplash(e,x,y,h,sz=1){if(!e||t-(e._fs??-9)<.05)return;e._fs=t;if(FLS.l
   FLS.push({x:x+rnd(-.15,.15),y,h:h+rnd(-.15,.15),sz:sz*rnd(.85,1.15),t0:t,life:rnd(.2,.26),sd:Math.random()*1000,
     bk:P.y<(e.y??y)-.3?depthRow(e.x??x,e.y??y)-.01:null/* you behind it: the splash is on its far side, drawn before it so its body covers it */})}
 /* the far-side splashes go in the depth queue, just ahead of the body they splash on */
-function flSplashQueue(){for(const s of FLS)if(s.bk!=null&&t-s.t0<s.life)draw.dq.push([s.bk,()=>flSplashOne(s),s.x,s.y])}
-function drawFlSplash(){if(!FLS.length)return;FLS=FLS.filter(s=>t-s.t0<s.life);for(const s of FLS)if(s.bk==null)flSplashOne(s)}
+function flSplashQueue(){const tc=tiltCards();for(const s of FLS)if(t-s.t0<s.life){if(s.bk!=null)draw.dq.push([s.bk,()=>flSplashOne(s),s.x,s.y]);
+  /* tilted, the near-side ones too: a card at the splash, pulled a tile toward the camera so it shows on the body's near side (top-down draws them after everything, drawFlSplash) */else if(tc)draw.dq.push([depthRow(s.x,s.y)+1,()=>flSplashOne(s),s.x,s.y,[1.5*s.sz,s.h+1.5*s.sz,.8,1]])}}
+function drawFlSplash(){if(!FLS.length)return;FLS=FLS.filter(s=>t-s.t0<s.life);if(TILT.bbOn)return/* tilted, all of them are cards (flSplashQueue) */;for(const s of FLS)if(s.bk==null)flSplashOne(s)}
 function flSplashOne(s){const u=Math.max(1,Math.round(TS/16)),S=v=>Math.round(v/u)*u,C=[FIRE4H[3],FIRE4H[2],FIRE4H[1],FIRE4H[0]];
   ctx.save();ctx.imageSmoothingEnabled=false;
   {const f=(t-s.t0)/s.life,cx=X(s.x),cy=Y(s.y)-s.h*TS,R=s.sz*u,box=(x,y,r,c)=>{ctx.fillStyle=c;const w=Math.max(u,S(2*r));ctx.fillRect(S(x-r),S(y-r),w,w)};
@@ -2597,7 +2598,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'8ccd5edf',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'dc1ad092',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4353,7 +4354,7 @@ function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.
   const M=ctx.getTransform(),th=T.k*T.ang*Math.PI/180,px=M.a*X(P.x)+M.e,py=M.d*Y(P.y)+M.f,a=tfYaw(),zs=ZOOM.s||1,vh=(VIEW.on?VIEW.s:T.pd?T.vh0:VH)/zs*dpr;
   T.p={cs:Math.cos(a),sn:Math.sin(a),s:Math.sin(th),c:Math.cos(th),D:vh*T.dist,Z:1+(T.zoom-1)*T.k,px,py,ox:px+(w/2-px)*T.k,oy:py+(h/2+vh*(T.low-.5)-py)*T.k,w,h,M};
   T.main=ctx;T.bbOn=1;T.bbQ=0;T.bb=[];T.flo=0;if(!gard){/* level 1: the frame so far is its floor; the walls drawn next are their own texture */T.flx.setTransform(1,0,0,1,0,0);T.flx.clearRect(0,0,w,h);T.flx.drawImage(cv,0,0);T.flo=1}
-  /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz]of draw.dq||[]){if(sz)tfAdd(x,y,f,sz[0],sz[1],sz[2],sz[3]?{pb:sz[3]}:null);else if(Math.hypot(x-P.x,y-P.y)<TFL.R){const s=tfFit(f,x,y,dz);tfAdd(x,y,f,s[0],s[1],s[2])}}/* an entry may say its card's size [half width, up, down] in tiles, and a 4th: tiles more its depth is pulled toward the camera */;if(draw.dq)draw.dq.length=0;tfBarsQueue();return 1}
+  /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz,o]of draw.dq||[]){if(sz)tfAdd(x,y,f,sz[0],sz[1],sz[2],sz[3]?Object.assign({pb:sz[3]},o):o);else if(Math.hypot(x-P.x,y-P.y)<TFL.R){const s=tfFit(f,x,y,dz);tfAdd(x,y,f,s[0],s[1],s[2],o)}}/* an entry may say its card's size [half width, up, down] in tiles, and a 4th: tiles more its depth is pulled toward the camera; a 6th: the card's options ({keep:1}: stays lit through a fade to black) */;if(draw.dq)draw.dq.length=0;tfBarsQueue();return 1}
 /* is this frame drawn on cards (the 3D view)? Asked while the depth queue fills, before tiltBegin */
 function tiltCards(){return!!(TILT.act&&TILT.free&&!draw.eyeIn)}
 /* something long reaching across the floor (a tongue, a chain, a tail) from a to b ([x, y, height] in tiles), drawn by fn as top-down draws
@@ -4533,6 +4534,15 @@ function tglOut(w,h){const G=TGL,gl=G.gl;if(G.ow===w&&G.oh===h)return;G.ow=w;G.o
 function tglQuad(fb,w,h,src,r,blend){const G=TGL,gl=G.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);G.va.bindVertexArrayOES(G.vao);gl.useProgram(G.lay);gl.bindBuffer(gl.ARRAY_BUFFER,G.qb);gl.enableVertexAttribArray(G.layA);gl.vertexAttribPointer(G.layA,2,gl.FLOAT,false,0,0);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src);gl.uniform1i(G.layT,0);gl.uniform4f(G.layR,r[0],r[1],r[2],r[3]);if(blend){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE)}else gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.BLEND);
   G.va.bindVertexArrayOES(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+/* a fade to black over the whole 3D view (fb: the colour or the keep-mask frame), then the cards marked keep (him, b.me, and any with keep)
+   drawn again over it, whole: as top-down's dtrOver blacks the world and draws him and the door back. On the mask frame a strong fade
+   clears it (dimmed codes stop matching) */
+function tglDim(fb,a,pk,nG,mk){const G=TGL,gl=G.gl;if(!G.blk){G.blk=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,G.blk);for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v)}
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.blk);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(mk?[0,0,0,0]:[0,0,0,Math.round(255*Math.min(1,a))]));
+  gl.disable(gl.DEPTH_TEST);if(mk){/* the mask: wiped */gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}else tglQuad(fb,G.fw,G.fh,G.blk,[1,1,0,0],1);
+  const K=[];pk.forEach((b,i)=>{if(b.me||b.keep)K.push(i)});gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,G.fw,G.fh);if(!K.length){gl.enable(gl.DEPTH_TEST);return}
+  G.va.bindVertexArrayOES(G.vao);gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);const st=24;gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
+  gl.uniform1f(G.U.Mk,mk);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);for(const i of K)gl.drawArrays(gl.TRIANGLES,nG+i*6,6);gl.enable(gl.DEPTH_TEST)}
 /* the CRT pass, with the game canvas just uploaded to src (unit 0): lay that canvas (everything drawn after the tilt) over the tilted frame; the pass then reads the frame */
 function tglLay(gl,src){const G=TGL;if(!G.live)return;tglQuad(G.outF,G.ow0,G.oh0,src,[1,1,0,0],1)}
 /* the world's heights: cell (x,Y) is the terrace (or ground) a top-down tile (x,Y-e) shows; cached per map */
@@ -4643,10 +4653,10 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   const wtx=()=>{if(!nW)return;gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.tw);gl.uniform1f(G.U.C,0);gl.uniform1f(G.U.WT,1);gl.drawArrays(gl.TRIANGLES,nW0,nW);gl.uniform1f(G.U.WT,0)}/* indoor walls' own stone */;
   const geo=()=>{gnd();wtx();if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}};
   /* the keep mask, tilted the same way: what shows keeps its own colours (pink spike balls, red eyes, flowers) through the palette pass */
-  const MS=KM&&fmTiltOn()/* the mist's layers over the ground, worked out on the card (src/fx/forest-mist.js) */,two=!!(KM&&(KM.any||am.any||MS));gl.viewport(0,0,G.fw,G.fh);
+  const dim=typeof DTR!=='undefined'&&DTR.on?DTR.f:0/* going through a door: the world fades to black, all but him and the door */,MS=KM&&fmTiltOn()/* the mist's layers over the ground, worked out on the card (src/fx/forest-mist.js) */,two=!!(KM&&(KM.any||am.any||MS));gl.viewport(0,0,G.fw,G.fh);
   if(two){gl.bindFramebuffer(gl.FRAMEBUFFER,G.fbK);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(G.U.Mk,1);gl.activeTexture(gl.TEXTURE7);up(G.tk,KM);gnd();wtx();
-    if(pk.length){gl.activeTexture(gl.TEXTURE7);if(am.any)up(G.tak,am);else{/* no card marked anything: a clear texel, nothing sent */if(!G.tz){G.tz=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,G.tz);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}gl.bindTexture(gl.TEXTURE_2D,G.tz)}gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}if(MS)fmTiltDraw(gl,Mx,-sn*TGL.bias,cs*TGL.bias,UX,UY,UZ)}
-  gl.bindFramebuffer(gl.FRAMEBUFFER,G.fbC);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(G.U.Mk,0);geo();
+    if(pk.length){gl.activeTexture(gl.TEXTURE7);if(am.any)up(G.tak,am);else{/* no card marked anything: a clear texel, nothing sent */if(!G.tz){G.tz=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,G.tz);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}gl.bindTexture(gl.TEXTURE_2D,G.tz)}gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}if(MS)fmTiltDraw(gl,Mx,-sn*TGL.bias,cs*TGL.bias,UX,UY,UZ);if(dim>.5)tglDim(G.fbK,1,pk,nG,1)}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,G.fbC);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(G.U.Mk,0);geo();if(dim>0)tglDim(G.fbC,dim,pk,nG,0);
   /* leave the CRT pass's state as it was */gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);G.va.bindVertexArrayOES(null);gl.activeTexture(gl.TEXTURE0);
   if(lw!==w||lh!==H0){tglOut(w,H0);const r=[w/Wp,H0/Hp,0,1-H0/Hp];tglQuad(G.fbU,w,H0,G.tc,r,0);if(two)tglQuad(G.fbUM,w,H0,G.tm,r,0);G.outF=G.fbU;G.outFM=G.fbUM;G.outC=G.tu;G.outM=G.tum}else{G.outF=G.fbC;G.outFM=G.fbK;G.outC=G.tc;G.outM=G.tm}G.ow0=w;G.oh0=H0;gl.activeTexture(gl.TEXTURE0);
   pfm(' tilt gl passes',pt2);G.mk=0;G.k2=two;G.live=gpu;
@@ -8624,7 +8634,7 @@ function wdQueue(vis){if(!furn)return;{/* doors set down without wdPlace (the st
     const a=wdAng(d),row=d.row!=null?d.row:d.sw>0?d.y+(a>0?(d.leaves===2?d.w/2:d.w):0)+.45:d.y-.5/* swinging north it goes in behind the wall it hangs in: its row's walls and lintel cover the leaves */;
     const dA=CRM&&d===L1.ironDoor?cryptSouthA(Math.floor(cx),d.y):1;if(dA<.02)continue/* the church's great doors, from inside the church */;
     const wet=wdWet(d);draw.dq.push([row,()=>{const run0=()=>{const sa=ctx.globalAlpha;ctx.globalAlpha=sa*dA;try{wdDraw(d)}finally{ctx.globalAlpha=sa}},run=wet?()=>wdWetDraw(d,run0):run0;wdDark(d);run();if(NESA&&FMK&&dA>.5){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}
-      rimLight(cx,d.y+.9,.5,X(d.x)-TS*.5,Y(d.y)-TS*(2+d.w),(d.w+1)*TS,(d.w*2+3.6)*TS,run,{seen:sightClr(P.x,P.y,cx,d.y+1.15)||sightClr(P.x,P.y,cx,d.y-.15),cold:.35})},cx,d.y+.5])}}
+      rimLight(cx,d.y+.9,.5,X(d.x)-TS*.5,Y(d.y)-TS*(2+d.w),(d.w+1)*TS,(d.w*2+3.6)*TS,run,{seen:sightClr(P.x,P.y,cx,d.y+1.15)||sightClr(P.x,P.y,cx,d.y-.15),cold:.35})},cx,d.y+.5,null,DTR.on&&DTR.ph==='out'&&DTR.d===d?{keep:1}:null/* the door he goes through stays as the world fades out */])}}
 /* Doors to another map (a door template door with `to`, e.g. the forest's abbey doors into the flooded abbey). Going in:
    everything but him and the door fades to black in hard steps, the door swings open as he turns to face north through it,
    then the map changes and the interior fades in round him, at its south end, facing north (levels: interiors start south).
@@ -8662,7 +8672,7 @@ function dtrSwap(){const to=DTR.to,from=DTR.from,face=DTR.face,place=DTR.place,M
   if(from){/* coming back out: just outside the doors that lead in, on their step, facing out */const d=WDOORS.find(q=>q.to===from);if(d){P.x=d.out[0];P.y=d.out[1]+.25}}
   DTR.place=null;if(place)place();P.vx=P.vy=0;P.d8=face;camX=P.x+ZOOM.ox;camY=P.y-(VIEW.on?0:52/TS)-.9+ZOOM.oy;Object.assign(DTR,{on:1,ph:'in',t:0,d:null,f:1,face,c0:null,place:null,quick:wk?1:0}/* a swap between the two kept maps: no wait, so it comes in quick */);introT=Math.max(introT,.2);sfx('thud')}
 /* over the finished world: black at DTR.f, then the door (going out) and him again on top */
-function dtrOver(drawP){if(!DTR.on||DTR.f<=0)return;ctx.save();ctx.fillStyle=`rgba(0,0,0,${DTR.f.toFixed(3)})`;ctx.fillRect(-1e5,-1e5,2e5,2e5);ctx.restore();
+function dtrOver(drawP){if(!DTR.on||DTR.f<=0||TILT.bbOn)return/* tilted, the 3D view does the fade (TGL.dim) */;ctx.save();ctx.fillStyle=`rgba(0,0,0,${DTR.f.toFixed(3)})`;ctx.fillRect(-1e5,-1e5,2e5,2e5);ctx.restore();
   for(const M of[typeof CMK!=='undefined'&&CMK,typeof FMK!=='undefined'&&FMK])if(NESA&&M&&M.g){/* what the palette pass keeps as drawn (flames, outlines) goes out with the rest */const g=M.g;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.fillStyle=`rgba(0,0,0,${DTR.f.toFixed(3)})`;g.fillRect(0,0,g.canvas.width,g.canvas.height);g.restore()}
   const d=DTR.d;if(d&&DTR.ph==='out'){const run=()=>wdDraw(d);run();if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}}
   const wy=P.wd>.08?pWaterY(P.wd):null;ctx.save();if(wy!=null){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,wy+1e4);ctx.clip()}try{drawP()}finally{ctx.restore()}}
