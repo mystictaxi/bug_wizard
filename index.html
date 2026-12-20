@@ -2597,7 +2597,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'feada3c2',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'d7fc6cad',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4386,8 +4386,8 @@ function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;TFL.kk='rock
   TFL.kk='him';A(P.x,P.y+.5,()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,4,.5,{me:1,sk:tfSink()})}
 /* level 1's standing things, as cards: bugs, beetles, centipedes, the people, him */
 function tfQueueL1(){const A=tfAdd;TFL.kk='';
-  /* the columns: each one a card, drawn as top-down draws it, standing on its foot */if(typeof L1C!=='undefined')for(const S of L1C){const h=S.hv||S.h||5;A(S.x+S.s/2,S.y+S.s,()=>drawSupport(S),S.s/2+1,h+2,.6)}
-  {const R=TFL.R;for(let j=Math.max(0,Math.floor(P.y-R));j<=Math.min(H-1,P.y+R);j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W,v=solid[k]||(halfAt(k)?7:0);if((v===7||v===4)&&!(colAt&&colAt[k]>=0))A(i+.5,j+1,()=>drawColumnAt(i,j),1.5,(wallH[k]||3)+2,.6)}}
+  /* the columns: each one a card, drawn as top-down draws it, standing on its foot */if(typeof L1C!=='undefined')for(const S of L1C){const h=S.hv||S.h||5;A(S.x+S.s/2,S.y+S.s,()=>drawSupport(S),S.s/2+1,h+2,.6,{dk:1})}
+  {const R=TFL.R;for(let j=Math.max(0,Math.floor(P.y-R));j<=Math.min(H-1,P.y+R);j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W,v=solid[k]||(halfAt(k)?7:0);if((v===7||v===4)&&!(colAt&&colAt[k]>=0))A(i+.5,j+1,()=>drawColumnAt(i,j),1.5,(wallH[k]||3)+2,.6,{dk:1})}}
   if(draw.oneMite)for(const m of mites)if(!m.fly&&!m.dead&&SEEN(m.x,m.y,m)){const r=Math.max(.6,(m.r||.3)*2.4);A(m.x,m.y,()=>draw.oneMite(m),r,r*1.6+.4,r*.6)}
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&SEEN(b.x,b.y,b)){const r=1.2*(b.big||1);A(b.x,b.y,()=>draw.beetlesFn(0,b),r,r*1.8,r*.6)}
   for(const c of cents){const s=c.segs[0];if(!s||c.dead)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of c.segs){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
@@ -4466,12 +4466,13 @@ void main(){gl_Position=uM*vec4(aP,1.);vT=aT;vD=aD;vW=aP;float dx=aP.x-uF.x,dy=a
 precision highp float;varying vec2 vT;varying float vD;varying float vG;varying vec3 vW;uniform sampler2D uS;uniform sampler2D uK;uniform float uC;uniform float uMk;uniform float uVF;uniform vec4 uF;uniform vec4 uU;uniform vec3 uE;uniform vec4 uV;uniform vec3 uG;uniform vec3 uH;uniform float uWT;uniform sampler2D uSh;uniform vec4 uShR;uniform float uShOn;
 /* a wall face in the torch's shadow (tglShadow: where it can't see, on a map of the floor round him): read at the floor just in front of the face, so a column's shadow runs on up the wall where it meets it */
 float shd(vec3 w,float nf){if(uShOn<.5||nf<.5)return 1.;vec2 n=nf<1.5?vec2(0.,1.):nf<2.5?vec2(1.,0.):vec2(-1.,0.);vec2 q=(w.xy+n*.06-uShR.xy)*uShR.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return 1.;return texture2D(uSh,q).r>.5?1.:.12;}
+float by4(vec2 p){p=mod(floor(p),4.);vec2 l=mod(p,2.),h=floor(p/2.);return (4.*mod(l.x*2.+l.y*3.,4.)+mod(h.x*2.+h.y*3.,4.)+.5)/16.;}
 float b2(vec2 a){a=floor(a);return fract(a.x*.5+a.y*a.y*.75);}
 void main(){/* a card standing between the camera and him comes with its depth negated: drawn every other pixel, so he shows through it */if(uC>.5&&vD<0.&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<1.)discard;float fd=uC>.5?abs(vD):gl_FragCoord.z;vec2 t=vT;/* the world spot before heights were leaned along the camera's up (SH in tglEnd) */float z0=uH.z>.001?vW.z/uH.z:0.;vec3 w0=vec3(vW.x-uH.x*z0,vW.y-uH.y*z0,z0);
 
 if(uWT>.5){/* an indoor wall's own stone (repeats), lit per corner (vD), faded like the rest; no keep marks */vec2 fu=vec2(uU.x*w0.x+uU.y,uU.z*(w0.y-w0.z)+uU.w);float ed=min(min(fu.x-uV.x,uV.z-fu.x)*uE.x,min(fu.y-uV.y,uV.w-fu.y)*uE.y);float fk=1.-max(vG,clamp(1.-ed/uE.z,0.,1.)*uG.z);float nf=floor(vD/2.);gl_FragColor=uMk>.5?vec4(0.):vec4(texture2D(uS,t).rgb*(vD-2.*nf)*fk*shd(w0,nf),1.);gl_FragDepthEXT=fd;return;}
 if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){if(uC>.5||vD>3.5)discard;/* a canopy wall's art past the frame: nothing, never a black bar */gl_FragColor=uMk>.5?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepthEXT=fd;return;}
-vec4 c=texture2D(uS,t);if(c.a<.5)discard;if(uC<.5&&vD>4.5)c.rgb*=shd(w0,vD-4.);/* far ahead it all fades smoothly to black, and toward the sides of the top-down frame the ground comes from (looking along its short side the view is wider than it) */vec2 fu=vec2(uU.x*w0.x+uU.y,uU.z*(w0.y-w0.z)+uU.w);float ed=min(min(fu.x-uV.x,uV.z-fu.x)*uE.x,min(fu.y-uV.y,uV.w-fu.y)*uE.y);float fk=1.-max(vG,clamp(1.-ed/uE.z,0.,1.)*uG.z);
+vec4 c=texture2D(uS,t);if(c.a<(uC>.5?by4(gl_FragCoord.xy):.5))discard;/* a card's soft alpha (a column's faded top) dithers out in hard pixels, as top-down fades it, never a cut line */if(uC<.5&&vD>4.5)c.rgb*=shd(w0,vD-4.);/* far ahead it all fades smoothly to black, and toward the sides of the top-down frame the ground comes from (looking along its short side the view is wider than it) */vec2 fu=vec2(uU.x*w0.x+uU.y,uU.z*(w0.y-w0.z)+uU.w);float ed=min(min(fu.x-uV.x,uV.z-fu.x)*uE.x,min(fu.y-uV.y,uV.w-fu.y)*uE.y);float fk=1.-max(vG,clamp(1.-ed/uE.z,0.,1.)*uG.z);
 bool rim=distance(c.rgb,vec3(.965,.745,.702))<.01||distance(c.rgb,vec3(.816,.416,.314))<.01;/* the warm rim light's own two colours: the palette pass knows them only exactly, so the fade takes them whole or not at all (dimmed, they turned into brown bark) */vec4 kc=texture2D(uK,t);bool code=kc.a>.5&&(distance(kc.rgb,vec3(.2,.4,.8))<.03||abs(kc.r-.431)<.012&&kc.g>.76);/* marks that are codes for the palette pass (open water, mist) are kept whole under the fades: dimmed, they stopped matching and the water fell back to the checkered light steps */gl_FragColor=uMk>.5?(code?(fk>.01?kc:vec4(0.)):kc*vec4(fk,fk,fk,1.)):vec4(rim?(fk>.5?c.rgb:vec3(0.)):c.rgb*fk,1.);if(uVF>.5&&uMk>.5)gl_FragColor=vec4(0.);/* the fountain and the canopy come from their own texture: the ground's keep marks (sampled at the same spot) aren't theirs */gl_FragDepthEXT=fd;}`);
   /* the frame drawn after the tilt (black edges, flashes) laid over it */const lay=prog(`attribute vec2 a;varying vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}`,`precision mediump float;varying vec2 uv;uniform sampler2D t;uniform vec4 r;void main(){gl_FragColor=texture2D(t,uv*r.xy+r.zw);}`);
   const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
@@ -4584,7 +4585,7 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   const need=Math.max(256,Math.ceil((sy+rowH)/128)*128),uh=Math.ceil((sy+rowH)/32)*32+32/* grows at once, shrinks back after two seconds at under half use (the whole atlas goes up every frame); just the rows in use are cleared */;const ct0=pfmT();G.atS=at.height>=need*2?(G.atS||0)+1:0;if(at.width!==AW||at.height<need||G.atS>120){at.width=AW;at.height=need;G.atS=0}const am=G.am;if(am.width!==AW||am.height!==at.height){am.width=AW;am.height=at.height;am.g=am.getContext('2d')}else am.g.clearRect(0,0,AW,uh);am.any=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,uh);g.imageSmoothingEnabled=false;pfm('  tilt atlas clear',ct0);
   const pt0=pfmT();G.prc=null;const meA=pk.find(b=>b.me);const svK=KM;if(KM)CMK=am/* each card's keep marks go to the atlas's own mask, laid on with it */;
   for(const b of pk){g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(b.ax,b.ay,b.aw,b.ah);g.clip();g.setTransform(M.a*as,0,0,M.d*as,Math.round(b.ax+1+b.hw*tA-M.a*as*X(b.x)),Math.round(b.ay+1+b.ht*tA-M.d*as*Y(b.y)));
-    g.imageSmoothingEnabled=false;const sv=ctx,ck=pfmT();ctx=g;try{b.fn();if(b.grass&&meA){/* further tufts a step or two darker, so the rows read as layers */const dd=meA.d-b.d,F=TFL.fd,a=dd>F[1]?F[3]:dd>F[0]?F[2]:0;if(a){g.globalCompositeOperation='source-atop';g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(0,0,0,${a})`;g.fillRect(b.ax,b.ay,b.aw,b.ah);g.globalCompositeOperation='source-over'}}}catch(e){if(window.TGLDBG)console.log("card err",e.message)}finally{ctx=sv;g.restore();pfm('   cards: '+(b.k||'other'),ck)}}
+    g.imageSmoothingEnabled=false;const sv=ctx,ck=pfmT();ctx=g;try{b.fn();if(b.dk){/* a prop standing indoors takes the darkness where it stands (the torch's line of sight and every light), its own colours (algae) and all, as top-down's dark layer covers it */const a=1-lightLv(b.x,b.y-.3);if(a>.02){g.save();g.globalCompositeOperation='source-atop';g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(1,3,12,${a.toFixed(3)})`;g.fillRect(b.ax,b.ay,b.aw,b.ah);g.restore()}}if(b.grass&&meA){/* further tufts a step or two darker, so the rows read as layers */const dd=meA.d-b.d,F=TFL.fd,a=dd>F[1]?F[3]:dd>F[0]?F[2]:0;if(a){g.globalCompositeOperation='source-atop';g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(0,0,0,${a})`;g.fillRect(b.ax,b.ay,b.aw,b.ah);g.globalCompositeOperation='source-over'}}}catch(e){if(window.TGLDBG)console.log("card err",e.message)}finally{ctx=sv;g.restore();pfm('   cards: '+(b.k||'other'),ck)}}
   if(KM)CMK=svK;pfm(' tilt cards',pt0);
   const pR=draw.pRect;
   pk.sort((a,b)=>a.d-b.d)/* far to near: equal depths go to the nearer */;const upx=sn*c,upy=-cs*c,upz=s/* the camera's up, in the world */;const AH=at.height;
@@ -9608,16 +9609,16 @@ function mistDither(G,L,bx0,by0,bx1,by1,wm,M){const T=ctx.getTransform(),sk=T.a,
 // pass (crt-shader.js, mist()) lays each step over whatever its own light step is there, so the art shows through, crisp. Anything drawn
 // after a bank in the depth pass (a trunk in front, a bug, the player) wipes the bank's mask where it covers it (msErase), so mist only
 // lies behind what stands in front of it. Tilted, the banks lie on the floor's mask instead. The plain looks get flat see-through colour.
-const FMIST={sl:[[.02,.3],[.15,.33],[.3,.37],[.46,.41],[.62,.46],[.8,.52],[1,.6]]/* tilted: the layers stacked over the ground: height (tiles), the thickness it takes to show there (so the thick middle of a bank stands taller than its rim) */,wet:3/* a bank this near water (tiles) is poisoned */,poison:0/* poisoned banks drawn green (off for now: all mist light blue) */,every:3/* frames between working out a bank's thickness again */,grain:.13/* fine grain in the thickness, fixed to the ground (one art px), so the steps break up speckled */,
-  spread:.75/* half-width of a bank's patch, x its width */,thick:1.2/* poisoned banks: thicker */,lv:[.3,.45,.6]/* thickness for each faint step */,
+const FMIST={sl:[[.02,.3],[.09,.33],[.17,.37],[.26,.41],[.35,.46],[.45,.52],[.56,.6]]/* tilted: the layers stacked over the ground: height (tiles), the thickness it takes to show there (so the thick middle of a bank stands taller than its rim) */,wet:3/* a bank this near water (tiles) is poisoned */,poison:0/* poisoned banks drawn green (off for now: all mist light blue) */,every:3/* frames between working out a bank's thickness again */,grain:.13/* fine grain in the thickness, fixed to the ground (one art px), so the steps break up speckled */,
+  spread:1.05/* half-width of a bank's patch, x its width */,deep:.75/* how far north it reaches, x its depth */,many:1.7/* banks for each slot of the wood's grid (more than one: some slots get two) */,long:.6/* the noise drawn out east-west: long low banks */,thick:1.2/* poisoned banks: thicker */,lv:[.3,.45,.6]/* thickness for each faint step */,
   layers:[[.55,.9,.25,.6,811],[1.3,-.6,.5,.3,812],[2.6,.3,-.8,.15,813]]/* noise layers: scale (per tile), drift x, y, weight, seed */,
   fall:{calm:[[90,128,235,30],[90,128,235,50],[90,128,235,70]],pz:[[120,140,60,34],[120,140,60,56],[120,140,60,78]]}/* the plain looks: rgba per step */};
 function fmOn(G){return NESA&&G.forest&&!G.crag&&!G.road}
 /* the forest's banks: spread evenly over the whole wood (a 6-wide grid of slots), deeper and wider in its hollows; their own random
    stream, so turning them on or off never moves anything else in the wood. Then the poisoned ones are marked (gMistPoison) */
-function msForest(G){const[rx,ry,rw,rh]=G.rect,MR=Math.round(6*G.fs),mq=6*MR,mr=gRng(G.trees.slice(0,6).reduce((a,T)=>a*31+T.x*7+T.y,4111)>>>0);G.mist=G.mist||[];
+function msForest(G){const[rx,ry,rw,rh]=G.rect,MR=Math.round(6*G.fs),mq=Math.round(6*MR*FMIST.many),mr=gRng(G.trees.slice(0,6).reduce((a,T)=>a*31+T.x*7+T.y,4111)>>>0);G.mist=G.mist||[];
   for(let q=0,tr=0;q<mq&&tr<mq*20;tr++){const fs=tr%(6*MR),x=rx+((fs%6)+mr())*rw/6,y=ry+3+((fs/6|0)+mr())*(rh-5)/MR,mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk]||lvl[mk]||stair[mk])continue;
-    const bk=gHgt(x,y)<-.45&&mr()<.6,w=bk?6+mr()*3.5:3.5+mr()*4;if(x-w*.55<rx+4||x+w*.55>rx+rw-4)continue;/* kept clear of the wood's edge, or it's cut off in a straight line there */G.mist.push({x,y,pz:bk?1:0,w,d:bk?2.6+mr()*1.6:1.6+mr()*1.8,ph:mr()*9,a:bk?1.25+mr()*.5:.5+mr()*.45,sd:mr()<.5?1:-1});q++}
+    const bk=gHgt(x,y)<-.45&&mr()<.6,w=bk?6+mr()*3.5:3.5+mr()*4;if(x-w*FMIST.spread<rx+4||x+w*FMIST.spread>rx+rw-4)continue;/* kept clear of the wood's edge, or it's cut off in a straight line there */G.mist.push({x,y,pz:bk?1:0,w,d:bk?2.6+mr()*1.6:1.6+mr()*1.8,ph:mr()*9,a:bk?1.25+mr()*.5:.5+mr()*.45,sd:mr()<.5?1:-1});q++}
   gMistPoison(G)}
 /* which banks lie on poisoned ground, and a few more on the water itself (ponds, the stream); set up once with the map */
 function gMistPoison(G){const wetAt=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);return i>=0&&j>=0&&i<W&&j<H&&G.wet&&G.wet[i+j*W]};
@@ -9631,7 +9632,7 @@ function msMask(){if(!MM.c){MM.c=document.createElement('canvas');MM.g=MM.c.getC
 /* a bank's own patch, worked out once: where its mist may lie at all (inside its oval, on its own ground, able to reach the faintest step
    at the thickest the noise gets), the soft oval's weight and the grain there (both fixed to the ground); banks take turns working theirs out again, a third of them a frame */
 let MS_N=0;
-function msCache(M){if(M._mc)return M._mc;const hw=Math.round(M.w*FMIST.spread*16),up=Math.round(M.d*16*1.1),dn=10,cw=hw*2+1,ch=up+dn+1;if(cw>2048)return null;
+function msCache(M){if(M._mc)return M._mc;const hw=Math.round(M.w*FMIST.spread*16),up=Math.round(M.d*16*FMIST.deep),dn=10,cw=hw*2+1,ch=up+dn+1;if(cw>2048)return null;
   const n=cw*ch,ok=new Uint8Array(n),env=new Float32Array(n),gn=new Float32Array(n),on=msGround(M),pz=FMIST.poison&&M.pz,th=pz?FMIST.thick:1,gr=FMIST.grain,top=FMIST.layers.reduce((a,l)=>a+l[3],0);
   for(let y=0,i=0;y<ch;y++){const ay=y-up,ey=ay<0?ay/up:ay/dn,wy=M.y+ay/16;for(let x=0;x<cw;x++,i++){const ax=x-hw,ex=ax/hw,e=1-ex*ex-ey*ey;if(e<=0)continue;const wx=M.x+ax/16;
     const ev=Math.min(1,e*1.6)*th,g=(fjHash(Math.floor(wx*16),Math.floor(wy*16))-.5)*2*gr;if(ev*top+g<FMIST.lv[0])continue;if(!gInMap(wx,M.y)||!on(wx,wy))continue;ok[i]=1;env[i]=ev;gn[i]=g}}
@@ -9639,12 +9640,12 @@ function msCache(M){if(M._mc)return M._mc;const hw=Math.round(M.w*FMIST.spread*1
 /* its thickness now: slow noise layers drifting different ways (the mist thickens and thins where it lies, it doesn't travel) in the oval, plus the grain */
 function msDen(M,C){const{cw,ch,ok,env,gn,den}=C,w=WIND.ph*.5,ga=FMIST.layers,qw=(cw>>1)+2,qh=(ch>>1)+2,Q=C.q||(C.q=new Float32Array(qw*qh));C.f=draw.fn;
   /* the noise is smooth: worked out every other art pixel each way and filled in between (a quarter of the work, the same look) */
-  for(let v=0;v<qh;v++){const wy=M.y+(v*2-C.up)/16;for(let u=0;u<qw;u++){const wx=M.x+(u*2-C.hw)/16;let n=0;for(const[sc,vx,vy,wt,sd]of ga)n+=wt*gVN(wx*sc+w*vx,wy*sc*1.6+w*vy,sd);Q[u+v*qw]=n}}
+  for(let v=0;v<qh;v++){const wy=M.y+(v*2-C.up)/16;for(let u=0;u<qw;u++){const wx=M.x+(u*2-C.hw)/16;let n=0;for(const[sc,vx,vy,wt,sd]of ga)n+=wt*gVN(wx*sc*FMIST.long+w*vx,wy*sc*1.6+w*vy,sd);Q[u+v*qw]=n}}
   for(let y=0,i=0;y<ch;y++){const v=y>>1,fy=(y&1)*.5,r0=v*qw,r1=r0+qw;for(let x=0;x<cw;x++,i++){if(!ok[i])continue;const u=x>>1,fx=(x&1)*.5,a=Q[r0+u]+(Q[r0+u+1]-Q[r0+u])*fx,b=Q[r1+u]+(Q[r1+u+1]-Q[r1+u])*fx;den[i]=env[i]*(a+(b-a)*fy)+gn[i]}}}
 /* one bank: a patch of thickness (slow noise inside a soft oval) cut into three faint steps, into the mask (top-down), the keep mask (tilted) or straight onto the canvas (plain looks) */
 function msBank(G,M){if(TILT.k>0&&RETRO.nes&&fmGL())return;/* tilted, the graphics card works the mist out itself (fmTiltDraw) */const T=ctx.getTransform(),sk=T.a;if(Math.abs(sk*TS-16)>.01)return;/* one canvas px = one art px, or nothing */
   const tz=LX>-100&&state==='play',TR=NTR*.84;
-  if(tz){/* wholly past the torch's reach (its egg's longest way): nothing to draw, nothing to work out */const r=TR*.875*(1+(TLD.on?TLD.of:0))+.2,ddx=Math.max(0,Math.abs(LX-M.x)-M.w*FMIST.spread),ddy=LY<M.y-M.d*1.1?M.y-M.d*1.1-LY:LY>M.y+.7?LY-M.y-.7:0;if(ddx*ddx+ddy*ddy>r*r)return}
+  if(tz){/* wholly past the torch's reach (its egg's longest way): nothing to draw, nothing to work out */const r=TR*.875*(1+(TLD.on?TLD.of:0))+.2,ddx=Math.max(0,Math.abs(LX-M.x)-M.w*FMIST.spread),ddy=LY<M.y-M.d*FMIST.deep?M.y-M.d*FMIST.deep-LY:LY>M.y+.7?LY-M.y-.7:0;if(ddx*ddx+ddy*ddy>r*r)return}
   const C=msCache(M);if(!C)return;const{cw,ch,ok,den,im}=C,d=im.data,x0=-C.hw,y0=-C.up,ox=Math.round(sk*X(M.x)+T.e),oy=Math.round(sk*Y(M.y)+T.f);
   const tilt=TILT.k>0,nes=!!RETRO.nes,B=msMask(),D=MM.s||(MM.s=document.createElement('canvas')),dg=MM.sg||(MM.sg=D.getContext('2d'));if(D.width<cw||D.height<ch){D.width=Math.max(D.width,cw);D.height=Math.max(D.height,ch)}
   const pz=FMIST.poison&&M.pz,F=pz?FMIST.fall.pz:FMIST.fall.calm,L=FMIST.lv;let any=0;d.fill(0);
@@ -9668,7 +9669,7 @@ function msBank(G,M){if(TILT.k>0&&RETRO.nes&&fmGL())return;/* tilted, the graphi
 function fmGL(){return typeof TGL!=='undefined'&&TGL.gl&&!TGL.bad&&TGL.on}
 function fmTiltOn(){return typeof gard!=='undefined'&&gard&&fmOn(gard)&&FOREST_MIST&&gard.mist&&gard.mist.length&&RETRO.nes}
 function fmGeo(G){const key=G.mist.length+'|'+JSON.stringify(FMIST.sl)+'|'+W;if(G._fmg&&G._fmg.key===key)return G._fmg;const out=[],rng=[],S=FMIST.sl,L=LDG;
-  for(const M of G.mist){if(M.dr)continue;const hw=M.w*FMIST.spread,up=M.d*1.1,dn=10/16,on=msGround(M),fk=Math.floor(M.x)+Math.floor(M.y)*W,e=L?L.E[fk]:0,s0=out.length/10;
+  for(const M of G.mist){if(M.dr)continue;const hw=M.w*FMIST.spread,up=M.d*FMIST.deep,dn=10/16,on=msGround(M),fk=Math.floor(M.x)+Math.floor(M.y)*W,e=L?L.E[fk]:0,s0=out.length/10;
     for(let gy=Math.floor(M.y-up);gy<=Math.floor(M.y+dn);gy++)for(let cx=Math.floor(M.x-hw);cx<=Math.floor(M.x+hw);cx++){
       const nx=Math.max(cx,Math.min(cx+1,M.x)),ny=Math.max(gy,Math.min(gy+1,M.y)),ex=(nx-M.x)/hw,ay=ny-M.y,ey=ay<0?ay/up:ay/dn;if(1-ex*ex-ey*ey<=0)continue;/* wholly outside the oval */
       if(!on(cx+.5,gy+.5)||!gInMap(cx+.5,M.y))continue;
@@ -9676,7 +9677,7 @@ function fmGeo(G){const key=G.mist.length+'|'+JSON.stringify(FMIST.sl)+'|'+W;if(
     const n=out.length/10-s0;if(n)rng.push([s0,n,M])}
   return G._fmg={key,V:new Float32Array(out),rng,up:0}}
 function fmProg(gl){let F=fmProg.F;if(F)return F;const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(o));return o},p=gl.createProgram(),f=n=>(+n).toFixed(4);
-  const lay=FMIST.layers.map(([sc,vx,vy,wt,sd])=>`n+=${f(wt)}*vn(vec2(vG.x*${f(sc)}+uW*${f(vx)},vG.y*${f(sc*1.6)}+uW*${f(vy)}),${f(sd)});`).join('');
+  const lay=FMIST.layers.map(([sc,vx,vy,wt,sd])=>`n+=${f(wt)}*vn(vec2(vG.x*${f(sc*FMIST.long)}+uW*${f(vx)},vG.y*${f(sc*1.6)}+uW*${f(vy)}),${f(sd)});`).join('');
   gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec3 aP;attribute vec2 aG;attribute float aS;attribute vec4 aB;uniform mat4 uM;uniform vec2 uBi;uniform vec3 uH;varying vec2 vG;varying float vS;varying vec4 vB;void main(){vec3 s=vec3(aP.x+uH.x*aP.z,aP.y+uH.y*aP.z,uH.z*aP.z);gl_Position=uM*vec4(s,1.);vec4 b=uM*vec4(s.xy+uBi,s.z,1.);gl_Position.z=b.z/b.w*gl_Position.w;vG=aG;vS=aS;vB=aB;}'));
   gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 vG;varying float vS;varying vec4 vB;uniform float uA,uW,uGr;uniform vec4 uL;uniform vec4 uT;
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -9690,7 +9691,7 @@ gl_FragColor=uA>.5?vec4(0.,0.,24./255.,0.):vec4(110./255.,(180.+12.*k)/255.,0.,1
 /* into the keep mask's frame (bound, its depth already laid by the mask pass); bx, by: the cards' pull toward the camera; UX..UZ the camera's up (heights lean along it) */
 function fmTiltDraw(gl,Mx,bx,by,UX,UY,UZ){const G=TGL,F=fmProg(gl);if(F.bad)return;const geo=fmGeo(gard);if(!geo.rng.length)return;
   const tz=LX>-100&&state==='play',TR=NTR*.84,rr=TR*.875*(1+(TLD.on?TLD.of:0))+.2,runs=[];
-  for(const[s0,n,M]of geo.rng){if(tz){const ddx=Math.max(0,Math.abs(LX-M.x)-M.w*FMIST.spread),ddy=LY<M.y-M.d*1.1?M.y-M.d*1.1-LY:LY>M.y+.7?LY-M.y-.7:0;if(ddx*ddx+ddy*ddy>rr*rr)continue}/* past the torch's reach: not drawn */
+  for(const[s0,n,M]of geo.rng){if(tz){const ddx=Math.max(0,Math.abs(LX-M.x)-M.w*FMIST.spread),ddy=LY<M.y-M.d*FMIST.deep?M.y-M.d*FMIST.deep-LY:LY>M.y+.7?LY-M.y-.7:0;if(ddx*ddx+ddy*ddy>rr*rr)continue}/* past the torch's reach: not drawn */
     const r=runs[runs.length-1];if(r&&r[0]+r[1]===s0)r[1]+=n;else runs.push([s0,n])}
   if(!runs.length)return;gl.useProgram(F.p);gl.bindBuffer(gl.ARRAY_BUFFER,F.b);if(F.geo!==geo){gl.bufferData(gl.ARRAY_BUFFER,geo.V,gl.STATIC_DRAW);F.geo=geo}
   const st=40;for(const[a,n,o]of[[F.P,3,0],[F.G,2,12],[F.S,1,20],[F.B,4,24]])if(a>=0){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,st,o)}
