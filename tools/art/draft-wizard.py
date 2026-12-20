@@ -161,15 +161,21 @@ def pack(g,dy):
                         if 0<=X<32 and 0<=Y<28 and (X,Y) not in seen and g[Y][X] in 'Ll':seen.add((X,Y));st.append((X,Y))
                 comps.append(comp)
                 if len(comp)>len(best):best=comp
-    # the whole pack: every brown patch inside the biggest one's box (its strap lines split it into pieces), not his hands out at his side
-    x0=min(a for a,b2 in best)-4;x1=max(a for a,b2 in best)+4;y0=min(b2 for a,b2 in best)-4;y1=max(b2 for a,b2 in best)+4
-    P_=set(q for c2 in comps if all(x0<=a<=x1 and y0<=b2<=y1 for a,b2 in c2) for q in c2);pk=set(P_)
+    # the whole pack: the biggest brown patch and every patch within 3 px of it, in turn (its strap lines split it into pieces),
+    # not his hands out at his side
+    keep=[best];rest=[c2 for c2 in comps if c2 is not best];grew=True
+    while grew:
+        grew=False
+        for c2 in rest[:]:
+            if any(abs(a-x)<=3 and abs(b2-y)<=3 for a,b2 in c2 for k in keep for x,y in k):keep.append(c2);rest.remove(c2);grew=True
+    P_=set(q for c2 in keep for q in c2);pk=set(P_)
     for a,b2 in pk:
         for ex,ey in ((1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,1),(1,-1),(-1,-1)):
             X,Y=a+ex,b2+ey
             if 0<=X<32 and 0<=Y<28 and g[Y][X]=='K':P_.add((X,Y))
     out=copy(g)
-    for a,b2 in P_:out[b2][a]='C' if any(0<=a+ex<32 and 0<=b2+ey<31 and g[b2+ey][a+ex] in 'Cc' and (a+ex,b2+ey) not in P_ for ex,ey in ((1,0),(-1,0),(0,1),(0,-1))) else '.'
+    nb=lambda a,b2,cs:any(0<=a+ex<32 and 0<=b2+ey<31 and g[b2+ey][a+ex] in cs and (a+ex,b2+ey) not in P_ for ex,ey in ((1,0),(-1,0),(0,1),(0,-1)))
+    for a,b2 in P_:out[b2][a]='C' if nb(a,b2,'Cc') else '.' if nb(a,b2,'.') or not 0<a<31 else 'K'   # inside his outline a gap is outline, never a hole
     for a,b2 in P_:
         if 0<=b2+dy<28:out[b2+dy][a]=g[b2][a]
     return out
