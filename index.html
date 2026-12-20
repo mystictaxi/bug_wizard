@@ -600,30 +600,38 @@ function genMap0(){daisLift=null;flOv=null;OUTM=null;solid=new Uint8Array(N);L1C
 
 // ---------- room floors: each a tileable 64x64-texel (4x4 tile) pattern, kept dark and cold so the lighting stays in charge ----------
 const FLOORK=['flag','run','brick','dirt','plank','drain','checker','tile','cobble','inlaid','nave','turf','path','litter','mud','water','litter1','litter2','litter3'];/* new kinds go on the end: indices are stored per tile */
-/* cobblestones (every cobbled floor, in and out): small round stones set in dark earth, NES style: each stone one flat tone with a lit rim on
-   its top-left and a dark step on its bottom-right, the earth showing black between them, a few gone. Stones sit on a jittered 8 px grid of
-   the 64 px tile (path: a little smaller and looser). The texture keeps which stone each pixel is (c.cob), so where the cobbles end the
-   edge tile leaves out the stones cut by the edge and a few more (cobEdge): the paving ends in whole stones, never a straight cut */
-const CBS={cobble:{n:6,rx:[4.2,5.6],ry:[3.7,4.7],j:1.4,gone:.04},path:{n:7,rx:[3.6,4.8],ry:[3.1,4],j:1.4,gone:.08},drop:.25/* edge tiles: share of the uncut stones also left out */,
+/* flagstones (every cobbled floor, in and out): big flat slabs of many shapes set in dark earth, NES style: each slab one flat tone with a lit
+   rim on its top-left and a dark step on its bottom-right, the earth showing black in the joints, a few gone. The slabs are the cells of a
+   wrapped Voronoi pattern over the 64 px tile (seeds thrown at random, each with its own room K.d*K.v, so big slabs lie among small ones and
+   outlines vary: long, squat, four- to seven-sided); a joint is where a pixel is nearly as close to a second seed (path: smaller, looser, more gone). Distances run a little longer
+   north-south so the slabs lie flat in the 3/4 view. The texture keeps which slab each pixel is (c.cob), so where the paving ends every
+   slab that would be cut is left out, and a few more beside the edge (drawFloorTex, cobEdge): it ends in whole stones, never a straight cut */
+const CBS={cobble:{d:12.5,v:[.7,1.4],j:[1.3,2.1],gone:.03},path:{d:10.5,v:[.7,1.35],j:[1.4,2.4],gone:.07},sy:1.25/* north-south stretch of distance */,drop:.25/* edge tiles: share of the whole slabs also left out */,
   T:[8,18,44,62]/* brightness: earth, dark side, stone, lit rim */};
-function cobTex(kind,c,D,S,rn){const K=CBS[kind],st=[],cs=S/K.n;for(let j=0;j<K.n;j++)for(let i=0;i<K.n;i++){const rx=K.rx[0]+rn()*(K.rx[1]-K.rx[0]),ry=K.ry[0]+rn()*(K.ry[1]-K.ry[0]);
-    st.push({x:i*cs+cs/2+(rn()-.5)*2*K.j+((j&1)?cs/2:0),y:j*cs+cs/2+(rn()-.5)*2*K.j,rx,ry,t:rn()<.5?0:-4,gone:rn()<K.gone})}
-  const id=new Int16Array(S*S).fill(-1),wrap=v=>((v%S)+S)%S;
-  st.forEach((s,q)=>{if(s.gone)return;s.x0=1e9;s.x1=-1e9;s.y0=1e9;s.y1=-1e9;for(let y=Math.floor(s.y-s.ry);y<=s.y+s.ry;y++)for(let x=Math.floor(s.x-s.rx);x<=s.x+s.rx;x++){const ex=(x+.5-s.x)/s.rx,ey=(y+.5-s.y)/s.ry;if(ex*ex+ey*ey>1)continue;
-    id[wrap(x)+wrap(y)*S]=q;s.x0=Math.min(s.x0,x);s.x1=Math.max(s.x1,x);s.y0=Math.min(s.y0,y);s.y1=Math.max(s.y1,y)}});
+function cobTex(kind,c,D,S,rn){const K=CBS[kind],st=[],wrap=v=>((v%S)+S)%S,dd=(ax,ay,bx,by)=>{let dx=Math.abs(ax-bx),dy=Math.abs(ay-by);dx=Math.min(dx,S-dx);dy=Math.min(dy,S-dy)*CBS.sy;return Math.hypot(dx,dy)};
+  for(let t=0;t<4000;t++){const x=rn()*S,y=rn()*S,r=K.d*(K.v[0]+rn()*(K.v[1]-K.v[0]));if(st.every(s=>dd(s.x,s.y,x,y)>=(s.r+r)/2))st.push({x,y,r,g:K.j[0]+rn()*(K.j[1]-K.j[0]),t:rn()<.5?0:-4,gone:rn()<K.gone})}
+  const id=new Int16Array(S*S).fill(-1);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){let a=1e9,b=1e9,q=-1;st.forEach((s,i)=>{const d=dd(s.x,s.y,x+.5,y+.5);if(d<a){b=a;a=d;q=i}else if(d<b)b=d});
+    const s=st[q];if(s.gone||b-a<s.g)continue;id[x+y*S]=q;
+    const ux=x-s.x>S/2?x-S:x-s.x<-S/2?x+S:x,uy=y-s.y>S/2?y-S:y-s.y<-S/2?y+S:y,tk=(ux>>4)+','+(uy>>4);/* the tiles it covers, in the slab's own unwrapped frame */
+    s.tc=s.tc||new Set();s.tc.add(tk)}
+  st.forEach(s=>{s.tl=[...(s.tc||[])].map(t=>t.split(',').map(Number))});
   const T=CBS.T,col=L=>[L*.66,L*.75,Math.min(255,L*1.59)];
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const q=id[x+y*S],o=(x+y*S)*4;let L=T[0];if(q>=0){const s=st[q],at=(a,b)=>id[wrap(a)+wrap(b)*S]===q;
-      L=T[2]+s.t;if(!at(x-1,y-1)||!at(x-1,y)&&!at(x,y-1))L=T[3]+s.t;else if(!at(x+1,y+1)||!at(x+1,y)||!at(x,y+1)||!at(x+1,y+2)&&!at(x,y+2))L=T[1]+s.t/* lit rim top-left, a two-pixel dark crescent bottom-right */}
+      L=T[2]+s.t;if(!at(x-1,y-1)||!at(x-1,y)&&!at(x,y-1))L=T[3]+s.t;else if(!at(x+1,y+1)||!at(x+1,y)||!at(x,y+1)||!at(x+1,y+2)&&!at(x,y+2))L=T[1]+s.t/* lit rim top-left, a two-pixel dark step bottom-right */}
     else if(((x*7+y*13)%23)===0)L=T[0]+5;/* a grain of grit in the earth */
     const v=col(L);D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255}
   c.cob={id,st,S,earth:col(T[0])}}
-/* an edge tile of cobbles (tx,ty: its place in the 64 px repeat; m: bit 1 N, 2 E, 4 S, 8 W where the cobbles stop; h: the spot's hash):
-   the stones that reach over a stopping side are left out, and some others, the earth showing; cached */
-function cobEdge(c,tx,ty,m,h){const k=tx+','+ty+','+m+','+(h&7);c.ce=c.ce||new Map();let e=c.ce.get(k);if(e)return e;const C=c.cob,S=C.S,x0=tx*16,y0=ty*16;
+/* which slabs a tile of the repeat holds, each with the tiles it covers (offsets from this one) and the tile its seed is in (to name the
+   slab in the world, so every tile it covers agrees on it); cached */
+function cobSlabs(c,tx,ty){const C=c.cob,k=tx+ty*4;C.sl=C.sl||[];if(C.sl[k])return C.sl[k];const seen=new Set(),r=[];
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const q=C.id[tx*16+x+(ty*16+y)*C.S];if(q<0||seen.has(q))continue;seen.add(q);const s=C.st[q];
+    const[a,b]=s.tl.find(([a,b])=>(a&3)===tx&&(b&3)===ty);r.push({q,rel:s.tl.map(([u,v])=>[u-a,v-b]),sd:[Math.floor(s.x/16)-a,Math.floor(s.y/16)-b]})}
+  return C.sl[k]=r}
+/* a tile of the paving with some slabs left out (the earth showing); cached by the slabs dropped */
+function cobEdge(c,tx,ty,drop){const k=tx+','+ty+':'+drop.join(',');c.ce=c.ce||new Map();let e=c.ce.get(k);if(e)return e;const C=c.cob,S=C.S,x0=tx*16,y0=ty*16;
   e=document.createElement('canvas');e.width=e.height=16;const g=e.getContext('2d');g.drawImage(c,x0,y0,16,16,0,0,16,16);const im=g.getImageData(0,0,16,16),D=im.data;
-  const drop=new Set();for(let y=0;y<16;y++)for(let x=0;x<16;x++){const q=C.id[(x0+x)+(y0+y)*S];if(q<0||drop.has(q))continue;const s=C.st[q];
-    const cut=(m&1&&s.y0<y0)||(m&2&&s.x1>x0+15)||(m&4&&s.y1>y0+15)||(m&8&&s.x0<x0),r=(((q*2654435761)^(h*40503))>>>0)%100;if(cut||r<CBS.drop*100)drop.add(q)}
-  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const q=C.id[(x0+x)+(y0+y)*S];if(q>=0&&drop.has(q)){const o=(x+y*16)*4;D[o]=C.earth[0];D[o+1]=C.earth[1];D[o+2]=C.earth[2]}}
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const q=C.id[(x0+x)+(y0+y)*S];if(q>=0&&drop.includes(q)){const o=(x+y*16)*4;D[o]=C.earth[0];D[o+1]=C.earth[1];D[o+2]=C.earth[2]}}
   g.putImageData(im,0,0);c.ce.set(k,e);return e}
 const WILDG=new Set(['litter','mud','water','litter1','litter2','litter3']),WILDI=new Set([...WILDG].map(f=>2+FLOORK.indexOf(f)));/* the forest grounds: no grass grows through them */
 function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data,MK=new Uint8Array(S*S);let h=7;for(const ch of kind)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
@@ -6477,10 +6485,14 @@ function drawFloorTex(i0,i1,j0,j1){if(!FLOORT)buildFloor();const fl=(i,j)=>{if(i
     if(blk>=0){ctx.drawImage(FLOORT[blk],0,0,64,64,x,y,TS*4,TS*4);continue}
     for(let r=0;r<4;r++){const j=by+r;if(j<j0||j>j1)continue;if(rt[r]>=0){ctx.drawImage(FLOORT[rt[r]],0,r*16,64,16,x,Y(j),TS*4,TS);continue}
       for(let q=0;q<4;q++){const i=bx+q;if(i<i0||i>i1)continue;const t=fl(i,j);if(t>=0)ctx.drawImage(FLOORT[t],q*16,r*16,16,16,X(i),Y(j),TS,TS)}}}
-  // cobbles end in whole stones: an edge tile (another floor beside it, not a wall) leaves out the stones its edge would cut (cobEdge)
-  {const u=Math.max(1,Math.round(TS/16));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const tt=fl(i,j);if(tt<0||!FLOORT[tt].cob)continue;let m=0;
-    [[0,-1],[1,0],[0,1],[-1,0]].forEach(([dx,dy],b)=>{const n=fl(i+dx,j+dy),ii=i+dx,jj=j+dy;if(n!==tt&&(n>=0||ii<0||jj<0||ii>=W||jj>=H||solid[ii+jj*W]!==1))m|=1<<b});
-    if(m)ctx.drawImage(cobEdge(FLOORT[tt],i&3,j&3,m,(i*73856093^j*19349663)>>>0),X(i),Y(j),TS,TS)}}
+  // the paving ends in whole stones: near where it stops (another floor beside it, not a wall), a slab that runs onto a tile of anything else is
+  // left out in every tile it covers, and a share of the slabs touching an edge tile too (named by its seed's world tile, so its tiles agree)
+  {const stop=(i,j,tt)=>{const n=fl(i,j);return n!==tt&&(n>=0||i<0||j<0||i>=W||j>=H||solid[i+j*W]!==1)},edge=(i,j,tt)=>stop(i+1,j,tt)||stop(i-1,j,tt)||stop(i,j+1,tt)||stop(i,j-1,tt);
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const tt=fl(i,j);if(tt<0||!FLOORT[tt].cob)continue;let near=false;
+      for(let dy=-2;dy<=2&&!near;dy++)for(let dx=-2;dx<=2;dx++)if(stop(i+dx,j+dy,tt)){near=true;break}if(!near)continue;
+      const drop=[];for(const sl of cobSlabs(FLOORT[tt],i&3,j&3)){const r=(((sl.q*2654435761)^(((i+sl.sd[0])*73856093^(j+sl.sd[1])*19349663)*40503))>>>0)%100;
+        if(sl.rel.some(([dx,dy])=>stop(i+dx,j+dy,tt))||r<CBS.drop*100&&sl.rel.some(([dx,dy])=>edge(i+dx,j+dy,tt)))drop.push(sl.q)}
+      if(drop.length)ctx.drawImage(cobEdge(FLOORT[tt],i&3,j&3,drop),X(i),Y(j),TS,TS)}}
   // the forest's grounds never meet in a tile's straight edge: litter, mud or water reaches 0-3 art px into the tile beside it, column by column
   // (fixed per spot, sampled at the same world pixel), so the border is ragged. Between two of them the later kind reaches (water into mud into litter).
   // Castle floors (no wild ground on either side) are left exactly as they were.
