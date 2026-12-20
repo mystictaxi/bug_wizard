@@ -35,13 +35,16 @@ function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.
 function tfAdd(x,y,fn,hw,ht,hb,o){if(Math.hypot(x-P.x,y-P.y)<TFL.R)TILT.bb.push(Object.assign({x,y,fn,hw,ht,hb},o))}
 /* the garden's rows while free: only the fallen leaves lie flat in the floor; everything else stands on cards, queued once */
 function tfGardenRow(j,i0,i1,j0){const T=TILT;if(!T.bbQ){T.bbQ=1;tfQueue()}ctx.save();ctx.imageSmoothingEnabled=false;if(LDG&&tglOk())ldgDrawRow(j,i0,i1,j0)/* real heights: the rock faces go into the ground image, laid on the walls (tilt-gl.js) */;TFL.air=1;gDrawLeaves(j);TFL.air=0;if(fmOn(gard))gDrawMist(j,i0,i1);ctx.restore()}
+/* a tree's card fits its art (the art's canvas is 17 by 20 tiles, mostly empty: cards that size filled the atlas, drawn and sent to the graphics card every frame), with a tile spare round it for flames and beards */
+function tfTreeBox(T){const A=gTreeArt(T);if(A._tb)return A._tb;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of[A.c,...(A.sl||[]).map(S=>S.c)]){const b=c&&gBB(c);if(!b)continue;x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])}
+  if(x1<0)return A._tb=[9,13,4];return A._tb=[Math.max(A.ax-x0,x1-A.ax)/16+1,(A.ay-y0)/16+.5+1,Math.max(0,(y1-A.ay)/16-.5)+1]}
 function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),R.w/2+2,R.d+6,1);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
   if(!tglOk())/* the GL view builds the rim as a real ring (tglFount) */for(const F of G.founts||[]){const Ar=ftnArt(F);A(F.cx,F.cy,()=>{for(const j of Ar.byRow.keys())ftnDrawRow(F,j,-1e9,1e9)},FTN.R+3,FTN.R+6,FTN.R+2)}
   for(const S of G.statues)A(S.x+S.w/2,S.y+S.h,()=>(S.ftn?ftnDrawStatue:gDrawStatue)(S),S.w/2+2,S.h+7,1);for(const S of G.skel||[])A(S.x,S.y,()=>gDrawSkel(S),2,2,1);
   {const a=tfYaw(),fx=Math.sin(a),fy=-Math.cos(a),E=new Set(G.edgeT||[]),ES=tfEdgeS(G);/* the wood's wall: a trunk behind him (between him and the camera) is left out, or it would hide him */
-  for(const T of(G.edgeT||[]).concat(ES,G.trees)){if((E.has(T)||T.es)&&(T.x+.5-P.x)*fx+(T.y+1-P.y)*fy<-1)continue;A(T.x+.5,T.y+1,()=>{gDrawTree(T);for(const S of gTreeArt(T).sl)gDrawTree(T,S)},9,13,4)}}
+  for(const T of(G.edgeT||[]).concat(ES,G.trees)){if((E.has(T)||T.es)&&(T.x+.5-P.x)*fx+(T.y+1-P.y)*fy<-1)continue;const bx=tfTreeBox(T);A(T.x+.5,T.y+1,()=>{gDrawTree(T);for(const S of gTreeArt(T).sl||[])gDrawTree(T,S)},bx[0],bx[1],bx[2])}}
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
   if(draw.miteFn)for(const m of mites){if(m.dead||!SEEN(m.x,m.y,m))continue;if(m.kind==='milli'&&!m.skin&&m.tr){tfMilli(m,A);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1)}
   tfStriders(A);tfAir(A);
