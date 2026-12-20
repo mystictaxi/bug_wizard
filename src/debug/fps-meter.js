@@ -2,7 +2,7 @@
    the game's own work takes each frame (the rest is the browser and graphics card), and where that time goes: pfm(part,start) adds to a part
    (update, the world's drawing, the tilted view's cards and uploads, the CRT pass). Closed, the parts cost nothing but a flag check. */
 const PFM={fps:0,on:/(^|[#&])fps\b/.test(location.hash),a:{},d:null,FT:[],JT:[],last:0,shown:0};
-function pfm(k,t0){if(PFM.on)PFM.a[k]=(PFM.a[k]||0)+performance.now()-t0}function pfmT(){return PFM.on?performance.now():0}
+function pfm(k,t0){if(PFM.on)PFM.a[k]=(PFM.a[k]||0)+performance.now()-t0}/* laps through draw(): each lap's time goes to the part named */function pfmLap(k){if(!PFM.on)return;const t=performance.now();if(k&&PFM.lt)PFM.a[k]=(PFM.a[k]||0)+t-PFM.lt;PFM.lt=t}function pfmT(){return PFM.on?performance.now():0}
 function pfmBox(){let d=PFM.d;if(!d&&document.body){d=PFM.d=document.createElement('pre');d.style.cssText='position:fixed;left:6px;top:6px;z-index:99;margin:0;padding:3px 6px;background:#0b0c18cc;color:#c4c0f0;font:12px/1.35 monospace;pointer-events:none';document.body.appendChild(d)}return d}
 function pfmShow(on){PFM.on=on;PFM.a={};PFM.JT.length=0;PFM.shown=0}
 {const R0=window.requestAnimationFrame.bind(window);
