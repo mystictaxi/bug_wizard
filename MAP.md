@@ -191,8 +191,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/sight.js` | 22 | lightLv, sightClr, TRUNK_SH, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 87 | TILT, tiltPre, tdist, tiltPad, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
-| `render/tilt-free.js` | 128 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tfAdd, tfGardenRow, tfTreeBox, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
-| `render/tilt-gl.js` | 171 | TGL, tglOk, tglInit, tglTargets, tglOut, tglQuad, tglLay, tglHeights, tglMarginE, tglPos, tglElev, tglEnd, tglBack, tglCanopy, tglFount |
+| `render/tilt-free.js` | 122 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tfAdd, tfGardenRow, tfTreeBox, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
+| `render/tilt-gl.js` | 175 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglLay, tglHeights, tglMarginE, tglPos, tglElev, tglEnd, tglBack, tglCanopy, tglFount |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
 | `props/furniture-burning.js` | 67 | scorchRunner, runnerFire, RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
@@ -372,7 +372,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ui/bestiary.js` | 29 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
 | `ui/bestiary-ui.js` | 61 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, ovAct, ovMenu, endJoy, SPD, setSchem |
-| `ui/gamepad.js` | 51 | PAD, PAD_K, padKey, padOvItems, padOvFocus, padOvMove, padOvPress, padStep, padPick, padPoll |
+| `ui/gamepad.js` | 49 | PAD, PAD_K, padKey, padOvItems, padOvFocus, padOvMove, padOvPress, padStep, padPick, padPoll |
 | `modes/bench.js` | 15 | — |
 | `pub/opening.js` | 4 | — |
 | `pub/talk-lines.js` | 34 | TALK |

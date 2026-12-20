@@ -3,7 +3,7 @@
    A: action. B: bomb. X or RT: burn (held). Y: swap weapon. LB: shield. RB: low/top view. Start or Back: pause.
    Buttons are fed to the game as the matching keys, so every screen that reads the keyboard (pause panel, cart ride,
    talk, game over) works as it does with keys; the stick's analog push goes straight into the move (PAD.ix/iy). */
-const PAD={on:0,ix:0,iy:0,dead:.22,turn:1/* right stick: camera turn at full push, x TFL.spd */,held:{},rep:{},foc:null,last:0,
+const PAD={on:0,ix:0,iy:0,dead:.22,held:{},rep:{},foc:null,last:0,
   /* button index -> key in play */play:{0:'e',1:' ',2:'q',7:'q',3:'tab',4:'f',5:'y',9:'escape',8:'escape',12:'arrowup',13:'arrowdown',14:'arrowleft',15:'arrowright'},
   /* in the pause panel and the game-over card */menu:{0:'enter',1:'escape',9:'escape',8:'escape',12:'arrowup',13:'arrowdown',14:'arrowleft',15:'arrowright'}};
 const PAD_K={arrowup:'ArrowUp',arrowdown:'ArrowDown',arrowleft:'ArrowLeft',arrowright:'ArrowRight',tab:'Tab',escape:'Escape',enter:'Enter'};
@@ -24,11 +24,9 @@ function padPoll(now){requestAnimationFrame(padPoll);const gp=padPick();
   const dt=Math.min(.05,(now-(PAD.last||now))/1000);PAD.last=now;
   if(!gp){if(PAD.on){PAD.on=0;PAD.ix=PAD.iy=0;for(const b in PAD.held)padKey('keyup',PAD.held[b]);PAD.held={}}return}PAD.on=1;
   const ax=i=>{const v=gp.axes[i]||0;return Math.abs(v)<PAD.dead?0:(v-Math.sign(v)*PAD.dead)/(1-PAD.dead)},bt=i=>{const b=gp.buttons[i];return!!b&&(b.pressed||b.value>.5)};
-  const lx=ax(0),ly=ax(1),rx=ax(2),ovOn=!ov.classList.contains('hide'),play=state==='play'&&!ovOn;
+  const lx=ax(0),ly=ax(1),ovOn=!ov.classList.contains('hide'),play=state==='play'&&!ovOn;
   /* the move: analog, read by update() beside the touch stick */
   PAD.ix=play?lx:0;PAD.iy=play?ly:0;
-  /* right stick: turns the camera round him while the low view is on (outdoors); switching views is RB only */
-  if(play&&rx&&typeof TILT!=='undefined'&&TILT.free&&TILT.to&&TILT.k>=.999){TFL.yaw+=rx*TFL.spd*PAD.turn*dt;tfFace()}
   if(ovOn&&state!=='play'){/* a card is up: move the highlight, A presses, B / Start back out */
     for(const b in PAD.held){padKey('keyup',PAD.held[b]);delete PAD.held[b]}
     const sx=Math.abs(lx)>.5?Math.sign(lx):0,sy=Math.abs(ly)>.5?Math.sign(ly):0;

@@ -6,7 +6,7 @@
    The sprites are the same: a tree seen from the north still shows its south face. Bugs and he keep their facings (he turns with the camera). */
 const TFL={base:.35/* how far up a tuft its black foot edge reaches */,rimR:3.2/* torch rim on the grass: tiles */,rimC:'#d0783c',fd:[3,7,.28,.5]/* tufts this many tiles further than him go a step, two steps darker */,yaw:0,spd:2.4/* radians a second on the keys */,drag:.012/* radians a pixel dragged */,look:null,R:12/* tiles round him that get cards */,gR:10/* grass cards */,gNear:.6,lo:0/* 1: draw at art resolution and blow it up (tried Dec 19, looked odd; off) *//* no grass this close to the camera (of his distance) */,f0:11,f1:3,fe:2/* tiles of fade at the frame's sides *//* the floor fades to black from f0 tiles off, over f1 */};
 function tfYaw(){return TFL.yaw*TILT.k}
-function tfTick(dt){const T=TILT;if(!T.free){TFL.yaw=0;TFL.look=null;return}if(T.to&&T.k>=.999&&state==='play'){const tn=(keys.has('c')?1:0)-(keys.has('z')?1:0);if(tn){TFL.yaw+=tn*TFL.spd*dt;tfFace()}}
+function tfTick(dt){const T=TILT;if(!T.free){TFL.yaw=0;TFL.look=null;return}TFL.yaw=0/* the view always looks north (Dec 19: turning the camera was taken out); the yaw stays in the maths at 0 */;
   if(TFL.yaw>Math.PI)TFL.yaw-=2*Math.PI;if(TFL.yaw<-Math.PI)TFL.yaw+=2*Math.PI;if(T.k<=0)TFL.yaw=0}
 /* he turns with the camera: faces the way it looks (8 facings) */function tfFace(){if(Math.hypot(P.ix||0,P.iy||0)>.1)return;P.d8=((6+Math.round(tfYaw()/(Math.PI/4)))%8+8)%8}
 /* the stick and keys go the way the camera faces: up is forward */function tiltInput(ix,iy){const T=TILT;if(!T.free||!(T.k>0))return[ix,iy];const a=tfYaw(),c=Math.cos(a),s=Math.sin(a);return[ix*c-iy*s,ix*s+iy*c]}
@@ -51,7 +51,7 @@ function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;
   if(typeof rollers!=='undefined')for(const e of rollers)if(SEEN(e.x,e.y,e))A(e.x,e.y+.4,()=>drawRoller(e),2,2.9,.6)/* stood on the ball's bottom (.4 below its spot), or its lower half sank into the ground */;
   /* the grass and weeds stand too, each tuft on its own, rooted where it grows, so he sorts against every blade (gDrawGrass(j,i+1,i-1) draws tile i alone; its draws are caught, not drawn) */
   {const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R)),sv=ctx,rec=[],x0=X(0),y0=Y(0),tx=X(1)-x0,ty=Y(1)-y0;
-    ctx=new Proxy(sv,{get(o,k){if(k==='drawImage')return(...a)=>{if(a.length===5)rec.push(a)};const v=o[k];return typeof v==='function'?v.bind(o):v},set(o,k,v){o[k]=v;return true}});
+    const bd=TFL.bd||(TFL.bd=new Map()),rd=(...a)=>{if(a.length===5)rec.push(a)};ctx=new Proxy(sv,{get(o,k){if(k==='drawImage')return rd;const v=o[k];if(typeof v!=='function')return v;let f=bd.get(k);if(!f||f.o!==o){f=v.bind(o);f.o=o;bd.set(k,f)}return f/* bound once, not on every call */},set(o,k,v){o[k]=v;return true}});
     const svK=typeof CMK!=='undefined'?CMK:null;CMK=null/* the flowers' keep marks go with their cards */;try{for(let j=j0;j<=j1;j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W;if(G.grass[k]||G.path[k]||(G.weed&&G.weed[k]))gDrawGrass(j,i+1,i-1)}}finally{ctx=sv;CMK=svK}
     for(const a of rec){const[im,x,y,w,h]=a;tfAdd((x+w/2-x0)/tx,(y+h-y0)/ty,()=>{tfTuft(im,x,y,w,h,(x+w/2-x0)/tx,(y+h-y0)/ty);if(im._fl)nesFlowerKeep(im,x,y,w,h)},w/2/tx+.05,h/ty+.05,.05,{grass:1,img:a})}}
   /* the mist: each bank its own card (the forest's lies flat on the ground instead: tfGardenRow) */if(G.mist&&!fmOn(G))for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
@@ -95,12 +95,6 @@ function tfEnd(){if(tglOk())return tglEnd();const T=TILT,p=T.p,m=T.main,w=p.w,h=
     const k=q.sc/u,dx=Math.round(q.x-b.hw*tsd*k),dy=Math.round(q.y-b.ht*tsd*k);B.drawImage(C,0,0,rw,rh,dx,dy,Math.round(rw*k),Math.round(rh*k))}
   m.save();m.setTransform(1,0,0,1,0,0);m.imageSmoothingEnabled=false;m.drawImage(T.lo,0,0,bw,bh,0,0,bw*u,bh*u);
   m.restore();T.kpx.setTransform(1,0,0,1,0,0);T.kpx.clearRect(0,0,w,h);T.kpx.drawImage(cv,0,0);return m}
-/* the phone: a drag on the right half of the view turns the camera (the left half keeps the stick) */
-cv.addEventListener('pointerdown',e=>{const T=TILT;if(e.pointerType==='mouse'||state!=='play'||!T.free||!T.to)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(x<r.width/2)return;
-  const hx=x-HUDX;if((hudCorner.b||[]).some(b=>hx>=b.x&&hx<=b.x+b.w&&y>=b.y&&y<=b.y+b.h))return;e.preventDefault();e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}TFL.look={id:e.pointerId,x}},{capture:true});
-cv.addEventListener('pointermove',e=>{const L=TFL.look;if(!L||e.pointerId!==L.id)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left;if(TILT.k>=.999){TFL.yaw+=(x-L.x)*TFL.drag;tfFace()}L.x=x},{capture:true});
-{const up=e=>{if(TFL.look&&e.pointerId===TFL.look.id)TFL.look=null};cv.addEventListener('pointerup',up,{capture:true});cv.addEventListener('pointercancel',up,{capture:true})}
-
 /* the forest's south wall while tilted: top-down it is only the canopy's treetops (drawn flat over everything, so it can't stand in the tilted view); tilted, trunks two deep like the other three sides, just past the last open row of each column */
 function tfEdgeS(G){if(!G.forest||!G.edgeT||!G.rect)return[];if(G.edgeTS&&G.edgeTS.S===solid)return G.edgeTS;const L=[],[rx,ry,rw,rh]=G.rect,rn=gRng(rx*31+rw*977+rh*13+7),TS0=[11,23,37,41,53,67,71,89,97,103,113,127,131,151,163,173],TK=[1,2,5,9,13];L.S=solid;
   for(let d=0;d<2;d++)for(let x=rx-3;x<rx+rw+3;x+=2+Math.floor(rn()*2)){const cx=Math.max(0,Math.min(W-1,x));let ys=-1;for(let y=H-1;y>=0;y--)if(solid[cx+y*W]!==12){ys=y;break}const j=Math.floor(rn()*2),s=TS0[TK[Math.floor(rn()*TK.length)]];if(ys<ry)continue;
