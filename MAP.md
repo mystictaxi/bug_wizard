@@ -192,7 +192,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/sight.js` | 22 | lightLv, sightClr, TRUNK_SH, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 89 | TILT, tiltPre, tdist, tiltPad, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
-| `render/tilt-free.js` | 140 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
+| `render/tilt-free.js` | 158 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
 | `render/tilt-gl.js` | 213 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglLay, tglHeights, tglFace, tglWallTex, tglMarginE, tglPos, tglElev, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
@@ -229,7 +229,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-cache.js` | 62 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, FLC_CH, floorChunk, floorCached |
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
 | `ui/inv-panel.js` | 75 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invHit, hudCorner |
-| `render/draw.js` | 288 | drawPickOrb, MMC, mmWin, mmCol, draw |
+| `render/draw.js` | 286 | drawPickOrb, MMC, mmWin, mmCol, draw |
 | `render/draw-player.js` | 265 | WIZ_SHORT, HERO, heroSet, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |
 | `render/draw-world.js` | 111 | drawSolids, drawRims, drawDoorways, drawClosets, drawWallFront, furnStands, furnDark |
@@ -311,7 +311,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
 | `outdoors/garden-art.js` | 331 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, ROCK_OFF_FOREST, ROCK_TWIN, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 113 | GRS, nesBig, NGR, NGR_DEAD, nesTuftDraw, nesLv, nesBake, nesFlowerKeep, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gArtSpan, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
-| `render/nes-flat-art.js` | 101 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, NES_GMO, waterMaskOf, waterKeep, nesEyeKeep, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, BAR_RED |
+| `render/nes-flat-art.js` | 103 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, NES_GMO, waterMaskOf, waterKeep, nesEyeKeep, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, fbarDraw, BAR_RED |
 | `outdoors/garden-draw.js` | 153 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, NLEAF, gDrawLeavesN, BAY4, gDrawSkel, drawGardenRow, gMistIn, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, SPECK_R, gardenOcc, gardenDrips |
 | `render/wind-sway.js` | 45 | WIND_SWAY, swayOff, swaySpr, swayBend, swayTip, swaySet, swayRow, leafFlutter, leafSet, leafBeat |
 | `debug/sway-test.js` | 26 | SWAYTEST, SWT_PL, swtWind, swtTip, swayTestDraw, swayTestPin |
@@ -360,7 +360,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/salamander.js` | 106 | salas, SL, SL_RAMP, SL_WALK, salParts, SL_COLS, salCol, salSpot, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, salaQueue |
 | `creatures/beetle-mount.js` | 105 | mounts, MT, MT_RAMP, MT_WALK, mtParts, MT_COLS, mtGrid, mtArt, mountAt, drawMount, mountQueue, mountUnder, mountReins, mountRider, mountOver, mountNoGo, mountTileAt, mountKeepDry, MT_HOP, mountHop, mountPlace, mountAct, mountOn, mountOff, mountFoes, mountTick, mountCrush |
 | `creatures/eye-roller.js` | 118 | rollers, RL, RL_RAMP, RL_SPK, RL_TILT, rolParts, RL_W, RL_COLS, rolGrid, rolArt, drawRoller, rollerQueue, rolFree, rollerLive, rolWatched, hurtRoller, rollerPlace, rolMove, rolRing, rolBored, rolGo, rolStudio, rollerUpdate |
-| `creatures/undead/skull-chain.js` | 490 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_SPOT, skullSpots, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, SK_FLEE, skullFlee, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
+| `creatures/undead/skull-chain.js` | 494 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_SPOT, skullSpots, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueOut, skullTongueTip, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, SK_FLEE, skullFlee, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
 | `creatures/undead/skull-burp.js` | 45 | SK_BURP, skGas, SKG_COL, skGasA, skGasR, skGasIn, skullBurp, skullBurpTell, skGasTick, skGasQueue, top0, skGasDraw |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
 | `render/lights.js` | 57 | drawLights, dodgeOp, drawLights0, dkLift, lastPoly |

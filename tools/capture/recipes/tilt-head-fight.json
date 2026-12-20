@@ -1,0 +1,34 @@
+{
+  "title": "Tilt: the head mid-fight (tongue out, boss bar) and a hurt ghoul's bar",
+  "map": "crypt",
+  "look": "nes",
+  "view": "full",
+  "window": [
+    1920,
+    1080
+  ],
+  "zoom": 0.5,
+  "setup": "seenMap.fill(1);window.SKS=skullSpots();skullWakes=()=>false;",
+  "each": "{const e=skulls[0];const s=SKS[0];e.x=s[0];e.y=s[1];e.seen=1;e.dir=0;e.yaw=0;e.hp=e.max*.6;P.hp=P.max=999;P.d8=6;P.face=6;P.x=e.x+1;P.y=e.y+6;camX=P.x;camY=P.y;ghouls.length=Math.min(ghouls.length,1);if(ghouls[0]){const g=ghouls[0];g.x=P.x-3;g.y=P.y+1;g.hp=g.max*.5;g.st='walk'}}",
+  "rows": [
+    {
+      "label": "tongue lashing at him",
+      "js": "{const e=skulls[0];e.st='lash';e.k=.1;e.la=Math.atan2(P.y-.2-e.y,P.x-e.x);e.tl=4.5}"
+    },
+    {
+      "label": "tongue out to the side",
+      "js": "{const e=skulls[0];e.st='lash';e.k=.1;e.la=Math.atan2(2.5,4);e.tl=5}"
+    }
+  ],
+  "cols": [
+    {
+      "label": "tilted",
+      "js": "setUnlit(0);TILT.to=1;TILT.u=1;TILT.dur=1e9"
+    },
+    {
+      "label": "top-down",
+      "js": "setUnlit(0);TILT.to=0;TILT.u=0;TILT.k=0"
+    }
+  ],
+  "settle": 4
+}
