@@ -85,7 +85,7 @@ gl_FragColor=uA>.5?vec4(0.,0.,24./255.,0.):vec4(110./255.,(180.+12.*k)/255.,0.,1
   const U=n=>gl.getUniformLocation(p,n),A=n=>gl.getAttribLocation(p,n);return fmProg.F={p,b:gl.createBuffer(),P:A('aP'),G:A('aG'),S:A('aS'),B:A('aB'),M:U('uM'),Bi:U('uBi'),H:U('uH'),A:U('uA'),W:U('uW'),Gr:U('uGr'),L:U('uL'),T:U('uT'),F:U('uF'),Fg:U('uFg'),geo:null}}
 /* into the keep mask's frame (bound, its depth already laid by the mask pass); bx, by: the cards' pull toward the camera; UX..UZ the camera's up (heights lean along it) */
 function fmTiltDraw(gl,Mx,bx,by,UX,UY,UZ){const G=TGL,F=fmProg(gl);if(F.bad)return;const geo=fmGeo(gard);if(!geo.rng.length)return;
-  const tz=LX>-100&&state==='play',TR=NTR*.84/* the same torch reach as the ground's light (the tilted view's widened one), so mist darkens where the grass does; the far haze ends it like the ground */,rr=TR*.875*(1+(TLD.on?TLD.of:0))+.2,runs=[];
+  const tz=LX>-100&&state==='play',TR=NTR/* the same torch reach as the ground's light (the tilted view's widened one), so mist darkens where the grass does; the far haze ends it like the ground */,rr=TR*.875*(1+(TLD.on?TLD.of:0))+.2,runs=[];
   for(const[s0,n,M]of geo.rng){if(tz){const ddx=Math.max(0,Math.abs(LX-M.x)-M.w*FMIST.spread),ddy=LY<M.y-M.d*FMIST.deep?M.y-M.d*FMIST.deep-LY:LY>M.y+.7?LY-M.y-.7:0;if(ddx*ddx+ddy*ddy>rr*rr)continue}/* past the torch's reach: not drawn */
     const r=runs[runs.length-1];if(r&&r[0]+r[1]===s0)r[1]+=n;else runs.push([s0,n])}
   if(!runs.length)return;gl.useProgram(F.p);gl.bindBuffer(gl.ARRAY_BUFFER,F.b);if(F.geo!==geo){gl.bufferData(gl.ARRAY_BUFFER,geo.V,gl.STATIC_DRAW);F.geo=geo}
