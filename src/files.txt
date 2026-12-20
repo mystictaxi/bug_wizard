@@ -207,6 +207,7 @@ creatures/undead/ghoul.js
 creatures/undead/ghoul-pack.js
 creatures/pixel-model.js
 creatures/sprite-sheet.js
+player/wizard.js
 creatures/bugs/dragonfly.js
 creatures/eye_bat.js
 creatures/bugs/dragonfly-boss.js
