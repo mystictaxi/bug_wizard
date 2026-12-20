@@ -4,8 +4,10 @@ function lightLv(x,y){if(UNLIT)return 1;// how much of the darkness overlay is l
   for(const l of lastLs){const cl=l[5];if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0+1||y>cl.y1))continue;const dd=Math.hypot(l[0]-x,l[1]-y);if(dd<l[2])keep*=1-l[3]*(1-dd/l[2])}
   return 1-keep}
 function sightClr(x0,y0,x1,y1){if(UNLIT)return true;if(CEYE&&x0===P.x&&y0===P.y&&(CEYE.open||sightClr0(CEYE.x,CEYE.y,x1,y1)))return true;/* a scene's camera torch: seen from there too */return sightClr0(x0,y0,x1,y1)}
+/* the forest's tree trunks throw the torch's shadow like the abbey's and castle's columns: their trunk tiles (solid 11 at a tree's foot) block the light */
+const TRUNK_SH=0/* in progress: off until its shadows read right */;function trunkM(){const G=typeof gard!=='undefined'&&gard;if(!TRUNK_SH||!G||!G.trees||!G.forest)return null;if(G.trM&&G.trM.n===G.trees.length&&G.trM.s===solid)return G.trM;const m=new Uint8Array(W*H);for(const t of G.trees){const fx=Math.floor(t.x),fy=Math.floor(t.y);for(let dy=-1;dy<=0;dy++)for(let dx=-1;dx<=1;dx++){const x=fx+dx,y=fy+dy;if(x>=0&&y>=0&&x<W&&y<H&&solid[x+y*W]===11)m[x+y*W]=1}}m.n=G.trees.length;m.s=solid;return G.trM=m}
 function sightClr0(x0,y0,x1,y1){// same blockers as the light polygons (visPoly)
-  const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.25);for(let q=1;q<n;q++){const v=solid[Math.floor(x0+(x1-x0)*q/n)+Math.floor(y0+(y1-y0)*q/n)*W];if(v===1||v===6||v===4||v===7)return false}return true}
+  const TM=trunkM(),d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.25);for(let q=1;q<n;q++){const k=Math.floor(x0+(x1-x0)*q/n)+Math.floor(y0+(y1-y0)*q/n)*W,v=solid[k];if(v===1||v===6||v===4||v===7||(TM&&TM[k]&&k!==Math.floor(x1)+Math.floor(y1)*W))return false}return true}
 function faceSeen(x,wy){if(UNLIT)return true;// a wall face is seen only from its own side: the floor at its foot (row wy) must be in the player's line of sight
   return sightClr(P.x,P.y,x,wy+.05)}
 function pushRoundCols(e,r){// outdoors: the round plinth is drawn wider than its square of solid tiles: keep the player's cloak off it at the sides (a box round the drawn base, out along the shortest way)

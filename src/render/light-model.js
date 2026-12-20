@@ -1,5 +1,5 @@
-function visPoly(x0,y0,R,n=150){const pts=[];for(let k=0;k<n;k++){const a=k/n*6.283,ca=Math.cos(a),sa=Math.sin(a);let d=0;
-    while(d<R){d+=.2;const x=x0+ca*d,y=y0+sa*d,tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H)break;const v=solid[tx+ty*W];if(v===1||v===6||v===4||v===7){d+=.45;break}}pts.push([x0+ca*Math.min(d,R),y0+sa*Math.min(d,R)])}return pts}
+function visPoly(x0,y0,R,n=150){const pts=[],TM=trunkM();for(let k=0;k<n;k++){const a=k/n*6.283,ca=Math.cos(a),sa=Math.sin(a);let d=0;
+    while(d<R){d+=.2;const x=x0+ca*d,y=y0+sa*d,tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H)break;const v=solid[tx+ty*W];if(v===1||v===6||v===4||v===7||(TM&&TM[tx+ty*W])){d+=.45;break}}pts.push([x0+ca*Math.min(d,R),y0+sa*Math.min(d,R)])}return pts}
 const isWall=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const v=solid[x+y*W];return v===1||v===6||v===12};
 // ONE LIGHT MODEL: everything that stands up from the floor (walls, props, rails, columns, furniture, doors) is lit with these same numbers, from wallLight
 // at its own foot (x,y) and height z: a darkness veil, flame warmth added on top, and for materials that aren't the walls' blue stone (wood, iron, cloth, brass)
