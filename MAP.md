@@ -191,8 +191,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/sight.js` | 22 | lightLv, sightClr, TRUNK_SH, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 87 | TILT, tiltPre, tdist, tiltPad, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
-| `render/tilt-free.js` | 123 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tfAdd, tfGardenRow, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
-| `render/tilt-gl.js` | 171 | TGL, tglOk, tglInit, tglTargets, tglOut, tglQuad, tglLay, tglHeights, tglMarginE, tglPos, tglElev, tglEnd, tglBack, tglCanopy, tglFount |
+| `render/tilt-free.js` | 126 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tfAdd, tfGardenRow, tfTreeBox, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
+| `render/tilt-gl.js` | 172 | TGL, tglOk, tglInit, tglTargets, tglOut, tglQuad, tglLay, tglHeights, tglMarginE, tglPos, tglElev, tglEnd, tglBack, tglCanopy, tglFount |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
 | `props/furniture-burning.js` | 67 | scorchRunner, runnerFire, RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
@@ -365,7 +365,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/lights.js` | 52 | drawLights, dodgeOp, drawLights0 |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
 | `render/eye-glow.js` | 23 | EYE_RED, eyeGlowInit, eyeGlowRun |
-| `render/crt-shader.js` | 81 | RETRO, retroInit, sh, mat3, b, tx, t2, vec3, crtRowsInit, crtRows, retroOv, retroFx, g, N |
+| `render/crt-shader.js` | 82 | RETRO, retroInit, sh, mat3, b, tx, t2, vec3, crtRowsInit, crtRows, retroOv, retroFx, g, N |
 | `core/main-loop.js` | 8 | frame, start, invoice |
 | `modes/swarm-test.js` | 17 | SWARMM, swarmDrop, gameOver, cryptWon, win, clock |
 | `modes/upgrade-room.js` | 15 | UPG_BUGS, upgRect, upgSpots, upgOrb, upgStart, upgTick, upgLights |
