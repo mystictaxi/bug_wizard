@@ -5,7 +5,7 @@
 // It still blocks like furniture: the tiles under it carry solid 2 and bodyAt (so pathing, ghouls and flame find it); you and big bugs
 // collide with the turned box itself (pushBody). It burns as a whole (bodyIgnite) and hidden loot rides along with it.
 const BODY_FT=new Set([FT.TABLE,FT.STABLE,FT.TIPPED,FT.PEW,FT.BED,FT.STALL,FT.BIER,FT.DESK,FT.CRATE,FT.BLOCK,FT.SACK].filter(v=>v!=null));
-const BODY={lin:1.1/* tiles a second, you square on a one-tile piece */,rot:1.0,mass:.07,start:.1,shrink:-.02,lag:.1,snd:.26};
+const BODY={lin:1.1/* tiles a second, you square on a one-tile piece */,rot:1.0,dead:.45/* a push within this share of the half-width from its centre line turns it not at all (floor friction): only a push well toward an end swings it */,mass:.07,start:.1,shrink:-.02,lag:.1,snd:.26};
 let bodies=[],bodyAt=null;
 function bodyInit(){if(bodyInit.f===furn&&bodyAt&&bodyAt.length===N)return;bodyInit.f=furn;bodyAt=new Int16Array(N).fill(-1);bodies=[]}
 function bodyOf(k){return bodyAt&&bodyInit.f===furn&&bodyAt[k]>=0?bodies[bodyAt[k]]:null}
@@ -45,6 +45,10 @@ function bodyFits(b,B,skip){const st=.3,nx=Math.max(1,Math.ceil(b.w/st)),ny=Math
   for(let q=0;q<=ny;q++)for(let p=0;p<=nx;p++){const lx=-B.hw+p*(b.w/nx),ly=-B.hh+q*(b.h/ny),[x,y]=boxWorld(B,lx*.9,ly*.9),i=Math.floor(x),j=Math.floor(y);if(i<1||j<1||i>=W-1||j>=H-1)return false;const k=i+j*W;
     if(solid[k]&&bodyAt[k]!==b.id)return{k};if(water&&water[k]&&!(CRY&&CRY.d&&CRY.d[k]))return false;if(lvl&&lvl[k]!==lvl[Math.floor(b.cx)+Math.floor(b.cy)*W])return false}
   for(const n of npcs)if(boxCircle(B,n.x,n.y,.45))return false;return true}
+/* how hard a push turns it: its lever arm round the centre, less a dead band near the centre line (the floor's grip), so a push square on or a little off it slides
+   the piece straight and only one toward an end swings it; a push right at the end turns it as hard as the whole arm would */
+function bodyArm(b,B,f){const arm=(f.px-b.cx)*f.ny-(f.py-b.cy)*f.nx,hp=b.w/2*Math.abs(B.c*f.ny-B.s*f.nx)+b.h/2*Math.abs(B.s*f.ny+B.c*f.nx),d=BODY.dead*hp,a=Math.abs(arm);
+  return a<=d?0:Math.sign(arm)*Math.min(hp,(a-d)/(1-BODY.dead))}
 /* whoever it's pushed into is shoved along with it (you, ghouls, big bugs, people); if one of them has nowhere to go, it doesn't move */
 function bodyShoveOut(b,B){const moved=[],free=(o,r)=>{const i=Math.floor(o.x),j=Math.floor(o.y);for(const[a,c]of[[-r,-r],[r,-r],[-r,r],[r,r],[0,0]]){const x=Math.floor(o.x+a),y=Math.floor(o.y+c),k=x+y*W;if(x<0||y<0||x>=W||y>=H||solid[k]&&bodyAt[k]!==b.id)return false}return true};
   const tryO=(o,r)=>{if(!o||!boxCircle(B,o.x,o.y,r))return true;const ox=o.x,oy=o.y;moved.push([o,ox,oy]);const sv={cx:b.cx,cy:b.cy,a:b.a};pushBodyBox(o,r,B);return free(o,r*.9)};
@@ -59,7 +63,7 @@ function bodyCrowd(b){if(!ghouls.length)return;for(let pass=0;pass<3;pass++)for(
 function bodyTick(dt){if(!bodies.length||bodyInit.f!==furn)return;for(const b of bodies){if(b.dead)continue;
     if(b.burn){if(!b.stamps.some(k=>solid[k]&&bodyAt[k]===b.id)){b.dead=1;for(const k of b.stamps)if(bodyAt[k]===b.id)bodyAt[k]=-1}b.F.length=0;continue}
     bodyCrowd(b);const F=b.F;b.F=[];const n=b.tiles.length;let sum=0;for(const f of F)sum+=f.pow;if(sum<(n>1?2:1)){b.acc=Math.max(0,b.acc-dt*.5)/* a pusher that loses contact for a frame or two (ghouls step in and out) doesn't restart the heave */;continue}b.acc+=dt;if(b.acc<BODY.start)continue;
-    const m=1+BODY.mass*n,I=m*(b.w*b.w+b.h*b.h)/12;let fx=0,fy=0,tq=0;const skip=new Set();for(const f of F){fx+=f.nx*f.pow;fy+=f.ny*f.pow;tq+=((f.px-b.cx)*f.ny-(f.py-b.cy)*f.nx)*f.pow;skip.add(f.o)}
+    const m=1+BODY.mass*n,I=m*(b.w*b.w+b.h*b.h)/12;let fx=0,fy=0,tq=0;const skip=new Set();const B0=bodyBox(b);for(const f of F){fx+=f.nx*f.pow;fy+=f.ny*f.pow;tq+=bodyArm(b,B0,f)*f.pow;skip.add(f.o)}
     const big=F.some(f=>f.o!==P),k2=.5/* every push counts the same: two ghouls (pow 1 each) move it as you do (pow 2), more move it faster */,vx=fx*k2*BODY.lin/m,vy=fy*k2*BODY.lin/m,va=tq*k2*BODY.rot/I;
     const tries=[[vx*dt,vy*dt,va*dt],[vx*dt,vy*dt,0],[0,0,va*dt],[vx*dt,0,va*dt*.5],[0,vy*dt,va*dt*.5],[vx*dt,0,0],[0,vy*dt,0]];let done=null,blockK=-1;
     for(const[ddx,ddy,dda]of tries){if(!ddx&&!ddy&&!dda)continue;const B=bodyBox(b,b.cx+ddx,b.cy+ddy,b.a+dda),r=bodyFits(b,B,skip);if(r===true&&bodyShoveOut(b,B)){done=[ddx,ddy,dda];break}if(r&&r.k>=0&&blockK<0)blockK=r.k}
@@ -91,7 +95,10 @@ function leanOn(x,y,nx,ny,o,pow,dt,bx,by){const b=bodyAtPt(x,y,.02);if(b){bodyPu
   const k=furnAt(x,y,bx,by);if(k<0||!shovable(k))return false;if(BODY_FT.has(furn[k])){const nb=bodyFrom(shovePiece(k));bodyPush(nb,x,y,nx,ny,o,pow);return true}
   const ax=Math.abs(nx)>=Math.abs(ny);furnPush(k,ax?Math.sign(nx):0,ax?0:Math.sign(ny),o,pow,dt);return true}
 function bodyQueue(vis){if(!bodies.length||bodyInit.f!==furn)return;for(const b of bodies){if(b.dead||!vis(b.cx,b.cy,Math.max(b.w,b.h))||!SEEN(b.cx,b.cy))continue;const B=bodyBox(b);let sy=-1e9;
-    for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]])sy=Math.max(sy,boxWorld(B,a*B.hw,c*B.hh)[1]);const r=Math.max(0,Math.floor(sy-.35));draw.dq.push([r,()=>{drawBody(b);bodyFront(b,r)},b.cx,sy-.35])}}
+    for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]])sy=Math.max(sy,boxWorld(B,a*B.hw,c*B.hh)[1]);const r=Math.max(0,Math.floor(sy-.35)),qy=sy-.35;
+    /* the tilted view lays each entry on a card: size it to the turned sprite (its canvas has a tile spare each side and two above), or a long piece turned across loses its corners */
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[a,c]of[[-1,-2],[1,-2],[1,1],[-1,1]]){const[x,y]=boxWorld(B,a*(B.hw+1),c<0?-(B.hh+2):B.hh+1);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    draw.dq.push([r,()=>{drawBody(b);bodyFront(b,r)},b.cx,qy,[Math.max(b.cx-x0,x1-b.cx),qy-y0,Math.max(.5,y1-qy)]])}}
 /* the south outline of a loose piece's box at x (the largest y of its edges there), or null past its ends */
 function boxSouthAt(B,x){const C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>boxWorld(B,a*B.hw,c*B.hh));let y=null;for(let q=0;q<4;q++){const[x1,y1]=C[q],[x2,y2]=C[(q+1)%4];if(x<Math.min(x1,x2)||x>Math.max(x1,x2))continue;const v=Math.abs(x2-x1)<1e-6?Math.max(y1,y2):y1+(y2-y1)*(x-x1)/(x2-x1);if(y==null||v>y)y=v}return y}
 /* a turned piece is queued by its furthest-south corner, so a ghoul leaning on its near edge can land in the queue before it and be drawn under it: lay such ghouls again over it */
