@@ -16,10 +16,14 @@ function drawFloorTex(i0,i1,j0,j1){if(!FLOORT)buildFloor();const fl=(i,j)=>{if(i
     if(blk>=0){ctx.drawImage(FLOORT[blk],0,0,64,64,x,y,TS*4,TS*4);continue}
     for(let r=0;r<4;r++){const j=by+r;if(j<j0||j>j1)continue;if(rt[r]>=0){ctx.drawImage(FLOORT[rt[r]],0,r*16,64,16,x,Y(j),TS*4,TS);continue}
       for(let q=0;q<4;q++){const i=bx+q;if(i<i0||i>i1)continue;const t=fl(i,j);if(t>=0)ctx.drawImage(FLOORT[t],q*16,r*16,16,16,X(i),Y(j),TS,TS)}}}
-  // cobbles end in whole stones: an edge tile (another floor beside it, not a wall) leaves out the stones its edge would cut (cobEdge)
-  {const u=Math.max(1,Math.round(TS/16));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const tt=fl(i,j);if(tt<0||!FLOORT[tt].cob)continue;let m=0;
-    [[0,-1],[1,0],[0,1],[-1,0]].forEach(([dx,dy],b)=>{const n=fl(i+dx,j+dy),ii=i+dx,jj=j+dy;if(n!==tt&&(n>=0||ii<0||jj<0||ii>=W||jj>=H||solid[ii+jj*W]!==1))m|=1<<b});
-    if(m)ctx.drawImage(cobEdge(FLOORT[tt],i&3,j&3,m,(i*73856093^j*19349663)>>>0),X(i),Y(j),TS,TS)}}
+  // the paving ends in whole stones: near where it stops (another floor beside it, not a wall), a slab that runs onto a tile of anything else is
+  // left out in every tile it covers, and a share of the slabs touching an edge tile too (named by its seed's world tile, so its tiles agree)
+  {const stop=(i,j,tt)=>{const n=fl(i,j);return n!==tt&&(n>=0||i<0||j<0||i>=W||j>=H||solid[i+j*W]!==1)},edge=(i,j,tt)=>stop(i+1,j,tt)||stop(i-1,j,tt)||stop(i,j+1,tt)||stop(i,j-1,tt);
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const tt=fl(i,j);if(tt<0||!FLOORT[tt].cob)continue;let near=false;
+      for(let dy=-2;dy<=2&&!near;dy++)for(let dx=-2;dx<=2;dx++)if(stop(i+dx,j+dy,tt)){near=true;break}if(!near)continue;
+      const drop=[];for(const sl of cobSlabs(FLOORT[tt],i&3,j&3)){const r=(((sl.q*2654435761)^(((i+sl.sd[0])*73856093^(j+sl.sd[1])*19349663)*40503))>>>0)%100;
+        if(sl.rel.some(([dx,dy])=>stop(i+dx,j+dy,tt))||r<CBS.drop*100&&sl.rel.some(([dx,dy])=>edge(i+dx,j+dy,tt)))drop.push(sl.q)}
+      if(drop.length)ctx.drawImage(cobEdge(FLOORT[tt],i&3,j&3,drop),X(i),Y(j),TS,TS)}}
   // the forest's grounds never meet in a tile's straight edge: litter, mud or water reaches 0-3 art px into the tile beside it, column by column
   // (fixed per spot, sampled at the same world pixel), so the border is ragged. Between two of them the later kind reaches (water into mud into litter).
   // Castle floors (no wild ground on either side) are left exactly as they were.
