@@ -6,7 +6,7 @@ Read this only. Details, history and the long checklists are in `docs/rules-deta
 - No AI traces: no Claude/AI/co-author/session/"Generated with" lines in commits, PRs, code, comments, file names or in-game text. Plain commit messages, no dated or owner attributions.
 - Tilt is the default view; all new art and maps must work tilted first. Fixes go in the shared renderer, never per map.
 - No hacks or one-off fixes: fix things the general way, so it carries to every map.
-- Chibi proportions, sized to the player (31 art px tall, 22 across, 16 px tile). Every new character, creature or building goes in the studio (`#studio`) beside the player; Gage views it there. No screenshots or GIFs unless Gage asks.
+- Chibi proportions always: short stubby limbs, never a stretched arm or limb to solve a pose (move the prop toward the body instead); sized to the player (31 art px tall, 22 across, 16 px tile). Every new character, creature or building goes in the studio (`#studio`) beside the player; Gage views it there. No screenshots or GIFs unless Gage asks.
 - Bug and creature legs are 1 px wide. Bug eyes solid pixels, no glow.
 - Enemy frames: walk = idle, step, idle, other step; attacks 2 frames; no ground shadow (salamander is the template). One creature template, creature stats in `data/creatures.json`, `threats()` entry in the bot.
 - Maps are built on latest main behind their own title-screen button, via hooks and `levels/` JSON; no map-specific branches in shared files; reuse shared terrain templates.

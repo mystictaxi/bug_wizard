@@ -159,7 +159,7 @@ def frame(v,col,q):
         if not back:   # from the front: the torch brought to his middle and held out at us, both hands on it, short wide sleeves
             k=int(col[-1]);cdx,cdy=centred(k);wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:p[1]);hx,hy=wx+cdx,wy+cdy
             ob=[(x+cdx,y+cdy) for x,y,c in tp if c=='O'];bx=round(sum(x for x,y in ob)/len(ob));by=round(sum(y for x,y in ob)/len(ob))
-            tube(cell,(9+q,19-bob),(bx-4,by),5,False);tube(cell,(23+q,20-bob),(hx+2,hy),5,False)
+            tube(cell,(10+q,19-bob),(bx-3,by),4,False);tube(cell,(22+q,20-bob),(hx+2,hy),4,False)
             stamp(cell,tp,cdx,cdy)
             for X0,Y0 in ((bx-4,by-1),(hx,hy)):
                 for a,c2 in ((0,0),(1,0),(0,1),(1,1)):put(cell,X0+a+OX,Y0+c2+OY,'L')
