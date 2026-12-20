@@ -35,7 +35,7 @@ function msBank(G,M){const T=ctx.getTransform(),sk=T.a;if(Math.abs(sk*TS-16)>.01
   {const lt=M.lt??t,dt2=Math.min(.1,Math.max(0,t-lt)),tg=(WIND.g*.9+(windAt(M.x,M.y)-windBase())*.6)*M.w*.22*WIND_SWAY.mist;M.lt=t;M.dx=(M.dx||0)+(tg-(M.dx||0))*Math.min(1,dt2*1.1)}/* drifts downwind in a gust, settles back */
   const P=msPuffs(M),ox=Math.round(sk*X(M.x+(M.dx||0)*.6)+T.e),oy=Math.round(sk*Y(M.y+.35)+T.f);let x0=1e9,x1=-1e9,y0=1e9;for(const[cx,cy,rx,ry]of P){x0=Math.min(x0,cx-rx);x1=Math.max(x1,cx+rx);y0=Math.min(y0,cy-ry)}
   x0=Math.floor(x0)-1;x1=Math.ceil(x1)+1;y0=Math.floor(y0)-1;const y1=3,cw=x1-x0+1,ch=y1-y0+1;if(cw<2||ch<2||cw>2048)return;
-  const tilt=TILT.k>0,nes=RETRO.nes&&typeof CMK!=='undefined'&&CMK,B=msMask(),D=MM.s||(MM.s=document.createElement('canvas')),dg=MM.sg||(MM.sg=D.getContext('2d'));if(D.width<cw||D.height<ch){D.width=Math.max(D.width,cw);D.height=Math.max(D.height,ch)}
+  const tilt=TILT.k>0,nes=!!RETRO.nes,B=msMask(),D=MM.s||(MM.s=document.createElement('canvas')),dg=MM.sg||(MM.sg=D.getContext('2d'));if(D.width<cw||D.height<ch){D.width=Math.max(D.width,cw);D.height=Math.max(D.height,ch)}
   const im=dg.createImageData(cw,ch),d=im.data,X0=X(0),Y0=Y(0),tR=TS*NTR*.84*sk,tx=sk*X(LX)+T.e,ty=sk*Y(LY)+T.f,tz=LX>-100&&state==='play',px=sk*X(P.x)+T.e,py=sk*Y(P.y-.2)+T.f,pr0=FMIST.part[0]*16,pr1=FMIST.part[1]*16,F=M.pz?FMIST.fall.pz:FMIST.fall.calm;let any=0;
   /* the cloud stands up off the ground: cut only where the ground under it is outside the wood, never by a trunk or a rock behind it */
   for(let y=0;y<ch;y++){const ay=y0+y,sy=oy+ay;
@@ -46,10 +46,10 @@ function msBank(G,M){const T=ctx.getTransform(),sk=T.a;if(Math.abs(sk*TS-16)>.01
       const wx=((sx-T.e)/sk-X0)/TS;if(!gInMap(wx,M.y+.35))continue;/* never past the wood's edge */
       let k=3;if(tz){const e=(Math.hypot(sx-tx,(sy-ty)*1.1)/tR-.5)*2;k=e<.3?3:e<.55?2:e<.75?1:0}if(!k)continue;/* it takes the torch's light in hard steps and is gone in the dark */
       const[cx,cy,rx,ry]=P[own],qx=(ax-cx)/rx;let lv=dp<1.4?1:dp<2.8?2:3;if(lv===3&&(ay-cy)/ry<-.25+.55*qx*qx)lv=4;/* each puff's top a paler cap, curving with it, so the bank reads as lumps lit from above */else if(lv===3&&ay>=-2)lv=5;/* the darker skirt along the ground */
-      const p=(y*cw+x)*4;any=1;if(nes&&!(tilt&&0)){d[p]=110;d[p+1]=196+k*12;d[p+2]=(lv+(M.pz?5:0))*24;d[p+3]=255}else{const c=F[lv-1];d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=c[3]*k/3}}}
+      const p=(y*cw+x)*4;any=1;if(nes){d[p]=110;d[p+1]=196+k*12;d[p+2]=(lv+(M.pz?5:0))*24;d[p+3]=255}else{const c=F[lv-1];d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=c[3]*k/3}}}
   if(!any)return;dg.clearRect(0,0,cw,ch);dg.putImageData(im,0,0);const dx0=ox+x0,dy0=oy+y0;
   if(!nes){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(D,0,0,cw,ch,dx0,dy0,cw,ch);ctx.restore();return}
-  if(tilt){const g=CMK.g;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-over';g.drawImage(D,0,0,cw,ch,dx0,dy0,cw,ch);g.restore();CMK.any=1;return}/* tilted: lies on the floor's keep mask; the cards in front cover it */
+  if(tilt){if(typeof CMK==='undefined'||!CMK)return;/* no keep mask in this pass: nothing (drawn as colour, the palette pass took it for the old mist and dithered it neon) */const g=CMK.g;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-over';g.drawImage(D,0,0,cw,ch,dx0,dy0,cw,ch);g.restore();CMK.any=1;return}/* tilted: lies on the floor's keep mask; the cards in front cover it */
   B.g.save();B.g.setTransform(1,0,0,1,0,0);B.g.globalCompositeOperation='source-over';B.g.drawImage(D,0,0,cw,ch,dx0,dy0,cw,ch);B.g.restore();B.b.push([dx0,dy0,dx0+cw,dy0+ch]);B.on=1;msHook()}
 /* what's drawn after a bank wipes the bank's mask under it: drawImage on the world's canvases is followed into the mask (only where a bank is) */
 function msHook(){if(msHook.d)return;const C=CanvasRenderingContext2D.prototype,O=C.drawImage;msHook.d=1;
