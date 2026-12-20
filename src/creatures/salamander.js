@@ -69,12 +69,12 @@ function salaPlace(){salas=[];const G=gard;if(!G||!G.crag)return;const[rx,ry,rw,
   for(let y=ry+3;y<ry+rh-3;y++)for(let x=rx+3;x<rx+rw-3;x++){const k=x+y*W;if(!bogSoft(k)||G.bwT&&G.bwT[k]||solid[k])continue;if(Math.hypot(x+.5-L1.start[0],y+.5-L1.start[1])<20)continue;
     let ok=1;for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1;a++)if(!bogSoft(k+a+b*W)){ok=0;break}if(ok)cand.push([x+.5,y+.5])}
   for(let tr=0;tr<2000&&salas.length<8&&cand.length;tr++){const[x,y]=cand[Math.floor(Math.random()*cand.length)];if(salas.some(e=>Math.hypot(e.x-x,e.y-y)<14))continue;
-    salas.push({kind:'sala',x,y,h:Math.random()*6.283,st:'lurk',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:0,fr:0,sd:1,bt:rnd(1,4)})}}
+    salas.push({kind:'sala',x,y,h:Math.random()*6.283,st:'lurk',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:0,fr:0,sd:1,bt:rnd(1,4)});terrSet(salas[salas.length-1],SL.TERR)}}
 function salaUpdate(dt){if(!salas.length)return;
   for(const e of salas){e.flash-=dt;e.k+=dt;if(e.studio){salaStudio(e,dt);continue}if(e.pin)continue;/* held still for a picture */
     const d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x),dif=Math.atan2(Math.sin(toP-e.h),Math.cos(toP-e.h)),turn=(to,r)=>{const df=Math.atan2(Math.sin(to-e.h),Math.cos(to-e.h));e.h+=Math.max(-r*dt,Math.min(r*dt,df))};
     if(e.st==='die'){if(e.k>1.4)e.gone=1;continue}
-    if(e.st==='lurk'){/* lying dead still on the mud until it spots you: then it comes at you in a hurry */if(state==='play'&&P.hp>0&&d<SL.WAKE&&sightClr(e.x,e.y,P.x,P.y)){e.st='crawl';e.k=0;e.cd=.4;sfx('skit')}continue}
+    if(e.st==='lurk'){/* lying dead still on the mud until it spots you: then it comes at you in a hurry */if(state==='play'&&P.hp>0&&d<SL.WAKE&&!terrLost(e)&&sightClr(e.x,e.y,P.x,P.y)){e.st='crawl';e.k=0;e.cd=.4;sfx('skit')}continue}
     if(e.st==='sunk'||e.st==='hide'){if(e.st==='hide')e.hp=Math.min(e.max*.6,e.hp+dt*3);if((e.bt-=dt)<=0){e.bt=rnd(2,5);if(d<12)burst(e.x,e.y,2,'#2c3050',1.5)}/* a bubble: the only sign */
       if(state==='play'&&P.hp>0&&d<SL.WAKE&&(e.st==='sunk'||e.k>12&&e.hp>=e.max*.6)&&sightClr(e.x,e.y,P.x,P.y)){e.st='rise';e.k=0;e.h=toP;burst(e.x,e.y,10,'#2c3050',3);sfx('gulp')}continue}
     if(e.st==='rise'){turn(toP,SL.TURN);if(e.k>=1.2){e.st='crawl';e.k=0;e.cd=.6}continue}
@@ -84,10 +84,12 @@ function salaUpdate(dt){if(!salas.length)return;
     if(e.st==='flee'){/* scurrying: fast, low, for the water; once it's in deep enough it goes under */const Q=e.pool;if(!Q){e.st='crawl';continue}
       turn(Math.atan2(Q.y-e.y,Q.x-e.x),6);const s=SL.FLEE*dt,nx=e.x+Math.cos(e.h)*s,ny=e.y+Math.sin(e.h)*s;if(salFree(nx,e.y))e.x=nx;if(salFree(e.x,ny))e.y=ny;e.fr=(e.fr||0)+dt*14;
       if(salWet(e)&&gPondD(Q,e.x,e.y)<.75||Math.hypot(Q.x-e.x,Q.y-e.y)<.6){e.st='dive';e.k=0;burst(e.x,e.y,12,'#2c3050',3);sfx('gulp')}continue}
+    if(e.st==='home'){/* you left its ground: it crawls back to where it lies, then lies still again */const h=e.terr;if(!h||Math.hypot(h.x-e.x,h.y-e.y)<1){e.st='lurk';e.k=0;continue}if(!terrLost(e)&&d<SL.WAKE&&sightClr(e.x,e.y,P.x,P.y)){e.st='crawl';e.k=0;e.cd=.4;continue}
+      const[sx,sy]=steerH(e.x,e.y,h.x,h.y);turn(Math.atan2(sy,sx),SL.TURN);const s=SL.V*dt,nx=e.x+Math.cos(e.h)*s,ny=e.y+Math.sin(e.h)*s;if(salFree(nx,e.y))e.x=nx;if(salFree(e.x,ny))e.y=ny;e.fr=(e.fr||0)+dt*9;continue}
     if(e.st==='crawl'){/* slow, swaying, turning to you */if(state!=='play'||P.hp<=0){continue}
       const[sx,sy]=steerH(e.x,e.y,P.x,P.y);turn(Math.atan2(sy,sx),SL.TURN);if(d>1.4&&Math.abs(dif)<1.4){const s=SL.V*dt,nx=e.x+Math.cos(e.h)*s,ny=e.y+Math.sin(e.h)*s;if(salFree(nx,e.y))e.x=nx;if(salFree(e.x,ny))e.y=ny;e.fr=(e.fr||0)+dt*9}
       if(e.cd<=0&&sightClr(e.x,e.y,P.x,P.y)){if(d<SL.BITE&&Math.abs(dif)<.75){e.st='bwind';e.k=0;sfx('hgroan')}else if(d<SL.WHIP&&Math.abs(dif)>1.5){e.st='twind';e.k=0;e.sd=dif>0?1:-1;sfx('skit')}}
-      if(d>16){/* lost you: it settles down where it is, still again */e.st='lurk';e.k=0}}
+      if(terrLost(e)){e.st='home';e.k=0}else if(d>16){/* lost you: it settles down where it is, still again */e.st='lurk';e.k=0}}
     else if(e.st==='bwind'){turn(toP,1.6);if(e.k>=.42){e.st='bite';e.k=0;e.bx=e.x;e.by=e.y;e.hit=0;sfx('hchomp')}}
     else if(e.st==='bite'){/* a lunge of about a tile, the jaws snapping shut on whatever's there */const f=Math.min(1,e.k/.18),nx=e.bx+Math.cos(e.h)*.8*f,ny=e.by+Math.sin(e.h)*.8*f;if(salFree(nx,ny)){e.x=nx;e.y=ny}
       const mx=e.x+Math.cos(e.h)*.85,my=e.y+Math.sin(e.h)*.85;if(!e.hit&&Math.hypot(P.x-mx,P.y-my)<.8&&state==='play'){e.hit=1;hurtPlayer(1);shake=Math.max(shake,.3);P.vx=Math.cos(e.h)*4;P.vy=Math.sin(e.h)*4;burst(P.x,P.y,6,'#5a1841',3)}

@@ -1,6 +1,8 @@
 {
  "_notes": "Creature stats, one section a creature, read by the code at build time (build.py puts this file in where the code says /*@JSON data/creatures.json@*/, as CR). Keys starting with _ are notes (dropped at build): _X explains X. Change a number here, not in the code. Speeds are tiles a second, times are seconds, sizes in tiles unless a note says art px.",
  "mites": {
+  "TERR": 6,
+  "_TERR": "territory radius (tiles) of the overworld strays: wander inside it, give up the chase once you are past it",
   "mite": {"sp":[1.5,2.8],"hp":1,"r":0.2},
   "big": {"sp":[1.1,1.5],"hp":2.5,"r":0.3},
   "ram": {"sp":[1.5,1.9],"hp":5,"r":0.3},
@@ -14,6 +16,8 @@
   "_notes": "The small bugs (mites[]): sp a speed range in tiles/s (each one picks a random speed in it), hp its life, r its size in tiles. mite: every kind starts from these; big: a big mite. The flea also keeps its first stats in code (small-bugs-spawn.js)."
  },
  "salamander": {
+  "TERR": 7,
+  "_TERR": "territory radius (tiles): wanders inside it, gives up the chase once you are past it",
   "SC": 0.7,
   "_SC": "about as long as he is tall, tail and all, plus a bit",
   "HP": 90,
@@ -121,6 +125,8 @@
   "_SCARE": "s it keeps fleeing once hurt"
  },
  "forest_centipede": {
+  "TERR": 10,
+  "_TERR": "territory radius (tiles): wanders inside it, gives up the chase once you are past it",
   "N": 5,
   "_N": "how many in the forest",
   "LIFT": 0.22,

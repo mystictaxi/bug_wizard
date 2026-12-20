@@ -1,6 +1,7 @@
 core/setup.js
 pieces.js
 creatures/creature-hooks.js
+creatures/territory.js
 data/piece-files.js
 audio/sfx.js
 world/textures-mapgen.js
