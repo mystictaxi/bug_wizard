@@ -2598,7 +2598,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'28b7d672',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'45206394',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -8673,7 +8673,7 @@ function dtrSwap(){const to=DTR.to,from=DTR.from,face=DTR.face,place=DTR.place,M
   DTR.place=null;if(place)place();P.vx=P.vy=0;P.d8=face;camX=P.x+ZOOM.ox;camY=P.y-(VIEW.on?0:52/TS)-.9+ZOOM.oy;Object.assign(DTR,{on:1,ph:'in',t:0,d:null,f:1,face,c0:null,place:null,quick:wk?1:0}/* a swap between the two kept maps: no wait, so it comes in quick */);introT=Math.max(introT,.2);sfx('thud')}
 /* over the finished world: black at DTR.f, then the door (going out) and him again on top */
 function dtrOver(drawP){if(!DTR.on||DTR.f<=0||TILT.bbOn)return/* tilted, the 3D view does the fade (TGL.dim) */;ctx.save();ctx.fillStyle=`rgba(0,0,0,${DTR.f.toFixed(3)})`;ctx.fillRect(-1e5,-1e5,2e5,2e5);ctx.restore();
-  for(const M of[typeof CMK!=='undefined'&&CMK,typeof FMK!=='undefined'&&FMK])if(NESA&&M&&M.g){/* what the palette pass keeps as drawn (flames, outlines) goes out with the rest */const g=M.g;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.fillStyle=`rgba(0,0,0,${DTR.f.toFixed(3)})`;g.fillRect(0,0,g.canvas.width,g.canvas.height);g.restore()}
+  for(const M of[typeof CMK!=='undefined'&&CMK,typeof FMK!=='undefined'&&FMK])if(NESA&&M&&M.g){/* what the palette pass keeps as drawn (flames, outlines) goes out with the rest, whole once the fade is past half: its colours are codes (water's blue), and dimmed they stop matching and show raw */if(DTR.f>=.5){const g=M.g;g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.width,g.canvas.height);g.restore()}}
   const d=DTR.d;if(d&&DTR.ph==='out'){const run=()=>wdDraw(d);run();if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{run()}finally{ctx.restore();ctx=sv}FMK.any=1}}
   const wy=P.wd>.08?pWaterY(P.wd):null;ctx.save();if(wy!=null){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,wy+1e4);ctx.clip()}try{drawP()}finally{ctx.restore()}}
 // ---- two maps kept in memory at once (the bog and the inside of its tower): going in or out swaps the whole world over at once instead of
