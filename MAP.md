@@ -232,7 +232,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/draw.js` | 288 | drawPickOrb, MMC, mmWin, mmCol, draw |
 | `render/draw-player.js` | 265 | WIZ_SHORT, HERO, heroSet, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |
-| `render/draw-world.js` | 108 | drawSolids, drawRims, drawDoorways, drawClosets, drawWallFront, furnStands |
+| `render/draw-world.js` | 111 | drawSolids, drawRims, drawDoorways, drawClosets, drawWallFront, furnStands, furnDark |
 | `render/draw-creatures.js` | 66 | drawDrops, drawFuelCan, drawCents, drawSpiders, drawFoes, drawNests, crack |
 | `ui/hud-draw.js` | 34 | drawBossBars, drawHud |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
@@ -363,7 +363,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/undead/skull-chain.js` | 490 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_SPOT, skullSpots, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, SK_FLEE, skullFlee, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
 | `creatures/undead/skull-burp.js` | 45 | SK_BURP, skGas, SKG_COL, skGasA, skGasR, skGasIn, skullBurp, skullBurpTell, skGasTick, skGasQueue, top0, skGasDraw |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
-| `render/lights.js` | 52 | drawLights, dodgeOp, drawLights0 |
+| `render/lights.js` | 56 | drawLights, dodgeOp, drawLights0, dkLift |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
 | `render/eye-glow.js` | 23 | EYE_RED, eyeGlowInit, eyeGlowRun |
 | `render/crt-shader.js` | 82 | RETRO, retroInit, sh, mat3, b, tx, t2, vec3, crtRowsInit, crtRows, retroOv, retroFx, g, N |
