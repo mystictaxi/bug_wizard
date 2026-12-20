@@ -27,10 +27,10 @@ BASE={'S':grab(37,79),'E':grab(70,79),'W':grab(4,79),'N':grab(36,44)}   # 32 x 3
 # per view: tb the torch's box (its ball and handle), hand the torch hand's box, split the column between the boots (front/back),
 # fwd which way is forward, hold where the ball rides on the pack with the sword out (ball centre, flipped, behind him),
 # arm the free arm when casting: shoulder and hand at the wind-up and at the cast
-VIEW={'S':dict(tb=(25,11,31,18),hand=(23,18,28,22),split=15,fwd=(1,1),hold=((2,9),0,1),arm=[((9,22),(18,20)),((9,21),(21,16))]),
-      'E':dict(tb=(25,14,31,19),fwd=(1,0),hold=((2,8),0,1),arm=[((16,15),(22,16)),((16,15),(26,14))]),
-      'W':dict(tb=(0,14,6,20),fwd=(-1,0),hold=((29,8),0,1),arm=[((15,15),(9,16)),((15,15),(5,14))]),
-      'N':dict(tb=(0,11,5,18),hand=(0,17,5,22),split=16,fwd=(0,-1),hold=((26,9),1,0),arm=[((13,16),(10,15)),((13,15),(10,12))])}
+VIEW={'S':dict(tb=(25,11,31,18),hand=(23,18,28,22),split=15,fwd=(1,1),cpos=[(16,18),(16,21)],hold=((2,9),0,1),arm=[((9,22),(18,20)),((9,21),(21,16))]),
+      'E':dict(tb=(25,14,31,19),fwd=(1,0),hold=((2,8),0,1),arm=[((18,16),(21,16)),((18,16),(23,15))]),
+      'W':dict(tb=(0,14,6,20),fwd=(-1,0),hold=((29,8),0,1),arm=[((13,16),(10,16)),((13,16),(8,15))]),
+      'N':dict(tb=(0,11,5,18),hand=(0,17,5,22),split=16,fwd=(0,-1),cpos=[(16,8),(16,6)],hold=((26,9),1,0),arm=[((13,16),(10,15)),((13,15),(10,12))])}
 CW,CH,OX,OY=64,56,16,20          # cell size; where the 32 x 31 view sits in it (boots' soles on row 50)
 COLS=['idle']+['walk%d'%i for i in range(8)]+['cast0','cast1','sword']+['swalk%d'%i for i in range(8)]
 LIFT=[0,2,3,2,0,0,0,0]           # the exterminator's foot lift through the walk (the other foot half a cycle later)
@@ -147,9 +147,22 @@ def frame(v,col,q):
         (hx,hy),flip,behind=V['hold'];ob=[(x,y) for x,y,c in tp if c=='O'];bx=sum(x for x,y in ob)/len(ob);by=sum(y for x,y in ob)/len(ob)
         cx=round(2*bx) if flip else 0;ddx=round(hx-(cx-bx if flip else bx))+q;ddy=round(hy-by)-bob
         if behind:stamp(cell,tp,ddx,ddy,flip,cx);ring(cell,tp,ddx,ddy,flip,cx)
+    def centred(k):
+        ob=[(x,y) for x,y,c in tp if c=='O'];bx=sum(x for x,y in ob)/len(ob);by=sum(y for x,y in ob)/len(ob);T=V['cpos'][k]
+        return round(T[0]+q-bx),round(T[1]-by)-bob
+    if cast and 'cpos' in V and back:
+        cdx,cdy=centred(int(col[-1]));stamp(cell,tp,cdx,cdy)   # held out in front of him: his body hides it, the fire rises over his head
     boots_and_body(cell,b,bob,V.get('split'),lifts,scis,drop)
     if sword:
         if not behind:stamp(cell,tp,ddx,ddy,flip,cx);ring(cell,tp,ddx,ddy,flip,cx)
+    elif cast and 'cpos' in V:
+        if not back:   # from the front: the torch brought to his middle and held out at us, both hands on it, short wide sleeves
+            k=int(col[-1]);cdx,cdy=centred(k);wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:p[1]);hx,hy=wx+cdx,wy+cdy
+            ob=[(x+cdx,y+cdy) for x,y,c in tp if c=='O'];bx=round(sum(x for x,y in ob)/len(ob));by=round(sum(y for x,y in ob)/len(ob))
+            tube(cell,(9+q,19-bob),(bx-4,by),5,False);tube(cell,(23+q,20-bob),(hx+2,hy),5,False)
+            stamp(cell,tp,cdx,cdy)
+            for X0,Y0 in ((bx-4,by-1),(hx,hy)):
+                for a,c2 in ((0,0),(1,0),(0,1),(1,1)):put(cell,X0+a+OX,Y0+c2+OY,'L')
     elif cast:
         k=int(col[-1]);n=2+k;tdx,tdy=n*fx+q,n*fy-bob
         (sx,sy),(ex,ey)=V['arm'][k];tube(cell,(sx+q,sy-bob),(ex+q,ey-bob),3)
