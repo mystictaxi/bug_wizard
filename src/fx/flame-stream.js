@@ -50,12 +50,14 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+((P.fW||P.flame)-1)
   for(const m of FJ.sm){m.age+=dt;m.x+=m.vx*dt;m.h+=m.vh*dt}FJ.sm=FJ.sm.filter(m=>m.age<m.life);
   let fd=-1;FJ.tip=null;for(const p of FJ.P)if(p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
   FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
+/* the stream in front of the player's own figure (his torch held out toward the camera): those parts are laid in row FJ_ME, drawn by the player after himself */
+const FJ_ME=-2,FJ_OVER=()=>!!(WIZ()&&P._wizB&&P._wizB.front);
 function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
   if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.M=new Float32Array(w*h);FJ.O=new Int32Array(w*h);FJ.G=new Float32Array(w*h)}
   const H=FJ.H,S=FJ.S,B=FJ.B,M=FJ.M,O=FJ.O,G=FJ.G;H.fill(0);S.fill(0);B.fill(0);M.fill(0);G.fill(0);const ch=(P.flame-1)/7,blu=0/* no blue core: the fire is FIRE4 only, at every level */,R=flameR(),wm=.85+((P.fW||P.flame)-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
   let x0=w,y0=h,x1=-1,y1=-1;FJ.lift=0;FJ.rows=[];
   /* fire, sparks and smoke on or in a nest heap are drawn in front of it (the heap is drawn at its base row and would hide them) */const NB=nests.filter(n=>NESTB(n)&&n.state!=='dead'&&Math.abs(n.fx-camX)<VW/TS/2+6),nRow=(x,y,r)=>{for(const n of NB)if(x>n.tx-3.2&&x<n.tx+4.2&&y>n.ty-2.8&&y<n.ty+1.1)return Math.max(r,n.ty+1);return r};
-  const scr=(x,y,hh)=>{const lf=L1M||P.onShell?l1Lift(x,y):0;if(lf>0)FJ.lift=1;return[X(x)*dpr,(Y(y)+(FJ_FOOT-hh-lf)*TS)*dpr,lf>0?-1:nRow(x,y,depthRow(x,y))]};
+  const me=FJ_OVER(),pr=me?depthRow(P.x,P.y):0;const scr=(x,y,hh)=>{const lf=L1M||P.onShell?l1Lift(x,y):0;if(lf>0)FJ.lift=1;const r=lf>0?-1:nRow(x,y,depthRow(x,y));return[X(x)*dpr,(Y(y)+(FJ_FOOT-hh-lf)*TS)*dpr,me&&r>=pr&&r<=pr+1&&Math.abs(x-P.x)<1?FJ_ME:r]};
   const stamp=(A,x,y,r,v,row,ow=1)=>{r*=gp;if(r<.5)r=.5;const a0=Math.max(0,Math.floor(x-r)),a1=Math.min(w-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(h-1,Math.ceil(y+r)),r2=r*r;if(a0>a1||b0>b1)return;
     if(a0<x0)x0=a0;if(a1>x1)x1=a1;if(b0<y0)y0=b0;if(b1>y1)y1=b1;for(let yy=b0;yy<=b1;yy++)for(let xx=a0;xx<=a1;xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2){const i=yy*w+xx,c=v*(1-d2/r2);A[i]+=c;if(c*ow>M[i]){M[i]=c*ow;O[i]=row}}}};
   for(const p of FJ.P){const k=Math.min(1.3,p.d/R),sp=Math.hypot(p.vx,p.vy)||1,[sx,sy,rw]=scr(p.x,p.y,p.z),ox=-p.vy/sp*p.o*gp,oy=p.vx/sp*p.o*gp;let r=(.7+5.2*Math.pow(k,1.05))*wm,v=(1.25-.75*Math.min(1,k))*(1+ch*2.2*Math.max(0,1-k*2.2));

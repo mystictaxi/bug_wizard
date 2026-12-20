@@ -53,8 +53,9 @@ function wizPlayer(){if(window.NOPW||draw.eyeIn||P.cocoon||P.eaten||(PUBM&&PUB&&
   const G=wizGrid(d8,col),c0=G&&wizArt(d8,col,wizRoom()),c1=c0&&red?wizRed(c0):c0,wd=plWade();let c=c1;P._pilot=P._wizL=P._wizB=null;
   if(c){const gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(P.x)-gx0)/u)*u+lx*u,fy=gy0+Math.round((Y(P.y)+u*6-lift-gy0)/u)*u+ly*u,ox=px-WZ_OX*u,oy=fy-WZ_FOOT*u;if(wd>.08){/* wading: cut off at the waterline, the way the player always was (wadeCut) */const w2=wizRed.w||(wizRed.w=document.createElement('canvas'));w2.width=c1.width;w2.height=c1.height;const g2=w2.getContext('2d');g2.drawImage(c1,0,0);wadeCut([g2],Math.round((pWaterY(wd)-lift-oy)/u),w2.width,w2.height,ox,1);c=w2}
     nesKeep(()=>{ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,ox,oy,WZ_W*u,WZ_H*u);ctx.restore()})/* drawn as lit: the palette pass keeps him */;
-    const b=wizBall(G);if(b){const bx=ox+b[0]*u,by=oy+b[2]*u;P._pilot=[bx,by];P._wizL=[P.x+(b[0]-WZ_OX+lx)/16,P.y-(WZ_FOOT-b[1])/16];P._wizB={x:P.x+(b[0]-WZ_OX+lx)/16,h:(WZ_FOOT-b[2])/16}/* the ball's top, in tiles: where the fire leaves */;if(!(FJ.on>0))torchFire(bx,by,moving?-Math.sign(P.vx||0):0)/* the flame stands on the ball */}}
+    const b=wizBall(G);if(b){const bx=ox+b[0]*u,by=oy+b[2]*u;P._pilot=[bx,by];P._wizL=[P.x+(b[0]-WZ_OX+lx)/16,P.y-(WZ_FOOT-b[1])/16];P._wizB={x:P.x+(b[0]-WZ_OX+lx)/16,h:(WZ_FOOT-b[2])/16,front:d8>=1&&d8<=3}/* the ball's top, in tiles: where the fire leaves */;if(!(FJ.on>0))torchFire(bx,by,moving?-Math.sign(P.vx||0):0)/* the flame stands on the ball */}}
   if(sw&&!bk)blade();if(sw&&P.swordT>0){ctx.save();ctx.translate(0,-lift);nesKeep(drawSwordFx);ctx.restore()}/* the swing's smear */
+  if(FJ_OVER())fjDraw(FJ_ME)/* his torch held out in front of him: the fire leaving it, in his own row, goes on over him, not behind */
   if(P.dieA!=null&&P.dieA>.3)drawDeathPile(X(P.x),Y(P.y)+u*6-lift,P.dieA-.3)}
 /* the room's light on him, leaving out his own torch (LX, LY): that one is lit from the ball, pixel by pixel */
 function wizRoom(){const sv=lastLs;lastLs=sv.filter(l=>Math.abs(l[0]-LX)>.05||Math.abs(l[1]-LY)>.05);try{return worbLight(P.x,P.y,P)}finally{lastLs=sv}}
