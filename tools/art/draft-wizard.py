@@ -155,7 +155,7 @@ def frame(v,col,q):
     if q:b=turn(b,q)
     bob=0;lifts=[0,0];scis=0;drop=(0,0)
     if 'walk' in col:
-        f=int(col[-1]);bob=BOB[f];lifts=[LIFT[f],LIFT[(f+4)%8]];scis=round(SCIS[f]*1.5)*V['fwd'][0] if side else 0   # the lifted foot swings forward, whichever way he faces;b=hem(b,f,side,v=='W')
+        f=int(col[-1]);bob=BOB[f];lifts=[LIFT[f],LIFT[(f+4)%8]];scis=round(SCIS[f]*2.5)*V['fwd'][0] if side else 0   # the lifted foot swings forward, whichever way he faces;b=hem(b,f,side,v=='W')
     fx,fy=V['fwd']
     if cast:
         k=int(col[-1]);bob=-1   # crouched into it: a pixel lower, feet planted wide, the leading one forward
@@ -192,10 +192,10 @@ def frame(v,col,q):
         if hp:
             for a,c2 in ((0,0),(1,0),(0,1),(1,1)):put(cell,gx-1+a+OX,gy-1+c2+OY,'L')
     else:
-        tb=[(x,y-bob,c) for x,y,c in tp];stamp(cell,tb,q,0)
+        tb=[(x,y-bob,c) for x,y,c in tp];stamp(cell,tb,0,0)   # the hand at his edge stays put when he turns, and so does the torch in it
     return cell
 
-ROWS=[('E',0),('S',1),('S',0),('S',-1),('W',0),('N',1),('N',0),('N',-1)]
+ROWS=[('E',0),('S',3),('S',0),('S',-3),('W',0),('N',3),('N',0),('N',-3)]   # the diagonals: turned 3 px (1 px read as the straight view)
 sheet=Image.new('RGBA',(CW*len(COLS),CH*len(ROWS)+12),(0,0,0,0));P=sheet.load()
 for r,(v,q) in enumerate(ROWS):
     for ci,col in enumerate(COLS):
