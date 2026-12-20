@@ -164,7 +164,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/sconces-decor-art.js` | 34 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 39 | FLIGHT_RISE, l1Lift, drawRail, drawRail0, drawL1Flights |
-| `fx/flame-stream.js` | 98 | FJ, FIRE4, fjHash, fjN, fjReset, fjStep, fjRender, torchFire, fjDraw, FJ_CARD |
+| `fx/flame-stream.js` | 102 | FJ, FIRE4, fjHash, fjN, nozCarry, fjReset, fjStep, fjRender, torchFire, fjDraw, FJ_CARD |
 | `fx/kill-pop.js` | 9 | KPOP, killPop, foeKillCheck |
 | `fx/flame-hit.js` | 14 | FH_HOLD, flameLit, fhTint |
 | `fx/flame-splash.js` | 17 | FLS, flSplash, flSplashQueue, drawFlSplash, flSplashOne |
@@ -219,7 +219,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/update.js` | 129 | update |
 | `core/update-player.js` | 22 | updFloor, updGait |
 | `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
-| `fx/flame-jets.js` | 18 | updJets |
+| `fx/flame-jets.js` | 18 | JET_CARRY |
 | `render/draw-helpers.js` | 20 | X, legs, drawFireOverWalls, wadeRing, ringY, wadeCut, pWaterY |
 | `render/cam-zoom.js` | 43 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |

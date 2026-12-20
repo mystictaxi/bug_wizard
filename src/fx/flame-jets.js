@@ -1,6 +1,6 @@
 /* the flame stream in flight: called from update() */
 /* the flame stream's jets: flight, hits, fades */
-function updJets(dt){for(const j of jets){const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;if(LADS.length)ladJet(j);j.d+=st;j.life-=dt;/* a cold wall torch catches from any flame that passes close in front of it, not only a dead-on hit */if(!j.sc)for(const c of scons())if(!c.lit&&Math.abs(j.x-c.x-.5)<1.3&&j.y>c.y+.85&&j.y<c.y+2.4){j.sc=1;c.heat+=1;if(c.heat>=SC_HEAT)lightSconce(c);break}
+const JET_CARRY={};function updJets(dt){const[cx,cy]=nozCarry(JET_CARRY);for(const j of jets){j.x+=cx;j.y+=cy;const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;if(LADS.length)ladJet(j);j.d+=st;j.life-=dt;/* a cold wall torch catches from any flame that passes close in front of it, not only a dead-on hit */if(!j.sc)for(const c of scons())if(!c.lit&&Math.abs(j.x-c.x-.5)<1.3&&j.y>c.y+.85&&j.y<c.y+2.4){j.sc=1;c.heat+=1;if(c.heat>=SC_HEAT)lightSconce(c);break}
     const tx=Math.floor(j.x),ty=Math.floor(j.y);if(halfIn(j.x,j.y)){j.life=0;continue}
     if(CGM&&solid[tx+ty*W]===BOG_BRUSH_S)bogBrushHit(tx+ty*W);/* the bog's dead brush catches (before the stream stops on it) */
     /* a nest's footprint reaches past its sloping sides: the stream runs on into it (NEST_SINK) and splashes on the heap itself, not in the air beside it */if(isSolid(tx,ty)&&NB_SINK(tx,ty)&&(j.nin=(j.nin||0)+st)<NEST_SINK-.45*Math.abs(j.vy)/(Math.hypot(j.vx,j.vy)||1)){}else
