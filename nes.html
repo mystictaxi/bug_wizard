@@ -2595,7 +2595,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'faafd744',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,...A.st};
+  const doc={build:'74e2b879',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4353,37 +4353,37 @@ function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.
   T.main=ctx;T.bbOn=1;T.bbQ=0;T.bb=[];T.flo=0;if(!gard){/* level 1: the frame so far is its floor; the walls drawn next are their own texture */T.flx.setTransform(1,0,0,1,0,0);T.flx.clearRect(0,0,w,h);T.flx.drawImage(cv,0,0);T.flo=1}
   /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz]of draw.dq||[])sz?tfAdd(x,y,f,sz[0],sz[1],sz[2],sz[3]?{pb:sz[3]}:null):tfAdd(x,y,f,dz[0],dz[1],dz[2])/* an entry may say its card's size [half width, up, down] in tiles, and a 4th: tiles more its depth is pulled toward the camera */;if(draw.dq)draw.dq.length=0;return 1}
 /* wading: his card sinks so his waterline sits on the water, the ring centred on it (wadeRing) */function tfSink(){return P.wd>.08&&!P.fly&&!P.grabbed?(Y(P.y+.5)-pWaterY(P.wd))/TS:0}
-function tfAdd(x,y,fn,hw,ht,hb,o){if(Math.hypot(x-P.x,y-P.y)<TFL.R)TILT.bb.push(Object.assign({x,y,fn,hw,ht,hb},o))}
+function tfAdd(x,y,fn,hw,ht,hb,o){if(Math.hypot(x-P.x,y-P.y)<TFL.R)TILT.bb.push(Object.assign({x,y,fn,hw,ht,hb,k:TFL.kk},o))}/* k: what kind of thing, for the timing (TFL.kk set as each kind is queued) */
 /* the garden's rows while free: only the fallen leaves lie flat in the floor; everything else stands on cards, queued once */
 function tfGardenRow(j,i0,i1,j0){const T=TILT;let t=pfmT();if(!T.bbQ){T.bbQ=1;tfQueue();pfm('    rows: queue',t)}ctx.save();ctx.imageSmoothingEnabled=false;t=pfmT();if(LDG&&tglOk())ldgDrawRow(j,i0,i1,j0)/* real heights: the rock faces go into the ground image, laid on the walls (tilt-gl.js) */;pfm('    rows: ledges',t);t=pfmT();TFL.air=1;gDrawLeaves(j);TFL.air=0;pfm('    rows: leaves',t);t=pfmT();if(fmOn(gard))gDrawMist(j,i0,i1);pfm('    rows: mist',t);ctx.restore()}
 /* a tree's card fits its art (the art's canvas is 17 by 20 tiles, mostly empty: cards that size filled the atlas, drawn and sent to the graphics card every frame), with a tile spare round it for flames and beards */
 function tfTreeBox(T){const A=gTreeArt(T);if(A._tb)return A._tb;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of[A.c,...(A.sl||[]).map(S=>S.c)]){const b=c&&gBB(c);if(!b)continue;x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])}
   if(x1<0)return A._tb=[9,13,4];return A._tb=[Math.max(A.ax-x0,x1-A.ax)/16+1,(A.ay-y0)/16+.5+1,Math.max(0,(y1-A.ay)/16-.5)+1]}
-function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;
+function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;TFL.kk='rocks, bushes, statues';
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),R.w/2+2,R.d+6,1);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
   if(!tglOk())/* the GL view builds the rim as a real ring (tglFount) */for(const F of G.founts||[]){const Ar=ftnArt(F);A(F.cx,F.cy,()=>{for(const j of Ar.byRow.keys())ftnDrawRow(F,j,-1e9,1e9)},FTN.R+3,FTN.R+6,FTN.R+2)}
   for(const S of G.statues)A(S.x+S.w/2,S.y+S.h,()=>(S.ftn?ftnDrawStatue:gDrawStatue)(S),S.w/2+2,S.h+7,1);for(const S of G.skel||[])A(S.x,S.y,()=>gDrawSkel(S),2,2,1);
-  {const a=tfYaw(),fx=Math.sin(a),fy=-Math.cos(a),E=new Set(G.edgeT||[]),ES=tfEdgeS(G);/* the wood's wall: a trunk behind him (between him and the camera) is left out, or it would hide him */
+  TFL.kk='trees';{const a=tfYaw(),fx=Math.sin(a),fy=-Math.cos(a),E=new Set(G.edgeT||[]),ES=tfEdgeS(G);/* the wood's wall: a trunk behind him (between him and the camera) is left out, or it would hide him */
   for(const T of(G.edgeT||[]).concat(ES,G.trees)){if((E.has(T)||T.es)&&(T.x+.5-P.x)*fx+(T.y+1-P.y)*fy<-1)continue;const bx=tfTreeBox(T);A(T.x+.5,T.y+1,()=>{gDrawTree(T);for(const S of gTreeArt(T).sl||[])gDrawTree(T,S)},bx[0],bx[1],bx[2])}}
-  if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
+  TFL.kk='bugs';if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
   if(draw.miteFn)for(const m of mites){if(m.dead||!SEEN(m.x,m.y,m))continue;if(m.kind==='milli'&&!m.skin&&m.tr){tfMilli(m,A);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1)}
   tfStriders(A);tfAir(A);
   if(typeof rollers!=='undefined')for(const e of rollers)if(SEEN(e.x,e.y,e))A(e.x,e.y+.4,()=>drawRoller(e),2,2.9,.6)/* stood on the ball's bottom (.4 below its spot), or its lower half sank into the ground */;
   /* the grass and weeds stand too, each tuft on its own, rooted where it grows, so he sorts against every blade (gDrawGrass(j,i+1,i-1) draws tile i alone; its draws are caught, not drawn) */
-  {const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R)),sv=ctx,rec=[],x0=X(0),y0=Y(0),tx=X(1)-x0,ty=Y(1)-y0;
+  TFL.kk='grass';{const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R)),sv=ctx,rec=[],x0=X(0),y0=Y(0),tx=X(1)-x0,ty=Y(1)-y0;
     const bd=TFL.bd||(TFL.bd=new Map()),rd=(...a)=>{if(a.length===5)rec.push(a)};ctx=new Proxy(sv,{get(o,k){if(k==='drawImage')return rd;const v=o[k];if(typeof v!=='function')return v;let f=bd.get(k);if(!f||f.o!==o){f=v.bind(o);f.o=o;bd.set(k,f)}return f/* bound once, not on every call */},set(o,k,v){o[k]=v;return true}});
     const svK=typeof CMK!=='undefined'?CMK:null;CMK=null/* the flowers' keep marks go with their cards */;try{for(let j=j0;j<=j1;j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W;if(G.grass[k]||G.path[k]||(G.weed&&G.weed[k]))gDrawGrass(j,i+1,i-1)}}finally{ctx=sv;CMK=svK}
     for(const a of rec){const[im,x,y,w,h]=a;tfAdd((x+w/2-x0)/tx,(y+h-y0)/ty,()=>{tfTuft(im,x,y,w,h,(x+w/2-x0)/tx,(y+h-y0)/ty);if(im._fl)nesFlowerKeep(im,x,y,w,h)},w/2/tx+.05,h/ty+.05,.05,{grass:1,img:a})}}
-  /* the mist: each bank its own card (the forest's lies flat on the ground instead: tfGardenRow) */if(G.mist&&!fmOn(G))for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
+  TFL.kk='other';/* the mist: each bank its own card (the forest's lies flat on the ground instead: tfGardenRow) */if(G.mist&&!fmOn(G))for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
   /* the ledges' rock faces are walls fixed in the world: one a column, standing at its foot, drawn in upright strips with perspective */
   /* where the lip jogs, the column that juts further south shows its side too: a wall across the step between the two feet, faced with that column's rock */
   if(LDG&&!tglOk())for(const R of LDG.runs)for(let x=R.x0;x<=R.x1;x++){if(Math.abs(x-P.x)>TFL.R)continue;const ci=x-R.x0,l=R.L[ci],f=l+1+R.h,col=(c,l,f)=>()=>ldgDrawRow(l-1,c+1,c-1,-999);
     A(x+.5,f,col(x,l,f),.5,R.h+3,.4,{wall:[x,f,x+1,f]});if(x<R.x1){const l2=R.L[ci+1],f2=l2+1+R.h;if(f2!==f){const s=f2>f?x+1:x,ls=f2>f?l2:l;A(s+.5,Math.max(f,f2),col(s,ls),.5,R.h+3,.4,{wall:[x+1,f,x+1,f2]})}}}
   /* his card stands where his boots touch the ground, half a tile below P.y, so the grass sorts against his feet, not his middle */
-  A(P.x,P.y+.5,()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,4,.5,{me:1,sk:tfSink()})}
+  TFL.kk='him';A(P.x,P.y+.5,()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,4,.5,{me:1,sk:tfSink()})}
 /* level 1's standing things, as cards: bugs, beetles, centipedes, the people, him */
-function tfQueueL1(){const A=tfAdd;
+function tfQueueL1(){const A=tfAdd;TFL.kk='';
   if(draw.oneMite)for(const m of mites)if(!m.fly&&!m.dead&&SEEN(m.x,m.y,m)){const r=Math.max(.6,(m.r||.3)*2.4);A(m.x,m.y,()=>draw.oneMite(m),r,r*1.6+.4,r*.6)}
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&SEEN(b.x,b.y,b)){const r=1.2*(b.big||1);A(b.x,b.y,()=>draw.beetlesFn(0,b),r,r*1.8,r*.6)}
   for(const c of cents){const s=c.segs[0];if(!s||c.dead)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of c.segs){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
@@ -4574,7 +4574,7 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   const need=Math.max(256,Math.ceil((sy+rowH)/128)*128),uh=Math.ceil((sy+rowH)/32)*32+32/* grows at once, shrinks back after two seconds at under half use (the whole atlas goes up every frame); just the rows in use are cleared */;const ct0=pfmT();G.atS=at.height>=need*2?(G.atS||0)+1:0;if(at.width!==AW||at.height<need||G.atS>120){at.width=AW;at.height=need;G.atS=0}const am=G.am;if(am.width!==AW||am.height!==at.height){am.width=AW;am.height=at.height;am.g=am.getContext('2d')}else am.g.clearRect(0,0,AW,uh);am.any=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,uh);g.imageSmoothingEnabled=false;pfm('  tilt atlas clear',ct0);
   const pt0=pfmT();G.prc=null;const meA=pk.find(b=>b.me);const svK=KM;if(KM)CMK=am/* each card's keep marks go to the atlas's own mask, laid on with it */;
   for(const b of pk){g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(b.ax,b.ay,b.aw,b.ah);g.clip();g.setTransform(M.a*as,0,0,M.d*as,Math.round(b.ax+1+b.hw*tA-M.a*as*X(b.x)),Math.round(b.ay+1+b.ht*tA-M.d*as*Y(b.y)));
-    g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;try{b.fn();if(b.grass&&meA){/* further tufts a step or two darker, so the rows read as layers */const dd=meA.d-b.d,F=TFL.fd,a=dd>F[1]?F[3]:dd>F[0]?F[2]:0;if(a){g.globalCompositeOperation='source-atop';g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(0,0,0,${a})`;g.fillRect(b.ax,b.ay,b.aw,b.ah);g.globalCompositeOperation='source-over'}}}catch(e){if(window.TGLDBG)console.log("card err",e.message)}finally{ctx=sv;g.restore()}}
+    g.imageSmoothingEnabled=false;const sv=ctx,ck=pfmT();ctx=g;try{b.fn();if(b.grass&&meA){/* further tufts a step or two darker, so the rows read as layers */const dd=meA.d-b.d,F=TFL.fd,a=dd>F[1]?F[3]:dd>F[0]?F[2]:0;if(a){g.globalCompositeOperation='source-atop';g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(0,0,0,${a})`;g.fillRect(b.ax,b.ay,b.aw,b.ah);g.globalCompositeOperation='source-over'}}}catch(e){if(window.TGLDBG)console.log("card err",e.message)}finally{ctx=sv;g.restore();pfm('   cards: '+(b.k||'other'),ck)}}
   if(KM)CMK=svK;pfm(' tilt cards',pt0);
   const pR=draw.pRect;
   pk.sort((a,b)=>a.d-b.d)/* far to near: equal depths go to the nearer */;const upx=sn*c,upy=-cs*c,upz=s/* the camera's up, in the world */;const AH=at.height;
@@ -6789,10 +6789,10 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
   const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y<j1+m;
   // floor (the studio's plain backgrounds leave it out): the still parts come from one cached layer (floorCached); balcony leaves, grid and garden stay live
-  if(!STB()){floorCached(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1,1)}
+  if(!STB()){const ct=pfmT();floorCached(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1,1);pfm('    floor: tiles',ct)}
   ctx.strokeStyle=`rgba(120,140,255,${.03+pulse*.06})`;ctx.lineWidth=1;ctx.beginPath();for(let i=i0;i<=i1+1;i++){ctx.moveTo(X(i)+.5,Y(j0));ctx.lineTo(X(i)+.5,Y(j1+1))}for(let j=j0;j<=j1+1;j++){ctx.moveTo(X(i0),Y(j)+.5);ctx.lineTo(X(i1+1),Y(j)+.5)}ctx.stroke();
   if(!STB()&&gard)drawGardenFloor(i0,i1,j0,j1,vis);
-  if(!STB()&&CRY)cryptWaterDraw(i0,i1,j0,j1);pfmLap('  floor');/* the crypt's flood (src/render/crypt-water.js) */
+  if(!STB()&&CRY){const wt=pfmT();cryptWaterDraw(i0,i1,j0,j1);pfm('    floor: water',wt)}pfmLap('  floor');/* the crypt's flood (src/render/crypt-water.js) */
   // catwalk cliffs: tall stone faces dropping into the dark under every catwalk edge
   if(pit){const u2=Math.max(1,Math.round(TS/16));for(let j=j0-1;j<=j1;j++)for(let i=i0;i<=i1;i++){if(j<1)continue;const k=i+j*W;if(!pit[k]||solid[k-W])continue;let run=0;while(run<7&&j+run<H&&pit[k+run*W])run++;const x=X(i),y=Y(j),hh=TS*run;
     const g=ctx.createLinearGradient(0,y,0,y+TS*7);g.addColorStop(0,'#2a3274');g.addColorStop(.12,'#1e2560');g.addColorStop(.4,'#121844');g.addColorStop(.75,'#080b22');g.addColorStop(1,'rgba(1,1,3,0)');ctx.fillStyle=g;ctx.fillRect(x,y,TS,hh);
@@ -10912,12 +10912,12 @@ function nesTex(kind,x,y,o,eRB,eTL,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)
   if(kind==='turf'){const cx=x>>4,cy=y>>4;let v=[2,2,4];if(CGM)return bogPeatTex(x,y,S);/* the bog's peat (src/outdoors/bog.js) */if(FOM)return NES_EARTH?nesPebble(x,y):v;/* the dirt specks are drawn round the player instead (gSpecks) *//* the earth texture is off for now (owner, Dec 9): plain black ground */for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X0=cx+dx,Y0=cy+dy;if(FOM||h(X0,Y0,5)>.42)continue;/* the forest: none (owner, Dec 9: they read as stray flat marks on the tile grid) *//* the forest: few, or the tile's repeat shows as a grid of dashes (owner, Dec 9: noisy) */const px=X0*16+4+h(X0,Y0,6)*8,py=Y0*16+4+h(X0,Y0,7)*8,rx=4+h(X0,Y0,8)*5,ry=1.6+h(X0,Y0,9)*1.6,ex=(x-px)/rx,ey=(y-py)/ry,d=ex*ex+ey*ey;
     if(d<1&&ey<.3&&h(X0,Y0,10)<.6)v=ey<-.55||(ey<-.2&&h(x,y,12)<.4)?[100,46,140]:((x+y)&1)?[70,30,108]:[50,20,82]}return v}
   if(eRB)return[2,2,6];const t=(o*7)%3,b=t===0?[46,22,62]:t===1?[38,18,52]:[54,26,72];if(eTL)return[b[0]+20,b[1]+10,b[2]+26];if(o%9===4&&((x+y)%5===0))return[b[0]-16,b[1]-8,b[2]-20];return b}/* the shrine's dusky purple */
-function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;if(NESA&&!G.gnC){G.gnC=G.shC=document.createElement('canvas');G.gnC.width=G.gnC.height=1}/* no soft ground variation or moon shadows */
+function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;let ft=pfmT();if(NESA&&!G.gnC){G.gnC=G.shC=document.createElement('canvas');G.gnC.width=G.gnC.height=1}/* no soft ground variation or moon shadows */
   // the ground's big variation, across the whole courtyard so the earth tile never shows its repeat: darker bare patches, lighter grassy ones
   if(!G.gnC){const S=4,c=G.gnC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data;
     for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const wx=x/S,wy=y/S,h=gHgt(wx,wy),hx=gHgt(wx+.25,wy)-gHgt(wx-.25,wy),hy=gHgt(wx,wy+.25)-gHgt(wx,wy-.25),n=(gVN(wx*.35,wy*.35,911)*.6+gVN(wx*1.1,wy*1.1,912)*.4-.5)*.6+(-hx*.38-hy*.58)*2.4+h*.12,q=(x+y*W*S)*4;/* the relief: slopes toward the moon lighter, the far sides and hollows darker */if(n<0){D[q]=0;D[q+1]=2;D[q+2]=6;D[q+3]=Math.round(Math.min(1,-n*2.2)*150)}else{D[q]=46;D[q+1]=76;D[q+2]=84;D[q+3]=Math.round(Math.min(1,n*2.2)*55)}}g.putImageData(id,0,0)}
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(G.gnC,i0*4,j0*4,(i1-i0+1)*4,(j1-j0+1)*4,X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS);ctx.restore();
-  gDrawBeds(i0,i1,j0,j1);gDrawPools(i0,i1,j0,j1);bogGround(i0,i1,j0,j1);/* the forest's pools, round and dark (src/outdoors/pools.js) */
+  pfm('    floor: ground',ft);ft=pfmT();gDrawBeds(i0,i1,j0,j1);gDrawPools(i0,i1,j0,j1);bogGround(i0,i1,j0,j1);pfm('    floor: pools',ft);ft=pfmT();/* the forest's pools, round and dark (src/outdoors/pools.js) */
   if(!G.shC){const S=4,c=G.shC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data,at=(x,y)=>{x=Math.max(0,Math.min(W-1,x));y=Math.max(0,Math.min(H-1,y));return G.sh[x+y*W]};
     for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const fx=(x+.5)/S-.5,fy=(y+.5)/S-.5,ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy,v=(at(ix,iy)*(1-ax)+at(ix+1,iy)*ax)*(1-ay)+(at(ix,iy+1)*(1-ax)+at(ix+1,iy+1)*ax)*ay,q=(x+y*W*S)*4;let cv=0;for(const T of G.trees){const d=Math.hypot((fx+.5-T.x-.5)/7.6,(fy+.5-T.y-1.8)/6.6)+(gVN(fx*.7,fy*.7,T.sd)-.5)*.3;if(d<1){const dap=gVN(fx*1.6,fy*1.6,T.sd+5)*.65+gVN(fx*4,fy*4,T.sd+6)*.35;cv=Math.max(cv,Math.pow(1-d*d,.5)*(dap>.64?.3:.95))}}
       D[q]=0;D[q+1]=1;D[q+2]=8;D[q+3]=Math.round(Math.max(v*.45,cv*.62)*255)}g.putImageData(id,0,0)}
@@ -10925,7 +10925,7 @@ function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;if(NESA&&!G.gnC){G.gnC=G.
   const sh=(x,y,rx,ry,a)=>{if(!vis(x,y,4))return;const g=ctx.createRadialGradient(X(x),Y(y),0,X(x),Y(y),rx*TS);g.addColorStop(0,`rgba(0,0,6,${a})`);g.addColorStop(.6,`rgba(0,0,6,${a*.6})`);g.addColorStop(1,'rgba(0,0,6,0)');ctx.save();ctx.translate(X(x),Y(y));ctx.scale(1,ry/rx);ctx.translate(-X(x),-Y(y));ctx.fillStyle=g;ctx.fillRect(X(x)-rx*TS,Y(y)-rx*TS,rx*TS*2,rx*TS*2);ctx.restore()};
   // contact shadows follow the footprints at real depth (round things round): a trunk's circle, the plinth's square, a boulder's own w x d
   for(const T of G.trees)sh(T.x+.5,T.y+.5,2.1,2.1,.75);for(const S of G.statues)sh(S.x+S.w/2,S.y+S.h/2,S.w*.72,S.h*.72,.65);for(const R of G.rocks)sh(R.x+R.w/2,R.y+R.d/2,R.w*.62,R.d*.62,.65);for(const Bu of G.bushes)sh(Bu.x+Bu.w/2,Bu.y+.5,Bu.w*.62,.62,.6);for(const Lg of G.logs||[])sh(Lg.x+Lg.w/2,Lg.y+.55,Lg.w*.5,.55,.7);
-  const u=Math.max(1,Math.round(TS/16));if(!NESA)for(const L of G.leaves){if(L.z>0||!vis(L.x,L.y))continue;ctx.globalAlpha=Math.min(1,L.life/2);ctx.fillStyle=L.ph%2<1?'#1e3e48':'#24464c';ctx.fillRect(Math.round(X(L.x)),Math.round(Y(L.y)),u*2,u)}ctx.globalAlpha=1;gSpecks()}
+  const u=Math.max(1,Math.round(TS/16));if(!NESA)for(const L of G.leaves){if(L.z>0||!vis(L.x,L.y))continue;ctx.globalAlpha=Math.min(1,L.life/2);ctx.fillStyle=L.ph%2<1?'#1e3e48':'#24464c';ctx.fillRect(Math.round(X(L.x)),Math.round(Y(L.y)),u*2,u)}ctx.globalAlpha=1;pfm('    floor: shadows',ft);ft=pfmT();gSpecks();pfm('    floor: specks',ft)}
 /* the forest: a few blue specks of dirt on the black, only in a rough circle round the player (owner, Dec 9: about 3.5 tiles across the radius),
    thinning toward its ragged edge; blue like the grass in the torchlight. Drawn with the floor, so props and the light pass go over them. */
 const SPECK_R=3.4;function gSpecks(){if(!FOM||CGM||state!=='play'&&state!=='dead')return;const u=Math.max(1,Math.round(TS/16)),cx=P.x*16,cy=P.y*16,R=(SPECK_R+.8)*16;

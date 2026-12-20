@@ -32,37 +32,37 @@ function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.
   T.main=ctx;T.bbOn=1;T.bbQ=0;T.bb=[];T.flo=0;if(!gard){/* level 1: the frame so far is its floor; the walls drawn next are their own texture */T.flx.setTransform(1,0,0,1,0,0);T.flx.clearRect(0,0,w,h);T.flx.drawImage(cv,0,0);T.flo=1}
   /* the depth queue (salamanders, dragonflies, the flame, doors, furniture...) goes on cards too */const dz=gard?[6,6,4]:[2,4,1];for(const[r,f,x,y,sz]of draw.dq||[])sz?tfAdd(x,y,f,sz[0],sz[1],sz[2],sz[3]?{pb:sz[3]}:null):tfAdd(x,y,f,dz[0],dz[1],dz[2])/* an entry may say its card's size [half width, up, down] in tiles, and a 4th: tiles more its depth is pulled toward the camera */;if(draw.dq)draw.dq.length=0;return 1}
 /* wading: his card sinks so his waterline sits on the water, the ring centred on it (wadeRing) */function tfSink(){return P.wd>.08&&!P.fly&&!P.grabbed?(Y(P.y+.5)-pWaterY(P.wd))/TS:0}
-function tfAdd(x,y,fn,hw,ht,hb,o){if(Math.hypot(x-P.x,y-P.y)<TFL.R)TILT.bb.push(Object.assign({x,y,fn,hw,ht,hb},o))}
+function tfAdd(x,y,fn,hw,ht,hb,o){if(Math.hypot(x-P.x,y-P.y)<TFL.R)TILT.bb.push(Object.assign({x,y,fn,hw,ht,hb,k:TFL.kk},o))}/* k: what kind of thing, for the timing (TFL.kk set as each kind is queued) */
 /* the garden's rows while free: only the fallen leaves lie flat in the floor; everything else stands on cards, queued once */
 function tfGardenRow(j,i0,i1,j0){const T=TILT;let t=pfmT();if(!T.bbQ){T.bbQ=1;tfQueue();pfm('    rows: queue',t)}ctx.save();ctx.imageSmoothingEnabled=false;t=pfmT();if(LDG&&tglOk())ldgDrawRow(j,i0,i1,j0)/* real heights: the rock faces go into the ground image, laid on the walls (tilt-gl.js) */;pfm('    rows: ledges',t);t=pfmT();TFL.air=1;gDrawLeaves(j);TFL.air=0;pfm('    rows: leaves',t);t=pfmT();if(fmOn(gard))gDrawMist(j,i0,i1);pfm('    rows: mist',t);ctx.restore()}
 /* a tree's card fits its art (the art's canvas is 17 by 20 tiles, mostly empty: cards that size filled the atlas, drawn and sent to the graphics card every frame), with a tile spare round it for flames and beards */
 function tfTreeBox(T){const A=gTreeArt(T);if(A._tb)return A._tb;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of[A.c,...(A.sl||[]).map(S=>S.c)]){const b=c&&gBB(c);if(!b)continue;x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])}
   if(x1<0)return A._tb=[9,13,4];return A._tb=[Math.max(A.ax-x0,x1-A.ax)/16+1,(A.ay-y0)/16+.5+1,Math.max(0,(y1-A.ay)/16-.5)+1]}
-function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;
+function tfQueue(){if(!gard)return tfQueueL1();const G=gard,A=tfAdd;TFL.kk='rocks, bushes, statues';
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),R.w/2+2,R.d+6,1);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
   if(!tglOk())/* the GL view builds the rim as a real ring (tglFount) */for(const F of G.founts||[]){const Ar=ftnArt(F);A(F.cx,F.cy,()=>{for(const j of Ar.byRow.keys())ftnDrawRow(F,j,-1e9,1e9)},FTN.R+3,FTN.R+6,FTN.R+2)}
   for(const S of G.statues)A(S.x+S.w/2,S.y+S.h,()=>(S.ftn?ftnDrawStatue:gDrawStatue)(S),S.w/2+2,S.h+7,1);for(const S of G.skel||[])A(S.x,S.y,()=>gDrawSkel(S),2,2,1);
-  {const a=tfYaw(),fx=Math.sin(a),fy=-Math.cos(a),E=new Set(G.edgeT||[]),ES=tfEdgeS(G);/* the wood's wall: a trunk behind him (between him and the camera) is left out, or it would hide him */
+  TFL.kk='trees';{const a=tfYaw(),fx=Math.sin(a),fy=-Math.cos(a),E=new Set(G.edgeT||[]),ES=tfEdgeS(G);/* the wood's wall: a trunk behind him (between him and the camera) is left out, or it would hide him */
   for(const T of(G.edgeT||[]).concat(ES,G.trees)){if((E.has(T)||T.es)&&(T.x+.5-P.x)*fx+(T.y+1-P.y)*fy<-1)continue;const bx=tfTreeBox(T);A(T.x+.5,T.y+1,()=>{gDrawTree(T);for(const S of gTreeArt(T).sl||[])gDrawTree(T,S)},bx[0],bx[1],bx[2])}}
-  if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
+  TFL.kk='bugs';if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
   if(draw.miteFn)for(const m of mites){if(m.dead||!SEEN(m.x,m.y,m))continue;if(m.kind==='milli'&&!m.skin&&m.tr){tfMilli(m,A);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1)}
   tfStriders(A);tfAir(A);
   if(typeof rollers!=='undefined')for(const e of rollers)if(SEEN(e.x,e.y,e))A(e.x,e.y+.4,()=>drawRoller(e),2,2.9,.6)/* stood on the ball's bottom (.4 below its spot), or its lower half sank into the ground */;
   /* the grass and weeds stand too, each tuft on its own, rooted where it grows, so he sorts against every blade (gDrawGrass(j,i+1,i-1) draws tile i alone; its draws are caught, not drawn) */
-  {const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R)),sv=ctx,rec=[],x0=X(0),y0=Y(0),tx=X(1)-x0,ty=Y(1)-y0;
+  TFL.kk='grass';{const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R)),sv=ctx,rec=[],x0=X(0),y0=Y(0),tx=X(1)-x0,ty=Y(1)-y0;
     const bd=TFL.bd||(TFL.bd=new Map()),rd=(...a)=>{if(a.length===5)rec.push(a)};ctx=new Proxy(sv,{get(o,k){if(k==='drawImage')return rd;const v=o[k];if(typeof v!=='function')return v;let f=bd.get(k);if(!f||f.o!==o){f=v.bind(o);f.o=o;bd.set(k,f)}return f/* bound once, not on every call */},set(o,k,v){o[k]=v;return true}});
     const svK=typeof CMK!=='undefined'?CMK:null;CMK=null/* the flowers' keep marks go with their cards */;try{for(let j=j0;j<=j1;j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W;if(G.grass[k]||G.path[k]||(G.weed&&G.weed[k]))gDrawGrass(j,i+1,i-1)}}finally{ctx=sv;CMK=svK}
     for(const a of rec){const[im,x,y,w,h]=a;tfAdd((x+w/2-x0)/tx,(y+h-y0)/ty,()=>{tfTuft(im,x,y,w,h,(x+w/2-x0)/tx,(y+h-y0)/ty);if(im._fl)nesFlowerKeep(im,x,y,w,h)},w/2/tx+.05,h/ty+.05,.05,{grass:1,img:a})}}
-  /* the mist: each bank its own card (the forest's lies flat on the ground instead: tfGardenRow) */if(G.mist&&!fmOn(G))for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
+  TFL.kk='other';/* the mist: each bank its own card (the forest's lies flat on the ground instead: tfGardenRow) */if(G.mist&&!fmOn(G))for(const M of G.mist)if(!M.dr)A(M.x,M.y,()=>{const sv=G.mist;G.mist=[M];try{gDrawMist(Math.floor(M.y),-1e9,1e9)}finally{G.mist=sv}},M.w+2.5,M.d+2.5,1.5);
   /* the ledges' rock faces are walls fixed in the world: one a column, standing at its foot, drawn in upright strips with perspective */
   /* where the lip jogs, the column that juts further south shows its side too: a wall across the step between the two feet, faced with that column's rock */
   if(LDG&&!tglOk())for(const R of LDG.runs)for(let x=R.x0;x<=R.x1;x++){if(Math.abs(x-P.x)>TFL.R)continue;const ci=x-R.x0,l=R.L[ci],f=l+1+R.h,col=(c,l,f)=>()=>ldgDrawRow(l-1,c+1,c-1,-999);
     A(x+.5,f,col(x,l,f),.5,R.h+3,.4,{wall:[x,f,x+1,f]});if(x<R.x1){const l2=R.L[ci+1],f2=l2+1+R.h;if(f2!==f){const s=f2>f?x+1:x,ls=f2>f?l2:l;A(s+.5,Math.max(f,f2),col(s,ls),.5,R.h+3,.4,{wall:[x+1,f,x+1,f2]})}}}
   /* his card stands where his boots touch the ground, half a tile below P.y, so the grass sorts against his feet, not his middle */
-  A(P.x,P.y+.5,()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,4,.5,{me:1,sk:tfSink()})}
+  TFL.kk='him';A(P.x,P.y+.5,()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,4,.5,{me:1,sk:tfSink()})}
 /* level 1's standing things, as cards: bugs, beetles, centipedes, the people, him */
-function tfQueueL1(){const A=tfAdd;
+function tfQueueL1(){const A=tfAdd;TFL.kk='';
   if(draw.oneMite)for(const m of mites)if(!m.fly&&!m.dead&&SEEN(m.x,m.y,m)){const r=Math.max(.6,(m.r||.3)*2.4);A(m.x,m.y,()=>draw.oneMite(m),r,r*1.6+.4,r*.6)}
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&SEEN(b.x,b.y,b)){const r=1.2*(b.big||1);A(b.x,b.y,()=>draw.beetlesFn(0,b),r,r*1.8,r*.6)}
   for(const c of cents){const s=c.segs[0];if(!s||c.dead)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of c.segs){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}

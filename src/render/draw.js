@@ -20,10 +20,10 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   const i0=Math.max(0,Math.floor(camX-VW/2/TS)-1),i1=Math.min(W-1,Math.ceil(camX+VW/2/TS)+1),j0=Math.max(0,Math.floor(camY-VH/2/TS)-1),j1=Math.min(H-1,Math.ceil(camY+VH/2/TS)+1);
   const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y<j1+m;
   // floor (the studio's plain backgrounds leave it out): the still parts come from one cached layer (floorCached); balcony leaves, grid and garden stay live
-  if(!STB()){floorCached(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1,1)}
+  if(!STB()){const ct=pfmT();floorCached(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1,1);pfm('    floor: tiles',ct)}
   ctx.strokeStyle=`rgba(120,140,255,${.03+pulse*.06})`;ctx.lineWidth=1;ctx.beginPath();for(let i=i0;i<=i1+1;i++){ctx.moveTo(X(i)+.5,Y(j0));ctx.lineTo(X(i)+.5,Y(j1+1))}for(let j=j0;j<=j1+1;j++){ctx.moveTo(X(i0),Y(j)+.5);ctx.lineTo(X(i1+1),Y(j)+.5)}ctx.stroke();
   if(!STB()&&gard)drawGardenFloor(i0,i1,j0,j1,vis);
-  if(!STB()&&CRY)cryptWaterDraw(i0,i1,j0,j1);pfmLap('  floor');/* the crypt's flood (src/render/crypt-water.js) */
+  if(!STB()&&CRY){const wt=pfmT();cryptWaterDraw(i0,i1,j0,j1);pfm('    floor: water',wt)}pfmLap('  floor');/* the crypt's flood (src/render/crypt-water.js) */
   // catwalk cliffs: tall stone faces dropping into the dark under every catwalk edge
   if(pit){const u2=Math.max(1,Math.round(TS/16));for(let j=j0-1;j<=j1;j++)for(let i=i0;i<=i1;i++){if(j<1)continue;const k=i+j*W;if(!pit[k]||solid[k-W])continue;let run=0;while(run<7&&j+run<H&&pit[k+run*W])run++;const x=X(i),y=Y(j),hh=TS*run;
     const g=ctx.createLinearGradient(0,y,0,y+TS*7);g.addColorStop(0,'#2a3274');g.addColorStop(.12,'#1e2560');g.addColorStop(.4,'#121844');g.addColorStop(.75,'#080b22');g.addColorStop(1,'rgba(1,1,3,0)');ctx.fillStyle=g;ctx.fillRect(x,y,TS,hh);
