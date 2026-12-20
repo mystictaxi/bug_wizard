@@ -24,8 +24,10 @@ function tdist(dx,dy){if(!TLD.on)return Math.hypot(dx,dy);const o=TLD.of,f=dx*TL
 /* free look on the graphics card: the canvas grows taller (rows above and below the screen) for the world's drawing, so the ground reaches further
    ahead and behind him; the GL view still comes out screen-sized, and the canvas is back to the screen's size before the overlays, the HUD and the CRT pass (tiltDone) */
 function tiltPad(on){const T=TILT;if(on){if(T.pd||!T.free||typeof TGL==='undefined'||!TGL.gl||!tglOk())return;const g=TGL.gl;if(!(typeof RETRO!=='undefined'&&RETRO.gl===g&&RETRO.nes&&RETRO.np&&!RETRO.bad))return;
-    const tsd=TS*dpr,h0=cv.height,pd=Math.max(0,Math.ceil((T.fh*tsd-h0)/2));if(!pd)return;T.pd=pd;T.h0=h0;T.vh0=VH;cv.height=h0+2*pd;VH+=2*pd/dpr;for(const c of[lc,sc])if(c)c.height=cv.height}
-  else{if(!T.pd)return;cv.height=T.h0;VH=T.vh0;for(const c of[lc,sc])if(c)c.height=T.h0;T.pd=0;ctx.setTransform(dpr,0,0,dpr,0,0)}}
+    const tsd=TS*dpr,h0=cv.height,pd=Math.max(0,Math.ceil((T.fh*tsd-h0)/2));if(!pd)return;T.pd=pd;T.h0=h0;T.vh0=VH;cv.height=h0+2*pd;VH+=2*pd/dpr;if(sc)sc.height=cv.height;
+    /* the light layer gets a tall twin of its own, kept from frame to frame: resized every frame it was wiped, and its darkness (which builds up over frames
+       to solid where the torch doesn't reach) stayed see-through, so the columns' shadows vanished */if(lc){if(!T.lcP){T.lcP=document.createElement('canvas');T.lxP=T.lcP.getContext('2d')}if(T.lcP.width!==cv.width||T.lcP.height!==cv.height){T.lcP.width=cv.width;T.lcP.height=cv.height}T.lc0=lc;T.lx0=lx;lc=T.lcP;lx=T.lxP}}
+  else{if(!T.pd)return;cv.height=T.h0;VH=T.vh0;if(T.lc0){lc=T.lc0;lx=T.lx0;T.lc0=null}if(sc)sc.height=T.h0;T.pd=0;ctx.setTransform(dpr,0,0,dpr,0,0)}}
 function tiltPost(){tiltPad(0);if(TILT.dy){camY+=TILT.dy}if(TILT.dx){camX-=TILT.dx;TILT.dx=0}}
 /* called where the wall layer would start: lays the floor back on its plane, then sends the row pass to the scratch layer */
 function tiltBegin(){const T=TILT;T.on=0;T.bbOn=0;if(!T.act||draw.eyeIn)return 0;if(T.free)return tfBegin();const w=cv.width,h=cv.height,mk=()=>{const c=document.createElement('canvas');return[c,c.getContext('2d')]};
