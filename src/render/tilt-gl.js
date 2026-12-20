@@ -22,7 +22,7 @@ void main(){/* a card standing between the camera and him comes with its depth n
 
 if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){if(uC>.5||vD>3.5)discard;/* a canopy wall's art past the frame: nothing, never a black bar */gl_FragColor=uMk>.5?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepthEXT=fd;return;}
 vec4 c=texture2D(uS,t);if(c.a<.5)discard;/* far ahead it all fades smoothly to black, and toward the sides of the top-down frame the ground comes from (looking along its short side the view is wider than it) */vec2 fu=vec2(uU.x*w0.x+uU.y,uU.z*(w0.y-w0.z)+uU.w);float ed=min(min(fu.x-uV.x,uV.z-fu.x)*uE.x,min(fu.y-uV.y,uV.w-fu.y)*uE.y);float fk=1.-max(vG,clamp(1.-ed/uE.z,0.,1.)*uG.z);
-gl_FragColor=uMk>.5?texture2D(uK,t)*vec4(fk,fk,fk,1.):vec4(c.rgb*fk,1.);if(uVF>.5&&uMk>.5)gl_FragColor=vec4(0.);/* the fountain and the canopy come from their own texture: the ground's keep marks (sampled at the same spot) aren't theirs */gl_FragDepthEXT=fd;}`);
+bool rim=distance(c.rgb,vec3(.965,.745,.702))<.01||distance(c.rgb,vec3(.816,.416,.314))<.01;/* the warm rim light's own two colours: the palette pass knows them only exactly, so the fade takes them whole or not at all (dimmed, they turned into brown bark) */vec4 kc=texture2D(uK,t);bool code=kc.a>.5&&(distance(kc.rgb,vec3(.2,.4,.8))<.03||abs(kc.r-.431)<.012&&kc.g>.76);/* marks that are codes for the palette pass (open water, mist) are kept whole under the fades: dimmed, they stopped matching and the water fell back to the checkered light steps */gl_FragColor=uMk>.5?(code?(fk>.01?kc:vec4(0.)):kc*vec4(fk,fk,fk,1.)):vec4(rim?(fk>.5?c.rgb:vec3(0.)):c.rgb*fk,1.);if(uVF>.5&&uMk>.5)gl_FragColor=vec4(0.);/* the fountain and the canopy come from their own texture: the ground's keep marks (sampled at the same spot) aren't theirs */gl_FragDepthEXT=fd;}`);
   /* the frame drawn after the tilt (black edges, flashes) laid over it */const lay=prog(`attribute vec2 a;varying vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}`,`precision mediump float;varying vec2 uv;uniform sampler2D t;uniform vec4 r;void main(){gl_FragColor=texture2D(t,uv*r.xy+r.zw);}`);
   const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
   gl.activeTexture(gl.TEXTURE6);const at=document.createElement('canvas');at.width=TGL.AW;at.height=512;const am=document.createElement('canvas');am.width=TGL.AW;am.height=512;am.g=am.getContext('2d');
@@ -70,7 +70,7 @@ function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Mat
   const e=tglElev(x,y);return[y+e,e]}
 /* a top-down spot's height: its tile's elevation (a face tile is the ground behind the face) */
 function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;{const ME=tglHeights().ME;if(ME.m&&ME.m[k])return ME[k]}/* the wood's wall stands level with the ground it edges */;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
-function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.gl,k=T.k;ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
+function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,H0=h-2*(T.pd||0)/* the screen's height: the frame may be taller (tiltPad) */,tsd=TS*dpr,G=TGL,gl=G.gl,k=T.k;ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
   if(G.bad)return tfEnd();
   /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor (cards mark the atlas's own mask, so it stays as it is till the mask pass) */const KM=typeof CMK!=='undefined'&&CMK&&NESA?CMK:null;
   const M=p.M,ax=M.a*(X(1)-X(0)),bx=M.a*X(0)+M.e,ay=M.d*(Y(1)-Y(0)),by=M.d*Y(0)+M.f,uv=(x,y)=>[(ax*x+bx)/w,(ay*y+by)/h];
@@ -81,10 +81,10 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
   const xr=add([cs,x1],[sn,y1]),dd=add([-sn,x1],[cs,y1]),xc=xr,yc=add([-c,dd],[s,z1]),zc=add([s,dd],[c,z1]),wc=add([-1,zc],[1,[0,0,0,dist]]);
   /* him pixel-perfect: his card lies square to the view, so it scales evenly; the lens is eased so one of his art pixels is a whole number of
      screen pixels, and the view nudged so his foot lands on a whole pixel (the rest of the world takes whatever scale it gets) */
-  const dot=(r,v)=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3],fv=SH(P.x,P.y+.5+eT,eT),wv=dot(wc,fv);let fz=f,ox=p.ox,oy=p.oy;
-  let lw=w,lh=h,Wp=w,Hp=h;const gpu=typeof RETRO!=='undefined'&&RETRO.gl===gl&&RETRO.nes&&RETRO.np&&!RETRO.bad;G.zx=1;if(wv>.1&&TGL.snap){const sa=f/(16*wv),nn=Math.max(1,TGL.up?Math.floor(sa+1e-4)+TGL.up:Math.round(sa));fz=f*(1+(nn/sa-1)*k);
+  const dot=(r,v)=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3],fv=SH(P.x,P.y+.5+eT,eT),wv=dot(wc,fv);let fz=f,ox=p.ox,oy=p.oy-(T.pd||0);
+  let lw=w,lh=H0,Wp=w,Hp=H0;const gpu=typeof RETRO!=='undefined'&&RETRO.gl===gl&&RETRO.nes&&RETRO.np&&!RETRO.bad;G.zx=1;if(wv>.1&&TGL.snap){const sa=f/(16*wv),nn=Math.max(1,TGL.up?Math.floor(sa+1e-4)+TGL.up:Math.round(sa));fz=f*(1+(nn/sa-1)*k);
     if(TGL.lo&&gpu&&k>.99){/* pixel perfect at any zoom: drawn at the whole size below (one of his art pixels = n0 canvas pixels, the view on a small screen of those), blown up evenly to the canvas, then the CRT pass's own zoom takes it the rest of the way, the same as the top-down view's 3x drawn shown at 3.5x */
-      const n0=Math.max(1,Math.floor(sa+1e-4));fz=f*n0/sa;G.zx=nn/n0;lw=Math.ceil(w/n0);lh=Math.ceil(h/n0);Wp=lw*n0;Hp=lh*n0;const fx=ox+fz*dot(xc,fv)/wv,fy=oy-fz*dot(yc,fv)/wv;ox+=Math.round(fx/n0)*n0-fx;oy+=Math.round(fy/n0)*n0-fy}
+      const n0=Math.max(1,Math.floor(sa+1e-4));fz=f*n0/sa;G.zx=nn/n0;lw=Math.ceil(w/n0);lh=Math.ceil(H0/n0);Wp=lw*n0;Hp=lh*n0;const fx=ox+fz*dot(xc,fv)/wv,fy=oy-fz*dot(yc,fv)/wv;ox+=Math.round(fx/n0)*n0-fx;oy+=Math.round(fy/n0)*n0-fy}
     else{const fx=ox+fz*dot(xc,fv)/wv,fy=oy-fz*dot(yc,fv)/wv;ox+=(Math.round(fx)-fx)*k;oy+=(Math.round(fy)-fy)*k}}
   tglTargets(lw,lh);if(G.bad)return tfEnd();
   const n=.15,FF=dist*4+80,A=(FF+n)/(FF-n),B=2*FF*n/(FF-n),xcl=add([2*ox/Wp-1,wc],[2*fz/Wp,xc]),ycl=add([1-2*oy/Hp,wc],[2*fz/Hp,yc]),zcl=add([A,wc],[-B,[0,0,0,1]]);
@@ -138,7 +138,7 @@ function tglEnd(){const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,tsd=TS*dpr,G=TGL,gl=G.
     if(pk.length){gl.activeTexture(gl.TEXTURE7);up(G.tak,am);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);gl.drawArrays(gl.TRIANGLES,nG,pk.length*6)}}
   gl.bindFramebuffer(gl.FRAMEBUFFER,G.fbC);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(G.U.Mk,0);geo();
   /* leave the CRT pass's state as it was */gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);G.va.bindVertexArrayOES(null);gl.activeTexture(gl.TEXTURE0);
-  if(lw!==w||lh!==h){tglOut(w,h);const r=[w/Wp,h/Hp,0,1-h/Hp];tglQuad(G.fbU,w,h,G.tc,r,0);if(two)tglQuad(G.fbUM,w,h,G.tm,r,0);G.outF=G.fbU;G.outFM=G.fbUM;G.outC=G.tu;G.outM=G.tum}else{G.outF=G.fbC;G.outFM=G.fbK;G.outC=G.tc;G.outM=G.tm}G.ow0=w;G.oh0=h;gl.activeTexture(gl.TEXTURE0);
+  if(lw!==w||lh!==H0){tglOut(w,H0);const r=[w/Wp,H0/Hp,0,1-H0/Hp];tglQuad(G.fbU,w,H0,G.tc,r,0);if(two)tglQuad(G.fbUM,w,H0,G.tm,r,0);G.outF=G.fbU;G.outFM=G.fbUM;G.outC=G.tu;G.outM=G.tum}else{G.outF=G.fbC;G.outFM=G.fbK;G.outC=G.tc;G.outM=G.tm}G.ow0=w;G.oh0=H0;gl.activeTexture(gl.TEXTURE0);
   G.mk=0;G.k2=two;G.live=gpu;
   if(gpu){/* the CRT pass takes the frame (tglLay) and the mask from here: nothing comes back to the canvas. KM keeps its any flag so the next frame clears it (left set to 0 its marks were never wiped and trailed behind everything) */G.mk=1}
   else tglBack(m,KM,w,h,two);
