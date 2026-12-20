@@ -23,6 +23,8 @@ def grab(x0,y0):return [[code(im.getpixel((x,y))) for x in range(x0,x0+32)] for 
 BASE={'S':grab(37,79),'E':grab(70,79),'W':grab(4,79),'N':grab(36,44)}
 # per view: the torch (its ball and shaft) inside this box (x0,y0,x1,y1), the split between the boots (front/back views),
 # which way is forward, the hand's grip, and where the torch rides on the pack with the sword out (ball centre, mirrored, behind him)
+# casting: the torch held out (2 then 3 px forward) and the other hand raised toward it to send the magic out (hand at each frame)
+CAST={'S':[(21,20),(24,15)],'E':[(22,19),(25,16)],'W':[(9,19),(6,16)],'N':[(7,17),(5,12)]}
 VIEW={'S':dict(tb=(25,11,31,18),split=15,fwd=(1,1),grip=(26,20),hold=((2,9),0,1)),
       'E':dict(tb=(25,14,31,19),fwd=(1,0),grip=(24,18),hand=1,hold=((2,8),0,1)),
       'W':dict(tb=(0,14,6,20),fwd=(-1,0),grip=(7,18),hand=1,hold=((29,8),0,1)),
@@ -126,8 +128,7 @@ def frame(v,g,col,mir=False,q=0):
         if V.get('split') is not None:lifts=[LIFT[f],LIFT[(f+4)%8]]
         else:scis=SCIS[f];lifts=[LIFT[f],LIFT[(f+4)%8]]
     fx,fy=V['fwd']
-    if col=='cast0':lean=-fx;tdx,tdy=-fx,-fy-1
-    elif col=='cast1':lean=fx;tdx,tdy=2*fx,2*fy
+    if col in('cast0','cast1'):k=2 if col=='cast0' else 3;lean=fx if v in 'EW' else 0;tdx,tdy=k*fx,k*fy
     else:tdx=tdy=0
     sword=col.startswith('s') and col!='swalk' and (col=='sword' or col.startswith('swalk') or col.startswith('swing'))
     if col.startswith('swing'):
@@ -148,6 +149,7 @@ def frame(v,g,col,mir=False,q=0):
     else:
         tb=[(x+lean,y-bob,c) for x,y,c in tp]
         shaft(cell,tb,tdx,tdy);stamp(cell,tb,tdx,tdy)
+        if col.startswith('cast'):hx,hy=CAST[v][int(col[-1])];hand(cell,hx+lean+q,hy)
     if mir:cell=[r[::-1] for r in cell]
     return cell
 
