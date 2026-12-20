@@ -1,0 +1,52 @@
+{
+  "title": "Forest edge canopy: top-down vs tilt",
+  "map": "forest",
+  "look": "nes",
+  "view": "full",
+  "window": [
+    1920,
+    1080
+  ],
+  "zoom": 0.4,
+  "rows": [
+    {
+      "label": "south edge",
+      "js": "const R=gard.rect;P.x=R[0]+R[2]/2;P.y=R[1]+R[3]-4;camX=P.x;camY=P.y"
+    },
+    {
+      "label": "south edge, close",
+      "js": "const R=gard.rect;P.x=R[0]+R[2]/2;let x=Math.floor(P.x),ys=0;for(let y=H-1;y>=0;y--)if(!solid[x+y*W]){ys=y;break}P.y=ys-1;camX=P.x;camY=P.y"
+    },
+    {
+      "label": "west edge",
+      "js": "const R=gard.rect;let y=Math.floor(R[1]+R[3]*.6),a=0;for(let x=0;x<W;x++)if(!solid[x+y*W]){a=x;break}P.x=a+3.5;P.y=y+.5;camX=P.x;camY=P.y"
+    },
+    {
+      "label": "east edge",
+      "js": "const R=gard.rect;let y=Math.floor(R[1]+R[3]*.5),b=0;for(let x=0;x<W;x++)if(!solid[x+y*W])b=x;P.x=b-2.5;P.y=y+.5;camX=P.x;camY=P.y"
+    },
+    {
+      "label": "north edge",
+      "js": "const R=gard.rect;P.x=R[0]+R[2]*.35;let x=Math.floor(P.x),y0=0;for(let y=0;y<H;y++)if(!solid[x+y*W]){y0=y;break}P.y=y0+4.5;camX=P.x;camY=P.y"
+    }
+  ],
+  "cols": [
+    {
+      "label": "top-down, unlit",
+      "js": "setUnlit(1);TILT.to=0;TILT.u=0;P.d8=6"
+    },
+    {
+      "label": "tilt, unlit",
+      "js": "setUnlit(1);TILT.to=1;TILT.u=1;TILT.dur=1e9;P.d8=6"
+    },
+    {
+      "label": "top-down, lit",
+      "js": "TILT.to=0;TILT.u=0;P.d8=6"
+    },
+    {
+      "label": "tilt, lit",
+      "js": "TILT.to=1;TILT.u=1;TILT.dur=1e9;P.d8=6"
+    }
+  ],
+  "settle": 3
+}
