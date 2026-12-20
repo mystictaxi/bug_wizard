@@ -1,0 +1,17 @@
+{
+  "title": "Tilt: interior west/east walls plain black, two steps apart (no shimmer)",
+  "map": "crypt",
+  "look": "nes",
+  "view": "full",
+  "window": [1920, 1080],
+  "zoom": 0.5,
+  "rows": [
+    {"label": "gatehouse", "js": "P.x=53;P.y=221;P.d8=6;camX=P.x;camY=P.y"},
+    {"label": "by the west pews", "js": "P.x=47;P.y=219;P.d8=6;camX=P.x;camY=P.y"}
+  ],
+  "cols": [
+    {"label": "frame 1", "js": "setUnlit(0);TILT.to=1;TILT.u=1;TILT.dur=1e9"},
+    {"label": "frame 2 (0.3 tile on)", "js": "setUnlit(0);TILT.to=1;TILT.u=1;TILT.dur=1e9;P.y-=.3;P.x+=.2;camX=P.x;camY=P.y"}
+  ],
+  "settle": 4
+}
