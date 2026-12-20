@@ -208,7 +208,7 @@ function pieceArt(){FURN_ART=[];COVER_ART=[];WALL_ART={};DOOR_ART={};
 //   bestiary:{after,name,blurb,notes}  its Bestiary page (after: the kind it follows)
 // The bot still needs its threats() entry (bot/bot.js). Existing creatures move onto these hooks as they are touched.
 // creature stats (data/creatures.json): each creature's knobs start from its section there, CR.<section>
-const CR={"mites":{"TERR":6,"mite":{"sp":[1.5,2.8],"hp":1,"r":0.2},"big":{"sp":[1.1,1.5],"hp":2.5,"r":0.3},"ram":{"sp":[1.5,1.9],"hp":5,"r":0.3},"sticky":{"sp":[1,1.5],"hp":2,"r":0.26},"helm":{"sp":[1.3,1.6],"hp":7,"r":0.32},"acid":{"sp":[2,2.5],"hp":1.5},"moth":{"sp":[2.3,2.9],"hp":1,"r":0.2},"flea":{"sp":[1.2,1.6],"hp":0.35,"r":0.1},"slug":{"sp":[0.8,1.1],"hp":4,"r":0.3},"milli":{"sp":[1.6,2.1],"hp":4,"r":0.12}},"salamander":{"TERR":7,"SC":0.7,"HP":90,"V":2.7,"FLEE":2.9,"TURN":2.6,"WAKE":6,"BITE":1.4,"WHIP":2},"dragonfly":{"HP":1.5,"Z":13,"AGGRO":6.5,"LEASH":12,"DIVE":12,"REACH":0.62,"AIM":0.38,"MAX_AT":2},"great_dragonfly":{"SMASH":1.3,"HP":260,"AIR":0.25,"BOMB":6,"R":0.95,"RUN":9,"RHIGH":300,"RFOL":7,"RSEEK":1,"RLOCK":0.75,"DROP":0.28,"STABZ":150,"SR":1.2,"STUCK":0.4,"CLIMB":0.5,"LAPR":11,"LAPV":1.4,"LAPT":3.5,"FLY":6.5,"SEE":30,"STAB":0.28,"SWIND":0.8,"GWIND":0.5,"GUST":0.7,"GPUSH":4.6,"BWIND":0.45,"BITE":0.3,"TWIND":0.6,"WHIP":0.35,"SINK":1.6,"CALL":[0.6666666666666666,0.3333333333333333],"CALLN":8,"RAILT":[0.9,1.6],"DART":26,"DARC":26,"SWARM":6},"grasshopper":{"SHARE":0.12,"KID":0.85,"SMALL_SC":0.6,"HP":2,"R":0.2,"WALK":0.55,"CROUCH":0.13,"LEAP":[3,4.5],"AIR":0.42,"HIGH":0.85,"SMALL":[1,1.8],"SAIR":0.28,"SHIGH":0.4,"REST":[1.5,4.5],"SCARE":2},"forest_centipede":{"TERR":10,"N":5,"LIFT":0.22,"TURN":1.8,"BODY":0.6,"HEAR":12,"SC":3,"ART":1.5,"HP":60,"BOMB":40,"FLAME":0.25,"SP":1.35,"HUNT":1.9,"SEE":8,"LOSE":20,"REACH":2,"WIND":0.45,"STRIKE":0.22,"LUNGE":9.5,"BITE":2,"CD":1.6,"BACK":0.7,"START":24,"GAP":30},"eye_bat":{"HP":3,"PERCH":38,"WAKE":1.6,"HOME":14,"SC":1,"BIG":1.3,"Z":12}};
+const CR={"mites":{"TERR":6,"mite":{"sp":[1.5,2.8],"hp":1,"r":0.2},"big":{"sp":[1.1,1.5],"hp":2.5,"r":0.3},"ram":{"sp":[1.5,1.9],"hp":5,"r":0.3},"sticky":{"sp":[1,1.5],"hp":2,"r":0.26},"helm":{"sp":[1.3,1.6],"hp":7,"r":0.32},"acid":{"sp":[2,2.5],"hp":1.5},"moth":{"sp":[2.3,2.9],"hp":1,"r":0.2},"flea":{"sp":[1.2,1.6],"hp":0.35,"r":0.1},"slug":{"sp":[0.8,1.1],"hp":4,"r":0.3},"milli":{"sp":[1.6,2.1],"hp":4,"r":0.12}},"salamander":{"TERR":7,"SC":0.7,"HP":90,"V":2.7,"FLEE":2.9,"TURN":2.6,"WAKE":6,"BITE":1.4,"WHIP":2},"dragonfly":{"HP":1.5,"Z":13,"AGGRO":6.5,"LEASH":12,"DIVE":12,"REACH":0.62,"AIM":0.38,"MAX_AT":2},"great_dragonfly":{"SMASH":1.3,"HP":260,"AIR":0.25,"BOMB":6,"R":0.95,"RUN":9,"RHIGH":300,"RFOL":7,"RSEEK":1,"RLOCK":0.75,"DROP":0.28,"STABZ":150,"SR":1.2,"STUCK":0.4,"CLIMB":0.5,"LAPR":11,"LAPV":1.4,"LAPT":3.5,"FLY":6.5,"SEE":30,"STAB":0.28,"SWIND":0.8,"GWIND":0.5,"GUST":0.7,"GPUSH":4.6,"BWIND":0.45,"BITE":0.3,"TWIND":0.6,"WHIP":0.35,"SINK":1.6,"CALL":[0.6666666666666666,0.3333333333333333],"CALLN":8,"RAILT":[0.9,1.6],"DART":26,"DARC":26,"SWARM":6},"grasshopper":{"SHARE":0.12,"KID":0.85,"SMALL_SC":0.6,"HP":2,"R":0.2,"WALK":0.55,"CROUCH":0.13,"LEAP":[3,4.5],"AIR":0.42,"HIGH":0.85,"SMALL":[1,1.8],"SAIR":0.28,"SHIGH":0.4,"REST":[1.5,4.5],"SCARE":2},"forest_centipede":{"TERR":10,"N":5,"LIFT":0.22,"TURN":1.8,"BODY":0.6,"HEAR":16,"SC":3,"ART":1.5,"HP":60,"BOMB":40,"FLAME":0.25,"SP":1.35,"HUNT":1.9,"SEE":8,"LOSE":20,"REACH":2,"WIND":0.45,"STRIKE":0.22,"LUNGE":9.5,"BITE":2,"CD":1.6,"BACK":0.7,"START":24,"GAP":30},"eye_bat":{"HP":3,"PERCH":38,"WAKE":1.6,"HOME":14,"SC":1,"BIG":1.3,"Z":12}};
 let CRK=null;/* kind (m.kind / e.kind) -> piece */
 function kindP(k){if(!CRK){CRK={};for(const p of Object.values(PIECES))if(p.bug&&!CRK[p.bug])CRK[p.bug]=p}return CRK[k]}
 let STP=null;/* studio subject -> the first piece that lists it */
@@ -284,9 +284,12 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={kill:.06,killbig:.1,gmhurt:.32,gmspot:.6,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={kill:.06,killbig:.1,gmhurt:.32,gmspot:.6,gmchirp:.1,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
+/* a creature's call: fires name every a..b seconds while on is true, loudest close and still audible out to hear tiles. Any creature can use it (m.vt holds its timer) */
+const voiceVol=(d,hear)=>d>=hear?0:.3+.7*(1-d/hear)**.7;
+function voiceTick(m,d,dt,o){if(STUDIO||d>o.hear)return;if(!o.on){m.vt=0;return}m.vt=(m.vt==null?0:m.vt)-dt;if(m.vt>0)return;m.vt=rnd(o.every[0],o.every[1]);sfxAt(o.name,(o.vol||1)*voiceVol(d,o.hear))}
 function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
   try{switch(name){
     case'tink':tone(rnd(1500,1900),.05,'square',.05,600);noise(.04,4000,'highpass',.08);break;
@@ -382,6 +385,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'stepwet':sfx.wet=.5;noise(.07,rnd(600,850),'lowpass',.06*(sfx.v??1),4,300);sfx.wet=0;break;/* a small wet pat */
     case'bscrape':{/* a rhino beetle scraping the ground before it charges: a short gritty drag */noise(.09,rnd(500,700),'bandpass',.16,2.5,260);noise(.04,rnd(1800,2300),'bandpass',.05,4,1200,.03);break}
     case'skit':noise(.018,rnd(3500,6500),'highpass',rnd(.02,.05),.8);break;
+    case'gmchirp':/* a forest centipede's call: two or three quick rising pips, pitch a little different each time */{const b=rnd(1500,2100),n=rnd(0,1)<.5?2:3;for(let k=0;k<n;k++){tone(b*(1+k*.1),.07,'square',.2,b*(1.5+k*.1),k*.09);tone(b*2.01,.05,'square',.05,0,k*.09)}}break;
     case'gmspot':/* a forest centipede sees you: a dry rattling hiss, its plates shivering */noise(.55,5200,'highpass',.07,.7,2600);for(let k=0;k<9;k++)noise(.025,rnd(1500,2300),'bandpass',.11*(1-k/12),3,0,k*.045);break;
     case'gmwarn':/* rearing: a rising chitter of its pincers, then the hiss */for(let k=0;k<6;k++)tone(rnd(420,520)*(1+k*.12),.03,'square',.05,0,k*.05);noise(.4,3800,'highpass',.09,.8,6200,.08);break;
     case'gmsnap':/* the lunge: pincers snapping shut */noise(.03,2600,'bandpass',.22,2.5);tone(180,.07,'square',.09,90);break;
@@ -2607,7 +2611,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'67e3ab25',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'f1348ad4',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -13415,13 +13419,13 @@ function gmilliBody(m){const tr=m.tr;if(!tr||tr.length<2||P.hp<=0||Math.hypot(P.
   for(let q=tr.length-1;q>=0&&k<n-1;q--){const p2=tr[q],d=Math.hypot(p2[0]-prev[0],p2[1]-prev[1]);acc+=d;prev=p2;if(acc<sp)continue;acc=0;k++;const ex=P.x-p2[0],ey=P.y-p2[1],e=Math.hypot(ex,ey);if(e>=R)continue;const ux=e>1e-4?ex/e:0,uy=e>1e-4?ey/e:1,nx=p2[0]+ux*R,ny=p2[1]+uy*R;
     if(!isSolid(Math.floor(nx),Math.floor(ny))){P.x=nx;P.y=ny}}}
 /* how loud it is from d tiles off: heard a little past a screen away */
-const gmilliVol=d=>clamp(1-d/GMIL.HEAR,0,1)**1.5;
+const gmilliVol=d=>voiceVol(d,GMIL.HEAR);
 /* its legs on the ground: a clatter every so often while it moves, quicker when it hunts, louder near */
 function gmilliCrawl(m,d,dt){if(STUDIO||d>GMIL.HEAR||(m.spd||Math.hypot(m.vx||0,m.vy||0))<.3)return;m.gsn=(m.gsn||rnd(0,.3))-dt;if(m.gsn>0)return;m.gsn=m.scout?rnd(.35,.6):rnd(.18,.3);sfxAt('gmcrawl',.8*gmilliVol(d))}
 /* its own moves: one hunting you rears and lunges; true while it's doing that (the usual crawl is skipped) */
 function gmilliStep(m,dt){gmilliBody(m);if(m._sqh!=null&&m.hp<m._sqh){if(t-(m._sqt??-9)>1.5)sfxAt('gmhurt',.4+.6*gmilliVol(Math.hypot(P.x-m.x,P.y-m.y)));m._sqt=t}/* hurt: one shriek when an attack starts; held flame or a run of swings stays quiet till it's left alone a moment */m._sqh=m.hp;if(m.hp<=0){killMite(m);return true}m.gcd=Math.max(0,(m.gcd||0)-dt);const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||.01;
-  if(m.scout&&d<GMIL.SEE&&!terrLost(m)&&sightClr(P.x,P.y,m.x,m.y)){m.scout=false;sfxAt('gmspot',gmilliVol(d))}/* seen you: on the hunt, with a rattling hiss */
-  gmilliCrawl(m,d,dt);
+  if(m.scout&&d<GMIL.SEE&&!terrLost(m)&&sightClr(P.x,P.y,m.x,m.y)){m.scout=false;sfxAt('gmspot',gmilliVol(d));sfxAt('gmchirp',1.4*gmilliVol(d));m.vt=.9}/* seen you: on the hunt, with a rattling hiss */
+  gmilliCrawl(m,d,dt);voiceTick(m,d,dt,{name:'gmchirp',hear:GMIL.HEAR,every:[.9,1.7],on:!m.scout&&!m.gst})/* chirps as it comes after you */;
   if(!m.scout&&!m.gst&&(d>GMIL.LOSE||terrLost(m))){m.scout=true;m.wa=Math.atan2(-dy,-dx)}/* lost you: back to wandering */
   m.sp=m.scout?GMIL.SP:GMIL.HUNT;
   if(!m.gst){if(m.clb||m.scout||m.gcd>0||d>GMIL.REACH||P.hp<=0||!sightClr(P.x,P.y,m.x,m.y))return false;m.gst='wind';m.gk=0;m.ux=dx/d;m.uy=dy/d;sfx('gmwarn')}

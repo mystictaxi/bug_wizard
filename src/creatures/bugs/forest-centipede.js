@@ -18,13 +18,13 @@ function gmilliBody(m){const tr=m.tr;if(!tr||tr.length<2||P.hp<=0||Math.hypot(P.
   for(let q=tr.length-1;q>=0&&k<n-1;q--){const p2=tr[q],d=Math.hypot(p2[0]-prev[0],p2[1]-prev[1]);acc+=d;prev=p2;if(acc<sp)continue;acc=0;k++;const ex=P.x-p2[0],ey=P.y-p2[1],e=Math.hypot(ex,ey);if(e>=R)continue;const ux=e>1e-4?ex/e:0,uy=e>1e-4?ey/e:1,nx=p2[0]+ux*R,ny=p2[1]+uy*R;
     if(!isSolid(Math.floor(nx),Math.floor(ny))){P.x=nx;P.y=ny}}}
 /* how loud it is from d tiles off: heard a little past a screen away */
-const gmilliVol=d=>clamp(1-d/GMIL.HEAR,0,1)**1.5;
+const gmilliVol=d=>voiceVol(d,GMIL.HEAR);
 /* its legs on the ground: a clatter every so often while it moves, quicker when it hunts, louder near */
 function gmilliCrawl(m,d,dt){if(STUDIO||d>GMIL.HEAR||(m.spd||Math.hypot(m.vx||0,m.vy||0))<.3)return;m.gsn=(m.gsn||rnd(0,.3))-dt;if(m.gsn>0)return;m.gsn=m.scout?rnd(.35,.6):rnd(.18,.3);sfxAt('gmcrawl',.8*gmilliVol(d))}
 /* its own moves: one hunting you rears and lunges; true while it's doing that (the usual crawl is skipped) */
 function gmilliStep(m,dt){gmilliBody(m);if(m._sqh!=null&&m.hp<m._sqh){if(t-(m._sqt??-9)>1.5)sfxAt('gmhurt',.4+.6*gmilliVol(Math.hypot(P.x-m.x,P.y-m.y)));m._sqt=t}/* hurt: one shriek when an attack starts; held flame or a run of swings stays quiet till it's left alone a moment */m._sqh=m.hp;if(m.hp<=0){killMite(m);return true}m.gcd=Math.max(0,(m.gcd||0)-dt);const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||.01;
-  if(m.scout&&d<GMIL.SEE&&!terrLost(m)&&sightClr(P.x,P.y,m.x,m.y)){m.scout=false;sfxAt('gmspot',gmilliVol(d))}/* seen you: on the hunt, with a rattling hiss */
-  gmilliCrawl(m,d,dt);
+  if(m.scout&&d<GMIL.SEE&&!terrLost(m)&&sightClr(P.x,P.y,m.x,m.y)){m.scout=false;sfxAt('gmspot',gmilliVol(d));sfxAt('gmchirp',1.4*gmilliVol(d));m.vt=.9}/* seen you: on the hunt, with a rattling hiss */
+  gmilliCrawl(m,d,dt);voiceTick(m,d,dt,{name:'gmchirp',hear:GMIL.HEAR,every:[.9,1.7],on:!m.scout&&!m.gst})/* chirps as it comes after you */;
   if(!m.scout&&!m.gst&&(d>GMIL.LOSE||terrLost(m))){m.scout=true;m.wa=Math.atan2(-dy,-dx)}/* lost you: back to wandering */
   m.sp=m.scout?GMIL.SP:GMIL.HUNT;
   if(!m.gst){if(m.clb||m.scout||m.gcd>0||d>GMIL.REACH||P.hp<=0||!sightClr(P.x,P.y,m.x,m.y))return false;m.gst='wind';m.gk=0;m.ux=dx/d;m.uy=dy/d;sfx('gmwarn')}

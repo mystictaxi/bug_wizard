@@ -40,9 +40,12 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={kill:.06,killbig:.1,gmhurt:.32,gmspot:.6,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={kill:.06,killbig:.1,gmhurt:.32,gmspot:.6,gmchirp:.1,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
+/* a creature's call: fires name every a..b seconds while on is true, loudest close and still audible out to hear tiles. Any creature can use it (m.vt holds its timer) */
+const voiceVol=(d,hear)=>d>=hear?0:.3+.7*(1-d/hear)**.7;
+function voiceTick(m,d,dt,o){if(STUDIO||d>o.hear)return;if(!o.on){m.vt=0;return}m.vt=(m.vt==null?0:m.vt)-dt;if(m.vt>0)return;m.vt=rnd(o.every[0],o.every[1]);sfxAt(o.name,(o.vol||1)*voiceVol(d,o.hear))}
 function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
   try{switch(name){
     case'tink':tone(rnd(1500,1900),.05,'square',.05,600);noise(.04,4000,'highpass',.08);break;
@@ -138,6 +141,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'stepwet':sfx.wet=.5;noise(.07,rnd(600,850),'lowpass',.06*(sfx.v??1),4,300);sfx.wet=0;break;/* a small wet pat */
     case'bscrape':{/* a rhino beetle scraping the ground before it charges: a short gritty drag */noise(.09,rnd(500,700),'bandpass',.16,2.5,260);noise(.04,rnd(1800,2300),'bandpass',.05,4,1200,.03);break}
     case'skit':noise(.018,rnd(3500,6500),'highpass',rnd(.02,.05),.8);break;
+    case'gmchirp':/* a forest centipede's call: two or three quick rising pips, pitch a little different each time */{const b=rnd(1500,2100),n=rnd(0,1)<.5?2:3;for(let k=0;k<n;k++){tone(b*(1+k*.1),.07,'square',.2,b*(1.5+k*.1),k*.09);tone(b*2.01,.05,'square',.05,0,k*.09)}}break;
     case'gmspot':/* a forest centipede sees you: a dry rattling hiss, its plates shivering */noise(.55,5200,'highpass',.07,.7,2600);for(let k=0;k<9;k++)noise(.025,rnd(1500,2300),'bandpass',.11*(1-k/12),3,0,k*.045);break;
     case'gmwarn':/* rearing: a rising chitter of its pincers, then the hiss */for(let k=0;k<6;k++)tone(rnd(420,520)*(1+k*.12),.03,'square',.05,0,k*.05);noise(.4,3800,'highpass',.09,.8,6200,.08);break;
     case'gmsnap':/* the lunge: pincers snapping shut */noise(.03,2600,'bandpass',.22,2.5);tone(180,.07,'square',.09,90);break;
