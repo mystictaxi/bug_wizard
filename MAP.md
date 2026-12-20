@@ -147,7 +147,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
 | `creatures/creature-hooks.js` | 41 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 158 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
+| `audio/sfx.js` | 159 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 104 | FLOORK, CBS, cobTex, cobEdge, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
@@ -201,7 +201,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `bosses/centipede.js` | 75 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, bandShade, litSprite, CUT_PAL, drawCutFx, drawSwordFx, recoil, onBeat |
 | `cart/cart.js` | 20 | NOCART, CART_SPEED, CART_COST, CDIR, upLoad, upSave, upApply, cartF, cartBox, cartFits, cartDist, cartNear, cartSpot |
 | `levels/great-hall-gate.js` | 6 | GATE, gateInit |
-| `levels/intro-approach.js` | 37 | INN, castleInside, AMB, ambOut, chirr, enterCastle, entryTick, gateTick, endCard, cartInit |
+| `levels/intro-approach.js` | 43 | INN, castleInside, AMB, ambOut, ambBug, chirr, enterCastle, entryTick, gateTick, endCard, cartInit |
 | `cart/cart-handling.js` | 62 | swarmRoomInit, cartLetGo, cartTurnRound, angW, cartFollow, cartWebbed, cartSpdMul, cartRefill, cartCrush, cartTick, cartSnd |
 | `cart/materials.js` | 22 | MATC, matDrop, matPick, cartOnKill, bigDrop, matSpots |
 | `cart/cart-menu.js` | 141 | cartAvail, cartPay, cartItems, cartDo, CM, CM_FIG, FIG_W, FIG_EMIT, FIG_SZ, FIG_DK, FIG_ART, figDraw, FIGC, figSprite, cmU, CM_CARTD, cmLane, cartMenu, cmPick, cmBuy, cmLaneRender, cmKey, cmDraw |
