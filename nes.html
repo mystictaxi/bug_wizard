@@ -9520,10 +9520,10 @@ function mistDither(G,L,bx0,by0,bx1,by1,wm,M){const T=ctx.getTransform(),sk=T.a,
 // pass (crt-shader.js, mist()) lays each step over whatever its own light step is there, so the art shows through, crisp. Anything drawn
 // after a bank in the depth pass (a trunk in front, a bug, the player) wipes the bank's mask where it covers it (msErase), so mist only
 // lies behind what stands in front of it. Tilted, the banks lie on the floor's mask instead. The plain looks get flat see-through colour.
-const FMIST={sl:[[.02,.3],[.2,.4],[.42,.5],[.68,.62],[.98,.76]]/* tilted: the layers stacked over the ground: height (tiles), the thickness it takes to show there (so the thick middle of a bank stands taller than its rim) */,wet:3/* a bank this near water (tiles) is poisoned */,poison:0/* poisoned banks drawn green (off for now: all mist light blue) */,grain:.13/* fine grain in the thickness, fixed to the ground (one art px), so the steps break up speckled */,
+const FMIST={sl:[[.02,.3],[.2,.4],[.42,.5],[.68,.62],[.98,.76]]/* tilted: the layers stacked over the ground: height (tiles), the thickness it takes to show there (so the thick middle of a bank stands taller than its rim) */,wet:3/* a bank this near water (tiles) is poisoned */,poison:0/* poisoned banks drawn green (off for now: all mist light blue) */,every:3/* frames between working out a bank's thickness again */,grain:.13/* fine grain in the thickness, fixed to the ground (one art px), so the steps break up speckled */,
   spread:.75/* half-width of a bank's patch, x its width */,thick:1.2/* poisoned banks: thicker */,lv:[.3,.45,.6]/* thickness for each faint step */,
   layers:[[.55,.9,.25,.6,811],[1.3,-.6,.5,.3,812],[2.6,.3,-.8,.15,813]]/* noise layers: scale (per tile), drift x, y, weight, seed */,
-  fall:{calm:[[130,160,210,30],[130,160,210,50],[130,160,210,70]],pz:[[120,140,60,34],[120,140,60,56],[120,140,60,78]]}/* the plain looks: rgba per step */};
+  fall:{calm:[[90,128,235,30],[90,128,235,50],[90,128,235,70]],pz:[[120,140,60,34],[120,140,60,56],[120,140,60,78]]}/* the plain looks: rgba per step */};
 function fmOn(G){return NESA&&G.forest&&!G.crag&&!G.road}
 /* the forest's banks: spread evenly over the whole wood (a 6-wide grid of slots), deeper and wider in its hollows; their own random
    stream, so turning them on or off never moves anything else in the wood. Then the poisoned ones are marked (gMistPoison) */
@@ -9540,21 +9540,33 @@ function gMistPoison(G){const wetAt=(x,y)=>{const i=Math.floor(x),j=Math.floor(y
 /* the mask the banks go into while drawing top-down: its own canvas, so what's drawn later can wipe it without touching the keep mask */
 const MM={c:null,g:null,on:0,fn:-1,b:[]};
 function msMask(){if(!MM.c){MM.c=document.createElement('canvas');MM.g=MM.c.getContext('2d')}if(MM.fn!==draw.fn){MM.fn=draw.fn;if(MM.c.width!==cv.width||MM.c.height!==cv.height){MM.c.width=cv.width;MM.c.height=cv.height}else MM.g.clearRect(0,0,MM.c.width,MM.c.height);MM.b.length=0;MM.on=0}return MM}
+/* a bank's own patch, worked out once: where its mist may lie at all (inside its oval, on its own ground, able to reach the faintest step
+   at the thickest the noise gets), the soft oval's weight and the grain there (both fixed to the ground); banks take turns working theirs out again, a third of them a frame */
+let MS_N=0;
+function msCache(M){if(M._mc)return M._mc;const hw=Math.round(M.w*FMIST.spread*16),up=Math.round(M.d*16*1.1),dn=10,cw=hw*2+1,ch=up+dn+1;if(cw>2048)return null;
+  const n=cw*ch,ok=new Uint8Array(n),env=new Float32Array(n),gn=new Float32Array(n),on=msGround(M),pz=FMIST.poison&&M.pz,th=pz?FMIST.thick:1,gr=FMIST.grain,top=FMIST.layers.reduce((a,l)=>a+l[3],0);
+  for(let y=0,i=0;y<ch;y++){const ay=y-up,ey=ay<0?ay/up:ay/dn,wy=M.y+ay/16;for(let x=0;x<cw;x++,i++){const ax=x-hw,ex=ax/hw,e=1-ex*ex-ey*ey;if(e<=0)continue;const wx=M.x+ax/16;
+    const ev=Math.min(1,e*1.6)*th,g=(fjHash(Math.floor(wx*16),Math.floor(wy*16))-.5)*2*gr;if(ev*top+g<FMIST.lv[0])continue;if(!gInMap(wx,M.y)||!on(wx,wy))continue;ok[i]=1;env[i]=ev;gn[i]=g}}
+  return M._mc={hw,up,cw,ch,ok,env,gn,den:new Float32Array(n),im:new ImageData(cw,ch),f:-1,ix:MS_N++}}
+/* its thickness now: slow noise layers drifting different ways (the mist thickens and thins where it lies, it doesn't travel) in the oval, plus the grain */
+function msDen(M,C){const{cw,ch,ok,env,gn,den}=C,w=WIND.ph*.5,ga=FMIST.layers,qw=(cw>>1)+2,qh=(ch>>1)+2,Q=C.q||(C.q=new Float32Array(qw*qh));C.f=draw.fn;
+  /* the noise is smooth: worked out every other art pixel each way and filled in between (a quarter of the work, the same look) */
+  for(let v=0;v<qh;v++){const wy=M.y+(v*2-C.up)/16;for(let u=0;u<qw;u++){const wx=M.x+(u*2-C.hw)/16;let n=0;for(const[sc,vx,vy,wt,sd]of ga)n+=wt*gVN(wx*sc+w*vx,wy*sc*1.6+w*vy,sd);Q[u+v*qw]=n}}
+  for(let y=0,i=0;y<ch;y++){const v=y>>1,fy=(y&1)*.5,r0=v*qw,r1=r0+qw;for(let x=0;x<cw;x++,i++){if(!ok[i])continue;const u=x>>1,fx=(x&1)*.5,a=Q[r0+u]+(Q[r0+u+1]-Q[r0+u])*fx,b=Q[r1+u]+(Q[r1+u+1]-Q[r1+u])*fx;den[i]=env[i]*(a+(b-a)*fy)+gn[i]}}}
 /* one bank: a patch of thickness (slow noise inside a soft oval) cut into three faint steps, into the mask (top-down), the keep mask (tilted) or straight onto the canvas (plain looks) */
 function msBank(G,M){const T=ctx.getTransform(),sk=T.a;if(Math.abs(sk*TS-16)>.01)return;/* one canvas px = one art px, or nothing */
-  const hw=Math.round(M.w*FMIST.spread*16),up=Math.round(M.d*16*1.1),dn=10,ox=Math.round(sk*X(M.x)+T.e),oy=Math.round(sk*Y(M.y)+T.f),x0=-hw,y0=-up,cw=hw*2+1,ch=up+dn+1;if(cw>2048)return;
+  const tz=LX>-100&&state==='play',TR=NTR*.84;
+  if(tz){/* wholly past the torch's reach (its egg's longest way): nothing to draw, nothing to work out */const r=TR*.875*(1+(TLD.on?TLD.of:0))+.2,ddx=Math.max(0,Math.abs(LX-M.x)-M.w*FMIST.spread),ddy=LY<M.y-M.d*1.1?M.y-M.d*1.1-LY:LY>M.y+.7?LY-M.y-.7:0;if(ddx*ddx+ddy*ddy>r*r)return}
+  const C=msCache(M);if(!C)return;const{cw,ch,ok,den,im}=C,d=im.data,x0=-C.hw,y0=-C.up,ox=Math.round(sk*X(M.x)+T.e),oy=Math.round(sk*Y(M.y)+T.f);
   const tilt=TILT.k>0,nes=!!RETRO.nes,B=msMask(),D=MM.s||(MM.s=document.createElement('canvas')),dg=MM.sg||(MM.sg=D.getContext('2d'));if(D.width<cw||D.height<ch){D.width=Math.max(D.width,cw);D.height=Math.max(D.height,ch)}
-  const im=dg.createImageData(cw,ch),d=im.data,X0=X(0),Y0=Y(0),tz=LX>-100&&state==='play',px=sk*X(P.x)+T.e,py=sk*Y(P.y-.2)+T.f,
-    pz=FMIST.poison&&M.pz,F=pz?FMIST.fall.pz:FMIST.fall.calm,L=FMIST.lv,th=pz?FMIST.thick:1,gr=FMIST.grain,w=WIND.ph*.5,ga=FMIST.layers,TR=NTR*.84,on=msGround(M);let any=0;
-  for(let y=0;y<ch;y++){const ay=y0+y,sy=oy+ay,wy=((sy-T.f)/sk-Y0)/TS,ey=ay<0?ay/up:ay/dn;
-    for(let x=0;x<cw;x++){const ax=x0+x,ex=ax/hw,e=1-ex*ex-ey*ey;if(e<=0)continue;/* the bank: only where mist may lie, fading out toward its rim */
-      const sx=ox+ax,wx=((sx-T.e)/sk-X0)/TS;
-      let n=0;for(const[sc,vx,vy,wt,sd]of ga)n+=wt*gVN(wx*sc+w*vx,wy*sc*1.6+w*vy,sd);/* slow noise layers drifting different ways: the mist thickens and thins where it lies, it doesn't travel */
-      let dn2=Math.min(1,e*1.6)*n*th+(fjHash(Math.floor(wx*16),Math.floor(wy*16))-.5)*2*gr;/* the grain */
-      if(dn2<L[0])continue;if(!gInMap(wx,M.y)||!on(wx,wy))continue;/* never past the wood's edge, never up a rock face, a wall or onto ground of another height */
-      let k=3;if(tz){const q=(tdist(wx-LX,wy-LY)/TR-.5)*2;k=q<.3?3:q<.55?2:q<.75?1:0}if(!k)continue;/* the torch's light in hard steps, the same pool as the floor's (an egg ahead of him while tilted: tdist); gone in the dark */
-      const lv=dn2>=L[2]?3:dn2>=L[1]?2:1,p=(y*cw+x)*4;any=1;
-      if(nes&&tilt){d[p]=Math.min(255,Math.round(dn2*200));d[p+1]=180+k*12;d[p+2]=0;d[p+3]=255}/* tilted: the thickness itself, for the layers (fmSlices) */else if(nes){d[p]=110;d[p+1]=180+k*12/* below the bug eyes' neon green (g>.9) in the keep mask, even blended at a tilted edge */;d[p+2]=(lv+(pz?5:0))*24;d[p+3]=255}else{const c=F[lv-1];d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=c[3]*k/3}}}
+  const pz=FMIST.poison&&M.pz,F=pz?FMIST.fall.pz:FMIST.fall.calm,L=FMIST.lv;let any=0;d.fill(0);
+  if(C.f<0||draw.fn!==C.f&&(draw.fn+C.ix)%FMIST.every===0)msDen(M,C);/* the thickness is worked out again every few frames (it drifts slowly), the light every frame */
+  const kq=(x,y)=>{if(!tz)return 3;const q=(tdist(M.x+(x0+x)/16-LX,M.y+(y0+y)/16-LY)/TR-.5)*2;return q<.3?3:q<.55?2:q<.75?1:0},KB=C.k||(C.k=new Uint8Array(((cw+1)>>1)*((ch+1)>>1))),kw=(cw+1)>>1;KB.fill(255);
+  for(let y=0,i=0;y<ch;y++){
+    for(let x=0;x<cw;x++,i++){if(!ok[i])continue;const dn2=den[i];if(dn2<L[0])continue;
+      const kb=(x>>1)+(y>>1)*kw;let k=KB[kb];if(k===255)k=KB[kb]=kq(x|1,y|1)/* the light, once for each two by two (it steps a whole art pixel pair at a time) */;if(!k)continue;/* the torch's light in hard steps, the same pool as the floor's (an egg ahead of him while tilted: tdist); gone in the dark */
+      const lv=dn2>=L[2]?3:dn2>=L[1]?2:1,p=i*4;any=1;
+      if(nes&&tilt){d[p]=Math.min(255,Math.round(dn2*200));d[p+1]=180+k*12;d[p+3]=255}/* tilted: the thickness itself, for the layers (fmSlices) */else if(nes){d[p]=110;d[p+1]=180+k*12/* below the bug eyes' neon green (g>.9) in the keep mask, even blended at a tilted edge */;d[p+2]=(lv+(pz?5:0))*24;d[p+3]=255}else{const c=F[lv-1];d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=c[3]*k/3}}}
   if(!any)return;dg.clearRect(0,0,cw,ch);dg.putImageData(im,0,0);const dx0=ox+x0,dy0=oy+y0;
   if(!nes){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(D,0,0,cw,ch,dx0,dy0,cw,ch);ctx.restore();return}
   const put=g=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighten'/* banks that overlap: the thicker wins, no seam */;g.drawImage(D,0,0,cw,ch,dx0,dy0,cw,ch);g.restore()};
@@ -15495,7 +15507,7 @@ vec3 rc(int fm,int i){if(fm==8){if(i==0)return vec3(0.);if(i==1)return vec3(0.30
 uniform vec2 off;uniform vec3 tl;uniform vec3 tl2;uniform float mk;uniform vec3 fp[24];uniform sampler2D cmk;uniform float cmOn;uniform sampler2D tmk;uniform float tmOn;uniform sampler2D fmk;uniform float fmOn;
 float fmA(vec2 g){vec2 q=floor((g+.5)*apx+off)+.5;return texture2D(fmk,vec2(q.x,src.y-q.y)/src).a;}float fmN(vec2 g){vec2 q=floor((g+.5)*apx+off)+.5;vec4 m=texture2D(fmk,vec2(q.x,src.y-q.y)/src);return(m.a>.2&&m.a<.5&&m.g>.6&&m.r<.35)?1.:0.;}float fmH(vec2 g){vec2 q=floor((g+.5)*apx+off)+.5;vec4 m=texture2D(fmk,vec2(q.x,src.y-q.y)/src);return(m.a>.2&&m.a<.5&&m.b>.6&&m.g<.4)?1.:0.;}float fmI(vec2 g){vec2 q=floor((g+.5)*apx+off)+.5;vec4 m=texture2D(fmk,vec2(q.x,src.y-q.y)/src);return(m.a>.5&&m.r>.9&&m.g<.1&&m.b<.1)?1.:0.;}uniform vec3 cr[6];uniform sampler2D egt;uniform float egOn;uniform vec2 egs;
 vec3 at(vec2 g){vec2 q=floor((g+.5)*apx+off)+.5;return texture2D(t,vec2(q.x,src.y-q.y)/src).rgb;}/* one whole canvas pixel, never a blend of two */
-const vec3 IW1=vec3(.329,.200,.098),IW2=vec3(.545,.337,.145),IW3=vec3(.769,.553,.267),IW4=vec3(.906,.769,.471),IC1=vec3(.094,.192,.396),IC2=vec3(.302,.333,.588),IC3=vec3(.471,.502,.788),IC4=vec3(.635,.659,.910);/* the things on a table */float lum(vec3 c){return max(c.r,max(c.g,c.b));}float mT=0.,mK=0.,wq=0.;vec3 mist(vec3 o){if(mT<.5)return o;bool pz=mT>5.5;float lv=pz?mT-5.:mT;vec3 f=pz?vec3(.46,.53,.22):vec3(.5,.63,.84);lv=min(lv,5.);float a=lv>4.5?.4:lv>3.5?.35:lv>2.5?.3:lv>1.5?.2:.11;/* top-down 1-3 steps; tilted, how many of its layers the eye looks through (up to 5) */return mix(o,f,a*mK);}/* the shaped mist (src/fx/forest-mist.js): its edge, body, pale top rims and darker skirt, each one see-through step over the art, dimmer away from the torch; no pattern */
+const vec3 IW1=vec3(.329,.200,.098),IW2=vec3(.545,.337,.145),IW3=vec3(.769,.553,.267),IW4=vec3(.906,.769,.471),IC1=vec3(.094,.192,.396),IC2=vec3(.302,.333,.588),IC3=vec3(.471,.502,.788),IC4=vec3(.635,.659,.910);/* the things on a table */float lum(vec3 c){return max(c.r,max(c.g,c.b));}float mT=0.,mK=0.,wq=0.;vec3 mist(vec3 o){if(mT<.5)return o;bool pz=mT>5.5;float lv=pz?mT-5.:mT;vec3 f=pz?vec3(.46,.53,.22):vec3(.34,.5,.92);lv=min(lv,5.);float a=lv>4.5?.4:lv>3.5?.35:lv>2.5?.3:lv>1.5?.2:.11;/* top-down 1-3 steps; tilted, how many of its layers the eye looks through (up to 5) */return mix(o,f,a*mK);}/* the shaped mist (src/fx/forest-mist.js): its edge, body, pale top rims and darker skirt, each one see-through step over the art, dimmer away from the torch; no pattern */
 float stp(float l){return l<.2?max(0.,(l-.1)/.1):/* the deepest shade is plain black: unlit things sink into it */l<.3?1.+(l-.2)/.1:l<.42?2.+(l-.3)/.12:l<.56?3.+(l-.42)/.14:4.;}
 void m0(){vec2 pp=vec2(uv.x*src.x,(1.-uv.y)*src.y)-off,g=floor(pp/apx);vec3 c=at(g);
 {/* the vignette here, per art pixel and before the palette: it darkens in the palette's own hard steps, never a smooth wash */vec2 vq=((g+.5)*apx+off)/src;float d=length((vq-.5)*2.)/1.41421,f=vg<0.?0.:vg>.5?(d<.45?0.:min(.6,(d-.45)/.5*.6)):(d<.6?0.:(d-.6)/.4*.45);c*=1.-f;}
