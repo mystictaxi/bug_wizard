@@ -147,7 +147,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
 | `creatures/creature-hooks.js` | 41 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 159 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
+| `audio/sfx.js` | 161 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 112 | FLOORK, CBS, cobTex, cobSlabs, cobEdge, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
@@ -165,6 +165,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 39 | FLIGHT_RISE, l1Lift, drawRail, drawRail0, drawL1Flights |
 | `fx/flame-stream.js` | 98 | FJ, FIRE4, fjHash, fjN, fjReset, fjStep, fjRender, torchFire, fjDraw, FJ_CARD |
+| `fx/kill-pop.js` | 9 | KPOP, killPop, foeKillCheck |
 | `fx/flame-hit.js` | 14 | FH_HOLD, flameLit, fhTint |
 | `fx/flame-splash.js` | 17 | FLS, flSplash, flSplashQueue, drawFlSplash, flSplashOne |
 | `render/depth-pass.js` | 27 | depthRow, depthQueue, occl, depthSpill, depthDrawRows |

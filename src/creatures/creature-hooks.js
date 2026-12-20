@@ -28,7 +28,7 @@ function foeP(e){return kindP(e.kind).foe}
 function bogFoes(){const o=[];for(const p of crOrd())if(p.foe)for(const e of p.foe.list())o.push(e);return o}
 function bogFoeLive(e){return!e.pin&&!e.studio&&foeP(e).live(e)}/* one held for a picture is left alone */
 function bogFoeAt(e){return foeP(e).at(e)}
-function hurtBogFoe(e,d,bomb){foeP(e).hurt(e,d,bomb)}
+function hurtBogFoe(e,d,bomb){const was=bogFoeLive(e);foeP(e).hurt(e,d,bomb);foeKillCheck(e,was)}
 function bogFoeR(e){return foeP(e).r(e)}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
 function bogFoePlace(){foesPlace('bog')}
