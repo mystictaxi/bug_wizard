@@ -32,7 +32,7 @@ function gPoolBake(T,x0,y0,x1,y1){const S=16,W0=(x1-x0)*S,H0=(y1-y0)*S,set=new S
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0,o=q*4,v=F[q];let C=null;
     if(v<=.5){if(v>.43||(v>.4&&BAY[(x&3)+(y&3)*4]<8))C=[4,4,10]/* the wet black lip of the bank */}
     else{M[o+3]=255;const ny=ST?(DN[q]<=0?.14:.26+DN[q]*.5)/* a stream: the deep channel black, the shallows catching more of the sky toward the banks */:(y-cy0)/Math.max(1,cy1-cy0);
-      C=ST?(DN[q]<=0?[4,8,12]:[14,32,30])/* a stream: murky poisoned green, near black down the deep channel */:[10,15,45]/* a pond: the sky's sheen */;/* water is one flat colour a body, never dithered (the palette pass and the torch give it its steps) */
+      C=ST?(DN[q]<=0?[9,4,15]:[30,14,48])/* a stream: poisoned purple, near black down the deep channel */:[10,15,45]/* a pond: the sky's sheen */;/* water is one flat colour a body, never dithered (the palette pass and the torch give it its steps) */
       let up=0;for(let d=1;d<=22;d++)if(at(x,y-d)<=.5){up=d;break}/* how far to the far bank, straight up */
       if(up&&up<=2&&v<.62)C=[30,36,80]/* where the far edge meets the water, a faint pale line */;else if(up&&up<6)C=[3,4,12]/* the far bank's reflection: black, ragged into the sky */
       let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}if(dn&&dn<=1)C=[3,3,9]/* the near lip, a dark edge under you */}
