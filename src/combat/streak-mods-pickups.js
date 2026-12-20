@@ -75,13 +75,13 @@ bomb:['.......s.','......f..','.....f...','...ccc...','..#####..','.#######.','#
    no object glows; only the torch and the flames show them) */
 const LITP={c:null,g:null};
 function litPick(wx,wy,fn,keep){if(UNLIT)return fn();const T=propTone(wx,wy,0,false);if(keep)T[1]=T[1].replace(/[\d.]+\)$/,v=>(Math.pow(parseFloat(v),2)).toFixed(3)+')');/* upgrades stay bright in the torchlight, still gone in the dark */const M=ctx.getTransform(),W0=ctx.canvas.width,H0=ctx.canvas.height;
-  if(!LITP.c)LITP.g=(LITP.c=document.createElement('canvas')).getContext('2d');const c=LITP.c;if(c.width!==W0||c.height!==H0){c.width=W0;c.height=H0}
-  const R=TS*1.8,sx=X(wx),sy=Y(wy),x0=Math.max(0,Math.floor(M.a*(sx-R)+M.e)),y0=Math.max(0,Math.floor(M.d*(sy-R*1.4)+M.f)),x1=Math.min(W0,Math.ceil(M.a*(sx+R)+M.e)),y1=Math.min(H0,Math.ceil(M.d*(sy+R)+M.f));if(x1<=x0||y1<=y0)return;
-  const g=LITP.g,sv=ctx;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(x0,y0,x1-x0,y1-y0);g.imageSmoothingEnabled=false;
-  ctx=g;g.save();g.setTransform(M);try{fn()}finally{g.restore();ctx=sv}
-  g.save();g.globalCompositeOperation='source-atop';for(const st of T)if(st){g.fillStyle=st;g.fillRect(x0,y0,x1-x0,y1-y0)}g.restore();
-  sv.save();sv.setTransform(1,0,0,1,0,0);sv.imageSmoothingEnabled=false;sv.drawImage(c,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);sv.restore()
-  if(keep&&NESA&&CMK){/* nes: upgrades and top-ups keep their own colours (nesKeep), toned as laid down */const k=CMK.g;k.save();k.setTransform(1,0,0,1,0,0);k.globalAlpha=1;k.imageSmoothingEnabled=false;k.drawImage(c,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);k.restore();CMK.any=1}}
+  if(!LITP.c)LITP.g=(LITP.c=document.createElement('canvas')).getContext('2d');const c=LITP.c;
+  const R=TS*1.8,sx=X(wx),sy=Y(wy),x0=Math.max(0,Math.floor(M.a*(sx-R)+M.e)),y0=Math.max(0,Math.floor(M.d*(sy-R*1.4)+M.f)),x1=Math.min(W0,Math.ceil(M.a*(sx+R)+M.e)),y1=Math.min(H0,Math.ceil(M.d*(sy+R)+M.f));if(x1<=x0||y1<=y0)return;if(c.width<x1-x0||c.height<y1-y0){c.width=Math.max(c.width,x1-x0);c.height=Math.max(c.height,y1-y0)}/* the scratch is only the pickup's own patch: a screen-sized one was copied whole each time it was drawn into again after being drawn from */
+  const g=LITP.g,sv=ctx;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,x1-x0,y1-y0);g.imageSmoothingEnabled=false;
+  ctx=g;g.save();g.setTransform(M.a,M.b,M.c,M.d,M.e-x0,M.f-y0);try{fn()}finally{g.restore();ctx=sv}
+  g.save();g.globalCompositeOperation='source-atop';for(const st of T)if(st){g.fillStyle=st;g.fillRect(0,0,x1-x0,y1-y0)}g.restore();
+  sv.save();sv.setTransform(1,0,0,1,0,0);sv.imageSmoothingEnabled=false;sv.drawImage(c,0,0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);sv.restore()
+  if(keep&&NESA&&CMK){/* nes: upgrades and top-ups keep their own colours (nesKeep), toned as laid down */const k=CMK.g;k.save();k.setTransform(1,0,0,1,0,0);k.globalAlpha=1;k.imageSmoothingEnabled=false;k.drawImage(c,0,0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);k.restore();CMK.any=1}}
 function drawTopUp(ox,oy,key,k,ph){if(NESA&&!drawTopUp.k&&!drawMod.k){drawTopUp.k=1;try{nesKeep(()=>drawTopUp(ox,oy,key,k,ph))}finally{drawTopUp.k=0}return}/* nes: top-ups keep their own colours, like the upgrades */const ps=TS/16,G=TOPUP[key],h=G.length,w=G[0].length,cx=Math.round(X(ox)),gy=Math.round(Y(oy)),hov=Math.round((8+Math.sin(t*2.2+ph))*k),cy=gy-hov*ps,x0=cx-w/2*ps,y0=cy-h/2*ps,col=TOPCOL[key];
   const at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&G[j][i]!=='.'&&G[j][i]!=='s',px=(i,j)=>ctx.fillRect(x0+i*ps,y0+j*ps,ps,ps),sh=(c,f)=>{const n=parseInt(c.slice(1),16),m=v=>Math.round(f<0?v*(1+f):v+(255-v)*f);return`rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`};
   ctx.fillStyle=`rgba(0,0,1,${.4*k})`;ctx.beginPath();ctx.arc(cx,gy,ps*3,0,6.283);ctx.fill();ctx.globalAlpha=k;

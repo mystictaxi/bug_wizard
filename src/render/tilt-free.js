@@ -11,15 +11,15 @@ function tfTick(dt){const T=TILT;if(!T.free){TFL.yaw=0;TFL.look=null;return}TFL.
 /* he turns with the camera: faces the way it looks (8 facings) */function tfFace(){if(Math.hypot(P.ix||0,P.iy||0)>.1)return;P.d8=((6+Math.round(tfYaw()/(Math.PI/4)))%8+8)%8}
 /* the stick and keys go the way the camera faces: up is forward */function tiltInput(ix,iy){const T=TILT;if(!T.free||!(T.k>0))return[ix,iy];const a=tfYaw(),c=Math.cos(a),s=Math.sin(a);return[ix*c-iy*s,ix*s+iy*c]}
 /* a millipede or forest centipede: drawn whole once (its light, flame tint and kept colours worked out once, not once a segment), then each segment cut out by its own sprite onto a card of its own */
-function tfMilli(m,A){const T=TILT;if(!T.mc){T.mc=document.createElement('canvas');T.mc.g=T.mc.getContext('2d');T.mk=document.createElement('canvas');T.mk.g=T.mk.getContext('2d');T.mq=document.createElement('canvas');T.mq.g=T.mq.getContext('2d')}
-  const C=T.mc,K=T.mk;for(const c of[C,K])if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}
+function tfMilli(m,A){const T=TILT,mk=()=>{const c=document.createElement('canvas');c.g=c.getContext('2d');return c};if(!T.mq)T.mq=mk();if(!m._tc)m._tc=[mk(),mk()]/* its own pair, only as big as its body: a screen-sized pair shared by all of them was copied whole each frame, and the next one's drawing overwrote the last one's before its cards were cut */
+  const[C,K]=m._tc;
   const M=ctx.getTransform(),sv=ctx,svK=typeof CMK!=='undefined'?CMK:null;let x0=m.x,x1=m.x,y0=m.y,y1=m.y;for(const q of m.tr){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]}
-  const pd=2*(m.sc||1),rx=Math.floor(M.a*X(x0-pd)+M.e),ry=Math.floor(M.d*Y(y0-pd)+M.f),rw=Math.ceil(M.a*(x1-x0+2*pd)*TS)+2,rh=Math.ceil(M.d*(y1-y0+2*pd)*TS)+2;
-  for(const c of[C,K]){c.g.setTransform(1,0,0,1,0,0);c.g.clearRect(rx,ry,rw,rh);c.g.setTransform(M);c.g.imageSmoothingEnabled=false}K.any=0;
+  const pd=2*(m.sc||1),rx=Math.floor(M.a*X(x0-pd)+M.e),ry=Math.floor(M.d*Y(y0-pd)+M.f),rw=Math.ceil(M.a*(x1-x0+2*pd)*TS)+2,rh=Math.ceil(M.d*(y1-y0+2*pd)*TS)+2;if(rx>cv.width||ry>cv.height||rx+rw<0||ry+rh<0)return/* off the frame, as before */;
+  for(const c of[C,K]){if(c.width<rw||c.height<rh){c.width=Math.max(c.width,rw);c.height=Math.max(c.height,rh)}c.g.setTransform(1,0,0,1,0,0);c.g.clearRect(0,0,rw,rh);c.g.setTransform(M.a,M.b,M.c,M.d,M.e-rx,M.f-ry);c.g.imageSmoothingEnabled=false}K.any=0;
   ctx=C.g;if(svK)CMK=K;try{drawMilli(m)}finally{ctx=sv;CMK=svK}
   const sg=m._sg||[],kp=K.any,q2=T.mq;
   for(let q=0;q<(m._sn||0);q++){const e=sg[q];if(!e||e[4]==null)continue;const[xx,yy,spr,,bx,by,w]=e,fy=yy+(by+w*sprFoot(spr)-Y(yy))/TS/* the card stands on the segment's lowest drawn pixel (its legs), not its middle, so no part of it sinks under the ground */;
-    A(xx,fy,()=>{const sx=M.a*bx+M.e,sy=M.d*by+M.f,sw=Math.max(1,Math.round(M.a*w));if(q2.width<sw||q2.height<sw){q2.width=q2.height=Math.max(sw,q2.width)}
+    A(xx,fy,()=>{const sx=M.a*bx+M.e-rx,sy=M.d*by+M.f-ry,sw=Math.max(1,Math.round(M.a*w));if(q2.width<sw||q2.height<sw){q2.width=q2.height=Math.max(sw,q2.width)}
       const cut=src=>{const g=q2.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.imageSmoothingEnabled=false;g.drawImage(src,Math.round(sx),Math.round(sy),sw,sw,0,0,sw,sw);g.globalCompositeOperation='destination-in';g.drawImage(spr,0,0,sw,sw);g.globalCompositeOperation='source-over';return q2};
       ctx.drawImage(cut(C),0,0,sw,sw,bx,by,w,w);if(kp&&typeof CMK!=='undefined'&&CMK){const g=CMK.g;g.save();g.setTransform(ctx.getTransform());g.imageSmoothingEnabled=false;g.drawImage(cut(K),0,0,sw,sw,bx,by,w,w);g.restore();CMK.any=1}},m.giant?3:1.5,m.giant?3:2,1,{ex:xx,ey:yy}/* its height is the ground under the segment itself, not under its legs' tips (by a ledge's lip those can be on the ground below) */)}}
 /* how far down a sprite its lowest opaque pixel lies (0 top .. 1 bottom), worked out once per sprite */
@@ -34,7 +34,7 @@ function tfBegin(){const T=TILT,w=cv.width,h=cv.height,mk=()=>{const c=document.
 /* wading: his card sinks so his waterline sits on the water, the ring centred on it (wadeRing) */function tfSink(){return P.wd>.08&&!P.fly&&!P.grabbed?(Y(P.y+.5)-pWaterY(P.wd))/TS:0}
 function tfAdd(x,y,fn,hw,ht,hb,o){if(Math.hypot(x-P.x,y-P.y)<TFL.R)TILT.bb.push(Object.assign({x,y,fn,hw,ht,hb},o))}
 /* the garden's rows while free: only the fallen leaves lie flat in the floor; everything else stands on cards, queued once */
-function tfGardenRow(j,i0,i1,j0){const T=TILT;if(!T.bbQ){T.bbQ=1;tfQueue()}ctx.save();ctx.imageSmoothingEnabled=false;if(LDG&&tglOk())ldgDrawRow(j,i0,i1,j0)/* real heights: the rock faces go into the ground image, laid on the walls (tilt-gl.js) */;TFL.air=1;gDrawLeaves(j);TFL.air=0;if(fmOn(gard))gDrawMist(j,i0,i1);ctx.restore()}
+function tfGardenRow(j,i0,i1,j0){const T=TILT;let t=pfmT();if(!T.bbQ){T.bbQ=1;tfQueue();pfm('    rows: queue',t)}ctx.save();ctx.imageSmoothingEnabled=false;t=pfmT();if(LDG&&tglOk())ldgDrawRow(j,i0,i1,j0)/* real heights: the rock faces go into the ground image, laid on the walls (tilt-gl.js) */;pfm('    rows: ledges',t);t=pfmT();TFL.air=1;gDrawLeaves(j);TFL.air=0;pfm('    rows: leaves',t);t=pfmT();if(fmOn(gard))gDrawMist(j,i0,i1);pfm('    rows: mist',t);ctx.restore()}
 /* a tree's card fits its art (the art's canvas is 17 by 20 tiles, mostly empty: cards that size filled the atlas, drawn and sent to the graphics card every frame), with a tile spare round it for flames and beards */
 function tfTreeBox(T){const A=gTreeArt(T);if(A._tb)return A._tb;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of[A.c,...(A.sl||[]).map(S=>S.c)]){const b=c&&gBB(c);if(!b)continue;x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])}
   if(x1<0)return A._tb=[9,13,4];return A._tb=[Math.max(A.ax-x0,x1-A.ax)/16+1,(A.ay-y0)/16+.5+1,Math.max(0,(y1-A.ay)/16-.5)+1]}
