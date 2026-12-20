@@ -24,7 +24,8 @@ function wizLit(G,L,back){const c=document.createElement('canvas');c.width=G.W;c
     if(WZ_KEEP[m])col=WZ_KEEP[m];
     else if(m==='K'){col='#000000';/* black stays black; only a rim sits on the outline, toward a light with open air beyond, and never along his feet */
       const rx=d?(Math.abs(dx)>d*.38?Math.sign(dx):0):0,ry=d?(Math.abs(dy)>d*.38?Math.sign(dy):0):0;
-      if(y<feet){if(back&&b&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)))col='#d06a50'/* from behind: his torch rims the whole silhouette */;
+      if(back&&y>=WZ_FOOT-WZ_HEMB&&(!at(x-1,y)||!at(x+1,y)||!at(x,y+1)||!at(x,y-1)))col='#121a50'/* from behind, the cloak's foot and his boots: the forest centipede's dark blue outline, so they read against the dark */;
+      else if(y<feet){if(back&&b&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)))col='#d06a50'/* from behind: his torch rims the whole silhouette */;
         else if(b&&d<16&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col='#d06a50';else if(L.base>-9&&(L.rx||L.ry)&&ry>=0&&!at(x+L.rx,y+L.ry)&&at(x-L.rx,y-L.ry))col=L.warm?'#d06a50':'#806bb8'}}
     else{const R=WZ_RAMP[m];if(!R)continue;const v=d+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*4,tb=!b?-9:v<7?1:v<19?0:v<30?-1:-2;
       let rb=L.base;if(rb>-9&&L.rx&&(x-WZ_OX)*L.rx<-4)rb-=1;const s=G.S[x+y*G.W]+Math.max(tb,rb);col=back?wizPackRim(m,x,y,at,b,dx,d)/* from behind he is a black silhouette */:s<0?R[0]:R[Math.min(3,s)]}
@@ -39,22 +40,29 @@ function wizRed(c){const r=document.createElement('canvas');r.width=c.width;r.he
 /* the wizard is the player; #exterminator (or another trial hero's flag) brings back the old one */
 const WIZP=!/(^|[#&])(exterminator|worb|grape|knight|oldman|oldhero|masked)\b/.test(location.hash),WIZ=()=>STUDIO?STUDIO.subj==='wizard'||STUDIO.subj==='player':WIZP;
 /* the frame for what the player is doing: walking (P.walkPh, as the exterminator's legs), casting, the sword out */
+/* torch and sword in hand together (Gage, Dec 20): no switching; the auto fight picks by distance (blade reach: the sword; farther, in the fire's range: the torch); Q/mouse casts by hand, Tab/middle mouse/the pad's Y swings by hand */
+const BOTH=()=>WIZ(),FLM=()=>!SWD()||BOTH()/* the fire in hand */,NOFL=g=>!FLM()||BOTH()&&!!g&&!g.manual&&Math.hypot(g.x-P.x,g.y-P.y)<swordR()-.2/* the auto fight leaves what's in blade reach to the sword */;
+/* the wind on him: the hood leans with it (rows above his shoulders, the point most: the plants' lean, wind-sway.js), the hem's foot slides with it; boots and body stay put. One copy per whole-pixel pose */
+function wizWind(c,b){if(!c)return c;const hd=Math.round(b*WZ_WH),hm=Math.round(b*WZ_WM);if(!hd&&!hm)return c;const C=c._wz||(c._wz={}),k=hd+','+hm;if(C[k])return C[k];
+  const h0=swaySpr(c,hd/WZ_WH,{root:WZ_FOOT-19,amp:WZ_WH,curve:1.4}),o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d'),y0=WZ_FOOT-8,y1=WZ_FOOT-2;
+  g.drawImage(h0,0,0,c.width,y0,0,0,c.width,y0);g.drawImage(h0,0,y1,c.width,c.height-y1,0,y1,c.width,c.height-y1);for(let y=y0;y<y1;y++){const dx=Math.round(hm*(y-y0+1)/(y1-y0));g.drawImage(h0,0,y,c.width,1,dx,y,c.width,1)}return C[k]=o}
+const WZ_WH=3/* art px the hood's point moves in a full gust */,WZ_WM=2/* and the hem's foot */,WZ_HEMB=8/* art px up from his soles that the back view outlines in dark blue */,WZ_REST=4/* art px the resting blade's grip sits further out, in his right hand */;
 function wizPlayerCol(moving){const fire=P.pose==='fire'||jets.length>0||FJ.on>0,sw=SWD();
-  if(fire&&!sw){if(P._wzF==null)P._wzF=t;return t-P._wzF<.12?'cast0':'cast1'}P._wzF=null;
+  if(fire&&(!sw||BOTH())){if(P._wzF==null)P._wzF=t;return t-P._wzF<.12?'cast0':'cast1'}P._wzF=null;
   const f8=Math.floor((P.walkPh||0)*8)%8;return moving?(sw?'swalk':'walk')+f8:sw?'sword':'idle'}
 /* the exterminator's sword, as he swings it: drawPlayer is run onto a scrap canvas for its blade (P._swd) and the lean of the swing */
 function wizSword(){const sv=ctx,sc=wizSword.c||(wizSword.c=document.createElement('canvas').getContext('2d'));ctx=sc;try{drawPlayerK()}finally{ctx=sv}return P._swd}
 function wizPlayer(){if(window.NOPW||draw.eyeIn||P.cocoon||P.eaten||(PUBM&&PUB&&PUB.hideP))return;
   const sw=SWD()?wizSword():null,moving=Math.hypot(P.vx,P.vy)>.6&&!P.glue&&!(P.webbed>0)&&!P.snare;plFacing(moving,jets.length>0||P.swordT>0);
-  const d8=P.d8??2,col=wizPlayerCol(moving),u=Math.max(1,Math.round(TS/16)),lift=l1Lift(P.x,P.y)*TS,red=P.hurtT>t&&Math.floor(t*20)%2;
+  const d8=P.d8??2,col=wizPlayerCol(moving),u=Math.max(1,Math.round(TS/16)),lift=l1Lift(P.x,P.y)*TS,red=P.hurtT>t&&Math.floor(t*20)%2,hop=P.hop>0?Math.round(Math.sin(P.hop/(P.hopT||.3)*Math.PI)*5):0/* the exterminator's hop (stepping stones, ledges): up to 5 art px */;
   let lx=0,ly=0;if(sw&&P.swordT>0){/* the exterminator's lean through a swing: back into the wind-up, down and into the cut */const K=swingPose(1-P.swordT/(P.swDur||SW_DUR)),F=P.face??0,SL=(K.cut>.9?1:K.cut>0?2:K.raise>=1?-1:0)*(F>=2?1.5:1);lx=Math.round(Math.cos(P.swA)*SL);ly=(F<2?Math.round(Math.sin(P.swA)*SL*.5):0)+(K.cut>0?1:K.raise>=1?-1:0)}
   if(!(P.wd>.5)&&!mountRider()){/* a dark contact shadow under his boots */ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(X(P.x),Y(P.y)+u*6-lift,u*5,u*1.5,0,0,6.283);ctx.fill()}
-  const blade=()=>{ctx.save();ctx.translate(0,-lift);nesKeep(sw.fn);ctx.restore()},bk=sw&&(sw.back||d8>=5)/* from behind the sword is on his far side all through the swing: it shows past his outline, never across his back */;if(bk)blade();
-  const G=wizGrid(d8,col),c0=G&&wizArt(d8,col,wizRoom()),c1=c0&&red?wizRed(c0):c0,wd=plWade();let c=c1;P._pilot=P._wizL=P._wizB=null;
-  if(c){const gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(P.x)-gx0)/u)*u+lx*u,fy=gy0+Math.round((Y(P.y)+u*6-lift-gy0)/u)*u+ly*u,ox=px-WZ_OX*u,oy=fy-WZ_FOOT*u;if(wd>.08){/* wading: cut off at the waterline, the way the player always was (wadeCut) */const w2=wizRed.w||(wizRed.w=document.createElement('canvas'));w2.width=c1.width;w2.height=c1.height;const g2=w2.getContext('2d');g2.drawImage(c1,0,0);wadeCut([g2],Math.round((pWaterY(wd)-lift-oy)/u),w2.width,w2.height,ox,1);c=w2}
+  const blade=()=>{ctx.save();ctx.translate(0,-lift);if(!(P.swordT>0)&&d8>=1&&d8<=3){/* at rest, facing us: in his right hand (our left), the torch in the other; the exterminator held it two-handed across him */const gx=X(0),mx=gx+Math.round((X(P.x)-gx)/u)*u;ctx.translate(2*mx-WZ_REST*u,0);ctx.scale(-1,1)}nesKeep(sw.fn);ctx.restore()},rest=!(P.swordT>0)&&(d8===0||d8===4)/* side on at rest: the blade hangs at his side, behind the cloak (the exterminator's raised hold poked over the hood) */,bk=sw&&!rest&&(sw.back||d8>=5)/* from behind the sword is on his far side all through the swing: it shows past his outline, never across his back */;if(bk)blade();
+  const wb=gard?swayBend(P.x,P.y,7)*WIND_SWAY.wind:0/* outdoors the wind takes his hood, his hem and the torch's flame */,G=wizGrid(d8,col),c0=G&&wizWind(wizArt(d8,col,wizRoom()),wb),c1=c0&&red?wizRed(c0):c0,wd=plWade();let c=c1;P._pilot=P._wizL=P._wizB=null;
+  if(c){const gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(P.x)-gx0)/u)*u+lx*u,fy=gy0+Math.round((Y(P.y)+u*6-lift-gy0)/u)*u+(ly-hop)*u,ox=px-WZ_OX*u,oy=fy-WZ_FOOT*u;if(wd>.08){/* wading: cut off at the waterline, the way the player always was (wadeCut) */const w2=wizRed.w||(wizRed.w=document.createElement('canvas'));w2.width=c1.width;w2.height=c1.height;const g2=w2.getContext('2d');g2.drawImage(c1,0,0);wadeCut([g2],Math.round((pWaterY(wd)-lift-oy)/u),w2.width,w2.height,ox,1);c=w2}
     nesKeep(()=>{ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,ox,oy,WZ_W*u,WZ_H*u);ctx.restore()})/* drawn as lit: the palette pass keeps him */;
-    const b=wizBall(G);if(b){const bx=ox+b[0]*u,by=oy+b[2]*u;P._pilot=[bx,by];P._wizL=[P.x+(b[0]-WZ_OX+lx)/16,P.y-(WZ_FOOT-b[1])/16];P._wizB={x:P.x+(b[0]-WZ_OX+lx)/16,h:(WZ_FOOT-b[2])/16,front:d8>=1&&d8<=3}/* the ball's top, in tiles: where the fire leaves */;if(!(FJ.on>0))torchFire(bx,by,moving?-Math.sign(P.vx||0):0)/* the flame stands on the ball */}}
-  if(sw&&!bk)blade();if(sw&&P.swordT>0){ctx.save();ctx.translate(0,-lift);nesKeep(drawSwordFx);ctx.restore()}/* the swing's smear */
+    const b=wizBall(G);if(b){const bx=ox+b[0]*u,by=oy+b[2]*u;P._pilot=[bx,by];P._wizL=[P.x+(b[0]-WZ_OX+lx)/16,P.y-(WZ_FOOT-b[1])/16];P._wizB={x:P.x+(b[0]-WZ_OX+lx)/16,h:(WZ_FOOT-b[2]+hop)/16,front:d8>=1&&d8<=3}/* the ball's top, in tiles: where the fire leaves */;if(!(FJ.on>0))torchFire(bx,by,Math.max(-1.6,Math.min(1.6,(moving?-Math.sign(P.vx||0):0)+wb*1.2)))/* the flame stands on the ball */}}
+  if(sw&&!bk&&!rest)blade();if(sw&&P.swordT>0){ctx.save();ctx.translate(0,-lift);nesKeep(drawSwordFx);ctx.restore()}/* the swing's smear */
   if(FJ_OVER())fjDraw(FJ_ME)/* his torch held out in front of him: the fire leaving it, in his own row, goes on over him, not behind */
   if(P.dieA!=null&&P.dieA>.3)drawDeathPile(X(P.x),Y(P.y)+u*6-lift,P.dieA-.3)}
 /* the room's light on him, leaving out his own torch (LX, LY): that one is lit from the ball, pixel by pixel */

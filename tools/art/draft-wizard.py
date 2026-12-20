@@ -67,7 +67,7 @@ def turn(g,q,lo=2,hi=24):
     return out
 def hem(g,f,side,back):
     """the exterminator's hem: front and back it sways side to side, side on it trails; the tatters flick (TAT)"""
-    sway=round(math.sin(f/8*2*math.pi)*1.6) if not side else (-1 if f%2 else 0)*(1 if back else -1)
+    sway=round(math.sin(f/8*2*math.pi)*1.6) if not side else (1 if back else -1)   # side on: trails a steady pixel behind (a flicker every frame read as a stutter)
     out=copy(g)
     for y in range(HEM[0],HEM[1]+1):
         s=sway if y>=HEM[0]+3 else (round(sway/2) if y>=HEM[0]+1 else 0)
@@ -130,6 +130,7 @@ def boots_and_body(cell,b,bob,split,lifts,scis,drop=(0,0)):
 
 def frame(v,col,q):
     V=VIEW[v];g=BASE[v];cell=[['.']*CW for _ in range(CH)]
+    if col=='sword' or col.startswith('swalk'):col='idle' if col=='sword' else col[1:]   # torch and sword are held together (the sword is drawn by the game in his other hand)
     tp=torch_px(V,g);hp=hand_px(V,g);b=copy(g);erase(b,tp)
     side=V.get('split') is None;back=v=='N'
     sword=col=='sword' or col.startswith('swalk');cast=col.startswith('cast')
@@ -137,7 +138,7 @@ def frame(v,col,q):
     if q:b=turn(b,q)
     bob=0;lifts=[0,0];scis=0;drop=(0,0)
     if 'walk' in col:
-        f=int(col[-1]);bob=BOB[f];lifts=[LIFT[f],LIFT[(f+4)%8]];scis=SCIS[f] if side else 0;b=hem(b,f,side,v=='W')
+        f=int(col[-1]);bob=BOB[f];lifts=[LIFT[f],LIFT[(f+4)%8]];scis=SCIS[f]*V['fwd'][0] if side else 0   # the lifted foot swings forward, whichever way he faces;b=hem(b,f,side,v=='W')
     fx,fy=V['fwd']
     if cast:
         k=int(col[-1]);bob=-1   # crouched into it: a pixel lower, feet planted wide, the leading one forward
@@ -159,14 +160,13 @@ def frame(v,col,q):
         if not back:   # from the front: the torch brought to his middle and held out at us, both hands on it, short wide sleeves
             k=int(col[-1]);cdx,cdy=centred(k);wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:p[1]);hx,hy=wx+cdx,wy+cdy
             ob=[(x+cdx,y+cdy) for x,y,c in tp if c=='O'];bx=round(sum(x for x,y in ob)/len(ob));by=round(sum(y for x,y in ob)/len(ob))
-            tube(cell,(10+q,19-bob),(bx-3,by),4,False);tube(cell,(22+q,20-bob),(hx+2,hy),4,False)
+            tube(cell,(22+q,20-bob),(hx+2,hy),4,False)   # his torch hand only: the other holds the sword
             stamp(cell,tp,cdx,cdy)
-            for X0,Y0 in ((bx-4,by-1),(hx,hy)):
+            for X0,Y0 in ((hx,hy),):
                 for a,c2 in ((0,0),(1,0),(0,1),(1,1)):put(cell,X0+a+OX,Y0+c2+OY,'L')
     elif cast:
         k=int(col[-1]);n=2+k;tdx,tdy=n*fx+q,n*fy-bob
-        (sx,sy),(ex,ey)=V['arm'][k];tube(cell,(sx+q,sy-bob),(ex+q,ey-bob),3)
-        # (the free arm first: the torch is held out in front of it)
+        # (no pushing hand: his other hand holds the sword)
         if hp:   # the torch hand goes out with it, gripping the handle's foot, its sleeve following from where the hand was
             hcx=round(sum(x for x,y,c in hp)/len(hp));hcy=round(sum(y for x,y,c in hp)/len(hp))
             wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:p[1]);gx,gy=wx+tdx,wy+tdy+1

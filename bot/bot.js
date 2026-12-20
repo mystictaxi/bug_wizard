@@ -197,7 +197,8 @@ function bombRule(T){const P=E.P;if(!bombOk()||E.t-(st.bombT||-9)<1.5)return fal
 // which weapon, the same rule everywhere: the sword for one or two things close by (or when the fuel runs low; BOTOPT.flame: only then, playing like
 // someone who keeps the flame out), the flame for a crowd, for
 // anything out of the blade's reach and for the head (its slap and tongue outreach the blade). A choice holds a few seconds; never mid-swing
-function pickWeapon(T,allow){const P=E.P;if(E.ev('CANDLE()')||P.cocoon||P.gheld||P.tongued||P.swordT>0)return;if(E.t-(st.wpT??-9)<2.5)return;
+/* the wizard holds torch and sword together: nothing to switch, the game picks by distance */
+function pickWeapon(T,allow){const P=E.P;if(E.ev('CANDLE()||BOTH()')||P.cocoon||P.gheld||P.tongued||P.swordT>0)return;if(E.t-(st.wpT??-9)<2.5)return;
   let near=0,crowd=0,head=false;for(const q of T){const d=D(q.x,q.y,P.x,P.y)-(q.body||0);if(q.kind==='the head'&&d<8)head=true;if(d<4)crowd+=q.w;if(d<2.4)near++}
   const low=P.fuel<35,want=allow&&(P.fuel<12||!head&&(!O.flame||low)&&near>=1&&(crowd<=5||low&&crowd<=8))?'sword':'flame';/* the tank low: the blade takes on more, saving fuel for the crowds and the head */if((P.weapon||'flame')!==want){E.ev('swapWeapon()');st.wpT=E.t;log(want==='sword'?`sword out (${near} close${P.fuel<12?', fuel low':''})`:`flame back out${head?' (the head)':crowd>5?' (a crowd)':''}`)}}
 // a skirmish, the same everywhere: hold one target (switch only to one much nearer), burn whatever is in reach, and keep the distance its reach asks for:
