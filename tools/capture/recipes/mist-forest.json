@@ -1,13 +1,13 @@
 {
   "title": "Forest mist: calm and poisoned",
-  "note": "Calm banks tint the art a step toward grey-blue; banks on poisoned ground (hollows, ponds, the stream) turn sickly yellow-green with slow wavy bands low over the ground. No dither.",
+  "note": "Shaped mist banks: lumpy puffs in see-through steps (soft edge, body, pale tops, darker skirt). Calm grey-blue; poisoned ground (hollows, ponds, the stream) sickly green. No dither. Banks are laid even while the forest's mist is off.",
   "map": "forest",
   "look": "nes",
   "view": [
     16,
     10
   ],
-  "setup": "if(typeof dflies!=='undefined')dflies.length=0;if(typeof salas!=='undefined')salas.length=0;const wn=M=>{for(let dy=-3;dy<=3;dy++)for(let dx=-4;dx<=4;dx++){const k=Math.floor(M.x)+dx+(Math.floor(M.y)+dy)*W;if(gard.wet&&gard.wet[k])return 1}return 0};const ok=M=>!M.dr&&!solid[Math.floor(M.x)+Math.floor(M.y)*W]&&!gard.wet[Math.floor(M.x)+Math.floor(M.y)*W];window.CAP_C=gard.mist.filter(M=>ok(M)&&!wn(M)&&!M.pz).sort((a,b)=>b.a*b.w-a.a*a.w);window.CAP_P=gard.mist.filter(M=>!M.dr&&(M.pz||wn(M))).sort((a,b)=>b.a*b.w-a.a*a.w);",
+  "setup": "if(!gard.mist.length)msForest(gard);if(typeof dflies!=='undefined')dflies.length=0;if(typeof salas!=='undefined')salas.length=0;const wn=M=>{for(let dy=-3;dy<=3;dy++)for(let dx=-4;dx<=4;dx++){const k=Math.floor(M.x)+dx+(Math.floor(M.y)+dy)*W;if(gard.wet&&gard.wet[k])return 1}return 0};const ok=M=>!M.dr&&!solid[Math.floor(M.x)+Math.floor(M.y)*W]&&!gard.wet[Math.floor(M.x)+Math.floor(M.y)*W];window.CAP_C=gard.mist.filter(M=>ok(M)&&!wn(M)&&!M.pz).sort((a,b)=>b.a*b.w-a.a*a.w);window.CAP_P=gard.mist.filter(M=>!M.dr&&(M.pz||wn(M))).sort((a,b)=>b.a*b.w-a.a*a.w);",
   "rows": [
     {
       "label": "Top-down",
