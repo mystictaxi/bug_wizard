@@ -252,10 +252,12 @@ function sporeTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.spr||st
 
 /* THE DEAD OUT OF DOORS: where a skeleton lay, one skull and two long bones lie loose on the ground, the abbey's kickable ones (flotPhys,
    cryptFlotDead) on dry ground: walk into them and they skid off and stop. No heaps. G.skelAt keeps the spots (the editor's map shows them) */
+const BONE_MIX=[['skull'],['skull','bone'],['skull','bone','bone'],['skull','ribs','bone'],['skull','ribs'],['ribs','bone']]/* what lies at each spot (Gage: mixed, sometimes just a skull) */;
 const BONES={DRAG:3.2/* skids to a stop in about a second */,DRIFT:0,KICK:.85};
 function gLooseBones(G){G.skelAt=G.skel.map(S=>[S.x,S.y]);G.bones=[];
   for(const S of G.skel){const r=gRng(Math.floor(S.x*97+S.y*131)+7),put=(kind,x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||solid[k])return;G.bones.push({x,y,vx:0,vy:0,a:r()*6.283,va:0,kind,r:FLOT_K[kind].r,len:kind==='bone'?6+(r()*3|0):5,ph:r()*6.283,hs:(r()*1e9)|0,dead:1,dry:1})};
-    put('skull',S.x+(r()-.5)*.4,S.y+(r()-.5)*.3);for(let i=0;i<2;i++){const a=r()*6.283,d=.5+r()*.5;put('bone',S.x+Math.cos(a)*d,S.y+Math.sin(a)*d*.7)}}
+    let m=Math.floor(r()*BONE_MIX.length);if(m===G._bm)m=(m+1)%BONE_MIX.length;G._bm=m;/* never the same set twice running */
+    BONE_MIX[m].forEach((kd,i)=>{if(!i&&kd==='skull'){put(kd,S.x+(r()-.5)*.4,S.y+(r()-.5)*.3);return}const a=r()*6.283,d=.5+r()*.5;put(kd,S.x+Math.cos(a)*d,S.y+Math.sin(a)*d*.7)})}
   G.skel=[]}
 function gBonesTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.bones||!G.bones.length||state!=='play'||dt<=0)return;const ps=[];if(!P.fly&&P.dieA==null&&!(P.z>.3))ps.push([P.x,P.y,P.vx||0,P.vy||0,.45]);
   flotPhys(G.bones,dt,ps,(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&!solid[k]},null,BONES)}

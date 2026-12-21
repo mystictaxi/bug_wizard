@@ -66,7 +66,11 @@ function pmBldLay(G,mark){const A=G.pL&&G.pL.bd;G.bldA=[];G.bldH=null;if(!A||!A.
 function bldParts(G,B,A,mark){B.pc=[];const wh=B.wh,eAt=k=>G.pL&&G.pL.h?G.pL.h[k]%10:0,free=k=>k>=0&&k<N&&!A[k]&&!solid[k];
   for(const Pt of B.parts||[]){let{k,x,y,s,f}=Pt;if(s==null){if(k==='chimney'){s='r';y=null;for(let yy=B.y0;yy<=B.y1;yy++)if(B.M.has(x+yy*W)){y=yy;break}}else{s='s';y=B.south[x]!=null?B.south[x]+1:null}}if(y==null||x<1||y<1||x>=W-1||y>=H-1)continue;
     const cells=[];if(k==='chimney')cells.push([x,y,wh+BLD.chim]);else if(k==='balcony')cells.push([x,y,Math.min(wh,Math.max(1,f||1)*BLD.floor)+.35]);
-    else if(k==='stairs'){/* the stair standard (Gage): a step is knee high (4 art px, a quarter level) and half a tile deep, so each tile climbs half a level; a storey's flight runs 6 tiles down the wall */const ax=s==='s'||s==='n'?-1:0,ay=s==='e'||s==='w'?-1:0,top=Math.min(B.wh,Math.max(1,f||1)*BLD.floor),n=Math.round(top*2);for(let i=0;i<n;i++)cells.push([x+ax*i,y+ay*i,top-i*.5])}
+    else if(k==='stairs'){/* the stair standard (Gage, Dec 21): a walkable flight, one level a tile (45 degrees, steps a third of a level), so a storey
+       climbs in 3 tiles; it always rises toward the north (the way ramps go up): beside a side wall from its foot here, in front of the south wall up to
+       it. Laid as painted ramps on the heights, so it walks, draws and collides like the Ramp tool's */
+      G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h,n=Math.min(5,Math.max(1,f||1)*BLD.floor),e0=Hh[x+y*W]%10,R=[];for(let j=0;j<n;j++){const cy=s==='s'?y+n-1-j:y-j,q=x+cy*W;if(!free(q))break;R.push(q)}
+      R.forEach((q,j)=>{Hh[q]=Math.min(5,e0+j+1)+10;G.grass[q]=0;if(G.weed)G.weed[q]=0});continue}
     else if(k==='porch'){/* a stoop three tiles wide, a level up, the middle of its front a step (a ramp) */if(s!=='s')continue;G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h;for(let a=-1;a<=1;a++){const q=x+a+y*W;if(!free(q))continue;const e=Hh[q]%10;Hh[q]=Math.min(5,e+1)+(a===0?10:0);G.grass[q]=0;if(G.weed)G.weed[q]=0}B.porch={x,y};continue}
     for(const[cx,cy,h]of cells){const q=cx+cy*W;if(s==='r'?!B.M.has(q):!free(q))continue;solid[q]=11;G.bldH[q]=h;G.grass[q]=0;if(G.weed)G.weed[q]=0;mark(cx,cy,1,1,1);B.pc.push({k,x:cx,y:cy,h,s,in:s==='r'})}}
   /* the picture's bounds: the footprint, its wall's height and every part */B.cx0=B.x0;B.cx1=B.x1;B.cy0=B.y0-wh;B.cy1=B.y1+1;for(const c of B.pc){B.cx0=Math.min(B.cx0,c.x);B.cx1=Math.max(B.cx1,c.x);B.cy0=Math.min(B.cy0,Math.floor(c.y-c.h));B.cy1=Math.max(B.cy1,c.y+1)}}
