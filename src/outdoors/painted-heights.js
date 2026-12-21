@@ -3,7 +3,7 @@
 // heights and the bot all come with it. Where the ground drops going south (toward the camera) the drop's rock face stands on the lower ground,
 // one row per level, drawn by the ledges' own art (stacked taller for a bigger drop, tapering at its ends); every other edge (the sides, the
 // north lip) is a ragged crag line on the floor. A ramp is a way up a one-level step: painted over the face (or its lip), it opens that column.
-const PMH={lip:2/* art px of the crag line on a side or north edge */};
+const PMH={ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
 const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return v%10},pmRampAt=(G,k)=>G.pL&&G.pL.h&&G.pL.h[k]>=10;
 function pmHasH(G){const A=G.pL&&G.pL.h;if(!A)return false;for(let k=0;k<A.length;k++)if(A[k]%10)return true;return false}
 function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],cols=[];
@@ -18,9 +18,9 @@ function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array
     if(i>=0){R=prev[i];prev.splice(i,1)}else{R={x0:C.x,x1:C.x,L:[],rpA:[],h:C.h,sd:((C.x*7919+C.l*104729+C.h)>>>0)+1};runs.push(R)}R.x1=C.x;R.L.push(C.l);R.rpA.push(C.rp);cur.push(R)}
   for(const R of runs){R.rp=Uint8Array.from(R.rpA);delete R.rpA;const n=R.x1-R.x0+1;
     for(let c=0;c<n;)if(R.rp[c]){let e=c;while(e+1<n&&R.rp[e+1])e++;ramps.push({x0:R.x0+c,x1:R.x0+e,h:R.h,kind:1,y:R.L[c],sd:R.sd+c});c=e+1}else c++;
-    // the art slopes the face down into a ramp's gap: where it shows less than half its height the way is open there too (as ldgGen)
+    // the art slopes the face down into a ramp's gap (as ldgGen); the forest let you walk where it showed less than half its height
     if(R.rp.some(v=>v)){const fh=R.h*16,TP=Math.round(12+fh*.4);for(let c=0;c<n;c++){if(R.rp[c])continue;let best=1e9,gw=0;for(let g=0;g<n;g++){if(!R.rp[g])continue;const d=g<c?(c*16+8)-(g*16+15):(g*16)-(c*16+8);if(d<best){best=d;let a0=g,a1=g;while(a0>0&&R.rp[a0-1])a0--;while(a1<n-1&&R.rp[a1+1])a1++;gw=(a1-a0+1)*16}}if(best>=1e9)continue;
-      const TI=Math.max(0,Math.min(TP*1.6,(gw-48)/2)),TO=TP*1.5+(TP*1.6-TI)*.6,u=Math.max(0,Math.min(1,(best-1+TI)/(TI+TO))),hf=u*u*(3-2*u);if(hf<.5){const x=R.x0+c;for(let r=1;r<=R.h;r++)RP[x+(R.L[c]+r)*W]=3}}}
+      const TI=Math.max(0,Math.min(TP*1.6,(gw-48)/2)),TO=TP*1.5+(TP*1.6-TI)*.6,u=Math.max(0,Math.min(1,(best-1+TI)/(TI+TO))),hf=u*u*(3-2*u);if(hf<.5&&!PMH.ownRamps){const x=R.x0+c;for(let r=1;r<=R.h;r++)RP[x+(R.L[c]+r)*W]=3}}}/* painted maps: only the ramps he paints go up (PMH.ownRamps); the art still eases into the gap */
     // under the wood's creep the rock isn't drawn, so it doesn't stop you either
     if(G.creep)for(let c=0;c<n;c++){const x=R.x0+c,l=R.L[c];let cv=0;for(let y=l;y<=l+R.h+1;y++)if(G.creep[x+y*W])cv=1;if(cv)for(let r=1;r<=R.h;r++)RP[x+(l+r)*W]=RP[x+(l+r)*W]||3}
     // nothing straddles it: no tree, pond or stone on the lip, the face or its foot; no tall grass on the rock
@@ -35,22 +35,24 @@ function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array
 // you slide off (bits 1 east, 2 west, 4 north). Read by the floor art (pmSlopeArt) and the tilted view's ground (tglHeights cz).
 function pmSlopes(G,E,F,mark){const SLP=new Uint8Array(N),SD=new Map(),Z=G.pz;
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W,e=E[k];if(!e||F[k])continue;let s=null;
-    for(const[dx,dy,bit]of[[1,0,1],[-1,0,2],[0,-1,4]])for(let n=1;n<=3;n++){const xx=x+dx*n,yy=y+dy*n;if(xx<0||yy<0||xx>=W||yy>=H)break;const q=xx+yy*W;if(E[q]===e&&!F[q])continue;
+    for(const[dx,dy,bit]of[[1,0,1],[-1,0,2]]/* east and west only: the north side is a sheer back edge with a lit rim (Gage) */)for(let n=1;n<=3;n++){const xx=x+dx*n,yy=y+dy*n;if(xx<0||yy<0||xx>=W||yy>=H)break;const q=xx+yy*W;if(E[q]===e&&!F[q])continue;
       if(E[q]>e||F[q]||Z&&!Z[q])break/* higher ground, a face, the wood's wall: no slope that way */;const D=e-E[q];if(n-1<=D/2){(s||(s=[])).push([dx,dy,n,D,E[q]]);if(D>=2&&n-.5<D/2)SLP[k]|=bit}break}
     if(s){SD.set(k,s);mark(x,y,1,1,0)}}
   return{SLP,SD}}
 // how high the ground stands at a point (cx, cy in tiles, inside or on the edge of cell k) on a slope: the lowest of the ways it falls
-function pmSlopeZ(k,cx,cy){const s=LDG&&LDG.SD&&LDG.SD.get(k),e=LDG.E[k];if(!s)return e;const x=k%W,y=(k/W)|0;let z=e;
-  for(const[dx,dy,n,D,b]of s){const t=dx>0?x+n-cx:dx<0?cx-(x-n+1):cy-(y-n+1);z=Math.min(z,b+Math.min(D,Math.max(0,2*t)))}return z}
-// the floor art of a slope cell: scree darkening down the fall, a lit rim along its crest (where the level top begins); one small picture a cell
-function pmSlopeArt(k){const C=gard._slc||(gard._slc=new Map());let c=C.get(k);if(c)return c;const s=LDG.SD.get(k),e=LDG.E[k],x0=k%W,y0=(k/W)|0;c=document.createElement('canvas');c.width=c.height=16;C.set(k,c);
-  const g=c.getContext('2d'),id=g.createImageData(16,16),Dt=id.data,GC=LDG_GC.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]),BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-  for(let py=0;py<16;py++)for(let px=0;px<16;px++){const cx=x0+(px+.5)/16,cy=y0+(py+.5)/16;let f=1,crest=0;
-    for(const[dx,dy,n,D]of s){const t=dx>0?x0+n-cx:dx<0?cx-(x0-n+1):cy-(y0-n+1),r=t/(D/2);if(r<f)f=r;if(r>=1&&t-D/2<1/16+.001)crest=1}
-    const hsh=((Math.imul(px+x0*16,73856093)^Math.imul(py+y0*16,19349663))>>>0)%997/997,o=(px+py*16)*4;
+/* a side slope's foot wanders in and out along its length (smooth noise), its crest stays put: a ragged edge, never a straight band. j: tiles the foot is pulled in */
+function pmSlJ(dx,ex,al,D){const h=D/2,n=(f,sd)=>gVN(al*f,ex*.73+dx*5.1,sd);return[h*.32*(n(.9,771)*.75+n(3.1,772)*.25),h*.3*(n(.7,773)*.7+n(2.7,774)*.3)]}/* [foot pulled in, crest pulled out]: both edges wander, so it never reads as a straight band */
+function pmSlopeZ(k,cx,cy){const s=LDG&&LDG.SD&&LDG.SD.get(k),e=LDG.E[k];if(!s)return e;const x=k%W;let z=e;
+  for(const[dx,,n,D,b]of s){const ex=dx>0?x+n:x-n+1,t=dx>0?ex-cx:cx-ex,h=D/2,[j,c]=pmSlJ(dx,ex,cy,D);z=Math.min(z,b+Math.min(D,Math.max(0,(t-j)/(h-c-j)*D)))}return z}
+// the floor art of a slope cell: the cliffs' own rock (ldgRockV), its strata running along the slope, darker toward the foot, rubble at the foot, a lit rim along its crest
+function pmSlopeArt(k){const C=gard._slc||(gard._slc=new Map());let c=C.get(k);if(c)return c;const s=LDG.SD.get(k),x0=k%W,y0=(k/W)|0;c=document.createElement('canvas');c.width=c.height=16;C.set(k,c);
+  const g=c.getContext('2d'),id=g.createImageData(16,16),Dt=id.data,ST=LDG_ST,GC=LDG_GC.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+  for(let py=0;py<16;py++)for(let px=0;px<16;px++){const cx=x0+(px+.5)/16,cy=y0+(py+.5)/16,o=(px+py*16)*4;let f=2,crest=0,rr=0,al=0,DD=1;
+    for(const[dx,,n,D]of s){const ex=dx>0?x0+n:x0-n+1,t=dx>0?ex-cx:cx-ex,h=D/2,[j,cc]=pmSlJ(dx,ex,cy,D),q=(t-j)/(h-cc-j);if(q<f){f=q;rr=(1-q)*D*16;al=cy*16+ex*37;DD=D}if(q>=1&&t-(h-cc)<1.5/16)crest=1}
     if(f>=1){if(crest){Dt.set(GC[4],o);Dt[o+3]=255}continue}
-    /* down the scree: lit near its crest, dark at its foot; stones speckled through it */const v=1+f*2.4+(hsh-.5)*.9,lo=Math.max(0,Math.min(3,Math.floor(v))),q=v-lo>BY[(px&3)+(py&3)*4]/16?Math.min(3,lo+1):lo;
-    Dt.set(GC[hsh>.93&&f>.25?Math.min(4,q+1):q],o);Dt[o+3]=255}
+    const hsh=((Math.imul(px+x0*16,73856093)^Math.imul(py+y0*16,19349663))>>>0)%997/997;
+    if(f<0){/* the foot: a few fallen stones on the ground, the rest left to the floor below */if(hsh<.35){Dt.set(ST[hsh<.12?2:0],o);Dt[o+3]=255}continue}
+    let v=ldgRockV(al,rr)-(1-f)*.12;if(f>.9)v=Math.max(v,.5)/* the top of the rock catches the light */;Dt.set(ST[Math.max(0,Math.min(6,Math.round(v*6+.3)))],o);Dt[o+3]=255}
   g.putImageData(id,0,0);return c}
 // the crag line on the floor along every edge that isn't a south face: dark rock a couple of art px wide on the higher side, its top lit, ragged
 function pmEdgeDraw(i0,i1,j0,j1){if(!LDG||!gard||!gard.pz||!LDG.runs)return;const E=LDG.E,F=LDG.F,u=Math.max(1,Math.round(TS/16)),C=LDG_GC;
@@ -58,7 +60,7 @@ function pmEdgeDraw(i0,i1,j0,j1){if(!LDG||!gard||!gard.pz||!LDG.runs)return;cons
   for(let j=Math.max(1,j0);j<=Math.min(H-2,j1);j++)for(let i=Math.max(1,i0);i<=Math.min(W-2,i1);i++){const k=i+j*W;if(F[k])continue;const e=E[k],x=X(i),y=Y(j);
     for(const[d,sx,sy]of[[-1,0,0],[1,15,0],[-W,0,0]]){const q=k+d;if(E[q]>=e||F[q])continue;if(LDG.SD&&LDG.SD.has(k)&&LDG.SD.get(k).some(o=>o[0]===(d===1?1:d===-1?-1:0)&&o[1]===(d===-W?-1:0)))continue/* a slope falls that way: drawn above */;/* the lower ground is across this edge: the line on this (higher) side */
       for(let t=0;t<16;t++){const r=Math.sin((i*16+t)*.9+j*3.1)*Math.sin((j*16+t)*.37+i)*1.2,wd=PMH.lip+(r>.5?1:0),px=d===-W?x+t*u:x+(d<0?0:(16-wd)*u),py=d===-W?y:y+t*u;
-        ctx.fillStyle=C[0];if(d===-W)ctx.fillRect(px,py,u,wd*u);else ctx.fillRect(px,py,wd*u,u);ctx.fillStyle=C[3];if(d===-W)ctx.fillRect(px,py+wd*u,u,u);else ctx.fillRect(d<0?px+wd*u:px-u,py,u,u)}}}}
+        ctx.fillStyle=C[0];if(d===-W)ctx.fillRect(px,py,u,wd*u);else ctx.fillRect(px,py,wd*u,u);ctx.fillStyle=d===-W?C[4]/* the north edge: a lit rim along the top (the highlands' look) */:C[3];if(d===-W)ctx.fillRect(px,py+wd*u,u,u);else ctx.fillRect(d<0?px+wd*u:px-u,py,u,u)}}}}
 // his own cliff face (paint.assets.cliff, a PNG repeating across the face): laid over the ledge art's rock, keeping its outline and taper
 function pmCliffSkin(R,c,y0){const G=gard,A=G&&G.pz&&G.pm&&G.pm.assets,I=A&&A.cliff&&pmImg(A.cliff);if(!I)return;const g=c.getContext('2d'),w=I.naturalWidth,h=I.naturalHeight,n=R.x1-R.x0+1;g.save();g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=false;
   for(let ci=0;ci<n;ci++){const top=(R.L[ci]+1)*16-y0,bot=top+R.h*16+2,wx=(R.x0+ci)*16;g.save();g.beginPath();g.rect(ci*16,top,16,bot-top);g.clip();for(let yy=top;yy<bot;yy+=h){const ox=-(wx%w);for(let xx=ci*16+ox;xx<ci*16+16;xx+=w)g.drawImage(I,xx,yy)}g.restore()}g.restore()}

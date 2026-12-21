@@ -313,7 +313,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/painted.js` | 100 | PM_CH, PM, pmDecode, pmEncode, PM_RL, pmRle, pmUnrle, pmSamples, pmField, pmF, pmN, pmLayout, pmGrass, pmTreeN, pmTreeOk, pmPonds, pmPondRim, pmStreams, pmStreamCut, pmWall, pmCanopy, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
 | `outdoors/painted-ground.js` | 44 | PMG, PMG_B, PMG_IMG, pmImg, PMG_BI, pmTexSrc, pmTexBake, pmGroundCells, pmGroundDraw |
 | `outdoors/painted-pieces.js` | 55 | PC_PLANT, pcFind, PC_C, pcCanvas, pcCells, pcPlace, pcDrawAt, pcDraw, pcBox, pcWide, pcFillSwap, PC_LIGHT, pcLights, pcLightDraw, PC_PL, pmPlants |
-| `outdoors/painted-heights.js` | 75 | PMH, pmLv, pmHasH, pmLedges, pmSlopes, pmSlopeZ, pmSlopeArt, pmEdgeDraw, pmCliffSkin, pmBreath |
+| `outdoors/painted-heights.js` | 77 | PMH, pmLv, pmHasH, pmLedges, pmSlopes, pmSlJ, pmSlopeZ, pmSlopeArt, pmEdgeDraw, pmCliffSkin, pmBreath |
 | `outdoors/painted-lines.js` | 49 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
 | `outdoors/painted-buildings.js` | 121 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, BLD_PANES, bldDecArt, bldAuto, pmBldLay, bldParts, bldArt, pmBldDrawRow, bldGlint, bldDemo |
 | `outdoors/painted-check.js` | 31 | pmCheck |
@@ -331,7 +331,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/streams.js` | 213 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_PURPLE, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |
 | `render/crypt-water.js` | 96 | CRY_CH, cryChunk, cryStill, cryMoved, cryStill1, cryAlgB, cryWaders, cryptWaterDraw |
 | `creatures/bugs/water_strider.js` | 66 | STRID_BODY, striders, stridDraw, stridDodge, stridHurt, tfStriders |
-| `world/ledges.js` | 194 | LDG, LDG_PUSH, LDG_TP, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgColBB, ldgDrawRow, ldgTopY |
+| `world/ledges.js` | 200 | LDG, LDG_PUSH, LDG_TP, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgColBB, ldgDrawRow, ldgTopY, ldgRockK, ldgRockV |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
 | `outdoors/crags.js` | 266 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, CRG_MSF, crgFlat, CRG_HS, crgIsles, CRG_FALL, crgFallDraw, crgShoreStones, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |

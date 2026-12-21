@@ -121,9 +121,7 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   // the rock: blocks split by vertical joints, each with its strata stepped a little off its neighbour's; every band's top juts out and takes the moon
   // (a bright edge, then the body darkening down to a shadow line under the next band), lumps over it all, darker patches, grime at the foot
   /* the rock repeats every LDG_TP px (a few 16 px tiles, ready for a sprite sheet): its blocks laid over one stretch, its noise wrapped round it */
-  const TPW=LDG_TP,TS=4271/* one rock for every cliff */,hT=(x,y,q)=>{const v=Math.sin(x*12.9898+y*78.233+TS+(q||0)*3.7)*43758.5453;return v-Math.floor(v)},xw=x=>((x%TPW)+TPW)%TPW,pv=(x,y,fx,fy,s)=>{const m=xw(x),u=m/TPW;return(1-u)*gVN(m*fx,y*fy,s)+u*gVN((m-TPW)*fx,y*fy,s)};
-  const bx=[];for(let x=0;x<TPW;){const k=12+Math.floor(hT(x,1,11)*16);bx.push([x,Math.min(TPW,x+k),Math.floor(hT(x,2,11)*6),4.5+hT(x,3,11)*3]);x+=k}if(bx.length>1&&bx[bx.length-1][1]-bx[bx.length-1][0]<8){bx.pop();bx[bx.length-1][1]=TPW}
-  const blk=x=>{for(const B of bx)if(x<B[1])return B;return bx[bx.length-1]};
+  const{TPW,TS,hT,xw,pv,blk}=ldgRockK();
   for(let x=0;x<w;x++){const X=xw(x),B=blk(X),ln=line[x],bt=Math.round(ln+fh);for(let y=Math.max(0,tE[x]);y<bt;y++){const r=y-ln,Y=Math.round(r)/* the rock is the same at every cliff, by its row under the lip */,yy=r+B[2]+(X-B[0])*.14*(hT(B[0],4,11)-.5)+pv(x,Y,.07,.05,TS+2)*4+pv(x,Y,.2,.3,TS+7)*1.4,bi=Math.floor(yy/B[3]),bp=yy/B[3]-bi,yb=r/fh,jt=hT(B[0],bi,12)<.5;
     let v=bp<.16?.66:bp<.3?.48:bp>.86?.14:.36-(bp-.3)*.25;v+=(pv(x,Y,.3,.3,TS+9)-.5)*.16+(hT(X,Y)-.5)*.06;if(pv(x,Y,.15,.1,TS+14)>.72)v-=.08;
     if(jt){if(X===B[0]&&x>0)v=.08;else if(X===B[0]+1)v+=.1;else if(X===B[1]-1)v-=.06}/* the joint: a dark split, the block's west edge catching light */
@@ -192,3 +190,11 @@ function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j==
 function ldgTopY(x0,x1){let m=1e9;for(const R of LDG.runs){if(x1<R.x0||x0>=R.x1+1)continue;const c=ldgArt(R);if(!R.tp){const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data;R.tp=new Int16Array(w).fill(h);for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(D[(x+y*w)*4+3]>0){R.tp[x]=y;break}}
   for(let p=Math.max(0,Math.floor((x0-R.x0)*16));p<=Math.min(R.tp.length-1,Math.floor((x1-R.x0)*16));p++)m=Math.min(m,(R.y0+R.tp[p])/16)}return m}
 piece('ledge',{kind:'terrain',label:'Ledge',studio:['ledge'],drawnBy:'ldgDrawRow (src/world/ledges.js), laid out by ldgGen from the forest recipe (gardenProps)'});
+
+// the cliff rock's makings, shared: every face (ldgArt) and the painted maps' side slopes draw the same rock
+function ldgRockK(){if(ldgRockK.k)return ldgRockK.k;const TPW=LDG_TP,TS=4271/* one rock for every cliff */,hT=(x,y,q)=>{const v=Math.sin(x*12.9898+y*78.233+TS+(q||0)*3.7)*43758.5453;return v-Math.floor(v)},xw=x=>((x%TPW)+TPW)%TPW,pv=(x,y,fx,fy,s)=>{const m=xw(x),u=m/TPW;return(1-u)*gVN(m*fx,y*fy,s)+u*gVN((m-TPW)*fx,y*fy,s)};
+  const bx=[];for(let x=0;x<TPW;){const k=12+Math.floor(hT(x,1,11)*16);bx.push([x,Math.min(TPW,x+k),Math.floor(hT(x,2,11)*6),4.5+hT(x,3,11)*3]);x+=k}if(bx.length>1&&bx[bx.length-1][1]-bx[bx.length-1][0]<8){bx.pop();bx[bx.length-1][1]=TPW}
+  const blk=x=>{for(const B of bx)if(x<B[1])return B;return bx[bx.length-1]};return ldgRockK.k={TPW,TS,hT,xw,pv,blk}}
+/* the rock's tone (0 dark .. 1 lit) at x along the face, r px down from its lip: the face's banded strata, joints and lumps, without its crest, moss or foot */
+function ldgRockV(x,r){const{TS,hT,xw,pv,blk}=ldgRockK(),X=xw(x),B=blk(X),Y=Math.round(r),yy=r+B[2]+(X-B[0])*.14*(hT(B[0],4,11)-.5)+pv(x,Y,.07,.05,TS+2)*4+pv(x,Y,.2,.3,TS+7)*1.4,bi=Math.floor(yy/B[3]),bp=yy/B[3]-bi,jt=hT(B[0],bi,12)<.5;
+  let v=bp<.16?.66:bp<.3?.48:bp>.86?.14:.36-(bp-.3)*.25;v+=(pv(x,Y,.3,.3,TS+9)-.5)*.16+(hT(X,Y)-.5)*.06;if(pv(x,Y,.15,.1,TS+14)>.72)v-=.08;if(jt){if(X===B[0]&&x>0)v=.08;else if(X===B[0]+1)v+=.1;else if(X===B[1]-1)v-=.06}return v}
