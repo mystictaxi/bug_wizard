@@ -2615,7 +2615,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'da61f3b0',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'fbeee724',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -10238,6 +10238,44 @@ function pmEdits(G){const E=G.pm&&G.pm.edits;if(!E)return;const del=new Set((E.d
   (E.add||[]).forEach((A,i)=>{const x=Math.round(A.x),y=Math.round(A.y);if(x<1||y<1||x>=W-1||y>=H-1)return;
     if(A.k==='t'){const t=pmTreeOf(G,x,y,A.v||0);t.pmAdd=i;G.trees.push(t);pmTrunk(G,t,1);for(let b=-3;b<=5;b++)for(let a=-4;a<=5;a++){const k=x+a+(y+b)*W;if(k>=0&&k<N&&Math.hypot(a,b)<1.2&&!solid[k])G.grass[k]=0}}
     else if(A.k==='r'){const RD=RK[(A.v||0)%RK.length],R={x,y,w:RD[1],d:RD[2],type:RD[0],sd:RD[3],pmAdd:i};for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const k=x+a+(y+b)*W;if(k<N){solid[k]=11;G.grass[k]=0;if(G.weed)G.weed[k]=0}}G.rocks.push(R)}})}
+// PAINTED GROUND TEXTURES (the map editor's Textures): pictures laid over a painted map's ground, as one sheet across the whole map (never a stamp
+// per tile), where the editor painted them (paint.L.g: 0 bare, n the map's n-th texture in paint.assets.tex) and along trails given one.
+//   the border between two of them wanders (value noise), rounds off at corners (the tiles' mask blurred) and mixes pixel by pixel (an ordered
+//   dither): no square edges. The higher rank wins where they meet, so it creeps over the lower one. Up to 4 pictures a texture: each block of
+//   the picture's own size takes one of them, some mirrored, so a big field doesn't show the same square over and over.
+//   Drawn with the floor (drawGardenFloor), under everything; the tilted view takes the floor as it is drawn, so it follows.
+const PMG={noise:.55/* how far the border wanders (share of a tile) */,ns:.35/* its noise scale (per tile) */,dith:.22/* how wide the pixel mix is */,rank:.06/* a higher rank's reach past the border */,trail:10/* a textured trail's rank over the painted ground */};
+const PMG_B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const PMG_IMG={};/* data URL -> Image, shared with the editor */
+function pmImg(u){if(!u||typeof u!=='string')return null;let I=PMG_IMG[u];if(!I){I=PMG_IMG[u]=new Image();I.onload=()=>{if(typeof edAssetsChanged==='function'&&typeof ED!=='undefined'&&ED.on)edAssetsChanged(1)};I.src=u}return I.complete&&I.naturalWidth?I:null}
+// the built-in textures: drawn by the game itself
+const PMG_BI={moss:{name:'Moss',fn:()=>tglFolTex()},earth:{name:'Earth clods',fn:()=>{if(PMG_BI.earth.c)return PMG_BI.earth.c;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),id=g.createImageData(32,32);
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++){const v=nesPebble(x,y),q=(x+y*32)*4;id.data[q]=v[0];id.data[q+1]=v[1];id.data[q+2]=v[2];id.data[q+3]=255}g.putImageData(id,0,0);return PMG_BI.earth.c=c}}};
+// a texture's pictures, ready to draw (null while an image is still loading)
+function pmTexSrc(T){if(!T)return null;if(T.bi)return PMG_BI[T.bi]?[PMG_BI[T.bi].fn()]:null;const L=(T.img||[]).map(pmImg);return L.length&&L.every(Boolean)?L:null}
+// the whole map's texture sheet: W*16 x H*16 pixels (null while a picture is still loading)
+function pmTexBake(Wm,Hm,cellT,TX,seed){const S=16,PW=Wm*S,PH=Hm*S,NT=TX.length;if(!NT)return null;const src=TX.map(pmTexSrc);if(src.some(s=>!s))return null;
+  const px=src.map(L=>L.map(I=>{const w=I.width||I.naturalWidth,h=I.height||I.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(I,0,0);return{w,h,d:g.getImageData(0,0,w,h).data}}));
+  // each texture's mask, blurred a tile round (the corners round off), read between tile centres
+  const B=[];for(let t=0;t<NT;t++){const M=new Float32Array(Wm*Hm);let any=0;for(let k=0;k<M.length;k++)if(cellT[k]===t+1){M[k]=1;any=1}if(!any){B.push(null);continue}
+    const O=new Float32Array(Wm*Hm);for(let y=0;y<Hm;y++)for(let x=0;x<Wm;x++){let s=0,n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=Wm||yy>=Hm)continue;s+=M[xx+yy*Wm]*(a||b?.6:1.6);n+=a||b?.6:1.6}O[x+y*Wm]=Math.min(1,M[x+y*Wm]*.45+s/n*.75)}B.push(O)}
+  const at=(O,fx,fy)=>{const x=fx-.5,y=fy-.5,i=Math.max(0,Math.min(Wm-2,Math.floor(x))),j=Math.max(0,Math.min(Hm-2,Math.floor(y))),u=Math.max(0,Math.min(1,x-i)),v=Math.max(0,Math.min(1,y-j)),k=i+j*Wm;return(O[k]*(1-u)+O[k+1]*u)*(1-v)+(O[k+Wm]*(1-u)+O[k+Wm+1]*u)*v};
+  const rk=TX.map((T,i)=>(T.rank==null?i:T.rank)+(T.trail?PMG.trail:0)),c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d'),id=g.createImageData(PW,PH),D=id.data,hs=(a,b,s)=>{let h=Math.imul(a*374761393+b*668265263+s*982451653,1274126177)>>>0;h^=h>>>13;return Math.imul(h,1103515245)>>>0};
+  const nz=new Float32Array(NT);
+  for(let ty=0;ty<Hm;ty++)for(let tx=0;tx<Wm;tx++){/* the textures that could reach this tile */const cand=new Set();for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=tx+a,yy=ty+b;if(xx>=0&&yy>=0&&xx<Wm&&yy<Hm&&cellT[xx+yy*Wm])cand.add(cellT[xx+yy*Wm]-1)}if(!cand.size)continue;const C=[...cand].filter(t=>B[t]);
+    for(let qy=0;qy<S;qy+=4)for(let qx=0;qx<S;qx+=4){const wx=tx+(qx+2)/S,wy=ty+(qy+2)/S;for(const t of C)nz[t]=(gVN(wx*PMG.ns,wy*PMG.ns,seed+t*31)-.5)*PMG.noise+rk[t]*PMG.rank;
+      for(let oy=0;oy<4;oy++)for(let ox=0;ox<4;ox++){const X0=tx*S+qx+ox,Y0=ty*S+qy+oy,fx=X0/S,fy=Y0/S,bay=(PMG_B[(X0&3)+(Y0&3)*4]/16-.5)*PMG.dith;let best=-1,bs=.5;
+        for(const t of C){const sc=at(B[t],fx,fy)+nz[t]+bay;if(sc>bs){bs=sc;best=t}}if(best<0)continue;
+        const L=px[best],T=TX[best],w0=L[0].w,h0=L[0].h,bx=Math.floor(X0/w0),by=Math.floor(Y0/h0),h=hs(bx,by,best+seed),v=L[h%L.length],mx=T.flip!==0&&(h>>5)&1,my=T.flip!==0&&(h>>6)&1;
+        let sx=((X0%v.w)+v.w)%v.w,sy=((Y0%v.h)+v.h)%v.h;if(mx)sx=v.w-1-sx;if(my)sy=v.h-1-sy;const s4=(sx+sy*v.w)*4;if(v.d[s4+3]<128)continue;const q=(X0+Y0*PW)*4;D[q]=v.d[s4];D[q+1]=v.d[s4+1];D[q+2]=v.d[s4+2];D[q+3]=255}}}
+  g.putImageData(id,0,0);return c}
+// in the game: the painted map's sheet, made once (when its pictures have loaded) and drawn with the floor
+function pmGroundCells(G){const T=G.pm.assets&&G.pm.assets.tex||[],g=G.pL&&G.pL.g,A=new Uint8Array(N);let any=0;if(g)for(let k=0;k<N;k++)if(g[k]&&g[k]<=T.length){A[k]=g[k];any=1}
+  const TX=T.map(t=>({...t}));for(const Ln of G.pm.lines||[]){if(Ln.k!=='trail'||Ln.tex==null||!T[Ln.tex])continue;/* a textured trail: its own copy of the texture, ranked over the ground */let ti=TX.findIndex(t=>t._tr===Ln.tex);if(ti<0){TX.push({...T[Ln.tex],trail:1,_tr:Ln.tex});ti=TX.length-1}
+    for(const[x,y]of pmSamples(Ln.p))for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=Math.floor(x+a),yy=Math.floor(y+b);if(xx<0||yy<0||xx>=W||yy>=H)continue;const k=xx+yy*W;if(G.path[k]){A[k]=ti+1;any=1}}}
+  return any?{A,TX}:null}
+function pmGroundDraw(i0,i1,j0,j1){const G=gard;if(!G||!G.pm||G.txN===0)return;if(!G.txC){const q=G.txQ||(G.txQ=pmGroundCells(G)||0);if(!q){G.txN=0;return}G.txC=pmTexBake(W,H,q.A,q.TX,(G.pm.seed||1)%997);if(!G.txC)return}
+  ctx.save();ctx.imageSmoothingEnabled=false;const S=16,x0=Math.max(0,i0),y0=Math.max(0,j0),x1=Math.min(W-1,i1),y1=Math.min(H-1,j1);if(x1>=x0&&y1>=y0)ctx.drawImage(G.txC,x0*S,y0*S,(x1-x0+1)*S,(y1-y0+1)*S,X(x0),Y(y0),(x1-x0+1)*TS,(y1-y0+1)*TS);ctx.restore()}
 // ---------- OUTDOORS (any outdoor room: the courtyard test today, the gardens later). A walled garden open to the night sky:
 // tall grass that sways in travelling gusts and parts round you (and the bugs), old cobbled paths with stones gone to grass, gnarled trees whose
 // leaves stream and fall in the wind, boulders, weathered statues of hooded figures, snapped columns (placed by placeSupports). Everything stands
@@ -11215,7 +11253,7 @@ function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;let ft=pfmT();if(NESA&&!G
   if(!G.gnC){const S=4,c=G.gnC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data;
     for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const wx=x/S,wy=y/S,h=gHgt(wx,wy),hx=gHgt(wx+.25,wy)-gHgt(wx-.25,wy),hy=gHgt(wx,wy+.25)-gHgt(wx,wy-.25),n=(gVN(wx*.35,wy*.35,911)*.6+gVN(wx*1.1,wy*1.1,912)*.4-.5)*.6+(-hx*.38-hy*.58)*2.4+h*.12,q=(x+y*W*S)*4;/* the relief: slopes toward the moon lighter, the far sides and hollows darker */if(n<0){D[q]=0;D[q+1]=2;D[q+2]=6;D[q+3]=Math.round(Math.min(1,-n*2.2)*150)}else{D[q]=46;D[q+1]=76;D[q+2]=84;D[q+3]=Math.round(Math.min(1,n*2.2)*55)}}g.putImageData(id,0,0)}
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(G.gnC,i0*4,j0*4,(i1-i0+1)*4,(j1-j0+1)*4,X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS);ctx.restore();
-  pfm('    floor: ground',ft);ft=pfmT();gDrawBeds(i0,i1,j0,j1);gDrawPools(i0,i1,j0,j1);bogGround(i0,i1,j0,j1);pfm('    floor: pools',ft);ft=pfmT();/* the forest's pools, round and dark (src/outdoors/pools.js) */
+  if(G.pm)pmGroundDraw(i0,i1,j0,j1)/* a painted map's ground textures (src/outdoors/painted-ground.js) */;pfm('    floor: ground',ft);ft=pfmT();gDrawBeds(i0,i1,j0,j1);gDrawPools(i0,i1,j0,j1);bogGround(i0,i1,j0,j1);pfm('    floor: pools',ft);ft=pfmT();/* the forest's pools, round and dark (src/outdoors/pools.js) */
   if(!G.shC){const S=4,c=G.shC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data,at=(x,y)=>{x=Math.max(0,Math.min(W-1,x));y=Math.max(0,Math.min(H-1,y));return G.sh[x+y*W]};
     for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const fx=(x+.5)/S-.5,fy=(y+.5)/S-.5,ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy,v=(at(ix,iy)*(1-ax)+at(ix+1,iy)*ax)*(1-ay)+(at(ix,iy+1)*(1-ax)+at(ix+1,iy+1)*ax)*ay,q=(x+y*W*S)*4;let cv=0;for(const T of G.trees){const d=Math.hypot((fx+.5-T.x-.5)/7.6,(fy+.5-T.y-1.8)/6.6)+(gVN(fx*.7,fy*.7,T.sd)-.5)*.3;if(d<1){const dap=gVN(fx*1.6,fy*1.6,T.sd+5)*.65+gVN(fx*4,fy*4,T.sd+6)*.35;cv=Math.max(cv,Math.pow(1-d*d,.5)*(dap>.64?.3:.95))}}
       D[q]=0;D[q+1]=1;D[q+2]=8;D[q+3]=Math.round(Math.max(v*.45,cv*.62)*255)}g.putImageData(id,0,0)}
@@ -17231,7 +17269,7 @@ function edPaintAt(x,y){const R=ED.br/2,n=Math.ceil(R);for(let b=-n;b<=n;b++)for
 function edStamp(x0,y0,x1,y1){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)edPaintAt(Math.round(x0+(x1-x0)*i/(n||1)),Math.round(y0+(y1-y0)*i/(n||1)))}
 // a line's next point: on the tile centres, the segment straight or at 45 degrees (the player's 8 facings)
 function edSnap8(p,x,y){x=Math.floor(x)+.5;y=Math.floor(y)+.5;if(!p)return[x,y];const dx=x-p[0],dy=y-p[1],ax=Math.abs(dx),ay=Math.abs(dy);if(ax>2*ay)return[x,p[1]];if(ay>2*ax)return[p[0],y];const m=Math.round((ax+ay)/2);return[p[0]+Math.sign(dx)*m,p[1]+Math.sign(dy)*m]}
-function edLineEnd(){const L=ED.line;ED.line=null;if(L&&L.p.length>=2){edPush();ED.doc.paint.lines.push(L);edChanged()}else edDraw()}
+function edLineEnd(){const L=ED.line;ED.line=null;if(L&&L.p.length>=2){if(L.k==='trail'&&ED.trailTex!=null)L.tex=ED.trailTex;edPush();ED.doc.paint.lines.push(L);edChanged()}else edDraw()}
 function edNearLine(x,y){let best=-1,bd=1.2;ED.doc.paint.lines.forEach((L,i)=>{for(const[px,py]of pmSamples(L.p)){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i}}});return best}
 function edDown(e){ED.alt=e.altKey;const cv=document.getElementById('edC');cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=Math.floor(fy);
   if(e.button===1||e.button===2||ED.space){ED.drag={pan:1,sx:e.clientX,sy:e.clientY,ox:ED.ox,oy:ED.oy};return}
@@ -17398,10 +17436,46 @@ const ED_DRAW=[],ED_KEYS={},ED_TOOLDOWN={},ED_SIDEB=[];
 ED_DRAW.push((g,X,Y,z,d)=>{if(edHid('mc'))return;const A=ED.lay.mc,on=(ED.doc.paint.mist||{}).on!==0;if(!on&&ED.tool!=='mistc')return;g.fillStyle=on?'rgba(150,190,255,.28)':'rgba(150,190,255,.12)';
   for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W]){g.fillRect(X(x),Y(y),z,z)}});
 // MAP EDITOR IMAGES: the map's own pictures (paint.assets: ground textures, rocks, trees, plants, props), loaded as images once
-const EDA={img:{}};/* data URL -> a loaded Image */
-function edImg(u){if(!u||typeof u!=='string')return null;let I=EDA.img[u];if(!I){I=EDA.img[u]=new Image();I.onload=()=>{edAssetsChanged(1)};I.src=u}return I.complete&&I.naturalWidth?I:null}
+const edImg=pmImg;/* one image cache with the game (src/outdoors/painted-ground.js) */
 function edAssetsLoad(){const A=ED.doc.paint.assets;if(!A)return;for(const T of A.tex||[])(T.img||[]).forEach(edImg);for(const Q of A.pieces||[]){edImg(Q.img);edImg(Q.can)}}
 function edAssetsChanged(quiet){if(!ED.doc)return;if(!quiet)edChanged();else edDraw();edSideDraw()}
+// a file to the viewer's computer: inside the hosted page through its downloads permission, else a plain download link
+async function edSaveFile(name,data){let bytes=data;if(typeof data==='string'&&data.startsWith('data:'))bytes=edsB64(data);
+  if(window.top!==window&&window.claude&&window.claude.use){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:bytes});return}}catch(e){edMsg('Save refused: '+(e.message||e));return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:name.endsWith('.png')?'image/png':'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function edAssets(){const p=ED.doc.paint;return p.assets||(p.assets={tex:[],pieces:[]})}
+// pick PNG files: each comes back as a data URL with its size
+function edPickPng(multi){return new Promise(res=>{const f=document.createElement('input');f.type='file';f.accept='image/png';f.multiple=!!multi;f.onchange=async()=>{const out=[];for(const fl of f.files){const u=await edsUrl(fl),I=new Image();await new Promise(r=>{I.onload=r;I.onerror=r;I.src=u});out.push({u,w:I.naturalWidth,h:I.naturalHeight,name:fl.name.replace(/\.png$/i,'')})}res(out)};f.click()})}
+function edTexCanvas(T,sz){const L=pmTexSrc(T),c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#000';g.fillRect(0,0,sz,sz);if(L){const I=L[0],w=I.width||I.naturalWidth,h=I.height||I.naturalHeight;for(let y=0;y<sz;y+=h*2)for(let x=0;x<sz;x+=w*2)g.drawImage(I,x,y,w*2,h*2)}return c}
+// ---- ground textures: the panel, the brush (U), trails given one
+ED.texSel=0;ED.trailTex=null;
+ED_LTOOLS.tex={k:'g',v:()=>ED.texSel+1,vis:'g'};ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['tex','Texture','U']);ED_SIDEB.push(['tex','Textures']);
+ED_PANELS.tex={title:'Ground textures',html(){const T=edAssets().tex;return`<p class="note">PNG, seamless on all sides, one pixel per art pixel, 16–64 px (multiples of 16). A dark background, not see-through. Paint with U; Alt+drag paints bare ground back.</p>
+  <div class="row"><button data-x="load">Load PNG…</button><button data-x="bi" data-b="moss">+ Moss</button><button data-x="bi" data-b="earth">+ Earth clods</button></div>
+  <div class="list">${T.map((t,i)=>`<div class="tx${i===ED.texSel?' cur':''}" style="border:1px solid ${i===ED.texSel?'#c9a14a':'#3a3f50'};border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px">
+    <div class="row"><canvas data-tx="${i}" width="48" height="48" style="width:48px;height:48px;image-rendering:pixelated"></canvas><button data-x="sel" data-i="${i}">${i===ED.texSel&&ED.tool==='tex'?'Painting':'Paint with it'}</button></div>
+    <label>Name<input data-f="name" data-i="${i}" value="${edEsc(t.name)}"></label><div class="row"><label>Rank<input type="number" data-f="rank" data-i="${i}" value="${t.rank==null?i:t.rank}" style="width:52px"></label><label><span><input type="checkbox" data-f="flip" data-i="${i}"${t.flip===0?'':' checked'}> mirror some blocks</span></label></div>
+    <div class="row">${t.bi?'<i>built in</i>':`<span>${(t.img||[]).length} picture${(t.img||[]).length>1?'s':''}</span><button data-x="var" data-i="${i}"${(t.img||[]).length>=4?' disabled':''}>+ Variant</button>`}<button data-x="exp" data-i="${i}">Export</button><button data-x="del" data-i="${i}">Delete</button></div></div>`).join('')||'<p class="note">No textures yet.</p>'}</div>
+  <label>New trails use<select data-f="trail"><option value="">plain ground</option>${T.map((t,i)=>`<option value="${i}"${ED.trailTex===i?' selected':''}>${edEsc(t.name)}</option>`).join('')}</select></label><button data-x="alltr">Give every trail that texture</button>
+  <p class="note">Higher rank creeps over lower where two meet.</p>`},
+  on(x,b){const A=edAssets(),T=A.tex,i=+b.dataset.i;
+    if(x==='load')edPickPng(1).then(L=>{for(const q of L){if(q.w<8||q.h<8||q.w>256||q.h>256){edMsg(q.name+': '+q.w+'×'+q.h+' is too big or small');continue}if(q.w%16||q.h%16)edMsg(q.name+' is '+q.w+'×'+q.h+': multiples of 16 line up with the tiles best');T.push({id:edsId(),name:q.name,rank:T.length,img:[q.u]})}ED.texSel=T.length-1;ED.tool='tex';edAssetsChanged()});
+    else if(x==='bi'){T.push({id:edsId(),name:PMG_BI[b.dataset.b].name,rank:T.length,bi:b.dataset.b});ED.texSel=T.length-1;ED.tool='tex';edAssetsChanged()}
+    else if(x==='sel'){ED.texSel=i;ED.tool='tex';edSideDraw();edDraw()}
+    else if(x==='var')edPickPng(1).then(L=>{for(const q of L)if(T[i].img.length<4)T[i].img.push(q.u);edAssetsChanged()});
+    else if(x==='exp'){const L=pmTexSrc(T[i]);if(!L)return;L.forEach((I,v)=>{const c=document.createElement('canvas');c.width=I.width||I.naturalWidth;c.height=I.height||I.naturalHeight;c.getContext('2d').drawImage(I,0,0);edSaveFile((T[i].name||'texture').toLowerCase().replace(/[^a-z0-9]+/g,'-')+(v?'-'+(v+1):'')+'.png',c.toDataURL('image/png'))})}
+    else if(x==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return}edPush();T.splice(i,1);const g=ED.lay.g;for(let k=0;k<g.length;k++){if(g[k]===i+1)g[k]=0;else if(g[k]>i+1)g[k]--}
+      for(const Ln of ED.doc.paint.lines)if(Ln.tex!=null){if(Ln.tex===i)delete Ln.tex;else if(Ln.tex>i)Ln.tex--}ED.texSel=Math.max(0,Math.min(ED.texSel,T.length-1));edAssetsChanged()}
+    else if(x==='alltr'){edPush();for(const Ln of ED.doc.paint.lines)if(Ln.k==='trail'){if(ED.trailTex==null)delete Ln.tex;else Ln.tex=ED.trailTex}edChanged();edMsg('Trails updated')}},
+  input(t){const T=edAssets().tex,i=+t.dataset.i;if(t.dataset.f==='name'){T[i].name=t.value;edChanged(1)}else if(t.dataset.f==='rank'){T[i].rank=+t.value;edTexDirty()}else if(t.dataset.f==='flip'){T[i].flip=t.checked?1:0;edTexDirty()}else if(t.dataset.f==='trail')ED.trailTex=t.value===''?null:+t.value}};
+function edTexDirty(){ED.txPrev=null;edChanged()}
+// the panel's thumbnails, drawn after its HTML
+const edSideDraw0=edSideDraw;edSideDraw=function(){edSideDraw0();for(const c of document.querySelectorAll('#edSide canvas[data-tx]')){const T=edAssets().tex[+c.dataset.tx],s=edTexCanvas(T,48);c.getContext('2d').drawImage(s,0,0)}};
+// the editor's own picture of the textures (the same sheet the game makes), over the painted areas
+function edTexPrev(){const d=ED.doc,T=edAssets().tex;if(!T.length)return null;const k=pmRle(ED.lay.g)+'|'+JSON.stringify(T.map(t=>[t.rank,t.flip,t.bi,(t.img||[]).length,(t.img||[]).map(u=>u.length)]))+'|'+d.W;
+  if(ED.txPrev&&ED.txPrev.k===k)return ED.txPrev.c;const c=pmTexBake(d.W,d.H,ED.lay.g,T,(d.paint.seed||1)%997);if(!c)return null;ED.txPrev={k,c};return c}
+ED_DRAW.unshift((g,X,Y,z,d,RV)=>{if(RV||edHid('g'))return;const c=ED.drag&&ED.drag.paint&&ED.tool==='tex'?(ED.txPrev&&ED.txPrev.c):edTexPrev();if(c){g.imageSmoothingEnabled=false;g.drawImage(c,X(0),Y(0),d.W*z,d.H*z)}
+  if(ED.drag&&ED.tool==='tex'){/* while painting: the tiles just painted, tinted, until the sheet is made again */g.fillStyle='rgba(201,161,74,.35)';const A=ED.lay.g;for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W]&&!(ED.txPrev&&ED.txPrev.g&&ED.txPrev.g[x+y*d.W]===A[x+y*d.W]))g.fillRect(X(x),Y(y),z,z)}});
 // ---- a script error mid-frame used to stop the frame loop dead (the game froze on whatever was last drawn). The loop now carries on,
 // and the error shows in a small box in the corner, so it can be read off a screenshot and fixed.
 function errShow(e){try{console.error(e);const m=String(e&&e.message||e),s=String(e&&e.stack||'').split('\n').slice(1,4).map(l=>l.trim().replace(/^at /,'').replace(/\(.*?:(\d+):(\d+)\)/,'(line $1)')).join(' < ');

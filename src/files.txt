@@ -164,6 +164,7 @@ render/row-drawers.js
 props/bones.js
 props/columns.js
 outdoors/painted.js
+outdoors/painted-ground.js
 outdoors/garden-setup.js
 outdoors/abbey-flood.js
 outdoors/garden-art.js

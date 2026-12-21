@@ -96,7 +96,7 @@ function edPaintAt(x,y){const R=ED.br/2,n=Math.ceil(R);for(let b=-n;b<=n;b++)for
 function edStamp(x0,y0,x1,y1){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)edPaintAt(Math.round(x0+(x1-x0)*i/(n||1)),Math.round(y0+(y1-y0)*i/(n||1)))}
 // a line's next point: on the tile centres, the segment straight or at 45 degrees (the player's 8 facings)
 function edSnap8(p,x,y){x=Math.floor(x)+.5;y=Math.floor(y)+.5;if(!p)return[x,y];const dx=x-p[0],dy=y-p[1],ax=Math.abs(dx),ay=Math.abs(dy);if(ax>2*ay)return[x,p[1]];if(ay>2*ax)return[p[0],y];const m=Math.round((ax+ay)/2);return[p[0]+Math.sign(dx)*m,p[1]+Math.sign(dy)*m]}
-function edLineEnd(){const L=ED.line;ED.line=null;if(L&&L.p.length>=2){edPush();ED.doc.paint.lines.push(L);edChanged()}else edDraw()}
+function edLineEnd(){const L=ED.line;ED.line=null;if(L&&L.p.length>=2){if(L.k==='trail'&&ED.trailTex!=null)L.tex=ED.trailTex;edPush();ED.doc.paint.lines.push(L);edChanged()}else edDraw()}
 function edNearLine(x,y){let best=-1,bd=1.2;ED.doc.paint.lines.forEach((L,i)=>{for(const[px,py]of pmSamples(L.p)){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i}}});return best}
 function edDown(e){ED.alt=e.altKey;const cv=document.getElementById('edC');cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=Math.floor(fy);
   if(e.button===1||e.button===2||ED.space){ED.drag={pan:1,sx:e.clientX,sy:e.clientY,ox:ED.ox,oy:ED.oy};return}
