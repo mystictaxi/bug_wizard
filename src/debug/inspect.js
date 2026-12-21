@@ -48,6 +48,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'skulls',id:'skull_chain',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*6;return[X(e.x)-30*u,fy-90*u,X(e.x)+30*u,fy,e.y,e.x,e.y]}},
   {src:'skBugs',id:'water_strider',cre:1,box:S=>{const r=.5;return[X(S.x-r),Y(S.y-r),X(S.x+r),Y(S.y+r*.7),S.y,S.x,S.y]}},
   {src:'gard.striders',id:'water_strider',cre:1,box:S=>{const r=S.big?.9:.5;return[X(S.x-r),Y(S.y-r),X(S.x+r),Y(S.y+r*.7),1e6+S.y,S.x,S.y]}},
+  {src:'gard.bldA',id:'building',box:B=>[X(B.x0),Y(B.y0-B.wh),X(B.x1+1),Y(B.y1+1),B.y1+.5,(B.x0+B.x1+1)/2,B.y1]},
   {src:'LDG.runs',id:'ledge',box:R=>{const a=Math.min(...R.L),b=Math.max(...R.L)+R.h+1;return[X(R.x0),Y(a)-.5*TS,X(R.x1+1),Y(b),a+.5,(R.x0+R.x1)/2,a]}},
   {src:'LDG.ramps',id:'ledge',box:R=>[X(R.x0),Y(R.y),X(R.x1+1),Y(R.y+R.h+1),R.y+.6,R.x0,R.y]},
   {src:'SUPP',id:'supply_camp',box:(p,u)=>{const bx=X(SX+p.tx),by=Y(SY+p.ty);return[bx+p.bx[0]*u,by+p.bx[1]*u,bx+p.bx[2]*u,by+p.bx[3]*u,SY+p.ty,SX+p.tx,SY+p.ty]}}];

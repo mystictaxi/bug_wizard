@@ -45,7 +45,7 @@ function edAddPiece(code,x,y,noPush){const F=ED.fill;if(!noPush)edPush();let p;
   ED.sel=p;edTwin(p);edChanged(1);return p}
 function edPlace(t,x,y){const kind=t==='piece'?ED.pcTab:t,code=ED.pick[kind];if(!code)return edMsg('Pick a piece in Pieces first');if(code.startsWith('c:')&&(edPc(code.slice(2))||{}).kind!==kind&&t!=='piece')return;edAddPiece(code,x,y)}
 function edSwap(code){const p=ED.sel;if(!p)return;edPush();const x=p.x,y=p.y;edDelete(p);edAddPiece(code,x,y,1);edMsg('Swapped')}
-ED_TOOLDOWN.piece=(e,fx,fy,x,y)=>{if(edHid('pc')||edLock('pc'))return edMsg('Rocks, trees and props are hidden or locked (Layers)');if(!edInside(x,y))return;if(ED.pcTab==='plant'&&!(ED.pick.plant||'').startsWith('c:'))return edMsg('Pick one of your plant pictures, or paint plants with J');edPlace('piece',x,y)};
+ED_TOOLDOWN.piece=(e,fx,fy,x,y)=>{if(edHid('pc')||edLock('pc'))return edMsg('Rocks, trees and props are hidden or locked (Layers)');if(!edInside(x,y))return;if(ED.pcTab==='decal')return edMsg('Decals go on a building: Buildings panel, Decorate (O)');if(ED.pcTab==='plant'&&!(ED.pick.plant||'').startsWith('c:'))return edMsg('Pick one of your plant pictures, or paint plants with J');edPlace('piece',x,y)};
 // ---- the plant brushes (J): one of four layers, thin..thick, or rubbed out; Alt gives it back to the fill
 ED_LTOOLS.plant={k:'pg',vis:'pl',v:()=>ED.plR?1:ED.plD+1,set(k,v){if(ED.plK==='all'){for(const[K]of ED_PLK)ED.lay[K][k]=v}else ED.lay[ED.plK][k]=v}};
 // ---- the editor's picture: bushes, his own pieces, lights, the plant layers

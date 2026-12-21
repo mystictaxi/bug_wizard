@@ -1,0 +1,45 @@
+// MAP EDITOR BUILDINGS: Building (Y) paints the selected building's footprint (layer bd, Alt rubs it out); the Buildings panel sets its walls,
+// roof, weathering and dressing; Decorate (O) puts the picked decoration or part on its south face at the clicked tile column and the chosen
+// storey (Alt+click takes the one there away). Read by src/outdoors/painted-buildings.js.
+ED_LAY.push('bd');ED.bSel=0;ED.bDec='window';ED.bF=0;
+ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['build','Building','Y'],['deco','Decorate','O']);ED_SIDEB.push(['blds','Buildings']);
+ED_PCK.push(['decal','Decals'],['landmark','Landmarks']);
+const edBlds=()=>ED.doc.paint.blds||(ED.doc.paint.blds=[]);if(!ED_SNAPK.includes('blds'))ED_SNAPK.push('blds');
+function edBldNew(){const L=edBlds();if(L.length>=50)return edMsg('50 buildings a map at most');L.push({name:'Building '+(L.length+1),wh:3,wall:'stone',roof:'pitched',rm:'slate',weather:.3,auto:1,dec:[],parts:[]});ED.bSel=L.length-1}
+ED_LTOOLS.build={k:'bd',vis:'bd',v:()=>ED.bSel+1};
+ED_TOOLDOWN.build=()=>{if(!edBlds().length)edBldNew();return false};
+// the building under a click: its footprint there, or the one whose south face is there (just south of it, up its wall's height)
+function edBldAt(x,y){const A=ED.lay.bd,Wd=ED.doc.W;for(let d=0;d<=8;d++){const yy=y-d;if(yy<0)break;const v=A[x+yy*Wd];if(v)return{i:v-1,ys:yy}}return null}
+const ED_DECK=[['door','Door'],['window','Window'],['stained','Stained glass'],['broken','Broken window'],['shutters','Shutters'],['sign','Sign'],['crack','Crack'],['vent','Vent'],['lantern','Lantern (unlit)']],
+  ED_PARTK=[['chimney','Chimney'],['balcony','Balcony'],['porch','Porch'],['stairs','Outside stairs']];
+ED_TOOLDOWN.deco=(e,fx,fy,x,y)=>{const h=edBldAt(x,y);if(!h)return edMsg('Click on a building (its footprint), at the tile column you want');const B=edBlds()[h.i];if(!B)return;edPush();const part=ED_PARTK.some(p=>p[0]===ED.bDec),L=part?(B.parts||(B.parts=[])):(B.dec||(B.dec=[]));
+  if(e.altKey){const i=L.findIndex(D=>D.x===x&&(part||(D.f||0)===ED.bF));if(i>=0)L.splice(i,1);else edMsg('Nothing of yours there (the automatic dressing goes off with its tick box)')}
+  else{for(let i=L.length-1;i>=0;i--)if(L[i].x===x&&(part?L[i].k===ED.bDec:(L[i].f||0)===ED.bF))L.splice(i,1);L.push({k:ED.bDec,x,f:ED.bF})}ED.bSel=h.i;edChanged();edSideDraw()};
+ED_PANELS.blds={title:'Buildings',html(){const L=edBlds(),B=L[ED.bSel],sel=(f,v,opts)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${n}</option>`).join('')}</select>`,decs=[...ED_DECK,...edPcs().filter(q=>q.kind==='decal').map(q=>['c:'+q.id,q.name||'mine'])];
+  return`<div class="row"><button data-x="bnew">New building</button>${L.length?sel('bsel',ED.bSel,L.map((b,i)=>[i,edEsc(b.name)])):''}</div>
+  ${B?`<p class="note">Paint its footprint with Building (Y); Alt+drag rubs it out. A storey is ${BLD.floor} tiles of wall.</p>
+  <label>Name<input data-f="name" value="${edEsc(B.name)}"></label>
+  <div class="row"><label>Wall height${sel('wh',B.wh,[2,3,4,5,6].map(v=>[v,v+' tiles']))}</label><label>Roof${sel('roof',B.roof,[['pitched','Pitched'],['flat','Flat'],['cone','Cone'],['collapsed','Fallen in'],['none','None (open)']])}</label></div>
+  <div class="row"><label>Walls${sel('wall',B.wimg?'own':B.wall,[['stone','Stone'],['plank','Planks'],['plaster','Plaster and timber'],...(B.wimg?[['own','Your PNG']]:[])])}</label><button data-x="wload">Own PNG…</button><button data-x="wexp">Export</button></div>
+  <div class="row"><label>Roofing${sel('rm',B.rimg?'own':B.rm,[['slate','Slate'],['thatch','Thatch'],['tile','Clay tiles'],...(B.rimg?[['own','Your PNG']]:[])])}</label><button data-x="rload">Own PNG…</button><button data-x="rexp">Export</button></div>
+  <label>Weathering (ivy, moss, cracks, rubble)<input type="range" min="0" max="1" step=".05" data-f="weather" value="${B.weather||0}"></label>
+  <label><span><input type="checkbox" data-f="auto"${B.auto!==0?' checked':''}> dress it by the wall rhythm rule (door, windows, lantern)</span></label>
+  <p class="note">Decorate (O): pick one, choose the storey, click the building at a tile column. Alt+click takes yours away. Never stretched.</p>
+  <div class="row"><label>Put on${sel('bdec',ED.bDec,[...decs,...ED_PARTK])}</label><label>Storey${sel('bf',ED.bF,[[0,'Ground'],[1,'First'],[2,'Second']])}</label></div>
+  <p class="note">${(B.dec||[]).length} decorations, ${(B.parts||[]).length} parts of yours. Your own decorations: Pieces, Decals tab (pure magenta #ff00ff shows as the dark inside).</p>
+  <div class="row"><button data-x="bclr">Clear yours</button><button data-x="bdel">Delete building</button></div>`:'<p class="note">No buildings yet.</p>'}
+  <p class="note">A whole building as one picture: Pieces, Landmarks tab. Walk behind either and a see-through circle opens round him.</p>`},
+  on(x,b){const L=edBlds(),B=L[ED.bSel];
+    if(x==='bnew'){edPush();edBldNew();edTool('build');edSideDraw()}
+    else if(x==='wload'||x==='rload')edPickPng().then(P=>{const q=P[0];if(!q||!B)return;edPush();B[x==='wload'?'wimg':'rimg']=q.u;edChanged();edSideDraw()});
+    else if(x==='wexp'||x==='rexp'){if(!B)return;const w=x==='wexp',c=w?(B.wimg?null:bldWallTex(B.wall)):(B.rimg?null:bldRoofTex(B.rm));edSaveFile((w?'wall-':'roof-')+(w?B.wall:B.rm)+'.png',c?c.toDataURL('image/png'):B[w?'wimg':'rimg'])}
+    else if(x==='bclr'){if(!B)return;edPush();B.dec=[];B.parts=[];edChanged();edSideDraw()}
+    else if(x==='bdel'){if(!B)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete building'},3000);return}edPush();L.splice(ED.bSel,1);const A=ED.lay.bd;for(let k=0;k<A.length;k++){if(A[k]===ED.bSel+1)A[k]=0;else if(A[k]>ED.bSel+1)A[k]--}ED.bSel=Math.max(0,ED.bSel-1);edChanged();edSideDraw()}},
+  input(t){const f=t.dataset.f,L=edBlds(),B=L[ED.bSel];if(f==='bsel'){ED.bSel=+t.value;return edSideDraw()}if(f==='bdec'){ED.bDec=t.value;edTool('deco');return}if(f==='bf'){ED.bF=+t.value;edTool('deco');return}if(!B)return;
+    if(f==='name')B.name=t.value;else if(f==='wh')B.wh=+t.value;else if(f==='roof')B.roof=t.value;else if(f==='weather')B.weather=+t.value;else if(f==='auto')B.auto=t.checked?1:0;
+    else if(f==='wall'){if(t.value!=='own'){B.wall=t.value;delete B.wimg}}else if(f==='rm'){if(t.value!=='own'){B.rm=t.value;delete B.rimg}}edChanged(f==='name'?1:0)}};
+// the plain view: each footprint in its roofing's colour, its outline, the selected one gold; the south edge ticked where yours are
+ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('bd'))return;const A=ED.lay.bd;if(!A||!A.some(v=>v))return;const L=edBlds(),Wd=d.W;
+  for(let y=0;y<d.H;y++)for(let x=0;x<Wd;x++){const v=A[x+y*Wd];if(!v)continue;const B=L[v-1];if(!RV){g.fillStyle=(BLD.ROOF[B&&B.rm]||BLD.ROOF.slate)[2];g.fillRect(X(x),Y(y),z,z)}
+    g.fillStyle=v-1===ED.bSel?'#ffcf5a':'#000';const lw=Math.max(1,z*.1);if(A[x-1+y*Wd]!==v)g.fillRect(X(x),Y(y),lw,z);if(A[x+1+y*Wd]!==v)g.fillRect(X(x+1)-lw,Y(y),lw,z);if(y>0&&A[x+(y-1)*Wd]!==v)g.fillRect(X(x),Y(y),z,lw);if(A[x+(y+1)*Wd]!==v){g.fillRect(X(x),Y(y+1)-lw,z,lw*2);
+      if(B&&z>=5)for(const D of[...(B.dec||[]),...(B.parts||[])])if(D.x===x){g.fillStyle='#e0b070';g.fillRect(X(x)+z*.3,Y(y+1)-z*.35,z*.4,z*.3)}}}});

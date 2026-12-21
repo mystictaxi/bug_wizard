@@ -24,9 +24,10 @@ async function edsFile(dir,path,create){const ps=path.split('/');let d=dir;for(c
 const edsB64=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 const edsUrl=f=>new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(f)});
 // every image in the map: [holder object, key, folder path]
-function edsImgs(doc){const A=doc.paint&&doc.paint.assets,L=[];if(!A)return L;const nm=s=>(s||'x').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+function edsImgs(doc){const A=doc.paint&&doc.paint.assets||{},L=[];const nm=s=>(s||'x').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
   for(const T of A.tex||[])(T.img||[]).forEach((u,i)=>L.push([T.img,i,'textures/'+nm(T.name)+(i?'-'+(i+1):'')+'.png']));
-  for(const Q of A.pieces||[]){L.push([Q,'img','pieces/'+nm(Q.name)+'.png']);if(Q.can)L.push([Q,'can','pieces/'+nm(Q.name)+'-canopy.png'])}return L}
+  for(const Q of A.pieces||[]){L.push([Q,'img','pieces/'+nm(Q.name)+'.png']);if(Q.can)L.push([Q,'can','pieces/'+nm(Q.name)+'-canopy.png'])}
+  if(A.cliff)L.push([A,'cliff','textures/cliff-face.png']);for(const B of doc.paint&&doc.paint.blds||[]){if(B.wimg)L.push([B,'wimg','buildings/'+nm(B.name)+'-wall.png']);if(B.rimg)L.push([B,'rimg','buildings/'+nm(B.name)+'-roof.png'])}return L}
 async function edsDirSave(doc){const dir=EDS.dir;if(!dir)return;try{const out=JSON.parse(JSON.stringify(doc));const I=edsImgs(out);
     for(const[o,k,p]of I){const u=o[k];if(typeof u!=='string'||!u.startsWith('data:'))continue;if(EDS.stamp[p]!==u.length+':'+u.slice(-24)){const w=await(await edsFile(dir,p,true)).createWritable();await w.write(edsB64(u));await w.close();
         const f=await(await edsFile(dir,p)).getFile();EDS.stamp[p]=u.length+':'+u.slice(-24);EDS.mt=EDS.mt||{};EDS.mt[p]=f.lastModified}o[k]={file:p}}
