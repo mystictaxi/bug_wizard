@@ -140,7 +140,7 @@ function tglMarginE(){const L=LDG,E=L?Float32Array.from(L.E):new Float32Array(W*
   for(let y=0;y<H;y++){if(rows[y])continue;let q=-1;for(let d=1;d<H&&q<0;d++){if(y-d>=0&&rows[y-d])q=y-d;else if(y+d<H&&rows[y+d])q=y+d}if(q<0)continue;for(let x=0;x<W;x++){E[x+y*W]=E[x+q*W];m[x+y*W]=1}}
   return E}
 /* where a spot stands in the world: [y, height]; on a way up it rides the slope (its 3/4 screen spot stays where it was drawn) */
-function tglPosP(){const D=P.drop;if(D&&D.bh!=null){const z=Math.max(D.bh,D.e0-(P.y-D.y0));return[P.y+z,z]}/* falling off a top's back: down behind its back face, never in front of it */return P.bh!=null?[P.y+P.bh,P.bh]:tglPos(P.x,P.y)}/* him: behind a painted plateau he stands on the ground under its cliff (painted-heights.js) */
+function tglPosP(){const D=P.drop;if(D&&D.bh!=null){const f=Math.min(1,Math.max(0,(P.y-D.y0)/((D.y1-D.y0)||1))),z=D.e0+(D.bh-D.e0)*f;/* straight down to where he lands: no snap at the end on a short drop */return[P.y+z,z]}/* falling off a top's back: down behind its back face, never in front of it */return P.bh!=null?[P.y+P.bh,P.bh]:tglPos(P.x,P.y)}/* him: behind a painted plateau he stands on the ground under its cliff (painted-heights.js) */
 function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Math.floor(y),k=fx+fy*W;if(k<0||k>=W*H)return[y,0];
   let l=null;if(L.F[k]&&L.RP[k])l=fy-L.F[k];else if(k+W<W*H&&L.F[k+W]===1&&L.RP[k+W])l=fy;
   if(l!=null){const q=fx+(l+1)*W,hh=L.FH[q]||1,b0=L.E[q],t=Math.max(0,Math.min(1,(y-l)/(hh+1))),z=b0+hh*(1-t);return[y+z,z]}
