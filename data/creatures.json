@@ -100,8 +100,8 @@
  "grasshopper": {
   "SHARE": 0.12,
   "_SHARE": "of the forest's strays",
-  "KID": 0.85,
-  "_KID": "share of them that are the small kind (big ones rare)",
+  "KID": 1,
+  "_KID": "share of them that are the small kind (1: the big ones are off)",
   "SMALL_SC": 0.6,
   "_SMALL_SC": "its size against the big one",
   "HP": 2,

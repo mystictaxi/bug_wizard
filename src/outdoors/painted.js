@@ -62,7 +62,7 @@ function pmCanopy(G,cluster,limb,rn,S,PD){const F=G.edgeF;for(let y=1;y<H-1;y++)
   for(let c=0;c<(rn()<.4?2:1);c++){const o=6+rn()*(sth?12:14);cluster(px-nx*o+(rn()-.5)*S,py-ny*o+(rn()-.5)*S,4+rn()*(sth?5:4),sth?.05:.15)}
   if(rn()<.38){const o=26+rn()*10;limb(px-nx*o,py-ny*o,a0+(rn()-.5)*(sth?1.1:1.6),sth?24+rn()*16:30+rn()*22,3.5+rn()*2,0)}}}
 // collisions: slide along the smooth edge, pushed back in along its normal
-function pmPush(o,r){const v=pmF(o.x,o.y);if(v>=r)return;const[nx,ny]=pmN(o.x,o.y),sf=Math.max(0,Math.min(1,(-ny-.3)/.5)),q=r+EDGE_T*(1-sf)-EDGE_S*sf/* a south edge (open ground to its north): he walks EDGE_S into it; the others stop him EDGE_T out, in front of the trunks standing along them */;if(v>=q)return;o.x+=nx*(q-v);o.y+=ny*(q-v)}
+function pmPush(o,r){const v=pmF(o.x,o.y);if(v>=r+EDGE_T)return/* past the furthest he is ever stopped (returning at r, he walked in to r and was thrown back out to r+EDGE_T every step: the screen shook) */;const[nx,ny]=pmN(o.x,o.y),sf=Math.max(0,Math.min(1,(-ny-.3)/.5)),q=r+EDGE_T*(1-sf)-EDGE_S*sf/* a south edge (open ground to its north): he walks EDGE_S into it; the others stop him EDGE_T out, in front of the trunks standing along them */;if(v>=q)return;o.x+=nx*(q-v);o.y+=ny*(q-v)}
 // ---- hand edits (the editor's Select, Tree and Rock tools): paint.edits = {del:[[k,x,y],...], add:[{k,x,y,v},...]}, k 't' a tree, 'r' a boulder.
 // Applied after everything is laid (pmEdits, just before the moon's shadows), so the fill's own random draws never shift: the same painting and
 // seed give the same trees and rocks, and an edit only takes out or puts in the ones named. v is the look: a tree's trunk (PM_TK) and whether

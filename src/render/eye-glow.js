@@ -3,7 +3,7 @@
    One small pass at art-pixel size finds those pixels and writes a two-step halo round each: the four pixels touching at half the colour, the next ring
    out at a quarter. The palette pass then shows the halo colour wherever it is brighter than what's there (never darkens), so the glow is flat pixels on
    the art grid, two hard steps, no blur. RETRO.eg=0 turns it off. EYE_RED still marks red eyes in the mask so the palette keeps their colour. */
-const EYE_RED='#ff0830';const MOTH_BLUE='#3c8cff';/* ember moths' wings: kept in the mask in this blue, they glow like eyes (Dec 15: moths are the other thing that glows) *//* the red eyes (dragonflies, striders): the life bars' red with a hair less green, so the mask can tell them apart */
+const EYE_RED='#ff0830';const MOTH_BLUE='#3c8cff';const MOTH_GLOW=0,MOTH_WING=MOTH_GLOW?MOTH_BLUE:'#2c64b0';/* MOTH_GLOW 0: the moths give off no light and no halo (their wings drawn in a duller blue the glow pass doesn't pick up); the candle keeps its glow *//* ember moths' wings: kept in the mask in this blue, they glow like eyes (Dec 15: moths are the other thing that glows) *//* the red eyes (dragonflies, striders): the life bars' red with a hair less green, so the mask can tell them apart */
 function eyeGlowInit(gl,sh){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
   gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision mediump float;uniform sampler2D t;uniform sampler2D cmk;uniform float cmOn;uniform vec2 src;uniform vec2 off;uniform float apx;uniform sampler2D pm;uniform vec4 pr;
 vec2 tc(vec2 g){vec2 q=floor((g+.5)*apx+off)+.5;return vec2(q.x,src.y-q.y)/src;}

@@ -54,7 +54,7 @@ function nesCritPass(e,fn,o,T,px0,py0,w,h,P){
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;ctx.drawImage(C,0,0,w,h,px0,py0,w,h);ctx.restore();if(P.red||P.gm)nesEyeKeep(C,px0,py0,w,h,1)}
 /* red eyes into the keep mask, so the palette pass leaves them red: only the eye pixels (cut once per cached sprite) */
 /* the forest centipede's outline: dark blue lit, a step darker, and its top rim in the flame's orange, full and dim; kept by the mask as drawn */
-const NES_GMO=[[18,26,80],[10,14,44],[236,100,24],[176,40,16]],NES_KEEP=new Set([0xff0830,...NES_GMO.map(c=>c[0]<<16|c[1]<<8|c[2])]);
+const NES_GMO=[[18,26,80],[10,14,44],[236,100,24]],NES_KEEP=new Set([0xff0830,...NES_GMO.map(c=>c[0]<<16|c[1]<<8|c[2])]);
 /* open water (ponds, streams, floods, every map): marked in the keep mask, so the palette pass gives it flat colour steps, never a checker or dither between them (crt-shader.js wq); tilted, the mask rides the ground like the rest of the keep mask.
    waterMaskOf bakes a water body's silhouette once (F: its water per art pixel, over th), waterKeep lays it where the water was drawn */
 function waterMaskOf(o,F,W0,H0,th){if(o.wk)return o.wk;const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),im=g.createImageData(W0,H0),U=new Uint32Array(im.data.buffer);for(let q=0;q<W0*H0;q++)if(F[q]>th)U[q]=0xffcc6633;g.putImageData(im,0,0);return o.wk=c}
@@ -64,7 +64,7 @@ function nesEyeKeep(c,x,y,w,h,fresh){if(!CMK)return;let e=fresh?null:c._ey;if(!e
   if(!e._any)return;const g2=CMK.g;g2.save();g2.setTransform(1,0,0,1,0,0);g2.globalAlpha=1;g2.globalCompositeOperation='source-over';g2.imageSmoothingEnabled=false;g2.drawImage(e,x,y);g2.restore();CMK.any=1}
 /* the NES look of a creature, per pixel: black body, green eyes, a black outline, the flame's rim on its lit edge, the hit flash */
 function nesCritPx(D,w,h,o,P){const{sdx,sdy,rimOn,lit,back,fl}=P;
-  const N=w*h,K=new Int8Array(N).fill(-1);let mx=0;const gm=P.gm,olc=gm?(P.lit>.3?NES_GMO[0]:P.lit>.08?NES_GMO[1]:null):null,rmc=gm?(P.lit>.5?NES_GMO[2]:P.lit>.18?NES_GMO[3]:null):null;
+  const N=w*h,K=new Int8Array(N).fill(-1);let mx=0;const gm=P.gm,olc=gm?(P.lit>.3?NES_GMO[0]:P.lit>.08?NES_GMO[1]:null):null,rmc=gm&&P.lit>.08?NES_GMO[2]:null/* the rim is the torch's orange at every distance, never a dimmer red: wherever the outline shows */;
   /* kinds: -1 empty or see-through (shadow: left as drawn), 6 eye, 0..3 body by its own shading */
   for(let i=0;i<N;i++){const q=i*4,a=D[q+3];if(a<30)continue;const r=D[q],gg=D[q+1],b=D[q+2];if(gg>r*1.5&&gg>b*1.5&&gg*a/255>60){K[i]=a>=170?6:-2;continue}/* an eye: only its solid pixels; its soft glow is dropped (it blurred the eye) */if(a<(o.soft?170:60)||(a<170&&Math.max(r,gg,b)<48))continue;/* a bug: its soft-edged parts (thin legs, a millipede's segments) are body too, so they go black; a soft dark shadow is not */const l=Math.max(r,gg,b);K[i]=gm&&r===10&&gg===4&&b===6?1:0;if(l>mx)mx=l}
   /* (no per-pixel arrays: written straight into the image, every allocation here ran per pixel, per bug, per frame) */
@@ -80,12 +80,12 @@ function nesCritPx(D,w,h,o,P){const{sdx,sdy,rimOn,lit,back,fl}=P;
     if(rimOn&&!gm){const ex=x+sdx,ey=y+sdy,e2x=x+sdx*2,e2y=y+sdy*2,edge=(sdx||sdy)&&(ex<0||ey<0||ex>=w||ey>=h||K[ey*w+ex]<0)&&!away&&(soft||e2x<0||e2y<0||e2x>=w||e2y>=h||K[e2y*w+e2x]<0)&&!(soft&&(y>fy62||(y<h-1&&K[i+w]<0))),bk=soft&&back&&y<h-1&&K[i+w]>=0&&((y>0&&K[i-w]<0)||(x>0&&x<w-1&&K[i-1]<0&&K[i+1]>=0)||(x<w-1&&x>0&&K[i+1]<0&&K[i-1]>=0));/* only on parts at least two pixels thick: a leg lit on both sides would read as bone */if(edge||bk){r=208;gg=106;b=80}}/* a bug: the rim only on the edge facing the flame, never round a backlit outline (thin parts lit on both sides read pale) */
     if(fl){r=255;gg=254;b=246}/* the hit: one frame of the flame's white */out[q]=r;out[q+1]=gg;out[q+2]=b;out[q+3]=255}
 }
-function nesMoths(vis,sh=1){/* nes: the moths glow, so they are drawn over the dark as small sprites: blue wings that beat, a pale blue body, a black outline. Kept in the keep mask in their own blue (MOTH_BLUE), so the palette leaves them as drawn and the eye glow gives them its two-step halo (eye-glow.js) */
+function nesMoths(vis,sh=1){/* nes: the moths are drawn over the dark as small sprites: blue wings that beat, a pale blue body, a black outline. Kept in the keep mask in their own blue (MOTH_BLUE), so the palette leaves them as drawn and the eye glow gives them its two-step halo (eye-glow.js) */
   const u=Math.max(1,Math.round(TS/16)),SN=v=>Math.round(v*dpr)/dpr/* whole canvas pixels: a part-covered pixel would blend and lose its colour */,OPEN=['.WW.WW.','WWWBWWW','.WWBWW.','..W.W..'],SHUT=['.......','..WBW..','.WWBWW.','..W.W..'];
   const L=[];for(const m of mites){if(m.dead||m.kind!=='moth'||TFL.one&&TFL.one!==m||!vis(m.x,m.y)||!SEEN(m.x,m.y,m)||(gard&&!gInMap(m.x,m.y)))continue;L.push(m)}if(!L.length)return;
   const one=()=>{ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.shadowBlur=0;if(sh)ctx.translate(shx,shy);for(const m of L){const G=Math.sin(t*34+m.ph)>0?OPEN:SHUT,px=SN(X(m.x))-3*u,py=SN(Y(m.y)-TS*.3)-2*u;
     ctx.fillStyle='#000';for(let r=0;r<4;r++)for(let c=0;c<7;c++)if(G[r][c]!=='.')for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])ctx.fillRect(px+(c+a)*u,py+(r+b)*u,u,u);
-    for(let r=0;r<4;r++)for(let c=0;c<7;c++){const k=G[r][c];if(k==='.')continue;ctx.fillStyle=k==='B'?'#a8d4ff':MOTH_BLUE;ctx.fillRect(px+c*u,py+r*u,u,u)}}ctx.restore()};
+    for(let r=0;r<4;r++)for(let c=0;c<7;c++){const k=G[r][c];if(k==='.')continue;ctx.fillStyle=k==='B'?'#a8d4ff':MOTH_WING;ctx.fillRect(px+c*u,py+r*u,u,u)}}ctx.restore()};
   nesKeep(one)}
 function nesFlat(c,lich){if(!c||c._nf)return c&&c._nf;const w=c.width,h=c.height,g=c.getContext('2d'),im=g.getImageData(0,0,w,h),D=im.data,L=new Float32Array(w*h).fill(-1);let sr=0,sg=0,sb=0,n=0;const ls=[];
   for(let q=0;q<w*h;q++){if(D[q*4+3]<128)continue;const r=D[q*4],gg=D[q*4+1],b=D[q*4+2];L[q]=Math.max(r,gg,b);sr+=r;sg+=gg;sb+=b;n++;ls.push(L[q])}

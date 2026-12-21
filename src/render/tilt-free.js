@@ -151,7 +151,7 @@ function tfSkip(o){return TFL.one?TFL.one!==o:!!(TFL.air&&o.z>0)}
 function tfAir(A){const G=gard;if(!G)return;const u=Math.max(1,Math.round(TS/16)),one=(o,f)=>()=>{TFL.one=o;try{f()}finally{TFL.one=null}},lv=j=>NESA?gDrawLeavesN(j,u):gDrawLeaves(j);
   const card=(o,x,y,z)=>{if(!(z>0)||!gInMap(x,y))return;A(x,y,one(o,()=>lv(Math.floor(y))),.4,z+.5,.3)};
   if(NESA)for(const d of dust)if(d.x!==-99){const k=Math.floor(d.x)+Math.floor(d.y)*W;if(k>=0&&k<N&&spore[k]>=.05)card(d,d.x,d.y,Math.max(.01,d.z))}
-  for(const L of G.leaves)card(L,L.x,L.y,L.z);for(const a of G.air||[])card(a,a.x,a.y,Math.max(.01,a.z));
+  for(const L of G.leaves)card(L,L.x,L.y,L.z);for(const p of parts)if(p.gy!==undefined&&p.life>0&&gInMap(p.x,p.gy))A(p.x,p.gy,one(p,()=>{drawPart(p,SPORE.tilt);ctx.globalAlpha=1}),.4,Math.max(0,p.gy-p.y)+.5,.3)/* the plants' spore puffs: up in the air round him, bigger so they read */;for(const a of G.air||[])card(a,a.x,a.y,Math.max(.01,a.z));
   if(NESA)for(const m of mites)if(!m.dead&&m.kind==='moth'&&SEEN(m.x,m.y,m))A(m.x,m.y,one(m,()=>nesMoths(()=>true,0)),.5,1,.3,{top:1})/* moths fly over everything */}
 
 /* one tuft on its card: a black edge round its foot, so it parts from the tufts behind it (the NES trick), and the torch's warm rim down the
