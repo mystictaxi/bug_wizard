@@ -98,7 +98,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     // the forest's wall (owner, Dec 9: "intuitive that you can't go any further"): outside the edge, trunks packed shoulder to shoulder two deep on the
     // north, west and east, a dark wood you can't get through, under the canopy (forest-canopy.js); on the south only the canopy's treetops.
     // Drawn like the forest's trees (G.edgeT), in the solid margin; blocks nothing itself (the margin is already solid)
-    G.edgeT=[];if(G.pz)pmWall(G,rn,TS0);else{const TK=[1,2,5,9,13],put=(x,y,lo)=>{const s=TS0[TK[Math.floor(rn()*TK.length)]];G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo,lx:Math.min(rx+rw-.5,Math.max(rx+.5,x+.5)),ly:Math.min(ry+rh-.5,Math.max(ry+.5,y+1.6))})};
+    G.edgeT=[];if(G.pz)pmWall(G,rn,TS0);else{const TK=[1,2,5,9,13],put=(x,y,lo)=>{const s=gLookApart(TS0,TK,Math.floor(rn()*TK.length),G.edgeT,x,y,3.5);G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo,lx:Math.min(rx+rw-.5,Math.max(rx+.5,x+.5)),ly:Math.min(ry+rh-.5,Math.max(ry+.5,y+1.6))})};
       for(let d=0;d<2;d++){const st=()=>2+Math.floor(rn()*2),j=()=>Math.floor(rn()*2);
         /* round a corner (G.edgeCs) the wall's trunks follow the arc, so the wall runs unbroken into the side walls (owner, Dec 10) */const CN=(G.edgeCs||[]).filter(c=>c.sy<0),cN=x=>CN.find(c=>(x+.5-c.cx)*c.sx>0),cS=(y,s)=>(G.edgeCs||[]).find(c=>c.sx===s&&(y+.5-c.cy)*c.sy>0);
         if(!d)for(let x=rx-5;x<rx+rw+5;x+=st()){const c=cN(x);if(c){const ex=Math.abs(x+.5-c.cx);if(ex>c.R){rn();rn();continue}/* same draws as a placed trunk: the rest of the map stays as it was */j();put(x,Math.round(c.cy-Math.sqrt(c.R*c.R-ex*ex))-1,0);continue}if(G.abbey&&x>=G.abbey.x0&&x<=G.abbey.x1-1){j();continue}/* the abbey stands here: the wood's wall runs right up to its sides */put(x,ry-1-j()+Math.floor(G.edgeD.N[Math.max(0,Math.min(W-1,x))]||0),0)}/* north: one row, on the creeping edge, black behind (owner, Dec 9) */
@@ -256,3 +256,7 @@ function stridPonds(G,SW,PER){const rn=gRng(40961),seen=new Uint8Array(N);
     const nS=Math.max(1,Math.round(T.length/Math.PI/PER)),nB=Math.floor(nS/3);
     for(let q=0,tr=0;q<nS+nB&&tr<300;tr++){const k=spots[Math.floor(rn()*spots.length)],x=k%W+.25+rn()*.5,y=(k/W|0)+.25+rn()*.5,big=q<nB?1:0;
       if(G.striders.some(S=>Math.hypot(S.x-x,S.y-y)<(big?3.2:2.2))&&tr<200)continue;G.striders.push({x,y,h:rn()*6.283,vx:0,vy:0,T:rn()*2,st:0,ph:rn()*9,big,hp:big?24:1,max:big?24:1,cd:0});q++}}}
+/* a tree's look, never the same as any tree already standing within r tiles of it (no twins side by side): from the drawn pick i, the next look
+   along TK that none of them wears. No extra random draws, so the rest of the layout stays where it was */
+function gLookApart(TS0,TK,i,L,x,y,r){const u=new Set();for(const T of L)if(Math.abs(T.x-x)<r&&Math.abs(T.y-y)<r)u.add(T.v);
+  for(let j=0;j<TK.length;j++){const s=TS0[TK[(i+j)%TK.length]%TS0.length];if(!u.has(TS0.indexOf(s)))return s}return TS0[TK[i]%TS0.length]}
