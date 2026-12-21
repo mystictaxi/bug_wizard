@@ -114,7 +114,7 @@ function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N)
     /* the outside corners: a quarter round of stones */
     for(const[on,fx,fy]of[[N_&&E_,0,0],[N_&&W_,1,0],[S_&&E_,0,1],[S_&&W_,1,1]]){if(!on)continue;const ln=k*31+fx*7+fy*13;
       for(const[ax,ay]of PM_ARC){const x=fx?15-ax:ax,y=fy?15-ay:ay,c=stoneAt(ln,ax);put(c,i,j,x,y,1,1);if(pmHash(ln+5,ax)<.45)put(PM_RIMUP[c]||c,i,j,x+(fx?1:-1)*(ax>11?0:0),y+(fy?-1:1),1,1)}}}
-  pmSweep(E,F,put,stoneAt);
+  pmSweep(E,F,put,stoneAt,L);
   return L}
 /* lit like the cliff faces (Gage: it fades to black with them): each tile's light (wallLight) caps how bright its stones may be on the ramp
    navy, purple, steel, lilac; out of the light they go */
@@ -123,7 +123,7 @@ function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N)
    beyond the edge, a rim of stones following the new line. The ground under it is still tiles: only the picture rounds */
 const PM_SW={sig:1.6,T:.45,S:4,n:.16,f:1.3};
 const pmNoise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,h=(i,j)=>pmHash(i*7919+j*104729,13)*2-1,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return(h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v};
-function pmSweep(E,F,put,stoneAt){const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R=Math.ceil(sg*2.5),K=new Float32Array(2*R+1);let ks=0;for(let i=-R;i<=R;i++){K[i+R]=Math.exp(-i*i/(2*sg*sg));ks+=K[i+R]}for(let i=0;i<K.length;i++)K[i]/=ks;
+function pmSweep(E,F,put,stoneAt,L){const CUT=new Set;const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R=Math.ceil(sg*2.5),K=new Float32Array(2*R+1);let ks=0;for(let i=-R;i<=R;i++){K[i+R]=Math.exp(-i*i/(2*sg*sg));ks+=K[i+R]}for(let i=0;i<K.length;i++)K[i]/=ks;
   let mx=0;for(let k=0;k<N;k++)if(!F[k])mx=Math.max(mx,E[k]);
   const A=new Float32Array(gw*gh),B=new Float32Array(gw*gh);
   for(let e=1;e<=mx;e++){const inn=new Uint8Array(N);let any=0;for(let k=0;k<N;k++)if(!F[k]&&E[k]>=e){inn[k]=1;if(E[k]===e)any=1}if(!any)continue;
@@ -139,8 +139,10 @@ function pmSweep(E,F,put,stoneAt){const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R
     for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const k=i+j*W;if(!own(i,j))continue;if(!inn[k-1]&&!inn[k+1])continue/* a finger a tile wide: left as painted */
       if(V(i*16+8,j*16+8)>.97&&V(i*16,j*16)>.9&&V(i*16+16,j*16)>.9)continue;
       const cut=(px,py)=>{const ci=Math.floor(px/16),cj=Math.floor(py/16);return own(ci,cj)&&V(px+.5,py+.5)<PM_SW.T};
-      for(let py=0;py<16;py++)for(let px=0;px<16;px++){const X=i*16+px,Y=j*16+py;if(cut(X,Y)){put(PM_RIMCUT,i,j,px,py,1,1);continue}
-        if(cut(X-1,Y)||cut(X+1,Y)||cut(X,Y-1)||cut(X,Y+1)){const c=stoneAt(k*7+3,X+Y);put(c,i,j,px,py,1,1)}}}}}
+      for(let py=0;py<16;py++)for(let px=0;px<16;px++){const X=i*16+px,Y=j*16+py;if(cut(X,Y)){CUT.add(k*256+py*16+px);continue}
+        if(cut(X-1,Y)||cut(X+1,Y)||cut(X,Y-1)||cut(X,Y+1)){const c=stoneAt(k*7+3,X+Y);put(c,i,j,px,py,1,1)}}}}
+  /* the straight rim's stones past the new line go; the top's own ground stays there (black would read as holes beside lit ground) */
+  if(CUT.size)for(const[c,a]of L){let w=0;for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1],x=a[n+2],y=a[n+3];if(x>=0&&y>=0&&x<16&&y<16&&CUT.has((i+j*W)*256+y*16+x))continue;for(let m=0;m<6;m++)a[w+m]=a[n+m];w+=6}a.length=w}}
 const PM_RIMRAMP=['#183165','#4d3d80','#3a5e83','#806bb8'],PM_RIMCUT='#000000';
 function pmRimDraw(i0,i1,j0,j1){const G=gard;if(!G)return;if(!G.rimL||G.rimL.E!==LDG.E){G.rimL=pmRimLay();G.rimL.E=LDG.E}const L=G.rimL,u=Math.max(1,Math.round(TS/16)),cap=new Map,B=new Map;const cut=[];
   const capAt=(i,j)=>{const k=i+j*W;let c=cap.get(k);if(c==null){const v=typeof wallLight==='function'?wallLight(i+.5,j+.5,0)[0]:1;c=v>=.55?3:v>=.35?2:v>=.18?1:v>=.07?0:-1;cap.set(k,c)}return c};
@@ -191,7 +193,7 @@ function pmBK(){const L=LDG;if(L.BK)return L.BK;const E=L.E,F=L.F,BK=L.BK=new Ui
   for(let k0=0;k0<N;k0++){if(C[k0]>=0||!(E[k0]>0||F[k0]))continue;const st=[k0];C[k0]=nc;let y0=H,mx=0;while(st.length){const k=st.pop(),x=k%W,y=(k/W)|0;if(y<y0)y0=y;if(!F[k]&&E[k]>mx)mx=E[k];
     for(const q of[x>0?k-1:-1,x<W-1?k+1:-1,k-W,k+W])if(q>=0&&q<N&&C[q]<0&&(E[q]>0||F[q])){C[q]=nc;st.push(q)}}lim.push(y0+mx);nc++}
   for(let x=0;x<W;x++)for(let y=1;y<H;y++){const k=x+y*W,n=k-W;if(F[k]||F[n]||C[k]<0)continue;const e=E[k],g=E[n];if(e<=g)continue;const L0=lim[C[k]];
-    for(let r=0;y+r<L0&&y+r<H;r++){const q=x+(y+r)*W;if(F[q]||E[q]<=g)break;if(!BK[q])BK[q]=g+1}}return BK}
+    for(let r=0;y+r<L0&&y+r<H;r++){const q=x+(y+r)*W;if(E[q]<=g)break/* an inner tier's face inside the wall's line is ground behind too */;if(!BK[q])BK[q]=g+1}}return BK}
 function pmBackOk(a,b){if(!gard||!gard.pz||!LDG||a===b)return-1;const BK=pmBK(),E=LDG.E,F=LDG.F;
   if(P.bh!=null){if(BK[b]&&BK[b]-1===P.bh)return 1;return!F[b]&&!BK[b]&&E[b]===P.bh?1:0}
   if(BK[b]&&!BK[a]&&!F[a]&&E[a]===BK[b]-1)return 1/* walking in from behind (or the side) at the ground's own level */;return-1}
@@ -203,3 +205,5 @@ function pmBackDrop(a,b,h,T){if(!gard||!gard.pz||b!==a-W||LDG.F[b])return null;c
   if(!(BK[q]&&BK[q]-1===g))return null;return{x0:P.x,y0:P.y,dx:0,y1,t:0,T:T+.05*h,h,bh:g,lin:1}}
 // the ground level he walks at: behind a plateau, that ground's; on a face, none; else his tile's
 function pmGroundLv(){if(P.bh!=null)return P.bh;if(!LDG)return-9;const k=Math.floor(P.x)+Math.floor(P.y)*W;return LDG.F[k]||(LDG.BK&&LDG.BK[k])?-9:LDG.E[k]}
+// how far in under a plateau he is, behind it: from the first of its back rows in his column
+function pmBackDepth(){const BK=pmBK(),x=Math.floor(P.x);let y=Math.floor(P.y);while(y>0&&BK[x+(y-1)*W])y--;return P.y-y}

@@ -148,7 +148,7 @@ function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Mat
 /* a top-down spot's height: its tile's elevation (a face tile is the ground behind the face) */
 /* is he in behind a wide thing, by a tile or more? a wide card (rock, statue, landmark) or a block (a building, raised ground) between him and the
    camera at his column and a tile either side of it, tall enough for its distance to cover him */
-function tglSeeCover(cs,sn){const HM=tglHeights(),[wy,e]=tglPosP(),cov=o=>{const bx=P.x+cs*o,by=wy+sn*o;
+function tglSeeCover(cs,sn){if(P.bh!=null&&pmBackDepth()<TGL.seeIn)return 0/* behind a painted plateau: only once he is a tile in under it */;const HM=tglHeights(),[wy,e]=tglPosP(),cov=o=>{const bx=P.x+cs*o,by=wy+sn*o;
     for(let d=1;d<=8;d++){const x=Math.floor(bx-sn*d),y=Math.floor(by+cs*d);if(x<0||y<0||x>=W||y>=H)break;const k=x+y*W;if(HM.wl[k]!==3&&HM.wl[k]!==1&&HM.h[k]-e>=1.1+.45*d)return 1}
     for(const b of TGL.seeCards||[]){const dd=(b.x-P.x)*-sn+(b.wy-wy)*cs,l=(b.x-P.x)*cs+(b.wy-wy)*sn;if(dd>.2&&dd<8&&Math.abs(l-o)<b.hw&&b.ht>=.8+.45*dd)return 1}return 0};
   return cov(-TGL.seeIn)&&cov(0)&&cov(TGL.seeIn)}
