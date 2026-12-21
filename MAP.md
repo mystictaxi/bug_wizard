@@ -163,7 +163,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/crypt-bell.js` | 166 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptInChurch, cryptAltarField, cryptWade, cryptLeash, cryptHordeGround, cryptHordeRefill, MZR, cryptHeadFound, cryptMazeRise, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, CHW, cryptSouthTick, cryptInChurchOrDoor, cryptSouthVeil, cryptSouthA, cryptTollTick, cryptAltarQueue |
 | `levels/crypt-flotsam.js` | 76 | FLOT, FLOT_K, cryptFlotLay, wetAt, cryptFlotSpill, cryptFlotTick, cryptFlotQueue, cryptFlotDead, cryptFlotDraw |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
-| `props/wall-decor.js` | 133 | WTORCH, wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco |
+| `props/wall-decor.js` | 137 | WTORCH, wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco, winGlint |
 | `props/sconces-decor-art.js` | 34 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 39 | FLIGHT_RISE, l1Lift, drawRail, drawRail0, drawL1Flights |
@@ -196,7 +196,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 89 | TILT, tiltPre, tdist, tiltPad, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
 | `render/tilt-free.js` | 173 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
-| `render/tilt-gl.js` | 289 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglCnvTex, tglWallTex, tglMarginE, tglPos, tglElev, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
+| `render/tilt-gl.js` | 301 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglCnvTex, tglWallTex, tglMarginE, tglPos, tglSeeCover, tglElev, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
 | `props/furniture-burning.js` | 67 | scorchRunner, runnerFire, RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
@@ -310,12 +310,12 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 67 | BSPR, SKM, skmCode, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/painted.js` | 86 | PM_CH, PM, pmDecode, pmEncode, PM_RL, pmRle, pmUnrle, pmSamples, pmField, pmF, pmN, pmLayout, pmGrass, pmTreeN, pmTreeOk, pmPonds, pmPondRim, pmStreams, pmWall, pmCanopy, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
-| `outdoors/painted-ground.js` | 38 | PMG, PMG_B, PMG_IMG, pmImg, PMG_BI, pmTexSrc, pmTexBake, pmGroundCells, pmGroundDraw |
-| `outdoors/painted-pieces.js` | 48 | PC_PLANT, pcFind, PC_C, pcCanvas, pcCells, pcPlace, pcDrawAt, pcDraw, pcBox, pcWide, pcFillSwap, PC_LIGHT, pcLights, pcLightDraw, PC_PL, pmPlants |
-| `outdoors/painted-heights.js` | 39 | PMH, pmLv, pmHasH, pmLedges, pmEdgeDraw, pmCliffSkin |
-| `outdoors/painted-lines.js` | 47 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
-| `outdoors/painted-buildings.js` | 99 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, bldDecArt, bldAuto, pmBldLay, bldArt, pmBldDrawRow, bldDemo |
+| `outdoors/painted.js` | 100 | PM_CH, PM, pmDecode, pmEncode, PM_RL, pmRle, pmUnrle, pmSamples, pmField, pmF, pmN, pmLayout, pmGrass, pmTreeN, pmTreeOk, pmPonds, pmPondRim, pmStreams, pmStreamCut, pmWall, pmCanopy, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
+| `outdoors/painted-ground.js` | 44 | PMG, PMG_B, PMG_IMG, pmImg, PMG_BI, pmTexSrc, pmTexBake, pmGroundCells, pmGroundDraw |
+| `outdoors/painted-pieces.js` | 55 | PC_PLANT, pcFind, PC_C, pcCanvas, pcCells, pcPlace, pcDrawAt, pcDraw, pcBox, pcWide, pcFillSwap, PC_LIGHT, pcLights, pcLightDraw, PC_PL, pmPlants |
+| `outdoors/painted-heights.js` | 75 | PMH, pmLv, pmHasH, pmLedges, pmSlopes, pmSlopeZ, pmSlopeArt, pmEdgeDraw, pmCliffSkin, pmBreath |
+| `outdoors/painted-lines.js` | 49 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
+| `outdoors/painted-buildings.js` | 121 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, BLD_PANES, bldDecArt, bldAuto, pmBldLay, bldParts, bldArt, pmBldDrawRow, bldGlint, bldDemo |
 | `outdoors/painted-check.js` | 31 | pmCheck |
 | `outdoors/garden-setup.js` | 264 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, TRAIL_RUN, gardenLayout, gardenProps, REED_MATE, gReedClump, FEATHER, gFeather, gFlowers, SPORE, sporeTick, stridPonds, gLookApart |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
@@ -328,10 +328,10 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/forest-canopy.js` | 50 | FCAN_PAD, fCanopyBake, fCanopy, fCanopyDraw |
 | `outdoors/tile-pieces.js` | 29 | TP, TP_DIR, tpOcto, tpCuts, tpIn, tpArt, tpFill, tpOn |
 | `outdoors/pools.js` | 126 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools, gPoolAlg, gPoolRim |
-| `outdoors/streams.js` | 212 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |
+| `outdoors/streams.js` | 213 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_PURPLE, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |
 | `render/crypt-water.js` | 96 | CRY_CH, cryChunk, cryStill, cryMoved, cryStill1, cryAlgB, cryWaders, cryptWaterDraw |
 | `creatures/bugs/water_strider.js` | 66 | STRID_BODY, striders, stridDraw, stridDodge, stridHurt, tfStriders |
-| `world/ledges.js` | 190 | LDG, LDG_PUSH, LDG_TP, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgColBB, ldgDrawRow, ldgTopY |
+| `world/ledges.js` | 194 | LDG, LDG_PUSH, LDG_TP, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgColBB, ldgDrawRow, ldgTopY |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 111 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
 | `outdoors/crags.js` | 266 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, CRG_MSF, crgFlat, CRG_HS, crgIsles, CRG_FALL, crgFallDraw, crgShoreStones, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |
@@ -398,15 +398,15 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/cart-ride.js` | 192 | RIDE_TALK, RIDE_CRAWL, RIDE_CRAWL_COL, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideCrawlEnd, rideLogoEnd, rideOn, rideSkip, rideEnd, rideClop, rideZoom, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw, rideCrawlDraw, RIDE_LOGO, rideLogoDraw |
 | `studio/studio.js` | 115 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `ui/play-maps.js` | 7 | PLAYMAPS, playPainted |
-| `editor/editor.js` | 176 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, ED_SNAPK, edSnap, edPush, edRestore, edUndo, edChanged, edFill, edPieces, edHit, edEdits, edOwn, edDelete, edUI, edFileName, edBox, edMsg, edTool, edBrush, edFit, edTile, edInside, edZv, ED_LTOOLS, edIsBrush, edSet, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edKey, edDraw, edOpen, edClose, edPlay, edBack, edReal, edBakeOn, edBakeOff, edBakeGrab, edBake |
+| `editor/editor.js` | 190 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, ED_SNAPK, edSnap, edPush, edRestore, edUndo, edChanged, edFill, edPieces, edHit, edEdits, edOwn, edDelete, ED_GROUPS, edToolGroups, ED_TIP, edTipSet, edUI, edFileName, edBox, edMsg, edTool, edBrush, edFit, edTile, edInside, edZv, ED_LTOOLS, edIsBrush, edSet, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edKey, edDraw, edOpen, edClose, edPlay, edBack, edReal, edBakeOn, edBakeOff, edBakeGrab, edBake |
 | `editor/ed-store.js` | 40 | EDS, edsOpen, edsTx, edsGet, edsAll, edsId, edsLoadCur, edsSave, edsCanDir, edsDirPick, edsFile, edsB64, edsUrl, edsImgs, edsDirSave, edsDirLoad, edsWatch |
 | `editor/ed-panels.js` | 51 | ED_LAY, ED_VIS, ED_PANELS, edLayLoad, edLaySave, edHid, edSide, edSideDraw, edBarSync, edSideClick, edSideInput, edEsc, edMapsRefresh, edResize, edKeys, ED_DRAW, ED_TOOLPANEL |
-| `editor/ed-assets.js` | 41 | edImg, edAssetsLoad, edAssetsChanged, edSaveFile, edAssets, edPickPng, edTexCanvas, edTexDirty, edSideDraw0, edTexPrev |
-| `editor/ed-pieces.js` | 118 | ED_PCK, edPcs, edBuiltins, edPal, edCrop, edSheet, edThumb, edMarked, edUnmark, edFname, edExport, edCustHit, edTwin, edAddPiece, edPlace, edSwap, edPlantHtml, ED_LTXT, edRepOpts, edPcHtml, edOpaque, edUpStart, edUpHtml, edUpPaint, edUpWire, edUpSave, edSideDraw1 |
-| `editor/ed-heights.js` | 22 | edHStep |
-| `editor/ed-lines.js` | 14 | ED_ES |
-| `editor/ed-buildings.js` | 50 | edBlds, edBldNew, edBldAt, ED_DECK, edBldDel |
-| `editor/ed-area.js` | 56 | edIn, edCopy, edPasteAt, edStamps, edStampsLoad |
+| `editor/ed-assets.js` | 42 | edImg, edAssetsLoad, edAssetsChanged, edSaveFile, edAssets, edPickPng, edTexCanvas, edTexDirty, edSideDraw0, edTexPrev |
+| `editor/ed-pieces.js` | 119 | ED_PCK, edPcs, edBuiltins, edPal, edCrop, edSheet, edThumb, edMarked, edUnmark, edFname, edExport, edCustHit, edTwin, edAddPiece, edPlace, edSwap, edPlantHtml, ED_LTXT, edRepOpts, edPcHtml, edOpaque, edUpStart, edUpHtml, edUpPaint, edUpWire, edUpSave, edSideDraw1 |
+| `editor/ed-heights.js` | 25 | edHStep |
+| `editor/ed-lines.js` | 39 | ED_ES, ED_LNAME, edSegD, edLineSelDown, edLineDel, edLineTip |
+| `editor/ed-buildings.js` | 69 | edBlds, edBldNew, edBldAt, ED_DECK, edPartAt, edBldDel, edDecName, edBldList, edDecThumbs |
+| `editor/ed-area.js` | 57 | edIn, edCopy, edPasteAt, edStamps, edStampsLoad |
 | `editor/ed-check.js` | 13 | edCheckRun, edLook |
 | `debug/frame-guard.js` | 7 | errShow |
 | `core/boot.js` | 5 | — |

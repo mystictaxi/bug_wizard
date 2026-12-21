@@ -16,7 +16,7 @@ function pmLinesLay(G,rn,mark){const es=G.pL.es;
   if(es&&es.some(v=>v===2)){const wi=2+FLOORK.indexOf('water');G.wet=G.wet||new Uint8Array(N);for(let k=0;k<N;k++)if(es[k]===2&&!G.pz[k]){flOv[k]=wi;G.wet[k]=1;G.grass[k]=0;if(!solid[k])solid[k]=11}}
   G.fen=[];G.brg=new Uint8Array(N);G.brgs=[];
   for(const Ln of G.pm.lines||[]){if(!Ln.p||Ln.p.length<2)continue;const T=pmTiles(Ln.p);
-    if(Ln.k==='fence'){for(let i=0;i<T.length;i++){const[x,y]=T[i],k=x+y*W;if(x<1||y<1||x>=W-1||y>=H-1)continue;const n=T[i+1];G.fen.push({x,y,st:Ln.st||'wood',dx:n?n[0]-x:0,dy:n?n[1]-y:0,sd:(x*7919+y*31)>>>0});solid[k]=11;G.grass[k]=0;mark(x,y,1,1,0)}}
+    if(Ln.k==='fence'){for(let i=0;i<T.length;i++){const[x,y]=T[i],k=x+y*W;if(x<1||y<1||x>=W-1||y>=H-1)continue;const n=T[i+1],pv=T[i-1];G.fen.push({x,y,st:Ln.st||'wood',dx:n?n[0]-x:0,dy:n?n[1]-y:0,pdx:pv?x-pv[0]:0,pdy:pv?y-pv[1]:0,sd:(x*7919+y*31)>>>0});solid[k]=11;G.grass[k]=0;mark(x,y,1,1,0)}}
     else if(Ln.k==='bridge'){const a=Ln.p[0],b=Ln.p[Ln.p.length-1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,px=Math.round(-dy/l),py=Math.round(dx/l),cells=[];
       for(const[x,y]of T)for(const o of[0,1]){const xx=x+px*o,yy=y+py*o;if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;const k=xx+yy*W;if(!G.brg[k]){G.brg[k]=1;cells.push([xx,yy]);mark(xx,yy,1,1,0)}}G.brgs.push({cells,ns:Math.abs(dy)>Math.abs(dx),sd:(T[0][0]*131+T[0][1])>>>0})}}}
 // the tiles a line runs through, a tile at a time (lines are drawn in 8-way runs on tile centres)
@@ -38,10 +38,12 @@ function pmPlankArt(ns){const K='_pl'+(ns?1:0);if(pmPlankArt[K])return pmPlankAr
   for(let b=0;b<4;b++)for(let t=0;t<16;t++){const s=t+b*4,col=(t===3||t===0)?0:((b*7+t*3)%11===0?1:t===1?3:2);g.fillStyle=C[col];if(ns)g.fillRect(t,b*4,1,4);else g.fillRect(b*4,t,4,1)}
   g.fillStyle=C[0];for(let b=0;b<4;b++){if(ns)g.fillRect(0,b*4+3,16,1);else g.fillRect(b*4+3,0,1,16)}return pmPlankArt[K]=c}
 // a fence post and its rails (or a low stone wall) to the next post, in its own small picture; lit like every prop
-function pmFenceArt(st,dx,dy){const K=st+dx+','+dy;const A=pmFenceArt.c||(pmFenceArt.c={});if(A[K])return A[K];const W0=48,H0=46,fx=24,fy=34,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
+function pmFenceArt(st,dx,dy,pdx,pdy,run){const K=st+dx+','+dy+(run?'r'+pdx+','+pdy:'');const A=pmFenceArt.c||(pmFenceArt.c={});if(A[K])return A[K];const W0=48,H0=46,fx=24,fy=34,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
   const ln=(x0,y0,x1,y1,w,col)=>{g.fillStyle=col;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let s=0;s<=n;s++)g.fillRect(Math.round(x0+(x1-x0)*s/n),Math.round(y0+(y1-y0)*s/n),1,w)};
-  if(st==='stone'){/* a low dry-stone wall: rounded stones two courses high along the run */const n=Math.max(1,Math.round(Math.hypot(dx,dy)*3)),S=['#121624','#243048','#3a4a68','#56688a'];for(let r=0;r<2;r++)for(let s=0;s<=n;s++){const t=s/n,x=fx+dx*16*t+(r?2:0)-3,y=fy+dy*16*t-5-r*4;g.fillStyle=S[0];g.fillRect(x-1,y-1,8,6);g.fillStyle=S[1];g.fillRect(x,y,6,4);g.fillStyle=S[2+((s+r)&1)];g.fillRect(x+1,y,4,1)}}
-  else{const C=['#140c06','#3a2412','#6a4422','#946436'];if(dx||dy){ln(fx,fy-11,fx+dx*16,fy+dy*16-11,2,C[1]);ln(fx,fy-11,fx+dx*16,fy+dy*16-11,1,C[2]);ln(fx,fy-5,fx+dx*16,fy+dy*16-5,2,C[1]);ln(fx,fy-5,fx+dx*16,fy+dy*16-5,1,C[2])}
-    g.fillStyle=C[0];g.fillRect(fx-2,fy-15,5,16);g.fillStyle=C[1];g.fillRect(fx-1,fy-14,3,14);g.fillStyle=C[3];g.fillRect(fx-1,fy-14,1,13);g.fillStyle=C[2];g.fillRect(fx-1,fy-15,3,1)}
+  const seg=(fx,fy,dx,dy)=>{if(st==='stone'){/* a low dry-stone wall, waist high (three courses, about the wood fence's height): rounded black-and-blue stones along the run */const n=Math.max(1,Math.round(Math.hypot(dx,dy)*3)),S=['#121624','#243048','#3a4a68','#56688a'];for(let r=0;r<3;r++)for(let s=0;s<=n;s++){const t=s/n,x=fx+dx*16*t+(r&1?2:0)-3,y=fy+dy*16*t-5-r*4;g.fillStyle=S[0];g.fillRect(x-1,y-1,8,6);g.fillStyle=S[1];g.fillRect(x,y,6,4);g.fillStyle=S[2+((s+r)&1)];g.fillRect(x+1,y,4,1)}}
+    else{const C=['#140c06','#3a2412','#6a4422','#946436'];if(dx||dy){ln(fx,fy-11,fx+dx*16,fy+dy*16-11,2,C[1]);ln(fx,fy-11,fx+dx*16,fy+dy*16-11,1,C[2]);ln(fx,fy-5,fx+dx*16,fy+dy*16-5,2,C[1]);ln(fx,fy-5,fx+dx*16,fy+dy*16-5,1,C[2])}
+      g.fillStyle=C[0];g.fillRect(fx-2,fy-15,5,16);g.fillStyle=C[1];g.fillRect(fx-1,fy-14,3,14);g.fillStyle=C[3];g.fillRect(fx-1,fy-14,1,13);g.fillStyle=C[2];g.fillRect(fx-1,fy-15,3,1)}};
+  /* run: this section with the ones before and after it, the shape the torch rim is traced from, so the rim runs along the whole wall's outline and never down the joins between sections */
+  if(run&&(pdx||pdy))seg(fx-pdx*16,fy-pdy*16,pdx,pdy);seg(fx,fy,dx,dy);if(run&&(dx||dy))seg(fx+dx*16,fy+dy*16,0,0);
   return A[K]={c,W0,H0,fx,fy}}
-function pmFenceDraw(f){const A=pmFenceArt(f.st,f.dx,f.dy),u=Math.max(1,Math.round(TS/16)),wx=f.x+.5,wy=f.y+.6;gProp(A.c,A.W0,A.H0,X(wx)-A.fx*u,Y(wy)-A.fy*u,wx,wy,1,false,.5)}
+function pmFenceDraw(f){const A=pmFenceArt(f.st,f.dx,f.dy),R=pmFenceArt(f.st,f.dx,f.dy,f.pdx|0,f.pdy|0,1),u=Math.max(1,Math.round(TS/16)),wx=f.x+.5,wy=f.y+.6;gProp(A.c,A.W0,A.H0,X(wx)-A.fx*u,Y(wy)-A.fy*u,wx,wy,1,false,.5,R.c,false,A.c)/* rim traced from the run, kept to this section's own pixels */}

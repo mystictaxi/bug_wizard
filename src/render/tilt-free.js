@@ -83,7 +83,7 @@ function tfWarm(G){if(G.warmQ===undefined){/* the jobs, nearest him first: a sto
   const Q=G.warmQ,t0=performance.now();while(Q.length&&performance.now()-t0<TFL.warm){if(Q[Q.length-1].f())Q.pop()}}
 function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;tfWarm(G);TFL.kk='rocks, bushes, statues';
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),...(R.cust?pcBox(R.cust):[R.w/2+2,R.d+6,1]),{see:R.cust?pcWide(R.cust):R.w>TFL.wide});
-  for(const p of G.cust||[]){const b=pcBox(p.q);A(p.x+.5,p.y+.5,()=>pcDraw(p),b[0],b[1],b[2],{see:pcWide(p.q)})}for(const f of G.fen||[])A(f.x+.5,f.y+.6,()=>pmFenceDraw(f),1.6,2.4,1.3);for(const it of G.pm&&G.pm.items||[])if(it.k==='light')A(it.x+.5,it.y+.6,()=>pcLightDraw(it),1,1.2,.4);
+  for(const p of G.cust||[]){const b=pcBox(p.q);A(p.x+.5,p.y+.5,()=>pcDraw(p),b[0],b[1],b[2],{see:pcWide(p.q)})}for(const f of G.fen||[])A(f.x+.5,f.y+.6,()=>pmFenceDraw(f),1.6,2.4,1.3);for(const it of G.pm&&G.pm.items||[])if(it.k==='light')A(it.x+.5,it.y+.6,()=>pcLightDraw(it),.8,1.9,.5);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
   if(!tglOk())/* the GL view builds the rim as a real ring (tglFount) */for(const F of G.founts||[]){const Ar=ftnArt(F);A(F.cx,F.cy,()=>{for(const j of Ar.byRow.keys())ftnDrawRow(F,j,-1e9,1e9)},FTN.R+3,FTN.R+6,FTN.R+2)}
   for(const S of G.statues)A(S.x+S.w/2,S.y+S.h,()=>(S.ftn?ftnDrawStatue:gDrawStatue)(S),S.w/2+2,S.h+7,1,{see:S.w>TFL.wide});for(const S of G.skel||[])A(S.x,S.y,()=>gDrawSkel(S),2,2,1);

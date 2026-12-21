@@ -1939,16 +1939,7 @@ function drawDeco(d,i,x,top,yb){if(CRM&&cryptSouthA(Math.floor(d.x+d.w/2),d.y)<.
   if(!cut&&d.kind!=='gargoyle'&&d.kind!=='banner')/* a gargoyle is carved from the wall: no rim, like the openings; a banner is cloth hanging flat on it: no rim either */rimLight(cx,wy+.05,d.zm||2,ox,oy,c.width,c.height,paint,{seen:true,rk:d.kind==='sconce'?.4:1});
   if(d.kind==='gargoyle'&&d.drip)for(const f of fallers)if(f.garg===d){ctx.fillStyle='rgba(170,215,255,.85)';ctx.fillRect(Math.round(X(f.x)/u)*u,Math.round((Y(f.y)-f.z*TS)/u)*u,u,u*(f.vz<-8?3:2))}// its drops, over the face (drawSpray draws them over the floor)
   if(d.kind==='window'&&d.panes&&!hid&&!d.stained){/* stained glass keeps its flat colours */// dark old glass catches the flame: each pane where the light would mirror toward you, broken up pane by pane
-    const Lt=[[LX,LY,jets.length?1:.55]];for(const l of lastLs)if(l[4]&&l[4][0]==='2'&&l[4][4]==='1'&&l[3]>.2&&l[2]>1.2&&l[1]>wy-.2)Lt.push([l[0],l[1],Math.min(1,l[3])]);const x0=ox+4*u;ctx.globalCompositeOperation='lighter';
-    d.panes.forEach(([px,pz,pw,ph],n)=>{const wx=d.x+(px+pw/2)/16,wz=(pz+ph/2)/16;let a=0,gx=0;
-      // a flame D tiles out from the glass, about a tile up, mirrors toward the camera about (1 + D) tiles up the glass: close fire lights the low
-      // panes and the glint climbs as it backs off; panes near the flame also pick up its glow whatever the angle
-      for(const[lx,ly,s]of Lt){const D=Math.max(0,ly-wy),dx=lx-wx;if(D>9||ly<wy-.2)continue;const spec=Math.exp(-((dx/(.35+D*.1))**2)-(((wz-(1+D))/.9)**2)),
-        prox=1/(1+(dx*dx+D*D+(wz-1)**2)*.35),g=s*(1-D/9)*(spec*.75+prox*.45);if(g>a){a=g;gx=dx}}
-      const wav=Math.sin(n*12.9898)*43758.5453%1,wob=(.3+.7*Math.abs(wav))*(.85+.15*Math.sin(t*.9+n)),A=Math.min(.75,a*wob*1.4);if(A<.03)return;/* old wavy glass: only some panes catch it */const X0=Math.round(x0+px*u),Y0=Math.round(yb-(pz+ph)*u);
-      ctx.fillStyle=`rgba(255,150,70,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+u,Y0,Math.round((pw-1)*u),Math.round((ph-1)*u));
-      const sx=Math.max(1,Math.min(pw-2,Math.round(pw/2+gx*3)));ctx.fillStyle=`rgba(255,210,140,${A.toFixed(3)})`;ctx.fillRect(X0+sx*u,Y0+u,u,u);ctx.fillRect(X0+(sx-1)*u,Y0+2*u,u,u);ctx.fillStyle=`rgba(255,190,110,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+(sx-1)*u,Y0+3*u,u,u)});/* a short streak */
-    ctx.globalCompositeOperation='source-over'}
+    winGlint(d.panes,d.x,wy,ox+4*u,yb,u)}
   if(d.kind==='sconce'&&d.lit){const x0=ox+4*u,TZ=sconceZ(d),T=SCT.T,H=SCT.H,ga=.75+.25*Math.sin(t*7+d.x*3)+Math.random()*.08,G=(a,row,w,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+a*u),Math.round(yb-(TZ-row+1)*u),Math.round(w*u),Math.round(u))};
     ctx.globalCompositeOperation='lighter';SCT.W.forEach((w,k)=>{if(k&&k<6)G(8-(w>>1)+1,T+k,w-2,`rgba(255,170,70,${(.55*ga).toFixed(3)})`)});for(let row=T+7;row<T+6+H;row++)G(6,row,5,`rgba(255,${row<T+10?130:100},45,${(.5*ga).toFixed(3)})`);ctx.globalCompositeOperation='source-over';// the cage full of fire glows in its mouth and between its bars
     if(hid)glow=[x0+8.5*u,yb-(TZ-T-2)*u,ga];/* its face is dark from here (you're behind the wall): the fire still glows, drawn unclipped below */
@@ -1957,6 +1948,19 @@ function drawDeco(d,i,x,top,yb){if(CRM&&cryptSouthA(Math.floor(d.x+d.w/2),d.y)<.
       if(!UNLIT){f.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*.18).toFixed(3)})`;f.fillRect(0,0,c.width,c.height);}f.fillStyle=`rgba(0,1,6,${(hid?.9:1-B2).toFixed(3)})`;f.fillRect(0,0,c.width,c.height);if(Wm>.01){f.fillStyle=`rgba(255,150,70,${Wm.toFixed(3)})`;f.fillRect(0,0,c.width,c.height)}f.globalCompositeOperation='source-over';
       ctx.drawImage(F,0,0,c.width,c.height,ox,oy,c.width,c.height)}}// its front bars, spikes and rings stand in front of the fire, toned like the rest of it
   ctx.restore();if(glow){const[sx,sy,ga]=glow,rr=TS*1.6,gg=ctx.createRadialGradient(sx,sy,0,sx,sy,rr);gg.addColorStop(0,`rgba(255,150,70,${(.28*ga).toFixed(3)})`);gg.addColorStop(1,'rgba(255,120,50,0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=gg;ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2);ctx.globalCompositeOperation='source-over'}}
+
+// dark old glass catching the flame (the abbey's windows, and every painted building's): panes [x, z up from the floor, w, h] in art px from the
+// window's left at world x0w; wy the wall's row; x0, yb its left and floor on the screen
+function winGlint(panes,x0w,wy,x0,yb,u){const Lt=[[LX,LY,jets.length?1:.55]];for(const l of lastLs)if(l[4]&&l[4][0]==='2'&&l[4][4]==='1'&&l[3]>.2&&l[2]>1.2&&l[1]>wy-.2)Lt.push([l[0],l[1],Math.min(1,l[3])]);ctx.globalCompositeOperation='lighter';
+    panes.forEach(([px,pz,pw,ph],n)=>{const wx=x0w+(px+pw/2)/16,wz=(pz+ph/2)/16;let a=0,gx=0;
+      // a flame D tiles out from the glass, about a tile up, mirrors toward the camera about (1 + D) tiles up the glass: close fire lights the low
+      // panes and the glint climbs as it backs off; panes near the flame also pick up its glow whatever the angle
+      for(const[lx,ly,s]of Lt){const D=Math.max(0,ly-wy),dx=lx-wx;if(D>9||ly<wy-.2)continue;const spec=Math.exp(-((dx/(.35+D*.1))**2)-(((wz-(1+D))/.9)**2)),
+        prox=1/(1+(dx*dx+D*D+(wz-1)**2)*.35),g=s*(1-D/9)*(spec*.75+prox*.45);if(g>a){a=g;gx=dx}}
+      const wav=Math.sin(n*12.9898)*43758.5453%1,wob=(.3+.7*Math.abs(wav))*(.85+.15*Math.sin(t*.9+n)),A=Math.min(.75,a*wob*1.4);if(A<.03)return;/* old wavy glass: only some panes catch it */const X0=Math.round(x0+px*u),Y0=Math.round(yb-(pz+ph)*u);
+      ctx.fillStyle=`rgba(255,150,70,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+u,Y0,Math.round((pw-1)*u),Math.round((ph-1)*u));
+      const sx=Math.max(1,Math.min(pw-2,Math.round(pw/2+gx*3)));ctx.fillStyle=`rgba(255,210,140,${A.toFixed(3)})`;ctx.fillRect(X0+sx*u,Y0+u,u,u);ctx.fillRect(X0+(sx-1)*u,Y0+2*u,u,u);ctx.fillStyle=`rgba(255,190,110,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+(sx-1)*u,Y0+3*u,u,u)});/* a short streak */
+    ctx.globalCompositeOperation='source-over'}
 const SCT={T:3,H:6,W:[3,5,7,7,7,5,3]},SC_IRON={IRON:'#111116',FRD:'#0d0d11',SEAM:'#060609',FR:'#17181e',BR:'#22242c',IRONL:'#363945',RIV:'#2a2c35',RUST:'#2a1a14'};// wall torches: forged iron, almost black// a wall torch's layout in rows from its top: the top ring's back row, the cage's height, the ring's row widths (a circle 7 across)
 function sconceZ(d){return d.zz||Math.min(37,Math.floor(d.h*16)-6)}// a wall torch's top (its back spike), px up the wall: its cage about 2 m up
 /* lighting the castle (design bible: Lighting the castle): a cresset on each jamb of the north-wall doors. They start cold (bar the room you start in) and catch
@@ -2615,7 +2619,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'fb0dafc5',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'013241d9',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4426,7 +4430,7 @@ function tfWarm(G){if(G.warmQ===undefined){/* the jobs, nearest him first: a sto
   const Q=G.warmQ,t0=performance.now();while(Q.length&&performance.now()-t0<TFL.warm){if(Q[Q.length-1].f())Q.pop()}}
 function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;tfWarm(G);TFL.kk='rocks, bushes, statues';
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),...(R.cust?pcBox(R.cust):[R.w/2+2,R.d+6,1]),{see:R.cust?pcWide(R.cust):R.w>TFL.wide});
-  for(const p of G.cust||[]){const b=pcBox(p.q);A(p.x+.5,p.y+.5,()=>pcDraw(p),b[0],b[1],b[2],{see:pcWide(p.q)})}for(const f of G.fen||[])A(f.x+.5,f.y+.6,()=>pmFenceDraw(f),1.6,2.4,1.3);for(const it of G.pm&&G.pm.items||[])if(it.k==='light')A(it.x+.5,it.y+.6,()=>pcLightDraw(it),1,1.2,.4);
+  for(const p of G.cust||[]){const b=pcBox(p.q);A(p.x+.5,p.y+.5,()=>pcDraw(p),b[0],b[1],b[2],{see:pcWide(p.q)})}for(const f of G.fen||[])A(f.x+.5,f.y+.6,()=>pmFenceDraw(f),1.6,2.4,1.3);for(const it of G.pm&&G.pm.items||[])if(it.k==='light')A(it.x+.5,it.y+.6,()=>pcLightDraw(it),.8,1.9,.5);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
   if(!tglOk())/* the GL view builds the rim as a real ring (tglFount) */for(const F of G.founts||[]){const Ar=ftnArt(F);A(F.cx,F.cy,()=>{for(const j of Ar.byRow.keys())ftnDrawRow(F,j,-1e9,1e9)},FTN.R+3,FTN.R+6,FTN.R+2)}
   for(const S of G.statues)A(S.x+S.w/2,S.y+S.h,()=>(S.ftn?ftnDrawStatue:gDrawStatue)(S),S.w/2+2,S.h+7,1,{see:S.w>TFL.wide});for(const S of G.skel||[])A(S.x,S.y,()=>gDrawSkel(S),2,2,1);
@@ -4522,7 +4526,7 @@ function tfTuft(im,x,y,w,h,wx,wy){const iw=im.width,ih=im.height,sx=w/iw,sy=h/ih
    depth of its foot (a little toward the camera), so what lies in front of its foot on the ground never cuts it.
    Every point's texture spot is its 3/4 screen spot: (x, y - height). At the start of the tip the heights are folded back into the screen
    (sheared), so the move from top-down is seamless. Needs WebGL2; without it the flat-card view (tfEnd) is used. */
-const TGL={gpuA:(()=>{try{return localStorage.getItem('bw_gpuA')!=='0'}catch(e){return true}})()?1:0,on:1,snap:1/* his pixels whole */,up:.25/* how far past the nearest smaller whole size the lens goes: 1 the next whole size (closer), .5 half way (not pixel-perfect); 0: the nearest */,bias:.6/* tiles a card's depth is pulled toward the camera */,RG:16/* tiles of ground round him */,AW:1024/* card atlas width */,lo:1/* the whole tilted view drawn at his art-pixel size and blown up, so every pixel is the same size (0: drawn at full size) */,cut:0/* indoors: a wall between him and the camera (a thin one between two rooms, seen from the far room) lies flat */,wallI:4.4/* indoors every wall stands this tall (tiles; GRADE.chamber), or as tall as it's drawn if taller */,see:1/* the see-through circle round him behind wide things (tglEnd SE) */,seeR:1.3/* its reach, tiles */,seeFoe:7/* foes this near get one too */,seeF:.6,seeD:0/* tall cards this far nearer the camera than him, across his line, drawn every other pixel (off: 0) */,canZ:10/* the side canopy: each row's face this tall (tiles), tall enough to hide the margin's trunks as top-down does */,fol:1/* the wood's wall stands as a wall of leaves (tglFolWall): off, the old trunks and canopy faces */,folH:6/* tiles tall where it faces open ground: as tall as the trees */,folV:.25/* its crest this much higher or lower at each corner (share of its height: ragged) */,folRise:2.2/* cells in from the open edge it takes to rise to full height */,folRiseS:.9,folIS:1.6/* the camera side's fringe: up within a cell, black again past this, so its leaves sit at his feet as he walks into it (EDGE_S) */,folB:.85/* its leaves' brightness */,folL:2/* lit as the wall is this high (higher, the torch's light falls off: the canopy stood black) */,folG:.75,folK:.33/* black up to this share of its height, full green from folG up */,folW:2/* the torch's light on it, doubled (then thinned out by the dither) */,folN:7/* rows north a cell looks for open ground: it would cover that much (camera side) */,folI:2.9,folR:1.2/* past its crest (cells in) its leaves fade to black over this many cells */,folTop:1/* the camera side's treetops (tglEnd VC) */,folS:.5/* the camera side (open ground to its north): a low fringe, never covering him */,folD:4/* cells in from open ground it stands; further in it lies flat and black */,folC:['#0b1418','#173030','#22503f','#357048','#4f9050'],folT:1.1/* tiles between the trunks in front of it */,folO:.35/* how far out from its edge a trunk's foot stands */,canW:24/* over this many margin columns (all of it in view) */,canL:3/* tiles past the torch's reach that canopy faces still stand (further out they are black on black) */,canR:2/* and this many open cells in from the edge, where the limbs reach over */,ln:1.1/* how far a plant behind him leans aside at its top (tiles) */,lnR:.95,lnB:1.5,lnF:.5/* who leans: this far to either side of his feet, behind and in front */,gl:null,bad:0,eP:null};
+const TGL={gpuA:(()=>{try{return localStorage.getItem('bw_gpuA')!=='0'}catch(e){return true}})()?1:0,on:1,snap:1/* his pixels whole */,up:.25/* how far past the nearest smaller whole size the lens goes: 1 the next whole size (closer), .5 half way (not pixel-perfect); 0: the nearest */,bias:.6/* tiles a card's depth is pulled toward the camera */,RG:16/* tiles of ground round him */,AW:1024/* card atlas width */,lo:1/* the whole tilted view drawn at his art-pixel size and blown up, so every pixel is the same size (0: drawn at full size) */,cut:0/* indoors: a wall between him and the camera (a thin one between two rooms, seen from the far room) lies flat */,wallI:4.4/* indoors every wall stands this tall (tiles; GRADE.chamber), or as tall as it's drawn if taller */,see:1/* the see-through circle round him behind wide things (tglEnd SE) */,seeR:3/* its reach, tiles: room round him for a fight (Dec 21) */,seeFoe:0/* round him only (Dec 21: no circles round foes) */,seeIn:1/* tiles he goes in behind a wide thing before it opens, eased */,seeF:.6,seeD:0/* tall cards this far nearer the camera than him, across his line, drawn every other pixel (off: 0) */,canZ:10/* the side canopy: each row's face this tall (tiles), tall enough to hide the margin's trunks as top-down does */,fol:1/* the wood's wall stands as a wall of leaves (tglFolWall): off, the old trunks and canopy faces */,folH:6/* tiles tall where it faces open ground: as tall as the trees */,folV:.25/* its crest this much higher or lower at each corner (share of its height: ragged) */,folRise:2.2/* cells in from the open edge it takes to rise to full height */,folRiseS:.9,folIS:1.6/* the camera side's fringe: up within a cell, black again past this, so its leaves sit at his feet as he walks into it (EDGE_S) */,folB:.85/* its leaves' brightness */,folL:2/* lit as the wall is this high (higher, the torch's light falls off: the canopy stood black) */,folG:.75,folK:.33/* black up to this share of its height, full green from folG up */,folW:2/* the torch's light on it, doubled (then thinned out by the dither) */,folN:7/* rows north a cell looks for open ground: it would cover that much (camera side) */,folI:2.9,folR:1.2/* past its crest (cells in) its leaves fade to black over this many cells */,folTop:1/* the camera side's treetops (tglEnd VC) */,folS:.5/* the camera side (open ground to its north): a low fringe, never covering him */,folD:4/* cells in from open ground it stands; further in it lies flat and black */,folC:['#0b1418','#173030','#22503f','#357048','#4f9050'],folT:1.1/* tiles between the trunks in front of it */,folO:.35/* how far out from its edge a trunk's foot stands */,canW:24/* over this many margin columns (all of it in view) */,canL:3/* tiles past the torch's reach that canopy faces still stand (further out they are black on black) */,canR:2/* and this many open cells in from the edge, where the limbs reach over */,ln:1.1/* how far a plant behind him leans aside at its top (tiles) */,lnR:.95,lnB:1.5,lnF:.5/* who leans: this far to either side of his feet, behind and in front */,gl:null,bad:0,eP:null};
 function tglOk(){if(!TGL.on||TGL.bad)return false;if(TGL.gl)return true;try{tglInit()}catch(e){TGL.bad=1;if(window.TGLDBG)console.log('tgl init',e.message);return false}return!!TGL.gl}
 /* it draws in the CRT pass's own GL context, into textures that pass reads straight away: the tilted frame never comes back off the graphics card
    (that round trip, every frame, was what made it slow). With the look switched to plain, the frame is read back the slow way (tglBack). */
@@ -4609,7 +4613,9 @@ function tglHeights(){const L=LDG;if(TGL.hm&&TGL.hm.L===L&&TGL.hm.W===W&&TGL.hm.
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(!FW[k])continue;const e=ME[k],Y=y+e;if(Y>=H)continue;const q=x+Y*W;fd[q]=F[k];
       let cam=0;for(let d=1;d<=TGL.folN;d++)if(y-d>=0&&!FW[x+(y-d)*W]){cam=1;break}/* open ground straight north of it (as far as a tall wall's height reaches up the screen): it would stand between him and the camera, so it lies flat, under top-down's treetops (tglFolCanopy) */cm[q]=cam;
       wl[q]=3;wb[q]=e;if(F[k]>D){h[q]=e+.01;wd[q]=-1;continue}if(cam){h[q]=e+.01;wd[q]=-1;continue}/* the camera side: flat black under the south canopy (tglFount), as top-down */h[q]=e+TGL.folH;wd[q]=-3}}
-  return TGL.hm={L,W,S:solid,h,sl,wl,wb,wd,ME,fd,cm}}
+  /* a painted map's slopes (painted-heights.js pmSlopes): their cells' corners stand lower toward the edge they fall to, so the ground slants down to the foot */
+  let cz=null;if(L&&L.SD&&L.SD.size){cz=new Float32Array(W*H*4).fill(-1);for(const k of L.SD.keys()){const x=k%W,y=(k/W)|0,Y=y+L.E[k];if(Y>=H)continue;const q=(x+Y*W)*4;[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].forEach(([cx,cy],i)=>cz[q+i]=pmSlopeZ(k,cx,cy))}}
+  return TGL.hm={L,W,S:solid,h,sl,wl,wb,wd,ME,fd,cm,cz}}
 /* the leaves of the wood's wall: a 64 px tile (four tiles across, repeating) of leaf clumps (TGL.folC, dark to light: bright enough that the torch's light shows them), lit from above, dark between */
 function tglFolTex(){if(TGL.ftx)return TGL.ftx;const c=TGL.ftx=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),rn=gRng(9187),S=64,px=(x,y,col)=>{g.fillStyle=col;for(const dx of[0,-S,S])for(const dy of[0,-S,S])g.fillRect(((x%S)+S)%S+dx,((y%S)+S)%S+dy,1,1)};
   g.fillStyle='#04070a';g.fillRect(0,0,S,S);const C=TGL.folC;
@@ -4650,6 +4656,12 @@ function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Mat
   if(l!=null){const q=fx+(l+1)*W,hh=L.FH[q]||1,b0=L.E[q],t=Math.max(0,Math.min(1,(y-l)/(hh+1))),z=b0+hh*(1-t);return[y+z,z]}
   const e=tglElev(x,y);return[y+e,e]}
 /* a top-down spot's height: its tile's elevation (a face tile is the ground behind the face) */
+/* is he in behind a wide thing, by a tile or more? a wide card (rock, statue, landmark) or a block (a building, raised ground) between him and the
+   camera at his column and a tile either side of it, tall enough for its distance to cover him */
+function tglSeeCover(cs,sn){const HM=tglHeights(),[wy,e]=tglPos(P.x,P.y),cov=o=>{const bx=P.x+cs*o,by=wy+sn*o;
+    for(let d=1;d<=8;d++){const x=Math.floor(bx-sn*d),y=Math.floor(by+cs*d);if(x<0||y<0||x>=W||y>=H)break;const k=x+y*W;if(HM.wl[k]!==3&&HM.wl[k]!==1&&HM.h[k]-e>=1.1+.45*d)return 1}
+    for(const b of TGL.seeCards||[]){const dd=(b.x-P.x)*-sn+(b.wy-wy)*cs,l=(b.x-P.x)*cs+(b.wy-wy)*sn;if(dd>.2&&dd<8&&Math.abs(l-o)<b.hw&&b.ht>=.8+.45*dd)return 1}return 0};
+  return cov(-TGL.seeIn)&&cov(0)&&cov(TGL.seeIn)}
 function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;{const ME=tglHeights().ME;if(ME.m&&ME.m[k])return ME[k]}/* the wood's wall stands level with the ground it edges */;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
 function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,H0=h-2*(T.pd||0)/* the screen's height: the frame may be taller (tiltPad) */,tsd=TS*dpr,G=TGL,gl=G.gl,k=T.k;ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
   if(G.bad)return tfEnd();
@@ -4683,7 +4695,8 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
     let c=0,b=0,n=0,d=0;for(const[a,q]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const i=cx+a,j=cy+q;if(i<0||j<0||i>=W||j>=H){d+=TGL.folD+1;continue}const k=i+j*W;d+=WD[k]===-3||WD[k]===-1?FD[k]:0;if(WD[k]===-3){c+=HM[k]-WB[k];b+=WB[k];n++}}
     if(!n)return null;c/=n;b/=n;d/=4;const r=Math.sin(cx*12.9898+cy*78.233)*43758.5453,m=Math.max(0,Math.min(1,(TGL.folH-c)/(TGL.folH-TGL.folS)))/* 1: the camera side's low fringe */,u=Math.max(0,Math.min(1,(d-.5)/(TGL.folRise+(TGL.folRiseS-TGL.folRise)*m))),s=u*u*(3-2*u);
     const zz=c*s*(1+(r-Math.floor(r)-.5)*TGL.folV)/* a ragged crest */,up=Math.max(0,Math.min(1,(zz/c-TGL.folK)/(TGL.folG-TGL.folK))),inn=Math.max(0,Math.min(1,1-(d-(TGL.folI+(TGL.folIS-TGL.folI)*m))/TGL.folR));return[b+zz,up*inn*TGL.folB]};
-  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y),et=slp(x,y),dw=WD[x+y*W];
+  const CZ=tglHeights().cz;
+  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y),et=slp(x,y),dw=WD[x+y*W],zc=CZ&&CZ[(x+y*W)*4]>=0&&dw<=-2?[0,1,2,3].map(i=>Math.min(e,CZ[(x+y*W)*4+i])):null;
     if(dw===-3){/* the wall of leaves (tglFolTex): one smooth leafy top over all its cells (corner heights shared, no steps between cells), lit at the
       ground beside it and fading to black going in; a face only toward open ground, black at its foot and full green toward its top */
       const K=[fzC(x,y),fzC(x+1,y),fzC(x+1,y+1),fzC(x,y+1)],CX=[x,x+1,x+1,x],CY=[y,y,y+1,y+1],tp=K.map((k,n)=>[CX[n],CY[n],k[0],CX[n]/4,(CY[n]-k[0])/4,Math.min(.999,Math.min(1,wallLight(CX[n],CY[n],TGL.folL)[0]*TGL.folW)*k[1])]);for(const n of[0,1,2,0,2,3])VW.push(...tp[n]);
@@ -4695,8 +4708,9 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
       continue}
     if(et>=0)q4(P5(x,y,et,x,y-et),P5(x+1,y,et,x+1,y-et),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e));
     else if(dw>-2){/* an indoor wall's top: its cap as drawn (rock: black) */const tp=(xx,yy)=>dw<0?[xx,yy,e,-1,-1]:P5(xx,yy,e,xx,yy-dw);/* the wall of leaves (-3) too: its top black, under the night */q4(tp(x,y),tp(x+1,y),tp(x+1,y+1),tp(x,y+1))}
+    else if(zc)q4(P5(x,y,zc[0],x,y-e),P5(x+1,y,zc[1],x+1,y-e),P5(x+1,y+1,zc[2],x+1,y+1-e),P5(x,y+1,zc[3],x,y+1-e))/* a slope: slanted, its picture the cell's own */;
     else{const wt=strmOf(x+Math.floor(y-e)*W)?3/* a stream: all of it blended */:wetTile(x,y-e)?2:0;q4(P5(x,y,e,x,y-e),P5(x+1,y,e,x+1,y-e),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e),wt,T.flo&&e<=0?VF:null)}
-    /* walls: on each side where the neighbour is lower, facing it (none down onto a slope's top edge) */for(const[nx,ny]of[[0,1],[1,0],[-1,0],[0,-1]]){const b=hg(x+nx,y+ny);if(b<0||b>=e)continue;if(ny===1&&slp(x,y+1)>=e)continue;
+    /* walls: on each side where the neighbour is lower, facing it (none down onto a slope's top edge) */for(const[nx,ny]of[[0,1],[1,0],[-1,0],[0,-1]]){const b=hg(x+nx,y+ny);if(b<0||b>=e)continue;if(zc){/* a slope's side: only what stands above the ground beside it, the rock as drawn */const ci=ny===1?[3,2]:nx===1?[2,1]:nx===-1?[0,3]:[1,0],z0=zc[ci[0]],z1=zc[ci[1]];if(Math.max(z0,z1)<=b+.02)continue;const E0=ny===1?[x,y+1]:nx===1?[x+1,y+1]:nx===-1?[x,y]:[x+1,y],E1=ny===1?[x+1,y+1]:nx===1?[x+1,y]:nx===-1?[x,y+1]:[x,y],t0=Math.max(z0,b),t1=Math.max(z1,b);q4(P5(E0[0],E0[1],t0,E0[0],E0[1]-t0),P5(E1[0],E1[1],t1,E1[0],E1[1]-t1),P5(E1[0],E1[1],b,E1[0],E1[1]-b),P5(E0[0],E0[1],b,E0[0],E0[1]-b),gard?0:5);continue}if(ny===1&&slp(x,y+1)>=e)continue;
       if(WL[(x+nx)+(y+ny)*W]&&hg0(x+nx,y+ny)>=e-.01){/* the neighbour is as tall but cut down (between him and the camera): this side is the inside of the stone, black, never a face of brick */const r=(E,z)=>[E[0],E[1],z,-1,-1],E0=ny===1?[x,y+1]:nx===1?[x+1,y+1]:nx===-1?[x,y]:[x+1,y],E1=ny===1?[x+1,y+1]:nx===1?[x+1,y]:nx===-1?[x,y+1]:[x,y];q4(r(E0,e),r(E1,e),r(E1,b),r(E0,b));continue}
       const E0=ny===1?[x,y+1]:nx===1?[x+1,y+1]:nx===-1?[x,y]:[x+1,y],E1=ny===1?[x+1,y+1]:nx===1?[x+1,y]:nx===-1?[x,y+1]:[x,y];
       if(dw>-2){if(dw<0||nx){/* rock, and every indoor wall's west and east faces: plain black (seen edge-on, textured stone only shimmers), a clean straight edge on the floor */const r=(E,z)=>[E[0],E[1],z,-1,-1];q4(r(E0,e),r(E1,e),r(E1,b),r(E0,b));continue}
@@ -4725,7 +4739,7 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
     g.imageSmoothingEnabled=false;const sv=ctx,ck=pfmT(),nb=draw.fbars?draw.fbars.length:0;ctx=g;TFL.card=1;try{b.fn();tfBarsAt(b,nb);if(b.dk){/* a prop standing indoors (dk: its footprint's centre and reach) takes the darkness where it stands (the torch's line of sight and every light), its own colours (algae) and all, as top-down's dark layer covers it */const[cx,cy,r]=b.dk,dx=P.x-cx,dy=P.y-cy,dl=Math.hypot(dx,dy)||1,a=1-lightLv(cx+dx/dl*r,cy+dy/dl*r)/* read just outside it on the torch's side: its own footprint is always in its own shadow */;if(a>.02){g.save();g.globalCompositeOperation='source-atop';g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(1,3,12,${a.toFixed(3)})`;g.fillRect(b.ax,b.ay,b.aw,b.ah);g.restore()}}if(b.grass&&meA){/* further tufts a step or two darker, so the rows read as layers */const dd=meA.d-b.d,F=TFL.fd,a=dd>F[1]?F[3]:dd>F[0]?F[2]:0;if(a){g.globalCompositeOperation='source-atop';g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(0,0,0,${a})`;g.fillRect(b.ax,b.ay,b.aw,b.ah);g.globalCompositeOperation='source-over'}}}catch(e){if(window.TGLDBG)console.log("card err",e.message)}finally{ctx=sv;TFL.card=0;g.restore();pfm('   cards: '+(b.k||'other'),ck)}}
   if(KM)CMK=svK;pfm(' tilt cards',pt0);
   const pR=draw.pRect;
-  pk.sort((a,b)=>a.d-b.d)/* far to near: equal depths go to the nearer */;{const S=pk.filter(b=>b.see);if(S.length){const O=pk.filter(b=>!b.see);pk.length=0;pk.push(...O,...S)}G.nSee=S.length}/* the wide things last, drawn with the see-through circle on */const upx=sn*c,upy=-cs*c,upz=s/* the camera's up, in the world */;const AH=at.height;
+  pk.sort((a,b)=>a.d-b.d)/* far to near: equal depths go to the nearer */;{const S=pk.filter(b=>b.see);TGL.seeCards=S;if(S.length){const O=pk.filter(b=>!b.see);pk.length=0;pk.push(...O,...S)}G.nSee=S.length}/* the wide things last, drawn with the see-through circle on */const upx=sn*c,upy=-cs*c,upz=s/* the camera's up, in the world */;const AH=at.height;
   /* grass and weeds round his feet lean aside, out from behind him and off his front, so they bend round him and never vanish behind his body */const me=pk.find(b=>b.me),lean=b=>{if(!me||!b.grass)return 0;const dx=b.x-me.x,dy=b.wy-me.wy,l=dx*cs+dy*sn,dd=-dx*sn+dy*cs,R=TGL.lnR;if(Math.abs(l)>R||dd<-TGL.lnB||dd>TGL.lnF)return 0;return(l<0?-1:1)*(1-Math.abs(l)/R)*(dd<0?1+dd/TGL.lnB:1-dd/TGL.lnF)*TGL.ln};
   for(const b of pk){const lo=lean(b);const fz=b.sz,r0=[b.sx-cs*b.hw,b.sy-sn*b.hw],r1=[b.sx+cs*b.hw,b.sy+sn*b.hw],u0=(b.ax+1)/AW,u1=(b.ax+1+2*b.hw*tA)/AW,v0=(b.ay+1)/AH,v1=(b.ay+1+(b.ht+b.hb)*tA)/AH;
     const[zq,wq]=clip(b.sx-sn*(TGL.bias+(b.pb||0)),b.sy+cs*(TGL.bias+(b.pb||0)),fz),dz0=b.top?0:Math.min(1,Math.max(0,(zq/Math.max(1e-3,wq))*.5+.5-1e-5))/* top: in front of everything (moths) */,dz=me&&!b.me&&!b.grass&&b.ht>=2&&!b.see&&b.d>me.d+TGL.seeF&&b.d<me.d+TGL.seeD&&Math.abs((b.x-me.x)*cs+(b.wy-me.wy)*sn)<b.hw*.7+.5?-Math.max(1e-6,dz0):dz0;
@@ -4748,8 +4762,10 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   /* the see-through circles: round him, and round foes close by (a fight), where a wide thing nearer the camera covers them (the shader's uSe) */
   const SE=(()=>{const v=new Float32Array(16),M=G.seeMe;G.seeMe=null;if(!M||!TGL.see)return{v,on:0};const pj=(x,y,z)=>{const q4=[x,y,z,1],q=r=>r[0]*q4[0]+r[1]*q4[1]+r[2]*q4[2]+r[3],W4=q(wc);if(W4<.05)return null;return[(q(xcl)/W4+1)/2*G.fw,(q(ycl)/W4+1)/2*G.fh]},dpt=(x,y,z)=>{const[zq,wq]=clip(x-sn*TGL.bias,y+cs*TGL.bias,z);return zq/Math.max(1e-3,wq)*.5+.5},
       ux=sn*c,uy=-cs*c,uz=s,[mx,my,mz,mzd]=M,f0=pj(mx,my,mz),f1=pj(mx+cs,my+sn,mz);if(!f0||!f1)return{v,on:0};const tp=Math.hypot(f1[0]-f0[0],f1[1]-f0[1]),[zq,wq]=clip(mx-sn*(TGL.bias+1),my+cs*(TGL.bias+1),mz),band=Math.max(1e-6,mzd-(zq/Math.max(1e-3,wq)*.5+.5));
-    let n=0;const put=(x,y,z,up,r,d)=>{const q=pj(x+ux*up,y+uy*up,z+uz*up);if(!q||n>=4)return;v.set([q[0],q[1],r*tp,d],n*4);n++};put(mx,my,mz,.9,TGL.seeR,mzd);
-    if(draw.miteFn){const L=mites.filter(m=>!m.dead&&!m.fly&&Math.hypot(m.x-P.x,m.y-P.y)<TGL.seeFoe&&SEEN(m.x,m.y,m)).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,3);for(const m of L){const[wy,e]=tglPos(m.x,m.y),[x,y,z]=SH(m.x,wy,e);put(x,y,z,.45,TGL.seeR*.75,dpt(x,y,z))}}
+    /* it opens only once he is a tile in behind the thing (covered a tile either side of him too), easing in as he goes and out as he leaves */
+    const kT=tglSeeCover(cs,sn)?1:0,now=performance.now(),dt=Math.min(.1,(now-(G.seeT||now))/1000),mv=Math.hypot(P.x-(G.seeX??P.x),P.y-(G.seeY??P.y));G.seeT=now;G.seeX=P.x;G.seeY=P.y;G.seeK=(G.seeK||0)+(kT-(G.seeK||0))*Math.min(1,dt*1.5+mv/TGL.seeIn);const kk=G.seeK*G.seeK*(3-2*G.seeK);if(kk<.02)return{v,on:0};
+    let n=0;const put=(x,y,z,up,r,d)=>{const q=pj(x+ux*up,y+uy*up,z+uz*up);if(!q||n>=4)return;v.set([q[0],q[1],r*tp,d],n*4);n++};put(mx,my,mz,.9,TGL.seeR*kk,mzd);
+    if(draw.miteFn&&TGL.seeFoe>0){const L=mites.filter(m=>!m.dead&&!m.fly&&Math.hypot(m.x-P.x,m.y-P.y)<TGL.seeFoe&&SEEN(m.x,m.y,m)).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,3);for(const m of L){const[wy,e]=tglPos(m.x,m.y),[x,y,z]=SH(m.x,wy,e);put(x,y,z,.45,TGL.seeR*.75,dpt(x,y,z))}}
     return{v,on:1,band,px:Math.max(1,tp/16),e:eT+.35}})();
   gl.uniform4fv(G.U.Se,SE.v);const seeU=on=>gl.uniform4f(G.U.Sq,on&&SE.on?1:0,SE.band||1,SE.px||1,SE.e||0),crd=()=>{const nS=Math.min(G.nSee||0,pk.length),nN=pk.length-nS;if(nN)gl.drawArrays(gl.TRIANGLES,nG,nN*6);if(nS){seeU(1);gl.drawArrays(gl.TRIANGLES,nG+nN*6,nS*6);seeU(0)}};seeU(0);
   const geo=()=>{gnd();wtx();ctx2();if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);crd()}};
@@ -10170,7 +10186,7 @@ piece('column_cobble',{kind:'column',style:'cobble',label:"Column (cobble)",stud
 // PAINTED FOREST MAPS (the map editor, src/editor/): a forest laid out from areas painted on the tile grid instead of one rectangle.
 // A level file with a "paint" block (levels/README.md) runs the forest recipe, with these in place of its random trail, edge, ponds and stream:
 //   z      the painted areas, one letter a tile, run-length coded ("w12c3.40"): . nothing (the wood's wall), w woods, c clearing, p pond
-//   lines  [{k:'trail'|'stream', p:[[x,y],...]}]: a trail or a poison stream drawn through those points (tile centres)
+//   lines  [{k:'trail'|'stream'|'fall', p:[[x,y],...]}] (fall: the Waterfall tool's line, pond to pond): a trail or a poison stream drawn through those points (tile centres)
 //   seed   the map's seed: the same painting fills the same way every time
 // Unpainted ground is the wood's wall. Its edge is a smooth line (G.edgeF, a signed distance in tiles, + inside), so the painted tiles' steps
 // round off; the creep, the wall's trunks, the canopy, collisions (pmPush) and what is drawn on the air (gInMap) all follow it.
@@ -10202,7 +10218,7 @@ function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=
     for(const[x,y]of pmSamples(Ln.p)){xs[Math.max(0,Math.min(H-1,Math.floor(y)))]=x;for(let b=-1.5;b<=1.5;b+=.5)for(let a=-1.5;a<=1.5;a+=.5){const d=Math.hypot(a,b);if(d>1.6||d>1.1&&rn()<.5)continue;lay(Math.floor(x+a),Math.floor(y+b))}}}
   G.trailX=y=>xs[Math.max(0,Math.min(H-1,Math.floor(y)))];/* the trail's x on a row (the stream and fountain templates ask) */
   const M=new Uint8Array(N);for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;M[k]=Z[k]||G.path[k]?1:0}
-  for(const Ln of P.lines||[])if(Ln.k==='stream'&&Ln.p)for(const[x,y]of pmSamples(Ln.p))for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const xx=Math.floor(x+a),yy=Math.floor(y+b);if(xx>=rx&&yy>=ry&&xx<rx+rw&&yy<ry+rh&&Z[xx+yy*W])M[xx+yy*W]=1}/* only over painted ground: into the wood it runs in a channel, its banks the wall (src/outdoors/painted-lines.js) */
+  for(const Ln of P.lines||[])if((Ln.k==='stream'||Ln.k==='fall')&&Ln.p)for(const[x,y]of pmSamples(Ln.p))for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const xx=Math.floor(x+a),yy=Math.floor(y+b);if(xx>=rx&&yy>=ry&&xx<rx+rw&&yy<ry+rh&&Z[xx+yy*W])M[xx+yy*W]=1}/* only over painted ground: into the wood it runs in a channel, its banks the wall (src/outdoors/painted-lines.js) */
   const F=G.edgeF=pmField(M,PM.edge,PM.wob,(P.seed||1)%997);for(let k=0;k<N;k++)if(G.path[k])F[k]=Math.max(F[k],1);
   G.edgeD=null;G.edgeCs=[];G.edgeC=()=>[-1e9,0,0];G.creep=new Uint8Array(N);
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(F[k]<0&&!G.path[k]){solid[k]=11;G.grass[k]=0;G.creep[k]=1}}}
@@ -10213,16 +10229,30 @@ function pmTreeN(G){let n=0;for(let k=0;k<N;k++){n+=PM.trees[G.pz[k]]||0;if(G.pz
 function pmTreeOk(G,x,y,rn){const k=x+y*W,z=G.pz[k],F=G.edgeF[k];if(F<1.4||!PM.trees[z])return false;return z===1||rn()<.5}
 // the painted ponds: each patch of pond tiles is its water, its shore smoothed round; G.pools gets one entry a pond (pt) so trees and rocks keep clear
 function pmPonds(G,mark){const Z=G.pz,M=new Uint8Array(N);for(let k=0;k<N;k++)M[k]=Z[k]===3?1:0;const F=pmField(M,.1,.5,((G.pm.seed||1)+17)%997),wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(N);
-  for(let k=0;k<N;k++)if(F[k]>0&&!solid[k]&&!G.path[k]&&!(G.strmId&&G.strmId[k])){flOv[k]=wi;G.grass[k]=0}
-  for(let k=0;k<N;k++){if(seen[k]||flOv[k]!==wi||G.strmId&&G.strmId[k])continue;const st=[k];seen[k]=1;let x0=1e9,y0=1e9,x1=-1,y1=-1;
-    while(st.length){const q=st.pop(),x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);for(const n of[q-1,q+1,q-W,q+W])if(n>=0&&n<N&&!seen[n]&&flOv[n]===wi){seen[n]=1;st.push(n)}}
+  for(let k=0;k<N;k++)if(F[k]>0&&!solid[k]&&!G.path[k]){flOv[k]=wi;G.grass[k]=0;if(G.strmId&&G.strmId[k]){G.strmId[k]=0;G.strm[k]=0}}/* a stream runs into the pond: inside it the pond's water, the stream joining its shore */
+  if(G.streams)for(const S of G.streams)S.stones=S.stones.filter(T=>F[Math.floor(T.x)+Math.floor(T.y)*W]<=0);
+  for(let k=0;k<N;k++){if(seen[k]||flOv[k]!==wi||G.strmId&&G.strmId[k]||!(F[k]>0))continue;const st=[k];seen[k]=1;let x0=1e9,y0=1e9,x1=-1,y1=-1;
+    while(st.length){const q=st.pop(),x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);for(const n of[q-1,q+1,q-W,q+W])if(n>=0&&n<N&&!seen[n]&&flOv[n]===wi&&F[n]>0){seen[n]=1;st.push(n)}}
     mark(x0,y0,x1-x0+1,y1-y0+1,1);G.pools.push({x:(x0+x1+1)/2,y:(y0+y1+1)/2,r:Math.max(x1-x0+1,y1-y0+1)/2,sx:1,tiled:1,pt:1,b:[x0,y0,x1,y1]})}}
 // a painted pond's muddy rim: a ragged tile or so round its water
 function pmPondRim(G,Q,q){const[x0,y0,x1,y1]=Q.b,wi=2+FLOORK.indexOf('water'),mi=2+FLOORK.indexOf('mud');for(let y=y0-2;y<=y1+2;y++)for(let x=x0-2;x<=x1+2;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(flOv[k]===wi||solid[k]||G.path[k])continue;
   let d=9;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(flOv[k+a+b*W]===wi)d=Math.min(d,Math.hypot(a,b));if(d<1.2+(gVN(x*.7,y*.7,q*31+11)-.5)*1.2){flOv[k]=mi;G.grass[k]=0}}}
 // the drawn streams: the stream template through the drawn points, run on a few tiles at each end so it goes out under the wood
-function pmStreams(G,rn,mark){for(const Ln of G.pm.lines||[]){if(Ln.k!=='stream'||!Ln.p||Ln.p.length<2)continue;const p=Ln.p.map(q=>[q[0],q[1]]),ext=(a,b)=>{const dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1;return[a[0]+dx/l*4,a[1]+dy/l*4]};
-  const pts=[ext(p[0],p[1]),...p,ext(p[p.length-1],p[p.length-2])];strmLay(G,rn,mark,{pts,fix:pts.map((_,i)=>i).slice(1,-1),path:G.path})}}
+function pmStreams(G,rn,mark){for(const Ln of G.pm.lines||[]){if(Ln.k!=='stream'&&Ln.k!=='fall'||!Ln.p||Ln.p.length<2)continue;const fl=Ln.k==='fall'/* the Waterfall tool: a short run of water from a pond on the top to one at the foot, over the face (a fall) or down a slope (a cascade) */;const ext=(a,b)=>{const dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1;return[a[0]+dx/l*4,a[1]+dy/l*4]};
+  /* on raised ground (painted heights) a stream keeps to its own level: where it crosses a south face it goes over it as a waterfall; where it
+     meets higher ground on any other side (a slope, the back) it ends at the foot, as if it ran out of the rock, and starts again past it */
+  for(const p of pmStreamCut(Ln.p,fl)){const inPond=q=>G.pz[Math.floor(q[0])+Math.floor(q[1])*W]===3,a=fl||p.cut0||inPond(p[0])?[]:[ext(p[0],p[1])],e=fl||p.cut1||inPond(p[p.length-1])?[]:[ext(p[p.length-1],p[p.length-2])]/* run on under the wood, not past a pond it ends in */;
+    const pts=[...a,...p,...e],o=a.length;strmLay(G,rn,mark,{pts,fix:pts.map((_,i)=>i).filter(i=>i>=o&&i<o+p.length),path:G.path,falls:(p.falls||[]).map(F=>({...F,seg:F.seg+o,near:1}))})}}}
+// a stream's drawn points cut where it meets higher ground other than across a south face; each south face it crosses noted as a fall
+function pmStreamCut(P,keep){const out=[];if(!LDG||!LDG.runs){out.push(P.map(q=>[q[0],q[1]]));return out}const E=LDG.E,F=LDG.F,lv=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k<0||k>=N?0:F[k]&&!LDG.RP[k]?-1:E[k]};
+  let cur=[[P[0][0],P[0][1]]];cur.falls=[];let last=lv(P[0][0],P[0][1]);
+  for(let i=0;i+1<P.length;i++){const[a,b]=P[i],[c,d]=P[i+1],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/.25));let cut=null;
+    for(let s=1;s<=n;s++){const x=a+(c-a)*s/n,y=b+(d-b)*s/n,v=lv(x,y);if(v<0||v===last||last<0){last=v;continue}
+      /* a change of level not across a face (the face rows are -1): stop here; the next piece starts on the new level */if(keep){last=v;continue}/* a waterfall line runs on down the slope: a cascade */cut=[x,y];last=v;break}
+    if(cut){cur.push([cut[0]-(c-a)/n*2,cut[1]-(d-b)/n*2]);cur.cut1=1;if(cur.length>=2)out.push(cur);cur=[[cut[0]+(c-a)/n*2,cut[1]+(d-b)/n*2]];cur.falls=[];cur.cut0=1}
+    /* the faces this segment crosses: its lip column */for(let s=0;s<=n;s++){const x=a+(c-a)*s/n,y=b+(d-b)*s/n,k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||F[k]!==1||LDG.RP[k])continue;const R=LDG.runs.find(R=>Math.floor(x)>=R.x0&&Math.floor(x)<=R.x1&&R.L[Math.floor(x)-R.x0]===Math.floor(y)-1);if(R&&!cur.falls.some(f=>f.run===R))cur.falls.push({run:R,x:Math.floor(x),l:Math.floor(y)-1,h:R.h,seg:cur.length-1})}
+    cur.push([c,d])}
+  if(cur.length>=2)out.push(cur);return out.filter(p=>{let L=0;for(let i=0;i+1<p.length;i++)L+=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);return L>=2})}
 // the wood's wall past the painted edge: trunks a tile or two out along the north, two deep along the sides, none on the south (its treetops only)
 function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-5.2)continue;const[nx,ny]=pmN(x+.5,y+.5,F);if(ny<-.6)continue;
     const band=ny>.6?(f>=-2&&f<=-.6?0:-1):f>=-3.2&&f<=-1.8?1:f>=-5.2&&f<=-3.8?2:-1;if(band>=0)C.push([x,y,band,nx,ny,f])}
@@ -10265,7 +10295,13 @@ const PMG_IMG={};/* data URL -> Image, shared with the editor */
 function pmImg(u){if(!u||typeof u!=='string')return null;let I=PMG_IMG[u];if(!I){I=PMG_IMG[u]=new Image();I.onload=()=>{if(typeof edAssetsChanged==='function'&&typeof ED!=='undefined'&&ED.on)edAssetsChanged(1)};I.src=u}return I.complete&&I.naturalWidth?I:null}
 // the built-in textures: drawn by the game itself
 const PMG_BI={moss:{name:'Moss',fn:()=>tglFolTex()},earth:{name:'Earth clods',fn:()=>{if(PMG_BI.earth.c)return PMG_BI.earth.c;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),id=g.createImageData(32,32);
-  for(let y=0;y<32;y++)for(let x=0;x<32;x++){const v=nesPebble(x,y),q=(x+y*32)*4;id.data[q]=v[0];id.data[q+1]=v[1];id.data[q+2]=v[2];id.data[q+3]=255}g.putImageData(id,0,0);return PMG_BI.earth.c=c}}};
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++){const v=nesPebble(x,y),q=(x+y*32)*4;id.data[q]=v[0];id.data[q+1]=v[1];id.data[q+2]=v[2];id.data[q+3]=255}g.putImageData(id,0,0);return PMG_BI.earth.c=c}},
+  /* a trail's own tread (any trail given no texture, Dec 21: they read as bare black ground): the earth clods worn lighter and flatter, packed
+     earth between them in place of black, scattered pebbles with a lit top */
+  tread:{name:'Worn tread',fn:()=>{if(PMG_BI.tread.c)return PMG_BI.tread.c;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),id=g.createImageData(32,32),D=id.data,C=[[26,22,34],[42,36,52],[58,52,74],[85,83,106]],h=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+s*37.7)*43758.5453;return v-Math.floor(v)};
+    for(let y=0;y<32;y++)for(let x=0;x<32;x++){const v=nesPebble(x,y),l=v[0]+v[1]+v[2],q=(x+y*32)*4,k=l<30?0:l<110?1:2;D.set(C[k],q);D[q+3]=255}
+    for(let i=0;i<9;i++){const x=Math.floor(h(i,1,3)*30),y=Math.floor(h(i,2,5)*30);for(const[a,b,k]of[[0,0,2],[1,0,2],[0,1,1],[1,1,1],[0,-1,3]]){const q=(((x+a)&31)+((y+b)&31)*32)*4;D.set(C[k],q)}}
+    g.putImageData(id,0,0);return PMG_BI.tread.c=c}}};
 // a texture's pictures, ready to draw (null while an image is still loading)
 function pmTexSrc(T){if(!T)return null;if(T.bi)return PMG_BI[T.bi]?[PMG_BI[T.bi].fn()]:null;const L=(T.img||[]).map(pmImg);return L.length&&L.every(Boolean)?L:null}
 // the whole map's texture sheet: W*16 x H*16 pixels (null while a picture is still loading)
@@ -10286,7 +10322,7 @@ function pmTexBake(Wm,Hm,cellT,TX,seed){const S=16,PW=Wm*S,PH=Hm*S,NT=TX.length;
   g.putImageData(id,0,0);return c}
 // in the game: the painted map's sheet, made once (when its pictures have loaded) and drawn with the floor
 function pmGroundCells(G){const T=G.pm.assets&&G.pm.assets.tex||[],g=G.pL&&G.pL.g,A=new Uint8Array(N);let any=0;if(g)for(let k=0;k<N;k++)if(g[k]&&g[k]<=T.length){A[k]=g[k];any=1}
-  const TX=T.map(t=>({...t}));for(const Ln of G.pm.lines||[]){if(Ln.k!=='trail'||Ln.tex==null||!T[Ln.tex])continue;/* a textured trail: its own copy of the texture, ranked over the ground */let ti=TX.findIndex(t=>t._tr===Ln.tex);if(ti<0){TX.push({...T[Ln.tex],trail:1,_tr:Ln.tex});ti=TX.length-1}
+  const TX=T.map(t=>({...t}));for(const Ln of G.pm.lines||[]){if(Ln.k!=='trail')continue;const tk=Ln.tex!=null&&T[Ln.tex]?Ln.tex:'tread'/* no texture given: the worn tread, so every trail shows */;let ti=TX.findIndex(t=>t._tr===tk);if(ti<0){TX.push(tk==='tread'?{bi:'tread',name:'Worn tread',trail:1,_tr:tk}:{...T[tk],trail:1,_tr:tk});ti=TX.length-1}
     for(const[x,y]of pmSamples(Ln.p))for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=Math.floor(x+a),yy=Math.floor(y+b);if(xx<0||yy<0||xx>=W||yy>=H)continue;const k=xx+yy*W;if(G.path[k]){A[k]=ti+1;any=1}}}
   return any?{A,TX}:null}
 function pmGroundDraw(i0,i1,j0,j1){const G=gard;if(!G||!G.pm||G.txN===0)return;if(!G.txC){const q=G.txQ||(G.txQ=pmGroundCells(G)||0);if(!q){G.txN=0;return}G.txC=pmTexBake(W,H,q.A,q.TX,(G.pm.seed||1)%997);if(!G.txC)return}
@@ -10322,12 +10358,19 @@ function pcFillSwap(G){const L=G.pm&&G.pm.assets&&G.pm.assets.pieces||[];if(!L.l
   for(const T of G.trees){const q=pick('tree','t'+pmTreeLook(G,T),T.x,T.y,T.pmAdd!=null);if(q)T.cust=q}
   for(const R of G.rocks){if(R.crag||R.stump||R.hut||R.ruin)continue;const v=Math.max(0,RK.findIndex(r=>r[3]===R.sd)),q=pick('rock','r'+v,R.x,R.y,R.pmAdd!=null);if(q)R.cust=q}}
 // ---- lights put down by hand: paint.items {k:'light', kind 'fire'|'glow'|'plain', x, y (its tile)}
-const PC_LIGHT={fire:[3.2,.6,'255,140,50'],glow:[2.2,.35,'120,230,200'],plain:[3,.45,'255,190,120']};
-function pcLights(add){const G=gard;if(!G||!G.pm)return;for(const it of G.pm.items||[]){if(it.k!=='light')continue;const L=PC_LIGHT[it.kind]||PC_LIGHT.plain,f=it.kind==='fire'?.92+.08*Math.sin(t*9+it.x)+Math.random()*.04:1;add(it.x+.5,it.y+.5,L[0]*(it.r||1)*f,L[1],L[2])}}
-function pcLightDraw(it){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(it.x+.5)),y=Math.round(Y(it.y+.6));
-  if(it.kind==='fire'){/* a ring of stones round a small fire */ctx.fillStyle='#0b0d18';for(let a=0;a<8;a++){const q=a/8*6.283;ctx.fillRect(x+Math.round(Math.cos(q)*6)*u-u,y+Math.round(Math.sin(q)*3)*u-u,u*3,u*2)}
-    const fl=Math.floor(t*10+it.x)&3;ctx.fillStyle='#d04818';ctx.fillRect(x-3*u,y-4*u,6*u,4*u);ctx.fillStyle='#f08828';ctx.fillRect(x-2*u,y-(6+(fl&1))*u,4*u,5*u);ctx.fillStyle='#f8c840';ctx.fillRect(x-u,y-(7+(fl>>1))*u,2*u,4*u)}
-  else if(it.kind==='glow'){/* a few glowing caps */const C=['#3ad0b0','#58e8c8'];for(let i=0;i<4;i++){const ox=((it.x*13+i*7)%9-4)*u,oy=((it.y*7+i*5)%5-2)*u;ctx.fillStyle='#0d2a26';ctx.fillRect(x+ox,y+oy-u*2,u,u*3);ctx.fillStyle=C[i&1];ctx.fillRect(x+ox-u,y+oy-u*3,u*3,u)}}}
+const PC_LIGHT={fire:[5.2,.85,'255,140,50'],glow:[3.2,.5,'120,230,200'],plain:[3,.45,'255,190,120']};/* a campfire throws a warm pool about five tiles out, strong enough to read beside his torch */
+function pcLights(add){const G=gard;if(!G||!G.pm)return;for(const it of G.pm.items||[]){if(it.k!=='light')continue;const L=PC_LIGHT[it.kind]||PC_LIGHT.plain,f=it.kind==='fire'?.9+.07*Math.sin(t*9+it.x)+.04*Math.sin(t*23+it.y)+Math.random()*.03:1;add(it.x+.5,it.y+.5-(it.kind==='fire'?.3:0),L[0]*(it.r||1)*f,L[1],L[2])}}
+/* a campfire: a ring of black-and-blue stones, two crossed logs glowing at the ends, and three tongues of flame in the four fire colours, the middle one about half his height, licking and swaying */
+function pcLightDraw(it){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(it.x+.5)),y=Math.round(Y(it.y+.6)),R=(px,py,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x+px*u,y+py*u,w*u,h*u)};
+  if(it.kind==='fire'){const S=['#0b0d18','#1c2438','#34405c'];
+    for(let a=0;a<12;a++){const q=a/12*6.283,sx=Math.round(Math.cos(q)*9),sy=Math.round(Math.sin(q)*4);if(sy<0)R(sx-2,sy-2,5,4,S[0]),R(sx-1,sy-2,3,2,S[1+(a&1)])}/* the back of the ring first */
+    R(-7,-4,14,5,'#140806');R(-5,-3,10,3,'#3a1408');/* the ash bed */
+    const L=['#1c120a','#3a2614','#5a3c20'];for(let i=0;i<9;i++){R(-6+i,-6+Math.round(i*.5),2,2,L[1]);R(-6+i,-6+Math.round(i*.5),2,1,L[2]);R(4-i,-6+Math.round(i*.5),2,2,L[0]);R(4-i,-6+Math.round(i*.5),1,1,L[1])}R(-7,-7,2,2,FIRE4H[0]);R(5,-7,2,2,FIRE4H[0]);/* the crossed logs, their ends burning */
+    const tg=(ox,w,h,ph)=>{for(let q=0;q<h;q++){const f=q/h,hw=Math.max(0,Math.round(w/2*Math.pow(1-f,.7))),sw=Math.round(Math.sin(t*8+ph+q*.6)*f*1.8);for(let dx=-hw;dx<=hw;dx++){const heat=(1-f)*(1-Math.abs(dx)/(hw+1)*.75),c=Math.max(0,Math.min(3,Math.round(heat*3.6)));if(c===0&&((q+dx+(t*16|0))&1))continue;R(ox+dx+sw,-4-q,1,1,FIRE4H[c])}}};
+    const fl=Math.sin(t*11+it.x)*1.5+Math.sin(t*17+it.y);tg(-3,5,9+Math.round(fl*.6),1.7);tg(3,5,8-Math.round(fl*.6),3.1);tg(0,7,15+Math.round(fl),0);
+    for(let a=0;a<12;a++){const q=a/12*6.283,sx=Math.round(Math.cos(q)*9),sy=Math.round(Math.sin(q)*4);if(sy>=0)R(sx-2,sy-2,5,4,S[0]),R(sx-1,sy-2,3,2,S[1+(a&1)])}/* the front of the ring over the fire's foot */
+    const sp=(t*1.3+it.x*.37)%1;R(Math.round(Math.sin(t*3+it.x)*4),-18-Math.round(sp*10),1,1,FIRE4H[sp<.5?2:1])/* a spark going up */}
+  else if(it.kind==='glow'){/* a clump of glowing caps on short stalks */const C=['#3ad0b0','#58e8c8'];for(let i=0;i<6;i++){const ox=((it.x*13+i*7)%11-5),oy=((it.y*7+i*5)%5-2),hh=2+((i*3+it.x)%3);R(ox,oy-hh,1,hh+1,'#0d2a26');R(ox-2,oy-hh-2,5,2,C[i&1]);R(ox-1,oy-hh-3,3,1,C[(i+1)&1])}}}
 // ---- the map's plant brushes: layers pg grass, pr reeds, pf flowers and weeds, pm broad leaves. 0 = the fill decides, 1 = none (rubbed out),
 // 2..5 = thin .. thick. Each brush's strength is softened over a few tiles, so a patch thins out to stray tufts at its edge. No dice from the map's roll.
 const PC_PL={soft:2/* tiles the edge thins over */};
@@ -10368,16 +10411,52 @@ function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array
     for(let c=0;c<n;c++){const x=R.x0+c,l=R.L[c];mark(x,l-1,1,R.h+3,0);for(let r=1;r<=R.h;r++)G.grass[x+(l+r)*W]=0}}
   // the other edges (the sides and the north lip): nothing stands across them either
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(F[k])continue;for(const d of[1,-1,-W])if(E[k+d]!==E[k]&&!F[k+d]){mark(x,y,1,1,0);break}}
-  LDG={E,F,FH,RP,runs,ramps}}
+  const SL=pmSlopes(G,E,F,mark);LDG={E,F,FH,RP,runs,ramps,SLP:SL.SLP,SD:SL.SD}}
+// THE SLOPES (Dec 21): a raised piece of ground falls away on its sides and back (east, west, north) as steep scree, half a tile a level,
+// inside its own edge tiles (no ground taken outside it); only the south (toward the camera) stays a sheer face. Too steep to walk: from below it
+// stops you like a face; walk onto it from the top and you slide down off it (ldgOk0 / ldgPlayer). A one-level step only gets a half-tile bevel.
+// SD: per raised cell near such an edge, [dx,dy,n,D,base] each way it falls (n: cells to the edge counting itself, D: the drop); SLP: the cells
+// you slide off (bits 1 east, 2 west, 4 north). Read by the floor art (pmSlopeArt) and the tilted view's ground (tglHeights cz).
+function pmSlopes(G,E,F,mark){const SLP=new Uint8Array(N),SD=new Map(),Z=G.pz;
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W,e=E[k];if(!e||F[k])continue;let s=null;
+    for(const[dx,dy,bit]of[[1,0,1],[-1,0,2],[0,-1,4]])for(let n=1;n<=3;n++){const xx=x+dx*n,yy=y+dy*n;if(xx<0||yy<0||xx>=W||yy>=H)break;const q=xx+yy*W;if(E[q]===e&&!F[q])continue;
+      if(E[q]>e||F[q]||Z&&!Z[q])break/* higher ground, a face, the wood's wall: no slope that way */;const D=e-E[q];if(n-1<=D/2){(s||(s=[])).push([dx,dy,n,D,E[q]]);if(D>=2&&n-.5<D/2)SLP[k]|=bit}break}
+    if(s){SD.set(k,s);mark(x,y,1,1,0)}}
+  return{SLP,SD}}
+// how high the ground stands at a point (cx, cy in tiles, inside or on the edge of cell k) on a slope: the lowest of the ways it falls
+function pmSlopeZ(k,cx,cy){const s=LDG&&LDG.SD&&LDG.SD.get(k),e=LDG.E[k];if(!s)return e;const x=k%W,y=(k/W)|0;let z=e;
+  for(const[dx,dy,n,D,b]of s){const t=dx>0?x+n-cx:dx<0?cx-(x-n+1):cy-(y-n+1);z=Math.min(z,b+Math.min(D,Math.max(0,2*t)))}return z}
+// the floor art of a slope cell: scree darkening down the fall, a lit rim along its crest (where the level top begins); one small picture a cell
+function pmSlopeArt(k){const C=gard._slc||(gard._slc=new Map());let c=C.get(k);if(c)return c;const s=LDG.SD.get(k),e=LDG.E[k],x0=k%W,y0=(k/W)|0;c=document.createElement('canvas');c.width=c.height=16;C.set(k,c);
+  const g=c.getContext('2d'),id=g.createImageData(16,16),Dt=id.data,GC=LDG_GC.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]),BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  for(let py=0;py<16;py++)for(let px=0;px<16;px++){const cx=x0+(px+.5)/16,cy=y0+(py+.5)/16;let f=1,crest=0;
+    for(const[dx,dy,n,D]of s){const t=dx>0?x0+n-cx:dx<0?cx-(x0-n+1):cy-(y0-n+1),r=t/(D/2);if(r<f)f=r;if(r>=1&&t-D/2<1/16+.001)crest=1}
+    const hsh=((Math.imul(px+x0*16,73856093)^Math.imul(py+y0*16,19349663))>>>0)%997/997,o=(px+py*16)*4;
+    if(f>=1){if(crest){Dt.set(GC[4],o);Dt[o+3]=255}continue}
+    /* down the scree: lit near its crest, dark at its foot; stones speckled through it */const v=1+f*2.4+(hsh-.5)*.9,lo=Math.max(0,Math.min(3,Math.floor(v))),q=v-lo>BY[(px&3)+(py&3)*4]/16?Math.min(3,lo+1):lo;
+    Dt.set(GC[hsh>.93&&f>.25?Math.min(4,q+1):q],o);Dt[o+3]=255}
+  g.putImageData(id,0,0);return c}
 // the crag line on the floor along every edge that isn't a south face: dark rock a couple of art px wide on the higher side, its top lit, ragged
 function pmEdgeDraw(i0,i1,j0,j1){if(!LDG||!gard||!gard.pz||!LDG.runs)return;const E=LDG.E,F=LDG.F,u=Math.max(1,Math.round(TS/16)),C=LDG_GC;
+  if(LDG.SD){ctx.imageSmoothingEnabled=false;for(const k of LDG.SD.keys()){const i=k%W,j=(k/W)|0;if(i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;ctx.drawImage(pmSlopeArt(k),X(i),Y(j),16*u,16*u)}}
   for(let j=Math.max(1,j0);j<=Math.min(H-2,j1);j++)for(let i=Math.max(1,i0);i<=Math.min(W-2,i1);i++){const k=i+j*W;if(F[k])continue;const e=E[k],x=X(i),y=Y(j);
-    for(const[d,sx,sy]of[[-1,0,0],[1,15,0],[-W,0,0]]){const q=k+d;if(E[q]>=e||F[q])continue;/* the lower ground is across this edge: the line on this (higher) side */
+    for(const[d,sx,sy]of[[-1,0,0],[1,15,0],[-W,0,0]]){const q=k+d;if(E[q]>=e||F[q])continue;if(LDG.SD&&LDG.SD.has(k)&&LDG.SD.get(k).some(o=>o[0]===(d===1?1:d===-1?-1:0)&&o[1]===(d===-W?-1:0)))continue/* a slope falls that way: drawn above */;/* the lower ground is across this edge: the line on this (higher) side */
       for(let t=0;t<16;t++){const r=Math.sin((i*16+t)*.9+j*3.1)*Math.sin((j*16+t)*.37+i)*1.2,wd=PMH.lip+(r>.5?1:0),px=d===-W?x+t*u:x+(d<0?0:(16-wd)*u),py=d===-W?y:y+t*u;
         ctx.fillStyle=C[0];if(d===-W)ctx.fillRect(px,py,u,wd*u);else ctx.fillRect(px,py,wd*u,u);ctx.fillStyle=C[3];if(d===-W)ctx.fillRect(px,py+wd*u,u,u);else ctx.fillRect(d<0?px+wd*u:px-u,py,u,u)}}}}
 // his own cliff face (paint.assets.cliff, a PNG repeating across the face): laid over the ledge art's rock, keeping its outline and taper
 function pmCliffSkin(R,c,y0){const G=gard,A=G&&G.pz&&G.pm&&G.pm.assets,I=A&&A.cliff&&pmImg(A.cliff);if(!I)return;const g=c.getContext('2d'),w=I.naturalWidth,h=I.naturalHeight,n=R.x1-R.x0+1;g.save();g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=false;
   for(let ci=0;ci<n;ci++){const top=(R.L[ci]+1)*16-y0,bot=top+R.h*16+2,wx=(R.x0+ci)*16;g.save();g.beginPath();g.rect(ci*16,top,16,bot-top);g.clip();for(let yy=top;yy<bot;yy+=h){const ox=-(wx%w);for(let xx=ci*16+ox;xx<ci*16+16;xx+=w)g.drawImage(I,xx,yy)}g.restore()}g.restore()}
+// breathing room (Dec 21): every cliff edge, slope and building wall keeps its plants back so it reads. After all the planting (the fill, the
+// plant brushes, his own plants from the fill), grass and weeds go from the tile right against any change of level (the foot and the top, every
+// side), then thin out over two more tiles, ragged (the grass-fade rule): fewer, shorter tufts nearer the edge. Plants he placed by hand stay.
+function pmBreath(G){const bd=G.pL&&G.pL.bd,L=LDG&&LDG.SD?LDG:null;if(!L&&!bd)return;const Z0=new Uint8Array(N),E=L?L.E:Z0,F=L?L.F:Z0,RP=L?L.RP:Z0,SD=L?L.SD:new Map(),R=3,d=new Float32Array(N).fill(R+1),q=[];
+  const edge=k=>{if(F[k]&&!RP[k])return 1;if(SD.has(k))return 1;const x=k%W;for(const o of[1,-1,W,-W]){const j=k+o;if(j<0||j>=N||(o===1&&x===W-1)||(o===-1&&x===0))continue;if((F[j]&&!RP[j])||E[j]!==E[k]&&!RP[j]&&!RP[k]||bd&&!!bd[j]!==!!bd[k])return 1}return 0};
+  for(let k=0;k<N;k++)if(edge(k)){d[k]=0;q.push(k)}
+  for(let h=0;h<q.length;h++){const k=q[h],x=k%W;for(const[o,c]of[[1,1],[-1,1],[W,1],[-W,1],[W+1,1.41],[W-1,1.41],[-W+1,1.41],[-W-1,1.41]]){const j=k+o,jx=j%W;if(j<0||j>=N||Math.abs(jx-x)>1)continue;const v=d[k]+c;if(v<d[j]&&v<=R){d[j]=v;q.push(j)}}}
+  const hs=(k,s)=>{let v=Math.imul(k*2654435761+s*40503,2246822519)>>>0;v^=v>>>13;return(v&65535)/65536};
+  for(let k=0;k<N;k++){const v=d[k];if(v>R)continue;const f=v<.9?0:Math.max(0,Math.min(1,(v-.9)/(R-.9)+(hs(k,7)-.5)*.45));
+    if(hs(k,3)>f){G.grass[k]=0;if(G.weed)G.weed[k]=0}else{if(G.grass[k]>1&&hs(k,5)>f)G.grass[k]=1;if(G.weed&&G.weed[k]&&hs(k,9)>f*f)G.weed[k]=0}}
+  if(G.cust)G.cust=G.cust.filter(p=>p.pmAdd!=null||p.q.kind!=='plant'||d[Math.floor(p.x)+Math.floor(p.y)*W]>1.5)}
 // PAINTED MAPS: streams past the wall, the map's edge style, fences and low walls, bridges (the map editor's Stream, Edge, Fence and Bridge tools).
 // - A stream drawn on into the wood (or to the map's border) cuts a channel through it: the wall of leaves and the treetops part over its water,
 //   no trunk stands in it, its banks stay the wood's wall (you can't walk them), and the water darkens to black the deeper in it runs.
@@ -10396,7 +10475,7 @@ function pmLinesLay(G,rn,mark){const es=G.pL.es;
   if(es&&es.some(v=>v===2)){const wi=2+FLOORK.indexOf('water');G.wet=G.wet||new Uint8Array(N);for(let k=0;k<N;k++)if(es[k]===2&&!G.pz[k]){flOv[k]=wi;G.wet[k]=1;G.grass[k]=0;if(!solid[k])solid[k]=11}}
   G.fen=[];G.brg=new Uint8Array(N);G.brgs=[];
   for(const Ln of G.pm.lines||[]){if(!Ln.p||Ln.p.length<2)continue;const T=pmTiles(Ln.p);
-    if(Ln.k==='fence'){for(let i=0;i<T.length;i++){const[x,y]=T[i],k=x+y*W;if(x<1||y<1||x>=W-1||y>=H-1)continue;const n=T[i+1];G.fen.push({x,y,st:Ln.st||'wood',dx:n?n[0]-x:0,dy:n?n[1]-y:0,sd:(x*7919+y*31)>>>0});solid[k]=11;G.grass[k]=0;mark(x,y,1,1,0)}}
+    if(Ln.k==='fence'){for(let i=0;i<T.length;i++){const[x,y]=T[i],k=x+y*W;if(x<1||y<1||x>=W-1||y>=H-1)continue;const n=T[i+1],pv=T[i-1];G.fen.push({x,y,st:Ln.st||'wood',dx:n?n[0]-x:0,dy:n?n[1]-y:0,pdx:pv?x-pv[0]:0,pdy:pv?y-pv[1]:0,sd:(x*7919+y*31)>>>0});solid[k]=11;G.grass[k]=0;mark(x,y,1,1,0)}}
     else if(Ln.k==='bridge'){const a=Ln.p[0],b=Ln.p[Ln.p.length-1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,px=Math.round(-dy/l),py=Math.round(dx/l),cells=[];
       for(const[x,y]of T)for(const o of[0,1]){const xx=x+px*o,yy=y+py*o;if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;const k=xx+yy*W;if(!G.brg[k]){G.brg[k]=1;cells.push([xx,yy]);mark(xx,yy,1,1,0)}}G.brgs.push({cells,ns:Math.abs(dy)>Math.abs(dx),sd:(T[0][0]*131+T[0][1])>>>0})}}}
 // the tiles a line runs through, a tile at a time (lines are drawn in 8-way runs on tile centres)
@@ -10418,56 +10497,66 @@ function pmPlankArt(ns){const K='_pl'+(ns?1:0);if(pmPlankArt[K])return pmPlankAr
   for(let b=0;b<4;b++)for(let t=0;t<16;t++){const s=t+b*4,col=(t===3||t===0)?0:((b*7+t*3)%11===0?1:t===1?3:2);g.fillStyle=C[col];if(ns)g.fillRect(t,b*4,1,4);else g.fillRect(b*4,t,4,1)}
   g.fillStyle=C[0];for(let b=0;b<4;b++){if(ns)g.fillRect(0,b*4+3,16,1);else g.fillRect(b*4+3,0,1,16)}return pmPlankArt[K]=c}
 // a fence post and its rails (or a low stone wall) to the next post, in its own small picture; lit like every prop
-function pmFenceArt(st,dx,dy){const K=st+dx+','+dy;const A=pmFenceArt.c||(pmFenceArt.c={});if(A[K])return A[K];const W0=48,H0=46,fx=24,fy=34,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
+function pmFenceArt(st,dx,dy,pdx,pdy,run){const K=st+dx+','+dy+(run?'r'+pdx+','+pdy:'');const A=pmFenceArt.c||(pmFenceArt.c={});if(A[K])return A[K];const W0=48,H0=46,fx=24,fy=34,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
   const ln=(x0,y0,x1,y1,w,col)=>{g.fillStyle=col;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let s=0;s<=n;s++)g.fillRect(Math.round(x0+(x1-x0)*s/n),Math.round(y0+(y1-y0)*s/n),1,w)};
-  if(st==='stone'){/* a low dry-stone wall: rounded stones two courses high along the run */const n=Math.max(1,Math.round(Math.hypot(dx,dy)*3)),S=['#121624','#243048','#3a4a68','#56688a'];for(let r=0;r<2;r++)for(let s=0;s<=n;s++){const t=s/n,x=fx+dx*16*t+(r?2:0)-3,y=fy+dy*16*t-5-r*4;g.fillStyle=S[0];g.fillRect(x-1,y-1,8,6);g.fillStyle=S[1];g.fillRect(x,y,6,4);g.fillStyle=S[2+((s+r)&1)];g.fillRect(x+1,y,4,1)}}
-  else{const C=['#140c06','#3a2412','#6a4422','#946436'];if(dx||dy){ln(fx,fy-11,fx+dx*16,fy+dy*16-11,2,C[1]);ln(fx,fy-11,fx+dx*16,fy+dy*16-11,1,C[2]);ln(fx,fy-5,fx+dx*16,fy+dy*16-5,2,C[1]);ln(fx,fy-5,fx+dx*16,fy+dy*16-5,1,C[2])}
-    g.fillStyle=C[0];g.fillRect(fx-2,fy-15,5,16);g.fillStyle=C[1];g.fillRect(fx-1,fy-14,3,14);g.fillStyle=C[3];g.fillRect(fx-1,fy-14,1,13);g.fillStyle=C[2];g.fillRect(fx-1,fy-15,3,1)}
+  const seg=(fx,fy,dx,dy)=>{if(st==='stone'){/* a low dry-stone wall, waist high (three courses, about the wood fence's height): rounded black-and-blue stones along the run */const n=Math.max(1,Math.round(Math.hypot(dx,dy)*3)),S=['#121624','#243048','#3a4a68','#56688a'];for(let r=0;r<3;r++)for(let s=0;s<=n;s++){const t=s/n,x=fx+dx*16*t+(r&1?2:0)-3,y=fy+dy*16*t-5-r*4;g.fillStyle=S[0];g.fillRect(x-1,y-1,8,6);g.fillStyle=S[1];g.fillRect(x,y,6,4);g.fillStyle=S[2+((s+r)&1)];g.fillRect(x+1,y,4,1)}}
+    else{const C=['#140c06','#3a2412','#6a4422','#946436'];if(dx||dy){ln(fx,fy-11,fx+dx*16,fy+dy*16-11,2,C[1]);ln(fx,fy-11,fx+dx*16,fy+dy*16-11,1,C[2]);ln(fx,fy-5,fx+dx*16,fy+dy*16-5,2,C[1]);ln(fx,fy-5,fx+dx*16,fy+dy*16-5,1,C[2])}
+      g.fillStyle=C[0];g.fillRect(fx-2,fy-15,5,16);g.fillStyle=C[1];g.fillRect(fx-1,fy-14,3,14);g.fillStyle=C[3];g.fillRect(fx-1,fy-14,1,13);g.fillStyle=C[2];g.fillRect(fx-1,fy-15,3,1)}};
+  /* run: this section with the ones before and after it, the shape the torch rim is traced from, so the rim runs along the whole wall's outline and never down the joins between sections */
+  if(run&&(pdx||pdy))seg(fx-pdx*16,fy-pdy*16,pdx,pdy);seg(fx,fy,dx,dy);if(run&&(dx||dy))seg(fx+dx*16,fy+dy*16,0,0);
   return A[K]={c,W0,H0,fx,fy}}
-function pmFenceDraw(f){const A=pmFenceArt(f.st,f.dx,f.dy),u=Math.max(1,Math.round(TS/16)),wx=f.x+.5,wy=f.y+.6;gProp(A.c,A.W0,A.H0,X(wx)-A.fx*u,Y(wy)-A.fy*u,wx,wy,1,false,.5)}
+function pmFenceDraw(f){const A=pmFenceArt(f.st,f.dx,f.dy),R=pmFenceArt(f.st,f.dx,f.dy,f.pdx|0,f.pdy|0,1),u=Math.max(1,Math.round(TS/16)),wx=f.x+.5,wy=f.y+.6;gProp(A.c,A.W0,A.H0,X(wx)-A.fx*u,Y(wy)-A.fy*u,wx,wy,1,false,.5,R.c,false,A.c)/* rim traced from the run, kept to this section's own pixels */}
 // PAINTED MAPS' BUILDINGS (the map editor's Building kit): a footprint painted on layer bd (building n = n), its settings in paint.blds[n-1]:
 //   {name, wh wall height in tiles (2..6; a storey is BLD.floor tiles), wall 'stone'|'plank'|'plaster' (or wimg, his own PNG), roof
 //    'pitched'|'flat'|'cone'|'collapsed'|'none', rm 'slate'|'thatch'|'tile' (or rimg), weather 0..1 (ivy, moss, cracks, rubble),
-//    auto (dressed by the wall rhythm rule), dec [{k, x world column, f storey}] wall decorations, parts [{k 'chimney'|'balcony'|'porch'|'stairs', x, f}]}
+//    auto (dressed by the wall rhythm rule), dec [{k, x world column, f storey}] wall decorations (flat on the south face), parts [{k 'chimney'|
+//    'balcony'|'porch'|'stairs', x, y the tile just outside the wall it stands against (a roof chimney: on the roof), s its side 'n'|'s'|'e'|'w'|'r', f storey}]}
+// Chibi scale (Dec 21, "short and wide"): a door wider than him (30 px), windows squat and centred on his eyes (19 px up), chunky stones, planks,
+// timbers and slates. A storey is BLD.floor levels, the Height brush's own levels. The parts stand out in 3D: a chimney rises past the roof (on the
+// roof or up an outside wall), a balcony juts on its posts, outside stairs climb the wall in steps, a porch is a raised stoop with a step up (heights).
 // Drawn the 3/4 way the walls are: the roof seen from above, lifted by the wall's height, and the south face below it, a tile column at a time in
 // its own row (gBlit, lit like every standing thing). Solid where it stands; doors are shut (they open with the events kit). In the tilted view
 // each footprint tile is a block as tall as the wall (tglHeights: bldH), its faces and top the picture drawn here, standing whole: a building
 // between him and the camera opens the see-through circle round him (tilt-gl.js) rather than being cut down like a castle wall.
-const BLD={floor:3/* tiles a storey */,wh:3,lip:2/* px of eave shadow under the roof's edge */,
-  WALL:{stone:['#0b0e26','#1b2050','#262d68','#141838'],plank:['#0e0906','#2a1c12','#3a281a','#4a3422'],plaster:['#0e0d12','#2a2e44','#363a52','#20140c']},
+const BLD={floor:3/* levels (tiles of wall) a storey */,chim:1.5/* tiles a chimney stands over the roof */,wh:3,lip:2/* px of eave shadow under the roof's edge */,
+  WALL:{stone:['#0b0e26','#1b2050','#262d68','#141838'],plank:['#1c120a','#3a2614','#5a3c20','#7a5430']/* the bridges' boards: whole palette steps */,plaster:['#0e0d12','#3a5e83','#183165','#1c1018']}/* plaster on the palette's own steps (lighter, no checker), dark timbers */,
   ROOF:{slate:['#0a0c18','#14182c','#202844','#2e3a5c'],thatch:['#100c06','#2a2414','#3e3420','#56482a'],tile:['#120808','#2a1414','#43201c','#5a2c24']},
   IVY:['#0a140c','#16301a','#2a4a24','#3e6230']};
 const bldRng=s=>{let a=s>>>0||1;return()=>{a=Math.imul(a^a>>>15,2246822507)^Math.imul(a^a>>>13,3266489909);a^=a>>>16;return(a>>>0)/4294967296}};
 // ---- the built-in surfaces, 64 px square, repeating (exported like any piece's picture, and his own PNG can stand in for them)
 function bldWallTex(k){const C=bldWallTex.c||(bldWallTex.c={});if(C[k])return C[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),P=BLD.WALL[k]||BLD.WALL.stone,rn=bldRng(k.length*977+13),px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
-  if(k==='plank'){for(let x=0;x<64;x+=4){px(x,0,4,64,P[1]);px(x,0,1,64,P[0]);px(x+1,0,1,64,P[rn()<.5?2:3]);for(let y=0;y<64;y++)if(rn()<.06)px(x+2,y,1,1,P[0])}for(let i=0;i<6;i++)px(Math.floor(rn()*16)*4+2,Math.floor(rn()*64),1,2,P[0])/* nail holes, knots */}
-  else if(k==='plaster'){px(0,0,64,64,P[1]);for(let i=0;i<220;i++)px(Math.floor(rn()*64),Math.floor(rn()*64),1,1,rn()<.5?P[2]:P[0]);/* the timber frame: posts, a rail, a brace */for(const x of[0,31])px(x,0,3,64,P[3]);px(0,30,64,3,P[3]);for(let i=0;i<28;i++)px(3+i,3+i,2,2,P[3]);for(const x of[0,31])px(x,0,1,64,P[0])}
-  else{for(let r=0;r<8;r++){const o=(r&1)*8;for(let b=-1;b<4;b++){const x=b*16+o,y=r*8;px(x,y,16,8,P[0]);px(x+1,y+1,14,6,P[1]);px(x+1,y+1,14,1,P[2]);if(rn()<.3)px(x+2+Math.floor(rn()*11),y+2+Math.floor(rn()*4),2,1,P[3])}}}
+  if(k==='plank'){for(let x=0;x<64;x+=8){px(x,0,8,64,P[1]);px(x,0,2,64,P[0]);px(x+2,0,1,64,P[rn()<.5?2:3]);for(let y=0;y<64;y++)if(rn()<.05)px(x+3+Math.floor(rn()*4),y,1,1,P[0])}for(let i=0;i<5;i++){const x=Math.floor(rn()*8)*8+4,y=Math.floor(rn()*60);px(x,y,2,3,P[0])}/* knots */for(let x=0;x<64;x+=8)for(const y of[10,42]){px(x+3,y,2,2,P[0])}/* nails */}
+  else if(k==='plaster'){px(0,0,64,64,P[1]);for(let i=0;i<70;i++)px(Math.floor(rn()*64),Math.floor(rn()*64),2,1,P[2]);/* the timber frame, thick: posts, a rail, a brace */for(const x of[0,32])px(x,0,6,64,P[3]);px(0,28,64,6,P[3]);for(let i=0;i<22;i++)px(6+i,6+i,5,5,P[3]);for(const x of[0,32])px(x+5,0,1,64,P[0]);px(0,33,64,1,P[0])}
+  else{/* big chunky stones: four courses, each its own run of blocks 18 to 26 px long, joins never lined up */for(let r=0;r<4;r++){const y=r*16;let x=-Math.floor(rn()*12);const xs=[];while(x<64){xs.push(x);x+=18+Math.floor(rn()*9)}
+    for(let i=0;i<xs.length;i++){const a=xs[i],b=i+1<xs.length?xs[i+1]:xs[0]+64;for(const o of[0,64]){const x0=a+o,w=b-a;px(x0,y,w,16,P[0]);px(x0+1,y+1,w-2,14,P[1]);px(x0+1,y+1,w-2,2,P[2]);px(x0+1,y+13,w-2,2,P[3]);if(rn()<.35)px(x0+3+Math.floor(rn()*(w-8)),y+5+Math.floor(rn()*6),3,2,P[3])}}}}
   return C[k]=c}
 function bldRoofTex(k){const C=bldRoofTex.c||(bldRoofTex.c={});if(C[k])return C[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),P=BLD.ROOF[k]||BLD.ROOF.slate,rn=bldRng(k.length*131+7),px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
-  px(0,0,64,64,P[1]);if(k==='thatch'){for(let i=0;i<500;i++){const x=Math.floor(rn()*64),y=Math.floor(rn()*64);px(x,y,1,2+Math.floor(rn()*3),P[rn()<.4?3:rn()<.6?2:0])}for(let y=0;y<64;y+=8)px(0,y,64,1,P[0])}
-  else{const bw=k==='tile'?6:8;for(let r=0;r<16;r++){const o=(r&1)*bw/2;for(let x=-bw;x<64;x+=bw){px(x+o,r*4,bw,4,P[0]);px(x+o+1,r*4,bw-2,3,P[rn()<.25?2:1]);px(x+o+1,r*4,bw-2,1,P[k==='tile'?3:2])}}}
+  px(0,0,64,64,P[1]);if(k==='thatch'){for(let i=0;i<300;i++){const x=Math.floor(rn()*64),y=Math.floor(rn()*64);px(x,y,2,3+Math.floor(rn()*4),P[rn()<.4?3:rn()<.6?2:0])}for(let y=0;y<64;y+=16){px(0,y,64,2,P[0])}}
+  else{const bw=k==='tile'?8:16,rh=8;for(let r=0;r<64/rh;r++){const o=(r&1)*bw/2;for(let x=-bw;x<64;x+=bw){px(x+o,r*rh,bw,rh,P[0]);px(x+o+1,r*rh,bw-2,rh-2,P[rn()<.25?2:1]);px(x+o+1,r*rh,bw-2,2,P[k==='tile'?3:2])}}}/* thick slates and tiles */
   return C[k]=c}
 const bldSrcW=B=>B.wimg&&pmImg(B.wimg)||bldWallTex(B.wall||'stone'),bldSrcR=B=>B.rimg&&pmImg(B.rimg)||bldRoofTex(B.rm||'slate');
 // ---- wall decorations: little pictures snapped to a tile column and a storey, never stretched. lift: art px from the storey's floor to its foot
-const BLD_DEC={door:{w:16,h:34,lift:0}/* taller than him: only doorways and walls go past his hood */,window:{w:12,h:16,lift:17},stained:{w:12,h:16,lift:17},broken:{w:12,h:16,lift:17},shutters:{w:18,h:16,lift:17},sign:{w:16,h:9,lift:30},crack:{w:12,h:14,lift:6},vent:{w:8,h:5,lift:40},lantern:{w:5,h:9,lift:22}};
+const BLD_DEC={door:{w:30,h:36,lift:0}/* wider than him and a little taller: he fits through it */,window:{w:18,h:14,lift:12}/* squat, centred on his eyes (19 px up): you can look through */,stained:{w:18,h:14,lift:12},broken:{w:18,h:14,lift:12},shutters:{w:28,h:14,lift:12},sign:{w:22,h:12,lift:38},crack:{w:14,h:16,lift:6},vent:{w:10,h:6,lift:40},lantern:{w:7,h:11,lift:26}};
+// a window's panes (art px, x from its left, z up from its foot): where the torch's light catches the glass (winGlint, the abbey's own)
+const BLD_PANES=[[3,3,5,4],[10,3,5,4],[3,8,5,4],[10,8,5,4]];
 function bldDecArt(k,B){const K=k+(k==='door'||k==='shutters'?B.wall:'');const C=bldDecArt.c||(bldDecArt.c={});if(C[K])return C[K];
   if(k.startsWith('c:')){const Q=pcFind(gard,k.slice(2)),I=Q&&pmImg(Q.img);if(!I)return null;if(C[K]&&C[K].u===Q.img)return C[K];const c=document.createElement('canvas');c.width=I.naturalWidth;c.height=I.naturalHeight;const g=c.getContext('2d');g.drawImage(I,0,0);const id=g.getImageData(0,0,c.width,c.height),D=id.data;for(let q=0;q<D.length;q+=4)if(D[q]>240&&D[q+1]<16&&D[q+2]>240){D[q]=3;D[q+1]=4;D[q+2]=10;D[q+3]=255}/* his hole colour: the dark inside */g.putImageData(id,0,0);return C[K]={c,w:c.width,h:c.height,lift:Q.lift??12,u:Q.img}}
-  const S=BLD_DEC[k];if(!S)return null;const c=document.createElement('canvas');c.width=S.w;c.height=S.h;const g=c.getContext('2d'),px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},Wd=['#0e0906','#2a1c12','#3a281a','#4a3422'],St=BLD.WALL.stone,K0='#03040a';
-  if(k==='door'){/* shut: planks under a rounded head, two iron bands, a ring */px(0,3,16,31,St[0]);px(2,1,12,3,St[0]);px(4,0,8,1,St[0]);px(1,4,14,30,Wd[1]);px(3,2,10,2,Wd[1]);for(let x=4;x<15;x+=3)px(x,3,1,31,Wd[0]);px(1,4,1,30,Wd[3]);for(const y of[9,27])px(1,y,14,1,'#2a2a34');px(11,18,2,2,'#4a4a58');px(0,3,1,31,St[2])}
-  else if(k==='window'||k==='stained'||k==='broken'){/* a deep opening, its reveal, the sill stone out below */px(0,1,12,14,St[0]);px(2,0,8,1,St[0]);px(1,2,10,12,K0);px(3,1,6,1,K0);px(1,2,1,12,St[3]);px(5,1,2,13,St[3]);px(1,8,10,1,St[3]);px(0,14,12,2,St[2]);px(0,15,12,1,St[0]);
-    if(k==='stained'){const G=['#3a1c34','#1c2c4a','#2c3a1c','#4a3414'];for(let y=2;y<14;y++)for(let x=2;x<11;x++)if(x!==5&&x!==6&&y!==8)px(x,y,1,1,G[((x>>1)+(y>>1))&3])}
-    if(k==='broken'){px(7,3,3,3,St[1]);px(2,10,2,3,St[1]);px(8,11,2,2,St[0])}}
-  else if(k==='shutters'){px(3,0,12,15,St[0]);px(4,1,10,13,K0);px(4,7,10,1,St[3]);for(const x of[0,15]){px(x,0,3,15,Wd[1]);px(x,0,1,15,Wd[0]);px(x,4,3,1,Wd[0]);px(x,10,3,1,Wd[0])}px(3,14,12,2,St[2])}
-  else if(k==='sign'){px(7,0,1,2,Wd[0]);px(0,2,16,7,Wd[0]);px(1,3,14,5,Wd[2]);px(3,5,10,1,Wd[0])}
-  else if(k==='crack'){let x=6,y=0;for(;y<14;y++){px(x,y,1,1,K0);if(y%3===2)x+=y%2?1:-1;if(y===6){px(x+1,y,1,1,K0);px(x+2,y+1,1,1,K0);px(x+3,y+1,1,1,K0)}}}
-  else if(k==='vent'){px(0,0,8,5,St[0]);for(let x=1;x<7;x+=2)px(x,1,1,3,K0)}
-  else if(k==='lantern'){px(2,0,1,2,'#3a3a46');px(0,2,5,6,'#2a2a34');px(1,3,3,4,'#121218')/* unlit */;px(1,8,3,1,'#2a2a34')}
+  const S=BLD_DEC[k];if(!S)return null;const c=document.createElement('canvas');c.width=S.w;c.height=S.h;const g=c.getContext('2d'),px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},Wd=BLD.WALL.plank,St=BLD.WALL.stone,K0='#03040a';
+  if(k==='door'){/* shut, chunky: wide planks under a round head in a thick stone surround, two iron bands, a big ring */for(let y=0;y<36;y++){const r=y<6?Math.round(Math.sqrt(Math.max(0,36-(6-y)**2))*15/6):15;px(15-r,y,r*2,1,St[0])}
+    for(let y=2;y<36;y++){const r=y<7?Math.round(Math.sqrt(Math.max(0,25-(7-y)**2))*12/5):12;if(r>0){px(15-r,y,r*2,1,Wd[1])}}for(let x=5;x<27;x+=5)px(x,3,1,33,Wd[0]);px(3,6,1,30,Wd[3]);for(const y of[11,28])px(3,y,24,2,'#2a2a34');px(21,19,3,3,'#4a4a58');px(22,20,1,1,K0);px(0,8,2,28,St[2])}
+  else if(k==='window'||k==='stained'||k==='broken'){/* a deep squat opening: thick stone frame, a cross of mullion and transom, a heavy sill */px(0,0,18,13,St[0]);px(1,1,16,11,St[2]);px(3,2,12,9,K0);px(8,2,2,9,St[3]);px(3,6,12,1,St[3]);px(0,11,18,3,St[2]);px(0,13,18,1,St[0]);
+    if(k==='stained'){const G=['#3a1c34','#1c2c4a','#2c3a1c','#4a3414'];for(const[x0,y0,w,h]of BLD_PANES)for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)px(x,y,1,1,G[((x>>1)+(y>>1))&3])}
+    if(k==='broken'){px(4,3,3,2,St[1]);px(11,8,3,2,St[1]);px(12,3,2,1,St[0])}}
+  else if(k==='shutters'){px(5,0,18,13,St[0]);px(6,1,16,11,St[2]);px(8,2,12,9,K0);px(13,2,2,9,St[3]);px(5,11,18,3,St[2]);for(const x of[0,23]){px(x,0,5,13,Wd[1]);px(x,0,1,13,Wd[0]);px(x+4,0,1,13,Wd[0]);px(x,3,5,1,Wd[0]);px(x,9,5,1,Wd[0])}}
+  else if(k==='sign'){px(10,0,2,3,Wd[0]);px(0,3,22,9,Wd[0]);px(1,4,20,7,Wd[2]);px(1,4,20,1,Wd[3]);px(4,7,14,2,Wd[0])}
+  else if(k==='crack'){let x=7,y=0;for(;y<16;y++){px(x,y,2,1,K0);if(y%3===2)x+=y%2?1:-1;if(y===7){px(x+2,y,1,1,K0);px(x+3,y+1,2,1,K0)}}}
+  else if(k==='vent'){px(0,0,10,6,St[0]);for(let x=1;x<9;x+=3)px(x,1,2,4,K0)}
+  else if(k==='lantern'){px(3,0,1,2,'#3a3a46');px(0,2,7,8,'#2a2a34');px(1,3,5,6,'#121218')/* unlit */;px(1,10,5,1,'#2a2a34')}
   return C[K]={c,w:c.width,h:c.height,lift:S.lift}}
 // the wall rhythm rule: a door in the middle of the longest stretch of the south face, then each storey's windows spread so the gaps between
 // them and at the stretch's ends are even, snapped to whole tile columns
 function bldAuto(B){const out=[],runs=[];let r=null;for(let x=B.x0;x<=B.x1;x++){const s=B.south[x];if(s!=null&&r&&r.ys===s&&r.x1===x-1)r.x1=x;else if(s!=null){r={x0:x,x1:x,ys:s};runs.push(r)}}
-  if(!runs.length)return out;const L=runs.reduce((a,b)=>b.x1-b.x0>a.x1-a.x0?b:a),dx=Math.floor((L.x0+L.x1)/2);out.push({k:'door',x:dx,f:0});if(B.wh>=3)out.push({k:'lantern',x:Math.min(L.x1,dx+1),f:0});
+  if(!runs.length)return out;const L=runs.reduce((a,b)=>b.x1-b.x0>a.x1-a.x0?b:a),dx=Math.floor((L.x0+L.x1)/2);out.push({k:'door',x:dx,f:0});if(B.wh>=3&&dx+2<=L.x1)out.push({k:'lantern',x:dx+2,f:0});
   const fl=Math.max(1,Math.floor(B.wh/BLD.floor+.34));for(let f=0;f<fl;f++)for(const R of runs){const len=R.x1-R.x0+1;let cols=[];for(let x=R.x0;x<=R.x1;x++)if(!(f===0&&R===L&&Math.abs(x-dx)<=1))cols.push(x);const n=Math.min(cols.length,Math.max(0,Math.floor((len+1)/3)-(f===0&&R===L?1:0)));
     const pk=new Set();for(let i=0;i<n;i++){const t=R.x0+(i+1)*len/(n+1)-.5;let b=null;for(const x of cols)if(!pk.has(x)&&(b==null||Math.abs(x-t)<Math.abs(b-t)))b=x;if(b!=null){pk.add(b);out.push({k:f===0&&B.wall==='plank'?'shutters':'window',x:b,f})}}}
   return out}
@@ -10477,14 +10566,23 @@ function pmBldLay(G,mark){const A=G.pL&&G.pL.bd;G.bldA=[];G.bldH=null;if(!A||!A.
     for(const k of cells){const x=k%W,y=(k/W)|0;B.x0=Math.min(B.x0,x);B.y0=Math.min(B.y0,y);B.x1=Math.max(B.x1,x);B.y1=Math.max(B.y1,y);solid[k]=11;G.grass[k]=0;if(G.weed)G.weed[k]=0;G.bldH[k]=B.wh;mark(x,y,1,1,1)}
     for(let x=B.x0;x<=B.x1;x++){let ya=null;for(let y=B.y0;y<=B.y1+1;y++){const on=B.M.has(x+y*W);if(on&&ya==null)ya=y;if(!on&&ya!=null){B.seg.push({x,ya,ys:y-1});B.south[x]=Math.max(B.south[x]??-1,y-1);ya=null}}}
     for(let x=B.x0;x<=B.x1;x++)for(let y=B.y1+1;y<=B.y1+2&&y<H;y++){const k=x+y*W;if(B.south[x]!=null&&!solid[k]){G.grass[k]=Math.min(G.grass[k],1);if(G.weed)G.weed[k]=0}}/* short turf at the foot: nothing tall in front of the doors */
-    mark(B.x0,B.y1+1,B.x1-B.x0+1,3,0)/* no tree right in front of it */;B.decs=(B.auto!==0?bldAuto(B):[]).concat(B.dec||[]);G.bldA.push(B)})}
+    mark(B.x0,B.y1+1,B.x1-B.x0+1,3,0)/* no tree right in front of it */;B.decs=(B.auto!==0?bldAuto(B):[]).concat(B.dec||[]);bldParts(G,B,A,mark);G.bldA.push(B)})}
+// the parts that stick out: each a block of its own (solid, as tall as it stands: the tilted view builds it like the walls), the porch raised ground
+// (one level up, a step up at its front: walked like any ledge). Old maps' parts (no y, no side) go on the south face at their column.
+function bldParts(G,B,A,mark){B.pc=[];const wh=B.wh,eAt=k=>G.pL&&G.pL.h?G.pL.h[k]%10:0,free=k=>k>=0&&k<N&&!A[k]&&!solid[k];
+  for(const Pt of B.parts||[]){let{k,x,y,s,f}=Pt;if(s==null){if(k==='chimney'){s='r';y=null;for(let yy=B.y0;yy<=B.y1;yy++)if(B.M.has(x+yy*W)){y=yy;break}}else{s='s';y=B.south[x]!=null?B.south[x]+1:null}}if(y==null||x<1||y<1||x>=W-1||y>=H-1)continue;
+    const cells=[];if(k==='chimney')cells.push([x,y,wh+BLD.chim]);else if(k==='balcony')cells.push([x,y,Math.min(wh,Math.max(1,f||1)*BLD.floor)+.35]);
+    else if(k==='stairs'){const ax=s==='s'||s==='n'?-1:0,ay=s==='e'||s==='w'?-1:0;for(let i=0;i<BLD.floor;i++)cells.push([x+ax*i,y+ay*i,BLD.floor-i])}
+    else if(k==='porch'){/* a stoop three tiles wide, a level up, the middle of its front a step (a ramp) */if(s!=='s')continue;G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h;for(let a=-1;a<=1;a++){const q=x+a+y*W;if(!free(q))continue;const e=Hh[q]%10;Hh[q]=Math.min(5,e+1)+(a===0?10:0);G.grass[q]=0;if(G.weed)G.weed[q]=0}B.porch={x,y};continue}
+    for(const[cx,cy,h]of cells){const q=cx+cy*W;if(s==='r'?!B.M.has(q):!free(q))continue;solid[q]=11;G.bldH[q]=h;G.grass[q]=0;if(G.weed)G.weed[q]=0;mark(cx,cy,1,1,1);B.pc.push({k,x:cx,y:cy,h,s,in:s==='r'})}}
+  /* the picture's bounds: the footprint, its wall's height and every part */B.cx0=B.x0;B.cx1=B.x1;B.cy0=B.y0-wh;B.cy1=B.y1+1;for(const c of B.pc){B.cx0=Math.min(B.cx0,c.x);B.cx1=Math.max(B.cx1,c.x);B.cy0=Math.min(B.cy0,Math.floor(c.y-c.h));B.cy1=Math.max(B.cy1,c.y+1)}}
 // ---- the picture: the whole building once, in art px: its top-left is world (x0, y0 - wh)
-function bldArt(B){if(B.art)return B.art;const wh=B.wh,Wc=(B.x1-B.x0+1)*16,Hc=(B.y1-B.y0+1+wh)*16,c=document.createElement('canvas');c.width=Wc;c.height=Hc;const g=c.getContext('2d'),rn=bldRng(B.sd),wt=bldSrcW(B),rt=bldSrcR(B),on=(x,y)=>B.M.has(x+y*W),
+function bldArt(B){if(B.art)return B.art;const wh=B.wh,OX=x=>(x-B.cx0)*16,OY=y=>Math.round((y-B.cy0)*16),Wc=(B.cx1-B.cx0+1)*16,Hc=OY(B.cy1),c=document.createElement('canvas');c.width=Wc;c.height=Hc;const g=c.getContext('2d'),rn=bldRng(B.sd),wt=bldSrcW(B),rt=bldSrcR(B),on=(x,y)=>B.M.has(x+y*W),
     px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},tile=(src,x,y,w,h,ox,oy)=>{const tw=src.width||src.naturalWidth,th=src.height||src.naturalHeight;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();for(let yy=y-((oy%th)+th)%th;yy<y+h;yy+=th)for(let xx=x-((ox%tw)+tw)%tw;xx<x+w;xx+=tw)g.drawImage(src,xx,yy);g.restore()},
     shade=(x,y,w,h,a)=>{if(a>0){g.fillStyle=`rgba(2,3,10,${a})`;g.fillRect(x,y,w,h)}},WP=BLD.WALL[B.wall]||BLD.WALL.stone,K0='#03040a',w8=Math.max(0,Math.min(1,B.weather||0));
   const ew=B.x1-B.x0+1,eh=B.y1-B.y0+1,ridgeEW=ew>=eh,rc=ridgeEW?(B.y0+B.y1+1)/2:(B.x0+B.x1+1)/2,cx=(B.x0+B.x1+1)/2,cy=(B.y0+B.y1+1)/2,rf=B.roof||'pitched';
   // the roof (or the open top), cell by cell, a pixel's shade by the roof's slope
-  for(const k of B.M){const x=k%W,y=(k/W)|0,ox=(x-B.x0)*16,oy=(y-B.y0)*16;
+  for(const k of B.M){const x=k%W,y=(k/W)|0,ox=OX(x),oy=OY(y-wh);
     if(rf==='none'){px(ox,oy,16,16,K0);continue}
     tile(rt,ox,oy,16,16,x*16,y*16);
     for(let q=0;q<16;q++)for(let p=0;p<16;p+=1){const wx=x+(p+.5)/16,wy=y+(q+.5)/16;let a=0;
@@ -10497,32 +10595,37 @@ function bldArt(B){if(B.art)return B.art;const wh=B.wh,Wc=(B.x1-B.x0+1)*16,Hc=(B
     if(rf==='collapsed'&&gVN(x*.9,y*.9,B.sd%997)>.55){/* fallen in: the dark inside, a beam or two across it */px(ox+2,oy+2,12,12,K0);px(ox+1,oy+4,2,8,K0);const Wd=BLD.WALL.plank;for(let i=0;i<14;i++)px(ox+1+i,oy+3+Math.floor(i*.6),2,2,Wd[2])}
     if(w8>0&&(rf!=='none')){for(let i=0;i<Math.round(w8*10);i++){const p=Math.floor(rn()*16),q=Math.floor(rn()*16),edge=!B.M.has(k+W)||!B.M.has(k-1)||!B.M.has(k+1);if(edge||rn()<.3)px(ox+p,oy+q,1+Math.floor(rn()*2),1,BLD.IVY[1+Math.floor(rn()*2)])}}/* moss */}
   // the south faces: the wall's surface, dark under the eaves, grime rising from the foot
-  for(const s of B.seg){const ox=(s.x-B.x0)*16,top=(s.ys+1-B.y0)*16,hh=wh*16;tile(wt,ox,top,16,hh,s.x*16,0);px(ox,top,16,BLD.lip,K0);shade(ox,top+BLD.lip,16,2,.5);
+  for(const s of B.seg){const ox=OX(s.x),top=OY(s.ys+1-wh),hh=wh*16;tile(wt,ox,top,16,hh,s.x*16,0);px(ox,top,16,BLD.lip,K0);shade(ox,top+BLD.lip,16,2,.5);
     for(let q=0;q<8;q++)for(let p=0;p<16;p++)if((8-q)*2>PMG_B[(p&3)+(q&3)*4]+(gVN((s.x*16+p)*.3,q*.3,41)*8))px(ox+p,top+hh-8+q,1,1,K0);/* grime */
     if(!on(s.x-1,s.ys)||B.south[s.x-1]!==s.ys)px(ox,top,1,hh,K0);if(!on(s.x+1,s.ys)||B.south[s.x+1]!==s.ys)px(ox+15,top,1,hh,K0)/* the corners */}
   // its decorations and the parts that stick out, then the weather
   const face=x=>B.seg.filter(s=>s.x===x).reduce((a,b)=>!a||b.ys>a.ys?b:a,null);
-  for(const D of B.decs){const s=face(D.x);if(!s)continue;const A=bldDecArt(D.k,B);if(!A)continue;const base=(s.ys+1-B.y0)*16+wh*16-(D.f||0)*BLD.floor*16-A.lift,y=base-A.h;if(y<(s.ys+1-B.y0)*16+BLD.lip+1)continue;g.drawImage(A.c,(D.x-B.x0)*16+8-Math.floor(A.w/2),y)}
-  for(const Pt of B.parts||[]){const s=face(Pt.x),xx=(Pt.x-B.x0)*16;const Wd=BLD.WALL.plank;
-    if(Pt.k==='chimney'){/* on the roof over that column, a stack of the wall's stone with a black mouth */let ry=null;for(let y=B.y0;y<=B.y1;y++)if(on(Pt.x,y)){ry=(ridgeEW?Math.floor(rc)-1:y)-B.y0;break}if(ry==null)continue;const y=Math.max(0,ry*16-6);tile(wt,xx+4,y,9,16,0,0);px(xx+4,y,9,1,WP[2]);px(xx+5,y+1,7,2,K0);px(xx+4,y,1,16,K0);px(xx+12,y,1,16,K0);shade(xx+4,y+12,9,4,.5)}
-    if(!s)continue;const fb=(s.ys+1-B.y0)*16+wh*16;
-    if(Pt.k==='balcony'){const y=fb-(Pt.f||1)*BLD.floor*16;px(xx-6,y-2,28,4,Wd[1]);px(xx-6,y-2,28,1,Wd[3]);px(xx-6,y+2,28,1,K0);for(let p=-6;p<22;p+=4)px(xx+p,y-11,1,9,Wd[2]);px(xx-6,y-12,28,2,Wd[2]);shade(xx-6,y+3,28,3,.6)}
-    else if(Pt.k==='porch'){const y=fb-30;px(xx-6,y,28,3,Wd[1]);px(xx-6,y,28,1,Wd[3]);for(const p of[-5,19]){px(xx+p,y+3,2,27,Wd[1]);px(xx+p,y+3,1,27,Wd[3])}shade(xx-4,y+3,24,4,.5)}
-    else if(Pt.k==='stairs'){/* up the face to the next storey's door, beside it */const up=BLD.floor*16,n=Math.floor(up/4);for(let i=0;i<n;i++){const x=xx-10+i*2,y=fb-i*4-4;px(x,y,8,4,WP[1]);px(x,y,8,1,WP[2]);px(x,y+3,8,1,K0)}const d=bldDecArt('door',B);if(d)g.drawImage(d.c,xx+16,fb-up-d.h)}}
-  if(w8>0)for(const s of B.seg){const ox=(s.x-B.x0)*16,top=(s.ys+1-B.y0)*16,hh=wh*16;
+  for(const D of B.decs){const s=face(D.x);if(!s)continue;const A=bldDecArt(D.k,B);if(!A)continue;const base=OY(s.ys+1)-(D.f||0)*BLD.floor*16-A.lift,y=base-A.h;if(y<OY(s.ys+1-wh)+BLD.lip+1)continue;g.drawImage(A.c,OX(D.x)+8-Math.floor(A.w/2),y)}
+  /* the parts: each block's top and south face, the porch's roof and posts over the door */const Wd=BLD.WALL.plank,St=BLD.WALL.stone;
+  for(const c of B.pc){const ox=OX(c.x),tp=OY(c.y-c.h),fb=OY(c.y+1),ft=OY(c.y+1-c.h),fe=c.in?OY(c.y+1-wh):fb/* a roof chimney's face only above the roof */;
+    if(c.k==='chimney'){tile(wt,ox+2,ft,12,fe-ft,c.x*16,0);px(ox+2,ft,1,fe-ft,K0);px(ox+13,ft,1,fe-ft,K0);shade(ox+2,fe-4,12,4,.5);px(ox+1,tp+2,14,12,WP[0]);px(ox+2,tp+3,12,10,WP[2]);px(ox+4,tp+5,8,6,K0)/* its mouth */;px(ox+1,ft-2,14,3,WP[2]);px(ox+1,ft,14,1,K0)}
+    else if(c.k==='balcony'){/* the floor on two posts, a rail round it; under it in shadow */px(ox,tp,16,16,Wd[1]);for(let q=0;q<16;q+=4)px(ox,tp+q,16,1,Wd[0]);px(ox,ft,16,4,Wd[2]);px(ox,ft,16,1,Wd[3]);px(ox,ft+4,16,1,K0);px(ox,ft+5,16,fb-ft-5,K0);for(const p of[1,13]){px(ox+p,ft+5,2,fb-ft-5,Wd[1]);px(ox+p,ft+5,1,fb-ft-5,Wd[3])}
+      px(ox,tp-10,16,2,Wd[2]);for(let p=0;p<16;p+=4)px(ox+p,tp-8,1,8,Wd[2]);px(ox,ft-10,16,2,Wd[2]);for(let p=1;p<16;p+=4)px(ox+p,ft-8,2,8,Wd[1])}
+    else if(c.k==='stairs'){/* a stone step: lit tread, the riser below */px(ox,tp,16,16,St[2]);px(ox,tp,16,2,St[3]);px(ox,tp+15,16,1,St[0]);tile(wt,ox,ft,16,fb-ft,c.x*16,0);px(ox,ft,16,2,St[2]);px(ox,ft,1,fb-ft,K0);px(ox+15,ft,1,fb-ft,K0)}}
+  if(B.porch){const s=face(B.porch.x);if(s){const xx=OX(B.porch.x),y=OY(s.ys+1)-40;px(xx-16,y,48,4,Wd[1]);px(xx-16,y,48,1,Wd[3]);px(xx-16,y+4,48,1,K0);for(const p of[-15,29]){px(xx+p,y+5,3,35,Wd[1]);px(xx+p,y+5,1,35,Wd[3])}shade(xx-14,y+5,44,5,.5)}}
+  if(w8>0)for(const s of B.seg){const ox=OX(s.x),top=OY(s.ys+1-wh),hh=wh*16;
     if(gVN(s.x*.5,s.ys*.5,B.sd%991+3)<w8){/* ivy climbing from the foot */const ht=Math.round(hh*(.3+.7*w8)*(.5+.5*gVN(s.x*.8,1,B.sd%989)));for(let i=0;i<ht*2;i++){const q=hh-1-Math.floor(rn()*ht),p=Math.floor(rn()*16)+Math.round(Math.sin(q*.3)*2);if(p<0||p>15)continue;px(ox+p,top+q,1+Math.floor(rn()*2),1,BLD.IVY[q>hh-ht/2?1+Math.floor(rn()*3):Math.floor(rn()*3)])}}
     if(rn()<w8*.6){let x=ox+3+Math.floor(rn()*10),y=top+BLD.lip+2+Math.floor(rn()*hh/3);for(let i=0;i<10+rn()*12;i++){px(x,y,1,1,K0);y++;x+=rn()<.3?(rn()<.5?-1:1):0}}/* a crack */
     if(rn()<w8){for(let i=0;i<3;i++){const p=Math.floor(rn()*13);px(ox+p,top+hh-3,3,3,WP[0]);px(ox+p+1,top+hh-3,2,1,WP[2])}}/* rubble at its foot */}
   const ok=(!B.wimg||pmImg(B.wimg))&&(!B.rimg||pmImg(B.rimg))&&B.decs.every(D=>!D.k.startsWith('c:')||bldDecArt(D.k,B));if(ok)B.art=c/* his pictures still loading: made again next time */;return c}
 // a tile column of it, in that column's own row (top-down and the tilted view's ground picture)
 function pmBldDrawRow(j,i0,i1){const G=gard;if(!G||!G.bldA||!G.bldA.length)return;const u=Math.max(1,Math.round(TS/16));
-  for(const B of G.bldA){if(B.x1<i0-2||B.x0>i1+2)continue;let c=null;for(const s of B.seg){if(s.ys!==j||s.x<i0-1||s.x>i1+1)continue;c=c||bldArt(B);const dx=X(B.x0),dy=Y(B.y0-B.wh),bb=[(s.x-B.x0)*16,(s.ya-B.y0)*16,16,(s.ys-s.ya+1+B.wh)*16];
-    gTarget(s.x,s.x+1,s.ya-B.wh,s.ys+1,1);gBlit(c,c.width,c.height,dx,dy,s.x+.5,s.ys+1,0,B.wh,B.wall!=='stone',.5,bb)}}}
+  for(const B of G.bldA){if(B.cx1<i0-2||B.cx0>i1+2)continue;let c=null;const dx=X(B.cx0),dy=Y(B.cy0),blit=(x,top,ys,h)=>{c=c||bldArt(B);const bb=[(x-B.cx0)*16,Math.round((top-B.cy0)*16),16,Math.round((ys+1-top)*16)];gTarget(x,x+1,top,ys+1,1);gBlit(c,c.width,c.height,dx,dy,x+.5,ys+1,0,h,false,false,bb)};
+    for(const s of B.seg){if(s.ys!==j||s.x<i0-1||s.x>i1+1)continue;let top=s.ya-B.wh,h=B.wh;for(const q of B.pc)if(q.in&&q.x===s.x){top=Math.min(top,q.y-q.h);h=Math.max(h,q.h)}blit(s.x,top,s.ys,h);bldGlint(B,s)}
+    for(const q of B.pc)if(!q.in&&q.y===j&&q.x>=i0-1&&q.x<=i1+1)blit(q.x,q.y-q.h,q.y,q.h)}}
+// the windows catch his torch the way the abbey's do (winGlint, src/props/wall-decor.js): each pane where the flame would mirror toward you
+function bldGlint(B,s){if(UNLIT)return;const u=Math.max(1,Math.round(TS/16));for(const D of B.decs){if(D.x!==s.x||(D.k!=='window'&&D.k!=='broken'&&D.k!=='shutters'))continue;const S=BLD_DEC[D.k],ox=D.k==='shutters'?5:0,lift=(D.f||0)*BLD.floor*16+S.lift,x0=D.x+.5-S.w/32;
+  winGlint(BLD_PANES.filter((p,n)=>D.k!=='broken'||n!==0&&n!==3).map(([px,py,pw,ph])=>[px+ox,lift+(14-(py+ph)),pw,ph]),x0,s.ys+1,X(x0),Y(s.ys+1),u)}}
 // the studio's example: a clearing with three buildings (stone, plank, plaster), one of each roof, dressed by the rule
-function bldDemo(){const d=edNew(40,40),Wd=d.W,lay={bd:new Uint8Array(d.W*d.H)},Z=pmDecode(d.paint.z,Wd*d.H);for(let y=PM_M+2;y<d.H-PM_M-2;y++)for(let x=PM_M+2;x<Wd-PM_M-2;x++)Z[x+y*Wd]=2;
+function bldDemo(raw){const d=edNew(40,40),Wd=d.W,lay={bd:new Uint8Array(d.W*d.H)},Z=pmDecode(d.paint.z,Wd*d.H);for(let y=PM_M+2;y<d.H-PM_M-2;y++)for(let x=PM_M+2;x<Wd-PM_M-2;x++)Z[x+y*Wd]=2;
   const put=(n,x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)lay.bd[x+y*Wd]=n};put(1,PM_M+5,PM_M+6,7,4);put(2,PM_M+16,PM_M+6,5,5);put(3,PM_M+25,PM_M+7,4,4);
-  d.paint.z=pmEncode(Z);d.paint.L={bd:pmRle(lay.bd)};d.paint.blds=[{name:'Chapel',wh:5,wall:'stone',roof:'pitched',rm:'slate',weather:.4,parts:[{k:'chimney',x:PM_M+10}]},{name:'Cottage',wh:3,wall:'plaster',roof:'collapsed',rm:'thatch',weather:.8,parts:[{k:'porch',x:PM_M+18}]},{name:'Tower',wh:6,wall:'plank',roof:'cone',rm:'tile',weather:.2,parts:[{k:'balcony',x:PM_M+26,f:1}]}];
-  d.start=[PM_M+14.5,PM_M+16.5];return levelIn(d)}
+  d.paint.z=pmEncode(Z);d.paint.L={bd:pmRle(lay.bd)};d.paint.blds=[{name:'Chapel',wh:6,wall:'stone',roof:'pitched',rm:'slate',weather:.4,parts:[{k:'chimney',x:PM_M+12,y:PM_M+8,s:'e'},{k:'chimney',x:PM_M+7,y:PM_M+7,s:'r'}]},{name:'Cottage',wh:3,wall:'plaster',roof:'collapsed',rm:'thatch',weather:.8,parts:[{k:'porch',x:PM_M+18,y:PM_M+11,s:'s'}]},{name:'Tower',wh:6,wall:'plank',roof:'cone',rm:'tile',weather:.2,parts:[{k:'balcony',x:PM_M+26,y:PM_M+11,s:'s',f:1},{k:'stairs',x:PM_M+29,y:PM_M+10,s:'e'}]}];
+  d.start=[PM_M+14.5,PM_M+16.5];return raw?d:levelIn(d)}
 piece('building',{kind:'terrain',label:'Building (map editor kit)',studio:['building'],drawnBy:'pmBldDrawRow (src/outdoors/painted-buildings.js), painted in the map editor (src/editor/ed-buildings.js)'});
 // PAINTED MAP CHECK: what a painted map (src/outdoors/painted.js) gets wrong, read from the built map just after reset():
 // places the start can't reach, the start or camp in something solid, hand-placed pieces in the wall or on top of each other,
@@ -10749,7 +10852,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       fine=(x,y,b0)=>{for(let b=b0;b<=1;b++)for(let a=-1;a<=1;a++)if(bad(x+a+(y+b)*W))return false;return y<ry+rh-8/* not at the start, by the south edge */};
     const RK=G.rocks.slice().sort(()=>rn()-.5);let nr=0;for(const R of RK){if(nr>=Math.round(2*G.fs))break;const x=R.x+Math.floor(R.w/2),y=R.y+R.d;if(x<rx+1||!fine(x,y,0)||near(x+.5,y))continue;G.skel.push({x:x+.5,y:y+.3,p:'slump',ch:1,fx:rn()<.5?1:-1});clr(x,y);nr++}
     const PS=['sprawl','prone','curl'];for(let q=0,tr=0;q<Math.max(3,Math.round(rw*rh/900))&&tr<2000;tr++){const x=rx+3+Math.floor(rn()*(rw-6)),y=ry+3+Math.floor(rn()*(rh-6));if(!fine(x,y,-1)||near(x+.5,y+.5))continue;G.skel.push({x:x+.5,y:y+.5,p:PS[q%3],ch:1,fx:rn()<.5?1:-1});clr(x,y);q++}}
-  if(G.pz){pmPlants(G);pmEdits(G);pcFillSwap(G);pmLinesAfter(G)}/* a painted map's hand edits: trees and rocks taken out, moved or added (src/outdoors/painted.js) */
+  if(G.pz){pmPlants(G);pmEdits(G);pcFillSwap(G);pmLinesAfter(G);pmBreath(G)}/* a painted map's hand edits: trees and rocks taken out, moved or added (src/outdoors/painted.js) */
   // moon shadows: the high north wall throws a long band, the west wall a narrow one; trees, statues and columns throw theirs toward you
   const stamp=(x0,y0,ax,ay,a)=>{for(let y=Math.floor(y0-ay);y<=y0+ay;y++)for(let x=Math.floor(x0-ax);x<=x0+ax;x++){if(x<0||y<0||x>=W||y>=H)continue;const d=Math.hypot((x+.5-x0)/ax,(y+.5-y0)/ay);if(d<1){const k=x+y*W;G.sh[k]=Math.max(G.sh[k],a*Math.min(1,(1-d)*1.6))}}};
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const dN=y-ry+.5,dW=x-rx+.5;G.sh[x+y*W]=Math.max(dN<4?Math.pow(1-dN/4,.7):0,dW<1.8?1-dW/1.8:0)*.9}
@@ -11790,7 +11893,7 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
         for(let i=AC.length-1;i>=0;i--){const a=AC[i];if(a.s<.003&&a.vx<.002&&a.vx>-.002&&a.vy<.002&&a.vy>-.002&&a.dx<.05&&a.dx>-.05&&a.dy<.05&&a.dy>-.05){a.vx=a.vy=a.s=0;a.on=0;AC[i]=AC[AC.length-1];AC.pop();continue}/* at rest again */
           const k=.0012*(1-a.s)*(1-a.s);a.vx=(a.vx-a.dx*k)*.95;a.vy=(a.vy-a.dy*k)*.95;const nx=Math.round(a.x+a.dx+a.vx),ny=Math.round(a.y+a.dy+a.vy);if(nx<0||ny<0||nx>=Pl.W0||ny>=Pl.H0||Pl.F[nx+ny*Pl.W0]<=.5){a.vx*=-.3;a.vy*=-.3}else{a.dx+=a.vx;a.dy+=a.vy}a.s*=.993}}
       if(!Pl.aI){Pl.aI=new ImageData(Pl.W0,Pl.H0);Pl.aU=new Uint32Array(Pl.aI.data.buffer)}const AK=gDrawPools.ac||(gDrawPools.ac=document.createElement('canvas'));if(AK.width<vw||AK.height<vh){AK.width=Math.max(AK.width,vw);AK.height=Math.max(AK.height,vh)}
-      {const U=Pl.aU,W0=Pl.W0,H0=Pl.H0,F=Pl.F,CR=gard.crag||!!Pl.st/* the bog's and the streams': toxic */,ST=Pl.st,CS=ST?0xffb8508a:CR?0xff30c0bc:0xff1e4a1e,CA=ST?0xff90306a:CR?0xff10a08c:0xff0e260c,CB=ST?0xff68204e:CR?0xff088c6e:0xff103010/* a stream's bank scum a step darker: the drifting bits are its bright ones *//* the bog's: toxic yellow scum *//* #1e4a1e, #0c260e, #103010 as ABGR; the crags': the mist's own yellow-green */;for(let y=vy0;y<vy1;y++)U.fill(0,y*W0+vx0,y*W0+vx1);const AB=algB(Pl);for(let cy=(vy0-24)>>3;cy<=(vy1+24)>>3;cy++)for(let cx=(vx0-24)>>3;cx<=(vx1+24)>>3;cx++){const AL=algCell(Pl,cx,cy);if(AL)for(const a of AL){/* only the bits near the view, found by their resting cell */const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<vx0||y<vy0||x>=vx1||y>=vy1)continue;const q=x+y*W0;if(F[q]<=(CR?.02:.5))continue;const c=a.s>.35?CS:a.c?CA:CB;U[q]=c;if(a.s>.5&&(a.x&1)){const x2=x+(a.vx>0?-1:1);if(x2>=0&&x2<W0)U[x2+y*W0]=c}/* a stirred wisp trails */}}
+      {const U=Pl.aU,W0=Pl.W0,H0=Pl.H0,F=Pl.F,CR=gard.crag||!!Pl.st/* the bog's and the streams': toxic */,ST=Pl.st,CS=ST&&STRM_PURPLE?0xffb8508a:CR&&!ST?0xff30c0bc:0xff1e4a1e,CA=ST&&STRM_PURPLE?0xff90306a:CR&&!ST?0xff10a08c:0xff0e260c,CB=ST&&STRM_PURPLE?0xff68204e:CR&&!ST?0xff088c6e:0xff103010/* a stream's bank scum a step darker: the drifting bits are its bright ones *//* the bog's: toxic yellow scum *//* #1e4a1e, #0c260e, #103010 as ABGR; the crags': the mist's own yellow-green */;for(let y=vy0;y<vy1;y++)U.fill(0,y*W0+vx0,y*W0+vx1);const AB=algB(Pl);for(let cy=(vy0-24)>>3;cy<=(vy1+24)>>3;cy++)for(let cx=(vx0-24)>>3;cx<=(vx1+24)>>3;cx++){const AL=algCell(Pl,cx,cy);if(AL)for(const a of AL){/* only the bits near the view, found by their resting cell */const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<vx0||y<vy0||x>=vx1||y>=vy1)continue;const q=x+y*W0;if(F[q]<=(CR?.02:.5))continue;const c=a.s>.35?CS:a.c?CA:CB;U[q]=c;if(a.s>.5&&(a.x&1)){const x2=x+(a.vx>0?-1:1);if(x2>=0&&x2<W0)U[x2+y*W0]=c}/* a stirred wisp trails */}}
         AK.getContext('2d').putImageData(Pl.aI,-vx0,-vy0,vx0,vy0,vw,vh);g.drawImage(AK,0,0,vw,vh,vx0,vy0,vw,vh)}}
     if(0&&gard.crag){if(!Pl.stn)Pl.stn=crgShoreStones(Pl);g.drawImage(Pl.stn,vx0,vy0,vw,vh,vx0,vy0,vw,vh)}/* the crags' stones sunk along the shores: off in the bog */
     for(const L of Pl.gl){const s=Math.sin(t*(L.lone?2.3:1.4)+L.ph);if(L.lone&&s<.55)continue;/* lone glints come and go */const len=Math.max(1,Math.round(L.L*(.6+.4*s)*(1+w*.3))),x=Math.round(L.x+Math.sin(t*1.1+L.ph+L.y*.2)*(1+w*1.5));
@@ -11895,7 +11998,7 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   const fordR=[];if(spec.path){let a0=-1;for(let j=0;j<=NP;j++){let on=0;if(j<NP){const a=pt[Math.max(0,j-1)],b=pt[Math.min(NP-1,j+1)],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl,ny=(b[0]-a[0])/tl;for(let o=-STRM.ford;o<=STRM.ford&&!on;o+=.5){const x=Math.floor(pt[j][0]+nx*o),y=Math.floor(pt[j][1]+ny*o);if(x>=0&&y>=0&&x<W&&y<H&&spec.path[x+y*W])on=1}}
     if(on&&a0<0)a0=j;if(!on&&a0>=0){fordR.push([a0*STRM_DS,(j-1)*STRM_DS]);a0=-1}}
     for(let i=fordR.length-1;i>0;i--)if(fordR[i][0]-fordR[i-1][1]<12){fordR[i-1][1]=fordR[i][1];fordR.splice(i,1)}}/* stretches the trail touches close together are one ford, with one set of stones */
-  const fords=fordR.length?fordR.map(r=>(r[0]+r[1])/2):(spec.ford||[]).map(sAt),F=spec.fall,fs=F?[(()=>{let b=0;pt.forEach((p,j)=>{if(Math.abs(p[1]-(F.l+.5))<Math.abs(pt[b][1]-(F.l+.5))&&sg[j]===F.seg)b=j});return b*STRM_DS})()]:[];
+  const fords=fordR.length?fordR.map(r=>(r[0]+r[1])/2):(spec.ford||[]).map(sAt),FA=spec.falls||(spec.fall?[spec.fall]:[]),fs=FA.map(F=>{let b=-1;pt.forEach((p,j)=>{if(sg[j]===F.seg&&(b<0||Math.abs(p[1]-(F.l+.5))<Math.abs(pt[b][1]-(F.l+.5))))b=j});if(b<0||F.near)pt.forEach((p,j)=>{if(b<0||Math.hypot(p[0]-F.x-.5,p[1]-F.l-1)<Math.hypot(pt[b][0]-F.x-.5,pt[b][1]-F.l-1))b=j});return b*STRM_DS})/* each fall: the point of the line at its lip (a painted stream can go over several) */;
   const ease=(d,a,b)=>d<=a?0:d>=b?1:((d-a)/(b-a))**2*(3-2*(d-a)/(b-a));
   // the width along it: wobbling; wide and shallow at a ford, narrowed to its notch at a fall (shallow either side of it)
   const dg=j=>{const a=pt[Math.max(0,Math.min(NP-2,j))],b=pt[Math.max(1,Math.min(NP-1,j+1))];return Math.abs(b[0]-a[0])>.05&&Math.abs(b[1]-a[1])>.05}/* a 45-degree run */;
@@ -11921,7 +12024,7 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   for(const k of S.bk.keys()){if(G.strmId[k]!==si+1)continue;const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q||strmBank(S,q.j*STRM_DS)<.6||rn()>STRM.edge||S.hs.some(T=>Math.hypot(T.x-x-.5,T.y-y-.5)<12))continue;/* none in sight of the ford: its stones are the only set on screen */
     for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]]){const n=k+a+b*W;if(G.strmId[n]||LDG&&LDG.F[n])continue;stones.push({x:x+.5+a*.32,y:y+.5+b*.32,r:3,sd:(rn()*1e9)>>>0,low:1});break}}
   // the fall: the columns of the ledge's face with the stream on its lip and at its foot
-  if(F){const Q=F.run,cs=[];for(let x=F.x-4;x<=F.x+4;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.wf=Q.wf||new Set();Q.swf=Q.swf||new Set();for(const c of cs){Q.wf.add(c);Q.swf.add(c)}{const c0=Math.min(...cs),c1=Math.max(...cs);Q.sf={cx:Q.x0+(c0+c1+1)/2,hw:(c1-c0+1)/2-.2}}/* the curtain is the stream's own width where it meets the lip, whole tiles */S.fall={x:F.x,y:F.l,h:F.h}}}
+  for(const F of FA){const Q=F.run,cs=[];for(let x=F.x-4;x<=F.x+4;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.wf=Q.wf||new Set();Q.swf=Q.swf||new Set();for(const c of cs){Q.wf.add(c);Q.swf.add(c)}{const c0=Math.min(...cs),c1=Math.max(...cs);Q.sf={cx:Q.x0+(c0+c1+1)/2,hw:(c1-c0+1)/2-.2}}/* the curtain is the stream's own width where it meets the lip, whole tiles */S.fall={x:F.x,y:F.l,h:F.h}}}
   return S}
 // a stream's waterfall: the whole stream pours over the lip as one wide curtain (the crags' falls were thin spouts), a pale lip where it
 // bends over, strands of light sliding down, dark edges with a black line, a rock or two breaking it, foam and scum churning at its foot
@@ -11929,7 +12032,7 @@ const STRM_FALL={};
 function strmFallArt(R){if(R.sfa)return R.sfa;const F=R.sf,ox=6,oy=4,x0=Math.round((F.cx-F.hw+.2)*16),x1=Math.round((F.cx+F.hw-.2)*16),cw=x1-x0,lipAt=px=>R.L[Math.max(0,Math.min(R.L.length-1,Math.floor(px/16)-R.x0))];
   let l0=1e9,l1=-1e9;for(let px=x0;px<x1;px++){l0=Math.min(l0,lipAt(px));l1=Math.max(l1,lipAt(px))}const fh=(l1-l0+R.h)*16+6/* on into the water at its foot */,W0=cw+ox*2,H0=fh+oy+14,rn=gRng(R.sd),fr=[],top=[];for(let x=0;x<cw;x++)top.push((lipAt(x0+x)-l0)*16)/* where the lip steps, the curtain starts at its own lip */;
   const ex=[],ph=[];for(let y=0;y<H0;y++)ex.push([Math.round((rn()-.5)*1.2),Math.round((rn()-.5)*1.2)]);for(let x=0;x<W0;x++)ph.push([Math.floor(rn()*24),1+Math.floor(rn()*2),rn()]);
-  const C=['#000000','#04080c','#0e201e','#1c3a34','#2a5446','#8ca010'];/* the stream's own water and current colours, so the curtain is lit no brighter than the water feeding it */
+  const C=['#000000','#04080c','#0e201e','#1c3a34','#2a5446','#1e4a1e'];/* the stream's own water and current colours, so the curtain is lit no brighter than the water feeding it */
   for(let f=0;f<8;f++){const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),P=(x,y,k)=>{g.fillStyle=C[k];g.fillRect(Math.round(x),Math.round(y),1,1)},fr2=gRng(R.sd+f*31);
     for(let y=oy;y<oy+fh+3;y++){const a=ox+ex[y][0],b=ox+cw-1+ex[y][1];
       for(let x=a;x<=b;x++){const t0=oy+top[Math.max(0,Math.min(cw-1,x-ox))];if(y<t0)continue;if(x===a||x===b){P(x,y,y<t0+2?2:1);P(x+(x===a?-1:1),y,0);continue}if(y<t0+2){P(x,y,y===t0?2:4);continue}/* the lip, bending over pale */
@@ -12001,7 +12104,8 @@ function strmRocks(G,solidify,mark){if(!G.streams)return;const RK=ROCK_KEEP.filt
     if(!ok||G.rocks.some(R=>x<R.x+R.w+1&&R.x<x+w+1&&y<R.y+R.d+1&&R.y<y+d+1||R.sd===RD[3]&&Math.hypot(R.x+R.w/2-x-w/2,R.y+R.d/2-y-d/2)<ROCK_TWIN))continue;/* never near a twin of itself */if(G.trees.some(t=>{const v=t._vb||[t.x-1.5,t.y-6,t.x+2.5,t.y+1.5];return x-.4<v[2]&&v[0]<x+w+.4&&y-1.8<v[3]&&v[1]<y+d+.2}))continue;
     solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type:RD[0],sd:RD[3],bank:1})}}}}
 // scum drifting downstream, faster mid-current: short dashes along the flow in the toxic water's yellow-greens, on this patch's water only
-const STRM_FC=['#3a1850','#4e2068','#6a3090','#8a50b8','#22103a','#2e1650'];/* scum, then the current's streaks: poison purple on the black water */
+const STRM_PURPLE=0/* off for now (Dec 21): streams and falls take the ponds' own greens; 1 brings the poison purple back */;
+const STRM_FC=STRM_PURPLE?['#3a1850','#4e2068','#6a3090','#8a50b8','#22103a','#2e1650']:['#0c260e','#103010','#1e4a1e','#2a5446','#04080c','#0e201e'];/* scum, then the current's streaks, on the black water */
 function strmFlecks(Pl,g,vx0,vy0,vx1,vy1){const S=Pl.st;if(!S.fl){const r=gRng(S.id*7919+13),n=Math.round(S.L*STRM.fleck),m=Math.round(S.L*STRM.ripple);S.fl=[];for(let i=0;i<n+m;i++){const o=(r()*2-1)*.9,rp=i>=n;S.fl.push({s:r()*S.L,o,v:(.75+r()*.5)*(1-.55*o*o),len:rp?3+Math.floor(r()*5):2+Math.floor(r()*3),c:rp?4+Math.floor(r()*2):r()<.08?3:r()<.45?2:r()<.8?1:0})}S.fl.sort((a,b)=>b.c-a.c)/* the current's streaks first, the scum over them */}
   const T=STUDIO?0:t;for(const f of S.fl){const s=((f.s+T*STRM.spd*f.v)%S.L+S.L)%S.L,j=Math.min(S.NP-2,Math.floor(s/STRM_DS)),a=S.pt[j],b=S.pt[j+1],tx=b[0]-a[0],ty=b[1]-a[1],tl=Math.hypot(tx,ty)||1,ux=tx/tl,uy=ty/tl,h=S.hw[j]*f.o;
     const wx=a[0]-uy*h,wy=a[1]+ux*h,px=Math.round((wx-Pl.x0)*16),py=Math.round((wy-Pl.y0)*16);if(px<vx0-6||py<vy0-6||px>=vx1+6||py>=vy1+6)continue;g.fillStyle=STRM_FC[f.c];
@@ -12266,7 +12370,7 @@ function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F,rn=Math.random;for(let k=
 function ldgHits(x0,y0,x1,y1){for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(W-1,Math.floor(x1));x++){const k=x+y*W;if(LDG.F[k]&&!LDG.RP[k])return true}return false}
 // may a walker go from tile a to the next tile b? 0 no, 1 yes, 2 yes: off a lip (a drop)
 function ldgOk(a,b){if(HLT&&HLT.hi&&(LDG.F===HLT.F||LDG.F===HLT.F2)&&(HLT.br[a]>>(HLT.hi-1)&1)&&!(HLT.br[b]>>(HLT.hi-1)&1)&&hlLv(b)!==hlLv(a))return 0;/* a bridge's rails: off it only onto ground as high as it (its landings), never over the side */if(HLT&&HLT.hs&&(LDG.F===HLT.F||LDG.F===HLT.F2)&&(HLT.hs[a]||HLT.hs[b])){if(LDG.F[b]&&!HLT.hs[b])return 0;const d=hlLv(b)-hlLv(a);return Math.abs(d)<=2?1:d<0?2:0}/* the highlands' rock terraces: hop up or down a tile at a time */if(grandMask&&(grandMask[a]||grandMask[b])&&!LDG.F[a]&&!LDG.F[b])return 1;/* a platform and its steps (the abbey's) stand outside the ledge grid's ground: walk them, never hop */const r=ldgOk0(a,b);if(!r&&LDG.cl&&!LDG.F[a]&&!LDG.F[b]&&LDG.E[b]-LDG.E[a]===1)return 1;/* LDG.cl (the crags): a bank one step high you can climb back up */return r}
-function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(RP[a]||RP[b])return F[b]&&!RP[b]?0:1;
+function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(LDG.SLP){const S=LDG.SLP;if(S[b]&&!F[a]&&E[a]>=E[b])return S[a]?1:2/* onto a slope from the top: you slide off it (painted-heights.js) */;if(S[a]&&!S[b])return E[b]<E[a]&&!F[b]?2:0}if(RP[a]||RP[b])return F[b]&&!RP[b]?0:1;
   if(F[b]){if(F[a])return 1;const d=b-a;return(d>=W-1&&d<=W+1||d===1||d===-1)/* sideways too: where the lip jogs a row, its face stands beside the upper ground (owner, Dec 9: "can't jump off diagonal ledges") */&&E[a]>E[b]?2:0}
   if(F[a])return E[b]<=E[a]?1:0;return E[b]>E[a]?0:E[b]<E[a]?2:1}
 // the player: walking (or knocked) off a lip is a hop out and down to the foot
@@ -12288,8 +12392,12 @@ function ldgPlayer(a,b,dt){if(!LDG)return;hlTier(a,b);
     if(Math.floor(ox)+Math.floor(P.y)*W===a){P.x=ox;P.vx=0}else if(Math.floor(P.x)+Math.floor(oy)*W===a){P.y=oy;P.vy=0}else{P.x=ox;P.y=oy;P.vx=P.vy=0}
     peb((b%W)-(a%W),b>=a+W-1?1:0);return}
   P.lipT=0;
+  if(LDG.SLP&&LDG.SLP[b]){/* down a slope: you slide to its foot, landing on the ground beside it in the same place (the sides keep the row it is
+     drawn on plus the drop; the back lands behind it) */const o=LDG.SD.get(b).filter(q=>q[3]>=2).sort((p,q)=>(Math.abs(p[1])-Math.abs(q[1]))||p[2]-q[2])[0]||LDG.SD.get(b)[0],[dx,dy,n,D,bs]=o,bx=b%W,by=(b/W)|0,ox=bx+dx*n,oy=by+dy*n,h=LDG.E[b]-bs,T=.25+.09*h;
+    let x1=dx?ox+.5-dx*.15:P.x,y1=dy?oy+.55:P.y+h;if(!dy){let ok=0;for(let r=Math.floor(y1);r>=by;r--){const q=ox+r*W;if(q>0&&q<N&&!solid[q]&&!LDG.F[q]&&LDG.E[q]===bs){y1=Math.min(y1,r+.55);ok=1;break}}if(!ok)y1=P.y}
+    P.lipT=0;P.drop={x0:P.x,y0:P.y,dx:x1-P.x,y1,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh');for(let i=0;i<6;i++)parts.push({x:P.x+rnd(-.3,.3),y:P.y+.3,vx:dx*rnd(.5,1.5),vy:rnd(.2,1),life:rnd(.3,.6),c:'#55536a',s:rnd(.04,.08)});return}
   let k=b;while(LDG.F[k]&&!LDG.RP[k])k+=W;const h=LDG.F[b]?LDG.FH[b]:LDG.E[a]-LDG.E[b],T=.2+.11*h;
-  let y1=LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y;if(HLT&&!LDG.F[b]&&(b%W)!==(a%W)&&Math.floor(b/W)>=Math.floor(a/W)){/* the highlands: off a cap's side you fall its whole height */const bx=b%W,y0=Math.floor(P.y);for(let r=y0+h;r>y0;r--){const q=bx+r*W;if(!LDG.F[q]&&!solid[q]&&LDG.E[q]===LDG.E[b]&&!(HLT.hs&&HLT.hs[q])){y1=P.y+(r-y0);break}}}
+  let y1=LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y;if((HLT||gard&&gard.pz)&&!LDG.F[b]&&(b%W)!==(a%W)&&Math.floor(b/W)>=Math.floor(a/W)){/* the highlands and painted maps: off a cap's side you fall its whole height */const bx=b%W,y0=Math.floor(P.y);for(let r=y0+h;r>y0;r--){const q=bx+r*W;if(!LDG.F[q]&&!solid[q]&&LDG.E[q]===LDG.E[b]&&!(HLT&&HLT.hs&&HLT.hs[q])){y1=P.y+(r-y0);break}}}
   P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
 // bugs and the ledges: they crawl up and down a face, slowly (ldgMite; ldgDropM is a hop down, unused now)
 function ldgMite(m,dt){const F=LDG.F,RP=LDG.RP,a=Math.floor(m.pbx)+Math.floor(m.pby)*W,b=Math.floor(m.x)+Math.floor(m.y)*W;
@@ -17471,7 +17579,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 //   Tab     real view: the whole map in the game's own graphics (drawn once by the game after each change, lit all over), the tools on top; pan and zoom as usual
 //   Ctrl+Z / Ctrl+Y undo, redo     P play (Shift+P from the cursor), Esc in the game comes back here
 const ED_KEY='bw_editor_map',ED_SIZES=[['Small',48,48],['Medium',64,96],['Long',72,180]],ED_BR=[1,2,3,5,8,12];
-const ED_COL={0:'#0b0c0a',1:'#2d5a2a',2:'#7a9a48',3:'#2f5f9a'},ED_LINE={trail:'#c9a46a',stream:'#b8cc48',fence:'#8a6038',bridge:'#e0b070'},ED_LINES=['trail','stream'];
+const ED_COL={0:'#0b0c0a',1:'#2d5a2a',2:'#7a9a48',3:'#2f5f9a'},ED_LINE={trail:'#c9a46a',stream:'#b8cc48',fall:'#8fd0e8',fence:'#8a6038',bridge:'#e0b070'},ED_LINES=['trail','stream','fall'];
 const ED_TOOLS=[['select','Select','V'],['tree','Tree','G'],['rock','Rock','B'],['woods','Woods','1'],['clearing','Clearing','2'],['pond','Pond','3'],['erase','Erase','E'],['trail','Trail','T'],['stream','Stream','S'],['start','Start','X'],['camp','Camp','C'],['mistc','Clear mist','M']];
 window.EDV={on:0,z:1};/* on only while the real view's picture is being drawn (read by resize, viewRect, the CRT pass and the main loop) */
 const ED={real:0,fill:null,sel:null,fillT:0,on:false,doc:null,Z:null,tool:'woods',br:2,zoom:6,ox:0,oy:0,undo:[],redo:[],line:null,drag:null,hover:null,play:false,dirty:0};
@@ -17482,12 +17590,12 @@ function edNew(w,h,name){const W0=w+2*PM_M,H0=h+2*PM_M,Z=new Uint8Array(W0*H0);
     regions:[{id:'forest',name:'Forest',kind:'room',grade:'outer',role:'forest',wing:'forest',rot:0,out:1,floor:'turf',rects:[[PM_M,PM_M,w,h]]}],
     ground:[],doors:[],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0},
     paint:{v:1,seed:1+Math.floor(Math.random()*99999),z:pmEncode(Z),lines:[]}}}
-function edLoad(doc){ED.fill=null;ED.sel=null;if(!doc||!doc.W||!doc.H||!doc.paint)throw new Error('not an editor map');ED.doc=doc;ED.Z=pmDecode(doc.paint.z,doc.W*doc.H);doc.paint.lines=doc.paint.lines||[];edLayLoad();edAssetsLoad&&edAssetsLoad();ED.undo=[];ED.redo=[];ED.line=null;edFit();edDraw()}
+function edLoad(doc){ED.fill=null;ED.sel=null;ED.lSel=null;if(!doc||!doc.W||!doc.H||!doc.paint)throw new Error('not an editor map');ED.doc=doc;ED.Z=pmDecode(doc.paint.z,doc.W*doc.H);doc.paint.lines=doc.paint.lines||[];edLayLoad();edAssetsLoad&&edAssetsLoad();ED.undo=[];ED.redo=[];ED.line=null;edFit();edDraw()}
 function edSave(){const d=ED.doc;if(!d)return;d.paint.z=pmEncode(ED.Z);edLaySave();edsSave(d)}
 const ED_SNAPK=['lines','edits','items','mist','moon'];/* what Undo puts back besides the areas and the layers (images aren't undone) */
 function edSnap(){const d=ED.doc,p=d.paint,o={};for(const k of ED_SNAPK)if(p[k]!=null)o[k]=p[k];return{z:ED.Z.slice(),lay:Object.fromEntries(ED_LAY.map(k=>[k,ED.lay[k].slice()])),p:JSON.stringify(o),W:d.W,H:d.H,reg:JSON.stringify(d.regions),start:d.start.slice(),supply:d.supply.slice()}}
 function edPush(){ED.undo.push(edSnap());if(ED.undo.length>80)ED.undo.shift();ED.redo=[]}
-function edRestore(s){const d=ED.doc,p=d.paint;ED.Z=s.z;ED.lay=s.lay;const q=JSON.parse(s.p);for(const k of ED_SNAPK){if(q[k]!=null)p[k]=q[k];else delete p[k]}p.lines=p.lines||[];if(d.W!==s.W||d.H!==s.H){d.W=s.W;d.H=s.H;edFit()}d.regions=JSON.parse(s.reg);ED.sel=null;d.start=s.start;d.supply=s.supply;edChanged()}
+function edRestore(s){const d=ED.doc,p=d.paint;ED.Z=s.z;ED.lay=s.lay;const q=JSON.parse(s.p);for(const k of ED_SNAPK){if(q[k]!=null)p[k]=q[k];else delete p[k]}p.lines=p.lines||[];if(d.W!==s.W||d.H!==s.H){d.W=s.W;d.H=s.H;edFit()}d.regions=JSON.parse(s.reg);ED.sel=null;ED.lSel=null;d.start=s.start;d.supply=s.supply;edChanged()}
 function edUndo(r){const A=r?ED.redo:ED.undo,B=r?ED.undo:ED.redo;if(!A.length)return;B.push(edSnap());edRestore(A.pop())}
 function edChanged(pc){clearTimeout(ED.dirty);ED.dirty=setTimeout(edSave,300);if(pc&&!ED.real)return edDraw();/* a piece edit: the fill stands, the edit is drawn as it is (the real view's picture is drawn again) */if(ED.fill)ED.fill.old=1;clearTimeout(ED.fillT);ED.fillT=setTimeout(()=>{if(ED.on&&!ED.drag)edFill()},450);edDraw()}
 // ---- the fill: the game lays the map out (the same code as Play, same seed) and the editor draws what it laid
@@ -17505,13 +17613,26 @@ function edEdits(){const P=ED.doc.paint;return P.edits||(P.edits={del:[],add:[]}
 function edOwn(p){if(p.k==='L')return p.it;const E=edEdits();if(p.add!=null)return E.add[p.add];E.del.push([p.k,p.x,p.y]);const A={k:p.k,x:p.x,y:p.y,v:p.v||0};E.add.push(A);p.add=E.add.length-1;return A}
 function edDelete(p){const F=ED.fill;if(p.k==='L'){const I=ED.doc.paint.items;I.splice(I.indexOf(p.it),1);F.lights.splice(F.lights.indexOf(p),1);return}const E=edEdits();if(p.add!=null){E.add.splice(p.add,1);for(const q of edPieces())if(q.add>p.add)q.add--}else E.del.push([p.k,p.x,p.y]);const L={t:F.trees,r:F.rocks,b:F.bush,c:F.cust}[p.k];L.splice(L.indexOf(p),1)}
 // ---- the screen
+// the tool column: tools by what they make, each group its colour; tools a later file adds go in the group named for them (else Other)
+const ED_GROUPS=[['Ground','#7fbf5a',['woods','clearing','pond','tex','plant','mistc']],['Height','#c9a46a',['height','ramp','edge','fall']],['Lines','#6fa8dc',['trail','stream','fence','bridge']],['Things','#d08ad0',['select','tree','rock','piece']],['Buildings','#e0956a',['build','deco']],['Marks','#e8c870',['start','camp']],['Edit','#9aa0b4',['area','erase']]],
+  ED_TOPSIDE=['area','check'],ED_ICON={select:'↖',tree:'🌲',rock:'🪨',piece:'📦',plant:'🌿',woods:'🌳',clearing:'▫',pond:'💧',tex:'🎨',mistc:'🌫',height:'⛰',ramp:'◢',edge:'▦',fall:'🌊',trail:'👣',stream:'〰',fence:'┼',bridge:'═',build:'🏠',deco:'🪟',start:'▲',camp:'⛺',area:'⬚',erase:'⌫'};
+function edToolGroups(){const seen=new Set(),out=ED_GROUPS.map(([g,c,ids])=>[g,c,ids.map(k=>ED_TOOLS.find(t=>t[0]===k)).filter(Boolean).map(t=>(seen.add(t[0]),t))]).filter(q=>q[2].length),rest=ED_TOOLS.filter(t=>!seen.has(t[0]));if(rest.length)out.push(['Other','#9aa0b4',rest]);return out}
+// the tip line: what the tool in hand does here and now (ED_TIP[tool] may be a function of the tile under the pointer)
+const ED_TIP={select:'Click a prop, a line (trail, stream, fence, bridge) or a building to pick it · drag a prop to move it · Delete removes what is picked',tree:'Click to plant the tree picked in Props (Trees tab) · same look side by side warns you',rock:'Click to put down the rock picked in Props (Rocks tab)',piece:'Click to put down what the Props tab has picked',
+  woods:'Paint woods (trees fill in) · [ ] brush size · Shift+drag a box',clearing:'Paint open clearing · [ ] brush size · Shift+drag a box',pond:'Paint a pond · [ ] brush size',erase:'Click a prop, line or building to remove it · drag over ground to turn it back to the wood\'s wall',
+  trail:'Click points along the trail · double-click or Enter ends it · Esc drops it',stream:'Click points along the stream (it may run off the map\'s edge) · double-click ends it',start:'Click where he starts',camp:'Click where the supply camp goes',mistc:'Paint where the mist is cleared · Alt+drag brings it back'};
+function edTipSet(){const el=document.getElementById('edTip');if(!el)return;let t=ED_TIP[ED.tool];if(typeof t==='function'){const h=ED.hover;t=t(h?Math.floor(h[0]):-1,h?Math.floor(h[1]):-1)}
+  if(ED.paste)t='Click where the copy\'s top-left corner goes · Esc drops it';else if(ED.line)t=ED.line.k==='bridge'?'Click the bridge\'s other end':ED.line.k==='fall'?'Click the pond at the foot':'Keep clicking points · double-click or Enter ends the line · Esc drops it';else if(ED.tool==='select'&&ED.lSel!=null&&!ED.sel&&ED.doc.paint.lines[ED.lSel])t=edLineTip();else if(ED.tool==='select'&&ED.sel)t=(ED.sel.k==='t'?'Tree':ED.sel.k==='r'?'Rock':ED.sel.k==='L'?'Light':'Prop')+' picked: drag to move · Delete removes it'+(ED.sel.k==='t'||ED.sel.k==='r'?' · L next look':'')+' · Props panel swaps it';
+  if(ED.real&&!ED.peek)t=(t?t+' · ':'')+'hold ` to see the lines and marks';el.textContent=t||''}
 function edUI(){if(document.getElementById('ed'))return;const st=document.createElement('style');st.textContent=`
   #ed{position:fixed;inset:0;z-index:50;background:#101114;display:flex;flex-direction:column;font:13px/1.3 Inter,system-ui,sans-serif;color:#d8dae2}
-  #ed[hidden]{display:none}#edBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;background:#1a1c22;border-bottom:1px solid #2a2d38}
+  #ed[hidden]{display:none}#edBar{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow-x:auto;padding:5px 8px;background:#1a1c22;border-bottom:1px solid #2a2d38}#edBar button{padding:4px 8px;white-space:nowrap;font-size:13px}#edBar input{width:130px}
   #ed button,#ed select,#ed input{background:#262a35;color:#e4e6ee;border:1px solid #3a3f50;border-radius:5px;padding:5px 9px;font:inherit}
   #ed button:hover{background:#30354a}#ed button.on{background:#c9a14a;color:#1a1208;border-color:#c9a14a;font-weight:700}#ed button i{font-style:normal;opacity:.55;margin-left:4px;font-size:11px}
-  #ed .sep{width:1px;height:24px;background:#3a3f50;margin:0 4px}#ed input#edName{width:150px}#edWrap{flex:1;position:relative;overflow:hidden}#edC{position:absolute;left:0;top:0;width:100%;height:100%;cursor:crosshair}
-  #edHelp{padding:4px 8px;background:#1a1c22;border-top:1px solid #2a2d38;color:#8b90a4;font-size:12px;display:flex;gap:14px;flex-wrap:wrap}#edMsg{color:#e8c870}
+  #ed .sep{width:1px;height:24px;background:#3a3f50;margin:0 4px}#ed input#edName{width:150px}#edMain{flex:1;display:flex;min-height:0}#edWrap{flex:1;position:relative;overflow:hidden}
+  #edTools{width:158px;overflow:auto;background:#15171c;border-right:1px solid #2a2d38;padding:6px;display:flex;flex-direction:column;gap:6px}#edTools .grp{border-left:3px solid var(--c);padding-left:5px;display:flex;flex-direction:column;gap:2px}#edTools .grp b{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);margin:2px 0}#edTools button{display:flex;align-items:center;gap:6px;text-align:left;padding:3px 6px}#edTools button .ic{width:18px;text-align:center;font-size:14px}#edTools button i{margin-left:auto}#edTools button.on{background:var(--c);border-color:var(--c);color:#111}
+  #edBar .grow{flex:1}#edC{position:absolute;left:0;top:0;width:100%;height:100%;cursor:crosshair}
+  #edHelp{padding:5px 10px;background:#1a1c22;border-top:1px solid #2a2d38;color:#b9bdcc;font-size:12px;display:flex;gap:14px;align-items:center}#edTip{flex:1}#edPos,#edBrW{color:#8b90a4}#edBrW button{padding:0 7px}#edMsg{color:#e8c870}
   #edBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1a1c22;border:1px solid #3a3f50;border-radius:8px;padding:12px;width:min(560px,92vw);display:flex;flex-direction:column;gap:8px}
   #edSide{position:absolute;right:8px;top:8px;bottom:8px;width:280px;overflow:auto;background:#1a1c22ee;border:1px solid #3a3f50;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}#edSide[hidden]{display:none}
   #edSide .hd{display:flex;justify-content:space-between;align-items:center}#edSide label{display:flex;flex-direction:column;gap:3px}#edSide .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#edSide input[type=number]{width:64px}
@@ -17521,17 +17642,16 @@ function edUI(){if(document.getElementById('ed'))return;const st=document.create
   #edBox textarea{height:220px;background:#0f1014;color:#cfd3e0;border:1px solid #3a3f50;border-radius:5px;font:11px/1.3 monospace}#edBox[hidden]{display:none}#edBox .row{display:flex;gap:6px;justify-content:flex-end}
   `;
   document.head.appendChild(st);const d=document.createElement('div');d.id='ed';d.hidden=true;
-  d.innerHTML=`<div id="edBar"><input id="edName" title="Map name"><span class="sep"></span>${ED_TOOLS.map(([k,n,h])=>`<button data-t="${k}">${n}<i>${h}</i></button>`).join('')}<span class="sep"></span>
-    <button data-b="-1" title="Smaller brush">−</button><span id="edBr"></span><button data-b="1" title="Bigger brush">+</button><span class="sep"></span>
-    <button id="edDel" title="Remove the selected tree or rock (Delete)">Remove</button><button id="edUndo" title="Undo (Ctrl+Z)">Undo</button><button id="edRedo" title="Redo (Ctrl+Y)">Redo</button><span class="sep"></span>
-    <button id="edReal" title="The game's own graphics (Tab)">Real view<i>Tab</i></button><span class="sep"></span><button id="edPlay" class="on" title="Play (P)">▶ Play<i>P</i></button><button id="edSeed" title="Fill it again a different way">New fill</button><span class="sep"></span>
-    <button data-side="maps">Maps</button><button data-side="map">Map settings</button><button data-side="layers">Layers</button>${ED_SIDEB.map(([k,n])=>`<button data-side="${k}">${n}</button>`).join('')}<button id="edKeysB" title="Every key (?)">?</button>
-    <button id="edExp">Export</button><button id="edImp">Import</button><button id="edClose">Close</button></div>
-    <div id="edWrap"><canvas id="edC"></canvas><div id="edSide" hidden></div><div id="edBox" hidden><b id="edBoxT"></b><textarea id="edTxt" spellcheck="false"></textarea><div class="row"><button id="edFile">Open a file…</button><button id="edDl">Download</button><button id="edCopy">Copy</button><button id="edOk">Load it</button><button id="edCan">Close</button></div></div></div>
-    <div id="edHelp"><span>Left drag paint · Shift+drag a rectangle · wheel zoom · right drag pan</span><span>Lines: click points, double-click ends</span><span>Erase: click a tree, rock or line to remove it; drag over ground to clear it back to the wood's wall</span><span>Select: drag a tree or rock · Delete removes it · L changes its look</span><span id="edMsg"></span><span id="edPos"></span></div>`;
+  d.innerHTML=`<div id="edBar"><input id="edName" title="Map name"><button data-side="maps">Maps</button><button data-side="map">Map settings</button><button data-side="layers">Layers</button>${ED_SIDEB.filter(([k])=>ED_TOPSIDE.includes(k)).map(([k,n])=>`<button data-side="${k}">${n}</button>`).join('')}<span class="sep"></span>
+    <button id="edUndo" title="Undo (Ctrl+Z)">Undo</button><button id="edRedo" title="Redo (Ctrl+Y)">Redo</button><span class="sep"></span>
+    <button id="edReal" title="The game's own graphics (Tab)">Real view<i>Tab</i></button><button id="edPlay" class="on" title="Play (P)">▶ Play<i>P</i></button><button id="edSeed" title="Fill it again a different way">New fill</button><span class="grow"></span>
+    <button id="edExp">Export</button><button id="edImp">Import</button><button id="edKeysB" title="Every key (?)">?</button><button id="edClose">Close</button></div>
+    <div id="edMain"><div id="edTools">${edToolGroups().map(([g,c,L])=>`<div class="grp" style="--c:${c}"><b>${g}</b>${L.map(([k,n,h])=>`<button data-t="${k}" title="${n} (${h})"><span class="ic">${ED_ICON[k]||'•'}</span>${n}<i>${h}</i></button>`).join('')}</div>`).join('')}</div>
+    <div id="edWrap"><canvas id="edC"></canvas><div id="edSide" hidden></div><div id="edBox" hidden><b id="edBoxT"></b><textarea id="edTxt" spellcheck="false"></textarea><div class="row"><button id="edFile">Open a file…</button><button id="edDl">Download</button><button id="edCopy">Copy</button><button id="edOk">Load it</button><button id="edCan">Close</button></div></div></div></div>
+    <div id="edHelp"><span id="edTip"></span><span id="edMsg"></span><span id="edBrW"><button data-b="-1" title="Smaller brush ([)">−</button> <span id="edBr"></span> <button data-b="1" title="Bigger brush (])">+</button></span><span id="edPos"></span></div>`;
   document.body.appendChild(d);const $=id=>document.getElementById(id),cv=$('edC');
   $('edSide').addEventListener('click',edSideClick);$('edSide').addEventListener('input',edSideInput);$('edSide').addEventListener('change',edSideInput);
-  $('edBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.side){if(b.dataset.side==='maps')edMapsRefresh();edSide(b.dataset.side);return}if(b.id==='edKeysB')return edKeys();if(b.dataset.t)edTool(b.dataset.t);else if(b.dataset.b)edBrush(+b.dataset.b);else if(b.id==='edDel'){if(ED.sel){edPush();edDelete(ED.sel);ED.sel=null;edChanged(1)}else edMsg('Select a tree or rock first (V), or use Erase (E)')}else if(b.id==='edUndo')edUndo();else if(b.id==='edRedo')edUndo(1);
+  for(const id of['edBar','edTools','edBrW'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.side){if(b.dataset.side==='maps')edMapsRefresh();edSide(b.dataset.side);return}if(b.id==='edKeysB')return edKeys();if(b.dataset.t)edTool(b.dataset.t);else if(b.dataset.b)edBrush(+b.dataset.b);else if(b.id==='edUndo')edUndo();else if(b.id==='edRedo')edUndo(1);
     else if(b.id==='edPlay')edPlay();else if(b.id==='edReal')edReal(!ED.real);else if(b.id==='edSeed'){edPush();ED.doc.paint.seed=1+Math.floor(Math.random()*99999);edChanged();edMsg('New fill: the next Play lays it out a different way')}
     else if(b.id==='edExp')edBox('exp');else if(b.id==='edImp')edBox('imp');else if(b.id==='edClose')edClose()});
   $('edName').addEventListener('input',e=>{ED.doc.name=e.target.value;edChanged()});
@@ -17546,7 +17666,7 @@ function edFileName(){return(ED.doc.name||'forest').toLowerCase().replace(/[^a-z
 function edBox(m){const $=id=>document.getElementById(id);edSave();$('edBox').hidden=false;$('edBoxT').textContent=m==='exp'?'Export: send me this file (Download), or Copy it and paste it':'Import: open a map file or paste one here';
   $('edTxt').value=m==='exp'?JSON.stringify(ED.doc,null,1):'';$('edOk').hidden=m==='exp';$('edFile').hidden=m==='exp';$('edDl').hidden=m!=='exp'||window.top!==window;$('edCopy').hidden=m!=='exp'}
 function edMsg(t){const m=document.getElementById('edMsg');if(m){m.textContent=t;clearTimeout(edMsg.t);edMsg.t=setTimeout(()=>m.textContent='',4000)}}
-function edTool(t){if(ED.line&&t!==ED.tool)edLineEnd();ED.tool=t;const P=ED_TOOLPANEL[t];if(P&&ED.side!==P&&ED_PANELS[P])edSide(P)/* a tool with settings opens its panel */;edDraw()}
+function edTool(t){if(ED.line&&t!==ED.tool)edLineEnd();if(t!=='select')ED.lSel=null;ED.tool=t;const P=ED_TOOLPANEL[t];if(P&&ED.side!==P&&ED_PANELS[P])edSide(P)/* a tool with settings opens its panel */;edDraw()}
 function edBrush(d){const i=Math.max(0,Math.min(ED_BR.length-1,ED_BR.indexOf(ED.br)+d));ED.br=ED_BR[i];edDraw()}
 function edFit(){const cv=document.getElementById('edC');if(!cv)return;const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight-80,d=ED.doc;ED.zoom=Math.max(2,Math.min(24,Math.min(w/d.W,h/d.H)*.95));ED.ox=(w-d.W*ED.zoom)/2;ED.oy=(h-d.H*ED.zoom)/2}
 // screen -> tile (f: keep the fraction)
@@ -17564,26 +17684,28 @@ function edLineEnd(){const L=ED.line;ED.line=null;if(L&&L.p.length>=2){if(L.k===
 function edNearLine(x,y){let best=-1,bd=1.2;ED.doc.paint.lines.forEach((L,i)=>{for(const[px,py]of pmSamples(L.p)){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i}}});return best}
 function edDown(e){ED.alt=e.altKey;const cv=document.getElementById('edC');cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=Math.floor(fy);
   if(e.button===1||e.button===2||ED.space){ED.drag={pan:1,sx:e.clientX,sy:e.clientY,ox:ED.ox,oy:ED.oy};return}
-  const t=ED.tool;if(ED_TOOLDOWN[t]&&ED_TOOLDOWN[t](e,fx,fy,x,y)!==false)return;if((t==='select'||t==='tree'||t==='rock')&&(edHid('pc')||edLock('pc')))return edMsg('Rocks, trees and props are hidden or locked (Layers)');if(ED_LINES.includes(t)&&(edHid('ln')||edLock('ln')))return edMsg('Trails and streams are hidden or locked (Layers)');if((t==='start'||t==='camp')&&edLock('ev'))return edMsg('Marks are locked (Layers)');if(t==='select'){const p=edHit(fx,fy);ED.sel=p;if(p)ED.drag={piece:p,dx:fx-p.x,dy:fy-p.y};edDraw();return}
+  const t=ED.tool;if(t==='select'&&edLineSelDown(e,fx,fy))return;if(ED_TOOLDOWN[t]&&ED_TOOLDOWN[t](e,fx,fy,x,y)!==false)return;if((t==='select'||t==='tree'||t==='rock')&&(edHid('pc')||edLock('pc')))return edMsg('Rocks, trees and props are hidden or locked (Layers)');if(ED_LINES.includes(t)&&(edHid('ln')||edLock('ln')))return edMsg('Trails and streams are hidden or locked (Layers)');if((t==='start'||t==='camp')&&edLock('ev'))return edMsg('Marks are locked (Layers)');if(t==='select'){const p=edHit(fx,fy);ED.sel=p;if(p)ED.drag={piece:p,dx:fx-p.x,dy:fy-p.y};edDraw();return}
   if(t==='tree'||t==='rock'){if(!edInside(x,y))return;edPlace(t,x,y);return}
-  if(ED_LINES.includes(t)){if(t==='stream'?x<0||y<0||x>=ED.doc.W||y>=ED.doc.H:!edInside(x,y))return/* a stream may run on to the map's border */;if(!ED.line)ED.line={k:t,p:[]};const L=ED.line,q=edSnap8(L.p[L.p.length-1],fx,fy);const last=L.p[L.p.length-1];if(!last||last[0]!==q[0]||last[1]!==q[1])L.p.push(q);if(t==='bridge'&&L.p.length>=2)return edLineEnd();edDraw();return}
+  if(ED_LINES.includes(t)){if(t==='stream'?x<0||y<0||x>=ED.doc.W||y>=ED.doc.H:!edInside(x,y))return/* a stream may run on to the map's border */;if(!ED.line)ED.line={k:t,p:[]};const L=ED.line,q=edSnap8(L.p[L.p.length-1],fx,fy);const last=L.p[L.p.length-1];if(!last||last[0]!==q[0]||last[1]!==q[1])L.p.push(q);if((t==='bridge'||t==='fall')&&L.p.length>=2)return edLineEnd();edDraw();return}
   if(t==='start'||t==='camp'){if(!edInside(x,y))return;edPush();ED.doc[t==='start'?'start':'supply']=[x+.5,y+.5];ED.drag={mark:t};edChanged();return}
   if(t==='erase'&&!e.shiftKey){const p=edHit(fx,fy);if(p){edPush();edDelete(p);if(ED.sel===p)ED.sel=null;edChanged(1);ED.drag={erase:1};return}const li=edNearLine(fx,fy);if(li>=0){edPush();ED.doc.paint.lines.splice(li,1);edChanged();return}}
   edPush();if(e.shiftKey){ED.drag={rect:1,x0:x,y0:y,x1:x,y1:y};edDraw();return}ED.drag={paint:1,lx:x,ly:y};edPaintAt(x,y);edDraw()}
 function edMove(e){if(!ED.on)return;const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=Math.floor(fy);ED.hover=[fx,fy];const pos=document.getElementById('edPos');if(pos)pos.textContent=edInside(x,y)?`tile ${x-PM_M}, ${y-PM_M}`:'';
   const D=ED.drag;if(!D){if(ED.line||ED.tool)edDraw();return}if(D.pan){ED.ox=D.ox+e.clientX-D.sx;ED.oy=D.oy+e.clientY-D.sy;edDraw();return}
   if(D.piece){const p=D.piece,nx=Math.round(fx-D.dx),ny=Math.round(fy-D.dy);if((nx!==p.x||ny!==p.y)&&edInside(nx,ny)){if(!D.A){edPush();D.A=edOwn(p)}p.x=D.A.x=nx;p.y=D.A.y=ny;edDraw()}return}
+  if(D.lpt!=null){const L=D.L,i=D.lpt,o=L.p[i-1]||L.p[i+1],q=edSnap8(o&&(o!==L.p[i])?o:null,fx,fy),c=L.p[i];if(q[0]!==c[0]||q[1]!==c[1]){if(!D.A){edPush();D.A=1}L.p[i]=q;edDraw()}return}
   if(D.mark){if(edInside(x,y)){ED.doc[D.mark==='start'?'start':'supply']=[x+.5,y+.5];edDraw()}return}
   if(D.rect){D.x1=x;D.y1=y;edDraw();return}if(D.erase||D.paint&&ED.tool==='erase'){const p=edHit(fx,fy);if(p){edDelete(p);if(ED.sel===p)ED.sel=null;edChanged(1)}if(D.erase)return}
   if(D.paint&&(x!==D.lx||y!==D.ly)){edStamp(D.lx,D.ly,x,y);D.lx=x;D.ly=y;edDraw()}}
-function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.erase)return;if(D.piece){if(D.A)edChanged(1);return}if(D.rect){if(D.up)D.up(D);else for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++)edSet(x,y)}if(!D.pan&&!D.quiet)edChanged();else edDraw()}
+function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.erase)return;if(D.lpt!=null){if(D.A)edChanged();else edDraw();return}if(D.piece){if(D.A)edChanged(1);return}if(D.rect){if(D.up)D.up(D);else for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++)edSet(x,y)}if(!D.pan&&!D.quiet)edChanged();else edDraw()}
 function edKey(e){if(!ED.on){if(ED.play&&e.key==='Escape'&&state!=='title'){e.preventDefault();e.stopImmediatePropagation();edBack()}return}
   if(e.target.closest&&e.target.closest('input,textarea,select')){e.stopImmediatePropagation();return}e.stopImmediatePropagation();const k=e.key.toLowerCase();
   if(k==='tab'){e.preventDefault();edReal(!ED.real);return}if(e.key==='`'){if(!ED.peek){ED.peek=true;edDraw()}return}if(e.key==='?'){edKeys();return}if(ED_KEYS[k]&&!e.ctrlKey&&!e.metaKey&&ED_KEYS[k](e)!==false)return;
   if(k===' '){ED.space=e.type!=='keyup';e.preventDefault();return}if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();edUndo(e.shiftKey)}else if(k==='y'){e.preventDefault();edUndo(1)}else if(ED_CTRL[k]){e.preventDefault();ED_CTRL[k](e)}return}
+  if((k==='delete'||k==='backspace')&&ED.lSel!=null&&!ED.sel){e.preventDefault();edLineDel(ED.lSel);return}
   if((k==='delete'||k==='backspace')&&ED.sel){e.preventDefault();edPush();edDelete(ED.sel);ED.sel=null;edChanged(1);return}
   if(k==='l'&&ED.sel&&(ED.sel.k==='t'||ED.sel.k==='r')){edPush();const p=ED.sel,A=edOwn(p),RK=PM_ROCKS();A.v=p.v=((A.v||0)+1)%(p.k==='t'?10:RK.length);if(p.k==='r'){p.w=RK[p.v][1];p.d=RK[p.v][2]}edChanged(1);return}
-  if(k==='enter')edLineEnd();else if(k==='escape'){if(ED.line){ED.line=null;edDraw()}else if(!document.getElementById('edBox').hidden)document.getElementById('edBox').hidden=true}
+  if(k==='enter')edLineEnd();else if(k==='escape'){if(ED.line){ED.line=null;edDraw()}else if(ED.lSel!=null){ED.lSel=null;edDraw()}else if(!document.getElementById('edBox').hidden)document.getElementById('edBox').hidden=true}
   else if(k==='['||k==='-')edBrush(-1);else if(k===']'||k==='='||k==='+')edBrush(1);else if(k==='p')edPlay(e.shiftKey);else{const T=ED_TOOLS.find(q=>q[2].toLowerCase()===k);if(T)edTool(T[0])}}
 addEventListener('keyup',e=>{if(e.key===' ')ED.space=false;if(e.key==='`'&&ED.peek){ED.peek=false;edDraw()}});
 // ---- drawing: one pixel a tile, scaled up; lines and marks over it
@@ -17598,9 +17720,9 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
   if(z>=7&&!RV){g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;g.beginPath();for(let x=PM_M;x<=d.W-PM_M;x++){g.moveTo(Math.round(X(x))+.5,Y(PM_M));g.lineTo(Math.round(X(x))+.5,Y(d.H-PM_M))}for(let y=PM_M;y<=d.H-PM_M;y++){g.moveTo(X(PM_M),Math.round(Y(y))+.5);g.lineTo(X(d.W-PM_M),Math.round(Y(y))+.5)}g.stroke()}
   const OV=!RV||ED.peek/* the real view is the picture alone: the overlays only while ` is held (the line being drawn, the selection, the brush stay) */;for(const f of ED_DRAW)if(OV||f.live)f(g,X,Y,z,d,RV);
   g.strokeStyle='#5a5f70';g.strokeRect(X(PM_M),Y(PM_M),(d.W-2*PM_M)*z,(d.H-2*PM_M)*z);
-  const line=(L,dash)=>{if(!L.p.length)return;g.strokeStyle=ED_LINE[L.k];g.lineWidth=Math.max(2,z*(L.k==='trail'?2.6:L.k==='fence'?.8:L.k==='bridge'?2:4));g.lineCap='round';g.lineJoin='round';g.globalAlpha=.85;g.setLineDash(dash?[z,z]:[]);g.beginPath();L.p.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();g.setLineDash([]);g.globalAlpha=1;
+  const line=(L,dash)=>{if(!L.p.length)return;g.strokeStyle=ED_LINE[L.k];g.lineWidth=Math.max(2,z*(L.k==='trail'?2.6:L.k==='fence'?.8:L.k==='bridge'||L.k==='fall'?2:4));g.lineCap='round';g.lineJoin='round';g.globalAlpha=.85;g.setLineDash(dash?[z,z]:[]);g.beginPath();L.p.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();g.setLineDash([]);g.globalAlpha=1;
     g.fillStyle='#fff8';for(const[x,y]of L.p){g.fillRect(X(x)-2,Y(y)-2,4,4)}};
-  g.globalAlpha=1;if(OV)for(const L of d.paint.lines)line(L);g.globalAlpha=1;if(ED.line){const L=ED.line,q=ED.hover&&edSnap8(L.p[L.p.length-1],ED.hover[0],ED.hover[1]);line(q?{k:L.k,p:[...L.p,q]}:L,1)}
+  g.globalAlpha=1;if(OV)for(const L of d.paint.lines)line(L);{const L=ED.lSel!=null&&d.paint.lines[ED.lSel];if(L){if(!OV)line(L);g.strokeStyle='#ffcf5a';g.lineWidth=2;g.setLineDash([4,3]);g.beginPath();L.p.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();g.setLineDash([]);const r=Math.max(4,z*.35);for(const[x,y]of L.p){g.fillStyle='#ffcf5a';g.strokeStyle='#000';g.lineWidth=1.5;g.fillRect(X(x)-r,Y(y)-r,2*r,2*r);g.strokeRect(X(x)-r,Y(y)-r,2*r,2*r)}}}g.globalAlpha=1;if(ED.line){const L=ED.line,q=ED.hover&&edSnap8(L.p[L.p.length-1],ED.hover[0],ED.hover[1]);line(q?{k:L.k,p:[...L.p,q]}:L,1)}
   if(F){g.globalAlpha=F.old?.4:1;const hv=ED.tool==='select'&&ED.hover&&!ED.drag?edHit(ED.hover[0],ED.hover[1]):null;
     if(RV){g.lineWidth=2;for(const p of[hv,ED.sel])if(p){g.strokeStyle=p===ED.sel?'#ffcf5a':'#fff';if(p.k!=='t')g.strokeRect(X(p.x+(p.hx||0))-2,Y(p.y+(p.hy||0))-z*.8,p.w*z+4,(p.d+.8)*z+2);else{g.beginPath();g.arc(X(p.x+.5),Y(p.y-2.5),2.6*z,0,7);g.stroke();g.strokeRect(X(p.x)-2,Y(p.y-1),z+4,z*2)}}}
     else{for(const R of F.rocks){g.fillStyle='#7c7e88';g.strokeStyle=R===ED.sel?'#ffcf5a':R===hv?'#fff':'#1a1b20';g.lineWidth=R===ED.sel||R===hv?2:1;g.fillRect(X(R.x),Y(R.y),R.w*z,R.d*z);g.strokeRect(X(R.x),Y(R.y),R.w*z,R.d*z)}
@@ -17611,7 +17733,7 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
   if(OV||ED.tool==='start')mark(d.start,'#ffcf5a','▲');if(OV||ED.tool==='camp')mark(d.supply,'#a8a0c8','C');
   const D=ED.drag;if(D&&D.rect){g.strokeStyle='#fff';g.setLineDash([4,3]);g.strokeRect(X(Math.min(D.x0,D.x1)),Y(Math.min(D.y0,D.y1)),(Math.abs(D.x1-D.x0)+1)*z,(Math.abs(D.y1-D.y0)+1)*z);g.setLineDash([])}
   if(ED.hover&&edIsBrush(ED.tool)&&!D){const r=ED.br,[hx,hy]=ED.hover.map(Math.floor);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;g.beginPath();if(r<=1)g.rect(X(hx),Y(hy),z,z);else g.arc(X(hx+.5),Y(hy+.5),(r/2+.5)*z,0,7);g.stroke()}
-  for(const b2 of document.querySelectorAll('#edBar [data-t]'))b2.classList.toggle('on',b2.dataset.t===ED.tool);document.getElementById('edReal').classList.toggle('on',!!ED.real);document.getElementById('edBr').textContent='brush '+ED.br;
+  edTipSet();for(const b2 of document.querySelectorAll('#ed [data-t]'))b2.classList.toggle('on',b2.dataset.t===ED.tool);document.getElementById('edReal').classList.toggle('on',!!ED.real);document.getElementById('edBr').textContent='brush '+ED.br;
   const nm=document.getElementById('edName');if(document.activeElement!==nm)nm.value=d.name||''}
 // ---- open, close, play
 async function edOpen(){edUI();if(!ED.doc){let doc=null;try{doc=await edsLoadCur()}catch(e){}try{edLoad(doc||edNew(64,96))}catch(e){edLoad(edNew(64,96))}}
@@ -17689,7 +17811,7 @@ const edHid=k=>ED.hide&&ED.hide[k],edLock=k=>ED.lockL&&ED.lockL[k];
 // ---- the side panel
 function edSide(name){const el=document.getElementById('edSide');if(!el)return;if(!name||ED.side===name&&el.dataset.open){ED.side=null;el.hidden=true;delete el.dataset.open;edBarSync();return}
   ED.side=name;el.hidden=false;el.dataset.open=1;edSideDraw();edBarSync()}
-function edSideDraw(){const el=document.getElementById('edSide'),P=ED_PANELS[ED.side];if(!el||!P||el.hidden)return;el.innerHTML=`<div class="hd"><b>${P.title}</b><button data-x="close">✕</button></div>`+P.html()}
+function edSideDraw(){const el=document.getElementById('edSide'),P=ED_PANELS[ED.side];if(!el||!P||el.hidden)return;el.innerHTML=`<div class="hd"><b>${P.title}</b><button data-x="close">✕</button></div>`+P.html();if(P.after)P.after()}
 function edBarSync(){for(const b of document.querySelectorAll('#edBar [data-side]'))b.classList.toggle('on',b.dataset.side===ED.side)}
 function edSideClick(e){const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='close')return edSide(null);const P=ED_PANELS[ED.side];if(P&&P.on)P.on(b.dataset.x,b,e)}
 function edSideInput(e){const P=ED_PANELS[ED.side];if(P&&P.input)P.input(e.target)}
@@ -17725,7 +17847,7 @@ function edKeys(){let el=document.getElementById('edKeys');if(el){el.remove();re
   el.innerHTML=`<b>Keys</b><table>${rows.map(([a,b])=>`<tr><td><kbd>${edEsc(a)}</kbd></td><td>${edEsc(b)}</td></tr>`).join('')}</table><button>Close</button>`;el.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')el.remove()});document.getElementById('edWrap').appendChild(el)}
 // hooks the later tools fill in: overlays drawn over the map, keys, pointer-down handlers, side-panel buttons
 const ED_DRAW=[],ED_KEYS={},ED_TOOLDOWN={},ED_SIDEB=[],ED_CTRL={}/* Ctrl+key */;
-const ED_TOOLPANEL={tex:'tex',piece:'pcs',plant:'pcs',height:'hts',ramp:'hts',edge:'edg',fence:'edg',bridge:'edg',build:'blds',deco:'blds',area:'area'}/* tool -> the panel holding its settings */;
+const ED_TOOLPANEL={tex:'tex',piece:'pcs',plant:'pcs',height:'hts',ramp:'hts',edge:'edg',fence:'edg',bridge:'edg',fall:'edg',build:'blds',deco:'blds',area:'area'}/* tool -> the panel holding its settings */;
 // the cleared mist: pale hatching over those tiles
 ED_DRAW.push((g,X,Y,z,d)=>{if(edHid('mc'))return;const A=ED.lay.mc,on=(ED.doc.paint.mist||{}).on!==0;if(!on&&ED.tool!=='mistc')return;g.fillStyle=on?'rgba(150,190,255,.28)':'rgba(150,190,255,.12)';
   for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W]){g.fillRect(X(x),Y(y),z,z)}});
@@ -17770,6 +17892,7 @@ function edTexPrev(){const d=ED.doc,T=edAssets().tex;if(!T.length)return null;co
   if(ED.txPrev&&ED.txPrev.k===k)return ED.txPrev.c;const c=pmTexBake(d.W,d.H,ED.lay.g,T,(d.paint.seed||1)%997);if(!c)return null;ED.txPrev={k,c};return c}
 ED_DRAW.unshift((g,X,Y,z,d,RV)=>{if(RV||edHid('g'))return;const c=ED.drag&&ED.drag.paint&&ED.tool==='tex'?(ED.txPrev&&ED.txPrev.c):edTexPrev();if(c){g.imageSmoothingEnabled=false;g.drawImage(c,X(0),Y(0),d.W*z,d.H*z)}
   if(ED.drag&&ED.tool==='tex'){/* while painting: the tiles just painted, tinted, until the sheet is made again */g.fillStyle='rgba(201,161,74,.35)';const A=ED.lay.g;for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W]&&!(ED.txPrev&&ED.txPrev.g&&ED.txPrev.g[x+y*d.W]===A[x+y*d.W]))g.fillRect(X(x),Y(y),z,z)}});
+ED_TIP.tex='Paint the texture picked in Textures · higher rank creeps over lower · Alt+drag takes it away';
 // MAP EDITOR PIECES: the palette (every tree look, rock, bush, his own pictures, plants, lights), putting them down (G trees, B rocks, K the palette's
 // pick), swapping the selected one, his own pictures (load, foot point, solid part, light, fill, stand in for a built-in), export with marks and
 // loading back, the plant brushes (J) and placed lights. Codes: 't3' tree look, 'r2' rock, 'b1' bush, 'c:<id>' his own picture, 'L:fire' a light.
@@ -17888,6 +18011,7 @@ function edUpSave(){const U=ED.up,L=edPcs();edPush();let Q=U.id&&edPc(U.id);if(!
 // thumbnails and the setup picture, drawn after the panel's HTML
 const edSideDraw1=edSideDraw;edSideDraw=function(){edSideDraw1();if(ED.side!=='pcs')return;let miss=0;for(const c of document.querySelectorAll('#edSide canvas[data-th]')){const s=edThumb(c.dataset.th);if(s)c.getContext('2d').drawImage(s,0,0);else miss=1}
   if(miss&&!edSideDraw.re){edSideDraw.re=setTimeout(()=>{edSideDraw.re=null;if(ED.side==='pcs'&&!ED.up)edSideDraw()},600)}edUpWire()};
+ED_TIP.plant='Paint plants of the kind picked in Props (Plants tab): thin at the brush\'s edge · Alt+drag rubs them out';
 // MAP EDITOR HEIGHTS: the Height brush (H, levels 0..5; Alt paints back to 0) and the Ramp tool (R, a way up a one-level step; Alt takes it away).
 // Layer h: level + 10 where a ramp is painted (the game reads it in src/outdoors/painted-heights.js). His own cliff face picture: paint.assets.cliff.
 ED.hLv=1;
@@ -17910,10 +18034,13 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('h'))return;const A=ED.lay.h,Wd=d.W,lv=k=
       if(!RV){g.fillStyle=rp?(v-b>1?'rgba(220,60,50,.7)':'rgba(201,161,74,.55)'):'rgba(40,30,24,.8)';g.fillRect(X(x),Y(y+1),z,h*z)}else if(rp){g.fillStyle=v-b>1?'rgba(220,60,50,.5)':'rgba(201,161,74,.35)';g.fillRect(X(x),Y(y+1),z,h*z)}}}
     if(RV)continue;g.fillStyle='rgba(0,0,0,.75)';const lw=Math.max(1,z*.12);if(x>0&&lv(k-1)<v)g.fillRect(X(x),Y(y),lw,z);if(x+1<Wd&&lv(k+1)<v)g.fillRect(X(x+1)-lw,Y(y),lw,z);if(y>0&&lv(k-Wd)<v)g.fillRect(X(x),Y(y),z,lw)}
   if(ED.hover&&(ED.tool==='height'||ED.tool==='ramp')&&z>=6){const[hx,hy]=ED.hover.map(Math.floor);if(hx>=0&&hy>=0&&hx<Wd&&hy<d.H){g.fillStyle='#fff';g.font=`700 ${Math.round(z*.6)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(lv(hx+hy*Wd)),X(hx+.5),Y(hy+.5))}}});
+ED_TIP.height=(x,y)=>{const d=ED.doc,v=x>=0&&y>=0&&x<d.W&&y<d.H?ED.lay.h[x+y*d.W]%10:null;return'Paint ground at level '+ED.hLv+' (, . change it) · a storey is 3 levels'+(v!=null?' · here: level '+v:'')+' · Alt+drag paints back to 0'};
+ED_TIP.ramp=(x,y)=>{const d=ED.doc,A=ED.lay.h;if(x<0||y<0||x>=d.W||y+1>=d.H)return'Paint over a one-level step to make a way up';const lv=k=>A[k]%10,a=lv(x+y*d.W),b=lv(x+(y+1)*d.W),c=y>0?lv(x+(y-1)*d.W):a,dr=Math.max(a-b,c-a);
+  return dr>1?'This step is '+dr+' levels: a ramp only climbs one level (chain them, one per level)':'Paint over a one-level step to make a way up · Alt+drag takes it away'};
 // MAP EDITOR EDGES AND FENCES: the Edge brush (Q: what the wood's wall is along a stretch: trees, rock cliff or deep water), the Fence tool (F: a
 // wooden fence or a low stone wall, a line like a trail) and the Bridge tool (N: two clicks, bank to bank). Read by src/outdoors/painted-lines.js.
 ED.esV=1;ED.fenceSt='wood';ED_LINES.push('fence','bridge');ED_VIS.push(['es','Edge style']);
-ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['edge','Edge','Q'],['fence','Fence','F'],['bridge','Bridge','N']);ED_SIDEB.push(['edg','Edges, fences']);
+ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['edge','Edge','Q'],['fence','Fence','F'],['bridge','Bridge','N'],['fall','Waterfall','W']);ED_SIDEB.push(['edg','Edges, fences']);
 ED_LTOOLS.edge={k:'es',vis:'es',any:1,v:()=>ED.esV};
 const ED_ES=[[0,'Trees'],[1,'Rock cliff'],[2,'Deep water']];
 ED_PANELS.edg={title:'Edges, fences, bridges',html(){return`<p class="note">Edge (Q) paints what the wood's wall is along a stretch of the map's edge: paint it over the wall itself, next to your ground. Alt+drag puts the trees back.</p>
@@ -17921,9 +18048,34 @@ ED_PANELS.edg={title:'Edges, fences, bridges',html(){return`<p class="note">Edge
   <p class="note">Fence (F): click points like a trail, double-click or Enter to end. He can walk behind it.</p>
   <div class="row">${[['wood','Wooden fence'],['stone','Low stone wall']].map(([k,n])=>`<button data-x="fs" data-k="${k}"${ED.fenceSt===k?' style="border-color:#c9a14a"':''}>${n}</button>`).join('')}</div>
   <p class="note">Bridge (N): click one bank, then the other. Planks two tiles wide; the water doesn't hold him or poison him on it.</p>
+  <p class="note">Waterfall (W): paint a small pond on raised ground and another at its foot, then click one and the other. A stream (S) drawn over a cliff's south face gets a fall by itself; one that meets higher ground anywhere else stops at the foot, as if it ran out of the rock.</p>
   <p class="note">A stream (S) can now run on into the wood and off the map's edge: it cuts a channel through the trees, its banks stay the wall.</p>`},
   on(x,b){if(x==='es'){ED.esV=+b.dataset.v;edTool('edge')}else if(x==='fs'){ED.fenceSt=b.dataset.k;edTool('fence')}edSideDraw()}};
 ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('es'))return;g.globalAlpha=RV?.35:1;const A=ED.lay.es;if(!A||!A.some(v=>v))return;for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++){const v=A[x+y*d.W];if(!v)continue;g.fillStyle=v===1?'rgba(150,140,130,.55)':'rgba(40,80,170,.6)';g.fillRect(X(x),Y(y),z,z);if(z>=6){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(X(x),Y(y)+z*.45,z,z*.1)}}g.globalAlpha=1});
+ED_TIP.edge='Paint how the map\'s edge looks here: trees, rock cliff or deep water (pick in Edges, fences) · paints past the map\'s edge too';
+ED_TIP.fall='Paint a small pond on the top and one at the foot, then click the top pond and the bottom one: water pours between them (over a face a fall, down a slope a cascade)';
+ED_TIP.fence='Click points along the fence or low wall (wood or stone in Edges, fences) · double-click ends it';ED_TIP.bridge='Click one bank, then the other: a plank bridge across the stream';
+// editing a line after it's drawn, with Select (V): click a trail, stream, fence or bridge to pick it; its points show as handles. Drag a
+// handle to move that point (snapped like drawing: straight or 45 degrees to its neighbour), click on the line between points to add one there,
+// Alt+click a handle to take it out; the Line panel changes its settings in place; Delete removes it
+ED.lSel=null;
+const ED_LNAME={trail:'Trail',stream:'Stream',fall:'Waterfall',fence:'Fence',bridge:'Bridge'};
+function edSegD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/l)):0;return Math.hypot(a[0]+dx*t-px,a[1]+dy*t-py)}
+function edLineSelDown(e,fx,fy){const P=ED.doc.paint.lines,L=ED.lSel!=null&&P[ED.lSel];if(edHid('ln'))return false;
+  if(L&&!edLock('ln')){const i=L.p.findIndex(([x,y])=>Math.hypot(x-fx,y-fy)<.6);
+    if(i>=0){if(e.altKey){if(L.k==='bridge'||L.k==='fall'||L.p.length<=2){edMsg(L.k==='bridge'||L.k==='fall'?'A bridge keeps its two ends: drag them instead':'A line needs two points: Delete removes it');return true}edPush();L.p.splice(i,1);edChanged();return true}ED.drag={lpt:i,L};return true}
+    if(L.k!=='bridge'&&L.k!=='fall'&&!e.altKey)for(let j=0;j<L.p.length-1;j++)if(edSegD(fx,fy,L.p[j],L.p[j+1])<.6){const q=[Math.floor(fx)+.5,Math.floor(fy)+.5];if(L.p.some(c=>c[0]===q[0]&&c[1]===q[1]))break;edPush();L.p.splice(j+1,0,q);ED.drag={lpt:j+1,L,A:1};edDraw();return true}}
+  if(edHit(fx,fy))return false/* a prop on the line is picked first */;const li=edNearLine(fx,fy);if(li<0){if(ED.lSel!=null){ED.lSel=null;if(ED.side==='line')edSide(null)}return false}
+  ED.lSel=li;ED.sel=null;if(ED.side!=='line')edSide('line');else edSideDraw();edDraw();return true}
+function edLineDel(i){edPush();ED.doc.paint.lines.splice(i,1);ED.lSel=null;if(ED.side==='line')edSide(null);edChanged()}
+function edLineTip(){const L=ED.doc.paint.lines[ED.lSel];return ED_LNAME[L.k]+' picked: drag a yellow point to move it · '+(L.k==='bridge'||L.k==='fall'?'':'click the line to add a point · Alt+click a point removes it · ')+'Delete removes the '+ED_LNAME[L.k].toLowerCase()+' · Esc lets go'}
+ED_PANELS.line={title:'Line',html(){const L=ED.lSel!=null&&ED.doc.paint.lines[ED.lSel];if(!L)return'<p class="note">Pick a trail, stream, fence or bridge with Select (V).</p>';const T=edAssets().tex,on=c=>c?' style="border-color:#c9a14a"':'';
+  return`<p class="note"><b>${ED_LNAME[L.k]}</b>, ${L.p.length} points. Drag a yellow point to move it${L.k==='bridge'?'':'; click the line between points to add one; Alt+click a point to take it out'}.</p>
+  ${L.k==='fence'?`<div class="row">${[['wood','Wooden fence'],['stone','Low stone wall']].map(([k,n])=>`<button data-x="lst" data-k="${k}"${on((L.st||'wood')===k)}>${n}</button>`).join('')}</div>`:''}
+  ${L.k==='trail'?`<label>Ground texture<select data-f="ltex"><option value=""${L.tex==null?' selected':''}>plain ground</option>${T.map((t,i)=>`<option value="${i}"${L.tex===i?' selected':''}>${edEsc(t.name)}</option>`).join('')}</select></label>`:''}
+  <div class="row"><button data-x="ldel">Delete ${ED_LNAME[L.k].toLowerCase()}</button></div>`},
+  on(x,b){const L=ED.lSel!=null&&ED.doc.paint.lines[ED.lSel];if(!L)return;if(x==='lst'){edPush();L.st=b.dataset.k;edChanged();edSideDraw()}else if(x==='ldel')edLineDel(ED.lSel)},
+  input(t){const L=ED.lSel!=null&&ED.doc.paint.lines[ED.lSel];if(!L||t.dataset.f!=='ltex')return;edPush();if(t.value==='')delete L.tex;else L.tex=+t.value;edChanged()}};
 // MAP EDITOR BUILDINGS: Building (Y) paints the selected building's footprint (layer bd, Alt rubs it out); the Buildings panel sets its walls,
 // roof, weathering and dressing; Decorate (O) puts the picked decoration or part on its south face at the clicked tile column and the chosen
 // storey (Alt+click takes the one there away). Read by src/outdoors/painted-buildings.js.
@@ -17938,27 +18090,38 @@ ED_TOOLDOWN.build=()=>{if(!edBlds().length)edBldNew();return false};
 function edBldAt(x,y){const A=ED.lay.bd,Wd=ED.doc.W;for(let d=0;d<=8;d++){const yy=y-d;if(yy<0)break;const v=A[x+yy*Wd];if(v)return{i:v-1,ys:yy}}return null}
 const ED_DECK=[['door','Door'],['window','Window'],['stained','Stained glass'],['broken','Broken window'],['shutters','Shutters'],['sign','Sign'],['crack','Crack'],['vent','Vent'],['lantern','Lantern (unlit)']],
   ED_PARTK=[['chimney','Chimney'],['balcony','Balcony'],['porch','Porch'],['stairs','Outside stairs']];
-ED_TOOLDOWN.deco=(e,fx,fy,x,y)=>{const h=edBldAt(x,y);if(!h)return edMsg('Click on a building (its footprint), at the tile column you want');const B=edBlds()[h.i];if(!B)return;edPush();const part=ED_PARTK.some(p=>p[0]===ED.bDec),L=part?(B.parts||(B.parts=[])):(B.dec||(B.dec=[]));
-  if(e.altKey){const i=L.findIndex(D=>D.x===x&&(part||(D.f||0)===ED.bF));if(i>=0)L.splice(i,1);else edMsg('Nothing of yours there (the automatic dressing goes off with its tick box)')}
-  else{for(let i=L.length-1;i>=0;i--)if(L[i].x===x&&(part?L[i].k===ED.bDec:(L[i].f||0)===ED.bF))L.splice(i,1);L.push({k:ED.bDec,x,f:ED.bF})}ED.bSel=h.i;edChanged();edSideDraw()};
-ED_PANELS.blds={title:'Buildings',html(){const L=edBlds(),B=L[ED.bSel],sel=(f,v,opts)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${n}</option>`).join('')}</select>`,decs=[...ED_DECK,...edPcs().filter(q=>q.kind==='decal').map(q=>['c:'+q.id,q.name||'mine'])];
+// a part stands against a wall: click the tile just outside the wall (any side), or the roof for a chimney on it; it keeps that side
+function edPartAt(x,y,k){const A=ED.lay.bd,Wd=ED.doc.W,v=A[x+y*Wd];if(v)return k==='chimney'?{i:v-1,s:'r'}:null;for(const[dx,dy,s]of[[0,-1,'s'],[-1,0,'e'],[1,0,'w'],[0,1,'n']]){const q=A[x+dx+(y+dy)*Wd];if(q)return{i:q-1,s}}return null}
+ED_TOOLDOWN.deco=(e,fx,fy,x,y)=>{const part=ED_PARTK.some(p=>p[0]===ED.bDec);
+  if(part){const Ls=edBlds();if(e.altKey){for(const B of Ls){const i=(B.parts||[]).findIndex(P=>P.x===x&&(P.y===y||P.y==null));if(i>=0){edPush();B.parts.splice(i,1);edChanged();edSideDraw();return}}return edMsg('No part of yours on that tile')}
+    const h=edPartAt(x,y,ED.bDec);if(!h)return edMsg(ED.bDec==='chimney'?'Click the tile just outside a wall, or on the roof':'Click the tile just outside the wall it goes against');if(ED.bDec==='porch'&&h.s!=='s')return edMsg('A porch goes in front of the south wall (the one facing you), by its door');
+    const B=Ls[h.i];edPush();const L=B.parts||(B.parts=[]);for(let i=L.length-1;i>=0;i--)if(L[i].x===x&&L[i].y===y)L.splice(i,1);L.push({k:ED.bDec,x,y,s:h.s,f:Math.max(1,ED.bF)});ED.bSel=h.i;edChanged();edSideDraw();return}
+  const h=edBldAt(x,y);if(!h)return edMsg('Click on a building (its footprint), at the tile column you want');const B=edBlds()[h.i];if(!B)return;edPush();const L=B.dec||(B.dec=[]);
+  if(e.altKey){const i=L.findIndex(D=>D.x===x&&(D.f||0)===ED.bF);if(i>=0)L.splice(i,1);else edMsg('Nothing of yours there (the automatic dressing goes off with its tick box)')}
+  else{for(let i=L.length-1;i>=0;i--)if(L[i].x===x&&(L[i].f||0)===ED.bF)L.splice(i,1);L.push({k:ED.bDec,x,f:ED.bF})}ED.bSel=h.i;edChanged();edSideDraw()};
+ED_PANELS.blds={title:'Buildings',after(){edDecThumbs()},html(){const L=edBlds(),B=L[ED.bSel],sel=(f,v,opts)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${n}</option>`).join('')}</select>`,decs=[...ED_DECK,...edPcs().filter(q=>q.kind==='decal').map(q=>['c:'+q.id,q.name||'mine'])];
   return`<div class="row"><button data-x="bnew">New building</button>${L.length?sel('bsel',ED.bSel,L.map((b,i)=>[i,edEsc(b.name)])):''}</div>
-  ${B?`<p class="note">Paint its footprint with Building (Y); Alt+drag rubs it out. A storey is ${BLD.floor} tiles of wall.</p>
+  ${B?`<p class="note">Paint its footprint with Building (Y); Alt+drag rubs it out. A storey is ${BLD.floor} levels, the same levels as the Height brush: a level-3 cliff meets the eaves of a one-storey house.</p>
   <label>Name<input data-f="name" value="${edEsc(B.name)}"></label>
-  <div class="row"><label>Wall height${sel('wh',B.wh,[2,3,4,5,6].map(v=>[v,v+' tiles']))}</label><label>Roof${sel('roof',B.roof,[['pitched','Pitched'],['flat','Flat'],['cone','Cone'],['collapsed','Fallen in'],['none','None (open)']])}</label></div>
+  <div class="row"><label>Wall height${sel('wh',B.wh,[...([3,6].includes(+B.wh)?[]:[[B.wh,B.wh+' levels (old)']]),[3,'1 storey (3 levels)'],[6,'2 storeys (6 levels)']])}</label><label>Roof${sel('roof',B.roof,[['pitched','Pitched'],['flat','Flat'],['cone','Cone'],['collapsed','Fallen in'],['none','None (open)']])}</label></div>
   <div class="row"><label>Walls${sel('wall',B.wimg?'own':B.wall,[['stone','Stone'],['plank','Planks'],['plaster','Plaster and timber'],...(B.wimg?[['own','Your PNG']]:[])])}</label><button data-x="wload">Own PNG…</button><button data-x="wexp">Export</button></div>
   <div class="row"><label>Roofing${sel('rm',B.rimg?'own':B.rm,[['slate','Slate'],['thatch','Thatch'],['tile','Clay tiles'],...(B.rimg?[['own','Your PNG']]:[])])}</label><button data-x="rload">Own PNG…</button><button data-x="rexp">Export</button></div>
   <label>Weathering (ivy, moss, cracks, rubble)<input type="range" min="0" max="1" step=".05" data-f="weather" value="${B.weather||0}"></label>
   <label><span><input type="checkbox" data-f="auto"${B.auto!==0?' checked':''}> dress it by the wall rhythm rule (door, windows, lantern)</span></label>
-  <p class="note">Decorate (O): pick one, choose the storey, click the building at a tile column. Alt+click takes yours away. Never stretched.</p>
-  <div class="row"><label>Put on${sel('bdec',ED.bDec,[...decs,...ED_PARTK])}</label><label>Storey${sel('bf',ED.bF,[[0,'Ground'],[1,'First'],[2,'Second']])}</label></div>
-  <p class="note">${(B.dec||[]).length} decorations, ${(B.parts||[]).length} parts of yours. Your own decorations: Props, Decals tab (pure magenta #ff00ff shows as the dark inside).</p>
+  <p class="note">Decorate (O): pick one, choose the storey, click the building at a tile column. Alt+click takes yours away. Never stretched. Parts (chimney, balcony, porch, stairs) stand out: click the tile just outside the wall they go against (a chimney also on the roof).</p>
+  <div class="grid" id="edDecG">${[...decs,...ED_PARTK].map(([k,n])=>`<button data-x="bpick" data-k="${edEsc(k)}"${k===ED.bDec?' class="on"':''}><canvas data-dec="${edEsc(k)}" width="24" height="36"></canvas>${edEsc(n)}</button>`).join('')}</div>
+  <div class="row"><label>Storey${sel('bf',ED.bF,[[0,'Ground'],[1,'First'],[2,'Second']])}</label></div>
+  <p class="note">On this building (yours; the automatic dressing comes from the tick box):</p><div class="list">${[...(B.dec||[]).map((D,i)=>['dec',i,D]),...(B.parts||[]).map((D,i)=>['parts',i,D])].map(([L,i,D])=>`<div class="it"><button data-x="bgo" data-x0="${D.x}">${edEsc(edDecName(D.k))}<i>${L==='dec'?'column '+(D.x-PM_M)+', '+['ground','first','second'][D.f||0]+' storey':D.s?({r:'on the roof',s:'south wall',n:'north wall',e:'east wall',w:'west wall'}[D.s]):'column '+(D.x-PM_M)}</i></button><button data-x="brm" data-l="${L}" data-i="${i}" title="Remove">✕</button></div>`).join('')||'<p class="note">Nothing yet.</p>'}</div>
+  <p class="note">Your own decorations: Props, Decals tab (pure magenta #ff00ff shows as the dark inside).</p>
   <div class="row"><button data-x="bclr">Clear yours</button><button data-x="bdel">Delete building</button></div>`:'<p class="note">No buildings yet.</p>'}
   <p class="note">A whole building as one picture: Props, Landmarks tab. Walk behind either and a see-through circle opens round him.</p>`},
   on(x,b){const L=edBlds(),B=L[ED.bSel];
     if(x==='bnew'){edPush();edBldNew();edTool('build');edSideDraw()}
     else if(x==='wload'||x==='rload')edPickPng().then(P=>{const q=P[0];if(!q||!B)return;edPush();B[x==='wload'?'wimg':'rimg']=q.u;edChanged();edSideDraw()});
     else if(x==='wexp'||x==='rexp'){if(!B)return;const w=x==='wexp',c=w?(B.wimg?null:bldWallTex(B.wall)):(B.rimg?null:bldRoofTex(B.rm));edSaveFile((w?'wall-':'roof-')+(w?B.wall:B.rm)+'.png',c?c.toDataURL('image/png'):B[w?'wimg':'rimg'])}
+    else if(x==='bpick'){ED.bDec=b.dataset.k;edTool('deco');edSideDraw()}
+    else if(x==='brm'){if(!B)return;edPush();B[b.dataset.l].splice(+b.dataset.i,1);edChanged();edSideDraw()}
+    else if(x==='bgo'){if(!B)return;const L=edBldList(ED.bSel);if(L.length)edLook(+b.dataset.x0+.5,Math.max(...L.map(k=>Math.floor(k/ED.doc.W)))+.5)}
     else if(x==='bclr'){if(!B)return;edPush();B.dec=[];B.parts=[];edChanged();edSideDraw()}
     else if(x==='bdel'){if(!B)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete building'},3000);return}edBldDel(ED.bSel)}},
   input(t){const f=t.dataset.f,L=edBlds(),B=L[ED.bSel];if(f==='bsel'){ED.bSel=+t.value;return edSideDraw()}if(f==='bdec'){ED.bDec=t.value;edTool('deco');return}if(f==='bf'){ED.bF=+t.value;edTool('deco');return}if(!B)return;
@@ -17968,12 +18131,20 @@ ED_PANELS.blds={title:'Buildings',html(){const L=edBlds(),B=L[ED.bSel],sel=(f,v,
 ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('bd'))return;const A=ED.lay.bd;if(!A||!A.some(v=>v))return;const L=edBlds(),Wd=d.W;
   for(let y=0;y<d.H;y++)for(let x=0;x<Wd;x++){const v=A[x+y*Wd];if(!v)continue;const B=L[v-1];if(!RV){g.fillStyle=(BLD.ROOF[B&&B.rm]||BLD.ROOF.slate)[2];g.fillRect(X(x),Y(y),z,z)}
     g.fillStyle=v-1===ED.bSel?'#ffcf5a':'#000';const lw=Math.max(1,z*.1);if(A[x-1+y*Wd]!==v)g.fillRect(X(x),Y(y),lw,z);if(A[x+1+y*Wd]!==v)g.fillRect(X(x+1)-lw,Y(y),lw,z);if(y>0&&A[x+(y-1)*Wd]!==v)g.fillRect(X(x),Y(y),z,lw);if(A[x+(y+1)*Wd]!==v){g.fillRect(X(x),Y(y+1)-lw,z,lw*2);
-      if(B&&z>=5)for(const D of[...(B.dec||[]),...(B.parts||[])])if(D.x===x){g.fillStyle='#e0b070';g.fillRect(X(x)+z*.3,Y(y+1)-z*.35,z*.4,z*.3)}}}});
+      if(B&&z>=5)for(const D of[...(B.dec||[]),...(B.parts||[]).filter(P=>P.y==null)])if(D.x===x){g.fillStyle='#e0b070';g.fillRect(X(x)+z*.3,Y(y+1)-z*.35,z*.4,z*.3)}}}
+  for(const B of L)for(const P of B.parts||[])if(P.y!=null){g.fillStyle='#e0b070';g.strokeStyle='#000';g.fillRect(X(P.x)+z*.2,Y(P.y)+z*.2,z*.6,z*.6);g.strokeRect(X(P.x)+z*.2,Y(P.y)+z*.2,z*.6,z*.6)}});
 // take a building away whole (its footprint and its record; the later ones' numbers close up)
 function edBldDel(i){const L=edBlds();if(!L[i])return;edPush();L.splice(i,1);const A=ED.lay.bd;for(let k=0;k<A.length;k++){if(A[k]===i+1)A[k]=0;else if(A[k]>i+1)A[k]--}ED.bSel=Math.max(0,Math.min(ED.bSel,L.length-1));edChanged();edSideDraw()}
 // Erase on a building takes it away; Select on one picks it and opens its panel (a piece standing there comes first)
 ED_TOOLDOWN.erase=(e,fx,fy,x,y)=>{if(e.shiftKey||edHit(fx,fy)||edHid('bd')||edLock('bd'))return false;const v=ED.lay.bd[x+y*ED.doc.W];if(!v)return false;const n=(edBlds()[v-1]||{}).name;edBldDel(v-1);edMsg('Removed '+(n||'the building')+' (Ctrl+Z brings it back)')};
 ED_TOOLDOWN.select=(e,fx,fy,x,y)=>{if(edHit(fx,fy)||edHid('bd'))return false;const v=ED.lay.bd[x+y*ED.doc.W];if(!v)return false;ED.sel=null;ED.bSel=v-1;if(ED.side!=='blds')edSide('blds');else edSideDraw();edDraw()};
+ED_TIP.build=()=>{const B=edBlds()[ED.bSel];return'Paint the footprint of '+(B?B.name:'a new building')+' · Alt+drag rubs it out · New building in the panel starts another'};
+ED_TIP.deco=(x,y)=>{if(ED_PARTK.some(p=>p[0]===ED.bDec)){const n=(ED_PARTK.find(p=>p[0]===ED.bDec)||[])[1].toLowerCase(),h=x>=0&&edPartAt(x,y,ED.bDec);return h?'Click to put the '+n+' here, against '+(h.s==='r'?'the roof':'the '+{s:'south',n:'north',e:'east',w:'west'}[h.s]+' wall')+' · Alt+click takes one away':'Click the tile just outside a wall for the '+n+(ED.bDec==='chimney'?', or on the roof':'')+(ED.bDec==='balcony'?' (its storey: Storey in the panel)':'')}const h=x>=0&&edBldAt(x,y),k=(ED_DECK.concat(ED_PARTK).find(q=>q[0]===ED.bDec)||[0,'it'])[1].toLowerCase();return h?'Click to put a '+k+' on '+(edBlds()[h.i]||{}).name+' at this column · Alt+click removes the one here':'Pick what to put on in the Buildings panel, then click a building at the column you want'};
+function edDecName(k){const q=ED_DECK.concat(ED_PARTK).find(q=>q[0]===k);if(q)return q[1];if(String(k).startsWith('c:'))return(edPc(k.slice(2))||{}).name||'yours';return k}
+function edBldList(i){const A=ED.lay.bd,out=[];for(let k=0;k<A.length;k++)if(A[k]===i+1)out.push(k);return out}
+// the palette's little pictures: each decoration as the building draws it (parts: a plain sketch)
+function edDecThumbs(){const B=edBlds()[ED.bSel];if(!B)return;for(const c of document.querySelectorAll('#edDecG canvas[data-dec]')){const k=c.dataset.dec,g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;let a=null;
+  try{if(!ED_PARTK.some(q=>q[0]===k))a=bldDecArt(k,B);a=a&&a.c}catch(e){}if(a&&a.width){const s=Math.min(c.width/a.width,c.height/a.height);g.drawImage(a,(c.width-a.width*s)/2,(c.height-a.height*s)/2,a.width*s,a.height*s)}else{g.fillStyle='#8a6a4a';g.font='18px sans-serif';g.textAlign='center';g.fillText({chimney:'▮',balcony:'╤',porch:'⌂',stairs:'◿'}[k]||'?',12,24)}}}
 // MAP EDITOR AREAS AND STAMPS: Area (A) boxes part of the map; Ctrl+C copies it (the areas, every painted layer, the hand-placed pieces,
 // lights, the trails/streams/fences/bridges wholly inside it, the buildings standing in it, and the textures and pieces it uses, so it
 // pastes into any map); Ctrl+V carries it under the pointer until a click puts it down (Esc drops it). A copy saved as a stamp is
@@ -18030,6 +18201,7 @@ ED_DRAW.push((g,X,Y,z)=>{const R=ED.area;if(R&&ED.tool==='area'&&!ED.paste){g.st
   const c=ED.paste;if(!c||!ED.hover)return;const x0=Math.floor(ED.hover[0]),y0=Math.floor(ED.hover[1]);g.globalAlpha=.55;
   for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const v=c.Z[x+y*c.w];g.fillStyle=c.lay.bd&&c.lay.bd[x+y*c.w]?'#7a6a5a':ED_COL[v];g.fillRect(X(x0+x),Y(y0+y),z,z)}
   g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(X(x0),Y(y0),c.w*z,c.h*z)});ED_DRAW[ED_DRAW.length-1].live=1;
+ED_TIP.area=()=>ED.area?'Box: '+ED.area[2]+'×'+ED.area[3]+' · Ctrl+C copies it · Ctrl+V pastes · save it as a stamp in the panel':'Drag a box over part of the map, then Ctrl+C to copy it';
 // MAP EDITOR CHECK: the Check panel builds the map as the game will and lists what's wrong with it (pmCheck, src/outdoors/painted-check.js):
 // places the start can't reach, pieces in the wall or on top of each other, missing pictures, twins. Click a finding to look at it.
 ED_SIDEB.push(['check','Check']);

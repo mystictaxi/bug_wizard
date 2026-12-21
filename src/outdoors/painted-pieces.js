@@ -29,12 +29,19 @@ function pcFillSwap(G){const L=G.pm&&G.pm.assets&&G.pm.assets.pieces||[];if(!L.l
   for(const T of G.trees){const q=pick('tree','t'+pmTreeLook(G,T),T.x,T.y,T.pmAdd!=null);if(q)T.cust=q}
   for(const R of G.rocks){if(R.crag||R.stump||R.hut||R.ruin)continue;const v=Math.max(0,RK.findIndex(r=>r[3]===R.sd)),q=pick('rock','r'+v,R.x,R.y,R.pmAdd!=null);if(q)R.cust=q}}
 // ---- lights put down by hand: paint.items {k:'light', kind 'fire'|'glow'|'plain', x, y (its tile)}
-const PC_LIGHT={fire:[3.2,.6,'255,140,50'],glow:[2.2,.35,'120,230,200'],plain:[3,.45,'255,190,120']};
-function pcLights(add){const G=gard;if(!G||!G.pm)return;for(const it of G.pm.items||[]){if(it.k!=='light')continue;const L=PC_LIGHT[it.kind]||PC_LIGHT.plain,f=it.kind==='fire'?.92+.08*Math.sin(t*9+it.x)+Math.random()*.04:1;add(it.x+.5,it.y+.5,L[0]*(it.r||1)*f,L[1],L[2])}}
-function pcLightDraw(it){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(it.x+.5)),y=Math.round(Y(it.y+.6));
-  if(it.kind==='fire'){/* a ring of stones round a small fire */ctx.fillStyle='#0b0d18';for(let a=0;a<8;a++){const q=a/8*6.283;ctx.fillRect(x+Math.round(Math.cos(q)*6)*u-u,y+Math.round(Math.sin(q)*3)*u-u,u*3,u*2)}
-    const fl=Math.floor(t*10+it.x)&3;ctx.fillStyle='#d04818';ctx.fillRect(x-3*u,y-4*u,6*u,4*u);ctx.fillStyle='#f08828';ctx.fillRect(x-2*u,y-(6+(fl&1))*u,4*u,5*u);ctx.fillStyle='#f8c840';ctx.fillRect(x-u,y-(7+(fl>>1))*u,2*u,4*u)}
-  else if(it.kind==='glow'){/* a few glowing caps */const C=['#3ad0b0','#58e8c8'];for(let i=0;i<4;i++){const ox=((it.x*13+i*7)%9-4)*u,oy=((it.y*7+i*5)%5-2)*u;ctx.fillStyle='#0d2a26';ctx.fillRect(x+ox,y+oy-u*2,u,u*3);ctx.fillStyle=C[i&1];ctx.fillRect(x+ox-u,y+oy-u*3,u*3,u)}}}
+const PC_LIGHT={fire:[5.2,.85,'255,140,50'],glow:[3.2,.5,'120,230,200'],plain:[3,.45,'255,190,120']};/* a campfire throws a warm pool about five tiles out, strong enough to read beside his torch */
+function pcLights(add){const G=gard;if(!G||!G.pm)return;for(const it of G.pm.items||[]){if(it.k!=='light')continue;const L=PC_LIGHT[it.kind]||PC_LIGHT.plain,f=it.kind==='fire'?.9+.07*Math.sin(t*9+it.x)+.04*Math.sin(t*23+it.y)+Math.random()*.03:1;add(it.x+.5,it.y+.5-(it.kind==='fire'?.3:0),L[0]*(it.r||1)*f,L[1],L[2])}}
+/* a campfire: a ring of black-and-blue stones, two crossed logs glowing at the ends, and three tongues of flame in the four fire colours, the middle one about half his height, licking and swaying */
+function pcLightDraw(it){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(it.x+.5)),y=Math.round(Y(it.y+.6)),R=(px,py,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x+px*u,y+py*u,w*u,h*u)};
+  if(it.kind==='fire'){const S=['#0b0d18','#1c2438','#34405c'];
+    for(let a=0;a<12;a++){const q=a/12*6.283,sx=Math.round(Math.cos(q)*9),sy=Math.round(Math.sin(q)*4);if(sy<0)R(sx-2,sy-2,5,4,S[0]),R(sx-1,sy-2,3,2,S[1+(a&1)])}/* the back of the ring first */
+    R(-7,-4,14,5,'#140806');R(-5,-3,10,3,'#3a1408');/* the ash bed */
+    const L=['#1c120a','#3a2614','#5a3c20'];for(let i=0;i<9;i++){R(-6+i,-6+Math.round(i*.5),2,2,L[1]);R(-6+i,-6+Math.round(i*.5),2,1,L[2]);R(4-i,-6+Math.round(i*.5),2,2,L[0]);R(4-i,-6+Math.round(i*.5),1,1,L[1])}R(-7,-7,2,2,FIRE4H[0]);R(5,-7,2,2,FIRE4H[0]);/* the crossed logs, their ends burning */
+    const tg=(ox,w,h,ph)=>{for(let q=0;q<h;q++){const f=q/h,hw=Math.max(0,Math.round(w/2*Math.pow(1-f,.7))),sw=Math.round(Math.sin(t*8+ph+q*.6)*f*1.8);for(let dx=-hw;dx<=hw;dx++){const heat=(1-f)*(1-Math.abs(dx)/(hw+1)*.75),c=Math.max(0,Math.min(3,Math.round(heat*3.6)));if(c===0&&((q+dx+(t*16|0))&1))continue;R(ox+dx+sw,-4-q,1,1,FIRE4H[c])}}};
+    const fl=Math.sin(t*11+it.x)*1.5+Math.sin(t*17+it.y);tg(-3,5,9+Math.round(fl*.6),1.7);tg(3,5,8-Math.round(fl*.6),3.1);tg(0,7,15+Math.round(fl),0);
+    for(let a=0;a<12;a++){const q=a/12*6.283,sx=Math.round(Math.cos(q)*9),sy=Math.round(Math.sin(q)*4);if(sy>=0)R(sx-2,sy-2,5,4,S[0]),R(sx-1,sy-2,3,2,S[1+(a&1)])}/* the front of the ring over the fire's foot */
+    const sp=(t*1.3+it.x*.37)%1;R(Math.round(Math.sin(t*3+it.x)*4),-18-Math.round(sp*10),1,1,FIRE4H[sp<.5?2:1])/* a spark going up */}
+  else if(it.kind==='glow'){/* a clump of glowing caps on short stalks */const C=['#3ad0b0','#58e8c8'];for(let i=0;i<6;i++){const ox=((it.x*13+i*7)%11-5),oy=((it.y*7+i*5)%5-2),hh=2+((i*3+it.x)%3);R(ox,oy-hh,1,hh+1,'#0d2a26');R(ox-2,oy-hh-2,5,2,C[i&1]);R(ox-1,oy-hh-3,3,1,C[(i+1)&1])}}}
 // ---- the map's plant brushes: layers pg grass, pr reeds, pf flowers and weeds, pm broad leaves. 0 = the fill decides, 1 = none (rubbed out),
 // 2..5 = thin .. thick. Each brush's strength is softened over a few tiles, so a patch thins out to stray tufts at its edge. No dice from the map's roll.
 const PC_PL={soft:2/* tiles the edge thins over */};

@@ -10,7 +10,13 @@ const PMG_IMG={};/* data URL -> Image, shared with the editor */
 function pmImg(u){if(!u||typeof u!=='string')return null;let I=PMG_IMG[u];if(!I){I=PMG_IMG[u]=new Image();I.onload=()=>{if(typeof edAssetsChanged==='function'&&typeof ED!=='undefined'&&ED.on)edAssetsChanged(1)};I.src=u}return I.complete&&I.naturalWidth?I:null}
 // the built-in textures: drawn by the game itself
 const PMG_BI={moss:{name:'Moss',fn:()=>tglFolTex()},earth:{name:'Earth clods',fn:()=>{if(PMG_BI.earth.c)return PMG_BI.earth.c;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),id=g.createImageData(32,32);
-  for(let y=0;y<32;y++)for(let x=0;x<32;x++){const v=nesPebble(x,y),q=(x+y*32)*4;id.data[q]=v[0];id.data[q+1]=v[1];id.data[q+2]=v[2];id.data[q+3]=255}g.putImageData(id,0,0);return PMG_BI.earth.c=c}}};
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++){const v=nesPebble(x,y),q=(x+y*32)*4;id.data[q]=v[0];id.data[q+1]=v[1];id.data[q+2]=v[2];id.data[q+3]=255}g.putImageData(id,0,0);return PMG_BI.earth.c=c}},
+  /* a trail's own tread (any trail given no texture, Dec 21: they read as bare black ground): the earth clods worn lighter and flatter, packed
+     earth between them in place of black, scattered pebbles with a lit top */
+  tread:{name:'Worn tread',fn:()=>{if(PMG_BI.tread.c)return PMG_BI.tread.c;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),id=g.createImageData(32,32),D=id.data,C=[[26,22,34],[42,36,52],[58,52,74],[85,83,106]],h=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+s*37.7)*43758.5453;return v-Math.floor(v)};
+    for(let y=0;y<32;y++)for(let x=0;x<32;x++){const v=nesPebble(x,y),l=v[0]+v[1]+v[2],q=(x+y*32)*4,k=l<30?0:l<110?1:2;D.set(C[k],q);D[q+3]=255}
+    for(let i=0;i<9;i++){const x=Math.floor(h(i,1,3)*30),y=Math.floor(h(i,2,5)*30);for(const[a,b,k]of[[0,0,2],[1,0,2],[0,1,1],[1,1,1],[0,-1,3]]){const q=(((x+a)&31)+((y+b)&31)*32)*4;D.set(C[k],q)}}
+    g.putImageData(id,0,0);return PMG_BI.tread.c=c}}};
 // a texture's pictures, ready to draw (null while an image is still loading)
 function pmTexSrc(T){if(!T)return null;if(T.bi)return PMG_BI[T.bi]?[PMG_BI[T.bi].fn()]:null;const L=(T.img||[]).map(pmImg);return L.length&&L.every(Boolean)?L:null}
 // the whole map's texture sheet: W*16 x H*16 pixels (null while a picture is still loading)
@@ -31,7 +37,7 @@ function pmTexBake(Wm,Hm,cellT,TX,seed){const S=16,PW=Wm*S,PH=Hm*S,NT=TX.length;
   g.putImageData(id,0,0);return c}
 // in the game: the painted map's sheet, made once (when its pictures have loaded) and drawn with the floor
 function pmGroundCells(G){const T=G.pm.assets&&G.pm.assets.tex||[],g=G.pL&&G.pL.g,A=new Uint8Array(N);let any=0;if(g)for(let k=0;k<N;k++)if(g[k]&&g[k]<=T.length){A[k]=g[k];any=1}
-  const TX=T.map(t=>({...t}));for(const Ln of G.pm.lines||[]){if(Ln.k!=='trail'||Ln.tex==null||!T[Ln.tex])continue;/* a textured trail: its own copy of the texture, ranked over the ground */let ti=TX.findIndex(t=>t._tr===Ln.tex);if(ti<0){TX.push({...T[Ln.tex],trail:1,_tr:Ln.tex});ti=TX.length-1}
+  const TX=T.map(t=>({...t}));for(const Ln of G.pm.lines||[]){if(Ln.k!=='trail')continue;const tk=Ln.tex!=null&&T[Ln.tex]?Ln.tex:'tread'/* no texture given: the worn tread, so every trail shows */;let ti=TX.findIndex(t=>t._tr===tk);if(ti<0){TX.push(tk==='tread'?{bi:'tread',name:'Worn tread',trail:1,_tr:tk}:{...T[tk],trail:1,_tr:tk});ti=TX.length-1}
     for(const[x,y]of pmSamples(Ln.p))for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=Math.floor(x+a),yy=Math.floor(y+b);if(xx<0||yy<0||xx>=W||yy>=H)continue;const k=xx+yy*W;if(G.path[k]){A[k]=ti+1;any=1}}}
   return any?{A,TX}:null}
 function pmGroundDraw(i0,i1,j0,j1){const G=gard;if(!G||!G.pm||G.txN===0)return;if(!G.txC){const q=G.txQ||(G.txQ=pmGroundCells(G)||0);if(!q){G.txN=0;return}G.txC=pmTexBake(W,H,q.A,q.TX,(G.pm.seed||1)%997);if(!G.txC)return}
