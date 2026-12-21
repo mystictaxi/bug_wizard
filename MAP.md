@@ -400,7 +400,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ui/play-maps.js` | 7 | PLAYMAPS, playPainted |
 | `editor/editor.js` | 172 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, ED_SNAPK, edSnap, edPush, edRestore, edUndo, edChanged, edFill, edPieces, edHit, edEdits, edOwn, edDelete, edUI, edFileName, edBox, edMsg, edTool, edBrush, edFit, edTile, edInside, edZv, ED_LTOOLS, edIsBrush, edSet, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edKey, edDraw, edOpen, edClose, edPlay, edBack, edReal, edBakeOn, edBakeOff, edBake |
 | `editor/ed-store.js` | 40 | EDS, edsOpen, edsTx, edsGet, edsAll, edsId, edsLoadCur, edsSave, edsCanDir, edsDirPick, edsFile, edsB64, edsUrl, edsImgs, edsDirSave, edsDirLoad, edsWatch |
-| `editor/ed-panels.js` | 50 | ED_LAY, ED_VIS, ED_PANELS, edLayLoad, edLaySave, edHid, edSide, edSideDraw, edBarSync, edSideClick, edSideInput, edEsc, edMapsRefresh, edResize, edKeys, ED_DRAW |
+| `editor/ed-panels.js` | 51 | ED_LAY, ED_VIS, ED_PANELS, edLayLoad, edLaySave, edHid, edSide, edSideDraw, edBarSync, edSideClick, edSideInput, edEsc, edMapsRefresh, edResize, edKeys, ED_DRAW, ED_TOOLPANEL |
 | `editor/ed-assets.js` | 41 | edImg, edAssetsLoad, edAssetsChanged, edSaveFile, edAssets, edPickPng, edTexCanvas, edTexDirty, edSideDraw0, edTexPrev |
 | `editor/ed-pieces.js` | 118 | ED_PCK, edPcs, edBuiltins, edPal, edCrop, edSheet, edThumb, edMarked, edUnmark, edFname, edExport, edCustHit, edTwin, edAddPiece, edPlace, edSwap, edPlantHtml, ED_LTXT, edRepOpts, edPcHtml, edOpaque, edUpStart, edUpHtml, edUpPaint, edUpWire, edUpSave, edSideDraw1 |
 | `editor/ed-heights.js` | 22 | edHStep |

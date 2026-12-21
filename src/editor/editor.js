@@ -82,7 +82,7 @@ function edFileName(){return(ED.doc.name||'forest').toLowerCase().replace(/[^a-z
 function edBox(m){const $=id=>document.getElementById(id);edSave();$('edBox').hidden=false;$('edBoxT').textContent=m==='exp'?'Export: send me this file (Download), or Copy it and paste it':'Import: open a map file or paste one here';
   $('edTxt').value=m==='exp'?JSON.stringify(ED.doc,null,1):'';$('edOk').hidden=m==='exp';$('edFile').hidden=m==='exp';$('edDl').hidden=m!=='exp'||window.top!==window;$('edCopy').hidden=m!=='exp'}
 function edMsg(t){const m=document.getElementById('edMsg');if(m){m.textContent=t;clearTimeout(edMsg.t);edMsg.t=setTimeout(()=>m.textContent='',4000)}}
-function edTool(t){if(ED.line&&t!==ED.tool)edLineEnd();ED.tool=t;edDraw()}
+function edTool(t){if(ED.line&&t!==ED.tool)edLineEnd();ED.tool=t;const P=ED_TOOLPANEL[t];if(P&&ED.side!==P&&ED_PANELS[P])edSide(P)/* a tool with settings opens its panel */;edDraw()}
 function edBrush(d){const i=Math.max(0,Math.min(ED_BR.length-1,ED_BR.indexOf(ED.br)+d));ED.br=ED_BR[i];edDraw()}
 function edFit(){const cv=document.getElementById('edC');if(!cv)return;const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight-80,d=ED.doc;ED.zoom=Math.max(2,Math.min(24,Math.min(w/d.W,h/d.H)*.95));ED.ox=(w-d.W*ED.zoom)/2;ED.oy=(h-d.H*ED.zoom)/2}
 // screen -> tile (f: keep the fraction)
