@@ -60,3 +60,8 @@ Furniture, decorations, columns and nests aren't listed: the builder lays them o
 (`placeSupports`, `placeDecor`, `layRunners`). Moving a room or a door is enough; they follow.
 
 After editing a level, rebuild, then check it plays: `python3 bot/l1walk.py` (walks every wing and blocker) and a bot run.
+
+## maps/ (maps made in the map editor)
+Each `maps/<name>/` is a map handed in from the editor: `map.json` with its pictures beside it as PNG files. Take one in with
+`python3 tools/import-map.py <project folder | zip | map.json>`: it copies it here, builds (build.py puts it in with its own title
+button, src/ui/play-maps.js) and checks it (tools/check/maps.js, then check.py --fast). Nothing else is edited by hand.

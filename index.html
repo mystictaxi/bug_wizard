@@ -2615,7 +2615,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'be962906',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'f1511618',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -10524,6 +10524,37 @@ function bldDemo(){const d=edNew(40,40),Wd=d.W,lay={bd:new Uint8Array(d.W*d.H)},
   d.paint.z=pmEncode(Z);d.paint.L={bd:pmRle(lay.bd)};d.paint.blds=[{name:'Chapel',wh:5,wall:'stone',roof:'pitched',rm:'slate',weather:.4,parts:[{k:'chimney',x:PM_M+10}]},{name:'Cottage',wh:3,wall:'plaster',roof:'collapsed',rm:'thatch',weather:.8,parts:[{k:'porch',x:PM_M+18}]},{name:'Tower',wh:6,wall:'plank',roof:'cone',rm:'tile',weather:.2,parts:[{k:'balcony',x:PM_M+26,f:1}]}];
   d.start=[PM_M+14.5,PM_M+16.5];return levelIn(d)}
 piece('building',{kind:'terrain',label:'Building (map editor kit)',studio:['building'],drawnBy:'pmBldDrawRow (src/outdoors/painted-buildings.js), painted in the map editor (src/editor/ed-buildings.js)'});
+// PAINTED MAP CHECK: what a painted map (src/outdoors/painted.js) gets wrong, read from the built map just after reset():
+// places the start can't reach, the start or camp in something solid, hand-placed pieces in the wall or on top of each other,
+// pictures it names but doesn't carry, and twins (the same rock look within 14 tiles, the same tree look side by side).
+// Used by the editor's Check panel (src/editor/ed-check.js) and by tools/check/maps.js for maps handed in (levels/maps/).
+// Each finding: {lv:'err'|'warn', t:text, x, y} (x, y: the tile, or none).
+function pmCheck(doc){const G=gard,P=doc.paint,out=[],add=(lv,t,x,y)=>out.push({lv,t,x,y});if(!G||!G.pz)return[{lv:'err',t:'The map did not build'}];
+  const ok=(a,b)=>!LDG||ldgOk(a,b),open=k=>!solid[k];
+  // reach: every open tile the start can walk to (cliffs one way only, ramps both)
+  const s=Math.floor(doc.start[0])+Math.floor(doc.start[1])*W,seen=new Uint8Array(N);
+  if(!open(s))add('err','The start is inside something solid',doc.start[0],doc.start[1]);
+  else{const Q=[s];seen[s]=1;while(Q.length){const a=Q.pop(),x=a%W;for(const b of[x>0?a-1:-1,x<W-1?a+1:-1,a-W,a+W]){if(b<0||b>=N||seen[b]||!open(b)||!ok(a,b))continue;seen[b]=1;Q.push(b)}}
+    const c=Math.floor(doc.supply[0])+Math.floor(doc.supply[1])*W;if(!open(c))add('warn','The camp is inside something solid',doc.supply[0],doc.supply[1]);else if(!seen[c])add('warn','The camp can\'t be reached from the start',doc.supply[0],doc.supply[1]);
+    // the cut-off pockets: open painted tiles not reached, in groups (small ones between rocks don't count)
+    const done=new Uint8Array(N);for(let k=0;k<N;k++){if(seen[k]||done[k]||!open(k)||!G.pz[k])continue;const Q2=[k],cs=[];done[k]=1;
+      while(Q2.length){const a=Q2.pop(),x=a%W;cs.push(a);for(const b of[x>0?a-1:-1,x<W-1?a+1:-1,a-W,a+W])if(b>=0&&b<N&&!done[b]&&!seen[b]&&open(b)&&G.pz[b]){done[b]=1;Q2.push(b)}}
+      if(cs.length>=6){const m=cs[cs.length>>1];add('warn',cs.length+' tiles can\'t be reached from the start (cut off by cliffs, water or walls)',m%W+.5,Math.floor(m/W)+.5)}}}
+  // hand-placed pieces standing in the wall, or on top of each other
+  const hand=[...G.rocks.filter(R=>R.pmAdd!=null).map(R=>({x:R.x,y:R.y,w:R.w||1,d:R.d||1,n:'rock'})),...(G.cust||[]).filter(p=>p.pmAdd!=null&&p.q.kind!=='plant').map(p=>{const C=pcCells(p.q,p.x+.5,p.y+.5);if(!C.length)return null;const xs=C.map(k=>k%W),ys=C.map(k=>Math.floor(k/W));return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs)+1,d:Math.max(...ys)-Math.min(...ys)+1,n:p.q.name||'piece'}}).filter(Boolean)];
+  for(const A of(P.edits&&P.edits.add)||[]){const k=A.x+A.y*W;if(A.x>=0&&A.y>=0&&A.x<W&&A.y<H&&!G.pz[k])add('warn','A hand-placed piece stands in the wall (unpainted ground)',A.x+.5,A.y+.5)}
+  for(let i=0;i<hand.length;i++)for(let j=i+1;j<hand.length;j++){const a=hand[i],b=hand[j];if(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.d&&b.y<a.y+a.d)add('warn','Two pieces overlap ('+a.n+', '+b.n+')',b.x+.5,b.y+.5)}
+  const BM=G.pL&&G.pL.bd;if(BM)for(const a of hand)for(let y=a.y;y<a.y+a.d;y++)for(let x=a.x;x<a.x+a.w;x++)if(BM[x+y*W]){add('warn','A '+a.n+' stands inside a building',x+.5,y+.5);y=1e9;break}
+  // pictures named but not carried
+  const A=P.assets||{},ids=new Set((A.pieces||[]).filter(q=>q.img).map(q=>q.id));
+  for(const T of A.tex||[])if(!(T.img||[]).length)add('err','Texture "'+(T.name||'?')+'" has no picture');
+  for(const Q of A.pieces||[])if(!Q.img)add('err','Piece "'+(Q.name||'?')+'" has no picture');
+  for(const E of(P.edits&&P.edits.add)||[])if(E.k==='c'&&!ids.has(E.id))add('err','A placed piece\'s picture is missing (deleted from Pieces?)',E.x+.5,E.y+.5);
+  for(const B of P.blds||[])for(const D of B.dec||[])if(String(D.k).startsWith('c:')&&!ids.has(D.k.slice(2)))add('err','Building "'+B.name+'": a decoration\'s picture is missing',D.x+.5,null);
+  // twins
+  const tw=(L,r,key,name)=>{for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.pmAdd==null&&b.pmAdd==null)continue;if(key(a)===key(b)&&Math.hypot(a.x-b.x,a.y-b.y)<r)add('warn','Twin '+name+'s: the same look '+Math.round(Math.hypot(a.x-b.x,a.y-b.y))+' tiles apart',b.x+.5,b.y+.5)}};
+  tw(G.rocks,14,R=>R.cust?'c'+R.cust.id:R.sd,'rock');tw(G.trees,3.5,t=>t.cust?'c'+t.cust.id:pmTreeLook(G,t),'tree');
+  return out}
 // ---------- OUTDOORS (any outdoor room: the courtyard test today, the gardens later). A walled garden open to the night sky:
 // tall grass that sways in travelling gusts and parts round you (and the bugs), old cobbled paths with stones gone to grass, gnarled trees whose
 // leaves stream and fall in the wind, boulders, weathered statues of hooded figures, snapped columns (placed by placeSupports). Everything stands
@@ -17424,6 +17455,13 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   window.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#studioUI'))return;e.stopImmediatePropagation()},true);// no game controls in the studio
   if(window.top!==window)$('sShot').hidden=true;// inside an embedding viewer (iframe) a page can't start downloads
   sync();setTimeout(()=>{studioStart();resize()},60)}
+// MAPS HANDED IN FROM THE EDITOR: every levels/maps/<name>/map.json, put in by build.py (pictures and all); each has its own title
+// button (build.py writes them into the page). A map plays as the editor's Play does (a painted forest: src/outdoors/painted.js).
+const PLAYMAPS=[];
+// play a painted map (an editor map, or one handed in): every other map's switch off, its own seed
+function playPainted(d){for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;
+  window.EDMAP=levelIn(d);window.HLWALK=0;window.EXPLOREFORCE=1;window.BOTWATCH=false;window.L1FORCE=1;mapSeed=d.paint.seed||1;MODE='flame';start()/* not fresh: that would roll a new seed */}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pmap]');if(!b||state!=='title')return;e.stopImmediatePropagation();const d=PLAYMAPS.find(m=>m._dir===b.dataset.pmap);if(d)playPainted(JSON.parse(JSON.stringify(d)))},true);
 // MAP EDITOR (title button "Map editor", or #editor): paint a forest's areas on the tile grid, draw its trails and streams, set where you start,
 // and play it straight away. The map is a level file (levels/README.md, its "paint" block read by src/outdoors/painted.js), so an exported
 // map drops into levels/ as it is. Kept in this browser (localStorage) as you work; Export gives the file.
@@ -17538,11 +17576,11 @@ function edMove(e){if(!ED.on)return;const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=
   if(D.mark){if(edInside(x,y)){ED.doc[D.mark==='start'?'start':'supply']=[x+.5,y+.5];edDraw()}return}
   if(D.rect){D.x1=x;D.y1=y;edDraw();return}if(D.erase||D.paint&&ED.tool==='erase'){const p=edHit(fx,fy);if(p){edDelete(p);if(ED.sel===p)ED.sel=null;edChanged(1)}if(D.erase)return}
   if(D.paint&&(x!==D.lx||y!==D.ly)){edStamp(D.lx,D.ly,x,y);D.lx=x;D.ly=y;edDraw()}}
-function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.erase)return;if(D.piece){if(D.A)edChanged(1);return}if(D.rect){if(D.up)D.up(D);else for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++)edSet(x,y)}if(!D.pan)edChanged();else edDraw()}
+function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.erase)return;if(D.piece){if(D.A)edChanged(1);return}if(D.rect){if(D.up)D.up(D);else for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++)edSet(x,y)}if(!D.pan&&!D.quiet)edChanged();else edDraw()}
 function edKey(e){if(!ED.on){if(ED.play&&e.key==='Escape'&&state!=='title'){e.preventDefault();e.stopImmediatePropagation();edBack()}return}
   if(e.target.closest&&e.target.closest('input,textarea,select')){e.stopImmediatePropagation();return}e.stopImmediatePropagation();const k=e.key.toLowerCase();
   if(k==='tab'){e.preventDefault();edReal(!ED.real);return}if(e.key==='?'){edKeys();return}if(ED_KEYS[k]&&!e.ctrlKey&&!e.metaKey&&ED_KEYS[k](e)!==false)return;
-  if(k===' '){ED.space=e.type!=='keyup';e.preventDefault();return}if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();edUndo(e.shiftKey)}else if(k==='y'){e.preventDefault();edUndo(1)}return}
+  if(k===' '){ED.space=e.type!=='keyup';e.preventDefault();return}if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();edUndo(e.shiftKey)}else if(k==='y'){e.preventDefault();edUndo(1)}else if(ED_CTRL[k]){e.preventDefault();ED_CTRL[k](e)}return}
   if((k==='delete'||k==='backspace')&&ED.sel){e.preventDefault();edPush();edDelete(ED.sel);ED.sel=null;edChanged(1);return}
   if(k==='l'&&ED.sel&&(ED.sel.k==='t'||ED.sel.k==='r')){edPush();const p=ED.sel,A=edOwn(p),RK=PM_ROCKS();A.v=p.v=((A.v||0)+1)%(p.k==='t'?10:RK.length);if(p.k==='r'){p.w=RK[p.v][1];p.d=RK[p.v][2]}edChanged(1);return}
   if(k==='enter')edLineEnd();else if(k==='escape'){if(ED.line){ED.line=null;edDraw()}else if(!document.getElementById('edBox').hidden)document.getElementById('edBox').hidden=true}
@@ -17580,9 +17618,7 @@ async function edOpen(){edUI();if(!ED.doc){let doc=null;try{doc=await edsLoadCur
   ED.on=true;document.getElementById('ed').hidden=false;requestAnimationFrame(()=>{if(!ED.fitted){edFit();ED.fitted=1}edDraw();setTimeout(()=>{if(ED.on)edFill()},30)})}
 function edClose(){edSave();ED.on=false;document.getElementById('ed').hidden=true;if(/(^|[#&])editor\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
 function edPlay(here){if(ED.line)edLineEnd();edSave();const d=JSON.parse(JSON.stringify(ED.doc));if(here&&ED.hover){const[x,y]=ED.hover.map(Math.floor);if(edInside(x,y)&&ED.Z[x+y*d.W])d.start=[x+.5,y+.5]}
-  ED.on=false;ED.play=true;document.getElementById('ed').hidden=true;window.EDMAP=levelIn(d);
-  for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;
-  window.HLWALK=0;window.EXPLOREFORCE=1;window.BOTWATCH=false;window.L1FORCE=1;mapSeed=d.paint.seed||1;MODE='flame';start()/* not fresh: that would roll a new seed */}
+  ED.on=false;ED.play=true;document.getElementById('ed').hidden=true;playPainted(d)}
 function edBack(){ED.play=false;toTitle();window.EDMAP=null;edOpen()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-editor]');if(b&&state==='title'){e.stopImmediatePropagation();edOpen()}},true);
 if(/(^|[#&])editor\b/.test(location.hash))setTimeout(edOpen,0);
@@ -17681,10 +17717,10 @@ function edResize(w,h){const d=ED.doc,W0=d.W,H0=d.H,W1=w+2*PM_M,H1=h+2*PM_M,dx=M
   for(const it of d.paint.items||[]){if(it.x!=null){it.x+=dx;it.y+=dy}if(it.p)it.p.forEach(sh)}d.regions[0].rects=[[PM_M,PM_M,w,h]];ED.fill=null}
 // ---- the shortcut sheet (?)
 function edKeys(){let el=document.getElementById('edKeys');if(el){el.remove();return}el=document.createElement('div');el.id='edKeys';
-  const rows=[...ED_TOOLS.map(([k,n,h])=>[h,n]),['[ ]','brush smaller / bigger'],['Shift+drag','paint a rectangle'],['Ctrl+Z / Ctrl+Y','undo / redo'],['Ctrl+C / Ctrl+V','copy / paste an area (Select a box first)'],['Delete','remove the selected piece'],['L','next look for the selected piece'],['Tab','real view (the game\'s graphics)'],['P / Shift+P','play / play from the cursor'],['Esc (in the game)','back to the editor'],['Space+drag, right drag','pan'],['wheel','zoom'],['?','this sheet']];
+  const rows=[...ED_TOOLS.map(([k,n,h])=>[h,n]),['[ ]','brush smaller / bigger'],['Shift+drag','paint a rectangle'],['Ctrl+Z / Ctrl+Y','undo / redo'],['Ctrl+C / Ctrl+V','copy / paste an area (box it with Area, A, first)'],['Delete','remove the selected piece'],['L','next look for the selected piece'],['Tab','real view (the game\'s graphics)'],['P / Shift+P','play / play from the cursor'],['Esc (in the game)','back to the editor'],['Space+drag, right drag','pan'],['wheel','zoom'],['?','this sheet']];
   el.innerHTML=`<b>Keys</b><table>${rows.map(([a,b])=>`<tr><td><kbd>${edEsc(a)}</kbd></td><td>${edEsc(b)}</td></tr>`).join('')}</table><button>Close</button>`;el.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')el.remove()});document.getElementById('edWrap').appendChild(el)}
 // hooks the later tools fill in: overlays drawn over the map, keys, pointer-down handlers, side-panel buttons
-const ED_DRAW=[],ED_KEYS={},ED_TOOLDOWN={},ED_SIDEB=[];
+const ED_DRAW=[],ED_KEYS={},ED_TOOLDOWN={},ED_SIDEB=[],ED_CTRL={}/* Ctrl+key */;
 // the cleared mist: pale hatching over those tiles
 ED_DRAW.push((g,X,Y,z,d)=>{if(edHid('mc'))return;const A=ED.lay.mc,on=(ED.doc.paint.mist||{}).on!==0;if(!on&&ED.tool!=='mistc')return;g.fillStyle=on?'rgba(150,190,255,.28)':'rgba(150,190,255,.12)';
   for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W]){g.fillRect(X(x),Y(y),z,z)}});
@@ -17928,6 +17964,75 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('bd'))return;const A=ED.lay.bd;if(!A||!A.
   for(let y=0;y<d.H;y++)for(let x=0;x<Wd;x++){const v=A[x+y*Wd];if(!v)continue;const B=L[v-1];if(!RV){g.fillStyle=(BLD.ROOF[B&&B.rm]||BLD.ROOF.slate)[2];g.fillRect(X(x),Y(y),z,z)}
     g.fillStyle=v-1===ED.bSel?'#ffcf5a':'#000';const lw=Math.max(1,z*.1);if(A[x-1+y*Wd]!==v)g.fillRect(X(x),Y(y),lw,z);if(A[x+1+y*Wd]!==v)g.fillRect(X(x+1)-lw,Y(y),lw,z);if(y>0&&A[x+(y-1)*Wd]!==v)g.fillRect(X(x),Y(y),z,lw);if(A[x+(y+1)*Wd]!==v){g.fillRect(X(x),Y(y+1)-lw,z,lw*2);
       if(B&&z>=5)for(const D of[...(B.dec||[]),...(B.parts||[])])if(D.x===x){g.fillStyle='#e0b070';g.fillRect(X(x)+z*.3,Y(y+1)-z*.35,z*.4,z*.3)}}}});
+// MAP EDITOR AREAS AND STAMPS: Area (A) boxes part of the map; Ctrl+C copies it (the areas, every painted layer, the hand-placed pieces,
+// lights, the trails/streams/fences/bridges wholly inside it, the buildings standing in it, and the textures and pieces it uses, so it
+// pastes into any map); Ctrl+V carries it under the pointer until a click puts it down (Esc drops it). A copy saved as a stamp is
+// kept in this browser for every map (the Area panel). The trees and rocks the fill lays re-roll where it lands; hand-placed ones copy exactly.
+ED.area=null;ED.clip=null;ED.paste=null;
+ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['area','Area','A']);ED_SIDEB.push(['area','Area & stamps']);
+ED_TOOLDOWN.area=(e,fx,fy,x,y)=>{if(ED.paste){edPasteAt(x,y);return}ED.area=null;ED.drag={rect:1,quiet:1,x0:x,y0:y,x1:x,y1:y,up:D=>{ED.area=[Math.min(D.x0,D.x1),Math.min(D.y0,D.y1),Math.abs(D.x1-D.x0)+1,Math.abs(D.y1-D.y0)+1];edSideDraw()}};edDraw()};
+const edIn=(x,y,R)=>x>=R[0]&&y>=R[1]&&x<R[0]+R[2]&&y<R[1]+R[3];
+function edCopy(){const R=ED.area;if(!R)return edMsg('Box an area first with Area (A)'),null;const d=ED.doc,p=d.paint,[x0,y0,w,h]=R,c={w,h,Z:[],lay:{},lines:[],add:[],items:[],blds:[],tex:[],pcs:[]};
+  const cell=(A,x,y)=>x>=0&&y>=0&&x<d.W&&y<d.H?A[x+y*d.W]:0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)c.Z.push(cell(ED.Z,x0+x,y0+y));
+  for(const k of ED_LAY){const A=ED.lay[k],o=[];let any=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=cell(A,x0+x,y0+y);o.push(v);if(v)any=1}if(any)c.lay[k]=o}
+  // the textures used (by their place in the map's list) travel with it
+  const T=p.assets&&p.assets.tex||[],tu=new Set((c.lay.g||[]).filter(Boolean));
+  for(const L of p.lines)if(L.p.every(([x,y])=>edIn(Math.floor(x),Math.floor(y),R))){const q=JSON.parse(JSON.stringify(L));q.p=q.p.map(([x,y])=>[x-x0,y-y0]);if(q.tex!=null)tu.add(q.tex+1);c.lines.push(q)}
+  c.tex=[...tu].filter(v=>T[v-1]).map(v=>({v,t:T[v-1]}));
+  for(const A of(p.edits&&p.edits.add)||[])if(edIn(A.x,A.y,R))c.add.push({...A,x:A.x-x0,y:A.y-y0});
+  for(const it of p.items||[])if(it.x!=null&&edIn(Math.floor(it.x),Math.floor(it.y),R))c.items.push({...it,x:it.x-x0,y:it.y-y0});
+  // the buildings painted in it (their dressing's columns made relative)
+  const bu=new Set((c.lay.bd||[]).filter(Boolean)),BL=p.blds||[];for(const v of bu){const B=BL[v-1];if(!B)continue;const q=JSON.parse(JSON.stringify(B));for(const D of[...(q.dec||[]),...(q.parts||[])])D.x-=x0;c.blds.push({v,b:q})}
+  // the pieces of yours it uses
+  const ids=new Set(c.add.filter(A=>A.k==='c').map(A=>A.id));for(const{b}of c.blds)for(const D of b.dec||[])if(String(D.k).startsWith('c:'))ids.add(D.k.slice(2));
+  c.pcs=(p.assets&&p.assets.pieces||[]).filter(q=>ids.has(q.id)).map(q=>JSON.parse(JSON.stringify(q)));return c}
+// put a copy down with its top-left at (x0, y0); only inside the map's edge
+function edPasteAt(x0,y0){const c=ED.paste;if(!c)return;const d=ED.doc,p=d.paint;edPush();const A=p.assets||(p.assets={}),T=A.tex||(A.tex=[]),PC=A.pieces||(A.pieces=[]);
+  const tm={};for(const{v,t}of c.tex){let i=T.findIndex(q=>q.id&&q.id===t.id);if(i<0){if(T.length>=250){edMsg('Too many textures: some left bare');continue}T.push(JSON.parse(JSON.stringify(t)));i=T.length-1}tm[v]=i+1}
+  for(const q of c.pcs)if(!PC.some(r=>r.id===q.id))PC.push(JSON.parse(JSON.stringify(q)));
+  const BL=p.blds||(p.blds=[]),bm={};for(const{v,b}of c.blds){if(BL.length>=50)break;const q=JSON.parse(JSON.stringify(b));for(const D of[...(q.dec||[]),...(q.parts||[])])D.x+=x0;BL.push(q);bm[v]=BL.length}
+  const R=[x0,y0,c.w,c.h],E=edEdits();E.add=E.add.filter(q=>!edIn(q.x,q.y,R));E.del=E.del.filter(q=>!edIn(q[1],q[2],R));p.items=(p.items||[]).filter(it=>it.x==null||!edIn(Math.floor(it.x),Math.floor(it.y),R));
+  const ok=(x,y)=>x>=0&&y>=0&&x<d.W&&y<d.H;
+  for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const X=x0+x,Y=y0+y;if(!ok(X,Y))continue;const k=X+Y*d.W,i=x+y*c.w,inn=edInside(X,Y);if(inn)ED.Z[k]=c.Z[i];
+    for(const n of ED_LAY){if(!inn&&n!=='es')continue/* only the edge style reaches past the map's edge */;let v=c.lay[n]?c.lay[n][i]:0;if(n==='g'&&v)v=tm[v]||0;if(n==='bd'&&v)v=bm[v]||0;ED.lay[n][k]=v}}
+  for(const L of c.lines){const q=JSON.parse(JSON.stringify(L));q.p=q.p.map(([x,y])=>[x+x0,y+y0]);if(!q.p.every(([x,y])=>ok(x,y)))continue;if(q.tex!=null)q.tex=(tm[q.tex+1]||1)-1;p.lines.push(q)}
+  for(const q of c.add)if(edInside(q.x+x0,q.y+y0))E.add.push({...q,x:q.x+x0,y:q.y+y0});for(const it of c.items)if(edInside(Math.floor(it.x+x0),Math.floor(it.y+y0)))p.items.push({...it,x:it.x+x0,y:it.y+y0});
+  ED.area=R;if(!ED.pasteMore)ED.paste=null;edAssetsChanged&&edAssetsChanged();edChanged();edSideDraw();edMsg('Pasted')}
+ED_CTRL.c=()=>{const c=edCopy();if(c){ED.clip=c;edMsg('Copied '+c.w+'×'+c.h+' (Ctrl+V to paste)');edSideDraw()}};
+ED_CTRL.v=()=>{if(!ED.clip)return edMsg('Nothing copied yet');ED.paste=ED.clip;edTool('area');edMsg('Click where its top-left corner goes (Esc: drop it)')};
+ED_KEYS.escape=()=>{if(!ED.paste)return false;ED.paste=null;edDraw()};
+// stamps: copies kept for every map in this browser (the database's meta store, 'stamps')
+function edStamps(){return edsGet('meta','stamps').then(L=>L||[]).catch(()=>[])}
+function edStampsLoad(){edStamps().then(L=>{ED.stamps=L;edSideDraw()})}
+ED_PANELS.area={title:'Area & stamps',html(){const R=ED.area,S=ED.stamps;if(!S)setTimeout(edStampsLoad,0);
+  return`<p class="note">Box part of the map with Area (A), then Copy (Ctrl+C) and Paste (Ctrl+V: click where its top-left goes). Areas, layers, hand-placed pieces, lights, lines and buildings come along; trees and rocks the fill lays re-roll where it lands.</p>
+  <p>${R?`Box: ${R[2]}×${R[3]} tiles`:'No box yet'}${ED.clip?` · copied ${ED.clip.w}×${ED.clip.h}`:''}</p>
+  <div class="row"><button data-x="copy">Copy</button><button data-x="paste">Paste</button><label><span><input type="checkbox" data-x="more"${ED.pasteMore?' checked':''}> keep pasting</span></label></div>
+  <div class="row"><input id="edStN" placeholder="Stamp name"><button data-x="save">Save copy as stamp</button></div>
+  <div class="list">${(S||[]).map((s,i)=>`<div class="it"><button data-x="use" data-i="${i}">${edEsc(s.name)}<i>${s.c.w}×${s.c.h}</i></button><button data-x="sdel" data-i="${i}" title="Delete (click twice)">🗑</button></div>`).join('')||`<p class="note">${S?'No stamps yet. They are kept for every map.':'Loading…'}</p>`}</div>`},
+  on(x,b){if(x==='copy')ED_CTRL.c();else if(x==='paste')ED_CTRL.v();else if(x==='more')ED.pasteMore=b.checked;
+    else if(x==='save'){const c=ED.clip||edCopy();if(!c)return;ED.clip=c;const n=(document.getElementById('edStN').value||'').trim()||'Stamp '+((ED.stamps||[]).length+1);edStamps().then(L=>{L.push({name:n,c});return edsPut('meta','stamps',L).then(()=>{ED.stamps=L;edSideDraw();edMsg('Stamp "'+n+'" saved')})}).catch(e=>edMsg('Could not save the stamp: '+e.message))}
+    else if(x==='use'){const s=(ED.stamps||[])[+b.dataset.i];if(s){ED.clip=s.c;ED_CTRL.v()}}
+    else if(x==='sdel'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='🗑'},3000);return}const L=(ED.stamps||[]).slice();L.splice(+b.dataset.i,1);edsPut('meta','stamps',L).then(()=>{ED.stamps=L;edSideDraw()})}}};
+// the box, and a copy being carried: its areas faint under the pointer, its outline
+ED_DRAW.push((g,X,Y,z)=>{const R=ED.area;if(R&&ED.tool==='area'&&!ED.paste){g.strokeStyle='#ffcf5a';g.lineWidth=2;g.setLineDash([5,3]);g.strokeRect(X(R[0]),Y(R[1]),R[2]*z,R[3]*z);g.setLineDash([])}
+  const c=ED.paste;if(!c||!ED.hover)return;const x0=Math.floor(ED.hover[0]),y0=Math.floor(ED.hover[1]);g.globalAlpha=.55;
+  for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const v=c.Z[x+y*c.w];g.fillStyle=c.lay.bd&&c.lay.bd[x+y*c.w]?'#7a6a5a':ED_COL[v];g.fillRect(X(x0+x),Y(y0+y),z,z)}
+  g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(X(x0),Y(y0),c.w*z,c.h*z)});
+// MAP EDITOR CHECK: the Check panel builds the map as the game will and lists what's wrong with it (pmCheck, src/outdoors/painted-check.js):
+// places the start can't reach, pieces in the wall or on top of each other, missing pictures, twins. Click a finding to look at it.
+ED_SIDEB.push(['check','Check']);
+function edCheckRun(){if(ED.line)edLineEnd();edFill();let L;try{L=ED.fill?pmCheck(ED.doc):[{lv:'err',t:'The map did not build (see the message at the bottom)'}]}catch(e){console.error(e);L=[{lv:'err',t:'The check failed: '+e.message}]}
+  ED.chk={L,t:Date.now()};edSideDraw();edDraw()}
+function edLook(x,y){const cv=document.getElementById('edC');if(!cv)return;ED.zoom=Math.max(ED.zoom,10);ED.ox=cv.clientWidth/2-x*ED.zoom;ED.oy=cv.clientHeight/2-y*ED.zoom;ED.flash=[x,y,Date.now()];edDraw();setTimeout(edDraw,1600)}
+ED_PANELS.check={title:'Check',html(){const C=ED.chk,L=C&&C.L||[],n=lv=>L.filter(f=>f.lv===lv).length;
+  return`<p class="note">Builds the map as the game will and lists what's wrong: places the start can't reach, pieces in the wall or overlapping, missing pictures, twins. Run it before you hand the map in.</p>
+  <div class="row"><button data-x="run">Check the map</button></div>
+  ${C?`<p>${L.length?`${n('err')} problems, ${n('warn')} warnings`:'All clear.'}</p><div class="list">${L.map((f,i)=>`<div class="it"><button data-x="go" data-i="${i}"${f.x==null?' disabled':''}>${f.lv==='err'?'⛔':'⚠'} ${edEsc(f.t)}${f.x!=null&&f.y!=null?`<i>${Math.floor(f.x)-PM_M}, ${Math.floor(f.y)-PM_M}</i>`:''}</button></div>`).join('')}</div>`:''}`},
+  on(x,b){if(x==='run')edCheckRun();else if(x==='go'){const f=ED.chk.L[+b.dataset.i];if(f&&f.x!=null)edLook(f.x,f.y==null?ED.doc.H/2:f.y)}}};
+// a ring round the finding just clicked
+ED_DRAW.push((g,X,Y,z)=>{const F=ED.flash;if(!F||Date.now()-F[2]>1500)return;g.strokeStyle='#ff5a3a';g.lineWidth=3;g.beginPath();g.arc(X(F[0]),Y(F[1]),z*1.6,0,7);g.stroke()});
 // ---- a script error mid-frame used to stop the frame loop dead (the game froze on whatever was last drawn). The loop now carries on,
 // and the error shows in a small box in the corner, so it can be read off a screenshot and fixed.
 function errShow(e){try{console.error(e);const m=String(e&&e.message||e),s=String(e&&e.stack||'').split('\n').slice(1,4).map(l=>l.trim().replace(/^at /,'').replace(/\(.*?:(\d+):(\d+)\)/,'(line $1)')).join(' < ');

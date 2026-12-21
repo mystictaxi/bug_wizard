@@ -169,6 +169,7 @@ outdoors/painted-pieces.js
 outdoors/painted-heights.js
 outdoors/painted-lines.js
 outdoors/painted-buildings.js
+outdoors/painted-check.js
 outdoors/garden-setup.js
 outdoors/abbey-flood.js
 outdoors/garden-art.js
@@ -249,6 +250,7 @@ pub/conversation.js
 pub/talk-overlay.js
 pub/cart-ride.js
 studio/studio.js
+ui/play-maps.js
 editor/editor.js
 editor/ed-store.js
 editor/ed-panels.js
@@ -257,5 +259,7 @@ editor/ed-pieces.js
 editor/ed-heights.js
 editor/ed-lines.js
 editor/ed-buildings.js
+editor/ed-area.js
+editor/ed-check.js
 debug/frame-guard.js
 core/boot.js
