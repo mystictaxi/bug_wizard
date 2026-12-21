@@ -185,8 +185,13 @@ function pmSideFit(){if(!gard||!gard.pz||!LDG||!LDG.E||P.drop||P.fly||P.bh!=null
 // and shown in the see-through circle. LDG.BK holds that ground's level + 1; P.bh is the level he stands at while back there.
 const PMBK={me:0};
 function pmBK(){const L=LDG;if(L.BK)return L.BK;const E=L.E,F=L.F,BK=L.BK=new Uint8Array(N);if(!gard||!gard.pz)return BK;
-  for(let x=0;x<W;x++)for(let y=1;y<H;y++){const k=x+y*W,n=k-W;if(F[k]||F[n])continue;const e=E[k],g=E[n];if(e<=g)continue;
-    for(let r=0;r<e-g&&y+r<H;r++){const q=x+(y+r)*W;if(F[q]||E[q]<e)break;if(!BK[q])BK[q]=g+1}}return BK}
+  /* one straight back wall per plateau (Gage, option 2): each raised mass, its tallest level deep from its northmost row; every column of it is
+     ground behind down to that row (or to its first face) */
+  const C=new Int32Array(N).fill(-1),lim=[];let nc=0;
+  for(let k0=0;k0<N;k0++){if(C[k0]>=0||!(E[k0]>0||F[k0]))continue;const st=[k0];C[k0]=nc;let y0=H,mx=0;while(st.length){const k=st.pop(),x=k%W,y=(k/W)|0;if(y<y0)y0=y;if(!F[k]&&E[k]>mx)mx=E[k];
+    for(const q of[x>0?k-1:-1,x<W-1?k+1:-1,k-W,k+W])if(q>=0&&q<N&&C[q]<0&&(E[q]>0||F[q])){C[q]=nc;st.push(q)}}lim.push(y0+mx);nc++}
+  for(let x=0;x<W;x++)for(let y=1;y<H;y++){const k=x+y*W,n=k-W;if(F[k]||F[n]||C[k]<0)continue;const e=E[k],g=E[n];if(e<=g)continue;const L0=lim[C[k]];
+    for(let r=0;y+r<L0&&y+r<H;r++){const q=x+(y+r)*W;if(F[q]||E[q]<=g)break;if(!BK[q])BK[q]=g+1}}return BK}
 function pmBackOk(a,b){if(!gard||!gard.pz||!LDG||a===b)return-1;const BK=pmBK(),E=LDG.E,F=LDG.F;
   if(P.bh!=null){if(BK[b]&&BK[b]-1===P.bh)return 1;return!F[b]&&!BK[b]&&E[b]===P.bh?1:0}
   if(BK[b]&&!BK[a]&&!F[a]&&E[a]===BK[b]-1)return 1/* walking in from behind (or the side) at the ground's own level */;return-1}
