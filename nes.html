@@ -2623,7 +2623,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'2b6307f5',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'842b324c',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -3916,7 +3916,11 @@ function manaCans(){if(!manaOn())return;const fm=manaFloor();let fl=0;for(let k=
   for(let q=0,tr=0;q<n&&tr<n*200;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;
     if(!fm[k]||furn[k]||isSolid(x+1,y)||isSolid(x-1,y)||isSolid(x,y+1)||isSolid(x,y-1)||Math.hypot(x-SX,y-SY)<MANA.start||got.some(g=>Math.hypot(g[0]-x,g[1]-y)<MANA.gap))continue;
     got.push([x,y]);drops.push({x:x+.5,y:y+.5,kind:'mana',v:MANA.canV,life:1e9,can:1});q++}}
-function killMite(m){if(m.dead)return;m.dead=true;killPop(m.x,m.y,m.r>.25||m.giant);cartOnKill(m);stkKill(m);if(m.kind!=='moth')splatter(m.x,m.y,m.r>.25||m.giant?1:m.kind==='flea'?.3:.6,null);sfx('splat');sfx('squeal');kills++;award(m.kind==='slick'&&m.r>.25?'big':m.giant?'gmilli':m.kind);bestNote(m.larva?'larva':m.wasp?'wasp':m.kind==='slick'&&m.r>.25?'big':m.giant?'gmilli':m.kind);if(m.giant)manaKillDrop(m.x,m.y);
+/* the death blink (Gage, Dec 21: every enemy flashes before it's gone, as the eyeball roller does): a killed bug is drawn on, blinking, for
+   MDIE.T s where it fell (frozen), then it's gone */
+const MDIE={T:.36,rate:16,L:[]};
+function mDieVis(){const L=MDIE.L;for(let i=L.length-1;i>=0;i--)if(t-L[i].t0>MDIE.T||L[i].t0>t)L.splice(i,1);return L.filter(o=>Math.floor((t-o.t0)*MDIE.rate)%2===0).map(o=>o.m)}
+function killMite(m){if(m.dead)return;m.dead=true;if(!m.studio&&m.kind!=='moth')MDIE.L.push({m,t0:t});killPop(m.x,m.y,m.r>.25||m.giant);cartOnKill(m);stkKill(m);if(m.kind!=='moth')splatter(m.x,m.y,m.r>.25||m.giant?1:m.kind==='flea'?.3:.6,null);sfx('splat');sfx('squeal');kills++;award(m.kind==='slick'&&m.r>.25?'big':m.giant?'gmilli':m.kind);bestNote(m.larva?'larva':m.wasp?'wasp':m.kind==='slick'&&m.r>.25?'big':m.giant?'gmilli':m.kind);if(m.giant)manaKillDrop(m.x,m.y);
   const col={moth:'#6ab8ff'}[m.kind]||'#5a6e98';burst(m.x,m.y,5,col,3);
   if(m.kind==='sticky'||m.kind==='slug')paint(sticky,m.x,m.y,.8,.3);else if(m.kind==='acid'){puff(m.x,m.y,false);0}else if(false)paint(acid,m.x,m.y,.6,.25);
   else if(m.kind==='moth'){const tx=Math.floor(m.x),ty=Math.floor(m.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(!isSolid(tx+a,ty+b))ignite((tx+a)+(ty+b)*W,true);burst(m.x,m.y,12,'#ffcf5a',5)}
@@ -3952,7 +3956,7 @@ function hurtPlayer(d){if(P.inv>0||P.shield>0||state!=='play'||introT>0)return;i
    and a short shove straight away from it. Found by who is nearest and in reach, so every big creature gets it with no hook of its own */
 const HITK={big:.5/* radius in tiles that counts as big */,v:5.5/* the shove's speed */,st:.16/* s he can't steer */,reach:1.3};
 function hitKnock(){if(P.fly||P.grabbed||P.gheld||P.drop)return;let best=null,bd=1e9;const see=(x,y,r)=>{if(!(r>=HITK.big))return;const d=Math.hypot(P.x-x,P.y-y)-r;if(d<HITK.reach&&d<bd){bd=d;best=[x,y]}};
-  for(const L of[typeof mites!=='undefined'&&mites,typeof cents!=='undefined'&&cents,typeof beetles!=='undefined'&&beetles,typeof foes!=='undefined'&&foes])if(L)for(const m of L)if(m&&!m.dead&&m.x!=null)see(m.x,m.y,m.r*(m.big||1));
+  for(const L of[typeof mites!=='undefined'&&mites,typeof cents!=='undefined'&&cents,typeof beetles!=='undefined'&&beetles,typeof foes!=='undefined'&&foes])if(L)for(const m of L)if(m&&!m.dead&&m.x!=null)see(m.x,m.y,m.giant?Math.max(1,m.r*(m.sc||1)):m.r*(m.big||1))/* a giant (the forest centipede) bites from well out in front of its middle */;
   if(typeof bogFoes==='function')for(const e of bogFoes()){if(typeof bogFoeLive==='function'&&!bogFoeLive(e))continue;const[x,y]=bogFoeAt(e);see(x,y,bogFoeR(e))}
   if(!best)return;const dx=P.x-best[0],dy=P.y-best[1],l=Math.hypot(dx,dy)||1;P.vx=dx/l*HITK.v;P.vy=dy/l*HITK.v;P.stagger=Math.max(P.stagger||0,HITK.st);sfx('thud');shake=Math.max(shake,.35);hitstop=Math.max(hitstop||0,.05)}
 
@@ -4455,6 +4459,7 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
   TFL.kk='trees';{const a=tfYaw(),fx=Math.sin(a),fy=-Math.cos(a),FO=G.forest&&TGL.fol&&tglOk(),E=new Set(FO?[]:G.edgeT||[]),ES=FO?tglFolTrunks()/* the wall of leaves: its own row of trunks in front, the wall's old trunks left to the top-down view */:tfEdgeS(G);/* the wood's wall: a trunk behind him (between him and the camera) is left out, or it would hide him */
   for(const T of(FO?[]:G.edgeT||[]).concat(ES,G.trees)){if((E.has(T)||T.es)&&(T.x+.5-P.x)*fx+(T.y+1-P.y)*fy<-1)continue;const bx=T.cust?pcBox(T.cust):tfTreeBox(T);A(T.x+.5,T.y+1,()=>{gDrawTree(T);for(const S of gTreeArt(T).sl||[])gDrawTree(T,S)},bx[0],bx[1],bx[2])}}
   TFL.kk='bugs';if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
+  if(draw.miteFn)for(const m of mDieVis())if(!(m.kind==='milli'&&!m.skin&&m.tr))A(m.x,m.y,()=>draw.miteFn(m),2,3,1)/* the death blink */;
   if(draw.miteFn)for(const m of mites){if(m.dead||!SEEN(m.x,m.y,m))continue;if(m.kind==='milli'&&!m.skin&&m.tr){tfMilli(m,A);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1)}
   tfStriders(A);tfAir(A);
   if(typeof rollers!=='undefined')for(const e of rollers)if(SEEN(e.x,e.y,e))A(e.x,e.y+.4,()=>drawRoller(e),2,2.9,.6)/* stood on the ball's bottom (.4 below its spot), or its lower half sank into the ground */;
@@ -11678,6 +11683,7 @@ function drawGardenRow(j,i0,i1,j0){if(TILT.bbOn)return tfGardenRow(j,i0,i1,j0)/*
   for(const p of G.cust||[])if(p.y===j&&vx(p.x-3,p.x+4))pcDraw(p);for(const it of G.pm&&G.pm.items||[])if(it.k==='light'&&Math.floor(it.y)===j&&vx(it.x-1,it.x+1))pcLightDraw(it);for(const f of G.fen||[])if(f.y===j&&vx(f.x-2,f.x+2))pmFenceDraw(f);if(G.bldA)pmBldDrawRow(j,i0,i1);for(const F of G.founts||[])ftnDrawRow(F,j,i0,i1);/* the old fountain's rim, the stone at this row's depth */
   for(const S of G.statues)if(S.y+S.h-1===j&&vx(S.x,S.x+S.w))(S.ftn?ftnDrawStatue:gDrawStatue)(S);for(const D of G.deer||[])if(Math.floor(D.y)===j&&vx(D.x-2,D.x+2))gDrawDeer(D);
   if(draw.beetlesFn)for(const b of beetles)if(!b.dead&&Math.floor(b.y)===j&&vx(b.x-2,b.x+2)){gTarget(b.x-.9,b.x+.9,b.y-.9,b.y+.5);draw.beetlesFn(1,b)}
+  if(draw.miteFn)for(const m of mDieVis())if(Math.floor(m.y)===j&&!bodyRows(m))draw.miteFn(m)/* the death blink */;
   if(draw.miteFn)for(const m of mites){if(m.dead||m.fly||!vx(m.x-4,m.x+4)||!SEEN(m.x,m.y,m))continue;const sp=bodyRows(m);if(sp){if(j<sp[0]||j>sp[1])continue;drawMilli.row=j;try{draw.miteFn(m)}finally{drawMilli.row=null}}else if(Math.floor(m.y)===j)draw.miteFn(m)}/* crawlers in their row: over a face they stand above, under one they're in front of; a long body is drawn a row at a time, each segment in its own row */
   if(typeof rollers!=='undefined')for(const e of rollers)if(Math.floor(e.y)===j&&vx(e.x-2,e.x+2)&&SEEN(e.x,e.y,e)){gTarget(e.x-.7,e.x+.7,e.y-.9,e.y+.4);drawRoller(e)}/* the spike balls sit in the grass, like the beetles */
   if(G.crag)bogBrushDraw(j);/* the bog's dead brush */

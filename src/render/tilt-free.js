@@ -90,6 +90,7 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
   TFL.kk='trees';{const a=tfYaw(),fx=Math.sin(a),fy=-Math.cos(a),FO=G.forest&&TGL.fol&&tglOk(),E=new Set(FO?[]:G.edgeT||[]),ES=FO?tglFolTrunks()/* the wall of leaves: its own row of trunks in front, the wall's old trunks left to the top-down view */:tfEdgeS(G);/* the wood's wall: a trunk behind him (between him and the camera) is left out, or it would hide him */
   for(const T of(FO?[]:G.edgeT||[]).concat(ES,G.trees)){if((E.has(T)||T.es)&&(T.x+.5-P.x)*fx+(T.y+1-P.y)*fy<-1)continue;const bx=T.cust?pcBox(T.cust):tfTreeBox(T);A(T.x+.5,T.y+1,()=>{gDrawTree(T);for(const S of gTreeArt(T).sl||[])gDrawTree(T,S)},bx[0],bx[1],bx[2])}}
   TFL.kk='bugs';if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
+  if(draw.miteFn)for(const m of mDieVis())if(!(m.kind==='milli'&&!m.skin&&m.tr))A(m.x,m.y,()=>draw.miteFn(m),2,3,1)/* the death blink */;
   if(draw.miteFn)for(const m of mites){if(m.dead||!SEEN(m.x,m.y,m))continue;if(m.kind==='milli'&&!m.skin&&m.tr){tfMilli(m,A);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1)}
   tfStriders(A);tfAir(A);
   if(typeof rollers!=='undefined')for(const e of rollers)if(SEEN(e.x,e.y,e))A(e.x,e.y+.4,()=>drawRoller(e),2,2.9,.6)/* stood on the ball's bottom (.4 below its spot), or its lower half sank into the ground */;
