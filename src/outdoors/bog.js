@@ -204,7 +204,9 @@ function bogGroundMask(i0,i1,j0,j1){if(!NESA||!FMK||bogGroundMask.f===draw.fn)re
 
 // ---- rain, off and on: a shower comes over every so often and passes; streaks fall round you (whole art pixels, lit by your torch, dim
 // out of it), each drop a ring where it lands in a pool (the wading rings, small) or a splash of two pixels on the peat
-function bogRain(dt){const G=gard;if(!G||!G.crag||state!=='play'){if(bogRain.lit){bogRain.lit=0;setUnlit(0)}return}const R=G.rain||(G.rain={k:1,on:1,sw:t+50+Math.random()*20,d:[],s:[],first:1});/* raining hard when you arrive, then it eases off into showers */
+/* rain and storm: the bog always; an editor map when its settings say so (paint.rain) */
+function bogRainOn(G){return!!(G&&(G.crag||G.pm&&G.pm.rain))}
+function bogRain(dt){const G=gard;if(!bogRainOn(G)||state!=='play'){if(bogRain.lit){bogRain.lit=0;setUnlit(0)}return}const R=G.rain||(G.rain={k:1,on:1,sw:t+50+Math.random()*20,d:[],s:[],first:1});/* raining hard when you arrive, then it eases off into showers */
   if(t>R.sw){R.on^=1;R.first=0;R.sw=t+(R.on?30+Math.random()*35:35+Math.random()*45)}R.k+=((R.on?(R.first?1.4:.8):0)-R.k)*Math.min(1,dt*.35);
   const n=Math.round(300*R.k);while(R.d.length<n)R.d.push({x:P.x+(Math.random()-.5)*20,y:P.y+(Math.random()-.5)*20,z:Math.random()*4});if(R.d.length>n)R.d.length=n;
   for(const D of R.d){D.z-=dt*16;D.x+=dt*2.4;if(D.z<=0){const k=Math.floor(D.x)+Math.floor(D.y)*W;if(k>=0&&k<N){if(G.wet[k])(G.wr||(G.wr=[])).push({x:D.x,y:D.y,b:t,s:1});else if(!solid[k])R.s.push({x:D.x,y:D.y,b:t})}
@@ -220,7 +222,7 @@ function bogRainDraw(j,u){const R=gard.rain;if(!R||R.k<.01)return;const ox=Math.
 
 // the rain's hiss: a soft band of noise that swells and fades with the shower (gard.rain.k), silent off the bog
 function bogRainSnd(){if(!AC||!noiseBuf)return;let S=bogRainSnd.s;if(!S){const src=AC.createBufferSource(),f=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.5;f2.type='lowpass';f2.frequency.value=5200;g.gain.value=0;src.connect(f);f.connect(f2);f2.connect(g);g.connect(master);src.start();S=bogRainSnd.s={g,t:AC.currentTime,gu:1}}
-  const R=gard&&gard.crag&&state==='play'&&gard.rain,k=R?Math.min(1.4,R.k):0,now=AC.currentTime,dt=Math.min(.1,Math.max(0,now-S.t));S.t=now;
+  const R=bogRainOn(gard)&&state==='play'&&gard.rain,k=R?Math.min(1.4,R.k):0,now=AC.currentTime,dt=Math.min(.1,Math.max(0,now-S.t));S.t=now;
   /* a faint hiss under it, rising and falling in gusts, not a steady drone */S.gu+=(Math.random()-.5)*dt*3;S.gu=Math.max(.3,Math.min(1.3,S.gu+(1-S.gu)*dt*.5));S.g.gain.setTargetAtTime(muted?0:.009*k*S.gu,now,.25);
   if(muted||k<.02)return;
   /* the drops themselves: short ticks and pats at random, a few heavier plops on the water, thicker in a gust */

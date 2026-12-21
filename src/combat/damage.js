@@ -20,5 +20,12 @@ function hurtFoe(f,d){f.hp-=d;f.flash=.1;if(f.hp<=0&&!f.dead){f.dead=true;bigKil
 let chipT=0,introT=0,hideAcc=0,burnHeld=false,mouse=null;function chip(m,dt){if(P.shield>0||state!=='play'||introT>0)return;const a=(m.r>.25?.6:m.kind==='milli'?.27:m.kind==='slick'?.33:.48)*dt;P.hp-=a;redA=Math.max(redA,.12);chipT-=dt;if(chipT<=0){chipT=.28;sfx('hurt');burst(P.x,P.y,2,'#ff5a4a',2)}if(P.hp<=0)gameOver()}
 function guardBreak(){P.guardBrk=2.2;sfx('crack');txt(P.x,P.y-1.2,'GUARD BROKEN','#ff9ad0',16);burst(P.x,P.y,12,'#9aa6c8',4)}
 function hurtPlayer(d){if(P.inv>0||P.shield>0||state!=='play'||introT>0)return;if(CANDLE()){P.candle=Math.max(0,P.candle-4)}P.inv=d>1?1:.7;P.hurtT=t+P.inv;boostHit();shake=Math.max(shake,.25);
-  sfx('hurt');P.hp-=d;burst(P.x,P.y,10,'#ff5a4a',4);if(P.hp<=0)gameOver()}
+  sfx('hurt');P.hp-=d;burst(P.x,P.y,10,'#ff5a4a',4);hitKnock();if(P.hp<=0)gameOver()}
+/* combat punch (Gage, Dec 21): when something big lands a blow (the centipede, a beetle, any creature broader than HITK.big), a heavy thud
+   and a short shove straight away from it. Found by who is nearest and in reach, so every big creature gets it with no hook of its own */
+const HITK={big:.5/* radius in tiles that counts as big */,v:5.5/* the shove's speed */,st:.16/* s he can't steer */,reach:1.3};
+function hitKnock(){if(P.fly||P.grabbed||P.gheld||P.drop)return;let best=null,bd=1e9;const see=(x,y,r)=>{if(!(r>=HITK.big))return;const d=Math.hypot(P.x-x,P.y-y)-r;if(d<HITK.reach&&d<bd){bd=d;best=[x,y]}};
+  for(const L of[typeof mites!=='undefined'&&mites,typeof cents!=='undefined'&&cents,typeof beetles!=='undefined'&&beetles,typeof foes!=='undefined'&&foes])if(L)for(const m of L)if(m&&!m.dead&&m.x!=null)see(m.x,m.y,m.r*(m.big||1));
+  if(typeof bogFoes==='function')for(const e of bogFoes()){if(typeof bogFoeLive==='function'&&!bogFoeLive(e))continue;const[x,y]=bogFoeAt(e);see(x,y,bogFoeR(e))}
+  if(!best)return;const dx=P.x-best[0],dy=P.y-best[1],l=Math.hypot(dx,dy)||1;P.vx=dx/l*HITK.v;P.vy=dy/l*HITK.v;P.stagger=Math.max(P.stagger||0,HITK.st);sfx('thud');shake=Math.max(shake,.35);hitstop=Math.max(hitstop||0,.05)}
 

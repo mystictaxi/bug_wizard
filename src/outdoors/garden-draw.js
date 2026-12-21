@@ -64,7 +64,7 @@ function gDrawLeavesN(j,u){/* the fungus's spores (the castle's drifting motes, 
   ground's grid, pale blue-lilac, never green (bright green is the bugs' eyes), the big ones two wide; row by row so the grass doesn't bury them */
   {const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr;for(const d of dust){if(d.x===-99||Math.floor(d.y)!==j||tfSkip(d))continue;const k=Math.floor(d.x)+j*W;if(k<0||k>=N||spore[k]<.05||!gInMap(d.x,d.y))continue;
     ctx.fillStyle=d.big?'#9582d1':'#3a5e83';const x=ox+Math.round((X(d.x)-ox)/u)*u,y=oy+Math.round((Y(d.y)-d.z*TS-oy)/u)*u;ctx.fillRect(x,y,u,u);if(d.big&&d.a>.3)ctx.fillRect(x+u,y,u,u)}}
-if(gard.crag&&!TFL.one)bogRainDraw(j,u);/* the bog's rain (src/outdoors/bog.js) */
+if(bogRainOn(gard)&&!TFL.one)bogRainDraw(j,u);/* the bog's rain (src/outdoors/bog.js) */
 if(gard.crag){const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr;for(const A of gard.air||[]){if(Math.floor(A.y)!==j||tfSkip(A))continue;/* the crags: spores blown across on the wind (gard.air), in the motes' colours */
     const tw=Math.sin(t*(2+A.s*3)+A.ph);if(tw<-.6||!gInMap(A.x,A.y))continue;const x=ox+Math.round((X(A.x)-ox)/u)*u,y=oy+Math.round((Y(A.y)-A.z*TS-oy)/u)*u;ctx.fillStyle=A.s>.6?'#9582d1':'#3a5e83';ctx.fillRect(x,y,u,u);if(A.s>.9)ctx.fillRect(x+u,y,u,u)}}
 for(const L of gard.leaves){if(Math.floor(L.y)!==j||tfSkip(L))continue;const gr=L.z<=0,fd=gr?Math.min(1,L.life/1.6):1;/* landed: lies flat, then fades out in an ordered dither over its last 1.6 s */const i=Math.floor(L.x);if(i<0||i>=W)continue;
