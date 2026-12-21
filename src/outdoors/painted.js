@@ -69,10 +69,11 @@ function pmStreamCut(P,keep){const out=[];if(!LDG||!LDG.runs){out.push(P.map(q=>
     cur.push([c,d])}
   if(cur.length>=2)out.push(cur);return out.filter(p=>{let L=0;for(let i=0;i+1<p.length;i++)L+=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);return L>=2})}
 // the wood's wall past the painted edge: trunks a tile or two out along the north, two deep along the sides, none on the south (its treetops only)
+const PMW={gap:3.2/* tiles between wall trees in one band */,gapX:2.2/* ... and from a tree in another band */};
 function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-5.2)continue;const[nx,ny]=pmN(x+.5,y+.5,F);if(ny<-.6)continue;
     const band=ny>.6?(f>=-2&&f<=-.6?0:-1):f>=-3.2&&f<=-1.8?1:f>=-5.2&&f<=-3.8?2:-1;if(band>=0)C.push([x,y,band,nx,ny,f])}
   for(let i=C.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[C[i],C[j]]=[C[j],C[i]]}const put=[];
-  for(const[x,y,band,nx,ny,f]of C){if(put.some(q=>q[2]===band&&Math.hypot(q[0]-x,q[1]-y)<2.4))continue;put.push([x,y,band]);const s=gLookApart(TS0,TK,Math.floor(rn()*TK.length),G.edgeT,x,y,3.5);
+  for(const[x,y,band,nx,ny,f]of C){if(put.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]===band?PMW.gap:PMW.gapX)))continue;/* never crowded: apart along a band, and apart from the bands behind and in front too (Gage) */put.push([x,y,band]);const s=gLookApart(TS0,TK,Math.floor(rn()*TK.length),G.edgeT,x,y,3.5);
     G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo:0,lx:x+.5+nx*(1-f),ly:y+.5+ny*(1-f)})}}
 // the canopy round the painted edge: leaf straggle hiding the trunks' tops and gnarled limbs reaching in (none from the north, like the rectangle's)
 function pmCanopy(G,cluster,limb,rn,S,PD){const F=G.edgeF;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W;if(F[k]<0||!(F[k-1]<0||F[k+1]<0||F[k-W]<0||F[k+W]<0))continue;

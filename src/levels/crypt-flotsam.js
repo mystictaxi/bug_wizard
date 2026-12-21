@@ -30,16 +30,20 @@ function cryptFlotTick(dt){if(!CRM||!CRY)return;if(!L1.flot)cryptFlotLay();const
   for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&!g.studio)pushers.push([g.x,g.y,g._wvx||0,g._wvy||0,.5]);
   for(const e of skulls)if(!e.studio&&e.st!=='dead'&&e.st!=='under')pushers.push([e.x,e.y,e._wvx||0,e._wvy||0,2.4]);
   const wet=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&CRY.d[k]&&(!solid[k]||solid[k]===11)},R=CRY.wr;
+  flotPhys(F,dt,pushers,wet,R,FLOT)}
+/* the shared knock-about: pieces shoved by whoever walks into them, off each other and off walls; ok(x,y) = where a piece may lie,
+   R = ripples to leave (or none), D = how it slides: DRAG, DRIFT (a stir of its own), KICK */
+function flotPhys(F,dt,pushers,wet,R,D){
   for(const o of F){if(Math.abs(o.x-P.x)>40||Math.abs(o.y-P.y)>40)continue;/* far off: left as it lies */
     if(o.pile&&!o.pile.spilt){for(const[px,py,pvx,pvy,pr]of pushers)if(Math.hypot(o.x-px,o.y-py)<pr+o.r+.05){cryptFlotSpill(o.pile,px,py,Math.hypot(pvx,pvy));break}if(!o.pile.spilt)continue}
-    if(o.fall){o.zv-=170*dt;o.z=Math.max(0,(o.z||0)+o.zv*dt);o.a+=o.spin*dt/* a tumble through the air */;if(o.z===0&&o.zv<0){o.fall=0;o.va=o.spin*.15;if(CRY.wr)CRY.wr.push({x:o.x,y:o.y-.3,b:t})}}
-    o.vx+=Math.sin(t*.31+o.ph)*FLOT.DRIFT*dt;o.vy+=Math.cos(t*.23+o.ph*1.7)*FLOT.DRIFT*dt;/* the water's own slow stir */
+    if(o.fall){o.zv-=170*dt;o.z=Math.max(0,(o.z||0)+o.zv*dt);o.a+=o.spin*dt/* a tumble through the air */;if(o.z===0&&o.zv<0){o.fall=0;o.va=o.spin*.15;if(R)R.push({x:o.x,y:o.y-.3,b:t})}}
+    o.vx+=Math.sin(t*.31+o.ph)*D.DRIFT*dt;o.vy+=Math.cos(t*.23+o.ph*1.7)*D.DRIFT*dt;/* the water's own slow stir (none on dry ground) */
     for(const[px,py,pvx,pvy,pr]of pushers){const dx=o.x-px,dy=o.y-py,d=Math.hypot(dx,dy)||.01,rr=pr+o.r;if(d>=rr)continue;const nx=dx/d,ny=dy/d,pv=Math.hypot(pvx,pvy);
-      o.x=px+nx*rr;o.y=py+ny*rr;const vn=o.vx*nx+o.vy*ny,want=Math.max(.25,pv*FLOT.KICK+.15);if(vn<want){o.vx+=nx*(want-vn);o.vy+=ny*(want-vn)}
+      o.x=px+nx*rr;o.y=py+ny*rr;const vn=o.vx*nx+o.vy*ny,want=Math.max(.25,pv*D.KICK+.15);if(vn<want){o.vx+=nx*(want-vn);o.vy+=ny*(want-vn)}
       o.vx+=pvx*.2*dt*8;o.vy+=pvy*.2*dt*8;o.va+=(Math.random()-.5)*(2+pv*3)*Math.min(1,dt*8);if(R&&pv>.4&&Math.random()<dt*6)R.push({x:o.x,y:o.y-.3,b:t})}
     for(const q of F){if(q===o||q.pile&&!q.pile.spilt)continue;const dx=o.x-q.x,dy=o.y-q.y;if(Math.abs(dx)>.9||Math.abs(dy)>.9)continue;const d=Math.hypot(dx,dy)||.01,rr=o.r+q.r;if(d>=rr)continue;const nx=dx/d,ny=dy/d,s=(rr-d)/2;
       o.x+=nx*s;o.y+=ny*s;q.x-=nx*s;q.y-=ny*s;const rv=(o.vx-q.vx)*nx+(o.vy-q.vy)*ny;if(rv<0){const j=-rv*.8/2;o.vx+=nx*j;o.vy+=ny*j;q.vx-=nx*j;q.vy-=ny*j;o.va+=(Math.random()-.5)*rv*2}}
-    const dr=Math.exp(-FLOT.DRAG*dt);o.vx*=dr;o.vy*=dr;o.va*=Math.exp(-1.4*dt);const sp=Math.hypot(o.vx,o.vy);if(sp>3){o.vx*=3/sp;o.vy*=3/sp}
+    const dr=Math.exp(-D.DRAG*dt);o.vx*=dr;o.vy*=dr;o.va*=Math.exp(-1.4*dt);const sp=Math.hypot(o.vx,o.vy);if(sp>3){o.vx*=3/sp;o.vy*=3/sp}
     const nx=o.x+o.vx*dt,ny=o.y+o.vy*dt;/* off walls, furniture and dry floor: knocked back, a little slower */
     if(wet(nx+Math.sign(o.vx)*o.r,o.y))o.x=nx;else{o.vx*=-.45;o.va+=o.vy*.6}
     if(wet(o.x,ny+Math.sign(o.vy)*o.r))o.y=ny;else{o.vy*=-.45;o.va-=o.vx*.6}
@@ -50,13 +54,13 @@ function cryptFlotTick(dt){if(!CRM||!CRY)return;if(!L1.flot)cryptFlotLay();const
 function cryptFlotQueue(vis){if(!CRM||!L1.flot)return;for(const o of L1.flot){if(!vis(o.x,o.y,2))continue;draw.dq.push([depthRow(o.x,o.y-.45)+(o.z||0)*.002,()=>{cryptFlotDraw(o);if(NESA&&FMK&&!o.dead){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cryptFlotDraw(o)}finally{ctx.restore();ctx=sv}FMK.any=1}},o.x,o.y])}}
 function cryptFlotDead(o){/* lit like the walls: full greys in a flame's light, the walls' dark blue out of it (it never glows, never vanishes) */
   const LB=shadeAt(o.x,o.y),dim=LB<.3?1:0;/* out of the light: the dark blue the walls keep in the dark, never black-out, never lit *//* a skull or a long bone afloat: the bones' own greys (not the wood ramp), its own black outline, the waterline across its foot */
-  const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+(o.pile&&!o.pile.spilt?0:bob*u)-Math.round(o.z||0)*u,K='#08070a',BN=dim?'#4a4e64':'#767b93',BL=dim?'#5a5f78':'#a2a7bf',BD=dim?'#08070a':'#2c2f42',BW=dim?'#4a4e64':'#4a4e64';
+  const u=Math.max(1,Math.round(TS/16)),bob=o.dry?0:Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-(o.dry?0:CRY_WL)*TS)/u)*u+(o.pile&&!o.pile.spilt?0:bob*u)-Math.round(o.z||0)*u,K='#08070a',BN=dim?'#4a4e64':'#767b93',BL=dim?'#5a5f78':'#a2a7bf',BD=dim?'#08070a':'#2c2f42',BW=dim?'#4a4e64':'#4a4e64';
   /* half sunk: nothing below the waterline is drawn (it lifts clear as the piece is flung up or stacked on a heap), a dull line of water across it */
-  const cut=-4+Math.round(o.z||0),R=(px,py,w,h,c)=>{if(py>cut)return;ctx.fillStyle=c;ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
+  const cut=o.dry?1e9:-4+Math.round(o.z||0),R=(px,py,w,h,c)=>{if(py>cut)return;ctx.fillStyle=c;ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
   const C=[0,BN,BL,BD,0,0,K,BW],mask=(M,mx,ox,oy)=>{const wl=[];/* a pixel mask, its own black outline round it */const h=M.length,w=M[0].length,at=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&M[j][i]!=='.';
       for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++){if(at(i,j))continue;let e=0;for(let b=-1;b<=1&&!e;b++)for(let a=-1;a<=1;a++)if(at(i+a,j+b)){e=1;break}if(e)R(mx<0?ox+w-1-i:ox+i,oy+j,1,1,K)}
       for(let j=0;j<h;j++)for(let i=0;i<w;i++){const c=M[j][i];if(c==='.')continue;R(mx<0?ox+w-1-i:ox+i,oy+j,1,1,C[skmCode(M,j,c)])}
-      {const j=cut+1-oy;if(j>=0&&j<h)for(let i=-1;i<=w;i++)if(at(i,j)||at(i-1,j)||at(i+1,j)){ctx.fillStyle='#24304a';ctx.fillRect(fx+(mx<0?ox+w-1-i:ox+i)*u,fy+(cut+1)*u,u,u)}}/* the water line round it */};
+      if(!o.dry){const j=cut+1-oy;if(j>=0&&j<h)for(let i=-1;i<=w;i++)if(at(i,j)||at(i-1,j)||at(i+1,j)){ctx.fillStyle='#24304a';ctx.fillRect(fx+(mx<0?ox+w-1-i:ox+i)*u,fy+(cut+1)*u,u,u)}}/* the water line round it */};
   if(o.kind==='ribs'){/* a rib cage lying on its back: the spine down the middle, the ribs curving out from it */mask(['.....#.....','..###.###..','.#...#...#.','#..##.##..#','#.#..#..#.#','#.#.###.#.#','.#..#.#..#.','....#.#....','.....#.....'],((o.a%6.283)+6.283)%6.283>3.14?-1:1,-5,-8);return}
   if(o.kind==='skull'){const v=((Math.round(o.a/(Math.PI/2))%4)+4)%4/* 0 face up, 1 and 3 on its side, 2 the back of the head */;mask(SKM[v===0?'f':v===2?'b':'s'],v===3?-1:1,-5,-9);return}
   const L=o.len+4,d=((Math.round(o.a/(Math.PI/4))%4)+4)%4,BH=['.##'+'.'.repeat(L-6)+'##.','####'+'.'.repeat(L-8)+'####','.'+'#'.repeat(L-2)+'.','.'+'#'.repeat(L-2)+'.','####'+'.'.repeat(L-8)+'####','.##'+'.'.repeat(L-6)+'##.']/* a cartoon bone: a chunky shaft, two round knobs each end */,BM=d===0?BH:d===2?BH[0].split('').map((_,i)=>BH.map(r=>r[i]).join('')):null;

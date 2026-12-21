@@ -192,6 +192,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       fine=(x,y,b0)=>{for(let b=b0;b<=1;b++)for(let a=-1;a<=1;a++)if(bad(x+a+(y+b)*W))return false;return y<ry+rh-8/* not at the start, by the south edge */};
     const RK=G.rocks.slice().sort(()=>rn()-.5);let nr=0;for(const R of RK){if(nr>=Math.round(2*G.fs))break;const x=R.x+Math.floor(R.w/2),y=R.y+R.d;if(x<rx+1||!fine(x,y,0)||near(x+.5,y))continue;G.skel.push({x:x+.5,y:y+.3,p:'slump',ch:1,fx:rn()<.5?1:-1});clr(x,y);nr++}
     const PS=['sprawl','prone','curl'];for(let q=0,tr=0;q<Math.max(3,Math.round(rw*rh/900))&&tr<2000;tr++){const x=rx+3+Math.floor(rn()*(rw-6)),y=ry+3+Math.floor(rn()*(rh-6));if(!fine(x,y,-1)||near(x+.5,y+.5))continue;G.skel.push({x:x+.5,y:y+.5,p:PS[q%3],ch:1,fx:rn()<.5?1:-1});clr(x,y);q++}}
+  gLooseBones(G);/* no lying skeletons: each one is a skull and a couple of loose bones you can kick about (the abbey's own, crypt-flotsam.js) */
   if(G.pz){pmPlants(G);pmEdits(G);pcFillSwap(G);pmLinesAfter(G);pmBreath(G)}/* a painted map's hand edits: trees and rocks taken out, moved or added (src/outdoors/painted.js) */
   // moon shadows: the high north wall throws a long band, the west wall a narrow one; trees, statues and columns throw theirs toward you
   const stamp=(x0,y0,ax,ay,a)=>{for(let y=Math.floor(y0-ay);y<=y0+ay;y++)for(let x=Math.floor(x0-ax);x<=x0+ax;x++){if(x<0||y<0||x>=W||y>=H)continue;const d=Math.hypot((x+.5-x0)/ax,(y+.5-y0)/ay);if(d<1){const k=x+y*W;G.sh[k]=Math.max(G.sh[k],a*Math.min(1,(1-d)*1.6))}}};
@@ -248,6 +249,16 @@ function sporeTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.spr||st
   G.sprT=G.sprT||new Float32Array(N);for(const[a,b]of[[0,0],[-.35,0],[.35,0]]){const k=Math.floor(P.x+a)+Math.floor(P.y+b)*W;if(!G.spr[k]||!G.weed[k]||t<G.sprT[k])continue;G.sprT[k]=t+SPORE.rest;G.sprC=t+SPORE.cd;
     const cx=k%W+.5,cy=(k/W|0)+.5;for(let i=0;i<10;i++){const sx=(i%2?1:-1)*rnd(.4,1);parts.push({x:P.x+sx,y:P.y-rnd(.2,1.2)/* off the flower heads, either side of him */,gy:P.y/* the ground under it: y above it is its height (tilted, it stands on a card there) */,vx:rnd(-.3,.3),vy:-rnd(.2,.5),life:rnd(3,4.5),c:SPORE.cols[i%3],s:.06/* one art pixel */,keep:1,wind:1,ph:rnd(0,6.283)})}
     if(typeof poisOn==='function'&&poisOn()&&!(t<G.sprP)){G.sprP=t+SPORE.gap;P.pois=Math.min(100,(P.pois||0)+SPORE.pois)}}}
+
+/* THE DEAD OUT OF DOORS: where a skeleton lay, one skull and two long bones lie loose on the ground, the abbey's kickable ones (flotPhys,
+   cryptFlotDead) on dry ground: walk into them and they skid off and stop. No heaps. G.skelAt keeps the spots (the editor's map shows them) */
+const BONES={DRAG:3.2/* skids to a stop in about a second */,DRIFT:0,KICK:.85};
+function gLooseBones(G){G.skelAt=G.skel.map(S=>[S.x,S.y]);G.bones=[];
+  for(const S of G.skel){const r=gRng(Math.floor(S.x*97+S.y*131)+7),put=(kind,x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||solid[k])return;G.bones.push({x,y,vx:0,vy:0,a:r()*6.283,va:0,kind,r:FLOT_K[kind].r,len:kind==='bone'?6+(r()*3|0):5,ph:r()*6.283,hs:(r()*1e9)|0,dead:1,dry:1})};
+    put('skull',S.x+(r()-.5)*.4,S.y+(r()-.5)*.3);for(let i=0;i<2;i++){const a=r()*6.283,d=.5+r()*.5;put('bone',S.x+Math.cos(a)*d,S.y+Math.sin(a)*d*.7)}}
+  G.skel=[]}
+function gBonesTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.bones||!G.bones.length||state!=='play'||dt<=0)return;const ps=[];if(!P.fly&&P.dieA==null&&!(P.z>.3))ps.push([P.x,P.y,P.vx||0,P.vy||0,.45]);
+  flotPhys(G.bones,dt,ps,(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k>=0&&k<N&&!solid[k]},null,BONES)}
 
 /* every other pond and pool has its striders too, in the same proportion as the swamp (one small for about every 24 of r*r*sx, i.e. one for every
    75 tiles or so of water, one big for every 3 small), and never none: even a small pool has one. Each body of water is found by its tiles (G.wet). */

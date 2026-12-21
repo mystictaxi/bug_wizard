@@ -34,6 +34,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'gard.statues',id:'statue',box:(S,u)=>{const A=gStatueArt(S),wy=S.y+S.h;return[...inspArtBox(A,S.x+S.w/2,wy,A.W0/2,A.H0,u),wy,S.x,S.y]}},
   {src:'gard.ivy',id:'ivy',box:(I,u)=>{const A=gIvyArt(I);return[...inspArtBox(A,I.x+.5,I.y,A.W0/2,A.H0-2,u),I.y,I.x,I.y]}},
   {src:'gard.logs',id:'fallen_log',box:L=>[X(L.x),Y(L.y)-.6*TS,X(L.x+L.w),Y(L.y+1),L.y+1,L.x,L.y]},
+  {src:'gard.bones',id:'flotsam',box:o=>[X(o.x)-.5*TS,Y(o.y)-.7*TS,X(o.x)+.5*TS,Y(o.y)+.2*TS,o.y,o.x,o.y]},
   {src:'gard.skel',id:'skeleton',box:S=>[X(S.x)-1.1*TS,Y(S.y)-.8*TS,X(S.x)+1.1*TS,Y(S.y)+.5*TS,S.y+.4,S.x,S.y]},
   {src:'gard.toxic',id:'toxic_water',hit:(i,j)=>gard.crag&&gard.wet&&gard.wet[i+j*W],box:Q=>[X(Q.x-1),Y(Q.y-1),X(Q.x+1),Y(Q.y+1),Q.y,Q.x,Q.y]},
   {src:'gard.streams',id:'stream',hit:(i,j)=>gard.strmId&&gard.strmId[i+j*W],box:S=>[X(S.x-3),Y(S.y-3),X(S.x+3),Y(S.y+3),S.y,S.x,S.y]},
