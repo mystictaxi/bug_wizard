@@ -328,7 +328,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/forest-canopy.js` | 50 | FCAN_PAD, fCanopyBake, fCanopy, fCanopyDraw |
 | `outdoors/tile-pieces.js` | 29 | TP, TP_DIR, tpOcto, tpCuts, tpIn, tpArt, tpFill, tpOn |
 | `outdoors/pools.js` | 126 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools, gPoolAlg, gPoolRim |
-| `outdoors/streams.js` | 213 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_PURPLE, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |
+| `outdoors/streams.js` | 214 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_PURPLE, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |
 | `render/crypt-water.js` | 96 | CRY_CH, cryChunk, cryStill, cryMoved, cryStill1, cryAlgB, cryWaders, cryptWaterDraw |
 | `creatures/bugs/water_strider.js` | 66 | STRID_BODY, striders, stridDraw, stridDodge, stridHurt, tfStriders |
 | `world/ledges.js` | 200 | LDG, LDG_PUSH, LDG_TP, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgOk0, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgColBB, ldgDrawRow, ldgTopY, ldgRockK, ldgRockV |

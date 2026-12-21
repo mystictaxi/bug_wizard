@@ -32,7 +32,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
   if(!tg&&P.snare&&FLM()&&!folk.some(f=>f.state!=='dead'&&f.state!=='saved'&&Math.hypot(f.x-P.x,f.y-P.y)<3.5))tg={x:P.x+Math.cos(P.aim)*2,y:P.y+Math.sin(P.aim)*2};/* caught in a web with the flame in hand: it fires by itself and burns him loose */
   if(CARTM&&CART&&CART.held){if(burnHeld)cartLetGo();else tg=null}
   if(P.plank||P.lad||mountRider())tg=null;/* on the beetle: no weapons *//* a plank in both arms: no fighting till it's down */
-  if(burnHeld&&!P.plank&&!P.lad&&!mountRider()&&!(P.webbed>0)&&!CANDLE()){const bA=window.BOTAIM;window.BOTAIM=null;const ma=(mouse&&mouse.held);/* the test bot aims like a phone player: held Burn fires the way it walks; an exact aim only while standing still or walking roughly that way */const bOK=bA!=null&&(il<=.1||Math.abs(((bA-Math.atan2(iy,ix))%6.283+9.425)%6.283-3.1416)<.8);if(bOK)P.aim=bA;else if(mouse&&mouse.held)P.aim=mouseAng();else if(il>.1)P.aim=Math.atan2(iy,ix);if(!tg||il>.1||ma||bOK)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
+  if(burnHeld&&!P.plank&&!P.lad&&!mountRider()&&!(P.webbed>0)&&!CANDLE()){const bA=window.BOTAIM;window.BOTAIM=null;const ma=0;/* the mouse buttons fire the way he faces, never at the pointer (Gage, Dec 21) *//* the test bot aims like a phone player: held Burn fires the way it walks; an exact aim only while standing still or walking roughly that way */const bOK=bA!=null&&(il<=.1||Math.abs(((bA-Math.atan2(iy,ix))%6.283+9.425)%6.283-3.1416)<.8);if(bOK)P.aim=bA;else if(il>.1)P.aim=Math.atan2(iy,ix);else if(P.d8!=null&&!P.jetT)P.aim=P.d8*Math.PI/4/* no direction given: the way he already faces */;if(!tg||il>.1||ma||bOK)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
   if(tg){const want=Math.atan2(tg.y-P.y,tg.x-P.x);let d=want-P.aim;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;P.aim+=d*Math.min(1,dt*14);
     if(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0||P.cocoon){P.jetT=0}
     else if(P.mana<=0){P.jetT=0;if(!CANDLE()&&Math.random()<dt*3){sfx('sputter');parts.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(P.aim)*2,vy:Math.sin(P.aim)*2,life:.2,c:'#ff8a3a',s:.06})}}
@@ -68,7 +68,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
     if(best||man&&!P.snare/* caught: a hand swing cuts the web (chopTick) */){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);if(man)P.swReq=0;swordSwing(man?swingAim():Math.atan2(best.y-P.y,best.x-P.x),SR,swArc(),swordDmg())}}
   swordTick();
   /* a swing by hand goes toward the mouse while it's held, as the flame does; with Q or the phone's button, the way you push (keys or stick), else the way he faces */
-  function swingAim(){if(window.BOT)return P.aim;if(mouse&&mouse.held)return mouseAng();if(il>.1)return Math.atan2(iy,ix);return(P.d8??2)*Math.PI/4}
+  function swingAim(){if(window.BOT)return P.aim;if(il>.1)return Math.atan2(iy,ix);return(P.d8??2)*Math.PI/4}
   if(SWD()&&state==='play'&&!(P.swordT>0)&&(BOTH()?!(P.swReq>0):!burnHeld||P.snare)&&!mountRider())chopTick();/* not while you swing by hand: it would turn him toward the web *//* between fights the blade hacks webs and closet doors (3 blows each) */
   stkTick(dt);mountTick(dt);
   // rainbow bugs: rare, harmless, skittish; touching one heals you fully

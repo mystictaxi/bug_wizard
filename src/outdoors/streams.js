@@ -78,7 +78,8 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   for(const k of S.bk.keys()){const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q)continue;if(q.d<hw[q.j]+2.5)mark(x,y,1,1,0);if(q.d>=STRM.tw||LDG&&LDG.F[k])continue;
     G.strmId[k]=si+1;G.strm[k]=q.d<STRM.td&&dh[q.j]>0?2:1}
   // whole tiles only: no lone tile of water or a one-tile notch of land in it
-  for(let it=0;it<2;it++)for(const k of S.bk.keys()){if(LDG&&LDG.F[k])continue;const o=[k-1,k+1,k-W,k+W].filter(q=>G.strmId[q]===si+1).length;if(G.strmId[k]===si+1&&o<=1){G.strmId[k]=0;G.strm[k]=0}else if(!G.strmId[k]&&o>=3&&1){G.strmId[k]=si+1;G.strm[k]=1}}
+  const wF=new Set();if(LDG)for(const k of S.bk.keys()){if(!LDG.F[k])continue;const q=strmNear(S,k%W+.5,((k/W)|0)+.5);if(q&&q.d<STRM.tw)wF.add(k)}/* a face the stream pours over counts as water here: a one-row step between two falls keeps its water */
+  for(let it=0;it<2;it++)for(const k of S.bk.keys()){if(LDG&&LDG.F[k])continue;const o=[k-1,k+1,k-W,k+W].filter(q=>G.strmId[q]===si+1||wF.has(q)).length;if(G.strmId[k]===si+1&&o<=1){G.strmId[k]=0;G.strm[k]=0}else if(!G.strmId[k]&&o>=3&&1){G.strmId[k]=si+1;G.strm[k]=1}}
   for(const k of S.bk.keys())if(G.strmId[k]===si+1){flOv[k]=wi;G.grass[k]=0;if(G.weed)G.weed[k]=0}
   // stones along both edges: small, half sunk, a few px into the shallows off the bank, on the bank tiles in loose clumps (none at a ford or a fall)
   for(const k of S.bk.keys()){if(G.strmId[k]!==si+1)continue;const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q||strmBank(S,q.j*STRM_DS)<.6||rn()>STRM.edge||S.hs.some(T=>Math.hypot(T.x-x-.5,T.y-y-.5)<12))continue;/* none in sight of the ford: its stones are the only set on screen */

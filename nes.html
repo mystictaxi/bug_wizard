@@ -2623,7 +2623,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'7b5e5656',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'40522afb',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -6396,7 +6396,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
   if(!tg&&P.snare&&FLM()&&!folk.some(f=>f.state!=='dead'&&f.state!=='saved'&&Math.hypot(f.x-P.x,f.y-P.y)<3.5))tg={x:P.x+Math.cos(P.aim)*2,y:P.y+Math.sin(P.aim)*2};/* caught in a web with the flame in hand: it fires by itself and burns him loose */
   if(CARTM&&CART&&CART.held){if(burnHeld)cartLetGo();else tg=null}
   if(P.plank||P.lad||mountRider())tg=null;/* on the beetle: no weapons *//* a plank in both arms: no fighting till it's down */
-  if(burnHeld&&!P.plank&&!P.lad&&!mountRider()&&!(P.webbed>0)&&!CANDLE()){const bA=window.BOTAIM;window.BOTAIM=null;const ma=(mouse&&mouse.held);/* the test bot aims like a phone player: held Burn fires the way it walks; an exact aim only while standing still or walking roughly that way */const bOK=bA!=null&&(il<=.1||Math.abs(((bA-Math.atan2(iy,ix))%6.283+9.425)%6.283-3.1416)<.8);if(bOK)P.aim=bA;else if(mouse&&mouse.held)P.aim=mouseAng();else if(il>.1)P.aim=Math.atan2(iy,ix);if(!tg||il>.1||ma||bOK)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
+  if(burnHeld&&!P.plank&&!P.lad&&!mountRider()&&!(P.webbed>0)&&!CANDLE()){const bA=window.BOTAIM;window.BOTAIM=null;const ma=0;/* the mouse buttons fire the way he faces, never at the pointer (Gage, Dec 21) *//* the test bot aims like a phone player: held Burn fires the way it walks; an exact aim only while standing still or walking roughly that way */const bOK=bA!=null&&(il<=.1||Math.abs(((bA-Math.atan2(iy,ix))%6.283+9.425)%6.283-3.1416)<.8);if(bOK)P.aim=bA;else if(il>.1)P.aim=Math.atan2(iy,ix);else if(P.d8!=null&&!P.jetT)P.aim=P.d8*Math.PI/4/* no direction given: the way he already faces */;if(!tg||il>.1||ma||bOK)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
   if(tg){const want=Math.atan2(tg.y-P.y,tg.x-P.x);let d=want-P.aim;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;P.aim+=d*Math.min(1,dt*14);
     if(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0||P.cocoon){P.jetT=0}
     else if(P.mana<=0){P.jetT=0;if(!CANDLE()&&Math.random()<dt*3){sfx('sputter');parts.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(P.aim)*2,vy:Math.sin(P.aim)*2,life:.2,c:'#ff8a3a',s:.06})}}
@@ -6432,7 +6432,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
     if(best||man&&!P.snare/* caught: a hand swing cuts the web (chopTick) */){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);if(man)P.swReq=0;swordSwing(man?swingAim():Math.atan2(best.y-P.y,best.x-P.x),SR,swArc(),swordDmg())}}
   swordTick();
   /* a swing by hand goes toward the mouse while it's held, as the flame does; with Q or the phone's button, the way you push (keys or stick), else the way he faces */
-  function swingAim(){if(window.BOT)return P.aim;if(mouse&&mouse.held)return mouseAng();if(il>.1)return Math.atan2(iy,ix);return(P.d8??2)*Math.PI/4}
+  function swingAim(){if(window.BOT)return P.aim;if(il>.1)return Math.atan2(iy,ix);return(P.d8??2)*Math.PI/4}
   if(SWD()&&state==='play'&&!(P.swordT>0)&&(BOTH()?!(P.swReq>0):!burnHeld||P.snare)&&!mountRider())chopTick();/* not while you swing by hand: it would turn him toward the web *//* between fights the blade hacks webs and closet doors (3 blows each) */
   stkTick(dt);mountTick(dt);
   // rainbow bugs: rare, harmless, skittish; touching one heals you fully
@@ -10421,7 +10421,7 @@ function pmPlants(G){const L=G.pL||{};if(!L.pg&&!L.pr&&!L.pf&&!L.pm)return;const
 // heights and the bot all come with it. Where the ground drops going south (toward the camera) the drop's rock face stands on the lower ground,
 // one row per level, drawn by the ledges' own art (stacked taller for a bigger drop, tapering at its ends); every other edge (the sides, the
 // north lip) is a ragged crag line on the floor. A ramp is a way up a one-level step: painted over the face (or its lip), it opens that column.
-const PMH={rim:2/* art px of the lit rim round a top */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
+const PMH={slopes:0/* 1 brings the east/west scree slopes back */,rim:2/* art px of the lit rim round a top */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
 const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return v%10},pmRampAt=(G,k)=>G.pL&&G.pL.h&&G.pL.h[k]>=10;
 function pmHasH(G){const A=G.pL&&G.pL.h;if(!A)return false;for(let k=0;k<A.length;k++)if(A[k]%10)return true;return false}
 function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],cols=[];
@@ -10451,7 +10451,7 @@ function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array
 // stops you like a face; walk onto it from the top and you slide down off it (ldgOk0 / ldgPlayer). A one-level step only gets a half-tile bevel.
 // SD: per raised cell near such an edge, [dx,dy,n,D,base] each way it falls (n: cells to the edge counting itself, D: the drop); SLP: the cells
 // you slide off (bits 1 east, 2 west, 4 north). Read by the floor art (pmSlopeArt) and the tilted view's ground (tglHeights cz).
-function pmSlopes(G,E,F,mark){const SLP=new Uint8Array(N),SD=new Map(),Z=G.pz;
+function pmSlopes(G,E,F,mark){const SLP=new Uint8Array(N),SD=new Map(),Z=G.pz;if(!PMH.slopes)return{SLP:null,SD:null}/* no slopes (Gage, Dec 21: they looked walkable but weren't): every side but the south is sheer with a lit rim; only painted ramps go up */;
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W,e=E[k];if(!e||F[k])continue;let s=null;
     for(const[dx,dy,bit]of[[1,0,1],[-1,0,2]]/* east and west only: the north side is a sheer back edge with a lit rim (Gage) */)for(let n=1;n<=3;n++){const xx=x+dx*n,yy=y+dy*n;if(xx<0||yy<0||xx>=W||yy>=H)break;const q=xx+yy*W;if(E[q]===e&&!F[q])continue;
       if(E[q]>e||F[q]||Z&&!Z[q])break/* higher ground, a face, the wood's wall: no slope that way */;const D=e-E[q];if(n-1<=D/2){(s||(s=[])).push([dx,dy,n,D,E[q]]);if(D>=2&&n-.5<D/2)SLP[k]|=bit}break}
@@ -10507,7 +10507,7 @@ function pmCliffSkin(R,c,y0){const G=gard,A=G&&G.pz&&G.pm&&G.pm.assets,I=A&&A.cl
 // breathing room (Dec 21): every cliff edge, slope and building wall keeps its plants back so it reads. After all the planting (the fill, the
 // plant brushes, his own plants from the fill), grass and weeds go from the tile right against any change of level (the foot and the top, every
 // side), then thin out over two more tiles, ragged (the grass-fade rule): fewer, shorter tufts nearer the edge. Plants he placed by hand stay.
-function pmBreath(G){const bd=G.pL&&G.pL.bd,L=LDG&&LDG.SD?LDG:null;if(!L&&!bd)return;const Z0=new Uint8Array(N),E=L?L.E:Z0,F=L?L.F:Z0,RP=L?L.RP:Z0,SD=L?L.SD:new Map(),R=3,d=new Float32Array(N).fill(R+1),q=[];
+function pmBreath(G){const bd=G.pL&&G.pL.bd,L=LDG&&LDG.E?LDG:null;if(!L&&!bd)return;const Z0=new Uint8Array(N),E=L?L.E:Z0,F=L?L.F:Z0,RP=L?L.RP:Z0,SD=L&&L.SD||new Map(),R=3,d=new Float32Array(N).fill(R+1),q=[];
   const edge=k=>{if(F[k]&&!RP[k])return 1;if(SD.has(k))return 1;const x=k%W;for(const o of[1,-1,W,-W]){const j=k+o;if(j<0||j>=N||(o===1&&x===W-1)||(o===-1&&x===0))continue;if((F[j]&&!RP[j])||E[j]!==E[k]&&!RP[j]&&!RP[k]||bd&&!!bd[j]!==!!bd[k])return 1}return 0};
   for(let k=0;k<N;k++)if(edge(k)){d[k]=0;q.push(k)}
   for(let h=0;h<q.length;h++){const k=q[h],x=k%W;for(const[o,c]of[[1,1],[-1,1],[W,1],[-W,1],[W+1,1.41],[W-1,1.41],[-W+1,1.41],[-W-1,1.41]]){const j=k+o,jx=j%W;if(j<0||j>=N||Math.abs(jx-x)>1)continue;const v=d[k]+c;if(v<d[j]&&v<=R){d[j]=v;q.push(j)}}}
@@ -12089,7 +12089,8 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   for(const k of S.bk.keys()){const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q)continue;if(q.d<hw[q.j]+2.5)mark(x,y,1,1,0);if(q.d>=STRM.tw||LDG&&LDG.F[k])continue;
     G.strmId[k]=si+1;G.strm[k]=q.d<STRM.td&&dh[q.j]>0?2:1}
   // whole tiles only: no lone tile of water or a one-tile notch of land in it
-  for(let it=0;it<2;it++)for(const k of S.bk.keys()){if(LDG&&LDG.F[k])continue;const o=[k-1,k+1,k-W,k+W].filter(q=>G.strmId[q]===si+1).length;if(G.strmId[k]===si+1&&o<=1){G.strmId[k]=0;G.strm[k]=0}else if(!G.strmId[k]&&o>=3&&1){G.strmId[k]=si+1;G.strm[k]=1}}
+  const wF=new Set();if(LDG)for(const k of S.bk.keys()){if(!LDG.F[k])continue;const q=strmNear(S,k%W+.5,((k/W)|0)+.5);if(q&&q.d<STRM.tw)wF.add(k)}/* a face the stream pours over counts as water here: a one-row step between two falls keeps its water */
+  for(let it=0;it<2;it++)for(const k of S.bk.keys()){if(LDG&&LDG.F[k])continue;const o=[k-1,k+1,k-W,k+W].filter(q=>G.strmId[q]===si+1||wF.has(q)).length;if(G.strmId[k]===si+1&&o<=1){G.strmId[k]=0;G.strm[k]=0}else if(!G.strmId[k]&&o>=3&&1){G.strmId[k]=si+1;G.strm[k]=1}}
   for(const k of S.bk.keys())if(G.strmId[k]===si+1){flOv[k]=wi;G.grass[k]=0;if(G.weed)G.weed[k]=0}
   // stones along both edges: small, half sunk, a few px into the shallows off the bank, on the bank tiles in loose clumps (none at a ford or a fall)
   for(const k of S.bk.keys()){if(G.strmId[k]!==si+1)continue;const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q||strmBank(S,q.j*STRM_DS)<.6||rn()>STRM.edge||S.hs.some(T=>Math.hypot(T.x-x-.5,T.y-y-.5)<12))continue;/* none in sight of the ford: its stones are the only set on screen */

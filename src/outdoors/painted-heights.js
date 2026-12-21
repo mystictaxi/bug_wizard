@@ -3,7 +3,7 @@
 // heights and the bot all come with it. Where the ground drops going south (toward the camera) the drop's rock face stands on the lower ground,
 // one row per level, drawn by the ledges' own art (stacked taller for a bigger drop, tapering at its ends); every other edge (the sides, the
 // north lip) is a ragged crag line on the floor. A ramp is a way up a one-level step: painted over the face (or its lip), it opens that column.
-const PMH={rim:2/* art px of the lit rim round a top */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
+const PMH={slopes:0/* 1 brings the east/west scree slopes back */,rim:2/* art px of the lit rim round a top */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
 const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return v%10},pmRampAt=(G,k)=>G.pL&&G.pL.h&&G.pL.h[k]>=10;
 function pmHasH(G){const A=G.pL&&G.pL.h;if(!A)return false;for(let k=0;k<A.length;k++)if(A[k]%10)return true;return false}
 function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],cols=[];
@@ -33,7 +33,7 @@ function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array
 // stops you like a face; walk onto it from the top and you slide down off it (ldgOk0 / ldgPlayer). A one-level step only gets a half-tile bevel.
 // SD: per raised cell near such an edge, [dx,dy,n,D,base] each way it falls (n: cells to the edge counting itself, D: the drop); SLP: the cells
 // you slide off (bits 1 east, 2 west, 4 north). Read by the floor art (pmSlopeArt) and the tilted view's ground (tglHeights cz).
-function pmSlopes(G,E,F,mark){const SLP=new Uint8Array(N),SD=new Map(),Z=G.pz;
+function pmSlopes(G,E,F,mark){const SLP=new Uint8Array(N),SD=new Map(),Z=G.pz;if(!PMH.slopes)return{SLP:null,SD:null}/* no slopes (Gage, Dec 21: they looked walkable but weren't): every side but the south is sheer with a lit rim; only painted ramps go up */;
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W,e=E[k];if(!e||F[k])continue;let s=null;
     for(const[dx,dy,bit]of[[1,0,1],[-1,0,2]]/* east and west only: the north side is a sheer back edge with a lit rim (Gage) */)for(let n=1;n<=3;n++){const xx=x+dx*n,yy=y+dy*n;if(xx<0||yy<0||xx>=W||yy>=H)break;const q=xx+yy*W;if(E[q]===e&&!F[q])continue;
       if(E[q]>e||F[q]||Z&&!Z[q])break/* higher ground, a face, the wood's wall: no slope that way */;const D=e-E[q];if(n-1<=D/2){(s||(s=[])).push([dx,dy,n,D,E[q]]);if(D>=2&&n-.5<D/2)SLP[k]|=bit}break}
@@ -89,7 +89,7 @@ function pmCliffSkin(R,c,y0){const G=gard,A=G&&G.pz&&G.pm&&G.pm.assets,I=A&&A.cl
 // breathing room (Dec 21): every cliff edge, slope and building wall keeps its plants back so it reads. After all the planting (the fill, the
 // plant brushes, his own plants from the fill), grass and weeds go from the tile right against any change of level (the foot and the top, every
 // side), then thin out over two more tiles, ragged (the grass-fade rule): fewer, shorter tufts nearer the edge. Plants he placed by hand stay.
-function pmBreath(G){const bd=G.pL&&G.pL.bd,L=LDG&&LDG.SD?LDG:null;if(!L&&!bd)return;const Z0=new Uint8Array(N),E=L?L.E:Z0,F=L?L.F:Z0,RP=L?L.RP:Z0,SD=L?L.SD:new Map(),R=3,d=new Float32Array(N).fill(R+1),q=[];
+function pmBreath(G){const bd=G.pL&&G.pL.bd,L=LDG&&LDG.E?LDG:null;if(!L&&!bd)return;const Z0=new Uint8Array(N),E=L?L.E:Z0,F=L?L.F:Z0,RP=L?L.RP:Z0,SD=L&&L.SD||new Map(),R=3,d=new Float32Array(N).fill(R+1),q=[];
   const edge=k=>{if(F[k]&&!RP[k])return 1;if(SD.has(k))return 1;const x=k%W;for(const o of[1,-1,W,-W]){const j=k+o;if(j<0||j>=N||(o===1&&x===W-1)||(o===-1&&x===0))continue;if((F[j]&&!RP[j])||E[j]!==E[k]&&!RP[j]&&!RP[k]||bd&&!!bd[j]!==!!bd[k])return 1}return 0};
   for(let k=0;k<N;k++)if(edge(k)){d[k]=0;q.push(k)}
   for(let h=0;h<q.length;h++){const k=q[h],x=k%W;for(const[o,c]of[[1,1],[-1,1],[W,1],[-W,1],[W+1,1.41],[W-1,1.41],[-W+1,1.41],[-W-1,1.41]]){const j=k+o,jx=j%W;if(j<0||j>=N||Math.abs(jx-x)>1)continue;const v=d[k]+c;if(v<d[j]&&v<=R){d[j]=v;q.push(j)}}}
