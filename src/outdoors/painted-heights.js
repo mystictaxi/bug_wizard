@@ -7,10 +7,8 @@ const PMH={slopes:0/* 1 brings the east/west scree slopes back */,ownRamps:1/* o
 const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return v%10},pmRampAt=(G,k)=>G.pL&&G.pL.h&&G.pL.h[k]>=10;
 // ONE HEIGHT TRUMPS WHAT'S BEHIND IT (Gage, Dec 21): the strip a plateau hides in tilt, as many rows north of it as its level, is base ground:
 // any lower height or ramp painted there plays as the ground beyond it (pmBehindLv; the editor hatches it). Mask of those cells, from the painted levels as they stand.
-// And a plateau only steps down toward the camera (Gage, Dec 21 "yes"): along a row, a lower tier joined to a higher one is beside or behind it,
-// so it goes too; its sides and back are one sheer drop from the height you see. Steps stay only where a tier stands out in front (south).
 function pmBehind(A,Wd,Hd){const M=new Uint8Array(A.length),Hn=A.length/Wd;
-  for(let y=0;y<Hn;y++){let x=0;while(x<Wd){if(!A[x+y*Wd]){x++;continue}let x1=x,mx=0;while(x1<Wd&&A[x1+y*Wd]){mx=Math.max(mx,A[x1+y*Wd]%10);x1++}for(let i=x;i<x1;i++){const v=A[i+y*Wd]%10;if(v<mx)M[i+y*Wd]=1}x=x1}}
+  
   for(let k=0;k<A.length;k++){const e=A[k]%10;if(!e)continue;const x=k%Wd,y=(k/Wd)|0;
   for(let r=1;r<=e&&y-r>=0;r++){const q=x+(y-r)*Wd;if(A[q]%10<e&&A[q])M[q]=1}}return M}
 // what a hidden cell becomes: the ground beyond the strip (the first cell north of it that shows), never above the plateau that hides it. Behind a
