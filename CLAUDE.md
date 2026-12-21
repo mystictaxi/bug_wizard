@@ -21,6 +21,6 @@ Read this only. Details, history and the long checklists are in `docs/rules-deta
 - Push the playable change to main and the session branch first, then republish `index.html` to the artifact "Bug Wizard" (slug `dad93dfe-b15f-4b90-bc5d-e4849e2d3760`, never a new one), give the link; bot work comes after.
 - Bot is one brain everywhere: new creature = a `threats()` entry; new terrain/hazard = a candidate in `brCands` + a branch in `brDo`.
 - Load the `new-piece` skill before designing any new or changed object, creature or boss.
-- Wide freestanding things (buildings, cliffs, big rocks, landmarks) open a see-through circle round him in tilt; thin things may hide him (`docs/rules-detail.md`, Level and map 16). Editor maps come in through `tools/import-map.py`.
+- Wide freestanding things (buildings, cliffs, landmarks; never rocks or trees) open a see-through circle round him in tilt that leaves a faint ghost and outline; thin things may hide him (`docs/rules-detail.md`, Level and map 16). Editor maps come in through `tools/import-map.py`.
 - Wall rhythm rule, studio review rule (`python3 tools/studio/build.py <subject>`, publish to the studio artifact) and node --check step: see `docs/rules-detail.md`.
 - Find things via `MAP.md`. Brief replies.
