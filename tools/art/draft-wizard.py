@@ -32,7 +32,7 @@ VIEW={'S':dict(tb=(25,11,31,18),hand=(23,18,28,22),split=15,fwd=(1,1),cpos=[(16,
       'W':dict(tb=(0,14,6,20),fwd=(-1,0),hold=((29,8),0,1),arm=[((13,16),(10,16)),((13,16),(8,15))]),
       'N':dict(tb=(0,11,5,18),hand=(0,17,5,22),split=16,fwd=(0,-1),cpos=[(16,8),(16,6)],hold=((26,9),1,0),arm=[((13,16),(10,15)),((13,15),(10,12))])}
 CW,CH,OX,OY=64,56,16,20          # cell size; where the 32 x 31 view sits in it (boots' soles on row 50)
-COLS=['idle']+['walk%d'%i for i in range(8)]+['cast0','cast1','sword']+['swalk%d'%i for i in range(8)]
+COLS=['idle']+['walk%d'%i for i in range(8)]+['cast0','cast1','sword']+['swalk%d'%i for i in range(8)]+['cwalk%d'%i for i in range(8)]   # cwalk: casting on the move, the torch held out, the legs walking
 LIFT=[0,2,3,2,0,0,0,0]           # the exterminator's foot lift through the walk (the other foot half a cycle later)
 BOB=[0,1,1,1,0,1,1,1]            # up a pixel while a foot swings
 SCIS=[2,1,0,-1,-2,-1,0,1]        # side on, the legs scissor
@@ -210,7 +210,7 @@ def frame(v,col,q,ts=(0,0)):
     if col=='sword' or col.startswith('swalk'):col='idle' if col=='sword' else col[1:]   # torch and sword are held together (the sword is drawn by the game in his other hand)
     tp=torch_px(V,g);hp=hand_px(V,g);b=copy(g);erase(b,tp);tp=longer(tp)
     side=V.get('split') is None;back=v=='N'
-    sword=col=='sword' or col.startswith('swalk');cast=col.startswith('cast')
+    sword=col=='sword' or col.startswith('swalk');cwalk=col.startswith('cwalk');cast=col.startswith('cast') or cwalk;K=1 if cwalk else int(col[-1]) if cast else 0
     erase(b,hp)   # the drawn hand goes: a hand ball grips the torch wherever it is
     if q:b=turn(b,q)
     bob=0;lifts=[0,0];scis=0;drop=(0,0)
@@ -218,8 +218,8 @@ def frame(v,col,q,ts=(0,0)):
         f=int(col[-1]);bob=BOB[f];lifts=[LIFT[f],LIFT[(f+4)%8]];scis=round(SCIS[f]*2.5)*V['fwd'][0] if side else 0   # the lifted foot swings forward, whichever way he faces
         b=hem(b,f,side,v=='W');b=pack(b,PACK[f])
     fx,fy=V['fwd']
-    if cast:
-        k=int(col[-1]);bob=-1   # crouched into it: a pixel lower, feet planted wide, the leading one forward
+    if cast and not cwalk:
+        bob=-1   # crouched into it: a pixel lower, feet planted wide, the leading one forward
         if side:scis=3
         else:drop=(1,-1) if v=='S' else (-1,1)
     if sword:
@@ -230,7 +230,7 @@ def frame(v,col,q,ts=(0,0)):
         ob=[(x,y) for x,y,c in tp if c=='O'];bx=sum(x for x,y in ob)/len(ob);by=sum(y for x,y in ob)/len(ob);T=V['cpos'][k]
         return round(T[0]+q-bx),round(T[1]-by)-bob
     if cast and 'cpos' in V and back:
-        cdx,cdy=centred(int(col[-1]));stamp(cell,tp,cdx,cdy)   # held out in front of him: his body hides it, the fire rises over his head
+        cdx,cdy=centred(K);stamp(cell,tp,cdx,cdy)   # held out in front of him: his body hides it, the fire rises over his head
     def carry():
         cb=PACK[int(col[-1])] if 'walk' in col else 0;tb=[(x,y-bob+cb,c) for x,y,c in tp];gp=grip(tb,*ts)
         if v=='S' and q<0:tube(cell,(21,14-bob+cb),(gp[0]+1,gp[1]-1),4,False)   # turned toward his left, the torch carried across to his middle: its sleeve comes with it from his shoulder
@@ -242,13 +242,13 @@ def frame(v,col,q,ts=(0,0)):
         if not behind:stamp(cell,tp,ddx,ddy,flip,cx);ring(cell,tp,ddx,ddy,flip,cx)
     elif cast and 'cpos' in V:
         if not back:   # from the front: the torch brought to his middle and held out at us, both hands on it, short wide sleeves
-            k=int(col[-1]);cdx,cdy=centred(k);wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:p[1]);hx,hy=wx+cdx,wy+cdy
+            cdx,cdy=centred(K);wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:p[1]);hx,hy=wx+cdx,wy+cdy
             ob=[(x+cdx,y+cdy) for x,y,c in tp if c=='O'];bx=round(sum(x for x,y in ob)/len(ob));by=round(sum(y for x,y in ob)/len(ob))
             tube(cell,(22+q,20-bob),(hx+2,hy),4,False)   # his torch hand only: the other holds the sword
             stamp(cell,tp,cdx,cdy)
             hand_ball(cell,hx+1,hy+1-HANDLE)
     elif cast:
-        k=int(col[-1]);n=2+k;tdx,tdy=n*fx+q,n*fy-bob
+        n=2+K;tdx,tdy=n*fx+q,n*fy-bob
         # (no pushing hand: his other hand holds the sword)
         if hp:   # the torch hand goes out with it, gripping the handle's foot, its sleeve following from where the hand was
             hcx=round(sum(x for x,y,c in hp)/len(hp));hcy=round(sum(y for x,y,c in hp)/len(hp))

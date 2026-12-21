@@ -12,7 +12,7 @@ const WZ_RAMP={C:['#08121a','#142b36','#2f4d6c','#41678e']/* hood and cloak */,L
   B:['#2c2348','#6b5a9c','#a890d0','#c2acea']/* beard and nose */,E:['#161226','#2e2747','#544680','#6b5a9c']/* eyes and brow */,
   W:['#121214','#3a3a40','#5e5e66','#7c7c84']/* the torch's handle: stone, grey against his brown hand */},WZ_KEEP={O:'#d06a50'}/* the torch's ball: the flame stands on it */;
 const WZ_W=64,WZ_H=56,WZ_OX=32,WZ_FOOT=51/* the cell's middle and the row under his boots */;
-const WZ_COLS=['idle','walk0','walk1','walk2','walk3','walk4','walk5','walk6','walk7','cast0','cast1','sword','swalk0','swalk1','swalk2','swalk3','swalk4','swalk5','swalk6','swalk7'];
+const WZ_COLS=['idle','walk0','walk1','walk2','walk3','walk4','walk5','walk6','walk7','cast0','cast1','sword','swalk0','swalk1','swalk2','swalk3','swalk4','swalk5','swalk6','swalk7','cwalk0','cwalk1','cwalk2','cwalk3','cwalk4','cwalk5','cwalk6','cwalk7'/* casting on the move: torch held out, legs walking */];
 const WZ={c:new Map()},WZ_KEY=sprKey(WZ_RAMP,WZ_KEEP),WZ_SHEET=sprSheet(/*@PNG art/wiz.png@*/,WZ_W,WZ_H,8,WZ_COLS.length,WZ_KEY,()=>WZ.c.clear());
 /* rows are the eight facings in the game's order (P.d8: E, SE, S, SW, W, NW, N, NE), none mirrored, so the torch stays in his left hand; 5-7 are his back */
 function wizGrid(d8,col){if(!WZ_SHEET.ready)return null;const q=WZ_COLS.indexOf(col);return WZ_SHEET.G[d8*WZ_COLS.length+(q<0?0:q)]}
@@ -63,8 +63,8 @@ function wizRestSword(hx,hy,a,u,hilt){const c=Math.cos(a),sn=Math.sin(a),BL=15+3
 const WZ_GLOVE=[[-1,-2,'#7d5a44'],[0,-2,'#7d5a44'],[-2,-1,'#7d5a44'],[-1,-1,'#7d5a44'],[0,-1,'#7d5a44'],[1,-1,'#654332'],[-2,0,'#7d5a44'],[-1,0,'#654332'],[0,0,'#654332'],[1,0,'#654332'],[-1,1,'#3f271b'],[0,1,'#3f271b']];
 const WZ_WH=3/* art px the hood's point moves in a full gust */,WZ_WM=2/* and the hem's foot */,WZ_HEMB=8/* art px up from his soles that the back view outlines in dark blue */;
 function wizPlayerCol(moving){const fire=P.pose==='fire'||jets.length>0||FJ.on>0,sw=SWD();
-  if(fire&&(!sw||BOTH())){if(P._wzF==null)P._wzF=t;return t-P._wzF<.12?'cast0':'cast1'}P._wzF=null;
-  const f8=Math.floor((P.walkPh||0)*8)%8;return moving?(sw?'swalk':'walk')+f8:sw?'sword':'idle'}
+  const f8=Math.floor((P.walkPh||0)*8)%8;
+  if(fire&&(!sw||BOTH())){if(P._wzF==null)P._wzF=t;return moving?'cwalk'+f8/* walking while he casts: the legs keep going */:t-P._wzF<.12?'cast0':'cast1'}P._wzF=null;return moving?(sw?'swalk':'walk')+f8:sw?'sword':'idle'}
 /* the exterminator's sword, as he swings it: drawPlayer is run onto a scrap canvas for its blade (P._swd) and the lean of the swing */
 function wizSword(){const sv=ctx,sc=wizSword.c||(wizSword.c=document.createElement('canvas').getContext('2d'));ctx=sc;try{drawPlayerK()}finally{ctx=sv}return P._swd}
 function wizPlayer(){if(window.NOPW||draw.eyeIn||P.cocoon||P.eaten||(PUBM&&PUB&&PUB.hideP))return;
