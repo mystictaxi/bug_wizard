@@ -2,17 +2,16 @@
 /* pickups and crates lying out (drops) */
 function drawDrops(vis){for(const d of drops){if(d.hid||!vis(d.x,d.y)||!SEEN(d.x,d.y,d))continue;/* hidden in a piece of furniture: nothing shows */if(d.mat){drawMat(d);continue}if(d.kind==='mod'||d.kind==='bombs'||d.kind==='kit'){if(d.kind!=='mod'&&d.life<3&&Math.floor(t*8)%2)continue;if(CRM&&d.kind==='mod')continue/* in the monastery the boost goes in the depth pass, so the walls in front of it cover it and those behind it don't */;drawPickOrb(d);continue}litPick(d.x,d.y,()=>{const x=X(d.x),y=Y(d.y)+Math.sin(t*4+d.x)*2;ctx.globalAlpha=d.life<3?(Math.floor(t*8)%2?1:.3):1;
     if(d.kind==='shield'){ctx.strokeStyle='#cfe6ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,TS*.28,0,6.283);ctx.stroke();ctx.save();ctx.translate(x,y);ctx.rotate(t*1.5);for(let q=0;q<4;q++){ctx.rotate(1.571);ctx.fillStyle='#e8f2ff';ctx.fillRect(TS*.3,-TS*.03,TS*.1,TS*.06)}ctx.restore()}
-    else if(d.kind==='fuel')drawFuelCan(x,y);
+    else if(d.kind==='mana')drawManaBottle(x,y);
     else if(d.kind==='bombs'){for(const o of[-.14,.14]){ctx.fillStyle='#2a2430';ctx.beginPath();ctx.arc(x+TS*o,y+TS*.06,TS*.16,0,6.283);ctx.fill();ctx.fillStyle='#5a5068';ctx.fillRect(x+TS*o-TS*.08,y-TS*.04,TS*.06,TS*.06);ctx.fillStyle='#c9a14a';ctx.fillRect(x+TS*o-TS*.02,y-TS*.2,TS*.04,TS*.1);ctx.fillStyle=Math.floor(t*10+o*9)%2?'#ffd060':'#ff7a30';ctx.fillRect(x+TS*o-TS*.03,y-TS*.26,TS*.06,TS*.06)}}
     else if(d.kind==='armorUp'){ctx.fillStyle='#cfd6de';ctx.beginPath();ctx.moveTo(x-TS*.32,y-TS*.28);ctx.lineTo(x+TS*.32,y-TS*.28);ctx.lineTo(x+TS*.26,y+TS*.12);ctx.lineTo(x,y+TS*.36);ctx.lineTo(x-TS*.26,y+TS*.12);ctx.closePath();ctx.fill();ctx.fillStyle='#2d3c66';ctx.beginPath();ctx.moveTo(x,y-TS*.2);ctx.lineTo(x+TS*.12,y+TS*.05);ctx.lineTo(x-TS*.12,y+TS*.05);ctx.closePath();ctx.fill()}
     else{ctx.fillStyle='#8b9096';ctx.beginPath();ctx.moveTo(x-TS*.22,y-TS*.2);ctx.lineTo(x+TS*.22,y-TS*.2);ctx.lineTo(x+TS*.18,y+TS*.1);ctx.lineTo(x,y+TS*.26);ctx.lineTo(x-TS*.18,y+TS*.1);ctx.closePath();ctx.fill();ctx.fillStyle='#cfd6de';ctx.fillRect(x-TS*.15,y-TS*.16,TS*.3,TS*.06)}
-    ctx.globalAlpha=1},d.kind==='fuel')}}
-/* a fuel can: a chibi jerry can on the art grid, bright red with a gold band and cap, black outline (about 12 art px wide, 15 tall) */
-function drawFuelCan(x,y){const p=TS/16,R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*p),Math.round(y+b*p),Math.ceil(w*p),Math.ceil(h*p))};
-  R(-6,-8,12,13,'#000');R(-4,-11,6,4,'#000');R(3,-10,3,3,'#000')/* outline: body, handle, spout */;
-  R(-5,-7,10,11,'#d82800');R(2,-7,3,11,'#a81000')/* body and its shaded side */;R(-4,-6,1,8,'#f87858')/* lit edge */;
-  R(-5,-2,10,2,'#f8b800');R(2,-2,3,2,'#c88400')/* gold band */;R(-1,2,1,1,'#a81000');R(-3,-5,1,1,'#a81000');R(-2,-4,1,1,'#a81000');R(0,-4,1,1,'#a81000');R(1,-5,1,1,'#a81000')/* pressed X */;
-  R(-3,-10,4,1,'#a81000');R(-3,-9,1,2,'#a81000');R(0,-9,1,2,'#a81000')/* handle */;R(4,-9,1,2,'#f8b800')/* spout cap */}
+    ctx.globalAlpha=1},d.kind==='mana')}}
+/* a mana bottle: a chibi round potion flask on the art grid, blue liquid, cork stopper, black outline (about 10 art px wide, 14 tall) */
+function drawManaBottle(x,y){const p=TS/16,R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a*p),Math.round(y+b*p),Math.ceil(w*p),Math.ceil(h*p))};
+  R(-5,-3,10,9,'#000');R(-4,-5,8,3,'#000');R(-2,-9,4,5,'#000')/* outline: belly, shoulder, neck */;
+  R(-4,-2,8,7,'#0058f8');R(-3,-4,6,2,'#0058f8');R(1,-1,3,6,'#0040a8')/* liquid and its shaded side */;R(-3,-1,1,3,'#7cc8fc')/* lit edge */;R(-4,3,8,2,'#0040a8');
+  R(-1,-8,2,3,'#a4d0fc')/* glass neck */;R(-2,-10,4,2,'#a05800');R(-2,-10,4,1,'#c88400')/* cork */}
 /* centipedes: pixel sprites */
 function drawCents(vis){for(const c of cents){const n=c.segs.length;if(!c.segs.some(s=>!s.hidden&&vis(s.x,s.y,3)&&SEEN(s.x,s.y,s)))continue;
     if(c.segs.some(s=>s.hidden)&&!BC(c)){const x=X(c.nest.fx),y=Y(c.nest.fy);ctx.fillStyle='rgba(10,6,4,.7)';ctx.beginPath();ctx.ellipse(x,y,TS*1.1,TS*.7,0,0,6.283);ctx.fill()}

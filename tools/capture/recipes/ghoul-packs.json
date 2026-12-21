@@ -29,7 +29,7 @@
   "n": 48,
   "every": 1,
   "fps": 6,
-  "js": "for(let i=0;i<50;i++){__s++;if(__w){const k=Math.min(1,__s/60/12);P.x=50+k*12;P.y=131+k*10}else{P.y=128+Math.min(14,__s/60*.5);P.x=62-Math.min(4,__s/60*.15)}P.vx=P.vy=0;P.fuel=0;P.swordCd=99;for(const g of ghouls){g.cd=99;if(g.st!=='walk')g.st='walk'}update(1/60)}camX=53.5;camY=134"
+  "js": "for(let i=0;i<50;i++){__s++;if(__w){const k=Math.min(1,__s/60/12);P.x=50+k*12;P.y=131+k*10}else{P.y=128+Math.min(14,__s/60*.5);P.x=62-Math.min(4,__s/60*.15)}P.vx=P.vy=0;P.mana=0;P.swordCd=99;for(const g of ghouls){g.cd=99;if(g.st!=='walk')g.st='walk'}update(1/60)}camX=53.5;camY=134"
  },
  "rows": [
   {

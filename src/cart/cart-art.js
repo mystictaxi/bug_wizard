@@ -1,4 +1,4 @@
-// ---- art: a two-wheeled handcart of old dark wood and iron, loaded with the same crates, fuel and sacks as the supply camp ----
+// ---- art: a two-wheeled handcart of old dark wood and iron, loaded with the same crates, mana and sacks as the supply camp ----
 // Drawn through supDrawPiece (lit like a wall face, cold cast, rim light, contact shadow). Two pieces per facing: the far side (handle, wheel, leg) at the
 // cart's north edge, always behind you; the rest at its south edge, drawn over you when you stand just north of it.
 // the cart's art in 3D (1:1 oblique: ground x,y in art px, z straight up the screen), for the turned facings and the handles every facing shares
@@ -33,7 +33,7 @@ function cartArt(R0,f,part,o){// o.tl: 0 held level .. 1 set down, its front edg
       const sp=wh*3.2/r;for(let q=0;q<4;q++){const a=sp+q*Math.PI/4;for(let s=-(r-2);s<=r-2;s++)R2(cx+Math.round(Math.cos(a)*s),cy+Math.round(Math.sin(a)*s),1,1,C.FR)}
       R2(cx-1,cy-1,2,2,C.IRON);R2(cx-1,cy-1,1,1,C.IRONL);R2(cx-r+1,cy-1,1,2,'#30323e')}
     else{R2(cx,cy-r,2,r*2+1,'#1c1d24');R2(cx,cy-r+1,1,r*2-1,C.FRD);R2(cx,cy-1,2,2,C.IRON);R2(cx,cy-1,1,1,C.IRONL)}};
-  const load=(R2,w,can)=>{// what's in the bed, all iron like the cart: a strongbox, the fuel can, a small keg
+  const load=(R2,w,can)=>{// what's in the bed, all iron like the cart: a strongbox, the mana bottle, a small keg
     {const a=-Math.floor(w/2)+1,bw=8,h=5,d=4,tt=-h-d;R2(a,tt,bw,d,'#4a4e5c');R2(a,tt,bw,1,'#6a6f80');R2(a,tt+d,bw,h,'#33363f');R2(a,tt+d+h-1,bw,1,'#1c1d22');for(const q of[a+1,a+bw-2])R2(q,tt,1,d+h,'#24262d');R2(a+3,tt+d+1,2,2,'#9a8450');R2(a+3,tt+d+1,2,1,'#c0a868')}
     if(can){const x=Math.floor(w/2)-6;R2(x,-8,4,8,'#8a5636');R2(x,-8,1,8,'#5a3420');R2(x+3,-8,1,8,'#5a3420');R2(x+1,-7,1,6,'#a86a42');R2(x+1,-9,2,1,C.IRON);R2(x,-3,4,1,'#7a6438');R2(x,-1,4,1,'#3a2214')}
     {const a=can?-2:0;pxOval(R2,a,-6,6,6,'#3a3e4a');R2(a,-4,6,1,'#1c1d22');R2(a+1,-6,4,1,'#5a5f70');R2(a+2,-2,2,1,'#5a3a28')}};

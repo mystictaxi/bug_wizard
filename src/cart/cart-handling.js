@@ -44,7 +44,7 @@ function cartFollow(px,py,dt,ix,iy){const c=CART;if(!c||c.state!=='ok')return;if
 function cartWebbed(x,y,f){const[x0,y0,x1,y1]=cartBox(x,y,f);for(let yy=Math.floor(y0);yy<=Math.floor(y1);yy++)for(let xx=Math.floor(x0);xx<=Math.floor(x1);xx++){const k=xx+yy*W;if(k>=0&&k<N&&webT[k]>.3&&!(webB[k]>0)){const c=CART;if(c&&!(c.webMsgT>t)){c.webMsgT=t+1.6;txt(x,y-1.2,'WEBBED','#efe6d8',16);sfx('stuck')}return true}}return false}
 function cartSpdMul(){let m=1;if(CARTM){if(CART&&CART.held)m*=CART_SPEED;if(P.part)m*=CART_SPEED;/* no over-carry slowdown (owner, Dec 6) */}return m}
 // at the cart: tanks and armor refill, free
-function cartRefill(dt){if(!cartNear())return;let any=false;if(P.fuel<100){P.fuel=Math.min(100,P.fuel+dt*40);any=true}if(P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+dt*4);any=true}
+function cartRefill(dt){if(!cartNear())return;let any=false;if(P.mana<100){P.mana=Math.min(100,P.mana+dt*40);any=true}if(P.armor<P.amax){P.armor=Math.min(P.amax,P.armor+dt*4);any=true}
   if(any){P.refT=(P.refT||0)-dt;if(P.refT<=0){P.refT=.18;sfx('refill');parts.push({x:P.x+rnd(-.4,.4),y:P.y+.3,vx:0,vy:-1.2,life:.5,c:'#9fe6e0',s:.07})}}}
 // rolling over small bugs (anything smaller than a rhino beetle, on the ground) crushes them under the wheels and box
 function cartCrush(c){if(c.state!=='ok'||!c.held||Math.abs(c.v||0)<.4)return;const[x0,y0,x1,y1]=cartBox(c.x,c.y,c.f);

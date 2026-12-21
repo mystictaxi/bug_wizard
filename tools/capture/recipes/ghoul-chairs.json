@@ -13,7 +13,7 @@
   "n": 50,
   "every": 1,
   "fps": 5,
-  "js": "for(let i=0;i<12;i++){mites.length=0;beetles.length=0;P.x=__px;P.y=__py;P.vx=P.vy=0;P.fuel=0;P.swordCd=99;for(const g of ghouls){g.cd=99;if(g.st!=='walk')g.st='walk'}draw.fn=(draw.fn|0)+1;update(1/60)}camX=24;camY=16"
+  "js": "for(let i=0;i<12;i++){mites.length=0;beetles.length=0;P.x=__px;P.y=__py;P.vx=P.vy=0;P.mana=0;P.swordCd=99;for(const g of ghouls){g.cd=99;if(g.st!=='walk')g.st='walk'}draw.fn=(draw.fn|0)+1;update(1/60)}camX=24;camY=16"
  },
  "rows": [
   {

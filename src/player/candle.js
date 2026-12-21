@@ -38,7 +38,7 @@ function cndWake(){const d=CNDL[0];let x,y;if(d&&d.n>0){x=d.x;y=d.y+.7;if(!cndGr
     if(d.n<=0){/* its last: it burns out as he wakes */CNDL.length=0;burst(d.x,d.y-.3,10,'#4a4448',2)}}else{x=CNDHOME[0];y=CNDHOME[1]}
   for(const o of ghoulLetGoAll()){o.st='rec';o.k=0;o.cd=2.2}for(const e of skulls)skullLetGo(e);
   rsWake(x,y);/* the common enemies and the map's boosts as they were */
-  P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.pois=0;P.poisD=0;P.fuel=100;P.inv=3;P.d8=6;/* facing on, the candle at his back */
+  P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.pois=0;P.poisD=0;P.mana=100;P.inv=3;P.d8=6;/* facing on, the candle at his back */
   P.webbed=0;P.snare=0;P.glue=0;P.glueT=0;P.stagger=0;P.grabbed=null;P.fly=null;P.slide=0;P.heat=0;P.shield=0;P.sink=0;P.stk=0;P.onShell=null;P.eaten=null;P.z=0;P.plank=0;P.ghN=0;
   for(const m of mites)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<5)m.dead=true;fieldDirty=true;updBtns()}
 function cndTick(){if(!cndOn())return;if(!CNDHOME&&state==='play'){CNDHOME=[P.x,P.y];rsSnap()/* the map as it starts: death puts its enemies and boosts back (death-reset.js) */}}

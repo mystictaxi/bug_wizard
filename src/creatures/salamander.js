@@ -59,7 +59,7 @@ function drawSala(e){if(e.st==='hide')return;if(!fhTint.in&&flameLit(e))return f
 function salaLive(e){return e.st!=='sunk'&&e.st!=='hide'&&e.st!=='die'&&e.st!=='dive'&&!(e.st==='rise'&&e.k<.5)}
 function salaAt(e){return[e.x,e.y-.25]}
 function hurtSala(e,d){if(!salaLive(e))return;e.hp-=d;e.flash=.1;if(e.st==='lurk'){e.st='crawl';e.k=0;e.cd=.3}/* stung awake */
-  if(e.hp<=0){e.st='die';e.k=0;bigKills++;fuelKillDrop(e.x,e.y);bestNote('sala');award('sala');sfx('agony');splatter(e.x,e.y,2,null);burst(e.x,e.y,22,'#3f263f',5);return}
+  if(e.hp<=0){e.st='die';e.k=0;bigKills++;manaKillDrop(e.x,e.y);bestNote('sala');award('sala');sfx('agony');splatter(e.x,e.y,2,null);burst(e.x,e.y,22,'#3f263f',5);return}
   if(!e.fled&&e.hp<e.max*.35&&e.st!=='flee'){/* badly hurt: it turns tail for the nearest pool to hide in */e.fled=1;e.st='flee';e.k=0;sfx('bsqueal');const Q=salPool(e);e.pool=Q}}
 /* the nearest pool it can sink in, and the point in it to make for */
 function salPool(e){let b=null,bd=1e9;for(const Q of gard&&gard.pools||[]){if(Q.r<2.4)continue;const d=Math.hypot(Q.x-e.x,Q.y-e.y)-Q.r;if(d<bd){bd=d;b=Q}}return b}

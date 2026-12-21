@@ -30,7 +30,7 @@ function drawSchem(){const Z=TS*SCHZ,X=v=>VW/2+(v-P.x)*Z,Y=v=>VH/2+30+(v-P.y)*Z;
     if(burnHeld||(mouse&&mouse.held)){const a=P.aim||0,R=flameR()*Z;ctx.fillStyle='rgba(255,140,40,.25)';ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,R,a-.3,a+.3);ctx.closePath();ctx.fill()}}
   // readout
   const svC=ctx;if(typeof hctx!=='undefined'&&hctx){hctx.setTransform(hdpr,0,0,hdpr,0,0);hctx.clearRect(0,0,VW,VH);ctx=hctx}ctx.fillStyle='rgba(0,0,0,.6)';ctx.save();ctx.translate(0,8);ctx.fillRect(8,8,360,az?74:40);ctx.fillStyle='#fff';ctx.font='600 13px Inter,monospace';
-  ctx.fillText(`SWARM VIEW${VW>700?' (V · zoom -/= · O empty room)':''}  hp ${P.hp.toFixed(1)}/${P.max}  fuel ${Math.round(P.fuel)}  bugs ${mites.filter(m=>!m.dead).length}`,16,28);
+  ctx.fillText(`SWARM VIEW${VW>700?' (V · zoom -/= · O empty room)':''}  hp ${P.hp.toFixed(1)}/${P.max}  mana ${Math.round(P.mana)}  bugs ${mites.filter(m=>!m.dead).length}`,16,28);
   if(az&&az.arc){const A=az.arc;ctx.fillText(`zone ${az.key||''}  t ${Math.round(az.zt||0)}s  ${NESTB(az)?'nest '+Math.round(az.hp)+'/'+az.max:'beat '+A.beat+'/'+A.end}  ${['chaos','forming','patterns','finale','mop-up'][A.ph]}`,16,48);
     const bp=Math.max(0,1-(t-(A.bt||0))/A.per);ctx.fillStyle=`rgba(255,90,74,${bp})`;ctx.fillRect(16,58,14,14);ctx.fillStyle='#aaa';ctx.fillText(`in room: ${az.cells&&az.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W])?'yes':'NO (zone paused)'}`,38,70)}
   else{ctx.fillStyle='#aaa';ctx.fillText(az?'zone active':'no zone active',16,48)}ctx.restore();ctx=svC}

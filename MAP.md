@@ -13,7 +13,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `rubble` | furn RUBBLE | Rubble (choke) | `zones/nests.js` | `choke_gap`, `choke_duck` |
 | `magic_candle` | prop | Magic candle (set down by the player: the checkpoint he wakes at) | `player/candle.js` | `magic_candle` |
 | `supply_camp` | prop | Supply camp (crates, tanks, sacks) | `props/supply-camp.js` | — |
-| `fuel_can` | pickup | Fuel canister | `props/pickups.js` | `fuel_can` |
+| `mana_bottle` | pickup | Mana bottle | `props/pickups.js` | `mana_bottle` |
 | `boost_orb` | pickup | Boost orb | `props/pickups.js` | `boost_orb` |
 | `bomb_pickup` | pickup | Bombs | `props/pickups.js` | `bomb_pickup` |
 | `shield_pickup` | pickup | Shield (a few seconds unhurt; the castle\ | `props/pickups.js` | `shield_pickup` |
@@ -98,7 +98,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `thrift` | plant | Thrift (old crags, no map places it now) | `outdoors/crags.js` | `thrift` |
 | `bane` | plant | Bane (old crags, no map places it now) | `outdoors/crags.js` | `bane` |
 | `thorn_bush` | prop | Thorn bush (bog: blocks the way, burns) | `outdoors/bog.js` | `thorn_bush` |
-| `ruined_hut` | prop | Abandoned hut (bog: half fallen in, fuel and a boost inside) | `outdoors/bog.js` | `ruined_hut` |
+| `ruined_hut` | prop | Abandoned hut (bog: half fallen in, mana and a boost inside) | `outdoors/bog.js` | `ruined_hut` |
 | `boardwalk` | terrain | Boardwalk (bog: planks on cross-boards; raised over pools; the turtle\ | `outdoors/bog.js` | `boardwalk` |
 | `ring_stone` | terrain | Ring stone (bog: a flat stone in the turtle\ | `outdoors/bog.js` | `ring_stone` |
 | `bog_mud` | terrain | Soft mud (bog: sinks you without the wading boots; keeps your tracks) | `outdoors/bog.js` | `bog_mud` |
@@ -183,7 +183,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/dbg-helpers.js` | 1 | — |
 | `debug/inspect.js` | 135 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `combat/streak-mods-pickups.js` | 112 | smash, KS, MODS, stkAt, MOD, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
-| `combat/fuel.js` | 20 | FUEL, fuelOn, fuelBurn, fuelKillDrop, fuelFloor, fuelFloor0, fuelCans |
+| `combat/mana.js` | 20 | MANA, manaOn, manaBurn, manaKillDrop, manaFloor, manaFloor0, manaCans |
 | `creatures/small-bugs-kill.js` | 9 | killMite, curl |
 | `combat/damage.js` | 24 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer |
 | `creatures/survivors.js` | 60 | LINES, pick, say, FOLK_ON, placeFolk, hurtFolk, killFolk, updateFolk, ABS, abSurvivor, abSay, abNear, abTalk, abTick |
@@ -235,7 +235,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/draw-player.js` | 269 | WIZ_SHORT, HERO, heroSet, plWade, plFacing, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |
 | `render/draw-world.js` | 111 | drawSolids, drawRims, drawDoorways, drawClosets, drawWallFront, furnStands, furnDark |
-| `render/draw-creatures.js` | 66 | drawDrops, drawFuelCan, drawCents, drawSpiders, drawFoes, drawNests, crack |
+| `render/draw-creatures.js` | 65 | drawDrops, drawManaBottle, drawCents, drawSpiders, drawFoes, drawNests, crack |
 | `ui/hud-draw.js` | 34 | drawBossBars, drawHud |
 | `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
@@ -355,7 +355,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/sprite-sheet.js` | 16 | sprKey, sprSheet |
 | `player/wizard.js` | 85 | WZ_RAMP, WZ_W, WZ_COLS, WZ, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizPlayer, wizRoom |
 | `creatures/bugs/dragonfly.js` | 71 | dflies, DF, DF_RAMP, dflyParts, DF_EYE, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, dflyUpdate, dflyStudio, dflyQueue |
-| `creatures/eye_bat.js` | 59 | EB, EB_RAMP, ebatParts, ebatGrid, ebatArt, drawEbat, ebatPlace, ebatTick |
+| `creatures/eye_bat.js` | 60 | EB, EB_RAMP, ebatParts, ebatGrid, ebatArt, drawEbat, EBAT_OFF, ebatPlace, ebatTick |
 | `creatures/bugs/dragonfly-boss.js` | 168 | dfbs, DFB, DFB_RAMP, dfbParts, dfbGrid, dfbArt, drawDfb, dfbGround, dfbScale, DFB_SH, drawDfbShadow, DFA, DFB_PERCH, dfbSwarm, dfbPerched, dfbLive, dfbAt, hurtDfb, dfbZ, dfbPlace, dfbRail, dfbTakeOff, dfbTo, dfbFace, dfbKnock, DFZ, dfbBuzz, dfbUpdate, dfbSmash, drawDfbMark, dfCine, dfCineTick, dfbFront, dfbQueue |
 | `outdoors/bog-tower.js` | 168 | bogTowers, TWR, gTowerArt, towerStatue, drawTower, TWR_RAMP, twrCol, TWR_BAY, towerLit, drawTowerStatue, towerStatueTop, TWR_R, towerOf, towerC, towerGaps, towerGapAt, towerIn, towerSolid, towerLvZ, towerLift, towerTop, towerOnTop, towerInside, towerHatch, towerStat, towerHole, towerBand, towerSolid, towerPlace, towerLv, towerDrop, towerTick, towerOff, TWR_CL, towerLad, towerAct, towerClimb, towerPin, towerChest, towerFall, towerBomb, towerFxLift, towerFxFront, turtNear, towerQueue |
 | `outdoors/old-fountain.js` | 150 | FTN, ftnNearStream, ftnGap, ftnLay, ftnPlants, ftnCobGrass, FTN_TONE, ftnCol, ftnArt, ftnDrawRow, FTC, ftnCentre, ftnDrawStatue |

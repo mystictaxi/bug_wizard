@@ -1,5 +1,5 @@
 /* Inventory: everything lives in the side panels (design bible: Inventory). No pack page, grid or money.
-   Left panel: life, poison and the cure kits, fuel, bombs, the two weapons (the one in hand lit), boost bars. Right panel, under the map: the gear he wears,
+   Left panel: life, poison and the cure kits, mana, bombs, the two weapons (the one in hand lit), boost bars. Right panel, under the map: the gear he wears,
    then the key items. Pausing hands control to the panels: a cursor walks them (arrows / WASD / stick, or the mouse), the name of what it's
    on shows below the view like big-event text, and confirm swaps a weapon or works a menu line. On a phone the same row sits in the strip
    under the view while paused.

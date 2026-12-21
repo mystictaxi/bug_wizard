@@ -1,6 +1,6 @@
 // ---- the upgrade test room (#upgrades, the title's Upgrade room button): one plain castle hall (levels/upgrades.json) with every
 // upgrade orb in a row along its north wall. An orb you take comes back a second later, so you can stack it to 5; a full one stays put
-// (taken with the sword in hand, an orb gives its sword version). Bugs keep coming in from the walls. No nests, webs, caches or fuel drain
+// (taken with the sword in hand, an orb gives its sword version). Bugs keep coming in from the walls. No nests, webs, caches or mana drain
 const UPG_BUGS=14,UPG_KINDS=['mite','mite','milli','milli','slick'];
 function upgRect(){return L1.regions[0].rects[0]}
 function upgSpots(){const r=upgRect(),ks=Object.keys(MODS),gap=2.4,x0=r[0]+r[2]/2-gap*(ks.length-1)/2;return ks.map((k,i)=>[k,x0+i*gap,r[1]+3.5])}

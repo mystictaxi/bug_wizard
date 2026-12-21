@@ -16,7 +16,7 @@ window.ok=(x,y)=>!isSolid(Math.floor(x),Math.floor(y));
 window.fill=()=>{for(const m of mites)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)>9)m.dead=1;let n=mites.filter(m=>!m.dead).length,k=0;
  while(n<TGT&&k++<4000){const a=Math.random()*6.283,r=2+Math.random()*6,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r*.7;if(!ok(x,y))continue;
  spawnSmall(KS[n%KS.length],x,y,NN);n++}};
-window.hold=()=>{P.inv=9;P.hp=P.max;P.armor=P.amax;P.fuel=100;burnHeld=false;nestCine=null;banner=null};1`);
+window.hold=()=>{P.inv=9;P.hp=P.max;P.armor=P.amax;P.mana=100;burnHeld=false;nestCine=null;banner=null};1`);
 if(thr>1){const c=await p.context().newCDPSession(p);await c.send('Emulation.setCPUThrottlingRate',{rate:thr})}
 for(const n of STEPS){const r=await E(`TGT=${n};const U=[],D=[];let live=0;
  for(let f=0;f<150;f++){hold();if(f%10==0)fill();const a=performance.now();update(1/60);const c=performance.now();draw();const d=performance.now();if(f>=30){U.push(c-a);D.push(d-c)}}

@@ -9,7 +9,7 @@
  ],
  "zoom": 1,
  "setup": "window.NOBAR=1;window.SPX=17;window.SPY=17",
- "each": "ghouls.length=0;skGas=[];P.x=SPX;P.y=SPY;P.hp=P.max=999;P.face=2;P.fuel=0;P.swordCd=99;skulls.length=0;const e={x:P.x+7.5,y:P.y-.3,yaw:-Math.PI/2,lift:0,st:'bwind',tl:0,hp:9999,max:9999,k:0,flash:0,cd:99,seen:1,burpT:-99};e.dir=skullDir(e.yaw);skulls.push(e);window.SKF=e;window.__s=0",
+ "each": "ghouls.length=0;skGas=[];P.x=SPX;P.y=SPY;P.hp=P.max=999;P.face=2;P.mana=0;P.swordCd=99;skulls.length=0;const e={x:P.x+7.5,y:P.y-.3,yaw:-Math.PI/2,lift:0,st:'bwind',tl:0,hp:9999,max:9999,k:0,flash:0,cd:99,seen:1,burpT:-99};e.dir=skullDir(e.yaw);skulls.push(e);window.SKF=e;window.__s=0",
  "anchor": "[SPX+3,SPY-.5]",
  "settle": 1,
  "cols": [

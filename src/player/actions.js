@@ -36,8 +36,8 @@ function useShield(){if(!SHLD()||state!=='play'||introT>0)return;if((P.shCh??100
 function updShBtn(){const b=document.getElementById('shBtn');if(!b)return;const on=state==='play'&&SHLD();if(b.hidden===on)b.hidden=!on;if(!on)return;const c=P.shCh??100,lbl=P.shield>0?'active':c>=100?'ready':Math.floor(c)+'%';if(updShBtn.l!==lbl){updShBtn.l=lbl;document.getElementById('shLbl').textContent=lbl;b.classList.toggle('empty',c<100&&!(P.shield>0))}}
 function candleR(){const c=P.candle/100;return P.candle<=0?1.3:2.2+c*2.6}
 function candleTick(dt){// candle burns down; fireplaces relight it; the flame lights hearths, closet doors and webs you touch
-  if(P.fuel>0){P.candle=Math.min(100,P.candle+P.fuel*1.2);P.fuel=0;txt(P.x,P.y-1.2,'CANDLE','#ffd27a',14)}
-  const was=P.candle;P.candle=Math.max(0,P.candle-dt*.8);if(was>15&&P.candle<=15){txt(P.x,P.y-1.2,'candle low','#ffd27a',15)}if(was>0&&P.candle<=0){showBanner('CANDLE OUT','find a lit fireplace','#ff9ad0');sfx('lowfuel')}
+  if(P.mana>0){P.candle=Math.min(100,P.candle+P.mana*1.2);P.mana=0;txt(P.x,P.y-1.2,'CANDLE','#ffd27a',14)}
+  const was=P.candle;P.candle=Math.max(0,P.candle-dt*.8);if(was>15&&P.candle<=15){txt(P.x,P.y-1.2,'candle low','#ffd27a',15)}if(was>0&&P.candle<=0){showBanner('CANDLE OUT','find a lit fireplace','#ff9ad0');sfx('lowmana')}
   if(SHLD()&&!(P.shield>0))P.shCh=Math.min(100,(P.shCh??100)+dt*100/13);updShBtn();
   const lit=P.candle>0;let near=null;
   for(const hh of hearths){const d=Math.hypot(hh.x-P.x,hh.y-P.y);if(hh.lit){if(d<3.2&&P.candle<100){P.candle=Math.min(100,P.candle+dt*35);near=hh}}else if(lit&&P.y>=hh.ty+1&&d<2.2){near=hh;P.litT+=dt;if(Math.random()<dt*12)parts.push({x:hh.tx+1+rnd(-.5,.5),y:hh.ty+1,vx:rnd(-.3,.3),vy:-1,life:.4,c:'#ffb040',s:.06});if(P.litT>=.9){P.litT=0;lightHearth(hh)}}}

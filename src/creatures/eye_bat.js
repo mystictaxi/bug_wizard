@@ -48,7 +48,8 @@ function drawEbat(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawEbat(e),
   let L=pmLight(e);if(e.st==='perch'&&!UNLIT&&Math.hypot(LX-e.x,LY-e.y)>5)L={base:-9,rx:0,ry:0,warm:0};/* up on the statue it keeps the statue's dark till your light reaches it */const c=ebatArt(v,mir,fr,e.shut?1:0,e.big?1:0,L);ctx.drawImage(c,px-40*u,fy-(34+z+(e.big?4:0))*u,c.width*u,c.height*u);ctx.restore()}
 /* the fountain's guard (forest): one sits on the figure's hood, eye open, wings hanging; come within a step or two of the rim and it drops
    off and comes for you as the dragonflies do (hang off, aim, dive, bite, dart off), a few more hits to kill; run off and it goes back up */
-function ebatPlace(){const G=gard;if(!G||!G.forest||!G.founts)return;for(const F of G.founts)dflies.push({kind:'dfly',bat:1,x:F.cx,y:F.cy,z:EB.PERCH,h:Math.PI/2,vx:0,vy:0,home:{x:F.cx,y:F.cy,r:3.5},F,st:'perch',k:0,T:0,hp:EB.HP,max:EB.HP,flash:0,cd:1,ph:0,tx:null,ty:null,fr:2})}
+const EBAT_OFF=true;/* cut from the roster for now: none placed in play, the code stays so it can come back */
+function ebatPlace(){const G=gard;if(EBAT_OFF&&!STUDIO||!G||!G.forest||!G.founts)return;for(const F of G.founts)dflies.push({kind:'dfly',bat:1,x:F.cx,y:F.cy,z:EB.PERCH,h:Math.PI/2,vx:0,vy:0,home:{x:F.cx,y:F.cy,r:3.5},F,st:'perch',k:0,T:0,hp:EB.HP,max:EB.HP,flash:0,cd:1,ph:0,tx:null,ty:null,fr:2})}
 /* its own states round the dragonfly's: perched, dropping off, flying back up; true when it has moved this frame */
 function ebatTick(e,dt){const Q=e.home,dP=Math.hypot(P.x-Q.x,P.y-Q.y);
   if(e.st==='perch'){e.fr=2;e.z=EB.PERCH;e.x=Q.x;e.y=Q.y;e.vx=e.vy=0;if(state==='play'&&P.hp>0&&dP<FTN.R+EB.WAKE||e.hp<e.max){e.st='drop';e.k=0;e.fr=null;sfx('squeal');const a=Math.atan2(P.y-Q.y,P.x-Q.x);e.tx=Q.x+Math.cos(a)*2.2;e.ty=Q.y+Math.sin(a)*2.2;e.h=a}return true}

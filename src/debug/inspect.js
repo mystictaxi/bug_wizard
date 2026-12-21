@@ -55,7 +55,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
 const INSP_FX={skGas:'the monastery head\'s poison cloud (its burp)',WTORCH:'the monastery\'s wall torches again (each is named through decor)',tblFall:'something knocked off a table, falling',tblBits:'broken bits of something knocked off a table',dripSpots:'ceiling drips (water falling from the vault)','gard.mist':'ground mist','gard.leaves':'falling leaves','gard.air':'motes in the air','gard.wr':'rings on the water (rain, wading)',
   'gard.trail':'your trail through the grass','gard.btr':'bugs\' trails through the grass','gard.edgeCs':'the forest edge\'s rounded corners (layout)','gard.pl':'pool bakes (drawing cache)',
   'gard.beds':'moss beds (ground)','gard.rect':'the grounds\' bounds','gard.deer':'deer (off)'};
-const INSP_PICK={fuel:'fuel_can',mod:'boost_orb',bombs:'bomb_pickup',kit:'cure_kit',shield:'shield_pickup'};
+const INSP_PICK={mana:'mana_bottle',mod:'boost_orb',bombs:'bomb_pickup',kit:'cure_kit',shield:'shield_pickup'};
 const inspList=n=>{try{return n.split('.').reduce((v,k)=>v&&v[k],{gard:typeof gard!=='undefined'?gard:null,LDG:typeof LDG!=='undefined'?LDG:null,SUPP:typeof SUPP!=='undefined'&&CARTM&&!SUPOFF?SUPP:null})}catch(e){return null}};
 const INSP={root:null,box:null,card:null,tags:[],idx:null};
 // piece lookups by the game's own keys (built on first use: FT is declared later than pieces.js)

@@ -1,7 +1,7 @@
 // ---- poison (design bible: Poison). Armour is gone (its 4 went into life, 12 in all); in its place a bar that fills with the world's poison.
 // It rises slowly all the time on the maps that have it (the candle maps: cndOn), faster in a worse area, faster still wading toxic water or in
 // a gas cloud; the better mask slows what you breathe, the wading boots what you wade. Full, it eats your life (one every POIS.drain s) until
-// you use a cure kit or die. Kits are found (scattered over the map like fuel cans, in caches), carried up to POIS.kits, and used from the pause
+// you use a cure kit or die. Kits are found (scattered over the map like mana bottles, in caches), carried up to POIS.kits, and used from the pause
 // panel (confirm on one), which empties the bar. Death empties it too; kits carried stay carried.
 //   air    bar per second just for being there, by map (100 = full)      wade   more while wading: bog pools, the tower's moat, the flooded abbey
 //          (stream: a poison stream's water, ~30 s to full: wading is costly, hop the stepping stones)
@@ -33,8 +33,8 @@ function poisHarsh(r){if(r<POIS_HARSH||poisHarsh.done)return;poisHarsh.done=1;tr
 // a cure kit: the bar empties
 function poisKit(){if(!(P.kits>0)||!(P.pois>0))return false;P.kits--;P.pois=0;P.poisD=0;sfx('pickup');burst(P.x,P.y,12,'#4f8a86',3);return true}
 function poisTake(d){if((P.kits||0)>=POIS.kits)return;P.kits=(P.kits||0)+1;d.life=0;sfx('pickup')}
-// kits lying on the map: the fuel cans' open floor, fewer and further apart
-function poisScatter(){if(!poisOn())return;const fm=fuelFloor();let fl=0;for(let k=0;k<N;k++)if(fm[k])fl++;const n=Math.max(2,Math.round(fl/1000*POIS.scat)),got=[];
+// kits lying on the map: the mana bottles' open floor, fewer and further apart
+function poisScatter(){if(!poisOn())return;const fm=manaFloor();let fl=0;for(let k=0;k<N;k++)if(fm[k])fl++;const n=Math.max(2,Math.round(fl/1000*POIS.scat)),got=[];
   for(let q=0,tr=0;q<n&&tr<n*300;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;
     if(!fm[k]||furn[k]||isSolid(x+1,y)||isSolid(x-1,y)||isSolid(x,y+1)||isSolid(x,y-1)||Math.hypot(x-SX,y-SY)<POIS.start||got.some(g=>Math.hypot(g[0]-x,g[1]-y)<POIS.gap)||drops.some(d=>Math.hypot(d.x-x-.5,d.y-y-.5)<2))continue;
     got.push([x,y]);drops.push({x:x+.5,y:y+.5,kind:'kit',life:1e9,ph:Math.random()*6.283});q++}}

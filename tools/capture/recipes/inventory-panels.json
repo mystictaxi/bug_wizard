@@ -1,6 +1,6 @@
 {
   "title": "Inventory in the side panels",
-  "note": "The bog at 1280x800. Left: life, armour, fuel, bombs (cap 5), the two weapons. Right, under the map: gear, then key items. Paused: the cursor walks the panels, the name shows below the view.",
+  "note": "The bog at 1280x800. Left: life, armour, mana, bombs (cap 5), the two weapons. Right, under the map: gear, then key items. Paused: the cursor walks the panels, the name shows below the view.",
   "map": "crags",
   "look": "nes",
   "view": "full",

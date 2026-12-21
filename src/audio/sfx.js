@@ -149,8 +149,8 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'milsqk':/* a millipede digging in: a tiny two-note squeak */tone(rnd(2600,3100),.05,'sine',.05,rnd(3400,3900));tone(rnd(3000,3500),.04,'sine',.035,rnd(2400,2800),.07);noise(.08,1400,'bandpass',.03,2);break;
     case'gmcrawl':/* its many legs on the ground: a soft, low clatter of ticks */for(let k=0;k<5;k++)noise(.02,rnd(900,1600),'bandpass',rnd(.05,.09),2.2,0,k*rnd(.025,.04));break;
     case'sputter':noise(.06,900,'bandpass',.08,2);break;
-    case'lowfuel':tone(880,.08,'square',.06);tone(660,.1,'square',.06,null,.1);break;
-    case'fuel':noise(.35,600,'bandpass',.18,2,2200);tone(330,.15,'sine',.12,660,.05);break;
+    case'lowmana':tone(880,.08,'square',.06);tone(660,.1,'square',.06,null,.1);break;
+    case'mana':noise(.35,600,'bandpass',.18,2,2200);tone(330,.15,'sine',.12,660,.05);break;
     case'refill':tone(rnd(520,620),.05,'sine',.05,700);break;
     case'slash':noise(.12,1800,'bandpass',.18,1.5,4500);break;
     case'creak':/* a heavy door on dry hinges */tone(rnd(150,180),.42,'sawtooth',.045,rnd(95,115));tone(rnd(300,340),.2,'triangle',.02,rnd(230,260),.12);noise(.35,700,'bandpass',.05,4,420);break;

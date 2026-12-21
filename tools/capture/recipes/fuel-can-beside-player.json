@@ -1,6 +1,6 @@
 {
-  "title": "Fuel can beside the player",
-  "note": "Clean stage, the player for scale, the fuel can on his right and the cure kit on his left for comparison. Toned like props, no glow.",
+  "title": "Mana can beside the player",
+  "note": "Clean stage, the player for scale, the mana can on his right and the cure kit on his left for comparison. Toned like props, no glow.",
   "map": "studio:slick",
   "look": "nes",
   "view": [7, 3],
@@ -8,7 +8,7 @@
   "anchor": "[STUDIO.cx-.3,STUDIO.cy-.1]",
   "setup": "if(!window._sp){window._sp=studioPin;studioPin=function(...a){const r=_sp(...a);P.x=STUDIO.cx;P.y=STUDIO.cy;P.vx=P.vy=0;P.auto=0;burnHeld=false;mites.length=0;STUDIO.ent=null;return r}};{const u=document.getElementById('studioUI');if(u)u.style.display='none'}",
   "clean": false,
-  "each": "jets.length=0;parts.length=0;drops.length=0;drops.push({x:STUDIO.cx+1.9,y:STUDIO.cy+.2,kind:'fuel',v:35,life:1e9,can:1});drops.push({x:STUDIO.cx-1.6,y:STUDIO.cy+.2,kind:'kit',life:1e9,ph:0})",
+  "each": "jets.length=0;parts.length=0;drops.length=0;drops.push({x:STUDIO.cx+1.9,y:STUDIO.cy+.2,kind:'mana',v:35,life:1e9,can:1});drops.push({x:STUDIO.cx-1.6,y:STUDIO.cy+.2,kind:'kit',life:1e9,ph:0})",
   "cols": [
     {"label": "Front", "js": "P.d8=2;P.face=Math.PI/2"},
     {"label": "Side", "js": "P.d8=0;P.face=0"},

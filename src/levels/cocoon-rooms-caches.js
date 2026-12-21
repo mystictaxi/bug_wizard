@@ -1,7 +1,7 @@
 // ---- cocoon rooms: one per wing (the wing's quiet room), where a swarm death wakes you. There from the start: rot over the floor,
 // silk along the walls, and a row of the castle's dead wrapped against the north wall (the web victims' art), with a gap where you'll lie.
 const COC_ROOM={kitchen:'scullery',household:'laundry',guard:'post',chapel:'sacr'};let COCR=null;
-/* bombs to find: a bundle of two lies in about half the rooms away from the nests and the cart, so you can stock up between fights (no fuel to find: the flame never runs dry) */
+/* bombs to find: a bundle of two lies in about half the rooms away from the nests and the cart, so you can stock up between fights (no mana to find: the flame never runs dry) */
 const BOMB_ROOM=.5,BOMB_MAX=10;
 /* hidden upgrade orbs (design bible: Exploration): one or two dead-end rooms each hide an upgrade orb inside a burnable piece of furniture (the one farthest
    from the door); burn the piece away and the orb rises out of its ashes. A room off a north or south doorway may have that doorway webbed over too (burn it).

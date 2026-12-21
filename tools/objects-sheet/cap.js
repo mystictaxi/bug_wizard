@@ -53,7 +53,7 @@ const E=[
  ['Remains','Half skeleton','n',`BN('half')`],
  ['Remains','Scattered bones','n',`BN('scatter')`],
  ['Remains','Skull','n',`BN('skull')`],
- ['Pickups','Fuel can','n',`DP('fuel')`],
+ ['Pickups','Mana bottle','n',`DP('mana')`],
  ['Pickups','Bombs','n',`DP('bombs')`],
  ['Pickups','Shield rune','n',`DP('shield')`],
  ['Pickups','Siphon','n',`DP('siphon')`],

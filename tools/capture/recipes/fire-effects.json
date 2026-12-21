@@ -14,7 +14,7 @@
   "zoom": 1,
   "settle": 1,
   "setup": "window.FXS=n=>window.__step(n);window.NOBAR=1",
-  "each": "mites.length=0;drops.length=0;modStrip();P.x=23.5;P.y=15.5;P.vx=P.vy=0;P.d8=0;P.aim=0;fjReset();booms.length=0;rings.length=0;fog.length=0;scorch.length=0;burnHeld=false;P.fuel=P.fuelMax||100;RETRO.m=0",
+  "each": "mites.length=0;drops.length=0;modStrip();P.x=23.5;P.y=15.5;P.vx=P.vy=0;P.d8=0;P.aim=0;fjReset();booms.length=0;rings.length=0;fog.length=0;scorch.length=0;burnHeld=false;P.mana=P.manaMax||100;RETRO.m=0",
   "rows": [
     {
       "label": "Bomb",

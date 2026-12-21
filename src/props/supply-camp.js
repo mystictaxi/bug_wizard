@@ -1,4 +1,4 @@
-// supply camp: the crates, fuel and spare plate you hauled in to clear the castle, and your sleeping bag. Pixel art on the furniture grid (16 px a tile).
+// supply camp: the crates, mana and spare plate you hauled in to clear the castle, and your sleeping bag. Pixel art on the furniture grid (16 px a tile).
 // Standing pieces are drawn with the walls, row by row, and lit like them (same light sources, measured up the piece, warm from flames); pieces in front of you are drawn again over you
 // the supply cart is iron (it can't catch light): dull, nicked plate with a cold sheen, the level's iron (armor plates, hinges)
 const CARTC={TOP:'#383b46',TOPL:'#6e7488',FR:'#424656',FRD:'#25272e',SEAM:'#1c1d22',BR:'#5a5f70',IRON:'#2a2c34',IRONL:'#8a90a6',RIV:'#7e84a0',RUST:'#5a3a28'};

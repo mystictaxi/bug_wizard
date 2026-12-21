@@ -104,7 +104,7 @@ function cartMenu(on){on=!!on&&(!on||cartNear());if(on===cartMenuOn)return;cartM
   if(on){CM.vis=true;CM.t=0;CM.out=0;CM.sel=-1;CM.row=0;CM.fx.length=0;m.hidden=false;m.classList.remove('lane');burnHeld=false;cartLetGo();
     // he turns to the cart and lifts the lid: what he carries goes in, tanks and armor are topped up
     const a=Math.atan2(CART.y-P.y,CART.x-P.x);P.aim=a;P.face=Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)>0?0:2):(Math.sin(a)>0?1:3);
-    if(carryN()>0)cartDo('bank');else sfx('place');P.fuel=100;P.armor=P.amax;CART.work=.6;cmLaneRender()}
+    if(carryN()>0)cartDo('bank');else sfx('place');P.mana=100;P.armor=P.amax;CART.work=.6;cmLaneRender()}
   else{CM.out=.35;m.classList.remove('lane')}}
 function cmPick(i){if(i<0||i>2)return;CM.sel=i;CM.row=Math.max(0,cmLane(CM_FIG[i]).findIndex(r=>r.it&&r.it.ok));cmLaneRender();sfx('place')}
 function cmBuy(id){if(!cartMenuOn||!id)return;if(!cartDo(id)){sfx('thud');return}const i=CM.sel,b=CM.box[i];CM.bump[i]=.22;
