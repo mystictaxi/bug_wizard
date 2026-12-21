@@ -123,7 +123,7 @@ function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N)
    beyond the edge, a rim of stones following the new line. The ground under it is still tiles: only the picture rounds */
 const PM_SW={sig:1.6,T:.45,S:4,n:.16,f:1.3};
 const pmNoise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,h=(i,j)=>pmHash(i*7919+j*104729,13)*2-1,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return(h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v};
-function pmSweep(E,F,put,stoneAt,L){const CUT=new Set;const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R=Math.ceil(sg*2.5),K=new Float32Array(2*R+1);let ks=0;for(let i=-R;i<=R;i++){K[i+R]=Math.exp(-i*i/(2*sg*sg));ks+=K[i+R]}for(let i=0;i<K.length;i++)K[i]/=ks;
+function pmSweep(E,F,put,stoneAt,L){const CUT=new Set;L.cut=new Map/* cell -> the lower cell its cut corner borrows ground from, and the cut pixels */;L.fill=new Map;const FILL=new Set,FS=[];const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R=Math.ceil(sg*2.5),K=new Float32Array(2*R+1);let ks=0;for(let i=-R;i<=R;i++){K[i+R]=Math.exp(-i*i/(2*sg*sg));ks+=K[i+R]}for(let i=0;i<K.length;i++)K[i]/=ks;
   let mx=0;for(let k=0;k<N;k++)if(!F[k])mx=Math.max(mx,E[k]);
   const A=new Float32Array(gw*gh),B=new Float32Array(gw*gh);
   for(let e=1;e<=mx;e++){const inn=new Uint8Array(N);let any=0;for(let k=0;k<N;k++)if(!F[k]&&E[k]>=e){inn[k]=1;if(E[k]===e)any=1}if(!any)continue;
@@ -139,16 +139,28 @@ function pmSweep(E,F,put,stoneAt,L){const CUT=new Set;const S=PM_SW.S,gw=W*S,gh=
     for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const k=i+j*W;if(!own(i,j))continue;if(!inn[k-1]&&!inn[k+1])continue/* a finger a tile wide: left as painted */
       if(V(i*16+8,j*16+8)>.97&&V(i*16,j*16)>.9&&V(i*16+16,j*16)>.9)continue;
       const cut=(px,py)=>{const ci=Math.floor(px/16),cj=Math.floor(py/16);return own(ci,cj)&&V(px+.5,py+.5)<PM_SW.T};
-      for(let py=0;py<16;py++)for(let px=0;px<16;px++){const X=i*16+px,Y=j*16+py;if(cut(X,Y)){CUT.add(k*256+py*16+px);continue}
-        if(cut(X-1,Y)||cut(X+1,Y)||cut(X,Y-1)||cut(X,Y+1)){const c=stoneAt(k*7+3,X+Y);put(c,i,j,px,py,1,1)}}}}
+      for(let py=0;py<16;py++)for(let px=0;px<16;px++){const X=i*16+px,Y=j*16+py;if(cut(X,Y)){CUT.add(k*256+py*16+px);let m=L.cut.get(k);if(!m){let d=0;for(const[di,dj]of[[0,-1],[-1,0],[1,0],[-1,-1],[1,-1],[0,1]]){const q=k+di+dj*W;if(i+di>=0&&i+di<W&&!F[q]&&E[q]<e){d=[di,dj];break}}L.cut.set(k,m={d,p:[]})}m.p.push(px,py);continue}
+        if(cut(X-1,Y)||cut(X+1,Y)||cut(X,Y-1)||cut(X,Y+1)){const c=stoneAt(k*7+3,X+Y);put(c,i,j,px,py,1,1)}}}
+    /* and the inside corners fill out the same way: where a lower step meets a higher one, its edge sweeps up into it, never a square notch (Gage) */
+    const low=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&!F[i+j*W]&&!inn[i+j*W],fil=(px,py)=>{const ci=Math.floor(px/16),cj=Math.floor(py/16);return low(ci,cj)&&FL.has(ci+cj*W)&&V(px+.5,py+.5)>1-PM_SW.T};const FL=new Map;
+    for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){if(!low(i,j))continue;let n=0,d=0;for(const[di,dj]of[[0,1],[-1,0],[1,0],[0,-1]]){const q=i+di+(j+dj)*W;if(i+di>=0&&i+di<W&&j+dj>=0&&j+dj<H&&!F[q]&&E[q]>=e&&inn[q]===1){n++;if(!d||E[q]===e)d=[di,dj]}}if(n>=2)FL.set(i+j*W,d)/* only a notch, with the higher ground on two sides */}
+    for(const[k,d]of FL){const i=k%W,j=(k/W)|0;for(let py=0;py<16;py++)for(let px=0;px<16;px++){const X=i*16+px,Y=j*16+py;if(fil(X,Y)){let m=L.fill.get(k);if(!m)L.fill.set(k,m={d,p:[]});m.p.push(px,py);FILL.add(X+Y*4096);continue}
+      if(fil(X-1,Y)||fil(X+1,Y)||fil(X,Y-1)||fil(X,Y+1))FS.push(stoneAt(k*7+5,X+Y),i,j,px,py)}}}
   /* the straight rim's stones past the new line go; the top's own ground stays there (black would read as holes beside lit ground) */
-  if(CUT.size)for(const[c,a]of L){let w=0;for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1],x=a[n+2],y=a[n+3];if(x>=0&&y>=0&&x<16&&y<16&&CUT.has((i+j*W)*256+y*16+x))continue;for(let m=0;m<6;m++)a[w+m]=a[n+m];w+=6}a.length=w}}
+  const nearF=(X,Y)=>{for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(FILL.has(X+a+(Y+b)*4096))return 1;return 0};
+  if(CUT.size||FILL.size)for(const[c,a]of L){let w=0;for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1],x=a[n+2],y=a[n+3];if(x>=0&&y>=0&&x<16&&y<16&&CUT.has((i+j*W)*256+y*16+x))continue;if(FILL.size&&nearF(i*16+x,j*16+y))continue;for(let m=0;m<6;m++)a[w+m]=a[n+m];w+=6}a.length=w}
+  for(let n=0;n<FS.length;n+=5)put(FS[n],FS[n+1],FS[n+2],FS[n+3],FS[n+4],1,1)}
 const PM_RIMRAMP=['#183165','#4d3d80','#3a5e83','#806bb8'],PM_RIMCUT='#000000';
 function pmRimDraw(i0,i1,j0,j1){const G=gard;if(!G)return;if(!G.rimL||G.rimL.E!==LDG.E){G.rimL=pmRimLay();G.rimL.E=LDG.E}const L=G.rimL,u=Math.max(1,Math.round(TS/16)),cap=new Map,B=new Map;const cut=[];
   const capAt=(i,j)=>{const k=i+j*W;let c=cap.get(k);if(c==null){const v=typeof wallLight==='function'?wallLight(i+.5,j+.5,0)[0]:1;c=v>=.55?3:v>=.35?2:v>=.18?1:v>=.07?0:-1;cap.set(k,c)}return c};
   for(const[c,a]of L){const ci=Math.max(0,PM_RIMRAMP.indexOf(c));for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1];if(i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;if(c===PM_RIMCUT){cut.push(X(i)+a[n+2]*u,Y(j)+a[n+3]*u);continue}const m=capAt(i,j);if(m<0)continue;const cc=PM_RIMRAMP[Math.min(ci,m)];let o=B.get(cc);if(!o)B.set(cc,o=[]);o.push(X(i)+a[n+2]*u,Y(j)+a[n+3]*u)}}
   for(const[c,o]of B){ctx.fillStyle=c;for(let n=0;n<o.length;n+=2)ctx.fillRect(o[n],o[n+1],u,u)}
-  ctx.fillStyle=PM_RIMCUT;for(let n=0;n<cut.length;n+=2)ctx.fillRect(cut[n],cut[n+1],u,u)/* after the straight rim: where a sweep cuts the corner off, its stones go with it */}
+  /* where a sweep cuts a top's corner off, the lower ground beside it carries on in there (its own texture, never black) */
+  if(L.cut){ctx.imageSmoothingEnabled=false;for(const[k,m]of L.cut){const i=k%W,j=(k/W)|0;if(!m.d||i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;const sx=X(i+m.d[0]),sy=Y(j+m.d[1]),dx=X(i),dy=Y(j),p=m.p;
+    for(let n=0;n<p.length;n+=2){let r=n;while(r+2<p.length&&p[r+3]===p[n+1]&&p[r+2]===p[r]+1)r+=2;const w=(p[r]-p[n]+1)*u;ctx.drawImage(ctx.canvas,sx+p[n]*u,sy+p[n+1]*u,w,u,dx+p[n]*u,dy+p[n+1]*u,w,u);n=r}}}
+  if(L.fill)for(const[k,m]of L.fill){const i=k%W,j=(k/W)|0;if(!m.d||i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;const sx=X(i+m.d[0]),sy=Y(j+m.d[1]),dx=X(i),dy=Y(j),p=m.p;
+    for(let n=0;n<p.length;n+=2){let r=n;while(r+2<p.length&&p[r+3]===p[n+1]&&p[r+2]===p[r]+1)r+=2;const w=(p[r]-p[n]+1)*u;ctx.drawImage(ctx.canvas,sx+p[n]*u,sy+p[n+1]*u,w,u,dx+p[n]*u,dy+p[n+1]*u,w,u);n=r}}
+  B.forEach((o,c)=>{if(c==='#183165'||c==='#4d3d80'||c==='#3a5e83'||c==='#806bb8'){ctx.fillStyle=c;for(let n=0;n<o.length;n+=2)ctx.fillRect(o[n],o[n+1],u,u)}})/* the curve's stones over it */}
 // his own cliff face (paint.assets.cliff, a PNG repeating across the face): laid over the ledge art's rock, keeping its outline and taper
 function pmCliffSkin(R,c,y0){const G=gard,A=G&&G.pz&&G.pm&&G.pm.assets,I=A&&A.cliff&&pmImg(A.cliff);if(!I)return;const g=c.getContext('2d'),w=I.naturalWidth,h=I.naturalHeight,n=R.x1-R.x0+1;g.save();g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=false;
   for(let ci=0;ci<n;ci++){const top=(R.L[ci]+1)*16-y0,bot=top+R.h*16+2,wx=(R.x0+ci)*16;g.save();g.beginPath();g.rect(ci*16,top,16,bot-top);g.clip();for(let yy=top;yy<bot;yy+=h){const ox=-(wx%w);for(let xx=ci*16+ox;xx<ci*16+16;xx+=w)g.drawImage(I,xx,yy)}g.restore()}g.restore()}

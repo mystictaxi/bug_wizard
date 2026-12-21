@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'705a3ee2',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'1fff9711',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4577,11 +4577,11 @@ void main(){/* a card standing between the camera and him comes with its depth n
 /* the see-through circle (tglSee): a wide thing (a big stone, a building, raised ground) nearer the camera than him, or than a foe close by, opens in a dithered
    circle round him, thinning out to its rim and as it comes level with him. uSq: on, depth band, screen px per art px, his height */
 /* never wholly gone (Gage): at most TGL.seeK of it opens, so a faint dithered ghost of the thing stays, and a card keeps its outline (a pixel at the edge of its shape) */
-bool sEdge=false;vec2 ox=vec2(0.),oy=vec2(0.);
+bool sEdge=false;vec2 ox=vec2(0.),oy=vec2(0.);float hw=1.;/* how fast the ground's height changes here: 0 on a flat top, where its texture's own speckle is no outline */
 #ifdef GL_OES_standard_derivatives
-{ox=dFdx(t)*uSq.z;oy=dFdy(t)*uSq.z;if(uC>.5&&texture2D(uS,t).a>.5&&(texture2D(uS,t+ox).a<.5||texture2D(uS,t-ox).a<.5||texture2D(uS,t+oy).a<.5||texture2D(uS,t-oy).a<.5))sEdge=true;}
+{hw=fwidth(w0.z);ox=dFdx(t)*uSq.z;oy=dFdy(t)*uSq.z;if(uC>.5&&texture2D(uS,t).a>.5&&(texture2D(uS,t+ox).a<.5||texture2D(uS,t-ox).a<.5||texture2D(uS,t+oy).a<.5||texture2D(uS,t-oy).a<.5))sEdge=true;}
 #endif
-if(uSq.x>.5&&!sEdge&&(uC>.5||w0.z>uSq.w)){for(int i=0;i<4;i++){vec4 S=uSe[i];if(S.z<=0.)continue;float d=distance(gl_FragCoord.xy,S.xy),dz=S.w-fd;if(d>=S.z||dz<=0.)continue;float a=min(SEEK,clamp(dz/uSq.y,0.,1.)*(1.-smoothstep(S.z*.45,S.z,d)));if(by4(gl_FragCoord.xy/uSq.z)<a){/* the ground's own shapes (cliffs, buildings: Gage, 'where is the outline'): a pixel where its picture changes sharply stays, so the thing keeps its outline and its edges */if(uC<.5){vec3 c0=texture2D(uS,t).rgb;float m=max(max(length(texture2D(uS,t+ox).rgb-c0),length(texture2D(uS,t-ox).rgb-c0)),max(length(texture2D(uS,t+oy).rgb-c0),length(texture2D(uS,t-oy).rgb-c0)));if(m>TGL_EDGE)break;}discard;}}}
+if(uSq.x>.5&&!sEdge&&(uC>.5||w0.z>uSq.w)){for(int i=0;i<4;i++){vec4 S=uSe[i];if(S.z<=0.)continue;float d=distance(gl_FragCoord.xy,S.xy),dz=S.w-fd;if(d>=S.z||dz<=0.)continue;float a=min(SEEK,clamp(dz/uSq.y,0.,1.)*(1.-smoothstep(S.z*.45,S.z,d)));if(by4(gl_FragCoord.xy/uSq.z)<a){/* the ground's own shapes (cliffs, buildings: Gage, 'where is the outline'): a pixel where its picture changes sharply stays, so the thing keeps its outline and its edges */if(uC<.5&&hw>.004){vec3 c0=texture2D(uS,t).rgb;float m=max(max(length(texture2D(uS,t+ox).rgb-c0),length(texture2D(uS,t-ox).rgb-c0)),max(length(texture2D(uS,t+oy).rgb-c0),length(texture2D(uS,t-oy).rgb-c0)));if(m>TGL_EDGE)break;}discard;}}}
 
 if(uWT>.5){/* an indoor wall's own stone (repeats), lit per corner (vD), faded like the rest; no keep marks */vec2 fu=vec2(uU.x*w0.x+uU.y,uU.z*(w0.y-w0.z)+uU.w);float ed=min(min(fu.x-uV.x,uV.z-fu.x)*uE.x,min(fu.y-uV.y,uV.w-fu.y)*uE.y);float fk=1.-max(vG,clamp(1.-ed/uE.z,0.,1.)*uG.z);float nf=floor(vD/2.),l=(vD-2.*nf)*fk*shd(w0,nf);/* the wood's wall of leaves (uWT 2): its light thins the leaves out pixel by pixel (an ordered dither), never a dimming the palette would round to a few hard steps */vec4 tc=texture2D(uS,t);if(uWT>1.5){if(tc.a<.5)discard;l=l*2.5>by4(gl_FragCoord.xy)?min(1.,l*2.):0.;}gl_FragColor=uMk>.5?vec4(0.):vec4(tc.rgb*l,1.);gl_FragDepthEXT=fd;return;}
 if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){if(uC>.5||vD>3.5)discard;/* a canopy wall's art past the frame: nothing, never a black bar */gl_FragColor=uMk>.5?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepthEXT=fd;return;}
@@ -4814,7 +4814,7 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   const SE=(()=>{const v=new Float32Array(16),M=G.seeMe;G.seeMe=null;if(!M||!TGL.see)return{v,on:0};const pj=(x,y,z)=>{const q4=[x,y,z,1],q=r=>r[0]*q4[0]+r[1]*q4[1]+r[2]*q4[2]+r[3],W4=q(wc);if(W4<.05)return null;return[(q(xcl)/W4+1)/2*G.fw,(q(ycl)/W4+1)/2*G.fh]},dpt=(x,y,z)=>{const[zq,wq]=clip(x-sn*TGL.bias,y+cs*TGL.bias,z);return zq/Math.max(1e-3,wq)*.5+.5},
       ux=sn*c,uy=-cs*c,uz=s,[mx,my,mz,mzd]=M,f0=pj(mx,my,mz),f1=pj(mx+cs,my+sn,mz);if(!f0||!f1)return{v,on:0};const tp=Math.hypot(f1[0]-f0[0],f1[1]-f0[1]),[zq,wq]=clip(mx-sn*(TGL.bias+1),my+cs*(TGL.bias+1),mz),band=Math.max(1e-6,mzd-(zq/Math.max(1e-3,wq)*.5+.5));
     /* it opens only once he is a tile in behind the thing (covered a tile either side of him too), easing in as he goes and out as he leaves */
-    const kT=tglSeeCover(cs,sn)?1:0,now=performance.now(),dt=Math.min(.1,(now-(G.seeT||now))/1000),mv=Math.hypot(P.x-(G.seeX??P.x),P.y-(G.seeY??P.y));G.seeT=now;G.seeX=P.x;G.seeY=P.y;G.seeK=(G.seeK||0)+(kT-(G.seeK||0))*Math.min(1,dt*1.5+mv/TGL.seeIn);const kk=G.seeK*G.seeK*(3-2*G.seeK);if(kk<.02)return{v,on:0};
+    const now=performance.now(),cv=tglSeeCover(cs,sn);if(cv)G.seeL=now;const kT=cv||G.seeK>.5&&now-(G.seeL||0)<350?1:0/* once open it holds a moment: walking along a ragged edge it no longer flickers */,dt=Math.min(.1,(now-(G.seeT||now))/1000),mv=Math.hypot(P.x-(G.seeX??P.x),P.y-(G.seeY??P.y));G.seeT=now;G.seeX=P.x;G.seeY=P.y;G.seeK=(G.seeK||0)+(kT-(G.seeK||0))*Math.min(1,dt*1.5+mv/TGL.seeIn);const kk=G.seeK*G.seeK*(3-2*G.seeK);if(kk<.02)return{v,on:0};
     let n=0;const put=(x,y,z,up,r,d)=>{const q=pj(x+ux*up,y+uy*up,z+uz*up);if(!q||n>=4)return;v.set([q[0],q[1],r*tp,d],n*4);n++};put(mx,my,mz,.9,TGL.seeR*kk,mzd);
     if(draw.miteFn&&TGL.seeFoe>0){const L=mites.filter(m=>!m.dead&&!m.fly&&Math.hypot(m.x-P.x,m.y-P.y)<TGL.seeFoe&&SEEN(m.x,m.y,m)).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,3);for(const m of L){const[wy,e]=tglPos(m.x,m.y),[x,y,z]=SH(m.x,wy,e);put(x,y,z,.45,TGL.seeR*.75,dpt(x,y,z))}}
     return{v,on:1,band,px:Math.max(1,tp/16),e:eT+.35}})();
@@ -10559,7 +10559,7 @@ function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N)
    beyond the edge, a rim of stones following the new line. The ground under it is still tiles: only the picture rounds */
 const PM_SW={sig:1.6,T:.45,S:4,n:.16,f:1.3};
 const pmNoise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,h=(i,j)=>pmHash(i*7919+j*104729,13)*2-1,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return(h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v};
-function pmSweep(E,F,put,stoneAt,L){const CUT=new Set;const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R=Math.ceil(sg*2.5),K=new Float32Array(2*R+1);let ks=0;for(let i=-R;i<=R;i++){K[i+R]=Math.exp(-i*i/(2*sg*sg));ks+=K[i+R]}for(let i=0;i<K.length;i++)K[i]/=ks;
+function pmSweep(E,F,put,stoneAt,L){const CUT=new Set;L.cut=new Map/* cell -> the lower cell its cut corner borrows ground from, and the cut pixels */;L.fill=new Map;const FILL=new Set,FS=[];const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R=Math.ceil(sg*2.5),K=new Float32Array(2*R+1);let ks=0;for(let i=-R;i<=R;i++){K[i+R]=Math.exp(-i*i/(2*sg*sg));ks+=K[i+R]}for(let i=0;i<K.length;i++)K[i]/=ks;
   let mx=0;for(let k=0;k<N;k++)if(!F[k])mx=Math.max(mx,E[k]);
   const A=new Float32Array(gw*gh),B=new Float32Array(gw*gh);
   for(let e=1;e<=mx;e++){const inn=new Uint8Array(N);let any=0;for(let k=0;k<N;k++)if(!F[k]&&E[k]>=e){inn[k]=1;if(E[k]===e)any=1}if(!any)continue;
@@ -10575,16 +10575,28 @@ function pmSweep(E,F,put,stoneAt,L){const CUT=new Set;const S=PM_SW.S,gw=W*S,gh=
     for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const k=i+j*W;if(!own(i,j))continue;if(!inn[k-1]&&!inn[k+1])continue/* a finger a tile wide: left as painted */
       if(V(i*16+8,j*16+8)>.97&&V(i*16,j*16)>.9&&V(i*16+16,j*16)>.9)continue;
       const cut=(px,py)=>{const ci=Math.floor(px/16),cj=Math.floor(py/16);return own(ci,cj)&&V(px+.5,py+.5)<PM_SW.T};
-      for(let py=0;py<16;py++)for(let px=0;px<16;px++){const X=i*16+px,Y=j*16+py;if(cut(X,Y)){CUT.add(k*256+py*16+px);continue}
-        if(cut(X-1,Y)||cut(X+1,Y)||cut(X,Y-1)||cut(X,Y+1)){const c=stoneAt(k*7+3,X+Y);put(c,i,j,px,py,1,1)}}}}
+      for(let py=0;py<16;py++)for(let px=0;px<16;px++){const X=i*16+px,Y=j*16+py;if(cut(X,Y)){CUT.add(k*256+py*16+px);let m=L.cut.get(k);if(!m){let d=0;for(const[di,dj]of[[0,-1],[-1,0],[1,0],[-1,-1],[1,-1],[0,1]]){const q=k+di+dj*W;if(i+di>=0&&i+di<W&&!F[q]&&E[q]<e){d=[di,dj];break}}L.cut.set(k,m={d,p:[]})}m.p.push(px,py);continue}
+        if(cut(X-1,Y)||cut(X+1,Y)||cut(X,Y-1)||cut(X,Y+1)){const c=stoneAt(k*7+3,X+Y);put(c,i,j,px,py,1,1)}}}
+    /* and the inside corners fill out the same way: where a lower step meets a higher one, its edge sweeps up into it, never a square notch (Gage) */
+    const low=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&!F[i+j*W]&&!inn[i+j*W],fil=(px,py)=>{const ci=Math.floor(px/16),cj=Math.floor(py/16);return low(ci,cj)&&FL.has(ci+cj*W)&&V(px+.5,py+.5)>1-PM_SW.T};const FL=new Map;
+    for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){if(!low(i,j))continue;let n=0,d=0;for(const[di,dj]of[[0,1],[-1,0],[1,0],[0,-1]]){const q=i+di+(j+dj)*W;if(i+di>=0&&i+di<W&&j+dj>=0&&j+dj<H&&!F[q]&&E[q]>=e&&inn[q]===1){n++;if(!d||E[q]===e)d=[di,dj]}}if(n>=2)FL.set(i+j*W,d)/* only a notch, with the higher ground on two sides */}
+    for(const[k,d]of FL){const i=k%W,j=(k/W)|0;for(let py=0;py<16;py++)for(let px=0;px<16;px++){const X=i*16+px,Y=j*16+py;if(fil(X,Y)){let m=L.fill.get(k);if(!m)L.fill.set(k,m={d,p:[]});m.p.push(px,py);FILL.add(X+Y*4096);continue}
+      if(fil(X-1,Y)||fil(X+1,Y)||fil(X,Y-1)||fil(X,Y+1))FS.push(stoneAt(k*7+5,X+Y),i,j,px,py)}}}
   /* the straight rim's stones past the new line go; the top's own ground stays there (black would read as holes beside lit ground) */
-  if(CUT.size)for(const[c,a]of L){let w=0;for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1],x=a[n+2],y=a[n+3];if(x>=0&&y>=0&&x<16&&y<16&&CUT.has((i+j*W)*256+y*16+x))continue;for(let m=0;m<6;m++)a[w+m]=a[n+m];w+=6}a.length=w}}
+  const nearF=(X,Y)=>{for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(FILL.has(X+a+(Y+b)*4096))return 1;return 0};
+  if(CUT.size||FILL.size)for(const[c,a]of L){let w=0;for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1],x=a[n+2],y=a[n+3];if(x>=0&&y>=0&&x<16&&y<16&&CUT.has((i+j*W)*256+y*16+x))continue;if(FILL.size&&nearF(i*16+x,j*16+y))continue;for(let m=0;m<6;m++)a[w+m]=a[n+m];w+=6}a.length=w}
+  for(let n=0;n<FS.length;n+=5)put(FS[n],FS[n+1],FS[n+2],FS[n+3],FS[n+4],1,1)}
 const PM_RIMRAMP=['#183165','#4d3d80','#3a5e83','#806bb8'],PM_RIMCUT='#000000';
 function pmRimDraw(i0,i1,j0,j1){const G=gard;if(!G)return;if(!G.rimL||G.rimL.E!==LDG.E){G.rimL=pmRimLay();G.rimL.E=LDG.E}const L=G.rimL,u=Math.max(1,Math.round(TS/16)),cap=new Map,B=new Map;const cut=[];
   const capAt=(i,j)=>{const k=i+j*W;let c=cap.get(k);if(c==null){const v=typeof wallLight==='function'?wallLight(i+.5,j+.5,0)[0]:1;c=v>=.55?3:v>=.35?2:v>=.18?1:v>=.07?0:-1;cap.set(k,c)}return c};
   for(const[c,a]of L){const ci=Math.max(0,PM_RIMRAMP.indexOf(c));for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1];if(i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;if(c===PM_RIMCUT){cut.push(X(i)+a[n+2]*u,Y(j)+a[n+3]*u);continue}const m=capAt(i,j);if(m<0)continue;const cc=PM_RIMRAMP[Math.min(ci,m)];let o=B.get(cc);if(!o)B.set(cc,o=[]);o.push(X(i)+a[n+2]*u,Y(j)+a[n+3]*u)}}
   for(const[c,o]of B){ctx.fillStyle=c;for(let n=0;n<o.length;n+=2)ctx.fillRect(o[n],o[n+1],u,u)}
-  ctx.fillStyle=PM_RIMCUT;for(let n=0;n<cut.length;n+=2)ctx.fillRect(cut[n],cut[n+1],u,u)/* after the straight rim: where a sweep cuts the corner off, its stones go with it */}
+  /* where a sweep cuts a top's corner off, the lower ground beside it carries on in there (its own texture, never black) */
+  if(L.cut){ctx.imageSmoothingEnabled=false;for(const[k,m]of L.cut){const i=k%W,j=(k/W)|0;if(!m.d||i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;const sx=X(i+m.d[0]),sy=Y(j+m.d[1]),dx=X(i),dy=Y(j),p=m.p;
+    for(let n=0;n<p.length;n+=2){let r=n;while(r+2<p.length&&p[r+3]===p[n+1]&&p[r+2]===p[r]+1)r+=2;const w=(p[r]-p[n]+1)*u;ctx.drawImage(ctx.canvas,sx+p[n]*u,sy+p[n+1]*u,w,u,dx+p[n]*u,dy+p[n+1]*u,w,u);n=r}}}
+  if(L.fill)for(const[k,m]of L.fill){const i=k%W,j=(k/W)|0;if(!m.d||i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;const sx=X(i+m.d[0]),sy=Y(j+m.d[1]),dx=X(i),dy=Y(j),p=m.p;
+    for(let n=0;n<p.length;n+=2){let r=n;while(r+2<p.length&&p[r+3]===p[n+1]&&p[r+2]===p[r]+1)r+=2;const w=(p[r]-p[n]+1)*u;ctx.drawImage(ctx.canvas,sx+p[n]*u,sy+p[n+1]*u,w,u,dx+p[n]*u,dy+p[n+1]*u,w,u);n=r}}
+  B.forEach((o,c)=>{if(c==='#183165'||c==='#4d3d80'||c==='#3a5e83'||c==='#806bb8'){ctx.fillStyle=c;for(let n=0;n<o.length;n+=2)ctx.fillRect(o[n],o[n+1],u,u)}})/* the curve's stones over it */}
 // his own cliff face (paint.assets.cliff, a PNG repeating across the face): laid over the ledge art's rock, keeping its outline and taper
 function pmCliffSkin(R,c,y0){const G=gard,A=G&&G.pz&&G.pm&&G.pm.assets,I=A&&A.cliff&&pmImg(A.cliff);if(!I)return;const g=c.getContext('2d'),w=I.naturalWidth,h=I.naturalHeight,n=R.x1-R.x0+1;g.save();g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=false;
   for(let ci=0;ci<n;ci++){const top=(R.L[ci]+1)*16-y0,bot=top+R.h*16+2,wx=(R.x0+ci)*16;g.save();g.beginPath();g.rect(ci*16,top,16,bot-top);g.clip();for(let yy=top;yy<bot;yy+=h){const ox=-(wx%w);for(let xx=ci*16+ox;xx<ci*16+16;xx+=w)g.drawImage(I,xx,yy)}g.restore()}g.restore()}
