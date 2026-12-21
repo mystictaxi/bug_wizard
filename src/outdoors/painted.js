@@ -6,7 +6,7 @@
 // Unpainted ground is the wood's wall. Its edge is a smooth line (G.edgeF, a signed distance in tiles, + inside), so the painted tiles' steps
 // round off; the creep, the wall's trunks, the canopy, collisions (pmPush) and what is drawn on the air (gInMap) all follow it.
 const PM_CH={'.':0,w:1,c:2,p:3},PM_KEY='.wcp',PM_M=6/* tiles of wall round a painted map, outside its rect */;
-const PM={trees:[0,1/95,1/1500,0]/* trees per tile by area (woods, clearing) */,edge:.35/* the edge grows out a little past the painted tiles */,wob:.8/* how much the edge wanders (tiles) */,rim:1/6/* trees per tile of edge */};
+const PM={trees:[0,1/95,1/1500,0]/* trees per tile by area (woods, clearing) */,edge:.35/* the edge grows out a little past the painted tiles */,wob:.8/* how much the edge wanders (tiles) */,rim:1/6/* trees per tile of edge */,keep:-.2/* the field on a painted wall tile is never above this */};
 function pmDecode(s,n){const Z=new Uint8Array(n),re=/([.a-z])(\d*)/g;let i=0,m;while(i<n&&(m=re.exec(s||''))){const c=m[2]?+m[2]:1;Z.fill(PM_CH[m[1]]||0,i,Math.min(n,i+c));i+=c}return Z}
 function pmEncode(Z){let s='',i=0;while(i<Z.length){let j=i;while(j<Z.length&&Z[j]===Z[i])j++;s+=PM_KEY[Z[i]]+(j-i>1?j-i:'');i=j}return s}
 // any layer of small numbers (0-51), one a tile, run-length coded: a letter for the value (a=0 .. z=25, A=26 .. Z=51), then how many ("a120c3b")
@@ -34,7 +34,7 @@ function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=
   G.trailX=y=>xs[Math.max(0,Math.min(H-1,Math.floor(y)))];/* the trail's x on a row (the stream and fountain templates ask) */
   const M=new Uint8Array(N);for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;M[k]=Z[k]||G.path[k]?1:0}
   for(const Ln of P.lines||[])if((Ln.k==='stream'||Ln.k==='fall')&&Ln.p)for(const[x,y]of pmSamples(Ln.p))for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const xx=Math.floor(x+a),yy=Math.floor(y+b);if(xx>=rx&&yy>=ry&&xx<rx+rw&&yy<ry+rh&&Z[xx+yy*W])M[xx+yy*W]=1}/* only over painted ground: into the wood it runs in a channel, its banks the wall (src/outdoors/painted-lines.js) */
-  const F=G.edgeF=pmField(M,PM.edge,PM.wob,(P.seed||1)%997);for(let k=0;k<N;k++)if(G.path[k])F[k]=Math.max(F[k],1);
+  const F=G.edgeF=pmField(M,PM.edge,PM.wob,(P.seed||1)%997);for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!M[k]&&!G.path[k])F[k]=Math.min(F[k],PM.keep)}/* a painted tile of wall is always wall: the smoothing rounds the edge but never melts a small patch away (Gage) */for(let k=0;k<N;k++)if(G.path[k])F[k]=Math.max(F[k],1);
   G.edgeD=null;G.edgeCs=[];G.edgeC=()=>[-1e9,0,0];G.creep=new Uint8Array(N);
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(F[k]<0&&!G.path[k]){solid[k]=11;G.grass[k]=0;G.creep[k]=1}}}
 // after the grass: clearings mostly short turf, with the odd tall clump

@@ -3,7 +3,7 @@
 // heights and the bot all come with it. Where the ground drops going south (toward the camera) the drop's rock face stands on the lower ground,
 // one row per level, drawn by the ledges' own art (stacked taller for a bigger drop, tapering at its ends); every other edge (the sides, the
 // north lip) is a ragged crag line on the floor. A ramp is a way up a one-level step: painted over the face (or its lip), it opens that column.
-const PMH={ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
+const PMH={rim:2/* art px of the lit rim round a top */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
 const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return v%10},pmRampAt=(G,k)=>G.pL&&G.pL.h&&G.pL.h[k]>=10;
 function pmHasH(G){const A=G.pL&&G.pL.h;if(!A)return false;for(let k=0;k<A.length;k++)if(A[k]%10)return true;return false}
 function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],cols=[];
@@ -60,7 +60,21 @@ function pmEdgeDraw(i0,i1,j0,j1){if(!LDG||!gard||!gard.pz||!LDG.runs)return;cons
   for(let j=Math.max(1,j0);j<=Math.min(H-2,j1);j++)for(let i=Math.max(1,i0);i<=Math.min(W-2,i1);i++){const k=i+j*W;if(F[k])continue;const e=E[k],x=X(i),y=Y(j);
     for(const[d,sx,sy]of[[-1,0,0],[1,15,0],[-W,0,0]]){const q=k+d;if(E[q]>=e||F[q])continue;if(LDG.SD&&LDG.SD.has(k)&&LDG.SD.get(k).some(o=>o[0]===(d===1?1:d===-1?-1:0)&&o[1]===(d===-W?-1:0)))continue/* a slope falls that way: drawn above */;/* the lower ground is across this edge: the line on this (higher) side */
       for(let t=0;t<16;t++){const r=Math.sin((i*16+t)*.9+j*3.1)*Math.sin((j*16+t)*.37+i)*1.2,wd=PMH.lip+(r>.5?1:0),px=d===-W?x+t*u:x+(d<0?0:(16-wd)*u),py=d===-W?y:y+t*u;
-        ctx.fillStyle=C[0];if(d===-W)ctx.fillRect(px,py,u,wd*u);else ctx.fillRect(px,py,wd*u,u);ctx.fillStyle=d===-W?C[4]/* the north edge: a lit rim along the top (the highlands' look) */:C[3];if(d===-W)ctx.fillRect(px,py+wd*u,u,u);else ctx.fillRect(d<0?px+wd*u:px-u,py,u,u)}}}}
+        ctx.fillStyle=C[0];if(d===-W)ctx.fillRect(px,py,u,wd*u);else ctx.fillRect(px,py,wd*u,u);}}}
+  pmRimDraw(i0,i1,j0,j1)}
+/* THE RIM (Gage, Dec 21: "all edges need to be highlighted"): the highlands' rim (highlands.js, the cap's rimC) traced round every top: along
+   each edge where the ground falls away (north, sides, the lip of a south face) and along a slope's crest, two art pixels on the high side, kept
+   through the palette pass so it shows out of the torchlight too: you always see where a plateau begins and ends */
+const PM_RIM='#6858b8';
+function pmRimDraw(i0,i1,j0,j1){const E=LDG.E,F=LDG.F,SD=LDG.SD,u=Math.max(1,Math.round(TS/16)),R=[];
+  const fall=(k,dx,dy)=>SD&&SD.has(k)&&SD.get(k).some(o=>o[0]===dx&&o[1]===dy);
+  for(let j=Math.max(1,j0-1);j<=Math.min(H-2,j1+1);j++)for(let i=Math.max(1,i0-1);i<=Math.min(W-2,i1+1);i++){const k=i+j*W;if(F[k])continue;const e=E[k];if(!e)continue;
+    for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const q=k+dx+dy*W;let rim=0;
+      if(fall(k,dx,dy))rim=0/* the slope itself: its crest is drawn where it starts (below) */;
+      else if(E[q]<e||(dy===1&&F[q]))rim=1/* the ground falls away across this edge */;
+      else if(E[q]===e&&fall(q,dx,dy))rim=1/* the crest: the flat top meets a slope falling this way */;
+      if(!rim)continue;const x=X(i),y=Y(j);const t=PMH.rim;R.push(dy?[x,dy<0?y:y+(16-t)*u,16*u,t*u]:[dx<0?x:x+(16-t)*u,y,t*u,16*u])}}
+  if(!R.length)return;const r=()=>{ctx.fillStyle=PM_RIM;for(const a of R)ctx.fillRect(a[0],a[1],a[2],a[3])};if(typeof nesKeep==='function')nesKeep(r);else r()}
 // his own cliff face (paint.assets.cliff, a PNG repeating across the face): laid over the ledge art's rock, keeping its outline and taper
 function pmCliffSkin(R,c,y0){const G=gard,A=G&&G.pz&&G.pm&&G.pm.assets,I=A&&A.cliff&&pmImg(A.cliff);if(!I)return;const g=c.getContext('2d'),w=I.naturalWidth,h=I.naturalHeight,n=R.x1-R.x0+1;g.save();g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=false;
   for(let ci=0;ci<n;ci++){const top=(R.L[ci]+1)*16-y0,bot=top+R.h*16+2,wx=(R.x0+ci)*16;g.save();g.beginPath();g.rect(ci*16,top,16,bot-top);g.clip();for(let yy=top;yy<bot;yy+=h){const ox=-(wx%w);for(let xx=ci*16+ox;xx<ci*16+16;xx+=w)g.drawImage(I,xx,yy)}g.restore()}g.restore()}
