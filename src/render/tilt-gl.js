@@ -140,6 +140,7 @@ function tglMarginE(){const L=LDG,E=L?Float32Array.from(L.E):new Float32Array(W*
   for(let y=0;y<H;y++){if(rows[y])continue;let q=-1;for(let d=1;d<H&&q<0;d++){if(y-d>=0&&rows[y-d])q=y-d;else if(y+d<H&&rows[y+d])q=y+d}if(q<0)continue;for(let x=0;x<W;x++){E[x+y*W]=E[x+q*W];m[x+y*W]=1}}
   return E}
 /* where a spot stands in the world: [y, height]; on a way up it rides the slope (its 3/4 screen spot stays where it was drawn) */
+function tglPosP(){return P.bh!=null?[P.y+P.bh,P.bh]:tglPos(P.x,P.y)}/* him: behind a painted plateau he stands on the ground under its cliff (painted-heights.js) */
 function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Math.floor(y),k=fx+fy*W;if(k<0||k>=W*H)return[y,0];
   let l=null;if(L.F[k]&&L.RP[k])l=fy-L.F[k];else if(k+W<W*H&&L.F[k+W]===1&&L.RP[k+W])l=fy;
   if(l!=null){const q=fx+(l+1)*W,hh=L.FH[q]||1,b0=L.E[q],t=Math.max(0,Math.min(1,(y-l)/(hh+1))),z=b0+hh*(1-t);return[y+z,z]}
@@ -147,7 +148,7 @@ function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Mat
 /* a top-down spot's height: its tile's elevation (a face tile is the ground behind the face) */
 /* is he in behind a wide thing, by a tile or more? a wide card (rock, statue, landmark) or a block (a building, raised ground) between him and the
    camera at his column and a tile either side of it, tall enough for its distance to cover him */
-function tglSeeCover(cs,sn){const HM=tglHeights(),[wy,e]=tglPos(P.x,P.y),cov=o=>{const bx=P.x+cs*o,by=wy+sn*o;
+function tglSeeCover(cs,sn){const HM=tglHeights(),[wy,e]=tglPosP(),cov=o=>{const bx=P.x+cs*o,by=wy+sn*o;
     for(let d=1;d<=8;d++){const x=Math.floor(bx-sn*d),y=Math.floor(by+cs*d);if(x<0||y<0||x>=W||y>=H)break;const k=x+y*W;if(HM.wl[k]!==3&&HM.wl[k]!==1&&HM.h[k]-e>=1.1+.45*d)return 1}
     for(const b of TGL.seeCards||[]){const dd=(b.x-P.x)*-sn+(b.wy-wy)*cs,l=(b.x-P.x)*cs+(b.wy-wy)*sn;if(dd>.2&&dd<8&&Math.abs(l-o)<b.hw&&b.ht>=.8+.45*dd)return 1}return 0};
   return cov(-TGL.seeIn)&&cov(0)&&cov(TGL.seeIn)}
@@ -165,7 +166,7 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   if(G.bad)return tfEnd();
   /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor (cards mark the atlas's own mask, so it stays as it is till the mask pass) */const KM=typeof CMK!=='undefined'&&CMK&&NESA?CMK:null;
   const M=p.M,ax=M.a*(X(1)-X(0)),bx=M.a*X(0)+M.e,ay=M.d*(Y(1)-Y(0)),by=M.d*Y(0)+M.f,uv=(x,y)=>[(ax*x+bx)/w,(ay*y+by)/h];
-  /* him: the camera's target, his height eased so a hop down a ledge doesn't jolt it */const eT=tglPos(P.x,P.y)[1];if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
+  /* him: the camera's target, his height eased so a hop down a ledge doesn't jolt it */const eT=tglPosP()[1];if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
   const th=k*T.ang*Math.PI/180,s=Math.sin(th),c=Math.cos(th),cs=p.cs,sn=p.sn,UX=sn*c,UY=-cs*c,UZ=s,SH=(x,y,z)=>[x+UX*z,y+UY*z,UZ*z]/* heights stand along the camera's up, the way the cards lean: walls and ledges lean back with the sprites, never toward the camera */,tz0=G.eP,tx=P.x+UX*tz0,ty=P.y+tz0+UY*tz0,tz=UZ*tz0,dist=p.D/tsd,f=p.Z*tsd*dist,sh=1-k;
   /* world (x,y,z) -> clip: shear (heights folded into the screen at the start), turn, tip, perspective */
   const row=(a,b,cc,d)=>[a,b,cc,d],x1=row(1,0,0,-tx),y1=row(0,1,-sh,-ty+sh*tz),z1=row(0,0,k,-k*tz),add=(...q)=>[0,1,2,3].map(i=>q.reduce((t,[v,a])=>t+v*a[i],0));
@@ -231,7 +232,7 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   /* a card off the screen (behind the camera, out to the side) isn't drawn at all */const ndc=(x,y,z)=>{const v=[x,y,z,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3];const W4=q(wc);return W4<.05?null:[q(xcl)/W4,q(ycl)/W4]},
     inView=(x,y,z,ht,hw)=>{const a=ndc(x,y,z),b=ndc(x,y,z+ht);if(!a&&!b)return true/* too near to judge: keep it */;let x0=9,x1=-9,y0=9,y1=-9;for(const q of[a,b])if(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}const mx=.25+hw*.5;return x1>-1-mx&&x0<1+mx&&y1>-1.2&&y0<1.2+ht*.3};
   /* the cards: drawn into the atlas, then laid as upright quads */const at=G.at,g=G.atx,as=Math.min(1,16/tsd),tA=tsd*as,L=[];
-  for(const b of T.bb){if(b.wall)continue;const[wy,e]=b.ey!=null?(q=>[b.y+q[1],q[1]])(tglPos(b.ex,b.ey))/* a card may take its height from another spot than its foot (ex, ey) */:tglPos(b.x,b.y),[sx,sy,sz]=SH(b.x,wy,e);const dx=sx-tx,dy=sy-ty;if(dx*dx+dy*dy>(TFL.rc||TFL.R)**2*1.6||!inView(sx,sy,sz,b.ht,b.hw))continue;b.sx=sx;b.sy=sy;b.sz=sz;b.e=e;b.wy=wy;b.d=-dx*sn+dy*cs;L.push(b)}
+  for(const b of T.bb){if(b.wall)continue;const[wy,e]=b.ez!=null?[b.y+b.ez,b.ez]:b.ey!=null?(q=>[b.y+q[1],q[1]])(tglPos(b.ex,b.ey))/* a card may take its height from another spot than its foot (ex, ey) */:tglPos(b.x,b.y),[sx,sy,sz]=SH(b.x,wy,e);const dx=sx-tx,dy=sy-ty;if(dx*dx+dy*dy>(TFL.rc||TFL.R)**2*1.6||!inView(sx,sy,sz,b.ht,b.hw))continue;b.sx=sx;b.sy=sy;b.sz=sz;b.e=e;b.wy=wy;b.d=-dx*sn+dy*cs;L.push(b)}
   L.sort((a,b)=>b.d-a.d)/* nearest first, so a full atlas drops the far ones */;{const N=L.length;L.forEach((b,i)=>b.ri=i);L.sort((a,b)=>Math.ceil((b.ht+b.hb)*tA)-Math.ceil((a.ht+a.hb)*tA)||a.ri-b.ri)/* then tallest first: the shelves pack tight */}let sx=0,sy=0,rowH=0;const AW=G.AW,pk=[];
   for(const b of L){const rw=Math.ceil(2*b.hw*tA)+2,rh=Math.ceil((b.ht+b.hb)*tA)+2;if(rw>AW)continue;if(sx+rw>AW){sx=0;sy+=rowH;rowH=0}if(sy+rh>4096)break;b.ax=sx;b.ay=sy;b.aw=rw;b.ah=rh;sx+=rw;rowH=Math.max(rowH,rh);pk.push(b)}
   const need=Math.max(256,Math.ceil((sy+rowH)/128)*128),uh=Math.ceil((sy+rowH)/32)*32+32/* grows at once, shrinks back after two seconds at under half use (the whole atlas goes up every frame); just the rows in use are cleared */;const ct0=pfmT();G.atS=at.height>=need*2?(G.atS||0)+1:0;if(at.width!==AW||at.height<need||G.atS>120){at.width=AW;at.height=need;G.atS=0}const am=G.am;if(am.width!==AW||am.height!==at.height){am.width=AW;am.height=at.height;am.g=am.getContext('2d')}else am.g.clearRect(0,0,AW,uh);am.any=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,uh);g.imageSmoothingEnabled=false;pfm('  tilt atlas clear',ct0);

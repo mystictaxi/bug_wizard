@@ -62,8 +62,9 @@ function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(LDG.SLP){const S=LDG.SLP
   if(F[a])return E[b]<=E[a]?1:0;return E[b]>E[a]?0:E[b]<E[a]?2:1}
 // the player: walking (or knocked) off a lip is a hop out and down to the foot
 function ldgPlayer(a,b,dt){if(!LDG)return;hlTier(a,b);
+  if(!P.drop&&pmBackTrack(a,b))return/* behind a painted plateau: ground under the cliff, no lips there */;
   if(P.drop){const D=P.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);P.x=D.x0+D.dx*s;P.y=D.y0+(D.y1-D.y0)*(D.lin?s:s*s);P.vx=P.vy=0;/* lin: a level hop (stepping stones) */
-    if(s>=1){P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]?'#424c98':'#55536a',s:rnd(.06,.12)});/* a puff of dust, or a splash landing in water */
+    if(s>=1){if(D.bh!=null)P.bh=D.bh;P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]?'#424c98':'#55536a',s:rnd(.06,.12)});/* a puff of dust, or a splash landing in water */
       shake=Math.max(shake,.1+.08*D.h);if(D.bog){sfx('stepmud');burst(P.x,P.y+.2,10,'#6a7a2a',3)}if(D.h>=LDG_HURT){hurtPlayer(2);P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
   if(P.fly||P.grabbed)return;
   /* the lip holds you: walk at it and you stop with your feet on its edge (a probe LDG_LEAN ahead of you, half a tile toward a face below, the
@@ -84,6 +85,7 @@ function ldgPlayer(a,b,dt){if(!LDG)return;hlTier(a,b);
     let x1=dx?ox+.5-dx*.15:P.x,y1=dy?oy+.55:P.y+h;if(!dy){let ok=0;for(let r=Math.floor(y1);r>=by;r--){const q=ox+r*W;if(q>0&&q<N&&!solid[q]&&!LDG.F[q]&&LDG.E[q]===bs){y1=Math.min(y1,r+.55);ok=1;break}}if(!ok)y1=P.y}
     P.lipT=0;P.drop={x0:P.x,y0:P.y,dx:x1-P.x,y1,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh');for(let i=0;i<6;i++)parts.push({x:P.x+rnd(-.3,.3),y:P.y+.3,vx:dx*rnd(.5,1.5),vy:rnd(.2,1),life:rnd(.3,.6),c:'#55536a',s:rnd(.04,.08)});return}
   let k=b;while(LDG.F[k]&&!LDG.RP[k])k+=W;const h=LDG.F[b]?LDG.FH[b]:LDG.E[a]-LDG.E[b],T=.2+.11*h;
+  {const D=pmBackDrop(a,b,h,T);if(D){P.drop=D;P.hop=P.hopT=T;sfx('whoosh');return}}
   let y1=LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y;if((HLT||gard&&gard.pz)&&!LDG.F[b]&&(b%W)!==(a%W)&&Math.floor(b/W)>=Math.floor(a/W)){/* the highlands and painted maps: off a cap's side you fall its whole height */const bx=b%W,y0=Math.floor(P.y);for(let r=y0+h;r>y0;r--){const q=bx+r*W;if(!LDG.F[q]&&!solid[q]&&LDG.E[q]===LDG.E[b]&&!(HLT&&HLT.hs&&HLT.hs[q])){y1=P.y+(r-y0);break}}}
   P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
 // bugs and the ledges: they crawl up and down a face, slowly (ldgMite; ldgDropM is a hop down, unused now)

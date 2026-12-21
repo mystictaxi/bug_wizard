@@ -92,7 +92,7 @@ function pmEdgeDraw(i0,i1,j0,j1){if(!LDG||!gard||!gard.pz||!LDG.runs)return;cons
 const PM_RIMC=['#183165','#4d3d80','#3a5e83','#3a5e83','#3a5e83','#4d3d80'],PM_RIMUP={'#183165':'#4d3d80','#4d3d80':'#3a5e83','#3a5e83':'#806bb8'};
 const pmHash=(a,b)=>{let h=Math.imul(a*374761393+b*668265263,1274126177)^0x5bd1e995;h=Math.imul(h^h>>>13,1103515245);return((h^h>>>16)>>>0)/4294967296};
 const pmArc=r=>{const o=new Set;for(let n=0;n<=24;n++){const t=n/24*Math.PI/2;o.add(Math.round(16-r-.5+(r-.5)*Math.cos(t))+','+Math.round(r-.5-(r-.5)*Math.sin(t)))}return[...o].map(q=>q.split(',').map(Number))};
-const PM_RIMR=4/* art px: how round a top's outside corners are */,PM_ARC=pmArc(PM_RIMR),PM_RIMRN=8/* the far (north) corners: half a tile round, so a top painted in tile steps reads as a rounded outline (Gage) */,PM_ARCN=pmArc(PM_RIMRN)/* the north-east corner's arc */;
+const PM_RIMR=4/* art px: how round a top's outside corners are */,PM_ARC=pmArc(PM_RIMR)/* the north-east corner's arc */;
 function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N),SD=LDG.SD,L=new Map(),put=(c,i,j,x,y,w,h)=>{let a=L.get(c);if(!a)L.set(c,a=[]);a.push(i,j,x,y,w,h)};
   const fall=(k,dx,dy)=>SD&&SD.has(k)&&SD.get(k).some(o=>o[0]===dx&&o[1]===dy);
   /* no rim near a way down (Gage: not where the ramp declines): any ramp in the 3x3 round the top tile or the tile past the edge (and the face below it) */
@@ -105,25 +105,46 @@ function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N)
   for(let k=0;k<N;k++){const m=has[k];if(!m)continue;const i=k%W,j=(k/W)|0,N_=m&1,S_=m&2,W_=m&4,E_=m&8,R=PM_RIMR;
     D.forEach(([dx,dy],n)=>{if(!(m&1<<n))return;
       /* the stretch along this side, cut back where it meets a rimmed side round a corner (the arc takes that bit) */
-      const RN=PM_RIMRN,lo=dy?(W_?(dy<0?RN:R):0):(N_?RN:R*0),hi=dy?(E_?16-(dy<0?RN:R):16):(S_?16-R:16);
+      const lo=dy?(W_?R:0):(N_?R:0),hi=dy?(E_?16-R:16):(S_?16-R:16);
       const ln=dy?(j*2+(dy>0))*7919:(i*2+(dx>0))*104729,t0=dy?i*16:j*16;let s=-1,len=0,dp=1,inn=0,col='';
       for(let t=lo;t<hi;t++){const w=t0+t;if(len<=0){s++;const r=pmHash(ln,Math.floor(w/3)+s);len=3+Math.floor(pmHash(ln+1,w)*4);dp=r<.45?2:1;inn=pmHash(ln+2,w)<.3?1:0;col=stoneAt(ln,w)}
         len--;const joint=len===0&&pmHash(ln+4,w)<.45;const c=joint?'#183165':col;
         for(let d=0;d<dp;d++){const dd=d+inn,cc=d===0&&dp===2&&!joint?(PM_RIMUP[c]||c):c;/* d 0: the outer pixel, on the drop */
           if(dy)put(cc,i,j,t,dy<0?dd:15-dd,1,1);else put(cc,i,j,dx<0?dd:15-dd,t,1,1)}}});
     /* the outside corners: a quarter round of stones */
-    for(const[on,fx,fy]of[[N_&&E_,0,0],[N_&&W_,1,0],[S_&&E_,0,1],[S_&&W_,1,1]]){if(!on)continue;const ln=k*31+fx*7+fy*13,AR=fy?PM_ARC:PM_ARCN;
-      /* a far corner: what lies outside its round is the dark beyond the edge, not the top */if(!fy){const r=PM_RIMRN-.5;for(let ay=0;ay<PM_RIMRN;ay++)for(let ax=16-PM_RIMRN;ax<16;ax++){const ddx=ax-(16-PM_RIMRN-.5),ddy=(PM_RIMRN-.5)-ay;if(ddx>0&&ddy>0&&ddx*ddx+ddy*ddy>r*r+r)put(PM_RIMCUT,i,j,fx?15-ax:ax,ay,1,1)}}
-      for(const[ax,ay]of AR){const x=fx?15-ax:ax,y=fy?15-ay:ay,c=stoneAt(ln,ax);put(c,i,j,x,y,1,1);if(pmHash(ln+5,ax)<.45)put(PM_RIMUP[c]||c,i,j,x+(fx?1:-1)*(ax>11?0:0),y+(fy?-1:1),1,1)}}}
+    for(const[on,fx,fy]of[[N_&&E_,0,0],[N_&&W_,1,0],[S_&&E_,0,1],[S_&&W_,1,1]]){if(!on)continue;const ln=k*31+fx*7+fy*13;
+      for(const[ax,ay]of PM_ARC){const x=fx?15-ax:ax,y=fy?15-ay:ay,c=stoneAt(ln,ax);put(c,i,j,x,y,1,1);if(pmHash(ln+5,ax)<.45)put(PM_RIMUP[c]||c,i,j,x+(fx?1:-1)*(ax>11?0:0),y+(fy?-1:1),1,1)}}}
+  pmSweep(E,F,put,stoneAt);
   return L}
 /* lit like the cliff faces (Gage: it fades to black with them): each tile's light (wallLight) caps how bright its stones may be on the ramp
    navy, purple, steel, lilac; out of the light they go */
+/* the far edges of a top sweep round in big curves (Gage: not a stair of tile corners): each level's top, with everything south of it counted in (so
+   its face and the edges toward the camera stay as painted), is blurred (PM_SW.sig tiles) and what falls under PM_SW.T is cut away to the dark
+   beyond the edge, a rim of stones following the new line. The ground under it is still tiles: only the picture rounds */
+const PM_SW={sig:2,T:.45,S:4};
+function pmSweep(E,F,put,stoneAt){const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R=Math.ceil(sg*2.5),K=new Float32Array(2*R+1);let ks=0;for(let i=-R;i<=R;i++){K[i+R]=Math.exp(-i*i/(2*sg*sg));ks+=K[i+R]}for(let i=0;i<K.length;i++)K[i]/=ks;
+  let mx=0;for(let k=0;k<N;k++)if(!F[k])mx=Math.max(mx,E[k]);
+  const A=new Float32Array(gw*gh),B=new Float32Array(gw*gh);
+  for(let e=1;e<=mx;e++){const inn=new Uint8Array(N);let any=0;for(let k=0;k<N;k++)if(!F[k]&&E[k]>=e){inn[k]=1;if(E[k]===e)any=1}if(!any)continue;
+    for(let x=0;x<W;x++){let run=0;for(let y=0;y<H;y++){const k=x+y*W;if(inn[k]){run=3}else if(run>0){inn[k]=2;run--}}}
+    let x0=W,x1=-1,y0=H,y1=-1;for(let k=0;k<N;k++)if(inn[k]){const x=k%W,y=(k/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    const pad=Math.ceil(R/S)+1,X0=Math.max(0,x0-pad)*S,X1=Math.min(W,x1+pad+1)*S,Y0=Math.max(0,y0-pad)*S,Y1=Math.min(H,y1+pad+1)*S;
+    for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++)A[gx+gy*gw]=inn[((gx/S)|0)+((gy/S)|0)*W]?1:0;
+    for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){let v=0;for(let i=-R;i<=R;i++){const q=Math.min(X1-1,Math.max(X0,gx+i));v+=K[i+R]*A[q+gy*gw]}B[gx+gy*gw]=v}
+    for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){let v=0;for(let i=-R;i<=R;i++){const q=Math.min(Y1-1,Math.max(Y0,gy+i));v+=K[i+R]*B[gx+q*gw]}A[gx+gy*gw]=v}
+    const V=(px,py)=>{const fx=Math.max(X0,Math.min(X1-1.001,px/16*S-.5)),fy=Math.max(Y0,Math.min(Y1-1.001,py/16*S-.5)),ix=fx|0,iy=fy|0,ax=fx-ix,ay=fy-iy,o=ix+iy*gw;return(A[o]*(1-ax)+A[o+1]*ax)*(1-ay)+(A[o+gw]*(1-ax)+A[o+gw+1]*ax)*ay};
+    const own=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&!F[i+j*W]&&E[i+j*W]===e;
+    for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const k=i+j*W;if(!own(i,j))continue;if(!inn[k-1]&&!inn[k+1])continue/* a finger a tile wide: left as painted */
+      if(V(i*16+8,j*16+8)>.97&&V(i*16,j*16)>.9&&V(i*16+16,j*16)>.9)continue;
+      const cut=(px,py)=>{const ci=Math.floor(px/16),cj=Math.floor(py/16);return own(ci,cj)&&V(px+.5,py+.5)<PM_SW.T};
+      for(let py=0;py<16;py++)for(let px=0;px<16;px++){const X=i*16+px,Y=j*16+py;if(cut(X,Y)){put(PM_RIMCUT,i,j,px,py,1,1);continue}
+        if(cut(X-1,Y)||cut(X+1,Y)||cut(X,Y-1)||cut(X,Y+1)){const c=stoneAt(k*7+3,X+Y);put(c,i,j,px,py,1,1)}}}}}
 const PM_RIMRAMP=['#183165','#4d3d80','#3a5e83','#806bb8'],PM_RIMCUT='#000000';
 function pmRimDraw(i0,i1,j0,j1){const G=gard;if(!G)return;if(!G.rimL||G.rimL.E!==LDG.E){G.rimL=pmRimLay();G.rimL.E=LDG.E}const L=G.rimL,u=Math.max(1,Math.round(TS/16)),cap=new Map,B=new Map;const cut=[];
   const capAt=(i,j)=>{const k=i+j*W;let c=cap.get(k);if(c==null){const v=typeof wallLight==='function'?wallLight(i+.5,j+.5,0)[0]:1;c=v>=.55?3:v>=.35?2:v>=.18?1:v>=.07?0:-1;cap.set(k,c)}return c};
   for(const[c,a]of L){const ci=Math.max(0,PM_RIMRAMP.indexOf(c));for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1];if(i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;if(c===PM_RIMCUT){cut.push(X(i)+a[n+2]*u,Y(j)+a[n+3]*u);continue}const m=capAt(i,j);if(m<0)continue;const cc=PM_RIMRAMP[Math.min(ci,m)];let o=B.get(cc);if(!o)B.set(cc,o=[]);o.push(X(i)+a[n+2]*u,Y(j)+a[n+3]*u)}}
-  ctx.fillStyle=PM_RIMCUT;for(let n=0;n<cut.length;n+=2)ctx.fillRect(cut[n],cut[n+1],u,u);
-  for(const[c,o]of B){ctx.fillStyle=c;for(let n=0;n<o.length;n+=2)ctx.fillRect(o[n],o[n+1],u,u)}}
+  for(const[c,o]of B){ctx.fillStyle=c;for(let n=0;n<o.length;n+=2)ctx.fillRect(o[n],o[n+1],u,u)}
+  ctx.fillStyle=PM_RIMCUT;for(let n=0;n<cut.length;n+=2)ctx.fillRect(cut[n],cut[n+1],u,u)/* after the straight rim: where a sweep cuts the corner off, its stones go with it */}
 // his own cliff face (paint.assets.cliff, a PNG repeating across the face): laid over the ledge art's rock, keeping its outline and taper
 function pmCliffSkin(R,c,y0){const G=gard,A=G&&G.pz&&G.pm&&G.pm.assets,I=A&&A.cliff&&pmImg(A.cliff);if(!I)return;const g=c.getContext('2d'),w=I.naturalWidth,h=I.naturalHeight,n=R.x1-R.x0+1;g.save();g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=false;
   for(let ci=0;ci<n;ci++){const top=(R.L[ci]+1)*16-y0,bot=top+R.h*16+2,wx=(R.x0+ci)*16;g.save();g.beginPath();g.rect(ci*16,top,16,bot-top);g.clip();for(let yy=top;yy<bot;yy+=h){const ox=-(wx%w);for(let xx=ci*16+ox;xx<ci*16+16;xx+=w)g.drawImage(I,xx,yy)}g.restore()}g.restore()}
@@ -155,4 +176,21 @@ function pmHillDraw(i0,i1,j0,j1){const G=gard;if(!G||!G.hill)return;const u=Math
       const th=(BY[(a&3)+(b&3)*4]+.5)/16,hh=pmHillAt(x,y);if(s<=th*.9&&hh>.15&&th<hh*.35){ctx.fillStyle=C[1];ctx.fillRect(X(i)+a*2*u,Y(j)+b*2*u,2*u,2*u);continue}/* a rise's top catches a little light all over */if(s>th*.9){ctx.fillStyle=s>th*1.8?C[3]:C[2];ctx.fillRect(X(i)+a*2*u,Y(j)+b*2*u,2*u,2*u)}else if(-s>th*.9){ctx.fillStyle='#000';ctx.fillRect(X(i)+a*2*u,Y(j)+b*2*u,2*u,2*u)}}}}
 // his body has width on a painted map's tiers too (Gage: 'can half clip through plateau tiers'): beside a higher tier or a face his shoulder stops at
 // its edge, as the highlands' hlSideFit
-function pmSideFit(){if(!gard||!gard.pz||!LDG||!LDG.E||P.drop||P.fly)return;const BW=.3,cy=Math.floor(P.y),a=Math.floor(P.x)+cy*W;for(const d of[-1,1]){const tx=Math.floor(P.x+d*BW),k=tx+cy*W;if(k===a||ldgOk(a,k)!==0)continue;P.x=d>0?tx-BW-.001:tx+1+BW+.001;if(P.vx*d>0)P.vx=0}}
+function pmSideFit(){if(!gard||!gard.pz||!LDG||!LDG.E||P.drop||P.fly||P.bh!=null)return;const BW=.3,cy=Math.floor(P.y),a=Math.floor(P.x)+cy*W;for(const d of[-1,1]){const tx=Math.floor(P.x+d*BW),k=tx+cy*W;if(k===a||ldgOk(a,k)!==0||pmBackOk(a,k)===1)continue;P.x=d>0?tx-BW-.001:tx+1+BW+.001;if(P.vx*d>0)P.vx=0}}
+// BEHIND A PLATEAU (Gage: 'I can only walk one tile deep behind it'). The tilted view draws a top where it is painted and hangs its face below,
+// so the ground its cliff hides lies under the top's own back rows: as many rows as it is high, counted from its back edge. Those cells are
+// both: the top for anyone up there, and the ground behind it for him when he walks in from behind (or falls off the back), hidden by the cliff
+// and shown in the see-through circle. LDG.BK holds that ground's level + 1; P.bh is the level he stands at while back there.
+const PMBK={me:0};
+function pmBK(){const L=LDG;if(L.BK)return L.BK;const E=L.E,F=L.F,BK=L.BK=new Uint8Array(N);if(!gard||!gard.pz)return BK;
+  for(let x=0;x<W;x++)for(let y=1;y<H;y++){const k=x+y*W,n=k-W;if(F[k]||F[n])continue;const e=E[k],g=E[n];if(e<=g)continue;
+    for(let r=0;r<e-g&&y+r<H;r++){const q=x+(y+r)*W;if(F[q]||E[q]<e)break;if(!BK[q])BK[q]=g+1}}return BK}
+function pmBackOk(a,b){if(!gard||!gard.pz||!LDG||a===b)return-1;const BK=pmBK(),E=LDG.E,F=LDG.F;
+  if(P.bh!=null){if(BK[b]&&BK[b]-1===P.bh)return 1;return!F[b]&&!BK[b]&&E[b]===P.bh?1:0}
+  if(BK[b]&&!BK[a]&&!F[a]&&E[a]===BK[b]-1)return 1/* walking in from behind (or the side) at the ground's own level */;return-1}
+function pmBackTrack(a,b){if(!gard||!gard.pz||!LDG)return false;const BK=pmBK(),E=LDG.E,F=LDG.F;
+  if(P.bh!=null){if(!BK[b]&&!F[b]&&E[b]===P.bh)P.bh=null;return true/* this step was from behind: never a lip */}
+  if(a!==b&&BK[b]&&!BK[a]&&!F[a]&&E[a]===BK[b]-1){P.bh=BK[b]-1;return true}return false}
+// off a top's back edge: he falls its height straight down the screen, landing on the ground behind it, under the cliff
+function pmBackDrop(a,b,h,T){if(!gard||!gard.pz||b!==a-W||LDG.F[b])return null;const BK=pmBK(),g=LDG.E[b],y1=P.y+(LDG.E[a]-g)-.45,q=Math.floor(P.x)+Math.floor(y1)*W;
+  if(!(BK[q]&&BK[q]-1===g))return null;return{x0:P.x,y0:P.y,dx:0,y1,t:0,T:T+.05*h,h,bh:g,lin:1}}
