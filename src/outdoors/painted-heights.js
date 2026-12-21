@@ -7,7 +7,11 @@ const PMH={slopes:0/* 1 brings the east/west scree slopes back */,ownRamps:1/* o
 const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return v%10},pmRampAt=(G,k)=>G.pL&&G.pL.h&&G.pL.h[k]>=10;
 // ONE HEIGHT TRUMPS WHAT'S BEHIND IT (Gage, Dec 21): the strip a plateau hides in tilt, as many rows north of it as its level, is base ground:
 // any lower height or ramp painted there plays as the ground beyond it (pmBehindLv; the editor hatches it). Mask of those cells, from the painted levels as they stand.
-function pmBehind(A,Wd,Hd){const M=new Uint8Array(A.length);for(let k=0;k<A.length;k++){const e=A[k]%10;if(!e)continue;const x=k%Wd,y=(k/Wd)|0;
+// And a plateau only steps down toward the camera (Gage, Dec 21 "yes"): along a row, a lower tier joined to a higher one is beside or behind it,
+// so it goes too; its sides and back are one sheer drop from the height you see. Steps stay only where a tier stands out in front (south).
+function pmBehind(A,Wd,Hd){const M=new Uint8Array(A.length),Hn=A.length/Wd;
+  for(let y=0;y<Hn;y++){let x=0;while(x<Wd){if(!A[x+y*Wd]){x++;continue}let x1=x,mx=0;while(x1<Wd&&A[x1+y*Wd]){mx=Math.max(mx,A[x1+y*Wd]%10);x1++}for(let i=x;i<x1;i++){const v=A[i+y*Wd]%10;if(v<mx)M[i+y*Wd]=1}x=x1}}
+  for(let k=0;k<A.length;k++){const e=A[k]%10;if(!e)continue;const x=k%Wd,y=(k/Wd)|0;
   for(let r=1;r<=e&&y-r>=0;r++){const q=x+(y-r)*Wd;if(A[q]%10<e&&A[q])M[q]=1}}return M}
 // what a hidden cell becomes: the ground beyond the strip (the first cell north of it that shows), never above the plateau that hides it. Behind a
 // plateau's back edge that's base ground; a lower step tucked between higher ones fills up level with them (no pit left inside a stepped plateau)
@@ -25,7 +29,7 @@ function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array
   // the faces: neighbouring columns of the same height whose lips step no more rows than the face is tall become one run (one piece of art)
   cols.sort((p,q)=>p.x-q.x||p.l-q.l);let prev=[],cur=[],cx=null;
   for(const C of cols){if(C.x!==cx){prev=cx===C.x-1?cur:[];cur=[];cx=C.x}const i=prev.findIndex(o=>o.h===C.h&&Math.abs(o.L[o.L.length-1]-C.l)<=C.h);let R;
-    if(i>=0){R=prev[i];prev.splice(i,1)}else{R={x0:C.x,x1:C.x,L:[],rpA:[],h:C.h,sd:((C.x*7919+C.l*104729+C.h)>>>0)+1};runs.push(R)}R.x1=C.x;R.L.push(C.l);R.rpA.push(C.rp);cur.push(R)}
+    if(i>=0){R=prev[i];prev.splice(i,1)}else{R={own:1,x0:C.x,x1:C.x,L:[],rpA:[],h:C.h,sd:((C.x*7919+C.l*104729+C.h)>>>0)+1};runs.push(R)}R.x1=C.x;R.L.push(C.l);R.rpA.push(C.rp);cur.push(R)}
   for(const R of runs){R.rp=Uint8Array.from(R.rpA);delete R.rpA;const n=R.x1-R.x0+1;
     for(let c=0;c<n;)if(R.rp[c]){let e=c;while(e+1<n&&R.rp[e+1])e++;ramps.push({x0:R.x0+c,x1:R.x0+e,h:R.h,kind:1,y:R.L[c],sd:R.sd+c});c=e+1}else c++;
     // the art slopes the face down into a ramp's gap (as ldgGen); the forest let you walk where it showed less than half its height
