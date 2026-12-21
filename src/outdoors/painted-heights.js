@@ -94,12 +94,13 @@ function pmEdgeDraw(i0,i1,j0,j1){if(!LDG||!gard||!gard.pz||!LDG.runs)return;cons
 const PM_RIMC=['#183165','#4d3d80','#3a5e83','#3a5e83','#3a5e83','#4d3d80'],PM_RIMUP={'#183165':'#4d3d80','#4d3d80':'#3a5e83','#3a5e83':'#806bb8'};
 const pmHash=(a,b)=>{let h=Math.imul(a*374761393+b*668265263,1274126177)^0x5bd1e995;h=Math.imul(h^h>>>13,1103515245);return((h^h>>>16)>>>0)/4294967296};
 const PM_RIMR=4/* art px: how round a top's outside corners are */,PM_ARC=(()=>{const o=new Set,r=PM_RIMR;for(let n=0;n<=24;n++){const t=n/24*Math.PI/2;o.add(Math.round(16-r-.5+(r-.5)*Math.cos(t))+','+Math.round(r-.5-(r-.5)*Math.sin(t)))}return[...o].map(q=>q.split(',').map(Number))})()/* the north-east corner's arc */;
-function pmRimLay(){const E=LDG.E,F=LDG.F,RP=LDG.RP||new Uint8Array(N),SD=LDG.SD,L=new Map(),put=(c,i,j,x,y,w,h)=>{let a=L.get(c);if(!a)L.set(c,a=[]);a.push(i,j,x,y,w,h)};
+function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N),SD=LDG.SD,L=new Map(),put=(c,i,j,x,y,w,h)=>{let a=L.get(c);if(!a)L.set(c,a=[]);a.push(i,j,x,y,w,h)};
   const fall=(k,dx,dy)=>SD&&SD.has(k)&&SD.get(k).some(o=>o[0]===dx&&o[1]===dy);
   /* no rim near a way down (Gage: not where the ramp declines): any ramp in the 3x3 round the top tile or the tile past the edge (and the face below it) */
   const rampN=c=>{const x=c%W;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=c+a+b*W;if(q>=0&&q<N&&Math.abs((q%W)-x)<=1&&RP[q])return 1}return 0};
   const D=[[0,-1],[0,1],[-1,0],[1,0]],has=new Uint8Array(N);/* bit per side with a rim */
-  for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=i+j*W;if(F[k])continue;const e=E[k];if(!e||rampN(k))continue;
+  const lipLv=q=>F[q]?E[q]+(FH[q]||1):E[q];
+  for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=i+j*W;if(F[k]){/* a face's own sides, where lower ground or a lower face stands beside it: the cliff's corner keeps its rim down to its foot (Gage: 'two different height tiers but you can't tell') */if(RP[k]||rampN(k))continue;const e=lipLv(k);D.forEach(([dx,dy],n)=>{if(dy)return;const q=k+dx;if(rampN(q))return;if(lipLv(q)<e)has[k]|=1<<n});continue}const e=E[k];if(!e||rampN(k))continue;
     D.forEach(([dx,dy],n)=>{const q=k+dx+dy*W;if(rampN(q)||(dy===1&&rampN(q+W)))return;if(fall(k,dx,dy))return;if(E[q]<e||(dy===1&&F[q])||(E[q]===e&&fall(q,dx,dy)))has[k]|=1<<n})}
   const stoneAt=(ln,w)=>PM_RIMC[Math.floor(pmHash(ln+3,w)*PM_RIMC.length)];
   for(let k=0;k<N;k++){const m=has[k];if(!m)continue;const i=k%W,j=(k/W)|0,N_=m&1,S_=m&2,W_=m&4,E_=m&8,R=PM_RIMR;

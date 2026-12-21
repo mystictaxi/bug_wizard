@@ -2,7 +2,7 @@
 // Layer h: level + 10 where a ramp is painted (the game reads it in src/outdoors/painted-heights.js). His own cliff face picture: paint.assets.cliff.
 ED.hLv=1;
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['height','Height','H'],['ramp','Ramp','R'],['hill','Hills','I']);ED_SIDEB.push(['hts','Heights']);
-ED_LTOOLS.height={k:'h',vis:'h',v:()=>ED.hLv,set(k,v){const A=ED.lay.h;A[k]=(A[k]>=10?10:0)+v;pmBehindFix(A,ED.doc.W)/* painting a plateau wipes what it hides behind it (Gage): no hidden heights kept */}};
+ED_LTOOLS.height={k:'h',vis:'h',v:()=>ED.hLv,set(k,v){const A=ED.lay.h;A[k]=v/* plain ground: a ramp mark left under it would turn the face it ends up on into a ramp (Gage: 'it still auto makes ramps') */;pmBehindFix(A,ED.doc.W)/* painting a plateau wipes what it hides behind it (Gage): no hidden heights kept */}};
 // Hills (I): soft rises and hollows with no ledge, always walkable (layer hl: 1..10 a rise of a tenth of a level, 21..30 a dip; the game blurs it)
 ED.hlUp=1;ED.hlAmt=5;
 ED_LTOOLS.hill={k:'hl',vis:'hl',v:()=>ED.hlUp?ED.hlAmt:20+ED.hlAmt};

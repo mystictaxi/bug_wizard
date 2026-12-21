@@ -2623,7 +2623,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'1673710f',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'62273399',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -10528,12 +10528,13 @@ function pmEdgeDraw(i0,i1,j0,j1){if(!LDG||!gard||!gard.pz||!LDG.runs)return;cons
 const PM_RIMC=['#183165','#4d3d80','#3a5e83','#3a5e83','#3a5e83','#4d3d80'],PM_RIMUP={'#183165':'#4d3d80','#4d3d80':'#3a5e83','#3a5e83':'#806bb8'};
 const pmHash=(a,b)=>{let h=Math.imul(a*374761393+b*668265263,1274126177)^0x5bd1e995;h=Math.imul(h^h>>>13,1103515245);return((h^h>>>16)>>>0)/4294967296};
 const PM_RIMR=4/* art px: how round a top's outside corners are */,PM_ARC=(()=>{const o=new Set,r=PM_RIMR;for(let n=0;n<=24;n++){const t=n/24*Math.PI/2;o.add(Math.round(16-r-.5+(r-.5)*Math.cos(t))+','+Math.round(r-.5-(r-.5)*Math.sin(t)))}return[...o].map(q=>q.split(',').map(Number))})()/* the north-east corner's arc */;
-function pmRimLay(){const E=LDG.E,F=LDG.F,RP=LDG.RP||new Uint8Array(N),SD=LDG.SD,L=new Map(),put=(c,i,j,x,y,w,h)=>{let a=L.get(c);if(!a)L.set(c,a=[]);a.push(i,j,x,y,w,h)};
+function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N),SD=LDG.SD,L=new Map(),put=(c,i,j,x,y,w,h)=>{let a=L.get(c);if(!a)L.set(c,a=[]);a.push(i,j,x,y,w,h)};
   const fall=(k,dx,dy)=>SD&&SD.has(k)&&SD.get(k).some(o=>o[0]===dx&&o[1]===dy);
   /* no rim near a way down (Gage: not where the ramp declines): any ramp in the 3x3 round the top tile or the tile past the edge (and the face below it) */
   const rampN=c=>{const x=c%W;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=c+a+b*W;if(q>=0&&q<N&&Math.abs((q%W)-x)<=1&&RP[q])return 1}return 0};
   const D=[[0,-1],[0,1],[-1,0],[1,0]],has=new Uint8Array(N);/* bit per side with a rim */
-  for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=i+j*W;if(F[k])continue;const e=E[k];if(!e||rampN(k))continue;
+  const lipLv=q=>F[q]?E[q]+(FH[q]||1):E[q];
+  for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=i+j*W;if(F[k]){/* a face's own sides, where lower ground or a lower face stands beside it: the cliff's corner keeps its rim down to its foot (Gage: 'two different height tiers but you can't tell') */if(RP[k]||rampN(k))continue;const e=lipLv(k);D.forEach(([dx,dy],n)=>{if(dy)return;const q=k+dx;if(rampN(q))return;if(lipLv(q)<e)has[k]|=1<<n});continue}const e=E[k];if(!e||rampN(k))continue;
     D.forEach(([dx,dy],n)=>{const q=k+dx+dy*W;if(rampN(q)||(dy===1&&rampN(q+W)))return;if(fall(k,dx,dy))return;if(E[q]<e||(dy===1&&F[q])||(E[q]===e&&fall(q,dx,dy)))has[k]|=1<<n})}
   const stoneAt=(ln,w)=>PM_RIMC[Math.floor(pmHash(ln+3,w)*PM_RIMC.length)];
   for(let k=0;k<N;k++){const m=has[k];if(!m)continue;const i=k%W,j=(k/W)|0,N_=m&1,S_=m&2,W_=m&4,E_=m&8,R=PM_RIMR;
@@ -18212,7 +18213,7 @@ ED_TIP.plant='Paint plants of the kind picked in Props (Plants tab): thin at the
 // Layer h: level + 10 where a ramp is painted (the game reads it in src/outdoors/painted-heights.js). His own cliff face picture: paint.assets.cliff.
 ED.hLv=1;
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['height','Height','H'],['ramp','Ramp','R'],['hill','Hills','I']);ED_SIDEB.push(['hts','Heights']);
-ED_LTOOLS.height={k:'h',vis:'h',v:()=>ED.hLv,set(k,v){const A=ED.lay.h;A[k]=(A[k]>=10?10:0)+v;pmBehindFix(A,ED.doc.W)/* painting a plateau wipes what it hides behind it (Gage): no hidden heights kept */}};
+ED_LTOOLS.height={k:'h',vis:'h',v:()=>ED.hLv,set(k,v){const A=ED.lay.h;A[k]=v/* plain ground: a ramp mark left under it would turn the face it ends up on into a ramp (Gage: 'it still auto makes ramps') */;pmBehindFix(A,ED.doc.W)/* painting a plateau wipes what it hides behind it (Gage): no hidden heights kept */}};
 // Hills (I): soft rises and hollows with no ledge, always walkable (layer hl: 1..10 a rise of a tenth of a level, 21..30 a dip; the game blurs it)
 ED.hlUp=1;ED.hlAmt=5;
 ED_LTOOLS.hill={k:'hl',vis:'hl',v:()=>ED.hlUp?ED.hlAmt:20+ED.hlAmt};
