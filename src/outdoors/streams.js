@@ -58,7 +58,7 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   const fordR=[];if(spec.path){let a0=-1;for(let j=0;j<=NP;j++){let on=0;if(j<NP){const a=pt[Math.max(0,j-1)],b=pt[Math.min(NP-1,j+1)],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl,ny=(b[0]-a[0])/tl;for(let o=-STRM.ford;o<=STRM.ford&&!on;o+=.5){const x=Math.floor(pt[j][0]+nx*o),y=Math.floor(pt[j][1]+ny*o);if(x>=0&&y>=0&&x<W&&y<H&&spec.path[x+y*W])on=1}}
     if(on&&a0<0)a0=j;if(!on&&a0>=0){fordR.push([a0*STRM_DS,(j-1)*STRM_DS]);a0=-1}}
     for(let i=fordR.length-1;i>0;i--)if(fordR[i][0]-fordR[i-1][1]<12){fordR[i-1][1]=fordR[i][1];fordR.splice(i,1)}}/* stretches the trail touches close together are one ford, with one set of stones */
-  const fords=fordR.length?fordR.map(r=>(r[0]+r[1])/2):(spec.ford||[]).map(sAt),F=spec.fall,fs=F?[(()=>{let b=0;pt.forEach((p,j)=>{if(Math.abs(p[1]-(F.l+.5))<Math.abs(pt[b][1]-(F.l+.5))&&sg[j]===F.seg)b=j});return b*STRM_DS})()]:[];
+  const fords=fordR.length?fordR.map(r=>(r[0]+r[1])/2):(spec.ford||[]).map(sAt),FA=spec.falls||(spec.fall?[spec.fall]:[]),fs=FA.map(F=>{let b=-1;pt.forEach((p,j)=>{if(sg[j]===F.seg&&(b<0||Math.abs(p[1]-(F.l+.5))<Math.abs(pt[b][1]-(F.l+.5))))b=j});if(b<0||F.near)pt.forEach((p,j)=>{if(b<0||Math.hypot(p[0]-F.x-.5,p[1]-F.l-1)<Math.hypot(pt[b][0]-F.x-.5,pt[b][1]-F.l-1))b=j});return b*STRM_DS})/* each fall: the point of the line at its lip (a painted stream can go over several) */;
   const ease=(d,a,b)=>d<=a?0:d>=b?1:((d-a)/(b-a))**2*(3-2*(d-a)/(b-a));
   // the width along it: wobbling; wide and shallow at a ford, narrowed to its notch at a fall (shallow either side of it)
   const dg=j=>{const a=pt[Math.max(0,Math.min(NP-2,j))],b=pt[Math.max(1,Math.min(NP-1,j+1))];return Math.abs(b[0]-a[0])>.05&&Math.abs(b[1]-a[1])>.05}/* a 45-degree run */;
@@ -84,7 +84,7 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   for(const k of S.bk.keys()){if(G.strmId[k]!==si+1)continue;const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q||strmBank(S,q.j*STRM_DS)<.6||rn()>STRM.edge||S.hs.some(T=>Math.hypot(T.x-x-.5,T.y-y-.5)<12))continue;/* none in sight of the ford: its stones are the only set on screen */
     for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]]){const n=k+a+b*W;if(G.strmId[n]||LDG&&LDG.F[n])continue;stones.push({x:x+.5+a*.32,y:y+.5+b*.32,r:3,sd:(rn()*1e9)>>>0,low:1});break}}
   // the fall: the columns of the ledge's face with the stream on its lip and at its foot
-  if(F){const Q=F.run,cs=[];for(let x=F.x-4;x<=F.x+4;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.wf=Q.wf||new Set();Q.swf=Q.swf||new Set();for(const c of cs){Q.wf.add(c);Q.swf.add(c)}{const c0=Math.min(...cs),c1=Math.max(...cs);Q.sf={cx:Q.x0+(c0+c1+1)/2,hw:(c1-c0+1)/2-.2}}/* the curtain is the stream's own width where it meets the lip, whole tiles */S.fall={x:F.x,y:F.l,h:F.h}}}
+  for(const F of FA){const Q=F.run,cs=[];for(let x=F.x-4;x<=F.x+4;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.wf=Q.wf||new Set();Q.swf=Q.swf||new Set();for(const c of cs){Q.wf.add(c);Q.swf.add(c)}{const c0=Math.min(...cs),c1=Math.max(...cs);Q.sf={cx:Q.x0+(c0+c1+1)/2,hw:(c1-c0+1)/2-.2}}/* the curtain is the stream's own width where it meets the lip, whole tiles */S.fall={x:F.x,y:F.l,h:F.h}}}
   return S}
 // a stream's waterfall: the whole stream pours over the lip as one wide curtain (the crags' falls were thin spouts), a pale lip where it
 // bends over, strands of light sliding down, dark edges with a black line, a rock or two breaking it, foam and scum churning at its foot
@@ -92,7 +92,7 @@ const STRM_FALL={};
 function strmFallArt(R){if(R.sfa)return R.sfa;const F=R.sf,ox=6,oy=4,x0=Math.round((F.cx-F.hw+.2)*16),x1=Math.round((F.cx+F.hw-.2)*16),cw=x1-x0,lipAt=px=>R.L[Math.max(0,Math.min(R.L.length-1,Math.floor(px/16)-R.x0))];
   let l0=1e9,l1=-1e9;for(let px=x0;px<x1;px++){l0=Math.min(l0,lipAt(px));l1=Math.max(l1,lipAt(px))}const fh=(l1-l0+R.h)*16+6/* on into the water at its foot */,W0=cw+ox*2,H0=fh+oy+14,rn=gRng(R.sd),fr=[],top=[];for(let x=0;x<cw;x++)top.push((lipAt(x0+x)-l0)*16)/* where the lip steps, the curtain starts at its own lip */;
   const ex=[],ph=[];for(let y=0;y<H0;y++)ex.push([Math.round((rn()-.5)*1.2),Math.round((rn()-.5)*1.2)]);for(let x=0;x<W0;x++)ph.push([Math.floor(rn()*24),1+Math.floor(rn()*2),rn()]);
-  const C=['#000000','#04080c','#0e201e','#1c3a34','#2a5446','#8ca010'];/* the stream's own water and current colours, so the curtain is lit no brighter than the water feeding it */
+  const C=['#000000','#04080c','#0e201e','#1c3a34','#2a5446','#1e4a1e'];/* the stream's own water and current colours, so the curtain is lit no brighter than the water feeding it */
   for(let f=0;f<8;f++){const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),P=(x,y,k)=>{g.fillStyle=C[k];g.fillRect(Math.round(x),Math.round(y),1,1)},fr2=gRng(R.sd+f*31);
     for(let y=oy;y<oy+fh+3;y++){const a=ox+ex[y][0],b=ox+cw-1+ex[y][1];
       for(let x=a;x<=b;x++){const t0=oy+top[Math.max(0,Math.min(cw-1,x-ox))];if(y<t0)continue;if(x===a||x===b){P(x,y,y<t0+2?2:1);P(x+(x===a?-1:1),y,0);continue}if(y<t0+2){P(x,y,y===t0?2:4);continue}/* the lip, bending over pale */
@@ -164,7 +164,8 @@ function strmRocks(G,solidify,mark){if(!G.streams)return;const RK=ROCK_KEEP.filt
     if(!ok||G.rocks.some(R=>x<R.x+R.w+1&&R.x<x+w+1&&y<R.y+R.d+1&&R.y<y+d+1||R.sd===RD[3]&&Math.hypot(R.x+R.w/2-x-w/2,R.y+R.d/2-y-d/2)<ROCK_TWIN))continue;/* never near a twin of itself */if(G.trees.some(t=>{const v=t._vb||[t.x-1.5,t.y-6,t.x+2.5,t.y+1.5];return x-.4<v[2]&&v[0]<x+w+.4&&y-1.8<v[3]&&v[1]<y+d+.2}))continue;
     solidify(x,y,w,d);mark(x,y,w,d,2);G.rocks.push({x,y,w,d,type:RD[0],sd:RD[3],bank:1})}}}}
 // scum drifting downstream, faster mid-current: short dashes along the flow in the toxic water's yellow-greens, on this patch's water only
-const STRM_FC=['#3a1850','#4e2068','#6a3090','#8a50b8','#22103a','#2e1650'];/* scum, then the current's streaks: poison purple on the black water */
+const STRM_PURPLE=0/* off for now (Dec 21): streams and falls take the ponds' own greens; 1 brings the poison purple back */;
+const STRM_FC=STRM_PURPLE?['#3a1850','#4e2068','#6a3090','#8a50b8','#22103a','#2e1650']:['#0c260e','#103010','#1e4a1e','#2a5446','#04080c','#0e201e'];/* scum, then the current's streaks, on the black water */
 function strmFlecks(Pl,g,vx0,vy0,vx1,vy1){const S=Pl.st;if(!S.fl){const r=gRng(S.id*7919+13),n=Math.round(S.L*STRM.fleck),m=Math.round(S.L*STRM.ripple);S.fl=[];for(let i=0;i<n+m;i++){const o=(r()*2-1)*.9,rp=i>=n;S.fl.push({s:r()*S.L,o,v:(.75+r()*.5)*(1-.55*o*o),len:rp?3+Math.floor(r()*5):2+Math.floor(r()*3),c:rp?4+Math.floor(r()*2):r()<.08?3:r()<.45?2:r()<.8?1:0})}S.fl.sort((a,b)=>b.c-a.c)/* the current's streaks first, the scum over them */}
   const T=STUDIO?0:t;for(const f of S.fl){const s=((f.s+T*STRM.spd*f.v)%S.L+S.L)%S.L,j=Math.min(S.NP-2,Math.floor(s/STRM_DS)),a=S.pt[j],b=S.pt[j+1],tx=b[0]-a[0],ty=b[1]-a[1],tl=Math.hypot(tx,ty)||1,ux=tx/tl,uy=ty/tl,h=S.hw[j]*f.o;
     const wx=a[0]-uy*h,wy=a[1]+ux*h,px=Math.round((wx-Pl.x0)*16),py=Math.round((wy-Pl.y0)*16);if(px<vx0-6||py<vy0-6||px>=vx1+6||py>=vy1+6)continue;g.fillStyle=STRM_FC[f.c];
