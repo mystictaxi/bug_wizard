@@ -172,9 +172,9 @@ function pmBreath(G){const bd=G.pL&&G.pL.bd,L=LDG&&LDG.E?LDG:null;if(!L&&!bd)ret
   for(let k=0;k<N;k++)if(edge(k)){d[k]=0;q.push(k)}
   for(let h=0;h<q.length;h++){const k=q[h],x=k%W;for(const[o,c]of[[1,1],[-1,1],[W,1],[-W,1],[W+1,1.41],[W-1,1.41],[-W+1,1.41],[-W-1,1.41]]){const j=k+o,jx=j%W;if(j<0||j>=N||Math.abs(jx-x)>1)continue;const v=d[k]+c;if(v<d[j]&&v<=R){d[j]=v;q.push(j)}}}
   const hs=(k,s)=>{let v=Math.imul(k*2654435761+s*40503,2246822519)>>>0;v^=v>>>13;return(v&65535)/65536};
-  for(let k=0;k<N;k++){const v=d[k];if(v>R)continue;const f=v<.9?0:Math.max(0,Math.min(1,(v-.9)/(R-.9)+(hs(k,7)-.5)*.45));
+  for(let k=0;k<N;k++){const v=d[k];if(v>R)continue;if(E[k]>0&&!F[k]){/* up on a plateau (Gage): only the lip tile itself thins, so what he paints on a top stays */if(v>0)continue;if(hs(k,3)<.5){G.grass[k]=0;if(G.weed)G.weed[k]=0}else if(G.grass[k]>1)G.grass[k]=1;continue}const f=v<.9?0:Math.max(0,Math.min(1,(v-.9)/(R-.9)+(hs(k,7)-.5)*.45));
     if(hs(k,3)>f){G.grass[k]=0;if(G.weed)G.weed[k]=0}else{if(G.grass[k]>1&&hs(k,5)>f)G.grass[k]=1;if(G.weed&&G.weed[k]&&hs(k,9)>f*f)G.weed[k]=0}}
-  if(G.cust)G.cust=G.cust.filter(p=>p.pmAdd!=null||p.q.kind!=='plant'||d[Math.floor(p.x)+Math.floor(p.y)*W]>1.5)}
+  if(G.cust)G.cust=G.cust.filter(p=>p.pmAdd!=null||p.q.kind!=='plant'||d[Math.floor(p.x)+Math.floor(p.y)*W]>(E[Math.floor(p.x)+Math.floor(p.y)*W]>0?.5:1.5))}
 
 // HILLS AND DIPS (Gage, Dec 21): soft rises and hollows with no ledge, up to about a level (layer hl: 1..10 a rise of a tenth of a level each,
 // 21..30 a dip: the layers keep values under 52). Smoothed into one field (G.hill, levels per tile) so the edges blend; always walkable: nothing stops you, he, the trees and
