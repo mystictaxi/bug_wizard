@@ -315,7 +315,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/painted-pieces.js` | 55 | PC_PLANT, pcFind, PC_C, pcCanvas, pcCells, pcPlace, pcDrawAt, pcDraw, pcBox, pcWide, pcFillSwap, PC_LIGHT, pcLights, pcLightDraw, PC_PL, pmPlants |
 | `outdoors/painted-heights.js` | 77 | PMH, pmLv, pmHasH, pmLedges, pmSlopes, pmSlJ, pmSlopeZ, pmSlopeArt, pmEdgeDraw, pmCliffSkin, pmBreath |
 | `outdoors/painted-lines.js` | 49 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
-| `outdoors/painted-buildings.js` | 121 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, BLD_PANES, bldDecArt, bldAuto, pmBldLay, bldParts, bldArt, pmBldDrawRow, bldGlint, bldDemo |
+| `outdoors/painted-buildings.js` | 122 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, BLD_PANES, bldDecArt, bldAuto, pmBldLay, bldParts, bldArt, pmBldDrawRow, bldGlint, bldDemo |
 | `outdoors/painted-check.js` | 31 | pmCheck |
 | `outdoors/garden-setup.js` | 264 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, TRAIL_RUN, gardenLayout, gardenProps, REED_MATE, gReedClump, FEATHER, gFeather, gFlowers, SPORE, sporeTick, stridPonds, gLookApart |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
