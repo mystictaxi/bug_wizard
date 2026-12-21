@@ -313,9 +313,9 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/painted.js` | 101 | PM_CH, PM, pmDecode, pmEncode, PM_RL, pmRle, pmUnrle, pmSamples, pmField, pmF, pmN, pmLayout, pmGrass, pmTreeN, pmTreeOk, pmPonds, pmPondRim, pmStreams, pmStreamCut, PMW, pmWall, pmCanopy, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
 | `outdoors/painted-ground.js` | 44 | PMG, PMG_B, PMG_IMG, pmImg, PMG_BI, pmTexSrc, pmTexBake, pmGroundCells, pmGroundDraw |
 | `outdoors/painted-pieces.js` | 55 | PC_PLANT, pcFind, PC_C, pcCanvas, pcCells, pcPlace, pcDrawAt, pcDraw, pcBox, pcWide, pcFillSwap, PC_LIGHT, pcLights, pcLightDraw, PC_PL, pmPlants |
-| `outdoors/painted-heights.js` | 91 | PMH, pmLv, pmHasH, pmLedges, pmSlopes, pmSlJ, pmSlopeZ, pmSlopeArt, pmEdgeDraw, PM_RIM, pmRimDraw, pmCliffSkin, pmBreath |
+| `outdoors/painted-heights.js` | 99 | PMH, pmLv, pmHasH, pmLedges, pmSlopes, pmSlJ, pmSlopeZ, PM_BLD, pmBoulder, pmSlopeArt, pmEdgeDraw, PM_RIM, pmRimDraw, pmCliffSkin, pmBreath |
 | `outdoors/painted-lines.js` | 49 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
-| `outdoors/painted-buildings.js` | 122 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, BLD_PANES, bldDecArt, bldAuto, pmBldLay, bldParts, bldArt, pmBldDrawRow, bldGlint, bldDemo |
+| `outdoors/painted-buildings.js` | 123 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, BLD_PANES, bldDecArt, bldAuto, pmBldLay, bldParts, bldArt, pmBldDrawRow, bldGlint, bldDemo |
 | `outdoors/painted-check.js` | 31 | pmCheck |
 | `outdoors/garden-setup.js` | 275 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, TRAIL_RUN, gardenLayout, gardenProps, REED_MATE, gReedClump, FEATHER, gFeather, gFlowers, SPORE, sporeTick, BONES, gLooseBones, gBonesTick, stridPonds, gLookApart |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |

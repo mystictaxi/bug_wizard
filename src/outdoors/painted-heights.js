@@ -44,6 +44,14 @@ function pmSlopes(G,E,F,mark){const SLP=new Uint8Array(N),SD=new Map(),Z=G.pz;
 function pmSlJ(dx,ex,al,D){const h=D/2,n=(f,sd)=>gVN(al*f,ex*.73+dx*5.1,sd);return[h*.32*(n(.9,771)*.75+n(3.1,772)*.25),h*.3*(n(.7,773)*.7+n(2.7,774)*.3)]}/* [foot pulled in, crest pulled out]: both edges wander, so it never reads as a straight band */
 function pmSlopeZ(k,cx,cy){const s=LDG&&LDG.SD&&LDG.SD.get(k),e=LDG.E[k];if(!s)return e;const x=k%W;let z=e;
   for(const[dx,,n,D,b]of s){const ex=dx>0?x+n:x-n+1,t=dx>0?ex-cx:cx-ex,h=D/2,[j,c]=pmSlJ(dx,ex,cy,D);z=Math.min(z,b+Math.min(D,Math.max(0,(t-j)/(h-c-j)*D)))}return z}
+/* the slopes' stones (Gage, Dec 21: "flat and angular instead of rocky"): a heap of chunky boulders, one art-px dark gap between neighbours,
+   each lit on its top-left and dark toward its bottom-right (the moon's side, as the cliffs' blocks): tone 0..1, or -1 for a gap. World art px, so
+   the stones run on across cells with no seams */
+const PM_BLD={sz:7/* art px between stone centres */,gap:1.3/* the dark gap */};
+function pmBoulder(gx,gy){const S=PM_BLD.sz,cx=Math.floor(gx/S),cy=Math.floor(gy/S),h=(a,b,c)=>{const v=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return v-Math.floor(v)};let d1=1e9,d2=1e9,ox=0,oy=0,r1=1;
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const X=cx+a,Y=cy+b,px=(X+.15+h(X,Y,1)*.7)*S,py=(Y+.15+h(X,Y,2)*.7)*S,r=.8+h(X,Y,3)*.5,dx=(gx+.5-px)/r,dy=(gy+.5-py)*1.25/r,d=Math.hypot(dx,dy);
+    if(d<d1){d2=d1;d1=d;ox=dx;oy=dy;r1=r}else if(d<d2)d2=d}
+  if(d2-d1<PM_BLD.gap)return -1;const l=Math.max(-1,Math.min(1,(-ox*.6-oy*.8)/(S*.55)));return Math.max(0,Math.min(1,.42+l*.34-d1/(S*2.2)*.2+(h(cx,cy,4)-.5)*.12))}
 // the floor art of a slope cell: the cliffs' own rock (ldgRockV), its strata running along the slope, darker toward the foot, rubble at the foot, a lit rim along its crest
 function pmSlopeArt(k){const C=gard._slc||(gard._slc=new Map());let c=C.get(k);if(c)return c;const s=LDG.SD.get(k),x0=k%W,y0=(k/W)|0;c=document.createElement('canvas');c.width=c.height=16;C.set(k,c);
   const g=c.getContext('2d'),id=g.createImageData(16,16),Dt=id.data,ST=LDG_ST,GC=LDG_GC.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
@@ -52,7 +60,7 @@ function pmSlopeArt(k){const C=gard._slc||(gard._slc=new Map());let c=C.get(k);i
     if(f>=1){if(crest){Dt.set(GC[4],o);Dt[o+3]=255}continue}
     const hsh=((Math.imul(px+x0*16,73856093)^Math.imul(py+y0*16,19349663))>>>0)%997/997;
     if(f<0){/* the foot: a few fallen stones on the ground, the rest left to the floor below */if(hsh<.35){Dt.set(ST[hsh<.12?2:0],o);Dt[o+3]=255}continue}
-    let v=ldgRockV(al,rr)-(1-f)*.12;if(f>.9)v=Math.max(v,.5)/* the top of the rock catches the light */;Dt.set(ST[Math.max(0,Math.min(6,Math.round(v*6+.3)))],o);Dt[o+3]=255}
+    let v=pmBoulder(x0*16+px,y0*16+py);if(v<0){Dt.set(ST[0],o);Dt[o+3]=255;continue}/* the dark gap between two stones */v=v*.8+ldgRockV(al,rr)*.2-(1-f)*.14;if(f>.92)v=Math.max(v,.55)/* the top of the rock catches the light */;Dt.set(ST[Math.max(0,Math.min(6,Math.round(v*6+.3)))],o);Dt[o+3]=255}
   g.putImageData(id,0,0);return c}
 // the crag line on the floor along every edge that isn't a south face: dark rock a couple of art px wide on the higher side, its top lit, ragged
 function pmEdgeDraw(i0,i1,j0,j1){if(!LDG||!gard||!gard.pz||!LDG.runs)return;const E=LDG.E,F=LDG.F,u=Math.max(1,Math.round(TS/16)),C=LDG_GC;
