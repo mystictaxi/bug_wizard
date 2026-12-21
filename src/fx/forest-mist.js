@@ -4,7 +4,7 @@
 // pass (crt-shader.js, mist()) lays each step over whatever its own light step is there, so the art shows through, crisp. Anything drawn
 // after a bank in the depth pass (a trunk in front, a bug, the player) wipes the bank's mask where it covers it (msErase), so mist only
 // lies behind what stands in front of it. Tilted, the banks lie on the floor's mask instead. The plain looks get flat see-through colour.
-const FMIST={edge:.8/* near a wall the mist thins away (fmEdge) */,edgeR:2.5,lag:5,sl:[[.02,.3],[.09,.33],[.17,.37],[.26,.41],[.35,.46],[.45,.52],[.56,.6]]/* tilted: the layers stacked over the ground: height (tiles), the thickness it takes to show there (so the thick middle of a bank stands taller than its rim) */,wet:3/* a bank this near water (tiles) is poisoned */,poison:0/* poisoned banks drawn green (off for now: all mist light blue) */,every:3/* frames between working out a bank's thickness again */,grain:.13/* fine grain in the thickness, fixed to the ground (one art px), so the steps break up speckled */,
+const FMIST={lag:5,sl:[[.02,.3],[.09,.33],[.17,.37],[.26,.41],[.35,.46],[.45,.52],[.56,.6]]/* tilted: the layers stacked over the ground: height (tiles), the thickness it takes to show there (so the thick middle of a bank stands taller than its rim) */,wet:3/* a bank this near water (tiles) is poisoned */,poison:0/* poisoned banks drawn green (off for now: all mist light blue) */,every:3/* frames between working out a bank's thickness again */,grain:.13/* fine grain in the thickness, fixed to the ground (one art px), so the steps break up speckled */,
   spread:1.05/* half-width of a bank's patch, x its width */,deep:.75/* how far north it reaches, x its depth */,many:1.7/* banks for each slot of the wood's grid (more than one: some slots get two) */,long:.6/* the noise drawn out east-west: long low banks */,thick:1.2/* poisoned banks: thicker */,lv:[.3,.45,.6]/* thickness for each faint step */,
   layers:[[.55,.9,.25,.6,811],[1.3,-.6,.5,.3,812],[2.6,.3,-.8,.15,813]]/* noise layers: scale (per tile), drift x, y, weight, seed */,
   fall:{calm:[[90,128,235,30],[90,128,235,50],[90,128,235,70]],pz:[[120,140,60,34],[120,140,60,56],[120,140,60,78]]}/* the plain looks: rgba per step */};
@@ -63,13 +63,12 @@ function msBank(G,M){if(TILT.k>0&&RETRO.nes&&fmGL())return;/* tilted, the graphi
    mist code, the count of sheets in its blue. Nothing is worked out on the main thread per frame but which banks are in the torch's reach */
 function fmGL(){return typeof TGL!=='undefined'&&TGL.gl&&!TGL.bad&&TGL.on}
 function fmTiltOn(){return typeof gard!=='undefined'&&gard&&fmOn(gard)&&FOREST_MIST&&gard.mist&&gard.mist.length&&RETRO.nes}
-function fmGeo(G){const key=G.mist.length+'|'+JSON.stringify(FMIST.sl)+'|'+W+'|'+FMIST.edge+'|'+FMIST.edgeR;if(G._fmg&&G._fmg.key===key)return G._fmg;const out=[],rng=[],S=FMIST.sl,L=LDG;
+function fmGeo(G){const key=G.mist.length+'|'+JSON.stringify(FMIST.sl)+'|'+W;if(G._fmg&&G._fmg.key===key)return G._fmg;const out=[],rng=[],S=FMIST.sl,L=LDG;
   for(const M of G.mist){if(M.dr)continue;const hw=M.w*FMIST.spread,up=M.d*FMIST.deep,dn=10/16,on=msGround(M),fk=Math.floor(M.x)+Math.floor(M.y)*W,e=L?L.E[fk]:0,s0=out.length/10;
     for(let gy=Math.floor(M.y-up);gy<=Math.floor(M.y+dn);gy++)for(let cx=Math.floor(M.x-hw);cx<=Math.floor(M.x+hw);cx++){
       const nx=Math.max(cx,Math.min(cx+1,M.x)),ny=Math.max(gy,Math.min(gy+1,M.y)),ex=(nx-M.x)/hw,ay=ny-M.y,ey=ay<0?ay/up:ay/dn;if(1-ex*ex-ey*ey<=0)continue;/* wholly outside the oval */
       if(!on(cx+.5,gy+.5)||!gInMap(cx+.5,M.y))continue;
-      const ef=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>fmEdge(cx+a,gy+b,on));
-      for(const[h,t]of S){const c=[[0,0],[1,0],[1,1],[0,1]].map(([a,b],i)=>[cx+a,gy+b+e,e+h,cx+a,gy+b,t+ef[i],M.x,M.y,hw,up]);for(const q of[0,1,2,0,2,3])out.push(...c[q])}}
+      for(const[h,t]of S){const c=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>[cx+a,gy+b+e,e+h,cx+a,gy+b,t,M.x,M.y,hw,up]);for(const q of[0,1,2,0,2,3])out.push(...c[q])}}
     const n=out.length/10-s0;if(n)rng.push([s0,n,{x:M.x,y:M.y,w:M.w,d:M.d}])/* where it was laid: the reach test goes by that */}
   return G._fmg={key,V:new Float32Array(out),rng,up:0}}
 function fmProg(gl){let F=fmProg.F;if(F)return F;const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(o));return o},p=gl.createProgram(),f=n=>(+n).toFixed(4);
@@ -104,8 +103,6 @@ function fmTiltDraw(gl,Mx,bx,by,UX,UY,UZ){const G=TGL,F=fmProg(gl);if(F.bad)retu
   gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,24,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,24,20)}}
 /* where a bank's mist may lie: only the ground it stands on, at its own height; never a rock face, a wall or the wood's edge (tilted, those
    stand up as walls and the mist would climb them, cut wherever they are cut) and never a terrace above or a drop below it */
-/* how much thicker the mist must be to show at a sheet's corner (vx, vy) near ground it stays off (walls, rock faces): it thins away over FMIST.edgeR tiles, never a hard cut along the cells */
-function fmEdge(vx,vy,on){const R=FMIST.edgeR;let d=R;for(let j=Math.floor(vy-R);j<Math.ceil(vy+R);j++)for(let i=Math.floor(vx-R);i<Math.ceil(vx+R);i++){const ax=Math.max(i-vx,0,vx-i-1),ay=Math.max(j-vy,0,vy-j-1),q=Math.hypot(ax,ay);if(q<d&&!(on(i+.5,j+.5)&&gInMap(i+.5,j+.5)))d=q}return FMIST.edge*(1-d/R)**1.5}
 function msGround(M){const L=LDG,fk=Math.floor(M.x)+Math.floor(M.y)*W,eb=L?L.E[fk]:0,c=new Map();
   return(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=W||j>=H)return 0;const k=i+j*W;let v=c.get(k);
     if(v===undefined){const s=solid[k];v=!(s===1||s===4||s===6||s===7||s===12)&&!(L&&(L.F[k]||L.E[k]!==eb));c.set(k,v)}return v}}
