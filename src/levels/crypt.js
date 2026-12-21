@@ -225,7 +225,7 @@ function crySwarmTick(dt){if(!CRY||!CRY.sw||state!=='play')return;for(const S of
       if(d<3.2||d>9||!CRY.d[k]||solid[k]||!ghoulFree(gx,gy)||ghouls.some(o=>o.st!=='die'&&Math.hypot(o.x-gx,o.y-gy)<1.4))continue;
       ghouls.push({x:gx,y:gy,sw:S,st:'wait',k:-(q*rnd(.4,.75)),hp:GH_HP,max:GH_HP,flash:0,cd:0,fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});q++}}}
 // how deep the water is at tile k: 0 dry, 1 over the boots (the forest's ponds, the crypt's ankle-deep floor), 1.6 to the knee (the crypt's sinks)
-function wetD(k){if(gard&&gard.wet){if(gard.crag)return crgWetD(k);if(gard.wet[k])return gard.strm&&gard.strm[k]===2?1.6:1/* a stream's deep channel */}if(CRY)return CRY.d[k]===2?1.6:CRY.d[k]?1:0;return 0}
+function wetD(k){if(gard&&gard.brg&&gard.brg[k])return 0/* a bridge over it */;if(gard&&gard.wet){if(gard.crag)return crgWetD(k);if(gard.wet[k])return gard.strm&&gard.strm[k]===2?1.6:1/* a stream's deep channel */}if(CRY)return CRY.d[k]===2?1.6:CRY.d[k]?1:0;return 0}
 // cobwebs: old webs strung wall to wall (or wall to sarcophagus) across the crypt's passages, so they close the way: you burn or cut through (they hold you like
 // any web). A span runs across a passage (4-5 tiles, open on both sides of it), never in a junction, by the start, in the abbey, in a swarm room or over
 // knee-deep water; spans keep COB.gap tiles apart. No spiders: nothing spun them lately. Each is a web wall (makeWebWall), drawn from its middle.

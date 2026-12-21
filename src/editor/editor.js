@@ -7,7 +7,7 @@
 //   Tab     real view: the whole map in the game's own graphics (drawn once by the game after each change, lit all over), the tools on top; pan and zoom as usual
 //   Ctrl+Z / Ctrl+Y undo, redo     P play (Shift+P from the cursor), Esc in the game comes back here
 const ED_KEY='bw_editor_map',ED_SIZES=[['Small',48,48],['Medium',64,96],['Long',72,180]],ED_BR=[1,2,3,5,8,12];
-const ED_COL={0:'#0b0c0a',1:'#2d5a2a',2:'#7a9a48',3:'#2f5f9a'},ED_LINE={trail:'#c9a46a',stream:'#b8cc48'};
+const ED_COL={0:'#0b0c0a',1:'#2d5a2a',2:'#7a9a48',3:'#2f5f9a'},ED_LINE={trail:'#c9a46a',stream:'#b8cc48',fence:'#8a6038',bridge:'#e0b070'},ED_LINES=['trail','stream'];
 const ED_TOOLS=[['select','Select','V'],['tree','Tree','G'],['rock','Rock','B'],['woods','Woods','1'],['clearing','Clearing','2'],['pond','Pond','3'],['erase','Erase','E'],['trail','Trail','T'],['stream','Stream','S'],['start','Start','X'],['camp','Camp','C'],['mistc','Clear mist','M']];
 window.EDV={on:0,z:1};/* on only while the real view's picture is being drawn (read by resize, viewRect, the CRT pass and the main loop) */
 const ED={real:0,fill:null,sel:null,fillT:0,on:false,doc:null,Z:null,tool:'woods',br:2,zoom:6,ox:0,oy:0,undo:[],redo:[],line:null,drag:null,hover:null,play:false,dirty:0};
@@ -91,18 +91,18 @@ function edInside(x,y){const d=ED.doc;return x>=PM_M&&y>=PM_M&&x<d.W-PM_M&&y<d.H
 const edZv=t=>({woods:1,clearing:2,pond:3,erase:0})[t];
 const ED_LTOOLS={mistc:{k:'mc',v:()=>1,vis:'mc'}};/* brushes that paint a layer (ED.lay) instead of the areas; Alt held paints it back to 0. Later tools add theirs */
 const edIsBrush=t=>edZv(t)!=null||!!ED_LTOOLS[t];
-function edSet(x,y){if(!edInside(x,y))return;const k=x+y*ED.doc.W,L=ED_LTOOLS[ED.tool];if(L){if(edHid(L.vis)||edLock(L.vis))return;const v=ED.alt?0:L.v(x,y);if(L.set)L.set(k,v,x,y);else ED.lay[L.k][k]=v;return}ED.Z[k]=edZv(ED.tool)}
+function edSet(x,y){if(!edInside(x,y)&&!(ED_LTOOLS[ED.tool]&&ED_LTOOLS[ED.tool].any&&x>=0&&y>=0&&x<ED.doc.W&&y<ED.doc.H))return;const k=x+y*ED.doc.W,L=ED_LTOOLS[ED.tool];if(L){if(edHid(L.vis)||edLock(L.vis))return;const v=ED.alt?0:L.v(x,y);if(L.set)L.set(k,v,x,y);else ED.lay[L.k][k]=v;return}ED.Z[k]=edZv(ED.tool)}
 function edPaintAt(x,y){const R=ED.br/2,n=Math.ceil(R);for(let b=-n;b<=n;b++)for(let a=-n;a<=n;a++){if(ED.br>1?a*a+b*b>R*R:a||b)continue;edSet(x+a,y+b)}}/* a round brush ED.br tiles across */
 function edStamp(x0,y0,x1,y1){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)edPaintAt(Math.round(x0+(x1-x0)*i/(n||1)),Math.round(y0+(y1-y0)*i/(n||1)))}
 // a line's next point: on the tile centres, the segment straight or at 45 degrees (the player's 8 facings)
 function edSnap8(p,x,y){x=Math.floor(x)+.5;y=Math.floor(y)+.5;if(!p)return[x,y];const dx=x-p[0],dy=y-p[1],ax=Math.abs(dx),ay=Math.abs(dy);if(ax>2*ay)return[x,p[1]];if(ay>2*ax)return[p[0],y];const m=Math.round((ax+ay)/2);return[p[0]+Math.sign(dx)*m,p[1]+Math.sign(dy)*m]}
-function edLineEnd(){const L=ED.line;ED.line=null;if(L&&L.p.length>=2){if(L.k==='trail'&&ED.trailTex!=null)L.tex=ED.trailTex;edPush();ED.doc.paint.lines.push(L);edChanged()}else edDraw()}
+function edLineEnd(){const L=ED.line;ED.line=null;if(L&&L.p.length>=2){if(L.k==='trail'&&ED.trailTex!=null)L.tex=ED.trailTex;if(L.k==='fence')L.st=ED.fenceSt||'wood';edPush();ED.doc.paint.lines.push(L);edChanged()}else edDraw()}
 function edNearLine(x,y){let best=-1,bd=1.2;ED.doc.paint.lines.forEach((L,i)=>{for(const[px,py]of pmSamples(L.p)){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i}}});return best}
 function edDown(e){ED.alt=e.altKey;const cv=document.getElementById('edC');cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=Math.floor(fy);
   if(e.button===1||e.button===2||ED.space){ED.drag={pan:1,sx:e.clientX,sy:e.clientY,ox:ED.ox,oy:ED.oy};return}
-  const t=ED.tool;if(ED_TOOLDOWN[t]&&ED_TOOLDOWN[t](e,fx,fy,x,y)!==false)return;if((t==='select'||t==='tree'||t==='rock')&&(edHid('pc')||edLock('pc')))return edMsg('Rocks, trees and props are hidden or locked (Layers)');if((t==='trail'||t==='stream')&&(edHid('ln')||edLock('ln')))return edMsg('Trails and streams are hidden or locked (Layers)');if((t==='start'||t==='camp')&&edLock('ev'))return edMsg('Marks are locked (Layers)');if(t==='select'){const p=edHit(fx,fy);ED.sel=p;if(p)ED.drag={piece:p,dx:fx-p.x,dy:fy-p.y};edDraw();return}
+  const t=ED.tool;if(ED_TOOLDOWN[t]&&ED_TOOLDOWN[t](e,fx,fy,x,y)!==false)return;if((t==='select'||t==='tree'||t==='rock')&&(edHid('pc')||edLock('pc')))return edMsg('Rocks, trees and props are hidden or locked (Layers)');if(ED_LINES.includes(t)&&(edHid('ln')||edLock('ln')))return edMsg('Trails and streams are hidden or locked (Layers)');if((t==='start'||t==='camp')&&edLock('ev'))return edMsg('Marks are locked (Layers)');if(t==='select'){const p=edHit(fx,fy);ED.sel=p;if(p)ED.drag={piece:p,dx:fx-p.x,dy:fy-p.y};edDraw();return}
   if(t==='tree'||t==='rock'){if(!edInside(x,y))return;edPlace(t,x,y);return}
-  if(t==='trail'||t==='stream'){if(!edInside(x,y))return;if(!ED.line)ED.line={k:t,p:[]};const L=ED.line,q=edSnap8(L.p[L.p.length-1],fx,fy);const last=L.p[L.p.length-1];if(!last||last[0]!==q[0]||last[1]!==q[1])L.p.push(q);edDraw();return}
+  if(ED_LINES.includes(t)){if(t==='stream'?x<0||y<0||x>=ED.doc.W||y>=ED.doc.H:!edInside(x,y))return/* a stream may run on to the map's border */;if(!ED.line)ED.line={k:t,p:[]};const L=ED.line,q=edSnap8(L.p[L.p.length-1],fx,fy);const last=L.p[L.p.length-1];if(!last||last[0]!==q[0]||last[1]!==q[1])L.p.push(q);if(t==='bridge'&&L.p.length>=2)return edLineEnd();edDraw();return}
   if(t==='start'||t==='camp'){if(!edInside(x,y))return;edPush();ED.doc[t==='start'?'start':'supply']=[x+.5,y+.5];ED.drag={mark:t};edChanged();return}
   if(t==='erase'&&!e.shiftKey){const p=edHit(fx,fy);if(p){edPush();edDelete(p);if(ED.sel===p)ED.sel=null;edChanged(1);ED.drag={erase:1};return}const li=edNearLine(fx,fy);if(li>=0){edPush();ED.doc.paint.lines.splice(li,1);edChanged();return}}
   edPush();if(e.shiftKey){ED.drag={rect:1,x0:x,y0:y,x1:x,y1:y};edDraw();return}ED.drag={paint:1,lx:x,ly:y};edPaintAt(x,y);edDraw()}
@@ -134,7 +134,7 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
   if(z>=7&&!RV){g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;g.beginPath();for(let x=PM_M;x<=d.W-PM_M;x++){g.moveTo(Math.round(X(x))+.5,Y(PM_M));g.lineTo(Math.round(X(x))+.5,Y(d.H-PM_M))}for(let y=PM_M;y<=d.H-PM_M;y++){g.moveTo(X(PM_M),Math.round(Y(y))+.5);g.lineTo(X(d.W-PM_M),Math.round(Y(y))+.5)}g.stroke()}
   for(const f of ED_DRAW)f(g,X,Y,z,d,RV);
   g.strokeStyle='#5a5f70';g.strokeRect(X(PM_M),Y(PM_M),(d.W-2*PM_M)*z,(d.H-2*PM_M)*z);
-  const line=(L,dash)=>{if(!L.p.length)return;g.strokeStyle=ED_LINE[L.k];g.lineWidth=Math.max(2,z*(L.k==='trail'?2.6:4));g.lineCap='round';g.lineJoin='round';g.globalAlpha=.85;g.setLineDash(dash?[z,z]:[]);g.beginPath();L.p.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();g.setLineDash([]);g.globalAlpha=1;
+  const line=(L,dash)=>{if(!L.p.length)return;g.strokeStyle=ED_LINE[L.k];g.lineWidth=Math.max(2,z*(L.k==='trail'?2.6:L.k==='fence'?.8:L.k==='bridge'?2:4));g.lineCap='round';g.lineJoin='round';g.globalAlpha=.85;g.setLineDash(dash?[z,z]:[]);g.beginPath();L.p.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();g.setLineDash([]);g.globalAlpha=1;
     g.fillStyle='#fff8';for(const[x,y]of L.p){g.fillRect(X(x)-2,Y(y)-2,4,4)}};
   g.globalAlpha=RV?.3:1;for(const L of d.paint.lines)line(L);g.globalAlpha=1;if(ED.line){const L=ED.line,q=ED.hover&&edSnap8(L.p[L.p.length-1],ED.hover[0],ED.hover[1]);line(q?{k:L.k,p:[...L.p,q]}:L,1)}
   if(F){g.globalAlpha=F.old?.4:1;const hv=ED.tool==='select'&&ED.hover&&!ED.drag?edHit(ED.hover[0],ED.hover[1]):null;

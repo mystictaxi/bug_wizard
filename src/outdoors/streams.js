@@ -108,9 +108,9 @@ function strmNear(S,x,y){const A=S.bk.get(Math.floor(x)+Math.floor(y)*W);if(!A)r
 function strmDH(S,q){return S.dh[q.j]+(S.dh[Math.min(S.NP-1,q.j+1)]-S.dh[q.j])*q.u}
 function strmHW(S,q){return S.hw[q.j]+(S.hw[Math.min(S.NP-1,q.j+1)]-S.hw[q.j])*q.u}
 // the deep channel holds you at its edge: you can wade the shallows either side, not the middle (nor are you knocked or hopped into it)
-function strmHold(o){const G=gard;if(!G||!G.streams||!G.streams.length||o.fly||o.drop)return;for(const S of G.streams){const q=strmNear(S,o.x,o.y);if(!q)continue;const h=strmDH(S,q)+.12;if(h<=.12||q.d>=h)continue;
+function strmHold(o){const G=gard;if(!G||!G.streams||!G.streams.length||o.fly||o.drop)return;if(G.brg&&G.brg[Math.floor(o.x)+Math.floor(o.y)*W])return/* on a bridge */;for(const S of G.streams){const q=strmNear(S,o.x,o.y);if(!q)continue;const h=strmDH(S,q)+.12;if(h<=.12||q.d>=h)continue;
   let nx=o.x-q.px,ny=o.y-q.py,d=Math.hypot(nx,ny);if(d<1e-4){const tl=Math.hypot(q.tx,q.ty)||1;nx=-q.ty/tl;ny=q.tx/tl;d=1}o.x=q.px+nx/d*h;o.y=q.py+ny/d*h}}
-function strmDeepT(x,y){const G=gard;return!!(G&&G.strm&&x>=0&&y>=0&&x<W&&y<H&&G.strm[x+y*W]===2)}
+function strmDeepT(x,y){const G=gard;return!!(G&&G.strm&&x>=0&&y>=0&&x<W&&y<H&&G.strm[x+y*W]===2&&!(G.brg&&G.brg[x+y*W]))}
 function strmOf(k){const G=gard;return G&&G.strmId&&G.strmId[k]?G.streams[G.strmId[k]-1]:null}
 // the water's shore and depth for gPoolBake, from its tiles: the tiles lie on the grid in straight and 45-degree runs (strmLay), and the
 // shore is drawn round them soft and ragged, like a pond's: each water tile pulls with a round weight (STRM.soft tiles), the line is where

@@ -33,7 +33,7 @@ function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=
     for(const[x,y]of pmSamples(Ln.p)){xs[Math.max(0,Math.min(H-1,Math.floor(y)))]=x;for(let b=-1.5;b<=1.5;b+=.5)for(let a=-1.5;a<=1.5;a+=.5){const d=Math.hypot(a,b);if(d>1.6||d>1.1&&rn()<.5)continue;lay(Math.floor(x+a),Math.floor(y+b))}}}
   G.trailX=y=>xs[Math.max(0,Math.min(H-1,Math.floor(y)))];/* the trail's x on a row (the stream and fountain templates ask) */
   const M=new Uint8Array(N);for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;M[k]=Z[k]||G.path[k]?1:0}
-  for(const Ln of P.lines||[])if(Ln.k==='stream'&&Ln.p)for(const[x,y]of pmSamples(Ln.p))for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const xx=Math.floor(x+a),yy=Math.floor(y+b);if(xx>=rx&&yy>=ry&&xx<rx+rw&&yy<ry+rh)M[xx+yy*W]=1}
+  for(const Ln of P.lines||[])if(Ln.k==='stream'&&Ln.p)for(const[x,y]of pmSamples(Ln.p))for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const xx=Math.floor(x+a),yy=Math.floor(y+b);if(xx>=rx&&yy>=ry&&xx<rx+rw&&yy<ry+rh&&Z[xx+yy*W])M[xx+yy*W]=1}/* only over painted ground: into the wood it runs in a channel, its banks the wall (src/outdoors/painted-lines.js) */
   const F=G.edgeF=pmField(M,PM.edge,PM.wob,(P.seed||1)%997);for(let k=0;k<N;k++)if(G.path[k])F[k]=Math.max(F[k],1);
   G.edgeD=null;G.edgeCs=[];G.edgeC=()=>[-1e9,0,0];G.creep=new Uint8Array(N);
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(F[k]<0&&!G.path[k]){solid[k]=11;G.grass[k]=0;G.creep[k]=1}}}

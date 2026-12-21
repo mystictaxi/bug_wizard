@@ -102,7 +102,7 @@ function tglFolTex(){if(TGL.ftx)return TGL.ftx;const c=TGL.ftx=document.createEl
       px(x,y,C[k]);px(x+1,y,C[Math.max(0,k-1)]);if(k>=3)px(x,y-1,C[Math.min(4,k)]);px(x,y+1,'#060b0e')}}
   return c}
 /* where the wood's wall is: a painted map's wall field (src/outdoors/painted.js), else the solid margin round the forest */
-function tglFolMask(){const G=gard;if(G._fm&&G._fm.S===solid)return G._fm;const m=new Uint8Array(W*H);m.S=solid;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;m[k]=G.edgeF?(pmF(x+.5,y+.5)<=0?1:0):solid[k]===12?1:0}return G._fm=m}
+function tglFolMask(){const G=gard;if(G._fm&&G._fm.S===solid)return G._fm;const m=new Uint8Array(W*H);m.S=solid;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;m[k]=G.edgeF?(pmVisF(x+.5,y+.5)<=0?1:0):solid[k]===12?1:0}return G._fm=m}
 /* the trunks standing in front of the wall of leaves: along every edge of it you see (north faces, the sides, every step and corner), a few tiles
    apart, their feet just out on the ground at its foot. They have no collision of their own: the wall's edge you collide with lies out in front of them (EDGE_T) */
 function tglFolTrunks(){const G=gard;if(G._ft&&G._ft.S===solid)return G._ft;const FW=tglFolMask(),hm=tglHeights(),L=[],rn=gRng(W*13+H*7+5),TS0=G.ts0||[11,23,37,41,53,67,71,89,97,103,113,127,131,151,163,173],TK=[1,2,5,9,13],C=[];
@@ -110,7 +110,7 @@ function tglFolTrunks(){const G=gard;if(G._ft&&G._ft.S===solid)return G._ft;cons
   const cs=(x,y)=>x>=0&&x<W&&hm.cm[x+y*W];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W;if(!FW[k]||cs(x,y)||cs(x-1,y)||cs(x+1,y))continue/* none on the camera side, nor beside it (a trunk is wider than its tile) */;
     if(op(x,y+1))C.push([x+.5,y+1,0,1]);if(op(x+1,y))C.push([x+1,y+.5,1,0]);if(op(x-1,y))C.push([x,y+.5,-1,0])}
   for(let i=C.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[C[i],C[j]]=[C[j],C[i]]}L.S=solid;
-  let nT=0;for(const[cx,cy,ox,oy]of C){const st=(nT++%2)?TGL.folO*.2:TGL.folO/* staggered: every other one stands a little back (still on open ground: inside the wall its foot is unlit) */,fx=cx+ox*st,fy=cy+oy*st;if(L.some(t=>Math.hypot(t.x+.5-fx,t.y+1-fy)<TGL.folT))continue;const i0=Math.floor(rn()*TK.length),s=gLookApart(TS0,TK,i0,L,fx-.5,fy-1,3.5);
+  let nT=0;for(const[cx,cy,ox,oy]of C){const st=(nT++%2)?TGL.folO*.2:TGL.folO/* staggered: every other one stands a little back (still on open ground: inside the wall its foot is unlit) */,fx=cx+ox*st,fy=cy+oy*st;if(L.some(t=>Math.hypot(t.x+.5-fx,t.y+1-fy)<TGL.folT))continue;{const q=Math.floor(fx)+Math.floor(fy)*W;if(G.strmId&&G.strmId[q]||G.wet&&G.wet[q]||G.pL&&G.pL.es&&G.pL.es[q])continue}/* never in the water, nor on a cliff edge */const i0=Math.floor(rn()*TK.length),s=gLookApart(TS0,TK,i0,L,fx-.5,fy-1,3.5);
     L.push({x:fx-.5,y:fy-1,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo:0,fol:1,lx:fx+ox*.8,ly:fy+oy*.8})}
   return G._ft=L}
 /* indoors only a wall you look at the face of stands up: open floor just south of it, or of the cell south of it (its thickness). Every other
