@@ -37,7 +37,7 @@ const CLEAN=`mites.length=0;beetles.length=0;parts.length=0;debris.length=0;feed
   const st=/^studio:(.+)/.exec(R.map||'');await p.goto('http://game.local/'+(st?`#studio&subj=${st[1]}&nocrt`:'#nocrt'));await p.waitForFunction(()=>window.__pend===0);await step(30);
   const OUT={tower:'window.L1FORCE=1;window.EXPLOREFORCE=1;window.TWRFORCE=1;',approach:'window.L1FORCE=1;window.APFORCE=1;',courtyard:'window.L1FORCE=1;window.CYFORCE=1;'};
   if(!st&&OUT[R.map]){await ev("window.L1FORCE=window.APFORCE=window.CYFORCE=window.FORESTFORCE=window.EXPLOREFORCE=window.BOSSFORCE=window.CARTFORCE=window.SWARMFORCE=window.CRYPTFORCE=window.CRAGFORCE=window.ROADFORCE=0;"+OUT[R.map]+"mapSeed=7919;MODE='flame';start();introT=0");await step(60);await ev('introT=0;banner=null')}
-  else if(!st){const sel=BTN[R.map];if(!sel)throw new Error('unknown map '+R.map);await p.click(sel);await step(60);await ev('introT=0;banner=null')}
+  else if(!st){const sel=BTN[R.map];if(!sel)throw new Error('unknown map '+R.map);await p.evaluate(()=>document.querySelectorAll('details.more').forEach(d=>d.open=true));/* the title's folded groups */await p.click(sel);await step(60);await ev('introT=0;banner=null')}
   const[lm,ln]=LOOK[R.look||'nes'];await ev(`RETRO.m=${lm};RETRO.nes=${ln}`);
   if(R.setup)await ev(R.setup);await step(5);
   const rows=R.rows&&R.rows.length?R.rows:[{label:'',js:''}],cols=R.cols&&R.cols.length?R.cols:[{label:'',js:''}],cells=[];

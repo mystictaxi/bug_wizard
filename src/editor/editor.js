@@ -44,7 +44,7 @@ function edUI(){if(document.getElementById('ed'))return;const st=document.create
   document.body.appendChild(d);const $=id=>document.getElementById(id),cv=$('edC');
   $('edBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)edTool(b.dataset.t);else if(b.dataset.b)edBrush(+b.dataset.b);else if(b.id==='edUndo')edUndo();else if(b.id==='edRedo')edUndo(1);
     else if(b.id==='edPlay')edPlay();else if(b.id==='edSeed'){edPush();ED.doc.paint.seed=1+Math.floor(Math.random()*99999);edChanged();edMsg('New fill: the next Play lays it out a different way')}
-    else if(b.id==='edNewB'){const[n,w,h]=ED_SIZES[+$('edSize').value];if(!confirmNew())return;edLoad(edNew(w,h));edSave();edMsg(n+' map started')}
+    else if(b.id==='edNewB'){const[n,w,h]=ED_SIZES[+$('edSize').value];if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Replace this map?';clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.arm;b.textContent='New'},3000);return}/* a second click within 3 s: no popups (the artifact viewer blocks them) */delete b.dataset.arm;b.textContent='New';edLoad(edNew(w,h));edSave();edMsg(n+' map started')}
     else if(b.id==='edExp')edBox('exp');else if(b.id==='edImp')edBox('imp');else if(b.id==='edClose')edClose()});
   $('edName').addEventListener('input',e=>{ED.doc.name=e.target.value;edChanged()});
   $('edBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='edCan')$('edBox').hidden=true;else if(b.id==='edCopy'){$('edTxt').select();try{navigator.clipboard.writeText($('edTxt').value)}catch(_){document.execCommand('copy')}edMsg('Copied')}
@@ -54,7 +54,6 @@ function edUI(){if(document.getElementById('ed'))return;const st=document.create
   cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerdown',edDown);addEventListener('pointermove',edMove);addEventListener('pointerup',edUp);
   cv.addEventListener('dblclick',()=>edLineEnd());cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=edTile(e,1),z=Math.max(2,Math.min(40,ED.zoom*(e.deltaY<0?1.2:1/1.2)));const r=cv.getBoundingClientRect();ED.ox=e.clientX-r.left-x*z;ED.oy=e.clientY-r.top-y*z;ED.zoom=z;edDraw()},{passive:false});
   addEventListener('resize',()=>{if(ED.on)edDraw()});addEventListener('keydown',edKey,true)}
-function confirmNew(){return window.confirm?confirm('Start a new map? This one is replaced (Export it first to keep it).'):true}
 function edFileName(){return(ED.doc.name||'forest').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.json'}
 function edBox(m){const $=id=>document.getElementById(id);edSave();$('edBox').hidden=false;$('edBoxT').textContent=m==='exp'?'Export: send me this file (Download), or Copy it and paste it':'Import: open a map file or paste one here';
   $('edTxt').value=m==='exp'?JSON.stringify(ED.doc,null,1):'';$('edOk').hidden=m==='exp';$('edFile').hidden=m==='exp';$('edDl').hidden=m!=='exp'||window.top!==window;$('edCopy').hidden=m!=='exp'}
