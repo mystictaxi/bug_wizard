@@ -46,7 +46,7 @@ function edAddPiece(code,x,y,noPush){const F=ED.fill;if(!noPush)edPush();let p;
 function edPlace(t,x,y){const kind=t==='piece'?ED.pcTab:t,code=ED.pick[kind];if(!code)return edMsg('Pick a prop in Props first');if(code.startsWith('c:')&&(edPc(code.slice(2))||{}).kind!==kind&&t!=='piece')return;edAddPiece(code,x,y)}
 function edSwap(code){const p=ED.sel;if(!p)return;edPush();const x=p.x,y=p.y;edDelete(p);edAddPiece(code,x,y,1);edMsg('Swapped')}
 ED_TOOLDOWN.piece=(e,fx,fy,x,y)=>{if(edHid('pc')||edLock('pc'))return edMsg('Rocks, trees and props are hidden or locked (Layers)');if(!edInside(x,y))return;if(ED.pcTab==='decal')return edMsg('Decals go on a building: Buildings panel, Decorate (O)');if(ED.pcTab==='plant'&&!(ED.pick.plant||'').startsWith('c:'))return edMsg('Pick one of your plant pictures, or paint plants with J');edPlace('piece',x,y)};
-// ---- the plant brushes (J): one of four layers, thin..thick, or rubbed out; Alt gives it back to the fill
+// ---- the plant brushes (J): one of four layers, thin..thick, or rubbed out; Ctrl gives it back to the fill
 ED_LTOOLS.plant={k:'pg',vis:'pl',v:()=>ED.plR?1:ED.plD+1,set(k,v){if(ED.plK==='all'){for(const[K]of ED_PLK)ED.lay[K][k]=v}else ED.lay[ED.plK][k]=v}};
 // ---- the editor's picture: bushes, his own pieces, lights, the plant layers
 ED_DRAW.push((g,X,Y,z,d,RV)=>{const F=ED.fill&&ED.fill.W===d.W?ED.fill:null;
@@ -78,7 +78,7 @@ ED_PANELS.pcs={title:'Props',html(){if(ED.up)return edUpHtml();const kind=ED.pcT
   input(t){const f=t.dataset.f;if(ED.up){const U=ED.up;if(f==='name')U.name=t.value;else if(f==='light'){U.light=t.value;edUpPaint()}else if(f==='fill')U.fill=t.checked;else if(f==='rep')U.rep=t.value;return}
     if(f==='pld'){ED.plD=+t.value;ED.plR=0;edTool('plant');return}const cur=ED.pick[ED.pcTab],Q=cur&&cur.startsWith('c:')&&edPc(cur.slice(2));if(!Q)return;
     if(f==='name')Q.name=t.value;else if(f==='light'){Q.light=t.value;ED.th.clear()}else if(f==='fill')Q.fill=t.checked;else if(f==='rep'){Q.rep=t.value||undefined;for(const o of edPcs())if(o!==Q&&o.rep&&o.rep===Q.rep)delete o.rep}edChanged()}};
-function edPlantHtml(){return`<p class="note">Plants (J): paint where they grow, thin to thick; a patch thins out to stray tufts at its edge. Rub out clears what the fill grew. Alt+drag gives it back to the fill.</p>
+function edPlantHtml(){return`<p class="note">Plants (J): paint where they grow, thin to thick; a patch thins out to stray tufts at its edge. Rub out clears what the fill grew. Ctrl+drag gives it back to the fill.</p>
   <div class="row">${[...ED_PLK,['all','All']].map(([k,n])=>`<button data-x="plk" data-k="${k}"${ED.plK===k&&ED.tool==='plant'?' style="border-color:#c9a14a"':''}>${n}</button>`).join('')}</div>
   <div class="row"><label>Thickness<select data-f="pld">${['thin','some','thick','dense'].map((n,i)=>`<option value="${i+1}"${ED.plD===i+1?' selected':''}>${n}</option>`).join('')}</select></label><button data-x="plr"${ED.plR?' style="border-color:#c9a14a"':''}>Rub out</button></div>
   <p class="note">Your own plant pictures below: put one down with K, or tick "use in the fill" and the Flowers brush mixes them in.</p>`}
@@ -116,4 +116,4 @@ function edUpSave(){const U=ED.up,L=edPcs();edPush();let Q=U.id&&edPc(U.id);if(!
 // thumbnails and the setup picture, drawn after the panel's HTML
 const edSideDraw1=edSideDraw;edSideDraw=function(){edSideDraw1();if(ED.side!=='pcs')return;let miss=0;for(const c of document.querySelectorAll('#edSide canvas[data-th]')){const s=edThumb(c.dataset.th);if(s)c.getContext('2d').drawImage(s,0,0);else miss=1}
   if(miss&&!edSideDraw.re){edSideDraw.re=setTimeout(()=>{edSideDraw.re=null;if(ED.side==='pcs'&&!ED.up)edSideDraw()},600)}edUpWire()};
-ED_TIP.plant='Paint plants of the kind picked in Props (Plants tab): thin at the brush\'s edge · Alt+drag rubs them out';
+ED_TIP.plant='Paint plants of the kind picked in Props (Plants tab): thin at the brush\'s edge · Ctrl+drag rubs them out';

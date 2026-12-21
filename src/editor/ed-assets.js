@@ -13,7 +13,7 @@ function edTexCanvas(T,sz){const L=pmTexSrc(T),c=document.createElement('canvas'
 // ---- ground textures: the panel, the brush (U), trails given one
 ED.texSel=0;ED.trailTex=null;
 ED_LTOOLS.tex={k:'g',v:()=>ED.texSel+1,vis:'g'};ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['tex','Texture','U']);ED_SIDEB.push(['tex','Textures']);
-ED_PANELS.tex={title:'Ground textures',html(){const T=edAssets().tex;return`<p class="note">PNG, seamless on all sides, one pixel per art pixel, 16–64 px (multiples of 16). A dark background, not see-through. Paint with U; Alt+drag paints bare ground back.</p>
+ED_PANELS.tex={title:'Ground textures',html(){const T=edAssets().tex;return`<p class="note">PNG, seamless on all sides, one pixel per art pixel, 16–64 px (multiples of 16). A dark background, not see-through. Paint with U; Ctrl+drag paints bare ground back.</p>
   <div class="row"><button data-x="load">Load PNG…</button><button data-x="bi" data-b="moss">+ Moss</button><button data-x="bi" data-b="earth">+ Earth clods</button></div>
   <div class="list">${T.map((t,i)=>`<div class="tx${i===ED.texSel?' cur':''}" style="border:1px solid ${i===ED.texSel?'#c9a14a':'#3a3f50'};border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px">
     <div class="row"><canvas data-tx="${i}" width="48" height="48" style="width:48px;height:48px;image-rendering:pixelated"></canvas><button data-x="sel" data-i="${i}">${i===ED.texSel&&ED.tool==='tex'?'Painting':'Paint with it'}</button></div>
@@ -39,4 +39,4 @@ function edTexPrev(){const d=ED.doc,T=edAssets().tex;if(!T.length)return null;co
   if(ED.txPrev&&ED.txPrev.k===k)return ED.txPrev.c;const c=pmTexBake(d.W,d.H,ED.lay.g,T,(d.paint.seed||1)%997);if(!c)return null;ED.txPrev={k,c};return c}
 ED_DRAW.unshift((g,X,Y,z,d,RV)=>{if(RV||edHid('g'))return;const c=ED.drag&&ED.drag.paint&&ED.tool==='tex'?(ED.txPrev&&ED.txPrev.c):edTexPrev();if(c){g.imageSmoothingEnabled=false;g.drawImage(c,X(0),Y(0),d.W*z,d.H*z)}
   if(ED.drag&&ED.tool==='tex'){/* while painting: the tiles just painted, tinted, until the sheet is made again */g.fillStyle='rgba(201,161,74,.35)';const A=ED.lay.g;for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W]&&!(ED.txPrev&&ED.txPrev.g&&ED.txPrev.g[x+y*d.W]===A[x+y*d.W]))g.fillRect(X(x),Y(y),z,z)}});
-ED_TIP.tex='Paint the texture picked in Textures · higher rank creeps over lower · Alt+drag takes it away';
+ED_TIP.tex='Paint the texture picked in Textures · higher rank creeps over lower · Ctrl+drag takes it away';

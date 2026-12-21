@@ -1,4 +1,4 @@
-// MAP EDITOR HEIGHTS: the Height brush (H, levels 0..5; Alt paints back to 0) and the Ramp tool (R, a way up a one-level step; Alt takes it away).
+// MAP EDITOR HEIGHTS: the Height brush (H, levels 0..5; Ctrl paints back to 0) and the Ramp tool (R, a way up a one-level step; Ctrl takes it away).
 // Layer h: level + 10 where a ramp is painted (the game reads it in src/outdoors/painted-heights.js). His own cliff face picture: paint.assets.cliff.
 ED.hLv=1;
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['height','Height','H'],['ramp','Ramp','R']);ED_SIDEB.push(['hts','Heights']);
@@ -6,7 +6,7 @@ ED_LTOOLS.height={k:'h',vis:'h',v:()=>ED.hLv,set(k,v){const A=ED.lay.h;A[k]=(A[k
 ED_LTOOLS.ramp={k:'h',vis:'h',v:()=>10,set(k,v){const A=ED.lay.h;A[k]=A[k]%10+(v?10:0)}};
 const edHStep=d=>{ED.hLv=Math.max(0,Math.min(5,ED.hLv+d));if(ED.tool!=='height')edTool('height');edMsg('Height '+ED.hLv);edSideDraw();edDraw()};
 ED_KEYS[',']=()=>{if(ED.tool!=='height')return false;edHStep(-1)};ED_KEYS['.']=()=>{if(ED.tool!=='height')return false;edHStep(1)};
-ED_PANELS.hts={title:'Heights',html(){const A=edAssets();return`<p class="note">Height (H) paints ground up to level 5; a drop going south grows a rock face, a row per level. Ramp (R) over a one-level step makes a way up; chain them for more. Alt+drag paints back down / takes a ramp away. , and . step the level.</p>
+ED_PANELS.hts={title:'Heights',html(){const A=edAssets();return`<p class="note">Height (H) paints ground up to level 5; a drop going south grows a rock face, a row per level. Ramp (R) over a one-level step makes a way up; chain them for more. Ctrl+drag paints back down / takes a ramp away. , and . step the level.</p>
   <div class="row">${[0,1,2,3,4,5].map(v=>`<button data-x="lv" data-v="${v}"${v===ED.hLv?' style="border-color:#c9a14a"':''}>${v}</button>`).join('')}</div>
   <p class="note">Cliff face: the built-in rock, or your own PNG (16–64 px wide, repeats across the face and down it).</p>
   <div class="row">${A.cliff?`<img src="${A.cliff}" style="width:48px;height:48px;image-rendering:pixelated;object-fit:contain;background:#000"><button data-x="cexp">Export</button><button data-x="cdel">Use built-in</button>`:''}<button data-x="cload">Load PNG…</button></div>`},
@@ -20,6 +20,6 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('h'))return;const A=ED.lay.h,Wd=d.W,lv=k=
       if(!RV){g.fillStyle=rp?(v-b>1?'rgba(220,60,50,.7)':'rgba(201,161,74,.55)'):'rgba(40,30,24,.8)';g.fillRect(X(x),Y(y+1),z,h*z)}else if(rp){g.fillStyle=v-b>1?'rgba(220,60,50,.5)':'rgba(201,161,74,.35)';g.fillRect(X(x),Y(y+1),z,h*z)}}}
     if(RV)continue;g.fillStyle='rgba(0,0,0,.75)';const lw=Math.max(1,z*.12);if(x>0&&lv(k-1)<v)g.fillRect(X(x),Y(y),lw,z);if(x+1<Wd&&lv(k+1)<v)g.fillRect(X(x+1)-lw,Y(y),lw,z);if(y>0&&lv(k-Wd)<v)g.fillRect(X(x),Y(y),z,lw)}
   if(ED.hover&&(ED.tool==='height'||ED.tool==='ramp')&&z>=6){const[hx,hy]=ED.hover.map(Math.floor);if(hx>=0&&hy>=0&&hx<Wd&&hy<d.H){g.fillStyle='#fff';g.font=`700 ${Math.round(z*.6)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(lv(hx+hy*Wd)),X(hx+.5),Y(hy+.5))}}});
-ED_TIP.height=(x,y)=>{const d=ED.doc,v=x>=0&&y>=0&&x<d.W&&y<d.H?ED.lay.h[x+y*d.W]%10:null;return'Paint ground at level '+ED.hLv+' (, . change it) · a storey is 3 levels'+(v!=null?' · here: level '+v:'')+' · Alt+drag paints back to 0'};
+ED_TIP.height=(x,y)=>{const d=ED.doc,v=x>=0&&y>=0&&x<d.W&&y<d.H?ED.lay.h[x+y*d.W]%10:null;return'Paint ground at level '+ED.hLv+' (, . change it) · a storey is 3 levels'+(v!=null?' · here: level '+v:'')+' · Ctrl+drag paints back to 0'};
 ED_TIP.ramp=(x,y)=>{const d=ED.doc,A=ED.lay.h;if(x<0||y<0||x>=d.W||y+1>=d.H)return'Paint over a one-level step to make a way up';const lv=k=>A[k]%10,a=lv(x+y*d.W),b=lv(x+(y+1)*d.W),c=y>0?lv(x+(y-1)*d.W):a,dr=Math.max(a-b,c-a);
-  return dr>1?'This step is '+dr+' levels: a ramp only climbs one level (chain them, one per level)':'Paint over a one-level step to make a way up · Alt+drag takes it away'};
+  return dr>1?'This step is '+dr+' levels: a ramp only climbs one level (chain them, one per level)':'Paint over a one-level step to make a way up · Ctrl+drag takes it away'};
