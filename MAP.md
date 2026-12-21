@@ -309,8 +309,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 67 | BSPR, SKM, skmCode, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/painted.js` | 65 | PM_CH, PM, pmDecode, pmEncode, pmSamples, pmField, pmF, pmN, pmLayout, pmGrass, pmTreeN, pmTreeOk, pmPonds, pmPondRim, pmStreams, pmWall, pmCanopy, pmPush |
-| `outdoors/garden-setup.js` | 257 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, TRAIL_RUN, gardenLayout, gardenProps, REED_MATE, gReedClump, FEATHER, gFeather, gFlowers, SPORE, sporeTick, stridPonds |
+| `outdoors/painted.js` | 80 | PM_CH, PM, pmDecode, pmEncode, pmSamples, pmField, pmF, pmN, pmLayout, pmGrass, pmTreeN, pmTreeOk, pmPonds, pmPondRim, pmStreams, pmWall, pmCanopy, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
+| `outdoors/garden-setup.js` | 258 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, TRAIL_RUN, gardenLayout, gardenProps, REED_MATE, gReedClump, FEATHER, gFeather, gFlowers, SPORE, sporeTick, stridPonds |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
 | `outdoors/garden-art.js` | 333 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, ROCK_OFF_FOREST, ROCK_TWIN, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 113 | GRS, nesBig, NGR, NGR_DEAD, nesTuftDraw, nesLv, nesBake, nesFlowerKeep, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gArtSpan, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
@@ -390,6 +390,6 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
 | `pub/cart-ride.js` | 192 | RIDE_TALK, RIDE_CRAWL, RIDE_CRAWL_COL, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideCrawlEnd, rideLogoEnd, rideOn, rideSkip, rideEnd, rideClop, rideZoom, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw, rideCrawlDraw, RIDE_LOGO, rideLogoDraw |
 | `studio/studio.js` | 114 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
-| `editor/editor.js` | 118 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, edSnap, edPush, edRestore, edUndo, edChanged, edUI, edFileName, edBox, edMsg, edTool, edBrush, edFit, edTile, edInside, edZv, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edKey, edDraw, edOpen, edClose, edPlay, edBack |
+| `editor/editor.js` | 146 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, edSnap, edPush, edRestore, edUndo, edChanged, edFill, edPieces, edHit, edEdits, edOwn, edDelete, edUI, edFileName, edBox, edMsg, edTool, edBrush, edFit, edTile, edInside, edZv, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edKey, edDraw, edOpen, edClose, edPlay, edBack |
 | `debug/frame-guard.js` | 7 | errShow |
 | `core/boot.js` | 5 | — |

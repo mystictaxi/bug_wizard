@@ -63,3 +63,18 @@ function pmCanopy(G,cluster,limb,rn,S,PD){const F=G.edgeF;for(let y=1;y<H-1;y++)
   if(rn()<.38){const o=26+rn()*10;limb(px-nx*o,py-ny*o,a0+(rn()-.5)*(sth?1.1:1.6),sth?24+rn()*16:30+rn()*22,3.5+rn()*2,0)}}}
 // collisions: slide along the smooth edge, pushed back in along its normal
 function pmPush(o,r){const v=pmF(o.x,o.y);if(v>=r)return;const[nx,ny]=pmN(o.x,o.y);o.x+=nx*(r-v);o.y+=ny*(r-v)}
+// ---- hand edits (the editor's Select, Tree and Rock tools): paint.edits = {del:[[k,x,y],...], add:[{k,x,y,v},...]}, k 't' a tree, 'r' a boulder.
+// Applied after everything is laid (pmEdits, just before the moon's shadows), so the fill's own random draws never shift: the same painting and
+// seed give the same trees and rocks, and an edit only takes out or puts in the ones named. v is the look: a tree's trunk (PM_TK) and whether
+// it is broken off (+5), a boulder's kind (PM_ROCKS).
+const PM_TK=[1,2,5,9,13]/* the forest's five trunks (indexes into the trees' seeds, TS0) */,PM_RW=[18,10,14,13,20,8,15,12]/* trunk widths, art px */;
+const PM_ROCKS=()=>ROCK_KEEP.filter(r=>!ROCK_OFF_FOREST.includes(r[3]));
+function pmTreeLook(G,t){return Math.max(0,PM_TK.indexOf(t.v))+(((t.sd>>>3)&1)?5:0)}
+function pmTreeOf(G,x,y,v){const s=G.ts0[PM_TK[v%5]],sd=s*7919+(v>=5?8:0);return{x,y,R:20+(s%7),sd,ck:'f'+s+'_'+((sd>>>3)&1),v:G.ts0.indexOf(s),simple:1,dt:1}}
+function pmTrunk(G,t,on){const aw=PM_RW[(t.v??0)%8]/16+.2>=1?1:0;for(let b=-1;b<=0;b++)for(let a=-aw;a<=aw;a++){const x=t.x+a,y=t.y+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(on){solid[k]=11;G.grass[k]=0;if(G.weed)G.weed[k]=0}else if(solid[k]===11&&!(G.creep&&G.creep[k]))solid[k]=0}}
+function pmEdits(G){const E=G.pm&&G.pm.edits;if(!E)return;const del=new Set((E.del||[]).map(d=>d.join(','))),RK=PM_ROCKS();
+  G.trees=G.trees.filter(t=>{if(!del.has('t,'+t.x+','+t.y))return true;pmTrunk(G,t,0);return false});
+  G.rocks=G.rocks.filter(R=>{if(!del.has('r,'+R.x+','+R.y))return true;for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const k=R.x+a+(R.y+b)*W;if(solid[k]===11)solid[k]=0}return false});
+  (E.add||[]).forEach((A,i)=>{const x=Math.round(A.x),y=Math.round(A.y);if(x<1||y<1||x>=W-1||y>=H-1)return;
+    if(A.k==='t'){const t=pmTreeOf(G,x,y,A.v||0);t.pmAdd=i;G.trees.push(t);pmTrunk(G,t,1);for(let b=-3;b<=5;b++)for(let a=-4;a<=5;a++){const k=x+a+(y+b)*W;if(k>=0&&k<N&&Math.hypot(a,b)<1.2&&!solid[k])G.grass[k]=0}}
+    else if(A.k==='r'){const RD=RK[(A.v||0)%RK.length],R={x,y,w:RD[1],d:RD[2],type:RD[0],sd:RD[3],pmAdd:i};for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const k=x+a+(y+b)*W;if(k<N){solid[k]=11;G.grass[k]=0;if(G.weed)G.weed[k]=0}}G.rocks.push(R)}})}

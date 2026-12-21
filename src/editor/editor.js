@@ -2,12 +2,13 @@
 // and play it straight away. The map is a level file (levels/README.md, its "paint" block read by src/outdoors/painted.js), so an exported
 // map drops into levels/ as it is. Kept in this browser (localStorage) as you work; Export gives the file.
 //   paint   1 woods  2 clearing  3 pond  4 wall (unpainted)       lines   T trail  S stream (click points, double-click or Enter ends, Esc drops it)
+//   pieces  V select (drag moves, Delete removes, L changes its look)  G tree  B rock: the trees and rocks the fill laid, editable
 //   marks   X start  C camp       brush   [ ] size, Shift+drag a rectangle       view   wheel zoom, right/middle drag or Space+drag to pan
 //   Ctrl+Z / Ctrl+Y undo, redo     P play (Shift+P from the cursor), Esc in the game comes back here
 const ED_KEY='bw_editor_map',ED_SIZES=[['Small',48,48],['Medium',64,96],['Long',72,180]],ED_BR=[1,2,3,5,8,12];
 const ED_COL={0:'#0b0c0a',1:'#2d5a2a',2:'#7a9a48',3:'#2f5f9a'},ED_LINE={trail:'#c9a46a',stream:'#b8cc48'};
-const ED_TOOLS=[['woods','Woods','1'],['clearing','Clearing','2'],['pond','Pond','3'],['wall','Wall','4'],['trail','Trail','T'],['stream','Stream','S'],['start','Start','X'],['camp','Camp','C']];
-const ED={on:false,doc:null,Z:null,tool:'woods',br:2,zoom:6,ox:0,oy:0,undo:[],redo:[],line:null,drag:null,hover:null,play:false,dirty:0};
+const ED_TOOLS=[['select','Select','V'],['tree','Tree','G'],['rock','Rock','B'],['woods','Woods','1'],['clearing','Clearing','2'],['pond','Pond','3'],['wall','Wall','4'],['trail','Trail','T'],['stream','Stream','S'],['start','Start','X'],['camp','Camp','C']];
+const ED={fill:null,sel:null,fillT:0,on:false,doc:null,Z:null,tool:'woods',br:2,zoom:6,ox:0,oy:0,undo:[],redo:[],line:null,drag:null,hover:null,play:false,dirty:0};
 function edNew(w,h,name){const W0=w+2*PM_M,H0=h+2*PM_M,Z=new Uint8Array(W0*H0);
   for(let y=PM_M+2;y<PM_M+h-2;y++)for(let x=PM_M+2;x<PM_M+w-2;x++)Z[x+y*W0]=1;/* starts as one wood with a margin of wall: paint into it */
   return{_notes:['a painted forest made in the map editor (src/editor/editor.js); its areas and lines are in "paint" (src/outdoors/painted.js)'],name:name||'New forest',
@@ -15,13 +16,27 @@ function edNew(w,h,name){const W0=w+2*PM_M,H0=h+2*PM_M,Z=new Uint8Array(W0*H0);
     regions:[{id:'forest',name:'Forest',kind:'room',grade:'outer',role:'forest',wing:'forest',rot:0,out:1,floor:'turf',rects:[[PM_M,PM_M,w,h]]}],
     ground:[],doors:[],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0},
     paint:{v:1,seed:1+Math.floor(Math.random()*99999),z:pmEncode(Z),lines:[]}}}
-function edLoad(doc){if(!doc||!doc.W||!doc.H||!doc.paint)throw new Error('not an editor map');ED.doc=doc;ED.Z=pmDecode(doc.paint.z,doc.W*doc.H);doc.paint.lines=doc.paint.lines||[];ED.undo=[];ED.redo=[];ED.line=null;edFit();edDraw()}
+function edLoad(doc){ED.fill=null;ED.sel=null;if(!doc||!doc.W||!doc.H||!doc.paint)throw new Error('not an editor map');ED.doc=doc;ED.Z=pmDecode(doc.paint.z,doc.W*doc.H);doc.paint.lines=doc.paint.lines||[];ED.undo=[];ED.redo=[];ED.line=null;edFit();edDraw()}
 function edSave(){const d=ED.doc;d.paint.z=pmEncode(ED.Z);try{localStorage.setItem(ED_KEY,JSON.stringify(d))}catch(e){}}
-function edSnap(){return{z:ED.Z.slice(),lines:JSON.stringify(ED.doc.paint.lines),start:ED.doc.start.slice(),supply:ED.doc.supply.slice()}}
+function edSnap(){return{z:ED.Z.slice(),lines:JSON.stringify({l:ED.doc.paint.lines,e:ED.doc.paint.edits||null}),start:ED.doc.start.slice(),supply:ED.doc.supply.slice()}}
 function edPush(){ED.undo.push(edSnap());if(ED.undo.length>80)ED.undo.shift();ED.redo=[]}
-function edRestore(s){ED.Z=s.z;ED.doc.paint.lines=JSON.parse(s.lines);ED.doc.start=s.start;ED.doc.supply=s.supply;edChanged()}
+function edRestore(s){ED.Z=s.z;const q=JSON.parse(s.lines);ED.doc.paint.lines=q.l;if(q.e)ED.doc.paint.edits=q.e;else delete ED.doc.paint.edits;ED.sel=null;ED.doc.start=s.start;ED.doc.supply=s.supply;edChanged()}
 function edUndo(r){const A=r?ED.redo:ED.undo,B=r?ED.undo:ED.redo;if(!A.length)return;B.push(edSnap());edRestore(A.pop())}
-function edChanged(){clearTimeout(ED.dirty);ED.dirty=setTimeout(edSave,300);edDraw()}
+function edChanged(pc){clearTimeout(ED.dirty);ED.dirty=setTimeout(edSave,300);if(pc)return edDraw();/* a piece edit: the fill stands, the edit is drawn as it is */if(ED.fill)ED.fill.old=1;clearTimeout(ED.fillT);ED.fillT=setTimeout(()=>{if(ED.on&&!ED.drag)edFill()},450);edDraw()}
+// ---- the fill: the game lays the map out (the same code as Play, same seed) and the editor draws what it laid
+function edFill(){if(!ED.doc)return;edSave();const d=JSON.parse(JSON.stringify(ED.doc)),ps=ED.sel;
+  for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;
+  window.EDMAP=levelIn(d);window.L1FORCE=1;window.EXPLOREFORCE=1;window.BOTWATCH=false;MODE='flame';mapSeed=d.paint.seed||1;
+  try{reset();const G=gard,wi=2+FLOORK.indexOf('water'),mi=2+FLOORK.indexOf('mud'),T=new Uint8Array(N);
+    for(let k=0;k<N;k++)T[k]=G.creep&&G.creep[k]?1:G.wet&&G.wet[k]||flOv[k]===wi?2:G.path[k]?3:flOv[k]===mi?4:0;
+    const RK=PM_ROCKS();ED.fill={W,H,T,trees:G.trees.map(t=>({k:'t',x:t.x,y:t.y,v:pmTreeLook(G,t),add:t.pmAdd})),rocks:G.rocks.map(R=>({k:'r',x:R.x,y:R.y,w:R.w,d:R.d,v:Math.max(0,RK.findIndex(r=>r[3]===R.sd)),add:R.pmAdd})),skel:(G.skel||[]).map(b=>[b.x,b.y])}}
+  catch(e){console.error(e);edMsg('The fill failed: '+e.message);ED.fill=null}finally{window.EDMAP=null}ED.sel=ps&&edPieces().find(q=>q.k===ps.k&&q.x===ps.x&&q.y===ps.y)||null;edDraw()}
+function edPieces(){return ED.fill?[...ED.fill.trees,...ED.fill.rocks]:[]}
+function edHit(fx,fy){let best=null,bd=9;for(const p of edPieces()){let d;if(p.k==='t'){const dt=Math.hypot(fx-(p.x+.5),fy-(p.y+.3)),dc=Math.hypot(fx-(p.x+.5),fy-(p.y-1.6))-1.6;d=Math.min(dt,Math.max(.6,dc+.6))}else d=fx>=p.x-.2&&fx<=p.x+p.w+.2&&fy>=p.y-.6&&fy<=p.y+p.d+.2?.3:9;if(d<1.1&&d<bd){bd=d;best=p}}return best}
+function edEdits(){const P=ED.doc.paint;return P.edits||(P.edits={del:[],add:[]})}
+// a piece the fill laid becomes a hand-placed one (its own entry in add), so it can be moved or given another look
+function edOwn(p){const E=edEdits();if(p.add!=null)return E.add[p.add];E.del.push([p.k,p.x,p.y]);const A={k:p.k,x:p.x,y:p.y,v:p.v||0};E.add.push(A);p.add=E.add.length-1;return A}
+function edDelete(p){const E=edEdits();if(p.add!=null){E.add.splice(p.add,1);for(const q of edPieces())if(q.add>p.add)q.add--}else E.del.push([p.k,p.x,p.y]);const L=p.k==='t'?ED.fill.trees:ED.fill.rocks;L.splice(L.indexOf(p),1)}
 // ---- the screen
 function edUI(){if(document.getElementById('ed'))return;const st=document.createElement('style');st.textContent=`
   #ed{position:fixed;inset:0;z-index:50;background:#101114;display:flex;flex-direction:column;font:13px/1.3 Inter,system-ui,sans-serif;color:#d8dae2}
@@ -40,7 +55,7 @@ function edUI(){if(document.getElementById('ed'))return;const st=document.create
     <select id="edSize">${ED_SIZES.map(([n,w,h],i)=>`<option value="${i}"${i===1?" selected":""}>${n} ${w}×${h}</option>`).join('')}</select><button id="edNewB">New</button>
     <button id="edExp">Export</button><button id="edImp">Import</button><button id="edClose">Close</button></div>
     <div id="edWrap"><canvas id="edC"></canvas><div id="edBox" hidden><b id="edBoxT"></b><textarea id="edTxt" spellcheck="false"></textarea><div class="row"><button id="edFile">Open a file…</button><button id="edDl">Download</button><button id="edCopy">Copy</button><button id="edOk">Load it</button><button id="edCan">Close</button></div></div></div>
-    <div id="edHelp"><span>Left drag paint · Shift+drag a rectangle · wheel zoom · right drag pan</span><span>Lines: click points, double-click ends · Wall tool on a line removes it</span><span id="edMsg"></span><span id="edPos"></span></div>`;
+    <div id="edHelp"><span>Left drag paint · Shift+drag a rectangle · wheel zoom · right drag pan</span><span>Lines: click points, double-click ends · Wall tool on a line removes it</span><span>Select: drag a tree or rock, Delete removes, L changes its look</span><span id="edMsg"></span><span id="edPos"></span></div>`;
   document.body.appendChild(d);const $=id=>document.getElementById(id),cv=$('edC');
   $('edBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)edTool(b.dataset.t);else if(b.dataset.b)edBrush(+b.dataset.b);else if(b.id==='edUndo')edUndo();else if(b.id==='edRedo')edUndo(1);
     else if(b.id==='edPlay')edPlay();else if(b.id==='edSeed'){edPush();ED.doc.paint.seed=1+Math.floor(Math.random()*99999);edChanged();edMsg('New fill: the next Play lays it out a different way')}
@@ -73,18 +88,24 @@ function edLineEnd(){const L=ED.line;ED.line=null;if(L&&L.p.length>=2){edPush();
 function edNearLine(x,y){let best=-1,bd=1.2;ED.doc.paint.lines.forEach((L,i)=>{for(const[px,py]of pmSamples(L.p)){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i}}});return best}
 function edDown(e){const cv=document.getElementById('edC');cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=Math.floor(fy);
   if(e.button===1||e.button===2||ED.space){ED.drag={pan:1,sx:e.clientX,sy:e.clientY,ox:ED.ox,oy:ED.oy};return}
-  const t=ED.tool;if(t==='trail'||t==='stream'){if(!edInside(x,y))return;if(!ED.line)ED.line={k:t,p:[]};const L=ED.line,q=edSnap8(L.p[L.p.length-1],fx,fy);const last=L.p[L.p.length-1];if(!last||last[0]!==q[0]||last[1]!==q[1])L.p.push(q);edDraw();return}
+  const t=ED.tool;if(t==='select'){const p=edHit(fx,fy);ED.sel=p;if(p)ED.drag={piece:p,dx:fx-p.x,dy:fy-p.y};edDraw();return}
+  if(t==='tree'||t==='rock'){if(!edInside(x,y))return;edPush();const E=edEdits(),RK=PM_ROCKS(),k=t==='tree'?'t':'r',v=Math.floor(Math.random()*(k==='t'?5:RK.length)),A={k,x,y,v};E.add.push(A);
+    if(ED.fill){const p={...A,add:E.add.length-1};if(k==='r'){p.w=RK[v][1];p.d=RK[v][2];ED.fill.rocks.push(p)}else ED.fill.trees.push(p);ED.sel=p}edChanged(1);return}
+  if(t==='trail'||t==='stream'){if(!edInside(x,y))return;if(!ED.line)ED.line={k:t,p:[]};const L=ED.line,q=edSnap8(L.p[L.p.length-1],fx,fy);const last=L.p[L.p.length-1];if(!last||last[0]!==q[0]||last[1]!==q[1])L.p.push(q);edDraw();return}
   if(t==='start'||t==='camp'){if(!edInside(x,y))return;edPush();ED.doc[t==='start'?'start':'supply']=[x+.5,y+.5];ED.drag={mark:t};edChanged();return}
   if(t==='wall'){const li=edNearLine(fx,fy);if(li>=0&&!e.shiftKey){edPush();ED.doc.paint.lines.splice(li,1);edChanged();edMsg('Line removed');return}}
   edPush();if(e.shiftKey){ED.drag={rect:1,x0:x,y0:y,x1:x,y1:y};edDraw();return}ED.drag={paint:1,lx:x,ly:y};edPaintAt(x,y);edDraw()}
 function edMove(e){if(!ED.on)return;const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=Math.floor(fy);ED.hover=[fx,fy];const pos=document.getElementById('edPos');if(pos)pos.textContent=edInside(x,y)?`tile ${x-PM_M}, ${y-PM_M}`:'';
   const D=ED.drag;if(!D){if(ED.line||ED.tool)edDraw();return}if(D.pan){ED.ox=D.ox+e.clientX-D.sx;ED.oy=D.oy+e.clientY-D.sy;edDraw();return}
+  if(D.piece){const p=D.piece,nx=Math.round(fx-D.dx),ny=Math.round(fy-D.dy);if((nx!==p.x||ny!==p.y)&&edInside(nx,ny)){if(!D.A){edPush();D.A=edOwn(p)}p.x=D.A.x=nx;p.y=D.A.y=ny;edDraw()}return}
   if(D.mark){if(edInside(x,y)){ED.doc[D.mark==='start'?'start':'supply']=[x+.5,y+.5];edDraw()}return}
   if(D.rect){D.x1=x;D.y1=y;edDraw();return}if(D.paint&&(x!==D.lx||y!==D.ly)){edStamp(D.lx,D.ly,x,y);D.lx=x;D.ly=y;edDraw()}}
-function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.rect){const v=edZv(ED.tool),W0=ED.doc.W;for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++)if(edInside(x,y))ED.Z[x+y*W0]=v}if(!D.pan)edChanged();else edDraw()}
+function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.piece){if(D.A)edChanged(1);return}if(D.rect){const v=edZv(ED.tool),W0=ED.doc.W;for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++)if(edInside(x,y))ED.Z[x+y*W0]=v}if(!D.pan)edChanged();else edDraw()}
 function edKey(e){if(!ED.on){if(ED.play&&e.key==='Escape'&&state!=='title'){e.preventDefault();e.stopImmediatePropagation();edBack()}return}
   if(e.target.closest&&e.target.closest('input,textarea,select')){e.stopImmediatePropagation();return}e.stopImmediatePropagation();const k=e.key.toLowerCase();
   if(k===' '){ED.space=e.type!=='keyup';e.preventDefault();return}if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();edUndo(e.shiftKey)}else if(k==='y'){e.preventDefault();edUndo(1)}return}
+  if((k==='delete'||k==='backspace')&&ED.sel){e.preventDefault();edPush();edDelete(ED.sel);ED.sel=null;edChanged(1);return}
+  if(k==='l'&&ED.sel){edPush();const p=ED.sel,A=edOwn(p),RK=PM_ROCKS();A.v=p.v=((A.v||0)+1)%(p.k==='t'?10:RK.length);if(p.k==='r'){p.w=RK[p.v][1];p.d=RK[p.v][2]}edChanged(1);return}
   if(k==='enter')edLineEnd();else if(k==='escape'){if(ED.line){ED.line=null;edDraw()}else if(!document.getElementById('edBox').hidden)document.getElementById('edBox').hidden=true}
   else if(k==='['||k==='-')edBrush(-1);else if(k===']'||k==='='||k==='+')edBrush(1);else if(k==='p')edPlay(e.shiftKey);else{const T=ED_TOOLS.find(q=>q[2].toLowerCase()===k);if(T)edTool(T[0])}}
 addEventListener('keyup',e=>{if(e.key===' ')ED.space=false});
@@ -93,12 +114,19 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
   const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#101114';g.fillRect(0,0,w,h);
   let b=edDraw.b;if(!b||b.width!==d.W||b.height!==d.H){b=edDraw.b=document.createElement('canvas');b.width=d.W;b.height=d.H}const bg=b.getContext('2d'),id=bg.createImageData(d.W,d.H),P=id.data,rgb=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)],CL=[0,1,2,3].map(i=>rgb(ED_COL[i]));
   for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++){const k=x+y*d.W,c=edInside(x,y)?CL[ED.Z[k]]:((x+y)&1?[20,20,24]:[26,26,30]);P[k*4]=c[0];P[k*4+1]=c[1];P[k*4+2]=c[2];P[k*4+3]=255}bg.putImageData(id,0,0);
-  const z=ED.zoom,X=x=>ED.ox+x*z,Y=y=>ED.oy+y*z;g.imageSmoothingEnabled=false;g.drawImage(b,X(0),Y(0),d.W*z,d.H*z);
+  const z=ED.zoom,X=x=>ED.ox+x*z,Y=y=>ED.oy+y*z;g.imageSmoothingEnabled=false;g.drawImage(b,X(0),Y(0),d.W*z,d.H*z);const F=ED.fill&&ED.fill.W===d.W&&ED.fill.H===d.H?ED.fill:null;
+  if(F){if(!F.img){const c=F.img=document.createElement('canvas');c.width=d.W;c.height=d.H;const cg=c.getContext('2d'),im=cg.createImageData(d.W,d.H),Q=im.data,TC=[null,[11,12,10,235],[47,95,154,255],[154,122,74,255],[90,70,48,255]];
+      for(let k=0;k<d.W*d.H;k++){const c2=TC[F.T[k]];if(!c2)continue;Q.set(c2,k*4)}cg.putImageData(im,0,0)}g.globalAlpha=F.old?.45:1;g.drawImage(F.img,X(0),Y(0),d.W*z,d.H*z);g.globalAlpha=1}
   if(z>=7){g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;g.beginPath();for(let x=PM_M;x<=d.W-PM_M;x++){g.moveTo(Math.round(X(x))+.5,Y(PM_M));g.lineTo(Math.round(X(x))+.5,Y(d.H-PM_M))}for(let y=PM_M;y<=d.H-PM_M;y++){g.moveTo(X(PM_M),Math.round(Y(y))+.5);g.lineTo(X(d.W-PM_M),Math.round(Y(y))+.5)}g.stroke()}
   g.strokeStyle='#5a5f70';g.strokeRect(X(PM_M),Y(PM_M),(d.W-2*PM_M)*z,(d.H-2*PM_M)*z);
   const line=(L,dash)=>{if(!L.p.length)return;g.strokeStyle=ED_LINE[L.k];g.lineWidth=Math.max(2,z*(L.k==='trail'?2.6:4));g.lineCap='round';g.lineJoin='round';g.globalAlpha=.85;g.setLineDash(dash?[z,z]:[]);g.beginPath();L.p.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();g.setLineDash([]);g.globalAlpha=1;
     g.fillStyle='#fff8';for(const[x,y]of L.p){g.fillRect(X(x)-2,Y(y)-2,4,4)}};
   for(const L of d.paint.lines)line(L);if(ED.line){const L=ED.line,q=ED.hover&&edSnap8(L.p[L.p.length-1],ED.hover[0],ED.hover[1]);line(q?{k:L.k,p:[...L.p,q]}:L,1)}
+  if(F){g.globalAlpha=F.old?.4:1;const hv=ED.tool==='select'&&ED.hover&&!ED.drag?edHit(ED.hover[0],ED.hover[1]):null;
+    for(const R of F.rocks){g.fillStyle='#7c7e88';g.strokeStyle=R===ED.sel?'#ffcf5a':R===hv?'#fff':'#1a1b20';g.lineWidth=R===ED.sel||R===hv?2:1;g.fillRect(X(R.x),Y(R.y),R.w*z,R.d*z);g.strokeRect(X(R.x),Y(R.y),R.w*z,R.d*z)}
+    g.fillStyle='#d8d0b0';for(const[bx,by]of F.skel)g.fillRect(X(bx)-z*.4,Y(by)-z*.15,z*.8,z*.3);
+    for(const T of F.trees.slice().sort((a,b)=>a.y-b.y)){const cx=X(T.x+.5),cy=Y(T.y-1.4),r=1.7*z;g.fillStyle=T.v>=5?'#3a3320':'#16351a';g.strokeStyle=T===ED.sel?'#ffcf5a':T===hv?'#fff':'#081208';g.lineWidth=T===ED.sel||T===hv?2.5:1;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.stroke();g.fillStyle='#6a4a2a';g.fillRect(cx-z*.35,Y(T.y-.2),z*.7,z*.9)}
+    g.globalAlpha=1}
   const mark=(p,c,t)=>{const x=X(p[0]),y=Y(p[1]),r=Math.max(6,z*.9);g.fillStyle=c;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#000';g.font=`700 ${Math.round(r*1.1)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+1)};
   mark(d.start,'#ffcf5a','▲');mark(d.supply,'#a8a0c8','C');
   const D=ED.drag;if(D&&D.rect){g.strokeStyle='#fff';g.setLineDash([4,3]);g.strokeRect(X(Math.min(D.x0,D.x1)),Y(Math.min(D.y0,D.y1)),(Math.abs(D.x1-D.x0)+1)*z,(Math.abs(D.y1-D.y0)+1)*z);g.setLineDash([])}
@@ -107,12 +135,12 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
   const nm=document.getElementById('edName');if(document.activeElement!==nm)nm.value=d.name||''}
 // ---- open, close, play
 function edOpen(){edUI();if(!ED.doc){let doc=null;try{doc=JSON.parse(localStorage.getItem(ED_KEY)||'null')}catch(e){}try{edLoad(doc||edNew(64,96))}catch(e){edLoad(edNew(64,96))}}
-  ED.on=true;document.getElementById('ed').hidden=false;requestAnimationFrame(()=>{if(!ED.fitted){edFit();ED.fitted=1}edDraw()})}
+  ED.on=true;document.getElementById('ed').hidden=false;requestAnimationFrame(()=>{if(!ED.fitted){edFit();ED.fitted=1}edDraw();setTimeout(()=>{if(ED.on)edFill()},30)})}
 function edClose(){edSave();ED.on=false;document.getElementById('ed').hidden=true;if(/(^|[#&])editor\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
 function edPlay(here){if(ED.line)edLineEnd();edSave();const d=JSON.parse(JSON.stringify(ED.doc));if(here&&ED.hover){const[x,y]=ED.hover.map(Math.floor);if(edInside(x,y)&&ED.Z[x+y*d.W])d.start=[x+.5,y+.5]}
   ED.on=false;ED.play=true;document.getElementById('ed').hidden=true;window.EDMAP=levelIn(d);
   for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;
-  window.HLWALK=0;window.EXPLOREFORCE=1;window.BOTWATCH=false;window.L1FORCE=1;mapSeed=d.paint.seed||1;MODE='flame';start(true)}
+  window.HLWALK=0;window.EXPLOREFORCE=1;window.BOTWATCH=false;window.L1FORCE=1;mapSeed=d.paint.seed||1;MODE='flame';start()/* not fresh: that would roll a new seed */}
 function edBack(){ED.play=false;toTitle();window.EDMAP=null;edOpen()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-editor]');if(b&&state==='title'){e.stopImmediatePropagation();edOpen()}},true);
 if(/(^|[#&])editor\b/.test(location.hash))setTimeout(edOpen,0);

@@ -51,6 +51,7 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
 - `paint` (maps made in the map editor, `#editor`): the forest is laid out from painted areas instead of one rectangle (`src/outdoors/painted.js`):
   `z` the areas, one letter a tile over the whole map, run-length coded (`.` the wood's wall, `w` woods, `c` clearing, `p` pond; `w12` is twelve woods tiles),
   `lines` `[{k, p}]` a `trail` or `stream` drawn through the points `p` (tile centres), `seed` the fill's seed (the same map fills the same way every time).
+  `edits` the editor's hand edits, applied after the fill: `del` `[[k, x, y], ...]` takes out the tree (`t`) or boulder (`r`) the fill laid there, `add` `[{k, x, y, v}, ...]` puts one in (`v` its look).
   The editor's Export gives the whole file; its forest region is the map less 6 tiles of wall all round.
 
 Walls aren't listed either: every tile next to a region's floor is an edge, and `edges.json` says what stands there.
