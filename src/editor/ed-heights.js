@@ -2,11 +2,11 @@
 // Layer h: level + 10 where a ramp is painted (the game reads it in src/outdoors/painted-heights.js). His own cliff face picture: paint.assets.cliff.
 ED.hLv=1;
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['height','Height','H'],['ramp','Ramp','R'],['hill','Hills','I']);ED_SIDEB.push(['hts','Heights']);
-ED_LTOOLS.height={k:'h',vis:'h',v:()=>ED.hLv,set(k,v){const A=ED.lay.h;A[k]=(A[k]>=10?10:0)+v}};
+ED_LTOOLS.height={k:'h',vis:'h',v:()=>ED.hLv,set(k,v){const A=ED.lay.h;A[k]=(A[k]>=10?10:0)+v;pmBehindFix(A,ED.doc.W)/* painting a plateau wipes what it hides behind it (Gage): no hidden heights kept */}};
 // Hills (I): soft rises and hollows with no ledge, always walkable (layer hl: 1..10 a rise of a tenth of a level, 21..30 a dip; the game blurs it)
 ED.hlUp=1;ED.hlAmt=5;
 ED_LTOOLS.hill={k:'hl',vis:'hl',v:()=>ED.hlUp?ED.hlAmt:20+ED.hlAmt};
-ED_LTOOLS.ramp={k:'h',vis:'h',v:()=>10,set(k,v){const A=ED.lay.h;A[k]=A[k]%10+(v?10:0)}};
+ED_LTOOLS.ramp={k:'h',vis:'h',v:()=>10,set(k,v){const A=ED.lay.h;A[k]=A[k]%10+(v?10:0);pmBehindFix(A,ED.doc.W)}};
 const edHStep=d=>{ED.hLv=Math.max(0,Math.min(5,ED.hLv+d));if(ED.tool!=='height')edTool('height');edMsg('Height '+ED.hLv);edSideDraw();edDraw()};
 ED_KEYS[',']=()=>{if(ED.tool!=='height')return false;edHStep(-1)};ED_KEYS['.']=()=>{if(ED.tool!=='height')return false;edHStep(1)};
 ED_PANELS.hts={title:'Heights',html(){const A=edAssets();return`<p class="note">Height (H) paints ground up to level 5; a drop going south grows a rock face, a row per level. Ramp (R) over a one-level step makes a way up; chain them for more. Ctrl+drag paints back down / takes a ramp away. , and . step the level.</p>
