@@ -2623,7 +2623,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'842b324c',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'ca199d35',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4649,7 +4649,9 @@ function tglHeights(){const L=LDG;if(TGL.hm&&TGL.hm.L===L&&TGL.hm.W===W&&TGL.hm.
       wl[q]=3;wb[q]=e;if(F[k]>D){h[q]=e+.01;wd[q]=-1;continue}if(cam){h[q]=e+.01;wd[q]=-1;continue}/* the camera side: flat black under the south canopy (tglFount), as top-down */h[q]=e+TGL.folH;wd[q]=-3}}
   /* a painted map's slopes (painted-heights.js pmSlopes): their cells' corners stand lower toward the edge they fall to, so the ground slants down to the foot */
   let cz=null;if(L&&L.SD&&L.SD.size){cz=new Float32Array(W*H*4).fill(-1);for(const k of L.SD.keys()){const x=k%W,y=(k/W)|0,Y=y+L.E[k];if(Y>=H)continue;const q=(x+Y*W)*4;[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].forEach(([cx,cy],i)=>cz[q+i]=pmSlopeZ(k,cx,cy))}}
-  return TGL.hm={L,W,S:solid,h,sl,wl,wb,wd,ME,fd,cm,cz}}
+  /* a painted map's hills and dips (painted-heights.js pmHills): every open cell's corners raised or lowered by the soft hill field */
+  let hz=null;if(gard&&gard.hill){hz=new Float32Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(L&&L.F[k]||solid[k])continue;const e=L?L.E[k]:0,Y=y+e;if(Y>=H)continue;const q=(x+Y*W)*4;[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].forEach(([cx,cy],i)=>hz[q+i]=pmHillAt(cx,cy))}}
+  return TGL.hm={L,W,S:solid,h,sl,wl,wb,wd,ME,fd,cm,cz,hz}}
 /* the leaves of the wood's wall: a 64 px tile (four tiles across, repeating) of leaf clumps (TGL.folC, dark to light: bright enough that the torch's light shows them), lit from above, dark between */
 function tglFolTex(){if(TGL.ftx)return TGL.ftx;const c=TGL.ftx=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),rn=gRng(9187),S=64,px=(x,y,col)=>{g.fillStyle=col;for(const dx of[0,-S,S])for(const dy of[0,-S,S])g.fillRect(((x%S)+S)%S+dx,((y%S)+S)%S+dy,1,1)};
   g.fillStyle='#04070a';g.fillRect(0,0,S,S);const C=TGL.folC;
@@ -4696,7 +4698,8 @@ function tglSeeCover(cs,sn){const HM=tglHeights(),[wy,e]=tglPos(P.x,P.y),cov=o=>
     for(let d=1;d<=8;d++){const x=Math.floor(bx-sn*d),y=Math.floor(by+cs*d);if(x<0||y<0||x>=W||y>=H)break;const k=x+y*W;if(HM.wl[k]!==3&&HM.wl[k]!==1&&HM.h[k]-e>=1.1+.45*d)return 1}
     for(const b of TGL.seeCards||[]){const dd=(b.x-P.x)*-sn+(b.wy-wy)*cs,l=(b.x-P.x)*cs+(b.wy-wy)*sn;if(dd>.2&&dd<8&&Math.abs(l-o)<b.hw&&b.ht>=.8+.45*dd)return 1}return 0};
   return cov(-TGL.seeIn)&&cov(0)&&cov(TGL.seeIn)}
-function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;{const ME=tglHeights().ME;if(ME.m&&ME.m[k])return ME[k]}/* the wood's wall stands level with the ground it edges */;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
+function tglElev(x,y){return tglElev0(x,y)+(gard&&gard.hill?pmHillAt(x,y):0)}/* hills and dips: everything rides the ground */
+function tglElev0(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;{const ME=tglHeights().ME;if(ME.m&&ME.m[k])return ME[k]}/* the wood's wall stands level with the ground it edges */;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
 /* a vertex list kept from frame to frame (G[k]), emptied each frame: lists built fresh every frame were megabytes of throwaway memory a frame,
    and the browser stopped every few seconds to clear it away (the hitches) */
 const TGL_N4=[[0,1],[1,0],[-1,0],[0,-1]]/* the four sides of a cell */,TGL_C4=[[-1,-1],[0,-1],[-1,0],[0,0]]/* the four cells round a corner */,TGL_CX=[0,1,1,0],TGL_CY=[0,0,1,1]/* a cell's corners */,TGL_T6=[0,1,2,0,2,3]/* a quad's two triangles */,TGL_FS=[[0,1,3,2,1],[1,0,2,1,2],[-1,0,0,3,3],[0,-1,1,0,0]]/* a cell's sides: step, corners, facing */
@@ -4737,8 +4740,8 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
     let c=0,b=0,n=0,d=0;for(const[a,q]of TGL_C4){const i=cx+a,j=cy+q;if(i<0||j<0||i>=W||j>=H){d+=TGL.folD+1;continue}const k=i+j*W;d+=WD[k]===-3||WD[k]===-1?FD[k]:0;if(WD[k]===-3){c+=HM[k]-WB[k];b+=WB[k];n++}}
     if(!n){out[0]=0;out[1]=0;return out}c/=n;b/=n;d/=4;const r=Math.sin(cx*12.9898+cy*78.233)*43758.5453,m=Math.max(0,Math.min(1,(TGL.folH-c)/(TGL.folH-TGL.folS)))/* 1: the camera side's low fringe */,u=Math.max(0,Math.min(1,(d-.5)/(TGL.folRise+(TGL.folRiseS-TGL.folRise)*m))),s=u*u*(3-2*u);
     const zz=c*s*(1+(r-Math.floor(r)-.5)*TGL.folV)/* a ragged crest */,up=Math.max(0,Math.min(1,(zz/c-TGL.folK)/(TGL.folG-TGL.folK))),inn=Math.max(0,Math.min(1,1-(d-(TGL.folI+(TGL.folIS-TGL.folI)*m))/TGL.folR));out[0]=b+zz;out[1]=up*inn*TGL.folB;return out};
-  const CZ=tglHeights().cz;
-  /* the cells' loop runs as a function of its own: inside this long function the browser never compiles it to fast code, and every number it worked out was a scrap of memory to clear away */(()=>{  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y),et=slp(x,y),dw=WD[x+y*W],zc=CZ&&CZ[(x+y*W)*4]>=0&&dw<=-2?[0,1,2,3].map(i=>Math.min(e,CZ[(x+y*W)*4+i])):null;
+  const CZ=tglHeights().cz,HZ=tglHeights().hz;
+  /* the cells' loop runs as a function of its own: inside this long function the browser never compiles it to fast code, and every number it worked out was a scrap of memory to clear away */(()=>{  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y),et=slp(x,y),dw=WD[x+y*W],zc0=CZ&&CZ[(x+y*W)*4]>=0&&dw<=-2?[0,1,2,3].map(i=>Math.min(e,CZ[(x+y*W)*4+i])):null,ho=(x+y*W)*4,zc=HZ&&dw<=-2&&(HZ[ho]||HZ[ho+1]||HZ[ho+2]||HZ[ho+3])?(zc0||[e,e,e,e]).map((z,i)=>z+HZ[ho+i])/* a hill or dip: the ground bends, its picture laid on it */:zc0;
     if(dw===-3){/* the wall of leaves (tglFolTex): one smooth leafy top over all its cells (corner heights shared, no steps between cells), lit at the
       ground beside it and fading to black going in; a face only toward open ground, black at its foot and full green toward its top */
       fzC(x,y,FK[0]);fzC(x+1,y,FK[1]);fzC(x+1,y+1,FK[2]);fzC(x,y+1,FK[3]);const K=FK;
@@ -10527,6 +10530,21 @@ function pmBreath(G){const bd=G.pL&&G.pL.bd,L=LDG&&LDG.E?LDG:null;if(!L&&!bd)ret
   for(let k=0;k<N;k++){const v=d[k];if(v>R)continue;const f=v<.9?0:Math.max(0,Math.min(1,(v-.9)/(R-.9)+(hs(k,7)-.5)*.45));
     if(hs(k,3)>f){G.grass[k]=0;if(G.weed)G.weed[k]=0}else{if(G.grass[k]>1&&hs(k,5)>f)G.grass[k]=1;if(G.weed&&G.weed[k]&&hs(k,9)>f*f)G.weed[k]=0}}
   if(G.cust)G.cust=G.cust.filter(p=>p.pmAdd!=null||p.q.kind!=='plant'||d[Math.floor(p.x)+Math.floor(p.y)*W]>1.5)}
+
+// HILLS AND DIPS (Gage, Dec 21): soft rises and hollows with no ledge, up to about a level (layer hl: 1..10 a rise of a tenth of a level each,
+// 21..30 a dip: the layers keep values under 52). Smoothed into one field (G.hill, levels per tile) so the edges blend; always walkable: nothing stops you, he, the trees and
+// rocks ride it (tglElev), the tilted ground bends over it (tglHeights hz) and top-down shows it by the moon (lit toward the moon, dark away)
+const PMHL={blur:3/* smoothing passes */,step:.1/* a level per brush step */,lit:.9/* how strong the moon shading is */};
+function pmHillsLay(G){const A=G.pL&&G.pL.hl;G.hill=null;if(!A||!A.some(v=>v))return;let F=new Float32Array(N);for(let k=0;k<N;k++){const v=A[k];F[k]=v>20?-(v-20)*PMHL.step:v*PMHL.step}
+  for(let p=0;p<PMHL.blur;p++){const T=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0,c=0;for(let b=-1;b<=1;b++)for(let d=-1;d<=1;d++){const xx=x+d,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;a+=F[xx+yy*W];c++}T[x+y*W]=a/c}F=T}
+  for(let k=0;k<N;k++)if(solid[k]&&solid[k]!==11)F[k]=0;G.hill=F}
+function pmHillAt(x,y){const F=gard&&gard.hill;if(!F)return 0;const fx=x-.5,fy=y-.5,i=Math.max(0,Math.min(W-2,Math.floor(fx))),j=Math.max(0,Math.min(H-2,Math.floor(fy))),u=Math.max(0,Math.min(1,fx-i)),v=Math.max(0,Math.min(1,fy-j)),k=i+j*W;
+  return(F[k]*(1-u)+F[k+1]*u)*(1-v)+(F[k+W]*(1-u)+F[k+W+1]*u)*v}
+/* top-down: each 2 art px block dithered toward the rock's dark blue where the ground leans away from the moon, a lit speck where it faces it */
+function pmHillDraw(i0,i1,j0,j1){const G=gard;if(!G||!G.hill)return;const u=Math.max(1,Math.round(TS/16)),C=LDG_GC,BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  for(let j=Math.max(0,j0);j<=Math.min(H-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(W-1,i1);i++){const k=i+j*W;if(solid[k])continue;const c=G.hill[k];if(Math.abs(c)<.02&&Math.abs(G.hill[Math.min(N-1,k+1)])<.02&&Math.abs(G.hill[Math.min(N-1,k+W)])<.02)continue;
+    for(let b=0;b<8;b++)for(let a=0;a<8;a++){const x=i+(a+.5)/8,y=j+(b+.5)/8,e=.25,gx=pmHillAt(x+e,y)-pmHillAt(x-e,y),gy=pmHillAt(x,y+e)-pmHillAt(x,y-e),s=(gx*.6+gy*.8)/(2*e)*PMHL.lit;/* + leans toward the moon (up and left) */
+      const th=(BY[(a&3)+(b&3)*4]+.5)/16;if(s>th*.9){ctx.fillStyle=s>th*1.8?C[3]:C[2];ctx.fillRect(X(i)+a*2*u,Y(j)+b*2*u,2*u,2*u)}else if(-s>th*.9){ctx.fillStyle='#000';ctx.fillRect(X(i)+a*2*u,Y(j)+b*2*u,2*u,2*u)}}}}
 // PAINTED MAPS: streams past the wall, the map's edge style, fences and low walls, bridges (the map editor's Stream, Edge, Fence and Bridge tools).
 // - A stream drawn on into the wood (or to the map's border) cuts a channel through it: the wall of leaves and the treetops part over its water,
 //   no trunk stands in it, its banks stay the wood's wall (you can't walk them), and the water darkens to black the deeper in it runs.
@@ -10814,7 +10832,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       clash=c=>{const a=vbox(c);/* nor standing in the abbey's flood, nor right on its shore */if(G.abbey&&abFloodF(c.x+.5,c.y+.5)<1.18)return true;/* nor over the abbey's platform, steps or rails */if(G.abbey){const A=G.abbey,B=L1.grand.banister,bx0=Math.min(...B.map(r=>r[0])),bx1=Math.max(...B.map(r=>r[0]+r[2]));if(a[0]<bx1+1&&bx0-1<a[2]&&a[1]<A.fy+2)return true}/* (only the steps and rails: up to the building's sides the wood comes right in) *//* nor in front of a ledge's face (owner, Dec 9: trees hid the rock) */if(LDG&&ldgHits(a[0],a[1],a[2],a[3]))return true;/* nor over a pond, its reeds or its muddy rim (owner, Dec 9) */if(G.pools.some(Q=>a[0]<Q.x+Q.r*(Q.sx||1)+2.2&&Q.x-Q.r*(Q.sx||1)-2.2<a[2]&&a[1]<Q.y+Q.r+2&&Q.y-Q.r-2.4<a[3]))return true;return G.trees.some(t=>{const dx=Math.abs(t.x-c.x),dy=Math.abs(t.y-c.y),b=vbox(t);return(dy===0&&dx<20)||(dy<2&&dx<8)||(a[0]<b[2]+.3&&b[0]<a[2]+.3&&a[1]<b[3]+.3&&b[1]<a[3]+.3)})};
     if(G.abbey&&!G.road){const A=G.abbey;for(const x of[A.x0-1,A.x1]){const c=pick(x,A.y1);tree(x,A.y1,0,c)}}/* a tree at each of the abbey's front corners, standing in its flood: the wood closes in on its sides, no black past them */
     if(G.pz){pmLinesLay(G,rn,mark);pmBldLay(G,mark)}/* a painted map's edge style, fences and bridges (src/outdoors/painted-lines.js) */
-    if(G.pz&&pmHasH(G))pmLedges(G,rx,ry,rw,rh,mark);/* a painted map's own heights (src/outdoors/painted-heights.js) */
+    if(G.pz)pmHillsLay(G);if(G.pz&&(pmHasH(G)||G.hill))pmLedges(G,rx,ry,rw,rh,mark);/* a painted map's own heights (src/outdoors/painted-heights.js) */
     else if(!G.road&&!G.pz&&(G.crag||FOREST_LEDGES))/* the road: level ground; the forest's ledges are off for now */(G.crag?bogLayout:ldgGen)(G,rx,ry,rw,rh,rn,mark);/* the ledges before anything else: nothing straddles an edge (src/world/ledges.js) */
     G.streams=[];if(G.pz)pmStreams(G,rn,mark);else if(!G.crag&&!G.road&&FOREST_STREAM)strmForest(G,rx,ry,rw,rh,rn,mark);/* then the poison stream across it, over a ledge by a fall (src/outdoors/streams.js): ponds and trees keep clear */
     // ponds first, so the trees keep clear of them: two or three, big enough to read as little ponds (5-8 tiles across), off the trail
@@ -11727,7 +11745,7 @@ function drawGardenFloor(i0,i1,j0,j1,vis){const G=gard;let ft=pfmT();if(NESA&&!G
   if(!G.gnC){const S=4,c=G.gnC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data;
     for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const wx=x/S,wy=y/S,h=gHgt(wx,wy),hx=gHgt(wx+.25,wy)-gHgt(wx-.25,wy),hy=gHgt(wx,wy+.25)-gHgt(wx,wy-.25),n=(gVN(wx*.35,wy*.35,911)*.6+gVN(wx*1.1,wy*1.1,912)*.4-.5)*.6+(-hx*.38-hy*.58)*2.4+h*.12,q=(x+y*W*S)*4;/* the relief: slopes toward the moon lighter, the far sides and hollows darker */if(n<0){D[q]=0;D[q+1]=2;D[q+2]=6;D[q+3]=Math.round(Math.min(1,-n*2.2)*150)}else{D[q]=46;D[q+1]=76;D[q+2]=84;D[q+3]=Math.round(Math.min(1,n*2.2)*55)}}g.putImageData(id,0,0)}
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(G.gnC,i0*4,j0*4,(i1-i0+1)*4,(j1-j0+1)*4,X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS);ctx.restore();
-  if(G.pm){pmGroundDraw(i0,i1,j0,j1);pmEdgeDraw(i0,i1,j0,j1)}/* a painted map's ground textures (src/outdoors/painted-ground.js) */;pfm('    floor: ground',ft);ft=pfmT();gDrawBeds(i0,i1,j0,j1);gDrawPools(i0,i1,j0,j1);if(G.pz)pmLinesFloor(i0,i1,j0,j1);bogGround(i0,i1,j0,j1);pfm('    floor: pools',ft);ft=pfmT();/* the forest's pools, round and dark (src/outdoors/pools.js) */
+  if(G.pm){pmGroundDraw(i0,i1,j0,j1);pmHillDraw(i0,i1,j0,j1);pmEdgeDraw(i0,i1,j0,j1)}/* a painted map's ground textures (src/outdoors/painted-ground.js) */;pfm('    floor: ground',ft);ft=pfmT();gDrawBeds(i0,i1,j0,j1);gDrawPools(i0,i1,j0,j1);if(G.pz)pmLinesFloor(i0,i1,j0,j1);bogGround(i0,i1,j0,j1);pfm('    floor: pools',ft);ft=pfmT();/* the forest's pools, round and dark (src/outdoors/pools.js) */
   if(!G.shC){const S=4,c=G.shC=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d'),id=g.createImageData(W*S,H*S),D=id.data,at=(x,y)=>{x=Math.max(0,Math.min(W-1,x));y=Math.max(0,Math.min(H-1,y));return G.sh[x+y*W]};
     for(let y=0;y<H*S;y++)for(let x=0;x<W*S;x++){const fx=(x+.5)/S-.5,fy=(y+.5)/S-.5,ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy,v=(at(ix,iy)*(1-ax)+at(ix+1,iy)*ax)*(1-ay)+(at(ix,iy+1)*(1-ax)+at(ix+1,iy+1)*ax)*ay,q=(x+y*W*S)*4;let cv=0;for(const T of G.trees){const d=Math.hypot((fx+.5-T.x-.5)/7.6,(fy+.5-T.y-1.8)/6.6)+(gVN(fx*.7,fy*.7,T.sd)-.5)*.3;if(d<1){const dap=gVN(fx*1.6,fy*1.6,T.sd+5)*.65+gVN(fx*4,fy*4,T.sd+6)*.35;cv=Math.max(cv,Math.pow(1-d*d,.5)*(dap>.64?.3:.95))}}
       D[q]=0;D[q+1]=1;D[q+2]=8;D[q+3]=Math.round(Math.max(v*.45,cv*.62)*255)}g.putImageData(id,0,0)}
@@ -17713,7 +17731,7 @@ function edOwn(p){if(p.k==='L')return p.it;const E=edEdits();if(p.add!=null)retu
 function edDelete(p){const F=ED.fill;if(p.k==='L'){const I=ED.doc.paint.items;I.splice(I.indexOf(p.it),1);F.lights.splice(F.lights.indexOf(p),1);return}const E=edEdits();if(p.add!=null){E.add.splice(p.add,1);for(const q of edPieces())if(q.add>p.add)q.add--}else E.del.push([p.k,p.x,p.y]);const L={t:F.trees,r:F.rocks,b:F.bush,c:F.cust}[p.k];L.splice(L.indexOf(p),1)}
 // ---- the screen
 // the tool column: tools by what they make, each group its colour; tools a later file adds go in the group named for them (else Other)
-const ED_GROUPS=[['Ground','#7fbf5a',['woods','clearing','pond','wall','tex','plant','mistc']],['Height','#c9a46a',['height','ramp','edge','fall']],['Lines','#6fa8dc',['trail','stream','fence','bridge']],['Things','#d08ad0',['select','tree','rock','piece']],['Buildings','#e0956a',['build','deco']],['Marks','#e8c870',['start','camp']],['Edit','#9aa0b4',['area','erase']]],
+const ED_GROUPS=[['Ground','#7fbf5a',['woods','clearing','pond','wall','tex','plant','mistc']],['Height','#c9a46a',['height','ramp','hill','edge','fall']],['Lines','#6fa8dc',['trail','stream','fence','bridge']],['Things','#d08ad0',['select','tree','rock','piece']],['Buildings','#e0956a',['build','deco']],['Marks','#e8c870',['start','camp']],['Edit','#9aa0b4',['area','erase']]],
   ED_TOPSIDE=['area','check'],ED_ICON={wall:'▓',select:'↖',tree:'🌲',rock:'🪨',piece:'📦',plant:'🌿',woods:'🌳',clearing:'▫',pond:'💧',tex:'🎨',mistc:'🌫',height:'⛰',ramp:'◢',edge:'▦',fall:'🌊',trail:'👣',stream:'〰',fence:'┼',bridge:'═',build:'🏠',deco:'🪟',start:'▲',camp:'⛺',area:'⬚',erase:'⌫'};
 function edToolGroups(){const seen=new Set(),out=ED_GROUPS.map(([g,c,ids])=>[g,c,ids.map(k=>ED_TOOLS.find(t=>t[0]===k)).filter(Boolean).map(t=>(seen.add(t[0]),t))]).filter(q=>q[2].length),rest=ED_TOOLS.filter(t=>!seen.has(t[0]));if(rest.length)out.push(['Other','#9aa0b4',rest]);return out}
 // the tip line: what the tool in hand does here and now (ED_TIP[tool] may be a function of the tile under the pointer)
@@ -17924,7 +17942,7 @@ function edsWatch(){clearInterval(EDS.watchT);EDS.watchT=setInterval(async()=>{i
   if(ch){edAssetsChanged();edMsg(ch+' picture'+(ch>1?'s':'')+' updated from the folder')}},2000)}
 // MAP EDITOR PANELS AND LAYERS: the side panel (maps list, map settings, layers, and the panels later tools add to ED_PANELS), the painted layers
 // beside the areas (ED.lay: one small number a tile each, saved run-length coded in paint.L), resizing a map, the shortcut sheet.
-const ED_LAY=['g','h','mc','pg','pr','pf','pm','es']/* ground texture, height, mist cleared, plants (grass, reeds, flowers, mushrooms), edge style */;
+const ED_LAY=['g','h','hl','mc','pg','pr','pf','pm','es']/* ground texture, height, hills, mist cleared, plants (grass, reeds, flowers, mushrooms), edge style */;
 const ED_VIS=[['g','Ground textures'],['pl','Plants'],['h','Height'],['mc','Mist'],['pc','Rocks, trees, props'],['ln','Trails and streams'],['bd','Buildings'],['ev','Marks']];
 const ED_PANELS={};/* name -> {title, html(), on(e)} */
 function edLayLoad(){const d=ED.doc,n=d.W*d.H,S=d.paint.L||{};ED.lay={};for(const k of ED_LAY)ED.lay[k]=pmUnrle(S[k]||'',n)}
@@ -17970,7 +17988,7 @@ function edKeys(){let el=document.getElementById('edKeys');if(el){el.remove();re
   el.innerHTML=`<b>Keys</b><table>${rows.map(([a,b])=>`<tr><td><kbd>${edEsc(a)}</kbd></td><td>${edEsc(b)}</td></tr>`).join('')}</table><button>Close</button>`;el.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')el.remove()});document.getElementById('edWrap').appendChild(el)}
 // hooks the later tools fill in: overlays drawn over the map, keys, pointer-down handlers, side-panel buttons
 const ED_DRAW=[],ED_KEYS={},ED_TOOLDOWN={},ED_SIDEB=[],ED_CTRL={}/* Ctrl+key */;
-const ED_TOOLPANEL={tex:'tex',piece:'pcs',plant:'pcs',height:'hts',ramp:'hts',edge:'edg',fence:'edg',bridge:'edg',fall:'edg',build:'blds',deco:'blds',area:'area'}/* tool -> the panel holding its settings */;
+const ED_TOOLPANEL={tex:'tex',piece:'pcs',plant:'pcs',height:'hts',ramp:'hts',hill:'hts',edge:'edg',fence:'edg',bridge:'edg',fall:'edg',build:'blds',deco:'blds',area:'area'}/* tool -> the panel holding its settings */;
 // the cleared mist: pale hatching over those tiles
 ED_DRAW.push((g,X,Y,z,d)=>{if(edHid('mc'))return;const A=ED.lay.mc,on=(ED.doc.paint.mist||{}).on!==0;if(!on&&ED.tool!=='mistc')return;g.fillStyle=on?'rgba(150,190,255,.28)':'rgba(150,190,255,.12)';
   for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W]){g.fillRect(X(x),Y(y),z,z)}});
@@ -18144,16 +18162,23 @@ ED_TIP.plant='Paint plants of the kind picked in Props (Plants tab): thin at the
 // MAP EDITOR HEIGHTS: the Height brush (H, levels 0..5; Ctrl paints back to 0) and the Ramp tool (R, a way up a one-level step; Ctrl takes it away).
 // Layer h: level + 10 where a ramp is painted (the game reads it in src/outdoors/painted-heights.js). His own cliff face picture: paint.assets.cliff.
 ED.hLv=1;
-ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['height','Height','H'],['ramp','Ramp','R']);ED_SIDEB.push(['hts','Heights']);
+ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['height','Height','H'],['ramp','Ramp','R'],['hill','Hills','I']);ED_SIDEB.push(['hts','Heights']);
 ED_LTOOLS.height={k:'h',vis:'h',v:()=>ED.hLv,set(k,v){const A=ED.lay.h;A[k]=(A[k]>=10?10:0)+v}};
+// Hills (I): soft rises and hollows with no ledge, always walkable (layer hl: 1..10 a rise of a tenth of a level, 21..30 a dip; the game blurs it)
+ED.hlUp=1;ED.hlAmt=5;
+ED_LTOOLS.hill={k:'hl',vis:'hl',v:()=>ED.hlUp?ED.hlAmt:20+ED.hlAmt};
 ED_LTOOLS.ramp={k:'h',vis:'h',v:()=>10,set(k,v){const A=ED.lay.h;A[k]=A[k]%10+(v?10:0)}};
 const edHStep=d=>{ED.hLv=Math.max(0,Math.min(5,ED.hLv+d));if(ED.tool!=='height')edTool('height');edMsg('Height '+ED.hLv);edSideDraw();edDraw()};
 ED_KEYS[',']=()=>{if(ED.tool!=='height')return false;edHStep(-1)};ED_KEYS['.']=()=>{if(ED.tool!=='height')return false;edHStep(1)};
 ED_PANELS.hts={title:'Heights',html(){const A=edAssets();return`<p class="note">Height (H) paints ground up to level 5; a drop going south grows a rock face, a row per level. Ramp (R) over a one-level step makes a way up; chain them for more. Ctrl+drag paints back down / takes a ramp away. , and . step the level.</p>
   <div class="row">${[0,1,2,3,4,5].map(v=>`<button data-x="lv" data-v="${v}"${v===ED.hLv?' style="border-color:#c9a14a"':''}>${v}</button>`).join('')}</div>
+  <p class="note">Hills (I): soft rises and hollows, no ledge, always walkable; the edges blend by themselves. Full strength is about one level. Ctrl+drag flattens.</p>
+  <div class="row"><button data-x="hup"${ED.hlUp?' style="border-color:#c9a14a"':''}>Rise</button><button data-x="hdn"${!ED.hlUp?' style="border-color:#c9a14a"':''}>Dip</button>
+  <label>Amount <input id="edHA" type="range" min="1" max="10" step="1" value="${ED.hlAmt}"></label></div>
   <p class="note">Cliff face: the built-in rock, or your own PNG (16–64 px wide, repeats across the face and down it).</p>
   <div class="row">${A.cliff?`<img src="${A.cliff}" style="width:48px;height:48px;image-rendering:pixelated;object-fit:contain;background:#000"><button data-x="cexp">Export</button><button data-x="cdel">Use built-in</button>`:''}<button data-x="cload">Load PNG…</button></div>`},
   on(x,b){const A=edAssets();if(x==='lv'){ED.hLv=+b.dataset.v;edTool('height');edSideDraw()}
+    else if(x==='hup'||x==='hdn'){ED.hlUp=x==='hup'?1:0;edTool('hill');edSideDraw()}
     else if(x==='cload')edPickPng().then(L=>{const q=L[0];if(!q)return;edPush();A.cliff=q.u;edAssetsChanged()});
     else if(x==='cdel'){edPush();delete A.cliff;edAssetsChanged()}else if(x==='cexp')edSaveFile('cliff-face.png',A.cliff)}};
 // the editor's picture: each level a step lighter, a south face as rock rows, the other edges as a line, ramps hatched (red where the step is too tall)
@@ -18166,6 +18191,11 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('h'))return;const A=ED.lay.h,Wd=d.W,lv=k=
 ED_TIP.height=(x,y)=>{const d=ED.doc,v=x>=0&&y>=0&&x<d.W&&y<d.H?ED.lay.h[x+y*d.W]%10:null;return'Paint ground at level '+ED.hLv+' (, . change it) · a storey is 3 levels'+(v!=null?' · here: level '+v:'')+' · Ctrl+drag paints back to 0'};
 ED_TIP.ramp=(x,y)=>{const d=ED.doc,A=ED.lay.h;if(x<0||y<0||x>=d.W||y+1>=d.H)return'Paint over a one-level step to make a way up';const lv=k=>A[k]%10,a=lv(x+y*d.W),b=lv(x+(y+1)*d.W),c=y>0?lv(x+(y-1)*d.W):a,dr=Math.max(a-b,c-a);
   return dr>1?'This step is '+dr+' levels: a ramp only climbs one level (chain them, one per level)':'Paint over a one-level step to make a way up · Ctrl+drag takes it away'};
+// hills in the map view: rises warm, dips cool, stronger with the amount (hidden in the real view: the game's own shading shows them there)
+ED_DRAW.push((g,X,Y,z,d,RV)=>{if(RV||edHid('hl'))return;const A=ED.lay.hl;if(!A||!A.some(v=>v))return;
+  for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++){const v=A[x+y*d.W];if(!v)continue;const dn=v>20,a=(dn?v-20:v)*.045;g.fillStyle=dn?`rgba(80,120,255,${a.toFixed(3)})`:`rgba(255,200,90,${a.toFixed(3)})`;g.fillRect(X(x),Y(y),z,z)}});
+ED_TIP.hill=(x,y)=>{const d=ED.doc,v=x>=0&&y>=0&&x<d.W&&y<d.H?ED.lay.hl[x+y*d.W]:0;return'Paint a soft '+(ED.hlUp?'rise':'dip')+' of '+ED.hlAmt+'/10 (Rise, Dip and Amount in Heights) · no ledge, he walks over it'+(v?' · here: '+(v>20?'dip '+(v-20):'rise '+v):'')+' · Ctrl+drag flattens'};
+ED_PANELS.hts.input=t=>{if(t.id==='edHA'){ED.hlAmt=+t.value;edTipSet()}};
 // MAP EDITOR EDGES AND FENCES: the Edge brush (Q: what the wood's wall is along a stretch: trees, rock cliff or deep water), the Fence tool (F: a
 // wooden fence or a low stone wall, a line like a trail) and the Bridge tool (N: two clicks, bank to bank). Read by src/outdoors/painted-lines.js.
 ED.esV=1;ED.fenceSt='wood';ED_LINES.push('fence','bridge');ED_VIS.push(['es','Edge style']);
