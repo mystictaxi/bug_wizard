@@ -9,6 +9,10 @@ const PM_CH={'.':0,w:1,c:2,p:3},PM_KEY='.wcp',PM_M=6/* tiles of wall round a pai
 const PM={trees:[0,1/95,1/1500,0]/* trees per tile by area (woods, clearing) */,edge:.35/* the edge grows out a little past the painted tiles */,wob:.8/* how much the edge wanders (tiles) */,rim:1/6/* trees per tile of edge */};
 function pmDecode(s,n){const Z=new Uint8Array(n),re=/([.a-z])(\d*)/g;let i=0,m;while(i<n&&(m=re.exec(s||''))){const c=m[2]?+m[2]:1;Z.fill(PM_CH[m[1]]||0,i,Math.min(n,i+c));i+=c}return Z}
 function pmEncode(Z){let s='',i=0;while(i<Z.length){let j=i;while(j<Z.length&&Z[j]===Z[i])j++;s+=PM_KEY[Z[i]]+(j-i>1?j-i:'');i=j}return s}
+// any layer of small numbers (0-51), one a tile, run-length coded: a letter for the value (a=0 .. z=25, A=26 .. Z=51), then how many ("a120c3b")
+const PM_RL='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function pmRle(A){let s='',i=0;while(i<A.length){let j=i;while(j<A.length&&A[j]===A[i])j++;s+=PM_RL[Math.min(51,A[i])]+(j-i>1?j-i:'');i=j}return s}
+function pmUnrle(s,n){const Z=new Uint8Array(n),re=/([a-zA-Z])(\d*)/g;let i=0,m;while(i<n&&(m=re.exec(s||''))){const c=m[2]?+m[2]:1;Z.fill(Math.max(0,PM_RL.indexOf(m[1])),i,Math.min(n,i+c));i+=c}return Z}
 // points every .25 tiles along a drawn line
 function pmSamples(p){const S=[];for(let i=0;i+1<p.length;i++){const[a,b]=p[i],[c,d]=p[i+1],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/.25));for(let s=0;s<n;s++)S.push([a+(c-a)*s/n,b+(d-b)*s/n])}if(p.length)S.push(p[p.length-1]);return S}
 // signed distance (tiles, + inside) from a mask, smoothed so corners round off; B: grows the shape by this, wob: noise on the edge
@@ -24,7 +28,7 @@ function pmF(x,y,F){F=F||gard.edgeF;const fx=x-.5,fy=y-.5,i=Math.max(0,Math.min(
   return(F[k]*(1-u)+F[k+1]*u)*(1-v)+(F[k+W]*(1-u)+F[k+W+1]*u)*v}
 function pmN(x,y,F){const e=.3,gx=pmF(x+e,y,F)-pmF(x-e,y,F),gy=pmF(x,y+e,F)-pmF(x,y-e,F),l=Math.hypot(gx,gy)||1;return[gx/l,gy/l]}
 // gardenLayout's forest, painted: the trails drawn, the wood's edge round what's painted (lay: puts a trail tile down)
-function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=G.pz=pmDecode(P.z,N);G.pm=P;
+function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=G.pz=pmDecode(P.z,N);G.pm=P;G.pL={};for(const k in P.L||{})G.pL[k]=pmUnrle(P.L[k],N)/* the editor's painted layers (src/editor/ed-panels.js ED_LAY) */;G.mclr=G.pL.mc||null;
   const xs=new Float32Array(H).fill(G.cx);for(const Ln of P.lines||[]){if(Ln.k!=='trail'||!Ln.p||Ln.p.length<2)continue;
     for(const[x,y]of pmSamples(Ln.p)){xs[Math.max(0,Math.min(H-1,Math.floor(y)))]=x;for(let b=-1.5;b<=1.5;b+=.5)for(let a=-1.5;a<=1.5;a+=.5){const d=Math.hypot(a,b);if(d>1.6||d>1.1&&rn()<.5)continue;lay(Math.floor(x+a),Math.floor(y+b))}}}
   G.trailX=y=>xs[Math.max(0,Math.min(H-1,Math.floor(y)))];/* the trail's x on a row (the stream and fountain templates ask) */

@@ -11,9 +11,9 @@ const FMIST={edge:.8/* near a wall the mist thins away (fmEdge) */,edgeR:2.5,lag
 function fmOn(G){return NESA&&G.forest&&!G.crag&&!G.road}
 /* the forest's banks: spread evenly over the whole wood (a 6-wide grid of slots), deeper and wider in its hollows; their own random
    stream, so turning them on or off never moves anything else in the wood. Then the poisoned ones are marked (gMistPoison) */
-function msForest(G){const[rx,ry,rw,rh]=G.rect,MR=Math.round(6*G.fs),mq=Math.round(6*MR*FMIST.many),mr=gRng(G.trees.slice(0,6).reduce((a,T)=>a*31+T.x*7+T.y,4111)>>>0);G.mist=G.mist||[];
-  for(let q=0,tr=0;q<mq&&tr<mq*20;tr++){const fs=tr%(6*MR),x=rx+((fs%6)+mr())*rw/6,y=ry+3+((fs/6|0)+mr())*(rh-5)/MR,mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk]||lvl[mk]||stair[mk])continue;
-    const bk=gHgt(x,y)<-.45&&mr()<.6,w=bk?6+mr()*3.5:3.5+mr()*4;if(x-w*FMIST.spread<rx+4||x+w*FMIST.spread>rx+rw-4)continue;/* kept clear of the wood's edge, or it's cut off in a straight line there */G.mist.push({x,y,pz:bk?1:0,w,d:bk?2.6+mr()*1.6:1.6+mr()*1.8,ph:mr()*9,a:bk?1.25+mr()*.5:.5+mr()*.45,sd:mr()<.5?1:-1});q++}
+function msForest(G){const MI=G.pm&&G.pm.mist||{};if(MI.on===0){G.mist=G.mist||[];return}/* a painted map's own setting (the editor's Map settings): mist off, or thicker or thinner */const AM=MI.amt==null?1:MI.amt;const[rx,ry,rw,rh]=G.rect,MR=Math.round(6*G.fs),mq=Math.round(6*MR*FMIST.many*Math.min(1.4,AM)),mr=gRng(G.trees.slice(0,6).reduce((a,T)=>a*31+T.x*7+T.y,4111)>>>0);G.mist=G.mist||[];
+  for(let q=0,tr=0;q<mq&&tr<mq*20;tr++){const fs=tr%(6*MR),x=rx+((fs%6)+mr())*rw/6,y=ry+3+((fs/6|0)+mr())*(rh-5)/MR,mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk]||lvl[mk]||stair[mk]||G.mclr&&G.mclr[mk])continue;
+    const bk=gHgt(x,y)<-.45&&mr()<.6,w=bk?6+mr()*3.5:3.5+mr()*4;if(x-w*FMIST.spread<rx+4||x+w*FMIST.spread>rx+rw-4)continue;/* kept clear of the wood's edge, or it's cut off in a straight line there */G.mist.push({x,y,pz:bk?1:0,w,d:bk?2.6+mr()*1.6:1.6+mr()*1.8,ph:mr()*9,a:(bk?1.25+mr()*.5:.5+mr()*.45)*Math.max(.4,Math.min(1.6,AM)),sd:mr()<.5?1:-1});q++}
   gMistPoison(G)}
 /* which banks lie on poisoned ground, and a few more on the water itself (ponds, the stream); set up once with the map */
 function gMistPoison(G){const wetAt=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);return i>=0&&j>=0&&i<W&&j<H&&G.wet&&G.wet[i+j*W]};
@@ -108,7 +108,7 @@ function fmTiltDraw(gl,Mx,bx,by,UX,UY,UZ){const G=TGL,F=fmProg(gl);if(F.bad)retu
 function fmEdge(vx,vy,on){const R=FMIST.edgeR;let d=R;for(let j=Math.floor(vy-R);j<Math.ceil(vy+R);j++)for(let i=Math.floor(vx-R);i<Math.ceil(vx+R);i++){const ax=Math.max(i-vx,0,vx-i-1),ay=Math.max(j-vy,0,vy-j-1),q=Math.hypot(ax,ay);if(q<d&&!(on(i+.5,j+.5)&&gInMap(i+.5,j+.5)))d=q}return FMIST.edge*(1-d/R)**1.5}
 function msGround(M){const L=LDG,fk=Math.floor(M.x)+Math.floor(M.y)*W,eb=L?L.E[fk]:0,c=new Map();
   return(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=W||j>=H)return 0;const k=i+j*W;let v=c.get(k);
-    if(v===undefined){const s=solid[k];v=!(s===1||s===4||s===6||s===7||s===12)&&!(L&&(L.F[k]||L.E[k]!==eb));c.set(k,v)}return v}}
+    if(v===undefined){const s=solid[k];v=!(s===1||s===4||s===6||s===7||s===12)&&!(L&&(L.F[k]||L.E[k]!==eb))&&!(gard&&gard.mclr&&gard.mclr[k])/* painted clear (the editor's Clear mist brush): the bank thins away round it as at a wall */;c.set(k,v)}return v}}
 /* what's drawn after a bank wipes the bank's mask under it: drawImage on the world's canvases is followed into the mask (only where a bank is) */
 function msHook(){if(msHook.d)return;const C=CanvasRenderingContext2D.prototype,O=C.drawImage;msHook.d=1;
   C.drawImage=function(im,...a){O.apply(this,[im,...a]);if(MM.on&&MM.fn===draw.fn&&this.canvas&&this.canvas.width===cv.width&&this.canvas.height===cv.height&&this!==MM.g&&!(typeof CMK!=='undefined'&&CMK&&this===CMK.g)&&!(im&&im.width>=cv.width&&im.height>=cv.height))msErase(this,im,a)}}

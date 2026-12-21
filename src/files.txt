@@ -245,5 +245,8 @@ pub/talk-overlay.js
 pub/cart-ride.js
 studio/studio.js
 editor/editor.js
+editor/ed-store.js
+editor/ed-panels.js
+editor/ed-assets.js
 debug/frame-guard.js
 core/boot.js

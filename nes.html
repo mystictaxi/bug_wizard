@@ -2615,7 +2615,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'9c7445b3',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'da61f3b0',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -9773,9 +9773,9 @@ const FMIST={edge:.8/* near a wall the mist thins away (fmEdge) */,edgeR:2.5,lag
 function fmOn(G){return NESA&&G.forest&&!G.crag&&!G.road}
 /* the forest's banks: spread evenly over the whole wood (a 6-wide grid of slots), deeper and wider in its hollows; their own random
    stream, so turning them on or off never moves anything else in the wood. Then the poisoned ones are marked (gMistPoison) */
-function msForest(G){const[rx,ry,rw,rh]=G.rect,MR=Math.round(6*G.fs),mq=Math.round(6*MR*FMIST.many),mr=gRng(G.trees.slice(0,6).reduce((a,T)=>a*31+T.x*7+T.y,4111)>>>0);G.mist=G.mist||[];
-  for(let q=0,tr=0;q<mq&&tr<mq*20;tr++){const fs=tr%(6*MR),x=rx+((fs%6)+mr())*rw/6,y=ry+3+((fs/6|0)+mr())*(rh-5)/MR,mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk]||lvl[mk]||stair[mk])continue;
-    const bk=gHgt(x,y)<-.45&&mr()<.6,w=bk?6+mr()*3.5:3.5+mr()*4;if(x-w*FMIST.spread<rx+4||x+w*FMIST.spread>rx+rw-4)continue;/* kept clear of the wood's edge, or it's cut off in a straight line there */G.mist.push({x,y,pz:bk?1:0,w,d:bk?2.6+mr()*1.6:1.6+mr()*1.8,ph:mr()*9,a:bk?1.25+mr()*.5:.5+mr()*.45,sd:mr()<.5?1:-1});q++}
+function msForest(G){const MI=G.pm&&G.pm.mist||{};if(MI.on===0){G.mist=G.mist||[];return}/* a painted map's own setting (the editor's Map settings): mist off, or thicker or thinner */const AM=MI.amt==null?1:MI.amt;const[rx,ry,rw,rh]=G.rect,MR=Math.round(6*G.fs),mq=Math.round(6*MR*FMIST.many*Math.min(1.4,AM)),mr=gRng(G.trees.slice(0,6).reduce((a,T)=>a*31+T.x*7+T.y,4111)>>>0);G.mist=G.mist||[];
+  for(let q=0,tr=0;q<mq&&tr<mq*20;tr++){const fs=tr%(6*MR),x=rx+((fs%6)+mr())*rw/6,y=ry+3+((fs/6|0)+mr())*(rh-5)/MR,mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk]||lvl[mk]||stair[mk]||G.mclr&&G.mclr[mk])continue;
+    const bk=gHgt(x,y)<-.45&&mr()<.6,w=bk?6+mr()*3.5:3.5+mr()*4;if(x-w*FMIST.spread<rx+4||x+w*FMIST.spread>rx+rw-4)continue;/* kept clear of the wood's edge, or it's cut off in a straight line there */G.mist.push({x,y,pz:bk?1:0,w,d:bk?2.6+mr()*1.6:1.6+mr()*1.8,ph:mr()*9,a:(bk?1.25+mr()*.5:.5+mr()*.45)*Math.max(.4,Math.min(1.6,AM)),sd:mr()<.5?1:-1});q++}
   gMistPoison(G)}
 /* which banks lie on poisoned ground, and a few more on the water itself (ponds, the stream); set up once with the map */
 function gMistPoison(G){const wetAt=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);return i>=0&&j>=0&&i<W&&j<H&&G.wet&&G.wet[i+j*W]};
@@ -9870,7 +9870,7 @@ function fmTiltDraw(gl,Mx,bx,by,UX,UY,UZ){const G=TGL,F=fmProg(gl);if(F.bad)retu
 function fmEdge(vx,vy,on){const R=FMIST.edgeR;let d=R;for(let j=Math.floor(vy-R);j<Math.ceil(vy+R);j++)for(let i=Math.floor(vx-R);i<Math.ceil(vx+R);i++){const ax=Math.max(i-vx,0,vx-i-1),ay=Math.max(j-vy,0,vy-j-1),q=Math.hypot(ax,ay);if(q<d&&!(on(i+.5,j+.5)&&gInMap(i+.5,j+.5)))d=q}return FMIST.edge*(1-d/R)**1.5}
 function msGround(M){const L=LDG,fk=Math.floor(M.x)+Math.floor(M.y)*W,eb=L?L.E[fk]:0,c=new Map();
   return(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=W||j>=H)return 0;const k=i+j*W;let v=c.get(k);
-    if(v===undefined){const s=solid[k];v=!(s===1||s===4||s===6||s===7||s===12)&&!(L&&(L.F[k]||L.E[k]!==eb));c.set(k,v)}return v}}
+    if(v===undefined){const s=solid[k];v=!(s===1||s===4||s===6||s===7||s===12)&&!(L&&(L.F[k]||L.E[k]!==eb))&&!(gard&&gard.mclr&&gard.mclr[k])/* painted clear (the editor's Clear mist brush): the bank thins away round it as at a wall */;c.set(k,v)}return v}}
 /* what's drawn after a bank wipes the bank's mask under it: drawImage on the world's canvases is followed into the mask (only where a bank is) */
 function msHook(){if(msHook.d)return;const C=CanvasRenderingContext2D.prototype,O=C.drawImage;msHook.d=1;
   C.drawImage=function(im,...a){O.apply(this,[im,...a]);if(MM.on&&MM.fn===draw.fn&&this.canvas&&this.canvas.width===cv.width&&this.canvas.height===cv.height&&this!==MM.g&&!(typeof CMK!=='undefined'&&CMK&&this===CMK.g)&&!(im&&im.width>=cv.width&&im.height>=cv.height))msErase(this,im,a)}}
@@ -10165,6 +10165,10 @@ const PM_CH={'.':0,w:1,c:2,p:3},PM_KEY='.wcp',PM_M=6/* tiles of wall round a pai
 const PM={trees:[0,1/95,1/1500,0]/* trees per tile by area (woods, clearing) */,edge:.35/* the edge grows out a little past the painted tiles */,wob:.8/* how much the edge wanders (tiles) */,rim:1/6/* trees per tile of edge */};
 function pmDecode(s,n){const Z=new Uint8Array(n),re=/([.a-z])(\d*)/g;let i=0,m;while(i<n&&(m=re.exec(s||''))){const c=m[2]?+m[2]:1;Z.fill(PM_CH[m[1]]||0,i,Math.min(n,i+c));i+=c}return Z}
 function pmEncode(Z){let s='',i=0;while(i<Z.length){let j=i;while(j<Z.length&&Z[j]===Z[i])j++;s+=PM_KEY[Z[i]]+(j-i>1?j-i:'');i=j}return s}
+// any layer of small numbers (0-51), one a tile, run-length coded: a letter for the value (a=0 .. z=25, A=26 .. Z=51), then how many ("a120c3b")
+const PM_RL='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function pmRle(A){let s='',i=0;while(i<A.length){let j=i;while(j<A.length&&A[j]===A[i])j++;s+=PM_RL[Math.min(51,A[i])]+(j-i>1?j-i:'');i=j}return s}
+function pmUnrle(s,n){const Z=new Uint8Array(n),re=/([a-zA-Z])(\d*)/g;let i=0,m;while(i<n&&(m=re.exec(s||''))){const c=m[2]?+m[2]:1;Z.fill(Math.max(0,PM_RL.indexOf(m[1])),i,Math.min(n,i+c));i+=c}return Z}
 // points every .25 tiles along a drawn line
 function pmSamples(p){const S=[];for(let i=0;i+1<p.length;i++){const[a,b]=p[i],[c,d]=p[i+1],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/.25));for(let s=0;s<n;s++)S.push([a+(c-a)*s/n,b+(d-b)*s/n])}if(p.length)S.push(p[p.length-1]);return S}
 // signed distance (tiles, + inside) from a mask, smoothed so corners round off; B: grows the shape by this, wob: noise on the edge
@@ -10180,7 +10184,7 @@ function pmF(x,y,F){F=F||gard.edgeF;const fx=x-.5,fy=y-.5,i=Math.max(0,Math.min(
   return(F[k]*(1-u)+F[k+1]*u)*(1-v)+(F[k+W]*(1-u)+F[k+W+1]*u)*v}
 function pmN(x,y,F){const e=.3,gx=pmF(x+e,y,F)-pmF(x-e,y,F),gy=pmF(x,y+e,F)-pmF(x,y-e,F),l=Math.hypot(gx,gy)||1;return[gx/l,gy/l]}
 // gardenLayout's forest, painted: the trails drawn, the wood's edge round what's painted (lay: puts a trail tile down)
-function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=G.pz=pmDecode(P.z,N);G.pm=P;
+function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=G.pz=pmDecode(P.z,N);G.pm=P;G.pL={};for(const k in P.L||{})G.pL[k]=pmUnrle(P.L[k],N)/* the editor's painted layers (src/editor/ed-panels.js ED_LAY) */;G.mclr=G.pL.mc||null;
   const xs=new Float32Array(H).fill(G.cx);for(const Ln of P.lines||[]){if(Ln.k!=='trail'||!Ln.p||Ln.p.length<2)continue;
     for(const[x,y]of pmSamples(Ln.p)){xs[Math.max(0,Math.min(H-1,Math.floor(y)))]=x;for(let b=-1.5;b<=1.5;b+=.5)for(let a=-1.5;a<=1.5;a+=.5){const d=Math.hypot(a,b);if(d>1.6||d>1.1&&rn()<.5)continue;lay(Math.floor(x+a),Math.floor(y+b))}}}
   G.trailX=y=>xs[Math.max(0,Math.min(H-1,Math.floor(y)))];/* the trail's x on a row (the stream and fountain templates ask) */
@@ -15887,7 +15891,7 @@ function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis
   const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else if(PUBM&&PUB&&PUB.hideP){if(!PUB.masked&&!PUB.slump)add(P.x+.3,P.y-.9,.9,.1+PUB.ember*.2,'255,140,60')/* the pipe's ember, not the torch */}else add(LX,LY,(firing?3.6:2.4)+(NESA&&firing||CRM?0:Math.random()*(firing?1:.4)),firing?.85:.55,'255,140,50',null,NESA&&firing);/* nes: firing lifts the dark steadily, no flashing warm disc round the player */if(!CANDLE()&&FJ.tip&&!isSolid(Math.floor(FJ.tip.x),Math.floor(FJ.tip.y)))add(FJ.tip.x,FJ.tip.y,NESA?2.4:2.2+Math.random()*.6,.5+.1*(P.flame-1)/7,'255,140,50',null,NESA);// small lights (torches, glows) only count when the player can see the source itself: a torch on the far face of a wall stays dark
   for(let q=Ls.length-1;q>=0;q--){const l=Ls[q];if(l[2]>=4)continue;const dx=P.x-l[0],dy=P.y-l[1],d=Math.hypot(dx,dy)||1,m=Math.min(.6,d)/d;if(!sightClr(P.x,P.y,l[0]+dx*m,l[1]+dy*m))Ls.splice(q,1)}
   if(CEYE)Ls.push([CEYE.x,CEYE.y,CINEL.R*(CEYE.open?3:.8)/* out of doors it reaches up what it looks at (a tower's top is many tiles up) */,CINEL.I*CEYE.f,'255,140,50',null,1,1]);/* a scene's camera torch: walls and props take it (its hole in the dark is cut below, like yours) */if(STUDIO)studioLights(Ls);lastLs=Ls;const tr=PUBM&&PUB&&PUB.hideP?10.5:CANDLE()?candleR()+Math.sin(t*7)*.12+Math.sin(t*17)*.08+(Math.random()-.5)*.15:(NESA?NTR:12.5)+(firing?(NESA?1.6:1.6+Math.random()*.6):0)+(CRM?Math.sin(t*3)*.15:Math.sin(t*11)*.3+Math.sin(t*27)*.2+(Math.random()-.5)*.6),px=X(LX)+shx,py=Y(LY)+shy;lastTr=tr;
-  lx.setTransform(1,0,0,1,0,0);lx.clearRect(0,0,lc.width,lc.height);lx.setTransform(dpr,0,0,dpr,0,0);lx.globalCompositeOperation='source-over';{const g0=lx.createLinearGradient(0,0,0,VH);if(CYM){g0.addColorStop(0,'rgba(2,6,22,1)');g0.addColorStop(1,'rgba(1,3,12,1)')}/* outdoors: the moon lifts the dark everywhere */else if(NESA){g0.addColorStop(0,'rgba(2,6,22,1)');g0.addColorStop(1,'rgba(1,3,12,1)')}/* nes: the same dark as outside; past the torch's dithered rim it all goes to black anyway *//* nes: a neutral dark, so a teal tuft stays teal and a violet one violet in the moonlight */else{g0.addColorStop(0,'rgba(2,6,24,1)');g0.addColorStop(.5,'rgba(2,0,8,1)');g0.addColorStop(1,'rgba(0,0,0,1)')}lx.fillStyle=g0}lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
+  lx.setTransform(1,0,0,1,0,0);lx.clearRect(0,0,lc.width,lc.height);lx.setTransform(dpr,0,0,dpr,0,0);lx.globalCompositeOperation='source-over';{const g0=lx.createLinearGradient(0,0,0,VH);if(CYM){g0.addColorStop(0,'rgba(2,6,22,1)');g0.addColorStop(1,'rgba(1,3,12,1)')}/* outdoors: the moon lifts the dark everywhere */else if(NESA){g0.addColorStop(0,'rgba(2,6,22,1)');g0.addColorStop(1,'rgba(1,3,12,1)')}/* nes: the same dark as outside; past the torch's dithered rim it all goes to black anyway *//* nes: a neutral dark, so a teal tuft stays teal and a violet one violet in the moonlight */else{g0.addColorStop(0,'rgba(2,6,24,1)');g0.addColorStop(.5,'rgba(2,0,8,1)');g0.addColorStop(1,'rgba(0,0,0,1)')}lx.fillStyle=g0}lx.globalAlpha=1-Math.min(1,FOM&&gard&&gard.pm&&gard.pm.moon||0)*.55/* a painted map's moonlight (the editor's Map settings) lifts the dark everywhere */;lx.fillRect(0,0,VW,VH);lx.globalAlpha=1;lx.globalCompositeOperation='destination-out';
   const poly=lastPoly=visPoly(LX,LYF,tr*(TLD.on?1+TLD.of:1));/* kept: the tilted view shades its walls by it (tglShadow) */lx.save();lx.beginPath();poly.forEach(([x,y],k)=>k?lx.lineTo(X(x)+shx,Y(y-PLIFT)+shy):lx.moveTo(X(x)+shx,Y(y-PLIFT)+shy));lx.closePath();lx.clip();
   const R0=tr*TS;if(TLD.on){/* tilted: the pool is an egg, reaching further the way he looks, less to the sides and toward the camera (tdist) */lx.translate(px,py);lx.transform(TLD.fy/TLD.sl,-TLD.fx/TLD.sl,TLD.fx,TLD.fy,0,0)}let g=TLD.on?lx.createRadialGradient(0,0,0,0,TLD.of*R0,R0):lx.createRadialGradient(px,py,0,px,py,R0);for(const[o,v]of[[0,1],[.18,.95],[.38,.6],[.6,.25],[.8,.08],[1,0]])g.addColorStop(o,`rgba(0,0,0,${dkLift(v).toFixed(3)})`);lx.fillStyle=g;if(TLD.on)lx.fillRect(-2*R0,-2*R0,4*R0,4*R0);else lx.fillRect(px-R0,py-R0,R0*2,R0*2);lx.restore();
   if(CEYE){const cx=X(CEYE.x)+shx,cy=Y(CEYE.y)+shy,cr=CINEL.R*TS,cp=cinePoly(),a=CEYE.f;lx.save();lx.beginPath();cp.forEach(([x,y],k)=>k?lx.lineTo(X(x)+shx,Y(y)+shy):lx.moveTo(X(x)+shx,Y(y)+shy));lx.closePath();lx.clip();
@@ -17139,7 +17143,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
 //   Ctrl+Z / Ctrl+Y undo, redo     P play (Shift+P from the cursor), Esc in the game comes back here
 const ED_KEY='bw_editor_map',ED_SIZES=[['Small',48,48],['Medium',64,96],['Long',72,180]],ED_BR=[1,2,3,5,8,12];
 const ED_COL={0:'#0b0c0a',1:'#2d5a2a',2:'#7a9a48',3:'#2f5f9a'},ED_LINE={trail:'#c9a46a',stream:'#b8cc48'};
-const ED_TOOLS=[['select','Select','V'],['tree','Tree','G'],['rock','Rock','B'],['woods','Woods','1'],['clearing','Clearing','2'],['pond','Pond','3'],['erase','Erase','E'],['trail','Trail','T'],['stream','Stream','S'],['start','Start','X'],['camp','Camp','C']];
+const ED_TOOLS=[['select','Select','V'],['tree','Tree','G'],['rock','Rock','B'],['woods','Woods','1'],['clearing','Clearing','2'],['pond','Pond','3'],['erase','Erase','E'],['trail','Trail','T'],['stream','Stream','S'],['start','Start','X'],['camp','Camp','C'],['mistc','Clear mist','M']];
 window.EDV={on:0,z:1};/* on only while the real view's picture is being drawn (read by resize, viewRect, the CRT pass and the main loop) */
 const ED={real:0,fill:null,sel:null,fillT:0,on:false,doc:null,Z:null,tool:'woods',br:2,zoom:6,ox:0,oy:0,undo:[],redo:[],line:null,drag:null,hover:null,play:false,dirty:0};
 function edNew(w,h,name){const W0=w+2*PM_M,H0=h+2*PM_M,Z=new Uint8Array(W0*H0);
@@ -17149,11 +17153,12 @@ function edNew(w,h,name){const W0=w+2*PM_M,H0=h+2*PM_M,Z=new Uint8Array(W0*H0);
     regions:[{id:'forest',name:'Forest',kind:'room',grade:'outer',role:'forest',wing:'forest',rot:0,out:1,floor:'turf',rects:[[PM_M,PM_M,w,h]]}],
     ground:[],doors:[],stairs:[],drop:[],piles:[],grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0},
     paint:{v:1,seed:1+Math.floor(Math.random()*99999),z:pmEncode(Z),lines:[]}}}
-function edLoad(doc){ED.fill=null;ED.sel=null;if(!doc||!doc.W||!doc.H||!doc.paint)throw new Error('not an editor map');ED.doc=doc;ED.Z=pmDecode(doc.paint.z,doc.W*doc.H);doc.paint.lines=doc.paint.lines||[];ED.undo=[];ED.redo=[];ED.line=null;edFit();edDraw()}
-function edSave(){const d=ED.doc;d.paint.z=pmEncode(ED.Z);try{localStorage.setItem(ED_KEY,JSON.stringify(d))}catch(e){}}
-function edSnap(){return{z:ED.Z.slice(),lines:JSON.stringify({l:ED.doc.paint.lines,e:ED.doc.paint.edits||null}),start:ED.doc.start.slice(),supply:ED.doc.supply.slice()}}
+function edLoad(doc){ED.fill=null;ED.sel=null;if(!doc||!doc.W||!doc.H||!doc.paint)throw new Error('not an editor map');ED.doc=doc;ED.Z=pmDecode(doc.paint.z,doc.W*doc.H);doc.paint.lines=doc.paint.lines||[];edLayLoad();edAssetsLoad&&edAssetsLoad();ED.undo=[];ED.redo=[];ED.line=null;edFit();edDraw()}
+function edSave(){const d=ED.doc;if(!d)return;d.paint.z=pmEncode(ED.Z);edLaySave();edsSave(d)}
+const ED_SNAPK=['lines','edits','items','mist','moon'];/* what Undo puts back besides the areas and the layers (images aren't undone) */
+function edSnap(){const d=ED.doc,p=d.paint,o={};for(const k of ED_SNAPK)if(p[k]!=null)o[k]=p[k];return{z:ED.Z.slice(),lay:Object.fromEntries(ED_LAY.map(k=>[k,ED.lay[k].slice()])),p:JSON.stringify(o),W:d.W,H:d.H,reg:JSON.stringify(d.regions),start:d.start.slice(),supply:d.supply.slice()}}
 function edPush(){ED.undo.push(edSnap());if(ED.undo.length>80)ED.undo.shift();ED.redo=[]}
-function edRestore(s){ED.Z=s.z;const q=JSON.parse(s.lines);ED.doc.paint.lines=q.l;if(q.e)ED.doc.paint.edits=q.e;else delete ED.doc.paint.edits;ED.sel=null;ED.doc.start=s.start;ED.doc.supply=s.supply;edChanged()}
+function edRestore(s){const d=ED.doc,p=d.paint;ED.Z=s.z;ED.lay=s.lay;const q=JSON.parse(s.p);for(const k of ED_SNAPK){if(q[k]!=null)p[k]=q[k];else delete p[k]}p.lines=p.lines||[];if(d.W!==s.W||d.H!==s.H){d.W=s.W;d.H=s.H;edFit()}d.regions=JSON.parse(s.reg);ED.sel=null;d.start=s.start;d.supply=s.supply;edChanged()}
 function edUndo(r){const A=r?ED.redo:ED.undo,B=r?ED.undo:ED.redo;if(!A.length)return;B.push(edSnap());edRestore(A.pop())}
 function edChanged(pc){clearTimeout(ED.dirty);ED.dirty=setTimeout(edSave,300);if(pc&&!ED.real)return edDraw();/* a piece edit: the fill stands, the edit is drawn as it is (the real view's picture is drawn again) */if(ED.fill)ED.fill.old=1;clearTimeout(ED.fillT);ED.fillT=setTimeout(()=>{if(ED.on&&!ED.drag)edFill()},450);edDraw()}
 // ---- the fill: the game lays the map out (the same code as Play, same seed) and the editor draws what it laid
@@ -17179,6 +17184,11 @@ function edUI(){if(document.getElementById('ed'))return;const st=document.create
   #ed .sep{width:1px;height:24px;background:#3a3f50;margin:0 4px}#ed input#edName{width:150px}#edWrap{flex:1;position:relative;overflow:hidden}#edC{position:absolute;left:0;top:0;width:100%;height:100%;cursor:crosshair}
   #edHelp{padding:4px 8px;background:#1a1c22;border-top:1px solid #2a2d38;color:#8b90a4;font-size:12px;display:flex;gap:14px;flex-wrap:wrap}#edMsg{color:#e8c870}
   #edBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1a1c22;border:1px solid #3a3f50;border-radius:8px;padding:12px;width:min(560px,92vw);display:flex;flex-direction:column;gap:8px}
+  #edSide{position:absolute;right:8px;top:8px;bottom:8px;width:280px;overflow:auto;background:#1a1c22ee;border:1px solid #3a3f50;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}#edSide[hidden]{display:none}
+  #edSide .hd{display:flex;justify-content:space-between;align-items:center}#edSide label{display:flex;flex-direction:column;gap:3px}#edSide .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#edSide input[type=number]{width:64px}
+  #edSide .note{margin:0;color:#8b90a4;font-size:11px}#edSide .list{display:flex;flex-direction:column;gap:3px}#edSide .it{display:flex;gap:4px}#edSide .it button:first-child{flex:1;text-align:left}#edSide .it.cur button:first-child{border-color:#c9a14a}#edSide i{opacity:.55;margin-left:6px;font-style:normal}
+  #edSide table.lay td,#edSide table.lay th{padding:2px 6px;text-align:left}#edSide .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#edSide .grid button{padding:2px;display:flex;flex-direction:column;align-items:center;font-size:10px}#edSide .grid button.on{outline:2px solid #c9a14a}#edSide .grid img,#edSide .grid canvas{width:52px;height:52px;image-rendering:pixelated;object-fit:contain}
+  #edKeys{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1a1c22;border:1px solid #3a3f50;border-radius:8px;padding:12px;max-height:80%;overflow:auto}#edKeys td{padding:2px 8px}#edKeys kbd{background:#262a35;border:1px solid #3a3f50;border-radius:4px;padding:1px 5px}
   #edBox textarea{height:220px;background:#0f1014;color:#cfd3e0;border:1px solid #3a3f50;border-radius:5px;font:11px/1.3 monospace}#edBox[hidden]{display:none}#edBox .row{display:flex;gap:6px;justify-content:flex-end}
   `;
   document.head.appendChild(st);const d=document.createElement('div');d.id='ed';d.hidden=true;
@@ -17186,19 +17196,19 @@ function edUI(){if(document.getElementById('ed'))return;const st=document.create
     <button data-b="-1" title="Smaller brush">−</button><span id="edBr"></span><button data-b="1" title="Bigger brush">+</button><span class="sep"></span>
     <button id="edDel" title="Remove the selected tree or rock (Delete)">Remove</button><button id="edUndo" title="Undo (Ctrl+Z)">Undo</button><button id="edRedo" title="Redo (Ctrl+Y)">Redo</button><span class="sep"></span>
     <button id="edReal" title="The game's own graphics (Tab)">Real view<i>Tab</i></button><span class="sep"></span><button id="edPlay" class="on" title="Play (P)">▶ Play<i>P</i></button><button id="edSeed" title="Fill it again a different way">New fill</button><span class="sep"></span>
-    <select id="edSize">${ED_SIZES.map(([n,w,h],i)=>`<option value="${i}"${i===1?" selected":""}>${n} ${w}×${h}</option>`).join('')}</select><button id="edNewB">New</button>
+    <button data-side="maps">Maps</button><button data-side="map">Map settings</button><button data-side="layers">Layers</button>${ED_SIDEB.map(([k,n])=>`<button data-side="${k}">${n}</button>`).join('')}<button id="edKeysB" title="Every key (?)">?</button>
     <button id="edExp">Export</button><button id="edImp">Import</button><button id="edClose">Close</button></div>
-    <div id="edWrap"><canvas id="edC"></canvas><div id="edBox" hidden><b id="edBoxT"></b><textarea id="edTxt" spellcheck="false"></textarea><div class="row"><button id="edFile">Open a file…</button><button id="edDl">Download</button><button id="edCopy">Copy</button><button id="edOk">Load it</button><button id="edCan">Close</button></div></div></div>
+    <div id="edWrap"><canvas id="edC"></canvas><div id="edSide" hidden></div><div id="edBox" hidden><b id="edBoxT"></b><textarea id="edTxt" spellcheck="false"></textarea><div class="row"><button id="edFile">Open a file…</button><button id="edDl">Download</button><button id="edCopy">Copy</button><button id="edOk">Load it</button><button id="edCan">Close</button></div></div></div>
     <div id="edHelp"><span>Left drag paint · Shift+drag a rectangle · wheel zoom · right drag pan</span><span>Lines: click points, double-click ends</span><span>Erase: click a tree, rock or line to remove it; drag over ground to clear it back to the wood's wall</span><span>Select: drag a tree or rock · Delete removes it · L changes its look</span><span id="edMsg"></span><span id="edPos"></span></div>`;
   document.body.appendChild(d);const $=id=>document.getElementById(id),cv=$('edC');
-  $('edBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)edTool(b.dataset.t);else if(b.dataset.b)edBrush(+b.dataset.b);else if(b.id==='edDel'){if(ED.sel){edPush();edDelete(ED.sel);ED.sel=null;edChanged(1)}else edMsg('Select a tree or rock first (V), or use Erase (E)')}else if(b.id==='edUndo')edUndo();else if(b.id==='edRedo')edUndo(1);
+  $('edSide').addEventListener('click',edSideClick);$('edSide').addEventListener('input',edSideInput);$('edSide').addEventListener('change',edSideInput);
+  $('edBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.side){if(b.dataset.side==='maps')edMapsRefresh();edSide(b.dataset.side);return}if(b.id==='edKeysB')return edKeys();if(b.dataset.t)edTool(b.dataset.t);else if(b.dataset.b)edBrush(+b.dataset.b);else if(b.id==='edDel'){if(ED.sel){edPush();edDelete(ED.sel);ED.sel=null;edChanged(1)}else edMsg('Select a tree or rock first (V), or use Erase (E)')}else if(b.id==='edUndo')edUndo();else if(b.id==='edRedo')edUndo(1);
     else if(b.id==='edPlay')edPlay();else if(b.id==='edReal')edReal(!ED.real);else if(b.id==='edSeed'){edPush();ED.doc.paint.seed=1+Math.floor(Math.random()*99999);edChanged();edMsg('New fill: the next Play lays it out a different way')}
-    else if(b.id==='edNewB'){const[n,w,h]=ED_SIZES[+$('edSize').value];if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Replace this map?';clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.arm;b.textContent='New'},3000);return}/* a second click within 3 s: no popups (the artifact viewer blocks them) */delete b.dataset.arm;b.textContent='New';edLoad(edNew(w,h));edSave();edMsg(n+' map started')}
     else if(b.id==='edExp')edBox('exp');else if(b.id==='edImp')edBox('imp');else if(b.id==='edClose')edClose()});
   $('edName').addEventListener('input',e=>{ED.doc.name=e.target.value;edChanged()});
   $('edBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='edCan')$('edBox').hidden=true;else if(b.id==='edCopy'){$('edTxt').select();try{navigator.clipboard.writeText($('edTxt').value)}catch(_){document.execCommand('copy')}edMsg('Copied')}
     else if(b.id==='edDl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('edTxt').value],{type:'application/json'}));a.download=edFileName();a.click()}
-    else if(b.id==='edOk'){try{edPush();const u=ED.undo;edLoad(JSON.parse($('edTxt').value));ED.undo=u;edSave();$('edBox').hidden=true;edMsg('Map loaded')}catch(err){edMsg('That is not an editor map: '+err.message)}}
+    else if(b.id==='edOk'){try{edSave();const nd=JSON.parse($('edTxt').value);nd._id=edsId();edLoad(nd);edSave();edMapsRefresh();$('edBox').hidden=true;edMsg('Map loaded')}catch(err){edMsg('That is not an editor map: '+err.message)}}
     else if(b.id==='edFile'){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{$('edTxt').value=r.result};if(f.files[0])r.readAsText(f.files[0])};f.click()}});
   cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerdown',edDown);addEventListener('pointermove',edMove);addEventListener('pointerup',edUp);
   cv.addEventListener('dblclick',()=>edLineEnd());cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=edTile(e,1),z=Math.max(2,Math.min(40,ED.zoom*(e.deltaY<0?1.2:1/1.2)));const r=cv.getBoundingClientRect();ED.ox=e.clientX-r.left-x*z;ED.oy=e.clientY-r.top-y*z;ED.zoom=z;edDraw()},{passive:false});
@@ -17214,15 +17224,18 @@ function edFit(){const cv=document.getElementById('edC');if(!cv)return;const w=c
 function edTile(e,f){const cv=document.getElementById('edC'),r=cv.getBoundingClientRect(),x=(e.clientX-r.left-ED.ox)/ED.zoom,y=(e.clientY-r.top-ED.oy)/ED.zoom;return f?[x,y]:[Math.floor(x),Math.floor(y)]}
 function edInside(x,y){const d=ED.doc;return x>=PM_M&&y>=PM_M&&x<d.W-PM_M&&y<d.H-PM_M}
 const edZv=t=>({woods:1,clearing:2,pond:3,erase:0})[t];
-function edPaintAt(x,y){const R=ED.br/2,n=Math.ceil(R),v=edZv(ED.tool),W0=ED.doc.W;for(let b=-n;b<=n;b++)for(let a=-n;a<=n;a++){if(ED.br>1?a*a+b*b>R*R:a||b)continue;const xx=x+a,yy=y+b;if(edInside(xx,yy))ED.Z[xx+yy*W0]=v}}/* a round brush ED.br tiles across */
+const ED_LTOOLS={mistc:{k:'mc',v:()=>1,vis:'mc'}};/* brushes that paint a layer (ED.lay) instead of the areas; Alt held paints it back to 0. Later tools add theirs */
+const edIsBrush=t=>edZv(t)!=null||!!ED_LTOOLS[t];
+function edSet(x,y){if(!edInside(x,y))return;const k=x+y*ED.doc.W,L=ED_LTOOLS[ED.tool];if(L){if(edHid(L.vis)||edLock(L.vis))return;const v=ED.alt?0:L.v(x,y);if(L.set)L.set(k,v,x,y);else ED.lay[L.k][k]=v;return}ED.Z[k]=edZv(ED.tool)}
+function edPaintAt(x,y){const R=ED.br/2,n=Math.ceil(R);for(let b=-n;b<=n;b++)for(let a=-n;a<=n;a++){if(ED.br>1?a*a+b*b>R*R:a||b)continue;edSet(x+a,y+b)}}/* a round brush ED.br tiles across */
 function edStamp(x0,y0,x1,y1){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)edPaintAt(Math.round(x0+(x1-x0)*i/(n||1)),Math.round(y0+(y1-y0)*i/(n||1)))}
 // a line's next point: on the tile centres, the segment straight or at 45 degrees (the player's 8 facings)
 function edSnap8(p,x,y){x=Math.floor(x)+.5;y=Math.floor(y)+.5;if(!p)return[x,y];const dx=x-p[0],dy=y-p[1],ax=Math.abs(dx),ay=Math.abs(dy);if(ax>2*ay)return[x,p[1]];if(ay>2*ax)return[p[0],y];const m=Math.round((ax+ay)/2);return[p[0]+Math.sign(dx)*m,p[1]+Math.sign(dy)*m]}
 function edLineEnd(){const L=ED.line;ED.line=null;if(L&&L.p.length>=2){edPush();ED.doc.paint.lines.push(L);edChanged()}else edDraw()}
 function edNearLine(x,y){let best=-1,bd=1.2;ED.doc.paint.lines.forEach((L,i)=>{for(const[px,py]of pmSamples(L.p)){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i}}});return best}
-function edDown(e){const cv=document.getElementById('edC');cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=Math.floor(fy);
+function edDown(e){ED.alt=e.altKey;const cv=document.getElementById('edC');cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=Math.floor(fy);
   if(e.button===1||e.button===2||ED.space){ED.drag={pan:1,sx:e.clientX,sy:e.clientY,ox:ED.ox,oy:ED.oy};return}
-  const t=ED.tool;if(t==='select'){const p=edHit(fx,fy);ED.sel=p;if(p)ED.drag={piece:p,dx:fx-p.x,dy:fy-p.y};edDraw();return}
+  const t=ED.tool;if(ED_TOOLDOWN[t]&&ED_TOOLDOWN[t](e,fx,fy,x,y)!==false)return;if((t==='select'||t==='tree'||t==='rock')&&(edHid('pc')||edLock('pc')))return edMsg('Rocks, trees and props are hidden or locked (Layers)');if((t==='trail'||t==='stream')&&(edHid('ln')||edLock('ln')))return edMsg('Trails and streams are hidden or locked (Layers)');if((t==='start'||t==='camp')&&edLock('ev'))return edMsg('Marks are locked (Layers)');if(t==='select'){const p=edHit(fx,fy);ED.sel=p;if(p)ED.drag={piece:p,dx:fx-p.x,dy:fy-p.y};edDraw();return}
   if(t==='tree'||t==='rock'){if(!edInside(x,y))return;edPush();const E=edEdits(),RK=PM_ROCKS(),k=t==='tree'?'t':'r',v=Math.floor(Math.random()*(k==='t'?5:RK.length)),A={k,x,y,v};E.add.push(A);
     if(ED.fill){const p={...A,add:E.add.length-1};if(k==='r'){p.w=RK[v][1];p.d=RK[v][2];ED.fill.rocks.push(p)}else ED.fill.trees.push(p);ED.sel=p}edChanged(1);return}
   if(t==='trail'||t==='stream'){if(!edInside(x,y))return;if(!ED.line)ED.line={k:t,p:[]};const L=ED.line,q=edSnap8(L.p[L.p.length-1],fx,fy);const last=L.p[L.p.length-1];if(!last||last[0]!==q[0]||last[1]!==q[1])L.p.push(q);edDraw();return}
@@ -17235,10 +17248,10 @@ function edMove(e){if(!ED.on)return;const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=
   if(D.mark){if(edInside(x,y)){ED.doc[D.mark==='start'?'start':'supply']=[x+.5,y+.5];edDraw()}return}
   if(D.rect){D.x1=x;D.y1=y;edDraw();return}if(D.erase||D.paint&&ED.tool==='erase'){const p=edHit(fx,fy);if(p){edDelete(p);if(ED.sel===p)ED.sel=null;edChanged(1)}if(D.erase)return}
   if(D.paint&&(x!==D.lx||y!==D.ly)){edStamp(D.lx,D.ly,x,y);D.lx=x;D.ly=y;edDraw()}}
-function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.erase)return;if(D.piece){if(D.A)edChanged(1);return}if(D.rect){const v=edZv(ED.tool),W0=ED.doc.W;for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++)if(edInside(x,y))ED.Z[x+y*W0]=v}if(!D.pan)edChanged();else edDraw()}
+function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.erase)return;if(D.piece){if(D.A)edChanged(1);return}if(D.rect){if(D.up)D.up(D);else for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++)edSet(x,y)}if(!D.pan)edChanged();else edDraw()}
 function edKey(e){if(!ED.on){if(ED.play&&e.key==='Escape'&&state!=='title'){e.preventDefault();e.stopImmediatePropagation();edBack()}return}
   if(e.target.closest&&e.target.closest('input,textarea,select')){e.stopImmediatePropagation();return}e.stopImmediatePropagation();const k=e.key.toLowerCase();
-  if(k==='tab'){e.preventDefault();edReal(!ED.real);return}
+  if(k==='tab'){e.preventDefault();edReal(!ED.real);return}if(e.key==='?'){edKeys();return}if(ED_KEYS[k]&&!e.ctrlKey&&!e.metaKey&&ED_KEYS[k](e)!==false)return;
   if(k===' '){ED.space=e.type!=='keyup';e.preventDefault();return}if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();edUndo(e.shiftKey)}else if(k==='y'){e.preventDefault();edUndo(1)}return}
   if((k==='delete'||k==='backspace')&&ED.sel){e.preventDefault();edPush();edDelete(ED.sel);ED.sel=null;edChanged(1);return}
   if(k==='l'&&ED.sel){edPush();const p=ED.sel,A=edOwn(p),RK=PM_ROCKS();A.v=p.v=((A.v||0)+1)%(p.k==='t'?10:RK.length);if(p.k==='r'){p.w=RK[p.v][1];p.d=RK[p.v][2]}edChanged(1);return}
@@ -17255,6 +17268,7 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
   if(F&&!RV){if(!F.img){const c=F.img=document.createElement('canvas');c.width=d.W;c.height=d.H;const cg=c.getContext('2d'),im=cg.createImageData(d.W,d.H),Q=im.data,TC=[null,[11,12,10,235],[47,95,154,255],[154,122,74,255],[90,70,48,255]];
       for(let k=0;k<d.W*d.H;k++){const c2=TC[F.T[k]];if(!c2)continue;Q.set(c2,k*4)}cg.putImageData(im,0,0)}g.globalAlpha=F.old?.45:1;g.drawImage(F.img,X(0),Y(0),d.W*z,d.H*z);g.globalAlpha=1}
   if(z>=7&&!RV){g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;g.beginPath();for(let x=PM_M;x<=d.W-PM_M;x++){g.moveTo(Math.round(X(x))+.5,Y(PM_M));g.lineTo(Math.round(X(x))+.5,Y(d.H-PM_M))}for(let y=PM_M;y<=d.H-PM_M;y++){g.moveTo(X(PM_M),Math.round(Y(y))+.5);g.lineTo(X(d.W-PM_M),Math.round(Y(y))+.5)}g.stroke()}
+  for(const f of ED_DRAW)f(g,X,Y,z,d,RV);
   g.strokeStyle='#5a5f70';g.strokeRect(X(PM_M),Y(PM_M),(d.W-2*PM_M)*z,(d.H-2*PM_M)*z);
   const line=(L,dash)=>{if(!L.p.length)return;g.strokeStyle=ED_LINE[L.k];g.lineWidth=Math.max(2,z*(L.k==='trail'?2.6:4));g.lineCap='round';g.lineJoin='round';g.globalAlpha=.85;g.setLineDash(dash?[z,z]:[]);g.beginPath();L.p.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();g.setLineDash([]);g.globalAlpha=1;
     g.fillStyle='#fff8';for(const[x,y]of L.p){g.fillRect(X(x)-2,Y(y)-2,4,4)}};
@@ -17268,11 +17282,11 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
   const mark=(p,c,t)=>{const x=X(p[0]),y=Y(p[1]),r=Math.max(6,z*.9);g.fillStyle=c;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#000';g.font=`700 ${Math.round(r*1.1)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+1)};
   mark(d.start,'#ffcf5a','▲');mark(d.supply,'#a8a0c8','C');
   const D=ED.drag;if(D&&D.rect){g.strokeStyle='#fff';g.setLineDash([4,3]);g.strokeRect(X(Math.min(D.x0,D.x1)),Y(Math.min(D.y0,D.y1)),(Math.abs(D.x1-D.x0)+1)*z,(Math.abs(D.y1-D.y0)+1)*z);g.setLineDash([])}
-  if(ED.hover&&edZv(ED.tool)!=null&&!D){const r=ED.br,[hx,hy]=ED.hover.map(Math.floor);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;g.beginPath();if(r<=1)g.rect(X(hx),Y(hy),z,z);else g.arc(X(hx+.5),Y(hy+.5),(r/2+.5)*z,0,7);g.stroke()}
+  if(ED.hover&&edIsBrush(ED.tool)&&!D){const r=ED.br,[hx,hy]=ED.hover.map(Math.floor);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;g.beginPath();if(r<=1)g.rect(X(hx),Y(hy),z,z);else g.arc(X(hx+.5),Y(hy+.5),(r/2+.5)*z,0,7);g.stroke()}
   for(const b2 of document.querySelectorAll('#edBar [data-t]'))b2.classList.toggle('on',b2.dataset.t===ED.tool);document.getElementById('edReal').classList.toggle('on',!!ED.real);document.getElementById('edBr').textContent='brush '+ED.br;
   const nm=document.getElementById('edName');if(document.activeElement!==nm)nm.value=d.name||''}
 // ---- open, close, play
-function edOpen(){edUI();if(!ED.doc){let doc=null;try{doc=JSON.parse(localStorage.getItem(ED_KEY)||'null')}catch(e){}try{edLoad(doc||edNew(64,96))}catch(e){edLoad(edNew(64,96))}}
+async function edOpen(){edUI();if(!ED.doc){let doc=null;try{doc=await edsLoadCur()}catch(e){}try{edLoad(doc||edNew(64,96))}catch(e){edLoad(edNew(64,96))}}
   ED.on=true;document.getElementById('ed').hidden=false;requestAnimationFrame(()=>{if(!ED.fitted){edFit();ED.fitted=1}edDraw();setTimeout(()=>{if(ED.on)edFill()},30)})}
 function edClose(){edSave();ED.on=false;document.getElementById('ed').hidden=true;if(/(^|[#&])editor\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
 function edPlay(here){if(ED.line)edLineEnd();edSave();const d=JSON.parse(JSON.stringify(ED.doc));if(here&&ED.hover){const[x,y]=ED.hover.map(Math.floor);if(edInside(x,y)&&ED.Z[x+y*d.W])d.start=[x+.5,y+.5]}
@@ -17294,6 +17308,100 @@ function edBake(){const MW=W*16,MH=H*16,out=document.createElement('canvas');out
     const sc=RETRO.cvs&&RETRO.cvs.style.display!=='none'?RETRO.cvs:cv,k=sc.width/VW;
     o.drawImage(sc,pd*k,pd*k,(cw-2*pd)*k,(ch-2*pd)*k,ox+pd,oy+pd,cw-2*pd,ch-2*pd)}
   return out}
+// MAP EDITOR STORAGE: every map kept in this browser's database (IndexedDB: room for images), a list of maps, and a project folder on disk.
+//   the database  'bw_editor': 'maps' {id -> map}, 'meta' {'cur' -> the open map's id}. The old single map in localStorage (bw_editor_map) moves in once.
+//   a project folder (Chrome/Edge with the game file opened from disk): the map as map.json and every image it carries as its own PNG under
+//   textures/ and pieces/ (map.json names them: "file":"textures/moss.png"); a PNG saved there by a paint program is read back in within two seconds.
+const EDS={db:null,ready:null,dir:null,stamp:{},watchT:0};
+function edsOpen(){if(EDS.ready)return EDS.ready;EDS.ready=new Promise(res=>{let rq;try{rq=indexedDB.open('bw_editor',1)}catch(e){return res(null)}
+    rq.onupgradeneeded=()=>{const d=rq.result;if(!d.objectStoreNames.contains('maps'))d.createObjectStore('maps');if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta')};
+    rq.onsuccess=()=>{EDS.db=rq.result;res(EDS.db)};rq.onerror=()=>res(null)});return EDS.ready}
+function edsTx(st,mode,fn){return edsOpen().then(d=>new Promise((res,rej)=>{if(!d)return rej(new Error('no database'));const t=d.transaction(st,mode),s=t.objectStore(st),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}))}
+const edsGet=(st,k)=>edsTx(st,'readonly',s=>s.get(k)),edsPut=(st,k,v)=>edsTx(st,'readwrite',s=>s.put(v,k)),edsDel=(st,k)=>edsTx(st,'readwrite',s=>s.delete(k));
+function edsAll(){return edsTx('maps','readonly',s=>s.getAll()).then(a=>(a||[]).sort((p,q)=>(q._t||0)-(p._t||0)))}
+function edsId(){return'm'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36)}
+// the map open last (or the old localStorage one, moved in)
+async function edsLoadCur(){try{const id=await edsGet('meta','cur');if(id){const d=await edsGet('maps',id);if(d)return d}
+    const old=JSON.parse(localStorage.getItem(ED_KEY)||'null');if(old&&old.paint){old._id=old._id||edsId();await edsPut('maps',old._id,old);await edsPut('meta','cur',old._id);return old}}catch(e){}
+  try{return JSON.parse(localStorage.getItem(ED_KEY)||'null')}catch(e){return null}}
+function edsSave(doc){doc._id=doc._id||edsId();doc._t=Date.now();edsPut('maps',doc._id,doc).then(()=>edsPut('meta','cur',doc._id)).catch(()=>{try{localStorage.setItem(ED_KEY,JSON.stringify(doc))}catch(e){edMsg('Could not save: the browser refused')}});if(EDS.dir)edsDirSave(doc)}
+// ---- the project folder
+function edsCanDir(){return!!window.showDirectoryPicker&&window.top===window}
+async function edsDirPick(){if(!edsCanDir()){edMsg('Folders work in Chrome or Edge with the game file opened from your computer (not inside the hosted page)');return}
+  try{const dir=await showDirectoryPicker({mode:'readwrite'});EDS.dir=dir;let doc=null;try{doc=await edsDirLoad(dir)}catch(e){}
+    if(doc){edLoad(doc);edMsg('Opened the map in folder "'+dir.name+'"')}else{await edsDirSave(ED.doc);edMsg('Saving this map into folder "'+dir.name+'"')}edsWatch()}catch(e){if(e.name!=='AbortError')edMsg('Folder: '+e.message)}}
+async function edsFile(dir,path,create){const ps=path.split('/');let d=dir;for(const p of ps.slice(0,-1))d=await d.getDirectoryHandle(p,{create});return d.getFileHandle(ps[ps.length-1],{create})}
+const edsB64=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+const edsUrl=f=>new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(f)});
+// every image in the map: [holder object, key, folder path]
+function edsImgs(doc){const A=doc.paint&&doc.paint.assets,L=[];if(!A)return L;const nm=s=>(s||'x').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+  for(const T of A.tex||[])(T.img||[]).forEach((u,i)=>L.push([T.img,i,'textures/'+nm(T.name)+(i?'-'+(i+1):'')+'.png']));
+  for(const Q of A.pieces||[]){L.push([Q,'img','pieces/'+nm(Q.name)+'.png']);if(Q.can)L.push([Q,'can','pieces/'+nm(Q.name)+'-canopy.png'])}return L}
+async function edsDirSave(doc){const dir=EDS.dir;if(!dir)return;try{const out=JSON.parse(JSON.stringify(doc));const I=edsImgs(out);
+    for(const[o,k,p]of I){const u=o[k];if(typeof u!=='string'||!u.startsWith('data:'))continue;if(EDS.stamp[p]!==u.length+':'+u.slice(-24)){const w=await(await edsFile(dir,p,true)).createWritable();await w.write(edsB64(u));await w.close();
+        const f=await(await edsFile(dir,p)).getFile();EDS.stamp[p]=u.length+':'+u.slice(-24);EDS.mt=EDS.mt||{};EDS.mt[p]=f.lastModified}o[k]={file:p}}
+    const w=await(await edsFile(dir,'map.json',true)).createWritable();await w.write(JSON.stringify(out,null,1));await w.close()}catch(e){edMsg('Folder save failed: '+e.message)}}
+async function edsDirLoad(dir){const f=await(await dir.getFileHandle('map.json')).getFile(),doc=JSON.parse(await f.text());EDS.mt={};
+  for(const[o,k]of edsImgs(doc)){const v=o[k];if(v&&v.file){const fh=await(await edsFile(dir,v.file)).getFile();o[k]=await edsUrl(fh);EDS.mt[v.file]=fh.lastModified;EDS.stamp[v.file]=o[k].length+':'+o[k].slice(-24)}}return doc}
+// a PNG changed on disk (saved from a paint program): read it back in and redraw
+function edsWatch(){clearInterval(EDS.watchT);EDS.watchT=setInterval(async()=>{if(!EDS.dir||!ED.doc||!ED.on)return;let ch=0;
+  for(const[o,k,p]of edsImgs(ED.doc)){try{const f=await(await edsFile(EDS.dir,p)).getFile();if(EDS.mt[p]&&f.lastModified>EDS.mt[p]){EDS.mt[p]=f.lastModified;o[k]=await edsUrl(f);EDS.stamp[p]=o[k].length+':'+o[k].slice(-24);ch++}}catch(e){}}
+  if(ch){edAssetsChanged();edMsg(ch+' picture'+(ch>1?'s':'')+' updated from the folder')}},2000)}
+// MAP EDITOR PANELS AND LAYERS: the side panel (maps list, map settings, layers, and the panels later tools add to ED_PANELS), the painted layers
+// beside the areas (ED.lay: one small number a tile each, saved run-length coded in paint.L), resizing a map, the shortcut sheet.
+const ED_LAY=['g','h','mc','pg','pr','pf','pm','es']/* ground texture, height, mist cleared, plants (grass, reeds, flowers, mushrooms), edge style */;
+const ED_VIS=[['g','Ground textures'],['pl','Plants'],['h','Height'],['mc','Mist'],['pc','Rocks, trees, props'],['ln','Trails and streams'],['bd','Buildings'],['ev','Marks']];
+const ED_PANELS={};/* name -> {title, html(), on(e)} */
+function edLayLoad(){const d=ED.doc,n=d.W*d.H,S=d.paint.L||{};ED.lay={};for(const k of ED_LAY)ED.lay[k]=pmUnrle(S[k]||'',n)}
+function edLaySave(){const d=ED.doc,S=d.paint.L={};for(const k of ED_LAY){const A=ED.lay&&ED.lay[k];if(A&&A.some(v=>v))S[k]=pmRle(A)}if(!Object.keys(S).length)delete d.paint.L}
+const edHid=k=>ED.hide&&ED.hide[k],edLock=k=>ED.lockL&&ED.lockL[k];
+// ---- the side panel
+function edSide(name){const el=document.getElementById('edSide');if(!el)return;if(!name||ED.side===name&&el.dataset.open){ED.side=null;el.hidden=true;delete el.dataset.open;edBarSync();return}
+  ED.side=name;el.hidden=false;el.dataset.open=1;edSideDraw();edBarSync()}
+function edSideDraw(){const el=document.getElementById('edSide'),P=ED_PANELS[ED.side];if(!el||!P||el.hidden)return;el.innerHTML=`<div class="hd"><b>${P.title}</b><button data-x="close">✕</button></div>`+P.html()}
+function edBarSync(){for(const b of document.querySelectorAll('#edBar [data-side]'))b.classList.toggle('on',b.dataset.side===ED.side)}
+function edSideClick(e){const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='close')return edSide(null);const P=ED_PANELS[ED.side];if(P&&P.on)P.on(b.dataset.x,b,e)}
+function edSideInput(e){const P=ED_PANELS[ED.side];if(P&&P.input)P.input(e.target)}
+const edEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+// ---- maps: every map in this browser
+ED_PANELS.maps={title:'Maps',html(){const L=ED.mapList||[];return`<div class="row"><select id="edNs">${ED_SIZES.map(([n,w,h],i)=>`<option value="${i}"${i===1?' selected':''}>${n} ${w}×${h}</option>`).join('')}</select><button data-x="new">New map</button></div>
+  <div class="row"><button data-x="dup">Duplicate this one</button><button data-x="folder">Project folder…</button></div>${EDS.dir?`<p class="note">Saving to folder “${edEsc(EDS.dir.name)}”</p>`:''}
+  <div class="list">${L.map(m=>`<div class="it${m._id===ED.doc._id?' cur':''}"><button data-x="open" data-id="${m._id}">${edEsc(m.name||'Untitled')}<i>${m.W-2*PM_M}×${m.H-2*PM_M}</i></button>${m._id===ED.doc._id?'':`<button data-x="del" data-id="${m._id}" title="Delete (click twice)">🗑</button>`}</div>`).join('')||'<p class="note">Loading…</p>'}</div>`},
+  on(x,b){if(x==='new'){edSave();const[n,w,h]=ED_SIZES[+document.getElementById('edNs').value];edLoad(edNew(w,h,'New '+n.toLowerCase()+' forest'));edSave();edMapsRefresh();edFill();edMsg('New map started')}
+    else if(x==='dup'){edSave();const d=JSON.parse(JSON.stringify(ED.doc));d._id=edsId();d.name=(d.name||'Map')+' copy';edLoad(d);edSave();edMapsRefresh();edMsg('Duplicated')}
+    else if(x==='open'){edSave();edsGet('maps',b.dataset.id).then(d=>{if(d){edLoad(d);edSave();edMapsRefresh();edFill()}})}
+    else if(x==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='🗑'},3000);return}edsDel('maps',b.dataset.id).then(edMapsRefresh)}
+    else if(x==='folder')edsDirPick().then(edSideDraw)}};
+function edMapsRefresh(){edsAll().then(L=>{ED.mapList=L;edSideDraw()}).catch(()=>{ED.mapList=[];edSideDraw()})}
+// ---- the map's own settings
+ED_PANELS.map={title:'Map settings',html(){const d=ED.doc,p=d.paint,mi=p.mist||{on:1,amt:1};return`<label>Name<input id="edSN" value="${edEsc(d.name)}"></label>
+  <label>Size (tiles)<span class="row"><input id="edSW" type="number" min="16" max="400" value="${d.W-2*PM_M}"> × <input id="edSH" type="number" min="16" max="400" value="${d.H-2*PM_M}"><button data-x="resize">Resize</button></span></label><p class="note">Resizing keeps the map centred; anything outside the new size is cut off (Undo brings it back).</p>
+  <label><input type="checkbox" id="edMO"${mi.on!==0?' checked':''}> Mist over the map</label><label>Mist thickness <input id="edMA" type="range" min="0.2" max="2" step="0.1" value="${mi.amt==null?1:mi.amt}"></label><p class="note">Paint where it's clear with the Clear mist brush (M).</p>
+  <label>Moonlight <input id="edML" type="range" min="0" max="1" step="0.05" value="${p.moon||0}"></label><p class="note">0: only the torch lights the ground. Higher: the moon lifts the dark everywhere.</p>`},
+  on(x){if(x==='resize'){const w=+document.getElementById('edSW').value,h=+document.getElementById('edSH').value;if(w>=16&&h>=16&&w<=400&&h<=400){edPush();edResize(w,h);edFit();edChanged();edSideDraw()}}},
+  input(t){const p=ED.doc.paint;if(t.id==='edSN'){ED.doc.name=t.value;edChanged(1)}else if(t.id==='edMO'||t.id==='edMA'){p.mist={on:document.getElementById('edMO').checked?1:0,amt:+document.getElementById('edMA').value};edChanged()}else if(t.id==='edML'){p.moon=+t.value;edChanged()}}};
+// ---- layers: hide or lock each kind of thing
+ED_PANELS.layers={title:'Layers',html(){return`<table class="lay"><tr><th></th><th>show</th><th>lock</th></tr>${ED_VIS.map(([k,n])=>`<tr><td>${n}</td><td><input type="checkbox" data-x="hide" data-k="${k}"${edHid(k)?'':' checked'}></td><td><input type="checkbox" data-x="lock" data-k="${k}"${edLock(k)?' checked':''}></td></tr>`).join('')}</table><p class="note">A hidden or locked layer can't be painted or picked.</p>`},
+  on(x,b){const k=b.dataset.k;if(x==='hide'){ED.hide=ED.hide||{};ED.hide[k]=!b.checked}else if(x==='lock'){ED.lockL=ED.lockL||{};ED.lockL[k]=b.checked}edDraw()}};
+// ---- resize: the map stays centred; everything placed moves with it
+function edResize(w,h){const d=ED.doc,W0=d.W,H0=d.H,W1=w+2*PM_M,H1=h+2*PM_M,dx=Math.round((W1-W0)/2),dy=Math.round((H1-H0)/2),mv=(A,def)=>{const B=new Uint8Array(W1*H1);if(def)B.fill(def);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const X1=x+dx,Y1=y+dy;if(X1>=0&&Y1>=0&&X1<W1&&Y1<H1)B[X1+Y1*W1]=A[x+y*W0]}return B};
+  ED.Z=mv(ED.Z);for(let y=0;y<H1;y++)for(let x=0;x<W1;x++)if(x<PM_M||y<PM_M||x>=W1-PM_M||y>=H1-PM_M)ED.Z[x+y*W1]=0;for(const k of ED_LAY)ED.lay[k]=mv(ED.lay[k]);
+  d.W=W1;d.H=H1;const sh=p=>{p[0]+=dx;p[1]+=dy};for(const L of d.paint.lines)L.p.forEach(sh);sh(d.start);sh(d.supply);const E=d.paint.edits;if(E){for(const q of E.del){q[1]+=dx;q[2]+=dy}for(const q of E.add){q.x+=dx;q.y+=dy}}
+  for(const it of d.paint.items||[]){if(it.x!=null){it.x+=dx;it.y+=dy}if(it.p)it.p.forEach(sh)}d.regions[0].rects=[[PM_M,PM_M,w,h]];ED.fill=null}
+// ---- the shortcut sheet (?)
+function edKeys(){let el=document.getElementById('edKeys');if(el){el.remove();return}el=document.createElement('div');el.id='edKeys';
+  const rows=[...ED_TOOLS.map(([k,n,h])=>[h,n]),['[ ]','brush smaller / bigger'],['Shift+drag','paint a rectangle'],['Ctrl+Z / Ctrl+Y','undo / redo'],['Ctrl+C / Ctrl+V','copy / paste an area (Select a box first)'],['Delete','remove the selected piece'],['L','next look for the selected piece'],['Tab','real view (the game\'s graphics)'],['P / Shift+P','play / play from the cursor'],['Esc (in the game)','back to the editor'],['Space+drag, right drag','pan'],['wheel','zoom'],['?','this sheet']];
+  el.innerHTML=`<b>Keys</b><table>${rows.map(([a,b])=>`<tr><td><kbd>${edEsc(a)}</kbd></td><td>${edEsc(b)}</td></tr>`).join('')}</table><button>Close</button>`;el.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')el.remove()});document.getElementById('edWrap').appendChild(el)}
+// hooks the later tools fill in: overlays drawn over the map, keys, pointer-down handlers, side-panel buttons
+const ED_DRAW=[],ED_KEYS={},ED_TOOLDOWN={},ED_SIDEB=[];
+// the cleared mist: pale hatching over those tiles
+ED_DRAW.push((g,X,Y,z,d)=>{if(edHid('mc'))return;const A=ED.lay.mc,on=(ED.doc.paint.mist||{}).on!==0;if(!on&&ED.tool!=='mistc')return;g.fillStyle=on?'rgba(150,190,255,.28)':'rgba(150,190,255,.12)';
+  for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W]){g.fillRect(X(x),Y(y),z,z)}});
+// MAP EDITOR IMAGES: the map's own pictures (paint.assets: ground textures, rocks, trees, plants, props), loaded as images once
+const EDA={img:{}};/* data URL -> a loaded Image */
+function edImg(u){if(!u||typeof u!=='string')return null;let I=EDA.img[u];if(!I){I=EDA.img[u]=new Image();I.onload=()=>{edAssetsChanged(1)};I.src=u}return I.complete&&I.naturalWidth?I:null}
+function edAssetsLoad(){const A=ED.doc.paint.assets;if(!A)return;for(const T of A.tex||[])(T.img||[]).forEach(edImg);for(const Q of A.pieces||[]){edImg(Q.img);edImg(Q.can)}}
+function edAssetsChanged(quiet){if(!ED.doc)return;if(!quiet)edChanged();else edDraw();edSideDraw()}
 // ---- a script error mid-frame used to stop the frame loop dead (the game froze on whatever was last drawn). The loop now carries on,
 // and the error shows in a small box in the corner, so it can be read off a screenshot and fixed.
 function errShow(e){try{console.error(e);const m=String(e&&e.message||e),s=String(e&&e.stack||'').split('\n').slice(1,4).map(l=>l.trim().replace(/^at /,'').replace(/\(.*?:(\d+):(\d+)\)/,'(line $1)')).join(' < ');
