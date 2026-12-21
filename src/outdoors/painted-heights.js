@@ -202,7 +202,7 @@ function pmBackTrack(a,b){if(!gard||!gard.pz||!LDG)return false;const BK=pmBK(),
   if(a!==b&&BK[b]&&!BK[a]&&!F[a]&&E[a]===BK[b]-1){P.bh=BK[b]-1;return true}return false}
 // off a top's back edge: he falls its height straight down the screen, landing on the ground behind it, under the cliff
 function pmBackDrop(a,b,h,T){if(!gard||!gard.pz||b!==a-W||LDG.F[b])return null;const BK=pmBK(),g=LDG.E[b],y1=P.y+(LDG.E[a]-g)-.45,q=Math.floor(P.x)+Math.floor(y1)*W;
-  if(!(BK[q]&&BK[q]-1===g))return null;return{x0:P.x,y0:P.y,dx:0,y1,t:0,T:T+.05*h,h,bh:g,lin:1}}
+  if(!(BK[q]&&BK[q]-1===g))return null;return{x0:P.x,y0:P.y,dx:0,y1,t:0,T:.12+.05*h/* a fall, quick (Gage) */,h,bh:g,e0:LDG.E[a]}}
 // the ground level he walks at: behind a plateau, that ground's; on a face, none; else his tile's
 function pmGroundLv(){if(P.bh!=null)return P.bh;if(!LDG)return-9;const k=Math.floor(P.x)+Math.floor(P.y)*W;return LDG.F[k]||(LDG.BK&&LDG.BK[k])?-9:LDG.E[k]}
 // how far in under a plateau he is, behind it: from the first of its back rows in his column

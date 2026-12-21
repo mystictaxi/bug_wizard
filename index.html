@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'b6aac5e2',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'705a3ee2',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4477,7 +4477,7 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
   /* his card stands where his boots touch the ground, half a tile below P.y, so the grass sorts against his feet, not his middle */
   TFL.kk='him';tfHim(A)}
 /* his card stands where his boots touch the ground, his facing turned to the one the camera sees; riding, the beetle under him is on the same card (wider and reaching further down) */
-function tfHim(A){const r=!!mountRider();A(P.x,P.y+.5,()=>mountWith(()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8;try{drawPlayerLit()}finally{P.d8=d}}),r?2.7:2.5,4,r?2.3:.5,{me:1,sk:tfSink(),ex:P.x,ey:P.y,ez:P.bh!=null?P.bh:null/* his height from where he stands, not his drawn foot: half a tile on, that foot can be on the plateau he stands behind (it lifted him onto its top) */})}
+function tfHim(A){const r=!!mountRider();A(P.x,P.y+.5,()=>mountWith(()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8;try{drawPlayerLit()}finally{P.d8=d}}),r?2.7:2.5,4,r?2.3:.5,{me:1,sk:tfSink(),ex:P.x,ey:P.y,ez:P.bh!=null||P.drop&&P.drop.bh!=null?tglPosP()[1]:null/* his height from where he stands, not his drawn foot: half a tile on, that foot can be on the plateau he stands behind (it lifted him onto its top) */})}
 /* level 1's standing things, as cards: bugs, beetles, centipedes, the people, him */
 function tfQueueL1(){const A=tfAdd;TFL.kk='';
   /* the columns: each one a card, drawn as top-down draws it, standing on its foot */if(typeof L1C!=='undefined')for(const S of L1C){const h=S.hv||S.h||5;A(S.x+S.s/2,S.y+S.s,()=>drawSupport(S),S.s/2+1,h+2,.6,{dk:[S.x+S.s/2,S.y+S.s/2,S.s/2+.35]})}
@@ -4689,7 +4689,7 @@ function tglMarginE(){const L=LDG,E=L?Float32Array.from(L.E):new Float32Array(W*
   for(let y=0;y<H;y++){if(rows[y])continue;let q=-1;for(let d=1;d<H&&q<0;d++){if(y-d>=0&&rows[y-d])q=y-d;else if(y+d<H&&rows[y+d])q=y+d}if(q<0)continue;for(let x=0;x<W;x++){E[x+y*W]=E[x+q*W];m[x+y*W]=1}}
   return E}
 /* where a spot stands in the world: [y, height]; on a way up it rides the slope (its 3/4 screen spot stays where it was drawn) */
-function tglPosP(){return P.bh!=null?[P.y+P.bh,P.bh]:tglPos(P.x,P.y)}/* him: behind a painted plateau he stands on the ground under its cliff (painted-heights.js) */
+function tglPosP(){const D=P.drop;if(D&&D.bh!=null){const z=Math.max(D.bh,D.e0-(P.y-D.y0));return[P.y+z,z]}/* falling off a top's back: down behind its back face, never in front of it */return P.bh!=null?[P.y+P.bh,P.bh]:tglPos(P.x,P.y)}/* him: behind a painted plateau he stands on the ground under its cliff (painted-heights.js) */
 function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Math.floor(y),k=fx+fy*W;if(k<0||k>=W*H)return[y,0];
   let l=null;if(L.F[k]&&L.RP[k])l=fy-L.F[k];else if(k+W<W*H&&L.F[k+W]===1&&L.RP[k+W])l=fy;
   if(l!=null){const q=fx+(l+1)*W,hh=L.FH[q]||1,b0=L.E[q],t=Math.max(0,Math.min(1,(y-l)/(hh+1))),z=b0+hh*(1-t);return[y+z,z]}
@@ -10638,7 +10638,7 @@ function pmBackTrack(a,b){if(!gard||!gard.pz||!LDG)return false;const BK=pmBK(),
   if(a!==b&&BK[b]&&!BK[a]&&!F[a]&&E[a]===BK[b]-1){P.bh=BK[b]-1;return true}return false}
 // off a top's back edge: he falls its height straight down the screen, landing on the ground behind it, under the cliff
 function pmBackDrop(a,b,h,T){if(!gard||!gard.pz||b!==a-W||LDG.F[b])return null;const BK=pmBK(),g=LDG.E[b],y1=P.y+(LDG.E[a]-g)-.45,q=Math.floor(P.x)+Math.floor(y1)*W;
-  if(!(BK[q]&&BK[q]-1===g))return null;return{x0:P.x,y0:P.y,dx:0,y1,t:0,T:T+.05*h,h,bh:g,lin:1}}
+  if(!(BK[q]&&BK[q]-1===g))return null;return{x0:P.x,y0:P.y,dx:0,y1,t:0,T:.12+.05*h/* a fall, quick (Gage) */,h,bh:g,e0:LDG.E[a]}}
 // the ground level he walks at: behind a plateau, that ground's; on a face, none; else his tile's
 function pmGroundLv(){if(P.bh!=null)return P.bh;if(!LDG)return-9;const k=Math.floor(P.x)+Math.floor(P.y)*W;return LDG.F[k]||(LDG.BK&&LDG.BK[k])?-9:LDG.E[k]}
 // how far in under a plateau he is, behind it: from the first of its back rows in his column
