@@ -107,7 +107,7 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
   /* his card stands where his boots touch the ground, half a tile below P.y, so the grass sorts against his feet, not his middle */
   TFL.kk='him';tfHim(A)}
 /* his card stands where his boots touch the ground, his facing turned to the one the camera sees; riding, the beetle under him is on the same card (wider and reaching further down) */
-function tfHim(A){const r=!!mountRider();A(P.x,P.y+.5,()=>mountWith(()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8;try{drawPlayerLit()}finally{P.d8=d}}),r?2.7:2.5,4,r?2.3:.5,{me:1,sk:tfSink()})}
+function tfHim(A){const r=!!mountRider();A(P.x,P.y+.5,()=>mountWith(()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8;try{drawPlayerLit()}finally{P.d8=d}}),r?2.7:2.5,4,r?2.3:.5,{me:1,sk:tfSink(),ex:P.x,ey:P.y/* his height from where he stands, not his drawn foot: half a tile on, that foot can be on the plateau he stands behind (it lifted him onto its top) */})}
 /* level 1's standing things, as cards: bugs, beetles, centipedes, the people, him */
 function tfQueueL1(){const A=tfAdd;TFL.kk='';
   /* the columns: each one a card, drawn as top-down draws it, standing on its foot */if(typeof L1C!=='undefined')for(const S of L1C){const h=S.hv||S.h||5;A(S.x+S.s/2,S.y+S.s,()=>drawSupport(S),S.s/2+1,h+2,.6,{dk:[S.x+S.s/2,S.y+S.s/2,S.s/2+.35]})}

@@ -69,7 +69,10 @@ function bldParts(G,B,A,mark){B.pc=[];const wh=B.wh,eAt=k=>G.pL&&G.pL.h?G.pL.h[k
     else if(k==='stairs'){/* the stair standard (Gage, Dec 21): a walkable flight, one level a tile (45 degrees, steps a third of a level), so a storey
        climbs in 3 tiles; it always rises toward the north (the way ramps go up): beside a side wall from its foot here, in front of the south wall up to
        it. Laid as painted ramps on the heights, so it walks, draws and collides like the Ramp tool's */
-      G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h,n=Math.min(5,Math.max(1,f||1)*BLD.floor),e0=Hh[x+y*W]%10,R=[];for(let j=0;j<n;j++){const cy=s==='s'?y+n-1-j:y-j,q=x+cy*W;if(!free(q))break;R.push(q)}
+      G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h,n=Math.min(5,Math.max(1,f||1)*BLD.floor),e0=Hh[x+y*W]%10,R=[];for(let j=0;j<n;j++){const cy=s==='s'?y+n-1-j:y-j,q=x+cy*W;if(!free(q)||Hh[q]!==e0)break;R.push(q)}
+      /* the whole flight on clear level ground, with level ground at its foot to step on from: else no stairs (the editor's Check says so); a
+         short flight ran into whatever stood there (a plateau behind it lifted him onto nothing) */
+      const ft=x+(s==='s'?y+n:y+1)*W;if(R.length<n||!free(ft)||Hh[ft]!==e0){(G.noStair||(G.noStair=[])).push([x,y]);continue}
       R.forEach((q,j)=>{Hh[q]=Math.min(5,e0+j+1)+10;G.grass[q]=0;if(G.weed)G.weed[q]=0});continue}
     else if(k==='porch'){/* a stoop three tiles wide, a level up, the middle of its front a step (a ramp) */if(s!=='s')continue;G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h;for(let a=-1;a<=1;a++){const q=x+a+y*W;if(!free(q))continue;const e=Hh[q]%10;Hh[q]=Math.min(5,e+1)+(a===0?10:0);G.grass[q]=0;if(G.weed)G.weed[q]=0}B.porch={x,y};continue}
     for(const[cx,cy,h]of cells){const q=cx+cy*W;if(s==='r'?!B.M.has(q):!free(q))continue;solid[q]=11;G.bldH[q]=h;G.grass[q]=0;if(G.weed)G.weed[q]=0;mark(cx,cy,1,1,1);B.pc.push({k,x:cx,y:cy,h,s,in:s==='r'})}}

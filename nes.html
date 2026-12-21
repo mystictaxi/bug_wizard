@@ -2623,7 +2623,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'f58a040b',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'00b22d34',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4476,7 +4476,7 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
   /* his card stands where his boots touch the ground, half a tile below P.y, so the grass sorts against his feet, not his middle */
   TFL.kk='him';tfHim(A)}
 /* his card stands where his boots touch the ground, his facing turned to the one the camera sees; riding, the beetle under him is on the same card (wider and reaching further down) */
-function tfHim(A){const r=!!mountRider();A(P.x,P.y+.5,()=>mountWith(()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8;try{drawPlayerLit()}finally{P.d8=d}}),r?2.7:2.5,4,r?2.3:.5,{me:1,sk:tfSink()})}
+function tfHim(A){const r=!!mountRider();A(P.x,P.y+.5,()=>mountWith(()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8;try{drawPlayerLit()}finally{P.d8=d}}),r?2.7:2.5,4,r?2.3:.5,{me:1,sk:tfSink(),ex:P.x,ey:P.y/* his height from where he stands, not his drawn foot: half a tile on, that foot can be on the plateau he stands behind (it lifted him onto its top) */})}
 /* level 1's standing things, as cards: bugs, beetles, centipedes, the people, him */
 function tfQueueL1(){const A=tfAdd;TFL.kk='';
   /* the columns: each one a card, drawn as top-down draws it, standing on its foot */if(typeof L1C!=='undefined')for(const S of L1C){const h=S.hv||S.h||5;A(S.x+S.s/2,S.y+S.s,()=>drawSupport(S),S.s/2+1,h+2,.6,{dk:[S.x+S.s/2,S.y+S.s/2,S.s/2+.35]})}
@@ -4712,7 +4712,7 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   if(G.bad)return tfEnd();
   /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor (cards mark the atlas's own mask, so it stays as it is till the mask pass) */const KM=typeof CMK!=='undefined'&&CMK&&NESA?CMK:null;
   const M=p.M,ax=M.a*(X(1)-X(0)),bx=M.a*X(0)+M.e,ay=M.d*(Y(1)-Y(0)),by=M.d*Y(0)+M.f,uv=(x,y)=>[(ax*x+bx)/w,(ay*y+by)/h];
-  /* him: the camera's target, his height eased so a hop down a ledge doesn't jolt it */const eT=tglPos(P.x,P.y+.5)[1];if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
+  /* him: the camera's target, his height eased so a hop down a ledge doesn't jolt it */const eT=tglPos(P.x,P.y)[1];if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
   const th=k*T.ang*Math.PI/180,s=Math.sin(th),c=Math.cos(th),cs=p.cs,sn=p.sn,UX=sn*c,UY=-cs*c,UZ=s,SH=(x,y,z)=>[x+UX*z,y+UY*z,UZ*z]/* heights stand along the camera's up, the way the cards lean: walls and ledges lean back with the sprites, never toward the camera */,tz0=G.eP,tx=P.x+UX*tz0,ty=P.y+tz0+UY*tz0,tz=UZ*tz0,dist=p.D/tsd,f=p.Z*tsd*dist,sh=1-k;
   /* world (x,y,z) -> clip: shear (heights folded into the screen at the start), turn, tip, perspective */
   const row=(a,b,cc,d)=>[a,b,cc,d],x1=row(1,0,0,-tx),y1=row(0,1,-sh,-ty+sh*tz),z1=row(0,0,k,-k*tz),add=(...q)=>[0,1,2,3].map(i=>q.reduce((t,[v,a])=>t+v*a[i],0));
@@ -10681,7 +10681,10 @@ function bldParts(G,B,A,mark){B.pc=[];const wh=B.wh,eAt=k=>G.pL&&G.pL.h?G.pL.h[k
     else if(k==='stairs'){/* the stair standard (Gage, Dec 21): a walkable flight, one level a tile (45 degrees, steps a third of a level), so a storey
        climbs in 3 tiles; it always rises toward the north (the way ramps go up): beside a side wall from its foot here, in front of the south wall up to
        it. Laid as painted ramps on the heights, so it walks, draws and collides like the Ramp tool's */
-      G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h,n=Math.min(5,Math.max(1,f||1)*BLD.floor),e0=Hh[x+y*W]%10,R=[];for(let j=0;j<n;j++){const cy=s==='s'?y+n-1-j:y-j,q=x+cy*W;if(!free(q))break;R.push(q)}
+      G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h,n=Math.min(5,Math.max(1,f||1)*BLD.floor),e0=Hh[x+y*W]%10,R=[];for(let j=0;j<n;j++){const cy=s==='s'?y+n-1-j:y-j,q=x+cy*W;if(!free(q)||Hh[q]!==e0)break;R.push(q)}
+      /* the whole flight on clear level ground, with level ground at its foot to step on from: else no stairs (the editor's Check says so); a
+         short flight ran into whatever stood there (a plateau behind it lifted him onto nothing) */
+      const ft=x+(s==='s'?y+n:y+1)*W;if(R.length<n||!free(ft)||Hh[ft]!==e0){(G.noStair||(G.noStair=[])).push([x,y]);continue}
       R.forEach((q,j)=>{Hh[q]=Math.min(5,e0+j+1)+10;G.grass[q]=0;if(G.weed)G.weed[q]=0});continue}
     else if(k==='porch'){/* a stoop three tiles wide, a level up, the middle of its front a step (a ramp) */if(s!=='s')continue;G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h;for(let a=-1;a<=1;a++){const q=x+a+y*W;if(!free(q))continue;const e=Hh[q]%10;Hh[q]=Math.min(5,e+1)+(a===0?10:0);G.grass[q]=0;if(G.weed)G.weed[q]=0}B.porch={x,y};continue}
     for(const[cx,cy,h]of cells){const q=cx+cy*W;if(s==='r'?!B.M.has(q):!free(q))continue;solid[q]=11;G.bldH[q]=h;G.grass[q]=0;if(G.weed)G.weed[q]=0;mark(cx,cy,1,1,1);B.pc.push({k,x:cx,y:cy,h,s,in:s==='r'})}}
@@ -10745,6 +10748,7 @@ piece('building',{kind:'terrain',label:'Building (map editor kit)',studio:['buil
 function pmCheck(doc){const G=gard,P=doc.paint,out=[],add=(lv,t,x,y)=>out.push({lv,t,x,y});if(!G||!G.pz)return[{lv:'err',t:'The map did not build'}];
   const ok=(a,b)=>!LDG||ldgOk(a,b),open=k=>!solid[k];
   // reach: every open tile the start can walk to (cliffs one way only, ramps both)
+  for(const[x,y]of G.noStair||[])add('warn','No room for these stairs: they need clear level ground for the whole flight and at their foot, so they were left out',x+.5,y+.5);
   const s=Math.floor(doc.start[0])+Math.floor(doc.start[1])*W,seen=new Uint8Array(N);
   if(!open(s))add('err','The start is inside something solid',doc.start[0],doc.start[1]);
   else{const Q=[s];seen[s]=1;while(Q.length){const a=Q.pop(),x=a%W;for(const b of[x>0?a-1:-1,x<W-1?a+1:-1,a-W,a+W]){if(b<0||b>=N||seen[b]||!open(b)||!ok(a,b))continue;seen[b]=1;Q.push(b)}}
@@ -12495,7 +12499,9 @@ function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F,rn=Math.random;for(let k=
 function ldgHits(x0,y0,x1,y1){for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(W-1,Math.floor(x1));x++){const k=x+y*W;if(LDG.F[k]&&!LDG.RP[k])return true}return false}
 // may a walker go from tile a to the next tile b? 0 no, 1 yes, 2 yes: off a lip (a drop)
 function ldgOk(a,b){if(HLT&&HLT.hi&&(LDG.F===HLT.F||LDG.F===HLT.F2)&&(HLT.br[a]>>(HLT.hi-1)&1)&&!(HLT.br[b]>>(HLT.hi-1)&1)&&hlLv(b)!==hlLv(a))return 0;/* a bridge's rails: off it only onto ground as high as it (its landings), never over the side */if(HLT&&HLT.hs&&(LDG.F===HLT.F||LDG.F===HLT.F2)&&(HLT.hs[a]||HLT.hs[b])){if(LDG.F[b]&&!HLT.hs[b])return 0;const d=hlLv(b)-hlLv(a);return Math.abs(d)<=2?1:d<0?2:0}/* the highlands' rock terraces: hop up or down a tile at a time */if(grandMask&&(grandMask[a]||grandMask[b])&&!LDG.F[a]&&!LDG.F[b])return 1;/* a platform and its steps (the abbey's) stand outside the ledge grid's ground: walk them, never hop */const r=ldgOk0(a,b);if(!r&&LDG.cl&&!LDG.F[a]&&!LDG.F[b]&&LDG.E[b]-LDG.E[a]===1)return 1;/* LDG.cl (the crags): a bank one step high you can climb back up */return r}
-function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(LDG.SLP){const S=LDG.SLP;if(S[b]&&!F[a]&&E[a]>=E[b])return S[a]?1:2/* onto a slope from the top: you slide off it (painted-heights.js) */;if(S[a]&&!S[b])return E[b]<E[a]&&!F[b]?2:0}if(RP[a]||RP[b])return F[b]&&!RP[b]?0:1;
+// how high a cell's middle stands: on a face row (a ramp) part way down from its lip
+const ldgMid=k=>LDG.F[k]?LDG.E[k]+(LDG.FH[k]||1)*(1-LDG.F[k]/((LDG.FH[k]||1)+1)):LDG.E[k];
+function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(LDG.SLP){const S=LDG.SLP;if(S[b]&&!F[a]&&E[a]>=E[b])return S[a]?1:2/* onto a slope from the top: you slide off it (painted-heights.js) */;if(S[a]&&!S[b])return E[b]<E[a]&&!F[b]?2:0}if(RP[a]||RP[b]){if(F[b]&&!RP[b])return 0;if((b-a===1||a-b===1)&&Math.abs(ldgMid(a)-ldgMid(b))>.55)return 0/* a ramp's side is a drop like any other: no stepping onto one part way up (it lifted him onto nothing) */;return 1}
   if(F[b]){if(F[a])return 1;const d=b-a;return(d>=W-1&&d<=W+1||d===1||d===-1)/* sideways too: where the lip jogs a row, its face stands beside the upper ground (owner, Dec 9: "can't jump off diagonal ledges") */&&E[a]>E[b]?2:0}
   if(F[a])return E[b]<=E[a]?1:0;return E[b]>E[a]?0:E[b]<E[a]?2:1}
 // the player: walking (or knocked) off a lip is a hop out and down to the foot

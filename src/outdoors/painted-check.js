@@ -6,6 +6,7 @@
 function pmCheck(doc){const G=gard,P=doc.paint,out=[],add=(lv,t,x,y)=>out.push({lv,t,x,y});if(!G||!G.pz)return[{lv:'err',t:'The map did not build'}];
   const ok=(a,b)=>!LDG||ldgOk(a,b),open=k=>!solid[k];
   // reach: every open tile the start can walk to (cliffs one way only, ramps both)
+  for(const[x,y]of G.noStair||[])add('warn','No room for these stairs: they need clear level ground for the whole flight and at their foot, so they were left out',x+.5,y+.5);
   const s=Math.floor(doc.start[0])+Math.floor(doc.start[1])*W,seen=new Uint8Array(N);
   if(!open(s))add('err','The start is inside something solid',doc.start[0],doc.start[1]);
   else{const Q=[s];seen[s]=1;while(Q.length){const a=Q.pop(),x=a%W;for(const b of[x>0?a-1:-1,x<W-1?a+1:-1,a-W,a+W]){if(b<0||b>=N||seen[b]||!open(b)||!ok(a,b))continue;seen[b]=1;Q.push(b)}}
