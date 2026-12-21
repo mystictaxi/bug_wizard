@@ -6,10 +6,15 @@
 const PMH={slopes:0/* 1 brings the east/west scree slopes back */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
 const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return v%10},pmRampAt=(G,k)=>G.pL&&G.pL.h&&G.pL.h[k]>=10;
 // ONE HEIGHT TRUMPS WHAT'S BEHIND IT (Gage, Dec 21): the strip a plateau hides in tilt, as many rows north of it as its level, is base ground:
-// any lower height or ramp painted there plays as level 0 (the editor hatches it). Mask of those cells, from the painted levels as they stand.
+// any lower height or ramp painted there plays as the ground beyond it (pmBehindLv; the editor hatches it). Mask of those cells, from the painted levels as they stand.
 function pmBehind(A,Wd,Hd){const M=new Uint8Array(A.length);for(let k=0;k<A.length;k++){const e=A[k]%10;if(!e)continue;const x=k%Wd,y=(k/Wd)|0;
   for(let r=1;r<=e&&y-r>=0;r++){const q=x+(y-r)*Wd;if(A[q]%10<e&&A[q])M[q]=1}}return M}
-function pmFlatBehind(G){const A=G.pL&&G.pL.h;if(!A)return;const M=pmBehind(A,W,H);for(let k=0;k<N;k++)if(M[k])A[k]=0}
+// what a hidden cell becomes: the ground beyond the strip (the first cell north of it that shows), never above the plateau that hides it. Behind a
+// plateau's back edge that's base ground; a lower step tucked between higher ones fills up level with them (no pit left inside a stepped plateau)
+function pmBehindLv(A,Wd,M,k){const x=k%Wd;let y=(k/Wd|0),f=0;for(let r=1;r<=5&&y+r<A.length/Wd;r++){const v=A[x+(y+r)*Wd]%10;if(!M[x+(y+r)*Wd]&&v>A[k]%10)f=Math.max(f,v)}
+  while(y>=0&&M[x+y*Wd])y--;const n=y>=0?A[x+y*Wd]%10:0;return Math.min(n,f)}
+function pmBehindFix(A,Wd){const M=pmBehind(A,Wd,A.length/Wd),O=A.slice();for(let k=0;k<A.length;k++)if(M[k])A[k]=pmBehindLv(O,Wd,M,k);return M}
+function pmFlatBehind(G){const A=G.pL&&G.pL.h;if(A)pmBehindFix(A,W)}
 function pmHasH(G){const A=G.pL&&G.pL.h;if(!A)return false;for(let k=0;k<A.length;k++)if(A[k]%10)return true;return false}
 function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],cols=[];
   for(let k=0;k<N;k++)E[k]=pmLv(G,k);
