@@ -3,8 +3,13 @@
 // heights and the bot all come with it. Where the ground drops going south (toward the camera) the drop's rock face stands on the lower ground,
 // one row per level, drawn by the ledges' own art (stacked taller for a bigger drop, tapering at its ends); every other edge (the sides, the
 // north lip) is a ragged crag line on the floor. A ramp is a way up a one-level step: painted over the face (or its lip), it opens that column.
-const PMH={slopes:0/* 1 brings the east/west scree slopes back */,rim:2/* art px of the lit rim round a top */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
+const PMH={slopes:0/* 1 brings the east/west scree slopes back */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
 const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return v%10},pmRampAt=(G,k)=>G.pL&&G.pL.h&&G.pL.h[k]>=10;
+// ONE HEIGHT TRUMPS WHAT'S BEHIND IT (Gage, Dec 21): the strip a plateau hides in tilt, as many rows north of it as its level, is base ground:
+// any lower height or ramp painted there plays as level 0 (the editor hatches it). Mask of those cells, from the painted levels as they stand.
+function pmBehind(A,Wd,Hd){const M=new Uint8Array(A.length);for(let k=0;k<A.length;k++){const e=A[k]%10;if(!e)continue;const x=k%Wd,y=(k/Wd)|0;
+  for(let r=1;r<=e&&y-r>=0;r++){const q=x+(y-r)*Wd;if(A[q]%10<e&&A[q])M[q]=1}}return M}
+function pmFlatBehind(G){const A=G.pL&&G.pL.h;if(!A)return;const M=pmBehind(A,W,H);for(let k=0;k<N;k++)if(M[k])A[k]=0}
 function pmHasH(G){const A=G.pL&&G.pL.h;if(!A)return false;for(let k=0;k<A.length;k++)if(A[k]%10)return true;return false}
 function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],cols=[];
   for(let k=0;k<N;k++)E[k]=pmLv(G,k);
@@ -73,16 +78,27 @@ function pmEdgeDraw(i0,i1,j0,j1){if(!LDG||!gard||!gard.pz||!LDG.runs)return;cons
 /* THE RIM (Gage, Dec 21: "all edges need to be highlighted"): the highlands' rim (highlands.js, the cap's rimC) traced round every top: along
    each edge where the ground falls away (north, sides, the lip of a south face) and along a slope's crest, two art pixels on the high side, kept
    through the palette pass so it shows out of the torchlight too: you always see where a plateau begins and ends */
-const PM_RIM='#6858b8';
-function pmRimDraw(i0,i1,j0,j1){const E=LDG.E,F=LDG.F,SD=LDG.SD,u=Math.max(1,Math.round(TS/16)),R=[];
-  const fall=(k,dx,dy)=>SD&&SD.has(k)&&SD.get(k).some(o=>o[0]===dx&&o[1]===dy);
-  for(let j=Math.max(1,j0-1);j<=Math.min(H-2,j1+1);j++)for(let i=Math.max(1,i0-1);i<=Math.min(W-2,i1+1);i++){const k=i+j*W;if(F[k])continue;const e=E[k];if(!e)continue;
-    for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const q=k+dx+dy*W;let rim=0;
-      if(fall(k,dx,dy))rim=0/* the slope itself: its crest is drawn where it starts (below) */;
-      else if(E[q]<e||(dy===1&&F[q]))rim=1/* the ground falls away across this edge */;
-      else if(E[q]===e&&fall(q,dx,dy))rim=1/* the crest: the flat top meets a slope falling this way */;
-      if(!rim)continue;const x=X(i),y=Y(j);const t=PMH.rim;R.push(dy?[x,dy<0?y:y+(16-t)*u,16*u,t*u]:[dx<0?x:x+(16-t)*u,y,t*u,16*u])}}
-  if(!R.length)return;const r=()=>{ctx.fillStyle=PM_RIM;for(const a of R)ctx.fillRect(a[0],a[1],a[2],a[3])};if(typeof nesKeep==='function')nesKeep(r);else r()}
+// the rim round every plateau top (Gage, Dec 21: "all edges need to be highlighted", then "natural moon lit stone, not a harsh thick line",
+// and never black, or you lose where the edge is): a ragged lip of stones along the drop, each 3-6 art px long, 1 or 2 px deep, some set a
+// pixel in, in the rock's moonlit tones (a lighter outer pixel on the deep ones), tiny dark joints between; never across or beside a ramp.
+// Laid out once per map (pmRimLay), drawn by colour each frame.
+const PM_RIMC=['#183165','#4d3d80','#3a5e83','#3a5e83','#3a5e83','#4d3d80'],PM_RIMUP={'#183165':'#4d3d80','#4d3d80':'#3a5e83','#3a5e83':'#806bb8'};
+const pmHash=(a,b)=>{let h=Math.imul(a*374761393+b*668265263,1274126177)^0x5bd1e995;h=Math.imul(h^h>>>13,1103515245);return((h^h>>>16)>>>0)/4294967296};
+function pmRimLay(){const E=LDG.E,F=LDG.F,RP=LDG.RP||new Uint8Array(N),SD=LDG.SD,L=new Map(),put=(c,i,j,x,y,w,h)=>{let a=L.get(c);if(!a)L.set(c,a=[]);a.push(i,j,x,y,w,h)};
+  const fall=(k,dx,dy)=>SD&&SD.has(k)&&SD.get(k).some(o=>o[0]===dx&&o[1]===dy),ramp=q=>q>=0&&q<N&&RP[q];
+  for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=i+j*W;if(F[k])continue;const e=E[k];if(!e||ramp(k))continue;
+    for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const q=k+dx+dy*W;if(ramp(q)||(dy===1&&ramp(q+W))||(dx&&(ramp(k+W)||ramp(q+W))))continue;
+      if(fall(k,dx,dy))continue;if(!(E[q]<e||(dy===1&&F[q])||(E[q]===e&&fall(q,dx,dy))))continue;
+      /* along the edge: world art px t (x for a north/south edge, y for east/west); stones cut where the hash says */
+      const ln=dy?(j*2+(dy>0))*7919:(i*2+(dx>0))*104729,t0=dy?i*16:j*16;let s=-1,len=0,dp=1,inn=0,col='';
+      for(let t=0;t<16;t++){const w=t0+t;if(len<=0){s++;const r=pmHash(ln,Math.floor(w/3)+s);len=3+Math.floor(pmHash(ln+1,w)*4);dp=r<.45?2:1;inn=pmHash(ln+2,w)<.3?1:0;col=PM_RIMC[Math.floor(pmHash(ln+3,w)*PM_RIMC.length)]}
+        len--;const joint=len===0&&pmHash(ln+4,w)<.45;const c=joint?'#183165':col;
+        for(let d=0;d<dp;d++){const dd=d+inn,cc=d===0&&dp===2&&!joint?(PM_RIMUP[c]||c):c;/* d 0: the outer pixel, on the drop */
+          if(dy)put(cc,i,j,t,dy<0?dd:15-dd,1,1);else put(cc,i,j,dx<0?dd:15-dd,t,1,1)}}}}
+  return L}
+function pmRimDraw(i0,i1,j0,j1){const G=gard;if(!G)return;if(!G.rimL||G.rimL.E!==LDG.E){G.rimL=pmRimLay();G.rimL.E=LDG.E}const L=G.rimL,u=Math.max(1,Math.round(TS/16));
+  const r=()=>{for(const[c,a]of L){if(!c||!a.length)continue;ctx.fillStyle=c;for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1];if(i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;ctx.fillRect(X(i)+a[n+2]*u,Y(j)+a[n+3]*u,a[n+4]*u,a[n+5]*u)}}};
+  if(typeof nesKeep==='function')nesKeep(r);else r()}
 // his own cliff face (paint.assets.cliff, a PNG repeating across the face): laid over the ledge art's rock, keeping its outline and taper
 function pmCliffSkin(R,c,y0){const G=gard,A=G&&G.pz&&G.pm&&G.pm.assets,I=A&&A.cliff&&pmImg(A.cliff);if(!I)return;const g=c.getContext('2d'),w=I.naturalWidth,h=I.naturalHeight,n=R.x1-R.x0+1;g.save();g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=false;
   for(let ci=0;ci<n;ci++){const top=(R.L[ci]+1)*16-y0,bot=top+R.h*16+2,wx=(R.x0+ci)*16;g.save();g.beginPath();g.rect(ci*16,top,16,bot-top);g.clip();for(let yy=top;yy<bot;yy+=h){const ox=-(wx%w);for(let xx=ci*16+ox;xx<ci*16+16;xx+=w)g.drawImage(I,xx,yy)}g.restore()}g.restore()}

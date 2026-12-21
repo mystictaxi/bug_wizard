@@ -28,7 +28,7 @@ function pmF(x,y,F){F=F||gard.edgeF;const fx=x-.5,fy=y-.5,i=Math.max(0,Math.min(
   return(F[k]*(1-u)+F[k+1]*u)*(1-v)+(F[k+W]*(1-u)+F[k+W+1]*u)*v}
 function pmN(x,y,F){const e=.3,gx=pmF(x+e,y,F)-pmF(x-e,y,F),gy=pmF(x,y+e,F)-pmF(x,y-e,F),l=Math.hypot(gx,gy)||1;return[gx/l,gy/l]}
 // gardenLayout's forest, painted: the trails drawn, the wood's edge round what's painted (lay: puts a trail tile down)
-function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=G.pz=pmDecode(P.z,N);G.pm=P;G.pL={};for(const k in P.L||{})G.pL[k]=pmUnrle(P.L[k],N)/* the editor's painted layers (src/editor/ed-panels.js ED_LAY) */;G.mclr=G.pL.mc||null;
+function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=G.pz=pmDecode(P.z,N);G.pm=P;G.pL={};for(const k in P.L||{})G.pL[k]=pmUnrle(P.L[k],N)/* the editor's painted layers (src/editor/ed-panels.js ED_LAY) */;pmFlatBehind(G);G.mclr=G.pL.mc||null;
   const xs=new Float32Array(H).fill(G.cx);for(const Ln of P.lines||[]){if(Ln.k!=='trail'||!Ln.p||Ln.p.length<2)continue;
     for(const[x,y]of pmSamples(Ln.p)){xs[Math.max(0,Math.min(H-1,Math.floor(y)))]=x;for(let b=-1.5;b<=1.5;b+=.5)for(let a=-1.5;a<=1.5;a+=.5){const d=Math.hypot(a,b);if(d>1.6||d>1.1&&rn()<.5)continue;lay(Math.floor(x+a),Math.floor(y+b))}}}
   G.trailX=y=>xs[Math.max(0,Math.min(H-1,Math.floor(y)))];/* the trail's x on a row (the stream and fountain templates ask) */

@@ -313,7 +313,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/painted.js` | 101 | PM_CH, PM, pmDecode, pmEncode, PM_RL, pmRle, pmUnrle, pmSamples, pmField, pmF, pmN, pmLayout, pmGrass, pmTreeN, pmTreeOk, pmPonds, pmPondRim, pmStreams, pmStreamCut, PMW, pmWall, pmCanopy, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
 | `outdoors/painted-ground.js` | 44 | PMG, PMG_B, PMG_IMG, pmImg, PMG_BI, pmTexSrc, pmTexBake, pmGroundCells, pmGroundDraw |
 | `outdoors/painted-pieces.js` | 55 | PC_PLANT, pcFind, PC_C, pcCanvas, pcCells, pcPlace, pcDrawAt, pcDraw, pcBox, pcWide, pcFillSwap, PC_LIGHT, pcLights, pcLightDraw, PC_PL, pmPlants |
-| `outdoors/painted-heights.js` | 114 | PMH, pmLv, pmHasH, pmLedges, pmSlopes, pmSlJ, pmSlopeZ, PM_BLD, pmBoulder, pmSlopeArt, pmEdgeDraw, PM_RIM, pmRimDraw, pmCliffSkin, pmBreath, PMHL, pmHillsLay, pmHillAt, pmHillDraw |
+| `outdoors/painted-heights.js` | 130 | PMH, pmLv, pmBehind, pmFlatBehind, pmHasH, pmLedges, pmSlopes, pmSlJ, pmSlopeZ, PM_BLD, pmBoulder, pmSlopeArt, pmEdgeDraw, PM_RIMC, pmHash, pmRimLay, pmRimDraw, pmCliffSkin, pmBreath, PMHL, pmHillsLay, pmHillAt, pmHillDraw |
 | `outdoors/painted-lines.js` | 49 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
 | `outdoors/painted-buildings.js` | 127 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, BLD_PANES, bldDecArt, bldAuto, pmBldLay, bldParts, bldArt, pmBldDrawRow, bldGlint, bldDemo |
 | `outdoors/painted-check.js` | 31 | pmCheck |
@@ -403,7 +403,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `editor/ed-panels.js` | 52 | ED_LAY, ED_VIS, ED_PANELS, edLayLoad, edLaySave, edHid, edSide, edSideDraw, edBarSync, edSideClick, edSideInput, edEsc, edMapsRefresh, edResize, edKeys, ED_DRAW, ED_TOOLPANEL |
 | `editor/ed-assets.js` | 43 | edImg, edAssetsLoad, edAssetsChanged, edSaveFile, edAssets, edPickPng, edTexCanvas, edTexDirty, edSideDraw0, edTexPrev |
 | `editor/ed-pieces.js` | 124 | ED_PCK, edPcs, edBuiltins, edPal, edCrop, edSheet, edThumb, edMarked, edUnmark, edFname, edExport, edCustHit, edTwin, edAddPiece, edPlace, edSwap, edPlantHtml, ED_LTXT, edRepOpts, edPcHtml, edOpaque, edUpStart, edUpHtml, edUpPaint, edUpWire, edUpSave, edSideDraw1 |
-| `editor/ed-heights.js` | 37 | edHStep |
+| `editor/ed-heights.js` | 39 | edHStep |
 | `editor/ed-lines.js` | 39 | ED_ES, ED_LNAME, edSegD, edLineSelDown, edLineDel, edLineTip |
 | `editor/ed-buildings.js` | 69 | edBlds, edBldNew, edBldAt, ED_DECK, edPartAt, edBldDel, edDecName, edBldList, edDecThumbs |
 | `editor/ed-area.js` | 57 | edIn, edCopy, edPasteAt, edStamps, edStampsLoad |
