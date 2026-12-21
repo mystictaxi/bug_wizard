@@ -135,6 +135,14 @@ function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Mat
   const e=tglElev(x,y);return[y+e,e]}
 /* a top-down spot's height: its tile's elevation (a face tile is the ground behind the face) */
 function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;{const ME=tglHeights().ME;if(ME.m&&ME.m[k])return ME[k]}/* the wood's wall stands level with the ground it edges */;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
+/* a vertex list kept from frame to frame (G[k]), emptied each frame: lists built fresh every frame were megabytes of throwaway memory a frame,
+   and the browser stopped every few seconds to clear it away (the hitches) */
+const TGL_N4=[[0,1],[1,0],[-1,0],[0,-1]]/* the four sides of a cell */,TGL_C4=[[-1,-1],[0,-1],[-1,0],[0,0]]/* the four cells round a corner */,TGL_CX=[0,1,1,0],TGL_CY=[0,0,1,1]/* a cell's corners */,TGL_T6=[0,1,2,0,2,3]/* a quad's two triangles */,TGL_FS=[[0,1,3,2,1],[1,0,2,1,2],[-1,0,0,3,3],[0,-1,1,0,0]]/* a cell's sides: step, corners, facing */
+function tvb(G,k){let o=G[k];if(!o)o=G[k]={a:new Float32Array(6*4096),n:0,
+  room(k){if(this.n+k>this.a.length){const b=new Float32Array(Math.max(this.a.length*2,this.n+k));b.set(this.a.subarray(0,this.n));this.a=b}},
+  push(p,q,r,t,u,v){/* always one vertex: six numbers */this.room(6);const a=this.a,n=this.n;a[n]=p;a[n+1]=q;a[n+2]=r;a[n+3]=t;a[n+4]=u;a[n+5]=v;this.n=n+6},
+  get length(){return this.n},add(B){this.room(B.n);this.a.set(B.a.subarray(0,B.n),this.n);this.n+=B.n},
+  pre(B){this.room(B.n);this.a.copyWithin(B.n,0,this.n);this.a.set(B.a.subarray(0,B.n),0);this.n+=B.n}};o.n=0;return o}
 function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,H0=h-2*(T.pd||0)/* the screen's height: the frame may be taller (tiltPad) */,tsd=TS*dpr,G=TGL,gl=G.gl,k=T.k;ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
   if(G.bad)return tfEnd();
   /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor (cards mark the atlas's own mask, so it stays as it is till the mask pass) */const KM=typeof CMK!=='undefined'&&CMK&&NESA?CMK:null;
@@ -155,32 +163,35 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   const n=.15,FF=dist*4+80,A=(FF+n)/(FF-n),B=2*FF*n/(FF-n),xcl=add([2*ox/Wp-1,wc],[2*fz/Wp,xc]),ycl=add([1-2*oy/Hp,wc],[2*fz/Hp,yc]),zcl=add([A,wc],[-B,[0,0,0,1]]);
   const Mx=new Float32Array(16);for(let i=0;i<4;i++){Mx[i*4]=xcl[i];Mx[i*4+1]=ycl[i];Mx[i*4+2]=zcl[i];Mx[i*4+3]=wc[i]}
   const clip=(x,y,z)=>{const v=[x,y,z,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3];return[q(zcl),q(wc)]};
-  /* the ground and its walls */let V=[];const VF=[],q4=(a,b,cc,d,fl,L)=>{/* a,b,cc,d: [x,y,z,u,v] round the quad; fl 2 = open water; L: the floor's own list (level 1) */for(const t of[a,b,cc,a,cc,d])(L||V).push(t[0],t[1],t[2],t[3],t[4],fl||0)};
+  /* the ground and its walls */const V=tvb(G,'vV'),VF=tvb(G,'vF'),q4=(a,b,cc,d,fl,L)=>{/* a,b,cc,d: [x,y,z,u,v] round the quad; fl 2 = open water; L: the floor's own list (level 1) */const o=L||V,f=fl||0;o.push(a[0],a[1],a[2],a[3],a[4],f);o.push(b[0],b[1],b[2],b[3],b[4],f);o.push(cc[0],cc[1],cc[2],cc[3],cc[4],f);o.push(a[0],a[1],a[2],a[3],a[4],f);o.push(cc[0],cc[1],cc[2],cc[3],cc[4],f);o.push(d[0],d[1],d[2],d[3],d[4],f)};
   const HM=tglHeights().h,R=G.RG,X0=Math.max(0,Math.floor(tx-R)),X1=Math.min(W-1,Math.ceil(tx+R)),Y0=Math.max(0,Math.floor(ty-R)),Y1=Math.min(H-1,Math.ceil(ty+R)),hg0=(x,y)=>x<0||y<0||x>=W||y>=H?-1:HM[x+y*W],WL=tglHeights().wl,WB=tglHeights().wb,cut=TGL.cut,fy=P.y+tz0/* his feet's world row (the shear of heights left out) */,hg=(x,y)=>{const e=hg0(x,y);if(WL[x+y*W]&&e>WB[x+y*W]+cut&&-(x+.5-P.x)*sn+(y+.5-fy)*cs>.4&&WL[x+y*W]!==2&&WL[x+y*W]!==3)return WB[x+y*W]+cut/* a wall between him and the camera (never a column: it stands whole and he goes out of sight behind it): cut down to a little over its foot, so it never hides him (measured from his feet and its own foot, so raised ground works too) */;return e};
-  const P5=(x,y,z,ux,uy)=>{const[u,v]=uv(ux,uy);return[x,y,z,u,v]},foot=(x,y,a)=>{for(let q=y+1;q<Math.min(H,y+24);q++)if(hg(x,q)<a)return q;return null};
+  const P5R=G.p5r||(G.p5r=Array.from({length:16},()=>[0,0,0,0,0]));let p5i=0;const P5=(x,y,z,ux,uy)=>{/* one of 16 kept spots: each goes straight into a quad (q4 takes four), never kept */const r=P5R[p5i=(p5i+1)&15];r[0]=x;r[1]=y;r[2]=z;r[3]=(ax*ux+bx)/w;r[4]=(ay*uy+by)/h;return r},foot=(x,y,a)=>{for(let q=y+1;q<Math.min(H,y+24);q++)if(hg(x,q)<a)return q;return null};
   const SL=tglHeights().sl,slp=(x,y)=>x<0||y<0||x>=W||y>=H?-1:SL[x+y*W];
   /* indoor walls (tglHeights wd): the face as drawn up to its drawn height, the wall's own stone above that (west and east faces black), lit like the walls (wallLight) */
-  const WD=tglHeights().wd,VW=[],wq=(E0,E1,z0,z1,ax,nf)=>{const pt=(E,z)=>{const a=E[ax],o=nf===1?[0,.1]:nf===2?[.1,0]:nf===3?[-.1,0]:[0,-.1]/* the light just out in front of the face, on the ground it looks at (on the line it read the wall's own cell: side faces stood dark) */,L=wallLight(E[0]+o[0],E[1]+o[1],z)[0];return[E[0],E[1],z,a/4,(E[1]-z)/4,nf*2+Math.min(.999,L)]/* the face's facing (tglShadow) and its light, in one number */},A=pt(E0,z1),B=pt(E1,z1),C=pt(E1,z0),D=pt(E0,z0);for(const t of[A,B,C,A,C,D])VW.push(...t)},blk=[-1,-1];
-  const FD=tglHeights().fd,fzC=(cx,cy)=>{/* the wall of leaves at a cell corner: [height, how lit]. It rises from the ground at the open edge to its full height (TGL.folH,
+  const WD=tglHeights().wd,VW=tvb(G,'vW'),wq=(E0,E1,z0,z1,ax,nf)=>{const pt=(E,z)=>{const a=E[ax],o=nf===1?[0,.1]:nf===2?[.1,0]:nf===3?[-.1,0]:[0,-.1]/* the light just out in front of the face, on the ground it looks at (on the line it read the wall's own cell: side faces stood dark) */,L=wallLight(E[0]+o[0],E[1]+o[1],z)[0];return[E[0],E[1],z,a/4,(E[1]-z)/4,nf*2+Math.min(.999,L)]/* the face's facing (tglShadow) and its light, in one number */},A=pt(E0,z1),B=pt(E1,z1),C=pt(E1,z0),D=pt(E0,z0);for(const t of[A,B,C,A,C,D])VW.push(...t)},blk=[-1,-1];
+  const FD=tglHeights().fd,FK=G.fk||(G.fk=[[0,0],[0,0],[0,0],[0,0]]),FT4=G.ft4||(G.ft4=[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]]),fzC=(cx,cy,out)=>{/* the wall of leaves at a cell corner: [height, how lit]. It rises from the ground at the open edge to its full height (TGL.folH,
     the camera side's fringe TGL.folS) TGL.folRise cells in, a slope, never a slab: so it is black where it meets the ground and green higher up, and
     further in, past its crest, it fades back to black. Shared by the cells round the corner, so the top is one smooth surface with no steps */
-    let c=0,b=0,n=0,d=0;for(const[a,q]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const i=cx+a,j=cy+q;if(i<0||j<0||i>=W||j>=H){d+=TGL.folD+1;continue}const k=i+j*W;d+=WD[k]===-3||WD[k]===-1?FD[k]:0;if(WD[k]===-3){c+=HM[k]-WB[k];b+=WB[k];n++}}
-    if(!n)return null;c/=n;b/=n;d/=4;const r=Math.sin(cx*12.9898+cy*78.233)*43758.5453,m=Math.max(0,Math.min(1,(TGL.folH-c)/(TGL.folH-TGL.folS)))/* 1: the camera side's low fringe */,u=Math.max(0,Math.min(1,(d-.5)/(TGL.folRise+(TGL.folRiseS-TGL.folRise)*m))),s=u*u*(3-2*u);
-    const zz=c*s*(1+(r-Math.floor(r)-.5)*TGL.folV)/* a ragged crest */,up=Math.max(0,Math.min(1,(zz/c-TGL.folK)/(TGL.folG-TGL.folK))),inn=Math.max(0,Math.min(1,1-(d-(TGL.folI+(TGL.folIS-TGL.folI)*m))/TGL.folR));return[b+zz,up*inn*TGL.folB]};
-  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y),et=slp(x,y),dw=WD[x+y*W];
+    let c=0,b=0,n=0,d=0;for(const[a,q]of TGL_C4){const i=cx+a,j=cy+q;if(i<0||j<0||i>=W||j>=H){d+=TGL.folD+1;continue}const k=i+j*W;d+=WD[k]===-3||WD[k]===-1?FD[k]:0;if(WD[k]===-3){c+=HM[k]-WB[k];b+=WB[k];n++}}
+    if(!n){out[0]=0;out[1]=0;return out}c/=n;b/=n;d/=4;const r=Math.sin(cx*12.9898+cy*78.233)*43758.5453,m=Math.max(0,Math.min(1,(TGL.folH-c)/(TGL.folH-TGL.folS)))/* 1: the camera side's low fringe */,u=Math.max(0,Math.min(1,(d-.5)/(TGL.folRise+(TGL.folRiseS-TGL.folRise)*m))),s=u*u*(3-2*u);
+    const zz=c*s*(1+(r-Math.floor(r)-.5)*TGL.folV)/* a ragged crest */,up=Math.max(0,Math.min(1,(zz/c-TGL.folK)/(TGL.folG-TGL.folK))),inn=Math.max(0,Math.min(1,1-(d-(TGL.folI+(TGL.folIS-TGL.folI)*m))/TGL.folR));out[0]=b+zz;out[1]=up*inn*TGL.folB;return out};
+  /* the cells' loop runs as a function of its own: inside this long function the browser never compiles it to fast code, and every number it worked out was a scrap of memory to clear away */(()=>{  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y),et=slp(x,y),dw=WD[x+y*W];
     if(dw===-3){/* the wall of leaves (tglFolTex): one smooth leafy top over all its cells (corner heights shared, no steps between cells), lit at the
       ground beside it and fading to black going in; a face only toward open ground, black at its foot and full green toward its top */
-      const K=[fzC(x,y),fzC(x+1,y),fzC(x+1,y+1),fzC(x,y+1)],CX=[x,x+1,x+1,x],CY=[y,y,y+1,y+1],tp=K.map((k,n)=>[CX[n],CY[n],k[0],CX[n]/4,(CY[n]-k[0])/4,Math.min(.999,Math.min(1,wallLight(CX[n],CY[n],TGL.folL)[0]*TGL.folW)*k[1])]);for(const n of[0,1,2,0,2,3])VW.push(...tp[n]);
-      for(const[nx,ny,c0,c1,nf]of[[0,1,3,2,1],[1,0,2,1,2],[-1,0,0,3,3],[0,-1,1,0,0]]){const i=x+nx,j=y+ny;if(i>=0&&j>=0&&i<W&&j<H&&WD[i+j*W]===-3)continue;
-        const E0=[CX[c0],CY[c0]],E1=[CX[c1],CY[c1]],z0=K[c0][0],z1=K[c1][0],b=hg(i,j);if(b<0||b>=Math.min(z0,z1))continue;
-        if(i>=0&&j>=0&&i<W&&j<H&&WD[i+j*W]===-1){const r=(E,z)=>[E[0],E[1],z,-1,-1];q4(r(E0,z0),r(E1,z1),r(E1,b),r(E0,b));continue}/* toward the dark deep in: black */
-        const ax=ny?0:1,o=nf===1?[0,.1]:nf===2?[.1,0]:nf===3?[-.1,0]:[0,-.1],pt=(E,z,f,zt)=>{const L=Math.min(.999,Math.min(1,wallLight(E[0]+o[0],E[1]+o[1],TGL.folL)[0]*TGL.folW)*f);return[E[0],E[1],z,E[ax]/4,(E[1]-z)/4,nf*2+L]},g=TGL.folG,m0=b+(z0-b)*g,m1=b+(z1-b)*g,k0=K[c0][1],k1=K[c1][1];
-        for(const[A,B,C,D]of[[pt(E0,m0,k0,z0),pt(E1,m1,k1,z1),pt(E1,b,0,z1),pt(E0,b,0,z0)],[pt(E0,z0,k0,z0),pt(E1,z1,k1,z1),pt(E1,m1,k1,z1),pt(E0,m0,k0,z0)]])for(const t of[A,B,C,A,C,D])VW.push(...t)}
+      fzC(x,y,FK[0]);fzC(x+1,y,FK[1]);fzC(x+1,y+1,FK[2]);fzC(x,y+1,FK[3]);const K=FK;
+      for(let n=0;n<4;n++){const X=x+TGL_CX[n],Y=y+TGL_CY[n],t=FT4[n],z=K[n][0];t[0]=X;t[1]=Y;t[2]=z;t[3]=X/4;t[4]=(Y-z)/4;t[5]=Math.min(.999,Math.min(1,wallLight(X,Y,TGL.folL)[0]*TGL.folW)*K[n][1])}for(const n of TGL_T6){const t=FT4[n];VW.push(t[0],t[1],t[2],t[3],t[4],t[5])}
+      for(const[nx,ny,c0,c1,nf]of TGL_FS){const i=x+nx,j=y+ny;if(i>=0&&j>=0&&i<W&&j<H&&WD[i+j*W]===-3)continue;
+        const E0x=x+TGL_CX[c0],E0y=y+TGL_CY[c0],E1x=x+TGL_CX[c1],E1y=y+TGL_CY[c1],z0=K[c0][0],z1=K[c1][0],b=hg(i,j);if(b<0||b>=Math.min(z0,z1))continue;
+        if(i>=0&&j>=0&&i<W&&j<H&&WD[i+j*W]===-1){const r=(X,Y,z)=>{const q=P5R[p5i=(p5i+1)&15];q[0]=X;q[1]=Y;q[2]=z;q[3]=-1;q[4]=-1;return q};q4(r(E0x,E0y,z0),r(E1x,E1y,z1),r(E1x,E1y,b),r(E0x,E0y,b));continue}/* toward the dark deep in: black */
+        const ox=nf===2?.1:nf===3?-.1:0,oy=nf===1?.1:nf===0?-.1:0,ea0=ny?E0x:E0y,ea1=ny?E1x:E1y,L=(X,Y,f)=>Math.min(.999,Math.min(1,wallLight(X+ox,Y+oy,TGL.folL)[0]*TGL.folW)*f),g=TGL.folG,m0=b+(z0-b)*g,m1=b+(z1-b)*g,k0=K[c0][1],k1=K[c1][1],
+          l0=L(E0x,E0y,k0),l1=L(E1x,E1y,k1),l00=L(E0x,E0y,0),l10=L(E1x,E1y,0),vx=(X,Y,z,ea,l)=>VW.push(X,Y,z,ea/4,(Y-z)/4,nf*2+l),
+          quad=(za,zb,zc,zd,la,lb,lc,ld)=>{vx(E0x,E0y,za,ea0,la);vx(E1x,E1y,zb,ea1,lb);vx(E1x,E1y,zc,ea1,lc);vx(E0x,E0y,za,ea0,la);vx(E1x,E1y,zc,ea1,lc);vx(E0x,E0y,zd,ea0,ld)};
+        quad(m0,m1,b,b,l0,l1,l10,l00);quad(z0,z1,m1,m0,l0,l1,l1,l0)}
       continue}
     if(et>=0)q4(P5(x,y,et,x,y-et),P5(x+1,y,et,x+1,y-et),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e));
     else if(dw>-2){/* an indoor wall's top: its cap as drawn (rock: black) */const tp=(xx,yy)=>dw<0?[xx,yy,e,-1,-1]:P5(xx,yy,e,xx,yy-dw);/* the wall of leaves (-3) too: its top black, under the night */q4(tp(x,y),tp(x+1,y),tp(x+1,y+1),tp(x,y+1))}
     else{const wt=strmOf(x+Math.floor(y-e)*W)?3/* a stream: all of it blended */:wetTile(x,y-e)?2:0;q4(P5(x,y,e,x,y-e),P5(x+1,y,e,x+1,y-e),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e),wt,T.flo&&e<=0?VF:null)}
-    /* walls: on each side where the neighbour is lower, facing it (none down onto a slope's top edge) */for(const[nx,ny]of[[0,1],[1,0],[-1,0],[0,-1]]){const b=hg(x+nx,y+ny);if(b<0||b>=e)continue;if(ny===1&&slp(x,y+1)>=e)continue;
+    /* walls: on each side where the neighbour is lower, facing it (none down onto a slope's top edge) */for(const[nx,ny]of TGL_N4){const b=hg(x+nx,y+ny);if(b<0||b>=e)continue;if(ny===1&&slp(x,y+1)>=e)continue;
       if(WL[(x+nx)+(y+ny)*W]&&hg0(x+nx,y+ny)>=e-.01){/* the neighbour is as tall but cut down (between him and the camera): this side is the inside of the stone, black, never a face of brick */const r=(E,z)=>[E[0],E[1],z,-1,-1],E0=ny===1?[x,y+1]:nx===1?[x+1,y+1]:nx===-1?[x,y]:[x+1,y],E1=ny===1?[x+1,y+1]:nx===1?[x+1,y]:nx===-1?[x,y+1]:[x,y];q4(r(E0,e),r(E1,e),r(E1,b),r(E0,b));continue}
       const E0=ny===1?[x,y+1]:nx===1?[x+1,y+1]:nx===-1?[x,y]:[x+1,y],E1=ny===1?[x+1,y+1]:nx===1?[x+1,y]:nx===-1?[x,y+1]:[x,y];
       if(dw>-2){if(dw<0||nx){/* rock, and every indoor wall's west and east faces: plain black (seen edge-on, textured stone only shimmers), a clean straight edge on the floor */const r=(E,z)=>[E[0],E[1],z,-1,-1];q4(r(E0,e),r(E1,e),r(E1,b),r(E0,b));continue}
@@ -188,15 +199,15 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
       if(ny===1){/* south: the face as drawn */q4(P5(x,y+1,e,x,y+1-e),P5(x+1,y+1,e,x+1,y+1-e),P5(x+1,y+1,b,x+1,y+1-b),P5(x,y+1,b,x,y+1-b),gard?0:5);continue}
       const Yf=foot(x,y,e);const U=(t,z)=>Yf==null?[-1,-1]:[x+t,Yf-z];/* the rock of this cell's own south face, wrapped round the side */
       const mk=(pt,t,z)=>{const[uu,vv]=U(t,z),[u,v]=Yf==null?[-1,-1]:uv(uu,vv);return[pt[0],pt[1],z,u,v]};
-      q4(mk(E0,0,e),mk(E1,1,e),mk(E1,1,b),mk(E0,0,b),gard?0:nx===1?6:nx===-1?7:0)}}
-  const VC=[];if(gard&&gard.forest&&TGL.fol&&TGL.folTop&&tglHeights().cm){/* the camera side of the wood (south of the clearing): top-down's treetops, the canopy picture (G.cnv) itself, each row its own
+      q4(mk(E0,0,e),mk(E1,1,e),mk(E1,1,b),mk(E0,0,b),gard?0:nx===1?6:nx===-1?7:0)}}})();
+  const VC=tvb(G,'vC');if(gard&&gard.forest&&TGL.fol&&TGL.folTop&&tglHeights().cm){/* the camera side of the wood (south of the clearing): top-down's treetops, the canopy picture (G.cnv) itself, each row its own
     strip standing a tile tall at the row's front line toward the camera, so it lands where top-down draws it, and you look down over the treetops. Lit like the ground
     there (thinned out by the dither), never anything taller: nothing stands over him */
     const CM=tglHeights().cm,C=gard.cnv||(fCanopyDraw(gard,0,0,0,0),gard.cnv),S=16,PD=FCAN_PAD*S,cw=C.width,ch=C.height;
     for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){if(!CM[x+y*W]&&!(y+1<H&&CM[x+(y+1)*W]))continue;const e=hg0(x,y+1)>=0?Math.max(0,WB[x+y*W]||0):0,L=Math.min(.999,Math.min(1,wallLight(x+.5,y+.5,0)[0]*TGL.folW)*TGL.folB),
       v=(yy,z)=>[x,y+1+e,e+z,0,0,L],A=[x,y+1+e,e+1,x*S/cw,(y*S+PD)/ch,L],B=[x+1,y+1+e,e+1,(x+1)*S/cw,(y*S+PD)/ch,L],Cc=[x+1,y+1+e,e,(x+1)*S/cw,((y+1)*S+PD)/ch,L],D=[x,y+1+e,e,x*S/cw,((y+1)*S+PD)/ch,L];for(const t of[A,B,Cc,A,Cc,D])VC.push(...t)}}
   const FT=tglFount(VF,P5,q4,tx,ty);
-  const nF=VF.length/6;if(nF)V=VF.concat(V);const nG=V.length/6;for(let i=0;i<V.length;i+=6){const z=V[i+2];V[i]+=UX*z;V[i+1]+=UY*z;V[i+2]=UZ*z}for(const A of[VW,VC])for(let i=0;i<A.length;i+=6){const z=A[i+2];A[i]+=UX*z;A[i+1]+=UY*z;A[i+2]=UZ*z}
+  const nF=VF.length/6;if(nF)V.pre(VF);const nG=V.length/6;for(const B of[V,VW,VC]){const A=B.a;for(let i=0;i<B.n;i+=6){const z=A[i+2];A[i]+=UX*z;A[i+1]+=UY*z;A[i+2]=UZ*z}}
   /* a card off the screen (behind the camera, out to the side) isn't drawn at all */const ndc=(x,y,z)=>{const v=[x,y,z,1],q=r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3];const W4=q(wc);return W4<.05?null:[q(xcl)/W4,q(ycl)/W4]},
     inView=(x,y,z,ht,hw)=>{const a=ndc(x,y,z),b=ndc(x,y,z+ht);if(!a&&!b)return true/* too near to judge: keep it */;let x0=9,x1=-9,y0=9,y1=-9;for(const q of[a,b])if(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}const mx=.25+hw*.5;return x1>-1-mx&&x0<1+mx&&y1>-1.2&&y0<1.2+ht*.3};
   /* the cards: drawn into the atlas, then laid as upright quads */const at=G.at,g=G.atx,as=Math.min(1,16/tsd),tA=tsd*as,L=[];
@@ -221,8 +232,8 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
       G.prc=[A0[0]+(R[0]-b.ax-1)/cw*SW,A0[1]+(R[1]-b.ay-1)/chh*SH,R[2]/cw*SW,R[3]/chh*SH]}}
   /* draw: into the frame targets, the right way up for the CRT pass (it reads its canvas flipped: row 0 at the bottom) */
   G.va.bindVertexArrayOES(G.vao);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-  const nW0=V.length/6,nW=VW.length/6;if(nW){for(const v of VW)V.push(v);tglWallTex()}const nC0=V.length/6,nC=VC.length/6;if(nC){for(const v of VC)V.push(v);tglCnvTex()}
-  gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STREAM_DRAW);
+  const nW0=V.length/6,nW=VW.length/6;if(nW){V.add(VW);tglWallTex()}const nC0=V.length/6,nC=VC.length/6;if(nC){V.add(VC);tglCnvTex()}
+  gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.bufferData(gl.ARRAY_BUFFER,V.a.subarray(0,V.n),gl.STREAM_DRAW);
   const st=24;gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
   gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1f(G.U.Mk,0);gl.uniform2f(G.U.Tz,w,h);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform4f(G.U.U,ax/w,bx/w,ay/h,by/h);{const fe=tfHaze();gl.uniform3f(G.U.G,fe-TFL.f1,TFL.f1,k)}/* the haze ends just short of the frame's far edge */gl.uniform1i(G.U.S,6);gl.uniform1i(G.U.K,7);tglShadow(X0,Y0,X1,Y1);gl.uniform3f(G.U.H,UX,UY,UZ);gl.uniform3f(G.U.E,Math.abs(w/ax),Math.abs(h/ay),TFL.fe);gl.uniform4f(G.U.V,0,0,1,1)/* the whole canvas holds the world (the panels go over it) */
   /* textures keep their size (no reallocating every frame) */const up=(t,src)=>{gl.bindTexture(gl.TEXTURE_2D,t);if(t.w!==src.width||t.h!==src.height){t.w=src.width;t.h=src.height;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,t.w,t.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,src)};
