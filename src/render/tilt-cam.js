@@ -47,7 +47,7 @@ function tiltBegin(){const T=TILT;T.on=0;T.bbOn=0;if(!T.act||draw.eyeIn)return 0
 /* the end of row j of the row pass: its card goes on, scaled for its distance, its foot on the floor's plane */
 function tiltRow(j){const T=TILT,p=T.p;if(!T.on)return;
   for(const[r,L]of T.pend)if(r<=j){for(const f of L)f();T.pend.delete(r)}/* segments waiting for this row (a long body's nearer half) */T.cur=j;
-  tiltLay(T.sc,T.scx,j);if(j===Math.floor(P.y))tiltOwn(j,()=>drawPlayerLit(),P.y)/* him: his own card, at his exact footing (on the row's card he hopped a row at a time) */}
+  tiltLay(T.sc,T.scx,j);if(j===Math.floor(P.y))tiltOwn(j,()=>mountWith(drawPlayerLit),P.y)/* him: his own card, at his exact footing (on the row's card he hopped a row at a time) */}
 /* after the row pass: the rest of the scratch layer goes on as the nearest row; what the frame draws from here to the read-outs is put back afterwards */
 function tiltEnd(){const T=TILT;if(T.bbOn)return tfEnd();for(const[r,L]of[...T.pend].sort((a,b)=>a[0]-b[0])){for(const f of L)f();T.pend.delete(r);T.cur=r-1;tiltRow(r)}tiltRow(1e6);const m=T.main;ctx=m;T.kpx.setTransform(1,0,0,1,0,0);T.kpx.clearRect(0,0,T.p.w,T.p.h);T.kpx.drawImage(cv,0,0);return m}
 function tiltDone(){const T=TILT;if(T.pd){tiltPad(0);ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save()/* stands in for the frame's own save, lost with the resize */}if(!T.on&&!T.bbOn)return;T.bbOn0=T.bbOn;T.on=0;T.bbOn=0;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(T.kpG)ctx.clearRect(0,0,cv.width,cv.height)/* the frame waits on the graphics card for the CRT pass (tglLay) */;else ctx.drawImage(T.kp,0,0);T.kpG=null;ctx.restore();

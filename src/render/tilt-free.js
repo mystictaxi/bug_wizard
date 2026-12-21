@@ -103,7 +103,9 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
   if(LDG&&!tglOk())for(const R of LDG.runs)for(let x=R.x0;x<=R.x1;x++){if(Math.abs(x-P.x)>TFL.R)continue;const ci=x-R.x0,l=R.L[ci],f=l+1+R.h,col=(c,l,f)=>()=>ldgDrawRow(l-1,c+1,c-1,-999);
     A(x+.5,f,col(x,l,f),.5,R.h+3,.4,{wall:[x,f,x+1,f]});if(x<R.x1){const l2=R.L[ci+1],f2=l2+1+R.h;if(f2!==f){const s=f2>f?x+1:x,ls=f2>f?l2:l;A(s+.5,Math.max(f,f2),col(s,ls),.5,R.h+3,.4,{wall:[x+1,f,x+1,f2]})}}}
   /* his card stands where his boots touch the ground, half a tile below P.y, so the grass sorts against his feet, not his middle */
-  TFL.kk='him';A(P.x,P.y+.5,()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8/* his facing as the camera sees it */;try{drawPlayerLit()}finally{P.d8=d}},2.5,4,.5,{me:1,sk:tfSink()})}
+  TFL.kk='him';tfHim(A)}
+/* his card stands where his boots touch the ground, his facing turned to the one the camera sees; riding, the beetle under him is on the same card (wider and reaching further down) */
+function tfHim(A){const r=!!mountRider();A(P.x,P.y+.5,()=>mountWith(()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8;try{drawPlayerLit()}finally{P.d8=d}}),r?2.7:2.5,4,r?2.3:.5,{me:1,sk:tfSink()})}
 /* level 1's standing things, as cards: bugs, beetles, centipedes, the people, him */
 function tfQueueL1(){const A=tfAdd;TFL.kk='';
   /* the columns: each one a card, drawn as top-down draws it, standing on its foot */if(typeof L1C!=='undefined')for(const S of L1C){const h=S.hv||S.h||5;A(S.x+S.s/2,S.y+S.s,()=>drawSupport(S),S.s/2+1,h+2,.6,{dk:[S.x+S.s/2,S.y+S.s/2,S.s/2+.35]})}
@@ -113,7 +115,7 @@ function tfQueueL1(){const A=tfAdd;TFL.kk='';
   for(const c of cents){const s=c.segs[0];if(!s||c.dead)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of c.segs){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
     A((x0+x1)/2,y1,()=>{const sv=cents.slice();cents.length=0;cents.push(c);try{drawCents(()=>true)}finally{cents.length=0;cents.push(...sv)}},(x1-x0)/2+1.5,(y1-y0)+2.5,1)}
   for(const f of folk)if(f.state!=='saved'&&f.state!=='dead'&&f.state!=='webbed'&&SEEN(f.x,f.y,f))A(f.x,f.y,()=>survDraw(f),1.5,3,.5);
-  A(P.x,P.y+.5,()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8;try{drawPlayerLit()}finally{P.d8=d}},2.5,4,.5,{me:1,sk:tfSink()})}
+  tfHim(A)}
 /* after the row pass: the frame so far is the floor; turn it, lay it back, then the cards far to near.
    All of it is drawn into a small buffer whose pixel is one art pixel at his distance (TILT.lo), then blown up whole: so he is always
    exactly his sprite, and near or far everything shares one pixel grid, as the old consoles drew it. */
@@ -133,7 +135,7 @@ function tfEnd(){if(tglOk())return tglEnd();const T=TILT,p=T.p,m=T.main,w=p.w,h=
     if(b.img&&!(fa(b.d)>0)){/* a tuft in the light: straight on, no card */const[im,,,w,h]=b.img,k=q.sc/u,dw=Math.round(w*p.M.a*k),dh=Math.round(h*p.M.d*k);if(dw>0&&dh>0)B.drawImage(im,Math.round(q.x-dw/2),Math.round(q.y-dh),dw,dh);continue}
     if(b.wall){/* a wall shows only its front: seen from behind, its ends land the wrong way round */const[ax,ay,bx,by]=b.wall,l0=pj(ax,ay),l1=pj(bx,by);if(l1.x<=l0.x||l0.z<p.D*.3||l1.z<p.D*.3)continue}
     g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,rw+2,rh+2);
-    g.setTransform(p.M.a,0,0,p.M.d,b.hw*tsd-p.M.a*X(b.x),b.ht*tsd-p.M.d*Y(b.y));g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;const nb=draw.fbars?draw.fbars.length:0;try{g.save();b.fn();g.restore();tfBarsAt(b,nb)}catch(e){}finally{ctx=sv}
+    g.setTransform(p.M.a,0,0,p.M.d,b.hw*tsd-p.M.a*X(b.x),b.ht*tsd-p.M.d*Y(b.y));g.imageSmoothingEnabled=false;const sv=ctx;ctx=g;const nb=draw.fbars?draw.fbars.length:0;TFL.card=1;try{g.save();b.fn();g.restore();tfBarsAt(b,nb)}catch(e){}finally{ctx=sv;TFL.card=0}
     const f=fa(b.d);if(f>0){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(0,0,0,${f.toFixed(3)})`;g.fillRect(0,0,rw,rh);g.globalCompositeOperation='source-over'}
     if(b.wall){/* one strip per art pixel across, each at its own distance, edges rounded so the strips butt with no gap */const n=16,a=rw/n,[ax,ay,bx,by]=b.wall,at=v=>pj(ax+(bx-ax)*v,ay+(by-ay)*v);let e0=at(0),x0=Math.round(e0.x);
       for(let s=0;s<n;s++){const e1=at((s+1)/n),x1=Math.round(e1.x);if(x1>x0){const sc=(e0.sc+e1.sc)/2,fy=(e0.y+e1.y)/2,y0=Math.round(fy-b.ht*tsd*sc/u),y1=Math.round(fy+b.hb*tsd*sc/u);B.drawImage(C,s*a,0,a,rh,x0,y0,x1-x0,y1-y0)}e0=e1;x0=x1}continue}

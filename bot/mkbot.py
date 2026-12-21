@@ -1,11 +1,11 @@
 # builds bot/headless.html from the live game with test hooks: BOT input override, headless stepping, env getters
 import sys
 s=open('index.html').read()
-def R(a,b,n=1):
+def R(a,b):
     global s
-    assert s.count(a)==n,a[:60];s=s.replace(a,b)
+    assert s.count(a)==1,a[:60];s=s.replace(a,b)
 R("if(state!=='title'){if(SWAYTEST)swayTestPin();const cs=camSnap();","if(state!=='title'&&!window.BOTRUN){if(SWAYTEST)swayTestPin();const cs=camSnap();")
-R("&&!cartMenuOn&&!INSPECT&&!(window.EDV&&EDV.on))update(dt);","&&!cartMenuOn&&!INSPECT&&!(window.EDV&&EDV.on)&&!window.BOTRUN)update(dt);",2)  # the frame's step and the 2x speed's extra one
+R("if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT&&!(window.EDV&&EDV.on))update(dt);","if(state==='play'&&!(STUDIO&&STUDIO.pause)&&!cartMenuOn&&!INSPECT&&!(window.EDV&&EDV.on)&&!window.BOTRUN)update(dt);")
 names=['P','nests','mites','beetles','foes','cents','hearths','solid','W','H','N','state','t','cleared','score','folk','winT','water','charges','drops','crates','rainbows','spore','acid','gas','sticky','slick','fire','SX','SY','EX','EY','webT','webB','kills','job','tally','lvl','mother','fungi','covers','coverOf','fburn','closets']
 g=','.join(f'get {n}(){{return typeof {n}==="undefined"?undefined:{n}}}' for n in names)
 fns='isSolid,canStep,useShield,dropBomb,dropBait,flameR,tileX,tileY'
