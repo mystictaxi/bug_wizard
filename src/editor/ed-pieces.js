@@ -116,3 +116,4 @@ function edUpSave(){const U=ED.up,L=edPcs();edPush();let Q=U.id&&edPc(U.id);if(!
 // thumbnails and the setup picture, drawn after the panel's HTML
 const edSideDraw1=edSideDraw;edSideDraw=function(){edSideDraw1();if(ED.side!=='pcs')return;let miss=0;for(const c of document.querySelectorAll('#edSide canvas[data-th]')){const s=edThumb(c.dataset.th);if(s)c.getContext('2d').drawImage(s,0,0);else miss=1}
   if(miss&&!edSideDraw.re){edSideDraw.re=setTimeout(()=>{edSideDraw.re=null;if(ED.side==='pcs'&&!ED.up)edSideDraw()},600)}edUpWire()};
+ED_TIP.plant='Paint plants of the kind picked in Props (Plants tab): thin at the brush\'s edge · Alt+drag rubs them out';

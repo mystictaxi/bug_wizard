@@ -54,3 +54,4 @@ ED_DRAW.push((g,X,Y,z)=>{const R=ED.area;if(R&&ED.tool==='area'&&!ED.paste){g.st
   const c=ED.paste;if(!c||!ED.hover)return;const x0=Math.floor(ED.hover[0]),y0=Math.floor(ED.hover[1]);g.globalAlpha=.55;
   for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const v=c.Z[x+y*c.w];g.fillStyle=c.lay.bd&&c.lay.bd[x+y*c.w]?'#7a6a5a':ED_COL[v];g.fillRect(X(x0+x),Y(y0+y),z,z)}
   g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(X(x0),Y(y0),c.w*z,c.h*z)});ED_DRAW[ED_DRAW.length-1].live=1;
+ED_TIP.area=()=>ED.area?'Box: '+ED.area[2]+'×'+ED.area[3]+' · Ctrl+C copies it · Ctrl+V pastes · save it as a stamp in the panel':'Drag a box over part of the map, then Ctrl+C to copy it';

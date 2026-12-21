@@ -9,7 +9,7 @@ const edHid=k=>ED.hide&&ED.hide[k],edLock=k=>ED.lockL&&ED.lockL[k];
 // ---- the side panel
 function edSide(name){const el=document.getElementById('edSide');if(!el)return;if(!name||ED.side===name&&el.dataset.open){ED.side=null;el.hidden=true;delete el.dataset.open;edBarSync();return}
   ED.side=name;el.hidden=false;el.dataset.open=1;edSideDraw();edBarSync()}
-function edSideDraw(){const el=document.getElementById('edSide'),P=ED_PANELS[ED.side];if(!el||!P||el.hidden)return;el.innerHTML=`<div class="hd"><b>${P.title}</b><button data-x="close">✕</button></div>`+P.html()}
+function edSideDraw(){const el=document.getElementById('edSide'),P=ED_PANELS[ED.side];if(!el||!P||el.hidden)return;el.innerHTML=`<div class="hd"><b>${P.title}</b><button data-x="close">✕</button></div>`+P.html();if(P.after)P.after()}
 function edBarSync(){for(const b of document.querySelectorAll('#edBar [data-side]'))b.classList.toggle('on',b.dataset.side===ED.side)}
 function edSideClick(e){const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='close')return edSide(null);const P=ED_PANELS[ED.side];if(P&&P.on)P.on(b.dataset.x,b,e)}
 function edSideInput(e){const P=ED_PANELS[ED.side];if(P&&P.input)P.input(e.target)}
