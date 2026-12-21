@@ -165,6 +165,7 @@ props/bones.js
 props/columns.js
 outdoors/painted.js
 outdoors/painted-ground.js
+outdoors/painted-pieces.js
 outdoors/garden-setup.js
 outdoors/abbey-flood.js
 outdoors/garden-art.js
@@ -249,5 +250,6 @@ editor/editor.js
 editor/ed-store.js
 editor/ed-panels.js
 editor/ed-assets.js
+editor/ed-pieces.js
 debug/frame-guard.js
 core/boot.js

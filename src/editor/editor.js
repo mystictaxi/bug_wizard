@@ -32,14 +32,14 @@ function edFill(){if(!ED.doc)return;edSave();const d=JSON.parse(JSON.stringify(E
   window.EDMAP=levelIn(d);window.L1FORCE=1;window.EXPLOREFORCE=1;window.BOTWATCH=false;MODE='flame';mapSeed=d.paint.seed||1;
   const RV=ED.real,K=RV&&edBakeOn();try{if(RV)start();else reset();const G=gard,wi=2+FLOORK.indexOf('water'),mi=2+FLOORK.indexOf('mud'),T=new Uint8Array(N);
     for(let k=0;k<N;k++)T[k]=G.creep&&G.creep[k]?1:G.wet&&G.wet[k]||flOv[k]===wi?2:G.path[k]?3:flOv[k]===mi?4:0;
-    const RK=PM_ROCKS();ED.fill={W,H,T,trees:G.trees.map(t=>({k:'t',x:t.x,y:t.y,v:pmTreeLook(G,t),add:t.pmAdd})),rocks:G.rocks.map(R=>({k:'r',x:R.x,y:R.y,w:R.w,d:R.d,v:Math.max(0,RK.findIndex(r=>r[3]===R.sd)),add:R.pmAdd})),skel:(G.skel||[]).map(b=>[b.x,b.y])};if(RV)ED.fill.pic=edBake()}
+    const RK=PM_ROCKS();ED.fill={W,H,T,ts0:G.ts0&&G.ts0.slice(),trees:G.trees.map(t=>({k:'t',x:t.x,y:t.y,v:pmTreeLook(G,t),add:t.pmAdd,cu:t.cust&&t.cust.id})),bush:G.bushes.filter(b=>b.pmAdd!=null).map(b=>({k:'b',x:b.x,y:b.y,w:b.w,d:1,add:b.pmAdd})),cust:(G.cust||[]).filter(p=>p.pmAdd!=null).map(p=>({k:'c',x:p.x,y:p.y,id:p.q.id,add:p.pmAdd,...edCustHit(p.q)})),lights:(d.paint.items||[]).filter(it=>it.k==='light').map(it=>({k:'L',x:it.x,y:it.y,w:1,d:1,it})),rocks:G.rocks.map(R=>({k:'r',x:R.x,y:R.y,w:R.w,d:R.d,v:Math.max(0,RK.findIndex(r=>r[3]===R.sd)),add:R.pmAdd})),skel:(G.skel||[]).map(b=>[b.x,b.y])};if(RV)ED.fill.pic=edBake()}
   catch(e){console.error(e);edMsg('The fill failed: '+e.message);ED.fill=null}finally{window.EDMAP=null;if(K)edBakeOff();ED.fill&&(ED.fill.img=null)}ED.sel=ps&&edPieces().find(q=>q.k===ps.k&&q.x===ps.x&&q.y===ps.y)||null;edDraw()}
-function edPieces(){return ED.fill?[...ED.fill.trees,...ED.fill.rocks]:[]}
-function edHit(fx,fy){let best=null,bd=9;for(const p of edPieces()){let d;if(p.k==='t'){const dt=Math.hypot(fx-(p.x+.5),fy-(p.y+.3)),dc=Math.hypot(fx-(p.x+.5),fy-(p.y-1.6))-1.6;d=Math.min(dt,Math.max(.6,dc+.6))}else d=fx>=p.x-.2&&fx<=p.x+p.w+.2&&fy>=p.y-.6&&fy<=p.y+p.d+.2?.3:9;if(d<1.1&&d<bd){bd=d;best=p}}return best}
+function edPieces(){const F=ED.fill;return F?[...F.trees,...F.rocks,...F.bush||[],...F.cust||[],...F.lights||[]]:[]}
+function edHit(fx,fy){let best=null,bd=9;for(const p of edPieces()){let d;if(p.k==='t'){const dt=Math.hypot(fx-(p.x+.5),fy-(p.y+.3)),dc=Math.hypot(fx-(p.x+.5),fy-(p.y-1.6))-1.6;d=Math.min(dt,Math.max(.6,dc+.6))}else{const x0=p.x+(p.hx||0),y0=p.y+(p.hy||0);d=fx>=x0-.2&&fx<=x0+p.w+.2&&fy>=y0-.6&&fy<=y0+p.d+.2?.3:9}if(d<1.1&&d<bd){bd=d;best=p}}return best}
 function edEdits(){const P=ED.doc.paint;return P.edits||(P.edits={del:[],add:[]})}
 // a piece the fill laid becomes a hand-placed one (its own entry in add), so it can be moved or given another look
-function edOwn(p){const E=edEdits();if(p.add!=null)return E.add[p.add];E.del.push([p.k,p.x,p.y]);const A={k:p.k,x:p.x,y:p.y,v:p.v||0};E.add.push(A);p.add=E.add.length-1;return A}
-function edDelete(p){const E=edEdits();if(p.add!=null){E.add.splice(p.add,1);for(const q of edPieces())if(q.add>p.add)q.add--}else E.del.push([p.k,p.x,p.y]);const L=p.k==='t'?ED.fill.trees:ED.fill.rocks;L.splice(L.indexOf(p),1)}
+function edOwn(p){if(p.k==='L')return p.it;const E=edEdits();if(p.add!=null)return E.add[p.add];E.del.push([p.k,p.x,p.y]);const A={k:p.k,x:p.x,y:p.y,v:p.v||0};E.add.push(A);p.add=E.add.length-1;return A}
+function edDelete(p){const F=ED.fill;if(p.k==='L'){const I=ED.doc.paint.items;I.splice(I.indexOf(p.it),1);F.lights.splice(F.lights.indexOf(p),1);return}const E=edEdits();if(p.add!=null){E.add.splice(p.add,1);for(const q of edPieces())if(q.add>p.add)q.add--}else E.del.push([p.k,p.x,p.y]);const L={t:F.trees,r:F.rocks,b:F.bush,c:F.cust}[p.k];L.splice(L.indexOf(p),1)}
 // ---- the screen
 function edUI(){if(document.getElementById('ed'))return;const st=document.createElement('style');st.textContent=`
   #ed{position:fixed;inset:0;z-index:50;background:#101114;display:flex;flex-direction:column;font:13px/1.3 Inter,system-ui,sans-serif;color:#d8dae2}
@@ -101,8 +101,7 @@ function edNearLine(x,y){let best=-1,bd=1.2;ED.doc.paint.lines.forEach((L,i)=>{f
 function edDown(e){ED.alt=e.altKey;const cv=document.getElementById('edC');cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=Math.floor(fy);
   if(e.button===1||e.button===2||ED.space){ED.drag={pan:1,sx:e.clientX,sy:e.clientY,ox:ED.ox,oy:ED.oy};return}
   const t=ED.tool;if(ED_TOOLDOWN[t]&&ED_TOOLDOWN[t](e,fx,fy,x,y)!==false)return;if((t==='select'||t==='tree'||t==='rock')&&(edHid('pc')||edLock('pc')))return edMsg('Rocks, trees and props are hidden or locked (Layers)');if((t==='trail'||t==='stream')&&(edHid('ln')||edLock('ln')))return edMsg('Trails and streams are hidden or locked (Layers)');if((t==='start'||t==='camp')&&edLock('ev'))return edMsg('Marks are locked (Layers)');if(t==='select'){const p=edHit(fx,fy);ED.sel=p;if(p)ED.drag={piece:p,dx:fx-p.x,dy:fy-p.y};edDraw();return}
-  if(t==='tree'||t==='rock'){if(!edInside(x,y))return;edPush();const E=edEdits(),RK=PM_ROCKS(),k=t==='tree'?'t':'r',v=Math.floor(Math.random()*(k==='t'?5:RK.length)),A={k,x,y,v};E.add.push(A);
-    if(ED.fill){const p={...A,add:E.add.length-1};if(k==='r'){p.w=RK[v][1];p.d=RK[v][2];ED.fill.rocks.push(p)}else ED.fill.trees.push(p);ED.sel=p}edChanged(1);return}
+  if(t==='tree'||t==='rock'){if(!edInside(x,y))return;edPlace(t,x,y);return}
   if(t==='trail'||t==='stream'){if(!edInside(x,y))return;if(!ED.line)ED.line={k:t,p:[]};const L=ED.line,q=edSnap8(L.p[L.p.length-1],fx,fy);const last=L.p[L.p.length-1];if(!last||last[0]!==q[0]||last[1]!==q[1])L.p.push(q);edDraw();return}
   if(t==='start'||t==='camp'){if(!edInside(x,y))return;edPush();ED.doc[t==='start'?'start':'supply']=[x+.5,y+.5];ED.drag={mark:t};edChanged();return}
   if(t==='erase'&&!e.shiftKey){const p=edHit(fx,fy);if(p){edPush();edDelete(p);if(ED.sel===p)ED.sel=null;edChanged(1);ED.drag={erase:1};return}const li=edNearLine(fx,fy);if(li>=0){edPush();ED.doc.paint.lines.splice(li,1);edChanged();return}}
@@ -119,7 +118,7 @@ function edKey(e){if(!ED.on){if(ED.play&&e.key==='Escape'&&state!=='title'){e.pr
   if(k==='tab'){e.preventDefault();edReal(!ED.real);return}if(e.key==='?'){edKeys();return}if(ED_KEYS[k]&&!e.ctrlKey&&!e.metaKey&&ED_KEYS[k](e)!==false)return;
   if(k===' '){ED.space=e.type!=='keyup';e.preventDefault();return}if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();edUndo(e.shiftKey)}else if(k==='y'){e.preventDefault();edUndo(1)}return}
   if((k==='delete'||k==='backspace')&&ED.sel){e.preventDefault();edPush();edDelete(ED.sel);ED.sel=null;edChanged(1);return}
-  if(k==='l'&&ED.sel){edPush();const p=ED.sel,A=edOwn(p),RK=PM_ROCKS();A.v=p.v=((A.v||0)+1)%(p.k==='t'?10:RK.length);if(p.k==='r'){p.w=RK[p.v][1];p.d=RK[p.v][2]}edChanged(1);return}
+  if(k==='l'&&ED.sel&&(ED.sel.k==='t'||ED.sel.k==='r')){edPush();const p=ED.sel,A=edOwn(p),RK=PM_ROCKS();A.v=p.v=((A.v||0)+1)%(p.k==='t'?10:RK.length);if(p.k==='r'){p.w=RK[p.v][1];p.d=RK[p.v][2]}edChanged(1);return}
   if(k==='enter')edLineEnd();else if(k==='escape'){if(ED.line){ED.line=null;edDraw()}else if(!document.getElementById('edBox').hidden)document.getElementById('edBox').hidden=true}
   else if(k==='['||k==='-')edBrush(-1);else if(k===']'||k==='='||k==='+')edBrush(1);else if(k==='p')edPlay(e.shiftKey);else{const T=ED_TOOLS.find(q=>q[2].toLowerCase()===k);if(T)edTool(T[0])}}
 addEventListener('keyup',e=>{if(e.key===' ')ED.space=false});
@@ -139,7 +138,7 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
     g.fillStyle='#fff8';for(const[x,y]of L.p){g.fillRect(X(x)-2,Y(y)-2,4,4)}};
   g.globalAlpha=RV?.3:1;for(const L of d.paint.lines)line(L);g.globalAlpha=1;if(ED.line){const L=ED.line,q=ED.hover&&edSnap8(L.p[L.p.length-1],ED.hover[0],ED.hover[1]);line(q?{k:L.k,p:[...L.p,q]}:L,1)}
   if(F){g.globalAlpha=F.old?.4:1;const hv=ED.tool==='select'&&ED.hover&&!ED.drag?edHit(ED.hover[0],ED.hover[1]):null;
-    if(RV){g.lineWidth=2;for(const p of[hv,ED.sel])if(p){g.strokeStyle=p===ED.sel?'#ffcf5a':'#fff';if(p.k==='r')g.strokeRect(X(p.x)-2,Y(p.y)-z*.8,p.w*z+4,(p.d+.8)*z+2);else{g.beginPath();g.arc(X(p.x+.5),Y(p.y-2.5),2.6*z,0,7);g.stroke();g.strokeRect(X(p.x)-2,Y(p.y-1),z+4,z*2)}}}
+    if(RV){g.lineWidth=2;for(const p of[hv,ED.sel])if(p){g.strokeStyle=p===ED.sel?'#ffcf5a':'#fff';if(p.k!=='t')g.strokeRect(X(p.x+(p.hx||0))-2,Y(p.y+(p.hy||0))-z*.8,p.w*z+4,(p.d+.8)*z+2);else{g.beginPath();g.arc(X(p.x+.5),Y(p.y-2.5),2.6*z,0,7);g.stroke();g.strokeRect(X(p.x)-2,Y(p.y-1),z+4,z*2)}}}
     else{for(const R of F.rocks){g.fillStyle='#7c7e88';g.strokeStyle=R===ED.sel?'#ffcf5a':R===hv?'#fff':'#1a1b20';g.lineWidth=R===ED.sel||R===hv?2:1;g.fillRect(X(R.x),Y(R.y),R.w*z,R.d*z);g.strokeRect(X(R.x),Y(R.y),R.w*z,R.d*z)}
     g.fillStyle='#d8d0b0';for(const[bx,by]of F.skel)g.fillRect(X(bx)-z*.4,Y(by)-z*.15,z*.8,z*.3);
     for(const T of F.trees.slice().sort((a,b)=>a.y-b.y)){const cx=X(T.x+.5),cy=Y(T.y-1.4),r=1.7*z;g.fillStyle=T.v>=5?'#3a3320':'#16351a';g.strokeStyle=T===ED.sel?'#ffcf5a':T===hv?'#fff':'#081208';g.lineWidth=T===ED.sel||T===hv?2.5:1;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.stroke();g.fillStyle='#6a4a2a';g.fillRect(cx-z*.35,Y(T.y-.2),z*.7,z*.9)}}
