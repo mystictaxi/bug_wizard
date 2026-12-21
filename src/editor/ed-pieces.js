@@ -2,8 +2,8 @@
 // pick), swapping the selected one, his own pictures (load, foot point, solid part, light, fill, stand in for a built-in), export with marks and
 // loading back, the plant brushes (J) and placed lights. Codes: 't3' tree look, 'r2' rock, 'b1' bush, 'c:<id>' his own picture, 'L:fire' a light.
 ED.pick={tree:'t-1',rock:'r-1',bush:'b0',prop:null,plant:null,light:'L:fire'};ED.pcTab='tree';ED.plK='pg';ED.plD=3;ED.plR=0;ED.th=new Map();
-ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['piece','Piece','K'],['plant','Plants','J']);ED_SIDEB.push(['pcs','Pieces']);
-const ED_PCK=[['tree','Trees'],['rock','Rocks'],['bush','Bushes'],['prop','Props'],['plant','Plants'],['light','Lights']],
+ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['piece','Prop','K'],['plant','Plants','J']);ED_SIDEB.push(['pcs','Props']);
+const ED_PCK=[['tree','Trees'],['rock','Rocks'],['bush','Bushes'],['prop','Objects'],['plant','Plants'],['light','Lights']],
   ED_LIGHTS=[['fire','Campfire'],['glow','Glow caps']],ED_PLK=[['pg','Grass'],['pr','Reeds'],['pf','Flowers, weeds'],['pm','Broad leaves']];
 const edPcs=()=>edAssets().pieces||(edAssets().pieces=[]),edPc=id=>edPcs().find(q=>q.id===id)||null;
 function edBuiltins(kind){const RK=PM_ROCKS();if(kind==='tree')return[...Array(10)].map((_,v)=>['t'+v,(v<5?'Tree ':'Broken ')+(v%5+1)]);if(kind==='rock')return RK.map((r,v)=>['r'+v,r[0]+' '+r[1]+'×'+r[2]]);
@@ -43,7 +43,7 @@ function edAddPiece(code,x,y,noPush){const F=ED.fill;if(!noPush)edPush();let p;
     else{const k=code[0];let v=+code.slice(1);if(v<0)v=Math.floor(Math.random()*(k==='t'?5:RK.length));A={k,x,y,v};p={...A};if(k==='r'){p.w=RK[v][1];p.d=RK[v][2]}if(k==='b'){p.w=v>=2?2:1;p.d=1}}
     E.add.push(A);p.add=E.add.length-1;if(F)({t:F.trees,r:F.rocks,b:F.bush,c:F.cust})[p.k].push(p)}
   ED.sel=p;edTwin(p);edChanged(1);return p}
-function edPlace(t,x,y){const kind=t==='piece'?ED.pcTab:t,code=ED.pick[kind];if(!code)return edMsg('Pick a piece in Pieces first');if(code.startsWith('c:')&&(edPc(code.slice(2))||{}).kind!==kind&&t!=='piece')return;edAddPiece(code,x,y)}
+function edPlace(t,x,y){const kind=t==='piece'?ED.pcTab:t,code=ED.pick[kind];if(!code)return edMsg('Pick a prop in Props first');if(code.startsWith('c:')&&(edPc(code.slice(2))||{}).kind!==kind&&t!=='piece')return;edAddPiece(code,x,y)}
 function edSwap(code){const p=ED.sel;if(!p)return;edPush();const x=p.x,y=p.y;edDelete(p);edAddPiece(code,x,y,1);edMsg('Swapped')}
 ED_TOOLDOWN.piece=(e,fx,fy,x,y)=>{if(edHid('pc')||edLock('pc'))return edMsg('Rocks, trees and props are hidden or locked (Layers)');if(!edInside(x,y))return;if(ED.pcTab==='decal')return edMsg('Decals go on a building: Buildings panel, Decorate (O)');if(ED.pcTab==='plant'&&!(ED.pick.plant||'').startsWith('c:'))return edMsg('Pick one of your plant pictures, or paint plants with J');edPlace('piece',x,y)};
 // ---- the plant brushes (J): one of four layers, thin..thick, or rubbed out; Alt gives it back to the fill
@@ -54,12 +54,12 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{const F=ED.fill&&ED.fill.W===d.W?ED.fill:null;
   if(!F||edHid('pc'))return;const sel=(p,x,y,w,h)=>{if(p===ED.sel){g.strokeStyle='#ffcf5a';g.lineWidth=2;g.strokeRect(x-2,y-2,w+4,h+4)}};
   if(!RV){for(const B of F.bush){g.fillStyle='#244a22';g.beginPath();g.ellipse(X(B.x+B.w/2),Y(B.y+.4),B.w*z*.55,z*.6,0,0,7);g.fill();sel(B,X(B.x),Y(B.y-.3),B.w*z,z*1.2)}
     for(const p of F.cust){const Q=edPc(p.id),I=Q&&edImg(Q.img);if(I&&I.naturalWidth){const s=z/16;g.drawImage(I,X(p.x+.5)-Q.foot[0]*s,Y(p.y+.5)-Q.foot[1]*s,I.naturalWidth*s,I.naturalHeight*s)}sel(p,X(p.x+p.hx),Y(p.y+p.hy),p.w*z,p.d*z)}}
-  for(const p of F.lights){g.fillStyle=p.it.kind==='glow'?'#3ad0b0':'#f08828';g.strokeStyle=p===ED.sel?'#ffcf5a':'#000';g.lineWidth=2;g.beginPath();g.arc(X(p.x+.5),Y(p.y+.5),Math.max(4,z*.35),0,7);g.fill();g.stroke()}});
+  for(const p of F.lights){if(RV&&!ED.peek&&p!==ED.sel)continue;g.fillStyle=p.it.kind==='glow'?'#3ad0b0':'#f08828';g.strokeStyle=p===ED.sel?'#ffcf5a':'#000';g.lineWidth=2;g.beginPath();g.arc(X(p.x+.5),Y(p.y+.5),Math.max(4,z*.35),0,7);g.fill();g.stroke()}});ED_DRAW[ED_DRAW.length-1].live=1;
 // ---- the panel
-ED_PANELS.pcs={title:'Pieces',html(){if(ED.up)return edUpHtml();const kind=ED.pcTab,cur=ED.pick[kind],Q=cur&&cur.startsWith('c:')&&edPc(cur.slice(2)),sw=ED.tool==='select'&&ED.sel;
+ED_PANELS.pcs={title:'Props',html(){if(ED.up)return edUpHtml();const kind=ED.pcTab,cur=ED.pick[kind],Q=cur&&cur.startsWith('c:')&&edPc(cur.slice(2)),sw=ED.tool==='select'&&ED.sel;
   return`<div class="row">${ED_PCK.map(([k,n])=>`<button data-x="tab" data-k="${k}"${k===kind?' class="on" style="border-color:#c9a14a"':''}>${n}</button>`).join('')}</div>
   ${kind==='plant'?edPlantHtml():''}
-  <p class="note">${sw?'Click one to swap the selected piece for it.':kind==='tree'?'G puts the picked tree down, K whatever this tab has picked.':kind==='rock'?'B puts the picked rock down.':kind==='light'?'K puts a light down. Select it to move it; Delete removes it.':'K puts the picked piece down.'}</p>
+  <p class="note">${sw?'Click one to swap the selected prop for it.':kind==='tree'?'G puts the picked tree down, K whatever this tab has picked.':kind==='rock'?'B puts the picked rock down.':kind==='light'?'K puts a light down. Select it to move it; Delete removes it.':'K puts the picked prop down.'}</p>
   <div class="grid">${edPal(kind).map(([c,n])=>`<button data-x="pick" data-c="${c}"${c===cur?' class="on"':''} title="${edEsc(n)}"><canvas data-th="${c}" width="52" height="52"></canvas><span>${edEsc(n)}</span></button>`).join('')}</div>
   ${kind==='light'?'':`<div class="row"><button data-x="load">Load your own PNG…</button>${cur&&!/^[tr]-1$/.test(cur)&&!Q?`<button data-x="exp">Export picked</button>`:''}</div>`}
   ${Q?edPcHtml(Q):''}`},

@@ -2615,7 +2615,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'f92add2c',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'fb0dafc5',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -10541,15 +10541,15 @@ function pmCheck(doc){const G=gard,P=doc.paint,out=[],add=(lv,t,x,y)=>out.push({
       while(Q2.length){const a=Q2.pop(),x=a%W;cs.push(a);for(const b of[x>0?a-1:-1,x<W-1?a+1:-1,a-W,a+W])if(b>=0&&b<N&&!done[b]&&!seen[b]&&open(b)&&G.pz[b]){done[b]=1;Q2.push(b)}}
       if(cs.length>=6){const m=cs[cs.length>>1];add('warn',cs.length+' tiles can\'t be reached from the start (cut off by cliffs, water or walls)',m%W+.5,Math.floor(m/W)+.5)}}}
   // hand-placed pieces standing in the wall, or on top of each other
-  const hand=[...G.rocks.filter(R=>R.pmAdd!=null).map(R=>({x:R.x,y:R.y,w:R.w||1,d:R.d||1,n:'rock'})),...(G.cust||[]).filter(p=>p.pmAdd!=null&&p.q.kind!=='plant').map(p=>{const C=pcCells(p.q,p.x+.5,p.y+.5);if(!C.length)return null;const xs=C.map(k=>k%W),ys=C.map(k=>Math.floor(k/W));return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs)+1,d:Math.max(...ys)-Math.min(...ys)+1,n:p.q.name||'piece'}}).filter(Boolean)];
-  for(const A of(P.edits&&P.edits.add)||[]){const k=A.x+A.y*W;if(A.x>=0&&A.y>=0&&A.x<W&&A.y<H&&!G.pz[k])add('warn','A hand-placed piece stands in the wall (unpainted ground)',A.x+.5,A.y+.5)}
-  for(let i=0;i<hand.length;i++)for(let j=i+1;j<hand.length;j++){const a=hand[i],b=hand[j];if(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.d&&b.y<a.y+a.d)add('warn','Two pieces overlap ('+a.n+', '+b.n+')',b.x+.5,b.y+.5)}
+  const hand=[...G.rocks.filter(R=>R.pmAdd!=null).map(R=>({x:R.x,y:R.y,w:R.w||1,d:R.d||1,n:'rock'})),...(G.cust||[]).filter(p=>p.pmAdd!=null&&p.q.kind!=='plant').map(p=>{const C=pcCells(p.q,p.x+.5,p.y+.5);if(!C.length)return null;const xs=C.map(k=>k%W),ys=C.map(k=>Math.floor(k/W));return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs)+1,d:Math.max(...ys)-Math.min(...ys)+1,n:p.q.name||'prop'}}).filter(Boolean)];
+  for(const A of(P.edits&&P.edits.add)||[]){const k=A.x+A.y*W;if(A.x>=0&&A.y>=0&&A.x<W&&A.y<H&&!G.pz[k])add('warn','A hand-placed prop stands in the wall (unpainted ground)',A.x+.5,A.y+.5)}
+  for(let i=0;i<hand.length;i++)for(let j=i+1;j<hand.length;j++){const a=hand[i],b=hand[j];if(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.d&&b.y<a.y+a.d)add('warn','Two props overlap ('+a.n+', '+b.n+')',b.x+.5,b.y+.5)}
   const BM=G.pL&&G.pL.bd;if(BM)for(const a of hand)for(let y=a.y;y<a.y+a.d;y++)for(let x=a.x;x<a.x+a.w;x++)if(BM[x+y*W]){add('warn','A '+a.n+' stands inside a building',x+.5,y+.5);y=1e9;break}
   // pictures named but not carried
   const A=P.assets||{},ids=new Set((A.pieces||[]).filter(q=>q.img).map(q=>q.id));
   for(const T of A.tex||[])if(!(T.img||[]).length)add('err','Texture "'+(T.name||'?')+'" has no picture');
-  for(const Q of A.pieces||[])if(!Q.img)add('err','Piece "'+(Q.name||'?')+'" has no picture');
-  for(const E of(P.edits&&P.edits.add)||[])if(E.k==='c'&&!ids.has(E.id))add('err','A placed piece\'s picture is missing (deleted from Pieces?)',E.x+.5,E.y+.5);
+  for(const Q of A.pieces||[])if(!Q.img)add('err','Prop "'+(Q.name||'?')+'" has no picture');
+  for(const E of(P.edits&&P.edits.add)||[])if(E.k==='c'&&!ids.has(E.id))add('err','A placed prop\'s picture is missing (deleted from Props?)',E.x+.5,E.y+.5);
   for(const B of P.blds||[])for(const D of B.dec||[])if(String(D.k).startsWith('c:')&&!ids.has(D.k.slice(2)))add('err','Building "'+B.name+'": a decoration\'s picture is missing',D.x+.5,null);
   // twins
   const tw=(L,r,key,name)=>{for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.pmAdd==null&&b.pmAdd==null)continue;if(key(a)===key(b)&&Math.hypot(a.x-b.x,a.y-b.y)<r)add('warn','Twin '+name+'s: the same look '+Math.round(Math.hypot(a.x-b.x,a.y-b.y))+' tiles apart',b.x+.5,b.y+.5)}};
@@ -17540,7 +17540,7 @@ function edUI(){if(document.getElementById('ed'))return;const st=document.create
     else if(b.id==='edOk'){try{edSave();const nd=JSON.parse($('edTxt').value);nd._id=edsId();edLoad(nd);edSave();edMapsRefresh();$('edBox').hidden=true;edMsg('Map loaded')}catch(err){edMsg('That is not an editor map: '+err.message)}}
     else if(b.id==='edFile'){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{$('edTxt').value=r.result};if(f.files[0])r.readAsText(f.files[0])};f.click()}});
   cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerdown',edDown);addEventListener('pointermove',edMove);addEventListener('pointerup',edUp);
-  cv.addEventListener('dblclick',()=>edLineEnd());cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=edTile(e,1),z=Math.max(2,Math.min(40,ED.zoom*(e.deltaY<0?1.2:1/1.2)));const r=cv.getBoundingClientRect();ED.ox=e.clientX-r.left-x*z;ED.oy=e.clientY-r.top-y*z;ED.zoom=z;edDraw()},{passive:false});
+  cv.addEventListener('dblclick',()=>edLineEnd());cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=edTile(e,1),z=Math.max(2,Math.min(ED.real?128:40,ED.zoom*(e.deltaY<0?1.2:1/1.2)));const r=cv.getBoundingClientRect();ED.ox=e.clientX-r.left-x*z;ED.oy=e.clientY-r.top-y*z;ED.zoom=z;edDraw()},{passive:false});
   addEventListener('resize',()=>{if(ED.on)edDraw()});addEventListener('keydown',edKey,true)}
 function edFileName(){return(ED.doc.name||'forest').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.json'}
 function edBox(m){const $=id=>document.getElementById(id);edSave();$('edBox').hidden=false;$('edBoxT').textContent=m==='exp'?'Export: send me this file (Download), or Copy it and paste it':'Import: open a map file or paste one here';
@@ -17579,28 +17579,28 @@ function edMove(e){if(!ED.on)return;const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=
 function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.erase)return;if(D.piece){if(D.A)edChanged(1);return}if(D.rect){if(D.up)D.up(D);else for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++)edSet(x,y)}if(!D.pan&&!D.quiet)edChanged();else edDraw()}
 function edKey(e){if(!ED.on){if(ED.play&&e.key==='Escape'&&state!=='title'){e.preventDefault();e.stopImmediatePropagation();edBack()}return}
   if(e.target.closest&&e.target.closest('input,textarea,select')){e.stopImmediatePropagation();return}e.stopImmediatePropagation();const k=e.key.toLowerCase();
-  if(k==='tab'){e.preventDefault();edReal(!ED.real);return}if(e.key==='?'){edKeys();return}if(ED_KEYS[k]&&!e.ctrlKey&&!e.metaKey&&ED_KEYS[k](e)!==false)return;
+  if(k==='tab'){e.preventDefault();edReal(!ED.real);return}if(e.key==='`'){if(!ED.peek){ED.peek=true;edDraw()}return}if(e.key==='?'){edKeys();return}if(ED_KEYS[k]&&!e.ctrlKey&&!e.metaKey&&ED_KEYS[k](e)!==false)return;
   if(k===' '){ED.space=e.type!=='keyup';e.preventDefault();return}if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();edUndo(e.shiftKey)}else if(k==='y'){e.preventDefault();edUndo(1)}else if(ED_CTRL[k]){e.preventDefault();ED_CTRL[k](e)}return}
   if((k==='delete'||k==='backspace')&&ED.sel){e.preventDefault();edPush();edDelete(ED.sel);ED.sel=null;edChanged(1);return}
   if(k==='l'&&ED.sel&&(ED.sel.k==='t'||ED.sel.k==='r')){edPush();const p=ED.sel,A=edOwn(p),RK=PM_ROCKS();A.v=p.v=((A.v||0)+1)%(p.k==='t'?10:RK.length);if(p.k==='r'){p.w=RK[p.v][1];p.d=RK[p.v][2]}edChanged(1);return}
   if(k==='enter')edLineEnd();else if(k==='escape'){if(ED.line){ED.line=null;edDraw()}else if(!document.getElementById('edBox').hidden)document.getElementById('edBox').hidden=true}
   else if(k==='['||k==='-')edBrush(-1);else if(k===']'||k==='='||k==='+')edBrush(1);else if(k==='p')edPlay(e.shiftKey);else{const T=ED_TOOLS.find(q=>q[2].toLowerCase()===k);if(T)edTool(T[0])}}
-addEventListener('keyup',e=>{if(e.key===' ')ED.space=false});
+addEventListener('keyup',e=>{if(e.key===' ')ED.space=false;if(e.key==='`'&&ED.peek){ED.peek=false;edDraw()}});
 // ---- drawing: one pixel a tile, scaled up; lines and marks over it
 function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
   const d=ED.doc,dp=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}
   const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#101114';g.fillRect(0,0,w,h);
   let b=edDraw.b;if(!b||b.width!==d.W||b.height!==d.H){b=edDraw.b=document.createElement('canvas');b.width=d.W;b.height=d.H}const bg=b.getContext('2d'),id=bg.createImageData(d.W,d.H),P=id.data,rgb=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)],CL=[0,1,2,3].map(i=>rgb(ED_COL[i]));
   for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++){const k=x+y*d.W,c=edInside(x,y)?CL[ED.Z[k]]:((x+y)&1?[20,20,24]:[26,26,30]);P[k*4]=c[0];P[k*4+1]=c[1];P[k*4+2]=c[2];P[k*4+3]=255}bg.putImageData(id,0,0);
-  const z=ED.zoom,X=x=>ED.ox+x*z,Y=y=>ED.oy+y*z;g.imageSmoothingEnabled=false;const F=ED.fill&&ED.fill.W===d.W&&ED.fill.H===d.H?ED.fill:null,RV=ED.real&&F&&F.pic;if(RV){g.globalAlpha=F.old?.55:1;g.drawImage(F.pic,X(0),Y(0),d.W*z,d.H*z);g.globalAlpha=1}else g.drawImage(b,X(0),Y(0),d.W*z,d.H*z);
+  const z=ED.zoom,X=x=>ED.ox+x*z,Y=y=>ED.oy+y*z;g.imageSmoothingEnabled=false;const F=ED.fill&&ED.fill.W===d.W&&ED.fill.H===d.H?ED.fill:null,RV=ED.real&&F&&F.pic;if(RV){g.globalAlpha=F.old?.55:1;const sm=z*dp<16;g.imageSmoothingEnabled=sm;if(sm)g.imageSmoothingQuality='high'/* zoomed out: shrink smoothly (nearest drops pixels); zoomed in: crisp */;g.drawImage(F.pic,X(0),Y(0),d.W*z,d.H*z);g.imageSmoothingEnabled=false;g.globalAlpha=1}else g.drawImage(b,X(0),Y(0),d.W*z,d.H*z);
   if(F&&!RV){if(!F.img){const c=F.img=document.createElement('canvas');c.width=d.W;c.height=d.H;const cg=c.getContext('2d'),im=cg.createImageData(d.W,d.H),Q=im.data,TC=[null,[11,12,10,235],[47,95,154,255],[154,122,74,255],[90,70,48,255]];
       for(let k=0;k<d.W*d.H;k++){const c2=TC[F.T[k]];if(!c2)continue;Q.set(c2,k*4)}cg.putImageData(im,0,0)}g.globalAlpha=F.old?.45:1;g.drawImage(F.img,X(0),Y(0),d.W*z,d.H*z);g.globalAlpha=1}
   if(z>=7&&!RV){g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;g.beginPath();for(let x=PM_M;x<=d.W-PM_M;x++){g.moveTo(Math.round(X(x))+.5,Y(PM_M));g.lineTo(Math.round(X(x))+.5,Y(d.H-PM_M))}for(let y=PM_M;y<=d.H-PM_M;y++){g.moveTo(X(PM_M),Math.round(Y(y))+.5);g.lineTo(X(d.W-PM_M),Math.round(Y(y))+.5)}g.stroke()}
-  for(const f of ED_DRAW)f(g,X,Y,z,d,RV);
+  const OV=!RV||ED.peek/* the real view is the picture alone: the overlays only while ` is held (the line being drawn, the selection, the brush stay) */;for(const f of ED_DRAW)if(OV||f.live)f(g,X,Y,z,d,RV);
   g.strokeStyle='#5a5f70';g.strokeRect(X(PM_M),Y(PM_M),(d.W-2*PM_M)*z,(d.H-2*PM_M)*z);
   const line=(L,dash)=>{if(!L.p.length)return;g.strokeStyle=ED_LINE[L.k];g.lineWidth=Math.max(2,z*(L.k==='trail'?2.6:L.k==='fence'?.8:L.k==='bridge'?2:4));g.lineCap='round';g.lineJoin='round';g.globalAlpha=.85;g.setLineDash(dash?[z,z]:[]);g.beginPath();L.p.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();g.setLineDash([]);g.globalAlpha=1;
     g.fillStyle='#fff8';for(const[x,y]of L.p){g.fillRect(X(x)-2,Y(y)-2,4,4)}};
-  g.globalAlpha=RV?.3:1;for(const L of d.paint.lines)line(L);g.globalAlpha=1;if(ED.line){const L=ED.line,q=ED.hover&&edSnap8(L.p[L.p.length-1],ED.hover[0],ED.hover[1]);line(q?{k:L.k,p:[...L.p,q]}:L,1)}
+  g.globalAlpha=1;if(OV)for(const L of d.paint.lines)line(L);g.globalAlpha=1;if(ED.line){const L=ED.line,q=ED.hover&&edSnap8(L.p[L.p.length-1],ED.hover[0],ED.hover[1]);line(q?{k:L.k,p:[...L.p,q]}:L,1)}
   if(F){g.globalAlpha=F.old?.4:1;const hv=ED.tool==='select'&&ED.hover&&!ED.drag?edHit(ED.hover[0],ED.hover[1]):null;
     if(RV){g.lineWidth=2;for(const p of[hv,ED.sel])if(p){g.strokeStyle=p===ED.sel?'#ffcf5a':'#fff';if(p.k!=='t')g.strokeRect(X(p.x+(p.hx||0))-2,Y(p.y+(p.hy||0))-z*.8,p.w*z+4,(p.d+.8)*z+2);else{g.beginPath();g.arc(X(p.x+.5),Y(p.y-2.5),2.6*z,0,7);g.stroke();g.strokeRect(X(p.x)-2,Y(p.y-1),z+4,z*2)}}}
     else{for(const R of F.rocks){g.fillStyle='#7c7e88';g.strokeStyle=R===ED.sel?'#ffcf5a':R===hv?'#fff':'#1a1b20';g.lineWidth=R===ED.sel||R===hv?2:1;g.fillRect(X(R.x),Y(R.y),R.w*z,R.d*z);g.strokeRect(X(R.x),Y(R.y),R.w*z,R.d*z)}
@@ -17608,7 +17608,7 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
     for(const T of F.trees.slice().sort((a,b)=>a.y-b.y)){const cx=X(T.x+.5),cy=Y(T.y-1.4),r=1.7*z;g.fillStyle=T.v>=5?'#3a3320':'#16351a';g.strokeStyle=T===ED.sel?'#ffcf5a':T===hv?'#fff':'#081208';g.lineWidth=T===ED.sel||T===hv?2.5:1;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.stroke();g.fillStyle='#6a4a2a';g.fillRect(cx-z*.35,Y(T.y-.2),z*.7,z*.9)}}
     g.globalAlpha=1}
   const mark=(p,c,t)=>{const x=X(p[0]),y=Y(p[1]),r=Math.max(6,z*.9);g.fillStyle=c;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#000';g.font=`700 ${Math.round(r*1.1)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+1)};
-  mark(d.start,'#ffcf5a','▲');mark(d.supply,'#a8a0c8','C');
+  if(OV||ED.tool==='start')mark(d.start,'#ffcf5a','▲');if(OV||ED.tool==='camp')mark(d.supply,'#a8a0c8','C');
   const D=ED.drag;if(D&&D.rect){g.strokeStyle='#fff';g.setLineDash([4,3]);g.strokeRect(X(Math.min(D.x0,D.x1)),Y(Math.min(D.y0,D.y1)),(Math.abs(D.x1-D.x0)+1)*z,(Math.abs(D.y1-D.y0)+1)*z);g.setLineDash([])}
   if(ED.hover&&edIsBrush(ED.tool)&&!D){const r=ED.br,[hx,hy]=ED.hover.map(Math.floor);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;g.beginPath();if(r<=1)g.rect(X(hx),Y(hy),z,z);else g.arc(X(hx+.5),Y(hy+.5),(r/2+.5)*z,0,7);g.stroke()}
   for(const b2 of document.querySelectorAll('#edBar [data-t]'))b2.classList.toggle('on',b2.dataset.t===ED.tool);document.getElementById('edReal').classList.toggle('on',!!ED.real);document.getElementById('edBr').textContent='brush '+ED.br;
@@ -17625,12 +17625,16 @@ if(/(^|[#&])editor\b/.test(location.hash))setTimeout(edOpen,0);
 // the real view: the whole map drawn once by the game itself, top-down, lit all over, no HUD, nobody standing in it; the editor shows that picture
 // under its tools and draws it again after each change (the same layout as Play: same code, same seed)
 function edReal(on){ED.real=!!on;if(ED.line)edLineEnd();if(ED.fill)ED.fill.pic=null;edMsg(on?'Real view: drawing the map…':'');edDraw();setTimeout(()=>{if(ED.on)edFill()},20)}
-function edBakeOn(){const S={to:TILT.to,u:TILT.u,m:RETRO.m,nopw:window.NOPW};EDV.on=1;EDV.z=1;TILT.to=TILT.u=0;RETRO.m=0/* no scanlines: the pieces join without seams */;window.NOPW=1;resize();EDV.S=S;return 1}
+function edBakeOn(){const S={to:TILT.to,u:TILT.u,m:RETRO.m,nopw:window.NOPW};EDV.on=1;EDV.z=1;TILT.to=TILT.u=0;RETRO.m=0/* no scanlines: the pieces join without seams */;window.NOPW=1;resize();{const k=cv.width/VW;if(k>0&&Math.abs(k-1)>.01){EDV.z=1/k;resize()}}/* the canvas can be drawn smaller than the screen (big windows): scale up so it holds one pixel an art pixel */EDV.S=S;return 1}
 function edBakeOff(){const S=EDV.S||{};EDV.on=0;TILT.to=S.to||0;TILT.u=S.u||0;RETRO.m=S.m;window.NOPW=S.nopw;toTitle();resize()}
+// the frame as the palette pass left it, one pixel an art pixel (the screen-sized CRT picture sampled down dropped pixels: speckled, low-res)
+function edBakeGrab(cw,ch){const N=RETRO.nes&&RETRO.np,gl=RETRO.gl;if(!N||!gl||N.w!==cw||N.h!==ch)return null;const px=new Uint8Array(cw*ch*4);gl.bindFramebuffer(gl.FRAMEBUFFER,N.fb);gl.readPixels(0,0,cw,ch,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  const c=edBakeGrab.c||(edBakeGrab.c=document.createElement('canvas'));c.width=cw;c.height=ch;const g=c.getContext('2d'),id=g.createImageData(cw,ch),row=cw*4;for(let y=0;y<ch;y++)id.data.set(px.subarray((ch-1-y)*row,(ch-y)*row),y*row);for(let i=3;i<id.data.length;i+=4)id.data[i]=255;g.putImageData(id,0,0);return c}
 function edBake(){const MW=W*16,MH=H*16,out=document.createElement('canvas');out.width=MW;out.height=MH;const o=out.getContext('2d');o.imageSmoothingEnabled=false;o.fillStyle='#000';o.fillRect(0,0,MW,MH);
   const cw=cv.width,ch=cv.height,pd=24,sx=Math.max(16,cw-2*pd),sy=Math.max(16,ch-2*pd);
   for(let y0=0;y0<MH;y0+=sy)for(let x0=0;x0<MW;x0+=sx){camX=(x0-pd+cw/2)/16;camY=(y0-pd+ch/2)/16;P.x=camX;P.y=camY+.01;
-    const cs=camSnap(),ox=Math.round(camX*16-VW/2),oy=Math.round(camY*16-VH/2);tiltPre();try{draw();if(hctx)hctx.clearRect(0,0,hud.width,hud.height);RETRO.hudK=null;retroFx()}finally{tiltPost();if(cs){camX=cs[0];camY=cs[1]}}
+    const cs=camSnap(),ox=Math.round(camX*16-cw/2),oy=Math.round(camY*16-ch/2);tiltPre();try{draw();if(hctx)hctx.clearRect(0,0,hud.width,hud.height);RETRO.hudK=null;retroFx()}finally{tiltPost();if(cs){camX=cs[0];camY=cs[1]}}
+    const pic=edBakeGrab(cw,ch);if(pic){o.drawImage(pic,pd,pd,cw-2*pd,ch-2*pd,ox+pd,oy+pd,cw-2*pd,ch-2*pd);continue}
     const sc=RETRO.cvs&&RETRO.cvs.style.display!=='none'?RETRO.cvs:cv,k=sc.width/VW;
     o.drawImage(sc,pd*k,pd*k,(cw-2*pd)*k,(ch-2*pd)*k,ox+pd,oy+pd,cw-2*pd,ch-2*pd)}
   return out}
@@ -17717,7 +17721,7 @@ function edResize(w,h){const d=ED.doc,W0=d.W,H0=d.H,W1=w+2*PM_M,H1=h+2*PM_M,dx=M
   for(const it of d.paint.items||[]){if(it.x!=null){it.x+=dx;it.y+=dy}if(it.p)it.p.forEach(sh)}d.regions[0].rects=[[PM_M,PM_M,w,h]];ED.fill=null}
 // ---- the shortcut sheet (?)
 function edKeys(){let el=document.getElementById('edKeys');if(el){el.remove();return}el=document.createElement('div');el.id='edKeys';
-  const rows=[...ED_TOOLS.map(([k,n,h])=>[h,n]),['[ ]','brush smaller / bigger'],['Shift+drag','paint a rectangle'],['Ctrl+Z / Ctrl+Y','undo / redo'],['Ctrl+C / Ctrl+V','copy / paste an area (box it with Area, A, first)'],['Delete','remove the selected piece'],['L','next look for the selected piece'],['Tab','real view (the game\'s graphics)'],['P / Shift+P','play / play from the cursor'],['Esc (in the game)','back to the editor'],['Space+drag, right drag','pan'],['wheel','zoom'],['?','this sheet']];
+  const rows=[...ED_TOOLS.map(([k,n,h])=>[h,n]),['[ ]','brush smaller / bigger'],['Shift+drag','paint a rectangle'],['Ctrl+Z / Ctrl+Y','undo / redo'],['Ctrl+C / Ctrl+V','copy / paste an area (box it with Area, A, first)'],['Delete','remove the selected prop'],['L','next look for the selected prop'],['Tab','real view (the game\'s graphics)'],['` (hold)','real view: show the lines and marks for a moment'],['P / Shift+P','play / play from the cursor'],['Esc (in the game)','back to the editor'],['Space+drag, right drag','pan'],['wheel','zoom'],['?','this sheet']];
   el.innerHTML=`<b>Keys</b><table>${rows.map(([a,b])=>`<tr><td><kbd>${edEsc(a)}</kbd></td><td>${edEsc(b)}</td></tr>`).join('')}</table><button>Close</button>`;el.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')el.remove()});document.getElementById('edWrap').appendChild(el)}
 // hooks the later tools fill in: overlays drawn over the map, keys, pointer-down handlers, side-panel buttons
 const ED_DRAW=[],ED_KEYS={},ED_TOOLDOWN={},ED_SIDEB=[],ED_CTRL={}/* Ctrl+key */;
@@ -17770,8 +17774,8 @@ ED_DRAW.unshift((g,X,Y,z,d,RV)=>{if(RV||edHid('g'))return;const c=ED.drag&&ED.dr
 // pick), swapping the selected one, his own pictures (load, foot point, solid part, light, fill, stand in for a built-in), export with marks and
 // loading back, the plant brushes (J) and placed lights. Codes: 't3' tree look, 'r2' rock, 'b1' bush, 'c:<id>' his own picture, 'L:fire' a light.
 ED.pick={tree:'t-1',rock:'r-1',bush:'b0',prop:null,plant:null,light:'L:fire'};ED.pcTab='tree';ED.plK='pg';ED.plD=3;ED.plR=0;ED.th=new Map();
-ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['piece','Piece','K'],['plant','Plants','J']);ED_SIDEB.push(['pcs','Pieces']);
-const ED_PCK=[['tree','Trees'],['rock','Rocks'],['bush','Bushes'],['prop','Props'],['plant','Plants'],['light','Lights']],
+ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['piece','Prop','K'],['plant','Plants','J']);ED_SIDEB.push(['pcs','Props']);
+const ED_PCK=[['tree','Trees'],['rock','Rocks'],['bush','Bushes'],['prop','Objects'],['plant','Plants'],['light','Lights']],
   ED_LIGHTS=[['fire','Campfire'],['glow','Glow caps']],ED_PLK=[['pg','Grass'],['pr','Reeds'],['pf','Flowers, weeds'],['pm','Broad leaves']];
 const edPcs=()=>edAssets().pieces||(edAssets().pieces=[]),edPc=id=>edPcs().find(q=>q.id===id)||null;
 function edBuiltins(kind){const RK=PM_ROCKS();if(kind==='tree')return[...Array(10)].map((_,v)=>['t'+v,(v<5?'Tree ':'Broken ')+(v%5+1)]);if(kind==='rock')return RK.map((r,v)=>['r'+v,r[0]+' '+r[1]+'×'+r[2]]);
@@ -17811,7 +17815,7 @@ function edAddPiece(code,x,y,noPush){const F=ED.fill;if(!noPush)edPush();let p;
     else{const k=code[0];let v=+code.slice(1);if(v<0)v=Math.floor(Math.random()*(k==='t'?5:RK.length));A={k,x,y,v};p={...A};if(k==='r'){p.w=RK[v][1];p.d=RK[v][2]}if(k==='b'){p.w=v>=2?2:1;p.d=1}}
     E.add.push(A);p.add=E.add.length-1;if(F)({t:F.trees,r:F.rocks,b:F.bush,c:F.cust})[p.k].push(p)}
   ED.sel=p;edTwin(p);edChanged(1);return p}
-function edPlace(t,x,y){const kind=t==='piece'?ED.pcTab:t,code=ED.pick[kind];if(!code)return edMsg('Pick a piece in Pieces first');if(code.startsWith('c:')&&(edPc(code.slice(2))||{}).kind!==kind&&t!=='piece')return;edAddPiece(code,x,y)}
+function edPlace(t,x,y){const kind=t==='piece'?ED.pcTab:t,code=ED.pick[kind];if(!code)return edMsg('Pick a prop in Props first');if(code.startsWith('c:')&&(edPc(code.slice(2))||{}).kind!==kind&&t!=='piece')return;edAddPiece(code,x,y)}
 function edSwap(code){const p=ED.sel;if(!p)return;edPush();const x=p.x,y=p.y;edDelete(p);edAddPiece(code,x,y,1);edMsg('Swapped')}
 ED_TOOLDOWN.piece=(e,fx,fy,x,y)=>{if(edHid('pc')||edLock('pc'))return edMsg('Rocks, trees and props are hidden or locked (Layers)');if(!edInside(x,y))return;if(ED.pcTab==='decal')return edMsg('Decals go on a building: Buildings panel, Decorate (O)');if(ED.pcTab==='plant'&&!(ED.pick.plant||'').startsWith('c:'))return edMsg('Pick one of your plant pictures, or paint plants with J');edPlace('piece',x,y)};
 // ---- the plant brushes (J): one of four layers, thin..thick, or rubbed out; Alt gives it back to the fill
@@ -17822,12 +17826,12 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{const F=ED.fill&&ED.fill.W===d.W?ED.fill:null;
   if(!F||edHid('pc'))return;const sel=(p,x,y,w,h)=>{if(p===ED.sel){g.strokeStyle='#ffcf5a';g.lineWidth=2;g.strokeRect(x-2,y-2,w+4,h+4)}};
   if(!RV){for(const B of F.bush){g.fillStyle='#244a22';g.beginPath();g.ellipse(X(B.x+B.w/2),Y(B.y+.4),B.w*z*.55,z*.6,0,0,7);g.fill();sel(B,X(B.x),Y(B.y-.3),B.w*z,z*1.2)}
     for(const p of F.cust){const Q=edPc(p.id),I=Q&&edImg(Q.img);if(I&&I.naturalWidth){const s=z/16;g.drawImage(I,X(p.x+.5)-Q.foot[0]*s,Y(p.y+.5)-Q.foot[1]*s,I.naturalWidth*s,I.naturalHeight*s)}sel(p,X(p.x+p.hx),Y(p.y+p.hy),p.w*z,p.d*z)}}
-  for(const p of F.lights){g.fillStyle=p.it.kind==='glow'?'#3ad0b0':'#f08828';g.strokeStyle=p===ED.sel?'#ffcf5a':'#000';g.lineWidth=2;g.beginPath();g.arc(X(p.x+.5),Y(p.y+.5),Math.max(4,z*.35),0,7);g.fill();g.stroke()}});
+  for(const p of F.lights){if(RV&&!ED.peek&&p!==ED.sel)continue;g.fillStyle=p.it.kind==='glow'?'#3ad0b0':'#f08828';g.strokeStyle=p===ED.sel?'#ffcf5a':'#000';g.lineWidth=2;g.beginPath();g.arc(X(p.x+.5),Y(p.y+.5),Math.max(4,z*.35),0,7);g.fill();g.stroke()}});ED_DRAW[ED_DRAW.length-1].live=1;
 // ---- the panel
-ED_PANELS.pcs={title:'Pieces',html(){if(ED.up)return edUpHtml();const kind=ED.pcTab,cur=ED.pick[kind],Q=cur&&cur.startsWith('c:')&&edPc(cur.slice(2)),sw=ED.tool==='select'&&ED.sel;
+ED_PANELS.pcs={title:'Props',html(){if(ED.up)return edUpHtml();const kind=ED.pcTab,cur=ED.pick[kind],Q=cur&&cur.startsWith('c:')&&edPc(cur.slice(2)),sw=ED.tool==='select'&&ED.sel;
   return`<div class="row">${ED_PCK.map(([k,n])=>`<button data-x="tab" data-k="${k}"${k===kind?' class="on" style="border-color:#c9a14a"':''}>${n}</button>`).join('')}</div>
   ${kind==='plant'?edPlantHtml():''}
-  <p class="note">${sw?'Click one to swap the selected piece for it.':kind==='tree'?'G puts the picked tree down, K whatever this tab has picked.':kind==='rock'?'B puts the picked rock down.':kind==='light'?'K puts a light down. Select it to move it; Delete removes it.':'K puts the picked piece down.'}</p>
+  <p class="note">${sw?'Click one to swap the selected prop for it.':kind==='tree'?'G puts the picked tree down, K whatever this tab has picked.':kind==='rock'?'B puts the picked rock down.':kind==='light'?'K puts a light down. Select it to move it; Delete removes it.':'K puts the picked prop down.'}</p>
   <div class="grid">${edPal(kind).map(([c,n])=>`<button data-x="pick" data-c="${c}"${c===cur?' class="on"':''} title="${edEsc(n)}"><canvas data-th="${c}" width="52" height="52"></canvas><span>${edEsc(n)}</span></button>`).join('')}</div>
   ${kind==='light'?'':`<div class="row"><button data-x="load">Load your own PNG…</button>${cur&&!/^[tr]-1$/.test(cur)&&!Q?`<button data-x="exp">Export picked</button>`:''}</div>`}
   ${Q?edPcHtml(Q):''}`},
@@ -17948,15 +17952,15 @@ ED_PANELS.blds={title:'Buildings',html(){const L=edBlds(),B=L[ED.bSel],sel=(f,v,
   <label><span><input type="checkbox" data-f="auto"${B.auto!==0?' checked':''}> dress it by the wall rhythm rule (door, windows, lantern)</span></label>
   <p class="note">Decorate (O): pick one, choose the storey, click the building at a tile column. Alt+click takes yours away. Never stretched.</p>
   <div class="row"><label>Put on${sel('bdec',ED.bDec,[...decs,...ED_PARTK])}</label><label>Storey${sel('bf',ED.bF,[[0,'Ground'],[1,'First'],[2,'Second']])}</label></div>
-  <p class="note">${(B.dec||[]).length} decorations, ${(B.parts||[]).length} parts of yours. Your own decorations: Pieces, Decals tab (pure magenta #ff00ff shows as the dark inside).</p>
+  <p class="note">${(B.dec||[]).length} decorations, ${(B.parts||[]).length} parts of yours. Your own decorations: Props, Decals tab (pure magenta #ff00ff shows as the dark inside).</p>
   <div class="row"><button data-x="bclr">Clear yours</button><button data-x="bdel">Delete building</button></div>`:'<p class="note">No buildings yet.</p>'}
-  <p class="note">A whole building as one picture: Pieces, Landmarks tab. Walk behind either and a see-through circle opens round him.</p>`},
+  <p class="note">A whole building as one picture: Props, Landmarks tab. Walk behind either and a see-through circle opens round him.</p>`},
   on(x,b){const L=edBlds(),B=L[ED.bSel];
     if(x==='bnew'){edPush();edBldNew();edTool('build');edSideDraw()}
     else if(x==='wload'||x==='rload')edPickPng().then(P=>{const q=P[0];if(!q||!B)return;edPush();B[x==='wload'?'wimg':'rimg']=q.u;edChanged();edSideDraw()});
     else if(x==='wexp'||x==='rexp'){if(!B)return;const w=x==='wexp',c=w?(B.wimg?null:bldWallTex(B.wall)):(B.rimg?null:bldRoofTex(B.rm));edSaveFile((w?'wall-':'roof-')+(w?B.wall:B.rm)+'.png',c?c.toDataURL('image/png'):B[w?'wimg':'rimg'])}
     else if(x==='bclr'){if(!B)return;edPush();B.dec=[];B.parts=[];edChanged();edSideDraw()}
-    else if(x==='bdel'){if(!B)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete building'},3000);return}edPush();L.splice(ED.bSel,1);const A=ED.lay.bd;for(let k=0;k<A.length;k++){if(A[k]===ED.bSel+1)A[k]=0;else if(A[k]>ED.bSel+1)A[k]--}ED.bSel=Math.max(0,ED.bSel-1);edChanged();edSideDraw()}},
+    else if(x==='bdel'){if(!B)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete building'},3000);return}edBldDel(ED.bSel)}},
   input(t){const f=t.dataset.f,L=edBlds(),B=L[ED.bSel];if(f==='bsel'){ED.bSel=+t.value;return edSideDraw()}if(f==='bdec'){ED.bDec=t.value;edTool('deco');return}if(f==='bf'){ED.bF=+t.value;edTool('deco');return}if(!B)return;
     if(f==='name')B.name=t.value;else if(f==='wh')B.wh=+t.value;else if(f==='roof')B.roof=t.value;else if(f==='weather')B.weather=+t.value;else if(f==='auto')B.auto=t.checked?1:0;
     else if(f==='wall'){if(t.value!=='own'){B.wall=t.value;delete B.wimg}}else if(f==='rm'){if(t.value!=='own'){B.rm=t.value;delete B.rimg}}edChanged(f==='name'?1:0)}};
@@ -17965,6 +17969,11 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('bd'))return;const A=ED.lay.bd;if(!A||!A.
   for(let y=0;y<d.H;y++)for(let x=0;x<Wd;x++){const v=A[x+y*Wd];if(!v)continue;const B=L[v-1];if(!RV){g.fillStyle=(BLD.ROOF[B&&B.rm]||BLD.ROOF.slate)[2];g.fillRect(X(x),Y(y),z,z)}
     g.fillStyle=v-1===ED.bSel?'#ffcf5a':'#000';const lw=Math.max(1,z*.1);if(A[x-1+y*Wd]!==v)g.fillRect(X(x),Y(y),lw,z);if(A[x+1+y*Wd]!==v)g.fillRect(X(x+1)-lw,Y(y),lw,z);if(y>0&&A[x+(y-1)*Wd]!==v)g.fillRect(X(x),Y(y),z,lw);if(A[x+(y+1)*Wd]!==v){g.fillRect(X(x),Y(y+1)-lw,z,lw*2);
       if(B&&z>=5)for(const D of[...(B.dec||[]),...(B.parts||[])])if(D.x===x){g.fillStyle='#e0b070';g.fillRect(X(x)+z*.3,Y(y+1)-z*.35,z*.4,z*.3)}}}});
+// take a building away whole (its footprint and its record; the later ones' numbers close up)
+function edBldDel(i){const L=edBlds();if(!L[i])return;edPush();L.splice(i,1);const A=ED.lay.bd;for(let k=0;k<A.length;k++){if(A[k]===i+1)A[k]=0;else if(A[k]>i+1)A[k]--}ED.bSel=Math.max(0,Math.min(ED.bSel,L.length-1));edChanged();edSideDraw()}
+// Erase on a building takes it away; Select on one picks it and opens its panel (a piece standing there comes first)
+ED_TOOLDOWN.erase=(e,fx,fy,x,y)=>{if(e.shiftKey||edHit(fx,fy)||edHid('bd')||edLock('bd'))return false;const v=ED.lay.bd[x+y*ED.doc.W];if(!v)return false;const n=(edBlds()[v-1]||{}).name;edBldDel(v-1);edMsg('Removed '+(n||'the building')+' (Ctrl+Z brings it back)')};
+ED_TOOLDOWN.select=(e,fx,fy,x,y)=>{if(edHit(fx,fy)||edHid('bd'))return false;const v=ED.lay.bd[x+y*ED.doc.W];if(!v)return false;ED.sel=null;ED.bSel=v-1;if(ED.side!=='blds')edSide('blds');else edSideDraw();edDraw()};
 // MAP EDITOR AREAS AND STAMPS: Area (A) boxes part of the map; Ctrl+C copies it (the areas, every painted layer, the hand-placed pieces,
 // lights, the trails/streams/fences/bridges wholly inside it, the buildings standing in it, and the textures and pieces it uses, so it
 // pastes into any map); Ctrl+V carries it under the pointer until a click puts it down (Esc drops it). A copy saved as a stamp is
@@ -18020,7 +18029,7 @@ ED_PANELS.area={title:'Area & stamps',html(){const R=ED.area,S=ED.stamps;if(!S)s
 ED_DRAW.push((g,X,Y,z)=>{const R=ED.area;if(R&&ED.tool==='area'&&!ED.paste){g.strokeStyle='#ffcf5a';g.lineWidth=2;g.setLineDash([5,3]);g.strokeRect(X(R[0]),Y(R[1]),R[2]*z,R[3]*z);g.setLineDash([])}
   const c=ED.paste;if(!c||!ED.hover)return;const x0=Math.floor(ED.hover[0]),y0=Math.floor(ED.hover[1]);g.globalAlpha=.55;
   for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const v=c.Z[x+y*c.w];g.fillStyle=c.lay.bd&&c.lay.bd[x+y*c.w]?'#7a6a5a':ED_COL[v];g.fillRect(X(x0+x),Y(y0+y),z,z)}
-  g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(X(x0),Y(y0),c.w*z,c.h*z)});
+  g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(X(x0),Y(y0),c.w*z,c.h*z)});ED_DRAW[ED_DRAW.length-1].live=1;
 // MAP EDITOR CHECK: the Check panel builds the map as the game will and lists what's wrong with it (pmCheck, src/outdoors/painted-check.js):
 // places the start can't reach, pieces in the wall or on top of each other, missing pictures, twins. Click a finding to look at it.
 ED_SIDEB.push(['check','Check']);
@@ -18028,12 +18037,12 @@ function edCheckRun(){if(ED.line)edLineEnd();edFill();let L;try{L=ED.fill?pmChec
   ED.chk={L,t:Date.now()};edSideDraw();edDraw()}
 function edLook(x,y){const cv=document.getElementById('edC');if(!cv)return;ED.zoom=Math.max(ED.zoom,10);ED.ox=cv.clientWidth/2-x*ED.zoom;ED.oy=cv.clientHeight/2-y*ED.zoom;ED.flash=[x,y,Date.now()];edDraw();setTimeout(edDraw,1600)}
 ED_PANELS.check={title:'Check',html(){const C=ED.chk,L=C&&C.L||[],n=lv=>L.filter(f=>f.lv===lv).length;
-  return`<p class="note">Builds the map as the game will and lists what's wrong: places the start can't reach, pieces in the wall or overlapping, missing pictures, twins. Run it before you hand the map in.</p>
+  return`<p class="note">Builds the map as the game will and lists what's wrong: places the start can't reach, props in the wall or overlapping, missing pictures, twins. Run it before you hand the map in.</p>
   <div class="row"><button data-x="run">Check the map</button></div>
   ${C?`<p>${L.length?`${n('err')} problems, ${n('warn')} warnings`:'All clear.'}</p><div class="list">${L.map((f,i)=>`<div class="it"><button data-x="go" data-i="${i}"${f.x==null?' disabled':''}>${f.lv==='err'?'⛔':'⚠'} ${edEsc(f.t)}${f.x!=null&&f.y!=null?`<i>${Math.floor(f.x)-PM_M}, ${Math.floor(f.y)-PM_M}</i>`:''}</button></div>`).join('')}</div>`:''}`},
   on(x,b){if(x==='run')edCheckRun();else if(x==='go'){const f=ED.chk.L[+b.dataset.i];if(f&&f.x!=null)edLook(f.x,f.y==null?ED.doc.H/2:f.y)}}};
 // a ring round the finding just clicked
-ED_DRAW.push((g,X,Y,z)=>{const F=ED.flash;if(!F||Date.now()-F[2]>1500)return;g.strokeStyle='#ff5a3a';g.lineWidth=3;g.beginPath();g.arc(X(F[0]),Y(F[1]),z*1.6,0,7);g.stroke()});
+ED_DRAW.push((g,X,Y,z)=>{const F=ED.flash;if(!F||Date.now()-F[2]>1500)return;g.strokeStyle='#ff5a3a';g.lineWidth=3;g.beginPath();g.arc(X(F[0]),Y(F[1]),z*1.6,0,7);g.stroke()});ED_DRAW[ED_DRAW.length-1].live=1;
 // ---- a script error mid-frame used to stop the frame loop dead (the game froze on whatever was last drawn). The loop now carries on,
 // and the error shows in a small box in the corner, so it can be read off a screenshot and fixed.
 function errShow(e){try{console.error(e);const m=String(e&&e.message||e),s=String(e&&e.stack||'').split('\n').slice(1,4).map(l=>l.trim().replace(/^at /,'').replace(/\(.*?:(\d+):(\d+)\)/,'(line $1)')).join(' < ');

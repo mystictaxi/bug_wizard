@@ -76,7 +76,7 @@ function edUI(){if(document.getElementById('ed'))return;const st=document.create
     else if(b.id==='edOk'){try{edSave();const nd=JSON.parse($('edTxt').value);nd._id=edsId();edLoad(nd);edSave();edMapsRefresh();$('edBox').hidden=true;edMsg('Map loaded')}catch(err){edMsg('That is not an editor map: '+err.message)}}
     else if(b.id==='edFile'){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{$('edTxt').value=r.result};if(f.files[0])r.readAsText(f.files[0])};f.click()}});
   cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerdown',edDown);addEventListener('pointermove',edMove);addEventListener('pointerup',edUp);
-  cv.addEventListener('dblclick',()=>edLineEnd());cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=edTile(e,1),z=Math.max(2,Math.min(40,ED.zoom*(e.deltaY<0?1.2:1/1.2)));const r=cv.getBoundingClientRect();ED.ox=e.clientX-r.left-x*z;ED.oy=e.clientY-r.top-y*z;ED.zoom=z;edDraw()},{passive:false});
+  cv.addEventListener('dblclick',()=>edLineEnd());cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=edTile(e,1),z=Math.max(2,Math.min(ED.real?128:40,ED.zoom*(e.deltaY<0?1.2:1/1.2)));const r=cv.getBoundingClientRect();ED.ox=e.clientX-r.left-x*z;ED.oy=e.clientY-r.top-y*z;ED.zoom=z;edDraw()},{passive:false});
   addEventListener('resize',()=>{if(ED.on)edDraw()});addEventListener('keydown',edKey,true)}
 function edFileName(){return(ED.doc.name||'forest').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.json'}
 function edBox(m){const $=id=>document.getElementById(id);edSave();$('edBox').hidden=false;$('edBoxT').textContent=m==='exp'?'Export: send me this file (Download), or Copy it and paste it':'Import: open a map file or paste one here';
@@ -115,28 +115,28 @@ function edMove(e){if(!ED.on)return;const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=
 function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.erase)return;if(D.piece){if(D.A)edChanged(1);return}if(D.rect){if(D.up)D.up(D);else for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++)edSet(x,y)}if(!D.pan&&!D.quiet)edChanged();else edDraw()}
 function edKey(e){if(!ED.on){if(ED.play&&e.key==='Escape'&&state!=='title'){e.preventDefault();e.stopImmediatePropagation();edBack()}return}
   if(e.target.closest&&e.target.closest('input,textarea,select')){e.stopImmediatePropagation();return}e.stopImmediatePropagation();const k=e.key.toLowerCase();
-  if(k==='tab'){e.preventDefault();edReal(!ED.real);return}if(e.key==='?'){edKeys();return}if(ED_KEYS[k]&&!e.ctrlKey&&!e.metaKey&&ED_KEYS[k](e)!==false)return;
+  if(k==='tab'){e.preventDefault();edReal(!ED.real);return}if(e.key==='`'){if(!ED.peek){ED.peek=true;edDraw()}return}if(e.key==='?'){edKeys();return}if(ED_KEYS[k]&&!e.ctrlKey&&!e.metaKey&&ED_KEYS[k](e)!==false)return;
   if(k===' '){ED.space=e.type!=='keyup';e.preventDefault();return}if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();edUndo(e.shiftKey)}else if(k==='y'){e.preventDefault();edUndo(1)}else if(ED_CTRL[k]){e.preventDefault();ED_CTRL[k](e)}return}
   if((k==='delete'||k==='backspace')&&ED.sel){e.preventDefault();edPush();edDelete(ED.sel);ED.sel=null;edChanged(1);return}
   if(k==='l'&&ED.sel&&(ED.sel.k==='t'||ED.sel.k==='r')){edPush();const p=ED.sel,A=edOwn(p),RK=PM_ROCKS();A.v=p.v=((A.v||0)+1)%(p.k==='t'?10:RK.length);if(p.k==='r'){p.w=RK[p.v][1];p.d=RK[p.v][2]}edChanged(1);return}
   if(k==='enter')edLineEnd();else if(k==='escape'){if(ED.line){ED.line=null;edDraw()}else if(!document.getElementById('edBox').hidden)document.getElementById('edBox').hidden=true}
   else if(k==='['||k==='-')edBrush(-1);else if(k===']'||k==='='||k==='+')edBrush(1);else if(k==='p')edPlay(e.shiftKey);else{const T=ED_TOOLS.find(q=>q[2].toLowerCase()===k);if(T)edTool(T[0])}}
-addEventListener('keyup',e=>{if(e.key===' ')ED.space=false});
+addEventListener('keyup',e=>{if(e.key===' ')ED.space=false;if(e.key==='`'&&ED.peek){ED.peek=false;edDraw()}});
 // ---- drawing: one pixel a tile, scaled up; lines and marks over it
 function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
   const d=ED.doc,dp=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}
   const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#101114';g.fillRect(0,0,w,h);
   let b=edDraw.b;if(!b||b.width!==d.W||b.height!==d.H){b=edDraw.b=document.createElement('canvas');b.width=d.W;b.height=d.H}const bg=b.getContext('2d'),id=bg.createImageData(d.W,d.H),P=id.data,rgb=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)],CL=[0,1,2,3].map(i=>rgb(ED_COL[i]));
   for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++){const k=x+y*d.W,c=edInside(x,y)?CL[ED.Z[k]]:((x+y)&1?[20,20,24]:[26,26,30]);P[k*4]=c[0];P[k*4+1]=c[1];P[k*4+2]=c[2];P[k*4+3]=255}bg.putImageData(id,0,0);
-  const z=ED.zoom,X=x=>ED.ox+x*z,Y=y=>ED.oy+y*z;g.imageSmoothingEnabled=false;const F=ED.fill&&ED.fill.W===d.W&&ED.fill.H===d.H?ED.fill:null,RV=ED.real&&F&&F.pic;if(RV){g.globalAlpha=F.old?.55:1;g.drawImage(F.pic,X(0),Y(0),d.W*z,d.H*z);g.globalAlpha=1}else g.drawImage(b,X(0),Y(0),d.W*z,d.H*z);
+  const z=ED.zoom,X=x=>ED.ox+x*z,Y=y=>ED.oy+y*z;g.imageSmoothingEnabled=false;const F=ED.fill&&ED.fill.W===d.W&&ED.fill.H===d.H?ED.fill:null,RV=ED.real&&F&&F.pic;if(RV){g.globalAlpha=F.old?.55:1;const sm=z*dp<16;g.imageSmoothingEnabled=sm;if(sm)g.imageSmoothingQuality='high'/* zoomed out: shrink smoothly (nearest drops pixels); zoomed in: crisp */;g.drawImage(F.pic,X(0),Y(0),d.W*z,d.H*z);g.imageSmoothingEnabled=false;g.globalAlpha=1}else g.drawImage(b,X(0),Y(0),d.W*z,d.H*z);
   if(F&&!RV){if(!F.img){const c=F.img=document.createElement('canvas');c.width=d.W;c.height=d.H;const cg=c.getContext('2d'),im=cg.createImageData(d.W,d.H),Q=im.data,TC=[null,[11,12,10,235],[47,95,154,255],[154,122,74,255],[90,70,48,255]];
       for(let k=0;k<d.W*d.H;k++){const c2=TC[F.T[k]];if(!c2)continue;Q.set(c2,k*4)}cg.putImageData(im,0,0)}g.globalAlpha=F.old?.45:1;g.drawImage(F.img,X(0),Y(0),d.W*z,d.H*z);g.globalAlpha=1}
   if(z>=7&&!RV){g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;g.beginPath();for(let x=PM_M;x<=d.W-PM_M;x++){g.moveTo(Math.round(X(x))+.5,Y(PM_M));g.lineTo(Math.round(X(x))+.5,Y(d.H-PM_M))}for(let y=PM_M;y<=d.H-PM_M;y++){g.moveTo(X(PM_M),Math.round(Y(y))+.5);g.lineTo(X(d.W-PM_M),Math.round(Y(y))+.5)}g.stroke()}
-  for(const f of ED_DRAW)f(g,X,Y,z,d,RV);
+  const OV=!RV||ED.peek/* the real view is the picture alone: the overlays only while ` is held (the line being drawn, the selection, the brush stay) */;for(const f of ED_DRAW)if(OV||f.live)f(g,X,Y,z,d,RV);
   g.strokeStyle='#5a5f70';g.strokeRect(X(PM_M),Y(PM_M),(d.W-2*PM_M)*z,(d.H-2*PM_M)*z);
   const line=(L,dash)=>{if(!L.p.length)return;g.strokeStyle=ED_LINE[L.k];g.lineWidth=Math.max(2,z*(L.k==='trail'?2.6:L.k==='fence'?.8:L.k==='bridge'?2:4));g.lineCap='round';g.lineJoin='round';g.globalAlpha=.85;g.setLineDash(dash?[z,z]:[]);g.beginPath();L.p.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();g.setLineDash([]);g.globalAlpha=1;
     g.fillStyle='#fff8';for(const[x,y]of L.p){g.fillRect(X(x)-2,Y(y)-2,4,4)}};
-  g.globalAlpha=RV?.3:1;for(const L of d.paint.lines)line(L);g.globalAlpha=1;if(ED.line){const L=ED.line,q=ED.hover&&edSnap8(L.p[L.p.length-1],ED.hover[0],ED.hover[1]);line(q?{k:L.k,p:[...L.p,q]}:L,1)}
+  g.globalAlpha=1;if(OV)for(const L of d.paint.lines)line(L);g.globalAlpha=1;if(ED.line){const L=ED.line,q=ED.hover&&edSnap8(L.p[L.p.length-1],ED.hover[0],ED.hover[1]);line(q?{k:L.k,p:[...L.p,q]}:L,1)}
   if(F){g.globalAlpha=F.old?.4:1;const hv=ED.tool==='select'&&ED.hover&&!ED.drag?edHit(ED.hover[0],ED.hover[1]):null;
     if(RV){g.lineWidth=2;for(const p of[hv,ED.sel])if(p){g.strokeStyle=p===ED.sel?'#ffcf5a':'#fff';if(p.k!=='t')g.strokeRect(X(p.x+(p.hx||0))-2,Y(p.y+(p.hy||0))-z*.8,p.w*z+4,(p.d+.8)*z+2);else{g.beginPath();g.arc(X(p.x+.5),Y(p.y-2.5),2.6*z,0,7);g.stroke();g.strokeRect(X(p.x)-2,Y(p.y-1),z+4,z*2)}}}
     else{for(const R of F.rocks){g.fillStyle='#7c7e88';g.strokeStyle=R===ED.sel?'#ffcf5a':R===hv?'#fff':'#1a1b20';g.lineWidth=R===ED.sel||R===hv?2:1;g.fillRect(X(R.x),Y(R.y),R.w*z,R.d*z);g.strokeRect(X(R.x),Y(R.y),R.w*z,R.d*z)}
@@ -144,7 +144,7 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
     for(const T of F.trees.slice().sort((a,b)=>a.y-b.y)){const cx=X(T.x+.5),cy=Y(T.y-1.4),r=1.7*z;g.fillStyle=T.v>=5?'#3a3320':'#16351a';g.strokeStyle=T===ED.sel?'#ffcf5a':T===hv?'#fff':'#081208';g.lineWidth=T===ED.sel||T===hv?2.5:1;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.stroke();g.fillStyle='#6a4a2a';g.fillRect(cx-z*.35,Y(T.y-.2),z*.7,z*.9)}}
     g.globalAlpha=1}
   const mark=(p,c,t)=>{const x=X(p[0]),y=Y(p[1]),r=Math.max(6,z*.9);g.fillStyle=c;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#000';g.font=`700 ${Math.round(r*1.1)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+1)};
-  mark(d.start,'#ffcf5a','▲');mark(d.supply,'#a8a0c8','C');
+  if(OV||ED.tool==='start')mark(d.start,'#ffcf5a','▲');if(OV||ED.tool==='camp')mark(d.supply,'#a8a0c8','C');
   const D=ED.drag;if(D&&D.rect){g.strokeStyle='#fff';g.setLineDash([4,3]);g.strokeRect(X(Math.min(D.x0,D.x1)),Y(Math.min(D.y0,D.y1)),(Math.abs(D.x1-D.x0)+1)*z,(Math.abs(D.y1-D.y0)+1)*z);g.setLineDash([])}
   if(ED.hover&&edIsBrush(ED.tool)&&!D){const r=ED.br,[hx,hy]=ED.hover.map(Math.floor);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;g.beginPath();if(r<=1)g.rect(X(hx),Y(hy),z,z);else g.arc(X(hx+.5),Y(hy+.5),(r/2+.5)*z,0,7);g.stroke()}
   for(const b2 of document.querySelectorAll('#edBar [data-t]'))b2.classList.toggle('on',b2.dataset.t===ED.tool);document.getElementById('edReal').classList.toggle('on',!!ED.real);document.getElementById('edBr').textContent='brush '+ED.br;
@@ -161,12 +161,16 @@ if(/(^|[#&])editor\b/.test(location.hash))setTimeout(edOpen,0);
 // the real view: the whole map drawn once by the game itself, top-down, lit all over, no HUD, nobody standing in it; the editor shows that picture
 // under its tools and draws it again after each change (the same layout as Play: same code, same seed)
 function edReal(on){ED.real=!!on;if(ED.line)edLineEnd();if(ED.fill)ED.fill.pic=null;edMsg(on?'Real view: drawing the map…':'');edDraw();setTimeout(()=>{if(ED.on)edFill()},20)}
-function edBakeOn(){const S={to:TILT.to,u:TILT.u,m:RETRO.m,nopw:window.NOPW};EDV.on=1;EDV.z=1;TILT.to=TILT.u=0;RETRO.m=0/* no scanlines: the pieces join without seams */;window.NOPW=1;resize();EDV.S=S;return 1}
+function edBakeOn(){const S={to:TILT.to,u:TILT.u,m:RETRO.m,nopw:window.NOPW};EDV.on=1;EDV.z=1;TILT.to=TILT.u=0;RETRO.m=0/* no scanlines: the pieces join without seams */;window.NOPW=1;resize();{const k=cv.width/VW;if(k>0&&Math.abs(k-1)>.01){EDV.z=1/k;resize()}}/* the canvas can be drawn smaller than the screen (big windows): scale up so it holds one pixel an art pixel */EDV.S=S;return 1}
 function edBakeOff(){const S=EDV.S||{};EDV.on=0;TILT.to=S.to||0;TILT.u=S.u||0;RETRO.m=S.m;window.NOPW=S.nopw;toTitle();resize()}
+// the frame as the palette pass left it, one pixel an art pixel (the screen-sized CRT picture sampled down dropped pixels: speckled, low-res)
+function edBakeGrab(cw,ch){const N=RETRO.nes&&RETRO.np,gl=RETRO.gl;if(!N||!gl||N.w!==cw||N.h!==ch)return null;const px=new Uint8Array(cw*ch*4);gl.bindFramebuffer(gl.FRAMEBUFFER,N.fb);gl.readPixels(0,0,cw,ch,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  const c=edBakeGrab.c||(edBakeGrab.c=document.createElement('canvas'));c.width=cw;c.height=ch;const g=c.getContext('2d'),id=g.createImageData(cw,ch),row=cw*4;for(let y=0;y<ch;y++)id.data.set(px.subarray((ch-1-y)*row,(ch-y)*row),y*row);for(let i=3;i<id.data.length;i+=4)id.data[i]=255;g.putImageData(id,0,0);return c}
 function edBake(){const MW=W*16,MH=H*16,out=document.createElement('canvas');out.width=MW;out.height=MH;const o=out.getContext('2d');o.imageSmoothingEnabled=false;o.fillStyle='#000';o.fillRect(0,0,MW,MH);
   const cw=cv.width,ch=cv.height,pd=24,sx=Math.max(16,cw-2*pd),sy=Math.max(16,ch-2*pd);
   for(let y0=0;y0<MH;y0+=sy)for(let x0=0;x0<MW;x0+=sx){camX=(x0-pd+cw/2)/16;camY=(y0-pd+ch/2)/16;P.x=camX;P.y=camY+.01;
-    const cs=camSnap(),ox=Math.round(camX*16-VW/2),oy=Math.round(camY*16-VH/2);tiltPre();try{draw();if(hctx)hctx.clearRect(0,0,hud.width,hud.height);RETRO.hudK=null;retroFx()}finally{tiltPost();if(cs){camX=cs[0];camY=cs[1]}}
+    const cs=camSnap(),ox=Math.round(camX*16-cw/2),oy=Math.round(camY*16-ch/2);tiltPre();try{draw();if(hctx)hctx.clearRect(0,0,hud.width,hud.height);RETRO.hudK=null;retroFx()}finally{tiltPost();if(cs){camX=cs[0];camY=cs[1]}}
+    const pic=edBakeGrab(cw,ch);if(pic){o.drawImage(pic,pd,pd,cw-2*pd,ch-2*pd,ox+pd,oy+pd,cw-2*pd,ch-2*pd);continue}
     const sc=RETRO.cvs&&RETRO.cvs.style.display!=='none'?RETRO.cvs:cv,k=sc.width/VW;
     o.drawImage(sc,pd*k,pd*k,(cw-2*pd)*k,(ch-2*pd)*k,ox+pd,oy+pd,cw-2*pd,ch-2*pd)}
   return out}

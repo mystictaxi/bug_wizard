@@ -26,15 +26,15 @@ ED_PANELS.blds={title:'Buildings',html(){const L=edBlds(),B=L[ED.bSel],sel=(f,v,
   <label><span><input type="checkbox" data-f="auto"${B.auto!==0?' checked':''}> dress it by the wall rhythm rule (door, windows, lantern)</span></label>
   <p class="note">Decorate (O): pick one, choose the storey, click the building at a tile column. Alt+click takes yours away. Never stretched.</p>
   <div class="row"><label>Put on${sel('bdec',ED.bDec,[...decs,...ED_PARTK])}</label><label>Storey${sel('bf',ED.bF,[[0,'Ground'],[1,'First'],[2,'Second']])}</label></div>
-  <p class="note">${(B.dec||[]).length} decorations, ${(B.parts||[]).length} parts of yours. Your own decorations: Pieces, Decals tab (pure magenta #ff00ff shows as the dark inside).</p>
+  <p class="note">${(B.dec||[]).length} decorations, ${(B.parts||[]).length} parts of yours. Your own decorations: Props, Decals tab (pure magenta #ff00ff shows as the dark inside).</p>
   <div class="row"><button data-x="bclr">Clear yours</button><button data-x="bdel">Delete building</button></div>`:'<p class="note">No buildings yet.</p>'}
-  <p class="note">A whole building as one picture: Pieces, Landmarks tab. Walk behind either and a see-through circle opens round him.</p>`},
+  <p class="note">A whole building as one picture: Props, Landmarks tab. Walk behind either and a see-through circle opens round him.</p>`},
   on(x,b){const L=edBlds(),B=L[ED.bSel];
     if(x==='bnew'){edPush();edBldNew();edTool('build');edSideDraw()}
     else if(x==='wload'||x==='rload')edPickPng().then(P=>{const q=P[0];if(!q||!B)return;edPush();B[x==='wload'?'wimg':'rimg']=q.u;edChanged();edSideDraw()});
     else if(x==='wexp'||x==='rexp'){if(!B)return;const w=x==='wexp',c=w?(B.wimg?null:bldWallTex(B.wall)):(B.rimg?null:bldRoofTex(B.rm));edSaveFile((w?'wall-':'roof-')+(w?B.wall:B.rm)+'.png',c?c.toDataURL('image/png'):B[w?'wimg':'rimg'])}
     else if(x==='bclr'){if(!B)return;edPush();B.dec=[];B.parts=[];edChanged();edSideDraw()}
-    else if(x==='bdel'){if(!B)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete building'},3000);return}edPush();L.splice(ED.bSel,1);const A=ED.lay.bd;for(let k=0;k<A.length;k++){if(A[k]===ED.bSel+1)A[k]=0;else if(A[k]>ED.bSel+1)A[k]--}ED.bSel=Math.max(0,ED.bSel-1);edChanged();edSideDraw()}},
+    else if(x==='bdel'){if(!B)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete building'},3000);return}edBldDel(ED.bSel)}},
   input(t){const f=t.dataset.f,L=edBlds(),B=L[ED.bSel];if(f==='bsel'){ED.bSel=+t.value;return edSideDraw()}if(f==='bdec'){ED.bDec=t.value;edTool('deco');return}if(f==='bf'){ED.bF=+t.value;edTool('deco');return}if(!B)return;
     if(f==='name')B.name=t.value;else if(f==='wh')B.wh=+t.value;else if(f==='roof')B.roof=t.value;else if(f==='weather')B.weather=+t.value;else if(f==='auto')B.auto=t.checked?1:0;
     else if(f==='wall'){if(t.value!=='own'){B.wall=t.value;delete B.wimg}}else if(f==='rm'){if(t.value!=='own'){B.rm=t.value;delete B.rimg}}edChanged(f==='name'?1:0)}};
@@ -43,3 +43,8 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('bd'))return;const A=ED.lay.bd;if(!A||!A.
   for(let y=0;y<d.H;y++)for(let x=0;x<Wd;x++){const v=A[x+y*Wd];if(!v)continue;const B=L[v-1];if(!RV){g.fillStyle=(BLD.ROOF[B&&B.rm]||BLD.ROOF.slate)[2];g.fillRect(X(x),Y(y),z,z)}
     g.fillStyle=v-1===ED.bSel?'#ffcf5a':'#000';const lw=Math.max(1,z*.1);if(A[x-1+y*Wd]!==v)g.fillRect(X(x),Y(y),lw,z);if(A[x+1+y*Wd]!==v)g.fillRect(X(x+1)-lw,Y(y),lw,z);if(y>0&&A[x+(y-1)*Wd]!==v)g.fillRect(X(x),Y(y),z,lw);if(A[x+(y+1)*Wd]!==v){g.fillRect(X(x),Y(y+1)-lw,z,lw*2);
       if(B&&z>=5)for(const D of[...(B.dec||[]),...(B.parts||[])])if(D.x===x){g.fillStyle='#e0b070';g.fillRect(X(x)+z*.3,Y(y+1)-z*.35,z*.4,z*.3)}}}});
+// take a building away whole (its footprint and its record; the later ones' numbers close up)
+function edBldDel(i){const L=edBlds();if(!L[i])return;edPush();L.splice(i,1);const A=ED.lay.bd;for(let k=0;k<A.length;k++){if(A[k]===i+1)A[k]=0;else if(A[k]>i+1)A[k]--}ED.bSel=Math.max(0,Math.min(ED.bSel,L.length-1));edChanged();edSideDraw()}
+// Erase on a building takes it away; Select on one picks it and opens its panel (a piece standing there comes first)
+ED_TOOLDOWN.erase=(e,fx,fy,x,y)=>{if(e.shiftKey||edHit(fx,fy)||edHid('bd')||edLock('bd'))return false;const v=ED.lay.bd[x+y*ED.doc.W];if(!v)return false;const n=(edBlds()[v-1]||{}).name;edBldDel(v-1);edMsg('Removed '+(n||'the building')+' (Ctrl+Z brings it back)')};
+ED_TOOLDOWN.select=(e,fx,fy,x,y)=>{if(edHit(fx,fy)||edHid('bd'))return false;const v=ED.lay.bd[x+y*ED.doc.W];if(!v)return false;ED.sel=null;ED.bSel=v-1;if(ED.side!=='blds')edSide('blds');else edSideDraw();edDraw()};
