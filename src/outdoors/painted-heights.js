@@ -121,7 +121,8 @@ function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N)
 /* the far edges of a top sweep round in big curves (Gage: not a stair of tile corners): each level's top, with everything south of it counted in (so
    its face and the edges toward the camera stay as painted), is blurred (PM_SW.sig tiles) and what falls under PM_SW.T is cut away to the dark
    beyond the edge, a rim of stones following the new line. The ground under it is still tiles: only the picture rounds */
-const PM_SW={sig:2,T:.45,S:4};
+const PM_SW={sig:1.6,T:.45,S:4,n:.16,f:1.3};
+const pmNoise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,h=(i,j)=>pmHash(i*7919+j*104729,13)*2-1,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return(h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v};
 function pmSweep(E,F,put,stoneAt){const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R=Math.ceil(sg*2.5),K=new Float32Array(2*R+1);let ks=0;for(let i=-R;i<=R;i++){K[i+R]=Math.exp(-i*i/(2*sg*sg));ks+=K[i+R]}for(let i=0;i<K.length;i++)K[i]/=ks;
   let mx=0;for(let k=0;k<N;k++)if(!F[k])mx=Math.max(mx,E[k]);
   const A=new Float32Array(gw*gh),B=new Float32Array(gw*gh);
@@ -132,6 +133,7 @@ function pmSweep(E,F,put,stoneAt){const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R
     for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++)A[gx+gy*gw]=inn[((gx/S)|0)+((gy/S)|0)*W]?1:0;
     for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){let v=0;for(let i=-R;i<=R;i++){const q=Math.min(X1-1,Math.max(X0,gx+i));v+=K[i+R]*A[q+gy*gw]}B[gx+gy*gw]=v}
     for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){let v=0;for(let i=-R;i<=R;i++){const q=Math.min(Y1-1,Math.max(Y0,gy+i));v+=K[i+R]*B[gx+q*gw]}A[gx+gy*gw]=v}
+    for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){const v=A[gx+gy*gw];if(v>.08&&v<.92)A[gx+gy*gw]=v+PM_SW.n*(pmNoise(gx/S/PM_SW.f,gy/S/PM_SW.f)+.5*pmNoise(gx/S/PM_SW.f*2.3+7,gy/S/PM_SW.f*2.3+3))}/* ragged, never a clean arc (Gage: 'more organic and irregular') */
     const V=(px,py)=>{const fx=Math.max(X0,Math.min(X1-1.001,px/16*S-.5)),fy=Math.max(Y0,Math.min(Y1-1.001,py/16*S-.5)),ix=fx|0,iy=fy|0,ax=fx-ix,ay=fy-iy,o=ix+iy*gw;return(A[o]*(1-ax)+A[o+1]*ax)*(1-ay)+(A[o+gw]*(1-ax)+A[o+gw+1]*ax)*ay};
     const own=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&!F[i+j*W]&&E[i+j*W]===e;
     for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const k=i+j*W;if(!own(i,j))continue;if(!inn[k-1]&&!inn[k+1])continue/* a finger a tile wide: left as painted */
@@ -194,3 +196,5 @@ function pmBackTrack(a,b){if(!gard||!gard.pz||!LDG)return false;const BK=pmBK(),
 // off a top's back edge: he falls its height straight down the screen, landing on the ground behind it, under the cliff
 function pmBackDrop(a,b,h,T){if(!gard||!gard.pz||b!==a-W||LDG.F[b])return null;const BK=pmBK(),g=LDG.E[b],y1=P.y+(LDG.E[a]-g)-.45,q=Math.floor(P.x)+Math.floor(y1)*W;
   if(!(BK[q]&&BK[q]-1===g))return null;return{x0:P.x,y0:P.y,dx:0,y1,t:0,T:T+.05*h,h,bh:g,lin:1}}
+// the ground level he walks at: behind a plateau, that ground's; on a face, none; else his tile's
+function pmGroundLv(){if(P.bh!=null)return P.bh;if(!LDG)return-9;const k=Math.floor(P.x)+Math.floor(P.y)*W;return LDG.F[k]||(LDG.BK&&LDG.BK[k])?-9:LDG.E[k]}

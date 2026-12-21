@@ -2480,7 +2480,7 @@ function pushHalf(o,r,x,y){const S=x>=0&&y>=0&&x<W&&y<H?halfAt(x+y*W):null;if(!S
   const b=halfBox(S);pushRect(o,r,b[0],b[1],b[2],b[3])}
 function pushSolidM(o,r){const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x<0||y<0||x>=W||y>=H){pushRect(o,r,x,y);continue}const k=x+y*W,v=solid[k];if((v&&v!==2&&v!==3)||(water&&water[k]))pushRect(o,r,x,y);else pushHalf(o,r,x,y)}}
 function pushWater(o,r){const wt=gard&&gard.wet;if(!water&&!wt)return;const tx=Math.floor(o.x),ty=Math.floor(o.y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(x>=0&&y>=0&&x<W&&y<H&&(water&&water[x+y*W]||wt&&wetTile(x,y)))pushRect(o,r,x,y)}}/* outdoors (wetTile): the forest's ponds and the abbey's flood, which bugs keep out of (you can wade in) */
-function pushSolid(o,r){pushSolid.n=(pushSolid.n||0)+1;for(const n of npcs){const dx=o.x-n.x,dy=(o.y-n.y)*1.6,d=Math.hypot(dx,dy),m=.5+r;if(d<m){const e=d>1e-4?d:1,ux=d>1e-4?dx/e:0,uy=d>1e-4?dy/e:1;o.x=n.x+ux*m;o.y=n.y+uy*m/1.6}}/* a standing character (Worb) is solid: his robe's foot, a squat oval */const tx=Math.floor(o.x),ty=Math.floor(o.y),cr=gard&&gard.creep;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(cr&&x>=0&&y>=0&&x<W&&y<H&&cr[x+y*W])continue;if(o===P&&P.bh!=null&&x>=0&&y>=0&&x<W&&y<H&&LDG&&LDG.BK&&LDG.BK[x+y*W]===P.bh+1)continue/* behind a painted plateau: a tree or rock up on its top doesn't stop him under the cliff */;if(DIAG&&x>=0&&y>=0&&x<W&&y<H&&DIAG[x+y*W]){pushDiag(o,r,x,y,DIAG[x+y*W]);continue}if(isSolid(x,y)){const kb=x>=0&&y>=0&&x<W&&y<H?bodyOf(x+y*W):null;if(kb){if(kb.pf!==o||kb.pt!==pushSolid.n){kb.pf=o;kb.pt=pushSolid.n;pushBody(o,r,kb)}continue}const k=x+y*W,F=x>=0&&y>=0&&x<W&&y<H&&FSH.f===furn&&FSH.px,ox=F?FSH.px[k]/16:0,oy=F?FSH.py[k]/16:0;/* a nudged piece blocks where it's drawn */pushRect(o,r,x+ox,y+oy,x+1+ox,y+1+oy)}else pushHalf(o,r,x,y)}if(cr)pushForestEdge(o,r);if(o===P&&gard&&gard.lake)crgDeep(o)/* the bog lake: too deep past a few tiles */}
+function pushSolid(o,r){pushSolid.n=(pushSolid.n||0)+1;for(const n of npcs){const dx=o.x-n.x,dy=(o.y-n.y)*1.6,d=Math.hypot(dx,dy),m=.5+r;if(d<m){const e=d>1e-4?d:1,ux=d>1e-4?dx/e:0,uy=d>1e-4?dy/e:1;o.x=n.x+ux*m;o.y=n.y+uy*m/1.6}}/* a standing character (Worb) is solid: his robe's foot, a squat oval */const tx=Math.floor(o.x),ty=Math.floor(o.y),cr=gard&&gard.creep;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=tx+a,y=ty+b;if(cr&&x>=0&&y>=0&&x<W&&y<H&&cr[x+y*W])continue;if(o===P&&x>=0&&y>=0&&x<W&&y<H&&LDG&&LDG.BK&&LDG.BK[x+y*W]&&LDG.BK[x+y*W]===pmGroundLv()+1)continue/* behind a painted plateau: a tree or rock up on its top doesn't stop him under the cliff */;if(DIAG&&x>=0&&y>=0&&x<W&&y<H&&DIAG[x+y*W]){pushDiag(o,r,x,y,DIAG[x+y*W]);continue}if(isSolid(x,y)){const kb=x>=0&&y>=0&&x<W&&y<H?bodyOf(x+y*W):null;if(kb){if(kb.pf!==o||kb.pt!==pushSolid.n){kb.pf=o;kb.pt=pushSolid.n;pushBody(o,r,kb)}continue}const k=x+y*W,F=x>=0&&y>=0&&x<W&&y<H&&FSH.f===furn&&FSH.px,ox=F?FSH.px[k]/16:0,oy=F?FSH.py[k]/16:0;/* a nudged piece blocks where it's drawn */pushRect(o,r,x+ox,y+oy,x+1+ox,y+1+oy)}else pushHalf(o,r,x,y)}if(cr)pushForestEdge(o,r);if(o===P&&gard&&gard.lake)crgDeep(o)/* the bog lake: too deep past a few tiles */}
 // the forest's creeping edge (owner, Dec 9: "smoother... you get stuck where the tile collision changes"): you slide along the smooth line the creep
 // was cut from (G.edgeD, interpolated), pushed out along its normal, never caught on the tiles' steps
 /* inside an outdoor map's border: its rect less the wood's creep (G.edgeD) and the rounded corners. Things on the air (dust, spores, moths) are only drawn here, never over the black past the edge */
@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'352deb9c',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'742578a3',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -10557,7 +10557,8 @@ function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N)
 /* the far edges of a top sweep round in big curves (Gage: not a stair of tile corners): each level's top, with everything south of it counted in (so
    its face and the edges toward the camera stay as painted), is blurred (PM_SW.sig tiles) and what falls under PM_SW.T is cut away to the dark
    beyond the edge, a rim of stones following the new line. The ground under it is still tiles: only the picture rounds */
-const PM_SW={sig:2,T:.45,S:4};
+const PM_SW={sig:1.6,T:.45,S:4,n:.16,f:1.3};
+const pmNoise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,h=(i,j)=>pmHash(i*7919+j*104729,13)*2-1,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return(h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v};
 function pmSweep(E,F,put,stoneAt){const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R=Math.ceil(sg*2.5),K=new Float32Array(2*R+1);let ks=0;for(let i=-R;i<=R;i++){K[i+R]=Math.exp(-i*i/(2*sg*sg));ks+=K[i+R]}for(let i=0;i<K.length;i++)K[i]/=ks;
   let mx=0;for(let k=0;k<N;k++)if(!F[k])mx=Math.max(mx,E[k]);
   const A=new Float32Array(gw*gh),B=new Float32Array(gw*gh);
@@ -10568,6 +10569,7 @@ function pmSweep(E,F,put,stoneAt){const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R
     for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++)A[gx+gy*gw]=inn[((gx/S)|0)+((gy/S)|0)*W]?1:0;
     for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){let v=0;for(let i=-R;i<=R;i++){const q=Math.min(X1-1,Math.max(X0,gx+i));v+=K[i+R]*A[q+gy*gw]}B[gx+gy*gw]=v}
     for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){let v=0;for(let i=-R;i<=R;i++){const q=Math.min(Y1-1,Math.max(Y0,gy+i));v+=K[i+R]*B[gx+q*gw]}A[gx+gy*gw]=v}
+    for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){const v=A[gx+gy*gw];if(v>.08&&v<.92)A[gx+gy*gw]=v+PM_SW.n*(pmNoise(gx/S/PM_SW.f,gy/S/PM_SW.f)+.5*pmNoise(gx/S/PM_SW.f*2.3+7,gy/S/PM_SW.f*2.3+3))}/* ragged, never a clean arc (Gage: 'more organic and irregular') */
     const V=(px,py)=>{const fx=Math.max(X0,Math.min(X1-1.001,px/16*S-.5)),fy=Math.max(Y0,Math.min(Y1-1.001,py/16*S-.5)),ix=fx|0,iy=fy|0,ax=fx-ix,ay=fy-iy,o=ix+iy*gw;return(A[o]*(1-ax)+A[o+1]*ax)*(1-ay)+(A[o+gw]*(1-ax)+A[o+gw+1]*ax)*ay};
     const own=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&!F[i+j*W]&&E[i+j*W]===e;
     for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const k=i+j*W;if(!own(i,j))continue;if(!inn[k-1]&&!inn[k+1])continue/* a finger a tile wide: left as painted */
@@ -10630,6 +10632,8 @@ function pmBackTrack(a,b){if(!gard||!gard.pz||!LDG)return false;const BK=pmBK(),
 // off a top's back edge: he falls its height straight down the screen, landing on the ground behind it, under the cliff
 function pmBackDrop(a,b,h,T){if(!gard||!gard.pz||b!==a-W||LDG.F[b])return null;const BK=pmBK(),g=LDG.E[b],y1=P.y+(LDG.E[a]-g)-.45,q=Math.floor(P.x)+Math.floor(y1)*W;
   if(!(BK[q]&&BK[q]-1===g))return null;return{x0:P.x,y0:P.y,dx:0,y1,t:0,T:T+.05*h,h,bh:g,lin:1}}
+// the ground level he walks at: behind a plateau, that ground's; on a face, none; else his tile's
+function pmGroundLv(){if(P.bh!=null)return P.bh;if(!LDG)return-9;const k=Math.floor(P.x)+Math.floor(P.y)*W;return LDG.F[k]||(LDG.BK&&LDG.BK[k])?-9:LDG.E[k]}
 // PAINTED MAPS: streams past the wall, the map's edge style, fences and low walls, bridges (the map editor's Stream, Edge, Fence and Bridge tools).
 // - A stream drawn on into the wood (or to the map's border) cuts a channel through it: the wall of leaves and the treetops part over its water,
 //   no trunk stands in it, its banks stay the wood's wall (you can't walk them), and the water darkens to black the deeper in it runs.
