@@ -194,9 +194,9 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/dust-scouts.js` | 62 | DUST_N, dustSpot, updDust, SCOUT_MAX, TERR, buildTerr, stoneStep, wetTile, terrN, terrLive, terrClear, foWild, cyKind, apCentT, apScatter, FOREST_GAP, cyBeetles, updScouts, updChasms, updWallBugs, FO_RBW, forestRainbows |
 | `render/sight.js` | 22 | lightLv, sightClr, TRUNK_SH, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
-| `render/tilt-cam.js` | 89 | TILT, tiltPre, tdist, tiltPad, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
-| `render/tilt-free.js` | 173 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
-| `render/tilt-gl.js` | 301 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglCnvTex, tglWallTex, tglMarginE, tglPos, tglSeeCover, tglElev, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
+| `render/tilt-cam.js` | 95 | TILT, tiltPre, tdist, tiltPad, ctxWipe, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
+| `render/tilt-free.js` | 178 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft, bayPat |
+| `render/tilt-gl.js` | 312 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglCnvTex, tglWallTex, tglMarginE, tglPos, tglSeeCover, tglElev, TGL_N4, tvb, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
 | `props/furniture-burning.js` | 67 | scorchRunner, runnerFire, RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |

@@ -167,7 +167,12 @@ function tfTuft(im,x,y,w,h,wx,wy){const iw=im.width,ih=im.height,sx=w/iw,sy=h/ih
   if(typeof LX!=='number'||LX<-100)return;const d=Math.hypot(LX-wx,LY-wy);if(d>TFL.rimR)return;const p=TILT.p,dir=(LX-wx)*p.cs+(LY-wy)*p.sn>0?1:-1;
   /* the warm rim on the side facing the flame, baked once per picture, side and fade step. It fades with distance pixel by pixel in an ordered
      dither (as rimLight does), never by alpha: blended over the dark grass, the orange read as red further from him */
-  const k=Math.max(0,Math.min(16,Math.round((1-d/TFL.rimR)*1.6*16)));if(!k)return;const R=im._rim||(im._rim={}),rk=dir+':'+k;let c=R[rk];
-  if(!c||c.rc!==TFL.rimC){c=R[rk]=document.createElement('canvas');c.rc=TFL.rimC;c.width=iw;c.height=ih;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=TFL.rimC;g.fillRect(0,0,iw,ih);g.globalCompositeOperation='destination-out';g.drawImage(im,-dir,0);g.drawImage(im,0,1)/* the top edge too */;
-    if(k<16){g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(let py=0;py<ih;py++)for(let px=0;px<iw;px++)if(BAY[(px&3)+(py&3)*4]>=k)g.fillRect(px,py,1,1)}}
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,iw,ih,x,y,w,h);ctx.restore()}
+  const k=Math.max(0,Math.min(16,Math.round((1-d/TFL.rimR)*1.6*16)));if(!k)return;const R=im._rim||(im._rim={});let c=R[dir];
+  if(!c||c.rc!==TFL.rimC){c=R[dir]=document.createElement('canvas');c.rc=TFL.rimC;c.width=iw;c.height=ih;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=TFL.rimC;g.fillRect(0,0,iw,ih);g.globalCompositeOperation='destination-out';g.drawImage(im,-dir,0);g.drawImage(im,0,1)/* the top edge too */}
+  /* the fade step is cut on the fly through one shared scratch picture (a picture baked per tuft, side and step was several new pictures a frame
+     while walking, each cut a pixel at a time: the grass hitches) */
+  let src=c;if(k<16){const S=TFL.rs||(TFL.rs=document.createElement('canvas'));if(S.width<iw||S.height<ih){S.width=Math.max(S.width,iw);S.height=Math.max(S.height,ih);S.g=null}const g=S.g||(S.g=S.getContext('2d'));
+    g.globalCompositeOperation='copy';g.drawImage(c,0,0);g.globalCompositeOperation='destination-out';g.fillStyle=bayPat(g,k);g.fillRect(0,0,iw,ih);g.globalCompositeOperation='source-over';src=S}
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(src,0,0,iw,ih,x,y,w,h);ctx.restore()}
+/* the 4x4 ordered dither as a fill: the cells a fade at step k (of 16) takes away, black, repeating from the picture's corner */
+function bayPat(g,k){const P=TFL.bp||(TFL.bp=[]);if(!P[k]){const c=document.createElement('canvas');c.width=c.height=4;const q=c.getContext('2d');q.fillStyle='#000';for(let i=0;i<16;i++)if(BAY[i]>=k)q.fillRect(i&3,i>>2,1,1);P[k]=g.createPattern(c,'repeat')}return P[k]}
