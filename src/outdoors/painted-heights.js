@@ -27,13 +27,49 @@ function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array
     for(let c=0;c<n;c++){const x=R.x0+c,l=R.L[c];mark(x,l-1,1,R.h+3,0);for(let r=1;r<=R.h;r++)G.grass[x+(l+r)*W]=0}}
   // the other edges (the sides and the north lip): nothing stands across them either
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(F[k])continue;for(const d of[1,-1,-W])if(E[k+d]!==E[k]&&!F[k+d]){mark(x,y,1,1,0);break}}
-  LDG={E,F,FH,RP,runs,ramps}}
+  const SL=pmSlopes(G,E,F,mark);LDG={E,F,FH,RP,runs,ramps,SLP:SL.SLP,SD:SL.SD}}
+// THE SLOPES (Dec 21): a raised piece of ground falls away on its sides and back (east, west, north) as steep scree, half a tile a level,
+// inside its own edge tiles (no ground taken outside it); only the south (toward the camera) stays a sheer face. Too steep to walk: from below it
+// stops you like a face; walk onto it from the top and you slide down off it (ldgOk0 / ldgPlayer). A one-level step only gets a half-tile bevel.
+// SD: per raised cell near such an edge, [dx,dy,n,D,base] each way it falls (n: cells to the edge counting itself, D: the drop); SLP: the cells
+// you slide off (bits 1 east, 2 west, 4 north). Read by the floor art (pmSlopeArt) and the tilted view's ground (tglHeights cz).
+function pmSlopes(G,E,F,mark){const SLP=new Uint8Array(N),SD=new Map(),Z=G.pz;
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W,e=E[k];if(!e||F[k])continue;let s=null;
+    for(const[dx,dy,bit]of[[1,0,1],[-1,0,2],[0,-1,4]])for(let n=1;n<=3;n++){const xx=x+dx*n,yy=y+dy*n;if(xx<0||yy<0||xx>=W||yy>=H)break;const q=xx+yy*W;if(E[q]===e&&!F[q])continue;
+      if(E[q]>e||F[q]||Z&&!Z[q])break/* higher ground, a face, the wood's wall: no slope that way */;const D=e-E[q];if(n-1<=D/2){(s||(s=[])).push([dx,dy,n,D,E[q]]);if(D>=2&&n-.5<D/2)SLP[k]|=bit}break}
+    if(s){SD.set(k,s);mark(x,y,1,1,0)}}
+  return{SLP,SD}}
+// how high the ground stands at a point (cx, cy in tiles, inside or on the edge of cell k) on a slope: the lowest of the ways it falls
+function pmSlopeZ(k,cx,cy){const s=LDG&&LDG.SD&&LDG.SD.get(k),e=LDG.E[k];if(!s)return e;const x=k%W,y=(k/W)|0;let z=e;
+  for(const[dx,dy,n,D,b]of s){const t=dx>0?x+n-cx:dx<0?cx-(x-n+1):cy-(y-n+1);z=Math.min(z,b+Math.min(D,Math.max(0,2*t)))}return z}
+// the floor art of a slope cell: scree darkening down the fall, a lit rim along its crest (where the level top begins); one small picture a cell
+function pmSlopeArt(k){const C=gard._slc||(gard._slc=new Map());let c=C.get(k);if(c)return c;const s=LDG.SD.get(k),e=LDG.E[k],x0=k%W,y0=(k/W)|0;c=document.createElement('canvas');c.width=c.height=16;C.set(k,c);
+  const g=c.getContext('2d'),id=g.createImageData(16,16),Dt=id.data,GC=LDG_GC.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]),BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  for(let py=0;py<16;py++)for(let px=0;px<16;px++){const cx=x0+(px+.5)/16,cy=y0+(py+.5)/16;let f=1,crest=0;
+    for(const[dx,dy,n,D]of s){const t=dx>0?x0+n-cx:dx<0?cx-(x0-n+1):cy-(y0-n+1),r=t/(D/2);if(r<f)f=r;if(r>=1&&t-D/2<1/16+.001)crest=1}
+    const hsh=((Math.imul(px+x0*16,73856093)^Math.imul(py+y0*16,19349663))>>>0)%997/997,o=(px+py*16)*4;
+    if(f>=1){if(crest){Dt.set(GC[4],o);Dt[o+3]=255}continue}
+    /* down the scree: lit near its crest, dark at its foot; stones speckled through it */const v=1+f*2.4+(hsh-.5)*.9,lo=Math.max(0,Math.min(3,Math.floor(v))),q=v-lo>BY[(px&3)+(py&3)*4]/16?Math.min(3,lo+1):lo;
+    Dt.set(GC[hsh>.93&&f>.25?Math.min(4,q+1):q],o);Dt[o+3]=255}
+  g.putImageData(id,0,0);return c}
 // the crag line on the floor along every edge that isn't a south face: dark rock a couple of art px wide on the higher side, its top lit, ragged
 function pmEdgeDraw(i0,i1,j0,j1){if(!LDG||!gard||!gard.pz||!LDG.runs)return;const E=LDG.E,F=LDG.F,u=Math.max(1,Math.round(TS/16)),C=LDG_GC;
+  if(LDG.SD){ctx.imageSmoothingEnabled=false;for(const k of LDG.SD.keys()){const i=k%W,j=(k/W)|0;if(i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;ctx.drawImage(pmSlopeArt(k),X(i),Y(j),16*u,16*u)}}
   for(let j=Math.max(1,j0);j<=Math.min(H-2,j1);j++)for(let i=Math.max(1,i0);i<=Math.min(W-2,i1);i++){const k=i+j*W;if(F[k])continue;const e=E[k],x=X(i),y=Y(j);
-    for(const[d,sx,sy]of[[-1,0,0],[1,15,0],[-W,0,0]]){const q=k+d;if(E[q]>=e||F[q])continue;/* the lower ground is across this edge: the line on this (higher) side */
+    for(const[d,sx,sy]of[[-1,0,0],[1,15,0],[-W,0,0]]){const q=k+d;if(E[q]>=e||F[q])continue;if(LDG.SD&&LDG.SD.has(k)&&LDG.SD.get(k).some(o=>o[0]===(d===1?1:d===-1?-1:0)&&o[1]===(d===-W?-1:0)))continue/* a slope falls that way: drawn above */;/* the lower ground is across this edge: the line on this (higher) side */
       for(let t=0;t<16;t++){const r=Math.sin((i*16+t)*.9+j*3.1)*Math.sin((j*16+t)*.37+i)*1.2,wd=PMH.lip+(r>.5?1:0),px=d===-W?x+t*u:x+(d<0?0:(16-wd)*u),py=d===-W?y:y+t*u;
         ctx.fillStyle=C[0];if(d===-W)ctx.fillRect(px,py,u,wd*u);else ctx.fillRect(px,py,wd*u,u);ctx.fillStyle=C[3];if(d===-W)ctx.fillRect(px,py+wd*u,u,u);else ctx.fillRect(d<0?px+wd*u:px-u,py,u,u)}}}}
 // his own cliff face (paint.assets.cliff, a PNG repeating across the face): laid over the ledge art's rock, keeping its outline and taper
 function pmCliffSkin(R,c,y0){const G=gard,A=G&&G.pz&&G.pm&&G.pm.assets,I=A&&A.cliff&&pmImg(A.cliff);if(!I)return;const g=c.getContext('2d'),w=I.naturalWidth,h=I.naturalHeight,n=R.x1-R.x0+1;g.save();g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=false;
   for(let ci=0;ci<n;ci++){const top=(R.L[ci]+1)*16-y0,bot=top+R.h*16+2,wx=(R.x0+ci)*16;g.save();g.beginPath();g.rect(ci*16,top,16,bot-top);g.clip();for(let yy=top;yy<bot;yy+=h){const ox=-(wx%w);for(let xx=ci*16+ox;xx<ci*16+16;xx+=w)g.drawImage(I,xx,yy)}g.restore()}g.restore()}
+// breathing room (Dec 21): every cliff edge, slope and building wall keeps its plants back so it reads. After all the planting (the fill, the
+// plant brushes, his own plants from the fill), grass and weeds go from the tile right against any change of level (the foot and the top, every
+// side), then thin out over two more tiles, ragged (the grass-fade rule): fewer, shorter tufts nearer the edge. Plants he placed by hand stay.
+function pmBreath(G){const bd=G.pL&&G.pL.bd,L=LDG&&LDG.SD?LDG:null;if(!L&&!bd)return;const Z0=new Uint8Array(N),E=L?L.E:Z0,F=L?L.F:Z0,RP=L?L.RP:Z0,SD=L?L.SD:new Map(),R=3,d=new Float32Array(N).fill(R+1),q=[];
+  const edge=k=>{if(F[k]&&!RP[k])return 1;if(SD.has(k))return 1;const x=k%W;for(const o of[1,-1,W,-W]){const j=k+o;if(j<0||j>=N||(o===1&&x===W-1)||(o===-1&&x===0))continue;if((F[j]&&!RP[j])||E[j]!==E[k]&&!RP[j]&&!RP[k]||bd&&!!bd[j]!==!!bd[k])return 1}return 0};
+  for(let k=0;k<N;k++)if(edge(k)){d[k]=0;q.push(k)}
+  for(let h=0;h<q.length;h++){const k=q[h],x=k%W;for(const[o,c]of[[1,1],[-1,1],[W,1],[-W,1],[W+1,1.41],[W-1,1.41],[-W+1,1.41],[-W-1,1.41]]){const j=k+o,jx=j%W;if(j<0||j>=N||Math.abs(jx-x)>1)continue;const v=d[k]+c;if(v<d[j]&&v<=R){d[j]=v;q.push(j)}}}
+  const hs=(k,s)=>{let v=Math.imul(k*2654435761+s*40503,2246822519)>>>0;v^=v>>>13;return(v&65535)/65536};
+  for(let k=0;k<N;k++){const v=d[k];if(v>R)continue;const f=v<.9?0:Math.max(0,Math.min(1,(v-.9)/(R-.9)+(hs(k,7)-.5)*.45));
+    if(hs(k,3)>f){G.grass[k]=0;if(G.weed)G.weed[k]=0}else{if(G.grass[k]>1&&hs(k,5)>f)G.grass[k]=1;if(G.weed&&G.weed[k]&&hs(k,9)>f*f)G.weed[k]=0}}
+  if(G.cust)G.cust=G.cust.filter(p=>p.pmAdd!=null||p.q.kind!=='plant'||d[Math.floor(p.x)+Math.floor(p.y)*W]>1.5)}

@@ -93,7 +93,9 @@ function tglHeights(){const L=LDG;if(TGL.hm&&TGL.hm.L===L&&TGL.hm.W===W&&TGL.hm.
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(!FW[k])continue;const e=ME[k],Y=y+e;if(Y>=H)continue;const q=x+Y*W;fd[q]=F[k];
       let cam=0;for(let d=1;d<=TGL.folN;d++)if(y-d>=0&&!FW[x+(y-d)*W]){cam=1;break}/* open ground straight north of it (as far as a tall wall's height reaches up the screen): it would stand between him and the camera, so it lies flat, under top-down's treetops (tglFolCanopy) */cm[q]=cam;
       wl[q]=3;wb[q]=e;if(F[k]>D){h[q]=e+.01;wd[q]=-1;continue}if(cam){h[q]=e+.01;wd[q]=-1;continue}/* the camera side: flat black under the south canopy (tglFount), as top-down */h[q]=e+TGL.folH;wd[q]=-3}}
-  return TGL.hm={L,W,S:solid,h,sl,wl,wb,wd,ME,fd,cm}}
+  /* a painted map's slopes (painted-heights.js pmSlopes): their cells' corners stand lower toward the edge they fall to, so the ground slants down to the foot */
+  let cz=null;if(L&&L.SD&&L.SD.size){cz=new Float32Array(W*H*4).fill(-1);for(const k of L.SD.keys()){const x=k%W,y=(k/W)|0,Y=y+L.E[k];if(Y>=H)continue;const q=(x+Y*W)*4;[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].forEach(([cx,cy],i)=>cz[q+i]=pmSlopeZ(k,cx,cy))}}
+  return TGL.hm={L,W,S:solid,h,sl,wl,wb,wd,ME,fd,cm,cz}}
 /* the leaves of the wood's wall: a 64 px tile (four tiles across, repeating) of leaf clumps (TGL.folC, dark to light: bright enough that the torch's light shows them), lit from above, dark between */
 function tglFolTex(){if(TGL.ftx)return TGL.ftx;const c=TGL.ftx=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),rn=gRng(9187),S=64,px=(x,y,col)=>{g.fillStyle=col;for(const dx of[0,-S,S])for(const dy of[0,-S,S])g.fillRect(((x%S)+S)%S+dx,((y%S)+S)%S+dy,1,1)};
   g.fillStyle='#04070a';g.fillRect(0,0,S,S);const C=TGL.folC;
@@ -167,7 +169,8 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
     let c=0,b=0,n=0,d=0;for(const[a,q]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const i=cx+a,j=cy+q;if(i<0||j<0||i>=W||j>=H){d+=TGL.folD+1;continue}const k=i+j*W;d+=WD[k]===-3||WD[k]===-1?FD[k]:0;if(WD[k]===-3){c+=HM[k]-WB[k];b+=WB[k];n++}}
     if(!n)return null;c/=n;b/=n;d/=4;const r=Math.sin(cx*12.9898+cy*78.233)*43758.5453,m=Math.max(0,Math.min(1,(TGL.folH-c)/(TGL.folH-TGL.folS)))/* 1: the camera side's low fringe */,u=Math.max(0,Math.min(1,(d-.5)/(TGL.folRise+(TGL.folRiseS-TGL.folRise)*m))),s=u*u*(3-2*u);
     const zz=c*s*(1+(r-Math.floor(r)-.5)*TGL.folV)/* a ragged crest */,up=Math.max(0,Math.min(1,(zz/c-TGL.folK)/(TGL.folG-TGL.folK))),inn=Math.max(0,Math.min(1,1-(d-(TGL.folI+(TGL.folIS-TGL.folI)*m))/TGL.folR));return[b+zz,up*inn*TGL.folB]};
-  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y),et=slp(x,y),dw=WD[x+y*W];
+  const CZ=tglHeights().cz;
+  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y),et=slp(x,y),dw=WD[x+y*W],zc=CZ&&CZ[(x+y*W)*4]>=0&&dw<=-2?[0,1,2,3].map(i=>Math.min(e,CZ[(x+y*W)*4+i])):null;
     if(dw===-3){/* the wall of leaves (tglFolTex): one smooth leafy top over all its cells (corner heights shared, no steps between cells), lit at the
       ground beside it and fading to black going in; a face only toward open ground, black at its foot and full green toward its top */
       const K=[fzC(x,y),fzC(x+1,y),fzC(x+1,y+1),fzC(x,y+1)],CX=[x,x+1,x+1,x],CY=[y,y,y+1,y+1],tp=K.map((k,n)=>[CX[n],CY[n],k[0],CX[n]/4,(CY[n]-k[0])/4,Math.min(.999,Math.min(1,wallLight(CX[n],CY[n],TGL.folL)[0]*TGL.folW)*k[1])]);for(const n of[0,1,2,0,2,3])VW.push(...tp[n]);
@@ -179,8 +182,9 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
       continue}
     if(et>=0)q4(P5(x,y,et,x,y-et),P5(x+1,y,et,x+1,y-et),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e));
     else if(dw>-2){/* an indoor wall's top: its cap as drawn (rock: black) */const tp=(xx,yy)=>dw<0?[xx,yy,e,-1,-1]:P5(xx,yy,e,xx,yy-dw);/* the wall of leaves (-3) too: its top black, under the night */q4(tp(x,y),tp(x+1,y),tp(x+1,y+1),tp(x,y+1))}
+    else if(zc)q4(P5(x,y,zc[0],x,y-e),P5(x+1,y,zc[1],x+1,y-e),P5(x+1,y+1,zc[2],x+1,y+1-e),P5(x,y+1,zc[3],x,y+1-e))/* a slope: slanted, its picture the cell's own */;
     else{const wt=strmOf(x+Math.floor(y-e)*W)?3/* a stream: all of it blended */:wetTile(x,y-e)?2:0;q4(P5(x,y,e,x,y-e),P5(x+1,y,e,x+1,y-e),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e),wt,T.flo&&e<=0?VF:null)}
-    /* walls: on each side where the neighbour is lower, facing it (none down onto a slope's top edge) */for(const[nx,ny]of[[0,1],[1,0],[-1,0],[0,-1]]){const b=hg(x+nx,y+ny);if(b<0||b>=e)continue;if(ny===1&&slp(x,y+1)>=e)continue;
+    /* walls: on each side where the neighbour is lower, facing it (none down onto a slope's top edge) */for(const[nx,ny]of[[0,1],[1,0],[-1,0],[0,-1]]){const b=hg(x+nx,y+ny);if(b<0||b>=e)continue;if(zc){/* a slope's side: only what stands above the ground beside it, the rock as drawn */const ci=ny===1?[3,2]:nx===1?[2,1]:nx===-1?[0,3]:[1,0],z0=zc[ci[0]],z1=zc[ci[1]];if(Math.max(z0,z1)<=b+.02)continue;const E0=ny===1?[x,y+1]:nx===1?[x+1,y+1]:nx===-1?[x,y]:[x+1,y],E1=ny===1?[x+1,y+1]:nx===1?[x+1,y]:nx===-1?[x,y+1]:[x,y],t0=Math.max(z0,b),t1=Math.max(z1,b);q4(P5(E0[0],E0[1],t0,E0[0],E0[1]-t0),P5(E1[0],E1[1],t1,E1[0],E1[1]-t1),P5(E1[0],E1[1],b,E1[0],E1[1]-b),P5(E0[0],E0[1],b,E0[0],E0[1]-b),gard?0:5);continue}if(ny===1&&slp(x,y+1)>=e)continue;
       if(WL[(x+nx)+(y+ny)*W]&&hg0(x+nx,y+ny)>=e-.01){/* the neighbour is as tall but cut down (between him and the camera): this side is the inside of the stone, black, never a face of brick */const r=(E,z)=>[E[0],E[1],z,-1,-1],E0=ny===1?[x,y+1]:nx===1?[x+1,y+1]:nx===-1?[x,y]:[x+1,y],E1=ny===1?[x+1,y+1]:nx===1?[x+1,y]:nx===-1?[x,y+1]:[x,y];q4(r(E0,e),r(E1,e),r(E1,b),r(E0,b));continue}
       const E0=ny===1?[x,y+1]:nx===1?[x+1,y+1]:nx===-1?[x,y]:[x+1,y],E1=ny===1?[x+1,y+1]:nx===1?[x+1,y]:nx===-1?[x,y+1]:[x,y];
       if(dw>-2){if(dw<0||nx){/* rock, and every indoor wall's west and east faces: plain black (seen edge-on, textured stone only shimmers), a clean straight edge on the floor */const r=(E,z)=>[E[0],E[1],z,-1,-1];q4(r(E0,e),r(E1,e),r(E1,b),r(E0,b));continue}
