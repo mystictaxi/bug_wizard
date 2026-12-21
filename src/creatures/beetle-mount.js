@@ -41,23 +41,29 @@ function mtArt(v,mir,pose,fr,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+L.base+'|'
   c=pmLit(mtGrid(v,pose,fr),MT_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:40,band:6},null,null,mir);MT.c.set(k,c);return c}
 /* its place: ridden, it stands under him, its middle a little ahead of where he sits */
 function mountAt(e){if(e.rider){const h=(P.d8??2)*Math.PI/4;e.h=h;e.x=P.x+Math.cos(h)*.15;e.y=P.y+Math.sin(h)*.15}return[e.x,e.y]}
+/* where it's drawn: ridden on a tilted card, its middle is ahead of him the way the camera sees it (the card turns with free look: pmYaw) */
+function mountSpot(e){if(!e.rider)return[e.x,e.y];const h=e.h-pmYaw();return[P.x+Math.cos(h)*.15,P.y+Math.sin(h)*.15]}
 function drawMount(e){mountAt(e);if(NESA&&!drawMount.k){drawMount.k=1;try{nesKeep(()=>drawMount(e))}finally{drawMount.k=0}return}
-  const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
+  const[ex,ey]=mountSpot(e),u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(ex)-gx0)/u)*u,fy=gy0+Math.round((Y(ey)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const pose=e.st==='open'||e.st==='grab'?e.st:'',fr=pose?0:MT_WALK[Math.floor(e.fr||0)&3],c=mtArt(v,mir,pose,fr,pmLight(e));
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,px-40*u,fy-44*u,c.width*u,c.height*u);ctx.restore()}
 function mountQueue(vis){for(const e of mounts){if(e.rider)continue/* drawn with him: mountUnder */;if(vis(e.x,e.y,3))draw.dq.push([depthRow(e.x,e.y),()=>drawMount(e),e.x,e.y])}}
-function mountUnder(){const e=mountRider();if(e){ctx.save();drawMount(e);if(P.face===1)mountReins(e)/* from behind: his body hides his hands and the reins' ends */;ctx.restore()}}
+function mountUnder(){const e=mountRider();if(e){ctx.save();drawMount(e);if(mountBack())mountReins(e)/* from behind: his body hides his hands and the reins' ends */;ctx.restore()}}
+/* seen from behind (as the camera sees him: tilted, his facing turns with free look) */
+function mountBack(){const d=P.d8??2,k=((d-Math.round(pmYaw()/(Math.PI/4)))%8+8)%8;return[3,0,0,0,2,1,1,1][k]===1}
+/* tilted, he and the beetle share one card: it, the reins from behind, him (drawHim), the reins in front, his own colours back */
+function mountWith(drawHim){if(!mountRider())return drawHim();mountUnder();drawHim();mountOver()}
 /* the reins: two thin leather straps from his mitts to the corners of its head, pixel by pixel on the art grid */
 function mountReins(e){const u=Math.max(1,Math.round(TS/16)),lift=l1Lift(P.x,P.y)*TS,gx0=X(0),gy0=Y(0),sn=v=>Math.round(v/u)*u;
-  let hx,hy;if(P._rein&&P.face!==1){hx=P._rein[0];hy=P._rein[1]-lift}else{hx=X(P.x);hy=Y(P.y)+u*6-lift-u*11}
-  const c=Math.cos(e.h),s=Math.sin(e.h);ctx.save();ctx.imageSmoothingEnabled=false;
-  for(const sd of[-1,1]){const bx=e.x+(c*10.4-s*sd*4.2)/16,by=e.y+(s*10.4+c*sd*4.2)/16,tx=X(bx),ty=Y(by)+u*4-u*6.5,n=Math.max(2,Math.round(Math.hypot(tx-hx,ty-hy)/u));
+  let hx,hy;if(P._rein&&!mountBack()){hx=P._rein[0];hy=P._rein[1]-lift}else{hx=X(P.x);hy=Y(P.y)+u*6-lift-u*11}
+  const h=e.h-pmYaw(),c=Math.cos(h),s=Math.sin(h),[ex,ey]=mountSpot(e);ctx.save();ctx.imageSmoothingEnabled=false;
+  for(const sd of[-1,1]){const bx=ex+(c*10.4-s*sd*4.2)/16,by=ey+(s*10.4+c*sd*4.2)/16,tx=X(bx),ty=Y(by)+u*4-u*6.5,n=Math.max(2,Math.round(Math.hypot(tx-hx,ty-hy)/u));
     for(let i=0;i<=n;i++){const q=i/n,sag=Math.sin(q*Math.PI)*u*1.5,x=gx0+sn(hx+(tx-hx)*q-gx0),y=gy0+sn(hy+(ty-hy)*q+sag-gy0);ctx.fillStyle=i%3?'#7a4e2e':'#9a663a';ctx.fillRect(x,y,u,u)}}
   ctx.restore()}
 /* in the saddle: his legs are hidden in its back, and he rides at its height */
 function mountRider(){return mounts.find(e=>e.rider)||null}
 /* the beetle's colours are kept from the palette pass (nesKeep): where he sits over it, his own pixels go back to the pass like the rest of him */
-function mountOver(){const e=mountRider();if(e&&P.face!==1){ctx.save();nesKeep(()=>mountReins(e));ctx.restore()}if(!NESA||!CMK||!e||!draw.pRect||!draw.pa)return;const g=CMK.g,[x,y,w,h]=draw.pRect;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.drawImage(draw.pa,x,y,w,h);g.restore()}
+function mountOver(){const e=mountRider();if(e&&!mountBack()){ctx.save();nesKeep(()=>mountReins(e));ctx.restore()}if(!NESA||!CMK||!e||!draw.pRect||!draw.pa)return;const g=CMK.g,[x,y,w,h]=draw.pRect;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.drawImage(draw.pa,x,y,w,h);g.restore()}
 
 /* ---- riding it ---- */
 /* where it won't go: water (the forest's ponds, the crypt's flood) and the bog's soft mud; you get off and wade */

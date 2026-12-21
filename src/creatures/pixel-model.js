@@ -28,7 +28,9 @@ function pmLit(G,ramp,base,rx,ry,warm,cx,keep,dith,mir){let band=0;if(cx&&typeof
     g.fillStyle=col;g.fillRect(mir?G.W-1-x:x,y,1,1)}
   return c}
 /* the facing: 0 S, 1 SE, 2 E, 3 NE, 4 N, and -1 SW, -2 W, -3 NW (drawn as SE, E, NE turned round) */
-function pmFacing(h){const k=((Math.round(h/(Math.PI/4))%8)+8)%8;return[2,1,0,-1,-2,-3,4,3][k]}
+/* tilted, a creature stands on a card square to the camera, which turns with free look: its facing is the one the camera sees (as his own: tfQueue) */
+function pmYaw(){return TFL.card?tfYaw():0}
+function pmFacing(h){h-=pmYaw();const k=((Math.round(h/(Math.PI/4))%8)+8)%8;return[2,1,0,-1,-2,-3,4,3][k]}
 const PM_ANG=[Math.PI/2,Math.PI/4,0,-Math.PI/4,-Math.PI/2];
 /* the light on a creature, as the ghouls take it: your torch reaches it a good way out when nothing stands between */
 function pmLight(e){let L=worbLight(e.x,e.y,e);const dT=Math.hypot(LX-e.x,LY-e.y),tc=sightClr(P.x,P.y,e.x,e.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(e.wl?e.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
