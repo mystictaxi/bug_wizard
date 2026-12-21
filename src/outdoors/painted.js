@@ -50,9 +50,9 @@ function pmPondRim(G,Q,q){const[x0,y0,x1,y1]=Q.b,wi=2+FLOORK.indexOf('water'),mi
 // the drawn streams: the stream template through the drawn points, run on a few tiles at each end so it goes out under the wood
 function pmStreams(G,rn,mark){for(const Ln of G.pm.lines||[]){if(Ln.k!=='stream'||!Ln.p||Ln.p.length<2)continue;const p=Ln.p.map(q=>[q[0],q[1]]),ext=(a,b)=>{const dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1;return[a[0]+dx/l*4,a[1]+dy/l*4]};
   const pts=[ext(p[0],p[1]),...p,ext(p[p.length-1],p[p.length-2])];strmLay(G,rn,mark,{pts,fix:pts.map((_,i)=>i).slice(1,-1),path:G.path})}}
-// the wood's wall past the painted edge: trunks a tile or two out along the north, two deep along the sides, none on the south (its treetops only)
-function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-5.2)continue;const[nx,ny]=pmN(x+.5,y+.5,F);if(ny<-.6)continue;
-    const band=ny>.6?(f>=-2&&f<=-.6?0:-1):f>=-3.2&&f<=-1.8?1:f>=-5.2&&f<=-3.8?2:-1;if(band>=0)C.push([x,y,band,nx,ny,f])}
+// the wood's wall past the painted edge: trunks three deep all round (tilted, the south ones toward the camera thin out as he nears them: tfWallFade)
+function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-5.2)continue;const[nx,ny]=pmN(x+.5,y+.5,F);
+    const band=f>=-1.9&&f<=-.6?0:f>=-3.3&&f<=-2.1?1:f>=-4.9&&f<=-3.6?2:-1;/* three deep wherever it faces the open ground or runs beside it, so the wall reads as trees, never as a dark gap */if(band>=0)C.push([x,y,band,nx,ny,f])}
   for(let i=C.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[C[i],C[j]]=[C[j],C[i]]}const put=[];
   for(const[x,y,band,nx,ny,f]of C){if(put.some(q=>q[2]===band&&Math.hypot(q[0]-x,q[1]-y)<2.4))continue;put.push([x,y,band]);const s=TS0[TK[Math.floor(rn()*TK.length)]];
     G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo:0,lx:x+.5+nx*(1-f),ly:y+.5+ny*(1-f)})}}
