@@ -1,0 +1,65 @@
+// PAINTED FOREST MAPS (the map editor, src/editor/): a forest laid out from areas painted on the tile grid instead of one rectangle.
+// A level file with a "paint" block (levels/README.md) runs the forest recipe, with these in place of its random trail, edge, ponds and stream:
+//   z      the painted areas, one letter a tile, run-length coded ("w12c3.40"): . nothing (the wood's wall), w woods, c clearing, p pond
+//   lines  [{k:'trail'|'stream', p:[[x,y],...]}]: a trail or a poison stream drawn through those points (tile centres)
+//   seed   the map's seed: the same painting fills the same way every time
+// Unpainted ground is the wood's wall. Its edge is a smooth line (G.edgeF, a signed distance in tiles, + inside), so the painted tiles' steps
+// round off; the creep, the wall's trunks, the canopy, collisions (pmPush) and what is drawn on the air (gInMap) all follow it.
+const PM_CH={'.':0,w:1,c:2,p:3},PM_KEY='.wcp',PM_M=6/* tiles of wall round a painted map, outside its rect */;
+const PM={trees:[0,1/95,1/1500,0]/* trees per tile by area (woods, clearing) */,edge:.35/* the edge grows out a little past the painted tiles */,wob:.8/* how much the edge wanders (tiles) */,rim:1/6/* trees per tile of edge */};
+function pmDecode(s,n){const Z=new Uint8Array(n),re=/([.a-z])(\d*)/g;let i=0,m;while(i<n&&(m=re.exec(s||''))){const c=m[2]?+m[2]:1;Z.fill(PM_CH[m[1]]||0,i,Math.min(n,i+c));i+=c}return Z}
+function pmEncode(Z){let s='',i=0;while(i<Z.length){let j=i;while(j<Z.length&&Z[j]===Z[i])j++;s+=PM_KEY[Z[i]]+(j-i>1?j-i:'');i=j}return s}
+// points every .25 tiles along a drawn line
+function pmSamples(p){const S=[];for(let i=0;i+1<p.length;i++){const[a,b]=p[i],[c,d]=p[i+1],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/.25));for(let s=0;s<n;s++)S.push([a+(c-a)*s/n,b+(d-b)*s/n])}if(p.length)S.push(p[p.length-1]);return S}
+// signed distance (tiles, + inside) from a mask, smoothed so corners round off; B: grows the shape by this, wob: noise on the edge
+function pmField(M,B,wob,sd){const D1=new Float32Array(N),D0=new Float32Array(N),I=1e4,r2=Math.SQRT2;
+  for(let k=0;k<N;k++){D1[k]=M[k]?I:0;D0[k]=M[k]?0:I}
+  for(const D of[D1,D0]){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;let v=D[k];if(!v)continue;if(x>0)v=Math.min(v,D[k-1]+1);if(y>0){v=Math.min(v,D[k-W]+1);if(x>0)v=Math.min(v,D[k-W-1]+r2);if(x<W-1)v=Math.min(v,D[k-W+1]+r2)}D[k]=v}
+    for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const k=x+y*W;let v=D[k];if(!v)continue;if(x<W-1)v=Math.min(v,D[k+1]+1);if(y<H-1){v=Math.min(v,D[k+W]+1);if(x<W-1)v=Math.min(v,D[k+W+1]+r2);if(x>0)v=Math.min(v,D[k+W-1]+r2)}D[k]=v}}
+  let F=new Float32Array(N);for(let k=0;k<N;k++)F[k]=M[k]?D1[k]-.5:-(D0[k]-.5);
+  for(let p=0;p<2;p++){const T=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,c=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;s+=F[xx+yy*W];c++}T[x+y*W]=s/c}F=T}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)F[x+y*W]+=B+(gVN(x*.21,y*.21,sd)-.5)*wob;return F}
+// the field between tile centres
+function pmF(x,y,F){F=F||gard.edgeF;const fx=x-.5,fy=y-.5,i=Math.max(0,Math.min(W-2,Math.floor(fx))),j=Math.max(0,Math.min(H-2,Math.floor(fy))),u=Math.max(0,Math.min(1,fx-i)),v=Math.max(0,Math.min(1,fy-j)),k=i+j*W;
+  return(F[k]*(1-u)+F[k+1]*u)*(1-v)+(F[k+W]*(1-u)+F[k+W+1]*u)*v}
+function pmN(x,y,F){const e=.3,gx=pmF(x+e,y,F)-pmF(x-e,y,F),gy=pmF(x,y+e,F)-pmF(x,y-e,F),l=Math.hypot(gx,gy)||1;return[gx/l,gy/l]}
+// gardenLayout's forest, painted: the trails drawn, the wood's edge round what's painted (lay: puts a trail tile down)
+function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=G.pz=pmDecode(P.z,N);G.pm=P;
+  const xs=new Float32Array(H).fill(G.cx);for(const Ln of P.lines||[]){if(Ln.k!=='trail'||!Ln.p||Ln.p.length<2)continue;
+    for(const[x,y]of pmSamples(Ln.p)){xs[Math.max(0,Math.min(H-1,Math.floor(y)))]=x;for(let b=-1.5;b<=1.5;b+=.5)for(let a=-1.5;a<=1.5;a+=.5){const d=Math.hypot(a,b);if(d>1.6||d>1.1&&rn()<.5)continue;lay(Math.floor(x+a),Math.floor(y+b))}}}
+  G.trailX=y=>xs[Math.max(0,Math.min(H-1,Math.floor(y)))];/* the trail's x on a row (the stream and fountain templates ask) */
+  const M=new Uint8Array(N);for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;M[k]=Z[k]||G.path[k]?1:0}
+  for(const Ln of P.lines||[])if(Ln.k==='stream'&&Ln.p)for(const[x,y]of pmSamples(Ln.p))for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const xx=Math.floor(x+a),yy=Math.floor(y+b);if(xx>=rx&&yy>=ry&&xx<rx+rw&&yy<ry+rh)M[xx+yy*W]=1}
+  const F=G.edgeF=pmField(M,PM.edge,PM.wob,(P.seed||1)%997);for(let k=0;k<N;k++)if(G.path[k])F[k]=Math.max(F[k],1);
+  G.edgeD=null;G.edgeCs=[];G.edgeC=()=>[-1e9,0,0];G.creep=new Uint8Array(N);
+  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(F[k]<0&&!G.path[k]){solid[k]=11;G.grass[k]=0;G.creep[k]=1}}}
+// after the grass: clearings mostly short turf, with the odd tall clump
+function pmGrass(G){const Z=G.pz;for(let k=0;k<N;k++)if(Z[k]===2&&G.grass[k]&&!G.path[k]){const x=k%W,y=(k/W)|0;G.grass[k]=gVN(x*.3,y*.3,79)>.72?2:gVN(x*.5,y*.5,80)>.8?0:1}}
+// a tree may stand here (by area, and never right on the edge: the wall's own trunks stand past it)
+function pmTreeN(G){let n=0;for(let k=0;k<N;k++){n+=PM.trees[G.pz[k]]||0;if(G.pz[k]&&G.edgeF[k]>=1.4&&G.edgeF[k]<2.4)n+=PM.rim}return Math.round(n)}/* the woods' trees, and a ragged row along the edge (the rectangle's treeline) */
+function pmTreeOk(G,x,y,rn){const k=x+y*W,z=G.pz[k],F=G.edgeF[k];if(F<1.4||!PM.trees[z])return false;return z===1||rn()<.5}
+// the painted ponds: each patch of pond tiles is its water, its shore smoothed round; G.pools gets one entry a pond (pt) so trees and rocks keep clear
+function pmPonds(G,mark){const Z=G.pz,M=new Uint8Array(N);for(let k=0;k<N;k++)M[k]=Z[k]===3?1:0;const F=pmField(M,.1,.5,((G.pm.seed||1)+17)%997),wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(N);
+  for(let k=0;k<N;k++)if(F[k]>0&&!solid[k]&&!G.path[k]&&!(G.strmId&&G.strmId[k])){flOv[k]=wi;G.grass[k]=0}
+  for(let k=0;k<N;k++){if(seen[k]||flOv[k]!==wi||G.strmId&&G.strmId[k])continue;const st=[k];seen[k]=1;let x0=1e9,y0=1e9,x1=-1,y1=-1;
+    while(st.length){const q=st.pop(),x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);for(const n of[q-1,q+1,q-W,q+W])if(n>=0&&n<N&&!seen[n]&&flOv[n]===wi){seen[n]=1;st.push(n)}}
+    mark(x0,y0,x1-x0+1,y1-y0+1,1);G.pools.push({x:(x0+x1+1)/2,y:(y0+y1+1)/2,r:Math.max(x1-x0+1,y1-y0+1)/2,sx:1,tiled:1,pt:1,b:[x0,y0,x1,y1]})}}
+// a painted pond's muddy rim: a ragged tile or so round its water
+function pmPondRim(G,Q,q){const[x0,y0,x1,y1]=Q.b,wi=2+FLOORK.indexOf('water'),mi=2+FLOORK.indexOf('mud');for(let y=y0-2;y<=y1+2;y++)for(let x=x0-2;x<=x1+2;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(flOv[k]===wi||solid[k]||G.path[k])continue;
+  let d=9;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(flOv[k+a+b*W]===wi)d=Math.min(d,Math.hypot(a,b));if(d<1.2+(gVN(x*.7,y*.7,q*31+11)-.5)*1.2){flOv[k]=mi;G.grass[k]=0}}}
+// the drawn streams: the stream template through the drawn points, run on a few tiles at each end so it goes out under the wood
+function pmStreams(G,rn,mark){for(const Ln of G.pm.lines||[]){if(Ln.k!=='stream'||!Ln.p||Ln.p.length<2)continue;const p=Ln.p.map(q=>[q[0],q[1]]),ext=(a,b)=>{const dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1;return[a[0]+dx/l*4,a[1]+dy/l*4]};
+  const pts=[ext(p[0],p[1]),...p,ext(p[p.length-1],p[p.length-2])];strmLay(G,rn,mark,{pts,fix:pts.map((_,i)=>i).slice(1,-1),path:G.path})}}
+// the wood's wall past the painted edge: trunks a tile or two out along the north, two deep along the sides, none on the south (its treetops only)
+function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-5.2)continue;const[nx,ny]=pmN(x+.5,y+.5,F);if(ny<-.6)continue;
+    const band=ny>.6?(f>=-2&&f<=-.6?0:-1):f>=-3.2&&f<=-1.8?1:f>=-5.2&&f<=-3.8?2:-1;if(band>=0)C.push([x,y,band,nx,ny,f])}
+  for(let i=C.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[C[i],C[j]]=[C[j],C[i]]}const put=[];
+  for(const[x,y,band,nx,ny,f]of C){if(put.some(q=>q[2]===band&&Math.hypot(q[0]-x,q[1]-y)<2.4))continue;put.push([x,y,band]);const s=TS0[TK[Math.floor(rn()*TK.length)]];
+    G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo:0,lx:x+.5+nx*(1-f),ly:y+.5+ny*(1-f)})}}
+// the canopy round the painted edge: leaf straggle hiding the trunks' tops and gnarled limbs reaching in (none from the north, like the rectangle's)
+function pmCanopy(G,cluster,limb,rn,S,PD){const F=G.edgeF;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W;if(F[k]<0||!(F[k-1]<0||F[k+1]<0||F[k-W]<0||F[k+W]<0))continue;
+  const[nx,ny]=pmN(x+.5,y+.5,F);if(ny>.6)continue;const px=(x+.5-nx*F[k])*S,py=(y+.5-ny*F[k])*S+PD,sth=ny<-.6,a0=Math.atan2(ny,nx);
+  for(let c=0;c<(rn()<.4?2:1);c++){const o=6+rn()*(sth?12:14);cluster(px-nx*o+(rn()-.5)*S,py-ny*o+(rn()-.5)*S,4+rn()*(sth?5:4),sth?.05:.15)}
+  if(rn()<.38){const o=26+rn()*10;limb(px-nx*o,py-ny*o,a0+(rn()-.5)*(sth?1.1:1.6),sth?24+rn()*16:30+rn()*22,3.5+rn()*2,0)}}}
+// collisions: slide along the smooth edge, pushed back in along its normal
+function pmPush(o,r){const v=pmF(o.x,o.y);if(v>=r)return;const[nx,ny]=pmN(o.x,o.y);o.x+=nx*(r-v);o.y+=ny*(r-v)}

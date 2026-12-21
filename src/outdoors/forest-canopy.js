@@ -14,7 +14,7 @@ function fCanopyBake(G){const[rx,ry,rw,rh]=G.rect,S=16,PD=FCAN_PAD*S/* headroom 
   // inward distance past the edge (px; >0 inside the margin): the margin goes to black past ~2 tiles
   const ED=G.edgeD,ev=(a,i)=>a?a[Math.max(0,Math.min(a.length-1,Math.floor(i)))]*S:0,eN=x=>ev(ED&&ED.N,x/S),eS=x=>ev(ED&&ED.S,x/S),eW=y=>ev(ED&&ED.W,(y-PD)/S),eE=y=>ev(ED&&ED.E,(y-PD)/S);
   /* the edge follows the wood's creep (G.edgeD): x0+eW, x1-eE, yN+eN, yS-eS */
-  const AB=G.abbey,hole=(x,y)=>!AB?1e9:Math.max(AB.x0*S-x,x-AB.x1*S,(AB.y0-9)*S+PD-y,y-(AB.y1+2)*S-PD)/* the abbey's front and forecourt: open to the sky */,out=(x,y)=>Math.min(hole(x,y),out0(x,y)),out0=(x,y)=>Math.max(x0+eW(y)-x,x-x1+eE(y),yN+eN(x)-y,y-yS+eS(x),G.edgeC?G.edgeC(x/S,(y-PD)/S)[0]*S:-1e9);/* and round the corners (G.edgeC) */
+  const AB=G.abbey,hole=(x,y)=>!AB?1e9:Math.max(AB.x0*S-x,x-AB.x1*S,(AB.y0-9)*S+PD-y,y-(AB.y1+2)*S-PD)/* the abbey's front and forecourt: open to the sky */,out=(x,y)=>Math.min(hole(x,y),out0(x,y)),out0=G.edgeF?(x,y)=>-pmF(x/S,(y-PD)/S)*S/* a painted map's edge */:(x,y)=>Math.max(x0+eW(y)-x,x-x1+eE(y),yN+eN(x)-y,y-yS+eS(x),G.edgeC?G.edgeC(x/S,(y-PD)/S)[0]*S:-1e9);/* and round the corners (G.edgeC) */
   /* whatever runs past the edge (cliffs, ledges, water, roots, the wall's trunks) goes out in the same ordered black dither, never a hard cut (owner, Dec 9) */
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const o=out(x,y);if(o>40||(o>4&&(o-4)/36*16>BAY[(x&3)+(y&3)*4]))set(x,y,3,5,6)}
   const leaf=(x,y,v)=>{{const qx=Math.round(x),qy=Math.round(y);if(qx>=0&&qy>=0&&qx<CW&&qy<CH)BKm[qx+qy*CW]=2}const i=Math.max(0,Math.min(LF.length-1,Math.floor(v*LF.length))),C=LF[i];set(x,y,C[0],C[1],C[2]);if(HS(x,y*3)<.6)set(x+1,y,C[0]*.8,C[1]*.8,C[2]*.8)};
@@ -26,11 +26,11 @@ function fCanopyBake(G){const[rx,ry,rw,rh]=G.rect,S=16,PD=FCAN_PAD*S/* headroom 
       for(let t=-ww/2;t<ww/2;t+=.5){const px=x+nx*t,py=y+ny*t,lit=(nx*t*-.45+ny*t*-.55)>ww*.2;set(px,py,...(lit?BK[2]:t>ww*.3?BK[0]:BK[1]));const qx=Math.round(px),qy=Math.round(py);if(qx>=0&&qy>=0&&qx<CW&&qy<CH)BKm[qx+qy*CW]=1}
       if(s>L*.3&&rn()<.05&&dep<3)limb(x,y,a+(rn()<.5?-1:1)*(.5+rn()*.6),(L-s)*(.5+rn()*.3),ww*.7,dep+1);if(s>L*.5&&rn()<.07)tips.push([x,y,dep])}tips.push([x,y,dep])};
   // the margin's edge: a thin straggle of leaf clusters hiding the trunks' tops
-  /* none along the north: its wall is the bare trunks (owner, Dec 10: messy) */for(let x=-10;x<CW+10;x+=7+rn()*9){cluster(x,yS-eS(x)+6+rn()*12,4+rn()*5,.05)}
+  if(G.edgeF)pmCanopy(G,cluster,limb,rn,S,PD);else{/* none along the north: its wall is the bare trunks (owner, Dec 10: messy) */for(let x=-10;x<CW+10;x+=7+rn()*9){cluster(x,yS-eS(x)+6+rn()*12,4+rn()*5,.05)}
   for(let y=yN;y<yS+20;y+=7+rn()*9){cluster(x0+eW(y)-6-rn()*14,y,4+rn()*4,.15);cluster(x1-eE(y)+6+rn()*14,y,4+rn()*4,.15)}
   // limbs reaching in
   for(let x=x0-10;x<x1+10;x+=26+rn()*30)limb(x,yS-eS(x)+26+rn()*10,-1.5708+(rn()-.5)*1.1,24+rn()*16,3.5+rn()*2,0);
-  for(let y=yN-10;y<yS+10;y+=26+rn()*30){limb(x0+eW(y)-26-rn()*10,y,(rn()-.5)*1.6,30+rn()*22,3.5+rn()*2,0);limb(x1-eE(y)+26+rn()*10,y,Math.PI+(rn()-.5)*1.6,30+rn()*22,3.5+rn()*2,0)}
+  for(let y=yN-10;y<yS+10;y+=26+rn()*30){limb(x0+eW(y)-26-rn()*10,y,(rn()-.5)*1.6,30+rn()*22,3.5+rn()*2,0);limb(x1-eE(y)+26+rn()*10,y,Math.PI+(rn()-.5)*1.6,30+rn()*22,3.5+rn()*2,0)}}
   // sparse leaves at the limbs' ends, kept out of the walkable ground past half a tile
   for(const[x,y,dep]of tips){if(out(x,y)<-8||rn()<.35)continue;cluster(x,y,3+rn()*3.5-dep*.5,0)}
   // the moon rim (owner, Dec 9: "no rim lighting on walls"): one pixel on the limbs' upper and side edges where they meet open air, and on the

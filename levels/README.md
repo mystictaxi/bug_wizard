@@ -48,6 +48,11 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
 - `grow`, `edge` (level 1): how nest-room candidates grow for the swarm: `[id, wider, taller]`, or `[id, side, tiles]` for a wall moved out.
 - `bar`, `frontH` (approach): an invisible fence keeping you to the middle, and the height of the castle's front wall.
 
+- `paint` (maps made in the map editor, `#editor`): the forest is laid out from painted areas instead of one rectangle (`src/outdoors/painted.js`):
+  `z` the areas, one letter a tile over the whole map, run-length coded (`.` the wood's wall, `w` woods, `c` clearing, `p` pond; `w12` is twelve woods tiles),
+  `lines` `[{k, p}]` a `trail` or `stream` drawn through the points `p` (tile centres), `seed` the fill's seed (the same map fills the same way every time).
+  The editor's Export gives the whole file; its forest region is the map less 6 tiles of wall all round.
+
 Walls aren't listed either: every tile next to a region's floor is an edge, and `edges.json` says what stands there.
 
 Furniture, decorations, columns and nests aren't listed: the builder lays them out by the room's `role` and the design bible's rules

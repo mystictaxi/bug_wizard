@@ -163,6 +163,7 @@ fx/forest-mist.js
 render/row-drawers.js
 props/bones.js
 props/columns.js
+outdoors/painted.js
 outdoors/garden-setup.js
 outdoors/abbey-flood.js
 outdoors/garden-art.js
@@ -243,5 +244,6 @@ pub/conversation.js
 pub/talk-overlay.js
 pub/cart-ride.js
 studio/studio.js
+editor/editor.js
 debug/frame-guard.js
 core/boot.js

@@ -24,9 +24,9 @@ function pushSolid(o,r){pushSolid.n=(pushSolid.n||0)+1;for(const n of npcs){cons
 // the forest's creeping edge (owner, Dec 9: "smoother... you get stuck where the tile collision changes"): you slide along the smooth line the creep
 // was cut from (G.edgeD, interpolated), pushed out along its normal, never caught on the tiles' steps
 /* inside an outdoor map's border: its rect less the wood's creep (G.edgeD) and the rounded corners. Things on the air (dust, spores, moths) are only drawn here, never over the black past the edge */
-function gInMap(x,y){const G=gard;if(!G||!G.rect)return true;const[rx,ry,rw,rh]=G.rect,ED=G.edgeD||{},d=(A,i)=>A?Math.max(0,A[Math.max(0,Math.min(A.length-1,Math.floor(i)))]):0;
+function gInMap(x,y){const G=gard;if(!G||!G.rect)return true;if(G.edgeF)return pmF(x,y)>0;/* a painted map: its smooth edge */const[rx,ry,rw,rh]=G.rect,ED=G.edgeD||{},d=(A,i)=>A?Math.max(0,A[Math.max(0,Math.min(A.length-1,Math.floor(i)))]):0;
   if(x<rx+d(ED.W,y)||x>rx+rw-d(ED.E,y)||y<ry+d(ED.N,x)||y>ry+rh-d(ED.S,x))return false;return!(G.edgeC&&G.edgeC(x,y)[0]>0)}
-function pushForestEdge(o,r){const G=gard,ED=G.edgeD;if(!ED)return;const[rx,ry,rw,rh]=G.rect,li=(A,t)=>{const i=Math.max(0,Math.min(A.length-1,Math.floor(t))),j=Math.min(A.length-1,i+1),f=Math.max(0,Math.min(1,t-i));return A[i]*(1-f)+A[j]*f},
+function pushForestEdge(o,r){const G=gard,ED=G.edgeD;if(G.edgeF)return pmPush(o,r);if(!ED)return;const[rx,ry,rw,rh]=G.rect,li=(A,t)=>{const i=Math.max(0,Math.min(A.length-1,Math.floor(t))),j=Math.min(A.length-1,i+1),f=Math.max(0,Math.min(1,t-i));return A[i]*(1-f)+A[j]*f},
     side=(A,t,s,along,sign)=>{/* boundary at s+sign*d(t); along: the moving coordinate */const d=Math.max(0,li(A,t-.5)),dp=(Math.max(0,li(A,t+.1-.5))-Math.max(0,li(A,t-.1-.5)))/.2;return[s+sign*d,sign*dp]};
   if(G.edgeC){const[v,nx,ny]=G.edgeC(o.x,o.y);if(v+r>0){o.x-=nx*(v+r);o.y-=ny*(v+r)}}/* the rounded corners: pushed back inside the arc */
   {const[b,sl]=side(ED.N,o.x,ry,0,1),pv=b+r-o.y;if(pv>0&&b>ry){const l=1+sl*sl;o.y+=pv/l;o.x-=sl*pv/l}}
