@@ -173,7 +173,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/depth-pass.js` | 28 | depthRow, depthQueue, occl, depthSpill, depthDrawRows, depthDrawRows0 |
 | `levels/l1-draw-extras.js` | 16 | drawL1RaisedFire, l1Contact, drawL1Haze, drawFrontTile |
 | `props/great-doors.js` | 54 | gateGap, drawGreatDoors, drawDoorSt |
-| `world/movement-fields.js` | 36 | canStep, heightBlock, buildFieldH, steerH, buildField, steer, pushRect, pushHalf, pushSolidM, pushWater, pushSolid, gInMap, pushForestEdge |
+| `world/movement-fields.js` | 38 | canStep, heightBlock, buildFieldH, steerH, buildField, steer, pushRect, pushHalf, pushSolidM, pushWater, pushSolid, gInMap, EDGE_S, pushForestEdge |
 | `core/reset.js` | 39 | reset, swordR, updBtns |
 | `world/floor-hazards.js` | 34 | SLICK_ONLY, BURST_RATE, POPD, puff, paint, flow, boil, ignite, webCount, burnWeb, updateFloor, hazard |
 | `creatures/small-bugs-spawn.js` | 23 | waveKind, specialKind, pickMix, bugStat, spawnSmall, addSplat, splatter |
@@ -195,7 +195,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 89 | TILT, tiltPre, tdist, tiltPad, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
 | `render/tilt-free.js` | 170 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfQueue, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft |
-| `render/tilt-gl.js` | 266 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglWallTex, tglMarginE, tglPos, tglElev, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
+| `render/tilt-gl.js` | 269 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglWallTex, tglMarginE, tglPos, tglElev, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
 | `props/furniture-burning.js` | 67 | scorchRunner, runnerFire, RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |

@@ -26,11 +26,13 @@ function pushSolid(o,r){pushSolid.n=(pushSolid.n||0)+1;for(const n of npcs){cons
 /* inside an outdoor map's border: its rect less the wood's creep (G.edgeD) and the rounded corners. Things on the air (dust, spores, moths) are only drawn here, never over the black past the edge */
 function gInMap(x,y){const G=gard;if(!G||!G.rect)return true;if(G.edgeF)return pmF(x,y)>0;/* a painted map: its smooth edge */const[rx,ry,rw,rh]=G.rect,ED=G.edgeD||{},d=(A,i)=>A?Math.max(0,A[Math.max(0,Math.min(A.length-1,Math.floor(i)))]):0;
   if(x<rx+d(ED.W,y)||x>rx+rw-d(ED.E,y)||y<ry+d(ED.N,x)||y>ry+rh-d(ED.S,x))return false;return!(G.edgeC&&G.edgeC(x,y)[0]>0)}
+/* how far he walks into the wood's south edge (the camera's side): he stands in its leaves, never above a strip of them (tilted, the wall there is drawn low) */
+var EDGE_S=.5;
 function pushForestEdge(o,r){const G=gard,ED=G.edgeD;if(G.edgeF)return pmPush(o,r);if(!ED)return;const[rx,ry,rw,rh]=G.rect,li=(A,t)=>{const i=Math.max(0,Math.min(A.length-1,Math.floor(t))),j=Math.min(A.length-1,i+1),f=Math.max(0,Math.min(1,t-i));return A[i]*(1-f)+A[j]*f},
     side=(A,t,s,along,sign)=>{/* boundary at s+sign*d(t); along: the moving coordinate */const d=Math.max(0,li(A,t-.5)),dp=(Math.max(0,li(A,t+.1-.5))-Math.max(0,li(A,t-.1-.5)))/.2;return[s+sign*d,sign*dp]};
   if(G.edgeC){const[v,nx,ny]=G.edgeC(o.x,o.y);if(v+r>0){o.x-=nx*(v+r);o.y-=ny*(v+r)}}/* the rounded corners: pushed back inside the arc */
   {const[b,sl]=side(ED.N,o.x,ry,0,1),pv=b+r-o.y;if(pv>0&&b>ry){const l=1+sl*sl;o.y+=pv/l;o.x-=sl*pv/l}}
-  {const[b,sl]=side(ED.S,o.x,ry+rh,0,-1),pv=o.y+r-b;if(pv>0&&b<ry+rh){const l=1+sl*sl;o.y-=pv/l;o.x+=sl*pv/l}}
+  {const[b,sl]=side(ED.S,o.x,ry+rh,0,-1),pv=o.y+r-EDGE_S-b;if(pv>0&&b<ry+rh){const l=1+sl*sl;o.y-=pv/l;o.x+=sl*pv/l}}
   {const[b,sl]=side(ED.W,o.y,rx,0,1),pv=b+r-o.x;if(pv>0&&b>rx){const l=1+sl*sl;o.x+=pv/l;o.y-=sl*pv/l}}
   {const[b,sl]=side(ED.E,o.y,rx+rw,0,-1),pv=o.x+r-b;if(pv>0&&b<rx+rw){const l=1+sl*sl;o.x-=pv/l;o.y+=sl*pv/l}}}
 
