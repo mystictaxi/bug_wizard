@@ -50,7 +50,12 @@ ED_TOOLDOWN.piece=(e,fx,fy,x,y)=>{if(edHid('pc')||edLock('pc'))return edMsg('Roc
 ED_LTOOLS.plant={k:'pg',vis:'pl',v:()=>ED.plR?1:ED.plD+1,set(k,v){if(ED.plK==='all'){for(const[K]of ED_PLK)ED.lay[K][k]=v}else ED.lay[ED.plK][k]=v}};
 // ---- the editor's picture: bushes, his own pieces, lights, the plant layers
 ED_DRAW.push((g,X,Y,z,d,RV)=>{const F=ED.fill&&ED.fill.W===d.W?ED.fill:null;
-  if(!RV&&!edHid('pl')){const C={pg:[90,170,70],pr:[60,160,150],pf:[210,120,170],pm:[150,150,60]};for(const[K]of ED_PLK){const A=ED.lay[K];if(!A)continue;for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++){const v=A[x+y*d.W];if(!v)continue;if(v===1){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(X(x)+z*.25,Y(y)+z*.25,z*.5,z*.5);continue}const c=C[K];g.fillStyle=`rgba(${c},${.12+v*.07})`;g.fillRect(X(x),Y(y),z,z)}}}
+  if(!RV&&!edHid('pl')){/* the plants: grass the fill grew as faint dots; each brush's own as dots in its colour, more for thicker; rubbed out as a hatch. Stronger while Plants is picked */
+    const on=ED.tool==='plant',C={pg:'#8be06a',pr:'#5ad8c8',pf:'#f08ac8',pm:'#d8d060'},dot=(x,y,i,c)=>{const h=((x*73856093)^(y*19349663)^(i*83492791))>>>0,px=X(x)+((h&15)/16)*z*.8+z*.1,py=Y(y)+(((h>>4)&15)/16)*z*.8+z*.1,r=Math.max(1.5,z*.09);g.fillStyle='#000';g.fillRect(px-r-1,py-r-1,r*2+2,r*2+2);g.fillStyle=c;g.fillRect(px-r,py-r,r*2,r*2)};
+    g.globalAlpha=on?1:.55;if(F&&F.gr&&z>=4)for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(F.gr[x+y*d.W]&&!ED_PLK.some(([K])=>ED.lay[K]&&ED.lay[K][x+y*d.W]))dot(x,y,9,'#4a8a3a');
+    for(const[K]of ED_PLK){const A=ED.lay[K];if(!A)continue;for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++){const v=A[x+y*d.W];if(!v)continue;
+      if(v===1){g.strokeStyle='rgba(255,120,90,.8)';g.lineWidth=Math.max(1,z*.06);g.beginPath();g.moveTo(X(x),Y(y+1));g.lineTo(X(x+1),Y(y));g.moveTo(X(x),Y(y+.5));g.lineTo(X(x+.5),Y(y));g.moveTo(X(x+.5),Y(y+1));g.lineTo(X(x+1),Y(y+.5));g.stroke();continue}
+      if(z<4){g.fillStyle=C[K];g.globalAlpha=(on?.35:.2)+v*.06;g.fillRect(X(x),Y(y),z,z);g.globalAlpha=on?1:.55;continue}for(let i=0;i<v-1;i++)dot(x,y,i+K.charCodeAt(1),C[K])}}g.globalAlpha=1}
   if(!F||edHid('pc'))return;const sel=(p,x,y,w,h)=>{if(p===ED.sel){g.strokeStyle='#ffcf5a';g.lineWidth=2;g.strokeRect(x-2,y-2,w+4,h+4)}};
   if(!RV){for(const B of F.bush){g.fillStyle='#244a22';g.beginPath();g.ellipse(X(B.x+B.w/2),Y(B.y+.4),B.w*z*.55,z*.6,0,0,7);g.fill();sel(B,X(B.x),Y(B.y-.3),B.w*z,z*1.2)}
     for(const p of F.cust){const Q=edPc(p.id),I=Q&&edImg(Q.img);if(I&&I.naturalWidth){const s=z/16;g.drawImage(I,X(p.x+.5)-Q.foot[0]*s,Y(p.y+.5)-Q.foot[1]*s,I.naturalWidth*s,I.naturalHeight*s)}sel(p,X(p.x+p.hx),Y(p.y+p.hy),p.w*z,p.d*z)}}
