@@ -113,16 +113,7 @@ function drawDeco(d,i,x,top,yb){if(CRM&&cryptSouthA(Math.floor(d.x+d.w/2),d.y)<.
   if(!cut&&d.kind!=='gargoyle'&&d.kind!=='banner')/* a gargoyle is carved from the wall: no rim, like the openings; a banner is cloth hanging flat on it: no rim either */rimLight(cx,wy+.05,d.zm||2,ox,oy,c.width,c.height,paint,{seen:true,rk:d.kind==='sconce'?.4:1});
   if(d.kind==='gargoyle'&&d.drip)for(const f of fallers)if(f.garg===d){ctx.fillStyle='rgba(170,215,255,.85)';ctx.fillRect(Math.round(X(f.x)/u)*u,Math.round((Y(f.y)-f.z*TS)/u)*u,u,u*(f.vz<-8?3:2))}// its drops, over the face (drawSpray draws them over the floor)
   if(d.kind==='window'&&d.panes&&!hid&&!d.stained){/* stained glass keeps its flat colours */// dark old glass catches the flame: each pane where the light would mirror toward you, broken up pane by pane
-    const Lt=[[LX,LY,jets.length?1:.55]];for(const l of lastLs)if(l[4]&&l[4][0]==='2'&&l[4][4]==='1'&&l[3]>.2&&l[2]>1.2&&l[1]>wy-.2)Lt.push([l[0],l[1],Math.min(1,l[3])]);const x0=ox+4*u;ctx.globalCompositeOperation='lighter';
-    d.panes.forEach(([px,pz,pw,ph],n)=>{const wx=d.x+(px+pw/2)/16,wz=(pz+ph/2)/16;let a=0,gx=0;
-      // a flame D tiles out from the glass, about a tile up, mirrors toward the camera about (1 + D) tiles up the glass: close fire lights the low
-      // panes and the glint climbs as it backs off; panes near the flame also pick up its glow whatever the angle
-      for(const[lx,ly,s]of Lt){const D=Math.max(0,ly-wy),dx=lx-wx;if(D>9||ly<wy-.2)continue;const spec=Math.exp(-((dx/(.35+D*.1))**2)-(((wz-(1+D))/.9)**2)),
-        prox=1/(1+(dx*dx+D*D+(wz-1)**2)*.35),g=s*(1-D/9)*(spec*.75+prox*.45);if(g>a){a=g;gx=dx}}
-      const wav=Math.sin(n*12.9898)*43758.5453%1,wob=(.3+.7*Math.abs(wav))*(.85+.15*Math.sin(t*.9+n)),A=Math.min(.75,a*wob*1.4);if(A<.03)return;/* old wavy glass: only some panes catch it */const X0=Math.round(x0+px*u),Y0=Math.round(yb-(pz+ph)*u);
-      ctx.fillStyle=`rgba(255,150,70,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+u,Y0,Math.round((pw-1)*u),Math.round((ph-1)*u));
-      const sx=Math.max(1,Math.min(pw-2,Math.round(pw/2+gx*3)));ctx.fillStyle=`rgba(255,210,140,${A.toFixed(3)})`;ctx.fillRect(X0+sx*u,Y0+u,u,u);ctx.fillRect(X0+(sx-1)*u,Y0+2*u,u,u);ctx.fillStyle=`rgba(255,190,110,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+(sx-1)*u,Y0+3*u,u,u)});/* a short streak */
-    ctx.globalCompositeOperation='source-over'}
+    winGlint(d.panes,d.x,wy,ox+4*u,yb,u)}
   if(d.kind==='sconce'&&d.lit){const x0=ox+4*u,TZ=sconceZ(d),T=SCT.T,H=SCT.H,ga=.75+.25*Math.sin(t*7+d.x*3)+Math.random()*.08,G=(a,row,w,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x0+a*u),Math.round(yb-(TZ-row+1)*u),Math.round(w*u),Math.round(u))};
     ctx.globalCompositeOperation='lighter';SCT.W.forEach((w,k)=>{if(k&&k<6)G(8-(w>>1)+1,T+k,w-2,`rgba(255,170,70,${(.55*ga).toFixed(3)})`)});for(let row=T+7;row<T+6+H;row++)G(6,row,5,`rgba(255,${row<T+10?130:100},45,${(.5*ga).toFixed(3)})`);ctx.globalCompositeOperation='source-over';// the cage full of fire glows in its mouth and between its bars
     if(hid)glow=[x0+8.5*u,yb-(TZ-T-2)*u,ga];/* its face is dark from here (you're behind the wall): the fire still glows, drawn unclipped below */
@@ -131,3 +122,16 @@ function drawDeco(d,i,x,top,yb){if(CRM&&cryptSouthA(Math.floor(d.x+d.w/2),d.y)<.
       if(!UNLIT){f.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*.18).toFixed(3)})`;f.fillRect(0,0,c.width,c.height);}f.fillStyle=`rgba(0,1,6,${(hid?.9:1-B2).toFixed(3)})`;f.fillRect(0,0,c.width,c.height);if(Wm>.01){f.fillStyle=`rgba(255,150,70,${Wm.toFixed(3)})`;f.fillRect(0,0,c.width,c.height)}f.globalCompositeOperation='source-over';
       ctx.drawImage(F,0,0,c.width,c.height,ox,oy,c.width,c.height)}}// its front bars, spikes and rings stand in front of the fire, toned like the rest of it
   ctx.restore();if(glow){const[sx,sy,ga]=glow,rr=TS*1.6,gg=ctx.createRadialGradient(sx,sy,0,sx,sy,rr);gg.addColorStop(0,`rgba(255,150,70,${(.28*ga).toFixed(3)})`);gg.addColorStop(1,'rgba(255,120,50,0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=gg;ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2);ctx.globalCompositeOperation='source-over'}}
+
+// dark old glass catching the flame (the abbey's windows, and every painted building's): panes [x, z up from the floor, w, h] in art px from the
+// window's left at world x0w; wy the wall's row; x0, yb its left and floor on the screen
+function winGlint(panes,x0w,wy,x0,yb,u){const Lt=[[LX,LY,jets.length?1:.55]];for(const l of lastLs)if(l[4]&&l[4][0]==='2'&&l[4][4]==='1'&&l[3]>.2&&l[2]>1.2&&l[1]>wy-.2)Lt.push([l[0],l[1],Math.min(1,l[3])]);ctx.globalCompositeOperation='lighter';
+    panes.forEach(([px,pz,pw,ph],n)=>{const wx=x0w+(px+pw/2)/16,wz=(pz+ph/2)/16;let a=0,gx=0;
+      // a flame D tiles out from the glass, about a tile up, mirrors toward the camera about (1 + D) tiles up the glass: close fire lights the low
+      // panes and the glint climbs as it backs off; panes near the flame also pick up its glow whatever the angle
+      for(const[lx,ly,s]of Lt){const D=Math.max(0,ly-wy),dx=lx-wx;if(D>9||ly<wy-.2)continue;const spec=Math.exp(-((dx/(.35+D*.1))**2)-(((wz-(1+D))/.9)**2)),
+        prox=1/(1+(dx*dx+D*D+(wz-1)**2)*.35),g=s*(1-D/9)*(spec*.75+prox*.45);if(g>a){a=g;gx=dx}}
+      const wav=Math.sin(n*12.9898)*43758.5453%1,wob=(.3+.7*Math.abs(wav))*(.85+.15*Math.sin(t*.9+n)),A=Math.min(.75,a*wob*1.4);if(A<.03)return;/* old wavy glass: only some panes catch it */const X0=Math.round(x0+px*u),Y0=Math.round(yb-(pz+ph)*u);
+      ctx.fillStyle=`rgba(255,150,70,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+u,Y0,Math.round((pw-1)*u),Math.round((ph-1)*u));
+      const sx=Math.max(1,Math.min(pw-2,Math.round(pw/2+gx*3)));ctx.fillStyle=`rgba(255,210,140,${A.toFixed(3)})`;ctx.fillRect(X0+sx*u,Y0+u,u,u);ctx.fillRect(X0+(sx-1)*u,Y0+2*u,u,u);ctx.fillStyle=`rgba(255,190,110,${(A*.5).toFixed(3)})`;ctx.fillRect(X0+(sx-1)*u,Y0+3*u,u,u)});/* a short streak */
+    ctx.globalCompositeOperation='source-over'}
