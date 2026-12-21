@@ -146,6 +146,7 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
   R.rim=[];for(let ci=0;ci<n;ci++){const pts=[];for(let x=ci*16;x<ci*16+16;x++)for(let y=0;y<H0;y++)if(op(x,y)){pts.push(x,y);break}R.rim.push({_pts:Int16Array.from(pts)})}
   // the hanging clumps (drawn live, blowing in the wind): one to three a column on the turfed stretches of the top, each a fan of blades
   R.cl=[];for(let ci=0;ci<n;ci++){const L2=[];if(!R.rp[ci])for(let q=0,m=2+Math.floor(hs(ci,31,14)*3);q<m;q++){const x=ci*16+1+Math.floor(hs(ci,32+q,14)*14);if(top[x]<line[x]-7||rag(x,top[x]+1))continue;const bl=[];for(let b=0,nb=4+Math.floor(hs(x,33,14)*3);b<nb;b++){const r=hs(x,40+b,14);bl.push({a:(r-.5)*2.6,len:7+Math.floor(hs(x,50+b,14)*(hs(x,60+b,14)<.4?11:6)),ph:hs(x,70+b,14)*6.3,dx:Math.round((hs(x,80+b,14)-.5)*5)})/* few long strands, like the field's tufts */}L2.push({x,y:top[x]+1,bl})}R.cl.push(L2)}
+  if(typeof pmCliffSkin==='function')pmCliffSkin(R,c,y0);/* a painted map's own cliff picture */
   R.y0=y0;return R.c=c}
 // a column's hanging clumps: each blade springs up and out from the lip, then droops over the edge under its own weight and hangs down the face,
 // bent downwind and fluttering (windAt, the forest's gusts); lit by the flames reaching the lip (lightLv), black out of the light

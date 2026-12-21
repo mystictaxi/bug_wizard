@@ -21,6 +21,8 @@ function pcDrawAt(Q,wx,wy,sd){let c=pcCanvas(Q);if(!c)return;const u=Math.max(1,
 function pcDraw(p){pcDrawAt(p.q,p.x+.5,p.y+.5,p.sd)}
 // the card a picture needs when tilted: half its width, its height over its foot, below it (tiles)
 function pcBox(Q){const I=pmImg(Q.img),w=I?I.naturalWidth:32,h=I?I.naturalHeight:32;return[Math.max(.6,Math.max(Q.foot[0],w-Q.foot[0])/16+.5),Q.foot[1]/16+1,Math.max(.5,(h-Q.foot[1])/16+.5)]}
+// wide enough that standing behind it he gets the see-through circle (thin things, trees and posts, may hide him)
+function pcWide(Q){return Q.kind!=='plant'&&Q.kind!=='tree'&&!!Q.box&&Q.box[2]/16>TFL.wide}
 // the fill's trees and rocks: a picture that stands in for their look, or one in the fill now and then
 function pcFillSwap(G){const L=G.pm&&G.pm.assets&&G.pm.assets.pieces||[];if(!L.length)return;const RK=PM_ROCKS(),h=(x,y,s)=>{let v=Math.imul(x*374761393+y*668265263+s,1274126177)>>>0;v^=v>>>15;return v};
   const pick=(kind,look,x,y,hand)=>{const rep=L.find(q=>q.kind===kind&&q.rep===look);if(rep||hand)return rep||null;const F=L.filter(q=>q.kind===kind&&q.fill);if(!F.length)return null;const nb=kind==='tree'?5:RK.length,r=h(x,y,77)%(nb+F.length);return r>=nb?F[r-nb]:null};

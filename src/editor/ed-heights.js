@@ -1,0 +1,22 @@
+// MAP EDITOR HEIGHTS: the Height brush (H, levels 0..5; Alt paints back to 0) and the Ramp tool (R, a way up a one-level step; Alt takes it away).
+// Layer h: level + 10 where a ramp is painted (the game reads it in src/outdoors/painted-heights.js). His own cliff face picture: paint.assets.cliff.
+ED.hLv=1;
+ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['height','Height','H'],['ramp','Ramp','R']);ED_SIDEB.push(['hts','Heights']);
+ED_LTOOLS.height={k:'h',vis:'h',v:()=>ED.hLv,set(k,v){const A=ED.lay.h;A[k]=(A[k]>=10?10:0)+v}};
+ED_LTOOLS.ramp={k:'h',vis:'h',v:()=>10,set(k,v){const A=ED.lay.h;A[k]=A[k]%10+(v?10:0)}};
+const edHStep=d=>{ED.hLv=Math.max(0,Math.min(5,ED.hLv+d));if(ED.tool!=='height')edTool('height');edMsg('Height '+ED.hLv);edSideDraw();edDraw()};
+ED_KEYS[',']=()=>{if(ED.tool!=='height')return false;edHStep(-1)};ED_KEYS['.']=()=>{if(ED.tool!=='height')return false;edHStep(1)};
+ED_PANELS.hts={title:'Heights',html(){const A=edAssets();return`<p class="note">Height (H) paints ground up to level 5; a drop going south grows a rock face, a row per level. Ramp (R) over a one-level step makes a way up; chain them for more. Alt+drag paints back down / takes a ramp away. , and . step the level.</p>
+  <div class="row">${[0,1,2,3,4,5].map(v=>`<button data-x="lv" data-v="${v}"${v===ED.hLv?' style="border-color:#c9a14a"':''}>${v}</button>`).join('')}</div>
+  <p class="note">Cliff face: the built-in rock, or your own PNG (16–64 px wide, repeats across the face and down it).</p>
+  <div class="row">${A.cliff?`<img src="${A.cliff}" style="width:48px;height:48px;image-rendering:pixelated;object-fit:contain;background:#000"><button data-x="cexp">Export</button><button data-x="cdel">Use built-in</button>`:''}<button data-x="cload">Load PNG…</button></div>`},
+  on(x,b){const A=edAssets();if(x==='lv'){ED.hLv=+b.dataset.v;edTool('height');edSideDraw()}
+    else if(x==='cload')edPickPng().then(L=>{const q=L[0];if(!q)return;edPush();A.cliff=q.u;edAssetsChanged()});
+    else if(x==='cdel'){edPush();delete A.cliff;edAssetsChanged()}else if(x==='cexp')edSaveFile('cliff-face.png',A.cliff)}};
+// the editor's picture: each level a step lighter, a south face as rock rows, the other edges as a line, ramps hatched (red where the step is too tall)
+ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('h'))return;const A=ED.lay.h,Wd=d.W,lv=k=>A[k]%10,any=A.some(v=>v);if(!any)return;
+  for(let y=0;y<d.H;y++)for(let x=0;x<Wd;x++){const k=x+y*Wd,v=lv(k);if(!RV&&v){g.fillStyle=`rgba(255,240,200,${(v*.07).toFixed(2)})`;g.fillRect(X(x),Y(y),z,z)}
+    if(y+1<d.H){const b=lv(k+Wd);if(v>b){let h=0;while(h<v-b&&y+1+h<d.H&&lv(x+(y+1+h)*Wd)===b)h++;let rp=0;for(let r=0;r<=h;r++)if(A[x+(y+r)*Wd]>=10)rp=1;
+      if(!RV){g.fillStyle=rp?(v-b>1?'rgba(220,60,50,.7)':'rgba(201,161,74,.55)'):'rgba(40,30,24,.8)';g.fillRect(X(x),Y(y+1),z,h*z)}else if(rp){g.fillStyle=v-b>1?'rgba(220,60,50,.5)':'rgba(201,161,74,.35)';g.fillRect(X(x),Y(y+1),z,h*z)}}}
+    if(RV)continue;g.fillStyle='rgba(0,0,0,.75)';const lw=Math.max(1,z*.12);if(x>0&&lv(k-1)<v)g.fillRect(X(x),Y(y),lw,z);if(x+1<Wd&&lv(k+1)<v)g.fillRect(X(x+1)-lw,Y(y),lw,z);if(y>0&&lv(k-Wd)<v)g.fillRect(X(x),Y(y),z,lw)}
+  if(ED.hover&&(ED.tool==='height'||ED.tool==='ramp')&&z>=6){const[hx,hy]=ED.hover.map(Math.floor);if(hx>=0&&hy>=0&&hx<Wd&&hy<d.H){g.fillStyle='#fff';g.font=`700 ${Math.round(z*.6)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(lv(hx+hy*Wd)),X(hx+.5),Y(hy+.5))}}});
