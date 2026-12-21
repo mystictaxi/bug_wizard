@@ -1,16 +1,23 @@
 // MAP EDITOR HEIGHTS: the Height brush (H, levels 0..5; Ctrl paints back to 0) and the Ramp tool (R, a way up a one-level step; Ctrl takes it away).
 // Layer h: level + 10 where a ramp is painted (the game reads it in src/outdoors/painted-heights.js). His own cliff face picture: paint.assets.cliff.
 ED.hLv=1;
-ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['height','Height','H'],['ramp','Ramp','R']);ED_SIDEB.push(['hts','Heights']);
+ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['height','Height','H'],['ramp','Ramp','R'],['hill','Hills','I']);ED_SIDEB.push(['hts','Heights']);
 ED_LTOOLS.height={k:'h',vis:'h',v:()=>ED.hLv,set(k,v){const A=ED.lay.h;A[k]=(A[k]>=10?10:0)+v}};
+// Hills (I): soft rises and hollows with no ledge, always walkable (layer hl: 1..10 a rise of a tenth of a level, 21..30 a dip; the game blurs it)
+ED.hlUp=1;ED.hlAmt=5;
+ED_LTOOLS.hill={k:'hl',vis:'hl',v:()=>ED.hlUp?ED.hlAmt:20+ED.hlAmt};
 ED_LTOOLS.ramp={k:'h',vis:'h',v:()=>10,set(k,v){const A=ED.lay.h;A[k]=A[k]%10+(v?10:0)}};
 const edHStep=d=>{ED.hLv=Math.max(0,Math.min(5,ED.hLv+d));if(ED.tool!=='height')edTool('height');edMsg('Height '+ED.hLv);edSideDraw();edDraw()};
 ED_KEYS[',']=()=>{if(ED.tool!=='height')return false;edHStep(-1)};ED_KEYS['.']=()=>{if(ED.tool!=='height')return false;edHStep(1)};
 ED_PANELS.hts={title:'Heights',html(){const A=edAssets();return`<p class="note">Height (H) paints ground up to level 5; a drop going south grows a rock face, a row per level. Ramp (R) over a one-level step makes a way up; chain them for more. Ctrl+drag paints back down / takes a ramp away. , and . step the level.</p>
   <div class="row">${[0,1,2,3,4,5].map(v=>`<button data-x="lv" data-v="${v}"${v===ED.hLv?' style="border-color:#c9a14a"':''}>${v}</button>`).join('')}</div>
+  <p class="note">Hills (I): soft rises and hollows, no ledge, always walkable; the edges blend by themselves. Full strength is about one level. Ctrl+drag flattens.</p>
+  <div class="row"><button data-x="hup"${ED.hlUp?' style="border-color:#c9a14a"':''}>Rise</button><button data-x="hdn"${!ED.hlUp?' style="border-color:#c9a14a"':''}>Dip</button>
+  <label>Amount <input id="edHA" type="range" min="1" max="10" step="1" value="${ED.hlAmt}"></label></div>
   <p class="note">Cliff face: the built-in rock, or your own PNG (16–64 px wide, repeats across the face and down it).</p>
   <div class="row">${A.cliff?`<img src="${A.cliff}" style="width:48px;height:48px;image-rendering:pixelated;object-fit:contain;background:#000"><button data-x="cexp">Export</button><button data-x="cdel">Use built-in</button>`:''}<button data-x="cload">Load PNG…</button></div>`},
   on(x,b){const A=edAssets();if(x==='lv'){ED.hLv=+b.dataset.v;edTool('height');edSideDraw()}
+    else if(x==='hup'||x==='hdn'){ED.hlUp=x==='hup'?1:0;edTool('hill');edSideDraw()}
     else if(x==='cload')edPickPng().then(L=>{const q=L[0];if(!q)return;edPush();A.cliff=q.u;edAssetsChanged()});
     else if(x==='cdel'){edPush();delete A.cliff;edAssetsChanged()}else if(x==='cexp')edSaveFile('cliff-face.png',A.cliff)}};
 // the editor's picture: each level a step lighter, a south face as rock rows, the other edges as a line, ramps hatched (red where the step is too tall)
@@ -23,3 +30,8 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('h'))return;const A=ED.lay.h,Wd=d.W,lv=k=
 ED_TIP.height=(x,y)=>{const d=ED.doc,v=x>=0&&y>=0&&x<d.W&&y<d.H?ED.lay.h[x+y*d.W]%10:null;return'Paint ground at level '+ED.hLv+' (, . change it) · a storey is 3 levels'+(v!=null?' · here: level '+v:'')+' · Ctrl+drag paints back to 0'};
 ED_TIP.ramp=(x,y)=>{const d=ED.doc,A=ED.lay.h;if(x<0||y<0||x>=d.W||y+1>=d.H)return'Paint over a one-level step to make a way up';const lv=k=>A[k]%10,a=lv(x+y*d.W),b=lv(x+(y+1)*d.W),c=y>0?lv(x+(y-1)*d.W):a,dr=Math.max(a-b,c-a);
   return dr>1?'This step is '+dr+' levels: a ramp only climbs one level (chain them, one per level)':'Paint over a one-level step to make a way up · Ctrl+drag takes it away'};
+// hills in the map view: rises warm, dips cool, stronger with the amount (hidden in the real view: the game's own shading shows them there)
+ED_DRAW.push((g,X,Y,z,d,RV)=>{if(RV||edHid('hl'))return;const A=ED.lay.hl;if(!A||!A.some(v=>v))return;
+  for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++){const v=A[x+y*d.W];if(!v)continue;const dn=v>20,a=(dn?v-20:v)*.045;g.fillStyle=dn?`rgba(80,120,255,${a.toFixed(3)})`:`rgba(255,200,90,${a.toFixed(3)})`;g.fillRect(X(x),Y(y),z,z)}});
+ED_TIP.hill=(x,y)=>{const d=ED.doc,v=x>=0&&y>=0&&x<d.W&&y<d.H?ED.lay.hl[x+y*d.W]:0;return'Paint a soft '+(ED.hlUp?'rise':'dip')+' of '+ED.hlAmt+'/10 (Rise, Dip and Amount in Heights) · no ledge, he walks over it'+(v?' · here: '+(v>20?'dip '+(v-20):'rise '+v):'')+' · Ctrl+drag flattens'};
+ED_PANELS.hts.input=t=>{if(t.id==='edHA'){ED.hlAmt=+t.value;edTipSet()}};

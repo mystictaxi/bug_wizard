@@ -97,3 +97,18 @@ function pmBreath(G){const bd=G.pL&&G.pL.bd,L=LDG&&LDG.E?LDG:null;if(!L&&!bd)ret
   for(let k=0;k<N;k++){const v=d[k];if(v>R)continue;const f=v<.9?0:Math.max(0,Math.min(1,(v-.9)/(R-.9)+(hs(k,7)-.5)*.45));
     if(hs(k,3)>f){G.grass[k]=0;if(G.weed)G.weed[k]=0}else{if(G.grass[k]>1&&hs(k,5)>f)G.grass[k]=1;if(G.weed&&G.weed[k]&&hs(k,9)>f*f)G.weed[k]=0}}
   if(G.cust)G.cust=G.cust.filter(p=>p.pmAdd!=null||p.q.kind!=='plant'||d[Math.floor(p.x)+Math.floor(p.y)*W]>1.5)}
+
+// HILLS AND DIPS (Gage, Dec 21): soft rises and hollows with no ledge, up to about a level (layer hl: 1..10 a rise of a tenth of a level each,
+// 21..30 a dip: the layers keep values under 52). Smoothed into one field (G.hill, levels per tile) so the edges blend; always walkable: nothing stops you, he, the trees and
+// rocks ride it (tglElev), the tilted ground bends over it (tglHeights hz) and top-down shows it by the moon (lit toward the moon, dark away)
+const PMHL={blur:3/* smoothing passes */,step:.1/* a level per brush step */,lit:.9/* how strong the moon shading is */};
+function pmHillsLay(G){const A=G.pL&&G.pL.hl;G.hill=null;if(!A||!A.some(v=>v))return;let F=new Float32Array(N);for(let k=0;k<N;k++){const v=A[k];F[k]=v>20?-(v-20)*PMHL.step:v*PMHL.step}
+  for(let p=0;p<PMHL.blur;p++){const T=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0,c=0;for(let b=-1;b<=1;b++)for(let d=-1;d<=1;d++){const xx=x+d,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;a+=F[xx+yy*W];c++}T[x+y*W]=a/c}F=T}
+  for(let k=0;k<N;k++)if(solid[k]&&solid[k]!==11)F[k]=0;G.hill=F}
+function pmHillAt(x,y){const F=gard&&gard.hill;if(!F)return 0;const fx=x-.5,fy=y-.5,i=Math.max(0,Math.min(W-2,Math.floor(fx))),j=Math.max(0,Math.min(H-2,Math.floor(fy))),u=Math.max(0,Math.min(1,fx-i)),v=Math.max(0,Math.min(1,fy-j)),k=i+j*W;
+  return(F[k]*(1-u)+F[k+1]*u)*(1-v)+(F[k+W]*(1-u)+F[k+W+1]*u)*v}
+/* top-down: each 2 art px block dithered toward the rock's dark blue where the ground leans away from the moon, a lit speck where it faces it */
+function pmHillDraw(i0,i1,j0,j1){const G=gard;if(!G||!G.hill)return;const u=Math.max(1,Math.round(TS/16)),C=LDG_GC,BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  for(let j=Math.max(0,j0);j<=Math.min(H-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(W-1,i1);i++){const k=i+j*W;if(solid[k])continue;const c=G.hill[k];if(Math.abs(c)<.02&&Math.abs(G.hill[Math.min(N-1,k+1)])<.02&&Math.abs(G.hill[Math.min(N-1,k+W)])<.02)continue;
+    for(let b=0;b<8;b++)for(let a=0;a<8;a++){const x=i+(a+.5)/8,y=j+(b+.5)/8,e=.25,gx=pmHillAt(x+e,y)-pmHillAt(x-e,y),gy=pmHillAt(x,y+e)-pmHillAt(x,y-e),s=(gx*.6+gy*.8)/(2*e)*PMHL.lit;/* + leans toward the moon (up and left) */
+      const th=(BY[(a&3)+(b&3)*4]+.5)/16;if(s>th*.9){ctx.fillStyle=s>th*1.8?C[3]:C[2];ctx.fillRect(X(i)+a*2*u,Y(j)+b*2*u,2*u,2*u)}else if(-s>th*.9){ctx.fillStyle='#000';ctx.fillRect(X(i)+a*2*u,Y(j)+b*2*u,2*u,2*u)}}}}

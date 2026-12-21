@@ -1,6 +1,6 @@
 // MAP EDITOR PANELS AND LAYERS: the side panel (maps list, map settings, layers, and the panels later tools add to ED_PANELS), the painted layers
 // beside the areas (ED.lay: one small number a tile each, saved run-length coded in paint.L), resizing a map, the shortcut sheet.
-const ED_LAY=['g','h','mc','pg','pr','pf','pm','es']/* ground texture, height, mist cleared, plants (grass, reeds, flowers, mushrooms), edge style */;
+const ED_LAY=['g','h','hl','mc','pg','pr','pf','pm','es']/* ground texture, height, hills, mist cleared, plants (grass, reeds, flowers, mushrooms), edge style */;
 const ED_VIS=[['g','Ground textures'],['pl','Plants'],['h','Height'],['mc','Mist'],['pc','Rocks, trees, props'],['ln','Trails and streams'],['bd','Buildings'],['ev','Marks']];
 const ED_PANELS={};/* name -> {title, html(), on(e)} */
 function edLayLoad(){const d=ED.doc,n=d.W*d.H,S=d.paint.L||{};ED.lay={};for(const k of ED_LAY)ED.lay[k]=pmUnrle(S[k]||'',n)}
@@ -46,7 +46,7 @@ function edKeys(){let el=document.getElementById('edKeys');if(el){el.remove();re
   el.innerHTML=`<b>Keys</b><table>${rows.map(([a,b])=>`<tr><td><kbd>${edEsc(a)}</kbd></td><td>${edEsc(b)}</td></tr>`).join('')}</table><button>Close</button>`;el.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')el.remove()});document.getElementById('edWrap').appendChild(el)}
 // hooks the later tools fill in: overlays drawn over the map, keys, pointer-down handlers, side-panel buttons
 const ED_DRAW=[],ED_KEYS={},ED_TOOLDOWN={},ED_SIDEB=[],ED_CTRL={}/* Ctrl+key */;
-const ED_TOOLPANEL={tex:'tex',piece:'pcs',plant:'pcs',height:'hts',ramp:'hts',edge:'edg',fence:'edg',bridge:'edg',fall:'edg',build:'blds',deco:'blds',area:'area'}/* tool -> the panel holding its settings */;
+const ED_TOOLPANEL={tex:'tex',piece:'pcs',plant:'pcs',height:'hts',ramp:'hts',hill:'hts',edge:'edg',fence:'edg',bridge:'edg',fall:'edg',build:'blds',deco:'blds',area:'area'}/* tool -> the panel holding its settings */;
 // the cleared mist: pale hatching over those tiles
 ED_DRAW.push((g,X,Y,z,d)=>{if(edHid('mc'))return;const A=ED.lay.mc,on=(ED.doc.paint.mist||{}).on!==0;if(!on&&ED.tool!=='mistc')return;g.fillStyle=on?'rgba(150,190,255,.28)':'rgba(150,190,255,.12)';
   for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W]){g.fillRect(X(x),Y(y),z,z)}});

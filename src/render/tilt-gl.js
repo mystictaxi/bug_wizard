@@ -101,7 +101,9 @@ function tglHeights(){const L=LDG;if(TGL.hm&&TGL.hm.L===L&&TGL.hm.W===W&&TGL.hm.
       wl[q]=3;wb[q]=e;if(F[k]>D){h[q]=e+.01;wd[q]=-1;continue}if(cam){h[q]=e+.01;wd[q]=-1;continue}/* the camera side: flat black under the south canopy (tglFount), as top-down */h[q]=e+TGL.folH;wd[q]=-3}}
   /* a painted map's slopes (painted-heights.js pmSlopes): their cells' corners stand lower toward the edge they fall to, so the ground slants down to the foot */
   let cz=null;if(L&&L.SD&&L.SD.size){cz=new Float32Array(W*H*4).fill(-1);for(const k of L.SD.keys()){const x=k%W,y=(k/W)|0,Y=y+L.E[k];if(Y>=H)continue;const q=(x+Y*W)*4;[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].forEach(([cx,cy],i)=>cz[q+i]=pmSlopeZ(k,cx,cy))}}
-  return TGL.hm={L,W,S:solid,h,sl,wl,wb,wd,ME,fd,cm,cz}}
+  /* a painted map's hills and dips (painted-heights.js pmHills): every open cell's corners raised or lowered by the soft hill field */
+  let hz=null;if(gard&&gard.hill){hz=new Float32Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(L&&L.F[k]||solid[k])continue;const e=L?L.E[k]:0,Y=y+e;if(Y>=H)continue;const q=(x+Y*W)*4;[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].forEach(([cx,cy],i)=>hz[q+i]=pmHillAt(cx,cy))}}
+  return TGL.hm={L,W,S:solid,h,sl,wl,wb,wd,ME,fd,cm,cz,hz}}
 /* the leaves of the wood's wall: a 64 px tile (four tiles across, repeating) of leaf clumps (TGL.folC, dark to light: bright enough that the torch's light shows them), lit from above, dark between */
 function tglFolTex(){if(TGL.ftx)return TGL.ftx;const c=TGL.ftx=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),rn=gRng(9187),S=64,px=(x,y,col)=>{g.fillStyle=col;for(const dx of[0,-S,S])for(const dy of[0,-S,S])g.fillRect(((x%S)+S)%S+dx,((y%S)+S)%S+dy,1,1)};
   g.fillStyle='#04070a';g.fillRect(0,0,S,S);const C=TGL.folC;
@@ -148,7 +150,8 @@ function tglSeeCover(cs,sn){const HM=tglHeights(),[wy,e]=tglPos(P.x,P.y),cov=o=>
     for(let d=1;d<=8;d++){const x=Math.floor(bx-sn*d),y=Math.floor(by+cs*d);if(x<0||y<0||x>=W||y>=H)break;const k=x+y*W;if(HM.wl[k]!==3&&HM.wl[k]!==1&&HM.h[k]-e>=1.1+.45*d)return 1}
     for(const b of TGL.seeCards||[]){const dd=(b.x-P.x)*-sn+(b.wy-wy)*cs,l=(b.x-P.x)*cs+(b.wy-wy)*sn;if(dd>.2&&dd<8&&Math.abs(l-o)<b.hw&&b.ht>=.8+.45*dd)return 1}return 0};
   return cov(-TGL.seeIn)&&cov(0)&&cov(TGL.seeIn)}
-function tglElev(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;{const ME=tglHeights().ME;if(ME.m&&ME.m[k])return ME[k]}/* the wood's wall stands level with the ground it edges */;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
+function tglElev(x,y){return tglElev0(x,y)+(gard&&gard.hill?pmHillAt(x,y):0)}/* hills and dips: everything rides the ground */
+function tglElev0(x,y){const L=LDG;if(!L)return 0;const k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=W*H)return 0;{const ME=tglHeights().ME;if(ME.m&&ME.m[k])return ME[k]}/* the wood's wall stands level with the ground it edges */;if(L.F[k]){/* on a face row (a ramp or the taper at a ledge's end, or mid-hop): part way down, so he never drops inside the rock */const h=L.FH[k]||1,r=L.F[k]+((y%1)+1)%1;return Math.max(0,h*(1-r/(h+1)))+L.E[k]}return L.E[k]}
 /* a vertex list kept from frame to frame (G[k]), emptied each frame: lists built fresh every frame were megabytes of throwaway memory a frame,
    and the browser stopped every few seconds to clear it away (the hitches) */
 const TGL_N4=[[0,1],[1,0],[-1,0],[0,-1]]/* the four sides of a cell */,TGL_C4=[[-1,-1],[0,-1],[-1,0],[0,0]]/* the four cells round a corner */,TGL_CX=[0,1,1,0],TGL_CY=[0,0,1,1]/* a cell's corners */,TGL_T6=[0,1,2,0,2,3]/* a quad's two triangles */,TGL_FS=[[0,1,3,2,1],[1,0,2,1,2],[-1,0,0,3,3],[0,-1,1,0,0]]/* a cell's sides: step, corners, facing */
@@ -189,8 +192,8 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
     let c=0,b=0,n=0,d=0;for(const[a,q]of TGL_C4){const i=cx+a,j=cy+q;if(i<0||j<0||i>=W||j>=H){d+=TGL.folD+1;continue}const k=i+j*W;d+=WD[k]===-3||WD[k]===-1?FD[k]:0;if(WD[k]===-3){c+=HM[k]-WB[k];b+=WB[k];n++}}
     if(!n){out[0]=0;out[1]=0;return out}c/=n;b/=n;d/=4;const r=Math.sin(cx*12.9898+cy*78.233)*43758.5453,m=Math.max(0,Math.min(1,(TGL.folH-c)/(TGL.folH-TGL.folS)))/* 1: the camera side's low fringe */,u=Math.max(0,Math.min(1,(d-.5)/(TGL.folRise+(TGL.folRiseS-TGL.folRise)*m))),s=u*u*(3-2*u);
     const zz=c*s*(1+(r-Math.floor(r)-.5)*TGL.folV)/* a ragged crest */,up=Math.max(0,Math.min(1,(zz/c-TGL.folK)/(TGL.folG-TGL.folK))),inn=Math.max(0,Math.min(1,1-(d-(TGL.folI+(TGL.folIS-TGL.folI)*m))/TGL.folR));out[0]=b+zz;out[1]=up*inn*TGL.folB;return out};
-  const CZ=tglHeights().cz;
-  /* the cells' loop runs as a function of its own: inside this long function the browser never compiles it to fast code, and every number it worked out was a scrap of memory to clear away */(()=>{  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y),et=slp(x,y),dw=WD[x+y*W],zc=CZ&&CZ[(x+y*W)*4]>=0&&dw<=-2?[0,1,2,3].map(i=>Math.min(e,CZ[(x+y*W)*4+i])):null;
+  const CZ=tglHeights().cz,HZ=tglHeights().hz;
+  /* the cells' loop runs as a function of its own: inside this long function the browser never compiles it to fast code, and every number it worked out was a scrap of memory to clear away */(()=>{  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const e=hg(x,y),et=slp(x,y),dw=WD[x+y*W],zc0=CZ&&CZ[(x+y*W)*4]>=0&&dw<=-2?[0,1,2,3].map(i=>Math.min(e,CZ[(x+y*W)*4+i])):null,ho=(x+y*W)*4,zc=HZ&&dw<=-2&&(HZ[ho]||HZ[ho+1]||HZ[ho+2]||HZ[ho+3])?(zc0||[e,e,e,e]).map((z,i)=>z+HZ[ho+i])/* a hill or dip: the ground bends, its picture laid on it */:zc0;
     if(dw===-3){/* the wall of leaves (tglFolTex): one smooth leafy top over all its cells (corner heights shared, no steps between cells), lit at the
       ground beside it and fading to black going in; a face only toward open ground, black at its foot and full green toward its top */
       fzC(x,y,FK[0]);fzC(x+1,y,FK[1]);fzC(x+1,y+1,FK[2]);fzC(x,y+1,FK[3]);const K=FK;
