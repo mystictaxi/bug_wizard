@@ -218,6 +218,10 @@ def frame(v,col,q,ts=(0,0)):
         return round(T[0]+q-bx),round(T[1]-by)-bob
     if cast and 'cpos' in V and back:
         cdx,cdy=centred(int(col[-1]));stamp(cell,tp,cdx,cdy)   # held out in front of him: his body hides it, the fire rises over his head
+    far=back and q<0 and not cast and not sword   # turned away to the right (NE): his torch hand is the far one, behind him; only what shows past his outline is seen
+    def carry():
+        cb=PACK[int(col[-1])] if 'walk' in col else 0;tb=[(x,y-bob+cb,c) for x,y,c in tp];stamp(cell,tb,*ts);hand_ball(cell,*grip(tb,*ts))   # a diagonal carries the torch part way to where the side view holds it
+    if far:carry()
     boots_and_body(cell,b,bob,V.get('split'),lifts,scis,drop,fx)
     if sword:
         if not behind:stamp(cell,tp,ddx,ddy,flip,cx);ring(cell,tp,ddx,ddy,flip,cx)
@@ -238,12 +242,11 @@ def frame(v,col,q,ts=(0,0)):
         shaft(cell,tp,tdx,tdy);stamp(cell,tp,tdx,tdy)
         if hp:hand_ball(cell,gx,gy)
         else:hand_ball(cell,*grip(tp,tdx,tdy))
-    else:
-        cb=PACK[int(col[-1])] if 'walk' in col else 0;tb=[(x,y-bob+cb,c) for x,y,c in tp];stamp(cell,tb,*ts);hand_ball(cell,*grip(tb,*ts))   # a diagonal carries the torch part way to where the side view holds it
+    elif not far:carry()
     return cell
 
-# the diagonals: turned 3 px (1 px read as the straight view), the torch carried part way toward the side view's (SW: half way, in front of him; NE: a third, so it stays in view)
-ROWS=[('E',0,(0,0)),('S',3,(0,1)),('S',0,(0,0)),('S',-3,(-12,1)),('W',0,(0,0)),('N',3,(0,1)),('N',0,(0,0)),('N',-3,(8,1))]
+# the diagonals: turned 3 px (1 px read as the straight view), the torch carried part way toward the side view's (SW: half way, in front of him; NE: a little, behind him, its ball and flame showing past his outline)
+ROWS=[('E',0,(0,0)),('S',3,(0,1)),('S',0,(0,0)),('S',-3,(-12,1)),('W',0,(0,0)),('N',3,(0,1)),('N',0,(0,0)),('N',-3,(3,1))]
 sheet=Image.new('RGBA',(CW*len(COLS),CH*len(ROWS)+12),(0,0,0,0));P=sheet.load()
 for r,(v,q,ts) in enumerate(ROWS):
     for ci,col in enumerate(COLS):
