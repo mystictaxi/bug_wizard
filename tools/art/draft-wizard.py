@@ -13,7 +13,7 @@ from PIL import Image
 root=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # key colours (lit / shadowed side at full light), a little darker than the drawing (Gage: too bright in game); WZ_RAMP must match
 KEY={'K':'#000000','C':'#2f4d6c','c':'#142b36','L':'#654332','l':'#3f271b','B':'#a890d0','b':'#6b5a9c','E':'#544680','e':'#2e2747',
-     'W':'#6b4a30','w':'#3e2a1c','O':'#d06a50'}
+     'W':'#5e5e66','w':'#3a3a40','O':'#d06a50'}
 rgb=lambda h:tuple(int(h[i:i+2],16) for i in (1,3,5))
 SRC={'K':(0,0,0),'C':(58,94,131),'c':(25,52,65),'L':(124,83,62),'B':(199,172,239),'b':(128,107,184),'F':(136,115,187),
      'E':(101,84,150),'e':(56,47,86),'O':(208,106,80),'.':(255,255,255)}
@@ -189,16 +189,29 @@ def hand_ball(cell,cx,cy):
         for ex,ey in ((1,0),(-1,0),(0,1),(0,-1)):
             if (x+ex,y+ey) not in px:put(cell,x+ex+OX,y+ey+OY,'K')
     for (x,y),c in px.items():put(cell,x+OX,y+OY,c)
+HANDLE=4   # px the torch's handle runs on below the drawing's: his hand closes round its middle and its end shows under the hand
+def longer(tp):
+    """the torch's handle carried on down HANDLE px, outlined"""
+    W=[(x,y) for x,y,c in tp if c=='W'];yb=max(y for x,y in W);xs=[x for x,y in W if y==yb]
+    ext=[(x,yb+i) for i in range(1,HANDLE+1) for x in xs];have=set((x,y) for x,y,c in tp)|set(ext)
+    ol=set((x+a,y+b) for x,y in ext for a,b in ((1,0),(-1,0),(0,1)) if (x+a,y+b) not in have)
+    return [(x,y,'K') for x,y in sorted(ol)]+tp+[(x,y,'W') for x,y in ext]
 def grip(tp,dx,dy):
-    """where the hand holds the torch: a pixel above the handle's foot"""
-    wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:(p[1],-p[0]));return wx+dx,wy+dy-1
+    """where the hand holds the torch: round the handle's middle, its end showing below"""
+    wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:(p[1],-p[0]));return wx+dx,wy+dy-HANDLE
+def side_pack():
+    """the pack as the side view (facing left) draws it, with its outline"""
+    g=BASE['W'];L=set((x,y) for y in range(28) for x in range(19,32) if g[y][x] in 'Ll')
+    K=set((x+a,y+b) for x,y in L for a in (-1,0,1) for b in (-1,0,1) if 0<=x+a<32 and 0<=y+b<31 and (x+a,y+b) not in L and g[y+b][x+a]=='K')
+    return [(x,y,'K') for x,y in K]+[(x,y,g[y][x]) for x,y in L]
+BACKPACK=side_pack()
 def frame(v,col,q,ts=(0,0)):
     V=VIEW[v];g=BASE[v];cell=[['.']*CW for _ in range(CH)]
     if col=='sword' or col.startswith('swalk'):col='idle' if col=='sword' else col[1:]   # torch and sword are held together (the sword is drawn by the game in his other hand)
-    tp=torch_px(V,g);hp=hand_px(V,g);b=copy(g);erase(b,tp)
+    tp=torch_px(V,g);hp=hand_px(V,g);b=copy(g);erase(b,tp);tp=longer(tp)
     side=V.get('split') is None;back=v=='N'
     sword=col=='sword' or col.startswith('swalk');cast=col.startswith('cast')
-    if sword or cast or ts!=(0,0):erase(b,hp)   # the hand leaves with the torch
+    erase(b,hp)   # the drawn hand goes: a hand ball grips the torch wherever it is
     if q:b=turn(b,q)
     bob=0;lifts=[0,0];scis=0;drop=(0,0)
     if 'walk' in col:
@@ -218,10 +231,12 @@ def frame(v,col,q,ts=(0,0)):
         return round(T[0]+q-bx),round(T[1]-by)-bob
     if cast and 'cpos' in V and back:
         cdx,cdy=centred(int(col[-1]));stamp(cell,tp,cdx,cdy)   # held out in front of him: his body hides it, the fire rises over his head
-    far=back and q<0 and not cast and not sword   # turned away to the right (NE): his torch hand is the far one, behind him; only what shows past his outline is seen
     def carry():
-        cb=PACK[int(col[-1])] if 'walk' in col else 0;tb=[(x,y-bob+cb,c) for x,y,c in tp];stamp(cell,tb,*ts);hand_ball(cell,*grip(tb,*ts))   # a diagonal carries the torch part way to where the side view holds it
-    if far:carry()
+        cb=PACK[int(col[-1])] if 'walk' in col else 0;tb=[(x,y-bob+cb,c) for x,y,c in tp];gp=grip(tb,*ts)
+        if v=='S' and q<0:tube(cell,(21,14-bob+cb),(gp[0]+1,gp[1]-1),4,False)   # turned toward his left, the torch carried across to his middle: its sleeve comes with it from his shoulder
+        stamp(cell,tb,*ts);hand_ball(cell,*gp)   # a diagonal carries the torch part way to where the side view holds it
+    if v=='S' and q<0:   # turned toward his left, his back to the right: the pack shows past his shoulder, behind him (the side view's)
+        cb=PACK[int(col[-1])] if 'walk' in col else 0;stamp(cell,BACKPACK,0,cb-bob)
     boots_and_body(cell,b,bob,V.get('split'),lifts,scis,drop,fx)
     if sword:
         if not behind:stamp(cell,tp,ddx,ddy,flip,cx);ring(cell,tp,ddx,ddy,flip,cx)
@@ -231,22 +246,22 @@ def frame(v,col,q,ts=(0,0)):
             ob=[(x+cdx,y+cdy) for x,y,c in tp if c=='O'];bx=round(sum(x for x,y in ob)/len(ob));by=round(sum(y for x,y in ob)/len(ob))
             tube(cell,(22+q,20-bob),(hx+2,hy),4,False)   # his torch hand only: the other holds the sword
             stamp(cell,tp,cdx,cdy)
-            hand_ball(cell,hx+1,hy+1)
+            hand_ball(cell,hx+1,hy+1-HANDLE)
     elif cast:
         k=int(col[-1]);n=2+k;tdx,tdy=n*fx+q,n*fy-bob
         # (no pushing hand: his other hand holds the sword)
         if hp:   # the torch hand goes out with it, gripping the handle's foot, its sleeve following from where the hand was
             hcx=round(sum(x for x,y,c in hp)/len(hp));hcy=round(sum(y for x,y,c in hp)/len(hp))
-            wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:p[1]);gx,gy=wx+tdx,wy+tdy+1
+            wx,wy=max(((x,y) for x,y,c in tp if c=='W'),key=lambda p:p[1]);gx,gy=wx+tdx,wy+tdy+1-HANDLE
             tube(cell,(hcx-fx+q,hcy-bob),(gx-fx,gy-fy),3,False)
         shaft(cell,tp,tdx,tdy);stamp(cell,tp,tdx,tdy)
         if hp:hand_ball(cell,gx,gy)
         else:hand_ball(cell,*grip(tp,tdx,tdy))
-    elif not far:carry()
+    else:carry()
     return cell
 
-# the diagonals: turned 3 px (1 px read as the straight view), the torch carried part way toward the side view's (SW: half way, in front of him; NE: a little, behind him, its ball and flame showing past his outline)
-ROWS=[('E',0,(0,0)),('S',3,(0,1)),('S',0,(0,0)),('S',-3,(-12,1)),('W',0,(0,0)),('N',3,(0,1)),('N',0,(0,0)),('N',-3,(3,1))]
+# the diagonals: turned 3 px (1 px read as the straight view), the torch carried part way toward the side view's (SW: half way, in front of him; NE: held out beside him, clear of his body)
+ROWS=[('E',0,(0,0)),('S',3,(0,1)),('S',0,(0,0)),('S',-3,(-12,1)),('W',0,(0,0)),('N',3,(0,1)),('N',0,(0,0)),('N',-3,(0,1))]
 sheet=Image.new('RGBA',(CW*len(COLS),CH*len(ROWS)+12),(0,0,0,0));P=sheet.load()
 for r,(v,q,ts) in enumerate(ROWS):
     for ci,col in enumerate(COLS):
