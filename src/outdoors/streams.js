@@ -101,7 +101,7 @@ function strmFallArt(R){if(R.sfa)return R.sfa;const F=R.sf,ox=6,oy=4,x0=Math.rou
     const fy=oy+fh+3;for(let q=0;q<cw*3;q++){const x=ox+fr2()*cw,y=fy-2+fr2()*fr2()*9;P(x,y,q%7===0?5:q%3?3:4)}/* foam at the foot, scum in it */
     fr.push(c)}return R.sfa={fr,W0,H0,ox,oy,x0,l0}}
 function strmFallDraw(R,u){const A=strmFallArt(R),c=A.fr[Math.floor(t*10)%8],x=Math.round(X(A.x0/16))-A.ox*u,y=Math.round(Y(A.l0+1))-(A.oy+2)*u;
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,A.W0,A.H0,x,y,A.W0*u,A.H0*u);ctx.restore()}
+  /* lit like the rock beside it, so it goes dark with the rest when no torch reaches it */gBlit(c,A.W0,A.H0,x,y,R.sf.cx,A.l0+R.h+1,0,R.h,false,.5)}
 // the nearest point of a stream's line to (x,y): its distance d, the sample j, the point and which side
 function strmNear(S,x,y){const A=S.bk.get(Math.floor(x)+Math.floor(y)*W);if(!A)return null;let bd=1e9,bj=-1,bu=0;const pt=S.pt;
   for(const j of A){const a=pt[j],b=pt[j+1],vx=b[0]-a[0],vy=b[1]-a[1],l2=vx*vx+vy*vy||1;let u=((x-a[0])*vx+(y-a[1])*vy)/l2;u=u<0?0:u>1?1:u;const dx=x-a[0]-vx*u,dy=y-a[1]-vy*u,d=dx*dx+dy*dy;if(d<bd){bd=d;bj=j;bu=u}}
