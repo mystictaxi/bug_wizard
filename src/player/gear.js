@@ -2,7 +2,7 @@
 // (the magic torch or a shield, never both) and one ring. The rings never change how he looks; the fire rings burn with or without the torch. What isn't worn waits in the bag. Rune stones sit in the sockets of the torch itself: two to start,
 // one more for each boss, six at most; they work only while the torch is worn. All of it is changed anywhere from the pause menu, on a page over
 // the view (gearPage). One rule for every box: confirm lifts what's in it, confirm on another box puts it there (or swaps the two), confirm
-// again on the same box takes it off, or puts it on in its own slot (what was there goes to the bag). Boxes: g0-g2 worn (GEAR_SLOT), s0-s5 the torch's sockets, b0- the bag.
+// again on the same box takes it off, or puts it on in its own slot (what was there goes to the bag); with the mouse or a finger, dragging does it too. Boxes: g0-g2 worn (GEAR_SLOT), s0-s5 the torch's sockets, b0- the bag.
 const GEAR={worn:[],stones:[],bag:[],sock:2,lift:null,say:''},GEAR_SOCK=6,GEAR_BAG=18,GEAR_DARK=.3/* the torch's reach without the torch: just enough to see your own feet */;
 /* the slots as he faces us, his right hand first: name, short name for a phone, what it takes */
 const GEAR_SLOT=[['right hand','right','holds the sword'],['left hand','left','holds the torch or a shield'],['ring','ring','wears one ring']];
@@ -72,6 +72,7 @@ function gearPage(c,hdx){if(!gearUp())return;const q=Math.max(1,Math.min(4,Math.
   const lit=gearOn('torch');for(let i=0;i<3;i++){tBig(c,GEAR_SLOT[i][PH?1:0],rx+i*35*q,y,1.5,'#c9b8a0','#000');box('g'+i,rx+i*35*q,y+8*q)}
   lab(lit?'torch stones':'torch is off',rx,y+29*q,lit?null:'#8a7d70');for(let i=0;i<GEAR_SOCK;i++)box('s'+i,rx+i*G,y+37*q,{dim:!lit});
   lab('bag',x,y+58*q);for(let i=0;i<GEAR_BAG;i++)box('b'+i,x+(i%9)*G,y+66*q+Math.floor(i/9)*G);
+  /* dragged: it goes along with the pointer */if(INV.dn&&INV.dn.on&&held)gearIcon(c,held,Math.round(INV.pt[0]-5.5*q),Math.round(INV.pt[1]-5.5*q),q);
   /* the foot */const nm=invName(),[m,sub='']=(nm||'').split('\n'),L=GEAR.lift&&GEAR_IT[gearAt(GEAR.lift)],foot=GEAR.say||(L?(GEAR.lift===INV.sel?'again: '+(GEAR.lift[0]==='b'?'put it on':'take it off')+', or pick a box':'place the '+L.nm+' here'):sub);
   const fit=(s,u)=>{while(u>1&&tBigW(s,u)>W0)u-=.5;return u};if(m)tBig(c,m,x,y+104*q,fit(m,U+(PH?0:1)),EVT_COL,'#000');if(foot)tBig(c,foot,x,y+112*q,fit(foot,U),GEAR.say?'#ffc070':'#c4c0f0','#000')}
 /* Worb on the page: facing us, lit by his own torch, in what he has on. x, y: between his soles; u: one art pixel */

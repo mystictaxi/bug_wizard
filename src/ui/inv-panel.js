@@ -56,10 +56,15 @@ function invName(){if(!INV.on)return null;const q=INV.items.find(q=>q.id===INV.s
 function invMove(dx,dy){const a=INV.items.find(q=>q.id===INV.sel);if(!a){INV.sel=INV.items[0]&&INV.items[0].id;return}const ax=a.x+a.w/2,ay=a.y+a.h/2;let best=null,bs=1e9;
   for(const q of INV.items){if(q===a)continue;const ex=q.x+q.w/2-ax,ey=q.y+q.h/2-ay,along=ex*dx+ey*dy,side=Math.abs(dx?ey:ex);if(along<=2)continue;const s=along+side*(dx?3:.5);if(s<bs){bs=s;best=q}}if(best){INV.sel=best.id;GEAR.say='';sfx('tick')}}
 function invAct(){const q=INV.items.find(q=>q.id===INV.sel);if(q&&q.act)q.act()}
-function invOpen(){INV.on=1;INV.sel=BOTH()?'g0':SWD()?'sword':'flame';GEAR.lift=null;GEAR.say='';INV.t=performance.now()}
-function invClose(){INV.on=0;GEAR.lift=null;GEAR.say=''}
+function invOpen(){INV.on=1;INV.dn=null;INV.sel=BOTH()?'g0':SWD()?'sword':'flame';GEAR.lift=null;GEAR.say='';INV.t=performance.now()}
+function invClose(){INV.on=0;INV.dn=null;GEAR.lift=null;GEAR.say=''}
 function invKey(k,e){if(!INV.on||!ov.classList.contains('hide'))return false;const mv={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[k];
   if(mv){e.preventDefault();invMove(mv[0],mv[1]);return true}if(k==='enter'||k===' '||k==='e'){e.preventDefault();invAct();return true}return false}
+/* the mouse or a finger: a press works what it's on (the gear page: lifts it), and a lifted thing dragged off its box goes where it's let go, or stays put if that's nowhere */
+function invAt(e){const r=cv.getBoundingClientRect();INV.pt=[e.clientX-r.left-HUDX,e.clientY-r.top];return invHit(e.clientX-r.left,e.clientY-r.top)}
+function invPress(q,e){invAt(e);INV.dn=null;if(!q)return;INV.sel=q.id;const was=GEAR.lift;invAct();if(GEAR.lift&&GEAR.lift!==was)INV.dn={id:q.id,x:e.clientX,y:e.clientY,on:0}}
+function invDrag(e){const D=INV.dn,q=invAt(e);if(D&&Math.hypot(e.clientX-D.x,e.clientY-D.y)>8)D.on=1;if(q&&(e.pointerType==='mouse'||D&&D.on))INV.sel=q.id}
+function invDrop(e){const D=INV.dn;INV.dn=null;if(!D||!D.on||!GEAR.lift)return;const q=invAt(e);if(q&&q.id===D.id||!q||!/^[gsb]\d/.test(q.id)){GEAR.lift=null;return}INV.sel=q.id;invAct();GEAR.lift=null}
 function invHit(x,y){x-=HUDX;return INV.items.find(q=>x>=q.x-4&&x<=q.x+q.w+4&&y>=q.y-4&&y<=q.y+q.h+4)}
 /* the corner toggles (look, sound, speed, menu) in the chunky capitals. Side panels: stacked in the right panel's bottom corner, under the pause
    menu while paused; the phone: two to a row at the top right. Each is a button (hudCorner.b, read by the pointer handler in the HUD's own coordinates) */

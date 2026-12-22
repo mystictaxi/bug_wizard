@@ -129,7 +129,7 @@ function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.erase)return;if(D
 /* a map played from the editor: P goes back to it; Esc pauses as in any game (the gear page, whose menu has the way back too), and once he's dead goes back */
 const edPlaying=()=>ED.play&&!!window.EDMAP&&state!=='title';
 function edKey(e){if(!ED.on){if(edPlaying()&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&(e.key.toLowerCase()==='p'||e.key==='Escape'&&state!=='play'&&state!=='paused')){e.preventDefault();e.stopImmediatePropagation();edBack()}return}
-  if(e.target.closest&&e.target.closest('input,textarea,select')){e.stopImmediatePropagation();return}e.stopImmediatePropagation();const k=e.key.toLowerCase();
+  if(e.target.closest&&e.target.closest('input:not([type=checkbox]),textarea,select')){e.stopImmediatePropagation();return}e.stopImmediatePropagation();const k=e.key.toLowerCase();
   if(k==='tab'){e.preventDefault();edReal(!ED.real);return}if(e.key==='`'){if(!ED.peek){ED.peek=true;edDraw()}return}if(e.key==='?'){edKeys();return}if(ED_KEYS[k]&&!e.ctrlKey&&!e.metaKey&&ED_KEYS[k](e)!==false)return;
   if(k===' '){ED.space=e.type!=='keyup';e.preventDefault();return}if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();edUndo(e.shiftKey)}else if(k==='y'){e.preventDefault();edUndo(1)}else if(ED_CTRL[k]){e.preventDefault();ED_CTRL[k](e)}return}
   if((k==='delete'||k==='backspace')&&ED.lSel!=null&&!ED.sel){e.preventDefault();edLineDel(ED.lSel);return}

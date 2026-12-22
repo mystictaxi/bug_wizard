@@ -18,7 +18,7 @@ const bldRng=s=>{let a=s>>>0||1;return()=>{a=Math.imul(a^a>>>15,2246822507)^Math
 // ---- the built-in surfaces, 64 px square, repeating (exported like any piece's picture, and his own PNG can stand in for them)
 function bldWallTex(k){if(k==='stone'||!BLD.WALL[k])return WALLT||(buildWallTex(),WALLT)/* stone: the abbey's own wall stone, as it is */;const C=bldWallTex.c||(bldWallTex.c={});if(C[k])return C[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),P=BLD.WALL[k]||BLD.WALL.stone,rn=bldRng(k.length*977+13),px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   if(k==='plank'){for(let x=0;x<64;x+=8){px(x,0,8,64,P[1]);px(x,0,2,64,P[0]);px(x+2,0,1,64,P[rn()<.5?2:3]);for(let y=0;y<64;y++)if(rn()<.05)px(x+3+Math.floor(rn()*4),y,1,1,P[0])}for(let i=0;i<5;i++){const x=Math.floor(rn()*8)*8+4,y=Math.floor(rn()*60);px(x,y,2,3,P[0])}/* knots */for(let x=0;x<64;x+=8)for(const y of[10,42]){px(x+3,y,2,2,P[0])}/* nails */}
-  else if(k==='plaster'){px(0,0,64,64,P[1]);for(let i=0;i<70;i++)px(Math.floor(rn()*64),Math.floor(rn()*64),2,1,P[2]);/* the timber frame, thick: posts, a rail, a brace */for(const x of[0,32])px(x,0,6,64,P[3]);px(0,28,64,6,P[3]);for(let i=0;i<22;i++)px(6+i,6+i,5,5,P[3]);for(const x of[0,32])px(x+5,0,1,64,P[0]);px(0,33,64,1,P[0])}
+  else if(k==='plaster'){px(0,0,64,64,P[1]);for(let i=0;i<70;i++)px(Math.floor(rn()*64),Math.floor(rn()*64),2,1,P[2])/* the plaster only: its timber frame is fitted to each wall (bldFrame) */}
   else{/* big chunky stones: four courses, each its own run of blocks 18 to 26 px long, joins never lined up */for(let r=0;r<4;r++){const y=r*16;let x=-Math.floor(rn()*12);const xs=[];while(x<64){xs.push(x);x+=18+Math.floor(rn()*9)}
     for(let i=0;i<xs.length;i++){const a=xs[i],b=i+1<xs.length?xs[i+1]:xs[0]+64;for(const o of[0,64]){const x0=a+o,w=b-a;px(x0,y,w,16,P[0]);px(x0+1,y+1,w-2,14,P[1]);px(x0+1,y+1,w-2,2,P[2]);px(x0+1,y+13,w-2,2,P[3]);if(rn()<.35)px(x0+3+Math.floor(rn()*(w-8)),y+5+Math.floor(rn()*6),3,2,P[3])}}}}
   return C[k]=c}
@@ -28,19 +28,22 @@ function bldRoofTex(k){const C=bldRoofTex.c||(bldRoofTex.c={});if(C[k])return C[
   return C[k]=c}
 const bldSrcW=B=>B.wimg&&pmImg(B.wimg)||bldWallTex(B.wall||'stone'),bldSrcR=B=>B.rimg&&pmImg(B.rimg)||bldRoofTex(B.rm||'slate');
 // ---- wall decorations: little pictures snapped to a tile column and a storey, never stretched. lift: art px from the storey's floor to its foot
-const BLD_DEC={door:{w:30,h:36,lift:0}/* wider than him and a little taller: he fits through it */,window:{w:30,h:22,lift:8}/* big and squat (Gage: bigger), centred on his eyes (19 px up): you can look through */,stained:{w:30,h:22,lift:8},broken:{w:30,h:22,lift:8},shutters:{w:40,h:22,lift:8},sign:{w:22,h:12,lift:38},crack:{w:14,h:16,lift:6},vent:{w:10,h:6,lift:40},lantern:{w:7,h:11,lift:26}};
+const BLD_DEC={door:{w:30,h:36,lift:0}/* wider than him and a little taller: he fits through it */,window:{w:30,h:26,lift:8}/* big and squat (Gage: bigger), centred on his eyes (19 px up): you can look through */,stained:{w:30,h:26,lift:8},broken:{w:30,h:26,lift:8},shutters:{w:40,h:26,lift:8},sign:{w:22,h:12,lift:38},crack:{w:14,h:16,lift:6},vent:{w:10,h:6,lift:40},lantern:{w:7,h:11,lift:26}};
 // a window's panes (art px, x from its left, z up from its foot): where the torch's light catches the glass (winGlint, the abbey's own)
-const BLD_PANES=[[4,3,10,6],[16,3,10,6],[4,10,10,6],[16,10,10,6]]/* x from its left, y from its top */;
-function bldDecArt(k,B){const K=k+(k==='door'||k==='shutters'?B.wall:'');const C=bldDecArt.c||(bldDecArt.c={});if(C[K])return C[K];
+const BLD_PANES=[[7,6,7,6],[16,6,7,6],[4,13,10,7],[16,13,10,7]]/* x from its left, y from its top */;
+function bldDecArt(k,B){const K=k+(k==='door'||k==='shutters'||k==='window'||k==='stained'||k==='broken'?B.wall:'');const C=bldDecArt.c||(bldDecArt.c={});if(C[K])return C[K];
   if(k.startsWith('c:')){const Q=pcFind(gard,k.slice(2)),I=Q&&pmImg(Q.img);if(!I)return null;if(C[K]&&C[K].u===Q.img)return C[K];const c=document.createElement('canvas');c.width=I.naturalWidth;c.height=I.naturalHeight;const g=c.getContext('2d');g.drawImage(I,0,0);const id=g.getImageData(0,0,c.width,c.height),D=id.data;for(let q=0;q<D.length;q+=4)if(D[q]>240&&D[q+1]<16&&D[q+2]>240){D[q]=3;D[q+1]=4;D[q+2]=10;D[q+3]=255}/* his hole colour: the dark inside */g.putImageData(id,0,0);return C[K]={c,w:c.width,h:c.height,lift:Q.lift??12,u:Q.img}}
   const S=BLD_DEC[k];if(!S)return null;const c=document.createElement('canvas');c.width=S.w;c.height=S.h;const g=c.getContext('2d'),px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},Wd=BLD.WALL.plank,St=BLD.WALL.stone,K0='#03040a';
-  if(k==='door'){/* shut, chunky: wide planks under a round head in a thick stone surround, two iron bands, a big ring */for(let y=0;y<36;y++){const r=y<6?Math.round(Math.sqrt(Math.max(0,36-(6-y)**2))*15/6):15;px(15-r,y,r*2,1,St[0])}
+  if(k==='door'){/* shut, chunky: wide planks under a round head in a thick stone surround (timber on a timbered wall), two iron bands, a big ring */const Su=B&&B.wall==='plaster'?['#0e0a08']:St;for(let y=0;y<36;y++){const r=y<6?Math.round(Math.sqrt(Math.max(0,36-(6-y)**2))*15/6):15;px(15-r,y,r*2,1,Su[0])}
     for(let y=2;y<36;y++){const r=y<7?Math.round(Math.sqrt(Math.max(0,25-(7-y)**2))*12/5):12;if(r>0){px(15-r,y,r*2,1,Wd[1])}}for(let x=5;x<27;x+=5)px(x,3,1,33,Wd[0]);px(3,6,1,30,Wd[3]);for(const y of[11,28])px(3,y,24,2,'#2a2a34');px(21,19,3,3,'#4a4a58');px(22,20,1,1,K0);px(0,8,2,28,St[2])}
   else if(k==='window'||k==='stained'||k==='broken'||k==='shutters'){/* a deep squat opening: thick stone frame, a cross of mullion and transom, a heavy sill; shutters: the same window between two boarded leaves */const o=k==='shutters'?5:0;
-    px(o,0,30,21,St[0]);px(o+1,1,28,19,St[2]);px(o+4,3,22,13,K0);px(o+14,3,2,13,St[3]);px(o+4,9,22,1,St[3]);px(o,17,30,4,St[2]);px(o,17,30,1,St[3]);px(o,21,30,1,St[0]);
-    if(k==='stained'){const G=['#3a1c34','#1c2c4a','#2c3a1c','#4a3414'];for(const[x0,y0,w,h]of BLD_PANES)for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)px(x,y,1,1,G[((x>>2)+(y>>2))&3])}
-    if(k==='broken'){px(5,4,5,3,St[1]);px(18,11,6,3,St[1]);px(20,4,3,2,St[0]);px(7,12,2,2,St[0])}
-    if(k==='shutters')for(const x of[0,35]){px(x,0,5,21,Wd[1]);px(x,0,1,21,Wd[0]);px(x+4,0,1,21,Wd[0]);px(x,5,5,1,Wd[0]);px(x,14,5,1,Wd[0])}}
+    /* an arched head (Gage: 'arched tops'): frame and opening share one round, springing at the transom; a timbered wall's windows are framed in its timber */const Fr=B&&B.wall==='plaster'?['#0e0a08',Wd[1],Wd[2],Wd[0]]:St,cy=13.8,hw=(y,r)=>{const d=r*r-(cy-y-.5)**2;return d>0?Math.sqrt(d):-1};
+    for(let y=0;y<21;y++){const a=Math.min(15,hw(y,16.5));if(a<=0)continue;const ax=Math.round(15-a);px(o+ax,y,30-2*ax,1,Fr[0]);if(30-2*ax>2)px(o+ax+1,y,28-2*ax,1,Fr[2])}
+    for(let y=2;y<21;y++){const a=Math.min(11,hw(y,12.5));if(a<=0)continue;const ax=Math.round(15-a);px(o+ax,y,30-2*ax,1,K0)}
+    px(o+14,2,2,19,Fr[3]);px(o+4,13,22,1,Fr[3]);px(o,21,30,5,Fr[2]);px(o,21,30,1,Fr[3]);px(o,25,30,1,Fr[0]);
+    if(k==='stained'){const G=['#3a1c34','#1c2c4a','#2c3a1c','#4a3414'];for(const[x0,y0,w,h]of BLD_PANES)for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)if(Math.abs(x+.5-15)<=hw(y,12.5)-.5)px(x,y,1,1,G[((x>>2)+(y>>2))&3])}
+    if(k==='broken'){px(8,6,5,3,Fr[1]);px(18,15,6,3,Fr[1]);px(17,7,3,2,Fr[0]);px(7,16,2,2,Fr[0])}
+    if(k==='shutters')for(const x of[0,35]){px(x,4,5,21,Wd[1]);px(x,4,1,21,Wd[0]);px(x+4,4,1,21,Wd[0]);px(x,9,5,1,Wd[0]);px(x,18,5,1,Wd[0])}}
   else if(k==='sign'){px(10,0,2,3,Wd[0]);px(0,3,22,9,Wd[0]);px(1,4,20,7,Wd[2]);px(1,4,20,1,Wd[3]);px(4,7,14,2,Wd[0])}
   else if(k==='crack'){let x=7,y=0;for(;y<16;y++){px(x,y,2,1,K0);if(y%3===2)x+=y%2?1:-1;if(y===7){px(x+2,y,1,1,K0);px(x+3,y+1,2,1,K0)}}}
   else if(k==='vent'){px(0,0,10,6,St[0]);for(let x=1;x<9;x+=3)px(x,1,2,4,K0)}
@@ -50,31 +53,42 @@ function bldDecArt(k,B){const K=k+(k==='door'||k==='shutters'?B.wall:'');const C
 // them and at the stretch's ends are even, snapped to whole tile columns
 function bldAuto(B){const out=[],runs=[];let r=null;for(let x=B.x0;x<=B.x1;x++){const s=B.south[x];if(s!=null&&r&&r.ys===s&&r.x1===x-1)r.x1=x;else if(s!=null){r={x0:x,x1:x,ys:s};runs.push(r)}}
   if(!runs.length)return out;const L=runs.reduce((a,b)=>b.x1-b.x0>a.x1-a.x0?b:a),dx=Math.floor((L.x0+L.x1)/2);out.push({k:'door',x:dx,f:0});if(B.wh>=3&&dx+2<=L.x1)out.push({k:'lantern',x:dx+2,f:0});
-  const fl=Math.max(1,Math.floor(B.wh/BLD.floor+.34));for(let f=0;f<fl;f++)for(const R of runs){const len=R.x1-R.x0+1;let cols=[];for(let x=R.x0;x<=R.x1;x++)if(!(f===0&&R===L&&Math.abs(x-dx)<=1))cols.push(x);const n=Math.min(cols.length,Math.max(0,Math.floor((len+1)/3)-(f===0&&R===L?1:0)));
-    const pk=new Set();for(let i=0;i<n;i++){const t=R.x0+(i+1)*len/(n+1)-.5;let b=null;for(const x of cols)if(!pk.has(x)&&(b==null||Math.abs(x-t)<Math.abs(b-t)))b=x;if(b!=null){pk.add(b);out.push({k:f===0&&B.wall==='plank'?'shutters':'window',x:b,f})}}}
+  /* upper storeys stand their windows straight over the ground floor's and over the door, the way a house is built (Gage: 'the second storey
+     window placement is very weird'); a stretch with none below gets its own, spread even */const G0=new Map;
+  const fl=Math.max(1,Math.floor(B.wh/BLD.floor+.34));for(let f=0;f<fl;f++)for(const R of runs){if(f>0){const up=[...(G0.get(R)||[]),...(R===L?[dx]:[])].sort((a,b)=>a-b);if(up.length){for(const x of up)out.push({k:'window',x,f});continue}}const len=R.x1-R.x0+1;let cols=[];for(let x=R.x0;x<=R.x1;x++)if(!(f===0&&R===L&&Math.abs(x-dx)<=1))cols.push(x);const n=Math.min(cols.length,Math.max(0,Math.floor((len+1)/3)-(f===0&&R===L?1:0)));
+    const pk=new Set();for(let i=0;i<n;i++){const t=R.x0+(i+1)*len/(n+1)-.5;let b=null;for(const x of cols)if(!pk.has(x)&&(b==null||Math.abs(x-t)<Math.abs(b-t)))b=x;if(b!=null){pk.add(b);out.push({k:f===0&&B.wall==='plank'?'shutters':'window',x:b,f});if(f===0){if(!G0.has(R))G0.set(R,[]);G0.get(R).push(b)}}}}
   return out}
+// timber framing (Gage: 'look at how those houses were built'): the way a real half-timbered house stands, fitted to the wall it's on, never a
+// repeating picture: a sill beam along the foot, a wall plate right up under the eaves, a rail at every storey's floor, a post at every tile's edge
+// (the corners' posts the full height) and, in each storey of an end bay, a brace running down from the corner post; plaster in the panels between
+const BLD_TIM={c:'#1c120a',lit:'#3a2614',w:3/* a post's width */,b:4/* a beam's depth */};
+function bldFrame(px,B,s,ox,top,hh){const T=BLD_TIM,ft=top+hh,L=!(B.M.has(s.x-1+s.ys*W)&&B.south[s.x-1]===s.ys),Rr=!(B.M.has(s.x+1+s.ys*W)&&B.south[s.x+1]===s.ys),beam=y=>{px(ox,y,16,T.b,T.c);px(ox,y,16,1,T.lit)},post=x=>{px(x,top,T.w,hh,T.c);px(x,top,1,hh,T.lit)};
+  const ys=[top+BLD.lip,ft-10];for(let f=1;f*BLD.floor*16<hh-12;f++)ys.push(ft-f*BLD.floor*16-T.b/2);ys.sort((a,b)=>a-b);
+  post(ox);if(Rr)post(ox+16-T.w);
+  if(L||Rr)for(let i=0;i+1<ys.length;i++){const y0=ys[i]+T.b,y1=ys[i+1];if(y1-y0<10)continue;for(let y=y0;y<y1;y++){const f=(y-y0)/(y1-y0),x=L?ox+T.w+Math.round(f*(16-2*T.w-3)):ox+16-T.w-3-Math.round(f*(16-2*T.w-3));px(x,y,3,1,T.c);px(x,y,1,1,T.lit)}}
+  for(const y of ys)beam(y)}
 // ---- laid: the footprints, solid; each building's shape, south edge and column pieces
 function pmBldLay(G,mark){const A=G.pL&&G.pL.bd;G.bldA=[];G.bldH=null;if(!A||!A.some(v=>v))return;G.bldH=new Float32Array(N);const S=G.pm.blds||[];
   S.forEach((o,i)=>{const cells=[];for(let k=0;k<N;k++)if(A[k]===i+1)cells.push(k);if(!cells.length)return;const B={...o,i,wh:Math.max(1,Math.min(8,o.wh||BLD.wh)),M:new Set(cells),x0:1e9,y0:1e9,x1:-1,y1:-1,south:{},seg:[],sd:(i*7919+cells[0])>>>0};
     for(const k of cells){const x=k%W,y=(k/W)|0;B.x0=Math.min(B.x0,x);B.y0=Math.min(B.y0,y);B.x1=Math.max(B.x1,x);B.y1=Math.max(B.y1,y);solid[k]=11;G.grass[k]=0;if(G.weed)G.weed[k]=0;G.bldH[k]=B.wh;mark(x,y,1,1,1)}
-    {const Hh=G.pL&&G.pL.h;if(Hh){const n={};for(const k of cells){const v=Hh[k]%10;n[v]=(n[v]||0)+1}const lv=+Object.keys(n).sort((a,b)=>n[b]-n[a]||a-b)[0];for(const k of cells)Hh[k]=lv;B.lv=lv}}/* a building stands on level ground: its footprint takes the level most of it is on (a wing painted over a step was drawn a level off) */
+    {const Hh=G.pL&&G.pL.h;if(Hh){const n={};for(const k of cells){const v=pmHL(Hh[k]);n[v]=(n[v]||0)+1}const lv=+Object.keys(n).sort((a,b)=>n[b]-n[a]||a-b)[0];for(const k of cells)Hh[k]=pmHV(lv,0);B.lv=lv}}/* a building stands on level ground: its footprint takes the level most of it is on (a wing painted over a step was drawn a level off) */
     for(let x=B.x0;x<=B.x1;x++){let ya=null;for(let y=B.y0;y<=B.y1+1;y++){const on=B.M.has(x+y*W);if(on&&ya==null)ya=y;if(!on&&ya!=null){B.seg.push({x,ya,ys:y-1});B.south[x]=Math.max(B.south[x]??-1,y-1);ya=null}}}
     for(let x=B.x0;x<=B.x1;x++)for(let y=B.y1+1;y<=B.y1+2&&y<H;y++){const k=x+y*W;if(B.south[x]!=null&&!solid[k]){G.grass[k]=Math.min(G.grass[k],1);if(G.weed)G.weed[k]=0}}/* short turf at the foot: nothing tall in front of the doors */
     mark(B.x0,B.y1+1,B.x1-B.x0+1,3,0)/* no tree right in front of it */;B.decs=(B.auto!==0?bldAuto(B):[]).concat(B.dec||[]);bldParts(G,B,A,mark);G.bldA.push(B)})}
 // the parts that stick out: each a block of its own (solid, as tall as it stands: the tilted view builds it like the walls), the porch raised ground
 // (one level up, a step up at its front: walked like any ledge). Old maps' parts (no y, no side) go on the south face at their column.
-function bldParts(G,B,A,mark){B.pc=[];const wh=B.wh,eAt=k=>G.pL&&G.pL.h?G.pL.h[k]%10:0,free=k=>k>=0&&k<N&&!A[k]&&!solid[k];
+function bldParts(G,B,A,mark){B.pc=[];const wh=B.wh,eAt=k=>G.pL&&G.pL.h?pmHL(G.pL.h[k]):0,free=k=>k>=0&&k<N&&!A[k]&&!solid[k];
   for(const Pt of B.parts||[]){let{k,x,y,s,f}=Pt;if(s==null){if(k==='chimney'){s='r';y=null;for(let yy=B.y0;yy<=B.y1;yy++)if(B.M.has(x+yy*W)){y=yy;break}}else{s='s';y=B.south[x]!=null?B.south[x]+1:null}}if(y==null||x<1||y<1||x>=W-1||y>=H-1)continue;
     const cells=[];if(k==='chimney')cells.push([x,y,wh+BLD.chim]);else if(k==='balcony')cells.push([x,y,Math.min(wh,Math.max(1,f||1)*BLD.floor)+.35]);
     else if(k==='stairs'){/* the stair standard (Gage, Dec 21): a walkable flight, one level a tile (45 degrees, steps a third of a level), so a storey
        climbs in 3 tiles; it always rises toward the north (the way ramps go up): beside a side wall from its foot here, in front of the south wall up to
        it. Laid as painted ramps on the heights, so it walks, draws and collides like the Ramp tool's */
-      G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h,n=Math.min(5,Math.max(1,f||1)*BLD.floor),e0=Hh[x+y*W]%10,R=[];for(let j=0;j<n;j++){const cy=s==='s'?y+n-1-j:y-j,q=x+cy*W;if(!free(q)||Hh[q]!==e0)break;R.push(q)}
+      G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h,n=Math.min(PMH_MAX,Math.max(1,f||1)*BLD.floor),e0=pmHL(Hh[x+y*W]),R=[];for(let j=0;j<n;j++){const cy=s==='s'?y+n-1-j:y-j,q=x+cy*W;if(!free(q)||Hh[q]!==pmHV(e0,0))break;R.push(q)}
       /* the whole flight on clear level ground, with level ground at its foot to step on from: else no stairs (the editor's Check says so); a
          short flight ran into whatever stood there (a plateau behind it lifted him onto nothing) */
-      const ft=x+(s==='s'?y+n:y+1)*W,hid=()=>{const T=Hh.slice();R.forEach((q,j)=>T[q]=Math.min(5,e0+j+1)+10);const M=pmBehind(T,W,H);return R.some(q=>M[q])}/* a taller plateau in front would hide it: the strip behind one is base ground (pmBehind) */;if(R.length<n||!free(ft)||Hh[ft]!==e0||hid()){(G.noStair||(G.noStair=[])).push([x,y]);continue}
-      R.forEach((q,j)=>{Hh[q]=Math.min(5,e0+j+1)+10;G.grass[q]=0;if(G.weed)G.weed[q]=0});continue}
-    else if(k==='porch'){/* a stoop three tiles wide, a level up, the middle of its front a step (a ramp) */if(s!=='s')continue;G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h;for(let a=-1;a<=1;a++){const q=x+a+y*W;if(!free(q))continue;const e=Hh[q]%10;Hh[q]=Math.min(5,e+1)+(a===0?10:0);G.grass[q]=0;if(G.weed)G.weed[q]=0}B.porch={x,y};continue}
+      const ft=x+(s==='s'?y+n:y+1)*W,hid=()=>{const T=Hh.slice();R.forEach((q,j)=>T[q]=pmHV(Math.min(PMH_MAX,e0+j+1),1));const M=pmBehind(T,W,H);return R.some(q=>M[q])}/* a taller plateau in front would hide it: the strip behind one is base ground (pmBehind) */;if(R.length<n||!free(ft)||Hh[ft]!==pmHV(e0,0)||hid()){(G.noStair||(G.noStair=[])).push([x,y]);continue}
+      R.forEach((q,j)=>{Hh[q]=pmHV(Math.min(PMH_MAX,e0+j+1),1);G.grass[q]=0;if(G.weed)G.weed[q]=0});continue}
+    else if(k==='porch'){/* a stoop three tiles wide, a level up, the middle of its front a step (a ramp) */if(s!=='s')continue;G.pL.h=G.pL.h||new Uint8Array(N);const Hh=G.pL.h;for(let a=-1;a<=1;a++){const q=x+a+y*W;if(!free(q))continue;const e=pmHL(Hh[q]);Hh[q]=pmHV(Math.min(PMH_MAX,e+1),a===0);G.grass[q]=0;if(G.weed)G.weed[q]=0}B.porch={x,y};continue}
     for(const[cx,cy,h]of cells){const q=cx+cy*W;if(s==='r'?!B.M.has(q):!free(q))continue;solid[q]=11;G.bldH[q]=h;G.grass[q]=0;if(G.weed)G.weed[q]=0;mark(cx,cy,1,1,1);B.pc.push({k,x:cx,y:cy,h,s,in:s==='r'})}}
   /* the picture's bounds: the footprint, its wall's height and every part */B.cx0=B.x0;B.cx1=B.x1;B.cy0=B.y0-wh;B.cy1=B.y1+1;for(const c of B.pc){B.cx0=Math.min(B.cx0,c.x);B.cx1=Math.max(B.cx1,c.x);B.cy0=Math.min(B.cy0,Math.floor(c.y-c.h));B.cy1=Math.max(B.cy1,c.y+1)}}
 // ---- the picture: the whole building once, in art px: its top-left is world (x0, y0 - wh)
@@ -97,6 +111,7 @@ function bldArt(B){if(B.art)return B.art;const wh=B.wh,OX=x=>(x-B.cx0)*16,OY=y=>
     if(w8>0&&(rf!=='none')){for(let i=0;i<Math.round(w8*10);i++){const p=Math.floor(rn()*16),q=Math.floor(rn()*16),edge=!B.M.has(k+W)||!B.M.has(k-1)||!B.M.has(k+1);if(edge||rn()<.3)px(ox+p,oy+q,1+Math.floor(rn()*2),1,BLD.IVY[1+Math.floor(rn()*2)])}}/* moss */}
   // the south faces: the wall's surface, dark under the eaves, grime rising from the foot
   for(const s of B.seg){const ox=OX(s.x),top=OY(s.ys+1-wh),hh=wh*16;tile(wt,ox,top,16,hh,s.x*16,0);px(ox,top,16,BLD.lip,K0);shade(ox,top+BLD.lip,16,2,.5);
+    if(B.wall==='plaster'&&!B.wimg)bldFrame(px,B,s,ox,top,hh)/* the timber frame, fitted to this wall */;
     for(let q=0;q<8;q++)for(let p=0;p<16;p++)if((8-q)*2>PMG_B[(p&3)+(q&3)*4]+(gVN((s.x*16+p)*.3,q*.3,41)*8))px(ox+p,top+hh-8+q,1,1,K0);/* grime */
     if(!on(s.x-1,s.ys)||B.south[s.x-1]!==s.ys)px(ox,top,1,hh,K0);if(!on(s.x+1,s.ys)||B.south[s.x+1]!==s.ys)px(ox+15,top,1,hh,K0)/* the corners */}
   // its decorations and the parts that stick out, then the weather
@@ -104,7 +119,7 @@ function bldArt(B){if(B.art)return B.art;const wh=B.wh,OX=x=>(x-B.cx0)*16,OY=y=>
   for(const D of B.decs){const s=face(D.x);if(!s)continue;const A=bldDecArt(D.k,B);if(!A)continue;const base=OY(s.ys+1)-(D.f||0)*BLD.floor*16-A.lift,y=base-A.h;if(y<OY(s.ys+1-wh)+BLD.lip+1)continue;g.drawImage(A.c,OX(D.x)+8-Math.floor(A.w/2),y)}
   /* the parts: each block's top and south face, the porch's roof and posts over the door */const Wd=BLD.WALL.plank,St=BLD.WALL.stone;
   for(const c of B.pc){const ox=OX(c.x),tp=OY(c.y-c.h),fb=OY(c.y+1),ft=OY(c.y+1-c.h),fe=c.in?OY(c.y+1-wh):fb/* a roof chimney's face only above the roof */;
-    if(c.k==='chimney'){tile(wt,ox+2,ft,12,fe-ft,c.x*16,0);px(ox+2,ft,1,fe-ft,K0);px(ox+13,ft,1,fe-ft,K0);shade(ox+2,fe-4,12,4,.5);px(ox+1,tp+2,14,12,WP[0]);px(ox+2,tp+3,12,10,WP[2]);px(ox+4,tp+5,8,6,K0)/* its mouth */;px(ox+1,ft-2,14,3,WP[2]);px(ox+1,ft,14,1,K0)}
+    if(c.k==='chimney'){/* always stone, whatever the wall (Gage): the abbey stone up its stack, a stone cap round its mouth */tile(bldWallTex('stone'),ox+2,ft,12,fe-ft,c.x*16,0);px(ox+2,ft,1,fe-ft,K0);px(ox+13,ft,1,fe-ft,K0);shade(ox+2,fe-4,12,4,.5);px(ox+1,tp+2,14,12,St[0]);px(ox+2,tp+3,12,10,St[2]);px(ox+4,tp+5,8,6,K0)/* its mouth */;px(ox+1,ft-2,14,3,St[2]);px(ox+1,ft-2,14,1,St[3]);px(ox+1,ft,14,1,K0)}
     else if(c.k==='balcony'){/* the floor on two posts, a rail round it; under it in shadow */px(ox,tp,16,16,Wd[1]);for(let q=0;q<16;q+=4)px(ox,tp+q,16,1,Wd[0]);px(ox,ft,16,4,Wd[2]);px(ox,ft,16,1,Wd[3]);px(ox,ft+4,16,1,K0);px(ox,ft+5,16,fb-ft-5,K0);for(const p of[1,13]){px(ox+p,ft+5,2,fb-ft-5,Wd[1]);px(ox+p,ft+5,1,fb-ft-5,Wd[3])}
       px(ox,tp-10,16,2,Wd[2]);for(let p=0;p<16;p+=4)px(ox+p,tp-8,1,8,Wd[2]);px(ox,ft-10,16,2,Wd[2]);for(let p=1;p<16;p+=4)px(ox+p,ft-8,2,8,Wd[1])}
     else if(c.k==='stairs'){/* two stone steps a tile: each a lit tread 8 px deep, a 4 px riser */for(const q of[0,8]){px(ox,tp+q,16,8,St[2]);px(ox,tp+q,16,1,St[3]);px(ox,tp+q+7,16,1,St[0])}tile(wt,ox,ft,16,fb-ft,c.x*16,0);for(let q=0;q<fb-ft;q+=4){px(ox,ft+q,16,1,St[3]);px(ox,ft+q+3,16,1,St[0])}px(ox,ft,1,fb-ft,K0);px(ox+15,ft,1,fb-ft,K0)}}
