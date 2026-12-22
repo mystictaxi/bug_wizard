@@ -45,6 +45,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'bogTowers',id:'bog_tower',box:T=>{const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),x0=X(T.x),y0=Y(T.y)-(A.ty+A.lift)*u;return[x0,y0,x0+A.W0*u,y0+A.H0*u,T.y+T.d,T.x+T.w/2,T.y+T.d/2]}},
   {src:'mounts',id:'beetle-mount',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-20*u,fy-22*u,X(e.x)+20*u,fy+8*u,e.y,e.x,e.y]}},
   {src:'rollers',id:'eyeball_roller',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-13*u,fy-26*u,X(e.x)+13*u,fy+4*u,e.y,e.x,e.y]}},
+  {src:'protos',id:'prototype',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4,w=e.r*16*u;return[X(e.x)-w,fy-(e.def.tall+(e.z||0))*u,X(e.x)+w,fy,e.y,e.x,e.y]}},
   {src:'salas',id:'salamander',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-26*u,fy-22*u,X(e.x)+26*u,fy+8*u,e.y,e.x,e.y]}},
   {src:'skulls',id:'skull_chain',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*6;return[X(e.x)-30*u,fy-90*u,X(e.x)+30*u,fy,e.y,e.x,e.y]}},
   {src:'skBugs',id:'water_strider',cre:1,box:S=>{const r=.5;return[X(S.x-r),Y(S.y-r),X(S.x+r),Y(S.y+r*.7),S.y,S.x,S.y]}},
@@ -54,7 +55,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'LDG.ramps',id:'ledge',box:R=>[X(R.x0),Y(R.y),X(R.x1+1),Y(R.y+R.h+1),R.y+.6,R.x0,R.y]},
   {src:'SUPP',id:'supply_camp',box:(p,u)=>{const bx=X(SX+p.tx),by=Y(SY+p.ty);return[bx+p.bx[0]*u,by+p.bx[1]*u,bx+p.bx[2]*u,by+p.bx[3]*u,SY+p.ty,SX+p.tx,SY+p.ty]}}];
 // effects and markers: lists a map fills that are not things you'd point at
-const INSP_FX={skGas:'the monastery head\'s poison cloud (its burp)',WTORCH:'the monastery\'s wall torches again (each is named through decor)',tblFall:'something knocked off a table, falling',tblBits:'broken bits of something knocked off a table',dripSpots:'ceiling drips (water falling from the vault)','gard.mist':'ground mist','gard.leaves':'falling leaves','gard.air':'motes in the air','gard.wr':'rings on the water (rain, wading)',
+const INSP_FX={prShots:'a prototype creature\'s spit',skGas:'the monastery head\'s poison cloud (its burp)',WTORCH:'the monastery\'s wall torches again (each is named through decor)',tblFall:'something knocked off a table, falling',tblBits:'broken bits of something knocked off a table',dripSpots:'ceiling drips (water falling from the vault)','gard.mist':'ground mist','gard.leaves':'falling leaves','gard.air':'motes in the air','gard.wr':'rings on the water (rain, wading)',
   'gard.trail':'your trail through the grass','gard.btr':'bugs\' trails through the grass','gard.edgeCs':'the forest edge\'s rounded corners (layout)','gard.pl':'pool bakes (drawing cache)',
   'gard.beds':'moss beds (ground)','gard.rect':'the grounds\' bounds','gard.deer':'deer (off)'};
 const INSP_PICK={mana:'mana_bottle',mod:'boost_orb',bombs:'bomb_pickup',kit:'cure_kit',shield:'shield_pickup'};
