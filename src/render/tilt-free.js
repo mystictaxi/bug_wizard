@@ -81,7 +81,8 @@ function tfWarm(G){if(G.warmQ===undefined){/* the jobs, nearest him first: a sto
     L.sort((a,b)=>Math.hypot(b.x-P.x,b.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y));G.warmQ=L}
   /* a few ms of it a frame (TFL.warm), so the map never stalls to make them: what comes into view first is made first */
   const Q=G.warmQ,t0=performance.now();while(Q.length&&performance.now()-t0<TFL.warm){if(Q[Q.length-1].f())Q.pop()}}
-function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;tfWarm(G);TFL.kk='rocks, bushes, statues';
+function tfDrops(A){if(draw.dropFn)for(const d of drops)if(!d.hid&&!d.mat&&SEEN(d.x,d.y,d))A(d.x,d.y+.3,()=>draw.dropFn(d),.8,1.6,.5)}/* pickups (bombs, kits, boosts) stand upright on the floor spot */
+function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;tfDrops(A);tfWarm(G);TFL.kk='rocks, bushes, statues';
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),...(R.cust?pcBox(R.cust):[R.w/2+2,R.d+6,1]),{see:(R.hut||R.ruin)&&R.w>TFL.wide/* never a rock (Gage): only a hut or ruin among them */});
   for(const p of G.cust||[]){const b=pcBox(p.q);A(p.x+.5,p.y+.5,()=>pcDraw(p),b[0],b[1],b[2],{see:pcWide(p.q)})}for(const f of G.fen||[])A(f.x+.5,f.y+.6,()=>pmFenceDraw(f),1.6,2.4,1.3);for(const it of G.pm&&G.pm.items||[])if(it.k==='light')A(it.x+.5,it.y+.6,()=>pcLightDraw(it),.8,1.9,.5);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
@@ -109,7 +110,7 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
 /* his card stands where his boots touch the ground, his facing turned to the one the camera sees; riding, the beetle under him is on the same card (wider and reaching further down) */
 function tfHim(A){const r=!!mountRider();A(P.x,P.y+.5,()=>mountWith(()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8;try{drawPlayerLit()}finally{P.d8=d}}),r?2.7:2.5,4,r?2.3:.5,{me:1,sk:tfSink(),ex:P.x,ey:P.y,ez:P.bh!=null||P.drop&&P.drop.bh!=null?tglPosP()[1]:null/* his height from where he stands, not his drawn foot: half a tile on, that foot can be on the plateau he stands behind (it lifted him onto its top) */})}
 /* level 1's standing things, as cards: bugs, beetles, centipedes, the people, him */
-function tfQueueL1(){const A=tfAdd;TFL.kk='';
+function tfQueueL1(){const A=tfAdd;TFL.kk='';tfDrops(A);
   /* the columns: each one a card, drawn as top-down draws it, standing on its foot */if(typeof L1C!=='undefined')for(const S of L1C){const h=S.hv||S.h||5;A(S.x+S.s/2,S.y+S.s,()=>drawSupport(S),S.s/2+1,h+2,.6,{dk:[S.x+S.s/2,S.y+S.s/2,S.s/2+.35]})}
   {const R=TFL.R;for(let j=Math.max(0,Math.floor(P.y-R));j<=Math.min(H-1,P.y+R);j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W,v=solid[k]||(halfAt(k)?7:0);if((v===7||v===4)&&!(colAt&&colAt[k]>=0))A(i+.5,j+1,()=>drawColumnAt(i,j),1.5,(wallH[k]||3)+2,.6,{dk:v===4?[i+1,j+1,1.35]:[i+.5,j+.5,.85]})}}
   if(draw.oneMite)for(const m of mites)if(!m.fly&&!m.dead&&SEEN(m.x,m.y,m)){const r=Math.max(.6,(m.r||.3)*2.4);A(m.x,m.y,()=>draw.oneMite(m),r,r*1.6+.4,r*.6)}
