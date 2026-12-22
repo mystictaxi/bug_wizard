@@ -23,7 +23,7 @@ function orbCaches(){for(const r of L1R)if(r)r.cache=0;const ns=(nests||[]).map(
     const best=hidePiece(r,(cx,cy)=>Math.hypot(cx-dx,cy-dy)+Math.random()*1.5),bd=best?best.e:0;
     if(!best||bd<3)continue;r.cache=1;let seal=null;
     if(d.horiz&&Math.random()<.6){const ks=[];for(let a=0;a<d.w;a++)ks.push(d.x+a+d.y*W);makeWebWall(ks);seal={kind:'web',ks}}/* a web faces you only across a north or south doorway (in a side wall it stands edge-on, a line) */
-    const pool=Object.keys(MODS);drops.push({x:best.cx,y:best.cy+.2,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'c'+q,cache:1,hid:best.pc,seal,life:1e9,ph:Math.random()*6.283,rise:0});q++}}
+    const pool=Object.keys(MODS);layBoost({x:best.cx,y:best.cy+.2,kind:'mod',mod:pool[Math.floor(Math.random()*pool.length)],grp:'c'+q,cache:1,hid:best.pc,seal,life:1e9,ph:Math.random()*6.283,rise:0});q++}}
 function bombCaches(){let n=0;const ns=(nests||[]).map(q=>[q.fx,q.fy]),rs=[...L1R].sort(()=>Math.random()-.5);/* each bomb pair hides in a burnable piece of furniture, like the upgrade orbs: burn it and they show */
   for(const r of rs){if(!r||n>=BOMB_MAX)break;if(r.w<6||r.h<6||Math.random()>BOMB_ROOM)continue;if(r.has(Math.floor(L1SX),Math.floor(L1SY))||ns.some(([x,y])=>r.has(Math.floor(x),Math.floor(y))))continue;if(Object.values(COC_ROOM||{}).includes(r.id))continue;
     const pc=hidePiece(r,(cx,cy)=>ns.some(([a,b])=>Math.hypot(a-cx,b-cy)<9)?-1e9:Math.random());if(!pc||pc.e<0)continue;drops.push({x:pc.cx,y:pc.cy+.2,kind:'bombs',v:2,life:1e9,hid:pc.pc});n++}}
