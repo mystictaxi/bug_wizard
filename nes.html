@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'4de39c58',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'306ee457',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4711,7 +4711,7 @@ function tglFillSub(x,y,e){const R=gard&&gard.rimL;if(!R||!R.fill||!LDG)return n
 function tglSub(x,y,e){const R=gard&&gard.rimL;if(!R||!R.cut||!LDG)return null;const kp=x+(y-e)*W;if(y-e<0||LDG.E[kp]!==e||LDG.F[kp])return null;const m=R.cut.get(kp);if(!m||!m.d)return null;
   if(!m.sub){const c=new Uint8Array(64),n=new Uint8Array(64);for(let i=0;i<m.p.length;i+=2)n[(m.p[i]>>1)+(m.p[i+1]>>1)*8]++;const rs=tglRimSubs(R).get(kp);for(let i=0;i<64;i++)c[i]=n[i]>=2&&!(rs&&rs[i])?1:0/* a part the rim runs through stays: else the outline breaks up into dots along the curve */;const q=kp+m.d[0]+m.d[1]*W;m.sub={c,b:Math.max(0,Math.min(e-.01,LDG.E[q]||0))}}return m.sub}
 function tglSeeCover(cs,sn){if(P.bh!=null&&pmBackDepth()<TGL.seeIn)return 0/* behind a painted plateau: only once he is a tile in under it */;const HM=tglHeights(),[wy,e]=tglPosP(),cov=o=>{const bx=P.x+cs*o,by=wy+sn*o;
-    for(let d=1;d<=8;d++){const x=Math.floor(bx-sn*d),y=Math.floor(by+cs*d);if(x<0||y<0||x>=W||y>=H)break;const k=x+y*W;if(HM.wl[k]!==3&&HM.wl[k]!==1&&HM.h[k]-e>=1.1+.45*d)return 1}
+    for(let d=1;d<=8;d++){const x=Math.floor(bx-sn*d),y=Math.floor(by+cs*d);if(x<0||y<0||x>=W||y>=H)break;const k=x+y*W;if(HM.wl[k]!==3&&HM.wl[k]!==1&&HM.h[k]-e>=TGL.seeIn+Math.max(0,(x+.5-bx)*-sn+(y+.5-by)*cs-.5))return 1}/* a level hides a row behind it (the same rule as a plateau's back strip): covered once a whole tile of him is behind, never while he stands in front of it with tall ground further on */
     for(const b of TGL.seeCards||[]){const dd=(b.x-P.x)*-sn+(b.wy-wy)*cs,l=(b.x-P.x)*cs+(b.wy-wy)*sn;if(dd>.2&&dd<8&&Math.abs(l-o)<b.hw&&b.ht>=.8+.45*dd)return 1}return 0};
   return cov(-TGL.seeIn)&&cov(0)&&cov(TGL.seeIn)}
 function tglElev(x,y){return tglElev0(x,y)+(gard&&gard.hill?pmHillAt(x,y):0)}/* hills and dips: everything rides the ground */
