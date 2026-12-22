@@ -2527,7 +2527,7 @@ function reset(){if(typeof P==='object'&&P)P.plank=0;WDOORS=[];WD_AT=null;introT
   if(!SWR&&!PUBM&&!UPGM&&!TWM)placeWebVictims();if(CRM&&!STUDIO)cryptCobwebs();if(L1M&&!BOSSM&&!SWR&&!PUBM&&!UPGM&&!TWM)cocoonRooms();twInChestPut();buildTerr();
   rainbows=[];nextRainbow=BOSSM?1e9:rnd(150,210);
   for(const l of loot)drops.push({x:l.x,y:l.y,kind:l.kind,v:l.v,life:1e9});
-  if(CRM&&!STUDIO){cryptChestOrbs();cryptAbbeyOrbs();cryptChapelBug()}forestRainbows();manaCans();/* the crypt and the forest (manaOn) */poisScatter();/* cure kits (src/player/poison.js) */if(CGM&&!STUDIO)bogRuinLoot();/* the bog's abandoned huts */cndReset();ladReset();twInReset();crumReset();upgStart();/* the crypt's chests each hold an upgrade (before the bombs take any) */
+  if(CRM&&!STUDIO){cryptChestOrbs();cryptAbbeyOrbs();cryptChapelBug()}forestRainbows();manaCans();/* the crypt and the forest (manaOn) */poisScatter();/* cure kits (src/player/poison.js) */if(CGM&&!STUDIO)bogRuinLoot();/* the bog's abandoned huts */cndReset();ladReset();twInReset();crumReset();gearStart();upgStart();/* the crypt's chests each hold an upgrade (before the bombs take any) */
   if(L1M&&!BOSSM&&!SWR&&!PUBM&&!UPGM&&!TWM){orbCaches();bombCaches()}
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:0};npcs.length=0/* Worb is the player now (owner, Dec 10); worbPlace() set him beside the start */;/* the starting salt ring is gone */;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'13cb7898',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'adda1f13',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -7057,11 +7057,13 @@ Object.assign(ICO,{
   torch:{p:{k:'#14100c',o:'#d06a50',y:'#ffd27a',s:'#7c7c84',S:'#4a4a52'},g:['....kk.....','...kok.....','...kook.k..','..kooyokok.','..koyyyook.','..koyyyok..','...kooook..','....kssk...','....ksSk...','....ksSk...','....kkkk...']},
   shield:{p:{k:'#14100c',s:'#9aa6b8',d:'#5c6478',g:'#b89a52'},g:['kkkkkkkkkkk','ksssskddddk','kssssgddddk','ksssgggdddk','kssssgddddk','ksssskddddk','.kssskdddk.','.kssskdddk.','..ksskddk..','...kskdk...','....kkk....']},
   bark:gearRing('#a07a58','#4a3222'),veil:gearRing('#8cc850','#3c6a24'),ember:gearRing('#ffe41a','#e07010'),cinder:gearRing('#c83cff','#6a1a98'),wave:gearRing('#1aa8ff','#1450a0')});
-/* the start: sword and torch on, one slot free. #gear, or the upgrade room, also puts everything there is to try in the bag */
+/* the start: sword and torch on, one slot free */
 function gearReset(){GEAR.worn=['sword','torch',null];GEAR.stones=Array(GEAR_SOCK).fill(null);GEAR.bag=Array(GEAR_BAG).fill(null);GEAR.sock=2;GEAR.lift=null;if(/(^|[#&])gear\b/.test(location.hash))gearKit()}
 function gearHas(id){return GEAR.worn.includes(id)||GEAR.stones.includes(id)||GEAR.bag.includes(id)}
 function gearGive(id){if(gearHas(id))return;const i=GEAR.bag.indexOf(null);if(i>=0)GEAR.bag[i]=id}
-function gearKit(){for(const id in GEAR_IT)gearGive(id)}
+/* everything there is, in the bag, and every socket open, to test with: #gear, the upgrade room, or a map whose settings in the editor say so (paint.gear) */
+function gearKit(){for(const id in GEAR_IT)gearGive(id);GEAR.sock=GEAR_SOCK}
+function gearStart(){if(UPGM||gard&&gard.pm&&gard.pm.gear)gearKit()}
 gearReset();
 /* is it worn (the old players had no slots: always) */
 function gearOn(id){return!BOTH()||GEAR.worn.includes(id)}
@@ -16852,7 +16854,7 @@ const UPG_BUGS=14,UPG_KINDS=['mite','mite','milli','milli','slick'];
 function upgRect(){return L1.regions[0].rects[0]}
 function upgSpots(){if(!BOOSTS)return[];const r=upgRect(),ks=Object.keys(MODS),gap=2.4,x0=r[0]+r[2]/2-gap*(ks.length-1)/2;return ks.map((k,i)=>[k,x0+i*gap,r[1]+3.5])}
 function upgOrb(k,x,y,rise){drops.push({x,y,kind:'mod',mod:k,grp:'u'+k,upg:k,cache:1,life:1e9,ph:Math.random()*6.283,rise})}
-function upgStart(){if(!UPGM)return;UPGM.t={};UPGM.sp=2;gearKit()/* every piece of gear and stone to try, in the bag */;for(const[k,x,y]of upgSpots())upgOrb(k,x,y,1)}
+function upgStart(){if(!UPGM)return;UPGM.t={};UPGM.sp=2;for(const[k,x,y]of upgSpots())upgOrb(k,x,y,1)}
 function upgTick(dt){if(!UPGM||state!=='play')return;const T=UPGM.t||(UPGM.t={});
   for(const[k,x,y]of upgSpots()){if(drops.some(d=>d.upg===k&&d.life>0)){T[k]=0;continue}if((T[k]=(T[k]||0)+dt)>1)upgOrb(k,x,y,0)}
   /* bugs: a steady supply, coming in at the room's edges away from you */if((UPGM.sp-=dt)>0)return;UPGM.sp=.45;if(mites.filter(m=>!m.dead).length>=UPG_BUGS)return;
@@ -17918,7 +17920,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
 const PLAYMAPS=[];
 // play a painted map (an editor map, or one handed in): every other map's switch off, its own seed
 function playPainted(d){for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;
-  window.EDMAP=levelIn(d);window.HLWALK=0;window.EXPLOREFORCE=1;window.BOTWATCH=false;window.L1FORCE=1;mapSeed=d.paint.seed||1;MODE='flame';start()/* not fresh: that would roll a new seed */}
+  gearReset()/* the editor's own look at the map may have filled the bag */;window.EDMAP=levelIn(d);window.HLWALK=0;window.EXPLOREFORCE=1;window.BOTWATCH=false;window.L1FORCE=1;mapSeed=d.paint.seed||1;MODE='flame';start()/* not fresh: that would roll a new seed */}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pmap]');if(!b||state!=='title')return;e.stopImmediatePropagation();const d=PLAYMAPS.find(m=>m._dir===b.dataset.pmap);if(d)playPainted(JSON.parse(JSON.stringify(d)))},true);
 // MAP EDITOR (title button "Map editor", or #editor): paint a forest's areas on the tile grid, draw its trails and streams, set where you start,
 // and play it straight away. The map is a level file (levels/README.md, its "paint" block read by src/outdoors/painted.js), so an exported
@@ -18089,7 +18091,7 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
 // ---- open, close, play
 async function edOpen(){edUI();if(!ED.doc){let doc=null;try{doc=await edsLoadCur()}catch(e){}try{edLoad(doc||edNew(64,96))}catch(e){edLoad(edNew(64,96))}}
   ED.on=true;document.getElementById('ed').hidden=false;requestAnimationFrame(()=>{if(!ED.fitted){edFit();ED.fitted=1}edDraw();setTimeout(()=>{if(ED.on)edFill()},30)})}
-function edClose(){edSave();ED.on=false;document.getElementById('ed').hidden=true;if(/(^|[#&])editor\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
+function edClose(){edSave();gearReset();ED.on=false;document.getElementById('ed').hidden=true;if(/(^|[#&])editor\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
 function edPlay(here){if(ED.line)edLineEnd();edSave();const d=JSON.parse(JSON.stringify(ED.doc));if(here&&ED.hover){const[x,y]=ED.hover.map(Math.floor);if(edInside(x,y)&&ED.Z[x+y*d.W])d.start=[x+.5,y+.5]}
   ED.on=false;ED.play=true;document.getElementById('ed').hidden=true;playPainted(d)}
 function edBack(){ED.play=false;toTitle();window.EDMAP=null;edOpen()}
@@ -18204,9 +18206,10 @@ ED_PANELS.map={title:'Map settings',html(){const d=ED.doc,p=d.paint,mi=p.mist||{
   <label>Size (tiles)<span class="row"><input id="edSW" type="number" min="16" max="400" value="${d.W-2*PM_M}"> × <input id="edSH" type="number" min="16" max="400" value="${d.H-2*PM_M}"><button data-x="resize">Resize</button></span></label><p class="note">Resizing keeps the map centred; anything outside the new size is cut off (Undo brings it back).</p>
   <label><input type="checkbox" id="edMO"${mi.on!==0?' checked':''}> Mist over the map</label><label>Mist thickness <input id="edMA" type="range" min="0.2" max="2" step="0.1" value="${mi.amt==null?1:mi.amt}"></label><p class="note">Paint where it's clear with the Clear mist brush (M).</p>
   <label><input type="checkbox" id="edRN"${p.rain?' checked':''}> Rain and storm (the bog's showers and lightning)</label>
+  <label><input type="checkbox" id="edGR"${p.gear?' checked':''}> All gear in the bag (for testing)</label><p class="note">Play starts with every ring, stone and piece of gear in the bag and all six torch sockets open. Pause to put them on.</p>
   <label>Moonlight <input id="edML" type="range" min="0" max="1" step="0.05" value="${p.moon||0}"></label><p class="note">0: only the torch lights the ground. Higher: the moon lifts the dark everywhere.</p>`},
   on(x){if(x==='resize'){const w=+document.getElementById('edSW').value,h=+document.getElementById('edSH').value;if(w>=16&&h>=16&&w<=400&&h<=400){edPush();edResize(w,h);edFit();edChanged();edSideDraw()}}},
-  input(t){const p=ED.doc.paint;if(t.id==='edSN'){ED.doc.name=t.value;edChanged(1)}else if(t.id==='edMO'||t.id==='edMA'){p.mist={on:document.getElementById('edMO').checked?1:0,amt:+document.getElementById('edMA').value};edChanged()}else if(t.id==='edML'){p.moon=+t.value;edChanged()}else if(t.id==='edRN'){p.rain=t.checked?1:0;edChanged()}}};
+  input(t){const p=ED.doc.paint;if(t.id==='edSN'){ED.doc.name=t.value;edChanged(1)}else if(t.id==='edMO'||t.id==='edMA'){p.mist={on:document.getElementById('edMO').checked?1:0,amt:+document.getElementById('edMA').value};edChanged()}else if(t.id==='edML'){p.moon=+t.value;edChanged()}else if(t.id==='edRN'){p.rain=t.checked?1:0;edChanged()}else if(t.id==='edGR'){p.gear=t.checked?1:0;edChanged()}}};
 // ---- layers: hide or lock each kind of thing
 ED_PANELS.layers={title:'Layers',html(){return`<table class="lay"><tr><th></th><th>show</th><th>lock</th></tr>${ED_VIS.map(([k,n])=>`<tr><td>${n}</td><td><input type="checkbox" data-x="hide" data-k="${k}"${edHid(k)?'':' checked'}></td><td><input type="checkbox" data-x="lock" data-k="${k}"${edLock(k)?' checked':''}></td></tr>`).join('')}</table><p class="note">A hidden or locked layer can't be painted or picked.</p>`},
   on(x,b){const k=b.dataset.k;if(x==='hide'){ED.hide=ED.hide||{};ED.hide[k]=!b.checked}else if(x==='lock'){ED.lockL=ED.lockL||{};ED.lockL[k]=b.checked}edDraw()}};
