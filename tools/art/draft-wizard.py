@@ -43,7 +43,10 @@ BODY='CcLlBbEeK'
 def copy(g):return [r[:] for r in g]
 def inbox(x,y,b):return b[0]<=x<=b[2] and b[1]<=y<=b[3]
 def torch_px(V,g):
-    return [(x,y,'O' if g[y][x]=='O' else 'W') for y in range(31) for x in range(32) if inbox(x,y,V['tb']) and g[y][x] in 'Oc']
+    px=[(x,y,'O' if g[y][x]=='O' else 'W') for y in range(31) for x in range(32) if inbox(x,y,V['tb']) and g[y][x] in 'Oc']
+    if not px and V is VIEW['S']:   # the front is drawn with nothing in his hands: the torch is the back view's, carried across to his left hand's side
+        N=VIEW['N'];px=[(x+24,y,c) for x,y,c in torch_px(N,BASE['N'])]
+    return px
 def hand_px(V,g):
     return [(x,y,g[y][x]) for y in range(31) for x in range(32) if 'hand' in V and inbox(x,y,V['hand']) and g[y][x]=='L']
 def erase(g,pts):
@@ -205,7 +208,7 @@ def side_pack():
     K=set((x+a,y+b) for x,y in L for a in (-1,0,1) for b in (-1,0,1) if 0<=x+a<32 and 0<=y+b<31 and (x+a,y+b) not in L and g[y+b][x+a]=='K')
     return [(x,y,'K') for x,y in K]+[(x,y,g[y][x]) for x,y in L]
 BACKPACK=side_pack()
-def frame(v,col,q,ts=(0,0)):
+def frame(v,col,q,ts=(0,0),bare=False):
     V=VIEW[v];g=BASE[v];cell=[['.']*CW for _ in range(CH)]
     if col=='sword' or col.startswith('swalk'):col='idle' if col=='sword' else col[1:]   # torch and sword are held together (the sword is drawn by the game in his other hand)
     tp=torch_px(V,g);hp=hand_px(V,g);b=copy(g);erase(b,tp);tp=longer(tp)
@@ -232,6 +235,7 @@ def frame(v,col,q,ts=(0,0)):
     if cast and 'cpos' in V and back:
         cdx,cdy=centred(K);stamp(cell,tp,cdx,cdy)   # held out in front of him: his body hides it, the fire rises over his head
     def carry():
+        if bare:return   # nothing in his hands: hands in his sleeves
         cb=PACK[int(col[-1])] if 'walk' in col else 0;tb=[(x,y-bob+cb,c) for x,y,c in tp];gp=grip(tb,*ts)
         if v=='S' and q<0:tube(cell,(21,14-bob+cb),(gp[0]+1,gp[1]-1),4,False)   # turned toward his left, the torch carried across to his middle: its sleeve comes with it from his shoulder
         stamp(cell,tb,*ts);hand_ball(cell,*gp)   # a diagonal carries the torch part way to where the side view holds it
@@ -275,3 +279,14 @@ for i,k in enumerate(KEY):
         for x in range(i*10+2,i*10+10):P[x,y]=rgb(KEY[k])+(255,)
 sheet.save(os.path.join(root,'art','wiz.png'))
 print('art/wiz.png',sheet.size,len(ROWS),'rows x',len(COLS),'columns:',' '.join(COLS))
+# nothing equipped (no torch, no sword): his hands in his sleeves; standing and walking only
+BCOLS=COLS[:9];bs=Image.new('RGBA',(CW*len(BCOLS),CH*len(ROWS)),(0,0,0,0));P=bs.load()
+for r,(v,q,ts) in enumerate(ROWS):
+    for ci,col in enumerate(BCOLS):
+        cell=frame(v,col,q,ts,True)
+        for y in range(CH):
+            for x in range(CW):
+                c=cell[y][x]
+                if c!='.':P[ci*CW+x,r*CH+y]=rgb(KEY[c])+(255,)
+bs.save(os.path.join(root,'art','wiz-bare.png'))
+print('art/wiz-bare.png',bs.size,len(ROWS),'rows x',len(BCOLS),'columns:',' '.join(BCOLS))

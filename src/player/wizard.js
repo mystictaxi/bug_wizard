@@ -5,7 +5,7 @@
 // rim on the outline toward it (never along his feet); the room's lights add their step and rim as they do for every character.
 // From behind he is a black silhouette, the torch rimming it, as the player always was. The sword is the exterminator's own blade and
 // swing (drawPlayer's blade and swing pose), drawn over or under him. On trial: #wizard (or the studio's wizard subject); not the player yet.
-piece('wizard',{kind:'char',label:'Wizard (the player)',studio:['wizard'],asPlayer:1/* the studio drives him as the player */,play:'wizard'/* the studio's Play as him: the game with #wizard */,
+piece('wizard',{kind:'char',label:'Wizard (the player)',studio:['wizard','wizard_bare'],asPlayer:1/* the studio drives him as the player */,play:'wizard'/* the studio's Play as him: the game with #wizard */,
   drawnBy:'wizPlayer from drawPlayerLit (player/wizard.js), with #wizard or the studio subject'});
 /* ramps [deep, shadow, lit, lit+]: steps 1 and 2 are the sheet's key colours (tools/art/draft-wizard.py KEY) */
 const WZ_RAMP={C:['#08121a','#142b36','#2f4d6c','#41678e']/* hood and cloak */,L:['#1e120b','#3f271b','#654332','#835a44']/* pack, hands, boots */,
@@ -15,7 +15,9 @@ const WZ_W=64,WZ_H=56,WZ_OX=32,WZ_FOOT=51/* the cell's middle and the row under 
 const WZ_COLS=['idle','walk0','walk1','walk2','walk3','walk4','walk5','walk6','walk7','cast0','cast1','sword','swalk0','swalk1','swalk2','swalk3','swalk4','swalk5','swalk6','swalk7','cwalk0','cwalk1','cwalk2','cwalk3','cwalk4','cwalk5','cwalk6','cwalk7'/* casting on the move: torch held out, legs walking */];
 const WZ={c:new Map()},WZ_KEY=sprKey(WZ_RAMP,WZ_KEEP),WZ_SHEET=sprSheet(/*@PNG art/wiz.png@*/,WZ_W,WZ_H,8,WZ_COLS.length,WZ_KEY,()=>WZ.c.clear());
 /* rows are the eight facings in the game's order (P.d8: E, SE, S, SW, W, NW, N, NE), none mirrored, so the torch stays in his left hand; 5-7 are his back */
-function wizGrid(d8,col){if(!WZ_SHEET.ready)return null;const q=WZ_COLS.indexOf(col);return WZ_SHEET.G[d8*WZ_COLS.length+(q<0?0:q)]}
+/* nothing equipped (no torch, no sword in their gear slots): his hands in his sleeves, standing or walking (art/wiz-bare.png). The studio's subject wizard_bare, #bare in the game, or the torch out of its gear slot; with the sword out of its slot no blade is drawn */
+const WZ_BCOLS=WZ_COLS.slice(0,9),WZ_BARE=sprSheet(/*@PNG art/wiz-bare.png@*/,WZ_W,WZ_H,8,WZ_BCOLS.length,WZ_KEY,()=>WZ.c.clear()),WZ_BAREH=/(^|[#&])bare\b/.test(location.hash),WZNONE=()=>STUDIO?STUDIO.subj==='wizard_bare':WZ_BAREH,WZG=k=>typeof gearOn==='undefined'||gearOn(k)/* the gear slots (player/gear.js): is it equipped */,WZ_NOTORCH=()=>WZNONE()||!WZG('torch'),WZ_NOSWORD=()=>WZNONE()||!WZG('sword');
+function wizGrid(d8,col){if(WZ_NOTORCH()){if(!WZ_BARE.ready)return null;const m=/walk(\d)/.exec(col),q=m?1+ +m[1]:0;return WZ_BARE.G[d8*WZ_BCOLS.length+q]}if(!WZ_SHEET.ready)return null;const q=WZ_COLS.indexOf(col);return WZ_SHEET.G[d8*WZ_COLS.length+(q<0?0:q)]}
 /* the torch's ball in a frame: the middle of its orange pixels and its top row (cell px), or null */
 function wizBall(G){if(G.ball!==undefined)return G.ball;let n=0,x=0,y=0,t=1e9;for(let i=0;i<G.M.length;i++)if(G.M[i]==='O'){n++;x+=i%G.W;y+=i/G.W|0;t=Math.min(t,i/G.W|0)}return G.ball=n?[x/n+.5,y/n+.5,t]:null}
 /* lit by the torch at the ball (a point light: steps by distance, dithered between them) and the room (L, as worbLight gives it) */
@@ -35,12 +37,12 @@ function wizLit(G,L,back){const c=document.createElement('canvas');c.width=G.W;c
 function wizNear(x,y,back){if(back===1||!back)return false;const s=back===2?1:-1,v=(x-WZ_OX)*s+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*6;return v>3}
 /* from behind: the torch beside him catches the pack's near edge and its top lip a little, fading with distance (as the old tank did) */
 function wizPackRim(m,x,y,at,b,dx,d){if(m!=='L'||!b)return'#000000';const near=dx&&at(x+Math.sign(dx),y)!=='L',top=at(x,y-1)!=='L';if(!near&&!top)return'#000000';const k=(near?1:.6)*(1-d/24);return k>.55?'#d06a50':k>.25?'#7a3426':'#000000'}
-function wizArt(d8,col,L){const k=d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L,d8===6?1:d8===5?-1:d8===7?2:0);WZ.c.set(k,c);return c}
+function wizArt(d8,col,L){const k=(WZ_NOTORCH()?'b|':'')+d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L,d8===6?1:d8===5?-1:d8===7?2:0);WZ.c.set(k,c);return c}
 /* hurt: every pixel to a red of its own brightness, black kept, as the player flashes */
 function wizRed(c){const r=document.createElement('canvas');r.width=c.width;r.height=c.height;const g=r.getContext('2d');g.drawImage(c,0,0);const id=g.getImageData(0,0,r.width,r.height),D=id.data,RS=[[136,20,0],[216,40,0],[248,120,88]];
   for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const l=D[i]*.3+D[i+1]*.59+D[i+2]*.11;if(l<28)continue;const q=RS[l<70?0:l<140?1:2];D[i]=q[0];D[i+1]=q[1];D[i+2]=q[2]}g.putImageData(id,0,0);return r}
 /* the wizard is the player; #exterminator (or another trial hero's flag) brings back the old one */
-const WIZP=!/(^|[#&])(exterminator|worb|grape|knight|oldman|oldhero|masked)\b/.test(location.hash),WIZ=()=>STUDIO?STUDIO.subj==='wizard'||STUDIO.subj==='player':WIZP;
+const WIZP=!/(^|[#&])(exterminator|worb|grape|knight|oldman|oldhero|masked)\b/.test(location.hash),WIZ=()=>STUDIO?STUDIO.subj==='wizard'||STUDIO.subj==='wizard_bare'||STUDIO.subj==='player':WIZP;
 /* the frame for what the player is doing: walking (P.walkPh, as the exterminator's legs), casting, the sword out */
 /* torch and sword in hand together (Gage, Dec 20): no switching; the auto fight picks by distance (blade reach: the sword; farther, in the fire's range: the torch); Q/mouse casts by hand, Tab/middle mouse/the pad's X swings by hand, the pad's Y casts */
 const BOTH=()=>WIZ(),FLM=()=>!SWD()||BOTH()/* the fire in hand */,NOFL=g=>!FLM()||BOTH()&&!!g&&!g.manual&&Math.hypot(g.x-P.x,g.y-P.y)<swordR()-.2/* the auto fight leaves what's in blade reach to the sword */;
@@ -68,7 +70,7 @@ function wizPlayerCol(moving){const fire=P.pose==='fire'||jets.length>0||FJ.on>0
 /* the exterminator's sword, as he swings it: drawPlayer is run onto a scrap canvas for its blade (P._swd) and the lean of the swing */
 function wizSword(){const sv=ctx,sc=wizSword.c||(wizSword.c=document.createElement('canvas').getContext('2d'));ctx=sc;try{drawPlayerK()}finally{ctx=sv}return P._swd}
 function wizPlayer(){if(window.NOPW||draw.eyeIn||P.cocoon||P.eaten||(PUBM&&PUB&&PUB.hideP))return;
-  const sw=SWD()?wizSword():null,moving=Math.hypot(P.vx,P.vy)>.6&&!P.glue&&!(P.webbed>0)&&!P.snare;plFacing(moving,jets.length>0||P.swordT>0);
+  const sw=SWD()&&!WZ_NOSWORD()?wizSword():null,moving=Math.hypot(P.vx,P.vy)>.6&&!P.glue&&!(P.webbed>0)&&!P.snare;plFacing(moving,jets.length>0||P.swordT>0);
   const d8=P.d8??2,col=wizPlayerCol(moving),u=Math.max(1,Math.round(TS/16)),lift=l1Lift(P.x,P.y)*TS,red=P.hurtT>t&&Math.floor(t*20)%2,hop=P.hop>0?Math.round(Math.sin(P.hop/(P.hopT||.3)*Math.PI)*5):0/* the exterminator's hop (stepping stones, ledges): up to 5 art px */;
   let lx=0,ly=0;if(sw&&P.swordT>0){/* the exterminator's lean through a swing: back into the wind-up, down and into the cut */const K=swingPose(1-P.swordT/(P.swDur||SW_DUR)),F=P.face??0,SL=(K.cut>.9?1:K.cut>0?2:K.raise>=1?-1:0)*(F>=2?1.5:1);lx=Math.round(Math.cos(P.swA)*SL);ly=(F<2?Math.round(Math.sin(P.swA)*SL*.5):0)+(K.cut>0?1:K.raise>=1?-1:0)}
   if(!(P.wd>.5)&&!mountRider()){/* a dark contact shadow under his boots */ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(X(P.x),Y(P.y)+u*6-lift,u*5,u*1.5,0,0,6.283);ctx.fill()}
