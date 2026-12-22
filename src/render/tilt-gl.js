@@ -149,8 +149,13 @@ function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Mat
 /* is he in behind a wide thing, by a tile or more? a wide card (rock, statue, landmark) or a block (a building, raised ground) between him and the
    camera at his column and a tile either side of it, tall enough for its distance to cover him */
 /* a painted plateau's cell whose corner the sweep cuts off: which of its 8x8 parts are gone, and the ground they drop to (cached on the cut) */
+/* the parts of each cell the plateau rim's stones lie in, made once per layout */
+function tglRimSubs(R){if(R.rimSub)return R.rimSub;const M=R.rimSub=new Map();for(const[,a]of R)for(let n=0;n<a.length;n+=6){if(a[n+2]<0||a[n+3]<0||a[n+2]>15||a[n+3]>15)continue;const k=a[n]+a[n+1]*W;let u=M.get(k);if(!u)M.set(k,u=new Uint8Array(64));u[(a[n+2]>>1)+(a[n+3]>>1)*8]=1}return M}
+/* a lower step's inside corner that sweeps up into the higher ground round it (pmSweep's fill): per 8x8 part, the level it rises to (0: stays) */
+function tglFillSub(x,y,e){const R=gard&&gard.rimL;if(!R||!R.fill||!LDG)return null;const kp=x+(y-e)*W;if(y-e<0||LDG.E[kp]!==e||LDG.F[kp])return null;const m=R.fill.get(kp);if(!m||!m.z)return null;
+  if(m.sub===undefined){const t=new Uint8Array(64),n=new Uint8Array(64);let any=0;for(let py=0;py<16;py++)for(let px=0;px<16;px++){const z=m.z[py*16+px];if(z>e){const q=(px>>1)+(py>>1)*8;n[q]++;if(z>t[q])t[q]=z}}const rs=tglRimSubs(R).get(kp);for(let i=0;i<64;i++){if(n[i]<2&&!(n[i]&&rs&&rs[i]))t[i]=0;else any=1}/* a part the rim runs through rises with it */m.sub=any?t:null}return m.sub}
 function tglSub(x,y,e){const R=gard&&gard.rimL;if(!R||!R.cut||!LDG)return null;const kp=x+(y-e)*W;if(y-e<0||LDG.E[kp]!==e||LDG.F[kp])return null;const m=R.cut.get(kp);if(!m||!m.d)return null;
-  if(!m.sub){const c=new Uint8Array(64),n=new Uint8Array(64);for(let i=0;i<m.p.length;i+=2)n[(m.p[i]>>1)+(m.p[i+1]>>1)*8]++;for(let i=0;i<64;i++)c[i]=n[i]>=2?1:0;const q=kp+m.d[0]+m.d[1]*W;m.sub={c,b:Math.max(0,Math.min(e-.01,LDG.E[q]||0))}}return m.sub}
+  if(!m.sub){const c=new Uint8Array(64),n=new Uint8Array(64);for(let i=0;i<m.p.length;i+=2)n[(m.p[i]>>1)+(m.p[i+1]>>1)*8]++;const rs=tglRimSubs(R).get(kp);for(let i=0;i<64;i++)c[i]=n[i]>=2&&!(rs&&rs[i])?1:0/* a part the rim runs through stays: else the outline breaks up into dots along the curve */;const q=kp+m.d[0]+m.d[1]*W;m.sub={c,b:Math.max(0,Math.min(e-.01,LDG.E[q]||0))}}return m.sub}
 function tglSeeCover(cs,sn){if(P.bh!=null&&pmBackDepth()<TGL.seeIn)return 0/* behind a painted plateau: only once he is a tile in under it */;const HM=tglHeights(),[wy,e]=tglPosP(),cov=o=>{const bx=P.x+cs*o,by=wy+sn*o;
     for(let d=1;d<=8;d++){const x=Math.floor(bx-sn*d),y=Math.floor(by+cs*d);if(x<0||y<0||x>=W||y>=H)break;const k=x+y*W;if(HM.wl[k]!==3&&HM.wl[k]!==1&&HM.h[k]-e>=1.1+.45*d)return 1}
     for(const b of TGL.seeCards||[]){const dd=(b.x-P.x)*-sn+(b.wy-wy)*cs,l=(b.x-P.x)*cs+(b.wy-wy)*sn;if(dd>.2&&dd<8&&Math.abs(l-o)<b.hw&&b.ht>=.8+.45*dd)return 1}return 0};
@@ -217,7 +222,10 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
         for(const[nx,ny]of TGL_N4){const tx=sx+nx,ty=sy+ny;let bb;if(tx>=0&&ty>=0&&tx<n8&&ty<n8){if(!SB.c[tx+ty*n8])continue;bb=b0}else{bb=hg(x+nx,y+ny);if(bb<0||bb>=e)continue}if(ny===-1||nx&&tx>=0&&tx<n8)continue/* facing away, or a side along the curve: nothing (a side face there stood as a black block over what's behind) */
           if(ny===1)q4(P5(x0,y1,e,x0,y1-e),P5(x1,y1,e,x1,y1-e),P5(x1,y1,bb,x1,y1-bb),P5(x0,y1,bb,x0,y1-bb),0);else if(nx===1)ww(x1,y1,x1,y0,e,bb);else ww(x0,y0,x0,y1,e,bb)}}
       continue}}
-    if(et>=0)q4(P5(x,y,et,x,y-et),P5(x+1,y,et,x+1,y-et),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e));
+    const FB=e>=0&&et<0&&dw<=-2&&!zc0?tglFillSub(x,y,e):null;if(FB){/* the corner's filled parts stand at the level they fill up to, level with the higher ground they meet: the top's curve and its rim
+      line run on unbroken (drawn flat at this cell's foot they sat apart from the top, and the outline broke there: Gage) */const s8=1/8,wt=wetTile(x,y-e)?2:0;for(let sy=0;sy<8;sy++)for(let sx=0;sx<8;sx++){const x0=x+sx*s8,x1=x0+s8,y0=y+sy*s8,y1=y0+s8,t=FB[sx+sy*8]||e,o=t-e;
+        q4(P5(x0,y0+o,t,x0,y0-e),P5(x1,y0+o,t,x1,y0-e),P5(x1,y1+o,t,x1,y1-e),P5(x0,y1+o,t,x0,y1-e),t>e?0:wt,t>e||!(T.flo&&e<=0)?null:VF)}}
+    else if(et>=0)q4(P5(x,y,et,x,y-et),P5(x+1,y,et,x+1,y-et),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e));
     else if(dw>-2){/* an indoor wall's top: its cap as drawn (rock: black) */const tp=(xx,yy)=>dw<0?[xx,yy,e,-1,-1]:P5(xx,yy,e,xx,yy-dw);/* the wall of leaves (-3) too: its top black, under the night */q4(tp(x,y),tp(x+1,y),tp(x+1,y+1),tp(x,y+1))}
     else if(zc)q4(P5(x,y,zc[0],x,y-e),P5(x+1,y,zc[1],x+1,y-e),P5(x+1,y+1,zc[2],x+1,y+1-e),P5(x,y+1,zc[3],x,y+1-e))/* a slope: slanted, its picture the cell's own */;
     else{const wt=strmOf(x+Math.floor(y-e)*W)?3/* a stream: all of it blended */:wetTile(x,y-e)?2:0;q4(P5(x,y,e,x,y-e),P5(x+1,y,e,x+1,y-e),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e),wt,T.flo&&e<=0?VF:null)}
