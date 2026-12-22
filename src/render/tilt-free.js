@@ -118,6 +118,7 @@ function tfQueueL1(){const A=tfAdd;TFL.kk='';tfDrops(A);
   for(const c of cents){const s=c.segs[0];if(!s||c.dead)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of c.segs){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
     A((x0+x1)/2,y1,()=>{const sv=cents.slice();cents.length=0;cents.push(c);try{drawCents(()=>true)}finally{cents.length=0;cents.push(...sv)}},(x1-x0)/2+1.5,(y1-y0)+2.5,1)}
   for(const f of folk)if(f.state!=='saved'&&f.state!=='dead'&&f.state!=='webbed'&&SEEN(f.x,f.y,f))A(f.x,f.y,()=>survDraw(f),1.5,3,.5);
+  for(const o of npcs)if(o.kind==='worb'&&SEEN(o.x,o.y,o))A(o.x,o.y,()=>drawWorb(o),1.6,3,.5)/* the people on a painted map */;
   tfHim(A)}
 /* after the row pass: the frame so far is the floor; turn it, lay it back, then the cards far to near.
    All of it is drawn into a small buffer whose pixel is one art pixel at his distance (TILT.lo), then blown up whole: so he is always

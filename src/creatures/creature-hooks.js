@@ -2,6 +2,7 @@
 // needs a line for it (no branch in reset, update, draw, the studio or the bestiary). What a creature's piece may carry:
 //   ord, qord            the order it is placed, updated and listed in (ord) and queued for drawing (qord), among the others
 //   place:{bog,forest}   lays its creatures out when that map is built (reset: foesPlace)
+//   nest(x,y)            makes one at a painted map's nest and returns it (src/outdoors/painted-play.js sets its territory and temper)
 //   queue(vis)           its draw.dq entries (drawn in the depth pass), called in qord
 //   foe:{list,live,at,hurt,r,splash,update}
 //                        a creature with its own list (list(): the array) that the flame, the blade, the bombs, the aim, the boosts,
@@ -28,7 +29,7 @@ function foeP(e){return kindP(e.kind).foe}
 function bogFoes(){const o=[];for(const p of crOrd())if(p.foe)for(const e of p.foe.list())o.push(e);return o}
 function bogFoeLive(e){return!e.pin&&!e.studio&&foeP(e).live(e)}/* one held for a picture is left alone */
 function bogFoeAt(e){return foeP(e).at(e)}
-function hurtBogFoe(e,d,bomb){const was=bogFoeLive(e);foeP(e).hurt(e,d,bomb);foeKillCheck(e,was)}
+function hurtBogFoe(e,d,bomb){const was=bogFoeLive(e);if(e.harmless===2)e.harmless=0/* calm till hurt */;foeP(e).hurt(e,d,bomb);foeKillCheck(e,was)}
 function bogFoeR(e){return foeP(e).r(e)}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
 function bogFoePlace(){foesPlace('bog')}

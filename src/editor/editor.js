@@ -122,10 +122,11 @@ function edMove(e){if(!ED.on)return;const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=
   if(D.piece){const p=D.piece,nx=Math.round(fx-D.dx),ny=Math.round(fy-D.dy);if((nx!==p.x||ny!==p.y)&&edInside(nx,ny)){if(!D.A){edPush();D.A=edOwn(p)}p.x=D.A.x=nx;p.y=D.A.y=ny;edDraw()}return}
   if(D.bmove){edBldMove(D,x,y);return}
   if(D.lpt!=null){const L=D.L,i=D.lpt,o=L.p[i-1]||L.p[i+1],q=edSnap8(o&&(o!==L.p[i])?o:null,fx,fy),c=L.p[i];if(q[0]!==c[0]||q[1]!==c[1]){if(!D.A){edPush();D.A=1}L.p[i]=q;edDraw()}return}
+  if(edPlMove(fx,fy,x,y))return;
   if(D.mark){if(edInside(x,y)){ED.doc[D.mark==='start'?'start':'supply']=[x+.5,y+.5];edDraw()}return}
   if(D.rect){D.x1=x;D.y1=y;edDraw();return}if(D.erase||D.paint&&ED.tool==='erase'){const p=edHit(fx,fy);if(p){edDelete(p);if(ED.sel===p)ED.sel=null;edChanged(1)}if(D.erase)return}
   if(D.paint&&(x!==D.lx||y!==D.ly)){edStamp(D.lx,D.ly,x,y);D.lx=x;D.ly=y;edDraw()}}
-function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.erase)return;if(D.bmove){if(D.A)edChanged();return}if(D.lpt!=null){if(D.A)edChanged();else edDraw();return}if(D.piece){if(D.A)edChanged(1);return}if(D.rect){if(D.up)D.up(D);else{const C=[];for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++){if(ED.tool==='erase')C.push([x,y]);else edSet(x,y)}if(C.length)edEraseAt(C)}}if(!D.pan&&!D.quiet)edChanged();else edDraw()}
+function edUp(){const D=ED.drag;if(!D)return;if(edPlUp())return;ED.drag=null;if(D.erase)return;if(D.bmove){if(D.A)edChanged();return}if(D.lpt!=null){if(D.A)edChanged();else edDraw();return}if(D.piece){if(D.A)edChanged(1);return}if(D.rect){if(D.up)D.up(D);else{const C=[];for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++){if(ED.tool==='erase')C.push([x,y]);else edSet(x,y)}if(C.length)edEraseAt(C)}}if(!D.pan&&!D.quiet)edChanged();else edDraw()}
 /* a map played from the editor: P goes back to it; Esc pauses as in any game (the gear page, whose menu has the way back too), and once he's dead goes back */
 const edPlaying=()=>ED.play&&!!window.EDMAP&&state!=='title';
 function edKey(e){if(!ED.on){if(edPlaying()&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&(e.key.toLowerCase()==='p'||e.key==='Escape'&&state!=='play'&&state!=='paused')){e.preventDefault();e.stopImmediatePropagation();edBack()}return}
