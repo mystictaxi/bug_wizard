@@ -227,6 +227,7 @@ outdoors/tower-inside.js
 creatures/salamander.js
 creatures/beetle-mount.js
 creatures/eye-roller.js
+creatures/proto.js
 creatures/undead/skull-chain.js
 creatures/undead/skull-burp.js
 creatures/centipede-sprite.js
@@ -265,5 +266,6 @@ editor/ed-buildings.js
 editor/ed-area.js
 editor/ed-play.js
 editor/ed-check.js
+modes/arena.js
 debug/frame-guard.js
 core/boot.js

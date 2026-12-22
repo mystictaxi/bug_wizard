@@ -4,7 +4,7 @@
    He keeps his life, poison, cure kits, mana, bombs and keys across the change. */
 const DTR={on:0,ph:'',t:0,d:null,f:0},DTR_K={OUT:.7/* the world goes out */,OPEN:.35/* then the door starts to swing and he starts to turn */,TURN:.09/* a facing a step */,HOLD:.55/* after the swing, in the dark */,IN:1.1/* the interior comes in */,STEPS:5};
 const DTR_MAP={crypt:{CRYPTFORCE:1},forest:{FORESTFORCE:1},tower:{TWRFORCE:1},bog:{CRAGFORCE:1}};
-const DTR_MAPS=/(^|[#&])(forest|approach|crags?|bog|turtle|tower|crypt|upgrades|court)\b/;
+const DTR_MAPS=/(^|[#&])(forest|approach|crags?|bog|turtle|tower|crypt|upgrades|arena|court)\b/;
 function dtrGo(d){if(DTR.on||state!=='play')return;Object.assign(DTR,{c0:null,on:1,ph:'out',t:0,d,to:d.to,from:null,face:6,f:0,opened:0,turnT:0});d.hold=1;d.step=WK.use&&WK.maps[d.to]&&wkKey()?.075:.17/* into a kept map: a brisk swing, nothing to wait for */;P.vx=P.vy=0;burnHeld=false;introT=Math.max(introT,.2)}
 /* back out the way you came (an interior's entrance notch, L1.leave): he stands in it facing south and takes Action; the world goes out round him,
    then the map he came from comes in, him just outside the doors he went in by, facing south down their steps */

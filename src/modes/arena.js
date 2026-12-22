@@ -1,0 +1,99 @@
+// ---- the monster arena (#arena, the title's Monster arena button): one bare hall (levels/arena.json), every piece of gear in the bag (Esc: the gear
+// page), and a panel (B, or the button at the top) that puts any creature in it, or one made from your own picture (src/creatures/proto.js).
+// It is a kind of upgrade room (UPGM, with arena on it), so it takes that room's gear, lights and quiet map. The game holds still while the panel is up.
+const L1AR=levelIn(/*@JSON levels/arena.json@*/);
+function ARENA(){return!!(UPGM&&UPGM.arena)}
+const ARN={on:false,tab:'fight',n:1,again:true,safe:false,dark:false,wave:[],wT:0,t0:0,lost:0,hp:0,sel:null,msg:''};
+/* what can be put in: [id, name, how]. how: a small bug's kind (s:), a big one's (b:), or a creature with its own list */
+const ARN_KINDS=[
+  ['In the game',[['slick','Mite','s'],['milli','Millipede','s'],['gmilli','Forest centipede','s'],['helm','Helm bug','s'],['pill','Pill bug','s'],['slug','Slime slug','s'],['moth','Ember moth','s'],['ghop','Grasshopper','s'],['ghoul','Ghoul'],['dfly','Dragonfly'],['sala','Giant salamander'],['roll','Eyeball rollers (a pair)']]],
+  ['Cut or shelved',[['big','Big mite','s'],['sticky','Sticky grub','s'],['acid','Fume tick','s'],['ram','Ram bug','s'],['ebat','Eye bat'],['spider','Spider','b'],['beetle','Rhino beetle','b'],['bomber','Bombardier','b'],['skull','Skull crab','b'],['centipede','Centipede','b']]]];
+const ARN_HOW={};for(const[,L]of ARN_KINDS)for(const k of L)ARN_HOW[k[0]]=k;
+/* a free spot to put one: 5 to 8 tiles from him, on the floor, clear of the rest */
+function arenaSpot(cx,cy){const[x,y,w,h]=upgRect();for(let i=0;i<200;i++){const a=Math.random()*6.283,r=cx!=null?rnd(.6,1.6+i*.02):rnd(5,8),px=(cx??P.x)+Math.cos(a)*r,py=(cy??P.y)+Math.sin(a)*r;if(px<x+1.5||px>x+w-1.5||py<y+1.5||py>y+h-1.5||isSolid(Math.floor(px),Math.floor(py))||Math.hypot(px-P.x,py-P.y)<4)continue;return[px,py]}return[x+w/2,y+4]}
+function arenaPut(id,at){const[x,y]=at||arenaSpot();
+  if(id[0]==='@'){const d=(PRL||[]).find(q=>q.id===id.slice(1));if(d)protoSpawn(d,x,y);return}
+  const K=ARN_HOW[id];if(!K)return;
+  if(K[2]==='s'){spawnSmall(id,x,y,null);return}
+  if(K[2]==='b'){spawnBoss({fx:x,fy:y,bossN:0,rampZ:0,state:'arena',cells:null,arena:1},id);return}
+  if(id==='ghoul')ghouls.push({x,y,st:'walk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:rnd(0,.8),fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});
+  else if(id==='dfly'||id==='ebat'){const bat=id==='ebat';dflies.push({kind:'dfly',x,y,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:bat?{get x(){return P.x},get y(){return P.y},r:3}/* it has no fountain here: you are its perch, so it never goes home */:null,st:'stalk',k:0,T:rnd(.2,1),hp:bat?EB.HP:DF.HP,max:bat?EB.HP:DF.HP,flash:0,cd:rnd(.4,2),ph:Math.random()*6.283,tx:null,ty:null,...(bat?{bat:1}:{})})}
+  else if(id==='sala')salas.push({kind:'sala',x,y,h:Math.random()*6.283,st:'crawl',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:.6,fr:0,sd:1,bt:rnd(1,4)});
+  else if(id==='roll'){const ph=Math.random()*6.283,g='a'+Math.random(),pr={ph,t:-1,cx:x,cy:y,hx:x,hy:y,at:0};for(const s of[0,1]){const a=ph+s*Math.PI;rollers.push({kind:'roll',x:x+Math.cos(a)*1.4,y:y+Math.sin(a)*1.4,x0:x,y0:y,h:Math.random()*6.283,st:'sleep',k:0,fr:0,hp:RL.HP,max:RL.HP,flash:0,cd:0,vx:0,vy:0,g,sl:s,pr,ram:0,rc:0})}}}
+/* put n of one in, together if they are a pack, and remember them for the next round */
+function arenaAdd(id,n){const pack=n>3?arenaSpot():null;for(let i=0;i<n;i++)arenaPut(id,pack&&arenaSpot(pack[0],pack[1]));const w=ARN.wave.find(q=>q[0]===id);if(w)w[1]+=n;else ARN.wave.push([id,n]);if(!ARN.t0){ARN.t0=t;ARN.lost=0}ARN.wT=0}
+function arenaLive(){return mites.filter(m=>!m.dead).length+beetles.filter(b=>!b.dead).length+foes.filter(f=>!f.dead).length+cents.filter(c=>!c.dead).length+ghouls.filter(g=>g.st!=='die').length+bogFoes().filter(e=>bogFoeLive(e)).length}
+function arenaClear(){mites=[];beetles=[];foes=[];cents=[];ghouls=[];for(const p of crOrd())if(p.foe)p.foe.list().length=0;webs=[];globs=[];prShots=[];wallBugs=[];P.gheld=null;P.gx=[];P.webbed=0;ARN.t0=0;ARN.wT=0}
+/* a new round of the same */
+function arenaRound(){const W0=ARN.wave;ARN.wave=[];arenaClear();for(const[id,n]of W0)arenaAdd(id,n)}
+function arenaStart(){arenaClear();ARN.wave=[];ARN.hp=P.hp;protoAll().then(()=>{for(const d of PRL)protoSprite(d);if(ARN.on)arenaDraw()});arenaUI();arenaOpen(true)}
+/* each frame: the fight's clock and what it cost you; the round again once it is won */
+function arenaTick(dt){if(P.hp<ARN.hp)ARN.lost+=ARN.hp-P.hp;ARN.hp=P.hp;if(!ARN.wave.length||arenaLive())return;
+  if(ARN.t0){showBanner('CLEARED',(t-ARN.t0).toFixed(1)+' s · '+(Math.round(ARN.lost*10)/10)+' life lost','#a0d078');ARN.t0=0;ARN.wT=2.4;P.hp=ARN.hp=P.max;return}
+  if(ARN.again&&ARN.wT>0&&(ARN.wT-=dt)<=0)arenaRound()}
+/* down: no game over here, he is back on his feet in the middle and the round starts again */
+function arenaDeath(){if(!ARENA())return false;if(ARN.safe){P.hp=ARN.hp=P.max;return true}const s=ARN.t0?(t-ARN.t0).toFixed(1)+' s':'';arenaClear();P.hp=ARN.hp=P.max;P.x=L1.start[0];P.y=L1.start[1];P.vx=P.vy=0;P.inv=1.5;camX=P.x;camY=P.y;sfx('lose');showBanner('DOWN',s,'#e0603a');if(ARN.again)ARN.wT=2.4;return true}
+/* the game waits while the panel is up */
+function arenaHeld(){return ARN.on&&ARENA()&&state==='play'}
+// ---- the panel
+const ARN_CSS=`#arnB,#arn{font:13px/1.35 Inter,system-ui,sans-serif;color:#d8dae2}#arnB{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:7;background:#1a1c22e0;border:1px solid #3a3f50;border-radius:8px;padding:6px 12px;cursor:pointer}
+#arn{position:absolute;right:8px;top:8px;bottom:8px;width:min(330px,calc(100% - 16px));z-index:8;background:#1a1c22f4;border:1px solid #3a3f50;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;box-sizing:border-box}#arn[hidden],#arnB[hidden]{display:none}
+#arn button,#arn select,#arn input[type=text]{background:#262a35;color:#e4e6ee;border:1px solid #3a3f50;border-radius:5px;padding:6px 9px;font:inherit;cursor:pointer}#arn button.on{border-color:#c9a14a;color:#f2d68a}#arn button.go{position:static;margin:0;background:#3a2c14;border-color:#c9a14a;color:#f2d68a;font-weight:600}#arn button:focus-visible{outline:2px solid #c9a14a}
+#arn .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#arn .grow{flex:1}#arn b.h{color:#c9b8a0}#arn .note{margin:0;color:#8b90a4;font-size:12px}#arn .grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}#arn .grid button{text-align:left}
+#arn .sl{display:grid;grid-template-columns:78px 1fr 74px;gap:8px;align-items:center}#arn .sl input{width:100%;min-width:0}#arn .sl i{font-style:normal;color:#8b90a4;font-size:12px}#arn canvas{image-rendering:pixelated;background:#0b0d1c;border-radius:5px;width:100%}
+#arn .pics{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#arn .pics button{padding:3px;font-size:10px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px}#arn .pics img,#arn .pics span{width:40px;height:40px;object-fit:contain;display:flex;align-items:center;justify-content:center;font-size:18px;color:#8b90a4}#arn .msg{color:#ffc070}`;
+function arenaUI(){if(document.getElementById('arn'))return;const s=document.createElement('style');s.textContent=ARN_CSS;document.head.appendChild(s);const st=document.getElementById('stage'),b=document.createElement('button'),d=document.createElement('div');b.id='arnB';b.textContent='Monsters (B)';d.id='arn';d.hidden=true;st.append(b,d);
+  b.addEventListener('click',()=>{b.blur();arenaOpen(!ARN.on)});d.addEventListener('click',arenaClick);d.addEventListener('input',arenaInput);d.addEventListener('dragover',e=>e.preventDefault());d.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f&&ARN.sel)arenaPic(ARN.slot||arenaSlot0(),f)});
+  setInterval(()=>{b.hidden=!ARENA()||state!=='play'||ARN.on;d.hidden=!arenaHeld();if(!d.hidden&&ARN.sel)arenaPrev()},100)}
+function arenaOpen(v){ARN.on=v;keys.clear();burnHeld=swHeld=false;if(mouse)mouse.held=mouse.l=mouse.r=0;const el=document.getElementById('arn');if(!el)return;el.hidden=!v;document.getElementById('arnB').hidden=v;if(v)arenaDraw();else frame.last=performance.now()}
+/* keys: B opens and shuts it; while it is up none of them reach the game */
+addEventListener('keydown',e=>{if(!ARENA()||state!=='play'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),txt=e.target&&e.target.closest&&e.target.closest('input[type=text]');if(k==='b'&&!txt&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();arenaOpen(!ARN.on);return}if(!ARN.on)return;e.stopImmediatePropagation();if(k==='escape'){e.preventDefault();arenaOpen(false)}},true);
+function arenaDraw(){const el=document.getElementById('arn');if(!el)return;const top=el.scrollTop,T=ARN.tab;el.innerHTML=`<div class="row"><button data-a="tab" data-v="fight" class="${T==='fight'?'on':''}">Fight</button><button data-a="tab" data-v="make" class="${T==='make'?'on':''}">Make a monster</button><span class="grow"></span><button data-a="close" class="go">Play (B)</button></div>${ARN.msg?`<div class="msg">${edEsc(ARN.msg)}</div>`:''}`+(T==='fight'?arenaFight():ARN.sel?arenaMake():arenaMine());el.scrollTop=top;if(ARN.sel&&T==='make')arenaPrev()}
+function arenaFight(){const w=ARN.wave.map(([id,n])=>n+' × '+(id[0]==='@'?((PRL||[]).find(q=>q.id===id.slice(1))||{name:'?'}).name:ARN_HOW[id][1])).join(', '),btn=(id,n)=>`<button data-a="add" data-v="${edEsc(id)}">${edEsc(n)}</button>`;
+  return`<div class="row"><span>How many</span>${[1,3,5,10,20].map(n=>`<button data-a="n" data-v="${n}" class="${ARN.n===n?'on':''}">${n}</button>`).join('')}</div>
+  <p class="note">Click a monster to put it in, then Play. Esc while playing opens your gear: every ring and stone is in the bag.</p>
+  <div class="row"><span class="grow"><b class="h">In the arena:</b> ${edEsc(w||'nothing')}</span></div><div class="row"><button data-a="round">Restart fight</button><button data-a="clear">Clear</button></div>
+  <label><input type="checkbox" data-c="again"${ARN.again?' checked':''}> Bring them back when the fight ends</label><label><input type="checkbox" data-c="safe"${ARN.safe?' checked':''}> I can't die</label><label><input type="checkbox" data-c="dark"${ARN.dark?' checked':''}> Dark: only my torch</label>
+  <b class="h">Yours</b><div class="grid">${(PRL||[]).map(d=>btn('@'+d.id,d.name)).join('')}<button data-a="new">+ Make one</button></div>
+  ${ARN_KINDS.map(([h,L])=>`<b class="h">${h}</b><div class="grid">${L.map(k=>btn(k[0],k[1])).join('')}</div>`).join('')}`}
+function arenaMine(){return`<p class="note">Upload a picture and it becomes a rough monster you can fight.</p><div class="row"><button data-a="new" class="go">+ New monster</button><button data-a="load">Load a file…</button></div><div class="grid">${(PRL||[]).map(d=>`<button data-a="edit" data-v="${d.id}">${edEsc(d.name)}</button>`).join('')}</div>`}
+const arenaSlot0=()=>ARN.sel.view==='side'?'E':'S';
+/* the sliders: key, name, low, high, step, what it reads */
+const ARN_SL=[['tall','Size',10,110,1,v=>(v/31).toFixed(1)+'× Worb'],['hp','Life',1,300,1,v=>Math.ceil(v/swordDmg())+(v>swordDmg()?' sword hits':' sword hit')],['dmg','Damage',.5,8,.5,v=>v+' of '+P.max],['sp','Speed',.5,9,.1,v=>v+(v<3?' slow':v<5?' steady':' fast')],['cut','Background',0,1,.05,v=>v?'cut '+Math.round(v*100)+'%':'keep all']];
+function arenaMake(){const d=ARN.sel,s0=arenaSlot0();return`<div class="row"><button data-a="back">‹ All</button><input type="text" data-f="name" value="${edEsc(d.name)}" maxlength="40" class="grow" style="min-width:0"></div>
+  <canvas id="arnC" width="300" height="130"></canvas>
+  <label class="row">The picture shows its <select data-f="view"><option value="front"${d.view==='front'?' selected':''}>front</option><option value="side"${d.view==='side'?' selected':''}>side, facing right</option></select></label>
+  <div class="row"><button data-a="pic" data-v="${s0}" class="go">${d.img[s0]?'Change picture…':'Upload a picture…'}</button>${d.img[s0]?`<button data-a="flip" data-v="${s0}">Flip it</button>`:''}</div>
+  <p class="note">One picture is enough. ${d.view==='side'?'Facing left? Press Flip it.':'It gets turned for the other directions.'} Best: the whole creature on a plain or see-through background.</p>
+  <details${ARN.more?' open':''} data-d="more"><summary>More angles (optional)</summary><p class="note">Click a box to give that angle its own picture, facing right. Click a filled one to remove it.</p><div class="pics">${PR_ROWS.map(k=>`<button data-a="slot" data-v="${k}">${d.img[k]?`<img src="${d.img[k]}" alt="">`:'<span>+</span>'}${PR_VIEW[k]}</button>`).join('')}</div></details>
+  ${ARN_SL.map(([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]}"><i data-o="${k}">${f(d[k])}</i></label>`).join('')}
+  <label class="row">Moves like a <select data-f="beh">${Object.keys(PRB).map(k=>`<option value="${k}"${d.beh===k?' selected':''}>${PRB[k].nm}</option>`).join('')}</select></label><p class="note" id="arnD">${PRB[d.beh].d}</p>
+  <div class="row"><button data-a="try" class="go"${Object.keys(d.img).length?'':' disabled'}>Fight it</button><button data-a="dup">Copy</button><button data-a="file">Save to a file</button><button data-a="del">Delete</button></div>`}
+/* the picture as it will look: standing beside Worb at the same scale, turning through the eight facings */
+function arenaPrev(){const c=document.getElementById('arnC'),d=ARN.sel;if(!c||!d)return;const g=c.getContext('2d'),sp=protoSprite(d),L={base:0,rx:0,ry:0,warm:0};g.fillStyle='#0b0d1c';g.fillRect(0,0,c.width,c.height);const u=Math.max(1,Math.min(3,Math.floor(118/Math.max(34,d.tall+2))));gearWorb(g,48,122,u);
+  if(!sp){g.fillStyle='#8b90a4';g.font='13px Inter,sans-serif';g.fillText(Object.keys(d.img).length?'working…':'no picture yet',130,70);return}
+  const f=[0,1,2,3,4,-3,-2,-1][Math.floor(performance.now()/700)%8],a=protoArt(sp,f,f<0?-1:1,L);g.imageSmoothingEnabled=false;g.drawImage(a,Math.round(195-a.width*u/2),122-a.height*u,a.width*u,a.height*u)}
+/* a change to the one being made: kept a moment later, and worn at once by any already in the arena */
+function arenaKeep(){const d=ARN.sel;clearTimeout(ARN.kT);ARN.kT=setTimeout(()=>protoSave(d).then(ok=>{if(!ok)arenaMsg("This browser wouldn't keep it: use Save to a file")}),300);for(const e of protos)if(e.def===d){e.hp=e.max=d.hp;e.z=(PRB[d.beh]||PRB.walk).z||0;e.st='go'}}
+function arenaMsg(s){ARN.msg=s;if(ARN.on)arenaDraw();clearTimeout(ARN.mT);if(s)ARN.mT=setTimeout(()=>arenaMsg(''),5000)}
+function arenaPick(accept){return new Promise(res=>{const f=document.createElement('input');f.type='file';f.accept=accept;f.onchange=()=>res(f.files[0]||null);f.click()})}
+function arenaPic(slot,f){const d=ARN.sel;return protoFile(f).then(u=>{if(!u){arenaMsg("That file isn't a picture the browser can read");return}d.img[slot]=u;delete d.flip[slot];if(d.name==='New monster')d.name=f.name.replace(/\.\w+$/,'').replace(/[-_]+/g,' ').slice(0,40)||d.name;ARN.slot=null;arenaKeep();if(ARN.on)arenaDraw()})}
+function arenaSel(d){ARN.sel=d;ARN.slot=null;ARN.tab='make';ARN.more=false;arenaDraw()}
+function arenaClick(e){const b=e.target.closest('[data-a]'),v=b&&b.dataset.v,d=ARN.sel;if(e.target.closest('summary')){ARN.more=!ARN.more;return}if(!b)return;const A=b.dataset.a;
+  if(A==='close')arenaOpen(false);else if(A==='tab'){ARN.tab=v;arenaDraw()}else if(A==='n'){ARN.n=+v;arenaDraw()}
+  else if(A==='add'){arenaAdd(v,ARN.n);arenaDraw()}else if(A==='clear'){arenaClear();ARN.wave=[];arenaDraw()}else if(A==='round'){arenaRound();P.hp=ARN.hp=P.max;arenaOpen(false)}
+  else if(A==='new'){const q=protoNew();PRL=PRL||[];PRL.push(q);arenaSel(q)}else if(A==='edit')arenaSel(PRL.find(q=>q.id===v));else if(A==='back'){ARN.sel=null;arenaDraw()}
+  else if(A==='pic')arenaPick('image/*').then(f=>f&&arenaPic(v,f));
+  else if(A==='slot'){if(d.img[v]){delete d.img[v];delete d.flip[v];arenaKeep();arenaDraw()}else arenaPick('image/*').then(f=>f&&arenaPic(v,f))}
+  else if(A==='flip'){d.flip[v]=d.flip[v]?0:1;arenaKeep()}
+  else if(A==='try'){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;arenaAdd('@'+d.id,ARN.n);arenaOpen(false)}
+  else if(A==='dup'){const q=JSON.parse(JSON.stringify(d));q.id=protoNew().id;q.name=(d.name+' copy').slice(0,40);PRL.push(q);arenaSel(q);arenaKeep()}
+  else if(A==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Really delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return}clearTimeout(ARN.kT);protos=protos.filter(q=>q.def.id!==d.id);ARN.wave=ARN.wave.filter(w=>w[0]!=='@'+d.id);ARN.sel=null;protoDel(d.id).then(arenaDraw)}
+  else if(A==='file')edSaveFile((d.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')||'monster')+'.monster.json',JSON.stringify(d));
+  else if(A==='load')arenaPick('.json,application/json').then(f=>f&&f.text()).then(s=>{if(!s)return;let q=null;try{q=arenaRead(JSON.parse(s))}catch(err){}if(!q){arenaMsg("That isn't a saved monster");return}PRL=PRL||[];PRL.push(q);arenaSel(q);arenaKeep()})}
+/* a monster's file read back in: only what a monster has, each in its range */
+function arenaRead(o){if(!o||typeof o!=='object'||!o.img)return null;const q=protoNew();q.name=String(o.name||q.name).slice(0,40);q.view=o.view==='side'?'side':'front';if(PRB[o.beh])q.beh=o.beh;for(const[k,,a,b]of ARN_SL)if(isFinite(+o[k]))q[k]=clamp(+o[k],a,b);for(const k of PR_ROWS){const u=o.img[k];if(typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)){q.img[k]=u;if(o.flip&&o.flip[k])q.flip[k]=1}}return Object.keys(q.img).length?q:null}
+function arenaInput(e){const T=e.target,d=ARN.sel;if(T.dataset.c){ARN[T.dataset.c]=T.checked;return}if(!d)return;
+  if(T.dataset.s){const S=ARN_SL.find(q=>q[0]===T.dataset.s);d[S[0]]=+T.value;const o=document.querySelector('#arn [data-o="'+S[0]+'"]');if(o)o.textContent=S[5](d[S[0]]);arenaKeep()}
+  else if(T.dataset.f==='name'){d.name=T.value;arenaKeep()}else if(T.dataset.f==='beh'){d.beh=T.value;const n=document.getElementById('arnD');if(n)n.textContent=PRB[d.beh].d;arenaKeep()}
+  else if(T.dataset.f==='view'){const a=arenaSlot0();d.view=T.value;const b=arenaSlot0();if(d.img[a]&&!d.img[b]){d.img[b]=d.img[a];d.flip[b]=d.flip[a];delete d.img[a];delete d.flip[a]}arenaKeep();arenaDraw()}}
