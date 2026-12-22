@@ -4,20 +4,23 @@
 // one row per level, drawn by the ledges' own art (stacked taller for a bigger drop, tapering at its ends); every other edge (the sides, the
 // north lip) is a ragged crag line on the floor. A ramp is a way up a one-level step: painted over the face (or its lip), it opens that column.
 const PMH={cutBorrow:0/* 1: a swept-off corner shows the lower neighbour's ground; 0 (Gage, 'black corners'): it keeps its own, the 3D face curving round it (tilt-gl tglSub) */,slopes:0/* 1 brings the east/west scree slopes back */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
-const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return v%10},pmRampAt=(G,k)=>G.pL&&G.pL.h&&G.pL.h[k]>=10;
+/* layer h's values: levels 0..5 as they always were (0..5, a ramp +10: 10..15), levels 6..10 (Gage, Dec 21: up to 10) as 20..24 and their ramps 30..34,
+   so old maps read the same */
+const PMH_MAX=10,pmHL=v=>v<10?v:v<20?v-10:v<30?v-14:v-24,pmHR=v=>v>=10&&v<20||v>=30,pmHV=(l,r)=>l<=5?l+(r?10:0):l+(r?24:14);
+const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return pmHL(v)},pmRampAt=(G,k)=>G.pL&&G.pL.h&&pmHR(G.pL.h[k]);
 // ONE HEIGHT TRUMPS WHAT'S BEHIND IT (Gage, Dec 21): the strip a plateau hides in tilt, as many rows north of it as its level, is base ground:
 // any lower height or ramp painted there plays as the ground beyond it (pmBehindLv; the editor hatches it). Mask of those cells, from the painted levels as they stand.
 function pmBehind(A,Wd,Hd){const M=new Uint8Array(A.length),Hn=A.length/Wd;
   
-  for(let k=0;k<A.length;k++){const e=A[k]%10;if(!e)continue;const x=k%Wd,y=(k/Wd)|0;
-  for(let r=1;r<=e&&y-r>=0;r++){const q=x+(y-r)*Wd;if(A[q]%10<e&&A[q])M[q]=1}}return M}
+  for(let k=0;k<A.length;k++){const e=pmHL(A[k]);if(!e)continue;const x=k%Wd,y=(k/Wd)|0;
+  for(let r=1;r<=e&&y-r>=0;r++){const q=x+(y-r)*Wd;if(pmHL(A[q])<e&&A[q])M[q]=1}}return M}
 // what a hidden cell becomes: the ground beyond the strip (the first cell north of it that shows), never above the plateau that hides it. Behind a
 // plateau's back edge that's base ground; a lower step tucked between higher ones fills up level with them (no pit left inside a stepped plateau)
-function pmBehindLv(A,Wd,M,k){const x=k%Wd;let y=(k/Wd|0),f=0;for(let r=1;r<=5&&y+r<A.length/Wd;r++){const v=A[x+(y+r)*Wd]%10;if(!M[x+(y+r)*Wd]&&v>A[k]%10)f=Math.max(f,v)}
-  while(y>=0&&M[x+y*Wd])y--;const n=y>=0?A[x+y*Wd]%10:0;return Math.min(n,f)}
-function pmBehindFix(A,Wd){const M=pmBehind(A,Wd,A.length/Wd),O=A.slice();for(let k=0;k<A.length;k++)if(M[k])A[k]=pmBehindLv(O,Wd,M,k);return M}
+function pmBehindLv(A,Wd,M,k){const x=k%Wd;let y=(k/Wd|0),f=0;for(let r=1;r<=PMH_MAX&&y+r<A.length/Wd;r++){const v=pmHL(A[x+(y+r)*Wd]);if(!M[x+(y+r)*Wd]&&v>pmHL(A[k]))f=Math.max(f,v)}
+  while(y>=0&&M[x+y*Wd])y--;const n=y>=0?pmHL(A[x+y*Wd]):0;return Math.min(n,f)}
+function pmBehindFix(A,Wd){const M=pmBehind(A,Wd,A.length/Wd),O=A.slice();for(let k=0;k<A.length;k++)if(M[k])A[k]=pmHV(pmBehindLv(O,Wd,M,k),0);return M}
 function pmFlatBehind(G){const A=G.pL&&G.pL.h;if(A)pmBehindFix(A,W)}
-function pmHasH(G){const A=G.pL&&G.pL.h;if(!A)return false;for(let k=0;k<A.length;k++)if(A[k]%10)return true;return false}
+function pmHasH(G){const A=G.pL&&G.pL.h;if(!A)return false;for(let k=0;k<A.length;k++)if(pmHL(A[k]))return true;return false}
 function pmLedges(G,rx,ry,rw,rh,mark){const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[],cols=[];
   for(let k=0;k<N;k++)E[k]=pmLv(G,k);
   // each south drop, a column at a time: its lip row, the face's height (the drop, cut short where the lower ground changes level again), a ramp

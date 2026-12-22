@@ -12,7 +12,7 @@ function pmVisF(x,y){const G=gard,F=pmF(x,y);if(!G.visV)return F;const fx=x-.5,f
   return Math.max(F,(V[k]*(1-u)+V[k+1]*u)*(1-v)+(V[k+W]*(1-u)+V[k+W+1]*u)*v)}
 // before the trees: the cliff edge's heights go into the height layer; fences and bridges are laid (nothing else stands on them)
 function pmLinesLay(G,rn,mark){const es=G.pL.es;
-  if(es&&es.some(v=>v===1)){const h=G.pL.h||(G.pL.h=new Uint8Array(N));for(let k=0;k<N;k++){if(es[k]!==1||G.pz[k])continue;const x=k%W,y=(k/W)|0;let m=0;for(let b=-6;b<=6;b++)for(let a=-6;a<=6;a++){const q=x+a+(y+b)*W;if(q>=0&&q<N&&G.pz[q]&&es[q]!==1)m=Math.max(m,h[q]%10)}h[k]=Math.min(5,m+PML.cliff)}}
+  if(es&&es.some(v=>v===1)){const h=G.pL.h||(G.pL.h=new Uint8Array(N));for(let k=0;k<N;k++){if(es[k]!==1||G.pz[k])continue;const x=k%W,y=(k/W)|0;let m=0;for(let b=-6;b<=6;b++)for(let a=-6;a<=6;a++){const q=x+a+(y+b)*W;if(q>=0&&q<N&&G.pz[q]&&es[q]!==1)m=Math.max(m,pmHL(h[q]))}h[k]=pmHV(Math.min(5,m+PML.cliff),0)}}
   if(es&&es.some(v=>v===2)){const wi=2+FLOORK.indexOf('water');G.wet=G.wet||new Uint8Array(N);for(let k=0;k<N;k++)if(es[k]===2&&!G.pz[k]){flOv[k]=wi;G.wet[k]=1;G.grass[k]=0;if(!solid[k])solid[k]=11}}
   G.fen=[];G.brg=new Uint8Array(N);G.brgs=[];
   for(const Ln of G.pm.lines||[]){if(!Ln.p||Ln.p.length<2)continue;const T=pmTiles(Ln.p);
