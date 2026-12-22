@@ -239,6 +239,8 @@ def frame(v,col,q,ts=(0,0),bare=False):
         cb=PACK[int(col[-1])] if 'walk' in col else 0;tb=[(x,y-bob+cb,c) for x,y,c in tp];gp=grip(tb,*ts)
         if v=='S' and q<0:tube(cell,(21,14-bob+cb),(gp[0]+1,gp[1]-1),4,False)   # turned toward his left, the torch carried across to his middle: its sleeve comes with it from his shoulder
         stamp(cell,tb,*ts);hand_ball(cell,*gp)   # a diagonal carries the torch part way to where the side view holds it
+    far=v=='E' and not cast   # facing right his torch hand is the far one: the torch goes behind his beard, only what sticks out past him shows
+    if far:carry()
     if v=='S' and q<0:   # turned toward his left, his back to the right: the pack shows past his shoulder, behind him (the side view's)
         cb=PACK[int(col[-1])] if 'walk' in col else 0;stamp(cell,BACKPACK,0,cb-bob)
     boots_and_body(cell,b,bob,V.get('split'),lifts,scis,drop,fx)
@@ -261,7 +263,7 @@ def frame(v,col,q,ts=(0,0),bare=False):
         shaft(cell,tp,tdx,tdy);stamp(cell,tp,tdx,tdy)
         if hp:hand_ball(cell,gx,gy)
         else:hand_ball(cell,*grip(tp,tdx,tdy))
-    else:carry()
+    elif not far:carry()
     return cell
 
 # the diagonals: turned 3 px (1 px read as the straight view), the torch carried part way toward the side view's (SW: half way, in front of him; NE: held out beside him, clear of his body)

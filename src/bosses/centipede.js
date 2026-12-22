@@ -64,7 +64,7 @@ function drawSwordFx(){drawCutFx();if(!(P.swordT>0))return;if(SWD()){/* the held
     const p=1-P.swordT/(P.swDur||SW_DUR),Q=swingPose(p),u=Math.max(1,Math.round(TS/16)),LB=3*MOD('blade')/* long blade: drawn 3 px longer a level */;
     if(!(Q.cut>0))return;const px=X(P.x),py=Y(P.y)-u*(3+9*Q.raise),n=Math.max(2,Math.ceil(Math.abs(Q.d*Q.cut)*20));
     ctx.save();for(let q=0;q<=n;q++){const f=q/n,ag=Q.aUp+Q.d*Q.cut*f,st=f>.7?0:f>.4?1:2;if(st===2&&q%2||Q.cut>.92&&st>0)continue;/* solid palette steps, the tail thinned to every other pixel (no soft alpha: the NES pass would eat it) */
-      const fs=.6+.4*Q.raise*(1-f);for(const[rr,c]of[[21+LB,['#fcfcfc','#bcbcbc','#787878'][st]],[19+LB,['#bcbcbc','#787878','#484850'][st]]]){const x=Math.round((px+Math.cos(ag)*rr*u)/u)*u,y=Math.round((py+Math.sin(ag)*rr*u*fs)/u)*u;ctx.fillStyle=c;ctx.fillRect(x,y,u,u)}}ctx.restore();return}
+      const fs=.6+.4*Q.raise*(1-f);const RR=WIZ()?Math.round(swordR()*16):21+LB/* the wizard: at the blade's real reach */;for(const[rr,c]of[[RR,['#fcfcfc','#bcbcbc','#787878'][st]],[RR-2,['#bcbcbc','#787878','#484850'][st]]]){const x=Math.round((px+Math.cos(ag)*rr*u)/u)*u,y=Math.round((py+Math.sin(ag)*rr*u*fs)/u)*u;ctx.fillStyle=c;ctx.fillRect(x,y,u,u)}}ctx.restore();return}
   {const p=1-P.swordT/.24,a0=P.swA-(P.swSweep?3.14:1.15),a1=a0+(P.swSweep?6.28:2.3)*Math.min(1,p*1.6),R=TS*swordR(),px=X(P.x),py=Y(P.y);ctx.save();ctx.globalCompositeOperation='lighter';
     ctx.strokeStyle=`rgba(255,250,235,${.75*(1-p)})`;ctx.lineWidth=TS*.22*(1-p*.5);ctx.lineCap='round';ctx.beginPath();ctx.arc(px,py,R*.85,a0,a1);ctx.stroke();
     ctx.strokeStyle=`rgba(200,220,255,${.4*(1-p)})`;ctx.lineWidth=TS*.08;ctx.beginPath();ctx.arc(px,py,R,a0,a1);ctx.stroke();ctx.restore();
