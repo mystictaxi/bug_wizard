@@ -121,7 +121,7 @@ function towerPlace(){for(const T of bogTowers)towerSolid(T,0);bogTowers=[];cons
 /* onto a floor: the ground floor keeps its walls solid; up above, you're held in by the edges (towerTick) */
 function towerLv(T,lv){T.lv=lv;P.onShell=T;towerSolid(T,lv===0?1:0)}
 /* dropping down a floor: through the caved-in top, or off the second floor's broken edge */
-function towerDrop(T,lv){towerLv(T,lv);hurtPlayer(1);sfx('thud');shake=Math.max(shake,.3);burst(P.x,P.y+.2,8,'#3c4170',2);if(lv===0)P.y=Math.max(P.y,T.y+TWR.WALK[0][0]+.05)}
+function towerDrop(T,lv){towerLv(T,lv);hurtPlayer(1,0);sfx('thud');shake=Math.max(shake,.3);burst(P.x,P.y+.2,8,'#3c4170',2);if(lv===0)P.y=Math.max(P.y,T.y+TWR.WALK[0][0]+.05)}
 function towerTick(dt){const T=bogTowers[0];if(!T)return;const[cx,cy]=towerC(T);if(P.lad&&P.lad.tw)return;
   if(P.onShell===T){if(P.fly||P.hp<=0){towerOff(T);return}const lv=T.lv??2,lx=P.x-T.x,ly=P.y-T.y;
     if(lv===0){if(!towerIn(T,P.x,P.y,0))towerOff(T);return}/* out through the broken front */

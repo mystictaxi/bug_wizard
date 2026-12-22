@@ -196,7 +196,7 @@ function bossBrain(dt){const B=BF;if(!B)return;if(B.openT&&t>=B.openT){B.openT=0
   if(c.rage>0)c.rage-=dt;
   // its mouth hurts whether it's lunging or not; linger there and it grabs you and flings you across the hall
   if(!c.throes){const sz=c.sz||1,mr=SEGR*sz*.9,mx=h.x+Math.cos(c.heading)*SEGR*sz*1.05,my=h.y+Math.sin(c.heading)*SEGR*sz*1.05,dm=Math.hypot(P.x-mx,P.y-my);
-    c.grabCd=(c.grabCd||0)-dt;c.biteCd=(c.biteCd||0)-dt;if(dm<mr+.35&&!P.grabbed&&!P.fly&&state==='play'){c.mouthT=(c.mouthT||0)+dt;c.mouth=2;if(c.biteCd<=0){c.biteCd=1.2;hurtPlayer(1)}if(c.mouthT>.9&&c.grabCd<=0)bfToss(c,3)}
+    c.grabCd=(c.grabCd||0)-dt;c.biteCd=(c.biteCd||0)-dt;if(dm<mr+.35&&!P.grabbed&&!P.fly&&state==='play'){c.mouthT=(c.mouthT||0)+dt;c.mouth=2;if(c.biteCd<=0){c.biteCd=1.2;hurtPlayer(1,h)}if(c.mouthT>.9&&c.grabCd<=0&&!guardStops(h))bfToss(c,3)}
     else c.mouthT=Math.max(0,(c.mouthT||0)-dt*2);
     {const sz=c.sz||1,rb=SEGR*sz+.35;let free=0;for(let q=0;q<8;q++){const a=q*.785;let ok=true;for(let r=.5;r<=3;r+=.5){const x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(isSolid(Math.floor(x),Math.floor(y))||bfHoleIn(x,y,0)||c.segs.some(sg=>!sg.hidden&&Math.hypot(sg.x-x,sg.y-y)<rb)){ok=false;break}}if(ok)free++}
       const trapped=free<=2&&Math.hypot(P.x-h.x,P.y-h.y)<4*sz&&!P.grabbed&&!P.fly&&state==='play';c.trapT=trapped?(c.trapT||0)+dt:Math.max(0,(c.trapT||0)-dt*2);if(c.trapT>.7&&c.grabCd<=0)bfToss(c,2)}}
@@ -206,9 +206,9 @@ function bossBrain(dt){const B=BF;if(!B)return;if(B.openT&&t>=B.openT){B.openT=0
   c.atkCd=(c.atkCd||0)-dt;
   c.tailCd=(c.tailCd||0)-dt;{const tl=c.segs[c.segs.length-1],dT=Math.hypot(P.x-tl.x,P.y-tl.y);
     if(!c.tail&&c.tailCd<=0&&dT<3.4&&!c.atk){c.tail={t:0,ph:'wind',a:Math.atan2(P.y-tl.y,P.x-tl.x)};sfx('charge')}
-    if(c.tail){const T=c.tail;T.t+=dt;if(T.ph==='wind'&&T.t>=.45){T.ph='strike';T.t=0;sfx('whoosh')}else if(T.ph==='strike'){const tx=tl.x+Math.cos(T.a)*1.3*(c.sz||1),ty=tl.y+Math.sin(T.a)*1.3*(c.sz||1);if(!T.hit&&Math.hypot(P.x-tx,P.y-ty)<1.25*(c.sz||1)){T.hit=true;hurtPlayer(2);P.webbed=Math.max(P.webbed||0,.55);P.vx=P.vy=0;shake=Math.max(shake,.45);sfx('crack');txt(P.x,P.y-1.2,'CLAMPED!','#ff8a6a',20)}if(T.t>=.32){T.ph='rec';T.t=0}}else if(T.ph==='rec'&&T.t>=.4){c.tail=null;c.tailCd=rnd(2,3.2)}}}
+    if(c.tail){const T=c.tail;T.t+=dt;if(T.ph==='wind'&&T.t>=.45){T.ph='strike';T.t=0;sfx('whoosh')}else if(T.ph==='strike'){const tx=tl.x+Math.cos(T.a)*1.3*(c.sz||1),ty=tl.y+Math.sin(T.a)*1.3*(c.sz||1);if(!T.hit&&Math.hypot(P.x-tx,P.y-ty)<1.25*(c.sz||1)){T.hit=true;if(!hurtPlayer(2,tl)){P.webbed=Math.max(P.webbed||0,.55);P.vx=P.vy=0;shake=Math.max(shake,.45);sfx('crack');txt(P.x,P.y-1.2,'CLAMPED!','#ff8a6a',20)}}if(T.t>=.32){T.ph='rec';T.t=0}}else if(T.ph==='rec'&&T.t>=.4){c.tail=null;c.tailCd=rnd(2,3.2)}}}
   if(c.atk){const A=c.atk;A.t+=dt;if(A.ph==='wind'){c.mouth=2;c.bt={x:h.x+Math.cos(A.a)*.4,y:h.y+Math.sin(A.a)*.4,spd:.15};if(A.t>=.55){A.ph='lunge';A.t=0;sfx('roar');shake=Math.max(shake,.2)}}
-    else if(A.ph==='lunge'){c.mouth=A.t<.3?2:0;c.bt={x:h.x+Math.cos(A.a)*4,y:h.y+Math.sin(A.a)*4,spd:11};if(!A.hit&&Math.hypot(P.x-h.x,P.y-h.y)<SEGR*c.sz+.55){A.hit=true;hurtPlayer(3);c.mouth=0;sfx('gulp');txt(P.x,P.y-1.2,'CHOMP','#ff5a4a',20);P.vx+=Math.cos(A.a)*9;P.vy+=Math.sin(A.a)*9;shake=Math.max(shake,.5)}if(A.t>=.38){A.ph='rec';A.t=0}}
+    else if(A.ph==='lunge'){c.mouth=A.t<.3?2:0;c.bt={x:h.x+Math.cos(A.a)*4,y:h.y+Math.sin(A.a)*4,spd:11};if(!A.hit&&Math.hypot(P.x-h.x,P.y-h.y)<SEGR*c.sz+.55){A.hit=true;c.mouth=0;if(!hurtPlayer(3,h)){sfx('gulp');txt(P.x,P.y-1.2,'CHOMP','#ff5a4a',20)}P.vx+=Math.cos(A.a)*9;P.vy+=Math.sin(A.a)*9;shake=Math.max(shake,.5)}if(A.t>=.38){A.ph='rec';A.t=0}}
     else{c.bt={x:h.x+Math.cos(A.a),y:h.y+Math.sin(A.a),spd:1};if(A.t>=.55){c.atk=null;c.mouth=0;c.atkCd=c.rage>0?rnd(1.4,2):rnd(3,4.5)}}return}
   if(sees){if(c.bm!=='chase'&&c.bm)txt(h.x,h.y-1.3,'!','#ff5a4a',22);c.bm='chase';c.lost=0;c.last={x:P.x,y:P.y};const d=Math.hypot(h.x-P.x,h.y-P.y);
     if(d<6.5&&c.atkCd<=0){c.atk={ph:'wind',t:0,a:Math.atan2(P.y-h.y,P.x-h.x)};return}c.bt={x:P.x,y:P.y,spd:d>4.5?5*(c.rage>0?1.35:1):(c.rage>0?4.6:4.2)};if(d<5.5){c.mouth=Math.sin(t*15)>0?2:0;c.chompT=(c.chompT||0)-dt;if(c.chompT<=0){c.chompT=.27;sfx('eat');if(d<3)burst(h.x+Math.cos(h.a)*1.2,h.y+Math.sin(h.a)*1.2,3,'#8a5a5a',2)}}else c.mouth=0;return}
@@ -232,7 +232,7 @@ function bfGrabTick(c,dt){const G=c.grab,h=c.segs[0];G.t+=dt;c.bt={x:h.x+Math.co
   const[mx,my]=bfMouthPt(c);P.x=mx;P.y=my;P.vx=P.vy=0;const up=G.ph==='clamp'?G.t/.15*.5:G.ph==='hold'?.5+Math.min(1,G.t/.25)*.8:1.3;P.z=up+Math.sin(t*22)*.06}
 function bfFlyTick(dt){const F=P.fly;F.t+=dt;const f=Math.min(1,F.t/F.T),e=f;P.x=F.x0+(F.x1-F.x0)*e;P.y=F.y0+(F.y1-F.y0)*e;P.z=F.z0*(1-f)+4*F.h*f*(1-f);P.vx=P.vy=0;P.spin=(P.spin||0)+dt*14;
   if(Math.random()<dt*40)parts.push({x:P.x+rnd(-.15,.15),y:P.y-P.z+rnd(-.1,.1),vx:0,vy:0,life:.25,c:'rgba(200,190,170,.6)',s:.06});
-  if(f>=1){P.fly=null;P.z=0;P.spin=0;P.stagger=.3;P.inv=0;P.shield=0;hurtPlayer(F.dmg);sfx('thud');shake=Math.max(shake,.55);burst(P.x,P.y,22,'#6a5a4a',5);txt(P.x,P.y-1.2,'THROWN','#ff5a4a',20);
+  if(f>=1){P.fly=null;P.z=0;P.spin=0;P.stagger=.3;P.inv=0;P.shield=0;hurtPlayer(F.dmg,0);sfx('thud');shake=Math.max(shake,.55);burst(P.x,P.y,22,'#6a5a4a',5);txt(P.x,P.y-1.2,'THROWN','#ff5a4a',20);
     if(BF)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=Math.floor(P.x)+a,y=Math.floor(P.y)+b;if(furn[x+y*W]===FT.CHAIR)bfFling(x,y,Math.atan2(b,a))}}}
 function bfHoleOpen(){return BF&&BF.n&&(BF.state==='fight'||(BF.state==='build'&&BF.buildT/BOSS_BUILD>.5))}
 function bfHoleIn(x,y,pad){if(!bfHoleOpen())return false;const n=BF.n;return((x-n.fx)/(2.1+pad))**2+((y-n.fy)/(1.15+pad))**2<1}

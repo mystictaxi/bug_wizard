@@ -38,7 +38,7 @@ function twInTick(dt){if(!TWM||state!=='play'||DTR.on)return;twBombTick(dt);for(
     if(!best){TWIN.cd=.5;return}TWIN.s={w:best,ph:'wind',t:0,a:0,hit:0};best.dust=TWS.WIND;sfx('crack');return}
   s.t+=dt;const[sx,sy]=twSlitAt(s.w);
   if(s.ph==='wind'){if(Math.random()<dt*14)parts.push({x:sx+rnd(-.3,.3),y:sy+.1,vx:rnd(-.4,.4),vy:rnd(.2,.8),life:.5,c:'#3c4170',s:.05});s.a=clamp(Math.atan2(P.x-sx,P.y-sy),-TWS.AIM,TWS.AIM)/* locks on as it goes in */;if(s.t>=TWS.WIND){s.ph='stab';s.t=0;sfx('whoosh')}return}
-  if(s.ph==='stab'||s.ph==='hold'){const[tx,ty]=twTailTip(s);if(!s.hit){const vx=tx-sx,vy=ty-sy,L2=vx*vx+vy*vy||1,q=clamp(((P.x-sx)*vx+(P.y-sy)*vy)/L2,0,1);if(Math.hypot(P.x-sx-vx*q,P.y-sy-vy*q)<TWS.R){s.hit=1;hurtPlayer(TWS.DMG);const l=Math.hypot(vx,vy)||1;P.vx+=vx/l*6;P.vy+=vy/l*6;burst(P.x,P.y,8,'#8a1010',2)}}
+  if(s.ph==='stab'||s.ph==='hold'){const[tx,ty]=twTailTip(s);if(!s.hit){const vx=tx-sx,vy=ty-sy,L2=vx*vx+vy*vy||1,q=clamp(((P.x-sx)*vx+(P.y-sy)*vy)/L2,0,1);if(Math.hypot(P.x-sx-vx*q,P.y-sy-vy*q)<TWS.R){s.hit=1;hurtPlayer(TWS.DMG,{x:sx,y:sy});const l=Math.hypot(vx,vy)||1;P.vx+=vx/l*6;P.vy+=vy/l*6;burst(P.x,P.y,8,'#8a1010',2)}}
     if(s.ph==='stab'&&s.t>=TWS.STAB){s.ph='hold';s.t=0;sfx('thud');shake=Math.max(shake,.15);burst(tx,ty,6,'#3c4170',2)}else if(s.ph==='hold'&&s.t>=TWS.HOLD){s.ph='back';s.t=0}return}
   if(s.ph==='back'&&s.t>=TWS.BACK){TWIN.s=null;TWIN.cd=rnd(TWS.CD[0],TWS.CD[1])}}
 /* the slits: a tall narrow dark opening up the north wall's face, a lip of light stone round it; and the tail when it's in */

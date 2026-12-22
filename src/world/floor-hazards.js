@@ -30,5 +30,5 @@ function updateFloor(dt){
     if(Math.random()<dt*2)parts.push({x:i%W+Math.random(),y:((i/W)|0)+Math.random(),vx:rnd(-.2,.2),vy:-rnd(.6,1.3),life:.45,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.12});
     if(kd===0)continue;const tx=i%W,ty=(i/W)|0;
     for(const[dx,dy]of DIRS){const nx=tx+dx,ny=ty+dy;if(isSolid(nx,ny))continue;const j=nx+ny*W;if(fire[j]>0)continue;if(sticky[j]>.05||acid[j]>.1){ign[j]+=dt;if(ign[j]>=(acid[j]>.1?.3:.22))ignite(j,false)}}}}
-function hazard(rate,dt,why){if(P.shield>0)return;if(why!=='gas')sfx('sizzle');if(why==='acid'&&Math.random()<.35)fog.push({x:P.x+rnd(-.2,.2),y:P.y,vx:rnd(-.2,.2),vy:-rnd(.6,1.2),life:.6,max:.6,r:.1,c:'230,210,90'});hurtPlayer(1)}
+function hazard(rate,dt,why){if(P.shield>0)return;if(why!=='gas')sfx('sizzle');if(why==='acid'&&Math.random()<.35)fog.push({x:P.x+rnd(-.2,.2),y:P.y,vx:rnd(-.2,.2),vy:-rnd(.6,1.2),life:.6,max:.6,r:.1,c:'230,210,90'});hurtPlayer(1,0)}
 
