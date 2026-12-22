@@ -124,7 +124,7 @@ const CRG_FALL={};function crgFall(n,h,sd){const key=n+','+h+','+sd;if(CRG_FALL[
     for(const[x,y,w,ft]of SP)for(let q=0;q<w*5;q++){const a=fr2()*Math.PI,rr=fr2()*(ft?w*.9+1:w+2);P(x+Math.cos(a)*rr*(ft?1.3:1),y+(ft?fr2()*4-1:-Math.sin(a)*rr*.7),q%3?'#6a74c0':'#424c98')}
     fr.push(c)}return CRG_FALL[key]={fr,W0,H0,ox,oy}}
 function crgFallDraw(R,ci,l,dx,u){let n=1;while(R.wf.has(ci+n))n++;const A=crgFall(n,R.h,(R.sd+ci*977)%100000),c=A.fr[(Math.floor(t*10)+ci)%8],x=Math.round(dx)+(ci*16-A.ox)*u,y=Math.round(Y(l+1))-(A.oy+2)*u;
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,A.W0,A.H0,x,y,A.W0*u,A.H0*u);ctx.restore()}
+  /* lit like the rock beside it (propTone at its foot and top): drawn plain, the curtain stayed bright in the dark */gBlit(c,A.W0,A.H0,x,y,R.x0+ci+.5,l+1+R.h,0,R.h,false,.5)}
 // stones sunk in the water along every shore: thickest right at the edge, thinning out a tile or two in; each a rounded top just breaking the
 // surface (lit above, dark under), a dark wet ring round it at the waterline and a glint of the water's blue
 function crgShoreStones(Pl){const W0=Pl.W0,H0=Pl.H0,F=Pl.F,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0],c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;

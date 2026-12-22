@@ -166,7 +166,7 @@ function tfTuft(im,x,y,w,h,wx,wy){const iw=im.width,ih=im.height,sx=w/iw,sy=h/ih
   let E=im._ed;if(!E||E.b!==TFL.base){E=im._ed=document.createElement('canvas');E.b=TFL.base;E.width=iw+2;E.height=ih+1;const g=E.getContext('2d'),k=document.createElement('canvas');k.width=iw;k.height=ih;const kg=k.getContext('2d');kg.drawImage(im,0,0);kg.globalCompositeOperation='source-in';kg.fillStyle='#000';kg.fillRect(0,0,iw,ih);
     g.save();g.beginPath();g.rect(0,ih*(1-TFL.base),iw+2,ih*TFL.base+1);g.clip();for(const[a,b]of[[0,0],[2,0],[1,1]])g.drawImage(k,a,b);g.restore();g.drawImage(im,1,0)}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(E,x-sx,y,w+2*sx,h+sy);ctx.restore();
-  if(typeof LX!=='number'||LX<-100)return;const d=Math.hypot(LX-wx,LY-wy);if(d>TFL.rimR)return;const p=TILT.p,dir=(LX-wx)*p.cs+(LY-wy)*p.sn>0?1:-1;
+  if(typeof LX!=='number'||LX<-100||!gearOn('torch'))return/* no torch in hand, no rim */;const d=Math.hypot(LX-wx,LY-wy);if(d>TFL.rimR)return;const p=TILT.p,dir=(LX-wx)*p.cs+(LY-wy)*p.sn>0?1:-1;
   /* the warm rim on the side facing the flame, baked once per picture, side and fade step. It fades with distance pixel by pixel in an ordered
      dither (as rimLight does), never by alpha: blended over the dark grass, the orange read as red further from him */
   const k=Math.max(0,Math.min(16,Math.round((1-d/TFL.rimR)*1.6*16)));if(!k)return;const R=im._rim||(im._rim={});let c=R[dir];
