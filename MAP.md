@@ -201,7 +201,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
 | `props/furniture-burning.js` | 67 | scorchRunner, runnerFire, RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
 | `audio/music.js` | 99 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, musCue, updMusic, updateNests |
-| `player/actions.js` | 91 | dropBait, BOMB_R, explode, lightHearth, drawGlints, spinPush, useShield, updShBtn, candleR, candleTick, chopHits, chopTick, SW_DUR, swingPose, swordTick, swordHit, swordBlow, swapWeapon, grantWhip |
+| `player/actions.js` | 92 | dropBait, BOMB_R, explode, lightHearth, drawGlints, spinPush, useShield, updShBtn, candleR, candleTick, chopHits, chopTick, SW_DUR, swingPose, swordTick, swordHit, swordBlow, swapWeapon, grantWhip |
 | `bosses/beetle.js` | 62 | bSpan, beetleAt, CHARGE_TILES, MINI_AIM, lane, RB, wrapA, bFree, bMove, bTurn, bLineClear, beetleTick |
 | `bosses/centipede.js` | 75 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, bandShade, litSprite, CUT_PAL, drawCutFx, drawSwordFx, recoil, onBeat |
 | `cart/cart.js` | 20 | NOCART, CART_SPEED, CART_COST, CDIR, upLoad, upSave, upApply, cartF, cartBox, cartFits, cartDist, cartNear, cartSpot |
