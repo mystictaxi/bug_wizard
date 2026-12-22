@@ -84,7 +84,7 @@ function dfbTakeOff(e){e.st='fly';e.k=0;e.go=null;e.after='rail';e.dart=e.home2=
 /* fly to (x,y,z) at v tiles/s; true once there */
 function dfbTo(e,x,y,z,v,dt){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy),dz=z-e.z;if(d>.05)e.h=Math.atan2(dy,dx);const st=v*dt;if(d<=st){e.x=x;e.y=y}else{e.x+=dx/d*st;e.y+=dy/d*st}e.z+=Math.sign(dz)*Math.min(Math.abs(dz),Math.max(60,Math.abs(dz)*2.5)*dt);return d<=st&&Math.abs(e.z-z)<2}
 function dfbFace(e,dt,r){const to=Math.atan2(P.y-e.y,P.x-e.x),df=Math.atan2(Math.sin(to-e.h),Math.cos(to-e.h));e.h+=Math.max(-r*dt,Math.min(r*dt,df))}
-function dfbKnock(a,v,dmg){hurtPlayer(dmg,{x:P.x-Math.cos(a),y:P.y-Math.sin(a)});P.vx=Math.cos(a)*v;P.vy=Math.sin(a)*v;P.stagger=.35;shake=Math.max(shake,.4);sfx('thud')}
+function dfbKnock(a,v,dmg){hurtPlayer(dmg,{x:P.x-Math.cos(a),y:P.y-Math.sin(a),r:.6});P.vx=Math.cos(a)*v;P.vy=Math.sin(a)*v;P.stagger=.35;shake=Math.max(shake,.4);sfx('thud')}
 /* its wings: a low droning buzz that swells the nearer it is (height counts as half), so you hear it coming down before it lands;
    higher pitched as it locks on and drops; quiet while it perches, gone when dead or out of the bog. The loop fades out by itself
    if the game stops calling (pause, title, the tower's inside). dfbBuzz.v is how loud it is (0..1), for anyone listening. */
