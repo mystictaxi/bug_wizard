@@ -5,7 +5,7 @@
 //   pieces  V select (drag moves, Delete removes, L changes its look)  G tree  B rock: the trees and rocks the fill laid, editable
 //   marks   X start  C camp       brush   [ ] size, Shift+drag a rectangle       view   wheel zoom, right/middle drag or Space+drag to pan
 //   Tab     real view: the whole map in the game's own graphics (drawn once by the game after each change, lit all over), the tools on top; pan and zoom as usual
-//   Ctrl+Z / Ctrl+Y undo, redo     P play (Shift+P from the cursor), Esc in the game comes back here
+//   Ctrl+Z / Ctrl+Y undo, redo     P play (Shift+P from the cursor), P in the game comes back here
 const ED_KEY='bw_editor_map',ED_SIZES=[['Small',48,48],['Medium',64,96],['Long',72,180]],ED_BR=[1,2,3,5,8,12];
 const ED_COL={0:'#0b0c0a',1:'#2d5a2a',2:'#7a9a48',3:'#2f5f9a'},ED_LINE={trail:'#c9a46a',stream:'#b8cc48',fall:'#8fd0e8',fence:'#8a6038',bridge:'#e0b070'},ED_LINES=['trail','stream','fall'];
 const ED_TOOLS=[['select','Select','V'],['tree','Tree','G'],['rock','Rock','B'],['woods','Woods','1'],['clearing','Clearing','2'],['pond','Pond','3'],['wall','Wall','4'],['erase','Erase','E'],['trail','Trail','T'],['stream','Stream','S'],['start','Start','X'],['camp','Camp','C'],['mistc','Clear mist','M']];
@@ -126,7 +126,9 @@ function edMove(e){if(!ED.on)return;const[fx,fy]=edTile(e,1),x=Math.floor(fx),y=
   if(D.rect){D.x1=x;D.y1=y;edDraw();return}if(D.erase||D.paint&&ED.tool==='erase'){const p=edHit(fx,fy);if(p){edDelete(p);if(ED.sel===p)ED.sel=null;edChanged(1)}if(D.erase)return}
   if(D.paint&&(x!==D.lx||y!==D.ly)){edStamp(D.lx,D.ly,x,y);D.lx=x;D.ly=y;edDraw()}}
 function edUp(){const D=ED.drag;if(!D)return;ED.drag=null;if(D.erase)return;if(D.bmove){if(D.A)edChanged();return}if(D.lpt!=null){if(D.A)edChanged();else edDraw();return}if(D.piece){if(D.A)edChanged(1);return}if(D.rect){if(D.up)D.up(D);else{const C=[];for(let y=Math.min(D.y0,D.y1);y<=Math.max(D.y0,D.y1);y++)for(let x=Math.min(D.x0,D.x1);x<=Math.max(D.x0,D.x1);x++){if(ED.tool==='erase')C.push([x,y]);else edSet(x,y)}if(C.length)edEraseAt(C)}}if(!D.pan&&!D.quiet)edChanged();else edDraw()}
-function edKey(e){if(!ED.on){if(ED.play&&e.key==='Escape'&&state!=='title'){e.preventDefault();e.stopImmediatePropagation();edBack()}return}
+/* a map played from the editor: P goes back to it; Esc pauses as in any game (the gear page, whose menu has the way back too), and once he's dead goes back */
+const edPlaying=()=>ED.play&&!!window.EDMAP&&state!=='title';
+function edKey(e){if(!ED.on){if(edPlaying()&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&(e.key.toLowerCase()==='p'||e.key==='Escape'&&state!=='play'&&state!=='paused')){e.preventDefault();e.stopImmediatePropagation();edBack()}return}
   if(e.target.closest&&e.target.closest('input,textarea,select')){e.stopImmediatePropagation();return}e.stopImmediatePropagation();const k=e.key.toLowerCase();
   if(k==='tab'){e.preventDefault();edReal(!ED.real);return}if(e.key==='`'){if(!ED.peek){ED.peek=true;edDraw()}return}if(e.key==='?'){edKeys();return}if(ED_KEYS[k]&&!e.ctrlKey&&!e.metaKey&&ED_KEYS[k](e)!==false)return;
   if(k===' '){ED.space=e.type!=='keyup';e.preventDefault();return}if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();edUndo(e.shiftKey)}else if(k==='y'){e.preventDefault();edUndo(1)}else if(ED_CTRL[k]){e.preventDefault();ED_CTRL[k](e)}return}

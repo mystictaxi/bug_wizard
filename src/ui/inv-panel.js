@@ -43,7 +43,7 @@ function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+HUD_
   x+=10;for(const[id,nm,ic]of invGear().concat(invKeys())){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle='#2e2a2c';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,ic,x+3,y+3,px);invReg(id,nm,x,y,s,s,null);x+=s+8}
   invMenuRow(c,10,y+s+44,'left')/* below the name of what the cursor is on */}
 /* the menu lines while paused: resume, bestiary, main menu, in the chunky capitals; a row (the phone's strip) or stacked (al 'right': the right panel, y = the top line) */
-function invMenuRow(c,x,y,al){const U=al==='right'?2:1.5,L=[['resume','resume',()=>resumeGame()],['best','bestiary',()=>{ov.classList.remove('hide');showBest()}],['title','main menu',()=>toTitle()]],col='#c9b8a0';
+function invMenuRow(c,x,y,al){const U=al==='right'?2:1.5,L=[['resume','resume',()=>resumeGame()],['best','bestiary',()=>{ov.classList.remove('hide');showBest()}],edPlaying()?['title','back to editor',()=>edBack()]:['title','main menu',()=>toTitle()]],col='#c9b8a0';
   if(al==='right'){/* the side panel: the settings live here too, only while paused (look, sound, speed: confirm cycles each) */const S=hudCorner.set();L.splice(2,0,...S);L.forEach(([id,nm,act,cl],i)=>{const w=tBigW(nm,U),yy=y+i*10*U;tBig(c,nm,x-w,yy,U,cl||col,'#000');invReg(id,nm,x-w-2,yy-2,w+4,7*U+4,act)});return y+L.length*10*U}
   let cx=x;L.forEach(([id,nm,act])=>{const w=tBigW(nm,U);tBig(c,nm,cx,y-7*U,U,col,'#000');invReg(id,nm,cx-2,y-7*U-2,w+4,7*U+4,act);cx+=w+8*U});return y}
 /* the cursor: a pale gold frame round what it's on, its corners pulsing; the view dims a little so you can tell the world has stopped */
