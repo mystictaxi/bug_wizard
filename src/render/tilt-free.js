@@ -171,7 +171,9 @@ function tfTuft(im,x,y,w,h,wx,wy){const iw=im.width,ih=im.height,sx=w/iw,sy=h/ih
   /* the warm rim on the side facing the flame, baked once per picture, side and fade step. It fades with distance pixel by pixel in an ordered
      dither (as rimLight does), never by alpha: blended over the dark grass, the orange read as red further from him */
   const k=Math.max(0,Math.min(16,Math.round((1-d/TFL.rimR)*1.6*16)));if(!k)return;const R=im._rim||(im._rim={});let c=R[dir];
-  if(!c||c.rc!==TFL.rimC){c=R[dir]=document.createElement('canvas');c.rc=TFL.rimC;c.width=iw;c.height=ih;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=TFL.rimC;g.fillRect(0,0,iw,ih);g.globalCompositeOperation='destination-out';g.drawImage(im,-dir,0);g.drawImage(im,0,1)/* the top edge too */}
+  if(!c||c.rc!==TFL.rimC){c=R[dir]=document.createElement('canvas');c.rc=TFL.rimC;c.width=iw;c.height=ih;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='destination-out';g.drawImage(im,-dir,0);g.drawImage(im,0,1)/* the top edge too */
+    /* the rim on grass and plants is their own colour, a step lighter (Gage: the orange was too much round him), never past the grass ramp's top green (a brighter one reads as the bugs' neon) */
+    {const id=g.getImageData(0,0,iw,ih),D=id.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;let r=Math.min(255,D[i]*1.3),gg=Math.min(255,D[i+1]*1.3),b=Math.min(255,D[i+2]*1.3);if(gg>138){const k=138/gg;r*=k;gg=138;b*=k}D[i]=r;D[i+1]=gg;D[i+2]=b;D[i+3]=255}g.putImageData(id,0,0)}}
   /* the fade step is cut on the fly through one shared scratch picture (a picture baked per tuft, side and step was several new pictures a frame
      while walking, each cut a pixel at a time: the grass hitches) */
   let src=c;if(k<16){const S=TFL.rs||(TFL.rs=document.createElement('canvas'));if(S.width<iw||S.height<ih){S.width=Math.max(S.width,iw);S.height=Math.max(S.height,ih);S.g=null}const g=S.g||(S.g=S.getContext('2d'));
