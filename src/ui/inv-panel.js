@@ -1,6 +1,6 @@
 /* Inventory: everything lives in the side panels (design bible: Inventory). No pack page, grid or money.
    Left panel: life, poison and the cure kits, mana, bombs, the two weapons (the one in hand lit), boost bars. Right panel, under the map: the gear he wears,
-   then the key items. Pausing hands control to the panels: a cursor walks them (arrows / WASD / stick, or the mouse), the name of what it's
+   then the key items. The wizard's gear slots, stones and bag open over the view while paused (src/player/gear.js). Pausing hands control to the panels: a cursor walks them (arrows / WASD / stick, or the mouse), the name of what it's
    on shows below the view like big-event text, and confirm swaps a weapon or works a menu line. On a phone the same row sits in the strip
    under the view while paused.
    The panels' drawing registers each thing it draws (invReg) every frame, so the cursor always follows what is on screen. */
@@ -24,7 +24,7 @@ function invKeys(){const k=[];if(P.key)k.push(['key','a heavy key','key']);retur
 /* a weapon slot: no backing; the one in hand in a gold square frame, the other all dark blue pixels */
 const WEAP_DIM='#2e3a78',WEAP_GOLD='#c9a85a';
 function invWeap(c,id,x,y,s,px,held){if(held){c.fillStyle='#000';c.fillRect(x-1,y-1,s+2,s+2);c.fillStyle=WEAP_GOLD;c.fillRect(x,y,s,3);c.fillRect(x,y+s-3,s,3);c.fillRect(x,y,3,s);c.fillRect(x+s-3,y,3,s)}invIcon(c,id,x+3,y+3,px,1,held?null:WEAP_DIM)}
-function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;const sw=SWD();
+function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;if(BOTH()){/* the three gear slots, as worn (changed on the pause page: src/player/gear.js) */for(let i=0;i<3;i++)gearBox(c,x+i*50,y,48,4,GEAR.worn[i]);return y+60}const sw=SWD();
   [['flame',BOTH()?'torch':'flamethrower',FLM()],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);invWeap(c,id,bx,y,s,px,held);
     invReg(id,nm,bx,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was})});return y+s+12}
 /* the right panel under the map: gear, a gap, key items; four to a row */
@@ -37,7 +37,7 @@ function invGearLeft(c,x,y){const g=invGear();if(!g.length)return y;const px=4,s
 /* the phone: while paused, every icon in a row in the strip under the view (the status bars stay in the strip above) */
 function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+HUD_GAP+4,sw=SWD(),list=[['flame',BOTH()?'torch':'flamethrower',FLM()],['sword','sword',sw]];let x=VIEW.x+10;
   c.fillStyle='#0c0a0a';c.fillRect(0,VIEW.y+VIEW.s,VW,VH-VIEW.y-VIEW.s);
-  for(const[id,nm,held]of list){invWeap(c,id,x,y,s,px,held);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
+  if(!BOTH())/* the wizard's gear is on the pause page */for(const[id,nm,held]of list){invWeap(c,id,x,y,s,px,held);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
   if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y);x=cndPanel.x+6}
   if(P.kits>0){/* the cure kits: confirm on one uses it */poisKitsRow(c,x+6,y,px);x=poisKitsRow.x+6}
   x+=10;for(const[id,nm,ic]of invGear().concat(invKeys())){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle='#2e2a2c';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,ic,x+3,y+3,px);invReg(id,nm,x,y,s,s,null);x+=s+8}
@@ -47,17 +47,17 @@ function invMenuRow(c,x,y,al){const U=al==='right'?2:1.5,L=[['resume','resume',(
   if(al==='right'){/* the side panel: the settings live here too, only while paused (look, sound, speed: confirm cycles each) */const S=hudCorner.set();L.splice(2,0,...S);L.forEach(([id,nm,act,cl],i)=>{const w=tBigW(nm,U),yy=y+i*10*U;tBig(c,nm,x-w,yy,U,cl||col,'#000');invReg(id,nm,x-w-2,yy-2,w+4,7*U+4,act)});return y+L.length*10*U}
   let cx=x;L.forEach(([id,nm,act])=>{const w=tBigW(nm,U);tBig(c,nm,cx,y-7*U,U,col,'#000');invReg(id,nm,cx-2,y-7*U-2,w+4,7*U+4,act);cx+=w+8*U});return y}
 /* the cursor: a pale gold frame round what it's on, its corners pulsing; the view dims a little so you can tell the world has stopped */
-function invCursor(c){if(!INV.on)return;if(!INV.items.some(q=>q.id===INV.sel))INV.sel=(INV.items.find(q=>q.id==='flame'||q.id==='sword')||INV.items[0]||{}).id;const q=INV.items.find(q=>q.id===INV.sel);if(!q)return;
+function invCursor(c){if(!INV.on)return;if(!INV.items.some(q=>q.id===INV.sel))INV.sel=(INV.items.find(q=>q.id==='g0'||q.id==='flame'||q.id==='sword')||INV.items[0]||{}).id;const q=INV.items.find(q=>q.id===INV.sel);if(!q)return;
   const on=Math.floor(performance.now()/300)%2,g=on?3:2;c.save();c.strokeStyle='#c9a85a';c.lineWidth=2;c.strokeRect(q.x-g-1,q.y-g-1,q.w+2*g+2,q.h+2*g+2);c.restore()}
 function invDim(c){if(!INV.on||!VIEW.on)return;c.fillStyle='rgba(8,6,6,.35)';c.fillRect(VIEW.x,VIEW.y,VIEW.w,VIEW.h)}
 /* the name under the view, like big-event text (updEvt reads this) */
 function invName(){if(!INV.on)return null;const q=INV.items.find(q=>q.id===INV.sel);return q?q.name:null}
 /* moving: to the nearest thing that way (panels side by side, so left/right crosses between them) */
 function invMove(dx,dy){const a=INV.items.find(q=>q.id===INV.sel);if(!a){INV.sel=INV.items[0]&&INV.items[0].id;return}const ax=a.x+a.w/2,ay=a.y+a.h/2;let best=null,bs=1e9;
-  for(const q of INV.items){if(q===a)continue;const ex=q.x+q.w/2-ax,ey=q.y+q.h/2-ay,along=ex*dx+ey*dy,side=Math.abs(dx?ey:ex);if(along<=2)continue;const s=along+side*(dx?3:.5);if(s<bs){bs=s;best=q}}if(best){INV.sel=best.id;sfx('tick')}}
+  for(const q of INV.items){if(q===a)continue;const ex=q.x+q.w/2-ax,ey=q.y+q.h/2-ay,along=ex*dx+ey*dy,side=Math.abs(dx?ey:ex);if(along<=2)continue;const s=along+side*(dx?3:.5);if(s<bs){bs=s;best=q}}if(best){INV.sel=best.id;GEAR.say='';sfx('tick')}}
 function invAct(){const q=INV.items.find(q=>q.id===INV.sel);if(q&&q.act)q.act()}
-function invOpen(){INV.on=1;INV.sel=SWD()?'sword':'flame';INV.t=performance.now()}
-function invClose(){INV.on=0}
+function invOpen(){INV.on=1;INV.sel=BOTH()?'g0':SWD()?'sword':'flame';GEAR.lift=null;GEAR.say='';INV.t=performance.now()}
+function invClose(){INV.on=0;GEAR.lift=null;GEAR.say=''}
 function invKey(k,e){if(!INV.on||!ov.classList.contains('hide'))return false;const mv={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[k];
   if(mv){e.preventDefault();invMove(mv[0],mv[1]);return true}if(k==='enter'||k===' '||k==='e'){e.preventDefault();invAct();return true}return false}
 function invHit(x,y){x-=HUDX;return INV.items.find(q=>x>=q.x-4&&x<=q.x+q.w+4&&y>=q.y-4&&y<=q.y+q.h+4)}

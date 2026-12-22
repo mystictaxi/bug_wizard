@@ -85,6 +85,7 @@ debug/swarm-view.js
 render/floor-cache.js
 ui/nes-hud.js
 ui/inv-panel.js
+player/gear.js
 render/draw.js
 render/draw-player.js
 fx/bomb-blast.js

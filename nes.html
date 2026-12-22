@@ -153,7 +153,7 @@ function updEvt(){let m='',sub='',c='#f1eadf',a=1;const inm=typeof invName==='fu
 const EVT_COL='#e8e8ec';
 let EVTD=null;
 /* never white: the plain default lines take the panel's pale blue-grey */
-function evtDraw(c){const E=EVTD;if(!E||!E.m||E.a<=0)return;const ph=VW<700,cx=VIEW.on?VIEW.x+VIEW.w/2:VW/2,avail=(VIEW.on?VIEW.w:VW)-24,col=/^#(fff|ffffff|f1eadf)$/i.test(E.c)?EVT_COL:E.c;
+function evtDraw(c){const E=EVTD;if(gearUp()/* the gear page says it at its foot */||!E||!E.m||E.a<=0)return;const ph=VW<700,cx=VIEW.on?VIEW.x+VIEW.w/2:VW/2,avail=(VIEW.on?VIEW.w:VW)-24,col=/^#(fff|ffffff|f1eadf)$/i.test(E.c)?EVT_COL:E.c;
   let U=PHN()?2:ph?3:4;while(U>1.5&&tBigW(E.m,U)>avail)U-=U>2?1:.5;/* low in the view, near its bottom edge: under the player, clear of the action */const su=E.sub?(PHN()?1.5:ph?2:3):0,vb=VIEW.on?VIEW.y+VIEW.h:VH,top=Math.round(vb-(PHN()?10:ph?14:22)-7*U-(su?9*su+2*U:0));c.save();c.globalAlpha=E.a;tBigA(c,E.m,cx,top,U,col,'#000','center');
   if(E.sub){let u=su;while(u>1&&tBigW(E.sub,u)>avail)u--;c.globalAlpha=E.a*.85;tBigA(c,E.sub,cx,top+9*U,u,'#c4c0f0','#000','center')}c.restore()}
 const TXT_BIG=/^(OUT OF MANA|I must have dropped my pack…|Got my kit back|BEETLE DOWN|CENTIPEDE DOWN|BOSS WEAPON UNLOCKED|SURVIVOR FOUND|INFESTATION ZONE FOUND!|The )/;/* text only for big events */
@@ -2532,7 +2532,7 @@ function reset(){if(typeof P==='object'&&P)P.plank=0;WDOORS=[];WD_AT=null;introT
   if(!L1M)for(let q=0,tr=0;q<1&&tr<200;tr++){const c=OTHERC[Math.floor(Math.random()*OTHERC.length)],x=(c%G)*C+3+Math.floor(Math.random()*(C-5)),y=Math.floor(c/G)*C+3+Math.floor(Math.random()*(C-5));if(isSolid(x,y))continue;drops.push({x:x+.5,y:y+.5,kind:'shield',life:1e9});q++}
   salt={x:P.x,y:P.y,r:2.3,life:0};npcs.length=0/* Worb is the player now (owner, Dec 10); worbPlace() set him beside the start */;/* the starting salt ring is gone */;score=0;tally={};banner=null;fumeDebt=0;sipPending=false;sipT=0;trickAcc=0;nextCrate=35;flowT=0;cleared=0;winT=0;
   nextCentT=60;booms=[];burrows=[];debris=[];scorch=[];cracks=[];flashA=0;t=0;beatT=0;hitstop=0;pulse=0;charges=MAXB;recharge=0;bombT=-9;kills=0;ALLK=0;SP.n=0;SP.ms=0;SP.end=0;best=0;bigKills=0;shake=0;BF=BOSSL?bfInit():null;chands=L1M&&!BOSSM&&!CYM&&!SWR&&!PUBM?chandInit():[];chandHinted=false;if(L1M&&!BOSSM&&!CYM&&window.EXPLOREFORCE)l1Explore();if(BOSSM){P.max=P.hp=20}/* the boss test: the life you'd have by then */SUPOFF=true;/* no camp: nothing to resupply (no mana; armor and bombs are found), death wakes you in a cocoon room */if(CARTM&&(SWR||NOCART)){swarmRoomInit();if(!SWR){gateInit();bossSnap()}/* no salvage on the floor (owner, Dec 6) */}else if(CARTM)cartInit();else cartOff();updBtns()}
-const swordR=()=>CANDLE()?(LONG()?2.25:1.3)+(P.sword-1)*.2+(P.flame-1)*.08+(P.swSweep?.4:0):1.45+(P.sword-1)*.06+.3*MOD('blade')/* the held sword (owner, Dec 11): a longsword in both hands, about a tile and a half, a little longer each level, and +.3 a level of long blade */,SWD=()=>(P.weapon==='sword'||BOTH())&&!CANDLE(),swordDmg=()=>12+(P.sword-1)*2,whipR=()=>1.8+P.whip*.55,flameR=()=>2.1+.4*((P.fR||P.flame)-1)+stkR(),flameSafe=()=>flameR()*.4,FLAME_LEAD=1/* tiles past the flame's reach that auto-aim starts firing at a foe */,SWORD_LEAD=.2/* seconds ahead the auto-swing looks at a foe closing in: the blade lands about .14 s after the swing starts, so a lead a little over that meets it at the blade's end */,SWV=new WeakMap()/* where each foe was when the sword last looked */;
+const swordR=()=>CANDLE()?(LONG()?2.25:1.3)+(P.sword-1)*.2+(P.flame-1)*.08+(P.swSweep?.4:0):1.45+(P.sword-1)*.06+.3*MOD('blade')/* the held sword (owner, Dec 11): a longsword in both hands, about a tile and a half, a little longer each level, and +.3 a level of long blade */,SWD=()=>(BOTH()?gearOn('sword'):P.weapon==='sword')&&!CANDLE(),swordDmg=()=>12+(P.sword-1)*2,whipR=()=>1.8+P.whip*.55,flameR=()=>2.1+.4*((P.fR||P.flame)-1)+stkR(),flameSafe=()=>flameR()*.4,FLAME_LEAD=1/* tiles past the flame's reach that auto-aim starts firing at a foe */,SWORD_LEAD=.2/* seconds ahead the auto-swing looks at a foe closing in: the blade lands about .14 s after the swing starts, so a lead a little over that meets it at the blade's end */,SWV=new WeakMap()/* where each foe was when the sword last looked */;
 function updBtns(){bombLbl.textContent='×'+charges;const sw=SWD();const bo=BOTH();baitLbl.textContent=burnHeld?(sw&&!bo?'swinging':bo?'casting':'burning'):'hold';const bt=document.getElementById('baitTx');if(bt)bt.textContent=bo?'Cast':sw?'Swing':'Burn';const wl=document.getElementById('wpLbl');if(wl)wl.textContent=bo?'swing':sw?'sword':'flame'}
 
 // ---------- floor: slime, fire, fumes ----------
@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'0003e64d',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'fed0fa1e',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -3792,10 +3792,10 @@ const MODS={fork:['Fork','#ff8a10'],back:['Back jet','#d82800'],orbit:['Ember ri
 const stkAt=L=>STK_STEP*L*(L+1)/2,stkL=n=>{let L=0;while(L<STK_MAX&&n>=stkAt(L+1))L++;return L};/* step L needs 12+24+…+12L kills in a row: 12, 36, 72 … 540 */
 /* an upgrade offer at these streak levels: two a fight, so the build grows over the run. Later nests swarm thicker and build the streak faster, so their offers sit higher (nest 1, 2, 3) */const STK_OFFERS=[[3,7],[4,8],[5,9]],STK_OFFER_N=()=>STK_OFFERS[Math.min(STK_OFFERS.length-1,nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length)];
 /* sword versions (Dec 12): the same orbs, taken with the sword in hand, give these instead; ember ring, flame wave and fire trail work with either weapon */const SW_MODS={fork:['wide','Wide cut'],back:['bcut','Back cut'],reach:['blade','Long blade']},modKey=k=>SWD()&&!BOTH()&&SW_MODS[k]?SW_MODS[k][0]:k,modName=k=>{for(const q in SW_MODS)if(SW_MODS[q][0]===k)return[SW_MODS[q][1],MODS[q][1]];return MODS[k]};
-const MOD=k=>KS.mods.get(k)||0,stkR=()=>MOD('reach')*.45,EMBER_R=1.55,emberPos=()=>{const n=Math.min(7,2+MOD('orbit')),r=EMBER_R+.15*(MOD('orbit')-1);return[...Array(n)].map((_,i)=>{const a=(KS.oa||0)+i*6.283/n;/* the ring doesn't pass through stone: a coal that would sit in a wall is pulled in along its spoke to the wall's foot */const c=Math.cos(a),q=Math.sin(a)*.9;let d=r;for(let u=.1;u<=r;u+=.1){const i=Math.floor(P.x+c*u),j=Math.floor(P.y+q*u);if(i<0||j<0||i>=W||j>=H||EMB_WALL.has(solid[i+j*W])||(solid[i+j*W]&&furn&&furn[i+j*W]===FT.DOOR)/* a shut door too */){d=Math.max(0,u-.12);break}}return[P.x+c*d,P.y+q*d]})},EMB_WALL=new Set([1,4,6,7,8,12]);
+const MOD=k=>Math.min(MOD_MAX,(KS.mods.get(k)||0)+gearMod(k))/* boosts, and the stones in the torch (src/player/gear.js) */,stkR=()=>MOD('reach')*.45,EMBER_R=1.55,emberPos=()=>{const n=Math.min(7,2+MOD('orbit')),r=EMBER_R+.15*(MOD('orbit')-1);return[...Array(n)].map((_,i)=>{const a=(KS.oa||0)+i*6.283/n;/* the ring doesn't pass through stone: a coal that would sit in a wall is pulled in along its spoke to the wall's foot */const c=Math.cos(a),q=Math.sin(a)*.9;let d=r;for(let u=.1;u<=r;u+=.1){const i=Math.floor(P.x+c*u),j=Math.floor(P.y+q*u);if(i<0||j<0||i>=W||j>=H||EMB_WALL.has(solid[i+j*W])||(solid[i+j*W]&&furn&&furn[i+j*W]===FT.DOOR)/* a shut door too */){d=Math.max(0,u-.12);break}}return[P.x+c*d,P.y+q*d]})},EMB_WALL=new Set([1,4,6,7,8,12]);
 /* boosts (design bible: Boosts and gear): each holds still while you take no damage; the first hit you take with it starts its BOOST_T s, and once started it runs out whatever happens. Taking it again refills the time and adds a level (up to MOD_MAX); a running one keeps running*/const BOOST_T=30;
 /* a hit (or the poison bar, full, starting to eat life) starts every held boost's clock */function boostHit(){for(const k of KS.bt.keys())KS.run.add(k)}
-function modGive(k,n=1){for(let q=0;q<n;q++){KS.bt.set(k,BOOST_T);if(MOD(k)>=MOD_MAX)return;KS.mods.set(k,MOD(k)+1)}}
+function modGive(k,n=1){for(let q=0;q<n;q++){KS.bt.set(k,BOOST_T);const n0=KS.mods.get(k)||0;if(n0>=MOD_MAX)return;KS.mods.set(k,n0+1)}}
 function boostTick(dt){for(const[k,v]of KS.bt){if(!KS.run.has(k))continue;const r=v-dt;if(r>0){KS.bt.set(k,r);continue}KS.bt.delete(k);KS.run.delete(k);KS.mods.delete(k)}}
 /* death takes them all */function modStrip(){KS.bt.clear();KS.run.clear();KS.mods.clear()}
 function stkFight(){return!!nests&&nests.some(n=>n.state==='active'&&!n.bossOnly&&!n.isQueen)}
@@ -4287,7 +4287,7 @@ const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:/(^|[#&])top\b/.te
 if(TILT.to)TILT.u=1;
 function tiltPre(){const T=TILT,now=performance.now(),dt=Math.min(.05,T.last?(now-T.last)/1000:0);T.last=now;
   T.u=Math.max(0,Math.min(1,T.u+(T.to?1:-1)*dt/T.dur));const u=T.u;T.k=u*u*u*(u*(u*6-15)+10);T.dy=0;T.dx=0;T.act=0;TLD.on=0;T.free=typeof gard!=='undefined'&&!!gard||!!(L1M&&tglOk())/* level 1 too, in real 3D (tilt-gl.js) */;T.fl1=0;tfTick(dt);
-  {/* the torch reaches further as the view tips (it lights more of what you see) */if(NTR!==T.ntrS)T.ntrB=NTR;NTR=T.ntrB*(1+(T.light-1)*T.k);T.ntrS=NTR}
+  {/* the torch reaches further as the view tips (it lights more of what you see) */if(NTR!==T.ntrS)T.ntrB=NTR;NTR=T.ntrB*(1+(T.light-1)*T.k)*(gearOn('torch')?1:GEAR_DARK)/* the torch off: the dark closes in */;T.ntrS=NTR}
   {/* the night's closing-in edges (#fx) lift as the view tips, so the sky reads */const fx=T.fx||(T.fx=document.getElementById('fx'));if(fx){const o=T.k>0&&TSKY.on?(1-.85*T.k).toFixed(3):'';/* only with the sky on: lifted, the whole view looked washed out */if(fx.style.opacity!==o)fx.style.opacity=o}}
   if(T.k<=0||state!=='play'&&state!=='paused'||STUDIO||SCHEM||!(TS>0))return;T.act=1;if(!draw.eyeIn){const t0=pfmT();tiltPad(1);pfm('taller frame',t0)}T.fl1=T.free&&!gard?1:0/* level 1 free look: its creatures stand on cards, not drawn on the floor */;
   /* lean the view north, snapped to whole device pixels */if(!T.free){T.dy=Math.round(T.k*T.lead*TS*dpr)/(TS*dpr);camY-=T.dy}
@@ -6947,7 +6947,7 @@ function nesStatus(c,x,y,lite){/* lite: the phone's strip over the view, just th
   segs(Math.ceil(P.max),P.hp,BAR_RED,'#3a2a26','life','life');
   y=poisPanel(c,x,y,Math.ceil(P.max)*12-3);
   if(!lite)y=invWeapons(c,x,y);/* top to bottom: life, poison, the weapons, mana, bombs, magic candles, gear worn */
-  if(typeof manaOn==='function'&&manaOn()){const low=P.mana<20&&Math.floor(t*4)%2;const w=Math.ceil(P.max)*12-3,h=8;invReg('mana','mana',x,y,w,h,null);c.fillStyle='#000';c.fillRect(x-2,y-2,w+4,h+4);c.fillStyle='#2e2b2a';c.fillRect(x,y,w,h);const fw=Math.round(w*clamp(P.mana/100,0,1)/px)*px;c.fillStyle=SWD()&&!BOTH()?'#5a5658'/* the sword in hand: the tank greys out, still showing what's left */:low?'#a4e4fc':'#3c8cf8';c.fillRect(x,y,fw,h);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(x,y,fw,px);y+=h+12}
+  if(typeof manaOn==='function'&&manaOn()){const low=P.mana<20&&Math.floor(t*4)%2;const w=Math.ceil(P.max)*12-3,h=8;invReg('mana','mana',x,y,w,h,null);c.fillStyle='#000';c.fillRect(x-2,y-2,w+4,h+4);c.fillStyle='#2e2b2a';c.fillRect(x,y,w,h);const fw=Math.round(w*clamp(P.mana/100,0,1)/px)*px;c.fillStyle=!FLM()?'#5a5658'/* no fire in hand: the tank greys out, still showing what's left */:low?'#a4e4fc':'#3c8cf8';c.fillRect(x,y,fw,h);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(x,y,fw,px);y+=h+12}
   if(!lite&&typeof charges!=='undefined'&&!BOSSM){/* bombs: one little bomb each (the phone shows them on its Bomb button) */const B='0111011111111111111101110',q=4,sp=24;invReg('bombs','bombs',x,y,Math.max(1,charges)*sp,6*q,null);/* cooling down after a throw: the bombs go dark and fill back up from the bottom, a row at a time */const cd=clamp((t-bombT)/BOMB_CD,0,1),lit=cd>=1?6:Math.floor(cd*6),on=r=>r>=6-lit;for(let i=0;i<charges;i++){const bx=x+i*sp;c.fillStyle=on(0)?'#ffb040':'#1b2050';c.fillRect(bx+4*q,y,q,q);for(let k=0;k<25;k++)if(B[k]==='1'){const r=1+((k/5)|0);c.fillStyle=on(r)?'#4a5cb8':'#1b2050';c.fillRect(bx+(k%5)*q,y+r*q,q,q)}if(on(2)){c.fillStyle='#8a9ae0';c.fillRect(bx+q,y+2*q,q,q)}}y+=6*q+12}
   if(lite){nesStatus.lh=y-y0;return y}y=cndPanel(c,x,y);y=invGearLeft(c,x,y);return y}
 /* the phone's Bomb button dims while the next bomb isn't ready */let bombBtnDim=-1;function bombBtnCd(){const v=t-bombT<BOMB_CD?1:0;if(v===bombBtnDim)return;bombBtnDim=v;const b=document.getElementById('bombBtn');if(b)b.style.opacity=v?'.45':''}
@@ -6955,7 +6955,7 @@ function nesStatus(c,x,y,lite){/* lite: the phone's strip over the view, just th
 const HUD_COLW=148;function hudLeftX(hdx){const vl=VIEW.x-hdx,vr=VIEW.x+VIEW.w-hdx,gap=HUD_GAP;return Math.max(8,Math.round(vl-gap-HUD_COLW))}
 /* Inventory: everything lives in the side panels (design bible: Inventory). No pack page, grid or money.
    Left panel: life, poison and the cure kits, mana, bombs, the two weapons (the one in hand lit), boost bars. Right panel, under the map: the gear he wears,
-   then the key items. Pausing hands control to the panels: a cursor walks them (arrows / WASD / stick, or the mouse), the name of what it's
+   then the key items. The wizard's gear slots, stones and bag open over the view while paused (src/player/gear.js). Pausing hands control to the panels: a cursor walks them (arrows / WASD / stick, or the mouse), the name of what it's
    on shows below the view like big-event text, and confirm swaps a weapon or works a menu line. On a phone the same row sits in the strip
    under the view while paused.
    The panels' drawing registers each thing it draws (invReg) every frame, so the cursor always follows what is on screen. */
@@ -6979,7 +6979,7 @@ function invKeys(){const k=[];if(P.key)k.push(['key','a heavy key','key']);retur
 /* a weapon slot: no backing; the one in hand in a gold square frame, the other all dark blue pixels */
 const WEAP_DIM='#2e3a78',WEAP_GOLD='#c9a85a';
 function invWeap(c,id,x,y,s,px,held){if(held){c.fillStyle='#000';c.fillRect(x-1,y-1,s+2,s+2);c.fillStyle=WEAP_GOLD;c.fillRect(x,y,s,3);c.fillRect(x,y+s-3,s,3);c.fillRect(x,y,3,s);c.fillRect(x+s-3,y,3,s)}invIcon(c,id,x+3,y+3,px,1,held?null:WEAP_DIM)}
-function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;const sw=SWD();
+function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;if(BOTH()){/* the three gear slots, as worn (changed on the pause page: src/player/gear.js) */for(let i=0;i<3;i++)gearBox(c,x+i*50,y,48,4,GEAR.worn[i]);return y+60}const sw=SWD();
   [['flame',BOTH()?'torch':'flamethrower',FLM()],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);invWeap(c,id,bx,y,s,px,held);
     invReg(id,nm,bx,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was})});return y+s+12}
 /* the right panel under the map: gear, a gap, key items; four to a row */
@@ -6992,7 +6992,7 @@ function invGearLeft(c,x,y){const g=invGear();if(!g.length)return y;const px=4,s
 /* the phone: while paused, every icon in a row in the strip under the view (the status bars stay in the strip above) */
 function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+HUD_GAP+4,sw=SWD(),list=[['flame',BOTH()?'torch':'flamethrower',FLM()],['sword','sword',sw]];let x=VIEW.x+10;
   c.fillStyle='#0c0a0a';c.fillRect(0,VIEW.y+VIEW.s,VW,VH-VIEW.y-VIEW.s);
-  for(const[id,nm,held]of list){invWeap(c,id,x,y,s,px,held);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
+  if(!BOTH())/* the wizard's gear is on the pause page */for(const[id,nm,held]of list){invWeap(c,id,x,y,s,px,held);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
   if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y);x=cndPanel.x+6}
   if(P.kits>0){/* the cure kits: confirm on one uses it */poisKitsRow(c,x+6,y,px);x=poisKitsRow.x+6}
   x+=10;for(const[id,nm,ic]of invGear().concat(invKeys())){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle='#2e2a2c';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,ic,x+3,y+3,px);invReg(id,nm,x,y,s,s,null);x+=s+8}
@@ -7002,17 +7002,17 @@ function invMenuRow(c,x,y,al){const U=al==='right'?2:1.5,L=[['resume','resume',(
   if(al==='right'){/* the side panel: the settings live here too, only while paused (look, sound, speed: confirm cycles each) */const S=hudCorner.set();L.splice(2,0,...S);L.forEach(([id,nm,act,cl],i)=>{const w=tBigW(nm,U),yy=y+i*10*U;tBig(c,nm,x-w,yy,U,cl||col,'#000');invReg(id,nm,x-w-2,yy-2,w+4,7*U+4,act)});return y+L.length*10*U}
   let cx=x;L.forEach(([id,nm,act])=>{const w=tBigW(nm,U);tBig(c,nm,cx,y-7*U,U,col,'#000');invReg(id,nm,cx-2,y-7*U-2,w+4,7*U+4,act);cx+=w+8*U});return y}
 /* the cursor: a pale gold frame round what it's on, its corners pulsing; the view dims a little so you can tell the world has stopped */
-function invCursor(c){if(!INV.on)return;if(!INV.items.some(q=>q.id===INV.sel))INV.sel=(INV.items.find(q=>q.id==='flame'||q.id==='sword')||INV.items[0]||{}).id;const q=INV.items.find(q=>q.id===INV.sel);if(!q)return;
+function invCursor(c){if(!INV.on)return;if(!INV.items.some(q=>q.id===INV.sel))INV.sel=(INV.items.find(q=>q.id==='g0'||q.id==='flame'||q.id==='sword')||INV.items[0]||{}).id;const q=INV.items.find(q=>q.id===INV.sel);if(!q)return;
   const on=Math.floor(performance.now()/300)%2,g=on?3:2;c.save();c.strokeStyle='#c9a85a';c.lineWidth=2;c.strokeRect(q.x-g-1,q.y-g-1,q.w+2*g+2,q.h+2*g+2);c.restore()}
 function invDim(c){if(!INV.on||!VIEW.on)return;c.fillStyle='rgba(8,6,6,.35)';c.fillRect(VIEW.x,VIEW.y,VIEW.w,VIEW.h)}
 /* the name under the view, like big-event text (updEvt reads this) */
 function invName(){if(!INV.on)return null;const q=INV.items.find(q=>q.id===INV.sel);return q?q.name:null}
 /* moving: to the nearest thing that way (panels side by side, so left/right crosses between them) */
 function invMove(dx,dy){const a=INV.items.find(q=>q.id===INV.sel);if(!a){INV.sel=INV.items[0]&&INV.items[0].id;return}const ax=a.x+a.w/2,ay=a.y+a.h/2;let best=null,bs=1e9;
-  for(const q of INV.items){if(q===a)continue;const ex=q.x+q.w/2-ax,ey=q.y+q.h/2-ay,along=ex*dx+ey*dy,side=Math.abs(dx?ey:ex);if(along<=2)continue;const s=along+side*(dx?3:.5);if(s<bs){bs=s;best=q}}if(best){INV.sel=best.id;sfx('tick')}}
+  for(const q of INV.items){if(q===a)continue;const ex=q.x+q.w/2-ax,ey=q.y+q.h/2-ay,along=ex*dx+ey*dy,side=Math.abs(dx?ey:ex);if(along<=2)continue;const s=along+side*(dx?3:.5);if(s<bs){bs=s;best=q}}if(best){INV.sel=best.id;GEAR.say='';sfx('tick')}}
 function invAct(){const q=INV.items.find(q=>q.id===INV.sel);if(q&&q.act)q.act()}
-function invOpen(){INV.on=1;INV.sel=SWD()?'sword':'flame';INV.t=performance.now()}
-function invClose(){INV.on=0}
+function invOpen(){INV.on=1;INV.sel=BOTH()?'g0':SWD()?'sword':'flame';GEAR.lift=null;GEAR.say='';INV.t=performance.now()}
+function invClose(){INV.on=0;GEAR.lift=null;GEAR.say=''}
 function invKey(k,e){if(!INV.on||!ov.classList.contains('hide'))return false;const mv={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[k];
   if(mv){e.preventDefault();invMove(mv[0],mv[1]);return true}if(k==='enter'||k===' '||k==='e'){e.preventDefault();invAct();return true}return false}
 function invHit(x,y){x-=HUDX;return INV.items.find(q=>x>=q.x-4&&x<=q.x+q.w+4&&y>=q.y-4&&y<=q.y+q.h+4)}
@@ -7028,6 +7028,77 @@ function hudCorner(side,hy){const U=side?2:1.5,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+
   const y1=VIEW.on?VIEW.y+VIEW.h+HUD_GAP+4:hy+10,y2=y1+10*U;/* a phone: under the view on the right, the minimap being over it */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}
 /* the mouse: a chunky gloved hand drawn into the game frame (so the CRT pass takes it too), pointing the way he faces in play (8 ways: up and
    up-right drawn, the rest turned a quarter at a time); paused, a pale glove pointing up. The system cursor is hidden over the game (page.html) */
+// ---- gear slots, the torch's stone sockets and the bag (design bible: Gear slots and sockets). Three gear slots take any gear in any slot: the
+// sword, the magic torch, a shield, armour. What isn't worn waits in the bag. Rune stones sit in the sockets of the torch itself: two to start,
+// one more for each boss, six at most; they work only while the torch is worn. All of it is changed anywhere from the pause menu, on a page over
+// the view (gearPage). One rule for every box: confirm lifts what's in it, confirm on another box puts it there (or swaps the two), confirm
+// again on the same box takes it off, or puts it on in the first free place. Boxes: g0-g2 worn, s0-s5 the torch's sockets, b0- the bag.
+const GEAR={worn:[],stones:[],bag:[],sock:2,lift:null,say:''},GEAR_SOCK=6,GEAR_BAG=18,GEAR_DARK=.3/* the torch's reach without the torch: just enough to see your own feet */;
+/* k: what sort of box it goes in; mod: the fire shape a stone gives (MODS), also its colour and its mark */
+const GEAR_IT={
+  sword:{k:'g',nm:'sword',d:'cuts what comes close'},
+  torch:{k:'g',nm:'magic torch',d:'light, and fire from its stones'},
+  shield:{k:'g',nm:'shield',d:'blocks from the front'},
+  bark:{k:'g',nm:'bark armor',d:'more life, harder to knock back'},
+  veil:{k:'g',nm:'veil',d:'lets you through poison mist'},
+  antler:{k:'s',nm:'antler stone',d:'the fire branches in a V',mod:'fork'},
+  twin:{k:'s',nm:'twin-face stone',d:'also fires behind you',mod:'back'},
+  spear:{k:'s',nm:'spear stone',d:'the fire reaches further',mod:'reach'}};
+Object.assign(ICO,{
+  torch:{p:{k:'#14100c',o:'#d06a50',y:'#ffd27a',s:'#7c7c84',S:'#4a4a52'},g:['....kk.....','...kok.....','...kook.k..','..kooyokok.','..koyyyook.','..koyyyok..','...kooook..','....kssk...','....ksSk...','....ksSk...','....kkkk...']},
+  shield:{p:{k:'#14100c',s:'#9aa6b8',d:'#5c6478',g:'#b89a52'},g:['kkkkkkkkkkk','ksssskddddk','kssssgddddk','ksssgggdddk','kssssgddddk','ksssskddddk','.kssskdddk.','.kssskdddk.','..ksskddk..','...kskdk...','....kkk....']},
+  bark:{p:{k:'#14100c',b:'#7d5a44',B:'#4a3222',l:'#a07a58'},g:['.kkk...kkk.','klbbk.kbbBk','klbBbkbbBBk','klbBbbbbBBk','.kbbBbBbBk.','.klbBbBbBk.','.klbbbBbBk.','.klbBbbbBk.','.klbBbBbBk.','.kkbbBbBkk.','..kkkkkkk..']},
+  veil:{p:{k:'#14100c',p:'#6b5a9c',P:'#443070',l:'#a890d0'},g:['..kkkkkkk..','.klppppppk.','klpPpPpPppk','klpPpPpPppk','klpPpPpPppk','.kpPpPpPpk.','.kpPpPpPpk.','..kpPpPpk..','..kpPkPpk..','...kk.kk...','...........']}});
+/* the start: sword and torch on, one slot free. #gear, or the upgrade room, also puts everything there is to try in the bag */
+function gearReset(){GEAR.worn=['sword','torch',null];GEAR.stones=Array(GEAR_SOCK).fill(null);GEAR.bag=Array(GEAR_BAG).fill(null);GEAR.sock=2;GEAR.lift=null;if(/(^|[#&])gear\b/.test(location.hash))gearKit()}
+function gearHas(id){return GEAR.worn.includes(id)||GEAR.stones.includes(id)||GEAR.bag.includes(id)}
+function gearGive(id){if(gearHas(id))return;const i=GEAR.bag.indexOf(null);if(i>=0)GEAR.bag[i]=id}
+function gearKit(){for(const id in GEAR_IT)gearGive(id)}
+gearReset();
+/* is it worn (the old players had no slots: always) */
+function gearOn(id){return!BOTH()||GEAR.worn.includes(id)}
+/* the levels a socketed stone adds to a fire shape (MOD) */
+function gearMod(k){return BOTH()&&gearOn('torch')&&GEAR.stones.some(s=>s&&GEAR_IT[s].mod===k)?1:0}
+const gearList=c=>c[0]==='g'?GEAR.worn:c[0]==='s'?GEAR.stones:GEAR.bag,gearAt=c=>gearList(c)[+c.slice(1)];
+const gearShut=c=>c[0]==='s'&&+c.slice(1)>=GEAR.sock,gearFits=(id,c)=>!gearShut(c)&&(!id||c[0]==='b'||GEAR_IT[id].k===c[0]);
+function gearSwap(a,b){const A=gearAt(a),B=gearAt(b);if(!gearFits(A,b)||!gearFits(B,a))return false;gearList(a)[+a.slice(1)]=B;gearList(b)[+b.slice(1)]=A;
+  if(!gearOn('torch')){jets.length=0;FJ.on=0}if(!gearOn('sword')){P.swordT=0;P.swPend=null}updBtns();return true}
+/* the first free box an item can go to from where it is: off into the bag, or on from it */
+function gearFree(c){const id=gearAt(c),to=c[0]==='b'?GEAR_IT[id].k:'b',L=gearList(to+'0');for(let i=0;i<L.length;i++)if(!L[i]&&gearFits(id,to+i))return to+i;return null}
+function gearAct(c){const G=GEAR,id=gearAt(c);G.say='';
+  if(!G.lift){if(id){G.lift=c;sfx('tick')}return}
+  const from=G.lift,it=GEAR_IT[gearAt(from)];
+  if(from===c){const to=gearFree(c);G.lift=null;if(to&&gearSwap(c,to))sfx('pickup');else G.say=it.k==='g'?'all three slots are full: pick one to swap':'no open socket: pick one to swap';return}
+  if(gearSwap(from,c)){G.lift=null;sfx('pickup');return}
+  if(gearShut(c))G.say='beat a boss to open it';else if(id){G.lift=c;sfx('tick')}else G.say=it.k==='s'?'stones go in the torch':'gear goes in a gear slot'}
+/* is the page up: paused, with the wizard in play */
+function gearUp(){return!!INV.on&&VIEW.on&&BOTH()&&!CANDLE()}
+/* a stone's picture: a round stone in its shape's colour, with that shape's own mark on it in black */
+const GEAR_ST=['..kkkkkkk..','.kcccccccc.','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','.kcccccccc.','..kkkkkkk..'];
+function gearIcon(c,id,x,y,px,dim){const m=GEAR_IT[id].mod;if(!m){invIcon(c,id,x,y,px,1,dim?WEAP_DIM:null);return}
+  const R=(i,j,w,h,col)=>{c.fillStyle=col;c.fillRect(x+i*px,y+j*px,w*px,h*px)},col=dim?WEAP_DIM:MODS[m][1];
+  R(2,0,7,11,'#14100c');R(1,1,9,9,'#14100c');R(0,2,11,7,'#14100c');R(2,1,7,9,col);R(1,2,9,7,col);
+  MODICON[m].forEach((r,j)=>{for(let i=0;i<7;i++)if(r[i]==='#')R(2+i,2+j,1,1,'#000')})}
+/* one box, s wide: black in a dark blue rim like the item grid's, gold while what's in it is lifted; a shut socket is a stub of rim at each corner */
+function gearBox(c,x,y,s,px,id,o={}){const b=Math.max(2,px>>1),rim=o.lift?WEAP_GOLD:'#1b2050';c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle=rim;
+  if(o.shut){const q=px*3;for(const[i,j]of[[0,0],[1,0],[0,1],[1,1]]){c.fillRect(x+i*(s-q),y+j*(s-b),q,b);c.fillRect(x+i*(s-b),y+j*(s-q),b,q)}return}
+  c.fillRect(x,y,s,b);c.fillRect(x,y+s-b,s,b);c.fillRect(x,y,b,s);c.fillRect(x+s-b,y,b,s);
+  if(id)gearIcon(c,id,x+((s-11*px)>>1),y+((s-11*px)>>1),px,o.dim)}
+/* the page: Worb as he stands now, his three slots, the torch's sockets, the bag, and at the foot what the cursor is on. Measured in q, the size of an icon's pixel */
+function gearPage(c,hdx){if(!gearUp())return;const q=Math.max(1,Math.min(4,Math.floor(Math.min((VIEW.w-4)/171,(VIEW.h-4)/130)))),S=15*q,G=18*q,W0=159*q,PH=PHN(),U=PH?1.5:2,pad=6*q,w=W0+2*pad,h=130*q;
+  const x=Math.round(VIEW.x-hdx+(VIEW.w-w)/2)+pad,y=Math.round(VIEW.y+(VIEW.h-h)/2)+pad,rx=x+54*q,lab=(s,lx,ly,col)=>tBig(c,s,lx,ly,U,col||'#c9b8a0','#000');
+  c.fillStyle='#1b2050';c.fillRect(x-pad-q,y-pad-q,w+2*q,h+2*q);c.fillStyle='#000';c.fillRect(x-pad,y-pad,w,h);
+  const box=(id,bx,by,o)=>{const it=gearAt(id),I=it&&GEAR_IT[it],shut=gearShut(id);gearBox(c,bx,by,S,q,it,{lift:GEAR.lift===id,shut,...o});
+    invReg(id,I?I.nm+'\n'+I.d:shut?'sealed socket\nbeat a boss to open it':id[0]==='g'?'empty gear slot':id[0]==='s'?'empty socket\nholds a rune stone':'empty',bx,by,S,S,()=>gearAct(id))};
+  /* Worb */c.fillStyle='#1b2050';c.fillRect(x,y,48*q,52*q);c.fillStyle='#0b0d1c';c.fillRect(x+q,y+q,46*q,50*q);gearWorb(c,x+24*q,y+44*q,q);
+  const lit=gearOn('torch');lab('gear',rx,y);for(let i=0;i<3;i++)box('g'+i,rx+i*G,y+8*q);
+  lab(lit?'torch stones':'torch is off',rx,y+29*q,lit?null:'#8a7d70');for(let i=0;i<GEAR_SOCK;i++)box('s'+i,rx+i*G,y+37*q,{dim:!lit});
+  lab('bag',x,y+58*q);for(let i=0;i<GEAR_BAG;i++)box('b'+i,x+(i%9)*G,y+66*q+Math.floor(i/9)*G);
+  /* the foot */const nm=invName(),[m,sub='']=(nm||'').split('\n'),L=GEAR.lift&&GEAR_IT[gearAt(GEAR.lift)],foot=GEAR.say||(L?(GEAR.lift===INV.sel?'again: '+(GEAR.lift[0]==='b'?'put it on':'take it off')+', or pick a box':'place the '+L.nm+' here'):sub);
+  const fit=(s,u)=>{while(u>1&&tBigW(s,u)>W0)u-=.5;return u};if(m)tBig(c,m,x,y+104*q,fit(m,U+(PH?0:1)),EVT_COL,'#000');if(foot)tBig(c,foot,x,y+112*q,fit(foot,U),GEAR.say?'#ffc070':'#c4c0f0','#000')}
+/* Worb on the page: facing us, lit by his own torch, in what he has on. x, y: between his soles; u: one art pixel */
+function gearWorb(c,x,y,u){const sw=gearOn('sword'),G=wizGrid(2,sw?'sword':'idle'),a=G&&wizArt(2,sw?'sword':'idle',{base:0,rx:0,ry:0,warm:0});if(!a)return;const sv=ctx,km=CMK,b=wizBall(G),ox=x-WZ_OX*u,oy=y-WZ_FOOT*u;ctx=c;CMK=null/* on the HUD: no marks in the world's keep mask */;
+  try{c.imageSmoothingEnabled=false;c.drawImage(a,ox,oy,WZ_W*u,WZ_H*u);if(b)torchFire(ox+b[0]*u,oy+b[2]*u,0,{s:u*16/TS});if(sw){const r=WZ_RS[2];wizRestSword(x+r[0]*u,y+r[1]*u,r[2],u)}}finally{ctx=sv;CMK=km}}
 /* a boost orb or a top-up on the floor */
 function drawPickOrb(d){drawMod.k=drawTopUp.k=1;/* drawn with the scene, under the dark: lit only by the torch and flames, no glow, and kept out of the nes keep mask */const orb=d.kind==='mod'&&MODS[d.mod];try{drawOrb.part=orb?1:0;litPick(d.x,d.y,()=>{if(d.kind==='mod')drawMod(d);else drawTopUp(d.x,d.y,d.kind==='bombs'?'bomb':'kit',1,d.x*3+d.y)},1)}finally{drawMod.k=drawTopUp.k=0;drawOrb.part=0}if(orb&&propTone(d.x,d.y,0,false)[1]!=='x'){/* the boost's icon over the toned orb, pure black */drawOrb.part=2;nesKeep(()=>drawOrb(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph));drawOrb.part=0}/* kept through the nes palette pass, which would wash a black icon into the orb */}
 // the minimap's colour for an open tile, once seen: every map shows its water (pools, ponds, the flooded halls; deep a step darker)
@@ -7803,7 +7874,7 @@ function drawHud(i0,i1,j0,j1,hdx){try{
         ctx.fillStyle='#d8c4a0';for(const d of drops)if(d.kind==='part'&&d.life>0)ctx.fillRect(mx+d.x*MS-1.5,my+d.y*MS-1.5,3,3)}}
     ctx.fillStyle='#9fe6e0';ctx.fillRect(mx+P.x*MS-2,my+P.y*MS-2,4,4)}ctx.restore()}
   if(NSD)invRight(ctx,INV.mmX??VIEW.x+VIEW.w+16-hdx,(mm&&!BOSSM&&!SCHEM&&!PUBM?INV.mmB:0)+24);else if(VIEW.on){invPhone(ctx);if(!INV.on&&cndOn())/* a phone: the magic candles in the strip under the view; pause to set one down */cndPanel(ctx,VIEW.x+10,VIEW.y+VIEW.s+HUD_GAP+4)}
-  invCursor(ctx);
+  gearPage(ctx,hdx);invCursor(ctx);
   }finally{if(hdx){ctx.restore();VW+=2*hdx}}}
 function visPoly(x0,y0,R,n=150){const pts=[],TM=trunkM();for(let k=0;k<n;k++){const a=k/n*6.283,ca=Math.cos(a),sa=Math.sin(a);let d=0;
     while(d<R){d+=.2;const x=x0+ca*d,y=y0+sa*d,tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H)break;const v=solid[tx+ty*W];if(v===1||v===6||v===4||v===7||(TM&&TM[tx+ty*W])){d+=.45;break}}pts.push([x0+ca*Math.min(d,R),y0+sa*Math.min(d,R)])}return pts}
@@ -14894,7 +14965,7 @@ function wizRed(c){const r=document.createElement('canvas');r.width=c.width;r.he
 const WIZP=!/(^|[#&])(exterminator|worb|grape|knight|oldman|oldhero|masked)\b/.test(location.hash),WIZ=()=>STUDIO?STUDIO.subj==='wizard'||STUDIO.subj==='wizard_bare'||STUDIO.subj==='player':WIZP;
 /* the frame for what the player is doing: walking (P.walkPh, as the exterminator's legs), casting, the sword out */
 /* torch and sword in hand together (Gage, Dec 20): no switching; the auto fight picks by distance (blade reach: the sword; farther, in the fire's range: the torch); Q/mouse casts by hand, Tab/middle mouse/the pad's X swings by hand, the pad's Y casts */
-const BOTH=()=>WIZ(),FLM=()=>!SWD()||BOTH()/* the fire in hand */,NOFL=g=>!FLM()||BOTH()&&!!g&&!g.manual&&Math.hypot(g.x-P.x,g.y-P.y)<swordR()-.2/* the auto fight leaves what's in blade reach to the sword */;
+const BOTH=()=>WIZ(),FLM=()=>BOTH()?gearOn('torch'):!SWD()/* the fire in hand */,NOFL=g=>!FLM()||BOTH()&&SWD()&&!!g&&!g.manual&&Math.hypot(g.x-P.x,g.y-P.y)<swordR()-.2/* the auto fight leaves what's in blade reach to the sword */;
 /* the wind on him: the hood leans with it (rows above his shoulders, the point most: the plants' lean, wind-sway.js), the hem's foot slides with it; boots and body stay put. One copy per whole-pixel pose */
 function wizWind(c,b,up){if(!c)return c;const hd=Math.round(b*WZ_WH),hm=Math.round(b*WZ_WM);if(!hd&&!hm&&!up)return c;const C=c._wz||(c._wz={}),k=hd+','+hm+','+(up?1:0);if(C[k])return C[k];
   const h0=swaySpr(c,hd/WZ_WH,{root:WZ_FOOT-19,amp:WZ_WH,curve:1.4}),o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d'),y0=WZ_FOOT-8,y1=WZ_FOOT-2;
@@ -16585,10 +16656,10 @@ function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis
   if(bait)add(bait.x,bait.y,2.2,.55,'255,210,100');
   for(const c of cents){const h=c.segs[0];if(!h.hidden)add(h.x,h.y,1.4,.35,'255,210,60')}for(const f of foes)if(f.kind==='spider')add(f.x,f.y,.9,.3,'255,70,60');
   if(salt.life>0)add(salt.x,salt.y,2.6,.3*Math.min(1,salt.life/2),'240,235,225');
-  {const JIT=CRM?0:1/* the crypt: a steady torch, or the shadow edges and the light's dithered rim jump about on its many low walls (owner, Dec 10) */,ca=Math.cos(P.aim),sa=Math.sin(P.aim);if(WIZ()&&P._wizL){/* the wizard: his torch's ball, wherever it is in the frame */LX=P._wizL[0]+rnd(-.03,.03)*JIT;LY=P._wizL[1]+rnd(-.03,.03)*JIT}else if(SWD()&&P._pilot){/* sword out: the torch on his back, up over a shoulder */LX=P.x+(P._pilot[0]-X(P.x))/TS+rnd(-.05,.05)*JIT;LY=P.y-1.3+rnd(-.05,.05)*JIT}else if(P.pose==='carry'){const sd=P.face===2?-1:1;LX=P.x+sd*.45+rnd(-.05,.05)*JIT;LY=P.y-1.25+rnd(-.05,.05)*JIT}else{LX=P.x+ca*.75+rnd(-.05,.05)*JIT;LY=P.y+sa*.75-.3+rnd(-.05,.05)*JIT}if(CARTM&&CART&&CART.held&&CART.state==='ok'){const q=cartLampW(CART),[hx,hy]=cartHv(CART.d);LX=q[0]+hx*.75+rnd(-.03,.03)*JIT;LY=q[1]+hy*.75+.55+rnd(-.03,.03)*JIT}/* its pool falls on the floor just ahead: a light's brightest point burns out whatever sits on it *//* pushing, the flamethrower is put away: the cart's lantern is your light */if(P.cocoon){/* wrapped: the pilot light glows through the silk's foot, its pool on the floor in front */LX=P.x+rnd(-.03,.03)*JIT;LY=P.y+1.6+rnd(-.03,.03)*JIT}if(isSolid(Math.floor(LX),Math.floor(LY))){LX=P.x;LY=P.y}}
+  {const JIT=CRM?0:1/* the crypt: a steady torch, or the shadow edges and the light's dithered rim jump about on its many low walls (owner, Dec 10) */,ca=Math.cos(P.aim),sa=Math.sin(P.aim);if(!gearOn('torch')){LX=P.x;LY=P.y-.3}else if(WIZ()&&P._wizL){/* the wizard: his torch's ball, wherever it is in the frame */LX=P._wizL[0]+rnd(-.03,.03)*JIT;LY=P._wizL[1]+rnd(-.03,.03)*JIT}else if(SWD()&&P._pilot){/* sword out: the torch on his back, up over a shoulder */LX=P.x+(P._pilot[0]-X(P.x))/TS+rnd(-.05,.05)*JIT;LY=P.y-1.3+rnd(-.05,.05)*JIT}else if(P.pose==='carry'){const sd=P.face===2?-1:1;LX=P.x+sd*.45+rnd(-.05,.05)*JIT;LY=P.y-1.25+rnd(-.05,.05)*JIT}else{LX=P.x+ca*.75+rnd(-.05,.05)*JIT;LY=P.y+sa*.75-.3+rnd(-.05,.05)*JIT}if(CARTM&&CART&&CART.held&&CART.state==='ok'){const q=cartLampW(CART),[hx,hy]=cartHv(CART.d);LX=q[0]+hx*.75+rnd(-.03,.03)*JIT;LY=q[1]+hy*.75+.55+rnd(-.03,.03)*JIT}/* its pool falls on the floor just ahead: a light's brightest point burns out whatever sits on it *//* pushing, the flamethrower is put away: the cart's lantern is your light */if(P.cocoon){/* wrapped: the pilot light glows through the silk's foot, its pool on the floor in front */LX=P.x+rnd(-.03,.03)*JIT;LY=P.y+1.6+rnd(-.03,.03)*JIT}if(isSolid(Math.floor(LX),Math.floor(LY))){LX=P.x;LY=P.y}}
   if(CARTM&&CART&&CART.state==='ok'&&!CART.held){const q=cartLampW(CART),fl=.9+.1*Math.sin(t*7);add(q[0],q[1],1.5*fl,.35,'255,150,60')}// parked, its lantern still burns low
   if(NESA){LX=Math.round(LX*16)/16;LY=Math.round(LY*16)/16}const LYF=LY,PLIFT=L1M||P.onShell||mountRider()?l1Lift(P.x,P.y):0;LY-=PLIFT;
-  const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else if(PUBM&&PUB&&PUB.hideP){if(!PUB.masked&&!PUB.slump)add(P.x+.3,P.y-.9,.9,.1+PUB.ember*.2,'255,140,60')/* the pipe's ember, not the torch */}else add(LX,LY,(firing?3.6:2.4)+(NESA&&firing||CRM?0:Math.random()*(firing?1:.4)),firing?.85:.55,'255,140,50',null,NESA&&firing);/* nes: firing lifts the dark steadily, no flashing warm disc round the player */if(!CANDLE()&&FJ.tip&&!isSolid(Math.floor(FJ.tip.x),Math.floor(FJ.tip.y)))add(FJ.tip.x,FJ.tip.y,NESA?2.4:2.2+Math.random()*.6,.5+.1*(P.flame-1)/7,'255,140,50',null,NESA);// small lights (torches, glows) only count when the player can see the source itself: a torch on the far face of a wall stays dark
+  const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else if(PUBM&&PUB&&PUB.hideP){if(!PUB.masked&&!PUB.slump)add(P.x+.3,P.y-.9,.9,.1+PUB.ember*.2,'255,140,60')/* the pipe's ember, not the torch */}else if(gearOn('torch'))add(LX,LY,(firing?3.6:2.4)+(NESA&&firing||CRM?0:Math.random()*(firing?1:.4)),firing?.85:.55,'255,140,50',null,NESA&&firing);/* nes: firing lifts the dark steadily, no flashing warm disc round the player */if(!CANDLE()&&FJ.tip&&!isSolid(Math.floor(FJ.tip.x),Math.floor(FJ.tip.y)))add(FJ.tip.x,FJ.tip.y,NESA?2.4:2.2+Math.random()*.6,.5+.1*(P.flame-1)/7,'255,140,50',null,NESA);// small lights (torches, glows) only count when the player can see the source itself: a torch on the far face of a wall stays dark
   for(let q=Ls.length-1;q>=0;q--){const l=Ls[q];if(l[2]>=4)continue;const dx=P.x-l[0],dy=P.y-l[1],d=Math.hypot(dx,dy)||1,m=Math.min(.6,d)/d;if(!sightClr(P.x,P.y,l[0]+dx*m,l[1]+dy*m))Ls.splice(q,1)}
   if(CEYE)Ls.push([CEYE.x,CEYE.y,CINEL.R*(CEYE.open?3:.8)/* out of doors it reaches up what it looks at (a tower's top is many tiles up) */,CINEL.I*CEYE.f,'255,140,50',null,1,1]);/* a scene's camera torch: walls and props take it (its hole in the dark is cut below, like yours) */if(STUDIO)studioLights(Ls);lastLs=Ls;const tr=PUBM&&PUB&&PUB.hideP?10.5:CANDLE()?candleR()+Math.sin(t*7)*.12+Math.sin(t*17)*.08+(Math.random()-.5)*.15:(NESA?NTR:12.5)+(firing?(NESA?1.6:1.6+Math.random()*.6):0)+(CRM?Math.sin(t*3)*.15:Math.sin(t*11)*.3+Math.sin(t*27)*.2+(Math.random()-.5)*.6),px=X(LX)+shx,py=Y(LY)+shy;lastTr=tr;
   lx.setTransform(1,0,0,1,0,0);lx.clearRect(0,0,lc.width,lc.height);lx.setTransform(dpr,0,0,dpr,0,0);lx.globalCompositeOperation='source-over';{const g0=lx.createLinearGradient(0,0,0,VH);if(CYM){g0.addColorStop(0,'rgba(2,6,22,1)');g0.addColorStop(1,'rgba(1,3,12,1)')}/* outdoors: the moon lifts the dark everywhere */else if(NESA){g0.addColorStop(0,'rgba(2,6,22,1)');g0.addColorStop(1,'rgba(1,3,12,1)')}/* nes: the same dark as outside; past the torch's dithered rim it all goes to black anyway *//* nes: a neutral dark, so a teal tuft stays teal and a violet one violet in the moonlight */else{g0.addColorStop(0,'rgba(2,6,24,1)');g0.addColorStop(.5,'rgba(2,0,8,1)');g0.addColorStop(1,'rgba(0,0,0,1)')}lx.fillStyle=g0}lx.globalAlpha=1-Math.min(1,FOM&&gard&&gard.pm&&gard.pm.moon||0)*.55/* a painted map's moonlight (the editor's Map settings) lifts the dark everywhere */;lx.fillRect(0,0,VW,VH);lx.globalAlpha=1;lx.globalCompositeOperation='destination-out';
@@ -16773,7 +16844,7 @@ const UPG_BUGS=14,UPG_KINDS=['mite','mite','milli','milli','slick'];
 function upgRect(){return L1.regions[0].rects[0]}
 function upgSpots(){const r=upgRect(),ks=Object.keys(MODS),gap=2.4,x0=r[0]+r[2]/2-gap*(ks.length-1)/2;return ks.map((k,i)=>[k,x0+i*gap,r[1]+3.5])}
 function upgOrb(k,x,y,rise){drops.push({x,y,kind:'mod',mod:k,grp:'u'+k,upg:k,cache:1,life:1e9,ph:Math.random()*6.283,rise})}
-function upgStart(){if(!UPGM)return;UPGM.t={};UPGM.sp=2;for(const[k,x,y]of upgSpots())upgOrb(k,x,y,1)}
+function upgStart(){if(!UPGM)return;UPGM.t={};UPGM.sp=2;gearKit()/* every piece of gear and stone to try, in the bag */;for(const[k,x,y]of upgSpots())upgOrb(k,x,y,1)}
 function upgTick(dt){if(!UPGM||state!=='play')return;const T=UPGM.t||(UPGM.t={});
   for(const[k,x,y]of upgSpots()){if(drops.some(d=>d.upg===k&&d.life>0)){T[k]=0;continue}if((T[k]=(T[k]||0)+dt)>1)upgOrb(k,x,y,0)}
   /* bugs: a steady supply, coming in at the room's edges away from you */if((UPGM.sp-=dt)>0)return;UPGM.sp=.45;if(mites.filter(m=>!m.dead).length>=UPG_BUGS)return;
@@ -16823,7 +16894,7 @@ function pauseGame(){if(state!=='play')return;state='paused';burnHeld=false;keys
 function resumeGame(){if(state!=='paused')return;state='play';invClose();card.classList.remove('wide');ov.classList.add('hide');frame.last=performance.now()}
 /* a rerun starts the job from scratch: the upgrades picked up on the failed run go with it */
 function rerunJob(){stkReset();start()}
-function toTitle(){BENCH=null;window.EDMAP=null;/* a map from the editor plays only from the editor */window.TWRFORCE=0;TWKEEP=null;wkReset();RIDE=null;RIDEFADE=0;window.ROADFORCE=0;window.FORESTFORCE=0;window.CRYPTFORCE=0;window.UPGFORCE=0;window.CRAGFORCE=0;if(verbWetC&&AC)verbWetC.gain.setTargetAtTime(0,AC.currentTime,.1);BENCHSHOW=false;state='title';card.classList.remove('wide');document.body.classList.remove('outdoor');burnHeld=false;if(flameG)flameG.gain.value=0;if(rollG)rollG.gain.value=0;window.BOTWATCH=false;window.BOT=null;newSeed();card.innerHTML=TITLE_HTML;ov.scrollTop=0;ov.classList.remove('hide')}
+function toTitle(){gearReset();BENCH=null;window.EDMAP=null;/* a map from the editor plays only from the editor */window.TWRFORCE=0;TWKEEP=null;wkReset();RIDE=null;RIDEFADE=0;window.ROADFORCE=0;window.FORESTFORCE=0;window.CRYPTFORCE=0;window.UPGFORCE=0;window.CRAGFORCE=0;if(verbWetC&&AC)verbWetC.gain.setTargetAtTime(0,AC.currentTime,.1);BENCHSHOW=false;state='title';card.classList.remove('wide');document.body.classList.remove('outdoor');burnHeld=false;if(flameG)flameG.gain.value=0;if(rollG)rollG.gain.value=0;window.BOTWATCH=false;window.BOT=null;newSeed();card.innerHTML=TITLE_HTML;ov.scrollTop=0;ov.classList.remove('hide')}
 function ovAct(e){if(state==='over'){const ab=e.target.closest&&e.target.closest('[data-act]');if(ab&&!ov.classList.contains('hide')){if(ab.dataset.act==='rerun')rerunJob();else toTitle()}return}if(state==='title'){const cl=q=>e.target.closest&&e.target.closest(q),bb=cl('[data-bact]');if(BENCHSHOW){if(bb){if(bb.dataset.bact==='copy')benchCopy(bb);else toTitle()}return}const bn=cl('[data-bench]');if(bn){benchStart(bn.dataset.bench);return}}if(state==='paused'){const ab=e.target.closest&&e.target.closest('[data-act]');if(ab){const A=ab.dataset.act;if(A==='resume')resumeGame();else if(A==='best')showBest();else if(A==='back'){state='play';pauseGame()}else toTitle()}return}window.CYFORCE=0;window.CARTFORCE=0;window.SWARMFORCE=0;window.APFORCE=0;window.CRAGFORCE=0;{const swb=e.target.closest&&e.target.closest('[data-swarm]');if(swb){window.SWARMFORCE=1;window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=swb.dataset.swarm==='watch';window.SWARMZ=+(swb.dataset.sz||0);window.L1FORCE=1;MODE='flame';start(true);return}}{const cab=e.target.closest&&e.target.closest('[data-cart]');if(cab){window.CARTFORCE=1;window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=false;window.L1FORCE=1;MODE='flame';if(state!=='play')start();return}}{const cyb=e.target.closest&&e.target.closest('[data-court]');if(cyb){window.CYFORCE=1;window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=cyb.dataset.court==='tour';window.L1FORCE=1;MODE='flame';if(state!=='play')start();return}}const lb=e.target.closest&&e.target.closest('[data-load]');if(lb){LOAD=lb.dataset.load;MODE='candle';try{localStorage.setItem('wx_load',LOAD);localStorage.setItem('wx_mode',MODE)}catch(err){}if(state!=='play')start();return}
   const bsb=e.target.closest&&e.target.closest('[data-boss]');if(bsb){window.EXPLOREFORCE=0;window.BOSSFORCE=1;window.L1FORCE=1;window.BOTWATCH=bsb.dataset.boss==='watch';window.BOTNEW=true;MODE='flame';if(state!=='play')start();return}
   const exb=e.target.closest&&e.target.closest('[data-explore]');if(exb){window.BOSSFORCE=0;window.BOTWATCH=false;window.L1FORCE=1;window.EXPLOREFORCE=1;MODE='flame';if(state!=='play')start();return}

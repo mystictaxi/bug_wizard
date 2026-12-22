@@ -45,7 +45,7 @@ function wizRed(c){const r=document.createElement('canvas');r.width=c.width;r.he
 const WIZP=!/(^|[#&])(exterminator|worb|grape|knight|oldman|oldhero|masked)\b/.test(location.hash),WIZ=()=>STUDIO?STUDIO.subj==='wizard'||STUDIO.subj==='wizard_bare'||STUDIO.subj==='player':WIZP;
 /* the frame for what the player is doing: walking (P.walkPh, as the exterminator's legs), casting, the sword out */
 /* torch and sword in hand together (Gage, Dec 20): no switching; the auto fight picks by distance (blade reach: the sword; farther, in the fire's range: the torch); Q/mouse casts by hand, Tab/middle mouse/the pad's X swings by hand, the pad's Y casts */
-const BOTH=()=>WIZ(),FLM=()=>!SWD()||BOTH()/* the fire in hand */,NOFL=g=>!FLM()||BOTH()&&!!g&&!g.manual&&Math.hypot(g.x-P.x,g.y-P.y)<swordR()-.2/* the auto fight leaves what's in blade reach to the sword */;
+const BOTH=()=>WIZ(),FLM=()=>BOTH()?gearOn('torch'):!SWD()/* the fire in hand */,NOFL=g=>!FLM()||BOTH()&&SWD()&&!!g&&!g.manual&&Math.hypot(g.x-P.x,g.y-P.y)<swordR()-.2/* the auto fight leaves what's in blade reach to the sword */;
 /* the wind on him: the hood leans with it (rows above his shoulders, the point most: the plants' lean, wind-sway.js), the hem's foot slides with it; boots and body stay put. One copy per whole-pixel pose */
 function wizWind(c,b,up){if(!c)return c;const hd=Math.round(b*WZ_WH),hm=Math.round(b*WZ_WM);if(!hd&&!hm&&!up)return c;const C=c._wz||(c._wz={}),k=hd+','+hm+','+(up?1:0);if(C[k])return C[k];
   const h0=swaySpr(c,hd/WZ_WH,{root:WZ_FOOT-19,amp:WZ_WH,curve:1.4}),o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d'),y0=WZ_FOOT-8,y1=WZ_FOOT-2;

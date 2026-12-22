@@ -30,5 +30,5 @@ function drawHud(i0,i1,j0,j1,hdx){try{
         ctx.fillStyle='#d8c4a0';for(const d of drops)if(d.kind==='part'&&d.life>0)ctx.fillRect(mx+d.x*MS-1.5,my+d.y*MS-1.5,3,3)}}
     ctx.fillStyle='#9fe6e0';ctx.fillRect(mx+P.x*MS-2,my+P.y*MS-2,4,4)}ctx.restore()}
   if(NSD)invRight(ctx,INV.mmX??VIEW.x+VIEW.w+16-hdx,(mm&&!BOSSM&&!SCHEM&&!PUBM?INV.mmB:0)+24);else if(VIEW.on){invPhone(ctx);if(!INV.on&&cndOn())/* a phone: the magic candles in the strip under the view; pause to set one down */cndPanel(ctx,VIEW.x+10,VIEW.y+VIEW.s+HUD_GAP+4)}
-  invCursor(ctx);
+  gearPage(ctx,hdx);invCursor(ctx);
   }finally{if(hdx){ctx.restore();VW+=2*hdx}}}
