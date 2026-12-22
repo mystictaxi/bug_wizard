@@ -34,7 +34,7 @@ function gmilliStep(m,dt){gmilliBody(m);if(m._sqh!=null&&m.hp<m._sqh){if(t-(m._s
   /* the lunge: a short dash along the line it reared on, the bite landing if you're still in front of it */
   const ox=m.x,oy=m.y;m.x+=m.ux*GMIL.LUNGE*dt;m.y+=m.uy*GMIL.LUNGE*dt;pushSolidM(m,m.r);if(gard&&gard.wet)pushWater(m,m.r);if(LDG&&m.pbx!=null){ldgMite(m,dt);if(m.clb){m.gst=null;m.gcd=GMIL.CD;return true}/* no lunging off a ledge: it crawls */}m.pbx=m.x;m.pby=m.y;m.vx=(m.x-ox)/dt;m.vy=(m.y-oy)/dt;m.spd=Math.hypot(m.vx,m.vy);
   if(m.tr){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}
-  const hx=m.x+m.ux*m.r,hy=m.y+m.uy*m.r;if(!m.hit&&Math.hypot(P.x-hx,P.y-hy)<.65){m.hit=1;hurtPlayer(GMIL.BITE);P.vx+=m.ux*3;P.vy+=m.uy*3;m.gk=GMIL.STRIKE/* the bite ends the lunge */}
+  const hx=m.x+m.ux*m.r,hy=m.y+m.uy*m.r;if(!m.hit&&Math.hypot(P.x-hx,P.y-hy)<.65){m.hit=1;hurtPlayer(GMIL.BITE,m);P.vx+=m.ux*3;P.vy+=m.uy*3;m.gk=GMIL.STRIKE/* the bite ends the lunge */}
   if(m.gk>=GMIL.STRIKE){m.gst=null;m.gcd=GMIL.CD;m.fleeT=GMIL.BACK;m.fleeX=P.x;m.fleeY=P.y/* backs off a moment after a lunge: the opening to burn it */}return true}
 /* its look: drawn on the art grid (1 px = 1 art px) and scaled up whole, so it stays chunky at twice the size. Black body with a black
    outline, a pale ridge on each plate, stubby legs; a big head (chibi) with hooked jaws and two green eye pixels, kept apart.

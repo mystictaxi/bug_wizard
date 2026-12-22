@@ -42,7 +42,7 @@ function startBurn(k,g=0,d=0){{const b=bodyOf(k);if(b){bodyIgnite(b);return}}if(
 function lightTile(k,g,d){if(fburn[k]>0||(!solid[k]&&!(coverOf&&coverOf[k]>=0)))return;fgen[k]=g;fburn[k]=d;fheat[k]=d;burning.push(k);if(Math.random()<.25)sfx('crack')}
 function blowBarrel(x,y){const k=x+y*W;if(solid[k]!==3)return;solid[k]=0;furn[k]=0;fieldDirty=true;sfx('boom');shake=Math.max(shake,.35);burst(x+.5,y+.5,30,'#ff9040',6);
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(a*a+b*b>5)continue;const xx=x+a,yy=y+b;if(isSolid(xx,yy))continue;const i=xx+yy*W;if(water[i])continue;sticky[i]=Math.max(sticky[i],.7);fire[i]=0;ignite(i,true)}
-  for(const m of mites)if(!m.dead&&!(m.climb>0)&&Math.hypot(m.x-x-.5,m.y-y-.5)<2.4)killMite(m);if(Math.hypot(P.x-x-.5,P.y-y-.5)<1.6)hurtPlayer(1);
+  for(const m of mites)if(!m.dead&&!(m.climb>0)&&Math.hypot(m.x-x-.5,m.y-y-.5)<2.4)killMite(m);if(Math.hypot(P.x-x-.5,P.y-y-.5)<1.6)hurtPlayer(1,{x:x+.5,y:y+.5});
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const n=k+a+b*W;if((solid[n]===2||solid[n]===8)&&furn[n]!==FT.ALTAR)heatUp(n);else if(solid[n]===3){const xa=x+a,ya=y+b;setTimeout(()=>{if(state==='play')blowBarrel(xa,ya)},220)}}}
 function updFurn(dt){for(let q=igniteQ.length-1;q>=0;q--){const e=igniteQ[q];if(t<e.at)continue;igniteQ.splice(q,1);if(e.whole)startBurn(e.k);else lightTile(e.k,e.g,e.d)}
   // ash smokes: thick at first, dying down over ~ASH_SMOKE seconds to the odd faint wisp, which never quite stops

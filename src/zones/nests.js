@@ -111,4 +111,4 @@ function updEvents(dt){for(const r of antRings){r.t+=dt;r.cx+=(P.x-r.cx)*Math.mi
     if(M.stun>0)M.stun-=dt;else{M.x+=dx/d*M.sp*dt;M.y+=dy/d*M.sp*dt;M.x=clamp(M.x,1,W-1);M.y=clamp(M.y,1,H-1)}
     M.rum-=dt;if(d<9&&M.rum<=0){M.rum=1.1;sfx('rumble');shake=Math.max(shake,.12*(1-d/9)+.04)}
     if(Math.random()<dt*14)parts.push({x:M.x+rnd(-.6,.6),y:M.y+rnd(-.6,.6),vx:rnd(-1,1),vy:rnd(-1.5,-.4),life:.5,c:'#5a4030',s:.06});
-    if(d<.9&&M.cd<=0&&M.stun<=0){hurtPlayer(3);shake=Math.max(shake,.6);burst(M.x,M.y,26,'#6a4a30',5);txt(P.x,P.y-1.2,'ERUPTION','#ff4a6a',22);P.vx+=dx/d*8;P.vy+=dy/d*8;M.cd=4;M.stun=1.5;for(let k=0;k<20;k++){const a=Math.random()*6.283,x=P.x+Math.cos(a)*11,y=P.y+Math.sin(a)*11;if(x>1&&y>1&&x<W-1&&y<H-1){M.x=x;M.y=y;break}}}}}
+    if(d<.9&&M.cd<=0&&M.stun<=0){hurtPlayer(3,M);shake=Math.max(shake,.6);burst(M.x,M.y,26,'#6a4a30',5);txt(P.x,P.y-1.2,'ERUPTION','#ff4a6a',22);P.vx+=dx/d*8;P.vy+=dy/d*8;M.cd=4;M.stun=1.5;for(let k=0;k<20;k++){const a=Math.random()*6.283,x=P.x+Math.cos(a)*11,y=P.y+Math.sin(a)*11;if(x>1&&y>1&&x<W-1&&y<H-1){M.x=x;M.y=y;break}}}}}
