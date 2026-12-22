@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'ad9b4f12',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'ba60f393',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -10552,7 +10552,7 @@ function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N)
       /* the stretch along this side, cut back where it meets a rimmed side round a corner (the arc takes that bit) */
       const lo=dy?(W_?R:0):(N_?R:0),hi=dy?(E_?16-R:16):(S_?16-R:16);
       const ln=dy?(j*2+(dy>0))*7919:(i*2+(dx>0))*104729,t0=dy?i*16:j*16;let s=-1,len=0,dp=1,inn=0,col='';
-      for(let t=lo;t<hi;t++){const w=t0+t;if(len<=0){s++;const r=pmHash(ln,Math.floor(w/3)+s);len=3+Math.floor(pmHash(ln+1,w)*4);dp=r<.45?2:1;inn=pmHash(ln+2,w)<.3?1:0;col=stoneAt(ln,w)}
+      for(let t=lo;t<hi;t++){const w=t0+t;if(len<=0){s++;const r=pmHash(ln,Math.floor(w/3)+s);len=3+Math.floor(pmHash(ln+1,w)*4);dp=dy||r<.45?2:1/* across the screen always two rows: tilted, one row drops out */;inn=pmHash(ln+2,w)<.3?1:0;col=stoneAt(ln,w)}
         len--;const joint=len===0&&pmHash(ln+4,w)<.45;const c=joint?'#183165':col;
         for(let d=0;d<dp;d++){const dd=d+inn,cc=d===0&&dp===2&&!joint?(PM_RIMUP[c]||c):c;/* d 0: the outer pixel, on the drop */
           if(dy)put(cc,i,j,t,dy<0?dd:15-dd,1,1);else put(cc,i,j,dx<0?dd:15-dd,t,1,1)}}});
@@ -10595,7 +10595,7 @@ function pmSweep(E,F,put,stoneAt,L){const CUT=new Set;L.cut=new Map/* cell -> th
     const T=new Set;for(const k of[...TC,...FL.keys()]){const i=k%W,j=(k/W)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=W||jj>=H)continue;const q=ii+jj*W;if(!F[q]&&(E[q]===e||FL.has(q)))T.add(q)}}
     const ins=(X,Y)=>{const ci=Math.floor(X/16),cj=Math.floor(Y/16);if(ci<0||cj<0||ci>=W||cj>=H)return 0;const q=ci+cj*W,px=X-ci*16,py=Y-cj*16;if(CUT.has(q*256+py*16+px))return 1-0;if(FILL.has(X+Y*4096))return 1;return!F[q]&&E[q]>=e?1:0},outOk=(X,Y)=>{const ci=Math.floor(X/16),cj=Math.floor(Y/16);if(ci<0||cj<0||ci>=W||cj>=H)return 0;return inn[ci+cj*W]!==2/* not the south face's side */};
     const IN=(X,Y)=>{const ci=Math.floor(X/16),cj=Math.floor(Y/16);if(ci<0||cj<0||ci>=W||cj>=H)return 0;const q=ci+cj*W,px=X-ci*16,py=Y-cj*16;if(CUT.has(q*256+py*16+px))return 0;return ins(X,Y)};
-    for(const q of T){RM.add(q);const i=q%W,j=(q/W)|0;for(let py=0;py<16;py++)for(let px=0;px<16;px++){const X=i*16+px,Y=j*16+py;if(!IN(X,Y))continue;let o=0;for(const[a,b]of[[1,0],[-1,0],[0,-1],[0,1]])if(!IN(X+a,Y+b)&&outOk(X+a,Y+b)&&!(b===1&&!FILL.has(X+(Y+1)*4096)&&E[q]>=e&&!FL.has(q)&&Math.floor((Y+1)/16)!==j)){o=1;break}if(o)FS.push(stoneAt(q*7+5,X+Y),i,j,px,py)}}}
+    for(const q of T){RM.add(q);const i=q%W,j=(q/W)|0;for(let py=0;py<16;py++)for(let px=0;px<16;px++){const X=i*16+px,Y=j*16+py;if(!IN(X,Y))continue;let o=0,vb=0;for(const[a,b]of[[1,0],[-1,0],[0,-1],[0,1]])if(!IN(X+a,Y+b)&&outOk(X+a,Y+b)&&!(b===1&&!FILL.has(X+(Y+1)*4096)&&E[q]>=e&&!FL.has(q)&&Math.floor((Y+1)/16)!==j)){o=1;if(b)vb=b}if(o){const c=stoneAt(q*7+5,X+Y);FS.push(c,i,j,px,py);if(vb&&py-vb>=0&&py-vb<16)FS.push(c,i,j,px,py-vb)/* two rows thick where it runs across: tilted, the far ground packs rows and a one-row line drops out (Gage: 'very broken up') */}}}}
   /* the straight rim's stones past the new line go; the top's own ground stays there (black would read as holes beside lit ground) */
   const nearF=(X,Y)=>{for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(FILL.has(X+a+(Y+b)*4096))return 1;return 0};
   if(CUT.size||FILL.size||RM.size)for(const[c,a]of L){let w=0;for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1],x=a[n+2],y=a[n+3];if(x>=0&&y>=0&&x<16&&y<16&&CUT.has((i+j*W)*256+y*16+x))continue;if(FILL.size&&nearF(i*16+x,j*16+y))continue;if(RM.has(i+j*W))continue;for(let m=0;m<6;m++)a[w+m]=a[n+m];w+=6}a.length=w}
@@ -10603,7 +10603,7 @@ function pmSweep(E,F,put,stoneAt,L){const CUT=new Set;L.cut=new Map/* cell -> th
 const PM_RIMRAMP=['#183165','#4d3d80','#3a5e83','#806bb8'],PM_RIMCUT='#000000';
 function pmRimDraw(i0,i1,j0,j1){const G=gard;if(!G)return;if(!G.rimL||G.rimL.E!==LDG.E){G.rimL=pmRimLay();G.rimL.E=LDG.E}const L=G.rimL,u=Math.max(1,Math.round(TS/16)),cap=new Map,B=new Map;const cut=[];
   const capAt=(i,j)=>{const k=i+j*W;let c=cap.get(k);if(c==null){const v=typeof wallLight==='function'?wallLight(i+.5,j+.5,0)[0]:1;c=v>=.55?3:v>=.35?2:v>=.18?1:v>=.07?0:-1;cap.set(k,c)}return c};
-  for(const[c,a]of L){const ci=Math.max(0,PM_RIMRAMP.indexOf(c));for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1];if(i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;if(c===PM_RIMCUT){cut.push(X(i)+a[n+2]*u,Y(j)+a[n+3]*u);continue}const m=Math.max(0,capAt(i,j))/* never gone in the dark: the edge always shows (Gage, 'hard to make out') */;const cc=PM_RIMRAMP[Math.min(ci,m)];let o=B.get(cc);if(!o)B.set(cc,o=[]);o.push(X(i)+a[n+2]*u,Y(j)+a[n+3]*u)}}
+  for(const[c,a]of L){const ci=Math.max(0,PM_RIMRAMP.indexOf(c));for(let n=0;n<a.length;n+=6){const i=a[n],j=a[n+1];if(i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;if(c===PM_RIMCUT){cut.push(X(i)+a[n+2]*u,Y(j)+a[n+3]*u);continue}const m=Math.max(1,capAt(i,j))/* never gone in the dark: the edge always shows (Gage, 'hard to make out') */;const cc=PM_RIMRAMP[Math.min(ci,m)];let o=B.get(cc);if(!o)B.set(cc,o=[]);o.push(X(i)+a[n+2]*u,Y(j)+a[n+3]*u)}}
   for(const[c,o]of B){ctx.fillStyle=c;for(let n=0;n<o.length;n+=2)ctx.fillRect(o[n],o[n+1],u,u)}
   /* where a sweep cuts a top's corner off, the lower ground beside it carries on in there (its own texture, never black) */
   const TM=ctx.getTransform();
