@@ -148,6 +148,9 @@ function tglPos(x,y){const L=LDG;if(!L)return[y,0];const fx=Math.floor(x),fy=Mat
 /* a top-down spot's height: its tile's elevation (a face tile is the ground behind the face) */
 /* is he in behind a wide thing, by a tile or more? a wide card (rock, statue, landmark) or a block (a building, raised ground) between him and the
    camera at his column and a tile either side of it, tall enough for its distance to cover him */
+/* a painted plateau's cell whose corner the sweep cuts off: which of its 8x8 parts are gone, and the ground they drop to (cached on the cut) */
+function tglSub(x,y,e){const R=gard&&gard.rimL;if(!R||!R.cut||!LDG)return null;const kp=x+(y-e)*W;if(y-e<0||LDG.E[kp]!==e||LDG.F[kp])return null;const m=R.cut.get(kp);if(!m||!m.d)return null;
+  if(!m.sub){const c=new Uint8Array(64),n=new Uint8Array(64);for(let i=0;i<m.p.length;i+=2)n[(m.p[i]>>1)+(m.p[i+1]>>1)*8]++;for(let i=0;i<64;i++)c[i]=n[i]>=2?1:0;const q=kp+m.d[0]+m.d[1]*W;m.sub={c,b:Math.max(0,Math.min(e-.01,LDG.E[q]||0))}}return m.sub}
 function tglSeeCover(cs,sn){if(P.bh!=null&&pmBackDepth()<TGL.seeIn)return 0/* behind a painted plateau: only once he is a tile in under it */;const HM=tglHeights(),[wy,e]=tglPosP(),cov=o=>{const bx=P.x+cs*o,by=wy+sn*o;
     for(let d=1;d<=8;d++){const x=Math.floor(bx-sn*d),y=Math.floor(by+cs*d);if(x<0||y<0||x>=W||y>=H)break;const k=x+y*W;if(HM.wl[k]!==3&&HM.wl[k]!==1&&HM.h[k]-e>=1.1+.45*d)return 1}
     for(const b of TGL.seeCards||[]){const dd=(b.x-P.x)*-sn+(b.wy-wy)*cs,l=(b.x-P.x)*cs+(b.wy-wy)*sn;if(dd>.2&&dd<8&&Math.abs(l-o)<b.hw&&b.ht>=.8+.45*dd)return 1}return 0};
@@ -208,6 +211,12 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
           quad=(za,zb,zc,zd,la,lb,lc,ld)=>{vx(E0x,E0y,za,ea0,la);vx(E1x,E1y,zb,ea1,lb);vx(E1x,E1y,zc,ea1,lc);vx(E0x,E0y,za,ea0,la);vx(E1x,E1y,zc,ea1,lc);vx(E0x,E0y,zd,ea0,ld)};
         quad(m0,m1,b,b,l0,l1,l10,l00);quad(z0,z1,m1,m0,l0,l1,l1,l0)}
       continue}
+    {const SB=e>0&&et<0&&dw<=-2&&!zc?tglSub(x,y,e):null;if(SB){/* a plateau corner the sweep rounds off (painted-heights.js pmSweep): the cell in 8x8 parts, the cut ones left out (the ground below shows there),
+      and the face follows the curve down to the ground, never a straight side with a hole beside it (Gage, 'round the 3D cliffs') */const n8=8,s=1/n8,b0=SB.b,Yf=foot(x,y,e),ww=(X0,Y0,X1,Y1,zt,zb)=>{const uv=(X,Y,z)=>Yf==null?[-1,-1]:[X+(Y-y),Yf-z];const A=uv(X0,Y0,zt),B=uv(X1,Y1,zt),C=uv(X1,Y1,zb),D=uv(X0,Y0,zb);q4(P5(X0,Y0,zt,A[0],A[1]),P5(X1,Y1,zt,B[0],B[1]),P5(X1,Y1,zb,C[0],C[1]),P5(X0,Y0,zb,D[0],D[1]),0)};
+      for(let sy=0;sy<n8;sy++)for(let sx=0;sx<n8;sx++){if(SB.c[sx+sy*n8])continue;const x0=x+sx*s,x1=x0+s,y0=y+sy*s,y1=y0+s;q4(P5(x0,y0,e,x0,y0-e),P5(x1,y0,e,x1,y0-e),P5(x1,y1,e,x1,y1-e),P5(x0,y1,e,x0,y1-e));
+        for(const[nx,ny]of TGL_N4){const tx=sx+nx,ty=sy+ny;let bb;if(tx>=0&&ty>=0&&tx<n8&&ty<n8){if(!SB.c[tx+ty*n8])continue;bb=b0}else{bb=hg(x+nx,y+ny);if(bb<0||bb>=e)continue}if(ny===-1)continue/* facing away: never seen */
+          if(ny===1)q4(P5(x0,y1,e,x0,y1-e),P5(x1,y1,e,x1,y1-e),P5(x1,y1,bb,x1,y1-bb),P5(x0,y1,bb,x0,y1-bb),0);else if(nx===1)ww(x1,y1,x1,y0,e,bb);else ww(x0,y0,x0,y1,e,bb)}}
+      continue}}
     if(et>=0)q4(P5(x,y,et,x,y-et),P5(x+1,y,et,x+1,y-et),P5(x+1,y+1,e,x+1,y+1-e),P5(x,y+1,e,x,y+1-e));
     else if(dw>-2){/* an indoor wall's top: its cap as drawn (rock: black) */const tp=(xx,yy)=>dw<0?[xx,yy,e,-1,-1]:P5(xx,yy,e,xx,yy-dw);/* the wall of leaves (-3) too: its top black, under the night */q4(tp(x,y),tp(x+1,y),tp(x+1,y+1),tp(x,y+1))}
     else if(zc)q4(P5(x,y,zc[0],x,y-e),P5(x+1,y,zc[1],x+1,y-e),P5(x+1,y+1,zc[2],x+1,y+1-e),P5(x,y+1,zc[3],x,y+1-e))/* a slope: slanted, its picture the cell's own */;
