@@ -86,6 +86,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 2. Mysterious, minimal narrative. Never name the region, Earth or the year; hints only, never confirm.
 3. Few words on screen; fresh ideas over tropes; nothing in game text about how it was made.
 4. Route story frame (Dec 18; bible: Route and progression): the crash was generations ago, so people are drifters and survivors, never eyewitnesses to a recent collapse; Dad followed the poison north and never came back. Every NPC moves the story, reveals something or makes a choice matter; a rescue that can fail never holds required progress (mask, boots, rune stone).
+5. Old-school fantasy tone (Dec 21): reads like an adventure from an old Dragon magazine, through interactions, settings, monsters and story, never tabletop props: no character sheets, graph-paper maps, dice, rulebook or module-box gimmicks, no obvious D&D references.
 
 **Code and push**
 1. Edit `src/` and build; never `index.html`. Levels are JSON.
