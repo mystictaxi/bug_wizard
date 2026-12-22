@@ -283,7 +283,7 @@ print('art/wiz.png',sheet.size,len(ROWS),'rows x',len(COLS),'columns:',' '.join(
 BCOLS=COLS[:9];bs=Image.new('RGBA',(CW*len(BCOLS),CH*len(ROWS)),(0,0,0,0));P=bs.load()
 for r,(v,q,ts) in enumerate(ROWS):
     for ci,col in enumerate(BCOLS):
-        cell=frame(v,col,q,ts,True)
+        cell=[row[::-1] for row in frame('E',col,q,ts,True)] if v=='W' else frame(v,col,q,ts,True)   # facing left is facing right mirrored: the left view was drawn with a hand up for the torch
         for y in range(CH):
             for x in range(CW):
                 c=cell[y][x]
