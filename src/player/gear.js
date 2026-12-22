@@ -25,11 +25,13 @@ Object.assign(ICO,{
   torch:{p:{k:'#14100c',o:'#d06a50',y:'#ffd27a',s:'#7c7c84',S:'#4a4a52'},g:['....kk.....','...kok.....','...kook.k..','..kooyokok.','..koyyyook.','..koyyyok..','...kooook..','....kssk...','....ksSk...','....ksSk...','....kkkk...']},
   shield:{p:{k:'#14100c',s:'#9aa6b8',d:'#5c6478',g:'#b89a52'},g:['kkkkkkkkkkk','ksssskddddk','kssssgddddk','ksssgggdddk','kssssgddddk','ksssskddddk','.kssskdddk.','.kssskdddk.','..ksskddk..','...kskdk...','....kkk....']},
   bark:gearRing('#a07a58','#4a3222'),veil:gearRing('#8cc850','#3c6a24'),ember:gearRing('#ffe41a','#e07010'),cinder:gearRing('#c83cff','#6a1a98'),wave:gearRing('#1aa8ff','#1450a0')});
-/* the start: sword and torch on, one slot free. #gear, or the upgrade room, also puts everything there is to try in the bag */
+/* the start: sword and torch on, one slot free */
 function gearReset(){GEAR.worn=['sword','torch',null];GEAR.stones=Array(GEAR_SOCK).fill(null);GEAR.bag=Array(GEAR_BAG).fill(null);GEAR.sock=2;GEAR.lift=null;if(/(^|[#&])gear\b/.test(location.hash))gearKit()}
 function gearHas(id){return GEAR.worn.includes(id)||GEAR.stones.includes(id)||GEAR.bag.includes(id)}
 function gearGive(id){if(gearHas(id))return;const i=GEAR.bag.indexOf(null);if(i>=0)GEAR.bag[i]=id}
-function gearKit(){for(const id in GEAR_IT)gearGive(id)}
+/* everything there is, in the bag, and every socket open, to test with: #gear, the upgrade room, or a map whose settings in the editor say so (paint.gear) */
+function gearKit(){for(const id in GEAR_IT)gearGive(id);GEAR.sock=GEAR_SOCK}
+function gearStart(){if(UPGM||gard&&gard.pm&&gard.pm.gear)gearKit()}
 gearReset();
 /* is it worn (the old players had no slots: always) */
 function gearOn(id){return!BOTH()||GEAR.worn.includes(id)}
