@@ -121,7 +121,7 @@ function pmRimLay(){const E=LDG.E,F=LDG.F,FH=LDG.FH,RP=LDG.RP||new Uint8Array(N)
 /* the far edges of a top sweep round in big curves (Gage: not a stair of tile corners): each level's top, with everything south of it counted in (so
    its face and the edges toward the camera stay as painted), is blurred (PM_SW.sig tiles) and what falls under PM_SW.T is cut away to the dark
    beyond the edge, a rim of stones following the new line. The ground under it is still tiles: only the picture rounds */
-const PM_SW={sig:1.6,T:.45,S:4,n:.16,f:1.3};
+const PM_SW={sig:.5,T:.45,S:4,n:.16,f:1.3,r:1.1/* tiles: every corner of a level's outline rounds to this radius (opened, then closed), straight runs kept */};
 const pmNoise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,h=(i,j)=>pmHash(i*7919+j*104729,13)*2-1,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return(h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v};
 function pmSweep(E,F,put,stoneAt,L){const CUT=new Set;L.cut=new Map/* cell -> the lower cell its cut corner borrows ground from, and the cut pixels */;L.fill=new Map;const FILL=new Map/* pixel -> the highest level it fills up to */,FS=[],RM=new Set;const S=PM_SW.S,gw=W*S,gh=H*S,sg=PM_SW.sig*S,R=Math.ceil(sg*2.5),K=new Float32Array(2*R+1);let ks=0;for(let i=-R;i<=R;i++){K[i+R]=Math.exp(-i*i/(2*sg*sg));ks+=K[i+R]}for(let i=0;i<K.length;i++)K[i]/=ks;
   let mx=0;for(let k=0;k<N;k++)if(!F[k])mx=Math.max(mx,E[k]);
@@ -131,6 +131,11 @@ function pmSweep(E,F,put,stoneAt,L){const CUT=new Set;L.cut=new Map/* cell -> th
     let x0=W,x1=-1,y0=H,y1=-1;for(let k=0;k<N;k++)if(inn[k]){const x=k%W,y=(k/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
     const pad=Math.ceil(R/S)+1,X0=Math.max(0,x0-pad)*S,X1=Math.min(W,x1+pad+1)*S,Y0=Math.max(0,y0-pad)*S,Y1=Math.min(H,y1+pad+1)*S;
     for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++)A[gx+gy*gw]=inn[((gx/S)|0)+((gy/S)|0)*W]?1:0;
+    /* round every corner the same way, whichever way the plateau was painted (Gage: 'no sharp steps on the northern view'): an opening (shrink, then grow back) turns each outside corner
+       into an arc of radius PM_SW.r, a closing (grow, then shrink) each inside corner; straight runs stay where they were painted. The small blur after only smooths the pixels */
+    if(PM_SW.r>0){const rr=PM_SW.r*S,ri=Math.ceil(rr),O=[];for(let b=-ri;b<=ri;b++)for(let a=-ri;a<=ri;a++)if(a*a+b*b<=rr*rr)O.push(a,b);
+      const mo=(src,dst,mx)=>{for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){let v=mx?0:1;for(let n=0;n<O.length;n+=2){const x=gx+O[n],y=gy+O[n+1];const w=x<X0||y<Y0||x>=X1||y>=Y1?0:src[x+y*gw];if(mx?w>0:w<1){v=mx?1:0;break}}dst[gx+gy*gw]=v}};
+      mo(A,B,0);mo(B,A,1);mo(A,B,1);mo(B,A,0)}
     for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){let v=0;for(let i=-R;i<=R;i++){const q=Math.min(X1-1,Math.max(X0,gx+i));v+=K[i+R]*A[q+gy*gw]}B[gx+gy*gw]=v}
     for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){let v=0;for(let i=-R;i<=R;i++){const q=Math.min(Y1-1,Math.max(Y0,gy+i));v+=K[i+R]*B[gx+q*gw]}A[gx+gy*gw]=v}
     for(let gy=Y0;gy<Y1;gy++)for(let gx=X0;gx<X1;gx++){const v=A[gx+gy*gw];if(v>.08&&v<.92)A[gx+gy*gw]=v+PM_SW.n*(pmNoise(gx/S/PM_SW.f,gy/S/PM_SW.f)+.5*pmNoise(gx/S/PM_SW.f*2.3+7,gy/S/PM_SW.f*2.3+3))}/* ragged, never a clean arc (Gage: 'more organic and irregular') */
