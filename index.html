@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'f4cf119c',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'4de39c58',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -10901,6 +10901,8 @@ function bldAuto(B){const out=[],runs=[];let r=null;for(let x=B.x0;x<=B.x1;x++){
     if(dr&&B.wh>=3){const c=cs[mid],nx=cs[mid+1];const lc=nx!=null?(c+nx)/2:c+1.4;if(lc<=len-.3&&(nx==null||nx-c>=2.4))out.push({k:'lantern',...at(R,lc),f:0})}
     for(let f=0;f<fl;f++)cs.forEach((c,i)=>{const p=at(R,c);if(f===0&&dr&&i===mid){out.push({k:'door',...p,f:0});return}out.push({k:f===0&&B.wall==='plank'?'shutters':'window',...p,f})})}
   return out}
+// hand-placed decorations win: an auto one on the same storey that would overlap one he placed is dropped, never drawn doubled
+function bldDecMerge(au,hd){const W=D=>(BLD_DEC[D.k]||{w:16}).w,cx=D=>D.x*16+8+(D.o||0);return au.filter(A=>!hd.some(H=>(H.f||0)===(A.f||0)&&Math.abs(cx(H)-cx(A))<(W(H)+W(A))/2+2)).concat(hd)}
 // timber framing (Gage: 'look at how those houses were built'): the way a real half-timbered house stands, fitted to the wall it's on, never a
 // repeating picture: a sill beam along the foot, a wall plate right up under the eaves, a rail at every storey's floor, corner posts, a post either
 // side of every window and door (the openings sit between posts, never cut by one), studs evenly between where a bay is wide, and a brace down
@@ -10922,7 +10924,7 @@ function pmBldLay(G,mark){const A=G.pL&&G.pL.bd;G.bldA=[];G.bldH=null;if(!A||!A.
     {const Hh=G.pL&&G.pL.h;if(Hh){const n={};for(const k of cells){const v=pmHL(Hh[k]);n[v]=(n[v]||0)+1}const lv=+Object.keys(n).sort((a,b)=>n[b]-n[a]||a-b)[0];for(const k of cells)Hh[k]=pmHV(lv,0);B.lv=lv}}/* a building stands on level ground: its footprint takes the level most of it is on (a wing painted over a step was drawn a level off) */
     for(let x=B.x0;x<=B.x1;x++){let ya=null;for(let y=B.y0;y<=B.y1+1;y++){const on=B.M.has(x+y*W);if(on&&ya==null)ya=y;if(!on&&ya!=null){B.seg.push({x,ya,ys:y-1});B.south[x]=Math.max(B.south[x]??-1,y-1);ya=null}}}
     for(let x=B.x0;x<=B.x1;x++)for(let y=B.y1+1;y<=B.y1+2&&y<H;y++){const k=x+y*W;if(B.south[x]!=null&&!solid[k]){G.grass[k]=Math.min(G.grass[k],1);if(G.weed)G.weed[k]=0}}/* short turf at the foot: nothing tall in front of the doors */
-    mark(B.x0,B.y1+1,B.x1-B.x0+1,3,0)/* no tree right in front of it */;B.decs=(B.auto!==0?bldAuto(B):[]).concat(B.dec||[]);bldParts(G,B,A,mark);G.bldA.push(B)})}
+    mark(B.x0,B.y1+1,B.x1-B.x0+1,3,0)/* no tree right in front of it */;B.decs=bldDecMerge(B.auto!==0?bldAuto(B):[],B.dec||[]);bldParts(G,B,A,mark);G.bldA.push(B)})}
 // the parts that stick out: each a block of its own (solid, as tall as it stands: the tilted view builds it like the walls), the porch raised ground
 // (one level up, a step up at its front: walked like any ledge). Old maps' parts (no y, no side) go on the south face at their column.
 function bldParts(G,B,A,mark){B.pc=[];const wh=B.wh,eAt=k=>G.pL&&G.pL.h?pmHL(G.pL.h[k]):0,free=k=>k>=0&&k<N&&!A[k]&&!solid[k];
