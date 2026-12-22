@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'53d0f1d9',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'ddc4309f',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -10835,13 +10835,16 @@ function pmFenceDraw(f){const A=pmFenceArt(f.st,f.dx,f.dy),R=pmFenceArt(f.st,f.d
 // its own row (gBlit, lit like every standing thing). Solid where it stands; doors are shut (they open with the events kit). In the tilted view
 // each footprint tile is a block as tall as the wall (tglHeights: bldH), its faces and top the picture drawn here, standing whole: a building
 // between him and the camera opens the see-through circle round him (tilt-gl.js) rather than being cut down like a castle wall.
-const BLD={floor:3/* levels (tiles of wall) a storey */,chim:1.5/* tiles a chimney stands over the roof */,wh:3,lip:2/* px of eave shadow under the roof's edge */,
+const BLD={floor:3/* levels (tiles of wall) a storey */,gap:2.3/* tiles at least between two openings' middles */,edge:1.15/* tiles from a corner to the nearest opening's middle */,chim:1.5/* tiles a chimney stands over the roof */,wh:3,lip:2/* px of eave shadow under the roof's edge */,
   WALL:{stone:['#0b0e26','#1b2050','#262d68','#141838'],plank:['#1c120a','#3a2614','#5a3c20','#7a5430']/* the bridges' boards: whole palette steps */,plaster:['#0e0d12','#3a5e83','#183165','#1c1018']}/* plaster on the palette's own steps (lighter, no checker), dark timbers */,
   ROOF:{slate:['#0a0c18','#14182c','#202844','#2e3a5c'],thatch:['#100c06','#2a2414','#3e3420','#56482a'],tile:['#120808','#2a1414','#43201c','#5a2c24']},
   IVY:['#0a140c','#16301a','#2a4a24','#3e6230']};
 const bldRng=s=>{let a=s>>>0||1;return()=>{a=Math.imul(a^a>>>15,2246822507)^Math.imul(a^a>>>13,3266489909);a^=a>>>16;return(a>>>0)/4294967296}};
 // ---- the built-in surfaces, 64 px square, repeating (exported like any piece's picture, and his own PNG can stand in for them)
-function bldWallTex(k){if(k==='stone'||!BLD.WALL[k])return WALLT||(buildWallTex(),WALLT)/* stone: the abbey's own wall stone, as it is */;const C=bldWallTex.c||(bldWallTex.c={});if(C[k])return C[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),P=BLD.WALL[k]||BLD.WALL.stone,rn=bldRng(k.length*977+13),px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+function bldWallTex(k){if(k==='cobble'){/* rounded fieldstones in dark mortar, the cobble column's own colours (columns.js): chimneys (Gage: 'cobblestones, not stone bricks') */const C=bldWallTex.c||(bldWallTex.c={});if(C.cobble)return C.cobble;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),rn=bldRng(4421),px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(((x%64)+64)%64,y,w,h);if(x+w>64)g.fillRect(x-64,y,w,h)};
+    px(0,0,64,64,'#1c1e40');let y=0;while(y<64){const rh=y+9>64?64-y:6+Math.floor(rn()*3);let x=-Math.floor(rn()*6);while(x<64-2){const w=6+Math.floor(rn()*5),t=rn(),col=t<.2?'#33404c':t<.6?'#2e3160':'#383c6e';for(let q=1;q<rh;q++){const cut=q===1||q===rh-1?1:0;px(x+1+cut,y+q,w-1-2*cut,1,col)}px(x+2,y+1,w-3,1,'#4a4f86');px(x+2,y+rh-1,w-3,1,'#16183a');x+=w}y+=rh}
+    return C.cobble=c}
+  if(k==='stone'||!BLD.WALL[k])return WALLT||(buildWallTex(),WALLT)/* stone: the abbey's own wall stone, as it is */;const C=bldWallTex.c||(bldWallTex.c={});if(C[k])return C[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),P=BLD.WALL[k]||BLD.WALL.stone,rn=bldRng(k.length*977+13),px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   if(k==='plank'){for(let x=0;x<64;x+=8){px(x,0,8,64,P[1]);px(x,0,2,64,P[0]);px(x+2,0,1,64,P[rn()<.5?2:3]);for(let y=0;y<64;y++)if(rn()<.05)px(x+3+Math.floor(rn()*4),y,1,1,P[0])}for(let i=0;i<5;i++){const x=Math.floor(rn()*8)*8+4,y=Math.floor(rn()*60);px(x,y,2,3,P[0])}/* knots */for(let x=0;x<64;x+=8)for(const y of[10,42]){px(x+3,y,2,2,P[0])}/* nails */}
   else if(k==='plaster'){px(0,0,64,64,P[1]);for(let i=0;i<70;i++)px(Math.floor(rn()*64),Math.floor(rn()*64),2,1,P[2])/* the plaster only: its timber frame is fitted to each wall (bldFrame) */}
   else{/* big chunky stones: four courses, each its own run of blocks 18 to 26 px long, joins never lined up */for(let r=0;r<4;r++){const y=r*16;let x=-Math.floor(rn()*12);const xs=[];while(x<64){xs.push(x);x+=18+Math.floor(rn()*9)}
@@ -10877,21 +10880,32 @@ function bldDecArt(k,B){const K=k+(k==='door'||k==='shutters'||k==='window'||k==
 // the wall rhythm rule: a door in the middle of the longest stretch of the south face, then each storey's windows spread so the gaps between
 // them and at the stretch's ends are even, snapped to whole tile columns
 function bldAuto(B){const out=[],runs=[];let r=null;for(let x=B.x0;x<=B.x1;x++){const s=B.south[x];if(s!=null&&r&&r.ys===s&&r.x1===x-1)r.x1=x;else if(s!=null){r={x0:x,x1:x,ys:s};runs.push(r)}}
-  if(!runs.length)return out;const L=runs.reduce((a,b)=>b.x1-b.x0>a.x1-a.x0?b:a),dx=Math.floor((L.x0+L.x1)/2);out.push({k:'door',x:dx,f:0});if(B.wh>=3&&dx+2<=L.x1)out.push({k:'lantern',x:dx+2,f:0});
-  /* upper storeys stand their windows straight over the ground floor's and over the door, the way a house is built (Gage: 'the second storey
-     window placement is very weird'); a stretch with none below gets its own, spread even */const G0=new Map;
-  const fl=Math.max(1,Math.floor(B.wh/BLD.floor+.34));for(let f=0;f<fl;f++)for(const R of runs){if(f>0){const up=[...(G0.get(R)||[]),...(R===L?[dx]:[])].sort((a,b)=>a-b);if(up.length){for(const x of up)out.push({k:'window',x,f});continue}}const len=R.x1-R.x0+1;let cols=[];for(let x=R.x0;x<=R.x1;x++)if(!(f===0&&R===L&&Math.abs(x-dx)<=1))cols.push(x);const n=Math.min(cols.length,Math.max(0,Math.floor((len+1)/3)-(f===0&&R===L?1:0)));
-    const pk=new Set();for(let i=0;i<n;i++){const t=R.x0+(i+1)*len/(n+1)-.5;let b=null;for(const x of cols)if(!pk.has(x)&&(b==null||Math.abs(x-t)<Math.abs(b-t)))b=x;if(b!=null){pk.add(b);out.push({k:f===0&&B.wall==='plank'?'shutters':'window',x:b,f});if(f===0){if(!G0.has(R))G0.set(R,[]);G0.get(R).push(b)}}}}
+  if(!runs.length)return out;const L=runs.reduce((a,b)=>b.x1-b.x0>a.x1-a.x0?b:a);
+  /* a house front the way they're built (Gage: 'have you ever seen a house with two windows right next to each other and not centered'): on each
+     stretch of wall the openings stand evenly spaced and mirrored about its middle, never closer than BLD.gap tiles centre to centre, kept clear of
+     the corners; the door in the middle of the longest stretch; every storey above repeats the ground floor's columns, a window over the door.
+     Placed to the pixel (o: px from the tile column's middle), so an even wall's middle can fall between two columns */
+  const at=(R,c)=>{const t=R.x0+c,x=Math.min(R.x1,Math.floor(t));return{x,o:Math.round((t-x-.5)*16)}};
+  const fl=Math.max(1,Math.floor(B.wh/BLD.floor+.34));
+  for(const R of runs){const len=R.x1-R.x0+1,dr=R===L,span=len-2*BLD.edge;if(span<0&&!dr)continue;let n=span<0?1:1+Math.floor(span/BLD.gap+1e-6);if(dr&&n%2===0)n--;if(n<1)n=1;
+    const cs=n===1?[len/2]:Array.from({length:n},(_,i)=>BLD.edge+i*span/(n-1)),mid=(n-1)/2;
+    if(dr&&B.wh>=3){const c=cs[mid],nx=cs[mid+1];const lc=nx!=null?(c+nx)/2:c+1.4;if(lc<=len-.3&&(nx==null||nx-c>=2.4))out.push({k:'lantern',...at(R,lc),f:0})}
+    for(let f=0;f<fl;f++)cs.forEach((c,i)=>{const p=at(R,c);if(f===0&&dr&&i===mid){out.push({k:'door',...p,f:0});return}out.push({k:f===0&&B.wall==='plank'?'shutters':'window',...p,f})})}
   return out}
 // timber framing (Gage: 'look at how those houses were built'): the way a real half-timbered house stands, fitted to the wall it's on, never a
-// repeating picture: a sill beam along the foot, a wall plate right up under the eaves, a rail at every storey's floor, a post at every tile's edge
-// (the corners' posts the full height) and, in each storey of an end bay, a brace running down from the corner post; plaster in the panels between
-const BLD_TIM={c:'#1c120a',lit:'#3a2614',w:3/* a post's width */,b:4/* a beam's depth */};
-function bldFrame(px,B,s,ox,top,hh){const T=BLD_TIM,ft=top+hh,L=!(B.M.has(s.x-1+s.ys*W)&&B.south[s.x-1]===s.ys),Rr=!(B.M.has(s.x+1+s.ys*W)&&B.south[s.x+1]===s.ys),beam=y=>{px(ox,y,16,T.b,T.c);px(ox,y,16,1,T.lit)},post=x=>{px(x,top,T.w,hh,T.c);px(x,top,1,hh,T.lit)};
-  const ys=[top+BLD.lip,ft-10];for(let f=1;f*BLD.floor*16<hh-12;f++)ys.push(ft-f*BLD.floor*16-T.b/2);ys.sort((a,b)=>a-b);
-  post(ox);if(Rr)post(ox+16-T.w);
-  if(L||Rr)for(let i=0;i+1<ys.length;i++){const y0=ys[i]+T.b,y1=ys[i+1];if(y1-y0<10)continue;for(let y=y0;y<y1;y++){const f=(y-y0)/(y1-y0),x=L?ox+T.w+Math.round(f*(16-2*T.w-3)):ox+16-T.w-3-Math.round(f*(16-2*T.w-3));px(x,y,3,1,T.c);px(x,y,1,1,T.lit)}}
-  for(const y of ys)beam(y)}
+// repeating picture: a sill beam along the foot, a wall plate right up under the eaves, a rail at every storey's floor, corner posts, a post either
+// side of every window and door (the openings sit between posts, never cut by one), studs evenly between where a bay is wide, and a brace down
+// from each corner post in the end bays; plaster in the panels between
+const BLD_TIM={c:'#1c120a',lit:'#3a2614',w:3/* a post's width */,b:4/* a beam's depth */,bay:22/* px: a wider panel gets studs */};
+function bldFrame(px,B,OX,OY,wh){const T=BLD_TIM,hh=wh*16,runs=[];for(const s of[...B.seg].sort((a,b)=>a.ys-b.ys||a.x-b.x)){const r=runs[runs.length-1];if(r&&r.ys===s.ys&&r.x1===s.x-1)r.x1=s.x;else runs.push({x0:s.x,x1:s.x,ys:s.ys})}
+  for(const R of runs){const L=OX(R.x0),Rt=OX(R.x1)+16,ft=OY(R.ys+1),top=ft-hh,ys=[top+BLD.lip,ft-10];for(let f=1;f*BLD.floor*16<hh-12;f++)ys.push(ft-f*BLD.floor*16-T.b/2);ys.sort((a,b)=>a-b);
+    const op=[];for(const D of B.decs){if(D.x<R.x0||D.x>R.x1||!['door','window','stained','broken','shutters'].includes(D.k))continue;const A=BLD_DEC[D.k],c=OX(D.x)+8+(D.o||0);op.push([c-A.w/2,c+A.w/2])}
+    let P=[L,Rt-T.w];for(const[a,b]of op){P.push(Math.round(a)-T.w,Math.round(b))}P=P.filter(x=>x>=L&&x<=Rt-T.w).sort((a,b)=>a-b);const Q=[];for(const x of P)if(!Q.length||x-Q[Q.length-1]>=T.w+2)Q.push(x);
+    const inOp=x=>op.some(([a,b])=>x+T.w>a&&x<b),S=[];for(let i=0;i+1<Q.length;i++){const a=Q[i]+T.w,b=Q[i+1],g=b-a;if(g>T.bay&&!inOp(a+g/2)){const n=Math.floor(g/T.bay);for(let k=1;k<=n;k++){const x=Math.round(a+k*g/(n+1)-T.w/2);if(!inOp(x))S.push(x)}}}
+    for(const x of[...Q,...S]){px(x,top,T.w,ft-10-top,T.c);px(x,top,1,ft-10-top,T.lit)}
+    /* braces: down from each corner post across the end bay, a storey at a time */const bay=[[L+T.w,(Q[1]??Rt)-0,1],[(Q[Q.length-2]??L)+T.w,Rt-T.w,-1]];
+    for(const[a,b,d]of bay){const w=b-a-3;if(w<8||inOp(a+w/2))continue;for(let i=0;i+1<ys.length;i++){const y0=ys[i]+T.b,y1=ys[i+1];if(y1-y0<10)continue;for(let y=y0;y<y1;y++){const f=(y-y0)/(y1-y0),x=d>0?a+Math.round(f*w):a+w-Math.round(f*w);px(x,y,3,1,T.c);px(x,y,1,1,T.lit)}}}
+    for(const y of ys){px(L,y,Rt-L,T.b,T.c);px(L,y,Rt-L,1,T.lit)}}}
 // ---- laid: the footprints, solid; each building's shape, south edge and column pieces
 function pmBldLay(G,mark){const A=G.pL&&G.pL.bd;G.bldA=[];G.bldH=null;if(!A||!A.some(v=>v))return;G.bldH=new Float32Array(N);const S=G.pm.blds||[];
   S.forEach((o,i)=>{const cells=[];for(let k=0;k<N;k++)if(A[k]===i+1)cells.push(k);if(!cells.length)return;const B={...o,i,wh:Math.max(1,Math.min(8,o.wh||BLD.wh)),M:new Set(cells),x0:1e9,y0:1e9,x1:-1,y1:-1,south:{},seg:[],sd:(i*7919+cells[0])>>>0};
@@ -10936,15 +10950,15 @@ function bldArt(B){if(B.art)return B.art;const wh=B.wh,OX=x=>(x-B.cx0)*16,OY=y=>
     if(w8>0&&(rf!=='none')){for(let i=0;i<Math.round(w8*10);i++){const p=Math.floor(rn()*16),q=Math.floor(rn()*16),edge=!B.M.has(k+W)||!B.M.has(k-1)||!B.M.has(k+1);if(edge||rn()<.3)px(ox+p,oy+q,1+Math.floor(rn()*2),1,BLD.IVY[1+Math.floor(rn()*2)])}}/* moss */}
   // the south faces: the wall's surface, dark under the eaves, grime rising from the foot
   for(const s of B.seg){const ox=OX(s.x),top=OY(s.ys+1-wh),hh=wh*16;tile(wt,ox,top,16,hh,s.x*16,0);px(ox,top,16,BLD.lip,K0);shade(ox,top+BLD.lip,16,2,.5);
-    if(B.wall==='plaster'&&!B.wimg)bldFrame(px,B,s,ox,top,hh)/* the timber frame, fitted to this wall */;
     for(let q=0;q<8;q++)for(let p=0;p<16;p++)if((8-q)*2>PMG_B[(p&3)+(q&3)*4]+(gVN((s.x*16+p)*.3,q*.3,41)*8))px(ox+p,top+hh-8+q,1,1,K0);/* grime */
     if(!on(s.x-1,s.ys)||B.south[s.x-1]!==s.ys)px(ox,top,1,hh,K0);if(!on(s.x+1,s.ys)||B.south[s.x+1]!==s.ys)px(ox+15,top,1,hh,K0)/* the corners */}
+  if(B.wall==='plaster'&&!B.wimg)bldFrame(px,B,OX,OY,wh)/* the timber frame, fitted to each wall and its openings */;
   // its decorations and the parts that stick out, then the weather
   const face=x=>B.seg.filter(s=>s.x===x).reduce((a,b)=>!a||b.ys>a.ys?b:a,null);
-  for(const D of B.decs){const s=face(D.x);if(!s)continue;const A=bldDecArt(D.k,B);if(!A)continue;const base=OY(s.ys+1)-(D.f||0)*BLD.floor*16-A.lift,y=base-A.h;if(y<OY(s.ys+1-wh)+BLD.lip+1)continue;g.drawImage(A.c,OX(D.x)+8-Math.floor(A.w/2),y)}
+  for(const D of B.decs){const s=face(D.x);if(!s)continue;const A=bldDecArt(D.k,B);if(!A)continue;const base=OY(s.ys+1)-(D.f||0)*BLD.floor*16-A.lift,y=base-A.h;if(y<OY(s.ys+1-wh)+BLD.lip+1)continue;g.drawImage(A.c,OX(D.x)+8+(D.o||0)-Math.floor(A.w/2),y)}
   /* the parts: each block's top and south face, the porch's roof and posts over the door */const Wd=BLD.WALL.plank,St=BLD.WALL.stone;
   for(const c of B.pc){const ox=OX(c.x),tp=OY(c.y-c.h),fb=OY(c.y+1),ft=OY(c.y+1-c.h),fe=c.in?OY(c.y+1-wh):fb/* a roof chimney's face only above the roof */;
-    if(c.k==='chimney'){/* always stone, whatever the wall (Gage): the abbey stone up its stack, a stone cap round its mouth */tile(bldWallTex('stone'),ox+2,ft,12,fe-ft,c.x*16,0);px(ox+2,ft,1,fe-ft,K0);px(ox+13,ft,1,fe-ft,K0);shade(ox+2,fe-4,12,4,.5);px(ox+1,tp+2,14,12,St[0]);px(ox+2,tp+3,12,10,St[2]);px(ox+4,tp+5,8,6,K0)/* its mouth */;px(ox+1,ft-2,14,3,St[2]);px(ox+1,ft-2,14,1,St[3]);px(ox+1,ft,14,1,K0)}
+    if(c.k==='chimney'){/* always stone, whatever the wall (Gage): rounded cobbles up its stack, a stone cap round its mouth */tile(bldWallTex('cobble'),ox+2,ft,12,fe-ft,c.x*16,0);px(ox+2,ft,1,fe-ft,K0);px(ox+13,ft,1,fe-ft,K0);shade(ox+2,fe-4,12,4,.5);px(ox+1,tp+2,14,12,St[0]);px(ox+2,tp+3,12,10,St[2]);px(ox+4,tp+5,8,6,K0)/* its mouth */;px(ox+1,ft-2,14,3,St[2]);px(ox+1,ft-2,14,1,St[3]);px(ox+1,ft,14,1,K0)}
     else if(c.k==='balcony'){/* the floor on two posts, a rail round it; under it in shadow */px(ox,tp,16,16,Wd[1]);for(let q=0;q<16;q+=4)px(ox,tp+q,16,1,Wd[0]);px(ox,ft,16,4,Wd[2]);px(ox,ft,16,1,Wd[3]);px(ox,ft+4,16,1,K0);px(ox,ft+5,16,fb-ft-5,K0);for(const p of[1,13]){px(ox+p,ft+5,2,fb-ft-5,Wd[1]);px(ox+p,ft+5,1,fb-ft-5,Wd[3])}
       px(ox,tp-10,16,2,Wd[2]);for(let p=0;p<16;p+=4)px(ox+p,tp-8,1,8,Wd[2]);px(ox,ft-10,16,2,Wd[2]);for(let p=1;p<16;p+=4)px(ox+p,ft-8,2,8,Wd[1])}
     else if(c.k==='stairs'){/* two stone steps a tile: each a lit tread 8 px deep, a 4 px riser */for(const q of[0,8]){px(ox,tp+q,16,8,St[2]);px(ox,tp+q,16,1,St[3]);px(ox,tp+q+7,16,1,St[0])}tile(wt,ox,ft,16,fb-ft,c.x*16,0);for(let q=0;q<fb-ft;q+=4){px(ox,ft+q,16,1,St[3]);px(ox,ft+q+3,16,1,St[0])}px(ox,ft,1,fb-ft,K0);px(ox+15,ft,1,fb-ft,K0)}}
@@ -10960,7 +10974,7 @@ function pmBldDrawRow(j,i0,i1){const G=gard;if(!G||!G.bldA||!G.bldA.length)retur
     for(const s of B.seg){if(s.ys!==j||s.x<i0-1||s.x>i1+1)continue;let top=s.ya-B.wh,h=B.wh;for(const q of B.pc)if(q.in&&q.x===s.x){top=Math.min(top,q.y-q.h);h=Math.max(h,q.h)}blit(s.x,top,s.ys,h);bldGlint(B,s)}
     for(const q of B.pc)if(!q.in&&q.y===j&&q.x>=i0-1&&q.x<=i1+1)blit(q.x,q.y-q.h,q.y,q.h)}}
 // the windows catch his torch the way the abbey's do (winGlint, src/props/wall-decor.js): each pane where the flame would mirror toward you
-function bldGlint(B,s){if(UNLIT)return;const u=Math.max(1,Math.round(TS/16));for(const D of B.decs){if(D.x!==s.x||(D.k!=='window'&&D.k!=='broken'&&D.k!=='shutters'))continue;const S=BLD_DEC[D.k],ox=D.k==='shutters'?5:0,lift=(D.f||0)*BLD.floor*16+S.lift,x0=D.x+.5-S.w/32;
+function bldGlint(B,s){if(UNLIT)return;const u=Math.max(1,Math.round(TS/16));for(const D of B.decs){if(D.x!==s.x||(D.k!=='window'&&D.k!=='broken'&&D.k!=='shutters'))continue;const S=BLD_DEC[D.k],ox=D.k==='shutters'?5:0,lift=(D.f||0)*BLD.floor*16+S.lift,x0=D.x+.5+(D.o||0)/16-S.w/32;
   winGlint(BLD_PANES.filter((p,n)=>D.k!=='broken'||n!==0&&n!==3).map(([px,py,pw,ph])=>[px+ox,lift+(S.h-(py+ph)),pw,ph]),x0,s.ys+1,X(x0),Y(s.ys+1),u)}}
 // the studio's example: a clearing with three buildings (stone, plank, plaster), one of each roof, dressed by the rule
 function bldDemo(raw){const d=edNew(40,40),Wd=d.W,lay={bd:new Uint8Array(d.W*d.H)},Z=pmDecode(d.paint.z,Wd*d.H);for(let y=PM_M+2;y<d.H-PM_M-2;y++)for(let x=PM_M+2;x<Wd-PM_M-2;x++)Z[x+y*Wd]=2;
