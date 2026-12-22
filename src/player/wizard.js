@@ -7,10 +7,9 @@
 // swing (drawPlayer's blade and swing pose), drawn over or under him. On trial: #wizard (or the studio's wizard subject); not the player yet.
 piece('wizard',{kind:'char',label:'Wizard (the player)',studio:['wizard','wizard_bare'],asPlayer:1/* the studio drives him as the player */,play:'wizard'/* the studio's Play as him: the game with #wizard */,
   drawnBy:'wizPlayer from drawPlayerLit (player/wizard.js), with #wizard or the studio subject'});
-/* ramps [deep, shadow, lit, lit+]: steps 1 and 2 are the sheet's key colours (tools/art/draft-wizard.py KEY) */
+/* up to 8 colours in the sheet, at most 2 shades a material (Gage); ramps [deep, shadow, lit, lit+]: steps 1 and 2 are the sheet's key colours (tools/art/draft-wizard.py KEY) */
 const WZ_RAMP={C:['#08121a','#142b36','#2f4d6c','#41678e']/* hood and cloak */,L:['#1e120b','#3f271b','#654332','#835a44']/* pack, hands, boots */,
-  B:['#2c2348','#6b5a9c','#a890d0','#c2acea']/* beard and nose */,E:['#161226','#2e2747','#544680','#6b5a9c']/* eyes and brow */,
-  W:['#121214','#3a3a40','#5e5e66','#7c7c84']/* the torch's handle: stone, grey against his brown hand */},WZ_KEEP={O:'#d06a50'/* the torch's ball: the flame stands on it */,R:'#b8401c'/* the ember in his pipe */};
+  B:['#2c2348','#6b5a9c','#a890d0','#c2acea']/* beard, nose, brow */},WZ_KEEP={O:'#d06a50'/* the torch's ball: the flame stands on it */,R:'#b8401c'/* the ember in his pipe */};
 const WZ_W=64,WZ_H=56,WZ_OX=32,WZ_FOOT=51/* the cell's middle and the row under his boots */;
 const WZ_COLS=['idle','walk0','walk1','walk2','walk3','walk4','walk5','walk6','walk7','cast0','cast1','sword','swalk0','swalk1','swalk2','swalk3','swalk4','swalk5','swalk6','swalk7','cwalk0','cwalk1','cwalk2','cwalk3','cwalk4','cwalk5','cwalk6','cwalk7'/* casting on the move: torch held out, legs walking */];
 const WZ={c:new Map()},WZ_KEY=sprKey(WZ_RAMP,WZ_KEEP),WZ_SHEET=sprSheet(/*@PNG art/wiz.png@*/,WZ_W,WZ_H,8,WZ_COLS.length,WZ_KEY,()=>WZ.c.clear());
