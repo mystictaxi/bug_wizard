@@ -20,9 +20,9 @@ function chirr(pan,dl){if(!AC||muted)return;const n=5+Math.floor(Math.random()*9
 function enterCastle(){if(INN.t>0||state!=='play')return;INN.t=1e-4;P.vx=P.vy=0;burnHeld=false;sfx('thud')}
 function entryTick(dt){ambOut(dt);const f=document.getElementById('cartFade');
   if(INN.t>0){INN.t+=dt;P.vx=P.vy=0;INN.st=(INN.st||0)-dt;if(INN.st<=0){INN.st=.34;sfx.v=.8;sfx('step');sfx.v=undefined}/* your steps through the gap, ringing in the hall */const gd=doors.find(d=>d.st==='gate');if(gd){gd.open=Math.min(.15,INN.t/INN_OPEN*.15);const[mxT,gT]=gateGap(gd);P.x+=(mxT+gT/2-P.x)*Math.min(1,dt*5)}/* you edge into the gap of the open leaf */const fe=INN.t-INN_OPEN*.7;if(fe>0){P.y-=dt*1.2;if(f)f.style.opacity=Math.min(1,fe/INN_FADE).toFixed(3)}
-    if(fe>=INN_FADE&&!INN.go){INN.go=1;setTimeout(()=>{const keep={hp:P.hp,max:P.max,pois:P.pois,kits:P.kits,b:charges,k:ALLK};try{localStorage.setItem('bw_inside','1')}catch(e){}
+    if(fe>=INN_FADE&&!INN.go){INN.go=1;setTimeout(()=>{const keep={hp:P.hp,max:P.max,tired:P.tired,kits:P.kits,b:charges,k:ALLK};try{localStorage.setItem('bw_inside','1')}catch(e){}
       window.APFORCE=0;window.CYFORCE=0;window.L1FORCE=1;if(/(^|[#&])approach\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);start();
-      P.hp=keep.hp;P.max=keep.max;P.pois=keep.pois;P.kits=keep.kits;charges=keep.b;ALLK=keep.k;updBtns();
+      P.hp=keep.hp;P.max=keep.max;P.tired=keep.tired;P.kits=keep.kits;charges=keep.b;ALLK=keep.k;updBtns();
       const fd=doors.find(d=>d.st==='front');if(fd){fd.ajar=INN_SHUT;P.x=fd.x+fd.w/2;P.y=fd.y-1.6;camX=P.x;camY=P.y;P.d8=6}INN.t=0;INN.go=0;INN.shut=fd?1:0;INN.fade=1},0)}return}
   if(INN.fade>0){INN.fade=Math.max(0,INN.fade-dt/1.1);if(f)f.style.opacity=INN.fade.toFixed(3)}
   if(INN.shut){const fd=doors.find(d=>d.st==='front');introT=Math.max(introT,.2);if(!fd||fd.ajar<=0){INN.shut=0;sfx('thud');sfx('rumble');shake=Math.max(shake,.35);for(let q=0;q<14;q++)if(fd)parts.push({x:fd.x+Math.random()*fd.w,y:fd.y+.2,vx:rnd(-.6,.6),vy:rnd(-1.4,-.3),life:rnd(.5,1),c:'#5a5048',s:rnd(.05,.09)})}}}

@@ -5,8 +5,8 @@
  "look": "nes",
  "view": [6, 4],
  "zoom": 3,
- "setup": "try{localStorage.setItem('bw_harsh','1')}catch(e){};poisHarsh.done=1",
- "each": "P.pois=30",
+ "setup": "try{localStorage.setItem('bw_tired','1')}catch(e){};tireTell.done=1",
+ "each": "P.tired=30",
  "rows": [
   {"label": "in the stream, blink on", "js": "const S=gard.streams[0],p=S.pt[Math.floor(S.NP*.3)];P.x=p[0];P.y=p[1];camX=P.x;camY=P.y-.5;t=1000.2"},
   {"label": "in the stream, blink off", "js": "const S=gard.streams[0],p=S.pt[Math.floor(S.NP*.3)];P.x=p[0];P.y=p[1];camX=P.x;camY=P.y-.5;t=1000.03"},

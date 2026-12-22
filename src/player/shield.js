@@ -15,9 +15,9 @@ function guardUp(){return guardHeld()&&!(P.blkDn>t)&&!P.snare&&state==='play'&&!
 function guardWeight(src,d){const r=src.giant?SHD.giant:(src.r||(bogFoes().includes(src)?bogFoeR(src):.3))*(src.big||1);return d>=3||r>=SHD.giant?2:d>=2||r>=SHD.brute?1:0}
 /* does the shield stop a blow of d life from src {x, y} (no d: a grab): up, and between him and it. Then it clangs and the attacker, if it's small, is pushed off */
 function guardStops(src,d){if(!src||src.beam||!guardUp())return false;const dx=src.x-P.x,dy=src.y-P.y,l=Math.hypot(dx,dy);if(l>.02&&(dx*Math.cos(P.aim)+dy*Math.sin(P.aim))/l<SHD.arc)return false;
-  const W=d?guardWeight(src,d):0;if(W){/* too heavy: hurtPlayer goes on, and shoves him away from it */sfx('clang');P.blkHv=src;if(W>1)P.blkDn=t+SHD.down;return false}
+  const W=d?guardWeight(src,d):0;if(W){/* too heavy: hurtPlayer goes on, and shoves him away from it */sfx('clang');tireAdd(TIRE.block[W]);P.blkHv=src;if(W>1)P.blkDn=t+SHD.down;return false}
   if(!P.blk)P.blk={w:P.webbed||0};const a=l>.02?Math.atan2(dy,dx):P.aim;
-  if(!(P.blkT>t)){P.blkT=t+SHD.gap;sfx('clang');burst(P.x+Math.cos(a)*.55,P.y-.5+Math.sin(a)*.45,5,'#bcbcbc',3);shake=Math.max(shake,.08);
+  if(!(P.blkT>t)){P.blkT=t+SHD.gap;sfx('clang');tireAdd(TIRE.block[0]);burst(P.x+Math.cos(a)*.55,P.y-.5+Math.sin(a)*.45,5,'#bcbcbc',3);shake=Math.max(shake,.08);
     if(src.r<.45&&src.vx!=null&&!src.dead){const x=src.x+Math.cos(a)*SHD.shove,y=src.y+Math.sin(a)*SHD.shove;if(!isSolid(Math.floor(x),Math.floor(y))){src.x=x;src.y=y}}}
   return true}
 /* once a tick, before he moves: whatever a blocked blow did to him besides the hurt (a throw, a stagger, a clamp) is cut down to a short push back */

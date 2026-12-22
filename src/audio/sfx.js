@@ -151,6 +151,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'sputter':noise(.06,900,'bandpass',.08,2);break;
     case'lowmana':tone(880,.08,'square',.06);tone(660,.1,'square',.06,null,.1);break;
     case'mana':noise(.35,600,'bandpass',.18,2,2200);tone(330,.15,'sine',.12,660,.05);break;
+    case'pipe':/* a slow breath through his pipe: a soft hiss and the leaf crackling */noise(.6,700,'bandpass',.07,1.4,380);for(let k=0;k<3;k++)noise(.012,rnd(2200,3400),'bandpass',.04,3,0,.08+k*rnd(.07,.13));break;
     case'refill':tone(rnd(520,620),.05,'sine',.05,700);break;
     case'slash':noise(.12,1800,'bandpass',.18,1.5,4500);break;
     case'creak':/* a heavy door on dry hinges */tone(rnd(150,180),.42,'sawtooth',.045,rnd(95,115));tone(rnd(300,340),.2,'triangle',.02,rnd(230,260),.12);noise(.35,700,'bandpass',.05,4,420);break;

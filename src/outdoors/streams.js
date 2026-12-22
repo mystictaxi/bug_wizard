@@ -4,7 +4,7 @@
 // scum drifting downstream: strmFlecks). Across it:
 //   - the deep channel down the middle can't be waded: you are held at its edge (strmHold), the bot sees it as solid (strmDeepT);
 //     it reads by its black water between the paler shallows
-//   - fords: the deep channel gives out where a trail crosses (shallow from bank to bank); wading it fills the poison bar (POIS.wade.stream)
+//   - fords: the deep channel gives out where a trail crosses (shallow from bank to bank); wading it tires him fast (TIRE.wade.stream)
 //   - where it crosses a ledge it falls over the lip (the crags' falls: crgFall), narrowing to the notch, shallow above and below
 // Banks get the ponds' reeds and the grass's ragged fade for free (G.wet). Bugs keep out of it (pushWater); only striders go in water.
 //   hw     half its width (tiles), wobbling by hwW        deep   the deep channel's half width is hw less this (shallows either side)

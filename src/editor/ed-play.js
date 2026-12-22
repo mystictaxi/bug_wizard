@@ -1,6 +1,6 @@
 // MAP EDITOR PLAY: what makes a map a game. Nest (D) puts down a nest of one creature kind (how many, its territory, its temper); Pickup (P) a
-// thing to take (rings, stones, gear, oil, bombs, cure kits, a chest holding one of them); Event (L) a named arrival spot, a door or an edge exit
-// that leads to another map, or a trigger box with an action from a fixed list; Character (Z) someone standing with lines to say; Danger (5)
+// thing to take (rings, stones, gear, oil, bombs, tonics, a chest holding one of them); Event (L) a named arrival spot, a door or an edge exit
+// that leads to another map, a trigger box with an action from a fixed list, or a shelter box where he can rest; Character (Z) someone standing with lines to say; Danger (5)
 // paints poison mist (the veil ring takes him through). Click a mark with its tool to pick it and change it in the panel; drag it to move it;
 // Ctrl+click takes it away. All of it lives in paint.play (and the danger layer dz). Read by src/outdoors/painted-play.js.
 ED_LAY.push('dz');ED_VIS.push(['dz','Danger zones']);if(!ED_SNAPK.includes('play'))ED_SNAPK.push('play');
@@ -11,17 +11,17 @@ ED_LTOOLS.danger={k:'dz',vis:'dz',v:()=>1};
 const edPlayD=()=>{const p=ED.doc.paint;return p.play||(p.play={nests:[],picks:[],ev:[],npcs:[]})};
 ED.plNest={k:'milli',n:5,r:6,tm:'hostile'};ED.plPick='mana';ED.plEv='entry';ED.plSel=null;ED.plChest='mana';
 const ED_TM=[['hostile','Hostile: comes for you'],['calm','Calm: leaves you alone till hurt'],['harmless','Harmless: never hurts you']];
-const ED_EVK=[['entry','Arrival spot'],['door','Door (leads to a map)'],['exit','Edge exit (box)'],['trig','Trigger box']];
+const ED_EVK=[['entry','Arrival spot'],['door','Door (leads to a map)'],['exit','Edge exit (box)'],['trig','Trigger box'],['shelter','Shelter (box)']];
 const ED_ACT=[['text','Show a line of text'],['pan','Camera looks at a spot'],['wave','Spawn a wave'],['lock','Lock a door'],['unlock','Unlock a door']];
 const ED_FACE=[[6,'North'],[2,'South'],[0,'East'],[4,'West']];
-const edPickK=()=>[['mana','Oil flask'],['bombs','Bombs'],['kit','Cure kit'],['chest','Chest'],...Object.entries(GEAR_IT).map(([id,g])=>[id,g.nm])];
+const edPickK=()=>[['mana','Oil flask'],['bombs','Bombs'],['kit','Tonic'],['chest','Chest'],...Object.entries(GEAR_IT).map(([id,g])=>[id,g.nm])];
 const edPlL=t=>edPlayD()[{nest:'nests',pick:'picks',event:'ev',npc:'npcs'}[t]];
 // a mark under the pointer: points within half a tile, boxes anywhere inside
 function edPlAt(t,fx,fy){const L=edPlL(t);if(!L)return -1;for(let i=L.length-1;i>=0;i--){const q=L[i];if(q.w){if(fx>=q.x&&fx<q.x+q.w&&fy>=q.y&&fy<q.y+q.h)return i}else if(Math.hypot(q.x-fx,q.y-fy)<.7)return i}return -1}
 for(const t of['nest','pick','event','npc'])ED_TOOLDOWN[t]=(e,fx,fy,x,y)=>{if(edHid('ev')||edLock('ev')){edMsg('Marks are hidden or locked (Layers)');return}const L=edPlL(t),i=edPlAt(t,fx,fy);
   if(ED.alt){if(i<0)return edMsg('Nothing of this tool\'s here to take away');edPush();L.splice(i,1);ED.plSel=null;edChanged(1);edSideDraw();return}
   if(i>=0){ED.plSel={t,i};ED.plLastF=null;ED.drag={plm:L[i],dx:fx-L[i].x,dy:fy-L[i].y};edSideDraw();edDraw();return}
-  if(!edInside(x,y))return;const box=t==='event'&&(ED.plEv==='exit'||ED.plEv==='trig');edPush();
+  if(!edInside(x,y))return;const box=t==='event'&&['exit','trig','shelter'].includes(ED.plEv);edPush();
   if(box){ED.drag={plbox:1,x0:x,y0:y,x1:x,y1:y};return}
   const q=t==='nest'?{x:x+.5,y:y+.5,...ED.plNest,...edProtoDef(ED.plNest.k)}:t==='pick'?{x:x+.5,y:y+.5,k:ED.plPick,...(ED.plPick==='chest'?{in:ED.plChest}:{})}:t==='npc'?{x:x+.5,y:y+.5,name:'Stranger',look:'worb',lines:['...']}:
     {x:x+.5,y:y+.5,k:ED.plEv,name:ED.plEv==='entry'?'arrival '+(edPlayD().ev.filter(v=>v.k==='entry').length+1):ED.plEv==='door'?'door '+(edPlayD().ev.filter(v=>v.k==='door').length+1):'',face:2,to:'',at:''};
@@ -45,6 +45,7 @@ ED_PANELS.play={title:'Play: nests, pickups, events, characters, danger',html(){
       if(t==='event'){if(Q.k==='entry'||Q.k==='door')h+=`<label>Name${txt('q.name',Q.name)}</label>`;
         if(Q.k==='entry')h+=`<div class="row">he faces ${sel('q.face',Q.face??2,ED_FACE)}</div><p class="note">Another map's door or exit lands him here when it names this map and this spot.</p>`;
         if(Q.k==='door'||Q.k==='exit')h+=`<label>Leads to map${sel('q.to',Q.to||'',[['','(none yet)'],...(ED.mapList||[]).filter(m=>m.name&&m._id!==ED.doc._id).map(m=>[m.name,m.name])])}</label><label>Arriving at (its arrival spot's name; blank: its start)${txt('q.at',Q.at)}</label>${Q.k==='door'?`<div class="row">${sel('q.lock',Q.lock?1:0,[[0,'open'],[1,'locked till a trigger unlocks it']])}</div><p class="note">Put it on a building's door, or anywhere: walking onto it takes him through.</p>`:''}`;
+        if(Q.k==='shelter')h+='<p class="note">Tired and standing in here with nothing hostile near, Action sits him down to smoke his pipe: the only full cure for exhaustion. Dry ground only.</p>';
         if(Q.k==='trig'){h+=`<div class="row">${sel('q.act',Q.act,ED_ACT)} ${sel('q.once',Q.once?1:0,[[1,'once'],[0,'every time']])}</div>`;
           if(Q.act==='text')h+=`<label>Text${txt('q.txt',Q.txt)}</label>`;
           if(Q.act==='pan')h+=`<p class="note">Looks at the middle of the box unless you set a spot:</p><div class="row">x ${num('q.px',Q.px??'',0,999)} y ${num('q.py',Q.py??'',0,999)}</div>`;
@@ -67,8 +68,8 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{const A=ED.lay.dz;if(A&&!edHid('dz')&&A.some(v=>v)
   for(const q of P.nests){if(q===S||ED.tool==='nest'){g.strokeStyle='rgba(224,112,90,.8)';g.setLineDash([4,3]);g.beginPath();g.arc(X(q.x),Y(q.y),q.r*z,0,7);g.stroke();g.setLineDash([])}dot(q,q.tm==='harmless'?'#8cc850':q.tm==='calm'?'#e0c070':'#e0705a','N')}
   for(const q of P.picks)dot(q,q.k==='chest'?'#b8864a':GEAR_IT[q.k]?'#c9a14a':'#6cb4ff',q.k==='chest'?'C':'+');
   for(const q of P.npcs)dot(q,'#b0a0e0','"');
-  for(const q of P.ev){if(q.w){g.strokeStyle=q===S?'#ffcf5a':q.k==='exit'?'#6fd0ff':'#ff9a50';g.lineWidth=2;g.setLineDash([5,3]);g.strokeRect(X(q.x),Y(q.y),q.w*z,q.h*z);g.setLineDash([]);g.fillStyle=g.strokeStyle;g.font=`700 ${Math.max(9,Math.round(z*.7))}px Inter,sans-serif`;g.textAlign='left';g.textBaseline='top';g.fillText(q.k==='exit'?'EXIT → '+(q.to||'?'):(q.act||'').toUpperCase(),X(q.x)+3,Y(q.y)+2)}
+  for(const q of P.ev){if(q.w){g.strokeStyle=q===S?'#ffcf5a':q.k==='exit'?'#6fd0ff':q.k==='shelter'?'#a895de':'#ff9a50';g.lineWidth=2;g.setLineDash([5,3]);g.strokeRect(X(q.x),Y(q.y),q.w*z,q.h*z);g.setLineDash([]);g.fillStyle=g.strokeStyle;g.font=`700 ${Math.max(9,Math.round(z*.7))}px Inter,sans-serif`;g.textAlign='left';g.textBaseline='top';g.fillText(q.k==='exit'?'EXIT → '+(q.to||'?'):q.k==='shelter'?'SHELTER':(q.act||'').toUpperCase(),X(q.x)+3,Y(q.y)+2)}
     else dot(q,q.k==='entry'?'#9fe6e0':q.lock?'#a05050':'#e0956a',q.k==='entry'?'↓':'D')}
   const D=ED.drag;if(D&&D.plbox){g.strokeStyle='#fff';g.setLineDash([4,3]);g.strokeRect(X(Math.min(D.x0,D.x1)),Y(Math.min(D.y0,D.y1)),(Math.abs(D.x1-D.x0)+1)*z,(Math.abs(D.y1-D.y0)+1)*z);g.setLineDash([])}g.globalAlpha=1});
 Object.assign(ED_TIP,{nest:'Click to put down a nest (kind, how many, territory and temper in Play) · click one to change it · Ctrl+click takes it away',pick:'Click to put down the pickup picked in Play · a chest holds the thing you pick for it',
-  event:'Arrival spot or door: click · edge exit or trigger box: drag a box · click one to set where it leads or what it does',npc:'Click to put down a character, then write their lines in Play',danger:'Paint poison mist: it hurts him unless he wears the veil ring · Ctrl+drag rubs it out'});
+  event:'Arrival spot or door: click · edge exit, trigger box or shelter: drag a box · click one to set where it leads or what it does',npc:'Click to put down a character, then write their lines in Play',danger:'Paint poison mist: it hurts him unless he wears the veil ring · Ctrl+drag rubs it out'});

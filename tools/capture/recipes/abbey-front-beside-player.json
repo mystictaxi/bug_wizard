@@ -11,7 +11,7 @@
     43,
     2.5
   ],
-  "each": "P.x=40.2;P.y=4.6;poisHarsh.done=1",
+  "each": "P.x=40.2;P.y=4.6;tireTell.done=1",
   "rows": [
     {
       "label": "Night (torches)",

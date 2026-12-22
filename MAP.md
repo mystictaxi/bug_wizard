@@ -17,7 +17,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `boost_orb` | pickup | Boost orb | `props/pickups.js` | `boost_orb` |
 | `bomb_pickup` | pickup | Bombs | `props/pickups.js` | `bomb_pickup` |
 | `shield_pickup` | pickup | Shield (a few seconds unhurt; the castle\ | `props/pickups.js` | `shield_pickup` |
-| `cure_kit` | pickup | Cure kit (empties the poison bar; up to 3 carried) | `props/pickups.js` | `cure_kit` |
+| `cure_kit` | pickup | Tonic (takes a little exhaustion off; up to 3 carried) | `props/pickups.js` | `cure_kit` |
 | `small_table` | furn STABLE | Small table | `props/furniture/small_table.js` | `small_table` |
 | `writing_desk` | furn DESK | Writing desk (scriptorium) | `props/furniture/writing_desk.js` | `writing_desk` |
 | `table` | furn TABLE | Table | `props/furniture/table.js` | `table` |
@@ -131,6 +131,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ghoul` | creature ghoul | Ghoul (monastery undead) | `creatures/undead/ghoul.js` | `ghoul` |
 | `wizard` | char | Wizard (the player) | `player/wizard.js` | `wizard`, `wizard_bare` |
 | `wizard_shield` | char | Wizard with the shield | `player/shield.js` | `wizard_shield` |
+| `wizard_pipe` | char | Wizard smoking his pipe | `player/pipe.js` | `wizard_pipe` |
 | `dragonfly` | bug dfly |  | `creatures/bugs/dragonfly.js` | — |
 | `eye_bat` | creature ebat | Eye bat | `creatures/eye_bat.js` | `hecked in tools/capture (eye-bat-fountain.json); flies as a dragonfly (dflie`, `at:1` |
 | `dragonfly_boss` | boss dfb |  | `creatures/bugs/dragonfly-boss.js` | — |
@@ -152,7 +153,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/creature-hooks.js` | 41 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
 | `creatures/territory.js` | 9 | TERR_PAD, terrSet, terrWander |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 165 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, voiceVol, voiceTick, sfx |
+| `audio/sfx.js` | 166 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, voiceVol, voiceTick, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 112 | FLOORK, CBS, cobTex, cobSlabs, cobEdge, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
@@ -221,7 +222,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player/death.js` | 46 | deathT, DIE_T, swarmAt, cartDeath, deathTick, swarmLoss, restNest, cocoonSpot, cocoonTick, BSNAP, bossSnap, bossReset |
 | `player/death-reset.js` | 19 | RS, rsCopy, RS_LISTS, rsSnap, rsWake |
 | `player/candle.js` | 77 | CND, CNDL, cndOn, cndReset, cndGround, cndFoeNear, cndWhy, cndCan, cndNear, cndPlant, cndTake, cndDeath, cndWake, cndTick, CND_K, CND_DISH, cndH, cndArt, cndFlame, cndDraw, cndQueue, cndIcon, cndPanel |
-| `player/poison.js` | 46 | POIS, poisOn, poisArea, poisWade, poisRate, poisTick, POIS_HARSH, POIS_FLASH, poisFlashOn, poisHarsh, poisKit, poisTake, poisScatter, POIS_COL, poisPanel, poisKitsRow |
+| `player/exhaustion.js` | 51 | TIRE, tireOn, tireAdd, tirePace, tireArea, tireWade, tirePoison, tireTick, tireTell, POIS_FLASH, poisFlashOn, tireTonic, tireTake, tireScatter, TIRE_COL, tireBarCol, tireName, tirePanel, tonicName, tireKitsRow |
 | `core/update.js` | 131 | update |
 | `core/update-player.js` | 22 | updFloor, updGait |
 | `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
@@ -233,7 +234,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
 | `render/floor-cache.js` | 62 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, FLC_CH, floorChunk, floorCached |
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
-| `ui/inv-panel.js` | 80 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invAt, invPress, invDrag, invDrop, invHit, hudCorner |
+| `ui/inv-panel.js` | 81 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invAt, invPress, invDrag, invDrop, invHit, hudCorner |
 | `player/gear.js` | 80 | GEAR, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
 | `render/draw.js` | 290 | drawPickOrb, MMC, mmWin, mmCol, draw, drawPart, tfSkipPart |
 | `render/draw-player.js` | 269 | WIZ_SHORT, HERO, heroSet, plWade, plFacing, drawPlayerLit, wd |
@@ -320,7 +321,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/painted-lines.js` | 49 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
 | `outdoors/painted-buildings.js` | 161 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, BLD_PANES, bldDecArt, bldAuto, bldDecMerge, BLD_TIM, bldFrame, pmBldLay, bldParts, bldArt, pmBldDrawRow, bldGlint, bldDemo |
 | `outdoors/painted-check.js` | 32 | pmCheck |
-| `outdoors/painted-play.js` | 65 | PMP, pmNestKinds, pmMake, pmPlay, pmWild, pmFreeNear, pmTemper, pmNestsPlace, PMP_DROP, pmDropOf, pmPicksPlace, G_CH, pmChestTick, pmGearTake, pmGearDraw, pmNpcsPlace, pmNpcTick, pmNpcSays, pmIn, PMCAM, pmEvTick, pmAct, pmCamTick, pmDangerGas, pmVeil, pmFindMap, pmGoMap, pmPlayReset, pmPlayTick |
+| `outdoors/painted-play.js` | 66 | PMP, pmNestKinds, pmMake, pmPlay, pmWild, pmFreeNear, pmTemper, pmNestsPlace, PMP_DROP, pmDropOf, pmPicksPlace, G_CH, pmChestTick, pmGearTake, pmGearDraw, pmNpcsPlace, pmNpcTick, pmNpcSays, pmIn, PMCAM, pmEvTick, pmAct, pmCamTick, pmDangerGas, pmVeil, pmFindMap, pmGoMap, pmPlayReset, pmPlayTick |
 | `outdoors/garden-setup.js` | 277 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, TRAIL_RUN, gardenLayout, gardenProps, REED_MATE, gReedClump, FEATHER, gFeather, gFlowers, SPORE, sporeTick, BONE_MIX, BONES, gLooseBones, gBonesTick, stridPonds, gLookApart |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
 | `outdoors/garden-art.js` | 333 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, ROCK_OFF_FOREST, ROCK_TWIN, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
@@ -342,7 +343,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/highlands.js` | 417 | HL_R, gBoneArt, gVentArt, hlLichenPaint, hlColonies, gLichenArt, hlBlack, hlSide, hlLookTest, hlCarveTest, hlWalk, HLM, HLLAY, hlLayMask, hlUp, hlSlack, hlSideFit, hlPH, hlRel, hlBelow, hlChAt, gChasmArt, hlRockAt, HLT, hlEdgeD, hlMorph, hlRound, hlSmooth, hlSAt, hlDist, hlLump, hlStrata, gCliffArt, hlOffSteps, hlCliffs, hlBeside, hlLv, hlTier, hlTrail, hlSlices, hlSideRamp, hlSideBake, hlTrailSlide, hlTrailBake, hlSpurBake, gSpurArt, hlSpurOwn, hlSpurCut, gStepArt, gGroundArt, gStairArt, HLBR, hlOnBridge, hlBrSag, hlBrKeep, hlDip, gBridgeArt, gBridgeNSArt, hlBridgeFront, HLB, hlBotPick, hlBotTick |
 | `outdoors/highlands-draw.js` | 13 | hlDrawCrag, hlLitDraw, hlFMKOff, hlRimQ, hlRockRow, hlArt |
 | `outdoors/bog.js` | 370 | BOOTS, BOG_ARENA, bogOct, bogOct2, bogHutSpur, bogLayout, bogBoardPools, BOG_ISLE, bogMoat, bogMudLay, bogOnBoard, BOG_FOOT, bogDeepQ, BOG_HOP, bogOverW, bogDeep, bogBreakBoards, bogTowerMud, bogSoft, bogMud, bogGround, BOG_FP, bogStep, bogPrints, bogPrint, bogMudArt, bogPlants, bogHut, bogBoardArt, gDrawBoard, bogPeatTex, bogGroundMask, bogRainOn, bogRain, bogRainDraw, bogRainSnd, BOG_NDL, bogPine, BOG_BRUSH_S, BOG_BRUSH_ON, bogBrushLay, bogBrushHit, bogBrushLight, bogBrushStep, bogBushArt, bogBrushDraw, bogRuinWalls, gRuinArt, bogRuinFloor, bogRuinLoot, LP, bogLPAt, bogOnLP, bogLPEnds, bogLPFirm, bogLPHold, bogLPTick, bogLPLay, bogLPKey, bogLPNear, bogLPArt, bogLPDraw, bogLPCarry |
-| `player/act.js` | 24 | actTarget, actDo, actTick |
+| `player/act.js` | 27 | actTarget, actDo, actTick |
 | `outdoors/deer.js` | 62 | GDA, gDeerArt, gDeerFree, gDeerTick, gDrawDeer, gSporeHold, gardenTick |
 | `render/walls.js` | 55 | drawWalls, apFoot, SWC, drawSWinPools, drawBalRail, CRISP_L |
 | `creatures/bug-sprites.js` | 20 | VSPR, crisp, pitVis, CSPR, carSprite |
@@ -367,6 +368,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/sprite-sheet.js` | 16 | sprKey, sprSheet |
 | `player/wizard.js` | 90 | WZ_RAMP, WZ_W, WZ_COLS, WZ, WZ_BCOLS, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizBladeTone, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizPlayer, wizRoom |
 | `player/shield.js` | 43 | SHD, guardUp, guardWeight, guardStops, guardTick, SHD_ART, SHD_REST, shieldAt, shieldCell, shieldLayer |
+| `player/pipe.js` | 23 | PIPE, WZ_PIPE, pipeOn, pipeGrid, shelterAt, pipeCan, pipeTry, pipeStop, pipeTick |
 | `creatures/bugs/dragonfly.js` | 71 | dflies, DF, DF_RAMP, dflyParts, DF_EYE, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, dflyUpdate, dflyStudio, dflyQueue |
 | `creatures/eye_bat.js` | 60 | EB, EB_RAMP, ebatParts, ebatGrid, ebatArt, drawEbat, EBAT_OFF, ebatPlace, ebatTick |
 | `creatures/bugs/dragonfly-boss.js` | 168 | dfbs, DFB, DFB_RAMP, dfbParts, dfbGrid, dfbArt, drawDfb, dfbGround, dfbScale, DFB_SH, drawDfbShadow, DFA, DFB_PERCH, dfbSwarm, dfbPerched, dfbLive, dfbAt, hurtDfb, dfbZ, dfbPlace, dfbRail, dfbTakeOff, dfbTo, dfbFace, dfbKnock, DFZ, dfbBuzz, dfbUpdate, dfbSmash, drawDfbMark, dfCine, dfCineTick, dfbFront, dfbQueue |
@@ -413,7 +415,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `editor/ed-lines.js` | 39 | ED_ES, ED_LNAME, edSegD, edLineSelDown, edLineDel, edLineTip |
 | `editor/ed-buildings.js` | 69 | edBlds, edBldNew, edBldAt, ED_DECK, edPartAt, edBldDel, edDecName, edBldList, edDecThumbs |
 | `editor/ed-area.js` | 57 | edIn, edCopy, edPasteAt, edStamps, edStampsLoad |
-| `editor/ed-play.js` | 74 | edPlayD, ED_TM, ED_EVK, ED_ACT, ED_FACE, edPickK, edPlL, edPlAt, edPlMove, edPlUp, edProtoDef, edPlSelQ |
+| `editor/ed-play.js` | 75 | edPlayD, ED_TM, ED_EVK, ED_ACT, ED_FACE, edPickK, edPlL, edPlAt, edPlMove, edPlUp, edProtoDef, edPlSelQ |
 | `editor/ed-check.js` | 13 | edCheckRun, edLook |
 | `modes/arena.js` | 99 | L1AR, ARENA, ARN, ARN_KINDS, ARN_HOW, arenaSpot, arenaPut, arenaAdd, arenaLive, arenaClear, arenaRound, arenaStart, arenaTick, arenaDeath, arenaHeld, ARN_CSS, arenaUI, arenaOpen, arenaDraw, arenaFight, arenaMine, arenaSlot0, ARN_SL, arenaMake, arenaPrev, arenaKeep, arenaMsg, arenaPick, arenaPic, arenaSel, arenaClick, arenaRead, arenaInput |
 | `debug/frame-guard.js` | 7 | errShow |

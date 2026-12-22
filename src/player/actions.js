@@ -70,7 +70,7 @@ function swingPose(p){const A=P.swA,Wr=a=>((a+Math.PI)%6.283+6.283)%6.283-Math.P
   let d=Wr(aEnd-aUp);if(dir>0&&d<0)d+=6.283;if(dir<0&&d>0)d-=6.283;
   /* held pixel frames, not a smooth sweep (owner: smooth read as wooden): a half-lift, the wind-up held overhead, one fast smear frame mid-cut (the blow lands), then the follow-through held at the end */
   if(p<SW_UP)return{s,aUp,d,a:null,raise:p<.1&&(side||chop)&&!low?.5:1/* the half-lift only for the overhead chop: elsewhere it would drag the blade across his face */,cut:0,sweep:!side&&!chop,low,chop};const e=p<.52?.55:1;return{s,aUp,d,a:aUp+d*e,raise:1-e,cut:e,sweep:!side&&!chop,low,chop}}
-/* start a two-handed swing: the blow itself waits for the cut (swordTick) */function swordSwing(A,SR,arc,D){P.swordT=SW_DUR;P.swDur=SW_DUR;P.swMode=SW_DUR+.3;jets.length=0;FJ.on=0;P.swA=A;P.aim=A;P.swId++;P.swPend={A,SR,arc,D}}
+/* start a two-handed swing: the blow itself waits for the cut (swordTick) */function swordSwing(A,SR,arc,D){tireAdd(TIRE.swing);P.swordT=SW_DUR;P.swDur=SW_DUR;P.swMode=SW_DUR+.3;jets.length=0;FJ.on=0;P.swA=A;P.aim=A;P.swId++;P.swPend={A,SR,arc,D}}
 /* wide cut: the arc's half-width grows each level until at 5 it hits all round him */const swArc=()=>MOD('wide')>=MOD_MAX?3.3:1.15+(Math.PI-1.15)*MOD('wide')/MOD_MAX,
   /* back cut: every swing also cuts behind him, a little shorter and lighter, longer and harder each level */bcutR=SR=>SR*(.7+.06*MOD('bcut')),bcutD=D=>Math.round(D*(.4+.12*MOD('bcut')));
 function swordTick(){const q=P.swPend;if(!q)return;if(!(P.swordT>0)||1-P.swordT/(P.swDur||SW_DUR)>=SW_LAND){P.swPend=null;sfx('slash');swordBlow(q.A,q.SR,q.arc,q.D);const bk=MOD('bcut')&&q.arc<Math.PI;

@@ -5,7 +5,7 @@
  "map": "forest",
  "view": [9, 7],
  "scale": 2,
- "setup": "poisHarsh.done=1",
+ "setup": "tireTell.done=1",
  "anchor": [43, 1.5],
  "each": "P.x=46.6;P.y=4.2;P.d8=6",
  "rows": [

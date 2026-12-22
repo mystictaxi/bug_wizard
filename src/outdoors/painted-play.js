@@ -1,13 +1,14 @@
 // PAINTED MAP PLAY (the editor's Play tools, src/editor/ed-play.js): paint.play = {nests, picks, ev, npcs, face, wild} and the danger layer dz.
 //   nests  {x,y,k,n,r,tm}  n creatures of kind k round x,y, each with a territory r tiles (src/creatures/territory.js) and a temper:
 //          hostile (as they are), calm (leaves him be till it's hurt: m.calm), harmless (never hurts him: e.harmless, read by hurtPlayer)
-//   picks  {x,y,k,in}      a thing lying to take: oil (mana), bombs, cure kit (drops[]), any gear (GEAR_IT id, into the bag: gearGive), or a chest
+//   picks  {x,y,k,in}      a thing lying to take: oil (mana), bombs, tonic (drops[]), any gear (GEAR_IT id, into the bag: gearGive), or a chest
 //                          (the abbey's stone chest, furniture CHEST) holding one of those; walk into it and it opens
 //   ev     {k:'entry'}     a named arrival spot (and his facing there)   {k:'door'}  walk onto it: to another map (to), at its arrival spot (at); lock
 //          {k:'exit',w,h}  a box he walks into: to another map             {k:'trig',w,h,act}  a box that, entered, does one thing from a fixed list:
 //                          text (a line, as a banner), pan (the view looks at a spot a moment), wave (n of a kind come in from its edges), lock / unlock a door
+//          {k:'shelter',w,h}  a box he can sit down in and smoke his pipe (src/player/pipe.js)
 //   npcs   {x,y,name,look,lines}  someone standing; come close and they say their lines in turn, a bubble over them
-//   dz     poison mist: still puffs of the head's gas cloud (skull-burp.js) over it; it stings unless he wears the veil ring
+//   dz     poison mist: still puffs of the head's gas cloud (skull-burp.js) over it; it stings and tires him unless he wears the veil ring
 const PMP={talkR:2.4,talkT:3.4,pan:[.7,1.6]/* s: the view's swing out, its hold */,gasGap:1.3/* tiles between mist puffs */,chunk:6/* tiles: the mist is drawn in pieces this size (each its own cloud) */};
 // the nest kinds: the creatures in the game, made the way the monster arena makes them (ARN_KINDS, arenaPut: src/modes/arena.js), and the
 // creatures Gage made from a picture (src/creatures/proto.js), each nest carrying its whole def (they live in his browser): [kind, label]
@@ -57,9 +58,9 @@ function pmDangerGas(){const A=gard&&gard.pL&&gard.pL.dz;if(!A)return;skGas=skGa
 const pmVeil=()=>GEAR.worn.includes('veil');
 // going through: the next map, by its name (a handed-in map, or one in the editor's store), at its arrival spot; he keeps his life, oil, bombs and gear
 function pmFindMap(name){const m=(typeof PLAYMAPS!=='undefined'?PLAYMAPS:[]).find(d=>d.name===name);if(m)return Promise.resolve(JSON.parse(JSON.stringify(m)));if(typeof edsAll!=='function')return Promise.resolve(null);return edsAll().then(L=>{const d=L.find(d=>d.name===name);return d?JSON.parse(JSON.stringify(d)):null}).catch(()=>null)}
-function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P.hp,mana:P.mana,charges,kits:P.kits,pois:P.pois,G:JSON.parse(JSON.stringify({worn:GEAR.worn,stones:GEAR.stones,bag:GEAR.bag,sock:GEAR.sock}))};sfx('whoosh');
+function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P.hp,mana:P.mana,charges,kits:P.kits,tired:P.tired,G:JSON.parse(JSON.stringify({worn:GEAR.worn,stones:GEAR.stones,bag:GEAR.bag,sock:GEAR.sock}))};sfx('whoosh');
   pmFindMap(name).then(d=>{pmGoMap.busy=0;if(!d){showBanner('NO MAP CALLED',name,'#c9a0a0');return}const E=d.paint&&d.paint.play&&(d.paint.play.ev||[]).find(v=>v.k==='entry'&&v.name===at);if(E){d.start=[E.x,E.y];d.paint.play.face=E.face??2}
-    playPainted(d);P.hp=keep.hp;P.mana=keep.mana;charges=keep.charges;P.kits=keep.kits;P.pois=keep.pois;Object.assign(GEAR,keep.G);updBtns&&updBtns()})}
+    playPainted(d);P.hp=keep.hp;P.mana=keep.mana;charges=keep.charges;P.kits=keep.kits;P.tired=keep.tired;Object.assign(GEAR,keep.G);updBtns&&updBtns()})}
 // at the map's build (reset) and again after a death (death-reset): his facing, the nests, the things, the people, the mist
 function pmPlayReset(){if(!gard||!gard.pm||STUDIO)return;PMCAM=null;const P_=pmPlay();if(P_&&P_.face!=null)P.d8=P_.face;for(const q of(P_&&P_.ev)||[])q._s=null;pmNestsPlace();pmPicksPlace();pmNpcsPlace();pmDangerGas()}
 function pmPlayTick(dt){if(!gard||!gard.pm)return;pmChestTick(dt);pmNpcTick(dt);pmEvTick(dt)}

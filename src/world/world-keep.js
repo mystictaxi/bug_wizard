@@ -1,7 +1,7 @@
 // ---- two maps kept in memory at once (the bog and the inside of its tower): going in or out swaps the whole world over at once instead of
 // building the other map again. The world is whatever the map's own start sets: the first time both are built (the tower straight after
 // the bog, while the bog's title is up), the top-level variables that start changed are noted, and a map's snapshot is those variables'
-// values. Going through the door saves the one you're leaving and puts back the other; the player's life, poison, kits, mana, bombs and keys
+// values. Going through the door saves the one you're leaving and puts back the other; the player's life, exhaustion, tonics, mana, bombs and keys
 // go with you as on any door (dtrSwap).
 const WK={flc:{},names:null,get:null,set:null,use:null,maps:{},tried:0};
 const WK_SKIP=new Set(['t','tally','banner','texts','camX','camY','beatT']);/* time, the run's score and what's on screen carry on */

@@ -72,7 +72,7 @@ cart/thieves.js
 player/death.js
 player/death-reset.js
 player/candle.js
-player/poison.js
+player/exhaustion.js
 core/update.js
 core/update-player.js
 creatures/creatures-update.js
@@ -218,6 +218,7 @@ creatures/pixel-model.js
 creatures/sprite-sheet.js
 player/wizard.js
 player/shield.js
+player/pipe.js
 creatures/bugs/dragonfly.js
 creatures/eye_bat.js
 creatures/bugs/dragonfly-boss.js

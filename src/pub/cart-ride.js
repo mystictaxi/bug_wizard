@@ -17,7 +17,7 @@ const RIDE_CRAWL=['Long, long ago, something fell from the sky into the sea.',''
   'Your mentor, the last wizard of the old order, spent his life searching for the source.','',
   'On his last journey, he followed the poison north. He never came back.','',
   'You are Worb, his only apprentice. Armed with a magic fire stone and a sword, you travel north to find your mentor... or finish what he started.'];
-const RIDE_CRAWL_COL='#9a4ad8';/* the poison bar's purple, as in the title */
+const RIDE_CRAWL_COL='#9a4ad8';/* the exhaustion bar's purple, as in the title */
 const RIDE_STOP=[{who:'driver',look:1,text:"I WON'T GO ANY FURTHER."}];
 const RIDE_WHO={driver:{name:'DRIVER',face:'driver'},you:{name:'YOU',face:'you'}};
 const RIDE_K={x0:16,v:1.7/* tiles a second at a walk */,lead:2.6/* riding before the first line */,cps:32/* letters a second */,hold:1.9/* a line stays this long once typed (any key moves on sooner) */,
@@ -184,7 +184,7 @@ function rideLogoDraw(g,w,h,dp){const R=RIDE,K=RIDE_K,P_=TALK_PAL,V=VIEW,vx=Math
   g.fillStyle='#000';g.fillRect(0,0,w,h);const q=Math.min(1,R.lt/K.logoIn),st=Math.floor(q*3)/3;if(st<=0)return;/* three steps up, NES style */
   const dim=c=>{const n=parseInt(c.slice(1),16),f=x=>Math.round(((n>>x)&255)*st);return`rgb(${f(16)},${f(8)},${f(0)})`};
   const U=Math.max(2,Math.min(Math.floor(vw*.75/62),Math.floor(vh*.4/11))),U3=Math.max(Math.round(dp)*2,Math.round(U*.5)),cx=vx+Math.round(vw/2),x0=cx-Math.round(62*U/2),
-    y0=vy+Math.round((vh-11*U)/2)-4*U3,pc=dim(POIS_COL);
+    y0=vy+Math.round((vh-11*U)/2)-4*U3,pc=dim(TIRE_COL);
   g.fillStyle=pc;let x=x0;'WIZARD'.split('').forEach(ch=>{const G=RIDE_LOGO[ch];G.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='#')g.fillRect(x+i*U,y0+j*U,U,U)});x+=(G[0].length+1)*U});
   if(q>=1&&R.lt>=K.logoWait&&Math.floor(R.lt*1.6)%2===0)tBigA(g,VW<700?'TAP TO BEGIN':'PRESS ANY BUTTON',cx,y0+11*U+Math.max(8*U3,Math.round(vh*.1)),U3,P_.P,null,'center')}
 // keys while it plays: Esc skips, anything else moves the talk on (M and L still mute and switch the look)

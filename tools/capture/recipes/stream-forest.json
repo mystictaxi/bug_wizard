@@ -8,7 +8,7 @@
   11
  ],
  "zoom": 0.8,
- "setup": "try{localStorage.setItem('bw_harsh','1')}catch(e){};poisHarsh.done=1",
+ "setup": "try{localStorage.setItem('bw_tired','1')}catch(e){};tireTell.done=1",
  "rows": [
   {
    "label": "ford",

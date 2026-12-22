@@ -1,6 +1,6 @@
 {
   "title": "Spore puff: brushing through poison flowers",
-  "note": "Walking through a patch lets go a few spores, one pixel each, that rise and ride the wind like dandelion fluff; +4 on the poison bar, each tile then rests 6 s.",
+  "note": "Walking through a patch lets go a few spores, one pixel each, that rise and ride the wind like dandelion fluff; +1 on the exhaustion bar, each tile then rests 6 s.",
   "map": "forest",
   "view": [
     8,

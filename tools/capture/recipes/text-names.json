@@ -12,8 +12,8 @@
    "js": "pauseGame();INV.sel='bombs'"
   },
   {
-   "label": "On the poison bar",
-   "js": "pauseGame();INV.sel='poison'"
+   "label": "On the exhaustion bar",
+   "js": "pauseGame();INV.sel='tired'"
   },
   {
    "label": "On the magic candle",

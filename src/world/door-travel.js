@@ -1,7 +1,7 @@
 /* Doors to another map (a door template door with `to`, e.g. the forest's abbey doors into the flooded abbey). Going in:
    everything but him and the door fades to black in hard steps, the door swings open as he turns to face north through it,
    then the map changes and the interior fades in round him, at its south end, facing north (levels: interiors start south).
-   He keeps his life, poison, cure kits, mana, bombs and keys across the change. */
+   He keeps his life, exhaustion, tonics, mana, bombs and keys across the change. */
 const DTR={on:0,ph:'',t:0,d:null,f:0},DTR_K={OUT:.7/* the world goes out */,OPEN:.35/* then the door starts to swing and he starts to turn */,TURN:.09/* a facing a step */,HOLD:.55/* after the swing, in the dark */,IN:1.1/* the interior comes in */,STEPS:5};
 const DTR_MAP={crypt:{CRYPTFORCE:1},forest:{FORESTFORCE:1},tower:{TWRFORCE:1},bog:{CRAGFORCE:1}};
 const DTR_MAPS=/(^|[#&])(forest|approach|crags?|bog|turtle|tower|crypt|upgrades|arena|court)\b/;
@@ -27,11 +27,11 @@ function dtrCam(cx,cy,nx,ny){const ss=v=>{v=Math.max(0,Math.min(1,v));return v*v
 /* the new map: kept what he carries, at its start facing north */
 /* straight to another map with no door (a ladder out of it: already dark): the new map comes in round him where place() sets him */
 function dtrJump(to,place,face){if(DTR.on||state!=='play')return;Object.assign(DTR,{c0:null,on:1,ph:'out',t:DTR_K.OUT+DTR_K.HOLD,d:null,to,from:null,face:face??6,f:1,opened:1,turnT:0,place:place||null});P.vx=P.vy=0;burnHeld=false;P.d8=DTR.face;introT=Math.max(introT,.2)/* the change itself waits for dtrTick, at the top of the next step, the same as a door's */}
-function dtrSwap(){const to=DTR.to,from=DTR.from,face=DTR.face,place=DTR.place,M=Object.assign({},DTR_MAP[to]||{}),keep={hp:P.hp,max:P.max,pois:P.pois,kits:P.kits,mana:P.mana,b:charges,k:ALLK};
+function dtrSwap(){const to=DTR.to,from=DTR.from,face=DTR.face,place=DTR.place,M=Object.assign({},DTR_MAP[to]||{}),keep={hp:P.hp,max:P.max,tired:P.tired,kits:P.kits,mana:P.mana,b:charges,k:ALLK};
   for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;Object.assign(window,M);window.L1FORCE=1;window.EXPLOREFORCE=1;MODE='flame';
   if(DTR_MAPS.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#'+to);
   if(CGM&&bogTowers.length)TWKEEP=towerSave();/* the bog waits as you left it while you're in its tower */if(to==='bog'&&TWKEEP)M.TURTFORCE=TWKEEP.turt;Object.assign(window,M);const bot=!!window.BOT;const wk=WK.use&&WK.maps[to]&&wkKey();if(wk){/* both kept in memory: swap the world over, nothing is built */TWKEEP=null;wkSave();wkLoad(to);window.BOT=null/* as start does: a bot walks on fresh */}else try{start()}catch(e){console.error('map change failed',e);Object.assign(DTR,{on:0,ph:'',d:null,f:0,place:null});introT=0;throw e}if(CGM&&TWKEEP){towerRestore(TWKEEP);TWKEEP=null}if(!wk&&to==='bog')wkPrebuild()/* first time back out: build the inside now, so every trip after is instant */;if(bot&&!window.BOT&&window.startBot)window.startBot();/* a bot run walks on through, fresh: it knows nothing of the new map */
-  P.hp=keep.hp;P.max=keep.max;P.pois=keep.pois;P.kits=keep.kits;P.mana=keep.mana;charges=keep.b;ALLK=keep.k;updBtns();
+  P.hp=keep.hp;P.max=keep.max;P.tired=keep.tired;P.kits=keep.kits;P.mana=keep.mana;charges=keep.b;ALLK=keep.k;updBtns();
   if(from){/* coming back out: just outside the doors that lead in, on their step, facing out */const d=WDOORS.find(q=>q.to===from);if(d){P.x=d.out[0];P.y=d.out[1]+.25}}
   DTR.place=null;if(place)place();P.vx=P.vy=0;P.d8=face;camX=P.x+ZOOM.ox;camY=P.y-(VIEW.on?0:52/TS)-.9+ZOOM.oy;Object.assign(DTR,{on:1,ph:'in',t:0,d:null,f:1,face,c0:null,place:null,quick:wk?1:0}/* a swap between the two kept maps: no wait, so it comes in quick */);introT=Math.max(introT,.2);sfx('thud')}
 /* over the finished world: black at DTR.f, then the door (going out) and him again on top */

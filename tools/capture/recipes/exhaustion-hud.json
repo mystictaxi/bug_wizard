@@ -1,0 +1,16 @@
+{
+  "title": "Exhaustion bar and tonics (left panel)",
+  "note": "Armour is gone (life 12). Under life: the exhaustion bar, then the tonics carried (up to 3). Full, it blinks paler; it only slows him.",
+  "map": "forest",
+  "look": "nes",
+  "zoom": 1.5,
+  "each": "charges=3;P.tired=0;P.kits=0",
+  "cols": [
+    {"label": "Clean, no tonics", "js": ""},
+    {"label": "Half, 2 tonics", "js": "P.tired=50;P.kits=2"},
+    {"label": "Full", "js": "P.tired=100;P.kits=1;P.hp=8.4;t=0.3"},
+    {"label": "Paused on a tonic", "js": "P.tired=70;P.kits=3;pauseGame();INV.sel='kit0'"}
+  ],
+  "settle": 6,
+  "region": [0, 0, 256, 230]
+}

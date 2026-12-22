@@ -5,7 +5,7 @@
 //   dropV  mana in a dropped can                          bottles  bottles on the map per 1000 floor tiles, each canV, gap tiles apart
 const MANA={burn:5,drop:.14,low:.2,dropV:20,cans:2.5,canV:35,gap:16,start:12};
 function manaOn(){return(CRM||FOM&&!RDM)&&!STUDIO}
-function manaBurn(dt){if(!manaOn()){P.mana=100;return}P.mana=Math.max(0,P.mana-dt*MANA.burn);if(window.MANAST)MANAST.fire+=dt}
+function manaBurn(dt){tireAdd(TIRE.cast*dt);if(!manaOn()){P.mana=100;return}P.mana=Math.max(0,P.mana-dt*MANA.burn);if(window.MANAST)MANAST.fire+=dt}
 // a kill in a fight: the drier the tank, the likelier a bottle (drop at full, drop+low when empty)
 function manaKillDrop(x,y){if(!manaOn())return;const ch=MANA.drop+MANA.low*(1-P.mana/100);if(Math.random()>=ch)return;
   drops.push({x:x+rnd(-.3,.3),y:y+rnd(-.2,.2),kind:'mana',v:MANA.dropV,life:1e9});if(window.MANAST)MANAST.dropped++}

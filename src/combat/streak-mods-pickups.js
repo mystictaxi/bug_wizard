@@ -9,7 +9,7 @@ const MOD=k=>Math.min(MOD_MAX,(KS.mods.get(k)||0)+gearMod(k))/* boosts, the ston
 /* boosts are off: the rings and the torch's stones do their work now (src/player/gear.js). BOOSTS puts them back. Every boost laid in a map goes through layBoost: off, what hid one hides a pair of bombs, so no chest or crate is empty */const BOOSTS=false;
 function layBoost(d){drops.push(BOOSTS?d:{...d,kind:'bombs',v:2,mod:null,cache:0})}
 /* boosts, when on: each holds still while you take no damage; the first hit you take with it starts its BOOST_T s, and once started it runs out whatever happens. Taking it again refills the time and adds a level (up to MOD_MAX); a running one keeps running*/const BOOST_T=30;
-/* a hit (or the poison bar, full, starting to eat life) starts every held boost's clock */function boostHit(){for(const k of KS.bt.keys())KS.run.add(k)}
+/* a hit starts every held boost's clock */function boostHit(){for(const k of KS.bt.keys())KS.run.add(k)}
 function modGive(k,n=1){for(let q=0;q<n;q++){KS.bt.set(k,BOOST_T);const n0=KS.mods.get(k)||0;if(n0>=MOD_MAX)return;KS.mods.set(k,n0+1)}}
 function boostTick(dt){for(const[k,v]of KS.bt){if(!KS.run.has(k))continue;const r=v-dt;if(r>0){KS.bt.set(k,r);continue}KS.bt.delete(k);KS.run.delete(k);KS.mods.delete(k)}}
 /* death takes them all */function modStrip(){KS.bt.clear();KS.run.clear();KS.mods.clear()}
@@ -70,7 +70,7 @@ const MODICON={hp:['.......','.##.##.','#######','#######','.#####.','..###..','
   trail:['......#','.....##','...#.#.','..##...','.#.....','##.....','#......']};
 /* nes: drawn again into the keep mask, so the palette pass leaves it as drawn (owner, Dec 7: upgrades keep their colours) */function nesKeep(fn){fn();if(!NESA||!CMK)return;const sv=ctx,T=ctx.getTransform();ctx=CMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;try{fn()}finally{ctx.restore();ctx=sv}CMK.any=1}
 /* upgrades are round orbs with an icon; top-ups (health, armor, bombs) are drawn as the thing itself (drawTopUp) */function drawMod(d){if(NESA&&!drawMod.k){drawMod.k=1;try{nesKeep(()=>drawMod(d))}finally{drawMod.k=0}return}if(MODS[d.mod])drawOrb(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph);else drawTopUp(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph)}
-/* top-ups are the thing itself: a heart, a cure kit (a stoppered flask), a bomb (# body/rim, o darker face, l lit face, c cap, f fuse, s spark) */const TOPUP={hp:['.##...##.','####.####','#########','#########','.#######.','..#####..','...###...','....#....'],
+/* top-ups are the thing itself: a heart, a tonic (a stoppered flask), a bomb (# body/rim, o darker face, l lit face, c cap, f fuse, s spark) */const TOPUP={hp:['.##...##.','####.####','#########','#########','.#######.','..#####..','...###...','....#....'],
 kit:['...ccc...','...ccc...','....#....','....#....','..#####..','.#lllll#.','#llooooo#','#looooo##','#ooooooo#','.#ooooo#.','..#####..'],
 bomb:['.......s.','......f..','.....f...','...ccc...','..#####..','.#######.','#########','#########','.#######.','..#####..']},TOPHL={hp:[[1,1],[2,1],[1,2]],kit:[[3,5],[2,6]],bomb:[[2,5],[1,6]]},TOPCOL={hp:'#d84a4a',kit:'#4f8a86',bomb:'#3e3a4e'};
 /* pickups take the light like the props (propTone): drawn off screen, toned there and laid down, so none glows in the dark (

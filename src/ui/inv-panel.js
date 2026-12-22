@@ -1,5 +1,5 @@
 /* Inventory: everything lives in the side panels (design bible: Inventory). No pack page, grid or money.
-   Left panel: life, poison and the cure kits, mana, bombs, the two weapons (the one in hand lit), boost bars. Right panel, under the map: the gear he wears,
+   Left panel: life, exhaustion and the tonics, mana, bombs, the two weapons (the one in hand lit), boost bars. Right panel, under the map: the gear he wears,
    then the key items. The wizard's gear slots, stones and bag open over the view while paused (src/player/gear.js). Pausing hands control to the panels: a cursor walks them (arrows / WASD / stick, or the mouse), the name of what it's
    on shows below the view like big-event text, and confirm swaps a weapon or works a menu line. On a phone the same row sits in the strip
    under the view while paused.
@@ -14,6 +14,7 @@ const ICO={
   key:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030'},g:['...........','..kkk......','.kgGgk.....','.kG.Gkkkkkk','.kgGgggggGk','..kkkkkGkGk','......kkkkk','...........','...........','...........','...........']},
   kit:{p:{k:'#14100c',t:'#4f8a86',T:'#2f5a58',g:'#6a6278',l:'#7ab0a8'},g:['...kkkkk...','...kgggk...','...kgggk...','....ktk....','...kttttk..','..kllttttk.','.klltTTTTk.','.ktTTTTTTk.','.kTTTTTTTk.','..kTTTTTk..','...kkkkk...']},
   cndl:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030',w:'#a8a8bc',W:'#6a6a80',f:'#3c8cff',y:'#a8d4ff'},g:['...f.......','..fyf......','..fyf......','..kkkk.....','..kwWk.....','..kwWk..kk.','..kwWk.kggk','kkkwWkkk.gk','kgggggggkgk','kGGGGGGGGk.','.kkkkkkkk..']},
+  pipe:{p:{k:'#14100c',l:'#835a44',L:'#654332',d:'#3f271b',r:'#b8401c',s:'#6a6a80'},g:['...........','.......s...','......s....','.......s...','......krrk.','......kLdk.','kkk...kLdk.','kllkkkLLdk.','.kkLLLLddk.','...kkkkkk..','...........']},
   bomb:{p:{k:'#14100c',b:'#4a5cb8',B:'#2e3a78',f:'#b89a52',s:'#ffb040'},g:['.......s...','......f....','.....kfk...','...kkkkkk..','..kbbbbbBk.','.kbbbbbbBBk','.kbbbbbbBBk','.kbbbbbBBBk','..kbbBBBBk.','...kkkkkk..','...........']}};
 function invIcon(c,id,x,y,px,a,tint){const I=ICO[id];if(!I)return;c.save();c.globalAlpha=a??1;I.g.forEach((r,j)=>{for(let i=0;i<r.length;i++){const col=I.p[r[i]];if(col){c.fillStyle=tint&&r[i]!=='k'?tint:col;c.fillRect(x+i*px,y+j*px,px,px)}}});c.restore()}
 function invReg(id,name,x,y,w,h,act){INV.items.push({id,name,x,y,w,h,act})}
@@ -28,8 +29,8 @@ function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;if(BOTH()){
   [['flame',BOTH()?'torch':'flamethrower',FLM()],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);invWeap(c,id,bx,y,s,px,held);
     invReg(id,nm,bx,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was})});return y+s+12}
 /* the right panel under the map: gear, a gap, key items; four to a row */
-function invRight(c,x,y){/* the item grid: nine boxes, three by three; cure kits first (confirm on one uses it), then the key items */
-  const px=4,s=11*px+6,row=3,n=P.kits||0,list=[];for(let i=0;i<n;i++)list.push(['kit'+i,P.pois>0?'cure kit: use it':'cure kit','kit',P.pois>0?()=>poisKit():null]);for(const[id,nm,ic]of invKeys())list.push([id,nm,ic,null]);
+function invRight(c,x,y){/* the item grid: nine boxes, three by three; tonics first (confirm on one drinks it), then the key items */
+  const px=4,s=11*px+6,row=3,n=P.kits||0,list=[];for(let i=0;i<n;i++)list.push(['kit'+i,tonicName(),'kit',P.tired>0?()=>tireTonic():null]);for(const[id,nm,ic]of invKeys())list.push([id,nm,ic,null]);
   const slots=Math.max(9,Math.ceil(list.length/row)*row);/* nine boxes, three by three */if(INV.mmW)x=Math.round(INV.mmX+INV.mmW/2-(row*(s+8)-8)/2);/* centred under the map */for(let i=0;i<slots;i++){const bx=x+(i%row)*(s+6),by=y+Math.floor(i/row)*(s+6),it=list[i];c.fillStyle='#000';c.fillRect(bx,by,s,s);c.fillStyle='#1b2050';c.fillRect(bx,by,s,2);c.fillRect(bx,by+s-2,s,2);c.fillRect(bx,by,2,s);c.fillRect(bx+s-2,by,2,s);
     if(it){invIcon(c,it[2],bx+3,by+3,px);invReg(it[0],it[1],bx,by,s,s,it[3])}}}
 /* the left panel's worn gear (boots, the better mask), in a row under the candles */
@@ -39,7 +40,7 @@ function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+HUD_
   c.fillStyle='#0c0a0a';c.fillRect(0,VIEW.y+VIEW.s,VW,VH-VIEW.y-VIEW.s);
   if(!BOTH())/* the wizard's gear is on the pause page */for(const[id,nm,held]of list){invWeap(c,id,x,y,s,px,held);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
   if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y);x=cndPanel.x+6}
-  if(P.kits>0){/* the cure kits: confirm on one uses it */poisKitsRow(c,x+6,y,px);x=poisKitsRow.x+6}
+  if(P.kits>0){/* the tonics: confirm on one drinks it */tireKitsRow(c,x+6,y,px);x=tireKitsRow.x+6}
   x+=10;for(const[id,nm,ic]of invGear().concat(invKeys())){c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle='#2e2a2c';c.fillRect(x+2,y+2,s-4,s-4);invIcon(c,ic,x+3,y+3,px);invReg(id,nm,x,y,s,s,null);x+=s+8}
   invMenuRow(c,10,y+s+44,'left')/* below the name of what the cursor is on */}
 /* the menu lines while paused: resume, bestiary, main menu, in the chunky capitals; a row (the phone's strip) or stacked (al 'right': the right panel, y = the top line) */

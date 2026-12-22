@@ -4,7 +4,7 @@
   "map": "forest",
   "look": "nes",
   "zoom": 1.5,
-  "each": "charges=4;P.pois=0;P.kits=0",
+  "each": "charges=4;P.tired=0;P.kits=0",
   "cols": [
     {"label": "Ready", "js": "bombT=-9"},
     {"label": "Just thrown", "js": "bombT=t"},
