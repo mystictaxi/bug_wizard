@@ -1,16 +1,16 @@
-// ---- gear slots, the torch's stone sockets and the bag (design bible: Gear slots and sockets). Three gear slots: his right hand (the sword), his left
-// (the magic torch or a shield, never both) and one ring. The rings never change how he looks; the fire rings burn with or without the torch. What isn't worn waits in the bag. Rune stones sit in the sockets of the torch itself: two to start,
+// ---- gear slots, the torch's stone sockets and the bag (design bible: Gear slots and sockets). Three gear slots: his right hand (the sword or the shield), his left
+// (the magic torch or the shield) and one ring. The rings never change how he looks; the fire rings burn with or without the torch. What isn't worn waits in the bag. Rune stones sit in the sockets of the torch itself: two to start,
 // one more for each boss, six at most; they work only while the torch is worn. All of it is changed anywhere from the pause menu, on a page over
 // the view (gearPage). One rule for every box: confirm lifts what's in it, confirm on another box puts it there (or swaps the two), confirm
 // again on the same box takes it off, or puts it on in its own slot (what was there goes to the bag); with the mouse or a finger, dragging does it too. Boxes: g0-g2 worn (GEAR_SLOT), s0-s5 the torch's sockets, b0- the bag.
 const GEAR={worn:[],stones:[],bag:[],sock:2,lift:null,say:''},GEAR_SOCK=6,GEAR_BAG=18,GEAR_DARK=.3/* the torch's reach without the torch: just enough to see your own feet */;
 /* the slots as he faces us, his right hand first: name, short name for a phone, what it takes */
-const GEAR_SLOT=[['right hand','right','holds the sword'],['left hand','left','holds the torch or a shield'],['ring','ring','wears one ring']];
+const GEAR_SLOT=[['right hand','right','holds the sword or a shield'],['left hand','left','holds the torch or a shield'],['ring','ring','wears one ring']];
 /* k: what sort of box it goes in; at: which gear slot; mod: the fire shape a stone or ring gives (MODS), also its colour and its mark */
 const GEAR_IT={
   sword:{k:'g',at:0,nm:'sword',d:'cuts what comes close'},
   torch:{k:'g',at:1,nm:'magic torch',d:'light, and fire from its stones'},
-  shield:{k:'g',at:1,nm:'shield',d:'hold right-click: blocks what is in front'},
+  shield:{k:'g',at:1,also:0/* either hand; each hand keeps its own button */,nm:'shield',get d(){return'hold '+(GEAR.worn[0]==='shield'?'left':'right')+'-click to block in front'}},
   bark:{k:'g',at:2,nm:'bark ring',d:'more life, harder to knock back'},
   veil:{k:'g',at:2,nm:'veil ring',d:'lets you through poison mist'},
   ember:{k:'g',at:2,nm:'ember ring',d:'embers circle you and burn',mod:'orbit'},
@@ -38,17 +38,17 @@ function gearOn(id){return!BOTH()||GEAR.worn.includes(id)}
 /* the levels a socketed stone (while the torch is worn) or the ring he wears adds to a fire shape (MOD) */
 function gearMod(k){const has=s=>s&&GEAR_IT[s].mod===k;return BOTH()&&(GEAR.worn.some(has)||gearOn('torch')&&GEAR.stones.some(has))?1:0}
 const gearList=c=>c[0]==='g'?GEAR.worn:c[0]==='s'?GEAR.stones:GEAR.bag,gearAt=c=>gearList(c)[+c.slice(1)];
-const gearShut=c=>c[0]==='s'&&+c.slice(1)>=GEAR.sock,gearFits=(id,c)=>!gearShut(c)&&(!id||c[0]==='b'||GEAR_IT[id].k===c[0]&&(c[0]!=='g'||GEAR_IT[id].at===+c.slice(1)));
-function gearSwap(a,b){const A=gearAt(a),B=gearAt(b);if(!gearFits(A,b)||!gearFits(B,a))return false;gearList(a)[+a.slice(1)]=B;gearList(b)[+b.slice(1)]=A;
+const gearShut=c=>c[0]==='s'&&+c.slice(1)>=GEAR.sock,gearFits=(id,c)=>!gearShut(c)&&(!id||c[0]==='b'||GEAR_IT[id].k===c[0]&&(c[0]!=='g'||GEAR_IT[id].at===+c.slice(1)||GEAR_IT[id].also===+c.slice(1)));
+function gearSwap(a,b){const A=gearAt(a),B=gearAt(b);if(!gearFits(A,b))return false;let back=B;if(!gearFits(B,a)){/* hand to hand, and what was there can't cross over: it goes in the bag */const i=GEAR.bag.indexOf(null);if(a[0]!=='g'||b[0]!=='g'||i<0)return false;GEAR.bag[i]=B;back=null}gearList(a)[+a.slice(1)]=back;gearList(b)[+b.slice(1)]=A;
   if(!gearOn('torch')){jets.length=0;FJ.on=0}if(!gearOn('sword')){P.swordT=0;P.swPend=null}updBtns();return true}
 /* where an item goes when it's confirmed twice: off into the bag's first free box; on from it, gear to its own slot (swapping), a stone to the first free socket */
-function gearFree(c){const id=gearAt(c);if(c[0]==='b'&&GEAR_IT[id].k==='g')return'g'+GEAR_IT[id].at;const to=c[0]==='b'?GEAR_IT[id].k:'b',L=gearList(to+'0');for(let i=0;i<L.length;i++)if(!L[i]&&gearFits(id,to+i))return to+i;return null}
+function gearFree(c){const id=gearAt(c);if(c[0]==='b'&&GEAR_IT[id].k==='g'){const I=GEAR_IT[id];return'g'+(I.also!=null&&GEAR.worn[I.at]&&!GEAR.worn[I.also]?I.also:I.at)}const to=c[0]==='b'?GEAR_IT[id].k:'b',L=gearList(to+'0');for(let i=0;i<L.length;i++)if(!L[i]&&gearFits(id,to+i))return to+i;return null}
 function gearAct(c){const G=GEAR,id=gearAt(c);G.say='';
   if(!G.lift){if(id){G.lift=c;sfx('tick')}return}
   const from=G.lift,it=GEAR_IT[gearAt(from)];
   if(from===c){const to=gearFree(c);G.lift=null;if(to&&gearSwap(c,to))sfx('pickup');else G.say=c[0]==='b'?'no free socket: pick one to swap':'the bag is full';return}
   if(gearSwap(from,c)){G.lift=null;sfx('pickup');return}
-  if(gearShut(c))G.say='beat a boss to open it';else if(gearFits(gearAt(from),c)){G.lift=c;sfx('tick')}/* it fits, but what's there can't go back where it came from: lift that instead */else G.say=it.k==='s'?'stones go in the torch':'that goes '+(it.at===2?'in the ring slot':'in his '+GEAR_SLOT[it.at][0])}
+  if(gearShut(c))G.say='beat a boss to open it';else if(gearFits(gearAt(from),c)){G.lift=c;sfx('tick')}/* it fits, but what's there can't go back where it came from: lift that instead */else G.say=it.k==='s'?'stones go in the torch':'that goes '+(it.also!=null?'in either hand':it.at===2?'in the ring slot':'in his '+GEAR_SLOT[it.at][0])}
 /* is the page up: paused, with the wizard in play */
 function gearUp(){return!!INV.on&&VIEW.on&&BOTH()&&!CANDLE()}
 /* a stone's picture: a round stone in its shape's colour, with that shape's own mark on it in black */
