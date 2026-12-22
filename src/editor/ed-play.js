@@ -20,15 +20,16 @@ const edPlL=t=>edPlayD()[{nest:'nests',pick:'picks',event:'ev',npc:'npcs'}[t]];
 function edPlAt(t,fx,fy){const L=edPlL(t);if(!L)return -1;for(let i=L.length-1;i>=0;i--){const q=L[i];if(q.w){if(fx>=q.x&&fx<q.x+q.w&&fy>=q.y&&fy<q.y+q.h)return i}else if(Math.hypot(q.x-fx,q.y-fy)<.7)return i}return -1}
 for(const t of['nest','pick','event','npc'])ED_TOOLDOWN[t]=(e,fx,fy,x,y)=>{if(edHid('ev')||edLock('ev')){edMsg('Marks are hidden or locked (Layers)');return}const L=edPlL(t),i=edPlAt(t,fx,fy);
   if(ED.alt){if(i<0)return edMsg('Nothing of this tool\'s here to take away');edPush();L.splice(i,1);ED.plSel=null;edChanged(1);edSideDraw();return}
-  if(i>=0){ED.plSel={t,i};ED.drag={plm:L[i],dx:fx-L[i].x,dy:fy-L[i].y};edSideDraw();edDraw();return}
+  if(i>=0){ED.plSel={t,i};ED.plLastF=null;ED.drag={plm:L[i],dx:fx-L[i].x,dy:fy-L[i].y};edSideDraw();edDraw();return}
   if(!edInside(x,y))return;const box=t==='event'&&(ED.plEv==='exit'||ED.plEv==='trig');edPush();
   if(box){ED.drag={plbox:1,x0:x,y0:y,x1:x,y1:y};return}
-  const q=t==='nest'?{x:x+.5,y:y+.5,...ED.plNest}:t==='pick'?{x:x+.5,y:y+.5,k:ED.plPick,...(ED.plPick==='chest'?{in:ED.plChest}:{})}:t==='npc'?{x:x+.5,y:y+.5,name:'Stranger',look:'worb',lines:['...']}:
+  const q=t==='nest'?{x:x+.5,y:y+.5,...ED.plNest,...edProtoDef(ED.plNest.k)}:t==='pick'?{x:x+.5,y:y+.5,k:ED.plPick,...(ED.plPick==='chest'?{in:ED.plChest}:{})}:t==='npc'?{x:x+.5,y:y+.5,name:'Stranger',look:'worb',lines:['...']}:
     {x:x+.5,y:y+.5,k:ED.plEv,name:ED.plEv==='entry'?'arrival '+(edPlayD().ev.filter(v=>v.k==='entry').length+1):ED.plEv==='door'?'door '+(edPlayD().ev.filter(v=>v.k==='door').length+1):'',face:2,to:'',at:''};
   L.push(q);ED.plSel={t,i:L.length-1};edChanged(1);edSideDraw()};
 // dragging: a mark moves with the pointer, a box being drawn grows (both hooked into edMove/edUp below)
 function edPlMove(fx,fy,x,y){const D=ED.drag;if(!D)return false;if(D.plm){const q=D.plm;if(q.w){q.x=Math.round(fx-D.dx);q.y=Math.round(fy-D.dy)}else if(edInside(x,y)){q.x=x+.5;q.y=y+.5}edDraw();return true}if(D.plbox){D.x1=x;D.y1=y;edDraw();return true}return false}
 function edPlUp(){const D=ED.drag;if(!D)return false;if(D.plm){ED.drag=null;edChanged(1);return true}if(D.plbox){ED.drag=null;const L=edPlayD().ev;L.push({k:ED.plEv,x:Math.min(D.x0,D.x1),y:Math.min(D.y0,D.y1),w:Math.abs(D.x1-D.x0)+1,h:Math.abs(D.y1-D.y0)+1,to:'',at:'',act:'text',txt:'',once:1,n:6,kind:'milli',door:'',px:null,py:null});ED.plSel={t:'event',i:L.length-1};edChanged(1);edSideDraw();return true}return false}
+const edProtoDef=k=>{if(k[0]!=='@')return{};const d=(typeof PRL!=='undefined'&&PRL||[]).find(q=>q.id===k.slice(1));return d?{def:JSON.parse(JSON.stringify(d))}:{}}/* a creature of his own goes into the map whole: it lives only in his browser */;
 const edPlSelQ=()=>{const S=ED.plSel;if(!S)return null;const L=edPlL(S.t);return L&&L[S.i]?L[S.i]:null};
 ED_PANELS.play={title:'Play: nests, pickups, events, characters, danger',html(){const P=edPlayD(),S=edPlSelQ(),t=ED.plSel&&ED.plSel.t,sel=(f,v,opts)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${edEsc(n)}</option>`).join('')}</select>`,num=(f,v,a,b)=>`<input type="number" data-f="${f}" value="${v}" min="${a}" max="${b}" style="width:4em">`,txt=(f,v)=>`<input data-f="${f}" value="${edEsc(v||'')}">`,
     kinds=pmNestKinds().map(k=>[k[0],k[1]]),evs=P.ev.filter(v=>v.k==='door').map(v=>[v.name,v.name]),Q=S||null;
@@ -51,14 +52,14 @@ ED_PANELS.play={title:'Play: nests, pickups, events, characters, danger',html(){
           if(Q.act==='lock'||Q.act==='unlock')h+=`<div class="row">door ${sel('q.door',Q.door||'',[['','(pick one)'],...evs])}</div>`}}
       h+=`<div class="row"><button data-x="pldel">Take it away</button></div>`}
     return h},
-  after(){if(!ED.mapList&&typeof edsAll==='function')edsAll().then(L=>{ED.mapList=L;if(ED.side==='play')edSideDraw()})},
+  after(){if(typeof protoAll==='function'&&!edPlayD.pr){edPlayD.pr=1;protoAll().then(()=>{if(ED.side==='play')edSideDraw()})}if(!ED.mapList&&typeof edsAll==='function')edsAll().then(L=>{ED.mapList=L;if(ED.side==='play')edSideDraw()})},
   on(x){if(x==='pldel'){const S=ED.plSel;if(!S)return;edPush();edPlL(S.t).splice(S.i,1);ED.plSel=null;edChanged(1);edSideDraw()}},
   input(t){const f=t.dataset.f,v=t.value,P=edPlayD();if(!f)return;
     if(f==='nk'){ED.plNest.k=v;edTool('nest')}else if(f==='nn')ED.plNest.n=+v;else if(f==='nr')ED.plNest.r=+v;else if(f==='ntm'){ED.plNest.tm=v;edTool('nest')}
     else if(f==='pk'){ED.plPick=v;edTool('pick');edSideDraw()}else if(f==='pin')ED.plChest=v;else if(f==='ek'){ED.plEv=v;edTool('event')}
     else if(f==='sface'){edPush();P.face=+v;edChanged(1)}else if(f==='wild'){edPush();P.wild=+v;edChanged(1)}
-    else if(f.startsWith('q.')){const Q=edPlSelQ();if(!Q)return;const k=f.slice(2);edPush();
-      if(k==='lines')Q.lines=v.split('\n').map(s=>s.trim()).filter(Boolean);else if(['n','r','face','lock','once'].includes(k))Q[k]=+v;else if(k==='px'||k==='py')Q[k]=v===''?null:+v;else Q[k]=v;
+    else if(f.startsWith('q.')){const Q=edPlSelQ();if(!Q)return;const k=f.slice(2),u=f+ED.plSel.t+ED.plSel.i;if(ED.plLastF!==u){edPush();ED.plLastF=u}/* one undo step for a run of typing in one box */
+      if(k==='lines')Q.lines=v.split('\n').map(s=>s.trim()).filter(Boolean);else if(['n','r','face','lock','once'].includes(k))Q[k]=+v;else if(k==='k'&&ED.plSel.t==='nest'){Q.k=v;delete Q.def;Object.assign(Q,edProtoDef(v))}else if(k==='kind'){Q.kind=v;delete Q.def;Object.assign(Q,edProtoDef(v))}else if(k==='px'||k==='py')Q[k]=v===''?null:+v;else Q[k]=v;
       edChanged(1);if(['k','act','to'].includes(k))edSideDraw()}}};
 ED_DRAW.push((g,X,Y,z,d,RV)=>{const A=ED.lay.dz;if(A&&!edHid('dz')&&A.some(v=>v)){g.globalAlpha=RV?.3:.55;g.fillStyle='#6a2a8a';for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W])g.fillRect(X(x),Y(y),z,z);g.globalAlpha=1}
   if(edHid('ev'))return;const P=d.paint.play;if(!P)return;const on=['nest','pick','event','npc'].includes(ED.tool)||!RV,S=edPlSelQ();g.globalAlpha=on?1:.6;

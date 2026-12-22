@@ -149,7 +149,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 |---|---|---|
 | `core/setup.js` | 59 | NESA, STQ, STUDIO, cv, ov, SC, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, EVT_COL, EVTD, evtDraw, TXT_BIG, sayWhy, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
-| `creatures/creature-hooks.js` | 42 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
+| `creatures/creature-hooks.js` | 41 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
 | `creatures/territory.js` | 9 | TERR_PAD, terrSet, terrWander |
 | `data/piece-files.js` | 2 | PIECE_FILES |
 | `audio/sfx.js` | 165 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, voiceVol, voiceTick, sfx |
@@ -320,7 +320,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/painted-lines.js` | 49 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
 | `outdoors/painted-buildings.js` | 161 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, BLD_PANES, bldDecArt, bldAuto, bldDecMerge, BLD_TIM, bldFrame, pmBldLay, bldParts, bldArt, pmBldDrawRow, bldGlint, bldDemo |
 | `outdoors/painted-check.js` | 32 | pmCheck |
-| `outdoors/painted-play.js` | 65 | PMP, pmNestKinds, pmPlay, pmWild, pmFreeNear, pmTemper, pmNestsPlace, PMP_DROP, pmDropOf, pmPicksPlace, G_CH, pmChestTick, pmGearTake, pmGearDraw, pmNpcsPlace, pmNpcTick, pmNpcSays, pmIn, PMCAM, pmEvTick, pmAct, pmCamTick, pmDangerGas, pmVeil, pmFindMap, pmGoMap, pmPlayReset, pmPlayTick |
+| `outdoors/painted-play.js` | 65 | PMP, pmNestKinds, pmMake, pmPlay, pmWild, pmFreeNear, pmTemper, pmNestsPlace, PMP_DROP, pmDropOf, pmPicksPlace, G_CH, pmChestTick, pmGearTake, pmGearDraw, pmNpcsPlace, pmNpcTick, pmNpcSays, pmIn, PMCAM, pmEvTick, pmAct, pmCamTick, pmDangerGas, pmVeil, pmFindMap, pmGoMap, pmPlayReset, pmPlayTick |
 | `outdoors/garden-setup.js` | 277 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, TRAIL_RUN, gardenLayout, gardenProps, REED_MATE, gReedClump, FEATHER, gFeather, gFlowers, SPORE, sporeTick, BONE_MIX, BONES, gLooseBones, gBonesTick, stridPonds, gLookApart |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
 | `outdoors/garden-art.js` | 333 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, ROCK_OFF_FOREST, ROCK_TWIN, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
@@ -373,7 +373,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/bog-tower.js` | 168 | bogTowers, TWR, gTowerArt, towerStatue, drawTower, TWR_RAMP, twrCol, TWR_BAY, towerLit, drawTowerStatue, towerStatueTop, TWR_R, towerOf, towerC, towerGaps, towerGapAt, towerIn, towerSolid, towerLvZ, towerLift, towerTop, towerOnTop, towerInside, towerHatch, towerStat, towerHole, towerBand, towerSolid, towerPlace, towerLv, towerDrop, towerTick, towerOff, TWR_CL, towerLad, towerAct, towerClimb, towerPin, towerChest, towerFall, towerBomb, towerFxLift, towerFxFront, turtNear, towerQueue |
 | `outdoors/old-fountain.js` | 150 | FTN, ftnNearStream, ftnGap, ftnLay, ftnPlants, ftnCobGrass, FTN_TONE, ftnCol, ftnArt, ftnDrawRow, FTC, ftnCentre, ftnDrawStatue |
 | `outdoors/tower-inside.js` | 90 | TWKEEP, twInChestPut, TWB, twBombPut, twBombTick, DIAG, twDiag, pushDiag, diagBegin, twInReset, TWS, twAlive, twSlitAt, twTailTip, twInTick, twInQueue, TWW, twSlitDraw, twTailDraw, twInAct, twInChest, ladOut, BOGBAKE, bogBakeGet, towerSave, towerRestore, towerOutTop, towerInFromTop |
-| `creatures/salamander.js` | 109 | salas, SL, SL_RAMP, SL_WALK, salParts, SL_COLS, salCol, salSpot, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaMake, salaUpdate, salaStudio, salaQueue |
+| `creatures/salamander.js` | 108 | salas, SL, SL_RAMP, SL_WALK, salParts, SL_COLS, salCol, salSpot, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, salaQueue |
 | `creatures/beetle-mount.js` | 111 | mounts, MT, MT_RAMP, MT_WALK, mtParts, MT_COLS, mtGrid, mtArt, mountAt, mountSpot, drawMount, mountQueue, mountUnder, mountBack, mountWith, mountReins, mountRider, mountOver, mountNoGo, mountTileAt, mountKeepDry, MT_HOP, mountHop, mountPlace, mountAct, mountOn, mountOff, mountFoes, mountTick, mountCrush |
 | `creatures/eye-roller.js` | 118 | rollers, RL, RL_RAMP, RL_SPK, RL_TILT, rolParts, RL_W, RL_COLS, rolGrid, rolArt, drawRoller, rollerQueue, rolFree, rollerLive, rolWatched, hurtRoller, rollerPlace, rolMove, rolRing, rolBored, rolGo, rolStudio, rollerUpdate |
 | `creatures/proto.js` | 136 | protos, PR_ROWS, PRB, protoNew, PRL, protoAll, protoKeep, protoSave, protoDel, PR_MAX, protoPix, protoFit, protoFile, protoCut, PR_PAL, protoNear, PR_MATS, protoCells, protoBack, protoTurn, protoLine, PR_G, protoSprite, protoArt, drawProto, drawPrShot, protoQueue, protoSpawn, hurtProto, protoStep, protoHit, protoUpdate |
@@ -413,7 +413,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `editor/ed-lines.js` | 39 | ED_ES, ED_LNAME, edSegD, edLineSelDown, edLineDel, edLineTip |
 | `editor/ed-buildings.js` | 69 | edBlds, edBldNew, edBldAt, ED_DECK, edPartAt, edBldDel, edDecName, edBldList, edDecThumbs |
 | `editor/ed-area.js` | 57 | edIn, edCopy, edPasteAt, edStamps, edStampsLoad |
-| `editor/ed-play.js` | 73 | edPlayD, ED_TM, ED_EVK, ED_ACT, ED_FACE, edPickK, edPlL, edPlAt, edPlMove, edPlUp, edPlSelQ |
+| `editor/ed-play.js` | 74 | edPlayD, ED_TM, ED_EVK, ED_ACT, ED_FACE, edPickK, edPlL, edPlAt, edPlMove, edPlUp, edProtoDef, edPlSelQ |
 | `editor/ed-check.js` | 13 | edCheckRun, edLook |
 | `modes/arena.js` | 99 | L1AR, ARENA, ARN, ARN_KINDS, ARN_HOW, arenaSpot, arenaPut, arenaAdd, arenaLive, arenaClear, arenaRound, arenaStart, arenaTick, arenaDeath, arenaHeld, ARN_CSS, arenaUI, arenaOpen, arenaDraw, arenaFight, arenaMine, arenaSlot0, ARN_SL, arenaMake, arenaPrev, arenaKeep, arenaMsg, arenaPick, arenaPic, arenaSel, arenaClick, arenaRead, arenaInput |
 | `debug/frame-guard.js` | 7 | errShow |

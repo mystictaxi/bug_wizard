@@ -9,10 +9,11 @@
 //   npcs   {x,y,name,look,lines}  someone standing; come close and they say their lines in turn, a bubble over them
 //   dz     poison mist: still puffs of the head's gas cloud (skull-burp.js) over it; it stings unless he wears the veil ring
 const PMP={talkR:2.4,talkT:3.4,pan:[.7,1.6]/* s: the view's swing out, its hold */,gasGap:1.3/* tiles between mist puffs */,chunk:6/* tiles: the mist is drawn in pieces this size (each its own cloud) */};
-// the nest kinds: small bugs (spawnSmall, cut kinds left out) and the creatures whose piece makes one (nest hook); [kind, label, make(x,y) -> creatures]
-function pmNestKinds(){const out=[];const sm=['milli','slick','slug','helm','pill','moth','ghop'];for(const k of sm){if(CUT(k))continue;const p=kindP(k);out.push([k,p&&p.label||k,(x,y)=>{const b=mites.length;spawnSmall(k,x,y,null);return mites.slice(b)}])}
-  out.push(['gmilli','Forest centipede',(x,y)=>{const b=mites.length;spawnSmall('gmilli',x,y,null);return mites.slice(b)}]);
-  for(const p of Object.values(PIECES))if(p.nest&&p.bug)out.push([p.bug,p.label||p.bug,(x,y)=>[p.nest(x,y)]]);return out}
+// the nest kinds: the creatures in the game, made the way the monster arena makes them (ARN_KINDS, arenaPut: src/modes/arena.js), and the
+// creatures Gage made from a picture (src/creatures/proto.js), each nest carrying its whole def (they live in his browser): [kind, label]
+function pmNestKinds(){const L=ARN_KINDS[0][1].map(k=>[k[0],k[1]]);for(const d of(typeof PRL!=='undefined'&&PRL)||[])L.push(['@'+d.id,d.name||'my creature']);return L}
+/* everything that fights, to tell the new ones from the old */const pmFoesNow=()=>[...mites,...ghouls,...bogFoes()];
+function pmMake(q,k,x,y){const was=new Set(pmFoesNow());if(k[0]==='@'&&q.def)protoSpawn(q.def,x,y);else arenaPut(k,[x,y]);return pmFoesNow().filter(e=>!was.has(e))}
 const pmPlay=()=>gard&&gard.pm&&gard.pm.play||null;
 const pmWild=()=>{const P=pmPlay();return!P||(P.wild??(P.nests&&P.nests.length?0:1))};
 // free ground near a spot, for a creature or a thing (not in a wall, a rock or a pond)
@@ -20,8 +21,7 @@ function pmFreeNear(x,y,r){for(let i=0;i<24;i++){const a=Math.random()*6.283,d=i
 function pmTemper(e,tm,r,x,y){e.terr={x,y,r};const bug=mites.includes(e);if(bug)e.scout=true;
   if(tm==='calm'){if(bug)e.calm=e.hp||1/* any hurt wakes it (creatures-update.js) */;e.harmless=2/* no calm of its own: harmless till hurt (hurtBogFoe) */}
   if(tm==='harmless'){e.harmless=1;if(bug)e.calm=-1/* never woken */}}
-function pmNestsPlace(){const P=pmPlay();if(!P)return;const K=pmNestKinds();for(const q of P.nests||[]){const kd=K.find(k=>k[0]===q.k);if(!kd)continue;
-  for(let i=0;i<(q.n||1);i++){const[x,y]=pmFreeNear(q.x,q.y,Math.min(2.5,q.r*.4));for(const e of kd[2](x,y)||[])if(e)pmTemper(e,q.tm,q.r||6,q.x,q.y)}}}
+function pmNestsPlace(){const P=pmPlay();if(!P)return;for(const q of P.nests||[])for(let i=0;i<(q.n||1);i++){const[x,y]=pmFreeNear(q.x,q.y,Math.min(2.5,q.r*.4));for(const e of pmMake(q,q.k,x,y))pmTemper(e,q.tm,q.r||6,q.x,q.y)}}
 // pickups: oil, bombs and kits are drops; gear lies as its own icon (d.gear); a chest is the stone chest, its thing hidden in it
 const PMP_DROP={mana:{kind:'mana',v:40},bombs:{kind:'bombs',v:2},kit:{kind:'kit'}};
 function pmDropOf(k,x,y){if(PMP_DROP[k])return{...PMP_DROP[k],x,y,life:1e9};if(GEAR_IT[k])return{kind:'gear',gear:k,x,y,life:1e9};return null}
@@ -46,7 +46,7 @@ function pmEvTick(dt){const P_=pmPlay();if(!P_||state!=='play'||deathT>0)return;
   if(q.k!=='trig')continue;const inn=pmIn(q,P.x,P.y);if(inn&&!S.in&&!(q.once&&S.done)){S.done=1;pmAct(q)}S.in=inn}}
 function pmAct(q){const L=pmPlay().ev;if(q.act==='text'&&q.txt)showBanner(q.txt,'','#e8dcc0');
   else if(q.act==='pan')PMCAM={x:q.px??q.x+q.w/2,y:q.py??q.y+q.h/2,t:0};
-  else if(q.act==='wave'){const kd=pmNestKinds().find(k=>k[0]===(q.kind||'milli'));if(!kd)return;for(let i=0;i<(q.n||6);i++){const s=i%4,f=Math.random(),x=s<2?q.x+f*q.w:s===2?q.x:q.x+q.w,y=s<2?(s?q.y+q.h:q.y):q.y+f*q.h,[px,py]=pmFreeNear(x,y,1.5);for(const e of kd[2](px,py)||[])if(e){e.scout=false;e.calm=0}}}
+  else if(q.act==='wave'){for(let i=0;i<(q.n||6);i++){const s=i%4,f=Math.random(),x=s<2?q.x+f*q.w:s===2?q.x:q.x+q.w,y=s<2?(s?q.y+q.h:q.y):q.y+f*q.h,[px,py]=pmFreeNear(x,y,1.5);for(const e of pmMake(q,q.kind||'milli',px,py)){e.scout=false;e.calm=0}}}
   else if(q.act==='lock'||q.act==='unlock'){const D=L.find(v=>v.k==='door'&&v.name===q.door);if(D){(D._s||(D._s={})).lock=q.act==='lock';txt(D.x,D.y-1,q.act==='lock'?'a door shuts':'a door opens','#e8dcc0',14);sfx('crack')}}}
 // the view's pan: out to the spot, a hold, back (update.js after the camera follows him)
 function pmCamTick(dt,hudT){const C=PMCAM;if(!C)return;C.t+=dt;const[a,b]=PMP.pan,q=C.t,ss=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},w=q<a?ss(q/a):q<a+b?1:1-ss((q-a-b)/a);camX+=(C.x-camX)*w;camY+=(C.y-hudT-camY)*w;if(q>2*a+b)PMCAM=null}

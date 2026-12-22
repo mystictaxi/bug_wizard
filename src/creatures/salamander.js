@@ -5,7 +5,7 @@
 // behind it, it curls its tail away and whips it round at you, knocking you off your feet. It takes a lot to kill (as tough as a rhino
 // beetle), and badly hurt it turns and scurries back to the water and sinks out of sight. Down there it mends, and it comes up again for
 // you later (only once: hurt badly a second time, it fights to the end). Lit in palette steps like Worb and the ghouls (pmLit).
-piece('salamander',{kind:'creature',bug:'sala',ord:2,qord:1,place:{bog:()=>salaPlace()},nest:(x,y)=>salaMake(x,y)/* one at a painted map's nest */,queue:v=>salaQueue(v),
+piece('salamander',{kind:'creature',bug:'sala',ord:2,qord:1,place:{bog:()=>salaPlace()},queue:v=>salaQueue(v),
   foe:{list:()=>salas,live:e=>salaLive(e),at:e=>salaAt(e),hurt:(e,d)=>hurtSala(e,d),r:()=>.6,splash:[.8,.6,.4,1.1],update:dt=>salaUpdate(dt)},
   label:'Giant salamander',studio:['sala'],drawnBy:'drawSala via bogFoeQueue (creatures/salamander.js)'});
 let salas=[];
@@ -69,8 +69,7 @@ function salaPlace(){salas=[];const G=gard;if(!G||!G.crag)return;const[rx,ry,rw,
   for(let y=ry+3;y<ry+rh-3;y++)for(let x=rx+3;x<rx+rw-3;x++){const k=x+y*W;if(!bogSoft(k)||G.bwT&&G.bwT[k]||solid[k])continue;if(Math.hypot(x+.5-L1.start[0],y+.5-L1.start[1])<20)continue;
     let ok=1;for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1;a++)if(!bogSoft(k+a+b*W)){ok=0;break}if(ok)cand.push([x+.5,y+.5])}
   for(let tr=0;tr<2000&&salas.length<8&&cand.length;tr++){const[x,y]=cand[Math.floor(Math.random()*cand.length)];if(salas.some(e=>Math.hypot(e.x-x,e.y-y)<14))continue;
-    salaMake(x,y)}}
-function salaMake(x,y){const e={kind:'sala',x,y,h:Math.random()*6.283,st:'lurk',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:0,fr:0,sd:1,bt:rnd(1,4)};salas.push(e);terrSet(e,SL.TERR);return e}
+    salas.push({kind:'sala',x,y,h:Math.random()*6.283,st:'lurk',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:0,fr:0,sd:1,bt:rnd(1,4)});terrSet(salas[salas.length-1],SL.TERR)}}
 function salaUpdate(dt){if(!salas.length)return;
   for(const e of salas){e.flash-=dt;e.k+=dt;if(e.studio){salaStudio(e,dt);continue}if(e.pin)continue;/* held still for a picture */
     const d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x),dif=Math.atan2(Math.sin(toP-e.h),Math.cos(toP-e.h)),turn=(to,r)=>{const df=Math.atan2(Math.sin(to-e.h),Math.cos(to-e.h));e.h+=Math.max(-r*dt,Math.min(r*dt,df))};
