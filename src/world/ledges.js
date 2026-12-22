@@ -5,7 +5,7 @@
 // LDG: E elevation (tiles), F face row (1 under the lip .. h, 0 none), FH the face's height, RP ramp (1 the trail's slope, 2 root steps), runs (face art), ramps.
 let LDG=null;
 const LDG_PUSH=.4,LDG_LEAN=[.3,.5];/* seconds of pushing into a lip before you go over it */
-const LDG_TP=64;/* px the cliff rock takes to repeat: four tiles */const LDG_HURT=5;const LDG_TALL=0;/* the forest's five-tile cliff *//* only the tall cliff hurts: two points of life (a test) */
+const LDG_TP=64;/* px the cliff rock takes to repeat: four tiles */const LDG_HURT=5,LDG_DEAD=10;const LDG_TALL=0;/* the forest's five-tile cliff *//* only the tall cliff hurts: two points of life (a test) */
 function ldgGen(G,rx,ry,rw,rh,rn,mark){
   const E=new Uint8Array(N),F=new Uint8Array(N),FH=new Uint8Array(N),RP=new Uint8Array(N),runs=[],ramps=[];
   const DS=rh>80?/* a longer wood: a terrace every 28 rows up from the south, low and lower ones taking turns */Array.from({length:Math.floor((rh-10)/28)},(_,i)=>({yb:ry+rh-13-28*i,h:1+(i&1)})):[{yb:ry+rh*.8,h:1},{yb:ry+rh*.32/* low enough to leave the tall cliff a top you can walk on above it */,h:2},/* the tall cliff (owner, Dec 9: "one 5 tile tall cliff on the right side"): the north-east corner stands 5 more on the upper terrace; its west end climbs diagonally to the north edge, so every step of it has a face */{h:5,xa:Math.round(rx+rw*.58)}];
@@ -60,12 +60,17 @@ const ldgMid=k=>LDG.F[k]?LDG.E[k]+(LDG.FH[k]||1)*(1-LDG.F[k]/((LDG.FH[k]||1)+1))
 function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(LDG.SLP){const S=LDG.SLP;if(S[b]&&!F[a]&&E[a]>=E[b])return S[a]?1:2/* onto a slope from the top: you slide off it (painted-heights.js) */;if(S[a]&&!S[b])return E[b]<E[a]&&!F[b]?2:0}if(RP[a]||RP[b]){if(F[b]&&!RP[b])return 0;if((b-a===1||a-b===1)&&Math.abs(ldgMid(a)-ldgMid(b))>.55)return 0/* a ramp's side is a drop like any other: no stepping onto one part way up (it lifted him onto nothing) */;return 1}
   if(F[b]){if(F[a])return 1;const d=b-a;return(d>=W-1&&d<=W+1||d===1||d===-1)/* sideways too: where the lip jogs a row, its face stands beside the upper ground (owner, Dec 9: "can't jump off diagonal ledges") */&&E[a]>E[b]?2:0}
   if(F[a])return E[b]<=E[a]?1:0;return E[b]>E[a]?0:E[b]<E[a]?2:1}
+// hopping into water: a splash of drops thrown up and out (the shallows' own colours) and the wading sound, bigger the further he fell
+function ldgSplash(x,y,h){const n=12+Math.min(10,Math.round(h*2)),C=['#183165','#3a5e83','#4d5596','#7880c9'];for(let i=0;i<n;i++){const a=Math.PI*(1+i/n)+rnd(-.15,.15),v=rnd(1.4,2.6)*(1+Math.min(1,h/6));parts.push({x:x+rnd(-.15,.15),y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,life:rnd(.3,.55),c:C[i%4],s:rnd(.05,.09)})}
+  for(let i=0;i<8;i++){const a=i/8*6.283;parts.push({x:x+Math.cos(a)*.35,y:y+Math.sin(a)*.18,vx:Math.cos(a)*.9,vy:Math.sin(a)*.45,life:.4,c:C[1],s:.06})}/* the ring spreading on the water */
+  sfxAt('stepwater',1.2+Math.min(.8,h*.12))}
 // the player: walking (or knocked) off a lip is a hop out and down to the foot
 function ldgPlayer(a,b,dt){if(!LDG)return;hlTier(a,b);
   if(!P.drop&&pmBackTrack(a,b))return/* behind a painted plateau: ground under the cliff, no lips there */;
   if(P.drop){const D=P.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);P.x=D.x0+D.dx*s;P.y=D.y0+(D.y1-D.y0)*(D.lin?s:s*s);P.vx=P.vy=0;/* lin: a level hop (stepping stones) */
     if(s>=1){if(D.bh!=null)P.bh=D.bh;P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]?'#424c98':'#55536a',s:rnd(.06,.12)});/* a puff of dust, or a splash landing in water */
-      shake=Math.max(shake,.1+.08*D.h);if(D.bog){sfx('stepmud');burst(P.x,P.y+.2,10,'#6a7a2a',3)}if(D.h>=LDG_HURT){hurtPlayer(2);P.stagger=Math.max(P.stagger||0,.35);sfx('clang')}}return}
+      shake=Math.max(shake,.1+.08*D.h);if(D.bog){sfx('stepmud');burst(P.x,P.y+.2,10,'#6a7a2a',3)}if(D.h>=LDG_HURT){/* five levels down costs two points, each level past it one more (Gage, Dec 21); off ten or more it kills (shield, candle and the hurt blink don't save him) */if(D.h>=LDG_DEAD){P.inv=0;P.shield=0;hurtPlayer(Math.max(1,P.hp))}else hurtPlayer(2+Math.floor(D.h)-LDG_HURT);P.stagger=Math.max(P.stagger||0,.35+.05*(D.h-LDG_HURT));sfx('clang')}
+      if(gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W])ldgSplash(P.x,P.y+.2,D.h)}return}
   if(P.fly||P.grabbed)return;
   /* the lip holds you: walk at it and you stop with your feet on its edge (a probe LDG_LEAN ahead of you, half a tile toward a face below, the
      body's half-width sideways); keep pushing (LDG_PUSH s) to go over, so nobody falls off by accident (owner, Dec 9). A knock (stagger) still
