@@ -31,7 +31,7 @@ const SHD_ART={front:['kk....k....kk','k3kkkk3kkkk1k','k33333322211k','k31111111
 /* from inside: the rim, a dark hollow and the strap across it */
 for(const k of['front','turn'])SHD_ART[k+'In']=SHD_ART[k].map((r,j)=>r.replace(/[0-3]+/g,q=>q.length<3?q.replace(/./g,'1'):'1'+(j===6?'m':j===7?'l':'0').repeat(q.length-2)+'1'));
 /* where it sits for each facing (P.d8): [picture, mirrored, x and y of its middle from his soles in art px, behind him]. At rest on his left arm; held out, before him. For the right arm: shieldAt */
-const SHD_REST=[['turn',0,10,-9,1],['turn',0,10,-8,0],['front',0,9,-9,0],['turn',1,4,-9,0],['west',0,-4,-8,0],['turn',1,-7,-9,0],['edge',1,-11,-10,0],['edge',1,-11,-11,1]],
+const SHD_REST=[['turn',0,10,-9,1],['turn',0,10,-8,0],['front',0,9,-9,0],['turn',1,4,-9,0],['west',0,-4,-8,0],['edge',1,-11,-9,1],['edge',1,-11,-10,0],['edge',1,-11,-11,1]],
   SHD_OUT=[['edge',0,11,-11,0],['front',0,8,-11,0],['front',0,2,-10,0],['turn',1,-9,-11,0],['edge',1,-11,-11,0],['turnIn',1,-12,-14,1],['frontIn',0,-9,-16,1],['turnIn',0,13,-14,1]];
 /* on his right arm it sits as the left one does with him facing the other way, mirrored (the square-on pictures aren't: their light stays put) */
 function shieldAt(d8,out,h){const T=out?SHD_OUT:SHD_REST;if(h)return T[d8];const[id,mir,x,y,b]=T[(4-d8)&7];return[id,/^front/.test(id)?mir:1-mir,-x,y,b]}
