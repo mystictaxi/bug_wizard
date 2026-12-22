@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'9a996aca',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'5241fc6e',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -7028,19 +7028,21 @@ function hudCorner(side,hy){const U=side?2:1.5,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+
   const y1=VIEW.on?VIEW.y+VIEW.h+HUD_GAP+4:hy+10,y2=y1+10*U;/* a phone: under the view on the right, the minimap being over it */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}
 /* the mouse: a chunky gloved hand drawn into the game frame (so the CRT pass takes it too), pointing the way he faces in play (8 ways: up and
    up-right drawn, the rest turned a quarter at a time); paused, a pale glove pointing up. The system cursor is hidden over the game (page.html) */
-// ---- gear slots, the torch's stone sockets and the bag (design bible: Gear slots and sockets). Three gear slots take any gear in any slot: the
-// sword, the magic torch, a shield, armour. What isn't worn waits in the bag. Rune stones sit in the sockets of the torch itself: two to start,
+// ---- gear slots, the torch's stone sockets and the bag (design bible: Gear slots and sockets). Three gear slots: his right hand (the sword), his left
+// (the magic torch or a shield, never both) and his body (one of bark armor, the veil). What isn't worn waits in the bag. Rune stones sit in the sockets of the torch itself: two to start,
 // one more for each boss, six at most; they work only while the torch is worn. All of it is changed anywhere from the pause menu, on a page over
 // the view (gearPage). One rule for every box: confirm lifts what's in it, confirm on another box puts it there (or swaps the two), confirm
-// again on the same box takes it off, or puts it on in the first free place. Boxes: g0-g2 worn, s0-s5 the torch's sockets, b0- the bag.
+// again on the same box takes it off, or puts it on in its own slot (what was there goes to the bag). Boxes: g0-g2 worn (GEAR_SLOT), s0-s5 the torch's sockets, b0- the bag.
 const GEAR={worn:[],stones:[],bag:[],sock:2,lift:null,say:''},GEAR_SOCK=6,GEAR_BAG=18,GEAR_DARK=.3/* the torch's reach without the torch: just enough to see your own feet */;
-/* k: what sort of box it goes in; mod: the fire shape a stone gives (MODS), also its colour and its mark */
+/* the slots as he faces us, his right hand first: name, short name for a phone, what it takes */
+const GEAR_SLOT=[['right hand','right','holds the sword'],['left hand','left','holds the torch or a shield'],['body','body','wears armor or the veil']];
+/* k: what sort of box it goes in; at: which gear slot; mod: the fire shape a stone gives (MODS), also its colour and its mark */
 const GEAR_IT={
-  sword:{k:'g',nm:'sword',d:'cuts what comes close'},
-  torch:{k:'g',nm:'magic torch',d:'light, and fire from its stones'},
-  shield:{k:'g',nm:'shield',d:'blocks from the front'},
-  bark:{k:'g',nm:'bark armor',d:'more life, harder to knock back'},
-  veil:{k:'g',nm:'veil',d:'lets you through poison mist'},
+  sword:{k:'g',at:0,nm:'sword',d:'cuts what comes close'},
+  torch:{k:'g',at:1,nm:'magic torch',d:'light, and fire from its stones'},
+  shield:{k:'g',at:1,nm:'shield',d:'blocks from the front'},
+  bark:{k:'g',at:2,nm:'bark armor',d:'more life, harder to knock back'},
+  veil:{k:'g',at:2,nm:'veil',d:'lets you through poison mist'},
   antler:{k:'s',nm:'antler stone',d:'the fire branches in a V',mod:'fork'},
   twin:{k:'s',nm:'twin-face stone',d:'also fires behind you',mod:'back'},
   spear:{k:'s',nm:'spear stone',d:'the fire reaches further',mod:'reach'}};
@@ -7060,17 +7062,17 @@ function gearOn(id){return!BOTH()||GEAR.worn.includes(id)}
 /* the levels a socketed stone adds to a fire shape (MOD) */
 function gearMod(k){return BOTH()&&gearOn('torch')&&GEAR.stones.some(s=>s&&GEAR_IT[s].mod===k)?1:0}
 const gearList=c=>c[0]==='g'?GEAR.worn:c[0]==='s'?GEAR.stones:GEAR.bag,gearAt=c=>gearList(c)[+c.slice(1)];
-const gearShut=c=>c[0]==='s'&&+c.slice(1)>=GEAR.sock,gearFits=(id,c)=>!gearShut(c)&&(!id||c[0]==='b'||GEAR_IT[id].k===c[0]);
+const gearShut=c=>c[0]==='s'&&+c.slice(1)>=GEAR.sock,gearFits=(id,c)=>!gearShut(c)&&(!id||c[0]==='b'||GEAR_IT[id].k===c[0]&&(c[0]!=='g'||GEAR_IT[id].at===+c.slice(1)));
 function gearSwap(a,b){const A=gearAt(a),B=gearAt(b);if(!gearFits(A,b)||!gearFits(B,a))return false;gearList(a)[+a.slice(1)]=B;gearList(b)[+b.slice(1)]=A;
   if(!gearOn('torch')){jets.length=0;FJ.on=0}if(!gearOn('sword')){P.swordT=0;P.swPend=null}updBtns();return true}
-/* the first free box an item can go to from where it is: off into the bag, or on from it */
-function gearFree(c){const id=gearAt(c),to=c[0]==='b'?GEAR_IT[id].k:'b',L=gearList(to+'0');for(let i=0;i<L.length;i++)if(!L[i]&&gearFits(id,to+i))return to+i;return null}
+/* where an item goes when it's confirmed twice: off into the bag's first free box; on from it, gear to its own slot (swapping), a stone to the first free socket */
+function gearFree(c){const id=gearAt(c);if(c[0]==='b'&&GEAR_IT[id].k==='g')return'g'+GEAR_IT[id].at;const to=c[0]==='b'?GEAR_IT[id].k:'b',L=gearList(to+'0');for(let i=0;i<L.length;i++)if(!L[i]&&gearFits(id,to+i))return to+i;return null}
 function gearAct(c){const G=GEAR,id=gearAt(c);G.say='';
   if(!G.lift){if(id){G.lift=c;sfx('tick')}return}
   const from=G.lift,it=GEAR_IT[gearAt(from)];
-  if(from===c){const to=gearFree(c);G.lift=null;if(to&&gearSwap(c,to))sfx('pickup');else G.say=it.k==='g'?'all three slots are full: pick one to swap':'no open socket: pick one to swap';return}
+  if(from===c){const to=gearFree(c);G.lift=null;if(to&&gearSwap(c,to))sfx('pickup');else G.say=c[0]==='b'?'no free socket: pick one to swap':'the bag is full';return}
   if(gearSwap(from,c)){G.lift=null;sfx('pickup');return}
-  if(gearShut(c))G.say='beat a boss to open it';else if(id){G.lift=c;sfx('tick')}else G.say=it.k==='s'?'stones go in the torch':'gear goes in a gear slot'}
+  if(gearShut(c))G.say='beat a boss to open it';else if(gearFits(gearAt(from),c)){G.lift=c;sfx('tick')}/* it fits, but what's there can't go back where it came from: lift that instead */else G.say=it.k==='s'?'stones go in the torch':'that goes '+(it.at===2?'on his body':'in his '+GEAR_SLOT[it.at][0])}
 /* is the page up: paused, with the wizard in play */
 function gearUp(){return!!INV.on&&VIEW.on&&BOTH()&&!CANDLE()}
 /* a stone's picture: a round stone in its shape's colour, with that shape's own mark on it in black */
@@ -7079,8 +7081,8 @@ function gearIcon(c,id,x,y,px,dim){const m=GEAR_IT[id].mod;if(!m){invIcon(c,id,x
   const R=(i,j,w,h,col)=>{c.fillStyle=col;c.fillRect(x+i*px,y+j*px,w*px,h*px)},col=dim?WEAP_DIM:MODS[m][1];
   R(2,0,7,11,'#14100c');R(1,1,9,9,'#14100c');R(0,2,11,7,'#14100c');R(2,1,7,9,col);R(1,2,9,7,col);
   MODICON[m].forEach((r,j)=>{for(let i=0;i<7;i++)if(r[i]==='#')R(2+i,2+j,1,1,'#000')})}
-/* one box, s wide: black in a dark blue rim like the item grid's, gold while what's in it is lifted; a shut socket is a stub of rim at each corner */
-function gearBox(c,x,y,s,px,id,o={}){const b=Math.max(2,px>>1),rim=o.lift?WEAP_GOLD:'#1b2050';c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle=rim;
+/* one box, s wide: black in a dark blue rim like the item grid's, gold while what's in it is lifted, brighter blue where the lifted thing can go; a shut socket is a stub of rim at each corner */
+function gearBox(c,x,y,s,px,id,o={}){const b=Math.max(2,px>>1),rim=o.lift?WEAP_GOLD:o.ok?'#4a5cb8':'#1b2050';c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle=rim;
   if(o.shut){const q=px*3;for(const[i,j]of[[0,0],[1,0],[0,1],[1,1]]){c.fillRect(x+i*(s-q),y+j*(s-b),q,b);c.fillRect(x+i*(s-b),y+j*(s-q),b,q)}return}
   c.fillRect(x,y,s,b);c.fillRect(x,y+s-b,s,b);c.fillRect(x,y,b,s);c.fillRect(x+s-b,y,b,s);
   if(id)gearIcon(c,id,x+((s-11*px)>>1),y+((s-11*px)>>1),px,o.dim)}
@@ -7088,10 +7090,10 @@ function gearBox(c,x,y,s,px,id,o={}){const b=Math.max(2,px>>1),rim=o.lift?WEAP_G
 function gearPage(c,hdx){if(!gearUp())return;const q=Math.max(1,Math.min(4,Math.floor(Math.min((VIEW.w-4)/171,(VIEW.h-4)/130)))),S=15*q,G=18*q,W0=159*q,PH=PHN(),U=PH?1.5:2,pad=6*q,w=W0+2*pad,h=130*q;
   const x=Math.round(VIEW.x-hdx+(VIEW.w-w)/2)+pad,y=Math.round(VIEW.y+(VIEW.h-h)/2)+pad,rx=x+54*q,lab=(s,lx,ly,col)=>tBig(c,s,lx,ly,U,col||'#c9b8a0','#000');
   c.fillStyle='#1b2050';c.fillRect(x-pad-q,y-pad-q,w+2*q,h+2*q);c.fillStyle='#000';c.fillRect(x-pad,y-pad,w,h);
-  const box=(id,bx,by,o)=>{const it=gearAt(id),I=it&&GEAR_IT[it],shut=gearShut(id);gearBox(c,bx,by,S,q,it,{lift:GEAR.lift===id,shut,...o});
-    invReg(id,I?I.nm+'\n'+I.d:shut?'sealed socket\nbeat a boss to open it':id[0]==='g'?'empty gear slot':id[0]==='s'?'empty socket\nholds a rune stone':'empty',bx,by,S,S,()=>gearAct(id))};
+  const held=GEAR.lift&&gearAt(GEAR.lift),box=(id,bx,by,o)=>{const it=gearAt(id),I=it&&GEAR_IT[it],shut=gearShut(id);gearBox(c,bx,by,S,q,it,{lift:GEAR.lift===id,ok:held&&id[0]!=='b'&&gearFits(held,id),shut,...o});
+    invReg(id,I?I.nm+'\n'+I.d:shut?'sealed socket\nbeat a boss to open it':id[0]==='g'?GEAR_SLOT[id[1]][0]+'\n'+GEAR_SLOT[id[1]][2]:id[0]==='s'?'empty socket\nholds a rune stone':'empty',bx,by,S,S,()=>gearAct(id))};
   /* Worb */c.fillStyle='#1b2050';c.fillRect(x,y,48*q,52*q);c.fillStyle='#0b0d1c';c.fillRect(x+q,y+q,46*q,50*q);gearWorb(c,x+24*q,y+44*q,q);
-  const lit=gearOn('torch');lab('gear',rx,y);for(let i=0;i<3;i++)box('g'+i,rx+i*G,y+8*q);
+  const lit=gearOn('torch');for(let i=0;i<3;i++){tBig(c,GEAR_SLOT[i][PH?1:0],rx+i*35*q,y,1.5,'#c9b8a0','#000');box('g'+i,rx+i*35*q,y+8*q)}
   lab(lit?'torch stones':'torch is off',rx,y+29*q,lit?null:'#8a7d70');for(let i=0;i<GEAR_SOCK;i++)box('s'+i,rx+i*G,y+37*q,{dim:!lit});
   lab('bag',x,y+58*q);for(let i=0;i<GEAR_BAG;i++)box('b'+i,x+(i%9)*G,y+66*q+Math.floor(i/9)*G);
   /* the foot */const nm=invName(),[m,sub='']=(nm||'').split('\n'),L=GEAR.lift&&GEAR_IT[gearAt(GEAR.lift)],foot=GEAR.say||(L?(GEAR.lift===INV.sel?'again: '+(GEAR.lift[0]==='b'?'put it on':'take it off')+', or pick a box':'place the '+L.nm+' here'):sub);
