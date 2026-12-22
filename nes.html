@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'f837fc89',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'2573c34c',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4453,7 +4453,8 @@ function tfWarm(G){if(G.warmQ===undefined){/* the jobs, nearest him first: a sto
     L.sort((a,b)=>Math.hypot(b.x-P.x,b.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y));G.warmQ=L}
   /* a few ms of it a frame (TFL.warm), so the map never stalls to make them: what comes into view first is made first */
   const Q=G.warmQ,t0=performance.now();while(Q.length&&performance.now()-t0<TFL.warm){if(Q[Q.length-1].f())Q.pop()}}
-function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;tfWarm(G);TFL.kk='rocks, bushes, statues';
+function tfDrops(A){if(draw.dropFn)for(const d of drops)if(!d.hid&&!d.mat&&SEEN(d.x,d.y,d))A(d.x,d.y+.3,()=>draw.dropFn(d),.8,1.6,.5)}/* pickups (bombs, kits, boosts) stand upright on the floor spot */
+function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;tfDrops(A);tfWarm(G);TFL.kk='rocks, bushes, statues';
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),...(R.cust?pcBox(R.cust):[R.w/2+2,R.d+6,1]),{see:(R.hut||R.ruin)&&R.w>TFL.wide/* never a rock (Gage): only a hut or ruin among them */});
   for(const p of G.cust||[]){const b=pcBox(p.q);A(p.x+.5,p.y+.5,()=>pcDraw(p),b[0],b[1],b[2],{see:pcWide(p.q)})}for(const f of G.fen||[])A(f.x+.5,f.y+.6,()=>pmFenceDraw(f),1.6,2.4,1.3);for(const it of G.pm&&G.pm.items||[])if(it.k==='light')A(it.x+.5,it.y+.6,()=>pcLightDraw(it),.8,1.9,.5);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
@@ -4481,7 +4482,7 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
 /* his card stands where his boots touch the ground, his facing turned to the one the camera sees; riding, the beetle under him is on the same card (wider and reaching further down) */
 function tfHim(A){const r=!!mountRider();A(P.x,P.y+.5,()=>mountWith(()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8;try{drawPlayerLit()}finally{P.d8=d}}),r?2.7:2.5,4,r?2.3:.5,{me:1,sk:tfSink(),ex:P.x,ey:P.y,ez:P.bh!=null||P.drop&&P.drop.bh!=null?tglPosP()[1]:null/* his height from where he stands, not his drawn foot: half a tile on, that foot can be on the plateau he stands behind (it lifted him onto its top) */})}
 /* level 1's standing things, as cards: bugs, beetles, centipedes, the people, him */
-function tfQueueL1(){const A=tfAdd;TFL.kk='';
+function tfQueueL1(){const A=tfAdd;TFL.kk='';tfDrops(A);
   /* the columns: each one a card, drawn as top-down draws it, standing on its foot */if(typeof L1C!=='undefined')for(const S of L1C){const h=S.hv||S.h||5;A(S.x+S.s/2,S.y+S.s,()=>drawSupport(S),S.s/2+1,h+2,.6,{dk:[S.x+S.s/2,S.y+S.s/2,S.s/2+.35]})}
   {const R=TFL.R;for(let j=Math.max(0,Math.floor(P.y-R));j<=Math.min(H-1,P.y+R);j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W,v=solid[k]||(halfAt(k)?7:0);if((v===7||v===4)&&!(colAt&&colAt[k]>=0))A(i+.5,j+1,()=>drawColumnAt(i,j),1.5,(wallH[k]||3)+2,.6,{dk:v===4?[i+1,j+1,1.35]:[i+.5,j+.5,.85]})}}
   if(draw.oneMite)for(const m of mites)if(!m.fly&&!m.dead&&SEEN(m.x,m.y,m)){const r=Math.max(.6,(m.r||.3)*2.4);A(m.x,m.y,()=>draw.oneMite(m),r,r*1.6+.4,r*.6)}
@@ -7223,7 +7224,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
     if(false){const bw=TS*1.5,bx=X(n.fx)-bw/2,by=Y(n.fy)-TS*1.1;ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(bx,by,bw,6);ctx.fillStyle=c;ctx.fillRect(bx,by,bw*Math.max(0,n.hp/n.max),6)}}
   modDraw();// the streak mods' fire: trail, waves, bombs in the air
   // pickups, crates
-  drawDrops(vis);
+  draw.dropFn=o=>drawDrops(()=>true,o);if(!(TILT.act&&TILT.free))drawDrops(vis)/* tilted, each pickup stands on a card (tfDrops): drawn on the ground it sank half into it */;
   for(const c of crates)if(vis(c.x,c.y))drawLootCrate(c);
   if(salt.life>0){const r=salt.r*Math.min(1,salt.life/2.5);ctx.save();ctx.globalAlpha=Math.min(1,salt.life/2);ctx.fillStyle='rgba(243,239,230,.06)';ctx.beginPath();ctx.arc(X(salt.x),Y(salt.y),r*TS,0,6.283);ctx.fill();ctx.setLineDash([4,5]);ctx.strokeStyle='#f3efe6';ctx.lineWidth=3;ctx.stroke();ctx.restore()}
   if(bait){const bx=X(bait.x),by=Y(bait.y),pr=(t*2)%1;ctx.strokeStyle=`rgba(255,207,90,${.5*(1-pr)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,TS*(.4+pr*2.5),0,6.283);ctx.stroke();ctx.fillStyle='#c9a14a';ctx.fillRect(bx-TS*.16,by-TS*.26,TS*.32,TS*.5);ctx.fillStyle='#ffe08a';ctx.fillRect(bx-TS*.16,by-TS*.06,TS*.32,TS*.1)}
@@ -7796,7 +7797,7 @@ function furnStands(k){const f=furn[k];return!!(f&&TILT.act&&TILT.free&&!gard&&f
 function furnDark(i,j,x,y){const a=1-lightLv(i+.5,j+.7);if(a<.02)return;ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle=`rgba(1,3,12,${a.toFixed(3)})`;ctx.fillRect(x-TS,y-TS*2,TS*3,TS*3.2);ctx.restore()}
 /* parts of draw(): pickups, centipedes, spiders, foes and nests, called in draw()'s order */
 /* pickups and crates lying out (drops) */
-function drawDrops(vis){for(const d of drops){if(d.hid||!vis(d.x,d.y)||!SEEN(d.x,d.y,d))continue;/* hidden in a piece of furniture: nothing shows */if(d.mat){drawMat(d);continue}if(d.kind==='mod'||d.kind==='bombs'||d.kind==='kit'){if(d.kind!=='mod'&&d.life<3&&Math.floor(t*8)%2)continue;if(CRM&&d.kind==='mod')continue/* in the monastery the boost goes in the depth pass, so the walls in front of it cover it and those behind it don't */;drawPickOrb(d);continue}litPick(d.x,d.y,()=>{const x=X(d.x),y=Y(d.y)+Math.sin(t*4+d.x)*2;ctx.globalAlpha=d.life<3?(Math.floor(t*8)%2?1:.3):1;
+function drawDrops(vis,one){for(const d of drops){if(one&&d!==one)continue;if(d.hid||!vis(d.x,d.y)||!SEEN(d.x,d.y,d))continue;/* hidden in a piece of furniture: nothing shows */if(d.mat){drawMat(d);continue}if(d.kind==='mod'||d.kind==='bombs'||d.kind==='kit'){if(d.kind!=='mod'&&d.life<3&&Math.floor(t*8)%2)continue;if(CRM&&d.kind==='mod')continue/* in the monastery the boost goes in the depth pass, so the walls in front of it cover it and those behind it don't */;drawPickOrb(d);continue}litPick(d.x,d.y,()=>{const x=X(d.x),y=Y(d.y)+Math.sin(t*4+d.x)*2;ctx.globalAlpha=d.life<3?(Math.floor(t*8)%2?1:.3):1;
     if(d.kind==='shield'){ctx.strokeStyle='#cfe6ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,TS*.28,0,6.283);ctx.stroke();ctx.save();ctx.translate(x,y);ctx.rotate(t*1.5);for(let q=0;q<4;q++){ctx.rotate(1.571);ctx.fillStyle='#e8f2ff';ctx.fillRect(TS*.3,-TS*.03,TS*.1,TS*.06)}ctx.restore()}
     else if(d.kind==='mana')drawManaBottle(x,y);
     else if(d.kind==='bombs'){for(const o of[-.14,.14]){ctx.fillStyle='#2a2430';ctx.beginPath();ctx.arc(x+TS*o,y+TS*.06,TS*.16,0,6.283);ctx.fill();ctx.fillStyle='#5a5068';ctx.fillRect(x+TS*o-TS*.08,y-TS*.04,TS*.06,TS*.06);ctx.fillStyle='#c9a14a';ctx.fillRect(x+TS*o-TS*.02,y-TS*.2,TS*.04,TS*.1);ctx.fillStyle=Math.floor(t*10+o*9)%2?'#ffd060':'#ff7a30';ctx.fillRect(x+TS*o-TS*.03,y-TS*.26,TS*.06,TS*.06)}}
