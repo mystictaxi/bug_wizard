@@ -56,7 +56,7 @@ function dflyUpdate(dt){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&G
       if((e.T-=dt)<=0){const a=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-1.1,1.1),r=rnd(2.2,3.4);e.tx=P.x+Math.cos(a)*r;e.ty=P.y+Math.sin(a)*r;e.T=rnd(.3,.8)}sp=14;
       if(e.cd<=0&&d<4.2&&atk<DF.MAX_AT&&sightClr(e.x,e.y,P.x,P.y)){e.st='aim';e.k=0;e.tx=e.x;e.ty=e.y}}
     else if(e.st==='aim'){/* hangs dead still, facing you, jaws open: then it goes */e.vx*=.6;e.vy*=.6;e.h=Math.atan2(P.y-e.y,P.x-e.x);if(e.k>=DF.AIM){e.st='dive';e.k=0;e.ux=Math.cos(e.h);e.uy=Math.sin(e.h);sfx('whoosh')}}
-    else if(e.st==='dive'){e.vx=e.ux*DF.DIVE;e.vy=e.uy*DF.DIVE;if(Math.hypot(P.x-e.x,P.y-e.y)<DF.REACH&&state==='play'){hurtPlayer(1);sfx('squish');shake=Math.max(shake,.15);e.st='back';e.k=0;e.cd=rnd(1.6,2.8);const a=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-.9,.9);e.tx=P.x+Math.cos(a)*4;e.ty=P.y+Math.sin(a)*4}
+    else if(e.st==='dive'){e.vx=e.ux*DF.DIVE;e.vy=e.uy*DF.DIVE;if(Math.hypot(P.x-e.x,P.y-e.y)<DF.REACH&&state==='play'){hurtPlayer(1,e);sfx('squish');shake=Math.max(shake,.15);e.st='back';e.k=0;e.cd=rnd(1.6,2.8);const a=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-.9,.9);e.tx=P.x+Math.cos(a)*4;e.ty=P.y+Math.sin(a)*4}
       else if(e.k>.5){e.st='back';e.k=0;e.cd=rnd(1.2,2.2);e.tx=e.x+e.ux*1.5;e.ty=e.y+e.uy*1.5}}
     else if(e.st==='back'){sp=15;if(e.k>.6){e.st=sees?'stalk':'hover';e.T=0}}
     /* it moves like a dragonfly: dead still, then a snap to the next spot at full speed, then dead still again; no easing in or out */

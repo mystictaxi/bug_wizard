@@ -55,7 +55,7 @@ function beetleTick(b,dt){b.flash-=dt;{const fi=fidx(b.x,b.y);if(fi>=0&&fire[fi]
       else if(i===c.segs.length-1&&c.barbs){c.barbHits++;burst(s.x,s.y,10,'#e8d0a0',5);if(c.barbHits>=3)c.barbs=false}
       b.x-=b.dx*.5;b.y-=b.dy*.5;b.state='stun';b.stunT=1.6;shake=.4;break}}}
     if(b.state!=='charge')return;
-    if(b.cv>4&&Math.hypot(P.x-b.x,P.y-b.y)<.8*(b.big||1))hurtPlayer(b.mini?1:b.big>1?4:3);/* the nest's beetle comes often, so each hit is lighter */
+    if(b.cv>4&&Math.hypot(P.x-b.x,P.y-b.y)<.8*(b.big||1))hurtPlayer(b.mini?1:b.big>1?4:3,b);/* the nest's beetle comes often, so each hit is lighter */
     if(!moved||skid&&b.cv<.7||gone>=b.left){
       if(!moved){const nx=Math.floor(b.x+b.dx*.9*(b.big||1)),ny=Math.floor(b.y+b.dy*.9*(b.big||1)),ne=isSolid(nx,ny)&&nestAtTile(nx,ny);if(ne)hurtNest(ne,20);burst(b.x+b.dx*.4,b.y+b.dy*.4,8,'#cbbba8',3);shake=Math.max(shake,.25);sfx('thud')}/* hit something: a jolt */
       b.state='rest';b.restT=b.mini?MINI_REST:REST_T;b.cv=0;b.tx=tileX(b.x);b.ty=tileY(b.y);if(b.plow>=2)best=Math.max(best,b.plow)}}

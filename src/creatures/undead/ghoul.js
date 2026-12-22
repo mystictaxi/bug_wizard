@@ -130,10 +130,10 @@ function ghoulFree(x,y){const r=.3;for(const[a,c]of[[-r,-r],[r,-r],[-r,r],[r,r]]
   if(typeof bodies!=='undefined'&&bodies.length&&bodyInit.f===furn)for(const b of bodies)if(!b.dead&&!b.burn&&Math.abs(b.cx-x)<b.w+b.h&&Math.abs(b.cy-y)<b.w+b.h&&boxCircle(bodyBox(b),x,y,r))return false;return true}
 /* held: the ghoul has you and bites; shake the stick back and forth to tear free (each sharp swing of the stick the other way counts) */
 function ghoulHeld(dt){if(P.gx&&P.gx.length){P.gx=P.gx.filter(o=>o.st==='hold');if(!P.gheld&&P.gx.length)P.gheld=P.gx.shift()}const g=P.gheld;if(!g)return;if(state!=='play'||g.st!=='hold'){ghoulLetGo(g);return}P.vx=P.vy=0;
-  if(P.gx)for(const o of P.gx){o.bite=(o.bite||0)-dt;if(o.bite<=0){o.bite=1.1+rnd(0,.3);o.bk=t;sfx('squish');P.inv=0;hurtPlayer(1)}}/* the others bite too */
+  if(P.gx)for(const o of P.gx){o.bite=(o.bite||0)-dt;if(o.bite<=0){o.bite=1.1+rnd(0,.3);o.bk=t;sfx('squish');P.inv=0;hurtPlayer(1,0)}}/* the others bite too */
   const ix=P.inx||0,iy=P.iny||0,l=Math.hypot(ix,iy);if(l>.5){const a=Math.atan2(iy,ix);if(P.ghA==null)P.ghA=a;else{let d=Math.abs(a-P.ghA);if(d>Math.PI)d=6.283-d;if(d>2){P.ghA=a;P.ghN=(P.ghN||0)+1;shake=Math.max(shake,.12);burst(P.x,P.y-.3,3,'#22501f',2)}else if(d>1.2)P.ghA=a/* a new way to shake from (he was holding down when grabbed, then shakes left-right): count from there */}}
   if((P.ghN||0)>=GH_SHAKE){/* torn free of all of them at once, the same shaking however many have you: they stumble back */for(const o of ghoulLetGoAll()){const d=Math.hypot(o.x-P.x,o.y-P.y)||1,nx=o.x+(o.x-P.x)/d,ny=o.y+(o.y-P.y)/d;if(ghoulFree(nx,ny)){o.x=nx;o.y=ny}o.st='rec';o.k=0;o.cd=2.2}P.inv=Math.max(P.inv,1.2);sfx('free');return}
-  g.bite=(g.bite||0)-dt;if(g.bite<=0){g.bite=1.1;g.bk=t;sfx('squish');P.inv=0;hurtPlayer(1);shake=Math.max(shake,.2)}}
+  g.bite=(g.bite||0)-dt;if(g.bite<=0){g.bite=1.1;g.bk=t;sfx('squish');P.inv=0;hurtPlayer(1,0);shake=Math.max(shake,.2)}}
 function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;P.gx=[];return}
   ghoulPackTick(dt);/* who goes where in each pack (ghoul-pack.js) */
   for(const g of ghouls){g.flash-=dt;if(g.eaten)continue;/* on the head's tongue */
@@ -163,6 +163,7 @@ function ghoulUpdate(dt){if(!ghouls.length){P.gheld=null;P.gx=[];return}
     else if(g.st==='wind'){g.fx=P.x-g.x;g.fy=P.y-g.y;if(g.k>=.28){g.st='lunge';g.k=0;sfx('gswipe');const l=Math.hypot(g.fx,g.fy)||1;g.lx=g.fx/l;g.ly=g.fy/l}}
     else if(g.st==='lunge'){/* a quick lunge with its arms: if it reaches you it has you */const s=GH_LUNGE*dt,nx=g.x+g.lx*s,ny=g.y+g.ly*s;if(ghoulFree(nx,g.y))g.x=nx;if(ghoulFree(g.x,ny))g.y=ny;g.fr=(g.fr||0)+dt*8;
       if(Math.hypot(P.x-g.x,P.y-g.y)<.75&&P.gheld&&!ghoulHolds(g)&&1+(P.gx?P.gx.length:0)<GH_MAXHOLD&&!P.fly&&!P.grabbed&&state==='play'){/* you are already held: it takes hold too */g.st='hold';g.k=0;g.bite=.6;(P.gx||(P.gx=[])).push(g);shake=Math.max(shake,.3)}
+      else if(Math.hypot(P.x-g.x,P.y-g.y)<.75&&!P.gheld&&P.inv<=0&&!P.fly&&!P.grabbed&&state==='play'&&guardStops(g)){/* it runs onto his shield */g.st='rec';g.k=0;g.cd=1.6}
       else if(Math.hypot(P.x-g.x,P.y-g.y)<.75&&!P.gheld&&P.inv<=0&&!P.fly&&!P.grabbed&&state==='play'){g.st='hold';g.k=0;g.bite=.45;P.gheld=g;P.ghN=0;P.ghA=null;shake=Math.max(shake,.3);if(!ghoulHeld.told){ghoulHeld.told=1;showBanner('GRABBED','shake the stick to tear free','#c8d0a0')}}
       else if(g.k>=.42){g.st='rec';g.k=0;g.cd=1.6}}
     else if(g.st==='rec'){if(g.k>=.9){g.st='walk';g.k=0}}}

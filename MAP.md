@@ -130,6 +130,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `worb` | char | Worb the wizard | `creatures/npcs/worb.js` | `worb` |
 | `ghoul` | creature ghoul | Ghoul (monastery undead) | `creatures/undead/ghoul.js` | `ghoul` |
 | `wizard` | char | Wizard (the player) | `player/wizard.js` | `wizard`, `wizard_bare` |
+| `wizard_shield` | char | Wizard with the shield | `player/shield.js` | `wizard_shield` |
 | `dragonfly` | bug dfly |  | `creatures/bugs/dragonfly.js` | — |
 | `eye_bat` | creature ebat | Eye bat | `creatures/eye_bat.js` | `hecked in tools/capture (eye-bat-fountain.json); flies as a dragonfly (dflie`, `at:1` |
 | `dragonfly_boss` | boss dfb |  | `creatures/bugs/dragonfly-boss.js` | — |
@@ -186,7 +187,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `combat/streak-mods-pickups.js` | 114 | smash, KS, MODS, stkAt, MOD, layBoost, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
 | `combat/mana.js` | 20 | MANA, manaOn, manaBurn, manaKillDrop, manaFloor, manaFloor0, manaCans |
 | `creatures/small-bugs-kill.js` | 13 | MDIE, mDieVis, killMite, curl |
-| `combat/damage.js` | 31 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer, HITK, hitKnock |
+| `combat/damage.js` | 33 | spawnBoss, bossCount, bossAlive, hurtBeetle, hurtCent, hurtFoe, chipT, guardBreak, hurtPlayer, HITK, hitNear, hitKnock |
 | `creatures/survivors.js` | 60 | LINES, pick, say, FOLK_ON, placeFolk, hurtFolk, killFolk, updateFolk, ABS, abSurvivor, abSay, abNear, abTalk, abTick |
 | `creatures/daddy-long-legs.js` | 16 | LEGA, legFoot, initLegs, updLegs |
 | `zones/spawning.js` | 24 | zoneRoom, inZone, flankPos, HUG_T, wallsBy, cornerTick, rainbowNear, wallSpawn, spawnPack, NEST_SINK, nestAtTile |
@@ -195,7 +196,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/sight.js` | 22 | lightLv, sightClr, TRUNK_SH, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 95 | TILT, tiltPre, tdist, tiltPad, ctxWipe, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
-| `render/tilt-free.js` | 179 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft, bayPat |
+| `render/tilt-free.js` | 180 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfDrops, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft, bayPat |
 | `render/tilt-gl.js` | 340 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglCnvTex, tglWallTex, tglMarginE, tglPosP, tglPos, tglRimSubs, tglFillSub, tglSub, tglSeeCover, tglElev, tglElev0, TGL_N4, tvb, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
@@ -231,8 +232,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/swarm-view.js` | 36 | SCHEM, SCH_COL, schOpen, drawSchem |
 | `render/floor-cache.js` | 62 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, FLC_CH, floorChunk, floorCached |
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
-| `ui/inv-panel.js` | 75 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invHit, hudCorner |
-| `player/gear.js` | 79 | GEAR, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
+| `ui/inv-panel.js` | 80 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invAt, invPress, invDrag, invDrop, invHit, hudCorner |
+| `player/gear.js` | 80 | GEAR, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
 | `render/draw.js` | 290 | drawPickOrb, MMC, mmWin, mmCol, draw, drawPart, tfSkipPart |
 | `render/draw-player.js` | 269 | WIZ_SHORT, HERO, heroSet, plWade, plFacing, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |
@@ -358,11 +359,12 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
 | `creatures/npcs/survivor.js` | 28 | SURV, survArt, survDraw |
-| `creatures/undead/ghoul.js` | 173 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, GH_GAP, ghoulPlace, ghoulRing, GH_LURE, ghoulLights, ghoulLureFind, GH_MAXHOLD, ghoulLetGo, ghoulLetGoAll, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulHeld, ghoulUpdate, ghoulStudio |
+| `creatures/undead/ghoul.js` | 174 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, GH_GAP, ghoulPlace, ghoulRing, GH_LURE, ghoulLights, ghoulLureFind, GH_MAXHOLD, ghoulLetGo, ghoulLetGoAll, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulHeld, ghoulUpdate, ghoulStudio |
 | `creatures/undead/ghoul-pack.js` | 34 | GPACK, ghoulPackChaser, ghoulPackTick, ghoulWalkClr, ghoulPackSteer |
 | `creatures/pixel-model.js` | 38 | pmGrid, pmBlot, pmLit, pmYaw, pmFacing, PM_ANG, pmLight |
 | `creatures/sprite-sheet.js` | 16 | sprKey, sprSheet |
-| `player/wizard.js` | 87 | WZ_RAMP, WZ_W, WZ_COLS, WZ, WZ_BCOLS, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizPlayer, wizRoom |
+| `player/wizard.js` | 90 | WZ_RAMP, WZ_W, WZ_COLS, WZ, WZ_BCOLS, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizBladeTone, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizPlayer, wizRoom |
+| `player/shield.js` | 43 | SHD, guardUp, guardWeight, guardStops, guardTick, SHD_ART, SHD_REST, shieldAt, shieldCell, shieldLayer |
 | `creatures/bugs/dragonfly.js` | 71 | dflies, DF, DF_RAMP, dflyParts, DF_EYE, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, dflyUpdate, dflyStudio, dflyQueue |
 | `creatures/eye_bat.js` | 60 | EB, EB_RAMP, ebatParts, ebatGrid, ebatArt, drawEbat, EBAT_OFF, ebatPlace, ebatTick |
 | `creatures/bugs/dragonfly-boss.js` | 168 | dfbs, DFB, DFB_RAMP, dfbParts, dfbGrid, dfbArt, drawDfb, dfbGround, dfbScale, DFB_SH, drawDfbShadow, DFA, DFB_PERCH, dfbSwarm, dfbPerched, dfbLive, dfbAt, hurtDfb, dfbZ, dfbPlace, dfbRail, dfbTakeOff, dfbTo, dfbFace, dfbKnock, DFZ, dfbBuzz, dfbUpdate, dfbSmash, drawDfbMark, dfCine, dfCineTick, dfbFront, dfbQueue |
@@ -372,7 +374,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/salamander.js` | 108 | salas, SL, SL_RAMP, SL_WALK, salParts, SL_COLS, salCol, salSpot, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, salaQueue |
 | `creatures/beetle-mount.js` | 111 | mounts, MT, MT_RAMP, MT_WALK, mtParts, MT_COLS, mtGrid, mtArt, mountAt, mountSpot, drawMount, mountQueue, mountUnder, mountBack, mountWith, mountReins, mountRider, mountOver, mountNoGo, mountTileAt, mountKeepDry, MT_HOP, mountHop, mountPlace, mountAct, mountOn, mountOff, mountFoes, mountTick, mountCrush |
 | `creatures/eye-roller.js` | 118 | rollers, RL, RL_RAMP, RL_SPK, RL_TILT, rolParts, RL_W, RL_COLS, rolGrid, rolArt, drawRoller, rollerQueue, rolFree, rollerLive, rolWatched, hurtRoller, rollerPlace, rolMove, rolRing, rolBored, rolGo, rolStudio, rollerUpdate |
-| `creatures/undead/skull-chain.js` | 494 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_SPOT, skullSpots, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueOut, skullTongueTip, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, SK_FLEE, skullFlee, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
+| `creatures/undead/skull-chain.js` | 495 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_SPOT, skullSpots, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueOut, skullTongueTip, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, SK_FLEE, skullFlee, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
 | `creatures/undead/skull-burp.js` | 45 | SK_BURP, skGas, SKG_COL, skGasA, skGasR, skGasIn, skullBurp, skullBurpTell, skGasTick, skGasQueue, top0, skGasDraw |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
 | `render/lights.js` | 58 | drawLights, dodgeOp, drawLights0, dkLift, lastPoly |
@@ -384,7 +386,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `modes/upgrade-room.js` | 15 | UPG_BUGS, upgRect, upgSpots, upgOrb, upgStart, upgTick, upgLights |
 | `ui/bestiary.js` | 29 | BEST |
 | `data/bestiary-art.js` | 1 | BEST_ART |
-| `ui/bestiary-ui.js` | 61 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, ovAct, ovMenu, endJoy, SPD, setSchem |
+| `ui/bestiary-ui.js` | 64 | bestN, bestNote, bestHTML, showBest, pauseGame, resumeGame, rerunJob, toTitle, ovAct, ovMenu, mouseChord, SPD, setSchem |
 | `ui/gamepad.js` | 49 | PAD, PAD_K, padKey, padOvItems, padOvFocus, padOvMove, padOvPress, padStep, padPick, padPoll |
 | `modes/bench.js` | 15 | — |
 | `pub/opening.js` | 4 | — |
@@ -399,7 +401,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/cart-ride.js` | 192 | RIDE_TALK, RIDE_CRAWL, RIDE_CRAWL_COL, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideCrawlEnd, rideLogoEnd, rideOn, rideSkip, rideEnd, rideClop, rideZoom, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw, rideCrawlDraw, RIDE_LOGO, rideLogoDraw |
 | `studio/studio.js` | 115 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `ui/play-maps.js` | 7 | PLAYMAPS, playPainted |
-| `editor/editor.js` | 213 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, ED_SNAPK, edSnap, edPush, edRestore, edUndo, edChanged, edFill, edPieces, edHit, edEdits, edOwn, edDelete, ED_GROUPS, edToolGroups, ED_TIP, edTipSet, edUI, edFileName, edBox, edMsg, edTool, edBrush, edFit, edTile, edInside, edZv, ED_LTOOLS, edIsBrush, edSet, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edKey, edDraw, edOpen, edClose, edPlay, edBack, edReal, edBakeOn, edBakeOff, edBakeGrab, edBake, edBakeHim, edWipeLay, edEraseAt, edBldMove |
+| `editor/editor.js` | 215 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, ED_SNAPK, edSnap, edPush, edRestore, edUndo, edChanged, edFill, edPieces, edHit, edEdits, edOwn, edDelete, ED_GROUPS, edToolGroups, ED_TIP, edTipSet, edUI, edFileName, edBox, edMsg, edTool, edBrush, edFit, edTile, edInside, edZv, ED_LTOOLS, edIsBrush, edSet, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edPlaying, edKey, edDraw, edOpen, edClose, edPlay, edBack, edReal, edBakeOn, edBakeOff, edBakeGrab, edBake, edBakeHim, edWipeLay, edEraseAt, edBldMove |
 | `editor/ed-store.js` | 40 | EDS, edsOpen, edsTx, edsGet, edsAll, edsId, edsLoadCur, edsSave, edsCanDir, edsDirPick, edsFile, edsB64, edsUrl, edsImgs, edsDirSave, edsDirLoad, edsWatch |
 | `editor/ed-panels.js` | 53 | ED_LAY, ED_VIS, ED_PANELS, edLayLoad, edLaySave, edHid, edSide, edSideDraw, edBarSync, edSideClick, edSideInput, edEsc, edMapsRefresh, edResize, edKeys, ED_DRAW, ED_TOOLPANEL |
 | `editor/ed-assets.js` | 43 | edImg, edAssetsLoad, edAssetsChanged, edSaveFile, edAssets, edPickPng, edTexCanvas, edTexDirty, edSideDraw0, edTexPrev |

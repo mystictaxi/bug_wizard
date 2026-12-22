@@ -124,7 +124,7 @@ const CRG_FALL={};function crgFall(n,h,sd){const key=n+','+h+','+sd;if(CRG_FALL[
     for(const[x,y,w,ft]of SP)for(let q=0;q<w*5;q++){const a=fr2()*Math.PI,rr=fr2()*(ft?w*.9+1:w+2);P(x+Math.cos(a)*rr*(ft?1.3:1),y+(ft?fr2()*4-1:-Math.sin(a)*rr*.7),q%3?'#6a74c0':'#424c98')}
     fr.push(c)}return CRG_FALL[key]={fr,W0,H0,ox,oy}}
 function crgFallDraw(R,ci,l,dx,u){let n=1;while(R.wf.has(ci+n))n++;const A=crgFall(n,R.h,(R.sd+ci*977)%100000),c=A.fr[(Math.floor(t*10)+ci)%8],x=Math.round(dx)+(ci*16-A.ox)*u,y=Math.round(Y(l+1))-(A.oy+2)*u;
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,A.W0,A.H0,x,y,A.W0*u,A.H0*u);ctx.restore()}
+  /* lit like the rock beside it (propTone at its foot and top): drawn plain, the curtain stayed bright in the dark */gBlit(c,A.W0,A.H0,x,y,R.x0+ci+.5,l+1+R.h,0,R.h,false,.5)}
 // stones sunk in the water along every shore: thickest right at the edge, thinning out a tile or two in; each a rounded top just breaking the
 // surface (lit above, dark under), a dark wet ring round it at the waterline and a glint of the water's blue
 function crgShoreStones(Pl){const W0=Pl.W0,H0=Pl.H0,F=Pl.F,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0],c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
@@ -233,7 +233,7 @@ const CRG_TOX=1.1;
 function crgToxic(dt,a){const G=gard;if(!G||!G.crag||!G.wet||P.fly||P.drop)return;const k=Math.floor(P.x)+Math.floor(P.y)*W;if(!G.wet[k]||G.bw&&bogOnBoard(P.x,P.y)){P.toxT=Math.min(.35,(P.toxT??.35)+dt*.25);return}/* the grace comes back slowly on dry ground, so dipping in and out still burns */
   if(Math.random()<dt*14)parts.push({x:P.x+rnd(-.4,.4),y:P.y+rnd(-.05,.3),vx:rnd(-.2,.2),vy:rnd(-.9,-.4),life:rnd(.3,.6),c:Math.random()<.5?'#8ec03a':'#4e7a1e',s:rnd(.05,.1)});
   const mo=G.moat&&gPondD(G.moat,P.x,P.y)<1;/* the tower's moat: far worse */if(mo&&Math.random()<dt*20)parts.push({x:P.x+rnd(-.5,.5),y:P.y+rnd(-.1,.3),vx:rnd(-.3,.3),vy:rnd(-1.3,-.6),life:rnd(.3,.6),c:'#b4d03a',s:rnd(.06,.11)});
-  P.toxT=Math.min(P.toxT??.35,mo?BOG_MOATTOX:9)-dt;if(P.toxT<=0){P.toxT=mo?BOG_MOATTOX:CRG_TOX;hurtPlayer(mo?2:1)}}
+  P.toxT=Math.min(P.toxT??.35,mo?BOG_MOATTOX:9)-dt;if(P.toxT<=0){P.toxT=mo?BOG_MOATTOX:CRG_TOX;hurtPlayer(mo?2:1,0)}}
 piece('toxic_water',{kind:'terrain',label:'Toxic water (old crags, no map places it now; bog pools are "pool")',studio:['toxic_water'],drawnBy:'gDrawPools (src/outdoors/pools.js): water in the floor overlay, everything but the stone (crgIsles); crgToxic hurts you in it'});
 // ---- the crags' crag clusters and stumps (in the boulders' place in gardenProps): never in a break or before it, never within 4 of the start
 function crgRocks(G,free,mark,solidify,rn){const[rx,ry,rw,rh]=G.rect,near=(x,y,r)=>Math.hypot(x-L1.start[0],y-L1.start[1])<r;

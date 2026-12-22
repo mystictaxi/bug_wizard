@@ -25,7 +25,7 @@ function skGasTick(dt){if(!skGas.length){P.gasT=null;return}
     g.hd+=(Math.random()-.5)*dt*1.2;const sp=SK_BURP.drift*dt,x=g.x+Math.cos(g.hd)*sp,y=g.y+Math.sin(g.hd)*sp*.7;if(!isSolid(Math.floor(x),Math.floor(y))){g.x=x;g.y=y}else g.hd+=Math.PI*(.6+Math.random()*.8)}
   skGas=skGas.filter(g=>g.t<g.T);
   /* the sting: a moment after you step in, then every SK_BURP.tick while you stay */
-  if(state==='play'&&!P.fly&&!P.eaten&&!P.tongued&&skGasIn(P.x,P.y)){if(P.gasT==null)P.gasT=SK_BURP.tick-SK_BURP.grace;P.gasT+=dt;if(P.gasT>=SK_BURP.tick){P.gasT-=SK_BURP.tick;hurtPlayer(SK_BURP.dmg)}}else P.gasT=null}
+  if(state==='play'&&!P.fly&&!P.eaten&&!P.tongued&&skGasIn(P.x,P.y)){if(P.gasT==null)P.gasT=SK_BURP.tick-SK_BURP.grace;P.gasT+=dt;if(P.gasT>=SK_BURP.tick){P.gasT-=SK_BURP.tick;hurtPlayer(SK_BURP.dmg,0)}}else P.gasT=null}
 /* one cloud a burp, drawn whole (so its puffs merge) at the depth of its middle: you are inside it from its middle north */
 function skGasQueue(vis){const cs=new Map();for(const g of skGas)if(g.t>=0){if(!cs.has(g.c))cs.set(g.c,[]);cs.get(g.c).push(g)}
   for(const L of cs.values()){let sx=0,sy=0;for(const g of L){sx+=g.x;sy+=g.y}const cx=sx/L.length,cy=sy/L.length;if(!vis(cx,cy))continue;draw.dq.push([depthRow(cx,cy)+.1,()=>skGasDraw(L,cx,cy),cx,cy])}}

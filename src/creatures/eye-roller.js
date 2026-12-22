@@ -111,7 +111,7 @@ function rollerUpdate(dt){if(!rollers.length)return;
     else if(e.st==='roll'){/* eye shut: circling you with its partner, or ramming */if(seen&&!(e.ram>0)&&!(pa&&pa.st==='stare'&&off(pa)<off(e))){e.t2=(e.t2||0)+dt;if(e.t2>=RL.REACT){e.st='stare';e.k=0;e.t2=0;continue}}else e.t2=0;
       rolMove(e,pr,dt,e.ram>0)}
     /* the spikes: touching it hurts; rolling into you knocks you back */
-    if(d<RL.BODY+.35&&e.cd<=0){e.cd=.9;hurtPlayer(1);const kb=e.st==='roll'?7:4;P.vx=Math.cos(toP)*kb;P.vy=Math.sin(toP)*kb;shake=Math.max(shake,.3);burst(P.x,P.y,5,'#7c3a5a',2.5);if(e.st==='roll'){e.vx*=-.4;e.vy*=-.4;e.ram=0;e.rc=RL.RAMC}}
+    if(d<RL.BODY+.35&&e.cd<=0){e.cd=.9;hurtPlayer(1,e);const kb=e.st==='roll'?7:4;P.vx=Math.cos(toP)*kb;P.vy=Math.sin(toP)*kb;shake=Math.max(shake,.3);burst(P.x,P.y,5,'#7c3a5a',2.5);if(e.st==='roll'){e.vx*=-.4;e.vy*=-.4;e.ram=0;e.rc=RL.RAMC}}
     if(e.ram<=0&&e.ram>-dt*1.5)e.rc=Math.max(e.rc,RL.RAMC)/* a ram that missed: back to the ring for a moment */
     if(d<RL.BODY+.3&&d>0){const p=RL.BODY+.3-d,nx=e.x-Math.cos(toP)*p,ny=e.y-Math.sin(toP)*p;if(rolGo(e,nx,ny)){e.x=nx;e.y=ny}}
     for(const o of rollers)if(o!==e&&rollerLive(o)){const dx=e.x-o.x,dy=e.y-o.y,dd=Math.hypot(dx,dy);if(dd<1.3&&dd>0){const p=(1.3-dd)*.5;if(rolGo(e,e.x+dx/dd*p,e.y+dy/dd*p)){e.x+=dx/dd*p;e.y+=dy/dd*p}}}}

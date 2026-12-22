@@ -92,10 +92,10 @@ function salaUpdate(dt){if(!salas.length)return;
       if(terrLost(e)){e.st='home';e.k=0}else if(d>16){/* lost you: it settles down where it is, still again */e.st='lurk';e.k=0}}
     else if(e.st==='bwind'){turn(toP,1.6);if(e.k>=.42){e.st='bite';e.k=0;e.bx=e.x;e.by=e.y;e.hit=0;sfx('hchomp')}}
     else if(e.st==='bite'){/* a lunge of about a tile, the jaws snapping shut on whatever's there */const f=Math.min(1,e.k/.18),nx=e.bx+Math.cos(e.h)*.8*f,ny=e.by+Math.sin(e.h)*.8*f;if(salFree(nx,ny)){e.x=nx;e.y=ny}
-      const mx=e.x+Math.cos(e.h)*.85,my=e.y+Math.sin(e.h)*.85;if(!e.hit&&Math.hypot(P.x-mx,P.y-my)<.8&&state==='play'){e.hit=1;hurtPlayer(1);shake=Math.max(shake,.3);P.vx=Math.cos(e.h)*4;P.vy=Math.sin(e.h)*4;burst(P.x,P.y,6,'#5a1841',3)}
+      const mx=e.x+Math.cos(e.h)*.85,my=e.y+Math.sin(e.h)*.85;if(!e.hit&&Math.hypot(P.x-mx,P.y-my)<.8&&state==='play'){e.hit=1;hurtPlayer(1,e);shake=Math.max(shake,.3);P.vx=Math.cos(e.h)*4;P.vy=Math.sin(e.h)*4;burst(P.x,P.y,6,'#5a1841',3)}
       if(e.k>=.4){e.st='rec';e.k=0;e.cd=rnd(.9,1.4)}}
     else if(e.st==='twind'){/* the tail curls away from you: then it comes round */if(e.k>=.45){e.st='whip';e.k=0;e.hit=0;sfx('whoosh')}}
-    else if(e.st==='whip'){if(!e.hit&&e.k>.06&&d<SL.WHIP+.3&&Math.cos(dif)<.35&&state==='play'){e.hit=1;hurtPlayer(1);const a=toP;P.vx=Math.cos(a)*9;P.vy=Math.sin(a)*9;P.stagger=.4;P.hop=Math.max(P.hop||0,.2);shake=Math.max(shake,.45);sfx('thud')}
+    else if(e.st==='whip'){if(!e.hit&&e.k>.06&&d<SL.WHIP+.3&&Math.cos(dif)<.35&&state==='play'){e.hit=1;hurtPlayer(1,e);const a=toP;P.vx=Math.cos(a)*9;P.vy=Math.sin(a)*9;P.stagger=.4;P.hop=Math.max(P.hop||0,.2);shake=Math.max(shake,.45);sfx('thud')}
       if(e.k>=.26){e.st='rec';e.k=0;e.cd=rnd(1,1.6)}}
     else if(e.st==='rec'){if(e.k>=.5)e.st='crawl'}
     /* never inside you: it stands off a body's length */if(d<.85&&d>0){const p=.85-d,nx=e.x-Math.cos(toP)*p,ny=e.y-Math.sin(toP)*p;if(salFree(nx,ny)){e.x=nx;e.y=ny}}

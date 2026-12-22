@@ -95,7 +95,7 @@ function helmStep(m,dt){if(STUDIO)return false;const dx=P.x-m.x,dy=P.y-m.y,d=Mat
   const v=m.sp*(Math.cos(dh)>.7?1:.35)*nestK(m.nest,NEST_SPD);
   if(d>m.r+.32){const nx=m.x+Math.cos(m.h)*v*dt,ny=m.y+Math.sin(m.h)*v*dt;if(!isSolid(Math.floor(nx),Math.floor(ny))&&(!m.nest||inRoom(m.nest,nx,ny))){m.x=nx;m.y=ny}m.spd=v;m.step+=v*dt*10}else m.spd=0;
   for(const o of mites){if(o===m||o.dead||o.fly)continue;const ex=m.x-o.x,ey=m.y-o.y,e=Math.hypot(ex,ey);if(e<.5&&e>1e-4){m.x+=ex/e*(.5-e)*.5;m.y+=ey/e*(.5-e)*.5}}
-  if(d<m.r+.42&&P.inv<=0&&introT<=0&&(m.biteT==null||t-m.biteT>1.1)){m.biteT=t;hurtPlayer(1)}
+  if(d<m.r+.42&&P.inv<=0&&introT<=0&&(m.biteT==null||t-m.biteT>1.1)){m.biteT=t;hurtPlayer(1,m)}
   m.vx=m.vy=0;return true}
 function ramStep(m,dt){if(STUDIO)return false;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1;m.rT-=dt;
   {const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){m.hp-=dt*3;if(m.hp<=0){killMite(m);return true}}}
@@ -108,12 +108,12 @@ function ramStep(m,dt){if(STUDIO)return false;const dx=P.x-m.x,dy=P.y-m.y,d=Math
     if(m.rT<=0){m.rs='rest';m.rT=RAM_REST}return true}
   if(m.rs==='rest'){m.spd=0;if(m.rT<=0){m.rs='stalk';m.rT=rnd(.6,1.4)}return true}
   return false}
-function ramHit(m){if(state!=='play'||introT>0||P.grabbed||P.shield>0)return;P.ramCd=t+.6;P.webbed=0;P.vx=m.ux*RAM_KNOCK;P.vy=m.uy*RAM_KNOCK;P.stagger=.45;P.hop=Math.max(P.hop||0,.22);hurtPlayer(RAM_DMG);shake=Math.max(shake,.5);sfx('thud');burst(P.x,P.y,10,'#9a90a8',3);m.rs='rest';m.rT=RAM_REST}
+function ramHit(m){if(state!=='play'||introT>0||P.grabbed||P.shield>0)return;P.ramCd=t+.6;P.webbed=0;P.vx=m.ux*RAM_KNOCK;P.vy=m.uy*RAM_KNOCK;P.stagger=.45;P.hop=Math.max(P.hop||0,.22);hurtPlayer(RAM_DMG,m);shake=Math.max(shake,.5);sfx('thud');burst(P.x,P.y,10,'#9a90a8',3);m.rs='rest';m.rT=RAM_REST}
 /* the hopper (a flea): crouches, then leaps up to FLEA_JUMP tiles at you in one high arc, over anything in the way (a ring of bugs included), and bites where it lands */
 const FLEA_JUMP=4.4;
 function fleaStep(m,dt){if(STUDIO){m.hz=STUDIO.anim==='walk'?Math.max(0,Math.sin(t*3.5)):0;m.spd=0;return true}
   if(m.hop){const H=m.hop;H.t+=dt;const k=Math.min(1,H.t/H.dur);m.x=H.x0+(H.x1-H.x0)*k;m.y=H.y0+(H.y1-H.y0)*k;m.hz=Math.sin(k*Math.PI);m.air=k>.08&&k<.92;m.spd=0;
-    if(k>=1){m.hop=null;m.hz=0;m.air=false;m.hopT=rnd(.45,.85);burst(m.x,m.y+.1,3,'#3a3448',2);if(Math.hypot(P.x-m.x,P.y-m.y)<m.r+.42)hurtPlayer(1)}return true}
+    if(k>=1){m.hop=null;m.hz=0;m.air=false;m.hopT=rnd(.45,.85);burst(m.x,m.y+.1,3,'#3a3448',2);if(Math.hypot(P.x-m.x,P.y-m.y)<m.r+.42)hurtPlayer(1,m)}return true}
   {const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){killMite(m);return true}}
   m.vx=m.vy=0;m.spd=0;m.h=Math.atan2(P.y-m.y,P.x-m.x);m.hopT-=dt;
   if(m.hopT<=0){const dx=P.x+P.vx*.25-m.x,dy=P.y+P.vy*.25-m.y,d=Math.hypot(dx,dy)||1;let L=Math.min(d,FLEA_JUMP),a=Math.atan2(dy,dx)+(d>FLEA_JUMP?rnd(-.3,.3):0),x1=m.x,y1=m.y;
@@ -237,7 +237,7 @@ function formStep(m,dt){const F=m.form,tau=t-F.t0;let tx,ty,bullet=true,done=fal
   if(!inRoom(m.nest,tx,ty)){if(bullet&&F.type!=='sweep'){burrow(m);return true}/* a shape that runs into the room's walls flattens against them */const k=.5;let bx=m.x,by=m.y;for(let q=1;q<=4;q++){const x=m.x+(tx-m.x)*q/4,y=m.y+(ty-m.y)*q/4;if(inRoom(m.nest,x,y)){bx=x;by=y}else break}if(!inRoom(m.nest,tx,m.y)){tx=bx}if(!inRoom(m.nest,m.x,ty)){ty=by}if(!inRoom(m.nest,tx,ty)){tx=bx;ty=by}}
   const ex=tx-m.x,ey=ty-m.y,e=Math.hypot(ex,ey),mv=Math.min(e,(F.type==='lunge'?14:9)*nestK(m.nest,NEST_SPD)*dt);if(e>.001){m.x+=ex/e*mv;m.y+=ey/e*mv;m.h=Math.atan2(ey,ex)}trailStep(m);m.vx=ex/Math.max(dt,1e-3);m.vy=ey/Math.max(dt,1e-3);m.spd=mv/Math.max(dt,1e-3);m.step+=mv*12;
   {const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){killMite(m);return true}}
-  if(F.type!=='regroup'&&Math.hypot(P.x-m.x,P.y-m.y)<m.r+.3&&P.inv<=0&&introT<=0){if(bullet){hurtPlayer(1);burst(m.x,m.y,5,'#3a3028',2);m.dead=true}else{chip(m,dt*3.5);if(m.biteT==null||t-m.biteT>1.2){m.biteT=t;hurtPlayer(1)}}}
+  if(F.type!=='regroup'&&Math.hypot(P.x-m.x,P.y-m.y)<m.r+.3&&P.inv<=0&&introT<=0){if(bullet){hurtPlayer(1,m);burst(m.x,m.y,5,'#3a3028',2);m.dead=true}else{chip(m,dt*3.5);if(m.biteT==null||t-m.biteT>1.2){m.biteT=t;hurtPlayer(1,m)}}}
   return true}
 
 const RAMP=[{b:18,k:.62,cap:120},{b:22,k:1.2,cap:180},{b:27,k:1.7,cap:250}];/* three zones before the boss; long fights (3 to 4.5 min of beats), each zone longer than the last, so a kill streak can build *//* later zones grow mostly through more beats */

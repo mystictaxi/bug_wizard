@@ -1,6 +1,6 @@
 // ---------- update ----------
 function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers.length&&!WK.maps.tower||TWM&&!WK.maps.bog)){WK.tried=1;wkPrebuild()}/* the bog's tower: its inside built once, kept ready (world-keep.js) */zoomTick();if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}if(skCine){skCineTick(dt);return}if(dfCine&&CGM){dfCineTick(dt);return}if(dfCine&&!CGM)dfCine=null;if(chCine){chCineTick(dt);return}if(bwCine){bwCineTick(dt);return}
-  dtrTick(dt);/* going through a door to another map */
+  guardTick();/* what a blow the shield stopped did to him (player/shield.js) */dtrTick(dt);/* going through a door to another map */
   beatT+=dt;if(beatT>=BEAT){beatT-=BEAT;onBeat()}pulse=Math.max(0,pulse-dt*3);shake=Math.max(0,shake-dt);
 
   if(bait){bait.life-=dt;if(bait.life<=0){bait=null;baitCd=BAIT_CD;updBtns()}}else if(baitCd>0){const was=Math.ceil(baitCd);baitCd=Math.max(0,baitCd-dt);if(Math.ceil(baitCd)!==was)updBtns()}
@@ -32,7 +32,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
   if(!tg&&P.snare&&FLM()&&!folk.some(f=>f.state!=='dead'&&f.state!=='saved'&&Math.hypot(f.x-P.x,f.y-P.y)<3.5))tg={x:P.x+Math.cos(P.aim)*2,y:P.y+Math.sin(P.aim)*2};/* caught in a web with the flame in hand: it fires by itself and burns him loose */
   if(CARTM&&CART&&CART.held){if(burnHeld)cartLetGo();else tg=null}
   if(P.plank||P.lad||mountRider())tg=null;/* on the beetle: no weapons *//* a plank in both arms: no fighting till it's down */
-  if(burnHeld&&!P.plank&&!P.lad&&!mountRider()&&!(P.webbed>0)&&!CANDLE()){const bA=window.BOTAIM;window.BOTAIM=null;const ma=0;/* the mouse buttons fire the way he faces, never at the pointer (Gage, Dec 21) *//* the test bot aims like a phone player: held Burn fires the way it walks; an exact aim only while standing still or walking roughly that way */const bOK=bA!=null&&(il<=.1||Math.abs(((bA-Math.atan2(iy,ix))%6.283+9.425)%6.283-3.1416)<.8);if(bOK)P.aim=bA;else if(il>.1)P.aim=Math.atan2(iy,ix);else if(P.d8!=null&&!P.jetT)P.aim=P.d8*Math.PI/4/* no direction given: the way he already faces */;if(!tg||il>.1||ma||bOK)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
+  if((burnHeld||guardHeld())&&!P.plank&&!P.lad&&!mountRider()&&!(P.webbed>0)&&!CANDLE()){const bA=window.BOTAIM;window.BOTAIM=null;const ma=0;/* the mouse buttons fire the way he faces, never at the pointer (Gage, Dec 21) *//* the test bot aims like a phone player: held Burn fires the way it walks; an exact aim only while standing still or walking roughly that way */const bOK=bA!=null&&(il<=.1||Math.abs(((bA-Math.atan2(iy,ix))%6.283+9.425)%6.283-3.1416)<.8);if(bOK)P.aim=bA;else if(il>.1)P.aim=Math.atan2(iy,ix);else if(P.d8!=null&&!P.jetT)P.aim=P.d8*Math.PI/4/* no direction given: the way he already faces */;if(!tg||il>.1||ma||bOK||guardHeld()/* a shield never turns by itself */)tg={x:P.x+Math.cos(P.aim)*3,y:P.y+Math.sin(P.aim)*3,manual:1}}
   if(tg){const want=Math.atan2(tg.y-P.y,tg.x-P.x);let d=want-P.aim;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;P.aim+=d*Math.min(1,dt*14);
     if(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0||P.cocoon){P.jetT=0}
     else if(P.mana<=0){P.jetT=0;if(!CANDLE()&&Math.random()<dt*3){sfx('sputter');parts.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(P.aim)*2,vy:Math.sin(P.aim)*2,life:.2,c:'#ff8a3a',s:.06})}}
@@ -65,11 +65,11 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
     for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&!m.calm)cand(m.x,m.y,m.r,m);for(const b of beetles)if(!b.dead&&!b.calm)cand(b.x,b.y,.55,b);for(const f of foes)if(!f.dead)cand(f.x,f.y,.35,f);for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')cand(g.x,g.y,.35,g);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=bogFoeAt(e);cand(x,y,bogFoeR(e),e)}for(const e of skulls)if(SK_FIGHT&&e.st!=='dead'&&!e.studio)cand(e.x,e.y,1.5);
     if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)cand(S.x,S.y,.45,S);for(const n of nests)if(n.state==='active')cand(n.fx,n.fy,.4);for(const c of cents)c.segs.forEach(sg=>{if(!sg.hidden)cand(sg.x,sg.y,(SEGR*(c.sz||1)),sg)});
     const man=(BOTH()?P.swReq>0:burnHeld)&&!(introT>0)&&!(CARTM&&CART&&CART.held);/* aimed by hand: swing where you aim, whether or not anything is there */
-    if(best||man&&!P.snare/* caught: a hand swing cuts the web (chopTick) */){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);if(man)P.swReq=0;swordSwing(man?swingAim():Math.atan2(best.y-P.y,best.x-P.x),SR,swArc(),swordDmg())}}
+    if((best||man&&!P.snare/* caught: a hand swing cuts the web (chopTick) */)&&!guardUp()/* no attack behind his shield */){cartLetGo();P.swordCd=Math.max(.36,.48-(P.sword-1)*.015);if(man)P.swReq=0;swordSwing(man?swingAim():Math.atan2(best.y-P.y,best.x-P.x),SR,swArc(),swordDmg())}}
   swordTick();
   /* a swing by hand goes toward the mouse while it's held, as the flame does; with Q or the phone's button, the way you push (keys or stick), else the way he faces */
   function swingAim(){if(window.BOT)return P.aim;if(il>.1)return Math.atan2(iy,ix);return(P.d8??2)*Math.PI/4}
-  if(SWD()&&state==='play'&&!(P.swordT>0)&&(BOTH()?!(P.swReq>0):!burnHeld||P.snare)&&!mountRider())chopTick();/* not while you swing by hand: it would turn him toward the web *//* between fights the blade hacks webs and closet doors (3 blows each) */
+  if(SWD()&&state==='play'&&!(P.swordT>0)&&(BOTH()?!(P.swReq>0):!burnHeld||P.snare)&&!mountRider()&&!guardUp())chopTick();/* not while you swing by hand: it would turn him toward the web *//* between fights the blade hacks webs and closet doors (3 blows each) */
   stkTick(dt);mountTick(dt);
   // rainbow bugs: rare, harmless, skittish; touching one heals you fully
   if(t>=nextRainbow&&nests.some(n=>NESTB(n)&&n.state==='active'))nextRainbow=t+rnd(40,80);/* never at random in a nest fight: there they come only at set moments (halfway through, a rhino beetle down, the nest burned) */
@@ -111,7 +111,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
    const NRS=nestRoomSet();
   updFoes(dt,NRS);
   for(const g of globs){g.k+=dt/g.dur;const k=Math.min(1,g.k);g.x=g.x0+(g.tx-g.x0)*k;g.y=g.y0+(g.ty-g.y0)*k;g.z=Math.sin(k*Math.PI)*1.4;if(g.k>=1){g.dead=1;let x=g.tx,y=g.ty;if(isSolid(Math.floor(x),Math.floor(y))){x=g.x0+(g.tx-g.x0)*.8;y=g.y0+(g.ty-g.y0)*.8}pools.push({x,y,r:0,R:1.25,life:6,max:6,blobs:Array.from({length:6},()=>[rnd(-.6,.6),rnd(-.6,.6),rnd(.35,.6)])});sfx('splat');burst(x,y,10,'#e8ff3a',3)}}globs=globs.filter(g=>!g.dead);
-  for(const q of pools){q.life-=dt;q.r=Math.min(q.R,q.r+dt*4)*(q.life<1?Math.max(.3,q.life):1);if(Math.random()<dt*5)parts.push({x:q.x+rnd(-q.r,q.r)*.7,y:q.y+rnd(-q.r,q.r)*.7,vx:rnd(-.1,.1),vy:-rnd(.4,.8),life:rnd(.7,1.2),c:'#d8e0c8',s:rnd(.05,.09)});if(state==='play'&&Math.hypot(P.x-q.x,P.y-q.y)<q.r*.9){hurtPlayer(1)}}pools=pools.filter(q=>q.life>0);
+  for(const q of pools){q.life-=dt;q.r=Math.min(q.R,q.r+dt*4)*(q.life<1?Math.max(.3,q.life):1);if(Math.random()<dt*5)parts.push({x:q.x+rnd(-q.r,q.r)*.7,y:q.y+rnd(-q.r,q.r)*.7,vx:rnd(-.1,.1),vy:-rnd(.4,.8),life:rnd(.7,1.2),c:'#d8e0c8',s:rnd(.05,.09)});if(state==='play'&&Math.hypot(P.x-q.x,P.y-q.y)<q.r*.9){hurtPlayer(1,0)}}pools=pools.filter(q=>q.life>0);
   for(const w of webs){w.x+=w.vx*dt;w.y+=w.vy*dt;w.life-=dt;if(Math.hypot(w.x-P.x,w.y-P.y)<.45&&state==='play'){w.life=0;P.webbed=1.3;P.vx=P.vy=0;txt(P.x,P.y-1.1,'WEBBED!','#efe6d8',20);sfx('stuck');burst(P.x,P.y,14,'#efe6d8',3);continue}if(w.life<=0||isSolid(Math.floor(w.x),Math.floor(w.y))){w.life=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)paint(sticky,w.x+dx,w.y+dy,.35);burst(w.x,w.y,8,'#efe6d8',3)}}webs=webs.filter(w=>w.life>0);
   // beetles
   for(const b of beetles)beetleTick(b,dt);

@@ -105,7 +105,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
     if(false){const bw=TS*1.5,bx=X(n.fx)-bw/2,by=Y(n.fy)-TS*1.1;ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(bx,by,bw,6);ctx.fillStyle=c;ctx.fillRect(bx,by,bw*Math.max(0,n.hp/n.max),6)}}
   modDraw();// the streak mods' fire: trail, waves, bombs in the air
   // pickups, crates
-  drawDrops(vis);
+  draw.dropFn=o=>drawDrops(()=>true,o);if(!(TILT.act&&TILT.free))drawDrops(vis)/* tilted, each pickup stands on a card (tfDrops): drawn on the ground it sank half into it */;
   for(const c of crates)if(vis(c.x,c.y))drawLootCrate(c);
   if(salt.life>0){const r=salt.r*Math.min(1,salt.life/2.5);ctx.save();ctx.globalAlpha=Math.min(1,salt.life/2);ctx.fillStyle='rgba(243,239,230,.06)';ctx.beginPath();ctx.arc(X(salt.x),Y(salt.y),r*TS,0,6.283);ctx.fill();ctx.setLineDash([4,5]);ctx.strokeStyle='#f3efe6';ctx.lineWidth=3;ctx.stroke();ctx.restore()}
   if(bait){const bx=X(bait.x),by=Y(bait.y),pr=(t*2)%1;ctx.strokeStyle=`rgba(255,207,90,${.5*(1-pr)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,TS*(.4+pr*2.5),0,6.283);ctx.stroke();ctx.fillStyle='#c9a14a';ctx.fillRect(bx-TS*.16,by-TS*.26,TS*.32,TS*.5);ctx.fillStyle='#ffe08a';ctx.fillRect(bx-TS*.16,by-TS*.06,TS*.32,TS*.1)}
