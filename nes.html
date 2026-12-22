@@ -2624,7 +2624,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'ba60f393',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'1d95d003',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -10437,10 +10437,10 @@ function pcLightDraw(it){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(it
 const PC_PL={soft:2/* tiles the edge thins over */};
 function pmPlants(G){const L=G.pL||{};if(!L.pg&&!L.pr&&!L.pf&&!L.pm)return;const h=(k,s)=>{let v=Math.imul(k*374761393+s*668265263,1274126177)>>>0;v^=v>>>15;return(v&65535)/65536},R=PC_PL.soft;
   const soft=A=>{const o=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,n=0;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H||a*a+b*b>R*R+1)continue;const v=A[xx+yy*W];s+=v>1?(v-1)/4:0;n++}o[x+y*W]=n?s/n:0}return o};
-  const ok=k=>!solid[k]&&!G.path[k]&&!(G.wet&&G.wet[k]&&!L.pr),FL=[...GPI('weed'),...GPI('fox'),...GPI('thistle'),...GPI('dock'),...GPI('umbel'),...GPI('bell'),...GPI('sprig'),...GPI('thrift'),...GPK.map((n,i)=>n.includes(':')?i:-1).filter(i=>i>=0)],
+  const WI=2+FLOORK.indexOf('water'),shore=k=>{const x=k%W;for(const o of[1,-1,W,-W]){const q=k+o;if(q<0||q>=N||(o===1&&x===W-1)||(o===-1&&x===0))continue;if(flOv[q]!==WI)return 1}return 0},ok=(k,rd)=>!solid[k]&&!G.path[k]&&!(G.wet&&G.wet[k]&&!L.pr)&&(flOv[k]!==WI||rd&&shore(k))/* never on open water (a pond under the plant brush stayed hidden under grass: Gage); reeds may stand at its shore */,FL=[...GPI('weed'),...GPI('fox'),...GPI('thistle'),...GPI('dock'),...GPI('umbel'),...GPI('bell'),...GPI('sprig'),...GPI('thrift'),...GPK.map((n,i)=>n.includes(':')?i:-1).filter(i=>i>=0)],
     RD=GPI('reed'),BL=[...GPI('burdock'),...GPI('butterbur')],cust=(G.pm.assets&&G.pm.assets.pieces||[]).filter(q=>q.kind==='plant'&&q.fill);
   if(L.pg){const S=soft(L.pg);for(let k=0;k<N;k++){const v=L.pg[k];if(!v)continue;if(v===1){G.grass[k]=0;continue}if(!ok(k))continue;const d=Math.max(S[k],(v-1)/4*.5),r=h(k,11);G.grass[k]=r<d*.8?2:r<d*1.5?1:0}}
-  const put=(A,list,s,cap)=>{if(!A)return;const S=soft(A);for(let k=0;k<N;k++){const v=A[k];if(!v)continue;if(v===1){if(list.includes(G.weed[k]-1))G.weed[k]=0;continue}if(!ok(k))continue;const d=Math.max(S[k],(v-1)/4*.5);if(h(k,s)<d*cap){
+  const put=(A,list,s,cap)=>{if(!A)return;const S=soft(A);for(let k=0;k<N;k++){const v=A[k];if(!v)continue;if(v===1){if(list.includes(G.weed[k]-1))G.weed[k]=0;continue}if(!ok(k,list===RD))continue;const d=Math.max(S[k],(v-1)/4*.5);if(h(k,s)<d*cap){
     if(cust.length&&list===FL&&h(k,s+5)<.25){pcPlace(G,cust[Math.floor(h(k,s+6)*cust.length)],k%W,(k/W)|0);continue}G.weed[k]=1+list[Math.floor(h(k,s+1)*list.length)];if(!G.grass[k])G.grass[k]=1}}};
   if(!G.weed)G.weed=new Uint8Array(N);put(L.pr,RD,23,.7);put(L.pf,FL,31,.55);put(L.pm,BL,41,.5)}
 // PAINTED MAPS' HEIGHTS (the map editor's Height brush and Ramp tool): layer h, per tile level 0..5 (+10 where a ramp is painted). Built into the
@@ -10448,7 +10448,7 @@ function pmPlants(G){const L=G.pL||{};if(!L.pg&&!L.pr&&!L.pf&&!L.pm)return;const
 // heights and the bot all come with it. Where the ground drops going south (toward the camera) the drop's rock face stands on the lower ground,
 // one row per level, drawn by the ledges' own art (stacked taller for a bigger drop, tapering at its ends); every other edge (the sides, the
 // north lip) is a ragged crag line on the floor. A ramp is a way up a one-level step: painted over the face (or its lip), it opens that column.
-const PMH={slopes:0/* 1 brings the east/west scree slopes back */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
+const PMH={cutBorrow:0/* 1: a swept-off corner shows the lower neighbour's ground; 0 (Gage, 'black corners'): it keeps its own, the 3D face curving round it (tilt-gl tglSub) */,slopes:0/* 1 brings the east/west scree slopes back */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
 const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return v%10},pmRampAt=(G,k)=>G.pL&&G.pL.h&&G.pL.h[k]>=10;
 // ONE HEIGHT TRUMPS WHAT'S BEHIND IT (Gage, Dec 21): the strip a plateau hides in tilt, as many rows north of it as its level, is base ground:
 // any lower height or ramp painted there plays as the ground beyond it (pmBehindLv; the editor hatches it). Mask of those cells, from the painted levels as they stand.
@@ -10607,7 +10607,7 @@ function pmRimDraw(i0,i1,j0,j1){const G=gard;if(!G)return;if(!G.rimL||G.rimL.E!=
   for(const[c,o]of B){ctx.fillStyle=c;for(let n=0;n<o.length;n+=2)ctx.fillRect(o[n],o[n+1],u,u)}
   /* where a sweep cuts a top's corner off, the lower ground beside it carries on in there (its own texture, never black) */
   const TM=ctx.getTransform();
-  if(L.cut){ctx.imageSmoothingEnabled=false;for(const[k,m]of L.cut){const i=k%W,j=(k/W)|0;if(!m.d||i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;const sx=X(i+m.d[0]),sy=Y(j+m.d[1]),dx=X(i),dy=Y(j),p=m.p;
+  if(L.cut&&PMH.cutBorrow){ctx.imageSmoothingEnabled=false;for(const[k,m]of L.cut){const i=k%W,j=(k/W)|0;if(!m.d||i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;const sx=X(i+m.d[0]),sy=Y(j+m.d[1]),dx=X(i),dy=Y(j),p=m.p;
     for(let n=0;n<p.length;n+=2){let r=n;while(r+2<p.length&&p[r+3]===p[n+1]&&p[r+2]===p[r]+1)r+=2;const w=(p[r]-p[n]+1)*u;ctx.drawImage(ctx.canvas,TM.a*(sx+p[n]*u)+TM.e,TM.d*(sy+p[n+1]*u)+TM.f,TM.a*w,TM.d*u,dx+p[n]*u,dy+p[n+1]*u,w,u)/* the source in the canvas's own pixels (the view's transform applies only to where it lands) */;n=r}}}
   if(L.fill)for(const[k,m]of L.fill){const i=k%W,j=(k/W)|0;if(!m.d||i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;const sx=X(i+m.d[0]),sy=Y(j+m.d[1]),dx=X(i),dy=Y(j),p=m.p;
     for(let n=0;n<p.length;n+=2){let r=n;while(r+2<p.length&&p[r+3]===p[n+1]&&p[r+2]===p[r]+1)r+=2;const w=(p[r]-p[n]+1)*u;ctx.drawImage(ctx.canvas,TM.a*(sx+p[n]*u)+TM.e,TM.d*(sy+p[n+1]*u)+TM.f,TM.a*w,TM.d*u,dx+p[n]*u,dy+p[n+1]*u,w,u)/* the source in the canvas's own pixels (the view's transform applies only to where it lands) */;n=r}}

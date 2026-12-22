@@ -3,7 +3,7 @@
 // heights and the bot all come with it. Where the ground drops going south (toward the camera) the drop's rock face stands on the lower ground,
 // one row per level, drawn by the ledges' own art (stacked taller for a bigger drop, tapering at its ends); every other edge (the sides, the
 // north lip) is a ragged crag line on the floor. A ramp is a way up a one-level step: painted over the face (or its lip), it opens that column.
-const PMH={slopes:0/* 1 brings the east/west scree slopes back */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
+const PMH={cutBorrow:0/* 1: a swept-off corner shows the lower neighbour's ground; 0 (Gage, 'black corners'): it keeps its own, the 3D face curving round it (tilt-gl tglSub) */,slopes:0/* 1 brings the east/west scree slopes back */,ownRamps:1/* only painted ramps go up: no opening beside one where the face art tapers (Gage) */,lip:2/* art px of the crag line on a side or north edge */};
 const pmLv=(G,k)=>{const v=G.pL&&G.pL.h?G.pL.h[k]:0;return v%10},pmRampAt=(G,k)=>G.pL&&G.pL.h&&G.pL.h[k]>=10;
 // ONE HEIGHT TRUMPS WHAT'S BEHIND IT (Gage, Dec 21): the strip a plateau hides in tilt, as many rows north of it as its level, is base ground:
 // any lower height or ramp painted there plays as the ground beyond it (pmBehindLv; the editor hatches it). Mask of those cells, from the painted levels as they stand.
@@ -162,7 +162,7 @@ function pmRimDraw(i0,i1,j0,j1){const G=gard;if(!G)return;if(!G.rimL||G.rimL.E!=
   for(const[c,o]of B){ctx.fillStyle=c;for(let n=0;n<o.length;n+=2)ctx.fillRect(o[n],o[n+1],u,u)}
   /* where a sweep cuts a top's corner off, the lower ground beside it carries on in there (its own texture, never black) */
   const TM=ctx.getTransform();
-  if(L.cut){ctx.imageSmoothingEnabled=false;for(const[k,m]of L.cut){const i=k%W,j=(k/W)|0;if(!m.d||i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;const sx=X(i+m.d[0]),sy=Y(j+m.d[1]),dx=X(i),dy=Y(j),p=m.p;
+  if(L.cut&&PMH.cutBorrow){ctx.imageSmoothingEnabled=false;for(const[k,m]of L.cut){const i=k%W,j=(k/W)|0;if(!m.d||i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;const sx=X(i+m.d[0]),sy=Y(j+m.d[1]),dx=X(i),dy=Y(j),p=m.p;
     for(let n=0;n<p.length;n+=2){let r=n;while(r+2<p.length&&p[r+3]===p[n+1]&&p[r+2]===p[r]+1)r+=2;const w=(p[r]-p[n]+1)*u;ctx.drawImage(ctx.canvas,TM.a*(sx+p[n]*u)+TM.e,TM.d*(sy+p[n+1]*u)+TM.f,TM.a*w,TM.d*u,dx+p[n]*u,dy+p[n+1]*u,w,u)/* the source in the canvas's own pixels (the view's transform applies only to where it lands) */;n=r}}}
   if(L.fill)for(const[k,m]of L.fill){const i=k%W,j=(k/W)|0;if(!m.d||i<i0-1||i>i1+1||j<j0-1||j>j1+1)continue;const sx=X(i+m.d[0]),sy=Y(j+m.d[1]),dx=X(i),dy=Y(j),p=m.p;
     for(let n=0;n<p.length;n+=2){let r=n;while(r+2<p.length&&p[r+3]===p[n+1]&&p[r+2]===p[r]+1)r+=2;const w=(p[r]-p[n]+1)*u;ctx.drawImage(ctx.canvas,TM.a*(sx+p[n]*u)+TM.e,TM.d*(sy+p[n+1]*u)+TM.f,TM.a*w,TM.d*u,dx+p[n]*u,dy+p[n+1]*u,w,u)/* the source in the canvas's own pixels (the view's transform applies only to where it lands) */;n=r}}
