@@ -1,8 +1,8 @@
 {
   "_notes": [
     "crumbling stone test (src/world/crumble.js): a cracked stretch of the north wall between the ladder and the east store opens with a bomb into a small hidden cell; a heap of fallen masonry stands on the floor west of the start",
-    "the upgrade test room (#upgrades, the title's Upgrade room button): one plain castle hall for trying every upgrade on both weapons (kept shallow, 14 rows, so the orbs and test doors are a few steps from the start)",
-    "every upgrade orb stands in a row along the north wall and comes back after it's taken; bugs keep coming (src/modes/upgrade-room.js)",
+    "the upgrade test room (#upgrades, the title's Upgrade room button): one plain castle hall for trying every ring, stone and piece of gear, all in the bag from the start (kept shallow, 14 rows, so the test doors are a few steps from the start)",
+    "with boosts switched on (BOOSTS), every upgrade orb stands in a row along the north wall and comes back after it's taken; bugs keep coming either way (src/modes/upgrade-room.js)",
     "test doors (the door template): two store rooms behind the north wall, either side of the orbs. West: a one-leaf door in a low flat-topped doorway and a two-leaf door in a tall arched one, both open with Action (a door takes its doorway's shape). East: the locked door's doorway is low and arched. East: a locked two-leaf door (burn it) and an iron one barred from inside: it won't burn and says so; get in through the burnt door and lift its bar from the north"
   ],
   "W": 62,
