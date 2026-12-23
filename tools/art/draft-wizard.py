@@ -14,8 +14,8 @@ root=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # key colours (lit / shadowed side at full light), a little darker than the drawing (Gage: too bright in game); WZ_RAMP must match
 KEY={'K':'#000000','C':'#2f4d6c','c':'#142b36','L':'#654332','l':'#3f271b','B':'#a890d0','b':'#6b5a9c','E':'#544680','e':'#2e2747',
      'W':'#5e5e66','w':'#3a3a40','O':'#d06a50'}
-# up to 8 colours, at most 2 shades a material: the brow joins the beard's shade, the eyes the cloak's dark, the torch's stone handle the boots' dark brown
-for _k,_v in (('E','b'),('e','c'),('W','l'),('w','l')):KEY[_k]=KEY[_v]
+# trial (Dec 22): 5 colours and the flame: black, the cloak's two blues, one lavender, one brown; the other shades fold into them
+for _k,_v in (('b','B'),('l','L'),('E','B'),('e','c'),('W','L'),('w','L')):KEY[_k]=KEY[_v]
 rgb=lambda h:tuple(int(h[i:i+2],16) for i in (1,3,5))
 SRC={'K':(0,0,0),'C':(58,94,131),'c':(25,52,65),'L':(124,83,62),'B':(199,172,239),'b':(128,107,184),'F':(136,115,187),
      'E':(101,84,150),'e':(56,47,86),'O':(208,106,80),'.':(255,255,255)}

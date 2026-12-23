@@ -7,7 +7,7 @@
 // swing (drawPlayer's blade and swing pose), drawn over or under him. On trial: #wizard (or the studio's wizard subject); not the player yet.
 piece('wizard',{kind:'char',label:'Wizard (the player)',studio:['wizard','wizard_bare'],asPlayer:1/* the studio drives him as the player */,play:'wizard'/* the studio's Play as him: the game with #wizard */,
   drawnBy:'wizPlayer from drawPlayerLit (player/wizard.js), with #wizard or the studio subject'});
-/* up to 8 colours in the sheet, at most 2 shades a material (Gage); ramps [deep, shadow, lit, lit+]: steps 1 and 2 are the sheet's key colours (tools/art/draft-wizard.py KEY) */
+/* sheet trimmed to 5 colours plus the flame, on trial (Gage); ramps [deep, shadow, lit, lit+]: steps 1 and 2 are the sheet's key colours (tools/art/draft-wizard.py KEY) */
 const WZ_RAMP={C:['#08121a','#142b36','#2f4d6c','#41678e']/* hood and cloak */,L:['#1e120b','#3f271b','#654332','#835a44']/* pack, hands, boots */,
   B:['#2c2348','#6b5a9c','#a890d0','#c2acea']/* beard, nose, brow */},WZ_KEEP={O:'#d06a50'/* the torch's ball: the flame stands on it */,R:'#b8401c'/* the ember in his pipe */};
 const WZ_W=64,WZ_H=56,WZ_OX=32,WZ_FOOT=51/* the cell's middle and the row under his boots */;

@@ -8,8 +8,8 @@ from PIL import Image
 root=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KEY={'K':'#000000','C':'#2f4d6c','c':'#142b36','L':'#654332','l':'#3f271b','B':'#a890d0','b':'#6b5a9c','E':'#544680','e':'#2e2747',
      'W':'#5e5e66','w':'#3a3a40','O':'#d06a50','R':'#b8401c'}
-# up to 8 colours, at most 2 shades a material: the brow joins the beard's shade, the eyes the cloak's dark, the torch's stone handle the boots' dark brown
-for _k,_v in (('E','b'),('e','c'),('W','l'),('w','l')):KEY[_k]=KEY[_v]
+# trial (Dec 22): 5 colours and the flame: black, the cloak's two blues, one lavender, one brown; the other shades fold into them
+for _k,_v in (('b','B'),('l','L'),('E','B'),('e','c'),('W','L'),('w','L')):KEY[_k]=KEY[_v]
 rgb=lambda h:tuple(int(h[i:i+2],16) for i in (1,3,5))
 CW,CH,X0=64,56,8                  # the cell; the drawing's left edge in it
 bare=Image.open(os.path.join(root,'art','wiz-bare.png')).convert('RGBA');INV={rgb(h):k for k,h in KEY.items()}
